@@ -1,0 +1,19 @@
+names:
+- lv_milk
+type: log-transformed-pk
+role: Apparent volume of the canonical `milk` compartment when it is an estimated
+  parameter, used to convert the milk drug amount to the breast-milk concentration
+  `Cmilk <- milk / v_milk` (volume). For an oral popPK fit the value is apparent (`Vb/F`)
+  and has no physiologic reading as the volume of milk in the breast. When the milk
+  volume is instead derived from infant intake and feed frequency, write it as a `model()`
+  quantity `v_milk` rather than an `ini` parameter (`Wattanakul_2024_primaquine_motherinfant.R`).
+source_aliases:
+- alias: Vb
+  note: '`Vb`, `Vb/F` -- Bustinduy 2020 Methods output equation `Y(2) = X(4) / Vb`
+    and Table 2.'
+  from: bullet
+example_models: Bustinduy_2020_praziquantel.R
+notes: Member of the `lv<compartment>` family alongside `lvelf` and `lv_csf`. Pairs
+  with `k_central_milk` / `k_milk_central`.
+gloss: canonical log-transformed breast-milk compartment volume
+section: Log-transformed structural PK parameters

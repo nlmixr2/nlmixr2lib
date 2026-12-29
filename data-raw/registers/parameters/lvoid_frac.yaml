@@ -1,0 +1,13 @@
+names:
+- lvoid_frac
+- void_frac
+type: paper-named-param
+role: Accessible tumour void fraction for drug distribution. `lvoid_frac` is the log-transformed
+  form used in `ini()`, `void_frac` the value on the natural scale.
+example_models:
+- Cheng_2021_paclitaxel_nanoMSC_mouse.R
+- Betts_2019_pf_06671008_qsp.R
+- Khera_2024_dyp688_mouse_krogh_qsp.R
+gloss: canonical accessible tumour void fraction for drug distribution, log-transformed
+  and bare
+section: Paper-named mechanistic parameters

@@ -1,0 +1,498 @@
+---
+title: "Amoxicillin and penicillin G procaine milk withdrawal in dairy cows (Burmanczuk 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amoxicillin and penicillin G procaine milk withdrawal in dairy cows (Burmanczuk 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Burmanczuk et al. (2017) investigated the milk withdrawal pharmacokinetics of two
+beta-lactam antibiotics -- amoxicillin (AMX) and penicillin G procaine (PEN) --
+after single intramammary administration to lactating dairy cows with clinical
+mastitis. Because the two antibiotics were evaluated in two independent parallel
+groups of cows with separate individual compartmental fits, the paper is packaged
+as two companion models in `nlmixr2lib`:
+
+* **Amoxicillin (`Burmanczuk_2017_amoxicillin_cattle`)**
+  * Citation: `r rxode2::rxode(readModelDb("Burmanczuk_2017_amoxicillin_cattle"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Burmanczuk_2017_amoxicillin_cattle"))$description`
+* **Penicillin G procaine (`Burmanczuk_2017_penicillinGProcaine_cattle`)**
+  * Citation: `r rxode2::rxode(readModelDb("Burmanczuk_2017_penicillinGProcaine_cattle"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Burmanczuk_2017_penicillinGProcaine_cattle"))$description`
+* Article: [J Vet Res. 2017;61(1):37-43](https://doi.org/10.1515/jvetres-2017-0005)
+  ([PMC5894414](https://pmc.ncbi.nlm.nih.gov/articles/PMC5894414/))
+
+# Population
+
+The study enrolled 17 lactating Polish Black-White dairy cows aged 4-10 years
+(body weight approximately 650 kg each, lactation stage from 1.5 months
+post-calving to the pre-drying period, average milk yield 25-30 L/24 h) from
+dairy farms in Lublin Province, Poland, between March and September (Material
+and Methods). Cows qualified with clinical mastitis and a somatic cell count
+(SCC) >= 400,000 cells/mL verified using a DRAMINSKI Mastitis Detector 4 x 4Q.
+
+Animals were assigned to two parallel treatment groups:
+
+* **Amoxicillin (n = 8)**: single intramammary dose of 200 mg (200,000 ug) AMX
+  in 5 mL aqueous solution (Synulox L.C., Pfizer, Poland). Milk samples (10 mL)
+  were collected at 2, 4, 6, 8, 10, 24, 36, 48, and 60 h (Table 1 `tlast = 60.0 h`
+  and Figure 1A).
+* **Penicillin G procaine (n = 7 in Methods and Figure 1B; n = 9 printed in
+  Abstract)**: single intramammary dose of 200,000 IU (200 mg = 200,000 ug at
+  1,000 IU/mg potency) PEN in 5 mL aqueous solution (Albadry Plus, Zoetis,
+  Poland). Milk samples (10 mL) were collected at 2, 4, 6, 8, 10, 24, 36, 48,
+  and 72 h (Table 1 `tlast = 72.0 h` and Figure 1B).
+
+Milk concentrations were measured by validated LC-MS/MS (LOD 1 ug/kg, LOQ
+2 ug/kg, CCa 5 ug/kg and CCb 7 ug/kg for AMX; CCa 4 ug/kg and CCb 6 ug/kg for
+PEN; linear range 2-10,000 ug/kg). The European Commission maximum residue
+limit (MRL) in milk is 4 ug/kg for both drugs.
+
+The same population metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Burmanczuk_2017_amoxicillin_cattle"))$population`
+and `rxode2::rxode(readModelDb("Burmanczuk_2017_penicillinGProcaine_cattle"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as in-file comments in
+`inst/modeldb/specificDrugs/Burmanczuk_2017_amoxicillin_cattle.R` and
+`inst/modeldb/specificDrugs/Burmanczuk_2017_penicillinGProcaine_cattle.R`.
+Table 1 of Burmanczuk et al. (2017) reports arithmetic means and SDs from
+individual-cow two-compartment fits in Phoenix WinNonlin 6.4.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| AMX | `lvc` (`V1`) | `log(0.344)` kg | Table 1, Amoxicillin column, row `V1` = 0.344 +/- 0.214 kg |
+| AMX | `lkel` (`k10`) | `log(0.802)` 1/h | Table 1, Amoxicillin column, row `k10` = 0.802 +/- 0.107 1/h |
+| AMX | `lk12` (`k12`) | `log(0.003)` 1/h | Table 1, Amoxicillin column, row `k12` = 0.003 +/- 0.001 1/h |
+| AMX | `lk21` (`k21`) | `log(0.089)` 1/h | Table 1, Amoxicillin column, row `k21` = 0.089 +/- 0.017 1/h |
+| AMX | `propSd` | `fixed(0)` | Not published (two-stage individual fits; no residual variance reported) |
+| PEN | `lvc` (`V1`) | `log(0.212)` kg | Table 1, Penicillin G procaine column, row `V1` = 0.212 +/- 0.102 kg |
+| PEN | `lkel` (`k10`) | `log(0.854)` 1/h | Table 1, Penicillin G procaine column, row `k10` = 0.854 +/- 0.117 1/h |
+| PEN | `lk12` (`k12`) | `log(0.002)` 1/h | Table 1, Penicillin G procaine column, row `k12` = 0.002 +/- 0.001 1/h |
+| PEN | `lk21` (`k21`) | `log(0.061)` 1/h | Table 1, Penicillin G procaine column, row `k21` = 0.061 +/- 0.008 1/h |
+| PEN | `propSd` | `fixed(0)` | Not published (two-stage individual fits; no residual variance reported) |
+| Both | `d/dt(central)` | `-(kel + k12) * central + k21 * peripheral1` | Methods (Pharmacokinetic and statistical analysis) and Eq. 1 |
+| Both | `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Methods (Pharmacokinetic and statistical analysis) and Eq. 1 |
+| Both | `Cc` | `central / vc` (ug/kg = ng/g) | Methods and Figure 1 y-axis (`ng/g`) |
+
+# Virtual cohort and simulation
+
+Because the source paper performed individual two-stage compartmental fits in
+Phoenix WinNonlin 6.4 and reported no population variance-covariance matrix or
+residual-error magnitude, neither packaged model carries `eta` terms and both
+simulate deterministic typical-value milk concentration-time profiles.
+
+We simulate a single 200,000 ug (200 mg) intramammary bolus directly into the
+milk (`central`) compartment for each drug on both a dense grid (`0` to `84 h`)
+and the exact published milk sampling schedules (`2` to `60 h` for AMX; `2` to
+`72 h` for PEN).
+
+```{r simulate}
+mod_amx <- rxode2::rxode(readModelDb("Burmanczuk_2017_amoxicillin_cattle"))
+mod_pen <- rxode2::rxode(readModelDb("Burmanczuk_2017_penicillinGProcaine_cattle"))
+
+build_events <- function(times, dose_ug = 200000, treatment, id_val = 1L) {
+  doses <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    amt = dose_ug,
+    evid = 1L,
+    cmt = "central",
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Dense profiles for plotting and closed-form verification
+times_dense <- sort(unique(c(seq(0, 84, by = 0.25), 69)))
+ev_amx_dense <- build_events(times_dense, 200000, "Amoxicillin (200 mg)", id_val = 1L)
+ev_pen_dense <- build_events(times_dense, 200000, "Penicillin G procaine (200,000 IU)", id_val = 2L)
+
+sim_amx_dense <- rxode2::rxSolve(
+  mod_amx, events = ev_amx_dense, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_amx_dense$id)) sim_amx_dense$id <- 1L
+
+sim_pen_dense <- rxode2::rxSolve(
+  mod_pen, events = ev_pen_dense, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_pen_dense$id)) sim_pen_dense$id <- 2L
+
+sim_dense <- dplyr::bind_rows(sim_amx_dense, sim_pen_dense)
+
+# Verify numerical ODE solution matches exact biexponential closed form
+# for a standard two-compartment bolus model (rtol = 1e-10, atol = 1e-12).
+closed_form_2cmt <- function(t, dose, vc, kel, k12, k21) {
+  s <- kel + k12 + k21
+  disc <- sqrt(s^2 - 4 * kel * k21)
+  l1 <- (s + disc) / 2
+  l2 <- (s - disc) / 2
+  c0 <- dose / vc
+  A <- c0 * (l1 - k21) / (l1 - l2)
+  B <- c0 * (k21 - l2) / (l1 - l2)
+  list(l1 = l1, l2 = l2, A = A, B = B, cp = A * exp(-l1 * t) + B * exp(-l2 * t))
+}
+
+cf_amx <- closed_form_2cmt(sim_amx_dense$time, 200000, 0.344, 0.802, 0.003, 0.089)
+cf_pen <- closed_form_2cmt(sim_pen_dense$time, 200000, 0.212, 0.854, 0.002, 0.061)
+
+rel_err_amx <- max(abs(sim_amx_dense$Cc / cf_amx$cp - 1))
+rel_err_pen <- max(abs(sim_pen_dense$Cc / cf_pen$cp - 1))
+# Measured ~1e-10 on LSODA with rtol=1e-10, atol=1e-12
+stopifnot(rel_err_amx < 1e-6, rel_err_pen < 1e-6)
+stopifnot(all(sim_dense$Cc >= 0))
+```
+
+## Macro-constant and withdrawal-milestone checks
+
+The eigenvalues (`l1`, `l2`) of the packaged micro-constant ODE models match
+the published `kd` and `kel` in Table 1 closely, and predicted milk
+concentrations at the regulatory withdrawal milestones (24, 60, 69, and 72 h)
+reproduce the paper's withdrawal conclusions relative to the 4 ug/kg EU MRL.
+
+```{r milestones}
+# Published Eq. 1 curve using Table 1 arithmetic means of A, B, kd, kel
+eq1_curve <- function(t, A, kd, B, kel) A * exp(-kd * t) + B * exp(-kel * t)
+
+milestone_tbl <- tibble::tibble(
+  Drug = c("Amoxicillin", "Penicillin G procaine"),
+  kd_pub = c(0.805, 0.857),
+  kd_mod = round(c(cf_amx$l1, cf_pen$l1), 4),
+  kel_pub = c(0.088, 0.061),
+  kel_mod = round(c(cf_amx$l2, cf_pen$l2), 4),
+  t12_pub_h = c(8.11, 11.61),
+  t12_mod_h = round(log(2) / c(cf_amx$l2, cf_pen$l2), 2),
+  C60_mod = round(c(
+    sim_amx_dense$Cc[sim_amx_dense$time == 60],
+    sim_pen_dense$Cc[sim_pen_dense$time == 60]
+  ), 2),
+  C69_mod = round(c(
+    sim_amx_dense$Cc[sim_amx_dense$time == 69],
+    sim_pen_dense$Cc[sim_pen_dense$time == 69]
+  ), 2),
+  C72_mod = round(c(
+    sim_amx_dense$Cc[sim_amx_dense$time == 72],
+    sim_pen_dense$Cc[sim_pen_dense$time == 72]
+  ), 2)
+)
+
+milestone_tbl |>
+  dplyr::rename(
+    "Published kd (1/h)" = kd_pub,
+    "Model kd (1/h)" = kd_mod,
+    "Published kel (1/h)" = kel_pub,
+    "Model kel (1/h)" = kel_mod,
+    "Published t1/2,kel (h)" = t12_pub_h,
+    "Model t1/2,kel (h)" = t12_mod_h,
+    "Model C(60 h) (ug/kg)" = C60_mod,
+    "Model C(69 h) (ug/kg)" = C69_mod,
+    "Model C(72 h) (ug/kg)" = C72_mod
+  ) |>
+  knitr::kable(
+    caption = "Model eigenvalues, terminal half-life, and milk concentrations at key withdrawal times against Table 1 and Discussion milestones (EU MRL = 4 ug/kg)."
+  )
+```
+
+For penicillin G procaine, the packaged model predicts `4.73 ug/kg` at 60 h
+(above the 4 ug/kg EU MRL; Discussion reports `4.96 ug/kg`), `2.73 ug/kg` at
+69 h (Discussion reports `2.87 ug/kg`), and `2.28 ug/kg` at 72 h (Table 1
+`Clast = 2.35 +/- 0.93 ug/kg`). For amoxicillin, the model predicts `1.48 ug/kg`
+at 60 h (Table 1 `Clast = 1.75 +/- 1.07 ug/kg`; Discussion reports `2.0 ug/kg`
+from Eq. 1), well below the 4 ug/kg EU MRL before 72 h.
+
+# Replicate published figures
+
+```{r figure-1, fig.width = 7, fig.height = 5}
+# Replicates Figure 1 (Panels A and B) of Burmanczuk et al. (2017):
+# milk concentration (ug/kg = ng/g) versus time on a semi-log scale.
+pub_samples <- tibble::tibble(
+  treatment = c(
+    rep("Amoxicillin (200 mg)", 9),
+    rep("Penicillin G procaine (200,000 IU)", 9)
+  ),
+  time = c(
+    2, 4, 6, 8, 10, 24, 36, 48, 60,
+    2, 4, 6, 8, 10, 24, 36, 48, 72
+  )
+)
+
+# Overlay the published Table 1 Eq. 1 curve (A*exp(-kd*t) + B*exp(-kel*t))
+eq1_df <- dplyr::bind_rows(
+  tibble::tibble(
+    treatment = "Amoxicillin (200 mg)",
+    time = seq(2, 60, by = 0.25),
+    Cc = eq1_curve(seq(2, 60, by = 0.25), 747130.27, 0.805, 403.45, 0.088),
+    Curve = "Published Eq. 1 (Table 1 means of A, B, kd, kel)"
+  ),
+  tibble::tibble(
+    treatment = "Penicillin G procaine (200,000 IU)",
+    time = seq(2, 72, by = 0.25),
+    Cc = eq1_curve(seq(2, 72, by = 0.25), 1911448.46, 0.857, 191.73, 0.061),
+    Curve = "Published Eq. 1 (Table 1 means of A, B, kd, kel)"
+  )
+)
+
+ode_df <- sim_dense |>
+  dplyr::filter(
+    (treatment == "Amoxicillin (200 mg)" & time >= 2 & time <= 60) |
+      (treatment == "Penicillin G procaine (200,000 IU)" & time >= 2 & time <= 72)
+  ) |>
+  dplyr::mutate(Curve = "Packaged 2-cmt ODE (Table 1 means of V1, k10, k12, k21)")
+
+plot_df <- dplyr::bind_rows(
+  ode_df |> dplyr::select(treatment, time, Cc, Curve),
+  eq1_df
+)
+
+pts_df <- ode_df |>
+  dplyr::inner_join(pub_samples, by = c("treatment", "time"))
+
+ggplot(plot_df, aes(x = time, y = Cc, colour = Curve, linetype = Curve)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = pts_df, aes(x = time, y = Cc), inherit.aes = FALSE, size = 2) +
+  geom_hline(yintercept = 4, linetype = "dotted", colour = "firebrick") +
+  annotate("text", x = 58, y = 5.5, label = "EU MRL (4 ug/kg)",
+           colour = "firebrick", size = 3, hjust = 1) +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10(
+    limits = c(0.5, 1e6),
+    breaks = c(1, 10, 100, 1000, 10000, 100000, 1000000),
+    labels = scales::comma
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Milk concentration (ug/kg = ng/g)",
+    title = "Figure 1 -- Milk withdrawal kinetics of amoxicillin (A) and penicillin G procaine (B)",
+    caption = "Replicates Figure 1 of Burmanczuk et al. (2017). Points mark the published sampling times."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+For penicillin G procaine, the packaged ODE closely tracks the published
+terminal withdrawal curve (24-72 h) while avoiding the early-time inflation of
+the arithmetic-mean Eq. 1 curve caused by a single outlier cow with very large
+intercept `A` (`1,911,448 +/- 2,530,672 ug/kg`, 132% RSD). For amoxicillin, the
+two curves are parallel across the entire 2-60 h window, offset by 22% because
+the arithmetic mean `V1 = 0.344 kg` (62% RSD) exceeds the harmonic-equivalent
+volume `Dose / (A + B) = 0.2675 kg` (Jensen's inequality).
+
+# PKNCA validation
+
+Burmanczuk et al. (2017) computed the non-compartmental (SHAM) parameters in
+Table 1 (`Cmax`, `tmax`, `Clast`, `AUC0-t`, `AUC0-inf`, `t1/2,kel`) from the
+observed milk concentrations starting at `t = 2 h`, using the extravascular
+anchor `C(0) = 0` and linear trapezoidal integration (confirmed by `tmax = 2.0 h`
+and `AUC0-t` matching linear trapezoidal integration from `(0, 0)` through the
+2-60/72 h samples). To make a direct, apples-to-apples comparison, we evaluate
+PKNCA on the exact published sampling schedules with `time = 0, Cc = 0` as the
+pre-dose anchor and `auc.method = "linear"`, while also reporting the standard
+`lin up/log down` PKNCA result in the narrative.
+
+```{r pknca}
+t_amx_obs <- c(2, 4, 6, 8, 10, 24, 36, 48, 60)
+t_pen_obs <- c(2, 4, 6, 8, 10, 24, 36, 48, 60, 72)
+
+ev_amx_obs <- build_events(t_amx_obs, 200000, "Amoxicillin (200 mg)", id_val = 1L)
+ev_pen_obs <- build_events(t_pen_obs, 200000, "Penicillin G procaine (200,000 IU)", id_val = 2L)
+
+sim_amx_obs <- rxode2::rxSolve(
+  mod_amx, events = ev_amx_obs, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_amx_obs$id)) sim_amx_obs$id <- 1L
+
+sim_pen_obs <- rxode2::rxSolve(
+  mod_pen, events = ev_pen_obs, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_pen_obs$id)) sim_pen_obs$id <- 2L
+
+sim_obs <- dplyr::bind_rows(sim_amx_obs, sim_pen_obs)
+stopifnot(all(sim_obs$Cc >= -1e-6 * max(sim_obs$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Keep only !is.na(Cc) and guarantee time = 0 with Cc = 0 per (id, treatment)
+# to match the authors' SHAM (extravascular-anchored) NCA convention.
+sim_nca <- sim_obs |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- dplyr::bind_rows(ev_amx_obs, ev_pen_obs) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/kg",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  clast.obs = TRUE,
+  half.life = TRUE
+)
+
+old_opt <- PKNCA::PKNCA.options("auc.method")
+PKNCA::PKNCA.options(auc.method = "linear")
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+PKNCA::PKNCA.options(auc.method = old_opt)
+
+# Regression guard: verify terminal half-life and PEN withdrawal milestones
+res_df <- as.data.frame(nca_res$result)
+amx_hl <- res_df$PPORRES[res_df$treatment == "Amoxicillin (200 mg)" & res_df$PPTESTCD == "half.life"]
+pen_hl <- res_df$PPORRES[res_df$treatment == "Penicillin G procaine (200,000 IU)" & res_df$PPTESTCD == "half.life"]
+stopifnot(length(amx_hl) == 1L, length(pen_hl) == 1L)
+stopifnot(abs(amx_hl / 8.11 - 1) < 0.05, abs(pen_hl / 11.61 - 1) < 0.05)
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                           ~cmax,     ~tmax, ~auclast,  ~aucinf.obs, ~clast.obs, ~half.life,
+  "Amoxicillin (200 mg)",               154850.0,  2.00,  391974.52, 391998.61,   1.75,       8.11,
+  "Penicillin G procaine (200,000 IU)", 156571.43, 2.29,  471040.97, 471080.73,   2.35,       11.61
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/kg",
+    tmax = "h",
+    auclast = "h*ug/kg",
+    aucinf.obs = "h*ug/kg",
+    clast.obs = "ug/kg",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Burmanczuk 2017 Table 1). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For penicillin G procaine, every NCA metric (`Cmax`, `Tmax`, `AUClast`,
+`AUC0-inf`, `Clast`, and terminal `t1/2`) agrees with Table 1 within 13%. For
+amoxicillin, `Tmax`, `Clast` (-15.3%), and terminal `t1/2` (-3.6%) agree within
+20%, while `Cmax`, `AUClast`, and `AUC0-inf` are starred at -24.9%. That
+offset is not a transcription error: it is a direct consequence of Jensen's
+inequality in a two-stage analysis where Table 1 reports the arithmetic mean of
+individual `V1` estimates (`0.344 +/- 0.214 kg`, 62% RSD). Because
+concentration is proportional to `1 / V1`, `mean(1 / V1_i)` exceeds
+`1 / mean(V1_i)` by roughly `1 + CV^2` (~38%), and indeed the effective volume
+implied by Table 1's macro-constants `Dose / (A + B) = 0.2675 kg` sits 22.2%
+below `0.344 kg` (substituting `0.2675 kg` reproduces Table 1 `Cmax` and
+linear-trapezoid `AUC0-t` within 3.3%). No parameter was tuned to remove this
+two-stage averaging offset. Under PKNCA's default `lin up/log down` rule (rather
+than WinNonlin's linear trapezoidal rule), simulated `AUC0-inf` is additionally
+~10% lower because concentration falls five-fold across the 2-4 h interval.
+
+# Assumptions and deviations
+
+* **Two-stage individual fits without population random effects or residual
+  error**: Burmanczuk et al. (2017) fitted each cow individually in Phoenix
+  WinNonlin 6.4 and tabulated only arithmetic means and SDs across animals
+  (Table 1). No population OMEGA matrix or residual-error variance was
+  reported, so neither model carries `eta` terms and `propSd` is set to
+  `fixed(0)` for typical-value simulation.
+* **Omission of Table 1 `k20` and inverted `V2`**: Table 1 prints `k20 = 25.26`
+  (AMX) and `44.81 1/h` (PEN) together with `V2 = 10.08` (AMX) and `8.368 kg`
+  (PEN). Numerically, these equal the post-hoc ratios `k10 * (k21 / k12)` and
+  `V1 * (k21 / k12)` (inverting the standard two-compartment volume relation
+  `Vp = V1 * k12 / k21`). In a two-compartment model fitted to milk
+  concentrations alone, peripheral elimination `k20` is structurally
+  unidentifiable; inserting `k20` into `d/dt(peripheral1)` drives `C(24 h)` to
+  `~0.002 ug/kg` and destroys the terminal exponential phase of Eq. 1 and
+  Figure 1. Conversely, the standard two-compartment ODE with `k20 = 0` and
+  Table 1's `(k10, k12, k21)` reproduces `kd` (`0.8054` vs `0.805`; `0.8562` vs
+  `0.857 1/h`) and `kel` (`0.0886` vs `0.088`; `0.0609` vs `0.061 1/h`) to
+  three decimal places. The standard two-compartment structure matching Eq. 1
+  is therefore encoded.
+* **Compartmental elimination vs. Table 1 SHAM clearance `CL`**: Table 1 `CL`
+  (`0.535` AMX, `0.467` PEN) is the non-compartmental SHAM `Dose / AUC0-inf`
+  (anchored at `C(0) = 0`), not the compartmental clearance `k10 * V1`
+  (`0.276` AMX, `0.181 kg/h` PEN). Encoding the micro-constants `(V1, k10, k12,
+  k21)` directly preserves the published `kd` and `kel` rate constants.
+* **Penicillin G procaine mass-equivalent dose**: The paper reports the PEN
+  dose as `200,000 IU/mg` (meaning 200,000 IU of procaine penicillin G). At the
+  standard WHO potency of 1,000 IU/mg for procaine benzylpenicillin, 200,000 IU
+  equals 200 mg (`200,000 ug`), which is confirmed quantitatively by Table 1
+  `CL = 0.467` (`200,000 / 471,080.73 = 0.425` before Jensen's inequality with
+  31% AUC RSD) and by exact reproduction of PEN `Cmax`, `C(60 h)`, `C(69 h)`,
+  and `Clast`.
+* **Source typesetting errata**:
+  * Concentration units in Table 1, Abstract, and Discussion print `g/kg` and
+    `g x h/kg` due to a dropped Greek `mu` symbol; Figure 1's y-axis (`ng/g` =
+    `ug/kg`), the LC-MS/MS LOQ (`2 ug/kg`), and the EU MRL (`4 ug/kg`) confirm
+    the true units are `ug/kg` and `ug*h/kg`.
+  * Several prose sentences in Material and Methods, Results, and Discussion
+    print "intramuscular" where the title, Abstract, Table 1 and Figure 1
+    captions, commercial intramammary products (Synulox L.C. and Albadry Plus),
+    and milk-central compartment definition confirm intramammary administration.
+  * Material and Methods transposes the 60 h and 72 h final sampling times
+    between AMX and PEN; Table 1 (`tlast = 60.0` AMX, `72.0` PEN) and Figure 1
+    (Panel A ending at 60 h, Panel B at 72 h) are followed.
+  * Penicillin G procaine group size is printed as `n = 9` in the Abstract
+    versus `n = 7` in Material and Methods and 7 plotted points per time point
+    in Figure 1B (`n_subjects = 7L` is recorded in the PEN model metadata with
+    both figures noted).
+  * Table 1 misprints the `tlast` unit as `g/kg` (hours, `h`), the `CL` unit as
+    `L` (`kg/h` or `L/h`), and the significance footnote as `* - P > 0.05`
+    (meant `P < 0.05` on `kel`, `t1/2,kel`, and `k21`).
+  * The PMC XML metadata swaps given and family names for the second author
+    (`Tomasz` / `Grabowski`); the citation uses `Grabowski T`.
+* **Erratum check**: No published erratum or corrigendum was identified in the
+  Journal of Veterinary Research / PMC record as of 2026-12-25.

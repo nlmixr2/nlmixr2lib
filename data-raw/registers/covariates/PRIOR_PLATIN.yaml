@@ -1,0 +1,22 @@
+names:
+- PRIOR_PLATIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received any prior platinum-based chemotherapy (cisplatin,
+  carboplatin, oxaliplatin, nedaplatin, satraplatin) before the start of the analyzed
+  treatment; 0 = platinum-naive. Time-fixed per subject.
+reference_category: 0 (platinum-naive).
+example_models:
+- Lu_2017_polatuzumab_neuropathy.R
+- Sathe_2025b_sacituzumab_pfs.R
+notes: Platinum agents are DNA-crosslinking cytotoxics with peripheral-neuropathy
+  as a well-known adverse-event profile (especially for cisplatin and oxaliplatin);
+  prior exposure is therefore a defensible pretreatment indicator in any subsequent-PN-risk
+  analysis. Sibling of `PRIOR_ANTICANCER` (broader any-modality indicator), `PRIOR_RADIATION`,
+  `PRIOR_VINCA`, and `PRIOR_TAXANE` (parallel chemotherapy-class siblings). Distinct
+  from `AUC_CARBO` (the continuous per-cycle carboplatin-AUC drug-exposure covariate,
+  which is time-varying and used as a direct drug-exposure driver in tumor-dynamics
+  models, e.g. `Zecchin_2016_survival.R`).
+gloss: canonical for prior platinum-based chemotherapy indicator
+section: Concomitant / prior medication

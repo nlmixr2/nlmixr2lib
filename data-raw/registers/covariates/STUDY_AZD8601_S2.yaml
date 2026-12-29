@@ -1,0 +1,19 @@
+names:
+- STUDY_AZD8601_S2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = mouse from Study 2 of the Almquist 2020 pooled AZD8601 (VEGF-A mRNA)
+  wound-healing analysis (n = 71; vehicle, 30, 100 or 200 ug on day 0 or days 0 and
+  3); 0 = mouse from Study 1 or Study 3. Subject-level (time-fixed).
+reference_category: 0 (Study 1 when `STUDY_AZD8601_S3` is also 0).
+source_aliases:
+- alias: Study
+  note: '`Study` -- Almquist 2020 Supplementary Data study column (level 2).'
+  from: bullet
+example_models: Almquist_2020_azd8601_wound_mouse.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Paired binary
+  indicators (with `STUDY_AZD8601_S3`) rather than one integer column, following the
+  count-to-indicator policy; Study 1 is the level with both indicators 0.
+gloss: canonical for Almquist 2020 AZD8601 wound-healing Study 2 indicator
+section: Formulation / assay / study

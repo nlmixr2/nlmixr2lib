@@ -23,7 +23,6 @@ Morcos_2023b_copanlisib <- function() {
       description = "Body surface area",
       units = "m^2",
       type = "continuous",
-      reference_category = "n/a (power scaling relative to the typical adult value 1.88 m^2)",
       notes = paste(
         "The pediatric adaptation of Morcos 2023 CTS (Methods, 'Population PK",
         "modeling'): 'The adult popPK model was adapted through allometric",
@@ -36,7 +35,8 @@ Morcos_2023b_copanlisib <- function() {
         "carries no body-size covariate (body weight was screened and not",
         "retained in Morcos 2023 CPT:PSP), so this term is the only size",
         "effect.",
-        sep = " "
+        sep = " ",
+        "Reference: n/a (power scaling relative to the typical adult value 1.88 m^2)."
       ),
       source_name = "BSA"
     ),

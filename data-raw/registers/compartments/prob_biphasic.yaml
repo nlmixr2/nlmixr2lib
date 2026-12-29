@@ -1,0 +1,17 @@
+names:
+- prob_biphasic
+role: Probability that a patient belongs to the "biphasic" latent class of a four-class
+  longitudinal tumour-size mixture model -- fast initial shrinkage of the accessible
+  tumour onto a durable static plateau. Time-invariant per subject; output of a multinomial
+  logistic regression on baseline covariates and a scalar exposure metric.
+source_aliases:
+- alias: P3
+  note: '`P3` -- Chatterjee 2017 main-article Table 2 and supplementary Table 2B row
+    label.'
+  from: header
+example_models: Chatterjee_2017_pembrolizumab_mixture.R
+notes: The durable-plateau class is the one whose existence motivated the source authors
+  to fix the resistance term of the Claret 2009 tumour-growth model to zero. See `prob_escape`
+  for why these are derived variables rather than observation endpoints.
+gloss: canonical biphasic-responder subpopulation membership probability output
+section: Survival / dropout cumulative-hazard compartments

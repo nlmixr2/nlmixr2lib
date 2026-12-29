@@ -74,6 +74,11 @@ Michelet_2025_BI754111_mpbpk <- function() {
     "complex_blood_zr89",
     "complex_blood_int_zr89"
   )
+  paper_specific_parameters <- c(
+    "alpha_l",
+    "alpha_s",
+    "delta_p"
+  )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -210,10 +215,10 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # Tumor tissue structure (Shah & Betts 2012, via Table S1). Identical to
     # the values used by modellib('Lindauer_2017_pembrolizumab').
     # ======================================================================
-    f_v_es     <- fixed(0.005);  label("Endosomal-space volume as fraction of total tumor volume (unitless)")         # Table S1 row V_es,per = 0.50% of TV
-    f_v_is     <- fixed(0.55);   label("Interstitial-space volume as fraction of total tumor volume (unitless)")      # Table S1 row V_is,per = 55% of TV
-    f_v_vs     <- fixed(0.07);   label("Vascular-space volume as fraction of total tumor volume (unitless)")          # Table S1 row V_vs,per = 7% of TV
-    plq_norm   <- fixed(12.7);   label("Tumor plasma flow per unit tissue volume (L/h/L)")                            # Table S1 row PLQ_rel = 12.7 L/h/L
+    fvol_tumor_endosomal     <- fixed(0.005);  label("Endosomal-space volume as fraction of total tumor volume (unitless)")         # Table S1 row V_es,per = 0.50% of TV
+    fvol_tumor_interstitial     <- fixed(0.55);   label("Interstitial-space volume as fraction of total tumor volume (unitless)")      # Table S1 row V_is,per = 55% of TV
+    fvol_tumor_vascular     <- fixed(0.07);   label("Vascular-space volume as fraction of total tumor volume (unitless)")          # Table S1 row V_vs,per = 7% of TV
+    q_tumor_per_volume   <- fixed(12.7);   label("Tumor plasma flow per unit tissue volume (L/h/L)")                            # Table S1 row PLQ_rel = 12.7 L/h/L
     f_lymph    <- fixed(0.002);  label("Lymph flow as fraction of tumor plasma flow; = 0.20% of PLQ (unitless)")      # Table S1 row L_per = 0.20% of PLQ
     clup_norm  <- fixed(0.0366); label("Endosomal pinocytosis per unit endosomal-space volume (L/h/L)")               # Appendix S1 param CLup_rel = 0.0366 L/h/L (Table S1 quotes the rounded 0.04)
     kdeg_endo  <- fixed(42.9);   label("Endosomal degradation rate constant of free antibody (1/h)")                  # Table S1 row K_deg = 42.9 1/h
@@ -237,7 +242,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     sigma_alb_s <- fixed(0.95);  label("Albumin reflection coefficient for small pores (unitless)")                   # Appendix S1 param sigma_alb_S = 0.95
     delta_p     <- fixed(10);    label("Osmotic pressure across the tissue vascular endothelial membrane (mmHg)")     # Appendix S1 param delta_P = 10 mmHg
     st_force    <- fixed(1);     label("Starling force (mmHg)")                                                       # Appendix S1 param St_force = 1 mmHg
-    rgas        <- fixed(62.363); label("Gas constant (L*mmHg/K/mol)")                                                # Appendix S1 param Rgas = 62.363
+    gas_constant        <- fixed(62.363); label("Gas constant (L*mmHg/K/mol)")                                                # Appendix S1 param Rgas = 62.363
     temp_k      <- fixed(310);   label("Body temperature (K)")                                                        # Appendix S1 param Temp = 310 K
 
     # ======================================================================
@@ -319,15 +324,15 @@ Michelet_2025_BI754111_mpbpk <- function() {
     gam     <- 3.141593 / 6 * shape^3
     w0      <- gam * w0sld^3 * 1000
     v_total <- w0 / 1e6
-    v_vs    <- v_total * f_v_vs
-    v_is    <- v_total * f_v_is
-    v_es    <- v_total * f_v_es
+    v_vs    <- v_total * fvol_tumor_vascular
+    v_is    <- v_total * fvol_tumor_interstitial
+    v_es    <- v_total * fvol_tumor_endosomal
 
     # ---- physiologic flows in the tumor and the lymph node (L/h) ----
-    plq    <- plq_norm * v_total
+    plq    <- q_tumor_per_volume * v_total
     lymph  <- plq * f_lymph
     clup   <- clup_norm * v_es
-    plq_ln <- plq_norm * v_lnode
+    plq_ln <- q_tumor_per_volume * v_lnode
     l_ln   <- plq_ln * f_lymph
 
     # ==================================================================
@@ -344,7 +349,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     sigma_l  <- 0.000035 * mw_mab^0.717
     a_ao_s   <- 0.2352 * exp(-0.00008295 * mw_mab) + 0.7767 * exp(-0.00053095 * mw_mab)
     a_ao_l   <- 0.3429 * exp(-0.00012175 * mw_mab) + 0.6571 * exp(-0.00000421 * mw_mab)
-    xp       <- (rgas * temp_k / (6 * 3.141593 * avogadro)) * (8 / st_force) * 1e24
+    xp       <- (gas_constant * temp_k / (6 * 3.141593 * avogadro)) * (8 / st_force) * 1e24
     xp_s     <- xp * a_ao_s * alpha_s / (a_e * r_pore_s^2)
     xp_l     <- xp * a_ao_l * alpha_l / (a_e * r_pore_l^2)
     xj       <- alpha_l * alpha_s * (sigma_alb_s - sigma_alb_l) * delta_p / st_force
@@ -376,7 +381,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # ==================================================================
     m_lag3_bi <- n_lag3_tc * n_tcell * (v_blood * 1e6) / avogadro * 1e9
     c_lag3_bi <- m_lag3_bi / v_blood
-    v_is_in   <- f_v_is * w0 / 1e6
+    v_is_in   <- fvol_tumor_interstitial * w0 / 1e6
     m_lag3_ti <- c_lag3_bi * tmulti * v_is_in
     kin_t     <- m_lag3_ti * kout_lag3
     kin_b     <- m_lag3_bi * kout_lag3

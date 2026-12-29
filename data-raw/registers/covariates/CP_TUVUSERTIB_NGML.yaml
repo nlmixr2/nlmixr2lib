@@ -1,0 +1,41 @@
+names:
+- CP_TUVUSERTIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total plasma concentration of tuvusertib (M1774; an investigational
+  orally administered inhibitor of ataxia telangiectasia and Rad3-related [ATR] protein
+  kinase), supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in PD-only linear mixed-effects exposure-response
+  models that take tuvusertib exposure as an external input to a concentration-DeltaQTcF
+  or concentration-DeltaHR equation, and as the bath concentration of an in-vitro
+  hERG concentration-response model.
+example_models:
+- Mukker_2026_tuvusertib_QTcF.R
+- Mukker_2026_tuvusertib_HR.R
+- Mukker_2026_tuvusertib_hERG.R
+notes: 'Reference: enters as a linear-slope term in the concentration-DeltaQTc expression
+  `DeltaQTcF = e0 + slope * CP_TUVUSERTIB_NGML +...` (Mukker 2026 Equation 1 and Table
+  2; the slope is reported in ms per ng/mL, so no in-model unit rescaling is needed),
+  and as the Hill-function argument of the in-vitro hERG inhibition model. Set to
+  0 outside the drug-exposure window (the concentration-slope term then collapses
+  to 0). Reference values observed: geometric mean steady-state Cmax 1410 ng/mL at
+  180 mg QD (the recommended dose for expansion); maximum observed concentration in
+  the C-QTc dataset 3290 ng/mL; median 524 ng/mL, P90 1732 ng/mL, P95 2252 ng/mL (Mukker
+  2026 Table 3 and Table S2). Unbound steady-state Cmax at 180 mg QD is 415.95 ng/mL
+  (Mukker 2026 Results 3.1). Specific scope; tuvusertib-specific. The drug-specific
+  naming follows the established `CP_<drug>_<units>` precedent (`CP_OXY_NGML`, `CP_FBX_NGML`,
+  `CP_GLASDEGIB_NGML`, `CP_RACSOTALOL_UGML`). Mukker 2026 fit the C-QTc models directly
+  to observed, time-matched plasma concentrations; the paper does not develop a population
+  PK model of its own (the PK is reported in the companion first-in-human publications).
+  Users wishing to drive these PD models from a simulated PK source must supply their
+  own concentration trajectory. The same column is reused for the in-vitro hERG model
+  because the quantity is dimensionally and semantically identical (a tuvusertib concentration
+  in ng/mL driving a concentration-response expression); the in-vitro-versus-plasma
+  distinction is documented in the per-model `covariateData[[CP_TUVUSERTIB_NGML]]$notes`.
+  The paper reports the hERG IC50 in both molar and mass units (2.83 uM = 1048 ng/mL),
+  which implies a molecular weight of 370.3 g/mol -- consistent with tuvusertib and
+  a useful internal unit check.'
+gloss: canonical for instantaneous tuvusertib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

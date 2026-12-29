@@ -1,0 +1,27 @@
+names:
+- SNP_NAT2_RS1801280_C_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Individual-level count of *NAT2* rs1801280 variant alleles (c.341T>C,
+  I114T), the defining SNP of the `NAT2*5` slow-acetylator allele family: 0 = 341T/T,
+  1 = T/C, 2 = C/C. Time-invariant (germline genotype). Where a study types only the
+  `*5`-, `*6`- and `*7`-defining SNPs, this count equals the number of `*5` alleles.
+  Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: M341
+  note: '`M341` / `*5 allele score` -- Chen 2022 Table 3 and Methods ''Covariates''
+    method 3 (0 / 1 / 2 for w/w, m/w, m/m at the *5 allele). The paper writes the
+    change as ''C341 -> T''; the variant allele of `*5` is 341C. Same orientation
+    as the canonical, no value transformation.'
+  from: bullet
+example_models: Chen_2022_isoniazid.R
+notes: 'Reference: (continuous). A count of 0 is the natural reference. Member of
+  the `SNP_<GENE>_RS<rsid>_<allele>_COUNT` family, alongside `SNP_NAT2_RS1799930_A_COUNT`
+  (`*6`) and `SNP_NAT2_RS1799931_A_COUNT` (`*7`). Use the per-SNP counts when a paper
+  gives each slow allele its own effect; when it pools them into an acetylator phenotype
+  use `NAT2_SLOW` / `NAT2_RAPID` instead. The three counts are not independent of
+  those phenotypes: their sum is the number of slow alleles (0 rapid, 1 intermediate,
+  2 slow) under the usual assumption that each allele carries one defining SNP.'
+gloss: canonical for NAT2*5 (341T>C, rs1801280) variant C-allele count
+section: Concomitant / prior medication

@@ -1,0 +1,20 @@
+names:
+- log10_cfumax
+type: paper-named-param
+role: Base-10 logarithm of the carrying capacity of a microbial growth model.
+source_aliases:
+- alias: CFUmax
+  note: '`CFUmax`, `BMAX`, `Nmax`; Kmax (unreserved).'
+  from: header
+- alias: BMAX
+  note: '`CFUmax`, `BMAX`, `Nmax`; Kmax (unreserved).'
+  from: header
+- alias: Nmax
+  note: '`CFUmax`, `BMAX`, `Nmax`; Kmax (unreserved).'
+  from: header
+example_models:
+- Bulitta_2009_ceftazidime.R
+- Cheah_2016_polymyxin_AB3070294.R
+- Lacroix_2025_polymyxinB_AB121D0.R
+gloss: canonical log10 maximum microbial population size
+section: Paper-named mechanistic parameters

@@ -1,0 +1,21 @@
+names:
+- STUDY_CTR20202613
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from CTR20202613, the multicentre phase Ib/II dose-escalation
+  study of topical 0.5% timolol maleate gel in infants with proliferative superficial
+  infantile hemangioma; 0 = record from any other study in the pooled analysis. Subject-level
+  (time-fixed).
+reference_category: 0 (the phase I healthy-adult study CTR20191402, relative bioavailability
+  fixed at 1).
+example_models: Li_2026_timolol.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. In the source
+  the study, the population (infants with infantile hemangioma vs healthy adults)
+  and the application site (lesion vs intact skin) coincide, so the indicator is effectively
+  an infant-patient switch; it is named for the trial because the source estimated
+  one relative bioavailability per trial. Sibling of `STUDY_CTR20221992`; both are
+  0 for healthy adults.
+gloss: canonical for the timolol maleate gel phase Ib/II infantile-hemangioma study
+  CTR20202613 indicator
+section: Formulation / assay / study

@@ -1,0 +1,511 @@
+---
+title: "Pembrolizumab (Higashiyama 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pembrolizumab (Higashiyama 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Higashiyama_2026_pembrolizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Higashiyama_2026_pembrolizumab"))$description`
+* Article: <https://doi.org/10.1136/jitc-2026-015204> (open access; PMC13331044)
+
+Higashiyama and colleagues measured trough pembrolizumab concentrations in
+residual clinical serum from Japanese patients with advanced non-small cell
+lung cancer (NSCLC) who switched from 200 mg every 3 weeks (Q3W) to 400 mg every
+6 weeks (Q6W). A one-compartment population PK model (Phoenix NLME, FOCE-ELS)
+was used to estimate each patient's maximum and trough concentrations (eCmax,
+eCtrough) per cycle, and the intercycle variability of eCmax during 200 mg Q3W
+was then related to immune-related adverse events after the switch. This
+article packages the population PK model; the adverse-event analyses are
+logistic and linear regressions on per-patient summaries of the individual
+predictions and are not part of the model.
+
+# Population
+
+The pop-PK cohort was 66 of the 79 patients who switched regimen at the National
+Cancer Center Hospital, Tokyo (single centre, retrospective), contributing 497
+serum samples measured by LC-MS/MS (Methods). At the start of 200 mg Q3W the
+median age was 70 years (range 32-84), 50 patients (75.8%) were men, 62 (93.9%)
+were current or former smokers, 47 (71.2%) had non-squamous histology and 46
+(69.7%) had high PD-L1 expression. Median body surface area (BSA) was 1.58 m^2
+(range 1.25-1.90) and median serum albumin 3.7 g/dL (2.1-4.5); at the start of
+400 mg Q6W these were 1.59 m^2 (1.25-1.95) and 3.9 g/dL (2.8-4.6) (Table 1).
+Patients received a median of six 200 mg Q3W cycles (range 1-37) before the
+switch. Samples were pre-dose: before 200 mg Q3W cycles 1, 2 and 3 (or 4),
+before the first 400 mg Q6W cycle and before every later cycle.
+
+The same information is available programmatically via
+`readModelDb("Higashiyama_2026_pembrolizumab")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Higashiyama_2026_pembrolizumab.R`; they are
+collected here.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment linear model | n/a | Methods, 'Pharmacokinetic modeling and simulation' |
+| `V = tvV * (Alb/median)^dVdAlb * (BSA/median)^dVdBSA * exp(eta)` | n/a | Methods, 'Determination and validation of the PK model' (final-model equation) |
+| `Cl = tvCl * (Alb/median)^dCldAlb * (BSA/median)^dCldBSA * exp(etaCl)` | n/a | Methods, final-model equation |
+| `lcl` (tvCl) | log(0.111 L/day) | Supplementary Table 1: 111 mL/day |
+| `lvc` (tvV, fixed) | log(5.34 L) | Supplementary Table 1: 5340 mL; bootstrap 5340-5340, CV% NC |
+| `e_alb_cl` (dCldAlb) | -1.31 | Supplementary Table 1 |
+| `e_alb_vc` (dVdAlb) | -1.04 | Supplementary Table 1 |
+| `e_bsa_cl` (dCldBSA) | 1.88 | Supplementary Table 1 |
+| `e_bsa_vc` (dVdBSA) | 1.66 | Supplementary Table 1 |
+| Albumin centring | 37 g/L (3.7 g/dL) | Table 1 median, start of 200 mg Q3W |
+| BSA centring | 1.58 m^2 | Table 1 median, start of 200 mg Q3W |
+| `etalcl` | fixed(0) | Methods equation `exp(etaCl)`; variance not reported |
+| `etaiov_vc_1`, `etaiov_vc_2` | fixed(0) | Methods equation `etaVx0 x (Regimen = 1) + etaVx1 x (Regimen = 2)`; variances not reported |
+| `propSd` (stdev0) | 0.159 | Supplementary Table 1 |
+
+# Virtual cohort
+
+The individual data are not public. The cohort below draws albumin and BSA
+independently from normal distributions centred on the Table 1 medians at the
+start of 200 mg Q3W, rejecting and redrawing any value outside the published
+range so that the range limits stay definitions rather than piling values at
+the edges. The draws use base R and are passed to a typical-value
+(`zeroRe()`) solve, so the cohort is identical on every machine. Because the
+packaged model has no non-zero random effects, the spread below reflects the
+covariates only.
+
+```{r cohort}
+set.seed(20261208)
+
+draw_truncnorm <- function(n, mean, sd, lower, upper) {
+  out <- rnorm(n, mean, sd)
+  bad <- out < lower | out > upper
+  while (any(bad)) {
+    out[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- out < lower | out > upper
+  }
+  out
+}
+
+n_cohort <- 66L
+cohort <- tibble(
+  id = seq_len(n_cohort),
+  ALB = draw_truncnorm(n_cohort, 37, 5, 21, 45), # g/L; Table 1 3.7 g/dL (2.1-4.5)
+  BSA = draw_truncnorm(n_cohort, 1.58, 0.14, 1.25, 1.90) # m^2; Table 1 1.58 (1.25-1.90)
+)
+summary(cohort[, c("ALB", "BSA")])
+```
+
+# Model equations, typical patient
+
+```{r typical-params}
+mod <- readModelDb("Higashiyama_2026_pembrolizumab")
+ui <- rxode2::rxode(mod)
+mod_typical <- rxode2::zeroRe(ui)
+
+cl_typ <- exp(ui$theta[["lcl"]])
+vc_typ <- exp(ui$theta[["lvc"]])
+kel_typ <- cl_typ / vc_typ
+c(
+  CL_L_per_day = cl_typ, V_L = vc_typ,
+  half_life_day = log(2) / kel_typ
+)
+```
+
+For a patient at the reference albumin and BSA the model gives CL 0.111 L/day,
+V 5.34 L and a half-life of about 33 days.
+
+# Event-table helper
+
+Pembrolizumab is given as a 30-minute intravenous infusion. The paper does not
+state how the infusion was represented in the fit; a 30-minute infusion into
+`central` is used here (see Assumptions).
+
+```{r events-helper}
+inf_dur <- 0.5 / 24 # day
+
+# Doses: data frame with columns time, amt, OCC.
+build_events <- function(ids, covs, doses, obs_times) {
+  dose_rows <- tidyr::crossing(id = ids, doses) |>
+    mutate(evid = 1L, cmt = "central", dur = inf_dur)
+  obs_rows <- tidyr::crossing(id = ids, time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, dur = 0)
+  # Observation records take the regimen period of the most recent dose.
+  occ_breaks <- doses |> arrange(time)
+  obs_rows$OCC <- vapply(
+    obs_rows$time,
+    function(tt) occ_breaks$OCC[max(c(1L, which(occ_breaks$time <= tt)))],
+    numeric(1)
+  )
+  bind_rows(dose_rows, obs_rows) |>
+    left_join(covs, by = "id") |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+```
+
+# Switch scenario: six 200 mg Q3W cycles then 400 mg Q6W
+
+The median patient received six 200 mg Q3W cycles before switching. The figure
+below is the typical-patient analogue of the individual profiles in Figure 3 of
+the paper (which use each patient's own random effects): saw-tooth Q3W cycles
+rising toward steady state, then larger Q6W peaks and deeper troughs.
+
+```{r switch-sim}
+q3w_times <- seq(0, by = 21, length.out = 6)
+switch_day <- max(q3w_times) + 21
+q6w_times <- seq(switch_day, by = 42, length.out = 6)
+switch_doses <- bind_rows(
+  tibble(time = q3w_times, amt = 200, OCC = 1),
+  tibble(time = q6w_times, amt = 400, OCC = 2)
+)
+dose_times <- switch_doses$time
+obs_switch <- sort(unique(c(
+  seq(0, max(q6w_times) + 42, by = 1),
+  dose_times + inf_dur, # end of infusion = Cmax
+  dose_times # pre-dose trough (dose sorts first, so this is after the dose)
+)))
+
+typ_cov <- tibble(id = 1L, ALB = 37, BSA = 1.58)
+ev_typ <- build_events(1L, typ_cov, switch_doses, obs_switch)
+sim_typ <- rxode2::rxSolve(mod_typical, ev_typ, returnType = "data.frame")
+
+ggplot(sim_typ, aes(time, Cc)) +
+  geom_line(colour = "steelblue4") +
+  geom_vline(xintercept = switch_day, linetype = "dashed") +
+  annotate("text",
+    x = switch_day, y = 140, label = "switch to 400 mg Q6W",
+    hjust = -0.05, size = 3
+  ) +
+  labs(
+    x = "Time after first dose (day)", y = "Pembrolizumab (ug/mL)",
+    title = "Typical patient (albumin 37 g/L, BSA 1.58 m^2)",
+    caption = "Typical-value analogue of Figure 3 of Higashiyama 2026."
+  )
+```
+
+## Closed-form check
+
+A linear one-compartment model with zero-order infusions has an analytic
+solution by superposition. Both sides use the same parameters, so the
+difference is solver error only and a tight bound applies.
+
+```{r closed-form}
+conc_closed_form <- function(t, doses, cl, v, tinf) {
+  k <- cl / v
+  out <- numeric(length(t))
+  for (i in seq_len(nrow(doses))) {
+    td <- doses$time[i]
+    r0 <- doses$amt[i] / tinf
+    dt <- t - td
+    during <- dt > 0 & dt <= tinf
+    after <- dt > tinf
+    out[during] <- out[during] + r0 / cl * (1 - exp(-k * dt[during]))
+    out[after] <- out[after] +
+      r0 / cl * (1 - exp(-k * tinf)) * exp(-k * (dt[after] - tinf))
+  }
+  out
+}
+
+chk <- sim_typ |>
+  filter(time > 0) |>
+  mutate(
+    cf = conc_closed_form(time, switch_doses, cl_typ, vc_typ, inf_dur),
+    rel_diff = abs(Cc - cf) / cf
+  )
+stopifnot(max(chk$rel_diff) < 1e-4)
+max(chk$rel_diff)
+```
+
+## Trough and peak around the switch
+
+```{r switch-metrics}
+trough_cycle3 <- conc_closed_form(42, switch_doses, cl_typ, vc_typ, inf_dur)
+trough_last_q3w <- conc_closed_form(switch_day, switch_doses, cl_typ, vc_typ, inf_dur)
+cmax_first_q6w <- conc_closed_form(switch_day + inf_dur, switch_doses, cl_typ, vc_typ, inf_dur)
+cmax_first_q3w <- conc_closed_form(inf_dur, switch_doses, cl_typ, vc_typ, inf_dur)
+
+typ_metrics <- tibble(
+  Metric = c(
+    "Cmax, first 200 mg dose",
+    "Trough before cycle 3 (day 42)",
+    "Trough before the switch (after 6 cycles)",
+    "Cmax, first 400 mg dose"
+  ),
+  `Typical patient (ug/mL)` = signif(
+    c(cmax_first_q3w, trough_cycle3, trough_last_q3w, cmax_first_q6w), 3
+  )
+)
+knitr::kable(typ_metrics)
+```
+
+## Comparison with Figure 2
+
+The paper reports no NCA table, so the comparison uses the medians read from
+Figure 2. Figure 2A shows the **observed** pre-dose concentration before cycle
+3 of 200 mg Q3W in 139 patients (medians about 43 ug/mL without and 37 ug/mL
+with irAEs). Figure 2B shows the **individual model estimates** of Cmax at the
+first 400 mg dose in the 66 pop-PK patients (median about 113 ug/mL in every
+subgroup), which depend on each patient's own random effects and number of
+Q3W cycles before the switch (range 1-37).
+
+```{r cohort-sim}
+obs_cohort <- sort(unique(c(
+  seq(0, max(q6w_times) + 42, by = 3),
+  42, switch_day, switch_day + inf_dur
+)))
+ev_cohort <- build_events(cohort$id, cohort, switch_doses, obs_cohort)
+sim_cohort <- rxode2::rxSolve(mod_typical, ev_cohort,
+  keep = c("ALB", "BSA"), returnType = "data.frame"
+)
+
+# At a dose time the infusion has not yet delivered drug, so the solved value
+# there is the pre-dose concentration.
+c3_trough <- sim_cohort |> filter(time == 42)
+q6w_cmax <- sim_cohort |> filter(abs(time - (switch_day + inf_dur)) < 1e-9)
+
+fig2_cmp <- tibble(
+  Metric = c(
+    "Pre-dose concentration before cycle 3",
+    "Cmax at the first 400 mg dose (6 prior Q3W cycles)"
+  ),
+  `Figure 2 median (read from figure)` = c("~43 / ~37 (observed)", "~113 (individual estimates)"),
+  `Typical patient (ug/mL)` = signif(c(trough_cycle3, cmax_first_q6w), 3),
+  `Cohort median, covariates only (ug/mL)` = signif(
+    c(median(c3_trough$Cc), median(q6w_cmax$Cc)), 3
+  )
+)
+knitr::kable(fig2_cmp)
+
+# Cycle-3 trough: the typical patient and the covariate cohort centre must
+# sit between the two Figure 2A subgroup medians (37 and 43 ug/mL) within a
+# 15% envelope; a mis-transcribed CL, V or exponent moves this by far more.
+stopifnot(
+  abs(trough_cycle3 / 40 - 1) < 0.15,
+  abs(median(c3_trough$Cc) / 40 - 1) < 0.15
+)
+```
+
+The cycle-3 trough of the typical patient (about 40 ug/mL) falls between the
+two observed Figure 2A medians. The typical-patient Cmax at the first 400 mg
+dose (about 138 ug/mL after six Q3W cycles) is about 20% above the median of
+the individual estimates in Figure 2B. That figure plots post hoc estimates
+that include each patient's regimen-specific volume random effect for the Q6W
+period and each patient's actual number of prior cycles (one to 37), neither of
+which a typical-value simulation can reproduce; the packaged model was not
+adjusted to close the gap.
+
+## Covariate-driven prediction band
+
+Compare with Supplementary Figure 2B (VPC, concentration versus time after the
+first dose). The band below reflects only the albumin and BSA spread of the
+virtual cohort and is therefore narrower than the published 90% prediction
+interval, which includes the unreported random effects.
+
+```{r covariate-band}
+sim_cohort |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4") +
+  geom_vline(xintercept = switch_day, linetype = "dashed") +
+  labs(
+    x = "Time after first dose (day)", y = "Pembrolizumab (ug/mL)",
+    title = "Covariate-only 90% band, switch after six Q3W cycles",
+    caption = "Compare Supplementary Figure 2B of Higashiyama 2026."
+  )
+```
+
+# PKNCA validation
+
+## Single 200 mg dose: mass balance
+
+For a linear model, AUC from zero to infinity after a single dose equals
+Dose / CL for each subject. The cohort is followed for one year (about 11
+half-lives) after a single 200 mg infusion.
+
+```{r pknca-single}
+sd_doses <- tibble(time = 0, amt = 200, OCC = 1)
+sd_obs <- sort(unique(c(0, inf_dur, 0.25, 1, 2, 4, 7, seq(14, 365, by = 7))))
+ev_sd <- build_events(cohort$id, cohort, sd_doses, sd_obs) |>
+  mutate(treatment = "200 mg single dose")
+sim_sd <- rxode2::rxSolve(mod_typical, ev_sd,
+  keep = c("treatment"), returnType = "data.frame"
+)
+
+conc_sd <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_sd <- ev_sd |>
+  filter(evid == 1) |>
+  select(id, time, amt, dur, treatment)
+
+o_conc_sd <- PKNCA::PKNCAconc(conc_sd, Cc ~ time | treatment + id)
+o_dose_sd <- PKNCA::PKNCAdose(dose_sd, amt ~ time | treatment + id,
+  route = "intravascular", duration = "dur"
+)
+int_sd <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+  aucinf.obs = TRUE, half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc_sd, o_dose_sd, intervals = int_sd))
+
+aucinf <- as.data.frame(nca_sd$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, aucinf = PPORRES)
+cl_ind <- sim_sd |>
+  group_by(id) |>
+  summarise(cl = first(cl), .groups = "drop")
+mb <- inner_join(aucinf, cl_ind, by = "id") |>
+  mutate(pct_diff = 100 * (aucinf * cl / 200 - 1))
+stopifnot(nrow(mb) == n_cohort, max(abs(mb$pct_diff)) < 2)
+summary(mb$pct_diff)
+
+summary(nca_sd)
+```
+
+## Steady state: 200 mg Q3W versus 400 mg Q6W
+
+Both regimens deliver the same dose per 6 weeks, so at steady state the AUC over
+one 400 mg Q6W interval must equal twice the AUC over one 200 mg Q3W interval;
+the Q6W regimen trades a higher peak for a lower trough. Each arm is dosed for
+one year (about 11 half-lives) and the last interval ending at day 378 is
+analysed.
+
+```{r pknca-ss}
+ss_arm <- function(label, amt, tau, occ, id_offset) {
+  doses <- tibble(time = seq(0, 378 - tau, by = tau), amt = amt, OCC = occ)
+  last_dose <- max(doses$time)
+  obs <- sort(unique(c(
+    seq(0, 378, by = 1), last_dose + inf_dur,
+    last_dose + c(0.25, 0.5)
+  )))
+  covs <- cohort |> mutate(id = id + id_offset)
+  build_events(covs$id, covs, doses, obs) |>
+    mutate(treatment = label, ss_start = last_dose, tau = tau)
+}
+ev_ss <- bind_rows(
+  ss_arm("200 mg Q3W", 200, 21, 1, 0L),
+  ss_arm("400 mg Q6W", 400, 42, 2, 1000L)
+)
+stopifnot(!anyDuplicated(ev_ss[ev_ss$evid == 1, c("id", "time")]))
+sim_ss <- rxode2::rxSolve(mod_typical, ev_ss,
+  keep = c("treatment"), returnType = "data.frame"
+)
+
+conc_ss <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_ss <- ev_ss |>
+  filter(evid == 1) |>
+  select(id, time, amt, dur, treatment)
+int_ss <- ev_ss |>
+  distinct(treatment, ss_start, tau) |>
+  transmute(
+    treatment,
+    start = ss_start, end = ss_start + tau,
+    cmax = TRUE, cmin = TRUE, auclast = TRUE
+  )
+
+o_conc_ss <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id)
+o_dose_ss <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id,
+  route = "intravascular", duration = "dur"
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc_ss, o_dose_ss, intervals = int_ss))
+
+ss_tab <- as.data.frame(nca_ss$result) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+
+auc_ratio <- ss_tab$auclast[ss_tab$treatment == "400 mg Q6W"] /
+  ss_tab$auclast[ss_tab$treatment == "200 mg Q3W"]
+stopifnot(abs(auc_ratio - 2) < 0.02)
+
+ss_tab |>
+  mutate(across(c(cmax, cmin, auclast), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    Regimen = treatment,
+    `Cmax,ss (ug/mL)` = cmax,
+    `Cmin,ss (ug/mL)` = cmin,
+    `AUCtau,ss (ug*day/mL)` = auclast
+  ) |>
+  knitr::kable()
+```
+
+The paper does not report steady-state exposures, so this table is shown for
+reference only; the AUC ratio of 2 is the structural check. A published-versus-
+simulated NCA table is not possible for this source.
+
+# Assumptions and deviations
+
+* **Random-effect variances not reported.** The final model has IIV on CL
+  (`exp(etaCl)`) and a separate random effect on V for each regimen period
+  (`etaVx0` for 200 mg Q3W, `etaVx1` for 400 mg Q6W), and Supplementary Table 2
+  counts nine parameters for the final model, but Supplementary Table 1 prints
+  only the seven fixed-effect and residual-error rows and no variance appears
+  anywhere in the paper or supplements. The three random effects are carried as
+  `fixed(0)` placeholders (`etalcl`, `etaiov_vc_1`, `etaiov_vc_2`), so the
+  model gives typical-value (covariate-driven) predictions only and cannot
+  reproduce the width of the published VPC. The regimen-specific volume
+  effect is encoded as between-occasion variability through the `OCC` column
+  (1 = 200 mg Q3W period, 2 = 400 mg Q6W period); `OCC` has no effect until
+  the variances are supplied.
+* **Supplementary Table 1 versus the Methods equation.** The Methods print V
+  5339 mL, Cl 110 mL/day and exponents -1.02 (albumin on V), -1.29 (albumin
+  on Cl), 1.64 (BSA on V) and 1.86 (BSA on Cl). The model uses the table
+  values (5340 mL, 111 mL/day, -1.04, -1.31, 1.66, 1.88), which are the
+  reported parameter estimates; the differences are 2% or less.
+* **Typical volume fixed.** Supplementary Table 1 gives a bootstrap interval of
+  5340-5340 mL with CV% 'NC' for tvV while every other row has a spread, and
+  the Methods note that the condition number of the base model exceeded 1000
+  with individual V values close to the population mean. tvV is therefore
+  treated as fixed (`lvc <- fixed(log(5.34))`).
+* **Covariate centring.** The equations divide by 'median Alb' and 'median
+  BSA' without giving the numbers. The Table 1 medians at the start of 200 mg
+  Q3W (3.7 g/dL = 37 g/L; 1.58 m^2) are used, because every patient's PK
+  records begin in that period. The medians at the start of 400 mg Q6W
+  (3.9 g/dL = 39 g/L; 1.59 m^2) are the alternative reading; with the
+  printed exponents, centring on 39 g/L instead would raise typical CL by
+  about 7% and V by about 6% at any given albumin.
+* **Albumin units.** The paper reports albumin in g/dL; the model takes the
+  canonical `ALB` in g/L (multiply g/dL by 10).
+* **Residual error.** Supplementary Table 1 lists `stdev0 = 0.159` without an
+  error equation. A dimensionless Phoenix `stdev0` together with the
+  fan-shaped DV-versus-PRED plot (Supplementary Figure 1A) indicates a
+  proportional (multiplicative) error, encoded as `prop(0.159)`. A
+  log-additive reading with SD 0.159 is numerically almost identical.
+* **Infusion.** The paper does not describe how the dose was input. A
+  30-minute intravenous infusion, the labelled administration, is used.
+* **Covariates held constant.** Albumin and BSA may have been time-varying in
+  the fit (Table 1 gives values at both regimen starts); the simulations here
+  hold each subject's baseline values constant.
+* **Virtual cohort.** Albumin and BSA are drawn independently from truncated
+  normal distributions matched to the Table 1 medians and ranges; the
+  standard deviations (5 g/L, 0.14 m^2) are assumptions, since the paper
+  gives only medians and ranges.
+* **Adverse-event models not packaged.** The associations between intercycle
+  eCmax variability and immune-related adverse events (Figure 4, Supplementary
+  Table 7) and the linear regression of %CV-eCmax on platelet count and renal
+  dysfunction (Figure 5) are statistical regressions on summaries of
+  individual post hoc predictions, with a high/low split whose threshold is
+  not reported; they are not exposure-response models and are not included.
+* **Literature check.** A EuropePMC search on 2026-12-24 found no erratum or
+  correction for this article.

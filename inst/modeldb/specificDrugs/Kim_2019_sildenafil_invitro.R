@@ -57,6 +57,7 @@ Kim_2019_sildenafil_invitro <- function() {
   # Bookkeeping sink integrating the dissolution flux: the dissolution
   # medium, not a biological compartment.
   paper_specific_compartments <- c("released")
+  paper_specific_parameters <- c("lam50")
 
   compartmentData <- list(
     depot = list(

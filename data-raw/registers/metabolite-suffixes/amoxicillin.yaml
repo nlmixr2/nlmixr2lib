@@ -1,0 +1,7 @@
+names:
+- amoxicillin
+role: Amoxicillin as a non-parent analyte in a multi-drug model (`central_amoxicillin`,
+  `peripheral1_amoxicillin`, `Cc_amoxicillin`).
+example_models: Favie_2020_neonatalHypothermia.R
+gloss: canonical amoxicillin sibling-drug suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)

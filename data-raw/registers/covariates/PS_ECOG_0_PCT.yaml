@@ -1,0 +1,17 @@
+names:
+- PS_ECOG_0_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort with an Eastern
+  Cooperative Oncology Group (ECOG) Performance Status score of 0 at baseline (fully
+  active / asymptomatic). Continuous covariate scaled in percent (not fraction). Higher
+  arm-level ECOG-0 fraction typically indicates a healthier / more-active enrolled
+  cohort and is associated with better survival outcomes.
+example_models: Franzese_2026_pdl1_nsclc_mbma.R
+notes: 'Reference: 0% (no ECOG-0 patients; all ECOG >= 1). MBMA study-arm-level covariate.
+  Distinct from the per-subject `ECOG_GE1` and `ECOG_GE2` binaries (individual-level
+  indicators). Family precedent: `DIS_CHD_PERCENT` (Vargo 2014). Sibling members of
+  the same family: `PS_ECOG_1_PCT`, `PS_ECOG_2_PCT`, `PS_ECOG_3_PCT`.'
+gloss: canonical for ECOG-performance-status-0 cohort prevalence percentage
+section: Formulation / assay / study

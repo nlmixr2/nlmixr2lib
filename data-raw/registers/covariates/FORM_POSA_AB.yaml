@@ -1,0 +1,28 @@
+names:
+- FORM_POSA_AB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the posaconazole delayed-release solid tablet formulation
+  A or B (the two early prototype formulations used in some phase 1 studies of the
+  van Iersel 2018 pooled analysis); 0 = subject received tablet formulation C or D
+  (the later formulations, with D being the marketed / commercial formulation and
+  the predominant formulation across the pooled data set). Per-dose-record categorical
+  indicator switching relative bioavailability F1 between the prototype and later
+  tablet formulations.
+reference_category: '0 (tablet C or D; the predominant formulation across the pooled
+  data set and the typical-value F1 = 1 reference in van Iersel 2018 final model per
+  Results ''Posaconazole exposure... and impact of covariates'': ''tablet formulation
+  D is the marketed image and the predominant formulation used across the data set
+  and was taken as the reference formulation for the relative bioavailability estimate
+  for tablet formulations A and B'').'
+example_models: vanIersel_2018_posaconazole.R
+notes: Specific scope because the prototype-A-or-B vs later-C-or-D contrast is paper-specific
+  to the van Iersel 2018 posaconazole solid-tablet clinical-development pooled analysis.
+  Drug-specific member of the `FORM_<drug>_<contrast>` family alongside `FORM_ASV_LIQUID`
+  (asunaprevir), `FORM_SAR_DP2` (sarilumab), `FORM_VISMO_PHASEI` (vismodegib), `FORM_LINAG_TAB1`
+  (linagliptin), `FORM_ABA_PHASE2` (abatacept). Set to 0 for routine commercial-formulation
+  simulation (tablet D).
+gloss: canonical for posaconazole prototype tablet (A or B) vs later (C or D) tablet
+  formulation indicator
+section: Formulation / assay / study

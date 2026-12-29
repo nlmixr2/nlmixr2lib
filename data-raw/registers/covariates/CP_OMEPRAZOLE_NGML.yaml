@@ -1,0 +1,30 @@
+names:
+- CP_OMEPRAZOLE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of omeprazole (racemic, total parent
+  drug) supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Drives the irreversible inactivation of the gastric H+/K+-ATPase
+  in mechanism-based intragastric-pH models of proton-pump inhibitors.
+source_aliases:
+- alias: Cp
+  note: '`Cp` (Soliman 2025 supplementary Equation S6; values in ng/mL).'
+  from: bullet
+example_models: Soliman_2025_omeprazole.R
+notes: 'Reference: enters as the second-order inactivation term `kinact * pump * CP_OMEPRAZOLE_NGML`
+  of the relative pump-activity equation (Soliman 2025 supplementary Equation S6,
+  `kd = 0.00388 1/h per ng/mL` from Katashima 1998). Set to 0 for drug-free records.
+  Reference values observed: simulated day-8 median Cmax about 250 ng/mL after 20
+  mg once daily in adults and about 700-1140 ng/mL after 0.7 mg/kg once daily in children
+  aged 4 months to 6 years (Soliman 2025 supplementary Table S6). Specific scope;
+  omeprazole-specific. Follows the established `CP_<drug>_<units>` precedent, with
+  the INN spelled out. Not the same quantity as `DOSE_OMEPRAZOLE_MGD` / `CONMED_OMEPRAZOLE`,
+  which describe omeprazole as a co-medication of another modelled drug. In the founding
+  paper the concentration came from a GastroPlus whole-body PBPK model that the paper
+  does not specify fully enough to reproduce, so users supply it from their own omeprazole
+  PK model or from observed concentrations. The metabolites (hydroxy-omeprazole, omeprazole
+  sulphone) do not inhibit acid secretion and must not be added in.'
+gloss: canonical for instantaneous omeprazole plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

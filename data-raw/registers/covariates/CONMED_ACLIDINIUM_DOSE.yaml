@@ -1,0 +1,74 @@
+names:
+- CONMED_ACLIDINIUM_DOSE
+- CONMED_ARFORMOTEROL_DOSE
+- CONMED_AZD9668_DOSE
+- CONMED_BATEFENTEROL_DOSE
+- CONMED_BEA2180_DOSE
+- CONMED_BECLOMETHASONE_DOSE
+- CONMED_BUDESONIDE_DOSE
+- CONMED_CILOMILAST_DOSE
+- CONMED_FLUTICASONEFUROATE_DOSE
+- CONMED_FLUTICASONEPROPIONATE_DOSE
+- CONMED_FORMOTEROL_DOSE
+- CONMED_GLYCOPYRRONIUM_DOSE
+- CONMED_GSK233705_DOSE
+- CONMED_INDACATEROL_DOSE
+- CONMED_MOMETASONE_DOSE
+- CONMED_OLODATEROL_DOSE
+- CONMED_PH797804_DOSE
+- CONMED_REVEFENACIN_DOSE
+- CONMED_ROFLUMILAST_DOSE
+- CONMED_SALMETEROL_DOSE
+- CONMED_TIOTROPIUM_DOSE
+- CONMED_UMECLIDINIUM_DOSE
+- CONMED_VILANTEROL_DOSE
+type: continuous
+scope: specific
+units: ug/day
+description: 'Total daily dose of the named agent assigned to the study arm (per-arm
+  meta-analysis) or to the individual subject (subject-level trial simulation). 0
+  = the agent was not given as a randomized treatment in this arm, so it contributes
+  nothing; every column of the family 0 = a placebo (or background-therapy-only) arm.
+  Members of the `CONMED_<INN>_DOSE` family, alongside its rheumatoid-arthritis, psoriasis,
+  statin and anticoagulant members. Units: ug/day of TOTAL DAILY dose throughout this
+  family, including for the orally dosed agents (roflumilast, cilomilast), so that
+  one unit serves every column and matches the unit of each drug''s ED50. Note that
+  a b.i.d. regimen therefore appears as twice its per-administration dose -- budesonide
+  160 ug b.i.d. is 320, formoterol 9 ug b.i.d. is 18, aclidinium 400 ug b.i.d. is
+  800.'
+source_aliases:
+- alias: avdostot1
+  note: '`avdostot1` / `avdostot2` / `avdostot3` -- the Yang 2026 control streams
+    carry up to three treatment slots per arm, each a (`drgNoN`, `avdostotN`) pair
+    of a drug code and its average total daily dose. The wide per-drug columns of
+    this family are the same information keyed by drug name instead of by slot: the
+    source''s `IF (drgNo1.EQ.25) VILDOSE = avdostot1` idiom becomes a `CONMED_VILANTEROL_DOSE`
+    column directly.'
+  from: bullet
+example_models:
+- Yang_2026_copd_fev1_adipd_mbma.R
+- Yang_2026_copd_fev1_ipd.R
+notes: 'Reference: 0 (this agent was not given as a randomized treatment in this arm).
+  Reference doses against which the founding model quotes each drug''s reference efficacy:
+  aclidinium 200 (q.d.) / 800 (b.i.d.), arformoterol 50, budesonide 320, formoterol
+  18, indacaterol 75, glycopyrronium 100, roflumilast 500, tiotropium 18 (HandiHaler)
+  / 5 (Respimat), vilanterol 25, revefenacin 175, olodaterol 5, batefenterol 400,
+  fluticasone furoate 100 ug/day. Ten of the 23 carry NO dose-response at all -- beclomethasone,
+  cilomilast, fluticasone propionate, mometasone, salmeterol, umeclidinium, AZD9668,
+  GSK233705, BEA2180 and PH797804 have a single constant effect, and the model keys
+  those on the column being NON-ZERO, following the idiom already recorded for `CONMED_MTX_DOSE`
+  in `Mandema_2011_biologicDMARDs_mbma.R`. The column still carries the dose so the
+  arm is self-describing; do not read dose-proportionality into those ten. `CONMED_FLUTICASONEPROPIONATE_DOSE`
+  and `CONMED_FLUTICASONEFUROATE_DOSE` are DIFFERENT MOLECULES with different effects
+  and different dose-responses and must never be merged into a single "fluticasone"
+  column; the founding source''s own Table S3 mislabels one as a ratio of the other,
+  which is exactly the confusion the two distinct names prevent. `CONMED_ARFORMOTEROL_DOSE`
+  carries no parameters of its own in the founding model, which assumes arformoterol''s
+  Emax equals formoterol''s and its ED50 is half of formoterol''s because it is the
+  single active enantiomer of racemic formoterol. Several columns name development
+  codes rather than INNs (AZD9668, BEA2180, GSK233705, PH797804) because the source
+  identifies those investigational compounds only by code; if one is later assigned
+  an INN, register the INN name as an alias rather than renaming the column.'
+gloss: canonical for the per-arm total daily dose of a named respiratory agent in
+  a COPD dose-response meta-analysis
+section: COPD FEV1 meta-analysis columns

@@ -1,0 +1,31 @@
+names:
+- BSA_AFFECTED_PCT
+type: continuous
+scope: general
+units: '%'
+description: Per-subject baseline percentage of total body surface area affected by
+  a skin disease (psoriatic plaque, atopic-dermatitis lesion, vitiligo, burn). Time-fixed
+  baseline value from the screening / baseline skin assessment. An extent-of-disease
+  measure, not a body-size measure.
+source_aliases:
+- alias: BSA
+  note: '`BSA` / `BSA (%)` / "body surface area (BSA) involvement" -- Li 2022 gumokimab
+    (AK111) population PK/PD; used in `Li_2022_gumokimab.R`.'
+  from: bullet
+- alias: TBSA
+  note: '`TBSA` (total body surface area burned) -- the burn-literature form of the
+    same quantity; used in `Shenkoya_2026_enoxaparin.R`.'
+  from: bullet
+example_models:
+- Li_2022_gumokimab.R
+- Shenkoya_2026_enoxaparin.R
+notes: 'Reference: used with power scaling `(BSA_AFFECTED_PCT / <ref>)^exponent`.
+  Reference value observed: 31% (`Li_2022_gumokimab.R`, Li 2022 Eq 7). NOT body surface
+  area in m^2: papers in dermatology routinely abbreviate the affected percentage
+  as "BSA", which collides with the canonical `BSA` (m^2) and `BSA_BASE`. Read the
+  units in the source''s demographics table before mapping a "BSA" column. Named without
+  a `_BL` suffix by analogy with `BMBLAST_PCT` (a per-subject baseline percentage);
+  a model needing a time-varying affected percentage should propose a separate column.
+  Scope general because the same quantity recurs across skin diseases and burns.'
+gloss: canonical for baseline percentage of body surface area affected by a skin disease
+section: Demographics

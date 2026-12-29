@@ -1,0 +1,43 @@
+names:
+- MIX_LARGE_BASE
+type: binary
+scope: specific
+units: (binary)
+description: 'Per-subject latent mixture-model class indicator from the Schindler
+  2017 imatinib-GIST liver-metastases joint tumor-dynamics model. 1 = subject classified
+  to the larger-baseline subpopulation (typical lesion 1 baseline 76.6 mm MTD / 161
+  mL Vactual / 187 mL Vellipsoid; estimated population probability Ppop1 = 0.348 in
+  Schindler 2017 Table 2 row ''Ppop1''); 0 = subject classified to the smaller-baseline
+  subpopulation (typical lesion 1 baseline 20.9 mm MTD / 3.45 mL Vactual / 3.93 mL
+  Vellipsoid). Not a measured clinical covariate -- the mixture assignment is the
+  per-subject latent-class index from a NONMEM `$MIXTURE` block describing the observed
+  bimodal distribution of baseline tumor sizes (Schindler 2017 Methods, "Maximum transaxial
+  diameter, actual volumes, and ellipsoidal volume models" subsection: "Semiparametric
+  distributions and mixture models were investigated to describe the observed bimodal
+  distribution in baseline MTD, Vactual, and Vellipsoid"). One assignment per subject
+  is shared across the three size models (MTD, Vactual, Vellipsoid) and across the
+  subject''s up-to-two lesions; density (`D0`) is not mixture-indexed.'
+reference_category: 0 (smaller-baseline subpopulation; majority class at 65.2 % of
+  the source cohort).
+source_aliases:
+- alias: MIXTURE
+  note: '`MIXTURE` -- NONMEM `$MIXTURE` block class index in the Schindler 2017 estimation
+    run (component 1 = larger-baseline subpop with P = 0.348, component 2 = smaller-baseline
+    subpop); the binary indicator is `MIX_LARGE_BASE = as.integer(MIXTURE == 1)`.'
+  from: header
+example_models: Schindler_2017_imatinib.R
+notes: 'Schindler 2017 Methods reports 22 % of patients with one target lesion vs
+  39 % of patients with two target lesions were assigned to subpopulation 1, suggesting
+  the larger-baseline class is enriched among multi-lesion patients. For typical-value
+  simulation set `MIX_LARGE_BASE = 1` to reproduce the larger-baseline phenotype (dominates
+  Figure 2 right panel typical-individual trajectory) or `MIX_LARGE_BASE = 0` to reproduce
+  the smaller-baseline phenotype. For population simulation, draw `MIX_LARGE_BASE
+  ~ Bernoulli(0.348)` per subject. Scope: specific because the binary semantics are
+  tied to Schindler 2017''s two-class baseline-tumor-size mixture; future tumor-burden
+  mixture models that share the same large-vs-small baseline dichotomy may extend
+  this entry, while mixture indicators from unrelated dichotomies (e.g., fast / slow
+  tumor-growth phenotypes) should register a new canonical name (`MIX_FAST_GROW`,
+  etc.).'
+gloss: 'canonical for binary mixture-model class indicator: larger-baseline vs smaller-baseline
+  tumor-lesion subpopulation'
+section: Occasion / period (IOV)

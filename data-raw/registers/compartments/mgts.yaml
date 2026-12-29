@@ -1,0 +1,19 @@
+names:
+- mgts
+role: Absolute total score of the Chinese quantitative myasthenia-gravis (MG) scoring
+  system, the sum of the blepharoptosis, eyelid fatigue, eye movement, arm fatigue,
+  leg fatigue, facial weakness, chewing, swallowing and respiratory item scores. Higher
+  is more severe, so effective treatment drives it DOWN. Algebraic output in the founding
+  model (no ODE state).
+source_aliases:
+- alias: TS
+  note: '`TS` -- Chen 2023 Eq. 5 and the supplementary NONMEM `$PRED`.'
+  from: header
+example_models: Chen_2023_tacrolimus.R
+notes: Deliberately not `TS`, which is registered as the tumour-size output of the
+  TGI family (`tumor_size, TS`). Distinct from the MG-ADL instrument (covariate `SCORE_MGADL`,
+  0-24) and from the US quantitative MG (QMG) score of Besinger and Barohn, which
+  are different scales; a model of either should register its own output rather than
+  reuse this name. A change-from-baseline fit should register `mgtscfb`.
+gloss: canonical quantitative myasthenia-gravis total score output
+section: Myasthenia-gravis quantitative score

@@ -1,0 +1,15 @@
+names:
+- DOSE_LENACAPAVIR_PO_MG
+type: continuous
+scope: specific
+units: mg
+description: Nominal lenacapavir oral tablet dose per administration, in milligrams;
+  0 for a regimen without oral doses. Subject-level for single-dose-level regimens.
+example_models: Kim_2026_lenacapavir.R
+notes: 'Reference: used un-normalised in the power law `Vd(dose) = 508.16 * dose^0.61`
+  L. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family with the route qualifier
+  of `DOSE_SEMAGLUTIDE_PO_MG`: lenacapavir is given both orally and by injection,
+  and only the oral dose carries the less-than-proportional exposure. Keep it consistent
+  with the `amt` of the oral dose records.'
+gloss: canonical for the nominal oral lenacapavir tablet dose per administration
+section: Drug exposure metrics

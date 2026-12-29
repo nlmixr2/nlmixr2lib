@@ -1,0 +1,15 @@
+names:
+- RACE_BLACK_OTH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Black/African American or Other race, 0 = other groups.
+reference_category: 0 = White or Native Hawaiian/Pacific Islander (Clegg 2024 grouping).
+source_aliases:
+- alias: BLACK_OTH
+  note: '`BLACK_OTH` -- used in `Clegg_2024_nirsevimab.R`.'
+  from: header
+example_models: Clegg_2024_nirsevimab.R
+notes: Kept distinct from `RACE_BLACK` because the composite is not interchangeable.
+gloss: canonical for composite Black/Other group
+section: Race / ethnicity

@@ -89,12 +89,12 @@ st <- tibble::tribble(
   "Kidney",  "k2",    "kidney -> urine elimination (1/min)",         0.15439,  "S1 Table; Fig 3B = 0.154",
   "Kidney",  "k3",    "kidney -> proximal-tubule-cell sink (1/min)", 0.02875,  "S1 Table; Fig 3B = 0.0289",
   "Kidney",  "k4",    "tubule-cell sink -> kidney return (1/min)",   0.00382,  "S1 Table; Fig 3B = 0.00382",
-  "Kidney",  "fvb",   "renal blood-volume fraction",                 0.15,     "S1 Table caption (fixed)",
+  "Kidney",  "fvasc_kidney", "renal blood-volume fraction",                 0.15,     "S1 Table caption (fixed)",
   "Liver",   "k1",    "blood -> liver C1 uptake (1/min)",            0.21158,  "S2 Table; Fig 4B = 0.211",
   "Liver",   "k2",    "liver C1 -> blood/bile loss (1/min)",         0.41722,  "S2 Table; Fig 4B = 0.417",
   "Liver",   "k3",    "blood -> sinusoidal endothelium (1/min)",     0.01003,  "S2 Table; Fig 4B = 0.0100",
   "Liver",   "k4",    "sinusoidal endothelium -> loss (1/min)",      0.00319,  "S2 Table; Fig 4B = 0.00319",
-  "Liver",   "fvb",   "hepatic blood-volume fraction",               0.20,     "S2 Table caption (fixed)"
+  "Liver",   "fvasc_liver", "hepatic blood-volume fraction",               0.20,     "S2 Table caption (fixed)"
 )
 knitr::kable(st)
 ```

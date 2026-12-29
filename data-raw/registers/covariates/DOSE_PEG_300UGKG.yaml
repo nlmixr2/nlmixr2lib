@@ -1,0 +1,35 @@
+names:
+- DOSE_PEG_300UGKG
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject received pegfilgrastim at 300 ug/kg (the highest pegfilgrastim
+  dose evaluated in Melhem 2018; n = 12 subjects: 8 healthy adult volunteers and 4
+  adult cancer patients on chemotherapy), 0 = filgrastim or pegfilgrastim at any dose
+  other than 300 ug/kg. Encodes the empirically-observed low-clearance behaviour of
+  the pegfilgrastim 300 ug/kg cohort as a subject-level cohort indicator on CLD (Melhem
+  2018 Results ''Model development'' and Table 2 row CLD PEG 300 ug/kg = 0.107 L/h
+  vs CLD PEG = 0.362 L/h). Subject-level (each subject enrolled in one dose-cohort
+  per study); coexists with `FORM_GCSF_PEG` in the covariate frame and only takes
+  non-zero effect when `FORM_GCSF_PEG = 1` (a filgrastim subject with `DOSE_PEG_300UGKG
+  = 1` is nonsensical per the paper design).'
+reference_category: 0 (filgrastim, or pegfilgrastim at any dose other than 300 ug/kg).
+source_aliases:
+- alias: DOSE_PEG_300
+  note: '`DOSE_PEG_300` -- paper-narrative descriptor for the pegfilgrastim 300 ug/kg
+    cohort in `Melhem_2018_g_csf.R`.'
+  from: bullet
+example_models: Melhem_2018_g_csf.R
+notes: Sibling of `DOSE_HIGH_EFL` (Jansson 2008 eflornithine highest-dose indicator)
+  and `DOSE_400MG` / `DOSE_50MG` / `DOSE_70MG` / `DOSE_130MG` / `DOSE_260MG` (Jorga
+  2000 / other dose-level indicators). Specific scope because the low-clearance shift
+  (0.107 / 0.362 = fold-decrease 0.295) is intrinsically tied to the Melhem 2018 pooled
+  analysis. Melhem 2018 introduced the effect after graphical analysis of IIV suggested
+  distinct clearance behaviour for the 300 ug/kg pegfilgrastim cohort; the paper notes
+  the small sample size (n = 12) and physiological plausibility of the finding. Encoded
+  as an additive log-scale shift on CLD that is meaningful only when `FORM_GCSF_PEG
+  = 1`; a study of pegfilgrastim at other dose levels should set `DOSE_PEG_300UGKG
+  = 0`. Auto-approved sibling of the `DOSE_HIGH_<drug>` / `DOSE_<N>MG` cohort-indicator
+  family.
+gloss: canonical for pegfilgrastim 300 ug/kg dose-cohort indicator
+section: Formulation / assay / study

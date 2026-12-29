@@ -80,7 +80,7 @@ Struemper_2017_belimumab <- function() {
     lq       <- log(0.698);    label("Intercompartmental clearance (L/day)")                                   # Table 3 THETA(3): 698 mL/day
     lvp      <- log(2.650);    label("Peripheral volume of distribution (L)")                                 # Table 3 THETA(4): 2650 mL
     lfdepot  <- log(0.742);    label("Subcutaneous bioavailability (fraction)")                                # Table 3 THETA(6)
-    lalag    <- log(0.179);    label("Absorption lag time (day)")                                           # Table 3 THETA(7)
+    ltlag    <- log(0.179);    label("Absorption lag time (day)")                                           # Table 3 THETA(7)
 
     # Fixed allometric body-weight exponents (reference 67 kg)
     # Effect column in Table 3 lists each as 9 (BWT/67)^e with no estimate ("-"), i.e. fixed.
@@ -118,7 +118,7 @@ Struemper_2017_belimumab <- function() {
     q    <- exp(lq  + etalq)  * (WT / 67)^e_wt_q
     vp   <- exp(lvp + etalvp) * (WT / 67)^e_wt_vp
     fsc  <- exp(lfdepot)
-    alag <- exp(lalag)
+    alag <- exp(ltlag)
 
     # Micro-constants
     kel <- cl / vc

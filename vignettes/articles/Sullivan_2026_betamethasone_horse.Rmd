@@ -1,0 +1,472 @@
+---
+title: "Betamethasone in horses, intramuscular (Sullivan 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Betamethasone in horses, intramuscular (Sullivan 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod_fun <- readModelDb("Sullivan_2026_betamethasone_horse")
+meta <- mod_fun()
+cat("* Citation: ", meta$reference, "\n", sep = "")
+```
+
+* Article (open access): [J Vet Pharmacol Ther. 2026;49(3):295-305](https://doi.org/10.1111/jvp.70052)
+
+Betamethasone sodium phosphate / betamethasone acetate (BTM-PA) is a
+dual-ester corticosteroid injected into performance horses for its
+anti-inflammatory effect. Sullivan 2026 gave a single 12 mg intramuscular dose
+to 24 exercised Thoroughbred horses, measured betamethasone and cortisol in
+plasma by LC-MS/MS, and fitted a population PK model and a cortisol PK/PD model
+in Phoenix NLME (FOCE-ELS). A three-compartment model parameterized with
+respect to clearance, with first-order absorption, gave the best fit to the
+plasma concentrations (Results, Table 3), and the model was used in a Monte
+Carlo simulation to recommend a detection time against the 10 pg/mL racing
+screening limit (Figure 2). Cortisol suppression was described by an
+indirect-response model with inhibition of production (Table 6).
+
+This single packaged model couples the two: the three-compartment PK drives the
+cortisol indirect response, exactly as the paper built it (PK parameters fixed
+during the PK/PD step). The ex vivo eicosanoid endpoints (TXB2, PGE2, PGF2alpha,
+LTB4, 15-HETE, 5-HETE) and the urine betamethasone concentrations were analysed
+by mixed-effects ANOVA against baseline only; no concentration-effect model was
+fitted to them, so they are not packaged.
+
+# Population
+
+Twenty-four healthy Thoroughbred horses (11 mares, 13 geldings) aged 4-7 years
+from the treadmill-exercised research herd of the School of Veterinary Medicine,
+University of California, Davis (Methods, Animals). Each received a single 12 mg
+IM dose of BTM-PA (BetaVet: 6.3 mg betamethasone sodium phosphate and 5.7 mg
+betamethasone acetate) into the cervical serratus ventralis muscle. Plasma
+betamethasone was sampled from 5 min to 408 h (day 17) and plasma cortisol from
+30 min on the same schedule. The plasma betamethasone limit of quantitation was
+0.0025 ng/mL and the cortisol LOQ was 5.0 ng/mL (Table 1). The paper does not
+report the cohort's body weight; a typical Thoroughbred weight of 530 kg is used
+as the reference weight throughout (see Assumptions and deviations).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: three compartments, first-order absorption | -- | Results after Table 2; Methods, Pharmacokinetic analysis |
+| `lka` | log(0.272 1/h) | Table 3, tvKa |
+| `lvc` | log(0.108 L/kg) | Table 3, tvV/F |
+| `lvp` | log(2.92 L/kg) | Table 3, tvV2/F |
+| `lvp2` | log(5.60 L/kg) | Table 3, tvV3/F |
+| `lcl` | log(0.351 L/h/kg) | Table 3, tvCl/F = 5.85 mL/min/kg x 60 / 1000 |
+| `lq` | log(0.3822 L/h/kg) | Table 3, tvCl2/F = 6.37 mL/min/kg x 60 / 1000 |
+| `lq2` | log(0.1464 L/h/kg) | Table 3, tvCl3/F = 2.44 mL/min/kg x 60 / 1000 |
+| `etalka` ... `etalq2` | 0.013, 0.392, 0.030, 0.457, 0.019, 1.41e-6, 0.152 (variances) | Table 3, Between subject variability |
+| `addSd` | 0.004 | Table 3, stdev0 (additive component of the mixed error) |
+| `propSd` | fixed(0) | Results p. 298 (mixed error); multiplicative component not in Table 3 |
+| Linear WT scaling of all V/F and Cl/F | exponent 1 | Table 3 units (L/kg, mL/min/kg) |
+| Dose basis: mg of BTM-PA | 12 mg | Methods, Pharmacokinetic analysis |
+| `lkin`, `lkout`, `lic50` | log(16.0), log(0.325), log(0.04) | Table 6 |
+| `imax`, `gamma` | fixed(1), fixed(1) | Table 6 (set to 1 to improve fit) |
+| `etalkin`, `etalkout`, `etalic50` | 0.1349, 0.00600, 0.6242 (variances) | Table 6 BSV% column via omega^2 = log(CV^2 + 1) |
+| `propSd_cortisol`, `powExp_cortisol` | 1.59, fixed(0.5) | Table 6 Stdev0; Phoenix NLME power default |
+| Derived Ke, half-life (checks) | 3.26 1/h, 0.21 h | Table 3, Ke and HL Ke |
+| Detection times (checks) | 214, 374, 428, 540 h (P50/P90/P95/P99) | Results; Figure 2 |
+| NCA (checks) | Cmax, Tmax, AUC, terminal half-life | Table 2 |
+| Cortisol baseline, nadir (checks) | 61.1 ng/mL, 3.4 ng/mL at 18 h | Results; Figure 3 |
+
+# Derived parameters against Table 3
+
+```{r derived}
+ui <- rxode2::rxode2(mod_fun)
+th <- ui$theta
+ke <- exp(th[["lcl"]]) / exp(th[["lvc"]])
+base_cort <- exp(th[["lkin"]]) / exp(th[["lkout"]])
+derived <- data.frame(
+  Parameter = c("Ke = Cl/Vc (1/h)", "Half-life log(2)/Ke (h)", "Cortisol baseline Kin/Kout (ng/mL)"),
+  Model = signif(c(ke, log(2) / ke, base_cort), 3),
+  Reference = c(3.26, 0.21, 61.1),
+  check.names = FALSE
+)
+knitr::kable(derived, caption = "Derived micro-constants against Table 3 (Ke, HL Ke) and the observed baseline cortisol.")
+stopifnot(
+  abs(ke - 3.26) / 3.26 < 0.01,
+  abs(log(2) / ke - 0.21) / 0.21 < 0.05
+)
+```
+
+The flip-flop signature is in these numbers: Ka = 0.272 1/h is far slower than
+Ke = 3.26 1/h, so the long terminal phase reflects absorption of the slow-releasing
+acetate ester, not disposition. The indirect-response steady state Kin/Kout =
+`r signif(base_cort, 3)` ng/mL sits within one SD of the observed baseline of
+61.1 +/- 27.7 ng/mL.
+
+# Virtual cohort
+
+Body weight is drawn around the 530 kg reference weight (the study weights were
+not published); it enters the model as a linear multiplier on all volumes and
+clearances. The sampling grid is the paper's plasma schedule (Methods, Sample
+collection) so the NCA below sees the same design as Table 2.
+
+```{r cohort}
+set.seed(20261224)
+n_sub <- 200
+wt <- rnorm(n_sub, 530, 40)
+wt[wt < 430 | wt > 630] <- 530 # keep draws in a plausible Thoroughbred range
+
+obs_times <- c(5, 10, 15, 30, 45) / 60
+obs_times <- c(obs_times, 1, 2, 3, 4, 5, 6, 8, 12, 18, 24, 30, 36, 48, 60, 72, 96, 120,
+  24 * c(7, 9, 11, 15, 17))
+
+# The model has two endpoints (Cc, cortisol), so observation rows name the
+# `central` ODE state with dvid = 1L (the Cc endpoint); Cc and cortisol are
+# returned on every row regardless.
+make_subject <- function(id, wt) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, evid = 1L, amt = 12, cmt = "depot", dvid = NA_integer_),
+    data.frame(id = id, time = c(0, obs_times), evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  ) |>
+    dplyr::mutate(WT = wt, treatment = "12 mg IM")
+}
+events <- dplyr::bind_rows(lapply(seq_len(n_sub), function(i) make_subject(i, wt[i])))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20261224)
+sim <- rxode2::rxSolve(mod_fun, events, keep = c("WT", "treatment")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$cortisol))
+```
+
+## Figure 1: plasma betamethasone concentration-time profile
+
+Replicates Figure 1 of Sullivan 2026 (observed mean + SD of the 24 horses). The
+simulated mean and mean +/- SD of the individual predictions (between-subject
+variability only) are shown on a log axis with the 10 pg/mL screening limit.
+
+```{r fig1}
+fig1 <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(mean = mean(Cc), sd = sd(Cc), .groups = "drop")
+
+ggplot(fig1, aes(time, mean)) +
+  geom_ribbon(aes(ymin = pmax(mean - sd, 1e-4), ymax = mean + sd), alpha = 0.25) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 0.01, linetype = "dashed", colour = "red") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma betamethasone (ng/mL)",
+    caption = "Replicates Figure 1 of Sullivan 2026: simulated mean +/- SD, 200 virtual horses."
+  )
+```
+
+The simulated typical profile peaks near 6 ng/mL in the first hour, falls steeply
+over the first day and then declines along the slow absorption-limited terminal
+phase, crossing the 10 pg/mL screening limit between about two and three weeks
+(Monte Carlo below).
+
+## Figure 2: detection times against the 10 pg/mL screening limit
+
+Sullivan 2026 resampled the 24-horse study 1000 times from 0 to 576 h in 3 h
+steps and read the times at which the 50th, 90th, 95th and 99th percentiles fall
+below 10 pg/mL (0.01 ng/mL): about 214, 374, 428 and 540 h.
+
+The 50th percentile follows the typical horse, solved here with `zeroRe()`:
+
+```{r fig2-typical}
+typ_ev <- dplyr::bind_rows(
+  data.frame(id = 1, time = 0, evid = 1L, amt = 12, cmt = "depot", dvid = NA_integer_),
+  data.frame(id = 1, time = seq(0, 576, by = 1), evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+) |>
+  dplyr::mutate(WT = 530, treatment = "12 mg IM")
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod_fun), typ_ev) |> as.data.frame()
+t50 <- typ$time[max(which(typ$Cc >= 0.01))]
+t50
+stopifnot(abs(t50 - 214) / 214 < 0.07)
+```
+
+The upper percentiles need thousands of profiles, more than a vignette should push
+through the ODE solver. Because the PK model is a linear three-compartment model
+with first-order absorption, each profile has a closed form (sum of exponentials
+via the matrix exponential of the rate matrix). The chunk below first confirms
+that the closed form reproduces the ODE solution for the 200 simulated horses
+(same drawn etas, so the difference is pure numerical error), then uses it for
+12,000 profiles drawn from the model's own `ini()` values.
+
+```{r fig2-closed-form}
+cc_closed <- function(t, dose, ka, vc, vp, vp2, cl, q, q2) {
+  kel <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  k13 <- q2 / vc
+  k31 <- q2 / vp2
+  A <- matrix(c(
+    -ka, 0, 0, 0,
+    ka, -(kel + k12 + k13), k21, k31,
+    0, k12, -k21, 0,
+    0, k13, 0, -k31
+  ), nrow = 4, byrow = TRUE)
+  e <- eigen(A)
+  c0 <- solve(e$vectors, c(dose, 0, 0, 0))
+  vapply(t, function(tt) {
+    1000 * Re(e$vectors %*% (c0 * exp(e$values * tt)))[2] / vc
+  }, numeric(1))
+}
+
+# Instrument check: closed form vs ODE on the 200-horse cohort. The PK
+# parameters are constant within a subject, so cc_closed is called once per id
+# (scalar params, vector of times).
+chk <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(cf = cc_closed(time, 12, ka[1], vc[1], vp[1], vp2[1], cl[1], q[1], q2[1])) |>
+  dplyr::ungroup()
+stopifnot(max(abs(chk$cf - chk$Cc)) < 1e-3 * max(chk$Cc))
+
+om <- ui$omega
+set.seed(408)
+n_mc <- 12000
+wt_mc <- rep(530, n_mc)
+draw <- function(lname, ename) {
+  exp(th[[lname]] + rnorm(n_mc, 0, sqrt(om[ename, ename])))
+}
+ka_mc <- draw("lka", "etalka")
+vc_mc <- draw("lvc", "etalvc") * wt_mc
+vp_mc <- draw("lvp", "etalvp") * wt_mc
+vp2_mc <- draw("lvp2", "etalvp2") * wt_mc
+cl_mc <- draw("lcl", "etalcl") * wt_mc
+q_mc <- draw("lq", "etalq") * wt_mc
+q2_mc <- draw("lq2", "etalq2") * wt_mc
+
+grid <- seq(3, 576, by = 3)
+conc_mc <- matrix(0, nrow = n_mc, ncol = length(grid))
+for (i in seq_len(n_mc)) {
+  conc_mc[i, ] <- cc_closed(grid, 12, ka_mc[i], vc_mc[i], vp_mc[i], vp2_mc[i], cl_mc[i], q_mc[i], q2_mc[i])
+}
+cross <- function(p) {
+  v <- apply(conc_mc, 2, quantile, probs = p)
+  grid[max(which(v >= 0.01))]
+}
+t_cross <- c(P50 = cross(0.50), P90 = cross(0.90), P95 = cross(0.95), P99 = cross(0.99))
+knitr::kable(data.frame(
+  Percentile = names(t_cross),
+  `Simulated (h)` = unname(t_cross),
+  `Sullivan 2026 (h)` = c(214, 374, 428, 540),
+  check.names = FALSE
+), caption = "Detection times against the 10 pg/mL screening limit (Figure 2).")
+stopifnot(
+  abs(t_cross[["P50"]] - 214) / 214 < 0.07,
+  abs(t_cross[["P90"]] - 374) / 374 < 0.07,
+  abs(t_cross[["P95"]] - 428) / 428 < 0.07,
+  abs(t_cross[["P99"]] - 540) / 540 < 0.07
+)
+```
+
+```{r fig2-plot}
+qdf <- do.call(rbind, lapply(c(0.50, 0.90, 0.95, 0.99), function(p) {
+  data.frame(time = grid, Percentile = paste0("P", round(p * 100)),
+    Cc = apply(conc_mc, 2, quantile, probs = p))
+}))
+ggplot(qdf, aes(time, Cc, colour = Percentile)) +
+  geom_line() +
+  geom_hline(yintercept = 0.01, linetype = "dashed", colour = "red") +
+  geom_vline(xintercept = c(214, 374, 428, 540), colour = "grey70") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Predicted betamethasone (ng/mL)",
+    caption = "Replicates Figure 2 of Sullivan 2026; grey lines are the published 214/374/428/540 h."
+  )
+```
+
+The simulated percentiles cross within a few percent of the published detection
+times, confirming both the structural PK model and the reading of the Table 3
+random effects as Phoenix omega variances. The chunk below shows that reading them
+as standard deviations instead moves the 99th percentile far from the published
+540 h:
+
+```{r fig2-sd-reading}
+set.seed(408)
+sd_draw <- function(lname, ename) exp(th[[lname]] + rnorm(n_mc, 0, om[ename, ename]))
+ka_sd <- sd_draw("lka", "etalka")
+vc_sd <- sd_draw("lvc", "etalvc") * wt_mc
+vp_sd <- sd_draw("lvp", "etalvp") * wt_mc
+vp2_sd <- sd_draw("lvp2", "etalvp2") * wt_mc
+cl_sd <- sd_draw("lcl", "etalcl") * wt_mc
+q_sd <- sd_draw("lq", "etalq") * wt_mc
+q2_sd <- sd_draw("lq2", "etalq2") * wt_mc
+conc_sd <- matrix(0, nrow = n_mc, ncol = length(grid))
+for (i in seq_len(n_mc)) {
+  conc_sd[i, ] <- cc_closed(grid, 12, ka_sd[i], vc_sd[i], vp_sd[i], vp2_sd[i], cl_sd[i], q_sd[i], q2_sd[i])
+}
+p99_sd_cross <- grid[max(which(apply(conc_sd, 2, quantile, 0.99) >= 0.01))]
+c(P99_variance_reading_h = t_cross[["P99"]], P99_sd_reading_h = p99_sd_cross, published_h = 540)
+```
+
+Under the standard-deviation reading the 99th-percentile crossing is well away from
+the published 540 h; the variance reading reproduces all four published detection
+times.
+
+## Figure 3: cortisol suppression
+
+Replicates Figure 3 of Sullivan 2026. Cortisol falls from its baseline of about
+61 ng/mL to a nadir near 18 h and recovers over roughly two weeks, tracking the
+long betamethasone terminal phase.
+
+```{r fig3}
+fig3 <- sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(mean = mean(cortisol), sd = sd(cortisol), .groups = "drop")
+
+ggplot(fig3, aes(time, mean)) +
+  geom_ribbon(aes(ymin = pmax(mean - sd, 0), ymax = mean + sd), alpha = 0.25) +
+  geom_line() +
+  geom_point() +
+  coord_cartesian(xlim = c(0, 408)) +
+  labs(
+    x = "Time (h)", y = "Plasma cortisol (ng/mL)",
+    caption = "Replicates Figure 3 of Sullivan 2026: simulated mean +/- SD, 200 virtual horses."
+  )
+
+typ_cort <- typ$cortisol
+nadir <- min(typ_cort)
+t_nadir <- typ$time[which.min(typ_cort)]
+c(baseline = typ_cort[1], nadir = nadir, t_nadir = t_nadir)
+stopifnot(
+  abs(typ_cort[1] - 49.2) < 2, # Kin/Kout steady state
+  nadir < 6, # observed nadir 3.4 +/- 3.7 ng/mL
+  t_nadir > 8 & t_nadir < 30 # observed nadir at 18 h
+)
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 2 of Sullivan 2026 reports the mean +/- SD, median and range of the observed
+NCA parameters. `ncaComparisonTable()` summarises the simulated cohort by its
+median, so the reference column is the published median.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "12 mg IM", 6.27, 0.75, 66.6, 39.4
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table 2 median) NCA. * differs by >20%.")
+
+med <- as.data.frame(nca_res) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+med_of <- function(code) med$med[med$PPTESTCD == code]
+stopifnot(
+  abs(med_of("cmax") - 6.27) / 6.27 < 0.15,
+  abs(med_of("aucinf.obs") - 66.6) / 66.6 < 0.15,
+  abs(med_of("half.life") - 39.4) / 39.4 < 0.25
+)
+```
+
+Cmax, AUC and the terminal half-life agree with Table 2. Tmax is earlier than the
+observed median (starred): the single first-order Ka is an average of the fast
+phosphate and slow acetate esters of the dual formulation, so the model peaks
+within the first hour rather than over the observed 0.5-2.0 h plateau. The paper
+reports the NCA and the compartmental estimates side by side without reconciling
+them; the packaged model keeps the published Ka.
+
+# Assumptions and deviations
+
+* **Reference body weight.** The paper does not report the cohort's body weight.
+  Table 3 gives V/F in L/kg and Cl/F in mL/min/kg, so all volumes and clearances
+  scale linearly with weight. A typical Thoroughbred weight of 530 kg is used as
+  the reference and for the virtual cohort (drawn N(530, 40) kg, draws outside
+  430-630 kg reset to 530 kg); 530 kg reproduces the Figure 2 detection times.
+  Body weight, age and gender were screened as covariates and none was significant.
+* **Dose basis.** The dose is entered as 12 mg of BTM-PA, the dose Sullivan 2026
+  used for PK modelling (Methods, Pharmacokinetic analysis). V/F and Cl/F are
+  apparent (relative to that nominal 12 mg), and Cc is betamethasone in ng/mL. The
+  formulation contains 4.79 mg betamethasone from the phosphate ester and 5.15 mg
+  from the acetate ester; those are not the modelling dose basis.
+* **Random effects as variances.** Table 3 and Table 6 print the between-subject
+  variability as bare numbers. The Table 3 PK values are read as Phoenix NLME omega
+  variances: CV(%) = sqrt(exp(omega^2) - 1) x 100 reproduces every printed CV% to
+  three significant figures, and the Figure 2 Monte Carlo confirms the reading (the
+  standard-deviation reading does not). The omega matrix is diagonal; no covariance
+  was reported.
+* **Cortisol between-subject variability (Table 6).** Table 6 prints an "omega^2"
+  column (Kin 0.380, Kout 0.380, IC50 0.932) and a "BSV%" column (Kin 38.0, Kout
+  7.76, IC50 93.1) that contradict each other on all three rows. The "omega^2"
+  column reads as the CV as a fraction on two of three rows (0.380 = 38.0%,
+  0.932 = 93.1%), and Kout's 0.380 duplicates Kin's while contradicting its own
+  7.76%. The packaged model uses the BSV% column via omega^2 = log(CV^2 + 1)
+  (0.1349, 0.00600, 0.6242), the only reading that reproduces the individual
+  cortisol curves in Supplementary Figure 3. The Table 6 "omega^2" column and its
+  Kout duplication have been raised with the authors as a probable error.
+* **PK residual error.** Results (p. 298) describe a mixed additive/multiplicative
+  residual error, but Table 3 prints only stdev0 = 0.004 (just above the 0.0025
+  ng/mL plasma LOQ) and omits the multiplicative component (Phoenix CMixRatio /
+  CMultStdev). It is encoded as additive `addSd = 0.004` with the proportional
+  component `propSd = fixed(0)`; the encoded model therefore cannot reproduce the
+  ~5-10% proportional spread seen in Supplementary Figure 2A. The missing component
+  has been raised with the authors as an omission.
+* **Cortisol residual error.** Results (p. 301) describe a power residual error and
+  Table 6 prints Stdev0 = 1.59 with no exponent. It is encoded as
+  `cortisol ~ pow(propSd_cortisol, powExp_cortisol)` with propSd_cortisol = 1.59 and
+  powExp_cortisol = fixed(0.5), Phoenix NLME's built-in Power default; 1.59 x sqrt(E)
+  matches the DV-vs-IPRED spread of Supplementary Figure 3. The 0.5 exponent is the
+  software default rather than a printed value (the software default itself is not
+  verified here) and has been raised with the authors as an omission.
+* **Imax and gamma.** Both were fixed to 1 in the final PK/PD model to improve the
+  fit (Results p. 301; Table 6), so the inhibition reduces to Cc / (IC50 + Cc).
+* **Cortisol baseline.** The indirect-response steady state is Kin/Kout =
+  `r signif(base_cort, 3)` ng/mL; the model starts cortisol at this value. The
+  observed baseline was 61.1 +/- 27.7 ng/mL (a single early-morning sample; the
+  authors note the absence of a control group for the diurnal rhythm). No circadian
+  term is included, consistent with the paper's model.
+* **Not modelled.** Urine betamethasone (Tables 4-5) and the ex vivo eicosanoid
+  endpoints (TXB2, PGE2, PGF2alpha, LTB4, 15-HETE, 5-HETE) were analysed descriptively
+  or by ANOVA against baseline only; no model was fitted, so none is packaged.
+* No erratum to Sullivan 2026 was found in Europe PMC (checked 2026-12-24).

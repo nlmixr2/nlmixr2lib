@@ -1,0 +1,6 @@
+names:
+- R
+role: Resistant bacterial population. Paired with `S`.
+example_models: Mohamed_2016_colistin_meropenem.R
+gloss: canonical resistant bacterial subpopulation
+section: Bacterial subpopulation states

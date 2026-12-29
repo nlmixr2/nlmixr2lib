@@ -1,0 +1,17 @@
+names:
+- pka
+- pka1
+- pka2
+type: paper-named-param
+role: Negative log10 acid dissociation constant of an ionizable group. `pka1` and
+  `pka2` are the first and second groups of a molecule with two.
+source_aliases:
+- alias: pKa
+  note: '`pKa`.'
+  from: header
+example_models:
+- Bartelink_2022_afatinib_pbpk.R
+- Bermejo_2020_ibuprofen.R
+- Gulave_2025_morphine_pbpk.R
+gloss: canonical ionization constant
+section: Paper-named mechanistic parameters

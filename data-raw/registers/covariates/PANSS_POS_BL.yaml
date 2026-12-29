@@ -1,0 +1,22 @@
+names:
+- PANSS_POS_BL
+type: continuous
+scope: general
+units: (score)
+description: 'Subject''s observed Positive and Negative Syndrome Scale positive subscale
+  score at the baseline / randomisation visit (7 items scored 1-7, subscale 7-49;
+  higher is more severe positive symptoms), a time-fixed per-subject covariate on
+  PD parameters. Distinct from the model''s own estimated baseline for the same endpoint.
+  Units: PANSS points (7-49).'
+source_aliases:
+- alias: POSBASE
+  note: '`POSBASE` -- the baseline column of the Periclou 2020 subscale control streams;
+    ''DisSev'' in Table S2.'
+  from: bullet
+example_models: Periclou_2020_cariprazine_panss_pos.R
+notes: 'Reference: normalised power `(PANSS_POS_BL / 26)^e_panss_pos_bl_<param>` in
+  the founding model (26 points). Member of the `_BL` per-subject-baseline instrument-readout
+  family, sibling of `PANSS_BL` (total) and `PANSS_NEG_BL`; the model''s output on
+  the same subscale is `PANSS_pos`.'
+gloss: canonical for per-subject baseline PANSS positive subscale score
+section: Molecule-level physicochemical / developability attributes

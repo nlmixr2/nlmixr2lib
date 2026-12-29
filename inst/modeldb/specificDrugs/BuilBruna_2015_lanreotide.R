@@ -64,7 +64,7 @@ BuilBruna_2015_lanreotide <- function() {
     lvc     <- log(18.3);    label("Apparent volume of distribution Vd/F (L)")                  # Buil-Bruna 2015 Table 2: Vd/F = 18.3 L
     lka     <- log(0.0159);  label("First-order absorption rate ka (1/day)")                    # Buil-Bruna 2015 Table 2: ka = 1.59e-2 /day
     lfdepot <- log(0.994);   label("First-order absorbed fraction F1; female reference (unitless)") # Buil-Bruna 2015 Table 2: theta_F1 = 0.994
-    lD0     <- log(2.96);    label("Zero-order absorption duration D0 (day)")                   # Buil-Bruna 2015 Table 2: D0 = 2.96 day
+    ld1     <- log(2.96);    label("Zero-order absorption duration D0 (day)")                   # Buil-Bruna 2015 Table 2: D0 = 2.96 day
 
     # Covariate effects - Buil-Bruna 2015 Table 2.
     # Body weight on CL/F: linear deviation from the median (Eq. 2)
@@ -115,7 +115,7 @@ BuilBruna_2015_lanreotide <- function() {
     vc  <- exp(lvc + etalvc)
     ka  <- exp(lka + etalka)
     F1  <- exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * (1 - SEXF))
-    D0  <- exp(lD0)
+    d1  <- exp(ld1)
     kel <- cl / vc
 
     # Parallel first- and zero-order subcutaneous absorption (Buil-Bruna 2015
@@ -130,7 +130,7 @@ BuilBruna_2015_lanreotide <- function() {
     # given, because podo(depot) returns NA in that pre-dose window and an
     # NA seed would propagate through the ODE solver.
     kzero <- 0.0
-    if (tad(depot) <= D0) kzero <- (1 - F1) * podo(depot) / D0
+    if (tad(depot) <= d1) kzero <- (1 - F1) * podo(depot) / d1
 
     d/dt(depot)   <- -ka * depot
     d/dt(central) <-  ka * depot + kzero - kel * central

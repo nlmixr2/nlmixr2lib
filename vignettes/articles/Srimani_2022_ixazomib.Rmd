@@ -87,7 +87,7 @@ table collects the equations and the parameters.
 | Platelet chain `prol -> transit1 -> transit2 -> circ` | n/a | Equations 15-18; Figure 1d |
 | Individual baseline `bl_i` | n/a | Equation 19 |
 | `e_ixa <- slp_ixa * (Cc + k_ixa * AUC)`, `e_len <- slp_len * ceff_len` | n/a | Equations 20-21 |
-| `lkprp`, `lkin`, `bl`, `e_plt_base_bl` | -3.20, -3.21, 203, 0.837 | Table 3 |
+| `lkprp`, `lkin`, `rbase`, `e_plt_base_rbase` | -3.20, -3.21, 203, 0.837 | Table 3 |
 | `slp_ixa`, `k_ixa`, `lkel`, `slp_len` | 0.000859, 8.18e-5, log(0.0483), 0.0134 | Table 3 |
 | `propSd_PLT`, `addSd_PLT` | 0.160, 28.1 | Table 3 |
 | Diarrhea and rash cumulative logits | n/a | Equation 14; Supplementary Equations S1-S2 |

@@ -1,0 +1,25 @@
+names:
+- prob_vgpr
+role: Probability (0..1) that a patient with multiple myeloma achieves a best response
+  of very good partial response or better (VGPR, complete response or stringent complete
+  response under the IMWG criteria), in a static landmark exposure-response logistic
+  model whose paper does not split the response by assessor. The adjudication route
+  is not encoded in the name; add `_central` or `_investigator` when a source fits
+  one route, as for `prob_orr`.
+example_models:
+- Papathanasiou_2026_belantamab_vgpr.R
+- Papathanasiou_2026_belantamab_vgpr_dreamm7.R
+- Hanafin_2025_belantamab_vgpr.R
+- Badawi_2024_venetoclax_vgpr.R
+notes: 'A probability output in `[0, 1]`; regex-validated (`prob_<endpoint>`), so
+  this entry is documentation rather than a gate. A myeloma-specific depth-of-response
+  level between `prob_orr` (partial response or better) and `prob_cr`. The middle
+  of three cumulative thresholds on the myeloma best-response scale: it contains `prob_cr`
+  and is contained in `prob_orr`, so the three are not competing outcomes and, being
+  fitted separately, are not constrained to stay ordered at every covariate value.
+  If a later source states the adjudication route, add `_central` / `_investigator`
+  siblings following `prob_orr_central`. Distinct from the trial-level `RESP_VGPR_PCT`
+  covariate of `Teng_2018_rrmm_pfs_vgpr_mbma.R`, which is an arm''s observed response
+  RATE entering a model as data, not a modelled individual probability.'
+gloss: canonical very-good-partial-response-or-better probability output
+section: MBMA placebo / drug arm output compartments

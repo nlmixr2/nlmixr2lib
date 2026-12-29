@@ -142,7 +142,7 @@ it, so agreement here confirms the allometric constants were transcribed
 correctly.
 
 ```{r physiology}
-fvb <- c(Duck = 0.0863, Rabbit = 0.0509, Chicken = 0.1, Goat = 0.070,
+fvol_blood <- c(Duck = 0.0863, Rabbit = 0.0509, Chicken = 0.1, Goat = 0.070,
          Dog = 0.084, Sheep = 0.059, Pig = 0.060, Human = 0.0714)
 kp_sp <- c(Duck = 1.41, Rabbit = 1.41, Chicken = 3.38, Goat = 1.41,
            Dog = 1.41, Sheep = 1.41, Pig = 5.62, Human = 1.41)
@@ -152,7 +152,7 @@ qco_tableS1C <- c(Duck = 28.0, Rabbit = 32.1, Chicken = 43.6, Goat = 123.2,
 
 phys <- species_tbl |>
   mutate(
-    vb   = fvb[species] * wt,
+    vb   = fvol_blood[species] * wt,
     qco  = 14.1 * wt^0.75,
     qco_paper = qco_tableS1C[species],
     v1   = (wt - vb) * 0.497,

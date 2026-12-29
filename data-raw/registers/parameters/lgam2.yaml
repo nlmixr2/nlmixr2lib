@@ -1,0 +1,23 @@
+names:
+- lgam2
+type: log-transformed-pk
+role: Log of the unitless Weibull shape (sigmoidicity) parameter of the **second**
+  release process, the direct partner of `lgam1` in the double-Weibull release input
+  function described under `lra2`. The bare counterpart inside `model` is `gam2`.
+source_aliases:
+- alias: SS1
+  note: '`SS1` -- "sigmoidicity factor for the second process" (Perlstein 2026 Table
+    1). See the `lgam1` entry for why a paper''s `SS` / `SS1` notation cannot be carried
+    across literally.'
+  from: bullet
+- alias: GAM2
+  note: '`GAM2` / `GAMMA2` -- NONMEM `$THETA` convention.'
+  from: bullet
+example_models: Perlstein_2026_olanzapine_lai.R
+notes: 'Note the deliberate asymmetry in the numbering: the FIRST process keeps the
+  unsuffixed-except-for-`1` NONMEM name `gam1` (which predates this entry) while its
+  rate partner is the unnumbered `ra`, so a two-process release model reads `ra` /
+  `gam1` then `ra2` / `gam2`. This is inherited from the Desai 2016 registration and
+  is not worth churning existing files over.'
+gloss: canonical log-transformed second-process Weibull release shape parameter
+section: Log-transformed structural PK parameters

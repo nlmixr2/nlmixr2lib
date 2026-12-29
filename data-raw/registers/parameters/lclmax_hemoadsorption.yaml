@@ -1,0 +1,47 @@
+names:
+- lclmax_hemoadsorption
+type: log-transformed-pk
+role: 'Log-scale MAXIMUM clearance of an extracorporeal hemoadsorption (hemoperfusion)
+  cartridge -- the adsorption clearance at zero cartridge load, before any saturation
+  has occurred. Paired with the canonical body-CL parameter `lcl` and with the per-time-point
+  `HEMOADSORB_ACTIVE` covariate to express total clearance, where the time-varying
+  arm decays from its maximum as the sorbent fills: `cl_hemoadsorption <- HEMOADSORB_ACTIVE
+  * clmax_hemoadsorption * (1 - adsorbed / amax_hemoadsorption)`. The `Leber_2023_*_sheep.R`
+  models compose the total inside the derivative itself -- `d/dt(central) <- ka *
+  depot - (cl + cl_hemoadsorption) * central / vc`, with the same arm feeding `d/dt(adsorbed)`
+  -- and their gate is verified live by `tests/testthat/test-modeldb-active-gate.R`.
+  Do NOT instead route the gated sum through a separate `cl_total` variable and eliminate
+  via `cl_total / vc`: for some model shapes rxode2 solves the linear system analytically
+  from variables named `cl` and `vc` and discards the explicit `d/dt()`, which silently
+  disables the gated arm. See the encoding rule in the `RRT_HEMODIAL_ACTIVE` entry
+  of `covariate-columns.md`. The `max` element is load-bearing and must not be dropped
+  to a bare `lcl_hemoadsorption`: the `ini()` value is the ceiling of a saturating
+  arm, not the arm''s typical value, and naming it `lcl_hemoadsorption` would misreport
+  it as a constant clearance.'
+source_aliases:
+- alias: CLmax
+  note: '`CLmax` -- Leber 2023 Eq. 2 and Supplementary Table 2 notation (`CLmax CytoSorb
+    [L/h]`).'
+  from: bullet
+- alias: CL_HP
+  note: '`CL_HP`, `CL_HA`, `CLmax_HP` -- variant abbreviations used in adjacent hemoperfusion
+    / hemoadsorption PK literature.'
+  from: bullet
+example_models:
+- Leber_2023_tacrolimus_sheep.R
+- Leber_2023_ciclosporin_sheep.R
+- Leber_2023_mycophenolateMofetil_sheep.R
+- Leber_2023_everolimus_sheep.R
+- Leber_2023_methylprednisolone_sheep.R
+notes: 'Joins the established `lcl_*` clearance-arm family (`lcl_ss`, `lcl_time`,
+  `lcl_renal`, `lcl_nonrenal`, `lcl_hemodialysis`, `lcl_dialysis`, `lcl_crrt`, `lcl_tsnet`,
+  ...) as another additive arm of the central clearance, with `hemoadsorption` registered
+  in `R/conventions.R::clComponents` so covariate effects classify as `e_<cov>_clmax_hemoadsorption`.
+  Deliberately device-generic: hemoadsorption is a distinct extracorporeal modality
+  from intermittent hemodialysis (`_hemodialysis`) and continuous RRT (`_crrt`) --
+  it removes solute by sorbent binding rather than by diffusion or convection across
+  a membrane, so it saturates, has no dialysate or effluent flow, and a coefficient
+  calibrated on one modality does not transfer to another. Paired with `lamax_hemoadsorption`
+  (the cartridge capacity) and the `adsorbed` state.'
+gloss: canonical log-transformed maximum extracorporeal-hemoadsorption clearance arm
+section: Log-transformed structural PK parameters

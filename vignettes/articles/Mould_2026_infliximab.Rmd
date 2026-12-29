@@ -1,0 +1,467 @@
+---
+title: "Infliximab clearance and outcomes in Crohn's disease (Mould 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab clearance and outcomes in Crohn's disease (Mould 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: Mould DR, Kutschera M, Primas C, Reinisch S, Novacek G,
+  Lichtenberger C, Dervieux T, Bae Y, Lee SH, Lee JH, Reinisch W.
+  Determination of correlation of clearance with clinical outcomes for
+  inflammatory bowel disease. World J Gastroenterol. 2026;32(5):113505.
+* Article: [doi:10.3748/wjg.v32.i5.113505](https://doi.org/10.3748/wjg.v32.i5.113505)
+  (open access, PMC12897505).
+
+Mould et al. fitted a two-compartment population PK model with linear
+clearance to the CT-P13 3.4 trial. In that trial, biologic-naive adults with
+Crohn's disease received infliximab (Remicade) or its biosimilar CT-P13 at
+5 mg/kg. The PK model's covariates are albumin, body weight, anti-drug
+antibodies (ADA), CRP, serum glucose and concomitant immunomodulator use on
+clearance, and body weight on the volumes and inter-compartmental clearance.
+**Its parameter values are not published**, so the PK model itself is not
+in the package.
+
+From each patient's first individual clearance estimate ("initial CL"), the
+authors fitted four logistic models and one time-to-first-ADA model. All
+five are in the package, and each takes the initial clearance as the
+`CL_INDIV` data column (L/day):
+
+| Model | Endpoint | Source |
+|---|---|---|
+| `Mould_2026_infliximab_endorem` | Mucosal healing (SES-CD <= 2) at week 54 (`MHEAL`) | Supplementary Table 1 |
+| `Mould_2026_infliximab_crpnorm` | CRP < 10 mg/L at week 54 (`CRPFL2`) | Supplementary Table 2 |
+| `Mould_2026_infliximab_ada` | ADA positivity during treatment (`ADAFL`) | Supplementary Table 3 |
+| `Mould_2026_infliximab_composite` | Four-part week-54 composite | Supplementary Table 4 |
+| `Mould_2026_infliximab_ada_tte` | Time to first ADA detection | Supplementary Table 5 |
+
+The paper's second part applied these probability models to 10 patients
+treated with Bayesian (iDose) model-guided dosing under a compassionate-use
+programme (Table 2). That cohort is used below as the paper's own worked
+example.
+
+```{r load-models}
+mod_endorem <- readModelDb("Mould_2026_infliximab_endorem")
+mod_crpnorm <- readModelDb("Mould_2026_infliximab_crpnorm")
+mod_ada <- readModelDb("Mould_2026_infliximab_ada")
+mod_composite <- readModelDb("Mould_2026_infliximab_composite")
+mod_tte <- readModelDb("Mould_2026_infliximab_ada_tte")
+```
+
+# Population
+
+The probability models were fitted to the CT-P13 3.4 trial
+(NCT02096861). Its 220 biologic-naive patients had moderately to severely
+active Crohn's disease (CDAI 220-450) and were randomised to four arms, with
+a treatment switch at week 30. Dosing was 5 mg/kg IV at weeks 0, 2 and 6,
+then every 8 weeks to week 54. ADA samples were taken before dosing at
+weeks 0, 14, 30 and 54. Week-54 ileo-colonoscopy was centrally read. The
+logistic models used complete cases. The time-to-first-ADA model excluded
+7 patients who were ADA-positive at baseline, leaving 213. Of these, 98 were
+on a concomitant immunomodulator and 115 were not (Figure 3B numbers at
+risk). The paper does not restate baseline age, weight or disease duration;
+they are published with the primary trial report.
+
+Event rates reported in the Results: 22% reached mucosal healing at week
+54; 57% had developed ADA by week 50; 90% had CRP in the normal range at
+week 54.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Mucosal healing intercept, CL slope | 1.70, -6.75 per L/day | Supplementary Table 1 |
+| CRP normalisation intercept, CL, CDDUR, AGE | 1.73, -4.37, 0.0510, -0.0201 | Supplementary Table 2 |
+| ADA intercept, CL, AGE, DOSE | -1.88, 8.28, 0.0210, -0.00407 | Supplementary Table 3 |
+| Composite intercept, CL slope | 0.201, -6.62 per L/day | Supplementary Table 4 |
+| Hazard function form | `exp(b0 + b1 (CL - 0.32) + b2 IMM + b3 (DOSE - 328))` | Supplementary material, above Supplementary Table 5 |
+| b0, b1, b2, b3 | -5.72, 4.79, -0.891, -0.00344 | Supplementary Table 5 |
+| Hazard time unit (day) | Kaplan-Meier time axis 0-500 with steps at days ~98, 210, 378 | Figure 3 |
+| Logistic link `expit(logit)` | binary logistic regression in R | Methods, 'CT-P13 study analysis' |
+| Clearance unit (L/day) | 'every 0.1 L/day increase in CL' | Results, 'CT-P13'; Table 2 |
+
+# Evaluating a static model
+
+The logistic models have no time dimension, so a covariate grid goes on the
+event table as one observation row per grid point. The `amt` column comes
+before the covariates, so rxode2 never reads `DOSE` as the dose amount.
+
+```{r helper}
+er_eval <- function(model, output, covs) {
+  ev <- data.frame(
+    id = 1L, time = seq_len(nrow(covs)), evid = 0L, amt = 0
+  )
+  ev <- cbind(ev, covs)
+  s <- as.data.frame(rxode2::rxSolve(
+    model,
+    events = ev, returnType = "data.frame"
+  ))
+  stopifnot(nrow(s) == nrow(covs))
+  s[[output]]
+}
+```
+
+# Reference covariates behind the published curves
+
+Figure 1 and Table 2 give the CRP and ADA probabilities as a function of
+clearance alone. Those two models also contain age, disease duration and
+dose, so the curves must have been drawn at fixed values of those
+covariates. The paper does not print the values. The maintainers back-solve
+them from Table 2: for each model, the mean of `logit(p) - slope * CL` over
+the eight patients whose clearance lies inside the trial's range
+(0.27-0.63 L/day) gives the covariate part of the logit. The dose is fixed
+at 328 mg, the reference dose of the paper's hazard model. That leaves one
+unknown per model.
+
+```{r table2}
+tab2 <- data.frame(
+  patient = c(1, 3, 4, 5, 6, 7, 8, 9, 11, 12),
+  CL_INDIV = c(
+    0.6236, 1.1102, 0.3160, 0.0168, 0.2722, 0.3937, 0.6329, 0.6095,
+    0.4288, 0.5125
+  ),
+  pub_endorem = c(7.42, 0.73, 39.44, 73.32, 46.50, 28.18, 7.07, 7.94, 23.95, 14.82),
+  pub_crpnorm = c(19.19, 3.95, 47.78, 70.22, 52.49, 39.42, 18.56, 20.15, 35.99, 28.13),
+  pub_ada = c(94.47, 100.00, 56.62, 18.14, 47.96, 71.38, 94.78, 93.99, 76.34, 86.66)
+)
+interior <- tab2$CL_INDIV > 0.2 & tab2$CL_INDIV < 0.7
+logit_pct <- function(p) qlogis(p / 100)
+
+off_crp <- mean(logit_pct(tab2$pub_crpnorm[interior]) +
+  4.37 * tab2$CL_INDIV[interior]) - 1.73
+off_ada <- mean(logit_pct(tab2$pub_ada[interior]) -
+  8.28 * tab2$CL_INDIV[interior]) + 1.88
+ref_dose <- 328
+ref_age <- (off_ada + 0.00407 * ref_dose) / 0.0210
+ref_dur <- (off_crp + 0.0201 * ref_age) / 0.0510
+data.frame(
+  quantity = c(
+    "Covariate part of the CRP logit", "Covariate part of the ADA logit",
+    "Implied age (years)", "Implied disease duration (years)"
+  ),
+  value = signif(c(off_crp, off_ada, ref_age, ref_dur), 3)
+) |>
+  knitr::kable()
+```
+
+The implied age (about `r round(ref_age)` years) and disease duration
+(about `r round(ref_dur)` years) are plausible for an adult Crohn's disease
+trial. Read in months, the same disease-duration coefficient would imply a
+duration of under a year, so this result supports years as the unit of
+`CDDUR`. These are back-solved reference values, not published ones. They
+are used only to draw the paper's figures.
+
+```{r ref-plausible}
+stopifnot(ref_age > 18, ref_age < 75, ref_dur > 1, ref_dur < 30)
+```
+
+# Replicate Figure 1
+
+```{r fig1, fig.width = 7, fig.height = 5}
+cl_grid <- seq(0.12, 1.36, length.out = 125)
+ref_covs <- data.frame(
+  CL_INDIV = cl_grid, AGE = ref_age, T_DIAG_CD = ref_dur, DOSE = ref_dose
+)
+fig1 <- bind_rows(
+  data.frame(
+    CL = cl_grid, endpoint = "A: Mucosal healing",
+    p = er_eval(mod_endorem, "prob_endorem", ref_covs["CL_INDIV"])
+  ),
+  data.frame(
+    CL = cl_grid, endpoint = "B: CRP normalisation",
+    p = er_eval(mod_crpnorm, "prob_crpnorm", ref_covs[c("CL_INDIV", "T_DIAG_CD", "AGE")])
+  ),
+  data.frame(
+    CL = cl_grid, endpoint = "C: Composite",
+    p = er_eval(mod_composite, "prob_clinresp_endorem_biorem", ref_covs["CL_INDIV"])
+  ),
+  data.frame(
+    CL = cl_grid, endpoint = "D: ADA positivity",
+    p = er_eval(mod_ada, "prob_ada", ref_covs[c("CL_INDIV", "AGE", "DOSE")])
+  )
+)
+ggplot(fig1, aes(CL, p)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Initial infliximab clearance (L/day)", y = "Probability",
+    caption = "Replicates the median curves of Figure 1 of Mould 2026."
+  )
+```
+
+At the left edge of the published panels (CL = 0.12 L/day), Figure 1 shows
+about 0.71 (A), 0.69 (B), 0.36 (C) and 0.20 (D). The values at the same
+point here are:
+
+```{r fig1-left}
+fig1 |>
+  filter(CL == min(CL)) |>
+  mutate(p = round(p, 3)) |>
+  knitr::kable()
+```
+
+# Reproduce Table 2
+
+Table 2 gives each compassionate-use patient's initial clearance and the
+three model probabilities. Mucosal healing has no covariate other than
+clearance, so it is a direct test of the packaged coefficients. For CRP and
+ADA the intercept was fitted to these rows above, so the test is on the
+**slope**: the free least-squares slope of `logit(p)` on clearance over the
+eight interior rows has to recover the printed coefficient.
+
+```{r table2-repro}
+tab2_covs <- data.frame(
+  CL_INDIV = tab2$CL_INDIV, AGE = ref_age, T_DIAG_CD = ref_dur, DOSE = ref_dose
+)
+tab2 <- tab2 |>
+  mutate(
+    sim_endorem = 100 * er_eval(mod_endorem, "prob_endorem", tab2_covs["CL_INDIV"]),
+    sim_crpnorm = 100 * er_eval(mod_crpnorm, "prob_crpnorm", tab2_covs[c("CL_INDIV", "T_DIAG_CD", "AGE")]),
+    sim_ada = 100 * er_eval(mod_ada, "prob_ada", tab2_covs[c("CL_INDIV", "AGE", "DOSE")])
+  )
+tab2 |>
+  mutate(across(starts_with("sim_"), \(x) round(x, 2))) |>
+  select(
+    patient, CL_INDIV, pub_endorem, sim_endorem, pub_crpnorm, sim_crpnorm,
+    pub_ada, sim_ada
+  ) |>
+  rename(
+    "Patient" = patient, "CL (L/day)" = CL_INDIV,
+    "MHEAL published (%)" = pub_endorem, "MHEAL model (%)" = sim_endorem,
+    "CRP published (%)" = pub_crpnorm, "CRP model (%)" = sim_crpnorm,
+    "ADA published (%)" = pub_ada, "ADA model (%)" = sim_ada
+  ) |>
+  knitr::kable()
+
+slopes <- data.frame(
+  endpoint = c("Mucosal healing", "CRP normalisation", "ADA positivity"),
+  printed = c(-6.75, -4.37, 8.28),
+  from_table2 = c(
+    coef(lm(logit_pct(pub_endorem) ~ CL_INDIV, tab2[interior, ]))[[2]],
+    coef(lm(logit_pct(pub_crpnorm) ~ CL_INDIV, tab2[interior, ]))[[2]],
+    coef(lm(logit_pct(pub_ada) ~ CL_INDIV, tab2[interior, ]))[[2]]
+  )
+) |>
+  mutate(pct_diff = 100 * (from_table2 / printed - 1))
+slopes |>
+  mutate(across(c(from_table2, pct_diff), \(x) round(x, 2))) |>
+  rename(
+    "Endpoint" = endpoint, "Printed slope (per L/day)" = printed,
+    "Slope from Table 2 (per L/day)" = from_table2, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Mucosal healing, with no fitted quantity: every interior row within one
+  # percentage point of the published probability.
+  all(abs(tab2$sim_endorem - tab2$pub_endorem)[interior] < 1),
+  # Clearance slopes recovered from Table 2 within 3% of the printed values.
+  all(abs(slopes$pct_diff) < 3)
+)
+```
+
+The two patients whose clearance lies outside the trial's range do not
+reproduce, and the misses are in opposite directions. Patient 5
+(0.0168 L/day) is printed at 73.32% mucosal healing against 83.0% from
+Supplementary Table 1. Patient 3 (1.1102 L/day) is printed at 0.73% against
+0.30%. Inverting the published probabilities puts both patients at about
+0.10 and 0.98 L/day, close to the edges of the plotted range. This suggests
+the published probabilities were read off a curve restricted to the
+observed clearances. The interior rows reproduce. See Assumptions and
+deviations.
+
+The Discussion follows patient 1, whose clearance fell from 0.6236 to
+0.41 L/day by the end of treatment. It gives probabilities of 26.01%
+(mucosal healing), 37.71% (CRP) and 73.99% (ADA) at the new clearance.
+
+```{r patient1}
+p1_covs <- data.frame(CL_INDIV = 0.41, AGE = ref_age, T_DIAG_CD = ref_dur, DOSE = ref_dose)
+p1 <- data.frame(
+  endpoint = c("Mucosal healing", "CRP normalisation", "ADA positivity"),
+  published = c(26.01, 37.71, 73.99),
+  model = 100 * c(
+    er_eval(mod_endorem, "prob_endorem", p1_covs["CL_INDIV"]),
+    er_eval(mod_crpnorm, "prob_crpnorm", p1_covs[c("CL_INDIV", "T_DIAG_CD", "AGE")]),
+    er_eval(mod_ada, "prob_ada", p1_covs[c("CL_INDIV", "AGE", "DOSE")])
+  )
+)
+p1 |>
+  mutate(model = round(model, 2)) |>
+  rename("Endpoint" = endpoint, "Published (%)" = published, "Model (%)" = model) |>
+  knitr::kable()
+stopifnot(all(abs(p1$model - p1$published) < 1))
+```
+
+The clearance is printed to two decimals only (0.41), which accounts for
+the 0.4-point difference in mucosal healing.
+
+# Time to first ADA
+
+## Hazard ratios
+
+The hazard is constant in time, and its ratios between covariate values do
+not depend on the intercept. Supplementary Table 5 prints the hazard ratios
+it implies:
+
+```{r hr}
+tte_eval <- function(covs, times = 1) {
+  covs$id <- seq_len(nrow(covs))
+  ev <- tidyr::expand_grid(id = covs$id, time = times) |>
+    mutate(evid = 0L, amt = 0) |>
+    left_join(covs, by = "id")
+  s <- as.data.frame(rxode2::rxSolve(mod_tte, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(ev))
+  s$id <- ev$id
+  s |>
+    select(id, time, hazard, cumhaz, sur, medtte) |>
+    left_join(covs, by = "id")
+}
+hr_covs <- data.frame(
+  CL_INDIV = c(0.32, 0.42, 0.32, 0.32, 0.32),
+  CONMED_IMMUNOMOD = c(0, 0, 1, 0, 0),
+  DOSE = c(328, 328, 328, 328, 428)
+)
+h <- tte_eval(hr_covs)$hazard
+hr <- data.frame(
+  contrast = c("+0.1 L/day clearance", "Immunomodulator", "+100 mg dose"),
+  published = c(1.61, 0.410, 0.709),
+  model = c(h[2] / h[1], h[3] / h[1], h[5] / h[1])
+)
+hr |>
+  mutate(model = round(model, 4)) |>
+  rename("Contrast" = contrast, "Published HR" = published, "Model HR" = model) |>
+  knitr::kable()
+stopifnot(all(abs(hr$model - hr$published) < 0.005))
+```
+
+## Baseline hazard and time unit
+
+Supplementary Table 5 prints an estimated intercept, which a Cox model does
+not have, so the baseline hazard is constant. Its time unit is not printed.
+Figure 3 plots time from 0 to 500, and the Kaplan-Meier steps fall at about
+days 98, 210 and 378, which are the week-14, week-30 and week-54 ADA visits.
+That makes the unit days. At the reference covariates (0.32 L/day, 328 mg)
+and the trial's immunomodulator split (98 of 213 on an immunomodulator),
+the model gives the following cumulative incidence by week 50 (day 350).
+The Results report 57% ADA-positive by then.
+
+```{r tte-incidence}
+ref_tte <- tte_eval(
+  data.frame(CL_INDIV = 0.32, CONMED_IMMUNOMOD = c(0, 1), DOSE = 328),
+  times = c(0, 350)
+) |>
+  filter(time == 350)
+inc_wk50 <- 1 - sum(ref_tte$sur * c(115, 98) / 213)
+round(100 * inc_wk50, 1)
+stopifnot(abs(100 * inc_wk50 - 57) < 10)
+```
+
+Read in weeks, the same intercept would give a cumulative incidence of
+about 11% by week 50, and read in hours essentially 100%. Only days fits
+the reported 57%.
+
+## Kaplan-Meier comparison (Figure 3B)
+
+```{r fig3, fig.width = 7, fig.height = 4}
+km_times <- seq(0, 500, by = 5)
+fig3 <- tte_eval(
+  data.frame(CL_INDIV = 0.32, CONMED_IMMUNOMOD = c(0, 1), DOSE = 328),
+  times = km_times
+) |>
+  mutate(group = ifelse(CONMED_IMMUNOMOD == 1, "Some immunomodulator", "No immunomodulator"))
+ggplot(fig3, aes(time, sur, colour = group)) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (days)", y = "Probability of remaining ADA-free", colour = NULL,
+    caption = paste(
+      "Typical patient (0.32 L/day, 328 mg) by immunomodulator use;",
+      "compare with the Kaplan-Meier curves of Figure 3B of Mould 2026."
+    )
+  )
+fig3 |>
+  filter(time %in% c(100, 210, 380)) |>
+  select(group, time, sur) |>
+  mutate(sur = round(sur, 2)) |>
+  pivot_wider(names_from = time, values_from = sur, names_prefix = "Day ") |>
+  rename("Group" = group) |>
+  knitr::kable()
+```
+
+Read by eye, the published Kaplan-Meier curves are at about 0.90, 0.73 and
+0.58 for the immunomodulator group at days 100, 210 and 380, and about 0.75,
+0.33 and 0.25 for the no-immunomodulator group. The constant hazard tracks
+the immunomodulator group closely. For the no-immunomodulator group it
+matches days 100 and 380 but sits above the curve at day 210. ADA was only
+sampled at the week-14, week-30 and week-54 visits, so the Kaplan-Meier
+curve drops in steps at those visits. A smooth constant hazard spreads the
+same events over each interval.
+
+# NCA
+
+These five models have no concentration output. Exposure enters as the
+individual initial clearance, a data column. Non-compartmental analysis
+therefore does not apply. The validation above is against the paper's
+tabulated probabilities, hazard ratios and event rates.
+
+# Assumptions and deviations
+
+* **Population PK model not packaged.** The CT-P13 3.4 PK model's parameter
+  values are not published (data available only on request), so
+  `CL_INDIV` must be supplied. The PK model's covariates match those of
+  `Eser_2021_infliximab`, the same group's model of the CT-P13 rheumatoid
+  arthritis and ankylosing spondylitis trials, but that model was fitted to
+  other diseases. It is not a substitute for the Crohn's disease fit.
+* **Reference covariates of the published curves.** The age, disease
+  duration and dose at which Figure 1 and Table 2 evaluate the CRP and ADA
+  models are not printed. They are back-solved above, with dose fixed at
+  328 mg, and are used only to redraw the figures. The packaged models take
+  each covariate as data.
+* **Table 2 extremes.** The probabilities printed for patients 3 and 5,
+  whose clearances lie outside the trial's range, do not follow from the
+  published coefficients. They are consistent with clearances of about 0.98
+  and 0.10 L/day. The packaged models extrapolate the logistic curve as
+  fitted. Applying them outside the observed clearance range (about
+  0.12-1.36 L/day, Figure 1) is an extrapolation.
+* **Hazard model form.** The Methods call the time-to-first-ADA model a Cox
+  proportional-hazards model. The supplement prints the hazard function
+  with an estimated intercept (-5.72, SE 0.123), which defines a constant
+  baseline hazard, so the package encodes it as an exponential model in
+  days (see Figure 3 above).
+* **Prose inconsistencies.** The immunomodulator hazard ratio of 0.410 is
+  a 59% decrease. The Results call it a 41% decrease and the supplement's
+  comment column a 49% decrease. The packaged coefficient is the printed
+  estimate (-0.891), whose exponent equals the printed hazard ratio. The
+  Results also say the odds of CRP normalisation fall "by more than half"
+  per 0.1 L/day; the printed slope gives a factor of exp(-0.437) = 0.65.
+* **CRP event rate.** The Results report 90% of patients with normal CRP
+  at week 54, but Figure 1B never exceeds about 0.7 over the observed
+  clearance range. Both the figure and Table 2 match Supplementary Table 2,
+  which the package carries.
+* **Non-significant covariates.** Disease duration and age (CRP model) and
+  age and dose (ADA model) have P values between 0.08 and 0.13. They are in
+  the reported final models and are kept.
+* **Residual error.** The logistic fits use a Bernoulli likelihood with no
+  residual error. The packaged probability outputs carry a fixed 0.001
+  placeholder additive error so nlmixr2 accepts the observation. It does
+  not alter the predicted probability.

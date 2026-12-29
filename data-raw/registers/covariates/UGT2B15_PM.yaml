@@ -1,0 +1,15 @@
+names:
+- UGT2B15_PM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is assigned to the *UGT2B15* poor-metabolizer (PM) subpopulation;
+  0 = any other UGT2B15 phenotype (extensive or intermediate). Time-fixed per subject.
+  Paired with `UGT2B15_IM` to encode the three-level EM (reference) / IM / PM phenotype
+  with two binary indicators.
+reference_category: 0 with `UGT2B15_IM = 0` (the UGT2B15 extensive-metabolizer stratum).
+example_models: Stringer_2013_sipoglitazar_mixture.R
+notes: Companion to `UGT2B15_IM`; see that entry's Notes for the latent-phenotype-versus-observed-genotype
+  boundary.
+gloss: canonical for UGT2B15 poor-metabolizer phenotype indicator
+section: Pharmacogenomic SNPs

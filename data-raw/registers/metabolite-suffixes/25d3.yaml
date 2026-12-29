@@ -1,0 +1,26 @@
+names:
+- 25d3
+role: 25-hydroxyvitamin D3 (25(OH)D3, calcifediol), the major circulating metabolite
+  of cholecalciferol, formed hepatically by CYP2R1. The primary clinical measure of
+  vitamin D status.
+source_aliases:
+- alias: 25D3
+  note: '`25D3`, `25OHD3`, `25(OH)D3`, `25D`, `calcifediol`.'
+  from: header
+- alias: 25OHD3
+  note: '`25D3`, `25OHD3`, `25(OH)D3`, `25D`, `calcifediol`.'
+  from: header
+- alias: 25D
+  note: '`25D3`, `25OHD3`, `25(OH)D3`, `25D`, `calcifediol`.'
+  from: header
+- alias: calcifediol
+  note: '`25D3`, `25OHD3`, `25(OH)D3`, `25D`, `calcifediol`.'
+  from: header
+example_models: Tuey_2024_cholecalciferol.R
+notes: Suffix starts with a digit; the convention check matches on `endsWith(name,
+  "_<metab>")` rather than treating the metabolite name as an R identifier, following
+  the `3oh` / `7dm` / `7ohmtx` precedent. The token mirrors the source literature's
+  own `25D3` shorthand rather than the spelled-out INN, per the maintainers' ruling
+  (PMC11595143).
+gloss: canonical 25-hydroxyvitamin D3 suffix
+section: Metabolite / sibling-drug / payload suffixes

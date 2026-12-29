@@ -1,0 +1,28 @@
+names:
+- IMAX_VIABILITY
+type: continuous
+scope: specific
+units: (fraction)
+description: Maximum fractional inhibition of cell viability achievable by the drug
+  in an in vitro viability assay, for the specific drug, cell line and assay conditions
+  of the record (0 = no inhibition, 1 = complete inhibition). Supplied as a per-record
+  (per-curve) data column alongside `IC50_VIABILITY`.
+source_aliases:
+- alias: IMAX
+  note: '`IMAX` -- Wanika 2024 supplementary Tables S1-S4 (column ''IMAX'', values
+    0.57-0.99), supplied as a Monolix regressor. The paper''s Table 1 labels the unit
+    as %, but the supplied values and Eq 4 use a fraction; supply the fraction.'
+  from: bullet
+example_models:
+- Wanika_2024_alectinib.R
+- Wanika_2024_crizotinib.R
+- Wanika_2024_erlotinib.R
+- Wanika_2024_gefitinib.R
+notes: 'Reference: enters as the maximum-effect multiplier of an Imax inhibition term.
+  Pairs with `IC50_VIABILITY`, which must come from the same assay. A source that
+  reports the residual viability at the highest concentration (e.g. 20%) rather than
+  the inhibition must be converted, `IMAX_VIABILITY = 1 - 0.20`. Bounded to [0, 1];
+  a value above 1 would drive the modelled production rate negative.'
+gloss: canonical for the in vitro maximum fractional inhibition of cell viability
+  of a drug in a given cell line supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

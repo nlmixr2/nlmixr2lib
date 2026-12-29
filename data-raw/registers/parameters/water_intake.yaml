@@ -1,0 +1,29 @@
+names:
+- water_intake
+type: paper-named-param
+role: Daily drinking-water uptake per kg of body weight (volume / mass / time, e.g.
+  mL/kg/24h) in a drinking-water ("drinking behaviour PK", DBPK) model of a drug given
+  in medicated drinking water. Multiplies the oral bioavailability of the drinking-water
+  input, `f(depot) = F * water_intake`, so that dose records can carry the drug concentration
+  of the water (mass / volume) times the fraction of the day's water drunk in each
+  dosing period, and the product gives the dose per kg actually ingested. Unlike `milk_intake`,
+  it is estimated (with between-animal variability) rather than fixed, because it
+  is the per-animal quantity that the drinking-water concentrations identify.
+source_aliases:
+- alias: Drink
+  note: '`Drink`, `tvDrink` (Temmerman 2021 Eq. 5-6, Table 1).'
+  from: header
+- alias: tvDrink
+  note: '`Drink`, `tvDrink` (Temmerman 2021 Eq. 5-6, Table 1).'
+  from: header
+example_models: Temmerman_2021_enrofloxacin_chicken.R
+notes: 'The water-uptake sibling of `milk_intake`: both are a daily intake of a vehicle
+  per kg that converts a vehicle concentration into a dose. The parameter is on its
+  natural (linear) scale because the founding paper estimated it additively with an
+  additive BSV; a source that estimated it log-normally would use `lwater_intake`
+  with `etalwater_intake`. The dose slope follows the usual `e_<covariate>_<parameter>`
+  covariate-effect form, shortened to `e_dose_water_intake` for the drinking-water
+  dose level. An in-feed analogue (medicated feed) would take `feed_intake` rather
+  than extending this name.'
+gloss: canonical daily drinking-water uptake
+section: Paper-named mechanistic parameters

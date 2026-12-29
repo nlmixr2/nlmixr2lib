@@ -1,0 +1,25 @@
+names:
+- CYP2C9_S8_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2C9*8 allele count: 0 = no *8 allele,
+  1 = one *8 allele, 2 = two *8 alleles. Time-invariant (germline genotype). The *8
+  allele (rs7900194, R150H) encodes a reduced-function CYP2C9 isoform enriched in
+  African-ancestry populations and is a major reason CYP2C9 genotyping panels restricted
+  to *2 and *3 misclassify warfarin dose requirements in Black and admixed patients.
+  Registered per the extension rule in `CYP2C9_S1_COUNT` Notes. Units: 0/1/2 alleles
+  per subject.'
+source_aliases:
+- alias: CYP2C9
+  note: '`CYP2C9` (genotype string such as `"*1/*8"`): derive `CYP2C9_S8_COUNT = (number
+    of *8 matches in the genotype string)`.'
+  from: bullet
+example_models: RodriguezFernandez_2024_warfarin.R
+notes: 'Reference: (continuous). One of the four columns summed into the pooled "n"
+  reduced-function class in `RodriguezFernandez_2024_warfarin.R`. See `CYP2C9_S1_COUNT`
+  for the broader rationale. The presence of *5 and *8 carriers is one of the features
+  distinguishing admixed Caribbean Hispanic cohorts from the European cohorts underlying
+  the Hamberg warfarin models, whose CYP2C9 covariate is limited to *1/*2/*3.'
+gloss: canonical for CYP2C9*8 reduced-function allele count
+section: Pharmacogenomic SNPs

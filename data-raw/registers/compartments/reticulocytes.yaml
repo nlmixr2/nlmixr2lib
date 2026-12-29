@@ -1,0 +1,15 @@
+names:
+- reticulocytes
+role: 'Reticulocyte age-transit chain: equal-transit-time bins whose transit times
+  sum to the reticulocyte maturation time and whose bin sum is the observed reticulocyte
+  count (`RET`). Sits between the erythroid progenitor chain (`prol` / `precursor<n>`)
+  and the red-cell chain (`erythrocytes<n>`) in the semi-mechanistic erythropoiesis
+  cascade, with a single shared transit rate constant.'
+example_models: Mukker_2026_tuvusertib_hematology.R
+notes: Numbered variants are accepted via `compartmentRegex`; the bare `reticulocytes`
+  is registered here and the numbering follows. Where the source instead resolves
+  maturity and location, use the `ret_*` canonicals below -- the two schemes describe
+  the same anatomical pool under different decompositions and must not be mixed within
+  one model. The observed total is the `RET` PD output, not one of these states.
+gloss: canonical reticulocyte age-transit chain
+section: Erythropoiesis cascade states

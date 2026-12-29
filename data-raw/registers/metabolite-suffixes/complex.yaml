@@ -1,0 +1,7 @@
+names:
+- complex
+role: Generic drug-target complex species suffix used by TMDD models.
+notes: Same token as the bare `complex` compartment; both Types co-exist for the same
+  canonical name.
+gloss: canonical complex suffix
+section: Metabolite / sibling-drug / payload suffixes

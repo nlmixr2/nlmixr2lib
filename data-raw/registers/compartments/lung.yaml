@@ -1,0 +1,24 @@
+names:
+- lung
+role: Bare lung organ compartment in full-body PBPK extractions. Also used for the
+  *uninvolved* (non-lesion) lung tissue in site-of-action models that resolve a diseased
+  `lesion` compartment separately -- see `lesion`.
+source_aliases:
+- alias: CUlung
+  note: '`CUlung` -- uninvolved-lung state in `Mehta_2023_bedaquiline_mpbpk.R` (Mehta
+    2023 ESM S2).'
+  from: bullet
+example_models:
+- Zhang_2011_nutlin3a.R
+- Mehta_2023_bedaquiline_mpbpk.R
+- Li_2025_polymyxinB.R
+- Sarathy_2019_moxifloxacin_rabbit.R
+- Sarathy_2019_gatifloxacin_rabbit.R
+- Sarathy_2019_levofloxacin_rabbit.R
+- Kreuer_2014_propofol_lungdelay.R
+- Kreuer_2014_propofol_lungcmt.R
+- Sou_2019_SEN001_rat.R
+- Sou_2019_SEN019_rat.R
+- Sou_2019_SEN032_rat.R
+gloss: canonical bare lung compartment
+section: Paper-specific PD-endpoint output states

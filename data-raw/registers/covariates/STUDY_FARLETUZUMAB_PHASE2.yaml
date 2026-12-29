@@ -1,0 +1,23 @@
+names:
+- STUDY_FARLETUZUMAB_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the Phase II study (MORAb-003-002) of the Farrell
+  2012 pooled farletuzumab analysis; 0 = Phase I study (MORAb-003-001). Used to switch
+  the residual-error magnitude per study.
+reference_category: 0 (Phase I).
+source_aliases:
+- alias: PHASE2
+  note: '`PHASE2` -- prior canonical name (pre-2026-06-19 paper-specific-disambiguation
+    standardization). Generic single-token name collided with the parallel `PHASE1`
+    canonical from Valenzuela 2025 that picks the opposite reference category.'
+  from: bullet
+example_models: Farrell_2012_farletuzumab.R
+notes: Farrell 2012 Table 3 reports separate residual-error estimates for the two
+  studies -- Phase I uses a proportional-only model (sigma = 20.5%); Phase II uses
+  a combined additive + proportional model (sigma_prop = 34.9%, sigma_add = 7.94 ug/mL).
+  The `STUDY_FARLETUZUMAB_PHASE2` indicator selects between them.
+gloss: canonical for Phase II study cohort indicator in the Farrell 2012 farletuzumab
+  pooled analysis
+section: Formulation / assay / study

@@ -1,0 +1,28 @@
+names:
+- INR_BASE
+type: continuous
+scope: general
+units: (ratio)
+description: 'Pre-medication baseline INR (international normalized ratio of prothrombin
+  time). Time-fixed per subject (measured once, before the first warfarin dose). Used
+  directly in the warfarin K-PD INR equation as an additive constant (`INR = INR_BASE
+  + inrmax * (1 - (coag_s3 + coag_l3)/2)` per Xia 2024 supplement Section 1.1) so
+  the simulated INR returns to the subject-specific baseline when the drug is removed.
+  Units: INR has no units.'
+source_aliases:
+- alias: INR_BASE
+  note: '`INR_BASE`, `BL_INR`, `INRBASE` -- pre-medication INR column in NONMEM data
+    sets; document the source-column name per-model in `covariateData[[INR_BASE]]$source_name`.'
+  from: bullet
+example_models:
+- Xia_2024_warfarin.R
+- Ohara_2014_warfarin_s.R
+notes: 'Reference: subject-specific baseline. Default simulation value documented
+  per-model in `covariateData[[INR_BASE]]$notes`; the Xia 2024 simulation uses the
+  total-cohort mean of 1.13 (Table 1). Distinct from a time-varying INR observation
+  (the model''s observed `INR` variable). Healthy subjects with no anticoagulation
+  typically have INR around 1.0; the Hamberg / Xia 2024 model treats deviations from
+  1.0 as a subject-specific covariate rather than an estimated parameter so the model
+  returns to the observed baseline when warfarin is withdrawn.'
+gloss: canonical for baseline international normalized ratio
+section: Coagulation / hemostasis biomarkers

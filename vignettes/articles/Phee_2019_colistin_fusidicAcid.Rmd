@@ -82,7 +82,7 @@ Time-kill assays ran in 10 mL Iso-Sensitest broth at 37 degrees C from about
 | Growth, logistic (`d/dt(cfu)` without drug) | Eq 3 | `k * cfu * (1 - cfu / cfumax)` |
 | Growth rate with lag (`kg`) | Eq 4 | `-net + 2 * net * t^20 / (lag^20 + t^20)` |
 | `kgrow` | Table 2 | theta_net 1.87 1/h |
-| `log10bmax` | Table 2 | theta_cfumax 9.41 (log10 CFU/mL) |
+| `log10_cfumax` | Table 2 | theta_cfumax 9.41 (log10 CFU/mL) |
 | `tlag50` | Table 2 | theta_lag 0.352 h |
 | Drug effect (`eff_col`, `eff_fus`, `tde`) | Eq 5 | sigmoidal Emax times `1 - beta * (1 - exp(-t * tau * C))` |
 | Growth with kill | Eq 6 | `(k - E) * cfu * (1 - cfu / cfumax)` |
@@ -225,7 +225,7 @@ closed_form <- function(time, col, fus, ab205 = 0, ab12 = 0, inoc = 6) {
     2 * p[["kgrow"]] * vapply(time, function(tt) {
       if (tt == 0) 0 else integrate(lagfun, 0, tt, rel.tol = 1e-12, abs.tol = 0, subdivisions = 1000L)$value
     }, numeric(1))
-  bmax <- 10^p[["log10bmax"]]
+  bmax <- 10^p[["log10_cfumax"]]
   log10(bmax / (1 + (bmax / 10^inoc - 1) * exp(-(int_k - int_e))))
 }
 
@@ -259,7 +259,7 @@ k24 <- growth$log_cfu[growth$time == 24]
 cat("Drug-free: log10 CFU/mL at 0 h =", k0, "; at 24 h =", round(k24, 3), "\n")
 stopifnot(
   abs(k0 - 6) < 1e-8, # starts at the inoculum
-  abs(k24 - p[["log10bmax"]]) < 0.01 # reaches theta_cfumax = 9.41 by 24 h (Figure S1)
+  abs(k24 - p[["log10_cfumax"]]) < 0.01 # reaches theta_cfumax = 9.41 by 24 h (Figure S1)
 )
 ```
 

@@ -1,0 +1,307 @@
+---
+title: "Methylprednisolone glucose-regulation meta-model (Fang 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methylprednisolone glucose-regulation meta-model (Fang 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Fang_2013_methylprednisolone_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0081679>
+
+`r ui$description`
+
+This is a mechanistic quantitative-systems-pharmacology (QSP) meta-model of
+methylprednisolone (MPL) action on glucose regulation in rats. A fixed
+two-compartment MPL pharmacokinetic (PK) model drives a fifth-generation
+glucocorticoid-receptor (GR) model (GR mRNA, free receptor, cytosolic and
+nuclear drug-receptor complex) run in parallel in three target tissues. The
+nuclear drug-receptor complex (`drn`) in each tissue is the shared driving
+force for downstream gene and protein responses that converge on a plasma
+glucose-insulin-free-fatty-acid (FFA) feedback system.
+
+The outputs are endogenous biomarkers (plasma glucose, insulin, FFA, leptin;
+tissue cAMP, PEPCK, receptor species and messenger RNAs), not drug
+concentration-time data, so NCA (`PKNCA`) is not the right validation target.
+The model is deterministic (the authors fit pooled data and report no
+between-subject variability or residual-error random effects), so the checks
+below can be tight: the drug-free baseline is held exactly, and MPL dosing
+moves every biomarker in the direction the paper reports.
+
+```{r solver}
+# The receptor-binding translocation constant (kt = 58.2 /h) is large relative
+# to the slow turnover of the plasma biomarkers (kd_G = 0.0052 /h), so the
+# system is moderately stiff; the "liblsoda" method with these tolerances keeps
+# the trajectories stable over the 7-21 day horizons the studies used.
+solve_mpl <- function(rate_mgkgh, days = 7, by = 0.25) {
+  tmax <- days * 24
+  if (rate_mgkgh > 0) {
+    ev <- rxode2::et(amt = rate_mgkgh * tmax, rate = rate_mgkgh, cmt = "central") |>
+      rxode2::et(seq(0, tmax, by = by))
+  } else {
+    ev <- rxode2::et(amt = 0, cmt = "central") |>
+      rxode2::et(seq(0, tmax, by = by))
+  }
+  rxode2::rxSolve(mod, ev, atol = 1e-8, rtol = 1e-8, returnType = "data.frame")
+}
+```
+
+# Population
+
+The meta-model pools five intensive studies in male Wistar rats performed in
+the authors' laboratory (Fang 2013, Table 1): single intramuscular 50 mg/kg;
+single intravenous 10 and 50 mg/kg; and 7-21 day intravenous / subcutaneous
+infusions at 0.03, 0.1, 0.2, 0.3 and 0.4 mg/kg/h via osmotic mini-pumps.
+Normal and adrenalectomized (ADX) rats were used; the receptor, cAMP/PEPCK and
+IRS-1 parameters were obtained in ADX animals to isolate exogenous MPL action.
+The same information is available programmatically:
+
+```{r population}
+pop <- readModelDb("Fang_2013_methylprednisolone_qsp")()$population
+pop$species
+pop$dose_range
+```
+
+# Source trace
+
+Each `ini()` entry carries an in-file comment pointing at its source table in
+`inst/modeldb/specificDrugs/Fang_2013_methylprednisolone_qsp.R`. The model
+equations are Fang 2013 Equations (1)-(24); the structure is summarised below.
+
+| Sub-model | Equations | Driving force | Parameter source |
+|-----------|-----------|---------------|------------------|
+| MPL PK (2-compartment) | - | dose | Table 2 (fixed) |
+| GR dynamics x 3 tissues (GR mRNA, R, DR, DRn) | Eq 1-4 | plasma MPL (`cmpl`) | Table 3 |
+| Hepatic cAMP, biosignal TC, PEPCK mRNA, PEPCK | Eq 10-13 | liver `drn` | Table 5 |
+| Muscle IL-6R1 mRNA, 5-transit chain, IRS-1 mRNA | Eq 14-17 | muscle `drn` | Table 5 |
+| Adipose leptin mRNA, plasma leptin, food intake | Eq 5-9 | adipose `drn` | Table 4 |
+| Plasma glucose, insulin, FFA feedback | Eq 18-24 | PEPCK, cAMP, IRS-1, adipose `drn`, food | Table 6 |
+
+The combined hepatic stimulation of glucose production (`spc`, Eq 19) is
+`1 + SPEPCK*(PEPCK - PEPCK0) + Smax*(cAMP - cAMP0)/(SC50 + (cAMP - cAMP0))`.
+
+## Units table (key ODE terms)
+
+| Quantity | Units |
+|----------|-------|
+| time | h |
+| MPL dose amount (`central`) | mg/kg |
+| MPL concentration (`cmpl`) | nM (`central`/`vc` in mg/L, x 1e6 / MW) |
+| receptor species (`r`, `dr`, `drn`) | fmol/mg protein |
+| cAMP | pmol/g liver |
+| PEPCK | umol ATP/min/g liver |
+| plasma glucose / insulin / FFA / leptin | mg/dL / ng/mL / mM / pg/mL |
+| food intake | kcal/day |
+
+# Steady-state check (drug-free baseline holds)
+
+With no MPL dose the model must sit at the reported baselines indefinitely.
+The plasma and tissue biomarkers whose synthesis constants are derived from the
+steady-state relations should not drift.
+
+```{r steadystate}
+s0 <- solve_mpl(0, days = 21)
+end <- s0[nrow(s0), ]
+baseline <- c(
+  glucose = 197, insulin = 3.73, ffa = 0.053, Leptin = 5170,
+  camp = 806, pepck = 1.83, irs1m = 1, lepm = 170000
+)
+drift <- vapply(names(baseline), function(v) {
+  x <- s0[[v]]
+  max(abs(x - baseline[[v]])) / baseline[[v]]
+}, numeric(1))
+round(100 * drift, 4) # percent maximum deviation from baseline over 21 days
+
+stopifnot(
+  # Every turnover biomarker holds its reported baseline to < 0.1% over 21 days.
+  all(drift < 1e-3),
+  # No numerical failure anywhere in the solve.
+  !anyNA(s0$glucose)
+)
+```
+
+Food intake is deliberately **not** at steady state: the control-rat food model
+(Eq 7-9) has an input rate that decays from `kin_Food0` to `kin_FoodSS`, so food
+consumption declines over the first days and then settles under the slow
+feedback (`fb`), reproducing the saline profiles of Fang 2013 Figure 5.
+
+```{r food-saline}
+stopifnot(
+  # Food declines from its start value and stays positive (feedback-stabilised).
+  s0$food[1] > tail(s0$food, 1),
+  min(s0$food) > 0
+)
+range(round(s0$food, 1))
+```
+
+# MPL dosing: biomarker responses match the reported directions
+
+Simulate the 7-day chronic infusions used in Fang 2011 / 2013 and confirm each
+biomarker moves as the paper describes: MPL raises hepatic cAMP and PEPCK
+(gluconeogenesis), down-regulates skeletal-muscle IRS-1 mRNA (insulin
+resistance), up-regulates adipose leptin and plasma FFA, suppresses food
+intake, and produces hyperglycemia with compensatory hyperinsulinemia.
+
+```{r infusions}
+doses <- c(0.1, 0.3, 0.4)
+sim <- bind_rows(lapply(doses, function(d) {
+  s <- solve_mpl(d, days = 7)
+  s$dose <- d
+  s
+}))
+
+summ <- sim |>
+  group_by(dose) |>
+  summarise(
+    camp_up = max(camp) / 806,
+    pepck_up = max(pepck) / 1.83,
+    irs1m_down = min(irs1m),
+    leptin_up = max(Leptin) / 5170,
+    ffa_up = max(ffa) / 0.053,
+    glucose_up = max(glucose) / 197,
+    insulin_up = max(insulin) / 3.73,
+    food_down = min(food) / food[1],
+    .groups = "drop"
+  )
+knitr::kable(summ, digits = 2)
+```
+
+```{r direction-asserts}
+hi <- sim |> filter(dose == 0.4)
+stopifnot(
+  # Liver arm: cAMP and PEPCK rise (gluconeogenesis up).
+  max(hi$camp) > 806, max(hi$pepck) > 1.83,
+  # Muscle arm: IRS-1 mRNA falls below baseline (insulin resistance).
+  min(hi$irs1m) < 1,
+  # Adipose arm: leptin and FFA rise; food intake falls.
+  max(hi$Leptin) > 5170, max(hi$ffa) > 0.053,
+  min(hi$food) < hi$food[1],
+  # Plasma: hyperglycemia and compensatory hyperinsulinemia.
+  max(hi$glucose) > 197, max(hi$insulin) > 3.73,
+  # FFA rises above baseline at every infusion rate.
+  all(summ$ffa_up > 1),
+  # Dose-ordering for glucose: higher infusion rate -> higher peak glucose
+  # (Fang 2013: "As doses increased, plasma glucose increased as well"). The
+  # peak FFA is deliberately NOT asserted to be dose-ordered: a higher MPL
+  # dose raises insulin more, and insulin accelerates FFA disposition
+  # (kd_F * (1 + SIF * (I - I0)) * FFA), so the FFA peak can fall at the
+  # highest doses even as glucose and insulin keep rising.
+  summ$glucose_up[summ$dose == 0.4] > summ$glucose_up[summ$dose == 0.1]
+)
+```
+
+# Figure replication
+
+## Nuclear drug-receptor complex and tolerance (Fig 3)
+
+During chronic infusion the nuclear complex (`drn`) shows an early rise and
+then declines to a lower steady state as GR mRNA and free receptor are
+down-regulated -- the tolerance phenomenon of Fang 2013 Figure 3.
+
+```{r fig-drn}
+s03 <- solve_mpl(0.3, days = 7)
+drn_df <- s03 |>
+  select(time, Liver = drn_liv, Muscle = drn_mus, Adipose = drn_adi) |>
+  pivot_longer(-time, names_to = "tissue", values_to = "drn")
+ggplot(drn_df, aes(time, drn, colour = tissue)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Nuclear drug-receptor complex (fmol/mg protein)",
+       colour = "Tissue", title = "DRn dynamics, 0.3 mg/kg/h MPL (cf. Fang 2013 Fig 3)") +
+  theme_bw()
+```
+
+## Plasma glucose, insulin and FFA during infusion (Fig 8)
+
+```{r fig-giffa}
+giffa <- sim |>
+  mutate(dose = factor(dose)) |>
+  select(time, dose, Glucose = glucose, Insulin = insulin, FFA = ffa) |>
+  pivot_longer(c(Glucose, Insulin, FFA), names_to = "biomarker", values_to = "value")
+ggplot(giffa, aes(time, value, colour = dose)) +
+  geom_line() +
+  facet_wrap(~biomarker, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration", colour = "MPL (mg/kg/h)",
+       title = "Glucose / insulin / FFA during chronic MPL infusion (cf. Fang 2013 Fig 8)") +
+  theme_bw()
+```
+
+## Leptin and food intake (Fig 4-5)
+
+```{r fig-leptin-food}
+lf <- sim |>
+  mutate(dose = factor(dose)) |>
+  select(time, dose, Leptin = Leptin, Food = food) |>
+  pivot_longer(c(Leptin, Food), names_to = "biomarker", values_to = "value")
+ggplot(lf, aes(time, value, colour = dose)) +
+  geom_line() +
+  facet_wrap(~biomarker, scales = "free_y") +
+  labs(x = "Time (h)", y = "Value", colour = "MPL (mg/kg/h)",
+       title = "Plasma leptin and food intake (cf. Fang 2013 Fig 4-5)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+This packaged model reproduces the published structure and parameters with the
+following maintainer decisions, all driven by the paper being a piecewise-fit
+meta-model that pools five studies with study- and tissue-specific baselines
+and reporting units.
+
+* **Single scenario / baselines.** The model is encoded as a single-subject
+  deterministic system for the intravenous / infusion dosing route, using the
+  saline / control-infusion baselines where the paper reports study- and
+  dose-group-specific values (`G0 = 197`, `I0 = 3.73`, `F0 = 0.053`,
+  `cAMP0 = 806`, `PEPCKm0 = 430`, `PEPCK0 = 1.83`; Tables 5-6, infusion
+  columns). A different scenario is obtained by overriding the corresponding
+  `*0` parameters.
+* **Steady-state-derived synthesis constants.** The zero-order synthesis
+  constants (`ks_*`) and the turnover constants the paper does not print for
+  every tissue are computed inside `model()` from the reported baselines and
+  loss constants via the steady-state relations (Eq 22-24 and their receptor
+  analogues), so the drug-free baseline holds exactly. For the receptor model
+  the derived adipose `ks_R` (0.0019) and muscle `ks_R` (0.76) match the
+  reported Table 3 values (0.00196, 0.777); for liver the unreported `kd_Rm`
+  and `ks_R` are back-computed from the reported `ks_Rm`, baselines and
+  `kd_R`. Table 3 notes (footnote i) that the adipose GR-mRNA baseline uses a
+  different normalisation than its synthesis-rate constant; recomputing
+  `ks_Rm` from the baseline keeps the receptor submodel internally consistent.
+* **Translocation constant.** The text states the nuclear translocation
+  constant was fixed to `kt = 58.2 /h` for all tissues (GR dynamics are
+  insensitive to `kt` above ~15 /h); Table 3 prints 0.63 for liver. The
+  text value (58.2) is used for all three tissues.
+* **Units handling.** The food-intake submodel is reported in days (Table 4)
+  and is converted to hours (rate constants / 24). The food stimulation of
+  glucose production uses `SFood` in (kcal/h)^-1 (Table 6 / Discussion:
+  "0.2% increase when food is 120 kcal/day"), so food (kcal/day) is divided by
+  24 in the glucose equation. MPL concentration is carried in nM (as the
+  receptor association constant `kon` requires, units nM^-1 h^-1), converted
+  from the central amount via the molar mass 374.48 g/mol.
+* **Dosing route.** Only the intravenous / infusion route is encoded (dosing
+  into `central`). The intramuscular dual-absorption parameters of Table 2
+  (`F = 0.214`, `Fr = 0.725`, `ka1 = 1.255`, `ka2 = 0.219`, `kel = 5.57`) and
+  the separate IM elimination constant are reported for the circadian-nadir
+  study but are not part of this encoding; the glucose/insulin/FFA data the
+  core model was fit to came from the IV and infusion studies (the acute IM
+  glucose data were excluded by the authors because of stress effects).
+* **Determinism.** The model carries no between-subject variability or
+  residual error (the authors fit pooled data with a power variance model and
+  report no random effects), consistent with the other endogenous / QSP models
+  in the library.
+```

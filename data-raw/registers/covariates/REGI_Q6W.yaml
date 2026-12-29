@@ -1,0 +1,18 @@
+names:
+- REGI_Q6W
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's planned regimen gives the drug every 6 weeks (for a
+  21-day-cycle drug, on alternate cycles), 0 = the per-paper comparator. Regimen-level
+  categorical indicator.
+reference_category: 0 (not on the Q6W regimen -- paper-defined; the standard Q3W schedule
+  in the founding model). Document the comparator in `covariateData[[REGI_Q6W]]$notes`.
+example_models:
+- Papathanasiou_2026_belantamab_time_oef_bcva_grade3.R
+- Papathanasiou_2026_belantamab_time_oef_corneal_grade2.R
+notes: 'A plain member of the `REGI_<interval>` family (`REGI_QW`, `REGI_Q4W`, `REGI_QM`,
+  `REGI_Q2M`). Mutually exclusive with `REGI_Q6W_STEPDOWN`: a step-down patient is
+  0 here.'
+gloss: canonical for once-every-6-weeks dosing-regimen indicator
+section: Formulation / assay / study

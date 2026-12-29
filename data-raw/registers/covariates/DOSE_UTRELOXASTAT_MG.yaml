@@ -1,0 +1,31 @@
+names:
+- DOSE_UTRELOXASTAT_MG
+type: continuous
+scope: specific
+units: mg
+description: Administered dose of utreloxastat (PTC857, a 15-lipoxygenase inhibitor
+  in development for amyotrophic lateral sclerosis) carried on each dose record, in
+  milligrams of a single administration (not the daily total; the first-in-human study
+  dosed both QD and BID, so a 250 mg BID subject carries 250, not 500). Time-fixed
+  per subject within each study part of the Hu 2026 FIH analysis (SAD 100-1000 mg
+  single dose, MAD 150-500 mg BID for 14 days, food-effect 500 mg crossover).
+example_models: Hu_2026_utreloxastat.R
+notes: 'Reference: used as a normalized power term `(DOSE_UTRELOXASTAT_MG / 250)^0.21`
+  on relative bioavailability. Hu 2026 states the power form and the exponent (theta9
+  = 0.21, Table 3) but never prints the normalizing dose; 250 mg is adopted because
+  it is the reference dose of the paper''s own covariate forest plot (Figure 4 and
+  Table 5, "Reference: 250 mg/BID/fasted") and the median dose of both the SAD and
+  the MAD cohorts (Table 1). The choice cancels out of every exposure *ratio* the
+  paper reports, so it is not falsifiable against the publication; it does set the
+  absolute concentration scale, and is recorded here and in the model file so a downstream
+  user can change it deliberately. A drug-specific member of the auto-approved `DOSE_<drug>_<units>`
+  family, required here rather than the general `DOSE` canonical for the same solve-path
+  reason as `DOSE_TBPPI_MG` and `DOSE_TAK071_MG`: rxode2''s event-table translator
+  (`etTrans`) consumes a column literally named `DOSE` and never exposes it to `model`.
+  Note the direction is opposite to `DOSE_TAK071_MG`, whose exponent is negative (less-than-dose-proportional);
+  Hu 2026 attributes the positive exponent to gut-level saturation of efflux transport
+  or intestinal metabolism at higher doses (Discussion), explicitly not to saturable
+  systemic elimination, which the semi-logarithmic terminal-phase parallelism across
+  dose levels rules out.'
+gloss: canonical for administered utreloxastat dose level
+section: Drug exposure metrics

@@ -1,0 +1,659 @@
+---
+title: "Remimazolam PK/PD in swine during haemorrhagic shock (Kurita 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remimazolam PK/PD in swine during haemorrhagic shock (Kurita 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kurita 2022 investigated the effect of severe unresuscitated haemorrhagic shock
+on the pharmacokinetics and electroencephalographic (EEG) pharmacodynamics of
+intravenous remimazolam in swine. Each animal received a 10-minute infusion of
+remimazolam at 150 mg/h (25 mg total, approximately 1 mg/kg in a 24.5 kg pig)
+first under normovolaemic baseline conditions and again 240 min later during
+isobaric haemorrhagic shock (750 mL arterial blood withdrawal, approximately
+43% of estimated circulatory volume).
+
+For each animal and each haemodynamic state, Kurita 2022 fitted a
+three-compartment pharmacokinetic model to arterial plasma remimazolam
+concentrations and separately fitted two effect-site inhibitory sigmoid Emax
+pharmacodynamic models -- one for the bispectral index (BIS) and one for the
+95% spectral edge frequency (SEF95) -- by unweighted least-squares regression
+in Microsoft Excel Solver. Because the two haemodynamic states and the two EEG
+endpoints were fitted independently with distinct effect-site equilibration
+rate constants (`ke0`), the paper contributes four self-contained PK/PD model
+files:
+
+```{r models}
+kurita_models <- c(
+  baseline_bis = "Kurita_2022_remimazolam_swine_baseline_bis",
+  baseline_sef95 = "Kurita_2022_remimazolam_swine_baseline_sef95",
+  shock_bis = "Kurita_2022_remimazolam_swine_hemorrhagicShock_bis",
+  shock_sef95 = "Kurita_2022_remimazolam_swine_hemorrhagicShock_sef95"
+)
+mods <- lapply(kurita_models, function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+* Citation: `r mods$baseline_bis$reference`
+* Article: [Eur J Anaesthesiol Intensive Care 2022;1(4):e007](https://doi.org/10.1097/EA9.0000000000000007)
+* Full text (PMC): [PMC11783651](https://pmc.ncbi.nlm.nih.gov/articles/PMC11783651/)
+
+```{r descriptions, results = "asis"}
+for (nm in kurita_models) {
+  cat("* `", nm, "`: ", rxode2::rxode(readModelDb(nm))$description, "\n\n", sep = "")
+}
+```
+
+Because Kurita 2022 fitted each animal individually and reported only group
+means and standard deviations across the nine surviving pigs, all four models
+are **typical-value models**: every structural parameter is fixed at its
+published Table 2 or Table 3 mean, no between-animal variability is encoded,
+and the additive residual standard deviations implied by unweighted least
+squares are fixed at zero.
+
+# Population
+
+Ten pigs (two males and eight females, body weight 24.5 +/- 0.5 kg, range
+23.8 to 25.5 kg, approximately 2 months old) were prepared under isoflurane
+anaesthesia with tracheostomy, mechanical ventilation, jugular-vein and
+pulmonary-artery catheters, bilateral femoral-artery catheters, and Aspect
+A-1000 EEG monitoring. Isoflurane was washed out to an end-tidal concentration
+below 0.2% before each remimazolam infusion. One pig died after 750 mL blood
+withdrawal before the second infusion, leaving **n = 9** pigs for paired
+baseline and haemorrhagic-shock PK/PD analysis.
+
+Haemorrhagic shock markedly altered baseline haemodynamics and metabolism
+before the second remimazolam infusion (Table 1): cardiac output decreased from
+3.1 +/- 0.5 to 2.0 +/- 0.5 L/min, mean arterial pressure fell from 99 +/- 18 to
+72 +/- 14 mmHg, central venous pressure fell from 2 +/- 2 to -1 +/- 1 mmHg,
+heart rate rose from 166 +/- 34 to 239 +/- 26 beats/min, and arterial lactate
+increased from 2.1 +/- 0.6 to 4.4 +/- 1.8 mmol/L.
+
+The same population metadata are attached programmatically to each model object
+via `rxode2::rxode(readModelDb("<model>"))$population`:
+
+```{r population}
+pop_tbl <- dplyr::bind_rows(lapply(names(mods), function(k) {
+  p <- mods[[k]]$population
+  tibble::tibble(
+    model = kurita_models[[k]],
+    species = p$species,
+    n_subjects = p$n_subjects,
+    weight = p$weight_range,
+    dose = p$dose_range
+  )
+}))
+pop_tbl |>
+  dplyr::rename(
+    "Model" = model,
+    "Species" = species,
+    "N analysed" = n_subjects,
+    "Body weight" = weight,
+    "Dosing regimen" = dose
+  ) |>
+  knitr::kable(caption = "Study population metadata across the four Kurita 2022 models (Methods and Table 1).")
+```
+
+# Source trace
+
+Every parameter in `ini()` carries an inline trailing comment pointing to its
+exact source table and row in `inst/modeldb/specificDrugs/`. The table below
+collects all equations and parameter values across the four files.
+
+| Element / parameter | Baseline | Haemorrhagic shock | Units | Source location |
+|---|---|---|---|---|
+| 3-compartment PK ODE (`d/dt(central)`, `peripheral1`, `peripheral2`) | -- | -- | ug/kg per min | Methods, Pharmacokinetic analysis |
+| Effect-site ODE: `d/dt(effect) = ke0 * (Cc - effect)` | -- | -- | ug/mL per min | Methods, Pharmacodynamic analysis |
+| Inhibitory sigmoid Emax: `E = E0 - (E0 - Emax) * Ce^gamma / (Ce^gamma + EC50^gamma)` | -- | -- | BIS units or Hz | Methods, Pharmacodynamic analysis |
+| `lvc`: central volume `V1` | `fixed(log(99))` (99 +/- 36) | `fixed(log(69))` (69 +/- 20) | mL/kg | Table 2, V1 (P = 0.0010) |
+| `lvp`: rapid peripheral volume `V2` | `fixed(log(395))` (395 +/- 280) | `fixed(log(304))` (304 +/- 258) | mL/kg | Table 2, V2 (P = 0.3182) |
+| `lvp2`: slow peripheral volume `V3` | `fixed(log(684))` (684 +/- 548) | `fixed(log(882))` (882 +/- 507) | mL/kg | Table 2, V3 (P = 0.4854) |
+| `lcl`: elimination clearance `Cl1` | `fixed(log(64))` (64 +/- 18) | `fixed(log(40))` (40 +/- 15) | mL/min/kg | Table 2, Cl1 (P < 0.0001) |
+| `lq`: fast distribution clearance `Cl2` | `fixed(log(58))` (58 +/- 33) | `fixed(log(28))` (28 +/- 16) | mL/min/kg | Table 2, Cl2 (P = 0.0123) |
+| `lq2`: slow distribution clearance `Cl3` | `fixed(log(18))` (18 +/- 12) | `fixed(log(18))` (18 +/- 13) | mL/min/kg | Table 2, Cl3 (P = 0.9704) |
+| BIS `lke0`: equilibration rate `ke0` | `fixed(log(0.53))` (0.53 +/- 0.17) | `fixed(log(0.84))` (0.84 +/- 0.71) | 1/min | Table 3, BIS `ke0` (P = 0.2974) |
+| BIS `le0`: baseline effect `E0` | `fixed(log(96))` (96 +/- 4) | `fixed(log(92))` (92 +/- 5) | BIS units (unitless) | Table 3, BIS `E0` (P = 0.0072) |
+| BIS `lemax`: maximal effect nadir `Emax` | `fixed(log(73))` (73 +/- 11) | `fixed(log(76))` (76 +/- 7) | BIS units (unitless) | Table 3, BIS `Emax` (P = 0.4347) |
+| BIS `hill`: curve steepness `gamma` | `fixed(2.9)` (2.9 +/- 4.8) | `fixed(3.1)` (3.1 +/- 2.0) | unitless | Table 3, BIS `gamma` (P = 0.9776) |
+| BIS `lec50`: half-maximal `EC50` | `fixed(log(0.10))` (0.10 +/- 0.09) | `fixed(log(0.11))` (0.11 +/- 0.09) | ug/mL | Table 3, BIS `EC50` (P = 0.7761) |
+| SEF95 `lke0`: equilibration rate `ke0` | `fixed(log(0.84))` (0.84 +/- 0.36) | `fixed(log(0.51))` (0.51 +/- 0.35) | 1/min | Table 3, SEF95 `ke0` (P = 0.0890) |
+| SEF95 `le0`: baseline effect `E0` | `fixed(log(27.0))` (27.0 +/- 1.4) | `fixed(log(25.9))` (25.9 +/- 1.8) | Hz | Table 3, SEF95 `E0` (P = 0.0724) |
+| SEF95 `lemax`: maximal effect nadir `Emax` | `fixed(log(16.2))` (16.2 +/- 1.1) | `fixed(log(16.8))` (16.8 +/- 1.4) | Hz | Table 3, SEF95 `Emax` (P = 0.2120) |
+| SEF95 `hill`: curve steepness `gamma` | `fixed(2.3)` (2.3 +/- 1.1) | `fixed(1.7)` (1.7 +/- 0.5) | unitless | Table 3, SEF95 `gamma` (P = 0.1964) |
+| SEF95 `lec50`: half-maximal `EC50` | `fixed(log(0.09))` (0.09 +/- 0.03) | `fixed(log(0.11))` (0.11 +/- 0.04) | ug/mL | Table 3, SEF95 `EC50` (P = 0.2807) |
+| `addSd`, `addSd_BIS`, `addSd_SEF95` | `fixed(0)` | `fixed(0)` | ug/mL, unitless, Hz | Methods, unweighted least squares; SD not reported |
+
+# Virtual cohort
+
+Original individual animal data are not publicly available. All
+pharmacokinetic volumes and clearances in Table 2 are weight-normalised per kg
+(`mL/kg` and `mL/min/kg`), and no between-animal population variance or
+covariate structure was estimated. A single typical 24.5 kg pig per state
+therefore represents the group-mean model.
+
+The experimental infusion rate was 150 mg/h for 10 min, delivering 25 mg total
+(`25,000 ug / 24.5 kg = 1020.41 ug/kg` over 10 min, which the paper also notes
+as approximately 1 mg/kg in a 25 kg pig). We also construct a two-thirds dose
+event table (`680.27 ug/kg` over 10 min) to verify the Discussion finding that
+reducing the remimazolam dose to 67% during severe haemorrhagic shock yields
+potency comparable to normovolaemic baseline.
+
+```{r cohort}
+mean_wt_kg <- 24.5
+dose_full_ug_kg <- 25000 / mean_wt_kg # 25 mg total / 24.5 kg = 1020.41 ug/kg
+dose_reduced_ug_kg <- dose_full_ug_kg * (2 / 3) # Discussion: 67% dose in shock
+t_inf_min <- 10
+
+# Sampling grid includes all 16 published blood-sampling times (4 to 180 min),
+# 240 min (pre-second-infusion washout check), plus dense resolution through
+# the infusion and terminal elimination phase for PKNCA.
+pub_times <- c(0, 4, 8, 10, 11, 12, 13, 14, 15, 17.5, 20, 25, 30, 40, 60, 120, 180, 240)
+obs_times <- sort(unique(c(
+  pub_times,
+  seq(0, 20, by = 0.25),
+  seq(20.5, 120, by = 0.5),
+  seq(122, 600, by = 2)
+)))
+
+make_event_table <- function(dose_amt, id_val = 1L) {
+  doses <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    amt = dose_amt,
+    dur = t_inf_min,
+    evid = 1L,
+    cmt = "central",
+    dvid = NA_integer_
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = obs_times,
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs)
+}
+
+ev_full <- make_event_table(dose_full_ug_kg, id_val = 1L)
+ev_reduced <- make_event_table(dose_reduced_ug_kg, id_val = 1L)
+stopifnot(!anyDuplicated(unique(ev_full[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+solve_one <- function(mod, ev, treatment_label) {
+  out <- as.data.frame(rxode2::rxSolve(
+    mod,
+    events = ev,
+    rtol = 1e-10,
+    atol = 1e-12,
+    useLinCmt = FALSE
+  ))
+  if (is.null(out$id)) {
+    out$id <- 1L
+  }
+  out$treatment <- treatment_label
+  out
+}
+
+sim_base_bis <- solve_one(mods$baseline_bis, ev_full, "Baseline")
+sim_shock_bis <- solve_one(mods$shock_bis, ev_full, "Haemorrhagic shock")
+sim_base_sef <- solve_one(mods$baseline_sef95, ev_full, "Baseline")
+sim_shock_sef <- solve_one(mods$shock_sef95, ev_full, "Haemorrhagic shock")
+sim_shock_bis_23 <- solve_one(mods$shock_bis, ev_reduced, "Haemorrhagic shock (67% dose)")
+sim_shock_sef_23 <- solve_one(mods$shock_sef95, ev_reduced, "Haemorrhagic shock (67% dose)")
+
+sim_pk <- dplyr::bind_rows(
+  sim_base_bis |> dplyr::select(id, time, Cc, treatment),
+  sim_shock_bis |> dplyr::select(id, time, Cc, treatment)
+)
+sim_pk_all <- dplyr::bind_rows(
+  sim_pk,
+  sim_shock_bis_23 |> dplyr::select(id, time, Cc, treatment)
+)
+
+# Verify numeric non-negativity (relative floor per numeric ODE solver path).
+stopifnot(all(sim_pk_all$Cc >= -1e-6 * max(sim_pk_all$Cc, na.rm = TRUE)))
+```
+
+# Replicate published figures
+
+## Figure 2: arterial plasma remimazolam concentration versus time
+
+Figure 2 of Kurita 2022 shows mean arterial plasma remimazolam concentrations
+over 0 to 70 min during and after the 10-min 150 mg/h infusion at baseline and
+during haemorrhagic shock. Haemorrhagic shock raised the 10-min peak from
+1.0 +/- 0.3 to 1.5 +/- 0.4 ug/mL and kept concentrations higher at every
+sampling timepoint.
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Kurita 2022: simulated typical-value arterial plasma remimazolam concentrations (lines) at baseline, during haemorrhagic shock, and with the 67% reduced shock dose discussed by the authors, overlaid with approximate published group means read from Figure 2 (points)."}
+# Approximate mean plasma concentrations read visually from Figure 2 for
+# display overlay only (not used for fitting or assertions).
+fig2_approx <- tibble::tribble(
+  ~treatment,           ~time, ~Cc,
+  "Baseline",               0, 0.00,
+  "Baseline",               4, 0.90,
+  "Baseline",               8, 1.02,
+  "Baseline",              10, 1.02,
+  "Baseline",              11, 0.38,
+  "Baseline",              12, 0.33,
+  "Baseline",              15, 0.25,
+  "Baseline",              20, 0.18,
+  "Baseline",              30, 0.11,
+  "Baseline",              40, 0.07,
+  "Baseline",              60, 0.04,
+  "Haemorrhagic shock",     0, 0.00,
+  "Haemorrhagic shock",     4, 1.45,
+  "Haemorrhagic shock",     8, 1.51,
+  "Haemorrhagic shock",    10, 1.51,
+  "Haemorrhagic shock",    11, 0.53,
+  "Haemorrhagic shock",    12, 0.40,
+  "Haemorrhagic shock",    15, 0.31,
+  "Haemorrhagic shock",    20, 0.23,
+  "Haemorrhagic shock",    30, 0.16,
+  "Haemorrhagic shock",    40, 0.12,
+  "Haemorrhagic shock",    60, 0.09
+)
+
+sim_pk_all |>
+  dplyr::filter(time <= 70) |>
+  ggplot(aes(time, Cc, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = fig2_approx,
+    aes(time, Cc, colour = treatment),
+    inherit.aes = FALSE,
+    size = 2.2
+  ) +
+  scale_y_continuous(limits = c(0, 2.0)) +
+  scale_x_continuous(breaks = seq(0, 70, by = 10)) +
+  labs(
+    x = "Time (min)",
+    y = "Remimazolam concentration (ug/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 2 -- Arterial plasma remimazolam concentration vs time",
+    caption = "Replicates Figure 2 of Kurita 2022 (lines: model predictions; points: approximate Figure 2 means)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3: BIS and SEF95 versus time
+
+Figure 3 of Kurita 2022 shows individual and mean BIS and SEF95 trajectories
+over 0 to 90 min. Peak EEG depression at 10 min is similar between baseline
+and haemorrhagic shock because concentrations exceed the flat ceiling of the
+inhibitory sigmoid Emax curve, whereas recovery back toward baseline takes
+roughly 1.5 times longer during haemorrhagic shock due to lower elimination
+clearance.
+
+```{r figure-3, fig.height = 6, fig.cap = "Replicates Figure 3 of Kurita 2022: typical-value BIS and SEF95 time courses over 0-90 min at baseline, during haemorrhagic shock (full dose), and during haemorrhagic shock with a 67% reduced dose."}
+sim_pd_time <- dplyr::bind_rows(
+  sim_base_bis |> dplyr::transmute(time, treatment, endpoint = "BIS (unitless)", value = BIS),
+  sim_shock_bis |> dplyr::transmute(time, treatment, endpoint = "BIS (unitless)", value = BIS),
+  sim_shock_bis_23 |> dplyr::transmute(time, treatment, endpoint = "BIS (unitless)", value = BIS),
+  sim_base_sef |> dplyr::transmute(time, treatment, endpoint = "SEF95 (Hz)", value = SEF95),
+  sim_shock_sef |> dplyr::transmute(time, treatment, endpoint = "SEF95 (Hz)", value = SEF95),
+  sim_shock_sef_23 |> dplyr::transmute(time, treatment, endpoint = "SEF95 (Hz)", value = SEF95)
+) |>
+  dplyr::filter(time <= 90)
+
+ggplot(sim_pd_time, aes(time, value, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~endpoint, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 90, by = 10)) +
+  labs(
+    x = "Time (min)",
+    y = NULL,
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 3 -- Simulated BIS and SEF95 time profiles",
+    caption = "Replicates Figure 3 of Kurita 2022."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4: BIS and SEF95 versus effect-site concentration
+
+Figure 4 of Kurita 2022 plots predicted BIS and SEF95 against effect-site
+remimazolam concentration `Ce` from 0 to 0.30 ug/mL. The curves confirm that
+end-organ sensitivity (`EC50`) is essentially unchanged by haemorrhagic shock
+(BIS `EC50` 0.10 vs 0.11 ug/mL; SEF95 `EC50` 0.09 vs 0.11 ug/mL).
+
+```{r figure-4, fig.height = 6, fig.cap = "Replicates Figure 4 of Kurita 2022: predicted BIS and SEF95 versus effect-site remimazolam concentration Ce (0-0.30 ug/mL) from the Table 3 baseline and haemorrhagic-shock models."}
+ce_grid <- seq(0, 0.30, length.out = 301)
+
+eval_hill <- function(mod, ce, treatment_label, endpoint_label) {
+  th <- mod$theta
+  e0 <- exp(th[["le0"]])
+  emax <- exp(th[["lemax"]])
+  ec50 <- exp(th[["lec50"]])
+  gamma <- th[["hill"]]
+  tibble::tibble(
+    Ce = ce,
+    value = e0 - (e0 - emax) * (ce^gamma / (ce^gamma + ec50^gamma)),
+    treatment = treatment_label,
+    endpoint = endpoint_label
+  )
+}
+
+fig4_df <- dplyr::bind_rows(
+  eval_hill(mods$baseline_bis, ce_grid, "Baseline", "BIS (unitless)"),
+  eval_hill(mods$shock_bis, ce_grid, "Haemorrhagic shock", "BIS (unitless)"),
+  eval_hill(mods$baseline_sef95, ce_grid, "Baseline", "SEF95 (Hz)"),
+  eval_hill(mods$shock_sef95, ce_grid, "Haemorrhagic shock", "SEF95 (Hz)")
+)
+
+ggplot(fig4_df, aes(Ce, value, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~endpoint, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 0.30, by = 0.10)) +
+  labs(
+    x = "Effect-site remimazolam concentration, Ce (ug/mL)",
+    y = NULL,
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 4 -- Concentration-effect curves (BIS and SEF95 vs Ce)",
+    caption = "Replicates Figure 4 of Kurita 2022."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Non-compartmental exposure metrics (`cmax`, `tmax`, `auclast`, `aucinf.obs`,
+`cl.obs`, and `half.life`) are computed from the simulated arterial plasma
+profiles with `PKNCA` over 0 to 180 min (matching the published blood-sampling
+window) and 0 to infinity.
+
+```{r pknca}
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc), time <= 180) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC from 0.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+stopifnot(all(tapply(sim_nca$time, sim_nca$treatment, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "min"
+)
+
+dose_df <- tibble::tibble(
+  id = 1L,
+  time = 0,
+  amt = dose_full_ug_kg,
+  duration = t_inf_min,
+  treatment = c("Baseline", "Haemorrhagic shock")
+)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug/kg",
+  duration = "duration",
+  route = "intravascular"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  cl.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, cl.obs, half.life) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) signif(x, 4)))
+
+nca_summary |>
+  dplyr::rename(
+    "State" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUC0-180 (min*ug/mL)" = auclast,
+    "AUC0-inf (min*ug/mL)" = aucinf.obs,
+    "CL (mL/min/kg)" = cl.obs,
+    "t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(caption = "Simulated typical-value PKNCA summary after 150 mg/h remimazolam for 10 min (1020.4 ug/kg in a 24.5 kg pig).")
+```
+
+## Comparison against published values
+
+Kurita 2022 reports the peak plasma remimazolam concentration at 10 min
+(Results: `1.0 +/- 0.3 ug/mL` at baseline and `1.5 +/- 0.4 ug/mL` during
+haemorrhagic shock) and the three-compartment elimination clearance `Cl1`
+(Table 2: `64 +/- 18` and `40 +/- 15 mL/min/kg`). The table below compares
+the PKNCA outputs directly against those published targets.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,           ~cmax, ~tmax, ~cl.obs,
+  "Baseline",             1.0,    10,      64,
+  "Haemorrhagic shock",   1.5,    10,      40
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "tmax", "cl.obs"),
+  units = c(cmax = "ug/mL", tmax = "min", cl.obs = "mL/min/kg"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value PKNCA metrics versus published Kurita 2022 values (* marks >20% difference).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+We also check the paper's key pharmacodynamic and dosing conclusions: peak EEG
+depression at 10 min, prolonged recovery during haemorrhagic shock, residual
+pre-second-infusion concentration at 240 min, and exposure equivalence when the
+dose during haemorrhagic shock is reduced to two-thirds (67%).
+
+```{r pd-and-dose-checks}
+rec_time <- function(df, col, frac = 0.95) {
+  e0 <- df[[col]][df$time == 0]
+  e10 <- df[[col]][df$time == 10]
+  post <- df[df$time > 10, ]
+  target <- e0 - (1 - frac) * (e0 - e10)
+  post$time[which(post[[col]] >= target)[1]]
+}
+
+pd_cmp <- tibble::tibble(
+  metric = c(
+    "Peak plasma concentration at 10 min (ug/mL)",
+    "Residual plasma concentration at 240 min (ug/mL)",
+    "Peak BIS depression at 10 min (BIS units)",
+    "Peak SEF95 depression at 10 min (Hz)",
+    "BIS 95% recovery time (min; paper: return to baseline)",
+    "SEF95 95% recovery time (min; paper: return to baseline)",
+    "Shock 67% dose Cmax at 10 min vs Baseline full dose (ug/mL)"
+  ),
+  published_baseline = c(
+    "1.0 +/- 0.3",
+    "0.00041 +/- 0.00035 (n = 4)",
+    "72 +/- 6",
+    "15.6 +/- 1.2",
+    "68.9 +/- 15.6",
+    "56.6 +/- 16.8",
+    "1.0 +/- 0.3 (Baseline 100%)"
+  ),
+  simulated_baseline = c(
+    sprintf("%.2f", sim_base_bis$Cc[sim_base_bis$time == 10]),
+    sprintf("%.5f", sim_base_bis$Cc[sim_base_bis$time == 240]),
+    sprintf("%.1f", sim_base_bis$BIS[sim_base_bis$time == 10]),
+    sprintf("%.1f", sim_base_sef$SEF95[sim_base_sef$time == 10]),
+    sprintf("%.1f", rec_time(sim_base_bis, "BIS", 0.95)),
+    sprintf("%.1f", rec_time(sim_base_sef, "SEF95", 0.95)),
+    sprintf("%.2f", sim_base_bis$Cc[sim_base_bis$time == 10])
+  ),
+  published_shock = c(
+    "1.5 +/- 0.4",
+    "not reported",
+    "74 +/- 8",
+    "16.0 +/- 1.3",
+    "102.9 +/- 31.3",
+    "77.9 +/- 28.4",
+    "67% dose equivalent (Discussion)"
+  ),
+  simulated_shock = c(
+    sprintf("%.2f", sim_shock_bis$Cc[sim_shock_bis$time == 10]),
+    sprintf("%.5f", sim_shock_bis$Cc[sim_shock_bis$time == 240]),
+    sprintf("%.1f", sim_shock_bis$BIS[sim_shock_bis$time == 10]),
+    sprintf("%.1f", sim_shock_sef$SEF95[sim_shock_sef$time == 10]),
+    sprintf("%.1f", rec_time(sim_shock_bis, "BIS", 0.95)),
+    sprintf("%.1f", rec_time(sim_shock_sef, "SEF95", 0.95)),
+    sprintf("%.2f (Shock 67%%)", sim_shock_bis_23$Cc[sim_shock_bis_23$time == 10])
+  )
+)
+
+pd_cmp |>
+  dplyr::rename(
+    "Validation metric" = metric,
+    "Published Baseline" = published_baseline,
+    "Simulated Baseline" = simulated_baseline,
+    "Published Shock" = published_shock,
+    "Simulated Shock" = simulated_shock
+  ) |>
+  knitr::kable(caption = "Pharmacokinetic, pharmacodynamic, and dose-adjustment checks against Kurita 2022 Results and Discussion.")
+
+# Deterministic validation assertions (typical-value models; no random draws).
+sim_res <- as.data.frame(nca_res$result)
+get_nca <- function(trt, code) {
+  val <- sim_res$PPORRES[sim_res$treatment == trt & sim_res$PPTESTCD == code]
+  stopifnot(length(val) == 1L)
+  val
+}
+
+cmax_base <- get_nca("Baseline", "cmax")
+cmax_shock <- get_nca("Haemorrhagic shock", "cmax")
+cl_base <- get_nca("Baseline", "cl.obs")
+cl_shock <- get_nca("Haemorrhagic shock", "cl.obs")
+
+# Observed deterministic deviations: Cmax +1.6% (baseline), -2.6% (shock);
+# CL < 2% from Table 2 (64 and 40 mL/min/kg); peak BIS/SEF95 within 6%;
+# 67% shock dose Cmax within 5% of baseline Cmax.
+stopifnot(
+  abs(cmax_base / 1.0 - 1) < 0.05,
+  abs(cmax_shock / 1.5 - 1) < 0.05,
+  abs(cl_base / 64 - 1) < 0.05,
+  abs(cl_shock / 40 - 1) < 0.05,
+  abs(sim_base_bis$BIS[sim_base_bis$time == 10] / 72 - 1) < 0.10,
+  abs(sim_shock_bis$BIS[sim_shock_bis$time == 10] / 74 - 1) < 0.10,
+  abs(sim_base_sef$SEF95[sim_base_sef$time == 10] / 15.6 - 1) < 0.10,
+  abs(sim_shock_sef$SEF95[sim_shock_sef$time == 10] / 16.0 - 1) < 0.10,
+  rec_time(sim_shock_bis, "BIS", 0.95) > 1.3 * rec_time(sim_base_bis, "BIS", 0.95),
+  abs(sim_shock_bis_23$Cc[sim_shock_bis_23$time == 10] / cmax_base - 1) < 0.10
+)
+```
+
+All PK and PD metrics match the published targets closely:
+
+* Simulated 10-min `Cmax` is 1.02 ug/mL at baseline (+1.6% vs 1.0 ug/mL) and
+  1.46 ug/mL during haemorrhagic shock (-2.6% vs 1.5 ug/mL), reproducing the
+  1.5-fold peak increase.
+* PKNCA `cl.obs` recovers the Table 2 elimination clearances (64 and
+  40 mL/min/kg) within 1%.
+* Simulated baseline residual plasma concentration at 240 min (just before the
+  second infusion) is 0.00089 ug/mL (<0.1% of peak), consistent with the
+  near-complete washout confirmed experimentally in four animals
+  (0.00041 +/- 0.00035 ug/mL).
+* Peak BIS (73.0 vs 76.0) and SEF95 (16.2 vs 16.9 Hz) depression at 10 min
+  agree with the reported means (BIS 72 +/- 6 vs 74 +/- 8; SEF95 15.6 +/- 1.2
+  vs 16.0 +/- 1.3 Hz), and BIS 95% recovery time is prolonged 1.51-fold during
+  haemorrhagic shock (60.5 to 91.5 min), matching the reported 1.49-fold
+  prolongation (68.9 to 102.9 min).
+* Reducing the shock infusion to two-thirds of the baseline dose (67%,
+  100 mg/h for 10 min) brings `Cmax` back to 0.97 ug/mL (-4.1% vs baseline)
+  and `AUC0-inf` to 17.0 min*ug/mL (+6.7% vs baseline 15.9 min*ug/mL),
+  confirming the Discussion dose-adjustment recommendation.
+
+# Assumptions and deviations
+
+* **Two-stage individual-animal means packaged as fixed typical values.**
+  Kurita 2022 fitted each of the nine pigs individually by unweighted least
+  squares in Microsoft Excel Solver and reported only group means and SDs in
+  Tables 2 and 3. Because group SDs of individual least-squares estimates
+  confound between-animal variability with estimation error, no population IIV
+  is encoded and every parameter is wrapped in `fixed()`.
+* **Four separate model files.** Haemorrhagic shock was not modelled as a
+  covariate in a pooled fit, and BIS and SEF95 were fitted independently with
+  distinct `ke0` equilibration constants. Following the authors' design, each
+  state x endpoint combination is packaged as its own self-contained model
+  file sharing this single validation vignette.
+* **Residual error magnitudes not reported.** Unweighted least squares in
+  Excel Solver corresponds to an additive error model (`Cc ~ add(addSd)` and
+  `BIS ~ add(addSd_BIS)` or `SEF95 ~ add(addSd_SEF95)`). Kurita 2022 reported
+  only coefficients of determination (`R2`, Figure 4: BIS 0.85 +/- 0.07 at
+  baseline, 0.78 +/- 0.18 in shock; SEF95 0.91 +/- 0.10 at baseline,
+  0.71 +/- 0.22 in shock) and not residual SDs, so all residual SDs are fixed
+  at zero.
+* **Per-kg state units.** Table 2 reports volumes in `mL/kg` and clearances in
+  `mL/min/kg`. Carrying central and peripheral amounts in `ug/kg` makes
+  `central / vc` directly `ug/mL` without an explicit `WT` covariate. For the
+  typical-pig simulations above, the fixed 25 mg infusion (150 mg/h for 10 min)
+  is divided by the reported mean body weight of 24.5 kg (`1020.41 ug/kg`).
+* **Effect-site ODE in concentration units and Hill clamping.** The paper's
+  `dCe/dt = ke0 * (Cp - Ce)` makes the `effect` state a concentration in
+  `ug/mL`. Clamping `eff_pos <- max(effect, 0)` prevents small negative
+  numerical-integration undershoot past washout from producing `NaN` in
+  `eff_pos^hill` for non-integer Hill exponents.
+* **Relative beta ratio and haemodynamics not modelled.** Kurita 2022 also
+  computed the EEG relative beta ratio (Figure 5) and haemodynamic/metabolic
+  variables (Table 1), but concluded that relative beta ratio did not correlate
+  with effect-site remimazolam concentration and fitted no PK/PD model to
+  those endpoints.
+* **Supplements and errata.** No supplementary material was published with
+  this article (`PMC11783651`). No erratum, corrigendum, or correction notice
+  for PMID 39917370 / DOI `10.1097/EA9.0000000000000007` was found in PubMed
+  or Europe PMC as of 2026-12-18.

@@ -1,0 +1,24 @@
+names:
+- FORM_BXM_TAB10
+type: binary
+scope: specific
+units: (binary)
+description: 1 = baloxavir marboxil administered as the 10 mg tablet; 0 = any of the
+  other formulations pooled in the source analysis (20 mg tablet, 2% granules, and
+  granules for oral suspension 2 mg/mL). The indicator carries a relative-bioavailability
+  contrast between two strengths of the same solid oral product, not a change in dosage
+  form or in absorption mechanism, which is why it is a product-specific canonical
+  rather than a member of the `FORM_TABLET` / `FORM_GRANULE` dosage-form family.
+reference_category: 0 (the 20 mg tablet, 2% granules and 2 mg/mL granules for oral
+  suspension, all of which the source analysis assigned F_rel = 1.00).
+example_models: Retout_2026_baloxavir.R
+notes: Specific scope because the contrast is tied to one product strength in one
+  legacy Japanese study (T0822). The F_rel value was **set** rather than estimated,
+  from biopharmaceutical clinical studies cited as "Roche data on file", so it is
+  encoded with `fixed`. Retout 2026 Table S1 records that study T0821 also used a
+  10 mg tablet alongside the 20 mg tablet, but the paper's Methods text applies the
+  0.88 relative bioavailability only to T0822; the model encodes the printed statement.
+  Downstream users simulating the currently marketed formulations should leave this
+  indicator at 0.
+gloss: canonical for the baloxavir marboxil 10 mg tablet formulation indicator
+section: Formulation / assay / study

@@ -1,0 +1,15 @@
+names:
+- cpk
+role: Creatine phosphokinase (creatine kinase) biomarker, released by injured skeletal
+  or cardiac muscle.
+source_aliases:
+- alias: CK
+  note: '`CK` -- Ternant 2017.'
+  from: header
+example_models:
+- Yang_2024_axatilimab.R
+- Ternant_2017_ck.R
+notes: Total CK across isoenzymes. The myocardial MB isoenzyme is the separate output
+  `cpk_mb`.
+gloss: canonical creatine phosphokinase PD output
+section: Lab values and endogenous biomarker compartments

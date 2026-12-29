@@ -1,0 +1,17 @@
+names:
+- FORM_LUSUTROMBOPAG_SOLFED
+type: binary
+scope: specific
+units: (binary)
+description: Dose given as the oral solution in the fed state. One of seven mutually
+  exclusive `FORM_LUSUTROMBOPAG_*` indicators;
+reference_category: 0. 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*`
+  indicators are 0).
+example_models: Katsube_2019_lusutrombopag.R
+notes: One of seven mutually exclusive formulation/food indicators; all seven = 0
+  is the oral solution in the fasted state, the F1 = 1 reference (Methods 'Pharmacokinetic
+  Modelling'). Relative F1 0.884 (fixed), and its own KA 0.166 /h and lag time 0.568
+  h (Table 2). Used in healthy-subject study 0806M0613 (0.25 and 0.5 mg). Member of
+  the auto-approved `FORM_<drug>_<formulation>` family.
+gloss: canonical for dose given as the oral solution in the fed state
+section: Formulation / assay / study

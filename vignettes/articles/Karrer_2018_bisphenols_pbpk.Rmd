@@ -137,7 +137,7 @@ data.frame(
     "EHR fraction (1 - met1g)",
     "Dermal extent of absorption / half-life / period",
     "Peroral uptake period (3 min)",
-    "Reference physiology (qcc, fv_*, fq_*)"
+    "Reference physiology (qcc, fvol_*, fq_*)"
   ),
   Source = c(
     "Discussion (glucuronide MW minus glucuronyl increment 176.12); BPA from deposited code",

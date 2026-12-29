@@ -1,0 +1,17 @@
+names:
+- FTMIC_ENROFLOXACIN
+type: continuous
+scope: specific
+units: percent
+description: Cumulative percentage of a 24 h period during which the enrofloxacin
+  concentration exceeds the MIC of the challenge isolate (%T > MIC), supplied to an
+  antibacterial inhibitory sigmoid Emax PK/PD-index model. Member of the `FTMIC_<DRUG>`
+  family (siblings `FTMIC_CEFQ`, `FTMIC_TILM`, `FTMIC_NEMONOXACIN`, `FTMIC_AMIKACIN`,
+  `FTMIC_LINEZOLID`); see the `FTMIC_CEFQ` entry for why this index is always carried
+  whole. On the PERCENT scale (0-100), not the 0-1 fraction scale.
+example_models: Wei_2023_enrofloxacin_tmic.R
+notes: 'Reference: set to 0 for the drug-free growth control so the sigmoid term vanishes
+  and the predicted change reduces to the zero-exposure value `e0`. Specific scope
+  -- enrofloxacin-specific, tied to a 24 h convention.'
+gloss: canonical for the enrofloxacin percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

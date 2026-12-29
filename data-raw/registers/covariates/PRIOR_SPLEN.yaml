@@ -1,0 +1,26 @@
+names:
+- PRIOR_SPLEN
+type: binary
+scope: general
+units: (binary)
+description: Prior splenectomy indicator, 1 = prior splenectomy (spleen surgically
+  removed before or concurrent with the modelled treatment period), 0 = spleen intact.
+  Time-fixed per subject.
+reference_category: 0 (spleen intact).
+source_aliases:
+- alias: splenectomy
+  note: '`splenectomy` -- used in `PerezRuixo_2015_oxaliplatin_platelet_dynamics.R`
+    (Perez-Ruixo 2015 Table I: subject-level binary covariate on the platelet random-destruction
+    rate constant `ks`).'
+  from: bullet
+example_models: PerezRuixo_2015_oxaliplatin_platelet_dynamics.R
+notes: Follows the `PRIOR_GAST` / `PRIOR_TNF` / `PRICORT` naming pattern for prior
+  surgical-history and prior-treatment indicators (short surgical stem, all uppercase,
+  binary 0/1). General scope because the mechanism (loss of splenic platelet sequestration
+  / phagocytic clearance) is applicable across therapeutic areas -- Petrov 2024 romiplostim
+  also identified splenectomy as a subgroup with distinct platelet PK/PD though encoded
+  it as a subpopulation split rather than a data-driven column. Distinct from `INTRAOP`
+  (active-surgery indicator, time-varying) and from `POD` (post-operative day, monotonically
+  increasing continuous).
+gloss: canonical for prior splenectomy
+section: Surgical history / disease state

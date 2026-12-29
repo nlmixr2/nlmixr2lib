@@ -1,0 +1,23 @@
+names:
+- SARS_NEUTRALIZING_TITER_BL
+type: continuous
+scope: specific
+units: (reciprocal dilution)
+description: Pseudovirus neutralizing-antibody ID50 titer at the model's time zero
+  (the day of the second vaccine dose) Per-subject SARS-CoV-2 serum neutralizing-antibody
+  titer (50% inhibitory dilution, ID50, in a pseudovirus neutralization assay) at
+  the anchor time of a vaccine-response kinetic model, typically the day of the last
+  priming dose.
+example_models: Stoddard_2023_mrna1273_nab.R
+notes: 'Reference: continuous; the reference is read from the model equations Initial
+  condition of the antibody state, antibody(0) <- SARS_NEUTRALIZING_TITER_BL. Stoddard
+  2023 Section 2.1: ''The model''s initial concentration is set as the concentration
+  on day 0'', day 0 being the administration date of the second dose. Screened as
+  a covariate on the kinetic parameters and not retained (Section 3.1; Figure S1A).
+  Must be strictly positive because the protection outputs take log10 of the titer.
+  Member of the `<ANALYTE>_BL` anchor-value family (`HGB_BL`, `ANTIDSDNA_BL`) with
+  the `SARS_` prefix of the SARS-CoV-2 covariates. Distinct from `SARS_SEROPOS`, a
+  binary serostatus, and from `SARS_IGG_TITER_BL`, a binding (not neutralizing) titer.'
+gloss: canonical for pseudovirus neutralizing-antibody ID50 titer at the model's time
+  zero
+section: Infectious disease

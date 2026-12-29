@@ -1,0 +1,11 @@
+names:
+- wt_ref
+type: paper-named-param
+role: Body weight (kg) at which the allometric or physiological scaling of the model
+  is centred, carried as a fixed value.
+example_models:
+- AbdullahKoolmees_2024_posaconazole_pbpk.R
+- Chakravartula_2024_fentanyl_pk_pediatric.R
+- Kim_2016_piperacillin.R
+gloss: canonical reference body weight
+section: Paper-named mechanistic parameters

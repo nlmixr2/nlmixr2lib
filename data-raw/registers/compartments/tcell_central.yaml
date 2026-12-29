@@ -1,0 +1,16 @@
+names:
+- tcell_central
+role: CD3+ T-cell concentration in the central compartment (cells/uL). Total CD3 receptor
+  availability is derived from this state and a per-cell receptor density, so it sets
+  the ceiling on drug-CD3 dimer and trimer formation. Distinct from `pbmc` (all mononuclear
+  cells) and from `bcell` / `bcell_periph`.
+source_aliases:
+- alias: Tc_c
+  note: '`Tc_c` -- Poels 2025 paper notation.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: Founding example Poels 2025 (Supplementary Eq 6). T-cell-engager models generally
+  need an explicit effector-cell pool; Betts 2019 collapsed it to the fixed scalar
+  `tcellst_tumor`, and this pair of canonicals is the dynamic form.
+gloss: canonical circulating CD3+ T-cell pool
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

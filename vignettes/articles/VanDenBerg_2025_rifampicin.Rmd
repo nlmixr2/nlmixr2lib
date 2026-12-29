@@ -1,0 +1,271 @@
+---
+title: "Rifampicin (Van Den Berg 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin (Van Den Berg 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("VanDenBerg_2025_rifampicin_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("VanDenBerg_2025_rifampicin_mouse"))$description`
+* Article: [J Antimicrob Chemother 2025;80(5):1259-1267](https://doi.org/10.1093/jac/dkaf056)
+
+This paper studied the synergy of polymyxin B and rifampicin in a murine
+neutropenic thigh/lung infection model. Its one extractable pharmacometric
+model is the rifampicin population pharmacokinetic (popPK) model; the
+pharmacodynamic layer is a static sigmoid-Emax exposure-response fit (fAUC/MIC
+vs change in log10 cfu, GraphPad Prism) whose Emax / EC50 / slope / top / bottom
+parameters are not reported numerically, so it cannot be packaged as a
+parameterized model (see **Assumptions and deviations**).
+
+# Population
+
+The PK data came from outbred female CD-1 mice (7-8 weeks, 23.6 +/- 1.6 g),
+rendered neutropenic with cyclophosphamide and infected in the thigh or lung
+with *E. coli* or *K. pneumoniae* (Materials and methods, "In vivo thigh and lung
+infection models"). Single oral rifampicin doses of 0.5-64 mg/kg were given 2 h
+after infection; one blood sample was drawn per mouse at one of 12 timepoints
+(0.083-12 h). A total of 219 plasma samples (3 excluded as below the limit of
+quantification) were fitted simultaneously (Results, "PK of rifampicin").
+
+Doses (in mg/kg) and mice were scaled to a virtual 1 kg mouse, so the model
+parameters are per kilogram and dosing is expressed in mg for a 1 kg mouse
+(Materials and methods, "Pharmacokinetic modelling").
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("VanDenBerg_2025_rifampicin_mouse")()$population`).
+
+# Source trace
+
+Rifampicin binds murine plasma protein >99%; total concentrations were converted
+to unbound (free) concentrations with a power model,
+free = 0.0166 x total^0.8162 (R^2 = 0.728; Results, "Plasma protein binding"),
+and the popPK model was fitted to the log-transformed free concentrations. The
+apparent volume and clearance are therefore large relative to a
+total-concentration parameterization.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka)           | 1.11 /h | Table 2 (RSE 42.3%) |
+| `lcl` (CL/F)         | 7.4 L/kg/h | Table 2 (RSE 36.8%) |
+| `lvc` (Vc/F)         | 169 L/kg | Table 2 (RSE 21.8%) |
+| `etalvc` (BSV on V)  | 89.4% CV | Table 2 "BSV V (%)" (RSE 11.9%, shrinkage 14%) |
+| `expSd` (residual)   | sqrt(0.33) | Table 2 "Residual error" = 0.33 variance on ln scale (RSE 24%, shrinkage 49%) |
+| `d/dt(depot)`, `d/dt(central)` | n/a | Results, "PK of rifampicin": one-compartment, first-order absorption and elimination |
+| free/total power model | 0.0166, 0.8162 | Results, "Plasma protein binding" |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below reproduces
+the eight single-dose levels of Figure 1 (0.5, 1, 2, 4, 8, 16, 32, 64 mg/kg for a
+1 kg virtual mouse) with a common dense observation grid out to 24 h.
+
+```{r cohort}
+set.seed(20250056)
+
+doses_mgkg <- c(0.5, 1, 2, 4, 8, 16, 32, 64)
+n_per_dose <- 100L # <= 200 per arm
+obs_times <- sort(unique(c(
+  seq(0, 24, by = 0.25),
+  c(0.083, 0.75, 1.5) # paper sampling times off the 0.25 grid
+)))
+
+make_cohort <- function(dose, n, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dosing <- data.frame(
+    id = ids, time = 0, amt = dose, evid = 1L, cmt = "depot",
+    dose_mgkg = dose
+  )
+  obs <- expand.grid(id = ids, time = obs_times)
+  obs$amt <- 0
+  obs$evid <- 0L
+  obs$cmt <- "central"
+  obs$dose_mgkg <- dose
+  dplyr::arrange(dplyr::bind_rows(dosing, obs), id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  lapply(seq_along(doses_mgkg), function(i) {
+    make_cohort(doses_mgkg[i], n_per_dose, id_offset = (i - 1L) * n_per_dose)
+  })
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("VanDenBerg_2025_rifampicin_mouse")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("dose_mgkg")) |>
+  as.data.frame()
+
+# The model predicts UNBOUND (free) concentration (mg/L). Back-convert to total
+# for comparison with Figure 1 by inverting the power binding model
+# free = 0.0166 * total^0.8162  =>  total = (free / 0.0166)^(1 / 0.8162).
+sim$total_conc <- (pmax(sim$Cc, 0) / 0.0166)^(1 / 0.8162)
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Van Den Berg 2025: single-dose total plasma rifampicin
+# vs time by dose level. Observed data were sparse (one sample per mouse, two
+# mice per dose x timepoint) and erratic; the band here is the model's typical
+# prediction interval (5th-95th percentile of individual predictions, which vary
+# through between-subject variability on the central volume).
+sim |>
+  dplyr::filter(time > 0, time <= 12) |>
+  dplyr::group_by(dose_mgkg, time) |>
+  dplyr::summarise(
+    Q05 = quantile(total_conc, 0.05, na.rm = TRUE),
+    Q50 = quantile(total_conc, 0.50, na.rm = TRUE),
+    Q95 = quantile(total_conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dose = factor(paste0(dose_mgkg, " mg/kg"),
+    levels = paste0(doses_mgkg, " mg/kg")
+  )) |>
+  ggplot(aes(time, Q50, colour = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Total rifampicin conc (mg/L)",
+    colour = "Dose", fill = "Dose",
+    title = "Figure 1 - single-dose total plasma PK by dose level",
+    caption = "Replicates Figure 1 of Van Den Berg 2025 (total concentration)."
+  )
+```
+
+# PKNCA validation
+
+The paper does not tabulate per-dose NCA metrics (it reports only derived
+fAUC/MIC targets), so the NCA here is an internal-consistency check. Because the
+model carries between-subject variability on the central volume **only** (none on
+clearance), the free AUC0-inf is deterministic and equals dose / (CL/F) =
+dose / 7.4 for every subject. This gives a closed-form check with no fitted
+target to tune toward.
+
+NCA is run on the free (unbound) concentration the model predicts.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, dose_mgkg)
+
+# Guarantee a time = 0 row per subject (extravascular: pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, dose_mgkg) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, dose_mgkg, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, dose_mgkg, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | dose_mgkg + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, dose_mgkg)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | dose_mgkg + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- suppressWarnings(PKNCA::pk.nca(nca_data))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(dose_mgkg, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES,
+    values_fn = function(x) median(x, na.rm = TRUE)
+  )
+```
+
+```{r nca-check}
+summary_tab <- nca_wide |>
+  dplyr::mutate(
+    fAUCinf_closed_form = dose_mgkg / 7.4,
+    fAUCinf_pct_diff = 100 * (aucinf.obs - fAUCinf_closed_form) / fAUCinf_closed_form
+  ) |>
+  dplyr::arrange(dose_mgkg)
+
+summary_tab |>
+  dplyr::transmute(
+    "Dose (mg/kg)" = dose_mgkg,
+    "Median fAUC0-inf (mg*h/L)" = round(aucinf.obs, 3),
+    "Closed form dose/CL (mg*h/L)" = round(fAUCinf_closed_form, 3),
+    "% diff" = round(fAUCinf_pct_diff, 2),
+    "Median Cmax (mg/L)" = signif(cmax, 3),
+    "Median Tmax (h)" = round(tmax, 2),
+    "Median t1/2 (h)" = round(half.life, 1)
+  ) |>
+  knitr::kable(
+    caption = "Simulated free-concentration NCA vs the deterministic closed form (dose / CL)."
+  )
+```
+
+Structural checks (robust to the simulated cohort):
+
+```{r assertions}
+stopifnot(
+  # Free AUC0-inf must recover dose/CL (closed form); numerical + extrapolation
+  # error only, so a tight bound is appropriate.
+  all(abs(summary_tab$fAUCinf_pct_diff) < 3),
+  # Linear model: median Cmax scales with dose. Ratio across the 128-fold dose
+  # range (0.5 -> 64 mg/kg) is ~128.
+  {
+    cmax_lo <- summary_tab$cmax[summary_tab$dose_mgkg == 0.5]
+    cmax_hi <- summary_tab$cmax[summary_tab$dose_mgkg == 64]
+    r <- cmax_hi / cmax_lo
+    r > 115 && r < 141
+  },
+  # Terminal half-life reflects t1/2 = ln(2) * V / CL = 0.693 * 169 / 7.4 ~ 15.8 h
+  # for the typical mouse; medians across dose groups cluster around it.
+  all(abs(summary_tab$half.life - 15.8) < 6)
+)
+```
+
+# Assumptions and deviations
+
+- **Only the popPK model is packaged.** The pharmacodynamic layer is a static
+  sigmoid-Emax exposure-response (change in log10 cfu vs fAUC/MIC) fitted in
+  GraphPad Prism with shared top, bottom and slope across strains. The paper
+  reports only derived fAUC/MIC targets for stasis / 1-log / 2-log kill
+  (Tables 3-4), not the Emax / EC50 / slope / top / bottom estimates, so the
+  exposure-response relationship cannot be reproduced as a parameterized model.
+- **Free-concentration parameterization.** The model was fitted to unbound (free)
+  rifampicin after converting total concentrations with the power binding model
+  free = 0.0166 x total^0.8162 (murine binding >99%). The large apparent volume
+  (169 L/kg) and clearance (7.4 L/kg/h) reflect the ~1% free fraction folded into
+  the apparent `V/F` and `CL/F`. Figure 1 is reproduced by back-converting the
+  simulated free concentration to total via the inverse of this power model.
+- **Residual error is a variance.** Table 2 reports the constant log-scale
+  residual error as 0.33. This is treated as the EPS variance on the natural-log
+  scale (the model fitted log-transformed data with a constant additive error),
+  so the lognormal residual SD is sqrt(0.33); the wide, asymmetric bootstrap CI
+  (0.02-0.82) is consistent with a variance near a boundary rather than an SD.
+- **Dose scaling.** Doses and body weights were scaled by the authors to a
+  virtual 1 kg mouse, so dosing is in mg for a 1 kg mouse and the parameters are
+  per kilogram. The vignette doses the nominal mg/kg value directly.
+- **Observation window.** The PK experiment sampled to 12 h; the vignette extends
+  the simulation grid to 24 h so the terminal phase (t1/2 ~ 16 h) and AUC0-inf
+  are well characterized for the NCA check. The authors likewise simulated AUC0-24
+  from the population model because concentrations were still high at 12 h.
+- No correction notice was found for this article as of 2026-12-21.
+```

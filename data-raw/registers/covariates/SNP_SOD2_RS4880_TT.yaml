@@ -1,0 +1,42 @@
+names:
+- SNP_SOD2_RS4880_TT
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *SOD2* (manganese superoxide dismutase,
+  MnSOD) rs4880 single-nucleotide polymorphism in the mitochondrial targeting sequence
+  (c.47T>C; p.Val16Ala; also written Ala16Val or -9T>C in the older literature). 1
+  = **homozygous wild-type Val/Val** (genotype T/T on the reference orientation);
+  0 = otherwise (the union of Val/Ala heterozygotes and Ala/Ala homozygous-variant
+  carriers). Time-fixed per subject (germline genotype). **Note the inverted polarity
+  relative to most `SNP_*` entries in this register:** the indicator flags the *wild-type*
+  homozygote, not the variant carrier, because the founding paper found the risk to
+  be carried by the Val/Val stratum.
+reference_category: '0 (Val/Ala heterozygotes pooled with Ala/Ala homozygous-variant
+  carriers). The pooling is a source-paper decision driven by cell counts, not a general
+  genetic-model claim: Ogusu 2014 had only 2 Ala/Ala subjects among the 169 in the
+  PK-PD analysis (1.7%), too few to estimate a separate stratum, so Ala/Ala and Val/Ala
+  were combined (Ogusu 2014 Results, "Patient Demographics").'
+example_models: Ogusu_2014_valproic_acid.R
+notes: '**Strand and nomenclature.** rs4880 is c.47T>C in the reference orientation,
+  so the T allele codes valine (Val, wild-type) and the C allele codes alanine (Ala,
+  variant); papers variously label the polymorphism Val16Ala, Ala16Val, or -9T>C,
+  and some report it on the opposite strand as A>G. Always map the paper''s genotype
+  labels onto the Val / Ala amino-acid strata before assigning indicator values --
+  the letter in this canonical''s `_TT` suffix refers to the reference-orientation
+  **nucleotide** genotype (T/T = Val/Val), consistent with the `SNP_ABCG2_RS2231142_HOM`
+  entry''s strand-orientation guidance. **Biology.** SOD2 is the mitochondrial first-line
+  defence against superoxide; the Ala variant is imported into mitochondria more efficiently
+  and yields higher enzyme activity, which is the mechanistic rationale for the Val/Val
+  stratum carrying the higher oxidative-stress risk in Ogusu 2014''s valproic-acid
+  hepatotoxicity setting. **Encoding orientation.** Because the polarity is inverted
+  relative to the usual variant-carrier convention, do NOT reuse this canonical for
+  a paper that codes Ala-carriers = 1; register a paired companion (e.g. `SNP_SOD2_RS4880_ALA_CARRIER`)
+  instead, following the `SNP_ABCG2_RS2231142_HOM` / `_HET` / hypothetical `_CARRIER`
+  precedent, so the two genetic-model orientations remain separate canonicals. Scope
+  is `specific` because the 0-level pools two genotype strata for a paper-specific
+  cell-count reason; promote to `general` when a second independent paper adopts the
+  same Val/Val-versus-rest dichotomy. Ratified 2026-09-02 (PMC9833552, after a register
+  search) alongside the Ogusu 2014 valproic acid extraction.'
+gloss: canonical for SOD2 Val16Ala (rs4880) homozygous wild-type Val/Val indicator
+section: Pharmacogenomic SNPs

@@ -31,6 +31,11 @@ Schindler_2017_likert_pain <- function() {
     "pscore9",
     "pscore10"
   )
+  paper_specific_parameters <- c(
+    "b10",
+    "b4",
+    "b5"
+  )
 
   units <- list(
     time = "h",

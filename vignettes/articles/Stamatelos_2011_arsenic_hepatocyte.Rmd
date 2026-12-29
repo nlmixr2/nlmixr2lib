@@ -1,0 +1,293 @@
+---
+title: "Arsenic(III) uptake and metabolism in human hepatocytes (Stamatelos 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Arsenic(III) uptake and metabolism in human hepatocytes (Stamatelos 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-source, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Stamatelos_2011_arsenic_hepatocyte"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1186/1752-0509-5-16>\n")
+```
+
+Stamatelos and colleagues built a semi-mechanistic, cellular-level toxicokinetic
+(TK) model of how inorganic arsenic(III) (arsenite, iAsIII) is taken up,
+biotransformed and cleared by primary human hepatocytes. It is a small
+quantitative-systems model (19 ordinary differential equations) rather than a
+population-PK model: there is no dose-response regression and no random-effects
+structure. The model is intended as a liver module that can later be embedded in
+a whole-body physiologically based toxicokinetic (PBTK) model of arsenic.
+
+Two mechanistic features distinguish it from the earlier rat-hepatocyte model of
+Easterling et al.:
+
+1. **Arsenic-glutathione complexes are explicit.** Arsenite is conjugated with
+   glutathione to the triglutathione adduct ATG, which is methylated down the
+   Hayakawa pathway `ATG -> MADG -> (MMAIII, DMAG -> DMAIII)` with oxidation of
+   the trivalent methyl species (MMAIII, DMAIII) to the pentavalent MMAV and
+   DMAV. The GSH-bound adducts ATG and MADG are effluxed through
+   multidrug-resistance proteins (MRP).
+
+2. **A threshold-dependent "switch-like" antioxidant response.** Above a
+   threshold arsenite exposure the cell mounts an oxidative-stress response
+   (indirect-response inactivation of thioredoxin reductase that up-regulates
+   GSH, MRP and the methyltransferase AS3MT). The strength of that response is
+   governed by a dimensionless dose signal
+   `S = (iAsIIIinit - threshold) / threshold`, entering the metabolic equations
+   through `tanh(S)`. At the threshold dose `S = 0` and the response is dormant.
+
+This vignette documents the provenance of every equation and parameter, then
+validates the packaged model with the checks appropriate to a deterministic
+mechanistic model: a no-arsenic steady-state hold, the published 0.1 uM time
+course (Figure 4), and the threshold-switch behaviour that drives the paper's
+central dose-response finding (Figure 5).
+
+# Population / biological context
+
+```{r population, echo = FALSE, results = "asis"}
+pop <- ui$meta$population
+cat("* Species: ", pop$species, "\n", sep = "")
+cat("* Donors: ", pop$donors, "\n", sep = "")
+cat("* Exposure range: ", pop$dose_range, "\n", sep = "")
+cat("* Duration: ", pop$duration, "\n", sep = "")
+```
+
+The model was parameterised against two published in-vitro data sets in primary
+human hepatocytes: the 0.1 uM, 48 h time course of Styblo et al. (used for the
+sub-threshold parameters, assuming no induced antioxidant response) and the
+0.1-10 uM, 24 h dose response of Drobna et al. (donor C, a white female in her
+60s). There is no between-subject variability and no residual-error model; the
+43 Table 1 parameters are deterministic `fmincon` point estimates.
+
+# Source trace
+
+Every model term is traced to the paper below. Equation numbers are those of the
+"Model Development" section; parameter numbers are the Table 1 rows.
+
+| Model element | Source |
+|---|---|
+| Arsenite influx / AQP9 gate | Eqs. 1a, 1b, 2 (Hodgkin-Huxley conductance) |
+| GSH conjugation + ATG/MADG/DMAG hydrolysis (intracellular arsenicals) | Eqs. 1a, 17-23 |
+| First / second methylation (MT1, MADGui; MT2, DMAGui) | Eqs. 7a-7b, 8a-8b |
+| Switch-like MADG / DMAG hydrolysis (HDm, HDd, HGSH) | Eqs. 9a-9c, 10a-10b |
+| MRP-mediated efflux of ATG, MADG | Eqs. 11a-11b, 12a-12b |
+| First-order efflux of MMA, DMA | Eqs. 13-16 |
+| Antioxidant response (TR, GSH, MRP, AS3MT) | Eqs. 3a-3b, 4a-4b, 5a-5b, 6a-6b |
+| 43 optimized parameter values | Table 1 |
+| Threshold = 0.1 uM; dose signal S | Model Development; Results / Figure 6 |
+
+```{r param-table, echo = FALSE}
+ini_df <- as.data.frame(ui$ini)
+knitr::kable(
+  ini_df[, c("name", "est")] |> dplyr::rename("Parameter" = name, "Fixed value" = est),
+  caption = "Packaged parameter values (all fixed; Stamatelos 2011 Table 1 plus the threshold/exposure signals)."
+)
+```
+
+**A note on units.** The published model is dimensionally loose: the same state
+appears as an *amount* in some ODE terms (first-order rate constant times state)
+and as a *micromolar concentration* in the Michaelis / Hill saturation ratios
+(for example `[ATG]int / Kmt1` with `Kmt1` in uM). The maintainers therefore
+encode the equations exactly as printed, with the states carried as bare
+numbers, rather than imposing a single consistent unit. A direct consequence is
+that the absolute initial extracellular arsenite that corresponds to a given
+micromolar exposure is not recoverable from the paper (the medium volume and the
+per-well protein mass behind the Figure 4 pmol axis and the Figure 5
+pmol/mg-protein axis are not tabulated). The initial extracellular arsenite used
+below for the 0.1 uM scenario is therefore read from Figure 4 (top-right panel,
+`t -> 0`), while the dimensionless dose signal `S` uses the stated micromolar
+exposure.
+
+# Validation 1: no-arsenic steady state
+
+With no arsenite present, the oxidative-stress signal `S` plays no role in the
+regulator equations through `MMAIII`, and the three regulatory activities are
+constructed to hold at their baseline: `TR = TR0`, and `GSH = MRP = AS3MT = 1`.
+The model should hold there indefinitely and every arsenical state should stay
+at zero.
+
+```{r steady-state}
+mod <- rxode2::rxode(readModelDb("Stamatelos_2011_arsenic_hepatocyte"))
+ev_ss <- rxode2::et(seq(0, 2880, by = 20)) # 48 h, no dose
+ss <- rxode2::rxSolve(mod, ev_ss, returnType = "data.frame")
+
+TR0 <- ini_df$est[ini_df$name == "TR0"]
+stopifnot(
+  # Regulators hold at baseline to machine precision.
+  max(abs(ss$TR - TR0)) < 1e-6,
+  max(abs(ss$GSH - 1)) < 1e-6,
+  max(abs(ss$MRP - 1)) < 1e-6,
+  max(abs(ss$AS3MT - 1)) < 1e-6,
+  # No arsenic appears from nowhere.
+  max(abs(ss$iAsIII_int)) < 1e-9,
+  max(abs(ss$DMA_int)) < 1e-9,
+  !anyNA(ss$Cc)
+)
+cat("No-arsenic steady state holds: TR =", round(unique(round(ss$TR, 6)), 4),
+    "; GSH = MRP = AS3MT = 1; all arsenicals 0.\n")
+```
+
+# Validation 2: time course at 0.1 uM (Figure 4)
+
+At the threshold exposure (0.1 uM) the dose signal `S = 0`, so `tanh(S) = 0` and
+the antioxidant switch is dormant: the model reduces to its core metabolic
+network. The initial extracellular arsenite is set from Figure 4 (top-right
+panel), and the 48 h intracellular and extracellular trajectories are compared
+with the three qualitative modes the paper reports.
+
+```{r fig4-timecourse}
+ext0 <- 36 # digitized from Figure 4 (top-right), extracellular iAsIII at t -> 0
+ev <- rxode2::et(amt = ext0, cmt = "iAsIIIext", time = 0) |>
+  rxode2::et(seq(0, 2880, by = 5))
+s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+s$hours <- s$time / 60
+
+stopifnot(!anyNA(s$iAsIII_int), !anyNA(s$DMA_int))
+
+# The three distinct modes the paper highlights (Results, Figure 4):
+#  - intracellular arsenite peaks early and then declines;
+#  - DMA accumulates to a peak around 24 h and then declines;
+#  - MMA is a smaller transient.
+i_peak_ias <- which.max(s$iAsIII_int)
+i_peak_dma <- which.max(s$DMA_int)
+stopifnot(
+  s$hours[i_peak_ias] < 6, # arsenite peaks within the first hours
+  s$hours[i_peak_dma] > 8, s$hours[i_peak_dma] < 40, # DMA peaks around mid-run
+  s$iAsIII_int[nrow(s)] < s$iAsIII_int[i_peak_ias], # arsenite declines from its peak
+  s$DMA_int[nrow(s)] < s$DMA_int[i_peak_dma] # DMA declines from its peak
+)
+cat(sprintf("Intracellular arsenite peaks at %.1f h; DMA peaks at %.1f h.\n",
+            s$hours[i_peak_ias], s$hours[i_peak_dma]))
+```
+
+```{r fig4-plot, echo = FALSE, fig.cap = "Replicates Figure 4 (top row) of Stamatelos 2011: intracellular (left) and extracellular (right) arsenic species over 48 h at the 0.1 uM threshold exposure."}
+long_int <- s |>
+  dplyr::select(hours, iAsIII_int, MMA_int, DMA_int) |>
+  tidyr::pivot_longer(-hours, names_to = "species", values_to = "amount") |>
+  dplyr::mutate(panel = "Intracellular")
+long_ext <- s |>
+  dplyr::select(hours, iAsIII_ext, MMA_ext, DMA_ext) |>
+  tidyr::pivot_longer(-hours, names_to = "species", values_to = "amount") |>
+  dplyr::mutate(panel = "Extracellular")
+long <- dplyr::bind_rows(long_int, long_ext) |>
+  dplyr::mutate(species = sub("_(int|ext)$", "", species))
+ggplot(long, aes(hours, amount, colour = species)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (hours)", y = "Amount of arsenicals (nominal)", colour = "Species") +
+  theme_bw()
+```
+
+# Validation 3: threshold switch and the dose-response finding (Figure 5)
+
+The paper's central dose-response result is that raising the arsenite exposure
+*above* the threshold "markedly reduced the production of DMAs while at the same
+time increased the yields of MMAs" (Figure 5). In the model this is driven
+entirely by the `tanh(S)` switch: above threshold it strongly attenuates DMAG
+hydrolysis (coefficient `fGSHd = 0.9988`) and inactivates the second methylation
+reaction (`fA = 50`), while the first methylation to MMA is spared.
+
+Holding the initial arsenite burden fixed and stepping the nominal exposure
+across the threshold isolates that switch:
+
+```{r switch}
+run_S <- function(exposure_uM) {
+  m <- mod |> rxode2::ini(iAsIIIinit = exposure_uM)
+  ev <- rxode2::et(amt = ext0, cmt = "iAsIIIext", time = 0) |>
+    rxode2::et(seq(0, 1440, by = 10))
+  out <- rxode2::rxSolve(m, ev, returnType = "data.frame")
+  out[nrow(out), c("MMA_int", "DMA_int")]
+}
+sw <- do.call(rbind, lapply(c(0.1, 1, 10), run_S))
+sw$exposure_uM <- c(0.1, 1, 10)
+sw$S <- (sw$exposure_uM - 0.1) / 0.1
+sw <- sw[, c("exposure_uM", "S", "MMA_int", "DMA_int")]
+print(round(sw, 4))
+
+stopifnot(
+  # Above threshold DMA is strongly suppressed relative to the threshold dose.
+  sw$DMA_int[sw$exposure_uM == 1] < 0.5 * sw$DMA_int[sw$exposure_uM == 0.1],
+  sw$DMA_int[sw$exposure_uM == 10] < 0.5 * sw$DMA_int[sw$exposure_uM == 0.1],
+  # MMA is not suppressed (preserved or increased).
+  sw$MMA_int[sw$exposure_uM == 1] >= sw$MMA_int[sw$exposure_uM == 0.1]
+)
+cat(sprintf("Above threshold DMA falls %.1f-fold while MMA is preserved.\n",
+            sw$DMA_int[sw$exposure_uM == 0.1] / sw$DMA_int[sw$exposure_uM == 1]))
+```
+
+```{r switch-plot, echo = FALSE, fig.cap = "Threshold switch: raising the nominal exposure above the 0.1 uM threshold suppresses intracellular DMA while sparing MMA, reproducing the direction of the Stamatelos 2011 Figure 5 dose-response."}
+swl <- sw |>
+  tidyr::pivot_longer(c(MMA_int, DMA_int), names_to = "species", values_to = "amount") |>
+  dplyr::mutate(species = sub("_int$", "", species))
+ggplot(swl, aes(factor(exposure_uM), amount, fill = species)) +
+  geom_col(position = position_dodge()) +
+  labs(x = "Nominal arsenite exposure (uM)", y = "Intracellular amount at 24 h (nominal)",
+       fill = "Species") +
+  theme_bw()
+```
+
+# Dimensional analysis
+
+The regulator equations are dimensionally clean and self-consistent, which is
+what the no-arsenic steady-state check above confirms numerically. For TR
+(eq. 3a), `kTR` has units 1/min and `(TR0 - TR)` the units of TR, so
+`kTR * (TR0 - TR)` has units `TR/min = d/dt(TR)`; `S/TRC` and `HTR` are
+dimensionless and `kTRinact` is 1/min, so the inactivation term is also
+`TR/min`. The decay constants are defined so the baselines are exact:
+`kgdeg = kgin/TR0` gives `GSH_ss = (kgin/TR0)/kgdeg = 1`, and likewise
+`MRP_ss = 1` and `AS3MT_ss = kain*TR0/kadec = 1` with `kadec = kain*TR0`.
+
+The arsenical equations carry the source's own unit looseness (see the units
+note above); they are transcribed verbatim rather than "repaired", so the
+packaged model reproduces the published equations exactly.
+
+# Assumptions and deviations
+
+* **Units and initial conditions.** The model states are bare numbers carried
+  exactly as the published equations use them (amount-like in the first-order
+  terms, concentration-like in the saturation ratios). The paper does not
+  tabulate the medium volume or per-well protein mass needed to convert a
+  micromolar exposure into the absolute initial extracellular arsenite the ODE
+  system uses, so the 0.1 uM scenario's initial value (`ext0 = 36`) is digitised
+  from Figure 4 (top-right, `t -> 0`). The dimensionless dose signal `S` uses the
+  stated micromolar exposure. Absolute magnitudes in Validations 2-3 are
+  therefore scenario-dependent; the validations assert the *qualitative modes*
+  and the *direction* of the dose-response that the paper reports, not digitised
+  point values, and no parameter was tuned.
+
+* **TR-inactivation Hill constant (eq. 3b).** Equation 3b writes the half-
+  saturation constant of the MMAIII-driven TR-inactivation Hill term as `ICTR`,
+  which is not listed separately in Table 1. It is read here as the tabulated
+  "Constant of TR inactivation" `TRC = 15` (Table 1 #41), which is the
+  half-saturation partner of the Hill coefficient `N` (Table 1 #42, the "Hill
+  coefficient of TR inactivation") that the same equation uses; `TRC` also
+  appears as the `S/TRC` divisor in eq. 3a. This is a notation resolution, not an
+  invented value.
+
+* **GSH-dependent hydrolysis factors (eqs. 9b, 10b).** `GS-Pm` and `GS-Pd` are
+  read as `kMMAIIIint / GSH` and `kDMAIIIint / GSH` (inversely proportional to
+  GSH), consistent with the prose that GSH up-regulation *attenuates* MADG/DMAG
+  hydrolysis above threshold, and with the paper's fraction-by-juxtaposition
+  rendering elsewhere (e.g. `kgdeg = kgin/TR0`).
+
+* **Deterministic model.** No between-subject variability or residual-error
+  model is reported; every parameter is `fixed()` and the nominal additive
+  residual SD is `fixed(0)`.
+
+* **No published model code.** The paper reports a MATLAB (`ode15s`)
+  implementation but deposits no code or supplement, so the equations were taken
+  from the article text and the equation images in the PMC full text.

@@ -1,0 +1,11 @@
+names:
+- et_ratio
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  et_ratio: effector-to-tumour cell ratio.
+example_models:
+- Sanchez_2023_ro7122290_cibisatamab_qsp.R
+- Sanchez_2024_fap41bbl_qsp.R
+gloss: canonical effector-to-tumour cell ratio, Sanchez 2023 and Sanchez 2024 models
+section: Parameters shared within one model lineage

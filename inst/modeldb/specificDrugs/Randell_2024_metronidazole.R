@@ -119,7 +119,7 @@ Randell_2024_metronidazole <- function() {
     e_wt_vc <- 0.763;     label("Exponent of body weight on V (unitless)")                 # Randell 2024 Table 1: theta_WT-V = 0.763 (RSE 8%; bootstrap 0.645-0.876)
 
     # Sigmoidal Emax (Hill) maturation of CL on postmenstrual age, in weeks.
-    pma50_cl <- 25.6; label("Postmenstrual age at 50% of mature CL (week)")           # Randell 2024 Table 1: TM50 = 25.6 weeks (RSE 2%; bootstrap 24.4-26.5)
+    tmat50_cl <- 25.6; label("Postmenstrual age at 50% of mature CL (week)")           # Randell 2024 Table 1: TM50 = 25.6 weeks (RSE 2%; bootstrap 24.4-26.5)
     hill_cl  <- 15.7; label("Hill coefficient of the PMA maturation function on CL (unitless)")  # Randell 2024 Table 1 as corrected by the 2025 erratum (doi:10.1128/aac.00972-25): Hill = 15.7, not the 7 printed in Table 1 row 7 (RSE 37%; bootstrap 8.4-41.0, which excludes 7)
 
     # Interindividual variability (Randell 2024 Table 1, reported as %CV).
@@ -136,7 +136,7 @@ Randell_2024_metronidazole <- function() {
     pma_wk <- PAGE * 4.35
 
     # Sigmoidal Emax maturation of clearance on postmenstrual age.
-    fmat_cl <- pma_wk^hill_cl / (pma50_cl^hill_cl + pma_wk^hill_cl)
+    fmat_cl <- pma_wk^hill_cl / (tmat50_cl^hill_cl + pma_wk^hill_cl)
 
     # Individual PK parameters.
     cl <- exp(lcl + etalcl) * WT^e_wt_cl * fmat_cl

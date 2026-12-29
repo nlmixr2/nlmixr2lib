@@ -1,0 +1,440 @@
+---
+title: "Vosoritide exposure-response in achondroplasia (Chan 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vosoritide exposure-response in achondroplasia (Chan 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Chan ML, Qi Y, Larimore K, Cherukuri A, Seid L, Jayaram K, Jeha G, Fisheleva E,
+Day J, Huntsman-Labed A, Savarirayan R, Irving M, Bacino CA, Hoover-Fong J,
+Ozono K, Mohnike K, Wilcox WR, Horton WA, Henshaw J. Pharmacokinetics and
+exposure-response of vosoritide in children with achondroplasia.
+*Clin Pharmacokinet.* 2022;61(2):263-280.
+[doi:10.1007/s40262-021-01059-1](https://doi.org/10.1007/s40262-021-01059-1)
+
+Vosoritide is a C-type natriuretic peptide analogue that stimulates the NPR-B
+receptor on growth-plate chondrocytes. It is given once daily by subcutaneous
+injection to children with achondroplasia whose growth plates are still open.
+Chan 2022 analyses a phase II dose-finding study (2.5, 7.5, 15 or 30 ug/kg) and
+the phase III placebo-controlled study (15 ug/kg). The pharmacokinetics are
+summarised by non-compartmental analysis only, so the paper has no PK model to
+package. Its models are exposure-response regressions in which a patient's
+observed Cmax or AUC enters a sigmoid Emax function (Chan 2022 Equations 2-4):
+
+$$E = E_0 + \frac{\mathrm{PK}^h \, E_{max}}{\mathrm{PK}^h + EC_{50}^h}$$
+
+The eight fits with published parameter estimates are packaged as eight models.
+They share this vignette:
+
+| Model | Endpoint | Exposure column | Source |
+|---|---|---|---|
+| `Chan_2022_vosoritide_agv_cmax` | change in annualized growth velocity (AGV) to day 183, `agvcfb` (cm/yr) | `CMAX`, individual mean | Table 3, Cmax row (h = 1) |
+| `Chan_2022_vosoritide_agv_auclast` | `agvcfb` (cm/yr) | `AUC_VOSORITIDE_LAST`, individual mean AUC0-t | Table 3, AUC0-t row |
+| `Chan_2022_vosoritide_cxm_cmax` | mean serum collagen type X marker day 10-183, `CXM` (pg/mL) | `CMAX`, individual mean | Table 4, Cmax row |
+| `Chan_2022_vosoritide_cxm_auclast` | `CXM` (pg/mL) | `AUC_VOSORITIDE_LAST`, individual mean AUC0-t | Table 4, AUC0-t row |
+| `Chan_2022_vosoritide_cgmp_cmax_phase2` | maximum post-dose increase in urine cGMP/creatinine, `ucgmpcrcfb` (pmol/mg Cr) | `CMAX`, visit-matched | Table 5, Cmax row |
+| `Chan_2022_vosoritide_cgmp_auclast_phase2` | `ucgmpcrcfb` (pmol/mg Cr) | `AUC_VOSORITIDE_LAST`, visit-matched AUC0-t | Table 5, AUC0-t row |
+| `Chan_2022_vosoritide_cgmp_cmax_phase3` | `ucgmpcrcfb` (pmol/mg Cr) | `CMAX`, visit-matched | Table 6, Cmax row (h = 1) |
+| `Chan_2022_vosoritide_cgmp_auc60_phase3` | `ucgmpcrcfb` (pmol/mg Cr) | `AUC_VOSORITIDE_60MIN`, visit-matched | Table 6, AUC0-60min row (h = 1) |
+
+All exposure units follow the paper: Cmax in pg/mL and AUC in pg*min/mL. The
+models carry no time dimension and no dose events; each is evaluated by
+supplying the exposure column.
+
+# Population
+
+The phase II study (111-202, NCT02055157) enrolled 35 children aged 5-14 years,
+who received 2.5, 7.5, 15 or 30 ug/kg daily for 6 months. Cohorts 3 and 4 kept
+their dose during an 18-month extension, and cohorts 1 and 2 moved to 15 ug/kg.
+The phase II Emax fits use the initial 6 months. Plasma vosoritide was measured
+by ELISA (LLOQ 391 pg/mL).
+
+The phase III study (111-301, NCT03197766) randomised 121 children aged 5-18
+years. Sixty received 15 ug/kg daily for 52 weeks, and only these patients enter
+the exposure-response analysis. Plasma vosoritide was measured by
+electrochemiluminescence assay (LLOQ 137 pg/mL). Chan 2022 does not report
+baseline weight, sex or race for either cohort (Methods, "Clinical Study
+Design").
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Sigmoid Emax structure | E0 + PK^h Emax / (PK^h + EC50^h) | Equations 2, 3, 4 |
+| AGV definition | height gain / interval days x 365.25 | Equation 1 |
+| AGV, Cmax: E0, Emax, EC50, h | -0.282 cm/yr, 2.80 cm/yr, 1500 pg/mL, 1 | Table 3 and footnote a |
+| AGV, AUC0-t: E0, Emax, EC50, h | -0.311 cm/yr, 2.41 cm/yr, 20,500 pg*min/mL, 2.26 | Table 3 |
+| CXM, Cmax: E0, Emax, EC50, h | 9270 pg/mL, 3690 pg/mL, 1730 pg/mL, 3.93 | Table 4 |
+| CXM, AUC0-t: E0, Emax, EC50, h | 9040 pg/mL, 4460 pg/mL, 5.17e4 pg*min/mL, 1.10 | Table 4 |
+| cGMP phase II, Cmax: E0, Emax, EC50, h | 579, 10,100 pmol/mg Cr, 4790 pg/mL, 2.04 | Table 5 |
+| cGMP phase II, AUC0-t: E0, Emax, EC50, h | 393, 11,800 pmol/mg Cr, 2.22e5 pg*min/mL, 1.12 | Table 5 |
+| cGMP phase III, Cmax: E0, Emax, EC50 | -3014, 18,160 pmol/mg Cr, 5020 pg/mL | Table 6 |
+| cGMP phase III, AUC0-60min: E0, Emax, EC50 | 4.54, 21,900 pmol/mg Cr, 4.79e5 pg*min/mL | Table 6 |
+| h = 1 in the phase III fits | Emax model | Methods, "Analysis of Pharmacokinetics and Biomarkers" |
+| Residual SD (all models) | not reported; `fixed(0)` | -- |
+| Phase II cohort exposures (day 1) | Cmax 549-16,800 pg/mL; AUC0-t 1370-689,000 pg*min/mL | Table 1 |
+| Phase III exposures (15 ug/kg) | Cmax 5800-7180 pg/mL; AUC0-60min 205,000-212,000 pg*min/mL | Table 2 |
+
+# Evaluating the models
+
+Each model is algebraic, so one observation row per exposure value is enough.
+
+```{r helpers}
+models <- c(
+  "Chan_2022_vosoritide_agv_cmax", "Chan_2022_vosoritide_agv_auclast",
+  "Chan_2022_vosoritide_cxm_cmax", "Chan_2022_vosoritide_cxm_auclast",
+  "Chan_2022_vosoritide_cgmp_cmax_phase2", "Chan_2022_vosoritide_cgmp_auclast_phase2",
+  "Chan_2022_vosoritide_cgmp_cmax_phase3", "Chan_2022_vosoritide_cgmp_auc60_phase3"
+)
+ui <- lapply(setNames(models, models), function(m) rxode2::rxode2(readModelDb(m)))
+
+# Exposure column and output name of each model.
+spec <- data.frame(
+  model = models,
+  covariate = c(
+    "CMAX", "AUC_VOSORITIDE_LAST", "CMAX", "AUC_VOSORITIDE_LAST",
+    "CMAX", "AUC_VOSORITIDE_LAST", "CMAX", "AUC_VOSORITIDE_60MIN"
+  ),
+  output = rep(c("agvcfb", "CXM", "ucgmpcrcfb"), times = c(2, 2, 4))
+)
+
+evalEr <- function(model, exposure) {
+  s <- spec[spec$model == model, ]
+  d <- data.frame(id = seq_along(exposure), time = 0, evid = 0, amt = 0)
+  d[[s$covariate]] <- exposure
+  # The models carry no between-subject variability, so rxSolve() warns that a
+  # multi-row solve has no omega; each row is one exposure value, not a subject.
+  out <- suppressWarnings(rxode2::rxSolve(ui[[model]], d, returnType = "data.frame"))
+  out[[s$output]]
+}
+```
+
+## Closed-form gates
+
+At zero exposure every model must return E0. At EC50 it must return E0 + Emax/2,
+and at a saturating exposure E0 + Emax. Both sides use the same parameters, so
+the tolerance is numerical.
+
+```{r closed-form}
+gates <- do.call(rbind, lapply(models, function(m) {
+  p <- ui[[m]]$theta
+  ec50 <- exp(p[["lec50"]])
+  pred <- evalEr(m, c(0, ec50, 1e15))
+  data.frame(
+    model = m,
+    E0 = p[["e0"]], at_zero = pred[1],
+    half = p[["e0"]] + p[["emax"]] / 2, at_ec50 = pred[2],
+    plateau = p[["e0"]] + p[["emax"]], at_saturation = pred[3]
+  )
+}))
+knitr::kable(gates, digits = 2, caption = "Closed-form checks of the eight packaged models.")
+stopifnot(
+  all(abs(gates$at_zero - gates$E0) < 1e-8),
+  all(abs(gates$at_ec50 - gates$half) < 1e-6 * abs(gates$half) + 1e-8),
+  all(abs(gates$at_saturation - gates$plateau) < 1e-6 * abs(gates$plateau))
+)
+```
+
+## Claims in the text
+
+Chan 2022 makes four quantitative statements that the packaged parameters can be
+held to. They are checked here at the phase II day-1 cohort means of Table 1.
+These are single-dose values; the fits use individual means over visits, which
+the paper does not tabulate.
+
+```{r text-claims}
+coh <- data.frame(
+  cohort = c("C1", "C2", "C3", "C4"),
+  dose = c(2.5, 7.5, 15, 30),
+  cmax = c(549, 1360, 4750, 16800),
+  auclast = c(1370, 32200, 175000, 689000)
+)
+fracMax <- function(model, x) {
+  p <- ui[[model]]$theta
+  (evalEr(model, x) - p[["e0"]]) / p[["emax"]]
+}
+claims <- coh |>
+  mutate(
+    agv_auclast = fracMax("Chan_2022_vosoritide_agv_auclast", auclast),
+    agv_cmax = fracMax("Chan_2022_vosoritide_agv_cmax", cmax),
+    cxm_auclast = fracMax("Chan_2022_vosoritide_cxm_auclast", auclast),
+    cxm_cmax = fracMax("Chan_2022_vosoritide_cxm_cmax", cmax)
+  )
+claims |>
+  dplyr::rename(
+    "Cohort" = cohort, "Dose (ug/kg)" = dose, "Cmax (pg/mL)" = cmax,
+    "AUC0-t (pg*min/mL)" = auclast, "AGV fraction of Emax (AUC0-t)" = agv_auclast,
+    "AGV fraction of Emax (Cmax)" = agv_cmax, "CXM fraction of Emax (AUC0-t)" = cxm_auclast,
+    "CXM fraction of Emax (Cmax)" = cxm_cmax
+  ) |>
+  knitr::kable(digits = 3, caption = "Fraction of the maximal effect reached at the phase II day-1 cohort-mean exposures (Chan 2022 Table 1).")
+
+# Ratio quoted in Results: mean AUC0-t at 30 ug/kg over 6 months / cGMP EC50.
+ratio_cgmp <- 1.27e6 / exp(ui[["Chan_2022_vosoritide_cgmp_auclast_phase2"]]$theta[["lec50"]])
+frac_cgmp <- fracMax("Chan_2022_vosoritide_cgmp_auclast_phase2", 1.27e6)
+c(ratio_to_ec50 = ratio_cgmp, fraction_of_emax = frac_cgmp)
+
+stopifnot(
+  # 'steep exposure-response ... between 2.5 and 7.5 ug/kg' (AGV, AUC0-t)
+  claims$agv_auclast[1] < 0.05, claims$agv_auclast[2] > 0.5,
+  # 'relatively similar response at ... 15 and 30 ug/kg': both near the plateau
+  all(claims$agv_auclast[3:4] > 0.95),
+  all(claims$cxm_cmax[3:4] > 0.95),
+  # 'approximately sixfold greater than the estimated EC50'
+  ratio_cgmp > 5.5, ratio_cgmp < 6.0,
+  # cGMP 'near maximal' at the 30 ug/kg exposure
+  frac_cgmp > 0.85
+)
+```
+
+The AUC0-t form of the AGV model reaches 99% of its maximum at the 15 ug/kg
+exposure. The Cmax form saturates more slowly (h = 1, about 76% at 15 ug/kg).
+That fit is the less steep of the two, and neither the paper nor the packaged
+model claims the Cmax form saturates.
+
+# Replicating the published curves
+
+The curves below are the packaged models evaluated over the x-axis range of each
+source panel. The points mark the Table 1 / Table 2 mean exposures. They are not
+the individual data of the figures.
+
+```{r figure3}
+curve_df <- function(model, xmax, n = 400) {
+  x <- seq(0, xmax, length.out = n)
+  data.frame(model = model, exposure = x, response = evalEr(model, x))
+}
+pts_df <- function(model, x, label) {
+  data.frame(model = model, exposure = x, response = evalEr(model, x), label = label)
+}
+
+fig3 <- rbind(
+  curve_df("Chan_2022_vosoritide_agv_auclast", 1.5e6),
+  curve_df("Chan_2022_vosoritide_agv_cmax", 4e4)
+)
+pts3 <- rbind(
+  pts_df("Chan_2022_vosoritide_agv_auclast", coh$auclast, coh$cohort),
+  pts_df("Chan_2022_vosoritide_agv_cmax", coh$cmax, coh$cohort)
+)
+ggplot(fig3, aes(exposure, response)) +
+  geom_line() +
+  geom_point(data = pts3, aes(colour = label), size = 2) +
+  facet_wrap(~model, scales = "free_x") +
+  labs(
+    x = "Individual mean exposure (AUC0-t, pg*min/mL; Cmax, pg/mL)",
+    y = "Change in AGV from baseline (cm/yr)", colour = "Cohort (day-1 mean)"
+  )
+```
+
+Replicates Figure 3a (AUC0-t) and Figure S5a (Cmax) of Chan 2022. The plateau of
+the AUC0-t curve, read from Figure 3a by the maintainers as about 2.1 cm/yr, is
+E0 + Emax = 2.10 cm/yr.
+
+```{r figure4}
+fig4 <- rbind(
+  curve_df("Chan_2022_vosoritide_cxm_auclast", 1.5e6),
+  curve_df("Chan_2022_vosoritide_cxm_cmax", 4e4)
+)
+pts4 <- rbind(
+  pts_df("Chan_2022_vosoritide_cxm_auclast", coh$auclast, coh$cohort),
+  pts_df("Chan_2022_vosoritide_cxm_cmax", coh$cmax, coh$cohort)
+)
+ggplot(fig4, aes(exposure, response)) +
+  geom_line() +
+  geom_point(data = pts4, aes(colour = label), size = 2) +
+  facet_wrap(~model, scales = "free_x") +
+  labs(
+    x = "Individual mean exposure (AUC0-t, pg*min/mL; Cmax, pg/mL)",
+    y = "Mean CXM, day 10 to day 183 (pg/mL)", colour = "Cohort (day-1 mean)"
+  )
+```
+
+Replicates Figure 4a (AUC0-t) and Figure S6a (Cmax) of Chan 2022.
+
+```{r figure7}
+p3 <- data.frame(visit = c("Day 1", "Week 26", "Week 52"), cmax = c(7180, 6520, 5800), auc60 = c(208000, 205000, 212000))
+fig7 <- rbind(
+  curve_df("Chan_2022_vosoritide_cgmp_auclast_phase2", 3e6),
+  curve_df("Chan_2022_vosoritide_cgmp_cmax_phase2", 6e4),
+  curve_df("Chan_2022_vosoritide_cgmp_auc60_phase3", 2e6),
+  curve_df("Chan_2022_vosoritide_cgmp_cmax_phase3", 4e4)
+)
+pts7 <- rbind(
+  pts_df("Chan_2022_vosoritide_cgmp_auclast_phase2", coh$auclast, coh$cohort),
+  pts_df("Chan_2022_vosoritide_cgmp_cmax_phase2", coh$cmax, coh$cohort),
+  pts_df("Chan_2022_vosoritide_cgmp_auc60_phase3", p3$auc60, p3$visit),
+  pts_df("Chan_2022_vosoritide_cgmp_cmax_phase3", p3$cmax, p3$visit)
+)
+ggplot(fig7, aes(exposure, response)) +
+  geom_line() +
+  geom_point(data = pts7, aes(colour = label), size = 2) +
+  facet_wrap(~model, scales = "free_x", ncol = 2) +
+  labs(
+    x = "Visit-matched exposure (AUC, pg*min/mL; Cmax, pg/mL)",
+    y = "Max increase in urine cGMP/Cr (pmol/mg Cr)", colour = "Cohort / visit (mean)"
+  )
+```
+
+Replicates Figure 7a and 7b (AUC) and Figure S7a and S7b (Cmax) of Chan 2022.
+
+The maintainers read the curve ends of the AUC panels from the source figures:
+about 2.1 cm/yr at 1.5e6 in Figure 3a, about 13,500 pg/mL at 1.5e6 in Figure 4a,
+about 11,600 at 3e6 in Figure 7a and about 17,700 pmol/mg Cr at 2e6 in Figure 7b.
+
+```{r figure-reads}
+reads <- data.frame(
+  model = c(
+    "Chan_2022_vosoritide_agv_auclast", "Chan_2022_vosoritide_cxm_auclast",
+    "Chan_2022_vosoritide_cgmp_auclast_phase2", "Chan_2022_vosoritide_cgmp_auc60_phase3"
+  ),
+  exposure = c(1.5e6, 1.5e6, 3e6, 2e6),
+  read = c(2.1, 13500, 11600, 17700)
+)
+reads$model_value <- mapply(evalEr, reads$model, reads$exposure)
+reads$pct_diff <- 100 * (reads$model_value - reads$read) / reads$read
+knitr::kable(reads, digits = 1, caption = "Curve ends read from the source figures against the packaged models.")
+stopifnot(all(abs(reads$pct_diff) < 5))
+```
+
+# Exposure from the vosoritide population PK model
+
+Chan 2022 gives no PK model, but the later population PK model of Qi 2024 for
+the same programme is packaged as `Qi_2024_vosoritide`. As a cross-check that
+the two papers describe the same exposures, its typical-value profile after a
+first 15 ug/kg dose is summarised with PKNCA and compared with the phase III
+day-1 means of Chan 2022 Table 2. Phase III weights are not reported, so a grid
+of weights from 15 to 45 kg stands in for the cohort.
+
+```{r qi-sim}
+# zeroRe() warns that the typical-value model has no sigma; that is intended.
+qi <- suppressWarnings(rxode2::zeroRe(readModelDb("Qi_2024_vosoritide")))
+wts <- c(15, 20, 25, 30, 35, 40, 45)
+tobs <- c(0, seq(1, 180, by = 1)) / 60 # h
+ev <- do.call(rbind, lapply(seq_along(wts), function(i) {
+  rbind(
+    data.frame(id = i, time = 0, amt = 15 * wts[i], evid = 1, cmt = "depot", WT = wts[i]),
+    data.frame(id = i, time = tobs, amt = 0, evid = 0, cmt = "central", WT = wts[i])
+  )
+}))
+ev$FORM_VOSO_SOLN02 <- 0
+ev$ELISA <- 0
+# Qi 2024 nests a study-level random effect on SIDN; two levels are needed for
+# the nested-effect expansion even when all random effects are zero.
+ev$SIDN <- ifelse(ev$id %% 2 == 0, 2, 1)
+qsim <- suppressWarnings(rxode2::rxSolve(qi, ev, useLinCmt = FALSE, returnType = "data.frame"))
+conc <- qsim |>
+  mutate(time_min = time * 60, conc_pg = Cc * 1000, treatment = "15 ug/kg day 1") |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, time_min, conc_pg)
+stopifnot(any(conc$time_min == 0))
+```
+
+```{r qi-nca}
+doses <- data.frame(id = seq_along(wts), treatment = "15 ug/kg day 1", time_min = 0, dose = 15 * wts)
+pc <- PKNCA::PKNCAconc(conc, conc_pg ~ time_min | treatment + id)
+pd <- PKNCA::PKNCAdose(doses, dose ~ time_min | treatment + id)
+intervals <- data.frame(
+  start = c(0, 0), end = c(180, 60),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE), auclast = c(FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(pc, pd, intervals = intervals))
+ref <- data.frame(treatment = "15 ug/kg day 1", cmax = 7180, tmax = 13.8, auclast = 208000)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = ref,
+  by = "treatment",
+  params = c("cmax", "tmax", "auclast"),
+  units = c(cmax = "pg/mL", tmax = "min", auclast = "pg*min/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Typical-value Qi 2024 profile after a first 15 ug/kg dose (Simulated, median over the weight grid; auclast is AUC0-60min) against the phase III day-1 means of Chan 2022 Table 2 (Reference).")
+```
+
+```{r qi-gate}
+res <- as.data.frame(nca)
+med <- function(code) stats::median(res$PPORRES[res$PPTESTCD == code])
+qi_check <- c(
+  cmax = 100 * (med("cmax") / 7180 - 1),
+  auc60 = 100 * (med("auclast") / 208000 - 1)
+)
+qi_check
+# Cross-paper check, so the bound is loose. The day-1 means are arithmetic
+# means of skewed data (Cmax CV 134%), and the model value is a typical value.
+stopifnot(all(abs(qi_check) < 35))
+```
+
+The median typical AUC0-60min over the weight grid is within about 3% of the
+day-1 mean. Cmax is about 20% lower, which is expected for a typical value set
+against an arithmetic mean with a 134% CV. Tmax is 18 min against a mean of
+13.8 min: the Qi 2024 model switches from fast to slow absorption at 0.31 h
+(18.6 min), so its typical peak sits at that change-point, and Chan 2022
+samples only at 5, 15, 30 and 45 min around it. The 15 ug/kg AUC0-60min values
+fall in the rising part of the phase III cGMP curve:
+
+```{r qi-er}
+auc60 <- res$PPORRES[res$PPTESTCD == "auclast"]
+data.frame(
+  weight_kg = wts,
+  auc0_60 = round(auc60),
+  cgmp_increase = round(evalEr("Chan_2022_vosoritide_cgmp_auc60_phase3", auc60))
+) |>
+  dplyr::rename(
+    "Weight (kg)" = weight_kg, "AUC0-60min (pg*min/mL)" = auc0_60,
+    "Predicted max cGMP/Cr increase (pmol/mg Cr)" = cgmp_increase
+  ) |>
+  knitr::kable(caption = "Phase III cGMP model evaluated at typical Qi 2024 exposures after 15 ug/kg.")
+```
+
+# Assumptions and deviations
+
+* **Errata.** No erratum or correction to Chan 2022 was found (Europe PMC
+  search on the DOI and on vosoritide corrections, 2026-12-06).
+* **No PK model.** Chan 2022 summarises PK by non-compartmental analysis only
+  (Phoenix WinNonlin), so no PK layer is packaged. The exposure columns are
+  observed NCA quantities that the user supplies. `Qi_2024_vosoritide` can
+  generate them, as shown above.
+* **Linear regressions not packaged.** Chan 2022 also fits linear regressions of
+  AGV and CXM on exposure over 24 months of phase II and 52 weeks of phase III
+  (Figures 3b, 3c, 4b and 4c), and of the maximum change in heart rate and in
+  systolic and diastolic blood pressure on exposure (Figures 8 and 9, with Cmax
+  and AUC versions in Figures S5-S9). These test whether the slope differs from
+  zero. Only p-values are reported, never the intercepts or slopes, and the
+  paper's conclusion is the absence of a relationship. They are not packaged.
+* **Residual error.** No residual SD is reported for any fit, so `addSd` is
+  `fixed(0)`. The models return the typical-value curves.
+* **Parameter scale.** The 95% confidence intervals in Tables 3-6 are symmetric
+  on the natural scale, and several EC50 intervals cross zero. The authors
+  therefore estimated the parameters untransformed. EC50 is stored as `lec50` by
+  library convention, with the same point estimate. The Hill coefficient stays
+  on its natural scale as `hill`.
+* **Hill coefficient of 1.** The AGV-Cmax fit (Table 3, footnote a) and both
+  phase III cGMP fits (Methods) are Emax models with h = 1, encoded as
+  `hill <- fixed(1)`.
+* **Exposure definitions.** The AGV and CXM fits use each patient's mean Cmax or
+  AUC0-t over the visits of the first 6 months. The cGMP fits use the Cmax or
+  AUC of the same visit as the urine collection. In the phase II cGMP analysis,
+  exposures that could not be estimated because concentrations were below the
+  LLOQ were set to zero (Methods). The exposure markers in the figures above are
+  day-1 cohort means from Tables 1 and 2, used only as reference points.
+* **Excluded outlier.** One phase II patient with very high exposure (AUC0-t
+  4.28e6 pg*min/mL) was included in the fits but left off the published
+  figures. It does not affect the packaged parameters.
+* **Negative E0 in the phase III Cmax cGMP fit.** E0 = -3014 pmol/mg Cr is an
+  extrapolation below the narrow exposure range of a single-dose-level study.
+  The prediction is positive above about 1000 pg/mL Cmax.
+* **Qi 2024 cross-check.** The weight grid and the reference values are
+  assumptions of this vignette, not of Chan 2022. The comparison is a
+  consistency check between two papers, not a validation of Chan 2022's
+  parameters.

@@ -1,0 +1,55 @@
+names:
+- FASTED_STRICT
+type: binary
+scope: general
+units: (binary)
+description: '1 = the dose was taken under a **strictly enforced** fast, in which
+  the protocol prohibits food for a stated interval both BEFORE and AFTER the dose;
+  0 = any less strict prandial state, i.e. a relaxed / partial fast in which food
+  is permitted on one side of the dose, or a fed state. Encodes **fast strictness**,
+  the axis that the binary `FED` indicator cannot express: `FED = 0` pools every non-fed
+  state into one category, so a study that contrasts two different non-fed protocols
+  needs this second indicator to separate them. `FASTED_STRICT` composes with `FED`
+  to span a three-level prandial factor: strict fast is `FASTED_STRICT = 1, FED =
+  0`; relaxed fast is `FASTED_STRICT = 0, FED = 0`; fed is `FASTED_STRICT = 0, FED
+  = 1`.'
+reference_category: 0 (relaxed / partial fast, or fed). Document the two protocols
+  verbatim in `covariateData[[FASTED_STRICT]]$notes`, since what counts as "strict"
+  is protocol-defined and the pre-dose and post-dose intervals differ between papers.
+source_aliases:
+- alias: FASTED
+  note: '`FASTED` -- used in `FernandezTeruel_2024_capivasertib.R` (Fernandez-Teruel
+    2024 equation (c)); same orientation as the canonical, so no value transformation
+    is needed.'
+  from: bullet
+example_models:
+- FernandezTeruel_2024_capivasertib.R
+- OlssonGisleskog_2025_ibrutinib.R
+notes: 'General scope: an enforced fasting window is a protocol-level design variable,
+  and pre-dose fasting instructions of the form "nothing by mouth from midnight" appear
+  in the approved labelling of more than one oral oncology product, so a study contrasting
+  two fast strictnesses is expected to recur. **Do NOT identify this indicator with
+  the bare phrase "modified fasting."** That phrase is not portable between papers
+  and must be read from each paper''s own definition, because two papers in the same
+  extraction wave used it for opposite protocols: Olsson Gisleskog 2025 ibrutinib
+  defines it as *dose first, food later* (Methods 2.1: ibrutinib "taken at least 30
+  min before or at least 2 h after a meal"), and that state is this entry''s **reference**
+  category (`FASTED_STRICT = 0`), with the paper''s stricter PK-sampling-day instruction
+  to "fast from midnight prior (or at a minimum, 2 h prior) to dosing and continue
+  fasting until approximately 30 min after capsule intake" being `FASTED_STRICT =
+  1`. Mauro 2025 nilotinib uses the same phrase for *food first, dose about 2 hours
+  later*, which is `MEAL_PREDOSE_2H = 1` and belongs to a different family entirely.
+  Always encode the protocol, never the phrase. Distinct from the rest of the meal
+  family on the axis each one carries: `FED` / `FED_HIGHFAT` / `FED_LOWFAT` carry
+  meal presence and composition; `MEAL_DELAY_<n>` carries a dose-then-meal interval
+  and `MEAL_PREDOSE_<n>` a meal-then-dose interval, both of which describe *when a
+  meal happened* relative to the dose; `FASTED_STRICT` carries how tightly food was
+  excluded on BOTH sides of the dose, so both of its levels may be food-free. `MEAL_FLAG`
+  / `SNACK_FLAG` are time-varying intra-day meal windows driving ongoing physiology
+  and are a different construct again. Per dose record: in a study where routine dosing
+  and PK-sampling-day dosing follow different fasting instructions (as in SHINE) the
+  indicator varies within subject across days, which is also why the covariate is
+  best set from the dosing-diary record rather than assigned once per subject. Register
+  further strictness contrasts as siblings rather than redefining this entry''s levels.'
+gloss: canonical for strict-fasting-vs-relaxed-fasting dose-record indicator
+section: Formulation / assay / study

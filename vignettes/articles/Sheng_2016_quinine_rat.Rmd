@@ -46,7 +46,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter | Typical value | Source location |
 |-------------------|---------------|-----------------|
 | `lEmax` (Emax 21.7)         | log(21.7)    | Table 2 2GP column, RSE 2% |
-| `lRIC50` (RIC50 0.0423 mM)  | log(0.0423)  | Table 2 2GP column, RSE 0.3% |
+| `lric50` (RIC50 0.0423 mM)  | log(0.0423)  | Table 2 2GP column, RSE 0.3% |
 | `e0` (E0 -1.57)             | -1.57        | Table 2 2GP column, RSE 0.1% |
 | `lk1` (k1 1.8)              | log(1.8)     | Table 2 2GP column, RSE 2.1% |
 | `lk2` (k2 75)               | log(75)      | Table 2 2GP column, RSE 0.9% |
@@ -54,7 +54,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `d2` (d2 -0.479)            | -0.479       | Table 2 2GP column, RSE 3.9% |
 | `lc` (c 0.701)              | log(0.701)   | Table 2 2GP column, RSE 1.2%; no IIV per Methods |
 | `etalEmax` 14.8% CV         | 0.0218       | Table 2 2GP omega^2 on Emax |
-| `etalRIC50` 1% CV           | 0.000100     | Table 2 2GP omega^2 on RIC50 |
+| `etalric50` 1% CV           | 0.000100     | Table 2 2GP omega^2 on RIC50 |
 | `etae0` 2.2% CV             | 0.000484     | Table 2 2GP omega^2 on E0 |
 | `etalk1` 42.9% CV           | 0.169        | Table 2 2GP omega^2 on k1 |
 | `etalk2` 18.4% CV           | 0.0335       | Table 2 2GP omega^2 on k2 |

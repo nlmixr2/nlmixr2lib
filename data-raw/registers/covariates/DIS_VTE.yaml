@@ -1,0 +1,24 @@
+names:
+- DIS_VTE
+type: binary
+scope: general
+units: (binary)
+description: '1 = warfarin (or other anticoagulant) is indicated for *treatment* of
+  an existing venous thromboembolism (VTE: deep-vein thrombosis or pulmonary embolism
+  with an acute thrombus), 0 = other indication. Time-fixed per subject. Flags the
+  enrolled treatment indication, not a study arm or a drug exposure.'
+reference_category: 0 (non-VTE-treatment indication; in the founding model the reference
+  is atrial fibrillation, and a small "other" group also takes 0).
+example_models: Gong_2011_warfarin_s.R
+notes: 'Sibling of `DIS_AF`, `DIS_ACS` and `DIS_VTE_P` within the `DIS_<indication>`
+  family. **Deliberately distinct from `DIS_VTE_P`**, which flags a VTE-*prevention*
+  cohort (post-orthopaedic-surgery thromboprophylaxis, where the patient has no acute
+  thrombus): `DIS_VTE` flags patients being *treated* for an existing acute thrombus.
+  The two differ in the acute-thrombotic physiology that drives the covariate effect,
+  so they must not be conflated -- using `DIS_VTE_P` for a treatment cohort would
+  invert the clinical meaning. As with the other `DIS_<indication>` members, the coefficient
+  reflects the enrolled indication in one specific analysis (here confounded with
+  coagulability state and inter-indication differences, per Gong 2011 Discussion)
+  and should be re-estimated rather than transported across study designs.'
+gloss: canonical for venous-thromboembolism-treatment indication indicator
+section: Formulation / assay / study

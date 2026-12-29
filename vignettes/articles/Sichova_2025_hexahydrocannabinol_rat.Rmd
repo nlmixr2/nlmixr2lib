@@ -1,0 +1,534 @@
+---
+title: "Hexahydrocannabinol (9R- and 9S-epimers) in Wistar rats (Sichova 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hexahydrocannabinol (9R- and 9S-epimers) in Wistar rats (Sichova 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article validates the two independent one-compartment population
+pharmacokinetic (PK) models developed by Sichova et al. (2025) for the
+C9 epimers `(9R)-hexahydrocannabinol` (`(9R)-HHC`) and
+`(9S)-hexahydrocannabinol` (`(9S)-HHC`) in male Wistar rats.
+
+* Citation: `r rxode2::rxode(readModelDb("Sichova_2025_hexahydrocannabinol_9R_rat"))$reference`
+* `(9R)-HHC` model (`Sichova_2025_hexahydrocannabinol_9R_rat`): `r rxode2::rxode(readModelDb("Sichova_2025_hexahydrocannabinol_9R_rat"))$description`
+* `(9S)-HHC` model (`Sichova_2025_hexahydrocannabinol_9S_rat`): `r rxode2::rxode(readModelDb("Sichova_2025_hexahydrocannabinol_9S_rat"))$description`
+* Article: [Int J Neuropsychopharmacol 2025;28(8):pyaf041](https://doi.org/10.1093/ijnp/pyaf041)
+* Open-access full text: [PMC12342381](https://pmc.ncbi.nlm.nih.gov/articles/PMC12342381/)
+
+# Population
+
+The PK dataset comprised 48 healthy male Wistar rats (VELAZ, Prague, Czech
+Republic) housed in pairs under controlled temperature (22 +/- 2 C), 12/12 h
+light/dark cycle, and 30-70% humidity with ad libitum food and water
+(Sichova 2025, Materials and Methods -- Animals and Pharmacokinetics). Animals
+weighed 200-275 g at the start of behavioral testing; 8 naive male rats were
+sampled at 0.5 h and 40 male rats previously used in behavioral experiments
+provided the remaining five time points (n = 8 per time point across 0.5, 1, 2,
+4, 8, and 24 h, destructive sampling by decapitation).
+
+Each rat received a single intragastric gavage dose of 10 mg/kg of a certified
+(>95% pure) 1:1 mixture of `(9R)-HHC` and `(9S)-HHC` dissolved in sunflower oil
+(0.5 mL/kg), corresponding to 5 mg/kg of each epimer. Serum and brain tissue
+concentrations of both epimers were quantified by LC-MS/MS with limits of
+quantification of 1 ng/mL in serum and 10 ng/g in brain tissue. Only serum
+concentration-time profiles were modeled compartmentally (Monolix Suite 2021R2,
+SAEM); brain concentrations, acute oral toxicity (OECD 423 in 9 female rats),
+and behavioral endpoints (open field test and prepulse inhibition in 80 male
+rats) were analyzed separately without pharmacometric models.
+
+The same population metadata are available programmatically via
+`readModelDb("Sichova_2025_hexahydrocannabinol_9R_rat")()$population` and
+`readModelDb("Sichova_2025_hexahydrocannabinol_9S_rat")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as inline comments in
+`inst/modeldb/specificDrugs/Sichova_2025_hexahydrocannabinol_9R_rat.R` and
+`inst/modeldb/specificDrugs/Sichova_2025_hexahydrocannabinol_9S_rat.R`. The
+table below collects every structural parameter, random-effect placeholder, and
+equation across both models.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| `(9R)-HHC` | `ltlag` (`Tlag`) | `log(0.49)` h (RSE 6.65%) | Table 1, R-HHC population PK model |
+| `(9R)-HHC` | `lka` (`Ka`) | `log(0.47)` 1/h (RSE 24.5%) | Table 1, R-HHC population PK model |
+| `(9R)-HHC` | `lvc` (`Vd/F`) | `log(1514.9)` mL (RSE 43.5%) | Table 1, R-HHC population PK model |
+| `(9R)-HHC` | `lcl` (`CL/F`) | `log(2457.4)` mL/h (RSE 25.2%) | Table 1, R-HHC population PK model |
+| `(9S)-HHC` | `ltlag` (`Tlag`) | `log(0.49)` h (RSE 10.0%) | Table 1, S-HHC population PK model |
+| `(9S)-HHC` | `lka` (`Ka`) | `log(0.41)` 1/h (RSE 18.8%) | Table 1, S-HHC population PK model |
+| `(9S)-HHC` | `lvc` (`Vd/F`) | `log(1925.9)` mL (RSE 33.4%) | Table 1, S-HHC population PK model |
+| `(9S)-HHC` | `lcl` (`CL/F`) | `log(3732.1)` mL/h (RSE 23.8%) | Table 1, S-HHC population PK model |
+| Both | `etaltlag`, `etalka`, `etalvc`, `etalcl` | `fixed(0)` | Methods -- Statistical Analysis (log-normal distribution stated; omega values not reported) |
+| Both | `propSd`, `addSd` | `fixed(0)` | Residual error model and magnitudes not reported in source |
+| Both | `d/dt(depot) = -ka * depot`, `alag(depot) = tlag` | n/a | Results -- Pharmacokinetics (1-compartment oral model with first-order absorption and lag time) |
+| Both | `d/dt(central) = ka * depot - (cl/vc) * central` | n/a | Results -- Pharmacokinetics (first-order elimination) |
+| Both | `Cc = central / vc` | ng/mL (dose in ng, `Vd/F` in mL) | Methods -- Pharmacokinetics and Table 1 |
+
+# Virtual cohort
+
+Original individual-rat concentration and body-weight records are not publicly
+available. Both models use absolute per-animal `Vd/F` (mL) and `CL/F` (mL/h)
+with no covariates, and inter-individual and residual variability parameters
+were not reported (held at `fixed(0)`). Simulations therefore evaluate
+typical-value profiles.
+
+Because the paper reports a single intragastric dose of 10 mg/kg of the 1:1
+epimer mixture (5 mg/kg of each epimer) and states that rats weighed 200-275 g
+at the start of behavioral testing (with 40 of 48 PK rats having completed
+prior behavioral tasks), we evaluate two reference rat weights:
+
+1. **300 g PK-day reference rat (1.50 mg = 1,500,000 ng per epimer):** closely
+   reproduces the Figure 1 Simulx median serum concentrations (~167 ng/mL peak
+   for `(9R)-HHC` and ~110 ng/mL peak for `(9S)-HHC`), reflecting rat growth
+   between behavioral testing and PK sampling.
+2. **237.5 g baseline-midpoint rat (1.1875 mg = 1,187,500 ng per epimer):**
+   midpoint of the reported 200-275 g baseline weight range.
+
+Because both models are linear, concentrations and AUC scale strictly in
+proportion to dose, whereas `Tmax` and `t1/2` are dose-invariant.
+
+```{r cohort}
+# Dense grid for continuous curves, analytical checks, and PKNCA
+dense_times <- sort(unique(c(
+  0,
+  seq(0.45, 0.60, by = 0.01),
+  seq(0, 24, by = 0.05)
+)))
+
+# Study sampling grid used in Sichova 2025 Figure 1 and Figure 2
+study_times <- c(0, 0.5, 1, 2, 4, 8, 24)
+
+make_rat_events <- function(dose_ng, treatment_label, times, id_offset = 0L) {
+  id_val <- id_offset + 1L
+  dose_row <- tibble::tibble(
+    id        = id_val,
+    time      = 0,
+    amt       = dose_ng,
+    evid      = 1L,
+    cmt       = "depot",
+    treatment = treatment_label
+  )
+  obs_rows <- tibble::tibble(
+    id        = id_val,
+    time      = times,
+    amt       = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    treatment = treatment_label
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Two weight scenarios (5 mg/kg per epimer) with disjoint IDs
+events_dense <- dplyr::bind_rows(
+  make_rat_events(1.50e6,   "5 mg/kg (300 g rat, 1.50 mg)",    dense_times, id_offset = 0L),
+  make_rat_events(1.1875e6, "5 mg/kg (237.5 g rat, 1.19 mg)",  dense_times, id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(events_dense[, c("id", "time", "evid")])))
+
+events_study <- dplyr::bind_rows(
+  make_rat_events(1.50e6,   "5 mg/kg (300 g rat, 1.50 mg)",    study_times, id_offset = 0L),
+  make_rat_events(1.1875e6, "5 mg/kg (237.5 g rat, 1.19 mg)",  study_times, id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(events_study[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Both models are solved on the dense grid and on the 6-point study sampling grid
+with tight ODE tolerances (`rtol = 1e-10, atol = 1e-12`) and verified against
+the closed-form one-compartment oral lag-time equation.
+
+```{r simulate}
+mod_9R <- readModelDb("Sichova_2025_hexahydrocannabinol_9R_rat")
+mod_9S <- readModelDb("Sichova_2025_hexahydrocannabinol_9S_rat")
+
+sim_9R_dense <- rxode2::rxSolve(
+  mod_9R, events = events_dense, keep = c("treatment"),
+  addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(epimer = "(9R)-HHC")
+
+sim_9S_dense <- rxode2::rxSolve(
+  mod_9S, events = events_dense, keep = c("treatment"),
+  addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(epimer = "(9S)-HHC")
+
+sim_dense <- dplyr::bind_rows(sim_9R_dense, sim_9S_dense)
+
+sim_9R_study <- rxode2::rxSolve(
+  mod_9R, events = events_study, keep = c("treatment"),
+  addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(epimer = "(9R)-HHC")
+
+sim_9S_study <- rxode2::rxSolve(
+  mod_9S, events = events_study, keep = c("treatment"),
+  addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(epimer = "(9S)-HHC")
+
+sim_study <- dplyr::bind_rows(sim_9R_study, sim_9S_study)
+
+# Non-negativity check (allowing for numeric integrator floor)
+stopifnot(all(sim_dense$Cc >= -1e-6 * max(sim_dense$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Closed-form one-compartment oral + lag verification
+analytic_1cmt <- function(t, dose_ng, tlag, ka, vd, cl) {
+  ke <- cl / vd
+  dt <- pmax(0, t - tlag)
+  ifelse(t <= tlag, 0,
+         (dose_ng / vd) * (ka / (ka - ke)) * (exp(-ke * dt) - exp(-ka * dt)))
+}
+
+chk_9R <- sim_9R_dense |>
+  dplyr::filter(id == 1L) |>
+  dplyr::mutate(Cc_ref = analytic_1cmt(time, 1.50e6, 0.49, 0.47, 1514.9, 2457.4))
+chk_9S <- sim_9S_dense |>
+  dplyr::filter(id == 1L) |>
+  dplyr::mutate(Cc_ref = analytic_1cmt(time, 1.50e6, 0.49, 0.41, 1925.9, 3732.1))
+
+# Numeric ODE solver agrees with closed form to ~1e-8 relative to Cmax
+err_9R <- max(abs(chk_9R$Cc - chk_9R$Cc_ref)) / max(chk_9R$Cc_ref)
+err_9S <- max(abs(chk_9S$Cc - chk_9S$Cc_ref)) / max(chk_9S$Cc_ref)
+stopifnot(err_9R < 1e-6, err_9S < 1e-6)
+```
+
+# Replicate published figures
+
+Figure 1 of Sichova et al. (2025) shows Monte Carlo simulated serum
+concentration-time profiles (median and 5th-95th prediction intervals) for
+`(9R)-HHC` and `(9S)-HHC` over 0-24 h after a single 10 mg/kg oral dose of the
+1:1 HHC epimer mixture, plotted linearly at the six study sampling times (0.5,
+1, 2, 4, 8, and 24 h). Because between-animal variability and residual error
+magnitudes were not reported, the packaged models reproduce the typical-value
+curves without prediction-interval bands.
+
+```{r figure-1, fig.width = 7.5, fig.height = 4}
+# Replicates Figure 1 of Sichova 2025: typical serum concentration-time
+# profiles for (9R)-HHC and (9S)-HHC over 0-24 h.
+ggplot(sim_dense, aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = dplyr::filter(sim_study, time >= 0.5),
+    size = 1.8
+  ) +
+  facet_wrap(~epimer, nrow = 1) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 220)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum concentration (ng/mL)",
+    colour = "Epimer dose scenario",
+    title = "Figure 1 -- Typical serum concentration-time profiles of (9R)- and (9S)-HHC",
+    caption = paste(
+      "Replicates typical-value medians of Figure 1 of Sichova et al. (2025).",
+      "Points mark the six study sampling times (0.5, 1, 2, 4, 8, 24 h).",
+      "Prediction-interval bands are omitted because IIV/RUV were not reported."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+At the 300 g reference rat weight (1.50 mg per epimer), the typical model
+concentrations at the six sampling times closely track the Figure 1 Simulx
+median curve: for `(9R)-HHC`, 141.2 ng/mL at 1 h, 163.8 ng/mL at 2 h, 76.2
+ng/mL at 4 h, and 11.8 ng/mL at 8 h (Figure 1 visually ~150, ~167, ~89, and
+~16 ng/mL); for `(9S)-HHC`, 91.8 ng/mL at 1 h, 101.3 ng/mL at 2 h, 49.3 ng/mL
+at 4 h, and 9.6 ng/mL at 8 h (Figure 1 visually ~95, ~110, ~55, and ~11 ng/mL).
+Across all times, `(9R)-HHC` achieves roughly 1.5- to 1.6-fold higher peak and
+total exposure than `(9S)-HHC`, reflecting the 52% higher apparent clearance of
+`(9S)-HHC` (3732.1 vs 2457.4 mL/h).
+
+```{r sampling-table}
+sim_study |>
+  dplyr::filter(id == 1L, time >= 0.5) |>
+  dplyr::select(epimer, time, Cc) |>
+  tidyr::pivot_wider(names_from = epimer, values_from = Cc) |>
+  dplyr::mutate(ratio_R_to_S = `(9R)-HHC` / `(9S)-HHC`) |>
+  dplyr::rename(
+    "Time (h)"              = time,
+    "(9R)-HHC (ng/mL)"      = `(9R)-HHC`,
+    "(9S)-HHC (ng/mL)"      = `(9S)-HHC`,
+    "(9R)/(9S) ratio"       = ratio_R_to_S
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical simulated serum concentrations at the six study sampling times for a 300 g rat receiving 10 mg/kg 1:1 HHC (1.50 mg per epimer)."
+  )
+```
+
+# PKNCA validation
+
+Non-compartmental parameters (`Cmax`, `Tmax`, `AUClast`, `AUC0-inf`, and
+terminal `t1/2`) are calculated with `PKNCA` on the dense simulation grid for
+both epimers and both rat-weight dosing scenarios, plus on the discrete 6-point
+study sampling schedule to match the study's observed `Tmax` resolution.
+
+```{r pknca}
+# Build combined concentration and dose frames with unique IDs across epimers
+sim_nca_all <- dplyr::bind_rows(
+  sim_9R_dense |> dplyr::mutate(
+    id = as.integer(id),
+    group = paste0("(9R)-HHC | ", treatment)
+  ),
+  sim_9S_dense |> dplyr::mutate(
+    id = as.integer(id) + 10L,
+    group = paste0("(9S)-HHC | ", treatment)
+  )
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, group)
+
+# Guarantee a time = 0, Cc = 0 anchor row for every (id, group)
+sim_nca_all <- dplyr::bind_rows(
+  sim_nca_all,
+  sim_nca_all |>
+    dplyr::distinct(id, group) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, group, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, group, time)
+
+dose_nca_all <- dplyr::bind_rows(
+  events_dense |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(
+      id = as.integer(id),
+      group = paste0("(9R)-HHC | ", treatment)
+    ),
+  events_dense |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(
+      id = as.integer(id) + 10L,
+      group = paste0("(9S)-HHC | ", treatment)
+    )
+) |>
+  dplyr::select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca_all, Cc ~ time | group + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca_all, amt ~ time | group + id,
+  doseu = "ng"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  lambda.z   = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    theoretical_aucinf = dplyr::case_when(
+      group == "(9R)-HHC | 5 mg/kg (300 g rat, 1.50 mg)"   ~ 1.50e6 / 2457.4,
+      group == "(9R)-HHC | 5 mg/kg (237.5 g rat, 1.19 mg)" ~ 1.1875e6 / 2457.4,
+      group == "(9S)-HHC | 5 mg/kg (300 g rat, 1.50 mg)"   ~ 1.50e6 / 3732.1,
+      group == "(9S)-HHC | 5 mg/kg (237.5 g rat, 1.19 mg)" ~ 1.1875e6 / 3732.1
+    ),
+    auc_rel_err_pct = 100 * (aucinf.obs - theoretical_aucinf) / theoretical_aucinf
+  )
+
+# Verify PKNCA AUC0-inf reproduces Dose / (CL/F) to < 1%
+stopifnot(max(abs(nca_wide$auc_rel_err_pct)) < 1.0)
+
+nca_wide |>
+  dplyr::select(group, cmax, tmax, auclast, aucinf.obs, theoretical_aucinf, half.life) |>
+  dplyr::rename(
+    "Epimer | Dose scenario"      = group,
+    "Cmax (ng/mL)"                = cmax,
+    "Tmax (h)"                    = tmax,
+    "AUClast (ng*h/mL)"           = auclast,
+    "AUC0-inf (ng*h/mL)"          = aucinf.obs,
+    "Dose/(CL/F) (ng*h/mL)"       = theoretical_aucinf,
+    "Terminal t1/2 (h)"           = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "PKNCA validation summary (dense grid 0-24 h) compared with exact mass-balance Dose/(CL/F)."
+  )
+```
+
+## Comparison against published NCA
+
+Sichova et al. (2025) report two empirical NCA metrics in the text: peak serum
+concentrations observed at **2 h** (`120 min`, Abstract and Discussion) and
+semi-logarithmic elimination half-lives of **1.14 h** for `(9R)-HHC` and
+**1.21 h** for `(9S)-HHC` (Results -- Pharmacokinetics). No numerical Cmax or
+AUC table is printed in the paper.
+
+To compare on the same discrete sampling schedule used in the experiment
+(`0.5, 1, 2, 4, 8, 24 h`) as well as on the continuous grid, we run PKNCA on
+the 300 g reference rat profiles (`id == 1` per epimer) sampled at the paper's
+six time points (and compare against the dense-grid terminal `t1/2` in the
+narrative).
+
+```{r nca_compare}
+sim_nca_study <- dplyr::bind_rows(
+  sim_9R_study |>
+    dplyr::filter(id == 1L) |>
+    dplyr::mutate(id = 1L, epimer = "(9R)-HHC"),
+  sim_9S_study |>
+    dplyr::filter(id == 1L) |>
+    dplyr::mutate(id = 2L, epimer = "(9S)-HHC")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, epimer)
+
+sim_nca_study <- dplyr::bind_rows(
+  sim_nca_study,
+  sim_nca_study |>
+    dplyr::distinct(id, epimer) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, epimer, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, epimer, time)
+
+dose_nca_study <- tibble::tibble(
+  id     = c(1L, 2L),
+  time   = c(0, 0),
+  amt    = c(1.50e6, 1.50e6),
+  epimer = c("(9R)-HHC", "(9S)-HHC")
+)
+
+conc_study_obj <- PKNCA::PKNCAconc(
+  sim_nca_study, Cc ~ time | epimer + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_study_obj <- PKNCA::PKNCAdose(
+  dose_nca_study, amt ~ time | epimer + id,
+  doseu = "ng"
+)
+
+# Restrict lambda.z on the sparse 6-point schedule to the observed 2-8 h
+# elimination phase (24 h is below 0.01 ng/mL, well below the 1 ng/mL LLOQ)
+intervals_study <- data.frame(
+  start     = 0,
+  end       = 8,
+  cmax      = TRUE,
+  tmax      = TRUE,
+  half.life = TRUE
+)
+
+nca_study_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_study_obj, dose_study_obj, intervals = intervals_study)
+)
+
+published <- tibble::tribble(
+  ~epimer,     ~tmax, ~half.life,
+  "(9R)-HHC",  2.0,   1.14,
+  "(9S)-HHC",  2.0,   1.21
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_study_res,
+  reference     = published,
+  by            = "epimer",
+  units         = c(tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (6-point study sampling schedule, 0-8 h elimination window) vs. published NCA from Sichova et al. (2025). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Two findings explain the table above without tuning any published parameter:
+
+1. **`Tmax` matches exactly (0% difference):** On the study's sampling grid
+   (`0.5, 1, 2, 4, 8, 24 h`), both epimers peak at `2.0 h` (continuous
+   analytical `Tmax` is `1.57 h` for `(9R)-HHC` and `1.51 h` for `(9S)-HHC`,
+   with the 2 h sample exceeding the 1 h sample in both models).
+2. **`t1/2` is flagged (`>20%` longer than published) because the published
+   Monolix fits exhibit flip-flop kinetics:** In Table 1 of Sichova et al.
+   (2025), the first-order absorption rate constant `Ka` (`0.47 1/h` for
+   `(9R)-HHC`, `0.41 1/h` for `(9S)-HHC`) is smaller than the elimination rate
+   constant `kel = CL/Vd` (`1.62 1/h` for `(9R)-HHC`, `1.94 1/h` for
+   `(9S)-HHC`). Consequently, the terminal slope of the compartmental model is
+   governed by absorption (`ln(2)/Ka = 1.47 h` for `(9R)-HHC` and `1.69 h` for
+   `(9S)-HHC`; `1.57 h` and `1.75 h` over the 2-8 h study window), whereas the
+   authors calculated `1.14 h` and `1.21 h` directly by semi-logarithmic linear
+   regression on the observed serum data in Figure 2, which showed a sharper
+   observed peak at 2 h (~405 and ~235 ng/mL) and steeper decline between 2 and
+   8 h.
+
+# Assumptions and deviations
+
+- **Unreported inter-individual variability and residual error:** Although
+  Methods states that model parameters were assumed log-normally distributed and
+  Figure 1 displays 5th-95th prediction intervals from Simulx Monte Carlo
+  simulations, no omega variances or residual-error parameters are published in
+  Table 1 or the text, and no supplementary material accompanies the article.
+  All four eta terms (`etaltlag`, `etalka`, `etalvc`, `etalcl`) and both
+  residual-error terms (`propSd`, `addSd`) are therefore retained structurally
+  as `fixed(0)` placeholders rather than invented. Packaged simulations produce
+  typical-value predictions only.
+- **Independent epimer models:** Following the authors' modeling design (Table 1
+  reports two separate Monolix fits with no shared parameters or interconversion),
+  `(9R)-HHC` and `(9S)-HHC` are packaged as two separate model files
+  (`Sichova_2025_hexahydrocannabinol_9R_rat` and
+  `Sichova_2025_hexahydrocannabinol_9S_rat`).
+- **Units and dose basis:** Table 1 reports `Vd/F` in `mL` and `CL/F` in `mL/h`
+  on an absolute per-animal basis, with serum concentrations in `ng/mL`. Both
+  models declare `units = list(time = "h", dosing = "ng", concentration = "ng/mL")`
+  so that `central / vc` yields `ng/mL` directly without conversion factors and
+  all Table 1 parameter values appear verbatim in `ini()`. When simulating a
+  1:1 epimer mixture at 10 mg/kg total HHC, each model should be dosed with half
+  the total mixture amount (5 mg/kg multiplied by individual rat body weight in
+  kg, converted to ng).
+- **Rat weight at PK sampling:** The paper states a baseline weight of 200-275 g
+  at the start of testing, and notes that 40 of the 48 PK rats had previously
+  completed behavioral testing. A 300 g PK-day weight (1.50 mg per epimer)
+  reproduces the Figure 1 Simulx median concentrations closely, while the
+  237.5 g baseline midpoint (1.1875 mg per epimer) is also shown for reference.
+- **Flip-flop kinetics and printed half-life equation:** Table 1 parameters
+  satisfy `Ka < CL/Vd`, so the model's terminal `t1/2` (~1.47-1.57 h for
+  `(9R)-HHC`, ~1.69-1.75 h for `(9S)-HHC`) exceeds the empirical semi-log
+  regression estimates reported from the observed data (`1.14 h` and `1.21 h`).
+  Also note that the printed Methods equation
+  `t1/2 = 0.693 / (-slope) * 2.303` omits grouping parentheses around
+  `(-slope) * 2.303` (it intends `ln(2) / (-slope_log10 * ln(10))`).
+- **Non-modeled endpoints in the source paper:** Brain concentrations and
+  brain/serum ratios (Figure 2), OECD 423 acute oral toxicity (estimated LD50
+  ~1000 mg/kg in 9 female rats), and behavioral assays (OFT and PPI ASR in 80
+  male rats, Figure 3) were analyzed descriptively or by LMM/ANOVA in the source
+  paper and have no pharmacometric models to extract.
+- **Errata and supplements:** The PMC full-text record (`PMC12342381`, checked
+  2026-12-22) lists no supplementary files and no linked errata or corrigenda.

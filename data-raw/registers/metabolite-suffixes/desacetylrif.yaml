@@ -1,0 +1,22 @@
+names:
+- desacetylrif
+role: 25-desacetyl rifampicin (25-O-desacetyl rifampicin), the primary microbiologically
+  active metabolite of rifampicin, formed by arylacetamide deacetylase / B-esterases.
+  Used on `central_desacetylrif`, `lcl_desacetylrif` / `lvc_desacetylrif`, `fm_desacetylrif`,
+  `Cc_desacetylrif` and `propSd_desacetylrif`.
+source_aliases:
+- alias: DesRif
+  note: '`DesRif`, `des-acetylrifampicin` (Maggs 2026 Table 3 and Results); `DERIF`
+    (Sundell 2021 Table 3).'
+  from: header
+- alias: DERIF
+  note: '`DesRif`, `des-acetylrifampicin` (Maggs 2026 Table 3 and Results); `DERIF`
+    (Sundell 2021 Table 3).'
+  from: header
+example_models:
+- Maggs_2026_rifampicin.R
+- Sundell_2021_rifampicin.R
+notes: Follows the spelled-out `desacetylrbn` form of the 25-O-desacetyl rifabutin
+  suffix, with `rif` as the rifampicin token already used by `CONMED_RIF` and `AUC_RIF`.
+gloss: canonical 25-desacetyl rifampicin suffix
+section: Metabolite / sibling-drug / payload suffixes

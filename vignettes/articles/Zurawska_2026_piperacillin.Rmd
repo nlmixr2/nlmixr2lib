@@ -76,7 +76,7 @@ here for review.
 |----------------------|-------|-----------------|
 | `lvc` (Vd) | 28.1 L | Table 2, "Vd, L" |
 | `lcl_renal` | 5.77 L/h at CrCL 120 mL/min | Results, "Final population PK model parameters" (see Errata: Table 2 prints 5.1) |
-| `lcl_nonren` | 0.65 L/h | Table 2, "Non-renal CL, L/h" |
+| `lcl_nonrenal` | 0.65 L/h | Table 2, "Non-renal CL, L/h" |
 | `lcl_crrt` | 3.4 L/h at 2 L/h effluent | Table 2, "CL_CRRT, L/h" |
 | `lcl_hemodialysis` | 4.16 L/h, **fixed** | Covariate model prose, fixed from reference 19; Table 2 row marked "Fixed" |
 | `etalvc` | CV 32.9% -> var 0.1028 | Table 2, omega_Vd |

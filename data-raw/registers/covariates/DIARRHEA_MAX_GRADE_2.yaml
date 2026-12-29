@@ -1,0 +1,16 @@
+names:
+- DIARRHEA_MAX_GRADE_2
+type: binary
+scope: general
+units: (binary)
+description: 1 = the highest diarrhea severity grade recorded for the participant
+  over all stool assessments of the study is grade 2 (severe diarrhea); 0 = otherwise
+  (overall maximum grade 0 or grade 1). Subject-level and time-fixed. Paired with
+  `DIARRHEA_MAX_GRADE_1`; see that entry for the grading definition and the family
+  encoding.
+reference_category: 0; family reference level is overall maximum grade 0 (`DIARRHEA_MAX_GRADE_1`
+  = 0 and `DIARRHEA_MAX_GRADE_2` = 0).
+example_models: Zhang_2024_clofazimine.R
+notes: Mutually exclusive with `DIARRHEA_MAX_GRADE_1` -- see that entry.
+gloss: canonical for overall-maximum diarrhea grade 2 (severe) indicator
+section: Infectious disease

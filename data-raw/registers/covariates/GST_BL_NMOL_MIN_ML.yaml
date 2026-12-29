@@ -1,0 +1,36 @@
+names:
+- GST_BL_NMOL_MIN_ML
+type: continuous
+scope: specific
+units: nmol/min/mL
+description: Baseline whole-blood glutathione S-transferase (GST) enzymatic activity
+  in absolute rate units. GST catalyses conjugation of glutathione to electrophilic
+  substrates and is the principal metabolic route for busulfan and other alkylating
+  agents, so baseline GST activity is a mechanistic covariate on glutathione-dependent
+  metabolic capacity. Measured in the founding example by micro-quartz colorimetry,
+  following GST-catalysed conjugation of glutathione to 1-chloro-2,4-dinitrobenzene
+  at 340 nm.
+source_aliases:
+- alias: GST
+  note: '`GST` -- the `$INPUT` column name in the Cao 2025 Supplementary Text S2 control
+    stream and the Table 1 / Table 3 column label.'
+  from: bullet
+example_models: Cao_2025_busulfan.R
+notes: 'Reference: used with power scaling `(GST_BL_NMOL_MIN_ML / ref)^exponent`.
+  Reference values observed: 9.2 nmol/min/mL (Cao 2025 model-development cohort median;
+  observed range 0.9-20.7, with 3.7-12.4 in the held-out evaluation set). The name
+  follows the `<ENZYME>_BL_<RATE-UNITS>` pattern that `DPP4_BL_RFU`''s own Notes prescribe
+  for extractions reporting an absolute enzymatic rate; the unit token is load-bearing
+  because colorimetric GST assays are not calibrated to a common scale, so a future
+  study reporting U/L or umol/min/L must register a sibling (`GST_BL_U_L`) rather
+  than reuse this canonical on an incomparable scale. Distinct from GST *genotype*
+  covariates: the `GSTA1` haplotype is a `SNP_<GENE>_RS<rsid>`-family categorical,
+  whereas this is the measured phenotype, and Cao 2025 argues the phenotype is the
+  better covariate precisely because GST expression varies with age and sex beyond
+  genotype. Also distinct from `GGT` (gamma-glutamyl transferase), an unrelated enzyme
+  whose abbreviation is a near-miss in fuzzy name lookups. The `_BL_` token is retained
+  because activity was assayed once, before the first dose; a future time-varying
+  GST-activity model should register a separate canonical rather than redefine this
+  one.'
+gloss: canonical for baseline glutathione S-transferase enzyme activity in nmol/min/mL
+section: Drug exposure metrics

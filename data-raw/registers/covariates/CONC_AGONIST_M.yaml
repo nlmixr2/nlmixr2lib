@@ -1,0 +1,36 @@
+names:
+- CONC_AGONIST_M
+type: continuous
+scope: specific
+units: M
+description: 'Applied concentration (mol/L) of the vasoactive agonist whose identity
+  is selected by the companion `AGONIST_CODE` covariate, supplied as a per-record
+  exogenous covariate to the static sigmoidal Emax concentration-response model of
+  perfusion pressure in the isolated, perfused male Wistar rat tail artery. Polymorphic
+  in agonist identity: a single CONC_AGONIST_M column carries phenylephrine concentrations
+  on phenylephrine records, arg-vasopressin concentrations on arg-vasopressin records,
+  mastoparan-7 concentrations on mastoparan-7 records, and Bay K8644 concentrations
+  on Bay K8644 records, with the per-agonist EC50 / Emax pair selected inside `model`
+  by `AGONIST_CODE`. The model has no PK and no time dynamics; CONC_AGONIST_M is the
+  dose-response x-axis. Units: mol/L.'
+example_models: Grzesk_2016_m3M3FBS.R
+notes: 'Reference: enters the sigmoidal Emax expression `PP = emax * CONC_AGONIST_M^hill
+  / (ec50^hill + CONC_AGONIST_M^hill)`; CONC_AGONIST_M = 0 yields PP = 0 (no agonist
+  contraction). Specific scope because the polymorphic agonist-identity-selected-by-companion-column
+  semantics are tied to the Grzesk 2016 four-agonist CRC design. Distinct from the
+  `STIM_<drug>_<units>` and `CONC_<DRUG>_<UNITS>` in-vitro-drug-concentration families
+  (where the drug identity is fixed in the canonical name and the unit suffix is mandatory)
+  because Grzesk 2016 deliberately tests four mechanistically distinct vasoactive
+  agonists in a shared experimental scaffold with a shared concentration axis -- baking
+  the agonist identity into the canonical name would force four parallel columns rather
+  than the paper''s one-column-plus-selector encoding. M (mol/L) chosen as the unit
+  because Grzesk 2016 Table I reports EC50 values in mol/L and the four agonists span
+  1e-8 to 1e-6 M (a uniform molar axis is the only practical choice); the `_M` suffix
+  preserves the `CONC_<...>_<UNITS>` family''s unit-in-name discipline. Future ex-vivo
+  / in-vitro CRC papers from the Grzesk-group series (Biomed Rep 2 / 2014; Mol Med
+  Report 5 / 2012; Exp Ther Med 4 / 2012; etc.) that test multiple agonists on the
+  same vascular-reactivity scaffold should reuse this canonical with an extended `AGONIST_CODE`
+  mapping.'
+gloss: canonical for applied ex-vivo agonist concentration in the Grzesk 2016 vascular-reactivity
+  sigmoidal Emax CRC model
+section: Drug exposure metrics

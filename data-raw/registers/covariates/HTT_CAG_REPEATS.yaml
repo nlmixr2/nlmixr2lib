@@ -1,0 +1,30 @@
+names:
+- HTT_CAG_REPEATS
+type: continuous
+scope: specific
+units: (count)
+description: Number of consecutive CAG trinucleotide repeats in exon 1 of the huntingtin
+  (`HTT`) gene, on the longer (expanded) allele. Time-fixed per subject (germline
+  genotype). 40 or more repeats is fully penetrant Huntington's disease, 36-39 reduced
+  penetrance, 27-35 intermediate, 26 or fewer normal.
+source_aliases:
+- alias: CAG
+  note: '`CAG` -- HD-CSF study dataset variable used by Machacek 2024 (recorded for
+    premanifest and manifest HD subjects only).'
+  from: bullet
+- alias: CAGn
+  note: '`CAGn`, `CAG repeat length`, `CAG_LENGTH` -- common HD-literature forms.'
+  from: bullet
+example_models: Machacek_2024_huntington_nfl.R
+notes: 'Reference: (continuous). Founding reference value 42.5, the mean CAG repeat
+  length of the HD subjects in the HD-CSF cohort (Machacek 2024 Supplementary Section
+  1.2). Spelled out (`HTT_CAG_REPEATS`, not `CAG`) per the 2026-11-25 ruling on new
+  covariate names, and gene-prefixed because CAG repeat expansions also define spinocerebellar
+  ataxias (`ATXN1`, `ATXN3`, ...), spinal and bulbar muscular atrophy (`AR`) and dentatorubral-pallidoluysian
+  atrophy (`ATN1`); register a `<GENE>_CAG_REPEATS` sibling for those rather than
+  reusing this column. Record the longer allele only; a model that uses the shorter
+  (normal-range) allele or the CAG-age product (CAP score) needs its own entry. Distinct
+  from the `SNP_<GENE>_RS<rsid>` family, which encodes single-nucleotide genotypes,
+  not repeat counts.'
+gloss: canonical for HTT gene CAG trinucleotide repeat length
+section: Disease state (cross-population indicators)

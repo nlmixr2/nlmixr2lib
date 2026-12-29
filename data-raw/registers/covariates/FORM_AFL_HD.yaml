@@ -1,0 +1,22 @@
+names:
+- FORM_AFL_HD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = aflibercept 8 mg drug product (AFL-HD; 70 uL of a 114.3 mg/mL formulation)
+  given intravitreally, 0 = aflibercept 2 mg drug product (AFL-2; 50 uL of a 40 mg/mL
+  formulation), or a non-intravitreal dose. Time-fixed per subject.
+reference_category: 0 (AFL-2).
+source_aliases:
+- alias: HD
+  note: '`HD` -- Bihorel 2026 Section 3.1 equation (''HD is 1 for AFL-HD and 0 for
+    AFL-2'').'
+  from: bullet
+example_models: Bihorel_2026_aflibercept.R
+notes: 'A drug-product effect, not a dose effect: Bihorel 2026 found that a continuous
+  dose function over 0.5-8 mg fitted worse than the product indicator (140 vs 151
+  points drop in objective function). In that model one ocular clearance per subject
+  is shared by both eyes, so the indicator describes the product given in the study
+  eye.'
+gloss: canonical for the aflibercept 8 mg high-dose drug product indicator
+section: Formulation / assay / study

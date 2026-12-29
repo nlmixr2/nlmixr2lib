@@ -1,0 +1,22 @@
+names:
+- T_DIAG_AD
+type: continuous
+scope: general
+units: years
+description: Duration of Alzheimer's disease at study entry -- years since disease
+  onset or clinical diagnosis, as the source records it -- in years. Continuous and
+  time-fixed.
+source_aliases:
+- alias: YSO
+  note: '`YSO` (''years since AD onset'', also ''AD duration'') -- Samtani 2015 Table
+    3 and Section 2.5.'
+  from: bullet
+example_models: Samtani_2015_bapineuzumab_adascog.R
+notes: 'Reference: continuous. Samtani 2015 enters it without centring (exponential
+  effects, reference 0 years = recently diagnosed); median 2.8 years in the bapineuzumab
+  phase-3 population. Sibling of `T_DIAG_DIAB`, `T_DIAG_CD` and `T_DIAG_RA` under
+  the `T_<event>` family. Samtani 2015 names the covariate ''years since onset'' but
+  describes its zero as ''recently diagnosed'', so the paper does not separate symptom
+  onset from diagnosis; record which one a source uses in `covariateData[[T_DIAG_AD]]$notes`.'
+gloss: canonical for time since Alzheimer's disease onset or diagnosis
+section: Disease / treatment history

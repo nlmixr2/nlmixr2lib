@@ -63,7 +63,7 @@ The same information is available programmatically via
 | `lkd_pb` (Kd) | 0.4 uM, fixed | Table S4 (fixed to the in vitro AGP affinity) |
 | `lkoff_pb` (koff) | 0.058 1/h | Table S4 |
 | `lbmax_pb` ('AGP') | 14.9 uM | Table S4 |
-| `ld50_fdepot` (d50) | 204 mg | Table S4 |
+| `lfdepot_dose50` (d50) | 204 mg | Table S4 |
 | `fmin_fdepot` (fmin) | 0.01, fixed | Table S4 |
 | `etalcl`, `etalvc`, `etalka`, `etalbmax_pb` | 0.293, 0.071, 0.39, 0.124 | Table S4 (omega^2) |
 | `propSd` | sqrt(0.037) = 0.192 | Table S4 (sigma^2 prop) |

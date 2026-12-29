@@ -1,0 +1,446 @@
+---
+title: "Emtricitabine in pregnancy (Yu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Emtricitabine in pregnancy (Yu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 100
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Yu_2026_emtricitabine"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1002/jcph.70278>
+* Supporting Information (FTC population PK model ODEs and Table S1): the
+  supplementary file of the article, <https://doi.org/10.1002/jcph.70278>
+
+> `r mod$description`
+
+Yu 2026 predicts the prophylactic efficacy of oral emtricitabine/tenofovir
+disoproxil fumarate (F/TDF) and emtricitabine/tenofovir alafenamide (F/TAF)
+pre-exposure prophylaxis (PrEP) in cisgender women across the second trimester,
+the third trimester and 6-12 weeks postpartum. The paper's pipeline has four
+layers:
+
+1. **Tenofovir PK** -- intracellular tenofovir diphosphate (TFV-DP) in
+   peripheral blood mononuclear cells (PBMCs) after TDF or TAF, simulated with
+   the authors' earlier semi-mechanistic model. That model is in `nlmixr2lib`
+   as `Yu_2026_tenofovir` (with its covariate-identification fits
+   `Yu_2026_tenofovir_pregnancy_tfv` and `Yu_2026_tenofovir_pregnancy_taf`).
+2. **Emtricitabine PK** -- a new popPK model for plasma emtricitabine (FTC) and
+   PBMC emtricitabine triphosphate (FTC-TP), developed in this paper. **This is
+   the model packaged here.**
+3. **Combined drug effect** -- the molecular-mechanism-of-action model of
+   Iannuzzi and von Kleist (2021), pre-simulated as a two-dimensional surface
+   of inhibition against PBMC TFV-DP and FTC-TP (Figure S1).
+4. **Viral exposure and efficacy** -- the inoculum-size model of Duwal 2016 and
+   the probability-generating-function system of Zhang 2021, which turn the
+   inhibition into an extinction probability and a prophylactic efficacy.
+
+Layers 3 and 4 are taken unchanged from those earlier publications: Yu 2026
+cites their equations and parameter values rather than reprinting them, and
+fits nothing new in them apart from the stage-specific viral success rates
+`r` (non-pregnant 0.000299, second and third trimester 0.000815, postpartum
+0.001142; Results). They are therefore not part of this model file; each
+framework belongs with an extraction from its own primary paper.
+
+# Population
+
+The FTC model was fitted to plasma FTC and PBMC FTC-TP from healthy non-pregnant
+cisgender women without HIV in the **CONRAD 137** study (Thurman 2021), who took
+oral FTC 200 mg as F/TAF (FTC 200 mg / TAF 25 mg) or F/TDF (FTC 200 mg /
+TDF 300 mg). Yu 2026 does not state how many CONRAD 137 participants contributed
+to the FTC fit, or their age, weight or race.
+
+No FTC pharmacokinetic data from pregnancy were fitted. For the pregnancy
+simulations Yu 2026 applies the trimester effect reported by Valade 2014 (an
+18% increase in FTC apparent clearance in the second and third trimesters,
+returning to the non-pregnant value after delivery) to the non-pregnant model.
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+Structure and estimates come from the Supporting Information (section "FTC
+population PK model": the ODEs and Table S1). The pregnancy effect comes from
+the Methods section "Pharmacokinetics of TDF, TAF, and FTC".
+
+| Model element | Value | Source |
+|---|---|---|
+| `d/dt(depot)` | `-ka * depot` | Supporting Information, `dX1/dt` |
+| `d/dt(central)` | absorption, elimination and two peripheral exchanges | Supporting Information, `dX2/dt` |
+| `d/dt(peripheral1)`, `d/dt(peripheral2)` | linear exchange with `central` | Supporting Information, `dX3/dt`, `dX4/dt` |
+| `d/dt(pbmc_ftctp)` | `vmax_pbmc * Cc / (km_pbmc + Cc) - keff_pbmc * pbmc_ftctp` | Supporting Information, `dC_PBMC/dt` |
+| `lcl` | CL/F = 16.7 L/h | Table S1 |
+| `lvc` | V2/F = 62.2 L | Table S1 |
+| `lka` | KA = 1.24 1/h | Table S1 |
+| `lq` | Q1/F = 4.58 L/h | Table S1 |
+| `lvp` | V3/F = 18.1 L | Table S1 |
+| `lq2` | Q2/F = 2.63 L/h | Table S1 |
+| `lvp2` | V4/F = 80.8 L | Table S1 |
+| `lvmax_pbmc` | Vmax = 5.54 umol/L/h | Table S1 |
+| `lkm_pbmc` | km = 0.273 umol/L | Table S1 |
+| `lkeff_pbmc` | kel-PBMC = 0.356 1/h | Table S1 |
+| `e_preg_cl` | 0.18 (held constant) | Methods, "Pharmacokinetics of TDF, TAF, and FTC" (from Valade 2014) |
+| `etalcl` | CV 32.1% | Table S1 |
+| `etalvc` | CV 21.3% | Table S1 |
+| `etalka` | CV 39.6% | Table S1 |
+| `etalvmax_pbmc` | CV 22.6% | Table S1 |
+| `etalkm_pbmc` | CV 53.9% | Table S1 |
+| `etalkeff_pbmc` | CV 27.4% | Table S1 |
+| `propSd` | 39.9% | Table S1, PROP (FTC) |
+| `propSd_Cpbmc_ftctp` | 38.0% | Table S1, PROP (FTC-TP) |
+
+All between-subject variances are `omega^2 = log(CV^2 + 1)` for the
+exponential random effects reported as %CV.
+
+# Simulation setup
+
+```{r setup-sim}
+# FTC 200 mg as umol (MW 247.24 g/mol); the model works in umol and umol/L
+# because Table S1 gives Km in umol/L.
+MW_FTC <- 247.24
+AMT_FTC <- 200 / MW_FTC * 1000
+
+# Pregnancy state through the canonical EGA column (weeks): 0 = non-pregnant
+# (and postpartum), 20 = second trimester, 32 = third trimester.
+states <- data.frame(
+  treatment = c("Nonpregnant", "2nd trimester", "3rd trimester"),
+  EGA = c(0, 20, 32)
+)
+
+# Doses on the depot; observations on the central ODE state with dvid = 1.
+# Both observables (Cc and Cpbmc_ftctp) come back as columns on every
+# observation row.
+makeEvents <- function(doseTimes, obsTimes, EGA, treatment, ids = 1L) {
+  one <- function(id) {
+    dplyr::bind_rows(
+      data.frame(
+        id = id, time = doseTimes, amt = AMT_FTC,
+        cmt = "depot", evid = 1L, dvid = NA_integer_
+      ),
+      data.frame(
+        id = id, time = obsTimes, amt = NA_real_,
+        cmt = "central", evid = 0L, dvid = 1L
+      )
+    )
+  }
+  dplyr::bind_rows(lapply(ids, one)) |>
+    dplyr::arrange(.data$id, .data$time, dplyr::desc(.data$evid)) |>
+    dplyr::mutate(EGA = EGA, treatment = treatment)
+}
+```
+
+# Typical-value checks
+
+A single 200 mg dose in each pregnancy state with all random effects at zero.
+
+```{r typical}
+modTyp <- rxode2::zeroRe(mod)
+evTyp <- dplyr::bind_rows(lapply(seq_len(nrow(states)), function(i) {
+  makeEvents(0, seq(0, 480, by = 0.25), states$EGA[i], states$treatment[i],
+             ids = i)
+}))
+# zeroRe() leaves no omega, so rxSolve() warns that a multi-subject solve has
+# no between-subject variability; that is the intent here.
+simTyp <- withCallingHandlers(
+  rxode2::rxSolve(modTyp, evTyp, returnType = "data.frame", keep = "treatment"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
+```
+
+## Plasma FTC AUC equals dose / CL
+
+With linear plasma disposition and a PBMC biophase that does not deplete plasma,
+the plasma AUC from zero to infinity is exactly `dose / (CL/F)`, and the
+second- and third-trimester AUC is lower by the factor `1 / 1.18`.
+
+```{r auc-identity}
+ncaPlasma <- function(d) {
+  conc <- PKNCA::PKNCAconc(
+    dplyr::select(d, id, treatment, time, Cc),
+    Cc ~ time | treatment + id
+  )
+  dose <- PKNCA::PKNCAdose(
+    dplyr::filter(evTyp, evid == 1L) |> dplyr::select(id, treatment, time, amt),
+    amt ~ time | treatment + id
+  )
+  iv <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                   aucinf.obs = TRUE, half.life = TRUE)
+  as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = iv)))
+}
+ncaTyp <- ncaPlasma(dplyr::filter(simTyp, !is.na(Cc)))
+
+aucTab <- ncaTyp |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(
+    cl_f = 16.7 * ifelse(treatment == "Nonpregnant", 1, 1.18),
+    expected = AMT_FTC / cl_f,
+    pct_diff = 100 * (PPORRES - expected) / expected
+  )
+aucTab |>
+  dplyr::select(treatment, PPORRES, expected, pct_diff) |>
+  dplyr::rename(
+    "Pregnancy state" = treatment,
+    "PKNCA AUC0-inf (umol*h/L)" = PPORRES,
+    "dose / (CL/F) (umol*h/L)" = expected,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Plasma FTC AUC0-inf after one 200 mg dose (typical values)")
+
+stopifnot(all(abs(aucTab$pct_diff) < 1))
+```
+
+## Plasma FTC terminal half-life equals the slowest disposition eigenvalue
+
+```{r eigen-identity}
+cl <- 16.7; vc <- 62.2; q <- 4.58; vp <- 18.1; q2 <- 2.63; vp2 <- 80.8
+K <- matrix(c(
+  -(cl + q + q2) / vc, q / vp, q2 / vp2,
+  q / vc, -q / vp, 0,
+  q2 / vc, 0, -q2 / vp2
+), 3, byrow = TRUE)
+thalfAnalytic <- log(2) / min(abs(eigen(K)$values))
+thalfNca <- ncaTyp |>
+  dplyr::filter(PPTESTCD == "half.life", treatment == "Nonpregnant") |>
+  dplyr::pull(PPORRES)
+c(analytic = thalfAnalytic, PKNCA = thalfNca)
+stopifnot(abs(thalfNca / thalfAnalytic - 1) < 0.02)
+```
+
+The plasma FTC terminal half-life of about 25 h is set by the slow second
+peripheral compartment (V4/F = 80.8 L, Q2/F = 2.63 L/h). Because the formation
+of FTC-TP is driven by plasma FTC, the slow plasma tail, not the intracellular
+loss rate (`log(2) / 0.356 = 1.9 h`), sets the apparent intracellular half-life
+checked below.
+
+## PBMC FTC-TP saturates at `Vmax / kel-PBMC`
+
+Under continuously saturating plasma FTC the PBMC pool approaches
+`Vmax / kel-PBMC = 5.54 / 0.356 = 15.6 umol/L`. Km (0.273 umol/L) is far below
+the plasma FTC peak, so the typical PBMC peak after one dose sits close to that
+ceiling but cannot exceed it.
+
+```{r pbmc-ceiling}
+ceilingPbmc <- 5.54 / 0.356
+peakTyp <- simTyp |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    Cc_max = max(Cc),
+    Cpbmc_max = max(Cpbmc_ftctp),
+    tmax_pbmc = time[which.max(Cpbmc_ftctp)],
+    .groups = "drop"
+  )
+peakTyp |>
+  dplyr::rename(
+    "Pregnancy state" = treatment,
+    "Plasma FTC Cmax (umol/L)" = Cc_max,
+    "PBMC FTC-TP Cmax (umol/L)" = Cpbmc_max,
+    "PBMC FTC-TP Tmax (h)" = tmax_pbmc
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value peaks after one 200 mg dose")
+stopifnot(all(peakTyp$Cpbmc_max < ceilingPbmc))
+```
+
+The 18% clearance increase in pregnancy lowers the plasma FTC exposure by 15%
+but barely moves the PBMC FTC-TP peak, because the formation is near-saturated.
+This is the paper's Discussion point that pregnancy has less impact on PBMC
+FTC-TP than on plasma FTC.
+
+# Replicating Figure 3c
+
+Figure 3c of Yu 2026 shows the PBMC FTC-TP concentration profiles of 1000
+simulated non-pregnant women and 1000 women in the second trimester taking one
+pill a week, over two weeks. Here 200 women per state are simulated.
+
+```{r fig3c-sim}
+rxode2::rxSetSeed(20261208)
+nSub <- 200
+evFig3 <- dplyr::bind_rows(
+  makeEvents(c(0, 168), seq(0, 336, by = 1), 0, "Nonpregnant",
+             ids = seq_len(nSub)),
+  makeEvents(c(0, 168), seq(0, 336, by = 1), 20, "2nd trimester",
+             ids = nSub + seq_len(nSub))
+)
+simFig3 <- rxode2::rxSolve(mod, evFig3, returnType = "data.frame",
+                           keep = "treatment")
+```
+
+```{r fig3c-plot, fig.cap = "Replicates Figure 3c of Yu 2026: PBMC FTC-TP after one pill per week. Median and 2.5th-97.5th percentiles of 200 simulated women per state."}
+bandFig3 <- simFig3 |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    med = median(Cpbmc_ftctp),
+    lo = quantile(Cpbmc_ftctp, 0.025),
+    hi = quantile(Cpbmc_ftctp, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, c("Nonpregnant", "2nd trimester")))
+ggplot(bandFig3, aes(time / 24, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = 0:14) +
+  labs(x = "Time (days)", y = "PBMC FTC-TP concentration (umol/L)",
+       colour = NULL, fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+Figure 3c shows a median peak of about 12.5 umol/L in both states (read from
+the figure by the maintainers), a 97.5th percentile near 21 umol/L, and
+concentrations close to zero by the end of each week, with the second-trimester
+profile only slightly below the non-pregnant one. The packaged model reproduces
+that picture:
+
+```{r fig3c-check}
+peakMed <- bandFig3 |>
+  dplyr::filter(time <= 168) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(median_peak = max(med), upper_peak = max(hi), .groups = "drop")
+peakMed |>
+  dplyr::rename(
+    "Pregnancy state" = treatment,
+    "Peak of median profile (umol/L)" = median_peak,
+    "Peak of 97.5th percentile (umol/L)" = upper_peak
+  ) |>
+  knitr::kable(digits = 2, caption = "First-week PBMC FTC-TP peaks, 200 simulated women per state")
+
+# The centre of the cohort, not its extremes: a mis-transcribed Vmax, kel-PBMC
+# or dose unit would move the median peak by far more than 20%.
+stopifnot(all(abs(peakMed$median_peak / 12.5 - 1) < 0.2))
+```
+
+# Non-compartmental analysis
+
+PKNCA on the first dosing week of the Figure 3c cohort, for both analytes and
+both pregnancy states. Yu 2026 reports one NCA-type number: an apparent PBMC
+FTC-TP half-life of 29.4 h "calculated based on the simulated PK profiles"
+(Results, "Pharmacokinetic Models"); it does not say which window was used.
+
+```{r nca}
+week1 <- simFig3 |>
+  dplyr::filter(time <= 168, !is.na(Cc))
+doseWeek1 <- evFig3 |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::select(id, treatment, time, amt)
+
+ncaOne <- function(conc_col) {
+  d <- week1 |>
+    dplyr::select(id, treatment, time, conc = dplyr::all_of(conc_col))
+  cn <- PKNCA::PKNCAconc(d, conc ~ time | treatment + id)
+  dn <- PKNCA::PKNCAdose(doseWeek1, amt ~ time | treatment + id)
+  iv <- data.frame(start = 0, end = 168, cmax = TRUE, tmax = TRUE,
+                   auclast = TRUE, half.life = TRUE)
+  as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(cn, dn, intervals = iv))) |>
+    dplyr::mutate(analyte = conc_col)
+}
+ncaRes <- dplyr::bind_rows(ncaOne("Cc"), ncaOne("Cpbmc_ftctp"))
+ncaRes |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::group_by(analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Analyte" = analyte, "Pregnancy state" = treatment,
+    "Cmax (umol/L)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-168 (umol*h/L)" = auclast, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Median NCA parameters over the first week (one 200 mg dose)")
+```
+
+```{r nca-comparison}
+simHl <- ncaRes |>
+  dplyr::filter(analyte == "Cpbmc_ftctp", treatment == "Nonpregnant",
+                PPTESTCD == "half.life") |>
+  dplyr::transmute(analyte = "PBMC FTC-TP", half.life = PPORRES)
+refHl <- tibble::tibble(analyte = "PBMC FTC-TP", half.life = 29.4)
+nlmixr2lib::ncaComparisonTable(
+  simulated = simHl, reference = refHl, by = "analyte",
+  units = c(half.life = "h")
+) |>
+  knitr::kable(digits = 2,
+               caption = "Apparent PBMC FTC-TP half-life: packaged model vs Yu 2026")
+
+hlMed <- median(simHl$half.life, na.rm = TRUE)
+stopifnot(abs(hlMed / 29.4 - 1) < 0.2)
+```
+
+The simulated apparent half-life (median over the non-pregnant cohort, terminal
+phase picked by PKNCA within the first week) is about 12% shorter than the
+published 29.4 h. Yu 2026 does not say which part of the simulated profile its
+value comes from, and the apparent value depends on the window, because
+formation is still partly saturated while plasma FTC is high. The
+typical-value log-linear slope over successive windows after one dose shows the
+range:
+
+```{r hl-windows}
+typNp <- dplyr::filter(simTyp, treatment == "Nonpregnant")
+hlWindow <- function(from, to) {
+  d <- dplyr::filter(typNp, time >= from, time <= to)
+  unname(log(2) / -coef(lm(log(Cpbmc_ftctp) ~ time, data = d))[2])
+}
+hlWin <- data.frame(
+  window = c("24-48 h", "48-96 h", "96-168 h"),
+  half_life = c(hlWindow(24, 48), hlWindow(48, 96), hlWindow(96, 168))
+)
+hlWin |>
+  dplyr::rename("Window after the dose" = window, "Apparent t1/2 (h)" = half_life) |>
+  knitr::kable(digits = 1, caption = "Typical-value apparent PBMC FTC-TP half-life by window (non-pregnant, one 200 mg dose)")
+```
+
+Every window gives more than ten times `log(2) / kel-PBMC` (1.9 h), because
+the intracellular pool follows the slow terminal phase of plasma FTC.
+
+# Assumptions and deviations
+
+* **Scope.** Only the emtricitabine PK model is packaged. The tenofovir layer is
+  already in `nlmixr2lib` as `Yu_2026_tenofovir`. The combined-effect surface
+  (Iannuzzi and von Kleist 2021), the inoculum-size model (Duwal 2016) and the
+  probability-generating-function efficacy system (Zhang 2021), which together
+  turn the PBMC concentrations into the efficacy in Table 1 and Figure 4, are
+  cited in Yu 2026 rather than reprinted, so the efficacy results are not
+  reproduced here.
+* **Pregnancy effect.** The 18% increase in CL/F is not estimated in Yu 2026;
+  it is carried over from Valade 2014 and is held constant
+  (`e_preg_cl = fixed(0.18)`). It applies from 14 weeks of gestational age
+  (the start of the second trimester, the same boundary as
+  `Yu_2026_tenofovir_pregnancy_tfv`), since Yu 2026 prints no trimester
+  cut-offs. First-trimester and postpartum records use the non-pregnant value,
+  as Yu 2026 assumes for postpartum.
+* **Molar units.** The model is in umol and umol/L because Table S1 gives Km in
+  umol/L and Vmax in umol/L/h, which fixes plasma FTC in umol/L. Yu 2026 does
+  not print the molecular weight used; 247.24 g/mol (C8H10FN3O3S) converts the
+  200 mg dose to 808.9 umol. The conversion of the measured PBMC FTC-TP
+  (usually fmol per million cells) to umol/L is not stated in Yu 2026; the
+  authors' tenofovir model used a single-PBMC volume of 282 fL, under which
+  1 umol/L corresponds to 282 fmol per million cells.
+* **Biophase.** The formation flux into `pbmc_ftctp` is not removed from the
+  central amount, exactly as in the printed `dX2/dt`.
+* **Random effects.** Table S1 gives the between-subject variability as %CV,
+  converted with `omega^2 = log(CV^2 + 1)`. No correlations between random
+  effects are reported, so the matrix is diagonal.
+* **Figure comparison.** The Figure 3c peak (about 12.5 umol/L) was read from
+  the published figure by the maintainers and is checked against the median of
+  200 simulated women per state rather than the authors' 1000.

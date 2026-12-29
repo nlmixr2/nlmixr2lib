@@ -1,0 +1,16 @@
+names:
+- zdv
+role: Zidovudine (ZDV, AZT) parent-drug sibling suffix, for a model that carries zidovudine
+  plasma PK alongside other antiretrovirals (`depot_zdv`, `central_zdv`, `Cc_zdv`).
+  Spelled `zdv` rather than `azt` to match the registered zidovudine anabolite suffixes
+  [[zdvmp]], [[zdvdp]] and [[zdvtp]].
+source_aliases:
+- alias: AZT
+  note: '`AZT`, `ZDV`.'
+  from: header
+- alias: ZDV
+  note: '`AZT`, `ZDV`.'
+  from: header
+example_models: Tunc_2023_HIV_nrti_qsp.R
+gloss: canonical zidovudine sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

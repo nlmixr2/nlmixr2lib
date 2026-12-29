@@ -1,0 +1,22 @@
+names:
+- hydroxycholesterol_4beta
+role: Plasma 4beta-hydroxycholesterol (4betaHC), the CYP3A4/5-formed oxysterol used
+  as an endogenous biomarker of hepatic CYP3A activity, as a turnover state or PD
+  output. Spelled out in full rather than shortened on the `hc24` pattern.
+source_aliases:
+- alias: 4BHC
+  note: '`4BHC` -- NONMEM `$MODEL COMP=(4BHC)` in Leil 2014 Supplementary Data; a
+    leading digit is not a legal R symbol.'
+  from: bullet
+- alias: BHC
+  note: '`BHC` -- Leil 2014 `$DES` derived variable.'
+  from: bullet
+- alias: 4betaHC
+  note: '`4betaHC` / `4bHC` -- common paper abbreviations.'
+  from: bullet
+example_models: Leil_2014_4betaHydroxycholesterol.R
+notes: Use with `hydroxycholesterol_4alpha` when a paper co-models the CYP3A-independent
+  epimer to normalise for cholesterol turnover; do not fold the 4beta/4alpha ratio
+  into this name.
+gloss: canonical 4beta-hydroxycholesterol PD output
+section: Lab values and endogenous biomarker compartments

@@ -1,0 +1,6 @@
+names:
+- brain_deep
+role: Deep brain tissue compartment in brain-PBPK extractions.
+example_models: Grimm_2023_gantenerumab.R
+gloss: canonical deep brain compartment
+section: Brain-region namespace

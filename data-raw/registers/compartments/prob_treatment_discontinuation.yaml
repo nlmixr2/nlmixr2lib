@@ -1,0 +1,28 @@
+names:
+- prob_treatment_discontinuation
+role: Probability (0..1) that a patient permanently discontinues treatment because
+  of an adverse event. In the founding model it is the CUMULATIVE probability of the
+  first such event by time t, 1 - exp(-cumhaz), from a discrete-time per-cycle logit
+  hazard.
+source_aliases:
+- alias: AEDC
+  note: '`AEDC` -- Li 2025 Figure 3 abbreviation (''adverse events leading to discontinuation'').'
+  from: header
+example_models:
+- Li_2025_patritumabDeruxtecan_discontinuation.R
+- Sinnollareddy_2026_epcoritamab_bnhl_discontinuation.R
+- Sinnollareddy_2026_epcoritamab_fl_discontinuation.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+- Passey_2023_tisotumabVedotin_discontinuation_adc_auc.R
+- Passey_2023_tisotumabVedotin_discontinuation_adc_cmax.R
+- Passey_2023_tisotumabVedotin_discontinuation_adc_cavg.R
+- Passey_2023_tisotumabVedotin_discontinuation_mmae_auc.R
+- Yin_2021b_trastuzumabDeruxtecan_discontinuation.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Paired
+  with `prob_dose_reduction`: the two are the tolerability endpoints of a dose-selection
+  analysis, reduction being a recoverable and discontinuation a terminal response
+  to toxicity. Distinct from `prob_dropout`, the state-occupancy probability of a
+  multistate model in which dropout may have any cause.'
+gloss: canonical adverse-event-driven treatment-discontinuation probability output
+section: Paper-specific PD-endpoint output states

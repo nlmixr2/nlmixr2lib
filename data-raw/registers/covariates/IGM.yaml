@@ -1,0 +1,22 @@
+names:
+- IGM
+type: continuous
+scope: specific
+units: g/L
+description: 'Serum total immunoglobulin M (IgM) concentration (baseline). Used in
+  IgRT population-PK analyses as a proxy for B-cell antibody-producing capacity /
+  humoral function -- IgM is the first antibody produced after B-cell activation,
+  so circulating IgM reflects ongoing B-cell activity prior to class-switching to
+  IgG. Units: SI; canonical as of 2026-06-19. US-convention reporting in mg/dL converts
+  via `IGM_gL = IGM_mgdL * 0.01`. 1 g/L = 100 mg/dL.'
+example_models: Cheng_2026_immunoglobulin.R
+notes: 'Reference: used with power scaling `(IGM / ref)^exponent`. Reference values
+  observed: 0.21 g/L (Cheng 2026, pooled PID + SAD pediatric cohort median). IgM is
+  the immune-globulin class produced by activated B cells before class-switching,
+  so it remains detectable in patients with hypogammaglobulinaemia who still have
+  residual B-cell function. Scope: specific because the relevance of IgM as a covariate
+  depends on the paper''s mechanistic interpretation (in Cheng 2026 it acts on the
+  endogenous-IgG baseline; future use cases may differ). Promote to general if a second
+  paper retains IgM with consistent semantics.'
+gloss: canonical for serum immunoglobulin M
+section: Renal-replacement-therapy (RRT) family -- section-header policy

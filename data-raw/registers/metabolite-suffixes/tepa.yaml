@@ -1,0 +1,18 @@
+names:
+- tepa
+role: TEPA (N,N',N''-triethylenethiophosphoramide), the active alkylating metabolite
+  formed from thiotepa by CYP2B6 / CYP3A4-mediated oxidative desulfuration. Use it
+  as the compartment suffix (`central_tepa`), the observation suffix (`Cc_tepa`) and
+  the parameter suffix (`lcl_tepa`, `lvc_tepa`, `propSd_tepa`) when a model carries
+  plasma TEPA as its own species; thiotepa itself, as the parent, keeps the bare canonical
+  names.
+source_aliases:
+- alias: METAB
+  note: '`METAB` / `CLM` / `VM` / `TEPA` -- Brooks 2026 Supporting Information NONMEM
+    `$MODEL` compartment label and `$PK` parameter names.'
+  from: bullet
+example_models:
+- Brooks_2026_thiotepa.R
+- Urien_2005_capecitabine.R
+gloss: canonical TEPA thiotepa metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,41 @@
+names:
+- logitstep1
+- logitstep2
+- logitstep3
+type: paper-named-param
+role: In a proportional-odds (cumulative-logit) model of an ordinal score with grades
+  `0..K`, `logit P(Y <= m) = logite0 + logitstep1 + ... + logitstep<m> + f(covariates,
+  drug) + eta` for `m = 0..K-1`. `logite0` is the cumulative logit of the lowest grade,
+  and `logitstep<m>` is the increment that steps the cumulative logit from threshold
+  `m - 1` to threshold `m`. A score with `K + 1` grades needs `logite0` plus `logitstep1..logitstep<K-1>`.
+  The increments are positive (cumulative probabilities rise with `m`) but are kept
+  on the bare scale, so the stored values are the thetas the source prints; the same
+  names are used in `ini()` and `model()`.
+source_aliases:
+- alias: beta_1
+  note: '`beta_1`, `beta_2`, `beta_3` -- Tran 2026 Table 1, with `beta_0` mapped to
+    `logite0`.'
+  from: bullet
+example_models:
+- Tran_2026_pioglitazone_steatosis_mbma.R
+- Tran_2026_pioglitazone_inflammation_mbma.R
+- Tran_2026_pioglitazone_ballooning_mbma.R
+- Tran_2026_pioglitazone_fibrosis_mbma.R
+- Fidler_2018_olopatadine.R
+- Sheiner_1994_bromfenac.R
+- Park_2021_acute_ischemic_stroke_mrs.R
+notes: 'This is the library-wide convention for proportional-odds models; the numeral
+  indexes the threshold, which is its meaning, so it does not conflict with the rule
+  against bare ordinal suffixes. Extend the family (`logitstep4`, ...) for longer
+  scales. Store the increments the source prints, not running sums: a paper that reports
+  the cumulative thresholds themselves (`theta_m = logit P(Y <= m)`) should have its
+  values differenced into increments, and the source trace should say so. The between-subject
+  eta of such a model usually enters the linear predictor once and is shared by every
+  threshold, so it is `etalogite0`; a drug or covariate term enters the same linear
+  predictor, conventionally as `e_<predictor>_<endpoint>`. The model''s per-grade
+  probabilities `p0 = P(Y <= 0)`, `p<m> = P(Y <= m) - P(Y <= m-1)` feed the rxode2
+  ordinal endpoint `<score> ~ c(p0, p1, ..., p<K-1>)`, whose simulated category `k`
+  is grade `k - 1`; use this unnamed form, because the named form `c(p0 = 0, ...)`
+  adds the category values to `ini()` as pseudo-parameters.'
+gloss: canonical threshold increments of a proportional-odds ordered-categorical model
+section: Paper-named mechanistic parameters

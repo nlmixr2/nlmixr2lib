@@ -1,0 +1,674 @@
+---
+title: "Cefepime plasma and CSF PK in rats (Avedissian 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefepime plasma and CSF PK in rats (Avedissian 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Avedissian_2019_cefepime_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Avedissian_2019_cefepime_rat"))$description`
+* Article: [mSphere 2019;4(1):e00595-18](https://doi.org/10.1128/mSphere.00595-18)
+* Open-access full text: [PMC6354808](https://pmc.ncbi.nlm.nih.gov/articles/PMC6354808/)
+
+# Population
+
+Eleven healthy, uninfected male Sprague-Dawley rats (mean body weight 306 g;
+weight range and SD not reported) were surgically implanted with dedicated
+internal jugular vein catheters (for dosing and blood sampling) and
+intracisternal catheters (for cerebrospinal fluid [CSF] sampling) prior to
+acclimation at Midwestern University (Downers Grove, Illinois; Materials and
+Methods, "Experimental design and animals", and Results, "Characteristics of
+animal cohort"). Each animal received cefepime hydrochloride 150 mg/kg/day
+(approximately 45.9 mg for a 306 g rat, allometrically scaled to a 24 mg/kg
+human dose) as a 2-minute intravenous injection once every 24 h for 4 days.
+
+Staggered blood and CSF samples were collected over the 4-day study (Table 4),
+with euvolemic replacement using normal saline or artificial CSF. All 11 rats
+contributed complete plasma sampling (9 samples per rat; 1 outlier of
+5,082 ug/mL was excluded as suspected syringe contamination, leaving 98 plasma
+observations). Four rats experienced intracisternal catheter occlusion prior to
+any CSF collection; the remaining 7 rats contributed a median of 6 CSF samples
+each (at least 4 CSF samples per animal). Total (not unbound) cefepime
+concentrations were measured by LC-MS/MS (linear 0.5-60 ug/mL in plasma and
+0.125-40 ug/mL in CSF; 1 ug/mL = 1 mg/L).
+
+The population pharmacokinetic model was fitted nonparametrically with the
+nonparametric adaptive grid (NPAG) algorithm in Pmetrics 1.5.0 for R 3.2.1. No
+covariates entered the final model. The same population summary is available
+programmatically via `readModelDb("Avedissian_2019_cefepime_rat")()$population`.
+
+# Source trace
+
+Every parameter value and differential equation in
+`inst/modeldb/specificDrugs/Avedissian_2019_cefepime_rat.R` is traced to the
+source article below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lkel` (`kel`) | `log(3.15)` (3.15 1/h) | Table 2 & Results "Cefepime PK models": `kel` median 3.15 h^-1 |
+| `lvc` (`vc`) | `log(0.11)` (0.11 L) | Table 2 & Results "Cefepime PK models": `Vc` median 0.11 L |
+| `lvcsf` (`vcsf`) | `log(0.14)` (0.14 L) | Table 2 & Results "Cefepime PK models": `VCSF` median 0.14 L |
+| `lk12` (`k12`) | `log(18.20)` (18.20 1/h) | Table 2 & Results "Cefepime PK models": `K12` median 18.20 h^-1 |
+| `lk21` (`k21`) | `log(41.98)` (41.98 1/h) | Table 2 & Results "Cefepime PK models": `K21` median 41.98 h^-1 |
+| `lk_central_lat1` (`k_central_lat1`) | `log(0.13)` (0.13 1/h) | Table 2 & Results "Cefepime PK models": `K13` median 0.13 h^-1 |
+| `lk_lat1_csf` (`k_lat1_csf`) | `log(2.96)` (2.96 1/h) | Table 2 & Results "Cefepime PK models": `K34` median 2.96 h^-1 |
+| `lk_csf_central` (`k_csf_central`) | `log(0.47)` (0.47 1/h) | Table 2 & Results "Cefepime PK models": `K41` median 0.47 h^-1 |
+| `etalkel` | `0.005639` | Results: `kel` CV 7.52% (Table 2: 7.5%) -> `log(1 + 0.0752^2)` |
+| `etalvc` | `0.051112` | Results & Table 2: `Vc` CV 22.9% -> `log(1 + 0.229^2)` |
+| `etalvcsf` | `0.346943` | Results & Table 2: `VCSF` CV 64.4% -> `log(1 + 0.644^2)` |
+| `etalk12` | `0.149594` | Results: `K12` CV 40.17% (Table 2: 40.2%) -> `log(1 + 0.4017^2)` |
+| `etalk21` | `0.009950` | Results & Table 2: `K21` CV 10% -> `log(1 + 0.10^2)` |
+| `etalk_central_lat1` | `0.053398` | Results: `K13` CV 23.42% (Table 2: 23.4%) -> `log(1 + 0.2342^2)` |
+| `etalk_lat1_csf` | `0.855211` | Results: `K34` CV 116.27% (Table 2: 116.3%) -> `log(1 + 1.1627^2)` |
+| `etalk_csf_central` | `0.263104` | Results: `K41` CV 54.86% (Table 2: 54.9%) -> `log(1 + 0.5486^2)` |
+| `addSd` | `fixed(0.25)` mg/L | Methods "Cefepime PK model": plasma `C0 = 0.25`, `gamma` assumed 1 |
+| `propSd` | `fixed(0.15)` fraction | Methods "Cefepime PK model": plasma `C1 = 0.15`, `gamma` assumed 1 |
+| `addSd_Ccsf` | `fixed(0.0625)` mg/L | Methods "Cefepime PK model": CSF `C0 = 0.0625`, `gamma` assumed 1 |
+| `propSd_Ccsf` | `fixed(0.15)` fraction | Methods "Cefepime PK model": CSF `C1 = 0.15`, `gamma` assumed 1 |
+| `d/dt(central)` | `-(k12 + k_central_lat1 + kel) * central + k21 * peripheral1 + k_csf_central * csf` | Figure 1 differential equations (`dX1/dt`) |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Figure 1 differential equations (`dX2/dt`) |
+| `d/dt(lat1)` | `k_central_lat1 * central - k_lat1_csf * lat1` | Figure 1 differential equations (`dX3/dt`) |
+| `d/dt(csf)` | `k_lat1_csf * lat1 - k_csf_central * csf` | Figure 1 differential equations (`dX4/dt`) |
+| `Cc`, `Ccsf` | `central / vc`, `csf / vcsf` | Figure 1 schematic (`Vc`, `VCSF`) and Table 2 |
+| Residual error | `add() + prop() + combined1()` | Methods "Cefepime PK model": `error = SD * gamma`, `SD = C0 + C1 * Y` |
+
+# Virtual cohort
+
+Original individual rat concentration-time data are not publicly available. The
+simulations below use a virtual cohort of 100 male Sprague-Dawley rats (within
+the 200-per-arm cap) receiving the study regimen of 150 mg/kg/day at the
+reported mean body weight of 306 g (`45.9 mg` per dose), given as a 2-minute
+(`2/60 h`) intravenous infusion into `central` every 24 h for 4 days (0-96 h).
+
+For the Day 1 NCA comparison against Table 3, concentrations are evaluated on
+the exact 12-minute (`0.2 h`) grid over 0-24 h used in the paper's Bayesian
+posterior exposure calculations (Methods, "Estimation of PK exposure and
+percentage of CSF penetration", and Table 3 footnote b: `Tmax = 0.2 h` for all
+animals). A fine typical-value grid over 0-24 h is also evaluated to verify the
+closed-form mass-balance identities.
+
+```{r cohort}
+set.seed(20190130)
+
+mean_wt_kg <- 0.306
+dose_mg <- 150 * mean_wt_kg
+inf_dur_h <- 2 / 60
+n_rats <- 100L
+
+# Observation rows anchor on the ODE state `central` (never on algebraic
+# observables `Cc` or `Ccsf`) with `dvid = 1L` so rxSolve returns both `Cc`
+# and `Ccsf` cleanly on every row.
+make_rat_events <- function(n, dose_times, obs_times, treatment, id_offset = 0L) {
+  ev <- rxode2::et(
+    amt = dose_mg,
+    dur = inf_dur_h,
+    time = dose_times,
+    cmt = "central"
+  ) |>
+    rxode2::et(obs_times, cmt = "central")
+  one <- as.data.frame(ev)
+  one$dvid <- ifelse(one$evid == 0L, 1L, NA_integer_)
+  one$treatment <- treatment
+
+  out <- do.call(rbind, lapply(seq_len(n), function(i) {
+    tmp <- one
+    tmp$id <- id_offset + i
+    tmp
+  }))
+  stopifnot(!anyDuplicated(out[, c("id", "time", "evid")]))
+  out
+}
+
+# 4-day multi-dose event table matching Figure 3a (0-88 h)
+obs_4day <- sort(unique(c(
+  seq(0, 88, by = 0.2),
+  as.vector(outer(c(0, 24, 48, 72), c(2 / 60, 0.1, 0.5, 1, 1.5, 2), `+`))
+)))
+events_4day <- make_rat_events(
+  n = n_rats,
+  dose_times = c(0, 24, 48, 72),
+  obs_times = obs_4day,
+  treatment = "150 mg/kg IV q24h x 4 days"
+)
+
+# Day 1 12-min (0.2 h) grid matching Table 3 Bayesian posterior grid
+events_day1_12m <- make_rat_events(
+  n = n_rats,
+  dose_times = 0,
+  obs_times = seq(0, 24, by = 0.2),
+  treatment = "150 mg/kg IV (Day 1)"
+)
+
+# Fine single-subject grid for typical-value analytical identity checks
+obs_fine <- sort(unique(c(
+  0,
+  seq(0, 0.1, by = 0.005),
+  seq(0.1, 2, by = 0.02),
+  seq(2, 24, by = 0.1)
+)))
+events_typ_fine <- make_rat_events(
+  n = 1L,
+  dose_times = 0,
+  obs_times = obs_fine,
+  treatment = "150 mg/kg IV (typical)"
+)
+```
+
+# Simulation
+
+Both typical-value (`zeroRe`) and stochastic cohort simulations are integrated
+numerically (`useLinCmt = FALSE`).
+
+```{r simulate}
+mod <- readModelDb("Avedissian_2019_cefepime_rat")
+mod_typ <- rxode2::zeroRe(mod)
+
+sim_typ_fine <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ_fine,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+if (is.null(sim_typ_fine$id)) sim_typ_fine$id <- 1L
+
+sim_typ_12m <- rxode2::rxSolve(
+  mod_typ,
+  events = events_day1_12m |> dplyr::filter(id == 1L),
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+if (is.null(sim_typ_12m$id)) sim_typ_12m$id <- 1L
+
+sim_4day <- rxode2::rxSolve(
+  mod,
+  events = events_4day,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10,
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+sim_day1 <- rxode2::rxSolve(
+  mod,
+  events = events_day1_12m,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10,
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+# Non-negativity guards (relative to peak, allowing numeric ODE tail noise)
+stopifnot(
+  all(sim_typ_fine$Cc >= -1e-6 * max(sim_typ_fine$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_typ_fine$Ccsf >= -1e-6 * max(sim_typ_fine$Ccsf, na.rm = TRUE), na.rm = TRUE),
+  all(sim_day1$Cc >= -1e-6 * max(sim_day1$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_day1$Ccsf >= -1e-6 * max(sim_day1$Ccsf, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+For this linear four-compartment system where elimination occurs solely from
+`central` at rate `kel` and `lat1 -> csf -> central` is mass-conserving,
+integrating the ODEs from 0 to infinity yields two exact closed-form identities
+at the typical median parameters:
+
+* Plasma `AUC0-inf = Dose / (kel * Vc) = 45.9 / (3.15 * 0.11) = 132.47 mg*h/L`.
+* CSF-to-plasma penetration `AUC0-inf,CSF / AUC0-inf,plasma = (K13 / K41) * (Vc / VCSF) = (0.13 / 0.47) * (0.11 / 0.14) = 21.73%`, giving `AUC0-inf,CSF = 28.79 mg*h/L`.
+* The slowest eigenvalue of the 4-compartment rate matrix is `-0.4428 1/h`
+  (controlled by CSF return `K41 = 0.47 1/h`), giving a terminal half-life of
+  `1.57 h` -- explaining why the paper's terminal `t1/2` (median `1.7 h`) is
+  much longer than the acute central elimination half-life `ln(2) / kel = 0.22 h`
+  noted in the Discussion.
+
+```{r analytical-check}
+auc_plasma_exact <- dose_mg / (3.15 * 0.11)
+pen_exact <- (0.13 / 0.47) * (0.11 / 0.14)
+auc_csf_exact <- auc_plasma_exact * pen_exact
+
+# Verify fine-grid typical-value PKNCA AUC0-inf against closed form
+typ_conc_fine <- dplyr::bind_rows(
+  sim_typ_fine |>
+    dplyr::transmute(id = id, time = time, Cc = pmax(Cc, 0), treatment = "Plasma"),
+  sim_typ_fine |>
+    dplyr::transmute(id = id, time = time, Cc = pmax(Ccsf, 0), treatment = "CSF")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+typ_dose_fine <- dplyr::tibble(
+  id = c(1L, 1L),
+  time = c(0, 0),
+  amt = c(dose_mg, dose_mg),
+  treatment = c("Plasma", "CSF")
+)
+
+nca_typ_fine <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(typ_conc_fine, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(typ_dose_fine, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0,
+      end = 24,
+      cmax = TRUE,
+      tmax = TRUE,
+      auclast = TRUE,
+      aucinf.obs = TRUE,
+      half.life = TRUE
+    )
+  )
+)
+
+typ_fine_tbl <- as.data.frame(nca_typ_fine$result)
+auc_p_num <- typ_fine_tbl$PPORRES[typ_fine_tbl$treatment == "Plasma" & typ_fine_tbl$PPTESTCD == "aucinf.obs"]
+auc_c_num <- typ_fine_tbl$PPORRES[typ_fine_tbl$treatment == "CSF" & typ_fine_tbl$PPTESTCD == "aucinf.obs"]
+hl_p_num <- typ_fine_tbl$PPORRES[typ_fine_tbl$treatment == "Plasma" & typ_fine_tbl$PPTESTCD == "half.life"]
+
+stopifnot(
+  length(auc_p_num) == 1L,
+  length(auc_c_num) == 1L,
+  abs(auc_p_num / auc_plasma_exact - 1) < 0.01,
+  abs(auc_c_num / auc_csf_exact - 1) < 0.01,
+  abs(hl_p_num - 1.5653) < 0.05
+)
+```
+
+# Replicate published figures
+
+## Figure 3a -- Four-day plasma and CSF concentration-time profiles
+
+Figure 3a of Avedissian et al. (2019) displays the 4-day individual profiles for
+plasma and CSF combined (top), plasma alone (middle), and CSF alone (bottom)
+over 0-88 h after daily 150 mg/kg IV dosing. The figure below replicates that
+three-panel layout using 11 randomly drawn virtual rats (matching the cohort
+size of the paper) overlaid on the 5th-95th percentile band and median of all
+100 simulated rats.
+
+```{r figure-3a, fig.height = 8.5}
+# Replicates Figure 3a of Avedissian 2019: 4-day plasma and CSF profiles.
+sim_4day_long <- sim_4day |>
+  dplyr::select(id, time, Cc, Ccsf) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    Ccsf = pmax(Ccsf, 0)
+  )
+
+sum_4day <- sim_4day_long |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p_q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    p_q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    p_q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    c_q05 = stats::quantile(Ccsf, 0.05, na.rm = TRUE),
+    c_q50 = stats::quantile(Ccsf, 0.50, na.rm = TRUE),
+    c_q95 = stats::quantile(Ccsf, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+spaghetti_11 <- sim_4day_long |>
+  dplyr::filter(id <= 11L)
+
+panel_both <- dplyr::bind_rows(
+  spaghetti_11 |> dplyr::transmute(id, time, conc = Cc, matrix = "Plasma", panel = "Plasma and CSF"),
+  spaghetti_11 |> dplyr::transmute(id, time, conc = Ccsf, matrix = "CSF", panel = "Plasma and CSF"),
+  spaghetti_11 |> dplyr::transmute(id, time, conc = Cc, matrix = "Plasma", panel = "Plasma"),
+  spaghetti_11 |> dplyr::transmute(id, time, conc = Ccsf, matrix = "CSF", panel = "CSF")
+) |>
+  dplyr::mutate(panel = factor(panel, levels = c("Plasma and CSF", "Plasma", "CSF")))
+
+ribbon_df <- dplyr::bind_rows(
+  sum_4day |> dplyr::transmute(time, q05 = p_q05, q50 = p_q50, q95 = p_q95, matrix = "Plasma", panel = "Plasma and CSF"),
+  sum_4day |> dplyr::transmute(time, q05 = c_q05, q50 = c_q50, q95 = c_q95, matrix = "CSF", panel = "Plasma and CSF"),
+  sum_4day |> dplyr::transmute(time, q05 = p_q05, q50 = p_q50, q95 = p_q95, matrix = "Plasma", panel = "Plasma"),
+  sum_4day |> dplyr::transmute(time, q05 = c_q05, q50 = c_q50, q95 = c_q95, matrix = "CSF", panel = "CSF")
+) |>
+  dplyr::mutate(panel = factor(panel, levels = c("Plasma and CSF", "Plasma", "CSF")))
+
+ggplot2::ggplot() +
+  ggplot2::geom_ribbon(
+    data = ribbon_df,
+    ggplot2::aes(x = time, ymin = q05, ymax = q95, fill = matrix),
+    alpha = 0.18
+  ) +
+  ggplot2::geom_line(
+    data = panel_both,
+    ggplot2::aes(x = time, y = conc, group = interaction(id, matrix), colour = matrix),
+    alpha = 0.45,
+    linewidth = 0.35
+  ) +
+  ggplot2::geom_line(
+    data = ribbon_df,
+    ggplot2::aes(x = time, y = q50, colour = matrix),
+    linewidth = 0.9
+  ) +
+  ggplot2::facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  ggplot2::scale_colour_manual(values = c("Plasma" = "black", "CSF" = "firebrick")) +
+  ggplot2::scale_fill_manual(values = c("Plasma" = "grey40", "CSF" = "firebrick")) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Cefepime concentration (mg/L = ug/mL)",
+    colour = "Matrix",
+    fill = "Matrix",
+    title = "Figure 3a -- Simulated 4-day cefepime plasma and CSF profiles (150 mg/kg IV q24h)",
+    caption = paste(
+      "Replicates Figure 3a of Avedissian et al. (2019). Thin lines: 11 virtual rats;",
+      "thick lines and shaded bands: median and 5th-95th percentiles across 100 virtual rats."
+    )
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Day 1 plasma-to-CSF transit dynamics (0-12 h)
+
+Zooming into the first 12 h on a log concentration scale illustrates the rapid
+biphasic plasma decline, the blunted CSF peak delayed to ~1.4 h by the lag
+compartment (`lat1`), and the shared terminal elimination slope (`t1/2 ~ 1.57 h`)
+governed by `K41 = 0.47 1/h`.
+
+```{r figure-day1-transit}
+sum_day1 <- sim_day1 |>
+  dplyr::filter(time <= 12) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), Ccsf = pmax(Ccsf, 0)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Plasma_q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Plasma_q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Plasma_q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    CSF_q05 = stats::quantile(Ccsf, 0.05, na.rm = TRUE),
+    CSF_q50 = stats::quantile(Ccsf, 0.50, na.rm = TRUE),
+    CSF_q95 = stats::quantile(Ccsf, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+plot_day1 <- dplyr::bind_rows(
+  sum_day1 |> dplyr::transmute(time, q05 = Plasma_q05, q50 = Plasma_q50, q95 = Plasma_q95, matrix = "Plasma"),
+  sum_day1 |> dplyr::transmute(time, q05 = CSF_q05, q50 = CSF_q50, q95 = CSF_q95, matrix = "CSF")
+) |>
+  dplyr::filter(q50 >= 0.05)
+
+ggplot2::ggplot(plot_day1, ggplot2::aes(x = time, y = q50, colour = matrix, fill = matrix)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = pmax(q05, 0.02), ymax = q95), alpha = 0.2, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10() +
+  ggplot2::scale_colour_manual(values = c("Plasma" = "black", "CSF" = "firebrick")) +
+  ggplot2::scale_fill_manual(values = c("Plasma" = "grey40", "CSF" = "firebrick")) +
+  ggplot2::labs(
+    x = "Time after first dose (h)",
+    y = "Cefepime concentration (mg/L, log scale)",
+    colour = "Matrix",
+    fill = "Matrix",
+    title = "Day 1 plasma and CSF cefepime kinetics (median and 90% prediction interval)",
+    caption = "Evaluated on the 12-min (0.2 h) grid of Avedissian et al. (2019) Table 3."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Noncompartmental analysis is performed with `PKNCA` on the Day 1 (0-24 h)
+12-minute (`0.2 h`) grid across all 100 virtual rats for both plasma (`Cc`) and
+CSF (`Ccsf`), replicating the exposure calculation protocol described in
+Avedissian et al. (2019) Materials and Methods ("Estimation of PK exposure and
+percentage of CSF penetration") and Table 3 footnote b.
+
+```{r pknca}
+# Stack plasma and CSF profiles under a single grouping column `treatment`
+# so PKNCA rolls up per matrix while keeping the column name `Cc`.
+sim_nca <- dplyr::bind_rows(
+  sim_day1 |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::transmute(id = id, time = time, Cc = pmax(Cc, 0), treatment = "Plasma"),
+  sim_day1 |>
+    dplyr::filter(!is.na(Ccsf)) |>
+    dplyr::transmute(id = id, time = time, Cc = pmax(Ccsf, 0), treatment = "CSF")
+)
+
+# Defensive time-zero guarantee (never filter out time == 0 or Cc == 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time) |>
+  # Trim numerically-zero far-tail points after peak so lambda.z stays on the
+  # true terminal phase (known-vignette-failure-patterns pattern 13).
+  dplyr::group_by(treatment, id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_df <- dplyr::bind_rows(
+  events_day1_12m |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::transmute(id = id, time = time, amt = amt, treatment = "Plasma"),
+  events_day1_12m |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::transmute(id = id, time = time, amt = amt, treatment = "CSF")
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 3 of Avedissian et al. (2019) reports median (IQR) Day 1 plasma and CSF
+exposures across all 11 animals (and excluding the 4 animals without CSF
+samples). The combined table below compares the simulated medians across 100
+virtual rats against the all-animal medians in Table 3.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax,  ~tmax, ~auclast, ~half.life,
+  "Plasma",   177.8,  0.2,   111.3,    1.7,
+  "CSF",        6.8,  1.8,    26.3,    NA_real_
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "mg/L", auclast = "mg*h/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+) |>
+  dplyr::filter(!(treatment == "CSF" & `NCA parameter` == "t1/2 (h)"))
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (n = 100 virtual rats, 12-min grid) vs. published (Avedissian 2019 Table 3,",
+    "all 11 animals) Day 1 NCA medians. * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Note on CSF `Tmax`: Table 3 reports a median CSF `Tmax` of `1.8 h` (IQR
+`1.0-2.0 h`) across all 11 animals, and `1.2 h` (IQR `0.9-2.0 h`) across the 7
+animals that actually had CSF samples collected. The simulated median CSF `Tmax`
+of `1.4 h` sits squarely between those two published cohort medians and inside
+both IQRs (within +17% of the 7-animal median, and slightly more than 20% below
+the 11-animal median).
+
+```{r penetration_summary}
+# Compute per-rat CSF/plasma penetration ratios and summarize alongside Table 3
+res_df <- as.data.frame(nca_res$result)
+
+auc_wide <- res_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, treatment, PPORRES) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = PPORRES) |>
+  dplyr::mutate(pen_auc_pct = 100 * CSF / Plasma)
+
+cmax_wide <- res_df |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::select(id, treatment, PPORRES) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = PPORRES) |>
+  dplyr::mutate(pen_cmax_pct = 100 * CSF / Plasma)
+
+# Typical-value 12-min grid vs fine grid penetration
+typ_12m_auc_p <- sum(diff(sim_typ_12m$time) * (head(pmax(sim_typ_12m$Cc, 0), -1) + tail(pmax(sim_typ_12m$Cc, 0), -1)) / 2)
+typ_12m_auc_c <- sum(diff(sim_typ_12m$time) * (head(pmax(sim_typ_12m$Ccsf, 0), -1) + tail(pmax(sim_typ_12m$Ccsf, 0), -1)) / 2)
+
+pen_tbl <- tibble::tibble(
+  metric = c(
+    "CSF/Plasma AUC0-24 penetration (%)",
+    "CSF/Plasma Cmax0-24 penetration (%)"
+  ),
+  pub_all = c("20 (18-45)", "3 (2-6)"),
+  pub_csf7 = c("19 (12-45)", "3 (2-6)"),
+  sim_12m = c(
+    sprintf(
+      "%.1f (%.1f-%.1f)",
+      stats::median(auc_wide$pen_auc_pct),
+      stats::quantile(auc_wide$pen_auc_pct, 0.25),
+      stats::quantile(auc_wide$pen_auc_pct, 0.75)
+    ),
+    sprintf(
+      "%.1f (%.1f-%.1f)",
+      stats::median(cmax_wide$pen_cmax_pct),
+      stats::quantile(cmax_wide$pen_cmax_pct, 0.25),
+      stats::quantile(cmax_wide$pen_cmax_pct, 0.75)
+    )
+  ),
+  typ_fine = c(
+    sprintf("%.1f (exact analytical)", 100 * pen_exact),
+    sprintf("%.1f", 100 * max(sim_typ_fine$Ccsf) / max(sim_typ_fine$Cc))
+  )
+)
+
+pen_tbl |>
+  dplyr::rename(
+    "Penetration metric" = metric,
+    "Table 3 all (n = 11), median (IQR)" = pub_all,
+    "Table 3 CSF-sampled (n = 7), median (IQR)" = pub_csf7,
+    "Simulated 12-min grid (n = 100), median (IQR)" = sim_12m,
+    "Typical fine grid" = typ_fine
+  ) |>
+  knitr::kable(
+    caption = "CSF-to-plasma penetration ratios compared against Avedissian et al. (2019) Table 3."
+  )
+
+# Cohort sanity gates with wide headroom across RNG thread counts
+# (observed across threads: plasma Cmax ~175-190, plasma AUC ~100-112,
+# CSF Cmax ~6.5-8.5, CSF AUC ~24-31, plasma t1/2 ~1.45-1.70).
+sim_med <- res_df |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+get_med <- function(tr, par) {
+  v <- sim_med$med[sim_med$treatment == tr & sim_med$PPTESTCD == par]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+stopifnot(
+  abs(get_med("Plasma", "cmax") / 177.8 - 1) < 0.20,
+  abs(get_med("Plasma", "auclast") / 111.3 - 1) < 0.20,
+  abs(get_med("Plasma", "half.life") / 1.7 - 1) < 0.25,
+  abs(get_med("CSF", "cmax") / 6.8 - 1) < 0.35,
+  abs(get_med("CSF", "auclast") / 26.3 - 1) < 0.30
+)
+```
+
+Evaluating plasma concentrations on the paper's 12-minute (`0.2 h`) grid skips
+the sharp 2-minute infusion peak (`322 mg/L` at `0.033 h` vs `186 mg/L` at
+`0.2 h`), reducing linear-trapezoid plasma `AUC0-24` from the exact
+`132.5 mg*h/L` to `107.0 mg*h/L` (typical value) -- closely matching Table 3's
+median `111.3 mg*h/L`. Because CSF peaks smoothly around `1.4 h`, CSF `AUC0-24`
+is unaffected by the 12-minute grid (`28.8 mg*h/L` on both grids). Consequently,
+the exact fine-grid CSF/plasma AUC penetration is `21.7%` (closely matching
+Table 3's `19-20%`), while the coarse 12-minute grid raises the ratio slightly
+to ~`26-27%` (still well inside the published IQR of `18-45%`).
+
+# Assumptions and deviations
+
+* **Nonparametric NPAG distribution approximated by independent log-normal marginals.**
+  Pmetrics NPAG estimates a discrete joint support-point distribution rather
+  than a parametric OMEGA matrix, and Avedissian et al. (2019) do not publish
+  support points or parameter covariances. Following standard `nlmixr2lib`
+  encoding for Pmetrics models, each printed median is encoded as `exp(mu)` and
+  each printed CV% is mapped to a diagonal log-normal variance
+  `omega^2 = log(1 + CV^2)`. Table 2 also prints natural-scale variances whose
+  implied means (`sqrt(var) / CV`) exceed the medians for strongly skewed
+  parameters such as `K34` (median `2.96 1/h`, CV `116.27%`, variance `180.807`),
+  confirming right-skewed marginals.
+* **CV% precision (Results prose vs Table 2).** Results ("Cefepime PK models")
+  report two-decimal CV% values (`7.52%`, `40.17%`, `23.42%`, `116.27%`,
+  `54.86%`) that Table 2 rounds to one decimal place (`7.5%`, `40.2%`, `23.4%`,
+  `116.3%`, `54.9%`). The model file uses the more precise two-decimal values
+  from Results prose.
+* **Unreported multiplicative residual error factor (`gamma`).** Materials and
+  Methods ("Cefepime PK model") state a Pmetrics multiplicative error model
+  `error = SD * gamma` with `SD = C0 + C1 * Y` (plasma `C0 = 0.25`, `C1 = 0.15`;
+  CSF `C0 = 0.0625`, `C1 = 0.15`), but never print the final fitted `gamma`. The
+  stated assay-error polynomial constants are therefore encoded as `fixed()`
+  with `gamma = 1` using `combined1()` (linear sum in concentration), which
+  represents a lower bound on total residual SD when `gamma >= 1`.
+* **Assay-error unit typo in Methods.** Materials and Methods print
+  `"CSF at C0 = 0.0625 and C1 = 0.15 ng/ml"`. The LC-MS/MS assay is linear over
+  `0.5-60 ug/mL` (plasma) and `0.125-40 ug/mL` (CSF), so `C0 = LLOQ / 2` is
+  `0.25 mg/L` (plasma) and `0.0625 mg/L` (CSF), and `C1 = 0.15` is a
+  dimensionless 15% proportional CV; `"ng/ml"` is a typographical error for
+  `"ug/mL"` on `C0`.
+* **Table 1 vs Results text AIC value.** Table 1 reports `-2LL = 509` and
+  `AIC = 528.3` for the selected 4-compartment lag model, whereas the Results
+  text quotes `"an Akaike information criterion (AIC) score of 509"` (the `-2LL`
+  column entry). This does not affect any model equation or parameter value.
+* **Cohort body weight for dosing.** Individual rat weights and the cohort
+  weight SD/range are not published; all virtual rats are dosed at the reported
+  mean body weight of `306 g` (`150 mg/kg * 0.306 kg = 45.9 mg`). Volumes `Vc`
+  and `VCSF` in Table 2 are absolute rat volumes in liters, not weight-scaled.
+* **Total drug concentrations.** Both plasma and CSF assays measured total
+  cefepime; protein binding was not incorporated in the published model.
+* **Errata check.** No errata, corrigenda, or correction notices were present in
+  the article's PMC metadata as of 2026-12-25.

@@ -1,0 +1,10 @@
+names:
+- complex_plasma
+role: Drug-soluble-TfR complex in plasma (volume `vp`); formed by `kon_t` binding
+  of plasma drug to plasma TfR (`tfrpt`), dissociating at `koff_t`, and internalized/eliminated
+  at `kint`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK drug-TfR complex, plasma
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

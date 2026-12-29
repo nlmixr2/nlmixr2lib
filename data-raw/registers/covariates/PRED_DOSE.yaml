@@ -1,0 +1,42 @@
+names:
+- PRED_DOSE
+type: continuous
+scope: general
+units: mg/day
+description: 'Concomitant oral prednisolone (or prednisolone-equivalent glucocorticoid)
+  daily dose. Time-varying across the dosing period as the post-transplant conmed_steroid
+  taper progresses. Units: Document per-model via `covariateData[[PRED_DOSE]]$units`
+  when a paper uses a different unit (mg/kg/day) or a different glucocorticoid (methylprednisolone,
+  dexamethasone, hydrocortisone) -- in the latter case convert to prednisolone-equivalent
+  mg/day before populating the column and record the conversion factor in `covariateData[[PRED_DOSE]]$notes`.'
+example_models:
+- Storset_2014_tacrolimus.R
+- TerHeine_2018_everolimus.R
+notes: 'Reference: continuous, with 0 mg/day (no prednisolone) the natural reference
+  value. Effect forms in the registered example models: sigmoid-Emax fractional reduction
+  `(1 - Pred_max * PRED_DOSE / (Pred_50 + PRED_DOSE))` on bioavailability (Storset
+  2014, `Pred_max = 0.67`, `Pred_50 = 35 mg/day`, Hill = 1); threshold-form binary
+  multiplier `(1 + e * (PRED_DOSE >= 20))` on intrinsic clearance (ter Heine 2018,
+  `e = 0.31` for the >= 20 mg/day high-dose contrast). Document the per-model functional
+  form in `covariateData[[PRED_DOSE]]$notes`. Distinct from `PRED_CMAX_FREE` (free
+  prednisolone Cmax co-medication exposure) -- `PRED_CMAX_FREE` is the modelled-from-data
+  peak free concentration, whereas `PRED_DOSE` is the administered daily-dose level
+  supplied directly from the dosing record. Both can coexist in a future model that
+  simultaneously tests dose-driven and exposure-driven effects of prednisolone on
+  a tacrolimus PK parameter. Distinct from `CONMED_STEROID` (binary baseline / concomitant
+  corticosteroid use indicator) and `PRICORT` (binary prior corticosteroid use indicator)
+  -- `PRED_DOSE` carries the daily dose value, not just an on / off flag. Time-varying
+  because tacrolimus / everolimus PK depend on the conmed_steroid dose at the time
+  of each observation; the conmed_steroid taper schedule must be supplied as a per-time-row
+  covariate column. The corresponding methylprednisolone single-dose induction-bolus
+  indicator (Storset 2014 binary covariate, not retained in the final model) would
+  warrant a separate canonical (e.g. `MPRED_BOLUS`) if a future model retains it.
+  Threshold-form binary indicators (e.g. `PRED_DOSE >= 20 mg/day` in ter Heine 2018)
+  are derived inside `model` from the continuous `PRED_DOSE` column rather than as
+  separate registered canonicals so the underlying continuous dose value remains available
+  for sensitivity analyses. Scope promoted from specific to general on 2026-05-24
+  with the ter Heine 2018 everolimus extraction (second model ratifying the canonical,
+  this time as a CYP3A4-induction covariate on intrinsic clearance rather than a CYP3A
+  / P-gp-induction covariate on oral bioavailability).'
+gloss: canonical for concomitant oral prednisolone daily dose
+section: Drug exposure metrics

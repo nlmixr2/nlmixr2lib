@@ -1,0 +1,8 @@
+names:
+- mtt
+type: paper-named-param
+role: Mean transit time for a transit-absorption chain (time).
+notes: First-order transit rate constant `ktr = n_transit / mtt`. For a mean *cell*
+  lifespan use the `mtt_<celltype>` forms below rather than bare `mtt`.
+gloss: canonical mean transit time
+section: Paper-named mechanistic parameters

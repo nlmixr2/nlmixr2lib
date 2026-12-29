@@ -1,0 +1,26 @@
+names:
+- enzyme_liver
+role: Hepatic drug-metabolising enzyme pool in a model that resolves **one** isoenzyme
+  across **several organs**, rather than several isoenzymes within one organ. The
+  state is the enzyme level as a fraction of its untreated baseline, so the initial
+  condition is `enzyme_liver(0) <- 1`. Which isoenzyme it represents is carried by
+  the model's `description` and `compartmentData$analyte`, not by the name -- that
+  is the division of labour the `enzyme_3a4` entry prescribes ("use `enzyme_3a4` when
+  several isoenzymes are resolved within one tissue, and the organ-suffixed form when
+  one isoenzyme is resolved across several organs").
+source_aliases:
+- alias: E
+  note: '`E`, `E_Tot`, `E-bar_Tot`.'
+  from: header
+- alias: E_Tot
+  note: '`E`, `E_Tot`, `E-bar_Tot`.'
+  from: header
+example_models: CherkaouiRbati_2017_midazolam_qsp.R
+notes: 'Composes with the `<tissue>_slab<n>` method-of-lines family below, which is
+  why the stem is alphabetic: `slabCompartmentRegex` admits only lowercase letters
+  and underscores before `_slab`, so an isoenzyme-named stem such as `enzyme_3a4_liver`
+  cannot be discretised while `enzyme_liver` can. A model that needs both several
+  isoenzymes and several organs should register the combined form explicitly rather
+  than assuming it composes.'
+gloss: canonical tissue-resolved hepatic enzyme pool
+section: Enzyme-induction reservoirs

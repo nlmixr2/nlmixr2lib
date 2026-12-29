@@ -1,0 +1,27 @@
+names:
+- T_CONMED
+type: continuous
+scope: general
+units: h
+description: Time of the first administration of a co-administered perpetrator drug,
+  measured on the model integration axis (model time zero is the first dose of the
+  modelled drug). Time-fixed per subject. Used to derive the time since the perpetrator
+  dose **inside** `model()` as `t - T_CONMED`, which selects time-interval-specific
+  drug-drug-interaction effects without carrying a time-varying covariate column.
+  Member of the auto-approved `T_<event>` family.
+example_models: Nassar_2022_midazolam.R
+notes: 'Reference: enters as the offset of the perpetrator-time axis. Reference values
+  observed: 2 h for every subject in Nassar 2022 (perpetrator given 2 h after the
+  start of the midazolam bolus plus infusion). General scope. Pair it with the indicator
+  of the perpetrator it times (`CONMED_<INN>` or a qualified member); it is irrelevant
+  when every perpetrator indicator is 0. For a repeatedly dosed perpetrator it marks
+  the FIRST dose, so windows after later doses are expressed relative to the first
+  (Nassar 2022 rifampicin windows (22, 24] ... (30, 34] h, second dose at 24 h). Distinct
+  from `T_FIRSTDOSE` (time since the first dose of the modelled drug, a time-varying
+  clock) and from `T_INCISION` (a non-drug event on the same time-fixed-offset pattern,
+  which it mirrors). Pairs with `T_CONMED_LAST` when the perpetrator effect waning
+  is keyed to the END of the perpetrator course rather than a fixed window after each
+  dose.'
+gloss: canonical for time of the first perpetrator (concomitant) drug administration
+  relative to model time zero
+section: Occasion / period (IOV)

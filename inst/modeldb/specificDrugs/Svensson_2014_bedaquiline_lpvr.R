@@ -77,7 +77,7 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     # KTR = (NN+1)/MTT, which then absorbs into central at rate ka).
     lmtt    <- log(1.02)    ; label("Mean transit time MTT (h)")                                            # Svensson 2014 Supplementary Table S1a 'MTT = 1.02 h' (RSE 18.6%)
     lka     <- log(0.0983)  ; label("First-order absorption rate constant ka (1/h)")                         # Svensson 2014 Supplementary Table S1a 'KA = 0.0983 1/h' (RSE 11.2%)
-    lnn     <- log(5.77)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1a 'NN = 5.77' (RSE 41.8%)
+    lntr     <- log(5.77)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1a 'NN = 5.77' (RSE 41.8%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite (formed from BDQ via CYP3A4 N-demethylation).
@@ -184,7 +184,7 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi_bdq
     vc    <- exp(lvc    + etalvc)    * allv
@@ -208,7 +208,7 @@ Svensson_2014_bedaquiline_lpvr <- function() {
     #    amount from podo(depot); f(depot) <- 0 suppresses the bolus
     #    contribution so the chain delivers the full dose smoothly
     #    through the transit compartments.
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -

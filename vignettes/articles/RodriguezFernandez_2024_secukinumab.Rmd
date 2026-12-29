@@ -1,0 +1,482 @@
+---
+title: "Secukinumab PASI exposure-response in plaque psoriasis (Rodriguez-Fernandez 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Secukinumab PASI exposure-response in plaque psoriasis (Rodriguez-Fernandez 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  message = FALSE
+)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Rodriguez-Fernandez et al. (2024) followed 22 Spanish patients with
+moderate-to-severe chronic plaque psoriasis on maintenance secukinumab at
+Dr. Peset University Hospital (Valencia) and fitted, in Monolix 2024R1, a
+population PK/PD model linking serum secukinumab to the absolute Psoriasis
+Area and Severity Index (PASI). The PK layer is the published two-compartment
+model of Bruin et al. (2017); the PD layer, which this package ships, is the
+authors' own fit: a type I indirect-response model in which secukinumab
+inhibits the zero-order formation of psoriatic lesions through an Imax model,
+with four pre-PASI transit compartments delaying the response. The fitted
+model was then used for model-informed precision dosing (MIPD).
+
+* Citation: Rodriguez-Fernandez K, Zarzoso-Foj J, Saez-Bello M,
+  Mateu-Puchades A, Martorell-Calatayud A, Merino-Sanjuan M, Gras-Colomer E,
+  Climente-Marti M, Mangas-Sanjuan V. Personalized Secukinumab Treatment in
+  Patients with Plaque Psoriasis Using Model-Informed Precision Dosing.
+  *Pharmaceutics*. 2024;16(12):1576.
+* Article: <https://doi.org/10.3390/pharmaceutics16121576> (open access;
+  PMC11678170)
+
+The model is PD-only. Secukinumab exposure enters as the time-varying column
+`CP_SECUKINUMAB_MGL` (mg/L). In this vignette that column is generated from
+the shipped secukinumab popPK model `Dumortier_2025_secukinumab`.
+
+```{r load-models}
+# Expected warnings are muffled, and only those: a zeroRe() model solved with
+# several subjects ("multi-subject simulation without ... 'omega'").
+solve_quiet <- function(ui, data, ...) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(ui, data, ...)),
+    warning = function(w) {
+      if (grepl("multi-subject simulation without", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+pd_ui <- rxode2::rxode(readModelDb("RodriguezFernandez_2024_secukinumab"))
+pd_typ <- rxode2::zeroRe(pd_ui)
+pk_ui <- rxode2::rxode(readModelDb("Dumortier_2025_secukinumab"))
+pk_typ <- rxode2::zeroRe(pk_ui)
+```
+
+# Population
+
+All 22 patients had long-lasting psoriasis vulgaris (treatment duration at
+enrolment 2 +/- 1.7 years, 86% biologic-naive) and were on maintenance
+secukinumab, 18 on the labelled 300 mg every 4 weeks and 4 on an optimised
+regimen (150 mg q4w, 300 mg q5w or 300 mg q6w). Body weight was
+74.5 +/- 15 kg (46-97), age 50.1 +/- 13.4 years (28-76), and 64% were male.
+The baseline PASI recorded at the start of therapy was 11.6 +/- 5.8
+(2-27.5). The data were 85 serum secukinumab concentrations (ELISA) and 106
+PASI scores, plus one baseline PASI per patient (Rodriguez-Fernandez 2024,
+Table 1).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: Imax inhibition of kin, four pre-PASI transits, PASI | ODEs | Supplementary 'Ordinary differential equations ... without tolerance mechanism'; Figure 2; Section 3.3 |
+| `lkout` | log(0.11) 1/day | Table 2 'kout (day-1)' 0.11 (RSE 26.1%) |
+| `limax` | log(1.19) | Table 2 'Imax' 1.19 (RSE 1.88%) |
+| `lic50` | fixed(log(9.35)) mg/L | Table 2 'IC50 (mg/L)' 9.35 FIX; Section 3.3 |
+| `etalkout` | 0.6062 | Table 2 IIV 'kout (%)' 91.3: log(1 + 0.913^2) |
+| `etalimax` | 0.005805 | Table 2 IIV 'Imax (%)' 7.63: log(1 + 0.0763^2) |
+| `rbase = PASI_BL + etarbase` | -- | Section 2.4 Eq. 1 (B2 method) |
+| `etarbase` | fixed(0.5776) | Section 2.4: variance equal to the residual variance, 0.76^2 |
+| `addSd` | 0.76 PASI units | Table 2 'Residual unexplained variability, Error (%)' 0.76 (RSE 9.2%) |
+| `kin = kout * rbase` | -- | steady state of the Supplementary ODEs at baseline |
+
+# Structural checks
+
+## Steady-state hold without drug
+
+With no secukinumab the formation and remission rates balance, so every
+state stays at the individual baseline.
+
+```{r hold}
+hold <- data.frame(
+  id = 1L, time = seq(0, 365, by = 7), evid = 0L, cmt = "pasi",
+  PASI_BL = 11.6, CP_SECUKINUMAB_MGL = 0
+)
+hold_sim <- solve_quiet(pd_typ, hold)
+stopifnot(max(abs(hold_sim$pasi - 11.6)) < 1e-6)
+```
+
+## Closed form under a constant concentration
+
+Under a constant concentration `C` the drug effect `inh = Imax C / (IC50 + C)`
+is a step in the formation rate of `precursor1`. Every state of the five-state
+chain is drained at the same rate `kout`, so the PASI response is the baseline
+minus `rbase * inh` times the Erlang(5, kout) distribution function:
+
+`PASI(t) = rbase * (1 - inh * pgamma(t, shape = 5, rate = kout))`.
+
+Both sides use the same parameters, so the difference is numerical error and
+the bound is tight.
+
+```{r closed-form}
+const_c <- c(5, 9.35, 30, 60)
+cf_events <- expand.grid(time = seq(0, 200, by = 2), C = const_c) |>
+  mutate(
+    id = match(C, const_c), evid = 0L, cmt = "pasi",
+    PASI_BL = 11.6, CP_SECUKINUMAB_MGL = C
+  ) |>
+  arrange(id, time)
+cf_sim <- solve_quiet(pd_typ, cf_events, keep = "C")
+cf_chk <- cf_sim |>
+  mutate(
+    inh = 1.19 * C / (9.35 + C),
+    closed = 11.6 * (1 - inh * pgamma(time, shape = 5, rate = 0.11))
+  )
+stopifnot(max(abs(cf_chk$pasi - cf_chk$closed)) < 1e-4)
+
+cf_chk |>
+  filter(time %in% c(0, 14, 28, 56, 112, 200)) |>
+  select(C, time, pasi) |>
+  mutate(pasi = signif(pasi, 3)) |>
+  pivot_wider(names_from = C, values_from = pasi, names_prefix = "C = ") |>
+  rename("Day" = time) |>
+  knitr::kable(caption = "Typical PASI (baseline 11.6) under a constant secukinumab concentration (mg/L).")
+```
+
+Because Imax is above 1, the formation rate reverses sign once
+`C > IC50 / (Imax - 1) = 9.35 / 0.19 = 49.2 mg/L`, and the predicted PASI
+then settles below zero (at 60 mg/L the typical steady state is
+`11.6 * (1 - 1.19 * 60 / 69.35) =` `r signif(11.6 * (1 - 1.19 * 60 / 69.35), 3)`).
+See *Assumptions and deviations*.
+
+# Secukinumab exposure from a popPK model
+
+The source fit used each patient's individual prediction of the Bruin 2017
+popPK model. Here the input is simulated with `Dumortier_2025_secukinumab`
+for a cohort matching the body weight in Table 1 (normal, 74.5 +/- 15 kg,
+redrawn outside 46-97 kg), with the labelled induction (300 mg at weeks 0, 1,
+2, 3 and 4) followed by 20 maintenance cycles of each regimen tested in the
+paper's MIPD step.
+
+```{r cohort}
+regimens <- tibble::tribble(
+  ~regimen, ~dose, ~tau,
+  "150 mg q4w", 150, 28,
+  "150 mg q5w", 150, 35,
+  "150 mg q6w", 150, 42,
+  "300 mg q2w", 300, 14,
+  "300 mg q4w", 300, 28,
+  "300 mg q5w", 300, 35,
+  "300 mg q6w", 300, 42
+)
+n_per_arm <- 100
+
+draw_truncated <- function(n, draw, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- draw(n)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+set.seed(20241216)
+cohort <- tidyr::crossing(regimens, idx = seq_len(n_per_arm)) |>
+  mutate(id = row_number())
+cohort$WT <- draw_truncated(nrow(cohort), function(n) rnorm(n, 74.5, 15), 46, 97)
+# Baseline PASI: log-normal with the Table 1 mean and SD, redrawn outside the
+# observed 2-27.5 range.
+sdlog_pasi <- sqrt(log(1 + (5.8 / 11.6)^2))
+cohort$PASI_BL <- draw_truncated(
+  nrow(cohort),
+  function(n) rlnorm(n, log(11.6) - sdlog_pasi^2 / 2, sdlog_pasi),
+  2, 27.5
+)
+
+pk_events_one <- function(r) {
+  maint_start <- 28 + r$tau
+  maint <- maint_start + r$tau * (0:19)
+  dose_times <- c(0, 7, 14, 21, 28, maint)
+  t_end <- max(maint) + r$tau
+  doses <- data.frame(
+    time = dose_times,
+    amt = c(rep(300, 5), rep(r$dose, length(maint))),
+    evid = 1L, cmt = "depot"
+  )
+  # Every 3 days, at every dose time (the pre-dose trough) and daily over the
+  # last cycle, which is the one analysed.
+  obs_times <- sort(unique(c(
+    seq(0, t_end, by = 3), dose_times, seq(t_end - r$tau, t_end, by = 1)
+  )))
+  obs <- data.frame(time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  ev <- bind_rows(doses, obs)
+  ev$id <- r$id
+  ev$t_end <- t_end
+  ev
+}
+pk_events <- bind_rows(lapply(split(cohort, cohort$id), pk_events_one)) |>
+  left_join(select(cohort, id, regimen, tau, WT), by = "id") |>
+  mutate(RACE_ASIAN = 0L) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20241216)
+pk_sim <- solve_quiet(pk_ui, pk_events, keep = c("regimen", "tau", "t_end")) |>
+  select(id, time, Cc, regimen, tau, t_end)
+```
+
+# PKNCA: the secukinumab concentration input
+
+The NCA characterises the input over the 20th maintenance cycle, whose trough
+is the `Ctrough-ss` of the paper's Figure 5. Bruin 2017, quoted in the
+Discussion, reported a steady-state trough range of 12.9-62.9 mg/L at 300 mg
+q4w, and the measured concentrations in this cohort were 48.2 +/- 18.5 mg/L
+(Table 1).
+
+```{r pknca}
+# Only the 20th maintenance cycle is analysed, so only its records are passed.
+nca_conc <- pk_sim |>
+  filter(!is.na(Cc), time >= t_end - tau) |>
+  distinct(id, time, .keep_all = TRUE)
+nca_dose <- pk_events |>
+  filter(evid == 1, time >= t_end - tau) |>
+  select(id, time, amt, regimen)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | regimen + id, concu = "mg/L", timeu = "day")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | regimen + id, doseu = "mg")
+intervals <- nca_conc |>
+  distinct(id, regimen, tau, t_end) |>
+  transmute(id, regimen, start = t_end - tau, end = t_end, cmax = TRUE, cmin = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "cav")) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(
+    value = sprintf(
+      "%.1f (%.1f-%.1f)", median(PPORRES),
+      quantile(PPORRES, 0.05), quantile(PPORRES, 0.95)
+    ),
+    .groups = "drop"
+  ) |>
+  pivot_wider(names_from = PPTESTCD, values_from = value)
+nca_tab |>
+  select(regimen, cmin, cav, cmax) |>
+  rename(
+    "Regimen" = regimen, "Ctrough-ss (mg/L)" = cmin,
+    "Cav (mg/L)" = cav, "Cmax (mg/L)" = cmax
+  ) |>
+  knitr::kable(caption = "Simulated secukinumab exposure over the 20th maintenance cycle: median (5th-95th percentile).")
+
+trough_300q4w <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "cmin", regimen == "300 mg q4w") |>
+  pull(PPORRES)
+# The median 300 mg q4w trough lies inside the Bruin 2017 range.
+stopifnot(median(trough_300q4w) > 12.9, median(trough_300q4w) < 62.9)
+```
+
+# Typical PASI time course on the labelled regimen
+
+Figure 3 of the paper shows individual fits in which PASI falls from its
+baseline to about 0-1 within the first months of treatment and stays there on
+maintenance. The typical-value replicate below drives the typical PD model
+with the typical Dumortier 2025 profile of a 74.5 kg patient on the labelled
+300 mg regimen, from the Table 1 mean baseline (11.6) and from the extremes of
+its range.
+
+```{r typical}
+typ_pk_ev <- pk_events_one(data.frame(id = 1L, dose = 300, tau = 28)) |>
+  mutate(WT = 74.5, RACE_ASIAN = 0L) |>
+  filter(time <= 365) |>
+  bind_rows(data.frame(id = 1L, time = c(42, 112, 168, 364), amt = 0, evid = 0L, cmt = "central", WT = 74.5, RACE_ASIAN = 0L)) |>
+  distinct(time, evid, .keep_all = TRUE) |>
+  arrange(time, desc(evid))
+typ_pk <- solve_quiet(pk_typ, typ_pk_ev) |>
+  distinct(time, .keep_all = TRUE) |>
+  select(time, Cc)
+
+typ_pd_ev <- tidyr::crossing(typ_pk, PASI_BL = c(2, 11.6, 27.5)) |>
+  mutate(id = match(PASI_BL, c(2, 11.6, 27.5)), evid = 0L, cmt = "pasi") |>
+  rename(CP_SECUKINUMAB_MGL = Cc) |>
+  arrange(id, time)
+typ_pd <- solve_quiet(pd_typ, typ_pd_ev, keep = "PASI_BL", covsInterpolation = "linear")
+
+ggplot(typ_pd, aes(time / 7, pasi, colour = factor(PASI_BL))) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "firebrick") +
+  labs(
+    x = "Week", y = "Typical PASI", colour = "Baseline PASI",
+    caption = "Typical-value replicate of the shape of Rodriguez-Fernandez 2024 Figure 3 (300 mg weeks 0-4, then q4w)."
+  ) +
+  theme_bw()
+
+wk <- typ_pd |>
+  filter(time %in% c(42, 112, 168, 364)) |>
+  select(PASI_BL, time, pasi) |>
+  mutate(time = paste("Week", time / 7), pasi = signif(pasi, 3)) |>
+  pivot_wider(names_from = time, values_from = pasi)
+knitr::kable(rename(wk, "Baseline PASI" = PASI_BL), caption = "Typical PASI at the paper's assessment windows (weeks 5-6, 16-24) and at one year.")
+```
+
+From week 16 the typical prediction is slightly below zero: the typical
+trough on this regimen is close to the 49.2 mg/L at which the formation rate
+changes sign (see *Assumptions and deviations*).
+
+```{r typical-check}
+
+# The typical patient (baseline 11.6) is at PASI <= 1 by week 16 on the
+# labelled regimen, in line with the observed maintenance PASI of 1 +/- 1.7.
+stopifnot(typ_pd$pasi[typ_pd$PASI_BL == 11.6 & typ_pd$time == 112] < 1)
+```
+
+# Figure 5: PASI against the steady-state trough
+
+The paper's Figure 5 plots, for every tested regimen, the simulated PASI
+against `Ctrough-ss` in the 20th cycle and reports that a trough of
+64.2-69.3 mg/L gives PASI <= 1 in 90% of patients. The paper simulated 100
+posterior clones of each of its 22 patients; the replicate below simulates a
+stochastic population cohort instead (100 virtual patients per regimen, IIV
+on kout, Imax and the baseline), so it reproduces the shape of the figure, not
+its individual points.
+
+```{r fig5-sim}
+pd_events <- pk_sim |>
+  distinct(id, time, .keep_all = TRUE) |>
+  rename(CP_SECUKINUMAB_MGL = Cc) |>
+  left_join(select(cohort, id, PASI_BL), by = "id") |>
+  mutate(evid = 0L, cmt = "pasi") |>
+  arrange(id, time)
+rxode2::rxSetSeed(20241217)
+pd_sim <- solve_quiet(
+  pd_ui, pd_events,
+  keep = c("regimen", "t_end"),
+  covsInterpolation = "linear"
+)
+fig5 <- pd_sim |>
+  filter(time == t_end) |>
+  distinct(id, .keep_all = TRUE) |>
+  transmute(id, regimen, ctrough = CP_SECUKINUMAB_MGL, pasi)
+
+ggplot(fig5, aes(ctrough, pasi)) +
+  geom_point(colour = "#6a51a3", alpha = 0.6) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "firebrick") +
+  annotate("rect", xmin = 64.2, xmax = 69.3, ymin = -Inf, ymax = Inf, fill = NA, colour = "steelblue", linetype = "dashed") +
+  labs(
+    x = "Ctrough-ss (mg/L)", y = "PASI (individual prediction)",
+    caption = "Replicates the layout of Rodriguez-Fernandez 2024 Figure 5 (20th maintenance cycle, all tested regimens)."
+  ) +
+  theme_bw()
+```
+
+```{r fig5-check}
+band <- fig5 |>
+  mutate(trough_band = cut(ctrough, c(0, 30, 50, 64.2, 80, Inf), right = FALSE)) |>
+  group_by(trough_band) |>
+  summarise(
+    n = n(), median_pasi = signif(median(pasi), 3),
+    pct_pasi_le1 = round(100 * mean(pasi <= 1)), .groups = "drop"
+  )
+knitr::kable(
+  rename(band, "Ctrough-ss band (mg/L)" = trough_band, "N" = n, "Median PASI" = median_pasi, "% with PASI <= 1" = pct_pasi_le1),
+  caption = "PASI at the 20th-cycle trough by trough band."
+)
+
+above <- filter(fig5, ctrough >= 64.2)
+below <- filter(fig5, ctrough < 30)
+stopifnot(
+  # Above the paper's 64.2 mg/L threshold, PASI <= 1 in at least 80% of the
+  # cohort (the paper reports 90% of its posterior clones).
+  mean(above$pasi <= 1) > 0.8,
+  # Low troughs leave a clearly higher median PASI, as in the figure.
+  median(below$pasi) > median(above$pasi) + 0.5
+)
+```
+
+The cohort reproduces the main finding of Figure 5: PASI falls steeply as the
+trough rises, and above about 64 mg/L almost every virtual patient is at
+PASI <= 1. The paper's figure also has a cluster of PASI 3-10 at troughs of
+80-100 mg/L, which this population cohort does not produce; individual
+posterior clones of the four patients fitted with the tolerance mechanism,
+which is not part of this model, are a likely source.
+
+# Assumptions and deviations
+
+* **PD-only model.** The concentration is an input column. The source fit
+  used each patient's individual prediction from the Bruin 2017 popPK model
+  (Rodriguez-Fernandez 2024 Section 3.2), with body weight on CL (exponent 0.8)
+  and V2 (exponent 1). This package does not ship a Bruin 2017 model, and this
+  paper does not print enough of it (reference weight, ka, Q, PK variability)
+  to rebuild it. The vignette drives the model with
+  `Dumortier_2025_secukinumab`, a secukinumab popPK model fitted in psoriatic
+  arthritis and axial spondyloarthritis (reference weight 84 kg,
+  bioavailability 0.783), so its concentrations are not the ones the PD
+  parameters were estimated against.
+* **Tolerance sub-model not encoded.** The authors fitted a second ODE system
+  to four of the 22 patients (IDs 5, 10, 13 and 16) whose PASI rose again
+  during treatment. It is printed in the supplement as:
+
+  `dTOL1/dt = kinTOL * (1 - SLP * Cc) - koutTOL * TOL1`
+
+  `dTOL2/dt = koutTOL * TOL1 - koutTOL * TOL2`
+
+  `dTOL3/dt = koutTOL * TOL2 - koutTOL * TOL3`
+
+  `dprePASI1/dt = kin * (1 - ((Imax / TOL3) * Cc) / (IC50 + Cc)) - kout * prePASI1`
+
+  with the pre-PASI transits and PASI as in the model without tolerance:
+
+  `dprePASI1/dt = kin * (1 - (Imax * Cc) / (IC50 + Cc)) - kout * prePASI1`
+
+  `dprePASIn/dt = kout * prePASI(n-1) - kout * prePASIn` (n = 2-4)
+
+  `dPASI/dt = kout * prePASI4 - kout * PASI`
+
+  The slope `SLP` and the formation rate `kinTOL` are not reported anywhere in
+  the article or its supplement (Table 2 gives only koutTOL = 0.003/day,
+  RSE 106%, with IIV 37.15%, RSE 431%). As printed, the mechanism also acts in
+  the wrong direction: for a positive SLP, drug lowers TOL3, which raises
+  `Imax / TOL3` and strengthens the inhibition instead of producing tolerance.
+  No reading of the printed equations reproduces the mechanism, so only the
+  fully specified model for the 18 patients without tolerance is shipped. A
+  query to the authors for SLP, kinTOL and the intended sign is open.
+* **Residual error read as additive.** Table 2 labels the single residual
+  parameter 'Error (%)' with value 0.76. It is encoded as an additive error of
+  0.76 PASI units and the '%' is taken as a misprint: the observed PASI
+  includes exact zeros (Table 1 range 0-12.3), which a proportional model
+  cannot produce, and Supplementary Figure S2 shows a scatter of about
+  0.5-1.5 PASI units that does not grow with the predicted PASI from 0 to 27,
+  ruling out a proportional CV of 76% (too wide at high PASI) and of 0.76%
+  (too narrow at low PASI).
+* **Baseline random component on the additive scale.** Section 2.4 Eq. 1
+  writes the B2 baseline multiplicatively, `PASIi = PASIi,0 * exp(eta_RV)`,
+  with the eta variance constrained to equal the residual variance. With an
+  additive residual error the two are on different scales; the model uses
+  `rbase = PASI_BL + etarbase` with `var(etarbase)` fixed to `0.76^2`, which
+  keeps the constraint on the same (PASI-unit) scale.
+* **IIV read as coefficients of variation.** Table 2 reports the IIV of kout
+  and Imax in %, without a standard-deviation column. They are read as
+  Monolix coefficients of variation of log-normal parameters
+  (`omega^2 = log(1 + CV^2)`): 0.6062 for kout (91.3%) and 0.005805 for Imax
+  (7.63%). Read instead as omega x 100, the kout variance would be 0.834; the
+  spread of the individual kout estimates in Supplementary Table S1 (SD of the
+  log values 0.68, after shrinkage) cannot tell the two apart.
+* **No floor on PASI.** Imax = 1.19 exceeds 1, so the printed formation rate
+  `kin * (1 - Imax * C / (IC50 + C))` turns negative above 49.2 mg/L for a
+  typical patient, and the model then predicts slightly negative PASI at high
+  exposure (for example with 300 mg q2w). The printed equations are encoded as
+  they are. The paper's Figure 5 shows no negative values, so the authors'
+  implementation may have bounded PASI at zero; their model code is not
+  published.
+* **Figure 5 regimen sequence.** The paper simulated 10 cycles of each
+  patient's current regimen followed by 10 cycles of the tested regimen. The
+  replicate applies the labelled induction and then 20 cycles of the tested
+  regimen, so the 20th-cycle trough is at steady state on that regimen in both
+  cases.
+* **Virtual cohort.** Body weight is normal (74.5 +/- 15 kg) and baseline PASI
+  log-normal (11.6 +/- 5.8), both redrawn outside the Table 1 ranges. Race is
+  not reported; all virtual patients are non-Asian for the Dumortier 2025 PK
+  model.

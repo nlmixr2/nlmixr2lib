@@ -1,0 +1,20 @@
+names:
+- lcvamp_fast_mep_deltoid
+- lcvamp_fast_mep_abductor_pollicis_brevis
+- lcvamp_fast_mep_tibialis_anterior
+- lcvamp_fast_mep_abductor_hallucis
+type: paper-named-param
+role: Log-transformed zero-amplitude intercept (`alpha1`, fraction) of the rapid-decay
+  exponential component in a bi-exponential model of within-subject MEP coefficient
+  of variation versus mean MEP amplitude (`cv_mep_<muscle> = cvamp_fast * exp(-MEP_MEAN
+  / amp50_fast) + cvamp_slow * exp(-MEP_MEAN / amp50_slow)`).
+source_aliases:
+- alias: alpha1
+  note: '`alpha1` (Del, APB, TA, AH) -- Chae 2024 Table 3 and Supplement Eqs. S8-S9.'
+  from: bullet
+example_models: Chae_2024_rocuronium_mepcv.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out. The sum
+  `cvamp_fast + cvamp_slow` is the asymptotic maximum CV as `MEP_MEAN` approaches
+  zero.
+gloss: canonical log fast-component asymptotic CV amplitudes for MEP variability
+section: Paper-named mechanistic parameters

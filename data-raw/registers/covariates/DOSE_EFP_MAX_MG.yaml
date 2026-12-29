@@ -1,0 +1,29 @@
+names:
+- DOSE_EFP_MAX_MG
+type: continuous
+scope: specific
+units: mg
+description: Per-subject maximum administered single-dose efaproxiral dose, in mg.
+  Time-fixed per subject; defined as the largest single-administration dose the subject
+  received during the trial. Distinct from a per-administration `DOSE` column because
+  the covariate enters the model as a static per-subject scalar (a power-model effect
+  on the RBC:plasma proportionality SLPRBC) rather than a per-dose-record exposure
+  regressor.
+source_aliases:
+- alias: MDOS
+  note: '`MDOS` -- used in `Gastonguay_2005_efaproxiral.R` (Gastonguay 2005 Data section;
+    per-subject maximum administered dose value used as a power-model covariate on
+    SLPRBC).'
+  from: bullet
+example_models: Gastonguay_2005_efaproxiral.R
+notes: 'Reference: enters as a power-model effect `(DOSE_EFP_MAX_MG / 6800)^theta_SLPRBC~MDOS`
+  on the RBC:plasma proportionality SLPRBC. Reference value 6800 mg per Equation 1
+  of Gastonguay 2005 (close to the median 100 mg/kg x ~72 kg derived from the cohort).
+  Specific scope because the absolute reference value (6800 mg) is tied to the efaproxiral
+  cohort and the per-administration MDOS abstraction is uncommon outside hemoglobin-modifier
+  infusion programs. Follows the `DOSE_<DRUG>_<MODIFIER>_<UNITS>` auto-approve family
+  (e.g., `DOSE_PHT_MGKGD` for phenytoin, `DOSE_EMPA_MGD` for empagliflozin) -- the
+  `_MAX_` token disambiguates from a per-administration `DOSE_EFP_MG` column that
+  a future extraction may need.'
+gloss: canonical for per-subject maximum administered efaproxiral dose
+section: Drug exposure metrics

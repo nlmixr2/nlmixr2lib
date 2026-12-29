@@ -111,7 +111,7 @@ p <- exp(unlist(mod$theta[grepl("^l", names(mod$theta))]))
 names(p) <- sub("^l", "", names(p))
 vldl <- p[["emax_vldl_prod"]] * p[["tg_er_basal"]] / (p[["ec50_vldl_prod"]] + p[["tg_er_basal"]])
 fa_in <- p[["nefa_uptake_flux"]] + p[["dnl_basal_flux"]] +
-  3 * p[["kuptake_liver_tg"]] * p[["tg_p_basal"]] * p[["vd_tg_p"]]
+  3 * p[["kuptake_liver_tg"]] * p[["tg_p_basal"]] * p[["v_plasma_tg"]]
 fa_out <- p[["kbetaox"]] * p[["fa_cy_basal"]] * p[["vd_cyt"]] + 3 * vldl
 c(fa_in_mmol_day = fa_in, fa_out_mmol_day = fa_out, vldl_tg_mmol_day = vldl)
 stopifnot(abs(fa_in / fa_out - 1) < 1e-8)

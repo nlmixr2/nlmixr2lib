@@ -1,0 +1,18 @@
+names:
+- ec
+role: 'Amount bound to receptors on the luminal endothelial-cell surface of the named
+  organ (`lung_ec`, `liver_ec`): the pool a targeted carrier enters from the organ''s
+  vascular pool (`<organ>_vas`) by binding and leaves by unbinding back to the vascular
+  pool, by transcytosis into the tissue (`<organ>`), or by degradation.'
+example_models:
+- Glass_2022_icam1Nanoparticle_modelA_mouse.R
+- Glass_2022_icam1Nanoparticle_modelB_mouse.R
+- Glass_2022_icam1Nanoparticle_branched_mouse.R
+notes: 'The binding is linear (first-order on and off rates, no capacity term), which
+  is what separates it from `bound_<organ>`: that family requires the shared free-capacity
+  term `bmax_<organ> - bound_<organ>`. It is also not the Jones 2019 `memvas_<organ>`
+  pool, which is FcRn-mediated transcytosis of an antibody across the vascular-side
+  membrane. `endo` is taken by the endosomal pool, so the spelled-out alternative
+  to `ec` would be `endothelium`.'
+gloss: canonical endothelial-cell-layer bound-pool suffix
+section: PBPK organ sub-compartment suffixes (Ayyar 2024)

@@ -1,0 +1,35 @@
+names:
+- k_naive_t0_lymph_node_in
+- k_naive_t0_lymph_node_out
+- k_naive_t1_lymph_node_in
+- k_naive_t1_lymph_node_out
+- k_t0_lymph_node_out
+- k_t1_lymph_node_out
+type: model-family-param
+role: First-order rate constants (1/day) of T0 (regulatory) and T1 (effector) cells
+  entering and leaving the lymph-node compartment. The source models write them `q_<cell>_LN_in`
+  and `q_<cell>_LN_out`; they are rate constants, not volumetric flows, so the stem
+  is `k`.
+name_notes:
+  k_naive_t0_lymph_node_in: rate constant of naive T0 cells into the lymph node.
+  k_naive_t0_lymph_node_out: rate constant of naive T0 cells out of the lymph node.
+  k_naive_t1_lymph_node_in: rate constant of naive T1 cells into the lymph node.
+  k_naive_t1_lymph_node_out: rate constant of naive T1 cells out of the lymph node.
+  k_t0_lymph_node_out: rate constant of activated T0 cells out of the lymph node.
+  k_t1_lymph_node_out: rate constant of activated T1 cells out of the lymph node.
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Wang_2024_evorpacept_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+gloss: canonical first-order T-cell trafficking rate constants of the tumour-immunity
+  quantitative systems pharmacology models
+section: Parameters shared within one model lineage

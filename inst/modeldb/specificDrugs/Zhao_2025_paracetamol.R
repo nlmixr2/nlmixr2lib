@@ -34,6 +34,12 @@ Zhao_2025_paracetamol <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "umol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "paracetamol", units = "umol", specimen = "plasma", verified = TRUE),

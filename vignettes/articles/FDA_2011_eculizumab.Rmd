@@ -1,0 +1,754 @@
+---
+title: "Eculizumab (FDA 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eculizumab (FDA 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+mod_pooled <- readModelDb("FDA_2011_eculizumab")
+mod_prosp  <- readModelDb("FDA_2011_eculizumab_prospective")
+ui_pooled  <- rxode2::rxode(mod_pooled)
+ui_prosp   <- rxode2::rxode(mod_prosp)
+```
+
+* Citation: `r ui_pooled$reference`
+* Pooled N = 57 model (`FDA_2011_eculizumab`): `r ui_pooled$description`
+* Prospective N = 37 model (`FDA_2011_eculizumab_prospective`): `r ui_prosp$description`
+* Regulatory review: [FDA BLA 125166/S-172 Clinical Pharmacology and Biopharmaceutics Review (2011-09-23)](https://www.accessdata.fda.gov/drugsatfda_docs/bla/2011/125166Orig1s172-2.pdf)
+
+Both population PK models were **fitted by the sponsor (Alexion Pharmaceuticals)** in NONMEM as part of the supplemental BLA 125166/S-172 submission for atypical hemolytic uremic syndrome (aHUS; Population PK/PD Analysis Final Report and Appendix 2 dated 2011-02-14, attached to the FDA Clinical Pharmacology Review). The **FDA Clinical Pharmacology reviewers** (Division of Clinical Pharmacology 5 and Division of Pharmacometrics) evaluated the sponsor's analysis, agreed that the one-compartment weight-scaled model adequately characterized eculizumab PK, emphasized the importance of the plasma exchange covariate, and adopted the pooled N = 57 model (`FDA_2011_eculizumab`) for US prescribing information Section 12.3 and weight-band adult/pediatric dosing. Both the Step 1 prospective N = 37 fit (`FDA_2011_eculizumab_prospective`) and the Step 2 pooled N = 57 fit (`FDA_2011_eculizumab`) are printed side by side in FDA Review Table 6 (p. 15), Sponsor Report Table 7 (p. 27), and Appendix 2 Table 4 (p. 9).
+
+Related eculizumab models in `nlmixr2lib` describe distinct populations and data cuts: `Gatault_2015_eculizumab` models a 9-patient retrospective therapeutic drug monitoring cohort in adult aHUS/PNH patients without plasma exchange, and `Lee_2024_eculizumab` models the SB12 biosimilar versus reference Soliris in 289 healthy volunteers and PNH patients. Neither shares data or estimates with this 2011 regulatory aHUS submission, which spans pediatric and adult aHUS patients down to 4.4 kg and explicitly parameterizes therapeutic plasma exchange clearance.
+
+# Population
+
+The pooled analysis (`FDA_2011_eculizumab`, N = 57; Appendix 2 Tables 1 and 2, PDF pp. 345-347) combined two prospective open-label single-arm trials in adults and adolescents -- Study C08-002A/B (N = 17, plasma-therapy-resistant aHUS; Clinical Review Table 12) and Study C08-003A/B (N = 20, chronic plasma therapy aHUS; Clinical Review Table 17) -- with a retrospective study spanning infants, children, adolescents, and adults, Study C09-001r (N = 20 with PK data out of 30 enrolled; FDA Review Table 2). Across the pooled N = 57 cohort, baseline age ranged from 0.221 to 69.0 years (median 24.2 years, mean 25.7 years, CV 67.6%), baseline body weight ranged from 4.40 to 127 kg (median 56.2 kg, mean 54.7 kg, CV 50.2%), 59.6% (34/57) were female, and race was 80.7% White, 8.8% Black, 3.5% Asian, and 7.0% Other. Baseline eGFR had median 22.0 mL/min/1.73m^2 (range 4.97-162), 64.9% (37/57) carried an identified complement factor mutation, and 35.1% (20/57) were renal transplant recipients. Three of 57 patients (5.3%) underwent therapeutic plasma exchange (PE) while receiving eculizumab (two had 5 interventions and one had 1 intervention). Weight-band counts (FDA Review Table 7, p. 16) were: >=40 kg (n = 43), 30-<40 kg (n = 1), 20-<30 kg (n = 5), 10-<20 kg (n = 4), and 5-<10 kg (n = 4).
+
+The prospective subset (`FDA_2011_eculizumab_prospective`, N = 37; C08-002A/B + C08-003A/B) comprised 31 adults and 6 adolescents (screening age 13-68 years, median 28 years in both trials; 64.9% female; 86.5% White, 8.1% Black, 2.7% Asian, 2.7% Other), all weighing >=40 kg (up to 127 kg).
+
+Eculizumab was administered by intravenous infusion (nominal duration 35 minutes per the FDA Filing Form and Appendix 2 Section 2.1.2.1). The weight-band dosing schedule evaluated in FDA Review Table 1 (p. 7) is:
+
+| Weight band | Induction | Maintenance |
+|-------------|-----------|-------------|
+| >=40 kg | 900 mg weekly x 4 (Weeks 0-3) | 1200 mg at Week 4 (start of Week 5), then 1200 mg every 2 weeks |
+| 30-<40 kg | 600 mg weekly x 2 (Weeks 0-1) | 900 mg at Week 2 (start of Week 3), then 900 mg every 2 weeks |
+| 20-<30 kg | 600 mg weekly x 2 (Weeks 0-1) | 600 mg at Week 2 (start of Week 3), then 600 mg every 2 weeks |
+| 10-<20 kg | 600 mg weekly x 1 (Week 0) | 300 mg at Week 1 (start of Week 2), then 300 mg every 2 weeks |
+| 5-<10 kg | 300 mg weekly x 1 (Week 0) | 300 mg at Week 1 (start of Week 2), then 300 mg every 3 weeks |
+
+Supplemental doses (300 mg or 600 mg within 60 minutes after plasma exchange) were administered to offset acute drug loss during PE. Serum eculizumab concentrations were quantified by a validated sandwich ELISA (validated range 9.4-600 ug/mL; FDA Review Section 2.7).
+
+The same population summaries are stored programmatically in `rxode2::rxode(readModelDb("FDA_2011_eculizumab"))$population` and `rxode2::rxode(readModelDb("FDA_2011_eculizumab_prospective"))$population`.
+
+# Source trace
+
+Every `ini()` value and structural equation is traced in-file in `inst/modeldb/specificDrugs/FDA_2011_eculizumab.R` and `inst/modeldb/specificDrugs/FDA_2011_eculizumab_prospective.R`. The table below collects all values and their verified PDF locations in one place.
+
+| Model | Parameter / equation | Encoded value | Source value | Source location |
+|-------|----------------------|---------------|--------------|-----------------|
+| Pooled (N = 57) | `lcl` | `log(0.0146)` | `0.0146 L/h` (70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `lvc` | `log(6.14)` | `6.14 L` (70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `e_wt_cl` | `0.669` | `0.669` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `e_wt_vc` | `0.722` | `0.722` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `lcl_plasma_exchange` | `log(3.66)` | `3.66 L/h` during PE | FDA Review Table 6 fn d & Section 2.4 (p. 15); Sponsor Table 7 fn d (p. 27); Appendix 2 Table 4 fn d (p. 9) |
+| Pooled (N = 57) | `etalcl` | `0.108784` | BSV 33.9% (`log(0.339^2 + 1)`) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `etalvc` | `0.042754` | BSV 20.9% (`log(0.209^2 + 1)`) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `corr(CL, Vc)` | none (diagonal) | No correlation on the model | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27) |
+| Pooled (N = 57) | `addSd` | `23.0` | `23.0 ug/mL` | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `propSd` | `0.319` | `31.9%` | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Prospective (N = 37) | `lcl` | `log(0.0139)` | `0.0139 L/h` (70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Prospective (N = 37) | `lvc` | `log(5.95)` | `5.95 L` (70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Prospective (N = 37) | `e_wt_cl` | `0.764` | `0.764` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Prospective (N = 37) | `e_wt_vc` | `0.143` | `0.143` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Prospective (N = 37) | `lcl_plasma_exchange` | `log(3.35)` | `3.35 L/h` during PE | FDA Review Table 6 fn d (p. 15); Sponsor Table 6 fn b (p. 25) & Table 7 fn d (p. 27) |
+| Prospective (N = 37) | `etalcl + etalvc` | `c(0.083988, 0.033062, 0.062044)` | BSV CL 29.6%, Vc 25.3%, corr 45.8% | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Prospective (N = 37) | `addSd` | `fixed(0)` | `0 Fix` | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Prospective (N = 37) | `propSd` | `0.307` | `30.7%` | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Both | `cl` switch equation | `(1 - APHERESIS_PLASMA_ACTIVE) * exp(lcl + etalcl) * (WT / 70)^e_wt_cl + APHERESIS_PLASMA_ACTIVE * cl_plasma_exchange` | Replacement-rule PE clearance | FDA Review Table 6 fn d (p. 15); Appendix 2 Table 4 fn d (p. 9) |
+| Both | `d/dt(central)` | `-kel * central` (`kel = cl / vc`, `Cc = central / vc`) | 1-cmt IV model with first-order elimination | FDA Review Section 2.4 (p. 14); Sponsor Section 11.1.1 (p. 25) |
+
+# Virtual cohort
+
+Individual subject records are redacted under FOIA exemption (b)(4) in Appendix 2 Tables 5-7, so we build a virtual cohort of 100 subjects per weight band (500 subjects total across the five FDA Table 1 weight strata) with disjoint subject IDs. Body weights follow uniform distributions across each pediatric stratum (`5-<10`, `10-<20`, `20-<30`, `30-<40 kg`) and a truncated normal distribution (mean 68 kg, SD 16 kg, bounded on `[40, 127]` kg) for the `>=40 kg` stratum to match the observed adult/adolescent mean clearance in FDA Table 7. Every dose is administered as a 35-minute IV infusion (`dur = 35 / 60` h) into `central`, followed through 14 maintenance dosing intervals (>15 half-lives) to reach steady state without relying on steady-state solver shortcuts.
+
+```{r cohort}
+set.seed(20110923)
+
+band_specs <- tibble::tribble(
+  ~weight_band, ~ind_amt, ~ind_n, ~maint_amt, ~maint_tau, ~wt_lo, ~wt_hi,
+  "5-<10 kg",   300,      1L,     300,        504,        5,      10,
+  "10-<20 kg",  600,      1L,     300,        336,        10,     20,
+  "20-<30 kg",  600,      2L,     600,        336,        20,     30,
+  "30-<40 kg",  600,      2L,     900,        336,        30,     40,
+  ">=40 kg",    900,      4L,     1200,       336,        40,     127
+)
+
+inf_dur <- 35 / 60
+
+make_weight_cohort <- function(spec, n = 100L, id_offset = 0L) {
+  if (spec$weight_band == ">=40 kg") {
+    wt <- numeric(0)
+    while (length(wt) < n) {
+      draw <- rnorm(n * 2L, mean = 68, sd = 16)
+      wt <- c(wt, draw[draw >= spec$wt_lo & draw <= spec$wt_hi])
+    }
+    wt <- wt[seq_len(n)]
+  } else {
+    wt <- runif(n, min = spec$wt_lo, max = spec$wt_hi)
+  }
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    weight_band = spec$weight_band,
+    WT = wt,
+    APHERESIS_PLASMA_ACTIVE = 0
+  )
+
+  # Induction doses weekly starting at t = 0; first maintenance dose 1 week after last induction dose
+  ind_times <- (seq_len(spec$ind_n) - 1L) * 168
+  first_maint <- spec$ind_n * 168
+  # 15 maintenance doses (>15 half-lives -> true steady state in the final interval)
+  n_maint <- 15L
+  maint_times <- first_maint + (seq_len(n_maint) - 1L) * spec$maint_tau
+
+  dose_schedule <- tibble::tibble(
+    time = c(ind_times, maint_times),
+    amt  = c(rep(spec$ind_amt, spec$ind_n), rep(spec$maint_amt, n_maint)),
+    dur  = inf_dur,
+    evid = 1L,
+    cmt  = "central"
+  )
+
+  ss_start <- maint_times[n_maint]
+  ss_end   <- ss_start + spec$maint_tau
+
+  # Rich observation grid across Week 1 (induction) and final steady-state maintenance interval
+  ind_grid <- c(0, inf_dur, 2, 6, 12, 24, 48, 72, 96, 120, 144, 168)
+  ss_offsets <- sort(unique(c(0, inf_dur, 2, 6, 12, 24, seq(48, spec$maint_tau, by = 24))))
+  ss_grid <- ss_start + ss_offsets
+  obs_times <- sort(unique(c(ind_grid, ss_grid)))
+
+  doses <- tidyr::crossing(subj, dose_schedule)
+  obs <- tidyr::crossing(
+    subj,
+    tibble::tibble(time = obs_times, amt = 0, dur = 0, evid = 0L, cmt = "central")
+  )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(ss_start = ss_start, ss_end = ss_end)
+}
+
+cohort_list <- lapply(seq_len(nrow(band_specs)), function(i) {
+  make_weight_cohort(band_specs[i, ], n = 100L, id_offset = (i - 1L) * 100L)
+})
+events <- dplyr::bind_rows(cohort_list)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We simulate the pooled N = 57 cohort (`FDA_2011_eculizumab`) across all five weight bands, carrying `weight_band`, `WT`, `ss_start`, and `ss_end` directly through `rxSolve(..., keep = ...)`. We also simulate the `>=40 kg` stratum under the Step 1 prospective N = 37 model (`FDA_2011_eculizumab_prospective`) to compare the two published fits.
+
+```{r simulate}
+sim_pooled <- rxode2::rxSolve(
+  mod_pooled,
+  events = events,
+  keep = c("weight_band", "WT", "ss_start", "ss_end"),
+  returnType = "data.frame"
+)
+
+stopifnot(all(!is.na(sim_pooled$Cc)))
+stopifnot(all(sim_pooled$Cc >= -1e-6 * max(sim_pooled$Cc)))
+
+events_adult <- events |>
+  dplyr::filter(weight_band == ">=40 kg")
+
+sim_prosp <- rxode2::rxSolve(
+  mod_prosp,
+  events = events_adult,
+  keep = c("weight_band", "WT", "ss_start", "ss_end"),
+  returnType = "data.frame"
+)
+
+stopifnot(all(!is.na(sim_prosp$Cc)))
+stopifnot(all(sim_prosp$Cc >= -1e-6 * max(sim_prosp$Cc)))
+```
+
+# Replicate published figures
+
+## FDA Review Figure 6 and Table 7: Clearance and IIV vs. baseline weight
+
+Figure 6 of the FDA Clinical Pharmacology Review (p. 16) shows individual eculizumab clearance increasing with baseline body weight (Panel A) and the corresponding clearance random effect showing no residual trend across weight after allometric scaling (Panel B). FDA Review Table 7 reports mean individual clearance by weight category.
+
+```{r figure-6, fig.width = 7.5, fig.height = 3.8}
+# Replicates Figure 6 and Table 7 of FDA BLA 125166/S-172 Review (p. 16).
+ind_pk <- sim_pooled |>
+  dplyr::group_by(id, weight_band, WT) |>
+  dplyr::summarise(
+    cl = dplyr::first(cl),
+    vc = dplyr::first(vc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    cl_typical = 0.0146 * (WT / 70)^0.669,
+    eta_cl = log(cl / cl_typical)
+  )
+
+wt_curve <- tibble::tibble(
+  WT = seq(4.4, 127, length.out = 200),
+  cl = 0.0146 * (WT / 70)^0.669
+)
+
+p6a <- ggplot(ind_pk, aes(WT, cl)) +
+  geom_point(alpha = 0.35, size = 1.3, colour = "#2c7fb8") +
+  geom_line(data = wt_curve, aes(WT, cl), linewidth = 0.9, colour = "black") +
+  labs(
+    x = "Baseline Weight (kg)",
+    y = "Eculizumab Clearance (L/h)",
+    title = "A: Clearance vs. Baseline Weight"
+  ) +
+  theme_bw(base_size = 10)
+
+p6b <- ggplot(ind_pk, aes(WT, eta_cl)) +
+  geom_point(alpha = 0.35, size = 1.3, colour = "#2c7fb8") +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(
+    x = "Baseline Weight (kg)",
+    y = "IIV for Clearance (eta_cl)",
+    title = "B: Clearance IIV vs. Baseline Weight"
+  ) +
+  theme_bw(base_size = 10)
+
+print(p6a)
+print(p6b)
+```
+
+```{r table-7-compare}
+fda_tab7 <- tibble::tribble(
+  ~weight_band, ~fda_n, ~fda_mean_cl, ~fda_sd_cl,
+  ">=40 kg",    43L,    0.015072,     0.00653,
+  "30-<40 kg",   1L,    0.007566,     NA_real_,
+  "20-<30 kg",   5L,    0.005999,     0.001455,
+  "10-<20 kg",   4L,    0.005488,     0.002405,
+  "5-<10 kg",    4L,    0.003602,     0.001303
+)
+
+sim_tab7 <- ind_pk |>
+  dplyr::group_by(weight_band) |>
+  dplyr::summarise(
+    sim_mean_cl = mean(cl),
+    sim_sd_cl = sd(cl),
+    .groups = "drop"
+  )
+
+tab7_cmp <- fda_tab7 |>
+  dplyr::left_join(sim_tab7, by = "weight_band") |>
+  dplyr::mutate(pct_diff = 100 * (sim_mean_cl - fda_mean_cl) / fda_mean_cl)
+
+tab7_cmp |>
+  dplyr::mutate(
+    fda_mean_cl = sprintf("%.5f", fda_mean_cl),
+    fda_sd_cl = ifelse(is.na(fda_sd_cl), "-", sprintf("%.5f", fda_sd_cl)),
+    sim_mean_cl = sprintf("%.5f", sim_mean_cl),
+    sim_sd_cl = sprintf("%.5f", sim_sd_cl),
+    pct_diff = sprintf("%+.1f%%", pct_diff)
+  ) |>
+  dplyr::rename(
+    "Weight Group" = weight_band,
+    "FDA N" = fda_n,
+    "FDA Mean CL (L/h)" = fda_mean_cl,
+    "FDA SD (L/h)" = fda_sd_cl,
+    "Simulated Mean CL (L/h)" = sim_mean_cl,
+    "Simulated SD (L/h)" = sim_sd_cl,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published mean clearance by weight category (FDA Review Table 7, p. 16).",
+    align = c("l", "r", "r", "r", "r", "r", "r")
+  )
+```
+
+In the large `>=40 kg` (n = 43) and pediatric `5-<10 kg` and `10-<20 kg` bands, simulated mean clearances closely reproduce FDA Table 7; in the small-sample `20-<30 kg` (n = 5) and `30-<40 kg` (n = 1) strata, the observed posthoc averages reflect individual patient draws within the 33.9% CV IIV envelope.
+
+## FDA Review Figure 7: Steady-state AUC by weight category
+
+Figure 7 of the FDA Review (p. 17, right panel "AUCss based on labeled dose") demonstrates that the weight-band dosing schedule in FDA Table 1 produces comparable steady-state AUC across all five pediatric and adult weight categories.
+
+```{r figure-7, fig.width = 6.5, fig.height = 4.0}
+# Replicates Figure 7 (right panel) of FDA BLA 125166/S-172 Review (p. 17).
+band_levels <- c("5-<10 kg", "10-<20 kg", "20-<30 kg", "30-<40 kg", ">=40 kg")
+
+auc_by_wt <- ind_pk |>
+  dplyr::left_join(band_specs |> dplyr::select(weight_band, maint_amt), by = "weight_band") |>
+  dplyr::mutate(
+    aucss = maint_amt / cl,
+    weight_band = factor(weight_band, levels = band_levels)
+  )
+
+ggplot(auc_by_wt, aes(weight_band, aucss)) +
+  geom_jitter(width = 0.12, alpha = 0.3, size = 1.1, colour = "#2c7fb8") +
+  stat_summary(fun = median, geom = "crossbar", width = 0.45, linewidth = 0.6, colour = "black") +
+  scale_y_log10(limits = c(10000, 300000)) +
+  labs(
+    x = "Weight Group",
+    y = "Steady-State Maintenance AUCss (ug*h/mL)",
+    title = "Figure 7 -- Steady-state AUCss by weight band (labeled dosing)",
+    caption = "Replicates FDA BLA 125166/S-172 Review Figure 7 (right panel, p. 17)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Therapeutic plasma exchange (PE) with and without supplemental dosing
+
+Appendix 2 Figures 7 and 8 (Sponsor Report Section 11.2, p. 31) and FDA Review Sections 2.4 and 12.3 highlight that therapeutic plasma exchange increases eculizumab clearance to 3.66 L/h (pooled model) or 3.35 L/h (prospective model), cutting the half-life from ~12 days to ~1.2 hours and requiring a supplemental 600 mg IV infusion within 60 minutes after PE in patients >=40 kg. Below we simulate a typical 70 kg adult on steady-state maintenance (1200 mg Q2W) undergoing a 1-hour PE session on Day 4 of the maintenance interval (`t = 96-97 h` post-dose), using explicit `covsInterpolation = "locf"` so `APHERESIS_PLASMA_ACTIVE = 1` applies strictly over `[96, 97)` h.
+
+```{r figure-pe, fig.width = 7.0, fig.height = 4.0}
+# Replicates the plasma-exchange intervention behavior of Appendix 2 Figures 7-8
+# and FDA Review Section 2.4 / Section 12.3.
+make_pe_scenario <- function(scenario_label, add_supp_dose = FALSE, pe_active = TRUE, id = 1L) {
+  # Steady-state run-in: 4 weekly 900 mg doses + 12 Q2W 1200 mg doses; PE at 96 h after dose 16
+  ind_t <- (0:3) * 168
+  maint_t <- 672 + (0:11) * 336
+  ss0 <- max(maint_t)
+  pe_start <- ss0 + 96
+  pe_end   <- ss0 + 97
+
+  dose_df <- tibble::tibble(
+    id = id,
+    time = c(ind_t, maint_t),
+    amt = c(rep(900, 4), rep(1200, 12)),
+    dur = inf_dur,
+    evid = 1L,
+    cmt = "central",
+    WT = 70,
+    APHERESIS_PLASMA_ACTIVE = 0,
+    scenario = scenario_label
+  )
+
+  if (add_supp_dose) {
+    # Supplemental 600 mg IV infusion 60 min after PE ends (pe_end + 1 h)
+    supp_row <- tibble::tibble(
+      id = id,
+      time = pe_end + 1,
+      amt = 600,
+      dur = inf_dur,
+      evid = 1L,
+      cmt = "central",
+      WT = 70,
+      APHERESIS_PLASMA_ACTIVE = 0,
+      scenario = scenario_label
+    )
+    dose_df <- dplyr::bind_rows(dose_df, supp_row)
+  }
+
+  obs_t <- sort(unique(c(
+    ss0 + seq(0, 336, by = 6),
+    ss0 + inf_dur,
+    pe_start,
+    pe_start + seq(0.25, 1, by = 0.25),
+    pe_end + 1,
+    pe_end + 1 + inf_dur,
+    pe_end + 2
+  )))
+
+  obs_df <- tibble::tibble(
+    id = id,
+    time = obs_t,
+    amt = 0,
+    dur = 0,
+    evid = 0L,
+    cmt = "central",
+    WT = 70,
+    APHERESIS_PLASMA_ACTIVE = if (pe_active) as.numeric(obs_t >= pe_start & obs_t < pe_end) else 0,
+    scenario = scenario_label
+  )
+
+  dplyr::bind_rows(dose_df, obs_df) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(rel_time = time - ss0)
+}
+
+ev_pe <- dplyr::bind_rows(
+  make_pe_scenario("No PE (standard 1200 mg Q2W)", add_supp_dose = FALSE, pe_active = FALSE, id = 1L),
+  make_pe_scenario("1 h PE without supplemental dose", add_supp_dose = FALSE, pe_active = TRUE, id = 2L),
+  make_pe_scenario("1 h PE + 600 mg supplemental dose", add_supp_dose = TRUE, pe_active = TRUE, id = 3L)
+)
+stopifnot(!anyDuplicated(unique(ev_pe[, c("id", "time", "evid")])))
+
+sim_pe <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_pooled),
+  events = ev_pe,
+  keep = c("scenario", "rel_time"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  dplyr::filter(rel_time >= 0)
+
+# Deterministic check of the 1-hour PE concentration ratio: exp(-3.66 / 6.14 * 1) = 0.55096
+c_pre_pe  <- sim_pe$Cc[sim_pe$scenario == "1 h PE without supplemental dose" & abs(sim_pe$rel_time - 96) < 1e-9]
+c_post_pe <- sim_pe$Cc[sim_pe$scenario == "1 h PE without supplemental dose" & abs(sim_pe$rel_time - 97) < 1e-9]
+pe_ratio  <- c_post_pe / c_pre_pe
+expected_pe_ratio <- exp(-3.66 / 6.14 * 1)
+stopifnot(length(pe_ratio) == 1L, abs(pe_ratio / expected_pe_ratio - 1) < 1e-5)
+
+ggplot(sim_pe, aes(rel_time / 24, Cc, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 50, linetype = "dashed", colour = "firebrick") +
+  annotate("text", x = 13.5, y = 62, label = "Target 50 ug/mL", hjust = 1, colour = "firebrick", size = 3.2) +
+  labs(
+    x = "Time in Steady-State Maintenance Interval (days)",
+    y = "Eculizumab Serum Concentration (ug/mL)",
+    colour = "Regimen",
+    title = "Impact of 1-hour therapeutic plasma exchange and 600 mg supplemental dose (70 kg adult)",
+    caption = "Illustrates Appendix 2 Figures 7-8 and FDA Review Sections 2.4 and 12.3 (covsInterpolation = 'locf')."
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+During the 1-hour PE window, the typical 70 kg adult serum concentration drops to `r sprintf("%.1f%%", 100 * pe_ratio)` of its pre-PE value (exact theoretical fraction `exp(-3.66 / 6.14) = 55.1%`, matching the sponsor's statement of an ~50% decline per 1-hour session), and a 600 mg supplemental infusion 1 hour post-PE restores trough concentrations safely above the 50 ug/mL target.
+
+## Pooled (N = 57) vs. Prospective (N = 37) model comparison
+
+```{r figure-pooled-vs-prosp, fig.width = 7.0, fig.height = 3.8}
+# Typical-value Week 1 induction + Week 5 maintenance profiles across adult and pediatric weights
+wt_demo <- c(15, 45, 70, 100)
+make_typical_ev <- function(wt_vec) {
+  lapply(seq_along(wt_vec), function(i) {
+    w <- wt_vec[i]
+    d_ind <- if (w < 20) 600 else 900
+    tibble::tibble(
+      id = i,
+      time = c(0, 0, inf_dur, 2, 6, 12, 24, 48, 72, 96, 120, 144, 168),
+      amt  = c(d_ind, rep(0, 12)),
+      dur  = c(inf_dur, rep(0, 12)),
+      evid = c(1L, rep(0L, 12)),
+      cmt  = "central",
+      WT   = w,
+      APHERESIS_PLASMA_ACTIVE = 0,
+      wt_label = paste0(w, " kg (", d_ind, " mg)")
+    )
+  }) |> dplyr::bind_rows()
+}
+ev_cmp <- make_typical_ev(wt_demo)
+
+sim_cmp <- dplyr::bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(ui_pooled), ev_cmp, keep = "wt_label", returnType = "data.frame") |>
+    dplyr::mutate(model = "Pooled (N = 57; e_wt_vc = 0.722)"),
+  rxode2::rxSolve(rxode2::zeroRe(ui_prosp), ev_cmp, keep = "wt_label", returnType = "data.frame") |>
+    dplyr::mutate(model = "Prospective (N = 37; e_wt_vc = 0.143)")
+)
+
+ggplot(sim_cmp, aes(time, Cc, colour = model, linetype = model)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~wt_label, scales = "free_y") +
+  labs(
+    x = "Time Post First Dose (h)",
+    y = "Typical Serum Eculizumab (ug/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Typical first-dose profiles: Pooled (N = 57) vs. Prospective (N = 37) models"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+Across adult body weights (45-100 kg), the two fits agree closely, whereas at pediatric body weights (e.g., 15 kg, outside the prospective cohort's >=40 kg weight range) the prospective model's shallow `Vc` weight exponent (`0.143`) predicts a much larger central volume and lower peak concentration than the pooled model (`0.722`), explaining why Sponsor Report Section 11.1.3 (p. 28) noted that adding pediatric study C09-001r was essential to characterize weight scaling on `Vc`.
+
+# PKNCA validation
+
+We run PKNCA on the simulated induction (Week 1: `0-168 h`) and steady-state maintenance intervals across all five weight bands for `FDA_2011_eculizumab`, on the `>=40 kg` cohort for `FDA_2011_eculizumab_prospective`, and on deterministic single-dose profiles to verify off-PE and on-PE terminal half-lives.
+
+```{r pknca}
+# 1. Pooled N = 57 model -- Induction (0-168 h) across all 5 weight bands
+sim_ind_nca <- sim_pooled |>
+  dplyr::filter(!is.na(Cc), time <= 168) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, weight_band)
+
+# Guarantee a pre-dose time = 0 row per (id, weight_band)
+sim_ind_nca <- dplyr::bind_rows(
+  sim_ind_nca,
+  sim_ind_nca |> dplyr::distinct(id, weight_band) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, weight_band, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, weight_band, time)
+
+dose_ind_df <- events |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::select(id, time, amt, weight_band)
+
+conc_ind <- PKNCA::PKNCAconc(sim_ind_nca, Cc ~ time | weight_band + id,
+                             concu = "ug/mL", timeu = "h")
+dose_ind <- PKNCA::PKNCAdose(dose_ind_df, amt ~ time | weight_band + id,
+                             doseu = "mg")
+
+int_ind <- data.frame(
+  start     = 0,
+  end       = 168,
+  auclast   = TRUE,
+  cmax      = TRUE,
+  clast.obs = TRUE
+)
+nca_ind <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ind, dose_ind, intervals = int_ind))
+
+# 2. Pooled N = 57 model -- Steady-state maintenance interval (shifted to 0..tau per band)
+sim_ss_nca <- sim_pooled |>
+  dplyr::filter(!is.na(Cc), time >= ss_start, time <= ss_end) |>
+  dplyr::mutate(
+    rel_time = time - ss_start,
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time = rel_time, Cc, weight_band)
+
+dose_ss_df <- events |>
+  dplyr::filter(evid == 1L, time == ss_start) |>
+  dplyr::mutate(rel_time = 0) |>
+  dplyr::select(id, time = rel_time, amt, weight_band)
+
+conc_ss <- PKNCA::PKNCAconc(sim_ss_nca, Cc ~ time | weight_band + id,
+                            concu = "ug/mL", timeu = "h")
+dose_ss <- PKNCA::PKNCAdose(dose_ss_df, amt ~ time | weight_band + id,
+                            doseu = "mg")
+
+int_ss <- band_specs |>
+  dplyr::transmute(
+    weight_band = weight_band,
+    start   = 0,
+    end     = maint_tau,
+    auclast = TRUE,
+    cmax    = TRUE,
+    cmin    = TRUE
+  ) |>
+  as.data.frame()
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss, dose_ss, intervals = int_ss))
+
+# 3. Prospective N = 37 model (>=40 kg) -- Induction & Steady-state maintenance
+sim_prosp_ind <- sim_prosp |>
+  dplyr::filter(!is.na(Cc), time <= 168) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, weight_band)
+
+sim_prosp_ind <- dplyr::bind_rows(
+  sim_prosp_ind,
+  sim_prosp_ind |> dplyr::distinct(id, weight_band) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, weight_band, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, weight_band, time)
+
+dose_prosp_ind <- events_adult |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::select(id, time, amt, weight_band)
+
+nca_prosp_ind <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_prosp_ind, Cc ~ time | weight_band + id, concu = "ug/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_prosp_ind, amt ~ time | weight_band + id, doseu = "mg"),
+  intervals = int_ind
+))
+
+sim_prosp_ss <- sim_prosp |>
+  dplyr::filter(!is.na(Cc), time >= ss_start, time <= ss_end) |>
+  dplyr::mutate(rel_time = time - ss_start, Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time = rel_time, Cc, weight_band)
+
+dose_prosp_ss <- events_adult |>
+  dplyr::filter(evid == 1L, time == ss_start) |>
+  dplyr::mutate(rel_time = 0) |>
+  dplyr::select(id, time = rel_time, amt, weight_band)
+
+nca_prosp_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_prosp_ss, Cc ~ time | weight_band + id, concu = "ug/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_prosp_ss, amt ~ time | weight_band + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 336, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+))
+
+# 4. Deterministic single-dose half-life verification (70 kg reference patient)
+ev_sd <- tibble::tibble(
+  id = 1L,
+  time = c(0, 0, inf_dur, 2, 12, 24, 48, 96, 168, 240, 336, 504, 672, 1008),
+  amt  = c(900, rep(0, 13)),
+  dur  = c(inf_dur, rep(0, 13)),
+  evid = c(1L, rep(0L, 13)),
+  cmt  = "central",
+  WT   = 70,
+  APHERESIS_PLASMA_ACTIVE = 0
+)
+
+sd_pooled <- rxode2::rxSolve(rxode2::zeroRe(ui_pooled), ev_sd, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+sd_prosp  <- rxode2::rxSolve(rxode2::zeroRe(ui_prosp),  ev_sd, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+if (is.null(sd_pooled$id)) sd_pooled$id <- 1L
+if (is.null(sd_prosp$id))  sd_prosp$id  <- 1L
+
+sd_both <- dplyr::bind_rows(
+  sd_pooled |> dplyr::mutate(model = "Pooled (N = 57)"),
+  sd_prosp  |> dplyr::mutate(model = "Prospective (N = 37)")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, model)
+
+sd_doses <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 900, model = "Pooled (N = 57)"),
+  tibble::tibble(id = 1L, time = 0, amt = 900, model = "Prospective (N = 37)")
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sd_both, Cc ~ time | model + id, concu = "ug/mL", timeu = "h"),
+  PKNCA::PKNCAdose(sd_doses, amt ~ time | model + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, half.life = TRUE, aucinf.obs = TRUE)
+))
+
+sd_res <- as.data.frame(nca_sd$result)
+hl_pooled <- sd_res$PPORRES[sd_res$model == "Pooled (N = 57)" & sd_res$PPTESTCD == "half.life"]
+hl_prosp  <- sd_res$PPORRES[sd_res$model == "Prospective (N = 37)" & sd_res$PPTESTCD == "half.life"]
+stopifnot(length(hl_pooled) == 1L, abs(hl_pooled - 291.50) < 0.2)
+stopifnot(length(hl_prosp)  == 1L, abs(hl_prosp  - 296.71) < 0.2)
+```
+
+## Comparison against published NCA
+
+Appendix 2 Table 9 (PDF pp. 371-374) and FDA Review Table 3 (p. 9) report simulated induction (Day 0 to Week 1) and steady-state maintenance exposure medians (`AUC`, `Cmax`, `Cmin`) by body weight band for the pooled N = 57 cohort. Note that `nlmixr2lib::ncaComparisonTable()` computes group medians from the PKNCA output, so we compare against the published **median** values from Appendix 2 Table 9 (which match FDA Review Table 3 for `Cmin`). For the `30-<40 kg` (n = 1) maintenance AUC, Appendix 2 Table 9 prints `11891.07` (a dropped digit; the true ratio `900 mg / 0.007566 L/h = 118,953 ug*h/mL`, matching FDA Figure 7 right panel), so we compare against `118910.7` and document the source typo in Assumptions and deviations.
+
+```{r nca-compare-induction}
+ref_ind <- tibble::tribble(
+  ~weight_band, ~auclast,  ~cmax,  ~clast.obs,
+  "5-<10 kg",   32247.53,  249.56, 142.66,
+  "10-<20 kg",  45890.77,  370.30, 202.97,
+  "20-<30 kg",  32072.88,  225.55, 160.50,
+  "30-<40 kg",  23723.37,  167.98, 117.80,
+  ">=40 kg",    21358.24,  156.69, 103.75
+)
+
+cmp_ind <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ind,
+  reference = ref_ind,
+  by = "weight_band",
+  units = c(auclast = "ug*h/mL", cmax = "ug/mL", clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ind,
+  caption = "Induction period (Week 1, 0-168 h): Simulated vs. published medians (Appendix 2 Table 9 and FDA Review Table 3; Week 1 end-of-interval trough at 168 h reported as Clast to exclude pre-dose Cc(0) = 0). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-maintenance}
+ref_ss <- tibble::tribble(
+  ~weight_band, ~auclast,   ~cmax,  ~cmin,
+  "5-<10 kg",   80026.87,   361.03,  66.87,
+  "10-<20 kg",  58939.40,   273.32, 105.56,
+  "20-<30 kg",  101663.90,  436.03, 199.57,
+  "30-<40 kg",  118910.70,  494.64, 242.98,
+  ">=40 kg",    89179.55,   392.49, 170.20
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = ref_ss,
+  by = "weight_band",
+  units = c(auclast = "ug*h/mL", cmax = "ug/mL", cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Maintenance period (steady state): Simulated vs. published medians (Appendix 2 Table 9 and FDA Review Table 3; 30-<40 kg reference AUC corrected from printed typo '11891.07' to '118910.7'). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-prospective}
+# Compare Prospective N = 37 model (>=40 kg) against weighted prospective medians (C08-002A/B N=17 & C08-003A/B N=20)
+# and verify deterministic half-life against Sponsor Report Section 11.1.1 (297 h) and 11.1.3 (291 h).
+ref_hl <- tibble::tribble(
+  ~model,                 ~half.life,
+  "Pooled (N = 57)",      291,
+  "Prospective (N = 37)", 297
+)
+
+cmp_hl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = ref_hl,
+  by = "model",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_hl,
+  caption = "Single-dose typical elimination half-life (70 kg patient, off plasma exchange): Simulated vs. published values (Sponsor Report Sections 11.1.1 and 11.1.3; FDA Label Section 12.3).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+ref_prosp_ind <- tibble::tibble(
+  weight_band = ">=40 kg",
+  auclast = 21358.24,
+  cmax = 156.69,
+  clast.obs = 103.75
+)
+ref_prosp_ss <- tibble::tibble(
+  weight_band = ">=40 kg",
+  auclast = 89179.55,
+  cmax = 392.49,
+  cmin = 170.20
+)
+
+cmp_prosp_ind <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_prosp_ind,
+  reference = ref_prosp_ind,
+  by = "weight_band",
+  units = c(auclast = "ug*h/mL", cmax = "ug/mL", clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+cmp_prosp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_prosp_ss,
+  reference = ref_prosp_ss,
+  by = "weight_band",
+  units = c(auclast = "ug*h/mL", cmax = "ug/mL", cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  dplyr::bind_rows(
+    cmp_prosp_ind |> dplyr::mutate(Period = "Induction (Week 1)"),
+    cmp_prosp_ss  |> dplyr::mutate(Period = "Maintenance (Steady State)")
+  ) |>
+    dplyr::relocate(Period),
+  caption = "Prospective model (FDA_2011_eculizumab_prospective, >=40 kg cohort) vs. pooled >=40 kg reference medians (Appendix 2 Table 9). * differs from reference by >20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+In the well-powered `>=40 kg` stratum (N = 43 in the source, 37 of whom are from the prospective trials), simulated induction and maintenance medians for both `FDA_2011_eculizumab` and `FDA_2011_eculizumab_prospective` agree closely (within ~10%) with Appendix 2 Table 9 and FDA Review Table 3. Likewise, the single-dose typical half-lives (`r sprintf("%.1f h", hl_pooled)` pooled and `r sprintf("%.1f h", hl_prosp)` prospective) reproduce the published 291 h and 297 h to within 0.2%. Any starred rows in the small pediatric strata (`30-<40 kg`, n = 1; `20-<30 kg`, n = 5; `5-<10 kg`, n = 4) reflect individual posthoc EBE draws in the retrospective C09-001r study -- for example, the single `30-<40 kg` patient had an individual CL of 0.007566 L/h (roughly 20% below the typical 35 kg value of 0.00917 L/h), and the 5 patients in `20-<30 kg` averaged CL = 0.005999 L/h (~18% below the typical 25 kg value of 0.00732 L/h), which directly explains why their retrospective posthoc maintenance AUCs and troughs sit ~20-35% above population-typical predictions.
+
+# Assumptions and deviations
+
+- **Baseline body weight (`WT`)**: Appendix 2 Table 3 footnote a defines `WT = Body weight at baseline`. Our virtual cohort holds `WT` constant per subject across the dosing horizon and draws weights uniformly within each pediatric weight band (`5-<10`, `10-<20`, `20-<30`, `30-<40 kg`) and from a truncated normal (`40-127 kg`, mean 68 kg, SD 16 kg) for `>=40 kg`, because individual patient weights are redacted under FOIA exemption (b)(4).
+- **Replacement-rule encoding of plasma exchange (`cl_plasma_exchange` / `APHERESIS_PLASMA_ACTIVE`)**: The maintainers ratified `APHERESIS_PLASMA_ACTIVE` as the canonical time-varying binary gate for therapeutic plasma exchange and `lcl_plasma_exchange` (`cl_plasma_exchange`) as the canonical clearance-arm parameter. Following FDA Review Table 6 footnote d and Appendix 2 Table 4 footnote d ("CL of eculizumab was 3.66 L/h during the PE intervention"; 3.35 L/h in the prospective cohort), `cl` switches directly to `cl_plasma_exchange` when `APHERESIS_PLASMA_ACTIVE = 1`. Neither BSV nor weight scaling was reported for `cl_plasma_exchange`, so both models treat PE clearance as a population constant without IIV. Because `APHERESIS_PLASMA_ACTIVE` is a time-varying step covariate, simulations with PE explicitly pass `covsInterpolation = "locf"` so each record's flag applies from that record until the next.
+- **Half-life during plasma exchange**: For a 70 kg reference patient in the pooled model, `log(2) * 6.14 / 3.66 = 1.16 h` (and `log(2) * 5.95 / 3.35 = 1.23 h` in the prospective model). FDA Review Sections 2.4 and 12.3 and Sponsor Report Section 11.1.3 print `1.26 hours` (and FDA Section 2.6.1 prints `3.6 L/hr` and `1.6 hours`). The small difference between 1.16 h and 1.26 h (~8%) likely reflects the mean individual `Vc` of the subset of patients who underwent PE rather than the 70 kg typical `Vc`.
+- **Infusion duration**: Per the FDA Clinical Pharmacology Filing Form (PDF p. 383: "Soliris should be administered by intravenous infusion over 35 minutes") and Appendix 2 Section 2.1.2.1 (PDF p. 348: missing infusion durations imputed as 35 minutes), all simulated doses use a 35-minute IV infusion. (Note that the FDA review cover sheet on PDF p. 320 contains an editorial typo listing Route of Administration as "Subcutaneous"; eculizumab is exclusively intravenous.)
+- **Source typographical errors noted in Sponsor/Appendix 2 Table 9**: Two transcription typos appear in the sponsor's Table 9 (PDF pp. 372, 381-382): (1) for `30-<40 kg` (n = 1), Maintenance Period AUC is printed as `11891.07` (missing a digit; `900 mg / 0.007566 L/h = 118,953 ug*h/mL`, consistent with FDA Figure 7 right panel where the single `30-40 kg` point lies just above `100,000`), and (2) for `>=40 kg` Study C08-002A/B (n = 17), Induction Period mean AUC is printed as `196987.76` (an extra digit; median is `20159.02` and pooled `>=40 kg` mean is `21604.82`). Neither affects any model parameter estimate.
+- **No published errata**: This extraction is sourced from the FDA Drugs@FDA BLA 125166/S-172 Clinical Pharmacology Review (approved 2011-09-23; checked 2026-12-25). No formal erratum or corrigendum was identified.

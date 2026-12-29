@@ -47,11 +47,35 @@ concurrency:
 env:
   # Number of runner jobs the article render fans out over. Keep the matrix
   # below in sync -- GitHub cannot compute a matrix from an expression here.
-  # Six since 2026-09: at ~2,300 articles each of four shards took 100-115
-  # min; per-shard setup is ~2 min, so rendering time falls almost in
-  # proportion. The assemble job (~30-40 min) is the floor more shards cannot
-  # lower.
-  PKGDOWN_SHARDS: "6"
+  #
+  # Sixteen since 2026-12, from six: at 5,209 articles the six shards ran
+  # 104-187 min, and the slowest two were over the 2 h the maintainer wants
+  # this phase to stay inside.
+  #
+  # The 104-vs-187 spread is NOT the article assignment, and no rebalancing
+  # fixes it. Per-article times read out of run 52104914721's logs sum to
+  # 382-695 min per shard, but dividing each shard's sum by that shard's own
+  # speed factor (below) gives 22,185-24,573 s of work -- equal within +-5%,
+  # so the interleaved slice already balances. The spread is the runners: the
+  # SAME articles, re-rendered on a different shard in a later run, take 0.64x
+  # to 1.76x as long (median over the 90-124 articles each shard pair shares
+  # between runs 51779026023 and 52104914721), and the factor is flat across
+  # the whole distribution -- a shard's p10 is inflated by the same 1.8x as its
+  # p99, which article mix cannot do. GitHub's hosted pool simply hands out
+  # runners that differ by up to 1.8x in single-thread speed. That cannot be
+  # balanced away by any assignment, static or dynamic; it can only be made to
+  # matter less by cutting the work each shard carries.
+  #
+  # So: every shard renders 4-wide (detectCores() = 4, measured 3.8x
+  # effective), the whole set is ~139,800 runner-seconds of work, and the
+  # slowest shard costs that over N, times its runner factor. At N=16 the
+  # worst draw seen (1.81x) gives ~70 min of rendering plus ~4 min of
+  # per-shard setup -- target: under 90 min even on a bad runner, with room
+  # for the article count to keep growing. Going further is bounded by the
+  # assemble job (~30-40 min), which more shards cannot lower, and by the
+  # setup each shard repeats; at 16 that setup is 64 min of runner time against
+  # ~860 min of rendering, 7%, so it is not yet what dominates.
+  PKGDOWN_SHARDS: "16"
 
 jobs:
   render:
@@ -77,8 +101,9 @@ jobs:
       # on the following CI round -- painful on a repo that merges vignettes
       # in large batches.
       fail-fast: false
+      # Must match PKGDOWN_SHARDS above, 1..N.
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       # Parallel article rendering knob, consumed by

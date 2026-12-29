@@ -1,0 +1,38 @@
+names:
+- e0_glucose_fourier_cos1
+- e0_glucose_fourier_sin1
+- e0_glucose_fourier_cos2
+- e0_glucose_fourier_sin2
+type: paper-named-param
+role: 'Signed coefficients of a truncated Fourier series that describes the drug-free
+  time course of a glucose PD baseline: `e0(t) = a0 + cos1 * cos(2*pi*t/P) + sin1
+  * sin(2*pi*t/P) + cos2 * cos(4*pi*t/P) + sin2 * sin(4*pi*t/P)`, with `P` the period
+  `e0_glucose_fourier_period` and the constant term `a0` carried by the canonical
+  `le0` / `e0`. The `cos<k>` / `sin<k>` token names the basis function the coefficient
+  multiplies and `k` the harmonic, so a higher-order series continues as `e0_glucose_fourier_cos3`,
+  `e0_glucose_fourier_sin3`, ... without a new entry. Units are those of the baseline
+  (mmol/L for glucose). The coefficients are on the bare linear scale, never log-transformed,
+  because they take either sign; their between-subject variability is additive (`etae0_glucose_fourier_cos1`,
+  ...), for the same reason the register records for `iplac`.'
+source_aliases:
+- alias: A1
+  note: '`A1`, `B1`, `A2`, `B2` -- Rambiritch 2016 Equation 4 and Table 3 notation,
+    with `A` the cosine and `B` the sine coefficients.'
+  from: bullet
+example_models:
+- Rambiritch_2016_glibenclamide_dose_glucoseprofile.R
+- Rambiritch_2016_glibenclamide_cpss_glucoseprofile.R
+notes: 'The method is the Fourier-analysis algorithm for biorhythmic baselines of
+  Krzyzanski, Chakraborty and Jusko (Chronobiol Int 2000;17:77-93). Distinct from
+  the cosinor-shaped circadian families `lamp` / `ltacro` / `lfcirc` (one harmonic,
+  a positive amplitude plus an acrophase or frequency) and `cl_circ_famp_day` / `cl_circ_famp_night`
+  (fractional amplitude with a fixed day / night phase): a two-harmonic series can
+  be rewritten in amplitude / phase form, but an additive random effect on each signed
+  coefficient -- in Rambiritch 2016 one variance shared by all four -- does not map
+  onto a multiplicative amplitude and a phase, so rewriting would change the random-effects
+  model. The stem names both the baseline parameter the series modulates (`e0`) and
+  the analyte (`glucose`); a Fourier baseline on another endpoint takes the same shape
+  with its own analyte token (e.g. `e0_cortisol_fourier_cos1`). Ratified by the maintainers
+  on 2026-09-21 with the Rambiritch 2016 glibenclamide PK/PD extraction.'
+gloss: canonical Fourier-series coefficients of a biorhythmic glucose PD baseline
+section: Paper-named mechanistic parameters

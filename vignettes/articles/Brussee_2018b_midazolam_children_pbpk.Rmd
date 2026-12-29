@@ -69,10 +69,10 @@ evaluated inside `model()`.
 |-----------|-------|-----------------|
 | `lka` | 4.16 1/h (fixed) | Table I `K_a`; Model Development ("could not be estimated, and was therefore fixed at 4.16 h-1") |
 | `fa` | 1 (fixed) | Table I `F_a`; eq. 7 |
-| `lcl_int_h` | 527.0 L/h at 16 kg | Table II `CL_H,int,16kg` (RSE 7%) |
-| `e_wt_cl_int_h` | 0.472 | Table II `k1` (RSE 16%) |
-| `lcl_int_g` | 5.08 L/h at 16 kg | Table II `CL_G,int,16kg` (RSE 10%) |
-| `e_wt_cl_int_g` | 0.807 | Table II `k2` (RSE 10%) |
+| `lclint_hepatic` | 527.0 L/h at 16 kg | Table II `CL_H,int,16kg` (RSE 7%) |
+| `e_wt_clint_hepatic` | 0.472 | Table II `k1` (RSE 16%) |
+| `lclint_gut` | 5.08 L/h at 16 kg | Table II `CL_G,int,16kg` (RSE 10%) |
+| `e_wt_clint_gut` | 0.807 | Table II `k2` (RSE 10%) |
 | `lvc` | 20.4 L at 76 kg (fixed) | Table II `V_c,76kg` (from Frechen 2013) |
 | `lvp` | 55.2 L at 76 kg (fixed) | Table II `V_p1,76kg` |
 | `lvp2` | 79.1 L at 76 kg (fixed) | Table II `V_p2,76kg` |
@@ -80,17 +80,17 @@ evaluated inside `model()`.
 | `lq` | 14.9 L/h at 16 kg | Table II `Q_cp1` (RSE 19%) |
 | `e_wt_q` | 0.92 | Table II `k4` (RSE 21%) |
 | `lq2` | 7.5 L/h | Table II `Q_cp2` (RSE 10%); no covariate identified |
-| `f_m` | 1 (fixed) | Table II `f_M`; Structural Model ("assumed 100%") |
-| `lcl_int_h_1ohm` | 235.0 L/h at 16 kg | Table II `CL_H,int,M,16kg` (RSE 6%) |
-| `e_wt_cl_int_h_1ohm` | 0.651 | Table II `k5` (RSE 9%) |
+| `fm` | 1 (fixed) | Table II `f_M`; Structural Model ("assumed 100%") |
+| `lclint_hepatic_1ohm` | 235.0 L/h at 16 kg | Table II `CL_H,int,M,16kg` (RSE 6%) |
+| `e_wt_clint_hepatic_1ohm` | 0.651 | Table II `k5` (RSE 9%) |
 | `ratio_cl_int_g_1ohm` | 18.4 | Table II `k6` (RSE 12%); `CL_G,int,M,i = k6 * CL_G,int,i` |
 | `lvc_1ohm` | 65.7 L at 76 kg (fixed) | Table II `V_M,76kg` |
 | `e_wt_vc_1ohm` | 1 (fixed) | Table II `k7` |
-| `etalcl_int_h` | 0.25 (variance) | Table II `omega^2 CL_H,int` (RSE 13%, shrinkage 25%) |
-| `etalcl_int_g` | 1.20 (variance) | Table II `omega^2 CL_G,int` (RSE 13%, shrinkage 13%) |
+| `etalclint_hepatic` | 0.25 (variance) | Table II `omega^2 CL_H,int` (RSE 13%, shrinkage 25%) |
+| `etalclint_gut` | 1.20 (variance) | Table II `omega^2 CL_G,int` (RSE 13%, shrinkage 13%) |
 | `etalq` | 1.05 (variance) | Table II `omega^2 Q_cp1` (RSE 35%, shrinkage 42%) |
 | `etalq2` | 1.06 (variance) | Table II `omega^2 Q_cp2` (RSE 31%, shrinkage 46%) |
-| `etalcl_int_h_1ohm` | 0.13 (variance) | Table II `omega^2 CL_H,int,M` (RSE 18%, shrinkage 31%) |
+| `etalclint_hepatic_1ohm` | 0.13 (variance) | Table II `omega^2 CL_H,int,M` (RSE 18%, shrinkage 31%) |
 | `propSd` | sqrt(0.166) | Table II proportional error variance, midazolam (RSE 8%) |
 | `addSd` | sqrt(0.001) (fixed) | Table II additive error variance, midazolam, nmol/L |
 | `propSd_1ohm` | sqrt(0.292) | Table II proportional error variance, 1-OH-midazolam (RSE 11%) |
@@ -329,13 +329,13 @@ table2 <- tibble::tibble(
     "CL_H,int,M (L/h)", "V_c (L)", "V_p1 (L)", "V_p2 (L)", "V_M (L)"
   ),
   `Model, 16 kg` = c(
-    ref16$cl_int_h, ref16$cl_int_g, ref16$q_cp1, ref16$q_cp2,
-    ref16$cl_int_h_1ohm, ref16$vc, ref16$vp1, ref16$vp2, ref16$vc_1ohm
+    ref16$clint_hepatic, ref16$clint_gut, ref16$q_cp1, ref16$q_cp2,
+    ref16$clint_hepatic_1ohm, ref16$vc, ref16$vp1, ref16$vp2, ref16$vc_1ohm
   ),
   `Table II, 16 kg` = c(527.0, 5.08, 14.9, 7.5, 235.0, 20.4 * 16 / 76, 55.2 * 16 / 76, 79.1 * 16 / 76, 65.7 * 16 / 76),
   `Model, 70 kg` = c(
-    ref70$cl_int_h, ref70$cl_int_g, ref70$q_cp1, ref70$q_cp2,
-    ref70$cl_int_h_1ohm, ref70$vc, ref70$vp1, ref70$vp2, ref70$vc_1ohm
+    ref70$clint_hepatic, ref70$clint_gut, ref70$q_cp1, ref70$q_cp2,
+    ref70$clint_hepatic_1ohm, ref70$vc, ref70$vp1, ref70$vp2, ref70$vc_1ohm
   ),
   `Table II, 70 kg` = c(1057, 16.7, 57.9, 7.5, 614.2, 18.8, 50.8, 72.9, 60.5)
 )
@@ -358,7 +358,7 @@ the intrinsic gut wall clearance for a typical 16 kg individual.
 
 ```{r ratio-105}
 cat(sprintf("CL_H,int / CL_G,int at 16 kg = %.1f (paper: around 105)\n",
-            ref16$cl_int_h / ref16$cl_int_g))
+            ref16$clint_hepatic / ref16$clint_gut))
 ```
 
 # Replicate published figures
@@ -371,11 +371,11 @@ clearance against body weight, with the adult literature values of 26.7 L/h and
 
 ```{r figure-2a, fig.cap = "Replicates Figure 2a of Brussee 2018: whole-organ intrinsic clearance versus body weight. Symbols are individual predictions, lines population predictions; dashed lines are the adult literature values."}
 pop_2a <- typical_subject |>
-  dplyr::select(WT, `Gut wall` = cl_int_g, Liver = cl_int_h) |>
+  dplyr::select(WT, `Gut wall` = clint_gut, Liver = clint_hepatic) |>
   tidyr::pivot_longer(-WT, names_to = "Organ", values_to = "clint")
 
 per_subject |>
-  dplyr::select(WT, `Gut wall` = cl_int_g, Liver = cl_int_h) |>
+  dplyr::select(WT, `Gut wall` = clint_gut, Liver = clint_hepatic) |>
   tidyr::pivot_longer(-WT, names_to = "Organ", values_to = "clint") |>
   ggplot2::ggplot(ggplot2::aes(WT, clint, colour = Organ, shape = Organ)) +
   ggplot2::geom_point(alpha = 0.5) +
@@ -404,8 +404,8 @@ per_g <- function(df) {
   df |>
     dplyr::transmute(
       AGE,
-      `Gut wall` = cl_int_g / (v_gut * ORGAN_DENSITY),
-      Liver = cl_int_h / (v_liv * ORGAN_DENSITY)
+      `Gut wall` = clint_gut / (v_gut * ORGAN_DENSITY),
+      Liver = clint_hepatic / (v_liv * ORGAN_DENSITY)
     ) |>
     tidyr::pivot_longer(-AGE, names_to = "Organ", values_to = "clint_per_g")
 }
@@ -442,8 +442,8 @@ essentially flat once the 1-2 year band is excluded, as the paper qualifies.
 trend <- typical_subject |>
   dplyr::transmute(
     AGE,
-    gut_per_g = cl_int_g / (v_gut * ORGAN_DENSITY),
-    liv_per_g = cl_int_h / (v_liv * ORGAN_DENSITY)
+    gut_per_g = clint_gut / (v_gut * ORGAN_DENSITY),
+    liv_per_g = clint_hepatic / (v_liv * ORGAN_DENSITY)
   )
 rho_liver <- cor(trend$AGE, trend$liv_per_g, method = "spearman")
 rho_gut <- cor(trend$AGE, trend$gut_per_g, method = "spearman")
@@ -647,7 +647,7 @@ comparison <- tibble::tribble(
   "Median total bioavailability Ftotal", 0.208, median(per_subject$ftotal),
   "Mean total bioavailability Ftotal", 0.227, mean(per_subject$ftotal),
   "SD of total bioavailability Ftotal", 0.124, sd(per_subject$ftotal),
-  "CL_H,int / CL_G,int at 16 kg", 105, ref16$cl_int_h / ref16$cl_int_g
+  "CL_H,int / CL_G,int at 16 kg", 105, ref16$clint_hepatic / ref16$clint_gut
 ) |>
   dplyr::mutate(`% diff` = 100 * (Simulated / Reference - 1))
 

@@ -11,6 +11,7 @@ Zhang_2023_brazikumab_crp <- function() {
   # silently introduced. Candidate for promotion to a canonical sibling of
   # `das28` in a future naming audit.
   paper_specific_compartments <- c("cdai")
+  paper_specific_parameters <- c("lthalfrec")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

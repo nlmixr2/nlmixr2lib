@@ -92,15 +92,15 @@ between-mouse variances are `omega^2 = log(1 + CV^2)` from the same row.
 |-------------------|-------|-----------------|
 | Model 1 `ltlag` (`t_tot`) | log(5.4 h) | Table 2, Mean row |
 | Model 1 `ld1` (`t_in`) | log(12 h) | Table 2, Mean row |
-| Model 1 `lkfec` (`k_e`) | log(0.41 1/h) | Table 2, Mean row |
+| Model 1 `lkfeces` (`k_e`) | log(0.41 1/h) | Table 2, Mean row |
 | Model 1 `lv_cecum` (`A`) | log(0.31 g) | Table 2, Mean row |
-| Model 1 `etaltlag`, `etald1`, `etalkfec`, `etalv_cecum` | 0.2559, 0.3708, 0.2073, 0.3524 | Table 2, CV 54 / 67 / 48 / 65 % |
+| Model 1 `etaltlag`, `etald1`, `etalkfeces`, `etalv_cecum` | 0.2559, 0.3708, 0.2073, 0.3524 | Table 2, CV 54 / 67 / 48 / 65 % |
 | Model 1 `addSd_Ccecum` | 0.21 mg/g | Table S2, Model1 RMSE, column 'All' |
 | Model 2 `ltlag` (`t_tot`) | log(6.7 h) | Table S1, Mean row |
 | Model 2 `lkst` (`k_a`) | log(0.32 1/h) | Table S1, Mean row |
-| Model 2 `lkfec` (`k_e`) | log(0.36 1/h) | Table S1, Mean row |
+| Model 2 `lkfeces` (`k_e`) | log(0.36 1/h) | Table S1, Mean row |
 | Model 2 `lv_cecum` (`A`) | log(0.40 g) | Table S1, Mean row |
-| Model 2 `etaltlag`, `etalkst`, `etalkfec`, `etalv_cecum` | 0.1919, 0.2476, 0.2813, 0.6033 | Table S1, CV 46 / 53 / 57 / 91 % |
+| Model 2 `etaltlag`, `etalkst`, `etalkfeces`, `etalv_cecum` | 0.1919, 0.2476, 0.2813, 0.6033 | Table S1, CV 46 / 53 / 57 / 91 % |
 | Model 2 `addSd_Ccecum` | 0.60 mg/g | Table S2, Model2 RMSE, column 'All' |
 | Model 1 `d/dt(cecum)`, `dur(cecum)` | n/a | Methods Eq. 2-3 |
 | Model 2 `d/dt(stomach)`, `d/dt(cecum)` | n/a | Supplementary Information section 2 |
@@ -208,14 +208,14 @@ p1 <- mice |>
   transmute(
     id,
     ltlag = log(t_tot), ld1 = log(t_in),
-    lkfec = log(k_e), lv_cecum = log(A)
+    lkfeces = log(k_e), lv_cecum = log(A)
   )
 p2 <- mice |>
   left_join(par_m2, by = "mouse") |>
   transmute(
     id,
     ltlag = log(t_tot), lkst = log(k_a),
-    lkfec = log(k_e), lv_cecum = log(A)
+    lkfeces = log(k_e), lv_cecum = log(A)
   )
 
 sim1 <- rxode2::rxSolve(

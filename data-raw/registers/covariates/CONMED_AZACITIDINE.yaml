@@ -1,0 +1,23 @@
+names:
+- CONMED_AZACITIDINE
+type: binary
+scope: general
+units: (binary)
+description: '1 = azacitidine is being administered at that time, 0 = not. In the
+  founding model it is TIME-VARYING: a 0/1 on/off flag that is 1 on the days azacitidine
+  is dosed (days 1-7 of each 28-day cycle) and 0 on the remaining days, standing in
+  for azacitidine exposure when no azacitidine PK is modelled.'
+reference_category: 0 (no azacitidine at that time).
+source_aliases:
+- alias: REAZA
+  note: '`REAZA` -- Thakre 2025 control-stream column; same orientation, no value
+    transformation.'
+  from: bullet
+example_models: Thakre_2025_venetoclax.R
+notes: Spelled out to avoid `CONMED_AZA`, which is azathioprine. Member of the `CONMED_<INN>`
+  family; the hypomethylating-agent sibling of `CONMED_DECITABINE`. Document per model
+  whether the flag is time-varying (on dosing days only) or a per-subject treatment-arm
+  indicator.
+gloss: canonical for concomitant azacitidine (hypomethylating agent) administration
+  indicator
+section: Concomitant / prior medication

@@ -58,20 +58,20 @@ comments in `inst/modeldb/specificDrugs/Lu_2014_sglt_qsp.R`):
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lvctx`              | `log(0.216)` L | Lu 2014 Table 2 (Thelwall et al. 2011) |
-| `fvptc`              | `0.3` | Lu 2014 Table 2 (Moller and Skriver 1985) |
-| `fvpctc`             | `0.7` | Lu 2014 Table 2 (assumed) |
-| `lvx`                | `log(0.2)` L | Lu 2014 Table 2 (Brown et al. 2011) |
+| `lv_renal_cortex`              | `log(0.216)` L | Lu 2014 Table 2 (Thelwall et al. 2011) |
+| `fvol_proximal_tubule`              | `0.3` | Lu 2014 Table 2 (Moller and Skriver 1985) |
+| `fvol_proximal_convoluted_tubule`             | `0.7` | Lu 2014 Table 2 (assumed) |
+| `lv_bladder`                | `log(0.2)` L | Lu 2014 Table 2 (Brown et al. 2011) |
 | `lgfr`               | `log(6.65)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
 | `lkx`                | `log(0.83)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
 | `lvmax1`             | `log(20.0)` mmol/h | Lu 2014 Table 2 calibrated |
 | `lvmax2`             | `log(93.5)` mmol/h | Lu 2014 Table 2 calibrated (healthy) |
 | `e_t2dm_vmax2`       | `0.176` | Lu 2014 Table 2: Vmax2 = 110 vs 93.5 mmol/h |
 | `lkm1`               | `log(0.5)` mmol/L | Lu 2014 Table 2 calibrated |
-| `lkm2`               | `log(4.0)` mmol/L | Lu 2014 Table 2 calibrated |
+| `lkm_sglt2`               | `log(4.0)` mmol/L | Lu 2014 Table 2 calibrated |
 | `lki1`               | `log(400)` nmol/L | Lu 2014 Table 3 (dapagliflozin, Hummel et al. 2011) |
 | `lki2`               | `log(0.3)` nmol/L | Lu 2014 Table 3 (dapagliflozin, calibrated; Hummel et al. 2011 starting point 6 nM) |
-| `lfup`               | `log(0.07)` | Lu 2014 Table 3 (dapagliflozin) |
+| `lfu`               | `log(0.07)` | Lu 2014 Table 3 (dapagliflozin) |
 | `kpc1`-`kps3`        | `0.926*GFR` -> `0.333*GFR` decrement `0.074*GFR` | Lu 2014 Table 2 (Koeppen and Stanton 2013) |
 | Filtration of glucose into PCT1 | `gfr * GLU` (mmol/h) | Lu 2014 Methods 'Model Structure' |
 | Filtration of unbound drug into PCT1 | `gfr * fup * CINH` (nmol/h) | Lu 2014 Methods 'Model Structure' |
@@ -79,8 +79,8 @@ comments in `inst/modeldb/specificDrugs/Lu_2014_sglt_qsp.R`):
 | Bladder voiding into urine compartment | `kx * Cglu_bladder` | Lu 2014 Figure 1 (UB to UGE arrow) |
 
 Canagliflozin defaults are documented in the `lki1`, `lki2`, and
-`lfup` labels in the model file (`lki1` = 200 nmol/L, `lki2` =
-0.6 nmol/L, `lfup` = 0.01); to simulate canagliflozin instead of
+`lfu` labels in the model file (`lki1` = 200 nmol/L, `lki2` =
+0.6 nmol/L, `lfu` = 0.01); to simulate canagliflozin instead of
 dapagliflozin, edit the model file's `ini()` block or override the
 parameters at simulation time.
 
@@ -358,10 +358,10 @@ ggplot(fig6a, aes(loss_of_function_pct, daily_uge_g)) +
   `e_t2dm_vmax2`. All other SGLT-kinetics parameters (Vmax1, Km1,
   Km2, Ki1, Ki2) are held common between DIS_DIAB and healthy per Lu
   2014 Methods.
-* **Dapagliflozin defaults in `ini()`.** `lki1`, `lki2`, and `lfup`
+* **Dapagliflozin defaults in `ini()`.** `lki1`, `lki2`, and `lfu`
   default to the dapagliflozin values from Lu 2014 Table 3. To
   simulate canagliflozin, override the parameters at simulation time
-  (`lki1 = log(200)`, `lki2 = log(0.6)`, `lfup = log(0.01)`) or edit
+  (`lki1 = log(200)`, `lki2 = log(0.6)`, `lfu = log(0.01)`) or edit
   the model file. The canagliflozin values are noted in the labels
   of the relevant parameters in the model file.
 * **No fitted IIV or residual error.** The Lu 2014 publication does

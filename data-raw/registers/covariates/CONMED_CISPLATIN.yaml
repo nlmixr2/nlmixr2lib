@@ -1,0 +1,19 @@
+names:
+- CONMED_CISPLATIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject received cisplatin together with the modelled drug during
+  the modelled treatment period, 0 = no concomitant cisplatin. A per-INN member of
+  the `CONMED_*` family, used when a source paper resolves cisplatin as its own co-administration
+  stratum rather than pooling it into a generic platinum ([[CONMED_PLATIN]]) indicator.
+reference_category: 0 (no concomitant cisplatin). In `Arshad_2020_fluorouracil.R`
+  the zero level is 5-FU monotherapy given with radiotherapy (colorectal and anal
+  cancer); the one level is 5-FU plus cisplatin 20 mg/m^2/day for 5 days (oesophageal
+  cancer), so the indicator is confounded with tumour site in that dataset.
+example_models: Arshad_2020_fluorouracil.R
+notes: '**Carries no dose information** -- a model that needs the cisplatin dose or
+  exposure takes it through a separate column. Distinct from [[CONMED_PLATIN]], which
+  pools any platinum agent, and from [[CONMED_CARBOPLATIN]].'
+gloss: canonical for concomitant cisplatin coadministration indicator
+section: Concomitant / prior medication

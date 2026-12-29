@@ -1,0 +1,27 @@
+names:
+- DIS_HOFH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with homozygous familial hypercholesterolemia (HoFH), 0 =
+  non-HoFH subject (typically healthy volunteer or another reference cohort pooled
+  in the source analysis). Time-fixed per subject.
+reference_category: 0 (non-HoFH subject; the complement group is paper-defined --
+  for Pu 2021 the reference is the pooled healthy-volunteer cohort).
+source_aliases:
+- alias: DISTYPN
+  note: '`DISTYPN` -- used in `Pu_2021_evinacumab.R` (Pu 2021 NM-TRAN $INPUT column
+    for HoFH-vs-HV disease type, 1 = HoFH).'
+  from: bullet
+example_models:
+- Pu_2021_evinacumab.R
+- Bihorel_2025_evinacumab.R
+- Yan_2023_tafolecimab.R
+notes: 'Used when a population PK model pools HoFH patients with healthy volunteers
+  (or another non-HoFH cohort) and HoFH disease status is retained as a covariate.
+  Distinct from a heterozygous-FH (HeFH) indicator because HoFH patients have markedly
+  higher baseline LDL-C (untreated levels often > 500 mg/dL) and a more pronounced
+  response to LDLR-independent therapies. Scope: specific because the reference category
+  is paper-defined.'
+gloss: canonical for homozygous familial hypercholesterolemia patient indicator
+section: Disease state (cross-population indicators)

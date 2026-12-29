@@ -1,0 +1,370 @@
+---
+title: "Cyclosporine (Zhai 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cyclosporine (Zhai 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+mod <- readModelDb("Zhai_2024_cyclosporine")
+mod_meta <- rxode2::rxode(mod)
+```
+
+# Model and source
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article: <https://doi.org/10.1111/cts.13729>
+* Covariate equations: <https://doi.org/10.1038/psp.2013.78> (Supplementary
+  Model 1, the authors' NONMEM control stream for cyclosporine)
+
+Zhai 2024 asked whether variants in the TSPYL transcription-factor genes
+change CYP3A4 activity, using cyclosporine apparent clearance as the
+probe. The population PK model is the instrument of that analysis: the
+"multivariate model" of Table S1 adjusts clearance for body weight,
+prednisolone and CYP3A4\*22, and the TSPYL1 rs3828743 comparison was
+then made on that model's empirical-Bayes clearances with Mann-Whitney
+tests. That comparison is not part of the model (see Assumptions and
+deviations).
+
+# Population
+
+The data are the first pharmacokinetic occasion (about 1 week after
+transplantation) of adult kidney transplant recipients in the MECANO
+trial (NTR1615). All received oral cyclosporine (Neoral) started at
+4 mg/kg twice daily and adjusted by AUC-guided therapeutic drug
+monitoring, together with basiliximab, mycophenolate sodium and
+tapering prednisolone. Whole-blood concentrations were measured by
+fluorescence polarization immunoassay at 0, 1, 2, 3, 4, 5 and 6 h after
+the dose.
+
+Of 292 genotyped recipients (105 women, 187 men; mean age 50 and 51
+years; mean BMI 25.4 and 25.3 kg/m^2; Table 1), 258 were CYP3A4 \*1/\*1,
+32 were \*1/\*22 and 2 were not genotyped. The multivariate model used
+the patients with both TSPYL and CYP3A4\*22 genotypes (244 in the
+univariate comparison, 243 in Table 3). About 90% were of European
+descent. The paper does not report body weight; the parent MECANO
+cyclosporine cohort (Moes 2014, n = 298) weighed 77 +/- 15 kg
+(range 41 - 141 kg).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Zhai_2024_cyclosporine"))$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, depot -> transit -> central at a common rate ka | -- | Moes 2014 control stream (`ADVAN5`, `K14=KA`, `K42=K14`); Zhai 2024 Methods cite Moes 2014 for the model |
+| `lka` | log(1.59) 1/h | Zhai 2024 Table S1, multivariate, 'Ka (h-1)' |
+| `lcl` | log(8) L/h | Table S1 'CL/F (l/h)' |
+| `lvc` | log(34.1) L | Table S1 'V2/F (l)' |
+| `lq` | log(5.14) L/h | Table S1 'Q/F (l/h)' |
+| `lvp` | log(110) L | Table S1 'V3/F (l)' |
+| `lfdepot` | fixed(log(0.5)) | Table S1 'F (fixed)' |
+| `e_wt_cl` | 0.496 | Table S1 'BW on CL/F' |
+| `e_wt_vc` | 1.39 | Table S1 'BW on V2/F' |
+| `e_pred_dose_high_f` | -0.547 | Table S1 'Prednisolon dose' |
+| `e_snp_cyp3a4_rs35599367_cl` | -0.109 | Table S1 'CYP3A4\*22' |
+| `etalka` | log(1 + 0.602^2) = 0.30925 | Table S1 'IIV Ka (CV%)' 60.2 |
+| `etalcl` | log(1 + 0.271^2) = 0.07087 | Table S1 'IIV CL/F (CV%)' 27.1 |
+| `etalvc` | log(1 + 0.269^2) = 0.06986 | Table S1 'IIV Vc/F (CV%)' 26.9 |
+| `propSd` | sqrt(0.115) = 0.33912 | Table S1 'Proportional error' 0.115, read as a variance |
+| CL = exp(lcl) (WT/76)^e_wt_cl (1 + e_cyp \* CYP3A4\*22) | -- | control stream `TVCL=THETA(2)*(BW/76)**THETA(7)*(1+COV1)` |
+| Vc = exp(lvc) (WT/76)^e_wt_vc | -- | control stream `TVV2=THETA(5)*(BW/76)**THETA(8)` |
+| F = 0.5 (1 + e_pred \* [PRED_DOSE >= 20]) | -- | control stream `IF(DDPR.GE.20)HPR=1`, `TVF1=THETA(6)*(1+THETA(9)*HPR)` |
+| Cc = 1000 \* central / vc (ug/L) | -- | dose in mg, concentrations in ug/L |
+
+# Virtual cohort
+
+The cohort mirrors the week-1 setting: 200 adults with body weight drawn
+from the MECANO distribution (normal, 77 +/- 15 kg, redrawn outside
+41 - 141 kg), CYP3A4\*22 carriers at the Table 1 frequency (32 of 290),
+and prednisolone 25 mg/day (in the high-dose stratum, as the week-1
+taper puts most patients). Each subject takes the protocol starting
+dose of 4 mg/kg twice daily for 20 days, and the last 12-h interval is
+sampled.
+
+```{r cohort}
+set.seed(20240210)
+rxode2::rxSetSeed(20240210)
+n_sub <- 200L
+
+draw_weight <- function(n) {
+  wt <- rnorm(n, 77, 15)
+  bad <- wt < 41 | wt > 141
+  while (any(bad)) {
+    wt[bad] <- rnorm(sum(bad), 77, 15)
+    bad <- wt < 41 | wt > 141
+  }
+  wt
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_weight(n_sub),
+  SNP_CYP3A4_RS35599367 = rbinom(n_sub, 1, 32 / 290),
+  PRED_DOSE = 25
+) |>
+  dplyr::mutate(
+    dose_mg = round(4 * WT / 25) * 25,
+    treatment = ifelse(SNP_CYP3A4_RS35599367 == 1, "CYP3A4*22 carrier", "non-carrier")
+  )
+
+tau <- 12
+n_dose <- 40L
+ss_offset <- (n_dose - 1L) * tau
+obs_times <- ss_offset + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12)
+
+doses <- cohort |>
+  dplyr::transmute(
+    id, time = 0, evid = 1L, amt = dose_mg, cmt = "depot",
+    ii = tau, addl = n_dose - 1L
+  )
+obs <- tidyr::expand_grid(id = cohort$id, time = obs_times) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", ii = 0, addl = 0L)
+
+events <- dplyr::bind_rows(doses, obs) |>
+  dplyr::left_join(
+    dplyr::select(cohort, id, WT, SNP_CYP3A4_RS35599367, PRED_DOSE),
+    by = "id"
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame") |>
+  dplyr::left_join(dplyr::select(cohort, id, treatment, dose_mg), by = "id")
+```
+
+## Typical-value apparent clearance against Table 3
+
+Zhai 2024 reports CL/F as the clearance divided by the individual
+bioavailability. For the typical 76 kg patient on high-dose prednisolone
+the model gives CL/F = 8 / (0.5 x (1 - 0.547)) = 35.3 L/h, which is the
+Table 3 multivariate median for the rs3828743 GA/GG patients
+(35.03 L/h, n = 228) and close to the GA (35.46) and GG (34.73) medians.
+
+```{r typical}
+typ_events <- data.frame(
+  id = 1:4, time = 0, evid = 0L, amt = 0, cmt = "central",
+  WT = 76, PRED_DOSE = c(25, 25, 10, 10),
+  SNP_CYP3A4_RS35599367 = c(0, 1, 0, 1)
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = typ_events, returnType = "data.frame") |>
+  dplyr::mutate(
+    `CYP3A4*22 carrier` = ifelse(SNP_CYP3A4_RS35599367 == 1, "yes", "no"),
+    `CL/F (L/h)` = cl / fdepot,
+    `Vc/F (L)` = vc / fdepot
+  )
+typ |>
+  dplyr::select(PRED_DOSE, `CYP3A4*22 carrier`, `CL/F (L/h)`, `Vc/F (L)`) |>
+  knitr::kable(digits = 2, caption = "Typical apparent CL/F and Vc/F at 76 kg.")
+
+stopifnot(
+  abs(typ$`CL/F (L/h)`[1] / 35.03 - 1) < 0.02,
+  abs(typ$`CL/F (L/h)`[2] / typ$`CL/F (L/h)`[1] - (1 - 0.109)) < 1e-6
+)
+```
+
+The high-prednisolone apparent parameters also line up with the base
+model of Table S1, which has no prednisolone term and so divides by
+F = 0.5: base CL/F = 17.5 / 0.5 = 35.0 L/h, Vc/F = 69.1 / 0.5 = 138 L,
+Vp/F = 228 / 0.5 = 456 L and Q/F = 12.7 / 0.5 = 25.4 L/h, against
+35.3, 151, 486 and 22.7 here. This agreement is why the prednisolone
+row is read as acting on F (Assumptions and deviations).
+
+## Cohort apparent clearance (Figure 1 / Figure 2 setting)
+
+Figures 1 and 2 of Zhai 2024 show the empirical-Bayes CL/F by TSPYL
+genotype, which the model does not carry. The same quantity grouped by
+CYP3A4\*22, the genotype that is in the model, is shown here with the
+Table 3 overall range (16.61 - 124.44 L/h) for scale.
+
+```{r clf-cohort, fig.width = 6, fig.height = 4}
+clf <- sim |>
+  dplyr::distinct(id, treatment, cl, fdepot) |>
+  dplyr::mutate(clf = cl / fdepot)
+
+ggplot(clf, aes(treatment, clf)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.4, size = 1) +
+  geom_hline(yintercept = c(16.61, 124.44), linetype = "dashed", colour = "grey50") +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "Apparent clearance CL/F (L/h)",
+    caption = "Dashed lines: Table 3 multivariate range across all patients."
+  )
+
+clf |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median = median(clf),
+    p05 = quantile(clf, 0.05),
+    p95 = quantile(clf, 0.95)
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated CL/F (L/h) by CYP3A4*22 status.")
+
+# Centre of the cohort: a wrong clearance, F or prednisolone reading moves
+# the whole distribution by tens of percent.
+stopifnot(abs(median(clf$clf) / 35.03 - 1) < 0.10)
+```
+
+## Steady-state profiles
+
+```{r profile, fig.width = 6, fig.height = 4}
+prof <- sim |>
+  dplyr::filter(time >= ss_offset) |>
+  dplyr::mutate(tad = time - ss_offset) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(prof, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)", y = "Whole-blood cyclosporine (ug/L)",
+    title = "Steady state, 4 mg/kg twice daily, high-dose prednisolone",
+    caption = "Median and 5th-95th percentiles of 200 simulated patients."
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(time >= ss_offset, !is.na(Cc)) |>
+  dplyr::transmute(id, treatment, time = time - ss_offset, Cc)
+
+dose_nca <- cohort |>
+  dplyr::transmute(id, treatment, time = 0, amt = dose_mg)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id, concu = "ug/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_df <- as.data.frame(nca_res)
+nca_df |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Group" = treatment,
+    "AUC0-12 (ug*h/L)" = auclast,
+    "Cmax (ug/L)" = cmax,
+    "Cmin (ug/L)" = cmin,
+    "Tmax (h)" = tmax
+  ) |>
+  knitr::kable(digits = 1, caption = "Median steady-state NCA by CYP3A4*22 status.")
+```
+
+At steady state the dosing-interval AUC equals F x Dose / CL for each
+subject. The NCA AUC0-12 is checked against that closed form using the
+same subject's parameters; the difference is the trapezoidal error on
+the sampling grid.
+
+```{r auc-check}
+auc_chk <- nca_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, auclast = PPORRES) |>
+  dplyr::left_join(dplyr::distinct(sim, id, cl, fdepot, dose_mg), by = "id") |>
+  dplyr::mutate(
+    auc_exact = 1000 * fdepot * dose_mg / cl,
+    pct_diff = 100 * (auclast - auc_exact) / auc_exact
+  )
+summary(auc_chk$pct_diff)
+stopifnot(
+  abs(median(auc_chk$pct_diff)) < 5,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 10
+)
+```
+
+## Comparison with the published values
+
+Zhai 2024 publishes no NCA. The quantity it does report for the model is
+the multivariate CL/F (Table 3); the table below sets the model's
+typical value against those medians. The MECANO AUC0-12 target in the
+first 6 weeks was 5,400 ug*h/L (Moes 2014 Methods), so the protocol
+starting dose is expected to overshoot it for a typical patient, which
+is why doses were reduced by therapeutic drug monitoring.
+
+```{r compare}
+data.frame(
+  quantity = c(
+    "CL/F, CYP3A4*22 non-carrier, 76 kg, high-dose prednisolone",
+    "CL/F, CYP3A4*22 carrier, 76 kg, high-dose prednisolone",
+    "Median AUC0-12 at 4 mg/kg twice daily, whole cohort"
+  ),
+  model = c(typ$`CL/F (L/h)`[1], typ$`CL/F (L/h)`[2], median(auc_chk$auclast)),
+  published = c(35.03, NA, 5400),
+  source = c(
+    "Table 3 multivariate median, rs3828743 GA/GG (n = 228)",
+    "not reported (Table S1 CYP3A4*22 coefficient -0.109)",
+    "MECANO TDM target (not a model output)"
+  )
+) |>
+  dplyr::rename(
+    "Quantity" = quantity, "Model" = model,
+    "Published" = published, "Source" = source
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+* **Model structure and covariate equations come from the authors'
+  control stream.** Zhai 2024 prints parameter values (Table S1) but no
+  equations, and its Methods cite Moes 2014 for the model; Moes 2014
+  (whose first author is Zhai 2024's second author) publishes the
+  MECANO cyclosporine NONMEM code. Its forms are used: one transit
+  compartment at the absorption rate, power body-weight terms on CL and
+  Vc centred at 76 kg, a fractional CYP3A4\*22 carrier effect on CL,
+  and a fractional effect of prednisolone >= 20 mg/day on F.
+* **The prednisolone row acts on F, not on ka.** The Moes 2014 model has
+  prednisolone effects on both F (-0.12) and ka (-0.45); Zhai 2024
+  Table S1 has a single 'Prednisolon dose' row (-0.547). Read on F, the
+  typical CL/F (35.3 L/h) reproduces the Table 3 multivariate median
+  (35.03 L/h), and the apparent volumes and Q agree with the Table S1
+  base model. Read on ka, the typical CL/F would be 8 / 0.5 = 16 L/h,
+  half the published medians, and ka would fall to 0.72 1/h against a
+  base-model 1.44 1/h. No prednisolone effect on ka is included.
+* **The 20 mg/day threshold and the 76 kg reference** are taken from the
+  control stream; Zhai 2024 states neither.
+* **Residual error is read as a variance.** Table S1 prints
+  'Proportional error 0.115' without a scale. It is taken as the NONMEM
+  SIGMA variance (SD 0.339): the two sibling analyses of the same
+  immunoassay data from this group report an SD of about 0.26 - 0.30
+  (Press 2010 sigma^2 0.07; Moes 2014 0.297), whereas an SD of 0.115
+  would be 2.6-fold tighter on a subset of the same data. The table
+  also copies other values raw from the NONMEM output (an RSE of 0%
+  for the base-model residual).
+* **No IIV correlation.** The Moes 2014 code has a CL-Vc covariance
+  block; Zhai 2024 reports only the three CV% values, so the etas are
+  independent here. No inter-occasion variability is included because
+  only the first occasion was analysed.
+* **TSPYL1 rs3828743 is not in the model.** Its effect (AA homozygotes
+  28.72 vs 35.03 L/h, p = 0.018; men only in the sex-stratified
+  analysis) was estimated by Mann-Whitney tests on empirical-Bayes
+  clearances, and the liver-bank validation found no association. It is
+  recorded in `covariatesDataExcluded`, with sex, which was used only
+  for that stratification.
+* **Virtual cohort.** Body weight is drawn from the Moes 2014 MECANO
+  distribution because Zhai 2024 reports only BMI. All subjects are
+  given 25 mg/day prednisolone (the high-dose stratum). Doses are the
+  protocol starting dose rounded to 25 mg, without the therapeutic drug
+  monitoring adjustments of the trial.

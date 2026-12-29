@@ -1,0 +1,13 @@
+names:
+- thalf_off
+type: bare-pk
+role: Bare counterpart of [[lthalf_off]]. Dissociation half-time (`T2off`) of a reversible
+  binding process, in time units (`koff = log(2) / thalf_off`).
+source_aliases:
+- alias: T2off
+  note: '`T2off` -- O''Hanlon 2024 Equations 1-2, Tables 3 and 6, Data S1.'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19.
+gloss: canonical bare dissociation half-time
+section: Bare structural PK parameters

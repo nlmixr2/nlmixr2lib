@@ -38,6 +38,7 @@ Tan_2025_adomeglivant_fhh <- function() {
     "hba_g03",
     "hba_g04"
   )
+  paper_specific_parameters <- c("lkgl")
 
   rbcNon <- list(analyte = "non-glycated hemoglobin", units = "g/L", specimen = "blood cell", verified = TRUE)
   rbcGly <- list(analyte = "glycated hemoglobin (HbA1c)", units = "g/L", specimen = "blood cell", verified = TRUE)

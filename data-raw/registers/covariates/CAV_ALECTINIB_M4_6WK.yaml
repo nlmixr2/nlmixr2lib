@@ -1,0 +1,27 @@
+names:
+- CAV_ALECTINIB_M4_6WK
+type: continuous
+scope: specific
+units: nmol/L
+description: 'Average MOLAR plasma concentration of alectinib plus M4 over the first
+  6 weeks from the first dose: the cumulative area under the summed molar concentration-time
+  curve of both analytes from day 0 to week 6, divided by 6 weeks. Per-subject, time-fixed,
+  derived from population PK post hoc parameters. Not a steady-state dosing-interval
+  average.'
+example_models: Hsu_2021_alectinib_pfs.R
+notes: 'Reference: in `Hsu_2021_alectinib_pfs.R` it is used only through the category
+  `CAV_ALECTINIB_M4_6WK >= 1040` nmol/L (low vs high exposure), and only for alectinib-treated
+  patients (`TRT_ALECTINIB = 1`). Reference values observed: medians 2230 / 1840 /
+  1240 nmol/L in ALEX patients < 60 / 60-90 / >= 90 kg at 600 mg twice daily, 2030
+  nmol/L in ALESIA (600 mg), 1270 nmol/L in J-ALEX (300 mg) (Hsu 2021 Supplement 2
+  Table S3). A member of the `CAV_<full INN>` family that adds two tokens: `_M4` (the
+  metabolite, registered suffix `m4`) marks a parent + metabolite SUM, and `_6WK`
+  marks a landmark window (0-6 weeks from the first dose) rather than a dosing interval.
+  The sum is MOLAR: from ng/mL, alectinib / 0.4826 + M4 / 0.4566 gives nmol/L (molecular
+  weights 482.6 and 456.6 g/mol). No unit suffix: the unit is recorded here, as for
+  `CAV_NIVOLUMAB`. Distinct from the `TOT` token of `AUC_BTZ043TOT`, which is an assay-defined
+  sum in mass equivalents. Ratified by the operator in the bulk sidecar review of
+  2026-12-10.'
+gloss: canonical for the 6-week landmark average molar plasma concentration of alectinib
+  plus its active metabolite M4
+section: Drug exposure metrics

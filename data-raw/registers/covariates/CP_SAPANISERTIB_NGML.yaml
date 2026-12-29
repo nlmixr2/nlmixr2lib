@@ -1,0 +1,46 @@
+names:
+- CP_SAPANISERTIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of sapanisertib (MLN0128
+  / INK128 / TAK-228; an investigational orally administered inhibitor of both the
+  mTORC1 and mTORC2 complexes), supplied directly as a time-varying covariate column
+  rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects
+  concentration-effect models of the Patel 2020 dedicated-QTc (DQT) study, which take
+  sapanisertib exposure as an external input to a concentration-DeltaQTcI, concentration-DeltaQTcF
+  or concentration-DeltaRR equation.
+example_models:
+- Patel_2020_sapanisertib_QTcI.R
+- Patel_2020_sapanisertib_QTcF.R
+- Patel_2020_sapanisertib_RR.R
+notes: 'Reference: enters as the linear term `slope * CP_SAPANISERTIB_NGML` in the
+  concentration-effect expression `Delta<endpoint> = e0 + slope * CP_SAPANISERTIB_NGML`
+  (Patel 2020 Figures 4A, 4C and S2; the slopes are reported in msec per ng/mL, so
+  no in-model unit rescaling is needed). Set to 0 outside the drug-exposure window
+  (the concentration-slope term then collapses to the intercept `e0`). Reference values
+  observed: after the study''s single 40 mg oral dose, geometric mean Cmax 297 ng/mL
+  (%CV 52.9), median Tmax 1.52 h (range 0.50-24.00), geometric mean AUCinf 2480 ng*h/mL
+  (%CV 80.4), geometric mean CL/F 16.1 L/h (%CV 46.3) and mean t1/2 9.5 h (SD 2.9)
+  (Patel 2020 Results ''Pharmacokinetics'' and Table S2). Two lower-dose projection
+  anchors carried over from prior single-agent studies are geometric mean Cmax 36.9
+  ng/mL (4 mg once daily) and 235 ng/mL (30 mg once weekly) (Patel 2020 Table 4 footnotes
+  a and b). Specific scope; plasma matrix. The drug-specific naming follows the established
+  `CP_<drug>_<units>` precedent (`CP_GLASDEGIB_NGML`, `CP_TUVUSERTIB_NGML`, `CP_RACSOTALOL_UGML`,
+  `CP_FRUQUINTINIB_NGML`), which `CP_MGL`''s own Notes explicitly direct new drugs
+  to ("register a drug-specific canonical ... rather than overloading this name").
+  Patel 2020 fit the concentration-effect models directly to observed, time-matched
+  plasma concentrations sampled alongside triplicate Holter ECGs; the paper does **not**
+  develop a population PK model of its own -- the PK is characterised by non-compartmental
+  analysis only -- and no sapanisertib popPK model exists in the nlmixr2lib registry,
+  so a downstream user must supply the concentration trajectory. All three Patel 2020
+  models share this single column, so the same simulated trajectory drives the QTcI,
+  QTcF and RR endpoints consistently. Note the sign asymmetry the column produces
+  across those three models: the two QTc slopes are **negative** (interval shortening
+  with rising concentration, the paper''s central negative finding) while the RR slope
+  is **positive** (heart-rate slowing); a user who assumes a common sign convention
+  across the set will misread one of them. Ratified canonically alongside the Patel
+  2020 sapanisertib DQT concentration-effect extraction.'
+gloss: canonical for instantaneous sapanisertib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

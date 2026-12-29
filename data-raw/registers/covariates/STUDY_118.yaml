@@ -1,0 +1,29 @@
+names:
+- STUDY_118
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in pediatric Study 118 (n = 125; placebo or vigabatrin
+  20, 60 or 100 mg/kg/day) of the Nielsen 2015 pooled vigabatrin seizure-count analysis;
+  0 = otherwise. Time-fixed per subject.
+reference_category: 0 (the pooled adult studies 24 and 25).
+source_aliases:
+- alias: ST118
+  note: '`ST118` -- used in `Nielsen_2015_vigabatrin.R` (Nielsen 2015 Equations 10c
+    and 10f preamble, "indicators equal to 1 if ith patient was from Studies 118,
+    192, or 221, respectively, or zero otherwise").'
+  from: bullet
+example_models:
+- Nielsen_2015_vigabatrin.R
+- FDA_2013_vigabatrin.R
+notes: Member of the `STUDY_<id>` auto-approve family of paper-specific study cohort
+  indicators (siblings `STUDY_PKU015`, `STUDY_C2201`, `STUDY_FU2022_AZ`, `STUDY1`).
+  Because the three pediatric studies enrolled only children and studies 24/25 only
+  adults, `STUDY_118 + STUDY_192 + STUDY_221` doubles as the pediatric-cohort flag;
+  the model uses its complement to gate the adults-only Box-Cox transform on the baseline-rate
+  random effect. Study 118 is the cohort whose asymptotic time effect is *smaller*
+  than adults' and whose AS shift moved when active-treatment data were added -- the
+  paper flags this as unexplained. See also the Study 118 60-kg dosing-weight cap
+  documented under `DOSE_VGB_MGD`.
+gloss: canonical for Nielsen 2015 vigabatrin pediatric Study 118 cohort indicator
+section: Formulation / assay / study

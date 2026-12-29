@@ -37,6 +37,11 @@ Li_2026_PF06804103 <- function() {
     concentration = "ug/mL"
   )
 
+  paper_specific_parameters <- c(
+    "lgam_haz",
+    "lres"
+  )
+
   compartmentData <- list(
     central = list(analyte = "PF-06804103", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PF-06804103", units = "mg", specimen = "serum", verified = TRUE),

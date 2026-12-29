@@ -1,0 +1,31 @@
+names:
+- SNP_CYP2B6_RS35303484_G_COUNT
+type: continuous
+scope: specific
+units: (count)
+description: 'Continuous individual-level CYP2B6 c.136A>G (rs35303484, p.M46V) G-allele
+  count: 0 = AA homozygous wild-type, 1 = AG heterozygous, 2 = GG homozygous variant.
+  Time-invariant (germline genotype). The 136A>G variant defines the CYP2B6*11 haplotype
+  (a phenotypic null allele in the CYP allele nomenclature) and is most commonly observed
+  in Sub-Saharan African populations. Units: 0/1/2 alleles per subject.'
+example_models: Mukonzo_2009_efavirenz.R
+notes: 'Reference: (continuous). In the Mukonzo 2009 efavirenz model the count is
+  decomposed in `model` into a homozygous-mutant-only indicator (`count == 2`) multiplied
+  by a -0.199 multiplicative shift on CL/F. Heterozygotes are pooled with wild-type
+  and receive no shift, consistent with the source paper''s reported effect for "homozygous
+  CYP2B6*11" only (Mukonzo 2009 Results paragraph ''Pharmacokinetic modelling'').
+  Distribution in the Mukonzo 2009 Ugandan healthy-volunteer cohort (Table 1, n =
+  121): 136A>G allele frequency 13.6%, expected genotype frequencies under Hardy-Weinberg
+  AA 74.6%, AG 23.5%, GG 1.9%. CYP2B6*11 is found primarily in African populations
+  (allele frequency ~7-15% in Sub-Saharan Africans, ~0-1% in Europeans and East Asians);
+  the M46V substitution lies in the substrate-binding pocket and abolishes detectable
+  enzyme activity in recombinant expression studies. Often co-tested with the more
+  common 516G>T (CYP2B6*6) variant; in the Mukonzo 2009 Ugandan cohort the two variants
+  segregated independently. The count-form encoding follows the same rationale as
+  `SNP_CYP2B6_RS3745274_T_COUNT` and `SNP_CYP2B6_RS28399499_C_COUNT`: a single count
+  column captures the underlying genotype without redundancy and lets the model code
+  derive either a linear per-allele effect (`* count`) or a non-additive HET / HOM
+  decomposition (`* (count == 1)`, `* (count == 2)`) depending on the source paper''s
+  parameterization.'
+gloss: canonical for CYP2B6 136A>G (rs35303484) G-allele count
+section: Pharmacogenomic SNPs

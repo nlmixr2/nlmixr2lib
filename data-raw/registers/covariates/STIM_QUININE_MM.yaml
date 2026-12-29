@@ -1,0 +1,34 @@
+names:
+- STIM_QUININE_MM
+type: continuous
+scope: specific
+units: mM
+description: Applied sipper-tube concentration of quinine HCl dihydrate (mM) directly
+  presented to the rat during an 8-second brief-access taste aversion (BATA) trial.
+  This is the experimental stimulus level that contacts the taste receptors in solution
+  -- not a systemic plasma concentration of an absorbed drug. Drives the sigmoid-Emax
+  effect on the logistic mixing probability in Sheng 2016's two-generalized-Poisson
+  mixture model for bimodal lick-count data.
+source_aliases:
+- alias: QUININE
+  note: '`QUININE` (Sheng 2016 NM-TRAN $INPUT column name for the per-record applied
+    stimulus concentration; values in mM).'
+  from: bullet
+example_models: Sheng_2016_quinine_rat.R
+notes: 'Reference: enters as a Hill term in the logistic-Emax expression `E = E0 +
+  Emax * STIM_QUININE_MM^c / (RIC50^c + STIM_QUININE_MM^c)` (Sheng 2016, Methods,
+  "Model for the drug effect"). Set to 0 for the water (control) presentation. Reference
+  values observed: Sheng 2016 presented seven concentrations 0 / 0.01 / 0.03 / 0.1
+  / 0.3 / 1 / 3 mM (Table 1); the final-model RIC50 is 0.0423 mM. Specific scope because
+  the canonical name is bound to quinine HCl dihydrate as the bitter stimulus. Distinct
+  from `CAV` (systemic average drug plasma concentration over a dosing interval) and
+  the `CP_*` family (instantaneous plasma concentration as time-varying PD driver)
+  -- STIM_QUININE_MM is the applied stimulus concentration in solution that contacts
+  the taste receptors directly, with no PK absorption / distribution involved. Future
+  BATA-style extractions with a different bitter compound (caffeine, denatonium, etc.)
+  should register a parallel canonical (e.g. `STIM_CAFFEINE_MM`) rather than overload
+  this name; the `STIM_<drug>_<units>` pattern mirrors the established `CP_<drug>_<units>`
+  precedent.'
+gloss: canonical for applied quinine HCl dihydrate stimulus concentration in a brief-access
+  taste aversion experiment
+section: Drug exposure metrics

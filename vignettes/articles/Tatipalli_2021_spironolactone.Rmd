@@ -1,0 +1,566 @@
+---
+title: "Spironolactone and canrenone (Tatipalli 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Spironolactone and canrenone (Tatipalli 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tatipalli_2021_spironolactone"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics13060849>
+
+Tatipalli 2021 fitted a joint parent-metabolite population PK model to
+spironolactone (SPIR) and its active metabolite canrenone (CAN) after a single
+oral dose of a spironolactone oral suspension (CaroSpir) in healthy adult men.
+They then bridged it to children aged 2 to <17 years by fixed allometric
+scaling, to choose doses and a sparse sampling scheme for a pediatric trial.
+
+Structure (Figure 1): first-order absorption after a lag time into a
+two-compartment SPIR disposition. The SPIR central compartment loses drug by
+`CL x (1 - Fm)` to routes other than canrenone and by `CLM1 x Fm` to canrenone
+formation, with `Fm` fixed at 0.7. Canrenone has its own two-compartment
+disposition with first-order elimination `CLM`. All parameters are apparent
+(divided by the unknown oral bioavailability). Residual error is proportional
+on each analyte.
+
+The pediatric bridge (Eq. 1) multiplies every clearance by `(WT/70)^0.75` and
+every volume by `(WT/70)^1`. The adult fit had no weight effect, so `WT = 70`
+reproduces the adult Table 3 values exactly.
+
+Two optional indicators encode the paper's what-if scenarios (Table 5). The
+authors set these changes from a sensitivity analysis and the literature; they
+were not estimated:
+
+* `FED_HIGHFAT = 1` (high-fat, high-calorie meal): bioavailability x 2, `ka` x
+  0.065, `Fm` x 0.6 (0.7 to 0.42), and, in subjects without cirrhosis, the SPIR
+  elimination rate constant `k = CL/V2` set equal to the fed `ka`.
+* `DIS_CIRRHOSIS = 1`: SPIR `CL` reduced by 84.44 percent, `CLM1` by 37.76
+  percent and `CLM` by 71.55 percent.
+
+# Population
+
+The fit used 92 healthy adult men of South Asian (Indian) descent from three
+single-dose studies (Tables 1 and 2): 063-15 (pilot, 25 mg, N = 14, one subject
+excluded), 064-15 (pivotal, 100 mg, N = 56) and the fasted arm of 084-15 (food
+effect, 100 mg, N = 23 analysed). Age was 19 to 44 years (median 29) and body
+weight 53.1 to 83.1 kg (median 63.1 kg, mean 64.1 +/- 6.4 kg). No covariate was
+retained after graphical screening of age, weight, BMI, BSA, serum urea,
+creatinine, sodium, potassium, total protein and albumin (Figure S9). The
+pediatric extrapolation used the CDC 50th-percentile body weights of 2-, 6-,
+12- and 17-year-old boys and girls. No pediatric data were fitted.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure (2-cmt SPIR + 2-cmt CAN, `CL x (1-Fm)`, `CLM1 x Fm`) | -- | Figure 1 and its caption |
+| `ltlag` (ALAG1) | 0.156 h | Table 3 |
+| `lka` | 5.22 1/h | Table 3 |
+| `lcl` (CL) | 629 L/h | Table 3 |
+| `lvc` (V2) | 517 L | Table 3 |
+| `lq` (Q) | 89.9 L/h | Table 3 |
+| `lvp` (V3) | 777 L | Table 3 |
+| `fm` (Fm) | 0.7 FIX | Table 3 |
+| `lcl_form_canrenone` (CLM1) | 217 L/h | Table 3 |
+| `lcl_canrenone` (CLM) | 17 L/h | Table 3 |
+| `lvc_canrenone` (V4) | 189 L | Table 3 |
+| `lq_canrenone` (Q1) | 60 L/h | Table 3 |
+| `lvp_canrenone` (V5) | 448 L | Table 3 |
+| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed), reference 70 kg | Section 2.3, Eq. 1 |
+| `e_fed_highfat_fdepot` | +1 (F x 2) | Table 5; Table S3 |
+| `e_fed_highfat_ka` | -0.935 (ka x 0.065) | Table 5; Table S3 |
+| `e_fed_highfat_fm` | -0.4 (Fm 0.7 to 0.42) | Table S3; Section S2.1.2 |
+| Fed, non-cirrhotic: `k = CL/V2` set to fed `ka` | -- | Table 5; Table S3 |
+| `e_dis_cirrhosis_cl` | -0.8444 | Table 5; Table S1 (629 to 97.9 L/h) |
+| `e_dis_cirrhosis_cl_form_canrenone` | -0.3776 | Table 5; Table S1 (217 to 135 L/h) |
+| `e_dis_cirrhosis_cl_canrenone` | -0.7155 | Table 5; Table S1 (17 to 4.8 L/h) |
+| IIV variances ka, CL, V2, cov(CL,V2), Q, CLM1, CLM, V4, Q1, V5 | 0.9, 0.166, 0.118, 0.112, 0.08, 0.18, 0.08, 0.03, 0.07, 0.09 | Table 3 (square roots in Table S5) |
+| `propSd`, `propSd_canrenone` | sqrt(0.08), sqrt(0.017) | Table 3 EPS1, EPS2 (variances; Table S5 29.1 and 13.3 percent) |
+
+```{r model}
+mod <- readModelDb("Tatipalli_2021_spironolactone")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Typical-value solves of several subjects: rxode2 warns that no omega is
+# present, which is the intent here.
+solve_typ <- function(events) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+```
+
+# Shared event-table builder
+
+Both analytes are endpoints of the same model, so observation rows observe the
+SPIR central state with `dvid = 1`; rxode2 returns `Cc` and `Cc_canrenone` on
+every row.
+
+```{r events}
+obs_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2.25, 12, by = 0.25), seq(13, 48, by = 1), seq(50, 168, by = 2))))
+
+make_events <- function(ids, dose_mg, covs) {
+  dose <- data.frame(id = ids, time = 0, amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_)
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::left_join(covs, by = "id")
+}
+```
+
+# Typical adult exposure against the food-effect study
+
+Table S2 reports SPIR and CAN Tmax, Cmax and AUC in study 084-15 after 100 mg,
+fasted and fed. The adult model is evaluated at `WT = 70`, which returns the
+Table 3 values unchanged.
+
+```{r typical-adult}
+typ_covs <- data.frame(
+  id = 1:4,
+  FED_HIGHFAT = c(0, 1, 0, 1),
+  DIS_CIRRHOSIS = c(0, 0, 1, 1),
+  WT = 70
+)
+typ_sim <- solve_typ(make_events(1:4, 100, typ_covs))
+stopifnot(all(c("FED_HIGHFAT", "DIS_CIRRHOSIS") %in% names(typ_sim)))
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+typ_nca <- typ_sim |>
+  dplyr::group_by(FED_HIGHFAT, DIS_CIRRHOSIS) |>
+  dplyr::summarise(
+    spir_tmax = time[which.max(Cc)], spir_cmax = max(Cc), spir_auc = trap(time, Cc),
+    can_tmax = time[which.max(Cc_canrenone)], can_cmax = max(Cc_canrenone), can_auc = trap(time, Cc_canrenone),
+    .groups = "drop"
+  )
+typ_nca |>
+  dplyr::rename(
+    "Fed" = FED_HIGHFAT, "Cirrhosis" = DIS_CIRRHOSIS,
+    "SPIR Tmax (h)" = spir_tmax, "SPIR Cmax (ng/mL)" = spir_cmax, "SPIR AUC0-168 (ng*h/mL)" = spir_auc,
+    "CAN Tmax (h)" = can_tmax, "CAN Cmax (ng/mL)" = can_cmax, "CAN AUC0-168 (ng*h/mL)" = can_auc
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value predictions after 100 mg in a 70 kg adult.")
+```
+
+```{r typical-adult-check}
+fasted <- dplyr::filter(typ_nca, FED_HIGHFAT == 0, DIS_CIRRHOSIS == 0)
+stopifnot(
+  # Table S2 fasted means: SPIR Cmax 129.2, AUC 273.5; CAN Cmax 100.7, AUC 2504.
+  abs(fasted$spir_auc / 273.5 - 1) < 0.15,
+  abs(fasted$can_auc / 2504 - 1) < 0.15,
+  abs(fasted$spir_cmax / 129.2 - 1) < 0.15,
+  abs(fasted$can_cmax / 100.7 - 1) < 0.15
+)
+```
+
+# Stochastic adult cohort and PKNCA
+
+Two arms of 200 virtual 70 kg adults receive 100 mg, fasted or fed.
+
+```{r adult-cohort}
+rxode2::rxSetSeed(2021)
+n_arm <- 200
+adult_covs <- data.frame(
+  id = seq_len(2 * n_arm),
+  treatment = rep(c("100 mg fasted", "100 mg fed"), each = n_arm),
+  FED_HIGHFAT = rep(c(0, 1), each = n_arm),
+  DIS_CIRRHOSIS = 0,
+  WT = 70
+)
+adult_ev <- make_events(adult_covs$id, 100, adult_covs)
+adult_sim <- rxode2::rxSolve(mod, adult_ev, returnType = "data.frame",
+                             keep = "treatment")
+```
+
+```{r adult-vpc, fig.height = 5}
+adult_sim |>
+  dplyr::select(id, time, treatment, SPIR = Cc, CAN = Cc_canrenone) |>
+  tidyr::pivot_longer(c(SPIR, CAN), names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(time <= 48) |>
+  dplyr::group_by(treatment, analyte, time) |>
+  dplyr::summarise(
+    q05 = quantile(conc, 0.05), q50 = median(conc), q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Concentration (ng/mL)",
+       title = "Simulated median and 90% interval, 100 mg in 70 kg adults")
+```
+
+```{r pknca}
+nca_input <- function(conc_col) {
+  d <- adult_sim |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::select(id, time, treatment, conc = dplyr::all_of(conc_col)) |>
+    # ODE round-off leaves values of order -1e-10 in the far tail.
+    dplyr::mutate(conc = pmax(conc, 0))
+  dplyr::bind_rows(d, d |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, conc = 0)) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, time)
+}
+dose_df <- adult_covs |> dplyr::mutate(time = 0, amt = 100) |> dplyr::select(id, time, amt, treatment)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE)
+
+run_nca <- function(conc_col) {
+  conc <- PKNCA::PKNCAconc(nca_input(conc_col), conc ~ time | treatment + id)
+  dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = intervals))
+}
+nca_spir <- run_nca("Cc")
+nca_can <- run_nca("Cc_canrenone")
+```
+
+## Comparison against Table S2
+
+```{r nca-compare-spir}
+ref_spir <- data.frame(
+  treatment = c("100 mg fasted", "100 mg fed"),
+  tmax = c(0.89, 2.39), cmax = c(129.2, 100.1), aucinf.obs = c(273.5, 505.6)
+)
+cmp_spir <- nlmixr2lib::ncaComparisonTable(
+  nca_spir, ref_spir, by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL")
+)
+knitr::kable(cmp_spir, digits = 2,
+             caption = "Spironolactone: simulated cohort median vs Table S2 (study 084-15). * differs by more than 20%.")
+```
+
+```{r nca-compare-can}
+ref_can <- data.frame(
+  treatment = c("100 mg fasted", "100 mg fed"),
+  tmax = c(2.3, 4.9), cmax = c(100.7, 75.64), aucinf.obs = c(2504, 2834)
+)
+cmp_can <- nlmixr2lib::ncaComparisonTable(
+  nca_can, ref_can, by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL")
+)
+knitr::kable(cmp_can, digits = 2,
+             caption = "Canrenone: simulated cohort median vs Table S2 (study 084-15). * differs by more than 20%.")
+```
+
+The fasted Cmax and AUC rows agree with the observed study data. The fasted
+arm of 084-15 was part of the fitted dataset. The simulated median SPIR Tmax
+(0.6 h) is earlier than the reported 0.89 h. Table S2 does not say which summary
+statistic it reports. `ka` varies widely between subjects (variance 0.9), which
+skews the Tmax distribution to the right, so a mean Tmax sits above the median. The fed rows do not agree: the fed scenario as
+tabulated by the authors (bioavailability doubled, `ka` x 0.065, `Fm` 0.7 to
+0.42 and `k = CL/V2` set to the fed `ka`) predicts about twice the observed
+fed SPIR AUC (505.6 ng*h/mL), and also overshoots CAN Cmax and AUC. See
+"Assumptions and deviations" for the arithmetic and for how the authors' own
+Figure 3 relates to this.
+
+# Pediatric parameters (Table 4)
+
+The Table 4 values follow from Eq. 1 alone. The model's typical parameters for
+each age and sex group are compared here with the printed values. The
+corresponding CDC weights are recovered from the printed V2
+(`WT = 70 x V2_ped / 517`).
+
+```{r table4}
+table4 <- tibble::tribble(
+  ~group,               ~CL,    ~V2,    ~Q,    ~V3,    ~V4,    ~CLM,  ~Q1,   ~V5,    ~CLM1,
+  "2 years - female",  174.13,  93.28, 24.89, 140.19,  34.10,  4.71, 16.61,  80.83,  60.07,
+  "2 years - male",    165.27,  87.00, 23.62, 130.76,  31.81,  4.47, 15.76,  75.39,  57.02,
+  "6 years - female",  260.33, 159.46, 37.21, 239.65,  58.29,  7.04, 24.83, 138.18,  89.81,
+  "6 years - male",    259.33, 158.65, 37.06, 238.43,  58.00,  7.01, 24.74, 137.47,  89.47,
+  "12 years - female", 433.78, 315.00, 62.00, 473.42, 115.16, 11.72, 41.38, 272.96, 149.65,
+  "12 years - male",   439.41, 320.47, 62.80, 481.63, 117.15, 11.88, 41.92, 277.70, 151.59,
+  "17 years - female", 589.42, 474.09, 84.24, 712.51, 173.31, 15.93, 56.22, 410.82, 203.35,
+  "17 years - male",   522.85, 404.07, 74.73, 607.28, 147.72, 14.13, 49.87, 350.14, 180.38
+) |>
+  dplyr::mutate(WT = 70 * V2 / 517)
+
+ped_ev <- data.frame(id = seq_len(nrow(table4)), time = 0, amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+                     WT = table4$WT, FED_HIGHFAT = 0, DIS_CIRRHOSIS = 0)
+ped_par <- solve_typ(ped_ev)
+
+model_tab4 <- data.frame(
+  group = table4$group,
+  CL = ped_par$cl, V2 = ped_par$vc, Q = ped_par$q, V3 = ped_par$vp,
+  V4 = ped_par$vc_canrenone, CLM = ped_par$cl_canrenone, Q1 = ped_par$q_canrenone,
+  V5 = ped_par$vp_canrenone, CLM1 = ped_par$cl_form_canrenone
+)
+rel_err <- as.matrix(model_tab4[, -1]) / as.matrix(table4[, names(model_tab4)[-1]]) - 1
+
+table4 |>
+  dplyr::select(group, WT) |>
+  dplyr::mutate(max_abs_pct_diff = 100 * apply(abs(rel_err), 1, max)) |>
+  dplyr::rename("Group" = group, "Recovered WT (kg)" = WT,
+                "Largest difference over 9 parameters (%)" = max_abs_pct_diff) |>
+  knitr::kable(digits = 2, caption = "Model typical values vs Table 4 (ka, ALAG1 and Fm are not scaled).")
+
+# Same equation on both sides; only the 2-decimal rounding in Table 4 differs.
+stopifnot(max(abs(rel_err)) < 0.01)
+```
+
+# Typical 12-year-old profile (Figure 4)
+
+Figure 4 shows the predicted profiles of a median-weight 12-year-old boy given
+0.5 mg/kg. His Table 4 weight is 43.4 kg, so the dose is 21.7 mg. Read from the
+figure, SPIR peaks at about 46 ng/mL near 0.5 h and CAN at about 34 ng/mL near
+2 h.
+
+```{r fig4}
+wt12m <- table4$WT[table4$group == "12 years - male"]
+fig4_sim <- solve_typ(
+  make_events(1, 0.5 * wt12m, data.frame(id = 1, WT = wt12m, FED_HIGHFAT = 0, DIS_CIRRHOSIS = 0))
+)
+fig4_sim |>
+  dplyr::select(time, SPIR = Cc, CAN = Cc_canrenone) |>
+  tidyr::pivot_longer(-time, names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(time <= 8) |>
+  ggplot(aes(time, conc)) +
+  geom_line(colour = "red") +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)",
+       title = "Replicates Figure 4 (top) of Tatipalli 2021: 12-year-old boy, 0.5 mg/kg")
+fig4_peaks <- c(spir_cmax = max(fig4_sim$Cc), spir_tmax = fig4_sim$time[which.max(fig4_sim$Cc)],
+  can_cmax = max(fig4_sim$Cc_canrenone), can_tmax = fig4_sim$time[which.max(fig4_sim$Cc_canrenone)])
+fig4_peaks
+# Typical-value profile against peaks read from Figure 4 (46 and 34 ng/mL).
+stopifnot(abs(fig4_peaks[["spir_cmax"]] / 46 - 1) < 0.15,
+          abs(fig4_peaks[["can_cmax"]] / 34 - 1) < 0.15)
+```
+
+# Dose-selection exposures (Figures 2 and 3)
+
+Figures 2 and 3 show the mean and SD of AUC in 200 virtual children (100 boys,
+100 girls) per reference age after 0.25 to 2 mg/kg. The reference band is the
+adult mean AUC after 25 mg and 100 mg. All kinetics are first order, so AUC
+follows from each subject's parameters in closed form:
+
+* SPIR: `AUC = 1000 F Dose / (CL (1 - Fm) + CLM1 Fm)`
+* CAN: `AUC_CAN = AUC_SPIR x CLM1 Fm / CLM`
+
+The closed form is checked against the ODE solution first (same parameters on
+both sides, so the tolerance is tight).
+
+```{r closed-form-check}
+closed_form <- function(d, dose) {
+  f_rel <- 1 + d$FED_HIGHFAT
+  auc_spir <- 1000 * f_rel * dose / (d$cl * (1 - d$fmeff) + d$cl_form_canrenone * d$fmeff)
+  data.frame(auc_spir = auc_spir,
+             auc_can = auc_spir * d$cl_form_canrenone * d$fmeff / d$cl_canrenone)
+}
+typ_first <- typ_sim |> dplyr::group_by(id) |> dplyr::slice(1) |> dplyr::ungroup()
+cf <- closed_form(typ_first, 100)
+# Fasted, non-cirrhotic case. SPIR is complete by 168 h; about 2% of the
+# CAN AUC lies beyond 168 h, which the closed form includes.
+stopifnot(abs(cf$auc_spir[1] / fasted$spir_auc - 1) < 0.01,
+          abs(cf$auc_can[1] / fasted$can_auc - 1) < 0.03)
+```
+
+```{r forest-sim}
+rxode2::rxSetSeed(20210615)
+n_sex <- 100
+ages <- c(2, 6, 12, 17)
+wt_ref <- table4 |>
+  dplyr::mutate(age = as.numeric(sub(" years.*", "", group)),
+                sex = ifelse(grepl("female", group), "female", "male")) |>
+  dplyr::select(age, sex, WT)
+scenarios <- expand.grid(FED_HIGHFAT = 0:1, DIS_CIRRHOSIS = 0:1)
+
+forest <- lapply(seq_len(nrow(scenarios)), function(s) {
+  cohort <- wt_ref[rep(seq_len(nrow(wt_ref)), each = n_sex), ] |>
+    dplyr::bind_rows(data.frame(age = 99, sex = "adult", WT = rep(70, 2 * n_sex))) |>
+    dplyr::mutate(id = dplyr::row_number(), time = 0, amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+                  FED_HIGHFAT = scenarios$FED_HIGHFAT[s], DIS_CIRRHOSIS = scenarios$DIS_CIRRHOSIS[s])
+  par <- rxode2::rxSolve(mod, cohort, returnType = "data.frame", keep = c("age", "sex"))
+  cbind(par[, c("id", "age", "sex", "WT", "FED_HIGHFAT", "DIS_CIRRHOSIS")], closed_form(par, 1))
+}) |>
+  dplyr::bind_rows()
+
+doses <- data.frame(dose_label = c("0.25 mg/kg", "0.5 mg/kg", "0.75 mg/kg", "1 mg/kg", "1.5 mg/kg", "2 mg/kg"),
+                    mgkg = c(0.25, 0.5, 0.75, 1, 1.5, 2))
+ped_auc <- forest |>
+  dplyr::filter(sex != "adult") |>
+  tidyr::crossing(doses) |>
+  dplyr::mutate(dose_mg = mgkg * WT, SPIR = auc_spir * dose_mg, CAN = auc_can * dose_mg)
+adult_auc <- forest |>
+  dplyr::filter(sex == "adult") |>
+  tidyr::crossing(data.frame(dose_label = c("25 mg", "100 mg"), dose_mg = c(25, 100))) |>
+  dplyr::mutate(SPIR = auc_spir * dose_mg, CAN = auc_can * dose_mg)
+```
+
+```{r forest-plot, fig.height = 8}
+scen_label <- function(fed, cir) paste(ifelse(fed == 1, "fed", "fasted"), ifelse(cir == 1, "cirrhotic", "non-cirrhotic"))
+ped_sum <- ped_auc |>
+  tidyr::pivot_longer(c(SPIR, CAN), names_to = "analyte", values_to = "auc") |>
+  dplyr::group_by(FED_HIGHFAT, DIS_CIRRHOSIS, analyte, age, dose_label, mgkg) |>
+  dplyr::summarise(mean = mean(auc), sd = sd(auc), .groups = "drop") |>
+  dplyr::mutate(scenario = scen_label(FED_HIGHFAT, DIS_CIRRHOSIS),
+                row = factor(paste0(age, " y, ", dose_label)))
+adult_sum <- adult_auc |>
+  tidyr::pivot_longer(c(SPIR, CAN), names_to = "analyte", values_to = "auc") |>
+  dplyr::group_by(FED_HIGHFAT, DIS_CIRRHOSIS, analyte, dose_label) |>
+  dplyr::summarise(mean = mean(auc), sd = sd(auc), .groups = "drop") |>
+  dplyr::mutate(scenario = scen_label(FED_HIGHFAT, DIS_CIRRHOSIS))
+
+ped_sum |>
+  dplyr::filter(FED_HIGHFAT == 0, DIS_CIRRHOSIS == 0) |>
+  ggplot(aes(mean, interaction(dose_label, age, sep = " | "))) +
+  geom_vline(data = dplyr::filter(adult_sum, FED_HIGHFAT == 0, DIS_CIRRHOSIS == 0),
+             aes(xintercept = mean, linetype = dose_label)) +
+  geom_errorbar(aes(xmin = mean - sd, xmax = mean + sd), orientation = "y", width = 0, colour = "steelblue") +
+  geom_point(shape = 18, size = 3, colour = "forestgreen") +
+  facet_wrap(~analyte, scales = "free_x") +
+  labs(x = "AUC (ng*h/mL)", y = "Dose | age (years)", linetype = "Adult reference",
+       title = "Replicates Figure 2A of Tatipalli 2021: fasted, non-cirrhotic")
+```
+
+The adult reference means printed on the x-axes of Figures 2 and 3 are
+compared with the simulated adult means below.
+
+```{r forest-ref}
+fig_ref <- tibble::tribble(
+  ~FED_HIGHFAT, ~DIS_CIRRHOSIS, ~analyte, ~dose_label, ~figure,
+  0, 0, "SPIR", "25 mg",    90,   0, 0, "SPIR", "100 mg",  385,
+  0, 0, "CAN",  "25 mg",   760,   0, 0, "CAN",  "100 mg", 2936,
+  0, 1, "SPIR", "25 mg",   250,   0, 1, "SPIR", "100 mg", 1106,
+  0, 1, "CAN",  "25 mg",  4292,   0, 1, "CAN",  "100 mg", 18110,
+  1, 0, "SPIR", "25 mg",   166,   1, 0, "SPIR", "100 mg",  741,
+  1, 0, "CAN",  "25 mg",   756,   1, 0, "CAN",  "100 mg", 3588,
+  1, 1, "SPIR", "25 mg",   278,   1, 1, "SPIR", "100 mg", 1149,
+  1, 1, "CAN",  "25 mg",  3096,   1, 1, "CAN",  "100 mg", 12000
+) |>
+  dplyr::mutate(FED_HIGHFAT = as.integer(FED_HIGHFAT), DIS_CIRRHOSIS = as.integer(DIS_CIRRHOSIS))
+fig_cmp <- adult_sum |>
+  dplyr::mutate(FED_HIGHFAT = as.integer(FED_HIGHFAT), DIS_CIRRHOSIS = as.integer(DIS_CIRRHOSIS)) |>
+  dplyr::inner_join(fig_ref, by = c("FED_HIGHFAT", "DIS_CIRRHOSIS", "analyte", "dose_label")) |>
+  dplyr::mutate(ratio = mean / figure)
+fig_cmp |>
+  dplyr::select(scenario, analyte, dose_label, figure, mean, ratio) |>
+  dplyr::arrange(scenario, analyte, dose_label) |>
+  dplyr::rename("Scenario" = scenario, "Analyte" = analyte, "Adult dose" = dose_label,
+                "Figure 2/3 mean AUC" = figure, "Simulated mean AUC" = mean, "Simulated / figure" = ratio) |>
+  knitr::kable(digits = 2, caption = "Adult reference AUC (ng*h/mL): Figures 2-3 axis labels vs this model.")
+```
+
+Three things stand out.
+
+* In both fasted scenarios the simulated SPIR mean AUC is 17 to 26 percent
+  below the authors' figure value, and the CAN mean 3 to 15 percent below. The
+  same factor appears with and without cirrhosis, and the fasted typical values
+  match the observed study data (Table S2). The difference therefore lies in
+  how the authors computed AUC in their MATLAB simulation, which is not
+  published, and not in the cirrhosis multipliers.
+* The cirrhotic-to-non-cirrhotic ratios match: the model gives the same fold
+  change as the figure for both analytes (checked below).
+* The fed scenarios do not match. See "Assumptions and deviations".
+
+```{r cirrhosis-check}
+typ_auc <- closed_form(typ_first, 100)
+ratio_model <- c(spir = typ_auc$auc_spir[3] / typ_auc$auc_spir[1], can = typ_auc$auc_can[3] / typ_auc$auc_can[1])
+ratio_fig <- c(spir = 1106 / 385, can = 18110 / 2936)
+rbind(model = ratio_model, figure_2 = ratio_fig)
+stopifnot(all(abs(ratio_model / ratio_fig - 1) < 0.10))
+```
+
+## Dose selection
+
+The paper concluded that 0.5 and 1.5 mg/kg give children of every reference age
+exposures similar to 25 and 100 mg in adults. The simulated fasted,
+non-cirrhotic means support this broadly. Because clearance scales with
+`WT^0.75` and the dose with `WT`, AUC per mg/kg rises as `WT^0.25`, so the
+ratio to the adult reference increases with age (about 0.7 to 1.4 here).
+
+```{r dose-selection}
+dose_sel <- ped_sum |>
+  dplyr::filter(FED_HIGHFAT == 0, DIS_CIRRHOSIS == 0, mgkg %in% c(0.5, 1.5)) |>
+  dplyr::left_join(
+    adult_sum |>
+      dplyr::filter(FED_HIGHFAT == 0, DIS_CIRRHOSIS == 0) |>
+      dplyr::mutate(mgkg = ifelse(dose_label == "25 mg", 0.5, 1.5)) |>
+      dplyr::select(analyte, mgkg, adult_mean = mean),
+    by = c("analyte", "mgkg")
+  ) |>
+  dplyr::mutate(ratio = mean / adult_mean)
+dose_sel |>
+  dplyr::select(analyte, age, dose_label, mean, adult_mean, ratio) |>
+  dplyr::rename("Analyte" = analyte, "Age (y)" = age, "Dose" = dose_label,
+                "Pediatric mean AUC" = mean, "Adult mean AUC (25 or 100 mg)" = adult_mean,
+                "Pediatric / adult" = ratio) |>
+  knitr::kable(digits = 2)
+# Centre of the age groups near the adult reference; the spread follows WT^0.25.
+stopifnot(median(dose_sel$ratio) > 0.8, median(dose_sel$ratio) < 1.2)
+```
+
+# Assumptions and deviations
+
+* **Adult simulations use `WT = 70`.** The fitted adult model carried no weight
+  effect; the 70 kg reference of Eq. 1 is the value at which the scaled model
+  returns the Table 3 estimates. Simulating the 64 kg median adult of the study
+  through the allometric bridge would lower every clearance by about 7 percent,
+  which the fit never implied.
+* **`Fm` is a weight, not the fraction of SPIR converted.** In Figure 1 `Fm`
+  multiplies two separate clearances, `CL x (1 - Fm)` and `CLM1 x Fm`. With the
+  Table 3 values, the share of SPIR elimination that forms canrenone is
+  `217 x 0.7 / (629 x 0.3 + 217 x 0.7) = 0.45`, not 0.7. The model follows
+  Figure 1 and its caption ("Spironolactone total clearance = CL x (1 - Fm) +
+  CLM1 x Fm"). This reproduces the observed fasted SPIR and CAN AUC (Table S2)
+  within 8 percent.
+* **No molecular-weight conversion for canrenone.** The dose enters in mg of
+  spironolactone and canrenone is reported in ng/mL with no conversion between
+  the two molecular weights. The mass-balance check above (CAN AUC within 5
+  percent of Table S2) shows that the published apparent canrenone parameters
+  absorb the conversion. The canrenone compartments therefore hold
+  spironolactone-equivalent amounts.
+* **IIV and residual error are variances.** The square roots of the Table 3
+  values match the percentages printed for the same model in Table S5 (for
+  example sqrt(0.166) = 40.7 percent for CL, and correlation
+  0.112 / sqrt(0.166 x 0.118) = 0.80). The model uses the Table 3 variances.
+  For the residual errors, Table S5 gives slightly more precise SDs
+  (29.1 and 13.3 percent against sqrt(0.08) = 28.3 and
+  sqrt(0.017) = 13.0 percent). The difference is the rounding of the Table 3
+  variances.
+* **Lag time is not scaled.** Table 4 prints ALAG1 = 0.160 h for every
+  pediatric group but 0.156 h for adults, although Eq. 1 scales no time
+  parameter. The model keeps 0.156 h for all ages.
+* **Inconsistent printed food-effect percentages.** Table 5 lists `Fm` "down 60
+  percent", but Table S3 gives the fed value as 0.42 (0.6 x 0.7) and Section
+  S2.1.2 says Fm dropped "from 0.7 to 0.42". The model uses 0.42 (a 40 percent
+  reduction). Likewise `ka` uses the Table 5 / Table S3 factor 0.065 (93.5
+  percent reduction) rather than the 94.5 percent in Section S2.1.2. The
+  cirrhotic CL reduction uses 84.44 percent (Table 5; it reproduces the Table
+  S1 value of 97.9 L/h) rather than 84.55 percent in Section S2.1.1.
+* **The fed scenario does not reproduce the fed data or Figure 3.** Encoded as
+  tabulated (Table 5, Tables S3-S4), the fed adult SPIR AUC after 100 mg is
+  about 1040 ng*h/mL, against 505.6 observed (Table S2). The fed-to-fasted SPIR
+  AUC ratio is 3.5, against 1.85 observed and 1.9 in Figure 3A. The four printed
+  changes cannot all hold together. Doubling bioavailability alone doubles AUC.
+  Setting `k = CL/V2` to the fed `ka` (0.34 1/h, from 1.22 1/h) cuts SPIR
+  elimination by another 43 percent once `Fm` falls to 0.42. In the fed
+  cirrhotic scenario, Figure 3B shows almost no SPIR change and a one-third fall
+  in CAN AUC. That fall fits the stated `Fm` change only if bioavailability is
+  not doubled. The authors' MATLAB implementation is not published, so the
+  model keeps the scenario exactly as tabulated. Treat `FED_HIGHFAT = 1`
+  predictions as the paper's stated assumptions, not as a validated food effect.
+* **Fed `k` rule applied to typical values.** "k changed to new ka" (Table 5)
+  is applied to the typical CL (`CL = ka x V2`, both typical values after
+  scaling), and the CL random effect then applies on top. The paper scaled
+  population values and then drew the random effects (Section S2.2). Table 5
+  lists no `k` change for fed cirrhotic subjects, so none is applied there.
+* **Table S2 summary statistic.** Table S2 does not say whether its values are
+  arithmetic means or medians, or whether "AUC" is AUC to infinity. The
+  comparison uses `aucinf.obs` and the cohort median.

@@ -1,0 +1,18 @@
+names:
+- SNP_NFIB_RS28379954
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the nuclear factor I B (*NFIB*) rs28379954
+  T>C variant, a transcriptional regulator of *CYP2D6* expression. 1 = the subject
+  carries at least one C allele (CT or CC); 0 = TT. Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (TT).
+example_models: Storset_2024_risperidone.R
+notes: Member of the `SNP_<GENE>_RS<rsid>` family; dominant-model carrier indicator.
+  Acts on the CYP2D6-mediated pathway only, so a model applies it to the summed CYP2D6
+  partial clearance rather than to total clearance. In Storset 2024, six of 1024 alleles
+  had undetermined genotype and were coded 0 (no separate unknown category in the
+  final model).
+gloss: canonical for NFIB rs28379954 (T>C) variant-carrier indicator
+section: Concomitant / prior medication

@@ -1,0 +1,677 @@
+---
+title: "Sulbactam and durlobactam in neutropenic mice (O'Donnell 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sulbactam and durlobactam in neutropenic mice (O'Donnell 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This paper characterizes the in vivo exposure-response relationship of
+sulbactam and the beta-lactamase inhibitor durlobactam (AZD2514 / ETX2514)
+against multidrug-resistant *Acinetobacter baumannii* in neutropenic murine
+thigh and lung infection models. To predict plasma exposures across the
+subcutaneous (SC) dose-titration regimens, the authors developed three separate
+two-compartment murine pharmacokinetic models (Supplemental Information
+Table 4), packaged here as three model files:
+
+* **Sulbactam in combination with durlobactam (4:1 SUL:DUR)**: `ODonnell_2024_sulbactam_combination_mouse`
+  * Citation: `r rxode2::rxode(readModelDb("ODonnell_2024_sulbactam_combination_mouse"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("ODonnell_2024_sulbactam_combination_mouse"))$description`
+* **Durlobactam in combination with sulbactam (4:1 SUL:DUR)**: `ODonnell_2024_durlobactam_mouse`
+  * Description: `r rxode2::rxode(readModelDb("ODonnell_2024_durlobactam_mouse"))$description`
+* **Sulbactam alone (monotherapy)**: `ODonnell_2024_sulbactam_monotherapy_mouse`
+  * Description: `r rxode2::rxode(readModelDb("ODonnell_2024_sulbactam_monotherapy_mouse"))$description`
+* Article: [Antimicrob Agents Chemother 2024;68(1):e00800-23](https://doi.org/10.1128/aac.00800-23) (PMCID: PMC10777848, PMID: 38092671)
+* Supplement: [Supplemental Information (`aac.00800-23-s0001.docx`)](https://doi.org/10.1128/aac.00800-23) (Tables S1-S5, Figures S1-S2)
+
+# Population
+
+The models were fitted to plasma concentration-time profiles from CD-1 mice
+(15-18 g) rendered neutropenic by cyclophosphamide pretreatment and infected
+intramuscularly in the right thigh with *Acinetobacter baumannii* (Materials
+and Methods, "In vivo neutropenic lung and thigh infection models" and
+"Pharmacokinetic-pharmacodynamic analysis"). Because plasma PK in neutropenic
+lung-infected mice matched that of thigh-infected mice, the thigh-infected
+plasma PK dataset was used to fit all three two-compartment models in Phoenix
+6.2 WinNonlin / NLME.
+
+For the 4:1 sulbactam:durlobactam combination PK studies, mice received SC
+doses of 20:5, 40:10, 60:15, 80:20, 160:40, and up to 320:80 mg/kg (SUL:DUR)
+with plasma sampling (`n = 3` samples/timepoint) at 0.5, 1, 2, 3, 4, 6, 8, 10,
+and 12 h post-dose (Materials and Methods; Supplemental Figure 2). An
+additional PK and epithelial lining fluid (ELF) penetration study was conducted
+at 100:25 mg/kg SC in neutropenic lung-infected mice (`n = 4` mice/timepoint at
+0, 1, 3, 6, and 12 h; Supplemental Information Table 2). Ex vivo mouse plasma
+protein binding studies across 0.4-50 uM established a murine plasma unbound
+fraction of 100% (`fu = 1`) for both sulbactam and durlobactam, so total plasma
+concentration equals unbound plasma concentration.
+
+The same population metadata is available programmatically from each model, for
+example:
+
+```{r population-meta}
+str(rxode2::rxode(readModelDb("ODonnell_2024_sulbactam_combination_mouse"))$population)
+```
+
+# Source trace
+
+Every parameter estimate in `ini()` and every ODE equation is traced to
+Supplemental Information Table 4 and Materials and Methods
+("Pharmacokinetic-pharmacodynamic analysis") of O'Donnell et al. (2024).
+Because only subcutaneous dosing was studied, bioavailability `F` is absorbed
+into the apparent clearance and volume parameters (`V1/F`, `V2/F`, `CL1/F`,
+`CL2/F`). Values in parentheses in Table S4 are `%CV` (relative standard error
+of estimate).
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All 3 models | `d/dt(depot) = -ka * depot` | n/a | Materials and Methods; Table S4 (2-cmt SC model) |
+| All 3 models | `d/dt(central) = ka * depot - kel * central - k12 * central + k21 * peripheral1` | n/a | Materials and Methods; Table S4 (2-cmt SC model) |
+| All 3 models | `d/dt(peripheral1) = k12 * central - k21 * peripheral1` | n/a | Materials and Methods; Table S4 (2-cmt SC model) |
+| All 3 models | `Cc = central / vc` (`fu = 1.0`) | n/a | Materials and Methods (100% unbound in mouse plasma) |
+| All 3 models | `Cc ~ lnorm(expSd)` | n/a | Materials and Methods ("log-additive error model"); Table S4 footnote c |
+| Sulbactam alone | `lka` (`Ka`) | `log(6)` (12.5% CV) 1/h | Supplement Table S4, "Sulbactam Alone" |
+| Sulbactam alone | `lvc` (`V1`) | `log(1.8847)` L/kg | Supplement Table S4, "Sulbactam Alone" |
+| Sulbactam alone | `lvp` (`V2`) | `log(0.57845)` L/kg | Supplement Table S4, "Sulbactam Alone" |
+| Sulbactam alone | `lcl` (`Cl1`) | `log(4.4514)` L/kg/h | Supplement Table S4, "Sulbactam Alone" |
+| Sulbactam alone | `lq` (`Cl2`) | `log(0.09736)` L/kg/h | Supplement Table S4, "Sulbactam Alone" |
+| Sulbactam alone | `expSd` (`Std Dev`) | `fixed(0)` (blank in source) | Supplement Table S4, "Sulbactam Alone" (unreported RUV) |
+| Sulbactam + DUR | `lka` (`Ka`) | `log(12)` (8.4% CV) 1/h | Supplement Table S4, "Sulbactam In presence of durlobactam" |
+| Sulbactam + DUR | `lvc` (`V1`) | `log(1.0177)` (7.0% CV) L/kg | Supplement Table S4, "Sulbactam In presence of durlobactam" |
+| Sulbactam + DUR | `lvp` (`V2`) | `log(0.1332)` (12.4% CV) L/kg | Supplement Table S4, "Sulbactam In presence of durlobactam" |
+| Sulbactam + DUR | `lcl` (`Cl1`) | `log(2.5617)` (5.2% CV) L/kg/h | Supplement Table S4, "Sulbactam In presence of durlobactam" |
+| Sulbactam + DUR | `lq` (`Cl2`) | `log(0.0299)` (11.0% CV) L/kg/h | Supplement Table S4, "Sulbactam In presence of durlobactam" |
+| Sulbactam + DUR | `etalcl` (`Omega_Cl`) | `0.019` (variance, ~13.8% CV) | Supplement Table S4, "Sulbactam In presence of durlobactam" |
+| Sulbactam + DUR | `etalvp` (`Omega_V2`) | `0.204` (variance, ~47.6% CV) | Supplement Table S4, "Sulbactam In presence of durlobactam" |
+| Sulbactam + DUR | `expSd` (`Std Dev`) | `0.639` (4.9% CV) | Supplement Table S4, "Sulbactam In presence of durlobactam" |
+| Durlobactam + SUL | `lka` (`Ka`) | `log(13.5)` (32.6% CV) 1/h | Supplement Table S4, "Durlobactam in presence of sulbactam" |
+| Durlobactam + SUL | `lvc` (`V1`) | `log(1.2508)` (8.4% CV) L/kg | Supplement Table S4, "Durlobactam in presence of sulbactam" |
+| Durlobactam + SUL | `lvp` (`V2`) | `log(0.2282)` (14.5% CV) L/kg | Supplement Table S4, "Durlobactam in presence of sulbactam" |
+| Durlobactam + SUL | `lcl` (`Cl1`) | `log(3.0747)` (7.3% CV) L/kg/h | Supplement Table S4, "Durlobactam in presence of sulbactam" |
+| Durlobactam + SUL | `lq` (`Cl2`) | `log(0.0641)` (14.8% CV) L/kg/h | Supplement Table S4, "Durlobactam in presence of sulbactam" |
+| Durlobactam + SUL | `etalcl` (`Omega_Cl`) | `0.014` (variance, ~11.9% CV) | Supplement Table S4, "Durlobactam in presence of sulbactam" |
+| Durlobactam + SUL | `etalvp` (`Omega_V2`) | `0.052` (variance, ~23.1% CV) | Supplement Table S4, "Durlobactam in presence of sulbactam" |
+| Durlobactam + SUL | `expSd` (`Std Dev`) | `0.554` (4.4% CV) | Supplement Table S4, "Durlobactam in presence of sulbactam" |
+
+# Virtual cohort and simulation
+
+Original mouse concentration-time records are not publicly available. Below we
+construct virtual cohorts (100 mice per arm) for the single-dose SC regimens
+shown in Supplemental Figure 2 (sulbactam 40 and 320 mg/kg; durlobactam 10 and
+80 mg/kg) and the lung/ELF study dose in Supplemental Information Table 2
+(sulbactam 100 mg/kg and durlobactam 25 mg/kg), plus typical-value profiles for
+the sulbactam monotherapy model and the q3h regimens in Supplemental Table 1.
+
+```{r cohort}
+set.seed(20240111)
+
+obs_times_12h <- sort(unique(c(
+  0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12
+)))
+
+make_sc_cohort <- function(n, dose_mg_kg, treatment_label, times, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = as.numeric(dose_mg_kg),
+    cmt = "depot",
+    treatment = treatment_label,
+    dose_mg_kg = as.numeric(dose_mg_kg)
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      treatment = treatment_label,
+      dose_mg_kg = as.numeric(dose_mg_kg)
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+
+events_sul_combo <- dplyr::bind_rows(
+  make_sc_cohort(n_per_arm, 40, "Sulbactam 40 mg/kg SC", obs_times_12h, id_offset = 0L),
+  make_sc_cohort(n_per_arm, 100, "Sulbactam 100 mg/kg SC", obs_times_12h, id_offset = 100L),
+  make_sc_cohort(n_per_arm, 320, "Sulbactam 320 mg/kg SC", obs_times_12h, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_sul_combo[, c("id", "time", "evid")])))
+
+events_dur_combo <- dplyr::bind_rows(
+  make_sc_cohort(n_per_arm, 10, "Durlobactam 10 mg/kg SC", obs_times_12h, id_offset = 300L),
+  make_sc_cohort(n_per_arm, 25, "Durlobactam 25 mg/kg SC", obs_times_12h, id_offset = 400L),
+  make_sc_cohort(n_per_arm, 80, "Durlobactam 80 mg/kg SC", obs_times_12h, id_offset = 500L)
+)
+stopifnot(!anyDuplicated(unique(events_dur_combo[, c("id", "time", "evid")])))
+
+events_sul_mono_typ <- dplyr::bind_rows(
+  make_sc_cohort(1L, 40, "Sulbactam 40 mg/kg SC (alone)", obs_times_12h, id_offset = 600L),
+  make_sc_cohort(1L, 100, "Sulbactam 100 mg/kg SC (alone)", obs_times_12h, id_offset = 601L)
+)
+stopifnot(!anyDuplicated(unique(events_sul_mono_typ[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+mod_sul_combo <- readModelDb("ODonnell_2024_sulbactam_combination_mouse")
+mod_dur_combo <- readModelDb("ODonnell_2024_durlobactam_mouse")
+mod_sul_mono  <- readModelDb("ODonnell_2024_sulbactam_monotherapy_mouse")
+
+sim_sul_combo <- rxode2::rxSolve(
+  mod_sul_combo,
+  events = events_sul_combo,
+  keep = c("treatment", "dose_mg_kg")
+) |>
+  as.data.frame()
+
+sim_dur_combo <- rxode2::rxSolve(
+  mod_dur_combo,
+  events = events_dur_combo,
+  keep = c("treatment", "dose_mg_kg")
+) |>
+  as.data.frame()
+
+# Typical-value (zero random effects) predictions for the 4 Supplemental Figure 2 arms
+events_fig_s2_sul_typ <- dplyr::bind_rows(
+  make_sc_cohort(1L, 40, "Sulbactam 40 mg/kg SC", obs_times_12h, id_offset = 700L),
+  make_sc_cohort(1L, 100, "Sulbactam 100 mg/kg SC", obs_times_12h, id_offset = 701L),
+  make_sc_cohort(1L, 320, "Sulbactam 320 mg/kg SC", obs_times_12h, id_offset = 702L)
+)
+events_fig_s2_dur_typ <- dplyr::bind_rows(
+  make_sc_cohort(1L, 10, "Durlobactam 10 mg/kg SC", obs_times_12h, id_offset = 710L),
+  make_sc_cohort(1L, 25, "Durlobactam 25 mg/kg SC", obs_times_12h, id_offset = 711L),
+  make_sc_cohort(1L, 80, "Durlobactam 80 mg/kg SC", obs_times_12h, id_offset = 712L)
+)
+
+sim_sul_combo_typ <- rxode2::rxSolve(
+  mod_sul_combo |> rxode2::zeroRe(),
+  events = events_fig_s2_sul_typ,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_dur_combo_typ <- rxode2::rxSolve(
+  mod_dur_combo |> rxode2::zeroRe(),
+  events = events_fig_s2_dur_typ,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_sul_mono_typ <- rxode2::rxSolve(
+  mod_sul_mono,
+  events = events_sul_mono_typ,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Sanity: all simulated concentrations remain finite and non-negative within solver tolerance
+stopifnot(
+  all(is.finite(sim_sul_combo$Cc)),
+  all(is.finite(sim_dur_combo$Cc)),
+  all(is.finite(sim_sul_mono_typ$Cc)),
+  all(sim_sul_combo$Cc >= -1e-6 * max(sim_sul_combo$Cc)),
+  all(sim_dur_combo$Cc >= -1e-6 * max(sim_dur_combo$Cc)),
+  all(sim_sul_mono_typ$Cc >= -1e-6 * max(sim_sul_mono_typ$Cc))
+)
+```
+
+# Replicate published figures
+
+## Supplemental Figure 2: Two-compartment popPK fits (4:1 SUL:DUR)
+
+Supplemental Figure 2 of O'Donnell et al. (2024) plots plasma concentrations in
+`ng/mL` (`1 ug/mL = 1,000 ng/mL`) over 0-12 h on a log10 y-axis for sulbactam
+at 40 and 320 mg/kg SC and durlobactam at 10 and 80 mg/kg SC. Below, the solid
+line shows the typical-value model fit (`zeroRe()`), the darker ribbon shows
+the 5th-95th percentile of individual predictions (`Cc`, IIV only), and the
+lighter ribbon shows the 5th-95th percentile of simulated observations (`sim`,
+IIV plus log-normal residual variability).
+
+```{r figure-s2, fig.width = 8, fig.height = 6}
+fig_s2_arms <- c(
+  "Sulbactam 40 mg/kg SC",
+  "Durlobactam 10 mg/kg SC",
+  "Sulbactam 320 mg/kg SC",
+  "Durlobactam 80 mg/kg SC"
+)
+
+fig_s2_vpc <- dplyr::bind_rows(sim_sul_combo, sim_dur_combo) |>
+  dplyr::filter(treatment %in% fig_s2_arms, time >= 0.05) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = fig_s2_arms),
+    Cc_ng = pmax(Cc, 0) * 1000,
+    sim_ng = pmax(sim, 0) * 1000
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    ipred_q05 = stats::quantile(Cc_ng, 0.05, na.rm = TRUE),
+    ipred_q50 = stats::quantile(Cc_ng, 0.50, na.rm = TRUE),
+    ipred_q95 = stats::quantile(Cc_ng, 0.95, na.rm = TRUE),
+    obs_q05 = stats::quantile(sim_ng, 0.05, na.rm = TRUE),
+    obs_q95 = stats::quantile(sim_ng, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+fig_s2_typ <- dplyr::bind_rows(sim_sul_combo_typ, sim_dur_combo_typ) |>
+  dplyr::filter(treatment %in% fig_s2_arms, time >= 0.05) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = fig_s2_arms),
+    Cc_ng = pmax(Cc, 0) * 1000
+  )
+
+ggplot(fig_s2_vpc, aes(x = time)) +
+  geom_ribbon(aes(ymin = obs_q05, ymax = obs_q95, fill = "5th-95th pct (IIV + RUV)"), alpha = 0.20) +
+  geom_ribbon(aes(ymin = ipred_q05, ymax = ipred_q95, fill = "5th-95th pct (IIV)"), alpha = 0.35) +
+  geom_line(data = fig_s2_typ, aes(y = Cc_ng, color = "Typical model fit"), linewidth = 0.9) +
+  facet_wrap(~treatment, scales = "free_y", ncol = 2) +
+  scale_y_log10() +
+  scale_fill_manual(
+    name = NULL,
+    values = c("5th-95th pct (IIV + RUV)" = "#6baed6", "5th-95th pct (IIV)" = "#2171b5")
+  ) +
+  scale_color_manual(name = NULL, values = c("Typical model fit" = "#08306b")) +
+  labs(
+    x = "Time (h)",
+    y = "Unbound / total plasma concentration (ng/mL)",
+    title = "Supplemental Figure 2 replication: 2-compartment murine popPK fits",
+    caption = "Replicates Supplemental Figure 2 of O'Donnell et al. (2024) across 4:1 SUL:DUR SC doses."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Sulbactam monotherapy vs. combination PK
+
+Table S4 reports higher apparent clearance (`CL1/F = 4.4514` vs `2.5617`
+L/kg/h) and central volume (`V1/F = 1.8847` vs `1.0177` L/kg) for sulbactam
+administered alone compared with sulbactam co-administered with durlobactam at
+a 4:1 ratio. The figure below compares the two typical-value profiles at 40 and
+100 mg/kg SC.
+
+```{r figure-mono-vs-combo, fig.width = 7, fig.height = 4}
+mono_combo_df <- dplyr::bind_rows(
+  sim_sul_mono_typ |>
+    dplyr::mutate(
+      regimen = "Sulbactam alone",
+      dose_label = paste0(dose_mg_kg, " mg/kg SC")
+    ),
+  sim_sul_combo_typ |>
+    dplyr::filter(dose_mg_kg %in% c(40, 100)) |>
+    dplyr::mutate(
+      regimen = "Sulbactam + durlobactam (4:1)",
+      dose_label = paste0(dose_mg_kg, " mg/kg SC")
+    )
+) |>
+  dplyr::filter(time >= 0.05)
+
+ggplot(mono_combo_df, aes(x = time, y = Cc, color = regimen)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~dose_label, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Sulbactam plasma concentration (ug/mL)",
+    color = "Model",
+    title = "Typical-value sulbactam plasma PK: monotherapy vs. 4:1 combination",
+    caption = "Typical-value predictions from Supplemental Table 4 of O'Donnell et al. (2024)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Supplemental Table 1 verification: sulbactam `%fT>MIC` (q3h)
+
+Supplemental Information Table 1 lists the sulbactam `f%T>MIC` values simulated
+by the authors for six MDR *A. baumannii* isolates when sulbactam was given
+subcutaneously every 3 h (`q3h`, 8 doses over 24 h) alongside titrated
+durlobactam. Because mouse `fu = 1`, unbound plasma concentration equals `Cc`.
+Below we simulate those exact six q3h regimens with the typical-value
+combination model and compare simulated `%fT>MIC` against Table S1.
+
+```{r table-s1-check}
+table_s1_ref <- tibble::tribble(
+  ~isolate,  ~mic_ug_ml, ~sul_dose_q3h, ~ref_fT_pct,
+  "ARC3486",  0.5,        15,           43.7,
+  "ARC5077",  4.0,       150,           52.7,
+  "ARC5081",  4.0,        15,           18.3,
+  "ARC5950",  8.0,       150,           42.7,
+  "ARC5954", 16.0,        75,           26.8,
+  "ARC5955",  8.0,        75,           32.8
+)
+
+grid_24h <- seq(0, 24, by = 0.01)
+
+events_s1 <- dplyr::bind_rows(lapply(seq_len(nrow(table_s1_ref)), function(idx) {
+  iso <- table_s1_ref$isolate[[idx]]
+  dose <- table_s1_ref$sul_dose_q3h[[idx]]
+  mic <- table_s1_ref$mic_ug_ml[[idx]]
+  doses <- tibble::tibble(
+    id = idx,
+    time = seq(0, 21, by = 3),
+    evid = 1L,
+    amt = dose,
+    cmt = "depot",
+    isolate = iso,
+    mic_ug_ml = mic
+  )
+  obs <- tibble::tibble(
+    id = idx,
+    time = grid_24h,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "central",
+    isolate = iso,
+    mic_ug_ml = mic
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}))
+
+sim_s1 <- rxode2::rxSolve(
+  mod_sul_combo |> rxode2::zeroRe(),
+  events = events_s1,
+  keep = c("isolate", "mic_ug_ml"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+s1_summary <- sim_s1 |>
+  dplyr::group_by(isolate, mic_ug_ml) |>
+  dplyr::summarise(
+    sim_fT_pct = 100 * mean(Cc > mic_ug_ml),
+    .groups = "drop"
+  ) |>
+  dplyr::right_join(table_s1_ref, by = c("isolate", "mic_ug_ml")) |>
+  dplyr::mutate(diff_pct_pts = sim_fT_pct - ref_fT_pct)
+
+# Every isolate reproduces Table S1 within 5 percentage points
+stopifnot(
+  nrow(s1_summary) == 6L,
+  all(abs(s1_summary$diff_pct_pts) < 5)
+)
+
+s1_summary |>
+  dplyr::select(isolate, mic_ug_ml, sul_dose_q3h, ref_fT_pct, sim_fT_pct, diff_pct_pts) |>
+  dplyr::rename(
+    "Isolate" = isolate,
+    "SUL-DUR MIC (ug/mL)" = mic_ug_ml,
+    "SUL dose q3h (mg/kg)" = sul_dose_q3h,
+    "Table S1 f%T>MIC (%)" = ref_fT_pct,
+    "Simulated f%T>MIC (%)" = sim_fT_pct,
+    "Diff (pct pts)" = diff_pct_pts
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated vs. published sulbactam %fT>MIC for q3h dosing across six MDR A. baumannii isolates (Supplemental Information Table 1)."
+  )
+```
+
+# PKNCA validation
+
+We compute single-dose NCA parameters over 0-12 h (`auclast`, `cmax`, `tmax`)
+and extrapolated `aucinf.obs` and `half.life` using `PKNCA` for the virtual
+cohorts of `ODonnell_2024_sulbactam_combination_mouse` and
+`ODonnell_2024_durlobactam_mouse`, and verify the exact closed-form clearance
+identity (`AUC0-inf = Dose / CL1`) on dense 0-48 h typical-value profiles for
+all three models.
+
+```{r pknca}
+prep_pknca <- function(sim_df, events_df) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- events_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "ug/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg/kg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_sul_combo <- prep_pknca(sim_sul_combo, events_sul_combo)
+nca_dur_combo <- prep_pknca(sim_dur_combo, events_dur_combo)
+
+nca_all_res <- dplyr::bind_rows(
+  as.data.frame(nca_sul_combo$result),
+  as.data.frame(nca_dur_combo$result)
+)
+
+nca_summary_tbl <- nca_all_res |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-12 (ug*h/mL)" = auclast,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  )
+
+knitr::kable(
+  nca_summary_tbl,
+  digits = 2,
+  caption = "Simulated median single-dose NCA parameters (n = 100 virtual mice per arm; 0-12 h sampling grid)."
+)
+```
+
+```{r closed-form-identity}
+# Verify exact Dose / CL1 identity for all three models on a dense 0-48 h typical-value grid
+grid_48h <- sort(unique(c(
+  seq(0, 1, by = 0.01),
+  seq(1, 6, by = 0.05),
+  seq(6, 48, by = 0.25)
+)))
+
+check_auc_identity <- function(mod, dose, cl_val, label) {
+  ev <- make_sc_cohort(1L, dose, label, grid_48h, id_offset = 0L)
+  s <- rxode2::rxSolve(
+    mod |> rxode2::zeroRe(),
+    events = ev,
+    keep = c("treatment"),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(s$id)) s$id <- 1L
+  nca <- prep_pknca(s, ev)
+  auc_inf <- nca$result$PPORRES[nca$result$PPTESTCD == "aucinf.obs"]
+  auc_exact <- dose / cl_val
+  tibble::tibble(
+    model = label,
+    dose_mg_kg = dose,
+    auc_exact = auc_exact,
+    auc_pknca = auc_inf,
+    pct_diff = 100 * (auc_inf - auc_exact) / auc_exact
+  )
+}
+
+id_checks <- dplyr::bind_rows(
+  check_auc_identity(mod_sul_mono, 100, 4.4514, "Sulbactam alone (100 mg/kg)"),
+  check_auc_identity(mod_sul_combo, 100, 2.5617, "Sulbactam + DUR (100 mg/kg)"),
+  check_auc_identity(mod_dur_combo, 25, 3.0747, "Durlobactam + SUL (25 mg/kg)")
+)
+
+# Trapezoidal PKNCA AUC0-inf on a 0.01 h peak grid agrees with Dose / CL1 to < 0.5%
+stopifnot(
+  nrow(id_checks) == 3L,
+  all(abs(id_checks$pct_diff) < 0.5)
+)
+
+id_checks |>
+  dplyr::rename(
+    "Model and dose" = model,
+    "Dose (mg/kg)" = dose_mg_kg,
+    "Exact Dose/CL1 (ug*h/mL)" = auc_exact,
+    "PKNCA AUC0-inf (ug*h/mL)" = auc_pknca,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Verification of closed-form AUC0-inf = Dose / CL1 across all three murine models."
+  )
+```
+
+## Comparison against published NCA
+
+Supplemental Information Table 2 reports noncompartmental plasma `AUC` values
+measured in neutropenic lung-infected mice following a single SC dose of 100:25
+mg/kg sulbactam:durlobactam (`32.3 ug*h/mL` for sulbactam and `7.0 ug*h/mL` for
+durlobactam, sampled at 0, 1, 3, 6, and 12 h). Below we compare the virtual
+cohort's `PKNCA` `auclast` (0-12 h) from the thigh-infection popPK models
+against those published lung-study plasma AUCs using `ncaComparisonTable()`.
+
+```{r nca_compare}
+published_s2 <- tibble::tribble(
+  ~treatment,                ~auclast,
+  "Sulbactam 100 mg/kg SC",  32.3,
+  "Durlobactam 25 mg/kg SC",  7.0
+)
+
+cmp_s2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_all_res,
+  reference = published_s2,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+# Cohort medians sit ~15-21% above the sparse-sampled Table S2 lung-study AUC;
+# allow generous headroom for cross-machine RNG variation while catching
+# unit or clearance transcription errors.
+sim_aucs <- nca_all_res |>
+  dplyr::filter(
+    treatment %in% published_s2$treatment,
+    PPTESTCD == "auclast"
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_auc = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(published_s2, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (med_auc - auclast) / auclast)
+
+stopifnot(
+  nrow(sim_aucs) == 2L,
+  all(abs(sim_aucs$pct_diff) < 30)
+)
+
+knitr::kable(
+  cmp_s2,
+  caption = "Simulated (thigh-infection popPK, dense 0-12 h grid) vs. published (Table S2 lung-infection ELF study, sparse 0/1/3/6/12 h grid) plasma AUC. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated median `AUC0-12` for sulbactam 100 mg/kg (~39 ug*h/mL, analytical
+`Dose / CL1 = 39.04 ug*h/mL`) and durlobactam 25 mg/kg (~8.1 ug*h/mL,
+analytical `Dose / CL1 = 8.13 ug*h/mL`) sit ~16-21% above the observed plasma
+AUCs in Supplemental Table 2 (`32.3` and `7.0 ug*h/mL`). Two study-design
+factors account for this modest positive offset: (1) Table S2 comes from a
+separate lung-infection ELF study (`n = 4` mice/timepoint) rather than the
+thigh-infection PK dataset used to fit Table S4, and (2) Table S2 sampled only
+at 0, 1, 3, 6, and 12 h, omitting the early subcutaneous absorption peak
+(`Tmax ~ 0.16 h` with `Ka = 12-13.5 /h`) that linear trapezoidal integration
+underestimates when the first post-dose sample is at 1 h.
+
+# Assumptions and deviations
+
+- **Three separate PK models**: Supplemental Information Table 4 reports three
+  distinct parameter columns (`Sulbactam Alone`, `Sulbactam In presence of
+  durlobactam`, and `Durlobactam in presence of sulbactam`) with different
+  structural values and variance reporting. The package implements them as
+  three independent models (`ODonnell_2024_sulbactam_monotherapy_mouse`,
+  `ODonnell_2024_sulbactam_combination_mouse`, and
+  `ODonnell_2024_durlobactam_mouse`) rather than pooling them with an
+  unreported interaction term.
+- **Unreported IIV and residual error for sulbactam monotherapy**: In Table S4,
+  the `Std Dev`, `Omega_Cl`, and `Omega_V2` cells are blank for
+  `Sulbactam Alone` (and `%CV` is omitted for `V1`, `V2`, `Cl1`, and `Cl2`).
+  No etas are declared and `expSd` is fixed at `0` in
+  `ODonnell_2024_sulbactam_monotherapy_mouse` rather than inventing variances.
+- **Log-additive residual error encoding**: Materials and Methods specify a
+  two-compartment model incorporating a log-additive error model in Phoenix 6.2
+  NLME, and Table S4 footnote c defines `Std Dev` as the standard deviation of
+  epsilon (`0.639` for sulbactam + durlobactam; `0.554` for durlobactam +
+  sulbactam). Both combination models encode this exactly as `Cc ~ lnorm(expSd)`
+  on the linear concentration scale (`CObs = C * exp(eps)`), which preserves
+  positivity and exact log-normal spread at high residual SD.
+- **Interpretation of `Omega_Cl` and `Omega_V2`**: Phoenix NLME `Omega` entries
+  (`0.019` and `0.204` for sulbactam; `0.014` and `0.052` for durlobactam) are
+  encoded as log-normal random-effect variances (`Var(eta)`), yielding ~13.8%
+  and ~47.6% CV for sulbactam and ~11.9% and ~23.1% CV for durlobactam.
+- **Murine unbound fraction (`fu = 1.0`)**: Materials and Methods report a 100%
+  unbound fraction in mouse plasma for both sulbactam and durlobactam, so `Cc`
+  represents both total and unbound plasma concentration.
+- **Static 24-h Hill exposure-response regressions not packaged as ODE models**:
+  Figures 1-3 and Supplemental Figure 1 show static 24-h bacterial burden
+  change (`log10 CFU/g`) versus `%fT>MIC` or `fAUC/MIC`, and Tables 2-4 report
+  only derived efficacy targets (1-log10 reduction, 2-log10 reduction, `EC80`,
+  and `R^2`). Because the underlying Hill parameters (`E0`, `Emax`, `EC50`, and
+  Hill coefficient) are not reported in the text, tables, supplement, or figure
+  panels, only the three population PK models are packaged.
+- **Supplemental figure numbering in the source text**: Materials and Methods
+  cite "Fig. S1" for the representative two-compartment PK fits of sulbactam
+  (320 and 40 mg/kg) and durlobactam (80 and 10 mg/kg), whereas those four
+  panels appear in Supplemental Figure 2 of the supplementary file
+  (Supplemental Figure 1 shows meropenem validation in thigh and lung models).
+- **Errata check**: No erratum or correction notice was present in the PMC JATS
+  record or publisher metadata as of 2026-12-20.

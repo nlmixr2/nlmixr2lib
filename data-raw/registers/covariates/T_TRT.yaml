@@ -1,0 +1,43 @@
+names:
+- T_TRT
+type: continuous
+scope: general
+units: weeks
+description: 'The total length of the treatment course a subject actually received,
+  from the first dose to the last, in the source paper''s reporting unit. A per-subject
+  summary of the whole course - NOT an elapsed-time-since-event regressor like `T_FIRSTDOSE`,
+  and not a per-record covariate. Member of the `T_<event>` family in the same "total
+  duration of a named event" sense as `T_CPB` (total cardiopulmonary bypass duration),
+  rather than the "time since" sense of `T_ECMO` or `T_DIAG_DIAB`. Its usual role
+  is in an outcome or exposure-response model, where it separates patients who completed
+  the planned course from those who stopped early for futility, toxicity, or withdrawal.
+  Units: Document per-model via `covariateData[[T_TRT]]$units` when a paper reports
+  days, months, or cycles.'
+example_models:
+- Riggs_2012_albinterferon_svr_gt1.R
+- Riggs_2012_albinterferon_svr_gt23.R
+- Kemal_2026_nemtabrutinib_bor.R
+notes: 'Reference: supplied as a duration. Papers commonly consume it DICHOTOMIZED
+  against the protocol''s full planned course; binarize inside `model()` so the threshold
+  stays auditable, as the `ALP` entry prescribes for above-ULN indicators. Full-course
+  values observed: 48 weeks (Riggs 2012 chronic HCV genotype 1) and 24 weeks (Riggs
+  2012 chronic HCV genotype 2/3). Dichotomization is not the only consuming form:
+  Kemal 2026 instead keeps the duration continuous and passes it through a saturable
+  Emax-type term `T_TRT / (ET50 + T_TRT)`, motivated by the expectation that the effect
+  of time on response rate persists only initially. Both forms are applied inside
+  `model()`, which is what keeps the column itself form-neutral. The dichotomization
+  threshold is protocol-specific and can differ between two models extracted from
+  the SAME paper, as the Riggs 2012 pair shows - which is a good reason to carry the
+  duration continuously in the column and apply the cut-point in `model` rather than
+  shipping a pre-computed binary. Beware the confounding this covariate usually carries:
+  a short course is very often a consequence of the outcome being modelled (early
+  discontinuation for lack of efficacy or for an adverse event), so a large negative
+  coefficient on treatment duration in an efficacy model is not evidence that longer
+  treatment causes response. Record in `covariateData[[T_TRT]]$notes` what the source
+  says about that confounding - Riggs 2012, for instance, argues explicitly that exposure
+  and duration are not confounded in its SVR model because Cavg had approached steady
+  state before the futility assessments. Distinct from `T_FIRSTDOSE` (time elapsed
+  since the first dose, a within-course time axis) and from `TRT` / `TRT_PHASE` (which
+  treatment or which phase, not how long).'
+gloss: canonical for total duration of study treatment received
+section: Occasion / period (IOV)

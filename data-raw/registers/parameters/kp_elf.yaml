@@ -1,0 +1,29 @@
+names:
+- kp_elf
+- kpu_elf
+type: paper-named-param
+role: Partition coefficient between the central compartment and the pulmonary epithelial-lining-fluid
+  space, entering the central-to-ELF micro-rate constant as `k_central_elf = (q_elf
+  / vc) * kp_elf` against `k_elf_central = q_elf / v_elf`, so at pseudo-equilibrium
+  the ELF:plasma concentration ratio (and hence the ELF:plasma AUC ratio) equals `kp_elf`
+  exactly. Unitless, normally in (0, 1]. Inside `model` the bare name is `kp_elf`;
+  the log-transformed `lkp_elf` form is used in `ini`, since the coefficient is strictly
+  positive. A member of the `kp_<tissue>` family like `kp_milk`; the ELF destination
+  token is the one already carried by the registered `elf` compartment and by `lq_elf`
+  / `lv_elf` / `lcl_elf` / `lq_elf_lung`.
+example_models: Paiboonvong_2025_sitafloxacin.R
+notes: Auto-approved as a well-formed destination-token sibling of `kp_milk`, following
+  the same milk-to-ELF hop by which `lq_elf` was registered as the second member of
+  the `lq_<destination>` family founded by `lq_milk`. **Check where the paper puts
+  the unbound fraction before reading a published value as a total-plasma ratio.**
+  In the founding example the authors code `K24 = QELF*fu*PC/VBD` with an unmodified
+  `K42 = QELF/VELF`, so the estimated coefficient is the ELF-to-*unbound*-plasma ratio,
+  `kpu_elf`, and the ELF-to-total-plasma ratio the model produces is `fu * kpu_elf`
+  -- 0.486 rather than the 0.772 the prose quotes. Distinct from `ppc`, which is the
+  gain of a Sheiner-style effect compartment (`d Ce / dt = ke0 * (ppc * Cc - Ce)`)
+  with no mass transfer and no compartment volume; use `ppc` when the ELF limb is
+  a driven effect compartment and `kp_elf` when it is a real peripheral compartment
+  with `q_elf` and `v_elf`. Distinct also from the physiologic `kp_lung`, which partitions
+  into lung *tissue* rather than into the airspace lining fluid.
+gloss: canonical ELF:plasma partition coefficient, total and unbound plasma
+section: Paper-named mechanistic parameters

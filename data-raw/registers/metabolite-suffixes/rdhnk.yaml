@@ -1,0 +1,7 @@
+names:
+- rdhnk
+role: R-dehydronorketamine, the R-enantiomer sibling of `sdhnk`.
+example_models: Kamp_2020_ketamine.R
+notes: Paired with `sdhnk` for an enantiomer-resolved racemic-ketamine model.
+gloss: canonical R-dehydronorketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)

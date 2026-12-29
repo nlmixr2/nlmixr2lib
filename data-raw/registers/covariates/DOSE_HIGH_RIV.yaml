@@ -1,0 +1,22 @@
+names:
+- DOSE_HIGH_RIV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose record is at the 20 mg-equivalent body-weight-adjusted rivaroxaban
+  dose, 0 = the 10 mg-equivalent body-weight-adjusted rivaroxaban dose. The Willmann
+  2018 EINSTEIN-Jr phase I paediatric study (NCT01145859) dosed children with body-weight-adjusted
+  amounts targeting adult exposures of either rivaroxaban 10 mg or 20 mg; the popPK
+  model estimates a relative bioavailability F1 = 0.648 for the 20 mg-equivalent dose,
+  with the 10 mg-equivalent dose anchored at F1 = 1 by definition.
+reference_category: 0 (10 mg-equivalent body-weight-adjusted dose; relative bioavailability
+  fixed to 1 in the source paper).
+example_models: Willmann_2018b_rivaroxaban.R
+notes: Specific scope because the 20 mg-equivalent vs 10 mg-equivalent dose stratification
+  and the 0.648 relative-bioavailability estimate are intrinsically tied to the Willmann
+  2018 EINSTEIN-Jr phase I paediatric study. Drug-specific member of the `DOSE_HIGH_*`
+  family alongside `DOSE_HIGH_EFL` (Jansson 2008 eflornithine high-dose indicator).
+  Per-dose-occasion indicator in principle, although in the Willmann 2018 single-dose
+  study each subject received exactly one rivaroxaban dose.
+gloss: canonical for high-dose rivaroxaban indicator
+section: Formulation / assay / study

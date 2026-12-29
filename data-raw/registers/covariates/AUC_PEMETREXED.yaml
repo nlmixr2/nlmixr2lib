@@ -1,0 +1,28 @@
+names:
+- AUC_PEMETREXED
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Per-patient pemetrexed plasma AUC from 0 to 24 h after the cycle-1 dose,
+  used as a time-fixed exposure covariate in exposure-toxicity models. In the founding
+  model it is predicted by the authors'' PK-Sim PBPK model from patient characteristics
+  (race, age, sex, height, weight, BMI, BSA, eGFR) and the administered dose, with
+  no measured concentrations; the PBPK model itself is not shipped. Units: Document
+  per-model via `covariateData[[AUC_PEMETREXED]]$units`.'
+source_aliases:
+- alias: AUC24
+  note: '`AUC24` -- NONMEM `$INPUT` column in Morita 2026 Text S1; the derived indicator
+    column there is `AUC_2` (1 when AUC0-24 > 175).'
+  from: bullet
+example_models: Morita_2026_pemetrexed.R
+notes: 'Reference: in the founding model only the indicator `AUC_PEMETREXED > 175`
+  enters (reference: at or below 175 ug*h/mL). Ratified by the maintainers 2026-11-20
+  (PMC13516902). Member of the drug-suffixed `AUC_<DRUG>` family, spelled out per
+  the maintainers'' preference. Distinct from the AUC0-inf of the same PBPK simulation,
+  which Morita 2026 screened separately (Table S5) and did not retain; the two correlate
+  at r = 0.999 (Figure S2), but they are not interchangeable column definitions. The
+  175 ug*h/mL cut-off was chosen empirically from a screen of 175 / 200 / 225 / 250
+  (Table S5) and should not be transported to another exposure definition.'
+gloss: canonical for model-predicted pemetrexed plasma AUC from 0 to 24 h after a
+  single cycle dose
+section: Drug exposure metrics

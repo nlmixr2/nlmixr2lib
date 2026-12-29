@@ -1,0 +1,22 @@
+names:
+- leps_ee
+- eps_ee
+type: paper-named-param
+role: 'Unitless proportionality between the percent change in energy expenditure and
+  the percent change in body weight in a Hall-type energy-balance model: `eecfb =
+  eps_ee * bwcfb`. As weight falls, expenditure falls with it and slows further loss.
+  Inside `model()` the bare name is `eps_ee`.'
+source_aliases:
+- alias: epsilon
+  note: '`epsilon` -- Zheng 2023 Methods Eq. 5 and Table 1 (''epsilon (unitless)'').'
+  from: bullet
+example_models:
+- Zheng_2023_compoundh_cyno.R
+- Zheng_2023_dulaglutide_cyno.R
+- Zheng_2023_compoundh_human.R
+notes: Ratified 2026-12-10 with the Zheng 2023 extraction. Distinct from the FGF21
+  energy expenditure per gram of fat that `Weng_2015_PF05231023_dio_mouse_qsp.R` names
+  `eps` locally. Pairs with `rho_bw` and `kcomp_ei`.
+gloss: canonical log-transformed energy-expenditure change per percent body-weight
+  change
+section: Paper-named mechanistic parameters

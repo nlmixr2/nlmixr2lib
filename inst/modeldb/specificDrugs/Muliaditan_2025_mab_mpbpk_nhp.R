@@ -53,6 +53,8 @@ Muliaditan_2025_mab_mpbpk_nhp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lktrans")
+
   compartmentData <- list(
     central = list(analyte = "mAb", units = NA_character_, specimen = "plasma", verified = FALSE),
     tissue_vasc = list(analyte = "mAb", units = NA_character_, specimen = "tissue", verified = FALSE),

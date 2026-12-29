@@ -1,0 +1,13 @@
+names:
+- hmsv
+role: 6-hydroxymethyl simvastatin (HMSV), the CYP3A4/5 hydroxylation product of the
+  simvastatin lactone.
+source_aliases:
+- alias: HMSV
+  note: '`HMSV` -- Ogungbenro 2019.'
+  from: header
+example_models: Ogungbenro_2019_simvastatin.R
+notes: The lactone metabolite. Its open-acid counterpart is [[hmsva]]; the two interconvert
+  in vivo, and Ogungbenro 2019 models only the HMSV -> HMSVA direction.
+gloss: canonical 6-hydroxymethyl simvastatin suffix
+section: Per-paper additions (2026-05-28 naming audit)

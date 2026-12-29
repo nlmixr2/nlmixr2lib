@@ -1,0 +1,11 @@
+kind: pattern
+pattern:
+- few_<organ>
+type: paper-named-param
+role: Extracellular water of the named organ as a fraction of that organ's volume,
+  giving the `<organ>_ew` volume. The intracellular water volume `<organ>_iw` is then
+  usually taken as the remainder of the organ volume once residual blood and extracellular
+  water are removed.
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical extracellular water volume fraction
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

@@ -213,9 +213,9 @@ Fang_2013_pramlintide <- function() {
     # Glucose disposition, taken from Silber 2007 (Fang 2013 reference 20)
     # and held constant because the pramlintide data could not support
     # their estimation. Table III footnote a.
-    lvgc <- fixed(log(9.33)); label("Central volume of distribution of glucose VGc; Silber 2007 (L)")        # Table III footnote a: V_Gc = 9.33
-    lvgp <- fixed(log(8.56)); label("Peripheral volume of distribution of glucose VGp; Silber 2007 (L)")     # Table III footnote a: V_Gp = 8.56
-    lqg <- fixed(log(0.442)); label("Intercompartmental clearance of glucose QG; Silber 2007 (L/min)")       # Table III footnote a: Q_G = 0.442
+    lvc_glucose <- fixed(log(9.33)); label("Central volume of distribution of glucose VGc; Silber 2007 (L)")        # Table III footnote a: V_Gc = 9.33
+    lvp_glucose <- fixed(log(8.56)); label("Peripheral volume of distribution of glucose VGp; Silber 2007 (L)")     # Table III footnote a: V_Gp = 8.56
+    lq_glucose <- fixed(log(0.442)); label("Intercompartmental clearance of glucose QG; Silber 2007 (L/min)")       # Table III footnote a: Q_G = 0.442
 
     # -----------------------------------------------------------------
     # Random effects. Tables II and III report interindividual (IIV) and
@@ -292,9 +292,9 @@ Fang_2013_pramlintide <- function() {
     imax <- exp(limax)
     ic50 <- exp(lic50)
     smax <- exp(lsmax)
-    vgc <- exp(lvgc)
-    vgp <- exp(lvgp)
-    qg <- exp(lqg)
+    vc_glucose <- exp(lvc_glucose)
+    vp_glucose <- exp(lvp_glucose)
+    q_glucose <- exp(lq_glucose)
 
     # ---------------------------------------------------------------
     # 3. Derived constants and drug effects.
@@ -302,10 +302,10 @@ Fang_2013_pramlintide <- function() {
     # Glucose amounts are carried in mg and the glucose volumes are
     # reported in L, so the concentration conversion uses 10 dL/L
     # (the published control stream hard-codes 93.3 dL and 85.6 dL).
-    vgc_dl <- vgc * 10
-    vgp_dl <- vgp * 10
-    kcp <- qg / vgc                                                # Eq. 6-7 QG/VGc; control stream 0.0473 1/min
-    kpc <- qg / vgp                                                # Eq. 6-7 QG/VGp; control stream 0.0516 1/min
+    vgc_dl <- vc_glucose * 10
+    vgp_dl <- vp_glucose * 10
+    kcp <- q_glucose / vc_glucose                                                # Eq. 6-7 QG/VGc; control stream 0.0473 1/min
+    kpc <- q_glucose / vp_glucose                                                # Eq. 6-7 QG/VGp; control stream 0.0516 1/min
     gc0 <- rbase * vgc_dl                                          # Gc0, baseline central glucose amount (mg)
     kin <- kout * gc0                                              # Eq. 9: kin = kout * Gc0
 

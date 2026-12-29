@@ -59,6 +59,7 @@ Kamal_2017_oseltamivir_qsp <- function() {
   # roles apply.
   paper_specific_compartments <-
     c("susceptible", "exposed", "infected", "recovered")
+  paper_specific_parameters <- c("lkappa")
 
   units <- list(
     time = "day",

@@ -122,7 +122,7 @@ Hamren_2008_tesaglitazar <- function() {
     # a male subject with CRCL = 76 mL/min/1.73 m^2 and not on probenecid).
     lvmax_gluc      <- log(0.188); label("Saturable renal elimination Vmax of acyl glucuronide at reference CRCL 76 (umol/h)")                      # Table 2 Vmax = 0.188 (RSE 23%)
     lkm_gluc        <- log(0.041); label("Michaelis-Menten constant Km of acyl glucuronide renal elimination (umol/L)")                             # Table 2 Km = 0.041 (RSE 29%)
-    lcl_nonren_gluc <- log(1.2);   label("Non-renal clearance CLnrm of acyl glucuronide; linear, loss from circulation (L/h)")                      # Table 2 CLnrm = 1.2 (RSE 11%)
+    lcl_nonrenal_gluc <- log(1.2);   label("Non-renal clearance CLnrm of acyl glucuronide; linear, loss from circulation (L/h)")                      # Table 2 CLnrm = 1.2 (RSE 11%)
     lkbm            <- log(11.7);  label("Biliary excretion rate constant kbm of acyl glucuronide; central_gluc -> gut_gluc (1/h)")                 # Table 2 kbm = 11.7 (RSE 5.9%)
     lkicv           <- log(0.79);  label("Interconversion rate constant kicv; gut hydrolysis + parent reabsorption back into central (1/h)")        # Table 2 'kint = 0.79' (RSE 7.3%); paper-named 'kint' renamed to canonical kicv to disambiguate from the TMDD-canonical kint (see inst/references/parameter-names.md)
     lvc_gluc        <- log(8.5);   label("Central volume of distribution Vcm of acyl glucuronide (L)")                                              # Table 2 Vcm = 8.5 (RSE 17%)
@@ -146,7 +146,7 @@ Hamren_2008_tesaglitazar <- function() {
     etalvc             ~ 0.1416   # Table 2 parametric Vct    39% CV -> log(1 + 0.39^2) = 0.1416
     etalvp             ~ 0.0253   # Table 2 parametric Vpt    16% CV -> log(1 + 0.16^2) = 0.0253
     etalkm_gluc        ~ 0.1283   # Table 2 parametric Km     37% CV -> log(1 + 0.37^2) = 0.1283
-    etalcl_nonren_gluc ~ log(1 + 0.54^2)  # Table 2 parametric CLnrm  54% CV
+    etalcl_nonrenal_gluc ~ log(1 + 0.54^2)  # Table 2 parametric CLnrm  54% CV
 
     # Residual error (Table 2 'Residual error estimates (proportional models)').
     # The source paper used untransformed plasma and urine data with
@@ -185,7 +185,7 @@ Hamren_2008_tesaglitazar <- function() {
                       (CRCL / 76) *
                       (1 + e_probenecid_vmax_gluc * CONMED_PROBENECID)
     km             <- exp(lkm_gluc + etalkm_gluc)
-    cl_nonren_gluc <- exp(lcl_nonren_gluc + etalcl_nonren_gluc)
+    cl_nonrenal_gluc <- exp(lcl_nonrenal_gluc + etalcl_nonrenal_gluc)
     kbm            <- exp(lkbm)
     kicv           <- exp(lkicv)
     vc_gluc        <- exp(lvc_gluc)
@@ -204,7 +204,7 @@ Hamren_2008_tesaglitazar <- function() {
     kel_met    <- cl_met         / vc        # parent first-order CLmt formation rate (1/h)
     k12        <- q              / vc        # parent central -> peripheral1 (1/h)
     k21        <- q              / vp        # parent peripheral1 -> central (1/h)
-    kel_nonren <- cl_nonren_gluc / vc_gluc   # metabolite first-order non-renal CL rate (1/h)
+    kel_nonren <- cl_nonrenal_gluc / vc_gluc   # metabolite first-order non-renal CL rate (1/h)
     flux_mm    <- vmax * Cc_gluc / (km + Cc_gluc)  # metabolite M-M renal elimination (umol/h)
 
     # ------------------------------------------------------------------

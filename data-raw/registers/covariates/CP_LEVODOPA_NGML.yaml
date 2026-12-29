@@ -1,0 +1,28 @@
+names:
+- CP_LEVODOPA_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of levodopa supplied directly as a
+  time-varying covariate column rather than computed from a coupled PK model. Used
+  in PD-only Parkinson's disease motor-response models that drive an effect compartment
+  (`d/dt(effect) = ke0 * (CP_LEVODOPA_NGML - effect)`) from the observed or separately
+  simulated levodopa concentration.
+example_models:
+- Mao_2013_levodopa_tapping.R
+- Mao_2013_levodopa_updrs3.R
+- Mao_2013_levodopa_dyskinesia.R
+notes: 'Reference: drives the effect compartment, whose concentration enters a sigmoid
+  Emax / Imax term. Set to 0 before the first dose in a levodopa-free subject. Reference
+  values observed: mean peak plasma levodopa about 3000 ng/mL after IPX066 and 2360
+  ng/mL after immediate-release carbidopa-levodopa in advanced Parkinson''s disease
+  (Mao 2013 Discussion, citing Hauser 2011). Specific scope; levodopa-specific. Follows
+  the `CP_<drug>_<units>` precedent (`CP_BPN_NGML`, `CP_MORPH_NGML`, `CP_OXY_NGML`).
+  Mao 2013 fitted the PD models to the observed levodopa concentrations and published
+  no PK model for its IPX066 / immediate-release study, so a user supplies measured
+  concentrations or simulates them from a separate levodopa popPK model; note that
+  `Senek_2018_levodopa_carbidopa.R` and `Senek_2020_levodopa.R` report concentrations
+  in ug/mL, which must be multiplied by 1000 for this column.'
+gloss: canonical for instantaneous levodopa plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

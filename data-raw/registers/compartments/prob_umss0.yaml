@@ -1,0 +1,43 @@
+names:
+- prob_umss0
+- prob_umss1
+- prob_umss2
+- prob_umss3
+- prob_umss_ge1
+- prob_umss_ge2
+- prob_umss_ge3
+role: 'Probabilities (0..1) attached to the University of Michigan Sedation Scale
+  (UMSS), a five-level observer-scored paediatric sedation scale: 0 awake and alert,
+  1 minimally sedated, 2 moderately sedated (easily aroused by light touch or a simple
+  verbal command), 3 deeply sedated (arousable only with significant physical stimulation),
+  4 unarousable. `prob_umss<k>` is the probability of scoring exactly `k`; `prob_umss_ge<k>`
+  is the cumulative probability of scoring `k` or higher. Output by an ordered-categorical
+  (proportional-odds) PD model driven by effect-site concentrations.'
+source_aliases:
+- alias: PGE1
+  note: '`PGE1` ... `PGE3` and `P0` ... `P3` -- Colin 2025 Supplemental Digital Content
+    1 UMSS control stream (`Pr[Y>=k]` and `Pr[Y=k]`).'
+  from: header
+- alias: PGE3
+  note: '`PGE1` ... `PGE3` and `P0` ... `P3` -- Colin 2025 Supplemental Digital Content
+    1 UMSS control stream (`Pr[Y>=k]` and `Pr[Y=k]`).'
+  from: header
+- alias: P0
+  note: '`PGE1` ... `PGE3` and `P0` ... `P3` -- Colin 2025 Supplemental Digital Content
+    1 UMSS control stream (`Pr[Y>=k]` and `Pr[Y=k]`).'
+  from: header
+- alias: P3
+  note: '`PGE1` ... `PGE3` and `P0` ... `P3` -- Colin 2025 Supplemental Digital Content
+    1 UMSS control stream (`Pr[Y>=k]` and `Pr[Y=k]`).'
+  from: header
+example_models: Colin_2025_remimazolam_umss.R
+notes: Members of the `prob_<endpoint>` family, validated by `probOutputRegex`; documented
+  here because the suffix direction is load-bearing. **`_ge<k>` is cumulative upwards
+  and `<k>` bare is exact.** The UMSS runs in the clinically intuitive direction --
+  a HIGHER score is DEEPER sedation, so `prob_umss_ge<k>` rises with exposure -- which
+  is the opposite of MOAA/S, whose cumulative outputs are `prob_moaas_le<k>`. The
+  two scales do not share cutpoints and must not be mapped onto each other. Time-varying,
+  like `prob_moaas*`.
+gloss: canonical University of Michigan Sedation Scale category and cumulative probability
+  outputs
+section: Survival / dropout cumulative-hazard compartments

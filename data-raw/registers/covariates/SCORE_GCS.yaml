@@ -1,0 +1,29 @@
+names:
+- SCORE_GCS
+type: continuous
+scope: general
+units: (score)
+description: 'Total score on the Glasgow Coma Scale (GCS), the bedside instrument
+  for grading impairment of consciousness from the sum of the best eye (1-4), verbal
+  (1-5) and motor (1-6) responses. Range 3-15; **15 is fully conscious and 3 is deep
+  coma, so a HIGHER value is better.** Units: score points, 3-15.'
+source_aliases:
+- alias: GCSB
+  note: '`GCSB` -- baseline GCS, the NONMEM `$INPUT` name in the Svensson 2020 survival
+    control stream.'
+  from: bullet
+- alias: GCS
+  note: '`GCS` -- the current-occasion score.'
+  from: bullet
+example_models: Svensson_2020_rifampicin_survival.R
+notes: 'Reference: continuous. Baseline-versus-time-varying status is recorded per
+  model in `covariateData[[SCORE_GCS]]$notes`, following the `SCORE_NIHSS` convention
+  of not carrying a `_BL` suffix on the canonical name. Reference value observed:
+  13 (Svensson 2020 cohort median at baseline). Member of the `SCORE_<INSTRUMENT>`
+  family (`SCORE_NIHSS`, `SCORE_MMSE`, `SCORE_CDR_SOB`, ...). Orientation is opposite
+  to `SCORE_NIHSS` (there a lower score is better). Some datasets carry the three
+  component subscores (E, V, M) separately; sum them before storing here, and register
+  sibling canonicals if a model uses a subscore on its own. The pediatric GCS shares
+  the 3-15 range and may be stored here with a note.'
+gloss: canonical for Glasgow Coma Scale total score
+section: Disease severity scores

@@ -1,0 +1,29 @@
+names:
+- PRIOR_ANTITUBERCULOSIS
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient received antituberculosis treatment shortly before starting
+  the study drug (in the founding model, any TB treatment within 1 month before the
+  first bedaquiline dose); 0 = treatment-naive at the start of the study drug. Time-fixed
+  per subject. Captures that patients already on TB therapy enter with a partly treated
+  bacterial population, independent of which background drugs continue during the
+  study.
+reference_category: 0 (treatment-naive).
+source_aliases:
+- alias: p_preT
+  note: '`p_preT` -- Tanneau 2020 paper symbol ("presence of TB pre-treatment").'
+  from: bullet
+- alias: BG
+  note: '`BG` -- Tanneau 2020 NONMEM `$INPUT` column (`BGEFF*BG2` in `$PK`).'
+  from: bullet
+example_models: Tanneau_2020_bedaquiline.R
+notes: Record the look-back window in each model's `covariateData[[PRIOR_ANTITUBERCULOSIS]]$notes`;
+  the founding model uses 1 month. Distinct from `DIS_TB_MDR` / `DIS_TB_XDR` (drug-resistance
+  strata, which in practice correlate with prior treatment but are classified from
+  drug-susceptibility testing) and from the `PRIOR_<class>` indicators of other therapeutic
+  areas. The duration of pretreatment (`d_preT`, median 54 days in C209) was screened
+  by Tanneau 2020 but not retained; a model that uses it needs its own continuous
+  column.
+gloss: canonical for recent prior antituberculosis treatment indicator
+section: Infectious disease

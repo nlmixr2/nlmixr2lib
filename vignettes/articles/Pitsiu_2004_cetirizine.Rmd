@@ -1,0 +1,464 @@
+---
+title: "Cetirizine (Pitsiu 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cetirizine (Pitsiu 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pitsiu_2004_cetirizine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Pitsiu_2004_cetirizine"))$description`
+* Article: <https://doi.org/10.1046/j.1365-2125.2003.02017.x> (free full text
+  in PubMed Central, PMC1884474)
+
+Pitsiu 2004 pooled six paediatric cetirizine trials and fitted a
+one-compartment model with first-order absorption and elimination in NONMEM
+(FO). Age and sex were the only covariates retained. The final model (Table 4)
+is
+
+* CL/F (L/h) = 0.120 x AGE + 0.771 x (1 - SEX) + 0.592 x SEX, with SEX = 1 for
+  female
+* V/F (L) = 4.00 + 1.42 x AGE
+* ka (1/h) = 2.14 + CL/V, which keeps the absorption rate constant above the
+  elimination rate constant ("to guard for flip-flop", Table 4 footnote)
+
+with exponential IIV of 35.6%, 19.7% and 145% CV on CL/F, V/F and ka and a
+proportional residual error of 26.9%. The same structure was later re-fitted to
+Chinese children by Liu 2024 (packaged as `Liu_2024_cetirizine`).
+
+# Population
+
+The analysis pooled 652 plasma concentrations from 112 children (79 male, 33
+female) aged 0.5-12 years (mean 7.0) and weighing 7.3-53 kg (mean 25.5),
+enrolled in six UCB-funded trials (Table 1). Studies A and B were
+multiple-dose trials in 5- to 12-year-olds with allergic rhinitis (5 or 10 mg
+once daily for 5 weeks; 2.5 or 5 mg twice daily for 2 weeks). Studies C-F were
+single-dose trials: 5 mg in 7- to 12-year-olds (C), 2.5- to 3.8-year-olds (D)
+and 2- to 6-year-olds (E), and 0.25 mg/kg in infants aged 0.5-2 years (F).
+Sixty-four children had rich profiles over 24-72 h and 48 had a single
+steady-state sample.
+
+```{r population}
+str(readModelDb("Pitsiu_2004_cetirizine")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F intercept, male) | `log(0.771)` L/h | Table 4, theta_CL,M |
+| `lcl_female` (CL/F intercept, female) | `log(0.592)` L/h | Table 4, theta_CL,F |
+| `e_age_cl` | 0.120 L/h/year | Table 4, theta_CL,AGE |
+| `lvc` (V/F intercept) | `log(4.00)` L | Table 4, theta_V |
+| `e_age_vc` | 1.42 L/year | Table 4, theta_V,AGE |
+| `lka` (theta_ka) | `log(2.14)` 1/h | Table 4, theta_ka |
+| `etalcl` | 0.356^2 = 0.1267 | Table 4, IIV CL/F 35.6% CV (footnote: CV = sqrt(variance)) |
+| `etalvc` | 0.197^2 = 0.0388 | Table 4, IIV V/F 19.7% CV |
+| `etalka` | 1.45^2 = 2.1025 | Table 4, IIV ka 145% CV |
+| `propSd` | 0.269 | Table 4, residual variability 26.9% CV; proportional model (Results, Basic model) |
+| CL/F and V/F equations | n/a | Table 4; Results text after Table 4 |
+| ka = theta_ka + CL/V | n/a | Table 4 and its footnote |
+| One compartment, first-order absorption and elimination | n/a | Methods, Pharmacokinetic analysis |
+| `Cc = central / vc * 1000` (ng/mL) | n/a | Unit conversion: dose in mg, V/F in L, concentrations in ng/mL (Methods, Database construction) |
+
+# Typical CL/F, V/F and half-life by age (Table 5)
+
+Table 5 of the paper lists the typical CL/F, V/F and half-life at five ages.
+The model's typical values are computed directly from the `ini()` estimates.
+
+```{r typical-by-age}
+mod <- readModelDb("Pitsiu_2004_cetirizine")
+th <- rxode2::rxode(mod)$theta
+
+# Table 5 as published. The two CL/F column headers are printed as
+# 'Females | Males' but the values are in the order male, female: at age 0.5
+# years 0.771 + 0.12 * 0.5 = 0.83 (male) and 0.592 + 0.06 = 0.65 (female),
+# and the half-life columns (headed 'Males | Females') only agree with the
+# volume when the larger clearance is the male one. The values are assigned
+# here to the sex they belong to.
+table5 <- tibble::tribble(
+  ~AGE, ~cl_m_pub, ~cl_f_pub, ~v_pub, ~thalf_m_pub, ~thalf_f_pub,
+  0.5, 0.83, 0.65, 4.71, 3.9, 5.0,
+  2, 1.01, 0.83, 6.84, 4.7, 5.7,
+  6, 1.49, 1.31, 12.5, 5.8, 6.6,
+  7, 1.61, 1.43, 13.9, 6.0, 6.7,
+  12, 2.21, 2.03, 21.0, 6.6, 7.2
+)
+
+typical <- table5 |>
+  mutate(
+    cl_m = th[["e_age_cl"]] * AGE + exp(th[["lcl"]]),
+    cl_f = th[["e_age_cl"]] * AGE + exp(th[["lcl_female"]]),
+    v = exp(th[["lvc"]]) + th[["e_age_vc"]] * AGE,
+    thalf_m = log(2) * v / cl_m,
+    thalf_f = log(2) * v / cl_f
+  )
+
+typical |>
+  select(AGE, cl_m, cl_m_pub, cl_f, cl_f_pub, v, v_pub, thalf_m, thalf_m_pub, thalf_f, thalf_f_pub) |>
+  dplyr::rename(
+    "Age (years)" = AGE,
+    "CL/F male (L/h)" = cl_m, "CL/F male, Table 5" = cl_m_pub,
+    "CL/F female (L/h)" = cl_f, "CL/F female, Table 5" = cl_f_pub,
+    "V/F (L)" = v, "V/F, Table 5" = v_pub,
+    "t1/2 male (h)" = thalf_m, "t1/2 male, Table 5" = thalf_m_pub,
+    "t1/2 female (h)" = thalf_f, "t1/2 female, Table 5" = thalf_f_pub
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical values from the model vs. Table 5 of Pitsiu 2004.")
+
+# Deterministic arithmetic on the published estimates; Table 5 is printed to
+# 2-3 significant figures, so the bounds are its rounding.
+stopifnot(
+  max(abs(typical$cl_m - typical$cl_m_pub)) < 0.006,
+  max(abs(typical$cl_f - typical$cl_f_pub)) < 0.006,
+  max(abs(typical$v - typical$v_pub)) < 0.06,
+  max(abs(typical$thalf_m - typical$thalf_m_pub)) < 0.06,
+  max(abs(typical$thalf_f - typical$thalf_f_pub)) < 0.06
+)
+```
+
+The prose of the paper adds three more typical-value statements, which the
+model reproduces:
+
+```{r prose-checks}
+cl_at <- function(age, sexf) {
+  th[["e_age_cl"]] * age + exp(th[["lcl"]]) * (1 - sexf) + exp(th[["lcl_female"]]) * sexf
+}
+v_at <- function(age) exp(th[["lvc"]]) + th[["e_age_vc"]] * age
+
+prose <- tibble::tribble(
+  ~statement, ~published, ~model,
+  "Adult aged 25 years: V/F (L)", 39, v_at(25),
+  "Adult aged 25 years: CL/F (L/h)", 3.8, cl_at(25, 0),
+  "Adult aged 25 years: t1/2 (h)", 7.3, log(2) * v_at(25) / cl_at(25, 0),
+  "Male-female CL/F difference at 0.5 years (%)", 21.7, 100 * (1 - cl_at(0.5, 1) / cl_at(0.5, 0)),
+  "Male-female CL/F difference at 12 years (%)", 8.1, 100 * (1 - cl_at(12, 1) / cl_at(12, 0)),
+  "Male CL/F at 7 years (mL/min)", 25, cl_at(7, 0) * 1000 / 60
+)
+prose |>
+  dplyr::rename("Statement" = statement, "Published" = published, "Model" = model) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  abs(prose$model[1] - 39) < 0.6,
+  abs(prose$model[2] - 3.8) < 0.05,
+  abs(prose$model[3] - 7.3) < 0.05,
+  abs(prose$model[4] - 21.7) < 0.3,
+  abs(prose$model[5] - 8.1) < 0.05
+)
+```
+
+The 7-year value of 25 mL/min in the Discussion is a rounded 1.61 L/h
+(26.8 mL/min). The Table 4 footnote says the CL/V term "contributes on average
+<10% to the value of ka"; at the typical values it is 4-9%:
+
+```{r ka-share}
+ka_share <- typical |>
+  transmute(AGE, kel_m = cl_m / v, share_pct = 100 * kel_m / (exp(th[["lka"]]) + kel_m))
+knitr::kable(ka_share, digits = 3)
+stopifnot(all(ka_share$share_pct < 10))
+```
+
+# Half-life from a simulated single dose (PKNCA)
+
+A single 5 mg dose is simulated with the typical values (`zeroRe()`) for boys
+and girls at the five Table 5 ages, and PKNCA estimates the terminal half-life
+and AUC0-inf. The reference half-lives are Table 5; the reference AUC0-inf is
+the dose divided by the Table 5 CL/F.
+
+```{r single-dose-typical}
+groups <- tidyr::expand_grid(AGE = table5$AGE, SEXF = c(0, 1)) |>
+  mutate(
+    id = row_number(),
+    group = sprintf("%s, %g y", ifelse(SEXF == 1, "Female", "Male"), AGE)
+  )
+
+obs_times <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72)
+ev_sd <- bind_rows(
+  groups |> mutate(time = 0, amt = 5, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(groups, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_sd <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_sd, keep = c("group")) |>
+  as.data.frame()
+
+conc_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group)
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, group)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sd, Cc ~ time | group + id),
+  PKNCA::PKNCAdose(dose_sd, amt ~ time | group + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+reference_sd <- bind_rows(
+  table5 |> transmute(AGE, SEXF = 0, cl = cl_m_pub, half.life = thalf_m_pub),
+  table5 |> transmute(AGE, SEXF = 1, cl = cl_f_pub, half.life = thalf_f_pub)
+) |>
+  left_join(groups, by = c("AGE", "SEXF")) |>
+  transmute(group, half.life, aucinf.obs = 5 / cl * 1000)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = reference_sd,
+  by = "group",
+  params = c("aucinf.obs", "half.life"),
+  units = c(aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_sd,
+  caption = "Typical-value single 5 mg dose: PKNCA vs. Table 5 (reference AUC0-inf = 5 mg / Table 5 CL/F). * differs from reference by >20%."
+)
+```
+
+Every row agrees within 1%: the absorption rate constant is more than ten
+times the elimination rate constant, so the terminal phase is the
+elimination phase, and the remaining difference is the rounding of Table 5.
+
+# Steady-state exposure by age and regimen (Figure 5)
+
+Figure 5 plots the typical predicted steady-state peak (Css,max) and trough
+(Css,min) against age for five regimens, alongside the adult range at 10 mg once
+daily. The figure is not tabulated, so the comparison is with the two
+statements in the Discussion: 2.5 mg twice daily at 6 months gives
+steady-state concentrations similar to 10 mg once daily at 12 years, and the
+predicted peaks lie between 200 and 500 ng/mL, the range seen in adults at
+10 mg once daily.
+
+```{r figure-5, fig.width = 7, fig.height = 4.5}
+regimens <- tibble::tribble(
+  ~regimen, ~amt, ~ii,
+  "2.5 mg od", 2.5, 24,
+  "2.5 mg bid", 2.5, 12,
+  "5 mg od", 5, 24,
+  "5 mg bid", 5, 12,
+  "10 mg od", 10, 24
+)
+ages_fig5 <- c(0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
+grid5 <- tidyr::expand_grid(regimens, AGE = ages_fig5) |>
+  mutate(id = row_number(), SEXF = 0)
+
+t_end <- 240
+ev5 <- bind_rows(lapply(seq_len(nrow(grid5)), function(i) {
+  r <- grid5[i, ]
+  bind_rows(
+    tibble(time = seq(0, t_end - r$ii, by = r$ii), amt = r$amt, evid = 1L, cmt = "depot"),
+    tibble(time = seq(t_end - 24, t_end, by = 0.1), amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    mutate(id = r$id, AGE = r$AGE, SEXF = r$SEXF, regimen = r$regimen)
+})) |>
+  arrange(id, time, desc(evid))
+
+sim5 <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev5, keep = c("regimen")) |>
+  as.data.frame()
+
+ss5 <- sim5 |>
+  filter(time >= t_end - 24) |>
+  group_by(id, regimen) |>
+  summarise(Cssmax = max(Cc), Cssmin = min(Cc), .groups = "drop") |>
+  left_join(grid5 |> select(id, AGE), by = "id") |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen))
+
+ggplot(ss5, aes(AGE, colour = regimen)) +
+  geom_line(aes(y = Cssmax)) +
+  geom_line(aes(y = Cssmin), linetype = "dotted") +
+  labs(
+    x = "Age (years)", y = "Cetirizine concentration (ng/mL)", colour = "Regimen",
+    title = "Typical steady-state peak (solid) and trough (dotted), boys",
+    caption = "Replicates Figure 5 of Pitsiu 2004."
+  )
+
+anchor <- ss5 |>
+  filter(
+    (regimen == "2.5 mg bid" & AGE == 0.5) | (regimen == "10 mg od" & AGE == 12)
+  ) |>
+  select(regimen, AGE, Cssmax, Cssmin)
+knitr::kable(anchor, digits = 1, caption = "Typical steady state for the two regimens the Discussion compares.")
+
+# Typical-value solve (no random draws). The two regimens the Discussion calls
+# similar have peaks within 15% of each other, and every peak of a labelled
+# regimen falls in the 200-500 ng/mL band the Discussion quotes.
+stopifnot(
+  abs(anchor$Cssmax[1] / anchor$Cssmax[2] - 1) < 0.15,
+  all(anchor$Cssmax > 200 & anchor$Cssmax < 500)
+)
+```
+
+The typical peaks of the two regimens agree within about 10% and both sit
+near the top of the 200-500 ng/mL band. The trough is higher for the infant on
+twice-daily dosing, which is the smaller fluctuation the paper's dosing argument
+relies on.
+
+# Stochastic simulation of the single-dose studies
+
+Studies C-F gave single doses and sampled densely over 24-72 h. The paper
+reports no NCA for them, so this section is a visual check of the variability
+the model implies: 200 children per study, with ages drawn uniformly over each
+study's range in Table 1 and the sex mix of Table 1.
+
+```{r vpc-single-dose, fig.width = 7, fig.height = 5}
+studies <- tibble::tribble(
+  ~study, ~age_lo, ~age_hi, ~p_female, ~dose,
+  "C: 7-12 y, 5 mg", 7, 12, 6 / 14, "5",
+  "D: 2.5-3.8 y, 5 mg", 2.5, 3.8, 3 / 8, "5",
+  "E: 2-5.1 y, 5 mg", 2.25, 5.08, 3 / 8, "5",
+  "F: 0.5-2 y, 0.25 mg/kg", 0.5, 2, 5 / 15, "0.25 mg/kg"
+)
+n_per_study <- 200
+rxode2::rxSetSeed(2004)
+set.seed(2004)
+cohort <- bind_rows(lapply(seq_len(nrow(studies)), function(i) {
+  s <- studies[i, ]
+  tibble(
+    id = (i - 1L) * n_per_study + seq_len(n_per_study),
+    study = s$study,
+    AGE = runif(n_per_study, s$age_lo, s$age_hi),
+    SEXF = rbinom(n_per_study, 1, s$p_female),
+    dose_rule = s$dose
+  )
+})) |>
+  # Infants in study F weighed 7.3-11.3 kg (Table 1); weight is not a model
+  # covariate and is used only to set the 0.25 mg/kg dose.
+  mutate(
+    WT = ifelse(dose_rule == "5", NA_real_, 7.3 + (AGE - 0.5) / 1.5 * (11.3 - 7.3)),
+    amt = ifelse(dose_rule == "5", 5, 0.25 * WT)
+  )
+
+ev_vpc <- bind_rows(
+  cohort |> mutate(time = 0, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(cohort |> select(-amt), time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  select(id, time, amt, evid, cmt, AGE, SEXF, study) |>
+  arrange(id, time, desc(evid))
+
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, keep = c("study")) |>
+  as.data.frame()
+
+sim_vpc |>
+  filter(time <= 24) |>
+  group_by(study, time) |>
+  summarise(
+    Q05 = quantile(sim, 0.05), Q50 = median(sim), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~study) +
+  labs(
+    x = "Time after dose (h)", y = "Cetirizine concentration (ng/mL)",
+    title = "Simulated single-dose profiles (median, 90% interval with residual error)",
+    caption = "Study designs from Pitsiu 2004 Methods and Table 1; cf. Figure 1."
+  )
+```
+
+PKNCA on the same simulated profiles (individual predictions, without residual
+error) gives the per-study exposure summary below.
+
+```{r vpc-nca}
+conc_vpc <- sim_vpc |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, study)
+dose_vpc <- ev_vpc |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, study)
+
+nca_vpc <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_vpc, Cc ~ time | study + id),
+  PKNCA::PKNCAdose(dose_vpc, amt ~ time | study + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+summary(nca_vpc)
+```
+
+The median half-lives step up from about 4-5 h in the infants of study F to
+about 6-7 h in the 7- to 12-year-olds of study C, the age trend the Discussion
+describes ("from 4-5 h at 6 months to about 7 h at 12 years of age").
+
+```{r vpc-thalf-check}
+thalf_by_study <- as.data.frame(nca_vpc) |>
+  filter(PPTESTCD == "half.life") |>
+  group_by(study) |>
+  summarise(median_thalf = median(PPORRES, na.rm = TRUE), .groups = "drop")
+knitr::kable(thalf_by_study, digits = 2)
+
+# Medians of 200 subjects; the bounds are the Discussion's stated range with
+# room for the IIV draw, which moves a median by a few tenths of an hour.
+stopifnot(
+  thalf_by_study$median_thalf[grepl("^F", thalf_by_study$study)] > 3,
+  thalf_by_study$median_thalf[grepl("^F", thalf_by_study$study)] < 5.5,
+  thalf_by_study$median_thalf[grepl("^C", thalf_by_study$study)] > 5.5,
+  thalf_by_study$median_thalf[grepl("^C", thalf_by_study$study)] < 7.5
+)
+```
+
+# Assumptions and deviations
+
+- **Table 5 CL/F column headers are swapped.** The table heads the two CL/F
+  columns 'Females | Males', but the values are the male then the female
+  clearance (0.83 and 0.65 L/h at 6 months, from 0.771 + 0.06 and 0.592 +
+  0.06). The half-life columns, headed 'Males | Females', are consistent with
+  that reading. The comparison above assigns the values to the sex they belong
+  to. The text before Table 5 also lists the ages as 0.5, 2, 5, 6 and 12
+  years, whereas the table rows are 0.5, 2, 6, 7 and 12 years; the table is
+  used.
+- **IIV on ka.** Table 4 gives ka = theta_ka + CL/V and a 145% CV for the IIV
+  on ka without stating where the random effect enters. It is placed on
+  theta_ka only, `ka = theta_ka * exp(eta) + CL/V`, which keeps every
+  individual's ka above their own CL/V and so preserves the stated purpose of
+  the term (no flip-flop). The `Liu_2024_cetirizine` model uses the same
+  placement.
+- **Variances from %CV.** The Table 4 footnote defines each %CV as
+  100 x sqrt(variance), so the OMEGA variances are the squared fractions
+  (0.356^2, 0.197^2, 1.45^2) rather than log(CV^2 + 1). The proportional
+  residual SD is 0.269 on the same reading.
+- **No bioavailability term.** CL/F and V/F are apparent parameters; the
+  formulations (capsule, tablet, drops, solution) were not separable from age
+  (Discussion), so no formulation effect is modelled and the depot dose enters
+  with F = 1.
+- **Uncentred linear covariates.** Age enters CL/F and V/F as printed, with
+  intercepts at age 0. The model was fitted on ages 0.5-12 years; the paper
+  extrapolates it to a 25-year-old adult in the Discussion, which is reproduced
+  above, but predictions outside 0.5-12 years are extrapolations.
+- **Sex coding.** The paper codes SEX = 1 for female, which is the canonical
+  `SEXF`.
+- **Screened covariates.** Body weight, BSA and creatinine clearance were
+  significant univariately (Table 2) but dropped out once age was in the model
+  (Table 3). Weight and creatinine clearance are recorded in
+  `covariatesDataExcluded`; BSA was not taken forward because of its 0.981
+  correlation with weight.
+- **Figure 5 regimen cohort.** Figure 5 does not say whether it shows boys,
+  girls or a pooled typical child; boys are simulated.
+- **Single-dose cohorts.** Ages are drawn uniformly over each study's Table 1
+  range, and the infants' body weight (used only for the 0.25 mg/kg dose) is
+  interpolated linearly over the study F weight range. The paper gives ranges
+  only.
+- No correction notice for Pitsiu 2004 was found in Europe PMC as of
+  2026-12-11.

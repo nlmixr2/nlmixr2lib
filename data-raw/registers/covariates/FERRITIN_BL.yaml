@@ -1,0 +1,30 @@
+names:
+- FERRITIN_BL
+type: continuous
+scope: general
+units: ug/L
+description: 'Pre-treatment (or per-subject anchor-time) serum ferritin concentration.
+  Two complementary uses across iron-related models: (1) as the per-subject initial
+  condition for a ferritin state variable in iron-overload disease-progression models
+  (`ferritin(0) <- FERRITIN_BL`; Bellanti 2015), and (2) as a static per-subject covariate
+  entering a power-law multiplier on hepcidin turnover rate constants in iron-status
+  / menstrual-cycle turnover models (Angeli 2016). Distinct from a state-output ferritin
+  trajectory: `FERRITIN_BL` is a static per-subject covariate (one value, supplied
+  at simulation start); a state-output ferritin would evolve over time per a disease
+  ODE. Units: clinical reporting convention in iron-related papers; numerically equivalent
+  to ng/mL. Document per-model via `covariateData[[FERRITIN_BL]]$units`.'
+example_models:
+- Bellanti_2015_deferoxamine.R
+- Angeli_2016_iron_hepcidin.R
+notes: 'Reference: subject-level baseline supplied as a covariate column. Reference
+  values observed: 2260 ug/L (Bellanti 2015 thalassaemia cohort median; range 393-8500
+  ug/L across 27 transfusion-dependent beta-thalassaemia major patients); 53 ug/L
+  (Angeli 2016 healthy non-menopausal women; mean 53.14, range at 10th-90th percentile
+  18.6-97.4 ug/L). Iron storage protein; elevated in transfusional iron overload (beta-thalassaemia
+  major, sickle-cell disease on chronic transfusion, MDS on transfusion support) and
+  in some inflammatory states (acute-phase reactant); near normal in healthy adults
+  (typically ~30-300 ug/L). Promoted from `specific` to `general` on 2026-06-03 with
+  the Angeli 2016 iron / hepcidin extraction (the second model to register `FERRITIN_BL`
+  with consistent baseline-ferritin semantics across two distinct mechanistic uses).'
+gloss: canonical for baseline serum ferritin concentration
+section: Hematology

@@ -1,0 +1,12 @@
+names:
+- ff_sol
+role: Fat fraction of the soleus muscle measured by single-voxel MR spectroscopy,
+  fat / (fat + water) peak area, as a fraction from 0 to 1.
+source_aliases:
+- alias: FFSOL
+  note: '`FFSOL` -- Kim 2023.'
+  from: header
+example_models: Kim_2023_DMD_6MWD_FFSOL.R
+notes: A fraction, not a percentage. Sibling of `ff_vl`.
+gloss: canonical soleus muscle fat fraction output
+section: Paper-specific PD-endpoint output states

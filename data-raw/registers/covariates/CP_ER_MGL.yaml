@@ -1,0 +1,21 @@
+names:
+- CP_ER_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Instantaneous plasma erucic acid concentration as a time-varying PD driver
+source_aliases:
+- alias: ER
+  note: '`ER` -- source spelling in `Ahmed_2016_lorenzosOil.R`; no value transformation.'
+  from: bullet
+example_models: Ahmed_2016_lorenzosOil.R
+notes: 'Reference: continuous; the reference is read from the model equations Time-varying
+  input. Observed plasma erucic acid concentration in X-ALD patients receiving Lorenzo''s
+  oil. The paper does not develop a PK model for erucic acid; observed values are
+  supplied directly per observation record. Median pretreatment 0.5 mg/L (range 0.22-1.94,
+  n=97); median post-treatment 18.63 mg/L (range 0.21-336.1) (Ahmed 2016 Table 1).
+  Values > 30 mg/L were censored in the paper''s time-to-event analysis as transient
+  peak post-dose concentrations not reflective of steady-state brain exposure.'
+gloss: canonical for instantaneous plasma erucic acid concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

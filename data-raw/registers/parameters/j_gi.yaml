@@ -1,0 +1,13 @@
+names:
+- j_gi
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  j_gi: vascular-to-extravascular CAR-T transmigration rate constant into gastrointestinal
+    interstitium.
+example_models:
+- Singh_2020_idecabtageneVicleucel_mouse_pbpk.R
+- Tsai_2022_cart_liver_tumor_mouse.R
+gloss: canonical vascular-to-extravascular CAR-T transmigration rate constant into
+  gastrointestinal interstitium, Singh 2020 and Tsai 2022 models
+section: Parameters shared within one model lineage

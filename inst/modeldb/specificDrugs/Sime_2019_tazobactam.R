@@ -278,7 +278,7 @@ Sime_2019_tazobactam <- function() {
     # much larger share of total clearance than for ceftolozane (6.9 of 25.4
     # L/h, 27%, against 0.86 of 7.2 L/h, 12%), which makes that
     # extrapolation correspondingly more load-bearing.
-    lcl_nonren <- log(6.9)
+    lcl_nonrenal <- log(6.9)
     label("Clearance intercept, i.e. the arm independent of measured renal function (L/h)")
     # Table 2, Tazobactam / Intercept: mean 6.9 (SD 5.6, CV 81%)
     lcl_renal <- log(17.5)
@@ -340,7 +340,7 @@ Sime_2019_tazobactam <- function() {
     # for the intercept/slope pair, which trade off against one another in
     # any linear fit. See the vignette Assumptions and deviations.
     # =====================================================================
-    etalcl_nonren ~ 0.504465 # Table 2 Intercept CV 81%: log(0.81^2 + 1)
+    etalcl_nonrenal ~ 0.504465 # Table 2 Intercept CV 81%: log(0.81^2 + 1)
     etalcl_renal ~ 0.148420 # Table 2 Slope CV 40%: log(0.40^2 + 1)
     etalvc ~ 0.091758 # Table 2 V CV 31%: log(0.31^2 + 1)
     etalk12 ~ 2.260189 # Table 2 Kcp CV 293%: log(2.93^2 + 1)
@@ -377,9 +377,9 @@ Sime_2019_tazobactam <- function() {
     # Each arm carries its own eta because Table 2 reports a separate SD
     # and CV for the intercept and for the slope.
     # ------------------------------------------------------------------
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 100)
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Central volume (Results): V1 = V * (WT/80)^0.75.
     vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc

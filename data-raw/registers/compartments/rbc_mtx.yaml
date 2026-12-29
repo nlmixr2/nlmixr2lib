@@ -1,0 +1,17 @@
+names:
+- rbc_mtx
+role: Methotrexate (predominantly as methotrexate polyglutamates) accumulated inside
+  red blood cells, carried as an ODE state in concentration units (umol/L). Fed by
+  an influx term driven by the plasma methotrexate concentration and drained by a
+  first-order efflux / elimination rate constant.
+source_aliases:
+- alias: XEMTX
+  note: '`XEMTX` -- used in `Gebhard_2023_methotrexate.R` (paper symbol `X_E^MTX`;
+    the observation is reported as "E-MTX").'
+  from: bullet
+example_models:
+- Gebhard_2023_methotrexate.R
+- Gebhard_2023_mercaptopurine_anc.R
+notes: Distinct from `erythrocytes`, which is a red-cell *count* pool.
+gloss: canonical intracellular red-cell methotrexate pool
+section: Cell populations and lymphoid tissues

@@ -1,0 +1,20 @@
+names:
+- t4_serum
+role: Circulating thyroxine (T4) in serum, as an **amount** distributed in a T4-specific
+  volume of distribution. Fed by transfer out of the thyroid; drains by systemic deiodination
+  to T3 and by non-deiodinative loss. Its deviation from the basal amount drives the
+  HPT negative-feedback terms on TSH production and turnover.
+source_aliases:
+- alias: AT4srm
+  note: '`AT4srm` -- Decrane 2023 (paper p. 4).'
+  from: bullet
+- alias: T4
+  note: '`T4` -- Steffens 2023 Equation (7), total T4 amount (nmol) in a weight-scaled
+    T4 volume, fed by an endogenous production rate and by absorbed levothyroxine.'
+  from: bullet
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+- Steffens_2023_carbimazole.R
+gloss: canonical thyroxine pool in serum
+section: Lab values and endogenous biomarker compartments

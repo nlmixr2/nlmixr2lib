@@ -1,0 +1,22 @@
+names:
+- DIS_PSEUDOMONAS_LUNG_CHRONIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal with a chronic *Pseudomonas aeruginosa* lung infection established
+  by intratracheal inoculation of bacteria embedded in alginate (or agar) beads, the
+  standard rodent model of the mucoid chronic infection of cystic-fibrosis airways,
+  studied about two weeks later; 0 = otherwise. Time-fixed per animal. Mutually exclusive
+  with `DIS_PSEUDOMONAS_LUNG_ACUTE` and `ALGINATE_BEAD_BLANK`.
+reference_category: 0 (not chronically infected; in the founding example this pools
+  healthy, acutely infected and blank-bead animals for the plasma parameters).
+example_models: Dias_2022_tobramycin_rat.R
+notes: 'Ratified 2026-10-02 with `DIS_PSEUDOMONAS_LUNG_ACUTE`. Distinct from the human
+  cystic-fibrosis indicators (`DIS_CF` and the cystic-fibrosis lung-disease section),
+  which describe a patient population rather than an induced animal infection: a covariate
+  query pooling them would return preclinical arms to a user asking for CF patient
+  models. The sterile-bead control of the same protocol is `ALGINATE_BEAD_BLANK`,
+  not 0 on this column alone.'
+gloss: canonical for chronic (alginate-bead) Pseudomonas aeruginosa lung infection
+  (preclinical) indicator
+section: Infectious disease

@@ -1,0 +1,29 @@
+names:
+- lemax_postanesthesia
+- emax_postanesthesia
+type: paper-named-param
+role: 'Maximal increment by which a sedation / behavioral-score baseline recovers
+  from its deeply-anesthetized value as the anesthetic of a prior surgery washes out:
+  `baseline <- rbase + emax_postanesthesia * T_POST_SURG / (t50max + T_POST_SURG)`,
+  so the baseline runs from `rbase` at the end of surgery toward `rbase + emax_postanesthesia`
+  as time grows (i.e. `emax_postanesthesia = SMAX - BASE`, the gap between the end-of-surgery
+  score and the fully-awake maximal score). Inside `model()` the bare name is `emax_postanesthesia`;
+  `lemax_postanesthesia` carries the `ini()` typical value. Per-output / per-drug
+  forms take a suffix (`lemax_postanesthesia_midazolam`).'
+source_aliases:
+- alias: PAEMAX
+  note: '`PAEMAX`, `PAEMAXC`, `TPMAX` -- Bardol 2025 Table 3 and Supplement S7 `$THETA`
+    (clonidine `PAEMAXC` = 11.8 FIX, midazolam `PAEMAX` = 9.3 FIX).'
+  from: bullet
+example_models: Bardol_2025_clonidine_midazolam_comfortb.R
+notes: 'Ratified by the maintainers 2026-12-24 with the Bardol 2025 extraction. A
+  member of the `emax` increment family (it is an increment added to a baseline, like
+  the bare `emax`), suffixed with the mechanism it belongs to so it cannot be mistaken
+  for the drug''s own Emax: in the founding model a single drug `emax` subtracts the
+  sedative effect while `emax_postanesthesia` is the surgical-anesthetic recovery
+  amount added to the baseline. The half-point of the washout is the driver-at-half-maximum
+  `t50max` (here with Hill = 1); do not mint a parallel `t50_postanesthesia`. Distinct
+  from `lrmax_<output>` (an attained plateau LEVEL) -- this is the increment, and
+  the attained post-surgery plateau is `rbase + emax_postanesthesia`.'
+gloss: canonical maximal postanesthesia washout effect on a sedation baseline
+section: Paper-named mechanistic parameters

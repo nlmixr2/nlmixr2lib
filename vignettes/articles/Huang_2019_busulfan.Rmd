@@ -1,0 +1,406 @@
+---
+title: "Busulfan (Huang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Huang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Huang_2019_busulfan")
+cat(rxode2::rxode(mod)$reference)
+```
+
+* Article: <https://doi.org/10.1002/jcph.1354>
+
+Huang 2019 fitted a one-compartment population PK model to the plasma
+concentrations that followed a 0.8 mg/kg intravenous busulfan test dose, given
+two days before a twice-daily intravenous busulfan conditioning regimen in
+adults undergoing haematopoietic cell transplantation. The model then served
+as the Bayesian prior for a limited-sampling scheme (samples 2 and 6 hours
+after the start of the test dose) that predicts the exposure of the first
+1.6 mg/kg conditioning dose.
+
+This article checks the packaged model against the paper's noncompartmental
+results for the test dose and the first dose (Results, "Noncompartmental
+Pharmacokinetic Characteristics") and against the visual predictive check of
+Figure 2C.
+
+# Population
+
+Twenty adults (11 male, 9 female) treated at the Department of Blood Marrow
+Transplantation of Ruijin Hospital, Shanghai, between March and August 2017
+(Huang 2019 Table 1). Median age 32 years (range 19-58), weight
+65.5 +/- 7.1 kg, height 169.1 +/- 7.9 cm; 14 had a normal and 6 an
+overweight BMI. Thirteen underwent allogeneic (10 matched sibling, 3 matched
+unrelated donor) and seven autologous transplantation. Diagnoses: lymphoma 7,
+myelodysplastic syndrome 4, acute lymphoblastic leukaemia 3, acute myeloid
+leukaemia 3, chronic lymphocytic and chronic myeloid leukaemia 1 each, severe
+aplastic anaemia 1. Conditioning regimens: BU-FLU-ATG 9, CBV-gemcitabine 7,
+BU-FLU-CY 2, BU-CY 1, CLA-BU 1. All patients received phenytoin 100 mg twice
+daily for seizure prophylaxis and oral metronidazole 200 mg three times daily.
+
+Each patient contributed 7 samples (0.5, 1, 2, 3, 4, 6 and 10 hours after the
+start of infusion) after both the test dose and the first dose, 280
+concentrations in all. Only the test-dose profiles were used to fit the
+model.
+
+```{r population-metadata}
+str(mod()$population)
+```
+
+# Source trace
+
+Every `ini()` value also carries its source as an in-file comment in
+`inst/modeldb/specificDrugs/Huang_2019_busulfan.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, L/h) | log(12.015) | Results p. 640 ("12.015 L/h"); Table 2 CL 12.02 |
+| `lvc` (Vd, L) | log(50.936) | Results p. 640 ("50.936 L"); Table 2 Vd 50.94 |
+| `etalcl` (variance) | 0.0225 | Table 2 "Omega1 CL" 0.15, read as an SD (see Assumptions) |
+| `etalvc` (variance) | 0.0361 | Table 2 "Omega1 Vd" 0.19, read as an SD (see Assumptions) |
+| `propSd` (fraction) | 0.203 | Table 2 sigma 0.203; Methods "proportion error model" |
+| One compartment, first-order elimination | - | Methods, "Pharmacokinetic Analysis and PPK-Based Limited Sampling Model" |
+| `P = Ppop * exp(eta)` | - | Methods, same section |
+| No covariates | - | Results p. 640 and Discussion p. 643 ("no significant covariables") |
+
+# Virtual cohort
+
+Weight and height are drawn from normal distributions with the Table 1 means
+and SDs; 55% are male. The paper doses on actual body weight unless the BMI
+exceeds 24 kg/m^2, in which case ideal body weight is used; the paper does not
+name the ideal-body-weight formula, so the Devine formula is used here.
+
+Busulfan "was given at a fixed infusion rate over 2 hours", that is
+1.6 mg/kg over 2 h or 0.8 mg/kg/h; at that rate the 0.8 mg/kg test dose runs
+for 1 hour. The 1-hour peak in Figure 2B and 2C agrees with this.
+
+```{r cohort}
+set.seed(2019)
+rxode2::rxSetSeed(2019)
+n_sub <- 200
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  male = rbinom(n_sub, 1, 11 / 20),
+  WT = pmax(rnorm(n_sub, 65.5, 7.1), 45),
+  HT = rnorm(n_sub, 169.1, 7.9)
+) |>
+  mutate(
+    BMI = WT / (HT / 100)^2,
+    # Devine ideal body weight (kg); height in cm converted to inches.
+    IBW = ifelse(male == 1, 50, 45.5) + 2.3 * (HT / 2.54 - 60),
+    DWT = ifelse(BMI > 24, IBW, WT)
+  )
+
+summary(cohort[, c("WT", "HT", "BMI", "DWT")])
+mean(cohort$BMI > 24)
+```
+
+# Simulation
+
+Each subject receives the test dose (0.8 mg/kg over 1 h) at time 0 and the
+first conditioning dose (1.6 mg/kg over 2 h) 48 hours later. Elimination
+between the two is complete (about 11 half-lives), so each profile is analysed
+on its own.
+
+```{r events}
+obs_times <- c(0, 0.5, 1, 2, 3, 4, 6, 10)
+t_first <- 48
+
+dose_rows <- bind_rows(
+  cohort |> transmute(id, time = 0, amt = 0.8 * DWT, rate = 0.8 * DWT),
+  cohort |> transmute(id, time = t_first, amt = 1.6 * DWT, rate = 0.8 * DWT)
+) |>
+  mutate(evid = 1L, cmt = "central")
+
+obs_rows <- tidyr::expand_grid(id = cohort$id, time = c(obs_times, t_first + obs_times)) |>
+  mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame")
+
+sim <- sim |>
+  mutate(
+    treatment = ifelse(time < t_first, "Test dose 0.8 mg/kg", "First dose 1.6 mg/kg"),
+    treatment = factor(treatment, levels = c("Test dose 0.8 mg/kg", "First dose 1.6 mg/kg")),
+    tad = ifelse(time < t_first, time, time - t_first)
+  )
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Typical-value check against the closed form
+
+With the random effects removed, the test-dose profile of a 65.5 kg patient
+must follow the one-compartment infusion solution.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+dose_typ <- 0.8 * 65.5
+ev_typ <- rxode2::et(amt = dose_typ, rate = dose_typ, cmt = "central") |>
+  rxode2::et(obs_times[-1])
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+
+cl_typ <- 12.015
+k_typ <- cl_typ / 50.936
+closed <- ifelse(
+  sim_typ$time <= 1,
+  dose_typ / cl_typ * (1 - exp(-k_typ * sim_typ$time)),
+  dose_typ / cl_typ * (1 - exp(-k_typ)) * exp(-k_typ * (sim_typ$time - 1))
+)
+knitr::kable(
+  data.frame(
+    `Time (h)` = sim_typ$time,
+    `Model (ug/L)` = signif(sim_typ$Cc * 1000, 4),
+    `Closed form (ug/L)` = signif(closed * 1000, 4),
+    check.names = FALSE
+  ),
+  caption = "Typical 65.5 kg patient, 0.8 mg/kg test dose over 1 h."
+)
+# Same parameters on both sides: the difference is integration error only.
+stopifnot(max(abs(sim_typ$Cc / closed - 1)) < 1e-6)
+```
+
+The typical peak of about 900 ug/L at 1 h sits near the 1-hour median of
+the observed concentrations in Figure 2C (roughly 830 ug/L as read from the
+figure).
+
+# Replicate Figure 2C (visual predictive check)
+
+Figure 2C shows the 5th, 50th and 95th percentiles of the observed test-dose
+concentrations and the simulated 5th-95th percentile band. The table beneath
+the plot lists the observed percentiles at 1 h and 10 h as read from the
+figure by the maintainers (approximate, to about +/- 25 ug/L).
+
+```{r vpc}
+vpc <- sim |>
+  filter(treatment == "Test dose 0.8 mg/kg", tad > 0) |>
+  group_by(tad) |>
+  summarise(
+    p05 = quantile(Cc, 0.05) * 1000,
+    p50 = quantile(Cc, 0.50) * 1000,
+    p95 = quantile(Cc, 0.95) * 1000,
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "lightblue", alpha = 0.6) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 1500)) +
+  labs(
+    x = "Time after start of test-dose infusion (h)",
+    y = "Busulfan concentration (ug/L)",
+    caption = "Replicates Figure 2C of Huang 2019 (simulated 5th, 50th and 95th percentiles)."
+  ) +
+  theme_bw()
+
+fig2c <- tibble(
+  tad = c(1, 10),
+  obs_p05 = c(630, 55),
+  obs_p50 = c(830, 100),
+  obs_p95 = c(1010, 230)
+)
+vpc |>
+  filter(tad %in% c(1, 10)) |>
+  left_join(fig2c, by = "tad") |>
+  mutate(across(starts_with("p"), \(x) round(x))) |>
+  dplyr::rename(
+    "Time (h)" = tad,
+    "Sim 5th" = p05, "Sim 50th" = p50, "Sim 95th" = p95,
+    "Fig 2C obs 5th" = obs_p05, "Fig 2C obs 50th" = obs_p50, "Fig 2C obs 95th" = obs_p95
+  ) |>
+  knitr::kable(caption = "Simulated percentiles (ug/L) beside the observed percentiles read from Figure 2C.")
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, tad, Cc, treatment)
+
+doses <- events |>
+  filter(evid == 1) |>
+  transmute(
+    id,
+    tad = 0,
+    amt,
+    treatment = ifelse(time < t_first, "Test dose 0.8 mg/kg", "First dose 1.6 mg/kg"),
+    treatment = factor(treatment, levels = levels(sim$treatment))
+  )
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ tad | treatment + id)
+
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(10, Inf),
+  auclast = c(TRUE, FALSE),
+  cmax = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  cl.obs = c(FALSE, TRUE),
+  vz.obs = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# CL per kg of actual body weight, as in the paper (mL/min/kg).
+nca_long <- as.data.frame(nca_res) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  left_join(select(cohort, id, WT), by = "id") |>
+  mutate(PPORRES = ifelse(PPTESTCD == "cl.obs", PPORRES / WT * 1000 / 60, PPORRES)) |>
+  select(-WT)
+```
+
+The paper reports each NCA result as mean +/- SD (Results and Figure 1). It
+does not state the end of the AUC interval, so the reported AUC is set
+against both the 0-10 h AUC and the AUC extrapolated to infinity.
+
+```{r nca-compare}
+published <- tibble(
+  treatment = factor(c("Test dose 0.8 mg/kg", "First dose 1.6 mg/kg"), levels = levels(sim$treatment)),
+  auclast = c(3.54, 7.20),
+  aucinf.obs = c(3.54, 7.20),
+  cl.obs = c(3.05, 3.03),
+  vz.obs = c(53.37, 54.88)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_long,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", aucinf.obs = "mg*h/L", cl.obs = "mL/min/kg", vz.obs = "L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (median) vs published (mean) NCA. * marks rows differing by more than 20%."
+)
+
+auc010_test <- median(nca_long$PPORRES[nca_long$PPTESTCD == "auclast" & nca_long$treatment == "Test dose 0.8 mg/kg"])
+auc010_first <- median(nca_long$PPORRES[nca_long$PPTESTCD == "auclast" & nca_long$treatment == "First dose 1.6 mg/kg"])
+# Centre of the cohort only: a wrong CL, V or dose moves these by tens of percent.
+stopifnot(
+  abs(auc010_test / 3.54 - 1) < 0.10,
+  abs(auc010_first / 7.20 - 1) < 0.10
+)
+```
+
+Clearance and volume reproduce the paper within a few percent (the table
+labels them CL/F and Vz/F; with intravenous dosing they are CL and Vz). The
+published AUCs match the simulated AUC over the 0-10 h sampling window, while
+the AUC extrapolated to infinity is 12-14% higher. The paper's AUCT and AUC1
+are therefore read as AUC0-10 h; clearance (dose / AUC0-inf) cannot be
+computed from them directly, since 0.8 / (3.05 x 0.06) = 4.37 mg.h/L, not
+3.54.
+
+Between-subject spread of the NCA clearance and volume, against the
+published mean +/- SD:
+
+```{r dispersion}
+disp <- nca_long |>
+  filter(PPTESTCD %in% c("cl.obs", "vz.obs")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim_mean = mean(PPORRES), sim_sd = sd(PPORRES), .groups = "drop") |>
+  mutate(sim_cv = 100 * sim_sd / sim_mean)
+
+pub_disp <- tibble(
+  treatment = factor(rep(levels(sim$treatment), each = 2), levels = levels(sim$treatment)),
+  PPTESTCD = rep(c("cl.obs", "vz.obs"), 2),
+  pub_mean = c(3.05, 53.37, 3.03, 54.88),
+  pub_sd = c(0.56, 11.15, 0.69, 9.28)
+) |>
+  mutate(pub_cv = 100 * pub_sd / pub_mean)
+
+disp_tbl <- left_join(disp, pub_disp, by = c("treatment", "PPTESTCD"))
+disp_tbl |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Treatment" = treatment, "Parameter" = PPTESTCD,
+    "Sim mean" = sim_mean, "Sim SD" = sim_sd, "Sim CV%" = sim_cv,
+    "Published mean" = pub_mean, "Published SD" = pub_sd, "Published CV%" = pub_cv
+  ) |>
+  knitr::kable(caption = "Clearance (mL/min/kg) and volume (L): simulated vs published mean +/- SD.")
+
+cl_test <- filter(disp_tbl, treatment == "Test dose 0.8 mg/kg", PPTESTCD == "cl.obs")
+stopifnot(
+  # Centre: a mis-transcribed CL moves this by tens of percent.
+  abs(cl_test$sim_mean / 3.05 - 1) < 0.05,
+  # Spread: with the SD reading of Table 2 the NCA clearance CV is near 19%
+  # (15% IIV plus residual error on the samples); the variance reading would
+  # put it above 40%. With 200 subjects the sampling SD of the simulated CV
+  # is about 1 percentage point.
+  cl_test$sim_cv > 12,
+  cl_test$sim_cv < 28
+)
+```
+
+The simulated spread of NCA clearance and volume (CVs near 19%) matches the
+published 18.4% (CLT), 22.8% (CL1), 20.9% (Vd, test dose) and 16.9% (Vd,
+first dose). The NCA values carry the residual error of the samples as well
+as the between-subject variability, which is why they spread a little more
+than the 15% and 19% CVs of the model's random effects.
+
+# Assumptions and deviations
+
+- **Scale of the Table 2 IIV values.** Table 2 prints "Omega1 CL" = 0.15 and
+  "Omega1 Vd" = 0.19 without saying whether they are variances or standard
+  deviations. They are encoded as standard deviations (variances 0.0225 and
+  0.0361, CVs of about 15% and 19%). This reading reproduces the published
+  NCA dispersion (CLT 3.05 +/- 0.56 mL/min/kg, CV 18.4%; Vd 53.37 +/- 11.15 L,
+  CV 20.9%) and the Figure 2C band; reading them as variances (CVs of about
+  40% and 46%) roughly doubles both and pushes the simulated 95th percentile
+  at 1 h above the 1500 ug/L top of the Figure 2C axis.
+- **The "4.44%" coefficient of variation of CL.** The Results ("The
+  coefficient of variation of busulfan CL was 4.44%") and Discussion ("4.4%")
+  describe it as the variability of clearance. It matches the precision of
+  the CL estimate instead: the bootstrap 95% CI of 11.18-12.92 L/h implies a
+  relative standard error near 3.7%, and Phoenix NLME reports the relative
+  standard error of each fixed effect in a column labelled "CV%". It is not
+  used as an IIV.
+- **"PPK parameters were normalized to a 60-kg adult".** The Table 2 footnote
+  says this, but no scaling equation or exponent appears anywhere in the
+  paper, and Methods, Results and Discussion state that no covariate was
+  retained. The model therefore has no weight term. The unscaled clearance of
+  12.015 L/h at the cohort mean of 65.5 kg is 3.057 mL/min/kg, matching the
+  NCA 3.05 mL/min/kg; with allometric or linear scaling from 60 kg the
+  clearance at 65.5 kg would be 7-10% higher. Weight, age, sex, body surface
+  area, primary disease and conditioning regimen are listed in the model's
+  `covariatesDataExcluded`.
+- **AUC interval.** The paper does not state the interval of AUCT and AUC1.
+  The simulated AUC0-10 h reproduces both (within 2%), while the AUC to
+  infinity is 12-14% higher, so the published values are taken to be
+  AUC0-10 h, the last sampling time.
+- **Infusion duration of the test dose.** Not printed. The paper gives a
+  "fixed infusion rate over 2 hours" for the 1.6 mg/kg conditioning dose; at
+  the same rate the 0.8 mg/kg test dose lasts 1 hour, which matches the
+  1-hour peak in Figures 2B and 2C. Sampling times are taken from the start
+  of infusion for the same reason.
+- **Dosing weight.** Ideal body weight replaces actual weight above a BMI of
+  24 kg/m^2 (the Methods read "weighed >24 kg/m2", taken as a BMI); the
+  Devine formula is an assumption because the paper does not name one. Weight and
+  height are sampled independently.
+- **Limited-sampling schemes (Table 3, Figures 3 and 4).** These are Bayesian
+  maximum a posteriori applications of the model to the observed data and
+  are not reproduced here.
+- **Supporting information.** The paper's Table S1 lists literature reports
+  of drug interactions with busulfan; it holds no model parameters and was
+  not needed.

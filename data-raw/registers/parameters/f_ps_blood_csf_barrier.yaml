@@ -1,0 +1,19 @@
+names:
+- f_ps_blood_csf_barrier
+- lf_bulk
+- lf_sout
+- lf_ssink
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_ps_blood_csf_barrier: blood-CSF barrier permeability-surface product as a fraction
+    of blood-brain barrier permeability-surface product.
+  lf_bulk: log-transformed brain-to-cranial-CSF bulk flow as a fraction of CSF production.
+  lf_sout: log-transformed spinal-to-cranial CSF flow as a fraction of spinal sink
+    flow.
+  lf_ssink: log-transformed spinal-CSF-to-blood flow as a fraction of total CSF outflow.
+example_models:
+- Mehta_2024_acetaminophen_brain_pbpk.R
+- Verscheijden_2021_morphine_pbpk.R
+gloss: canonical parameters shared by the Mehta 2024 and Verscheijden 2021 models
+section: Parameters shared within one model lineage

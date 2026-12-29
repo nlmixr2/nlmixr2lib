@@ -1,0 +1,30 @@
+names:
+- CONC_MARBOFLOXACIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Marbofloxacin concentration in the medium of an in-vitro antibacterial
+  time-kill experiment, supplied as an exogenous covariate that drives the bacterial-kill
+  PD effect. Distinct from a state-derived plasma concentration (`Cc`), from the `CP_<DRUG>`
+  plasma-PD-driver family and from the exposure-index covariate `AUC_MARBOFLOXACIN`:
+  this is an applied concentration in the in-vitro matrix, or an externally predicted
+  unbound plasma concentration presented to the in-vitro-derived PD model.'
+source_aliases:
+- alias: C
+  note: '`C` -- the concentration in the Hill equation of Azzariti 2023 Supplementary
+    Text S1.'
+  from: header
+example_models:
+- Azzariti_2023_pradofloxacin_marbofloxacin_Spseudintermedius.R
+- Azzariti_2023_pradofloxacin_marbofloxacin_Saureus.R
+- Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli.R
+notes: 'Reference: enters the sigmoidal Emax kill function; 0 for growth controls
+  and for experiments with another drug. Specific scope because the value is bound
+  to marbofloxacin and to the in-vitro assay design. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family (siblings `CONC_PRADOFLOXACIN_MGL`, `CONC_RIFAMPICIN_MGL`,
+  `CONC_VANCOMYCIN_MGL`). Protein-free broth, so the value is the unbound concentration;
+  when a plasma profile is supplied it must be the unbound concentration (9.1% or
+  25% bound in dog plasma, depending on the source).'
+gloss: canonical for static in-vitro marbofloxacin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

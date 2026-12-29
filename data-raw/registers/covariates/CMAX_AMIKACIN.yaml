@@ -1,0 +1,24 @@
+names:
+- CMAX_AMIKACIN
+type: continuous
+scope: specific
+units: mg/L
+description: 'Amikacin peak concentration (Cmax) of one dosing interval, supplied
+  as a static exposure column to an exposure-response model that has no PK ODE of
+  its own. In the founding model it is the Cmax of the hollow-fiber central compartment,
+  run to mimic amikacin concentration-time profiles in the lungs of tuberculosis patients;
+  the model divides it by its own `mic` parameter to form the Cmax/MIC index. Units:
+  Document per-model via `covariateData[[CMAX_AMIKACIN]]$units`.'
+example_models: Srivastava_2016_amikacin_hfs_cmaxmic.R
+notes: 'Reference: set to 0 for non-treated control records, where the sigmoid term
+  vanishes and the burden equals the drug-free value. Founding-model exposures: Cmax/MIC
+  0 to about 60 against an MIC of 0.5 mg/L (about 0-30 mg/L). Member of the `CMAX_<DRUG>`
+  family (`CMAX_APTM`); INN spelled out. Absolute form plus a model `mic` parameter
+  because the source reports the challenge-strain MIC (0.5 mg/L), per the `AUCMIC_TYLO`
+  rule. The founding paper''s EC90 (Cmax/MIC 10.13) is a lung-exposure target; its
+  Discussion converts it to a serum Cmax/MIC of about 70-90 using a serum-to-bronchial-secretion
+  ratio of 0.135, so do not feed a serum Cmax into the founding model without that
+  conversion.'
+gloss: canonical for amikacin peak concentration, as the numerator of the Cmax/MIC
+  index
+section: Drug exposure metrics

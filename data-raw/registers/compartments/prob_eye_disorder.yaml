@@ -1,0 +1,13 @@
+names:
+- prob_eye_disorder
+role: Probability (0..1) that a subject experiences a drug-related treatment-emergent
+  adverse event in the MedDRA eye disorders system organ class (for emodepside predominantly
+  visual impairment and blurred vision) at any point during a study. A per-subject
+  binary outcome modelled by logistic regression on drug exposure.
+example_models: Assmus_2022_emodepside_eye_disorder.R
+notes: A probability output in `[0, 1]`, at system-organ-class level rather than a
+  single preferred term. Subset of `prob_teae_interest` and of `prob_teae_drug_related`.
+  Distinct from `prob_corneal_epitheliopathy_grade2`, which is a single graded ocular
+  finding.
+gloss: canonical drug-related eye-disorder TEAE probability output
+section: Paper-specific PD-endpoint output states

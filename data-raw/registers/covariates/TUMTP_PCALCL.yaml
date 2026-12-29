@@ -1,0 +1,25 @@
+names:
+- TUMTP_PCALCL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = primary cutaneous anaplastic large-cell lymphoma (pcALCL), 0 = other
+  tumor types.
+reference_category: 0 = all other tumor types (in Suri 2018, the non-pcALCL reference
+  comprises Hodgkin lymphoma, systemic ALCL, mycosis fungoides, and other CD30+ hematologic
+  malignancies pooled together).
+source_aliases:
+- alias: PCALCL
+  note: '`PCALCL` -- used in `Suri_2018_brentuximab.R`. Suri 2018 reports the effect
+    as a power-form multiplier `cl_adc *= 0.728^TUMTP_PCALCL` (pcALCL CL ~27% lower
+    than non-pcALCL).'
+  from: bullet
+example_models: Suri_2018_brentuximab.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Distinct from `TUMTP_LYMPH` (heterogeneous lymphoma pool) and `TUMTP_HODGKIN_CLASSICAL`
+  (classical Hodgkin lymphoma). pcALCL is one of two histologies pooled into the broader
+  CTCL category in Suri 2018 (alongside mycosis fungoides); the model singles out
+  pcALCL because Suri 2018 backward elimination retained pcALCL as a separate effect
+  on ADC clearance after exploring the broader CTCL contrast.
+gloss: canonical for primary cutaneous anaplastic large-cell lymphoma indicator
+section: Oncology

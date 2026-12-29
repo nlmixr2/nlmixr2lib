@@ -1,0 +1,32 @@
+names:
+- CONMED_ACEI
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving an angiotensin-converting enzyme (ACE) inhibitor
+  (e.g. lisinopril, enalapril, ramipril) at the record, 0 = no ACE inhibitor. Pooled
+  drug-class indicator; the agents are rarely recorded individually.
+reference_category: 0 (no ACE inhibitor).
+source_aliases:
+- alias: ACE
+  note: '`ACE`, `ACE inhibitor use` -- Saqr 2024 Table 1 and Table 3.'
+  from: bullet
+- alias: ACEI
+  note: '`ACEI` -- Michalickova 2020 Table 1, Wright 2025, Elhefnawy 2023 Suppl. Table
+    1_S.'
+  from: bullet
+example_models:
+- Saqr_2024_tacrolimus.R
+- Michalickova_2020_riociguat.R
+- Wright_2025_colchicine.R
+- Elhefnawy_2023_recurrent_ischemic_stroke.R
+- Elhefnawy_2023_recurrent_ischemic_stroke_dm.R
+- Elhefnawy_2023_recurrent_ischemic_stroke_nondm.R
+- Koomen_2020_dapagliflozin_uti.R
+notes: ACE inhibitors are neither CYP3A nor P-glycoprotein substrates, inhibitors
+  or inducers, so a fitted PK effect is usually a marker of patient characteristics
+  (renal function, hypertension, time on therapy) rather than a pharmacokinetic interaction;
+  the Wright 2025 colchicine model deleted its ACEI effect for that reason. Keep angiotensin-receptor
+  blockers out of this flag unless the source pools them.
+gloss: canonical for concomitant angiotensin-converting enzyme inhibitor indicator
+section: Formulation / assay / study

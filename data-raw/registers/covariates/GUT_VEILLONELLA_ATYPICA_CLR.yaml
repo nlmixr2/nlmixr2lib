@@ -1,0 +1,19 @@
+names:
+- GUT_VEILLONELLA_ATYPICA_CLR
+type: continuous
+scope: specific
+units: (unitless)
+description: 'Centred-log-ratio transformed relative abundance of *Veillonella atypica*
+  in stool, computed over the panel stated in the model''s notes. Baseline (time-fixed)
+  unless the source paper states otherwise. Units: log-ratio, unitless.'
+source_aliases:
+- alias: atypica
+  note: '`atypica` -- Mohamed 2026 Supplementary file 1 control stream `$TABLE` /
+    `$PRED` (`s__Veillonella_atypica` in Supplementary file 3).'
+  from: bullet
+example_models: Mohamed_2026_tacrolimus.R
+notes: 'Reference: Mohamed 2026 centres it at the cohort median -1.7002. Scope `specific`
+  until a second model ratifies it.'
+gloss: canonical for CLR-transformed stool abundance of *Veillonella atypica*
+section: Gut microbiome CLR-transformed species abundance (`GUT_<GENUS>_<SPECIES>_CLR`
+  family)

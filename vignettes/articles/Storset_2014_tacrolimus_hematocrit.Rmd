@@ -1,0 +1,469 @@
+---
+title: "Tacrolimus, hematocrit-standardised kidney transplant model (Storset 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus, hematocrit-standardised kidney transplant model (Storset 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Storset_2014_tacrolimus_hematocrit"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Storset_2014_tacrolimus_hematocrit"))$description`
+* Article: [Eur J Clin Pharmacol 2014;70:65-77](https://doi.org/10.1007/s00228-013-1584-7) (open access)
+
+```{r load-model}
+mod <- readModelDb("Storset_2014_tacrolimus_hematocrit")
+mod_typical <- rxode2::zeroRe(mod)
+```
+
+## How this model differs from `Storset_2014_tacrolimus`
+
+The library also carries `Storset_2014_tacrolimus`, the same group's later
+paper (Br J Clin Pharmacol 2014;78:509-523). The two are different models and
+should not be swapped for each other:
+
+| Feature | This model (Eur J Clin Pharmacol 2014) | `Storset_2014_tacrolimus` (Br J Clin Pharmacol 2014) |
+|---|---|---|
+| Data | 69 Oslo patients, 1,546 concentrations | 242 Brisbane + Oslo patients, 3,100 concentrations |
+| Hematocrit | Linear: whole blood = standardised concentration x HCT/45 | Saturable red-cell binding from plasma (Bmax, KD) |
+| Disposition scale | Hematocrit-standardised (apparent) whole blood | Plasma |
+| CYP3A5 | On F only (0.51) | On CL (1.30) and F (0.82) |
+| Other F covariates | Sex-specific sigmoid in age; two sigmoids in time after transplant | Prednisolone dose (Emax); day-1 spike |
+| Between-occasion variability | F (16%) and ka (63%) | None |
+
+# Population
+
+Storset 2014 pooled 1,546 whole-blood tacrolimus concentrations from 69 adult
+kidney-transplant recipients at Oslo University Hospital, Rikshospitalet
+(Table 1 and Table 2). Twenty-nine stable patients (26 days to 18 years after
+transplant) contributed 44 twelve-hour profiles (514 samples) from three
+earlier studies; 44 patients contributed 1,032 routine troughs over the first
+70 days after transplant. Fifty were male and nineteen female; mean age 43
+years (95% observation interval 22-73), mean total body weight 81 kg (51-131),
+mean predicted fat-free mass 59 kg (40-82), mean hematocrit 36% (29-43). Ten
+patients were CYP3A5 *1/*3 and fifty-nine *3/*3. All received Prograf
+capsules twice daily, starting at 0.04 mg/kg (0.05 mg/kg in high-risk
+patients) and titrated to troughs of 3-7 or 8-12 ug/L.
+
+# Source trace
+
+| Element | Source location | Value used |
+|---|---|---|
+| Two compartments, first-order absorption, lag time | Results 'Structural model' | -- |
+| `lka`, `lka_amundsen2009` | Table 3 ka, 'ka, study 2' | 1.14, 0.37 1/h |
+| `ltlag`, `ltlag_amundsen2009` | Table 3 Lag time, 'Lag time study 2' | 0.21, 0.82 h |
+| `lcl`, `lvc`, `lq`, `lvp` | Table 3 CL/Fn, V1/Fn, Q/Fn, V2/Fn | 20.5 L/h, 105 L, 35.8 L/h, 450 L |
+| Fat-free mass scaling, exponents 3/4 and 1, reference 60 kg | Methods 'Covariate model'; Table 3 footnote | fixed |
+| `lfdepot` | Methods 'Structural model': population F defined as 1 | fixed log(1) |
+| `e_cyp3a5_expr_fdepot` | Table 3 'CYP3A5 *1/*3' | 0.51 |
+| Age effect on F (Eq. 7): `fdepot_agemin_female`, `fdepot_agemin_male`, `age50_fdepot`, `hill_age_fdepot` | Eq. 7; Table 3 | 0.44, 0.68, 44 years, 12.2 |
+| Time effect on F (Eq. 8): `fdepot_time_max_early`, `fdepot_t50_early`, `fdepot_time_hill_early` | Eq. 8; Table 3 | 1.87, 2.6 days, 10.0 |
+| Time effect on F (Eq. 8): `fdepot_time_max_late`, `fdepot_t50_late`, `fdepot_time_hill_late` | Eq. 8; Table 3 | 0.27, 30 days, 2.3 |
+| Hematocrit standardisation `Cc = Cstd * HCT / 45` | Eq. 5 with R removed (Results 'Covariate model') | -- |
+| BSV CL/F, V1/F, Q/F, V2/F; correlation CL~Q | Table 3 BSV | 33%, 14%, 91%, 52%; 0.75 |
+| BSV on Fmax late | Table 3 (row labelled 'Hill Flate'); Eq. 8 | 117% |
+| BOV F, ka | Table 3 BOV | 16%, 63% |
+| `propSd`, study factors | Eq. 3; Table 3 residual variability | 16.7%; 0.57 (study 2), 0.73 (study 3) |
+
+Variances are `log(1 + CV^2)` from the CV% of Table 3, and the covariance of
+CL/F and Q/F is `0.75 * sqrt(omega2_CL * omega2_Q)`.
+
+# Virtual cohort
+
+The cohort mirrors Table 2: 27.5% female, age from a normal distribution with
+mean 43 and SD 13 years truncated to 22-73 years, fat-free mass from the
+sex-specific means and SDs in the Results (male 64 +/- 10 kg, female 46 +/- 5
+kg), and 14.5% CYP3A5 expressers (10 of 69). Hematocrit follows the population
+course described in the Results (29.7% on day 1, rising to 37.4% with half of
+the rise by day 19), with a subject-level multiplier of 8% CV. All subjects are
+on the reference sub-studies (`STUDY_AMUNDSEN2009 = STUDY_MIDTVEDT2011 = 0`).
+
+```{r cohort}
+rxode2::rxSetSeed(20140101)
+n_sub <- 200
+
+make_cohort <- function(n) {
+  sexf <- rbinom(n, 1, 19 / 69)
+  age <- rnorm(n, 43, 13)
+  age <- pmin(pmax(age, 22), 73)
+  ffm <- ifelse(sexf == 1, rnorm(n, 46, 5), rnorm(n, 64, 10))
+  data.frame(
+    id = seq_len(n),
+    SEXF = sexf,
+    AGE = age,
+    FFM = pmin(pmax(ffm, 35), 95),
+    CYP3A5_EXPR = rbinom(n, 1, 10 / 69),
+    hct_mult = exp(rnorm(n, 0, sqrt(log(1 + 0.08^2))))
+  )
+}
+
+hct_course <- function(pod) 29.7 + (37.4 - 29.7) * pod / (18 + pod)
+
+cohort <- make_cohort(n_sub)
+summary(cohort[, c("AGE", "FFM", "SEXF", "CYP3A5_EXPR")])
+```
+
+# Simulation
+
+## Early post-transplant troughs (TDM group)
+
+Each subject takes 3 mg twice daily from the day of transplant (`POD = 0`,
+day 1 in the paper's counting) for 70 days. A morning trough is taken
+immediately before each morning dose from day 2 onwards. A new occasion starts
+every 7 days, standing in for the dose changes that defined occasions in the
+TDM group. Each record carries its own `POD`, hematocrit and occasion; a
+trough shares the time, and therefore the covariate values, of the dose it
+precedes.
+
+```{r tdm-events}
+dose_times <- seq(0, 24 * 70 - 12, by = 12)
+obs_times <- seq(24, 24 * 69, by = 24)
+dose_amt <- 3
+
+tdm_events <- dplyr::bind_rows(
+  tidyr::crossing(id = cohort$id, time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = dose_amt, cmt = "depot"),
+  tidyr::crossing(id = cohort$id, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::mutate(
+    POD = time / 24,
+    HCT = hct_mult * hct_course(POD),
+    OCC = floor(POD / 7) + 1,
+    STUDY_AMUNDSEN2009 = 0,
+    STUDY_MIDTVEDT2011 = 0
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(-hct_mult)
+```
+
+```{r tdm-sim}
+tdm_sim <- rxode2::rxSolve(
+  mod, tdm_events,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+# One draw per subject and occasion for both occasion etas.
+nlmixr2lib:::assertDrawsPerLevel(tdm_sim, eta = "etalfdepot", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(tdm_sim, eta = "etalka", by = "OCC")
+stopifnot(!anyNA(tdm_sim$Cc))
+```
+
+## Replicate Figure 1a (dose-normalised troughs over the first 70 days)
+
+Figure 1a of Storset 2014 shows observed dose-normalised troughs (ug/L per mg
+twice daily) with a smoother that rises from about 1.4 shortly after
+transplant to about 2.8 by day 70. The points below were read by the
+maintainers from that smoother and are approximate.
+
+```{r fig1a}
+fig1a_smoother <- data.frame(
+  day = c(2, 10, 20, 30, 40, 50, 60, 70),
+  dn_trough = c(1.4, 1.75, 2.0, 2.2, 2.35, 2.5, 2.65, 2.8)
+)
+
+tdm_summary <- tdm_sim |>
+  dplyr::mutate(day = time / 24 + 1, dn = Cc / dose_amt) |>
+  dplyr::group_by(day) |>
+  dplyr::summarise(
+    median = median(dn),
+    p05 = quantile(dn, 0.05),
+    p95 = quantile(dn, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(tdm_summary, aes(day)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(aes(y = median)) +
+  geom_point(
+    data = fig1a_smoother, aes(y = dn_trough),
+    colour = "red", size = 2
+  ) +
+  labs(
+    x = "Time after transplantation (days)",
+    y = "Dose-normalised trough (ug/L per mg twice daily)",
+    caption = paste(
+      "Replicates Figure 1a of Storset 2014. Line: simulated median;",
+      "band: 5th-95th percentile; red points: published smoother (approximate)."
+    )
+  )
+```
+
+```{r fig1a-check}
+fig1a_cmp <- fig1a_smoother |>
+  dplyr::left_join(tdm_summary, by = "day") |>
+  dplyr::mutate(pct_diff = 100 * (median - dn_trough) / dn_trough)
+knitr::kable(
+  fig1a_cmp |>
+    dplyr::select(day, dn_trough, median, pct_diff) |>
+    dplyr::rename(
+      "Day" = day,
+      "Published smoother" = dn_trough,
+      "Simulated median" = median,
+      "Difference (%)" = pct_diff
+    ),
+  digits = 2,
+  caption = "Simulated median dose-normalised trough against the Figure 1a smoother."
+)
+# Centre of the comparison only: the published smoother summarises a
+# dose-adjusted clinical cohort, so a tolerance of 30% is used.
+stopifnot(abs(median(fig1a_cmp$pct_diff)) < 30)
+```
+
+## Replicate Figure 4a (bioavailability over time after transplant)
+
+The typical relative bioavailability, from Eq. 8 with the original-data
+estimates, is compared with the curve printed beneath Table 3, which uses the
+bootstrap averages.
+
+```{r fig4a}
+f_time <- function(txt, fmax_e, t50_e, h_e, fmax_l, t50_l, h_l) {
+  (fmax_e + (1 - fmax_e) / (1 + (txt / t50_e)^(-h_e))) *
+    (1 + fmax_l / (1 + (txt / t50_l)^(-h_l)))
+}
+txt_grid <- seq(1, 72, by = 0.25)
+f_curves <- dplyr::bind_rows(
+  data.frame(
+    txt = txt_grid, set = "Original-data estimates (packaged)",
+    F = f_time(txt_grid, 1.87, 2.6, 10.0, 0.27, 30, 2.3)
+  ),
+  data.frame(
+    txt = txt_grid, set = "Bootstrap averages (Table 3 footnote)",
+    F = f_time(txt_grid, 2.04, 2.5, 9.4, 0.28, 31, 2.5)
+  )
+)
+ggplot(f_curves, aes(txt, F, linetype = set)) +
+  geom_line() +
+  labs(
+    x = "Time after transplantation (days, transplant = day 1)",
+    y = "Bioavailability relative to day 5", linetype = NULL,
+    caption = "Replicates the model curve of Figure 4a of Storset 2014."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Replicate Figure 3a (bioavailability by age and sex)
+
+```{r fig3a}
+f_age <- function(age, fmin, age50 = 44, hill = 12.2) {
+  fmin + (1 - fmin) / (1 + (age / age50)^(-hill))
+}
+age_grid <- seq(20, 80, by = 0.5)
+age_curves <- dplyr::bind_rows(
+  data.frame(age = age_grid, sex = "Male", F = f_age(age_grid, 0.68)),
+  data.frame(age = age_grid, sex = "Female", F = f_age(age_grid, 0.44))
+)
+ggplot(age_curves, aes(age, F, colour = sex)) +
+  geom_line() +
+  scale_colour_manual(values = c(Male = "black", Female = "grey50")) +
+  labs(
+    x = "Age (years)", y = "Bioavailability relative to males > 60 years",
+    colour = NULL,
+    caption = "Replicates the model curves of Figure 3a of Storset 2014."
+  )
+```
+
+## The packaged model reproduces Eqs. 7 and 8
+
+The model's own `fdepot`, from a typical-value solve, must equal Eq. 7 x
+Eq. 8 x the CYP3A5 factor computed by hand. Both sides use the same
+parameters, so the agreement is exact up to floating-point error.
+
+```{r f-closed-form}
+grid <- tidyr::crossing(
+  POD = c(0, 1, 2, 4, 7, 14, 30, 60, 180),
+  AGE = c(25, 44, 60),
+  SEXF = 0:1,
+  CYP3A5_EXPR = 0:1
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(), time = 0, evid = 0L, amt = 0, cmt = "central",
+    FFM = 60, HCT = 45, OCC = 1,
+    STUDY_AMUNDSEN2009 = 0, STUDY_MIDTVEDT2011 = 0
+  )
+# A second occasion record on one subject keeps OCC nested below the subject.
+grid <- dplyr::bind_rows(grid, dplyr::mutate(grid[1, ], time = 1, OCC = 2))
+f_sim <- rxode2::rxSolve(mod_typical, grid, returnType = "data.frame") |>
+  dplyr::filter(time == 0)
+f_hand <- with(
+  grid[grid$time == 0, ],
+  f_time(POD + 1, 1.87, 2.6, 10.0, 0.27, 30, 2.3) *
+    f_age(AGE, ifelse(SEXF == 1, 0.44, 0.68)) *
+    0.51^CYP3A5_EXPR
+)
+stopifnot(max(abs(f_sim$fdepot - f_hand)) < 1e-10)
+```
+
+## Effect sizes stated in the abstract
+
+```{r abstract-checks}
+abstract_cmp <- data.frame(
+  Statement = c(
+    "F lower in CYP3A5 expressers",
+    "F lower in females than males, age < 40 years",
+    "F at age > 55 years above males < 40 years",
+    "Late F asymptote above the day-5 nadir"
+  ),
+  Paper = c("49%", "35%", "47%", "28%"),
+  Model = c(
+    100 * (1 - 0.51),
+    100 * (1 - f_age(25, 0.44) / f_age(25, 0.68)),
+    100 * (f_age(70, 0.68) / f_age(25, 0.68) - 1),
+    100 * (f_time(1000, 1.87, 2.6, 10.0, 0.27, 30, 2.3) / f_time(5, 1.87, 2.6, 10.0, 0.27, 30, 2.3) - 1)
+  )
+)
+knitr::kable(
+  abstract_cmp |> dplyr::rename("Model (%)" = Model),
+  digits = 1,
+  caption = "Effect sizes quoted in the Storset 2014 abstract against the packaged parameters."
+)
+stopifnot(abs(abstract_cmp$Model - c(49, 35, 47, 28)) < 2)
+```
+
+# PKNCA validation
+
+A stable-phase steady-state profile: 4 mg twice daily for 7 days, one year
+after transplant, hematocrit 40%. Occasion 1 covers days 1-3 and occasion 2
+days 4-7, so the final interval is on its own occasion. The final 12-h
+interval is sampled densely and analysed by CYP3A5 group (100 subjects each).
+
+```{r ss-sim}
+rxode2::rxSetSeed(20140102)
+ss_cohort <- make_cohort(200) |>
+  dplyr::mutate(CYP3A5_EXPR = rep(0:1, each = 100))
+ss_dose_times <- seq(0, 156, by = 12)
+ss_obs_times <- 156 + c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12)
+ss_events <- dplyr::bind_rows(
+  tidyr::crossing(id = ss_cohort$id, time = ss_dose_times) |>
+    dplyr::mutate(evid = 1L, amt = 4, cmt = "depot"),
+  tidyr::crossing(id = ss_cohort$id, time = ss_obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::left_join(ss_cohort, by = "id") |>
+  dplyr::mutate(
+    POD = 365 + time / 24, HCT = 40, OCC = ifelse(time < 72, 1, 2),
+    STUDY_AMUNDSEN2009 = 0, STUDY_MIDTVEDT2011 = 0
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(-hct_mult)
+
+ss_sim <- rxode2::rxSolve(
+  mod, ss_events,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+nlmixr2lib:::assertDrawsPerLevel(ss_sim, eta = "etalfdepot", by = "OCC")
+stopifnot(!anyNA(ss_sim$Cc))
+```
+
+```{r pknca}
+ss_conc <- ss_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    treatment = ifelse(CYP3A5_EXPR == 1, "CYP3A5 expresser", "CYP3A5 non-expresser")
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+ss_dose <- ss_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(
+    treatment = ifelse(CYP3A5_EXPR == 1, "CYP3A5 expresser", "CYP3A5 non-expresser")
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(ss_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(ss_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 156, end = 168,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+knitr::kable(
+  nca_tab |>
+    dplyr::rename(
+      "Group" = treatment,
+      "AUC0-12 (ug*h/L)" = auclast,
+      "Cavg (ug/L)" = cav,
+      "Cmax (ug/L)" = cmax,
+      "Cmin (ug/L)" = cmin,
+      "Tmax (h)" = tmax
+    ),
+  digits = 2,
+  caption = "Median steady-state NCA, 4 mg twice daily, one year after transplant, hematocrit 40%."
+)
+```
+
+Storset 2014 reports no NCA, so there is no published table to compare these
+values with. The profile shape can be compared with the supplementary figure
+of observed stable-phase 12-h profiles, which peak at about 1-2 h with most
+peaks between 10 and 30 ug/L and troughs of about 5-12 ug/L (doses not
+stated). The medians above are consistent with that picture. Expressers reach
+about half the exposure of non-expressers, as the 0.51 bioavailability factor
+implies.
+
+```{r pknca-check}
+# Linear model and identical cohorts apart from CYP3A5: the AUC ratio between
+# groups centres on the bioavailability factor.
+auc_ratio <- nca_tab$auclast[nca_tab$treatment == "CYP3A5 expresser"] /
+  nca_tab$auclast[nca_tab$treatment == "CYP3A5 non-expresser"]
+stopifnot(abs(auc_ratio / 0.51 - 1) < 0.25)
+```
+
+# Assumptions and deviations
+
+* **Original-data estimates, not bootstrap averages.** Table 3 gives both. The
+  footnote equations and the text's percentages use the bootstrap averages; the
+  model uses the original-data estimates, the coherent set from the final NONMEM
+  run, as for other library models. The bootstrap averages are recorded beside
+  each value in the model file, and Figure 4a above shows both sets.
+* **BSV of 117% on Fmax late.** Table 3 lists this value in a row labelled
+  'Hill Flate'. Eq. 8 and the Results text ('BSV = 113 %' on the asymptote)
+  put the random effect on Fmax late, which the model follows.
+* **Reference age.** The Table 3 footnote standardises the parameters to a
+  40-year-old male, but Eq. 7 and Figure 3a set F = 1 for males over about 60
+  years. The model follows Eq. 7, so a 40-year-old male has F of about 0.76
+  relative to that reference.
+* **Variance from CV%.** The paper does not state how CV% was computed;
+  `omega^2 = log(1 + CV^2)` is used.
+* **Time after transplant.** The paper counts the day of transplant as day 1;
+  the model takes `POD` (0 on the day of transplant) and uses `POD + 1`.
+* **Sub-study indicators.** Sub-study 2 (Amundsen 2009) has its own ka and lag
+  time; both sub-studies 2 and 3 (Midtvedt 2011) have residual-error factors.
+  Set both indicators to 0 for a new population, which gives the values for
+  sub-studies 1 and 4.
+* **Concentration scale.** LC-MS/MS values were converted to CMIA equivalents
+  (Eq. 1), so predictions are on the CMIA immunoassay scale.
+* **Virtual cohort.** The hematocrit time course uses a hyperbolic (Hill = 1)
+  Emax shape, because the paper does not give the Hill coefficient of its
+  sigmoid fit; hematocrit is a covariate only, so this affects the simulated
+  cohort, not the model. Its between-occasion variability (11%) is not
+  simulated. The 7-day occasions and the fixed 3 mg dose stand in for the
+  clinical dose adjustments; the dose-normalised trough does not depend on
+  dose because the model is linear.
+* **Covariate records.** Every record carries the covariate values of the
+  dose that opens its interval (troughs share the time of the following dose,
+  which is sorted first). All solves pass `addlKeepsCov = FALSE` and
+  `covsInterpolation = "locf"`.
+* **Discussion clearances.** The Discussion quotes apparent clearances of 16
+  and 27 L/h for fat-free masses of 39 and 95 kg. Table 3 gives
+  `20.5 * (FFM/60)^0.75` = 14.8 and 28.9 L/h; the source of the quoted values
+  is not stated.
+* **Supplement.** The electronic supplementary material is one figure of
+  observed 12-h profiles; it has no parameters or code.
+* **Literature check.** A search on 2026-12-19 found no erratum.

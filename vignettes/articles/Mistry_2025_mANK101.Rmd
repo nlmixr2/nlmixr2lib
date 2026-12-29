@@ -1,0 +1,721 @@
+---
+title: "mANK-101 (Mistry 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{mANK-101 (Mistry 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mistry et al. (2025) developed two independent preclinical mouse models for
+mANK-101, an aluminum hydroxide (alum)-anchored murine IL-12 drug conjugate
+formed by physiochemical linking of murine IL-12 fused to an alum-binding
+peptide (mIL-12-ABP) to alum:
+
+1. **Comparative mouse PK model (`Mistry_2025_mANK101_mouse`)** -- a
+   deterministic two-compartment extravascular PK model fitted simultaneously to
+   free mIL-12-ABP and alum-anchored mANK-101 plasma profiles in female C57BL/6
+   mice (subcutaneous in tumor-naive mice and intratumoral in MC38
+   tumor-bearing mice; Supplementary Table S2, Figures 1--2).
+2. **Mouse plasma IFN-gamma and tumor growth inhibition (TGI) PK/PD model
+   (`Mistry_2025_mANK101_tgi_mouse`)** -- a deterministic sequential model in
+   CT26 tumor-bearing female BALB/c mice linking intratumoral mANK-101 dose
+   through a lagged two-transit cascade to plasma IFN-gamma, indirect-response
+   immune activation, and spherical tumor radius (Supplementary Table S4,
+   Figures 5--6, and Supplement 5 prediction files).
+
+```{r model-meta, include = FALSE}
+ui_pk <- rxode2::rxode(readModelDb("Mistry_2025_mANK101_mouse"))
+ui_tgi <- rxode2::rxode(readModelDb("Mistry_2025_mANK101_tgi_mouse"))
+```
+
+* Citation (PK): `r ui_pk$reference`
+* Description (PK): `r ui_pk$description`
+* Citation (PK/PD TGI): `r ui_tgi$reference`
+* Description (PK/PD TGI): `r ui_tgi$description`
+* Article: [Mol Cancer Ther 2025;24(7):1054-1062](https://doi.org/10.1158/1535-7163.MCT-24-1051)
+* Open-access PMC record: [PMC12214881](https://pmc.ncbi.nlm.nih.gov/articles/PMC12214881/)
+
+# Population
+
+Two separate preclinical mouse cohorts informed the packaged models (Methods
+"Mouse models", "Serum PK measurements", "Cytokine analysis", and Supplement 5
+raw datasets):
+
+* **Comparative PK cohort (`Mistry_2025_mANK101_mouse`):** 40 female C57BL/6
+  mice (6--8 weeks old; n = 10 per group across 4 arms) received a single 5 ug
+  dose of free mIL-12-ABP or mANK-101 (5 ug mIL-12-ABP + 50 ug alum), either
+  subcutaneously in tumor-naive mice or intratumorally in mice bearing
+  subcutaneous MC38 colorectal tumors (mean tumor volume 99 mm^3 at dosing).
+  Half of each group was sampled at alternating time points over 0.083--336 h
+  (193 plasma observations total; Figure 2 legend notes N = 3 per time bin),
+  assayed via Meso Scale Discovery V-PLEX Mouse IL-12p70 (LLOQ 30.86 pg/mL,
+  ULOQ 126,400 pg/mL).
+* **CT26 IFN-gamma and TGI cohort (`Mistry_2025_mANK101_tgi_mouse`):** 80 female
+  BALB/c mice (n = 10 per arm across 8 arms) inoculated subcutaneously in the
+  right flank with 5 x 10^5 CT26 murine colorectal cancer cells (randomized at
+  mean tumor volume 79 mm^3; fitted initial radius R(0) = 2.86 mm, corresponding
+  to 98 mm^3). Arms received intratumoral vehicle, single doses of 0.5, 2, 5, or
+  10 ug mANK-101, or repeat 5 ug mANK-101 doses every 7, 10, or 14 days
+  (207 plasma IFN-gamma observations across the 7 active arms and 1,161 tumor
+  radius observations across all 8 arms over 0--43 days). Tumor volumes
+  `V = (L * W^2) / 2` were converted to spherical radii
+  `R = (3 * V / (4 * pi))^(1/3)`.
+
+A third analysis in Mistry et al. (2025) screened day-7 tumor immune-infiltrate
+biomarkers in CT26 mice using nested linear mixed-effects models (M1--M4;
+Figures 3--4 and Supplementary Table S3), reporting likelihood-ratio test
+p-values and growth-rate %CV reductions without publishing model parameter
+estimates; those screening models are not packaged.
+
+Programmatic metadata are accessible via
+`rxode2::rxode(readModelDb("Mistry_2025_mANK101_mouse"))$population` and
+`rxode2::rxode(readModelDb("Mistry_2025_mANK101_tgi_mouse"))$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an in-file trailing comment pointing to its
+source location in `inst/modeldb/specificDrugs/Mistry_2025_mANK101_mouse.R` and
+`inst/modeldb/specificDrugs/Mistry_2025_mANK101_tgi_mouse.R`.
+
+## Model 1: Comparative mouse PK (`Mistry_2025_mANK101_mouse`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`ka,1`, free mIL-12-ABP) | `log(0.09)` 1/h (95% CI 0.07--0.10) | Supplementary Table S2, row `ka,1: mIL-12-ABP` |
+| `e_form_mil12abp_alum_ka` (`ka,2 / ka,1`) | `log(0.007 / 0.09)` (unitless) | Supplementary Table S2, row `ka,2: mANK-101` = 0.007 (0.005--0.007) 1/h |
+| `lkel` (`ke`) | `log(0.26)` 1/h (95% CI 0.18--0.37) | Supplementary Table S2, row `ke` |
+| `lk12` (`k12`) | `log(0.01)` 1/h (95% CI 0.004--0.024) | Supplementary Table S2, row `k12` |
+| `lk21` (`k21`) | `log(0.02)` 1/h (95% CI 0.01--0.04) | Supplementary Table S2, row `k21` |
+| `lvc` (`V1/F`, free mIL-12-ABP) | `log(0.003)` L (95% CI 0.002--0.004) | Supplementary Table S2, row `V/F: mIL-12-ABP (SC/IT)` |
+| `e_form_mil12abp_alum_vc` (`V2 / V1`) | `log(0.026 / 0.003)` (unitless) | Supplementary Table S2, row `V/F: mANK-101 (SC/IT)` = 0.026 (0.020--0.034) L |
+| `propSd` | `fixed(0)` (fraction) | Deterministic `minpack.lm` NLS fit; no residual SD reported |
+| 2-compartment extravascular ODEs | `depot -> central <-> peripheral1` | Methods "Comparative PK analysis of mIL-12-ABP and mANK-101", Figure 1 |
+
+## Model 2: Mouse IFN-gamma and CT26 TGI PK/PD (`Mistry_2025_mANK101_tgi_mouse`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lktr` (`ka,1`) | `log(2.19)` 1/day (16% RSE) | Supplementary Table S4, row `ka,1 [1/day]` |
+| `lka` (`ka,2`) | `log(0.35)` 1/day (15% RSE) | Supplementary Table S4, row `ka,2 [1/day]` |
+| `lkel` (`ke`) | `log(4.92)` 1/day (5% RSE) | Supplementary Table S4, row `ke [1/day]` |
+| `ltlag` (depot lag time) | `fixed(log(0.1))` day | Omitted from Table S4; reconstructed from Supplement 5 `Figure5_data.csv` `PRED` |
+| `lfdepot` (dose-to-IFN-gamma scale) | `fixed(log(1000))` pg/mL/ug | Omitted from Table S4; reconstructed from Supplement 5 `Figure5_data.csv` `PRED` (1 ug / 1 L = 1000 pg/mL) |
+| `lc0` (baseline plasma IFN-gamma) | `fixed(log(2.394248))` pg/mL | Omitted from Table S4; reconstructed from Supplement 5 `Figure5_data.csv` `PRED` |
+| `lkout` (`k1`) | `log(0.07)` 1/day (3% RSE) | Supplementary Table S4, row `k1 [1/day]` |
+| `lec50` (`EC50`) | `log(2.11)` pg/mL (23% RSE) | Supplementary Table S4, row `EC50 [pg/mL]` |
+| `lemax` (`Emax`) | `log(0.15)` 1/day (5% RSE) | Supplementary Table S4, row `Emax` (printed unit `mm/day` corrected to `1/day`) |
+| `hill` (`h`) | `fixed(3)` (unitless) | Appears in Methods `dI/dt` equation; omitted from Table S4; reconstructed from Supplement 5 `Figure6_data.csv` `PRED` |
+| `lrbase` (`R(0)`) | `log(2.86)` mm (9% RSE) | Supplementary Table S4, row `R(0) [mm]` |
+| `lkgrow` (`g`) | `log(0.43)` mm/day (3% RSE) | Supplementary Table S4, row `g [mm/day]` |
+| `propSd_ifng`, `addSd_tumor_size` | `fixed(0)` | Deterministic `minpack.lm` NLS fit; no residual SD reported |
+| IFN-gamma transit ODEs (`depot -> transit1 -> transit2 -> ifng`) | n/a | Methods "Plasma biomarkers" + endogenous steady-state production `kel * c0` |
+| Immune activation ODE (`d/dt(effect)`) | `effect(0) = 1`, driven by `max(ifng - c0, 0)` | Methods "Plasma biomarkers" |
+| Tumor radius ODE (`d/dt(tumor_size)`) | `kgrow - (effect - 1) * tumor_size` | Methods "Plasma biomarkers" corrected from printed `g - (CD8 - 1)` per Supplement 5 `Figure6_data.csv` `PRED` |
+
+# Simulation
+
+Both published models were fitted deterministically via Levenberg-Marquardt
+nonlinear least squares (`minpack.lm`) without inter-individual random effects.
+All simulations below therefore compute the deterministic population profiles
+directly using high-accuracy numerical tolerances (`rtol = 1e-10, atol = 1e-12`).
+
+## Comparative mouse PK simulation (Model 1)
+
+```{r sim-pk}
+mod_pk <- readModelDb("Mistry_2025_mANK101_mouse")
+
+pk_times <- sort(unique(c(
+  0, 0.083, 0.25, 0.5, 1, 3, 6, 24, 48, 72, 120, 168, 336,
+  seq(0, 12, by = 0.25),
+  seq(12, 336, by = 2)
+)))
+
+make_pk_arm <- function(id, alum_flag, treatment, times) {
+  dose_row <- tibble::tibble(
+    id = id,
+    time = 0,
+    amt = 5,
+    evid = 1L,
+    cmt = "depot",
+    FORM_MIL12ABP_ALUM = alum_flag,
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id = id,
+    time = times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    FORM_MIL12ABP_ALUM = alum_flag,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+events_pk <- dplyr::bind_rows(
+  make_pk_arm(1L, 0, "5 ug mIL-12-ABP (free)", pk_times[pk_times <= 168]),
+  make_pk_arm(2L, 1, "5 ug mANK-101 (mIL-12-ABP + alum)", pk_times)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = events_pk,
+  keep = c("treatment", "FORM_MIL12ABP_ALUM"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(is.finite(sim_pk$Cc)))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+# Analytical 2-compartment oral closed-form verification on Table S2 parameters
+pk_closed_form <- function(t, dose, ka, ke, k12, k21, vc) {
+  s <- ke + k12 + k21
+  p <- ke * k21
+  disc <- sqrt(s^2 - 4 * p)
+  alpha <- (s + disc) / 2
+  beta <- (s - disc) / 2
+  A <- ka * (k21 - alpha) / ((ka - alpha) * (beta - alpha))
+  B <- ka * (k21 - beta) / ((ka - beta) * (alpha - beta))
+  C <- -(A + B)
+  (dose / vc) * (A * exp(-alpha * t) + B * exp(-beta * t) + C * exp(-ka * t))
+}
+
+cf_free <- pk_closed_form(
+  sim_pk$time[sim_pk$id == 1L], 5, 0.09, 0.26, 0.01, 0.02, 0.003
+)
+cf_alum <- pk_closed_form(
+  sim_pk$time[sim_pk$id == 2L], 5, 0.007, 0.26, 0.01, 0.02, 0.026
+)
+stopifnot(max(abs(sim_pk$Cc[sim_pk$id == 1L] - cf_free)) < 1e-5)
+stopifnot(max(abs(sim_pk$Cc[sim_pk$id == 2L] - cf_alum)) < 1e-5)
+```
+
+## Mouse IFN-gamma and CT26 TGI simulation (Model 2)
+
+```{r sim-tgi}
+mod_tgi <- readModelDb("Mistry_2025_mANK101_tgi_mouse")
+
+tgi_regimens <- tibble::tribble(
+  ~id, ~treatment,                         ~dose, ~interval, ~t_end,
+   1L, "Vehicle",                            0.0,        NA,     15,
+   2L, "0.5 ug mANK-101",                    0.5,        NA,     20,
+   3L, "2 ug mANK-101",                      2.0,        NA,     41,
+   4L, "5 ug mANK-101",                      5.0,        NA,     43,
+   5L, "10 ug mANK-101",                    10.0,        NA,     43,
+   6L, "5 ug mANK-101 - 7 day repeat",       5.0,         7,     43,
+   7L, "5 ug mANK-101 - 10 day repeat",      5.0,        10,     43,
+   8L, "5 ug mANK-101 - 14 day repeat",      5.0,        14,     43
+)
+
+fig5_obs_times <- c(
+  1 / 6, 1, 3, 7 + 1 / 6, 8, 10 + 1 / 6, 11 + 1 / 6,
+  14 + 1 / 6, 15, 20 + 1 / 6, 21, 21 + 1 / 6, 22, 28 + 1 / 6, 29
+)
+
+make_tgi_arm <- function(row) {
+  grid <- sort(unique(c(
+    seq(0, row$t_end, by = 0.25),
+    fig5_obs_times[fig5_obs_times <= row$t_end],
+    c(0, 2, 4, 6, 8, 11, 13, 15, 18, 20, 22, 25, 27, 29, 32, 34, 36, 39, 41, 43)[
+      c(0, 2, 4, 6, 8, 11, 13, 15, 18, 20, 22, 25, 27, 29, 32, 34, 36, 39, 41, 43) <= row$t_end
+    ]
+  )))
+  obs_rows <- tibble::tibble(
+    id = row$id,
+    time = grid,
+    amt = 0,
+    evid = 0L,
+    cmt = "tumor_size",
+    treatment = row$treatment
+  )
+  if (row$dose <= 0) {
+    return(obs_rows)
+  }
+  dtimes <- if (is.na(row$interval)) 0 else seq(0, row$t_end, by = row$interval)
+  dose_rows <- tibble::tibble(
+    id = row$id,
+    time = dtimes,
+    amt = row$dose,
+    evid = 1L,
+    cmt = "depot",
+    treatment = row$treatment
+  )
+  dplyr::bind_rows(dose_rows, obs_rows)
+}
+
+events_tgi <- dplyr::bind_rows(
+  lapply(seq_len(nrow(tgi_regimens)), function(i) make_tgi_arm(tgi_regimens[i, ]))
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_tgi[, c("id", "time", "evid")])))
+
+# Model 2 carries alag(depot) <- tlag; pass addlKeepsCov = FALSE explicitly.
+sim_tgi <- rxode2::rxSolve(
+  mod_tgi,
+  events = events_tgi,
+  keep = "treatment",
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(is.finite(sim_tgi$ifng)), all(is.finite(sim_tgi$tumor_size)))
+
+# Deterministic structural checks for Model 2:
+# 1. Vehicle holds endogenous IFN-gamma at c0, effect at 1, and linear radius R0 + g*t
+veh <- sim_tgi |> dplyr::filter(treatment == "Vehicle")
+stopifnot(max(abs(veh$ifng - 2.394248)) < 1e-6)
+stopifnot(max(abs(veh$effect - 1)) < 1e-8)
+stopifnot(max(abs(veh$tumor_size - (2.86 + 0.43 * veh$time))) < 1e-6)
+
+# 2. Single-dose drug-induced IFN-gamma above baseline scales linearly with dose
+sd_d3 <- sim_tgi |>
+  dplyr::filter(
+    treatment %in% c("0.5 ug mANK-101", "2 ug mANK-101", "5 ug mANK-101", "10 ug mANK-101"),
+    abs(time - 3) < 1e-9
+  ) |>
+  dplyr::left_join(tgi_regimens |> dplyr::select(treatment, dose), by = "treatment") |>
+  dplyr::mutate(norm_ifng = (ifng - 2.394248) / dose)
+stopifnot(nrow(sd_d3) == 4L)
+stopifnot(max(sd_d3$norm_ifng) / min(sd_d3$norm_ifng) - 1 < 1e-5)
+```
+
+# Replicate published figures
+
+## Figure 2 -- Comparative plasma PK of free mIL-12-ABP vs. mANK-101
+
+The overlay points below are the published model `PRED` values from Mistry
+et al. (2025) Supplement 5 (`Figure2_data.csv`, free SC and alum-anchored IT
+series). Small differences between the solid curve (printed Supplementary
+Table S2 parameters) and the overlay points reflect two-decimal rounding in
+Table S2 (see Assumptions and deviations).
+
+```{r figure-2, fig.width = 7, fig.height = 4}
+fig2_ref <- tibble::tribble(
+  ~treatment,                           ~time,     ~pred_ref,
+  "5 ug mIL-12-ABP (free)",             0.083,      11.887,
+  "5 ug mIL-12-ABP (free)",             0.25,       34.741,
+  "5 ug mIL-12-ABP (free)",             0.5,        66.816,
+  "5 ug mIL-12-ABP (free)",             1.0,       123.592,
+  "5 ug mIL-12-ABP (free)",             3.0,       271.987,
+  "5 ug mIL-12-ABP (free)",             6.0,       344.393,
+  "5 ug mIL-12-ABP (free)",            24.0,       108.438,
+  "5 ug mIL-12-ABP (free)",            48.0,        13.698,
+  "5 ug mIL-12-ABP (free)",            72.0,         3.227,
+  "5 ug mIL-12-ABP (free)",           120.0,         0.581,
+  "5 ug mIL-12-ABP (free)",           168.0,         0.129,
+  "5 ug mANK-101 (mIL-12-ABP + alum)",  0.5,         0.486,
+  "5 ug mANK-101 (mIL-12-ABP + alum)",  1.0,         0.922,
+  "5 ug mANK-101 (mIL-12-ABP + alum)",  3.0,         2.263,
+  "5 ug mANK-101 (mIL-12-ABP + alum)",  6.0,         3.437,
+  "5 ug mANK-101 (mIL-12-ABP + alum)", 24.0,         4.397,
+  "5 ug mANK-101 (mIL-12-ABP + alum)", 48.0,         3.860,
+  "5 ug mANK-101 (mIL-12-ABP + alum)", 72.0,         3.326,
+  "5 ug mANK-101 (mIL-12-ABP + alum)",120.0,         2.433,
+  "5 ug mANK-101 (mIL-12-ABP + alum)",168.0,         1.765,
+  "5 ug mANK-101 (mIL-12-ABP + alum)",336.0,         0.568
+)
+
+sim_pk |>
+  dplyr::filter(time > 0, Cc > 0.05) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  geom_point(
+    data = fig2_ref,
+    aes(time, pred_ref),
+    colour = "#1b7837",
+    size = 2.2,
+    alpha = 0.85
+  ) +
+  facet_wrap(~treatment, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Plasma mIL-12-ABP (ug/L)",
+    title = "Figure 2 -- Simulated PK (black line) vs. Supplement 5 PRED (green points)",
+    caption = "Replicates Figure 2 of Mistry et al. (2025) using Supplementary Table S2 parameters."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Plasma IFN-gamma kinetics across mANK-101 doses and schedules
+
+```{r figure-5, fig.width = 8, fig.height = 6}
+fig5_ref <- tibble::tribble(
+  ~treatment,                        ~time,       ~pred_ref,
+  "0.5 ug mANK-101",                 1 / 6,         2.430,
+  "0.5 ug mANK-101",                 1.0,          16.641,
+  "0.5 ug mANK-101",                 3.0,          21.172,
+  "0.5 ug mANK-101",                 8.0,           5.810,
+  "2 ug mANK-101",                   1 / 6,         2.536,
+  "2 ug mANK-101",                   1.0,          59.382,
+  "2 ug mANK-101",                   3.0,          77.504,
+  "2 ug mANK-101",                   8.0,          16.056,
+  "5 ug mANK-101",                   1 / 6,         2.748,
+  "5 ug mANK-101",                   1.0,         144.864,
+  "5 ug mANK-101",                   3.0,         190.170,
+  "5 ug mANK-101",                   8.0,          36.548,
+  "10 ug mANK-101",                  1 / 6,         3.103,
+  "10 ug mANK-101",                  1.0,         287.334,
+  "10 ug mANK-101",                  3.0,         377.945,
+  "10 ug mANK-101",                  8.0,          70.702,
+  "5 ug mANK-101 - 7 day repeat",    1 / 6,         2.748,
+  "5 ug mANK-101 - 7 day repeat",    1.0,         144.864,
+  "5 ug mANK-101 - 7 day repeat",    7 + 1 / 6,    48.474,
+  "5 ug mANK-101 - 7 day repeat",    8.0,         179.018,
+  "5 ug mANK-101 - 7 day repeat",   14 + 1 / 6,    52.415,
+  "5 ug mANK-101 - 7 day repeat",   15.0,         181.962,
+  "5 ug mANK-101 - 7 day repeat",   21 + 1 / 6,    52.755,
+  "5 ug mANK-101 - 7 day repeat",   22.0,         182.215,
+  "5 ug mANK-101 - 7 day repeat",   28 + 1 / 6,    52.784,
+  "5 ug mANK-101 - 7 day repeat",   29.0,         182.237,
+  "5 ug mANK-101 - 10 day repeat",   1 / 6,         2.748,
+  "5 ug mANK-101 - 10 day repeat",   1.0,         144.864,
+  "5 ug mANK-101 - 10 day repeat",  10 + 1 / 6,    18.742,
+  "5 ug mANK-101 - 10 day repeat",  11 + 1 / 6,   185.130,
+  "5 ug mANK-101 - 10 day repeat",  20 + 1 / 6,    19.224,
+  "5 ug mANK-101 - 10 day repeat",  21.0,         157.170,
+  "5 ug mANK-101 - 14 day repeat",   1 / 6,         2.748,
+  "5 ug mANK-101 - 14 day repeat",   1.0,         144.864,
+  "5 ug mANK-101 - 14 day repeat",  14 + 1 / 6,     6.689,
+  "5 ug mANK-101 - 14 day repeat",  15.0,         147.808,
+  "5 ug mANK-101 - 14 day repeat",  28 + 1 / 6,     6.719,
+  "5 ug mANK-101 - 14 day repeat",  29.0,         147.829
+)
+
+# Verify Model 2 reproduces all 38 published Figure 5 PRED points within 0.5%
+fig5_cmp <- fig5_ref |>
+  dplyr::mutate(time_key = round(time, 5)) |>
+  dplyr::inner_join(
+    sim_tgi |>
+      dplyr::mutate(time_key = round(time, 5)) |>
+      dplyr::select(treatment, time_key, ifng),
+    by = c("treatment", "time_key")
+  ) |>
+  dplyr::mutate(pct_err = 100 * (ifng - pred_ref) / pred_ref)
+stopifnot(nrow(fig5_cmp) == nrow(fig5_ref))
+stopifnot(max(abs(fig5_cmp$pct_err)) < 0.5)
+
+sim_tgi |>
+  dplyr::filter(treatment != "Vehicle", time <= 29) |>
+  ggplot(aes(time, ifng)) +
+  geom_line(linewidth = 0.8, colour = "black") +
+  geom_point(
+    data = fig5_ref,
+    aes(time, pred_ref),
+    colour = "#d95f02",
+    size = 2.0,
+    alpha = 0.85
+  ) +
+  facet_wrap(~treatment, ncol = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)",
+    y = "Plasma IFN-gamma (pg/mL)",
+    title = "Figure 5 -- Simulated IFN-gamma (black line) vs. Supplement 5 PRED (orange points)",
+    caption = "Replicates Figure 5 of Mistry et al. (2025). Max deviation from Supplement 5 PRED <= 0.19%."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 -- CT26 tumor radius trajectories across doses and schedules
+
+```{r figure-6, fig.width = 8, fig.height = 6}
+fig6_ref <- tibble::tribble(
+  ~treatment,                        ~time, ~pred_ref,
+  "Vehicle",                             0,     2.860,
+  "Vehicle",                             6,     5.416,
+  "Vehicle",                            13,     8.398,
+  "Vehicle",                            15,     9.250,
+  "0.5 ug mANK-101",                     0,     2.860,
+  "0.5 ug mANK-101",                     6,     4.840,
+  "0.5 ug mANK-101",                    13,     5.739,
+  "0.5 ug mANK-101",                    20,     6.876,
+  "2 ug mANK-101",                       0,     2.860,
+  "2 ug mANK-101",                       6,     4.814,
+  "2 ug mANK-101",                      13,     5.383,
+  "2 ug mANK-101",                      20,     5.712,
+  "2 ug mANK-101",                      29,     7.145,
+  "2 ug mANK-101",                      41,    10.080,
+  "5 ug mANK-101",                       0,     2.860,
+  "5 ug mANK-101",                       6,     4.805,
+  "5 ug mANK-101",                      13,     5.347,
+  "5 ug mANK-101",                      20,     5.214,
+  "5 ug mANK-101",                      29,     6.227,
+  "5 ug mANK-101",                      43,     9.355,
+  "10 ug mANK-101",                      0,     2.860,
+  "10 ug mANK-101",                      6,     4.800,
+  "10 ug mANK-101",                     13,     5.338,
+  "10 ug mANK-101",                     20,     4.982,
+  "10 ug mANK-101",                     29,     5.648,
+  "10 ug mANK-101",                     43,     8.495,
+  "5 ug mANK-101 - 7 day repeat",        0,     2.860,
+  "5 ug mANK-101 - 7 day repeat",        6,     4.805,
+  "5 ug mANK-101 - 7 day repeat",       13,     5.345,
+  "5 ug mANK-101 - 7 day repeat",       20,     4.851,
+  "5 ug mANK-101 - 7 day repeat",       29,     4.012,
+  "5 ug mANK-101 - 7 day repeat",       43,     3.266,
+  "5 ug mANK-101 - 10 day repeat",       0,     2.860,
+  "5 ug mANK-101 - 10 day repeat",       6,     4.805,
+  "5 ug mANK-101 - 10 day repeat",      13,     5.345,
+  "5 ug mANK-101 - 10 day repeat",      20,     4.852,
+  "5 ug mANK-101 - 10 day repeat",      29,     4.013,
+  "5 ug mANK-101 - 10 day repeat",      43,     3.267,
+  "5 ug mANK-101 - 14 day repeat",       0,     2.860,
+  "5 ug mANK-101 - 14 day repeat",       6,     4.805,
+  "5 ug mANK-101 - 14 day repeat",      13,     5.347,
+  "5 ug mANK-101 - 14 day repeat",      20,     4.878,
+  "5 ug mANK-101 - 14 day repeat",      29,     4.044,
+  "5 ug mANK-101 - 14 day repeat",      43,     3.299
+)
+
+# Verify Model 2 reproduces all key Figure 6 PRED benchmarks within 0.20 mm (<4%)
+fig6_cmp <- fig6_ref |>
+  dplyr::inner_join(
+    sim_tgi |> dplyr::select(treatment, time, tumor_size),
+    by = c("treatment", "time")
+  ) |>
+  dplyr::mutate(
+    diff_mm = tumor_size - pred_ref,
+    pct_err = 100 * diff_mm / pred_ref
+  )
+stopifnot(nrow(fig6_cmp) == nrow(fig6_ref))
+stopifnot(max(abs(fig6_cmp$diff_mm)) < 0.20)
+stopifnot(max(abs(fig6_cmp$pct_err)) < 4.0)
+
+sim_tgi |>
+  ggplot(aes(time, tumor_size)) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  geom_point(
+    data = fig6_ref,
+    aes(time, pred_ref),
+    colour = "#7570b3",
+    size = 2.0,
+    alpha = 0.85
+  ) +
+  facet_wrap(~treatment, ncol = 3) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor radius (mm)",
+    title = "Figure 6 -- Simulated CT26 tumor radius (black line) vs. Supplement 5 PRED (purple points)",
+    caption = "Replicates Figure 6 of Mistry et al. (2025). Max deviation from Supplement 5 PRED <= 0.15 mm (3.3%)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental pharmacokinetic parameters for Model 1 (single 5 ug dose of
+free mIL-12-ABP vs. alum-anchored mANK-101) are computed with `PKNCA`.
+
+```{r pknca}
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) for extravascular AUC anchoring
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published exposure benchmarks
+
+Mistry et al. (2025) does not tabulate observed NCA metrics in the main text,
+reporting instead the model-derived absorption half-lives (~8 h for free
+mIL-12-ABP vs. ~115 h for mANK-101) and the ~9-fold increase in apparent volume
+of distribution (V/F 0.003 vs. 0.026 L). Below, the `PKNCA` metrics from Model 1
+are compared against the peak concentrations (`cmax`) and sampling-time peaks
+(`tmax`) from the authors' Supplement 5 `Figure2_data.csv` `PRED` curves, and
+the full simulated `PKNCA` table is summarized alongside the theoretical
+single-dose AUC identity `Dose / (ke * V/F)`.
+
+```{r nca-compare}
+published_pk <- tibble::tribble(
+  ~treatment,                          ~cmax,  ~tmax,
+  "5 ug mIL-12-ABP (free)",            344.39,   6.0,
+  "5 ug mANK-101 (mIL-12-ABP + alum)",   4.40,  24.0
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "ug/L", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated Model 1 PK vs. Supplement 5 Figure 2 PRED Cmax and Tmax benchmarks. * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    theoretical_aucinf = dplyr::if_else(
+      grepl("free", treatment),
+      5 / (0.26 * 0.003),
+      5 / (0.26 * 0.026)
+    ),
+    auc_rel_err_pct = 100 * (aucinf.obs - theoretical_aucinf) / theoretical_aucinf
+  )
+
+# Confirm simulated AUC0-inf matches exact Dose / (ke * V/F) within 1%
+stopifnot(all(abs(nca_wide$auc_rel_err_pct) < 1.0))
+
+nca_wide |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, theoretical_aucinf, half.life) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ug*h/L)" = auclast,
+    "AUC0-inf (ug*h/L)" = aucinf.obs,
+    "Exact Dose/(ke*V/F) (ug*h/L)" = theoretical_aucinf,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated PKNCA summary for Mistry_2025_mANK101_mouse (single 5 ug dose)."
+  )
+```
+
+Notice that alum anchoring reduces systemic Cmax by ~74-fold (322 vs. 4.4 ug/L)
+and systemic AUC0-inf by 8.67-fold (6,410 vs. 740 ug*h/L, matching the paper's
+~9-fold V/F increase), while extending the apparent terminal half-life into
+flip-flop absorption kinetics (~99 h for `ka,2 = 0.007 1/h` vs. ~38 h terminal
+elimination phase for free mIL-12-ABP; absorption half-life `ln(2)/ka,1 = 7.7 h`
+vs. `ln(2)/ka,2 = 99.0 h`). On the coarse Figure 2 sampling grid (0.5, 1, 3, 6,
+24 h), simulated `Tmax` occurs at 6.25 h (free) and 18.0 h (alum-anchored),
+differing from the discrete 24 h sampling bin in `Figure2_data.csv` by -25%
+(hence the `*` marker on mANK-101 `Tmax`), while simulated `Cmax` matches
+Supplement 5 `PRED` within 6.5% (free) and 0.7% (alum-anchored).
+
+# Assumptions and deviations
+
+* **Model 2 printed tumor-radius equation (`Mistry_2025_mANK101_tgi_mouse`):**
+  Methods ("Plasma biomarkers") prints `dR/dt = g - (CD8 - 1)` and Supplementary
+  Table S4 lists `Emax = 0.15 [mm/day]` and `g = 0.43 [mm/day]`. Literally
+  implemented, `dR/dt >= 0.43 - 0.15 = +0.28 mm/day > 0` for all times and doses,
+  which cannot produce the tumor shrinkage shown in Figure 6 (5.34 mm declining
+  to 3.27 mm under repeat 5 ug dosing). Moreover, `CD8` in that equation is a
+  typographical error for the immune-activation state `I` defined in the
+  immediately preceding `dI/dt` equation. Forensic comparison against all 137
+  unique time-by-arm `PRED` values across all 8 arms in Supplement 5
+  (`Figure6_data.csv`) confirms that the authors' implemented equation is
+  first-order kill `d/dt(tumor_size) = kgrow - (effect - 1) * tumor_size`, with
+  `Emax = 0.15` carrying units of `1/day` (yielding asymptotic radius
+  `g / Emax ~= 2.84 mm` under sustained immune activation). The packaged model
+  uses this verified first-order form.
+* **Model 2 four omitted constants reconstructed from Supplement 5:**
+  Four constants required to reproduce Figures 5 and 6 are absent from
+  Supplementary Table S4 and the printed ODEs, and were uniquely recovered by
+  the maintainers from the authors' Supplement 5 `Figure5_data.csv` and
+  `Figure6_data.csv` `PRED` tables and encoded as `fixed()` with inline
+  provenance comments:
+  1. `hill = 3` (Hill coefficient `h`, present in the printed `dI/dt` equation
+     but omitted from Table S4; unconstrained reconstruction yields `h = 2.999`,
+     reducing Figure 6 RMS error across all 8 arms from 0.071 mm at `h = 1` to
+     0.000073 mm at `h = 3` when paired with unrounded parameters).
+  2. `tlag = 0.1 day` (2.4 h onset lag on the intratumoral depot; omitting
+     `tlag` produces a 12-fold error at 4 h and 65% maximum error across
+     Figure 5).
+  3. `c0 = 2.394248 pg/mL` (endogenous baseline plasma IFN-gamma, encoded as
+     zero-order production `kel * c0` with `ifng(0) = c0` so vehicle mice remain
+     at baseline; only drug-induced `max(ifng - c0, 0)` drives immune activation
+     `dI/dt`, because feeding `c0 = 2.394 pg/mL > EC50 = 2.11 pg/mL` into `dI/dt`
+     would cause vehicle tumors to regress).
+  4. `fdepot = 1000 pg/mL/ug` (dose-to-IFN-gamma concentration scaling factor,
+     equivalent to dosing in ng with implicit 1 L volume, since `1 ug / 1 L = 1000 pg/mL`).
+* **Table S4 two-decimal rounding vs. unrounded `PRED` values:**
+  Per library policy, `Mistry_2025_mANK101_tgi_mouse` retains all eight printed
+  Supplementary Table S4 point estimates verbatim (`ka,1 = 2.19`, `ka,2 = 0.35`,
+  `ke = 4.92`, `k1 = 0.07`, `EC50 = 2.11`, `Emax = 0.15`, `R(0) = 2.86`,
+  `g = 0.43`) rather than substituting unrounded values recovered from
+  `Figure6_data.csv` (`k1 ~= 0.0648`, `g ~= 0.426`). Using the verbatim Table S4
+  estimates reproduces all 38 Figure 5 `PRED` points within 0.19% and all 137
+  Figure 6 `PRED` points within 0.15 mm (3.3%). An author correspondence query
+  is recorded to request formal confirmation of the printed `dR/dt` equation and
+  the four omitted constants.
+* **Model 1 Table S2 rounding and `Figure2_data.csv` SC artifact:**
+  `Mistry_2025_mANK101_mouse` retains all seven Supplementary Table S2 estimates
+  verbatim. In `Figure2_data.csv`, the free mIL-12-ABP SC/IT curves and the
+  alum-anchored IT curve correspond to slightly different unrounded values
+  within the Table S2 95% CIs (`Cmax` differs by 6.5% for free and 0.7% for
+  alum-anchored), and the alum-anchored SC rows at 0.25--6 h carry a constant
+  `PRED = 0.221 ug/L` artifact despite Methods stating that SC and IT routes
+  share identical parameters. Likewise, Table S2 prints `ka,2 = 0.007 1/h`
+  (absorption half-life 99.0 h) while the text states "115 hours" (corresponding
+  to `0.0060 1/h`).
+* **No IIV or residual error reported:**
+  Both ODE models were fitted by deterministic Levenberg-Marquardt nonlinear
+  least squares (`minpack.lm` in R); neither inter-individual variability nor
+  residual error SDs were reported. No `eta` terms are added, and residual
+  errors are encoded as `fixed(0)`.
+* **Event-table lag setting:**
+  In Model 2 (`alag(depot) <- tlag`), every `rxSolve()` call passes
+  `addlKeepsCov = FALSE` explicitly; the model carries no time-varying
+  covariates.
+* **Errata check:**
+  No published erratum or corrigendum was present on the PMC JATS record
+  (`PMC12214881`, retrieved 2026-12-09).

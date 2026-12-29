@@ -1,0 +1,38 @@
+names:
+- REGI_QW
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's dosing regimen is every week (QW, once weekly), 0 =
+  the per-paper comparator interval. Regimen-level categorical indicator (time-varying
+  when a patient's interval changes during treatment) for population analyses that
+  pool weekly and less frequent administration and test the dosing interval as a covariate.
+reference_category: 0 (not on weekly dosing -- paper-defined; every other week for
+  subcutaneous adalimumab in `Jovanovic_2026_adalimumab.R`). Document the per-paper
+  comparator in `covariateData[[REGI_QW]]$notes`.
+source_aliases:
+- alias: REGIMEN
+  note: '`REGIMEN` -- Jovanovic 2026 Equation (6) term and Table 4 row ''Dosing regimen
+    on CL/F''; the screened covariate was ''dosing interval (one week or otherwise)''.'
+  from: bullet
+- alias: DOSING
+  note: '`DOSING` -- Berends 2018 CL/F equation term and Table 5 row ''Dosing-CL/F'';
+    ''every week (1) or every other week (0)''.'
+  from: bullet
+example_models:
+- Jovanovic_2026_adalimumab.R
+- Berends_2018_adalimumab.R
+notes: 'The sibling the `REGI_BID` entry names in advance (`REGI_TID`, `REGI_QW`).
+  Scope `general` for the same reason as `REGI_QM`, `REGI_Q2M` and `REGI_Q4W`: "dosed
+  every week" is a regimen-interval fact independent of the comparator, which belongs
+  in the per-model notes. Unlike those siblings, the founding use sits on a *disposition*
+  parameter of a dynamic PK model whose dosing records already carry the interval,
+  so the indicator does not encode exposure: it is an empirical marker that a patient''s
+  dosing was intensified to weekly, which in therapeutic-drug-monitoring cohorts tracks
+  disease activity or low exposure. Jovanovic 2026 explicitly reads it as confounded
+  by disease severity rather than causal, so a model carrying it must not be used
+  to predict the clearance change from switching one patient to weekly dosing. Distinct
+  from `DOSE` (dose level in mg): an intensified 80 mg every-other-week arm has the
+  same weekly dose as 40 mg weekly but `REGI_QW = 0`.'
+gloss: canonical for once-weekly dosing-regimen indicator
+section: Formulation / assay / study

@@ -1,0 +1,32 @@
+names:
+- SCORE_WOMAC_PAIN
+- SCORE_WOMAC_STIFFNESS
+- SCORE_WOMAC_FUNCTION
+type: continuous
+scope: general
+units: (score)
+description: 'Western Ontario and McMaster Universities Osteoarthritis Index (WOMAC)
+  subscale totals: pain (5 items), stiffness (2 items) and physical function (17 items).
+  Each item is expressed on a 0-10 scale (0 = none, 10 = extreme), so the subscale
+  ranges are pain 0-50, stiffness 0-20 and function 0-170. Higher values = worse symptoms.
+  As a covariate it is usually the BASELINE value (per subject, or the arm mean in
+  an MBMA).'
+source_aliases:
+- alias: BASE
+  note: '`BASE` -- Wen 2022 eMethods 5 NONMEM column (one control stream per subscale).'
+  from: bullet
+example_models:
+- Wen_2022_osteoarthritis_womacpain_placebo_mbma.R
+- Wen_2022_osteoarthritis_womacstiffness_placebo_mbma.R
+- Wen_2022_osteoarthritis_womacfunction_placebo_mbma.R
+notes: 'Reference: continuous. Wen 2022 centres each subscale at the median arm baseline
+  (pain 25, stiffness 10.23, function 83.75). Member of the `SCORE_<instrument>` family;
+  the subscale is a suffix because the three subscales are separate instruments in
+  practice (trials report them separately, and a model uses one at a time). Unlike
+  `SCORE_EASI`, the instrument has several published item scales, so the canonical
+  FIXES the 0-10-per-item standardization and a dataset on another version must be
+  converted with the factors above. In MBMA models record the grain (arm mean) and
+  the centring constant in the per-model notes. The matching model outputs are `womacpain`
+  / `womacstiffness` / `womacfunction` in `compartment-names.md`.'
+gloss: canonical for WOMAC osteoarthritis subscale scores on the 0-10-per-item scale
+section: Disease severity scores

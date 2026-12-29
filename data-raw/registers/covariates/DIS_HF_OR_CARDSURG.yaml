@@ -1,0 +1,23 @@
+names:
+- DIS_HF_OR_CARDSURG
+type: binary
+scope: specific
+units: (binary)
+description: Pooled binary indicator for cardiac failure or cardiac surgery, the only
+  non-weight covariate retained after backward stepwise elimination.
+reference_category: 0 (no cardiac failure and no cardiac surgery)
+source_aliases:
+- alias: HEART
+  note: '`HEART` -- source spelling in `Hawwa_2013_ranitidine.R`; no value transformation.'
+  from: bullet
+example_models: Hawwa_2013_ranitidine.R
+notes: 1 = subject has cardiac failure or has undergone (or is in the postoperative
+  period of) cardiac surgery; 0 = neither. Hawwa 2013 Table 1 reports 14 subjects
+  with cardiac failure, 10 with cardiac surgery, and 17 in the union (7-subject overlap)
+  out of 78. Surgical indications include patent ductus arteriosus (n = 2), atrial
+  or ventricular septal defect (n = 3), hypoplasia of the left ventricle (n = 1),
+  bilateral pleural effusion (n = 1), and other (n = 3). Patients who had undergone
+  cardiac surgery received only intravenous therapy during the first week following
+  surgery (Table 1 footnote). The covariate is treated as time-fixed per subject.
+gloss: canonical for cardiac failure or cardiac surgery, pooled
+section: Envenomation / venom source

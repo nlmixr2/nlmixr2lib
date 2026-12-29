@@ -1,0 +1,15 @@
+names:
+- vp_heart
+role: Vascular concentration in the heart organ.
+source_aliases:
+- alias: vp_he
+  note: '`vp_he` -- deprecated.'
+  from: bullet
+- alias: vp_ht
+  note: '`vp_ht` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK heart vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

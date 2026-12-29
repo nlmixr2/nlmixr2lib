@@ -1,0 +1,16 @@
+names:
+- iron
+role: Serum iron biomarker PD output for iron-metabolism / iron-status turnover models.
+  The state carries the iron concentration directly (umol/L in Angeli 2016) rather
+  than an amount, so the synthesis and elimination rate constants `ksyn_iron` / `kout_iron`
+  have concentration / time and 1 / time units respectively.
+source_aliases:
+- alias: Ir
+  note: '`Ir` -- Angeli 2016 paper notation; same orientation, no transformation.'
+  from: bullet
+example_models: Angeli_2016_iron_hepcidin.R
+notes: Reserved for serum iron as a PD biomarker (concentration-state IDR / turnover
+  models); paper-mechanistic intracellular iron pools or membrane-limited PBPK iron
+  sub-compartments should use a distinct namespaced canonical when they arise.
+gloss: canonical serum iron PD output
+section: Lab values and endogenous biomarker compartments

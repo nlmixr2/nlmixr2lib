@@ -1,0 +1,38 @@
+names:
+- AUC_IPRA
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Ipragliflozin area under the plasma concentration-time curve over a
+  24 h interval (AUC0-24h), supplied as a drug-exposure column to exposure-response
+  models that do not instantiate a PK ODE. In the founding model it is paired with
+  the 24 h urinary glucose excretion collected over the same interval, after either
+  the first or the last once-daily dose, so it is NOT restricted to steady state.
+  Units: Document per-model via `covariateData[[AUC_IPRA]]$units`. Must be on the
+  same scale as the EC50 the consuming model carries.'
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` -- the printed name in Saito 2019 Equation 1, Tables 4-5 and Figure
+    5. Noncompartmental (Phoenix WinNonlin) in the fitted data; for simulation the
+    paper used `dose / CL/F` from the companion popPK. Same units and orientation,
+    so no value transformation.'
+  from: bullet
+- alias: AUC
+  note: '`AUC` -- the `$PRED` input variable in Saito 2020 Supplement pages 2-3 (individual
+    steady-state `AUC24h` from the Saito 2019 popPK model, ng*h/mL). Same units and
+    orientation, so no value transformation.'
+  from: bullet
+example_models:
+- Saito_2019_ipragliflozin_uge.R
+- Saito_2020_ipragliflozin_fpg.R
+- Saito_2020_ipragliflozin_hba1c.R
+notes: 'Reference: enters via an Emax form `emax * AUC_IPRA / (ec50 + AUC_IPRA)`.
+  Set to 0 for placebo; the drug term then vanishes exactly. Reference value observed:
+  EC50 = 1590 ng*h/mL for the change from baseline in 24 h urinary glucose excretion
+  (Saito 2019 Table 2). Specific scope because the column meaning is tied to ipragliflozin.
+  Member of the `AUC_<DRUG>` family; sibling of the SGLT2-inhibitor entries `AUC_EMPA`,
+  `AUC_DAPA` and `AUC_CANA`. To compute a steady-state value from `modellib(''Saito_2019_ipragliflozin'')`,
+  use `1000 * daily dose (mg) / CL/F (L/h)`. Distinct from `DOSE_IPRA_MGD` (the administered
+  daily dose used by the Sato 2024 MBMA).'
+gloss: canonical for the 24 h AUC of ipragliflozin
+section: Receptor-binding ligand selection and pharmacological-chain inputs

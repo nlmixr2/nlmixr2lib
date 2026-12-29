@@ -1,0 +1,314 @@
+---
+title: "Hydroxychloroquine with dose-intense temozolomide (Rangwala 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydroxychloroquine with dose-intense temozolomide (Rangwala 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Rangwala_2014_hydroxychloroquine")()$reference`
+* Description: `r readModelDb("Rangwala_2014_hydroxychloroquine")()$description`
+* Article: <https://doi.org/10.4161/auto.29118> (open access, PMC4203514)
+
+# Population
+
+Rangwala 2014 is a single-institution phase I dose-escalation trial of oral
+hydroxychloroquine (HCQ) combined with dose-intense oral temozolomide (TMZ) in
+40 adults with advanced solid tumors, 73% of them with metastatic melanoma.
+HCQ was given alone for a 14-day run-in, then with TMZ 150 mg/m^2 daily for 7
+of every 14 days. HCQ dose levels were 200 mg once daily and 400, 800, 1000
+and 1200 mg/day given as two divided doses about 12 h apart (Methods
+'Treatment'; Table S3). Whole blood was drawn pre-dose and at 2, 4, 8 and 12 weeks
+and 6 months, and HCQ was assayed by HPLC-MS/MS (lower limit of quantification
+1 ng/mL).
+
+The population PK analysis used 127 non-baseline whole-blood concentrations
+from 35 patients collected over up to 196 days (Results 'Pharmacokinetics').
+Demographics are given only for the 25 patients with melanoma (Table S1):
+median age 61 years (range 26-84), 69% male. Body weight was not reported.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, first-order absorption and elimination, no lag time | Results 'Pharmacokinetics'; Methods 'Pharmacokinetics' |
+| IIV form | `P = tvP * exp(eta)` on Ka, Vc/F, Vp/F, CL/F, Q; diagonal omega | Results 'Pharmacokinetics' |
+| `lka` | log(0.998) 1/h | Table 4, Model estimate |
+| `lvc` | log(485.747) L | Table 4, Model estimate |
+| `lvp` | log(1406.52) L | Table 4, Model estimate |
+| `lcl` | log(9.975) L/h | Table 4, Model estimate |
+| `lq` | log(49.043) L/h | Table 4, Model estimate |
+| `etalka` ... `etalq` | fixed(0) | not reported (see Assumptions) |
+| Residual error | additive, `Cobs = C + Ceps` | Results 'Pharmacokinetics' |
+| `addSd` | 413.159 ng/mL | Table 4, 'Stdev' |
+| Covariates | none retained (age, weight, sex, dose cohort screened) | Results and Methods 'Pharmacokinetics' |
+| Matrix and units | whole blood, ng/mL | Methods 'Pharmacokinetic and pharmacodynamic sampling and assays' |
+| `Cc <- 1000 * central / vc` | mg/L to ng/mL | unit conversion |
+
+```{r model}
+mod <- readModelDb("Rangwala_2014_hydroxychloroquine")
+ui <- rxode2::rxode2(mod)
+mod_tv <- rxode2::zeroRe(ui)
+```
+
+# Virtual cohort and simulation
+
+The published model carries no usable inter-individual variability (the
+variances were not reported), so every simulation below is a deterministic
+typical-value solve. One typical patient is simulated per dose level, on the
+trial's regimens, for 60 days, which is about ten terminal half-lives and so
+reaches steady state.
+
+```{r simulate}
+regimens <- tibble::tribble(
+  ~daily_dose, ~dose_per_admin, ~ii,
+  200, 200, 24,
+  400, 200, 12,
+  800, 400, 12,
+  1000, 500, 12,
+  1200, 600, 12
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    treatment = paste0(daily_dose, " mg/day")
+  )
+
+t_end <- 60 * 24
+obs_times <- sort(unique(c(seq(0, t_end, by = 4), seq(t_end - 24, t_end, by = 0.25))))
+
+make_events <- function(r) {
+  dose_times <- seq(0, t_end - r$ii, by = r$ii)
+  doses <- data.frame(
+    id = r$id, time = dose_times, amt = r$dose_per_admin, evid = 1L,
+    cmt = "depot"
+  )
+  obs <- data.frame(
+    id = r$id, time = obs_times, amt = 0, evid = 0L, cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs)
+}
+
+events <- regimens |>
+  split(regimens$id) |>
+  lapply(make_events) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(mod_tv, events = events, returnType = "data.frame") |>
+  dplyr::left_join(regimens, by = "id")
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r profile-plot, fig.cap = "Typical-value whole-blood HCQ concentrations over 60 days of dosing on each trial regimen."}
+ggplot(sim, aes(time / 24, Cc, colour = treatment)) +
+  geom_line() +
+  labs(
+    x = "Time (days)", y = "HCQ whole-blood concentration (ng/mL)",
+    colour = "HCQ dose"
+  ) +
+  theme_bw()
+```
+
+# Time to steady state
+
+The paper states that steady state was reached on average after 400 h
+(16 days) (Results 'Pharmacokinetics'). The typical-value model's terminal
+half-life and the time at which the daily average concentration first reaches
+90% of its steady-state value are computed below.
+
+```{r steady-state}
+pars <- exp(c(
+  cl = unname(ui$theta["lcl"]), vc = unname(ui$theta["lvc"]),
+  vp = unname(ui$theta["lvp"]), q = unname(ui$theta["lq"])
+))
+kel <- pars[["cl"]] / pars[["vc"]]
+k12 <- pars[["q"]] / pars[["vc"]]
+k21 <- pars[["q"]] / pars[["vp"]]
+s <- kel + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+t_half_terminal <- log(2) / beta
+
+daily_avg <- sim |>
+  dplyr::filter(treatment == "800 mg/day") |>
+  dplyr::mutate(day = floor(time / 24)) |>
+  dplyr::filter(day < 60) |>
+  dplyr::group_by(day) |>
+  dplyr::summarise(cavg_day = mean(Cc), .groups = "drop")
+cavg_ss_closed <- 1000 * 800 / 24 / pars[["cl"]]
+t90 <- 24 * min(daily_avg$day[daily_avg$cavg_day >= 0.9 * cavg_ss_closed])
+
+knitr::kable(data.frame(
+  Quantity = c(
+    "Terminal half-life (h)", "Time to 90% of steady-state Cavg (h)",
+    "Paper: average time to steady state (h)"
+  ),
+  Value = c(signif(t_half_terminal, 3), t90, 400)
+))
+
+stopifnot(
+  # A transcription error of 2-fold in CL/F, Vp/F or Q moves the approach to
+  # steady state by hundreds of hours; the paper's 400 h is a population
+  # average, not a typical-subject value, so only the order is checked.
+  t90 > 200, t90 < 800
+)
+```
+
+# PKNCA validation at steady state
+
+NCA over the last 24 h of the 60-day simulation (two dosing intervals for the
+twice-daily regimens). For a linear model at steady state, AUC over 24 h must
+equal the daily dose divided by CL/F exactly.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc), time >= t_end - 24) |>
+  dplyr::mutate(time_ss = time - (t_end - 24)) |>
+  dplyr::select(id, treatment, time = time_ss, Cc)
+
+dose_ss <- regimens |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, treatment, time, amt = daily_dose)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 24,
+  auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE, cav = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(regimens, by = "treatment") |>
+  dplyr::arrange(daily_dose) |>
+  dplyr::mutate(auc_closed = 1000 * daily_dose / pars[["cl"]])
+
+nca_wide |>
+  dplyr::transmute(
+    treatment,
+    cmax = signif(cmax, 4), cmin = signif(cmin, 4), cav = signif(cav, 4),
+    auclast = signif(auclast, 5), auc_closed = signif(auc_closed, 5)
+  ) |>
+  dplyr::rename(
+    "HCQ dose" = treatment,
+    "Cmax (ng/mL)" = cmax, "Cmin (ng/mL)" = cmin, "Cavg (ng/mL)" = cav,
+    "AUC0-24 (ng*h/mL)" = auclast, "Dose/(CL/F) (ng*h/mL)" = auc_closed
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Same drawn (typical) parameters on both sides: pure numerical error.
+  all(abs(nca_wide$auclast / nca_wide$auc_closed - 1) < 0.01)
+)
+```
+
+# Comparison with Figure 2B and 2C
+
+Figure 2B and 2C of the paper show box plots of individual steady-state
+Cmax and Cavg by HCQ total daily dose, from WinNonlin simulations with each
+patient's post-hoc parameters. The medians (solid lines) were read off the
+figure by eye by the maintainers, so they are approximate to about 50 ng/mL.
+
+```{r fig2-compare}
+fig2_ref <- data.frame(
+  treatment = paste0(c(200, 400, 800, 1000, 1200), " mg/day"),
+  cmax = c(560, 850, 1950, 3320, 3150),
+  cav = c(450, 760, 1420, 2120, 2820)
+)
+sim_long <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cav")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_long, fig2_ref,
+  by = "treatment",
+  units = c(cmax = "ng/mL", cav = "ng/mL")
+)
+knitr::kable(cmp)
+```
+
+```{r fig2-plot, fig.cap = "Replicates Figure 2C of Rangwala 2014: Cavg by HCQ total daily dose. Points are the figure's medians (digitised); the line is the typical-value model prediction."}
+plot_df <- dplyr::bind_rows(
+  fig2_ref |>
+    dplyr::mutate(source = "Figure 2C median (post-hoc individuals)"),
+  nca_wide |>
+    dplyr::select(treatment, cav) |>
+    dplyr::mutate(source = "Typical-value model")
+) |>
+  dplyr::mutate(daily_dose = as.numeric(sub(" mg/day", "", treatment)))
+ggplot(plot_df, aes(daily_dose, cav, colour = source)) +
+  geom_point(size = 2) +
+  geom_line() +
+  labs(x = "HCQ total daily dose (mg)", y = "Steady-state Cavg (ng/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The typical-value model predicts a steady-state Cavg 1.8 to 2.4 times the
+figure medians, and a Cmax 1.4 to 2.1 times, at every dose level including
+the 200 mg once-daily level. Both sides rise roughly in proportion to daily
+dose, as the paper states, so the gap is a near-constant factor rather than a
+nonlinearity. The Cavg medians imply an apparent clearance of about 18 to
+24 L/h, against the Table 4 estimate of 9.975 L/h. The Table 4 value is kept as printed and is not adjusted to the
+figure, for these reasons:
+
+* Table 4 is the paper's report of the final estimates, and its bootstrap
+  median (10.085 L/h) and 95% interval (9.719-10.413 L/h) agree with it.
+* The figure values are post-hoc individual simulations, possibly with the
+  doses patients actually took. HCQ dose reductions were common after
+  3 months and above 400 mg twice daily (Results 'Toxicity').
+* The paper's derived exposure values are not consistent with each other:
+  the text gives a median AUC of 205,211 ng*h/mL in patients with clinical
+  benefit, while Figure 2D shows a median of about 23,000 ng*h/mL for the same
+  group.
+* Observed concentrations in Figure 2A reach about 6000 ng/mL, which fits the
+  typical-value steady-state peak at 1200 mg/day (`r round(nca_wide$cmax[nca_wide$daily_dose == 1200])` ng/mL)
+  better than a clearance of 20 L/h would.
+
+The comparison is shown for transparency and is not used as a pass/fail
+check.
+
+# Assumptions and deviations
+
+* **Inter-individual variability not reported.** The paper estimated
+  log-normal IIV on all five structural parameters with a diagonal omega, but
+  gives no omega values in the text, Table 4 or the supplement. The 'CV%'
+  column of Table 4 is the bootstrap precision of each estimate, not IIV: in
+  the companion temsirolimus trial from the same group and issue (Rangwala
+  2014, PMC4203516), the same column matches the bootstrap standard error
+  divided by the estimate. The IIV variances are therefore `fixed(0)` and the
+  model gives typical-value predictions only. A stochastic VPC is not shown
+  for that reason.
+* **Table 4 'CV%' column is internally inconsistent.** For Ka, Vp/F, CL/F and
+  the residual SD, the printed CV% does not match the printed 95% bootstrap
+  interval (for example 385.40% for the residual SD against an interval of
+  303.8-562.4 ng/mL). This does not affect the point estimates, which are
+  used as printed.
+* **Q estimate.** The model estimate of Q (49.043 L/h) is used. The bootstrap
+  median is 30.746 L/h, with an interval (13.8-52.2 L/h) that contains the
+  model estimate.
+* **Q is labelled apparent.** The paper writes the Q equation without `/F`,
+  but CL, Vc and Vp are all apparent (divided by F) and F was not estimated,
+  so Q is also relative to F in practice.
+* **Dose units.** Doses are in mg of the administered HCQ product. The paper
+  labels Figure 2C 'HCQ sulfate total daily dose' and does not convert to HCQ
+  base, so the model takes mg of HCQ sulfate, as on the trial's prescription
+  labels.
+* **Residual error.** The 'Stdev' of 413.159 is read as the standard
+  deviation of the additive error in ng/mL, the unit of the analysed data.
+* **Covariates.** Age, weight, sex and dose cohort were screened and none was
+  retained; they are listed under `covariatesDataExcluded`.
+* **No temozolomide interaction term.** All patients in the analysis took
+  TMZ after the run-in; the model has no TMZ effect, as published.

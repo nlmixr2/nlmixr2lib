@@ -35,6 +35,7 @@ Schmulenson_2020_capecitabine_hfs <- function() {
   # Markov state-occupancy probabilities of the four patient-reported HFS
   # grade states (s_<state> namespace of compartment-names.md).
   paper_specific_compartments <- c("s_hfs0", "s_hfs1", "s_hfs2", "s_hfs3")
+  paper_specific_parameters <- c("lmet")
 
   compartmentData <- list(
     s_hfs0 = list(
@@ -68,8 +69,7 @@ Schmulenson_2020_capecitabine_hfs <- function() {
       description = "Absolute daily capecitabine dose in force during the current therapy cycle (total of the two daily doses)",
       units = "mg/day",
       type = "continuous",
-      reference_category = "3000 mg/day (population median; the dose effect is centred on it)",
-      notes = "Time-varying between cycles (Methods 'dose was tested as a time-varying covariate between therapy cycles'). Set to 0 after treatment discontinuation (Results). Carry the cycle's value on the record that opens the cycle (rxode2 locf); NONMEM read it from the record that closes the cycle.",
+      notes = "Time-varying between cycles (Methods 'dose was tested as a time-varying covariate between therapy cycles'). Set to 0 after treatment discontinuation (Results). Carry the cycle's value on the record that opens the cycle (rxode2 locf); NONMEM read it from the record that closes the cycle. Reference: 3000 mg/day (population median; the dose effect is centred on it).",
       source_name = "DOSEDAY"
     )
   )

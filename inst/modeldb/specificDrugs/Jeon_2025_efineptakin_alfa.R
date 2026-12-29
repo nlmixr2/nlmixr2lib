@@ -9,6 +9,12 @@ Jeon_2025_efineptakin_alfa <- function() {
   )
   dosing <- "abs_site"
 
+  paper_specific_parameters <- c(
+    "lc_il7r_t",
+    "lkrec",
+    "lkup"
+  )
+
   compartmentData <- list(
     abs_site = list(
       analyte = "efineptakin alfa (IL-7 moiety)",

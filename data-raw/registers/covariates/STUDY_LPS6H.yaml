@@ -1,0 +1,19 @@
+names:
+- STUDY_LPS6H
+type: binary
+scope: specific
+units: (binary)
+description: 1 = albumin nanoparticles administered intravenously 6 h after the intraperitoneal
+  lipopolysaccharide challenge (the paper's "LPS 6 h" arm, exp 3); 0 otherwise. Cohort
+  indicator in the Kutumova 2024 four-experiment nanoparticle-biodistribution PBPK
+  analysis, selecting the LPS-6-h column of Table 1 for every organ's permeability
+  (PAC) and distribution (P) coefficient. This is the arm with peak pulmonary nanoparticle
+  accumulation (lung P = 0.89661, the maximum across all four arms).
+reference_category: 0 (LPS-naive control cohort, exp 1 -- mice given nanoparticles
+  only, no LPS).
+example_models: Kutumova_2024_albuminNanoparticles_mouse_pbpk.R
+notes: Specific scope because the cohort is tied to the Kutumova 2024 murine LPS acute-lung-injury
+  protocol. Animal-level (time-fixed) indicator; mutually exclusive with `STUDY_LPS30M`
+  and `STUDY_LPS24H`.
+gloss: canonical for Kutumova 2024 ANP-6-h-after-LPS cohort indicator
+section: Formulation / assay / study

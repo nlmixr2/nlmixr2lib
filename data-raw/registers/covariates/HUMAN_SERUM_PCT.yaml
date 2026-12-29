@@ -1,0 +1,28 @@
+names:
+- HUMAN_SERUM_PCT
+type: categorical
+scope: specific
+units: '% v/v'
+description: Human serum percentage (v/v) supplementing Mueller-Hinton broth in the
+  in-vitro time-kill experiment
+reference_category: 0 (no human serum; factive forced to 1)
+source_aliases:
+- alias: HS
+  note: '`HS` -- spelling in `Garonzik_2016_daptomycin.R`.'
+  from: bullet
+example_models: Garonzik_2016_daptomycin.R
+notes: 'Five experimental levels were studied: HUMAN_SERUM_PCT in {0, 10, 30, 50,
+  70}. Drives the active-fraction factive(HUMAN_SERUM_PCT) that multiplies the total
+  static daptomycin concentration to give the effective concentration DAP_EF (Garonzik
+  2016 Eq 2). factive estimates from Table 2: factive(10) = 0.346, factive(30) = 0.284,
+  factive(50) = 0.239, factive(70) = 0.252; factive(0) = 1 by construction (no protein
+  binding in the absence of serum). HUMAN_SERUM_PCT values outside this discrete set
+  make factive = 0 inside the model (none of the indicator expressions fire) -- a
+  deliberately conspicuous failure rather than silent interpolation; if a user wants
+  intermediate HUMAN_SERUM_PCT levels they must add the corresponding factive value
+  or interpolate outside the model. In-vitro experimental indicator -- not in inst/references/covariate-columns.md
+  (the canonical register is for human pop-PK covariates and does not apply to this
+  in-vitro PD model).'
+gloss: canonical for human serum in the broth of a time-kill experiment, percent by
+  volume
+section: Formulation / assay / study

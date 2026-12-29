@@ -1,0 +1,8 @@
+names:
+- lnowsmax
+type: paper-named-param
+role: Log-transformed form of `nowsmax` for `ini` with log-normal IIV. Inside `model`
+  the bare name is `nowsmax = exp(lnowsmax + etalnowsmax)`.
+example_models: EudyByrne_2021_buprenorphine.R
+gloss: canonical log-transformed NAS-natural-history maximum-baseline term
+section: Paper-named mechanistic parameters

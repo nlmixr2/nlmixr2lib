@@ -1,0 +1,7 @@
+names:
+- ct_o2
+role: Peripheral (non-brain) tissue blood-gas O2 content state; driven by tissue blood
+  flow times arterial-minus-venous O2 difference plus tissue O2 metabolic consumption.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical peripheral-tissue blood O2 content
+section: Mann 2022 respiratory / cerebrovascular physiology states

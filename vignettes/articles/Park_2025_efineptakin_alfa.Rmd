@@ -83,9 +83,9 @@ for review.
 | `lcl` | 12.40 L/h | Table 2, `CL_M,<TCLchange` |
 | `e_sexf_cl` | log(4.82 / 12.40) | Table 2, `CL_F,<TCLchange` = 4.82 vs male 12.40 |
 | `lcl_late` | 45.80 L/h | Table 2, `CL_>TCLchange` |
-| `lbl_il7` | 0.05 ng/mL | Results, "median baseline serum IL-7 concentration was 0.05 ng/mL" |
+| `lrbase_il7` | 0.05 ng/mL | Results, "median baseline serum IL-7 concentration was 0.05 ng/mL" |
 | `etalka` / `etalfdepot` / `etalvc` / `etalq` / `etalcl` | 0.609 / 0.377 / 0.198 / 1.81 / 0.613 | Table 2 IIV rows (variances; see below) |
-| `etalbl_il7` | log(0.275^2 + 1) | Page 9309 observation equation (var(omega_2) = var(epsilon_2)) + Table 2 `epsilon` |
+| `etalrbase_il7` | log(0.275^2 + 1) | Page 9309 observation equation (var(omega_2) = var(epsilon_2)) + Table 2 `epsilon` |
 | `propSd_Cil7` | 0.275 | Table 2, `epsilon (proportional)`, footnote "represented as CV" |
 | `lmtt` | 146.0 h | Table 3, `MTT` |
 | `lgamma` | 0.130 | Table 3, `gamma` |

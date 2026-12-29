@@ -1,0 +1,22 @@
+names:
+- DOSE_DRUGM_MG
+type: continuous
+scope: specific
+units: mg
+description: The dose per administration, in mg, of the hypothetical new drug "M"
+  of a clinical-trial-simulation study (every-2-week schedule in the founding use);
+  0 for a subject or arm not receiving it. Time-fixed per subject.
+source_aliases:
+- alias: DoseM
+  note: '`DoseM` -- Seurat 2020 notation.'
+  from: bullet
+example_models: Seurat_2020_cetuximab_drugM_tgi.R
+notes: 'Reference: converted to a 2-week AUC, `AUC_M = DOSE_DRUGM_MG / CL_M` (Seurat
+  2020 Equation 2), which drives a linear tumor kill rate. The source fixes drug M
+  at an unstated "standard dose"; 800 mg reproduces its printed early-tumor-shrinkage
+  medians (see the `Seurat_2020_cetuximab_drugM_tgi` vignette). Well-formed member
+  of the auto-approved `DOSE_<DRUG>_<UNITS>` family, with the source''s placeholder
+  name in the drug slot because drug M is not a real molecule. The mg unit is implied
+  by the source''s parameter units (KDM in L/(mg*week^2), CL_M in L/week), not printed.'
+gloss: canonical for the dose per administration of the hypothetical drug M
+section: Inflammation markers

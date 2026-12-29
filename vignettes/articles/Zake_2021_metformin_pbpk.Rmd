@@ -104,7 +104,7 @@ individual: no between-subject variability or residual error was estimated.
 | Organ volume fractions, luminal volumes | S1 Table / S2 Table 'Volumes of compartments'; SBML assignment rules |
 | Cardiac output, flow fractions, GFR | S1 Table / S2 Table 'Blood flow' |
 | Partition coefficients `lkp_*` | Table 3 (rounded); S1 / S2 Table reactions 03.5-13.2 |
-| Gastric emptying, faecal transit, urine flow `lq_gastric`, `lq_fecal`, `lq_urine` | S1 / S2 Table reactions 01, 02, 13.6 |
+| Gastric emptying, faecal transit, urine flow `lq_stomach_lumen_gut_lumen`, `lq_gut_lumen_feces`, `lq_urine` | S1 / S2 Table reactions 01, 02, 13.6 |
 | Intestinal Vmax / Km / diffusion `lvmax_*`, `lkm_*`, `lps_*` | S1 / S2 Table reactions 03.2-03.7 (Proctor 2008; 03.3 Vmax estimated) |
 | Renal Vmax / Km `lvmax_oct2`, `lkm_oct2`, `lvmax_mate1`, `lkm_mate1` | S1 / S2 Table reactions 13.4, 13.5 |
 | Scale-up `f_intestine` = 0.7, `f_kidney` = 320, `f_surface` = 2187.5 | Section 2.2.1, Section 4.5, S1 Text 5.1-5.2, S2 Table |
@@ -829,7 +829,7 @@ base_theta <- mod_h$theta
 body_scenario <- function(theta, tissue, add_mL, wt = 70) {
   p <- as.list(theta)
   qc <- exp(p$lqc)
-  fv_name <- paste0("fv_", tissue)
+  fv_name <- paste0("fvol_", tissue)
   fq_name <- paste0("fq_", tissue)
   v0 <- wt * 1000 * p[[fv_name]]
   q0 <- qc * p[[fq_name]]

@@ -25,8 +25,7 @@ KhanAsa_2020_voriconazole <- function() {
       description = "Total daily dose of concomitant omeprazole (0 when not co-administered)",
       units = "mg/day",
       type = "continuous",
-      reference_category = "0 mg/day (no omeprazole); any dose below 40 mg/day is equivalent to the reference",
-      notes = "The paper's indicator OME is '0 for patients receiving omeprazole 20 mg/day or less, and 1 for patients receiving a dose of omeprazole >= 40 mg/day' (Section 2.2). model() recomputes it as ome40 <- DOSE_OMEPRAZOLE_MGD >= 40. A plain presence indicator (CONMED_OMEPRAZOLE) would be WRONG here: omeprazole 20 mg/day (44.6% of patients) was explicitly tested and not retained, so only the 40 mg/day patients (26.2%) take the effect. Esomeprazole (2 patients) and rabeprazole (1 patient) were not part of OME; enter 0 for them.",
+      notes = "The paper's indicator OME is '0 for patients receiving omeprazole 20 mg/day or less, and 1 for patients receiving a dose of omeprazole >= 40 mg/day' (Section 2.2). model() recomputes it as ome40 <- DOSE_OMEPRAZOLE_MGD >= 40. A plain presence indicator (CONMED_OMEPRAZOLE) would be WRONG here: omeprazole 20 mg/day (44.6% of patients) was explicitly tested and not retained, so only the 40 mg/day patients (26.2%) take the effect. Esomeprazole (2 patients) and rabeprazole (1 patient) were not part of OME; enter 0 for them. Reference: 0 mg/day (no omeprazole); any dose below 40 mg/day is equivalent to the reference.",
       source_name = "OME"
     )
   )

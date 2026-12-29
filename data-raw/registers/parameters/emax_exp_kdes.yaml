@@ -1,0 +1,15 @@
+names:
+- emax_exp_kdes
+type: bare-pk
+role: 'Bare (natural-scale) form of `lemax_exp_kdes`: the rate constant at which a
+  time-varying maximal drug effect relaxes toward its asymptote (1 / time).'
+source_aliases:
+- alias: kTCPX
+  note: '`kTCPX` -- Wojciechowski 2022 (Br J Clin Pharmacol), printed as a half-life.'
+  from: bullet
+example_models: Wojciechowski_2022_abrocitinib_platelets.R
+notes: Bare counterpart of `lemax_exp_kdes`; see that entry for the functional form.
+  The sibling `emax_exp_famp` is registered under the paper-named parameters because
+  it is signed and must never be log-transformed.
+gloss: canonical bare decay-rate constant of a time-varying maximal drug effect
+section: Bare structural PK parameters

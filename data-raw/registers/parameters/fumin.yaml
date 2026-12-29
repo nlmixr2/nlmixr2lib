@@ -1,0 +1,25 @@
+names:
+- fumin
+- fumax
+- cup50
+type: paper-named-param
+role: 'Three-parameter description of an unbound fraction that *rises with concentration*
+  because the binding protein saturates, as happens with drugs bound principally to
+  alpha-1-acid glycoprotein (a low-capacity, high-affinity binder). The derived quantity
+  inside `model` keeps the canonical name `fu`, computed on the total (not unbound)
+  concentration in the units the source tabulates the binding data on:'
+example_models: Jaiswal_2025_dordaviprone.R
+notes: 'Load-bearing rather than cosmetic wherever apparent clearance is proportional
+  to fu: in the founding example `CL/F = (CLint/F) * fu` exactly, so this one relationship
+  reproduces the paper''s own dose non-proportionality (its simulated CL/F rises about
+  16% from 125 to 625 mg, which the model reproduces to within one percentage point)
+  and dropping it over-predicts the 625 mg AUC by about 26%. Distinct from `lbfu`,
+  which is the slope of a *linearly time-varying* unbound fraction -- a different
+  mechanism (fu drifting over time) and a different functional form; and distinct
+  from the scalar `fu` above, which is the time- and concentration-invariant case.
+  The names follow the Emax-family shape (`e0` / `emax` / `ec50`) but deliberately
+  do not reuse it: `fumin` rather than `fu0` because the lower asymptote is a fitted
+  limit rather than a value anchored at zero concentration, and `cup50` rather than
+  `fuc50` because the quantity is a concentration, not a fraction.'
+gloss: canonical saturable concentration-dependent unbound fraction
+section: Paper-named mechanistic parameters

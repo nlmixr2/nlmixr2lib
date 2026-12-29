@@ -230,8 +230,8 @@ Krishna_2011_anacetrapib <- function() {
     # Same functional form as the prednisolone-on-F term of
     # Storset_2014_tacrolimus.R, whose <cov>_max / <cov>_50 naming is followed.
     dose_max <- fixed(1);          label("Maximum fractional reduction in bioavailability due to dose (unitless)")            # Table I: D_max = 1, "Fixed"
-    dose_50  <- 55;                label("Anacetrapib dose giving half-maximal reduction in bioavailability (mg)")            # Table I: D50 = 55 mg (SE 5; %CV 10.0); Final Model Description gives 95% CI 44 to 66 mg
-    e_fed_highfat_dose_50 <- 274;  label("Additive shift of a high-fat meal on the half-maximal dose (mg)")                   # Table I: theta_D = 274 (SE 99.5; %CV 36.3); Final Model Description: high-fat raises the half-maximal dose from 55 to 329 mg (95% CI 123 to 535)
+    fdepot_dose50  <- 55;                label("Anacetrapib dose giving half-maximal reduction in bioavailability (mg)")            # Table I: D50 = 55 mg (SE 5; %CV 10.0); Final Model Description gives 95% CI 44 to 66 mg
+    e_fed_highfat_fdepot_dose50 <- 274;  label("Additive shift of a high-fat meal on the half-maximal dose (mg)")                   # Table I: theta_D = 274 (SE 99.5; %CV 36.3); Final Model Description: high-fat raises the half-maximal dose from 55 to 329 mg (95% CI 123 to 535)
 
     # ---- Prandial multipliers on bioavailability (Eq. 5) ----
     # Exactly one of the four prandial states applies per dose record; the
@@ -276,7 +276,7 @@ Krishna_2011_anacetrapib <- function() {
     # ---- Bioavailability (Eqs. 4-7) ----
     # Eq. 6: saturable reduction with dose; a high-fat meal adds 274 mg to the
     # half-maximal dose.
-    dose50 <- dose_50 + e_fed_highfat_dose_50 * FED_HIGHFAT
+    dose50 <- fdepot_dose50 + e_fed_highfat_fdepot_dose50 * FED_HIGHFAT
     dg1 <- 1 - dose_max * DOSE / (DOSE + dose50)
 
     # Eq. 7: Emax increase with the number of dosage units. Defined only for

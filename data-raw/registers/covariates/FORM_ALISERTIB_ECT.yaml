@@ -1,0 +1,23 @@
+names:
+- FORM_ALISERTIB_ECT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = alisertib enteric-coated tablet, 0 = alisertib powder-in-capsule.
+  Subject-level, time-fixed.
+reference_category: 0 (powder-in-capsule).
+source_aliases:
+- alias: Formulation
+  note: '`Formulation` -- Zhou 2022 Table 1 (`Capsule` / `Enteric-coated tablet`);
+    Zhou 2018 `Alisertib formulation`.'
+  from: bullet
+example_models:
+- Zhou_2022_alisertib.R
+- Zhou_2018_alisertib.R
+notes: Member of the `FORM_<drug>_<formulation>` family. In the paediatric analysis
+  each formulation was used in only one study (capsule in ADVL0812, tablet in ADVL0921),
+  so the effect is confounded with study and sampling design; the adult analysis found
+  no formulation difference.
+gloss: canonical for alisertib enteric-coated tablet vs powder-in-capsule formulation
+  indicator
+section: Formulation / assay / study

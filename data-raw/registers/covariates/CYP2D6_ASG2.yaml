@@ -1,0 +1,33 @@
+names:
+- CYP2D6_ASG2
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject''s CYP2D6 activity score is 1 or 1.5 (extensive metabolizers
+  below an activity score of 2); 0 = otherwise. Time-fixed per subject (germline genotype).
+  One of a pair with `CYP2D6_ASG3` encoding a three-level activity-score grouping:
+  G1 = activity score 0-0.5 (poor plus intermediate metabolizers, the implicit reference
+  with both indicators 0), G2 = activity score 1-1.5 (this indicator), G3 = activity
+  score 2-3 (`CYP2D6_ASG3`).'
+reference_category: 0 together with `CYP2D6_ASG3 = 0` (group G1, activity score 0-0.5).
+source_aliases:
+- alias: CYP
+  note: '`CYP` = 2 -- Healy 2025 control-stream dataset column `CYP` (values 1 / 2
+    / 3 for groups G1 / G2 / G3; Table 2 ''Phenotypical grouping used as discrete
+    covariates''). `CYP2D6_ASG2 = (CYP == 2)`.'
+  from: bullet
+example_models: Healy_2025_tramadol.R
+notes: 'The activity-score bins cut across the phenotype-class boundaries of the `CYP2D6_PM`
+  / `CYP2D6_IM` / `CYP2D6_EM` / `CYP2D6_UM` family: G2 and G3 both contain extensive
+  metabolizers (split at activity score 2), and G3 pools extensive (AS 2) with ultrarapid
+  (AS > 2) metabolizers, so the phenotype indicators cannot express the grouping.
+  Use this pair only when the source estimates a separate typical value per activity-score
+  bin; a source that uses the activity score as a continuous functional form uses
+  `CYP2D6`, and a phenotype-class grouping uses the `CYP2D6_<phenotype>` indicators.
+  The G1 bin equals `CYP2D6_PM_IM`, but that canonical is not paired with this family
+  because its 0-level pools G2 and G3. Encoded as two binary indicators with an implicit
+  reference, following the Sherwin 2012 / Nguyen 2025 paired-indicator pattern for
+  a three-level categorical. Healy 2025 groups the six observed genotypes following
+  the CPIC codeine classification (ref. 25) because some genotypes had few patients.'
+gloss: canonical for CYP2D6 activity-score group 2 indicator, AS 1-1.5
+section: Concomitant / prior medication

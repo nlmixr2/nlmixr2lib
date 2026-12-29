@@ -1,0 +1,17 @@
+names:
+- latent_dysphagia_days
+role: 'Dimensionless turnover variable `DE(t)` whose loss drives the drug effect on
+  the daily dysphagia probability: `d/dt(latent_dysphagia_days) <- kout * (1 - Cc
+  / (ec50 + Cc)) - kout * latent_dysphagia_days` with `latent_dysphagia_days(0) <-
+  1`, and the drug effect enters as `emax * (1 - latent_dysphagia_days)` on the logit
+  of the probability. It has no physical units or matrix (`specimen = "not applicable"`).'
+source_aliases:
+- alias: DE
+  note: '`DE` -- Du 2026 Equations 5-6; `A(5)` / `COMP = (DE)` in its Supporting Information
+    NONMEM code.'
+  from: header
+example_models: Du_2026_cendakimab.R
+notes: Member of the `latent_<endpoint>` family (see `latent_pppasi`); the endpoint
+  it drives is `dysphagia_days`.
+gloss: canonical latent drug-effect variable driving the dysphagia-day count
+section: PASI psoriasis-severity score

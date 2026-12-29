@@ -1,0 +1,28 @@
+names:
+- ESTRADIOL
+type: continuous
+scope: general
+units: nmol/L
+description: 'Serum 17-beta-estradiol (E2) concentration, endogenous or from estradiol
+  replacement therapy (baseline or time-varying). Used when the hormone concentration
+  itself drives a rate law, e.g. estradiol stimulation of hepatic enzymes over the
+  menstrual cycle. Units: equivalently nM. Document per-model via `covariateData[[ESTRADIOL]]$units`;
+  pg/mL is the other common clinical unit (1 nmol/L = 272.4 pg/mL, MW 272.38 g/mol).'
+source_aliases:
+- alias: E2
+  note: '`E2` -- Cruikshank 2026 text, Data S1 rate laws and Figure 5A; no value transformation.'
+  from: bullet
+example_models: Cruikshank_2026_estradiol_qsp.R
+notes: 'Reference: in the founding model it enters as the excess over a reference
+  level, `1 + V_E2 * (ESTRADIOL - 0.09) / (K_E2 + ESTRADIOL - 0.09)`, so every activation
+  term is 1 at 0.09 nmol/L (the male / postmenopausal level). Typical values: 0.09
+  nmol/L for men and postmenopausal women, 0.4368 nmol/L as the 28-day average in
+  premenopausal women, peaking near 1.15 nmol/L before ovulation (Cruikshank 2026
+  Methods and Figure 5A). Spelled out rather than abbreviated, per the maintainers''
+  policy for new canonicals; a plain analyte name like `SEX_HORMONE_BINDING_GLOBULIN`,
+  used for both baseline and time-varying values, and each model''s `covariateData`
+  notes say which one it uses. `BL_E2` stays the canonical for a measured pre-treatment
+  baseline carried as a time-fixed scaling covariate (pg/mL, Pohl 2022). Distinct
+  from `DOSE_EE_UG`, an administered ethinyl estradiol dose.'
+gloss: canonical for serum estradiol concentration (baseline or time-varying)
+section: Pregnancy / hormonal status

@@ -1,0 +1,60 @@
+names:
+- CP_RIF_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous plasma concentration of rifampicin supplied directly as
+  a time-varying covariate column rather than computed from a coupled PK model. Used
+  as the perpetrator-drug input to a competitive OATP1B inhibition term in DDI popPK
+  models for OATP1B substrates and endogenous OATP1B biomarkers (e.g., coproporphyrin
+  I, rosuvastatin). Set to 0 outside the rifampicin co-administration window so the
+  inhibition term collapses to the baseline form. Units: equivalent to uM; rifampicin
+  MW = 822.94 g/mol so 1 umol/L = 0.823 mg/L = 823 ng/mL.'
+source_aliases:
+- alias: CRIF
+  note: '`CRIF` (Barnett 2018 Eq. 4 and the analogous RSV inhibition equation; values
+    reported in umol/L).'
+  from: bullet
+example_models:
+- Barnett_2018_coproporphyrin_I.R
+- Barnett_2018_rosuvastatin.R
+- Yoshida_2018_coproporphyrin_I_rifampin.R
+- Almond_2016_rifampicin_invitro.R
+- Almond_2016_rifampicin_invivo.R
+- Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R
+- Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R
+- Yamashita_2013_cyp3a4_induction.R
+- Yamashita_2013_rifampicin_pbpk.R
+notes: 'Reference: enters as the denominator of a Michaelis-Menten-style competitive-inhibition
+  term `cl_b_eff = cl_b / (1 + CP_RIF_UM / ki)` where ki is the OATP1B inhibition
+  constant in umol/L. Reference peak observed: a single 600 mg oral rifampicin dose
+  in the Barnett 2018 cohort produces a typical Cmax of approximately 29 umol/L in
+  the modellib(''Barnett_2018_rifampicin'') typical-value simulation. Specific scope;
+  rifampicin-specific. The drug-specific naming follows the established `CP_<drug>_<units>`
+  precedent (`CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`). The natural
+  input source is a coupled rifampicin popPK simulation; in the Barnett 2018 extraction
+  package, users typically simulate `modellib(''Barnett_2018_rifampicin'')` first
+  (which returns rifampicin Cc in umol/L after the in-model MW conversion) and feed
+  its central-compartment output as the CP_RIF_UM column on the CPI or RSV event table.
+  Distinct from the binary indicator `CONMED_RIF` (which captures period-level effects
+  like the V1 / V2 / Q binary covariate shifts and does not carry magnitude information).
+  The Yoshida 2018 rifampin-CPI extraction used the Simcyp v16r1 default single-dose
+  rifampin model output for portal-vein unbound concentration; that PBPK profile is
+  not reproducible from the available sources, and the paper itself documents a ~5x
+  sensitivity of the estimated Ki,u to the choice of perpetrator-PK model, so downstream
+  users must supply their own CP_RIF_UM profile and treat the resulting CPI excursion
+  as conditional on that choice. The Almond 2016 CYP3A4-induction extraction reuses
+  this column for two further senses of "rifampicin concentration" that are the same
+  quantity in the same units but are NOT interchangeable with each other or with a
+  total plasma concentration: an in-vitro hepatocyte CULTURE-MEDIUM concentration
+  (`Almond_2016_rifampicin_invitro.R`) and an OPERATIONAL UNBOUND concentration at
+  the site of enzyme interaction (`Almond_2016_rifampicin_invivo.R`, where Almond
+  2016 Eq. 3 uses `fu,B * I_liver / (Kp / B:P)` for the liver and Eq. 4 uses the enterocyte
+  concentration for the gut). Supplying a total plasma concentration to the in-vivo
+  induction model overstates the driver by roughly `1 / fu`, and rifampicin fu = 0.15.
+  The same reuse-for-a-non-plasma-matrix pattern is established by `CP_TUVUSERTIB_NGML`
+  (patch-clamp bath) and `CP_GDC_UM` (unbound portal vein); in every case the per-model
+  `covariateData` entry states which sense is required.'
+gloss: canonical for instantaneous rifampicin plasma concentration as a time-varying
+  OATP1B-perpetrator covariate
+section: Drug exposure metrics

@@ -1,0 +1,7 @@
+names:
+- MBL
+role: Mean bacterial load PD output (Svensson 2017 bedaquiline). Capitalised form;
+  lowercase `mbl` is a registered bare alias.
+example_models: Svensson_2017_bedaquiline.R
+gloss: canonical mean bacterial load
+section: Standard clinical PD-output biomarkers

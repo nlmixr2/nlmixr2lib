@@ -1,0 +1,27 @@
+names:
+- kurine
+type: paper-named-param
+role: 'First-order rate constant (1 / time) moving parent drug or a metabolite out
+  of a plasma compartment and into the matching canonical `urine` / `urine_<metab>`
+  cumulative-excretion compartment, used when the source paper carries urinary excretion
+  as a primary estimated rate constant rather than deriving it from a renal clearance.
+  Per-metabolite members take the registered metabolite suffix: `kurine_<metab>`.'
+source_aliases:
+- alias: K14
+  note: '`K14`, `K35` -- Thoueille 2026 Data S1 `$PK` / `$DES` (parent and metabolite
+    urinary excretion respectively); Table 2 prints them as `k14` and `k35`.'
+  from: bullet
+example_models: Thoueille_2026_salmeterol.R
+notes: 'Named for the destination compartment it feeds, mirroring how the registered
+  biliary canonical `kbm` names the biliary route. **Do NOT reparameterise onto the
+  registered `lcl_renal`.** The two are algebraically related (`cl_renal = kurine
+  * vc`) but not interchangeable when the paper estimates the rate constant directly:
+  a derived `kurine = cl_renal / vc` inherits the volume''s random effect, so in the
+  founding example the IIV on the excretion constant would inflate from variance 0.081
+  to 0.081 + 0.0262 and the model would no longer reproduce the published parameter
+  table. Use `lcl_renal` when the paper reports a renal *clearance* and `kurine` when
+  it reports a *rate constant*. The alternative spellings `kue` (opaque) and `kren`
+  (invites confusion with `cl_renal`, a different quantity) were both considered and
+  rejected.'
+gloss: canonical urinary-excretion rate constant
+section: Paper-named mechanistic parameters

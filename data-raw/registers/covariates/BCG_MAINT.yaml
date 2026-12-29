@@ -1,0 +1,20 @@
+names:
+- BCG_MAINT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject received intravesical Bacillus Calmette-Guerin (BCG)
+  MAINTENANCE therapy after the BCG induction course, 0 = BCG induction only (no maintenance).
+  Time-fixed per subject; in a randomized trial it is the treatment-arm assignment.
+  Describes the content of the BCG regimen, so it applies to any non-muscle invasive
+  bladder cancer model whose arms differ by BCG maintenance, regardless of the trial.
+reference_category: 1 (induction plus maintenance) in the founding model, whose coefficient
+  is attached to the induction-only arm; document per model.
+example_models: Masters_2026_sasanlimab_efs.R
+notes: Positively phrased (1 = maintenance received) so that other BCG / NMIBC models
+  can reuse it; a model whose coefficient is attached to the induction-only arm uses
+  `1 - BCG_MAINT`. Distinct from a BCG-naive / BCG-unresponsive disease-state indicator,
+  which describes prior treatment history rather than the regimen under study.
+gloss: canonical for BCG-maintenance treatment indicator in non-muscle invasive bladder
+  cancer
+section: Infectious disease

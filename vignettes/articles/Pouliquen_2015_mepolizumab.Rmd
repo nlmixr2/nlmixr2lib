@@ -1,0 +1,755 @@
+---
+title: "Mepolizumab PK and blood eosinophil response, IV and SC (Pouliquen 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mepolizumab PK and blood eosinophil response, IV and SC (Pouliquen 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Pouliquen et al. (2015) ran a phase IIa study (NCT01366521) in adults with
+eosinophilic asthma who received mepolizumab 12.5, 125 or 250 mg
+subcutaneously (SC) or 75 mg intravenously (IV) every 4 weeks for three doses.
+The paper reports three models, all packaged here:
+
+1. `Pouliquen_2015_mepolizumab_iv` -- the IV population PK model (two
+   compartments, Table 2 IV block), carrying the blood eosinophil
+   indirect-response PK/PD model (Table 3).
+2. `Pouliquen_2015_mepolizumab_sc` -- the SC population PK model (two
+   compartments with first-order absorption, Table 2 SC block), carrying the
+   same PK/PD model.
+3. `Pouliquen_2015_mepolizumab_dose_response` -- the algebraic week-12 Imax
+   dose-response model of the change from baseline in log10 blood
+   eosinophils (Figure 5).
+
+The IV and SC PK data were modelled separately. The eosinophil PK/PD model
+was then fitted once to the pooled IV and SC data, driven by each subject's
+individual predicted concentration from the matching PK model. The PD layer
+is therefore the same in both PK files.
+
+* Citation: `r readModelDb("Pouliquen_2015_mepolizumab_iv")()$reference`
+* Article: <https://doi.org/10.5414/CP202446> (open access,
+  [PMC4647865](https://pmc.ncbi.nlm.nih.gov/articles/PMC4647865/))
+
+# Population
+
+Seventy adults (18-63 years, mean 42.3; 53% female; 94% White, 3% Black, 3%
+Asian; weight 42-160 kg, mean 75.5 kg) with asthma were enrolled at 11
+centres in Estonia, France, Germany and the USA (Table 1). All were on stable
+inhaled corticosteroids, had FEV1 45-90% of predicted and blood eosinophils
+above 300 cells/uL (at least 200 cells/uL in 4 subjects after a protocol
+amendment). The arms had 21 (12.5 mg SC), 15 (125 mg SC), 23 (250 mg SC) and
+11 (75 mg IV) subjects. The IV arm was heavier (mean 83.9 kg) and had a lower
+baseline eosinophil count (mean 0.348 GI/L) than the SC arms (means 0.461 to
+0.586 GI/L).
+
+```{r population}
+str(readModelDb("Pouliquen_2015_mepolizumab_sc")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| IV: `lcl` (CL) | 0.210 L/day | Table 2, IV block |
+| IV: `lvc` (Vc) | 3.60 L | Table 2, IV block |
+| IV: `lk12` (Kcp) | 0.280 /day | Table 2, IV block |
+| IV: `lk21` (Kpc) | 0.283 /day | Table 2, IV block |
+| IV: `etalcl`, `etalvc`, `etalk12` | 23.3%, 17.2%, 60.6% CV | Table 2 BSV; footnote `%CV = 100 sqrt(exp(omega^2) - 1)` |
+| IV: `propSd` | 0.214 | Table 2 RESIDUAL; footnote `Y = F + F x theta x eps` |
+| SC: `lka` (KA) | 0.194 /day | Table 2, SC block |
+| SC: `lcl` (CL/F) | 0.310 L/day | Table 2, SC block |
+| SC: `lvc` (Vc/F) | 4.57 L | Table 2, SC block |
+| SC: `lk12`, `lk21` | 0.280, 0.283 /day (fixed) | Table 2 SC block; Supplement, population PK model |
+| SC: `etalka`, `etalcl`, `etalvc` | 87.2%, 57.7%, 59.3% CV | Table 2 BSV |
+| SC: `propSd` | 0.333 | Table 2 RESIDUAL |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Methods, Pharmacokinetics |
+| PD equation | `dR/dt = kin (1 - Imax Cp^r / (IC50^r + Cp^r)) - kout R`, `R(0) = kin / kout` | Supplement, population PK/PD model (equation image) |
+| `lrbase` (KRO) | 0.710 GI/L | Table 3 |
+| `e_eos_rbase` | 0.701 | Table 3 'BL covariate on KRO' (reference value: see Assumptions) |
+| `lkout` (KOUT) | 0.414 /day | Table 3 |
+| `lic50` (IC50) | 1261 ng/mL = 1.261 ug/mL | Table 3 |
+| `logitimax` (IMAX) | 0.928 | Table 3 (CI symmetric on the logit scale) |
+| `lhill` (r) | 1 (fixed) | Methods, PK/PD |
+| `etalrbase` | 38.5% CV | Table 3 BSV |
+| `expSd_blood_eosinophils` | 0.471 | Table 3 RESIDUAL; footnote `Y = F x exp(eps)` |
+| Dose-response equation | `R = beta Bl + Imax D / (D + ID50)` | Figure 5 caption |
+| `e_eos_e0` (beta) | -0.84 | Figure 5 caption |
+| `imax` (Imax) | -1.27 | Figure 5 caption |
+| `led50` (ID50) | 11.02 mg | Figure 5 caption |
+| `e0` | 0 (fixed) | Methods, 'Response at zero dose was assumed to be zero' |
+
+The derived peripheral volumes reproduce the post-hoc values printed in
+Table 2 (Vp = 3.56 L IV, Vp/F = 4.53 L SC), and the printed within-subject
+variabilities (21.6%, 34.2%, 49.9%) follow from the residual SDs:
+
+```{r derived-checks}
+vp_iv <- 3.60 * 0.280 / 0.283
+vp_sc <- 4.57 * 0.280 / 0.283
+wsb <- 100 * sqrt(exp(c(iv = 0.214, sc = 0.333, eos = 0.471)^2) - 1)
+round(c(vp_iv = vp_iv, vp_sc = vp_sc), 3)
+round(wsb, 1)
+stopifnot(
+  abs(vp_iv / 3.56 - 1) < 0.01,
+  abs(vp_sc / 4.53 - 1) < 0.01,
+  all(abs(wsb - c(21.6, 34.2, 49.9)) < 0.2)
+)
+```
+
+# Typical-value PK checks
+
+The paper reports terminal half-lives of about 22 days (SC) and 28 days (IV)
+from individual post-hoc parameters, an accumulation ratio of 1.7 after three
+q4w SC doses, and an absolute SC bioavailability of 74% (90% CI 54-102%)
+from individual post-hoc clearances. The closed-form values for the typical
+70 kg subject:
+
+```{r typical-pk}
+two_cmt_beta <- function(cl, v, k12, k21) {
+  k10 <- cl / v
+  s <- k10 + k12 + k21
+  (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+}
+beta_iv <- two_cmt_beta(0.210, 3.60, 0.280, 0.283)
+beta_sc <- two_cmt_beta(0.310, 4.57, 0.280, 0.283)
+typ <- data.frame(
+  quantity = c(
+    "Terminal t1/2, SC (day)", "Terminal t1/2, IV (day)",
+    "Accumulation ratio, q4w SC", "CL(IV) / CL/F(SC)"
+  ),
+  paper = c(22, 28, 1.7, 0.74),
+  model = c(
+    log(2) / beta_sc, log(2) / beta_iv,
+    1 / (1 - exp(-beta_sc * 28)), 0.210 / 0.310
+  )
+)
+typ$pct_diff <- 100 * (typ$model / typ$paper - 1)
+knitr::kable(typ, digits = 2)
+stopifnot(
+  abs(log(2) / beta_sc / 22 - 1) < 0.05,
+  abs(1 / (1 - exp(-beta_sc * 28)) / 1.7 - 1) < 0.05
+)
+```
+
+The SC half-life and the accumulation ratio match. The typical IV half-life
+(24.9 days) is 11% below the paper's 28 days, which is a mean of individual
+post-hoc half-lives (BSV of 60.6% on Kcp lengthens individual half-lives on
+average). The typical CL ratio, 0.68, sits inside the 90% CI of the paper's
+74%, which comes from an ANOVA of individual clearances.
+
+## Comparison with the Figure 2 population predictions
+
+The population-prediction lines of Figure 2 were digitised by the maintainers
+for the 75 mg IV and 250 mg SC panels and are compared below with the typical
+prediction at each arm's mean weight. The doses are given on days 0, 28 and
+56, and the IV infusion lasts 30 minutes.
+
+```{r fig2-typical}
+mod_iv <- readModelDb("Pouliquen_2015_mepolizumab_iv")
+mod_sc <- readModelDb("Pouliquen_2015_mepolizumab_sc")
+
+fig2 <- data.frame(
+  arm = rep(c("75 mg IV", "250 mg SC"), c(6, 4)),
+  time = c(0.042, 26.99, 28.042, 54.99, 56.042, 139, 6, 26.99, 69, 139),
+  paper_ngmL = c(14000, 3480, 18600, 5370, 20000, 1430, 14700, 9300, 22600, 3310)
+)
+
+typ_iv <- rxode2::et(amt = 75, cmt = "central", dur = 0.5 / 24, time = c(0, 28, 56)) |>
+  rxode2::et(fig2$time[fig2$arm == "75 mg IV"], cmt = "blood_eosinophils")
+typ_sc <- rxode2::et(amt = 250, cmt = "depot", time = c(0, 28, 56)) |>
+  rxode2::et(fig2$time[fig2$arm == "250 mg SC"], cmt = "blood_eosinophils")
+s_iv <- rxode2::rxSolve(rxode2::zeroRe(mod_iv), typ_iv,
+  params = c(WT = 83.85, EOS = 348), returnType = "data.frame"
+)
+s_sc <- rxode2::rxSolve(rxode2::zeroRe(mod_sc), typ_sc,
+  params = c(WT = 74.81, EOS = 586), returnType = "data.frame"
+)
+fig2$model_ngmL <- c(s_iv$Cc, s_sc$Cc) * 1000
+fig2$pct_diff <- 100 * (fig2$model_ngmL / fig2$paper_ngmL - 1)
+knitr::kable(fig2, digits = 0)
+stopifnot(
+  abs(median(fig2$pct_diff)) < 20,
+  max(abs(fig2$pct_diff)) < 40
+)
+```
+
+The IV troughs and day-139 value agree within 10%. The IV peaks and the
+250 mg SC values up to day 69 are 12-24% above the plotted line, which
+summarises the population predictions of subjects of different weight
+rather than one typical subject; the 250 mg SC day-139 value is 5% below.
+
+# Virtual cohort
+
+Fifty subjects per arm. Body weight and baseline eosinophil count are
+drawn from log-normal distributions with the Table 1 arm means, redrawn until
+they fall inside the Table 1 arm ranges. Between-subject random effects are
+drawn in base R and passed to `rxSolve()` as event-data columns, so the cohort
+is the same on every machine.
+
+```{r cohort}
+set.seed(20151215)
+
+draw_lnorm_in_range <- function(n, mean, sdlog, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(n, log(mean) - sdlog^2 / 2, sdlog)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+arms <- data.frame(
+  arm = c("12.5 mg SC", "125 mg SC", "250 mg SC", "75 mg IV"),
+  route = c("SC", "SC", "SC", "IV"),
+  dose = c(12.5, 125, 250, 75),
+  wt_mean = c(73.86, 72.81, 74.81, 83.85),
+  wt_lo = c(46.0, 42.5, 42.0, 51.0),
+  wt_hi = c(114.6, 101.0, 160.0, 120.4),
+  eos_mean = c(0.583, 0.461, 0.586, 0.348),
+  eos_sdlog = c(0.6, 0.6, 0.6, 0.3),
+  eos_lo = c(0.19, 0.15, 0.22, 0.19),
+  eos_hi = c(1.70, 1.18, 2.42, 0.55)
+)
+n_per_arm <- 50
+
+cohort <- do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  data.frame(
+    id = (i - 1) * n_per_arm + seq_len(n_per_arm),
+    arm = a$arm, route = a$route, dose = a$dose,
+    WT = draw_lnorm_in_range(n_per_arm, a$wt_mean, 0.2, a$wt_lo, a$wt_hi),
+    EOS = 1000 * draw_lnorm_in_range(n_per_arm, a$eos_mean, a$eos_sdlog, a$eos_lo, a$eos_hi)
+  )
+}))
+
+om <- list(
+  iv = c(etalcl = 0.05287, etalvc = 0.02915, etalk12 = 0.3128),
+  sc = c(etalka = 0.5655, etalcl = 0.2874, etalvc = 0.3013),
+  pd = c(etalrbase = 0.1382)
+)
+eta_names <- unique(c(names(om$iv), names(om$sc), names(om$pd)))
+for (nm in eta_names) cohort[[nm]] <- 0
+iv_rows <- cohort$route == "IV"
+for (nm in names(om$iv)) cohort[[nm]][iv_rows] <- rnorm(sum(iv_rows), 0, sqrt(om$iv[[nm]]))
+for (nm in names(om$sc)) cohort[[nm]][!iv_rows] <- rnorm(sum(!iv_rows), 0, sqrt(om$sc[[nm]]))
+cohort$etalrbase <- rnorm(nrow(cohort), 0, sqrt(om$pd[["etalrbase"]]))
+
+cohort |>
+  group_by(arm) |>
+  summarise(
+    n = n(), WT_mean = mean(WT), EOS_mean = mean(EOS) / 1000,
+    EOS_min = min(EOS) / 1000, EOS_max = max(EOS) / 1000
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Simulation
+
+Observation rows sit on the eosinophil state; rxode2 returns the
+concentration `Cc` (ug/mL) and the eosinophil count (GI/L) at every row.
+The study-day visits (Day 1, 3, 7, 28, 56, 70, 84, 112, 140) are placed at
+elapsed day `d - 1`, so the Day 28 and Day 56 samples are pre-dose.
+
+```{r simulate}
+pd_days <- c(1, 3, 7, 28, 56, 70, 84, 112, 140)
+pd_times <- pd_days - 1
+dose_times <- c(0, 28, 56)
+obs_times <- sort(unique(c(
+  seq(0, 139, by = 0.5), pd_times,
+  as.vector(outer(dose_times, c(0.5, 1, 2, 3) / 24, `+`))
+)))
+
+# 30-minute IV infusions into the central compartment; SC doses into the depot.
+add_obs_and_covariates <- function(dose_rows, subj) {
+  obs_rows <- data.frame(
+    id = subj$id, time = obs_times, evid = 0L, amt = 0,
+    cmt = "blood_eosinophils", rate = 0
+  )
+  ev <- rbind(dose_rows, obs_rows)
+  cbind(ev, subj[rep(1, nrow(ev)), c("WT", "EOS", eta_names)])
+}
+build_events_iv <- function(subj) {
+  dose_rows <- data.frame(
+    id = subj$id, time = dose_times, evid = 1L, amt = subj$dose,
+    cmt = "central", rate = subj$dose / (0.5 / 24)
+  )
+  add_obs_and_covariates(dose_rows, subj)
+}
+build_events_sc <- function(subj) {
+  dose_rows <- data.frame(
+    id = subj$id, time = dose_times, evid = 1L, amt = subj$dose,
+    cmt = "depot", rate = 0
+  )
+  add_obs_and_covariates(dose_rows, subj)
+}
+
+coh_iv <- cohort[cohort$route == "IV", ]
+coh_sc <- cohort[cohort$route == "SC", ]
+ev_iv <- do.call(rbind, lapply(split(coh_iv, coh_iv$id), build_events_iv))
+ev_sc <- do.call(rbind, lapply(split(coh_sc, coh_sc$id), build_events_sc))
+ev_iv <- ev_iv[order(ev_iv$id, ev_iv$time, -ev_iv$evid), ]
+ev_sc <- ev_sc[order(ev_sc$id, ev_sc$time, -ev_sc$evid), ]
+
+sim_iv <- rxode2::rxSolve(mod_iv, ev_iv, omega = NA, sigma = NA, returnType = "data.frame")
+sim_sc <- rxode2::rxSolve(mod_sc, ev_sc, omega = NA, sigma = NA, returnType = "data.frame")
+keep_cols <- c("id", "time", "Cc", "blood_eosinophils", "cl", "rbase")
+sim <- rbind(sim_iv[, keep_cols], sim_sc[, keep_cols]) |>
+  left_join(cohort[, c("id", "arm", "route", "dose")], by = "id")
+
+# The event-data etas must reach the model: the individual clearances vary.
+sd_lcl <- sim |>
+  distinct(id, route, cl) |>
+  group_by(route) |>
+  summarise(sd = sd(log(cl)))
+sd_lcl
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$blood_eosinophils),
+  all(sd_lcl$sd > 0.1)
+)
+```
+
+## Concentration-time profiles (Figure 2)
+
+```{r fig2, fig.cap = "Simulated median and 90% interval of mepolizumab concentration by arm, with the Figure 2 population predictions digitised for the 75 mg IV and 250 mg SC panels (points). Replicates Figure 2 of Pouliquen 2015."}
+# Drop the pre-dose zero so the log axis has no -Inf.
+pk_sum <- sim[sim$time > 0, ] |>
+  group_by(arm, time) |>
+  summarise(
+    med = median(Cc) * 1000, lo = quantile(Cc, 0.05) * 1000,
+    hi = quantile(Cc, 0.95) * 1000, .groups = "drop"
+  )
+ggplot(pk_sum, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4") +
+  geom_point(data = fig2, aes(time, paper_ngmL), colour = "darkorange", size = 2) +
+  facet_wrap(~arm) +
+  scale_y_log10(limits = c(10, 1e5)) +
+  labs(x = "Time (days)", y = "Mepolizumab concentration (ng/mL)")
+```
+
+# PKNCA validation
+
+NCA is run per subject on the first dosing interval (day 0-28), the third
+(day 56-84) and the post-treatment tail (day 56-139, for the terminal
+half-life).
+
+```{r pknca}
+# Daily samples over the two NCA dosing intervals, weekly in the tail, plus
+# the post-dose samples: enough for tmax and the terminal phase, and fast.
+nca_times <- sort(unique(c(0:28, 56:84, seq(91, 139, by = 7), 139, as.vector(outer(dose_times, c(0.5, 1, 2, 3) / 24, `+`)))))
+conc_df <- sim[sim$time %in% nca_times, ] |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment = arm)
+dose_df <- cohort |>
+  select(id, treatment = arm, amt = dose) |>
+  tidyr::crossing(time = dose_times)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 56, 56), end = c(28, 84, 139),
+  cmax = c(TRUE, TRUE, FALSE), tmax = c(TRUE, FALSE, FALSE),
+  auclast = c(TRUE, TRUE, FALSE), half.life = c(FALSE, FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+```
+
+The paper reports a median tmax of 6-8 days in the SC arms and 0.5 h (0.02
+day) after the end of the IV infusion, and terminal half-lives of about 22
+days (SC) and 28 days (IV). The midpoint, 7 days, is used for the SC tmax.
+
+```{r nca-compare}
+ref <- data.frame(
+  treatment = arms$arm,
+  tmax = c(7, 7, 7, 0.5 / 24 + 0.5 / 24),
+  half.life = c(22, 22, 22, 28)
+)
+sim_tab <- nca_res |>
+  filter(
+    (PPTESTCD == "tmax" & start == 0) |
+      (PPTESTCD == "half.life" & start == 56 & end == 139)
+  ) |>
+  select(treatment, PPTESTCD, PPORRES)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_tab, ref,
+  by = "treatment", units = c(tmax = "day", half.life = "day")
+)
+knitr::kable(cmp)
+```
+
+```{r nca-assert}
+# SC PK is linear, so tmax and the half-life do not depend on dose: the three
+# SC arms are draws from one distribution. With 87% BSV on ka the peak is a
+# broad plateau and a 50-subject median of tmax is unstable, so the
+# assertions use the pooled SC subjects.
+pooled <- nca_res |>
+  mutate(route = ifelse(treatment == "75 mg IV", "IV", "SC")) |>
+  filter(
+    (PPTESTCD == "tmax" & start == 0) |
+      (PPTESTCD == "half.life" & start == 56 & end == 139)
+  ) |>
+  group_by(route, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop")
+knitr::kable(pooled, digits = 2)
+sc_tmax <- pooled$median[pooled$route == "SC" & pooled$PPTESTCD == "tmax"]
+sc_hl <- pooled$median[pooled$route == "SC" & pooled$PPTESTCD == "half.life"]
+stopifnot(
+  length(sc_tmax) == 1L, length(sc_hl) == 1L,
+  sc_tmax >= 5 && sc_tmax <= 10,
+  abs(sc_hl / 22 - 1) < 0.25
+)
+```
+
+The pooled SC median tmax (7.5 days) sits in the paper's 6-8 day range. The
+pooled SC NCA terminal half-life (about 19 days) is 15% below the paper's 22
+days; the typical-value half-life above matches it, and the NCA value is
+shortened by subjects whose slow absorption still overlaps the fitted
+window. Single-arm medians in
+the comparison table scatter around these for the reason given in the chunk.
+The IV tmax row is flagged only because the simulation samples the end of the
+infusion, which the study did not (its first post-infusion sample was 0.5 h
+after the end). The IV cohort median half-life (27 days) is close to the paper's 28
+days, although the typical-value half-life above is 11% shorter.
+
+
+## Accumulation and the SC/IV Cmax ratio
+
+After three SC doses the paper reports an accumulation ratio of 1.7 for both
+AUC(0-tau) and Cmax, and dose-normalised SC/IV Cmax ratios (all SC doses
+pooled) of 42% (90% CI 30-58%) after the first dose and 54% (39-74%) after
+the third.
+
+```{r accumulation}
+wide <- nca_res |>
+  filter(PPTESTCD %in% c("cmax", "auclast"), end %in% c(28, 84)) |>
+  mutate(dose_no = ifelse(start == 0, "d1", "d3")) |>
+  select(id, treatment, PPTESTCD, dose_no, PPORRES) |>
+  tidyr::pivot_wider(names_from = c(PPTESTCD, dose_no), values_from = PPORRES) |>
+  left_join(cohort[, c("id", "route", "dose")], by = "id")
+
+acc <- wide |>
+  filter(route == "SC") |>
+  summarise(
+    auc_ratio = exp(mean(log(auclast_d3 / auclast_d1))),
+    cmax_ratio = exp(mean(log(cmax_d3 / cmax_d1)))
+  )
+gm_dn <- wide |>
+  group_by(route) |>
+  summarise(d1 = exp(mean(log(cmax_d1 / dose))), d3 = exp(mean(log(cmax_d3 / dose))))
+cmax_ratio <- data.frame(
+  quantity = c(
+    "Accumulation ratio AUC(0-tau), SC", "Accumulation ratio Cmax, SC",
+    "Dose-normalised Cmax SC/IV, dose 1", "Dose-normalised Cmax SC/IV, dose 3"
+  ),
+  paper = c(1.7, 1.7, 0.42, 0.54),
+  simulated = c(
+    acc$auc_ratio, acc$cmax_ratio,
+    gm_dn$d1[gm_dn$route == "SC"] / gm_dn$d1[gm_dn$route == "IV"],
+    gm_dn$d3[gm_dn$route == "SC"] / gm_dn$d3[gm_dn$route == "IV"]
+  )
+)
+knitr::kable(cmax_ratio, digits = 2)
+stopifnot(
+  abs(acc$auc_ratio / 1.7 - 1) < 0.15,
+  abs(acc$cmax_ratio / 1.7 - 1) < 0.25
+)
+```
+
+The accumulation ratios match. The simulated dose-normalised SC/IV Cmax
+ratios (about 0.29 and 0.38) are below the paper's 42% and 54% and just
+below the lower ends of their 90% CIs. The typical-value parameters give the
+same answer (Cmax per mg 0.077 ug/mL after 125 mg SC against 0.257 ug/mL
+after 75 mg IV, a ratio of 0.30), so the gap lies between the published
+typical estimates and the paper's ANOVA of individual post-hoc Cmax
+values, not in the cohort. It is reported here and not adjusted.
+
+# Blood eosinophils
+
+## The baseline covariate reference (Figure 3, day 0)
+
+Table 3 gives the baseline covariate on KRO (0.701) but not its equation or
+reference value. Read as a power model, `KRO = 0.710 (BL / ref)^0.701`, the
+choice of `ref` sets the population-predicted baseline. Figure 3 plots the
+population predictions by arm, and its day-0 values (read by the maintainers:
+0.42, 0.32, 0.33 and 0.27 GI/L for 12.5, 125, 250 mg SC and 75 mg IV) are
+compared below with the median predicted baseline in the simulated cohort
+under two references: 1 GI/L (no centring, the form packaged) and the cohort
+geometric-mean baseline, 0.437 GI/L (`10^-0.36`, Figure 5 caption).
+
+```{r fig3-baseline}
+fig3_day0 <- data.frame(arm = arms$arm, paper = c(0.42, 0.32, 0.33, 0.27))
+base_chk <- cohort |>
+  group_by(arm) |>
+  summarise(
+    ref_1 = median(0.710 * (EOS / 1000)^0.701),
+    ref_0.437 = median(0.710 * (EOS / 1000 / 0.437)^0.701)
+  ) |>
+  left_join(fig3_day0, by = "arm")
+knitr::kable(base_chk, digits = 3)
+err_1 <- mean(abs(log(base_chk$ref_1 / base_chk$paper)))
+err_c <- mean(abs(log(base_chk$ref_0.437 / base_chk$paper)))
+c(mean_abs_log_err_ref1 = err_1, mean_abs_log_err_centred = err_c)
+stopifnot(err_1 < 0.3, err_c > 2 * err_1)
+```
+
+The uncentred reading puts the predicted baseline 7-43% above the plotted
+values (closest in the 12.5 mg and IV arms); centring on the cohort mean
+would place it about 2-fold above them in every arm. The ratio-to-baseline
+comparisons below do not depend on this choice, because in this model the
+response relative to baseline is independent of KRO.
+
+## Time course (Figures 3 and 4)
+
+Figure 4 shows the geometric mean of each subject's post-baseline to
+baseline ratio. The maintainers digitised it, and the simulated equivalent is
+computed from observations with the model's log-normal residual error added
+to both the visit and the baseline sample.
+
+```{r fig4}
+fig4 <- data.frame(
+  arm = rep(arms$arm, each = 8),
+  day = rep(c(3, 7, 28, 56, 70, 84, 112, 140), 4),
+  paper = c(
+    0.430, 0.530, 0.506, 0.359, 0.412, 0.363, 0.670, 0.690,
+    0.261, 0.247, 0.200, 0.166, 0.173, 0.166, 0.270, 0.432,
+    0.257, 0.197, 0.147, 0.108, 0.093, 0.102, 0.186, 0.320,
+    0.260, 0.337, 0.299, 0.171, 0.172, 0.228, 0.311, 0.490
+  )
+)
+
+eos_obs <- sim |>
+  filter(time %in% pd_times) |>
+  mutate(day = time + 1) |>
+  arrange(id, time)
+eos_obs$dv <- eos_obs$blood_eosinophils * exp(rnorm(nrow(eos_obs), 0, 0.471))
+eos_obs <- eos_obs |>
+  group_by(id) |>
+  mutate(ratio = dv / dv[day == 1]) |>
+  ungroup()
+
+gm <- eos_obs |>
+  filter(day > 1) |>
+  group_by(arm, day) |>
+  summarise(simulated = exp(mean(log(ratio))), .groups = "drop") |>
+  left_join(fig4, by = c("arm", "day"))
+gm_wide <- gm |>
+  mutate(cell = sprintf("%.2f / %.2f", simulated, paper)) |>
+  select(arm, day, cell) |>
+  tidyr::pivot_wider(names_from = arm, values_from = cell)
+knitr::kable(gm_wide, caption = "Geometric mean ratio to baseline, simulated / Figure 4")
+```
+
+```{r fig4-plot, fig.cap = "Geometric mean ratio of blood eosinophils to baseline: simulation (lines) and Figure 4 of Pouliquen 2015 (points)."}
+ggplot(gm, aes(day, simulated, colour = arm)) +
+  geom_line() +
+  geom_point(aes(y = paper), shape = 1, size = 2.5) +
+  geom_vline(xintercept = dose_times + 1, linetype = "dotted") +
+  labs(x = "Study day", y = "Blood eosinophils, ratio to baseline", colour = NULL)
+```
+
+```{r fig4-assert}
+gm$log_err <- log(gm$simulated / gm$paper)
+by_arm <- gm |>
+  group_by(arm) |>
+  summarise(median_pct = 100 * (exp(median(log_err)) - 1))
+by_arm
+stopifnot(
+  abs(median(gm$log_err[gm$arm != "12.5 mg SC"])) < log(1.35),
+  all(gm$simulated[gm$arm == "250 mg SC" & gm$day == 84] <
+    gm$simulated[gm$arm == "12.5 mg SC" & gm$day == 84] / 2)
+)
+```
+
+The simulated cohort is less suppressed than the observed geometric means in
+the SC arms: by about 25-30% at 125 and 250 mg and by about two-thirds at
+12.5 mg, while the IV arm is about 13% more suppressed. Two features of the
+published model drive this:
+
+* **The early fall is slower than observed in every arm.** With KOUT =
+  0.414/day, even maximal inhibition (Imax 0.928) from time zero can only bring the count
+  to 0.48 of baseline by Day 3, while the observed Day 3 ratios are 0.26
+  (0.43 at 12.5 mg).
+* **The cohort carries the full SC PK variability** (BSV 87% on KA, 58% on
+  CL/F, 59% on Vc/F). Subjects with low exposure sit near the IC50 of
+  1.26 ug/mL and are only partly suppressed. The paper's PD model was driven
+  by each subject's own fitted concentrations, not by draws from these
+  distributions.
+
+The typical-value check that follows separates the two: without
+between-subject variability the model's day-84 ratios are close to the
+observed ones for 125 mg, 250 mg and IV. At 12.5 mg the typical peak
+concentration (about 1 ug/mL) is below the IC50, so the model predicts only
+partial suppression even for a typical subject; the authors' own population
+predictions in Figure 3 show a ratio of about 0.57 for this arm at day 7.
+
+```{r typical-day84}
+day84_ratio <- function(s) {
+  s$blood_eosinophils[s$time == 83] / s$blood_eosinophils[s$time == 0]
+}
+typ_iv84 <- rxode2::et(amt = 75, cmt = "central", dur = 0.5 / 24, time = dose_times) |>
+  rxode2::et(c(0, 83), cmt = "blood_eosinophils")
+iv84 <- rxode2::rxSolve(rxode2::zeroRe(mod_iv), typ_iv84,
+  params = c(WT = 83.85, EOS = 348), returnType = "data.frame"
+)
+sc_arms <- arms[arms$route == "SC", ]
+sc84 <- vapply(seq_len(nrow(sc_arms)), function(i) {
+  ev <- rxode2::et(amt = sc_arms$dose[i], cmt = "depot", time = dose_times) |>
+    rxode2::et(c(0, 83), cmt = "blood_eosinophils")
+  day84_ratio(rxode2::rxSolve(rxode2::zeroRe(mod_sc), ev,
+    params = c(WT = sc_arms$wt_mean[i], EOS = 1000 * sc_arms$eos_mean[i]),
+    returnType = "data.frame"
+  ))
+}, numeric(1))
+typ_d84 <- data.frame(
+  arm = c(sc_arms$arm, "75 mg IV"),
+  typical = c(sc84, day84_ratio(iv84))
+)
+typ_d84$figure4 <- fig4$paper[fig4$day == 84][match(typ_d84$arm, fig4$arm[fig4$day == 84])]
+typ_d84$figure5_model <- c(0.43, 0.14, 0.12, 0.14)
+knitr::kable(typ_d84, digits = 3, caption = "Day-84 ratio to baseline: typical-value PK/PD, Figure 4 observed geometric mean, Figure 5 regression")
+hi <- typ_d84$arm != "12.5 mg SC"
+stopifnot(
+  nrow(typ_d84) == 4L,
+  median(abs(log(typ_d84$typical[hi] / typ_d84$figure4[hi]))) < log(1.35)
+)
+```
+
+## Derived eosinophil parameters (Table 4)
+
+```{r table4}
+auec <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+derived <- eos_obs |>
+  filter(day <= 84) |>
+  group_by(id, arm) |>
+  summarise(
+    auec = auec(day, dv),
+    span = max(day) - min(day),
+    base = dv[day == 1],
+    .groups = "drop"
+  ) |>
+  mutate(wmean = auec / span, pinh = 1 - auec / (base * span))
+t4_sim <- derived |>
+  group_by(arm) |>
+  summarise(
+    AUEC = exp(mean(log(auec))),
+    wmean = exp(mean(log(wmean))),
+    prop_inhibition = exp(mean(log(pinh[pinh > 0])))
+  )
+t4_paper <- data.frame(
+  arm = c("12.5 mg SC", "125 mg SC", "250 mg SC", "75 mg IV"),
+  AUEC_paper = c(21.551, 7.198, 6.381, 7.556),
+  wmean_paper = c(0.251, 0.090, 0.083, 0.090),
+  prop_inhibition_paper = c(0.396, 0.743, 0.818, 0.687)
+)
+t4 <- left_join(t4_sim, t4_paper, by = "arm") |>
+  select(arm, AUEC, AUEC_paper, wmean, wmean_paper, prop_inhibition, prop_inhibition_paper)
+knitr::kable(t4, digits = 3, caption = "Geometric means; AUEC(0-day 84) in GI.day/L, wmean in GI/L")
+stopifnot(
+  abs(median(log(t4$AUEC[-1] / t4$AUEC_paper[-1]))) < log(1.5),
+  abs(median(log(t4$prop_inhibition[-1] / t4$prop_inhibition_paper[-1]))) < log(1.25)
+)
+```
+
+In the 125 mg and 250 mg SC arms the simulated eosinophil exposure (AUEC,
+weighted mean) is 20-35% above Table 4 and the proportional inhibition 8-15%
+lower. The IV arm matches within about 10%, and the 12.5 mg arm shows the
+under-suppression discussed above.
+
+# Week-12 dose-response model (Figure 5)
+
+`R = beta Bl + Imax D / (D + ID50)` with `Bl` the log10 baseline in GI/L
+(uncentred) and `D` the SC or SC-equivalent dose (75 mg IV counted as 100 mg
+SC). At the mean baseline across arms (`Bl = -0.36`, 0.437 GI/L) the packaged
+model reproduces the printed proportions remaining at week 12 (0.43, 0.14,
+0.12 and 0.14), the minimal proportion (0.11) and the dose giving 90% of the
+maximal drug effect (99 mg).
+
+```{r dose-response}
+mod_dr <- readModelDb("Pouliquen_2015_mepolizumab_dose_response")
+dr_doses <- c(12.5, 125, 250, 100, 1e6)
+dr_ev <- data.frame(
+  id = seq_along(dr_doses), time = 0, evid = 0L, amt = 0,
+  EOS = 1000 * 10^-0.36, DOSE_MEPOLIZUMAB_MG = dr_doses
+)
+dr <- rxode2::rxSolve(mod_dr, dr_ev, returnType = "data.frame")
+dr_tab <- data.frame(
+  dose = c("12.5 mg SC", "125 mg SC", "250 mg SC", "75 mg IV (100 mg SC)", "maximal"),
+  paper = c(0.43, 0.14, 0.12, 0.14, 0.11),
+  model = 10^dr$eos_log10_cfb
+)
+knitr::kable(dr_tab, digits = 3)
+id90 <- 9 * exp(log(11.02))
+id90
+stopifnot(
+  all(abs(dr_tab$model - dr_tab$paper) < 0.006),
+  abs(id90 - 99) < 0.5
+)
+```
+
+The regression and the PK/PD model describe the same week-12 data in
+different ways; their day-84 predictions are compared in the typical-value
+table of the time-course section.
+
+```{r dose-response-plot, fig.cap = "Proportion of baseline blood eosinophils remaining at week 12 against SC dose, from the dose-response model at the mean baseline. Replicates the curve of Figure 5 of Pouliquen 2015."}
+curve_ev <- data.frame(
+  id = 1:200, time = 0, evid = 0L, amt = 0, EOS = 1000 * 10^-0.36,
+  DOSE_MEPOLIZUMAB_MG = exp(seq(log(1), log(500), length.out = 200))
+)
+curve <- rxode2::rxSolve(mod_dr, curve_ev, returnType = "data.frame")
+curve$DOSE_MEPOLIZUMAB_MG <- curve_ev$DOSE_MEPOLIZUMAB_MG
+ggplot(curve, aes(DOSE_MEPOLIZUMAB_MG, 10^eos_log10_cfb)) +
+  geom_line() +
+  geom_point(data = dr_tab[1:4, ], aes(x = dr_doses[1:4], y = paper), colour = "darkorange", size = 2) +
+  scale_x_log10() +
+  labs(x = "SC or SC-equivalent dose (mg)", y = "Proportion of baseline remaining at week 12")
+```
+
+# Assumptions and deviations
+
+* **Baseline covariate reference.** The paper does not print the form or the
+  reference value of the baseline eosinophil effect on KRO. It is packaged as
+  a power model on the measured baseline in GI/L without centring,
+  `KRO = 0.710 (EOS / 1000)^0.701`. The power form is the one used for the same
+  effect in the later mepolizumab meta-analysis by the same group (Zecchin
+  2026); the uncentred reference is the only one consistent with the
+  population predictions at day 0 in Figure 3 (see above).
+* **Residual error.** Table 2 writes the PK residual model as
+  `Y = F + F x theta x eps` (proportional), while the supplement calls it
+  exponential; the printed equation is followed. The eosinophil residual
+  model is `Y = F x exp(eps)` and is encoded as `lnorm()`.
+* **Imax scale.** Table 3's confidence interval for IMAX is symmetric on the
+  logit scale, so IMAX is carried as `logitimax`.
+* **No covariance between random effects** is reported in Table 2 or 3, so
+  the random effects are independent.
+* **Dosing schedule.** Doses are given at elapsed days 0, 28 and 56 (every 4
+  weeks), and the study-day visits sit at elapsed day `d - 1`. The IV infusion
+  is 30 minutes (the supplement gives "~30-60 minutes").
+* **Virtual cohort.** Log-normal weight (SD 0.2 on the log scale) and
+  baseline eosinophils (SD 0.6, 0.3 for the narrower IV arm) are assumptions;
+  Table 1 gives only arm means and ranges.
+* **Bioavailability.** The SC model is in apparent parameters (CL/F, Vc/F);
+  the 74% absolute bioavailability is a post-hoc result and is not a model
+  parameter.
+* **Dose-response model.** Its residual variance is not reported, so the
+  packaged model has no residual error. The model applies only at week 12
+  after three q4w doses.
+* **Not modelled.** Sputum eosinophils and serum free and total IL-5 were
+  summarised descriptively in the paper; there is no model to package.
+* **Errata.** No correction notice for the paper was found in a Europe PMC
+  search (2026-12-24).

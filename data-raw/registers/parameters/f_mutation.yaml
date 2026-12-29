@@ -1,0 +1,9 @@
+names:
+- f_mutation
+type: paper-named-param
+role: Mutation probability per cell division producing resistant progeny.
+example_models:
+- Italia_2023_vincristine_cyclophosphamide_qsp.R
+- Phan_2024_bamlanivimab_innate_qsp.R
+gloss: canonical mutation probability per cell division producing resistant progeny
+section: Paper-named mechanistic parameters

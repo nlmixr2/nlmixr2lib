@@ -1,0 +1,66 @@
+names:
+- NTIME
+type: categorical
+scope: general
+units: h
+description: Protocol-scheduled ("nominal") time, in whole hours after the most recent
+  dose, of the sampling slot a record belongs to. An integer categorical index over
+  the study's fixed set of post-dose sampling hours, with hour 0 (pre-dose) as the
+  reference level. Time-varying within subject. Carries a set of free, non-periodic
+  per-timepoint FIXED effects -- the standard ICH E14 / Garnett concentration-QTc
+  design element, where the nominal-time coefficients absorb the drug-independent
+  diurnal drift of the ECG endpoint over the sampling day. Decomposed inside `model`
+  into mutually-exclusive binary indicators multiplied by per-timepoint covariate-effect
+  parameters.
+reference_category: 0 (the pre-dose nominal time point). `NTIME = 0` sets every derived
+  indicator to zero and recovers the reference intercept. The typical `model()` decomposition
+  is `nt1 <- (NTIME == 1);...; ntime_effect <- e_ntime1_e0 * nt1 +...`, following
+  the pattern the `OCC` entry prescribes ("decompose into binary indicators inside
+  `model()`").
+source_aliases:
+- alias: NTIME
+  note: '`NTIME` -- the term name in the Zhou 2025 supplementary model-development
+    logs, glossed "NTIME, nominal time point after the most recent dose" (Supplementary
+    Tables 1-3 footnotes).'
+  from: bullet
+- alias: NTime
+  note: '`NTime` -- the parameter-table row prefix in Zhou 2025 Table 2 and Supplementary
+    Tables 4-5 (`NTime = 1`.. `NTime = 4`), glossed "NTime, nominal time in hours".'
+  from: bullet
+example_models:
+- Zhou_2025_fruquintinib_QTcP_M11.R
+- Zhou_2025_fruquintinib_QTcF_M11.R
+- Zhou_2025_fruquintinib_QTcP_parent.R
+- Wang_2022_abrocitinib_QTcF.R
+- Wang_2022_abrocitinib_HR.R
+- Sundell_2025_balcinrenone_QTcF.R
+- Taubel_2015_E52862_dQTcI.R
+- Taubel_2015_E52862_dQTcF.R
+- Masters_2021_glasdegib_QTcF.R
+- Durairaj_2018_palbociclib_QTcS.R
+- Durairaj_2018_palbociclib_QTcF.R
+- Durairaj_2018_palbociclib_QTcB.R
+notes: 'General scope: nominal-time fixed effects are a standard element of the ICH
+  E14 / Garnett C-QTc design, so any future concentration-QTc extraction will need
+  this column regardless of drug or indication, and one integer column generalises
+  to any number of sampling hours (a study with 1, 2, 4, 6, 8 and 24 h slots needs
+  no new canonical). **NOMINAL, not actual.** The value is the protocol slot, not
+  the elapsed time since dosing: a sample drawn at 0.4 h actual time after dose belongs
+  to the 1 h nominal slot if that is the protocol slot it was collected in. Do NOT
+  derive this column from rxode2''s `tad()` -- that conflates the two and silently
+  substitutes a hidden assumption for an auditable covariate. Because the `model()`
+  decomposition tests exact equality, supply whole-number hours. Deliberately distinct
+  from three neighbouring canonicals. (1) `TCLOCK` is a CONTINUOUS wall-clock hour
+  of day feeding a 24-hour PERIODIC function; `NTIME` is a discrete set of free, non-periodic
+  dummy coefficients at protocol hours after dose. (2) `OCC` is an occasion index
+  tied to per-occasion `eta` slots for inter-occasion variability; `NTIME` carries
+  FIXED effects and no random effects. (3) The `T_<event>` family members (`T_FIRSTDOSE`,
+  `T_ENTRY`) are continuous elapsed-time-since-event covariates rather than a categorical
+  slot index. Also orthogonal to the `DAY<n>` landmark family: in the founding models
+  `DAY21` selects the visit and `NTIME` the hour within it, and both appear together.
+  Name and general scope ratified by the maintainers (PMC12555101, 2026-08-28) alongside
+  the Zhou 2025 fruquintinib C-QTc extraction; the integer-plus-decomposition form
+  was chosen over four separate binary canonicals precisely so that a C-QTc study
+  with a different sampling grid needs no new register entry.'
+gloss: canonical for the protocol-scheduled (nominal) hour after the most recent dose
+section: Occasion / period (IOV)

@@ -1,0 +1,56 @@
+names:
+- HIV_VLOAD
+type: continuous
+scope: general
+scope_qualifier: baseline plasma HIV-1 RNA is the standard disease-burden covariate
+  across antiretroviral popPK and exposure-response analyses, and is the denominator
+  of every virologic-response endpoint in the field.
+units: copies/mL
+description: 'Baseline (pre-treatment / Day 1) plasma HIV-1 RNA concentration, measured
+  by a quantitative nucleic-acid assay. Carried as the CONTINUOUS concentration on
+  the LINEAR scale even when a model consumes it log-transformed or dichotomized,
+  so that one column can serve several transforms and so that the transform stays
+  visible in `model()` rather than being baked into the dataset. The HIV-1 member
+  of the `<VIRUS>_VLOAD` family, pre-named in the `HEV_VLOAD` notes ("viral-load canonicals
+  for HCV / HBV / HIV that should be registered separately when first encountered").
+  Units: c/mL. HIV-1 RNA has no IU-based WHO reporting convention in routine clinical
+  use, unlike HCV and HEV; copies/mL is universal in the antiretroviral literature.
+  Document the assay and its lower limit of quantitation per model in `covariateData[[HIV_VLOAD]]$units`
+  and `$notes`.'
+source_aliases:
+- alias: BHIVRNA
+  note: '`BHIVRNA` -- Parasrampuria 2025 Table 3 and Table 4 covariate-equation notes;
+    "baseline plasma HIV-1 RNA (c/mL)" in the abbreviations. Carries the LINEAR value
+    in the Table 3 equation and the LOG10 value in the Table 4 equation, with the
+    same symbol in both -- read the centring constant to tell which scale is meant
+    (a constant near 4-7 is log10; a constant in the tens of thousands is linear).'
+  from: bullet
+example_models:
+- Parasrampuria_2025_temsavir_hivrna_day8.R
+- Parasrampuria_2025_temsavir_resp05log_day8.R
+- Parasrampuria_2025_temsavir_resp1log_day8.R
+- Smith_2026_VRC07523LS.R
+- Xu_2016_nnrti_mbma.R
+notes: 'Reference: a continuous concentration (subject-level baseline or time-varying
+  record value). Enters either as a median-normalized power term `(HIV_VLOAD / ref)^exponent`
+  on the linear scale or as a median-centred log10 term `beta * (log10(HIV_VLOAD)
+  - ref10)`; a single paper can use BOTH forms for the same column across sibling
+  models. Reference values observed: 44,940 c/mL and its log10 equivalent 4.65 (Parasrampuria
+  2025, the phase 3 BRIGHTE Day 8 exposure-efficacy cohort median). Distinct from
+  `HIV_POS`, the binary serostatus indicator used when HIV status is a comorbidity
+  of the modelled population rather than the treated disease; the two are complementary
+  and a model fit to a mixed healthy / HIV-infected cohort may carry both. Distinct
+  from `CD4_ABS` and `CD8_CD38DR_PCT`, which measure the host immune consequence of
+  infection rather than the viral burden. Populate with the linear concentration and
+  transform inside `model()`; the founding paper is the discriminating case, consuming
+  this one column on two different scales across three sibling models in a single
+  publication. For subjects below the assay lower limit of quantitation (commonly
+  40, 50 or 200 c/mL depending on assay generation), record the LOQ value and document
+  the convention per model, as `SARS_VLOAD`, `HEV_VLOAD` and `HCV_VLOAD` require.
+  Note that the reporting SCALE differs across the `<VIRUS>_VLOAD` family -- `SARS_VLOAD`
+  is log10 copies/mL while `HEV_VLOAD`, `HCV_VLOAD` and this entry are linear -- so
+  never carry a log10 value in this column. Register `HBV_VLOAD` separately when first
+  encountered, following this pattern.'
+gloss: canonical for human immunodeficiency virus type 1 plasma viral load, baseline
+  or time-varying per model
+section: Infectious disease

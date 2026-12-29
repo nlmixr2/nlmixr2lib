@@ -1,0 +1,34 @@
+names:
+- CNSREG_PFC
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the observation was sampled from the medial prefrontal cortex; 0
+  = it was sampled from the reference CNS region. Member of the `CNSREG_<region>`
+  family, which identifies the anatomical central-nervous-system region (brain nucleus,
+  cortical area, or spinal-cord segment) a per-observation measurement was taken from,
+  in models that fit one joint structural model across several CNS sampling sites
+  and let a region indicator select region-specific typical values. Per-observation
+  rather than per-subject: a single animal commonly contributes one sample from each
+  region.'
+reference_category: 0 (the model's reference CNS region; the amygdala in the founding
+  example).
+example_models: AlfoseaCuadrado_2024_reserpine_rat.R
+notes: The `CNSREG_` prefix was chosen over a `BRAIN_` prefix so that spinal-cord
+  levels are described correctly -- the founding example's three levels are two brain
+  regions plus the lumbar spinal cord, and the spinal cord is not brain. Distinct
+  from the `brain_<region>` **compartment** namespace in `compartment-names.md` (`brain_cortex`,
+  `brain_hippocampus`,...), which names ODE states holding a drug concentration in
+  a region; `CNSREG_<region>` is a data column marking which region an observation
+  came from and carries no mass balance. Also distinct from `REGION_<geography>` (geographic
+  enrollment region), `TUMTP_<type>` (tumour histology) and `SAMPLE_<design>` (blood-collection
+  design flags on residual error). Data assemblers must preserve mutual exclusivity
+  -- no record may set more than one `CNSREG_*` indicator to 1 -- because the reference-level
+  arithmetic `1 - CNSREG_PFC - CNSREG_SC` would otherwise go negative and silently
+  produce nonsense rather than erroring. Register a sibling canonical (`CNSREG_HIPPOCAMPUS`,
+  `CNSREG_STRIATUM`, `CNSREG_NAC`,...) rather than overloading this name when a new
+  region appears; promote the family to general scope once a second model ratifies
+  it.
+gloss: canonical for medial-prefrontal-cortex sampling-region indicator in regional-CNS
+  PK-PD models
+section: Occasion / period (IOV)

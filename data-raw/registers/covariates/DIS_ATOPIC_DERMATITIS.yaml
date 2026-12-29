@@ -1,0 +1,18 @@
+names:
+- DIS_ATOPIC_DERMATITIS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with atopic dermatitis (atopic eczema), 0 = not (healthy
+  volunteer or another disease cohort). Time-fixed per subject.
+reference_category: 0 (the paper-defined non-atopic-dermatitis complement; healthy
+  volunteers in the founding model).
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+- FDA_2022_upadacitinib.R
+notes: Spelled out because `DIS_AD` is already the Alzheimer's-disease indicator.
+  Scope specific because the 0 side is the union of whatever other cohorts a source
+  pools.
+gloss: canonical for atopic dermatitis disease-state indicator
+section: Disease state (cross-population indicators)

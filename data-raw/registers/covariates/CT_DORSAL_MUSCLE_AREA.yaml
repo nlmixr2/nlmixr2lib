@@ -1,0 +1,20 @@
+names:
+- CT_DORSAL_MUSCLE_AREA
+type: continuous
+scope: specific
+units: cm^2
+description: 'Cross-sectional area of muscle-density pixels (-29 to 150 HU, expanded
+  range) inside the dorsal (paraspinal) muscle group perimeter on a single abdominal
+  CT slice. Time-fixed at the scan. Units: single CT slice. Record the vertebral level
+  per model in `covariateData[[CT_DORSAL_MUSCLE_AREA]]$notes`.'
+source_aliases:
+- alias: dmgexpmarea
+  note: '`dmgexpmarea` -- University of Michigan analytic-morphomics column, reported
+    in mm^2 (divide by 100). Alikhani 2025 uses the L2 measurement.'
+  from: bullet
+example_models: Alikhani_2025_gentamicin_tobramycin_bamor3.R
+notes: 'Reference: enters composite morphomic indices in the founding model. The dorsal
+  muscle group comprises the erector spinae and quadratus lumborum at the measured
+  level.'
+gloss: canonical for CT dorsal muscle group cross-sectional area
+section: Demographics

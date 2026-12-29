@@ -1,0 +1,47 @@
+names:
+- CYP2D6_IM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2D6 intermediate metabolizer (genotype encoding reduced
+  but non-zero enzyme activity; e.g. one non-functional allele paired with one reduced-function
+  allele, or two reduced-function alleles); 0 = subject is an extensive, ultrarapid,
+  or poor metabolizer. Time-fixed per subject (germline genotype-derived phenotype).
+  Designed to be paired with `CYP2D6_PM` so that both indicators = 0 selects the POOLED
+  extensive-plus-ultrarapid reference group.
+reference_category: 0. When paired with `CYP2D6_PM` (the Nguyen 2025 two-indicator
+  encoding), `CYP2D6_PM = 0` and `CYP2D6_IM = 0` together indicate an extensive OR
+  ultrarapid metabolizer -- the pooled reference against which both proportional shifts
+  are reported.
+source_aliases:
+- alias: IM
+  note: '`IM` -- used in `Nguyen_2025_valbenazine.R` (Nguyen 2025 Supplemental Table
+    S2 equation (5) binary `IM`; Table 1 theta 18 row label "Intermediate metabolizer
+    on CLM").'
+  from: bullet
+example_models:
+- Nguyen_2025_valbenazine.R
+- Lindauer_2025_risperidone_oral.R
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+- Fan_2026_atomoxetine_phenotype.R
+- Dahmane_2013_tamoxifen.R
+notes: 'Third member of the `CYP2D6_<phenotype>` paired-binary-indicator family (`CYP2D6_PM`,
+  `CYP2D6_EM`), following the pattern those entries document and the `CYP2D6_EM` entry
+  explicitly anticipates for additional strata ("UM... must be handled by registering
+  an additional paired `CYP2D6_UM` indicator on the same pattern"). Required rather
+  than optional for the Nguyen 2025 encoding: reusing `CYP2D6_EM` inverted would be
+  WRONG, because `CYP2D6_EM = 0` also captures ultrarapid metabolizers and would therefore
+  apply the intermediate-metabolizer clearance reduction to them, whereas the source
+  paper pools ultrarapid WITH extensive in the reference group. Which pairing to use
+  depends on how the source stratifies: `CYP2D6_PM` + `CYP2D6_EM` when IM is the implicit
+  reference (Sherwin 2012), `CYP2D6_PM` + `CYP2D6_IM` when EM + UM is the pooled reference
+  (Nguyen 2025). A source that resolves all four phenotypes will additionally need
+  `CYP2D6_UM` (still unregistered; no model requires it yet). Note the assignment
+  convention Nguyen 2025 Table 1 footnote a records: subjects whose genotype was inconclusive
+  between intermediate and extensive were assigned to the INTERMEDIATE category, so
+  `CYP2D6_IM = 1` for those subjects. Distinct from the continuous `CYP2D6` activity-score
+  canonical, which is the right choice when a source reports a probe-derived continuous
+  activity number rather than a categorical phenotype.'
+gloss: canonical for CYP2D6 intermediate-metabolizer phenotype indicator
+section: Concomitant / prior medication

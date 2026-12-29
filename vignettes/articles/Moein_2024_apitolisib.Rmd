@@ -173,14 +173,14 @@ theta <- function(mod, nm) unname(mod$theta[[nm]])
 
 m_cl <- exp(theta(mouse, "lcl")); m_vc <- exp(theta(mouse, "lvc"))
 m_ka <- exp(theta(mouse, "lka")); m_ic50 <- exp(theta(mouse, "lic50"))
-m_p <- exp(theta(mouse, "lp")); m_kmax <- exp(theta(mouse, "lkmax"))
+m_p <- exp(theta(mouse, "lp")); m_kmax <- exp(theta(mouse, "lkkill"))
 m_ki50 <- exp(theta(mouse, "lki50")); m_g2 <- exp(theta(mouse, "lhill_ks"))
 m_base <- exp(theta(mouse, "lrbase_tumor"))
 
 h_cl <- exp(theta(human, "lcl")); h_vc <- exp(theta(human, "lvc"))
 h_vp <- exp(theta(human, "lvp")); h_q <- exp(theta(human, "lq"))
 h_ic50 <- exp(theta(human, "lic50"))
-h_p <- exp(theta(human, "lp")); h_kmax <- exp(theta(human, "lkmax"))
+h_p <- exp(theta(human, "lp")); h_kmax <- exp(theta(human, "lkkill"))
 h_ki50 <- exp(theta(human, "lki50")); h_g2 <- exp(theta(human, "lhill_ks"))
 h_base <- exp(theta(human, "lrbase_tumor"))
 ```
@@ -811,7 +811,7 @@ mouse_sim |>
   Table S1 if a user wants to reproduce the former.
 * **PK and IC50 IIV are `fixed()`.** They were estimated in the separate upstream
   PK and PK-PD fits and carried into the integrated model, not re-estimated
-  there; only the four tumour IIV terms (`etalp`, `etalkmax`, `etalki50`,
+  there; only the four tumour IIV terms (`etalp`, `etalkkill`, `etalki50`,
   `etalhill_ks`) belonged to the integrated fit. `etalki50` and `etalhill_ks`
   were themselves held at 0.0225 by the authors "to enhance the numerical
   estimation capability" (Online Resource 1 Sect. II).

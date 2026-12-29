@@ -1,0 +1,35 @@
+names:
+- CYP3A5_EXPR_DONOR
+type: binary
+scope: general
+units: (binary)
+description: 1 = transplanted graft (typically liver, kidney, or other CYP3A5-expressing
+  organ) was donated by a donor carrying at least one functional CYP3A5*1 allele (genotype
+  *1/*1 or *1/*3 at rs776746); 0 = donor is homozygous CYP3A5*3/*3 (nonexpresser).
+  Time-fixed per recipient (germline genotype of the donor at the time of transplantation).
+  Sibling canonical to the recipient-genotype indicator `CYP3A5_EXPR`.
+reference_category: 0 (donor CYP3A5*3/*3 nonexpresser graft).
+source_aliases:
+- alias: COMB
+  note: '`COMB` (donor half) -- used in `Komenkul_2026_tacrolimus.R` (Komenkul 2026
+    four-level recipient/donor combination, Ex/Ex reference; COMB = 0.85 Ex/Nex, 0.84
+    Nex/Ex, 0.76 Nex/Nex multiplying CL/F, rebuilt in `model()` from `CYP3A5_EXPR`
+    and `CYP3A5_EXPR_DONOR`).'
+  from: bullet
+example_models:
+- Moes_2016_tacrolimus.R
+- Ji_2018_tacrolimus.R
+notes: Genotyped only in transplant studies where donor DNA is recoverable (Moes 2016
+  obtained donor DNA from spleen / liver biopsies). When the same paper reports both
+  recipient and donor genotypes separately, encode them as two binary inputs (`CYP3A5_EXPR`
+  for the recipient, `CYP3A5_EXPR_DONOR` for the donor) rather than as a single four-level
+  combination column, so the underlying recipient / donor biology is explicit in the
+  dataset. Models that fit a categorical four-level combination effect (paper-Moes-style
+  C1 / C2 / C3 / C4) reconstruct the levels inside `model()` from the two binary inputs,
+  so the source-paper's per-level coefficients remain the estimated quantities. The
+  intestinal-CYP3A5 contribution (recipient genotype) and the hepatic-CYP3A5 contribution
+  (donor genotype) act on different anatomic compartments of tacrolimus's first-pass
+  metabolism, which is why both donor and recipient genotypes are independently informative
+  in liver-transplant tacrolimus PK.
+gloss: canonical for transplanted-graft donor CYP3A5 expresser status
+section: Concomitant / prior medication

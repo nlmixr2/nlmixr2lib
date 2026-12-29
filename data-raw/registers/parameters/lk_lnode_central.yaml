@@ -1,0 +1,28 @@
+names:
+- lk_lnode_central
+type: log-transformed-pk
+role: First-order rate constant carrying drug out of the `lnode` lymph-node compartment
+  into `central` (1 / time) -- the efferent-lymphatic return limb of a subcutaneous-absorption
+  model. The bare counterpart inside `model()` is `k_lnode_central`.
+source_aliases:
+- alias: ka2
+  note: '`ka2` -- Wu 2012 Table II and Eqs. (3), (5); Fig. 1 legend ("ka2 is the first-order
+    rate constant describing transfer from the lymphatic system to plasma").'
+  from: bullet
+example_models:
+- Wu_2012_bevacizumab_mouse.R
+- DeBonis_2025_il12_qsp.R
+notes: 'Ratified by the maintainers 2026-09-02 (PMC3326166). Member of the registered
+  `k_<from>_<to>` directional-transfer family (`k_central_elf` / `k_elf_central`,
+  `k_central_milk` / `k_milk_central`, `k_csf_plasma`, `k_presystemic_central`), whose
+  own note directs that the family be used whenever a transfer connects `central`
+  to a named non-numbered compartment. Deliberately **not** `lka2`, even though that
+  is the paper''s literal symbol: this register states that `lka1` / `lka2` are not
+  canonical because a bare ordinal encodes only sequence, and `lka2` is already in
+  wide use (`Mauro_2025_nilotinib.R`, `Khwarg_2024_donepezil_im.R`, `Perlstein_2025_risperidone_tv46000.R`,
+  `Qi_2024_vosoritide.R`) for absorption from a SECOND DEPOT. Also not `lka_lnode`:
+  the site-labelled absorption family (`lka_duodenum`, `lka_small_intestine`) describes
+  absorption from a lumen outside the body, whereas the node is a modelled internal
+  state, so this is a transfer and not an absorption.'
+gloss: canonical log-transformed lymph-node-to-central transfer rate constant
+section: Bare structural PK parameters

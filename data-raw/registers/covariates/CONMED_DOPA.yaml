@@ -1,0 +1,35 @@
+names:
+- CONMED_DOPA
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving dopamine (an inotropic / vasoactive agent used
+  for haemodynamic support in critically ill neonates, infants and adults) at the
+  PK observation; 0 = no concomitant dopamine. Treated as time-varying per observation
+  in the source paper (each PK record carries the dopamine flag corresponding to the
+  dosing window).
+reference_category: 0 (no concomitant dopamine).
+source_aliases:
+- alias: DOPA
+  note: '`DOPA` -- used in `Fuchs_2014_gentamicin.R` (paper covariate name in Table
+    2; same orientation as the canonical, 1 = on dopamine, 0 = otherwise).'
+  from: bullet
+- alias: DA
+  note: '`DA` -- used in `Lin_2021_vancomycin.R` (Lin 2021 Methods covariate list;
+    coded 1 = dopamine not used, 2 = dopamine used, so `CONMED_DOPA = DA - 1`; `model()`
+    rebuilds the source code as `CONMED_DOPA + 1`).'
+  from: bullet
+example_models:
+- Fuchs_2014_gentamicin.R
+- Lin_2021_vancomycin.R
+- Samb_2022_gentamicin.R
+notes: Promoted to general scope when `Lin_2021_vancomycin.R` (adult ICU) reused the
+  indicator with the same meaning as the neonatal `Fuchs_2014_gentamicin.R`. The two
+  papers' effects run in opposite directions (Fuchs lowers CL, Lin raises it), which
+  is expected of a marker that partly tracks haemodynamic instability. Fuchs 2014
+  Discussion notes that the effect "might principally reflect cardiovascular instability
+  in critically ill newborns" -- so the dopamine flag is partly a marker of disease
+  severity rather than a clean drug-drug-interaction effect. The mechanism on glomerular
+  filtration in neonates remains debated (Fuchs 2014 Discussion citations [57-59]).
+gloss: canonical for concomitant dopamine (inotrope) coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,439 @@
+---
+title: "Linezolid (Abe 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Abe 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Abe_2009_linezolid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Abe_2009_linezolid"))$description`
+* Article: <https://doi.org/10.1177/0091270009337947>
+
+Abe et al. pooled one Japanese phase III study and four US/EU phase II/III
+studies to build a population PK model for linezolid that could be applied to
+Japanese patients, who are lighter and older than the Caucasian patients of
+the earlier analyses. The final model is a one-compartment model with
+first-order absorption and linear elimination. Body weight acts on both
+clearance and volume; age reduces clearance above a breakpoint of 58 years.
+Gender and ethnicity were tested and not retained.
+
+# Population
+
+The analysis used 2539 plasma concentrations from 455 patients (Abe 2009
+Table I): 91 Japanese patients with MRSA infection (study 5, all 600 mg twice
+daily IV and/or oral) and 364 non-Japanese patients from four studies of
+community-acquired pneumonia, skin and soft tissue infection, bacteremia, and
+VRE infection (600 or 625 mg twice daily). Overall 41.8% were women and 20%
+Japanese; age was 18-98 years (mean 58.6, SD 18.3) and body weight 30-190.5 kg
+(mean 73.1, SD 24.4; median 69.5). The Japanese patients were older (mean
+68.9 years) and lighter (mean 51.0 kg) than the non-Japanese patients.
+Treatment was IV only in 52.7%, IV followed by oral in 43.5% and oral only in
+3.7% of patients.
+
+The same information is available programmatically via
+`readModelDb("Abe_2009_linezolid")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 1-compartment, first-order absorption, linear elimination | n/a | Methods 'Population Pharmacokinetics Analysis' (ADVAN2 TRANS2); Results 'Model Building' |
+| `CL = theta1 (WT/69.5)^theta3 + theta4 (110 - max(AGE, 58))` | n/a | Table II CL equation; Methods eq 2-3; see Errata on the AGEC indicator |
+| `V = theta2 (WT/69.5)^theta5` | n/a | Table II V equation |
+| `lka` | log(0.583) 1/h | Table III 'Ka, h-1' |
+| `lcl` (theta1) | log(1.28) L/h | Table III 'theta1, L/h' |
+| `lvc` (theta2) | log(47.0) L | Table III 'theta2, L' |
+| `e_wt_cl` (theta3) | 1.91 | Table III 'theta3' |
+| `e_age_cl` (theta4) | 0.0788 L/h/year | Table III 'theta4' |
+| `e_wt_vc` (theta5) | 0.903 | Table III 'theta5' |
+| `lage_hinge` | fixed(log(58)) years | Methods eq 2-3; Results 'Model Building' (P1 = 58 years) |
+| `lfdepot` | fixed(log(1)) | Results 'Model Building': bioavailability fixed at 1 |
+| `etalcl` | 0.211 | Table III 'omegaCL' (Table II 46.6%) |
+| `etalvc` | 0.0642 | Table III 'omegaV' (Table II 25.9%) |
+| `etalka` | 3.27 | Table III 'omegaKa' |
+| `propSd` | 0.0814 | Table II 'Residual variability (CV%)' 8.14% |
+| Reference weight 69.5 kg | n/a | Table II footnote (median BW) |
+| Constant 110 years | n/a | Table II footnote |
+
+# Typical-value checks against the paper
+
+The Discussion quotes the clearance and volume that the final model gives for
+two typical patients: CL 6.0 L/h and V 56.0 L at 84.4 kg and 52 years, and CL
+5.2 L/h and V 44.2 L at 65 kg and 55-56 years. The packaged model is solved
+for those patients without random effects and its `cl` and `vc` read back.
+
+```{r typical-check}
+mod <- readModelDb("Abe_2009_linezolid")
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_pts <- data.frame(
+  id = 1:3,
+  WT = c(84.4, 65, 65),
+  AGE = c(52, 55, 56)
+)
+typ_ev <- bind_rows(
+  typ_pts |> mutate(time = 0, evid = 1, amt = 600, cmt = "central"),
+  typ_pts |> mutate(time = 1, evid = 0, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+typ_sim <- rxode2::rxSolve(mod_typ, events = typ_ev, keep = c("WT", "AGE")) |>
+  as.data.frame()
+
+typ_tab <- typ_sim |>
+  distinct(id, WT, AGE, cl, vc) |>
+  mutate(
+    cl_published = c(6.0, 5.2, 5.2),
+    vc_published = c(56.0, 44.2, 44.2),
+    # The Table II footnote read literally (AGEC = 1 for age >= 58), which
+    # puts the (110 - AGE) arm below 58 years.
+    cl_literal_footnote = 1.28 * (WT / 69.5)^1.91 + 0.0788 * (110 - AGE)
+  )
+
+typ_tab |>
+  dplyr::rename(
+    "Weight (kg)" = WT,
+    "Age (y)" = AGE,
+    "CL model (L/h)" = cl,
+    "CL paper (L/h)" = cl_published,
+    "CL, footnote read literally (L/h)" = cl_literal_footnote,
+    "V model (L)" = vc,
+    "V paper (L)" = vc_published
+  ) |>
+  select(-id) |>
+  knitr::kable(digits = 2, caption = "Typical CL and V vs. Abe 2009 Discussion.")
+
+# The paper rounds to 0.1, so agreement within half a unit of the last digit
+# is the exact-reproduction criterion (deterministic; no random effects).
+stopifnot(
+  all(abs(typ_tab$cl - typ_tab$cl_published) <= 0.05 + 1e-6),
+  all(abs(typ_tab$vc - typ_tab$vc_published) <= 0.05 + 1e-6),
+  # The literal-footnote reading misses every quoted clearance by more than
+  # twice the rounding (0.43, 0.26 and 0.18 L/h).
+  all(abs(typ_tab$cl_literal_footnote - typ_tab$cl_published) > 0.1)
+)
+```
+
+Both clearances and both volumes are reproduced to the paper's rounding. The
+literal reading of the Table II footnote (AGEC = 1 for age 58 years or older)
+gives 6.43 L/h and 5.38-5.46 L/h instead; see the Errata.
+
+# Clearance vs. age (Figure 2)
+
+```{r figure-2}
+age_grid <- expand.grid(AGE = seq(18, 98, by = 1), WT = c(45, 69.5, 100)) |>
+  mutate(cl = 1.28 * (WT / 69.5)^1.91 + 0.0788 * (110 - pmax(AGE, 58)))
+
+ggplot(age_grid, aes(AGE, cl, colour = factor(WT))) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 58, linetype = "dashed") +
+  labs(
+    x = "Age (year)", y = "Typical clearance (L/h)", colour = "Weight (kg)",
+    title = "Typical clearance vs. age",
+    caption = "Compare Figure 2 of Abe 2009 (individual CL vs. age): flat to 58 years, then linear decline."
+  )
+```
+
+# Virtual cohort
+
+Observed data are not available. Three virtual arms approximate the study
+demographics (Table I), with age and weight drawn independently (the paper
+reports no evident correlation) from normal distributions truncated to the
+observed ranges:
+
+* Japanese, IV: age mean 68.9 (SD 16.8, 22-95 years), weight mean 51.0 (SD
+  13.1, 30-110 kg), matching study 5.
+* Non-Japanese, IV and non-Japanese, oral: age mean 56.0 (SD 17.6, 18-98
+  years), weight mean 78.7 (SD 22.5, 34.5-190.5 kg); the means are the
+  patient-weighted averages of studies 1-4.
+
+All arms receive 600 mg twice daily for 10 days (IV as a 1-hour infusion), and
+the 24-hour interval from 216 to 240 h is used for steady-state NCA.
+
+```{r cohort}
+set.seed(20091071)
+rxode2::rxSetSeed(20091071)
+
+rtnorm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+make_cohort <- function(n, cohort, route, age_m, age_sd, age_lo, age_hi,
+                        wt_m, wt_sd, wt_lo, wt_hi, id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    cohort = cohort,
+    AGE = rtnorm(n, age_m, age_sd, age_lo, age_hi),
+    WT = rtnorm(n, wt_m, wt_sd, wt_lo, wt_hi)
+  )
+  dose_times <- seq(0, 228, by = 12)
+  obs_times <- sort(unique(c(seq(0, 204, by = 12), seq(216, 240, by = 0.5))))
+  dose_cmt <- if (route == "IV") "central" else "depot"
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    mutate(
+      evid = 1L, amt = 600, cmt = dose_cmt,
+      rate = if (route == "IV") 600 else 0
+    )
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", rate = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(200, "Japanese IV", "IV", 68.9, 16.8, 22, 95, 51.0, 13.1, 30, 110, id_offset = 0L),
+  make_cohort(200, "Non-Japanese IV", "IV", 56.0, 17.6, 18, 98, 78.7, 22.5, 34.5, 190.5, id_offset = 200L),
+  make_cohort(100, "Non-Japanese oral", "PO", 56.0, 17.6, 18, 98, 78.7, 22.5, 34.5, 190.5, id_offset = 400L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("cohort", "WT", "AGE"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Concentrations over the last dosing day (compare Figure 1)
+
+```{r figure-1}
+sim |>
+  filter(time >= 216) |>
+  mutate(tad = time - 216) |>
+  group_by(cohort, tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~cohort) +
+  scale_y_log10() +
+  labs(
+    x = "Time since the day-10 morning dose (h)", y = "Linezolid (mg/L)",
+    title = "Simulated steady-state concentrations, median and 90% interval",
+    caption = "Compare Figure 1 of Abe 2009 (observed concentrations vs. time since last dose)."
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, cohort)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, cohort) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, cohort, time, .keep_all = TRUE) |>
+  arrange(id, cohort, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | cohort + id)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, cohort)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | cohort + id)
+
+intervals <- data.frame(
+  start = 216, end = 240,
+  auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_subj <- as.data.frame(nca_res$result) |>
+  select(id, cohort, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(sim |> distinct(id, WT, AGE, cl), by = "id")
+
+nca_subj |>
+  group_by(cohort) |>
+  summarise(
+    n = n(),
+    auc_mean = mean(auclast),
+    auc_median = median(auclast),
+    cmax_median = median(cmax),
+    cmin_median = median(cmin),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Arm" = cohort,
+    "Mean AUC0-24 (mg*h/L)" = auc_mean,
+    "Median AUC0-24 (mg*h/L)" = auc_median,
+    "Median Cmax (mg/L)" = cmax_median,
+    "Median Cmin (mg/L)" = cmin_median
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated steady-state NCA (216-240 h) by arm.")
+```
+
+At steady state the AUC over 24 hours equals the daily dose over the
+individual clearance, 1200 / CL, because bioavailability is 1. The PKNCA AUC
+and that closed form use the same drawn parameters, so they should agree to
+trapezoidal and steady-state error.
+
+```{r auc-identity}
+nca_subj <- nca_subj |>
+  mutate(auc_closed = 1200 / cl, pct_diff = 100 * (auclast / auc_closed - 1))
+stopifnot(
+  abs(median(nca_subj$pct_diff)) < 2,
+  quantile(abs(nca_subj$pct_diff), 0.9) < 5
+)
+summary(nca_subj$pct_diff)
+```
+
+## Comparison with the published exposures
+
+The paper reports mean AUC0-24 for two covariate groups, estimated from
+individual clearances: 730 mg*h/L for patients aged 80 years or older weighing
+under 50 kg, and 207 mg*h/L for patients under 60 years weighing 50 kg or
+more. Japanese exposure was about 1.9 times that of Caucasian patients.
+
+```{r nca-compare}
+nca_grp <- nca_subj |>
+  mutate(group = case_when(
+    AGE >= 80 & WT < 50 ~ "Age >= 80 y and BW < 50 kg",
+    AGE < 60 & WT >= 50 ~ "Age < 60 y and BW >= 50 kg",
+    TRUE ~ NA_character_
+  )) |>
+  filter(!is.na(group))
+
+sim_grp <- nca_grp |>
+  group_by(group) |>
+  summarise(auclast = mean(auclast), n = n(), .groups = "drop")
+
+published <- tibble::tribble(
+  ~group, ~auclast,
+  "Age >= 80 y and BW < 50 kg", 730,
+  "Age < 60 y and BW >= 50 kg", 207
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_grp |> select(group, auclast),
+  reference = published,
+  by = "group",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (mean of the virtual subjects in each group) vs. Abe 2009",
+    "Discussion (mean of individual AUC0-24). * differs by more than 20%."
+  )
+)
+sim_grp |> select(group, n) |> knitr::kable(caption = "Virtual subjects per group.")
+
+ratio_jp <- with(
+  nca_subj,
+  mean(auclast[cohort == "Japanese IV"]) /
+    mean(auclast[cohort != "Japanese IV"])
+)
+ratio_jp
+
+# The younger / heavier group is large and its mean sits near the typical
+# value (1200 / 5.6 L/h = 215 mg*h/L, about 11% higher with IIV on CL), so it
+# is a structural check on CL: a wrong exponent or slope moves it by far more
+# than 30%.
+young_heavy <- sim_grp$auclast[sim_grp$group == "Age < 60 y and BW >= 50 kg"]
+stopifnot(abs(young_heavy / 207 - 1) < 0.30)
+```
+
+The younger, heavier group reproduces the published mean closely. The older,
+lighter group is a small tail of the virtual cohort and depends on how far
+into the extremes of age and weight its members fall, which the paper does not
+describe, so it is shown for comparison and not used as a gate; the virtual
+mean falls below the published 730 mg*h/L because the truncated-normal
+cohorts put few patients at the oldest ages and lowest weights. The simulated
+Japanese to non-Japanese AUC ratio (`r round(ratio_jp, 2)`) is lower than the
+paper's 1.9 for the same reason: the paper's ratio comes from the actual
+patients, among whom 40% of the Japanese were 65 years or older and under
+50 kg.
+
+# AUC0-24 as a function of weight and age (Figure 4)
+
+```{r figure-4}
+surf <- expand.grid(WT = seq(30, 190, by = 2), AGE = seq(18, 98, by = 1)) |>
+  mutate(
+    cl = 1.28 * (WT / 69.5)^1.91 + 0.0788 * (110 - pmax(AGE, 58)),
+    auc24 = 1200 / cl
+  )
+
+ggplot(surf, aes(AGE, WT, fill = auc24)) +
+  geom_raster() +
+  geom_contour(aes(z = auc24), colour = "white", breaks = c(100, 200, 300, 500, 750, 1000)) +
+  scale_fill_viridis_c(name = "AUC0-24\n(mg*h/L)") +
+  labs(
+    x = "Age (year)", y = "Body weight (kg)",
+    title = "Typical steady-state AUC0-24 at 600 mg twice daily",
+    caption = "Replicates the surface of Figure 4 of Abe 2009 (typical values, no IIV)."
+  )
+```
+
+The surface rises steeply toward low weight and high age, as in Figure 4,
+reaching about 1000 mg*h/L at 30 kg and 98 years.
+
+# Assumptions and deviations
+
+- **Age indicator in Table II.** The Table II footnote defines AGEC = 1 for
+  age 58 years or older. Read literally, the CL equation would then hold
+  clearance constant above 58 years and let it rise with decreasing age below
+  58, the opposite of Methods equations 2-3 ("CL = theta1 for AGE < P1"),
+  of Figure 2 and of the Results and Discussion text (clearance flat up to 58
+  years and declining after). The Discussion's own typical clearances (6.0
+  L/h at 84.4 kg / 52 years; 5.2 L/h at 65 kg / 55-56 years) are reproduced
+  only when the constant arm (theta4 x 52 = theta4 x (110 - 58)) applies
+  below 58 years, as the check above shows. The model therefore uses
+  `110 - max(AGE, 58)`, i.e. AGEC = 1 for age under 58 years.
+- **Between-subject variances.** Table III lists the omega rows as variances
+  (0.211 CL, 0.0642 V, 3.27 Ka); these are used. Table II prints the CL and V
+  values as 46.6% and 25.9% CV, slightly above sqrt(omega^2) (45.9% and
+  25.3%); the Table III variances are the tabulated final estimates. Ka IIV
+  appears only in Table III and is included.
+- **Residual error.** Table II gives 'Residual variability (CV%)' as 8.14% in
+  a row labelled sigma^2. It is read as a CV (proportional SD 0.0814),
+  consistent with the table heading and the CV% convention of the omega
+  rows. The observed-vs-individual-predicted panel of Figure 3, whose
+  high-concentration points lie within about 10% of the identity line, fits a
+  CV of 8% better than the 28.5% that reading 0.0814 as a variance would
+  imply. The error model is not named; a proportional error matches a
+  residual reported as a CV.
+- **Breakpoint fixed.** The 58-year breakpoint was estimated in a separate
+  breakpoint analysis of clearance against age and carried into the final
+  model as a fixed indicator; it is fixed here.
+- **Bioavailability.** Fixed to 1 in the paper; no lag time.
+- **Virtual cohort.** Age and weight are independent truncated normal draws
+  from the Table I summary statistics (for the non-Japanese arms, the
+  patient-weighted means of studies 1-4 with SDs of 17.6 years and 22.5 kg,
+  within the per-study ranges of 15.5-18.9 years and 20.6-26.1 kg); IV doses use a 1-hour infusion (at
+  least 1 hour in 81% of patients, per the Discussion). All arms use 600 mg;
+  some non-Japanese patients received 625 mg.
+- **Errata search.** No correction notice for this article was found
+  (search of 2026-12-19).

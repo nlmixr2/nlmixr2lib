@@ -1,0 +1,30 @@
+names:
+- THERAPEUTIC_HYPOTHERMIA
+type: binary
+scope: general
+units: (binary)
+description: 'Binary subject-level indicator that the neonate was treated with therapeutic
+  whole-body hypothermia (cooling to a core temperature of about 33.5 degC for 72
+  h) for hypoxic-ischaemic encephalopathy after perinatal asphyxia; `1` = cooled,
+  `0` = not cooled. Time-fixed per subject: a cooled neonate carries 1 on every record,
+  before, during and after the cooling window. Because cooling is given only to neonates
+  with moderate-to-severe encephalopathy, the effect usually also carries the difference
+  in asphyxia severity.'
+reference_category: 0 (not cooled). Effect form in Deferm 2021 is a multiplicative
+  factor on clearance, `CL = CL_ref * e_therapeutic_hypothermia_cl^THERAPEUTIC_HYPOTHERMIA`
+  with `e_therapeutic_hypothermia_cl = 0.399` (Equation 1 coding `CL_noTH * (1 - TH)
+  + CL_TH * TH`).
+source_aliases:
+- alias: TH
+  note: '`TH` -- Deferm 2021 dataset covariate for therapeutic hypothermia; same coding,
+    no value transformation.'
+  from: bullet
+example_models: Deferm_2021_mannitol.R
+notes: Distinct from `BODYTEMP` (a continuous, usually time-varying temperature),
+  from `ASPHYXIA` (a 5-minute Apgar criterion), and from a time-varying cooling on/off
+  phase indicator such as the `COOLING` column Bijleveld 2016 screened (`Bijleveld_2016_gentamicin.R`,
+  not retained). A paper whose indicator switches on and off with the cooling window
+  should register a separate time-varying canonical rather than reuse this subject-level
+  one.
+gloss: canonical for therapeutic whole-body hypothermia treatment indicator
+section: Pediatric / maturation

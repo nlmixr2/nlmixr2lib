@@ -1,0 +1,31 @@
+names:
+- AUC_TROFINETIDE
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Per-subject average of the daily trofinetide AUC over the 12 h twice-daily
+  dosing interval (AUC0-12) between consecutive efficacy visits, supplied as a time-varying
+  data column: each efficacy record carries the mean daily AUC0-12 since the previous
+  visit, predicted from the individual (empirical Bayes) parameters of the trofinetide
+  population PK model. Darwish 2024 used it as the exposure driver of the exposure-response
+  model of the Rett Syndrome Behaviour Questionnaire (RSBQ) total score. Whole-blood
+  trofinetide. Set to 0 for placebo.'
+source_aliases:
+- alias: AVGAUCT
+  note: '`AVGAUCT`, `trofinetide average AUC0-12`, `average daily trofinetide AUC0-12
+    between visits` -- Darwish 2024 Table 2 and the definition below Eq. 2. No value
+    transformation.'
+  from: bullet
+example_models: Darwish_2024_trofinetide_rsbq.R
+notes: 'Reference: enters the slope for time LINEARLY and UNCENTRED (`slope_drug *
+  AUC_TROFINETIDE`), so 0 is placebo. The LAVENDER target steady-state range was 800-1200
+  ug*h/mL (Darwish 2024 Results and Figure 1); the RSBQ analysis range ran to about
+  1600 ug*h/mL (Figure 1b). Specific scope; trofinetide-specific. Follows the `AUC_<DRUG>`
+  sibling family. The visit-interval averaging is part of the definition: a value
+  computed from a single steady-state dosing interval coincides with it only when
+  dosing was uninterrupted and at steady state over the whole interval. The companion
+  Cmax-driven models of the same paper use the generic `CMAX` column, averaged the
+  same way.'
+gloss: canonical for trofinetide AUC over the 12 h dosing interval, averaged daily
+  between efficacy visits
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

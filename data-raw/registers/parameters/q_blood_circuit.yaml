@@ -1,0 +1,20 @@
+names:
+- q_blood_circuit
+type: paper-named-param
+role: Blood flow rate drawn from the patient (or the ex vivo reservoir) through the
+  circuit. Splits on the systemic haematocrit into the red-cell and plasma delivery
+  fluxes.
+source_aliases:
+- alias: Q_BFR
+  note: '`Q_BFR`, `BFR`, `blood flow rate`'
+  from: header
+- alias: BFR
+  note: '`Q_BFR`, `BFR`, `blood flow rate`'
+  from: header
+example_models:
+- McKnite_2026_midazolam_crrt.R
+- Gebreyesus_2024_cefazolin.R
+notes: Papers print this in mL/min while every other circuit flow is printed in mL/h;
+  convert both to the model's `units$time` and say so in the parameter comment.
+gloss: canonical extracorporeal circuit blood flow rate
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

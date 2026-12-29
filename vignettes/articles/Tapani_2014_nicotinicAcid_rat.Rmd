@@ -158,7 +158,15 @@ make_events <- function(n, dose, dur, route = "iv", times = obs_times,
 }
 
 solve_typical <- function(mod, ev) {
-  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev))
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev))
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(s$Cc)),
+    all(is.finite(s$NEFA))
+  )
+  s
 }
 ```
 
@@ -409,6 +417,22 @@ sim7 <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   as.data.frame(rxode2::rxSolve(mod_pd, ev7, keep = c("dose")))
 )
+# Simulated columns used below are finite. Animals the solver gives up on are
+# NA in every row by design (counted and asserted below), so the check covers
+# every other animal.
+all_na7 <- tapply(is.na(sim7$NEFA), sim7$id, all)
+sim7_solved <- sim7[!sim7$id %in% names(all_na7)[all_na7], ]
+stopifnot(
+  all(is.finite(sim7_solved$NEFA)),
+  all(is.finite(sim7_solved$kin)),
+  all(is.finite(sim7_solved$rbase)),
+  all(is.finite(sim7_solved$Cp0)),
+  all(is.finite(sim7_solved$kout)),
+  all(is.finite(sim7_solved$kcap)),
+  all(is.finite(sim7_solved$pmod)),
+  all(is.finite(sim7_solved$ic50)),
+  all(is.finite(sim7_solved$gam))
+)
 per_id <- sim7 |>
   group_by(id, dose, DIS_OBESE) |>
   summarise(
@@ -504,9 +528,10 @@ ev_pk <- dplyr::bind_rows(lapply(seq_len(nrow(pk_arms)), function(i) {
   ) |> mutate(treatment = paste(ifelse(pk_arms$DIS_OBESE[i] == 1, "obese", "normal"), pk_arms$regimen[i], sep = ", "))
 }))
 sim_pk <- as.data.frame(rxode2::rxSolve(mod_joint, ev_pk, keep = c("treatment")))
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(sim_pk$Cc)))
 
 conc_df <- sim_pk |>
-  filter(!is.na(Cc)) |>
   select(id, time, Cc, treatment)
 dose_df <- ev_pk |>
   filter(evid == 1) |>

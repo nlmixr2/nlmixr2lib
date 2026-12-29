@@ -1,0 +1,44 @@
+names:
+- DIS_MALARIA_ACUTE
+type: binary
+scope: general
+units: (binary)
+description: '1 = the record falls in the acute symptomatic phase of a *Plasmodium*
+  malaria episode; 0 = convalescent or healthy. **Time-varying WITHIN subject**, which
+  is what separates this canonical from every other `DIS_` sibling: it marks a *phase
+  of an episode*, not membership of a disease cohort. In the founding design each
+  patient contributes acute records on treatment days 1-2 and convalescent records
+  on day 7 of the same admission, and then a further set of healthy records months
+  later, so one subject carries both values of the indicator at both visits. Record
+  per model where the acute/convalescent boundary falls, because it is set by the
+  treatment schedule and the parasite-clearance time rather than by a laboratory threshold.'
+reference_category: 0 (convalescent or healthy; the complement is defined per-model
+  -- in Kloprogge 2015 it pools day-7 convalescent records from the malaria admission
+  with every record from the post-partum healthy-volunteer visit).
+example_models:
+- Kloprogge_2015_artesunate.R
+- Chan_2023_amodiaquine_hr.R
+notes: 'Registered in the `DIS_<condition>` family alongside the acute-state siblings
+  `DIS_ARF`, `DIS_CRITILL`, `DIS_ARDS` and `DIS_SEPSIS`. The `_ACUTE` suffix is load-bearing
+  and must not be dropped: a bare `DIS_MALARIA` would read as "has malaria", which
+  is *false* for the day-7 convalescent records that carry 0 here even though those
+  patients are mid-treatment for a confirmed infection. Encoding the phase rather
+  than the diagnosis is what lets a within-subject design dissect the disease effect
+  from a second, subject-level effect (`PREG` in the founding model); a cohort-membership
+  encoding would confound the two, because every acute record in Kloprogge 2015 also
+  happens to be a pregnant record. Distinct from `PARA` and `LNPC` (asexual parasite
+  count per microlitre, raw and log-transformed), which quantify parasite burden continuously
+  *within* an infected cohort and would be the right columns for a paper that grades
+  severity rather than dichotomising phase; and from `BODYTEMP`, the continuous vital
+  sign that several Mahidol-Oxford malaria models (`Kloprogge_2013_lumefantrine.R`,
+  `Kloprogge_2014_quinine.R`) use as their febrile-state covariate instead. Kloprogge
+  2015 tested two richer disease descriptors -- a mildly/moderately-unwell dichotomy
+  from raised creatinine, blood urea nitrogen or liver function tests (or fever >
+  37.5 degC with tachycardia > 100 beats/min), and a count of fulfilled severity criteria
+  -- and retained neither, so the plain binary is the published form. Scope: general
+  since Chan 2023 is the second paper carrying an acute-versus-convalescent malaria
+  phase indicator with the same semantics; the acute/convalescent boundary remains
+  design-defined and is recorded per model.'
+gloss: canonical for acute-phase (vs convalescent / healthy) Plasmodium malaria episode
+  indicator
+section: Disease state (cross-population indicators)

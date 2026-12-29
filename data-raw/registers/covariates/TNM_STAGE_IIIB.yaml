@@ -1,0 +1,21 @@
+names:
+- TNM_STAGE_IIIB
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of AJCC/UICC TNM stage group IIIB at baseline, 1 = stage
+  IIIB, 0 = otherwise (in the founding cohort, stage IV). Time-fixed.
+reference_category: 0 (in Nassar 2023, stage IV; the per-model notes state the reference
+  stage).
+example_models: Nassar_2023_paclitaxel_crp.R
+notes: 'Staging covariates carry the prefix of their staging system (`TNM_`, `ISS_II`
+  / `ISS_III` for myeloma, `ANN_ARBOR_LT4` for lymphoma, `KDIGO_AKI_1` for acute kidney
+  injury). The prefix is load-bearing here: ''stage IIIB'' also exists in FIGO gynaecological
+  staging with a different meaning, so a bare `STAGE_IIIB` or `CANCER_STAGE_IIIB`
+  would be ambiguous. Add sibling `TNM_STAGE_<stage>` indicators (Roman numeral plus
+  letter, as printed) when a model estimates a separate value for another stage group,
+  keeping the reference stage in the per-model notes. The TNM edition (AJCC 7th /
+  8th) belongs in the per-model notes, since stage-group boundaries moved between
+  editions.'
+gloss: canonical for AJCC/UICC TNM stage group IIIB indicator
+section: Oncology

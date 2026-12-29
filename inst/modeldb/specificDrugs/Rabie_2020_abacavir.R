@@ -156,7 +156,7 @@ Rabie_2020_abacavir <- function() {
     label("First-order absorption rate constant from depot to central (1/h)") # Table 2 Absorption rate constant ka 2.22 (1.82-2.80) 1/h
     lmtt <- log(3.60 / 60)
     label("Mean transit time of the absorption transit chain (h)") # Table 2 Absorption mean transit time 3.60 (2.64-6.54) min; /60 to h
-    lnn <- log(1.03)
+    lntr <- log(1.03)
     label("Number of absorption transit compartments (unitless)") # Table 2 No. of transit compartments 1.03 (0.901-1.20)
     lfdepot <- fixed(log(1))
     label("Oral bioavailability on standard LPV/r 4:1 (fraction)") # Table 2 Bioavailability '1 (fixed)'
@@ -171,7 +171,7 @@ Rabie_2020_abacavir <- function() {
     label("Allometric exponent of body weight on Vc and Vp (unitless)") # Methods, Statistical analysis (i)
 
     # Maturation of CL on postmenstrual age (Rabie 2020 Eq. 1)
-    ltm50_cl <- log(10.7)
+    ltmat50 <- log(10.7)
     label("Postmenstrual age at 50% maturation of CL (month)") # Table 2 PMAGE50 10.7 (10.5-11.0) months from conception
     lhill_cl <- log(4.35)
     label("Hill coefficient of the CL maturation function (unitless)") # Table 2 gamma 4.35 (3.23-5.50)
@@ -250,7 +250,7 @@ Rabie_2020_abacavir <- function() {
     # as printed: not normalised to a reference age, so lcl is the fully
     # mature value. Half maturation at 10.7 months PMA (about 1.7 months
     # postnatal); about 0.99 at 2 years postnatal.
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     fmat <- PAGE^hill_cl / (tm50_cl^hill_cl + PAGE^hill_cl)
 
@@ -261,7 +261,7 @@ Rabie_2020_abacavir <- function() {
     q <- exp(lq + etalq) * (WT / 9.4)^e_wt_cl_q
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot) *
       (1 + e_rif_lpvr4_fdepot * CONMED_RIF_LPVR4)
     tlag <- exp(ltlag + bvv_tlag)
@@ -273,7 +273,7 @@ Rabie_2020_abacavir <- function() {
     # 4. ODEs. Savic transit absorption: transit() supplies the analytical
     # gamma-shaped input of the most recent dose (podo(), tad()) scaled by
     # fdepot; f(depot) <- 0 stops the dose from also arriving as a bolus.
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central +
       k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

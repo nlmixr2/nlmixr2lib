@@ -735,7 +735,7 @@ knitr::kable(aadac_exposure, digits = 1)
   the paper never states how many pharmacokinetic occasions a patient
   contributed, and both trials describe a single sampling visit (RIFAQUIN during
   treatment month 4, Daily RPE at about month 1). The published variances are
-  therefore carried on `etalka`, `etalmtt` and `etalnn` as ordinary subject-level
+  therefore carried on `etalka`, `etalmtt` and `etalntr` as ordinary subject-level
   random effects, which reproduces the published magnitudes exactly for the
   one-occasion simulations used here. A user simulating more than one occasion
   per subject must redraw those three etas per occasion while holding `etalcl`

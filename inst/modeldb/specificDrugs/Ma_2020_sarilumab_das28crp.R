@@ -119,7 +119,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     lemax  <- 0.237;      label("Logit-transformed maximum drug effect on kin (unitless)") # Ma 2020 Table 3, Log(emax) row; emax = 1/(1+exp(-lemax)) = 0.559, matching the paper's stated 55.9% maximum decrease
     lic50  <- log(2.32);  label("Sarilumab concentration at 50% of emax (mg/L)")          # Ma 2020 Table 3, ic50 row (2.32 mg/L)
     lkout  <- log(0.0264);label("First-order loss rate constant kout (1/day)")            # Ma 2020 Table 3, kout row (0.0264 day^-1)
-    lPLB   <- log(0.991); label("Placebo/background DMARD effect, in sarilumab concentration units (mg/L)") # Ma 2020 Table 3, PLB row (0.991 mg/L)
+    lplb   <- log(0.991); label("Placebo/background DMARD effect, in sarilumab concentration units (mg/L)") # Ma 2020 Table 3, PLB row (0.991 mg/L)
     gamma  <- fixed(1);   label("Hill coefficient for the sigmoidal drug effect (unitless)") # Ma 2020 Table 3, gamma row (1 fixed)
 
     # Continuous-covariate exponents on BASE (power form; paper narrative describes
@@ -159,7 +159,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     etalemax ~ log(1 + 0.712^2)  # Ma 2020 Table 3: Log(emax) IIV 71.2% CV
     etalic50 ~ 1.252     # Ma 2020 Table 3: ic50 IIV 158% CV
     etalkout ~ log(1 + 0.842^2)  # Ma 2020 Table 3: kout IIV 84.2% CV
-    etalPLB  ~ 0.7431    # Ma 2020 Table 3: PLB IIV 105% CV
+    etalplb  ~ 0.7431    # Ma 2020 Table 3: PLB IIV 105% CV
 
     # --------------------------------------------------------------------------
     # Residual errors.
@@ -199,7 +199,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     emax    <- expit(lemax_i)
     ic50    <- exp(lic50 + etalic50)
     kout    <- exp(lkout + etalkout) * e_pricort_kout^PRICORT
-    PLB     <- exp(lPLB  + etalPLB)
+    PLB     <- exp(lplb  + etalplb)
     kin     <- kout * rbase
 
     # ------------------------------------------------------------------

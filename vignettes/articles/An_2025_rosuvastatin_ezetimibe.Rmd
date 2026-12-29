@@ -93,9 +93,9 @@ vector artwork, so they do not survive plain-text extraction of the PDF (even
 | `lkehc_ezetimibe` | 1.33 1/h, fixed | Table 2, ke,E ("Fix"); Results p. 4782, "fixed as the inverse of duration" |
 | `tmeal1`, `tmeal2`, `tmeal3` | 4, 10, 24 h, fixed | Methods p. 4778, "A standard meal was provided at 4, 10, and 24 h after the final dose"; Results p. 4783, "Three intermittent bile release periods (at 4, 10, and 24 h post-dose)" |
 | `dge` | 0.75 h, fixed | Results p. 4782, "the duration of bile release in each EHC cycle was set to 0.75 h" |
-| `lbase` | 92.2 mg/dL | Table 2, Baseline LDL (RSE 3.9%) |
+| `lrbase` | 92.2 mg/dL | Table 2, Baseline LDL (RSE 3.9%) |
 | `lkin` | 1.9 mg/dL/h | Table 2, kin (RSE 22.2%) |
-| `kout` | derived | Not tabulated; recovered as `kin / base` from the drug-free steady state of Equation 1 |
+| `kout` | derived | Not tabulated; recovered as `kin / rbase` from the drug-free steady state of Equation 1 |
 | `lic50_rosuvastatin` | 4.6 ng/mL | Table 2, IC50,R (RSE 7.8%) |
 | `lic50_ezetimibe` | 36.9 ng/mL | Table 2, IC50,E (RSE 11.8%) |
 | Imax, Hill coefficient | 1, fixed | Methods p. 4779 ("The model assumes Imax = 1 ... fixed rather than estimated"); Discussion p. 4784 ("Hill coefficient ... is simply fixed at 1") |
@@ -630,7 +630,7 @@ stopifnot(all(ehc_tab$ratio < 1), all(ehc_tab$ratio > 0.85))
   ezetimibe correlation block names `Vp,E` as a correlated random effect, which
   requires an `omega Vp,E` to exist.
 - **`kout` is derived, not published.** Table 2 reports the baseline and `kin`
-  but not `kout`. It is recovered per individual as `kin / base` from the
+  but not `kout`. It is recovered per individual as `kin / rbase` from the
   drug-free steady state of Equation 1, giving a typical `kout` of 0.0206 1/h
   (LDL-C turnover half-life 33.6 h), which is consistent with published LDL
   fractional catabolic rates.

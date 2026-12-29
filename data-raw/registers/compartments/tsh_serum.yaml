@@ -1,0 +1,18 @@
+names:
+- tsh_serum
+role: Circulating thyroid-stimulating hormone (thyrotropin, TSH) in serum, as an **amount**.
+  Zero-order production is up-regulated and first-order turnover is slowed when serum
+  T4 falls below its basal level; the resulting TSH concentration stimulates thyroidal
+  T4 synthesis. This state closes the HPT feedback loop.
+source_aliases:
+- alias: ATSH
+  note: '`ATSH` -- Decrane 2023 (paper p. 4).'
+  from: bullet
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+notes: Distinct from `tsh` should a future model carry TSH as a directly observed
+  concentration biomarker rather than an amount state; the `_serum` suffix marks the
+  HPT-axis amount-state family.
+gloss: canonical thyrotropin pool in serum
+section: Lab values and endogenous biomarker compartments

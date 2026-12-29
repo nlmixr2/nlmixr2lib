@@ -1,0 +1,26 @@
+names:
+- DOSE_NINTEDANIB_MG
+type: categorical
+scope: specific
+units: mg
+description: Nintedanib dose per administration, given twice daily (0 = placebo)
+reference_category: 0 (placebo)
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the dose-level arm of the Tang 2020 disease-progression models
+    (Supplementary Table S1: placebo, 50, 100 and 150 mg bid).'
+  from: bullet
+example_models:
+- Tang_2020_nintedanib_fvc.R
+- Tang_2020_nintedanib_fvcpp.R
+notes: 'Selects the annual rate of change: 0 -> slope_placebo, 50 -> slope_dose50mg,
+  100 -> slope_dose100mg, 150 -> slope_dose150mg (Table S1 rows ''Slope for placebo''
+  and ''Slope for nintedanib 50 / 100 / 150 mg bid''). ONLY these four values are
+  valid: any other value matches none of the indicator terms and gives a slope of
+  0 plus the subject''s eta. Table S1 does not say whether the analysis assigned the
+  randomised or the current dose; the column may be time-varying (INPULSIS allowed
+  a reduction from 150 to 100 mg for adverse events) because the state is integrated
+  as an ODE. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family.
+  The amount PER ADMINISTRATION, not per day: 150 mg twice daily is 150, not 300.'
+gloss: canonical for nintedanib dose per administration
+section: Inflammation markers

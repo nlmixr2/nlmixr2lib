@@ -1,0 +1,31 @@
+names:
+- DIS_GA_UNILATERAL
+type: binary
+scope: general
+units: (binary)
+description: 1 = unilateral geographic atrophy at baseline (GA present in the randomised
+  study eye only); 0 = bilateral GA (GA present in both eyes at baseline). Time-fixed
+  per subject. Bilateral GA is an established indicator of accelerated atrophy (Desai
+  2022 Eye), so the unilateral stratum is the slower-progressing group.
+reference_category: '0 (bilateral GA -- the majority stratum). Reference values observed:
+  81% bilateral in the pooled FILLY + OAKS + DERBY pegcetacoplan population (Crass
+  2025 Table 1); 19% unilateral.'
+source_aliases:
+- alias: UNILATGA
+  note: '`UNILATGA` -- Crass 2025 Data S1 equation notation for the indicator entering
+    `INIT_i,study` (theta_11) and `SLOPE_i,study` (theta_12).'
+  from: bullet
+example_models:
+- Crass_2025_pegcetacoplan_ga_progression.R
+- Crass_2025_pegcetacoplan_ga_doseresponse.R
+- Crass_2025_pegcetacoplan_ga_exposureresponse.R
+notes: General scope -- laterality of GA is a routinely collected baseline characteristic
+  in every GA natural-history and interventional trial, so future ophthalmology extractions
+  should reuse this column. Because a subject with unilateral GA has no atrophic fellow
+  eye, joint study-eye / fellow-eye models drop the fellow-eye records for that subject
+  (Crass 2025 excluded fellow-eye observations for patients with unilateral GA at
+  baseline who converted to bilateral disease during the study). The covariate-effect
+  parameter form is `e_unilat_<param>` (drops the `DIS_GA_` prefix per the existing
+  `DIS_CANCER -> e_cancer_<param>` precedent).
+gloss: canonical for unilateral vs bilateral geographic atrophy indicator
+section: 'Ophthalmology: geographic atrophy lesion characteristics'

@@ -1,0 +1,18 @@
+names:
+- prob_teae_interest
+role: Probability (0..1) that a subject experiences a drug-related treatment-emergent
+  adverse event (TEAE) "of interest", defined by the source as any event in the MedDRA
+  eye disorders or nervous system disorders system organ classes judged drug-related
+  by the investigator, at any point during a study. A per-subject binary outcome modelled
+  by logistic regression on drug exposure.
+example_models: Assmus_2022_emodepside_teae_interest.R
+notes: A probability output in `[0, 1]`. The "of interest" set is paper-specific (the
+  two system organ classes that exceeded placebo frequency for emodepside), so reuse
+  this name only for the same union definition. It is the union of `prob_eye_disorder`
+  and `prob_nervous_system_disorder`, which the founding paper modelled separately
+  on the same subjects; 11 of its 27 cases had both, so the three are not competing
+  risks. Distinct from `prob_teae_drug_related` (any drug-related TEAE of any system
+  organ class). The founding model exposes it with a small placeholder additive residual;
+  the source likelihood is Bernoulli.
+gloss: canonical drug-related eye-or-nervous-system TEAE probability output
+section: Paper-specific PD-endpoint output states

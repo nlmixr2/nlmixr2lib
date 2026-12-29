@@ -1,0 +1,29 @@
+names:
+- SARS_SEROPOS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = SARS-CoV-2 spike or nucleocapsid antibody positive at baseline (prior
+  infection or prior vaccination), 0 = seronegative or other / unknown.
+reference_category: 0 (seronegative; "Other" / unknown serostatus is typically pooled
+  into the reference per the source paper's analysis plan).
+source_aliases:
+- alias: SERPOS
+  note: '`SERPOS` -- used in `Lin_2024_casirivimab.R`.'
+  from: bullet
+- alias: isConvalesced
+  note: '`isConvalesced` / `C` (convalesced = history of COVID-19 infection before
+    the first vaccine dose) -- de Pillis 2025 data column and Eqs. 4 and 8.'
+  from: bullet
+example_models:
+- Lin_2024_casirivimab.R
+- dePillis_2025_covid19Vaccine.R
+- dePillis_2025_covid19Vaccine_lme.R
+notes: SARS-CoV-2-specific. The exact assay (anti-spike vs anti-nucleocapsid; vendor)
+  varies by study; document per-model in `covariateData[[SARS_SEROPOS]]$notes`. In
+  de Pillis 2025 the indicator is convalesced status from the subject's COVID-19 history
+  rather than an assay result; because all subjects were vaccine-naive at baseline
+  and nucleocapsid-seropositive subjects without a known infection were excluded,
+  1 there means seropositive from prior infection and 0 means nucleocapsid-seronegative.
+gloss: canonical for SARS-CoV-2 baseline serostatus positive
+section: Infectious disease

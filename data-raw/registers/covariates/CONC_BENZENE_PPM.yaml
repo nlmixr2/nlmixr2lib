@@ -1,0 +1,31 @@
+names:
+- CONC_BENZENE_PPM
+type: continuous
+scope: specific
+units: ppm
+description: Full-shift personal benzene air concentration (ppm, parts per million
+  by volume) matched to a post-shift urine sample, supplied as an exogenous per-record
+  covariate that is the exposure (x) axis of a static Michaelis-Menten-like exposure-response
+  model of the sum of urinary benzene metabolites. An inhalation environmental/occupational
+  exposure concentration, not an in-vitro medium concentration and not a state-derived
+  plasma concentration (`Cc`); the model has no PK and no time dynamics.
+example_models:
+- Rappaport_2009_benzene_onepathway.R
+- Rappaport_2009_benzene_twopathway.R
+notes: 'Reference: enters the saturable term(s) `emax * CONC_BENZENE_PPM / (ec50 +
+  CONC_BENZENE_PPM)` (one per metabolic pathway); set to 0 for the no-exposure condition,
+  which collapses the model to the background metabolite level `rbase`. Reference
+  values observed: Rappaport 2009 estimated exposures span 1.5e-4 to 299 ppm (median
+  0.644 ppm; 10th-90th percentile 0.002-8.97 ppm) across 263 nonsmoking female workers.
+  Specific scope because the value is bound to benzene and to this inhalation exposure-response
+  design. Member of the applied-concentration `CONC_<analyte>_<units>` family (siblings
+  `CONC_AGONIST_M`, `CONC_BAI_UM`, `CONC_OXA_UM`, `CONC_RIFAMPICIN_MGL`), role-named
+  after the `CONC_AGONIST_M` precedent as the dose-response x-axis of a static model.
+  The unit token `PPM` is load-bearing: it is an air volume fraction, not the mass-per-volume
+  (`_MGL`) or molar (`_UM`, `_M`) concentration of the in-vitro siblings, and the
+  two must never be pooled or compared numerically. Distinct from the `CP_<drug>`
+  plasma-PD-driver family (an in-vivo plasma concentration) and from `Cc` (a state-derived
+  plasma concentration).'
+gloss: canonical for full-shift benzene air concentration driving a static urinary-metabolite
+  exposure-response model
+section: Drug exposure metrics

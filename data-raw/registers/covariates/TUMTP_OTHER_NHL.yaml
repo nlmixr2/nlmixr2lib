@@ -1,0 +1,25 @@
+names:
+- TUMTP_OTHER_NHL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = a non-follicular-lymphoma (non-FL) non-diffuse-large-B-cell-lymphoma
+  (non-DLBCL) NHL histology (e.g., mantle cell lymphoma, marginal-zone lymphoma, small-lymphocytic
+  lymphoma, transformed FL, chronic lymphocytic leukemia, T-cell NHL, etc., pooled
+  together in the paper's residual histology category), 0 = FL or DLBCL or any non-NHL
+  tumor. Time-fixed per subject.
+reference_category: 0 (FL or DLBCL or any non-NHL tumor; in Lu 2017 the implicit reference
+  is FL when paired with `TUMTP_DLBCL = 0`).
+example_models:
+- Lu_2017_polatuzumab_neuropathy.R
+- Li_2025_mosunetuzumab_crs_cov.R
+- BravoPadros_2026_odronextamab.R
+notes: 'Captures the residual NHL-histology bucket in papers that decompose tumor
+  histology into a three-level categorical (FL reference, DLBCL, otherNonFL). Distinct
+  from `TUMTP_BCL` (Gibiansky 2014 four-level B-cell-lymphoma decomposition: CLL,
+  BCL, DLBCL, MCL -- where BCL is the indolent-B-cell-lymphoma residual including
+  FL). When a future paper retains a different pool of non-FL non-DLBCL histologies,
+  document the per-paper histology composition in `covariateData[[TUMTP_OTHER_NHL]]$notes`
+  rather than overloading the canonical.'
+gloss: canonical for 'other non-FL non-DLBCL NHL' tumor-histology indicator
+section: Oncology

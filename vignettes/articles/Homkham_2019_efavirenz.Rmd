@@ -69,11 +69,11 @@ collects them.
 | `lbeta` (beta) | 6.7e-6 mL/copy/month | Table 2 |
 | `ldelta` (delta) | 15.2 /month, fixed | Table 2; Results (Perelson 1996) |
 | `lp` (p) | 6.5e4 (copies/mL)/(cells/mm3)/month | Table 2 |
-| `lc` (c) | 3.3 /month | Table 2 |
+| `lkel_virus` (c) | 3.3 /month | Table 2 |
 | `imax` | 1, fixed | Table 2; Results |
 | `lic50` | 0.1 mg/L | Table 2 |
 | `etalkin`, `etalkout` | SD 0.6, 0.6; correlation 0.6 | Table 2 |
-| `etalbeta`, `etalp`, `etalc`, `etalic50` | SD 1.0, 0.4, 0.5, 2.1 | Table 2 |
+| `etalbeta`, `etalp`, `etalkel_virus`, `etalic50` | SD 1.0, 0.4, 0.5, 2.1 | Table 2 |
 | `addSd_log10_viral_load` | 0.7 log10 copies/mL | Table 2 |
 | `addSd_target` | 176 cells/mm3 | Table 2 |
 

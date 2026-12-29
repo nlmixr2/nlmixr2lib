@@ -1,0 +1,20 @@
+names:
+- depot_sc
+role: Subcutaneous depot used in parallel-route models where a bare `depot` would
+  be ambiguous because a second dosing route is modelled explicitly. Pairs with the
+  absorption rate constant `lka_sc` / `ka_sc`, which is already in use across the
+  library.
+source_aliases:
+- alias: A2
+  note: '`A2` -- Fan 2025 notation for the SC amount in eq 2.'
+  from: bullet
+example_models:
+- Fan_2025_nb457trimer_mouse.R
+- Fan_2025_ibalizumab_mouse.R
+- Fan_2025_nb457trimer_human.R
+- Fan_2025_ibalizumab_human.R
+- Lindemalm_2005_cladribine.R
+notes: A single-route subcutaneous model should keep the bare canonical `depot`; use
+  `depot_sc` only when the model carries a second, explicitly named dosing route.
+gloss: canonical subcutaneous depot
+section: Depot dosing-route compartments

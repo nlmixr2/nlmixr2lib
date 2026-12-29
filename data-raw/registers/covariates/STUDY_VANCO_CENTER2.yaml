@@ -1,0 +1,25 @@
+names:
+- STUDY_VANCO_CENTER2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled at the second of the two study centers pooled in
+  the Shen 2024 Southern Chinese pediatric vancomycin analysis (Table 1 column N2,
+  n = 176 patients / 249 concentrations); 0 = subject enrolled at the first center
+  (Table 1 column N1, n = 210 patients / 272 concentrations). Selects between the
+  two additive residual-error magnitudes the paper estimated per center.
+reference_category: 0 (center N1).
+example_models: Shen_2024_vancomycin.R
+notes: 'Specific scope; tied to the two-hospital Shen 2024 vancomycin cohort. Member
+  of the auto-approved `STUDY_<id>` family, and the first member keyed on a recruiting
+  *center* rather than on a trial phase or protocol number -- the `STUDY_<DRUG>_PHASE<N>`
+  naming of `STUDY_POSA_PHASE3` / `STUDY_NIPOCALIMAB_PHASE1` / `STUDY_SULDUR_PHASE2`
+  does not apply because both Shen 2024 centers contributed the same kind of routine-TDM
+  observations under one protocol. Subject-level (time-fixed). Distinct from the model''s
+  age strata: center N1 has median age 0.95 y and N2 median 4.32 y, but both centers
+  contribute patients on both sides of the 2-year clearance cutoff, so this indicator
+  must not be conflated with the `AGE <= 2` stratum switch. A future multi-center
+  analysis of a different drug should register its own `STUDY_<drug>_CENTER<N>` sibling
+  rather than reuse this entry, because the center numbering is source-table-specific.'
+gloss: canonical for Shen 2024 vancomycin second-study-center indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,482 @@
+---
+title: "Rifampicin in serum and CSF (Mezochow 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin in serum and CSF (Mezochow 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mezochow_2019_rifampicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Mezochow_2019_rifampicin"))$description`
+* Article: <https://doi.org/10.1016/j.ijid.2019.04.026> (open access as
+  NIHMS1531901 / PMC6666413). No supplement was published.
+
+Mezochow et al. joined a partitioned CSF effect compartment to the
+semi-mechanistic serum rifampicin model of Chirehwa et al. (2016): oral drug is
+absorbed into a liver compartment, where it undergoes first-pass extraction by
+a well-stirred liver whose intrinsic clearance saturates with the liver
+concentration and is autoinduced over the first weeks of treatment. The CSF
+concentration follows the serum concentration with rate constant Ke0 and
+equilibrates to a fraction PC of it. The serum volume, the two maximum
+intrinsic clearances, Ke0 and PC were estimated from digitised serum and CSF
+data of 10 patients with tuberculous meningitis (D'Oliveira 1972); every other
+serum parameter was fixed at the Chirehwa values. The paper used the model to
+compute CSF AUC0-24/MIC target attainment under WHO weight-band dosing (about
+10 mg/kg) and doubled bands (about 20 mg/kg).
+
+```{r load_model}
+mod <- rxode2::rxode(readModelDb("Mezochow_2019_rifampicin"))
+mod_typical <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+The estimation data were 80 serum and 80 CSF concentrations from 10 adults
+with tuberculous meningitis given oral rifampicin 300 mg every 12 h and sampled
+over the first 3 days of treatment (D'Oliveira 1972), digitised from the
+published figures. Age, sex and weight of this cohort are not reported; the
+model is referenced to a 55 kg adult, and the paper's Monte Carlo simulations
+drew body weight from a normal distribution with mean 55 kg and SD 8 kg
+(Methods). External validation used an Indonesian cohort (Dian et al. 2018; 60
+adults on 10, 20 or 30 mg/kg oral), a Thai cohort (Kaojarern et al. 1991; 8
+patients on 600 mg oral) and 7 patients with intraventricular shunts given
+600 mg intravenously (Nau et al. 1992).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: gut -> liver -> central, recirculation with QH, CSF link | -- | Figure 1 |
+| `CLH = QH * EH`; `EH = CLint * fu / (CLint * fu + QH)` | -- | Methods equations 1-2 |
+| `CLint = CLint,max * Km / (CH + Km)` | -- | Methods equation 3 |
+| `CLint,max(t) = CLint,max0 + (CLint,maxss - CLint,max0) * (1 - exp(-ln2 / t1/2 * t))` | -- | Methods equation 4 |
+| `dCCSF/dt = Ke0 * (PC * Cserum - CCSF)` | -- | Methods equation 5 |
+| `lvc` (V) | 51.1 L | Table 2, footnotes a, c |
+| `lclint_max` (CLint,max0) | 53.9 L/h | Table 2, footnotes b, c |
+| `lclint_max_exp_inf` (CLint,maxss) | 149.5 L/h | Table 2, footnotes b, c |
+| `lqh` (QH) | 50 L/h, fixed | Table 2, footnote b |
+| `lvh` (VH) | 1 L, fixed | Table 2, footnote a |
+| `lka` (Ka) | 1.15 1/h, fixed | Table 2 |
+| `lfdepot` (F) | 100%, fixed | Table 2 |
+| `fu` | 0.2, fixed | Table 2 |
+| `lclint_max_exp_thalf` (t1/2 of induction) | 4.5 days = 108 h, fixed | Table 2 |
+| `lkm` (Km) | 3.35 mg/L, fixed | Table 2 |
+| `lke0` (Ke0) | 0.081 1/h | Table 2, footnote c |
+| `lppc` (PC) | 0.18 | Table 2, footnote c |
+| `e_wt_vc`, `e_wt_vh` | 1, fixed | Table 2, footnote a |
+| `e_wt_clint_max`, `e_wt_qh` | 0.75, fixed | Table 2, footnote b |
+| `addSd` (serum) | 0.2 mg/L | Table 2 |
+| `propSd` (serum) | 0.5 | Table 2 |
+| `propSd_Ccsf` (CSF) | 0.5 | Table 2 |
+| `etalclint_max` | 20% CV, fixed | Table 2; Methods 'reasonable levels were set' |
+| `etalvc` | 20% CV, fixed | Table 2; Methods |
+| `etalppc` | 30% CV, fixed | Table 2; Methods |
+
+# Structural checks
+
+Two closed-form properties of the published structure are checked on the
+typical-value model before any comparison with the paper.
+
+**Oral AUC of a non-saturating dose.** For a well-stirred liver fed by the gut,
+the oral AUC of a dose far below Km is `F * Dose / (CLint,max * fu)`,
+independent of QH and V. Given at day 60, when autoinduction is complete, a
+1 mg dose must give `1 / (149.5 * 0.2) = 0.03344 mg*h/L`.
+
+**CSF-to-serum AUC ratio at steady state.** Over a dosing interval at periodic
+steady state the CSF equation integrates to `AUC_CSF = PC * AUC_serum`, so the
+ratio must equal PC = 0.18.
+
+```{r structural_checks}
+grid_late <- seq(1440, 1440 + 300, by = 0.25)
+ev_small <- bind_rows(
+  data.frame(time = 1440, amt = 1, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  data.frame(time = grid_late, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  mutate(id = 1L, WT = 55)
+s_small <- as.data.frame(rxode2::rxSolve(mod_typical, ev_small, returnType = "data.frame"))
+auc_small <- sum(diff(s_small$time) * (head(s_small$Cc, -1) + tail(s_small$Cc, -1)) / 2)
+
+ev_ss <- bind_rows(
+  data.frame(time = 24 * (0:69), amt = 600, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  data.frame(time = seq(1632, 1656, by = 0.05), amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  mutate(id = 1L, WT = 55) |>
+  arrange(time, desc(evid))
+s_ss <- as.data.frame(rxode2::rxSolve(mod_typical, ev_ss, returnType = "data.frame"))
+trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+ratio_ss <- trap(s_ss$time, s_ss$Ccsf) / trap(s_ss$time, s_ss$Cc)
+
+data.frame(
+  check = c("Oral AUC of 1 mg at day 60 (mg*h/L)", "CSF/serum AUC ratio at steady state"),
+  expected = c(1 / (149.5 * 0.2), 0.18),
+  simulated = c(auc_small, ratio_ss)
+) |>
+  knitr::kable(digits = 5)
+
+stopifnot(
+  abs(auc_small / (1 / (149.5 * 0.2)) - 1) < 0.01,
+  abs(ratio_ss / 0.18 - 1) < 0.01
+)
+```
+
+# Virtual cohort
+
+Body weight is drawn from the paper's Monte Carlo distribution, normal with
+mean 55 kg and SD 8 kg. Cohorts are 200 subjects per arm (the paper used 1000).
+
+```{r cohort}
+rxode2::rxSetSeed(20190426)
+n_sub <- 200
+draw_wt <- function(n) rnorm(n, mean = 55, sd = 8)
+
+who_band <- function(wt) {
+  ifelse(wt < 41, 300, ifelse(wt < 56, 450, ifelse(wt < 71, 600, 750)))
+}
+
+# Event table: once-daily or q12h oral doses into `depot`, observations on the
+# `central` state (dvid = 1 selects the first endpoint; both Cc and Ccsf are
+# returned on every observation row).
+make_events <- function(ids, wt, amt, dose_times, obs_times, cmt_dose = "depot", rate = NA_real_) {
+  doses <- merge(
+    data.frame(id = ids, WT = wt, amt = amt),
+    data.frame(time = dose_times)
+  ) |>
+    mutate(evid = 1L, cmt = cmt_dose, dvid = NA_integer_, rate = rate)
+  obs <- merge(data.frame(id = ids, WT = wt), data.frame(time = obs_times)) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L, rate = NA_real_)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Figure 2: estimation cohort, 300 mg every 12 h
+
+```{r fig2_sim}
+wt2 <- draw_wt(n_sub)
+ev2 <- make_events(
+  ids = seq_len(n_sub), wt = wt2, amt = 300,
+  dose_times = 12 * (0:6), obs_times = seq(0, 78, by = 0.5)
+)
+sim2 <- as.data.frame(rxode2::rxSolve(mod, ev2, returnType = "data.frame"))
+
+# Model-predicted medians (dashed middle lines) read by the maintainers from
+# Figure 2a (serum) and 2b (CSF); approximate, +-0.1 mg/L serum and +-0.03 mg/L CSF.
+fig2_pub <- data.frame(
+  time = rep(c(2, 6, 24, 28, 50, 54, 72, 76), 2),
+  matrix = rep(c("Serum", "CSF"), each = 8),
+  median_pub = c(3.4, 2.7, 1.0, 3.5, 4.0, 2.7, 0.4, 2.3,
+                 0.05, 0.22, 0.42, 0.48, 0.48, 0.52, 0.38, 0.45)
+)
+```
+
+The `Cc` and `Ccsf` columns of an `rxSolve()` output are individual
+predictions without residual error; the paper's dashed lines are percentiles
+of predictions, so these are summarised directly.
+
+```{r fig2_pct}
+pct2 <- sim2 |>
+  transmute(id, time, Serum = Cc, CSF = Ccsf) |>
+  pivot_longer(c(Serum, CSF), names_to = "matrix", values_to = "conc") |>
+  group_by(matrix, time) |>
+  summarise(
+    p10 = quantile(conc, 0.1), p50 = median(conc), p90 = quantile(conc, 0.9),
+    .groups = "drop"
+  )
+
+ggplot(pct2, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "grey85") +
+  geom_line(aes(y = p50)) +
+  geom_point(data = fig2_pub, aes(y = median_pub), shape = 15, colour = "firebrick") +
+  facet_wrap(~matrix, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time (h)", y = "Rifampicin (mg/L)",
+    caption = "Replicates Figure 2 of Mezochow 2019. Line and band: simulated median and 10th-90th percentiles; squares: published predicted medians."
+  )
+```
+
+```{r fig2_table}
+fig2_cmp <- pct2 |>
+  inner_join(fig2_pub, by = c("matrix", "time")) |>
+  mutate(ratio = p50 / median_pub)
+fig2_cmp |>
+  select(matrix, time, median_pub, p50, ratio) |>
+  dplyr::rename(
+    "Matrix" = matrix, "Time (h)" = time,
+    "Published median (mg/L)" = median_pub, "Simulated median (mg/L)" = p50,
+    "Simulated / published" = ratio
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The simulated medians are higher than the published ones throughout, and the
+gap grows over the 3 days: the first-dose serum concentrations (2 and 6 h) are
+about 30% higher, the later serum peaks 60-110% higher and the troughs at 24
+and 72 h 2.5-4 times higher, where a difference in clearance has the most
+leverage. CSF medians are 20-80% higher. The shape of the CSF profile (a slow
+rise over the first day, then a plateau) is reproduced, but at about
+0.7-0.8 mg/L rather than the published 0.4-0.5 mg/L. The growing gap means the
+simulated drug accumulates more across doses than in the authors' simulation.
+See *Assumptions and deviations*.
+
+# Figure 4: 600 mg intravenous, patients with ventricular shunts
+
+```{r fig4}
+wt4 <- draw_wt(n_sub)
+ev4 <- make_events(
+  ids = seq_len(n_sub), wt = wt4, amt = 600, dose_times = 0,
+  obs_times = seq(0, 20, by = 0.25), cmt_dose = "central", rate = 1200
+)
+sim4 <- as.data.frame(rxode2::rxSolve(mod, ev4, returnType = "data.frame"))
+
+fig4_pub <- data.frame(
+  time = c(1, 2, 4, 6, 8, 10, 12, 16, 20),
+  median_pub = c(0.24, 0.31, 0.42, 0.50, 0.55, 0.59, 0.56, 0.53, 0.44)
+)
+pct4 <- sim4 |>
+  group_by(time) |>
+  summarise(p10 = quantile(Ccsf, 0.1), p50 = median(Ccsf), p90 = quantile(Ccsf, 0.9))
+
+ggplot(pct4, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "grey85") +
+  geom_line(aes(y = p50)) +
+  geom_point(data = fig4_pub, aes(y = median_pub), shape = 15, colour = "firebrick") +
+  labs(
+    x = "Time (h)", y = "CSF rifampicin (mg/L)",
+    caption = "Replicates Figure 4 of Mezochow 2019 (0.5 h infusion assumed). Squares: published predicted median."
+  )
+
+pct4 |>
+  inner_join(fig4_pub, by = "time") |>
+  mutate(ratio = p50 / median_pub) |>
+  select(time, median_pub, p50, ratio) |>
+  dplyr::rename(
+    "Time (h)" = time, "Published median (mg/L)" = median_pub,
+    "Simulated median (mg/L)" = p50, "Simulated / published" = ratio
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The simulated CSF median is lower than published over the first 2 h (half the
+published value at 1 h) and 20-80% higher from 4 h on, with no decline by 20 h
+where the published median has fallen by a quarter from its peak. That pattern
+fits a lower serum clearance in the packaged model than in the authors'
+simulation.
+
+# Monte Carlo simulation: WHO and intensified weight bands
+
+Oral rifampicin once daily for 10 days under the WHO weight bands (300 / 450 /
+600 / 750 mg) and the doubled bands of Table 1. Serum AUC0-6 on days 1 and 10
+and CSF AUC0-24 on day 1 are computed with PKNCA.
+
+```{r mc_sim}
+wt_mc <- draw_wt(n_sub)
+obs_mc <- sort(unique(c(seq(0, 24, by = 0.25), seq(216, 240, by = 0.25))))
+ev_mc <- bind_rows(
+  make_events(seq_len(n_sub), wt_mc, who_band(wt_mc), 24 * (0:9), obs_mc) |>
+    mutate(treatment = "WHO bands (~10 mg/kg)"),
+  make_events(n_sub + seq_len(n_sub), wt_mc, 2 * who_band(wt_mc), 24 * (0:9), obs_mc) |>
+    mutate(treatment = "Intensified bands (~20 mg/kg)")
+)
+sim_mc <- as.data.frame(rxode2::rxSolve(mod, ev_mc, returnType = "data.frame", keep = "treatment"))
+```
+
+```{r mc_pknca}
+conc_mc <- sim_mc |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, Ccsf, treatment)
+dose_mc <- ev_mc |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+serum_obj <- PKNCAdata(
+  PKNCAconc(conc_mc, Cc ~ time | treatment + id),
+  PKNCAdose(dose_mc, amt ~ time | treatment + id),
+  intervals = data.frame(start = c(0, 216), end = c(6, 222), auclast = TRUE)
+)
+serum_res <- as.data.frame(pk.nca(serum_obj))
+
+csf_obj <- PKNCAdata(
+  PKNCAconc(conc_mc, Ccsf ~ time | treatment + id),
+  PKNCAdose(dose_mc, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+)
+csf_res <- as.data.frame(pk.nca(csf_obj))
+
+auc06 <- serum_res |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(day = ifelse(start == 0, "day 1", "day 10"))
+
+auc06_summary <- auc06 |>
+  group_by(treatment, day) |>
+  summarise(
+    median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+    p95 = quantile(PPORRES, 0.95), pct_ge_70 = 100 * mean(PPORRES >= 70),
+    .groups = "drop"
+  )
+auc06_summary |>
+  dplyr::rename(
+    "Regimen" = treatment, "Day" = day, "Median AUC0-6 (mg*h/L)" = median,
+    "5th pct" = p05, "95th pct" = p95, "% with AUC0-6 >= 70" = pct_ge_70
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The paper reports median serum AUC0-6 of 36.2 mg\*h/L (90% interval
+21.4-54.8) and 2% attaining 70 mg\*h/L on day 1 under WHO bands, 76.7
+(45.2-116.9) and 59% under the intensified bands, and 64.9 (35.9-105.2) and 42%
+on day 10 of the intensified bands (Results).
+
+```{r mc_compare}
+sim_wide <- auc06_summary |>
+  mutate(group = paste(treatment, "-", day)) |>
+  select(group, auclast = median)
+ref_wide <- data.frame(
+  group = c(
+    "WHO bands (~10 mg/kg) - day 1",
+    "Intensified bands (~20 mg/kg) - day 1",
+    "Intensified bands (~20 mg/kg) - day 10"
+  ),
+  auclast = c(36.2, 76.7, 64.9)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_wide |> filter(group %in% ref_wide$group),
+  reference = ref_wide,
+  by = "group",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median serum AUC0-6: simulated vs Mezochow 2019 Results. * marks rows differing by >20%.")
+
+dose_ratio_sim <- with(auc06_summary, median[treatment == "Intensified bands (~20 mg/kg)" & day == "day 1"] /
+  median[treatment == "WHO bands (~10 mg/kg)" & day == "day 1"])
+dose_ratio_pub <- 76.7 / 36.2
+c(simulated = dose_ratio_sim, published = dose_ratio_pub)
+
+auc_num <- inner_join(ref_wide, sim_wide, by = "group", suffix = c("_pub", "_sim"))
+
+stopifnot(
+  # Doubling the dose more than doubles AUC0-6 through saturation of first-pass
+  # extraction; the published ratio is 2.12.
+  abs(dose_ratio_sim / dose_ratio_pub - 1) < 0.15,
+  # Simulated medians stay within a factor of 1.5 of the published ones.
+  nrow(auc_num) == 3L,
+  all(abs(log(auc_num$auclast_sim / auc_num$auclast_pub)) < log(1.5))
+)
+```
+
+The greater-than-proportional rise with dose is reproduced: the ratio of the
+day-1 medians, intensified over WHO bands, is about 2.1, as published (2.12).
+The day-1 medians are about 16% above the published values. The decline from
+day 1 to day 10 under the intensified bands is about 6% in the simulation
+against 15% published, so the day-10 median is about 29% high. The share of
+the intensified arm reaching 70 mg\*h/L (about 80% on day 1 and 70% on
+day 10) is well above the published 59% and 42%. The share of the WHO arm (0%
+against the published 2%) is close, because the whole simulated distribution
+lies below 70 mg\*h/L.
+
+# Figure 5: CSF target attainment by MIC
+
+The probability that the day-1 CSF AUC0-24 divided by the MIC reaches 30
+(primary target) or 297 (secondary target) at each MIC of Figure 5.
+
+```{r fig5}
+csf_auc <- csf_res |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, treatment, auc_csf = PPORRES)
+
+mics <- c(0.03125, 0.0625, 0.125, 0.25, 0.5)
+pta <- tidyr::crossing(csf_auc, mic = mics, target = c(30, 297)) |>
+  group_by(treatment, mic, target) |>
+  summarise(pta = mean(auc_csf / mic >= target), .groups = "drop")
+
+# Read by the maintainers from Figure 5a (target 30) and 5b (target 297).
+fig5_pub <- tidyr::crossing(
+  treatment = c("WHO bands (~10 mg/kg)", "Intensified bands (~20 mg/kg)"),
+  target = c(30, 297), mic = mics
+) |>
+  arrange(target, treatment, mic) |>
+  mutate(pta_pub = c(
+    1, 1, 1, 1, 0.90,      # target 30, intensified
+    1, 1, 1, 0.85, 0.245,  # target 30, WHO
+    1, 0.80, 0.23, 0.01, 0, # target 297, intensified
+    0.65, 0.125, 0, 0, 0    # target 297, WHO
+  ))
+
+ggplot(pta, aes(mic, pta, linetype = treatment)) +
+  geom_line() +
+  geom_point(data = fig5_pub, aes(y = pta_pub, shape = treatment), colour = "firebrick") +
+  facet_wrap(~ paste("AUC0-24/MIC >=", target), ncol = 1) +
+  labs(
+    x = "Rifampicin MIC (mg/L)", y = "Probability of CSF target attainment",
+    caption = "Replicates Figure 5 of Mezochow 2019. Lines: simulated; points: published."
+  )
+
+pta |>
+  inner_join(fig5_pub, by = c("treatment", "mic", "target")) |>
+  select(target, treatment, mic, pta_pub, pta) |>
+  dplyr::rename(
+    "AUC/MIC target" = target, "Regimen" = treatment, "MIC (mg/L)" = mic,
+    "Published" = pta_pub, "Simulated" = pta
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+At the MIC of 0.5 mg/L the paper reports 24-26% attainment of the primary
+target under WHO bands and 90-93% under the intensified bands; the simulation
+gives about 34% and 96%. The simulated probabilities are equal to or higher
+than the published ones at every MIC, by up to about 0.2, in keeping with the
+higher simulated CSF exposure. Every published zero and one is reproduced.
+
+# Assumptions and deviations
+
+* **Simulated exposure is higher than the paper's.** With the Table 2 values
+  and the printed equations, serum and CSF exposures run 10-35% above the
+  authors' simulated medians (AUC0-6, Figure 2 peaks, CSF), and the
+  serum troughs and the late CSF decline after an intravenous dose run higher
+  still. The model file reproduces the published equations and values exactly;
+  the parameters were not adjusted. Possible sources, none of which the paper
+  allows to be resolved: Phoenix-specific details of the authors'
+  implementation not described in the text (for example the time origin of
+  the autoinduction term or how the liver concentration enters the
+  Michaelis-Menten term), and rounding in Table 2. The upstream Chirehwa et
+  al. (2016) appendix prints the intrinsic-clearance equation as
+  `CLint,max * CH / (CH + Km)`, which would make clearance rise with
+  concentration and contradicts both that paper's own description of
+  saturation and the Mezochow equation; the Mezochow form
+  `CLint,max * Km / (CH + Km)` is used.
+* **Clearance random effect.** Table 2 gives one 20% between-subject
+  variability "in clearance". It is applied to the time-varying CLint,max as a
+  whole, i.e. the same random effect scales CLint,max0 and CLint,maxss.
+* **Variability and residual error are fixed.** The Methods state that the
+  between-subject variabilities were set rather than estimated; the residual
+  errors are not among the parameters Table 2 marks as estimated (footnote c)
+  and are encoded as fixed at the tabulated values. CVs are converted to
+  log-normal variances with `log(1 + CV^2)`.
+* **Time origin.** The autoinduction term uses the model time, so time 0 must
+  be the first rifampicin dose.
+* **CSF state holds a concentration.** As in the source equation, the `csf`
+  state integrates the CSF concentration directly; there is no mass transfer
+  out of the central compartment.
+* **Figure 4 infusion.** The duration of the 600 mg intravenous dose is not
+  stated; a 0.5 h infusion is assumed. Body weight for this cohort is not
+  reported and is drawn from the Monte Carlo distribution.
+* **Digitised comparison values.** The published medians of Figures 2, 4 and 5
+  were read from the figures by the maintainers and are approximate.
+* **MIC distribution.** The overall target-attainment percentages of the paper
+  (84-85% and 99%) integrate over the wild-type MIC distribution of Schon et
+  al. (2009), which the paper does not tabulate, so only the MIC-conditional
+  probabilities of Figure 5 are compared.
+* **Cohort size.** 200 virtual subjects per arm instead of the paper's 1000.

@@ -1,0 +1,29 @@
+names:
+- ECMO_VA_STATUS
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the subject was supported by VENO-ARTERIAL extracorporeal membrane
+  oxygenation (V-A ECMO, which bypasses both the heart and the lungs); 0 = not on
+  V-A ECMO. The modality-resolved sibling of `ECMO_STATUS`, on the pattern of `RRT_CVVHD_STATUS`
+  beside `RRT_CRRT_STATUS`: for a source paper that estimates different disposition
+  for V-A and veno-venous (V-V) ECMO. In a cohort where every subject is on ECMO,
+  0 means V-V ECMO, and the model then carries no information about patients off ECMO;
+  the per-model `covariateData[[ECMO_VA_STATUS]]$notes` must say which reading applies.'
+reference_category: 0 (V-V ECMO in an all-ECMO cohort; not on V-A ECMO otherwise).
+source_aliases:
+- alias: MODE
+  note: '`MODE` -- Gao 2026 Supplementary Figure S5 (`MODE:1 = V-V; MODE:2 = V-A`);
+    transformation `ECMO_VA_STATUS = MODE - 1`. Used in `Gao_2026_hydromorphone.R`.'
+  from: bullet
+example_models: Gao_2026_hydromorphone.R
+notes: Use `ECMO_STATUS` when a paper compares on-ECMO with off-ECMO patients or pools
+  both modes into one indicator, and this column only when the paper itself separates
+  V-A from V-V. A paper with an off-ECMO arm as well as both modes needs `ECMO_STATUS`
+  together with this column (V-A = both 1, V-V = `ECMO_STATUS` 1 and this column 0).
+  The mode matters physiologically because V-A support replaces native cardiac output
+  while V-V support does not, so hepatic blood flow and the distribution of a drug
+  can differ between modes; in the founding source V-A patients also had much higher
+  aminotransferases. Time-fixed per subject in the founding example.
+gloss: canonical for veno-arterial ECMO mode indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

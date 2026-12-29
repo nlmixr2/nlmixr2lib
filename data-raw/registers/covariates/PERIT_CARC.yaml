@@ -1,0 +1,21 @@
+names:
+- PERIT_CARC
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of radiologically or surgically documented peritoneal
+  carcinomatosis (diffuse peritoneal-surface metastatic spread) at baseline / re-baseline
+  in a solid-tumor oncology cohort, 1 = peritoneal carcinomatosis present, 0 = absent.
+  Time-fixed per subject at the assessed baseline. Distinct from `PERIT_DIAL` (peritoneal-dialysis
+  treatment-status indicator; entirely different clinical concept) and from `DIS_PERIT`
+  (peritonitis, an infectious inflammation of the peritoneum).
+reference_category: 0 (no peritoneal carcinomatosis at baseline).
+example_models: Terranova_2022_TGD_OS_gastric.R
+notes: Specific scope because peritoneal carcinomatosis is a gastrointestinal-cancer-associated
+  metastasis pattern (colon, gastric, ovarian, appendiceal); future GI-oncology or
+  ovarian-cancer popPK models retaining this covariate should extend the Example-models
+  list rather than register a sibling. Sibling to `LMET` (liver metastasis) and `MET_GE3`
+  / `MET_GE4` (aggregate metastatic-site count binarised at different thresholds);
+  all four indicators can coexist for a patient with widespread advanced disease.
+gloss: canonical for peritoneal carcinomatosis indicator
+section: Oncology

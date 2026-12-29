@@ -1,0 +1,19 @@
+names:
+- FTMIC_SYNTHETIC_URINE_NEMONOXACIN
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the 24 h interval during which the nemonoxacin concentration
+  exceeds the MIC of the challenge isolate measured in synthetic human urine (`MIC_SYNTHETIC_URINE`),
+  supplied to a sigmoid Emax PK/PD-index model. Units: 0-100.'
+example_models:
+- Qi_2026_nemonoxacin_shu_tmicshu_dlogcfu.R
+- Qi_2026_nemonoxacin_shu_tmicshu_aubkc.R
+notes: 'Reference: set to 0 for drug-free growth controls. Specific scope -- nemonoxacin-specific.
+  Distinct from `FTMIC_NEMONOXACIN` only in the MIC that defines the threshold. The
+  token `SYNTHETIC_URINE` follows the spelled-out new-canonical naming policy and
+  matches `MIC_SYNTHETIC_URINE`. Name ratified by the maintainers alongside the Qi
+  2026 extraction.'
+gloss: canonical for the nemonoxacin percentage-of-interval above the MIC measured
+  in synthetic human urine
+section: Drug exposure metrics

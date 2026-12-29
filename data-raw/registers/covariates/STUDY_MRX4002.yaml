@@ -1,0 +1,17 @@
+names:
+- STUDY_MRX4002
+type: binary
+scope: specific
+units: (binary)
+description: 1 = healthy volunteer from MRX4-002, the single- and multiple-ascending-dose
+  phase 1 study of intravenous contezolid acefosamil (150-2400 mg), 0 = subject from
+  the oral contezolid studies MRX-I-02 (phase 1) or MRX-I-03 (phase 2 ABSSSI) pooled
+  in Bulitta 2024. Subject-level (time-fixed).
+reference_category: 0 (oral contezolid studies).
+example_models: Bulitta_2024_contezolid.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family. The
+  study and the dosing route coincide in the source (MRX4-002 is the only IV study),
+  so the indicator can equally be read as "subject received IV contezolid acefosamil".
+gloss: canonical for the MRX4-002 intravenous contezolid acefosamil phase 1 study
+  indicator
+section: Formulation / assay / study

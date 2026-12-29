@@ -50,6 +50,11 @@ Kloprogge_2015_artesunate <- function() {
   # Methods state "Plasma concentrations were converted into molar units and
   # modelled simultaneously as their natural logarithms"; the 1:1 molar
   # conversion of AS to DHA therefore needs no molecular-weight factor.
+  paper_specific_parameters <- c(
+    "ldur",
+    "logitfp"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "artesunate", units = "nmol", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "artesunate", units = "nmol", specimen = "administration site", verified = TRUE),

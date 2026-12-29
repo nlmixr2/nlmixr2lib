@@ -1,0 +1,28 @@
+names:
+- AUC_VOSORITIDE_LAST
+type: continuous
+scope: specific
+units: pg*min/mL
+description: 'Per-subject or per-visit plasma vosoritide area under the concentration-time
+  curve from the dose to the last measurable concentration (AUC0-t), from non-compartmental
+  analysis of an observed profile, supplied as a static exposure column to an exposure-response
+  model that carries no PK compartments. Each model states in `covariateData[[AUC_VOSORITIDE_LAST]]$notes`
+  whether the value is one visit''s AUC0-t or the patient''s mean over several visits.
+  Units: Document per-model via `covariateData[[AUC_VOSORITIDE_LAST]]$units`. Must
+  be on the same scale as the `ec50` the consuming model carries.'
+example_models:
+- Chan_2022_vosoritide_agv_auclast.R
+- Chan_2022_vosoritide_cxm_auclast.R
+- Chan_2022_vosoritide_cgmp_auclast_phase2.R
+notes: 'Reference: enters through a sigmoid Emax term `emax * AUC^hill / (AUC^hill
+  + ec50^hill)`; set to 0 for an untreated patient, where the drug term vanishes and
+  the model returns E0. Chan 2022 Table 1 day-1 cohort means: 1370, 32,200, 175,000
+  and 689,000 pg*min/mL at 2.5, 7.5, 15 and 30 ug/kg daily subcutaneous vosoritide.
+  Member of the `AUC_<DRUG>` family, spelled out per the maintainers'' preference,
+  with the `_LAST` suffix naming the PKNCA `auclast` window. The end of the window
+  is the last concentration above the assay LLOQ, so it depends on the assay (ELISA
+  LLOQ 391 pg/mL in the founding phase II study) and on the dose; it is not interchangeable
+  with an AUC0-inf or with the fixed-window sibling `AUC_VOSORITIDE_60MIN`.'
+gloss: canonical for observed plasma vosoritide AUC from time zero to the last measurable
+  concentration (AUC0-t)
+section: Drug exposure metrics

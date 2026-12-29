@@ -1,0 +1,340 @@
+---
+title: "Extracellular vesicle disposition in rats (De Luca 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Extracellular vesicle disposition in rats (De Luca 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("DeLuca_2021_extracellularVesicles_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("DeLuca_2021_extracellularVesicles_rat"))$description`
+* Article: [Pharm Res 2021;38(10):1677](https://doi.org/10.1007/s11095-021-03102-z)
+* Supplement (Phoenix model code and final estimates): electronic supplementary material, Supplementary Note
+
+De Luca and colleagues labelled small extracellular vesicles (sEVs) with an
+internalized non-homologous oligonucleotide tracer (a *Caenorhabditis elegans*
+miR-39 sequence appended with an exosome localization motif, "XMc39"), so that
+exogenously administered vesicles could be quantified by droplet digital PCR
+without altering the vesicle surface. sEVs harvested from three rat cell lines
+were each given as a single intravenous bolus to conscious Sprague-Dawley rats,
+and the plasma tracer time course was described by a three-compartment
+population PK model with linear elimination from the central compartment.
+
+# Population
+
+The analysis pooled 28 adult male Hsd:Sprague Dawley rats (> 350 g, mean
+372 +/- 6 g SE) fitted with jugular vein catheters and dosed conscious. Each rat
+received a single intravenous bolus of 1000 ug sEV protein (920-935 ug in four
+animals) at 2 ug/uL. sEVs came from one of three rat cell lines: clone 9 liver
+hepatocytes (n = 10), RFL-6 lung fibroblasts (n = 9), and RMC kidney mesangial
+cells (n = 9). Of the 30 animals dosed, one RFL-6 animal (cross-sample
+contamination) and one RMC animal (failed negative-control quality control) were
+excluded. Plasma was sampled at 2, 7.5, 15, 30, 60, 120, 240, 480, 960 and
+1440 min, giving 279 tracer concentrations quantified by droplet digital PCR and
+normalized to EV protein against the dose aliquot (De Luca 2021, Materials and
+Methods; Supplementary Data 2).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("DeLuca_2021_extracellularVesicles_rat")()$population`).
+
+# Source trace
+
+Final parameter values are the executed Phoenix NLME run reported in the
+Supplementary Note ("Optimal parameters" block); the structural typical values
+agree with Table II after dividing the Supplementary Note's uL and uL/h by 1000.
+Cell-line effects and the random-effect variances have no printed table and are
+read from the Supplementary Note alone.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V, central) | 27.68 mL | Suppl. Note THETA1 = 27683.1 uL; Table II V1 = 28 mL |
+| `lvp` (V2, deep peripheral) | 3056.55 mL | Suppl. Note THETA2 = 3.057e6 uL; Table II V2 = 3,057 mL |
+| `lvp2` (V3, shallow peripheral) | 16.01 mL | Suppl. Note THETA3 = 16007.2 uL; Table II V3 = 16 mL |
+| `lcl` (Cl, elimination) | 93.50 mL/h | Suppl. Note THETA4 = 93498.3 uL/h; Table II Cl1 = 93 ml/hr |
+| `lq` (Cl2, central-deep) | 111.16 mL/h | Suppl. Note THETA5 = 1.111e5 uL/h; Table II Cl2 = 111 ml/hr |
+| `lq2` (Cl3, central-shallow) | 21.22 mL/h | Suppl. Note THETA6 = 21223.5 uL/h; Table II Cl3 = 21 ml/hr |
+| `e_form_ev_rfl6_vp` | -0.0247 | Suppl. Note THETA7 (dV2dCellLinenum1) |
+| `e_form_ev_rmc_vp` | -1.4021 | Suppl. Note THETA8 (dV2dCellLinenum2) |
+| `e_form_ev_rfl6_vp2` | 1.7230 | Suppl. Note THETA9 (dV3dCellLinenum1) |
+| `e_form_ev_rmc_vp2` | 0.0777 | Suppl. Note THETA10 (dV3dCellLinenum2) |
+| `e_form_ev_rfl6_cl` | -1.5698 | Suppl. Note THETA11 (dCldCellLinenum1) |
+| `e_form_ev_rmc_cl` | -0.3429 | Suppl. Note THETA12 (dCldCellLinenum2) |
+| `e_form_ev_rfl6_q2` | 1.7678 | Suppl. Note THETA13 (dCl3dCellLinenum1) |
+| `e_form_ev_rmc_q2` | 1.0908 | Suppl. Note THETA14 (dCl3dCellLinenum2) |
+| `propSd` | 0.4483 | Suppl. Note EPS_STD_DEV; Table II Stdev0 = 0.45 |
+| IIV variances (diag) | see file | Suppl. Note final OMEGA block |
+| `d/dt(central)` etc. | n/a | cfMicro(A1, Cl/V, Cl2/V, Cl2/V2, Cl3/V, Cl3/V3), Suppl. Note |
+
+# Virtual cohort
+
+Original observed concentrations are not redistributed here. The cohort below
+reproduces the study design: a single 1000 ug intravenous bolus for each of the
+three cell-line groups, at the published sampling times, with the three-level
+cell-line covariate encoded through the two mutually exclusive indicators
+`FORM_EV_RFL6` and `FORM_EV_RMC` (clone 9 is the reference, both indicators 0).
+
+```{r cohort}
+set.seed(2021)
+
+sample_min <- c(2, 7.5, 15, 30, 60, 120, 240, 480, 960, 1440)
+obs_h <- sample_min / 60
+
+make_cohort <- function(n, line, rfl6, rmc, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose <- data.frame(
+    id = ids, time = 0, amt = 1000, evid = 1, cmt = "central"
+  )
+  obs <- expand.grid(id = ids, time = obs_h)
+  obs$amt <- 0
+  obs$evid <- 0
+  obs$cmt <- "central"
+  ev <- dplyr::bind_rows(dose, obs)
+  ev$cell_line <- line
+  ev$FORM_EV_RFL6 <- rfl6
+  ev$FORM_EV_RMC <- rmc
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+n_arm <- 100L
+events <- dplyr::bind_rows(
+  make_cohort(n_arm, "clone 9", 0L, 0L, id_offset =   0L),
+  make_cohort(n_arm, "RFL-6",   1L, 0L, id_offset = 100L),
+  make_cohort(n_arm, "RMC",     0L, 1L, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("DeLuca_2021_extracellularVesicles_rat")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("cell_line"))
+sim <- as.data.frame(sim)
+```
+
+# Replicate published figures
+
+Figure 4a of De Luca 2021 is a semi-logarithmic plot of mean normalized EV
+concentration versus time for each cell line. The observed per-timepoint medians
+below are summarised from the modelled animals (Supplementary Data 2) and
+overlaid on the simulated 5th-50th-95th percentile envelope.
+
+```{r figure-4a, fig.width = 7, fig.height = 4.5}
+observed <- tibble::tribble(
+  ~cell_line, ~time_min, ~med,
+  "clone 9",   2,   26.6, "clone 9",  7.5, 12.4, "clone 9",  15,  4.65,
+  "clone 9",  30,  0.985, "clone 9",  60, 0.292, "clone 9", 120, 0.137,
+  "clone 9", 240, 0.0761, "clone 9", 480, 0.0728, "clone 9", 960, 0.0409,
+  "clone 9", 1440, 0.0285,
+  "RFL-6",     2,   37.3, "RFL-6",    7.5, 16.4, "RFL-6",    15,  7.98,
+  "RFL-6",    30,   3.74, "RFL-6",    60,  2.03, "RFL-6",   120, 0.968,
+  "RFL-6",   240,  0.576, "RFL-6",   480, 0.214, "RFL-6",   960, 0.127,
+  "RFL-6",  1440, 0.0895,
+  "RMC",       2,   29.5, "RMC",      7.5, 12.2, "RMC",      15,  5.78,
+  "RMC",      30,   1.56, "RMC",      60, 0.829, "RMC",     120, 0.456,
+  "RMC",     240,  0.624, "RMC",     480, 0.279, "RMC",     960, 0.226,
+  "RMC",    1440,  0.162
+) |>
+  dplyr::mutate(time = time_min / 60)
+
+vpc <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(cell_line, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line() +
+  geom_point(data = observed, aes(time, med), colour = "firebrick", size = 1.6) +
+  facet_wrap(~cell_line) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "EV concentration (ug/mL)",
+       title = "Figure 4a - EV disposition by source cell line",
+       caption = "Simulated 5-50-95% envelope; points are observed medians (De Luca 2021 Fig. 4a).")
+```
+
+# PKNCA validation
+
+The paper reports (Table II) the area under the concentration-time curve for
+each cell line. A deterministic typical-value simulation (between-subject
+variability zeroed) is run over a dense grid and NCA is computed with PKNCA; a
+linear one-elimination model has AUC(inf) = dose / Cl, so this reproduces the
+Table II exposures.
+
+```{r pknca}
+mod_typical <- rxode2::zeroRe(mod)
+
+grid <- sort(unique(c(seq(0, 24, by = 0.1), seq(24, 720, by = 1))))
+typ_events <- dplyr::bind_rows(
+  make_cohort(1L, "clone 9", 0L, 0L, id_offset = 0L),
+  make_cohort(1L, "RFL-6",   1L, 0L, id_offset = 1L),
+  make_cohort(1L, "RMC",     0L, 1L, id_offset = 2L)
+)
+# replace the sparse observation grid with a dense one for NCA
+typ_events <- typ_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::bind_rows(
+    tidyr::expand_grid(
+      dplyr::distinct(typ_events, id, cell_line, FORM_EV_RFL6, FORM_EV_RMC),
+      time = grid
+    ) |>
+      dplyr::mutate(amt = 0, evid = 0, cmt = "central")
+  ) |>
+  dplyr::arrange(id, time, -evid)
+
+typ <- rxode2::rxSolve(mod_typical, events = typ_events, keep = c("cell_line")) |>
+  as.data.frame()
+
+conc_nca <- typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, cell_line)
+conc_nca <- dplyr::bind_rows(
+  conc_nca,
+  conc_nca |> dplyr::distinct(id, cell_line) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, cell_line, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, cell_line, time)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | cell_line + id)
+
+dose_df <- typ_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, cell_line)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | cell_line + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+`AUC(inf)` from the typical-value model is compared with the Table II AUC for
+each cell line. The paper's reported "elimination half-life" is a derived
+quantity, `ln(2) * (V + V2 + V3) / Cl`, not an NCA terminal half-life; it is
+reconstructed from the typical parameters and compared separately below.
+
+```{r nca_compare}
+sim_auc <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(cell_line, aucinf_sim = PPORRES)
+
+published_auc <- tibble::tribble(
+  ~cell_line, ~auc_mean, ~auc_median,
+  "clone 9",  10,  9,
+  "RFL-6",    60, 60,
+  "RMC",      22, 17
+)
+
+auc_cmp <- published_auc |>
+  dplyr::left_join(sim_auc, by = "cell_line") |>
+  dplyr::mutate(pct_diff = 100 * (aucinf_sim - auc_median) / auc_median)
+
+auc_cmp |>
+  dplyr::rename(
+    "Cell line"               = cell_line,
+    "Published mean AUC"      = auc_mean,
+    "Published median AUC"    = auc_median,
+    "Simulated AUCinf"        = aucinf_sim,
+    "% diff vs median"        = pct_diff
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Typical-value AUCinf (ug*h/mL) vs De Luca 2021 Table II."
+  )
+```
+
+```{r halflife_derived}
+pars <- data.frame(
+  cell_line = c("clone 9", "RFL-6", "RMC"),
+  rfl6 = c(0, 1, 0), rmc = c(0, 0, 1)
+)
+V  <- 27.683136
+V2 <- 3056.5508
+V3 <- 16.007238
+Cl <- 93.498288
+pars$V2_i <- V2 * exp(-0.0247059 * pars$rfl6 + -1.4021015 * pars$rmc)
+pars$V3_i <- V3 * exp(1.7229560 * pars$rfl6 + 0.077727348 * pars$rmc)
+pars$Cl_i <- Cl * exp(-1.5698417 * pars$rfl6 + -0.34293142 * pars$rmc)
+pars$thalf_elim <- log(2) * (V + pars$V2_i + pars$V3_i) / pars$Cl_i
+
+published_thalf <- c("clone 9" = 22, "RFL-6" = 128, "RMC" = 9)
+pars$published_median <- published_thalf[pars$cell_line]
+pars$pct_diff <- 100 * (pars$thalf_elim - pars$published_median) / pars$published_median
+
+pars |>
+  dplyr::select(cell_line, thalf_elim, published_median, pct_diff) |>
+  dplyr::rename(
+    "Cell line"                 = cell_line,
+    "Derived elim. t1/2 (h)"    = thalf_elim,
+    "Published median t1/2 (h)" = published_median,
+    "% diff"                    = pct_diff
+  ) |>
+  knitr::kable(digits = 1,
+               caption = "Derived elimination half-life ln(2)(V+V2+V3)/Cl vs De Luca 2021 Table II.")
+```
+
+```{r assertions}
+# Structural reproduction: the deterministic AUCinf and the derived elimination
+# half-life track the Table II medians. These are typical-value (zeroRe)
+# quantities and so are reproducible across machines; the bounds are set well
+# outside the 1000-bootstrap confidence intervals De Luca 2021 reports.
+stopifnot(
+  all(abs(auc_cmp$pct_diff) < 25),
+  all(abs(pars$pct_diff) < 30)
+)
+```
+
+# Assumptions and deviations
+
+- The model is encoded in the Phoenix micro-constant parameterization of the
+  Supplementary Note: `cfMicro(A1, Cl/V, Cl2/V, Cl2/V2, Cl3/V, Cl3/V3)`, so
+  Phoenix compartment 2 (V2, Cl2) is `peripheral1` and compartment 3 (V3, Cl3)
+  is `peripheral2`. Cl2 is a symmetric intercompartmental clearance between
+  central and the deep peripheral compartment; Cl3 is the same between central
+  and the shallow peripheral compartment.
+- Structural typical values and the residual-error SD come from the executed
+  Phoenix run ("Optimal parameters") in the Supplementary Note, which agrees
+  with the main-text Table II after converting uL and uL/h to mL and mL/h. The
+  eight cell-line coefficients and the six random-effect variances are reported
+  only in the Supplementary Note model code and its final OMEGA block.
+- The three-level EV source cell line is encoded as two mutually exclusive
+  binary indicators (`FORM_EV_RFL6`, `FORM_EV_RMC`) decomposing the Phoenix
+  `CellLinenum` covariate (0 = clone 9 reference, 1 = RFL-6, 2 = RMC). The
+  covariate acts exponentially on V2, V3, Cl and Cl3 only (the lowest-AIC
+  covariate model of Table I); V, Cl2 and the residual error carry no cell-line
+  effect.
+- Body weight was screened as a covariate and not retained (only cell line gave
+  a meaningful AIC decrease); it is recorded in the model's
+  `covariatesDataExcluded` metadata rather than used in the model.
+- Doses and concentrations are in ug and ug/mL (the normalization unit of the
+  source data); the Supplementary Note's volumes and clearances are in uL and
+  uL/h, divided by 1000 here so that dose (ug) / V (mL) gives ug/mL.
+- The IIV on V (eta shrinkage 0.99), V3 (0.88) and Cl3 (0.99) is near zero in
+  the final fit; the variances are carried through verbatim from the
+  Supplementary Note OMEGA block rather than dropped.
+- Observed per-timepoint medians in the Figure 4a overlay are summarised by the
+  maintainers from the modelled-animal concentrations in Supplementary Data 2;
+  the paper plots means +/- SE of the same data.
+- No correction notice for this article was found as of 2026-12-05.

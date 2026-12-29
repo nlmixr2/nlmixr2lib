@@ -1,0 +1,24 @@
+names:
+- k_presystemic_central
+type: paper-named-param
+role: First-order rate constant carrying INTACT parent drug out of the `presystemic`
+  compartment into the parent's `central` compartment, in oral models that resolve
+  first-pass metabolism as an explicit structural step. Paired with `k_presystemic_central_<metab>`,
+  the competing route that carries pre-systemically formed metabolite straight into
+  the metabolite's central compartment; the two rate constants together determine
+  the pre-systemic extraction ratio. Log-transformed primary form `lk_presystemic_central`.
+source_aliases:
+- alias: k23
+  note: '`k23` -- Koh 2025 Table 1 / Appendix 1 micro-constant notation (pre-systemic
+    compartment 2 to ASA central compartment 3).'
+  from: bullet
+example_models:
+- Koh_2025_aspirin.R
+- Santiago_2020_buprenorphine.R
+notes: 'Named by source-and-destination role rather than by the paper''s `k23` / `k24`
+  digits: the registered micro-constant names `k12` / `k21` / `k13` / `k31` are bound
+  to the standard central/peripheral topology, whose numbering is fixed, whereas this
+  paper''s numbering indexes its own non-standard pre-systemic compartment, so the
+  digits carry no transferable meaning and would silently break if a state were inserted.'
+gloss: canonical pre-systemic-to-parent-central transfer rate constant
+section: Paper-named mechanistic parameters

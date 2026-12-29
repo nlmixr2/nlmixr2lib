@@ -47,6 +47,10 @@ Gall_2023_fluorouracil_human <- function() {
     "vapo",
     "citr"
   )
+  paper_specific_parameters <- c(
+    "b1",
+    "gam"
+  )
 
   units <- list(
     time = "h",

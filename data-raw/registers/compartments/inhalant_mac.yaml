@@ -1,0 +1,28 @@
+names:
+- inhalant_mac
+role: 'Minimum alveolar concentration (MAC) of an inhaled volatile anaesthetic --
+  the end-tidal concentration (% atm, i.e. volume percent at one atmosphere) that
+  prevents gross purposeful movement to a supramaximal noxious stimulus in 50% of
+  subjects -- as the single algebraic output of a direct-effect PD model in which
+  a co-administered drug lowers MAC. Agent-general: the specific volatile agent (isoflurane,
+  sevoflurane, desflurane, halothane) is named in the model file, not the token. Not
+  an ODE state.'
+source_aliases:
+- alias: MAC
+  note: '`MAC` / `MACC` -- Barter 2025 Abstract / Results / Figure 3 (''MACC = MAC0
+    - Imax * C / (IC50 + C)''), used in `Barter_2025_ketamine_rabbit.R`.'
+  from: bullet
+example_models: Barter_2025_ketamine_rabbit.R
+notes: 'Agent-general by maintainer ruling (2026-12-24) so sevoflurane / desflurane
+  / halothane MAC-sparing models reuse one slot; bare `mac` was declined (a three-letter
+  acronym with clinical homonyms) and `effect` names the biophase effect compartment,
+  not a named endpoint. Measured in % atm (end-tidal volume percent). A model observing
+  it carries the anaesthetic-adjunct drug exposure as a covariate driver (e.g. `CP_KETAMINE_UGML`)
+  rather than an `effect`-compartment concentration, because the source PD model takes
+  the measured adjunct concentration as input and fits MAC directly. Distinct from
+  the end-tidal concentration of the inhaled agent itself when that agent is the drug
+  being dosed, which models carry as the central concentration `Cc` (see `Cbreath`
+  Notes): here the inhaled agent''s MAC is the response being measured, not the dosed
+  drug.'
+gloss: canonical inhalant minimum alveolar concentration PD output
+section: Standard clinical PD-output biomarkers

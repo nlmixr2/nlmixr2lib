@@ -1,0 +1,38 @@
+names:
+- niclosamide
+role: 'Niclosamide, the cleaved active parent drug formed from the oral prodrug valine-niclosamide
+  in Hoelzen 2025. Names the niclosamide disposition system in a combined prodrug-parent
+  model where the administered valine conjugate occupies the unsuffixed canonical
+  compartments: `depot_niclosamide`, `central_niclosamide`, `peripheral1_niclosamide`,
+  `lka_niclosamide`, `lcl_niclosamide`, `lvc_niclosamide`, `lvp_niclosamide`, `lq_niclosamide`,
+  `lfdepot_niclosamide`, `Cc_niclosamide`, `propSd_niclosamide`.'
+source_aliases:
+- alias: NIC
+  note: '`NIC` -- the abbreviation used in the Figure S9B Theta table (`CLNIC`, `V4NIC`,
+    `V5NIC`, `KANIC`).'
+  from: header
+- alias: CLNIC
+  note: '`NIC` -- the abbreviation used in the Figure S9B Theta table (`CLNIC`, `V4NIC`,
+    `V5NIC`, `KANIC`).'
+  from: header
+- alias: V4NIC
+  note: '`NIC` -- the abbreviation used in the Figure S9B Theta table (`CLNIC`, `V4NIC`,
+    `V5NIC`, `KANIC`).'
+  from: header
+- alias: V5NIC
+  note: '`NIC` -- the abbreviation used in the Figure S9B Theta table (`CLNIC`, `V4NIC`,
+    `V5NIC`, `KANIC`).'
+  from: header
+- alias: KANIC
+  note: '`NIC` -- the abbreviation used in the Figure S9B Theta table (`CLNIC`, `V4NIC`,
+    `V5NIC`, `KANIC`).'
+  from: header
+example_models: Hoelzen_2025_valineniclosamide.R
+notes: The full INN `niclosamide` is registered (not the paper's `nic` abbreviation)
+  per the generic-name rule, which also avoids visual confusion with nicotine in future
+  models. Ratified by the maintainers 2026-12-24 (PMC12346198, sidecar q1 option A).
+  The two niclosamide analogs in the same paper take the scaffold-qualified `niclosamide_cmp7`
+  / `niclosamide_cmp11` suffixes so the globally ambiguous bare `cmp7` / `cmp11` tokens
+  are not allocated to one paper's compound numbering.
+gloss: canonical niclosamide active-parent suffix
+section: Subcutaneous insulin product suffixes

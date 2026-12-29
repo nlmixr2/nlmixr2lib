@@ -1,0 +1,51 @@
+names:
+- AUC_FEXO
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject area under the plasma fexofenadine concentration-time curve
+  from 2 to 6 h after an oral probe dose, used as a continuous individual **P-glycoprotein
+  (ABCB1) phenotypic-activity index**. Fexofenadine is a P-gp substrate that is essentially
+  not metabolised, so its short-window exposure is an in-vivo readout of intestinal
+  and hepatic P-gp efflux capacity. **The orientation is INVERSE: a HIGHER `AUC_FEXO`
+  means LOWER P-gp activity.** An encoder who reads the column as "P-gp activity"
+  and expects it to rise with activity will get the sign of every effect backwards.
+  The index is measured as part of a phenotyping cocktail (the Geneva cocktail of
+  Bosilkovska 2014, which co-administers low-dose midazolam, fexofenadine, caffeine,
+  omeprazole, dextromethorphan and losartan), so a model carrying this column will
+  frequently also carry the cocktail''s CYP probes -- most often `CYP3A4`, from the
+  midazolam metabolic ratio drawn in the same session. Units: Document per-model via
+  `covariateData[[AUC_FEXO]]$units`.'
+example_models: Gaspar_2023_apixaban.R
+notes: 'Reference: enters via a centred power form `(AUC_FEXO / ref)^exponent`. Reference
+  value observed: 205 mg*h/L (Gaspar 2023, the constant printed in the Table 2 final-model
+  equation). Geneva-cocktail phenotype-category means (mean +/- SD, Bosilkovska 2014
+  as quoted by Gaspar 2023 Methods "Phenotyping"): 285.5 +/- 67.1 mg*h/L for reduced-activity
+  poor metabolizers, 100.1 +/- 47.5 for normal metabolizers and 50.4 +/- 15.3 for
+  increased-activity ultra-rapid metabolizers. Those three values are the natural
+  inputs for a simulation that wants to sweep P-gp phenotype without individual probe
+  data. Registered as a member of the existing `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`,
+  `AUC_GCV`, `AUC_RTV`, `AUC_MPA`, `AUC_MPAG`, ...) rather than as a new transporter-activity
+  canonical such as `ABCB1`. Two reasons. First, the number this column carries **is**
+  literally a drug AUC in mg*h/L over a stated window, and the family''s own precedent
+  (`AUC_MPAG` Notes) is to join the family rather than found a one-off pattern. Second,
+  naming the column for the transporter would hide the inverse orientation and, worse,
+  would falsely imply that P-gp activity indices from different probes are interchangeable
+  -- they are not. A fexofenadine AUC(2-6) is not numerically comparable to a digoxin
+  renal clearance, a talinolol AUC, or an `ABCB1` mRNA-expression score, and each
+  would need its own canonical. This is the transporter analogue of the situation
+  the `CYP3A4` and `CYP2D6` continuous-activity-score entries handle by documenting
+  the probe per model; the difference is that those entries are named for the ENZYME
+  and carry paper-specific units, whereas this one is named for the PROBE and fixes
+  the units, which is the safer contract when the probe determines the scale. A future
+  paper that phenotypes P-gp with a different probe should register a parallel `AUC_<PROBE>`
+  (or an appropriately named clearance canonical) rather than overload this column.
+  Do NOT confuse with `SNP_ABCB1_RS1045642`, `SNP_ABCB1_RS1128503` and their siblings
+  (used in `Gu_2025_rivaroxaban.R`), which are germline ABCB1 GENOTYPE indicators,
+  nor with `CONMED_PGP_INH`, a binary concomitant-P-gp-inhibitor flag: this column
+  is a measured in-vivo phenotype and integrates genotype, comedication and inflammation
+  into one number. Gaspar 2023 exploits exactly that -- it evaluates no drug-drug
+  interactions separately "as they are quantitatively integrated within the CYP3A4/5
+  and P-gp phenotypic activities" (Methods "Covariate model").'
+gloss: canonical for the fexofenadine AUC(2-6 h) P-glycoprotein phenotyping index
+section: Drug exposure metrics

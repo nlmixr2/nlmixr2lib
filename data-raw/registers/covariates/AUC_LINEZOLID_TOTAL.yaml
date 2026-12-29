@@ -1,0 +1,35 @@
+names:
+- AUC_LINEZOLID_TOTAL
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Total (bound + unbound) linezolid plasma area under the concentration-time
+  curve over 0-24 h, supplied as a data column to an exposure-response model that
+  has no PK ODE of its own. In the founding model it is TIME-VARYING: the AUC0-24h
+  of each treatment day, predicted from the empirical-Bayes parameters of the upstream
+  linezolid population PK model, so it follows dose changes and the time-dependent
+  auto-inhibition of linezolid clearance, and it is 0 after linezolid is stopped.
+  In `Brooks_2024_linezolid_anemia.R` it is supplied as a time-fixed steady-state
+  daily value predicted from the companion pediatric popPK model (`modellib(''Brooks_2024_linezolid'')`),
+  and set to 0 for participants receiving no long-term linezolid. Units: Document
+  per-model via `covariateData[[AUC_LINEZOLID_TOTAL]]$units`.'
+source_aliases:
+- alias: AVGDAILYAUC
+  note: '`AVGDAILYAUC` -- Brooks 2024 Supplemental Equation 1.'
+  from: bullet
+example_models:
+- Keutzer_2023_linezolid_platelets.R
+- Brooks_2024_linezolid_anemia.R
+notes: 'Reference: 0 when linezolid is not given. Typical founding-model values (70
+  kg patient, `modellib(''Mockeliunas_2022_linezolid'')` without random effects):
+  about 57, 117 and 236 mg*h/L at 300, 600 and 1200 mg once daily at steady state.
+  Member of the `AUC_<DRUG>` family. Registered as a parallel canonical to `AUC_LINEZOLID`
+  because that name was taken first by a FREE (hollow-fiber, protein-free) exposure;
+  the family convention is that a plain `AUC_<DRUG>` is total and an unbound exposure
+  carries `AUCU_` (`AUCU_VALE`), so the total linezolid exposure carries an explicit
+  `_TOTAL` suffix rather than overloading the free entry. Do not substitute one for
+  the other: the linezolid fraction unbound is about 0.7, so the two differ by about
+  1.4-fold in the plasma alone, and `AUC_LINEZOLID` is additionally an epithelial-lining-fluid-equivalent
+  exposure.'
+gloss: canonical for total linezolid plasma AUC over 0-24 h
+section: Drug exposure metrics

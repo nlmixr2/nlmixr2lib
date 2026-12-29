@@ -58,7 +58,7 @@ The table below collects them in one place for review.
 | `d/dt(plasma)`, `d/dt(is_lung)`, `d/dt(lung)`, `d/dt(elf)`, `d/dt(alveolar_macrophage)`, `d/dt(other)` | n/a | Equations 1-6 (Methods, "Final model"); structure in Fig. 2 |
 | `Cc = plasma / v_plasma`, `Celf = elf / v_elf`, `Calveolar_macrophage = alveolar_macrophage / v_alveolar_macrophage` | n/a | Not printed; confirmed against the Fig. 3 predicted lines (below) |
 | `qc` | 336 L/h (fixed) | Table 1 |
-| `v_plasma`, `v_other`, `v_is_lung`, `v_lung`, `v_elf`, `v_alveolar_macrophage` | 3, 66, 0.3, 0.7, 0.026, 0.0026 L (fixed) | Table 1 |
+| `v_plasma`, `v_other`, `v_lung_interstitial`, `v_lung`, `v_elf`, `v_alveolar_macrophage` | 3, 66, 0.3, 0.7, 0.026, 0.0026 L (fixed) | Table 1 |
 | `lcl` | log(6.59) L/h | Results, "Estimated parameters" (Table 2 prints 7.0; see Assumptions) |
 | `lfq_other` (Fd) | log(0.396) | Table 2 |
 | `lkp_lung`, `lkp_other`, `lkp_elf`, `lkp_alveolar_macrophage` | log(11.6), log(0.142), log(0.393), log(0.000023) | Table 2 |

@@ -58,7 +58,7 @@ table collects them in one place.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Two-compartment PK, `Conc = q1 / V` | -- | De Carlo 2026 Eq. S1.1 |
-| `lcl_nonren` (CL intercept) | 115.5 mL/min (fixed) | Eq. S1.1; Ekhart 2006 Results, model 4 equation |
+| `lcl_nonrenal` (CL intercept) | 115.5 mL/min (fixed) | Eq. S1.1; Ekhart 2006 Results, model 4 equation |
 | `cl_renal_fraction` | 0.212 (fixed) | Eq. S1.1; Ekhart 2006 Results |
 | `e_sexf_cl_renal` | 0.736 (fixed) | Eq. S1.1 `0.736^Gender`, Gender = 1 if female |
 | `lvc` | 16.3 L (fixed) | Ekhart 2006 Table 2 |

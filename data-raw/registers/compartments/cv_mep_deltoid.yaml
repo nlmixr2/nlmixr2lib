@@ -1,0 +1,18 @@
+names:
+- cv_mep_deltoid
+- cv_mep_abductor_pollicis_brevis
+- cv_mep_tibialis_anterior
+- cv_mep_abductor_hallucis
+role: Within-subject coefficient of variation (`CV = sigma / mu`, fraction) of replicate
+  intraoperative MEP amplitudes in the named skeletal muscle, expressed as a bi-exponentially
+  declining function of the mean MEP amplitude (`MEP_MEAN`).
+source_aliases:
+- alias: CV
+  note: '`CV`, `sigma/mu` -- Chae 2024 Section 3.4, Table 3, Figure 3A and Supplement
+    Eqs. S8-S9.'
+  from: bullet
+example_models: Chae_2024_rocuronium_mepcv.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out. Expressed
+  as a dimensionless fraction (e.g., 0.25 for 25% CV).
+gloss: canonical muscle-specific within-subject MEP coefficient of variation PD outputs
+section: Paper-specific PD-endpoint output states

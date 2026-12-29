@@ -1,0 +1,19 @@
+names:
+- lurf
+type: log-transformed-pk
+role: 'Log of the dimensionless upregulation factor of the Rabiner and Gunn exposure-occupancy
+  model: the fold increase in apparent available target (or tracer affinity) that
+  a drug induces, which makes measured occupancy fall below zero at low concentrations.
+  Enters the occupancy as `ro = 100 * (C - ec50 * C / (C + ec50) * (urf - 1)) / (C
+  + ec50)`; `urf = 1` recovers the simple Emax model.'
+source_aliases:
+- alias: URF
+  note: '`URF` -- Terry-Lorenzo 2025 Eq. 4, Supplementary Table 1 (''upregulation
+    factor'').'
+  from: bullet
+example_models: TerryLorenzo_2025_nbi750142_upregulation.R
+notes: Ratified 2026-12-24. Kept as the published symbol rather than a spelled-out
+  name, as the register does for other paper symbols (`fu`, `mic`). Pairs with `lec50`
+  and the `ro` output.
+gloss: canonical log-transformed PET target upregulation factor
+section: Log-transformed structural PK parameters

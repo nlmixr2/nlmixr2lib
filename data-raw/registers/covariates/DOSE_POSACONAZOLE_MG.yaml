@@ -1,0 +1,24 @@
+names:
+- DOSE_POSACONAZOLE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Oral posaconazole amount of the current administration, in mg, carried
+  as a covariate because the bioavailability of the oral suspension falls with the
+  dose per body surface area. Time-varying: each dose record carries its own amount.
+  Units: per administration.'
+source_aliases:
+- alias: AMT
+  note: '`AMT` -- the Boonsathorn 2019 NONMEM control stream copies the record''s
+    `AMT` into `DOSE` (`IF(AMT>0) DOSE = AMT`) and divides by `BSA`.'
+  from: bullet
+example_models: Boonsathorn_2019_posaconazole.R
+notes: 'Reference: divided by `BSA` inside the model to give the dose in mg/m^2, which
+  enters the suspension bioavailability relative to the tablet `F = 1 - D / (D + fdepot_dose50)`
+  with `fdepot_dose50 = 99 mg/m^2`, so a 200 mg suspension dose in a child with a
+  BSA of 0.5 m^2 has F = 0.198. Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. A dedicated column rather than `podo()`, because `f()` is evaluated on the
+  dose record itself. Place the column after the event columns (`id`, `time`, `evid`,
+  `amt`, `cmt`) in a data frame passed to `rxSolve()`, as for `DOSE_TOLVAPTAN_MG`.'
+gloss: canonical for the posaconazole amount of the current administration
+section: Drug exposure metrics

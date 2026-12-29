@@ -1,0 +1,28 @@
+names:
+- RENALIMP_SEV
+type: binary
+scope: general
+units: (binary)
+description: 1 = severe renal impairment, 0 = normal renal function or any non-severe
+  category. Binary categorical indicator used by source papers that test renal-impairment
+  status as a discrete covariate rather than via continuous creatinine clearance (`CRCL`).
+  The classification scheme that defines "severe" is paper-specific and must be documented
+  in per-model `covariateData[[RENALIMP_SEV]]$notes`. A common scheme (used by Carlsson
+  Petri 2018 and mirrored in FDA / EMA labeling guidance for renal-impairment PK)
+  is eGFR < 30 mL/min/1.73 m^2 as severe.
+reference_category: 0 (normal renal function; typically paired with `RENALIMP_MILD`
+  and `RENALIMP_MOD` so the trio of indicators is mutually exclusive and normal renal
+  function is the shared reference).
+source_aliases:
+- alias: RENAL
+  note: '`RENAL` (multi-level categorical with severe as one level; decompose to binary
+    indicators) -- used in `CarlssonPetri_2018_semaglutide.R`.'
+  from: bullet
+example_models: CarlssonPetri_2018_semaglutide.R
+notes: Sister canonical to `RENALIMP_MILD` and `RENALIMP_MOD`; the trio decomposes
+  a four-level renal-function classification (normal / mild / moderate / severe) into
+  three binary indicators with normal as the implicit reference. Follows the `HEPIMP_*`
+  family precedent. Companion to continuous `CRCL`. Founded alongside the CarlssonPetri_2018_semaglutide
+  extraction.
+gloss: canonical for severe renal impairment indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

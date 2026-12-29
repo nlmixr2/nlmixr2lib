@@ -1,0 +1,19 @@
+names:
+- CONC_TFV_CVL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Cervicovaginal lavage (CVL) fluid tenofovir (TFV) concentration supplied
+  externally as an exogenous covariate driving the same landmark protection exposure-response
+  model as `CONC_TFV_PLASMA_NGML`, but in the CVL matrix. No PK compartment in the
+  consuming model.
+example_models: Wahl_2017_tenofovir_cvl.R
+notes: 'Reference: enters `prob_protection = E0 + (Emax - E0) * C^H / (EC50^H + C^H)`;
+  0 gives `prob_protection = E0`. Member of the `CONC_<DRUG>_<UNITS>` family; the
+  matrix (CVL) is carried in the name to distinguish it from the plasma TFV driver
+  of the same paper (`CONC_TFV_PLASMA_NGML`), which has identical units. No BLT-to-BALB/c
+  conversion factor was generated for CVL because of the large (expected) variability
+  in sample concentrations, so the measured BALB/c value is used directly.'
+gloss: canonical for cervicovaginal-lavage tenofovir concentration driving an HIV-PrEP
+  protection landmark model
+section: Drug exposure metrics

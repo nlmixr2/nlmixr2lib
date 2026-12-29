@@ -1,0 +1,26 @@
+names:
+- RACE_INDIAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = South Asian Indian heritage (subject self-identifies as Indian; refers
+  to nationals/descendants of India and not to American Indian / Native American groups),
+  0 = non-Indian. Used when Indian subjects form a distinct subgroup whose PK differs
+  from the Caucasian / Black / non-Indian Asian reference (e.g., Schmid 2017 nintedanib
+  showed Indian patients have ~90% higher BIBF 1202 F2 than the Caucasian / Black
+  reference).
+reference_category: 0 (non-Indian; document the paper-specific reference race composition
+  per-model in the covariate's notes).
+example_models:
+- Schmid_2017_nintedanib.R
+- Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R
+- Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R
+notes: Parallels `RACE_CHINESE` / `RACE_JAPANESE` / `RACE_KOREAN` -- individual South
+  / East Asian nationality indicators when the source paper distinguishes them as
+  distinct subgroups. **DISTINCT** from `RACE_ASIAN_AMIND_OTH` and `RACE_ASIAN_AMIND_MULTI`,
+  both of which use "AmInd" / "AMIND" to mean American Indian / Alaska Native (a North
+  American indigenous population), not South Asian Indian. This is a recurring source
+  of confusion in race-canonical lookups; reviewers should verify the meaning whenever
+  a paper mentions "Indian" patients in a popPK cohort.
+gloss: canonical for Indian (South Asian) race indicator
+section: Race / ethnicity

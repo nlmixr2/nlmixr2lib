@@ -1,0 +1,16 @@
+names:
+- PRIOR_BENDAMUSTINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received bendamustine in an earlier line of therapy before
+  the current treatment, 0 = bendamustine-naive. Time-fixed per subject.
+reference_category: 0 (no prior bendamustine).
+example_models: McLaughlin_2026_axicabtagene_brexucabtagene.R
+notes: Member of the `PRIOR_<drug or class>` prior-therapy family. Distinct from `CONMED_BENDAMUSTINE`,
+  which marks bendamustine as part of the CURRENT regimen; this column marks earlier
+  exposure, which in CAR-T-cell therapy is thought to impair the T-cell fitness of
+  the apheresis material and so the expansion of the product. A patient with `PRIOR_BENDAMUSTINE
+  = 1` is also 1 on `PRIOR_CHEMO`, `PRIOR_SYSTEMIC` and `PRIOR_ANTICANCER`.
+gloss: canonical for prior bendamustine therapy indicator
+section: Concomitant / prior medication

@@ -22,6 +22,11 @@ library(ggplot2)
 * Citation: `r rxode2::rxode(readModelDb("Dvorackova_2026_valganciclovir"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Dvorackova_2026_valganciclovir"))$description`
 * Article: <https://doi.org/10.1159/000548942> (Med Princ Pract 2026;35:169-180, open access)
+* Conference abstract: Michalickova D, Dvorackova E, Petrus J, Klapkova E,
+  Dutkova A, Kotowski T, Zajacova A, Krekels EHJ, Havlin J, Lischke R, Slanar O.
+  Pharmacokinetic optimization of valganciclovir and ganciclovir therapy in lung
+  transplant recipients. PAGE 33 (2025) Abstr 11573.
+  <https://www.page-meeting.org/?abstract=11573>
 
 # Population
 

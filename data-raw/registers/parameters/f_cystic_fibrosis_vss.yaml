@@ -1,0 +1,9 @@
+names:
+- f_cystic_fibrosis_vss
+type: paper-named-param
+role: Cystic fibrosis to healthy ratio on volumes of distribution.
+example_models:
+- Bulitta_2007_piperacillin.R
+- Bulitta_2019_pefloxacin.R
+gloss: canonical cystic fibrosis to healthy ratio on volumes of distribution
+section: Paper-named mechanistic parameters

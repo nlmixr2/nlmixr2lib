@@ -1,0 +1,19 @@
+names:
+- TUM_RES_PIK3CA
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, 1 = the resistant subclone (clone 0) carries an acquired
+  PIK3CA mutation; 0 = not a PIK3CA-mutant subclone. Time-fixed per subject. Member
+  of the mutually exclusive `TUM_RES_<MECHANISM>` one-hot set.
+reference_category: all four `TUM_RES_*` = 0 (no resistant subclone).
+source_aliases:
+- alias: treatmentInducedAlteration
+  note: '`treatmentInducedAlteration` (PIK3CA level) -- L''Hostis 2023 deposited `EgfrPathway.ant`.'
+  from: bullet
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: An acquired PIK3CA alteration in the clone-0 subclone, distinct from the clonal
+  `TUM_PIK3CA_MUT` driver present in all clones. Member of the `TUM_RES_<MECHANISM>`
+  family; see `TUM_RES_T790M`.
+gloss: canonical for clone-0 acquired PIK3CA resistance alteration indicator
+section: Oncology

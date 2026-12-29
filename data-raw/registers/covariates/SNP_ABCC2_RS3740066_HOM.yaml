@@ -1,0 +1,19 @@
+names:
+- SNP_ABCC2_RS3740066_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *ABCC2* (MRP2) c.3972C>T polymorphism
+  (rs3740066). 1 = subject carries two variant alleles (T/T); 0 = otherwise (the paired
+  `SNP_ABCC2_RS3740066_HET` flags the C/T stratum). Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (C/C wild-type homozygote, when paired with `SNP_ABCC2_RS3740066_HET`
+  = 0).
+source_aliases:
+- alias: MRP37T
+  note: '`MRP37T` (Scholl 2018; derive HOM = (MRP37T == 2)) -- S6 File EGC stream.'
+  from: bullet
+example_models: Scholl_2018_egc.R
+notes: Companion to `SNP_ABCC2_RS3740066_HET`; see that entry's Notes.
+gloss: canonical for ABCC2 c.3972C>T homozygous-variant indicator
+section: Pharmacogenomic SNPs

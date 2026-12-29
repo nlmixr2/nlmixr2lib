@@ -1,0 +1,46 @@
+names:
+- APHERESIS_LIPO_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: Within-subject time-varying indicator for whether a **lipoprotein apheresis**
+  (LA) session is currently running. 1 while blood is being processed through the
+  apheresis column; 0 between sessions and throughout for subjects never treated.
+  Lipoprotein apheresis is a selective extracorporeal procedure that removes apolipoprotein-B-containing
+  particles (LDL and Lp(a)) by adsorption, precipitation or filtration, and is used
+  in homozygous familial hypercholesterolemia when drug therapy alone does not reach
+  LDL-C goals. The arm it gates is normally an additional first-order loss from an
+  LDL-C turnover pool, so the covariate belongs on the PD side of a lipid model rather
+  than on drug clearance.
+reference_category: 0 (no apheresis session running). Models that compose an additional
+  LDL-C elimination term should gate it by `APHERESIS_LIPO_ACTIVE = 1` so that the
+  between-session turnover reduces to the intrinsic `kout`.
+source_aliases:
+- alias: APHON
+  note: '`APHON` -- used in `Bihorel_2025_evinacumab.R` (Bihorel 2025 NM-TRAN `$INPUT`
+    column, apheresis on/off).'
+  from: bullet
+- alias: LA_ON
+  note: '`LA_ON`, `APH_ACTIVE`, `LDLAPH` -- variant abbreviations used in the adjacent
+    lipid-apheresis literature.'
+  from: bullet
+example_models: Bihorel_2025_evinacumab.R
+notes: 'Named `ACTIVE` rather than `STATUS` on the same split the RRT family uses
+  -- apheresis is delivered as discrete sessions of a few hours at weekly to monthly
+  frequency, so the per-time-point gate is the useful form. A subject-level "receives
+  lipoprotein apheresis at baseline" flag and a session-frequency column are distinct
+  concepts and would be registered separately if a paper ever retained one as a covariate
+  (Bihorel 2025 carries both as dataset columns, `APH` and `APHFRQN`, but neither
+  enters the final model). Deliberately outside the `RRT_<MODALITY>_<KIND>` namespace,
+  for the same reason as `HEMOADSORB_ACTIVE`: apheresis is not a renal-replacement
+  modality and may legitimately be carried alongside one. **Session duration is not
+  part of this column** -- it is expressed by how long the indicator stays at 1 in
+  the event table, so a model reusing this covariate must state the assumed session
+  length (2.5 hours is the average Bihorel 2025 reports, and the value its supplement
+  uses to impute missing start/stop times). Distinct from `HEMOADSORB_ACTIVE`: hemoadsorption
+  gates a *saturable* sorbent arm driven by a cumulative adsorbed state, whereas lipoprotein
+  apheresis is modelled here as a plain first-order loss that leaves no cumulative
+  state to reset between sessions.'
+gloss: canonical for lipoprotein-apheresis-active indicator (time-varying per-session
+  gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

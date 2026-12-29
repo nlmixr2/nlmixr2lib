@@ -1,0 +1,24 @@
+names:
+- CP_TAFENOQUINE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of tafenoquine (an 8-aminoquinoline
+  antimalarial), supplied directly as a time-varying covariate column rather than
+  computed from a coupled PK model. Used in the PD-only concentration-QTcF model of
+  Green 2014, in which each ECG is paired with a time-matched plasma sample.
+example_models: Green_2014_tafenoquine_QTcF.R
+notes: 'Reference: enters the direct-effect limb as `slope_tafenoquine * (CP_TAFENOQUINE_NGML
+  / 1000)`; the published slope is in ms per ug/mL (Green 2014 Table 3), so the in-model
+  term divides by 1000 to convert ng/mL to ug/mL. Set to 0 for placebo and moxifloxacin-only
+  records. Reference values observed: geometric-mean Cmax 186 ng/mL (300 mg), 422
+  ng/mL (600 mg) and 724 ng/mL (1200 mg) after oral dosing with food, median tmax
+  12-15 h (Green 2014 Table 2). Specific scope; plasma matrix. Follows the established
+  `CP_<drug>_<units>` family of concentration-QTc PD drivers (`CP_BALCINRENONE_UM`,
+  `CP_ABROCITINIB_NGML`, `CP_DESMETHYLSERTRALINE_NGML`). Pairs with `CP_MOXIFLOXACIN_NGML`
+  in the same model, which carries the positive-control limb. The registry holds tafenoquine
+  population PK models (Charles 2007, Edstein 2001, Thakkar 2018) from which a user
+  can simulate the concentration trajectory to supply this column.'
+gloss: canonical for instantaneous tafenoquine plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

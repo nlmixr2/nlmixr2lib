@@ -1,0 +1,5 @@
+names:
+- ADAS_NORM
+role: ADAS normalised (per-paper rescaling) PD endpoint.
+gloss: canonical ADAS normalised PD output
+section: Paper-specific PD-endpoint output states

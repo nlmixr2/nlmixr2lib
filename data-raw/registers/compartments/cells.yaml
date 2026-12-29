@@ -1,0 +1,6 @@
+names:
+- cells
+role: Generic cell population PD output.
+example_models: Jager_2011_gemtuzumab.R
+gloss: canonical generic cell population
+section: Cell populations and lymphoid tissues (continued)

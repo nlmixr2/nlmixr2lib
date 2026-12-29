@@ -13,6 +13,8 @@ Shah_2012_mAb_PBPK <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lclup")
+
   compartmentData <- list(
     vp_heart = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     vp_lung = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
@@ -136,7 +138,7 @@ Shah_2012_mAb_PBPK <- function() {
     lfcrn   <- log(4.98e-5);  label("Endosomal FcRn concentration (mol/L)")        # Table 6 (CV% 11.1)
     lclup   <- log(0.0366);   label("Pinocytosis rate per unit whole-body endosomal volume (L/h/L)") # Table 6 (CV% 3.48)
     lkdeg   <- log(42.9);     label("Endosomal degradation rate of FcRn-unbound mAb (1/h)") # Table 6 (CV% 15.7)
-    lclnlf  <- log(9.1);      label("Lymph-node outflow per unit lung plasma flow, C_LNLF (unitless)") # Table 6 (CV% > 50)
+    lf_lymph_node_flow  <- log(9.1);      label("Lymph-node outflow per unit lung plasma flow, C_LNLF (unitless)") # Table 6 (CV% > 50)
 
     # Species-specific FcRn-IgG binding (text p.73, human values).
     lkon    <- log(5.59e8);   label("FcRn-IgG association rate constant; human (1/M/h)") # text p.73
@@ -147,7 +149,7 @@ Shah_2012_mAb_PBPK <- function() {
     fcrn_M  <- exp(lfcrn)
     clup_pv <- exp(lclup)
     kdeg    <- exp(lkdeg)
-    c_lnlf  <- exp(lclnlf)
+    c_lnlf  <- exp(lf_lymph_node_flow)
     kon_M   <- exp(lkon)
     koff    <- exp(lkoff)
 

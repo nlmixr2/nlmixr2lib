@@ -1,0 +1,24 @@
+names:
+- RACE_PAPUAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = Papuan (indigenous Melanesian heritage native to the Indonesian provinces
+  of Papua / West Papua, the western half of the island of New Guinea), 0 = non-Papuan
+  (typically Indonesian residents of mainland-Indonesian Austronesian origin, e.g.,
+  Javanese / Sumatran transmigrants enrolled at Papua-based clinical sites; possibly
+  also any non-Indonesian subjects in mixed cohorts). Used as a binary race / ethnicity
+  indicator in clinical pharmacology studies conducted at sites in Indonesian Papua
+  where the local population is a mixture of indigenous Melanesian Papuans and mainland-Indonesian
+  transmigrants, and where PK differences across the two groups are clinically relevant.
+reference_category: 0 (non-Papuan).
+example_models: Brussee_2016_arginine.R
+notes: Distinct from all existing `RACE_<GROUP>` indicators. Papuans are an indigenous
+  Melanesian / Oceanic population genetically and culturally distinct from `RACE_ASIAN`
+  (mainland-Indonesian transmigrants are typically Austronesian Asian by international
+  population-genetics classification). The Brussee 2016 cohort was enrolled exclusively
+  at the Mitra Masyarakat Hospital in Timika, Papua, so a paired `REGION_INDONESIA`
+  indicator is not needed for that model -- future models that mix Papuan and non-Papuan
+  Indonesian sites may need such a region indicator separately.
+gloss: canonical for Papuan / indigenous Melanesian Indonesian heritage race indicator
+section: Race / ethnicity

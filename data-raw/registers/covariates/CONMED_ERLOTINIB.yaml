@@ -1,0 +1,23 @@
+names:
+- CONMED_ERLOTINIB
+type: binary
+scope: specific
+units: (binary)
+description: '1 = a therapeutic dose of unlabelled erlotinib was given before the
+  observation interval; 0 = no unlabelled erlotinib. In the founding model the tracer
+  is [11C]erlotinib itself, so the indicator marks the self-competition (carrier)
+  condition: a 300 mg oral dose 3 h before the second [11C]erlotinib PET scan, which
+  partially saturates erlotinib''s own hepatic uptake and canalicular efflux transporters.'
+reference_category: 0 (tracer only).
+example_models:
+- HernandezLozano_2019_erlotinib_3c_aif.R
+- HernandezLozano_2019_erlotinib_3c_dif.R
+- HernandezLozano_2019_erlotinib_4c_aif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family (INN = erlotinib). The condition
+  is categorical, not dose-graded: only one dose and one timing (300 mg, 3 h before
+  the tracer) were studied, so the indicator does not support interpolation to other
+  doses.'
+gloss: canonical for unlabelled therapeutic erlotinib given before an erlotinib-tracer
+  study
+section: Concomitant / prior medication

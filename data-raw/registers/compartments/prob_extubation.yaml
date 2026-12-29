@@ -1,0 +1,18 @@
+names:
+- prob_extubation
+role: Probability (0..1) that a patient emerging from general anesthesia has recovered
+  enough spontaneous breathing to be extubated. Falls from 1 at zero effect-site concentration
+  towards 0 at high concentration, `prob_extubation = 1 - Ce^hill_extubation / (Ce^hill_extubation
+  + ec50_extubation^hill_extubation)`. The binary observation it is fitted through
+  is named `extubation` (1 = extubated, 0 = still intubated).
+source_aliases:
+- alias: P_extubation
+  note: '`P_extubation`, `P(extubation)` -- Chon 2024 Figure 4 and Methods 2.5.'
+  from: header
+example_models: Chon_2024_remimazolam_emergence.R
+notes: Time-varying. Clinical extubation criteria depend on the neuromuscular-block
+  reversal and the institution, so the endpoint is not portable between studies without
+  checking how it was decided. Distinct from `prob_ror` (responsiveness), which the
+  same emergence usually reaches first.
+gloss: canonical probability of endotracheal extubation during emergence from anesthesia
+section: Paper-specific PD-endpoint output states

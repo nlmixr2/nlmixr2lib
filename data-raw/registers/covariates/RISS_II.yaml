@@ -1,0 +1,25 @@
+names:
+- RISS_II
+type: binary
+scope: specific
+units: (binary)
+description: '1 = baseline Revised International Staging System (R-ISS) stage II multiple
+  myeloma, 0 = otherwise (R-ISS stage I or stage III). Time-fixed per subject. The
+  R-ISS (Palumbo et al., J Clin Oncol 2015) extends the original ISS (`ISS_II` / `ISS_III`,
+  derived from serum beta-2-microglobulin and albumin alone) by incorporating high-risk
+  chromosomal abnormalities [del(17p), t(4;14), t(14;16)] and serum lactate dehydrogenase
+  (LDH): stage I = ISS I with standard-risk cytogenetics and normal LDH; stage III
+  = ISS III with high-risk cytogenetics or high LDH; stage II = neither stage I nor
+  stage III. Paired with `RISS_III` as mutually exclusive level indicators (R-ISS
+  stage I is the reference level when both = 0).'
+reference_category: 0; family reference level is R-ISS stage I (`RISS_II` = 0 and
+  `RISS_III` = 0).
+example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: 'Mutually exclusive level indicator paired with `RISS_III`, paralleling the
+  `ISS_II` / `ISS_III` family. Distinct from `ISS_II` because R-ISS incorporates cytogenetics
+  and LDH in addition to serum beta-2-microglobulin and albumin, reclassifying a substantial
+  fraction of ISS I and III patients into R-ISS II; do not alias R-ISS onto `ISS_II`
+  / `ISS_III`. Scope: specific to multiple myeloma.'
+gloss: canonical for Revised International Staging System stage II indicator in multiple
+  myeloma
+section: Oncology

@@ -1,0 +1,9 @@
+names:
+- aron
+role: Adaptive-resistance "on" state in time-kill TB / antibiotic-combination PD models.
+  Drives the dynamic isoniazid EC50 adaptive-resistance switch.
+example_models: Clewe_2018_TB_MTP_GPDI_invitro.R
+notes: Drug-suffixed `aron_<drug>` forms are accepted via the registered drug-suffix
+  metabolite tokens.
+gloss: canonical adaptive-resistance on state
+section: Adaptive-resistance bacterial states

@@ -1,0 +1,22 @@
+names:
+- n_nontarget
+type: paper-named-param
+role: Size of the constant, non-infectable cell pool of a viral-dynamics model (cells
+  / volume), held fixed while the target and infected pools move; it carries the measured
+  biomarker that the infection does not consume, so the observed signal is diluted
+  by it.
+source_aliases:
+- alias: 'N'
+  note: '`N` -- Rong 2010 and Ke 2018 Table S9 (6.5e+6 cells/mL).'
+  from: bullet
+example_models:
+- Rong_2010_telaprevir.R
+- Rong_2010_telaprevir_peginterferon.R
+- Ke_2018_grazoprevir_subject1_qsp.R
+notes: Registered 2026-12-26. Sits beside the viral-dynamics initial conditions `target0`
+  and `virus0`; distinct from `target0`, which is the infectable pool at the start
+  of the infection and then evolves, where this pool never does. Spelled out rather
+  than left as the papers' bare `N`, which means a transit-chain length (`ntr`) elsewhere
+  in the register.
+gloss: canonical constant pool of cells that are not targets of the infection
+section: Paper-named mechanistic parameters

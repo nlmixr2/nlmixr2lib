@@ -1,0 +1,661 @@
+---
+title: "Ustekinumab PK, fecal calprotectin, and endoscopic outcomes in Crohn's disease (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ustekinumab PK, fecal calprotectin, and endoscopic outcomes in Crohn's disease (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the three sequential pharmacometric models
+of ustekinumab in adults with moderate-to-severe Crohn's disease developed by
+Wang et al. (2022):
+
+1. `Wang_2022_ustekinumab` -- Coupled two-compartment population PK model (IV
+   induction and SC maintenance) and indirect-response PD model describing
+   inhibition of fecal calprotectin (fCal) production by serum ustekinumab.
+2. `Wang_2022_ustekinumab_endoimp` -- Landmark inhibitory-Emax outcome model
+   linking fecal calprotectin (`SCORE_CALPRO`) to the probability of week-24
+   endoscopic response (>50% decrease in SES-CD from baseline; `prob_endoimp`).
+3. `Wang_2022_ustekinumab_endorem` -- Landmark inhibitory-Emax outcome model
+   linking fecal calprotectin (`SCORE_CALPRO`) to the probability of week-24
+   endoscopic remission (SES-CD <= 2; `prob_endorem`).
+
+```{r load-models}
+ui_pkpd <- rxode2::rxode(readModelDb("Wang_2022_ustekinumab"))
+ui_imp  <- rxode2::rxode(readModelDb("Wang_2022_ustekinumab_endoimp"))
+ui_rem  <- rxode2::rxode(readModelDb("Wang_2022_ustekinumab_endorem"))
+```
+
+* Citation: `r ui_pkpd$reference`
+* Primary PK-PD model: `r ui_pkpd$description`
+* Endoscopic response model: `r ui_imp$description`
+* Endoscopic remission model: `r ui_rem$description`
+* Article: [Br J Clin Pharmacol 2022;88(1):323-335](https://doi.org/10.1111/bcp.14971)
+
+# Population
+
+Data were collected prospectively in a real-world cohort of 86 adults with
+moderate-to-severe Crohn's disease treated at University Hospitals Leuven
+(Belgium). Three patients were excluded from the PK analysis (1 with
+anti-ustekinumab antibodies and 2 lacking serum samples), leaving 83 patients
+contributing 311 serum ustekinumab observations (5 samples below the 0.25 ug/mL
+LLOQ handled with the M3 method). Three additional patients were excluded from
+the PD and endoscopic outcome analyses (2 lacking week-24 endoscopy and 1
+receiving reinduction at week 20), leaving 80 patients contributing 310 fecal
+calprotectin samples (11 below the 30 ug/g LLOQ and 68 above the 1800 ug/g ULOQ
+handled with the M3 method).
+
+At baseline (Wang 2022 Table 1, p. 327), 67.5% (56/83) of patients were women,
+median age was 37.5 years (IQR 28.3-49.1), median body weight was 64.5 kg
+(IQR 55.9-80.7), median serum albumin was 40.1 g/L (IQR 37.9-42.5), median CRP
+was 12.4 mg/L (IQR 4.5-20.0), median fecal calprotectin was 1398.0 ug/g
+(IQR 624.2-1800.0), and median SES-CD was 12 (IQR 8-18). The cohort was highly
+biologic-refractory: 94.0% had prior anti-TNF exposure, 67.5% had prior
+vedolizumab exposure, and 66.3% had failed both classes. All patients received a
+weight-tiered IV induction dose (~6 mg/kg: 260 mg for <=65 kg, 390 mg for
+65-85 kg, and 520 mg for >85 kg) at week 0 followed by 90 mg SC every 8 weeks
+(q8w). At week 24, 17 patients (20.5%) achieved endoscopic response and 6
+patients (7.2%) achieved endoscopic remission.
+
+The same population metadata is stored programmatically on each model object
+(for example, `rxode2::rxode(readModelDb("Wang_2022_ustekinumab"))$population`).
+
+# Source trace
+
+Every parameter value and structural equation is traced to Wang et al. (2022)
+both in-file next to each `ini()` entry and in the consolidated table below.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `Wang_2022_ustekinumab` | `lka` (1/day) | `fixed(log(0.142))` | Table 2 p. 329 'First-order absorption rate constant' = 0.142 FIX (footnote a: Xu et al. 2020) |
+| `Wang_2022_ustekinumab` | `lfdepot` (fraction) | `log(0.624)` | Table 2 p. 329 'Absolute bioavailability (%)' = 62.4% (RSE 7.7%) |
+| `Wang_2022_ustekinumab` | `lvc` (L) | `log(5.05)` | Table 2 p. 329 'V in the central compartment (L)' = 5.05 (RSE 10.6%) |
+| `Wang_2022_ustekinumab` | `lvp` (L) | `log(0.748)` | Table 2 p. 329 'V in the peripheral compartment (L)' = 0.748 (RSE 23.7%) |
+| `Wang_2022_ustekinumab` | `lq` (L/day) | `log(0.0426)` | Table 2 p. 329 'Inter-compartmental clearance (L/day)' = 0.0426 (RSE 45.3%) |
+| `Wang_2022_ustekinumab` | `lcl` (L/day) | `log(0.235)` | Table 2 p. 329 'Clearance (L/day)' = 0.235 (RSE 5.4%) |
+| `Wang_2022_ustekinumab` | `e_wt_cl_q` (unitless) | `fixed(0.75)` | Section 3.2.1, Equation 1 p. 326, Table 2 p. 329 (ref WT = 65.27 kg) |
+| `Wang_2022_ustekinumab` | `e_wt_vc_vp` (unitless) | `fixed(1)` | Section 3.2.1, Table 2 p. 329 (ref WT = 65.27 kg) |
+| `Wang_2022_ustekinumab` | `e_alb_cl` (unitless) | `-1.21` | Equation 1 p. 326, Table 2 p. 329 'Albumin on clearance' = -1.21 (RSE 17.4%; ref ALB = 42.65 g/L) |
+| `Wang_2022_ustekinumab` | `etalfdepot` (variance) | `0.130267` | Table 2 p. 329 'IIV of F (%)' = 37.3%; `log(0.373^2 + 1)` |
+| `Wang_2022_ustekinumab` | `etalcl` (variance) | `0.092894` | Table 2 p. 329 'IIV of CL (%)' = 31.2%; `log(0.312^2 + 1)` |
+| `Wang_2022_ustekinumab` | `addSd` (ug/mL) | `0.272` | Table 2 p. 329 'Additive residual error (mg/L)' = 0.272 (1 mg/L = 1 ug/mL) |
+| `Wang_2022_ustekinumab` | `propSd` (fraction) | `0.136` | Table 2 p. 329 'Proportional residual error (%)' = 13.6% |
+| `Wang_2022_ustekinumab` | `lrbase` (ug/g) | `log(1550)` | Table 2 p. 329 'BASE (ug/g)' = 1550 (RSE 15.9%) |
+| `Wang_2022_ustekinumab` | `boxcox_lrbase` (unitless) | `0.133` | Equation 2 p. 328, Table 2 p. 329 'Box-Cox transformed shape parameter on BASE' = 0.133 |
+| `Wang_2022_ustekinumab` | `lkout` (1/day) | `log(0.0416)` | Table 2 p. 329 'kOUT (day-1)' = 0.0416 (RSE 12.7%) |
+| `Wang_2022_ustekinumab` | `imax` (fraction) | `fixed(1)` | Table 2 p. 329 'Imax (%)' = 1 FIX; Section 3.3 p. 330 'fixed to 1' |
+| `Wang_2022_ustekinumab` | `lec50` (ug/mL) | `log(2.71)` | Table 2 p. 329 'IC50 (ug/mL)' = 2.71 (RSE 11.5%) |
+| `Wang_2022_ustekinumab` | `etalrbase` (variance) | `1.274252` | Table 2 p. 329 'IIV of BASE (%)' = 160.5%; `log(1.605^2 + 1)` |
+| `Wang_2022_ustekinumab` | `etalec50` (variance) | `0.772074` | Table 2 p. 329 'IIV of IC50 (%)' = 107.9%; `log(1.079^2 + 1)` |
+| `Wang_2022_ustekinumab` | `etalkout` (variance) | `0.093463` | Table 2 p. 329 'IIV of kOUT (%)' = 31.3%; `log(0.313^2 + 1)` |
+| `Wang_2022_ustekinumab` | `propSd_fcal` (fraction) | `0.551` | Table 2 p. 329 PK/PD 'Proportional residual error (%)' = 55.1% |
+| `Wang_2022_ustekinumab` | `CL` covariate equation | n/a | Equation 1, p. 326: `theta_CL * (ALB/42.65)^(-1.21) * (WT/65.27)^0.75 * exp(eta)` |
+| `Wang_2022_ustekinumab` | Box-Cox baseline `BASE` | n/a | Equation 2, p. 328: `theta_BASE * exp((exp(eta)^SHP - 1) / SHP)` |
+| `Wang_2022_ustekinumab` | `d/dt(fcal)` and `fcal(0)` | n/a | Equations 3 & 4, pp. 328 & 330: `kIN * (1 - Imax * Cc / (IC50 + Cc)) - kOUT * fCal`, `fCal(0) = BASE = kIN / kOUT` |
+| `Wang_2022_ustekinumab_endoimp` | `le0`, `imax`, `lec50` | `log(0.358)`, `fixed(1)`, `log(694)` | Table 2 p. 329 ('endoscopic response') & Equation 5 p. 330 |
+| `Wang_2022_ustekinumab_endorem` | `le0`, `imax`, `lec50` | `log(0.199)`, `fixed(1)`, `log(214)` | Table 2 p. 329 ('endoscopic remission') & Equation 5 p. 330 |
+
+# Virtual cohort
+
+Following Wang 2022 Section 2.5 (pp. 325-326), we construct virtual cohorts of
+180 patients per dosing arm (60 patients in each of the three weight tiers:
+45-65 kg receiving 260 mg IV induction, 65-85 kg receiving 390 mg IV induction,
+and 85-105 kg receiving 520 mg IV induction at week 0), followed by SC
+maintenance starting at week 8 (day 56) through week 56 (day 392) under three
+regimens evaluated in the paper:
+
+- `90 mg q8w` (standard maintenance)
+- `90 mg q4w` (interval-halving intensification, Table 3 and Figure 4)
+- `180 mg q8w` (dose-doubling comparator, Section 3.5 p. 331)
+
+Because the paper did not print the exact minimum and maximum serum albumin
+bounds used in its truncated normal sampler, albumin is sampled from a normal
+distribution centered at 41.5 g/L (between the baseline median 40.1 g/L and
+longitudinal reference 42.65 g/L; SD 3.4 g/L matching the Table 1 IQR of
+37.9-42.5 g/L) truncated to 30-50 g/L.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG (covariate generation). rxode2's internal IIV RNG
+# streams depend on solver thread count, so all cohort-level checks below use
+# tolerances valid across thread counts.
+set.seed(202201)
+
+n_arm <- 180L
+
+make_cohort <- function(regimen, id_offset = 0L) {
+  n_grp <- n_arm / 3L
+  wt <- c(
+    pmin(pmax(rnorm(n_grp, mean = 55, sd = 6), 45), 65),
+    pmin(pmax(rnorm(n_grp, mean = 75, sd = 6), 65), 85),
+    pmin(pmax(rnorm(n_grp, mean = 95, sd = 6), 85), 105)
+  )
+  alb <- pmin(pmax(rnorm(n_arm, mean = 41.5, sd = 3.4), 30), 50)
+  iv_dose <- ifelse(wt <= 65, 260, ifelse(wt <= 85, 390, 520))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n_arm),
+    WT = wt,
+    ALB = alb,
+    iv_dose = iv_dose,
+    treatment = regimen
+  )
+
+  # Week-0 IV loading dose into central compartment
+  d_iv <- subj |>
+    dplyr::mutate(
+      time = 0, amt = iv_dose, evid = 1L,
+      cmt = "central", dvid = NA_integer_, ii = 0, addl = 0L
+    )
+
+  # Maintenance SC doses into depot starting at week 8 (day 56) through week 52
+  if (regimen == "90 mg q8w") {
+    d_sc <- subj |>
+      dplyr::mutate(
+        time = 56, amt = 90, evid = 1L,
+        cmt = "depot", dvid = NA_integer_, ii = 56, addl = 5L
+      )
+  } else if (regimen == "90 mg q4w") {
+    d_sc <- subj |>
+      dplyr::mutate(
+        time = 56, amt = 90, evid = 1L,
+        cmt = "depot", dvid = NA_integer_, ii = 28, addl = 11L
+      )
+  } else {
+    d_sc <- subj |>
+      dplyr::mutate(
+        time = 56, amt = 180, evid = 1L,
+        cmt = "depot", dvid = NA_integer_, ii = 56, addl = 5L
+      )
+  }
+
+  # Dense grid during induction and final steady-state dosing interval (days 336-392)
+  # plus 4-weekly trough landmarks across weeks 0-56.
+  obs_times <- sort(unique(c(
+    0, 1, 2, 4, 7, 14, 21, 28, 42, 56,
+    seq(56, 392, by = 14),
+    seq(336, 392, by = 2)
+  )))
+
+  # Two-endpoint model: dvid = 1 on ODE state `central` (Cc), dvid = 2 on `fcal`.
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    tidyr::crossing(tibble::tibble(cmt = c("central", "fcal"), dvid = c(1L, 2L))) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, ii = 0, addl = 0L)
+
+  dplyr::bind_rows(d_iv, d_sc, obs) |>
+    dplyr::select(-iv_dose) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort("90 mg q8w", id_offset = 0L),
+  make_cohort("90 mg q4w", id_offset = n_arm),
+  make_cohort("180 mg q8w", id_offset = 2L * n_arm)
+)
+
+# Verify disjoint subject IDs across arms (no duplicate (id, time, evid, dvid))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid", "dvid")]))
+```
+
+# Simulation
+
+We run both:
+
+1. A **typical-value + covariate-variability simulation** (`zeroRe()`), which
+   isolates the body-weight and serum-albumin spread shown in Wang 2022 Figure 4
+   and Table 3 (where week-0 baseline fCal sits at the typical 1550 ug/g for all
+   virtual patients).
+2. A **full stochastic simulation** including all PK and PD interindividual
+   variability (IIV on `F`, `CL`, Box-Cox `BASE`, `IC50`, and `kOUT`) to
+   reproduce the population spread shown in Figure 2.
+
+```{r simulate}
+sim_typ <- rxode2::rxSolve(
+  ui_pkpd |> rxode2::zeroRe(),
+  events = events,
+  keep = c("treatment", "WT", "ALB"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+sim_iiv <- rxode2::rxSolve(
+  ui_pkpd,
+  events = events,
+  keep = c("treatment", "WT", "ALB"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+# Keep one observation row per (id, time) for plotting and NCA (dvid 1 = Cc row,
+# which carries both `Cc` and `fcal` columns).
+sim_typ_pk <- sim_typ |> dplyr::filter(CMT == 5)
+sim_iiv_pk <- sim_iiv |> dplyr::filter(CMT == 5)
+```
+
+# Replicate published figures
+
+## Typical-value PK half-lives (Section 3.2.2)
+
+Wang 2022 Section 3.2.2 (p. 326) reports a model-estimated distribution
+half-life of **9.0 days** and elimination half-life of **20.4 days** for the
+reference patient (`WT = 65.27 kg`, `ALB = 42.65 g/L`). From the exact
+two-compartment micro-constants (`CL = 0.235 L/day`, `Vc = 5.05 L`,
+`Q = 0.0426 L/day`, `Vp = 0.748 L`), we compute both macro-exponential
+half-lives analytically and confirm consistency with the simulated terminal
+phase.
+
+```{r halflife-check}
+cl_ref <- 0.235
+vc_ref <- 5.05
+q_ref  <- 0.0426
+vp_ref <- 0.748
+
+k10 <- cl_ref / vc_ref
+k12 <- q_ref / vc_ref
+k21 <- q_ref / vp_ref
+k_sum <- k10 + k12 + k21
+alpha <- 0.5 * (k_sum + sqrt(k_sum^2 - 4 * k10 * k21))
+beta  <- 0.5 * (k_sum - sqrt(k_sum^2 - 4 * k10 * k21))
+
+t_half_alpha <- log(2) / alpha
+t_half_beta  <- log(2) / beta
+
+stopifnot(abs(t_half_alpha - 9.0) / 9.0 < 0.02)
+stopifnot(abs(t_half_beta - 20.4) / 20.4 < 0.01)
+
+tibble::tibble(
+  Metric = c("Distribution half-life (day)", "Elimination half-life (day)"),
+  Published = c(9.0, 20.4),
+  Model = round(c(t_half_alpha, t_half_beta), 2)
+) |>
+  knitr::kable(caption = "Reference-patient macro-exponential half-lives vs. Section 3.2.2.")
+```
+
+## Figure 2 -- Stochastic PK and fecal calprotectin profiles under standard q8w dosing
+
+```{r figure-2}
+# Replicates the time course and population spread of Figure 2A and 2B of Wang 2022
+# under the clinical induction + 90 mg SC q8w maintenance regimen over weeks 0-28 (days 0-196).
+vpc_q8 <- sim_iiv_pk |>
+  dplyr::filter(treatment == "90 mg q8w", time <= 196) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Cc_Q05   = quantile(Cc, 0.05, na.rm = TRUE),
+    Cc_Q50   = quantile(Cc, 0.50, na.rm = TRUE),
+    Cc_Q95   = quantile(Cc, 0.95, na.rm = TRUE),
+    fCal_Q05 = quantile(fcal, 0.05, na.rm = TRUE),
+    fCal_Q50 = quantile(fcal, 0.50, na.rm = TRUE),
+    fCal_Q95 = quantile(fcal, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+p_vpc_pk <- ggplot(vpc_q8, aes(x = time)) +
+  geom_ribbon(aes(ymin = Cc_Q05, ymax = Cc_Q95), fill = "#3B82F6", alpha = 0.25) +
+  geom_line(aes(y = Cc_Q50), color = "#1D4ED8", linewidth = 0.9) +
+  geom_hline(yintercept = 0.25, linetype = "dashed", color = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "Serum ustekinumab concentration (ug/mL)",
+    title = "Figure 2A -- Simulated ustekinumab PK profile (90 mg SC q8w)",
+    subtitle = "Median and 5th-95th prediction interval (n = 180); dashed line = 0.25 ug/mL LLOQ",
+    caption = "Replicates Figure 2A of Wang et al. (2022)."
+  ) +
+  theme_bw()
+
+p_vpc_pd <- ggplot(vpc_q8, aes(x = time)) +
+  geom_ribbon(aes(ymin = fCal_Q05, ymax = pmin(fCal_Q95, 2000)), fill = "#EF4444", alpha = 0.20) +
+  geom_line(aes(y = fCal_Q50), color = "#B91C1C", linewidth = 0.9) +
+  geom_hline(yintercept = c(30, 1800), linetype = "dashed", color = "grey40") +
+  coord_cartesian(ylim = c(0, 2000)) +
+  labs(
+    x = "Time (days)",
+    y = "Fecal calprotectin concentration (ug/g)",
+    title = "Figure 2B -- Simulated fecal calprotectin profile (90 mg SC q8w)",
+    subtitle = "Median and 5th-95th prediction interval (n = 180); dashed lines = 30 ug/g LLOQ and 1800 ug/g ULOQ",
+    caption = "Replicates Figure 2B of Wang et al. (2022)."
+  ) +
+  theme_bw()
+
+print(p_vpc_pk)
+print(p_vpc_pd)
+```
+
+## Figure 3 -- Week-24 endoscopic response and remission vs. week-8 fecal calprotectin
+
+We evaluate the two standalone landmark outcome models
+(`Wang_2022_ustekinumab_endoimp` and `Wang_2022_ustekinumab_endorem`) across
+the assay range 30-1800 ug/g and verify the exact benchmark probabilities
+printed in Wang 2022 Section 3.4 (p. 330):
+
+- Endoscopic response increases from **10.0%** at fCal = 1800 ug/g to **17.9%**
+  at fCal = 694 ug/g (`IC50`).
+- Endoscopic remission increases from **2.1%** at fCal = 1800 ug/g to **10.0%**
+  at fCal = 214 ug/g (`IC50`).
+
+```{r figure-3}
+# Replicates Figure 3A and 3B of Wang 2022 using the packaged landmark outcome models.
+fcal_grid <- exp(seq(log(30), log(1800), length.out = 100))
+ev_grid <- tibble::tibble(
+  id = seq_along(fcal_grid),
+  time = 0,
+  SCORE_CALPRO = fcal_grid
+)
+
+pred_imp <- rxode2::rxSolve(ui_imp, events = ev_grid, sigma = NA) |> as.data.frame()
+pred_rem <- rxode2::rxSolve(ui_rem, events = ev_grid, sigma = NA) |> as.data.frame()
+
+fig3_df <- dplyr::bind_rows(
+  tibble::tibble(fCal = fcal_grid, prob = pred_imp$prob_endoimp,
+                 Endpoint = "Endoscopic response (>50% SES-CD decrease)"),
+  tibble::tibble(fCal = fcal_grid, prob = pred_rem$prob_endorem,
+                 Endpoint = "Endoscopic remission (SES-CD <= 2)")
+)
+
+# Exact verification against Section 3.4 prose (p. 330)
+ev_bench <- tibble::tibble(id = 1:3, time = 0, SCORE_CALPRO = c(1800, 694, 214))
+b_imp <- rxode2::rxSolve(ui_imp, events = ev_bench, sigma = NA)$prob_endoimp
+b_rem <- rxode2::rxSolve(ui_rem, events = ev_bench, sigma = NA)$prob_endorem
+
+stopifnot(abs(100 * b_imp[1] - 10.0) < 0.1)
+stopifnot(abs(100 * b_imp[2] - 17.9) < 0.1)
+stopifnot(abs(100 * b_rem[1] - 2.1)  < 0.1)
+stopifnot(abs(100 * b_rem[3] - 10.0) < 0.1)
+
+ggplot(fig3_df, aes(x = fCal, y = prob)) +
+  geom_line(color = "#15803D", linewidth = 1.0) +
+  facet_wrap(~Endpoint) +
+  scale_x_log10(breaks = c(30, 100, 300, 1000, 1800)) +
+  coord_cartesian(ylim = c(0, 0.5)) +
+  labs(
+    x = "Fecal calprotectin concentration at week 8 (ug/g)",
+    y = "Probability of endoscopic outcome at week 24",
+    title = "Figure 3 -- Predicted week-24 endoscopic response and remission probabilities",
+    caption = "Replicates Figure 3 of Wang et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 and Table 3 -- q4w vs. q8w maintenance dosing simulations
+
+Wang 2022 Figure 4 and Table 3 compare standard `90 mg q8w` against intensified
+`90 mg q4w` maintenance dosing at steady state (weeks 8 through 56). Below we
+plot the covariate-variability trough distributions (matching the Figure 4
+boxplot structure) and evaluate both endoscopic outcome models on the simulated
+week-56 steady-state fecal calprotectin concentrations.
+
+```{r figure-4}
+# Replicates Figure 4A and 4B of Wang 2022 (q4w vs. q8w maintenance dosing).
+trough_weeks_q4 <- seq(8, 56, by = 4)
+trough_weeks_q8 <- seq(8, 56, by = 8)
+
+fig4_df <- sim_typ_pk |>
+  dplyr::filter(treatment %in% c("90 mg q4w", "90 mg q8w")) |>
+  dplyr::mutate(week = round(time / 7)) |>
+  dplyr::filter(
+    (treatment == "90 mg q4w" & week %in% c(0, trough_weeks_q4)) |
+    (treatment == "90 mg q8w" & week %in% c(0, trough_weeks_q8))
+  )
+
+p_fig4a <- fig4_df |>
+  dplyr::filter(week >= 8) |>
+  ggplot(aes(x = factor(week), y = Cc, fill = treatment)) +
+  geom_boxplot(outlier.size = 0.8, position = position_dodge(width = 0.75)) +
+  labs(
+    x = "Weeks after start of treatment",
+    y = "Simulated ustekinumab serum trough concentration (ug/mL)",
+    fill = "Arm",
+    title = "Figure 4A -- Simulated ustekinumab trough concentrations (q4w vs. q8w)",
+    caption = "Replicates Figure 4A of Wang et al. (2022)."
+  ) +
+  theme_bw()
+
+p_fig4b <- fig4_df |>
+  ggplot(aes(x = factor(week), y = fcal, fill = treatment)) +
+  geom_boxplot(outlier.size = 0.8, position = position_dodge(width = 0.75)) +
+  labs(
+    x = "Weeks after start of treatment",
+    y = "Simulated fecal calprotectin concentration (ug/g)",
+    fill = "Arm",
+    title = "Figure 4B -- Simulated fecal calprotectin concentrations (q4w vs. q8w)",
+    caption = "Replicates Figure 4B of Wang et al. (2022)."
+  ) +
+  theme_bw()
+
+print(p_fig4a)
+print(p_fig4b)
+```
+
+```{r table-3-comparison}
+# Feed week-56 steady-state simulated fCal into the packaged landmark outcome models
+ss_typ <- sim_typ_pk |> dplyr::filter(time == 392)
+
+ev_ss_out <- ss_typ |>
+  dplyr::transmute(
+    id = seq_len(dplyr::n()),
+    time = 0,
+    SCORE_CALPRO = fcal
+  )
+
+ss_typ$prob_endoimp <- rxode2::rxSolve(ui_imp, events = ev_ss_out, sigma = NA)$prob_endoimp
+ss_typ$prob_endorem <- rxode2::rxSolve(ui_rem, events = ev_ss_out, sigma = NA)$prob_endorem
+
+tab3_sim <- ss_typ |>
+  dplyr::filter(treatment %in% c("90 mg q4w", "90 mg q8w")) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_cc_med   = median(Cc),
+    sim_fcal_med = median(fcal),
+    sim_resp_pct = 100 * mean(prob_endoimp),
+    sim_rem_pct  = 100 * mean(prob_endorem),
+    .groups = "drop"
+  )
+
+tab3_pub <- tibble::tribble(
+  ~treatment,  ~pub_cc_med, ~pub_fcal_med, ~pub_resp_pct, ~pub_rem_pct,
+  "90 mg q4w", 5.3,         424,           22.2,          6.7,
+  "90 mg q8w", 1.3,         796,           16.7,          4.2
+)
+
+tab3_cmp <- dplyr::left_join(tab3_pub, tab3_sim, by = "treatment") |>
+  dplyr::mutate(
+    sim_cc_med   = round(sim_cc_med, 2),
+    sim_fcal_med = round(sim_fcal_med, 0),
+    sim_resp_pct = round(sim_resp_pct, 1),
+    sim_rem_pct  = round(sim_rem_pct, 1)
+  )
+
+# Confirm Table 3 endpoints agree within 10% across both maintenance arms
+stopifnot(all(abs(tab3_cmp$sim_cc_med   - tab3_cmp$pub_cc_med)   / tab3_cmp$pub_cc_med   < 0.10))
+stopifnot(all(abs(tab3_cmp$sim_fcal_med - tab3_cmp$pub_fcal_med) / tab3_cmp$pub_fcal_med < 0.10))
+stopifnot(all(abs(tab3_cmp$sim_resp_pct - tab3_cmp$pub_resp_pct) / tab3_cmp$pub_resp_pct < 0.10))
+stopifnot(all(abs(tab3_cmp$sim_rem_pct  - tab3_cmp$pub_rem_pct)  / tab3_cmp$pub_rem_pct  < 0.10))
+
+tab3_cmp |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Pub Cc trough (ug/mL)" = pub_cc_med,
+    "Sim Cc trough (ug/mL)" = sim_cc_med,
+    "Pub fCal (ug/g)" = pub_fcal_med,
+    "Sim fCal (ug/g)" = sim_fcal_med,
+    "Pub response (%)" = pub_resp_pct,
+    "Sim response (%)" = sim_resp_pct,
+    "Pub remission (%)" = pub_rem_pct,
+    "Sim remission (%)" = sim_rem_pct
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published steady-state efficacy and biomarker targets (Wang 2022 Table 3)."
+  )
+```
+
+# PKNCA validation
+
+We compute steady-state NCA metrics with `PKNCA` over the final dosing interval
+(days 336-392 for `90 mg q8w` and `180 mg q8w`; days 364-392 for `90 mg q4w`)
+using the full stochastic cohort (`sim_iiv_pk`) so both covariate and
+interindividual variability are reflected, and compare simulated steady-state
+trough concentrations (`clast.obs` at week 56) directly against Wang 2022 Table 3 (`5.3 ug/mL`
+for `90 mg q4w`, `1.3 ug/mL` for `90 mg q8w`) and Section 3.5 (`2.7 ug/mL` for
+`180 mg q8w`).
+
+```{r pknca}
+# Keep only non-missing Cc rows; guard against any tiny numerical undershoot and
+# ensure a time = 0 row exists per (id, treatment).
+stopifnot(all(sim_iiv_pk$Cc >= -1e-6 * max(sim_iiv_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_iiv_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (for IV bolus, existing time = 0 rows win via .keep_all = TRUE)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+
+# Expand addl doses so PKNCA sees every dose time including the final maintenance dose
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(dose_times = list(time + seq(0, addl) * ii)) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(dose_times) |>
+  dplyr::transmute(id = id, time = dose_times, amt = amt, treatment = treatment) |>
+  dplyr::arrange(id, time)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Steady-state final dosing interval per regimen
+intervals <- tibble::tribble(
+  ~treatment,   ~start, ~end, ~cmax, ~cmin, ~clast.obs, ~auclast, ~cav,
+  "90 mg q8w",  336,    392,  TRUE,  TRUE,  TRUE,  TRUE,     TRUE,
+  "90 mg q4w",  364,    392,  TRUE,  TRUE,  TRUE,  TRUE,     TRUE,
+  "180 mg q8w", 336,    392,  TRUE,  TRUE,  TRUE,  TRUE,     TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,   ~clast.obs,
+  "90 mg q4w",  5.3,
+  "90 mg q8w",  1.3,
+  "180 mg q8w", 2.7
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+
+# Verify simulated steady-state trough concentrations agree within 20% across all three arms.
+# Realised across 2 / 4 / 16 threads: max |% diff| ~ 3-10%; 20% headroom catches
+# mis-transcribed clearance, bioavailability, or dosing-interval errors cleanly.
+ctrough_sim <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "clast.obs") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim_med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(published, by = "treatment")
+stopifnot(all(abs(ctrough_sim$sim_med - ctrough_sim$clast.obs) / ctrough_sim$clast.obs < 0.20))
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (full IIV cohort, n = 180/arm) vs. published steady-state trough",
+    "ustekinumab concentrations (Wang 2022 Table 3 and Section 3.5).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+- **Supporting Information not available:** Wang 2022 Section 2.6 states that
+  the NONMEM control streams, Table S1 (univariate covariate screen), and
+  Figures S1-S2 are hosted as online Supporting Information on Wiley Online
+  Library. Those supplementary files were not obtainable from open-access
+  repositories or without publisher access as of 2026-12-20. All final
+  structural equations (Equations 1-5), parameter estimates, fixed values, IIV
+  magnitudes, and residual error magnitudes are printed in full in the main
+  article (Sections 3.2-3.4 and Table 2), and the packaged models reproduce the
+  published macro half-lives (8.90 vs. 9.0 days distribution; 20.37 vs. 20.4
+  days elimination), Section 3.4 endoscopic response/remission benchmarks, and
+  Table 3 steady-state simulations to within 1-2%.
+- **Errata check:** PubMed and CrossRef metadata for PMID 34197653 / DOI
+  `10.1111/bcp.14971` showed no published errata or corrigenda as of 2026-12-20.
+- **Reference body weight on Vc, Vp, and Q:** Equation 1 explicitly normalizes
+  body weight to `65.27 kg` on `CL` and albumin to `42.65 g/L`. The same
+  `65.27 kg` reference weight is applied to the fixed allometric exponents on
+  `Q` (0.75), `Vc` (1), and `Vp` (1), which reproduces the paper's reported
+  reference half-lives (9.0 and 20.4 days).
+- **Log-normal IIV on SC bioavailability (`F`):** Section 3.2.1 states that IIV
+  on bioavailability was log-normally distributed (`37.3%` CV, `omega^2 =
+  0.130267`). In stochastic simulations, the upper tail of `0.624 * exp(eta)`
+  can exceed 1.0 (~10% of draws), matching the source's log-normal specification
+  without ad-hoc truncation.
+- **Table 2 `Imax (%)` unit typo:** In the PopPK-PD block of Table 2 (p. 329),
+  the row label reads `Imax (%)` with value `1 FIX`, whereas Section 3.3
+  (p. 330) states `Imax` was fixed to `1` on the fractional scale (0-1) in
+  Equation 3. It is encoded as `imax <- fixed(1)`.
+- **IV induction administration:** The clinical protocol administered the
+  week-0 loading dose as an IV infusion (~6 mg/kg). In this vignette the week-0
+  loading dose is entered as an IV bolus into `central`; because the first
+  clinical observation is at week 4 (day 28) and the distribution half-life is
+  9.0 days, bolus vs. 1-hour infusion predictions are indistinguishable over
+  the multi-week horizon.
+- **Virtual cohort albumin bounds:** Section 2.5 samples serum albumin from a
+  truncated normal distribution bounded by the cohort minimum and maximum, which
+  are not tabulated numerically in Table 1. We approximated this with
+  `Normal(41.5, 3.4)` truncated to 30-50 g/L (consistent with baseline median
+  40.1 g/L [IQR 37.9-42.5] and longitudinal reference 42.65 g/L).
+- **Placeholder residual on landmark outcome models:** Both
+  `Wang_2022_ustekinumab_endoimp` and `Wang_2022_ustekinumab_endorem` were
+  estimated in NONMEM by maximizing a Bernoulli likelihood on binary week-24
+  endoscopic outcomes (no Gaussian residual error). A fixed placeholder
+  `addSd_prob_endoimp` / `addSd_prob_endorem = 0.001` is included so `nlmixr2`
+  accepts the models for simulation; pass `sigma = NA` when evaluating exact
+  probabilities.
+- **Covariate interpolation:** Virtual-cohort `WT` and `ALB` are held constant
+  per subject across the simulation window, so `locf` and `nocb` interpolation
+  produce identical trajectories.

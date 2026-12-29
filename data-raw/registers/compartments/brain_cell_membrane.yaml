@@ -1,0 +1,31 @@
+names:
+- brain_cell_membrane
+role: Non-specific phospholipid binding compartment representing the brain cell membranes,
+  introduced in LeiCNS-PK3.0 to replace the instantaneous "binding factor" of LeiCNS-PK1.0.
+  It sits between `brain_ecf` and `brain_icf` and exchanges with BOTH faces using
+  the same water-to-oil / oil-to-water clearance pair (`CL_wo` = `P0` x `sa_bcm`,
+  `CL_ow` = `CL_wo` / 10^logP), so at equilibrium the membrane-to-ECF concentration
+  ratio equals the octanol/water partition coefficient. Its volume is the brain phospholipid
+  volume fraction (0.05) times total brain volume.
+source_aliases:
+- alias: BCM
+  note: '`BCM`, `brain_BCM`, `brainCellMembrane`, `phospholipid`.'
+  from: header
+- alias: brain_BCM
+  note: '`BCM`, `brain_BCM`, `brainCellMembrane`, `phospholipid`.'
+  from: header
+- alias: brainCellMembrane
+  note: '`BCM`, `brain_BCM`, `brainCellMembrane`, `phospholipid`.'
+  from: header
+- alias: phospholipid
+  note: '`BCM`, `brain_BCM`, `brainCellMembrane`, `phospholipid`.'
+  from: header
+example_models: Saleh_2023_quinidine_mouse_pbpk.R
+notes: Named for the anatomical structure rather than the binding substance so it
+  composes with the `brain_<region>` namespace. Because equilibration across the membrane
+  is fast (half-life well under a minute for lipophilic drugs), this state is numerically
+  near-instantaneous; it is nonetheless carried explicitly because it is what makes
+  the intra-brain steady-state identity `P_oct/water = C_BCM / (C_ECF x PHF_ECF)`
+  hold.
+gloss: canonical brain cell-membrane phospholipid compartment
+section: Brain-region namespace

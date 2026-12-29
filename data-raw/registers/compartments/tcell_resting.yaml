@@ -1,0 +1,34 @@
+names:
+- tcell_resting
+- tcell_activated
+- tcell_producing
+- tcell_exhausted
+role: The four first-order-coupled T-cell activation states (cells/uL) of a cytokine-release-syndrome
+  QSP model. `tcell_resting` is the quiescent pool held at a set point by slow homeostatic
+  turnover; drug binding drives resting cells into `tcell_activated`, which proliferates
+  logistically toward a ceiling; activated cells differentiate into `tcell_producing`,
+  the cytokine-secreting pool that drives the downstream mediator network; and `tcell_producing`
+  cells are removed into `tcell_exhausted` by activation-induced cell death (AICD).
+  The resting -> activated -> producing -> exhausted ordering is the mechanistic backbone
+  shared across T-cell-activating therapies, with only the transition-rate values
+  differing by drug.
+source_aliases:
+- alias: Trest
+  note: '`Trest`, `Tact`, `Tcyt`, `Texh` -- Besbassi 2026 paper notation (T_rest /
+    T_act / T_cyt / T_exh).'
+  from: bullet
+example_models:
+- Besbassi_2026_blinatumomab_qsp.R
+- Besbassi_2026_theralizumab_qsp.R
+- Besbassi_2026_muromonab_qsp.R
+notes: 'Ratified by the maintainers 2026-12-24 (PMC13762425). These are ACTIVATION-phenotype
+  states, distinct from the LOCATION-based circulating / marrow pools `tcell_central`
+  / `tcell_bonemarrow`: a model may in principle carry both axes, so the activation
+  states are named by phenotype rather than by site. `tcell_producing` names the cytokine-producing
+  phenotype (paper `T_cyt`); the longer `tcell_cytokine_producing` was rejected as
+  needlessly verbose. Distinct from the combinatorial receptor-synapse states of `Abrams_2022_sar442257_qsp.R`,
+  which are genuinely paper-specific and use `paper_specific_compartments`; these
+  four generalise to any CRS / CAR-T / T-cell-engager QSP model and so are registered
+  as canonicals.'
+gloss: canonical T-cell activation-state cascade
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

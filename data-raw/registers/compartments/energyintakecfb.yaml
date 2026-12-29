@@ -1,0 +1,15 @@
+names:
+- energyintakecfb
+role: 'Percent change in energy intake from baseline. **Sign convention: NEGATIVE
+  for reduced intake.** Algebraic output in the founding models: the drug effect on
+  intake minus the compensatory appetite term, `energyintakecfb = effect - kcomp_ei
+  * bwcfb`.'
+example_models:
+- Zheng_2023_compoundh_cyno.R
+- Zheng_2023_dulaglutide_cyno.R
+- Zheng_2023_compoundh_human.R
+notes: Ratified 2026-12-10 with the Zheng 2023 extraction. Food intake measured as
+  kcal per day; a model of intake in absolute units (kcal/day, g/day) should register
+  a sibling rather than overload this name.
+gloss: canonical percent change from baseline in energy (food) intake
+section: Body-weight PD output

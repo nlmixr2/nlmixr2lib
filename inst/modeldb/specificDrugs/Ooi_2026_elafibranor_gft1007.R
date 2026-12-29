@@ -418,17 +418,17 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     # by whether the sample was drawn within 2.5 h of the last dose. Note the
     # 2.5 h split, versus 5 h for the parent.
     # ==================================================================
-    expSdP1Late <- 0.251
+    expSd_phase1_late <- 0.251
     label("Residual SD, phase I, >2.5 h since last dose; log scale (unitless)")     # Table S3 'RUV Phase I TSLD>2.5h (CV)' 0.251 [RSE 1.94%]
-    expSdP1Early <- 0.421
+    expSd_phase1_early <- 0.421
     label("Residual SD, phase I, <=2.5 h since last dose; log scale (unitless)")    # Table S3 'RUV Phase I TSLD<=2.5h (CV)' 0.421 [RSE 2.82%]
-    expSdP2Late <- 0.429
+    expSd_phase2_late <- 0.429
     label("Residual SD, phase II, >2.5 h since last dose; log scale (unitless)")    # Table S3 'RUV Phase II TSLD>2.5h (CV)' 0.429 [RSE 7.58%]
-    expSdP2Early <- 0.448
+    expSd_phase2_early <- 0.448
     label("Residual SD, phase II, <=2.5 h since last dose; log scale (unitless)")   # Table S3 'RUV Phase II TSLD<=2.5h (CV)' 0.448 [RSE 7.22%]
-    expSdP3Late <- 0.496
+    expSd_phase3_late <- 0.496
     label("Residual SD, phase III, >2.5 h since last dose; log scale (unitless)")   # Table S3 'RUV Phase III TSLD>2.5h (CV)' 0.496 [RSE 6.56%]
-    expSdP3Early <- 0.525
+    expSd_phase3_early <- 0.525
     label("Residual SD, phase III, <=2.5 h since last dose; log scale (unitless)")  # Table S3 'RUV Phase III TSLD<=2.5h (CV)' 0.525 [RSE 3.14%]
 
     # IIV on the residual error. The phase III early stratum is 0 (FIX) and
@@ -524,9 +524,9 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     isPh1 <- 1 - isPh2 - isPh3
 
     expSdSel <-
-      isPh1 * (isEarly * expSdP1Early + isLate * expSdP1Late) +
-      isPh2 * (isEarly * expSdP2Early + isLate * expSdP2Late) +
-      isPh3 * (isEarly * expSdP3Early + isLate * expSdP3Late)
+      isPh1 * (isEarly * expSd_phase1_early + isLate * expSd_phase1_late) +
+      isPh2 * (isEarly * expSd_phase2_early + isLate * expSd_phase2_late) +
+      isPh3 * (isEarly * expSd_phase3_early + isLate * expSd_phase3_late)
 
     # The phase III early stratum has IIV on the residual error fixed to 0.
     etaruvSel <-

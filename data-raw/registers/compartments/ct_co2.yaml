@@ -1,0 +1,8 @@
+names:
+- ct_co2
+role: Peripheral (non-brain) tissue blood-gas CO2 content state; driven by tissue
+  blood flow times arterial-minus-venous CO2 difference plus tissue CO2 metabolic
+  production.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical peripheral-tissue blood CO2 content
+section: Mann 2022 respiratory / cerebrovascular physiology states

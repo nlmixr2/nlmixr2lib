@@ -1,0 +1,19 @@
+names:
+- CONMED_CEFOPERAZONE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered cefoperazone (third-generation cephalosporin,
+  eliminated predominantly by biliary excretion) at the pharmacokinetic observation,
+  0 = no concomitant cefoperazone. Time-varying when comedication start / stop events
+  are captured; time-fixed at the analysis baseline in sources that record comedication
+  only as a per-record flag.
+reference_category: 0 (no concomitant cefoperazone).
+example_models: Shen_2024_vancomycin.R
+notes: Named-drug member of the `CONMED_<INN>` family. Cefoperazone is unusual among
+  cephalosporins in being cleared mainly by the biliary rather than the renal route,
+  so it should not be folded into a renal-competition class indicator. Register sibling
+  named canonicals for other cephalosporins screened by name rather than reusing this
+  one.
+gloss: canonical for concomitant cefoperazone coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

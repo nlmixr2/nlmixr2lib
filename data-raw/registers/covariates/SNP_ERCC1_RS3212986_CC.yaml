@@ -1,0 +1,26 @@
+names:
+- SNP_ERCC1_RS3212986_CC
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary genotype indicator for the *ERCC1* (excision repair cross-complementation
+  group 1, nucleotide-excision-repair DNA-repair gene) rs3212986 (C8092A, 3''-UTR)
+  polymorphism: 1 = subject carries the homozygous wild-type C/C genotype; 0 = otherwise
+  (A/C heterozygote or A/A homozygote). Time-fixed per subject (germline genotype).'
+reference_category: 0, i.e. the A/C + A/A (variant-A-carrier) group.
+example_models: Cao_2022_pemetrexed.R
+notes: The variant allele at rs3212986 is A (the common / wild-type allele is C),
+  so the covariate effect attaches to the **wild-type C/C homozygote** rather than
+  to variant-allele carriage. A generic mutant-allele-presence indicator (`SNP_ERCC1_RS3212986`,
+  1 = any A allele) would group the A/C heterozygotes with the A/A homozygotes and
+  flag exactly the reference stratum -- the inverse of the reported effect -- so the
+  homozygote-specific `_CC` indicator is used (same wild-type-homozygote-anchored
+  pattern as `SNP_SLCO1B1_RS4149057_CC`). Cao 2022 reports rs3212986 C/C homozygotes
+  as having higher pemetrexed intercompartmental clearance than the two variant genotypes
+  and speculates (Discussion) that ERCC1 genotype may modulate pemetrexed plasma-protein
+  binding or tissue distribution; the mechanism is not established. Genotype counts
+  in the cohort were A/A:A/C:C/C = 15:56:45 (Supplementary Table S2). Distinct from
+  the other commonly investigated *ERCC1* variant rs11615 (T19007C / N118N), which
+  Cao 2022 genotyped but did not retain.
+gloss: canonical for ERCC1 rs3212986 (C8092A) homozygous wild-type C/C genotype indicator
+section: Pharmacogenomic SNPs

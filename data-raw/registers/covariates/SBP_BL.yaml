@@ -1,0 +1,18 @@
+names:
+- SBP_BL
+type: continuous
+scope: general
+units: mmHg
+description: Systolic blood pressure at the moment treatment starts. See the `_PRESURG`
+  / `_BL` anchor-pair note above.
+source_aliases:
+- alias: SBP
+  note: '`SBP` (baseline row of Dings 2026 Table 2) -- same orientation, no value
+    transformation.'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: 'Reference: power scaling and additive Emax baseline anchor. Reference values
+  observed: 92 mmHg (Dings 2026 population median; cohort means 92.3 and 93 mmHg).
+  General scope.'
+gloss: canonical for systolic blood pressure at treatment baseline
+section: Vital signs

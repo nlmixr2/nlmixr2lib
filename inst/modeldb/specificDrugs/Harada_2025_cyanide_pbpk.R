@@ -88,14 +88,14 @@ Harada_2025_cyanide_pbpk <- function() {
     # Partition coefficients (unitless). lkp_<tissue> is the registered
     # tissue-to-plasma family; lppa is the plasma-to-AIR coefficient that
     # gates pulmonary uptake and is therefore not a member of that family.
-    lppa       <- fixed(log(281)); label("Plasma:air partition coefficient (unitless)")            # Suppl. Material 1 (Ppa = 281)
+    lpc_plasma_air       <- fixed(log(281)); label("Plasma:air partition coefficient (unitless)")            # Suppl. Material 1 (Ppa = 281)
     lkp_liver  <- fixed(log(5.1)); label("Liver:plasma partition coefficient (unitless)")           # Suppl. Material 1 (Php = 5.1)
     lkp_muscle <- fixed(log(2.8)); label("Muscle:plasma partition coefficient (unitless)")          # Suppl. Material 1 (Pmp = 2.8)
     lkp_other  <- fixed(log(5.4)); label("Other-tissue:plasma partition coefficient (unitless)")    # Suppl. Material 1 (Pop = 5.4)
 
     # Ventilation and blood flows (L/min). q_liver + q_muscle + q_other =
     # 1.6 + 4.9 + 4.2 = 10.7 = q_tot exactly, so the flow table closes.
-    lq_alv     <- fixed(log(16.5)); label("Alveolar ventilation (L/min)")                           # Suppl. Material 1 (Qalv = 16.5)
+    lq_alveolar_ventilation     <- fixed(log(16.5)); label("Alveolar ventilation (L/min)")                           # Suppl. Material 1 (Qalv = 16.5)
     lq_tot     <- fixed(log(10.7)); label("Cardiac output (L/min)")                                 # Suppl. Material 1 (Qtot = 10.7)
     lq_liver   <- fixed(log(1.6));  label("Liver blood flow (L/min)")                               # Suppl. Material 1 (Qh = 1.6)
     lq_muscle  <- fixed(log(4.9));  label("Muscle blood flow (L/min)")                              # Suppl. Material 1 (Qm = 4.9)
@@ -139,12 +139,12 @@ Harada_2025_cyanide_pbpk <- function() {
     # they remain overridable via rxSolve(params = c(...)) for the
     # sensitivity analyses the paper's Discussion calls for.
     # ------------------------------------------------------------------
-    ppa       <- exp(lppa)
+    pc_plasma_air       <- exp(lpc_plasma_air)
     php       <- exp(lkp_liver)
     pmp       <- exp(lkp_muscle)
     pop       <- exp(lkp_other)
 
-    qalv      <- exp(lq_alv)
+    qalv      <- exp(lq_alveolar_ventilation)
     qtot      <- exp(lq_tot)
     qh        <- exp(lq_liver)
     qm        <- exp(lq_muscle)
@@ -200,7 +200,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # ------------------------------------------------------------------
 
     # Plasma: alveolar exchange + erythrocyte exchange + venous return.
-    d/dt(plasma) <- (qalv * (ca - plasma / ppa) +
+    d/dt(plasma) <- (qalv * (ca - plasma / pc_plasma_air) +
                      cle * (erythrocytes / peBind - plasma) +
                      fp * qtot * (cvPlasma - plasma)) / vp
 

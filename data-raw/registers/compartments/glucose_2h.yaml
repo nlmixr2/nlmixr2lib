@@ -1,0 +1,20 @@
+names:
+- glucose_2h
+role: 'Plasma glucose measured 2 h (120 min) after the standard oral glucose load
+  of an oral glucose tolerance test (OGTT), as a longitudinal PD or disease-progression
+  output. One value per OGTT visit. Distinct from `fpg` (the fasting 0-min measurement),
+  `glucose` (the instantaneous plasma glucose, whether a turnover state or an algebraic
+  profile) and `glucose_mean` (a time-averaged value): the 2-h value is a single timed
+  sample after a defined challenge and a diagnostic criterion for diabetes in its
+  own right. The `_2h` suffix is a role suffix on the analyte, read like `glucose_mean`.
+  Units are documented per model (mg/dL in the founding example).'
+source_aliases:
+- alias: GLU120
+  note: '`GLU120` -- used in `Morales_2023_type1Diabetes.R` (Morales 2023 Eq. 1).'
+  from: header
+example_models: Morales_2023_type1Diabetes.R
+notes: Ratified by the maintainers on 2026-11-06 with the Morales 2023 extraction.
+  The baseline 2-h / fasting ratio used as a covariate is the covariate-register entry
+  `OGTT_GLU_RATIO_BL`.
+gloss: canonical 2-h post-load OGTT plasma glucose output
+section: Endogenous metabolic species

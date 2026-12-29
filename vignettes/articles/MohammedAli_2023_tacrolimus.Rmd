@@ -68,7 +68,7 @@ below collects them in one place for review.
 | `lq` (CLD/F) | 37.6 L/h (RSE 13.5%) | Table 3, row `CL D /F` |
 | `lvp` (Vp/F) | 460 L (RSE 27.8%) | Table 3, row `Vp` |
 | `lmtt` (MTT) | 2.91 h (RSE 15.5%) | Table 3, row `MTT`; Results 3.2 "mean absorption transit time of 2 h 55 min" |
-| `nn_fix` (NN) | 2, fixed | Table 3, row `NN = 2 FIX`; Results 3.2 "the number of absorption compartments were fixed to 2" |
+| `ntr` (NN) | 2, fixed | Table 3, row `NN = 2 FIX`; Results 3.2 "the number of absorption compartments were fixed to 2" |
 | `lka` (Ka) | 0.72 1/h (RSE 33.2%) | Table 3, row `Ka` |
 | `etalcl` | CV 37.9% (RSE 17.9%) | Table 3, `IIV %` column on the `CL/F HM` row |
 | `etalvc` | CV 70% (RSE 41.4%) | Table 3, `IIV %` column on the `Vc/F` row |

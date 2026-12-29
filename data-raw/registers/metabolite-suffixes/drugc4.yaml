@@ -1,0 +1,9 @@
+names:
+- drugc4
+role: Drug-name suffix for the undisclosed oral multikinase inhibitor that Terranova
+  2013 calls Drug C4 (`depot_drugc4`, `central_drugc4`, `lka_drugc4`, `lvc_drugc4`,
+  `lkel_drugc4`, `ldrug_slope_drugc4`, `ldamage_transit_drugc4`, `Cc_drugc4`).
+example_models: Terranova_2013_drugC4_gemcitabine_mouse.R
+notes: Coded compound with no disclosed INN; see `drugc1`.
+gloss: canonical Terranova 2013 coded compound Drug C4 suffix
+section: K-PD virtual drug compartments

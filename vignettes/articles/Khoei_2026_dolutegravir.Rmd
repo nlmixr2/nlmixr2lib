@@ -1,0 +1,652 @@
+---
+title: "Dolutegravir (Khoei 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dolutegravir (Khoei 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Khoei et al. (2026) developed three independent one-compartment oral population
+pharmacokinetic (PopPK) models for dolutegravir (DTG; 50 mg once daily) across
+three cohorts of antiretroviral therapy (ART)-experienced, virally suppressed
+adults with HIV in the United States:
+
+1. `Khoei_2026_dolutegravir_ipk`: prospective intensive PK study (iPK) nested
+   within the Multicenter AIDS Cohort Study (MACS) / Women's Interagency HIV
+   Study (WIHS) Combined Cohort Study (MWCCS).
+2. `Khoei_2026_dolutegravir_wihs`: retrospective sparse PK cohort of women with
+   HIV in the WIHS, fitted with Bayesian priors from iPK and fixed iPK
+   absorption parameters.
+3. `Khoei_2026_dolutegravir_macs`: retrospective sparse PK cohort of men with
+   HIV in the MACS with multiply imputed time-after-dose (30 LSTM-imputed
+   datasets), fitted with Bayesian priors from iPK and fixed iPK absorption
+   parameters.
+
+```{r metadata}
+ui_ipk  <- rxode2::rxode(readModelDb("Khoei_2026_dolutegravir_ipk"))
+ui_wihs <- rxode2::rxode(readModelDb("Khoei_2026_dolutegravir_wihs"))
+ui_macs <- rxode2::rxode(readModelDb("Khoei_2026_dolutegravir_macs"))
+```
+
+* Citation: `r ui_ipk$reference`
+* Article: [HIV Med. 2026;27(9):1517-1529](https://doi.org/10.1111/hiv.70278)
+* Open-access full text: [PMC13547437](https://pmc.ncbi.nlm.nih.gov/articles/PMC13547437/)
+* Descriptions:
+  * **iPK**: `r ui_ipk$description`
+  * **WIHS**: `r ui_wihs$description`
+  * **MACS**: `r ui_macs$description`
+
+# Population
+
+Baseline demographics for the three cohorts are reported in Table 1 of Khoei et
+al. (2026) (time-varying covariates summarized as each participant's last
+non-missing value). All participants were ART-experienced, virally suppressed
+adults receiving dolutegravir 50 mg orally once daily:
+
+* **iPK (MWCCS)**: 44 adults (349 observations; 0 below the 30 ng/mL lower limit
+  of quantification [BLQ]) enrolled at 4 US sites (UNC, Emory, JHU, UCSF);
+  median age 57.5 years (IQR 47.5-63.2; 40.9% >= 60 years), 56.8% women, 72.7%
+  Black, 15.9% White, 11.4% Multi-Racial, 9.1% Hispanic; median body weight
+  90.3 kg (IQR 79.3-109.8), median total bilirubin 0.4 mg/dL (IQR 0.3-0.5),
+  median eGFR 71.6 mL/min/1.73 m^2 (IQR 51.1-81.8), 29.5% current smokers.
+* **WIHS**: 193 women (920 observations; 45 [4.9%] BLQ excluded) switching to a
+  DTG-based regimen in 2014 or later (median 4 post-switch semi-annual visits,
+  IQR 3-6, range 1-10); median age 55.0 years (IQR 50.0-60.0; 25.4% >= 60
+  years), 52.8% Black, 20.2% White, 16.6% Multi-Racial, 10.4% Other, 15.5%
+  Hispanic; median body weight 81.2 kg (IQR 65.3-99.8), median total bilirubin
+  0.6 mg/dL (IQR 0.5-0.8), median eGFR 69.5 mL/min/1.73 m^2 (IQR 61.1-79.8).
+* **MACS**: 137 men (455 observations; 12 [2.6%] BLQ excluded) switching to a
+  DTG-based regimen in 2014 or later; median age 60.3 years (IQR 55.4-67.4;
+  53.3% >= 60 years), 70.8% White, 19.7% Black, 5.8% Other, 3.6% Multi-Racial,
+  14.6% Hispanic; median body weight 80.8 kg (IQR 69.8-91.4), median total
+  bilirubin 0.5 mg/dL (IQR 0.4-0.6), median eGFR 70.2 mL/min/1.73 m^2 (IQR
+  60.7-85.7).
+
+The same metadata are attached programmatically to each model via
+`readModelDb("<model>")()$population`.
+
+# Source trace
+
+Every parameter and structural equation in the three model files
+(`inst/modeldb/specificDrugs/Khoei_2026_dolutegravir_ipk.R`,
+`Khoei_2026_dolutegravir_wihs.R`, and `Khoei_2026_dolutegravir_macs.R`) carries
+an inline source-location comment. The table below collects the complete trace
+against Khoei et al. (2026) Table 2, Table 3, Table 4, and Supplement 1
+(NONMEM control streams A, B, and C).
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All 3 | 1-cmt oral ODE (`depot`, `central`), first-order absorption (`ka`), lag (`alag(depot)`), linear elimination (`kel = cl/vc`) | n/a | Methods (PopPK analysis); Results (Structural model); Supplement 1A/1B/1C (`$SUBROUTINE ADVAN2 TRANS2`, `ALAG1`, `S2 = V`) |
+| iPK | `lcl` (CL/F) | `log(1.21)` L/h | Table 2 (`1.21`, 5.1% RSE); Supplement 1B/1C `$THETAP` (`1.21`) |
+| iPK | `lvc` (V/F) | `log(21.24)` L | Table 2 (`21.24`, 4.7% RSE); Table 3 and `$THETAP` round to `21.2` |
+| iPK | `lka` (KA) | `log(1.97)` 1/h | Table 2 (`1.97`, 22.8% RSE); Supplement 1B/1C `$THETAP` (`1.97`) |
+| iPK | `ltlag` (ALAG) | `log(0.353)` h | Supplement 1B/1C `$THETAP` (`0.353`); Table 2 rounds to `0.35` (7.3% RSE) |
+| iPK | `etalcl + etalvc + etalka` (OMEGA block) | `c(0.0999, 0.0351, 0.0551, 0.169, 0.234, 1.95)` | Supplement 1A (`$OMEGA BLOCK(3)`) + Supplement 1B/1C `$OMEGAP BLOCK(3)`; diagonals match Table 2 (`0.09`, `0.05`, `1.95`) and Table 3 SDs (`0.31`, `0.23`, `1.39`) |
+| iPK | `propSd` | `sqrt(0.0564)` (= 0.2375) | Supplement 1B/1C `$SIGMAP` (`5.64E-02`); matches Table 2 (`0.05`, 20.0% RSE) and Table 3/prose SD (`0.23`) |
+| WIHS | `lcl` (CL/F) | `log(1.26)` L/h | Table 2 (`1.26`, 4.1% RSE); Table 4 (`1.26`) |
+| WIHS | `lvc` (V/F) | `log(38.95)` L | Table 2 (`38.95`, 12.2% RSE); Table 4 rounds to `38.9` |
+| WIHS | `lka`, `ltlag` | `fixed(log(1.97))`, `fixed(log(0.353))` | Supplement 1B (`1.97 FIX`, `0.353 FIX`); Table 2 (`1.97 FIX`, `0.35 FIX`) |
+| WIHS | `e_tbili_cl` (ref 0.41 mg/dL) | `-0.20` | Table 2 (`-0.20`, 34.2% RSE); Supplement 1B `$PK` (`(BILI/0.41)**THETA(5)`); Table 2 fn b prints `0.4` |
+| WIHS | `e_smoke_cl` | `log(1.21)` (ratio 1.21) | Table 2 (`1.21`, 5.3% RSE); Supplement 1B `$PK` (`IF(CURSMOKE.EQ.1) CLCURSMOKE = THETA(6)`) |
+| WIHS | `e_wt_vc` (ref 77.38 kg) | `0.58` | Table 2 (`0.58`, 52.5% RSE); Supplement 1B `$PK` (`(WEIGHT/77.38)**THETA(7)`); Table 2 fn c prints `81.6` |
+| WIHS | `etalcl`, `etalvc` | `0.15`, `0.39` | Table 2 (`omega^2 CL/F = 0.15`, 13.3% RSE; `omega^2 V/F = 0.39`, 33.3% RSE); Supplement 1B diagonal `$OMEGA` |
+| WIHS | `propSd`, `addSd` | `sqrt(0.15)` (0.3873), `sqrt(0.02)` (0.1414 ug/mL) | Table 2 (`sigma^2 prop = 0.15`, 6.6% RSE; `sigma^2 add = 0.02`, 45.0% RSE); Supplement 1B `$ERROR` |
+| MACS | `lcl` (CL/F) | `log(0.95)` L/h | Table 2 (`0.95`, 4.8% RSE); Results prose mean (SD) `0.95 (0.04)` L/h |
+| MACS | `lvc` (V/F) | `log(20.04)` L | Table 2 (`20.04`, 17.2% RSE); Abstract/Results prose `19.8` L |
+| MACS | `lka`, `ltlag` | `fixed(log(1.97))`, `fixed(log(0.353))` | Supplement 1C (`1.97 FIXED`, `0.353 FIXED`); Table 2 (`1.97 FIX`, `0.35 FIX`) |
+| MACS | `e_tbili_cl` (ref 0.6 mg/dL) | `-0.18` | Table 2 (`-0.18`, 38.4% RSE); prose `-0.187`; Supplement 1C `$PK` (`(TBILI/0.6)**THETA(5)`) |
+| MACS | `e_wt_cl` (ref 79.6 kg) | `0.34` | Table 2 (`0.34`, 68.6% RSE); prose `0.342`; Supplement 1C `$PK` (`(WEIGHT/79.6)**THETA(6)`); Table 2 fn b prints `80.8` |
+| MACS | `e_age_cl` (ref 60.9 years) | `0.24` | Table 2 (`0.24`, 74.3% RSE); Supplement 1C `$PK` (`(age/60.9)**THETA(7)`); Table 2 fn b prints `61.3` |
+| MACS | `e_race_black_cl`, `e_race_other_cl` | `log(0.97)`, `log(1.03)` | Table 2 (`0.97`, 9.1% RSE; `1.03`, 14.1% RSE); Supplement 1C `$PK` (`RACE_NIH == 4` Black, `{1,3,6,7}` Other, `5` White ref) |
+| MACS | `e_race_hispanic_cl` | `log(0.93)` | Table 2 (`0.93`, 12.1% RSE); Supplement 1C `$PK` (`HISP == 2` Hispanic vs `HISP == 1` non-Hispanic) |
+| MACS | `etalcl`, `etalvc` | `0.10`, `0.48` | Table 2 (`omega^2 CL/F = 0.10`, 22.2% RSE; `omega^2 V/F = 0.48`, 94.1% RSE); Supplement 1C diagonal `$OMEGA` |
+| MACS | `propSd`, `addSd` | `sqrt(0.14)` (0.3742), `sqrt(0.09)` (0.30 ug/mL) | Table 2 (`sigma^2 prop = 0.14`, 13.0% RSE; `sigma^2 add = 0.09`, 41.4% RSE); Supplement 1C `$ERROR` |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. We generate three
+virtual cohorts of 150 adults each (disjoint subject IDs across cohorts) whose
+covariate distributions approximate the medians, IQRs, and category proportions
+in Table 1 of Khoei et al. (2026). All subjects receive dolutegravir 50 mg
+orally once daily (`ii = 24` h) for 10 days (`addl = 9`, last dose at
+`t = 216` h), exceeding 10 elimination half-lives in all three models to reach
+steady state cleanly without steady-state search edge cases. Observation rows
+target the ODE state `central` (from which rxode2 returns `Cc` automatically)
+and span the final 24-hour steady-state dosing interval (`t = 216` to `240` h,
+or `tad = 0` to `24` h) for NCA and Figures 1 and 3, plus an extended washout
+grid (`t = 216` to `264` h, `tad = 0` to `48` h) for the WIHS Figure 2
+replication.
+
+```{r cohort}
+set.seed(20260717)
+
+n_sub <- 150L
+t_ss_start <- 216 # 10th daily dose (t = 0, 24, ..., 216 h; >= 10 half-lives)
+obs_grid_24 <- t_ss_start + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
+obs_grid_48 <- c(obs_grid_24, t_ss_start + c(28, 32, 36, 40, 44, 48))
+
+make_events <- function(subj_df, obs_times, cohort_label) {
+  doses <- subj_df |>
+    dplyr::mutate(
+      time = 0,
+      amt  = 50,
+      evid = 1L,
+      cmt  = "depot",
+      ii   = 24,
+      addl = 9L
+    )
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = 0,
+      evid = 0L,
+      cmt  = "central",
+      ii   = 0,
+      addl = 0L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(cohort = cohort_label) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Helper to draw positive log-normal variates matching Table 1 median and IQR
+rlnorm_med_iqr <- function(n, med, q25, q75, lo, hi) {
+  sdlog <- log(q75 / q25) / (2 * qnorm(0.75))
+  x <- stats::rlnorm(n, meanlog = log(med), sdlog = sdlog)
+  pmin(pmax(x, lo), hi)
+}
+
+# 1. iPK cohort (no covariates in final model; IDs 1..150)
+subj_ipk <- tibble::tibble(id = seq_len(n_sub))
+ev_ipk <- make_events(subj_ipk, obs_grid_24, "iPK")
+
+# 2. WIHS cohort (TBILI, SMOKE, WT; IDs 201..350)
+# Table 1 WIHS: WT median 81.2 (IQR 65.3-99.8) kg; TBILI median 0.6 (IQR 0.5-0.8) mg/dL
+# Converted to canonical SI umol/L (* 17.1). Smoking prevalence ~37.2% (Table 1).
+subj_wihs <- tibble::tibble(
+  id    = 200L + seq_len(n_sub),
+  WT    = rlnorm_med_iqr(n_sub, med = 81.2, q25 = 65.3, q75 = 99.8, lo = 45, hi = 160),
+  TBILI = rlnorm_med_iqr(n_sub, med = 0.6, q25 = 0.5, q75 = 0.8, lo = 0.15, hi = 2.5) * 17.1,
+  SMOKE = stats::rbinom(n_sub, size = 1L, prob = 0.372)
+)
+ev_wihs <- make_events(subj_wihs, obs_grid_48, "WIHS")
+
+# 3. MACS cohort (TBILI, WT, AGE, RACE_BLACK, RACE_OTHER, RACE_HISPANIC; IDs 401..550)
+# Table 1 MACS: AGE median 60.3 (IQR 55.4-67.4) yr; WT median 80.8 (IQR 69.8-91.4) kg;
+# TBILI median 0.5 (IQR 0.4-0.6) mg/dL; Race: 70.8% White, 19.7% Black, 9.4% Other/Multi;
+# Ethnicity: 14.6% Hispanic.
+race_draw_macs <- sample(
+  c("White", "Black", "Other"),
+  size = n_sub,
+  replace = TRUE,
+  prob = c(0.708, 0.197, 0.095)
+)
+subj_macs <- tibble::tibble(
+  id            = 400L + seq_len(n_sub),
+  WT            = rlnorm_med_iqr(n_sub, med = 80.8, q25 = 69.8, q75 = 91.4, lo = 50, hi = 150),
+  AGE           = pmin(pmax(stats::rnorm(n_sub, mean = 60.3, sd = (67.4 - 55.4) / 1.349), 30), 85),
+  TBILI         = rlnorm_med_iqr(n_sub, med = 0.5, q25 = 0.4, q75 = 0.6, lo = 0.15, hi = 2.5) * 17.1,
+  RACE_BLACK    = as.integer(race_draw_macs == "Black"),
+  RACE_OTHER    = as.integer(race_draw_macs == "Other"),
+  RACE_HISPANIC = stats::rbinom(n_sub, size = 1L, prob = 0.146)
+)
+ev_macs <- make_events(subj_macs, obs_grid_24, "MACS")
+
+# Regression guard: disjoint (id, time, evid) across all event tables
+all_ev_keys <- dplyr::bind_rows(
+  ev_ipk  |> dplyr::select(id, time, evid),
+  ev_wihs |> dplyr::select(id, time, evid),
+  ev_macs |> dplyr::select(id, time, evid)
+)
+stopifnot(!anyDuplicated(all_ev_keys))
+```
+
+# Simulation
+
+We simulate stochastic steady-state profiles (with IIV; residual error is
+included in `sim` via `Cc` only for observation-level VPC checks, while `ipred`
+/ zero-sigma profiles feed NCA calculations cleanly) and deterministic
+typical-value (`zeroRe()`) profiles to confirm analytical steady-state
+`AUC0-24 = Dose / CL` and covariate sensitivity.
+
+```{r simulate}
+mod_ipk  <- readModelDb("Khoei_2026_dolutegravir_ipk")
+mod_wihs <- readModelDb("Khoei_2026_dolutegravir_wihs")
+mod_macs <- readModelDb("Khoei_2026_dolutegravir_macs")
+
+# Stochastic simulations including IIV (sigma zeroed for clean IPRED/PKNCA;
+# residual error simulated separately for VPC ribbons)
+sim_ipk <- rxode2::rxSolve(
+  mod_ipk,
+  events = ev_ipk,
+  sigma = matrix(0, 1, 1, dimnames = list("propSd", "propSd")),
+  keep = c("cohort"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - t_ss_start)
+
+sim_ipk_obs <- rxode2::rxSolve(
+  mod_ipk,
+  events = ev_ipk,
+  keep = c("cohort"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - t_ss_start)
+
+sim_wihs <- rxode2::rxSolve(
+  mod_wihs,
+  events = ev_wihs,
+  sigma = matrix(0, 2, 2, dimnames = list(c("propSd", "addSd"), c("propSd", "addSd"))),
+  keep = c("cohort", "WT", "TBILI", "SMOKE"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - t_ss_start)
+
+sim_wihs_obs <- rxode2::rxSolve(
+  mod_wihs,
+  events = ev_wihs,
+  keep = c("cohort"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - t_ss_start)
+
+sim_macs <- rxode2::rxSolve(
+  mod_macs,
+  events = ev_macs,
+  sigma = matrix(0, 2, 2, dimnames = list(c("propSd", "addSd"), c("propSd", "addSd"))),
+  keep = c("cohort", "WT", "AGE", "TBILI", "RACE_BLACK", "RACE_OTHER", "RACE_HISPANIC"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - t_ss_start)
+
+# Deterministic typical-value verification for each cohort at its reference covariates
+typ_ipk <- rxode2::rxSolve(
+  mod_ipk |> rxode2::zeroRe(),
+  events = make_events(tibble::tibble(id = 1L), obs_grid_24, "iPK"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+typ_wihs <- rxode2::rxSolve(
+  mod_wihs |> rxode2::zeroRe(),
+  events = make_events(
+    tibble::tibble(id = 1L, WT = 77.38, TBILI = 0.41 * 17.1, SMOKE = 0L),
+    obs_grid_24,
+    "WIHS"
+  ),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+typ_macs <- rxode2::rxSolve(
+  mod_macs |> rxode2::zeroRe(),
+  events = make_events(
+    tibble::tibble(
+      id = 1L, WT = 79.6, AGE = 60.9, TBILI = 0.6 * 17.1,
+      RACE_BLACK = 0L, RACE_OTHER = 0L, RACE_HISPANIC = 0L
+    ),
+    obs_grid_24,
+    "MACS"
+  ),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Confirm typical clearances match Table 2 exactly at reference covariates
+stopifnot(
+  abs(typ_ipk$cl[1]  - 1.21) < 1e-6,
+  abs(typ_wihs$cl[1] - 1.26) < 1e-6,
+  abs(typ_macs$cl[1] - 0.95) < 1e-6
+)
+
+# Relative non-negativity guard on IPRED concentrations before PKNCA (pattern 13)
+stopifnot(
+  all(sim_ipk$Cc  >= -1e-6 * max(sim_ipk$Cc,  na.rm = TRUE), na.rm = TRUE),
+  all(sim_wihs$Cc >= -1e-6 * max(sim_wihs$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_macs$Cc >= -1e-6 * max(sim_macs$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 1: iPK visual predictive check
+
+In Figure 1 of Khoei et al. (2026), observed and simulated steady-state DTG
+concentrations in the prospective iPK cohort rise rapidly after the 0.35 h lag
+time to a median peak near 2.7 ug/mL at 2-4 h and decline to a median trough
+near 0.9 ug/mL at 24 h (5th-95th percentiles spanning roughly 1.0-4.8 ug/mL near
+peak and 0.3-1.8 ug/mL at trough).
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Khoei et al. (2026): simulated steady-state dolutegravir plasma concentration-time profile (median and 5th-95th prediction interval) in the prospective iPK cohort (50 mg once daily)."}
+fig1_df <- sim_ipk_obs |>
+  dplyr::filter(tad >= 0, tad <= 24) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig1_df, aes(x = tad, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(color = "#cb181d", linewidth = 1) +
+  geom_line(aes(y = q05), color = "#cb181d", linetype = "dashed") +
+  geom_line(aes(y = q95), color = "#cb181d", linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 25), ylim = c(0, 5.5)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "DTG plasma concentration (ug/mL)",
+    title = "Figure 1 - Simulated steady-state VPC for the iPK cohort",
+    caption = "Replicates Figure 1 of Khoei et al. (2026); red solid = median, dashed = 5th/95th percentiles."
+  ) +
+  theme_bw()
+```
+
+## Figure 2: WIHS visual predictive check
+
+In Figure 2 of Khoei et al. (2026), sparse post-dose DTG samples in WIHS women
+span 0 to ~50 h after the last reported dose, with median concentrations near
+2.2 ug/mL around 3 h, ~1.7 ug/mL around 13 h, ~0.9 ug/mL at 24 h, and falling
+below 0.5 ug/mL beyond 36 h, with wider 5th-95th intervals reflecting larger
+V/F variability and combined proportional + additive residual error.
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Khoei et al. (2026): simulated steady-state dolutegravir plasma concentration-time profile through 48 h post-dose in the WIHS cohort (50 mg once daily)."}
+fig2_df <- sim_wihs_obs |>
+  dplyr::filter(tad >= 0, tad <= 48) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig2_df, aes(x = tad, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(color = "#cb181d", linewidth = 1) +
+  geom_line(aes(y = q05), color = "#cb181d", linetype = "dashed") +
+  geom_line(aes(y = q95), color = "#cb181d", linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 50), ylim = c(-0.5, 6.5)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "DTG plasma concentration (ug/mL)",
+    title = "Figure 2 - Simulated VPC for the WIHS cohort",
+    caption = "Replicates Figure 2 of Khoei et al. (2026); red solid = median, dashed = 5th/95th percentiles."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: MACS individual clearance distribution
+
+In Figure 3 of Khoei et al. (2026), the histogram of individual MACS
+participant-visit CL/F estimates peaks near 0.8-1.1 L/h with a right-skewed
+tail extending to ~2.5 L/h and a reported median (IQR) of 0.97 (0.77, 1.17) L/h.
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Khoei et al. (2026): histogram of simulated individual apparent clearance (CL/F) in the MACS cohort."}
+macs_cl <- sim_macs |>
+  dplyr::distinct(id, .keep_all = TRUE)
+
+macs_cl_med <- stats::median(macs_cl$cl)
+macs_cl_iqr <- stats::quantile(macs_cl$cl, c(0.25, 0.75))
+
+ggplot(macs_cl, aes(x = cl)) +
+  geom_histogram(binwidth = 0.2, boundary = 0.3, fill = "grey75", color = "black") +
+  geom_vline(xintercept = macs_cl_med, color = "#cb181d", linewidth = 0.9, linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 3.0)) +
+  labs(
+    x = "CL/F (L/h)",
+    y = "Count",
+    title = "Figure 3 - Simulated individual CL/F distribution in MACS",
+    subtitle = sprintf(
+      "Simulated median (IQR): %.2f (%.2f, %.2f) L/h vs. published 0.97 (0.77, 1.17) L/h",
+      macs_cl_med, macs_cl_iqr[1], macs_cl_iqr[2]
+    ),
+    caption = "Replicates Figure 3 of Khoei et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state noncompartmental parameters over the 24-hour dosing interval
+(`t = 216` to `240` h, i.e., `tad = 0` to `24` h) are computed with `PKNCA`
+using `cohort` as the treatment grouping variable (`Cc ~ time | cohort + id`).
+Simulated concentrations are floored at zero only after confirming the
+integrator non-negativity guard above, and `time = 0` (shifted `tad = 0`) is
+present for every subject so `PKNCA` anchors the interval cleanly.
+
+```{r pknca}
+sim_nca <- dplyr::bind_rows(
+  sim_ipk  |> dplyr::filter(tad >= 0, tad <= 24) |> dplyr::select(id, time = tad, Cc, cohort),
+  sim_wihs |> dplyr::filter(tad >= 0, tad <= 24) |> dplyr::select(id, time = tad, Cc, cohort),
+  sim_macs |> dplyr::filter(tad >= 0, tad <= 24) |> dplyr::select(id, time = tad, Cc, cohort)
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::arrange(cohort, id, time)
+
+dose_nca <- sim_nca |>
+  dplyr::distinct(id, cohort) |>
+  dplyr::mutate(time = 0, amt = 50)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | cohort + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | cohort + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE,
+  clast.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::group_by(cohort, PPTESTCD) |>
+  dplyr::summarise(
+    geomean = exp(mean(log(PPORRES[PPORRES > 0]), na.rm = TRUE)),
+    median  = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    value = dplyr::if_else(PPTESTCD == "tmax", median, geomean)
+  ) |>
+  dplyr::select(cohort, PPTESTCD, value) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value) |>
+  dplyr::select(cohort, auclast, cmax, tmax, cmin, clast.obs, cav)
+
+nca_summary |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Cohort"             = cohort,
+    "AUC0-24 (ug*h/mL)"  = auclast,
+    "Cmax (ug/mL)"       = cmax,
+    "Tmax (h)"           = tmax,
+    "Cmin (ug/mL)"       = cmin,
+    "C24h (ug/mL)"       = clast.obs,
+    "Cavg (ug/mL)"       = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state NCA across the three Khoei et al. (2026) cohorts (50 mg once daily; geometric mean for exposure parameters, median for Tmax)."
+  )
+```
+
+## Comparison against published NCA
+
+Khoei et al. (2026) Table 5 reports geometric mean steady-state `AUC0-24`
+(defined as `Dose * F / CL`) for women in the iPK study (`42.5 ug/mL*h`, 95% CI
+`37.2-48.5`) and for WIHS women (`38.5 ug/mL*h`, 95% CI `37.6-39.4`). In the
+Discussion, the authors also note that typical DTG `AUC0-24` across all three
+cohorts spans `39-52 ug/mL*h`, matching the simulated MACS geometric mean above
+(`~52 ug*h/mL`, corresponding to `50 / 0.95 = 52.6 ug*h/mL`). Because the iPK
+model includes no sex covariate, the full simulated iPK cohort directly
+represents the model-predicted geometric mean `AUC0-24` for iPK women.
+
+```{r nca_compare}
+sim_geomean_auc <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast", cohort %in% c("iPK", "WIHS")) |>
+  dplyr::group_by(cohort, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = exp(mean(log(PPORRES), na.rm = TRUE)),
+    .groups = "drop"
+  )
+
+published_table5 <- tibble::tribble(
+  ~cohort, ~auclast,
+  "iPK",   42.5,
+  "WIHS",  38.5
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_geomean_auc,
+  reference     = published_table5,
+  by            = "cohort",
+  units         = c(auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published geometric mean steady-state AUC0-24 (Khoei et al. 2026 Table 5). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Cohort-level sanity check with headroom for cross-machine RNG variation:
+# Typical AUC0-24 is 50/1.21 = 41.3 ug*h/mL (iPK, -2.8% vs 42.5) and ~39.5
+# ug*h/mL (WIHS, +2.6% vs 38.5); 20% bound catches parameter/unit errors while
+# staying well outside Monte Carlo sampling noise for n = 150.
+pct_err <- (sim_geomean_auc$PPORRES[match(published_table5$cohort, sim_geomean_auc$cohort)] -
+  published_table5$auclast) / published_table5$auclast * 100
+stopifnot(all(abs(pct_err) < 20))
+```
+
+Both iPK and WIHS simulated geometric mean `AUC0-24` values fall well within the
+20% comparison threshold of Table 5 (no starred rows), and the simulated MACS
+median `CL/F` and steady-state `AUC0-24` reproduce the reported MACS summary
+(`0.97 [0.77, 1.17] L/h` and `~52 ug*h/mL`).
+
+# Assumptions and deviations
+
+* **Three separate model files**: Khoei et al. (2026) deliberately fitted three
+  separate cohort PopPK models rather than pooling iPK, WIHS, and MACS (to
+  avoid propagating sparse-sampling, adherence, and TAD-imputation uncertainty
+  into iPK). The library mirrors this structure with three model files
+  (`Khoei_2026_dolutegravir_ipk`, `Khoei_2026_dolutegravir_wihs`, and
+  `Khoei_2026_dolutegravir_macs`) sharing this single validation article.
+* **Authors' published NONMEM code vs. Table 2 footnotes**:
+  * **iPK absorption lag time**: Supplement 1B and 1C (`$THETAP` and fixed
+    `$THETA`) carry `ALAG1 = 0.353` h, whereas Table 2 rounds this to `0.35` h.
+    The 3-significant-figure code value (`0.353` h) is used across all three
+    models.
+  * **iPK full OMEGA block and SIGMA precision**: Supplement 1A specifies a
+    correlated 3x3 block (`$OMEGA BLOCK(3)`), and Supplement 1B/1C `$OMEGAP
+    BLOCK(3)` and `$SIGMAP` report the exact 3-significant-figure iPK final
+    variance-covariance matrix (`0.0999`, `0.0351`, `0.0551`, `0.169`, `0.234`,
+    `1.95`) and proportional variance (`0.0564`, SD `0.2375`). Table 2 reports
+    only the diagonal variances truncated to two decimal places (`0.09`,
+    `0.05`, `1.95`, and `0.05`), and Table 3 prints the corresponding SDs
+    (`0.31`, `0.23`, `1.39`, `0.23`) under `omega^2` / `sigma^2` row labels.
+    The full 3x3 `$OMEGAP` matrix and `$SIGMAP` from the authors' code are
+    implemented for `Khoei_2026_dolutegravir_ipk`.
+  * **WIHS covariate centering constants**: Supplement 1B `$PK` centers total
+    bilirubin at `0.41` mg/dL and body weight at `77.38` kg
+    (`(BILI/0.41)**THETA(5)`, `(WEIGHT/77.38)**THETA(7)`), whereas Table 2
+    footnotes b and c print `0.4` mg/dL and `81.6` kg. The values from the
+    authors' NONMEM code that produced the parameter estimates are used.
+  * **MACS covariate centering constants**: Supplement 1C `$PK` centers total
+    bilirubin at `0.6` mg/dL, body weight at `79.6` kg, and age at `60.9` years,
+    whereas Table 2 footnote b prints `0.6` mg/dL, `80.8` kg, and `61.3` years.
+    The values from the authors' NONMEM code are used.
+* **Table 2 variances vs. Table 4 bootstrap SDs (WIHS)**: Table 2 reports
+  consistent variance-scale estimates across all three models (`omega^2 CL/F =
+  0.15`, `omega^2 V/F = 0.39`, `sigma^2 prop = 0.15`, `sigma^2 add = 0.02` for
+  WIHS). Table 4 (and the WIHS Results prose) reports SD-scale numbers (`0.39`,
+  `0.55`, `0.39`, `0.19`) under variance labels; `0.39^2 = 0.152` matches Table
+  2 for CL/F IIV and proportional error, while `V/F` IIV (`0.39` vs `0.55^2 =
+  0.303`) and additive error (`0.02` vs `0.19^2 = 0.036`) show minor stochastic
+  differences within the Table 4 bootstrap 95% CIs (`0.22-0.85` and
+  `0.12-0.30`). Table 2 is taken as the authoritative final parameter table for
+  WIHS.
+* **MACS prose discrepancies**: Table 2 reports `V/F = 20.04 L` and `omega^2
+  V/F = 0.48` (used in `Khoei_2026_dolutegravir_macs`), whereas the Abstract
+  and Results prose report `19.8 L` and `0.46` (and three-decimal exponents
+  `-0.187` for bilirubin and `0.342` for weight vs. Table 2's `-0.18` and
+  `0.34`). In addition, a sentence at the end of the MACS Results paragraph
+  stating that "V/F increased with body weight (power exponent 0.58)" conflicts
+  with the same paragraph's earlier statement that body weight was excluded for
+  V/F, with Table 2 (`--`), and with Supplement 1C `$PK`; it is treated as an
+  editorial carry-over from the WIHS section and omitted from the MACS model.
+* **Total bilirubin units**: Canonical `TBILI` in `nlmixr2lib` uses SI units
+  (`umol/L`), while Khoei et al. (2026) measured total bilirubin in US
+  conventional units (`mg/dL`). Both the WIHS and MACS models convert `TBILI`
+  inline via `tbili_mgdL <- TBILI / 17.1` so users supply canonical `umol/L`
+  inputs while preserving the exact published `mg/dL` centering constants.
+* **Table 1 smoking counts**: In Table 1 of Khoei et al. (2026), the smoking
+  status counts in the WIHS column sum to 137 (`76 + 51 + 10`) and in the MACS
+  column sum to 330 (`215 + 102 + 13`), suggesting a column-alignment shift in
+  the published demographics table; the virtual WIHS cohort uses the reported
+  37.2% current-smoker proportion from Table 1.
+* **Simulation event-table conventions**: All simulations use time-fixed
+  per-subject baseline covariates, `covsInterpolation = "locf"`, and
+  `addlKeepsCov = FALSE` (each subject's dose and observation records carry the
+  same subject-level covariates, and the absorption lag `0.353` h is much
+  shorter than the 24-h dosing interval).
+* **Erratum check**: No correction or erratum notice was present in the
+  published PMC JATS XML record as of 2026-12-08.

@@ -1,0 +1,41 @@
+names:
+- TRANSCORTIN
+type: continuous
+scope: general
+units: mg/L
+description: 'Serum or plasma corticosteroid-binding globulin (CBG, transcortin, SERPINA6)
+  concentration, the high-affinity, low-capacity binding protein for cortisol and
+  for synthetic glucocorticoids such as prednisolone (baseline or time-varying). Binds
+  1:1, so at therapeutic glucocorticoid concentrations the bound fraction saturates
+  and total-drug pharmacokinetics become non-linear. Units: mass concentration, consistent
+  with `ALB` and `AAG`. Models whose binding constants are molar convert inside `model()`
+  with the 52 kDa molecular weight: `cbg_um <- TRANSCORTIN / 52` (umol/L). 1 umol/L
+  is about 52 mg/L.'
+source_aliases:
+- alias: CBG
+  note: '`CBG`, `C_CBG` -- Mohlmann 2026 text and tables (reported in umol/L; multiply
+    by 52 for mg/L).'
+  from: bullet
+- alias: CBGp
+  note: '`CBGp` -- Mohlmann 2026 Online Resource 3 `$INPUT`, the predicted time-varying
+    CBG in mg/L; no value transformation.'
+  from: bullet
+- alias: CBGpm
+  note: '`CBGpm` -- Mohlmann 2026 Online Resource 3 `$INPUT`, the same series in umol/L
+    (multiply by 52 for mg/L).'
+  from: bullet
+example_models:
+- Mohlmann_2026_prednisolone.R
+- Stachanow_2023_hydrocortisone.R
+- Guan_2020_oxitriptan.R
+notes: 'Reference: in the founding model it is a STRUCTURAL binding-capacity input
+  (no reference value, no `e_transcortin_*` coefficient). A future covariate-effect
+  use should document its reference value per model. Spelled out rather than abbreviated:
+  `CBG` also commonly means capillary blood glucose. CBG has a circadian rhythm (about
+  23% peak-to-trough, maximum in the evening, minimum in the early morning), is raised
+  by pregnancy and oestrogens and lowered in obesity, so a model fitted to once-measured
+  values should say in its `covariateData` notes whether the column is the measured
+  baseline or a reconstructed time-varying curve. Sibling in kind to `SEX_HORMONE_BINDING_GLOBULIN`
+  (a steroid-binding globulin) and to `AAG` in its structural use (`Said_2025_imatinib.R`).'
+gloss: canonical for plasma corticosteroid-binding globulin (transcortin) concentration
+section: Pregnancy / hormonal status

@@ -1,0 +1,34 @@
+names:
+- prob_neutropenia_grade3
+role: Probability (0..1) that a patient experiences neutropenia of CTCAE grade 3 or
+  worse as a reported adverse event, in a static landmark exposure-safety logistic
+  model. The severity-qualified sibling of `prob_neutropenia`.
+example_models:
+- Zhou_2018_alisertib_neutropenia.R
+- Brendel_2021_irinotecan_liposomal_neutropenia_irinotecan.R
+- Brendel_2021_irinotecan_liposomal_neutropenia_sn38.R
+- Samineni_2022_venetoclax_neutropenia.R
+- Samineni_2022_venetoclax_neutropenia_base.R
+- Shah_2026_rrmm_neutropenia_mbma.R
+- Sathe_2025b_sacituzumab_neutropenia.R
+- Biesdorf_2026_cofetuzumabPelidotin_neutropenia_grade3.R
+- Sinnollareddy_2026_epcoritamab_bnhl_neutropenia_grade3.R
+- Sinnollareddy_2026_epcoritamab_fl_neutropenia_grade3.R
+- Gupta_2017b_ixazomib_neutropenia_grade3.R
+- Chen_2025_tarlatamab_neutropenia_grade3_cavg.R
+- Badawi_2024_venetoclax_neutropenia_grade3.R
+notes: 'A probability output in `[0, 1]`. Kept as its own canonical rather than folded
+  into `prob_neutropenia` for exactly the reason `prob_hyperglycemia_grade2` is kept
+  apart from `prob_hyperglycemia`: the grade threshold defines a different endpoint,
+  fit as a separate model and sitting at a materially different event rate. **Three
+  neutropenia canonicals now coexist and the distinction between them is ascertainment,
+  not synonymy** -- `prob_neutropenia` is the ungraded investigator-reported adverse-event
+  term, `prob_anc_decrease` is the LABORATORY-derived grade >= 3 endpoint read off
+  absolute-neutrophil-count values, and this one is the grade >= 3 threshold applied
+  to the *reported adverse-event* term. Always read the Role field rather than inferring
+  the route from the name. Distinct also from the circulating-neutrophil ODE state
+  of Friberg-family myelosuppression models: this is a threshold-crossing probability,
+  not a cell count. The `_grade3` suffix means "grade 3 or worse", matching the source
+  convention "grade >= 3".'
+gloss: canonical severe-neutropenia adverse-event probability output
+section: Paper-specific PD-endpoint output states

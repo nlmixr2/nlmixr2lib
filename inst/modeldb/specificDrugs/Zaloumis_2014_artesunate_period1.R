@@ -170,15 +170,15 @@ Zaloumis_2014_artesunate_period1 <- function() {
     # 6 Davis). expSd is the reference study (Kremsner et al. 2012).
     expSd <- 0.35
     label("Log-scale residual SD, Kremsner et al. 2012 study (unitless)") # Table 3 'Only received i.v. ARS at baseline': sigma_1 (2007-2008) = 0.35
-    expSdKrishna2001 <- 0.35
+    expSd_krishna2001 <- 0.35
     label("Log-scale residual SD, Krishna et al. 2001 study (unitless)") # Table 3 'Only received i.v. ARS at baseline': sigma_2 (1996) = 0.35
-    expSdNealon2002 <- 0.44
+    expSd_nealon2002 <- 0.44
     label("Log-scale residual SD, Nealon et al. 2002 study (unitless)") # Table 3 'Only received i.v. ARS at baseline': sigma_3 (2000-2001) = 0.44
-    expSdMaude2009 <- 0.37
+    expSd_maude2009 <- 0.37
     label("Log-scale residual SD, Maude et al. 2009 study (unitless)") # Table 3 'Only received i.v. ARS at baseline': sigma_4 (2006-2007) = 0.37
-    expSdWhoSimpson2006 <- 0.33
+    expSd_who_simpson2006 <- 0.33
     label("Log-scale residual SD, WHO study (unitless)") # Table 3 'Only received i.v. ARS at baseline': sigma_5 (1996) = 0.33
-    expSdDavis2001 <- 0.27
+    expSd_davis2001 <- 0.27
     label("Log-scale residual SD, Davis et al. 2001 study (unitless)") # Table 3 'Only received i.v. ARS at baseline': sigma_6 (1997) = 0.27
   })
 
@@ -210,11 +210,11 @@ Zaloumis_2014_artesunate_period1 <- function() {
         STUDY_MAUDE2009 -
         STUDY_WHO_SIMPSON2006 -
         STUDY_DAVIS2001) +
-      expSdKrishna2001 * STUDY_KRISHNA2001 +
-      expSdNealon2002 * STUDY_NEALON2002 +
-      expSdMaude2009 * STUDY_MAUDE2009 +
-      expSdWhoSimpson2006 * STUDY_WHO_SIMPSON2006 +
-      expSdDavis2001 * STUDY_DAVIS2001
+      expSd_krishna2001 * STUDY_KRISHNA2001 +
+      expSd_nealon2002 * STUDY_NEALON2002 +
+      expSd_maude2009 * STUDY_MAUDE2009 +
+      expSd_who_simpson2006 * STUDY_WHO_SIMPSON2006 +
+      expSd_davis2001 * STUDY_DAVIS2001
     Cc ~ lnorm(expSdStudy)
   })
 }

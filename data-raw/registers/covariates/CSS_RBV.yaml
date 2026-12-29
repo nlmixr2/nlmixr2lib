@@ -1,0 +1,35 @@
+names:
+- CSS_RBV
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Subject-specific empirical-Bayes (posthoc) modal estimate of the ribavirin
+  (RBV) steady-state plasma trough concentration from a separately fitted population
+  PK model (e.g., the Laouenan 2015 upstream RBV popPK fit) that the current downstream
+  PD model treats as a fixed input. Used together with `K_RBV` inside `model` to reconstruct
+  the individual ribavirin concentration time-course analytically as `riba(t) = CSS_RBV
+  * (1 - exp(-K_RBV * t))`. Units: document per-model via `covariateData[[CSS_RBV]]$units`.'
+source_aliases:
+- alias: css_mode
+  note: '`css_mode` (modal posterior estimate of individual ribavirin Css from the
+    upstream popPK fit, in ng/mL) -- used in `Laouenan_2015_ribavirin.R` (DDMODEL00000285).
+    Rename `css_mode` -> `CSS_RBV` before passing the dataset to `rxSolve`.'
+  from: bullet
+example_models: Laouenan_2015_ribavirin.R
+notes: 'Reference: appears directly inside `model` in the analytical RBV-concentration
+  expression `riba = CSS_RBV * (1 - exp(-K_RBV * t))` that drives the inhibition term
+  `riba / (riba + ec50)`. Specific scope because the value is intrinsically tied to
+  a specific upstream popPK fit (ribavirin in HCV-cirrhotic patients on triple therapy
+  in this case) and to the analytical `Css*(1-exp(-k*t))` parameterization; another
+  drug or another popPK parameterization would carry its own canonical. Each model''s
+  `covariateData[[CSS_RBV]]$notes` should cite the upstream popPK source (paper or
+  DDMORE ID) and explain how to populate the column for new simulations (typically:
+  simulate the upstream popPK first to obtain individual Css and approach-rate, or
+  set every subject to the typical Css for typical-trajectory simulations). Companion
+  column: `K_RBV`. Distinct from `CAV` (dosing-interval-averaged concentration used
+  in Emax / EC50 PD models with a single per-period exposure number) -- `CSS_RBV`
+  carries the asymptotic steady-state value paired with the approach-rate constant,
+  supporting the full time-course reconstruction.'
+gloss: canonical for individual posthoc ribavirin steady-state plasma concentration
+  from an upstream PK fit
+section: Drug exposure metrics

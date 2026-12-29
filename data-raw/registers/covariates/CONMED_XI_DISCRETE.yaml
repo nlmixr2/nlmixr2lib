@@ -1,0 +1,31 @@
+names:
+- CONMED_XI_DISCRETE
+type: continuous
+scope: specific
+units: (unitless)
+description: Per-arm latent-scale discrete-treatment effect xi passed directly for
+  discrete-effect regimens (Goteti 2024 Table 4); 0 for placebo + SoC arms and for
+  arms whose drug is covered by a continuous-Emax dose-response above.
+example_models: Goteti_2024_SLE_mbma.R
+notes: 'Reference: continuous; the reference is read from the model equations MBMA
+  study-arm-level covariate documenting the arm''s discrete-effect xi value. The paper
+  fit per-regimen additive effects on the latent-scale (1 + xi) multiplier for 24
+  drug- dose-regimen combinations that did not have three-plus doses at the same route
+  and frequency (Goteti 2024 Table 4). Users reproduce a specific arm by passing that
+  arm''s tabulated xi value here. Lookup table (Goteti 2024 Table 4; values are posterior
+  means): ALX-0061 150 mg s.c. q2w: -0.148 ALX-0061 150 mg s.c. q4w: -0.11 ALX-0061
+  225 mg s.c. q2w: -0.0935 ALX-0061 75 mg s.c. q4w: +0.269 Atacicept 150 mg s.c. q.w.:
+  +0.00109 Atacicept 75 mg s.c. q.w.: -0.0347 Baricitinib 2 mg oral q.d.: +0.131 Baricitinib
+  4 mg oral q.d.: +0.24 Belimumab 200 mg s.c. q.w.: +0.16 Epratuzumab 600 mg i.v.
+  q.w.: +0.324 Evobrutinib 25 mg oral q.d.: +0.352 Evobrutinib 50 mg oral b.i.d.:
+  +0.213 Evobrutinib 75 mg oral q.d.: +0.314 Fenebrutinib 150 mg oral q.d.: +0.0978
+  Fenebrutinib 200 mg oral b.i.d.: +0.00941 IPP-201101 200 mcg s.c. q4w: +0.134 Lulizumab
+  pegol 12.5 mg s.c. q.w.: +0.206 Lupuzor 200 mg s.c. q2w: +0.12 Lupuzor 200 mg s.c.
+  q4w: +0.205 (Table 4 prints 201 mg; the source Table 1 uses 200 mg - Lupuzor is
+  dosed at 200 mg. Treat 201 as a Table 4 typo.) PF-04236921 10 mg s.c. q8wx3: +0.351
+  PF-04236921 50 mg s.c. q8wx3: -0.101 Tabalumab 120 mg s.c. q2w: +0.0699 Tabalumab
+  120 mg s.c. q4w: +0.0886 Ustekinumab 6 mg/kg i.v. once + 90 mg s.c. q8w: -0.182
+  Placebo + SoC arms and continuous-Emax arms pass CONMED_XI_DISCRETE = 0. Units:
+  latent-scale relative delta multiplier. Reference: 0 (placebo + standard of care).'
+gloss: canonical for per-arm latent-scale treatment effect of a discrete-effect regimen
+section: Pregnancy / hormonal status

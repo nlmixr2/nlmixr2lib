@@ -1,0 +1,22 @@
+names:
+- UGT2B15_IM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is assigned to the *UGT2B15* intermediate-metabolizer (IM)
+  subpopulation; 0 = any other UGT2B15 phenotype (extensive or poor). Time-fixed per
+  subject. Paired with `UGT2B15_PM` to encode the three-level EM (both indicators
+  0, reference) / IM / PM phenotype with two binary indicators.
+reference_category: 0 with `UGT2B15_PM = 0` (the UGT2B15 extensive-metabolizer stratum).
+example_models: Stringer_2013_sipoglitazar_mixture.R
+notes: 'Follows the `UGT2B17_EM` / `UGT2B17_PM`, `CYP2D6_EM` / `CYP2D6_IM` / `CYP2D6_PM`
+  and `CYP2C19_IM` / `CYP2C19_PM` paired-binary precedents for multi-level metabolizer
+  phenotypes. This canonical names the LATENT subpopulation membership a mixture model
+  assigns from observed clearance, which is deliberately distinct from the observed
+  germline genotype indicators `UGT2B15_STAR2_HET` / `UGT2B15_STAR2_HOM` above: Stringer
+  2013 fits both and reports that 61 of 744 subjects (8%) genotyped `*1/*1` or `*1/*2`
+  were assigned to the PM subpopulation, i.e. phenotype and genotype disagree in a
+  small but clinically relevant fraction. A model that assigns subpopulations from
+  a genotype should use the `_STAR2_` genotype indicators, not these.'
+gloss: canonical for UGT2B15 intermediate-metabolizer phenotype indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,14 @@
+names:
+- lcvamp_slow_mep_deltoid
+- lcvamp_slow_mep_abductor_pollicis_brevis
+- lcvamp_slow_mep_tibialis_anterior
+- lcvamp_slow_mep_abductor_hallucis
+type: paper-named-param
+role: Log-transformed zero-amplitude intercept (`alpha2`, fraction) of the slow-decay
+  exponential component in a bi-exponential model of within-subject MEP coefficient
+  of variation versus mean MEP amplitude.
+example_models: Chae_2024_rocuronium_mepcv.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out. Paired
+  with `lcvamp_fast_mep_<muscle>`.
+gloss: canonical log slow-component asymptotic CV amplitudes for MEP variability
+section: Paper-named mechanistic parameters

@@ -1,0 +1,12 @@
+names:
+- fcirc
+type: paper-named-param
+role: Bare counterpart of `lfcirc`; the frequency in cycles per day used inside `model`
+  as `cos(2 * pi * fcirc / 24 * tday)`.
+source_aliases:
+- alias: f
+  note: '`f` -- Mukherjee 2018 Table 3 notation.'
+  from: bullet
+example_models: Mukherjee_2018_amlodipine.R
+gloss: canonical bare fitted frequency of a circadian baseline oscillation
+section: Paper-named mechanistic parameters

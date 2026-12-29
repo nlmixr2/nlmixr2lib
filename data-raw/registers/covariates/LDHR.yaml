@@ -1,0 +1,36 @@
+names:
+- LDHR
+type: continuous
+scope: general
+units: (ratio)
+description: Baseline (or time-varying) serum lactate dehydrogenase activity divided
+  by the reporting laboratory's upper limit of normal (`LDH_observed / ULN_LDH`).
+  Dimensionless. Used in multi-site oncology analyses so LDH from laboratories with
+  different reference ranges can be pooled on a common scale, and because elevated-LDH-versus-normal
+  is the clinically meaningful contrast in advanced melanoma rather than the absolute
+  activity.
+source_aliases:
+- alias: BLDHU
+  note: '`BLDHU` -- Feng 2019 Table 2 footnote f ("BLDHU is the normalized baseline
+    LDH with upper limit of normal").'
+  from: bullet
+example_models:
+- Feng_2019_ipilimumab.R
+- Sangro_2023_nivolumab_ipilimumab_os.R
+notes: 'Reference: `LDHR = 1` is the upper limit of normal, so a log-linear term `(1
+  + log(LDHR) * coef)` is centered at exactly the ULN and contributes nothing for
+  a patient at the ULN. Also usable as a power term `(LDHR / ref)^exponent`. Feng
+  2019 reports a cohort median LDHR of 1.0 (range 0.4-40.5). Structurally parallel
+  to `ALBR` (serum albumin normalized to ULN) -- the same "analyte / ULN" construction
+  applied to a different analyte. Distinct from `LDH`, which is the absolute activity
+  in U/L; do not substitute one for the other, since a model calibrated on a ratio
+  near 1 will be badly wrong if fed a U/L value near 200. Papers log-transform this
+  ratio (as both `LDH` and `LDHR` users do) because the distribution is heavily right-skewed
+  -- Feng 2019 Table 1 footnote a: "Log-transformed LDH ratio was used in tumor growth
+  dynamics and overall survival model development due to skewed distribution", with
+  an observed range spanning two orders of magnitude (0.4-40.5). General scope because
+  ULN-normalized LDH is a standard multi-site oncology covariate and is not tied to
+  any one analysis plan.'
+gloss: canonical for serum lactate dehydrogenase normalized to the laboratory's upper
+  limit of normal
+section: Renal-replacement-therapy (RRT) family -- section-header policy

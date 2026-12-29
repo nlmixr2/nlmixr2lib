@@ -103,9 +103,9 @@ likewise for the in vitro model).
 | `lka` (K_a.P) | 0.07 /min | Table 2, Eq. 5; script `kaP_v` |
 | `lvmax` (V_max.up.P) | 29998636 ng/min | Table 2, Eq. 6 (3.0e7); script `VmP_v` |
 | `lkm` (K_m.up.P) | 9525 ng/mL | Table 2, Eq. 7; script `KmP_v` |
-| `lps_in` (P_dif.P) | 117.8 mL/min | Table 2, Eq. 8 (118); script `PdPi_v` |
-| `lps_out` (P_def.P) | 104.2 mL/min | Table 2, Eq. 9 (104); script `PdePi_v` |
-| `lclint_met` (CL_met.P) | 93 mL/min | Table 2, Eq. 10; script `CL_MePi_v` |
+| `lps_liver_influx` (P_dif.P) | 117.8 mL/min | Table 2, Eq. 8 (118); script `PdPi_v` |
+| `lps_liver_efflux` (P_def.P) | 104.2 mL/min | Table 2, Eq. 9 (104); script `PdePi_v` |
+| `lclint_hepatic_metabolism` (CL_met.P) | 93 mL/min | Table 2, Eq. 10; script `CL_MePi_v` |
 | `lclint_bile` (CL_bi.P) | 165 mL/min | Table 2, Eq. 12; script `CL_BiPi_v` |
 | `lclurine` (CL_ur.P) | 11.5 mL/min | Table 2, Eq. 14 (12); script `CLur_v` |
 | `lfu_blood` (f_u.bl.P) | 0.009 | Table 2, Eq. 15; script `Cfpp_v` |
@@ -114,14 +114,14 @@ likewise for the in vitro model).
 | `lka_eltrombopag` (K_a.E) | 11 /min | Table 2 (visual fit to tmax); script `kaE_v` |
 | `lvmax_eltrombopag` (V_max.up.E) | 5104539 ng/min | Table 2, Eq. 6 (5.1e6); script `VmE_v` |
 | `lkm_eltrombopag` (K_m.up.E) | 3138 ng/mL | Table 2, Eq. 7; script `KmE_v` |
-| `lps_in_eltrombopag` (P_dif.E) | 11784 mL/min | script `PdE_v` (Table 2 prints 1.2e5) |
-| `lps_out_eltrombopag` (P_def.E) | 307 mL/min | Table 2, Eq. 9; script `PdeE_v` |
-| `lclint_met_eltrombopag` (CL_met.E) | 6.8 mL/min | Table 2, Eq. 11; script `CL_MeE_v` |
+| `lps_liver_influx_eltrombopag` (P_dif.E) | 11784 mL/min | script `PdE_v` (Table 2 prints 1.2e5) |
+| `lps_liver_efflux_eltrombopag` (P_def.E) | 307 mL/min | Table 2, Eq. 9; script `PdeE_v` |
+| `lclint_hepatic_metabolism_eltrombopag` (CL_met.E) | 6.8 mL/min | Table 2, Eq. 11; script `CL_MeE_v` |
 | `lclint_bile_eltrombopag` (CL_bi.E) | 13 mL/min | Table 2, Eq. 13; script `CL_BiE_v` |
 | `lfu_eltrombopag` (f_u.pl.E) | 0.005 | Table 2 and Methods (best visual fit); script `CfpE_v` |
 | `lfu_liver_eltrombopag` (f_u.L.E) | 0.4 | Table 2 (visual fit); script `fTE_v` |
 | `lvc_eltrombopag` (V_c.E, plasma) | 2940 mL | Table 2; script `VcE_v` |
-| `lv_liver_ext` (V_ext.H) | 556 mL | script `Vext_H_v` (Table 2 prints 469) |
+| `lv_liver_extracellular` (V_ext.H) | 556 mL | script `Vext_H_v` (Table 2 prints 469) |
 | `lv_liver` (V_L) | 1570 mL | Table 2; script `VH_v` |
 | `lv_gallbladder` (V_GaBl) | 36 mL | Table 2; script `VGaBl_v` |
 | `lq_liver` (Q_H) | 1320 mL/min | Table 2; script `Qh_v` |
@@ -331,10 +331,10 @@ scale_tab <- tibble::tribble(
   "Km.up.P (ng/mL)", (th[["lkoff"]] + th[["lktrans"]]) / th[["lkon"]] * 1 * mw_p, th_pbpk[["lkm"]],
   "Vmax.up.E (ng/min/liver)", th[["ltransporter_tot"]] * th[["lktrans_eltrombopag"]] * mw_e * hpgl * lwt, th_pbpk[["lvmax_eltrombopag"]],
   "Km.up.E (ng/mL)", (th[["lkoff_eltrombopag"]] + th[["lktrans_eltrombopag"]]) / th[["lkon_eltrombopag"]] * 1 * mw_e, th_pbpk[["lkm_eltrombopag"]],
-  "Pdif.P (mL/min/liver)", th[["lkpass_in"]] * 1 * hpgl * lwt, th_pbpk[["lps_in"]],
-  "Pdif.E (mL/min/liver)", th[["lkpass_in_eltrombopag"]] * 1 * hpgl * lwt, th_pbpk[["lps_in_eltrombopag"]],
-  "Pdef.P (mL/min/liver)", th[["lkpass_out"]] * vcell * hpgl * (lwt - 469 * 1.08), th_pbpk[["lps_out"]],
-  "Pdef.E (mL/min/liver)", th[["lkpass_out_eltrombopag"]] * vcell * hpgl * (lwt - 469 * 1.08), th_pbpk[["lps_out_eltrombopag"]]
+  "Pdif.P (mL/min/liver)", th[["lkpass_in"]] * 1 * hpgl * lwt, th_pbpk[["lps_liver_influx"]],
+  "Pdif.E (mL/min/liver)", th[["lkpass_in_eltrombopag"]] * 1 * hpgl * lwt, th_pbpk[["lps_liver_influx_eltrombopag"]],
+  "Pdef.P (mL/min/liver)", th[["lkpass_out"]] * vcell * hpgl * (lwt - 469 * 1.08), th_pbpk[["lps_liver_efflux"]],
+  "Pdef.E (mL/min/liver)", th[["lkpass_out_eltrombopag"]] * vcell * hpgl * (lwt - 469 * 1.08), th_pbpk[["lps_liver_efflux_eltrombopag"]]
 ) |>
   mutate(pct_diff = 100 * (pbpk_value - from_invitro) / from_invitro)
 

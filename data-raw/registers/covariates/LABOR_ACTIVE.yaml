@@ -1,0 +1,21 @@
+names:
+- LABOR_ACTIVE
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the sample was collected while the subject is in
+  active labour (uterine contractions with progressive cervical dilatation per the
+  delivering physician's vaginal exam, Muller 2008 Methods 'Patients'). Time-varying
+  within a single subject's PK window as she transitions from before-labour through
+  active labour to delivery.
+reference_category: 0 (not in active labour; before-labour or postpartum samples)
+source_aliases:
+- alias: LABOUR
+  note: '`LABOUR` -- spelling in `Muller_2008_amoxicillin.R`.'
+  from: bullet
+example_models: Muller_2008_amoxicillin.R
+notes: 'Paired with LABOR_POSTPARTUM in a 3-level encoding: both 0 = before labour
+  (reference), LABOR_ACTIVE = 1 / LABOR_POSTPARTUM = 0 = during active labour, LABOR_ACTIVE
+  = 0 / LABOR_POSTPARTUM = 1 = immediate postpartum (within ~28 h of delivery).'
+gloss: canonical for sample taken during active labour
+section: Pregnancy / hormonal status

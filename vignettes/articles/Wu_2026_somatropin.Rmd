@@ -1,0 +1,586 @@
+---
+title: "Somatropin (Wu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Somatropin (Wu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, echo = FALSE, results = "asis"}
+.ui <- rxode2::rxode(readModelDb("Wu_2026_somatropin"))
+cat("* Citation: ", .ui$reference, "\n", sep = "")
+cat("* Description: ", .ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1002/mco2.70945> (open access, PMC13501104)
+* Supporting information (Supplementary Methods, Tables S1-S13, Figures
+  S1-S32) is published with the article.
+
+Wu 2026 developed a population PK model and a sequential PK/PD model for
+daily subcutaneous recombinant human growth hormone (rhGH, somatropin) in
+NONMEM 7.5 (FOCE-I), then used them, together with a previously published
+model for weekly U-shaped PEGylated rhGH (Cheng 2022,
+doi:10.1016/j.ejps.2022.106304), to simulate missed doses and switching
+between the daily and weekly products in children with growth hormone
+deficiency (GHD). This file packages the de novo rhGH PK/PD model:
+
+* **PK** (Table S3, 'Model with full dataset'): one disposition compartment
+  with two parallel subcutaneous absorption arms, a lagged first-order arm
+  (fraction F1, rate KA, lag ALAG1) and a zero-order arm into the central
+  compartment (fraction 1 - F1 over D2). F1 differs between adults and
+  children ('AGE group on F1'). CL and V are scaled allometrically by body
+  weight.
+* **PD** (Table S5, 'Final model'): an indirect-response (turnover) model
+  for serum IGF-1, whose production rate is increased additively by an Emax
+  function of the rhGH concentration delayed through a three-stage transit
+  chain (Figure 2B). The baseline IGF-1 (EBSL) is a power function of the
+  measured baseline IGF-1 (BIGF1).
+
+# Population
+
+```{r population, echo = FALSE}
+str(.ui$population)
+```
+
+The PK model used dense rhGH concentrations from Study 1 (nine healthy
+adult Chinese men, a single 0.067 mg/kg subcutaneous dose) and Study 2
+(twelve prepubertal children with GHD, 0.0286 mg/kg once daily for seven
+days), 504 observations in all (Results, Table S1). The PD model used IGF-1
+from the twelve Study 2 children. External PD evaluation used the rhGH
+comparator arms of a Phase II (n = 33) and a Phase III (n = 110) trial,
+0.25 mg/kg/week given as seven daily doses for six months, with IGF-1 at
+weeks 0, 4, 13 and 25 (Tables S1 and S6). Ages and weights of Studies 1-2
+are shown only graphically (Figure 1A).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: depot -> central, zero-order input into central, linear CL | -- | Figure 1C; Table S3 (ALAG1, D2, F1) |
+| CL/F (70 kg) | 14.3 L/h | Table S3, full dataset |
+| V/F (70 kg) | 8.4 L | Table S3, full dataset |
+| KA | 0.258 1/h | Table S3, full dataset |
+| ALAG1 (first-order arm) | 2.4 h | Table S3, full dataset |
+| D2 (zero-order arm into central) | 14.4 h | Table S3, full dataset |
+| F1, fraction of first-order absorption (children) | 0.891 | Table S3, full dataset, footnote 1 |
+| AGE group on F1 (adult multiplier) | 0.181 | Table S3, full dataset |
+| Allometric exponents on CL / V; reference weight | 0.75 / 1; 70 kg (fixed, not printed) | Supplementary Methods 4.1 (see Assumptions) |
+| IIV CL, KA | 13.9%, 13.3% | Table S3 |
+| rhGH residual error | 54.49% proportional + 0.214 ug/L additive | Table S3 |
+| Structure: transit chain T_N -> Emax x Cp / (EC50 + Cp) -> Kin -> IGF-1 -> Kout | N = 3 (see Assumptions) | Figure 2B; Supplementary Methods 4.2 |
+| EBSL | 30.3 ug/L (= ng/mL) | Table S5, final model |
+| BIGF1_EBSL (power exponent) | 0.96 | Table S5, final model |
+| BIGF1 centring value | 32.3 ng/mL | Supplementary Methods 4.3 (median); value digitised from Figure S4 |
+| EMAX | 10.2 (ng/mL/h, additive) | Table S5, final model |
+| EC50 | 3.4 ug/L | Table S5, final model |
+| KOUT | 0.0365 1/h | Table S5, final model |
+| KTR | 0.623 1/h | Table S5, final model |
+| IIV EC50, KOUT | 94.4%, 34.8% | Table S5 |
+| IGF-1 residual error | 0.132 proportional | Table S5 |
+
+# Simulation set-up
+
+Every rhGH dose enters **both** `depot` and `central` at its full amount; the
+model's `f()` splits it (F1 to the lagged first-order arm, 1 - F1 to the
+zero-order arm) and `dur(central)` spreads the central part over D2, which is
+why the central dose rows carry `rate = -2`. The model has two endpoints
+(`Cc` and `IGF1`), so observation rows carry `dvid = 1`; both observables are
+returned as columns at every observation time.
+
+```{r helpers}
+mod <- readModelDb("Wu_2026_somatropin")
+mod_typ <- rxode2::zeroRe(mod)
+
+# One subject's event records: daily doses into both absorption arms, plus
+# observation rows on the supplied grid.
+make_subject <- function(id, wt, child, igf1_bl, dose_mgkg, n_dose, obs_times,
+                         tau = 24) {
+  amt <- dose_mgkg * wt
+  dose_times <- (seq_len(n_dose) - 1) * tau
+  doses <- bind_rows(
+    data.frame(time = dose_times, cmt = "depot", rate = 0),
+    data.frame(time = dose_times, cmt = "central", rate = -2)
+  ) |>
+    mutate(amt = amt, evid = 1L, dvid = NA_integer_)
+  obs <- data.frame(
+    time = obs_times, cmt = NA_character_, rate = 0,
+    amt = 0, evid = 0L, dvid = 1L
+  )
+  bind_rows(doses, obs) |>
+    mutate(id = id, WT = wt, CHILD = child, IGF1_BL = igf1_bl) |>
+    arrange(time, desc(evid)) |>
+    select(id, time, amt, evid, cmt, dvid, rate, WT, CHILD, IGF1_BL)
+}
+```
+
+# rhGH pharmacokinetics
+
+## Typical-value profiles (Figure 1B and 1D)
+
+Typical subjects: a 60 kg healthy adult (Figure 1A shows adult weights near
+60 kg) after a single 0.067 mg/kg dose, and a 20 kg child with GHD on
+0.0286 mg/kg daily for seven days.
+
+```{r pk-typical}
+pk_grid <- sort(unique(c(seq(0, 24, by = 0.25), seq(24, 168, by = 1))))
+ev_typ <- bind_rows(
+  make_subject(1, 60, 0, 32.3, 0.067, 1, seq(0, 24, by = 0.25)),
+  make_subject(2, 20, 1, 32.3, 0.0286, 7, pk_grid)
+)
+sim_typ <- as.data.frame(rxode2::rxSolve(
+  mod_typ, ev_typ,
+  addlKeepsCov = FALSE, covsInterpolation = "locf", returnType = "data.frame"
+)) |>
+  mutate(group = ifelse(id == 1, "Healthy adult, 0.067 mg/kg once", "GHD child, 0.0286 mg/kg daily"))
+
+ggplot(sim_typ, aes(time, Cc)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~group, scales = "free_x") +
+  labs(x = "Time (h)", y = "rhGH concentration (ug/L)",
+       title = "Typical-value rhGH profiles",
+       caption = "Compare with Figure 1B (observed means) and Figure 1F (VPC) of Wu 2026.")
+```
+
+```{r pk-typical-check}
+adult <- filter(sim_typ, id == 1)
+child_d1 <- filter(sim_typ, id == 2, time <= 24)
+chk_pk <- data.frame(
+  quantity = c(
+    "Adult Cmax (ug/L)", "Adult tmax (h)", "Adult Cc at 12 h (ug/L)",
+    "Adult Cc at 16 h (ug/L)", "Child Day 1 Cmax (ug/L)", "Child Day 1 tmax (h)"
+  ),
+  simulated = c(
+    max(adult$Cc), adult$time[which.max(adult$Cc)], adult$Cc[adult$time == 12],
+    adult$Cc[adult$time == 16], max(child_d1$Cc), child_d1$time[which.max(child_d1$Cc)]
+  )
+)
+knitr::kable(chk_pk, digits = 2)
+
+stopifnot(
+  # Figure 1B / 1F: adult mean peak about 30 ug/L at 3-5 h, the VPC median
+  # holds near 20 ug/L until the zero-order arm ends (D2 = 14.4 h), and the
+  # 16 h concentrations are near 1-2 ug/L.
+  max(adult$Cc) > 22, max(adult$Cc) < 34,
+  adult$Cc[adult$time == 12] > 12, adult$Cc[adult$time == 12] < 25,
+  adult$Cc[adult$time == 16] < 3,
+  # Figure 1D: children peak at about 18-22 ug/L at 3-4 h after each dose.
+  max(child_d1$Cc) > 14, max(child_d1$Cc) < 24,
+  child_d1$time[which.max(child_d1$Cc)] >= 2.5, child_d1$time[which.max(child_d1$Cc)] <= 5
+)
+```
+
+## Mass balance
+
+All of each dose reaches the circulation (F1 and 1 - F1 split it; CL is an
+apparent clearance), so the typical `AUC(0-inf) x CL` must equal the dose.
+
+```{r mass-balance}
+ev_mb <- make_subject(1, 60, 0, 32.3, 0.067, 1, seq(0, 200, by = 0.05))
+sim_mb <- as.data.frame(rxode2::rxSolve(mod_typ, ev_mb,
+  addlKeepsCov = FALSE, returnType = "data.frame"
+))
+auc <- sum(diff(sim_mb$time) * (head(sim_mb$Cc, -1) + tail(sim_mb$Cc, -1)) / 2) # ug*h/L
+cl_typ <- 14.3 * (60 / 70)^0.75
+recovered <- auc * cl_typ / 1000 / (0.067 * 60)
+recovered
+stopifnot(abs(recovered - 1) < 0.01)
+```
+
+## Stochastic profiles and NCA
+
+```{r pk-vpc}
+rxode2::rxSetSeed(20261224)
+n_arm <- 100
+wt_adult <- rnorm(n_arm, 60, 4)
+wt_child <- rnorm(n_arm, 20, 4)
+wt_child <- ifelse(wt_child < 12, 12, wt_child)
+ev_pk <- bind_rows(
+  lapply(seq_len(n_arm), function(i) {
+    make_subject(i, wt_adult[i], 0, 32.3, 0.067, 1, seq(0, 24, by = 0.5))
+  }),
+  lapply(seq_len(n_arm), function(i) {
+    make_subject(n_arm + i, wt_child[i], 1, 32.3, 0.0286, 7,
+                 c(seq(0, 24, by = 0.5), seq(144, 168, by = 0.5)))
+  })
+)
+stopifnot(!anyDuplicated(ev_pk[ev_pk$evid == 0, c("id", "time")]))
+sim_pk <- as.data.frame(rxode2::rxSolve(mod, ev_pk,
+  addlKeepsCov = FALSE, returnType = "data.frame"
+)) |>
+  mutate(treatment = ifelse(id <= n_arm, "adult_single", "child_daily"))
+
+sim_pk |>
+  mutate(panel = case_when(
+    treatment == "adult_single" ~ "Healthy adults, single dose",
+    time <= 24 ~ "GHD children, Day 1",
+    TRUE ~ "GHD children, Day 7"
+  )) |>
+  group_by(panel, time) |>
+  summarise(p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.3, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = "Time (h)", y = "rhGH concentration (ug/L)",
+       title = "Simulated median and 90% interval of rhGH (with residual-free IPRED)",
+       caption = "Replicates the layout of Figure 1F of Wu 2026.")
+```
+
+PKNCA on the simulated individual profiles (adults 0-24 h; children 0-24 h
+on Day 1 and 144-168 h on Day 7). Wu 2026 reports no numeric NCA table
+(Figure S3 shows dose-normalised Cmax and AUC graphically), so the results
+are shown for reference.
+
+```{r pknca}
+conc_df <- sim_pk |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- ev_pk |>
+  filter(evid == 1, cmt == "depot") |>
+  mutate(treatment = ifelse(id <= n_arm, "adult_single", "child_daily")) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 0, 144), end = c(24, 24, 168),
+  treatment = c("adult_single", "child_daily", "child_daily"),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  group_by(treatment, start, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename(
+    "Group" = treatment, "Interval start (h)" = start,
+    "AUC0-24 (ug*h/L)" = auclast, "Cmax (ug/L)" = cmax, "Tmax (h)" = tmax
+  )
+knitr::kable(nca_tab, digits = 2)
+```
+
+Dose-normalised exposure is higher in the children than in the adults, as
+Figure S3 reports: per mg the children have a smaller allometric clearance,
+and most of their dose goes to the faster first-order arm.
+
+# IGF-1 response
+
+## Study 2 (Figure 2 and Figure S12)
+
+The Study 2 children had baseline IGF-1 between about 25 and 77 ng/mL
+(Figure S4). The typical child at the median baseline (32.3 ng/mL) starts at
+EBSL = 30.3 ng/mL.
+
+```{r igf1-study2}
+ev_s2 <- bind_rows(
+  make_subject(1, 20, 1, 32.3, 0.0286, 7, seq(0, 168, by = 1)),
+  make_subject(2, 20, 1, 25, 0.0286, 7, seq(0, 168, by = 1)),
+  make_subject(3, 20, 1, 77, 0.0286, 7, seq(0, 168, by = 1))
+)
+sim_s2 <- as.data.frame(rxode2::rxSolve(mod_typ, ev_s2,
+  addlKeepsCov = FALSE, returnType = "data.frame"
+)) |>
+  mutate(BIGF1 = factor(c(32.3, 25, 77)[id], levels = c(25, 32.3, 77)))
+
+ggplot(sim_s2, aes(time, IGF1, colour = BIGF1)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "IGF-1 (ng/mL)", colour = "BIGF1 (ng/mL)",
+       title = "Typical IGF-1 in GHD children on 0.0286 mg/kg/day",
+       caption = "Compare with Figure 2A (mean IGF-1) and Figure 2B (VPC) of Wu 2026.")
+
+typ <- filter(sim_s2, id == 1)
+igf_144 <- typ$IGF1[typ$time == 144]
+igf_144
+stopifnot(
+  abs(typ$IGF1[typ$time == 0] - 30.3) < 1e-6,
+  # Figure 2A: mean IGF-1 rises from about 40 to about 150-160 ng/mL by
+  # Day 7; Figure 2B VPC median about 150 ng/mL at 144 h.
+  igf_144 > 120, igf_144 < 190
+)
+```
+
+## External evaluation: Phase II and Phase III (Figure 3D and 3F)
+
+Virtual cohorts of 200 children per trial on 0.25 mg/kg/week given as seven
+daily doses for 25 weeks. Body weight and baseline IGF-1 are drawn as
+log-normal variables matching the means and SDs of Table S6 (baseline IGF-1
+is strongly right-skewed: Phase II 64.41 +/- 94.76 ng/mL, Phase III
+125.11 +/- 110.21 ng/mL). IGF-1 is read 12 h after the dose of each visit
+day (the sampling time relative to the dose is not reported).
+
+```{r external}
+rlnorm_ms <- function(n, m, s) {
+  sdlog <- sqrt(log(1 + (s / m)^2))
+  rlnorm(n, log(m) - sdlog^2 / 2, sdlog)
+}
+rxode2::rxSetSeed(20261225)
+set.seed(20261225)
+n_ext <- 200
+visits <- c(0, 4, 13, 25)
+obs_ext <- visits * 168 + ifelse(visits == 0, 0, 12)
+cohorts <- list(
+  "Phase II" = list(wt = c(19.98, 6.03), igf = c(64.41, 94.76)),
+  "Phase III" = list(wt = c(24.49, 7.89), igf = c(125.11, 110.21))
+)
+ev_ext <- bind_rows(lapply(seq_along(cohorts), function(k) {
+  cc <- cohorts[[k]]
+  wt <- rlnorm_ms(n_ext, cc$wt[1], cc$wt[2])
+  bl <- rlnorm_ms(n_ext, cc$igf[1], cc$igf[2])
+  bind_rows(lapply(seq_len(n_ext), function(i) {
+    make_subject((k - 1) * n_ext + i, wt[i], 1, bl[i], 0.25 / 7, 175, obs_ext)
+  }))
+}))
+sim_ext <- as.data.frame(rxode2::rxSolve(mod, ev_ext,
+  addlKeepsCov = FALSE, returnType = "data.frame"
+)) |>
+  mutate(
+    trial = names(cohorts)[ceiling(id / n_ext)],
+    visit = match(round(time / 168), visits)
+  )
+
+ext_sum <- sim_ext |>
+  group_by(trial, visit) |>
+  summarise(
+    p05 = quantile(IGF1, 0.05), median = median(IGF1), p95 = quantile(IGF1, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(ext_sum, aes(visit, median)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  geom_point(colour = "steelblue") +
+  facet_wrap(~trial) +
+  labs(x = "Visit (1 = week 0, 2 = week 4, 3 = week 13, 4 = week 25)",
+       y = "IGF-1 (ng/mL)",
+       title = "Simulated IGF-1 (median and 90% interval, without residual error)",
+       caption = "Replicates the layout of Figures 3D and 3F of Wu 2026.")
+```
+
+Figures 3D and 3F show the paper's simulated medians at visits 2-4 near
+165 ng/mL (Phase II) and 235 ng/mL (Phase III), read approximately from the
+figures by the maintainers.
+
+```{r external-check}
+ref_med <- data.frame(trial = c("Phase II", "Phase III"), published = c(165, 235))
+cmp_ext <- ext_sum |>
+  filter(visit >= 2) |>
+  group_by(trial) |>
+  summarise(simulated = mean(median), .groups = "drop") |>
+  left_join(ref_med, by = "trial") |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+knitr::kable(cmp_ext |> rename("Trial" = trial, "Simulated median, visits 2-4 (ng/mL)" = simulated,
+                               "Figure 3 median (ng/mL)" = published, "% difference" = pct_diff),
+             digits = 1)
+stopifnot(all(abs(cmp_ext$pct_diff) < 35))
+```
+
+# Alternative readings of the PD structure and of F1
+
+The paper does not print the number of transit stages, the variable that
+passes through them, or the equation for 'AGE group on F1' (see Assumptions).
+The chunk below re-solves the typical Study 2 child and typical Phase II/III
+children under the encoded reading and under the alternatives that were
+rejected, using the packaged parameter values.
+
+```{r alternatives}
+th <- as.list(rxode2::rxode2(mod)$theta)
+alt <- rxode2::rxode2({
+  cl <- exp(lcl) * (WT / 70)^0.75
+  vc <- exp(lvc) * (WT / 70)
+  ka <- exp(lka)
+  ffo <- (FADULT == 0) * exp(lffo) * e_child_ffo^(1 - CHILD) +
+    (FADULT == 1) * (CHILD * exp(lffo) + (1 - CHILD) * e_child_ffo) +
+    (FADULT == 2) * exp(lffo) * (1 - e_child_ffo * (1 - CHILD))
+  d/dt(depot) <- -ka * depot
+  d/dt(central) <- ka * depot - cl / vc * central
+  f(depot) <- ffo
+  alag(depot) <- exp(ltlag)
+  f(central) <- 1 - ffo
+  dur(central) <- exp(ld2)
+  Cc <- central / vc * 1000
+  rbase <- exp(lrbase) * (IGF1_BL / 32.3)^e_igf1_bl_rbase
+  emax <- exp(lemax)
+  ec50 <- exp(lec50)
+  kout <- exp(lkout)
+  ktr <- exp(lktr)
+  stim <- emax * Cc / (ec50 + Cc)
+  d/dt(e1) <- ktr * (Cc - e1)
+  d/dt(e2) <- ktr * (e1 - e2)
+  d/dt(e3) <- ktr * (e2 - e3)
+  d/dt(s1) <- ktr * (stim - s1)
+  d/dt(s2) <- ktr * (s1 - s2)
+  d/dt(s3) <- ktr * (s2 - s3)
+  drive <- (STRUCT == 1) * emax * e3 / (ec50 + e3) + (STRUCT == 2) * s3 +
+    (STRUCT == 3) * emax * e1 / (ec50 + e1)
+  prodn <- (STRUCT <= 3) * (kout * rbase + drive) +
+    (STRUCT == 4) * kout * rbase * (1 + emax * e3 / (ec50 + e3))
+  d/dt(igf1) <- prodn - kout * igf1
+  igf1(0) <- rbase
+})
+structs <- c(
+  "1" = "3 stages on Cc, additive Emax (encoded)",
+  "2" = "3 stages on the Emax stimulation, additive",
+  "3" = "1 stage on Cc, additive Emax",
+  "4" = "3 stages on Cc, proportional Emax"
+)
+alt_ev <- function(struct, id0) {
+  bind_rows(
+    make_subject(id0 + 1, 20, 1, 32.3, 0.0286, 7, c(0, 144, 160)),
+    make_subject(id0 + 2, 20, 1, 36.2, 0.25 / 7, 98, 13 * 168 + 12),
+    make_subject(id0 + 3, 24.5, 1, 93.9, 0.25 / 7, 98, 13 * 168 + 12)
+  ) |>
+    mutate(STRUCT = as.integer(struct), FADULT = 0L)
+}
+alt_events <- bind_rows(lapply(seq_along(structs), function(k) alt_ev(k, 10 * k)))
+alt_sim <- as.data.frame(rxode2::rxSolve(alt, params = as.data.frame(th),
+  events = alt_events, addlKeepsCov = FALSE, returnType = "data.frame"
+))
+alt_tab <- alt_sim |>
+  mutate(
+    structure = structs[as.character(floor(id / 10))],
+    point = case_when(
+      id %% 10 == 1 & time == 144 ~ "Study 2, 144 h",
+      id %% 10 == 1 & time == 160 ~ "Study 2, 160 h",
+      id %% 10 == 2 ~ "Phase II median child, week 13",
+      id %% 10 == 3 ~ "Phase III median child, week 13"
+    )
+  ) |>
+  filter(!is.na(point)) |>
+  select(structure, point, igf1) |>
+  pivot_wider(names_from = point, values_from = igf1)
+knitr::kable(alt_tab |> rename("Structure" = structure), digits = 0)
+
+# The encoded alternative-model row must reproduce the packaged model.
+pk_check <- as.data.frame(rxode2::rxSolve(mod_typ,
+  make_subject(1, 20, 1, 32.3, 0.0286, 7, c(144, 160)),
+  addlKeepsCov = FALSE, returnType = "data.frame"
+))
+stopifnot(isTRUE(all.equal(
+  unname(unlist(alt_tab[1, c("Study 2, 144 h", "Study 2, 160 h")])),
+  pk_check$IGF1, tolerance = 1e-4
+)))
+
+# F1 readings for a 60 kg adult: 0.891 * 0.181 (encoded), 0.181 used
+# directly as the adult F1, and an additive shift 0.891 * (1 - 0.181).
+f1_ev <- bind_rows(
+  make_subject(1, 60, 0, 32.3, 0.067, 1, c(4, 8, 12, 16)) |> mutate(FADULT = 0L),
+  make_subject(2, 60, 0, 32.3, 0.067, 1, c(4, 8, 12, 16)) |> mutate(FADULT = 1L),
+  make_subject(3, 60, 0, 32.3, 0.067, 1, c(4, 8, 12, 16)) |> mutate(FADULT = 2L)
+) |>
+  mutate(STRUCT = 1L)
+f1_sim <- as.data.frame(rxode2::rxSolve(alt, params = as.data.frame(th),
+  events = f1_ev, addlKeepsCov = FALSE, returnType = "data.frame"
+))
+f1_sim |>
+  mutate(reading = c("F1 = 0.891 x 0.181 (encoded)", "F1 = 0.181", "F1 = 0.891 x (1 - 0.181)")[id]) |>
+  select(reading, time, Cc) |>
+  pivot_wider(names_from = time, values_from = Cc, names_prefix = "Cc at h ") |>
+  rename("Adult F1 reading" = reading) |>
+  knitr::kable(digits = 1)
+```
+
+# Assumptions and deviations
+
+Each judgement below states what the source prints, the reading encoded and
+why, the alternatives that were rejected, and whether only the authors can
+close the gap.
+
+* **Number of transit stages and what passes through them.** The source
+  prints `KTR = 0.623` (Table S5, no units printed; 1/h from the time units of
+  the model) and, in Figure 2B, a box labelled `T_N` drawn as three stacked
+  rectangles on the dashed path from `Central V` to `Emax x Cp / (EC50 + Cp)`.
+  Supplementary Methods 4.2 says only that "a transit compartment model was
+  subsequently evaluated". The integer N and the transit equation are never
+  stated. Encoded: three first-order stages of the serum rhGH concentration
+  (`effect1`-`effect3`, each `ktr * (input - stage)`), the last stage driving
+  the Emax function, because Figure 2B is the only source that shows both a
+  count and a position for the chain. Rejected: three stages placed after the
+  Emax function (passing the stimulation rather than the concentration), which
+  inverts the drawn order; and a single effect stage. The table in the
+  previous section gives what each produces: they fall 3-15% below the
+  encoded reading at Day 7 of Study 2 and at week 13 of the external trials,
+  all within the scatter of Figures 2B and 3, so the data the paper shows
+  cannot separate them. Only the
+  authors' control stream can settle N; an author query for it has been
+  recorded.
+* **Additive Emax with units ng/mL/h.** Table S5 prints `EMAX = 10.2` with no
+  units, and Supplementary Methods 4.2 says Emax functions "with additive or
+  proportional drug effects" were tested without saying which was kept.
+  Encoded: additive, `dIGF1/dt = Kin + Emax x C / (EC50 + C) - Kout x IGF1`,
+  with Emax in ng/mL/h, the form `Papathanasiou_2021_somatropin` uses for the
+  same drug. Rejected: proportional, `Kin x (1 + Emax x C / (EC50 + C))`
+  (the last row of the alternatives table). In the Study 2 children, whose
+  baseline IGF-1 is low, the two forms differ by under 10%; but a proportional
+  effect scales with the baseline, so in the typical Phase III child (baseline
+  about 94 ng/mL) it gives about 540 ng/mL at week 13 against 232 ng/mL for
+  the additive form, far above the observed and simulated medians near
+  235 ng/mL in Figure 3F.
+* **'AGE group on F1'.** Table S3 prints `F1 = 0.891` ('Fraction of
+  First-order absorption') and `AGE group on F1 = 0.181`, with no equation or
+  reference group. Encoded: `F1 = 0.891 x 0.181^(1 - CHILD)`, i.e. 0.891 in
+  children and 0.161 in adults, the usual NONMEM categorical power form with
+  the adults as the non-reference group. Rejected: 0.181 as the adult F1
+  directly; it gives adult concentrations within about 3% of the encoded
+  reading (the last table of the previous section), so nothing downstream
+  depends on the choice. An additive shift `0.891 x (1 - 0.181)` = 0.73 in
+  adults was also rejected: it sends most of the adult dose through the
+  first-order arm, giving a peak of about 48 ug/L at 4 h against an observed
+  mean peak near 30 ug/L in Figure 1B, and it loses the near-constant
+  concentration that the zero-order arm sustains until D2 (about 12 instead of
+  20 ug/L at 12 h, where Figure 1F's simulated median is near 17). An author query
+  for the `$PK` line has been recorded.
+* **Allometric scaling.** Supplementary Methods 4.1 says body weight was an
+  allometric scaling factor on CL and V, but Table S3 has no exponent row and
+  no reference weight is printed. Encoded: fixed exponents 0.75 (CL) and 1
+  (V) and a 70 kg reference. With these, the typical adult and child profiles
+  reproduce Figure 1B and 1D (checked above); a reference near the children's
+  weights (about 20 kg) would raise the typical CL of a 60 kg adult from 12.7
+  to 32.6 L/h and lower adult concentrations about 2.5-fold.
+* **Centring value of baseline IGF-1.** Supplementary Methods 4.3 says
+  continuous covariates were centred at the median, which is not printed.
+  Encoded: 32.3 ng/mL, the median of the twelve Study 2 time-zero IGF-1
+  values digitised by the maintainers from Figure S4 (sorted values about 25,
+  25, 25, 25, 27, 32, 33, 34, 34, 49, 63, 77 ng/mL; values of 25 ng/mL are
+  probably at the assay floor). Because the exponent is 0.96, EBSL is close to
+  `30.3 / 32.3` times the measured baseline.
+* **IIV scale.** Tables S3 and S5 report IIV as a percentage without a
+  formula; encoded as `omega^2 = log(CV^2 + 1)`. Under the alternative
+  `omega = CV` reading the EC50 variance would be 0.89 instead of 0.64.
+* **Residual error.** `Prop.error` (54.49% for rhGH, 0.132 for IGF-1) is read
+  as a proportional SD, and `Add.error = 0.214` as an additive SD in ug/L.
+* **Units.** Doses are in mg, volumes in L, and concentrations in ug/L
+  (= ng/mL), so `Cc = central / V x 1000`. EBSL and EC50 are printed in ug/L.
+* **No IIV on V, D2, ALAG1, F1, EBSL, Emax or KTR**, as in Tables S3 and S5.
+  The PD model was fitted sequentially on the individual PK estimates; here PK
+  and PD are simulated jointly.
+* **What this file does not contain.** (1) The weekly PEG-rhGH PK/PD model,
+  which the paper took unchanged from Cheng 2022 without printing its
+  parameters; it belongs to that paper. (2) The height-SDS and height-velocity
+  regressions (Tables S7-S10), which use natural-spline age terms
+  `ns(AGE, df = 3)` whose knots are not reported, so they cannot be
+  evaluated. (3) The conversion of IGF-1 to IGF-1 SDS, whose age- and
+  sex-specific reference ranges are not printed.
+* **Typographical issues in the source.** Table S1 describes Studies 1 and 2
+  as trials of "PEG-rhGH", but they are the rhGH studies (Results; Table S1
+  row headers and doses). Table S6 lists 11 males / 22 females for the Phase
+  II rhGH arm and 22 / 88 for Phase III, whereas Figure 3A and 3B show 22
+  males / 11 females and 88 males / 22 females.
+* **Simulation design.** Body weight and baseline IGF-1 are subject-level and
+  constant, so every record of a subject carries the same covariates and
+  `addlKeepsCov = FALSE` is passed explicitly. Adult weights were drawn
+  around 60 kg and child weights around 20 kg from Figure 1A; the external
+  cohorts use log-normal draws matching Table S6.

@@ -1,0 +1,28 @@
+names:
+- INH_MCT_CONC_RATIO
+type: continuous
+scope: specific
+units: (ratio)
+description: Dimensionless steady-state inhibitor concentration ratio `R = [I] / Ki`
+  applied as a `(1 + R)` multiplier on the SUBSTRATE CONCENTRATION term in the denominator
+  of a saturable (transporter-mediated) rate law. Companion to `INH_MCT_KM_RATIO`;
+  see that entry for the mechanism-selection table (competitive / noncompetitive /
+  uncompetitive) and the reduction to the uninhibited model when both are 0. Meaningless
+  alone -- the two are always declared and set together.
+source_aliases:
+- alias: R
+  note: '`R` (defined as `[I]/Ki`) -- Felmlee 2010 Methods and eqs. (12)-(13). Used
+    in `Felmlee_2010_ghb_rat.R`.'
+  from: bullet
+example_models: Felmlee_2010_ghb_rat.R
+notes: 'Reference: 0 (no inhibitor present; the substrate term is unmodified). Specific
+  scope, same rationale as `INH_MCT_KM_RATIO`. Note that the two covariates carry
+  the SAME source symbol `R` -- the source paper writes one ratio and three separate
+  equations, whereas the canonical encoding writes one equation and routes `R` to
+  one or both multipliers. That is a deliberate re-factoring of the paper''s algebra,
+  not two distinct measured quantities, and the model file''s `covariateData` notes
+  must say so. Ratified canonically alongside the Felmlee 2010 GHB extraction (maintainers''
+  ruling, PMC2895455, 2026-09-02).'
+gloss: canonical for the inhibitor-to-Ki concentration ratio acting on the substrate-concentration
+  term of a saturable transport process
+section: Occasion / period (IOV)

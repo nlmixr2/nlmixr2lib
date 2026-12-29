@@ -1,0 +1,19 @@
+names:
+- STUDY_PKU015
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study PKU-015 (pediatric population pharmacokinetic
+  study of sapropterin in infants and young children, 0-6 years old, of the Qi 2014
+  pooled analysis); 0 = study PKU-004 (adolescent / adult open-label extension study,
+  >= 9 years old). Used to switch the residual-error magnitude per study under the
+  log-transform-both-sides (LTBS) constant-CV residual model.
+reference_category: 0 (PKU-004 adolescent / adult cohort).
+example_models: Qi_2014_sapropterin.R
+notes: Qi 2014 Table 3 reports separate residual-error estimates for the two studies
+  -- PKU-004 = 21.1% CV, PKU-015 = 30.2% CV under the LTBS approach. The `STUDY_PKU015`
+  indicator selects between them. Specific scope because the indicator is tied to
+  the BioMarin sapropterin clinical-development program (PKU-004 = phase 3b extension,
+  PKU-015 = phase 3b pediatric).
+gloss: canonical for sapropterin PKU-015 pediatric study cohort indicator
+section: Formulation / assay / study

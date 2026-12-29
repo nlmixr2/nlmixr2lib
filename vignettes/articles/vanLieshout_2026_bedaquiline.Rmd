@@ -92,7 +92,7 @@ code's own comments trace THETA(9)-THETA(24) to Svensson 2016 Table 3.
 | `lalb0`, `lalb_ss` | 3.64865, 4.04068 g/dL | THETA(1), THETA(2) |
 | `lkrep_alb` | 0.03399109 /week | THETA(3) |
 | `bc_alb0`, `bc_alb_ss` | -2.43936, -5.37749 | THETA(4), THETA(5) (Box-Cox shapes) |
-| `lkg_mm` | 0.0853 /h | `GROWTH_Mm`; Methods, 'Translational predictions' |
+| `lkgrow_mm` | 0.0853 /h | `GROWTH_Mm`; Methods, 'Translational predictions' |
 | `kg` | 0 | `GROWTH_MTB` |
 | `f_emax_kg`, `f_emax_kg_late` | 1.09, 1.37 | `EMAX_BASE`, `IF(T.GT.72) EMAX_BASE = 1.37` |
 | `t_emax_switch` | 72 h | `IF(T.GT.72)` |
@@ -120,8 +120,8 @@ mod <- readModelDb("vanLieshout_2026_bedaquiline")
 ini_df <- rxode2::rxode(mod)$iniDf
 p <- setNames(ini_df$est, ini_df$name)
 ec50_human <- exp(p[["lec50_zf"]]) * p[["mic_mtb"]] / p[["mic_mm"]]
-emax_early <- p[["f_emax_kg"]] * exp(p[["lkg_mm"]])
-emax_late <- p[["f_emax_kg_late"]] * exp(p[["lkg_mm"]])
+emax_early <- p[["f_emax_kg"]] * exp(p[["lkgrow_mm"]])
+emax_late <- p[["f_emax_kg_late"]] * exp(p[["lkgrow_mm"]])
 knitr::kable(
   data.frame(
     Quantity = c("Human EC50 (mg/L)", "Emax, t <= 72 h (1/h)", "Emax, t > 72 h (1/h)"),

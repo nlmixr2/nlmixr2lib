@@ -1,0 +1,13 @@
+names:
+- thalf_abs
+type: bare-pk
+role: Bare counterpart of [[lthalf_abs]]. Half-time (`Tabs`) of a first-order absorption
+  or depot-to-central input process, in time units (`ka = log(2) / thalf_abs`).
+source_aliases:
+- alias: Tabs
+  note: '`Tabs` -- O''Hanlon 2024 Table 6 and Data S1 (`TABS_11`).'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19.
+gloss: canonical bare first-order absorption half-time
+section: Bare structural PK parameters

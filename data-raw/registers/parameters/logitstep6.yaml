@@ -1,0 +1,10 @@
+names:
+- logitstep6
+type: paper-named-param
+role: Sixth threshold increment of a proportional-odds ordered-categorical model.
+example_models:
+- Fidler_2018_olopatadine.R
+- Lyauk_2021_degarelix_bii_oc.R
+gloss: canonical sixth threshold increment of a proportional-odds ordered-categorical
+  model
+section: Paper-named mechanistic parameters

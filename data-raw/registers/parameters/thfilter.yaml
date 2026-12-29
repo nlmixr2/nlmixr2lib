@@ -1,0 +1,12 @@
+names:
+- thfilter
+type: paper-named-param
+role: Semipermeable membrane (fiber wall) thickness of a hemofilter, dialyser or oxygenator;
+  the diffusion path length in `dfilter * safilter / thfilter`.
+source_aliases:
+- alias: h
+  note: '`h`, `membrane thickness`, `Fiber Wall Thickness`'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+gloss: canonical hemofilter membrane thickness
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

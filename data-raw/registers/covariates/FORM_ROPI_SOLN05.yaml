@@ -1,0 +1,29 @@
+names:
+- FORM_ROPI_SOLN05
+type: binary
+scope: specific
+units: (binary)
+description: Ropivacaine injectate-concentration indicator. 1 = the regional block
+  was performed with the 0.5 % w/v (5 mg/mL) ropivacaine solution; 0 = a different
+  solution strength was used. Per-administration indicator, but time-fixed per subject
+  in single-shot block studies. As with `FORM_VOSO_SOLN02`, the contrast is between
+  *concentrations* of the same injectable drug product rather than between dosage
+  forms, so the covariate belongs to the `FORM_<drug>_<formulation>` drug-specific
+  branch of the `FORM_*` family. The administered mass is held constant across strengths
+  (3 mg/kg in the founding study), so only the injected volume, and hence the geometry
+  and surface area of the fascial-plane drug depot, changes.
+reference_category: 0 (the 0.25 % w/v solution, when `FORM_ROPI_SOLN075` is also 0).
+  The two indicators are mutually exclusive and both zero selects the 0.25 % stratum.
+example_models: Ling_2025_ropivacaine.R
+notes: 'Specific scope until a second regional-anaesthesia paper ratifies a solution-strength
+  effect for ropivacaine. The numeric token drops the decimal point exactly as `FORM_VOSO_SOLN02`
+  does for 0.2 mg/mL, so `SOLN05` is 0.5 % w/v and `SOLN075` is 0.75 % w/v; a future
+  model that needs an explicit 0.25 % indicator (rather than using it as the reference)
+  should register `FORM_ROPI_SOLN025`. Ling 2025 also enrolled two patients given
+  a 0.375 % solution, but they were held out for external validation and are not part
+  of any fitted stratum, so no indicator is defined for that strength. Distinct from
+  `DOSE_*` covariates: the administered dose in mg/kg is identical across the strata
+  and it is the concentration of the injectate, not the amount of drug, that carries
+  the effect.'
+gloss: canonical for the 0.5 % w/v ropivacaine injectate-concentration indicator
+section: Formulation / assay / study

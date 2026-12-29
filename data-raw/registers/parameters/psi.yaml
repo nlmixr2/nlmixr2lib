@@ -1,0 +1,16 @@
+names:
+- psi
+type: paper-named-param
+role: Exponent of the Simeoni tumour-growth function that sets how abruptly exponential
+  growth turns linear, `(1 + (lambda0 * w / lambda1)^psi)^(1 / psi)` (unitless; commonly
+  fixed at 20).
+source_aliases:
+- alias: Psi
+  note: '`Psi`.'
+  from: header
+example_models:
+- Betts_2020_PF06804103_bt474_mouse_tgi.R
+- Daryani_2016_fluorouracil_mouse.R
+- Hoeben_2026_calaspargasePegol_human_tgi.R
+gloss: canonical switch sharpness between exponential and linear tumour growth
+section: Paper-named mechanistic parameters

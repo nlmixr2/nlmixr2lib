@@ -1,0 +1,13 @@
+names:
+- aPTT
+role: Activated partial thromboplastin time coagulation-test PD output.
+example_models: Liesenfeld_2006_dabigatran_aPTT.R
+notes: '**Mixed case is deliberate and must not be normalised.** `aPTT` is a specific
+  laboratory term whose published spelling carries the lower-case `a` for *activated*,
+  distinguishing it from PTT; it is not a camelCase concatenation of words. The 2026-09-10
+  pass that renamed the other 15 camelCase canonicals to snake_case (`walkDist` ->
+  `walk_dist`, `viralLoad` -> `viral_load`, ...) left this one alone by the maintainers''
+  decision. Do not "fix" it to `aptt` or `APTT`. The name is also carried by a model
+  filename, so a rename would move a file as well.'
+gloss: canonical activated partial thromboplastin time
+section: Standard clinical PD-output biomarkers

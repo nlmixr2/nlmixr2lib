@@ -1,0 +1,17 @@
+names:
+- qtmax
+type: paper-named-param
+role: 'Maximal (plateau) increment that an empirical effect-of-time-on-treatment term
+  adds to a PD prediction, in the prediction''s own units, approached first-order
+  over treatment time: `timeff <- qtmax * (1 - exp(-log(2) / thalf_qtmax * t))`. Pairs
+  with the half-time `thalf_qtmax`. May carry IIV (`etaqtmax`); the founding example
+  uses a proportional random effect `qtmax * (1 + etaqtmax)`.'
+example_models: Tanneau_2022_bedaquiline_delamanid_QTcF.R
+notes: 'Named for the QTc endpoint that founded it but generic to any additive first-order
+  approach-to-plateau time-on-treatment effect; a future model on another endpoint
+  may reuse it or register an endpoint-specific sibling. Distinct from `emax` (a concentration-driven
+  maximal drug effect) and from the `cl_time_` / `cl_exp_` families (multiplicative
+  time factors on a clearance): `qtmax` is an additive drift driven by time on treatment,
+  not by concentration and not acting on a PK parameter.'
+gloss: canonical bare maximal effect of time on treatment
+section: Paper-named mechanistic parameters

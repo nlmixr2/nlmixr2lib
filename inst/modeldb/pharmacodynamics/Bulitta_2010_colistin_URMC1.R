@@ -15,8 +15,9 @@ Bulitta_2010_colistin_URMC1 <- function() {
     concentration = "log10 CFU/mL (observation); mg/L (drug covariate); umol/L (cation covariate)"
   )
 
-  depends <- c("Ccolistin", "Ccations")
+  depends <- c("CONC_COLISTIN_MGL", "CONC_DIVALENT_CATION_UM")
   paper_specific_compartments <- c("bact_slag", "bact_s", "bact_i", "bact_r", "signal")
+  paper_specific_parameters <- c("lk2r")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -56,7 +57,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
   )
 
   covariateData <- list(
-    Ccolistin = list(
+    CONC_COLISTIN_MGL = list(
       description = "Colistin concentration in growth medium",
       units = "mg/L",
       type = "continuous",
@@ -64,7 +65,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
       notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment. URMC1 was studied at 9 colistin concentrations up to 64 mg/L (64x the LB-broth MIC of 1 mg/L). In-vitro experimental input -- not in inst/references/covariate-columns.md.",
       source_name = "Ccolistin (Bulitta 2010 Methods, Time-kill experiments)"
     ),
-    Ccations = list(
+    CONC_DIVALENT_CATION_UM = list(
       description = "Sum of Mg2+ and Ca2+ molar concentration in the growth medium",
       units = "umol/L",
       type = "continuous",
@@ -196,14 +197,14 @@ Bulitta_2010_colistin_URMC1 <- function() {
     cfu_all <- bact_slag + bact_s + bact_i + bact_r
 
     # ---- receptor occupancy (Eq. 1) ----
-    ccolistin_um <- Ccolistin / mw_colistin
-    frcations    <- Ccations / (kdiss_cation + Ccations + (kdiss_cation / kdiss_colistin) * ccolistin_um)
+    ccolistin_um <- CONC_COLISTIN_MGL / mw_colistin
+    frcations    <- CONC_DIVALENT_CATION_UM / (kdiss_cation + CONC_DIVALENT_CATION_UM + (kdiss_cation / kdiss_colistin) * ccolistin_um)
 
     # ---- effective colistin concentration at the target site (Eq. 2) ----
     not_occ       <- 1 - frcations
     not_occ_h     <- not_occ ^ hill_rec
     ec50_h        <- ec50_rec ^ hill_rec
-    ccolistin_eff <- (not_occ_h / (ec50_h + not_occ_h)) * Ccolistin
+    ccolistin_eff <- (not_occ_h / (ec50_h + not_occ_h)) * CONC_COLISTIN_MGL
 
     # ---- signal-molecule inhibition (Eqs. 4, 5) ----
     inh_factor <- signal / (ic50_sig + signal)

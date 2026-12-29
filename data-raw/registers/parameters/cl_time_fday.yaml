@@ -1,0 +1,16 @@
+names:
+- cl_time_fday
+type: paper-named-param
+role: Fraction by which clearance grows once per 24-h dosing day, compounded, in the
+source_aliases:
+- alias: Ind_Factor
+  note: '`Ind_Factor` / `Ind_factor` -- Chang 2023, ''factor for percent cumulative
+    increase in CL/F per dosing day'', printed as 1.1 percent (rifapentine) and 0.9
+    percent (rifabutin) in Table 5.'
+  from: bullet
+example_models:
+- Chang_2023_rifapentine_mouse.R
+- Chang_2023_rifabutin_mouse.R
+notes: The geometric, per-day-stepped member of the time-varying clearance family,
+gloss: canonical fractional clearance increase compounded per dosing day
+section: Bare structural PK parameters

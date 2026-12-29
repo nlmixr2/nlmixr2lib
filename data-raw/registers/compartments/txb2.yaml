@@ -1,0 +1,9 @@
+names:
+- txb2
+role: Lowercase sibling of `TXB2`, used for the thromboxane B2 turnover ODE state
+  itself so the state name follows the all-lowercase ODE-state convention while the
+  observation output keeps the uppercase clinical acronym. See the `TXB2` entry above
+  for the quantity and the assay.
+example_models: Koh_2025_aspirin.R
+gloss: canonical lowercase thromboxane B2 ODE state
+section: Standard clinical PD-output biomarkers

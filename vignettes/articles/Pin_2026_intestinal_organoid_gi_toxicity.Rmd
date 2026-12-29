@@ -130,7 +130,7 @@ fig1 <- lapply(drugs, function(drug) {
   # Figure 1C starts from about 553 proliferative and 230 non-proliferative
   # cells, not from the Table 1 abemaciclib inoculum (1993 / 1110); see the
   # assumptions section.
-  ic <- if (drug == "abemaciclib") list(p0 = 553, n0 = 230) else NULL
+  ic <- if (drug == "abemaciclib") list(n_proliferative_day0 = 553, n0 = 230) else NULL
   treated <- if (drug == "abemaciclib") abema_conc else const_conc(fig1_conc[[drug]])
   dplyr::bind_rows(
     dplyr::mutate(organoid_run(drug, const_conc(0), ic), arm = "Vehicle"),
@@ -486,7 +486,7 @@ outputs (Table 2) and the published trajectories (Figures 1 and 2).
   start abemaciclib from 1993 proliferative and 1110 non-proliferative cells,
   but Figure 1C starts from about 10^2.74 and 10^2.36 cells (the EGFR-TKI
   inoculum, 553 / 230). The paper notes that experiment-specific inoculum sizes
-  were used. The model files keep the Table 1 values as `p0` / `n0`; the
+  were used. The model files keep the Table 1 values as `n_proliferative_day0` / `n0`; the
   Figure 1 replication above overrides them.
 - **Figure 1H (osimertinib).** The vehicle arm in Figure 1H rises to about
   10^3.65 proliferative cells and starts from about 10^2.65 non-proliferative

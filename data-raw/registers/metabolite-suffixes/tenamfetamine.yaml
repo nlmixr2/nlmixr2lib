@@ -1,0 +1,18 @@
+names:
+- tenamfetamine
+role: Tenamfetamine, i.e. 3,4-methylenedioxyamphetamine (MDA), the N-demethylated
+  active metabolite of midomafetamine (MDMA). Used on `central_tenamfetamine`, `peripheral1_tenamfetamine`,
+  `lcl_tenamfetamine` / `lvc_tenamfetamine` / `lq_tenamfetamine` / `lvp_tenamfetamine`,
+  `Cc_tenamfetamine` and `propSd_tenamfetamine` / `addSd_tenamfetamine`.
+source_aliases:
+- alias: MDA
+  note: '`MDA` -- Huestis 2025 throughout; its MDA parameters are `CLM`, `V3`, `QM`
+    and `V4`.'
+  from: bullet
+example_models: Huestis_2025_midomafetamine.R
+notes: The INN is used rather than the abbreviation because `mda` is already registered
+  as the malondialdehyde PD output, an unrelated oxidative-damage biomarker; a `_mda`
+  suffix would read as malondialdehyde. Same choice of INN over shorthand as `canrenone`
+  and `ceftaroline`.
+gloss: canonical tenamfetamine (MDA, 3,4-methylenedioxyamphetamine) suffix
+section: Miscellaneous metabolite suffixes

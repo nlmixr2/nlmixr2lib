@@ -32,7 +32,7 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
       with notes before the slot, `unitless` / `fraction` / `%` for dimensionless values and
       `not stated` when the source gives no unit; a log-scale parameter takes the
       back-transformed unit. `checkModelConventions()` errors otherwise (category
-      `parameter_units`; grammar in `inst/references/parameter-names.md` § "Parameter label
+      `parameter_units`; grammar in `references/parameter-names.md` § "Parameter label
       units"). For a value converted from the source table's unit, the label states the unit
       of the stored value, not the table's.
 - [ ] **No label repeats `fixed()`.** If the value is wrapped in `fixed(...)`, the label must
@@ -57,8 +57,8 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
 
 ## C. Covariate effects
 
-- [ ] Every covariate used in `model()` is registered in `inst/references/covariate-columns.md` with a canonical name, or the PR adds a new entry.
-- [ ] No `## Change log` / `## Summary` section or per-extraction history line was added to `inst/references/covariate-columns.md`. Per-entry context (derivation rules, scope-promotion rationale, naming-decision sidecars) goes in the H3 entry's Description / Notes / Source aliases. Chronological history is read from `git log`.
+- [ ] Every covariate used in `model()` is registered in `data-raw/registers/covariates/` with a canonical name, or the PR adds a new entry.
+- [ ] No `## Change log` / `## Summary` section or per-extraction history line was added to `data-raw/registers/covariates/`. Per-entry context (derivation rules, scope-promotion rationale, naming-decision sidecars) goes in the H3 entry's Description / Notes / Source aliases. Chronological history is read from `git log`.
 - [ ] Source column names different from the canonical names are recorded in `covariateData[[name]]$source_name` and any value transformation (e.g., `SEXM → SEXF` inverts values and flips the effect sign) is documented in `notes`.
 - [ ] **`compartmentData` covers every `d/dt()` state** (issue #482). One entry per ODE
       state with `analyte`, `units`, `specimen`, `verified`. `specimen` must come from
@@ -91,7 +91,7 @@ Do not silently resolve ambiguity. Do not tune parameters to make a validation o
 ## F. Sanity simulations
 
 - [ ] Running `readModelDb("<model>")` returns without error.
-- [ ] `rxode2::rxSolve(mod, events)` produces non-NaN, non-negative concentrations across the relevant time window.
+- [ ] `rxode2::rxSolve(mod, events)` produces no NA / NaN concentrations across the relevant time window, and the vignette asserts it (`stopifnot(!anyNA(sim$Cc))`) rather than filtering NA rows or summarising with `na.rm = TRUE`. Non-negativity holds to a relative floor (`all(sim$Cc >= -1e-6 * max(sim$Cc))`), not a strict `>= 0`. Expected failures, if any, are counted and asserted (SKILL.md, Phase 5).
 - [ ] Simulated Cmax, AUC, and half-life are within ~20% of published values for a typical dose in a typical subject. Larger discrepancies: investigate, don't tune. **Skip this check** when the source publication does not report NCA values (count / Markov / IRT / dropout / TTE modalities, or endogenous models — see § F.1).
 - [ ] Rendered vignette contains **no** `Requesting an AUC range starting (0) before the first measurement` warning. If it does, the PKNCA input filter is dropping the time-zero row (commonly `time > 0` or `Cc > 0`); see `pknca-recipes.md` § "Time-zero records (mandatory)" for the fix.
 - [ ] The published-vs-simulated comparison is a single combined kable built via `nlmixr2lib::ncaComparisonTable()`; the parameter column header is `NCA parameter`; cells contain friendly labels (`Cmax`, `AUC0-∞ (obs)`, `t½`, …) not raw PKNCA codes (`cmax`, `aucinf.obs`, `half.life`); no "see above" cross-references appear anywhere in the comparison section.
@@ -122,7 +122,8 @@ See `references/endogenous-validation.md` for full recipes.
 
 - [ ] `nlmixr2lib::buildModelDb()` runs to completion.
 - [ ] The new model appears in `modellib()`.
-- [ ] `nlmixr2lib::checkModelConventions(model = "<...>")` returns clean (or all deviations are justified in the vignette's Assumptions and deviations section and noted in the PR body).
+- [ ] `nlmixr2lib::checkModelConventions(model = "<...>")` reports no **error**. An error is blocking and is fixed in the model file; only warnings may instead be justified in the vignette's Assumptions and deviations section and noted in the PR body.
+- [ ] Every parameter the paper's own mechanism contributes is declared in `paper_specific_parameters` (or `paper_specific_parameter_pattern`) in the model file. An `ini()` name that is neither registered nor declared is an `unregistered_parameter` **error**; see `references/parameter-names.md` § "Paper-specific parameters" for which of declare / register / rename applies.
 - [ ] **No non-ASCII characters in the new model file or vignette** (mandatory pre-push gate). Run the bash gate in `SKILL.md` Phase 6 Step 5. The model file's `description <-` string is reified into `data/modeldb.rda`; a single non-ASCII character triggers `R CMD check` `WARNING: found non-ASCII strings`, breaking the R-CMD-check matrix. The vignette doesn't break R CMD check directly but can cause downstream encoding surprises (cross-platform, locale, knitr, pkgdown), so apply the gate to both. When the gate matches, substitute using this table:
 
    | Non-ASCII | ASCII replacement |
@@ -149,7 +150,7 @@ See `references/endogenous-validation.md` for full recipes.
 
 When this task runs under `claude_runner`, your `working_dir` is a fresh
 git worktree — NOT the system-installed `nlmixr2lib`. Any verification
-that uses `library(nlmixr2lib)` or `system.file("modeldb.qs2", package =
+that uses `library(nlmixr2lib)` or `system.file("modeldb.rds", package =
 "nlmixr2lib")` will read from the system-installed package, which is
 almost always **stale** (it predates your extraction and has no
 awareness of the new model). You will get a spurious `FALSE` even when
@@ -180,7 +181,7 @@ Ask the user when:
 
 - Parameters look like initial estimates, not final values, and no final-estimate table is available.
 - The source paper uses a covariate encoding that conflicts with an existing registered name (e.g., inverted sex convention) and a value transformation is required.
-- A new covariate is needed that isn't in `inst/references/covariate-columns.md`.
+- A new covariate is needed that isn't in `data-raw/registers/covariates/`.
 - The source defines multiple non-hierarchical models and it's unclear which to implement.
 - The simulation disagrees with a published figure or NCA table by more than ~20%.
 - Units in the source are ambiguous (e.g., "CL = 38.8" without units stated in the immediate context).

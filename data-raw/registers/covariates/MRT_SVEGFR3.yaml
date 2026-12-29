@@ -1,0 +1,33 @@
+names:
+- MRT_SVEGFR3
+type: continuous
+scope: specific
+units: h
+description: 'Subject-specific empirical-Bayes (posthoc) mean residence time of plasma
+  sVEGFR-3 from a separately published indirect-response biomarker model that the
+  current downstream PD model treats as a fixed input. Used as a per-subject (time-fixed)
+  covariate in fatigue / adverse-event PD models that consume the upstream biomarker
+  dynamics as data covariates without instantiating the biomarker ODE; appears as
+  `kout3 = 1 / MRT_SVEGFR3` inside `model`. Units: hours. document per-model via `covariateData[[MRT_SVEGFR3]]$units`.'
+source_aliases:
+- alias: MRT3
+  note: '`MRT3` -- used in `Hansson_2013b_sunitinib.R` (DDMODEL00000198), `Hansson_2013c_sunitinib.R`
+    (DDMODEL00000222), and `Hansson_2013_sunitinib_svegfr3_os.R` as the posthoc sVEGFR-3
+    MRT column from the paper''s upstream Hansson 2013a biomarker indirect-response
+    fit (DDMODEL00000197).'
+  from: bullet
+example_models:
+- Hansson_2013b_sunitinib.R
+- Hansson_2013c_sunitinib.R
+- Hansson_2013_sunitinib_svegfr3_os.R
+- Hansson_2013_sunitinib_myelosuppression.R
+- Hansson_2013_sunitinib_hfs.R
+- Schindler_2017_sunitinib_fatigue.R
+- Schindler_2017_sunitinib_hfs.R
+notes: 'Reference: appears directly in derived rate-constant expressions; not a covariate
+  effect coefficient. Specific scope; same upstream-biomarker dependency rationale
+  as `BAS_SVEGFR3`. The downstream fatigue model consumes the upstream MRT directly
+  without re-fitting it.'
+gloss: canonical for individual posthoc mean residence time of soluble VEGFR-3 from
+  an upstream PD fit
+section: Drug exposure metrics

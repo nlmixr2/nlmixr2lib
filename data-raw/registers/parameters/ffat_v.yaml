@@ -1,0 +1,10 @@
+names:
+- ffat_v
+type: paper-named-param
+role: Fat-mass fraction in normal fat mass for distribution volume.
+example_models:
+- Huang_2026_busulfan.R
+- Morse_2022_acetaminophen.R
+- Westra_2019_vancomycin.R
+gloss: canonical fat-mass fraction in normal fat mass for distribution volume
+section: Paper-named mechanistic parameters

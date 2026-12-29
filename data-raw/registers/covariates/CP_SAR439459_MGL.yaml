@@ -1,0 +1,34 @@
+names:
+- CP_SAR439459_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Instantaneous plasma concentration of SAR439459 (anti-TGF-beta human
+  IgG4 monoclonal antibody neutralising all three TGF-beta isoforms; no INN) supplied
+  directly as a time-varying covariate column rather than computed from a coupled
+  PK model. Used in PD-only concentration-effect models that take the measured or
+  simulated SAR439459 exposure as an external input. Units: equivalent to ug/mL; the
+  source reports the concentration and the EC50 in ug/mL.'
+source_aliases:
+- alias: C_SAR439459
+  note: '`C_SAR439459` / `CSAR439459` -- Baranda 2024 supplement Eq. 1 symbol for
+    the plasma SAR439459 concentration paired with each tumour sample.'
+  from: bullet
+example_models: Baranda_2024_sar439459_mouse.R
+notes: 'Reference: enters as the driving concentration of the direct Emax inhibition
+  term `emax * CP_SAR439459_MGL / (ec50 + CP_SAR439459_MGL)` (Baranda 2024 supplement
+  Eq. 1, EC50 = 29.4 ug/mL). Set to 0 for untreated control animals (the inhibition
+  term then collapses to 0 and the output returns to its study baseline). Reference
+  values: the source places the 50% and about 90% inhibition thresholds at 30 and
+  200 ug/mL, and the human 22.5 mg/kg Q3W regimen gives a simulated median cycle-1
+  Cmax near 440 ug/mL (Baranda 2024 Figure S5). Specific scope; SAR439459-specific.
+  Follows the `CP_<drug>_<units>` precedent (`CP_MGL` Notes: register a drug-specific
+  canonical for a new drug rather than overloading the generic name). The drug token
+  is the development code because SAR439459 has no INN. A user who wants a simulated
+  rather than measured driver in humans can generate it from the human popPK model
+  `Baranda_2024_sar439459.R`; the mouse model''s EC50 is a mouse plasma concentration,
+  so applying it to human exposure is the source authors'' own translational assumption,
+  not a fitted human relationship.'
+gloss: canonical for instantaneous SAR439459 plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -107,7 +107,7 @@ Merali_2024_mavacamten_lvot_gradient_valsalva <- function() {
     e_ntprobnp_rbase <- 0.108; label("Power exponent of baseline NT-proBNP/736 ng/L on VLVOTg0 (unitless)") # Table 2 'Log(VLVOTg0) ~ log(NT-proBNP/736)' 0.108 (SE 0.0152)
     lslope <- -5.66; label("Log typical exposure-response rate constant kMAVA on Cavg168 (1/(ng/mL))") # Table 2 'Log(kMAVA.REF), log(1/(ng/mL))' -5.66 (SE 0.0343)
     e_lvot_gradient_valsalva_bl_slope <- 0.438; label("Power exponent of baseline VLVOTg/69 on kMAVA (unitless)") # Table 2 'Log(kMAVA) ~ log(VLVOTg0/69)' 0.438 (SE 0.0506)
-    lkpbo <- log(0.0373); label("Placebo-effect decay rate constant kPBO (1/week)") # Table 2 'kPBO, 1/wk' 0.0373 (SE 0.0205)
+    lkplacebo <- log(0.0373); label("Placebo-effect decay rate constant kPBO (1/week)") # Table 2 'kPBO, 1/wk' 0.0373 (SE 0.0205)
     pbomax <- fixed(0.8767); label("Fraction of baseline VLVOTg remaining at the maximal placebo effect VLVOTgPBOMAX (unitless)") # Table 2 'VLVOTgPBOMAX' 0.8767; footnote: estimated on placebo data only (SE 0.0316) and fixed in the final model
 
     # Table 2 reports %CV for the log-normal IIVs; omega^2 = log(1 + CV^2).
@@ -130,7 +130,7 @@ Merali_2024_mavacamten_lvot_gradient_valsalva <- function() {
       lslope + etalslope +
         e_lvot_gradient_valsalva_bl_slope * log(LVOT_GRADIENT_VALSALVA_BL / 69)
     )
-    kpbo <- exp(lkpbo)
+    kpbo <- exp(lkplacebo)
 
     # Placebo (background-treatment) time course; t in weeks from baseline
     pbo <- pbomax + (1 - pbomax) * exp(-kpbo * t)

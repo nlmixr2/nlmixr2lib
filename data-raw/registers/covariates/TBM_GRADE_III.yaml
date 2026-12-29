@@ -1,0 +1,18 @@
+names:
+- TBM_GRADE_III
+type: binary
+scope: specific
+units: (binary)
+description: 1 = baseline tuberculous meningitis severity grade III (GCS <= 10, or
+  BCS <= 1 in young children), 0 = otherwise (grade I or grade II). Time-fixed per
+  subject. Paired with `TBM_GRADE_II`; see that entry for the full grading definition
+  and the family encoding.
+reference_category: 0; family reference level is TBM grade I (`TBM_GRADE_II` = 0 and
+  `TBM_GRADE_III` = 0).
+example_models: Panjasawatwong_2020_tbm_mortality.R
+notes: 'Mutually exclusive with `TBM_GRADE_II` -- see that entry. Grade III carries
+  by far the highest mortality: 18 of the 100 children in Panjasawatwong 2020 were
+  grade III at baseline, and the fitted hazard puts their 8-month survival near 50%,
+  against about 98% for grade I.'
+gloss: canonical for baseline tuberculous-meningitis severity grade III indicator
+section: Infectious disease

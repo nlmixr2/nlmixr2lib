@@ -36,6 +36,7 @@ Nie_2025_sufentanil <- function() {
   # Fauchet_2015_lopinavir_placental.R (`fetal`) and
   # Ngamprasertwong_2016_propofol_sheep.R (`fetus`).
   paper_specific_compartments <- c("cord")
+  paper_specific_parameters <- c("lvcord")
 
   # Nie 2025 reports CL and CL2 in L/h and V1 and V2 in L, and plots observed
   # concentrations in pg/mL (Figure 2 y-axis; LLOQ 1 pg/mL). Amount in ng

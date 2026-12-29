@@ -1,0 +1,48 @@
+names:
+- SNP_CYP2B6_RS28399499_C_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2B6 c.983T>C (rs28399499, p.I328T) C-allele
+  count: 0 = TT homozygous wild-type, 1 = TC heterozygous, 2 = CC homozygous variant.
+  Time-invariant (germline genotype). The 983T>C variant lies within the CYP2B6 J-helix
+  and changes a highly conserved hydrophobic Ile to polar Thr; recombinant expression
+  in COS-1 cells shows essentially zero enzyme activity (Klein et al. 2005), and clinical
+  cohorts consistently show large reductions in apparent oral clearance of CYP2B6
+  substrates in heterozygous carriers. Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: X_983TC
+  note: '`X_983TC` -- Schipani 2011 (paper Table 2 / final-model equation; the heterozygous
+    indicator is mutually exclusive with the TT-homozygous reference, so the canonical
+    count column reconstructs it via `X_983TC = as.integer(SNP_CYP2B6_RS28399499_C_COUNT
+    == 1)`).'
+  from: bullet
+example_models:
+- Schipani_2011_nevirapine.R
+- Olagunju_2018_efavirenz.R
+notes: 'Reference: (continuous). In the Schipani 2011 nevirapine model the count is
+  decomposed in `model` into a heterozygous indicator (`count == 1`) multiplied by
+  an estimated CL/F shift (-1.4 L/h relative to the TT reference); the homozygous
+  indicator (`count == 2`) is not estimated because no 983CC homozygotes have been
+  reported in any published cohort. In the Olagunju 2018 efavirenz model the count
+  is summed together with `SNP_CYP2B6_RS3745274_T_COUNT` to define a composite CYP2B6
+  metaboliser status (slow / intermediate / fast); a hypothetical 983CC subject is
+  still classified as slow (each variant allele contributes to the composite count)
+  although that substratum is not present in the fitted cohort. Distribution in the
+  Schipani 2011 European HIV-positive cohort (Table 1, n = 275): 983TT 97%, 983TC
+  3%, 983CC 0%. Distribution in the Olagunju 2018 Nigerian HIV-positive pregnant-women
+  cohort (Table 1, n = 77): 983TT 75%, 983TC 25%, 983CC 0% -- a much higher heterozygous-variant
+  fraction than the Schipani 2011 cohort, consistent with the West-African ethnicity
+  of the Olagunju 2018 study population. The 983T>C variant is also known as CYP2B6*18
+  and is found primarily in African and African-admixed populations (allele frequency
+  ~6-8% in West Africans, ~0% in Europeans and East Asians); the Schipani 2011 cohort
+  included 33% Black-ethnicity subjects, which explains the observed 3% heterozygote
+  frequency, while the all-Nigerian Olagunju 2018 cohort shows the typical West-African
+  25% heterozygote frequency. No 983CC homozygotes have been described in the published
+  literature as of the 2011 report (Schipani 2011 Results paragraph 4), so models
+  that include the variant typically estimate only a heterozygous shift. Often co-tested
+  with 516G>T (linkage-disequilibrium block: subjects homozygous for both 516TT and
+  983TC are CYP2B6 "slow metabolizers" of efavirenz / nevirapine). The count-form
+  encoding follows the same rationale as `SNP_CYP2B6_RS3745274_T_COUNT`.'
+gloss: canonical for CYP2B6 983T>C (rs28399499) C-allele count
+section: Pharmacogenomic SNPs

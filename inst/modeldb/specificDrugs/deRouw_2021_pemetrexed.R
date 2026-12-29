@@ -51,7 +51,7 @@ deRouw_2021_pemetrexed <- function() {
     # 'CKD-EPI (final model)' and the main-text Results to the printed digits.
     # Time is in hours (D1 = 0.16667 h = 10 min), so Q and Q2 are in L/h;
     # Table S1 labels them 'mL/min', which is inconsistent with the code.
-    lcl_nonren <- log(0.664); label("Non-renal clearance CLNR for 70 kg (L/h)") # $THETA(1) 0.664 'CL BASE'; Table S1 final 0.66 L/h [0.24-1.13]
+    lcl_nonrenal <- log(0.664); label("Non-renal clearance CLNR for 70 kg (L/h)") # $THETA(1) 0.664 'CL BASE'; Table S1 final 0.66 L/h [0.24-1.13]
     lcl_renal <- log(3.42); label("Renal clearance CLR at CKD-EPI eGFR 75 mL/min (L/h)") # $THETA(2) 3.42 'CL RENAL'; Table S1 final 3.42 L/h [2.80-3.99]
     lvc <- log(6.7); label("Central volume V1 for 70 kg (L)") # $THETA(3) 6.7; Table S1 final 6.70 L
     lq <- log(6.56); label("Intercompartmental clearance Q (central-peripheral1) for 70 kg (L/h)") # $THETA(4) 6.56; Table S1 final Q1 6.56
@@ -78,9 +78,9 @@ deRouw_2021_pemetrexed <- function() {
   model({
     # Total clearance: weight-scaled non-renal arm plus renal arm linear in the
     # absolute CKD-EPI eGFR; IIV on the total ($PK TVCL / CL = TVCL*EXP(ETA(1))).
-    cl_nonren <- exp(lcl_nonren) * (WT / 70)^e_wt_cl
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)^e_wt_cl
     cl_renal <- exp(lcl_renal) * (CRCL / crcl_ref)
-    cl <- (cl_nonren + cl_renal) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
     vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc

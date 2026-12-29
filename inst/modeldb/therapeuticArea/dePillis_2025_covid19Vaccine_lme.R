@@ -44,6 +44,12 @@ dePillis_2025_covid19Vaccine_lme <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "b00",
+    "b10",
+    "b20"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 92L,

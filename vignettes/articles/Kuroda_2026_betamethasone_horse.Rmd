@@ -1,0 +1,568 @@
+---
+title: "Betamethasone in horses (Kuroda 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Betamethasone in horses (Kuroda 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kuroda_2026_betamethasone_horse"))$reference`
+* Article: <https://doi.org/10.1002/dta.70144>
+* Open-access full text: <https://pmc.ncbi.nlm.nih.gov/articles/PMC13727349/>
+
+Kuroda 2026 is a population pharmacokinetic analysis of betamethasone (BET) in
+horses after betamethasone sodium phosphate (BETP), a human formulation, given
+by three routes: a single intravenous (IV) bolus, a single intramuscular (IM)
+injection, and once-daily intranasal jet (INJ) nebulisation for 5 days, in which
+the aerosol is delivered to the laryngopharynx through a tube passed through a
+nostril. Its purpose is medication control in racing: the plasma clearance from
+the IV data gives the effective plasma concentration (EPC), the irrelevant
+plasma and urine concentrations (IPC, IUC), and a Monte Carlo simulation gives
+urinary detection times against the International Federation of Horseracing
+Authorities (IFHA) screening limit of 0.2 ng/mL.
+
+The model is a three-compartment disposition system with per-kilogram volumes
+and clearances, route-specific first-order absorption depots for IM and INJ,
+logit-scale bioavailabilities, and urine concentrations obtained as the plasma
+concentration times a steady-state urine-to-plasma ratio (Rss). Urine volumes
+were not collected, so urine is not a kinetic compartment. The authors' Phoenix
+NLME code for the final model is published as Data S1.
+
+```{r model}
+mod <- readModelDb("Kuroda_2026_betamethasone_horse")
+ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(ui)
+th <- ui$theta
+```
+
+# Population
+
+Twenty healthy horses contributed 27 plasma and urine profiles (Methods, Study
+Design). In Japan, 12 Thoroughbred mares aged 3-9 years and weighing 404-520 kg
+received 0.06 mg/kg BET IV (n = 7), 20 mg/horse BET IM (n = 7) and 4 mg/horse BET
+by INJ every 24 h for 5 days (n = 6), one route per year with at least 10 months
+of washout. In Germany, 8 geldings (2 Thoroughbreds, 6 Standardbreds) aged 7-12
+years and weighing 445-680 kg received 0.04 mg/kg BET IV. Body weight, age, sex,
+breed and study origin were tested on CL, V, V2, V3 and Rss with the IV data and
+none was retained.
+
+All doses in this article are BET equivalents in ug/kg, because every volume
+and clearance in the model is per kilogram. The fixed IM and INJ doses are
+converted at the paper's representative 500 kg (Methods), giving 40 ug/kg IM
+and 8 ug/kg INJ.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 3 compartments, CL from V, CL2/V2, CL3/V3 | -- | Methods (Pharmacokinetic Analysis); Data S1 `deriv(A1 ...)` |
+| IM and INJ first-order depots with bioavailability `ilogit(f)` | -- | Methods; Data S1 `dosepoint(AaIM, bioavail = (ilogit(fIM)))` |
+| Urine = Rss x plasma | -- | Methods; Data S1 `Curine=Rss*C` |
+| `lvc` | 99.8 mL/kg | Table 1 tvV |
+| `lcl` | 276.1 mL/kg/h | Table 1 tvCl |
+| `lq` | 727.5 mL/kg/h | Table 1 tvCl2 |
+| `lq2` | 8.2 mL/kg/h | Table 1 tvCl3 |
+| `lvp` | 861.3 mL/kg | Table 1 tvV2 |
+| `lvp2` | 111.1 mL/kg | Table 1 tvV3 |
+| `lfurine` | 25.8 | Table 1 tvRss |
+| `lka_im` | 50 1/h, fixed | Table 1 tvKabsIM (fixed); Methods |
+| `lka_intranasal` | 97.3 1/h | Table 1 tvKabsINJ |
+| `logitfdepot_im` | qlogis(0.811) = 1.457 | Table 1 tvfIM = 1.5 and F_IM = 81.1% |
+| `logitfdepot_intranasal` | 0.0026 | Table 1 tvfINJ; F_inhalation = 50.1% |
+| IIV variances | log(1 + CV^2) of the BSV% column | Table 1 BSV% |
+| IIV correlations | Data S1 `ranef(block(...))` | Data S1 |
+| Proportional residual SDs | 0.23 / 0.44 / 0.23 / 0.34 / 0.39 / 0.34 | Table 1 (IV, IM, INJ; plasma, urine) |
+| Additive residual SD, INJ urine | 0.0102 ng/mL | Table 1 |
+| Additive residual SDs, other five | 6.2e-10 to 2.3e-5 ng/mL | Table 1 '< LOQ'; Data S1 `error(CEps... = ...)` |
+
+# Secondary parameters (Table 1)
+
+The typical-value secondary parameters follow from the structural parameters
+alone, so they test the transcription of every volume and clearance.
+
+```{r secondary}
+p <- exp(th[c("lvc", "lcl", "lq", "lq2", "lvp", "lvp2")])
+names(p) <- c("vc", "cl", "q", "q2", "vp", "vp2")
+K <- with(as.list(p), matrix(c(
+  -(cl + q + q2) / vc, q / vp, q2 / vp2,
+  q / vc, -q / vp, 0,
+  q2 / vc, 0, -q2 / vp2
+), 3, byrow = TRUE))
+half_lives <- sort(log(2) / -eigen(K)$values)
+vss <- unname(p["vc"] + p["vp"] + p["vp2"])
+epc <- function(dose_ug_kg) 1000 * dose_ug_kg / (unname(p["cl"]) * 24)
+rss <- exp(unname(th["lfurine"]))
+
+secondary <- data.frame(
+  parameter = c(
+    "Half-life lambda1 (h)", "Half-life lambda2 (h)", "Half-life lambda3 (h)",
+    "Vss (mL/kg)", "MRT_IV (h)", "F_IM (%)", "F_INJ (%)",
+    "EPC 60 ug/kg/24 h (ng/mL)", "IPC 60 ug/kg/24 h (ng/mL)", "IUC 60 ug/kg/24 h (ng/mL)",
+    "EPC 40 ug/kg/24 h (ng/mL)", "IPC 40 ug/kg/24 h (ng/mL)", "IUC 40 ug/kg/24 h (ng/mL)"
+  ),
+  paper = c(0.06, 3.1, 9.7, 1072.2, 3.9, 81.1, 50.1, 9.05, 0.018, 0.47, 6.04, 0.012, 0.31),
+  model = c(
+    half_lives, vss, vss / unname(p["cl"]),
+    100 * plogis(unname(th["logitfdepot_im"])),
+    100 * plogis(unname(th["logitfdepot_intranasal"])),
+    epc(60), epc(60) / 500, epc(60) / 500 * rss,
+    epc(40), epc(40) / 500, epc(40) / 500 * rss
+  )
+) |>
+  mutate(pct_diff = 100 * (model - paper) / paper)
+
+secondary |>
+  rename(
+    "Parameter" = parameter, "Kuroda 2026 Table 1" = paper,
+    "Packaged model" = model, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+Every value agrees with Table 1 to its printed rounding: the largest relative
+gaps are the shortest half-life, 0.064 h against a printed 0.06 h, and the IPC,
+0.0181 ng/mL against 0.018 ng/mL. The terminal half-life is 9.77 h against
+9.7 h (bootstrap mean 9.9 h), within the effect of the table's rounding of
+CL3 = 8.2 and V3 = 111.1.
+
+```{r secondary-check}
+stopifnot(
+  # Deterministic functions of the transcribed values: only rounding of the
+  # printed parameters separates them from the paper's secondaries.
+  all(abs(secondary$pct_diff[-c(1, 9, 12)]) < 1.5),
+  abs(secondary$model[1] - 0.06) < 0.005,
+  abs(secondary$model[9] - 0.018) < 0.0005,
+  abs(secondary$model[12] - 0.012) < 0.0005
+)
+```
+
+# Event tables
+
+The model has two outputs (`Cc` and `Curine`), so every observation row
+carries `dvid = 1` and returns both. `ROUTE_IV` and `ROUTE_INTRANASAL` select
+the residual-error pair of the route and are set on every row; the dose itself
+goes into `central` (IV), `depot_im` (IM) or `depot_nasal` (INJ).
+
+```{r events}
+regimens <- tibble::tribble(
+  ~regimen, ~amt, ~cmt, ~ROUTE_IV, ~ROUTE_INTRANASAL, ~ndose,
+  "IV 0.06 mg/kg", 60, "central", 1, 0, 1,
+  "IV 0.04 mg/kg", 40, "central", 1, 0, 1,
+  "IM 0.04 mg/kg", 40, "depot_im", 0, 0, 1,
+  "INJ 0.008 mg/kg q24h x5", 8, "depot_nasal", 0, 1, 5
+) |>
+  mutate(t_last = 24 * (ndose - 1), regimen = factor(regimen, levels = regimen))
+
+make_events <- function(r, ids, obs_times) {
+  doses <- data.frame(
+    time = 24 * (seq_len(r$ndose) - 1), evid = 1L, amt = r$amt,
+    cmt = r$cmt, dvid = NA_integer_
+  )
+  obs <- data.frame(
+    time = r$t_last + obs_times, evid = 0L, amt = NA_real_,
+    cmt = NA_character_, dvid = 1L
+  )
+  one <- rbind(doses, obs)
+  one <- one[order(one$time, -one$evid), ]
+  one$ROUTE_IV <- r$ROUTE_IV
+  one$ROUTE_INTRANASAL <- r$ROUTE_INTRANASAL
+  one$regimen <- as.character(r$regimen)
+  do.call(rbind, lapply(ids, function(i) cbind(id = i, one)))
+}
+```
+
+# Typical-value profiles
+
+```{r typical}
+grid <- seq(0, 120, by = 0.25)
+typ <- bind_rows(lapply(seq_len(nrow(regimens)), function(k) {
+  r <- regimens[k, ]
+  s <- as.data.frame(rxode2::rxSolve(mod_typ, make_events(r, 1L, grid), omega = NA))
+  s$regimen <- r$regimen
+  s$time_after_last <- s$time - r$t_last
+  s
+}))
+
+typ |>
+  filter(time_after_last >= 0) |>
+  select(regimen, time_after_last, Plasma = Cc, Urine = Curine) |>
+  pivot_longer(c(Plasma, Urine), names_to = "matrix", values_to = "conc") |>
+  filter(conc > 1e-3) |>
+  ggplot(aes(time_after_last, conc, colour = matrix)) +
+  geom_line() +
+  geom_hline(yintercept = 0.2, linetype = "dashed") +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the last administration (h)", y = "Betamethasone (ng/mL)",
+    colour = NULL,
+    caption = "Typical-value predictions; dashed line: IFHA urine screening limit 0.2 ng/mL. Compare Figures 1-3 of Kuroda 2026."
+  )
+```
+
+The typical horse falls below the urinary screening limit at the following
+times after the last dose, which can be read against the median detection
+times of Table 3 (65, 59, 55 and 34 h):
+
+```{r typical-dt}
+detection_time <- function(time_after_last, curine, limit = 0.2) {
+  above <- time_after_last[time_after_last > 0 & curine >= limit]
+  if (length(above) == 0) 0 else max(above)
+}
+typ_dt <- typ |>
+  group_by(regimen) |>
+  summarise(dt_typical = detection_time(time_after_last, Curine), .groups = "drop")
+knitr::kable(typ_dt |> rename("Regimen" = regimen, "Typical detection time (h)" = dt_typical))
+```
+
+The INJ trough before the fifth dose is
+`r signif(typ$Cc[typ$regimen == "INJ 0.008 mg/kg q24h x5" & typ$time == 96][1], 2)` ng/mL,
+in line with the pre-dose plasma concentrations of about 0.03 ng/mL in the INJ
+panel of Figure 7.
+
+# Detection times by Monte Carlo simulation (Table 3)
+
+The paper simulated 5000 horses per regimen and reported percentiles of the
+time after the last dose at which urine BET fell below 0.2 ng/mL. Here 200
+horses per regimen are simulated without residual error. The between-subject
+random effects are drawn in base R from the model's full OMEGA matrix and
+passed to the typical-value model as per-horse parameter values, so the
+cohort is the same on every machine. The etas of the two bioavailabilities
+scale the logit value (Data S1 `fIM = tvfIM * exp(nfIM)`), and are applied the
+same way here.
+
+```{r mc}
+n_per_arm <- 200L
+omega <- ui$omega
+set.seed(20261224)
+eta <- matrix(rnorm(n_per_arm * ncol(omega)), n_per_arm) %*% chol(omega)
+colnames(eta) <- colnames(omega)
+horse_params <- data.frame(
+  id = seq_len(n_per_arm),
+  lvc = th[["lvc"]] + eta[, "etalvc"],
+  lcl = th[["lcl"]] + eta[, "etalcl"],
+  lq = th[["lq"]] + eta[, "etalq"],
+  lq2 = th[["lq2"]] + eta[, "etalq2"],
+  lvp = th[["lvp"]] + eta[, "etalvp"],
+  lvp2 = th[["lvp2"]] + eta[, "etalvp2"],
+  lfurine = th[["lfurine"]] + eta[, "etalfurine"],
+  logitfdepot_im = th[["logitfdepot_im"]] * exp(eta[, "etalogitfdepot_im"]),
+  logitfdepot_intranasal = th[["logitfdepot_intranasal"]] * exp(eta[, "etalogitfdepot_intranasal"]),
+  lka_intranasal = th[["lka_intranasal"]] + eta[, "etalka_intranasal"]
+)
+
+mc_grid <- seq(0, 150, by = 0.25)
+mc <- bind_rows(lapply(seq_len(nrow(regimens)), function(k) {
+  r <- regimens[k, ]
+  s <- as.data.frame(rxode2::rxSolve(
+    mod_typ, make_events(r, horse_params$id, mc_grid),
+    params = horse_params, omega = NA
+  ))
+  s$regimen <- r$regimen
+  s$time_after_last <- s$time - r$t_last
+  s
+}))
+
+# Each horse received its own drawn clearance (the overrides were honoured).
+cl_by_id <- mc |>
+  filter(regimen == "IV 0.06 mg/kg") |>
+  distinct(id, cl)
+stopifnot(
+  nrow(cl_by_id) == n_per_arm,
+  isTRUE(all.equal(cl_by_id$cl[order(cl_by_id$id)], exp(horse_params$lcl), tolerance = 1e-6))
+)
+```
+
+```{r mc-dt}
+probs <- c(0.10, 0.50, 0.75, 0.90, 0.95, 0.99)
+dt_sim <- mc |>
+  group_by(regimen, id) |>
+  summarise(dt = detection_time(time_after_last, Curine), .groups = "drop") |>
+  reframe(
+    percentile = paste0(100 * probs, "%"),
+    simulated = unname(quantile(dt, probs)),
+    .by = regimen
+  )
+dt_paper <- tibble::tibble(
+  regimen = rep(levels(regimens$regimen), each = length(probs)),
+  percentile = rep(paste0(100 * probs, "%"), times = 4),
+  paper = c(
+    56, 65, 71, 75, 79, 86,
+    52, 59, 64, 68, 71, 77,
+    49, 55, 59, 64, 67, 74,
+    30, 34, 37, 39, 42, 47
+  )
+)
+dt_cmp <- dt_paper |>
+  mutate(regimen = factor(regimen, levels = levels(regimens$regimen))) |>
+  left_join(dt_sim, by = c("regimen", "percentile")) |>
+  mutate(pct_diff = 100 * (simulated - paper) / paper)
+
+dt_cmp |>
+  rename(
+    "Regimen" = regimen, "Percentile" = percentile,
+    "Kuroda 2026 Table 3 (h)" = paper, "Simulated (h)" = simulated,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The simulated percentiles reproduce Table 3 across all four regimens. The 99th
+percentile, which rests on two horses of 200 here against 50 of 5000 in the
+paper, is the least stable and is shown but not asserted.
+
+```{r mc-dt-check}
+core <- dt_cmp |> filter(percentile %in% c("10%", "50%", "75%", "90%"))
+stopifnot(
+  # A mis-transcribed CL, Rss, bioavailability or OMEGA entry shifts the
+  # whole detection-time distribution; the centre and the robust quantiles
+  # of a 200-horse cohort sit within a few percent of the paper's 5000.
+  all(abs(core$pct_diff[core$percentile == "50%"]) < 6),
+  all(abs(core$pct_diff) < 10)
+)
+```
+
+The off-diagonal elements matter here. Drawing the same 200 horses from the
+diagonal of the OMEGA matrix alone, without the Data S1 correlations, breaks
+the IV detection-time distribution:
+
+```{r mc-diagonal}
+eta_diag <- matrix(rnorm(n_per_arm * ncol(omega), sd = 1), n_per_arm) %*%
+  diag(sqrt(diag(omega)))
+colnames(eta_diag) <- colnames(omega)
+params_diag <- horse_params
+for (nm in c("lvc", "lcl", "lq", "lq2", "lvp", "lvp2", "lfurine")) {
+  params_diag[[nm]] <- th[[nm]] + eta_diag[, paste0("eta", nm)]
+}
+dt_diag <- as.data.frame(rxode2::rxSolve(
+  mod_typ, make_events(regimens[1, ], params_diag$id, mc_grid),
+  params = params_diag, omega = NA
+)) |>
+  group_by(id) |>
+  summarise(dt = detection_time(time, Curine), .groups = "drop") |>
+  pull(dt)
+diag_summary <- quantile(dt_diag, c(0.5, 0.9))
+diag_summary
+stopifnot(
+  # Without the correlations, the median detection time after 0.06 mg/kg IV
+  # falls well short of Table 3 (65 h) and the 90th percentile overshoots
+  # it (75 h): the shared V / CL / V2 / V3 / CL3 random effect is what keeps
+  # the urine terminal phase coherent across horses.
+  diag_summary[[1]] < 0.92 * 65 || diag_summary[[2]] > 1.15 * 75
+)
+```
+
+```{r mc-vpc, fig.height = 6}
+mc |>
+  filter(time_after_last >= 0, time_after_last <= 96) |>
+  select(regimen, time_after_last, Plasma = Cc, Urine = Curine) |>
+  pivot_longer(c(Plasma, Urine), names_to = "matrix", values_to = "conc") |>
+  group_by(regimen, matrix, time_after_last) |>
+  summarise(
+    p10 = quantile(conc, 0.1), p50 = median(conc), p90 = quantile(conc, 0.9),
+    .groups = "drop"
+  ) |>
+  filter(p10 > 1e-3) |>
+  ggplot(aes(time_after_last)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90, fill = matrix), alpha = 0.3) +
+  geom_line(aes(y = p50, colour = matrix)) +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the last administration (h)", y = "Betamethasone (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 10th-90th percentiles of 200 simulated horses per regimen (no residual error). Compare Figure 7 of Kuroda 2026."
+  )
+```
+
+# Non-compartmental analysis with PKNCA
+
+Two NCA checks are run. The first is a dense typical-value IV profile, whose
+clearance, steady-state volume and mean residence time must return the Table 1
+values. The second uses the simulated INJ cohort on the paper's sampling times
+after the fifth dose (0.166-30 h), for the peak plasma concentration quoted in
+the Discussion (5.94 +/- 3.02 ng/mL, mean +/- SD of 6 horses).
+
+```{r nca-iv}
+iv_dense <- as.data.frame(rxode2::rxSolve(
+  mod_typ,
+  make_events(regimens[1, ], 1L, c(seq(0, 2, by = 0.01), seq(2.25, 240, by = 0.25))),
+  omega = NA
+)) |>
+  # A single-subject solve returns no id column.
+  mutate(id = 1L, treatment = "IV 0.06 mg/kg")
+# The observation at t = 0 is sorted after the bolus, so it holds C0.
+conc_iv <- iv_dense |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+stopifnot(conc_iv$time[1] == 0, conc_iv$Cc[1] > 0)
+dose_iv <- data.frame(id = 1L, time = 0, amt = 60, treatment = "IV 0.06 mg/kg")
+
+o_conc_iv <- PKNCA::PKNCAconc(conc_iv, Cc ~ time | treatment + id)
+o_dose_iv <- PKNCA::PKNCAdose(dose_iv, amt ~ time | treatment + id, route = "intravascular")
+o_data_iv <- PKNCA::PKNCAdata(
+  o_conc_iv, o_dose_iv,
+  intervals = data.frame(
+    start = 0, end = Inf, cl.obs = TRUE, vss.iv.obs = TRUE,
+    mrt.iv.obs = TRUE, half.life = TRUE
+  )
+)
+nca_iv <- PKNCA::pk.nca(o_data_iv)
+res_iv <- as.data.frame(nca_iv$result)
+
+# Dose in ug/kg and AUC in ng*h/mL: dose/AUC is in L/kg/h.
+ref_iv <- data.frame(
+  treatment = "IV 0.06 mg/kg",
+  cl.obs = 276.1 / 1000, vss.iv.obs = 1072.2 / 1000, mrt.iv.obs = 3.9, half.life = 9.7
+)
+tbl_iv <- nlmixr2lib::ncaComparisonTable(
+  res_iv, ref_iv,
+  by = "treatment",
+  params = c("cl.obs", "vss.iv.obs", "mrt.iv.obs", "half.life"),
+  units = c(cl.obs = "L/kg/h", vss.iv.obs = "L/kg", mrt.iv.obs = "h", half.life = "h")
+)
+knitr::kable(tbl_iv)
+
+get_iv <- function(code) res_iv$PPORRES[res_iv$PPTESTCD == code]
+stopifnot(
+  # A typical-value solve against its own parameters: only NCA numerical
+  # error separates the two sides.
+  abs(get_iv("cl.obs") / 0.2761 - 1) < 0.01,
+  abs(get_iv("vss.iv.obs") / 1.0722 - 1) < 0.02,
+  abs(get_iv("mrt.iv.obs") / 3.9 - 1) < 0.03
+)
+```
+
+```{r nca-inj}
+paper_times <- c(0.166, 0.5, 1, 3, 6, 9, 24, 30)
+inj <- regimens[4, ]
+conc_inj <- as.data.frame(rxode2::rxSolve(
+  mod_typ, make_events(inj, horse_params$id, c(0, paper_times)),
+  params = horse_params, omega = NA
+)) |>
+  filter(time >= inj$t_last) |>
+  mutate(time = time - inj$t_last, treatment = "INJ day 5") |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_inj <- data.frame(id = horse_params$id, time = 0, amt = 8, treatment = "INJ day 5")
+typ_inj_first <- as.data.frame(rxode2::rxSolve(
+  mod_typ, make_events(inj, 1L, paper_times[1]),
+  omega = NA
+)) |>
+  filter(abs(time - (inj$t_last + paper_times[1])) < 1e-9) |>
+  pull(Cc)
+
+o_data_inj <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_inj, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_inj, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 30, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+)
+res_inj <- as.data.frame(PKNCA::pk.nca(o_data_inj)$result)
+
+# The paper quotes a mean, so the simulated side is aggregated as a mean too.
+sim_inj_mean <- res_inj |>
+  filter(PPTESTCD == "cmax") |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop")
+tbl_inj <- nlmixr2lib::ncaComparisonTable(
+  sim_inj_mean,
+  data.frame(treatment = "INJ day 5", cmax = 5.94),
+  by = "treatment", units = c(cmax = "ng/mL")
+)
+knitr::kable(tbl_inj)
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+fn <- c(attr(tbl_iv, "footnote"), attr(tbl_inj, "footnote"))
+if (length(fn) > 0) cat(paste(fn, collapse = "\n\n"))
+```
+
+The IV clearance, steady-state volume and mean residence time return the
+Table 1 values. The simulated INJ peak is higher than the observed one: a mean
+of `r signif(sim_inj_mean$PPORRES, 3)` ng/mL against 5.94 ng/mL, with a median of
+`r signif(median(res_inj$PPORRES[res_inj$PPTESTCD == "cmax"]), 3)` ng/mL. The
+excess is already in the typical horse, at `r signif(typ_inj_first, 3)` ng/mL at
+the same first sample (0.166 h after the fifth dose), so it does not come
+from the between-subject variability; the same excess appears whether the
+OMEGA matrix carries the Data S1 correlations, the raw Data S1 block or no
+correlations at all. The peak sits inside the distribution phase, whose
+half-life is 0.06 h: the typical concentration falls from
+`r signif(typ_inj_first, 3)` ng/mL at 0.166 h to
+`r signif(typ$Cc[typ$regimen == "INJ 0.008 mg/kg q24h x5" & abs(typ$time - 96.25) < 1e-6][1], 3)` ng/mL
+at 0.25 h. A first-sample prediction is therefore very sensitive to when the
+dose is taken to start; the model treats each nebulisation as an instant
+input into the depot, whereas the paper nebulised until the chamber was
+empty and does not report how long that took. The observed value is the mean
+of six horses with no model prediction printed beside it, so the gap is shown
+here and not adjusted.
+
+The model's terminal half-life (9.7 h in Table 1) is longer than the
+non-compartmental half-lives the authors report from the same data in the
+Discussion (5.2 h IV Japan, 4.8 h IV Germany, 4.76 h INJ, 3.82 h IM). The
+Discussion attributes this to the urine data, which stay quantifiable for
+longer than plasma and inform the slow V3/CL3 phase. That phase lies mostly
+below the plasma LOQ, so the NCA half-lives above, taken from the dense
+noise-free profile, follow the model rather than the published NCA.
+
+# Assumptions and deviations
+
+* **Off-diagonal IIV from Data S1.** Table 1 gives only the BSV% of each
+  random effect, but the fit used a full 10 x 10 OMEGA block. The Data S1 code
+  for the final model carries that block, but its fixed-effect values differ
+  slightly from Table 1 (tvV 99.58 vs 99.8 mL/kg, tvKabsINJ 92.8 vs 97.3 1/h,
+  tvfINJ -0.368 vs 0.0026), which marks them as the run's initial estimates. The
+  packaged variances are therefore the Table 1 BSV% converted as
+  log(1 + CV^2), and the covariances are the Data S1 correlations applied to
+  those variances. Several Data S1 correlations are close to 1 (V, CL, V2, V3,
+  CL3 and fIM all above 0.92), so the matrix is nearly singular but positive
+  definite (smallest eigenvalue 2.6e-5 after rounding). The Table 3 detection
+  times above, which depend on the joint distribution, are reproduced with it
+  and are not reproduced from the diagonal alone.
+* **BSV% read as a log-normal CV.** Table 1 BSV% is taken as
+  100 x sqrt(exp(omega^2) - 1). The Data S1 diagonals give CVs within a few
+  percent of Table 1 under this reading (CL 53.8% vs 55.3%, CL3 642% vs
+  652.7%) and far from it under omega x 100 (CL 50.4%, CL3 193%).
+* **Bioavailability etas scale the logit value.** Data S1 writes
+  `fIM = tvfIM * exp(nfIM)` and `bioavail = ilogit(fIM)`, so the eta
+  multiplies the logit-scale value rather than being added to it. Because
+  both typical logit values are positive, every individual F lies between
+  50% and 100%, and with tvfINJ = 0.0026 the INJ bioavailability is close to
+  50% in every horse (consistent with the 0.04% RSE of F_inhalation). This is
+  kept as fitted.
+* **tvfIM from F_IM.** Table 1 prints tvfIM = 1.5 to two significant figures,
+  which would give F = 81.8%. The packaged value is qlogis(0.811) = 1.457,
+  taken from the secondary F_IM = 81.1%, which rounds to 1.5.
+* **Additive residual SDs.** Table 1 prints '< LOQ' for five of the six
+  additive SDs. They are carried at the Data S1 values (6.2e-10 to 2.3e-5
+  ng/mL), all negligible next to the 0.01 ng/mL LOQ; only the INJ urine value
+  (0.0102 ng/mL) is from Table 1. The residual model is Phoenix's
+  `C + CEps * sqrt(1 + C^2 * (CMultStdev / sigma())^2)`, whose variance is the
+  sum of the additive and proportional variances (`combined2()`).
+* **Route encoding.** Data S1 writes three parallel copies of the disposition
+  system, one per route. Because each horse received one route per study
+  period, one shared system with an IM depot (`depot_im`) and an INJ depot
+  (`depot_nasal`) is equivalent. The route indicators `ROUTE_IV` and
+  `ROUTE_INTRANASAL` only select the residual error; intramuscular applies
+  when both are 0.
+* **Per-kilogram doses.** The model works in ug/kg. The fixed IM (20 mg) and
+  INJ (4 mg) doses become 40 and 8 ug/kg at the paper's representative 500 kg;
+  for an individual horse, divide the dose by its weight.
+* **Monte Carlo design.** The paper's 5000-horse simulations are reproduced
+  with 200 horses per regimen, without residual error, with the detection time
+  read on a 0.25 h grid as the last time at which urine BET was at or above
+  0.2 ng/mL.
+* **Errata.** The article carries a correction notice (15 September 2026)
+  replacing Figure 1; no parameter, equation or table was changed.

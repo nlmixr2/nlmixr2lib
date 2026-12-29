@@ -1,0 +1,24 @@
+names:
+- CP_NIFEDIPINE_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous concentration of nifedipine supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model, used as the perpetrator-drug
+  input to a CYP3A4 induction Emax term. Founding use is an in-vitro hepatocyte culture-medium
+  concentration; the per-model `covariateData` entry states which sense is required.
+  Units: equivalent to uM; nifedipine MW = 346.3 g/mol so 1 umol/L = 0.3463 mg/L.'
+example_models: Almond_2016_nifedipine_invitro.R
+notes: 'Reference: enters a three-parameter Emax induction term `fold = 1 + emax *
+  CP_NIFEDIPINE_UM / (ec50 + CP_NIFEDIPINE_UM)`. Set to 0 for the vehicle-control
+  / no-perpetrator condition, at which the term collapses to `fold = 1`. Specific
+  scope; nifedipine-specific. Follows the established `CP_<drug>_<units>` family.
+  This column carries nifedipine in its PERPETRATOR role. Nifedipine is dual-role
+  in the founding source -- a CYP3A4 substrate (victim) in the clinical rifampicin
+  and phenobarbital DDI simulations, and separately a CYP3A4 inducer characterised
+  in vitro -- and the founding induction parameters have the widest between-donor
+  spread of any inducer in that study (donor-level CV about 76 percent on emax for
+  both endpoints, n = 4 donors), so they are a weakly determined central estimate.'
+gloss: canonical for instantaneous nifedipine concentration as a time-varying CYP-perpetrator
+  covariate
+section: Drug exposure metrics

@@ -1,0 +1,47 @@
+names:
+- CONMED_VORICONAZOLE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered voriconazole during the observation interval
+  (typically 200 mg twice daily oral); 0 = no concomitant voriconazole. Voriconazole
+  is both a reversible and a time-dependent CYP3A inhibitor and is the dominant tacrolimus
+  / calcineurin-inhibitor perpetrator in solid-organ transplant care, where antifungal
+  prophylaxis and treatment are routine. Time-varying when the observation record
+  spans on / off voriconazole periods (the usual case in transplant TDM datasets);
+  time-fixed in a fixed-sequence DDI arm.
+reference_category: 0 (no concomitant voriconazole).
+source_aliases:
+- alias: Voriconazole
+  note: '`Voriconazole` -- used in `Pei_2023_tacrolimus.R` (Pei 2023 Supplement 2.1.1:
+    "Categorical covariates, such as SEX (male = 1 and female = 2) and Voriconazole
+    (co-administration = 1 and none = 0), were included in the analysis using indicator
+    variables").'
+  from: bullet
+- alias: Voriconazole
+  note: '`Voriconazole` -- used in `Zhou_2025_tacrolimus.R` (Zhou 2025 Table 1 counts
+    741 of 988 trough records on voriconazole; the azole antifungal drug (AFD) covariate
+    carries a separate coefficient per agent).'
+  from: bullet
+- alias: VORICONAZOLE
+  note: '`VORICONAZOLE` -- used in `Mohamed_2026_tacrolimus.R` (Mohamed 2026 control
+    stream; 296 of 658 concentrations, Table II).'
+  from: bullet
+example_models:
+- Pei_2023_tacrolimus.R
+- Zhou_2025_tacrolimus.R
+- Jiang_2021_ivosidenib.R
+- Mohamed_2026_tacrolimus.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family (INN = voriconazole). Distinct
+  from the class-level [[CONMED_AZOLE]] (Kirubakaran 2022 tacrolimus, which pools
+  voriconazole with the other systemic azoles) and from [[CONMED_CYP3A4_INH_STRONG]]:
+  register the drug-specific indicator when a paper singles voriconazole out with
+  its own coefficient, because the magnitude of voriconazole''s tacrolimus interaction
+  is much larger than the pooled azole class effect (Pei 2023''s own PBPK arm predicts
+  a 5.80-fold rise in tacrolimus AUC). Siblings [[CONMED_ITRACONAZOLE]] and [[CONMED_POSACONAZOLE]];
+  use all three together when a paper resolves a separate coefficient per mould-active
+  azole (Zhou 2025 lung-transplant tacrolimus). When a source instead supplies the
+  perpetrator''s measured concentration rather than an on/off flag, use [[CONC_VORI_NGML]].'
+gloss: canonical for concomitant voriconazole (strong CYP3A inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

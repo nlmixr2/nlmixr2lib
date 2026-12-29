@@ -74,7 +74,7 @@ Every `ini()` entry carries an in-file comment pointing at its origin in
 |----------------------|-------|-----------------|
 | `lvc` (Vd) | 32.8 L | Table 1, "Vd, L"; Results text |
 | `lcl_renal` | 4.9 L/h at CrCL 120 mL/min | Table 1, "CLCrCL, L/h/120 mL/min"; Results text |
-| `lcl_nonren` | 0.91 L/h | Table 1, "Non-renal CL, L/h"; Results text |
+| `lcl_nonrenal` | 0.91 L/h | Table 1, "Non-renal CL, L/h"; Results text |
 | `lcl_crrt` | 4.0 L/h at 2 L/h effluent | Table 1, "CLCRRT, L/h"; Results text |
 | `lcl_hemodialysis` | 5.68 L/h, **fixed** | Table 1 row marked "Fixed"; Covariate model prose (reference 22) |
 | `etalvc` | `log(1 + 0.190^2)` = 0.0355 | Table 1, omega_Vd |

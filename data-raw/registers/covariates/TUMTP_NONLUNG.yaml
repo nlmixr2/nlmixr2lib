@@ -1,0 +1,35 @@
+names:
+- TUMTP_NONLUNG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = any tumor type other than lung cancer; 0 = lung cancer (NSCLC or
+  SCLC). This is the INVERSE-sense pooled indicator used by analyses whose cohort
+  is predominantly lung cancer and which collapse every other histology into a single
+  contrast level rather than fitting one indicator per histology. Use it only when
+  the source paper itself pools that way; when the paper names individual non-lung
+  histologies with separate coefficients, decompose into the per-histology members
+  of the family (`TUMTP_HCC`, `TUMTP_CRC`, `TUMTP_OTHER`, ...) instead.
+reference_category: 0 = lung cancer (per source paper; in Wang 2025 the reference
+  group is the pooled NSCLC + SCLC cohort, 817 of 1144 subjects).
+source_aliases:
+- alias: TUMTP
+  note: '`TUMTP` (binary column coded 0 = lung cancer, 1 = all other tumor types)
+    -- use directly as `TUMTP_NONLUNG = TUMTP`.'
+  from: bullet
+- alias: TUMTP
+  note: '`TUMTP` / `CANCER_TYPE` categorical columns with per-histology levels --
+    collapse via `TUMTP_NONLUNG = as.integer(!TUMTP %in% c("NSCLC", "SCLC", "lung"))`,
+    but only if the source model fits a single pooled coefficient.'
+  from: bullet
+example_models: Wang_2025_serplulimab.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC`
+  decomposition pattern, but with the polarity reversed: the named group is the residual
+  rather than the histology of interest. It is NOT interchangeable with `TUMTP_OTHER`,
+  which is the leftover level alongside several *named* histology indicators; `TUMTP_NONLUNG`
+  carries the entire non-reference cohort on its own. Scope: specific because the
+  lung-vs-everything-else pooling is a property of a predominantly-lung cohort rather
+  than a contrast that recurs with a stable meaning; a paper pooling differently should
+  register or reuse the per-histology members instead.'
+gloss: canonical for pooled non-lung-cancer tumor-type indicator
+section: Oncology

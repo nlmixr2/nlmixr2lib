@@ -1,0 +1,36 @@
+names:
+- DRUSEN_GT20
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator dichotomising baseline drusen burden in the study eye
+  at 20 groups: 1 = more than 20 intermediate or large drusen groups (individual drusen
+  diameter >= 63 micrometres, the AREDS simplified-severity-scale size threshold of
+  Ferris 2005 AREDS report No. 18); 0 = 20 or fewer. Time-fixed per subject. Drusen
+  are extracellular deposits between the retinal pigment epithelium and Bruch''s membrane
+  and are the defining lesion of early / intermediate AMD; a higher baseline drusen
+  burden is associated with slower subsequent GA lesion growth.'
+reference_category: '0 (20 or fewer intermediate or large drusen groups). Reference
+  values observed: 45% of study eyes above the threshold and 55% at or below it in
+  the pooled Crass 2025 population (Table 1; two OAKS patients had missing data).'
+source_aliases:
+- alias: MOREDR
+  note: '`MOREDR` -- Crass 2025 Data S1 equation notation (theta_21).'
+  from: bullet
+example_models:
+- Crass_2025_pegcetacoplan_ga_progression.R
+- Crass_2025_pegcetacoplan_ga_doseresponse.R
+- Crass_2025_pegcetacoplan_ga_exposureresponse.R
+notes: Follows the count-covariate policy ("count covariate -> decomposed binary indicators,
+  not a single integer count") and the `NTARGET_GE3` precedent of binarising a lesion
+  count at a paper-defined threshold. No `DIS_` prefix because drusen are an AMD imaging
+  feature that is graded independently of the GA diagnosis, in the same way `NTARGET_GE3`
+  records RECIST lesion multiplicity without a disease-state prefix. Source papers
+  supply the already-dichotomised indicator rather than a raw count; if a future paper
+  reports the integer count, derive `DRUSEN_GT20 = as.integer(count > 20)` and record
+  the raw column as a source alias. If a future paper uses a different split (e.g.
+  > 10 or > 30) or a different size threshold, register a sibling canonical rather
+  than overloading this name. The covariate-effect parameter form is `e_drusen_<param>`.
+gloss: canonical for baseline drusen burden binarised at 20 intermediate or large
+  drusen groups
+section: 'Ophthalmology: geographic atrophy lesion characteristics'

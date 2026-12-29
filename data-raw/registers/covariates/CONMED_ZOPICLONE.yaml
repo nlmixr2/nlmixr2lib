@@ -1,0 +1,51 @@
+names:
+- CONMED_ZOPICLONE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient was co-prescribed zopiclone (a cyclopyrrolone non-benzodiazepine
+  hypnotic), 0 = not. Time-fixed per subject in the existing models, which draw the
+  comedication list once from a retrospective inpatient medical log; a study that
+  records zopiclone starting or stopping during the sampling window should carry the
+  column on the observation records instead.
+reference_category: 0 (no concomitant zopiclone), which is the larger cohort in the
+  founding example (73 of 81 patients) and carries the structural typical value. 108
+  of 111 patients in Chen 2024) and carries the structural typical value.
+source_aliases:
+- alias: ZOP
+  note: '`ZOP` -- the symbol used in the Han 2025 covariate equation `CL/F = 29.6
+    * (weight/70)^0.75 * (1 - 0.254 * ZOP)` (Results, Equations 6-7: "ZOP denoted
+    zopiclone and when schizophrenia patients took ZOP, ZOP denoted 1, otherwise ZOP
+    denoted 0").'
+  from: bullet
+- alias: ZOP
+  note: '`ZOP` -- the symbol used in the Han 2025 covariate equation `CL/F = 29.6
+    * (weight/70)^0.75 * (1 - 0.254 * ZOP)` (Results, Equations 6-7) and the Chen
+    2024 covariate equation `CL/F = 74 * (weight/70)^0.75 * (1 - 0.547 * ZOP)` (Results
+    3.2, Formula 6: "ZOP was zopiclone, when pediatric MDD patients took zopiclone,
+    ZOP was 1, otherwise ZOP was 0").'
+  from: bullet
+example_models:
+- Han_2025_clozapine.R
+- Zhang_2025_clozapine.R
+- Chen_2024_sertraline.R
+notes: Named-drug member of the `CONMED_<INN>` family, used as the perpetrator indicator
+  in a comedication-screening popPK analysis. The founding paper attributes the interaction
+  to competition for CYP3A4, which metabolises both clozapine (alongside CYP1A2) and
+  zopiclone. Use `CONMED_ZOPICLONE` only for the perpetrator role; a popPK model of
+  zopiclone itself does not need a covariate for the drug being modelled. Cohort prevalence
+  in the founding example was 8 of 81 patients (9.9%, Table 2), so the -0.254 estimate
+  rests on a small exposed subgroup -- its bootstrap 95% interval [-0.408, -0.009]
+  very nearly touches zero and should be quoted alongside the point estimate. Zopiclone
+  was also among the 30 comedications screened by `Zhang_2024_olanzapine.R` (same
+  research group, same centre, overlapping inpatient population), where it was *not*
+  retained on olanzapine clearance; olanzapine is cleared mainly by CYP1A2 and UGT1A4
+  rather than CYP3A4, so the two results are consistent rather than contradictory.
+  Two models from the same research group and centre now carry it, on clozapine CL/F
+  in schizophrenia (Han 2025, -25.4%) and in bipolar disorder (Zhang 2025, -44.9%);
+  the two estimates rest on 8 and 2 exposed patients respectively and should not be
+  read as a precise effect size. 3 of 111 patients in Chen 2024, bootstrap 95% CI
+  [-0.727, -0.245]), so the bootstrap intervals should be quoted alongside the point
+  estimates.
+gloss: canonical for concomitant zopiclone coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

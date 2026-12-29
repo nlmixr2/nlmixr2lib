@@ -176,7 +176,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     # Assumptions and deviations section for the worked transcription.
     # ============================================================
 
-    base <- 0.472   ; label("Typical baseline disease activity in the logit-DAS28 domain; back-transformed natural-scale DAS28 = 9.2 / (1 + exp(-base)) ~= 5.7 for a 57-year-old non-smoker with no concurrent i.m. corticosteroids (unitless)")
+    rbase <- 0.472   ; label("Typical baseline disease activity in the logit-DAS28 domain; back-transformed natural-scale DAS28 = 9.2 / (1 + exp(-base)) ~= 5.7 for a 57-year-old non-smoker with no concurrent i.m. corticosteroids (unitless)")
     # Table 2 theta_1 = 0.472 (95% CI 0.392, 0.552), the typical BASE in the logit-DAS28 domain.
 
     ex1  <- -1.28   ; label("Typical asymptotic change in the logit-DAS28 domain from initiation to a new treated steady state; corresponds to a typical natural-scale change in DAS28 of about -2.8 from baseline 5.7 to a treated steady state of about 2.9 (unitless)")
@@ -185,10 +185,10 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     lex2 <- log(0.111) ; label("Log of the typical first-order rate constant for the approach to the new treated steady state on the logit-DAS28 domain; bare-name ex2 = 0.111 corresponds to a typical population half-life of log(2) / 0.111 ~= 6.2 weeks (1/week)")
     # Table 2 theta_3 = 0.111 /week (95% CI 0.093, 0.129), the typical EX2 (back-transformed from lex2 here for log-normal IIV).
 
-    e_age_base <- 0.672 ; label("Exponent of the AGE / 57 power function applied to BASE on the logit-DAS28 domain (unitless)")
+    e_age_rbase <- 0.672 ; label("Exponent of the AGE / 57 power function applied to BASE on the logit-DAS28 domain (unitless)")
     # Table 2 theta_4 = 0.672 (95% CI 0.406, 0.938). Paper Eq 8 worked example: natural-scale DAS28 = 5.4 at age 40 and 5.8 at age 70 (paper Description of the final model paragraph and Results 'Influence of covariates').
 
-    e_conmed_steroid_base <- 0.737 ; label("Multiplicative shift on the logit-domain BASE for visits with intramuscular corticosteroid administration (CONMED_STEROID = 1) relative to no administration (CONMED_STEROID = 0); enters as base *; 1 + e_conmed_steroid_base * CONMED_STEROID (unitless)")
+    e_conmed_steroid_rbase <- 0.737 ; label("Multiplicative shift on the logit-domain BASE for visits with intramuscular corticosteroid administration (CONMED_STEROID = 1) relative to no administration (CONMED_STEROID = 0); enters as base *; 1 + e_conmed_steroid_base * CONMED_STEROID (unitless)")
     # Table 2 theta_5 = 0.737 (95% CI 0.379, 1.095). Paper Eq 8 worked example: BASE = 0.820 (natural-scale DAS28 ~= 6.4) when CONMED_STEROID = 1 vs BASE = 0.472 (natural-scale DAS28 ~= 5.7) when CONMED_STEROID = 0, for an age-57 non-smoker.
 
     e_conmed_steroid_fu_ex1 <- -0.237 ; label("Multiplicative shift on EX1 for subjects who received any systemic corticosteroid during the 60-week follow-up (CONMED_STEROID_FU = 1) relative to those who did not (CONMED_STEROID_FU = 0); enters as ex1 * (1 + e_conmed_steroid_fu_ex1 * CONMED_STEROID_FU). Negative sign means corticosteroid-rescued patients had a less favourable extent of response. (unitless)")
@@ -215,7 +215,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     # convention is column-major: (1,1) (2,1) (2,2) (3,1) (3,2) (3,3).
     # ============================================================
 
-    etabase + etaex1 + etalex2 ~ c(
+    etarbase + etaex1 + etalex2 ~ c(
       0.2421,
       -0.1369,  0.5476,
       -0.0502,  0.3587,  0.5547
@@ -247,9 +247,9 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     # log-normal IIV on its log scale. Covariate effects multiply the
     # individual parameters per the worked examples below paper
     # Equation 8.
-    base_i <- (base + etabase) *
-      (1 + e_conmed_steroid_base * CONMED_STEROID) *
-      (AGE / 57)^e_age_base
+    base_i <- (rbase + etarbase) *
+      (1 + e_conmed_steroid_rbase * CONMED_STEROID) *
+      (AGE / 57)^e_age_rbase
 
     ex1_i  <- (ex1  + etaex1) *
       (1 + e_conmed_steroid_fu_ex1 * CONMED_STEROID_FU)

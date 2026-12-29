@@ -1,0 +1,20 @@
+names:
+- np_diam
+type: paper-named-param
+role: Diameter (nm) of the nanoparticle, a fixed property of the formulation that
+  sets size-dependent rate constants inside `model()` (in Glass 2022, the Stokes-Einstein
+  binding on-rate and the size-dependent endothelial association constant that sets
+  the off-rate). Carried as a fixed `ini()` value, not a covariate column, because
+  it is a property of the dosed product; override it with `params` to simulate another
+  size.
+source_aliases:
+- alias: a
+  note: '`a` -- Glass 2022 Section 2.5.2 and Supplementary Tables S1-S3 (4, 15, 50,
+    79 and 100 nm).'
+  from: bullet
+example_models:
+- Glass_2022_icam1Nanoparticle_modelA_mouse.R
+- Glass_2022_icam1Nanoparticle_modelB_mouse.R
+- Glass_2022_icam1Nanoparticle_branched_mouse.R
+gloss: canonical nanoparticle diameter
+section: Paper-named mechanistic parameters

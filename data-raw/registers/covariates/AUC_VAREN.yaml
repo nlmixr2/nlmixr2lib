@@ -1,0 +1,48 @@
+names:
+- AUC_VAREN
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Varenicline area under the plasma concentration-time curve over the
+  24 h dosing interval at steady state, `AUC(0-24)ss`, used as the drug-exposure driver
+  of exposure-response models for smoking-cessation efficacy and for nausea tolerability.
+  Ravva 2010 Methods derives it per subject as total daily dose divided by the individual
+  apparent clearance -- "Individual 24-h daily exposure, measured as AUC(0-24)ss,
+  was calculated as dose divided by CL/F_i (apparent clearance); the individual empirical
+  Bayes estimate of apparent clearance was predicted from the final population PK
+  model and parameters obtained from a pooled analysis in adult smokers" -- and carries
+  it into the exposure-response runs as a data column. Time-fixed per subject per
+  dose level. Units: Document per-model via `covariateData[[AUC_VAREN]]$units`.'
+example_models:
+- Ravva_2010_varenicline_car_w9_12.R
+- Ravva_2010_varenicline_nausea.R
+- Ravva_2010_varenicline_car_w4_7_study1.R
+- Ravva_2010_varenicline_car_w4_7_study2.R
+- Fediuk_2021_varenicline_nausea.R
+- Fediuk_2021_varenicline.R
+- Fediuk_2021_varenicline_car_w9_12.R
+notes: 'Reference: enters the logit of the response probability **additively and linearly**,
+  `theta2 * AUC_VAREN`, alongside a baseline intercept that the demographic covariates
+  multiply. Set to 0 for placebo subjects (Ravva 2010 Figures 3a and 4a captions:
+  "exposure was set to zero for the placebo group"); the drug term then vanishes exactly,
+  leaving the covariate-adjusted baseline probability. Reference values observed:
+  the reported reference-population quit probability of 0.562 at 1 mg b.i.d. (Ravva
+  2010 Figure 3b) implies a typical `AUC(0-24)ss` of about 186 ng*h/mL at 1 mg b.i.d.
+  and about 93 ng*h/mL at 0.5 mg b.i.d.; the paper''s own exposure bins are 50-142,
+  >142-184 and >184-408 ng*h/mL, and the semiparametric fit is described as reliable
+  only up to about 300 ng*h/mL. Specific scope because the column meaning is tied
+  to varenicline and to the 24 h steady-state daily-AUC convention. Member of the
+  `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`, `AUC_RTV`, `AUC_VERUB`,
+  `AUC_ADU`, `AUC_DON`, `AUC_GAN`, `AUC_LEC`, `AUC_IBRU`, `AUC_LCM`, `AUC_CBZ`, `AUC_AMPH`,
+  `AUC_LEN`); `AUC_LCM` and `AUC_CBZ` are the closest structural analogues, being
+  likewise per-subject daily AUCs computed from an empirical-Bayes clearance estimate
+  of a separately published population PK model and carried into a downstream PD fit
+  as a data column rather than solved from a PK ODE. Downstream users should compute
+  the per-subject value from the companion `Ravva_2009_varenicline.R` population PK
+  model as total daily dose / (CL/F); that model makes apparent clearance a function
+  of creatinine clearance and race, which is what generates the between-subject exposure
+  spread the exposure-response models consume. A future varenicline model using a
+  different exposure metric (Cmax, Ctrough, or a cumulative rather than per-interval
+  AUC) should register a parallel canonical rather than overload `AUC_VAREN`.'
+gloss: canonical for varenicline steady-state daily AUC
+section: Drug exposure metrics

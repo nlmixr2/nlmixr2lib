@@ -1,0 +1,22 @@
+names:
+- TUMTP_CLL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = chronic lymphocytic leukemia (CLL), 0 = other histology. Time-fixed
+  per subject. For pooled B-cell-malignancy analyses that code CLL as its own level
+  of a histology categorical.
+reference_category: 0 = all other histologies (paper-defined; in Jamois 2019 the reference
+  is follicular lymphoma, pooled with DLBCL).
+example_models:
+- Jamois_2019_obinutuzumab.R
+- Bell_2026_pirtobrutinib.R
+- Gibiansky_2019_obinutuzumab.R
+notes: Follows the `TUMTP_<type>` decomposition pattern. Kept separate from `TUMTP_SLL`
+  because Jamois 2019 estimates distinct CLL and SLL effects; when a paper pools CLL/SLL
+  into one level, use `TUMTP_CLL` and say so in the per-model notes. Distinct from
+  `TUMTP_LEUK` (any leukemia pooled, for heterogeneous-cancer cohorts) and from `DIS_BCELLNHL`
+  (B-cell NHL vs a CLL/SLL complement). Gibiansky 2014 used CLL as its implicit reference
+  level, so that model carries no `TUMTP_CLL` column.
+gloss: canonical for chronic lymphocytic leukemia indicator
+section: Oncology

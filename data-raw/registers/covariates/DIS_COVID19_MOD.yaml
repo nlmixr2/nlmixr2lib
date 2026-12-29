@@ -1,0 +1,22 @@
+names:
+- DIS_COVID19_MOD
+type: binary
+scope: specific
+units: (binary)
+description: 'Moderate COVID-19 (WHO ordinal scale 4-5: hospitalised, no oxygen or
+  oxygen by mask / nasal prongs)'
+reference_category: 0 (mild, WHO 1-3, when DIS_COVID19_SEV is also 0)
+source_aliases:
+- alias: Severity
+  note: '`Severity` = `Moderate` / `SeverityN` -- dataset columns of the Cao 2021
+    data archive (`All5_VL_noTRT.csv`); Table S2 ''Hospitalized: moderate disease''.'
+  from: bullet
+example_models: Cao_2021_covid19_ivdm.R
+notes: Cao 2021 Table S2 / S3 consolidated severity 'Moderate'. Mutually exclusive
+  with DIS_COVID19_SEV. A within-disease grade, filed as `DIS_<disease>_<grade>` beside
+  `DIS_COVID19` so the set is found together (maintainers' ruling 2026-12-07). Distinct
+  from `DIS_COVID19`, which flags COVID-19 patients against a non-COVID-19 reference;
+  Same graded-indicator pattern as `RENALIMP_MOD` / `RENALIMP_SEV` and `HEPIMP_MOD`
+  / `HEPIMP_SEV`.
+gloss: canonical for moderate COVID-19
+section: Disease state (cross-population indicators)

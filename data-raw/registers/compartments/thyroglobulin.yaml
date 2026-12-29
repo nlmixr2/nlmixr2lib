@@ -1,0 +1,15 @@
+names:
+- thyroglobulin
+role: Serum thyroglobulin (Tg) concentration, the tumor marker of differentiated thyroid
+  cancer after total thyroidectomy (ng/mL, equivalently ug/L). Carried as a turnover
+  state produced by tumor cells and eliminated first order, and observed directly
+  as the model output. Spelled out rather than abbreviated because `tg` and `TG` are
+  ambiguous with triglycerides and tumor growth.
+source_aliases:
+- alias: Tg
+  note: '`Tg` -- Barbolosi 2017 and Fusella Giuntini 2026 state and output name; spelled
+    out.'
+  from: bullet
+example_models: Barbolosi_2017_radioiodine.R
+gloss: canonical serum thyroglobulin tumor-marker PD output
+section: Lab values and endogenous biomarker compartments

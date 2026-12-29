@@ -28,6 +28,8 @@ NavarroMora_2022_immunoglobulin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bl_igg")
+
   compartmentData <- list(
     depot = list(analyte = "immunoglobulin G", units = "g", specimen = "administration site", verified = TRUE),
     central = list(analyte = "immunoglobulin G", units = "g", specimen = "plasma", verified = TRUE),

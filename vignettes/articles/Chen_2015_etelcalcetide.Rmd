@@ -1,0 +1,774 @@
+---
+title: "Etelcalcetide (Chen 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etelcalcetide (Chen 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tibble)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Chen_2015_etelcalcetide"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [J Clin Pharmacol. 2015;55(6):620-628](https://doi.org/10.1002/jcph.460)
+
+# Population
+
+The population pharmacokinetic analysis pooled 1,649 intact AMG 416 (etelcalcetide)
+plasma concentrations from 143 adult subjects with chronic kidney disease (CKD)
+and secondary hyperparathyroidism (SHPT) receiving thrice-weekly (TIW)
+hemodialysis across three Amgen/KAI Pharmaceuticals clinical trials (Chen 2015
+Table 1, page 621; Results, page 623):
+
+* **Phase I study 20130139 (KAI-4169-002; NCT01134562):** single IV bolus doses
+  of 5, 10, 20, 40, or 60 mg (or placebo) administered at the end of hemodialysis
+  during rinseback, with dense PK sampling through 48 h and Day 4 pre/post-dialysis.
+* **Phase IIa study 20120330 (KAI-4169-003; NCT01254565):** fixed IV doses of
+  5 mg TIW (2 or 4 weeks) or 10 mg TIW (4 weeks) (or placebo) at the end of
+  Monday, Wednesday, and Friday ~4-hour hemodialysis sessions.
+* **Phase IIb study 20120331 (KAI-4169-005; NCT01414114):** TIW IV doses starting
+  at 5 mg and titrated between 2.5 and 20 mg at weeks 5 and 9 over 12 weeks of
+  treatment at the end of Monday, Wednesday, and Friday ~4-hour hemodialysis
+  sessions.
+
+Across the 143 subjects (87 male, 56 female; 39.2% female), median age was
+55 years (range 20-86 years) and median body weight was 84.7 kg (range
+52.6-153.7 kg); 25.2% were White, 74.1% Black, and 0.7% Asian (Results,
+page 623). Intact AMG 416 plasma concentrations were measured by validated
+LC-MS/MS over a calibration range of 0.2 to 100 ng/mL (Bioanalysis, page 622).
+Demographic, hepatic, disease-related (iPTH, corrected calcium, phosphorus, bone
+alkaline phosphatase, serum creatinine), and concomitant-medication (vitamin D,
+calcium supplements) covariates were screened graphically on CL and V1 (shrinkage
+< 30%), and none met the inclusion threshold (r^2 < 0.1; P < 0.01).
+
+The same population summary is available programmatically via
+`rxode2::rxode(readModelDb("Chen_2015_etelcalcetide"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Chen_2015_etelcalcetide.R`. The table below
+collects all structural parameters, random effects, residual error terms, and
+model equations in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL`) | `log(0.564)` (0.564 L/h; RSE 14.0%) | Table 2, page 624 |
+| `lvc` (`V1`) | `log(37.6)` (37.6 L; RSE 9.16%) | Table 2, page 624 |
+| `lq` (`Q2`) | `log(42.1)` (42.1 L/h; RSE 15.9%) | Table 2, page 624 |
+| `lvp` (`V2`) | `log(105)` (105 L; RSE 6.30%) | Table 2, page 624 |
+| `lq2` (`Q3`) | `log(4.83)` (4.83 L/h; RSE 20.3%) | Table 2, page 624 |
+| `lvp2` (`V3`) | `log(482)` (482 L; RSE 8.66%) | Table 2, page 624 |
+| `lcl_hemodialysis` (`CLHD`) | `log(22.2)` (22.2 L/h; RSE 7.6%) | Table 2, page 624 |
+| `etalcl` (`omega_CL`) | `0.465556` (77% CV; RSE 28.5%; `log(0.77^2 + 1)`) | Table 2, page 624 |
+| `etalvc` (`omega_V1`) | `0.352416` (65% CV; RSE 29.5%; `log(0.65^2 + 1)`) | Table 2, page 624 |
+| `cov(etalcl, etalvc)` | `0.243033` (correlation `R = 0.60`; RSE 32.5%) | Table 2, page 624 |
+| `etalq` (`omega_Q2`) | `0.361583` (66% CV; RSE 27.7%; `log(0.66^2 + 1)`) | Table 2, page 624 |
+| `etalq2` (`omega_Q3`) | `0.666151` (97.3% CV; RSE 26.9%; `log(0.973^2 + 1)`) | Table 2, page 624 |
+| `etalvp2` (`omega_V3`) | `0.233627` (51.3% CV; RSE 22.3%; `log(0.513^2 + 1)`) | Table 2, page 624 |
+| IIV on `V2` and `CLHD` | Fixed to 0 (omitted) | Results, page 623 |
+| `propSd` (`sigma_Prop`) | `0.312` (31.2% CV; RSE 0.9%) | Table 2, page 624 |
+| `addSd` (`sigma_Add`) | `1.98` ng/mL (SD; RSE 13%) | Table 2, page 624 |
+| `RRT_HEMODIAL_ACTIVE` (`Switch`) | `1` on dialysis, `0` off dialysis | Equation 1, page 622 |
+| `d/dt(central)` (`dA1/dt`) | `-(k12 + k13 + kel) * central + k21 * peripheral1 + k31 * peripheral2` | Equation 1, page 622 |
+| `d/dt(peripheral1)` (`dA2/dt`) | `k12 * central - k21 * peripheral1` | Equation 2, page 622 |
+| `d/dt(peripheral2)` (`dA3/dt`) | `k13 * central - k31 * peripheral2` | Equation 3, page 622 |
+| `Cc` | `1000 * central / vc` (mg/L to ng/mL) | Bioanalysis / Figures 1-3, pages 622, 625-626 |
+
+# Virtual cohort and simulation
+
+Original observed concentration data are not publicly available. To validate the
+packaged model against Chen 2015, we reproduce the paper's Model-Based
+Simulations (Methods, page 623; Figure 3, page 626; Table 3, page 627):
+100 virtual subjects per arm receiving 10 mg IV bolus TIW (Monday, Wednesday,
+Friday; inter-dose intervals 48 h, 48 h, 72 h) at the end of hemodialysis for
+12 weeks (36 doses), followed by a 6-week washout (total 18 weeks = 3,024 h),
+across three hemodialysis durations: 0 h (no dialysis), 3 h, and 6 h.
+
+All event tables follow rxode2's `covsInterpolation = "locf"` convention: each
+record carries the `RRT_HEMODIAL_ACTIVE` value that applies forward until the
+next record (`1` at the start of each dialysis session, returning to `0` at the
+end of dialysis when the post-dialysis IV dose is given). Observation rows target
+the ODE state `cmt = "central"`. Because `rxSolve()` sorts a same-time dose
+ahead of an observation (`tieOrder = "evid"`), a pre-dose observation at
+`t_dose - 1e-4 h` is included before every session end so each dosing interval
+records its exact pre-dose / end-of-dialysis trough prior to the next IV bolus.
+
+```{r cohort-and-sim}
+set.seed(20150620)
+mod <- readModelDb("Chen_2015_etelcalcetide")
+eps_pre <- 1e-4
+
+# Build a single-arm TIW dosing + dialysis event table for `n` subjects.
+# Monday = 0 h, Wednesday = 48 h, Friday = 96 h, repeating weekly (168 h).
+# Doses occur at the end of dialysis for weeks 0..11 (36 doses), followed by
+# 6 weeks of washout (weeks 12..17) with ongoing TIW dialysis.
+make_tiw_cohort <- function(n, hd_hours, label, dose_mg = 10,
+                            n_dose_weeks = 12L, n_wash_weeks = 6L,
+                            id_offset = 0L) {
+  n_total_weeks <- n_dose_weeks + n_wash_weeks
+  week_offsets <- c(0, 48, 96)
+  all_session_ends <- as.numeric(
+    outer(week_offsets, seq(0, n_total_weeks - 1L) * 168, `+`)
+  )
+  dose_times <- all_session_ends[seq_len(n_dose_weeks * 3L)]
+  dialysis_ends <- all_session_ends[-1L] # dialysis precedes every session after t = 0
+
+  # Helper: is a given time inside an active dialysis window [t_end - hd_h, t_end)?
+  is_on_hd <- function(t_vec) {
+    if (hd_hours <= 0) return(rep(0L, length(t_vec)))
+    on <- rep(0L, length(t_vec))
+    for (te in dialysis_ends) {
+      ts <- te - hd_hours
+      on[t_vec >= ts & t_vec < te] <- 1L
+    }
+    on
+  }
+
+  # Observation grid:
+  # - Dense around Dose 1 (0-48 h) and Week 12 (weeks 11-12, 1848-2016 h) for
+  #   Figure 3B and PKNCA AUC48h accuracy.
+  # - Pre-dose troughs at (dialysis_ends - eps_pre) so end-of-interval troughs
+  #   are separated cleanly from same-time post-bolus peaks.
+  obs_dense_d1 <- sort(unique(c(
+    0, 0.05, 0.17, 0.5, 1, 2, 4, 8, 12, 18, 24, 32, 40,
+    48 - hd_hours,
+    if (hd_hours > 0) seq(48 - hd_hours, 48 - eps_pre, by = 0.5) else NULL,
+    48 - eps_pre, 48
+  )))
+  obs_dense_wk12 <- sort(unique(c(
+    seq(1848, 2016, by = 2),
+    1848 + c(0, 0.05, 0.17, 0.5, 1, 4, 12, 24, 36, 48 - hd_hours, 48 - eps_pre, 48),
+    1896 + c(0, 0.05, 0.17, 0.5, 1, 4, 12, 24, 36, 48 - hd_hours, 48 - eps_pre, 48),
+    1944 + c(0, 0.05, 0.17, 0.5, 1, 4, 12, 24, 36, 72 - hd_hours, 72 - eps_pre, 72),
+    if (hd_hours > 0) c(
+      seq(1896 - hd_hours, 1896 - eps_pre, by = 0.5),
+      seq(1944 - hd_hours, 1944 - eps_pre, by = 0.5),
+      seq(2016 - hd_hours, 2016 - eps_pre, by = 0.5)
+    ) else NULL
+  )))
+  obs_sessions <- sort(unique(c(
+    all_session_ends,
+    dialysis_ends - eps_pre,
+    all_session_ends + 0.5,
+    all_session_ends + 4,
+    all_session_ends + 24,
+    dialysis_ends - hd_hours,
+    if (hd_hours > 0) dialysis_ends - hd_hours / 2 else NULL,
+    n_total_weeks * 168
+  )))
+  obs_times <- sort(unique(c(obs_dense_d1, obs_dense_wk12, obs_sessions)))
+  obs_times <- obs_times[obs_times >= 0 & obs_times <= n_total_weeks * 168]
+
+  doses_1 <- tibble(
+    time = dose_times,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    RRT_HEMODIAL_ACTIVE = 0L
+  )
+  obs_1 <- tibble(
+    time = obs_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    RRT_HEMODIAL_ACTIVE = is_on_hd(obs_times)
+  )
+  if (hd_hours > 0) {
+    hd_starts <- setdiff(dialysis_ends - hd_hours, obs_times)
+    if (length(hd_starts) > 0) {
+      obs_1 <- bind_rows(
+        obs_1,
+        tibble(
+          time = hd_starts,
+          amt = 0,
+          evid = 0L,
+          cmt = "central",
+          RRT_HEMODIAL_ACTIVE = 1L
+        )
+      )
+    }
+  }
+
+  subj_template <- bind_rows(doses_1, obs_1) |>
+    arrange(time, desc(evid))
+
+  subj_ids <- id_offset + seq_len(n)
+  subj_template |>
+    tidyr::crossing(id = subj_ids) |>
+    mutate(
+      dialysis_duration = label,
+      hd_hours = hd_hours
+    ) |>
+    select(id, time, amt, evid, cmt, RRT_HEMODIAL_ACTIVE, dialysis_duration, hd_hours) |>
+    arrange(id, time, desc(evid))
+}
+
+n_per_arm <- 100L
+events_tiw <- bind_rows(
+  make_tiw_cohort(n_per_arm, 0, "No dialysis", id_offset = 0L),
+  make_tiw_cohort(n_per_arm, 3, "3 hr dialysis duration", id_offset = n_per_arm),
+  make_tiw_cohort(n_per_arm, 6, "6 hr dialysis duration", id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_tiw[, c("id", "time", "evid")])))
+
+# Suppress residual error (sigma = NA) when computing structural PK predictions
+# and 90% prediction intervals matching Chen 2015 Figure 3 and Table 3.
+sim_tiw <- rxode2::rxSolve(
+  mod,
+  events = events_tiw,
+  sigma = NA,
+  covsInterpolation = "locf",
+  maxsteps = 1e6,
+  keep = c("dialysis_duration", "hd_hours"),
+  returnType = "data.frame"
+) |>
+  mutate(
+    dialysis_duration = factor(
+      dialysis_duration,
+      levels = c("No dialysis", "3 hr dialysis duration", "6 hr dialysis duration")
+    )
+  )
+
+stopifnot(
+  all(is.finite(sim_tiw$Cc)),
+  all(sim_tiw$Cc >= -1e-6 * max(sim_tiw$Cc))
+)
+```
+
+We also run deterministic (`rxode2::zeroRe()`) simulations for a single 10 mg IV
+bolus without dialysis (to verify the three-compartment half-lives and
+`AUC0-inf = Dose / CL`) and for the three TIW dialysis durations (to verify the
+`RRT_HEMODIAL_ACTIVE` gate and `covsInterpolation = "locf"` vs `"nocb"`).
+
+```{r simulate-typical}
+mod_typ <- rxode2::zeroRe(mod)
+
+# 1. Single 10 mg IV bolus without dialysis over 3,000 h (~3.6 terminal half-lives)
+sd_obs_times <- sort(unique(c(
+  0, 0.05, 0.17, 0.5, 1, 2, 4, 8, 12, 18, 24, 32, 48,
+  seq(72, 3000, by = 24)
+)))
+ev_sd <- tibble(
+  id = 1L,
+  time = c(0, sd_obs_times),
+  amt = c(10, rep(0, length(sd_obs_times))),
+  evid = c(1L, rep(0L, length(sd_obs_times))),
+  cmt = "central",
+  RRT_HEMODIAL_ACTIVE = 0L,
+  treatment = "10 mg IV single dose (no HD)"
+)
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+if (is.null(sim_sd_typ$id)) sim_sd_typ$id <- 1L
+stopifnot(
+  all(is.finite(sim_sd_typ$Cc)),
+  all(sim_sd_typ$Cc >= -1e-6 * max(sim_sd_typ$Cc))
+)
+
+# 2. Typical-value TIW profiles across 0, 3, and 6 h dialysis durations
+events_tiw_typ <- bind_rows(
+  make_tiw_cohort(1L, 0, "No dialysis", id_offset = 0L),
+  make_tiw_cohort(1L, 3, "3 hr dialysis duration", id_offset = 1L),
+  make_tiw_cohort(1L, 6, "6 hr dialysis duration", id_offset = 2L)
+)
+sim_tiw_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_tiw_typ,
+  covsInterpolation = "locf",
+  maxsteps = 1e6,
+  keep = c("dialysis_duration", "hd_hours"),
+  returnType = "data.frame"
+)
+stopifnot(all(is.finite(sim_tiw_typ$Cc)))
+
+# Verify RRT_HEMODIAL_ACTIVE strongly accelerates clearance during active dialysis:
+# Week 18 (3024 h) washout concentration drops monotonically with dialysis duration.
+wk18_typ <- sim_tiw_typ |>
+  filter(time == 3024) |>
+  arrange(hd_hours)
+stopifnot(
+  nrow(wk18_typ) == 3L,
+  wk18_typ$Cc[2] < 0.25 * wk18_typ$Cc[1],
+  wk18_typ$Cc[3] < 0.50 * wk18_typ$Cc[2]
+)
+```
+
+# Replicate published figures
+
+## Figure 3A and 3B -- Effect of hemodialysis duration on 10 mg IV TIW PK
+
+Figure 3 of Chen 2015 (page 626) displays the simulated median and 90% prediction
+interval of intact AMG 416 plasma concentrations following 10 mg IV TIW dosing
+for 12 weeks followed by 6 weeks washout across 0-, 3-, and 6-hour dialysis
+durations (panel A: full 18-week profile; panel B: steady-state Week 12).
+
+```{r figure-3a}
+# Replicates Figure 3A of Chen 2015: full 18-week median and 90% PI by dialysis duration.
+fig3_summary <- sim_tiw |>
+  mutate(time_week = time / 168) |>
+  group_by(dialysis_duration, time_week, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+cols_fig3 <- c(
+  "No dialysis" = "#D64F6C",
+  "3 hr dialysis duration" = "#3A9B5C",
+  "6 hr dialysis duration" = "#4A66AC"
+)
+
+ggplot(fig3_summary, aes(x = time_week, y = Q50, color = dialysis_duration, fill = dialysis_duration)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), alpha = 0.20, color = NA) +
+  geom_line(linewidth = 0.6) +
+  scale_y_log10(limits = c(0.1, 1e4), breaks = c(0.1, 1, 10, 100, 1000, 10000)) +
+  scale_color_manual(values = cols_fig3, name = NULL) +
+  scale_fill_manual(values = cols_fig3, name = NULL) +
+  labs(
+    x = "Time (week)",
+    y = "AMG 416 Concentration (ng/mL)",
+    title = "Figure 3A -- Full 18-week AMG 416 PK profiles (10 mg IV TIW, 12 wk + 6 wk washout)",
+    caption = "Replicates Figure 3A of Chen 2015 (median and 90% prediction interval, n = 100/arm)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+```{r figure-3b}
+# Replicates Figure 3B of Chen 2015: steady-state Week 12 (weeks 11.0 to 12.0).
+fig3_summary |>
+  filter(time_week >= 11.0, time_week <= 12.0) |>
+  ggplot(aes(x = time_week, y = Q50, color = dialysis_duration, fill = dialysis_duration)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), alpha = 0.20, color = NA) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10(limits = c(0.1, 1e4), breaks = c(0.1, 1, 10, 100, 1000, 10000)) +
+  scale_x_continuous(breaks = seq(11.0, 12.0, by = 0.2)) +
+  scale_color_manual(values = cols_fig3, name = NULL) +
+  scale_fill_manual(values = cols_fig3, name = NULL) +
+  labs(
+    x = "Time (week)",
+    y = "AMG 416 Concentration (ng/mL)",
+    title = "Figure 3B -- Steady-state AMG 416 PK during Week 12 (10 mg IV TIW)",
+    caption = "Replicates Figure 3B of Chen 2015 (median and 90% prediction interval, n = 100/arm)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 2 -- Visual predictive check reference profiles (first dose and last dose)
+
+Figure 2 of Chen 2015 (page 626) presents prediction-corrected VPCs following
+the first dose (0-72 h) and following the last dose (0-336 h) under the clinical
+4-hour TIW hemodialysis regimen. Below we simulate 100 virtual subjects
+receiving 10 mg IV TIW for 4 weeks with 4-hour hemodialysis sessions (matching
+the main phase IIa cohort in Table 1) with residual variability included, and
+plot the 5th, 50th, and 95th percentiles after the first dose and after the last
+dose.
+
+```{r figure-2}
+# Replicates Figure 2 of Chen 2015: simulated VPC percentiles after first dose and last dose (4 h TIW HD).
+events_vpc <- make_tiw_cohort(
+  n = 100L,
+  hd_hours = 4,
+  label = "4 hr dialysis (10 mg TIW)",
+  dose_mg = 10,
+  n_dose_weeks = 4L,
+  n_wash_weeks = 2L,
+  id_offset = 1000L
+)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  covsInterpolation = "locf",
+  maxsteps = 1e6,
+  keep = "dialysis_duration",
+  returnType = "data.frame"
+)
+stopifnot(all(is.finite(sim_vpc$Cc)))
+
+# First dose: 0 to 72 h; Last dose (Dose 12, Friday of Week 4 at t = 600 h): 0 to 336 h post-dose.
+vpc_first <- sim_vpc |>
+  filter(time >= 0, time <= 72) |>
+  mutate(occasion = "First Dose", tad = time)
+
+vpc_last <- sim_vpc |>
+  filter(time >= 600, time <= 600 + 336) |>
+  mutate(occasion = "Last Dose", tad = time - 600)
+
+bind_rows(vpc_first, vpc_last) |>
+  mutate(occasion = factor(occasion, levels = c("First Dose", "Last Dose"))) |>
+  group_by(occasion, tad) |>
+  summarise(
+    Q05 = quantile(pmax(sim, 0.2), 0.05),
+    Q50 = quantile(pmax(sim, 0.2), 0.50),
+    Q95 = quantile(pmax(sim, 0.2), 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#E6B84C", alpha = 0.35) +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = Q05), linetype = "dashed") +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  facet_wrap(~occasion, scales = "free_x", ncol = 1) +
+  scale_y_log10(limits = c(0.2, 2000)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Simulated Plasma Concentration (ng/mL)",
+    title = "Figure 2 -- Simulated 5th, 50th, and 95th percentiles (10 mg IV TIW, 4 h HD)",
+    caption = "Replicates Figure 2 layout of Chen 2015 (first dose 0-72 h and last dose 0-336 h, with residual error)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We perform two PKNCA validations:
+
+1. **Multiple-dose accumulation and dialysis-duration comparison (Table 3):**
+   Using PKNCA on the 100-subject-per-arm TIW simulation, we compute first-dose
+   `AUC_48h,1` (`0-48 h`) and steady-state Week 12 `AUC_48h,ss` (`1896-1944 h`,
+   the Wednesday-to-Friday 48 h dosing interval at steady state, which includes
+   one dialysis session matching Chen 2015 Methods page 623) for every virtual
+   subject, alongside predialysis `Cmin` and time to 90% steady-state (`tss`).
+2. **Single-dose terminal half-life and exposure check (Discussion, page 627):**
+   Using PKNCA on the typical-value single 10 mg IV bolus profile without
+   dialysis, we compute `Cmax`, `AUC0-inf`, and terminal `half.life` and compare
+   against the paper's reported `t1/2,gamma ~= 822 h` and the exact `Dose / CL`
+   identity via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-tiw}
+# 1. Multiple-dose PKNCA for Dose 1 (0-48 h) and steady-state Week 12 (1896-1944 h).
+# Separate each 48 h dosing interval cleanly so the end-of-interval trough at
+# (t_end - eps_pre) anchors time = 48 h (rather than the post-next-bolus peak).
+# Filter only on !is.na(Cc) so time = 0 is never dropped.
+slice_interval <- function(df, t_start, t_end, period_label) {
+  df |>
+    filter(!is.na(Cc), time >= t_start, time < t_end) |>
+    mutate(
+      Cc = pmax(Cc, 0),
+      time = if_else(abs(time - (t_end - eps_pre)) < 1e-6, t_end - t_start, time - t_start),
+      period = period_label
+    ) |>
+    select(id, time, Cc, treatment = dialysis_duration, period)
+}
+
+sim_tiw_nca <- bind_rows(
+  slice_interval(sim_tiw, 0, 48, "Dose 1"),
+  slice_interval(sim_tiw, 1896, 1944, "Steady-state (Week 12)")
+)
+
+# Guarantee a time = 0 row per (treatment, period, id); existing post-bolus rows win.
+sim_tiw_nca <- bind_rows(
+  sim_tiw_nca,
+  sim_tiw_nca |> distinct(treatment, period, id) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(treatment, period, id, time, .keep_all = TRUE) |>
+  arrange(treatment, period, id, time)
+
+dose_tiw_df <- sim_tiw_nca |>
+  distinct(treatment, period, id) |>
+  mutate(time = 0, amt = 10)
+
+conc_tiw_obj <- PKNCA::PKNCAconc(
+  sim_tiw_nca,
+  Cc ~ time | treatment + period + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_tiw_obj <- PKNCA::PKNCAdose(
+  dose_tiw_df,
+  amt ~ time | treatment + period + id,
+  doseu = "mg"
+)
+
+intervals_tiw <- data.frame(
+  start = 0,
+  end = 48,
+  cmax = TRUE,
+  auclast = TRUE
+)
+
+nca_tiw_data <- PKNCA::PKNCAdata(conc_tiw_obj, dose_tiw_obj, intervals = intervals_tiw)
+nca_tiw_res <- PKNCA::pk.nca(nca_tiw_data)
+
+# Derive per-subject AR_AUC = AUC48h,ss / AUC48h,1 from PKNCA results.
+ar_auc_df <- as.data.frame(nca_tiw_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(period_key = if_else(period == "Dose 1", "auc1", "aucss")) |>
+  select(treatment, id, period_key, PPORRES) |>
+  pivot_wider(names_from = period_key, values_from = PPORRES) |>
+  mutate(ar_auc = aucss / auc1)
+
+# Derive per-subject AR_Cmin and time to 90% steady-state based on predialysis Cmin.
+# Predialysis concentration is right before dialysis for 3 h / 6 h HD
+# (dose_time + 48 - hd_hours) and right before the next dose for no dialysis
+# (dose_time + 48 - eps_pre) across the 24 Mon/Wed 48 h intervals of Weeks 1-12.
+wk_starts <- seq(0, 11) * 168
+dose_48h_times <- sort(c(wk_starts, wk_starts + 48))
+
+cmin_traj <- sim_tiw |>
+  mutate(
+    t_shift = if_else(hd_hours > 0, hd_hours, eps_pre),
+    dose_t = round(time + t_shift - 48, 3)
+  ) |>
+  filter(dose_t %in% dose_48h_times, abs(time - (dose_t + 48 - t_shift)) < 1e-6) |>
+  mutate(dose_time_day = dose_t / 24) |>
+  arrange(dialysis_duration, id, time)
+
+cmin_metrics <- cmin_traj |>
+  group_by(treatment = dialysis_duration, id) |>
+  summarise(
+    cmin_1 = first(Cc),
+    cmin_ss = last(Cc),
+    ar_cmin = cmin_ss / cmin_1,
+    tss_cmin_day = dose_time_day[which(Cc >= 0.90 * cmin_ss)[1]],
+    .groups = "drop"
+  )
+
+sim_table3 <- ar_auc_df |>
+  inner_join(cmin_metrics, by = c("treatment", "id")) |>
+  group_by(treatment) |>
+  summarise(
+    sim_ar_auc_mean = mean(ar_auc),
+    sim_ar_auc_q05 = quantile(ar_auc, 0.05),
+    sim_ar_auc_q95 = quantile(ar_auc, 0.95),
+    sim_ar_cmin_mean = mean(ar_cmin),
+    sim_ar_cmin_q05 = quantile(ar_cmin, 0.05),
+    sim_ar_cmin_q95 = quantile(ar_cmin, 0.95),
+    sim_tss_cmin_mean = mean(tss_cmin_day),
+    sim_tss_cmin_q05 = quantile(tss_cmin_day, 0.05),
+    sim_tss_cmin_q95 = quantile(tss_cmin_day, 0.95),
+    .groups = "drop"
+  )
+
+# Assertions on cohort-level accumulation ratios with headroom across thread counts:
+# Paper Table 3 means: AR_AUC = 7.4 (0 h), 3.8 (3 h), 2.8 (6 h);
+# AR_Cmin = 12.7 (0 h), 6.3 (3 h), 4.3 (6 h).
+pub_ar_auc <- c("No dialysis" = 7.4, "3 hr dialysis duration" = 3.8, "6 hr dialysis duration" = 2.8)
+pub_ar_cmin <- c("No dialysis" = 12.7, "3 hr dialysis duration" = 6.3, "6 hr dialysis duration" = 4.3)
+stopifnot(
+  nrow(sim_table3) == 3L,
+  all(abs(sim_table3$sim_ar_auc_mean / pub_ar_auc[as.character(sim_table3$treatment)] - 1) < 0.25),
+  all(abs(sim_table3$sim_ar_cmin_mean / pub_ar_cmin[as.character(sim_table3$treatment)] - 1) < 0.25)
+)
+```
+
+```{r pknca-single-dose}
+# 2. Single-dose typical-value PKNCA (no dialysis) to verify terminal t1/2 = 822 h
+# and AUC0-inf = Dose / CL = 10 mg / 0.564 L/h = 17,730.5 ng*h/mL.
+sim_sd_nca <- sim_sd_typ |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+dose_sd_df <- ev_sd |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_data <- PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+nca_sd_res <- PKNCA::pk.nca(nca_sd_data)
+```
+
+## Comparison against published NCA and Table 3 accumulation metrics
+
+First, we compare the single-dose typical-value PKNCA metrics against the
+published off-dialysis terminal half-life (822 h, Discussion page 627) and the
+exact model-implied bolus `Cmax` (`10 mg / 37.6 L = 266.0 ng/mL`) and `AUC0-inf`
+(`10 mg / 0.564 L/h = 17,730.5 ng*h/mL`) using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare-sd}
+published_sd <- tibble::tribble(
+  ~treatment,                      ~cmax,   ~aucinf.obs, ~half.life,
+  "10 mg IV single dose (no HD)",  266.0,   17730.5,     822.0
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = published_sd,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Simulated vs. published / theoretical single-dose NCA (10 mg IV bolus, off dialysis). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic single-dose checks: exact match within 1%.
+sd_vals <- as.data.frame(nca_sd_res$result)
+hl_sim <- sd_vals$PPORRES[sd_vals$PPTESTCD == "half.life"]
+auc_sim <- sd_vals$PPORRES[sd_vals$PPTESTCD == "aucinf.obs"]
+stopifnot(
+  length(hl_sim) == 1L, abs(hl_sim / 822.3 - 1) < 0.01,
+  length(auc_sim) == 1L, abs(auc_sim / (1000 * 10 / 0.564) - 1) < 0.01
+)
+```
+
+Next, we compare the simulated mean [90% prediction interval] of the
+accumulation ratios (`AR_AUC`, `AR_Cmin`) and time to 90% steady-state
+(`tss_Cmin`) across all three dialysis durations against Table 3 of Chen 2015
+(page 627).
+
+```{r table-3-compare}
+pub_table3 <- tibble::tribble(
+  ~treatment,                ~pub_ar_auc,        ~pub_ar_cmin,         ~pub_tss_cmin,
+  "No dialysis",             "7.4 [3.3, 14.8]",  "12.7 [5.1, 27.3]",   "67 [39, 74]",
+  "3 hr dialysis duration",  "3.8 [2.0, 7.0]",   "6.3 [2.6, 12.2]",    "46 [20, 65]",
+  "6 hr dialysis duration",  "2.8 [1.6, 4.6]",   "4.3 [1.8, 8.5]",     "32 [16, 55]"
+)
+
+fmt_pi <- function(m, lo, hi, digits = 1) {
+  sprintf(paste0("%.", digits, "f [%.", digits, "f, %.", digits, "f]"), m, lo, hi)
+}
+
+table3_cmp <- sim_table3 |>
+  mutate(
+    treatment = as.character(treatment),
+    sim_ar_auc = fmt_pi(sim_ar_auc_mean, sim_ar_auc_q05, sim_ar_auc_q95, 1),
+    sim_ar_cmin = fmt_pi(sim_ar_cmin_mean, sim_ar_cmin_q05, sim_ar_cmin_q95, 1),
+    sim_tss_cmin = fmt_pi(sim_tss_cmin_mean, sim_tss_cmin_q05, sim_tss_cmin_q95, 0)
+  ) |>
+  inner_join(pub_table3, by = "treatment") |>
+  select(
+    treatment,
+    pub_ar_auc, sim_ar_auc,
+    pub_ar_cmin, sim_ar_cmin,
+    pub_tss_cmin, sim_tss_cmin
+  ) |>
+  rename(
+    "Dialysis duration" = treatment,
+    "Published AR_AUC" = pub_ar_auc,
+    "Simulated AR_AUC" = sim_ar_auc,
+    "Published AR_Cmin" = pub_ar_cmin,
+    "Simulated AR_Cmin" = sim_ar_cmin,
+    "Published tss,Cmin (d)" = pub_tss_cmin,
+    "Simulated tss,Cmin (d)" = sim_tss_cmin
+  )
+
+knitr::kable(
+  table3_cmp,
+  caption = "Comparison of simulated (n = 100/arm) vs. published (Chen 2015 Table 3) mean [90% PI] accumulation ratios and time to 90% steady-state."
+)
+```
+
+All three dialysis durations reproduce the published accumulation ratios and
+times to 90% steady-state closely, confirming both the structural 3-compartment
+disposition parameters and the additive hemodialysis clearance arm.
+
+```{r locf-vs-nocb, include = FALSE}
+# Verify sensitivity to covsInterpolation ('locf' vs 'nocb') on the 3 h HD typical profile.
+sim_tiw_typ_nocb <- rxode2::rxSolve(
+  mod_typ,
+  events = events_tiw_typ |> filter(hd_hours == 3),
+  covsInterpolation = "nocb",
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+# Compare Week 12 AUC48h (1896 <= time < 1944) under locf vs nocb
+w12_locf <- sim_tiw_typ |> filter(hd_hours == 3, time >= 1896, time < 1944)
+w12_nocb <- sim_tiw_typ_nocb |> filter(time >= 1896, time < 1944)
+auc_trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+locf_nocb_pct <- 100 * abs(auc_trap(w12_nocb$time, w12_nocb$Cc) / auc_trap(w12_locf$time, w12_locf$Cc) - 1)
+```
+
+# Assumptions and deviations
+
+* **Drug name (INN vs. developmental code):** Chen 2015 refers to the molecule
+  by its developmental code `AMG 416` (previously `KAI-4169`; cited in older
+  references as `velcalcetide`). Following the package convention of naming
+  models by generic INN where available, the model file and vignette use
+  `etelcalcetide` (WHO INN assigned after publication; molecular weight
+  1048.3 Da).
+* **Abstract vs. Table 2 discrepancy for CL IIV:** The Abstract (page 620)
+  prints `"Plasma clearance (interindividual variability) was 0.564 L/h (14.0%CV)"`,
+  transposing the RSE of CL (`14.0%`) into the IIV slot. Table 2 (page 624)
+  reports `CL = 0.564 L/h (RSE 14.0%)` and `omega_CL = 77% CV (RSE 28.5%;
+  bootstrap 95% CI 54.6-110%)`. The model uses Table 2's `omega_CL = 77% CV`.
+* **Results text vs. Table 2 discrepancy for CL-V1 correlation:** Results prose
+  (page 624) reports `r^2 = 0.533` for the correlation between CL and V1, whereas
+  Table 2 reports `Correlation between random effects (R): omega_Cl, omega_V1 =
+  0.60 (RSE 32.5%; bootstrap mean 0.613, 95% CI 0.496-0.707)`. Note that `0.60`
+  cannot be a covariance because `0.60 > sqrt(var_CL * var_V1)` under either
+  variance convention. The model uses Table 2's final estimate `R = 0.60`.
+* **IIV %CV-to-variance conversion:** Table 2 reports log-normal IIV as `%CV`
+  (Methods page 622 notes IIV was expressed "approximately as a coefficient of
+  variation"). Variances are encoded using the standard exact log-normal
+  relation `omega^2 = log(CV^2 + 1)`, with covariance `cov(CL, V1) = 0.60 *
+  sqrt(var_CL * var_V1)`. Both `log(CV^2 + 1)` and the small-variance
+  approximation `CV^2` reproduce Table 3's accumulation ratios and 90%
+  prediction intervals closely.
+* **Residual error encoding:** Chen 2015 fitted a combined proportional and
+  additive residual error model under natural log-transform-both-sides (LTBS;
+  Methods page 622), reporting `sigma_Prop = 31.2%` and `sigma_Add = 1.98` (SD
+  in ng/mL, Table 2). Because rxode2 does not support `lnorm() + add()`, the
+  packaged model encodes the linear-scale combined equivalent `Cc ~ add(addSd) +
+  prop(propSd)` (rxode2's default `combined2` variance-sum form).
+* **Covariate interpolation rule (`locf`):** Event tables in this article are
+  constructed for rxode2's default `covsInterpolation = "locf"`, with each
+  record holding the `RRT_HEMODIAL_ACTIVE` value in force until the next record,
+  and `covsInterpolation = "locf"` is passed explicitly to `rxSolve()`.
+  Evaluating the same 3-hour dialysis event table under `"nocb"` shifts the
+  typical Week 12 `AUC48h` by `r sprintf("%.1f%%", locf_nocb_pct)`.
+* **Terminal half-life during TIW hemodialysis:** Off dialysis, the 3-compartment
+  eigenvalues yield `t1/2,alpha = 0.43 h`, `t1/2,beta = 15.8 h`, and
+  `t1/2,gamma = 822.3 h` (matching the Discussion's `0.4`, `16`, and `822 h`,
+  page 627). During the 6-week washout with ongoing TIW hemodialysis, exact
+  periodic integration of Equations 1-3 yields effective terminal half-lives of
+  `347 h` (3 h HD) and `244 h` (6 h HD), which match Figure 3A visually (Week 18
+  medians near ~15 and ~5 ng/mL, respectively), whereas the Discussion prose on
+  page 627 quotes `676` and `552 h`.
+* **Errata check:** No supplementary material is announced in the article, and
+  no erratum or corrigendum accompanied the published journal PDF.

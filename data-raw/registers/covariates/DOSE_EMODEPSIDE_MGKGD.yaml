@@ -1,0 +1,23 @@
+names:
+- DOSE_EMODEPSIDE_MGKGD
+type: continuous
+scope: specific
+units: mg/kg/day
+description: Total daily oral dose of emodepside (mg), summed across the once- or
+  twice-daily administrations, divided by body weight (kg). Per-dose-record covariate;
+  constant within a dosing regimen.
+source_aliases:
+- alias: DOSE_KG
+  note: '`DOSE_KG` -- the Assmus 2022 S1 Code NONMEM column (`COV4 = 1+THETA(16)*(DOSE_KG
+    - 0.08)`); the paper''s text calls it "dose per kg body weight per day".'
+  from: bullet
+example_models: Assmus_2022_emodepside.R
+notes: 'Reference: enters as a linear effect on the absorption mean transit time centred
+  at 0.08 mg/kg/day, `mtt = MTT_typ * (1 + 1.05 * (DOSE_EMODEPSIDE_MGKGD - 0.08))`.
+  Member of the `DOSE_<DRUG>_MGKGD` family (siblings `DOSE_PHT_MGKGD`, `DOSE_VPA_MGKGD`).
+  Specific scope because the coefficient is intrinsic to emodepside absorption. Twice-daily
+  10 mg in a 75 kg adult is 20/75 = 0.267 mg/kg/day. The effect is linear and unbounded,
+  so values far above the observed 0.667 mg/kg/day extrapolate the mean transit time
+  linearly.'
+gloss: canonical for daily emodepside dose per kg body weight
+section: Drug exposure metrics

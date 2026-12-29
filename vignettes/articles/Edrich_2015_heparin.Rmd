@@ -114,8 +114,8 @@ Every `ini()` entry carries its origin as an in-file comment in
 | `groupmod` | n/a | Supplement `$PK`: `GROUPMOD = NEITHER*1 + COUMLO*THETA(3) + COUMHI*THETA(4) + PRADAX*THETA(5)` |
 | `ACT <- ACT_BASE + slope * Cc` | n/a | Supplement `$ERROR`: `Predicted_ACT = F*KACT + BASEACT` |
 | `lcl` | 23.9 mL/min | Results: group medians of individual CL 22.4 / 22.1 / 26.5 / 23.4 mL/min; n-weighted mean. No group term on CL in the final model |
-| `lvc_male` | 0.075 L/kg | Supplement `$PK` numeric literal, `M1F2 = 1` |
-| `lvc_female` | 0.070 L/kg | Supplement `$PK` numeric literal, `M1F2 = 2` |
+| `lfvol_blood_male` | 0.075 L/kg | Supplement `$PK` numeric literal, `M1F2 = 1` |
+| `lfvol_blood_female` | 0.070 L/kg | Supplement `$PK` numeric literal, `M1F2 = 2` |
 | `lslope` | 0.12 s*L/IU | Table 3: median individual `k_ACT`, group N (the `GROUPMOD` reference) |
 | `e_warflo_slope` | 0.23 / 0.12 = 1.92 | Table 3: group `W_low` median / group N median |
 | `e_warfhi_slope` | 0.30 / 0.12 = 2.50 | Table 3: group `W_high` median / group N median |
@@ -781,7 +781,7 @@ standing "text versus printed equation conflict, trust the equation" rule: the
 control stream is what actually ran, and `k_ACT` was estimated conditional on
 whichever `V1` it used, so the literal keeps `k_ACT` and `V1` mutually
 consistent. Users who prefer the prose reading can override with
-`ini(lvc_male = log(0.070), lvc_female = log(0.065))`.
+`ini(lfvol_blood_male = log(0.070), lfvol_blood_female = log(0.065))`.
 
 The paper's own data cannot settle it. Propagating each group's Table 3 `k_ACT`
 and Results CL forward 31 minutes puts both readings comfortably inside the

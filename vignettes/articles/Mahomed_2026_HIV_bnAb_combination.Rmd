@@ -1,0 +1,511 @@
+---
+title: "PGDM1400LS, PGT121.414.LS and VRC07-523LS combination (Mahomed 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PGDM1400LS, PGT121.414.LS and VRC07-523LS combination (Mahomed 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mahomed_2026_PGDM1400LS"))$reference`
+* Article: <https://doi.org/10.1016/S2352-3018(25)00356-X> (open access, PMC13537269)
+* Supplement: the appendix to the article; the final parameter tables are
+  Supplemental Tables 8 (Panel A), 9 and 10.
+
+HVTN 140/HPTN 101 part B gave three half-life-extended broadly neutralising
+anti-HIV-1 monoclonal antibodies (bnAbs) in sequence, at months 0 and 4, to
+healthy adults without HIV-1: PGDM1400LS (V2 apex), PGT121.414.LS (V3 glycan)
+and VRC07-523LS (CD4 binding site). The authors fitted one two-compartment
+population PK model per antibody in Monolix 2020R1. Each model is packaged as
+its own file:
+
+| Model | Antibody | Final model table |
+|-------|----------|-------------------|
+| `Mahomed_2026_PGDM1400LS` | PGDM1400LS | Supplemental Table 8, Panel A |
+| `Mahomed_2026_PGT121414LS` | PGT121.414.LS | Supplemental Table 9 |
+| `Mahomed_2026_VRC07523LS` | VRC07-523LS | Supplemental Table 10 |
+
+The PGDM1400LS model pools part B with part A of the same trial, in which 15
+participants received a single dose of PGDM1400LS alone (Seaton 2025, Lancet
+HIV 12:e405-15). It estimates an effect of single versus combination
+administration on CL, Q and Vp. Only combination data exist for the other two
+antibodies, so their models carry no covariates.
+
+```{r models}
+model_names <- c(
+  PGDM1400LS = "Mahomed_2026_PGDM1400LS",
+  PGT121414LS = "Mahomed_2026_PGT121414LS",
+  VRC07523LS = "Mahomed_2026_VRC07523LS"
+)
+mods <- lapply(model_names, function(nm) rxode2::rxode2(readModelDb(nm)))
+mods_typ <- lapply(mods, rxode2::zeroRe)
+mab_label <- c(
+  PGDM1400LS = "PGDM1400LS",
+  PGT121414LS = "PGT121.414.LS",
+  VRC07523LS = "VRC07-523LS"
+)
+```
+
+# Population
+
+Part B randomised 80 adults aged 18-50 years into five groups of 16 (Table 1
+of the paper): median age 27 years (range 18-48), median weight 66 kg (range
+44.3-110.8), 48% female, 74% Black or African American and 19% White. They were
+enrolled at sites in the USA, Kenya, South Africa and Zimbabwe. Every group
+received all three antibodies at months 0 and 4:
+
+| Group | Dose of each antibody | Route |
+|-------|-----------------------|-------|
+| T6 | 20 mg/kg | IV |
+| T7 | 20 mg/kg | SC |
+| T8 | 1.4 g | IV |
+| T9 | 1.4 g | SC |
+| T10 | 40 mg/kg | IV |
+
+Part A (groups T1-T5, three participants each, USA only) gave a single dose of
+PGDM1400LS alone: 5 mg/kg IV, 20 mg/kg IV or SC, and 40 mg/kg IV or SC. The
+PGDM1400LS model was fitted to all 95 participants and the other two models to
+the 80 part B participants. Serum was sampled on days 0, 3, 6, 28, 56, 112, 168,
+224 and 280, with an extra sample 1 h after each infusion.
+
+The same information is available programmatically through
+`readModelDb("Mahomed_2026_PGDM1400LS")()$population` (and likewise for the
+other two models).
+
+# Source trace
+
+Every value is also carried as an in-file comment beside its `ini()` entry.
+The paper reports the random effects as standard deviations (omega) with one
+correlation per model. The model files store variances (omega squared) and
+covariances (rho times the product of the two omegas).
+
+| Parameter | PGDM1400LS (Table 8A) | PGT121.414.LS (Table 9) | VRC07-523LS (Table 10) |
+|-----------|----------------------|-------------------------|------------------------|
+| `lfdepot` (F) | log(0.730) | log(0.777) | log(0.801) |
+| `lka` (1/day) | log(0.277) | log(0.253) | log(0.223) |
+| `lcl` (L/day) | log(0.072) | log(0.050) | log(0.130) |
+| `lvc` (L) | log(2.542) | log(1.661) | log(2.396) |
+| `lq` (L/day) | log(0.460) | log(0.433) | log(0.424) |
+| `lvp` (L) | log(2.803) | log(2.750) | log(4.694) |
+| omega CL | 0.233 | 0.232 | 0.243 |
+| omega Vc | 0.322 | 0.253 | 0.395 |
+| omega Vp | 0.197 | 0.188 | 0.188 |
+| correlation | CL-Vp 0.637 | CL-Vc 0.684 | CL-Vc 0.651 |
+| `addSd` (ug/mL) | 3.070 | 4.881 | 1.388 |
+| `propSd` | 0.134 | 0.165 | 0.185 |
+| `e_single_cl` | -0.305 | -- | -- |
+| `e_single_q` | -1.595 | -- | -- |
+| `e_single_vp` | -1.185 | -- | -- |
+
+| Equation | Source |
+|----------|--------|
+| Two-compartment disposition, first-order elimination from the central compartment | Methods, Statistical analysis: "described by an open two-compartment disposition model with first-order elimination from the central compartment" |
+| First-order SC absorption with bioavailability F; IV doses into the central compartment | Supplemental Tables 8-10 (parameters F and ka) |
+| Log-normal IIV on CL, Vc and Vp, none on F, ka or Q | Supplemental Tables 8-10 (random-effects rows) |
+| Single-administration effects, `exp(beta * single)` on CL, Q and Vp | Supplemental Table 8 Panel A (beta_CLsingle, beta_Qsingle, beta_Vpsingle); reference category from the Results text, which gives the Panel A typical values as those of "PGDM1400LS (when co-administered)" |
+| Combined additive and proportional residual error | Supplemental Tables 8-10 ("sigma (constant)", "sigma (proportional)") |
+
+# Elimination and distribution half-lives
+
+The paper reports half-lives from a second fit of each antibody with the
+model reparameterised in terms of V, k and the distribution and elimination
+half-lives (Supplemental Tables 11-13). Those fits are separate estimations
+with their own random-effects structure, so they are not packaged, but their
+half-lives are a direct check on the packaged CL, Vc, Q and Vp. For
+PGDM1400LS, Table 11 is the fit without the single-versus-combination effect,
+so it is compared with the combination (reference) typical values.
+
+```{r half-lives}
+hl_2cmt <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  r <- sqrt(s^2 - 4 * k10 * k21)
+  c(dHL = log(2) / ((s + r) / 2), eHL = log(2) / ((s - r) / 2))
+}
+
+hl <- lapply(names(mods), function(m) {
+  th <- mods[[m]]$theta
+  x <- hl_2cmt(exp(th[["lcl"]]), exp(th[["lvc"]]), exp(th[["lq"]]), exp(th[["lvp"]]))
+  data.frame(mab = m, dHL = x[["dHL"]], eHL = x[["eHL"]])
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::left_join(
+    data.frame(
+      mab = c("PGDM1400LS", "PGT121414LS", "VRC07523LS"),
+      dHL_pub = c(1.80, 1.38, 1.98),
+      eHL_pub = c(53.34, 64.84, 43.64)
+    ),
+    by = "mab"
+  ) |>
+  dplyr::mutate(
+    eHL_pct = 100 * (eHL - eHL_pub) / eHL_pub,
+    dHL_pct = 100 * (dHL - dHL_pub) / dHL_pub
+  )
+
+# Deterministic arithmetic on the typical values. Realised |eHL % diff|:
+# 0.8%, 1.3% and 1.0%; a mis-transcribed CL or Vp moves it by tens of percent.
+stopifnot(all(abs(hl$eHL_pct) < 5))
+
+hl |>
+  dplyr::transmute(
+    Antibody = mab_label[mab],
+    `eHL, packaged (day)` = round(eHL, 1),
+    `eHL, Tables 11-13 (day)` = eHL_pub,
+    `eHL % diff` = round(eHL_pct, 1),
+    `dHL, packaged (day)` = round(dHL, 2),
+    `dHL, Tables 11-13 (day)` = dHL_pub,
+    `dHL % diff` = round(dHL_pct, 1)
+  ) |>
+  knitr::kable(caption = "Half-lives implied by the packaged final models against the reparameterised fits.")
+```
+
+The elimination half-lives agree to about 1%. The distribution half-lives are
+less well determined (two to three samples fall in the first week) and differ
+between the two fits by 7-15%.
+
+## PGDM1400LS alone versus in combination
+
+```{r pgdm-single}
+th <- mods$PGDM1400LS$theta
+pgdm_hl <- rbind(
+  combination = hl_2cmt(
+    exp(th[["lcl"]]), exp(th[["lvc"]]), exp(th[["lq"]]), exp(th[["lvp"]])
+  ),
+  single = hl_2cmt(
+    exp(th[["lcl"]] + th[["e_single_cl"]]), exp(th[["lvc"]]),
+    exp(th[["lq"]] + th[["e_single_q"]]), exp(th[["lvp"]] + th[["e_single_vp"]])
+  )
+)
+knitr::kable(round(pgdm_hl, 1), caption = "Typical PGDM1400LS half-lives (days) by administration.")
+```
+
+Given alone, PGDM1400LS has a lower clearance (0.053 versus 0.072 L/day) and a
+much smaller apparent peripheral space. Its typical elimination half-life is
+about 46 days, against 54 days in combination. The paper concludes that the
+half-life "was not significantly influenced by co-administration". The
+single-administration group is small (15 participants, single dose, USA only),
+so these effects also absorb differences between the two parts of the trial.
+
+# Virtual cohort
+
+One virtual cohort of 100 participants per group (T6-T10) receives all three
+antibodies at days 0 and 112. Body weight is drawn log-normally around the
+part B median of 66 kg and truncated to the observed range (44.3-110.8 kg).
+Intravenous doses are 1-hour infusions into `central`. Subcutaneous doses are
+given as a bolus into `depot`; the 1-3 hour subcutaneous infusion is short next
+to the 3-4 day absorption half-life.
+
+```{r cohort}
+# rxSetSeed() fixes rxode2's stream for one solver-thread count, not across
+# thread counts, so the assertions below hold for any cohort the model gives.
+rxode2::rxSetSeed(20260511)
+set.seed(20260511)
+
+n_per_arm <- 100L # cohort cap: never more than 200 participants per arm
+arms <- data.frame(
+  arm = c("T6", "T7", "T8", "T9", "T10"),
+  route = c("IV", "SC", "IV", "SC", "IV"),
+  mgkg = c(20, 20, NA, NA, 40),
+  fixed_mg = c(NA, NA, 1400, 1400, NA)
+)
+
+nominal <- c(0, 1 / 24, 3, 6, 28, 56, 112, 112 + 1 / 24, 168, 224, 280)
+obs_times <- sort(unique(c(nominal, seq(0, 280, by = 2))))
+dose_times <- c(0, 112)
+
+make_arm <- function(i, id_offset) {
+  a <- arms[i, ]
+  wt <- pmin(pmax(rlnorm(n_per_arm, log(66), 0.2), 44.3), 110.8)
+  amt <- if (is.na(a$fixed_mg)) a$mgkg * wt else rep(a$fixed_mg, n_per_arm)
+  ids <- id_offset + seq_len(n_per_arm)
+  dose <- data.frame(
+    id = rep(ids, each = 2), time = rep(dose_times, n_per_arm),
+    amt = rep(amt, each = 2), evid = 1L,
+    cmt = if (a$route == "IV") "central" else "depot",
+    WT = rep(wt, each = 2)
+  )
+  # 1-hour IV infusion (time unit = day); SC doses are boluses into depot.
+  dose$rate <- if (a$route == "IV") dose$amt * 24 else 0
+  obs <- data.frame(
+    id = rep(ids, each = length(obs_times)),
+    time = rep(obs_times, n_per_arm),
+    amt = NA_real_, evid = 0L, cmt = "central",
+    WT = rep(wt, each = length(obs_times)), rate = NA_real_
+  )
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::mutate(arm = a$arm, route = a$route)
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(i, (i - 1L) * n_per_arm)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::mutate(CONMED_PGT121414LS_VRC07523LS = 1L)
+
+stopifnot(!anyDuplicated(events[events$evid == 1, c("id", "time")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- lapply(names(mods), function(m) {
+  s <- rxode2::rxSolve(mods[[m]], events,
+    keep = c("arm", "route", "WT"),
+    returnType = "data.frame"
+  )
+  s$mab <- m
+  s
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    id = as.integer(as.character(id)),
+    arm = factor(arm, levels = arms$arm)
+  )
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Concentration-time profiles by group
+
+```{r profiles, fig.height = 7}
+bands <- sim |>
+  dplyr::group_by(mab, arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  # The pre-dose zero cannot sit on a log axis.
+  dplyr::filter(time != 0) |>
+  dplyr::mutate(mab = mab_label[mab])
+
+ggplot(bands, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "steelblue4") +
+  facet_grid(mab ~ arm) +
+  scale_y_log10() +
+  labs(
+    x = "Time since first administration (days)", y = "Serum concentration (ug/mL)",
+    title = "Simulated median and 90% prediction interval",
+    caption = "Compare with Figure 2 and Supplemental Figure 3 of Mahomed 2026 (observed data with 90% prediction intervals)."
+  ) +
+  theme_bw()
+```
+
+As in the paper, PGT121.414.LS reaches the highest and most sustained
+concentrations, the subcutaneous groups (T7, T9) peak around day 6 and sit
+below the matching intravenous groups, and the weight-based (T6) and fixed-dose
+(T8) intravenous groups overlap.
+
+# Neutralisation: predicted versus observed ID80 titres
+
+The paper's predicted serum 80% inhibitory dilution titre (PT80) of one
+antibody against a virus is its serum concentration divided by its in-vitro
+IC80 against that virus. Supplemental Table 4 gives the IC80 of each antibody
+against its matched sensitive virus, and the Results report the median observed
+ID80 titres in group T6 at 2 months after the first dose (day 56), 2 months
+after the second (day 168) and 6 months after the second (day 280). Each virus
+is resistant to the other two antibodies, so its titre reflects one antibody.
+
+```{r pt80}
+ic80 <- c(PGDM1400LS = 0.03, PGT121414LS = 0.02, VRC07523LS = 0.4)
+observed_id80 <- tibble::tribble(
+  ~mab, ~time, ~id80,
+  "PGDM1400LS", 56, 4039,
+  "PGDM1400LS", 168, 6031,
+  "PGDM1400LS", 280, 504,
+  "PGT121414LS", 56, 9311,
+  "PGT121414LS", 168, 14051,
+  "PGT121414LS", 280, 2210,
+  "VRC07523LS", 56, 76,
+  "VRC07523LS", 168, 85,
+  "VRC07523LS", 280, 23
+)
+
+pt80 <- sim |>
+  dplyr::filter(arm == "T6", time %in% c(56, 168, 280)) |>
+  dplyr::group_by(mab, time) |>
+  dplyr::summarise(conc = median(Cc), .groups = "drop") |>
+  dplyr::mutate(pt80 = conc / ic80[mab]) |>
+  dplyr::left_join(observed_id80, by = c("mab", "time")) |>
+  dplyr::mutate(ratio = pt80 / id80)
+
+pt80 |>
+  dplyr::transmute(
+    Antibody = mab_label[mab], Day = time,
+    `Median conc (ug/mL)` = signif(conc, 3),
+    `IC80 (ug/mL)` = ic80[mab],
+    `Predicted PT80` = round(pt80),
+    `Observed median ID80` = id80,
+    `PT80 / ID80` = round(ratio, 2)
+  ) |>
+  knitr::kable(caption = "Group T6 (20 mg/kg IV): simulated PT80 against the observed median ID80 for each antibody-specific virus.")
+```
+
+The IC80 values are printed to one significant figure (0.02 and 0.03 ug/mL
+carry up to 25% rounding error), and titre assays vary several-fold, so this is
+an order-of-magnitude check. It tests the dose, unit and clearance chain
+independently of the concentration data: a mis-scaled dose or volume moves
+every ratio by the same factor.
+
+```{r pt80-gate}
+# Centre and spread over the nine ratios; robust to any single titre.
+stopifnot(
+  abs(median(log(pt80$ratio))) < log(2.5),
+  all(abs(log(pt80$ratio)) < log(6))
+)
+```
+
+# PKNCA: first dosing interval
+
+The paper reports no NCA parameters, so PKNCA is run on the simulated cohort
+over the first dosing interval (days 0-112) to summarise exposure by group and
+antibody, and on typical-value single-dose profiles to confirm mass balance:
+AUC from zero to infinity must equal F x Dose / CL.
+
+```{r pknca-cohort}
+conc_dat <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, mab, arm)
+dose_dat <- events |>
+  dplyr::filter(evid == 1, time == 0) |>
+  dplyr::select(id, time, amt, arm) |>
+  tidyr::crossing(mab = names(mods))
+
+conc_obj <- PKNCA::PKNCAconc(conc_dat, Cc ~ time | mab + arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_dat, amt ~ time | mab + arm + id)
+intervals <- data.frame(start = 0, end = 112, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(mab, arm, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::arrange(mab, factor(arm, levels = arms$arm))
+
+nca_summary |>
+  dplyr::mutate(mab = mab_label[mab]) |>
+  dplyr::rename(
+    Antibody = mab, Group = arm,
+    `Cmax (ug/mL)` = cmax, `Tmax (day)` = tmax, `AUC0-112 (ug*day/mL)` = auclast
+  ) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) signif(x, 3))) |>
+  knitr::kable(caption = "Median simulated NCA parameters over the first dosing interval.")
+```
+
+```{r pknca-mass-balance}
+long_times <- sort(unique(c(0, 1 / 24, seq(0.25, 14, by = 0.25), seq(15, 1500, by = 5))))
+# PKNCA reserves the column name `route`, so the route label is `admin`.
+typ_events <- data.frame(id = 1:2, admin = c("IV", "SC"))
+typ_ev <- dplyr::bind_rows(
+  data.frame(
+    id = typ_events$id, time = 0, amt = 1400, evid = 1L,
+    cmt = ifelse(typ_events$admin == "IV", "central", "depot"),
+    rate = ifelse(typ_events$admin == "IV", 1400 * 24, 0)
+  ),
+  data.frame(
+    id = rep(typ_events$id, each = length(long_times)),
+    time = rep(long_times, nrow(typ_events)),
+    amt = NA_real_, evid = 0L, cmt = "central", rate = NA_real_
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::mutate(CONMED_PGT121414LS_VRC07523LS = 1L)
+
+typ_sim <- lapply(names(mods_typ), function(m) {
+  s <- rxode2::rxSolve(mods_typ[[m]], typ_ev, returnType = "data.frame")
+  s$mab <- m
+  s
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(id = as.integer(as.character(id))) |>
+  dplyr::left_join(typ_events, by = "id")
+
+typ_conc <- typ_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, mab, admin)
+typ_dose <- typ_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::left_join(typ_events, by = "id") |>
+  dplyr::select(id, time, amt, admin) |>
+  tidyr::crossing(mab = names(mods_typ))
+
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_conc, Cc ~ time | mab + admin + id),
+  PKNCA::PKNCAdose(typ_dose, amt ~ time | mab + admin + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+closed_form <- lapply(names(mods), function(m) {
+  th <- mods[[m]]$theta
+  data.frame(
+    mab = m, admin = c("IV", "SC"),
+    expected = 1400 * c(1, exp(th[["lfdepot"]])) / exp(th[["lcl"]])
+  )
+}) |>
+  dplyr::bind_rows()
+
+mass_balance <- as.data.frame(typ_nca$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(mab, admin, aucinf = PPORRES) |>
+  dplyr::left_join(closed_form, by = c("mab", "admin")) |>
+  dplyr::mutate(pct_diff = 100 * (aucinf - expected) / expected)
+
+# Same parameters on both sides; the difference is trapezoid and
+# extrapolation error only.
+stopifnot(nrow(mass_balance) == 6, all(abs(mass_balance$pct_diff) < 2))
+
+mass_balance |>
+  dplyr::transmute(
+    Antibody = mab_label[mab], Route = admin,
+    `PKNCA AUC0-inf (ug*day/mL)` = round(aucinf),
+    `F x Dose / CL` = round(expected),
+    `% diff` = round(pct_diff, 2)
+  ) |>
+  knitr::kable(caption = "Typical-value 1.4 g single dose: PKNCA AUC0-inf against F x Dose / CL.")
+```
+
+# Assumptions and deviations
+
+* **Residual error form.** The supplement reports an additive ("constant") and
+  a proportional SD for each model without stating how they combine. The model
+  files use `combined1()` (SD = a + b * f), the default combined error model in
+  Monolix 2020R1, which the authors used. The additive SDs (1.4-4.9 ug/mL) are
+  small next to the concentrations over most of the profile, so the choice
+  matters only in the terminal tail.
+* **Reference category of the PGDM1400LS covariate.** Panel A of Supplemental
+  Table 8 names the coefficients after the single-administration category, and
+  the Results text gives the Panel A typical values as those of PGDM1400LS
+  "when co-administered". The combination is therefore the reference, and the
+  effects act on `1 - CONMED_PGT121414LS_VRC07523LS`.
+* **Not packaged.** Panel B of Supplemental Table 8 (PGDM1400LS without the
+  single-versus-combination effect) and the reparameterised fits of
+  Supplemental Tables 11-13 are alternative fits to the same data, not the
+  final models. The half-lives of Tables 11-13 serve as a check above. The
+  prevention-efficacy prediction (Supplemental Figure 12) uses popPK models
+  from a separate cross-protocol analysis (Huang 2025, EBioMedicine 117:105804)
+  and a PT80-efficacy relationship from earlier work, neither reported in this
+  paper.
+* **No body-weight effect.** None of the final models includes a covariate on
+  body weight; weight enters only through the mg/kg dose amount.
+* **Infusion durations.** IV infusions lasted 30-60 min at the first visit and
+  15-30 min at the second; the simulations use 1 hour for both. SC infusions
+  (1 to more than 3 hours across 1-3 sites) are simulated as boluses into the
+  depot.
+* **Virtual cohort.** Body weight is log-normal around 66 kg with a log-scale
+  SD of 0.2, truncated to the observed 44.3-110.8 kg range; the paper gives
+  only the medians and ranges. All participants receive both doses (nine of the
+  80 participants missed the second dose in the trial).

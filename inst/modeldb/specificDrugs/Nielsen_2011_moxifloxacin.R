@@ -59,7 +59,7 @@ Nielsen_2011_moxifloxacin <- function() {
     # =============================================================
     # Bacterial life-cycle parameters (shared across the five drugs)
     # =============================================================
-    lkgrowth <- log(1.46)
+    lkgrow <- log(1.46)
     label("Log bacterial multiplication rate kgrowth (1/h)")          # Table 3 "Static and dynamic" column: kgrowth = 1.46 (RSE 4.1%)
     lkdeath  <- log(0.187)
     label("Log natural-death rate kdeath (1/h)")                      # Table 3 "Static and dynamic" column: kdeath = 0.187 (RSE 6.2%)
@@ -110,7 +110,7 @@ Nielsen_2011_moxifloxacin <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
     ke      <- exp(lke)
@@ -122,7 +122,10 @@ Nielsen_2011_moxifloxacin <- function() {
 
     btot <- bact_sensitive + bact_resting
     ksr <- (kgrowth - kdeath) / bmax * btot
-    drug_kill <- emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect
+    # compartment slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    drug_kill <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     d/dt(central) <- -ke * central - kdeg * central
     d/dt(effect) <- ke0 * central - ke0 * effect

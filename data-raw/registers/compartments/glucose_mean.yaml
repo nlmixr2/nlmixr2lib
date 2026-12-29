@@ -1,0 +1,19 @@
+names:
+- glucose_mean
+role: 'Blood or plasma glucose averaged over a defined observation window -- the area
+  under the glucose-versus-time curve divided by the window duration -- as a single-arm
+  PD output, in mmol/L. One value per subject per observation window (in the founding
+  example, per 8-hour sampling day on each dose level), typically an algebraic direct
+  effect of drug exposure on a baseline with no ODE state. Distinct from `fpg`, a
+  single fasting measurement, and from `glucose`, the instantaneous concentration
+  (whether a dynamic turnover state or an algebraic time profile): a model of the
+  time-averaged endpoint and a model of either instantaneous one predict different
+  quantities and should not share an output name. The `_mean` suffix is a role suffix
+  on the analyte, read the same way as the `fpg_placebo` / `fpg_drug` arm suffixes.'
+example_models:
+- Rambiritch_2016_glibenclamide_dose_meanglucose.R
+- Rambiritch_2016_glibenclamide_cpss_meanglucose.R
+notes: Ratified by the maintainers on 2026-09-21 with the Rambiritch 2016 glibenclamide
+  PK/PD extraction.
+gloss: canonical time-averaged plasma glucose output
+section: Endogenous metabolic species

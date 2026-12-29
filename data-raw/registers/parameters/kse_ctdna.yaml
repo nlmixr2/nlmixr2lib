@@ -1,0 +1,20 @@
+names:
+- kse_ctdna
+type: paper-named-param
+role: Endpoint-suffixed `kse` for the circulating-tumor-DNA arm of a Stein bi-exponential
+  biomarker model (1 / time). Drives `d/dt(shrink_ctdna) = -kse_ctdna * shrink_ctdna`.
+  May be estimated directly (log-transformed `lkse_ctdna` in `ini`) or derived inside
+  `model` from a tumor-size decay rate via the cross-endpoint link parameter `zeta`.
+source_aliases:
+- alias: ks
+  note: '`ks` -- Ribba 2022 Eq. 1 notation for the freely-estimated ctDNA decay rate.
+    Do NOT map this to the unrelated canonical `ks` (Kleijn 2011 effect-compartment
+    elimination rate).'
+  from: bullet
+example_models:
+- Ribba_2022_ctdna.R
+- Ribba_2022_ctdna_sld_joint.R
+notes: See `kse` for the underlying Stein decomposition and the `ks` name-collision
+  warning.
+gloss: canonical Stein ctDNA decay-rate constant
+section: Paper-named mechanistic parameters

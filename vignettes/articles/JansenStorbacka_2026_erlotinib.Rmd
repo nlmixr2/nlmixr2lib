@@ -1,0 +1,491 @@
+---
+title: "Erlotinib (Jansen-Storbacka 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Erlotinib (Jansen-Storbacka 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("JansenStorbacka_2026_erlotinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("JansenStorbacka_2026_erlotinib"))$description`
+* Article: [Sci Rep 2026;16(1):7442](https://doi.org/10.1038/s41598-026-36712-x)
+* Author code repository: [TU Delft Evolutionary Game Theory Lab (`erlotinib_project`)](https://gitlab.tudelft.nl/evolutionary-game-theory-lab/erlotinib_project)
+
+Jansen-Storbacka et al. (2026) evaluated whether evolutionary therapy (ET)
+protocols can delay resistance in stage IV non-small cell lung cancer (NSCLC)
+treated with oral erlotinib. Alongside 26 two-population tumour-growth models
+comparing aggregated versus dynamic pharmacokinetics (PK), the authors fitted a
+two-compartment oral PK model with first-order absorption, absorption lag time,
+and linear elimination to pooled erlotinib concentration-time data from 46
+START-TKI clinical trial patients (Appendix 2, Table 6). Because the fitted
+clinical parameter estimates of the tumour-growth models were not published in
+the article, figures, or code repository, this package entry implements the
+fully specified two-compartment erlotinib PK model.
+
+# Population
+
+The PK dataset pooled two groups of adults with stage IV NSCLC treated with
+oral erlotinib in the START-TKI clinical trial (NCT05221372, Erasmus Medical
+Center, The Netherlands; Methods, *Data sources and processing*, and
+Appendix 2):
+
+* **Intensively sampled cohort (n = 30):** patients receiving 50-150 mg
+  erlotinib orally once daily, with blood samples collected predose and at 0.5,
+  1, 1.5, 2, 2.5, 3, 3.5, 4, 6, 8, 12, and 24 h post-dose.
+* **Sparsely sampled cohort (n = 16):** patients from the tumour-dynamics
+  cohort (18 patients initiated on the maximum tolerated dose of 150 mg/day, of
+  whom 4 had dose reductions to 100 mg or 50 mg for toxicity) contributing
+  erlotinib blood concentrations measured 0.25-30.5 h post-dose, binned into
+  0.5-3 h intervals before merging with the intensive dataset.
+
+Concentrations were dose-normalised and pooled across all 46 patients. Baseline
+demographics (age, body weight, sex, race) were not separately tabulated in
+Jansen-Storbacka et al. (2026). The same population metadata are stored on the
+model object:
+
+```{r population}
+mod_ui <- rxode2::rxode(readModelDb("JansenStorbacka_2026_erlotinib"))
+str(mod_ui$population)
+```
+
+# Source trace
+
+Every parameter in `ini()` carries an inline source-location comment in
+`inst/modeldb/specificDrugs/JansenStorbacka_2026_erlotinib.R`. The table below
+collects all model parameters and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`ka`) | `log(2.75)` (2.75 1/h; bootstrap SD 0.64) | Appendix 2, Table 6 (`fit_model_to_patient2.py` line 81: `2.753169`) |
+| `lcl` (`CL/F`) | `log(4.42)` (4.42 L/h; bootstrap SD 0.23) | Appendix 2, Table 6 (`fit_model_to_patient2.py` line 81: `4.416696`) |
+| `lvc` (`V1/F`) | `log(192.78)` (192.78 L; bootstrap SD 37.04) | Appendix 2, Table 6 (`fit_model_to_patient2.py` line 81: `192.782953`) |
+| `ltlag` (`tlag`) | `log(0.45)` (0.45 h; bootstrap SD 0.09) | Appendix 2, Table 6 (`fit_model_to_patient2.py` line 81: `0.450839`) |
+| `lvp` (`V2/F`) | `fixed(log(2420))` (2420 L) | Appendix 2 text (fixed from Yin et al. 2024, ref. 37); `ODESystem3.py` line 53 (`defaults[1] = 2420`) |
+| `lq` (`Q/F`) | `fixed(log(0.548))` (0.548 L/h) | Appendix 2 text (fixed from Yin et al. 2024, ref. 37); `ODESystem3.py` line 53 (`defaults[3] = 0.548`) |
+| `lfdepot` (`F`) | `fixed(log(1))` (1, unitless) | Appendix 2 text ("Bioavailability was set to 1, consistent with previous studies37") |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt oral with first-order absorption, lag, linear elimination | Appendix 2, Eq. 10 (steady-state integrated form); `ODESystem3.py` lines 53-105 |
+| `Cc = 1000 * central / vc` | ug/L (`= ng/mL`) | Methods, *Pharmacokinetics* (`1000 * D(t) * C(t)` in ug/L); `ODESystem3.py` line 201 |
+
+# Virtual cohort and simulation
+
+Original patient-level START-TKI records are restricted for privacy reasons.
+Because the packaged PK model is deterministic (no inter-individual variability
+or covariate effects), we simulate one typical subject at each of the three
+clinical once-daily oral erlotinib dose levels administered in the START-TKI
+study (50 mg, 100 mg, and the 150 mg maximum tolerated dose) under two regimes:
+
+1. **Steady-state 24-hour interval** (`ss = 1`, `ii = 24 h`), directly
+   corresponding to the authors' steady-state PK equation (Appendix 2, Eq. 10
+   and `ODESystem3.py`).
+2. **Single-dose 0-24 h interval** (first dose), to illustrate accumulation to
+   steady state.
+
+Because `V2 = 2420 L` and `Q = 0.548 L/h` produce a long terminal half-life
+(`t1/2,beta ~= 3444 h ~= 143.5 days`), steady-state integration passes
+`maxsteps = 1e6` and tight tolerances (`rtol = 1e-10`, `atol = 1e-12`,
+`ssRtol = 1e-10`, `ssAtol = 1e-12`).
+
+```{r cohort-and-sim}
+mod <- readModelDb("JansenStorbacka_2026_erlotinib")
+
+doses <- tibble::tibble(
+  id        = 1:3,
+  dose_mg   = c(50, 100, 150),
+  treatment = factor(
+    c("50 mg QD", "100 mg QD", "150 mg QD (MTD)"),
+    levels = c("50 mg QD", "100 mg QD", "150 mg QD (MTD)")
+  )
+)
+
+# Dense observation grid capturing tlag (0.45 h), Tmax (~2 h), and the 24 h interval
+obs_times <- sort(unique(c(
+  0, 0.25, 0.45,
+  seq(0.5, 4, by = 0.05),
+  seq(4.5, 24, by = 0.5)
+)))
+
+make_events <- function(dose_tbl, times, steady_state = TRUE) {
+  dose_rows <- dose_tbl |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_mg,
+      evid = 1L,
+      cmt  = "depot",
+      ii   = if (steady_state) 24 else 0,
+      ss   = if (steady_state) 1L else 0L
+    )
+  obs_rows <- dose_tbl |>
+    tidyr::crossing(time = times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central",
+      ii   = 0,
+      ss   = 0L
+    )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(id, time, amt, evid, cmt, ii, ss, treatment, dose_mg)
+}
+
+events_ss <- make_events(doses, obs_times, steady_state = TRUE)
+events_sd <- make_events(doses, obs_times, steady_state = FALSE)
+
+stopifnot(!anyDuplicated(events_ss[, c("id", "time", "evid")]))
+stopifnot(!anyDuplicated(events_sd[, c("id", "time", "evid")]))
+
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)))
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)))
+```
+
+# Verification against the published analytical PK equation
+
+Jansen-Storbacka et al. (2026) implemented the steady-state two-compartment
+oral PK profile in `ODESystem3.py` (`PK_2CLE1A_alt_vectorized`, Appendix 2
+Eq. 10, after Bertrand & Mentre 2008). Below we verify that the packaged ODE
+model reproduces the authors' closed-form steady-state equation across all
+three dose levels and all time points.
+
+```{r verify-analytic}
+pk_steady_state_analytic <- function(t_mod, dose,
+                                     V1 = 192.78, V2 = 2420, CL = 4.42,
+                                     Q = 0.548, ka = 2.75, tlag = 0.45,
+                                     tau = 24) {
+  k_sum <- Q / V1 + Q / V2 + CL / V1
+  beta  <- 0.5 * (k_sum - sqrt(k_sum^2 - 4 * (Q / V2) * (CL / V1)))
+  alpha <- ((Q / V2) * (CL / V1)) / beta
+  A     <- (ka / V1) * ((Q / V2 - alpha) / ((ka - alpha) * (beta - alpha)))
+  # Matches ODESystem3.py line 97 (Appendix 2 Eq. 10 prints alpha by typo)
+  B     <- (ka / V1) * ((Q / V2 - beta) / ((ka - beta) * (alpha - beta)))
+  te    <- ifelse(t_mod < tlag, t_mod - tlag + tau, t_mod - tlag)
+  c_unit <- (A * exp(-alpha * te)) / (1 - exp(-alpha * tau)) +
+    (B * exp(-beta * te)) / (1 - exp(-beta * tau)) -
+    ((A + B) * exp(-ka * te)) / (1 - exp(-ka * tau))
+  1000 * dose * c_unit
+}
+
+sim_ss_check <- sim_ss |>
+  dplyr::mutate(
+    Cc_analytic = pk_steady_state_analytic(time, dose_mg),
+    rel_err     = abs(Cc / Cc_analytic - 1)
+  )
+
+max_rel_err <- max(sim_ss_check$rel_err)
+# Measured ~3.6e-11 under LSODA (rtol = 1e-10, ssRtol = 1e-10)
+stopifnot(max_rel_err < 1e-8)
+
+cat(sprintf("Maximum relative error (ODE vs. ODESystem3.py closed form): %.3e\n", max_rel_err))
+```
+
+```{r plot-steady-state, fig.cap = "Steady-state 24-hour erlotinib plasma concentration-time profiles at 50, 100, and 150 mg once daily: packaged ODE model (lines) versus the authors' closed-form steady-state solution from Appendix 2 Eq. 10 / ODESystem3.py (points)."}
+sample_pts <- sim_ss_check |>
+  dplyr::filter(time %in% c(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 6, 8, 12, 24))
+
+ggplot(sim_ss_check, aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = sample_pts, aes(y = Cc_analytic), shape = 1, size = 2.4, stroke = 0.9) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Erlotinib plasma concentration (ug/L)",
+    colour = "Regimen",
+    title = "Steady-state erlotinib PK profiles (Jansen-Storbacka 2026)",
+    subtitle = "Solid lines: packaged ODE model; open circles: ODESystem3.py analytical solution at intensive sampling times"
+  ) +
+  theme_bw()
+```
+
+## Comparison with Yin et al. (2024) on the overlapping START-TKI cohort
+
+Jansen-Storbacka et al. (2026) re-fitted the two-compartment oral erlotinib PK
+structure of Yin et al. (2024) (`Yin_2024_erlotinib`) to the pooled START-TKI
+dataset (46 patients vs. 45 in Yin 2024) using Python L-BFGS-B with 1,000
+bootstrap resamples while fixing `V2 = 2420 L`, `Q = 0.548 L/h`, and `F = 1`.
+Comparing the typical-value steady-state 150 mg QD curves shows close agreement
+between the two parameterisations, with slightly lower steady-state exposure
+and slightly faster absorption in Jansen-Storbacka et al. (2026) (`CL = 4.42`
+vs. `4.10 L/h`, `V1 = 192.78` vs. `142 L`, `ka = 2.75` vs. `1.61 1/h`).
+
+```{r compare-yin2024, fig.cap = "Typical-value steady-state 150 mg QD erlotinib plasma profiles comparing Jansen-Storbacka et al. (2026) and Yin et al. (2024)."}
+mod_yin <- readModelDb("Yin_2024_erlotinib") |> rxode2::zeroRe()
+ev_150 <- events_ss |> dplyr::filter(dose_mg == 150)
+
+sim_yin_150 <- rxode2::rxSolve(
+  mod_yin,
+  events = ev_150,
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(model = "Yin 2024 (NONMEM typical value)")
+
+sim_js_150 <- sim_ss |>
+  dplyr::filter(dose_mg == 150) |>
+  dplyr::mutate(model = "Jansen-Storbacka 2026 (Python bootstrap)")
+
+dplyr::bind_rows(
+  sim_js_150 |> dplyr::select(time, Cc, model),
+  sim_yin_150 |> dplyr::select(time, Cc, model)
+) |>
+  ggplot(aes(x = time, y = Cc, colour = model, linetype = model)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Erlotinib plasma concentration (ug/L = ng/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Steady-state 150 mg QD erlotinib: Jansen-Storbacka 2026 vs. Yin 2024"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We compute steady-state NCA metrics (`Cmax,ss`, `Tmax,ss`, `Cmin,ss`,
+`AUC0-24,ss`, `Cavg,ss`) over the 0-24 h steady-state dosing interval and
+first-dose `AUC0-24` and `Cmax` using `PKNCA`, stratified by `treatment`.
+
+```{r pknca}
+sim_nca_ss <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment)
+sim_nca_ss <- dplyr::bind_rows(
+  sim_nca_ss,
+  sim_nca_ss |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df_ss <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  sim_nca_ss,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_obj_ss <- PKNCA::PKNCAdose(
+  dose_df_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_res_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss)
+)
+
+# First-dose 0-24 h NCA for accumulation check
+sim_nca_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_res_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_nca_sd, Cc ~ time | treatment + id, concu = "ug/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_df_sd, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  )
+)
+
+ss_wide <- as.data.frame(nca_res_ss$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    as.data.frame(nca_res_sd$result) |>
+      dplyr::filter(PPTESTCD == "auclast") |>
+      dplyr::select(treatment, auclast_sd = PPORRES),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(accum_ratio = auclast / auclast_sd) |>
+  dplyr::select(treatment, cmax, tmax, cmin, cav, auclast, accum_ratio)
+
+ss_wide |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Regimen"                    = treatment,
+    "Cmax,ss (ug/L)"             = cmax,
+    "Tmax,ss (h)"                = tmax,
+    "Cmin,ss (ug/L)"             = cmin,
+    "Cavg,ss (ug/L)"             = cav,
+    "AUC0-24,ss (ug*h/L)"        = auclast,
+    "Accumulation ratio (SS/D1)" = accum_ratio
+  ) |>
+  knitr::kable(
+    caption = "Steady-state (0-24 h) PKNCA summary and steady-state-to-day-1 AUC accumulation ratio across clinical erlotinib doses."
+  )
+```
+
+## Comparison against analytical steady-state reference values
+
+Jansen-Storbacka et al. (2026) do not tabulate empirical NCA summaries, so we
+compare the PKNCA steady-state outputs (`AUC0-24,ss`, `Cavg,ss`, `Cmax,ss`,
+`Tmax,ss`, `Cmin,ss`) directly against the exact theoretical values implied by
+Table 6 and Appendix 2 Eq. 10 (`AUC0-24,ss = 1000 * F * Dose / CL`,
+`Cavg,ss = AUC0-24,ss / 24`, and fine-grid analytical `Cmax,ss`, `Tmax,ss`,
+`Cmin,ss`).
+
+```{r nca-compare}
+fine_t <- seq(0, 24, by = 0.001)
+ref_ss <- doses |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    auclast = 1000 * dose_mg / 4.42,
+    cav     = auclast / 24,
+    cmax    = max(pk_steady_state_analytic(fine_t, dose_mg)),
+    tmax    = fine_t[which.max(pk_steady_state_analytic(fine_t, dose_mg))],
+    cmin    = min(pk_steady_state_analytic(fine_t, dose_mg))
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res_ss,
+  reference     = ref_ss,
+  by            = "treatment",
+  units         = c(
+    cmax    = "ug/L",
+    tmax    = "h",
+    cmin    = "ug/L",
+    auclast = "ug*h/L",
+    cav     = "ug/L"
+  ),
+  tolerance_pct = 5
+)
+
+# Confirm exact linear dose proportionality and < 1% agreement on AUC and Cavg
+auc_check <- as.data.frame(nca_res_ss$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(doses, by = "treatment") |>
+  dplyr::mutate(expected = 1000 * dose_mg / 4.42, pct_err = abs(PPORRES / expected - 1) * 100)
+stopifnot(nrow(auc_check) == 3L)
+stopifnot(all(auc_check$pct_err < 0.5))
+
+knitr::kable(
+  cmp,
+  caption = "Simulated steady-state PKNCA metrics versus exact analytical reference values from Appendix 2 Eq. 10 and Table 6 (CL/F = 4.42 L/h). * differs from reference by >5%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every simulated steady-state PKNCA concentration and AUC metric matches its
+exact analytical reference within `< 0.5%` (and `Tmax,ss` within `0.02 h`), and steady-state exposure scales strictly linearly
+(1 : 2 : 3) across the 50, 100, and 150 mg QD clinical doses.
+
+# Assumptions and deviations
+
+* **Tumour-growth / evolutionary-therapy ODE models not packaged:** The primary
+  investigation in Jansen-Storbacka et al. (2026) compares 26 two-population
+  tumour-growth ODE models (Gompertzian, Logistic, von Bertalanffy, and
+  polymorphic exponential; best-fitting model: Gompertzian with log-kill and
+  frequency-dependent competition) fitted to 13 START-TKI NSCLC patients. None
+  of the fitted clinical tumour-growth parameter estimates (`r_S`, `r_R`,
+  `lambda`, `K`, `alpha_SR`, `alpha_RS`) are reported in the article text,
+  Tables 1-7 (Table 3 gives optimisation bounds only), figure panels
+  (Figures 2, 3, 7, 8, and 12), or the authors' GitLab code repository (which
+  ships only synthetic virtual-patient datasets and example notebook fits
+  because real START-TKI records are restricted for privacy reasons). Only the
+  fully specified two-compartment erlotinib PK model (Appendix 2, Table 6) is
+  packaged here.
+* **Printed equation typo versus published code (Appendix 2 Eq. 10 vs. `ODESystem3.py`):**
+  In Appendix 2 Eq. 10, the printed expression for macro-coefficient `B` shows
+  `(Q/V2 - alpha)` in the numerator rather than `(Q/V2 - beta)`. The authors'
+  published Python code (`ODESystem3.py`, line 97) uses `(Q/V2 - beta)`, which
+  is the exact steady-state solution of the linear two-compartment oral ODE
+  system implemented here.
+* **Parameter rounding (Table 6 vs. published code):** Table 6 prints the
+  1,000-iteration bootstrap means to two decimal places (`V1 = 192.78 L`,
+  `CL = 4.42 L/h`, `ka = 2.75 1/h`, `tlag = 0.45 h`), whereas
+  `fit_model_to_patient2.py` (line 81) carries six decimal places
+  (`192.782953`, `4.416696`, `2.753169`, `0.450839`). The packaged model uses
+  the published Table 6 values; the difference in steady-state AUC is
+  `< 0.08%`.
+* **Fixed peripheral parameters from Yin et al. (2024):** Appendix 2 states that
+  `V2`, `Q`, and `F = 1` were fixed from Yin et al. (2024) (ref. 37) without
+  printing the numeric values of `V2` and `Q` in the article text; their exact
+  values (`V2 = 2420 L`, `Q = 0.548 L/h`) are verified directly in
+  `ODESystem3.py` (line 53, `defaults = [142, 2420, 4.1, 0.548, 1.61, 0.4]`)
+  and match Table 2 of Yin et al. (2024) (`Yin_2024_erlotinib`).
+* **Deterministic PK model (no IIV or residual error):** Concentrations from
+  all 46 patients were dose-normalised and pooled for L-BFGS-B RMSE fitting;
+  the standard deviations in Table 6 are 1,000-iteration bootstrap parameter
+  standard errors rather than inter-individual variability, and no residual
+  error parameter was reported. The packaged model therefore omits `eta` and
+  residual-error blocks.
+* **Concentration unit equivalence:** Methods (*Pharmacokinetics*) expresses
+  predicted plasma concentrations as `1000 * D(t) * C(t)` in `ug/L`, while
+  `ODESystem3.py` comments `ng/ml`; these units are numerically identical
+  (`1 ug/L = 1 ng/mL`).
+* **Erratum check:** No erratum, corrigendum, or publisher correction notice
+  was found on Crossref or EuropePMC for `doi:10.1038/s41598-026-36712-x` as of
+  2026-12-25.

@@ -1,0 +1,36 @@
+names:
+- effect_slow1
+- effect_slow2
+- effect_slow3
+- effect_fast1
+- effect_fast2
+- effect_fast3
+- effect_fast4
+role: Two parallel first-order lag cascades that smooth the same kinetic driver on
+  two different time scales, whose terminal members are summed to form a single PD
+  driver. `effect_slow<n>` is the slower chain (long transit time, carrying the persistence
+  of the response) and `effect_fast<n>` is the faster chain (short transit time, carrying
+  the onset). Each chain is a plain first-order cascade `d/dt(effect_slow1) = ktr_slow
+  * (driver - effect_slow1)`, `d/dt(effect_slow2) = ktr_slow * (effect_slow1 - effect_slow2)`,
+  and so on; every stage of a chain shares one rate constant. Because each stage is
+  driven by a *concentration* rather than receiving a mass transfer, the states carry
+  the driver's concentration units, not an amount.
+source_aliases:
+- alias: A2
+  note: '`A2`, `A3`, `A4` -- Dings 2026 Eqs A2-A4 (slow chain, `ktr1`).'
+  from: bullet
+- alias: A5
+  note: '`A5`, `A6`, `A7`, `A8` -- Dings 2026 Eqs A5-A8 (fast chain, `ktr2`).'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: Arbitrary chain lengths are accepted via `compartmentRegex`, which allows an
+  optional `_slow` / `_fast` qualifier on the numbered-chain prefixes; the headings
+  above enumerate only the stage counts the founding model uses. Mean transit time
+  for a chain of `n` stages is `n / ktr` (**not** `(n + 1) / ktr` -- that form belongs
+  to rxode2's `transit()` closed form, where the dosing depot counts as a stage).
+  Prefer these over `transit<n>` when the cascade smooths a PD signal rather than
+  transporting a dose through an absorption path; `transit<n>` remains correct for
+  absorption. The paired rate-constant parameters are `lktr_slow` / `lktr_fast` in
+  `parameter-names.md`.
+gloss: canonical dual-rate effect-delay cascade families
+section: Standard drug-disposition compartments

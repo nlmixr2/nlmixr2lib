@@ -1,0 +1,35 @@
+names:
+- lkel_saliva
+- kel_saliva
+type: paper-named-param
+role: 'First-order rate constant (1 / time) for IRREVERSIBLE loss of drug out of the
+  `saliva` compartment -- physically swallowing plus salivary flow past the sampling
+  site. It is the third leg of a saliva-TDM compartment, alongside the `kin_saliva`
+  / `kout_saliva` pair from the `kin_<compartment>` / `kout_<compartment>` tissue-exchange
+  family: `d/dt(saliva) = kin_saliva * central - (kout_saliva + kel_saliva) * saliva`.
+  `lkel_saliva` is the log-transformed `ini()` primary and `kel_saliva` the bare form
+  used inside `model()`.'
+source_aliases:
+- alias: Kel
+  note: '`Kel` -- Nguyen 2026 Table 2 and Figure 1 ("Kel salivary elimination rate");
+    `K30` in that paper''s supplementary Table S7 control stream.'
+  from: bullet
+example_models:
+- Nguyen_2026_linezolid.R
+- Kruizinga_2022_clonazepam.R
+notes: 'The compartment suffix is what makes this name necessary rather than a convenience.
+  The source paper''s own symbol for the term is "Kel", which is the same word as
+  the canonical bare central elimination rate constant `kel`; writing it unsuffixed
+  in a model that also carries `kel <- cl / vc` would be a silent collision between
+  two different physical processes. Registered as a compartment-suffixed member of
+  the existing `kel_<suffix>` pattern (`kel_renal`, `kel_other`, `kel_gx`, `kel_dihydroart`,
+  drug-suffixed `kel_<drug>`), and it generalises to any second sampling matrix with
+  a one-way loss path -- a future `kel_<compartment>` for another matrix takes the
+  same form. Note that `kout_saliva` and `kel_saliva` are NOT interchangeable even
+  though both appear as first-order losses from the same state: `kout_saliva` is return
+  towards plasma and `kel_saliva` leaves the system, and it is their sum that sets
+  the saliva disposition rate while the RATIO to `kin_saliva` sets the steady-state
+  saliva:plasma exposure ratio. Ratified 2026-09-02 with the Nguyen 2026 extraction;
+  see `saliva` in `compartment-names.md`.'
+gloss: canonical irreversible salivary elimination rate constant
+section: Paper-named mechanistic parameters

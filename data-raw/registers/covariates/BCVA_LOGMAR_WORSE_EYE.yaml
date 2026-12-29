@@ -1,0 +1,13 @@
+names:
+- BCVA_LOGMAR_WORSE_EYE
+type: continuous
+scope: general
+units: logMAR
+description: Best-corrected visual acuity of the worse-seeing eye at baseline, in
+  logMAR (0 = 20/20; higher values = WORSE vision). Time-fixed per subject.
+example_models: Papathanasiou_2026_belantamab_bcva_2050_one_eye.R
+notes: 'Reference: continuous; entered uncentred in the founding model. See `BCVA_LOGMAR_BETTER_EYE`
+  and `SCORE_BCVA`.'
+gloss: canonical for baseline best-corrected visual acuity of the worse-seeing eye
+  in logMAR
+section: Disease severity scores

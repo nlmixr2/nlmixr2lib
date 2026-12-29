@@ -1,0 +1,45 @@
+names:
+- CONMED_ELACRIDAR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject co-administered elacridar (GF120918, a third-generation P-glycoprotein
+  / breast-cancer-resistance-protein inhibitor used experimentally to block efflux
+  at the blood-brain barrier), 0 = vehicle-only / no concomitant elacridar. Time-fixed
+  per subject in the Groenendaal 2007 source study, where the inhibitor infusion starts
+  120 min before the morphine dose and runs past the last brain-ECF observation; time-varying
+  use in future per-occasion studies is permitted.
+reference_category: 0 (vehicle co-infusion, no elacridar).
+source_aliases:
+- alias: GF120918
+  note: '`GF120918` -- the GlaxoSmithKline development code, which is how the compound
+    is named throughout the Groenendaal 2007 paper (and in most of the 1998-2010 BBB-transport
+    literature). Per the standing generic-INN-over-development-code rule the canonical
+    column uses the INN `ELACRIDAR`; a model whose source paper says "GF120918" sets
+    `covariateData[[CONMED_ELACRIDAR]]$source_name` to record the paper''s own term.'
+  from: bullet
+example_models:
+- Groenendaal_2007_morphine_brain_rat.R
+- deWitte_2018_morphine_rat_ecpl1.R
+- deWitte_2018_morphine_rat_tbpl4.R
+- deWitte_2018_morphine_rat_ectbpl1.R
+- deWitte_2018_morphine_rat_tbecf1.R
+- deWitte_2018_morphine_rat_deecf1.R
+- deWitte_2018_morphine_rat_ececf1.R
+- deWitte_2018_morphine_rat_ieecf1.R
+- Yamamoto_2017b_morphine_rat.R
+notes: 'Scope: specific because the only sources are the Groenendaal 2007 rat morphine
+  experiments and their de Witte 2018 reanalysis and the column''s meaning is tied
+  to an experimental P-gp blockade design rather than a general clinical-coadministration
+  indicator. Per-model `covariateData[[CONMED_ELACRIDAR]]$notes` must document the
+  dose / regimen used (Groenendaal 2007: a 1 min 6 mg/kg IV bolus in DMSO followed
+  by a continuous 25 ng/min infusion in DMSO / glucose / cyclodextrine 5/5/10% in
+  saline, giving a measured mean steady-state blood concentration of 214 +/- 16 ng/mL)
+  and any per-subject vs per-record time-varying convention. Directly analogous to
+  [[CONMED_PROBENECID]] (Xie 2000) and [[CONMED_TARIQUIDAR]] (Syvanen 2011 / 2012,
+  Westerhout 2013) -- all three are experimentally-administered transporter inhibitors
+  used to dissect a substrate''s brain-vs-plasma distribution, encoded as a binary
+  co-administration indicator regardless of the inhibitor''s clinical use case.'
+gloss: canonical for concomitant elacridar (GF120918) P-glycoprotein inhibitor co-administration
+  indicator
+section: Envenomation / venom source

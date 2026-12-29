@@ -1,0 +1,23 @@
+names:
+- glutaminyl_cyclase_activity
+role: Glutaminyl cyclase (QC) enzyme activity in a body fluid (serum or cerebrospinal
+  fluid), expressed as a percentage of the drug-free activity of the same subject
+  (the individual predose or baseline value), used as the direct-response PD output
+  of QC-inhibitor concentration-response models. QC forms pyroglutamate-modified amyloid-beta,
+  so its inhibition is the target-engagement readout for this class in Alzheimer's
+  disease. Measured ex vivo by a coupled fluorometric assay (glutaminyl-AMC substrate
+  with pyroglutamyl aminopeptidase as auxiliary enzyme); record the matrix in the
+  model's description, because serum and CSF activities differ in absolute level and
+  in the assay correction applied to the drug concentration. Algebraic output in the
+  founding models (no ODE state).
+example_models:
+- Lues_2015_varoglutamstat_serum_qc.R
+- Lues_2015_varoglutamstat_csf_qc.R
+- Lues_2015_varoglutamstat_csf_projection.R
+notes: Spelled out rather than the source's `QC`, following the spelled-out naming
+  of new PD outputs (cf. `alternative_pathway_activity`). A model reporting inhibition
+  rather than remaining activity still uses this output and carries the inhibition
+  as a derived variable (`100 - glutaminyl_cyclase_activity`), so models of the same
+  enzyme remain comparable. An absolute activity in mU/L would need a sibling name.
+gloss: canonical glutaminyl cyclase activity PD output, percent of drug-free activity
+section: Standard clinical PD-output biomarkers

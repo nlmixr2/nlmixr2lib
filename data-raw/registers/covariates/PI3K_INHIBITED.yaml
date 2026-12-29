@@ -1,0 +1,36 @@
+names:
+- PI3K_INHIBITED
+- MEK_INHIBITED
+- MTOR_INHIBITED
+- P38_INHIBITED
+- IKK_INHIBITED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the culture was treated with a small-molecule inhibitor of the named
+  signaling node, 0 = untreated. Members take the form `<TARGET>_INHIBITED`, where
+  the target token is the network node's own symbol, upper-cased (`PI3K_INHIBITED`
+  inhibits the `PI3K` node, `MTOR_INHIBITED` the `mTOR` node, and so on), so the covariate
+  and the state it acts on are unambiguously paired. Values on `(0, 1)` are meaningful
+  where the model's inhibition term is continuous -- in CNORode the inhibitor multiplies
+  the whole right-hand side of its target node by `(1 - <TARGET>_INHIBITED)`, so an
+  intermediate value is a partial inhibition and a value of 1 pins the node at its
+  initial (basal) activity.
+reference_category: 0 (no inhibitor of that node).
+example_models: Traynard_2017_prostateSignaling_qsp.R
+notes: Registered by target node rather than by compound because signaling-network
+  perturbation panels routinely identify their inhibitors only by target class ("PI3K
+  inhibitor"), with the compound identity and concentration living in the upstream
+  data paper -- which is exactly the situation in the founding model. The `<TARGET>_INHIBITED`
+  agent-first / state-second word order follows the existing one-off in-vitro treatment
+  flags `M3M3FBS_PRESENT` and `MUCIN_PRESENT`. When the compound IS named and the
+  model treats it as a co-administered drug rather than as a node clamp, use `CONMED_<INN>`
+  instead; when the model consumes an applied inhibitor concentration rather than
+  a flag, use the `STIM_<agent>_<units>` or `CONC_<drug>_<units>` families. Distinct
+  from `INH_MCT_KM_RATIO` / `INH_MCT_CONC_RATIO`, which are inhibitor-to-Ki concentration
+  ratios modulating a saturable transport term rather than indicators that a node
+  was clamped. A new member is added per inhibited node symbol; do not overload an
+  existing member with a different target.
+gloss: canonical for a targeted-inhibitor indicator on a named node of a signaling-network
+  model
+section: In-vitro signaling-network perturbation inputs

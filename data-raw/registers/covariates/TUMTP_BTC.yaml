@@ -1,0 +1,26 @@
+names:
+- TUMTP_BTC
+type: binary
+scope: general
+units: (binary)
+description: 1 = biliary tract cancer (BTC; intrahepatic or extrahepatic cholangiocarcinoma
+  and gallbladder carcinoma, as pooled by the source analysis), 0 = other tumor types.
+reference_category: 0 = all other tumor types (in Abegesah 2025 the pooled reference
+  stratum is non-small-cell lung cancer).
+source_aliases:
+- alias: tumtyp
+  note: '`tumtyp` (integer-coded tumor-type column; level 3 in Abegesah 2025) -- decompose
+    into `TUMTP_BTC = as.integer(tumtyp == 3)`.'
+  from: bullet
+example_models: Abegesah_2025_durvalumab.R
+notes: 'Follows the `TUMTP_NSCLC` / `TUMTP_SCLC` / `TUMTP_HCC` decomposition pattern.
+  General scope because BTC has become a recurring checkpoint-inhibitor indication
+  since the TOPAZ-1 (durvalumab) and KEYNOTE-966 (pembrolizumab) readouts, and the
+  sibling `Hwang_2022_tremelimumab.R` cohort already carries a 6.2% biliary tract
+  carcinoma stratum. Distinct from `TUMTP_HCC` (hepatocellular carcinoma): both are
+  hepatobiliary but they are separately reported strata with different clearance effects,
+  and papers that pool them say so. In Abegesah 2025 the tumor-type identity behind
+  the Table 4 row named only "Tumor type 3 on CL" is recovered from the Fig. 1 tornado
+  plot, which labels the +16.6% clearance bar "TUM TYP BTC".'
+gloss: canonical for biliary tract cancer tumor-type indicator
+section: Oncology

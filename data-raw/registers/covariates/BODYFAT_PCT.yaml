@@ -1,0 +1,40 @@
+names:
+- BODYFAT_PCT
+type: continuous
+scope: general
+units: '%'
+description: 'Percent total body fat, measured as the fraction of total body mass
+  classified as fat tissue by an imaging assay (typically dual-energy X-ray absorptiometry,
+  DEXA). Expressed as a percentage (0-100). Time-fixed at baseline unless the source
+  paper states otherwise. Captures whole-body adiposity, distinct from regional adiposity
+  (visceral, abdominal, subcutaneous) and from fat-free mass. Units: percent; 0 =
+  no body fat, 100 = all body fat. Document per-model via `covariateData[[BODYFAT_PCT]]$units`
+  when a paper uses a fractional 0-1 scale.'
+source_aliases:
+- alias: PTBF
+  note: '`PTBF` -- numeric-safe rendering of the paper symbol used in some derived
+    datasets.'
+  from: bullet
+example_models:
+- Denti_2010_glucoseMinimal.R
+- Pei_2023_tacrolimus_pbpk.R
+- Wassef_2026_cefazolin.R
+notes: 'Reference: used with mean-centred linear-in-log form `log(VD) = log(VD_ref)
+  + theta * (BODYFAT_PCT - ref)`, or as the direct determinant of an adipose-compartment
+  volume in whole-body PBPK. Reference values observed: 32.39 % (Denti 2010 Table
+  1 pooled-population mean across 204 healthy adults); 25 % (Levitt PKQuest standard
+  human, i.e. 17.5 kg adipose of a 70 kg total, used by `Pei_2023_tacrolimus_pbpk.R`).
+  Promoted from `Scope: specific` to `Scope: general` on 2026-08-05 alongside the
+  Pei 2023 tacrolimus PBPK extraction. The original specific scope reflected the founding
+  example''s DEXA assay, but percent total body fat is an assay-independent body-composition
+  quantity and the second registered use (a whole-body PBPK adipose-compartment volume)
+  is unrelated to how the value was measured; the assay method belongs in the per-model
+  `covariateData[[BODYFAT_PCT]]$notes`, not in the scope. Bioimpedance- or skinfold-derived
+  `%BF` from future papers ratifies under the same canonical on the same terms. Distinct
+  from `FFM` (fat-free mass in kg) and from `VISCERAL_ABDOMINAL_FAT` (regional visceral
+  adiposity in cm^2 / CT slice). The negative effect coefficient on glucose distribution
+  volume captures the physiological observation that glucose distributes preferentially
+  into lean rather than adipose tissue, so per-kg distribution volume decreases as
+  fat fraction rises.'
+gloss: canonical for percent total body fat (whole-body adiposity fraction)
+section: Demographics

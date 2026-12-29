@@ -1,0 +1,32 @@
+names:
+- CONMED_TICLOPIDINE
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the record belongs to a ticlopidine pre-dosing
+  phase; `1` = ticlopidine phase, `0` = placebo phase. TIME-VARYING in principle (a
+  crossover subject contributes records in both phases), time-fixed within one phase
+  of one study period.
+reference_category: 0 (placebo phase). In `Ashraf_2018_s_ketamine_ticlopidine.R` the
+  column selects between the two phase-specific proportional residual SDs for S-ketamine
+  and for norketamine, `sd = propSd * (1 - CONMED_TICLOPIDINE) + propSd_ticlo * CONMED_TICLOPIDINE`;
+  it carries no structural effect.
+source_aliases:
+- alias: TICLO
+  note: '`TICLO` -- the `$INPUT` data item of the Ashraf 2018 deposited NONMEM control
+    stream (Supplementary Information S3), where it both keys `$ERROR` on to EPS(1)/EPS(2)
+    versus EPS(3)/EPS(4)/EPS(5) and gates the `$DES` interaction block with `IF (TICLO.EQ.1)`.'
+  from: bullet
+example_models: Ashraf_2018_s_ketamine_ticlopidine.R
+notes: 'Member of the `CONMED_<INN>` family, auto-approved as a well-formed member
+  during the Ashraf 2018 extraction (PMC6202471). Deliberately distinct from `DOSE_TICLOPIDINE_MG`,
+  which carries the administered ticlopidine dose magnitude that drives the interaction
+  term: the indicator marks the *study phase* (and stays 1 through the washout that
+  follows the last ticlopidine dose), whereas the dose column falls to 0 as soon as
+  dosing stops. A consumer who uses the indicator to gate the interaction will never
+  see the enzyme-activity recovery the model predicts. The structural gate in the
+  source control stream is redundant -- with no ticlopidine in the system the mechanistic-static
+  interaction term evaluates to exactly 1 -- so the founding model uses this column
+  only for the residual-error switch.'
+gloss: canonical for ticlopidine co-medication / study-phase indicator
+section: Pregnancy / hormonal status

@@ -1,0 +1,36 @@
+names:
+- ISS_II
+type: binary
+scope: specific
+units: (binary)
+description: '1 = baseline International Staging System (ISS) stage II multiple myeloma,
+  0 = otherwise (ISS stage I or stage III). Time-fixed per subject. The ISS is the
+  standard three-level prognostic staging system for multiple myeloma, derived from
+  serum beta-2-microglobulin (`B2M`) and serum albumin (`ALB`): stage I = B2M < 3.5
+  mg/L and ALB >= 3.5 g/dL; stage III = B2M >= 5.5 mg/L; stage II = neither stage
+  I nor stage III. Paired with `ISS_III` to reproduce the three-level ordinal effect
+  with two mutually-exclusive level indicators (stage I is the reference level, both
+  indicators = 0).'
+reference_category: 0; family reference level is ISS stage I (`ISS_II` = 0 and `ISS_III`
+  = 0).
+source_aliases:
+- alias: ISS
+  note: '`ISS` (ordinal categorical column with levels I / II / III, or integer 1
+    / 2 / 3) -- decompose: `ISS_II = as.integer(ISS == "II")`.'
+  from: bullet
+example_models:
+- Miao_2023_teclistamab.R
+- Gong_2025_talquetamab.R
+notes: 'Level indicators, NOT cumulative thresholds -- unlike the `ECOG_GE1` / `ECOG_GE2`
+  pair, where `ECOG_GE2` = 1 implies `ECOG_GE1` = 1, `ISS_II` and `ISS_III` are mutually
+  exclusive and an ISS stage III patient has `ISS_II` = 0. This matches the printed
+  form of the Miao 2023 covariate equation, in which the stage II and stage III factors
+  are applied as `1.31^(ISS = II) x 1.67^(ISS = III)` so that exactly one of the two
+  factors is active for any patient. Papers that report ISS as a single ordinal covariate
+  with one estimated slope should still supply both indicators. `B2M` and `ALB` are
+  the constituent laboratory values, but ISS stage is a derived clinical stage and
+  is not an alias of either. Distinct from the revised ISS (R-ISS), which adds cytogenetics
+  and LDH; a paper using R-ISS needs its own columns. Scope: specific because the
+  staging system is defined only within multiple myeloma.'
+gloss: canonical for International Staging System stage II indicator in multiple myeloma
+section: Oncology

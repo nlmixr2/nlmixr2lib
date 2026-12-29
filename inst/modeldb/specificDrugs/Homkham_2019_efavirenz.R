@@ -125,7 +125,7 @@ Homkham_2019_efavirenz <- function() {
     lbeta <- log(6.7e-6); label("Infection rate constant of target cells beta (mL/copy/month)") # Table 2 'beta x10^-6' = 6.7 (RSE 17%)
     ldelta <- fixed(log(15.2)); label("Death rate constant of infected cells delta (1/month)") # Table 2 'delta (fixed)' = 15.2 per month; Results: fixed from Perelson 1996
     lp <- log(6.5e4); label("Virion production rate per infected cell p ((copies/mL)/(cells/mm^3)/month)") # Table 2 'p x10^4' = 6.5 (RSE 10%)
-    lc <- log(3.3); label("Clearance rate constant of free virions c (1/month)") # Table 2 'c' = 3.3 per month (RSE 10%)
+    lkel_virus <- log(3.3); label("Clearance rate constant of free virions c (1/month)") # Table 2 'c' = 3.3 per month (RSE 10%)
     imax <- fixed(1); label("Maximum fractional inhibition of beta by efavirenz Imax (fraction)") # Table 2 'Imax (fixed)' = 1.0; Results: fixed to 100% (not identifiable)
     lic50 <- log(0.1); label("Efavirenz Cav at half-maximal inhibition IC50 (mg/L)") # Table 2 'IC50' = 0.1 mg/L (RSE 47%)
 
@@ -140,7 +140,7 @@ Homkham_2019_efavirenz <- function() {
     ) # Table 2 'omega lambda' = 0.6, 'omega d' = 0.6, 'omega lambda,d' = 0.6 (correlation)
     etalbeta ~ 1.0 # Table 2 'omega beta' = 1.0 -> variance 1.0
     etalp ~ 0.16 # Table 2 'omega p' = 0.4 -> variance 0.16
-    etalc ~ 0.25 # Table 2 'omega c' = 0.5 -> variance 0.25
+    etalkel_virus ~ 0.25 # Table 2 'omega c' = 0.5 -> variance 0.25
     etalic50 ~ 4.41 # Table 2 'omega IC50' = 2.1 -> variance 4.41
 
     # Residual error (Table 2): additive on both outputs.
@@ -155,7 +155,7 @@ Homkham_2019_efavirenz <- function() {
     beta <- exp(lbeta + etalbeta)
     delta <- exp(ldelta)
     p <- exp(lp + etalp)
-    cvir <- exp(lc + etalc)
+    cvir <- exp(lkel_virus + etalkel_virus)
     ic50 <- exp(lic50 + etalic50)
 
     # Eq 4: efavirenz inhibition of the infection rate; CAV = 0 before

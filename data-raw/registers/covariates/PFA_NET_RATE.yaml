@@ -1,0 +1,44 @@
+names:
+- PFA_NET_RATE
+type: continuous
+scope: specific
+units: mL/h
+description: 'Net volume of fluid retained per hour of surgery -- the volume of fluid
+  infused plus the volume of blood infused minus the volume of urine output, divided
+  by the operation time. A RATE (mL/h), and a NET quantity: unlike `PFA` it debits
+  the measured urine output and normalizes by operation duration, so a long operation
+  with a large crystalloid load and brisk diuresis can have a smaller `PFA_NET_RATE`
+  than a short operation with a modest load and oliguria. Time-fixed per subject (one
+  scalar per operation). Used in perioperative popPK models as a composite surrogate
+  for the intra-operative expansion of circulating volume and hepatic blood flow,
+  which the operative literature holds responsible for the altered disposition of
+  high-extraction drugs during general anaesthesia.'
+source_aliases:
+- alias: HNF
+  note: '`HNF` (hourly net fluid volume infused) -- used in `Nie_2023_nalbuphine.R`
+    (Nie 2023 Front Pharmacol; defined in the Table 1 footnote as `HNF = (FVI + BVI
+    - UVO) / OT` for fluid volume infused, blood volume infused, urine volume output
+    and operation time; model-building cohort 617.96 +/- 247.61 mL/h, median 563.56,
+    range 234.26-1202.25).'
+  from: bullet
+example_models: Nie_2023_nalbuphine.R
+notes: 'Reference: used algebraically. Nie 2023 enters it as a power function on intercompartmental
+  clearance normalized to the cohort MEAN, `Q = 245 * (PFA_NET_RATE / 617.96)^-0.58`.
+  Note that the normalizing constant is the mean (617.96 mL/h), not the cohort median
+  (563.56 mL/h) that the paper''s generic covariate equation (Eq. 2) nominates; the
+  printed final-model equation governs. Future perioperative popPK papers may center
+  on a median or use a linear or exponential form; record the per-paper parameterisation
+  in `covariateData[[PFA_NET_RATE]]$notes`. Specific scope until a second perioperative
+  popPK model ratifies the name; at that point promote to `general`. **Distinct from
+  `PFA`** (perioperative intra-operative fluid administration volume): `PFA` is a
+  gross cumulative VOLUME in mL over the whole procedure with no urine debit, whereas
+  `PFA_NET_RATE` is a net BALANCE per hour. The two are not interconvertible without
+  the urine output and the operation duration, so do not substitute one for the other
+  or derive one from the other silently. Distinct from `URINE_FLOW` (the urine-output
+  term alone, and time-varying within an observation interval) and from `Q_CVVH` /
+  `CRRT_EFFLUENT` (extracorporeal circuit flows, which are machine settings rather
+  than a patient fluid balance). Named in the `PFA` family that the `PFA` entry anticipates,
+  following its instruction to register siblings rather than overload the base entry.
+  Ratified canonically on 2026-09-04 alongside the Nie 2023 nalbuphine extraction.'
+gloss: canonical for net intra-operative fluid balance expressed as an hourly rate
+section: Surgical history / disease state

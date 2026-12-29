@@ -1,0 +1,24 @@
+names:
+- nrs_withdrawal
+role: The NRSwithdrawal score, a nurse-rated 0-10 numeric rating scale of iatrogenic
+  withdrawal syndrome (IWS) severity in children weaned from opioids and sedatives
+  (0 = no IWS, 10 = worst IWS possible; scores above 3 call for pharmacological intervention).
+  Used as the observation variable of a generic-likelihood count model, `ll(nrs_withdrawal)
+  ~ log(lik)`, in which the score follows a generalized Poisson distribution truncated
+  to 0-10.
+source_aliases:
+- alias: NRSwithdrawal
+  note: '`NRSwithdrawal`, `DV` -- Goulooze 2021 text and Supplemental Material 3 control
+    stream.'
+  from: header
+- alias: DV
+  note: '`NRSwithdrawal`, `DV` -- Goulooze 2021 text and Supplemental Material 3 control
+    stream.'
+  from: header
+example_models: Goulooze_2021_iatrogenicWithdrawal.R
+notes: Holds an integer score, not a concentration. The rating weighs contextual factors
+  (duration of opioid/sedative use, possible pain, under-sedation or delirium) as
+  well as observed symptoms, so it is distinct from symptom-count withdrawal scales
+  such as the Withdrawal Assessment Tool-1 or the adult `cows`.
+gloss: canonical NRSwithdrawal iatrogenic-withdrawal severity score observation
+section: Abuse-liability and opioid-withdrawal clinical scores

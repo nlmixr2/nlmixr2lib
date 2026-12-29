@@ -1,0 +1,17 @@
+names:
+- DOSE_ERVOGASTAT_MG
+type: continuous
+scope: specific
+units: mg
+description: Ervogastat amount given at each administration, in mg. Per-dose-record
+  covariate; equals the `amt` of the administration.
+source_aliases:
+- alias: DOSE1
+  note: '`DOSE1` -- Hughes 2025 Supplement Code S1 `$INPUT` (''actual ervogastat dose'').'
+  from: bullet
+example_models: Hughes_2025_ervogastat.R
+notes: 'Reference: divides the first-order absorption amount cap to give the fraction
+  of each dose absorbed by the first-order process. Member of the auto-approved `DOSE_<drug>_<units>`
+  family. Distinct from `DOSE_ERVOGASTAT_MGD`, the total daily dose.'
+gloss: canonical for the ervogastat amount per administration in milligrams
+section: Drug exposure metrics

@@ -1,0 +1,32 @@
+names:
+- URIC_ACID
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Serum (or plasma) uric acid concentration, baseline or time-varying.
+  The end product of purine catabolism, cleared predominantly by the kidney; rises
+  with reduced glomerular filtration, diuretic use, high purine turnover and in the
+  metabolic syndrome. Units: umol/L or mg/dL -- document the unit used in each model
+  via `covariateData[[URIC_ACID]]$units` (1 mg/dL = 59.48 umol/L).'
+source_aliases:
+- alias: UA
+  note: '`UA` -- Li 2025 abbreviation, umol/L, no value transformation. Used in `Li_2025_levamlodipine.R`.'
+  from: bullet
+- alias: SUA
+  note: '`SUA` -- common clinical abbreviation for serum uric acid; no value transformation.'
+  from: bullet
+example_models:
+- Li_2025_levamlodipine.R
+- Xu_2026_caspofungin.R
+- HillMcManus_2021_febuxostat_allopurinol.R
+- Koomen_2020_dapagliflozin_creatinine.R
+notes: 'Reference: used with power scaling `(URIC_ACID / ref)^exponent`. Reference
+  values observed: 311.0 umol/L (Li 2025, stated cohort mean). Spelled out rather
+  than registered as the paper''s `UA`, which collides with urinalysis and reads as
+  a prefix of `UACR` (urine albumin-to-creatinine ratio, a different analyte and specimen).
+  Distinct from `BUN` and `CREAT`, the other nitrogenous-waste markers often screened
+  in the same covariate search; when a paper retains uric acid together with a creatinine-based
+  renal-function term (as Li 2025 does with `CRCL`), the two are separate columns
+  and must not be collapsed.'
+gloss: canonical for serum uric acid
+section: Renal / hepatic function

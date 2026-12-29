@@ -1,0 +1,28 @@
+names:
+- madrsenh
+role: 'Enhancement rate in depression severity: the percentage reduction in the Montgomery-Asberg
+  Depression Rating Scale (MADRS) total score from the pre-treatment baseline, `100
+  * (MADRS_baseline - MADRS_t) / MADRS_baseline`. Used as the modelled endpoint by
+  antidepressant PD models that fit the paper-declared relative improvement rather
+  than the absolute score. **Sign convention: POSITIVE for clinical improvement**,
+  because the underlying MADRS score falls as depression improves. This is the opposite
+  orientation to `das28cfb`, which is a raw change score and therefore negative-going
+  for improvement -- the two must not be treated as interchangeable shapes. A future
+  model fitting the ABSOLUTE MADRS reading should register a companion `madrs`, and
+  one fitting the raw (non-percentage) change should register `madrscfb`, exactly
+  as `das28` and `das28cfb` are separated.'
+source_aliases:
+- alias: EFF
+  note: '`EFF`, `enhancement rate` -- Shigetome 2025 paper notation and NONMEM `$PRED`
+    block.'
+  from: header
+example_models: Shigetome_2025_paroxetine_madrs.R
+notes: 'The state is a percentage on a roughly 0-100 scale but is not bounded by the
+  model: a negative value is attainable when the score worsens from baseline, and
+  the Emax term itself can exceed 100 at high exposure, so this endpoint should not
+  be given a bounded (logit / probit) transform unless the source paper declares one.
+  Distinct from the covariate `SCORE_MADRS` in `covariate-columns.md`, which carries
+  an absolute MADRS reading at a stated visit; the baseline reading that defines this
+  endpoint''s denominator is part of the endpoint, not a covariate.'
+gloss: canonical MADRS enhancement-rate output compartment
+section: Depression-severity clinical scores

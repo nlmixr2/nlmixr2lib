@@ -70,7 +70,7 @@ $THETA initial values are the operating final estimates for this scenario.
 
 | nlmixr2 parameter | NONMEM THETA | Final value (.mod $THETA, scaled) | Notes |
 |-------------------|--------------|-----------------------------------|-------|
-| `kg`              | THETA(1) FIX | 0.796 1/day                       | Fast-subpopulation exponential growth-rate |
+| `kgrow`              | THETA(1) FIX | 0.796 1/day                       | Fast-subpopulation exponential growth-rate |
 | `kfslin`          | THETA(2)/100 FIX | 0.00166 1/day^2               | Time-dependent F-to-S transfer slope (KFS = kfslin * t) |
 | `kfn`             | THETA(3)/1e6 FIX | 8.97e-7 1/day                 | F-to-N transfer rate |
 | `ksf`             | THETA(4)/10 FIX  | 0.0145 1/day                  | S-to-F transfer rate |
@@ -85,7 +85,7 @@ $THETA initial values are the operating final estimates for this scenario.
 | `hsdec50`         | THETA(13) FIX    | 0.0329 mg/L                   | INH EC50 on Sbugs (reference) |
 | `hsdgam`          | THETA(14) FIX    | 1.741                         | INH Hill exponent on Sbugs |
 | `kon`             | THETA(15) FIX    | 0.0206 (mg/L * day)^-1        | INH adaptive-resistance ON-rate |
-| `koff`            | THETA(16) FIX    | 0                             | INH adaptive-resistance OFF-rate (irreversible) |
+| `k_resistance_off`            | THETA(16) FIX    | 0                             | INH adaptive-resistance OFF-rate (irreversible) |
 | `arlinfd`         | THETA(17) FIX    | 522.42                        | Linear adaptive-resistance slope on INH-FD EC50 |
 | `arlinsd`         | THETA(18) FIX    | 2352.28                       | Linear adaptive-resistance slope on INH-SD EC50 |
 | `rfdemax`         | THETA(19) FIX    | 1.969 (ratio)                 | RIF Emax on Fbugs (relative to hfdemax) |
@@ -391,7 +391,7 @@ of the source model. Each is flagged here for downstream review.
   publication is therefore not possible. Validation reduces to the
   self-consistency check against the bundle-shipped `DV` and the
   mechanistic-sanity check on bacterial-subpopulation trajectories above.
-* **`koff = 0` (irreversible adaptive resistance).** The source fixes
+* **`k_resistance_off = 0` (irreversible adaptive resistance).** The source fixes
   `KOFF = 0`, so the ARON / AROFF system is monotone (ARON increases
   with INH exposure; never returns to AROFF). Reproduced verbatim.
 * **No IIV.** The source `$OMEGA = 0 FIX`. The model is a

@@ -1,0 +1,26 @@
+names:
+- DIS_PSORIASIS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = plaque psoriasis patient, 0 = non-psoriasis subject (e.g., atopic
+  dermatitis, ulcerative colitis, or healthy volunteer). Time-fixed per subject.
+reference_category: 0 (non-psoriasis subject; the complement group is paper-defined
+  -- the union of other disease cohorts pooled in the source analysis).
+example_models:
+- Okada_2025_rocatinlimab.R
+- Warren_2025_apremilast.R
+- Wojciechowski_2022_abrocitinib.R
+- Okubo_2021_apremilast.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+- Ooi_2023_bevurogant.R
+- Maleki_2024b_brepocitinib.R
+notes: 'Used when a population PK model pools plaque-psoriasis patients with a non-psoriasis
+  reference population and psoriasis disease status is retained as a covariate. Scope:
+  specific because the disease-pooling reference category is paper-defined -- the
+  two registered models differ in it (Okada 2025 pools three named non-psoriasis cohorts;
+  the FDA Otezla model behind Warren 2025 pools every non-psoriasis indication together
+  with subjects whose disease status is missing), so the `1`-side is transferable
+  across papers but the `0`-side is not.'
+gloss: canonical for plaque psoriasis disease-state indicator
+section: Disease state (cross-population indicators)

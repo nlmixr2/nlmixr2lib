@@ -1,0 +1,31 @@
+names:
+- SCORE_CTP
+type: continuous
+scope: general
+units: (score)
+description: 'Child-Turcotte-Pugh (CTP; Child-Pugh) numeric hepatic-function score
+  summing five 1-to-3-point clinical and laboratory components (total bilirubin, serum
+  albumin, prothrombin time/INR, ascites, and hepatic encephalopathy; Pugh RNH et
+  al. Br J Surg 1973;60:646-649; Garcia-Tsao G. Dig Dis Sci 2016;61:3102-3104). Integer
+  score spanning 5 (normal hepatic function) to 15 (severe hepatic impairment), mapping
+  to Child-Pugh classes A (5-6), B (7-9), and C (10-15). Higher scores indicate worse
+  hepatic function and lower hepatic drug clearance. Units: integer points.'
+source_aliases:
+- alias: CTP
+  note: '`CTP`, `CTP Score`, `Child-Turcotte-Pugh score` -- Esmaeili 2022 Methods
+    2.1, Table 1, Section 3.3, Equation 3, and Table 2 footnote f (`Esmaeili_2022_rivaroxaban.R`).
+    Same numeric 5-15 point scale, no value transformation.'
+  from: bullet
+example_models: Esmaeili_2022_rivaroxaban.R
+notes: 'Reference: used with power scaling `(SCORE_CTP / ref)^exponent` or centred
+  linear/exponential scaling. Reference value observed: 5.7 (Esmaeili 2022, weighted
+  population average of Iranian patients receiving rivaroxaban, median 5, range 5-8).
+  Named per the `SCORE_<instrument>` family (`SCORE_CCI`, `SCORE_GCS`, `SCORE_NIHSS`,
+  `SCORE_MMSE`, `SCORE_EASI`, `SCORE_MAYO`, ...); bare `CTP` is avoided because it
+  collides with cytidine triphosphate and clinical trial protocol. Distinct from the
+  categorical hepatic-impairment indicators (`HEPIMP`, `HEPIMP_MILD`, `HEPIMP_MOD`,
+  `HEPIMP_SEV`, `HEPIMP_MODSEV`, which encode Child-Pugh class or NCI-ODWG category
+  as binary flags) and from `HEPFUNC_REL` (relative liver function, 1 = normal); `SCORE_CTP`
+  carries the underlying numeric 5-15 Child-Turcotte-Pugh point score directly.'
+gloss: canonical for Child-Turcotte-Pugh hepatic-function score
+section: Critical-illness severity

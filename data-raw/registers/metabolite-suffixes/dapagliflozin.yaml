@@ -1,0 +1,34 @@
+names:
+- dapagliflozin
+role: Dapagliflozin drug-name suffix for multi-gliflozin models in which dapagliflozin,
+  empagliflozin and canagliflozin share one renal glucose-reabsorption system, so
+  none of the three can claim the bare canonical names. Covers the full PK cascade
+  (`depot_dapagliflozin`, `transit<n>_dapagliflozin`, `central_dapagliflozin`, `urine_dapagliflozin`,
+  `peripheral1_dapagliflozin`), the paper-specific renal-tubule states (`pct_dapagliflozin`,
+  `pst_dapagliflozin`, `bladder_dapagliflozin`), the associated parameters (`lka_dapagliflozin`,
+  `lcl_dapagliflozin`, `lktr_dapagliflozin`, `fdepot_dapagliflozin`, `fu_dapagliflozin`,
+  `mw_dapagliflozin`, `lki_sglt2_dapagliflozin`) and the plasma output `Cc_dapagliflozin`.
+source_aliases:
+- alias: dapa
+  note: '`dapa` -- the Sokolov 2020 deposited IQRtools code prefix (`Dapasc`, `Dapacomp1`,
+    `Dapalumen1`, ...).'
+  from: header
+- alias: Dapasc
+  note: '`dapa` -- the Sokolov 2020 deposited IQRtools code prefix (`Dapasc`, `Dapacomp1`,
+    `Dapalumen1`, ...).'
+  from: header
+- alias: Dapacomp1
+  note: '`dapa` -- the Sokolov 2020 deposited IQRtools code prefix (`Dapasc`, `Dapacomp1`,
+    `Dapalumen1`, ...).'
+  from: header
+- alias: Dapalumen1
+  note: '`dapa` -- the Sokolov 2020 deposited IQRtools code prefix (`Dapasc`, `Dapacomp1`,
+    `Dapalumen1`, ...).'
+  from: header
+example_models: Sokolov_2020_sglt_qsp.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` / `docetaxel` for whole co-administered or co-modelled agents. Standalone
+  dapagliflozin models keep the bare canonical names because dapagliflozin is the
+  parent there.
+gloss: canonical dapagliflozin sibling-drug suffix
+section: K-PD virtual drug compartments

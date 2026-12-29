@@ -1,0 +1,6 @@
+names:
+- krmr
+type: paper-named-param
+role: First-order removal / clearance rate constant for a paper-mechanistic state.
+gloss: canonical removal-rate parameter
+section: Paper-named mechanistic parameters

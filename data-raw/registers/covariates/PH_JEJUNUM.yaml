@@ -1,0 +1,21 @@
+names:
+- PH_JEJUNUM
+type: continuous
+scope: general
+units: pH units
+description: pH of the jejunal fluid, measured in aspirates drawn through an intestinal
+  tube at each sampling time after an oral dose. Enters a mechanistic oral absorption
+  model continuously, through the pH-dependent solubility of an ionisable drug (for
+  a weak acid `S = S0 * (1 + 10^(PH_JEJUNUM - pKa))`).
+source_aliases:
+- alias: pHjeju_ti
+  note: '`pHjeju_ti` -- Bermejo 2020 Supplement Equation 13 (pH in the jejunum at
+    sampling time ti).'
+  from: bullet
+example_models: Bermejo_2020_ibuprofen.R
+notes: 'Reference: not a contrast against a baseline. Fasted jejunal pH in the founding
+  study ranged from about 5.2 to 6.3. Sibling of `PH_DUODENUM`; see that entry for
+  the `PH_<SEGMENT>` family, the interpolation of a measured series, and the distinction
+  from `PH_MEDIUM`.'
+gloss: canonical for the time-varying luminal pH of the jejunum
+section: Formulation / assay / study

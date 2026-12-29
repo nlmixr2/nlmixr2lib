@@ -1,0 +1,35 @@
+names:
+- CP_CPD1_UM
+type: continuous
+scope: specific
+units: umol/L
+description: Instantaneous (steady-state) plasma concentration of CPD1 (compound 1),
+  a selective small-molecule coagulation factor IXa inhibitor, supplied directly as
+  a time-varying covariate column rather than computed from a coupled PK model. Used
+  in PD-only exposure-response models that take CPD1 exposure as an external input
+  to a clot-weight Imax term, a linear bleeding-time term, and a factor-IXa enzyme-occupancy
+  calculation.
+source_aliases:
+- alias: C
+  note: '`C` (Ankrom 2016 Results / Table 2 PK/PD equations; the measured steady-state
+    rat plasma CPD1 concentration in umol/L paired with each clot-weight and bleeding-time
+    measurement).'
+  from: bullet
+example_models: Ankrom_2016_cpd1_rat.R
+notes: 'Reference: enters a vehicle-proportional Imax clot-weight term `CW = CWvehicle
+  * (1 - Imax * C / (IC50 + C))`, a linear bleeding-time term `CBT = CBTvehicle +
+  slope * C`, and a fIXa occupancy term `EO = 100 * C / (Ki/fu + C)` (Ankrom 2016).
+  Set to 0 outside the drug-exposure window (the drug effect then collapses to zero).
+  Reference values observed: the five rat CPD1 regimens achieved total plasma concentrations
+  of 0.28 to 153 umol/L (calculated fIXa EO 7-98%) (Ankrom 2016 Results). Specific
+  scope; CPD1-specific. CPD1 (compound 1) is a proprietary Merck selective factor
+  IXa small-molecule inhibitor with no INN, so the development-code identifier is
+  retained. The naming follows the established `CP_<drug>_<units>` precedent. Ankrom
+  2016 fitted the PD models directly to measured plasma concentrations because no
+  structural population PK model was estimated; rat CPD1 disposition (Cl 30.4 mL/min/kg,
+  Vd 0.19 L/kg, t1/2 0.38 h) is reported by model-independent summary only (Table
+  1). Users wishing to drive the PD model from a simulated PK source must supply their
+  own concentration trajectory.'
+gloss: canonical for instantaneous CPD1 (factor IXa inhibitor) plasma concentration
+  as a time-varying PD driver
+section: Drug exposure metrics

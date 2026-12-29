@@ -1,0 +1,13 @@
+names:
+- INSP_PCO2
+type: continuous
+scope: specific
+units: kPa
+description: Inspired partial pressure of carbon dioxide driving the alveolar gas
+  kinetics
+example_models: Jansen_2024_ena001_propofol_hvr_qsp.R
+notes: 'Reference: continuous; the reference is read from the model equations Experimental
+  forcing input; about 0 for room air. Supplied per record in the event table. Partner
+  of `INSP_PO2`.'
+gloss: canonical for inspired partial pressure of carbon dioxide
+section: Occasion / period (IOV)

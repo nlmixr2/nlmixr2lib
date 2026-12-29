@@ -1,0 +1,52 @@
+names:
+- SCORE_CCI
+type: continuous
+scope: specific
+units: (score)
+description: 'Charlson Comorbidity Index (CCI) total score: the weighted sum of a
+  fixed list of chronic comorbid conditions (Charlson ME, Pompei P, Ales KL, MacKenzie
+  CR. J Chronic Dis 1987;40(5):373-383), optionally with the Deyo/Quan ICD-code adaptations
+  used to derive it from administrative or electronic-health-record data. Higher scores
+  indicate a greater burden of chronic comorbidity and a higher predicted 1- and 10-year
+  mortality. Integer, theoretically unbounded above but in practice 0-15 or so; adult
+  inpatient and ICU cohorts typically have means in the 3-7 range. A CHRONIC-burden
+  index and therefore time-fixed per admission, in contrast to the acute-physiology
+  ICU scores that are recomputed from the first 24 hours of an ICU stay. Units: SCORE_CCI
+  units, weighted comorbidity count.'
+source_aliases:
+- alias: CCI
+  note: '`CCI` -- printed row label in Chen 2025 Table 1 and the symbol used in its
+    equation 15; used in `Chen_2025_vancomycin.R`. Same quantity, no value transformation.'
+  from: bullet
+- alias: Charlson
+  note: '`Charlson` -- printed row label in Chen 2025 supplementary Table S1 (`Charlson
+    on CL`).'
+  from: bullet
+example_models:
+- Chen_2025_vancomycin.R
+- AranzanaCliment_2024_colistin_meropenem.R
+notes: 'Reference: used with a ratio scaling `(SCORE_CCI / ref)` inside an exponential,
+  or with centred linear or power scaling. Reference value observed: 5.62 (Chen 2025,
+  the training-set mean CCI of a MIMIC-IV adult sepsis cohort). Note that Chen 2025''s
+  ratio is UNCENTRED, so the covariate term does not equal 1 at the reference; check
+  the printed equation before assuming a centring. Named with the `SCORE_` prefix
+  per the `SCORE_<instrument>` family established by the 2026-06-19 clinical-instrument
+  standardization audit (`SCORE_EASI`, `SCORE_MADRS`, `SCORE_NIHSS`, `SCORE_MMSE`,
+  ...). The bare acronym `CCI` is deliberately NOT used because it is already overloaded
+  in this registry with two unrelated meanings -- chronic constriction injury, the
+  neuropathic-pain surgical model (`Bender_2009_pregabalin_rat_binary.R`, `Bender_2009_pregabalin_rat_smetab.R`),
+  and computer-controlled infusion, the target-controlled-infusion pump mode (`Xie_2000_m3g_rat.R`)
+  -- so an unprefixed column name would be ambiguous on sight. This makes SCORE_CCI
+  differ from the bare-acronym `APACHE_II` / `SAPS_II` ICU-score canonicals, which
+  face no such collision; the two conventions coexist in the register and the disambiguating
+  prefix wins here. Distinct from `APACHE_II` and `SAPS_II` in substance as well as
+  in name: those score ACUTE physiologic derangement over the first ICU day and predict
+  short-term mortality, whereas the Charlson index scores CHRONIC comorbid disease
+  and is fixed on admission; a single ICU popPK paper may report any combination of
+  the three. Also distinct from `ORG_FAIL_COUNT` (a count of concurrently failing
+  organ systems, an acute measure). Scope `specific` until a second paper ratifies
+  the column; future models using the Charlson index with the same derivation should
+  extend `Example models` rather than register a new canonical, and should document
+  the Deyo/Quan variant and the reference value in `covariateData[[SCORE_CCI]]$notes`.'
+gloss: canonical for Charlson Comorbidity Index total score
+section: Critical-illness severity

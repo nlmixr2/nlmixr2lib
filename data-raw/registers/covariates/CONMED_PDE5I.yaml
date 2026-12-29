@@ -1,0 +1,27 @@
+names:
+- CONMED_PDE5I
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is on a concomitant phosphodiesterase type 5 inhibitor (PDE5I)
+  PAH therapy (e.g., sildenafil, tadalafil) alone -- i.e. on a PDE5 inhibitor but
+  NOT also on an endothelin-receptor antagonist; 0 = otherwise. Time-fixed per subject
+  for the PK/PD analysis (PAH comedication at baseline, stable dose required before
+  selexipag start).
+reference_category: 0 (PAH-comedication-naive OR on ERA alone OR on both ERA+PDE5;
+  mutually exclusive with `CONMED_ERA` and `CONMED_ERA_PDE5I`).
+source_aliases:
+- alias: PAHCOMED
+  note: '`PAHCOMED` category 2 ("PDE5 inh.") -- decomposed from the categorical `PAHCOMED`
+    source column with levels {naive, ERA, PDE5, ERA+PDE5} in `Krause_2017_selexipag.R`.'
+  from: bullet
+example_models:
+- Krause_2017_selexipag.R
+- Axelsen_2024_selexipag_adult.R
+- Axelsen_2024_selexipag_pediatric.R
+notes: Used together with `CONMED_ERA` and `CONMED_ERA_PDE5I` to decompose a four-level
+  PAH-comedication categorical (naive / ERA-only / PDE5-only / ERA-and-PDE5) into
+  three orthogonal mutually-exclusive binary indicators. Specific scope because the
+  indicator's semantics are tied to the GRIPHON study's PAH-comedication taxonomy.
+gloss: canonical for concomitant PDE5-inhibitor monotherapy indicator in PAH
+section: Concomitant / prior medication

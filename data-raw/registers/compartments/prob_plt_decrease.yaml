@@ -1,0 +1,16 @@
+names:
+- prob_plt_decrease
+role: Probability (0..1) that a patient experiences a severe (CTCAE grade >= 3) decrease
+  in platelet count, assessed from laboratory platelet values, in a static landmark
+  exposure-safety logistic model.
+example_models:
+- Fukae_2024_valemetostat_plt_decrease.R
+- Li_2025_patritumabDeruxtecan_plt_decrease.R
+- Papathanasiou_2026_belantamab_plt_decrease.R
+- FernandezTeruel_2022_lurbinectedin_plt_decrease.R
+- FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from the circulating-platelet ODE state of platelet-dynamics models such as `PerezRuixo_2015_oxaliplatin_platelet_dynamics.R`;
+  this is a threshold-crossing probability, not a count.
+gloss: canonical severe-thrombocytopenia probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,604 @@
+---
+title: "Cumyl-5F-P7AICA (Walle 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cumyl-5F-P7AICA (Walle 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Walle_2025_cumyl5FP7AICA_pig"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Walle_2025_cumyl5FP7AICA_pig"))$description`
+* Article: <https://doi.org/10.1007/s00204-024-03906-z> (open access)
+* Supplement: Supplementary Information file 1 (the differential-equation
+  system and parameter-calculation block transcribed below) and files 2-4
+  (the model schematic, goodness-of-fit plots and individual profiles) on the
+  publisher's page for the article.
+
+Walle and colleagues gave anaesthetised pigs a single 200 ug/kg dose of the
+7-azaindole synthetic cannabinoid cumyl-5F-P7AICA, either as a 30-second
+intravenous bolus (n = 6) or by ultrasonic-nebulizer pulmonary administration
+(n = 10), and fitted a joint population toxicokinetic model in NONMEM 7.4.3 for
+the parent compound and its *N*-pentanoic acid (NPA) metabolite in serum. The
+model is:
+
+* three-compartment parent disposition with linear clearance;
+* two-compartment NPA disposition, with the NPA central volume fixed to the
+  parent central volume (the fraction metabolised and the NPA volume are not
+  separately identifiable);
+* metabolite formation as a fraction of the total parent clearance, delayed
+  through one transit compartment after intravenous dosing and two after
+  pulmonary dosing (mean transit times 6.4 and 12 min);
+* a lung absorption compartment for the pulmonary route, with first-order
+  absorption and the unabsorbed content removed at the end of the inhalation;
+* body-weight allometric scaling with a fixed exponent of 0.75 on **every**
+  clearance and volume, which the authors used both within the pig cohort and
+  to upscale the final model to a 70 kg human.
+
+Amounts are in micrograms, concentrations in ng/mL (= ug/L), time in minutes.
+
+```{r model}
+mod <- readModelDb("Walle_2025_cumyl5FP7AICA_pig")
+ui <- rxode2::rxode2(mod)
+```
+
+The SI defines the differential-equation system (its compartment index `A(1)`
+is the lung, `A(2)` the parent central, `A(3)` the NPA central, `A(4)`/`A(5)`
+the parent peripherals, `A(6)` the NPA peripheral, `A(7)`/`A(8)` the two
+metabolite-delay transits) and the per-individual parameter calculation
+`CLi = CL * WGT^0.75`, `Vi = V * WGT^0.75`, and so on, with `VM = Vi` and the
+molecular-weight ratio `F_WGT = 379.5 / 367.5` converting parent mass
+eliminated to NPA mass formed. The model transcribes this system; two
+transcription corrections are documented under *Assumptions and deviations*.
+
+# Population
+
+Sixteen domestic male pigs (Swabian Hall strain, 44-64 kg) received a single
+200 ug/kg dose of cumyl-5F-P7AICA, six intravenously and ten by pulmonary
+nebulization. Serum (and whole blood) were sampled over 360 minutes and the
+parent and NPA quantified by LC-quadrupole-TOF-MS. The population TK model was
+fit to the serum concentrations. The same information is stored in the model
+metadata:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Walle_2025_cumyl5FP7AICA_pig"))$population)
+```
+
+# Source trace
+
+Every value comes from Walle 2025 Table 2 and every structural equation from
+the SI "Final Model / Differential equations" and "Parameter calculation"
+blocks. IIV is reported as %CV and stored as the log-normal variance
+`omega^2 = log(CV^2 + 1)`. The additive residual terms were fixed by the
+authors.
+
+| Model element | Value | Source |
+|---|---|---|
+| `lka` (Ka) | 0.051 1/min | Table 2 row Ka (RSE 19%) |
+| `lfdepot` (F, inhalation) | 0.48 | Table 2 row F (RSE 16%) |
+| `lcl` (CL) | 0.092 L/min/kg^0.75 | Table 2 row CL (RSE 6.9%) |
+| `lvc` (V) | 1.5 L/kg^0.75 | Table 2 row V (RSE 16%) |
+| `lvp` (VP1) | 4.4 L/kg^0.75 | Table 2 row VP1 (RSE 5.8%) |
+| `lq` (Q1) | 0.030 L/min/kg^0.75 | Table 2 row Q1 (RSE 16%) |
+| `lvp2` (VP2) | 3.3 L/kg^0.75 | Table 2 row VP2 (RSE 4.5%) |
+| `lq2` (Q2) | 0.21 L/min/kg^0.75 | Table 2 row Q2 (RSE 18%) |
+| `fm` (fMET, i.v.) | 0.24 | Table 2 row fMET (RSE 24%) |
+| `e_neb_fm` (fAPP) | -0.48 | Table 2 row fAPP (RSE 22%) |
+| `lktr` (ktr) | 0.15 1/min | Table 2 row ktr (RSE 20%) |
+| `lcl_npa` (CLM) | 0.18 L/min/kg^0.75 | Table 2 row CLM (RSE 19%) |
+| `lvp_npa` (VPM) | 8.2 L/kg^0.75 | Table 2 row VPM (RSE 27%) |
+| `lq_npa` (QM) | 0.024 L/min/kg^0.75 | Table 2 row QM (RSE 45%) |
+| allometric exponents | 0.75, fixed | Methods "Population TK modeling" |
+| IIV F, CL, V, Q1, Q2 | 64, 24, 60, 49, 69 %CV | Table 2 parent IIV rows (Q2 row labelled "V2"; see below) |
+| IIV fMET, ktr, QM | 43, 66, 126 %CV | Table 2 metabolite IIV rows |
+| `propSd`, `addSd` (parent) | 0.09; 0.010 fixed | Table 2 parent PRE / ARE rows |
+| `propSd_npa`, `addSd_npa` (NPA) | 0.18; 0.010 fixed | Table 2 metabolite PRE / ARE rows |
+| `VM = V` (NPA central volume) | -- | Results "PopTK model"; SI `VMi = Vi` |
+| `F_WGT = 379.5 / 367.5` | -- | SI "Parameter calculation" |
+| transit count: 1 i.v. / 2 pulmonary | -- | Results "PopTK model"; SI DADT(3) selector |
+
+# Inhalation absorption and effective bioavailability
+
+The pulmonary dose enters the lung `depot` and is absorbed first order at `ka`;
+the authors emptied the lung of its unabsorbed content at the end of the
+inhalation. The emptying is reproduced here by a compartment-reset record
+(`evid = 6`, `amt = 0`) placed at the inhalation duration, so the effective
+bioavailability is `F * (1 - exp(-ka * D))` rather than `F`. With `F = 0.48`,
+`ka = 0.051` 1/min and a 10-minute inhalation this is about 19%, matching the
+non-compartmental bioavailability the authors measured (17-21% in serum/blood).
+Individual inhalation durations were not reported; a 10-minute inhalation is
+used throughout (the value the authors used for the human predictions, and
+consistent with the dense 6-10 min sampling during nebulization).
+
+```{r inhalation-bioavailability}
+tv <- rxode2::zeroRe(ui)
+ka <- 0.051
+D <- 10
+dose_ug <- 200 * 52 # 200 ug/kg, 52 kg pig
+
+obs_grid <- function(tg) data.frame(time = tg, amt = 0, cmt = NA_character_, evid = 0L, dvid = 1L)
+ev_inh <- rbind(
+  data.frame(time = 0, amt = dose_ug, cmt = "depot", evid = 1L, dvid = NA_integer_),
+  data.frame(time = D, amt = 0, cmt = "depot", evid = 6L, dvid = NA_integer_),
+  obs_grid(seq(0, 360, by = 0.5))
+)
+ev_inh$ROUTE_IV <- 0L
+ev_inh$WT <- 52
+sim_inh <- as.data.frame(rxode2::rxSolve(tv, ev_inh, returnType = "data.frame"))
+
+# Absorbed amount = F*dose integrated flux into central over [0, D], read off
+# the depot: the lung holds F*dose*exp(-ka*t) until it is emptied at D.
+depot_at_D <- sim_inh$depot[which.min(abs(sim_inh$time - D))]
+absorbed_fraction <- 0.48 * (1 - exp(-ka * D))
+c(
+  effective_bioavailability = absorbed_fraction,
+  lung_emptied_at_D = depot_at_D # ~0 after the reset
+)
+stopifnot(
+  # The lung is emptied: essentially nothing remains just after D.
+  depot_at_D < 1e-6 * dose_ug,
+  # Effective bioavailability sits in the 17-21% NCA range.
+  absorbed_fraction > 0.15 & absorbed_fraction < 0.22
+)
+```
+
+# Typical-value replication of Figure 2 (serum profiles)
+
+Figure 2 shows the mean serum concentration-time profiles. The typical-value
+(no IIV, no residual) prediction is compared with the text's reported peak and
+late-time concentrations for the serum arms.
+
+```{r fig2-typical}
+tgrid <- sort(unique(c(seq(0, 20, by = 0.25), seq(21, 360, by = 1))))
+
+sim_route <- function(route_iv, wt) {
+  dose <- 200 * wt
+  if (route_iv == 1L) {
+    doses <- data.frame(time = 0, amt = dose, cmt = "central", evid = 1L, dvid = NA_integer_)
+  } else {
+    doses <- rbind(
+      data.frame(time = 0, amt = dose, cmt = "depot", evid = 1L, dvid = NA_integer_),
+      data.frame(time = D, amt = 0, cmt = "depot", evid = 6L, dvid = NA_integer_)
+    )
+  }
+  ev <- rbind(doses, obs_grid(tgrid))
+  ev$ROUTE_IV <- route_iv
+  ev$WT <- wt
+  as.data.frame(rxode2::rxSolve(tv, ev, returnType = "data.frame")) |>
+    dplyr::mutate(route = ifelse(route_iv == 1L, "Intravenous", "Inhalation"))
+}
+
+sim_tv <- dplyr::bind_rows(sim_route(1L, 51), sim_route(0L, 52))
+
+sim_tv_long <- sim_tv |>
+  tidyr::pivot_longer(c(Cc, Cc_npa), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(
+    analyte = factor(analyte, c("Cc", "Cc_npa"), c("cumyl-5F-P7AICA", "NPA")),
+    time_h = time / 60
+  )
+
+# Reported mean values (Walle 2025 Results "Concentration-time profiles" and
+# Table 1), serum.
+observed_pts <- tibble::tribble(
+  ~route, ~analyte, ~time_h, ~conc, ~label,
+  "Intravenous", "cumyl-5F-P7AICA", 1 / 60, 260, "Cmax",
+  "Intravenous", "cumyl-5F-P7AICA", 1.0, 25, "C60min",
+  "Intravenous", "cumyl-5F-P7AICA", 6.0, 2.0, "Clast",
+  "Intravenous", "NPA", 20 / 60, 7.9, "Cmax",
+  "Intravenous", "NPA", 6.0, 0.32, "Clast",
+  "Inhalation", "cumyl-5F-P7AICA", 10 / 60, 28, "Cmax",
+  "Inhalation", "cumyl-5F-P7AICA", 1.0, 5.8, "C60min",
+  "Inhalation", "cumyl-5F-P7AICA", 6.0, 0.5, "Clast",
+  "Inhalation", "NPA", 40 / 60, 0.83, "Cmax",
+  "Inhalation", "NPA", 6.0, 0.06, "Clast"
+)
+```
+
+```{r fig2-plot, fig.width = 8, fig.height = 5}
+ggplot(sim_tv_long, aes(time_h, conc)) +
+  geom_line(aes(colour = analyte)) +
+  geom_point(data = observed_pts, aes(colour = analyte), size = 2) +
+  facet_wrap(~route, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c("cumyl-5F-P7AICA" = "#2166AC", "NPA" = "#D6604D")) +
+  labs(
+    x = "Time (hours)", y = "Serum concentration (ng/mL)", colour = "Analyte",
+    title = "Typical-value profiles vs. reported means (points); replicates Figure 2 serum panels"
+  ) +
+  theme_bw()
+```
+
+```{r fig2-assert}
+# Compare the typical-value prediction with each reported mean (a typical value
+# approximates the median, so a 30% band around the arithmetic means is
+# appropriate; a mis-transcribed dose, clearance or fMET would miss by far
+# more). The NPA Cmax uses the peak of the simulated NPA curve.
+check_pt <- function(route, an, th, target) {
+  s <- sim_tv_long[sim_tv_long$route == route & sim_tv_long$analyte == an, ]
+  val <- s$conc[which.min(abs(s$time_h - th))]
+  val / target
+}
+ratios <- c(
+  check_pt("Intravenous", "cumyl-5F-P7AICA", 1 / 60, 260),
+  check_pt("Intravenous", "cumyl-5F-P7AICA", 6.0, 2.0),
+  check_pt("Inhalation", "cumyl-5F-P7AICA", 10 / 60, 28),
+  check_pt("Inhalation", "cumyl-5F-P7AICA", 6.0, 0.5)
+)
+npa_iv_peak <- max(sim_tv$Cc_npa[sim_tv$route == "Intravenous"]) / 7.9
+npa_inh_peak <- max(sim_tv$Cc_npa[sim_tv$route == "Inhalation"]) / 0.83
+stopifnot(
+  all(ratios > 0.7 & ratios < 1.4),
+  npa_iv_peak > 0.7 & npa_iv_peak < 1.4,
+  npa_inh_peak > 0.7 & npa_inh_peak < 1.4,
+  # The metabolite fraction is higher after i.v. than after inhalation (the
+  # direction of the fAPP effect): the i.v. NPA peak far exceeds the pulmonary
+  # one.
+  max(sim_tv$Cc_npa[sim_tv$route == "Intravenous"]) >
+    10 * max(sim_tv$Cc_npa[sim_tv$route == "Inhalation"])
+)
+```
+
+# Stochastic cohort
+
+A cohort of 150 pigs per route (body weights sampled over the study's 44-64 kg
+range) is simulated with the full IIV and residual error, and the simulation
+median and 90% prediction interval are overlaid with the reported means.
+
+```{r cohort}
+rxode2::rxSetSeed(20250204)
+n_per_arm <- 150
+
+make_cohort <- function(route_iv, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  wt <- runif(n_per_arm, 44, 64)
+  dose <- 200 * wt
+  if (route_iv == 1L) {
+    doses <- data.frame(id = ids, time = 0, amt = dose, cmt = "central", evid = 1L, dvid = NA_integer_)
+  } else {
+    doses <- rbind(
+      data.frame(id = ids, time = 0, amt = dose, cmt = "depot", evid = 1L, dvid = NA_integer_),
+      data.frame(id = ids, time = D, amt = 0, cmt = "depot", evid = 6L, dvid = NA_integer_)
+    )
+  }
+  obs <- tidyr::expand_grid(id = ids, time = tgrid) |>
+    dplyr::mutate(amt = 0, cmt = NA_character_, evid = 0L, dvid = 1L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::left_join(data.frame(id = ids, WT = wt), by = "id") |>
+    dplyr::mutate(ROUTE_IV = route_iv) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(make_cohort(1L, 0L), make_cohort(0L, n_per_arm))
+
+sim_cohort <- rxode2::rxSolve(ui, events, keep = c("ROUTE_IV", "WT"), returnType = "data.frame") |>
+  as.data.frame() |>
+  dplyr::mutate(route = ifelse(ROUTE_IV == 1, "Intravenous", "Inhalation"))
+
+bands <- sim_cohort |>
+  tidyr::pivot_longer(c(Cc, Cc_npa), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = factor(analyte, c("Cc", "Cc_npa"), c("cumyl-5F-P7AICA", "NPA"))) |>
+  dplyr::group_by(route, analyte, time) |>
+  dplyr::summarise(
+    lo = quantile(conc, 0.05), med = median(conc), hi = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(time_h = time / 60)
+```
+
+```{r cohort-plot, fig.width = 8, fig.height = 5}
+ggplot(bands, aes(time_h)) +
+  geom_ribbon(aes(ymin = pmax(lo, 1e-4), ymax = hi, fill = analyte), alpha = 0.3) +
+  geom_line(aes(y = med, colour = analyte)) +
+  geom_point(data = observed_pts, aes(time_h, conc, colour = analyte), size = 2) +
+  facet_wrap(~route, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c("cumyl-5F-P7AICA" = "#2166AC", "NPA" = "#D6604D")) +
+  scale_fill_manual(values = c("cumyl-5F-P7AICA" = "#2166AC", "NPA" = "#D6604D")) +
+  labs(
+    x = "Time (hours)", y = "Serum concentration (ng/mL)",
+    colour = "Analyte", fill = "Analyte",
+    title = "Simulated median and 90% PI with reported means (points)"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation against Table 1
+
+Non-compartmental parameters are computed from the simulated cohort with PKNCA
+(time converted to hours so AUC, half-life and Tmax match the paper's units)
+and compared with the serum NCA of Table 1, grouped by analyte and route.
+
+```{r pknca}
+# PKNCA treats a column literally named `route` as the route-of-administration
+# attribute, so the grouping variable is named `treatment` here (= the dosing
+# route).
+dose_df <- events |>
+  dplyr::filter(evid == 1, cmt %in% c("central", "depot")) |>
+  dplyr::transmute(
+    id, time = 0, amt = 200 * WT,
+    treatment = ifelse(ROUTE_IV == 1, "Intravenous", "Inhalation")
+  )
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "ug")
+
+intervals <- data.frame(
+  start = 0, end = 6,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+
+# Restrict the NCA to the study's own serum sampling times so the comparison is
+# like-for-like with the paper's non-compartmental analysis (an intravenous
+# bolus has no 0-minute sample; the first is at 1 min).
+samp_min <- c(1, 2, 5, 10, 15, 30, 45, 60, 90, 120, 180, 240, 300, 360)
+
+run_nca <- function(col, analyte) {
+  conc <- sim_cohort |>
+    dplyr::filter(round(time) %in% samp_min) |>
+    dplyr::mutate(Cc = .data[[col]], time = time / 60, treatment = route) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, treatment)
+  conc <- dplyr::bind_rows(
+    conc,
+    conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result) |> dplyr::mutate(analyte = analyte)
+}
+
+nca_all <- dplyr::bind_rows(
+  run_nca("Cc", "cumyl-5F-P7AICA"),
+  run_nca("Cc_npa", "NPA")
+)
+```
+
+```{r nca-compare}
+# Walle 2025 Table 1, serum (mean).
+published <- tibble::tribble(
+  ~analyte, ~treatment, ~cmax, ~tmax, ~auclast, ~half.life,
+  "cumyl-5F-P7AICA", "Intravenous", 242, 0.02, 99, 1.9,
+  "cumyl-5F-P7AICA", "Inhalation", 26, 0.17, 22, 1.7,
+  "NPA", "Intravenous", 7.9, 0.25, 10, 1.4,
+  "NPA", "Inhalation", 0.83, 0.84, 1.3, 1.7
+)
+
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_all,
+  reference = published,
+  by = c("analyte", "treatment"),
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 25
+)
+knitr::kable(
+  nca_cmp,
+  caption = "Simulated (PKNCA, cohort median) vs. Walle 2025 Table 1 serum NCA. * differs from reference by >25%."
+)
+attr(nca_cmp, "footnote")
+```
+
+```{r nca-assert}
+nca_summary <- nca_all |>
+  dplyr::group_by(analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = sim) |>
+  dplyr::inner_join(published, by = c("analyte", "treatment"), suffix = c("_sim", "_ref"))
+
+parent <- nca_summary[nca_summary$analyte == "cumyl-5F-P7AICA", ]
+npa <- nca_summary[nca_summary$analyte == "NPA", ]
+stopifnot(
+  # Structural checks: the parent AUClast (clearance and effective
+  # bioavailability) and Cmax are reproduced within ~30% for both routes. A
+  # mis-transcribed CL, dose, bioavailability or allometric exponent would miss
+  # by far more.
+  all(abs(parent$auclast_sim / parent$auclast_ref - 1) < 0.30),
+  all(abs(parent$cmax_sim / parent$cmax_ref - 1) < 0.30),
+  # Intravenous NPA exposure (fraction metabolised x clearance) within ~30%.
+  abs(npa$auclast_sim[npa$treatment == "Intravenous"] /
+    npa$auclast_ref[npa$treatment == "Intravenous"] - 1) < 0.30,
+  # The metabolite appears later after inhalation than after i.v. dosing (the
+  # second transit compartment), the structural signature of the route switch.
+  npa$tmax_sim[npa$treatment == "Inhalation"] >
+    npa$tmax_sim[npa$treatment == "Intravenous"]
+)
+```
+
+The parent Cmax and AUClast reproduce Table 1 within about 15-20% for both
+routes, the intravenous NPA exposure within about 15%, and the metabolite Tmax
+ordering (later after inhalation than after intravenous dosing, reflecting the
+second transit compartment) is preserved. Two kinds of starred rows appear and
+neither reflects a parameter discrepancy:
+
+- **Half-life.** Every simulated half-life runs longer than the paper's (about
+  2.1-2.3 h vs. 1.4-1.9 h). The non-compartmental half-life is estimated from
+  the terminal log-linear phase; the dense simulated tail resolves the true
+  terminal "gamma" phase (the authors reported t1/2-gamma = 146 min = 2.4 h),
+  whereas the sparse six/ten-animal observed tails give a shorter apparent
+  half-life. This is a window-selection difference, not a model error.
+- **NPA after inhalation.** The simulated NPA inhalation Cmax and AUClast sit
+  about 30% below Table 1. Pulmonary NPA is the smallest signal in the study
+  (Cmax ~0.8 ng/mL, near the 0.1 ng/mL LLOQ) and carries the model's largest
+  IIV (QM 126% CV), so the simulated median falls below the reported mean of
+  ten animals. The intravenous NPA, the dominant metabolite exposure, is
+  reproduced.
+
+No parameter was adjusted.
+
+# Human exposure prediction (Figure 4)
+
+The final pig model was upscaled to a 70 kg human by the `WT^0.75` allometric
+relation. Figure 4 predicts serum profiles after 0.5, 2 and 14 mg
+(= 200 ug/kg x 70 kg) single doses and a 2 mg every-60-minutes multiple-dose
+regimen, for both routes, with a fixed 10-minute inhalation.
+
+```{r fig4-sim}
+rxode2::rxSetSeed(20250205)
+n_human <- 150
+grid_h <- sort(unique(c(seq(0, 20, by = 0.25), seq(21, 360, by = 1))))
+
+make_human <- function(route_iv, dose_mg, multiple, id_offset) {
+  ids <- id_offset + seq_len(n_human)
+  dose_times <- if (multiple) seq(0, 300, by = 60) else 0
+  amt_ug <- dose_mg * 1000
+  if (route_iv == 1L) {
+    doses <- tidyr::expand_grid(id = ids, time = dose_times) |>
+      dplyr::mutate(amt = amt_ug, cmt = "central", evid = 1L, dvid = NA_integer_)
+  } else {
+    bolus <- tidyr::expand_grid(id = ids, time = dose_times) |>
+      dplyr::mutate(amt = amt_ug, cmt = "depot", evid = 1L, dvid = NA_integer_)
+    empty <- tidyr::expand_grid(id = ids, time = dose_times + D) |>
+      dplyr::mutate(amt = 0, cmt = "depot", evid = 6L, dvid = NA_integer_)
+    doses <- dplyr::bind_rows(bolus, empty)
+  }
+  obs <- tidyr::expand_grid(id = ids, time = grid_h) |>
+    dplyr::mutate(amt = 0, cmt = NA_character_, evid = 0L, dvid = 1L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(ROUTE_IV = route_iv, WT = 70) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+scenarios <- tibble::tribble(
+  ~scenario, ~route_iv, ~dose_mg, ~multiple,
+  "0.5 mg single", 1L, 0.5, FALSE,
+  "2 mg single", 1L, 2, FALSE,
+  "14 mg single", 1L, 14, FALSE,
+  "2 mg q60min", 1L, 2, TRUE,
+  "0.5 mg single", 0L, 0.5, FALSE,
+  "2 mg single", 0L, 2, FALSE,
+  "14 mg single", 0L, 14, FALSE,
+  "2 mg q60min", 0L, 2, TRUE
+)
+
+ev_human <- dplyr::bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  s <- scenarios[i, ]
+  make_human(s$route_iv, s$dose_mg, s$multiple, i * 1000L) |>
+    dplyr::mutate(scenario = s$scenario, route = ifelse(s$route_iv == 1, "i.v.", "Inhalation"))
+}))
+
+sim_human <- rxode2::rxSolve(
+  ui, ev_human,
+  keep = c("ROUTE_IV", "scenario", "route"), returnType = "data.frame"
+) |>
+  as.data.frame()
+
+bands_h <- sim_human |>
+  tidyr::pivot_longer(c(Cc, Cc_npa), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = factor(analyte, c("Cc", "Cc_npa"), c("Cumyl-5F-P7AICA", "NPA"))) |>
+  dplyr::group_by(scenario, route, analyte, time) |>
+  dplyr::summarise(
+    lo = quantile(conc, 0.05), med = median(conc), hi = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    time_h = time / 60,
+    scenario = factor(scenario, c("0.5 mg single", "2 mg single", "14 mg single", "2 mg q60min"))
+  )
+```
+
+```{r fig4-plot, fig.width = 9, fig.height = 6}
+ggplot(bands_h, aes(time_h)) +
+  geom_ribbon(aes(ymin = pmax(lo, 1e-4), ymax = hi, fill = analyte), alpha = 0.3) +
+  geom_line(aes(y = med, colour = analyte)) +
+  facet_grid(route ~ scenario, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c("Cumyl-5F-P7AICA" = "#2166AC", "NPA" = "#D6604D")) +
+  scale_fill_manual(values = c("Cumyl-5F-P7AICA" = "#2166AC", "NPA" = "#D6604D")) +
+  labs(
+    x = "Time (hours)", y = "Serum concentration (ng/mL)",
+    colour = "Analyte", fill = "Analyte",
+    title = "Predicted human serum profiles; replicates Figure 4 of Walle 2025"
+  ) +
+  theme_bw()
+```
+
+```{r fig4-assert}
+peak_14_iv <- bands_h |>
+  dplyr::filter(scenario == "14 mg single", route == "i.v.", analyte == "Cumyl-5F-P7AICA") |>
+  dplyr::summarise(p = max(med)) |>
+  dplyr::pull(p)
+peak_2_iv <- bands_h |>
+  dplyr::filter(scenario == "2 mg single", route == "i.v.", analyte == "Cumyl-5F-P7AICA") |>
+  dplyr::summarise(p = max(med)) |>
+  dplyr::pull(p)
+peak_2_inh <- bands_h |>
+  dplyr::filter(scenario == "2 mg single", route == "Inhalation", analyte == "Cumyl-5F-P7AICA") |>
+  dplyr::summarise(p = max(med)) |>
+  dplyr::pull(p)
+stopifnot(
+  # Dose-proportional single-dose peaks (14 mg is 7x the 2 mg dose). The model
+  # is linear, so the ratio is 7 up to the sampling noise of the independent
+  # per-scenario cohorts.
+  abs(peak_14_iv / peak_2_iv / 7 - 1) < 0.15,
+  # Inhalation delivers far less than the i.v. bolus at the same nominal dose.
+  peak_2_inh < 0.5 * peak_2_iv,
+  all(is.finite(bands_h$med))
+)
+```
+
+The dose-proportional single-dose peaks, the much lower and delayed inhalation
+exposure, and the accumulation over the 2 mg every-60-minutes regimen all match
+Figure 4.
+
+# Assumptions and deviations
+
+- **Direction of the pulmonary fMET effect.** The SI's `DADT(7)` prints the
+  metabolite-formation factor as `fMET * (1 + AP * fAPP)` with `AP = 1` for
+  i.v., which would make the fraction metabolised *lower* after i.v. dosing.
+  This contradicts (a) the Table 2 label "Fractional change of fMET for
+  pulmonary application", (b) the Results text ("the fraction metabolised ...
+  revealed 24 vs. 12%" i.v. vs. inhalation) and (c) the Table 1 NCA, where the
+  metabolite-to-parent exposure ratio is higher after i.v. dosing. The model
+  therefore applies the fractional change to the pulmonary route,
+  `fmet <- fm * (1 + e_neb_fm * (1 - ROUTE_IV))`, giving 24% i.v. and 12%
+  pulmonary. The typical-value Figure 2 replication confirms this reading (the
+  i.v. NPA peak is an order of magnitude above the pulmonary one, as observed).
+- **Lung absorption typo.** The SI's `DADT(2)` prints the absorption term as
+  `ka*A(2)`, which is not mass-conserving (the lung is `A(1)`); it is
+  transcribed here as `ka*A(1)`, i.e. the lung `depot` feeds `central`.
+- **Lung emptying and inhalation duration.** The authors emptied the lung
+  absorption compartment at the end of the inhalation; this is reproduced with
+  a compartment-reset record at the inhalation duration, so the effective
+  bioavailability is `F * (1 - exp(-ka * D))` (about 19%), matching the 17-21%
+  the authors measured by NCA. Individual inhalation durations were not
+  reported; `D = 10` min is used throughout, the value the authors fixed for
+  the human predictions and consistent with the dense 6-10 min sampling during
+  nebulization. A regimen with a different inhalation duration should set the
+  reset record accordingly.
+- **IIV labelled "V2" in Table 2.** The parent IIV block lists a 69 %CV row
+  labelled "IIV V2", but the Results prose enumerates the IIV parameters as
+  "F, CL, fMET, ktr, V, Q1, Q2, QM" (and a separate 60 %CV "IIV V" row already
+  carries V). The 69 %CV is therefore placed on Q2 (`etalq2`), following the
+  prose; the table label appears to be a typo.
+- **NPA central volume fixed to the parent.** The fraction metabolised and the
+  NPA volume were not jointly identifiable, so the authors fixed the NPA
+  central volume to the parent central volume (`VM = V`); the model uses the
+  shared `vc` for the NPA central concentration, as in the SI.
+- **Allometric exponent on volumes.** The authors applied the 0.75 exponent to
+  *every* clearance and volume (Methods), including the distribution volumes,
+  rather than the more usual 1.0 on volumes; the model follows the paper and
+  scales all nine clearances and volumes by `WT^0.75` without reference-weight
+  normalisation (the parameters are reported per kg^0.75).
+- **Transit dead branch after i.v. dosing.** The SI carries both transit states
+  for both routes, but only `transit1` feeds NPA after i.v. dosing and only
+  `transit2` after pulmonary dosing. After i.v. dosing `transit2` therefore
+  receives mass it never passes on; this is the authors' own formulation and it
+  does not affect the observed NPA compartment.
+- **Fit matrix.** The population TK model was fit to serum; whole-blood profiles
+  are reported but not modelled, so this model predicts serum concentrations.
+- **Preclinical model with human projection.** The structural model and all
+  estimates come from the pig study; the human predictions are the authors'
+  allometric forward projection (70 kg), not a human fit.
+- **Errata.** No correction notice for this article is linked in Europe PMC as
+  of 2026-12-21.

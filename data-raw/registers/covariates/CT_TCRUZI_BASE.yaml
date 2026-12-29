@@ -1,0 +1,41 @@
+names:
+- CT_TCRUZI_BASE
+type: continuous
+scope: specific
+units: cycles
+description: 'Pre-treatment (screening visit) cycle threshold from quantitative real-time
+  PCR for *T. cruzi* satellite DNA in whole blood, reported as the mean of nine measurements
+  (three venous blood samples, each assayed in triplicate). Time-fixed per subject.
+  **The scale is inverse to parasite burden**: the cycle threshold counts the amplification
+  cycles needed to cross the detection threshold, so a HIGHER Ct means less starting
+  template, i.e. a LOWER circulating parasite density. Samples with no amplification
+  within the assay''s cycle budget are reported at the ceiling value (40 in Assmus
+  2025).'
+source_aliases:
+- alias: Ct
+  note: '`Ct` -- used in `Assmus_2025_benznidazole_qpcr.R` (Assmus 2025 Table 1 "Baseline
+    Ct"; Table 3 "Odds ratio, Ct value").'
+  from: bullet
+example_models: Assmus_2025_benznidazole_qpcr.R
+notes: 'Reference: used as a raw linear predictor on a logit scale. Reference values
+  observed: 37.7 cycles (Assmus 2025, BENDITA mITT median; range 30.2-40.0), used
+  to recover the exposure-response intercept from Assmus 2025 Fig 8. Because the Ct
+  scale is inverted relative to a parasite count, the sign of any coefficient on this
+  canonical reads opposite to the corresponding coefficient on a burden-scaled canonical:
+  a NEGATIVE `CT_TCRUZI_BASE` coefficient on an event logit means that patients with
+  a HIGHER parasite load (lower Ct) are more likely to experience the event. Always
+  state the direction explicitly in `covariateData[[CT_TCRUZI_BASE]]$notes`; it is
+  the single easiest sign error to make with this column. Do NOT convert a Ct into
+  a parasite density to reuse [[PARA]] or [[LNPC]] -- the conversion requires an assay-specific
+  standard curve that clinical papers rarely publish, and both of those canonicals
+  are Plasmodium-specific in any case. Ct values are only comparable within one assay
+  and one laboratory, so a model reusing this canonical must record the assay in its
+  notes (Assmus 2025 uses the validated *T. cruzi* satellite-DNA qPCR method of Duffy
+  2013, its reference 46). Specific scope: the only source is the BENDITA trial. Parallel
+  in spirit to [[TTP_MGIT_BASE]], the other inverse-scaled baseline pathogen-burden
+  canonical in this register (longer time-to-positivity likewise means a lower bacterial
+  load), and registered as a distinct pathogen-quantification method following the
+  convention set by [[SARS_VLOAD]] and [[HEV_VLOAD]]. Register a parallel canonical
+  for any future paper that uses a qPCR cycle threshold for a different pathogen.'
+gloss: canonical for baseline *Trypanosoma cruzi* qPCR cycle threshold
+section: Infectious disease

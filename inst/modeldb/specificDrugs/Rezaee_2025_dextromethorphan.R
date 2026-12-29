@@ -131,7 +131,7 @@ Rezaee_2025_dextromethorphan <- function() {
     label("Baseline cough count before any treatment, Baseline_cough; coughs (count)") # Table 3: Baseline_cough = 10.7 (RSE 3%)
     lscale_pbo <- log(4.5)
     label("Magnitude of the placebo cough reduction, scale; coughs (count)") # Table 3: scale = 4.5 (RSE 32%)
-    lkpbo <- log(0.2)
+    lkplacebo <- log(0.2)
     label("Rate constant of placebo cough suppression and return to baseline, K (1/h)") # Table 3: K = 0.2 h-1 (RSE 29%)
 
     # ---- PK-PD link: Table 3 and Methods equation 2 ---------------------
@@ -159,7 +159,7 @@ Rezaee_2025_dextromethorphan <- function() {
     etalk21_dxor ~ log(1 + 2.99^2) # Table 2: BSV k21(DOR) 299% CV
     etalrbase ~ log(1 + 0.14^2) # Table 3: BSV Baseline_cough 14% CV
     etalscale_pbo ~ log(1 + 1.15^2) # Table 3: BSV Scale 115% CV
-    etalkpbo ~ log(1 + 0.85^2) # Table 3: BSV K 85% CV
+    etalkplacebo ~ log(1 + 0.85^2) # Table 3: BSV K 85% CV
     etalke0 ~ log(1 + 1.76^2) # Table 3: BSV ke0(DEX) 176% CV
     etalke0_dxor ~ log(1 + 1.71^2) # Table 3: BSV ke0(DOR) 171% CV
     etalic50 ~ log(1 + 1074.25^2) # Table 3: BSV IC50 107,425% CV as printed
@@ -205,7 +205,7 @@ Rezaee_2025_dextromethorphan <- function() {
     # Individual PD parameters
     rbase <- exp(lrbase + etalrbase)
     scale_pbo <- exp(lscale_pbo + etalscale_pbo)
-    kpbo <- exp(lkpbo + etalkpbo)
+    kpbo <- exp(lkplacebo + etalkplacebo)
     ke0 <- exp(lke0 + etalke0)
     ke0_dxor <- exp(lke0_dxor + etalke0_dxor)
     ic50 <- exp(lic50 + etalic50)

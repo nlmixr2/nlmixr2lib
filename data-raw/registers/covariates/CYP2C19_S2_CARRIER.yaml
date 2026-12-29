@@ -1,0 +1,31 @@
+names:
+- CYP2C19_S2_CARRIER
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for carriage of the *CYP2C19*2 loss-of-function allele
+  (rs4244285, c.681G>A; creates a cryptic splice site that abolishes CYP2C19 enzyme
+  activity). 1 = subject carries at least one *2 allele (heterozygous *1/*2 or homozygous
+  *2/*2); 0 = no *2 allele. Time-fixed per subject (germline genotype). Het and hom
+  carriers are pooled in studies where the *2/*2 (poor metabolizer) frequency is too
+  low for a separate phenotype layer; future extractions that distinguish heterozygous-intermediate-metabolizer
+  from homozygous-poor-metabolizer effects should register paired `CYP2C19_S2_HET`
+  / `CYP2C19_S2_HOM` indicators (or, where the source uses the per-allele count form,
+  a `CYP2C19_S2_COUNT` column following the `CYP2C9_S2_COUNT` precedent).
+reference_category: 0 (no *2 allele -- *1/*1, *1/*17, or *17/*17).
+example_models:
+- Danielak_2017_clopidogrel.R
+- Yin_2021_mitotane.R
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: CYP2C19*2 is the dominant *loss-of-function* CYP2C19 allele in clopidogrel
+  pharmacogenetics; it reduces clopidogrel's metabolic activation to the antiplatelet-active
+  H4 thiol and is associated with elevated rates of stent thrombosis and major adverse
+  cardiovascular events on clopidogrel therapy (FDA boxed warning, 2010). The paired
+  *17 ultra-rapid-metabolizer allele (rs12248560) is typically registered separately
+  when present (a `CYP2C19_S17_CARRIER` indicator following the same pattern). The
+  continuous-individual-activity-score consolidation TODO logged on `CYP2D6` line
+  3321 also applies prospectively to CYP2C19, but the binary carrier indicator remains
+  the standard discrete encoding used by most published clopidogrel popPK / PD models.
+gloss: canonical for CYP2C19*2 loss-of-function allele carrier indicator
+section: Pharmacogenomic SNPs

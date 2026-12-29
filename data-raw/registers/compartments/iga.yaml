@@ -1,0 +1,18 @@
+names:
+- iga
+role: Investigator's Global Assessment (IGA) of atopic dermatitis, a 5-point ordinal
+  score (0 clear, 1 almost clear, 2 mild, 3 moderate, 4 severe), as an ordinal endpoint
+  `iga ~ c(p0, p1, p2, p3)`. rxode2 numbers the categories 1-5, so simulated category
+  k is IGA k - 1.
+source_aliases:
+- alias: IGA
+  note: '`IGA` -- Briggs 2023 notation.'
+  from: header
+example_models:
+- Briggs_2023_dupilumab_iga.R
+- Mohamed_2021_upadacitinib_iga01.R
+notes: The atopic-dermatitis instrument; distinct from the psoriasis static Physician
+  Global Assessment (`prob_spga01`). The baseline IGA used as a covariate is `IGA_MOD`
+  (per subject) or `IGA_MOD_PCT` (per trial arm), not this output.
+gloss: canonical Investigator's Global Assessment ordinal output
+section: Atopic dermatitis scores (EASI, IGA)

@@ -1,0 +1,31 @@
+names:
+- P16INK4A_TCELL
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Relative expression of p16INK4a, the CDKN2A-encoded tumour-suppressor
+  transcript, in CD3+ T cells isolated from peripheral whole blood, quantified by
+  TaqMan qRT-PCR. p16INK4a expression in peripheral blood T cells rises with chronologic
+  age and is used as a biomarker of cellular senescence (biologic age). Stored on
+  the LINEAR relative-expression scale, like every entry in this section. Units: relative
+  expression, linear scale. Dimensionless. Document the reference gene / calibrator
+  of the qPCR assay in `covariateData[[P16INK4A_TCELL]]$notes`, because a different
+  normaliser changes the scale.'
+source_aliases:
+- alias: LTSI
+  note: '`LTSI` -- Dumond 2017 control-stream column (both supplementary streams).
+    This is the log2-transformed value, so `P16INK4A_TCELL = 2^LTSI`; the streams
+    code a missing value as `LTSI = -99`, which they map to the median.'
+  from: bullet
+example_models:
+- Dumond_2017_tenofovir.R
+- Dumond_2017_emtricitabine.R
+notes: 'Reference: Dumond 2017 enters it as `exp(theta * (log2(P16INK4A_TCELL) - 2.04))`,
+  centred on the cohort median of the log2 value. Papers report this marker on the
+  log2 scale because the qPCR readout is a cycle-threshold difference; convert with
+  `2^value` on ingestion and take `log2()` inside `model()`. Expression measured in
+  a different cell population (total PBMC, CD8+ only) or a different gene of the senescence
+  panel needs its own `<ANALYTE>_<MATRIX>` entry.'
+gloss: canonical for p16INK4a (CDKN2A) mRNA relative expression in peripheral blood
+  CD3+ T cells
+section: MicroRNA / gene-expression biomarkers

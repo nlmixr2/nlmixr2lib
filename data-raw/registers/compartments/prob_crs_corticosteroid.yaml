@@ -1,0 +1,14 @@
+names:
+- prob_crs_corticosteroid
+role: Probability (0..1) that a patient develops cytokine release syndrome (CRS) that
+  is managed with corticosteroids, in a static landmark exposure-safety logistic model
+  of a single-infusion cell therapy. Defined by management, not by grade.
+example_models:
+- Connarn_2023_idecabtageneVicleucel_crs_corticosteroid.R
+- Wu_2025_idecabtageneVicleucel_crs_corticosteroid.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_corticosteroid.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. See `prob_crs_tocilizumab` for why a treatment-defined CRS event
+  is its own endpoint; the two overlap and are not competing outcomes.
+gloss: canonical cytokine-release-syndrome-requiring-corticosteroids probability output
+section: MBMA placebo / drug arm output compartments

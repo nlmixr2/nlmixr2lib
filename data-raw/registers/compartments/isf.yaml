@@ -1,0 +1,7 @@
+names:
+- isf
+role: Interstitial-fluid physiologic compartment used by mechanistic mAb / TMDD models
+  with multiple body-fluid distribution volumes.
+example_models: PerezRuixo_2025_posdinemab.R
+gloss: canonical interstitial-fluid compartment
+section: Semi-physiological organ states

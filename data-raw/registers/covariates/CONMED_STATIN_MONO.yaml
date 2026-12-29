@@ -1,0 +1,27 @@
+names:
+- CONMED_STATIN_MONO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is on a conmed_statin and no other lipid-lowering comedication
+  (conmed_statin monotherapy), 0 = not on conmed_statin monotherapy (either on no
+  lipid-lowering therapy or on a multi-drug lipid-lowering combination such as conmed_statin
+  + ezetimibe).
+reference_category: 0 (not on conmed_statin monotherapy).
+example_models:
+- Kuchimanchi_2018_evolocumab.R
+- Budha_2015_rg7652.R
+- Kuchimanchi_2018_evolocumab_ldlc.R
+notes: 'Scope: specific because both registered example models narrowly define the
+  statin covariate as monotherapy only -- Kuchimanchi 2018 ("patients on a conmed_statin
+  only and no other comedication"); Budha 2015 (atorvastatin 40 mg daily as the sole
+  concomitant lipid-lowering therapy in the Phase 1 statin cohorts). Mutually compatible
+  with `CONMED_EZE`: a subject on conmed_statin+ezetimibe has `CONMED_STATIN_MONO
+  = 0` and `CONMED_EZE = 1`; a subject on conmed_statin alone has `CONMED_STATIN_MONO
+  = 1` and `CONMED_EZE = 0`; a subject on no lipid-lowering therapy has both 0. Per-model
+  temporal grain (time-fixed per subject vs time-varying within subject) is documented
+  in `covariateData[[CONMED_STATIN_MONO]]$notes` per model. Future popPK/PD models
+  that adopt a broader "any conmed_statin" definition should register a separate `CONMED_STATIN`
+  or `CONMED_STATIN` canonical rather than reusing this name.'
+gloss: canonical for concomitant statin-monotherapy indicator
+section: Concomitant / prior medication

@@ -1,0 +1,31 @@
+names:
+- SNP_AADAC_RS1803155_HOM
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary genotype indicator for the *AADAC* (arylacetamide deacetylase)
+  G>A polymorphism rs1803155: 1 = subject carries two variant A alleles (A/A); 0 =
+  otherwise (the union of the G/A heterozygote and the G/G wild-type homozygote).
+  Time-fixed per subject (germline genotype). AADAC is the microsomal serine esterase
+  that deacetylates arylacetamide-containing drugs; for the rifamycins it catalyses
+  the conversion of rifapentine to 25-desacetyl rifapentine and of rifampicin to 25-desacetyl
+  rifampicin, so the variant is screened as a determinant of rifamycin clearance.'
+reference_category: 0 (G/A heterozygote or G/G wild-type homozygote, pooled).
+example_models: Francis_2019_rifapentine.R
+notes: 'The reference category pools G/A with G/G rather than contrasting each against
+  wild type, and that pooling is a finding of the source rather than a modelling convenience:
+  Francis 2019 Results state that the three genotypes were first estimated as separate
+  groups, that the GG and GA effects came out similar and neither was statistically
+  significant, and that only 3 of 162 genotyped patients were G/G, so no meaningful
+  separate G/G estimate was obtainable. A future extraction with enough G/G subjects
+  to separate the strata should register a paired `SNP_AADAC_RS1803155_HET` on the
+  usual `_HET` / `_HOM` pattern rather than redefining this column''s reference category.
+  Note also that the variant allele is the *major* allele in this population -- frequency
+  0.82 in the South African cohort, with 65.4 percent A/A -- against 0.50 to 0.64
+  reported in European American, African American, Korean and Japanese populations,
+  so the "variant = 1" orientation does not mean "minority = 1" here. Sloan et al.
+  found no comparable AADAC effect on rifampicin pharmacokinetics in Malawian patients;
+  the source attributes the contrast to differing variant-genotype prevalence between
+  African ethnic groups.'
+gloss: canonical for AADAC rs1803155 homozygous-variant (AA) indicator
+section: Pharmacogenomic SNPs

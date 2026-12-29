@@ -1,0 +1,20 @@
+names:
+- SNP_ABCB1_RS2032582_GT
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs2032582 single-nucleotide
+  polymorphism (c.2677G>T/A). 1 = the subject's reported genotype string is `GT`;
+  0 = otherwise. Time-fixed per subject. Member of the five-indicator `AT`-referenced
+  family described under `SNP_ABCB1_RS2032582_TG`.
+reference_category: 0 in combination with `SNP_ABCB1_RS2032582_TG`, `_GG`, `_TT` and
+  `_AG` all 0, i.e. the `AT` genotype group (`Z3 = 0` in Zhang 2018).
+example_models: Zhang_2018_sunitinib.R
+notes: '**Not interchangeable with `SNP_ABCB1_RS2032582_TG`**, despite denoting the
+  same unordered heterozygous genotype -- Zhang 2018 fitted the two strings as separate
+  strata with coefficients an order of magnitude apart (0.0456 here versus 0.314 for
+  TG). Reproducing the source''s allele ordering is the only way to apply its published
+  equation; see `SNP_ABCB1_RS2032582_TG` Notes. Always used together with the other
+  four members of the family.'
+gloss: canonical for ABCB1 rs2032582 GT genotype indicator
+section: Pharmacogenomic SNPs

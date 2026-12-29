@@ -1,0 +1,7 @@
+names:
+- cl_ss
+type: bare-pk
+role: Bare counterpart of `lcl_ss`. Steady-state component of a time-varying clearance
+  decomposition.
+gloss: canonical bare steady-state clearance arm
+section: Bare structural PK parameters

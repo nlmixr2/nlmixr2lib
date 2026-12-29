@@ -1,0 +1,26 @@
+names:
+- MIX_SECOND_LINE
+type: binary
+scope: specific
+units: (binary)
+description: 'Per-subject latent mixture-model class indicator from the Krishnan 2021
+  docetaxel multistate model. 1 = subject belongs to the subpopulation that starts
+  second-line treatment after disease progression (progression -> second line hazard
+  0.171/week, about 6 weeks after progression); 0 = subject belongs to the subpopulation
+  that does not (hazard fixed to 0.001/week). Not a measured covariate: the class
+  index of a NONMEM `$MIX` block. Time-fixed per subject.'
+reference_category: 0 (no second-line treatment).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` -- Krishnan 2021 Supplementary S3 control stream (`MIXNUM = 1` receives
+    second-line treatment); `MIX_SECOND_LINE = as.integer(MIXNUM == 1)`.'
+  from: header
+example_models: Krishnan_2021_docetaxel_multistate.R
+notes: The membership probability depends on age, `logit(p) = logit(0.445) - 0.0512
+  * (AGE - 54)`, which rxode2 `mix()` cannot carry, so the class is a data column.
+  The model returns the probability as `prob_mix_second_line`; for population simulation
+  draw `MIX_SECOND_LINE ~ Bernoulli(prob_mix_second_line)` per subject, or average
+  the two classes with those weights.
+gloss: 'canonical for binary mixture-model class indicator: progressor subpopulation
+  that goes on to second-line treatment'
+section: Occasion / period (IOV)

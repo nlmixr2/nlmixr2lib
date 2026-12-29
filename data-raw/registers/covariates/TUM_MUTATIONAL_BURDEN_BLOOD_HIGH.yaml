@@ -1,0 +1,18 @@
+names:
+- TUM_MUTATIONAL_BURDEN_BLOOD_HIGH
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: 1 = the subject's blood (plasma ctDNA) tumour mutational burden is at
+  or above the threshold defined by the source analysis, 0 = below it. Time-fixed
+  baseline value. A categorical counterpart to a continuous blood-TMB measurement,
+  for analyses that dichotomise TMB at a cohort percentile or clinical cut-off.
+reference_category: 0 (blood TMB below the threshold).
+example_models: MilenkovicGrisic_2024_bintrafuspAlfa_btc.R
+notes: The threshold is analysis-specific and must be recorded in each model's `covariateData[[TUM_MUTATIONAL_BURDEN_BLOOD_HIGH]]$notes`.
+  Distinct from tissue TMB (measured on a tumour biopsy), which should take a separate
+  `TMB_TISSUE_*` entry, and from `TUM_BURDEN_HIGH`, which is a clinical tumour-burden
+  (disease-extent) indicator, not a mutation count.
+gloss: canonical for high blood tumour-mutational-burden indicator
+section: Oncology

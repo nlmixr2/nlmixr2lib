@@ -1,0 +1,25 @@
+names:
+- TRT_EPHEDRINE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the subject received ephedrine,
+  0 = the subject did not. Unlike the `NAPROXEN` / `TRAMADOL` / `TAPENTADOL` MBMA
+  arm indicators, this is a property of an **individual patient** in a two-armed observational
+  study, not of a trial arm in a meta-analysis.'
+reference_category: 0. **The reference differs by model and must be documented per
+  model** -- in `Dings_2026_cafedrine_theodrenaline_ephedrine.R` the reference is
+  the cafedrine/theodrenaline arm (every subject received one drug or the other),
+  whereas in `Dings_2026_neonatal_acidosis.R` the reference is *untreated* and `TRT_CAFEDRINE_THEODRENALINE`
+  is carried as a separate indicator alongside it.
+example_models:
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Dings_2026_neonatal_acidosis.R
+notes: Specific scope (a per-drug arm indicator). The `TRT_` prefix distinguishes
+  a patient-level randomised / assigned treatment indicator from the bare-INN MBMA
+  arm indicators (`NAPROXEN`, `TRAMADOL`, `TAPENTADOL`) and from the `CONMED_<INN>`
+  concomitant-medication family; use `TRT_<INN>` when the drug is the study treatment
+  under investigation. Pairs with `TRT_CAFEDRINE_THEODRENALINE`; the two are mutually
+  exclusive per subject.
+gloss: canonical for ephedrine treatment-arm indicator
+section: Formulation / assay / study

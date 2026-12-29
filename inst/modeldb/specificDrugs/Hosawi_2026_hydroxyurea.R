@@ -87,7 +87,7 @@ Hosawi_2026_hydroxyurea <- function() {
     lq <- log(4.4); label("Apparent inter-compartmental clearance Q/F (L/h)") # Table 1 'Q (L/h)' = 4.4 (RSE 18.3%)
     lvp <- log(19.1); label("Apparent peripheral volume V2/F (L)") # Table 1 'V2 (L)' = 19.1 (RSE 19.8%)
     lq_milk <- log(2.3); label("Apparent plasma-milk inter-compartmental clearance (L/h)") # Table 1 'CL plasma-milk (L/h)' = 2.3 (RSE 17.8%)
-    lvmilk <- log(0.79); label("Apparent breast-milk compartment volume, VM (L)") # Table 1 'VM (L)' = 0.79 (RSE 6.80%)
+    lv_milk <- log(0.79); label("Apparent breast-milk compartment volume, VM (L)") # Table 1 'VM (L)' = 0.79 (RSE 6.80%)
 
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods 'Covariate analysis': theoretical exponent 0.75, standardized to 70 kg
     e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Methods 'Covariate analysis': theoretical exponent 1, standardized to 70 kg
@@ -99,7 +99,7 @@ Hosawi_2026_hydroxyurea <- function() {
     etalka ~ 0.832735 # Table 1 'IIVKA' = 114 CV%
     etaltlag ~ 0.174767 # Table 1 'IIVLAG time' = 43.7 CV%
     etalq_milk ~ 0.23688 # Table 1 'IIVCL plasma-milk' = 51.7 CV%
-    etalvmilk ~ 0.0524255 # Table 1 'IIVVM' = 23.2 CV%
+    etalv_milk ~ 0.0524255 # Table 1 'IIVVM' = 23.2 CV%
 
     propSd <- 0.15; label("Proportional residual SD, plasma (fraction)") # Table 1 'Prop.Err.(CV%)' = 15.0 (plasma)
     addSd_Cmilk <- 1.12; label("Additive residual SD, breast milk (mg/L)") # Table 1 'Add.Err. (ug/mL)' = 1.12 (milk)
@@ -116,11 +116,11 @@ Hosawi_2026_hydroxyurea <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     q_milk <- exp(lq_milk + etalq_milk)
-    vmilk <- exp(lvmilk + etalvmilk)
+    v_milk <- exp(lv_milk + etalv_milk)
 
     Cc <- central / vc
     Cp <- peripheral1 / vp
-    Cmilk <- milk / vmilk
+    Cmilk <- milk / v_milk
 
     # Figure 1: depot -> central (KA, lag, F); central <-> peripheral (Q);
     # central <-> breast milk (CL plasma-milk); elimination (CL) from central.

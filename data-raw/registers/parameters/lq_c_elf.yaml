@@ -1,0 +1,35 @@
+names:
+- lq_c_elf
+- lq_elf_c
+type: log-transformed-pk
+role: 'An asymmetric pair of clearances between the central compartment and the lung
+  epithelial-lining-fluid space (volume / time): `lq_c_elf` carries drug from `central`
+  into `elf` and `lq_elf_c` carries it back. Each is applied to the compartment the
+  drug leaves, so the micro-constants are `k_central_elf <- q_c_elf / vc` and `k_elf_central
+  <- q_elf_c / v_elf`. The ELF mass balance is `d/dt(elf) = q_c_elf * Cc - q_elf_c
+  * Celf`, so over a steady-state dosing interval the ELF:plasma AUC ratio is exactly
+  `q_c_elf / q_elf_c`, whatever `v_elf` is -- the source paper calls this the parametric
+  penetration ratio. The bare forms `q_c_elf` / `q_elf_c` are used inside `model()`.'
+source_aliases:
+- alias: Qce
+  note: '`Qce` / `Qec` -- Xiao 2016 Table 1 and Results equations (''clearance from
+    the central compartment to ELF, and clearance from ELF to the central compartment'').'
+  from: header
+- alias: Qec
+  note: '`Qce` / `Qec` -- Xiao 2016 Table 1 and Results equations (''clearance from
+    the central compartment to ELF, and clearance from ELF to the central compartment'').'
+  from: header
+example_models:
+- Xiao_2016_ceftolozane_healthy.R
+- Xiao_2016_tazobactam_healthy.R
+- Xiao_2016_ceftolozane_pneumonia.R
+- Xiao_2016_tazobactam_pneumonia.R
+notes: Distinct from `lq_elf`, which is ONE symmetric clearance shared by both directions;
+  use the pair only when the source estimates the two directions separately. Distinct
+  from the rate-constant pair `k_central_elf` / `k_elf_central`, which a model uses
+  when the source parameterises the exchange by rate constants rather than clearances.
+  Uses the `_<from>_<to>` token pattern of `lq_p1_p2` / `lq_p2_c` (`c` for `central`),
+  so each name is one-way; the two together make the exchange bidirectional. Auto-approved
+  as compartment-derived members of that pattern.
+gloss: canonical log-transformed one-way central-to-ELF and ELF-to-central clearances
+section: Paper-named mechanistic parameters

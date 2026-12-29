@@ -1,0 +1,687 @@
+---
+title: "Gentamicin in real-world obesity and renal dysfunction (Smit 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gentamicin in real-world obesity and renal dysfunction (Smit 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Smit_2020_gentamicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Smit_2020_gentamicin"))$description`
+* Article: [J Antimicrob Chemother 2020;75(11):3286-3292](https://doi.org/10.1093/jac/dkaa312) (open access, [PMC7566361](https://pmc.ncbi.nlm.nih.gov/articles/PMC7566361/))
+
+Smit et al. developed a two-compartment intravenous population pharmacokinetic
+model for gentamicin in real-world overweight and obese hospitalized adults
+(including ICU patients and patients with varying renal dysfunction) pooled with
+prospective rich-sampling data from morbidly obese and non-obese adults with
+normal renal function (the AMIGO trial, Smit 2019). Model development was
+performed in NONMEM v7.4.3 (Laplacian estimation with M3 handling of samples
+below the 0.4 mg/L LLOQ; ADVAN3) and externally validated in an independent
+hospital cohort. Based on the final model, the authors proposed a CKD-EPI-based
+dosing guideline (Table 3) for obese individuals (> 100 kg) across renal
+function strata, plus a 25% dose reduction to consider during ICU admission.
+
+# Population
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Smit_2020_gentamicin"))
+str(ui$population)
+```
+
+Table 1 of Smit 2020 reports baseline demographics for both datasets. The
+training dataset comprised 542 individuals (1187 serum concentrations; 194
+[16%] below the 0.4 mg/L LLOQ): 514 real-world hospitalized patients with BMI
+>= 25 kg/m^2 from St. Antonius Hospital (Nieuwegein/Utrecht, The Netherlands;
+therapeutic drug monitoring data, October 2017 to April 2019; renal replacement
+therapy excluded) pooled with 28 prospective participants from the AMIGO study (8
+non-obese, 20 morbidly obese, normal renal function). In the training dataset,
+median age was 69.5 years (range 19.0-94.0), 347/542 (64%) were male (36.0%
+female), 70/542 (13%) were admitted to the ICU during gentamicin therapy,
+median total body weight (TBW) was 90.0 kg (range 53.3-220.5), median BMI was
+29.3 kg/m^2 (range 18.2-65.1), median height was 175 cm (range 150-198), median
+indexed CKD-EPI was 63.1 mL/min/1.73 m^2 (range 5.1-141.7), and median
+de-indexed CKD-EPI was 77.3 mL/min (range 6.0-215.6). Median gentamicin dose was
+360 mg (IQR 280-440; 4.3 mg/kg, IQR 3.1-5.1).
+
+The external validation dataset from Spaarne Gasthuis (Haarlem, The Netherlands;
+January 2013 to December 2018) comprised 208 hospitalized individuals (321
+samples; 61 [19%] below the 0.5 mg/L LLOQ) with median age 70.8 years, 55%
+male, 35 (17%) ICU patients, median TBW 100 kg (range 68.6-180.4), median
+indexed CKD-EPI 70.7 mL/min/1.73 m^2 (range 5.3-130.0), and median de-indexed
+CKD-EPI 90.2 mL/min (range 7.1-180.4).
+
+# Source trace
+
+Every `ini()` value carries an in-file source-location comment in
+`inst/modeldb/specificDrugs/Smit_2020_gentamicin.R`. The table below collects
+all parameter values and structural equations for audit.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (TVCL at de-indexed CKD-EPI = 74 mL/min, non-ICU) | `log(3.53)` L/h | Table 2, final model (RSE 2.7%; bootstrap 3.54, 95% CI 3.29-3.79) |
+| `e_crcl_cl` (exponent on `CRCL/74`) | `fixed(1)` | Table 2 (`CL = TVCL * (CKD-EPI_di / 74) * F_IC`) and Methods (linear function by fixing exponent to 1) |
+| `e_dis_critill_cl` (`F_IC`, ICU scaling factor on CL) | `0.751` | Table 2 (RSE 5.7%; bootstrap 0.76, 95% CI 0.66-0.87); Results (24.9% CL reduction during ICU stay) |
+| `lvc` (TVV1 at TBW = 70 kg) | `log(16.6)` L | Table 2, final model (RSE 5.2%; bootstrap 16.4, 95% CI 14.5-18.4) |
+| `e_wt_vc` (exponent on `WT/70`) | `fixed(1)` | Table 2 (`V1 = TVV1 * (TBW / 70)`) and Results (estimated 0.91, fixed to 1, OFV +0.45, P > 0.05) |
+| `lq` (Q) | `log(1.48)` L/h | Table 2, final model (RSE 14.3%; bootstrap 1.72, 95% CI 0.30-3.13) |
+| `lvp` (V2) | `log(13.4)` L | Table 2, final model (RSE 7.6%; bootstrap 13.5, 95% CI 9.48-17.5) |
+| `etalcl` (IIV on CL) | `log(1 + 0.363^2)` (= 0.1238) | Table 2 (36.3%, RSE 6.2%, shrinkage 23%) and footnote c (`sqrt(exp(omega^2) - 1)`) |
+| `etalvc` (IIV on V1) | `log(1 + 0.324^2)` (= 0.0998) | Table 2 (32.4%, RSE 14.4%, shrinkage 55%) and footnote c |
+| Covariance `etalcl`-`etalvc` | `0.074` (r = 0.666) | Table 2 (bootstrap 0.084, 95% CI -0.043 to 0.21) |
+| `propSd` (proportional residual error) | `0.306` | Table 2 (RSE 4.0%) and footnotes d, e (shown as sigma; epsilon shrinkage 23%) |
+| `addSd` (additive residual error) | `0.253` mg/L | Table 2 (RSE 7.4%) and footnote e |
+| Two-compartment IV model (`central`, `peripheral1`) | -- | Methods (ADVAN3) and Results ("A two-compartment model best described the data") |
+| De-indexed CKD-EPI (`CKD-EPI_di = CKD-EPI * BSA / 1.73`) | -- | Methods, Table 2 footnote, Tables S1 and S2 (Mosteller `BSA = sqrt(TBW * HT / 3600)`) |
+| `Cc ~ add(addSd) + prop(propSd)` | -- | Methods and Table 2 (combined proportional and additive error) |
+
+# Typical-value verification
+
+Before simulating virtual cohorts, we verify that the packaged model with zeroed
+random effects (`zeroRe()`) reproduces the exact Table 2 covariate equations,
+the reported clearance slope (-0.48 L/h per 10 mL/min drop in de-indexed
+CKD-EPI), the 24.9% ICU clearance reduction, and the closed-form identity
+`AUC0-inf = Dose / CL`.
+
+```{r typical-check}
+mod <- readModelDb("Smit_2020_gentamicin")
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_grid <- tibble(
+  id = 1:4,
+  scenario = c(
+    "Reference (CKD-EPI_di 74, 70 kg, non-ICU)",
+    "CKD-EPI_di 64 (-10 mL/min), 70 kg, non-ICU",
+    "ICU (CKD-EPI_di 74, 70 kg, ICU)",
+    "Obese (CKD-EPI_di 120, 140 kg, non-ICU)"
+  ),
+  CRCL = c(74, 64, 74, 120),
+  WT = c(70, 70, 70, 140),
+  DIS_CRITILL = c(0, 0, 1, 0),
+  dose = c(420, 420, 420, 504)
+)
+
+t_typ <- sort(unique(c(0, seq(0.25, 4, by = 0.25), seq(6, 96, by = 2))))
+typ_events <- bind_rows(
+  typ_grid |>
+    transmute(id, scenario, CRCL, WT, DIS_CRITILL,
+              time = 0, amt = dose, dur = 0.5, evid = 1L, cmt = "central"),
+  typ_grid |>
+    select(id, scenario, CRCL, WT, DIS_CRITILL) |>
+    tidyr::crossing(time = t_typ) |>
+    mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(typ_events[, c("id", "time", "evid")])))
+
+muffle_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+
+typ_sim <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod_typ,
+    events = typ_events,
+    keep = c("scenario"),
+    rtol = 1e-10,
+    atol = 1e-12
+  ),
+  warning = muffle_no_omega
+) |>
+  as.data.frame()
+
+stopifnot(all(typ_sim$Cc >= -1e-6 * max(typ_sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+typ_summary <- typ_sim |>
+  group_by(id, scenario) |>
+  summarise(
+    CL = first(cl),
+    Vc = first(vc),
+    Cmax = max(Cc),
+    C24 = Cc[time == 24][1],
+    .groups = "drop"
+  ) |>
+  left_join(typ_grid |> select(id, dose), by = "id") |>
+  mutate(AUCinf_exact = dose / CL)
+
+# Exact parameter and covariate-equation checks
+stopifnot(
+  abs(typ_summary$CL[1] - 3.53) < 1e-10,
+  abs(typ_summary$Vc[1] - 16.6) < 1e-10,
+  abs((typ_summary$CL[1] - typ_summary$CL[2]) - 3.53 * 10 / 74) < 1e-10,
+  abs(typ_summary$CL[3] / typ_summary$CL[1] - 0.751) < 1e-10,
+  abs(typ_summary$Vc[4] / typ_summary$Vc[1] - 2.0) < 1e-10
+)
+
+typ_summary |>
+  select(scenario, dose, CL, Vc, Cmax, C24, AUCinf_exact) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Dose (mg)" = dose,
+    "CL (L/h)" = CL,
+    "Vc (L)" = Vc,
+    "Cmax (mg/L)" = Cmax,
+    "C24h (mg/L)" = C24,
+    "Dose/CL (mg*h/L)" = AUCinf_exact
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value parameter and exposure verification.")
+```
+
+The typical clearance decreases by `r round(typ_summary$CL[1] - typ_summary$CL[2], 3)` L/h
+for a 10 mL/min drop in de-indexed CKD-EPI (reported in the abstract and results
+as 0.48 L/h) and drops by `r round(100 * (1 - typ_summary$CL[3] / typ_summary$CL[1]), 1)`%
+during ICU admission (reported as 24.9%).
+
+# Virtual cohort
+
+Original observed data are not publicly available. Two virtual cohorts (each
+within the 200-participants-per-arm cap) are generated below to reproduce
+Figure 1 (covariate relationships on clearance) and Figure 2 / Table 3
+(CKD-EPI-based dosing versus TBW- and ABW-based dosing in obese patients).
+
+Following Methods (Dose simulations) and Tables S1-S2 of Smit 2020:
+
+- Height is imputed at the training-dataset medians of 180 cm for males and
+  167 cm for females (64% male, Table 1).
+- Body surface area uses the Mosteller formula, `BSA = sqrt(TBW * HT / 3600)`.
+- De-indexed CKD-EPI is computed as `CKD-EPI_di = CKD-EPI * BSA / 1.73`.
+- Devine ideal body weight is `IBW = (50 or 45.5 if female) + 2.3 * (HT * 0.3937 - 60)`,
+  and adjusted body weight is `ABW = IBW + 0.4 * (TBW - IBW)` (or `TBW` when
+  `TBW < IBW`, Table S1).
+
+```{r cohort}
+# `set.seed()` seeds R's RNG for virtual covariate generation; rxode2's
+# simulation RNG streams are partitioned per solver thread, so downstream
+# assertions are written to hold across thread counts.
+set.seed(2020)
+
+mosteller_bsa <- function(wt_kg, ht_cm) {
+  sqrt(wt_kg * ht_cm / 3600)
+}
+
+calc_abw <- function(wt_kg, ht_cm, male) {
+  ibw <- ifelse(male == 1L, 50, 45.5) + 2.3 * (ht_cm * 0.3937 - 60)
+  ifelse(wt_kg < ibw, wt_kg, ibw + 0.4 * (wt_kg - ibw))
+}
+
+ckdepi_dose_mgkg <- function(ckdepi) {
+  # Table 3: CKD-EPI-based dosing for obese individuals (> 100 kg, non-ICU)
+  dplyr::case_when(
+    ckdepi > 120 ~ 6.0,
+    ckdepi > 90 ~ 4.8,
+    ckdepi > 60 ~ 3.6,
+    ckdepi > 30 ~ 2.4,
+    TRUE ~ 1.8
+  )
+}
+
+# --- Cohort A: 200 virtual subjects matching the training cohort (Figure 1) ---
+n_fig1 <- 200L
+male_f1 <- rbinom(n_fig1, 1L, 0.64)
+ht_f1 <- ifelse(male_f1 == 1L, 180, 167)
+wt_f1 <- runif(n_fig1, 53.3, 200)
+ckdepi_f1 <- runif(n_fig1, 5.1, 141.7)
+bsa_f1 <- mosteller_bsa(wt_f1, ht_f1)
+crcl_di_f1 <- ckdepi_f1 * bsa_f1 / 1.73
+icu_f1 <- rbinom(n_fig1, 1L, 0.13)
+
+fig1_subj <- tibble(
+  id = seq_len(n_fig1),
+  WT = wt_f1,
+  CKDEPI = ckdepi_f1,
+  CRCL = crcl_di_f1,
+  DIS_CRITILL = icu_f1,
+  wt_group = ifelse(WT < 100, "< 100 kg", "> 100 kg"),
+  icu_label = ifelse(DIS_CRITILL == 1L, "ICU", "No ICU")
+)
+
+fig1_events <- bind_rows(
+  fig1_subj |>
+    transmute(id, WT, CRCL, DIS_CRITILL, CKDEPI, wt_group, icu_label,
+              time = 0, amt = 360, dur = 0.5, evid = 1L, cmt = "central"),
+  fig1_subj |>
+    transmute(id, WT, CRCL, DIS_CRITILL, CKDEPI, wt_group, icu_label,
+              time = 1, amt = 0, dur = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(fig1_events[, c("id", "time", "evid")])))
+
+# --- Cohort B: 4 arms (180 subjects/arm, <= 200 cap) for Figure 2 & PKNCA ---
+# 12 CKD-EPI strata of width 10 mL/min/1.73 m^2 (10-20 through 120-130) x 15
+# obese subjects per stratum = 180 subjects per obese regimen, plus 180 lean
+# reference subjects (TBW < 100 kg, CKD-EPI > 60 mL/min/1.73 m^2, non-ICU).
+n_per_stratum <- 15L
+ckdepi_lo <- seq(10, 120, by = 10)
+ckdepi_labels <- paste0(ckdepi_lo, "-", ckdepi_lo + 10)
+n_arm <- length(ckdepi_lo) * n_per_stratum # 180 subjects per arm
+
+obese_base <- tibble(
+  stratum_idx = rep(seq_along(ckdepi_lo), each = n_per_stratum),
+  CKDEPI_band = factor(rep(ckdepi_labels, each = n_per_stratum),
+                       levels = c("LEAN", ckdepi_labels))
+) |>
+  mutate(
+    CKDEPI = runif(n_arm, ckdepi_lo[stratum_idx], ckdepi_lo[stratum_idx] + 10),
+    WT = runif(n_arm, 100, 220.5),
+    male = rbinom(n_arm, 1L, 0.64),
+    HT = ifelse(male == 1L, 180, 167),
+    BSA = mosteller_bsa(WT, HT),
+    CRCL = CKDEPI * BSA / 1.73,
+    ABW = calc_abw(WT, HT, male),
+    DIS_CRITILL = 0L,
+    table3_group = factor(
+      dplyr::case_when(
+        CKDEPI > 120 ~ ">120",
+        CKDEPI > 90 ~ "90-120",
+        CKDEPI > 60 ~ "60-90",
+        CKDEPI > 30 ~ "30-60",
+        TRUE ~ "<30"
+      ),
+      levels = c("<30", "30-60", "60-90", "90-120", ">120")
+    )
+  )
+
+lean_base <- tibble(
+  stratum_idx = 0L,
+  CKDEPI_band = factor("LEAN", levels = c("LEAN", ckdepi_labels)),
+  CKDEPI = runif(n_arm, 60, 141.7),
+  WT = runif(n_arm, 53.3, 100),
+  male = rbinom(n_arm, 1L, 0.64),
+  HT = ifelse(male == 1L, 180, 167),
+  BSA = mosteller_bsa(WT, HT),
+  CRCL = CKDEPI * BSA / 1.73,
+  ABW = calc_abw(WT, HT, male),
+  DIS_CRITILL = 0L,
+  table3_group = factor("Lean (>60)", levels = c("<30", "30-60", "60-90", "90-120", ">120", "Lean (>60)"))
+)
+
+make_regimen_cohort <- function(df, regimen_name, dose_vec, id_offset) {
+  df |>
+    mutate(
+      id = id_offset + seq_len(n()),
+      treatment = regimen_name,
+      dose = dose_vec
+    )
+}
+
+reg_subj <- bind_rows(
+  make_regimen_cohort(lean_base, "Lean reference (6 mg/kg TBW)", 6 * lean_base$WT, 0L),
+  make_regimen_cohort(obese_base, "CKD-EPI based dosing",
+                      ckdepi_dose_mgkg(obese_base$CKDEPI) * obese_base$WT, n_arm),
+  make_regimen_cohort(obese_base, "6 mg/kg TBW", 6 * obese_base$WT, 2L * n_arm),
+  make_regimen_cohort(obese_base, "6 mg/kg ABW", 6 * obese_base$ABW, 3L * n_arm)
+)
+
+# Observation grid spanning 0-48 h (dense early phase for accurate Cmax and
+# AUC0-24, plus 24-48 h to assess time to trough < 1 mg/L and terminal slope).
+t_obs <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24, 30, 36, 42, 48)
+
+events <- bind_rows(
+  reg_subj |>
+    transmute(id, treatment, CKDEPI_band, table3_group, WT, CRCL, DIS_CRITILL,
+              time = 0, amt = dose, dur = 0.5, evid = 1L, cmt = "central"),
+  reg_subj |>
+    select(id, treatment, CKDEPI_band, table3_group, WT, CRCL, DIS_CRITILL) |>
+    tidyr::crossing(time = t_obs) |>
+    mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_fig1 <- rxode2::rxSolve(
+  mod,
+  events = fig1_events,
+  keep = c("CKDEPI", "CRCL", "wt_group", "icu_label")
+) |>
+  as.data.frame()
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "CKDEPI_band", "table3_group", "WT", "CRCL")
+) |>
+  as.data.frame()
+
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 1: Individual clearance versus renal function and ICU admission
+
+```{r figure-1, fig.width = 9, fig.height = 4}
+# Replicates Figure 1a and 1b of Smit 2020: individual CL vs indexed CKD-EPI,
+# vs de-indexed CKD-EPI (colored by TBW < 100 vs > 100 kg), and by ICU status.
+f1_pts <- sim_fig1 |>
+  filter(time == 1) |>
+  select(id, cl, CKDEPI, CRCL, wt_group, icu_label)
+
+f1a_df <- f1_pts |>
+  pivot_longer(
+    c(CKDEPI, CRCL),
+    names_to = "metric",
+    values_to = "renal_fn"
+  ) |>
+  mutate(
+    metric = ifelse(
+      metric == "CKDEPI",
+      "Indexed CKD-EPI (mL/min/1.73 m^2)",
+      "De-indexed CKD-EPI (mL/min)"
+    )
+  )
+
+ggplot(f1a_df, aes(renal_fn, cl, colour = wt_group)) +
+  geom_point(alpha = 0.7, size = 1.6) +
+  scale_colour_manual(values = c("< 100 kg" = "grey60", "> 100 kg" = "black")) +
+  facet_wrap(~metric, scales = "free_x") +
+  labs(
+    x = NULL,
+    y = "Clearance (L/h)",
+    colour = "Total body weight",
+    title = "Figure 1a - Individual clearance vs. indexed and de-indexed CKD-EPI",
+    caption = "Replicates Figure 1a of Smit 2020 (n = 200 simulated adults)."
+  )
+```
+
+```{r figure-1b, fig.width = 5, fig.height = 4}
+# Replicates Figure 1b of Smit 2020: individual clearance by ICU admission.
+ggplot(f1_pts, aes(factor(icu_label, levels = c("No ICU", "ICU")), cl, fill = icu_label)) +
+  geom_boxplot(width = 0.55) +
+  scale_fill_manual(values = c("No ICU" = "grey75", "ICU" = "grey25"), guide = "none") +
+  labs(
+    x = "ICU admission",
+    y = "Clearance (L/h)",
+    title = "Figure 1b - Individual clearance by ICU admission status",
+    caption = "Replicates Figure 1b of Smit 2020 (n = 200 simulated adults)."
+  )
+```
+
+In Figure 1a, individuals weighing > 100 kg (black points) lie systematically
+above individuals weighing < 100 kg (grey points) at any given indexed CKD-EPI
+(left panel), whereas de-indexing CKD-EPI by `BSA / 1.73` (right panel) aligns
+both weight strata along a single linear clearance relationship.
+
+# PKNCA validation
+
+We compute single-dose `AUC0-24` (`auclast` on `0-24 h`), `Cmax`, `Tmax`,
+`AUC0-inf (obs)`, and `t1/2` over `0-48 h` using `PKNCA` with explicit unit
+declarations matching the model metadata (`mg/L`, `h`, `mg`) and grouped by
+`treatment + id`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = c(0, 0),
+  end        = c(24, 48),
+  auclast    = c(TRUE, FALSE),
+  cmax       = c(FALSE, TRUE),
+  tmax       = c(FALSE, TRUE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+
+# Extract per-subject AUC0-24 (0-24 h interval) for Figure 2 and comparisons
+auc24_df <- nca_df |>
+  dplyr::filter(PPTESTCD == "auclast", start == 0, end == 24) |>
+  dplyr::select(id, treatment, AUC24 = PPORRES) |>
+  dplyr::left_join(
+    reg_subj |> dplyr::select(id, CKDEPI_band, table3_group, WT, CRCL, dose),
+    by = "id"
+  ) |>
+  dplyr::left_join(
+    sim |> dplyr::filter(time == 24) |> dplyr::select(id, C24 = Cc),
+    by = "id"
+  )
+```
+
+## Figure 2: AUC0-24 across CKD-EPI strata and dosing regimens
+
+```{r figure-2, fig.width = 9, fig.height = 5}
+# Replicates Figure 2 of Smit 2020: AUC0-24 across CKD-EPI subgroups for
+# CKD-EPI-based dosing (Table 3), 6 mg/kg TBW, 6 mg/kg ABW, and the lean
+# reference group (6 mg/kg TBW, TBW < 100 kg, CKD-EPI > 60 mL/min/1.73 m^2).
+ref_auc_paper <- 85.9
+plot_f2 <- auc24_df |>
+  mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Lean reference (6 mg/kg TBW)",
+        "CKD-EPI based dosing",
+        "6 mg/kg TBW",
+        "6 mg/kg ABW"
+      )
+    )
+  )
+
+ggplot(plot_f2, aes(CKDEPI_band, AUC24, fill = treatment)) +
+  geom_boxplot(outlier.shape = NA, position = position_dodge(width = 0.8)) +
+  geom_hline(yintercept = ref_auc_paper, linetype = "longdash", linewidth = 0.6) +
+  geom_hline(yintercept = ref_auc_paper * c(0.80, 1.25), linetype = "dashed", linewidth = 0.5) +
+  scale_fill_manual(values = c(
+    "Lean reference (6 mg/kg TBW)" = "white",
+    "CKD-EPI based dosing" = "grey30",
+    "6 mg/kg TBW" = "grey60",
+    "6 mg/kg ABW" = "grey85"
+  )) +
+  coord_cartesian(ylim = c(0, 520)) +
+  labs(
+    x = "CKD-EPI (mL/min/1.73 m^2)",
+    y = "AUC0-24 (mg*h/L)",
+    fill = "Dose regimen",
+    title = "Figure 2 - Simulated AUC0-24 by CKD-EPI subgroup and dosing strategy",
+    caption = "Replicates Figure 2 of Smit 2020 (long-dashed: 85.9 mg*h/L lean target; dashed: 80%-125% range)."
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+## Comparison against published NCA
+
+Smit 2020 reports the simulated median `AUC0-24` of the lean non-ICU reference
+cohort (TBW < 100 kg, CKD-EPI > 60 mL/min/1.73 m^2, receiving 6 mg/kg TBW as a
+30-min IV infusion) as **85.9 mg*h/L** (Results and Figure 2 caption), with
+80%-125% bioequivalence bounds of 68.7-107.4 mg*h/L. The table below compares
+the PKNCA-derived median `AUC0-24` against this published reference using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+nca_lean_24 <- nca_df |>
+  dplyr::filter(
+    treatment == "Lean reference (6 mg/kg TBW)",
+    PPTESTCD == "auclast",
+    start == 0,
+    end == 24
+  )
+
+published <- tibble::tribble(
+  ~treatment,                     ~auclast,
+  "Lean reference (6 mg/kg TBW)", 85.9
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_lean_24,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (median) vs. published lean reference AUC0-24 (auclast over 0-24 h). * differs from reference by > 20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The table below summarizes simulated `AUC0-24`, `Cmax`, terminal half-life, and
+24-h trough concentration (`C24h`) across all four regimens and across the five
+Table 3 CKD-EPI categories under the CKD-EPI-based dosing strategy.
+
+```{r regimen-summary}
+nca_wide <- nca_df |>
+  dplyr::filter(
+    (PPTESTCD == "auclast" & start == 0 & end == 24) |
+      (PPTESTCD %in% c("cmax", "half.life") & start == 0 & end == 48)
+  ) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    auc24_df |> dplyr::select(id, table3_group, C24),
+    by = "id"
+  )
+
+reg_tab <- nca_wide |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    med_auc24 = median(auclast, na.rm = TRUE),
+    med_cmax = median(cmax, na.rm = TRUE),
+    med_thalf = median(half.life, na.rm = TRUE),
+    med_c24 = median(C24, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+reg_tab |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Median AUC0-24 (mg*h/L)" = med_auc24,
+    "Median Cmax (mg/L)" = med_cmax,
+    "Median t1/2 (h)" = med_thalf,
+    "Median C24h (mg/L)" = med_c24
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA summary across simulated dosing regimens (n = 180 per arm).")
+
+t3_tab <- nca_wide |>
+  dplyr::filter(treatment == "CKD-EPI based dosing") |>
+  dplyr::group_by(table3_group) |>
+  dplyr::summarise(
+    med_auc24 = median(auclast, na.rm = TRUE),
+    med_cmax = median(cmax, na.rm = TRUE),
+    med_c24 = median(C24, na.rm = TRUE),
+    pct_c24_gt1 = 100 * mean(C24 >= 1, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+t3_tab |>
+  dplyr::rename(
+    "CKD-EPI (mL/min/1.73 m^2)" = table3_group,
+    "Median AUC0-24 (mg*h/L)" = med_auc24,
+    "Median Cmax (mg/L)" = med_cmax,
+    "Median C24h (mg/L)" = med_c24,
+    "% with C24h >= 1 mg/L" = pct_c24_gt1
+  ) |>
+  knitr::kable(digits = 1, caption = "CKD-EPI-based dosing (Table 3) exposure and 24-h trough summary by renal function stratum.")
+```
+
+```{r validation-assertions}
+# Thread-independent validation assertions (checked at 1, 2, and 4 rxode2 threads).
+lean_med <- reg_tab$med_auc24[reg_tab$treatment == "Lean reference (6 mg/kg TBW)"]
+ckd_med <- reg_tab$med_auc24[reg_tab$treatment == "CKD-EPI based dosing"]
+
+sev_meds <- auc24_df |>
+  dplyr::filter(table3_group == "<30") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_auc24 = median(AUC24), med_c24 = median(C24), .groups = "drop")
+
+auc_tbw_sev <- sev_meds$med_auc24[sev_meds$treatment == "6 mg/kg TBW"]
+auc_abw_sev <- sev_meds$med_auc24[sev_meds$treatment == "6 mg/kg ABW"]
+auc_ckd_sev <- sev_meds$med_auc24[sev_meds$treatment == "CKD-EPI based dosing"]
+c24_ckd_sev <- sev_meds$med_c24[sev_meds$treatment == "CKD-EPI based dosing"]
+
+# (1) Lean reference median AUC0-24 agrees with published 85.9 mg*h/L within 20%.
+# (2) CKD-EPI-based dosing keeps overall median AUC0-24 inside 80-125% (68.7-107.4).
+# (3) For CKD-EPI < 30, TBW and ABW dosing markedly exceed 125% (> 150 mg*h/L)
+#     while CKD-EPI-based dosing avoids overexposure (< 140 mg*h/L).
+# (4) For CKD-EPI < 30, median C24h remains >= 1 mg/L, confirming Table 3 /
+#     Figure S8's recommendation to extend the dosing interval beyond 24 h.
+stopifnot(
+  length(lean_med) == 1L,
+  abs(lean_med - ref_auc_paper) / ref_auc_paper < 0.20,
+  ckd_med >= 0.80 * ref_auc_paper && ckd_med <= 1.25 * ref_auc_paper,
+  auc_tbw_sev > 180,
+  auc_abw_sev > 140,
+  auc_ckd_sev < 140,
+  c24_ckd_sev >= 1.0
+)
+```
+
+# Assumptions and deviations
+
+- **Virtual cohort distributions:** The paper simulated 10,000 virtual subjects
+  per regimen, drawing TBW and CKD-EPI across the training-dataset ranges with
+  imputed heights of 180 cm (male) and 167 cm (female) for TBW and CKD-EPI
+  regimens, and resampling NHANES (1999-2016) weight/height/sex combinations
+  for ABW dosing. Here, each arm uses 180 virtual subjects (15 per 10-unit
+  CKD-EPI stratum from 10 to 130 mL/min/1.73 m^2) with the paper's imputed
+  heights and 64% male sex balance (Table 1) across all arms so that the
+  vignette renders quickly and self-contained without external NHANES data.
+- **Time-varying covariates:** In the clinical TDM dataset, serum creatinine,
+  renal function estimates (backward interpolation), and ICU admission status
+  (forward interpolation) were time-varying. Single-dose validation simulations
+  hold `CRCL` and `DIS_CRITILL` constant over the 48-h simulation horizon.
+- **Specimen metadata:** `compartmentData` records `specimen = "serum"` for
+  both compartments to match the clinical hospital cohorts (514 training and
+  208 validation patients) and the article's Methods; the 28 pooled AMIGO
+  prospective volunteers were originally assayed in plasma (Smit 2019).
+- **Below-LLOQ handling:** Concentrations below the LLOQ (0.4 mg/L training,
+  0.5 mg/L validation) were fitted using the M3 method in NONMEM. This affects
+  estimation only; simulated profiles emit continuous predictions without
+  residual error.
+- **Fixed linear covariate exponents:** Table 2 writes `CL = TVCL * (CKD-EPI_di / 74) * F_IC`
+  and `V1 = TVV1 * (TBW / 70)`. Per Methods and Results (where the TBW exponent
+  on V1 was estimated as 0.91 and then fixed to 1 with OFV +0.45, P > 0.05),
+  both exponents are encoded as `fixed(1)` (`e_crcl_cl` and `e_wt_vc`) in
+  `ini()`.
+- **Errata check:** No correction notice or erratum was linked in the PMC
+  record (`PMC7566361`) as of 2026-12-25.

@@ -1,0 +1,25 @@
+names:
+- f_alb_isf
+type: paper-named-param
+role: Unitless ratio of the albumin (binding-protein) concentration in tissue interstitial
+  fluid to that in plasma, used to scale a plasma-derived binding capacity to the
+  interstitial space so that one set of binding constants serves both compartments.
+  Sits in the `f_` family of unitless fractional scalars (`f_pah`, `f_ntcp`, `f_venous`,
+  `f_exposed_bone`) and is always below 1 in the published values. Distinct from the
+  `kp_<tissue>` family, which is an equilibrium tissue:plasma ratio of the *drug*;
+  `f_alb_isf` is a ratio of the *binding protein*. Sibling ratios for other proteins
+  or spaces take the same shape, `f_<protein>_<space>`.
+example_models: Li_2017_naproxen_rat.R
+notes: 'Ratified 2026-09-02 (PMC5399645). Typically `fixed()` from physiologic literature
+  rather than estimated, since interstitial albumin is not observed in a PK study;
+  a paper that does estimate it should still use this name, on the log scale (`lf_alb_isf`)
+  only if it reports an exponential typical-value form. The ratio is disease-sensitive
+  -- inflammation raises microvascular permeability and therefore interstitial protein
+  -- so a model spanning inflamed and healthy cohorts is expected to carry two values
+  selected by a disease indicator, as Li 2017 does (0.9 vs 0.5 in rats; the paper
+  quotes 0.73 vs 0.32 for human RA patients and healthy subjects). Rejected alternative
+  recorded so it is not re-opened: `kp_alb_isf` would overload `kp_<tissue>`, which
+  the register defines for drug tissue:plasma ratios, and the register additionally
+  bounds that family away from bare `kp_*` names that qualify rather than name a tissue.'
+gloss: canonical interstitial-fluid-to-plasma albumin concentration ratio
+section: Paper-named mechanistic parameters

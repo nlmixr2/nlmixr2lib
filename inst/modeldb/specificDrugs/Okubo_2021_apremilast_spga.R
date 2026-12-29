@@ -53,6 +53,12 @@ Okubo_2021_apremilast_spga <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "asym_pbo",
+    "bsl_pbo",
+    "lkdrug"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 1442L,
@@ -75,7 +81,7 @@ Okubo_2021_apremilast_spga <- function() {
     # untransformed.
     bsl_pbo <- -8.81; label("Baseline logit of sPGA 0/1 response at time 0, non-Japanese (unitless)") # Table S2: Intercept -8.81 (RSE 16.9%)
     asym_pbo <- 5.87; label("Asymptotic placebo effect on the sPGA logit, non-Japanese (unitless)") # Table S2: Placebo effect, logit 5.87 (RSE 25.5%)
-    lkpbo <- log(0.579); label("First-order onset rate constant of the placebo effect (1/week)") # Table S2: K placebo 0.579 1/week (RSE 14.2%)
+    lkplacebo <- log(0.579); label("First-order onset rate constant of the placebo effect (1/week)") # Table S2: K placebo 0.579 1/week (RSE 14.2%)
     emax <- 4.58; label("Maximum apremilast effect on the sPGA logit, non-Japanese (unitless)") # Table S2: Emax 4.58 (RSE 22.1%)
     lauc50 <- log(1110); label("Steady-state AUCtau giving half the maximum drug effect (ng*h/mL)") # Table S2: E50 1110 ng*h/mL (RSE 47.4%)
 
@@ -100,7 +106,7 @@ Okubo_2021_apremilast_spga <- function() {
   })
 
   model({
-    kpbo <- exp(lkpbo)
+    kpbo <- exp(lkplacebo)
     kdrug <- exp(lkdrug)
     auc50 <- exp(lauc50)
 

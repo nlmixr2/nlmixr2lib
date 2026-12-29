@@ -1,0 +1,17 @@
+names:
+- DIS_RAS_STENOTIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the modelled kidney is supplied by a renal artery with atherosclerotic
+  stenosis; 0 = otherwise. A KIDNEY-level indicator, for models whose observational
+  unit is a single kidney rather than a patient.
+reference_category: 0. With `DIS_RAS_CONTRALATERAL` also 0, the reference is a kidney
+  of a patient with essential hypertension (no renal artery stenosis).
+example_models: Jiang_2019_iopamidol.R
+notes: 'Member of the `DIS_` family. Both kidneys of a patient with bilateral stenosis
+  take 1. Mutually exclusive with `DIS_RAS_CONTRALATERAL`. Distinct from `DIS_HYPERT`
+  (a patient-level hypertension comorbidity flag): every kidney in the founding study
+  belongs to a hypertensive patient.'
+gloss: canonical for kidney supplied by an atherosclerotic stenotic renal artery
+section: Comorbidities

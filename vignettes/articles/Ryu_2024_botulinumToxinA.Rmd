@@ -1,0 +1,677 @@
+---
+title: "Botulinum neurotoxin type A (Ryu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Botulinum neurotoxin type A (Ryu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the three species-specific kinetic-pharmacodynamic (K-PD) indirect-response models of botulinum neurotoxin type A (BoNT/A) neuromuscular blockade reported by Ryu et al. (2024). Because the authors fitted mouse, rat, and human cohorts independently in NONMEM 7.4 (three separate parameter sets and objective function values in Table 1 and Table S3), the package mirrors that structure with three model files linked to this shared article:
+
+* `Ryu_2024_botulinumToxinA_mouse` -- female ICR mice, joint CMAP and DAS endpoints.
+* `Ryu_2024_botulinumToxinA_rat` -- female Sprague-Dawley rats, joint CMAP and DAS endpoints.
+* `Ryu_2024_botulinumToxinA_human` -- healthy humans (literature CMAP data from Eleopra et al. 1998), CMAP endpoint only.
+
+```{r metadata}
+mod_mouse <- rxode2::rxode(readModelDb("Ryu_2024_botulinumToxinA_mouse"))
+mod_rat   <- rxode2::rxode(readModelDb("Ryu_2024_botulinumToxinA_rat"))
+mod_human <- rxode2::rxode(readModelDb("Ryu_2024_botulinumToxinA_human"))
+```
+
+* Citation: `r mod_mouse$reference`
+* Mouse model description: `r mod_mouse$description`
+* Rat model description: `r mod_rat$description`
+* Human model description: `r mod_human$description`
+* Article: [Biopharm Drug Dispos 2024;45(4-6):190-200 (doi:10.1002/bdd.2398)](https://doi.org/10.1002/bdd.2398)
+* Open-access text: [PMC11687410](https://pmc.ncbi.nlm.nih.gov/articles/PMC11687410/)
+
+# Population
+
+Ryu et al. (2024) evaluated neuromuscular blockade after a single intramuscular injection of BoNT/A (NEWLUX 100 U, NEWMECO Corp, for rodents; literature BoNT/A dataset of Eleopra et al. 1998 for humans) across three species (Methods Sections 2.1-2.2 and Table S1):
+
+* **Mice (`n = 25`):** 6-week-old female Institute of Cancer Research (ICR) mice (~20 g, 0.02 kg in Figure 7) randomized into five dose groups of `n = 5` animals each receiving 0.4, 1.2, 4, 12, or 40 U/kg into the right gastrocnemius muscle (baseline CMAP amplitude > 40 mV required for inclusion). CMAP was evaluated in the 0.4, 1.2, 4, and 12 U/kg groups (days 0, 1, 3, 7, and weekly up to day 91); DAS was evaluated on a 0-4 scale by two blinded observers in the 1.2, 4, 12, and 40 U/kg groups (days 0, 1, 3, 7, and weekly up to day 63).
+* **Rats (`n = 30`):** 6-week-old female Sprague-Dawley (SD) rats (~200 g, 0.20 kg in Figure 7) randomized into five dose groups of `n = 6` animals each receiving 0.4, 1.2, 4, 12, or 40 U/kg into the right gastrocnemius muscle. Both CMAP (up to day 224) and DAS (up to day 84) were evaluated in all five groups.
+* **Humans (`n = 11`):** Healthy human volunteers from Eleopra et al. (1998, *Neurosci Lett* 256(3):135-138; ~75 kg in Figure 7) given a single 0.04 U/kg (3 U total) intramuscular BoNT/A injection, with electrophysiological CMAP measured at days 0, 7, 14, 30, 45, 60, and 90. DAS is not applicable in humans.
+
+The same metadata are stored programmatically on each model's `$population` list (e.g., `rxode2::rxode(readModelDb("Ryu_2024_botulinumToxinA_mouse"))$population`). No subject-level covariates were retained in any of the three species-specific NONMEM models.
+
+# Source trace
+
+In-file comments next to every `ini()` entry record the exact Table 1 provenance in `inst/modeldb/specificDrugs/Ryu_2024_botulinumToxinA_{mouse,rat,human}.R`. The tables below consolidate all equations, parameter values, and units across the three models.
+
+| Equation / state | Mathematical form | Source location |
+|---|---|---|
+| Virtual PK compartment `depot_kpd` (`A(1)`) | `d/dt(depot_kpd) = -kel * depot_kpd`, `ir = kel * depot_kpd` | Figure 1, Equation 1 (p. 192) |
+| CMAP indirect response `cmap` (`A(2)`) | `d/dt(cmap) = kin_cmap * (1 - emax_cmap * ir / (edk50_cmap + ir)) - kout_cmap * cmap`, `cmap(0) = rbase_cmap`, `kout_cmap = kin_cmap / rbase_cmap` | Figure 1, Equation 2 (p. 192), Table 1 |
+| DAS indirect response `digit_abduction_score` (`A(3)`) | `d/dt(digit_abduction_score) = kin_das * (1 + emax_das * ir / (edk50_das + ir)) - kout_das * digit_abduction_score`, `digit_abduction_score(0) = kin_das / kout_das` | Figure 1, Equation 3 (p. 192), Table 1 (mouse and rat only) |
+
+| Model parameter | Paper symbol | Mouse (RSE%) | Rat (RSE%) | Human (RSE%) | Units (encoded) | Source |
+|---|---|---|---|---|---|---|
+| `lkel` | `KDE` | `log(0.0886)` (3.8%) | `log(0.0773)` (4.1%) | `log(0.00925)` (28.2%) | `1/day` | Table 1 |
+| `lemax_cmap` / `lemax` | `Emax_CMAP` | `log(1.04)` (1.2%) | `log(0.94)` (1.3%) | `fixed(log(1))` (`1 FIX`) | `unitless` | Table 1 |
+| `ledk50_cmap` / `ledk50` | `EDK50_CMAP` | `log(1.07)` (5.8%) | `log(6.19)` (7.9%) | `log(0.00938)` (27.5%) | `mU/day` (rodents), `U/day` (human) | Table 1, Figs. 2-4 |
+| `lkin_cmap` / `lkin` | `Kin_CMAP` | `log(365)` (11.8%) | `log(217)` (5.4%) | `log(255)` (1.8%) | `%/day` | Table 1 |
+| `lrbase_cmap` / `lrbase` | `Base_CMAP` | `log(98.4)` (1.0%) | `log(91.9)` (1.6%) | `log(100)` (0.0%, est.) | `%` | Table 1 |
+| `lemax_digit_abduction_score` | `Emax_DAS` | `log(3000)` (0.1%) | `log(2870)` (11.8%) | n/a | `unitless` | Table 1 |
+| `ledk50_digit_abduction_score` | `EDK50_DAS` | `log(17.8)` (20.3%) | `log(43.3)` (17.0%) | n/a | `mU/day` | Table 1, Figs. 5-6 |
+| `lkin_digit_abduction_score` | `Kin_DAS` | `log(0.0054)` (13.6%) | `log(0.00289)` (8.9%) | n/a | `1/day` | Table 1 |
+| `lkout_digit_abduction_score` | `Kout_DAS` | `log(2.76)` (17.3%) | `log(2.04)` (21.8%) | n/a | `1/day` | Table 1 |
+| `etalkel` | IIV `KDE` | n/a | `log(1 + 0.124^2)` (31.6%) | n/a | variance | Table 1 |
+| `etalrbase_cmap` | IIV `Base_CMAP` | `log(1 + 0.085^2)` (14.9%) | `log(1 + 0.076^2)` (10.9%) | n/a | variance | Table 1 |
+| `etalkin` | IIV `Kin_CMAP` | n/a | n/a | `log(1 + 0.032^2)` (24.9%) | variance | Table 1 |
+| `etalkin_digit_abduction_score` | IIV `Kin_DAS` | `log(1 + 0.344^2)` (14.9%) | n/a | n/a | variance | Table 1 |
+| `addSd_cmap` | `Additive error_CMAP` | `7.11` (3.8%) | `7.73` (7.0%) | `12.1` (12.7%) | `%` | Table 1 |
+| `addSd_digit_abduction_score` | `Additive error_DAS` | `0.379` (4.1%) | `0.489` (5.5%) | n/a | `unitless` | Table 1 |
+
+## Dimensional analysis and dose-unit conversion
+
+Every term in Equations 1-3 is dimensionally balanced once the dose and virtual infusion rate share the same toxin-activity unit:
+
+| Equation | Left-hand side | Right-hand side terms | Resulting units |
+|---|---|---|---|
+| Eq. 1 (`depot_kpd`) | `d(depot_kpd)/dt` (`mU/day` rodents; `U/day` human) | `-kel [1/day] * depot_kpd [mU or U]` | `mU/day` (rodents); `U/day` (human) |
+| Virtual infusion rate `ir` | `ir` | `kel [1/day] * depot_kpd [mU or U]` | `mU/day` (rodents); `U/day` (human) |
+| Eq. 2 (`cmap`) | `d(cmap)/dt` (`%/day`) | `kin_cmap [%/day] * (1 - emax_cmap [unitless] * ir / (edk50_cmap + ir)) - (kin_cmap / rbase_cmap) [1/day] * cmap [%]` | `%/day` |
+| Eq. 3 (`digit_abduction_score`) | `d(das)/dt` (`1/day`) | `kin_das [1/day] * (1 + emax_das [unitless] * ir / (edk50_das + ir)) - kout_das [1/day] * das [unitless]` | `1/day` |
+
+**Rodent dose conversion (`mU = U/kg * body weight in g`).** Although Table 1 prints `U day^-1` as the header unit for `EDK50_CMAP` and `EDK50_DAS` across all three species, reproducing Figures 2, 3, 5, and 6 proves that the rodent NONMEM fits used doses in **milliunits (mU)** -- obtained by multiplying the weight-normalized dose (`U/kg`) by animal body weight in grams (`20 g` for 6-week-old ICR mice, `200 g` for 6-week-old SD rats; matching `0.02 kg` and `0.20 kg` in Figure 7) -- so that `EDK50` in mice and rats is in **`mU/day`**. In humans (`75 kg` in Figure 7), `0.04 U/kg * 75 kg = 3 U` matches Eleopra et al. (1998) and pairs with `EDK50_CMAP = 0.00938 U/day` in **`U/day`**. Expressed on a common `U/day` scale, `EDK50_CMAP` increases monotonically with species size: `0.00107` (mouse) < `0.00619` (rat) < `0.00938` (human) `U/day`.
+
+```{r dose-scale-proof}
+# Demonstrate why rodent models require amt in mU (dose_U_kg * BW_g) to match
+# Figures 2, 3, 5, and 6, while human uses amt in U (0.04 U/kg * 75 kg = 3 U).
+check_scale <- function(mod, amt_val, t_end = 91) {
+  ev <- rxode2::et(amt = amt_val, cmt = "depot_kpd") |>
+    rxode2::et(c(0, 1, 2, 3, 7, 14, 30, 45, 60, t_end), cmt = "cmap")
+  s <- as.data.frame(rxode2::rxSolve(mod |> rxode2::zeroRe(), ev))
+  c(cmap_min = min(s$cmap), das_max = if ("digit_abduction_score" %in% names(s)) max(s$digit_abduction_score) else NA_real_)
+}
+
+scale_tbl <- tibble::tibble(
+  species = c("Mouse (0.4 U/kg)", "Mouse (0.4 U/kg)", "Mouse (0.4 U/kg)",
+              "Rat (0.4 U/kg)", "Rat (0.4 U/kg)", "Human (0.04 U/kg)", "Human (0.04 U/kg)"),
+  dose_coding = c("Total U (0.008)", "U/kg literal (0.4)", "Total mU (8 mU, 20 g mouse)",
+                  "Total U (0.08)", "Total mU (80 mU, 200 g rat)",
+                  "U/kg literal (0.04)", "Total U (3 U, 75 kg human)"),
+  amt = c(0.008, 0.4, 8, 0.08, 80, 0.04, 3),
+  model_obj = list(mod_mouse, mod_mouse, mod_mouse, mod_rat, mod_rat, mod_human, mod_human)
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    res = list(check_scale(model_obj, amt, t_end = 90)),
+    cmap_nadir_pct = round(res[["cmap_min"]], 1),
+    das_peak = round(res[["das_max"]], 2)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    published_fig = c("Fig. 2a: ~60%", "Fig. 2a: ~60%", "Fig. 2a: ~60% (match)",
+                      "Fig. 3a: ~53%, Fig. 6a: ~0.45", "Fig. 3a: ~53%, Fig. 6a: ~0.45 (match)",
+                      "Fig. 4: ~26%", "Fig. 4: ~26% (match)")
+  ) |>
+  dplyr::select(species, dose_coding, cmap_nadir_pct, das_peak, published_fig)
+
+# Deterministic assertions confirming the fitted dose scale
+stopifnot(abs(scale_tbl$cmap_nadir_pct[3] - 60.2) < 1.0)
+stopifnot(abs(scale_tbl$cmap_nadir_pct[5] - 51.7) < 1.5)
+stopifnot(abs(scale_tbl$cmap_nadir_pct[7] - 26.4) < 1.0)
+
+scale_tbl |>
+  dplyr::rename(
+    "Species and dose" = species,
+    "Dose coding (amt)" = dose_coding,
+    "Simulated CMAP nadir (%)" = cmap_nadir_pct,
+    "Simulated DAS peak" = das_peak,
+    "Published figure target" = published_fig
+  ) |>
+  knitr::kable(caption = "Dose-unit verification across species showing that rodent Table 1 EDK50 values are on the mU/day scale while human EDK50 is on the U/day scale.")
+```
+
+# Mechanistic steady-state and flux verification
+
+Before simulating drug administration, we confirm that each indirect-response model holds its drug-free steady state with zero net flux (`Kin - Kout * Base = 0`) and returns monotonically to baseline after a perturbation.
+
+```{r mechanistic-checks}
+ss_check <- function(mod, label, base_cmap, base_das = NA_real_) {
+  ev0 <- rxode2::et(amt = 0, cmt = "depot_kpd") |>
+    rxode2::et(seq(0, 90, by = 5), cmt = "cmap")
+  s0 <- as.data.frame(rxode2::rxSolve(
+    mod |> rxode2::zeroRe(), ev0, rtol = 1e-10, atol = 1e-12
+  ))
+  cmap_drift <- max(abs(s0$cmap - base_cmap))
+  das_drift <- if (!is.na(base_das)) max(abs(s0$digit_abduction_score - base_das)) else NA_real_
+
+  # Perturbation recovery from 0.5x and 1.5x baseline CMAP (no drug)
+  s_low <- as.data.frame(rxode2::rxSolve(
+    mod |> rxode2::zeroRe(), ev0, inits = c(cmap = 0.5 * base_cmap),
+    rtol = 1e-10, atol = 1e-12
+  ))
+  s_high <- as.data.frame(rxode2::rxSolve(
+    mod |> rxode2::zeroRe(), ev0, inits = c(cmap = 1.5 * base_cmap),
+    rtol = 1e-10, atol = 1e-12
+  ))
+  rec_err <- max(abs(tail(s_low$cmap, 1) - base_cmap), abs(tail(s_high$cmap, 1) - base_cmap))
+
+  tibble::tibble(
+    species = label,
+    base_cmap = base_cmap,
+    max_cmap_ss_drift = cmap_drift,
+    base_das = base_das,
+    max_das_ss_drift = das_drift,
+    perturbation_final_err = rec_err
+  )
+}
+
+ss_tbl <- dplyr::bind_rows(
+  ss_check(mod_mouse, "Mouse", 98.4, 0.0054 / 2.76),
+  ss_check(mod_rat,   "Rat",   91.9, 0.00289 / 2.04),
+  ss_check(mod_human, "Human", 100.0, NA_real_)
+)
+
+# Tight deterministic bounds under LSODA rtol = 1e-10, atol = 1e-12
+stopifnot(all(ss_tbl$max_cmap_ss_drift < 1e-6))
+stopifnot(all(ss_tbl$max_das_ss_drift[!is.na(ss_tbl$max_das_ss_drift)] < 1e-8))
+stopifnot(all(ss_tbl$perturbation_final_err < 1e-6))
+
+ss_tbl |>
+  dplyr::mutate(
+    max_cmap_ss_drift = signif(max_cmap_ss_drift, 3),
+    base_das = round(base_das, 5),
+    max_das_ss_drift = signif(max_das_ss_drift, 3),
+    perturbation_final_err = signif(perturbation_final_err, 3)
+  ) |>
+  dplyr::rename(
+    "Species" = species,
+    "CMAP baseline (%)" = base_cmap,
+    "Max CMAP SS drift (%)" = max_cmap_ss_drift,
+    "DAS baseline (Kin/Kout)" = base_das,
+    "Max DAS SS drift" = max_das_ss_drift,
+    "Perturbation recovery error (%)" = perturbation_final_err
+  ) |>
+  knitr::kable(caption = "Drug-free steady-state hold and perturbation-recovery verification across all three species models.")
+```
+
+# Virtual cohort and simulation
+
+Original individual-animal and human observations are not publicly available. To replicate the published VPCs (Figures 2-6), we simulate `n = 150` virtual subjects per dose arm (within the 200-subject-per-arm cap) using disjoint subject ID ranges across arms and explicit observation compartment routing (`cmt = "cmap"` and `cmt = "digit_abduction_score"`). For deterministic typical-value comparisons, we solve each dose arm with `rxode2::zeroRe()`.
+
+```{r simulate}
+set.seed(20240719)
+n_arm <- 150L
+
+build_events <- function(dose_u_kg_vec, bw_factor, times_cmap, times_das = NULL,
+                         n_per_arm = 150L, dose_unit_label = "mU") {
+  arms <- lapply(seq_along(dose_u_kg_vec), function(i) {
+    d_ukg <- dose_u_kg_vec[i]
+    d_amt <- d_ukg * bw_factor
+    trt <- sprintf("%g U/kg (%g %s)", d_ukg, d_amt, dose_unit_label)
+    ids <- (i - 1L) * n_per_arm + seq_len(n_per_arm)
+
+    doses <- tibble::tibble(
+      id = ids,
+      time = 0,
+      amt = d_amt,
+      evid = 1L,
+      cmt = "depot_kpd",
+      treatment = trt,
+      endpoint = "DOSE",
+      dose_u_kg = d_ukg,
+      dose_amt = d_amt
+    )
+    obs_cmap <- tidyr::crossing(id = ids, time = times_cmap) |>
+      dplyr::mutate(
+        amt = NA_real_, evid = 0L, cmt = "cmap",
+        treatment = trt, endpoint = "CMAP",
+        dose_u_kg = d_ukg, dose_amt = d_amt
+      )
+    if (!is.null(times_das)) {
+      obs_das <- tidyr::crossing(id = ids, time = times_das) |>
+        dplyr::mutate(
+          amt = NA_real_, evid = 0L, cmt = "digit_abduction_score",
+          treatment = trt, endpoint = "DAS",
+          dose_u_kg = d_ukg, dose_amt = d_amt
+        )
+      out <- dplyr::bind_rows(doses, obs_cmap, obs_das)
+    } else {
+      out <- dplyr::bind_rows(doses, obs_cmap)
+    }
+    out
+  })
+  ev <- dplyr::bind_rows(arms) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid", "cmt")]))
+  ev
+}
+
+# Mouse: 20 g (amt in mU = dose_u_kg * 20). Match Table S1 / Figures 2 & 5 grids.
+t_mouse_cmap <- c(0, 1, 2, 3, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91)
+t_mouse_das  <- c(0, 1, 2, 3, 7, 14, 21, 28, 35, 42, 49, 56, 63)
+ev_mouse <- build_events(c(0.4, 1.2, 4, 12, 40), bw_factor = 20,
+                         times_cmap = t_mouse_cmap, times_das = t_mouse_das,
+                         n_per_arm = n_arm, dose_unit_label = "mU")
+sim_mouse <- rxode2::rxSolve(
+  mod_mouse, events = ev_mouse,
+  keep = c("treatment", "endpoint", "dose_u_kg", "dose_amt")
+) |> as.data.frame()
+
+# Rat: 200 g (amt in mU = dose_u_kg * 200). Match Table S1 / Figures 3 & 6 grids.
+t_rat_cmap <- c(0, 1, 2, 3, 7, 14, 21, 28, 35, 42, 49, 56, 70, 84, 98, 112, 126, 140, 154, 168, 196, 224)
+t_rat_das  <- c(0, 1, 2, 3, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84)
+ev_rat <- build_events(c(0.4, 1.2, 4, 12, 40), bw_factor = 200,
+                       times_cmap = t_rat_cmap, times_das = t_rat_das,
+                       n_per_arm = n_arm, dose_unit_label = "mU")
+sim_rat <- rxode2::rxSolve(
+  mod_rat, events = ev_rat,
+  keep = c("treatment", "endpoint", "dose_u_kg", "dose_amt")
+) |> as.data.frame()
+
+# Human: 75 kg (amt in U = 0.04 * 75 = 3 U). Match Table S1 / Figure 4 grid.
+t_human_cmap <- c(0, 7, 14, 30, 45, 60, 90)
+ev_human <- build_events(c(0.04), bw_factor = 75,
+                         times_cmap = t_human_cmap, times_das = NULL,
+                         n_per_arm = n_arm, dose_unit_label = "U")
+sim_human <- rxode2::rxSolve(
+  mod_human, events = ev_human,
+  keep = c("treatment", "endpoint", "dose_u_kg", "dose_amt")
+) |> as.data.frame()
+
+# Typical-value (zeroRe) trajectories for deterministic checks
+solve_typ <- function(mod, dose_u_kg_vec, bw_factor, times_vec, dose_unit_label) {
+  ev <- build_events(dose_u_kg_vec, bw_factor = bw_factor,
+                     times_cmap = times_vec, times_das = NULL,
+                     n_per_arm = 1L, dose_unit_label = dose_unit_label)
+  rxode2::rxSolve(
+    mod |> rxode2::zeroRe(), events = ev,
+    keep = c("treatment", "dose_u_kg", "dose_amt")
+  ) |> as.data.frame()
+}
+
+typ_mouse <- solve_typ(mod_mouse, c(0.4, 1.2, 4, 12, 40), 20, t_mouse_cmap, "mU")
+typ_rat   <- solve_typ(mod_rat,   c(0.4, 1.2, 4, 12, 40), 200, t_rat_cmap, "mU")
+typ_human <- solve_typ(mod_human, c(0.04), 75, t_human_cmap, "U")
+```
+
+# Replicate published figures
+
+## Figure 2: Mouse CMAP VPC
+
+```{r figure-2}
+# Replicates Figure 2 of Ryu et al. (2024): mouse CMAP VPC at 0.4, 1.2, 4, and 12 U/kg.
+mouse_cmap_levels <- c("0.4 U/kg (8 mU)", "1.2 U/kg (24 mU)", "4 U/kg (80 mU)", "12 U/kg (240 mU)")
+vpc_mouse_cmap <- sim_mouse |>
+  dplyr::filter(endpoint == "CMAP", dose_u_kg %in% c(0.4, 1.2, 4, 12)) |>
+  dplyr::mutate(treatment = factor(treatment, levels = mouse_cmap_levels)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_mouse_cmap, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.65) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 2) +
+  coord_cartesian(ylim = c(-10, 140)) +
+  scale_x_continuous(breaks = c(0, 7, 14, 30, 45, 60, 91)) +
+  labs(
+    x = "Time (day)",
+    y = "CMAP (%)",
+    title = "Figure 2 -- Simulated mouse CMAP VPC (median and 90% prediction interval)",
+    caption = "Replicates Figure 2 of Ryu et al. (2024) for 20 g ICR mice (8-240 mU)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Rat CMAP VPC
+
+```{r figure-3, fig.height = 6.2}
+# Replicates Figure 3 of Ryu et al. (2024): rat CMAP VPC at 0.4, 1.2, 4, 12, and 40 U/kg.
+rat_levels <- c("0.4 U/kg (80 mU)", "1.2 U/kg (240 mU)", "4 U/kg (800 mU)",
+                "12 U/kg (2400 mU)", "40 U/kg (8000 mU)")
+vpc_rat_cmap <- sim_rat |>
+  dplyr::filter(endpoint == "CMAP") |>
+  dplyr::mutate(treatment = factor(treatment, levels = rat_levels)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_rat_cmap, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.65) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 2) +
+  coord_cartesian(ylim = c(-10, 130)) +
+  scale_x_continuous(breaks = c(0, 30, 60, 90, 120, 150, 180, 224)) +
+  labs(
+    x = "Time (day)",
+    y = "CMAP (%)",
+    title = "Figure 3 -- Simulated rat CMAP VPC (median and 90% prediction interval)",
+    caption = "Replicates Figure 3 of Ryu et al. (2024) for 200 g SD rats (80-8000 mU)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Human CMAP VPC
+
+```{r figure-4}
+# Replicates Figure 4 of Ryu et al. (2024): human CMAP VPC at 0.04 U/kg (3 U).
+vpc_human_cmap <- sim_human |>
+  dplyr::filter(endpoint == "CMAP") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_human_cmap, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.65) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  coord_cartesian(ylim = c(-5, 130)) +
+  scale_x_continuous(breaks = c(0, 7, 14, 30, 45, 60, 90)) +
+  labs(
+    x = "Time (day)",
+    y = "CMAP (%)",
+    title = "Figure 4 -- Simulated human CMAP VPC at 0.04 U/kg (3 U)",
+    caption = "Replicates Figure 4 of Ryu et al. (2024) for 75 kg adults (3 U single IM dose)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Mouse DAS VPC
+
+```{r figure-5}
+# Replicates Figure 5 of Ryu et al. (2024): mouse DAS VPC at 1.2, 4, 12, and 40 U/kg.
+# Lower 5th percentile floored at 0 for display (matching Figure 5's non-negative axis).
+mouse_das_levels <- c("1.2 U/kg (24 mU)", "4 U/kg (80 mU)", "12 U/kg (240 mU)", "40 U/kg (800 mU)")
+vpc_mouse_das <- sim_mouse |>
+  dplyr::filter(endpoint == "DAS", dose_u_kg %in% c(1.2, 4, 12, 40)) |>
+  dplyr::mutate(treatment = factor(treatment, levels = mouse_das_levels)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = pmax(0, stats::quantile(sim, 0.05, na.rm = TRUE)),
+    q50 = pmax(0, stats::quantile(sim, 0.50, na.rm = TRUE)),
+    q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_mouse_das, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.65) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 2) +
+  coord_cartesian(ylim = c(0, 8)) +
+  scale_x_continuous(breaks = c(0, 7, 14, 21, 28, 35, 42, 49, 56, 63)) +
+  labs(
+    x = "Time (day)",
+    y = "DAS (score)",
+    title = "Figure 5 -- Simulated mouse DAS VPC (median and 90% prediction interval)",
+    caption = "Replicates Figure 5 of Ryu et al. (2024) for 20 g ICR mice (24-800 mU)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: Rat DAS VPC
+
+```{r figure-6, fig.height = 6.2}
+# Replicates Figure 6 of Ryu et al. (2024): rat DAS VPC at 0.4, 1.2, 4, 12, and 40 U/kg.
+vpc_rat_das <- sim_rat |>
+  dplyr::filter(endpoint == "DAS") |>
+  dplyr::mutate(treatment = factor(treatment, levels = rat_levels)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = pmax(0, stats::quantile(sim, 0.05, na.rm = TRUE)),
+    q50 = pmax(0, stats::quantile(sim, 0.50, na.rm = TRUE)),
+    q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_rat_das, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.65) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 2) +
+  coord_cartesian(ylim = c(0, 8)) +
+  scale_x_continuous(breaks = c(0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84)) +
+  labs(
+    x = "Time (day)",
+    y = "DAS (score)",
+    title = "Figure 6 -- Simulated rat DAS VPC (median and 90% prediction interval)",
+    caption = "Replicates Figure 6 of Ryu et al. (2024) for 200 g SD rats (80-8000 mU)."
+  ) +
+  theme_bw()
+```
+
+## Figure 7: Interspecies allometric scaling of `KDE`
+
+```{r figure-7}
+# Replicates Figure 7 of Ryu et al. (2024): KDE vs body weight across mouse, rat, and human.
+kde_df <- tibble::tibble(
+  species = c("Mouse", "Rat", "Human"),
+  bw_kg = c(0.02, 0.20, 75),
+  kde = c(
+    exp(mod_mouse$theta[["lkel"]]),
+    exp(mod_rat$theta[["lkel"]]),
+    exp(mod_human$theta[["lkel"]])
+  )
+)
+
+allo_fit <- stats::lm(log(kde) ~ log(bw_kg), data = kde_df)
+allo_a <- exp(stats::coef(allo_fit)[1])
+allo_b <- stats::coef(allo_fit)[2]
+stopifnot(abs(allo_a - 0.0354) < 0.001, abs(allo_b - (-0.292)) < 0.005)
+
+curve_df <- tibble::tibble(
+  bw_kg = 10^seq(log10(0.015), log10(100), length.out = 100),
+  kde_fit = allo_a * bw_kg^allo_b
+)
+
+ggplot(kde_df, aes(x = bw_kg, y = kde)) +
+  geom_line(data = curve_df, aes(x = bw_kg, y = kde_fit), linetype = "dotted", linewidth = 0.9) +
+  geom_point(aes(shape = species), size = 3.5) +
+  geom_text(aes(label = species), vjust = -1.1, size = 3.6) +
+  scale_x_log10(limits = c(0.001, 100), breaks = c(0.001, 0.01, 0.1, 1, 10, 100)) +
+  scale_y_log10(limits = c(0.001, 1), breaks = c(0.001, 0.01, 0.1, 1)) +
+  annotate("text", x = 0.003, y = 0.6, hjust = 0,
+           label = sprintf("Log-log fit: y = %.4f * x^(%.3f)\nPublished Fig. 7: y = 0.0354 * x^(-0.292)",
+                           allo_a, allo_b)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "KDE (1/day)",
+    shape = "Species",
+    title = "Figure 7 -- Interspecies relationship of KDE with body weight",
+    caption = "Replicates Figure 7 of Ryu et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation and PD summary comparison
+
+Because BoNT/A plasma concentrations are not measurable, the K-PD model carries a virtual drug-amount state `depot_kpd` with analytic first-order half-life `t1/2 = log(2) / KDE` and total virtual exposure `AUC0-inf = Dose / KDE`. We verify those kinetic identities via `PKNCA` on deterministic `depot_kpd` trajectories across all three species, and then compare typical-value CMAP nadirs, DAS peaks, and recovery landmarks against Table S2 and Figures 2-6.
+
+```{r pknca}
+# Simulate dense virtual-depot trajectories for PKNCA verification of KDE half-life and AUC0-inf.
+make_kpd_nca <- function(mod, species_label, dose_amt, t_max) {
+  ev <- rxode2::et(amt = dose_amt, cmt = "depot_kpd") |>
+    rxode2::et(seq(0, t_max, length.out = 201), cmt = "cmap")
+  s <- as.data.frame(rxode2::rxSolve(mod |> rxode2::zeroRe(), ev, rtol = 1e-10, atol = 1e-12))
+  tibble::tibble(
+    id = 1L,
+    treatment = species_label,
+    time = s$time,
+    Cc = s$depot_kpd,
+    amt = dose_amt,
+    kde = exp(mod$theta[["lkel"]])
+  )
+}
+
+kpd_conc <- dplyr::bind_rows(
+  make_kpd_nca(mod_mouse, "Mouse (80 mU)", 80, 90),
+  make_kpd_nca(mod_rat,   "Rat (800 mU)", 800, 110),
+  make_kpd_nca(mod_human, "Human (3 U)", 3, 600)
+) |>
+  dplyr::filter(!is.na(Cc))
+
+kpd_dose <- kpd_conc |>
+  dplyr::distinct(id, treatment, amt) |>
+  dplyr::mutate(time = 0)
+
+conc_obj <- PKNCA::PKNCAconc(kpd_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(kpd_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    kpd_conc |> dplyr::distinct(treatment, amt, kde),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    analytic_thalf = log(2) / kde,
+    analytic_aucinf = amt / kde,
+    thalf_pct_err = 100 * (half.life / analytic_thalf - 1),
+    auc_pct_err = 100 * (aucinf.obs / analytic_aucinf - 1)
+  )
+
+# Analytic K-PD identities must match within 0.5% on the dense grid
+stopifnot(all(abs(nca_wide$thalf_pct_err) < 0.5))
+stopifnot(all(abs(nca_wide$auc_pct_err) < 0.5))
+
+nca_wide |>
+  dplyr::mutate(
+    half.life = round(half.life, 2),
+    analytic_thalf = round(analytic_thalf, 2),
+    aucinf.obs = round(aucinf.obs, 1),
+    analytic_aucinf = round(analytic_aucinf, 1),
+    thalf_pct_err = round(thalf_pct_err, 3),
+    auc_pct_err = round(auc_pct_err, 3)
+  ) |>
+  dplyr::select(treatment, half.life, analytic_thalf, thalf_pct_err,
+                aucinf.obs, analytic_aucinf, auc_pct_err) |>
+  dplyr::rename(
+    "Species (dose)" = treatment,
+    "PKNCA t1/2 (day)" = half.life,
+    "Analytic log(2)/KDE (day)" = analytic_thalf,
+    "t1/2 diff (%)" = thalf_pct_err,
+    "PKNCA AUC0-inf (amt*day)" = aucinf.obs,
+    "Analytic Dose/KDE (amt*day)" = analytic_aucinf,
+    "AUC diff (%)" = auc_pct_err
+  ) |>
+  knitr::kable(caption = "PKNCA verification of virtual K-PD depot half-life and total exposure against analytic values.")
+```
+
+## Comparison against published PD profiles (Table S2 and Figures 2-6)
+
+```{r pd-summary}
+# Summarize deterministic CMAP nadirs and DAS peaks across all studied doses
+# alongside published Table S2 recovery times.
+pd_mouse <- typ_mouse |>
+  dplyr::group_by(dose_u_kg, dose_amt) |>
+  dplyr::summarise(
+    cmap_nadir_pct = round(min(cmap), 1),
+    cmap_t_nadir_d = time[which.min(cmap)],
+    das_peak = round(max(digit_abduction_score), 2),
+    das_t_peak_d = time[which.max(digit_abduction_score)],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    species = "Mouse",
+    pub_cmap_rec_d = c("28", "42", "70", "91", "-"),
+    pub_das_rec_d  = c("-", "8.9", "19.1", "23.8", "45.7")
+  )
+
+pd_rat <- typ_rat |>
+  dplyr::group_by(dose_u_kg, dose_amt) |>
+  dplyr::summarise(
+    cmap_nadir_pct = round(min(cmap), 1),
+    cmap_t_nadir_d = time[which.min(cmap)],
+    das_peak = round(max(digit_abduction_score), 2),
+    das_t_peak_d = time[which.max(digit_abduction_score)],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    species = "Rat",
+    pub_cmap_rec_d = c("49", "70", "126", "140", "224"),
+    pub_das_rec_d  = c("7.6", "22.2", "30.3", "43.2", "65.3")
+  )
+
+pd_human <- typ_human |>
+  dplyr::group_by(dose_u_kg, dose_amt) |>
+  dplyr::summarise(
+    cmap_nadir_pct = round(min(cmap), 1),
+    cmap_t_nadir_d = time[which.min(cmap)],
+    das_peak = NA_real_,
+    das_t_peak_d = NA_real_,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    species = "Human",
+    pub_cmap_rec_d = "90 (~50% recovery)",
+    pub_das_rec_d  = "-"
+  )
+
+pd_summary <- dplyr::bind_rows(pd_mouse, pd_rat, pd_human) |>
+  dplyr::select(species, dose_u_kg, dose_amt, cmap_nadir_pct, cmap_t_nadir_d,
+                pub_cmap_rec_d, das_peak, das_t_peak_d, pub_das_rec_d)
+
+# Deterministic cross-checks on dose-response monotonicity (CMAP falls, DAS rises)
+stopifnot(all(diff(pd_mouse$cmap_nadir_pct) < 0))
+stopifnot(all(diff(pd_mouse$das_peak) > 0))
+stopifnot(all(diff(pd_rat$cmap_nadir_pct) < 0))
+stopifnot(all(diff(pd_rat$das_peak) > 0))
+# Human day 90 typical CMAP ~43.6% ("approximately half of basal CMAP")
+stopifnot(abs(typ_human$cmap[typ_human$time == 90] - 43.6) < 0.5)
+
+pd_summary |>
+  dplyr::rename(
+    "Species" = species,
+    "Dose (U/kg)" = dose_u_kg,
+    "Model amt (mU or U)" = dose_amt,
+    "Sim CMAP nadir (%)" = cmap_nadir_pct,
+    "Sim CMAP t_min (day)" = cmap_t_nadir_d,
+    "Table S2 CMAP recovery (day)" = pub_cmap_rec_d,
+    "Sim DAS peak" = das_peak,
+    "Sim DAS t_max (day)" = das_t_peak_d,
+    "Table S2 DAS recovery (day)" = pub_das_rec_d
+  ) |>
+  knitr::kable(caption = "Simulated typical-value PD metrics across all species and doses compared with published Table S2 recovery landmarks.")
+```
+
+# Assumptions and deviations
+
+* **Rodent `EDK50` unit misprint in Table 1 (`U day^-1` printed vs `mU/day` fitted):** Table 1 labels `EDK50_CMAP` and `EDK50_DAS` as `U day^-1` for mice, rats, and humans alike. However, as demonstrated in the dose-scale table above, Figures 2, 3, 5, and 6 are reproduced across all 18 rodent dose panels only when rodent doses are supplied in milliunits (`amt [mU] = dose [U/kg] * body weight [g]`, i.e., `8-800 mU` for a `20 g` mouse and `80-8000 mU` for a `200 g` rat) with Table 1's rodent `EDK50` numerals in `mU/day`. The maintainers retained Table 1's rodent numerals verbatim with `units$dosing = "mU"` (`mU/day`), while keeping `units$dosing = "U"` (`U/day`) for humans (`0.04 U/kg * 75 kg = 3 U`).
+* **Other Table 1 unit misprints:** Table 1 prints `(mol)` as the unit for `Emax_CMAP` and `Emax_DAS`, whereas both enter Equations 2 and 3 as dimensionless fractional modifiers (`unitless`). Similarly, `Kin_CMAP` is printed with units `day^-1` but carries units `%/day` in Equation 2 so that `Kout_CMAP = Kin_CMAP / Base_CMAP` has units `1/day`.
+* **Typeset omission of compartment indices in Equations 1-3:** The printed equations in the article omit the compartment index on the final `A` term (`-KDE * A`, `-Kout * A`). Figure 1 and the accompanying Methods text confirm these refer to `A(1)` (`depot_kpd`), `A(2)` (`cmap`), and `A(3)` (`digit_abduction_score`), respectively.
+* **Human `Base_CMAP` encoded as estimated:** In Table 1's Humans column, `Emax_CMAP` is explicitly printed as `1 FIX` with `-` in the bootstrap column, whereas `Base_CMAP` is printed as `100 (0.0%)` without `FIX` and with a non-degenerate bootstrap interval `99.98 (99.94-100.04)`. Consistent with the table's marking convention, the maintainers encoded `lemax <- fixed(log(1))` and `lrbase <- log(100)` (estimated; `0.0%` RSE read as rounding below `0.05%`).
+* **Canonical compartment names:** The maintainers ratified `cmap` (compound muscle action potential) and `digit_abduction_score` (rodent digit abduction score, spelled out to avoid conceptual collision with rheumatoid-arthritis `das28` / `das28cfb`) in `inst/references/compartment-names.md`.
+* **Mouse `Emax_CMAP = 1.04` extrapolation:** For the four mouse dose levels where CMAP was observed (`0.4-12 U/kg`, `8-240 mU`), `1 - emax_cmap * ir / (edk50_cmap + ir)` remains strictly positive at all times. At `40 U/kg` (`800 mU`, where Table S1 evaluated DAS only), Equation 2 without clamping predicts a brief negative CMAP nadir (`-2.1%` at day 2). The model reproduces Equation 2 verbatim without clamping.
+* **IIV variance conversion and additive error SDs:** Table 1 reports IIV as `%CV`; values were converted to log-normal variances via `omega^2 = log(1 + CV^2)`. Additive residual errors (`7.11%`, `7.73%`, `12.1%` for CMAP; `0.379`, `0.489` for DAS) are encoded as standard deviations (`addSd_*`), which quantitatively reproduces the 90% prediction-interval widths across Figures 2-6. For display in Figures 5 and 6, negative simulated DAS observations were floored at `0`, matching the published plots.
+* **Literature errata check:** No correction or erratum notice was present in the PMC11687410 XML record as of 2026-12-21.

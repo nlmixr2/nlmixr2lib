@@ -1,0 +1,27 @@
+names:
+- SLOPE_SKIT
+type: continuous
+scope: specific
+units: 1/h
+description: 'Subject-specific empirical-Bayes (posthoc) linear disease-progression
+  slope on the placebo / untreated sKIT compartment from a separately published indirect-response
+  biomarker model that the current downstream PD model treats as a fixed input. Used
+  as a per-subject (time-fixed) covariate in tumor-growth-inhibition models that need
+  to simulate the placebo-arm sKIT trajectory as a comparator for the drug-arm sKIT
+  compartment; appears as `dps_skit = BAS_SKIT * (1 + SLOPE_SKIT * t)` and `kin_skit
+  = dps_skit * kout_skit` inside `model`. Units: document per-model via `covariateData[[SLOPE_SKIT]]$units`.'
+source_aliases:
+- alias: SLO
+  note: '`SLO` -- used in `Hansson_2013b_sunitinib.R` (DDMODEL00000198) as the posthoc
+    sKIT linear disease-progression slope column from the paper''s upstream Hansson
+    2013a biomarker indirect-response fit (DDMODEL00000197).'
+  from: bullet
+example_models: Hansson_2013b_sunitinib.R
+notes: 'Reference: appears directly in the placebo-arm Kin expression for sKIT; not
+  a covariate effect coefficient on a structural rate. Specific scope; same upstream-biomarker
+  dependency rationale as `BAS_SKIT`. Sign convention follows the upstream biomarker
+  fit -- positive slope means the placebo / natural-history sKIT trajectory drifts
+  upward over time (capturing disease progression).'
+gloss: canonical for individual posthoc linear disease-progression slope on soluble
+  KIT from an upstream PD fit
+section: Drug exposure metrics

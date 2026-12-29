@@ -1,0 +1,22 @@
+names:
+- DOSE_CARB_G
+type: continuous
+scope: specific
+units: g
+description: Amount of carbohydrate in the test meal or test drink given at the dose
+  record, in grams. Per-occasion covariate.
+source_aliases:
+- alias: CARB
+  note: '`CARB` -- Guiastrennec 2018 supplementary NONMEM code (Figure S2) `$INPUT`
+    column ''Carbohydrate content of the test drink (g)''. Same units and orientation.'
+  from: bullet
+example_models: Guiastrennec_2018_bile_acids.R
+notes: 'Reference: 93 g in `Guiastrennec_2018_bile_acids.R`, where it also enters
+  a linear effect on the bile-acid lower-small-intestine mean transit time, `MTT *
+  (1 + 0.00614 * (DOSE_CARB_G - 93))` (Guiastrennec 2018 Eq. 6), besides the meal''s
+  energy (4 kcal/g) and fat-equivalent amount (potency Pcarb per g). Well-formed member
+  of the auto-approved `DOSE_<DRUG>_<UNITS>` family; see `DOSE_FAT_G`. A glucose dose
+  in an OGTT is this quantity; a model that doses glucose itself as `amt` in grams
+  does not need the column.'
+gloss: canonical for grams of carbohydrate in an ingested test meal or drink
+section: Inflammation markers
