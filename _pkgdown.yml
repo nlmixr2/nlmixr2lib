@@ -600,6 +600,8 @@ navbar:
         href: articles/Stricker_2015_aminocaproic_acid.html
       - text: "AminocaproicAcid (Stricker 2013)"
         href: articles/Stricker_2013_aminocaproicAcid.html
+      - text: "AminosalicylicAcid (vanderLaan 2021)"
+        href: articles/vanderLaan_2021_aminosalicylicAcid.html
       - text: "Amisulpride (Hopkins 2024)"
         href: articles/Hopkins_2024_amisulpride.html
       - text: "Amisulpride (Huang 2021)"
@@ -22114,6 +22116,7 @@ articles:
   - articles/vanderGaag_2025_osimertinib_pbpk
   - articles/vanderGaag_2026_piflufolastat_pbpk
   - articles/vanderHeijden_2023_alectinib
+  - articles/vanderLaan_2021_aminosalicylicAcid
   - articles/vanderLaan_2021_lamivudine_abacavir
   - articles/vanderLaan_2023_levofloxacin
   - articles/vanderMeijden_2023_polymyxinB

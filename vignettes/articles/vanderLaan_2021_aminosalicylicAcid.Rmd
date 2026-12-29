@@ -1,0 +1,421 @@
+---
+title: "Para-aminosalicylic acid in children with MDR-TB (van der Laan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Para-aminosalicylic acid in children with MDR-TB (van der Laan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model}
+# The between-occasion etas enter through the OCC multiplexer rather than a
+# mu-referenced line, which rxode2 reports whenever the model is parsed; that
+# one expected warning is muffled.
+muffle_expected <- function(expr) {
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      if (grepl("non-mu referenced", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+mod <- muffle_expected(rxode2::rxode(readModelDb("vanderLaan_2021_aminosalicylicAcid")))
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Source: the PAGE 2021 abstract and its poster
+  (<https://www.page-meeting.org/?abstract=9787>). The parameter values come
+  from Table 2 of the poster. The full analysis was later published as van der
+  Laan LE et al., Antimicrob Agents Chemother 2022;66:e0226421; this model is
+  the conference version and was not re-checked against that paper.
+
+Para-aminosalicylic acid (PAS) was given as slow-release granules (PASER)
+with acidic food. Its pharmacokinetics were described by a one-compartment
+model with first-order elimination and absorption through a chain of transit
+compartments, with weight-based allometric scaling, higher clearance with
+concomitant efavirenz, between-subject variability on clearance and
+between-occasion variability on the mean transit time and bioavailability.
+
+# Population
+
+The analysis included 27 South African children (median age 3.87 years, range
+0.58-13.7; median weight 13.3 kg, range 7.15-30.5; 59.3% male; 51.9% Black)
+on an individualised PAS-containing regimen for multidrug- or
+rifampicin-resistant tuberculosis for at least two weeks (abstract Results;
+poster Table 1). Ten children (37%) were below 2 years of age and two below
+1 year. Four (14.8%) were HIV-positive: three on lopinavir/ritonavir-based and
+one on efavirenz-based ART. PAS was dosed at 150-200 mg/kg/day in two divided
+doses, with intensive sampling before the dose and 1, 2, 4, 8 and 11 h after
+it. The same information is available as `mod$population`.
+
+# Source trace
+
+| Parameter / equation | Value | Source |
+|---|---|---|
+| `lcl` (CL, 13.3 kg) | 9.15 L/h | Poster Table 2, CL; footnote a |
+| `lvc` (Vc, 13.3 kg) | 38.7 L | Poster Table 2, Vc; footnote a |
+| `lmtt` | 4.41 h | Poster Table 2, MTT (unit not printed) |
+| `lntr` | 16.3 | Poster Table 2, NN |
+| `lfdepot` | 1 (fixed) | Poster Table 2, F |
+| `e_conmed_efv_cl` | 1.62 | Poster Table 2, effect of efavirenz on CL (+162%) |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Abstract Methods and poster Model (allometry per Holford 2013); exponents not printed |
+| `etalcl` | log(1 + 0.342^2) | Poster Table 2, BSV CL 34.2% |
+| `etaiov_mtt_*` | log(1 + 0.342^2) | Poster Table 2, BOV MTT 34.2% |
+| `etaiov_fdepot_*` | log(1 + 0.651^2) | Poster Table 2, BOV F 65.1% |
+| `addSd` | 0.0782 mg/L (fixed) | Poster Table 2, additive error; footnote c |
+| `propSd` | 0.342 | Poster Table 2, proportional error 34.2% |
+| One compartment, first-order elimination, transit absorption | | Abstract Results; poster Model |
+| `CL = CL_TV (WT/13.3)^0.75 (1 + 1.62 EFV)`, `Vc = V_TV (WT/13.3)` | | Poster Table 2 footnote a; poster Model |
+
+# Closed-form checks
+
+With the random effects removed, the steady-state area under the curve over
+a dosing interval times the clearance must equal the dose (F = 1). This
+checks the transit-chain input, the dose routing and the units together.
+
+```{r mass-balance}
+mb_events <- function(wt, mg_per_kg, tau, n_dose, efv = 0) {
+  dose <- tibble(time = (seq_len(n_dose) - 1) * tau, amt = mg_per_kg * wt, evid = 1L, cmt = "depot")
+  obs <- tibble(time = (n_dose - 1) * tau + seq(0, tau, by = 0.05), amt = 0, evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |>
+    mutate(id = 1L, WT = wt, CONMED_EFV = efv, OCC = 1L) |>
+    arrange(time, desc(evid))
+}
+mb_one <- function(wt, mg_per_kg, tau, n_dose, efv = 0) {
+  ev <- mb_events(wt, mg_per_kg, tau, n_dose, efv)
+  s <- muffle_expected(rxode2::rxSolve(rxode2::zeroRe(mod), events = ev,
+                                       returnType = "data.frame", rtol = 1e-10, atol = 1e-10)) |>
+    filter(time >= (n_dose - 1) * tau)
+  auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  tibble(WT = wt, mg_per_kg = mg_per_kg, tau = tau, CONMED_EFV = efv,
+         cl = s$cl[1], cmax = max(s$Cc), ratio = auc * s$cl[1] / (mg_per_kg * wt))
+}
+mb <- bind_rows(
+  mb_one(13.3, 100, 12, 20),
+  mb_one(13.3, 300, 24, 10),
+  mb_one(7, 100, 12, 20),
+  mb_one(30, 100, 12, 20, efv = 1)
+)
+knitr::kable(mb, digits = 4)
+stopifnot(
+  # Steady-state AUC x CL = dose: a wrong F, unit or transit input moves this
+  # by tens of percent; the trapezoid on a 0.05-h grid is accurate to <0.1%.
+  all(abs(mb$ratio - 1) < 0.005),
+  # Typical CL at the 13.3-kg reference is the Table 2 value
+  abs(mb$cl[1] - 9.15) < 1e-6,
+  # Efavirenz multiplies CL by 2.62 on top of the allometric scaling
+  abs(mb$cl[4] - 9.15 * (30 / 13.3)^0.75 * 2.62) < 1e-6
+)
+```
+
+# Virtual cohort and random effects
+
+The individual random effects are drawn in base R and passed to the solver as
+event-table columns, with the model's own variances, so the cohort is the same
+on every machine. Weight is log-normal around the cohort median of 13.3 kg
+with the spread of the Table 1 interquartile range (10.9-17.0 kg); draws
+outside the observed range of 7.15-30.5 kg are redrawn rather than clamped.
+
+```{r cohort}
+set.seed(20210907)
+om <- mod$omega
+draw_eta <- function(n, nm) rnorm(n, 0, sqrt(om[nm, nm]))
+
+draw_weight <- function(n) {
+  sd_log <- (log(17.0) - log(10.9)) / 1.349
+  wt <- exp(rnorm(n, log(13.3), sd_log))
+  bad <- wt < 7.15 | wt > 30.5
+  while (any(bad)) {
+    wt[bad] <- exp(rnorm(sum(bad), log(13.3), sd_log))
+    bad <- wt < 7.15 | wt > 30.5
+  }
+  wt
+}
+
+draw_etas <- function(ids) {
+  n <- length(ids)
+  tibble(
+    id = ids,
+    etalcl = draw_eta(n, "etalcl"),
+    etaiov_mtt_1 = draw_eta(n, "etaiov_mtt_1"),
+    etaiov_mtt_2 = draw_eta(n, "etaiov_mtt_2"),
+    etaiov_fdepot_1 = draw_eta(n, "etaiov_fdepot_1"),
+    etaiov_fdepot_2 = draw_eta(n, "etaiov_fdepot_2")
+  )
+}
+
+n_sub <- 200
+cohort <- tibble(id = seq_len(n_sub), WT = draw_weight(n_sub),
+                 mg_per_kg = runif(n_sub, 75, 100)) |>
+  left_join(draw_etas(seq_len(n_sub)), by = "id")
+summary(cohort$WT)
+```
+
+# Replicate Figure 1 (visual predictive check)
+
+The poster's Figure 1 is a VPC of the sampled steady-state dosing interval.
+The children were dosed at 150-200 mg/kg/day in two divided doses, so each
+virtual child receives 75-100 mg/kg twice daily for ten days. Doses before
+the sampled one are occasion 1; the sampled dose is occasion 2, with its own
+draw of the between-occasion effects. No virtual child is on efavirenz (one
+of the 27 was).
+
+```{r vpc-sim}
+tau_bid <- 12
+n_dose_bid <- 20
+t_obs_dose <- (n_dose_bid - 1) * tau_bid
+
+ev_vpc <- bind_rows(
+  cohort |> tidyr::crossing(time = (seq_len(n_dose_bid) - 1) * tau_bid) |>
+    mutate(amt = mg_per_kg * WT, evid = 1L, cmt = "depot"),
+  cohort |> tidyr::crossing(time = t_obs_dose + seq(0, 12, by = 0.5)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(OCC = ifelse(time < t_obs_dose, 1L, 2L), CONMED_EFV = 0L) |>
+  arrange(id, time, desc(evid))
+
+sim_vpc <- muffle_expected(rxode2::rxSolve(mod, events = ev_vpc, omega = NA,
+                                           returnType = "data.frame")) |>
+  mutate(tad = time - t_obs_dose)
+stopifnot(!anyNA(sim_vpc$Cc), all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc)))
+```
+
+The simulated median (from the concentrations without residual error) is
+compared with the poster's model-predicted 95% confidence band for the median
+(the pink band of Figure 1), read from the figure by the maintainers at the
+sampling times. The study's individual doses, sampling times and weights are
+not available, so the gate allows a 30% margin on each side of the band.
+
+```{r figure1, fig.width = 7, fig.height = 4.5}
+vpc <- sim_vpc |>
+  group_by(tad) |>
+  summarise(p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95), .groups = "drop")
+
+fig1_band <- tribble(
+  ~tad, ~band_lo, ~band_hi,
+  0, 2.0, 6.5,
+  4, 7.5, 15.9,
+  8, 7.5, 16.1,
+  11, 3.7, 9.5
+)
+
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  geom_errorbar(data = fig1_band, aes(ymin = band_lo, ymax = band_hi), width = 0.3) +
+  labs(
+    x = "Time after dose (h)", y = "PAS concentration (mg/L)",
+    caption = paste("Replicates Figure 1 of van der Laan 2021 (poster): simulated median",
+                    "and 90% interval;\nerror bars are the poster's 95% CI of the median.")
+  ) +
+  theme_bw()
+
+fig1_check <- fig1_band |>
+  left_join(vpc |> select(tad, simulated_median = p50), by = "tad")
+knitr::kable(fig1_check, digits = 2)
+stopifnot(
+  nrow(fig1_check) == 4, !anyNA(fig1_check$simulated_median),
+  all(fig1_check$simulated_median > 0.7 * fig1_check$band_lo),
+  all(fig1_check$simulated_median < 1.3 * fig1_check$band_hi)
+)
+```
+
+# Replicate Figure 2 (peak and trough by dose and regimen)
+
+The poster's Figure 2 shows simulated steady-state peak (Cmax) and trough
+(Cmin) concentrations against weight for the 2019 WHO doses of 200 and
+300 mg/kg/day, given once or twice daily. The WHO weight-band doses are not
+printed, so each virtual child here receives the exact mg/kg dose, and the
+renal maturation function of the poster's simulations is not part of the
+packaged model (see Assumptions). Weights are spread uniformly over 6-35 kg.
+
+```{r fig2-sim}
+regimens <- tribble(
+  ~regimen, ~mg_per_kg_day, ~tau,
+  "200 mg/kg/day once daily", 200, 24,
+  "200 mg/kg/day twice daily", 200, 12,
+  "300 mg/kg/day once daily", 300, 24,
+  "300 mg/kg/day twice daily", 300, 12
+)
+n_arm <- 200
+days <- 10
+
+cohort2 <- tibble(id = seq_len(n_arm * nrow(regimens))) |>
+  mutate(
+    regimen = rep(regimens$regimen, each = n_arm),
+    WT = runif(n(), 6, 35)
+  ) |>
+  left_join(regimens, by = "regimen") |>
+  left_join(draw_etas(seq_len(n_arm * nrow(regimens))), by = "id")
+
+ev_fig2 <- cohort2 |>
+  group_by(id) |>
+  group_modify(function(d, key) {
+    n_dose <- days * 24 / d$tau
+    t_last <- (n_dose - 1) * d$tau
+    bind_rows(
+      tibble(time = (seq_len(n_dose) - 1) * d$tau, amt = d$mg_per_kg_day * d$WT * d$tau / 24,
+             evid = 1L, cmt = "depot"),
+      tibble(time = t_last + seq(0, d$tau, by = 0.25), amt = 0, evid = 0L, cmt = "central")
+    ) |>
+      mutate(t_last = t_last, WT = d$WT, regimen = d$regimen, tau = d$tau,
+             etalcl = d$etalcl, etaiov_mtt_1 = d$etaiov_mtt_1, etaiov_mtt_2 = d$etaiov_mtt_2,
+             etaiov_fdepot_1 = d$etaiov_fdepot_1, etaiov_fdepot_2 = d$etaiov_fdepot_2)
+  }) |>
+  ungroup() |>
+  mutate(OCC = 1L, CONMED_EFV = 0L) |>
+  arrange(id, time, desc(evid))
+
+sim_fig2 <- muffle_expected(rxode2::rxSolve(mod, events = ev_fig2, omega = NA,
+                                            keep = c("regimen", "t_last", "tau"),
+                                            returnType = "data.frame")) |>
+  mutate(tad = time - t_last)
+stopifnot(!anyNA(sim_fig2$Cc), all(sim_fig2$Cc >= -1e-6 * max(sim_fig2$Cc)))
+
+peaks <- sim_fig2 |>
+  group_by(id, regimen) |>
+  summarise(WT = WT[1], Cmax = max(Cc), Cmin = Cc[tad == max(tad)], .groups = "drop") |>
+  mutate(wt_bin = cut(WT, breaks = seq(5, 35, by = 2.5)))
+```
+
+```{r figure2, fig.width = 8, fig.height = 6}
+peaks |>
+  pivot_longer(c(Cmax, Cmin), names_to = "metric", values_to = "conc") |>
+  ggplot(aes(wt_bin, conc)) +
+  geom_boxplot(outlier.shape = NA, fill = "turquoise") +
+  facet_grid(metric ~ regimen, scales = "free_y") +
+  labs(x = "Weight bin (kg)", y = "PAS concentration (mg/L)",
+       caption = "Replicates Figure 2 of van der Laan 2021 (poster), with exact mg/kg doses.") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 90, size = 6))
+```
+
+The medians for 10-15 kg children are compared with values read from the
+poster's Figure 2 by the maintainers. The packaged model reproduces the
+poster's conclusion: only 300 mg/kg once daily brings the median peak into
+the 50-100 mg/L target.
+
+```{r figure2-check}
+fig2_ref <- tribble(
+  ~regimen, ~Cmax_fig, ~Cmin_fig,
+  "200 mg/kg/day once daily", 34, 0.6,
+  "200 mg/kg/day twice daily", 20, 5.0,
+  "300 mg/kg/day once daily", 63, 1.3,
+  "300 mg/kg/day twice daily", 35, 10
+)
+fig2_check <- peaks |>
+  filter(WT >= 10, WT <= 15) |>
+  group_by(regimen) |>
+  summarise(n = n(), Cmax_sim = median(Cmax), Cmin_sim = median(Cmin), .groups = "drop") |>
+  left_join(fig2_ref, by = "regimen") |>
+  mutate(Cmax_ratio = Cmax_sim / Cmax_fig, Cmin_ratio = Cmin_sim / Cmin_fig)
+knitr::kable(fig2_check, digits = 2)
+stopifnot(
+  nrow(fig2_check) == 4, all(fig2_check$n >= 20),
+  # Peak medians: a factor-1.5 envelope covers the unprinted weight-band
+  # doses and reading the boxplots; a wrong CL, Vc or dose moves them more.
+  all(fig2_check$Cmax_ratio > 1 / 1.5 & fig2_check$Cmax_ratio < 1.5),
+  # Twice-daily troughs (once-daily troughs are near zero and too small to read)
+  all(fig2_check$Cmin_ratio[grepl("twice", fig2_check$regimen)] > 0.5),
+  all(fig2_check$Cmin_ratio[grepl("twice", fig2_check$regimen)] < 2),
+  # Poster conclusion: only 300 mg/kg once daily reaches the 50 mg/L target
+  fig2_check$Cmax_sim[fig2_check$regimen == "300 mg/kg/day once daily"] > 50,
+  all(fig2_check$Cmax_sim[fig2_check$regimen != "300 mg/kg/day once daily"] < 50)
+)
+```
+
+# PKNCA validation
+
+The poster reports no NCA table, so the steady-state NCA of the Figure 2
+simulation documents the packaged model's exposures by regimen. The
+comparison with the poster is the Figure 2 check above.
+
+```{r pknca}
+conc_nca <- sim_fig2 |>
+  transmute(id, regimen, time = tad, Cc)
+dose_nca <- sim_fig2 |>
+  distinct(id, regimen) |>
+  left_join(cohort2 |> transmute(id, amt = mg_per_kg_day * WT * tau / 24), by = "id") |>
+  mutate(time = 0)
+intervals <- regimens |>
+  transmute(regimen, start = 0, end = tau, cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | regimen + id, doseu = "mg")
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(summary(nca_res), caption = "Simulated steady-state NCA over one dosing interval.")
+```
+
+# Assumptions and deviations
+
+- **Source.** The model comes from a conference abstract and its poster. The
+  poster's Table 2 is used where the two differ: the abstract gives a typical
+  clearance of 9.36 L/h for a 13-kg child and 65.9% BOV on bioavailability,
+  the poster 9.15 L/h for a 13.3-kg child and 65.1%. The two clearances are
+  not related by the allometric scaling (9.15 x (13/13.3)^0.75 = 8.99 L/h), so
+  they come from different model runs; the later journal article (Antimicrob
+  Agents Chemother 2022) is not used here.
+- **Renal maturation not encoded.** Maturation could not be estimated (two
+  children were below 1 year), so the final model included a sigmoid maturation
+  function with Bayesian priors from the renal-function maturation of Rhodin
+  et al. (2009), with 20% uncertainty. Neither the priors nor the
+  resulting estimates are printed, so the packaged model has no maturation
+  term. Clearance is therefore the mature value scaled by weight, which
+  overpredicts clearance in infants, increasingly so at younger ages. Table 2's
+  typical clearance refers to the 13.3-kg median child (median age 3.87
+  years), for whom renal maturation is expected to be essentially complete.
+- **Allometric exponents.** Allometric scaling of CL and Vc on body weight is
+  stated, citing Holford et al. (2013), but the exponents are not printed;
+  the theory-based 0.75 and 1 of that reference are used, fixed, with the
+  13.3-kg reference weight of Table 2 footnote a.
+- **MTT unit.** Table 2 prints no unit for MTT; hours are assumed, consistent
+  with the hours used for CL and with the peak at 4-8 h in Figure 1.
+- **Absorption.** No absorption rate constant is reported, so the absorption
+  compartment at the end of the transit chain empties at the transit rate,
+  ktr = (NN + 1) / MTT, and MTT is the mean time through the NN transit
+  compartments and the absorption compartment (Savic et al. 2007).
+- **Table 2 footnote b.** MTT and NN carry footnote b, "Bayesian prior (ref
+  2)", where reference 2 is the renal maturation paper of Rhodin et al. The
+  footnote fits the maturation parameters, which are not in the table, rather
+  than the absorption parameters; it is read as misplaced, and the MTT and NN
+  values are used as estimates.
+- **Three identical 34.2% values.** BSV on CL, BOV on MTT and the proportional
+  error are all printed as 34.2%, with different confidence intervals
+  (21.8-46.8, 26.4-45.6 and 28.7-41.1). The coincidence could be a
+  transcription error in the poster; the values are used as printed.
+- **Variability scale.** The poster does not say how the BSV and BOV
+  percentages were computed; the model uses the log-normal conversion
+  `omega^2 = log(1 + CV^2)`. Bioavailability is log-normal around the fixed
+  typical value of 1.
+- **Occasions.** The poster does not define its occasions beyond the efavirenz
+  child contributing two PK profiles. The model carries two occasion slots with
+  equal variances; pass `OCC = 1` throughout for a single-occasion simulation.
+- **Efavirenz.** The +162% effect was estimated from both profiles of the only
+  child on efavirenz-based ART (95% CI +32% to +351%). It is encoded as
+  `CL x (1 + 1.62 x CONMED_EFV)` but rests on one child.
+- **Residual error.** The additive error was fixed at 0.0782 mg/L "to improve
+  model stability" (footnote c) and was inflated by LLOQ/2 for imputed BLQ
+  samples (M6 method) during estimation. Only the fixed value is carried.
+- **Figure 2 doses.** The 2019 WHO weight-band doses are not printed, so the
+  replication uses exact mg/kg doses; it also lacks the maturation function
+  used in the poster's simulations, which matters below about 10 kg.
+- **Covariates not retained.** Fat-free mass, renal function, sex,
+  ethnicity, nutritional status, HIV status, other antiretrovirals and other
+  TB drugs had no detectable effect; they are listed in the model's
+  `covariatesDataExcluded`.
+- **Errata.** A conference abstract and poster have no errata.

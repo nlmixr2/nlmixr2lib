@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van der Laan 2021 para-aminosalicylic acid (`vanderLaan_2021_aminosalicylicAcid`, [PAGE 29 (2021) Abstr 9787](https://www.page-meeting.org/?abstract=9787)) -- South African children treated for multidrug-resistant tuberculosis with slow-release PAS granules.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
