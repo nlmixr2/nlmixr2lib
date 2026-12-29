@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Krzyzanski 2023 indomethacin ([doi:10.1002/psp4.12881](https://doi.org/10.1002/psp4.12881)) -- preterm neonates (<34 weeks gestational age).
+- Add Ji 2023 sugammadex ([doi:10.1111/cts.13429](https://doi.org/10.1111/cts.13429)) -- Korean children reversing rocuronium-induced intense neuromuscular blockade.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

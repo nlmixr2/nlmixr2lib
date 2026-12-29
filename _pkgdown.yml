@@ -14242,6 +14242,8 @@ navbar:
         href: articles/Nie_2025_sufentanil.html
       - text: "Sufentanil pbpk (Han 2025)"
         href: articles/Han_2025_cyp3a4_pediatric_geriatric_pbpk.html
+      - text: "Sugammadex (Ji 2023)"
+        href: articles/Ji_2023_sugammadex.html
       - text: "Sugammadex rocuronium (Grzeskowiak 2023)"
         href: articles/Grzeskowiak_2023_sugammadex_rocuronium.html
       - text: "Sugammadex rocuronium (Kleijn 2011)"
@@ -19310,6 +19312,7 @@ articles:
   - articles/Ji_2022_cefoperazone_sulbactam
   - articles/Ji_2022_gwn323
   - articles/Ji_2022_pemigatinib
+  - articles/Ji_2023_sugammadex
   - articles/Ji_2025_TDI01
   - articles/Ji_2025_eravacycline
   - articles/Ji_2026_ribociclib
