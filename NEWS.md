@@ -28,6 +28,8 @@
 
 - Add Francke 2022 tacrolimus ([doi:10.1007/s00228-022-03323-0](https://doi.org/10.1007/s00228-022-03323-0)) -- adult kidney transplant recipients in the first 3 weeks post-transplantation, with bio-impedance phase angle on clearance (new covariate `PHASE_ANGLE`).
 
+- Add Zhou 2022 simurosertib (TAK-931) concentration-QTcF, heart-rate and QTcP models ([doi:10.1002/cpdd.1075](https://doi.org/10.1002/cpdd.1075)) -- adults with advanced solid tumors.
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - Add Hethey 2021 aluminium ([doi:10.1007/s00204-021-03107-y](https://doi.org/10.1007/s00204-021-03107-y)) -- whole-body PBTK in rats and human adults.

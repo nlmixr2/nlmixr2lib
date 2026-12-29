@@ -13970,6 +13970,12 @@ navbar:
         href: articles/Delavenne_2020_simoctocogAlfa.html
       - text: "Simurosertib (Zhou 2022)"
         href: articles/Zhou_2022_simurosertib.html
+      - text: "Simurosertib HR (Zhou 2022)"
+        href: articles/Zhou_2022_simurosertib_QTc.html
+      - text: "Simurosertib QTcF (Zhou 2022)"
+        href: articles/Zhou_2022_simurosertib_QTc.html
+      - text: "Simurosertib QTcP (Zhou 2022)"
+        href: articles/Zhou_2022_simurosertib_QTc.html
       - text: "Simvastatin (Jin 2014)"
         href: articles/Jin_2014_simvastatin.html
       - text: "Simvastatin (Ogungbenro 2019)"
@@ -22595,6 +22601,7 @@ articles:
   - articles/Zhou_2022_cefoperazone_sulbactam
   - articles/Zhou_2022_danofloxacin_piglet
   - articles/Zhou_2022_simurosertib
+  - articles/Zhou_2022_simurosertib_QTc
   - articles/Zhou_2024_HER2breastCancer_qsp
   - articles/Zhou_2024_cetagliptin
   - articles/Zhou_2024_cetuximab
