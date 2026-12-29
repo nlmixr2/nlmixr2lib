@@ -520,6 +520,8 @@ navbar:
         href: articles/Gupta_2016_amatuximab.html
       - text: "Ambrisentan (Miura 2026)"
         href: articles/Miura_2026_pulmonary_arterial_hypertension.html
+      - text: "Ambrisentan (Okour 2023)"
+        href: articles/Okour_2023_ambrisentan.html
       - text: "Amcenestrant (Cerou 2024)"
         href: articles/Cerou_2024_amcenestrant.html
       - text: "Amcenestrant ameera12 (Cerou 2024)"
@@ -20132,6 +20134,7 @@ articles:
   - articles/Okada_2024_triazolam
   - articles/Okada_2025_rocatinlimab
   - articles/Okamoto_2021_vedolizumab
+  - articles/Okour_2023_ambrisentan
   - articles/Oku_2025_tacrolimus
   - articles/Okubo_2021_apremilast
   - articles/Okumura_2025_ergothioneine_pbpk

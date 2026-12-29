@@ -1,0 +1,646 @@
+---
+title: "Ambrisentan (Okour 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ambrisentan (Okour 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Okour_2023_ambrisentan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Okour_2023_ambrisentan"))$description`
+* Source: PAGE 31 (2023) Abstract 10285 (<https://www.page-meeting.org/?abstract=10285>).
+
+This model was extracted directly from the PAGE 31 (2023) conference abstract.
+A later full journal article reporting this paediatric ambrisentan population
+pharmacokinetic and exposure-response analysis has been published:
+Okour M et al., *J Clin Pharmacol* 2023;63(5):593-603
+(<https://doi.org/10.1002/jcph.2199>). That journal article was not used for
+this extraction; parameter values and metadata reflect the PAGE 31 abstract
+only. For an independent one-compartment ambrisentan population PK model in
+Japanese paediatric and adult patients, see
+`readModelDb("Miura_2026_ambrisentan")`.
+
+# Population
+
+The analysis dataset came from Study AMB112529, a 24-week randomised,
+open-label trial evaluating the safety, tolerability, and efficacy of
+weight-adjusted low- and high-dose oral ambrisentan in paediatric patients aged
+8 to <18 years with pulmonary arterial hypertension (PAH). In total, 39
+paediatric patients contributed 211 plasma ambrisentan observations: 20 subjects
+(111 observations) in the low-dose group and 19 subjects (100 observations) in
+the high-dose group. Body weight in the analysis dataset ranged from 20 to
+77 kg. Analyses were conducted in NONMEM version 7.4.1 via PDx-Pop version 5.2,
+and the final model was evaluated by confidence-interval prediction-corrected
+visual predictive check (CI pc-VPC).
+
+Sex distribution, race/ethnicity, age and weight medians, and the exact
+milligram dose levels per weight band were not printed in the PAGE 31 abstract.
+The available study metadata are stored programmatically in
+`rxode2::rxode(readModelDb("Okour_2023_ambrisentan"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment on each `ini()`
+line in `inst/modeldb/specificDrugs/Okour_2023_ambrisentan.R`. The table below
+summarises every parameter and structural equation against the PAGE 31 (2023)
+Abstract 10285 text.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg) | `log(1.17)` (1.17 L/h; 95% CI 1.04, 1.33) | PAGE 31 Abstr 10285, Results |
+| `lvc` (Vc/F at 70 kg) | `log(12.3)` (12.3 L; 95% CI 8.94, 16.8) | PAGE 31 Abstr 10285, Results |
+| `lvp` (Vp/F at 70 kg) | `log(81.3)` (81.3 L; 95% CI 50.2, 132) | PAGE 31 Abstr 10285, Results |
+| `lq` (Q/F at 70 kg) | `log(0.457)` (0.457 L/h; 95% CI 0.302, 0.691) | PAGE 31 Abstr 10285, Results |
+| `lka` (Ka) | `log(2.46)` (2.46 1/h; 95% CI 1.49, 4.07) | PAGE 31 Abstr 10285, Results |
+| `ltlag` (ALAG) | `log(0.525)` (0.525 h; 95% CI 0.393, 0.700) | PAGE 31 Abstr 10285, Results |
+| `e_wt_cl_q` | `fixed(0.75)` | PAGE 31 Abstr 10285, Results ("fixed to the theoretical values for allometric scaling"; confirmed on CL/F by 20-77 kg range 0.457-1.26 L/h; applied to Q/F as well) |
+| `e_wt_vc_vp` | `fixed(1)` | PAGE 31 Abstr 10285, Results ("V/F scaled linearly with weight, ranging from 3.51-13.5 L" across 20-77 kg; applied to Vp/F as well) |
+| `etalcl`, `etalvc`, `etalvp`, `etalq`, `etalka`, `etaltlag` | `fixed(0)` | Not reported in PAGE 31 Abstr 10285 (see Assumptions and deviations) |
+| `propSd` | `fixed(0)` | Not reported in PAGE 31 Abstr 10285 (see Assumptions and deviations) |
+| Two-compartment ODEs with first-order absorption (`d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`) and `alag(depot)` | n/a | PAGE 31 Abstr 10285, Results ("two-compartment model with first-order absorption and elimination and an absorption lag-time") |
+| Observation `Cc <- central / vc` | n/a | Standard linear concentration definition (dose in mg, volume in L -> Cc in mg/L) |
+
+# Virtual cohort
+
+Individual Study AMB112529 subject records and the exact milligram doses for
+the low- and high-dose weight-adjusted arms are not printed in the PAGE 31
+abstract. Because inter-individual variability and residual error were not
+reported (both encoded as `fixed(0)`), all variation across virtual subjects
+below reflects body-weight allometric scaling across the Study AMB112529 weight
+range (20 to 77 kg).
+
+We construct two deterministic event tables:
+
+1. **Landmark weight grid (`20, 35, 50, 70, 77 kg`)** receiving a single
+   illustrative 5 mg oral dose, used to verify the abstract's reported CL/F and
+   Vc/F ranges across 20-77 kg and to illustrate concentration-time profiles.
+2. **Three illustrative oral dose arms (30 virtual subjects per arm; 90
+   subjects total)** spanning the 20-77 kg paediatric weight range:
+   - `2.5 mg (20-34 kg)`
+   - `5 mg (35-77 kg)`
+   - `10 mg (35-77 kg)`
+
+Because the peripheral volume is large relative to inter-compartmental
+clearance (`Vp/F = 81.3 L`, `Q/F = 0.457 L/h` at 70 kg), the terminal
+elimination half-life is long (~127 to 178 h across 20-77 kg). Single-dose
+observations therefore extend to 720 h (30 days) with dense sampling around the
+0.525 h absorption lag time and early absorption peak.
+
+```{r cohort}
+set.seed(202310285L)
+
+obs_times_sd <- sort(unique(c(
+  0, 0.25, 0.5, 0.525, 0.6, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 16, 24,
+  seq(36, 168, by = 12),
+  seq(192, 720, by = 24)
+)))
+
+make_sd_cohort <- function(wt_vec, dose_mg, treatment_label, id_offset = 0L) {
+  n <- length(wt_vec)
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = wt_vec,
+    treatment = treatment_label
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_mg,
+      evid = 1L,
+      cmt  = "depot"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_sd) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Landmark weights across the Study AMB112529 range (20-77 kg), 5 mg single dose
+landmark_wt <- c(20, 35, 50, 70, 77)
+events_landmark <- make_sd_cohort(
+  wt_vec          = landmark_wt,
+  dose_mg         = 5,
+  treatment_label = "5 mg single dose",
+  id_offset       = 0L
+) |>
+  dplyr::mutate(wt_label = paste0(WT, " kg"))
+
+# 2. Three illustrative single-dose arms across 20-77 kg (30 subjects/arm, disjoint IDs)
+n_per_arm <- 30L
+events_sd <- dplyr::bind_rows(
+  make_sd_cohort(
+    wt_vec          = seq(20, 34, length.out = n_per_arm),
+    dose_mg         = 2.5,
+    treatment_label = "2.5 mg (20-34 kg)",
+    id_offset       = 0L
+  ),
+  make_sd_cohort(
+    wt_vec          = seq(35, 77, length.out = n_per_arm),
+    dose_mg         = 5,
+    treatment_label = "5 mg (35-77 kg)",
+    id_offset       = n_per_arm
+  ),
+  make_sd_cohort(
+    wt_vec          = seq(35, 77, length.out = n_per_arm),
+    dose_mg         = 10,
+    treatment_label = "10 mg (35-77 kg)",
+    id_offset       = 2L * n_per_arm
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+All solves pass `addlKeepsCov = FALSE` explicitly because the model uses an
+absorption lag time (`alag(depot)`). Because `WT` is time-fixed per subject,
+`covsInterpolation = "locf"` and `"nocb"` produce identical profiles. Tight ODE
+tolerances (`rtol = 1e-10`, `atol = 1e-12`) are used so that numerical
+integration matches closed-form compartment mass balance across the 720 h
+terminal tail.
+
+```{r simulate}
+mod <- readModelDb("Okour_2023_ambrisentan")
+
+sim_landmark <- rxode2::rxSolve(
+  mod,
+  events         = events_landmark,
+  keep           = c("WT", "wt_label", "treatment"),
+  addlKeepsCov   = FALSE,
+  rtol           = 1e-10,
+  atol           = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_landmark$Cc),
+  all(sim_landmark$Cc >= -1e-6 * max(sim_landmark$Cc))
+)
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events         = events_sd,
+  keep           = c("WT", "treatment"),
+  addlKeepsCov   = FALSE,
+  rtol           = 1e-10,
+  atol           = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+```
+
+## Verification of reported allometric scaling ranges
+
+The PAGE 31 abstract states that for the Study AMB112529 weight range of
+20-77 kg, `CL/F` ranged from `0.457` to `1.26 L/h` and `Vc/F` scaled linearly
+from `3.51` to `13.5 L`, anchored at `CL/F = 1.17 L/h`, `Vc/F = 12.3 L`,
+`Vp/F = 81.3 L`, `Q/F = 0.457 L/h`, `Ka = 2.46 1/h`, and `ALAG = 0.525 h` for
+a 70 kg subject. The chunk below verifies every reported value directly from
+the solved model output, as well as the absorption lag time (`Cc = 0` for
+`time <= 0.525 h`).
+
+```{r verify-scaling}
+param_check <- sim_landmark |>
+  dplyr::group_by(WT) |>
+  dplyr::summarise(
+    cl   = dplyr::first(cl),
+    vc   = dplyr::first(vc),
+    q    = dplyr::first(q),
+    vp   = dplyr::first(vp),
+    ka   = dplyr::first(ka),
+    tlag = dplyr::first(tlag),
+    .groups = "drop"
+  )
+
+row_20 <- param_check[param_check$WT == 20, ]
+row_70 <- param_check[param_check$WT == 70, ]
+row_77 <- param_check[param_check$WT == 77, ]
+
+stopifnot(
+  abs(round(row_20$cl, 3) - 0.457) < 1e-9,
+  abs(round(row_77$cl, 2) - 1.26)  < 1e-9,
+  abs(round(row_20$vc, 2) - 3.51)  < 1e-9,
+  abs(round(row_77$vc, 1) - 13.5)  < 1e-9,
+  abs(row_70$cl   - 1.17)  < 1e-9,
+  abs(row_70$vc   - 12.3)  < 1e-9,
+  abs(row_70$vp   - 81.3)  < 1e-9,
+  abs(row_70$q    - 0.457) < 1e-9,
+  abs(row_70$ka   - 2.46)  < 1e-9,
+  abs(row_70$tlag - 0.525) < 1e-9
+)
+
+# Confirm absorption lag: concentration remains zero up to ALAG = 0.525 h and
+# rises immediately after.
+pre_lag  <- sim_landmark |> dplyr::filter(time <= 0.525)
+post_lag <- sim_landmark |> dplyr::filter(time == 0.6)
+stopifnot(
+  max(abs(pre_lag$Cc)) < 1e-12,
+  all(post_lag$Cc > 0)
+)
+
+param_check |>
+  dplyr::rename(
+    "Body weight (kg)" = WT,
+    "CL/F (L/h)"       = cl,
+    "Vc/F (L)"         = vc,
+    "Q/F (L/h)"        = q,
+    "Vp/F (L)"         = vp,
+    "Ka (1/h)"         = ka,
+    "ALAG (h)"         = tlag
+  ) |>
+  knitr::kable(
+    digits  = 3,
+    caption = "Model-predicted typical PK parameters across the Study AMB112529 body-weight range (20-77 kg)."
+  )
+```
+
+# Predicted concentration-time profiles
+
+The PAGE 31 conference abstract does not contain any published figures to
+replicate numerically. The two figures below illustrate (1) the biphasic
+disposition and 0.525 h absorption lag across body weights of 20 to 77 kg after
+a single 5 mg oral dose, and (2) the resulting typical-value exposure envelope
+across the three illustrative weight-adjusted dosing arms. Because IIV and
+residual error are encoded as `fixed(0)`, shaded ribbons represent the range of
+typical-value trajectories induced by body weight within each arm, not
+inter-individual random effects.
+
+```{r figure-landmark}
+sim_landmark |>
+  dplyr::filter(time <= 24) |>
+  dplyr::mutate(wt_label = factor(wt_label, levels = paste0(landmark_wt, " kg"))) |>
+  ggplot(aes(x = time, y = Cc, colour = wt_label)) +
+  geom_line(linewidth = 0.85) +
+  geom_vline(xintercept = 0.525, linetype = "dashed", colour = "grey45") +
+  labs(
+    x       = "Time after dose (h)",
+    y       = "Ambrisentan plasma Cc (mg/L)",
+    colour  = "Body weight",
+    title   = "Typical-value ambrisentan profiles over 0-24 h after a single 5 mg oral dose",
+    caption = "Dashed vertical line marks ALAG = 0.525 h. Allometric scaling referenced to 70 kg; IIV = 0."
+  ) +
+  theme_bw()
+```
+
+```{r figure-arms}
+arm_levels <- c("2.5 mg (20-34 kg)", "5 mg (35-77 kg)", "10 mg (35-77 kg)")
+
+sim_sd |>
+  dplyr::filter(time <= 168) |>
+  dplyr::mutate(
+    Cc        = pmax(Cc, 0),
+    treatment = factor(treatment, levels = arm_levels)
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(Q05 > 0) |>
+  ggplot(aes(x = time, y = Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.85) +
+  scale_y_log10() +
+  labs(
+    x       = "Time after dose (h)",
+    y       = "Ambrisentan plasma Cc (mg/L)",
+    colour  = "Illustrative arm",
+    fill    = "Illustrative arm",
+    title   = "Weight-driven typical-value concentration envelopes (0-168 h, semilog)",
+    caption = "Median and 5th-95th percentiles reflect body-weight variation across each arm (IIV fixed at 0)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Single-dose noncompartmental parameters (`Cmax`, `Tmax`, `AUClast`,
+`AUC0-inf (obs)`, and terminal `t1/2`) are computed across the three
+illustrative treatment arms over `0-720 h` using `PKNCA`.
+
+```{r pknca-sd, message = FALSE, warning = FALSE}
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_nca_sd <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a pre-dose time = 0 row per (id, treatment)
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_df_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd)
+)
+
+nca_tbl_sd <- as.data.frame(nca_res_sd$result)
+
+# Verify exact linear-PK mass-balance identity: AUC0-inf = Dose / (CL/F)
+cl_by_id <- sim_sd |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    WT = dplyr::first(WT),
+    cl = dplyr::first(cl),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    dose_df_sd |> dplyr::select(id, amt),
+    by = "id"
+  ) |>
+  dplyr::mutate(auc_analytic = amt / cl)
+
+auc_check <- nca_tbl_sd |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(cl_by_id, by = c("id", "treatment")) |>
+  dplyr::mutate(rel_err = abs(PPORRES / auc_analytic - 1))
+
+stopifnot(
+  nrow(auc_check) == nrow(cl_by_id),
+  !anyNA(auc_check$PPORRES),
+  max(auc_check$rel_err) < 0.01
+)
+
+nca_summary_sd <- nca_tbl_sd |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf("%.3f (%.3f - %.3f)", median(PPORRES), min(PPORRES), max(PPORRES)),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arm_levels)) |>
+  dplyr::arrange(treatment)
+
+nca_summary_sd |>
+  dplyr::rename(
+    "Treatment arm"             = treatment,
+    "Cmax (mg/L)"               = cmax,
+    "Tmax (h)"                  = tmax,
+    "AUC0-720 (mg*h/L)"         = auclast,
+    "AUC0-inf,obs (mg*h/L)"     = aucinf.obs,
+    "Terminal t1/2 (h)"         = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose PKNCA summary by illustrative arm, median (min - max) across weight range."
+  )
+```
+
+## Steady-state once-daily exposure check
+
+The abstract's Conclusions note that steady-state systemic exposures
+(`AUC_ss` and `Cmax,ss`) under weight-based dosing in 8 to <18-year-old
+paediatric subjects were comparable to adults. To verify steady-state
+mass balance and exposure scaling, we simulate once-daily dosing (`ii = 24 h`,
+`ss = 1`) for three representative subjects (`25 kg` at `2.5 mg QD`, `50 kg` at
+`5 mg QD`, and a `70 kg` reference subject at `5 mg QD`) and compute `AUC0-24,ss`
+and `Cmax,ss` via `PKNCA`.
+
+```{r pknca-ss, message = FALSE, warning = FALSE}
+obs_times_ss <- sort(unique(c(
+  0, 0.25, 0.5, 0.525, 0.6, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24
+)))
+
+ss_design <- tibble::tibble(
+  id        = 1:3,
+  WT        = c(25, 50, 70),
+  dose_mg   = c(2.5, 5, 5),
+  treatment = c("2.5 mg QD (25 kg)", "5 mg QD (50 kg)", "5 mg QD (70 kg ref)")
+)
+
+ss_doses <- ss_design |>
+  dplyr::mutate(
+    time = 0,
+    amt  = dose_mg,
+    evid = 1L,
+    cmt  = "depot",
+    ss   = 1L,
+    ii   = 24
+  )
+
+ss_obs <- ss_design |>
+  tidyr::crossing(time = obs_times_ss) |>
+  dplyr::mutate(
+    amt  = NA_real_,
+    evid = 0L,
+    cmt  = "central",
+    ss   = 0L,
+    ii   = 0
+  )
+
+events_ss <- dplyr::bind_rows(ss_doses, ss_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events       = events_ss,
+  keep         = c("WT", "treatment"),
+  addlKeepsCov = FALSE,
+  rtol         = 1e-10,
+  atol         = 1e-12,
+  ssRtol       = 1e-10,
+  ssAtol       = 1e-12,
+  maxsteps     = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  sim_ss |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_obj_ss <- PKNCA::PKNCAdose(
+  ss_doses |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_res_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss)
+)
+
+nca_tbl_ss <- as.data.frame(nca_res_ss$result)
+
+# Steady-state AUC0-24,ss must equal Dose / (CL/F)
+ss_auc_check <- nca_tbl_ss |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(
+    sim_ss |>
+      dplyr::group_by(id, treatment) |>
+      dplyr::summarise(cl = dplyr::first(cl), .groups = "drop"),
+    by = c("id", "treatment")
+  ) |>
+  dplyr::left_join(ss_design |> dplyr::select(id, dose_mg), by = "id") |>
+  dplyr::mutate(
+    auc_analytic = dose_mg / cl,
+    rel_err      = abs(PPORRES / auc_analytic - 1)
+  )
+
+stopifnot(
+  nrow(ss_auc_check) == nrow(ss_design),
+  !anyNA(ss_auc_check$PPORRES),
+  max(ss_auc_check$rel_err) < 0.01
+)
+
+nca_tbl_ss |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav) |>
+  dplyr::rename(
+    "Regimen"              = treatment,
+    "Cmax,ss (mg/L)"       = cmax,
+    "Tmax,ss (h)"          = tmax,
+    "Cmin,ss (mg/L)"       = cmin,
+    "AUC0-24,ss (mg*h/L)"  = auclast,
+    "Cavg,ss (mg/L)"       = cav
+  ) |>
+  knitr::kable(
+    digits  = 3,
+    caption = "Simulated steady-state PKNCA parameters over a 24 h dosing interval (typical-value subjects)."
+  )
+```
+
+## Comparison against published NCA
+
+PAGE 31 (2023) Abstract 10285 does not print numerical NCA tables (`Cmax`,
+`Tmax`, `AUC`, or `t1/2`), so no side-by-side `ncaComparisonTable()` can be
+constructed against published NCA summary statistics. Quantitative verification
+instead rests on (1) exact reproduction of the abstract's reported typical
+values at 70 kg and its Study AMB112529 20-77 kg allometric parameter ranges
+(`CL/F = 0.457-1.26 L/h`; `Vc/F = 3.51-13.5 L`), and (2) verification that both
+single-dose `AUC0-inf,obs` and steady-state `AUC0-24,ss` match the theoretical
+linear-PK identity `Dose / (CL/F)` within 1% for every simulated subject.
+
+# Assumptions and deviations
+
+* **Conference-abstract source and later full paper.** All model parameters
+  and population metadata come from PAGE 31 (2023) Abstract 10285. A subsequent
+  full journal publication describing this analysis exists (Okour M et al.,
+  *J Clin Pharmacol* 2023;63(5):593-603; DOI `10.1002/jcph.2199`), which was
+  not consulted for this extraction and may provide IIV variances, residual
+  error estimates, and detailed baseline demographics.
+* **Erratum -- inter-individual variability not reported (`fixed(0)`).**
+  The PAGE 31 abstract does not report IIV variances or CVs for any PK
+  parameter. Rather than substituting class-typical placeholder variances, all
+  six etas (`etalcl`, `etalvc`, `etalvp`, `etalq`, `etalka`, `etaltlag`) are
+  encoded as `fixed(0)`. Simulations with the packaged model therefore return
+  typical-value (body-weight-driven) trajectories unless a user supplies an
+  `omega` matrix.
+* **Erratum -- residual unexplained variability not reported (`fixed(0)`).**
+  The abstract does not specify a residual error model or magnitude.
+  Proportional residual SD (`propSd`) is encoded as `fixed(0)` rather than a
+  placeholder value.
+* **Erratum -- theoretical allometric exponents (`0.75` and `1`) and extension
+  to `Q/F` and `Vp/F`.** The abstract states that the effect of body weight on
+  `CL/F` and `V/F` was fixed to "the theoretical values for allometric scaling"
+  without printing numerical exponents, and does not separately list the
+  exponents on `Q/F` or `Vp/F`. Standard theoretical allometric exponents
+  (`0.75` for clearances, `1` for volumes) referenced to 70 kg are encoded as
+  `e_wt_cl_q = fixed(0.75)` and `e_wt_vc_vp = fixed(1)`. For `CL/F` and `Vc/F`,
+  these values exactly reproduce the abstract's reported 20-77 kg ranges
+  (`CL/F`: 0.457-1.26 L/h; `Vc/F`: 3.51-13.5 L). Applying the same exponents to
+  `Q/F` and `Vp/F` follows standard theoretical allometry and aligns with the
+  abstract's statement that body weight was a significant covariate on the
+  apparent clearance and volume parameters.
+* **Concentration units.** The abstract reports clearances in `L/hr` and
+  volumes in `L` without stating a plasma concentration unit. With oral doses
+  in `mg` and volumes in `L`, `Cc = central / vc` is reported in `mg/L`
+  (`1 mg/L = 1 ug/mL = 1000 ng/mL`) without introducing an unstated scaling
+  multiplier.
+* **Illustrative vignette dosing.** The abstract describes weight-adjusted low-
+  and high-dose oral ambrisentan treatment groups in Study AMB112529 without
+  printing the exact milligram doses or weight cutoffs. The 2.5 mg, 5 mg, and
+  10 mg regimens simulated above are illustrative oral ambrisentan doses chosen
+  to span the 20-77 kg weight range.
+* **Lag-time covariate pairing.** All `rxSolve()` calls pass
+  `addlKeepsCov = FALSE` explicitly because `alag(depot)` is present. Body
+  weight (`WT`) is constant across all rows of each subject, so `locf` and
+  `nocb` covariate interpolation are equivalent.
+* **Correction check.** No erratum or correction notice for PAGE 31 (2023)
+  Abstract 10285 was listed on the PAGE meeting archive page as of 2026-12-29.
