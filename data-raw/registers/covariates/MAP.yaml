@@ -15,20 +15,10 @@ source_aliases:
     separately over the intra-anaesthetic and the post-anaesthetic period) and Table
     2 row `MAP_CLnonfilt`; same orientation, no value transformation.'
   from: bullet
-- alias: MAP
-  note: '`MAP` -- Yiew 2020 (cats; indirect oscillometric MAP recorded with each blood
-    sample and evaluated at every time point in the covariate search); same orientation,
-    no value transformation.'
-  from: bullet
-example_models:
-- Busse_2022_meropenem.R
-- Yiew_2020_crystalloidColloid_cat.R
-- Yiew_2020_hypertonicSaline_cat.R
-- Yiew_2020_tetrastarch_cat.R
+example_models: Busse_2022_meropenem.R
 notes: 'Reference: used with linear-deviation forms `(1 + e * (MAP - ref))` or power
   scaling `(MAP / ref)^exponent`. Reference values observed: 75 mmHg (Busse 2022,
-  close to the 75.4 mmHg cohort median of per-patient medians); 84 mmHg (Yiew 2020
-  cats, mean of all measurements over the study). General scope because
+  close to the 75.4 mmHg cohort median of per-patient medians). General scope because
   mean arterial pressure is a universally applicable vital sign. Sibling of `HR`,
   `SBP` and `DBP`. The corresponding model *output* state of haemodynamic PD models
   is `map` in `data-raw/registers/compartments/` -- this column is an input, not a prediction,

@@ -5,7 +5,7 @@ Yiew_2020_tetrastarch_cat <- function() {
   units <- list(time = "min", dosing = "mL", concentration = "mL/mL")
 
   covariateData <- list(
-    MAP = list(
+    MEAN_ARTERIAL_PRESSURE = list(
       description = "Mean arterial pressure (indirect, oscillometric)",
       units = "mmHg",
       type = "continuous",
@@ -53,7 +53,7 @@ Yiew_2020_tetrastarch_cat <- function() {
     lkel <- log(log(2) / 104); label("Elimination rate constant k10 at MAP 84 mmHg (1/min)") # Results: HES t1/2 = 104 min (95% CI 69-213) at MAP 84 mmHg; Table 2 'k10' = 0.007 /min (0.003-0.010)
 
     # Covariate effect: Results, 'Individual fluid analysis'
-    e_map_kel <- 2.904; label("Power exponent of MAP / 84 mmHg on k10 (unitless)") # Results: HES MAP-k10 covariance 2.904 (95% CI 0.017-5.790)
+    cov_mean_arterial_pressure_kel <- 2.904; label("Power exponent of MAP / 84 mmHg on k10 (unitless)") # Results: HES MAP-k10 covariance 2.904 (95% CI 0.017-5.790)
 
     # Residual error: the paper reports neither the residual-error model nor
     # its magnitude, so both endpoints carry a zero additive SD.
@@ -64,7 +64,7 @@ Yiew_2020_tetrastarch_cat <- function() {
   model({
     vc <- exp(lvc)
     # k10 individual = k10 population x (MAP / mean MAP)^covariance (Results)
-    kel <- exp(lkel) * (MAP / 84)^e_map_kel
+    kel <- exp(lkel) * (MEAN_ARTERIAL_PRESSURE / 84)^cov_mean_arterial_pressure_kel
 
     # State is the volume expansion above baseline (mL): central = v(t) - V
     # (Equation 2); the infusion R0 enters central

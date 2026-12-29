@@ -35,10 +35,10 @@ The paper contributes four models, one file each:
 
 | Model | Analysis | Structure | Covariates |
 |-------|----------|-----------|------------|
-| `Yiew_2020_crystalloidColloid_cat` | All three fluids together (n = 29 occasions) | 2-VOFS | fluid type (`TRT`) on `Vc`; `MAP` on k12 |
+| `Yiew_2020_crystalloidColloid_cat` | All three fluids together (n = 29 occasions) | 2-VOFS | fluid type (`TRT`) on `Vc`; `MEAN_ARTERIAL_PRESSURE` on k12 |
 | `Yiew_2020_plasmaLyteA_cat` | Plasma-Lyte A only (n = 9) | 2-VOFS | none |
-| `Yiew_2020_hypertonicSaline_cat` | 5% hypertonic saline only (n = 10) | 2-VOFS | `MAP` on k10 |
-| `Yiew_2020_tetrastarch_cat` | 6% tetrastarch 130/0.4 only (n = 10) | 1-VOFS | `MAP` on k10 |
+| `Yiew_2020_hypertonicSaline_cat` | 5% hypertonic saline only (n = 10) | 2-VOFS | `MEAN_ARTERIAL_PRESSURE` on k10 |
+| `Yiew_2020_tetrastarch_cat` | 6% tetrastarch 130/0.4 only (n = 10) | 1-VOFS | `MEAN_ARTERIAL_PRESSURE` on k10 |
 
 The group analysis also fitted a 1-VOFS model (Table 1: V = 409 mL,
 k10 = 0.003 /min), which the 2-VOFS model replaced (-2LL 292 to 264); that
@@ -82,15 +82,15 @@ str(mod_grp()$population)
 | `Cc = central / vc` (plasma dilution) | -- | Equation 1 |
 | Group `lvc`, `lkel`, `lk12`, `lk21` | log(139 mL), log(0.007), log(0.326), log(0.190) /min | Table 1, 2-VOFS rows |
 | Group `e_trt_hs_vc`, `e_trt_hes_vc` | -1.840, -1.298 | Results, 'Group fluid analysis' (`Vc individual = Vc population x e^covariance`) |
-| Group `e_map_k12` | 0.053 | Results, 'Group fluid analysis' (`k12 individual = k12 population x (MAP / mean MAP)^covariance`) |
+| Group `cov_mean_arterial_pressure_k12` | 0.053 | Results, 'Group fluid analysis' (`k12 individual = k12 population x (MAP / mean MAP)^covariance`) |
 | PLA `lvc`, `lk12`, `lk21` | log(74.25 mL), log(0.753), log(0.161) /min | Table 2, PLA column |
 | PLA `lkel` | log(ln 2 / 49) = log(0.01415 /min) | Results, t1/2 = 49 min; Equation 6; Table 2 prints 0.014 |
 | HS `lvc`, `lk12`, `lk21` | log(32.41 mL), log(0.141), log(0.186) /min | Table 2, HS column |
 | HS `lkel` | log(ln 2 / 319) = log(0.002173 /min) | Results, t1/2 = 319 min at MAP 84 mmHg; Equation 6; Table 2 prints 0.002 |
-| HS `e_map_kel` | -2.865 | Results, 'Individual fluid analysis' |
+| HS `cov_mean_arterial_pressure_kel` | -2.865 | Results, 'Individual fluid analysis' |
 | HES `lvc` (V) | log(80.33 mL) | Table 2, HES column |
 | HES `lkel` | log(ln 2 / 104) = log(0.006665 /min) | Results, t1/2 = 104 min at MAP 84 mmHg; Equation 6; Table 2 prints 0.007 |
-| HES `e_map_kel` | 2.904 | Results, 'Individual fluid analysis' |
+| HES `cov_mean_arterial_pressure_kel` | 2.904 | Results, 'Individual fluid analysis' |
 | MAP centring value | 84 mmHg | Results (mean MAP; HS and HES half-lives quoted 'when MAP was 84 mmHg') |
 | `addSd`, `addSd_urine` | 0 (fixed) | not reported |
 
@@ -98,14 +98,14 @@ str(mod_grp()$population)
 
 Each model has two endpoints (`Cc` and `urine`), so each observation row
 nominates the first with `dvid = 1`; rxode2 still returns every state and
-derived variable as a column. Unless stated, `MAP` is held at its centring
+derived variable as a column. Unless stated, `MEAN_ARTERIAL_PRESSURE` is held at its centring
 value of 84 mmHg, at which every MAP term equals 1, and the body weight is
 5 kg, the weight of the paper's own simulations (Table 3, Figure 8).
 
 ```{r helpers}
 # Infusion segments: `rates` (mL/min) applied over consecutive windows that
 # start at `starts` (min) and end at the next start or at `tend`.
-make_events <- function(starts, rates, tend = 180, TRT = 0, MAP = 84,
+make_events <- function(starts, rates, tend = 180, TRT = 0, MEAN_ARTERIAL_PRESSURE = 84,
                         obs_times = seq(0, tend, by = 0.5)) {
   ends <- c(starts[-1], tend)
   dose_rows <- data.frame(
@@ -118,7 +118,7 @@ make_events <- function(starts, rates, tend = 180, TRT = 0, MAP = 84,
   )
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(time, dplyr::desc(evid)) |>
-    dplyr::mutate(TRT = TRT, MAP = MAP)
+    dplyr::mutate(TRT = TRT, MEAN_ARTERIAL_PRESSURE = MEAN_ARTERIAL_PRESSURE)
 }
 
 solve_typ <- function(mod, events) {
@@ -313,8 +313,8 @@ The paper's half-life is `ln 2 / k10` (Equation 6), quoted at a MAP of
 84 mmHg for HS and HES.
 
 ```{r halflife}
-kel_of <- function(mod, MAP = 84) {
-  s <- solve_typ(mod, make_events(0, 1, tend = 1, MAP = MAP, obs_times = 0))
+kel_of <- function(mod, MEAN_ARTERIAL_PRESSURE = 84) {
+  s <- solve_typ(mod, make_events(0, 1, tend = 1, MEAN_ARTERIAL_PRESSURE = MEAN_ARTERIAL_PRESSURE, obs_times = 0))
   s$kel[1]
 }
 thalf <- data.frame(
@@ -328,11 +328,11 @@ stopifnot(all(abs(thalf$t_half_min[-1] / thalf$paper[-1] - 1) < 1e-6))
 # MAP across the observed interquartile range (74-93 mmHg).
 map_grid <- c(74, 84, 93)
 map_effects <- data.frame(
-  MAP = map_grid,
+  MEAN_ARTERIAL_PRESSURE = map_grid,
   HS_t_half = log(2) / vapply(map_grid, function(m) kel_of(mod_hs, m), numeric(1)),
   HES_t_half = log(2) / vapply(map_grid, function(m) kel_of(mod_hes, m), numeric(1)),
   group_k12 = vapply(map_grid, function(m) {
-    s <- solve_typ(mod_grp, make_events(0, 1, tend = 1, MAP = m, obs_times = 0))
+    s <- solve_typ(mod_grp, make_events(0, 1, tend = 1, MEAN_ARTERIAL_PRESSURE = m, obs_times = 0))
     s$k12[1]
   }, numeric(1))
 )

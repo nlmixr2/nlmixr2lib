@@ -20,7 +20,7 @@ Yiew_2020_crystalloidColloid_cat <- function() {
       ),
       source_name = "fluid type"
     ),
-    MAP = list(
+    MEAN_ARTERIAL_PRESSURE = list(
       description = "Mean arterial pressure (indirect, oscillometric)",
       units = "mmHg",
       type = "continuous",
@@ -82,7 +82,7 @@ Yiew_2020_crystalloidColloid_cat <- function() {
     # Covariate effects: Results, 'Group fluid analysis'
     e_trt_hs_vc <- -1.840; label("Log-scale shift of Vc for 5% hypertonic saline vs Plasma-Lyte A (unitless)") # Results: HS covariance -1.840 (95% CI -2.089 to -1.590)
     e_trt_hes_vc <- -1.298; label("Log-scale shift of Vc for 6% tetrastarch 130/0.4 vs Plasma-Lyte A (unitless)") # Results: HES covariance -1.298 (95% CI -1.621 to -0.975)
-    e_map_k12 <- 0.053; label("Power exponent of MAP / 84 mmHg on k12 (unitless)") # Results: MAP-k12 covariance 0.053 (95% CI 0.029-0.077)
+    cov_mean_arterial_pressure_k12 <- 0.053; label("Power exponent of MAP / 84 mmHg on k12 (unitless)") # Results: MAP-k12 covariance 0.053 (95% CI 0.029-0.077)
 
     # Residual error: the paper reports neither the residual-error model nor
     # its magnitude, so both endpoints carry a zero additive SD.
@@ -96,7 +96,7 @@ Yiew_2020_crystalloidColloid_cat <- function() {
     vc <- exp(lvc + e_trt_hs_vc * (TRT == 1) + e_trt_hes_vc * (TRT == 2))
     kel <- exp(lkel)
     # MAP effect on k12: k12 individual = k12 population x (MAP / mean MAP)^covariance
-    k12 <- exp(lk12) * (MAP / 84)^e_map_k12
+    k12 <- exp(lk12) * (MEAN_ARTERIAL_PRESSURE / 84)^cov_mean_arterial_pressure_k12
     k21 <- exp(lk21)
 
     # States are volume expansions above baseline (mL): central = vc(t) - Vc,

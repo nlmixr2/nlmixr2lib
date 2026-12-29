@@ -13,7 +13,11 @@ source_aliases:
   note: '`MAP` -- the near-universal clinical abbreviation; same orientation, no value
     transformation.'
   from: bullet
-example_models: Hahn_2020_ringerLactate.R
+example_models:
+- Hahn_2020_ringerLactate.R
+- Yiew_2020_crystalloidColloid_cat.R
+- Yiew_2020_hypertonicSaline_cat.R
+- Yiew_2020_tetrastarch_cat.R
 notes: 'Reference: used with linear-deviation forms `(1 + e * (MEAN_ARTERIAL_PRESSURE
   - ref))` or power scaling `(MEAN_ARTERIAL_PRESSURE / ref)^exponent`. General scope
   because mean arterial pressure is a universally applicable vital sign. Sibling of
