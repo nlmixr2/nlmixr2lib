@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Heming 2014 acetazolamide ([doi:10.1371/journal.pone.0086313](https://doi.org/10.1371/journal.pone.0086313)) -- mechanically ventilated decompensated COPD patients.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

@@ -1,0 +1,698 @@
+---
+title: "Acetazolamide respiratory effect (Heming 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetazolamide respiratory effect (Heming 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Heming_2014_acetazolamide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Heming_2014_acetazolamide"))$description`
+* Article: [PLoS One 2014;9(1):e86313](https://doi.org/10.1371/journal.pone.0086313) (open access; PMCID PMC3895035)
+* Companion bicarbonate model: `Heming_2011_acetazolamide` ([Crit Care 2011;15(5):R213](https://doi.org/10.1186/cc10448))
+
+Heming and colleagues extended their 2011 acetazolamide bicarbonate-turnover
+model (`Heming_2011_acetazolamide`) in the same cohort of 68 invasively
+ventilated chronic obstructive pulmonary disease (COPD) patients during weaning
+by jointly modelling serum bicarbonate (`Bicar(t)`), minute ventilation
+(`MV(t)`), and arterial partial pressure of carbon dioxide (`PaCO2(t)`).
+Acetazolamide inhibits carbonic anhydrase, accelerating bicarbonate elimination
+and inducing metabolic acidosis that stimulates respiratory drive, raising
+minute ventilation and lowering `PaCO2`. Because plasma acetazolamide
+concentrations were not measured, the drug is represented by a
+kinetic-pharmacodynamic (K-PD) body amount compartment with a fixed 6 h
+elimination half-life.
+
+# Model structure
+
+The acetazolamide body amount `A(t)` (mg) in `depot_kpd` decays by first-order
+elimination with a fixed half-life of 6 h (0.25 day):
+
+$$\frac{dA}{dt} = -k_{el}\,A, \qquad k_{el} = \frac{\ln 2}{0.25\ \text{day}} = 2.7726\ \text{day}^{-1}.$$
+
+Serum bicarbonate `Bicar(t)` (mmol/L) follows an indirect-response turnover
+model in which concomitant furosemide reduces the turnover loss rate `kout`
+and acetazolamide stimulates bicarbonate elimination (Heming 2014 Eq. 1;
+furosemide submodel from Heming 2011):
+
+$$\frac{d\,\text{Bicar}}{dt} = k_{in} - E_{FUR}\,\left(1 + E_{max}\,\frac{A(t)}{A(t) + A_{50}}\right)\,k_{out}\,\text{Bicar}(t),$$
+
+where $E_{FUR} = 1 - \text{DOSE}_{\text{FUR}} / (\text{DOSE}_{\text{FUR}} + \text{Furosemide}_{50})$
+and $k_{in} = E_{FUR}\,k_{out}\,\text{Bicar}_0$ so that the drug-free steady
+state rests at $\text{Bicar}_0$. Baseline serum bicarbonate is scaled by SAPS II
+at ICU admission, serum chloride, and concomitant systemic corticosteroids:
+
+$$\text{Bicar}_0 = 35.4 \times \left(\frac{\text{SAPS II}}{50}\right)^{-0.11}
+\times \left(\frac{\text{Chloride}}{100}\right)^{-1.17}
+\times 1.10^{\text{CONMED\_STEROID}}.$$
+
+Minute ventilation `MV(t)` (L/min) and arterial `PaCO2(t)` (mmHg) are linked
+algebraically to serum bicarbonate and minute ventilation via power equations
+(Heming 2014 Eq. 1 and Eq. 2):
+
+$$\text{MV}(t) = \text{MV}_0 \times 0.92^{\text{VAV}} \times 0.82^{\text{SEXF}}
+\times \left(\frac{37.5}{\text{Bicar}(t)}\right)^{\text{BICAR.MV}},$$
+
+$$\text{PaCO}_2(t) = \text{PaCO}_{2,0}
+\times \left(\frac{\text{MV}_0}{\text{MV}(t)}\right)^{\text{MV.PaCO2}},$$
+
+where `VAV` is `VENTILATION_VOLUME_ASSIST` (1 for volume-assist ventilation,
+0 for pressure-support ventilation) and `MV0` in the numerator of
+`[MV0 / MV(t)]` is the unadjusted baseline `rbase_mv` (11.1 L/min for a typical
+subject). Proportional residual errors are estimated on all three observed
+endpoints (`bicar`, `mv`, and `paco2`).
+
+# Population
+
+The study retrospectively analysed 68 consecutive invasively mechanically
+ventilated COPD patients treated with intravenous acetazolamide (250 to 500 mg
+twice daily) for metabolic alkalosis during weaning in an 18-bed French medical
+ICU between October 2000 and October 2010 (previously described in Heming 2011
+Table 1). Baseline demographics were median age 74 years (range 44-99), median
+body weight 61.8 kg (range 34-142), 41.1% female (28/68), median SAPS II 47
+(range 20-95), median serum chloride 96 mmol/L (range 69-108), median serum
+bicarbonate 37.5 mmol/L (range 27-58), 47.1% receiving furosemide (32/68),
+14.7% receiving systemic corticosteroids (10/68), 45.6% under pressure-support
+ventilation (31/68), and 54.4% under volume-assist ventilation (37/68).
+
+Across the 68 patients, 619 time-respiratory observations (median 9 per
+patient, range 2-14), 207 time-serum bicarbonate observations (median 3, range
+1-6), and 207 time-PaCO2 observations (median 3, range 1-6) were available.
+Observed mean +/- SD minute ventilation, tidal volume, and respiratory rate
+were 9.9 +/- 3.4 L/min, 460 +/- 110 mL, and 23 +/- 9 cycles/min; mean length of
+invasive mechanical ventilation was 18 days (range 3-110). The same metadata is
+available programmatically via
+`rxode2::rxode(readModelDb("Heming_2014_acetazolamide"))$population`.
+
+# Source trace
+
+Every parameter value and equation below is cross-referenced as an in-file
+comment in `inst/modeldb/endogenous/Heming_2014_acetazolamide.R`. Final
+parameter estimates come from Heming 2014 Table 1 (Monolix 3.1S Release 2);
+structural equations come from Heming 2014 Methods (Eq. 1), Results (Eq. 2),
+and the cited bicarbonate/furosemide turnover submodel in Heming 2011.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` (K-PD elimination rate) | `fixed(log(log(2)/0.25))` 1/day | Table 1 'Half life, day' = 0.25 (fixed); Methods (6 h) |
+| `lemax` (maximal effect) | `fixed(log(1))` | Table 1 'Emax' = 1 (fixed); Results |
+| `lrbase` (`Bicar0`) | `log(35.4)` mmol/L | Table 1 'Bicar0, mmol l-1' = 35.4 (2% rse) |
+| `e_saps_ii_rbase` | `-0.11` | Table 1 'x by SAPS effect, [SAPS II/50]^-0.11' (41% rse) |
+| `e_steroid_rbase` | `1.10` | Table 1 'x by corticosteroid effect, if present' (40% rse) |
+| `e_chloride_rbase` | `-1.17` | Table 1 'x by serum chloride effect, [Chloride/100]^-1.17' (18% rse) |
+| `lkout` (bicarbonate loss rate) | `log(0.314)` 1/day | Table 1 'kout, day-1' = 0.314 (20% rse) |
+| `lea50` (`A50`) | `log(163)` mg | Table 1 'A50' = 163 (27% rse) |
+| `led50_furosemide` (`Furosemide50`) | `log(204)` mg/day | Table 1 'Furosemide50' = 204 (%rse not reported) |
+| `lrbase_mv` (`MV0`) | `log(11.1)` L/min | Table 1 'MV0, l min-1' = 11.1 (5% rse) |
+| `e_ventilation_volume_assist_rbase_mv` | `0.92` | Table 1 'x by volume-assist ventilation effect, if present' (2% rse) |
+| `e_sexf_rbase_mv` | `0.82` | Table 1 'x by 0.82 if gender = female' (30% rse) |
+| `bicar_mv` (`BICAR.MV`) | `0.67` | Table 1 'x by serum bicarbonate effect, [37.5/Bicar(t)]^0.67' (14% rse) |
+| `lrbase_paco2` (`PaCO20`) | `log(54.4)` mmHg | Table 1 'PaCO20, mmHg' = 54.4 (2% rse) |
+| `lmv_paco2` (`MV.PaCO2`) | `log(0.71)` | Table 1 'x by minute ventilation effect, [MV0/MV]^0.71' (21% rse) |
+| `etalrbase` (`Bicar0` BSV) | `0.10^2 = 0.01` | Table 1 `Bicar0` BSV omega = 0.10 (9% rse) |
+| `etalkout` (`kout` BSV) | `0.995^2 = 0.990025` | Table 1 `kout` BSV omega = 0.995 (12% rse) |
+| `etalrbase_mv` (`MV0` BSV) | `0.225^2 = 0.050625` | Table 1 `MV0` BSV omega = 0.225 (59% rse) |
+| `etalrbase_paco2` (`PaCO20` BSV) | `0.102^2 = 0.010404` | Table 1 `PaCO20` BSV omega = 0.102 (15% rse) |
+| `etalmv_paco2` (`MV.PaCO2` BSV) | `0.56^2 = 0.3136` | Table 1 `MV.PaCO2` BSV omega = 0.56 (36% rse) |
+| `propSd_bicar` | `0.044` | Table 1 'Residual variability, proportional model; Bicar(t)' (8% rse) |
+| `propSd_mv` | `0.16` | Table 1 'Residual variability, proportional model; MV(t)' (3% rse) |
+| `propSd_paco2` | `0.12` | Table 1 'Residual variability, proportional model; PaCO2(t)' (6% rse) |
+| `d/dt(depot_kpd) = -kel * depot_kpd` | n/a | Methods (1-cmt linear elimination, t1/2 = 6 h) |
+| `d/dt(bicarbonate) = kin - EFUR*(1 + Emax*A/(A+A50))*kout*Bicar` | n/a | Methods Eq. 1; `EFUR` from Heming 2011 |
+| `MV(t) = MV0 * EVENT * (0.82 if female) * (37.5/Bicar(t))^BICAR.MV` | n/a | Methods Eq. 1 and Results Eq. 2 |
+| `PaCO2(t) = PaCO20 * (MV0/MV(t))^MV.PaCO2` | n/a | Methods Eq. 1 and Results Eq. 2 |
+
+## Units table (dimensional analysis)
+
+| Term | Units | Check |
+|------|-------|-------|
+| `kel * depot_kpd` | `(1/day) * mg = mg/day` | matches `d/dt(depot_kpd)` |
+| `depot_kpd / (depot_kpd + ea50)` | `mg / mg = unitless` | dimensionless Hill ratio |
+| `DOSE_FUROSEMIDE_MGD / (DOSE_FUROSEMIDE_MGD + ed50_furosemide)` | `(mg/day) / (mg/day) = unitless` | dimensionless `EFUR` factor |
+| `kin = rbase * kout` | `(mmol/L) * (1/day) = mmol/L/day` | bicarbonate synthesis rate |
+| `eacet * kout * bicarbonate` | `1 * (1/day) * (mmol/L) = mmol/L/day` | matches `d/dt(bicarbonate)` |
+| `(37.5 / bicarbonate)^bicar_mv` | `(mmol/L) / (mmol/L) = unitless` | preserves `MV` units (`L/min`) |
+| `(rbase_mv / mv)^mv_paco2` | `(L/min) / (L/min) = unitless` | preserves `PaCO2` units (`mmHg`) |
+
+The acetazolamide dose is a mass (`mg`) while the ODE state `bicarbonate` is a
+molar concentration (`mmol/L`); they are distinct chemical species coupled only
+through the dimensionless ratio `A / (A + A50)`, so no molecular-weight
+conversion links them.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Heming_2014_acetazolamide"))
+mod_typ <- rxode2::zeroRe(mod)
+
+bicar0_ref <- 35.4 # mmol/L (SAPS II = 50, Chloride = 100, no steroid)
+kout_ref <- 0.314  # 1/day (no furosemide)
+kin_ref <- bicar0_ref * kout_ref
+mv0_ref <- 11.1    # L/min (male, PSV)
+paco20_ref <- 54.4 # mmHg
+c(Bicar0 = bicar0_ref, kout = kout_ref, kin = kin_ref, MV0 = mv0_ref, PaCO20 = paco20_ref)
+```
+
+# Event table helper
+
+Because this model defines three residual-error endpoints (`dvid = 1` for
+`bicar`, `dvid = 2` for `mv`, and `dvid = 3` for `paco2`), doses are directed
+to `cmt = "depot_kpd"` (`dvid = NA_integer_`) and observation rows specify
+`cmt = NA_character_` together with `dvid`. All three structural outputs
+(`bicar`, `mv`, `paco2`) are returned at every observation time, while `sim`
+carries the residual-error-perturbed observation for the requested `dvid`.
+
+```{r events}
+build_events <- function(
+  id,
+  dose,
+  vav = 0,
+  sexf = 0,
+  saps = 50,
+  chloride = 100,
+  steroid = 0,
+  furo = 0,
+  dose_times = 0,
+  obs_times = seq(0, 1, by = 0.05),
+  dvid_obs = 1L
+) {
+  doses <- data.frame(
+    id = id,
+    time = dose_times,
+    evid = 1L,
+    amt = dose,
+    cmt = "depot_kpd",
+    dvid = NA_integer_,
+    stringsAsFactors = FALSE
+  )
+  obs <- expand.grid(time = obs_times, dvid = dvid_obs)
+  obs$id <- id
+  obs$evid <- 0L
+  obs$amt <- 0
+  obs$cmt <- NA_character_
+  obs <- obs[, c("id", "time", "evid", "amt", "cmt", "dvid")]
+  ev <- rbind(doses, obs)
+  ev$SAPS_II <- saps
+  ev$CHLORIDE <- chloride
+  ev$CONMED_STEROID <- steroid
+  ev$DOSE_FUROSEMIDE_MGD <- furo
+  ev$VENTILATION_VOLUME_ASSIST <- vav
+  ev$SEXF <- sexf
+  ev$dose_mg <- dose
+  ev$endpoint_id <- ev$dvid
+  ev[order(ev$id, ev$time, -ev$evid, ev$dvid), ]
+}
+```
+
+# Validation 1 - steady-state hold (no drug)
+
+With zero acetazolamide dose, `bicar`, `mv`, and `paco2` must remain constant
+at their analytic baseline values over a 60-day horizon.
+
+```{r steady-state}
+ss_ev <- build_events(id = 1L, dose = 0, obs_times = seq(0, 60, by = 1))
+ss <- rxode2::rxSolve(mod_typ, ss_ev)
+stopifnot(!anyNA(ss$bicar), !anyNA(ss$mv), !anyNA(ss$paco2))
+
+mv_ss_analytic <- mv0_ref * (37.5 / bicar0_ref)^0.67
+paco2_ss_analytic <- paco20_ref * (mv0_ref / mv_ss_analytic)^0.71
+
+stopifnot(max(abs(ss$bicar - bicar0_ref)) < 1e-4)
+stopifnot(max(abs(ss$mv - mv_ss_analytic)) < 1e-4)
+stopifnot(max(abs(ss$paco2 - paco2_ss_analytic)) < 1e-4)
+
+data.frame(
+  endpoint = c("bicar (mmol/L)", "mv (L/min)", "paco2 (mmHg)"),
+  analytic = c(bicar0_ref, mv_ss_analytic, paco2_ss_analytic),
+  min_sim = c(min(ss$bicar), min(ss$mv), min(ss$paco2)),
+  max_sim = c(max(ss$bicar), max(ss$mv), max(ss$paco2))
+) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Analytic baseline" = analytic,
+    "Simulated min" = min_sim,
+    "Simulated max" = max_sim
+  ) |>
+  knitr::kable(digits = 4, caption = "Drug-free steady-state hold over 60 days.")
+```
+
+# Validation 2 - mass-balance / flux check at baseline
+
+At equilibrium without drug ($A = 0$, $E_{ACET} = 1$), zero-order bicarbonate
+production `kin` and first-order elimination `EFUR * kout * Bicar0` cancel
+identically across both furosemide-free and furosemide-exposed states.
+
+```{r flux}
+furo_levels <- c(0, 80, 204)
+flux_tbl <- lapply(furo_levels, function(fd) {
+  efur <- 1 - fd / (fd + 204)
+  kout_eff <- kout_ref * efur
+  kin_eff <- bicar0_ref * kout_eff
+  elim_eff <- kout_eff * bicar0_ref
+  data.frame(
+    furo_mgd = fd,
+    efur = efur,
+    production = kin_eff,
+    elimination = elim_eff,
+    net = kin_eff - elim_eff
+  )
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(max(abs(flux_tbl$net)) < 1e-12)
+flux_tbl |>
+  dplyr::rename(
+    "Furosemide (mg/day)" = furo_mgd,
+    "EFUR" = efur,
+    "Production kin (mmol/L/day)" = production,
+    "Elimination (mmol/L/day)" = elimination,
+    "Net flux" = net
+  ) |>
+  knitr::kable(digits = 6, caption = "Baseline bicarbonate flux balance.")
+```
+
+# Validation 3 - perturbation and recovery
+
+A single 1000 mg intravenous dose lowers serum bicarbonate, which increases
+minute ventilation and reduces `PaCO2`; after acetazolamide washes out
+($t_{1/2} = 0.25$ day), all three states recover to their pre-dose baselines.
+
+```{r perturb}
+pert_ev <- build_events(id = 1L, dose = 1000, obs_times = seq(0, 25, by = 0.2))
+pert <- rxode2::rxSolve(mod_typ, pert_ev)
+stopifnot(!anyNA(pert$bicar), !anyNA(pert$mv), !anyNA(pert$paco2))
+
+stopifnot(min(pert$bicar) < bicar0_ref - 4)
+stopifnot(max(pert$mv) > mv_ss_analytic + 1)
+stopifnot(min(pert$paco2) < paco2_ss_analytic - 3)
+stopifnot(abs(pert$bicar[nrow(pert)] - bicar0_ref) < 0.05)
+stopifnot(abs(pert$mv[nrow(pert)] - mv_ss_analytic) < 0.05)
+stopifnot(abs(pert$paco2[nrow(pert)] - paco2_ss_analytic) < 0.05)
+
+pert_long <- pert |>
+  dplyr::select(time, bicar, mv, paco2) |>
+  tidyr::pivot_longer(
+    cols = c("bicar", "mv", "paco2"),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("bicar", "mv", "paco2"),
+      labels = c(
+        "Serum bicarbonate (mmol/L)",
+        "Minute ventilation (L/min)",
+        "PaCO2 (mmHg)"
+      )
+    )
+  )
+
+ggplot(pert_long, aes(time, value)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Time (day)",
+    y = NULL,
+    title = "Perturbation and washout recovery after a single 1000 mg IV dose"
+  )
+```
+
+# Replicate Figure 4 - dose-response by ventilator mode
+
+Heming 2014 Figure 4 shows typical-value trajectories of minute ventilation (A)
+and `PaCO2` (B) over 24 h (0 to 1 day) following a single daily dose of 250,
+500, 1000, or 2000 mg acetazolamide under pressure-support ventilation (dashed)
+versus volume-assist ventilation (solid) for a male reference subject
+(SAPS II = 50, serum chloride = 100 mmol/L, no corticosteroid, no furosemide).
+
+```{r figure-4}
+grid4 <- expand.grid(
+  dose = c(250, 500, 1000, 2000),
+  vav = c(0L, 1L)
+)
+grid4$id <- seq_len(nrow(grid4))
+
+ev4 <- lapply(seq_len(nrow(grid4)), function(i) {
+  build_events(
+    id = grid4$id[i],
+    dose = grid4$dose[i],
+    vav = grid4$vav[i],
+    obs_times = seq(0, 1, by = 0.02)
+  )
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(!anyDuplicated(ev4[, c("id", "time", "evid")]))
+
+sim4 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev4,
+  keep = c("dose_mg", "VENTILATION_VOLUME_ASSIST")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim4$bicar), !anyNA(sim4$mv), !anyNA(sim4$paco2))
+
+sim4 <- sim4 |>
+  dplyr::mutate(
+    mode = ifelse(
+      VENTILATION_VOLUME_ASSIST == 0,
+      "Pressure Support Ventilation",
+      "Volume-Assist Ventilation"
+    ),
+    dose_label = factor(paste0(dose_mg, " mg"), levels = c("250 mg", "500 mg", "1000 mg", "2000 mg"))
+  )
+
+# Summary table at t = 0 and t = 1 day
+sum4 <- sim4 |>
+  dplyr::filter(time == 0 | abs(time - 1) < 1e-9) |>
+  dplyr::mutate(tp = ifelse(time == 0, "t0", "t1")) |>
+  dplyr::select(mode, dose_mg, tp, bicar, mv, paco2) |>
+  tidyr::pivot_wider(names_from = tp, values_from = c(bicar, mv, paco2)) |>
+  dplyr::mutate(
+    d_mv = mv_t1 - mv_t0,
+    d_paco2 = paco2_t1 - paco2_t0
+  ) |>
+  dplyr::arrange(mode, dose_mg)
+
+# Deterministic verification against Heming 2014 Figure 4:
+# PSV starts at ~11.54 L/min and ~52.93 mmHg; VAV starts at ~10.61 L/min and ~56.16 mmHg.
+psv4 <- sum4 |> dplyr::filter(mode == "Pressure Support Ventilation")
+vav4 <- sum4 |> dplyr::filter(mode == "Volume-Assist Ventilation")
+stopifnot(nrow(psv4) == 4L, nrow(vav4) == 4L)
+stopifnot(all(diff(psv4$mv_t1) > 0), all(diff(vav4$mv_t1) > 0))
+stopifnot(all(diff(psv4$paco2_t1) < 0), all(diff(vav4$paco2_t1) < 0))
+stopifnot(abs(psv4$mv_t1[psv4$dose_mg == 1000] - 12.79) < 0.05)
+stopifnot(abs(psv4$paco2_t1[psv4$dose_mg == 1000] - 49.20) < 0.05)
+stopifnot(all(psv4$d_mv > vav4$d_mv)) # PSV yields ~9% larger MV increase than VAV
+
+sum4 |>
+  dplyr::select(mode, dose_mg, mv_t0, mv_t1, d_mv, paco2_t0, paco2_t1, d_paco2) |>
+  dplyr::rename(
+    "Ventilator mode" = mode,
+    "Dose (mg)" = dose_mg,
+    "MV t=0 (L/min)" = mv_t0,
+    "MV t=24h (L/min)" = mv_t1,
+    "Delta MV (L/min)" = d_mv,
+    "PaCO2 t=0 (mmHg)" = paco2_t0,
+    "PaCO2 t=24h (mmHg)" = paco2_t1,
+    "Delta PaCO2 (mmHg)" = d_paco2
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value 24 h predictions replicating Heming 2014 Figure 4.")
+```
+
+```{r figure-4-plot, fig.height = 6.5}
+fig4_long <- sim4 |>
+  dplyr::select(time, mode, dose_label, mv, paco2) |>
+  tidyr::pivot_longer(
+    cols = c("mv", "paco2"),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("mv", "paco2"),
+      labels = c("A: Minute ventilation (L/min)", "B: PaCO2 (mmHg)")
+    )
+  )
+
+ggplot(fig4_long, aes(time, value, colour = dose_label, linetype = mode)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~endpoint, scales = "free_y", ncol = 1) +
+  scale_linetype_manual(
+    values = c("Pressure Support Ventilation" = "dashed", "Volume-Assist Ventilation" = "solid")
+  ) +
+  labs(
+    x = "Time (day)",
+    y = NULL,
+    colour = "Acetazolamide dose",
+    linetype = "Ventilator mode",
+    title = "Model-predicted effect of 250, 500, 1000, or 2000 mg acetazolamide",
+    caption = "Replicates Figure 4A and 4B of Heming 2014 (typical-value male reference subject)."
+  )
+```
+
+# Replicate Figure 5 - responder proportions at 1000 mg/day
+
+Heming 2014 Figure 5 simulates virtual patients receiving 1000 mg/day of
+acetazolamide under pressure-support ventilation (A, B) and volume-assist
+ventilation (C, D) and reports the cumulative proportion of patients achieving
+clinically relevant 24 h changes: minute ventilation increase > 0.75 L/min
+(paper: 65% under PSV, 60% under VAV) and `PaCO2` decrease > 5 mmHg (paper:
+45% under both modes). Because Figure 5 spans negative minute-ventilation
+changes (down to approximately -3 L/min) and positive `PaCO2` changes (up to
+approximately +11 mmHg), the simulated changes include both between-subject
+variability and proportional residual error (`sim` on `dvid = 2` for `mv` and
+`dvid = 3` for `paco2`).
+
+```{r figure-5}
+set.seed(2014)
+n_arm <- 200L # capped at 200 subjects per arm
+
+make_fig5_arm <- function(n, vav, id_offset) {
+  lapply(seq_len(n), function(i) {
+    build_events(
+      id = id_offset + i,
+      dose = 1000,
+      vav = vav,
+      sexf = rbinom(1L, 1L, 0.411),
+      saps = 50,
+      chloride = 100,
+      steroid = 0,
+      furo = 0,
+      obs_times = c(0, 1),
+      dvid_obs = c(2L, 3L)
+    )
+  }) |>
+    dplyr::bind_rows()
+}
+
+ev5 <- dplyr::bind_rows(
+  make_fig5_arm(n_arm, vav = 0L, id_offset = 0L),
+  make_fig5_arm(n_arm, vav = 1L, id_offset = n_arm)
+)
+stopifnot(!anyDuplicated(ev5[, c("id", "time", "evid", "dvid")]))
+
+sim5 <- rxode2::rxSolve(
+  mod,
+  events = ev5,
+  keep = c("VENTILATION_VOLUME_ASSIST", "endpoint_id")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim5$sim), !anyNA(sim5$mv), !anyNA(sim5$paco2))
+
+# Compute 24 h - baseline observed changes per subject and endpoint
+changes5 <- sim5 |>
+  dplyr::filter(endpoint_id %in% c(2L, 3L)) |>
+  dplyr::mutate(
+    tp = ifelse(time == 0, "t0", "t1"),
+    endpoint = ifelse(endpoint_id == 2L, "mv", "paco2"),
+    mode = ifelse(
+      VENTILATION_VOLUME_ASSIST == 0,
+      "Pressure Support Ventilation",
+      "Volume-Assist Ventilation"
+    )
+  ) |>
+  dplyr::select(id, mode, endpoint, tp, sim) |>
+  tidyr::pivot_wider(names_from = tp, values_from = sim) |>
+  dplyr::mutate(delta = t1 - t0)
+
+resp5 <- changes5 |>
+  dplyr::group_by(mode, endpoint) |>
+  dplyr::summarise(
+    q05 = quantile(delta, 0.05),
+    med = quantile(delta, 0.50),
+    q95 = quantile(delta, 0.95),
+    pct_responder = ifelse(
+      first(endpoint) == "mv",
+      100 * mean(delta > 0.75),
+      100 * mean(delta < -5)
+    ),
+    .groups = "drop"
+  )
+
+# Thread-count-robust bounds (n = 200 per arm, binomial SE ~ 3.5 percentage points;
+# bounds cover +/- 4 SE around paper's 60-65% for MV and 45% for PaCO2).
+mv_resp <- resp5 |> dplyr::filter(endpoint == "mv")
+paco2_resp <- resp5 |> dplyr::filter(endpoint == "paco2")
+stopifnot(nrow(mv_resp) == 2L, nrow(paco2_resp) == 2L)
+stopifnot(all(mv_resp$pct_responder > 40 & mv_resp$pct_responder < 85))
+stopifnot(all(paco2_resp$pct_responder > 25 & paco2_resp$pct_responder < 70))
+stopifnot(all(mv_resp$med > 0.4), all(paco2_resp$med < -1.5))
+
+resp5 |>
+  dplyr::mutate(
+    target = ifelse(endpoint == "mv", "Delta MV > 0.75 L/min", "Delta PaCO2 < -5 mmHg"),
+    published_pct = dplyr::case_when(
+      endpoint == "mv" & mode == "Pressure Support Ventilation" ~ 65,
+      endpoint == "mv" & mode == "Volume-Assist Ventilation" ~ 60,
+      TRUE ~ 45
+    )
+  ) |>
+  dplyr::select(mode, target, q05, med, q95, pct_responder, published_pct) |>
+  dplyr::rename(
+    "Ventilator mode" = mode,
+    "Clinical criterion" = target,
+    "5th pct" = q05,
+    "Median" = med,
+    "95th pct" = q95,
+    "Simulated (%)" = pct_responder,
+    "Published (%)" = published_pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Responder proportions at 1000 mg/day (n = 200 per arm; replicates Heming 2014 Figure 5).")
+```
+
+```{r figure-5-plot, fig.height = 6}
+cdf5 <- changes5 |>
+  dplyr::group_by(mode, endpoint) |>
+  dplyr::arrange(delta, .by_group = TRUE) |>
+  dplyr::mutate(
+    # Heming 2014 plots cumulative percent achieving change:
+    # ascending CDF for MV (5th pct left, 95th pct right) and descending for PaCO2
+    pct_plot = ifelse(
+      endpoint == "mv",
+      100 * (seq_len(dplyr::n()) - 0.5) / dplyr::n(),
+      100 * (dplyr::n() - seq_len(dplyr::n()) + 0.5) / dplyr::n()
+    )
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    panel = dplyr::case_when(
+      endpoint == "mv" & mode == "Pressure Support Ventilation" ~ "A: MV change, PSV (L/min)",
+      endpoint == "paco2" & mode == "Pressure Support Ventilation" ~ "B: PaCO2 change, PSV (mmHg)",
+      endpoint == "mv" & mode == "Volume-Assist Ventilation" ~ "C: MV change, VAV (L/min)",
+      TRUE ~ "D: PaCO2 change, VAV (mmHg)"
+    ),
+    thresh = ifelse(endpoint == "mv", 0.75, -5)
+  )
+
+ggplot(cdf5, aes(delta, pct_plot)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(aes(xintercept = thresh), linetype = "dashed", colour = "grey40") +
+  facet_wrap(~panel, scales = "free_x", ncol = 2) +
+  labs(
+    x = "24 h change from baseline",
+    y = "Predicted percent of patients (%)",
+    title = "Predicted distribution of 24 h respiratory response to 1000 mg acetazolamide",
+    caption = "Replicates Figure 5A-D of Heming 2014 (n = 200 per arm). Dashed lines: +0.75 L/min (MV) and -5 mmHg (PaCO2)."
+  )
+```
+
+# Validation 6 - covariate direction checks
+
+Verify that the remaining covariates (female sex, serum chloride, systemic
+corticosteroids, and concomitant furosemide daily dose) shift typical-value
+predictions in the direction reported in Heming 2014 Table 1 and Heming 2011.
+
+```{r covariates}
+cov_scenarios <- list(
+  ref = build_events(1L, dose = 1000, obs_times = c(0, 1)),
+  female = build_events(2L, dose = 1000, sexf = 1, obs_times = c(0, 1)),
+  high_cl = build_events(3L, dose = 1000, chloride = 105, obs_times = c(0, 1)),
+  steroid = build_events(4L, dose = 1000, steroid = 1, obs_times = c(0, 1)),
+  furo = build_events(5L, dose = 1000, furo = 204, obs_times = c(0, 1))
+) |>
+  dplyr::bind_rows()
+
+cov_sim <- rxode2::rxSolve(mod_typ, cov_scenarios) |> as.data.frame()
+stopifnot(!anyNA(cov_sim$bicar), !anyNA(cov_sim$mv), !anyNA(cov_sim$paco2))
+
+cov_tbl <- cov_sim |>
+  dplyr::mutate(
+    scenario = c("Reference", "Female", "Chloride 105 mmol/L", "Corticosteroid", "Furosemide 204 mg/day")[id],
+    tp = ifelse(time == 0, "t0", "t1")
+  ) |>
+  dplyr::select(id, scenario, tp, bicar, mv, paco2) |>
+  tidyr::pivot_wider(names_from = tp, values_from = c(bicar, mv, paco2)) |>
+  dplyr::arrange(id)
+
+# Deterministic covariate checks:
+# 1. Female MV is exactly 0.82x male MV at identical bicarbonate
+stopifnot(abs(cov_tbl$mv_t0[2] / cov_tbl$mv_t0[1] - 0.82) < 1e-6)
+# 2. Higher chloride lowers Bicar0 (exponent -1.17)
+stopifnot(cov_tbl$bicar_t0[3] < cov_tbl$bicar_t0[1])
+# 3. Corticosteroids raise Bicar0 by 1.10x
+stopifnot(abs(cov_tbl$bicar_t0[4] / cov_tbl$bicar_t0[1] - 1.10) < 1e-6)
+# 4. Furosemide halves kout at 204 mg/day, blunting the 24 h bicarbonate drop
+stopifnot((cov_tbl$bicar_t0[5] - cov_tbl$bicar_t1[5]) < (cov_tbl$bicar_t0[1] - cov_tbl$bicar_t1[1]))
+
+cov_tbl |>
+  dplyr::select(scenario, bicar_t0, bicar_t1, mv_t0, mv_t1, paco2_t0, paco2_t1) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Bicar t=0" = bicar_t0,
+    "Bicar t=24h" = bicar_t1,
+    "MV t=0" = mv_t0,
+    "MV t=24h" = mv_t1,
+    "PaCO2 t=0" = paco2_t0,
+    "PaCO2 t=24h" = paco2_t1
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value covariate sensitivity at 1000 mg acetazolamide.")
+```
+
+# Assumptions and deviations
+
+- **Fixed parameters.** Elimination half-life (`0.25 day`, 6 h) and `Emax`
+  (`1`) were fixed by the authors (`lkel <- fixed(log(log(2) / 0.25))`,
+  `lemax <- fixed(log(1))`), matching Heming 2014 Table 1 and Results.
+- **`Furosemide50` relative standard error.** Heming 2014 Table 1 prints
+  `Furosemide50 = 204` without a `%rse` value and without a `(fixed)` marker,
+  whereas both fixed parameters in Table 1 (`Half life` and `Emax`) carry
+  explicit `(fixed)` tags and the companion bicarbonate-only fit (Heming 2011
+  Table 2) estimated `Fur50 = 187 (21% rse)`. Because the estimate shifted
+  from 187 to 204 in the 2014 joint fit, `led50_furosemide <- log(204)` is
+  encoded as an estimated parameter with the unreported `%rse` noted in the
+  source comment.
+- **Furosemide submodel inherited from Heming 2011.** Heming 2014 Eq. 1 writes
+  `EFUR` and cites Heming 2011 (`Heming_2011_acetazolamide`) for its functional
+  form: `EFUR = 1 - DOSE_FUROSEMIDE_MGD / (DOSE_FUROSEMIDE_MGD + Furosemide50)`
+  with `kin = EFUR * kout * Bicar0` so that baseline serum bicarbonate rests at
+  `Bicar0` in the absence of acetazolamide.
+- **Unadjusted `MV0` in the `PaCO2` power ratio.** In Eq. 1 and Eq. 2,
+  `PaCO2(t) = PaCO20 * [MV0 / MV(t)]^MV.PaCO2`. Comparing typical-value
+  predictions against Heming 2014 Figure 4B confirms that `MV0` in the
+  numerator is the unadjusted baseline `rbase_mv` (11.1 L/min for a typical
+  subject, before the 0.92 volume-assist multiplier): this reproduces the
+  distinct t = 0 `PaCO2` intercepts (~52.9 mmHg for pressure-support vs ~56.0
+  mmHg for volume-assist ventilation) as well as all 24 h curves across 250 to
+  2000 mg.
+- **Rounding of the volume-assist factor.** Table 1 and Eq. 2 print the
+  volume-assist multiplier to two decimal places (`0.92`). Using the printed
+  `0.92` reproduces Figure 4A within ~0.06 L/min (10.61 vs ~10.67 L/min at t = 0
+  for VAV), consistent with minor rounding of the underlying Monolix estimate.
+- **Between-subject variability.** Heming 2014 Table 1 reports Monolix `omega`
+  standard deviations of log-normal random effects for `Bicar0` (0.10), `kout`
+  (0.995), `MV0` (0.225), `PaCO20` (0.102), and `MV.PaCO2` (0.56). They are
+  encoded as variances `omega^2` in `ini()`, and `MV.PaCO2` is log-transformed
+  (`lmv_paco2 <- log(0.71)` with `etalmv_paco2`) to apply the exponential BSV.
+- **Ventilator-mode covariate.** The maintainers ratified
+  `VENTILATION_VOLUME_ASSIST` (1 = volume-assist ventilation, 0 =
+  pressure-support ventilation) in the covariate register to distinguish
+  ventilator mode among patients who are all invasively mechanically ventilated
+  (where `MECH_VENT` equals 1 for every subject).
+- **Screened covariates not retained.** Age, body weight, serum creatinine, and
+  serum potassium (along with FEV1, FEV1/FVC, ICU length of stay, ICU
+  mortality, serum protein, and beta2-agonists noted in Methods) were screened
+  by the authors and not retained in the final model; the canonical electrolyte
+  and demographic columns are recorded in `covariatesDataExcluded`.
+- **Figure 5 residual variability.** Because Heming 2014 Figure 5 displays
+  predicted patient-level 24 h changes spanning negative minute ventilation
+  changes (down to ~-3 L/min) and positive `PaCO2` changes (up to ~+11 mmHg),
+  the Figure 5 simulation evaluates observed (`sim`) responses incorporating
+  proportional residual error on `MV` (16%) and `PaCO2` (12%) at baseline and
+  24 h.
+- **Errata check.** No published erratum or correction notice for Heming 2014
+  (PMID 24466018) was found on PubMed as of 2026-12-29.
