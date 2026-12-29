@@ -9294,6 +9294,8 @@ navbar:
         href: articles/Bergen_2017_meropenem.html
       - text: "Meropenem (Blassmann 2016)"
         href: articles/Blassmann_2016_meropenem.html
+      - text: "Meropenem (Bondareva 2021)"
+        href: articles/Bondareva_2021_meropenem.html
       - text: "Meropenem (Braune 2018)"
         href: articles/Braune_2018_meropenem.html
       - text: "Meropenem (Briquet 2026)"
@@ -17317,6 +17319,7 @@ articles:
   - articles/BoivinChampeaux_2026_hepatitisB_qsp
   - articles/Bokor_2025_procalcitonin
   - articles/Bonate_2004_apomine
+  - articles/Bondareva_2021_meropenem
   - articles/Bonifacio_2020_batiraxcept
   - articles/Bonner_2015_gastric_emptying
   - articles/Booka_2016_S1_renal_function

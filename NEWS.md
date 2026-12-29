@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bondareva 2021 meropenem (`Bondareva_2021_meropenem`, [PAGE 29 (2021) Abstr 9827](https://www.page-meeting.org/?abstract=9827)) -- one-compartment IV population PK model in 116 adult ICU patients from routine TDM data.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
