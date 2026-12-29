@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Duvnjak 2026 integrated sequential maternal serum albumin-trend and vedolizumab population PK model (`Duvnjak_2026_vedolizumab`, [Clin Pharmacol Ther. 2026;119(2):457-469](https://doi.org/10.1002/cpt.70145)) -- pregnant patients with inflammatory bowel disease (Crohn's disease or ulcerative colitis) extending Rosario 2015 with gestational albumin trajectory effects on CL and Vc and a third-trimester gestational-age effect on CL.
+- Add Apsel Winger 2026 busulfan QSP ([doi:10.1002/bcp.70251](https://doi.org/10.1002/bcp.70251)) -- paediatric and young adult haematopoietic cell transplantation patients receiving busulfan conditioning.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
