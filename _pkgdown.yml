@@ -408,6 +408,8 @@ navbar:
         href: articles/Riggs_2012_albinterferon.html
       - text: "Albinterferon svr gt23 (Riggs 2012)"
         href: articles/Riggs_2012_albinterferon.html
+      - text: "Albumin (Zdolsek 2022)"
+        href: articles/Zdolsek_2022_albumin.html
       - text: "AlbuminNanoparticles mouse pbpk (Kutumova 2024)"
         href: articles/Kutumova_2024_albuminNanoparticles.html
       - text: "AlbutrepenonacogAlfa (Koopman 2025)"
@@ -22424,6 +22426,7 @@ articles:
   - articles/Zazo_2022_gentamicin
   - articles/Zazo_2024_ceftazidime_avibactam
   - articles/Zborowsky_2025_phagePAKP1_mouse_qsp
+  - articles/Zdolsek_2022_albumin
   - articles/Zecchin_2016_survival
   - articles/Zecchin_2016_tumorovarian
   - articles/Zecchin_2026_depemokimab
