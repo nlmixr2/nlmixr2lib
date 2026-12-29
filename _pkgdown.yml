@@ -11370,6 +11370,12 @@ navbar:
         href: articles/Tan_2025_pazopanib.html
       - text: "Pazopanib tumor sts (Tan 2025)"
         href: articles/Tan_2025_pazopanib.html
+      - text: "Pazufloxacin mouse aucmic (Umezaki 2022)"
+        href: articles/Umezaki_2022_pazufloxacin_mouse.html
+      - text: "Pazufloxacin mouse cmaxmic (Umezaki 2022)"
+        href: articles/Umezaki_2022_pazufloxacin_mouse.html
+      - text: "Pazufloxacin mouse pk (Umezaki 2022)"
+        href: articles/Umezaki_2022_pazufloxacin_mouse.html
       - text: "Pb212dotamtate mouse pbpk (Zaid 2021)"
         href: articles/Zaid_2021_pb212dotamtate_mouse_pbpk.html
       - text: "Pcb153 pregnancy (Verner 2013)"
@@ -21246,6 +21252,7 @@ articles:
   - articles/Ulaszek_2026_tafamidis
   - articles/Ulldemolins_2015_meropenem
   - articles/Ulldemolins_2026_vancomycin
+  - articles/Umezaki_2022_pazufloxacin_mouse
   - articles/Umpierrez_2021_cyclosporine
   - articles/Unnikrishnan_2026_httk_brain_adipose
   - articles/Uno_2018_talaporfin_dog
