@@ -2,9 +2,7 @@
 
 # development version
 
-- Removed the forced `method = "lsoda"` override from the
-  `HillMcManus_2021_febuxostat_allopurinol` article; the default `liblsoda`
-  solver reproduces every displayed result and solves all four chunks cleanly.
+- Add de Jong 2024 static PBPK axial-dispersion hepatic plasma clearance model (`deJong_2024_cyp_probe_hepatic_clearance`, [Clin Pharmacokinet 2024;63(11):1585-1595](https://doi.org/10.1007/s40262-024-01426-8)) -- hepatic plasma clearance of 13 CYP450 phenotyping probe drugs across CYP1A2, CYP2B6, CYP2C9, CYP2C19, CYP2D6 and CYP3A4 under healthy and inflammatory conditions (rheumatoid arthritis, surgery, COVID-19).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
