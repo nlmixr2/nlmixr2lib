@@ -832,6 +832,8 @@ navbar:
         href: articles/Yarnvitayalert_2025_andrographolide_qsp.html
       - text: "Angiotensin (BuchwalderCsajka 1999)"
         href: articles/BuchwalderCsajka_1999_angiotensin.html
+      - text: "Anidulafungin (Elkayal 2024)"
+        href: articles/Elkayal_2024_anidulafungin.html
       - text: "Anidulafungin mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
       - text: "Anifrolumab (Almquist 2022)"
@@ -18449,6 +18451,7 @@ articles:
   - articles/Elias_2025_glimepiride_pbpk
   - articles/Elishmereni_2011_il21
   - articles/Eljebari_2014_bupivacaine
+  - articles/Elkayal_2024_anidulafungin
   - articles/Elkomy_2015_morphine
   - articles/Elmokadem_2023_mavoglurant_pbpk
   - articles/Eloot_2016_uremicToxins

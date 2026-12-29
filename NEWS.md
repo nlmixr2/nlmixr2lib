@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vuong 2023 (PAGE 31 Abstr 10666) two-compartment IV fluconazole population PK model in critically ill adult ICU patients (`Vuong_2023_fluconazole`) with time-varying CRRT clearance switch (`RRT_CRRT_ACTIVE`, `lcl_crrt_on` / `lcl_crrt_off`), CKD-EPI eGFR scaling on non-CRRT clearance, and Boer LBM scaling on central volume.
+- Add Elkayal 2024 anidulafungin ([PAGE 32 (2024) Abstr 10784](https://www.page-meeting.org/?abstract=10784)) -- critically ill ICU adults with invasive candidiasis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
