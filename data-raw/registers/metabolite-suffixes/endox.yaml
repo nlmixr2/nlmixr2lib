@@ -1,0 +1,13 @@
+names:
+- endox
+role: Endoxifen (Z-endoxifen, (Z)-4-hydroxy-N-desmethyltamoxifen), major active metabolite
+  of tamoxifen.
+source_aliases:
+- alias: endx
+  note: '`endx` -- prior canonical name (pre-2026-06-19 readability standardization).'
+  from: bullet
+example_models:
+- TerHeine_2014_tamoxifen.R
+- Klima_2026_tamoxifen.R
+gloss: canonical endoxifen suffix
+section: Metabolite / sibling-drug / payload suffixes

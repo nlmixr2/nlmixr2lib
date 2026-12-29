@@ -1,0 +1,13 @@
+names:
+- permrbc
+type: paper-named-param
+role: Membrane permeability (length / time) governing passive diffusion of drug between
+  plasma and red blood cells. Multiplied by the exchange surface area and the fraction
+  unbound to give the permeability-surface product.
+example_models: McKnite_2026_midazolam_crrt.R
+notes: For small molecules the resulting permeability-surface product is typically
+  orders of magnitude larger than the blood flow, so the two phases stay at equilibrium;
+  carrying the exchange explicitly rather than assuming instant equilibrium keeps
+  the assumption visible and testable.
+gloss: canonical plasma to red-cell membrane permeability
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

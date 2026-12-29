@@ -1,0 +1,324 @@
+---
+title: "HIV-1 virion maturation QSP (Konnyu 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 virion maturation QSP (Konnyu 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Konnyu_2013_hiv_maturation_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1003103>
+* Deposited computer code (Text S2: `PRcleavage_konnyu_msb.c`, GPLv3) and
+  `parameters.dat` carry the full ODE system and all default parameter values.
+
+`r ui$description`
+
+This is a mechanistic systems (QSP) model of the proteolytic processing that
+matures an HIV-1 virion. It has no drug dosing in the pharmacokinetic sense and
+no plasma concentration-time profile, so PKNCA is not the right validation
+target. Instead the vignette follows the mechanistic-model pattern -- a
+mass-conservation check and replication of the paper's two central quantitative
+results: the virion maturation time (VMT, Figure 2) and the darunavir
+dose-response (Figure 7A).
+
+# Population
+
+This is not a patient population. The initial conditions describe the molecular
+content of a single immature HIV-1 particle of radius 63 nm: 2280 Gag molecules
+(3.619 mM) and 120 Gag-Pol molecules (0.1905 mM) confined in the virion volume,
+a 20:1 Gag:Gag-Pol ratio (Konnyu 2013, Results "Time course", citing ref 22).
+All cleavage-rate constants were measured in vitro on synthetic oligopeptides
+containing the individual cleavage sites, at pH ~5.5 where available (Table 1).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/Konnyu_2013_hiv_maturation_qsp.R`. The
+tables below collect the equations and parameters in one place.
+
+## Equations
+
+The model is a catalysed competitive heteropolymer-cleavage system solved under
+a quasi-steady-state (QSS) approximation for the enzyme-substrate complexes
+(framework of Sadiq, Konnyu, Muller and Coveney 2011, ref 39; rate-of-change
+form in Figure 8). The full ODE system is only given as the deposited C source
+`PRcleavage_konnyu_msb.c`; it was transcribed line by line.
+
+| Model lines | Source | Content |
+|---|---|---|
+| `Rdenom` | C `derivs`, variable `R` | Competitive-cleavage denominator: sum of every uncleaved site over every substrate species, each divided by its `KM` |
+| `tPRd` | C `derivs`, variable `tPRd` | Total active (N-terminally free) PR-containing dimer enzyme |
+| `tPRd_<substrate>_<site>` (192) | C `derivs` "enzyme complexes" | QSS concentration of each enzyme-substrate complex, `tPRd * S / (KM * (1 + Rdenom))` |
+| `d/dt(MA)` ... `d/dt(p2_NC)` (66) | C eqns 1-66 | Each Gag/Gag-Pol monomer and intermediate fragment: produced by trimming longer fragments, lost by internal cleavage |
+| `d/dt(PRdPR)` ... `d/dt(..._INTdPR_p51_p15_INT)` (12) | C eqns 67-78 | Mass-action formation/breakup of PR-containing and Gag-Pol dimers; auto-cleavage `ko` |
+| `d/dt(RT)` | C eqn 79 | p66/p51 reverse-transcriptase heterodimer |
+| `d/dt(darunavir)`, `d/dt(dar_*)` (11) | C eqn 80 + inhibited complexes | Reversible darunavir binding to active PR dimers |
+| `d/dt(inhib_mono)`, `d/dt(inhib_auto)`, `d/dt(inhib_automono)` | C eqns 81-83 | Three hypothetical inhibitor classes (off by default) |
+| `d/dt(dummy)` | C eqn 84 | Cumulative Gag-Pol auto-cleavage accumulator |
+
+## Parameters
+
+```{r param-table}
+ui$iniDf |>
+  dplyr::transmute(
+    Parameter = .data$name,
+    Value = signif(.data$est, 6),
+    Status = ifelse(.data$fix, "fixed", "estimated"),
+    Label = .data$label
+  ) |>
+  knitr::kable(caption = "ini() entries. Every value is fixed (measured in vitro or computed from virion geometry); Konnyu 2013 reports no IIV and no residual error.")
+```
+
+# Mass conservation
+
+MA (matrix), CA (capsid) and IN (integrase) are terminal products -- once
+liberated they are not cleaved further (the non-canonical internal CA cleavage
+is switched off, `k13 = 0`). MA and CA each occur once in both Gag and Gag-Pol,
+so at full processing free MA and free CA must each equal the total initial
+polyprotein content, `Gag0 + GagPol0 = 3.8095` mM. IN occurs only in Gag-Pol,
+so free IN must reach `GagPol0 = 0.1905` mM. These identities require no
+parameter tuning; they test that the transcribed stoichiometry conserves mass.
+
+```{r conservation}
+tmax <- 7200
+sim <- rxode2::rxSolve(
+  ui, rxode2::et(seq(0, tmax, by = 5)),
+  atol = 1e-10, rtol = 1e-8, maxsteps = 1e6
+) |> as.data.frame()
+
+Gag0 <- 3.619
+GagPol0 <- 0.1905
+tot_gag <- Gag0 + GagPol0
+
+conservation <- tibble::tibble(
+  `Terminal product` = c("free MA", "free CA", "free IN (INT)"),
+  `Expected (mM)` = c(tot_gag, tot_gag, GagPol0),
+  `Simulated at completion (mM)` = signif(c(
+    tail(sim$MA, 1), tail(sim$freeCA, 1), tail(sim$INT, 1)
+  ), 6)
+)
+conservation |> knitr::kable(caption = "Mass conservation of terminal cleavage products at full processing (t = 7200 s).")
+```
+
+```{r conservation-assert}
+# Deterministic mass balance: free terminal products at completion equal the
+# initial polyprotein content to solver precision. A stoichiometry
+# transcription error (a wrong production route) would break these by a whole
+# fragment's worth of mass.
+stopifnot(
+  abs(tail(sim$MA, 1) / tot_gag - 1) < 1e-3,
+  abs(tail(sim$freeCA, 1) / tot_gag - 1) < 1e-3,
+  abs(tail(sim$INT, 1) / GagPol0 - 1) < 1e-3
+)
+```
+
+# Figure 2 -- the time course of maturation and the VMT
+
+Konnyu 2013 define virion maturation time (VMT) by two criteria that must both
+be met: (i) enough liberated CA to build a mature capsid -- one "capsid unit" of
+1500 CA monomers, i.e. `1500/2400 * Gag0 = 2.262` mM -- and (ii) the late
+intermediate CA.SP1 (the C source's `CA_p2` fragment) falling below 5% of the
+initial total Gag content, i.e. `0.05 * Gag0 = 0.181` mM, which relieves its
+trans-dominant inhibition of particle maturation. With the default (drug-free)
+parameters the paper reports morphological maturation at ~30 min, limited by the
+decay of CA.SP1 and not by CA availability.
+
+```{r figure-2, fig.height = 4.5}
+casp1_thr <- 0.05 * Gag0
+ca_thr <- 1500 / 2400 * Gag0
+
+fig2 <- sim |>
+  dplyr::transmute(
+    `time (min)` = time / 60,
+    `CA.SP1 (CA_p2)` = CASP1,
+    `free CA` = freeCA
+  ) |>
+  tidyr::pivot_longer(-`time (min)`, names_to = "species", values_to = "conc")
+
+# VMT: both criteria met. CA.SP1 must fall back below threshold (late crossing);
+# free CA must rise above one capsid unit.
+t <- sim$time
+above_casp1 <- which(sim$CASP1 >= casp1_thr)
+vmt_casp1 <- t[max(above_casp1) + 1]
+ca_ok <- which(sim$freeCA >= ca_thr)
+t_ca <- t[min(ca_ok)]
+vmt <- max(vmt_casp1, t_ca)
+
+ggplot(fig2, aes(`time (min)`, conc, colour = species)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = casp1_thr, linetype = "dashed", colour = "grey40") +
+  geom_hline(yintercept = ca_thr, linetype = "dotted", colour = "grey40") +
+  geom_vline(xintercept = vmt / 60, linetype = "dashed", colour = "red") +
+  labs(
+    x = "Time (min)", y = "Concentration (mM)", colour = NULL,
+    title = "Figure 2 -- Gag/Gag-Pol processing and virion maturation time",
+    caption = paste0(
+      "Replicates Figure 2A of Konnyu 2013. Dashed grey = 5% CA.SP1 threshold; ",
+      "dotted grey = one capsid unit; red = VMT (", round(vmt / 60, 1), " min)."
+    )
+  )
+```
+
+```{r figure-2-table}
+etot_peak_min <- sim$time[which.max(sim$Etot)] / 60
+fig2tab <- tibble::tibble(
+  Quantity = c(
+    "VMT (both criteria)", "VMT limited by CA.SP1 decay",
+    "Time to one capsid unit of free CA", "Peak total proteolytic activity (Etot)"
+  ),
+  `Simulated (min)` = signif(c(vmt / 60, vmt_casp1 / 60, t_ca / 60, etot_peak_min), 4),
+  `Konnyu 2013` = c("~30 min", "~30 min", "< VMT (not limiting)", "~39 min")
+)
+fig2tab |> knitr::kable(caption = "Virion maturation time against the reported values.")
+```
+
+```{r figure-2-assert}
+# Deterministic solve against the paper's own reported numbers.
+stopifnot(
+  # VMT is ~30 min and is set by the CA.SP1 criterion ...
+  abs(vmt / 60 - 30) < 3,
+  abs(vmt_casp1 / 60 - 30) < 3,
+  # ... with free CA reaching a capsid unit strictly earlier (not limiting),
+  # exactly as the paper states.
+  t_ca < vmt_casp1,
+  # Total proteolytic activity peaks late in the process (paper ~39 min).
+  etot_peak_min > 25, etot_peak_min < 45,
+  !anyNA(sim$CASP1), !anyNA(sim$freeCA)
+)
+```
+
+# Figure 7A -- the darunavir dose-response
+
+Darunavir is encoded as the reversible inhibitor of active PR dimers (Table 1
+binding constants). Konnyu 2013 Figure 7A shows VMT rising very steeply with
+darunavir concentration, diverging to infinity as the drug approaches the
+maximal PR-dimer concentration (half of the initial Gag-Pol, ~0.095 mM; the
+fitted vertical asymptote is at ~0.12 mM). This steep "critical subset" response
+is the paper's mechanistic explanation for the steep dose-response of protease
+inhibitors.
+
+```{r figure-7a}
+vmt_at <- function(dar) {
+  s <- rxode2::rxSolve(
+    ui, rxode2::et(seq(0, 10800, by = 10)),
+    params = c(dar0 = dar), atol = 1e-10, rtol = 1e-8, maxsteps = 1e6
+  ) |> as.data.frame()
+  tt <- s$time
+  ab <- which(s$CASP1 >= casp1_thr)
+  if (!length(ab) || (max(ab) + 1) > length(tt)) {
+    return(NA_real_)
+  }
+  vc <- tt[max(ab) + 1]
+  ca <- which(s$freeCA >= ca_thr)
+  if (!length(ca)) {
+    return(NA_real_)
+  }
+  max(vc, tt[min(ca)])
+}
+
+dar_grid <- c(0, 0.02, 0.05, 0.077, 0.1, 0.12)
+dr <- tibble::tibble(
+  `darunavir (mM)` = dar_grid,
+  `VMT (min)` = vapply(dar_grid, function(d) {
+    v <- vmt_at(d)
+    if (is.na(v)) NA_real_ else v / 60
+  }, numeric(1))
+)
+dr_plot <- dplyr::filter(dr, !is.na(`VMT (min)`))
+ggplot(dr_plot, aes(`darunavir (mM)`, `VMT (min)`)) +
+  geom_line(linewidth = 0.7, colour = "firebrick") +
+  geom_point(size = 2, colour = "firebrick") +
+  geom_vline(xintercept = 0.095, linetype = "dotted", colour = "grey40") +
+  labs(
+    x = "Darunavir (mM)", y = "VMT (min)",
+    title = "Figure 7A -- darunavir dose-response",
+    caption = "Replicates the PR-inhibitor curve of Figure 7A. Dotted line = maximal PR-dimer concentration (~0.095 mM); maturation is lost (VMT -> infinity) as darunavir approaches it."
+  )
+```
+
+```{r figure-7a-table}
+dr |>
+  dplyr::mutate(`VMT (min)` = ifelse(is.na(`VMT (min)`),
+    "maturation lost (> 180 min)", as.character(signif(`VMT (min)`, 4))
+  )) |>
+  knitr::kable(caption = "Darunavir dose-response. Maturation is lost between 0.077 and 0.1 mM, consistent with the ~0.095-0.12 mM critical concentration reported.")
+```
+
+```{r figure-7a-assert}
+# The dose-response is monotone, steep, and loses maturation near the maximal
+# PR-dimer concentration -- the paper's central drug-effect result.
+v0 <- vmt_at(0) / 60
+v_mid <- vmt_at(0.05) / 60
+stopifnot(
+  # drug-free baseline ~30 min
+  abs(v0 - 30) < 3,
+  # a sub-critical dose already delays maturation substantially ...
+  v_mid > v0 * 1.5,
+  # ... and maturation is completely lost by the critical concentration.
+  is.na(vmt_at(0.12)),
+  is.na(vmt_at(0.15))
+)
+```
+
+# Assumptions and deviations
+
+* **Equations come from the deposited C code, not the paper text.** Konnyu 2013
+  writes the rate-of-change law only schematically (Figure 8); the explicit
+  94-species ODE system, the 192 QSS enzyme-substrate complexes and the big
+  competitive-cleavage denominator `R` exist only in the authors' deposited
+  source `PRcleavage_konnyu_msb.c` (Text S2, GPLv3). The model file is a line
+  by line transcription of that source; the C variable names are preserved as
+  the state names (fragments concatenate their start..end monomers, dimers are
+  `M1dM2`). Per policy the authors' published code outranks the prose.
+* **The source's inhibitor `I` is darunavir.** The default parameterisation runs
+  it at zero (drug-free, reproducing Figure 2); the Figure 7A analysis above
+  sets the initial concentration `dar0 > 0`. The shipped `parameters.dat` holds
+  `I = 0.077` mM (one dose-response point), but the canonical default here is
+  the drug-free run so the baseline VMT is ~30 min.
+* **Three further inhibitor classes are present but off.** The source implements
+  hypothetical inhibitors binding PR monomers (`inhib_mono`), Gag-Pol dimers to
+  block auto-cleavage (`inhib_auto`) and Gag-Pol monomers (`inhib_automono`),
+  with association rates `dimIka`, `onIka`, `ondimIka` all zero in
+  `parameters.dat`. They are retained for fidelity and documentation.
+* **SP1 is the source's `p2`, SP2 its `p1`.** The C code numbers the spacer
+  peptides in its own convention; the cleavage-site index `h` and the KM/kcat
+  labels follow that convention exactly (1 = NC/SP2, 2 = SP2/p6gag, 3 = MA/CA,
+  4 = CA/SP1, 5 = SP1/NC, ...). CA.SP1 is therefore the `CA_p2` fragment.
+* **Units are seconds and mM.** Cleavage `kcat` in s^-1, `KM` in mM, association
+  rate constants in mM^-1 s^-1, dissociation rate constants in s^-1, and all
+  concentrations in mM, matching the C source and Table 1. The default run spans
+  7200 s (2 h), the generation time in `bat.sh`.
+* **Two cleavage-site parameters have no direct measurement.** The NC/TFP and
+  TFP/p6pol `kcat` (`k6`, `k7`) were estimated by the authors from the Ludwig
+  2008 oligopeptide time courses with `KM` fixed at the median of the measured
+  sites (0.05 mM); see Text S1. They are reproduced as Table 1 reports them.
+* **No IIV and no residual error.** The model is a deterministic forward
+  simulation of a single virion; Konnyu 2013 report no between-subject or
+  residual variance. None was invented.
+* **Etot peak timing.** The simulated total-proteolytic-activity peak (~35 min)
+  is close to, but not identical with, the paper's "~39 min"; both are
+  approximate descriptions of the same late-process maximum and the difference
+  does not affect the VMT, which is pinned exactly at 30 min.
+* **The published figures overlay additional molecular species and fitted
+  curves** that are reconstructed here only to the extent needed to check the
+  reported VMT and dose-response.

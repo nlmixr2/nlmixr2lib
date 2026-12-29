@@ -1,0 +1,18 @@
+names:
+- FORM_ENFORTUMAB_PROCESSA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = enfortumab vedotin drug product manufactured by process A; 0 = the
+  other manufacturing process. Per-subject in the founding analysis.
+reference_category: 0 (the non-A manufacturing process, which is the reference population
+  of Zuo 2024 Figure 2).
+example_models:
+- Chudasama_2026_enfortumab.R
+- Chudasama_2026_enfortumab_mmae.R
+- Zuo_2024_enfortumab.R
+notes: A manufacturing-process comparability indicator in the same family as `FORM_LEC_PROCESSB`
+  and `FORM_FIDANACOGENE_PROCESS1`. Zuo 2024 does not name the other process or say
+  which one is commercial; set 0 to simulate the reference material.
+gloss: canonical for enfortumab vedotin manufacturing process A drug-product indicator
+section: Formulation / assay / study

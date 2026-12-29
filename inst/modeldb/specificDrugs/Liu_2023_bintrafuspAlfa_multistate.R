@@ -37,6 +37,12 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
     "s_dropout",
     "s_death"
   )
+  paper_specific_parameters <- c(
+    "lk26",
+    "lk46",
+    "lscale13",
+    "lshape13"
+  )
 
   units <- list(
     time = "week",

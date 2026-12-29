@@ -1,0 +1,42 @@
+names:
+- bcvacfb
+role: Change from baseline in best-corrected visual acuity PD output, used as the
+  modelled endpoint in ophthalmology disease-progression and treatment-effect models
+  that fit the change score directly rather than the absolute acuity. Companion to
+  `bcva`, which holds the absolute acuity; use `bcvacfb` whenever the paper's own
+  structural equation targets the change from baseline, whether or not the same model
+  also carries an absolute-acuity state.
+source_aliases:
+- alias: Effect
+  note: '`Effect`, the Zhang 2025 supplement''s notation in `Effect = K x Time`; `deltaBCVA`,
+    `d_bcva` -- translate to `bcvacfb`.'
+  from: header
+- alias: deltaBCVA
+  note: '`Effect`, the Zhang 2025 supplement''s notation in `Effect = K x Time`; `deltaBCVA`,
+    `d_bcva` -- translate to `bcvacfb`.'
+  from: header
+- alias: d_bcva
+  note: '`Effect`, the Zhang 2025 supplement''s notation in `Effect = K x Time`; `deltaBCVA`,
+    `d_bcva` -- translate to `bcvacfb`.'
+  from: header
+- alias: bcvacfb
+  note: '`Effect`, the Zhang 2025 supplement''s notation in `Effect = K x Time`; `deltaBCVA`,
+    `d_bcva` -- translate to `bcvacfb`.'
+  from: header
+example_models: Zhang_2025_bietti_crystalline_dystrophy_mbma.R
+notes: '**`<state>cfb` is the library-wide change-from-baseline convention** -- maintainers''
+  ruling of 2026-09-11 (PMC11997835). The register previously carried two competing
+  forms: this `cfb` suffix (`das28cfb`, `druglikingvascfb`, `tmccfb`) and a `d_<instrument>`
+  prefix (`d_updrs`, `d_hr`, `d_rr`, `d_viral_load`). The suffix governs; the surviving
+  `d_`-prefixed names are scheduled for conversion to it in a separate follow-up,
+  and a new change-score endpoint must be named `<state>cfb` rather than `d_<state>`.
+  This entry was itself minted as `d_bcva` and renamed under that ruling. The distinction
+  once drawn between "a change score that is the model''s only output" and "a change-score
+  variant of a state that also exists in absolute form" is NOT a naming criterion
+  -- Zhang 2025 is algebraic with no absolute-acuity state of its own and still takes
+  the suffix. The scale is LogMAR (higher = worse vision), so a positive `bcvacfb`
+  is vision loss; note that the covariate register''s `SCORE_BCVA` is defined on the
+  ETDRS-letter scale instead (higher = better) and the two are not interchangeable
+  without conversion.'
+gloss: canonical change-from-baseline best-corrected visual acuity
+section: Paper-specific PD-endpoint output states

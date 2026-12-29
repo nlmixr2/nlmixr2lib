@@ -1,0 +1,32 @@
+names:
+- SPINAL_BLOCK
+type: continuous
+scope: general
+units: (unitless)
+description: 'The most cephalad dermatome anaesthetised by a neuraxial (spinal / epidural)
+  block, recorded as a **thoracic segment number** (5 = T5, 6 = T6,...). Determines
+  how much of the sympathetic chain is blocked and therefore the expected severity
+  of the resulting vasodilatory hypotension. Units: thoracic segment number.'
+source_aliases:
+- alias: SPINAL
+  note: '`SPINAL` -- Dings 2026 Table A1 covariate-effect label.'
+  from: bullet
+example_models:
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Dings_2026_neonatal_acidosis.R
+notes: 'Reference: used with power scaling `(SPINAL_BLOCK / ref)^exponent` or as a
+  linear per-segment regression term. Reference values observed: 5 (T5; Dings 2026
+  population median; cohort means 5.79 for cafedrine/theodrenaline and 5.02 for ephedrine).
+  **The orientation is inverted relative to the plain-English phrase "block height",
+  and this must be documented in every model that uses it.** Because the value is
+  a segment *number*, a **lower** number means an **anatomically higher** (more extensive)
+  block: T4 blocks more sympathetic outflow than T6. So a lower `SPINAL_BLOCK` predicts
+  a *larger* fall in blood pressure and *worse* neonatal acid-base status. That inverse
+  orientation is what reconciles the negative power exponent in the founding paper''s
+  Table A1 with the positive per-segment coefficients in its Tables A2 / A3: all three
+  say the same thing, that a higher block is worse. Do not "correct" the sign of a
+  coefficient on this column without first confirming which orientation the source
+  used. General scope -- neuraxial block height applies to any obstetric, orthopaedic
+  or abdominal regional-anaesthesia model.'
+gloss: canonical for spinal (neuraxial) block height
+section: Surgical history / disease state

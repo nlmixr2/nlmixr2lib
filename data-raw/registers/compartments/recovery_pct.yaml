@@ -1,0 +1,12 @@
+names:
+- recovery_pct
+role: Percentage of an infected group that has recovered by the record time (0-100,
+  rising), used as the observation variable of an algebraic time-course model of group-level
+  data. It is a group summary, not an individual probability, and has no ODE state.
+example_models: Gomeni_2020_indomethacin_recovery.R
+notes: 'The definition of recovery is per-model and must be stated in the model''s
+  `description` (Gomeni 2020: disappearance of symptoms plus a negative viral test).
+  Distinct from `prob_<endpoint>`, which is a landmark exposure-response probability
+  on the 0-1 scale with no time course.'
+gloss: canonical percentage-of-subjects-recovered PD output
+section: Paper-specific PD-endpoint output states

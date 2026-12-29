@@ -1,0 +1,44 @@
+names:
+- osteoclast
+role: Dimensionless relative active-osteoclast state (z = C / C_0) in reduced Lemaire
+  / Post 2013 bone-remodelling QSP models. Starts at 1 at menopause onset (baseline).
+  Driven by D_A * pi_1 * (fdbf - piz1 * z) where fdbf = (y * (1 + b_baseline) / (1
+  + f(t) * piz1^2)) * PCa carries the disease-progression `f(t) = exp(-k_estrogen
+  * t)` and the placebo (calcium) modulation `PCa`. Feeds the NTX transducer (`NTX
+  = ntx_0 * z^q_NTX`) and the BMD indirect-response degradation term (`(1 + d_aoc
+  * osteoclast)`).
+source_aliases:
+- alias: z
+  note: '`z`, `AOC`, `BN_AOB` (Berkhout 2015 NONMEM compartment name; note the paper''s
+    NONMEM $MODEL block has a typographic swap of AOR / AOB labels between compartments
+    2 and 3 but the equations DADT(2) / DADT(3) match this canonical assignment where
+    osteoblast is `y` and osteoclast is `z`).'
+  from: header
+- alias: AOC
+  note: '`z`, `AOC`, `BN_AOB` (Berkhout 2015 NONMEM compartment name; note the paper''s
+    NONMEM $MODEL block has a typographic swap of AOR / AOB labels between compartments
+    2 and 3 but the equations DADT(2) / DADT(3) match this canonical assignment where
+    osteoblast is `y` and osteoclast is `z`).'
+  from: header
+- alias: BN_AOB
+  note: '`z`, `AOC`, `BN_AOB` (Berkhout 2015 NONMEM compartment name; note the paper''s
+    NONMEM $MODEL block has a typographic swap of AOR / AOB labels between compartments
+    2 and 3 but the equations DADT(2) / DADT(3) match this canonical assignment where
+    osteoblast is `y` and osteoclast is `z`).'
+  from: header
+- alias: 'y'
+  note: '`z`, `AOC`, `BN_AOB` (Berkhout 2015 NONMEM compartment name; note the paper''s
+    NONMEM $MODEL block has a typographic swap of AOR / AOB labels between compartments
+    2 and 3 but the equations DADT(2) / DADT(3) match this canonical assignment where
+    osteoblast is `y` and osteoclast is `z`).'
+  from: header
+- alias: z
+  note: '`z`, `AOC`, `BN_AOB` (Berkhout 2015 NONMEM compartment name; note the paper''s
+    NONMEM $MODEL block has a typographic swap of AOR / AOB labels between compartments
+    2 and 3 but the equations DADT(2) / DADT(3) match this canonical assignment where
+    osteoblast is `y` and osteoclast is `z`).'
+  from: header
+example_models: Berkhout_2015_osteoporosis_placebo_qsp.R
+notes: Founding example Berkhout 2015 (doi:10.1002/psp4.12006). Sibling state `osteoblast`.
+gloss: canonical relative active-osteoclast state (bone-remodelling QSP)
+section: Body-weight PD output

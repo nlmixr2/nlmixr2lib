@@ -116,8 +116,8 @@ Maciel_2024_quinine_mouse <- function() {
     e_form_nceud_vp <- fixed(0.274); label("Additive shift in peripheral volume for NCEUD (L/kg)") # Table 2 mice: V2_NCEUD = V2_FREE + 0.274
 
     # Parasite growth and drug effect, Equation 5 and Table 3.
-    lkg <- log(0.012); label("Parasite growth rate constant (1/h)") # Table 3: kg_pop = 0.012 h-1 (RSE 5.8%)
-    lnmax <- fixed(log(9.2)); label("Maximum parasitemia (%)") # Table 3: Nmax (%) (Fix) = 9.2
+    lkgrow <- log(0.012); label("Parasite growth rate constant (1/h)") # Table 3: kg_pop = 0.012 h-1 (RSE 5.8%)
+    lpopmax <- fixed(log(9.2)); label("Maximum parasitemia (%)") # Table 3: Nmax (%) (Fix) = 9.2
     # Table 3 reports Emax once per formulation; Results 3.4 reads them as the
     # formulation values ('from 0.055 to 0.025 and 0.069'), not as increments.
     lemax_free <- log(0.055); label("Maximum parasite killing rate, free quinine (1/h)") # Table 3: Emax_pop = 0.055 (RSE 71.3%)
@@ -160,8 +160,8 @@ Maciel_2024_quinine_mouse <- function() {
     # Whole-blood quinine concentration (mg/L), the PD driver
     Cc <- central / vc
 
-    kg <- exp(lkg)
-    nmax <- exp(lnmax)
+    kgrow <- exp(lkgrow)
+    popmax <- exp(lpopmax)
     emax <- exp(
       lemax_free * (1 - nc) +
         lemax_ncp80 * FORM_QUININE_NCP80 +
@@ -173,7 +173,7 @@ Maciel_2024_quinine_mouse <- function() {
 
     # Equation 5: logistic growth minus Emax killing, N in percent parasitemia
     kkill <- emax * Cc / (ec50 + Cc)
-    d/dt(parasites) <- kg * (1 - parasites / nmax) * parasites - kkill * parasites
+    d/dt(parasites) <- kgrow * (1 - parasites / popmax) * parasites - kkill * parasites
     parasites(0) <- rbase
 
     parasites ~ add(addSd) + prop(propSd)

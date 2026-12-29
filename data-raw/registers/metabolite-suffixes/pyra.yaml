@@ -1,0 +1,10 @@
+names:
+- pyra
+role: Pyrimethamine sibling-drug suffix (paired with sulfadoxine in Odongo 2015 /
+  deKock 2017 sulfadoxine-pyrimethamine models). Drives `depot_pyra` / `central_pyra`
+  / `peripheral1_pyra` PK subsystem.
+example_models:
+- Odongo_2015_sulfadoxinePyrimethamine.R
+- deKock_2017_sulfadoxinePyrimethamine.R
+gloss: canonical pyrimethamine sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

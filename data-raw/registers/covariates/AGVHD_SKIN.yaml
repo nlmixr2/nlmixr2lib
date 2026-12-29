@@ -1,0 +1,20 @@
+names:
+- AGVHD_SKIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject has documented evidence of acute graft-versus-host disease
+  (aGvHD) involving the skin (any grade, I-IV) at the current model time; 0 = no documented
+  skin aGvHD. Time-varying per subject in allo-HSCT cohorts using the same NOCB interpolation
+  convention as `AGVHD_LIVER`.
+reference_category: 0 (no documented skin aGvHD).
+source_aliases:
+- alias: SKGVHD
+  note: '`SKGVHD` / `GVHD_SKIN` -- Waterhouse 2024 NM-TRAN column for the time-varying
+    skin-aGvHD indicator.'
+  from: bullet
+example_models: Waterhouse_2024_vedolizumab.R
+notes: Sibling to `AGVHD_LIVER` and `AGVHD_INTESTINE`; see the `AGVHD_LIVER` entry
+  for the shared multi-organ / orthogonal-indicator rationale.
+gloss: canonical for acute graft-versus-host disease -- skin involvement indicator
+section: Disease / treatment history

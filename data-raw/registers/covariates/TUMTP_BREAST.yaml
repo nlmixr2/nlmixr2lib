@@ -1,0 +1,26 @@
+names:
+- TUMTP_BREAST
+type: binary
+scope: general
+units: (binary)
+description: 1 = breast cancer (any histology / receptor status), 0 = other tumor
+  types.
+reference_category: 0 = all other tumor types (per source paper; in Lu 2022 the implicit
+  reference is NSCLC, with colorectal cancer pooled into the reference because its
+  CL effect was found insignificant relative to NSCLC).
+source_aliases:
+- alias: TUMTP_BC
+  note: '`TUMTP_BC` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: TUMTP
+  note: '`TUMTP` (categorical column with levels including `BC`, `NSCLC`, `CRC`) --
+    decompose into `TUMTP_BREAST = as.integer(TUMTP == "BC")`.'
+  from: bullet
+example_models: Lu_2022_patritumab.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Registers the breast-cancer arm of an oncology-cohort tumor-type contrast;
+  pair with sister `TUMTP_<GROUP>` indicators (e.g., `TUMTP_NSCLC`, `TUMTP_CRC`) when
+  a future paper retains separate effects for additional tumor types beyond the implicit
+  reference.
+gloss: canonical for breast-cancer tumor-type indicator
+section: Oncology

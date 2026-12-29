@@ -1,0 +1,18 @@
+names:
+- d_cdai
+role: Change from baseline in the Crohn's Disease Activity Index score (`d_cdai =
+  CDAI(t) - CDAI_baseline`), a signed quantity in points; negative values are improvement.
+  In the founding model it is the STUDY-ARM mean change from a model-based meta-analysis.
+source_aliases:
+- alias: cdai
+  note: '`Delta CDAI`, `change from baseline in CDAI`, `cdai` (Yu 2022 dataset column
+    of the ''CDAI'' sheet).'
+  from: header
+example_models: Yu_2022_crohns_dcdai_mbma.R
+notes: Registered under the `d_<name>` change-from-baseline family. The baseline score
+  is a separate covariate, `SCORE_CDAI`, so naming the output `d_cdai` rather than
+  the bare score avoids shadowing it inside `model()` -- the same reason given for
+  `d_hr`. Residual follows the standard per-output rule (`addSd` for a single-output
+  model).
+gloss: canonical change-from-baseline Crohn's Disease Activity Index output
+section: Paper-specific PD-endpoint output states

@@ -119,22 +119,22 @@ coefficients in Figure 4 are the only precision diagnostic reported.
 |---|---|---|---|---|
 | Pyronaridine | `k_a` | `lka` | 0.03 1/h | Table 2 |
 | Pyronaridine | `CL/F` | `lcl` | 0.21 L/h | Table 2 |
-| Pyronaridine | `K_lung` | `lkp_lung` | 26.06 | Table 2 |
-| Pyronaridine | `K_trachea` | `lkp_trachea` | 8.67 | Table 2 |
-| Pyronaridine | `K_rest` | `lkp_other` | 5.25e-7 | Table 2 |
+| Pyronaridine | `K_lung` | `lpc_lung` | 26.06 | Table 2 |
+| Pyronaridine | `K_trachea` | `lpc_trachea` | 8.67 | Table 2 |
+| Pyronaridine | `K_rest` | `lpc_other` | 5.25e-7 | Table 2 |
 | Pyronaridine | `k_tl` | `lk_trachea_lung` | 1.01 1/h | Table 2 |
 | Pyronaridine | `k_lt` | `lk_lung_trachea` | 0.92 1/h | Table 2 |
 | Artesunate | `k_a` | `lka` | 1.74 1/h | Table 2 |
 | Artesunate | `CL/F` | `lcl` | 2517.70 L/h | Table 2 |
-| Artesunate | `K_lung` | `lkp_lung` | 10.33 | Table 2 (see Erratum E2) |
-| Artesunate | `K_trachea` | `lkp_trachea` | 1.48 | Table 2 |
-| Artesunate | `K_rest` | `lkp_other` | 1.32 | Table 2 |
+| Artesunate | `K_lung` | `lpc_lung` | 10.33 | Table 2 (see Erratum E2) |
+| Artesunate | `K_trachea` | `lpc_trachea` | 1.48 | Table 2 |
+| Artesunate | `K_rest` | `lpc_other` | 1.32 | Table 2 |
 | Artesunate | `k_tl` | `lk_trachea_lung` | 1.50 1/h | Table 2 |
 | Artesunate | `k_lt` | `lk_lung_trachea` | 0.34 1/h | Table 2 |
 | Dihydroartemisinin | `CL_m/F` | `lcl_dihydroart` | 10.33 L/h | Table 2 |
-| Dihydroartemisinin | `K_lung,m` | `lkp_lung_dihydroart` | 0.34 | Table 2 |
-| Dihydroartemisinin | `K_trachea,m` | `lkp_trachea_dihydroart` | 1.08 | Table 2 (used by the metabolite blood equation only; see Erratum E1) |
-| Dihydroartemisinin | `K_rest,m` | `lkp_other_dihydroart` | 1.21 | Table 2 |
+| Dihydroartemisinin | `K_lung,m` | `lpc_lung_dihydroart` | 0.34 | Table 2 |
+| Dihydroartemisinin | `K_trachea,m` | `lpc_trachea_dihydroart` | 1.08 | Table 2 (used by the metabolite blood equation only; see Erratum E1) |
+| Dihydroartemisinin | `K_rest,m` | `lpc_other_dihydroart` | 1.21 | Table 2 |
 | Dihydroartemisinin | `k_tl,m` | `lk_trachea_lung_dihydroart` | 6.98 1/h | Table 2 |
 | Dihydroartemisinin | `k_lt,m` | `lk_lung_trachea_dihydroart` | 0.35 1/h | Table 2 |
 | all | residual error | `propSd`, `propSd_dihydroart` | 0.10 (fixed) | **not reported** -- placeholder |
@@ -715,7 +715,7 @@ substituting a reverse-engineered number would not be traceable to any printed
 source. Users who want the paper's reported ratio can override the parameter:
 
 ```{r e2-demo, eval = FALSE}
-mod_art |> rxode2::ini(lkp_lung = log(3.34))
+mod_art |> rxode2::ini(lpc_lung = log(3.34))
 ```
 
 **E3 -- the absolute exposures in Table 3 are not dose-proportional and are not

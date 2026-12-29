@@ -1,0 +1,16 @@
+names:
+- prothrombin
+role: Prothrombin (coagulation factor II, FII), the zymogen converted to thrombin.
+  In a thrombin-generation model it is the substrate pool depleted by the activation
+  pathways; its initial condition is the subject's measured baseline, carried in the
+  covariate column `PROTHROMBIN_BASE`.
+source_aliases:
+- alias: FII
+  note: '`FII` -- Ruiz 2025 Figure 2.'
+  from: bullet
+example_models: Ruiz_2025_thrombin_generation.R
+notes: Holds total factor II in nM. Distinct from the `npt` state of the vitamin-K-antagonist
+  turnover models (`Ohara_2014_warfarin_s.R`), which tracks only the carboxylated,
+  coagulation-competent subfraction in mg/L.
+gloss: canonical prothrombin (factor II) concentration state
+section: Coagulation-cascade species (thrombin generation)

@@ -1,0 +1,24 @@
+names:
+- UPCR_BL
+type: continuous
+scope: specific
+units: g/g
+description: 'Baseline (pre-treatment) urine protein-to-creatinine ratio (uPCR) of
+  a spot urine sample, carried as a time-fixed covariate. The time-varying value is
+  `UPCR`. Units: grams of urine protein per gram of urine creatinine. A source in
+  mg/mg is numerically identical; one in mg/mmol converts by dividing by 113.'
+source_aliases:
+- alias: BPROT
+  note: '`BPROT` -- Dimelow 2021 Table 2 (''baseline proteinuria level''); Table 1
+    reports the categories in mg/mg.'
+  from: bullet
+example_models: Dimelow_2021_belimumab.R
+notes: 'Reference: continuous baseline, used with power scaling `(UPCR_BL / ref)^exponent`.
+  Reference values observed: 0.132 g/g (Dimelow 2021, PLUTO paediatric cSLE median).
+  Baseline sibling of `UPCR`, named by the `<MARKER>_BL` baseline family (`UPRO_BL`,
+  `FERRITIN_BL`, `HGB_BL`). A power effect gives zero clearance at zero proteinuria,
+  so a simulated column must stay positive. Distinct from `UPRO_BL` (baseline 24-hour
+  urinary protein excretion, g/day) and from `UACR` (urine albumin-to-creatinine ratio,
+  mg/g).'
+gloss: canonical for baseline urine protein-to-creatinine ratio
+section: Renal / hepatic function

@@ -1,0 +1,21 @@
+names:
+- venetoclax
+role: Venetoclax (intestinal P-gp inhibitor) perpetrator drug suffix, used when a
+  model carries venetoclax's own PK as coupled ODE states in order to drive an inhibition
+  term on a co-modelled P-gp substrate. Spelled out per the new-canonical policy.
+source_aliases:
+- alias: VEN
+  note: '`VEN`, `V_` -- Alhadab 2020 Table 3 (`V_ALAG`) and its NONMEM control stream.'
+  from: header
+- alias: V_
+  note: '`VEN`, `V_` -- Alhadab 2020 Table 3 (`V_ALAG`) and its NONMEM control stream.'
+  from: header
+- alias: V_ALAG
+  note: '`VEN`, `V_` -- Alhadab 2020 Table 3 (`V_ALAG`) and its NONMEM control stream.'
+  from: header
+example_models: Alhadab_2020_venetoclax_digoxin.R
+notes: Use only when venetoclax is the second, perpetrator drug. A model in which
+  venetoclax is the victim or the only drug keeps the bare names, as `Alhadab_2020_venetoclax_ritonavir.R`
+  does with ritonavir suffixed `rtv`.
+gloss: canonical venetoclax perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes

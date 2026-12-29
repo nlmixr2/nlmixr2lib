@@ -108,7 +108,6 @@ Chen_2021b_tacrolimus <- function() {
       description = "Cumulative Wuzhi capsule dose over the 48 h preceding the observation",
       units = "mg per 48 h",
       type = "continuous",
-      reference_category = "0 (no Wuzhi capsule)",
       notes = paste(
         "Chen 2021 Methods 'Covariate Analysis': 'co-therapy with Wuzhi",
         "capsule at cumulative doses for 48 h'. The model does NOT use the",
@@ -121,7 +120,8 @@ Chen_2021b_tacrolimus <- function() {
         "daily = 90 mg and 22.5 mg three times daily = 135 mg (above 45).",
         "Table 1 Changhai median 45 mg (range 0-135). Huashan patients",
         "received no Wuzhi capsule (value 0). The '= 45' bin is matched with a",
-        "0.01 mg tolerance in model() so that a floating-point 45 lands in it."
+        "0.01 mg tolerance in model() so that a floating-point 45 lands in it.",
+        "Reference: 0 (no Wuzhi capsule)."
       ),
       source_name = "WZ"
     ),

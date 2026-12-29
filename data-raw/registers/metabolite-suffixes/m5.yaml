@@ -1,0 +1,20 @@
+names:
+- m5
+role: 'A source paper''s "M5" metabolite, whatever chemical entity that designation
+  names in the paper at hand. Used as the metabolite suffix on the `central_m5` compartment,
+  the `lcl_m5` / `lvc_m5` parameters, the `Cc_m5` observation and the `propSd_m5`
+  / `addSd_m5` residuals in joint parent + metabolite popPK models. Drug contexts
+  registered so far: in `Keunecke_2020_regorafenib_phase1.R` and `Keunecke_2020_regorafenib_phase3.R`,
+  M-5 is regorafenib N-oxide N-desmethyl (BAY 81-8752), a pharmacologically active
+  metabolite formed systemically from parent regorafenib that reaches concentrations
+  close to the parent at steady state, although its free plasma concentration does
+  not exceed the VEGFR-2 IC50.'
+example_models:
+- Keunecke_2020_regorafenib_phase1.R
+- Keunecke_2020_regorafenib_phase3.R
+notes: Fifth member of the generic numbered-metabolite suffix family alongside `m1`,
+  `m2`, `m3`, `m4` and `m8`, following the same convention of lowercasing a source
+  paper's `M<n>` designation. As with the other members, the token carries no cross-paper
+  chemical meaning and the specific entity is recorded per model.
+gloss: canonical paper-named M5 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

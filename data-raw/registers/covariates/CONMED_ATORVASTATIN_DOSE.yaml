@@ -1,0 +1,58 @@
+names:
+- CONMED_ATORVASTATIN_DOSE
+- CONMED_FLV_DOSE
+- CONMED_LOV_DOSE
+- CONMED_PRV_DOSE
+- CONMED_RSV_DOSE
+- CONMED_SMV_DOSE
+- CONMED_EZT_DOSE
+- CONMED_GEMCABENE_DOSE
+- CONMED_INH_DOSE
+- CONMED_TRAMADOL_DOSE
+- CONMED_VENLAFAXINE_DOSE
+- CONMED_FLUOXETINE_DOSE
+type: continuous
+scope: specific
+units: (model-specific)
+description: 'Daily dose of the named drug (suffix = INN abbreviation: `ATORVASTATIN`
+  atorvastatin (spelled out to avoid an `ATV` collision with atazanavir; see `CONMED_ATAZANAVIR`),
+  `flv` fluvastatin, `lov` lovastatin, `prv` pravastatin, `rsv` rosuvastatin, `smv`
+  simvastatin, `ezt` ezetimibe, `GEMCABENE` gemcabene (spelled out; the investigational
+  lipid-altering agent CI-1027 has no established 3-4 letter abbreviation), `inh`
+  isoniazid, `TRAMADOL` tramadol (spelled out to keep drug names unambiguous in the
+  MBMA opioid-pain family), `VENLAFAXINE` venlafaxine and `FLUOXETINE` fluoxetine
+  (both spelled out; the natural abbreviations `VEN` / `FLU` are ambiguous -- `FLU`
+  in particular would collide with fluvastatin''s `FLV`, fluconazole and influenza-vaccine
+  indicators)). 0 = the named drug is not part of the regimen for this study arm /
+  subject; positive value = total daily dose. Captures the dose-response amplitude
+  in MBMA or co-administered-drug PK/PD models where each drug arm contributes its
+  own dose-effect curve. Units: mg/day for the statin / ezetimibe / gemcabene / tramadol
+  / antidepressant series; mg/kg for `CONMED_INH_DOSE` (paper-specific unit, documented
+  in `covariateData[[CONMED_INH_DOSE]]$units`).'
+source_aliases:
+- alias: CONMED_ATV_DOSE
+  note: '`DOSE_<drug>` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename,
+    Chen 2017 TB mouse pre-rename); aliases of the canonical `CONMED_<drug>_DOSE`
+    form rename. `CONMED_ATV_DOSE`.'
+  from: header
+example_models:
+- Vargo_2014_statins_ezetimibe_mbma.R
+- Chen_2017_TB_MTP_GPDI_mouse.R
+- Mercier_2014_tramadol_tapentadol_mbma.R
+- Mandema_2005_gemcabene_mbma.R
+- Maringwa_2025_venlafaxine_fluoxetine_mbma.R
+notes: 'Reference: 0 (the drug is not given in this arm; equivalent to "this drug-arm
+  contributes 0 to its dose-effect term"). The `CONMED_<drug>_DOSE` shape replaces
+  the earlier `DOSE_<drug>` / `DOSE_<drug>_<unit>` names (which conflated a covariate
+  with a dose-amount column). The atorvastatin slot is spelled out as `CONMED_ATORVASTATIN_DOSE`
+  rather than `CONMED_ATV_DOSE` to keep the `ATV` abbreviation reserved for the binary
+  atazanavir coadministration indicator (`CONMED_ATAZANAVIR`, source alias `ATV`)
+  used in HIV-PK extractions like ArabAlameddine 2012 raltegravir. Tramadol is spelled
+  out for the same reason (no established `TRM` abbreviation collision, but the full
+  drug name keeps the MBMA opioid-pain family unambiguous alongside the sibling `TAPENTADOL`
+  treatment-arm indicator). New co-medication dose-effect MBMA models should reuse
+  this family and add the appropriate `<drug>` INN abbreviation; spell out drug names
+  whenever the natural 3-4 letter abbreviation would collide with another `CONMED_`
+  entry. The units field is per-paper.'
+gloss: canonical for daily dose of a co-administered named drug
+section: Formulation / assay / study

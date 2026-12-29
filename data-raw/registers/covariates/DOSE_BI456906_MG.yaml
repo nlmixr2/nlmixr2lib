@@ -1,0 +1,21 @@
+names:
+- DOSE_BI456906_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned BI 456906 (survodutide, a GLP-1/glucagon dual agonist) dose
+  in mg per once-weekly subcutaneous injection; 0 when the arm/subject did not receive
+  BI 456906. Units: per once-weekly injection.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive BI 456906". Consumed as `(DOSE_BI456906_MG
+  > 0)` in the founding model, selecting the flat BI 456906 Emax of -13.5 kg. Follows
+  the `DOSE_<DRUG>_<UNITS>` auto-approve family. The DEVELOPMENT CODE is retained
+  in the canonical name rather than the INN survodutide, because Guo 2025 uses "BI
+  456906" throughout (the INN was assigned after the analysis) and the register''s
+  job is to be findable from the source paper''s own vocabulary. A future extraction
+  of a paper that uses the INN should reuse THIS name and record "survodutide dose"
+  as a source alias rather than register `DOSE_SURVODUTIDE_MG`; the two are the same
+  compound and a second canonical would silently fragment the drug. Founded alongside
+  the Guo 2025 GLP-1RA weight-reduction MBMA extraction.'
+gloss: canonical for per-arm assigned BI 456906 (survodutide) dose
+section: Drug exposure metrics

@@ -1,0 +1,36 @@
+names:
+- SCORE_BI_PREV
+type: continuous
+scope: general
+units: (score)
+description: 'Barthel Index total score recorded at the immediately preceding observation
+  occasion, on the raw 0-100 scale in five-point steps (20 attainable values). The
+  Barthel Index measures independence in activities of daily living (feeding, bathing,
+  grooming, dressing, bowel and bladder continence, toilet use, transfers, mobility,
+  stairs); **higher is better**, with 100 denoting full independent function. A Markov-state
+  predictor with the same role as `SCORE_NIHSS_PREV`: it conditions the current occasion''s
+  transition probabilities and score reconstruction on the last observed score. Time-varying
+  per observation. Units: Barthel Index points, 0-100.'
+source_aliases:
+- alias: PBI
+  note: '`PBI` -- the NONMEM `$INPUT` name and dataset-excerpt column label in the
+    Karlsson 2010 Barthel Index control stream.'
+  from: bullet
+example_models: Karlsson_2010_acute_stroke_bi.R
+notes: 'Reference: entered uncentred in the founding model. Registered in the previous-occasion
+  form only, because the founding paper had no admission Barthel Index to register
+  as a baseline: assessment at admission was not possible "for practical and ethical
+  reasons", and the authors tested imputed baselines between 0 and 20 (static and
+  randomly drawn) and rejected them for insufficient predictive power, modelling the
+  BI from day 7 onward instead (Karlsson 2010 Data Preparation). A future paper that
+  does report a baseline Barthel Index should register a sibling `SCORE_BI` in the
+  `SCORE_<INSTRUMENT>` family rather than overload this name. Orientation is the opposite
+  of `SCORE_NIHSS` (higher is better here, worse there), which is why covariate signs
+  on the previous score are mirrored between the two Karlsson 2010 models -- see the
+  Table II footnote a quoted in the `SCORE_NIHSS` entry. The coarse five-point granularity
+  is load-bearing rather than cosmetic: the authors attribute the BI model''s weaker
+  parameter precision to the scale offering only 20 attainable values against the
+  NIHSS''s 42. Ratified canonically alongside the Karlsson 2010 acute-stroke disease-progression
+  extraction.'
+gloss: canonical for previous-occasion Barthel Index total score
+section: Disease severity scores

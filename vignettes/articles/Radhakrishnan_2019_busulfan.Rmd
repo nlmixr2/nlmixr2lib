@@ -1,0 +1,465 @@
+---
+title: "Busulfan (Radhakrishnan 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Radhakrishnan 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Radhakrishnan_2019_busulfan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Radhakrishnan_2019_busulfan"))$description`
+* Article: [Cell Transplant. 2019;28(12):1624-1631](https://doi.org/10.1177/0963689719880541) ([PMC6923548](https://pmc.ncbi.nlm.nih.gov/articles/PMC6923548/))
+
+# Population
+
+Radhakrishnan et al. (2019) conducted a prospective Phase 1/2 open-label 3+3
+dose-escalation study (NCT00934232, Huntsman Cancer Institute, University of
+Utah) evaluating single-agent intravenous busulfan (Busulfex) as pre-transplant
+conditioning for autologous stem cell transplantation in elderly patients aged
+65 years or older with symptomatic multiple myeloma and SWOG performance status
+0-2 (Table 1 of Radhakrishnan 2019). Thirteen patients (mean age 73 years,
+median 73 years, range 68-80 years; ISS stage I: n = 3, II: n = 6, III: n = 2,
+unavailable: n = 2) were enrolled across five cohorts receiving 6-h intravenous
+busulfan infusions:
+
+* Cohort I (n = 3): 3.2 mg/kg daily for 3 days (Days -3 to -1)
+* Cohort II (n = 3): 3.2 mg/kg daily for 4 days (Days -4 to -1)
+* Cohort III (n = 3): 4.3 mg/kg daily for 3 days (Days -3 to -1)
+* Cohort IV (n = 3): 5.6 mg/kg for 2 days on Days -3 and -1 (48-h interval)
+* Cohort V (n = 1): 5.6 mg/kg for 2 days on Days -2 and -1 (24-h interval)
+
+Doses were calculated from ideal body weight (IBW), or adjusted body weight
+when actual weight exceeded IBW by more than 30%. Patient 3 in Cohort I was
+excluded from pharmacokinetic assessments because of a documentation error,
+leaving 12 patients in the PK analysis (Table 2). All patients received
+dexamethasone (20 mg/day on Days -4 to -1 and +2 to +5) and seizure prophylaxis
+with oral phenytoin or intravenous fosphenytoin. Individual patient weights,
+heights, sex, and race/ethnicity were not tabulated in the publication.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Radhakrishnan_2019_busulfan")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Radhakrishnan_2019_busulfan.R`. The table
+below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(10.2)` (`10.2 L/h`) | Radhakrishnan 2019, Results "Pharmacokinetic Analysis" and Discussion (base one-compartment NONMEM v7.3 / PDx-Pop v5.1 model) |
+| `lvc` (`V`) | `log(49.2)` (`49.2 L`) | Radhakrishnan 2019, Results "Pharmacokinetic Analysis" (base one-compartment NONMEM v7.3 / PDx-Pop v5.1 model) |
+| `propSd` | `fixed(0)` | Not published in Radhakrishnan 2019; held at zero for deterministic typical-value simulation |
+| `kel <- cl / vc` | Derived (`0.2073 1/h`, `t1/2 = 3.34 h`) | Standard one-compartment linear elimination rate constant (Results "Pharmacokinetic Analysis"; Figure 1B single-slope semi-log elimination) |
+| `d/dt(central) <- -kel * central` | ODE | Radhakrishnan 2019, Methods "Study Design and Treatment" (6-h IV infusion) and Results "Pharmacokinetic Analysis" (one-compartment structure selected over two-compartment) |
+| `Cc <- central / vc` | `mg/L` | Dose in `mg` divided by `vc` in `L` gives `mg/L`, matching Table 2 (`Cmax` in `mg/L`, `AUC` in `h*mg/L`); multiplied by 1000 for `ng/mL` in Figure 1 |
+
+# Virtual cohort
+
+Original concentration-time data are not publicly available, and the packaged
+model is typical-value only (no covariates, no between-subject variability, and
+`propSd = fixed(0)`). One virtual reference subject is therefore sufficient per
+dosing cohort. Because individual dosing weights were not reported, each cohort
+is simulated at a standard 70 kg reference dosing weight (matching the 70 kg
+adult reference cited in the Discussion and close to the 71.9 kg mean dosing
+weight implied by Table 2's individual `CLss * AUC0-inf` products).
+
+```{r cohort}
+ref_wt_kg <- 70
+
+cohort_specs <- tibble::tribble(
+  ~treatment,                      ~cohort_short, ~dose_mg_kg, ~dose_times,
+  "Cohort I (3.2 mg/kg q24h x3)",  "Cohort I",    3.2,         list(c(0, 24, 48)),
+  "Cohort II (3.2 mg/kg q24h x4)", "Cohort II",   3.2,         list(c(0, 24, 48, 72)),
+  "Cohort III (4.3 mg/kg q24h x3)","Cohort III",  4.3,         list(c(0, 24, 48)),
+  "Cohort IV (5.6 mg/kg q48h x2)", "Cohort IV",   5.6,         list(c(0, 48)),
+  "Cohort V (5.6 mg/kg q24h x2)",  "Cohort V",    5.6,         list(c(0, 24))
+)
+
+# Scheduled study sampling times relative to infusion start (Methods):
+# 0, 3, 5 h 55 min (5.917 h), 6 h 15 min (6.25 h), 6 h 30 min (6.5 h),
+# 7, 8, 10, 12, 18, and 24 h; augmented with a 0.25-h grid for smooth curves
+# and accurate trapezoidal AUC integration.
+study_tad <- c(0, 3, 5 + 55 / 60, 6, 6.25, 6.5, 7, 8, 10, 12, 18, 24)
+
+make_cohort <- function(n, treatment, cohort_short, dose_mg_kg, dose_times, id_offset = 0L) {
+  amt_mg <- dose_mg_kg * ref_wt_kg
+  t_end <- max(dose_times) + 24
+  obs_times <- sort(unique(c(
+    seq(0, t_end, by = 0.25),
+    as.vector(outer(dose_times, study_tad, "+"))
+  )))
+  obs_times <- obs_times[obs_times <= t_end]
+
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      amt = amt_mg,
+      dur = 6,
+      evid = 1L,
+      cmt = "central",
+      treatment = treatment,
+      cohort_short = cohort_short,
+      dose_mg_kg = dose_mg_kg
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment,
+      cohort_short = cohort_short,
+      dose_mg_kg = dose_mg_kg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(cohort_specs)), function(i) {
+  make_cohort(
+    n = 1L,
+    treatment = cohort_specs$treatment[i],
+    cohort_short = cohort_specs$cohort_short[i],
+    dose_mg_kg = cohort_specs$dose_mg_kg[i],
+    dose_times = cohort_specs$dose_times[[i]][[1]],
+    id_offset = as.integer(i - 1L)
+  )
+}))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Radhakrishnan_2019_busulfan"))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "cohort_short", "dose_mg_kg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Guard against numeric solver undershoot near zero and floor tiny negatives
+stopifnot(all(!is.na(sim$Cc)))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+sim <- sim |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    Cc_ng_ml = Cc * 1000
+  )
+```
+
+# Replicate published figures
+
+## Figure 1A: Multi-dose concentration-time profile (Cohort II)
+
+Figure 1A of Radhakrishnan et al. (2019) shows a representative Cohort II
+patient (Patient 5, 3.2 mg/kg infused over 6 h once daily for 4 days) plotted
+in `ng/mL` on a semi-log scale from 0 to 100 h, with the terminal elimination
+points of the fourth dose highlighted.
+
+```{r figure-1a, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1A of Radhakrishnan 2019: Cohort II (3.2 mg/kg q24h x 4 days)
+sim_c2 <- sim |>
+  dplyr::filter(cohort_short == "Cohort II", Cc_ng_ml >= 10)
+
+# Scheduled sample points on the four daily infusions
+sched_c2_times <- as.vector(outer(c(0, 24, 48, 72), study_tad[study_tad > 0], "+"))
+pts_c2 <- sim_c2 |>
+  dplyr::filter(vapply(time, function(x) min(abs(x - sched_c2_times)) < 1e-4, logical(1)))
+
+# Highlighted terminal elimination segment of Dose 4 (78 to 90 h, matching Figure 1A)
+term_c2 <- sim_c2 |>
+  dplyr::filter(time >= 78, time <= 90)
+
+ggplot(sim_c2, aes(x = time, y = Cc_ng_ml)) +
+  geom_line(color = "steelblue4", linewidth = 0.7) +
+  geom_line(data = term_c2, color = "forestgreen", linewidth = 1.1) +
+  geom_point(data = pts_c2, color = "navy", size = 1.8) +
+  scale_y_log10(limits = c(10, 1e4), breaks = c(10, 100, 1000, 1e4)) +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  labs(
+    x = "Time after initial dose (h)",
+    y = "Predicted concentration (ng/mL)",
+    title = "Figure 1A -- Cohort II (3.2 mg/kg over 6 h once daily x 4 days, 70 kg IBW)",
+    caption = "Replicates Figure 1A of Radhakrishnan 2019. Green segment highlights the Dose 4 terminal elimination phase (78-90 h)."
+  ) +
+  theme_bw()
+```
+
+At 70 kg reference dosing weight (224 mg per 6-h infusion), simulated peaks are
+`2605 ng/mL` after Dose 1 and `2623 ng/mL` after Dose 4 (compared with ~2400-2500
+ng/mL in Figure 1A and 2.37-2.46 mg/L across Cohort II in Table 2), and 24-h
+troughs are `62-63 ng/mL` (~80-95 ng/mL in Figure 1A), demonstrating negligible
+drug accumulation across the 4-day regimen.
+
+## Figure 1B: Semi-log elimination phase across dose levels
+
+Figure 1B of Radhakrishnan et al. (2019) plots post-infusion concentrations
+(time after dose 6-24 h) on a semi-log scale to illustrate the single
+monoexponential elimination slope supporting a one-compartment model.
+
+```{r figure-1b, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1B of Radhakrishnan 2019: post-infusion elimination phase (6-24 h)
+elim_levels <- sim |>
+  dplyr::filter(
+    cohort_short %in% c("Cohort I", "Cohort III", "Cohort IV"),
+    time >= 6,
+    time <= 24,
+    Cc_ng_ml >= 10
+  ) |>
+  dplyr::mutate(
+    dose_label = paste0(dose_mg_kg, " mg/kg (", dose_mg_kg * ref_wt_kg, " mg)")
+  )
+
+elim_pts <- elim_levels |>
+  dplyr::filter(vapply(time, function(x) min(abs(x - study_tad)) < 1e-4, logical(1)))
+
+ggplot(elim_levels, aes(x = time, y = Cc_ng_ml, color = dose_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = elim_pts, size = 2.0) +
+  scale_y_log10(limits = c(10, 1e4), breaks = c(10, 100, 1000, 1e4)) +
+  scale_x_continuous(limits = c(5, 30), breaks = seq(5, 30, by = 5)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration (ng/mL)",
+    color = "Dose level (70 kg IBW)",
+    title = "Figure 1B -- Semi-log post-infusion elimination phase across dose levels",
+    caption = "Replicates Figure 1B of Radhakrishnan 2019: parallel single-slope elimination (t1/2 = 3.34 h)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA is used to compute (1) single-dose (`[0, Inf]` on Dose 1, 0-24 h) `Cmax`,
+`Tmax`, `half.life`, `AUC0-inf`, `CL`, and `Vz`, (2) full-course cumulative
+`AUClast` and peak `Cmax` across each cohort's complete multi-dose schedule,
+and (3) the Dose 4 / Dose 1 accumulation ratio for the 4-day daily regimen
+(Cohort II).
+
+```{r pknca}
+# Keep only !is.na(Cc) so time = 0 is never dropped; add defensive time = 0 row
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_all <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_first <- dose_all |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::slice_min(time, n = 1) |>
+  dplyr::ungroup()
+
+# 1. Dose-1 NCA ([0, Inf] over 0-24 h) for Tmax, half-life, single-dose AUC0-inf, CL, and Vz
+sim_d1 <- sim_nca |> dplyr::filter(time <= 24)
+conc_d1 <- PKNCA::PKNCAconc(
+  sim_d1,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_d1 <- PKNCA::PKNCAdose(
+  dose_first,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_d1 <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  vz.obs = TRUE
+)
+nca_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_d1, dose_d1, intervals = intervals_d1))
+
+# 2. Full-course multi-dose NCA ([0, t_end]) for cumulative AUClast and peak Cmax
+conc_all <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj_all <- PKNCA::PKNCAdose(
+  dose_all,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_full <- sim_nca |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(end = max(time), .groups = "drop") |>
+  dplyr::mutate(start = 0, auclast = TRUE, cmax = TRUE) |>
+  as.data.frame()
+nca_full <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_all, dose_obj_all, intervals = intervals_full))
+
+# 3. Accumulation ratio on Cohort II (q24h x 4 days): Dose 4 [72, 96] vs Dose 1 [0, 24]
+sim_acc <- sim_nca |> dplyr::filter(treatment == "Cohort II (3.2 mg/kg q24h x4)")
+dose_acc <- dose_all |> dplyr::filter(treatment == "Cohort II (3.2 mg/kg q24h x4)")
+conc_acc <- PKNCA::PKNCAconc(sim_acc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_acc_obj <- PKNCA::PKNCAdose(dose_acc, amt ~ time | treatment + id, doseu = "mg")
+intervals_acc <- data.frame(
+  start = c(0, 72),
+  end = c(24, 96),
+  cmax = TRUE,
+  auclast = TRUE
+)
+nca_acc <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_acc, dose_acc_obj, intervals = intervals_acc))
+acc_df <- as.data.frame(nca_acc$result)
+acc_auc <- acc_df$PPORRES[acc_df$PPTESTCD == "auclast" & acc_df$start == 72] /
+  acc_df$PPORRES[acc_df$PPTESTCD == "auclast" & acc_df$start == 0]
+acc_cmax <- acc_df$PPORRES[acc_df$PPTESTCD == "cmax" & acc_df$start == 72] /
+  acc_df$PPORRES[acc_df$PPTESTCD == "cmax" & acc_df$start == 0]
+
+# Deterministic internal verification gates (numeric ODE path; closed-form identities)
+d1_res <- as.data.frame(nca_d1$result)
+sim_cl <- d1_res$PPORRES[d1_res$PPTESTCD == "cl.obs"]
+sim_vz <- d1_res$PPORRES[d1_res$PPTESTCD == "vz.obs"]
+sim_thalf <- d1_res$PPORRES[d1_res$PPTESTCD == "half.life"]
+sim_tmax <- d1_res$PPORRES[d1_res$PPTESTCD == "tmax"]
+
+stopifnot(length(sim_cl) == 5L)
+stopifnot(all(abs(sim_cl - 10.2) / 10.2 < 0.005))
+stopifnot(all(abs(sim_vz - 49.2) / 49.2 < 0.005))
+stopifnot(all(abs(sim_thalf - log(2) * 49.2 / 10.2) / (log(2) * 49.2 / 10.2) < 0.005))
+stopifnot(all(abs(sim_tmax - 6.0) < 1e-6))
+stopifnot(acc_auc > 1.00 && acc_auc < 1.02)
+stopifnot(acc_cmax > 1.00 && acc_cmax < 1.02)
+```
+
+PKNCA recovers the model parameters cleanly across all five cohorts:
+`CL = ` `r sprintf("%.2f L/h", mean(sim_cl))` (model `10.2 L/h`, Table 2 NCA
+mean `9.85 L/h`, +3.6%), `V = ` `r sprintf("%.2f L", mean(sim_vz))` (model
+`49.2 L`, Table 2 NCA mean `48.23 L`, +2.0%), and `t1/2 = `
+`r sprintf("%.2f h", mean(sim_thalf))` (Table 2 NCA mean `3.42 h`, -2.2%). For
+the 4-day daily regimen (Cohort II), the PKNCA accumulation ratio from Dose 1 to
+Dose 4 is `r sprintf("%.4f", acc_auc)` for `AUC0-24` and
+`r sprintf("%.4f", acc_cmax)` for `Cmax` (< 1% accumulation, confirming the
+paper's reported accumulation index of `1.02`, i.e., `<= 2%`).
+
+## Comparison against published NCA
+
+Table 2 of Radhakrishnan et al. (2019) reports individual WinNonlin NCA
+parameters for the 12 evaluable patients (Cohort I: n = 2; Cohorts II-IV:
+n = 3 each; Cohort V: n = 1). Individual `CLss * AUC0-inf` products equal the
+cumulative multi-dose busulfan dose across all days of each cohort's regimen,
+so Table 2's `AUClast` and `AUC0-inf` represent full-course exposure. The table
+below compares the simulated full-course `Cmax` and `AUClast` (at 70 kg
+reference dosing weight) together with Dose-1 `Tmax` and terminal `t1/2`
+against the per-cohort arithmetic means of Table 2.
+
+```{r nca_compare}
+# Combine full-course Cmax and AUClast with Dose-1 Tmax and half-life from PKNCA
+sim_for_cmp <- dplyr::bind_rows(
+  as.data.frame(nca_full$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "auclast")),
+  as.data.frame(nca_d1$result) |>
+    dplyr::filter(PPTESTCD %in% c("tmax", "half.life"))
+)
+
+# Per-cohort arithmetic means transcribed directly from Table 2 of Radhakrishnan 2019
+# Cohort I (n=2):  t1/2 = (2.21, 3.79); Tmax = (5.70, 5.92); Cmax = (2.28, 2.47); AUClast = (59.77, 75.13)
+# Cohort II (n=3): t1/2 = (3.49, 3.20, 2.90); Tmax = (6.32, 6.17, 6.23); Cmax = (2.45, 2.46, 2.37); AUClast = (89.13, 91.64, 90.31)
+# Cohort III (n=3):t1/2 = (3.64, 2.88, 3.62); Tmax = (6.48, 5.83, 6.15); Cmax = (4.65, 2.71, 3.47); AUClast = (111.51, 75.53, 74.32)
+# Cohort IV (n=3): t1/2 = (3.60, 3.39, 4.27); Tmax = (6.70, 6.70, 6.47); Cmax = (5.80, 4.73, 6.84); AUClast = (79.66, 78.11, 124.59)
+# Cohort V (n=1):  t1/2 = 3.98; Tmax = 6.43; Cmax = 4.85; AUClast = 95.12
+published <- tibble::tribble(
+  ~treatment,                       ~cmax,  ~tmax, ~auclast, ~half.life,
+  "Cohort I (3.2 mg/kg q24h x3)",   2.375,  5.810, 67.450,   3.000,
+  "Cohort II (3.2 mg/kg q24h x4)",  2.427,  6.240, 90.360,   3.197,
+  "Cohort III (4.3 mg/kg q24h x3)", 3.610,  6.153, 87.120,   3.380,
+  "Cohort IV (5.6 mg/kg q48h x2)",  5.790,  6.623, 94.120,   3.753,
+  "Cohort V (5.6 mg/kg q24h x2)",   4.850,  6.430, 95.120,   3.980
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_for_cmp,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "h*mg/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (70 kg reference dosing weight) vs. published Table 2 cohort-mean NCA. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Nineteen of twenty cohort-by-parameter comparisons fall within 20% of the
+published Table 2 cohort means, including all five cohorts for `AUClast`,
+`Tmax`, and `t1/2` and four of five cohorts for `Cmax` (-5.4% to +10.5%). The
+single starred row is Cohort IV `Cmax` (simulated `4.56 mg/L` vs. published
+mean `5.79 mg/L`, -21.3%), which reflects small-cohort variability (n = 3) and
+unreported individual dosing weights: the third patient in Cohort IV had the
+lowest clearance in the trial (`CLss = 5.73 L/h`, `Cmax = 6.84 mg/L`,
+`AUClast = 124.59 h*mg/L`), and the implied Cohort IV mean dosing weight from
+`CLss * AUC0-inf` is `73.4 kg` rather than `70 kg`. The overall study-level
+NONMEM structural estimates (`CL = 10.2 L/h`, `V = 49.2 L`, `t1/2 = 3.34 h`)
+agree closely with the overall Table 2 NCA means (`CLss = 9.85 L/h`,
+`Vz = 48.23 L`, `t1/2 = 3.42 h`, all within 4%).
+
+# Assumptions and deviations
+
+* **Typical-value model only (no NONMEM IIV or residual error reported):**
+  Radhakrishnan et al. (2019) fitted a base one-compartment structural model in
+  NONMEM v7.3 / PDx-Pop v5.1 to confirm linear pharmacokinetics and compartment
+  structure, reporting only the structural estimates `CL = 10.2 L/h` and
+  `V = 49.2 L`. No NONMEM between-subject variability (`omega`) or residual
+  unexplained variability (`sigma`) estimates were published; therefore no
+  `eta` parameters are included and `propSd` is held at zero (`fixed(0)`).
+  Table 2 does report non-compartmental inter-individual CVs across the 12
+  evaluable patients (`CLss` CV = 23.2%, `Vz` CV = 24.9%, `t1/2` CV = 16.3%),
+  which are documented in `population$notes` rather than conflated with NONMEM
+  variance estimates.
+* **Reference dosing weight for simulations:** Individual patient body weights,
+  heights, and IBW/AdjBW dosing amounts were not published. Simulations use a
+  standard 70 kg reference dosing weight (matching the 70 kg adult reference
+  cited in the Discussion; Table 2's individual `CLss * AUC0-inf` products
+  imply a cohort-wide mean dosing weight of 71.9 kg, range 46.5-99.6 kg).
+  Because the packaged model has no body-weight covariate, users simulating
+  specific patients should supply the total administered dose in `mg`
+  (`dose_mg_kg * dosing_weight_kg`) over `dur = 6` h.
+* **Cumulative multi-dose AUC in Table 2:** Inspection of Table 2 confirms that
+  `CLss * AUC0-inf` equals the cumulative multi-day busulfan dose for each
+  cohort (`9.6` to `12.9 mg/kg` times dosing weight), so simulated `AUClast`
+  over each cohort's full dosing course is compared against Table 2 `AUClast`.
+* **No covariates:** The published NONMEM model was an unadjusted base model;
+  no covariate testing or covariate relationships were reported.
+* **Errata and supplementary material:** No supplementary material accompanies
+  the article (EuropePMC metadata `hasSuppl = no`), and no erratum or
+  correction notice was found in Crossref or EuropePMC as of 2026-12-25.

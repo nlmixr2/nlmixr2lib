@@ -1,0 +1,37 @@
+names:
+- indomethacin
+role: Indomethacin drug-name suffix for multi-drug regional-lung distribution models,
+  covering the systemic PK states (`central_indomethacin`), the lung tissue states
+  (`trachea_indomethacin`, `bronchi_indomethacin`, `alveolar_indomethacin`), the drug-specific
+  parameters (`lcl_indomethacin`, `lvc_indomethacin`, `fu_indomethacin`, `lkp_<tissue>_indomethacin`)
+  and the tissue outputs (`Cc_indomethacin`, `Ctrachea_indomethacin`, `Cbronchi_indomethacin`,
+  `Calveolar_indomethacin`) with their residual SDs.
+source_aliases:
+- alias: ind
+  note: '`ind`, `IND`, `INDO` -- Himstedt 2020 Supplementary Material 2 (`tvClind`,
+    `Ff_ind`) and generic spellings.'
+  from: header
+- alias: IND
+  note: '`ind`, `IND`, `INDO` -- Himstedt 2020 Supplementary Material 2 (`tvClind`,
+    `Ff_ind`) and generic spellings.'
+  from: header
+- alias: INDO
+  note: '`ind`, `IND`, `INDO` -- Himstedt 2020 Supplementary Material 2 (`tvClind`,
+    `Ff_ind`) and generic spellings.'
+  from: header
+- alias: tvClind
+  note: '`ind`, `IND`, `INDO` -- Himstedt 2020 Supplementary Material 2 (`tvClind`,
+    `Ff_ind`) and generic spellings.'
+  from: header
+- alias: Ff_ind
+  note: '`ind`, `IND`, `INDO` -- Himstedt 2020 Supplementary Material 2 (`tvClind`,
+    `Ff_ind`) and generic spellings.'
+  from: header
+example_models: Himstedt_2020_lung_retention_rat.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7284631). Full INN name (lowercase),
+  per the `rosuvastatin` / `mefloquine` precedent for a model in which several drugs
+  are carried symmetrically and none can claim the bare canonical names. Indomethacin
+  has a one-compartment systemic model in the founding example, so it carries no peripheral
+  state. Standalone models of this drug use bare canonical names and must not be retrofitted.
+gloss: canonical indomethacin sibling-drug suffix
+section: K-PD virtual drug compartments

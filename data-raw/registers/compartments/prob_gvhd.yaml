@@ -1,0 +1,19 @@
+names:
+- prob_gvhd
+role: Probability (0..1) that an allogeneic haematopoietic-cell-transplant recipient
+  reports acute graft-versus-host disease as a treatment-emergent adverse event, in
+  a static landmark exposure-safety logistic model.
+example_models: Sun_2025_maribavir_gvhd.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED
+  adverse-event term with no severity threshold, so it sits at a higher event rate
+  than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is
+  subsumed by (not a competing risk against) a composite such as `prob_teae_grade3`
+  or `prob_sae`. Meaningful only in allogeneic-transplant cohorts. Distinct from the
+  `AGVHD_SKIN` / `AGVHD_LIVER` / `AGVHD_INTESTINE` COVARIATE family, which are organ-involvement
+  inputs describing a patient's existing aGvHD status; this is an OUTPUT, the probability
+  of a new treatment-emergent aGvHD event. A paper modelling organ-specific aGvHD
+  probability should register organ-suffixed siblings rather than reuse this composite.
+gloss: canonical acute-graft-versus-host-disease adverse-event probability output
+section: Paper-specific PD-endpoint output states

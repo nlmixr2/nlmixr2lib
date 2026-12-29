@@ -1,0 +1,659 @@
+---
+title: "Rifampicin and 25-O-desacetyl-rifampicin (Nardotto 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin and 25-O-desacetyl-rifampicin (Nardotto 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nardotto_2024_rifampicin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nardotto_2024_rifampicin"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics16080970> (open access; PMC11359463)
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics16080970/s1> (Tables S1-S4, Figures S1-S4, and the final NONMEM control stream)
+
+```{r load-model}
+mod <- readModelDb("Nardotto_2024_rifampicin")
+ui <- rxode2::rxode(mod)
+
+# Molecular weights (g/mol, PubChem) for converting molar model outputs
+# (nmol/mL = umol/L) to mass units (ug/mL = mg/L):
+# 1 nmol/mL * MW (g/mol) / 1000 = MW / 1000 ug/mL.
+mw_rif <- 822.94
+mw_desrif <- 780.90
+```
+
+# Population
+
+The model was developed from `r ui$population$n_subjects` non-obese adults aged
+18-60 years with pulmonary tuberculosis in Southeast Brazil (Hospital das
+Clinicas, Ribeirao Preto), enrolled after starting the second month of
+standard-of-care daily anti-tuberculosis therapy (steady state, after
+autoinduction; Nardotto 2024 Methods 2.1). Fifteen patients were HIV-negative
+(TB-HIV-; 4 female, 11 male; body weight 43-85.5 kg) and 18 were co-infected
+with HIV on stable antiretroviral therapy with viral load < 50 copies/mL
+(TB-HIV+; 1 female, 17 male; body weight 38.5-65 kg; overall 15.2% female and
+median body weight 55.7 kg).
+
+All participants received daily four-drug fixed-dose combination (FDC) tablets
+(150 mg rifampicin, 75 mg isoniazid, 400 mg pyrazinamide, 250 mg ethambutol;
+Lupin Ltd., India) under fasting conditions and directly observed therapy
+according to WHO weight bands: 2 tablets (300 mg rifampicin) for 20-35 kg,
+3 tablets (450 mg) for 36-50 kg, and 4 tablets (600 mg) for > 50 kg. TB-HIV+
+patients also received lamivudine, tenofovir (or zidovudine), and raltegravir
+(or efavirenz). Eighteen serial plasma samples were collected over the 24 h
+dosing interval (0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 9, 12, 15, 18,
+21, and 24 h) and assayed for rifampicin (RIF) and 25-O-desacetyl-rifampicin
+(desRIF) by UPLC-MS/MS (linearity 1.22-5000 ng/mL RIF, 1.95-1000 ng/mL desRIF).
+Age, C-reactive protein, HIV status, antiretroviral regimen, and SLCO1B1
+genotypes (rs4149056, rs11045819, rs4149032) were screened by stepwise
+covariate modelling and none were retained.
+
+The same demographics are stored programmatically in the model metadata
+(`rxode2::rxode(readModelDb("Nardotto_2024_rifampicin"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded in inline comments inside
+`inst/modeldb/specificDrugs/Nardotto_2024_rifampicin.R`. Where the
+Supplementary NONMEM control stream gives full-precision final estimates
+alongside the rounded values in Table 1, both are listed below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 1-cmt RIF + 1-cmt desRIF, 3 transit compartments (`Nn = 3`) | `Ka = Ktr = 4 / MTT` | Figure 2; Table 1; Supplementary NONMEM `$DES` |
+| `d/dt(depot)` | `-ka * depot` | Supplementary NONMEM `$DES` `DADT(1)` |
+| `d/dt(transit1..3)` | `ka * depot - ktr * transit1`, etc. | Supplementary NONMEM `$DES` `DADT(4..6)` |
+| `d/dt(central)` | `ktr * transit3 - kel * central` | Supplementary NONMEM `$DES` `DADT(2)` (`(1 - FM) + FM = 1`) |
+| `d/dt(central_desacetylrif)` | `fm * kel * central - kel_desacetylrif * central_desacetylrif` | Supplementary NONMEM `$DES` `DADT(3)` |
+| `f(depot)` | `exp(lfdepot + etalfdepot)` | Supplementary NONMEM `$PK` `F1=1*EXP(ETA(4))`; Table 1 |
+| `Cc`, `Cc_desacetylrif` | `central / vc * 1000`, `central_desacetylrif / vc_desacetylrif * 1000` | Supplementary NONMEM `$PK` `S2=V/1000`, `S3=VM/1000` (mmol/L to nmol/mL) |
+| `lcl` (CL/F at 55.7 kg) | `log(35.2446)` L/h | Supplementary NONMEM `$THETA(1) = 35.2446` (Table 1: 35.2 L/h, RSE 10.1%) |
+| `lvc` (V/F at 55.7 kg) | `log(107.724)` L | Supplementary NONMEM `$THETA(2) = 107.724` (Table 1: 108.0 L, RSE 9.4%) |
+| `lmtt` (MTT) | `log(1.13401)` h | Supplementary NONMEM `$THETA(5) = 1.13401` (Table 1: 1.13 h, RSE 9.0%) |
+| `lfdepot` (typical F) | `fixed(log(1))` | Supplementary NONMEM `$PK` `F1=1*EXP(ETA(4))`; Table 1 |
+| `lfm` (typical Fm) | `fixed(log(1))` | Supplementary NONMEM `$THETA(3) = 1 FIX`; Table 1 |
+| `lcl_desacetylrif` (CLm/(F*Fm) at 55.7 kg) | `log(368.409)` L/h | Supplementary NONMEM `$THETA(4) = 368.409` (Table 1: 368 L/h, RSE 9.8%) |
+| `lvc_desacetylrif` (Vm/(F*Fm) at 55.7 kg) | `log(226.079)` L | Supplementary NONMEM `$THETA(6) = 226.079` (Table 1: 226 L, RSE 15.2%) |
+| `e_wt_cl`, `e_wt_vc` (reference 55.7 kg) | `fixed(0.75)`, `fixed(1)` | Methods 2.2; Table 1; Supplementary NONMEM `$PK` |
+| `etalcl + etalfm` (`$OMEGA BLOCK(2)`) | `0.0701452`, `-0.0707649`, `0.139866` | Supplementary NONMEM `$OMEGA BLOCK(2)` (Table 1: 26.9% CV, 38.8% CV, correlation 71.5% without minus sign) |
+| `etalmtt` | `0.248705` (53.2% CV) | Supplementary NONMEM `$OMEGA(3)`; Table 1 (RSE 7.8%) |
+| `etalfdepot` | `0.199309` (46.9% CV) | Supplementary NONMEM `$OMEGA(4)`; Table 1 (RSE 10.7%) |
+| `etalvc_desacetylrif` | `0.337316` (63.3% CV) | Supplementary NONMEM `$OMEGA(7)`; Table 1 (RSE 22.0%) |
+| `etapropSd` (IIV on RIF prop error) | `0.0408906` (20.4% CV) | Supplementary NONMEM `$OMEGA(9)` (`RUV-rif`); Table 1 `eta1` (RSE 37.7%) |
+| `etapropSd_desacetylrif` (IIV on desRIF prop error) | `0.116391` (35.1% CV) | Supplementary NONMEM `$OMEGA(8)` (`RUV-desrif`); Table 1 `eta2` (RSE 28.5%) |
+| `propSd` (RIF proportional SD) | `0.434671` (`sqrt(0.188939)`) | Supplementary NONMEM `$SIGMA(1) = 0.188939` (Table 1 prints `sqrt(exp(0.188939)-1)*100 = 45.6%`, RSE 8.5%) |
+| `addSd` (RIF additive SD) | `0.00430088` nmol/mL (`sqrt(1.84976e-5)`) | Supplementary NONMEM `$SIGMA(3) = 1.84976e-5` (Table 1: `1.85e-5 (nmol/mL)^2`, RSE 38.6%) |
+| `propSd_desacetylrif` (desRIF proportional SD) | `0.344941` (`sqrt(0.118984)`) | Supplementary NONMEM `$SIGMA(2) = 0.118984` (Table 1 prints `sqrt(exp(0.118984)-1)*100 = 35.5%`, RSE 10.1%) |
+| `addSd_desacetylrif` (desRIF additive SD) | `0.00179094` nmol/mL (`sqrt(3.20746e-6)`) | Supplementary NONMEM `$SIGMA(4) = 3.20746e-6` (Table 1: `3.21e-6 (nmol/mL)^2`, RSE 15.7%) |
+
+# Typical-value verification against closed forms
+
+At steady state (`ii = 24 h`, `ss = 1`), the dosing-interval AUC of this linear
+system equals `Dose / (CL/F) * 1000` nmol\*h/mL for rifampicin and
+`Dose / (CLm/(F*Fm)) * 1000` nmol\*h/mL for 25-O-desacetyl-rifampicin, so the
+molar desRIF/RIF AUC ratio equals `(CL/F) / (CLm/(F*Fm)) = 0.0957` (compared
+with the paper's Discussion statement that the median AUC0-24 desRIF/RIF ratio
+was approximately 0.1).
+
+```{r typical-check}
+mod_typ <- rxode2::zeroRe(mod)
+dose_600_mmol <- 600 / mw_rif
+
+ev_typ <- dplyr::bind_rows(
+  data.frame(
+    id = 1L, time = 0, amt = dose_600_mmol, evid = 1L, ii = 24, ss = 1L,
+    cmt = "depot", dvid = NA_integer_, WT = 55.7
+  ),
+  data.frame(
+    id = 1L, time = seq(0, 24, by = 0.1), amt = NA_real_, evid = 0L,
+    ii = 0, ss = 0L, cmt = "central", dvid = 1L, WT = 55.7
+  )
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ, ev_typ,
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  !anyNA(sim_typ$Cc_desacetylrif),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)),
+  all(sim_typ$Cc_desacetylrif >= -1e-6 * max(sim_typ$Cc_desacetylrif))
+)
+
+trap_auc <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+auc_rif_num <- trap_auc(sim_typ$time, sim_typ$Cc)
+auc_des_num <- trap_auc(sim_typ$time, sim_typ$Cc_desacetylrif)
+auc_rif_closed <- dose_600_mmol / 35.2446 * 1000
+auc_des_closed <- dose_600_mmol / 368.409 * 1000
+
+typ_tbl <- tibble::tibble(
+  Metric = c(
+    "RIF AUC0-24,ss (nmol*h/mL)",
+    "RIF AUC0-24,ss (ug*h/mL)",
+    "desRIF AUC0-24,ss (nmol*h/mL)",
+    "desRIF AUC0-24,ss (ug*h/mL)",
+    "Molar AUC ratio (desRIF / RIF)",
+    "RIF Cmax,ss (nmol/mL | ug/mL)",
+    "desRIF Cmax,ss (nmol/mL | ug/mL)"
+  ),
+  Simulated = c(
+    sprintf("%.3f", auc_rif_num),
+    sprintf("%.3f", auc_rif_num * mw_rif / 1000),
+    sprintf("%.3f", auc_des_num),
+    sprintf("%.3f", auc_des_num * mw_desrif / 1000),
+    sprintf("%.4f", auc_des_num / auc_rif_num),
+    sprintf("%.3f | %.3f", max(sim_typ$Cc), max(sim_typ$Cc) * mw_rif / 1000),
+    sprintf("%.3f | %.3f", max(sim_typ$Cc_desacetylrif), max(sim_typ$Cc_desacetylrif) * mw_desrif / 1000)
+  ),
+  Closed_form = c(
+    sprintf("%.3f", auc_rif_closed),
+    sprintf("%.3f", auc_rif_closed * mw_rif / 1000),
+    sprintf("%.3f", auc_des_closed),
+    sprintf("%.3f", auc_des_closed * mw_desrif / 1000),
+    sprintf("%.4f", 35.2446 / 368.409),
+    "--",
+    "--"
+  )
+)
+
+typ_tbl |>
+  dplyr::rename("Closed form" = Closed_form) |>
+  knitr::kable(
+    caption = "Typical-value steady-state check (55.7 kg, 600 mg = 0.7291 mmol q24h)."
+  )
+
+# Trapezoidal integration on a 0.1 h grid reproduces the steady-state closed
+# forms to well under 0.1%.
+stopifnot(
+  abs(auc_rif_num / auc_rif_closed - 1) < 1e-3,
+  abs(auc_des_num / auc_des_closed - 1) < 1e-3
+)
+```
+
+# Virtual cohort
+
+Original subject-level covariate records are not published. Two virtual cohorts
+are generated below, each within 200 subjects per arm and with disjoint subject
+IDs:
+
+1. **Study-matched cohort** (`n = 200`): body weights sampled across the
+   reported TB-HIV- (43-85.5 kg, 15/33) and TB-HIV+ (38.5-65 kg, 18/33) ranges
+   centered on the published median (55.7 kg), dosed at steady state according
+   to WHO weight bands (450 mg for 36-50 kg, 600 mg for > 50 kg) and sampled at
+   the 18 study time points (0 to 24 h).
+2. **Weight-banded cohort** (`n = 100` per bin across the five Figure 4 weight
+   bins: 20-35 kg on 300 mg, 36-49 kg on 450 mg, and 50-69, 70-80, and > 80 kg
+   on 600 mg) to replicate the weight-stratified exposure distributions of
+   Figure 4.
+
+```{r cohort}
+set.seed(202408)
+
+study_times <- c(0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 9, 12, 15, 18, 21, 24)
+
+# Helper to build steady-state event tables with explicit ODE-state cmt and dvid
+make_ss_events <- function(subj_df, obs_times) {
+  doses <- subj_df |>
+    dplyr::transmute(
+      id = id, time = 0, amt = dose_mg / mw_rif, evid = 1L, ii = 24, ss = 1L,
+      cmt = "depot", dvid = NA_integer_, WT = WT,
+      treatment = treatment, dose_mg = dose_mg
+    )
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::transmute(
+      id = id, time = time, amt = NA_real_, evid = 0L, ii = 0, ss = 0L,
+      cmt = "central", dvid = 1L, WT = WT,
+      treatment = treatment, dose_mg = dose_mg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Study-matched cohort (n = 200; IDs 1..200)
+n_study <- 200L
+n_hiv_pos <- round(n_study * 18 / 33)
+n_hiv_neg <- n_study - n_hiv_pos
+
+draw_trunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+
+wt_study <- c(
+  draw_trunc_norm(n_hiv_pos, mean = 52.0, sd = 7.0, lo = 38.5, hi = 65.0),
+  draw_trunc_norm(n_hiv_neg, mean = 61.5, sd = 10.5, lo = 43.0, hi = 85.5)
+)
+
+subj_study <- tibble::tibble(
+  id = seq_len(n_study),
+  WT = wt_study,
+  dose_mg = ifelse(wt_study <= 50, 450, 600),
+  treatment = "Study cohort (WHO FDC)"
+)
+
+events_study <- make_ss_events(subj_study, study_times)
+stopifnot(!anyDuplicated(unique(events_study[, c("id", "time", "evid")])))
+
+# 2. Five-bin weight-banded cohort matching Figure 4 (n = 100/bin; IDs 1001..1500)
+bin_spec <- tibble::tribble(
+  ~treatment, ~wlo, ~whi, ~dose_mg,
+  "20-35 kg (300 mg)", 20, 35, 300,
+  "36-49 kg (450 mg)", 36, 49, 450,
+  "50-69 kg (600 mg)", 50, 69, 600,
+  "70-80 kg (600 mg)", 70, 80, 600,
+  ">80 kg (600 mg)",   80, 90, 600
+)
+n_per_bin <- 100L
+
+subj_bins <- lapply(seq_len(nrow(bin_spec)), function(i) {
+  b <- bin_spec[i, ]
+  tibble::tibble(
+    id = 1000L + (i - 1L) * n_per_bin + seq_len(n_per_bin),
+    WT = runif(n_per_bin, b$wlo, b$whi),
+    dose_mg = b$dose_mg,
+    treatment = b$treatment
+  )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(treatment = factor(treatment, levels = bin_spec$treatment))
+
+events_bins <- make_ss_events(subj_bins, study_times)
+stopifnot(!anyDuplicated(unique(events_bins[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_study <- rxode2::rxSolve(
+  mod, events = events_study,
+  keep = c("WT", "treatment", "dose_mg"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_bins <- rxode2::rxSolve(
+  mod, events = events_bins,
+  keep = c("WT", "treatment", "dose_mg"),
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = factor(as.character(treatment), levels = bin_spec$treatment))
+
+# Verify finite, non-negative (within numeric tolerance) predictions
+stopifnot(
+  !anyNA(sim_study$Cc),
+  !anyNA(sim_study$Cc_desacetylrif),
+  all(sim_study$Cc >= -1e-6 * max(sim_study$Cc)),
+  all(sim_study$Cc_desacetylrif >= -1e-6 * max(sim_study$Cc_desacetylrif)),
+  !anyNA(sim_bins$Cc),
+  !anyNA(sim_bins$Cc_desacetylrif),
+  all(sim_bins$Cc >= -1e-6 * max(sim_bins$Cc)),
+  all(sim_bins$Cc_desacetylrif >= -1e-6 * max(sim_bins$Cc_desacetylrif))
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Simulated VPC of RIF and desRIF (molar scale)
+
+Figure 3 of Nardotto 2024 shows prediction-corrected visual predictive checks
+(2.5th, 50th, and 97.5th percentiles) of rifampicin and
+25-O-desacetyl-rifampicin plasma concentrations in nmol/mL over 0-24 h.
+
+```{r figure-3, fig.width = 7, fig.height = 6}
+vpc_df <- sim_study |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    Cc_desacetylrif = pmax(Cc_desacetylrif, 0)
+  ) |>
+  tidyr::pivot_longer(
+    c(Cc, Cc_desacetylrif),
+    names_to = "analyte", values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::recode(
+      analyte,
+      Cc = "Rifampicin (RIF)",
+      Cc_desacetylrif = "25-O-desacetyl-rifampicin (desRIF)"
+    )
+  ) |>
+  dplyr::group_by(analyte, time) |>
+  dplyr::summarise(
+    p025 = quantile(conc, 0.025),
+    p50 = quantile(conc, 0.50),
+    p975 = quantile(conc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (nmol/mL)",
+    title = "Figure 3 -- Simulated steady-state profiles (median and 95% PI)",
+    caption = "Replicates Figure 3 of Nardotto 2024 (2.5th, 50th, and 97.5th percentiles; n = 200 virtual patients)."
+  ) +
+  theme_bw()
+```
+
+Simulated median peak concentrations are ~3.5-4.5 nmol/mL for RIF at ~2 h
+(97.5th percentile ~10-12 nmol/mL) and ~0.30-0.38 nmol/mL for desRIF at ~3-3.5 h
+(97.5th percentile ~0.8-1.2 nmol/mL), closely matching the median and 95%
+prediction-interval envelope of Figure 3.
+
+## Figure 4 -- Simulated RIF exposure stratified by body weight
+
+Figure 4 of Nardotto 2024 compares simulated steady-state rifampicin AUC0-24,
+Cmax, and Css across five body-weight strata against the 13 ug\*h/mL AUC0-24
+poor-outcome threshold (Pasipanodya et al.). Here, individual steady-state
+metrics are derived in mass units (ug/mL and ug\*h/mL) for the current-study
+FDC model.
+
+```{r figure-4, fig.width = 7, fig.height = 7}
+sim_bins_mass <- sim_bins |>
+  dplyr::mutate(
+    Cc_ugml = pmax(Cc, 0) * mw_rif / 1000
+  )
+
+fig4_metrics <- sim_bins_mass |>
+  dplyr::arrange(id, time) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    AUC0_24 = sum(diff(time) * (head(Cc_ugml, -1) + tail(Cc_ugml, -1)) / 2),
+    Cmax = max(Cc_ugml),
+    Css = AUC0_24 / 24,
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(
+    c(AUC0_24, Cmax, Css),
+    names_to = "metric", values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("AUC0_24", "Cmax", "Css"),
+      labels = c("AUC0-24 (ug*h/mL)", "Cmax (ug/mL)", "Css (ug/mL)")
+    )
+  )
+
+thresh_df <- tibble::tibble(
+  metric = factor("AUC0-24 (ug*h/mL)", levels = levels(fig4_metrics$metric)),
+  yintercept = 13
+)
+
+ggplot(fig4_metrics, aes(treatment, value)) +
+  geom_boxplot(fill = "grey85", outlier.size = 0.7) +
+  geom_hline(
+    data = thresh_df,
+    aes(yintercept = yintercept),
+    colour = "blue", linewidth = 0.8
+  ) +
+  facet_wrap(~metric, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Weight band (WHO FDC dose)",
+    y = NULL,
+    title = "Figure 4 -- Simulated steady-state RIF exposure by body weight",
+    caption = "Replicates the current-study FDC panel of Figure 4 of Nardotto 2024 (n = 100/band; blue line: 13 ug*h/mL threshold)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` over the 24 h steady-state
+dosing interval (`start = 0`, `end = 24`) for both rifampicin (`Cc`) and
+25-O-desacetyl-rifampicin (`Cc_desacetylrif`), stratified by treatment / weight
+band.
+
+```{r pknca}
+run_ss_pknca <- function(sim_df, ev_df, conc_col, conc_scale, concu, dose_scale, doseu) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::transmute(
+      id = id,
+      time = time,
+      Cc = pmax(.data[[conc_col]], 0) * conc_scale,
+      treatment = as.character(treatment)
+    )
+
+  # Guarantee a time = 0 row per (id, treatment)
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::transmute(
+      id = id,
+      time = time,
+      amt = amt * dose_scale,
+      treatment = as.character(treatment)
+    )
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df, Cc ~ time | treatment + id,
+    concu = concu, timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | treatment + id,
+    doseu = doseu
+  )
+  intervals <- data.frame(
+    start = 0, end = 24,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, cav = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+# Molar-scale PKNCA on the study-matched cohort (native model units)
+nca_study_rif_mol <- run_ss_pknca(
+  sim_study, events_study, "Cc", 1, "nmol/mL", 1, "mmol"
+)
+nca_study_des_mol <- run_ss_pknca(
+  sim_study, events_study, "Cc_desacetylrif", 1, "nmol/mL", 1, "mmol"
+)
+
+# Mass-scale PKNCA on the study-matched cohort (ug/mL, mg) for Figure S2 / Table 2
+nca_study_rif_mass <- run_ss_pknca(
+  sim_study, events_study, "Cc", mw_rif / 1000, "ug/mL", mw_rif, "mg"
+)
+nca_study_des_mass <- run_ss_pknca(
+  sim_study, events_study, "Cc_desacetylrif", mw_desrif / 1000, "ug/mL", mw_rif, "mg"
+)
+
+# Mass-scale PKNCA across the five Figure 4 weight bands
+nca_bins_rif_mass <- run_ss_pknca(
+  sim_bins, events_bins, "Cc", mw_rif / 1000, "ug/mL", mw_rif, "mg"
+)
+
+bins_summary <- as.data.frame(nca_bins_rif_mass) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "cav")) |>
+  dplyr::mutate(treatment = factor(treatment, levels = bin_spec$treatment)) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, auclast, cmax, tmax, cav)
+
+bins_summary |>
+  dplyr::rename(
+    "Weight band (dose)" = treatment,
+    "AUC0-24 (ug*h/mL)" = auclast,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Css (ug/mL)" = cav
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Median steady-state PKNCA metrics for rifampicin by WHO weight band (n = 100/band)."
+  )
+```
+
+## Comparison against published NCA
+
+Nardotto 2024 reports:
+
+* Table 2 ("Current study, FDC tablets"): median simulated RIF AUC0-24 of
+  `19.94` (25th-75th percentiles 7.15-25.36), which corresponds to molar
+  `nmol*h/mL` (the Table 2 AUC0-24 ratio `0.330` against the reference FDC
+  `49.74` equals `16.41 ug*h/mL / 49.74`, matching `19.94 * 822.94 / 1000 = 16.41 ug*h/mL`
+  and the Supplementary Figure S2 PPC median of ~15.5-16.5 ug\*h/mL).
+* Discussion: median `AUC0-24` desRIF/RIF molar ratio of approximately `0.1`.
+
+```{r nca-compare}
+# Combine molar and mass study-cohort AUC0-24 summaries for ncaComparisonTable()
+sim_cmp <- dplyr::bind_rows(
+  as.data.frame(nca_study_rif_mol) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::mutate(treatment = "Study cohort RIF (molar, nmol*h/mL)"),
+  as.data.frame(nca_study_rif_mass) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::mutate(treatment = "Study cohort RIF (mass, ug*h/mL)")
+) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+
+published_ref <- tibble::tribble(
+  ~treatment,                              ~auclast,
+  "Study cohort RIF (molar, nmol*h/mL)",   19.94,
+  "Study cohort RIF (mass, ug*h/mL)",      16.41
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cmp,
+  reference = published_ref,
+  by = "treatment",
+  units = c(auclast = "per row unit"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published study-cohort rifampicin AUC0-24. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Check simulated median desRIF / RIF molar AUC0-24 ratio against Discussion (~0.1)
+rif_mol_by_id <- as.data.frame(nca_study_rif_mol) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, auc_rif = PPORRES)
+des_mol_by_id <- as.data.frame(nca_study_des_mol) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, auc_des = PPORRES)
+
+ratio_df <- dplyr::inner_join(rif_mol_by_id, des_mol_by_id, by = "id") |>
+  dplyr::mutate(ratio = auc_des / auc_rif)
+
+med_ratio <- median(ratio_df$ratio)
+med_rif_mol <- median(rif_mol_by_id$auc_rif)
+med_rif_mass <- median(
+  as.data.frame(nca_study_rif_mass) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::pull(PPORRES)
+)
+
+# Cohort-safe validation bounds:
+# True model median at 55.7 kg / 600 mg is 20.69 nmol*h/mL (17.02 ug*h/mL);
+# with weight-banded 450/600 mg across n = 200 subjects, median AUC0-24 sits
+# around 18-21 nmol*h/mL (15-17.5 ug*h/mL), well within 20% of 19.94 / 16.41.
+# True median molar desRIF/RIF ratio is CL/CLm = 0.0957 (~0.10 in Discussion).
+stopifnot(
+  abs(med_rif_mol / 19.94 - 1) < 0.20,
+  abs(med_rif_mass / 16.41 - 1) < 0.20,
+  med_ratio > 0.075 && med_ratio < 0.125
+)
+```
+
+The simulated median molar `desRIF / RIF` AUC0-24 ratio is
+`r sprintf("%.3f", med_ratio)` (IQR `r sprintf("%.3f-%.3f", quantile(ratio_df$ratio, 0.25), quantile(ratio_df$ratio, 0.75))`),
+consistent with the published median of approximately 0.1.
+
+# Assumptions and deviations
+
+* **Full-precision final estimates from the published NONMEM control stream.**
+  The Supplementary Material includes the authors' final NONMEM control stream
+  with six-significant-figure final `$THETA`, `$OMEGA`, and `$SIGMA` estimates
+  used for the 1000-replicate simulation. The model encodes those exact values
+  and documents the rounded Table 1 values alongside them. Two discrepancies
+  between Table 1 and the control stream were resolved in favour of the control
+  stream:
+  1. Apparent volume `V/F` is `107.724 L` in `$THETA(2)`, whereas Table 1
+     rounds it to `108.0 L` (0.26% difference).
+  2. The `$OMEGA BLOCK(2)` covariance between `CL/F` and `Fm` is **negative**
+     (`-0.0707649`, corresponding to r = -0.7144), whereas Table 1 prints
+     `71.5` without a minus sign.
+* **Proportional residual error transformation.** In the NONMEM control stream,
+  `$ERROR` specifies `Y = IPRED + IPRED * EPS(1) * EXP(ETA(9)) + EPS(3)` for
+  RIF and `Y = IPRED + IPRED * EPS(2) * EXP(ETA(8)) + EPS(4)` for desRIF, with
+  `$SIGMA` proportional variances `0.188939` (`SD = 0.434671`) and `0.118984`
+  (`SD = 0.344941`). Table 1 transforms those variances via
+  `sqrt(exp(eps^2) - 1) * 100` to print `45.6%` and `35.5%`. The packaged model
+  uses the exact `sqrt($SIGMA)` SDs matching the NONMEM error equation, with
+  individual random effects `etapropSd` (`omega^2 = 0.0408906`) and
+  `etapropSd_desacetylrif` (`omega^2 = 0.116391`) scaling the proportional SDs
+  and additive SDs `sqrt(1.84976e-5) = 0.00430088 nmol/mL` and
+  `sqrt(3.20746e-6) = 0.00179094 nmol/mL`.
+* **Zero-variance random effects.** `$OMEGA` fixes the IIV variances on `V/F`
+  and `CLm/(F*Fm)` to `0 FIX` (blank rows in Table 1); these zero-variance
+  terms are omitted from `ini()`.
+* **Molar units and molecular weight conversion.** Following the NONMEM control
+  stream (`AMT` in `mmol`, `DV` in `nmol/mL`, `S2 = V/1000`, `S3 = VM/1000`),
+  the model operates natively in molar units (`dosing = "mmol"`,
+  `concentration = "nmol/mL"`, `Cc = central / vc * 1000`). Conversions to mass
+  units (`ug/mL`, `ug*h/mL`) in this article use the PubChem molecular weights
+  of rifampicin (`822.94 g/mol`) and 25-O-desacetyl-rifampicin (`780.90 g/mol`),
+  which are not printed in the paper.
+* **Table 2 AUC0-24 units.** Table 2 prints a median `AUC0-24` of `19.94` for
+  the current-study FDC without stating units in the header, alongside an
+  `AUC0-24` ratio of `0.330` relative to the Milan-Segovia 2013 reference FDC
+  (`49.74`). Converting `19.94 nmol*h/mL` to mass units yields
+  `16.41 ug*h/mL`, and `16.41 / 49.74 = 0.330`, aligning with both the ratio
+  column and the Supplementary Figure S2 posterior predictive check.
+* **Figure 4 panel labels and residual-error Cmax.** The Figure 4 caption
+  assigns the current-study model to the right panel and the Milan-Segovia 2013
+  reference product to the left panel, whereas the plotted exposure ranges show
+  the lower-exposure current-study FDC on the left and the higher-exposure
+  reference product on the right. In addition, Figure 4 plots Cmax derived from
+  simulated observations (including the 43.5% proportional residual error,
+  giving median Cmax ~4.8-5.4 ug/mL at 50-69 kg), whereas this article's PKNCA
+  and Figure 4 replication summarise individual predicted (`Cc`, noise-free)
+  concentrations (median Cmax ~3.5 ug/mL, matching Figure 1 and Figure S2).
+* **Virtual cohort demographics.** Individual subject weights and HIV-group
+  weight distributions for the 33 trial participants are not tabulated; the
+  study-matched virtual cohort approximates the reported group ranges
+  (38.5-65 kg TB-HIV+, 43-85.5 kg TB-HIV-) around the 55.7 kg median.
+* **Screened non-significant covariates.** Age, C-reactive protein, HIV status,
+  antiretroviral therapy, and fat-free mass are recorded in
+  `covariatesDataExcluded`; the three screened SLCO1B1 polymorphisms
+  (`rs4149056`, `rs11045819`, `rs4149032`) are noted in `population$notes`.
+* **Prior-informed formulation comparisons.** Tables S1-S4 and Table 2 also
+  report `$PRIOR NWPRI` sensitivity fits estimating relative bioavailability
+  (`Frel`) against four external literature models; only the primary final
+  model (Table 1 and the Supplementary NONMEM control stream) is packaged.
+* **Corrections check.** No erratum or corrigendum was identified in the
+  published PMC XML record or Supplementary Material as of 2026-12-20.

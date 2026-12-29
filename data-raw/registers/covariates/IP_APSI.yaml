@@ -1,0 +1,31 @@
+names:
+- IP_APSI
+type: continuous
+scope: specific
+units: h
+description: 'Individual inflection-point time (h) at which the sigmoid step function
+  governing tablet movement from the antrum (or the enteric-coated-tablet whole-stomach
+  exit) to the proximal small intestine equals 0.5. Central variable in the Gastro-Intestinal
+  Transit Time (GITT) model (Henin 2012 Equation 1). For the extended-release felodipine
+  model the population distribution is fed / fasted stratified: MRT_antrum = 0.32
+  h (fasted) / 1.58 h (fed), VRT_antrum = 0.15 / 2.50 h^2 (CV 100%). For enteric-coated
+  diclofenac the same covariate represents the combined stomach transit (mean ~ 2
+  h ranging 1.5-3 h per paper Results).'
+source_aliases:
+- alias: IP_A_PSI
+  note: '`IP_A_PSI` -- used in the Henin 2012 model file annotations for the antrum-to-proximal-small-intestine
+    inflection point.'
+  from: bullet
+example_models:
+- Henin_2012_felodipine.R
+- Henin_2012_diclofenac.R
+notes: 'Reference: NULL -- continuous per-subject residence time. Specific scope.
+  IP_APSI''s exact operational meaning differs slightly between the two Henin 2012
+  models: felodipine''s IP_APSI is the antrum -> PSI transition (fundus and antrum
+  are separate compartments), while diclofenac''s IP_APSI is a lumped stomach -> PSI
+  transition (fundus and antrum are not distinguished because the enteric coating
+  prevents any drug release in the stomach). Both use the same STEP-function machinery
+  and the same "no return to fundus" subpopulation simplification.'
+gloss: canonical for tablet-transit inflection-point time from antrum to proximal
+  small intestine
+section: Receptor-binding ligand selection and pharmacological-chain inputs

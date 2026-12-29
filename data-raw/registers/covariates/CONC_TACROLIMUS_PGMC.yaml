@@ -1,0 +1,33 @@
+names:
+- CONC_TACROLIMUS_PGMC
+type: continuous
+scope: specific
+units: pg/million cells
+description: 'Total tacrolimus concentration inside peripheral blood mononuclear cells
+  (PBMCs), expressed per million cells and supplied per observation row as an exogenous
+  covariate that drives a direct calcineurin-inhibition PD model. The consuming model
+  has no tacrolimus PK compartment: the value is the measured (or externally predicted)
+  intracellular concentration at the time of each calcineurin-activity sample.'
+source_aliases:
+- alias: C
+  note: '`C` -- ''the intracellular TAC concentration at each time-point'' in Fontova
+    2023 Equations 3 and 4.'
+  from: bullet
+example_models: Fontova_2023_tacrolimus.R
+notes: 'Reference: enters the inhibitory Imax term `E = e0 * (1 - CONC_TACROLIMUS_PGMC
+  / (ic50 + CONC_TACROLIMUS_PGMC))`; 0 is the drug-free reference, giving E = e0.
+  Member of the applied-drug-concentration `CONC_<DRUG>_<UNITS>` family with the drug
+  spelled out. The unit token `PGMC` (picograms per million cells) reuses the `MC`
+  (per million cells) token that `CONC_TFVDP_FMOLMC` introduced for cell-count-normalised
+  intracellular concentrations, with the mass prefix changed from fmol to pg. The
+  PBMC matrix is recorded here rather than in the name, as for `CONC_TFVDP_FMOLMC`;
+  a future model driven by tacrolimus in a different cell population (a lymphocyte
+  subset, erythrocytes) should register its own matrix-qualified name rather than
+  reuse this one. Distinct from the `CP_<DRUG>_<UNITS>` family (plasma or systemic
+  whole-blood concentration) and from a per-volume PBMC concentration such as the
+  `Cpbmc` output of `Agergaard_2025_tacrolimus.R`, which is a whole-blood concentration
+  multiplied by a unitless PBMC:whole-blood ratio; the two bases cannot be interconverted
+  without a per-cell volume.'
+gloss: canonical for intracellular PBMC tacrolimus concentration driving a calcineurin-inhibition
+  PD model
+section: Drug exposure metrics

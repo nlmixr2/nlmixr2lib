@@ -1,0 +1,33 @@
+names:
+- epm_openarm_time
+role: Time spent on the OPEN arms of an elevated plus-maze (EPM) during a fixed test
+  period, in seconds -- the standard rodent read-out of unconditioned anxiety and
+  the modelled PD endpoint for anxiolytic drugs. The EPM is a raised plus-shaped apparatus
+  with two walled (closed) and two unwalled (open) arms; an anxious animal avoids
+  the open arms, and an anxiolytic increases the time spent on them, so the endpoint
+  rises with drug effect. The measurement is an ABSOLUTE duration over a fixed trial,
+  not a change score and not a percentage of the trial, so it takes no `cfb` suffix
+  and is not interchangeable with a percentage-of-time variant (a future model reporting
+  the percentage should register a sibling name rather than reuse this one). The trial
+  length is a per-paper design constant and belongs in the model's `population$notes`,
+  not in the name.
+source_aliases:
+- alias: OT
+  note: '`time spent on the open arms`, `time spent in open arms`, `OT`; Yang 2017
+    writes the modelled quantity simply as `E` in its equation 4.'
+  from: header
+- alias: E
+  note: '`time spent on the open arms`, `time spent in open arms`, `OT`; Yang 2017
+    writes the modelled quantity simply as `E` in its equation 4.'
+  from: header
+example_models: Yang_2017_buagafuran_rat.R
+notes: Bounded below by 0 and above by the trial length, but founding models fit it
+  on the natural scale with an additive residual rather than on a logit-bounded scale,
+  because the observed values sit far from the ceiling (about 0.6-14 s of a 300 s
+  trial in Yang 2017). Distinct from the **number of open-arm entries** and from the
+  **total arm entries**, which the same EPM experiment records alongside the time
+  and which index locomotor activity rather than anxiety; a model of either needs
+  its own canonical name. Also distinct from closed-arm time, which is not simply
+  the complement because time on the central platform is counted in neither.
+gloss: canonical elevated-plus-maze open-arm time PD output
+section: Paper-specific PD-endpoint output states

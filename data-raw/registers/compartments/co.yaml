@@ -1,0 +1,20 @@
+names:
+- co
+role: 'Total cardiac output (L/min) as a model output: the whole-body blood flow ejected
+  by the heart, observed with its own residual error. In the founding example it is
+  an algebraic empirical time course rather than an ODE state, and it also drives
+  the drug clearances.'
+source_aliases:
+- alias: CO
+  note: '`CO` -- the near-universal clinical abbreviation; used directly in Bienert
+    2020 Eq. 2 and Table 3 (FloTrac/Vigileo pulse-contour measurement).'
+  from: bullet
+example_models: Bienert_2020_propofol_fentanyl.R
+notes: Holds a blood flow, not a drug concentration. Lower-case, in the PD-state family
+  with `hr`, `map` and `sbp`. Distinct from the ventricle-specific neonatal outputs
+  `rvo` and `lvo` (mL/kg/min), from the physiological PBPK constant `qc` / `lqc` in
+  `parameter-names.md` (a fixed or randomly drawn flow parameter, not an observed
+  output), and from the `co` turnover state in `Snelder_2013_cardiovascular_rat.R`,
+  which is the same quantity declared as a paper-specific compartment.
+gloss: canonical total cardiac output output
+section: Paper-specific PD-endpoint output states

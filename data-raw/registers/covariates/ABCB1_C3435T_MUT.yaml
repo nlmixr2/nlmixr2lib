@@ -1,0 +1,21 @@
+names:
+- ABCB1_C3435T_MUT
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* (P-glycoprotein, MDR1) C3435T
+  homozygous-variant group at rs1045642 (exon 26, synonymous Ile1145Ile). 1 = subject
+  carries two variant alleles (genotype T/T); 0 = otherwise (the union of C/C homozygous
+  wild-type and C/T heterozygote strata; the paired indicator `ABCB1_C3435T_HET` flags
+  the heterozygous group). Time-fixed per subject (germline genotype).
+reference_category: 0 (C/C homozygous wild-type, when paired with `ABCB1_C3435T_HET
+  = 0`). The reference group is the homozygous wild-type C/C stratum; `ABCB1_C3435T_HET`
+  flags the heterozygous C/T stratum.
+example_models:
+- Zhao_2018_omeprazole.R
+- Toshimoto_2017_irinotecan_pbpk.R
+notes: Companion to `ABCB1_C3435T_HET`. See `ABCB1_C3435T_HET` Notes for the three-level
+  decomposition rationale, the distinction from the `ABCB1_HAP_TTT` haplotype canonical,
+  and the Zhao 2018 cohort distribution.
+gloss: canonical for ABCB1 C3435T homozygous-variant indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,35 @@
+names:
+- DIS_HAT_GAMBIENSE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with human African trypanosomiasis caused by *Trypanosoma
+  brucei gambiense* (Gambian sleeping sickness, g-HAT), at any disease stage; 0 =
+  not a g-HAT patient. Time-fixed per subject. Used when a population PK analysis
+  pools g-HAT field-trial patients with healthy volunteers (and possibly other patient
+  groups) and estimates a patient-group contrast.
+reference_category: 0 (not a g-HAT patient; the complement is defined per-model --
+  in Watson 2019 it pools phase 1 healthy volunteers with chronic Chagas disease patients,
+  the latter carrying their own `DIS_CHAGAS_CHRONIC` indicator, so the structural
+  reference subject is the healthy volunteer).
+source_aliases:
+- alias: HAT
+  note: '`HAT` -- NONMEM `$INPUT` column in the Watson 2019 supplement section 2.1
+    control stream (`F1 = TVF1 * (1 + TVHAT * HAT + TVCHAGAS * CHAGAS) * EXP(ETA(4))`).'
+  from: bullet
+example_models: Watson_2019_fexinidazole.R
+notes: 'Spelled out rather than the bare `DIS_HAT` or the community abbreviation `DIS_GHAT`,
+  per the maintainers'' 2026-11-25 ruling that new covariate columns use the spelled-out
+  form: `HAT` alone would not separate the *T. b. gambiense* disease from the acute
+  *T. b. rhodesiense* form (r-HAT), whose pharmacology and treatment differ. Watson
+  2019 attributes the group effects on F to everything that differs between trials
+  -- food (all field-trial doses were taken after a meal; some phase 1 doses were
+  fasted), sampling matrix (dried capillary blood spots in the field, plasma in phase
+  1; capillary-blood:plasma ratio 0.97 for M2) and disease -- since the sparse field
+  data could not identify effects on absorption rate, clearance or volume. Distinct
+  from `DIS_CHAGAS_CHRONIC`, a different trypanosomal disease; the two are mutually
+  exclusive in the founding model. Scope: specific, because the reference complement
+  is paper-defined; promote to general if a second paper pools g-HAT patients against
+  a non-g-HAT reference with the same semantics.'
+gloss: canonical for Gambian human African trypanosomiasis (g-HAT) patient indicator
+section: Disease state (cross-population indicators)

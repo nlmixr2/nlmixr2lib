@@ -1,0 +1,23 @@
+names:
+- FORM_TAC_LIMUSTIN
+type: binary
+scope: specific
+units: (binary)
+description: Limustin Mexican generic tacrolimus formulation indicator
+reference_category: 0 (pooled Prograf + Framebin + Tenacrine; reference Ka and F)
+source_aliases:
+- alias: FOR
+  note: '`FOR` -- source spelling in `JacoboCabral_2015_tacrolimus.R`; no value transformation.'
+  from: bullet
+example_models: JacoboCabral_2015_tacrolimus.R
+notes: 'Time-fixed per subject (formulation does not switch within subject in this
+  cohort). 1 = subject received Limustin (a Mexican generic IR tacrolimus product);
+  0 = subject received any of the three reference-pool formulations (Prograf innovator,
+  Framebin generic, Tenacrine generic) OR formulation was unknown (the unknown stratum
+  is captured separately by FORM_TAC_UNK). The paper groups the Prograf + Framebin
+  + Tenacrine formulations as the reference after backward elimination found no significant
+  difference between them. Jacobo-Cabral 2015 cohort (Methods): 9/53 (17%) received
+  Limustin; the reference pool covers 37/53 (70%; Prograf 29, Framebin 5, Tenacrine
+  3); 7/53 (13%) had unknown formulation (-> FORM_TAC_UNK = 1).'
+gloss: canonical for limustin Mexican generic tacrolimus formulation indicator
+section: Formulation / assay / study

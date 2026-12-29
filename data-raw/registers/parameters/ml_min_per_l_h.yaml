@@ -1,0 +1,9 @@
+names:
+- ml_min_per_l_h
+type: paper-named-param
+role: Volumetric flow-rate unit conversion factor.
+example_models:
+- Riggs_2012_ckd_mbd_qsp.R
+- Stodtmann_2021_elagolix.R
+gloss: canonical volumetric flow-rate unit conversion factor
+section: Paper-named mechanistic parameters

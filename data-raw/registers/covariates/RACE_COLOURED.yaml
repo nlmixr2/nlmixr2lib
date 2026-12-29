@@ -1,0 +1,35 @@
+names:
+- RACE_COLOURED
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject self-identifies as Coloured, the South African census population
+  group of mixed ancestry that is the majority group in the Western Cape; 0 = any
+  other self-identified race. Registered because South African clinical-trial cohorts
+  routinely report Black / Coloured / White as their three self-identified race strata,
+  and the Coloured stratum has no existing canonical: it is neither `RACE_BLACK` nor
+  `RACE_WHITE` nor `RACE_MULTI` (which denotes a subject reporting more than one race
+  on a US-style form, not a distinct census group).'
+reference_category: 0 (non-Coloured; document the paper-specific reference race composition
+  per model in the covariate's notes -- Black and White in the founding cohort).
+source_aliases:
+- alias: RACE
+  note: '`RACE` -- Koele 2025 supplementary control-stream data dictionary, `;RACE
+    = Race [1=Cape-colored, 0=other]`; same orientation as the canonical, so no value
+    transformation is needed.'
+  from: bullet
+example_models: Koele_2025_btz043.R
+notes: 'The canonical name uses the bare census group name `COLOURED` rather than
+  the regional form `CAPE_COLOURED` because "Coloured" is the term used on South African
+  census and clinical-trial case-report forms nationally, while "Cape Coloured" narrows
+  it to one province and would not fit a Gauteng or KwaZulu-Natal cohort reporting
+  the same stratum. Spelled with the South African (British) orthography, matching
+  the source. Sibling of `RACE_BLACK` / `RACE_WHITE`, with which it is mutually exclusive
+  and jointly exhaustive in the typical South African three-stratum design; a model
+  needs at most two of the three indicators, the third being the reference. **Distinct
+  from `RACE_MULTI`**, which encodes a subject who selected more than one race category
+  on a US-style multi-select form: that is an answer-format artefact, whereas Coloured
+  is a single self-identified group with its own demographic history, so pooling the
+  two would put subjects from different populations under one coefficient.'
+gloss: canonical for Coloured (South African population group) race indicator
+section: Race / ethnicity

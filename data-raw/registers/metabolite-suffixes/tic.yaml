@@ -1,0 +1,39 @@
+names:
+- tic
+role: Ticlopidine (thienopyridine antiplatelet agent, and a potent mechanism-based
+  inactivator of CYP2B6) sibling-drug suffix, used when ticlopidine is the co-administered
+  PERPETRATOR of a drug-drug interaction rather than the substrate of interest, so
+  the bare canonical names stay with the victim drug. Drives `depot_tic` / `transit1_tic`
+  .. `transit4_tic` / `gut_tic` / `portal_tic` / `liver_tic` / `central_tic` / `peripheral1_tic`
+  compartments, the `lka_tic` / `lvc_tic` / `lq_tic` / `lvp_tic` / `lclint_liver_tic`
+  / `clint_gut_tic` PK parameters, the `Cc_tic` concentration output and the `propSd_tic`
+  residual on ticlopidine plasma concentration.
+source_aliases:
+- alias: TIC
+  note: '`TIC` -- Ashraf 2018 Table 1 and Table 2 subscript (`f u,TIC`, `CL INT,H,TIC`,
+    `V C,TIC`).'
+  from: bullet
+- alias: T
+  note: '`T` -- the single-letter prefix the deposited NONMEM control stream puts
+    on every ticlopidine quantity (`TCLINTH`, `TV1`, `TKA`, `TDEPOT`, `TPV`, `TLIVER`).
+    Not registered as a suffix in its own right because a bare `_t` is not self-describing.'
+  from: bullet
+- alias: TICLO
+  note: '`TICLO` -- the control stream''s phase-indicator data item; see the `CONMED_TICLOPIDINE`
+    covariate canonical, which is the registered name for that column.'
+  from: bullet
+example_models: Ashraf_2018_s_ketamine_ticlopidine.R
+notes: 'Follows the sibling-drug suffix pattern established by `rtv` (ritonavir),
+  `val` (valsartan) and `enz` (enzalutamide): the substrate whose PK the paper set
+  out to characterise keeps the unsuffixed names, and the co-administered drug is
+  suffixed. Carried as ODE states rather than as a time-varying concentration covariate
+  for the same reason as the `prob` / `rif` members of the "Transporter-DDI perpetrator
+  drug suffixes" family -- the perpetrator''s own disposition has to be solved because
+  the inhibition term reads its concentration at a site (the portal vein) that is
+  not observed. Ticlopidine is also a CYP2B6 substrate, so it is in principle a victim
+  of its own inhibition; Ashraf 2018 could not support an auto-inhibition model and
+  describes ticlopidine metabolism as first-order, which is what the founding model
+  encodes. Distinct from the `cloca` / `h4` clopidogrel metabolite suffixes: clopidogrel
+  is a chemically related thienopyridine but a different drug.'
+gloss: canonical ticlopidine sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

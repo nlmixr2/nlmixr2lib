@@ -1,0 +1,23 @@
+names:
+- oatv
+role: o-hydroxyatorvastatin (o-ATV, 2-hydroxyatorvastatin acid), the principal circulating
+  active metabolite of atorvastatin, formed by CYP3A4 aromatic hydroxylation and an
+  HMG-CoA reductase inhibitor in its own right. Gives `central_oatv` / `peripheral1_oatv`
+  compartments, `lcl_oatv` / `lvc_oatv` / `lvp_oatv` / `lq_oatv` parameters, the `Cc_oatv`
+  observation and the `propSd_Cc_oatv` residual SD.
+example_models: Knebel_2013_atorvastatin.R
+notes: 'Follows the hydroxy-metabolite naming precedent of `3oh` (3-hydroxy-agomelatine)
+  and `7ohmtx` (7-hydroxy-methotrexate), but drops the position number because the
+  atorvastatin literature names the metabolite by the `o-` (ortho) prefix rather than
+  a locant, so a numeric token would not match how any source paper writes it. The
+  `oh` infix is likewise dropped for the same reason: `o-ATV` is the form the papers
+  use. A sibling `patv` should be registered if a source models p-hydroxyatorvastatin
+  (p-ATV), the second active metabolite, which Knebel 2013 measured but could not
+  model because it was below the limit of quantitation in more than 80 percent of
+  samples. Do not use this suffix for the inactive atorvastatin lactone forms; those
+  need their own token. Note that with the fraction metabolised fixed, every `*_oatv`
+  parameter in the founding example is an APPARENT value proportional to the true
+  one -- record that in the model `description` rather than relying on the suffix
+  to convey it.'
+gloss: canonical o-hydroxyatorvastatin metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

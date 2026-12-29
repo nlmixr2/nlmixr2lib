@@ -12,6 +12,12 @@ Goulooze_2022_finerenone <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "bxpar_basek",
+    "lbasek",
+    "ltslope_placebo"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "finerenone", units = NA_character_, specimen = "administration site", verified = FALSE),
     serum_k = list(analyte = "potassium", units = NA_character_, specimen = "serum", verified = FALSE)
@@ -91,7 +97,7 @@ Goulooze_2022_finerenone <- function() {
     # estimates and uncertainties of the final PKPD serum potassium model"); the
     # initial estimates in the supplement $THETA block are NOT used.
     # ---------------------------------------------------------------------------
-    lbaseK     <- log(4.50);     label("Typical baseline serum potassium (mmol/L)")                                  # Goulooze 2022 Table 1: theta_pop,BSL = 4.50 mmol/L (RSE 0.140%)
+    lbasek     <- log(4.50);     label("Typical baseline serum potassium (mmol/L)")                                  # Goulooze 2022 Table 1: theta_pop,BSL = 4.50 mmol/L (RSE 0.140%)
     lkin       <- log(0.00981);  label("Zero-order serum K production rate Kin (mmol/L/h)")                          # Goulooze 2022 Table 1: theta_pop,Kin = 0.00981 mmol/L/h (RSE 14.2%)
     lemax      <- log(0.0905);   label("Maximum fractional drug effect Emax on Kout; fraction of Kout (fraction)")             # Goulooze 2022 Table 1: theta_pop,EMAX = 0.0905 (RSE 16.2%)
     lec50      <- log(0.512);    label("EC50 of finerenone AUCss on Kout (mg*h/L)")                                  # Goulooze 2022 Table 1: theta_pop,EC50 = 0.512 mg*h/L (RSE 33.3%)
@@ -128,8 +134,8 @@ Goulooze_2022_finerenone <- function() {
     # with the Box-Cox shape parameter bxpar estimated. Emax carries proportional
     # IIV: EMAX = TVEMAX * (1 + ETA(2)). The two etas share a 2x2 omega block.
     # ---------------------------------------------------------------------------
-    bxpar_baseK <- -1.61;          label("Box-Cox shape parameter on the exponential IIV of baseline K (unitless)")            # Goulooze 2022 Table 1: theta_boxcox,IIV,BSL = -1.61 (RSE 17.4%)
-    etalbaseK + etalemax ~ c(0.00717,
+    bxpar_basek <- -1.61;          label("Box-Cox shape parameter on the exponential IIV of baseline K (unitless)")            # Goulooze 2022 Table 1: theta_boxcox,IIV,BSL = -1.61 (RSE 17.4%)
+    etalbasek + etalemax ~ c(0.00717,
                              -0.0385, 1.49)                                                                          # Goulooze 2022 Table 1: omega^2 BSL (exp) = 0.00717 (RSE 2.43%); cov BSL/EMAX = -0.0385 (RSE 10.8%); omega^2 EMAX (prop) = 1.49 (RSE 10.2%)
 
     # ---------------------------------------------------------------------------
@@ -154,7 +160,7 @@ Goulooze_2022_finerenone <- function() {
     #   TVBSL = THETA(2) * (1 + JAP*THETA(5)/100) * (EGFREPI0/45)^THETA(7) * CV3
     # where CV3 = 1 + (SEX-1)*THETA(15); since THETA(15) = 0 FIX, CV3 == 1.
     # -----------------------------------------------------------------------
-    baseK_typ <- exp(lbaseK) *
+    baseK_typ <- exp(lbasek) *
       (1 + RACE_JAPANESE * e_jap_baseK_pct / 100) *
       (CRCL / 45)^e_egfr_baseK *
       (1 + SEXF * e_sexf_baseK)
@@ -162,7 +168,7 @@ Goulooze_2022_finerenone <- function() {
     # Box-Cox-transformed individual baseline K.
     # Source (supplement): ETATR = (exp(ETA(1))^BXPAR - 1) / BXPAR;
     #                      BSL    = TVBSL * exp(ETATR).
-    etatr <- (exp(etalbaseK)^bxpar_baseK - 1) / bxpar_baseK
+    etatr <- (exp(etalbasek)^bxpar_basek - 1) / bxpar_basek
     baseK <- baseK_typ * exp(etatr)
 
     # Turnover constants. Kout is derived so that the unperturbed steady state

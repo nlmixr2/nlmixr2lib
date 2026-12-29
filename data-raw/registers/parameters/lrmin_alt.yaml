@@ -1,0 +1,41 @@
+names:
+- lrmin_alt
+- lrmin_ast
+- lrmin_egfr
+- lrmin_cst
+- lrmin_hr
+type: paper-named-param
+role: 'Log-transformed level that a DECLINING PD endpoint approaches as time goes
+  to infinity, in the endpoint''s own clinical units -- the floor counterpart of the
+  `lrmax_<output>` ceiling. It is an asymptotic PLATEAU, not the pre-treatment value:
+  in a decline-to-asymptote model `y(t) = rmin + amplitude * g(t)` with `g(0) = 1`
+  and `g(Inf) = 0`, the pre-treatment value is `rmin + amplitude`. Inside `model()`
+  the bare names are `rmin_alt`, `rmin_ast` (or a bare `rmin` when the file has one
+  output); the per-output suffix follows the `lrmax_<output>` precedent.'
+source_aliases:
+- alias: eGFRstable
+  note: '`eGFRstable` -- Kosinski 2023 Table 2 (the value the long-term eGFR trajectory
+    decays to).'
+  from: bullet
+- alias: Baseline
+  note: '`Baseline` -- Tran 2026 Table 2 label for the term outside the Weibull exponential.
+    Despite the label it is the asymptote: the pre-treatment arm means are Baseline
+    + A = 73.0 U/L (ALT) and 45.7 U/L (AST), and the plateaus are 33.9 and 29.6 U/L.'
+  from: bullet
+- alias: CSTMIN
+  note: '`CSTMIN` -- Hermes 2025 Eq. 11 and Table: the floor central subfield thickness
+    under maximal anti-VEGF effect.'
+  from: bullet
+example_models:
+- Tran_2026_pioglitazone_alt_mbma.R
+- Tran_2026_pioglitazone_ast_mbma.R
+- Kosinski_2023_kidneyTransplant_egfr.R
+- Hermes_2025_aflibercept_ranibizumab.R
+- Vongjarudech_2025_bedaquiline_hr.R
+- Gueorguieva_2025_donanemab_amyloid.R
+notes: 'Do not use `lrbase` for this quantity even when the source calls it "Baseline":
+  `lrbase` is the pre-treatment level, and the two differ by the whole amplitude of
+  the decline (39.1 U/L for the founding ALT model). Register additional `lrmin_<output>`
+  members as new endpoints appear rather than reusing an existing one.'
+gloss: canonical log-transformed asymptotic plateau level of a declining PD output
+section: Paper-named mechanistic parameters

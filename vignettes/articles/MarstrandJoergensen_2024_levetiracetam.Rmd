@@ -1,0 +1,491 @@
+---
+title: "Levetiracetam brain SV2A occupancy by [11C]UCB-J PET (Marstrand-Joergensen 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levetiracetam brain SV2A occupancy by [11C]UCB-J PET (Marstrand-Joergensen 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Marstrand-Joergensen 2024 validated a single-scan PET displacement model for
+measuring drug occupancy of the synaptic vesicle glycoprotein 2A (SV2A) with
+the tracer [11C]UCB-J, using the anti-seizure medication levetiracetam. Each
+healthy adult had two 120-min PET scans: a *displacement* scan, in which
+levetiracetam was infused about 60 min after the tracer, and a *block* scan,
+in which levetiracetam had been given before the tracer. Occupancy was
+estimated three ways:
+
+* the **Single-step** solution of the displacement model (occupancy jumps from
+  0 to its maximum at a fitted time), from the displacement scan alone;
+* the **Numerical** solution of the displacement model (occupancy rises
+  smoothly to its maximum), from the displacement scan alone;
+* the **Lassen plot**, the two-scan reference method, from the baseline part of
+  the displacement scan and the block scan.
+
+Each set of 11 occupancies was then related to plasma levetiracetam exposure
+with a hyperbolic Emax model (the paper's Equation 1),
+
+$$\mathrm{RO} = \frac{E_{max}\, X}{IC_{50} + X},$$
+
+where X is the AUC of plasma levetiracetam over the occupancy window divided by
+the window's duration, i.e. a time-averaged concentration. The three fits are
+packaged as three models:
+
+| Model | Occupancy method | Exposure window | Emax (%) | IC50 (ug/mL) |
+|---|---|---|---|---|
+| `MarstrandJoergensen_2024_levetiracetam_singlestep` | Single-step | infusion start to end of displacement scan (about 64 min) | 97.8 | 12.5 |
+| `MarstrandJoergensen_2024_levetiracetam_numerical` | Numerical | infusion start to end of displacement scan (about 64 min) | 102.6 | 11.8 |
+| `MarstrandJoergensen_2024_levetiracetam_lassen` | Lassen plot | whole block scan (about 116 min) | 101 | 6.3 |
+
+The exposure enters as the data column `CAV` (ug/mL); the output `ro` is brain
+SV2A occupancy in percent. The models have no PK layer, no inter-individual
+variability and no residual error, because the source reports none: each is a
+least-squares fit of 11 points.
+
+* Citation: `r rxode2::rxode(readModelDb("MarstrandJoergensen_2024_levetiracetam_singlestep"))$reference`
+* Article: <https://doi.org/10.1007/s00259-024-06759-x> (open access, PMC11369007)
+
+```{r models}
+fits <- c(
+  singlestep = "MarstrandJoergensen_2024_levetiracetam_singlestep",
+  numerical = "MarstrandJoergensen_2024_levetiracetam_numerical",
+  lassen = "MarstrandJoergensen_2024_levetiracetam_lassen"
+)
+uis <- lapply(fits, function(nm) rxode2::rxode(readModelDb(nm)))
+method_label <- c(
+  singlestep = "Single-step solution",
+  numerical = "Numerical solution",
+  lassen = "Lassen plot"
+)
+```
+
+# Population
+
+Eleven healthy adults (5 female, 6 male), aged 25-47 years (mean 37.5, SD 8.4;
+the abstract prints a mean of 35.5) and weighing 50-109 kg (mean 78, SD 18),
+were scanned on a 3T Siemens Biograph mMR PET/MR system at Copenhagen
+University Hospital Rigshospitalet (NCT05450822; Table 1). Each received a
+single levetiracetam dose of 5-30 mg/kg as a 4-min intravenous infusion. Five
+had both scans on the same day; six had them on separate days (0-112 days
+apart) with an identical second dose. Plasma levetiracetam was measured by
+HPLC-UV in arterial samples (Supplementary Methods).
+
+The same information is available programmatically via the `population`
+metadata, e.g.
+`readModelDb("MarstrandJoergensen_2024_levetiracetam_singlestep")()$population`.
+
+# Source trace
+
+| Model | Element | Value | Source |
+|---|---|---|---|
+| all three | Emax equation `ro = emax * CAV / (ec50 + CAV)` | -- | Methods 'Binding curves', Equation 1 |
+| all three | exposure `CAV` = AUC over the occupancy window / its duration | -- | Methods 'Binding curves'; Table 3 'Average AUC of LEV' |
+| singlestep | `emax` | 97.8 % (95% CI 80-123) | Results 'Estimates from the Emax model' |
+| singlestep | `lec50` | log(12.5 ug/mL) (95% CI 5-25) | Results 'Estimates from the Emax model'; Abstract |
+| numerical | `emax` | 102.6 % (95% CI 84-131) | Results 'Estimates from the Emax model' |
+| numerical | `lec50` | log(11.8 ug/mL) (95% CI 4-25) | Results 'Estimates from the Emax model'; Abstract |
+| lassen | `emax` | 101 % (95% CI 71-155) | Results 'Estimates from the Emax model' |
+| lassen | `lec50` | log(6.3 ug/mL) (95% CI 0.08-21) | Results 'Estimates from the Emax model'; Abstract |
+| -- | per-subject occupancies | Table 2 | used for the refit below |
+| -- | per-subject total and average AUC | Table 3 | used for the refit and the exposure check below |
+| -- | body weight on scan day | Supplementary Table s1 | used for the exposure check below |
+
+The paper names the half-maximal concentration IC50; the library calls the
+same quantity `ec50` (log form `lec50`), as for other PET occupancy models.
+
+# Data transcribed from the paper
+
+```{r data}
+subj <- data.frame(
+  id = 1:11,
+  same_day = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE),
+  dose_mgkg = c(18, 30, 27, 24, 30, 15, 10, 12, 7, 5, 13),
+  # Table 2 occupancies (%)
+  occ_numerical = c(91.4, 87.9, 95.8, 81.2, 83.5, 63, 57.7, 76.5, 55, 56.9, 66.8),
+  occ_singlestep = c(88.9, 82.8, 85.5, 75.5, 81.6, 61, 57, 71.7, 54.9, 46.4, 60.1),
+  occ_lassen = c(88, 87.9, 83.4, 92.1, 86.7, 61.7, 61.2, 69.6, 30.5, 69.3, 76.3),
+  # Table 3: total AUC (ug*min/mL) and average AUC (ug/mL)
+  auc_disp = c(2123, 4197, 3620, 4434, 4401, 2075, 1041, 1863, 1289, 735, 1842),
+  cav_disp = c(33, 65, 56, 68, 68, 32, 16, 29, 20, 11, 28),
+  auc_block = c(1545, 3504, 3479, 4504, 5230, 2179, 1223, 1821, 1198, 773, 1593),
+  cav_block = c(13, 30, 30, 39, 45, 19, 11, 16, 10, 7, 14),
+  # Supplementary Table s1: body weight (kg) on the displacement-scan day
+  wt = c(84, 67, 73, 103, 75, 50, 70, 60, 111, 93, 71)
+)
+# Window length implied by Table 3 (total / average AUC), in minutes
+subj$win_disp <- subj$auc_disp / subj$cav_disp
+subj$win_block <- subj$auc_block / subj$cav_block
+summary(subj[, c("win_disp", "win_block")])
+```
+
+The total-to-average ratio is about 64 min for every displacement scan and
+111-120 min (median 116) for every block scan. Within each method all 11 exposures
+therefore share one window length, so the paper's total-AUC IC50s (808, 762
+and 731 ug*min/mL) and its average-concentration IC50s (12.5, 11.8 and 6.3
+ug/mL) describe the same fit on two scales:
+
+```{r scale_check}
+ic50_total <- c(singlestep = 808, numerical = 762, lassen = 731)
+ic50_avg <- c(singlestep = 12.5, numerical = 11.8, lassen = 6.3)
+win <- c(
+  singlestep = median(subj$win_disp),
+  numerical = median(subj$win_disp),
+  lassen = median(subj$win_block)
+)
+scale_tab <- data.frame(
+  method = method_label[names(ic50_total)],
+  ic50_total = ic50_total,
+  window_min = round(win, 1),
+  ic50_total_over_window = round(ic50_total / win, 2),
+  ic50_avg = ic50_avg
+)
+scale_tab |>
+  dplyr::rename(
+    "Method" = method,
+    "IC50, total AUC (ug*min/mL)" = ic50_total,
+    "Median window (min)" = window_min,
+    "Total IC50 / window (ug/mL)" = ic50_total_over_window,
+    "IC50, average (ug/mL)" = ic50_avg
+  ) |>
+  knitr::kable(row.names = FALSE)
+stopifnot(all(abs(ic50_total / win / ic50_avg - 1) < 0.06))
+```
+
+# Known-answer check: refitting the tabulated data
+
+Tables 2 and 3 print every point the Emax models were fitted to, so the
+published estimates can be reproduced by nonlinear least squares. Pairing the
+displacement-model occupancies with the displacement-scan exposure, and the
+Lassen occupancies with the block-scan exposure, recovers the printed Emax
+and IC50 values; any other pairing does not. The total-AUC refit uses the
+exact AUCs; the average-concentration refit uses the averages as printed,
+which are rounded to whole ug/mL and so move IC50 by a few percent.
+
+```{r refit}
+refit <- function(y, x) {
+  m <- stats::nls(y ~ emax * x / (ic50 + x), start = list(emax = 100, ic50 = mean(x) / 3))
+  r2 <- 1 - sum(stats::resid(m)^2) / sum((y - mean(y))^2)
+  c(stats::coef(m), r2 = r2)
+}
+ref <- rbind(
+  singlestep_total = refit(subj$occ_singlestep, subj$auc_disp),
+  numerical_total = refit(subj$occ_numerical, subj$auc_disp),
+  lassen_total = refit(subj$occ_lassen, subj$auc_block),
+  singlestep_avg = refit(subj$occ_singlestep, subj$cav_disp),
+  numerical_avg = refit(subj$occ_numerical, subj$cav_disp),
+  lassen_avg = refit(subj$occ_lassen, subj$cav_block)
+)
+printed <- data.frame(
+  emax = c(97.8, 102.6, 101, 97.8, 102.6, 101),
+  ic50 = c(808, 762, 731, 12.5, 11.8, 6.3),
+  r2 = c(0.71, 0.66, 0.4, 0.71, 0.66, 0.4)
+)
+refit_tab <- data.frame(
+  fit = rownames(ref),
+  emax_printed = printed$emax,
+  emax_refit = round(ref[, "emax"], 2),
+  ic50_printed = printed$ic50,
+  ic50_refit = signif(ref[, "ic50"], 4),
+  r2_printed = printed$r2,
+  r2_refit = round(ref[, "r2"], 2)
+)
+refit_tab |>
+  dplyr::rename(
+    "Fit (method, exposure scale)" = fit,
+    "Emax printed (%)" = emax_printed,
+    "Emax refit (%)" = emax_refit,
+    "IC50 printed" = ic50_printed,
+    "IC50 refit" = ic50_refit,
+    "R2 printed" = r2_printed,
+    "R2 refit" = r2_refit
+  ) |>
+  knitr::kable(row.names = FALSE)
+
+# Exact-AUC refits reproduce the printed estimates to within 1%; the refits
+# on the rounded averages to within 6% (IC50) and 1% (Emax).
+tot <- 1:3
+avg <- 4:6
+stopifnot(
+  all(abs(ref[tot, "emax"] / printed$emax[tot] - 1) < 0.01),
+  all(abs(ref[tot, "ic50"] / printed$ic50[tot] - 1) < 0.01),
+  all(abs(ref[avg, "emax"] / printed$emax[avg] - 1) < 0.01),
+  all(abs(ref[avg, "ic50"] / printed$ic50[avg] - 1) < 0.06),
+  all(abs(ref[, "r2"] - printed$r2) < 0.04)
+)
+```
+
+The paper does not state which exposure scale its Emax estimates came from;
+the Lassen Emax of 101% matches the total-AUC refit (101.0%) rather than the
+rounded-average refit (102.0%), so the fits were most likely made on total AUC
+and the average-concentration IC50s obtained by dividing by the window. The
+packaged models use the printed average-concentration IC50s, which the paper
+headlines in its abstract.
+
+# Packaged models reproduce the fitted curves (Figure 3)
+
+```{r figure3, fig.cap = "Replicates Figure 3 of Marstrand-Joergensen 2024: SV2A occupancy vs. time-averaged plasma levetiracetam concentration, with the 11 points of Tables 2 and 3 and the three packaged models."}
+cav_grid <- seq(0, 80, by = 0.5)
+# Algebraic models with no IIV: each exposure value is one row of one subject.
+ro_ev <- function(cav) {
+  data.frame(id = 1L, time = seq_along(cav) - 1, evid = 0L, amt = 0, CAV = cav)
+}
+curves <- dplyr::bind_rows(lapply(names(uis), function(k) {
+  s <- rxode2::rxSolve(uis[[k]], ro_ev(cav_grid), returnType = "data.frame")
+  data.frame(method = method_label[[k]], cav = cav_grid, ro = s$ro)
+}))
+points <- dplyr::bind_rows(
+  data.frame(method = method_label[["singlestep"]], cav = subj$cav_disp, ro = subj$occ_singlestep),
+  data.frame(method = method_label[["numerical"]], cav = subj$cav_disp, ro = subj$occ_numerical),
+  data.frame(method = method_label[["lassen"]], cav = subj$cav_block, ro = subj$occ_lassen)
+)
+ggplot(curves, aes(cav, ro, colour = method)) +
+  geom_line() +
+  geom_point(data = points, aes(shape = method), size = 2) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time-averaged plasma levetiracetam, CAV (ug/mL)",
+    y = "SV2A occupancy (%)",
+    colour = NULL, shape = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+At `CAV = IC50` every model returns half of its Emax, and the predicted
+occupancies at the observed exposures match the least-squares curves through
+the published points:
+
+```{r curve_checks}
+half <- vapply(names(uis), function(k) {
+  rxode2::rxSolve(uis[[k]], ro_ev(ic50_avg[[k]]), returnType = "data.frame")$ro
+}, numeric(1))
+stopifnot(all(abs(half - c(97.8, 102.6, 101) / 2) < 1e-8))
+
+pred_obs <- dplyr::bind_rows(lapply(names(uis), function(k) {
+  x <- if (k == "lassen") subj$cav_block else subj$cav_disp
+  y <- subj[[paste0("occ_", k)]]
+  s <- rxode2::rxSolve(uis[[k]], ro_ev(x), returnType = "data.frame")
+  data.frame(method = method_label[[k]], resid = y - s$ro)
+}))
+pred_obs |>
+  dplyr::group_by(method) |>
+  dplyr::summarise(
+    mean_resid = round(mean(resid), 2),
+    rmse = round(sqrt(mean(resid^2)), 2),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Method" = method,
+    "Mean residual (% occupancy)" = mean_resid,
+    "RMSE (% occupancy)" = rmse
+  ) |>
+  knitr::kable()
+# A least-squares fit has residuals centred near zero; a transcription error in
+# Emax or IC50 shifts them systematically.
+stopifnot(all(abs(tapply(pred_obs$resid, pred_obs$method, mean)) < 2))
+```
+
+# Exposure cross-check with PKNCA
+
+The occupancy models need `CAV` over the right window. The paper reports no
+population PK model, so to illustrate how `CAV` is derived, and to check the
+Table 3 exposures, the two-compartment intravenous levetiracetam model
+`BilbaoMeseguer_2021_levetiracetam` is used as an exposure engine. It was
+developed in critically ill adults; here it is run at its typical values with
+a creatinine clearance of 120 mL/min, close to that of healthy adults, for
+each subject's dose (mg/kg x Supplementary Table s1 weight) as a 4-min
+infusion. PKNCA then computes the AUC over each subject's two windows:
+from the start of the infusion to the end of the displacement scan (the
+Table 3 window, about 64 min), and over the block scan, taken to start 102
+min after the infusion (the Table 1 mean; individual times are not reported)
+and to last that subject's Table 3 window (about 116 min).
+
+```{r pk_engine}
+pk_ui <- rxode2::zeroRe(rxode2::rxode(readModelDb("BilbaoMeseguer_2021_levetiracetam")))
+block_start_h <- 102 / 60
+obs_t <- sort(unique(c(seq(0, 4, by = 1 / 60), 4 / 60)))
+pk_ev <- dplyr::bind_rows(lapply(seq_len(nrow(subj)), function(i) {
+  dose <- subj$dose_mgkg[i] * subj$wt[i]
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, evid = 1L, amt = dose, rate = dose / (4 / 60), cmt = "central"),
+    data.frame(id = i, time = obs_t, evid = 0L, amt = 0, rate = 0, cmt = "central")
+  )
+}))
+pk_ev$CRCL <- 120
+# Typical-value solve of 11 subjects: rxode2 warns that the model has no
+# omega, which is intended here.
+pk_sim <- withCallingHandlers(
+  rxode2::rxSolve(pk_ui, pk_ev, returnType = "data.frame", addDosing = FALSE),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+pk_sim$id <- as.integer(pk_sim$id)
+
+# Duplicate the profile into one copy per scan so that each scan is its own
+# PKNCA group with its own interval.
+conc <- dplyr::bind_rows(
+  dplyr::mutate(pk_sim, scan = "displacement"),
+  dplyr::mutate(pk_sim, scan = "block")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, scan, time, Cc)
+doses <- dplyr::bind_rows(
+  data.frame(id = subj$id, scan = "displacement", time = 0, amt = subj$dose_mgkg * subj$wt),
+  data.frame(id = subj$id, scan = "block", time = 0, amt = subj$dose_mgkg * subj$wt)
+)
+intervals <- dplyr::bind_rows(
+  data.frame(
+    id = subj$id, scan = "displacement",
+    start = 0, end = subj$win_disp / 60, aucint.last = TRUE
+  ),
+  data.frame(
+    id = subj$id, scan = "block",
+    start = block_start_h, end = block_start_h + subj$win_block / 60, aucint.last = TRUE
+  )
+)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | scan + id)
+o_dose <- PKNCA::PKNCAdose(doses, amt ~ time | scan + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+# Reference: Table 3 total AUC converted from ug*min/mL to ug*h/mL (= mg*h/L)
+reference <- dplyr::bind_rows(
+  data.frame(scan = "displacement", id = subj$id, aucint.last = subj$auc_disp / 60),
+  data.frame(scan = "block", id = subj$id, aucint.last = subj$auc_block / 60)
+)
+cmp <- ncaComparisonTable(
+  nca, reference,
+  by = c("scan", "id"),
+  units = c(aucint.last = "ug*h/mL")
+)
+knitr::kable(cmp, row.names = FALSE)
+```
+
+```{r pk_engine_summary}
+sim_auc <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD == "aucint.last") |>
+  dplyr::mutate(id = as.integer(id)) |>
+  dplyr::select(scan, id, sim = PPORRES) |>
+  dplyr::left_join(reference, by = c("scan", "id")) |>
+  dplyr::mutate(ratio = sim / aucint.last)
+ratio_tab <- sim_auc |>
+  dplyr::group_by(scan) |>
+  dplyr::summarise(
+    median_ratio = round(median(ratio), 2),
+    min_ratio = round(min(ratio), 2),
+    max_ratio = round(max(ratio), 2),
+    .groups = "drop"
+  )
+ratio_tab |>
+  dplyr::rename(
+    "Scan" = scan,
+    "Median simulated / Table 3 AUC" = median_ratio,
+    "Minimum" = min_ratio,
+    "Maximum" = max_ratio
+  ) |>
+  knitr::kable()
+# Structural gate only: a dose-unit, mg/kg or window error moves the whole
+# distribution by a factor of two or more.
+stopifnot(all(abs(log(tapply(sim_auc$ratio, sim_auc$scan, median))) < log(1.5)))
+```
+
+The typical critically-ill-adult model reproduces the median Table 3 exposure
+of both windows to within about 10%. Single subjects differ by up to about
+1.6-fold, which is expected from a typical-value prediction in another
+population (the paper's own subjects differ in clearance and volume). The
+same engine, with `CAV = AUC / window`, can feed any of the three occupancy
+models; for example, the typical predicted occupancy for a 70 kg adult after
+a 1,500 mg infusion is:
+
+```{r example_dose}
+ex_ev <- data.frame(
+  id = 1L, time = c(0, seq(0, 4, by = 1 / 60)),
+  evid = c(1L, rep(0L, 241)), amt = c(1500, rep(0, 241)),
+  rate = c(1500 / (4 / 60), rep(0, 241)), cmt = "central", CRCL = 120
+)
+ex <- rxode2::rxSolve(pk_ui, ex_ev, returnType = "data.frame", addDosing = FALSE)
+win_avg <- function(t, c, a, b) {
+  k <- t >= a & t <= b
+  tt <- t[k]
+  cc <- c[k]
+  sum(diff(tt) * (head(cc, -1) + tail(cc, -1)) / 2) / (b - a)
+}
+cav_ex <- c(
+  singlestep = win_avg(ex$time, ex$Cc, 0, median(subj$win_disp) / 60),
+  numerical = win_avg(ex$time, ex$Cc, 0, median(subj$win_disp) / 60),
+  lassen = win_avg(ex$time, ex$Cc, block_start_h, block_start_h + median(subj$win_block) / 60)
+)
+ro_ex <- vapply(names(uis), function(k) {
+  rxode2::rxSolve(uis[[k]], ro_ev(cav_ex[[k]]), returnType = "data.frame")$ro
+}, numeric(1))
+data.frame(
+  method = method_label[names(uis)],
+  cav = round(cav_ex, 1),
+  ro = round(ro_ex, 1)
+) |>
+  dplyr::rename(
+    "Method" = method,
+    "CAV over the method's window (ug/mL)" = cav,
+    "Predicted SV2A occupancy (%)" = ro
+  ) |>
+  knitr::kable(row.names = FALSE)
+```
+
+These `r round(min(ro_ex))`-`r round(max(ro_ex))`% occupancies are close to the 78-84% that the paper's
+Discussion quotes for 1,500 mg intravenous levetiracetam measured with the
+Lassen plot in an earlier study.
+
+# Assumptions and deviations
+
+- **Exposure scale.** The paper reports each fit's IC50 both as a total AUC
+  (ug*min/mL) and as a time-averaged concentration (ug/mL); the two differ only
+  by the common window length (checked above). The packaged models use the
+  average-concentration IC50s, which the paper headlines, with exposure column
+  `CAV`. The window is the PET occupancy window after a single intravenous dose,
+  not a dosing interval, and it differs between methods (about 64 min from the
+  infusion for the displacement-model fits, the 116-min block scan starting
+  about 100 min after the infusion for the Lassen fit). The IC50s are therefore
+  not interchangeable, and none is a steady-state value; the paper's
+  Discussion attributes the roughly twofold higher displacement-model IC50 to
+  levetiracetam's slow brain entry.
+- **Unconstrained Emax.** The paper fitted Emax freely, so the Numerical and
+  Lassen Emax values exceed 100% (102.6% and 101%), and the models predict
+  occupancies slightly above 100% at very high exposure. Constraining Emax to
+  100% did not improve the fits (extra-sum-of-squares F test p = 0.806, 0.81
+  and 0.95); the constrained IC50s are not reported, so those fits are not
+  packaged.
+- **No variability.** The paper reports R squared and confidence intervals but
+  no residual error or inter-individual variability. The models are
+  typical-value curves with no error model; `ro` is a derived output.
+- **Displacement tracer-kinetic model not packaged.** The single-scan
+  displacement model (a one-tissue compartment model of [11C]UCB-J in which
+  the specific binding is scaled by 1 minus the time-varying occupancy, with
+  the occupancy following a single step or a smooth rise) is the paper's
+  image-analysis method. Its per-subject, per-region K1, VT and blood-volume
+  estimates are not reported (Table 2 gives only occupancy, VND and the step
+  or rise time), and it describes the tracer rather than the drug, so it is
+  described here but not packaged. The authors' MATLAB code is at
+  <https://github.com/Gjertrud/ISI>.
+- **Exposure engine.** No levetiracetam PK model was fitted in the paper, and
+  no healthy-adult intravenous levetiracetam model is in the library; the
+  exposure check uses `BilbaoMeseguer_2021_levetiracetam` (critically ill
+  adults) at typical values and a creatinine clearance of 120 mL/min, with the
+  Table 1 mean block-scan start of 102 min for every subject. It is a check of
+  the Table 3 exposure scale and of the window definitions, not part of the
+  occupancy models.
+- **Mean age.** Table 1 gives a mean age of 37.5 years; the abstract gives
+  35.5. The model metadata use Table 1.
+- **Errata.** No correction notice for Marstrand-Joergensen 2024 was found
+  (Europe PMC and Crossref, 2026-12-14).

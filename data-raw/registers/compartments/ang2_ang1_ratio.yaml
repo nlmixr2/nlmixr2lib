@@ -1,0 +1,24 @@
+names:
+- ang2_ang1_ratio
+role: 'Dimensionless ratio of the plasma angiotensin II concentration to the plasma
+  angiotensin I concentration, used as a PD output and a measure of in vivo angiotensin-converting-enzyme
+  (ACE) activity: ACE inhibition lowers angiotensin II directly and raises angiotensin
+  I through loss of the angiotensin II feedback on renin, so the ratio falls with
+  ACE-inhibitor exposure. Numerator first; the explicit `_ratio` suffix keeps `ang1`
+  / `ang2` free for future concentration states of the individual peptides.'
+source_aliases:
+- alias: ang2_ang1_ratio
+  note: '`ANG II/ ANG I ratio`, `angiotensin II/angiotensin I ratio` (Steichert 2025
+    Pharmaceutics, Figures 4-6) -- translate to `ang2_ang1_ratio`.'
+  from: header
+example_models:
+- Steichert_2025_enalaprilat_angiotensin_adult.R
+- Steichert_2025_enalaprilat_angiotensin_pediatric.R
+notes: 'Not related to `ang2`, which is angiopoietin-2. Distinct from ex vivo plasma
+  ACE-activity assays (substrate-turnover measurements of serum ACE), which other
+  ACE-inhibitor PD models use and which are not interchangeable with this ratio. The
+  ratio depends on the angiotensin assay: the founding paper used RIA/ELISA in adults
+  and LC-HRMS in children, and replaced angiotensin II values below the LLOQ by LLOQ/2
+  in the paediatric data.'
+gloss: canonical plasma angiotensin II / angiotensin I concentration ratio
+section: Standard clinical PD-output biomarkers

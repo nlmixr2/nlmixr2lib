@@ -1,0 +1,43 @@
+names:
+- FORM_SUSPENSION
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the modelled drug as an extemporaneously-prepared
+  liquid suspension (the solid drug substance -- typically a tablet, but also possibly
+  powder or another solid form -- compounded into a liquid suspension at bedside or
+  in the clinical-pharmacy immediately before administration, rather than dispensed
+  as a formally manufactured suspension product); 0 = subject received the comparator
+  solid oral formulation (typically the same tablet swallowed whole or a sugar-coated
+  tablet). Per-dose-occasion (not per-subject) indicator because a single participant
+  can receive both formulations across study occasions in a crossover bioequivalence
+  design.
+reference_category: '0 (the per-paper solid oral comparator: tablets swallowed whole
+  in Svensson 2018; sugar-coated tablet swallowed whole in Valle 2005). Document the
+  per-model comparator in `covariateData[[FORM_SUSPENSION]]$notes`.'
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- used in `Svensson_2018_bedaquiline.R` (paper''s narrative "whole
+    vs suspended" with the suspended formulation as the 1 level in the analytical
+    control stream).'
+  from: bullet
+- alias: FORM
+  note: '`FORM` (1 = whole tablet, 2 = suspension) -- used in `Janssen_2025_rifapentine.R`
+    and `Janssen_2025_isoniazid.R`; `FORM_SUSPENSION = FORM - 1`.'
+  from: bullet
+example_models:
+- Svensson_2018_bedaquiline.R
+- Valle_2005_exemestane.R
+- Janssen_2025_rifapentine.R
+- Janssen_2025_isoniazid.R
+notes: Specific scope because the per-paper comparator solid-oral form is paper-defined
+  (tablets swallowed whole in Svensson 2018 paediatric-tuberculosis; sugar-coated
+  tablet swallowed whole in Valle 2005 healthy-postmenopausal-women bioequivalence).
+  Both papers contrast *the same drug substance prepared two different ways* (extemporaneous
+  liquid suspension vs swallowed-whole solid) rather than two different manufactured
+  drug products -- distinct from `FORM_TABLET` (Kyhl 2016 / Tikiso 2021 tablet vs
+  liquid solution), `FORM_CAPSULE`, and `FORM_POWDER`. Future extemporaneous-suspension
+  bioequivalence extractions should reuse this canonical and extend the example list,
+  documenting the per-paper comparator solid-oral form.
+gloss: canonical for extemporaneously-prepared liquid suspension formulation indicator
+section: Formulation / assay / study

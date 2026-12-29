@@ -1,0 +1,11 @@
+names:
+- regu500
+role: 'Regular human insulin at 500 U/mL (Humulin R U-500), as an absorption depot
+  feeding `central_hum`: `depot_regu500`, `lka_regu500`.'
+source_aliases:
+- alias: RegU500
+  note: '`RegU500` -- Tham 2017 Supplement Methods.'
+  from: header
+example_models: Tham_2017_insulin.R
+gloss: canonical regular human insulin U-500 formulation suffix
+section: Subcutaneous insulin product suffixes

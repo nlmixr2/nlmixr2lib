@@ -1,0 +1,53 @@
+names:
+- AGE_BASE
+type: continuous
+scope: general
+units: years
+description: The subject's age at the baseline (first or derived-baseline) visit,
+  in years, held constant over the subject's records. Needed when a model's time axis
+  is the subject's current age -- natural-history disease-progression models fitted
+  against age at assessment -- so that a covariate effect of age at entry cannot be
+  confused with the time-varying age that drives the trajectory itself. The `<X>_BASE`
+  suffix marks a time-fixed baseline paired with a time-varying column of the same
+  quantity (here the current age, `AGE` or the model time), as for `WT_BASE` and `CRCL_BASE`.
+source_aliases:
+- alias: BL_VA
+  note: '`BL_VA` / `AFCV` (age at the first clinic visit) -- Ramesh 2025 Supplementary
+    S2 Monolix column and paper wording; used in `Ramesh_2025_adtkd_umod_egfr.R`,
+    `Ramesh_2025_adtkd_muc1_egfr.R`, `Ramesh_2025_adtkd_umod_kf.R` and `Ramesh_2025_adtkd_muc1_kf.R`.'
+  from: bullet
+- alias: BAGE
+  note: '`BAGE` (baseline age; `BAGECAT` = 1 young / 2 old is the derived group) --
+    Kim 2023 Duchenne muscular dystrophy Supplement 2 Monolix data columns; used in
+    `Kim_2023_DMD_6MWD_FFVL.R` and `Kim_2023_DMD_6MWD_FFSOL.R`.'
+  from: bullet
+example_models:
+- Ramesh_2025_adtkd_umod_egfr.R
+- Ramesh_2025_adtkd_muc1_egfr.R
+- Ramesh_2025_adtkd_umod_kf.R
+- Ramesh_2025_adtkd_muc1_kf.R
+- Kim_2023_DMD_6MWD_FFVL.R
+- Kim_2023_DMD_6MWD_FFSOL.R
+- Park_2026_DMD_TMW_FFSOL.R
+- Park_2026_DMD_STS_FFSOL.R
+- Park_2026_DMD_CFS_FFSOL.R
+- Park_2026_DMD_TMW_FFVL.R
+- Park_2026_DMD_STS_FFVL.R
+- Park_2026_DMD_CFS_FFVL.R
+notes: 'Reference: used as a continuous power term `(AGE_BASE / ref)^beta`, or thresholded
+  inside `model()` to a baseline-age group. Reference values observed: 35.2138 years
+  (Ramesh 2025, the observation-weighted mean printed in Supplementary S2 for ADTKD-UMOD
+  and ADTKD-MUC1 alike). Thresholds observed: young if `AGE_BASE < 7` years (Kim 2023
+  Duchenne muscular dystrophy, splitting every baseline-score covariate effect by
+  baseline-age group; the paper does not say which side of the cut-off exactly 7.0
+  years falls on). Use `AGE_BASE`, never `AGE`, when the age at entry acts as a covariate
+  in a model whose time axis is the current age: a user who supplies the time-varying
+  visit age in `AGE` would make the baseline effect drift with time. Distinct from
+  `AGE`, the subject''s age at each record. Group thresholds belong in the model,
+  not in a pre-thresholded indicator column, so the boundary choice is visible in
+  `model()`. Ratified by the maintainers with the Kim 2023 Duchenne muscular dystrophy
+  and Ramesh 2025 ADTKD extractions, both Monolix natural-history models from the
+  same group with model time = age.'
+gloss: canonical for per-subject baseline age (time-fixed, paired with a time-varying
+  age)
+section: Demographics

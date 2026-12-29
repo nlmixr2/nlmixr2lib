@@ -1,0 +1,21 @@
+names:
+- Cu_ultrafiltrate
+role: 'Algebraic output, not an ODE state: the unbound drug concentration in plasma
+  as measured in an in vitro ultrafiltrate of the plasma sample, `Cu_ultrafiltrate
+  <- fu_ultrafiltrate * Cc`. Same units as `Cc`.'
+source_aliases:
+- alias: UF
+  note: '`UF` / `ultrafiltrate` concentrations, `C_u,UF`.'
+  from: header
+- alias: ultrafiltrate
+  note: '`UF` / `ultrafiltrate` concentrations, `C_u,UF`.'
+  from: header
+example_models:
+- Wulkersdorfer_2024_piperacillin.R
+- Wulkersdorfer_2024_tazobactam.R
+notes: Ratified 2026-12-10. A sibling of the unbound `Cu` used when one model fits
+  unbound concentrations from more than one method; with a single method the output
+  is plain `Cu`. Residual errors take the output suffix (`propSd_Cu_ultrafiltrate`,
+  `addSd_Cu_ultrafiltrate`). Pairs with `fu_ultrafiltrate` (parameter-names.md).
+gloss: canonical unbound plasma concentration measured by ultrafiltration
+section: Standard drug-disposition compartments

@@ -1,0 +1,26 @@
+names:
+- CONMED_SELEGILINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is receiving selegiline (a selective, irreversible monoamine
+  oxidase type B inhibitor used as an anti-Parkinson adjunct) as a concomitant medication;
+  0 = not.
+reference_category: 0 (no concomitant selegiline).
+source_aliases:
+- alias: SELG
+  note: '`SELG` -- printed name in Knebel 2012 (individual-parameter equations and
+    Table II row labels, e.g. `*theta10 SELG[selegiline yes]`). Knebel 2012 misspells
+    the drug as "selegine" once in the equation glossary.'
+  from: bullet
+example_models: Knebel_2012_istradefylline_offtime.R
+notes: Specific scope. Member of the `CONMED_<INN>` single-agent family (`CONMED_ATORVASTATIN`,
+  `CONMED_KETOCONAZOLE`, `CONMED_METFORMIN`, `CONMED_QUETIAPINE`, `CONMED_SILDENAFIL`,
+  `CONMED_VENLAFAXINE`,...). Present in only 13 percent of the founding cohort, the
+  least prevalent of that model's four concomitant-medication indicators and correspondingly
+  the least precisely estimated -- the EmaxP bootstrap interval runs from 8.60e-11
+  to 1.72, i.e. essentially uninformative. A future model pooling MAO-B inhibitors
+  as a class (selegiline plus rasagiline plus safinamide) should register a `CONMED_MAOBI`
+  class sibling rather than overload this single-agent name.
+gloss: canonical for concomitant selegiline coadministration indicator
+section: Concomitant / prior medication

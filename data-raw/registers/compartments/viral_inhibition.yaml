@@ -1,0 +1,28 @@
+names:
+- viral_inhibition
+role: 'Percent (nominally 0-100) inhibition of virus infection or replication in an
+  in-vitro cell-culture assay, relative to untreated infected cells, used as the output
+  of static concentration-response models of one antiviral drug or of a drug combination.
+  Algebraic: driven by applied medium concentrations (`CONC_<DRUG>_<UNITS>` covariates),
+  with no ODE state. Assay noise can give slightly negative readings at low effect.'
+source_aliases:
+- alias: E_combo
+  note: '`E_combo`, `percentage of inhibition`, `Res` -- Xu 2024 Equation 1, Figures
+    2-5 and the authors'' notebooks (the equations are in fractions; the figures and
+    data in percent).'
+  from: header
+- alias: Res
+  note: '`E_combo`, `percentage of inhibition`, `Res` -- Xu 2024 Equation 1, Figures
+    2-5 and the authors'' notebooks (the equations are in fractions; the figures and
+    data in percent).'
+  from: header
+example_models: Xu_2024_bepridilUp_sertralineDown.R
+notes: Spelled out per the 2026-10-08 maintainer ruling on output names (cf. `hydroxyapatite_inhibition`).
+  In percent rather than as a fraction because the source data and figures are in
+  percent; a model whose source reports a fraction should scale by 100 so that the
+  output stays comparable. Distinct from `log10_viral_load` and `viral_load`, which
+  are in-vivo or in-vitro virus quantities rather than an effect relative to control,
+  and from `herg_inh`, which is a fractional ion-channel block. Ratified by the maintainers
+  2026-12-10.
+gloss: canonical percent inhibition of in-vitro viral infection PD output
+section: Standard clinical PD-output biomarkers

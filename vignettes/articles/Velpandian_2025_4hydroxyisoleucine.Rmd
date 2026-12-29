@@ -1,0 +1,490 @@
+---
+title: "4-Hydroxyisoleucine (Velpandian 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{4-Hydroxyisoleucine (Velpandian 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Velpandian_2025_4hydroxyisoleucine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.4103/ijp.ijp_736_23>
+  (open access, <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12370230/>)
+
+4-Hydroxyisoleucine (4-HIL) is a non-proteinogenic amino acid from fenugreek
+seed with insulinotropic and insulin-sensitising activity, sold as
+standardised fenugreek seed extract. Velpandian 2025 measured plasma 4-HIL
+in 12 healthy volunteers after one 150 mg tablet and fitted one-, two- and
+three-compartment models in PKsolver 2.0. The two-compartment model fitted
+best; its parameters (Table 2) were then used in ModVizPOP to simulate
+150 mg three times daily, 225 mg twice daily and 450 mg once daily for one
+week in 1000 virtual 60 kg subjects (Figure 2). The simulations are compared
+against a mean in-vitro EC50 of 1.50 ug/mL, the average of nine
+literature values (Table 1). No concentration-effect model was fitted, so
+the EC50 is a reference line only and is not part of the packaged model.
+
+The packaged model is the Table 2 two-compartment model with first-order
+absorption:
+
+* `Cc` -- plasma (central) concentration, ug/mL (Figure 1, Figure 2a/c/e).
+* `Ct` -- peripheral ("tissue") compartment concentration, ug/mL
+  (Figure 2b/d/f).
+
+# Population
+
+Twelve healthy volunteers took part (Table 2): age 29.16 +/- 4.23 years,
+7 men and 5 women (41.66% female), body weight 61.25 +/- 7.79 kg, height
+1.66 +/- 0.08 m and BMI 22.05 +/- 2.00 kg/m^2. Each took one Promilin
+tablet (150 mg 4-HIL in 500 mg fenugreek seed extract) with 250 mL of water
+after an overnight fast and ate 2 h later. Capillary (finger-prick) plasma was
+sampled at baseline and at 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12 and 24 h and
+assayed by HILIC LC-MS/MS. Fasting blood glucose was also measured at
+baseline, 0.5, 1 and 2 h (101.33 +/- 6.31 mg/dL at baseline,
+92.66 +/- 6.0 mg/dL at 2 h). The study was run at the All India Institute of
+Medical Sciences, New Delhi.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: two-compartment, first-order oral absorption | -- | Results, 'Pharmacokinetics of 4-hydroxy isoleucine'; Figure 1d; Table 2 heading |
+| `lcl` (CL/F) | log(8.7) L/h | Table 2, 'CL/F, mg (ug/mL) h' = 8.7 +/- 2.6 |
+| `lvc` (Vc/F) | log(34.6) L | Table 2, 'Vd/F, mg (ug/mL)' = 34.6 +/- 11.5 |
+| `lq` (Q/F) | log(20.3) L/h | Table 2, 'CL2/F, mg (ug/mL) h' = 20.3 +/- 187.9 |
+| `lvp` (Vp/F) | log(105.5) L | Table 2, 'Vd2/F, mg (ug/mL)' = 105.5 +/- 187.9 |
+| `lka` (ka) | fixed(log(1.8)) 1/h | Not printed; back-solved from the Figure 2a/2c/2e central peaks (this article, 'Absorption rate constant') |
+| `propSd` | fixed(0) | Not reported; see 'Assumptions and deviations' |
+| `Cc = central / vc`, `Ct = peripheral1 / vp` | ug/mL | mg / L; Figure 2 axis labels ('Plasma' and 'Peripheral tissue 4-HIL conc.') |
+| Simulation design (150 mg TID, 225 mg BID, 450 mg QD, 1 week) | -- | Methods, 'Pharmacokinetic analysis and dosage simulation studies'; Figure 2 |
+| EC50 reference line | 1.5 ug/mL | Table 1; Results, 'Dosage simulation studies' |
+
+Table 2 gives the parameters with the unit strings 'mg (ug/mL)' and
+'mg (ug/mL) h', i.e. mg divided by ug/mL (= L) and that divided by h
+(= L/h). PKsolver's two-compartment output names the intercompartmental
+clearance 'CL2/F' and the peripheral volume 'V2/F', so CL2/F is read as
+Q/F. The Figure 2 peripheral curves confirm this reading (below).
+
+# Absorption rate constant
+
+Table 2's footnote defines 'Ka=Absorption constant', but the table has no Ka
+row and no value appears in the text or in any figure. Figure 2 was simulated
+from the Table 2 parameters with some ka, so its central-compartment peaks,
+which depend on ka, pin it. The median line of each Figure 2 panel was
+digitised by the maintainers from the published figure (pixel scale
+calibrated on the zero baseline and the 1.5 ug/mL EC50 line; the peak value
+is the top of the line less half its width).
+
+```{r fig2-digitised}
+fig2_dig <- tibble::tribble(
+  ~regimen,       ~output, ~when,   ~digitised,
+  "150 mg q8h",   "Cc",    "dose 1", 2.22,
+  "150 mg q8h",   "Cc",    "day 7",  3.57,
+  "225 mg q12h",  "Cc",    "dose 1", 3.44,
+  "225 mg q12h",  "Cc",    "day 7",  4.76,
+  "450 mg q24h",  "Cc",    "dose 1", 6.78,
+  "450 mg q24h",  "Cc",    "day 7",  7.64,
+  "150 mg q8h",   "Ct",    "dose 1", 0.67,
+  "150 mg q8h",   "Ct",    "day 7",  2.32,
+  "225 mg q12h",  "Ct",    "dose 1", 1.04,
+  "225 mg q12h",  "Ct",    "day 7",  2.50,
+  "450 mg q24h",  "Ct",    "dose 1", 2.12,
+  "450 mg q24h",  "Ct",    "day 7",  3.13
+)
+```
+
+```{r regimens}
+regimens <- tibble::tribble(
+  ~regimen,      ~amt, ~ii, ~ndose,
+  "150 mg q8h",  150,  8,   21,
+  "225 mg q12h", 225,  12,  14,
+  "450 mg q24h", 450,  24,  7
+)
+
+simulate_regimens <- function(model) {
+  out <- lapply(seq_len(nrow(regimens)), function(i) {
+    r <- regimens[i, ]
+    ev <- rxode2::et(amt = r$amt, ii = r$ii, addl = r$ndose - 1,
+                     cmt = "depot") |>
+      rxode2::et(seq(0, 168, by = 0.02), cmt = "central")
+    s <- as.data.frame(rxode2::rxSolve(model, ev))
+    s$regimen <- r$regimen
+    s$ii <- r$ii
+    s
+  })
+  dplyr::bind_rows(out)
+}
+
+peak_table <- function(sim) {
+  sim |>
+    dplyr::group_by(regimen) |>
+    dplyr::summarise(
+      Cc_dose1 = max(Cc[time <= ii[1]]),
+      Cc_day7  = max(Cc[time >= 168 - ii[1]]),
+      Ct_dose1 = max(Ct[time <= ii[1]]),
+      Ct_day7  = max(Ct[time >= 168 - ii[1]]),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_longer(-regimen, names_to = c("output", "when"),
+                        names_sep = "_", values_to = "model") |>
+    dplyr::mutate(when = ifelse(when == "dose1", "dose 1", "day 7"))
+}
+```
+
+With CL/F, Vc/F, Q/F and Vp/F held at Table 2, ka was chosen to minimise
+the squared log-ratio between the simulated and digitised central peaks:
+
+```{r ka-profile}
+cc_dig <- fig2_dig |> dplyr::filter(output == "Cc")
+ka_grid <- seq(1.4, 2.4, by = 0.1)
+ka_sse <- vapply(ka_grid, function(k) {
+  m <- mod |> rxode2::ini(lka = log(k))
+  p <- peak_table(simulate_regimens(m)) |>
+    dplyr::inner_join(cc_dig, by = c("regimen", "output", "when"))
+  stopifnot(nrow(p) == 6L)
+  sum(log(p$model / p$digitised)^2)
+}, numeric(1))
+ka_profile <- data.frame(ka = ka_grid, sse = ka_sse)
+knitr::kable(ka_profile, digits = c(1, 4),
+             caption = "Sum of squared log-ratios of the six central peaks against ka.")
+stopifnot(abs(ka_grid[which.min(ka_sse)] - 1.8) < 1e-9)
+```
+
+Each peak on its own gives ka between 1.68 and 2.02 /h; the joint minimum is
+1.8 /h. The predicted curve of Figure 1d peaks at 2.22 ug/mL, which these
+disposition values reach at ka of about 1.7 /h, so the two figures agree.
+
+# Replicating Figure 2
+
+```{r fig2-sim}
+sim2 <- simulate_regimens(mod)
+cmp2 <- peak_table(sim2) |>
+  dplyr::inner_join(fig2_dig, by = c("regimen", "output", "when")) |>
+  dplyr::mutate(pct_diff = 100 * (model / digitised - 1))
+stopifnot(nrow(cmp2) == 12L)
+cmp2 |>
+  dplyr::rename("Regimen" = regimen, "Output" = output, "Peak" = when,
+                "Model (ug/mL)" = model, "Figure 2 (ug/mL)" = digitised,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 2,
+               caption = "Typical-value peaks against the digitised Figure 2 median lines.")
+```
+
+The central peaks were used to choose ka, so their agreement is by
+construction. The peripheral peaks were not used: their agreement within a
+few percent (within 4%, except the smallest, 0.72 against 0.67 ug/mL, a
+difference of about three pixels) is an independent check that Table 2's CL2/F and Vd2/F are the
+intercompartmental clearance and peripheral volume that ModVizPOP simulated.
+
+Each peak is required to agree within 6% or 0.06 ug/mL, whichever is
+larger; 0.06 ug/mL is two to three pixels on the Figure 2 axes, the
+resolution of the digitisation for the smallest peaks.
+
+```{r fig2-check}
+tol <- pmax(0.06 * cmp2$digitised, 0.06)
+stopifnot(
+  all(abs(cmp2$model - cmp2$digitised)[cmp2$output == "Ct"] <
+        tol[cmp2$output == "Ct"]),
+  all(abs(cmp2$model - cmp2$digitised)[cmp2$output == "Cc"] <
+        tol[cmp2$output == "Cc"])
+)
+```
+
+```{r fig2-plot, fig.width = 7, fig.height = 6}
+sim2 |>
+  dplyr::select(time, regimen, Plasma = Cc, `Peripheral (tissue)` = Ct) |>
+  tidyr::pivot_longer(c(Plasma, `Peripheral (tissue)`),
+                      names_to = "compartment", values_to = "conc") |>
+  ggplot(aes(time, conc)) +
+  geom_line(colour = "firebrick") +
+  geom_hline(yintercept = 1.5, linetype = "dotted", colour = "steelblue") +
+  facet_grid(regimen ~ compartment, scales = "free_y") +
+  labs(x = "Time (h)", y = "4-HIL concentration (ug/mL)",
+       caption = paste("Replicates Figure 2 of Velpandian 2025 (typical value;",
+                       "dotted line = EC50 1.5 ug/mL)."))
+```
+
+The paper's shaded bands come from inter-individual variability set in
+ModVizPOP, whose magnitude is not reported, so only the median lines can be
+replicated.
+
+## Time above the EC50
+
+The paper states that 450 mg once daily kept 4-HIL above the plasma EC50 for
+up to 18 h, while 225 mg twice daily and 150 mg three times daily sustained
+levels above it for 24 h; the Discussion places the twice- and three-times-
+daily steady state at the EC50 in the peripheral (tissue) compartment.
+
+```{r time-above}
+above <- sim2 |>
+  dplyr::filter(time >= 144, time < 168) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    plasma_h = 0.02 * sum(Cc > 1.5),
+    tissue_h = 0.02 * sum(Ct > 1.5),
+    plasma_trough = min(Cc),
+    .groups = "drop"
+  )
+above |>
+  dplyr::rename("Regimen" = regimen,
+                "Plasma above 1.5 ug/mL (h of day 7)" = plasma_h,
+                "Tissue above 1.5 ug/mL (h of day 7)" = tissue_h,
+                "Plasma trough, day 7 (ug/mL)" = plasma_trough) |>
+  knitr::kable(digits = 2)
+above_h <- function(reg, col) {
+  v <- above[[col]][above$regimen == reg]
+  if (length(v) != 1L) stop("no unique row for ", reg)
+  v
+}
+stopifnot(
+  above_h("150 mg q8h", "tissue_h") == 24,
+  above_h("225 mg q12h", "tissue_h") == 24,
+  above_h("150 mg q8h", "plasma_h") < 24,
+  above_h("225 mg q12h", "plasma_h") < 24,
+  abs(above_h("450 mg q24h", "tissue_h") - 18) < 2,
+  above_h("450 mg q24h", "plasma_h") < 15
+)
+```
+
+In the typical-value simulation the peripheral concentration stays above
+1.5 ug/mL all day for 150 mg three times daily and 225 mg twice daily, as the
+paper describes. Plasma does not: the day-7 troughs (about 1.4 and
+1.3 ug/mL) dip below the line, as the median lines of Figure 2a and 2c also
+do. For 450 mg once daily the tissue concentration is above 1.5 ug/mL for
+about 19 h of the day, close to the paper's 18 h, while plasma is above it
+for about 14 h. The paper's "18 h" therefore matches the tissue
+concentration, not plasma.
+
+# Replicating Figure 1d and the noncompartmental results
+
+```{r sd-sim}
+ev_sd <- rxode2::et(amt = 150, cmt = "depot") |>
+  rxode2::et(c(0, seq(0.05, 24, by = 0.05)), cmt = "central")
+sim_sd <- as.data.frame(rxode2::rxSolve(mod, ev_sd))
+sim_sd$id <- 1L
+sim_sd$treatment <- "150 mg single dose"
+```
+
+Figure 1d shows the observed means with a PKsolver predicted curve. The curve
+was digitised by the maintainers:
+
+```{r fig1d, fig.width = 6, fig.height = 4}
+fig1d_dig <- tibble::tribble(
+  ~time, ~conc,
+  0.25, 1.27,
+  0.54, 2.01,
+  0.74, 2.16,
+  1.03, 2.22,
+  1.23, 2.15,
+  1.52, 2.00,
+  2.01, 1.72,
+  2.50, 1.48,
+  2.99, 1.31,
+  3.97, 1.07,
+  4.95, 0.92,
+  5.93, 0.80,
+  8.09, 0.61,
+  10.05, 0.48,
+  12.01, 0.38,
+  13.97, 0.29,
+  15.93, 0.23,
+  17.99, 0.18,
+  20.15, 0.13,
+  22.01, 0.10
+)
+ggplot(sim_sd, aes(time, Cc)) +
+  geom_line(colour = "firebrick") +
+  geom_point(data = fig1d_dig, aes(time, conc), shape = 1) +
+  labs(x = "Time (h)", y = "Plasma 4-HIL (ug/mL)",
+       caption = paste("Line: packaged model (Table 2 + ka 1.8 /h).",
+                       "Points: Figure 1d predicted curve, digitised."))
+```
+
+The packaged model matches the Figure 1d peak but lies above the curve from
+about 3 to 10 h and below it after about 12 h. No ka closes that gap: with the
+Table 2 disposition values the best ka for the whole Figure 1d curve leaves a
+root-mean-square error of about 0.17 ug/mL, with the same pattern. Fitting
+all five parameters to the digitised curve instead reproduces it almost
+exactly (error about 0.007 ug/mL) with ka 1.48 /h, CL/F 10.3 L/h, Vc/F 30.9
+L, Q/F 22.2 L/h and Vp/F 40.2 L. Figure 1d therefore shows a different
+PKsolver fit than the one in Table 2, most likely a fit to the mean profile
+('cumulative' in the caption) rather than the mean of the individual fits.
+That set is not the one the paper simulated with:
+
+```{r fig1d-alternative}
+mod_fig1d <- mod |>
+  rxode2::ini(lka = log(1.475), lcl = log(10.29), lvc = log(30.95),
+              lq = log(22.2), lvp = log(40.2))
+alt <- peak_table(simulate_regimens(mod_fig1d)) |>
+  dplyr::inner_join(fig2_dig, by = c("regimen", "output", "when")) |>
+  dplyr::filter(output == "Ct")
+alt |>
+  dplyr::rename("Regimen" = regimen, "Output" = output, "Peak" = when,
+                "Figure 1d set (ug/mL)" = model,
+                "Figure 2 (ug/mL)" = digitised) |>
+  knitr::kable(digits = 2,
+               caption = "Peripheral peaks under the parameter set fitted to Figure 1d.")
+stopifnot(nrow(alt) == 6L, max(abs(alt$model / alt$digitised - 1)) > 0.5)
+```
+
+Its tissue peaks miss Figure 2 by up to a factor of two, while the Table 2
+set matches them within a few percent (above).
+
+## PKNCA
+
+```{r pknca}
+conc_obj <- PKNCA::PKNCAconc(
+  sim_sd |> dplyr::filter(!is.na(Cc)),
+  Cc ~ time | treatment + id
+)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, treatment = "150 mg single dose", time = 0, amt = 150),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = c(0, 0), end = c(24, Inf),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE), clast.obs = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE), aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                      intervals = intervals))
+nca_df <- as.data.frame(nca$result)
+```
+
+Closed-form gate: with no random effects, AUC0-inf must equal Dose / (CL/F).
+
+```{r closed-form}
+aucinf <- nca_df$PPORRES[nca_df$PPTESTCD == "aucinf.obs"]
+stopifnot(length(aucinf) == 1L, abs(aucinf / (150 / 8.7) - 1) < 0.01)
+```
+
+## Comparison against the published NCA
+
+Table 2 reports the noncompartmental mean +/- SD of the 12 observed profiles;
+Cmin is the 24 h concentration (Tmin = 24 h), compared here with the
+simulated last (24 h) concentration.
+
+```{r nca-compare}
+published <- data.frame(
+  treatment = "150 mg single dose",
+  cmax = 2.3, tmax = 0.9, clast.obs = 0.12, auclast = 14.03
+)
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_df |>
+    dplyr::filter(end == 24, PPTESTCD %in% c("cmax", "tmax", "clast.obs", "auclast")),
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", clast.obs = "ug/mL", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_nca,
+             caption = paste("Typical-value NCA vs. Velpandian 2025 Table 2.",
+                             "* differs by >20%."))
+nca_val <- function(code) {
+  v <- nca_df$PPORRES[nca_df$end == 24 & nca_df$PPTESTCD == code]
+  if (length(v) != 1L) stop("no unique NCA value for ", code)
+  v
+}
+stopifnot(
+  abs(nca_val("cmax") / 2.3 - 1) < 0.1,
+  abs(nca_val("auclast") / 14.03 - 1) < 0.1,
+  nca_val("clast.obs") / 0.12 > 1.5
+)
+```
+
+Cmax, Tmax and AUC0-24 agree with the observed means. The 24 h
+concentration (Table 2 Cmin, Clast above) is overpredicted by about 75%
+(0.21 against 0.12 ug/mL). This is a property of the
+Table 2 parameters, not of the back-solved ka (C24 hardly depends on ka): the
+Table 2 values are means of individual fits, and the mean of Vd2/F
+(105.5 L with an SD of 187.9 L) is dominated by a few subjects with a very
+large peripheral volume, which lengthens the terminal phase of the typical
+profile. The paper's own Figure 1d curve, which comes from a different fit,
+reaches 0.10 ug/mL at 22 h. The values were not adjusted.
+
+# Assumptions and deviations
+
+* **Absorption rate constant (Errata).**
+  *What the source prints:* the Table 2 footnote reads 'Ka=Absorption
+  constant', but Table 2 lists only 'Vd/F, mg (ug/mL)' 34.6 +/- 11.5,
+  'CL/F, mg (ug/mL) h' 8.7 +/- 2.6, 'Vd2/F, mg (ug/mL)' 105.5 +/- 187.9 and
+  'CL2/F, mg (ug/mL) h' 20.3 +/- 187.9; no ka value appears in the text,
+  tables or figure annotations, and the paper has no supplement.
+  *Encoded:* ka = 1.8 /h, back-solved by the maintainers with the four Table
+  2 values held fixed, by least squares on the log of the six digitised
+  central-compartment peaks of Figure 2a, 2c and 2e (section 'Absorption
+  rate constant'). It is wrapped in `fixed()` because it was not estimated
+  from data here. Figure 2 is the paper's own simulation with the Table 2
+  model, so it is the figure that carries the ka the authors used; the Figure
+  1d peak independently gives about 1.7 /h.
+  *Rejected:* (a) the ka of about 1.38 /h that best fits the whole Figure 1d
+  curve with the Table 2 disposition values -- rejected because no ka lets
+  the Table 2 values reproduce that curve (it comes from a different fit,
+  above), and it underpredicts every Figure 2 central peak, by 4 to 11%;
+  (b) adopting the complete five-parameter set fitted to Figure 1d (ka
+  1.48 /h, CL/F 10.3 L/h, Vc/F 30.9 L, Q/F 22.2 L/h, Vp/F 40.2 L) --
+  rejected because it is not the Table 2 model the paper reports and
+  simulates, and its tissue peaks miss Figure 2 by up to a factor of two;
+  (c) not packaging the model -- rejected because the four printed disposition
+  values and the paper's own simulated curves determine ka to within about
+  plus or minus 10%. Only the authors can supply the fitted ka; the
+  maintainers have recorded a query to the corresponding author for it,
+  together with the items below.
+* **Intercompartmental clearance (Errata).** *Printed:* 'CL2/F' 20.3 and
+  'Vd2/F' 105.5. *Encoded:* Q/F = 20.3 L/h and Vp/F = 105.5 L, following
+  PKsolver's naming of the two-compartment outputs. *Rejected:* reading CL2/F
+  as a second elimination pathway, which would give a total CL/F of 29 L/h
+  and an AUC0-inf of 5.2 ug*h/mL for 150 mg, against the observed AUC0-24 of
+  14.03 ug*h/mL; the Figure 2 peripheral peaks also match the Q/F reading
+  within a few percent.
+* **Identical SDs (Errata).** *Printed:* Vd2/F and CL2/F both carry an SD of
+  187.9. One of the two is probably a transcription error; it does not affect
+  the typical-value model, and the corrected SD is part of the author query.
+* **Variability and residual error (Errata).** *Printed:* Table 2 gives the
+  mean +/- SD of the individual PKsolver fits; no population variances, no
+  residual-error model, and no ModVizPOP variability settings (the source of
+  the Figure 2 bands) are reported. *Encoded:* no random effects and
+  `propSd = fixed(0)`, a typical-value model. *Rejected:* converting the Table
+  2 SDs into log-normal variances (about 30% CV on CL/F and 33% on Vc/F) --
+  rejected because they are descriptive spreads of a two-stage individual
+  fit, not estimated population variances, the Vd2/F and CL2/F SDs (187.9,
+  larger than both means) cannot be a log-normal CV, and the settings actually
+  used for Figure 2 are unknown. The ModVizPOP settings are part of the author
+  query.
+* **Two predicted curves.** The Figure 1d predicted curve and the Table 2
+  parameters come from different PKsolver fits (section 'Replicating Figure
+  1d'). The packaged model follows Table 2 because the paper states that the
+  Table 2 parameters were used for the simulations and Figure 2 confirms it.
+* **Inconsistent reported Cmax and Tmax.** The Abstract gives Cmax
+  2.42 +/- 0.61 ug/mL at 0.5 h, the Results text 2.30 +/- 0.40 ug/mL at
+  30 min, and Table 2 2.3 +/- 0.4 ug/mL with Tmax 0.9 +/- 0.3 h. The
+  comparison above uses Table 2.
+* **Bioavailability.** All parameters are apparent (divided by F). The
+  Discussion estimates F at 0.9-1 from amino-acid absorption, but F is not a
+  model parameter, so none is included.
+* **Body weight.** The simulations used 60 kg subjects, but no parameter
+  depends on weight, so weight is documented and not used.
+* **Glucose response.** Fasting glucose was measured at four times after the
+  dose but no model was fitted to it, and the EC50 is an average of in-vitro
+  values used as a target line; neither is part of the packaged model.
+* **Digitisation.** Figure 2 and Figure 1d were read from the published JPEG
+  (750 x 707 and 750 x 503 pixels). One pixel is about 0.02-0.06 ug/mL on the
+  Figure 2 axes and about 0.015 ug/mL on Figure 1d.
+* **Literature check.** No erratum or corrigendum was found in PubMed,
+  Europe PMC or Crossref as of 2026-12-24.

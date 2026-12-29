@@ -1,0 +1,27 @@
+names:
+- URINE_HYDRATION_RATIO
+type: continuous
+scope: general
+units: (ratio)
+description: 'Daily urine output volume divided by the daily intravenous hydration
+  volume over the same day, dimensionless. The hydration volume counts the scheduled
+  hydration infusion only (saline with sodium bicarbonate in the founding example);
+  drug-dilution volumes and oral water intake are excluded. A value above 1 means
+  the subject passes more urine than the infused hydration fluid. Time-varying: both
+  volumes are charted per day during a course of hyperhydration (high-dose methotrexate
+  and similar renally cleared, nephrotoxic regimens), so supply the day''s value on
+  each record.'
+example_models: Isono_2021_methotrexate.R
+notes: 'Reference: used with power scaling on the uncentred ratio, `URINE_HYDRATION_RATIO^exponent`
+  (reference 1, urine output equal to the infused volume). Isono 2021: `CL = 4.90
+  * (CRCL / 94.5)^0.456 * URINE_HYDRATION_RATIO^0.458`. Spelled out rather than the
+  paper''s `UV/HV`, in the registered `<A>_<B>_RATIO` style (`ALB_GLOB_RATIO`, `CD4CD8_RATIO`).
+  **Distinct from** `URINE_VOL_24H` (daily urine volume alone, mL/24h), `FLUID_IN_24H`
+  (total daily intake over all routes), `HYDRATION_RATE_BSA` (infused hydration rate
+  per BSA, mL/m^2/h) and `URINE_FLOW` (instantaneous urine flow, mL/h): each of those
+  is one side of this ratio. A model that uses the ratio cannot be driven by those
+  columns without the derivation `URINE_VOL_24H / <daily hydration volume>`, and the
+  hydration volume here excludes oral intake.'
+gloss: canonical for the ratio of daily urine volume to daily intravenous hydration
+  volume
+section: Renal / hepatic function

@@ -1,0 +1,9 @@
+names:
+- lkoa
+type: paper-named-param
+role: Log-transformed hemodialyzer mass transfer-area coefficient.
+example_models:
+- Huppe_2023_fosfomycin.R
+- Liesenfeld_2013_dabigatran.R
+gloss: canonical log-transformed hemodialyzer mass transfer-area coefficient
+section: Paper-named mechanistic parameters

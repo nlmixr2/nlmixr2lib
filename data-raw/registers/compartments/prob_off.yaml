@@ -1,0 +1,23 @@
+names:
+- prob_off
+- prob_on_nodyskinesia
+- prob_on_dyskinesia_nontroublesome
+- prob_on_dyskinesia_troublesome
+role: 'Probabilities (0..1) of the four levels of an investigator''s rating of a Parkinson''s
+  disease patient''s motor state: `prob_off` = OFF (medication not providing benefit;
+  a sleeping patient is rated OFF), `prob_on_nodyskinesia` = ON without dyskinesia,
+  `prob_on_dyskinesia_nontroublesome` = ON with dyskinesia that does not interfere
+  with function, `prob_on_dyskinesia_troublesome` = ON with dyskinesia that interferes
+  with function or causes meaningful discomfort. Each is the probability of that level
+  exactly. Output by a proportional-odds model in which the effect-site levodopa concentration
+  raises every cumulative logit of a higher rating, so OFF becomes less likely and
+  dyskinesia more likely with exposure.'
+example_models: Mao_2013_levodopa_dyskinesia.R
+notes: Distinct from `prob_dyskinesia`, an adverse-event probability with no time
+  course and no ON/OFF dimension. The four levels follow the Hauser-diary vocabulary
+  (OFF, ON without dyskinesia, ON with non-troublesome dyskinesia, ON with troublesome
+  dyskinesia), so the same names fit a model of diary states; a model that pools the
+  two dyskinesia levels needs its own name. Time-varying.
+gloss: canonical Parkinson's disease investigator ON/OFF-and-dyskinesia rating category
+  probability outputs
+section: Survival / dropout cumulative-hazard compartments

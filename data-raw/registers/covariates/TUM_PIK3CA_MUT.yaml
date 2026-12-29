@@ -1,0 +1,22 @@
+names:
+- TUM_PIK3CA_MUT
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of tumour-cell PIK3CA (phosphatidylinositol-4,5-bisphosphate
+  3-kinase catalytic subunit alpha) mutational status as assessed in the source paper.
+  1 = PIK3CA-mutant tumour; 0 = PIK3CA wild-type. Time-fixed per subject. PIK3CA mutations
+  increase PI3K kinase activity, strengthening the PI3K/AKT survival (death-inhibition)
+  signal.
+reference_category: 0 (PIK3CA wild-type).
+source_aliases:
+- alias: isPIK3CAmutated
+  note: '`isPIK3CAmutated` -- L''Hostis 2023 deposited `EgfrPathway.ant` clonal-driver
+    flag.'
+  from: bullet
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: Member of the `TUM_<GENE>_MUT` somatic-tumour-genotype family. Distinct from
+  the `SNP_<GENE>_RS<rsid>` germline family.
+gloss: canonical for tumour PIK3CA mutation indicator
+section: Oncology

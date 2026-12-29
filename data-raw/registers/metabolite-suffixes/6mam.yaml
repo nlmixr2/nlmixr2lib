@@ -1,0 +1,12 @@
+names:
+- 6mam
+role: 6-monoacetylmorphine, the active intermediate metabolite formed by deacetylation
+  of diamorphine (heroin) and itself deacetylated to morphine. It is the obligate
+  middle species of the diamorphine hydrolysis chain, so it appears only in models
+  that carry diamorphine as the parent; morphine, the downstream product, uses the
+  already-registered `morphine` suffix in the same models. The leading digit follows
+  the existing digit-initial suffixes (`3oh`, `7dm`, `5fu`, `25d3`) and is matched
+  by `endsWith(name, "_6mam")` rather than parsed as an R identifier, so it is well-formed.
+example_models: Cai_2025_diamorphine.R
+gloss: canonical 6-monoacetylmorphine suffix
+section: Metabolite / sibling-drug / payload suffixes

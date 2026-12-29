@@ -1,0 +1,19 @@
+names:
+- delta_pic_t
+- delta_t1
+- delta_t2
+- n_t
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  delta_pic_t: intracellular destruction rate constant of the pre-integration complex
+    in T cells.
+  delta_t1: death rate constant of early infected T cells.
+  delta_t2: death rate constant of productively infected T cells.
+  n_t: rate of infectious virion release per productively infected T cell.
+example_models:
+- Duwal_2019_efavirenz.R
+- Kim_2024_islatravir.R
+- Kim_2026_lenacapavir.R
+gloss: canonical parameters shared by the Duwal 2019 and Kim 2024 and Kim 2026 models
+section: Parameters shared within one model lineage

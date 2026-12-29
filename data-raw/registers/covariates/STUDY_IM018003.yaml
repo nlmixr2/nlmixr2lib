@@ -1,0 +1,22 @@
+names:
+- STUDY_IM018003
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from Study IM018003, the multiple-ascending dose study of
+  BMS-986166 (0.25, 0.75 or 1.5 mg once daily for 28 days); 0 = Study IM018001, the
+  single-ascending dose study (0.75, 2 or 5 mg). Subject-level (time-fixed).
+reference_category: 0 (Study IM018001).
+source_aliases:
+- alias: MAD
+  note: '`MAD` / `SAD` subscripts on F1 and F2 in Bihorel 2021 Table 1 (`F1 MAD`,
+    `F2 MAD,LOW`, ...) -- `STUDY_IM018003 = 1` for the MAD rows.'
+  from: bullet
+example_models: Bihorel_2021_BMS986166.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Bihorel 2021 Discussion
+  warns that the F1 difference may compensate for time-dependent PK changes after
+  repeated dosing rather than reflect a true bioavailability difference, which is
+  why the model keys it on the study and not on a single- vs multiple-dose regimen
+  flag.
+gloss: canonical for the IM018003 BMS-986166 multiple-ascending dose study indicator
+section: Formulation / assay / study

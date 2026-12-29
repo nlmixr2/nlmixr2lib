@@ -1,0 +1,12 @@
+names:
+- diab
+- nodiab
+type_qualifier: diabetes
+role: Subgroup of a parameter estimated separately in patients with (`diab`, `DIS_DIAB`
+  = 1) and without (`nodiab`, `DIS_DIAB` = 0) diabetes mellitus.
+example_models: Park_2021_acute_ischemic_stroke_mrs.R
+notes: '`diab` is the lower-cased remainder of the selecting indicator `DIS_DIAB`,
+  and `nodiab` its complement. Only the diabetes split is ratified; another comorbidity
+  used as a stratifier needs its own ruling rather than reading `DIS_<X>` as a family.'
+gloss: diabetes stratum levels
+section: Stratum-suffixed parameters

@@ -1,0 +1,29 @@
+names:
+- before
+- after
+type_qualifier: intervention period
+role: Subgroup of a parameter, its random effect or a residual error estimated separately
+  within the same subjects before and after an intervention (a co-medication started,
+  a supplementation given, surgery, an extracorporeal device connected). The intervention
+  is named in each parameter's `label()` and by the time-varying indicator that switches
+  between the periods (`CONMED_ALBUMIN` = 0 / 1), not by the level.
+source_aliases:
+- alias: before
+  note: '`pre-<x>` / `<x>` (`CL pre-alb` / `CL alb`), `before` / `after`, `baseline
+    period` / `treatment period`.'
+  from: header
+- alias: after
+  note: '`pre-<x>` / `<x>` (`CL pre-alb` / `CL alb`), `before` / `after`, `baseline
+    period` / `treatment period`.'
+  from: header
+example_models:
+- Wulkersdorfer_2024_piperacillin.R
+- Wulkersdorfer_2024_tazobactam.R
+notes: Ratified 2026-12-10. Spelled out because `pre` already means "precursor" in
+  shipped names (`lmtt_pre` in `Boak_2014_linezolid.R`, `lfini_pre` in `Rognas_2025_bitopertin.R`)
+  and `prealbumin` is a protein (transthyretin). Not for a continuous change over
+  time (`lcl_time_*`) or a clearance step at an estimated breakpoint (`ltclchange`
+  / `lcl_late`), and not for the complement of a covariate effect, where the bare
+  name plus `e_<cov>_<param>` applies.
+gloss: intervention-period stratum levels
+section: Stratum-suffixed parameters

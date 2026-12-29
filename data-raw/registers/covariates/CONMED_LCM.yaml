@@ -1,0 +1,28 @@
+names:
+- CONMED_LCM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is on lacosamide (LCM) at the observation, 0 = not on lacosamide.
+  In an active-controlled monotherapy trial (SP0993) the indicator identifies the
+  LCM arm (the CBZ-CR arm gets 0). In adjunctive-treatment cohorts the same canonical
+  would flag concomitant lacosamide use. Time-varying is permitted when a study spans
+  on / off transitions; time-fixed in monotherapy parallel-group trials.
+reference_category: 0 (not on lacosamide; in monotherapy head-to-head trials this
+  is the comparator arm, e.g., carbamazepine controlled-release in Lindauer 2017 SP0993).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` -- used in `Lindauer_2017_lacosamide_dropout.R` and `Lindauer_2017_lacosamide_seizure.R`
+    (Lindauer 2017 SP0993 encoding: TYPE = 1 for the lacosamide arm, 0 for the CBZ-CR
+    arm; same value semantics as the canonical CONMED_LCM column).'
+  from: bullet
+example_models:
+- Lindauer_2017_lacosamide_dropout.R
+- Lindauer_2017_lacosamide_seizure.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Follows the `CONMED_*` concomitant-medication
+  pattern (`CONMED_CBZ`, `CONMED_EFV`, `CONMED_AZA`, etc.). Semantically the indicator
+  captures "is the subject taking lacosamide at this record"; in a monotherapy parallel-group
+  trial that equates to arm membership, and in adjunctive or cross-over designs it
+  captures the on / off status.
+gloss: canonical for lacosamide (monotherapy or coadministration) indicator
+section: Concomitant / prior medication

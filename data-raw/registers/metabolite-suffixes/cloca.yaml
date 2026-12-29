@@ -1,0 +1,67 @@
+names:
+- cloca
+role: Clopidogrel carboxylic acid (CLO-CA), the pharmacologically inactive hydrolysis
+  product formed from clopidogrel by carboxylesterase-1 (CES1). It is the major circulating
+  clopidogrel species -- roughly 85-90% of the absorbed dose is routed to it, and
+  plasma concentrations are about 2000-fold higher than those of the parent, so it
+  is assayed in ug/mL where clopidogrel is assayed in ng/mL. Distinct from `h4`, the
+  active thiol metabolite of the same parent drug, which sits on the competing CYP-mediated
+  oxidation branch; a joint model can carry both suffixes.
+source_aliases:
+- alias: carbo
+  note: '`CLO-CA`, `SR 26334` (the Sanofi development code for the carboxylic acid
+    metabolite), `carbo` (Jung 2024''s abbreviation, used in `fmcarbo` / `sigma_carbo`),
+    `m2` (Jung 2024 Table 2 parameter subscripts `V_m2`, `V_p2`, `CL_m2`, `Q_m2`,
+    a positional index rather than an analyte name).'
+  from: header
+- alias: fmcarbo
+  note: '`CLO-CA`, `SR 26334` (the Sanofi development code for the carboxylic acid
+    metabolite), `carbo` (Jung 2024''s abbreviation, used in `fmcarbo` / `sigma_carbo`),
+    `m2` (Jung 2024 Table 2 parameter subscripts `V_m2`, `V_p2`, `CL_m2`, `Q_m2`,
+    a positional index rather than an analyte name).'
+  from: header
+- alias: sigma_carbo
+  note: '`CLO-CA`, `SR 26334` (the Sanofi development code for the carboxylic acid
+    metabolite), `carbo` (Jung 2024''s abbreviation, used in `fmcarbo` / `sigma_carbo`),
+    `m2` (Jung 2024 Table 2 parameter subscripts `V_m2`, `V_p2`, `CL_m2`, `Q_m2`,
+    a positional index rather than an analyte name).'
+  from: header
+- alias: m2
+  note: '`CLO-CA`, `SR 26334` (the Sanofi development code for the carboxylic acid
+    metabolite), `carbo` (Jung 2024''s abbreviation, used in `fmcarbo` / `sigma_carbo`),
+    `m2` (Jung 2024 Table 2 parameter subscripts `V_m2`, `V_p2`, `CL_m2`, `Q_m2`,
+    a positional index rather than an analyte name).'
+  from: header
+- alias: V_m2
+  note: '`CLO-CA`, `SR 26334` (the Sanofi development code for the carboxylic acid
+    metabolite), `carbo` (Jung 2024''s abbreviation, used in `fmcarbo` / `sigma_carbo`),
+    `m2` (Jung 2024 Table 2 parameter subscripts `V_m2`, `V_p2`, `CL_m2`, `Q_m2`,
+    a positional index rather than an analyte name).'
+  from: header
+- alias: V_p2
+  note: '`CLO-CA`, `SR 26334` (the Sanofi development code for the carboxylic acid
+    metabolite), `carbo` (Jung 2024''s abbreviation, used in `fmcarbo` / `sigma_carbo`),
+    `m2` (Jung 2024 Table 2 parameter subscripts `V_m2`, `V_p2`, `CL_m2`, `Q_m2`,
+    a positional index rather than an analyte name).'
+  from: header
+- alias: CL_m2
+  note: '`CLO-CA`, `SR 26334` (the Sanofi development code for the carboxylic acid
+    metabolite), `carbo` (Jung 2024''s abbreviation, used in `fmcarbo` / `sigma_carbo`),
+    `m2` (Jung 2024 Table 2 parameter subscripts `V_m2`, `V_p2`, `CL_m2`, `Q_m2`,
+    a positional index rather than an analyte name).'
+  from: header
+- alias: Q_m2
+  note: '`CLO-CA`, `SR 26334` (the Sanofi development code for the carboxylic acid
+    metabolite), `carbo` (Jung 2024''s abbreviation, used in `fmcarbo` / `sigma_carbo`),
+    `m2` (Jung 2024 Table 2 parameter subscripts `V_m2`, `V_p2`, `CL_m2`, `Q_m2`,
+    a positional index rather than an analyte name).'
+  from: header
+example_models:
+- Pejcic_2024_clopidogrel.R
+- Jung_2024_clopidogrel.R
+notes: The generic `acid` suffix is unavailable for this analyte -- it is already
+  the canonical simvastatin acid suffix -- and a bare carboxylate abbreviation is
+  a poor canonical anyway (the `oc` -> `oselcarb` rename records exactly that collision
+  pressure), so the drug-prefixed `cloca` form is used.
+gloss: canonical clopidogrel carboxylic acid suffix
+section: Miscellaneous metabolite suffixes

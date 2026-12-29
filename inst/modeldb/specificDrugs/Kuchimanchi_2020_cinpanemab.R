@@ -72,7 +72,7 @@ Kuchimanchi_2020_cinpanemab <- function() {
     lvc <- log(2.43); label("Central volume V1 for a 70 kg subject (L)")                                    # Table 1: tvV1 2.43 L (RSE 2.9%)
     lq <- log(0.0183); label("Intercompartmental clearance Q (L/h)")                                        # Table 1: tvQ 0.0183 L/h (RSE 6.3%)
     lvp <- log(2.21); label("Peripheral volume V2 (L)")                                                     # Table 1: tvV2 2.21 L (RSE 3.0%)
-    lvcsf <- fixed(log(0.175)); label("CSF compartment volume V3 (L)")                                      # Table 1: tvV3 0.175 L, no SE; Methods: 'V3 was fixed to 0.175 L'; final.ctl '0.175 FIX'
+    lv_csf <- fixed(log(0.175)); label("CSF compartment volume V3 (L)")                                      # Table 1: tvV3 0.175 L, no SE; Methods: 'V3 was fixed to 0.175 L'; final.ctl '0.175 FIX'
     lk_central_csf <- log(7.38e-7); label("Rate constant central to CSF, paper's K13 (1/h)")                # Table 1: tvK13 7.38E-07 1/h (RSE 10.2%)
     lk_csf_central <- log(0.00732); label("Rate constant CSF to central, paper's K31 (1/h)")                # Table 1: tvK31 0.00732 1/h (RSE 8.4%)
 
@@ -102,7 +102,7 @@ Kuchimanchi_2020_cinpanemab <- function() {
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
     k_central_csf <- exp(lk_central_csf + etalk_central_csf)
     k_csf_central <- exp(lk_csf_central)
 
@@ -118,7 +118,7 @@ Kuchimanchi_2020_cinpanemab <- function() {
     # Dose in mg and volumes in L give mg/L = ug/mL (the source data were in
     # ng/mL via S1 = V1/1000, S3 = V3/1000).
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)

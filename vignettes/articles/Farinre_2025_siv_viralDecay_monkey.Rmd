@@ -1,0 +1,528 @@
+---
+title: "SIV viral decay on ART with SIV Env RhmAbs and N-803 in infant macaques (Farinre 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SIV viral decay on ART with SIV Env RhmAbs and N-803 in infant macaques (Farinre 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Farinre_2025_siv_viralDecay_monkey"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Farinre_2025_siv_viralDecay_monkey"))$description`
+* Article: [PLoS Pathog 2025;21(1):e1012863](https://doi.org/10.1371/journal.ppat.1012863)
+* Published Monolix model code: <https://github.com/annehebert/ViralDecayFits>
+
+# Population
+
+Farinre et al. (2025) enrolled 21 four-week-old Indian-origin infant rhesus
+macaques (*Macaca mulatta*, Mamu-B\*08- and B\*17-negative) at the Emory
+National Primate Research Center (ENPRC). Infants were orally challenged
+weekly with two consecutive doses of 10^5 TCID50 SIVmac251 until confirmed
+viremic (1-4 weekly challenges; age at infection 4-8 weeks, median 4 weeks,
+with 15 of 19 modeled infants infected at 4 weeks; S1 Table). Combination
+antiretroviral therapy (ART: once-daily subcutaneous tenofovir disoproxil
+fumarate 5.1 mg/kg + emtricitabine 40 mg/kg + dolutegravir 2.5 mg/kg) was
+initiated 7-17 days post-infection across three treatment arms (n = 7
+enrolled per arm):
+
+1. **ART only** (Group 1, n = 7; 5 males, 2 females).
+2. **ART + SIV RhmAbs** (Group 2, n = 7; 3 males, 4 females): ART plus a
+   single subcutaneous dose of a four-antibody SIV Envelope-specific rhesus
+   IgG1 monoclonal antibody cocktail (ITS09.01-LS, ITS102.01-LS, ITS103.01-LS,
+   and ITS113.01-LS; 20 mg/kg each, 80 mg/kg total) on the day of ART
+   initiation.
+3. **ART + SIV RhmAbs + N-803** (Group 3, n = 7 enrolled, n = 5 modeled;
+   3 males, 2 females): ART + SIV RhmAbs plus a single subcutaneous dose of
+   the IL-15 superagonist N-803 (nogapendekin alfa inbakicept; 0.1 mg/kg) on
+   the day of ART initiation. Two infants in Group 3 (ROq22 and RBr22)
+   developed severe adverse events within 1-3 days requiring euthanasia
+   (S2 Table) and were excluded from the longitudinal viral decay modeling.
+
+Across the 19 modeled infant macaques (42.1% female; 5/19 Mamu-A\*01-positive),
+pre-ART peak plasma viral load ranged from 1.83 x 10^4 to 6.25 x 10^8 SIV RNA
+copies/mL (S1 Table). Longitudinal plasma SIV RNA was measured by quantitative
+PCR (limit of detection 60 copies/mL, i.e. 1.778 log10 copies/mL) from ART
+initiation through day 336 (48 weeks; 468 total observations in the Monolix
+dataset) and analyzed jointly in Monolix 2023R1 (SAEM).
+
+The same demographic metadata are available programmatically via
+`readModelDb("Farinre_2025_siv_viralDecay_monkey")()$population`.
+
+# Source trace
+
+## Structural and covariate equations
+
+Assuming ART completely blocks new target-cell infection and that virus is
+released by short-lived and long-lived productively infected cell
+subpopulations before dying, plasma viral load $V(t)$ follows a biphasic
+exponential decay (Farinre 2025 Methods, Equation 1):
+
+$$
+V(t) = V_0 \left( (1 - A) e^{-b_1 t} + A e^{-b_2 t} \right)
+$$
+
+where $V_0$ is the pre-treatment viral load (copies/mL), $A$ is the fraction
+of infected cells in the long-lived state (unitless), $b_1$ is the
+first-phase decay rate constant (1/day), and $b_2$ is the second-phase decay
+rate constant (1/day). To constrain parameter scales, the model is
+parameterized on the $\log_{10}$ scale with $v_0 = \log_{10}(V_0)$ and
+$a = \log_{10}(A)$ (`exp_decay_model.txt`):
+
+$$
+\log_{10} V(t) = v_0 + \log_{10}\!\left( (1 - 10^a) e^{-b_1 t} + 10^a e^{-b_2 t} \right)
+$$
+
+Individual parameters follow an additive mixed-effects structure (Farinre
+2025 Methods, Equation 2, and `PAVE_biphasic_decay_final.mlxtran`):
+
+$$
+p_j = p_{\text{pop}} + \beta_{\text{RhmAbs}, p}\, i_{\text{RhmAbs}, j} + \beta_{\text{N803}, p}\, i_{\text{N803}, j} + \varepsilon_{p, j}, \quad \varepsilon_{p, j} \sim \mathcal{N}(0, \sigma_p^2)
+$$
+
+Random effects were retained on $v_0$, $a$, and $b_1$ ($\Delta\text{BIC} > 2$)
+and dropped on $b_2$ ($\Delta\text{BIC} < 2$). Stepwise covariate modeling
+(forward $p < 0.05$, backward $p < 0.01$) identified significant treatment
+effects of SIV RhmAbs on $b_1$ ($p < 0.001$) and of N-803 on both $b_1$
+($p < 0.001$) and $b_2$ ($p = 0.001$). Residual error is constant (additive)
+on $\log_{10}$ plasma viral load.
+
+## Dimensional analysis
+
+Because the model is algebraic (no ODE states), dimensional consistency
+reduces to checking every exponent and additive term:
+
+| Term / expression | Units | Verification |
+|-------------------|-------|--------------|
+| `b1_i * time`, `b2_i * time` | `(1/day) * day = unitless` | Valid argument to `exp()` |
+| `10^log10a_i` (`frac_long`) | `unitless` | Fraction in `(0, 1)`; `1 - frac_long` is unitless |
+| `log10((1 - frac_long) * exp(-b1_i * time) + frac_long * exp(-b2_i * time))` | `unitless` | Log10 of dimensionless decay factor |
+| `log10v0_i + log10(...)` | `log10 copies/mL` | Matches `units$concentration` and `addSd` |
+| `e_conmed_sivrhmabs_b1 * CONMED_SIVRHMABS` | `(1/day) * binary = 1/day` | Matches `b1` |
+| `e_conmed_nogapendekin_b1 * CONMED_NOGAPENDEKIN` | `(1/day) * binary = 1/day` | Matches `b1` |
+| `e_conmed_nogapendekin_b2 * CONMED_NOGAPENDEKIN` | `(1/day) * binary = 1/day` | Matches `b2` |
+
+## Parameter source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/therapeuticArea/Farinre_2025_siv_viralDecay_monkey.R`. Fixed
+effects come from Table 2 of Farinre et al. (2025) (the lowest-log-likelihood
+fit across 100 SAEM multi-starts run via `batch_runs.R`). Because Table 2
+does not tabulate variance components, the three normal IIV standard
+deviations and the constant residual error SD come from the authors'
+published Monolix output (`PAVE_biphasic_decay_final/populationParameters.txt`
+at <https://github.com/annehebert/ViralDecayFits>, cited in Methods). Both
+sets of estimates are shown below for auditability.
+
+| Parameter / equation | Packaged value | GitHub single-run Monolix value (RSE) | Source location |
+|----------------------|----------------|---------------------------------------|-----------------|
+| `log10v0` (`log10(V0)`) | 6.9 log10 copies/mL | 6.9175 (3.27%) | Table 2 [6.5, 7.3] |
+| `log10a` (`log10(A)`) | -4.4 (unitless) | -4.4575 (6.19%) | Table 2 [-5.0, -3.9] |
+| `b1` (ART only) | 0.72 /day | 0.7204 (8.77%) | Table 2 [0.68, 0.77] |
+| `e_conmed_sivrhmabs_b1` | +0.65 /day | +0.6703 (17.4%) | Table 2 [0.59, 0.71], p < 0.001 |
+| `e_conmed_nogapendekin_b1` | -0.79 /day | -0.7959 (15.4%) | Table 2 [-0.85, -0.74], p < 0.001 |
+| `b2` (ART only) | 0.064 /day | 0.0616 (12.5%) | Table 2 [0.046, 0.082] |
+| `e_conmed_nogapendekin_b2` | -0.031 /day | -0.0285 (29.5%) | Table 2 [-0.050, -0.012], p = 0.001 |
+| `etalog10v0` (variance) | `0.823106^2` = 0.6775 | `omega_x0` = 0.8231 (19.9%) | GitHub `populationParameters.txt` |
+| `etalog10a` (variance) | `0.768404^2` = 0.5904 | `omega_a` = 0.7684 (28.6%) | GitHub `populationParameters.txt` |
+| `etab1` (variance) | `0.059973^2` = 0.00360 | `omega_b1` = 0.0600 (73.7%) | GitHub `populationParameters.txt` |
+| IIV on `b2` | none | none (`no-variability`) | Methods ($\Delta\text{BIC} < 2$); `.mlxtran` |
+| `addSd` (constant error SD) | 0.642860 log10 copies/mL | `a_` = 0.6429 (8.57%) | GitHub `populationParameters.txt` |
+| Biphasic decay Eq. 1 | n/a | `exp_decay_model.txt` | Methods Eq. 1 (time converted to days) |
+| Parameter model Eq. 2 | n/a | `PAVE_biphasic_decay_final.mlxtran` | Methods Eq. 2 |
+
+# Virtual cohort and simulation
+
+We build two event tables on a daily grid from day 0 to day 210 (0 to 30
+weeks after ART initiation, matching the Figure 3 x-axis):
+
+1. A deterministic 3-arm typical-value table (`id = 1..3`) for exact
+   reproduction of Figure 3B and closed-form verification.
+2. A 3-arm stochastic virtual cohort with 200 virtual infant macaques per arm
+   (600 subjects total, disjoint IDs) to generate 5th/50th/95th percentile
+   envelopes reflecting the full IIV and residual error structure.
+
+```{r cohort-and-sim}
+set.seed(20250110)
+
+mod <- readModelDb("Farinre_2025_siv_viralDecay_monkey")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Observation grid: 0 to 30 weeks (0 to 210 days), fine early grid for phase 1
+times_days <- sort(unique(c(seq(0, 28, by = 0.5), seq(28, 210, by = 3.5))))
+
+arm_specs <- tibble::tribble(
+  ~arm,                       ~CONMED_SIVRHMABS, ~CONMED_NOGAPENDEKIN,
+  "ART only",                 0L,                0L,
+  "ART + SIV RhmAbs",         1L,                0L,
+  "ART + SIV RhmAbs + N-803", 1L,                1L
+)
+
+# 1. Typical-value simulation (1 typical subject per arm)
+ev_typ <- arm_specs |>
+  dplyr::mutate(id = seq_len(dplyr::n())) |>
+  tidyr::crossing(time = times_days) |>
+  dplyr::mutate(amt = 0, evid = 0L) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(ev_typ[, c("id", "time", "evid")]))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("arm", "CONMED_SIVRHMABS", "CONMED_NOGAPENDEKIN")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    weeks = time / 7,
+    arm = factor(arm, levels = arm_specs$arm)
+  )
+
+# 2. Stochastic VPC simulation (n = 200 per arm, disjoint subject IDs)
+make_cohort <- function(n, arm_label, rhmabs, n803, id_offset = 0L) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    arm = arm_label,
+    CONMED_SIVRHMABS = rhmabs,
+    CONMED_NOGAPENDEKIN = n803
+  ) |>
+    tidyr::crossing(time = seq(0, 210, by = 3.5)) |>
+    dplyr::mutate(amt = 0, evid = 0L) |>
+    dplyr::arrange(id, time)
+}
+
+n_per_arm <- 200L
+ev_vpc <- dplyr::bind_rows(
+  make_cohort(n_per_arm, "ART only",                 0L, 0L, id_offset = 0L),
+  make_cohort(n_per_arm, "ART + SIV RhmAbs",         1L, 0L, id_offset = 200L),
+  make_cohort(n_per_arm, "ART + SIV RhmAbs + N-803", 1L, 1L, id_offset = 400L)
+)
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("arm")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    weeks = time / 7,
+    arm = factor(arm, levels = arm_specs$arm)
+  )
+
+stopifnot(all(is.finite(sim_typ$log10_viral_load)))
+stopifnot(all(is.finite(sim_vpc$log10_viral_load)))
+```
+
+# Replicate published figures
+
+## Figure 3B: simulated group mean viral load decay trajectories
+
+Figure 3B of Farinre et al. (2025) displays the population-mean biphasic
+viral decay trajectories across the three treatment groups from ART
+initiation (week 0) to week 30, with a horizontal dashed line at the assay
+limit of detection (60 copies/mL, $\log_{10}(60) \approx 1.78$). Because
+SIV RhmAbs accelerate first-phase decay (`b1 = 1.37 /day` vs `0.72 /day`)
+without affecting second-phase decay (`b2 = 0.064 /day`), the ART + SIV
+RhmAbs trajectory drops more steeply in the first two weeks and then merges
+with the ART-only curve. Adding N-803 slows both phases (`b1 = 0.58 /day`,
+`b2 = 0.033 /day`), shifting the trajectory above ART only throughout the
+30-week window.
+
+```{r figure-3b, fig.cap = "Replicates Figure 3B of Farinre et al. (2025): simulated population-mean plasma SIV RNA decay trajectories by treatment group from week 0 to week 30 after ART initiation. Dashed horizontal line marks the assay limit of detection (60 copies/mL)."}
+lloq_log10 <- log10(60)
+
+ggplot(sim_typ, aes(x = weeks, y = log10_viral_load, colour = arm, linetype = arm)) +
+  geom_hline(yintercept = lloq_log10, linetype = "dashed", colour = "grey45") +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(
+    "ART only"                 = "black",
+    "ART + SIV RhmAbs"         = "#FF00CC",
+    "ART + SIV RhmAbs + N-803" = "#1B7878"
+  )) +
+  scale_linetype_manual(values = c(
+    "ART only"                 = "solid",
+    "ART + SIV RhmAbs"         = "dashed",
+    "ART + SIV RhmAbs + N-803" = "solid"
+  )) +
+  scale_x_continuous(breaks = seq(0, 30, by = 10), limits = c(0, 30)) +
+  scale_y_continuous(
+    breaks = seq(-4, 8, by = 2),
+    labels = function(x) paste0("10^", x),
+    limits = c(-4, 8)
+  ) +
+  labs(
+    x = "Time after treatment initiation (weeks)",
+    y = "Plasma SIV RNA (copies/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 3B: simulated viral load decay trajectories by treatment group",
+    caption = "Replicates Figure 3B of Farinre et al. (2025). Dashed grey line: LLOQ (60 copies/mL)."
+  ) +
+  theme_classic() +
+  theme(legend.position = c(0.68, 0.85))
+```
+
+## Stochastic VPC across treatment arms (complementing Figure 3A)
+
+Using the normal random-effect SDs (`omega_x0 = 0.823`, `omega_a = 0.768`,
+`omega_b1 = 0.0600`) and additive residual SD (`a_ = 0.643` log10 copies/mL)
+from the authors' published Monolix run, we plot the 5th/50th/95th
+percentiles of simulated `log10_viral_load` (population prediction + IIV)
+and `sim` (including residual error) across 200 virtual infant macaques per
+arm.
+
+```{r figure-3a-vpc, fig.cap = "Stochastic visual predictive check (n = 200 virtual infant macaques per arm) showing median and 5th-95th percentile envelopes of individual viral decay trajectories alongside the deterministic population-mean curve."}
+vpc_summary <- sim_vpc |>
+  dplyr::group_by(arm, weeks) |>
+  dplyr::summarise(
+    Q05 = quantile(log10_viral_load, 0.05, na.rm = TRUE),
+    Q50 = quantile(log10_viral_load, 0.50, na.rm = TRUE),
+    Q95 = quantile(log10_viral_load, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = weeks)) +
+  geom_hline(yintercept = lloq_log10, linetype = "dashed", colour = "grey45") +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95, fill = arm), alpha = 0.25) +
+  geom_line(aes(y = Q50, colour = arm), linewidth = 0.8) +
+  geom_line(
+    data = sim_typ,
+    aes(x = weeks, y = log10_viral_load),
+    colour = "black",
+    linetype = "dotted",
+    linewidth = 0.6
+  ) +
+  facet_wrap(~arm) +
+  scale_colour_manual(values = c(
+    "ART only"                 = "grey20",
+    "ART + SIV RhmAbs"         = "#FF00CC",
+    "ART + SIV RhmAbs + N-803" = "#1B7878"
+  )) +
+  scale_fill_manual(values = c(
+    "ART only"                 = "grey50",
+    "ART + SIV RhmAbs"         = "#FF00CC",
+    "ART + SIV RhmAbs + N-803" = "#1B7878"
+  )) +
+  scale_x_continuous(breaks = seq(0, 30, by = 10)) +
+  scale_y_continuous(breaks = seq(-4, 8, by = 2), limits = c(-5, 9)) +
+  labs(
+    x = "Time after treatment initiation (weeks)",
+    y = "log10 plasma SIV RNA (copies/mL)",
+    title = "Stochastic 5th/50th/95th percentile viral decay envelopes (n = 200/arm)",
+    caption = "Solid line and shaded band: simulated median and 90% PI (IIV only). Dotted black line: typical value. Dashed grey line: LLOQ (60 copies/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# Quantitative verification
+
+## Closed-form algebra check
+
+Because the model is algebraic (no dosing events and no drug PK compartments),
+PKNCA non-compartmental analysis does not apply. Instead, we verify that
+`rxode2::rxSolve(zeroRe(mod))` reproduces closed-form Equation 1 to machine
+precision across all three treatment arms and canonical follow-up times.
+
+```{r closed-form-check}
+closed_form_eq1 <- function(t_day, rhmabs, n803) {
+  v0 <- 6.9
+  a <- -4.4
+  b1 <- 0.72 + 0.65 * rhmabs - 0.79 * n803
+  b2 <- 0.064 - 0.031 * n803
+  v0 + log10((1 - 10^a) * exp(-b1 * t_day) + 10^a * exp(-b2 * t_day))
+}
+
+chk_days <- c(0, 7, 14, 21, 28, 70, 140, 210)
+chk <- sim_typ |>
+  dplyr::filter(time %in% chk_days) |>
+  dplyr::mutate(
+    expected = closed_form_eq1(time, CONMED_SIVRHMABS, CONMED_NOGAPENDEKIN),
+    abs_err = abs(log10_viral_load - expected)
+  )
+
+stopifnot(nrow(chk) == length(chk_days) * nrow(arm_specs))
+stopifnot(max(chk$abs_err) < 1e-12)
+
+chk |>
+  dplyr::select(arm, time, weeks, log10_viral_load, expected, abs_err) |>
+  dplyr::rename(
+    "Treatment group" = arm,
+    "Time (days)" = time,
+    "Time (weeks)" = weeks,
+    "Model log10 VL" = log10_viral_load,
+    "Closed-form Eq. 1" = expected,
+    "Abs. error" = abs_err
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 1, 4, 4, 2),
+    caption = "Verification of rxode2 typical-value predictions against closed-form Equation 1 (maximum absolute error < 1e-12)."
+  )
+```
+
+## Comparison against Table 2 decay rates and half-lives
+
+Table 2 of Farinre et al. (2025) reports group-level first-phase (`b1`) and
+second-phase (`b2`) decay rates and corresponding productively infected cell
+half-lives (`T1/2 = ln(2) / b`) for each treatment arm. We extract the
+packaged model's per-arm rates directly from `sim_typ` and compare them
+against Table 2.
+
+```{r table2-comparison}
+pub_tab2 <- tibble::tribble(
+  ~arm,                       ~b1_pub, ~t12_1_pub, ~b2_pub, ~t12_2_pub,
+  "ART only",                 0.72,    0.96,       0.064,   11,
+  "ART + SIV RhmAbs",         1.37,    0.51,       0.064,   11,
+  "ART + SIV RhmAbs + N-803", 0.58,    1.2,        0.032,   21
+)
+
+mod_rates <- sim_typ |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    b1_mod = dplyr::first(b1_i),
+    b2_mod = dplyr::first(b2_i),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    t12_1_mod = log(2) / b1_mod,
+    t12_2_mod = log(2) / b2_mod
+  ) |>
+  dplyr::left_join(pub_tab2, by = "arm")
+
+# Deterministic checks against Table 2 reported rates and half-lives
+stopifnot(nrow(mod_rates) == 3L)
+stopifnot(all(abs(mod_rates$b1_mod - mod_rates$b1_pub) < 1e-12))
+stopifnot(all(abs(mod_rates$t12_1_mod - mod_rates$t12_1_pub) / mod_rates$t12_1_pub < 0.02))
+stopifnot(all(abs(mod_rates$t12_2_mod - mod_rates$t12_2_pub) / mod_rates$t12_2_pub < 0.02))
+
+mod_rates |>
+  dplyr::select(arm, b1_pub, b1_mod, t12_1_pub, t12_1_mod, b2_pub, b2_mod, t12_2_pub, t12_2_mod) |>
+  dplyr::rename(
+    "Treatment group" = arm,
+    "Table 2 b1 (/d)" = b1_pub,
+    "Model b1 (/d)" = b1_mod,
+    "Table 2 T1/2,1 (d)" = t12_1_pub,
+    "Model T1/2,1 (d)" = t12_1_mod,
+    "Table 2 b2 (/d)" = b2_pub,
+    "Model b2 (/d)" = b2_mod,
+    "Table 2 T1/2,2 (d)" = t12_2_pub,
+    "Model T1/2,2 (d)" = t12_2_mod
+  ) |>
+  knitr::kable(
+    digits = c(0, 2, 2, 2, 2, 3, 3, 0, 1),
+    caption = "Comparison of packaged model decay rates and infected-cell half-lives against Table 2 of Farinre et al. (2025)."
+  )
+```
+
+Every first-phase decay rate matches Table 2 identically (`0.72`, `1.37`, and
+`0.58 /day`), and every first- and second-phase half-life agrees with Table 2
+within 2%. For Group 3 (`ART + SIV RhmAbs + N-803`), summing the rounded
+Table 2 estimates `0.064 + (-0.031)` gives `0.033 /day` (`T1/2 = 21.0 days`),
+whereas Table 2 displays `0.032 /day` (`T1/2 = 21 days`) from unrounded
+intermediate SAEM values; the half-life matches identically to two
+significant figures.
+
+We also check the stochastic VPC ordering across arms at week 1 (day 7,
+during first-phase decay) and week 20 (day 140, well into second-phase
+decay). Because these shifts are large relative to the Monte Carlo standard
+error across 200 subjects per arm (typical-value differences of 1.84 log10
+at week 1 and 1.88 log10 at week 20 versus SE ~ 0.06 log10), the ordering
+holds reliably across random seeds and solver thread counts:
+
+```{r vpc-ordering-check}
+vpc_wk1 <- sim_vpc |>
+  dplyr::filter(time == 7) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(med = median(log10_viral_load), .groups = "drop")
+
+vpc_wk20 <- sim_vpc |>
+  dplyr::filter(time == 140) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(med = median(log10_viral_load), .groups = "drop")
+
+# Week 1: RhmAbs accelerates phase-1 decay (< ART only); N-803 slows it (> ART only)
+stopifnot(
+  vpc_wk1$med[vpc_wk1$arm == "ART + SIV RhmAbs"] <
+    vpc_wk1$med[vpc_wk1$arm == "ART only"] - 1.0
+)
+# Week 20: N-803 slows phase-2 decay (> ART only by ~1.88 log10)
+stopifnot(
+  vpc_wk20$med[vpc_wk20$arm == "ART + SIV RhmAbs + N-803"] >
+    vpc_wk20$med[vpc_wk20$arm == "ART only"] + 1.0
+)
+```
+
+# Assumptions and deviations
+
+* **Erratum check.** No published erratum or corrigendum was identified for
+  Farinre et al. (2025) (`doi:10.1371/journal.ppat.1012863`) via CrossRef or
+  EuropePMC as of 2026-12-18.
+* **Parameter sourcing across Table 2 and the authors' Monolix repository.**
+  The paper's Table 2 tabulates only the seven fixed effects (selected as the
+  lowest-log-likelihood realization across 100 SAEM multi-starts in
+  `batch_runs.R`) and omits the random-effect standard deviations and
+  residual error SD. The packaged model therefore takes the seven fixed
+  effects verbatim from Table 2 (so typical-value trajectories and half-lives
+  match Table 2 and Figure 3B) and takes the three normal random-effect SDs
+  (`omega_x0 = 0.823106`, `omega_a = 0.768404`, `omega_b1 = 0.059973`) and
+  constant residual error SD (`a_ = 0.642860`) from the authors' saved
+  Monolix project (`PAVE_biphasic_decay_final/populationParameters.txt` at
+  <https://github.com/annehebert/ViralDecayFits>, cited in Methods). In that
+  single-run Monolix output, the fixed effects are within 0.1%-8% of Table 2
+  (`6.918`, `-4.458`, `0.720`, `+0.670`, `-0.796`, `0.0616`, `-0.0285`).
+* **Rounding of Group 3 second-phase decay rate.** Table 2 prints baseline
+  `b2 = 0.064 /day` and N-803 shift `-0.031 /day` (sum `0.033 /day`,
+  `T1/2 = 21.0 days`) alongside the Group 3 summary `0.032 /day`
+  (`T1/2 = 21 days`). The 0.001 /day difference is rounding of unrounded
+  intermediate SAEM values; the packaged model uses the published baseline
+  and treatment-effect estimates directly.
+* **Time unit conversion from weeks to days.** In the authors' Monolix
+  structural file (`exp_decay_model.txt`), the dataset time column is in
+  weeks and the equation multiplies `t * 7` inside `exp(-b1 * t * 7)` so that
+  `b1` and `b2` remain in `1/day`. The packaged model declares
+  `units$time = "day"` and writes `exp(-b1_i * time)` directly without a
+  hidden factor of 7; Figure 3B is plotted against `time / 7` (weeks).
+* **Additive normal IIV and positivity.** Following Equation 2 and
+  `PAVE_biphasic_decay_final.mlxtran`, random effects on `log10v0`, `log10a`,
+  and `b1` are additive normal (`distribution=normal` in Monolix) and `b2`
+  carries no random effect ($\Delta\text{BIC} < 2$). The threshold where
+  `10^log10a_i >= 1` (`log10a_i >= 0`) lies +5.7 SD above the typical value
+  `-4.4`, and `b1_i <= 0` lies at least 9.7 SD below the Group 3 mean
+  `0.58 /day`, so both `1 - frac_long` and `b1_i` remain strictly positive in
+  practical simulations.
+* **Left censoring at LLOQ = 60 copies/mL.** In Monolix, observations below
+  the assay sensitivity of 60 copies/mL were fit as left-censored (censoring
+  tag `1.77085 = log10(59)` in `.mlxtran`). `rxSolve()` outputs uncensored
+  predicted `log10_viral_load` trajectories matching Figure 3B; users
+  comparing simulated observations (`sim`) against assay data should apply
+  left censoring at `log10(60) = 1.778`.
+* **Treatment-arm combinations.** In the source study N-803 was only evaluated
+  on top of ART + SIV RhmAbs (`CONMED_SIVRHMABS = 1`,
+  `CONMED_NOGAPENDEKIN = 1`), never with ART alone (`CONMED_SIVRHMABS = 0`,
+  `CONMED_NOGAPENDEKIN = 1`). Under the additive covariate model, setting
+  `CONMED_NOGAPENDEKIN = 1` with `CONMED_SIVRHMABS = 0` would produce a
+  negative `b1 = 0.72 - 0.79 = -0.07 /day`, which is an unstudied
+  extrapolation outside the trial's three arms.
+* **Animal counts and minor ID spelling discrepancy.** Twenty-one infant
+  macaques were enrolled, but two animals in Group 3 (ROq22 and RBr22) were
+  euthanized 1-3 days post-treatment due to severe adverse events (S2 Table)
+  and excluded from the viral decay fit (`n = 19` modeled). One Group 3
+  animal is spelled `RLp22` in S1 Table and S2 Table but `RLq22` in Figure
+  3A, S4 Source Data, and the Monolix output files.
+* **No PKNCA validation.** This is a viral-dynamics model with no dosing
+  events or drug concentration compartments, so PKNCA is not applicable.
+  Table 1 of Farinre et al. (2025) reports median Cmax and T1/2 for the four
+  SIV RhmAbs derived via GraphPad Prism two-phase nonlinear regression, not
+  from a compartmental PK model.

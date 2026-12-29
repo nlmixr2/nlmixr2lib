@@ -73,7 +73,7 @@ str(rxode2::rxode(readModelDb("Tessier_2016_drugS"))$population)
 | `ld50_ffo` (D50FRAC) | 18.6 units | Table 1 |
 | `lfdepot` (F at or below 20 units) | 1, fixed | Table 1 footnote |
 | `limax_fdepot` (ImaxF) | 0.8 | Table 1 |
-| `ld50_fdepot` (D50F) | 41.7 units | Table 1 |
+| `lfdepot_dose50` (D50F) | 41.7 units | Table 1 |
 | `etalfdepot` | 0.329^2 | Table 1 'omega (%)' 32.9 on F; Data S1 `omF` |
 | `etald1` | 0.316^2 | Table 1 31.6; Data S1 `omTk0` |
 | `etaltlag` | 0.351^2 | Table 1 35.1; Data S1 `omLagTk0` |

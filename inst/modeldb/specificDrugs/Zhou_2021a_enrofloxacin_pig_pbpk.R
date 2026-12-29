@@ -78,7 +78,7 @@ Zhou_2021a_enrofloxacin_pig_pbpk <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 55,
+      default_value = 55,
       notes = paste(
         "Every tissue volume and blood flow is a fixed fraction of body",
         "weight and the urinary clearance is per kg, which alone would make",
@@ -136,7 +136,7 @@ Zhou_2021a_enrofloxacin_pig_pbpk <- function() {
     label("Gastric emptying rate constant Kst, stomach to small-intestinal contents (1/h)") # Table S2 (Kst model value 2.0; Lin 2016 value 1.0); code `Kst = 2`
     lka <- fixed(log(0.55))
     label("Intestinal absorption rate constant Ka, small-intestinal contents to liver (1/h)") # Table S2 (Ka 0.55); code `Ka = 0.55`. The published intestinal predictions need Ka near 0.25; see vignette Errata
-    lkfec <- fixed(log(0.01))
+    lkfeces <- fixed(log(0.01))
     label("Faecal elimination rate constant Kfeces for unabsorbed drug (1/h)") # Table S2 (Kfeces 0.01); code `Kfeces = 0.01`
 
     # ---------------------------------------------------------------
@@ -209,7 +209,7 @@ Zhou_2021a_enrofloxacin_pig_pbpk <- function() {
     # =================================================================
     kst <- exp(lkst)
     ka <- exp(lka)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
     kp_liver <- exp(lkp_liver)
     kp_kidney <- exp(lkp_kidney)
     kp_muscle <- exp(lkp_muscle)
@@ -272,7 +272,7 @@ Zhou_2021a_enrofloxacin_pig_pbpk <- function() {
     # Fluxes (mg/h)
     # =================================================================
     r_absorb <- ka * depot # code `RAO = Ka*AI`
-    r_feces <- kfec * depot # code `Rfeces = Kfeces*AI`
+    r_feces <- kfeces * depot # code `Rfeces = Kfeces*AI`
     r_met <- kmet * a_liver # code `Rmet = Km*CL*VL`
     r_renal <- cl_renal * cv_kidney # code `Rurine = Kurine*CVK`
 

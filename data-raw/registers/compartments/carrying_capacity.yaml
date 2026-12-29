@@ -1,0 +1,6 @@
+names:
+- carrying_capacity
+role: Gompertz / generalised-logistic ceiling `K` used alongside `tumor_size` in saturable-growth
+  TGI variants.
+gloss: canonical TGI saturable growth ceiling
+section: Tumor growth inhibition (TGI) states

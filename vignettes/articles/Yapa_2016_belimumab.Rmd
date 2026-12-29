@@ -1,0 +1,458 @@
+---
+title: "Belimumab subcutaneous (Yapa 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Belimumab subcutaneous (Yapa 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("Yapa_2016_belimumab")
+mod_meta <- rxode2::rxode(mod)
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article: <https://doi.org/10.1177/0961203316642309> (open access, CC BY-NC 3.0)
+
+Yapa 2016 pooled two phase 1 studies of belimumab in healthy adults (US and
+Japanese) and fit a linear two-compartment population PK model with first-order
+subcutaneous (SC) absorption and an absorption lag time. Covariates were tested
+with a full-model approach (eight candidates: sex plus the seven covariates
+that were significant in the earlier IV SLE model of Struemper 2013) followed
+by backward elimination. The **reduced**
+model, which keeps baseline body weight (fixed allometric exponents), baseline
+BMI on both volumes and baseline albumin on clearance, was the model the authors
+used for every simulation in the paper (Figure 2, Table 3, Figure 3). That
+reduced model is the one packaged here; the full-model estimates are recorded in
+the source trace below for reference.
+
+# Population
+
+134 healthy adults (Table 1): 118 US subjects from BEL114488 / HGS1006-C1105
+(NCT01583530; about 1:1 male:female; mean body weight 76.0 kg) and 16 Japanese
+male subjects from BEL116119 (NCT01516450; mean body weight 66.1 kg). Doses were
+single SC 200 or 240 mg, four weekly SC 200 or 240 mg doses, or single 1-h IV
+infusions of 200 or 240 mg. Serum belimumab was measured with a validated
+electrochemiluminescence assay. Age, BMI and albumin distributions are not
+tabulated in the paper.
+
+The same metadata is available programmatically via `mod_meta$population`.
+
+# Source trace
+
+All reduced-model values are from the "Reduced Model Estimate" column of
+Supplementary Table 1S. Clearances and volumes are reported in mL/day and mL and
+are divided by 1000 in the model file.
+
+| Quantity | Reduced model (packaged) | Full model (Table 2 / Table 1S) | Source location |
+|----------|--------------------------|----------------------------------|-----------------|
+| `lcl` (CL) | log(0.209 L/day) | 208 mL/day | Supp. Table 1S THETA(1) |
+| `lvc` (Vc) | log(3.030 L) | 2950 mL | Supp. Table 1S THETA(2) |
+| `lq` (Q) | log(0.618 L/day) | 616 mL/day | Supp. Table 1S THETA(3) |
+| `lvp` (Vp) | log(2.370 L) | 2300 mL | Supp. Table 1S THETA(4) |
+| `lka` (ka) | log(0.31 1/day) | 0.312 1/day | Supp. Table 1S THETA(5); Table 2 |
+| `lfdepot` (F1) | log(0.764) | 0.761 | Supp. Table 1S THETA(6); Table 2 |
+| `ltlag` (LAG) | log(0.177 day) | 0.177 day | Supp. Table 1S THETA(7); Table 2 |
+| `e_wt_cl`, `e_wt_q` | fixed(0.75) | 0.75 FIX | Supp. Table 1S; Supplementary Methods |
+| `e_wt_vc`, `e_wt_vp` | fixed(1.00) | 1.00 FIX | Supp. Table 1S THETA(9); Supplementary Methods |
+| `e_alb_cl` | -1.09 | -1.14 | Supp. Table 1S THETA(12), (BALB/42) |
+| `e_bmi_vc` (Vc and Vp) | -0.447 | -0.437 | Supp. Table 1S THETA(16), (BBMI/25.6) |
+| CRCL on CL | not retained | -0.0444, (BCRC/91.7) | Supp. Table 1S THETA(11) |
+| IgG on CL | not retained | 0.178, (BIGG/11.4) | Supp. Table 1S THETA(13) |
+| Sex on Vc and Vp | not retained | 1 + 0.0483 x SEX | Supp. Table 1S THETA(10) |
+| Haemoglobin on Vc | not retained | -0.526, (BHGB/140) | Supp. Table 1S THETA(14) |
+| WBC on Vc | not retained | -0.195, (BWBC/6.2) | Supp. Table 1S THETA(15) |
+| `etalcl`, `etalvc` block | c(0.0995, 0.0836, 0.187) | c(0.0977, 0.0825, 0.176) | Supp. Table 1S OMEGA(1,1), (2,1), (2,2) |
+| `etalvp`, `etalq` block | c(0.105, 0.0596, 1.05) | c(0.0992, 0.0543, 1.05) | Supp. Table 1S OMEGA(3,3), (4,3), (4,4) |
+| `etalka` | 0.196 | 0.207 | Supp. Table 1S OMEGA(5,5) |
+| `propSd` | 0.1446 (= sqrt(0.0209)) | sqrt(0.021) | Supp. Table 1S SIGMA(1) (variance) |
+| `addSd` | 0.5367 ug/mL (= sqrt(0.288)) | sqrt(0.285) | Supp. Table 1S SIGMA(2) (variance) |
+| Two-compartment structure, ADVAN4 TRANS4, exponential IIV | | | Supplementary Methods; Results |
+| `Cc = central / vc` with dose in mg and volume in L (ug/mL) | | | Units of Table 2 and Table 3 |
+
+# Typical-value replication of Figure 2 and Table 3
+
+Figure 2 and Table 3 use the population parameters of the reduced SC model for
+a "typical SLE patient". The steady-state average concentration printed in
+Table 3 (104 ug/mL) equals `F x Dose / (CL x tau)` = 0.764 x 200 / (0.209 x 7)
+= 104.4 ug/mL exactly at the reference covariates (70 kg, albumin 42 g/L), so
+the typical patient here carries the reference covariate values (70 kg,
+BMI 25.6 kg/m^2, albumin 42 g/L).
+
+```{r typical-sim}
+mod_typ <- rxode2::zeroRe(mod)
+
+ref_cov <- data.frame(id = 1L, WT = 70, BMI = 25.6, ALB = 42)
+
+n_wk <- 30
+dose_sc <- data.frame(
+  id = 1L, time = 7 * (seq_len(n_wk) - 1), amt = 200, cmt = "depot", evid = 1L
+)
+obs_typ <- data.frame(
+  id = 1L, time = sort(unique(c(seq(0, 7 * n_wk, by = 0.05), 21, 28))),
+  amt = 0, cmt = "central", evid = 0L
+)
+ev_typ <- dplyr::bind_rows(dose_sc, obs_typ) |>
+  dplyr::left_join(ref_cov, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame"))
+```
+
+```{r figure2, fig.cap = "Replicates the SC 200 mg weekly curve of Figure 2 of Yapa 2016 (typical patient). The dashed line is the published steady-state trough of IV 10 mg/kg every four weeks (56 ug/mL, Table 3); the IV curve itself comes from the separate Struemper 2013 IV model and is not reproduced."}
+ggplot(sim_typ, aes(time / 7, Cc)) +
+  geom_line(colour = "darkgreen") +
+  geom_hline(yintercept = 56, linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 26, by = 2), limits = c(0, 26)) +
+  labs(x = "Time (weeks)", y = "Serum belimumab (ug/mL)") +
+  theme_bw()
+```
+
+The paper states that SC concentrations start exceeding the IV steady-state
+trough (56 ug/mL) after four weeks of SC dosing. The typical solve is below
+56 ug/mL at the week-3 trough and above it at the week-4 trough:
+
+```{r figure2-check}
+trough_wk3 <- sim_typ$Cc[sim_typ$time == 21]
+trough_wk4 <- sim_typ$Cc[sim_typ$time == 28]
+c(week3 = trough_wk3, week4 = trough_wk4)
+stopifnot(trough_wk3 < 56, trough_wk4 > 56)
+```
+
+# PKNCA validation
+
+## Steady state (Table 3) and first dose (Results)
+
+The last full dosing interval of the 30-week simulation is used for the
+steady-state NCA. The first-dose interval gives the first-dose Tmax, which the
+paper reports as 5.1 days (steady-state Tmax 2.6 days). PKNCA reports Tmax
+relative to the start of each interval, that is, as time after the dose.
+
+```{r pknca-typical}
+tau <- 7
+start_ss <- 7 * (n_wk - 1)
+end_ss <- start_ss + tau
+
+conc_typ <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "SC 200 mg weekly") |>
+  dplyr::select(id, time, Cc, treatment)
+dose_typ <- dose_sc |>
+  dplyr::mutate(treatment = "SC 200 mg weekly") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_typ <- PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "day"
+)
+dose_obj_typ <- PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, doseu = "mg")
+
+intervals_typ <- data.frame(
+  start = c(0, start_ss),
+  end = c(tau, end_ss),
+  cmax = TRUE, tmax = TRUE, cmin = c(FALSE, TRUE), cav = c(FALSE, TRUE)
+)
+res_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_typ, dose_obj_typ,
+  intervals = intervals_typ,
+  options = list(auc.method = "linear")
+))
+
+nca_typ <- as.data.frame(res_typ$result) |>
+  dplyr::mutate(interval = ifelse(start == 0, "first dose", "steady state"))
+
+sim_ss <- nca_typ |>
+  dplyr::filter(interval == "steady state") |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+ref_ss <- data.frame(
+  treatment = "SC 200 mg weekly", cmin = 97, cmax = 108, cav = 104, tmax = 2.6
+)
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_ss, reference = ref_ss, by = "treatment",
+  units = c(cmin = "ug/mL", cmax = "ug/mL", cav = "ug/mL", tmax = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_ss,
+  caption = "Steady-state typical-value exposure vs. Table 3 (Cmin, Cmax, Cavg) and the Results text (Tmax, days after the dose)."
+)
+
+tmax_first <- nca_typ$PPORRES[nca_typ$interval == "first dose" & nca_typ$PPTESTCD == "tmax"]
+tmax_first
+```
+
+```{r pknca-typical-check}
+ss_vals <- setNames(sim_ss$PPORRES, sim_ss$PPTESTCD)
+stopifnot(
+  abs(ss_vals[["cmin"]] / 97 - 1) < 0.02,
+  abs(ss_vals[["cmax"]] / 108 - 1) < 0.02,
+  abs(ss_vals[["cav"]] / 104 - 1) < 0.02,
+  abs(ss_vals[["tmax"]] - 2.6) < 0.1,
+  abs(tmax_first - 5.1) < 0.1
+)
+```
+
+The typical-value solve reproduces Table 3 and both Tmax values to within the
+rounding of the printed numbers.
+
+## Terminal half-life
+
+The paper reports a terminal half-life of 18.7 days. That value comes from the
+full model (Table 2 parameters); the closed-form terminal half-life of the
+two-compartment disposition is computed below for both parameter sets.
+
+```{r half-life}
+thalf_2cmt <- function(cl, vc, q, vp) {
+  k <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  a <- k + k12 + k21
+  beta <- (a - sqrt(a^2 - 4 * k * k21)) / 2
+  log(2) / beta
+}
+thalf <- c(
+  full = thalf_2cmt(0.208, 2.950, 0.616, 2.300),
+  reduced = thalf_2cmt(0.209, 3.030, 0.618, 2.370)
+)
+thalf
+stopifnot(abs(thalf[["full"]] - 18.7) < 0.05)
+```
+
+The full-model parameters give 18.7 days exactly, and the full-model Vss
+(2950 + 2300 mL = 5250 mL) matches Table 2. The packaged reduced model has a
+slightly longer half-life (`r round(thalf[["reduced"]], 1)` days) because its
+volumes are slightly larger.
+
+## Single-dose NCA by phase 1 cohort
+
+```{r phase1-cohort}
+set.seed(2016)
+rxode2::rxSetSeed(2016)
+n_per_arm <- 100
+
+arms <- data.frame(
+  arm = c(
+    "US SC 200 mg SD", "US SC 240 mg SD", "US IV 240 mg SD",
+    "US SC 200 mg QW x4", "JP SC 200 mg SD", "JP IV 200 mg SD"
+  ),
+  route = c("SC", "SC", "IV", "SC", "SC", "IV"),
+  amt = c(200, 240, 240, 200, 200, 200),
+  ndose = c(1, 1, 1, 4, 1, 1),
+  wt_mean = c(76.0, 76.0, 76.0, 76.0, 66.1, 66.1)
+)
+
+make_arm <- function(i, arms, n) {
+  a <- arms[i, ]
+  ids <- (i - 1) * n + seq_len(n)
+  cov <- data.frame(
+    id = ids,
+    WT = a$wt_mean * exp(rnorm(n, 0, 0.17) - 0.17^2 / 2),
+    BMI = 25.6 * exp(rnorm(n, 0, 0.13)),
+    ALB = rnorm(n, 42, 3),
+    arm = a$arm
+  )
+  dtimes <- 7 * (seq_len(a$ndose) - 1)
+  doses <- expand.grid(id = ids, time = dtimes)
+  doses$amt <- a$amt
+  doses$evid <- 1L
+  if (a$route == "SC") {
+    doses$cmt <- "depot"
+    doses$rate <- 0
+  } else {
+    doses$cmt <- "central"
+    doses$rate <- a$amt * 24 # 1-h infusion, time in days
+  }
+  obs <- expand.grid(id = ids, time = sort(unique(c(
+    0, 1 / 24, 0.25, 0.5, seq(1, 119, by = 1)
+  ))))
+  obs$amt <- 0
+  obs$evid <- 0L
+  obs$cmt <- "central"
+  obs$rate <- 0
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::left_join(cov, by = "id")
+}
+
+ev_p1 <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), make_arm, arms = arms, n = n_per_arm)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_p1 <- as.data.frame(rxode2::rxSolve(mod, ev_p1,
+  returnType = "data.frame", keep = "arm"
+))
+```
+
+```{r figure1, fig.height = 6, fig.cap = "Simulated serum belimumab after the phase 1 regimens (median and 5th-95th percentiles; 100 virtual subjects per arm). Compare with the observed profiles of Figure 1 of Yapa 2016."}
+sim_p1[sim_p1$time > 0, ] |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = pmax(lo, 0.1), ymax = hi), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~arm) +
+  labs(x = "Time (days)", y = "Serum belimumab (ug/mL)") +
+  theme_bw()
+```
+
+```{r phase1-nca}
+conc_p1 <- sim_p1 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+dose_p1 <- ev_p1 |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::select(id, time, amt, arm)
+
+res_p1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_p1, Cc ~ time | arm + id, concu = "ug/mL", timeu = "day"),
+  PKNCA::PKNCAdose(dose_p1, amt ~ time | arm + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 7, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+summary(res_p1)
+```
+
+The paper does not print per-cohort NCA values (they are in the primary phase 1
+reports), so this table is descriptive only. The SC arms show the slow
+absorption (median Tmax of several days) and the IV arms the end-of-infusion
+peak that Figure 1 shows.
+
+# Figure 3: steady-state Cavg by body-weight tertile (SC arm)
+
+Figure 3 applies the reduced model to the SLE population of the IV phase 3
+trials, stratified by body-weight tertiles 36-57, 57-70 and 70-165 kg. For a
+linear model with no IIV on F, Cavg,ss = F x Dose / (CL x tau) for each subject,
+so it depends only on the individual clearance. The IV phase 3 covariate data
+are not published with this paper, so a virtual SLE cohort is drawn below (see
+Assumptions). The IV boxes of Figure 3 use the separate IV model and are not
+reproduced.
+
+```{r figure3}
+set.seed(316)
+n_sle <- 600
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    w <- exp(rnorm(n, log(64), 0.24))
+    wt <- c(wt, w[w >= 36 & w <= 165])
+  }
+  wt[seq_len(n)]
+}
+sle <- data.frame(id = seq_len(n_sle), WT = draw_wt(n_sle)) |>
+  dplyr::mutate(
+    ALB = rnorm(n_sle, 39, 4.5),
+    etalcl = rnorm(n_sle, 0, sqrt(0.0995)),
+    cl = 0.209 * (WT / 70)^0.75 * (ALB / 42)^(-1.09) * exp(etalcl),
+    cavg = 0.764 * 200 / (cl * 7),
+    tertile = cut(WT, c(36, 57, 70, 165), include.lowest = TRUE,
+      labels = c("36-57 kg", "57-70 kg", "70-165 kg"))
+  )
+
+fig3_sim <- sle |>
+  dplyr::group_by(tertile) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median = median(cavg), p05 = quantile(cavg, 0.05), p95 = quantile(cavg, 0.95),
+    .groups = "drop"
+  )
+fig3_pub <- data.frame(
+  tertile = c("36-57 kg", "57-70 kg", "70-165 kg"),
+  pub_median = c(122, 106, 85),
+  pub_p05 = c(67, 59, 46),
+  pub_p95 = c(213, 185, 152)
+)
+fig3_cmp <- dplyr::left_join(fig3_sim, fig3_pub, by = "tertile")
+fig3_cmp |>
+  dplyr::rename(
+    "Weight tertile" = tertile, "Simulated median" = median,
+    "Simulated 5th pct" = p05, "Simulated 95th pct" = p95,
+    "Figure 3 median" = pub_median, "Figure 3 5th pct" = pub_p05,
+    "Figure 3 95th pct" = pub_p95
+  ) |>
+  knitr::kable(digits = 0, caption = "SC 200 mg weekly Cavg,ss (ug/mL) by weight tertile vs. values digitised from Figure 3.")
+```
+
+```{r figure3-plot, fig.cap = "Replicates the SC boxes of Figure 3 of Yapa 2016 (median and 90% prediction interval). Crosses: values digitised from the published figure."}
+ggplot(fig3_cmp, aes(tertile)) +
+  geom_crossbar(aes(y = median, ymin = p05, ymax = p95), fill = "darkseagreen2") +
+  geom_point(aes(y = pub_median), shape = 4, size = 3) +
+  geom_point(aes(y = pub_p05), shape = 4, size = 2) +
+  geom_point(aes(y = pub_p95), shape = 4, size = 2) +
+  labs(x = "SC 200 mg weekly, body-weight tertile", y = "Cavg,ss (ug/mL)") +
+  theme_bw()
+```
+
+```{r figure3-check}
+stopifnot(
+  # The inverse weight-exposure relationship reported for SC dosing
+  all(diff(fig3_cmp$median) < 0),
+  # Medians within 15% of the digitised figure. The bound is loose because
+  # the weight and albumin distributions of the cohort are assumed; the
+  # draws use base-R set.seed(), so the values are the same on every machine.
+  all(abs(fig3_cmp$median / fig3_cmp$pub_median - 1) < 0.15)
+)
+```
+
+The albumin distribution matters: with every virtual patient at the 42 g/L
+reference albumin, the tertile medians would be
+`r paste(round(0.764 * 200 / 7 / (0.209 * (tapply(sle$WT, sle$tertile, median) / 70)^0.75)), collapse = ", ")`
+ug/mL (typical values at the tertile median weights) instead of the
+`r paste(round(fig3_cmp$median), collapse = ", ")` ug/mL above.
+
+The decreasing Cavg,ss with body weight reported for SC dosing is reproduced,
+and the medians and 90% intervals are within about 10% of Figure 3. Because the virtual
+SLE cohort's weight and albumin distributions are assumed, this is a
+qualitative check of the covariate structure; the quantitative check of the
+model is the typical-value replication of Table 3 above.
+
+# Assumptions and deviations
+
+* **Reduced vs. full model.** The packaged model is the reduced covariate model
+  (Supplementary Table 1S, last column), which the paper used for all
+  simulations. Table 2 of the main text prints the full-model estimates; the
+  terminal half-life (18.7 days) and Vss (5250 mL) quoted in the paper are
+  full-model values and are reproduced from the full-model parameters above.
+* **Body weight on Q.** Supplementary Table 1S prints the Q covariate row as
+  `x (BBMI/25.6)^THETA(16)` with the value 0.75 FIX in every column. The
+  Supplementary Methods state that the body-weight exponent on CL and Q was
+  fixed to 0.75 and the Discussion states that systemic and intercompartmental
+  clearances scale with weight to the 0.75 power; the row label is a
+  typesetting slip and the model uses `(WT/70)^0.75` on Q.
+* **BMI on both volumes.** Supplementary Table 1S lists the same THETA(16)
+  BMI exponent on Vc and Vp, so one parameter (`e_bmi_vc`) is applied to both.
+* **Residual and IIV variances.** Supplementary Table 1S reports omega and
+  sigma as variances (omega^2, sigma^2). The residual SDs are their square
+  roots. The additive residual error is taken to be in ug/mL, the unit of the
+  concentrations in Table 3.
+* **IV administration.** IV doses enter `central` directly; the 1-h infusions
+  of the phase 1 studies are simulated as such.
+* **Typical SLE patient.** Figure 2 and Table 3 do not state the covariate
+  values of the typical patient. The reference covariates (70 kg, BMI
+  25.6 kg/m^2, albumin 42 g/L) reproduce Table 3 to within rounding, so they
+  are used here.
+* **Virtual cohorts.** The paper does not publish covariate distributions.
+  For the phase 1 VPC, weight is log-normal around the published study means
+  (76.0 kg US, 66.1 kg Japanese) with 17% CV, BMI is log-normal around
+  25.6 kg/m^2 (13% CV) and albumin is normal (42 +/- 3 g/L). For Figure 3, the
+  SLE weight distribution is log-normal (median 64 kg, 24% CV, limited to the
+  36-165 kg range by redrawing) so that the tertile cut points 57 and 70 kg
+  fall near the 33rd and 67th percentiles, and albumin is normal
+  (39 +/- 4.5 g/L), slightly below the healthy-volunteer reference as is
+  typical of active SLE. Both are assumptions of the maintainers.
+* **IV comparator.** The IV curves and boxes of Figures 2 and 3 come from the
+  previously published IV SLE model (Struemper 2013) and are not reproduced
+  here; the published IV steady-state trough is drawn as a reference line.
+* **Errata.** A EuropePMC search (2026-12-25) found no erratum or correction
+  for this article.

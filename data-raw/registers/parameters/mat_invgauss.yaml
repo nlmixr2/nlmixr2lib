@@ -1,0 +1,17 @@
+names:
+- mat_invgauss
+- cv_invgauss
+type: bare-pk
+role: 'Bare counterparts of `lmat_invgauss` / `lcv_invgauss`: the mean absorption
+  time (time) and the unitless coefficient of variation of a SINGLE inverse-Gaussian
+  absorption input density. Used inside `model` after exponentiation and any random
+  effect.'
+source_aliases:
+- alias: MAT
+  note: '`MAT`, `CV` -- Ollier 2015 Table II; Doodnaught 2017.'
+  from: bullet
+example_models:
+- Ollier_2015_dabigatran.R
+- Doodnaught_2017_buprenorphine_cat.R
+gloss: canonical bare single inverse-Gaussian input-density parameters
+section: Bare structural PK parameters

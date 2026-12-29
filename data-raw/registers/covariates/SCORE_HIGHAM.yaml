@@ -1,0 +1,35 @@
+names:
+- SCORE_HIGHAM
+type: continuous
+scope: specific
+units: (score)
+description: Higham's score (Pictorial Blood-loss Assessment Chart, PBAC), a semi-quantitative
+  pictorial scoring of menstrual blood loss summed across all sanitary protection
+  items used during a menstrual period. Higher scores correspond to heavier menstrual
+  bleeding; a per-menstrual-period score >= 100 is the conventional clinical threshold
+  for menorrhagia (Higham 1990 BJOG). Time-fixed per subject when computed as the
+  mean of the last few cycles preceding the study (the Angeli 2016 use), time-varying
+  when scored per cycle.
+source_aliases:
+- alias: HIGHAM
+  note: '`HIGHAM` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: HIGHAM
+  note: '`HIGHAM` -- prior canonical name (pre-2026-06-19 SCORE_ family standardization).'
+  from: bullet
+- alias: HiS
+  note: '`HiS` -- Angeli 2016 paper notation; same orientation, no transformation.'
+  from: bullet
+example_models: Angeli_2016_iron_hepcidin.R
+notes: 'Reference: enters as a power-law multiplier `(SCORE_HIGHAM / tHIGHAM)^exponent`
+  on hepcidin synthesis and elimination rate constants in Angeli 2016, with the reference
+  value `tHIGHAM` set near the population median (96.6 in the Angeli 2016 HEPMEN cohort).
+  Specific scope because the Higham / PBAC score is a reproductive-health-specific
+  instrument. Promote to general if a second menstrual-cycle or iron-status paper
+  registers the same instrument. Distinct from generic blood-loss quantities reported
+  in mL (which would warrant a separate `MENSTRUAL_BLOOD_LOSS_ML` canonical). The
+  threshold for menorrhagia is 100 (Higham 1990 BJOG 97:734); the Angeli 2016 cohort
+  had a mean of 96.6 with SD 60.5 (Table I), so most subjects sat near the menorrhagia
+  threshold.'
+gloss: canonical for Higham pictorial blood-loss assessment chart score
+section: Pregnancy / hormonal status

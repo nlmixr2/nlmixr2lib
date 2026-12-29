@@ -1,0 +1,9 @@
+names:
+- age50_cl
+type: paper-named-param
+role: Chronological age at half-maximal maturation of clearance.
+example_models:
+- Cleary_2023_risdiplam.R
+- SchaedeliStark_2024_balovaptan.R
+gloss: canonical chronological age at half-maximal maturation of clearance
+section: Paper-named mechanistic parameters

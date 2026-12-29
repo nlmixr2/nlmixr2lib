@@ -24,6 +24,11 @@ Baron_2016_empagliflozin <- function() {
     concentration = "Cc in nmol/L (= nM; converted from mg/L via MW 450.91 g/mol); FPG in mmol/L; HbA1c in % (NGSP)"
   )
   paper_specific_compartments <- c("hba1c")
+  paper_specific_parameters <- c(
+    "lgmax",
+    "lkfpgout",
+    "lkhba1cout"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -241,7 +246,7 @@ Baron_2016_empagliflozin <- function() {
     lq  <- log(6.34);   label("Apparent inter-compartmental clearance Q/F (L/h)")               # Table S1 row Q/F = 6.34 L/h
     lvp <- log(70.6);   label("Apparent peripheral volume V3/F for the reference subject; renamed V3 -> vp per canonical compartment-name conventions (L)")  # Table S1 row TV_V3 = 70.6 L
     lka <- log(0.196);  label("First-order absorption rate constant ka for the reference subject (1/h)")  # Table S1 row TV_ka = 0.196 1/h
-    lalag <- fixed(log(0.500)); label("Absorption lag time ALAG1; per Baron 2016 Methods (h)")  # Table S1 row ALAG1 = 0.500 h; FIX per Methods "The absorption lag time was fixed to 0.5 h"
+    ltlag <- fixed(log(0.500)); label("Absorption lag time ALAG1; per Baron 2016 Methods (h)")  # Table S1 row ALAG1 = 0.500 h; FIX per Methods "The absorption lag time was fixed to 0.5 h"
 
     # ---- PK covariate effects on CL/F (Table S1) ----
     # Power-form continuous effects exp(theta * log(cov / ref))
@@ -354,7 +359,7 @@ Baron_2016_empagliflozin <- function() {
     # Baron 2016 Table S4 estimates only the ratio kHbA1cin / kHbA1cout (= 0.466) and
     # kHbA1cout itself; kHbA1cin is derived inside model() as kHbA1cin = ratio * kHbA1cout.
     hba1c_ratio <- 0.466; label("Ratio kHbA1cin / kHbA1cout; mmol/L glucose to % HbA1c production-elimination ratio (%/(mmol/L))")  # Table S4 Ratio = 0.466
-    hba1climit  <- 3.99;  label("HbA1c boundary condition HbA1climit, Studies 6-10 (%)")  # Table S4 HbA1climit (Studies 6-10) = 3.99 %
+    hba1c_limit  <- 3.99;  label("HbA1c boundary condition HbA1climit, Studies 6-10 (%)")  # Table S4 HbA1climit (Studies 6-10) = 3.99 %
     lkhba1cout  <- log(1.59e-3); label("Typical first-order HbA1c elimination rate kHbA1cout (1/h)")  # Table S4 TV_kHbA1cout = 1.59e-3 1/h (~ half-life 2.6 weeks)
 
     # kHbA1cout covariate effects
@@ -448,7 +453,7 @@ Baron_2016_empagliflozin <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Absorption lag time (FIX 0.5 h per Methods)
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     # ---- Individual FPG / PD parameters ----
     # Predicted individual baseline FPG (BFPG) per Table S3:
@@ -511,9 +516,9 @@ Baron_2016_empagliflozin <- function() {
                  khba1cout_met^CONMED_METFORMIN
 
     kHbA1cin <- hba1c_ratio * kHbA1cout
-    hba1c_init <- hba1climit + hba1c_ratio * bfpg_indiv
+    hba1c_init <- hba1c_limit + hba1c_ratio * bfpg_indiv
 
-    d/dt(hba1c) <- kHbA1cin * glucose - kHbA1cout * hba1c * (1 - hba1climit / hba1c)
+    d/dt(hba1c) <- kHbA1cin * glucose - kHbA1cout * hba1c * (1 - hba1c_limit / hba1c)
     hba1c(0)    <- hba1c_init
 
     # ---- Observations and residual error ----

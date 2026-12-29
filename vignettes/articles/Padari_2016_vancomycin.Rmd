@@ -1,0 +1,806 @@
+---
+title: "Vancomycin (Padari 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Padari 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Padari_2016_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Padari_2016_vancomycin"))$description`
+* Article: [BMC Pediatr. 2016;16:206](https://doi.org/10.1186/s12887-016-0753-0)
+
+Padari et al. (2016) evaluated vancomycin exposure and probability of target
+attainment (PTA) in neonates using two models: (1) an external one-compartment
+neonatal model previously published by Anderson et al. (2006) (whose parameter
+estimates are not reprinted in Padari 2016), and (2) an original two-compartment
+population PK model fitted to routine therapeutic drug monitoring (TDM) trough
+concentrations from Tartu University Hospital using the nonparametric adaptive
+grid (NPAG) algorithm in Pmetrics. This package entry implements the authors'
+original two-compartment TDM population PK model.
+
+# Population
+
+The study retrospectively enrolled 76 neonates and infants aged <90 days of
+postnatal age (PNA) admitted to Tartu University Hospital (Estonia) between
+January 2010 and December 2012 who had at least one vancomycin TDM measurement
+(Padari 2016, Table 2). Across the 76 patients (44 male, 32 female; 42.1%
+female), there were 88 vancomycin treatment episodes (83 lasting >72 h) and
+186 TDM data points reported in Results prose (187 listed in Table 2). Baseline
+demographics (mean +/- SD) were gestational age (GA) 28.9 +/- 4.2 weeks, birth
+weight 1346.9 +/- 810.7 g, current weight at TDM 1316.8 +/- 843.1 g
+(1.317 +/- 0.843 kg), postmenstrual age (PMA) at first TDM 30.9 +/- 4.8 weeks,
+PNA at first TDM 12 +/- 11 days, and serum creatinine (kinetic Jaffe method,
+within +/-72 h of TDM) 51 +/- 22 umol/L. Continuous positive airway pressure
+(CPAP) was used in 25%, mechanical ventilation in 58%, and vasoactive therapy
+in 46% of patients.
+
+Forty-six patients contributed 57 episodes of culture-proven late-onset
+Gram-positive sepsis (142 TDM samples; GA 27.4 +/- 3.3 weeks, current weight
+1104.2 +/- 580.8 g, PMA 29.3 +/- 4.1 weeks, PNA 11 +/- 11 days), of which
+99/104 blood isolates were coagulase-negative staphylococci (CoNS). Empirical
+vancomycin was administered as a 60-min IV infusion according to the NeoFax
+2010 schedule (Table 1): 13 mg/kg/24 h (q18h) for PMA <=29 wk and PNA 0-14 d;
+20 mg/kg/24 h (q12h) for PMA <=29 wk and PNA >14 d, PMA 30-36 wk and PNA
+0-14 d, or PMA 37-44 wk and PNA 0-7 d; 30 mg/kg/24 h (q8h) for PMA 30-36 wk
+and PNA >14 d or PMA 37-44 wk and PNA >7 d; and 40 mg/kg/24 h (q6h) for
+PMA >=45 wk. TDM samples were drawn after doses 1-44 (median 5, IQR 3-8;
+median 2 samples/patient, range 1-9) and assayed by fluorescence polarization
+immunoassay (Cobas Integra 400/800, Roche).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Padari_2016_vancomycin"))$population` or
+`readModelDb("Padari_2016_vancomycin")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Padari_2016_vancomycin.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | `log(0.06)` (0.06 L/h/kg) | Results, "PK characteristics of the study population": `Cl = 0.06 +/- 0.02 L/h*kg` |
+| `lvc` | `log(0.13)` (0.13 L/kg) | Results, "PK characteristics of the study population": `Vc = 0.13 +/- 0.06 L/kg` |
+| `lq` | `log(0.36)` (0.36 L/h/kg) | Results, "PK characteristics of the study population": `Q = 0.36 +/- 0.10 L/h*kg` |
+| `lvp` | `log(0.76)` (0.76 L/kg) | Results, "PK characteristics of the study population": `Vp = 0.76 +/- 0.22 L/kg` |
+| `etalcl` | `log(1 + (0.02/0.06)^2)` (= 0.105361; CV 33.3%) | Results, "PK characteristics of the study population": `Cl SD = 0.02 L/h*kg` |
+| `etalvc` | `log(1 + (0.06/0.13)^2)` (= 0.193112; CV 46.2%) | Results, "PK characteristics of the study population": `Vc SD = 0.06 L/kg` |
+| `etalq` | `log(1 + (0.10/0.36)^2)` (= 0.074329; CV 27.8%) | Results, "PK characteristics of the study population": `Q SD = 0.10 L/h*kg` |
+| `etalvp` | `log(1 + (0.22/0.76)^2)` (= 0.080464; CV 28.9%) | Results, "PK characteristics of the study population": `Vp SD = 0.22 L/kg` |
+| `propSd`, `addSd` | `fixed(0)`, `fixed(0)` | Methods, "TDM population model": Pmetrics assay-error polynomial and gamma/lambda not reported |
+| `cl`, `vc`, `q`, `vp` scaling by `WT` | linear (`* WT`) | Results: all four PK parameters reported per kg (`L/h*kg`, `L/kg`); Table 2 current weight `CW` (converted g -> kg) |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-compartment linear IV, 1-h infusion | Methods, "Vancomycin dosing and TDM" (60-min infusion) and "TDM population model" (2-compartment Cl, Q, Vc, Vp) |
+
+# Deterministic verification
+
+Before running stochastic cohort simulations, we verify the compiled ODE system
+at the typical population parameters (`omega = NA`, `WT = 1.317 kg`, Table 2
+overall mean current weight) against exact analytical two-compartment
+closed-form expressions for a single 1-h IV infusion of 10 mg/kg and for all
+four NeoFax 2010 steady-state regimens (Table 1).
+
+```{r deterministic-check}
+ui <- rxode2::rxode(readModelDb("Padari_2016_vancomycin"))
+
+# Typical parameters for a 1.317 kg neonate (Table 2 mean current weight)
+wt_typ <- 1.317
+cl_typ <- 0.06 * wt_typ
+vc_typ <- 0.13 * wt_typ
+q_typ  <- 0.36 * wt_typ
+vp_typ <- 0.76 * wt_typ
+
+kel_typ <- cl_typ / vc_typ
+k12_typ <- q_typ / vc_typ
+k21_typ <- q_typ / vp_typ
+ksum    <- kel_typ + k12_typ + k21_typ
+disc    <- sqrt(ksum^2 - 4 * kel_typ * k21_typ)
+alpha   <- (ksum + disc) / 2
+beta    <- (ksum - disc) / 2
+thalf_beta <- log(2) / beta
+
+# Exact analytical concentration for a 2-cmt IV infusion of dose D over duration Tinf
+c_2cmt_inf <- function(t, dose, t_inf, vc, k21, alpha, beta) {
+  r0 <- dose / t_inf
+  A  <- (alpha - k21) / (vc * (alpha - beta))
+  B  <- (k21 - beta)  / (vc * (alpha - beta))
+  t2 <- pmax(t - t_inf, 0)
+  (r0 * A / alpha) * (exp(-alpha * t2) - exp(-alpha * t)) +
+    (r0 * B / beta) * (exp(-beta * t2) - exp(-beta * t))
+}
+
+# Single 10 mg/kg 1-h IV infusion over 120 h (>10 terminal half-lives)
+dose_sd <- 10 * wt_typ
+obs_sd  <- sort(unique(c(
+  0, seq(0.1, 2, by = 0.1), seq(2.5, 12, by = 0.5),
+  seq(14, 48, by = 2), seq(54, 120, by = 6)
+)))
+ev_sd <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, amt = dose_sd, dur = 1.0,
+    evid = 1L, cmt = "central", WT = wt_typ
+  ),
+  tibble::tibble(
+    id = 1L, time = obs_sd, amt = NA_real_, dur = NA_real_,
+    evid = 0L, cmt = "central", WT = wt_typ
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  ui, events = ev_sd, omega = NA,
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_sd$id)) sim_sd$id <- 1L
+
+sim_sd <- sim_sd |>
+  dplyr::mutate(
+    Cc_exact = c_2cmt_inf(time, dose_sd, 1.0, vc_typ, k21_typ, alpha, beta)
+  )
+
+post_zero <- sim_sd[sim_sd$time > 0, ]
+max_rel_err <- max(abs(post_zero$Cc / post_zero$Cc_exact - 1))
+max_periph  <- max(sim_sd$peripheral1)
+
+# Numeric ODE tolerances (rtol=1e-10, atol=1e-12) give ~1e-8 relative error;
+# require < 1e-6 (well above numeric floor) and active peripheral1 state.
+stopifnot(
+  max_rel_err < 1e-6,
+  max_periph > 0,
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+tibble::tibble(
+  Metric = c(
+    "Typical CL (L/h)", "Typical Vss = Vc + Vp (L)",
+    "Distribution half-life t1/2,alpha (h)", "Terminal half-life t1/2,beta (h)",
+    "Max ODE vs closed-form rel. error", "Max peripheral1 amount (mg)"
+  ),
+  Value = c(
+    sprintf("%.4f (0.06 L/h/kg)", cl_typ),
+    sprintf("%.4f (0.89 L/kg)", vc_typ + vp_typ),
+    sprintf("%.3f", log(2) / alpha),
+    sprintf("%.2f", thalf_beta),
+    sprintf("%.2e", max_rel_err),
+    sprintf("%.3f", max_periph)
+  )
+) |>
+  knitr::kable(caption = "Typical-value two-compartment analytical verification (1.317 kg neonate, 10 mg/kg 1-h IV infusion).")
+```
+
+# Virtual cohort and simulation
+
+Original observed patient data are not publicly available. We construct a
+virtual neonatal cohort across the four distinct NeoFax 2010 empirical dosing
+regimens listed in Padari 2016 Table 1 (100 virtual neonates per arm, 400
+subjects total, with disjoint subject IDs across arms). Because all four PK
+parameters scale linearly with current body weight `WT`, weight-normalised
+doses (`mg/kg`) produce weight-invariant plasma concentrations and `AUC24`
+distributions; we draw `WT` from a log-normal distribution matched to the
+Table 2 cohort (`1.317 +/- 0.843 kg`, bounded to the neonatal range
+`0.45-4.5 kg`) so absolute doses (`mg`), clearances (`L/h`), and volumes (`L`)
+reflect the studied population.
+
+Each neonate is simulated for a 144-h run-in (6 days, >12 terminal half-lives;
+144 h is an exact multiple of 18, 12, 8, and 6 h) followed by one full
+steady-state dosing interval `[144, 144 + tau]`.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG (covariate generation and bootstrap resampling);
+# rxode2's eta RNG is partitioned per solver thread, so downstream assertions
+# are written with wide statistical headroom that holds across thread counts.
+set.seed(20160514)
+
+neofax_arms <- tibble::tribble(
+  ~regimen,               ~daily_mgkg, ~tau, ~pma_pna_strata,
+  "13 mg/kg/24h (q18h)",  13,          18,   "PMA <=29 wk, PNA 0-14 d",
+  "20 mg/kg/24h (q12h)",  20,          12,   "PMA <=29 wk (>14 d); 30-36 wk (0-14 d); 37-44 wk (0-7 d)",
+  "30 mg/kg/24h (q8h)",   30,           8,   "PMA 30-36 wk (>14 d); 37-44 wk (>7 d)",
+  "40 mg/kg/24h (q6h)",   40,           6,   "PMA >=45 wk (all PNA)"
+) |>
+  dplyr::mutate(
+    dose_mgkg = daily_mgkg * tau / 24,
+    regimen = factor(regimen, levels = regimen)
+  )
+
+# Log-normal body weight matched to Table 2 mean 1.317 kg, SD 0.843 kg
+wt_cv2 <- (0.843 / 1.317)^2
+wt_sdlog <- sqrt(log(1 + wt_cv2))
+wt_meanlog <- log(1.317) - 0.5 * wt_sdlog^2
+
+t_ss <- 144 # Exact multiple of 18, 12, 8, and 6 h (>12 terminal half-lives)
+
+make_arm_events <- function(n, regimen_label, daily_mgkg, tau, dose_mgkg,
+                            id_offset = 0L, wt_fixed = NULL) {
+  ids <- id_offset + seq_len(n)
+  wt_vec <- if (is.null(wt_fixed)) {
+    pmin(pmax(rlnorm(n, meanlog = wt_meanlog, sdlog = wt_sdlog), 0.45), 4.5)
+  } else {
+    rep(wt_fixed, n)
+  }
+
+  n_runin <- as.integer(t_ss / tau)
+  dose_times <- seq(0, by = tau, length.out = n_runin + 1L)
+  obs_times  <- sort(unique(c(
+    0,
+    seq(t_ss, t_ss + 2, by = 0.25),
+    seq(t_ss + 2, t_ss + tau, by = 0.5)
+  )))
+
+  subj <- tibble::tibble(
+    id = ids,
+    WT = wt_vec,
+    regimen = as.character(regimen_label),
+    daily_mgkg = daily_mgkg,
+    tau = tau,
+    dose_mgkg = dose_mgkg
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mgkg * WT,
+      dur = 1.0,
+      evid = 1L,
+      cmt = "central"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+events_stoch <- dplyr::bind_rows(lapply(seq_len(nrow(neofax_arms)), function(i) {
+  r <- neofax_arms[i, ]
+  make_arm_events(
+    n = n_per_arm,
+    regimen_label = r$regimen,
+    daily_mgkg = r$daily_mgkg,
+    tau = r$tau,
+    dose_mgkg = r$dose_mgkg,
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_stoch[, c("id", "time", "evid")])))
+
+events_typ <- dplyr::bind_rows(lapply(seq_len(nrow(neofax_arms)), function(i) {
+  r <- neofax_arms[i, ]
+  make_arm_events(
+    n = 1L,
+    regimen_label = r$regimen,
+    daily_mgkg = r$daily_mgkg,
+    tau = r$tau,
+    dose_mgkg = r$dose_mgkg,
+    id_offset = i - 1L,
+    wt_fixed = wt_typ
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+sim_typ <- rxode2::rxSolve(
+  ui,
+  events = events_typ,
+  omega = NA,
+  rtol = 1e-10,
+  atol = 1e-12,
+  keep = c("regimen", "WT", "daily_mgkg", "tau")
+) |>
+  as.data.frame()
+
+sim_stoch <- rxode2::rxSolve(
+  ui,
+  events = events_stoch,
+  keep = c("regimen", "WT", "daily_mgkg", "tau")
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(!is.na(sim_stoch$Cc)),
+  all(sim_stoch$Cc >= -1e-6 * max(sim_stoch$Cc))
+)
+
+# Per-subject steady-state exposure metrics (end of dosing interval = trough)
+subj_ss <- sim_stoch |>
+  dplyr::filter(time == t_ss + tau) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = levels(neofax_arms$regimen)),
+    auc24_exact = daily_mgkg * WT / cl,
+    ctrough = Cc
+  )
+
+regimen_summary <- subj_ss |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    auc24_mean = mean(auc24_exact),
+    auc24_sd = sd(auc24_exact),
+    ctrough_med = median(ctrough),
+    pct_below_5 = mean(ctrough < 5) * 100,
+    pct_5_10 = mean(ctrough >= 5 & ctrough < 10) * 100,
+    pct_10_15 = mean(ctrough >= 10 & ctrough <= 15) * 100,
+    pct_above_15 = mean(ctrough > 15) * 100,
+    .groups = "drop"
+  )
+
+regimen_summary |>
+  dplyr::mutate(
+    auc24_str = sprintf("%.1f +/- %.1f", auc24_mean, auc24_sd),
+    ctrough_str = sprintf("%.1f", ctrough_med),
+    b_lt5 = sprintf("%.1f%%", pct_below_5),
+    b_5_10 = sprintf("%.1f%%", pct_5_10),
+    b_10_15 = sprintf("%.1f%%", pct_10_15),
+    b_gt15 = sprintf("%.1f%%", pct_above_15)
+  ) |>
+  dplyr::select(regimen, n, auc24_str, ctrough_str, b_lt5, b_5_10, b_10_15, b_gt15) |>
+  dplyr::rename(
+    "NeoFax 2010 regimen" = regimen,
+    "N" = n,
+    "AUC0-24 mean +/- SD (mg*h/L)" = auc24_str,
+    "Median Ctrough (mg/L)" = ctrough_str,
+    "Ctrough <5 mg/L" = b_lt5,
+    "Ctrough 5-10 mg/L" = b_5_10,
+    "Ctrough 10-15 mg/L" = b_10_15,
+    "Ctrough >15 mg/L" = b_gt15
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated steady-state exposure across NeoFax 2010 regimens (100 virtual neonates/arm).",
+      "Padari 2016 observed TDM cohort: AUC0-24 280.6 +/- 102.0 mg*h/L;",
+      "Ctrough <5: 9.3%, 5-10: 63.6%, 10-15: 20.5% (5-15 combined: 84.1%), >15: 7.3%."
+    )
+  )
+```
+
+The published TDM cohort mean steady-state `AUC0-24` (`280.6 +/- 102.0 mg*h/L`,
+corresponding to an average effective daily dose of `~16.8 mg/kg/24 h` at
+`CL = 0.06 L/h/kg`) sits cleanly between the two dominant preterm NeoFax
+regimens in this population: `13 mg/kg/24 h` (typical `216.7 mg*h/L`,
+stochastic mean `~228 mg*h/L`) and `20 mg/kg/24 h` (typical `333.3 mg*h/L`,
+stochastic mean `~351 mg*h/L`). As the authors note in Results and Discussion,
+treating physicians adjusted doses based on TDM troughs (with 63.6% of troughs
+in `5-10 mg/L` and 84.1% in `5-15 mg/L`), and actual NICU doses were lower than
+the higher NeoFax tiers.
+
+```{r ss-profile-plot, fig.width = 7, fig.height = 5}
+sim_stoch[sim_stoch$time >= t_ss & sim_stoch$time <= t_ss + sim_stoch$tau, ] |>
+  dplyr::mutate(
+    tad = time - t_ss,
+    regimen = factor(regimen, levels = levels(neofax_arms$regimen))
+  ) |>
+  dplyr::group_by(regimen, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(tad, Q50)) +
+  ggplot2::annotate(
+    "rect", xmin = -Inf, xmax = Inf, ymin = 5, ymax = 15,
+    alpha = 0.12, fill = "forestgreen"
+  ) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  ggplot2::geom_line(color = "steelblue4", linewidth = 0.9) +
+  ggplot2::facet_wrap(~regimen, scales = "free_x") +
+  ggplot2::labs(
+    x = "Time after steady-state dose (h)",
+    y = "Vancomycin plasma concentration Cc (mg/L)",
+    title = "Steady-state concentration-time profiles across NeoFax 2010 regimens",
+    subtitle = "Median and 5th-95th percentiles (100 virtual neonates/arm); green band marks 5-15 mg/L trough range."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+# Replicate published figures
+
+## Figure 1 -- Vancomycin MIC distribution of neonatal CoNS isolates
+
+We reconstruct the discrete vancomycin MIC distribution of the 187 neonatal
+CoNS blood isolates from Tartu University Hospital (2010-2012) by digitising
+the bar heights of Padari 2016 Figure 1 and verifying that they reproduce the
+reported summary statistics (N = 187, median 1.0 mg/L, IQR 0.8-1.5 mg/L,
+59% <= 1.0 mg/L).
+
+```{r figure-1, fig.width = 6.5, fig.height = 3.8}
+# Digitised counts from Padari 2016 Figure 1 (total N = 187 isolates)
+mic_df <- tibble::tibble(
+  mic = c(0.19, 0.25, 0.38, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0),
+  n_isolates = c(2L, 2L, 3L, 17L, 29L, 57L, 51L, 25L, 1L)
+)
+mics_hospital <- rep(mic_df$mic, mic_df$n_isolates)
+
+stopifnot(
+  length(mics_hospital) == 187L,
+  median(mics_hospital) == 1.0,
+  abs(mean(mics_hospital <= 1.0) * 100 - 59) < 1.0
+)
+
+ggplot2::ggplot(mic_df, ggplot2::aes(factor(mic), n_isolates)) +
+  ggplot2::geom_col(fill = "grey25", width = 0.65) +
+  ggplot2::labs(
+    x = "MIC (mg/L)",
+    y = "Number of isolates",
+    title = "Figure 1 -- Vancomycin MIC distribution of neonatal CoNS isolates",
+    caption = "Replicates Figure 1 of Padari 2016 (N = 187; median 1.0 mg/L; 58.8% <= 1.0 mg/L)."
+  ) +
+  ggplot2::theme_minimal()
+```
+
+## Figure 3 -- Probability of target attainment under NeoFax dosing
+
+Following Padari 2016 Methods ("Simulations of target attainment with current
+dosing"), we bootstrap 1,000 virtual subjects' steady-state `AUC0-24` values
+together with 1,000 draws from the hospital CoNS MIC distribution across 500
+replicates to compute the PTA and empirical 95% confidence interval for
+`AUC/MIC > 300` and `AUC/MIC > 400`. We evaluate each NeoFax 2010 regimen
+separately as well as a two-tier preterm cohort mix (55% on `13 mg/kg/24 h` and
+45% on `20 mg/kg/24 h`, giving a mean daily dose of `16.2 mg/kg/24 h` matching
+the paper's observed TDM mean `AUC0-24` of `280.6 mg*h/L`) and compare against
+the published TDM bars read from Padari 2016 Figure 3 (`~0.314` for
+`AUC/MIC > 300` and `~0.155` for `AUC/MIC > 400`).
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+set.seed(20160515)
+
+boot_pta <- function(auc_vec, mic_vec, n_boot = 500L, n_draw = 1000L) {
+  mat <- replicate(n_boot, {
+    ratio <- sample(auc_vec, n_draw, replace = TRUE) /
+      sample(mic_vec, n_draw, replace = TRUE)
+    c(gt300 = mean(ratio > 300), gt400 = mean(ratio > 400))
+  })
+  tibble::tibble(
+    target = c("AUC/MIC > 300", "AUC/MIC > 400"),
+    pta = rowMeans(mat),
+    ci_lo = apply(mat, 1, quantile, probs = 0.025),
+    ci_hi = apply(mat, 1, quantile, probs = 0.975)
+  )
+}
+
+# Preterm cohort mix (55% on 13 mg/kg/24h + 45% on 20 mg/kg/24h -> mean ~16.2 mg/kg/24h)
+auc_13 <- subj_ss$auc24_exact[subj_ss$regimen == "13 mg/kg/24h (q18h)"]
+auc_20 <- subj_ss$auc24_exact[subj_ss$regimen == "20 mg/kg/24h (q12h)"]
+auc_mix <- c(auc_13[seq_len(55)], auc_20[seq_len(45)])
+
+pta_by_arm <- dplyr::bind_rows(
+  lapply(levels(neofax_arms$regimen), function(reg) {
+    boot_pta(subj_ss$auc24_exact[subj_ss$regimen == reg], mics_hospital) |>
+      dplyr::mutate(group = reg)
+  }),
+  boot_pta(auc_mix, mics_hospital) |>
+    dplyr::mutate(group = "Cohort mix (13/20 mg/kg/24h)")
+)
+
+# Published TDM model PTA bars read from Padari 2016 Figure 3
+pub_fig3 <- tibble::tibble(
+  target = c("AUC/MIC > 300", "AUC/MIC > 400"),
+  pta = c(0.314, 0.155),
+  ci_lo = c(0.290, 0.135),
+  ci_hi = c(0.339, 0.175),
+  group = "Published TDM (Fig. 3)"
+)
+
+pta_plot_df <- dplyr::bind_rows(pta_by_arm, pub_fig3) |>
+  dplyr::mutate(
+    group = factor(
+      group,
+      levels = c(
+        "Published TDM (Fig. 3)",
+        "Cohort mix (13/20 mg/kg/24h)",
+        levels(neofax_arms$regimen)
+      )
+    )
+  )
+
+# Assertions with generous multi-thread headroom:
+# 1. Published TDM cohort mean AUC24 (280.6) is bracketed by 13 and 20 mg/kg/24h arms.
+#    Realised across 2 and 16 threads: 13-arm ~220-240, 20-arm ~330-370 mg*h/L.
+# 2. Cohort mix reproduces the headline finding (<45% for >300, <25% for >400)
+#    within 10-12 percentage points of the published TDM Figure 3 bars (0.314, 0.155).
+# 3. PTA increases from the lowest (13) to highest (40) NeoFax regimen.
+auc_mean_13 <- mean(auc_13)
+auc_mean_20 <- mean(auc_20)
+pta_mix_300 <- pta_by_arm$pta[pta_by_arm$group == "Cohort mix (13/20 mg/kg/24h)" &
+                                pta_by_arm$target == "AUC/MIC > 300"]
+pta_mix_400 <- pta_by_arm$pta[pta_by_arm$group == "Cohort mix (13/20 mg/kg/24h)" &
+                                pta_by_arm$target == "AUC/MIC > 400"]
+pta_13_300  <- pta_by_arm$pta[pta_by_arm$group == "13 mg/kg/24h (q18h)" &
+                                pta_by_arm$target == "AUC/MIC > 300"]
+pta_40_300  <- pta_by_arm$pta[pta_by_arm$group == "40 mg/kg/24h (q6h)" &
+                                pta_by_arm$target == "AUC/MIC > 300"]
+
+stopifnot(
+  auc_mean_13 < 280.6 && 280.6 < auc_mean_20,
+  abs(pta_mix_300 - 0.314) < 0.12,
+  abs(pta_mix_400 - 0.155) < 0.10,
+  pta_40_300 > pta_13_300 + 0.40
+)
+
+ggplot2::ggplot(pta_plot_df, ggplot2::aes(target, pta, fill = group)) +
+  ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.8), width = 0.72) +
+  ggplot2::geom_errorbar(
+    ggplot2::aes(ymin = ci_lo, ymax = ci_hi),
+    position = ggplot2::position_dodge(width = 0.8),
+    width = 0.2
+  ) +
+  ggplot2::scale_y_continuous(limits = c(0, 1), labels = function(x) sprintf("%.0f%%", 100 * x)) +
+  ggplot2::labs(
+    x = "PK/PD target",
+    y = "Probability of target attainment (PTA)",
+    fill = "Source / regimen",
+    title = "Figure 3 -- PTA for hospital CoNS MIC distribution",
+    caption = "Replicates Figure 3 of Padari 2016 (TDM model bars and 95% CI vs. simulated NeoFax regimens)."
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+Note on Figure 2: Padari 2016 Figure 2 is a boxplot comparing observed
+individual TDM `AUC/MIC` between clinical failure (n = 18 episodes, median
+210.1) and clinical success (n = 39 episodes, median 268.6) in culture-proven
+sepsis; because per-patient outcomes and individual pathogen MIC pairings are
+not published, Figure 2 is not simulated from the PK model.
+
+# PKNCA validation
+
+We run PKNCA on both (1) the single-dose typical-value profile (`AUC0-inf` and
+terminal `half.life`) and (2) the steady-state intervals across all four NeoFax
+2010 regimens (`Cmax`, `Cmin`, `AUC0-tau`, and `Cav = AUC0-tau / tau`).
+
+```{r pknca}
+# 1. Single-dose typical-value PKNCA (10 mg/kg 1-h IV infusion, 1.317 kg neonate)
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), treatment = "10 mg/kg single dose") |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_sd_nca <- ev_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "10 mg/kg single dose") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_nca, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = int_sd))
+
+# 2. Steady-state PKNCA across the four NeoFax 2010 regimens (typical + stochastic)
+# Shift steady-state window [t_ss, t_ss + tau] to [0, tau] so PKNCA integrates
+# cleanly over each regimen's own dosing interval with a guaranteed time = 0 row.
+sim_typ_ss_nca <- sim_typ[sim_typ$time >= t_ss & sim_typ$time <= t_ss + sim_typ$tau, ] |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    time = time - t_ss,
+    Cc = pmax(Cc, 0),
+    regimen = as.character(regimen)
+  ) |>
+  dplyr::select(id, time, Cc, regimen, tau)
+
+dose_typ_ss_nca <- events_typ |>
+  dplyr::filter(evid == 1, time == t_ss) |>
+  dplyr::mutate(time = 0, regimen = as.character(regimen)) |>
+  dplyr::select(id, time, amt, regimen)
+
+int_typ_ss <- neofax_arms |>
+  dplyr::transmute(
+    regimen = as.character(regimen),
+    start = 0,
+    end = tau,
+    cmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE,
+    cav = TRUE
+  ) |>
+  as.data.frame()
+
+conc_typ_ss_obj <- PKNCA::PKNCAconc(
+  sim_typ_ss_nca, Cc ~ time | regimen + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_typ_ss_obj <- PKNCA::PKNCAdose(
+  dose_typ_ss_nca, amt ~ time | regimen + id,
+  doseu = "mg"
+)
+nca_typ_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_ss_obj, dose_typ_ss_obj, intervals = int_typ_ss)
+)
+
+# Stochastic cohort steady-state PKNCA (100 virtual neonates per regimen)
+sim_stoch_ss_nca <- sim_stoch[sim_stoch$time >= t_ss & sim_stoch$time <= t_ss + sim_stoch$tau, ] |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    time = time - t_ss,
+    Cc = pmax(Cc, 0),
+    regimen = as.character(regimen)
+  ) |>
+  dplyr::select(id, time, Cc, regimen)
+
+dose_stoch_ss_nca <- events_stoch |>
+  dplyr::filter(evid == 1, time == t_ss) |>
+  dplyr::mutate(time = 0, regimen = as.character(regimen)) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_stoch_ss_obj <- PKNCA::PKNCAconc(
+  sim_stoch_ss_nca, Cc ~ time | regimen + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_stoch_ss_obj <- PKNCA::PKNCAdose(
+  dose_stoch_ss_nca, amt ~ time | regimen + id,
+  doseu = "mg"
+)
+nca_stoch_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_stoch_ss_obj, dose_stoch_ss_obj, intervals = int_typ_ss)
+)
+```
+
+## Comparison against analytical and published reference values
+
+Because Padari 2016 reports cohort-level steady-state `AUC0-24`
+(`280.6 +/- 102.0 mg*h/L`) rather than per-regimen NCA tables, we verify the
+packaged model via `nlmixr2lib::ncaComparisonTable()` against (a) the exact
+closed-form two-compartment single-dose `AUC0-inf = Dose / CL` and terminal
+`t1/2,beta = log(2) / beta`, and (b) the exact steady-state `AUC0-tau = Dose / CL`
+and `Cav = DailyDose / (24 * CL)` across all four NeoFax 2010 regimens.
+
+```{r nca-compare}
+ref_sd <- tibble::tibble(
+  treatment = "10 mg/kg single dose",
+  aucinf.obs = dose_sd / cl_typ,
+  half.life = thalf_beta
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = ref_sd,
+  by = "treatment",
+  units = c(aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Single-dose typical-value PKNCA vs. exact two-compartment closed form (10 mg/kg 1-h IV infusion, 1.317 kg neonate). * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+ref_ss <- neofax_arms |>
+  dplyr::transmute(
+    regimen = as.character(regimen),
+    auclast = dose_mgkg / 0.06,
+    cav = daily_mgkg / (24 * 0.06)
+  )
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_ss,
+  reference = ref_ss,
+  by = "regimen",
+  units = c(auclast = "mg*h/L", cav = "mg/L"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Steady-state typical-value PKNCA vs. exact closed form across NeoFax 2010 regimens. * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic PKNCA gates (tight bounds: trapezoidal grid error < 1%)
+sd_res <- as.data.frame(nca_sd$result)
+auc_sd_sim <- sd_res$PPORRES[sd_res$PPTESTCD == "aucinf.obs"]
+hl_sd_sim  <- sd_res$PPORRES[sd_res$PPTESTCD == "half.life"]
+ss_res <- as.data.frame(nca_typ_ss$result) |>
+  dplyr::left_join(ref_ss, by = "regimen")
+auc_ss_err <- abs(ss_res$PPORRES[ss_res$PPTESTCD == "auclast"] /
+                    ss_res$auclast[ss_res$PPTESTCD == "auclast"] - 1)
+cav_ss_err <- abs(ss_res$PPORRES[ss_res$PPTESTCD == "cav"] /
+                    ss_res$cav[ss_res$PPTESTCD == "cav"] - 1)
+
+stopifnot(
+  length(auc_sd_sim) == 1L,
+  length(hl_sd_sim) == 1L,
+  abs(auc_sd_sim / (dose_sd / cl_typ) - 1) < 0.01,
+  abs(hl_sd_sim / thalf_beta - 1) < 0.01,
+  max(auc_ss_err) < 0.01,
+  max(cav_ss_err) < 0.01
+)
+
+# Stochastic cohort PKNCA summary across regimens
+nca_stoch_tbl <- as.data.frame(nca_stoch_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(val = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)) |>
+  dplyr::select(regimen, PPTESTCD, val) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::mutate(regimen = factor(regimen, levels = levels(neofax_arms$regimen))) |>
+  dplyr::arrange(regimen) |>
+  dplyr::select(regimen, cmax, cmin, auclast, cav) |>
+  dplyr::rename(
+    "NeoFax 2010 regimen" = regimen,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUC0-tau,ss (mg*h/L)" = auclast,
+    "Cavg,ss (mg/L)" = cav
+  )
+
+knitr::kable(
+  nca_stoch_tbl,
+  caption = "Stochastic steady-state PKNCA summary (median and 5th-95th percentiles, 100 virtual neonates/arm)."
+)
+```
+
+# Assumptions and deviations
+
+- **Non-parametric NPAG distribution approximated by independent log-normal
+  marginals.** Pmetrics NPAG estimates a discrete joint support-point
+  distribution. Padari 2016 reports only marginal means and SDs (no medians,
+  support points, or parameter correlations). Each typical value is encoded as
+  `log(mean)` and between-subject variability as `omega^2 = log(1 + (SD/mean)^2)`
+  with independent etas.
+- **Unreported residual error.** Methods ("TDM population model") does not
+  report the Pmetrics assay-error polynomial or gamma/lambda weighting term,
+  and the article has no supplementary material. Both `propSd` and `addSd` are
+  encoded as `fixed(0)` rather than invented.
+- **Linear weight scaling.** All four TDM model parameters are reported per kg
+  of body weight (`L/h*kg` and `L/kg`), so `WT` (source column `CW`, converted
+  from grams in Table 2 to kg) enters linearly on `cl`, `vc`, `q`, and `vp`.
+  No additional covariates were included in the TDM population model.
+- **External Anderson (2006) comparator excluded.** Padari 2016 also ran
+  simulations using the previously published one-compartment neonatal model of
+  Anderson et al. (2006) with renal function fixed to 1, but did not reprint
+  its structural parameters; only Padari et al.'s original two-compartment TDM
+  model is packaged here.
+- **Published typos and count discrepancy.** Results prints the steady-state
+  24-h AUC unit as `mg/kg*L` (`280.6 +/- 102.0 mg/kg*L` and
+  `287.1 +/- 74.2 mg/kg*L`), which is dimensionally `mg*h/L`
+  (`~17 mg/kg/24 h / 0.06 L/h/kg = 283 mg*h/L`). Results prose reports 186 TDM
+  data points across 88 episodes, whereas Table 2 lists 187 samples across 76
+  patients; `population$n_concentrations` records 186 and notes both figures.
+- **Digitised figure values for validation.** The 187 CoNS isolate counts in
+  Figure 1 and the published TDM PTA bars in Figure 3 (`~0.314` for
+  `AUC/MIC > 300`, `~0.155` for `AUC/MIC > 400`) were read by the maintainers
+  from the published figures; no model parameter was digitised or tuned.
+- **Literature correction check.** No erratum or corrigendum was identified for
+  `doi:10.1186/s12887-016-0753-0` in the PMC JATS XML record as of 2026-12-25.

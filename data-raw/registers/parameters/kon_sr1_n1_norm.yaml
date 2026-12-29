@@ -1,0 +1,13 @@
+names:
+- kon_sr1_n1_norm
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  kon_sr1_n1_norm: sVEGFR1-NRP1 association rate constant in normal tissue of a VEGF
+    angiogenesis model.
+example_models:
+- Chu_2016_vegf165b_human_qsp.R
+- Wu_2009_vegf_svegfr1_qsp.R
+gloss: canonical sVEGFR1-NRP1 association rate constant in normal tissue of a VEGF
+  angiogenesis model, Chu 2016 and Wu 2009 models
+section: Parameters shared within one model lineage

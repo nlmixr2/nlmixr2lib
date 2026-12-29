@@ -1,0 +1,20 @@
+names:
+- cmap
+role: Compound muscle action potential (CMAP) amplitude used as a neuromuscular-blockade
+  pharmacodynamic endpoint (typically expressed as % of pre-treatment baseline, or
+  in mV; the model's `units` say which). In an indirect-response K-PD model of botulinum
+  neurotoxin type A, the virtual drug-infusion rate inhibits CMAP production (`Kin`),
+  reducing amplitude from baseline until the virtual drug pool decays.
+source_aliases:
+- alias: CMAP
+  note: '`CMAP`, `A(2)` -- Ryu 2024 Figure 1 and Equation 2.'
+  from: bullet
+example_models:
+- Ryu_2024_botulinumToxinA_mouse.R
+- Ryu_2024_botulinumToxinA_rat.R
+- Ryu_2024_botulinumToxinA_human.R
+notes: Standard electrophysiological acronym with no collision in the register. Multi-endpoint
+  models suffix CMAP-specific IDR parameters with `_cmap` (`lemax_cmap`, `ledk50_cmap`,
+  `lkin_cmap`, `lrbase_cmap`, `addSd_cmap`).
+gloss: canonical compound muscle action potential output compartment
+section: Neuromuscular blockade pharmacodynamic states

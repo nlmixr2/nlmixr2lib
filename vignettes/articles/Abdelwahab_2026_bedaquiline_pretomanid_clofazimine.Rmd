@@ -1,0 +1,439 @@
+---
+title: "Bedaquiline, pretomanid and clofazimine exposure-QTc (Abdelwahab 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline, pretomanid and clofazimine exposure-QTc (Abdelwahab 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20261224)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Abdelwahab_2026_bedaquiline_pretomanid_clofazimine")()$reference`
+* Description: `r readModelDb("Abdelwahab_2026_bedaquiline_pretomanid_clofazimine")()$description`
+* Article: <https://doi.org/10.1128/aac.01399-25>
+
+Abdelwahab et al. (2026) describe a single joint concentration-QTc model for
+three QT-prolonging anti-tuberculosis drugs given together: bedaquiline (through
+its N-desmethyl metabolite M2, BDQM2), pretomanid and clofazimine. The data come
+from a 14-day phase 2A early-bactericidal-activity study in 105 adults with
+drug-susceptible pulmonary tuberculosis (2062 triplicate ECGs, 1089 with
+time-matched plasma concentrations).
+
+The model is **pharmacodynamic only**: the Fridericia-corrected QT interval
+(QTcF, ms) is predicted from the instantaneous plasma concentrations of the three
+drugs, each supplied as a time-varying covariate
+(`CP_BEDAQUILINE_M2_MGL`, `CP_CLOFAZIMINE_MGL`, `CP_PRETOMANID_MGL`). No
+population PK is solved here; a downstream user supplies the concentration
+trajectories from companion PK models (for example the Svensson bedaquiline
+family and `Abdelwahab_2020_clofazimine.R` in this registry).
+
+Four structural pieces build the prediction:
+
+1. a **baseline** QTcF (393 ms) shifted by age (`+0.472 ms` per year from 37.5);
+2. a **three-harmonic diurnal cosine** (24-h, 12-h and 6-h rhythms, driven by
+   the wall-clock hour `TCLOCK`) multiplying that baseline;
+3. an additive **secular trend** that rises exponentially to 6.33 ms with a
+   1.04-week half-life over the treatment course; and
+4. a **competitive-interaction** drug effect in which the three drugs share one
+   maximal effect (`Emax` 44.5 ms) but each companion drug right-shifts the
+   others' potency (`EC50` 0.57, 0.903 and 26.9 mg/L for BDQM2, clofazimine and
+   pretomanid).
+
+The headline finding is reassuring: no simulated QTcF exceeded 500 ms and fewer
+than 1% exceeded 480 ms, though older patients with non-Black ancestry (a
+surrogate for higher BDQM2 accumulation) were most likely to exceed a 30 ms
+rise.
+
+# Population
+
+The analysis cohort was 105 treatment-naive adults with drug-susceptible
+pulmonary tuberculosis enrolled in a 14-day phase 2A early-bactericidal-activity
+study in South Africa; 12 (11.4%) were living with HIV-1. Median age was 30 years
+(IQR 23-40), median total body weight 53.8 kg (IQR 46.9-60.4), median fat-free
+mass 42.7 kg, and 65 (61.9%) were male. Median baseline QTcF was 390 ms (IQR
+379-401).
+
+Bedaquiline was dosed 400 mg on day 1, 300 mg on day 2 and 200 mg on days 3-14;
+clofazimine 300 mg on days 1-3 then 100 mg to day 14; pretomanid 200 mg daily for
+14 days; given alone or in combination, with pyrazinamide-only and HRZE control
+arms. Triplicate 12-lead ECGs were collected on the pre-treatment day and on days
+1, 2, 3, 8, 14 and 28, pre-dose and at 5 and 10 h post-dose.
+
+The same information is available programmatically via the model's `population`
+metadata, e.g.
+`readModelDb("Abdelwahab_2026_bedaquiline_pretomanid_clofazimine")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry. The table below collects them in one place for review. Between-subject
+variances are the approximate-%CV reading of Table 2 footnote e,
+`omega^2 = (CV/100)^2` (see Assumptions and deviations).
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lrbase` | log(393) ms | Table 2 'QTcF base (ms)' 393 (390-396) |
+| `e_age_rbase` | 0.472 ms/year | Table 2 'Age-effect (ms per year)' 0.472 (0.27-0.685); centred at 37.5 (footnote c) |
+| `rbase_circ_famp1` | 0.0113 | Table 2 '24-h cycle amplitude (%)' 1.13 |
+| `rbase_circ_famp2` | 0.00586 | Table 2 '12-h cycle amplitude (%)' 0.586 |
+| `rbase_circ_famp3` | 0.00289 | Table 2 '6-h cycle amplitude (%)' 0.289 |
+| `tacro1` | 3.32 h | Table 2 '24-h cycle acrophase (h)' 3.32 |
+| `tacro2` | 3.54 h | Table 2 '12-h cycle acrophase (h)' 3.54 |
+| `tacro3` | 5.14 h | Table 2 '6-h cycle acrophase (h)' 5.14 |
+| `lrbase_exp_emax` (QTcss) | log(6.33) ms | Table 2 'QTcss (ms)' 6.33 (4.34-8.79) |
+| `lrbase_exp_thalf` (T1/2) | log(1.04) weeks | Table 2 'T1/2 (weeks)' 1.04 (0.58-2.29) |
+| `lemax` | log(44.5) ms | Table 2 'Emax (ms)' 44.5 (38.3-53.5) |
+| `lec50_m2` | log(0.57) mg/L | Table 2 'EC50 BDQM2 (mg/L)' 0.57 (0.28-1.26) |
+| `lec50_clofazimine` | log(0.903) mg/L | Table 2 'EC50 CFZ (mg/L)' 0.903 (0.563-1.61) |
+| `lec50_pretomanid` | log(26.9) mg/L | Table 2 'EC50 Pa (mg/L)' 26.9 (15.2-51.2); prior 25.3 (footnote d) |
+| `etalrbase` | (3.4%CV)^2 | Table 2 'QTcF base (%CV)' 3.4 |
+| `etalrbase_exp_emax` | (81.5%CV)^2 | Table 2 'QTcss' 81.5 |
+| `etalec50_clofazimine` | (92%CV)^2 | Table 2 'CFZ EC50' 92 |
+| `etalec50_m2` | (168%CV)^2 | Table 2 'BDQM2 EC50' 168 |
+| `eta_re_add` | (31.1%CV)^2 | Table 2 'Residual variability' 31.1 |
+| `addSd` | 8.59 ms | Table 2 'Additive error (ms)' 8.59 (8.06-9.17) |
+
+The competitive-interaction equation (Equation 2) is published only as an image
+(`aac.01399-25.m002.jpg`); each drug's effect is
+
+```
+DE_X = Emax * (C_X / EC50_X) /
+       ((1 + C_Y / EC50_Y) * (1 + C_Z / EC50_Z) + C_X / EC50_X)
+```
+
+and the total QT effect is `DE_BDQM2 + DE_CFZ + DE_Pa`. When the companion
+concentrations `C_Y` and `C_Z` are zero this collapses to an ordinary Emax term
+`Emax * C_X / (EC50_X + C_X)`.
+
+```{r model}
+mod <- readModelDb("Abdelwahab_2026_bedaquiline_pretomanid_clofazimine")
+
+# Typical-value (no random effects) form. `omega = NA` is also passed at every
+# rxSolve() below: zeroRe() alone is not sufficient because rxode2 can retain a
+# previous solve's omega in the compiled model and silently re-sample etas.
+mod_typ <- rxode2::zeroRe(mod)
+
+# rxUi form, used once for the between-subject-variability cohort (its $omega).
+mod_ui <- rxode2::rxode(mod)
+```
+
+A small helper builds a single-record event table (no dose, one observation row)
+at a given set of covariate values. Observations are evaluated with
+`cmt = NA_character_`; this is a PD-only algebraic model with no compartments.
+
+```{r helper}
+qtc_at <- function(model, cm2 = 0, ccfz = 0, cpa = 0,
+                   age = 37.5, tclock = 0, time = 0) {
+  ev <- tibble::tibble(
+    cm2 = cm2, ccfz = ccfz, cpa = cpa,
+    AGE = age, TCLOCK = tclock, time = time
+  ) |>
+    dplyr::mutate(
+      id = seq_len(dplyr::n()),
+      CP_BEDAQUILINE_M2_MGL = cm2,
+      CP_CLOFAZIMINE_MGL = ccfz,
+      CP_PRETOMANID_MGL = cpa,
+      evid = 0, amt = 0, cmt = NA_character_
+    )
+  as.data.frame(rxode2::rxSolve(
+    model, events = ev, omega = NA,
+    keep = c("CP_BEDAQUILINE_M2_MGL", "CP_CLOFAZIMINE_MGL",
+             "CP_PRETOMANID_MGL", "AGE", "TCLOCK")
+  ))
+}
+```
+
+# Structural verification
+
+These are exact identities of the encoded equations, so they are asserted at
+machine precision rather than with a tolerance.
+
+**Each drug alone reaches half of Emax at its own EC50.** With the companion
+concentrations set to zero, the competitive term is an ordinary Emax function, so
+the drug effect at a drug's EC50 must be exactly `Emax / 2 = 22.25` ms, and it
+must approach `Emax = 44.5` ms at a very high concentration.
+
+```{r structural-emax}
+emax <- 44.5
+ec50 <- c(m2 = 0.57, cfz = 0.903, pa = 26.9)
+
+at_ec50 <- c(
+  qtc_at(mod_typ, cm2 = ec50[["m2"]])$drug_effect,
+  qtc_at(mod_typ, ccfz = ec50[["cfz"]])$drug_effect,
+  qtc_at(mod_typ, cpa = ec50[["pa"]])$drug_effect
+)
+at_high <- c(
+  qtc_at(mod_typ, cm2 = 1e5)$drug_effect,
+  qtc_at(mod_typ, ccfz = 1e5)$drug_effect,
+  qtc_at(mod_typ, cpa = 1e7)$drug_effect
+)
+
+stopifnot(
+  isTRUE(all.equal(at_ec50, rep(emax / 2, 3), tolerance = 1e-9)),
+  isTRUE(all.equal(at_high, rep(emax, 3), tolerance = 1e-4))
+)
+
+knitr::kable(
+  tibble::tibble(
+    Drug = c("BDQM2", "Clofazimine", "Pretomanid"),
+    `EC50 (mg/L)` = ec50,
+    `DE at EC50 (ms)` = at_ec50,
+    `DE at saturation (ms)` = at_high
+  ),
+  digits = 3,
+  caption = "Each drug alone: half of Emax at its EC50, Emax at saturation."
+)
+```
+
+**The companion drugs right-shift potency (competitive antagonism).** When
+clofazimine and pretomanid are also present, BDQM2 at its own EC50 produces
+*less* than half of Emax, because its effective potency is reduced. This is the
+defining behaviour of the competitive-interaction model (Figure 1 of the paper).
+
+```{r structural-competition}
+de_m2_alone <- qtc_at(mod_typ, cm2 = ec50[["m2"]])$de_m2
+de_m2_with_companions <- qtc_at(
+  mod_typ, cm2 = ec50[["m2"]], ccfz = ec50[["cfz"]], cpa = ec50[["pa"]]
+)$de_m2
+stopifnot(de_m2_with_companions < de_m2_alone)
+```
+
+**The secular trend rises to QTcss with a `T1/2`-week half-life.** At one
+half-life (1.04 weeks) the additive trend must be exactly half of the 6.33 ms
+plateau, and it must approach the full plateau at long times.
+
+```{r structural-secular}
+qtcss <- 6.33
+thalf_h <- 1.04 * 24 * 7
+sec_half <- qtc_at(mod_typ, time = thalf_h)$secular
+sec_plateau <- qtc_at(mod_typ, time = 1e6)$secular
+stopifnot(
+  isTRUE(all.equal(sec_half, qtcss / 2, tolerance = 1e-9)),
+  isTRUE(all.equal(sec_plateau, qtcss, tolerance = 1e-6))
+)
+```
+
+**The age effect is an exact linear shift of the baseline.** The pre-circadian
+baseline `base_age` must change by `0.472` ms per year of age from the 37.5-year
+centre.
+
+```{r structural-age}
+age_slope <- diff(c(
+  qtc_at(mod_typ, age = 37.5)$base_age,
+  qtc_at(mod_typ, age = 47.5)$base_age
+)) / 10
+stopifnot(isTRUE(all.equal(age_slope, 0.472, tolerance = 1e-9)))
+```
+
+# Replicate published figures
+
+## Figure 2 -- single-drug concentration-QTc effects
+
+Figure 2 shows each drug's own QTcF effect assuming no interaction (companion
+concentrations zero). Each is an Emax curve sharing `Emax = 44.5` ms with its own
+EC50.
+
+```{r figure-2, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 2 of Abdelwahab 2026: single-drug QTcF effects (no interaction)."}
+conc_rel <- 10^seq(-2, 1.5, length.out = 120) # multiples of each EC50
+
+fig2 <- dplyr::bind_rows(
+  tibble::tibble(Drug = "BDQM2", conc = ec50[["m2"]] * conc_rel,
+                 de = vapply(conc, function(x) qtc_at(mod_typ, cm2 = x)$de_m2, numeric(1))),
+  tibble::tibble(Drug = "Clofazimine", conc = ec50[["cfz"]] * conc_rel,
+                 de = vapply(conc, function(x) qtc_at(mod_typ, ccfz = x)$de_cfz, numeric(1))),
+  tibble::tibble(Drug = "Pretomanid", conc = ec50[["pa"]] * conc_rel,
+                 de = vapply(conc, function(x) qtc_at(mod_typ, cpa = x)$de_pa, numeric(1)))
+)
+
+ggplot(fig2, aes(conc, de, colour = Drug)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = emax, linetype = "dotted") +
+  geom_hline(yintercept = emax / 2, linetype = "dotted") +
+  scale_x_log10() +
+  labs(
+    x = "Plasma concentration (mg/L, log scale)",
+    y = "QTcF drug effect (ms)",
+    caption = "Dotted lines: Emax (44.5 ms) and Emax/2 (22.25 ms). Each curve crosses Emax/2 at its EC50."
+  ) +
+  theme_bw()
+```
+
+## Figure 1 -- competitive antagonism shifts a drug's curve rightward
+
+Figure 1 illustrates the mechanism: a companion drug shifts a drug's
+concentration-effect curve to the right (lower apparent potency). Here the BDQM2
+curve is drawn alone and with clofazimine and pretomanid fixed at their median
+exposures.
+
+```{r figure-1, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 1 of Abdelwahab 2026: companion drugs right-shift the BDQM2 curve."}
+bdqm2_grid <- 10^seq(-2, 1.5, length.out = 120)
+# Representative companion exposures near each drug's EC50.
+ccfz_med <- ec50[["cfz"]]
+cpa_med <- ec50[["pa"]]
+
+fig1 <- dplyr::bind_rows(
+  tibble::tibble(
+    Scenario = "BDQM2 alone", conc = bdqm2_grid,
+    de = vapply(conc, function(x) qtc_at(mod_typ, cm2 = x)$de_m2, numeric(1))
+  ),
+  tibble::tibble(
+    Scenario = "BDQM2 + clofazimine + pretomanid", conc = bdqm2_grid,
+    de = vapply(conc, function(x)
+      qtc_at(mod_typ, cm2 = x, ccfz = ccfz_med, cpa = cpa_med)$de_m2, numeric(1))
+  )
+)
+
+ggplot(fig1, aes(conc, de, colour = Scenario)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  labs(
+    x = "BDQM2 plasma concentration (mg/L, log scale)",
+    y = "BDQM2 QTcF effect (ms)",
+    caption = "Companion drugs at their EC50 reduce the apparent BDQM2 potency (rightward shift)."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figure 2 -- diurnal baseline
+
+The baseline QTcF oscillates around 393 ms over the day under the three-harmonic
+cosine. The oscillation is small (about +/-1.5%), as the sub-2% amplitudes imply.
+
+```{r supp-figure-2, fig.width = 7, fig.height = 4, fig.cap = "Replicates Supplementary Figure 2 of Abdelwahab 2026: diurnal baseline QTcF."}
+diurnal <- qtc_at(mod_typ, tclock = seq(0, 24, by = 0.1))
+
+# Mean over a full day is the mesor (393 ms at the 37.5-year centre); the swing
+# is a few ms. Robust, machine-independent checks (typical-value solve).
+stopifnot(
+  abs(mean(diurnal$qtc_base) - 393) < 0.5,
+  diff(range(diurnal$qtc_base)) > 5,
+  diff(range(diurnal$qtc_base)) < 20
+)
+
+ggplot(diurnal, aes(TCLOCK, qtc_base)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_hline(yintercept = 393, linetype = "dotted") +
+  labs(x = "Time of day (h since midnight)", y = "Baseline QTcF (ms)") +
+  theme_bw()
+```
+
+## Supplementary Figure 3 -- secular trend
+
+The secular trend rises to 6.33 ms, reaching about 98% of the plateau by 6 weeks
+(six half-lives would be 6.2 weeks).
+
+```{r supp-figure-3, fig.width = 7, fig.height = 4, fig.cap = "Replicates Supplementary Figure 3 of Abdelwahab 2026: secular trend over the treatment course."}
+weeks <- seq(0, 26, by = 0.25)
+secular <- qtc_at(mod_typ, time = weeks * 24 * 7)
+secular$weeks <- weeks
+
+ggplot(secular, aes(weeks, secular)) +
+  geom_line(colour = "darkgreen", linewidth = 0.8) +
+  geom_hline(yintercept = qtcss, linetype = "dotted") +
+  labs(x = "Time on treatment (weeks)", y = "Secular QTcF increase (ms)") +
+  theme_bw()
+```
+
+# Between-subject variability
+
+The published Figure 2 shaded bands reflect parameter uncertainty; the model also
+carries between-subject variability on the baseline, the secular-trend plateau
+and the BDQM2 and clofazimine EC50s, plus log-normal variability on the residual
+SD. The cohort below draws 200 virtual subjects and evaluates the total QTcF at a
+representative combined exposure (each drug near its EC50) after the secular trend
+has plateaued. This is also the check that the sampled Omega is non-degenerate
+and solvable.
+
+```{r cohort, fig.width = 7, fig.height = 4, fig.cap = "QTcF across 200 virtual subjects at a representative combined exposure (between-subject variability only)."}
+n_sub <- 200L
+cohort_ev <- tibble::tibble(id = seq_len(n_sub)) |>
+  dplyr::mutate(
+    AGE = 37.5, TCLOCK = 12,
+    CP_BEDAQUILINE_M2_MGL = ec50[["m2"]],
+    CP_CLOFAZIMINE_MGL = ec50[["cfz"]],
+    CP_PRETOMANID_MGL = ec50[["pa"]],
+    time = 26 * 24 * 7, evid = 0, amt = 0, cmt = NA_character_
+  )
+
+cohort <- rxode2::rxSolve(
+  mod_ui, events = cohort_ev, omega = mod_ui$omega,
+  keep = c("CP_BEDAQUILINE_M2_MGL")
+) |>
+  as.data.frame()
+
+# Confirm the between-subject variability was actually sampled rather than
+# silently dropped (the opposite failure mode to the typical-value solves).
+stopifnot(dplyr::n_distinct(round(cohort$drug_effect, 8)) > 1L)
+
+ggplot(cohort, aes(QTcF)) +
+  geom_histogram(bins = 30, fill = "steelblue", alpha = 0.7) +
+  labs(x = "QTcF (ms)", y = "Number of subjects") +
+  theme_bw()
+```
+
+# No non-compartmental analysis
+
+This is a pharmacodynamic model with no PK compartment, no dose and no
+concentration-time profile of its own, so non-compartmental analysis (PKNCA) does
+not apply. Validation uses the structural identities above and reproduction of
+the published concentration-effect, diurnal and secular-trend figures instead.
+
+# Assumptions and deviations
+
+* **Between-subject variances use the approximate-%CV reading.** Table 2 footnote
+  e states that BSV "was assumed to be log-normally distributed and reported as
+  approximate %CV", so each variance is encoded as `omega^2 = (CV/100)^2` rather
+  than the exact log-normal `log(1 + (CV/100)^2)`. This is the convention the same
+  group uses in `Abdelwahab_2020_clofazimine.R`, and it is the reading that
+  reproduces the paper's own simulated dQTcF rates (Supplement Table 1 and Table
+  3). The difference is largest for the BDQM2 EC50: the approximate reading gives
+  a variance of 2.8224 (168% CV) where the exact reading would give 1.3409. A
+  clarification from the authors on the exact convention would be worth
+  collecting.
+* **The regimen-level dQTcF>30 ms simulation tables are not reproduced.** Table 3
+  and Supplement Table 1 report the percentage of a 100 000-replicate virtual
+  cohort exceeding ICH thresholds under specific dosing regimens (UNITE4TB BDQ,
+  BPaL, CFZ 100 mg QD) over 26 weeks. Reproducing them requires companion
+  population PK models for bedaquiline/M2, clofazimine and pretomanid to generate
+  the concentration-time trajectories (with their own PK between-subject and
+  inter-occasion variability), plus a 100 000-subject cohort -- both out of scope
+  for this PD-only model and far beyond the vignette cohort cap. The structural
+  identities and figure reproductions above exercise every parameter of the model
+  itself.
+* **Age enters inside the diurnal multiplier.** The baseline is encoded as
+  `(393 * exp(eta) + 0.472 * (AGE - 37.5)) * (1 + diurnal)`; the paper states the
+  age-shifted baseline is "multiplied by" the diurnal cosine. The alternative of
+  adding the age term outside the multiplier differs by at most the diurnal
+  amplitude (under 2%) of the age shift, i.e. well under 0.3 ms over the studied
+  age range.
+* **Model time is in hours; the secular trend is parameterised in weeks.** The
+  `model()` block converts `t / (24 * 7)` to weeks for the secular-trend term.
+  Supply observation times in hours.
+* **`TCLOCK` must be supplied as the wall-clock hour of each observation.** The
+  diurnal rhythm is a function of time of day, not of time on treatment. Where a
+  cohort's ECGs are all drawn at one time of day, a single `TCLOCK` value per
+  subject suffices.
+* **The pretomanid effect was linear over the observed range.** During model
+  development pretomanid's concentration-QT effect was linear; it was folded into
+  the shared-Emax competitive model through an informative prior on its EC50 (26.9
+  mg/L; prior 25.3 mg/L, ~30% uncertainty, Table 2 footnote d), so over the
+  observed pretomanid range the Emax term is close to linear.
+* **No between-subject variability on Emax.** The paper reports that BSV on the
+  shared Emax was not identifiable (it collapsed to zero) and was not included;
+  the encoded model follows this, carrying BSV only on the baseline, the
+  secular-trend plateau and the BDQM2 and clofazimine EC50s.
+* **No population PK model is used here.** Concentrations are supplied directly as
+  covariate values, matching how the paper fitted the model. A user wanting to
+  drive this PD model from a simulated PK profile must supply their own
+  concentration trajectories for BDQM2, clofazimine and pretomanid.

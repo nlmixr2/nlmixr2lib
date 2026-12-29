@@ -54,7 +54,7 @@ Garonzik_2016_daptomycin <- function() {
   )
 
   covariateData <- list(
-    HS = list(
+    HUMAN_SERUM_PCT = list(
       description = "Human serum percentage (v/v) supplementing Mueller-Hinton broth in the in-vitro time-kill experiment",
       units = "% v/v",
       type = "categorical",
@@ -148,9 +148,9 @@ Garonzik_2016_daptomycin <- function() {
     lsc50       <- log(0.0468);              label("Effective daptomycin concentration for 50% Smax (mg/L)")                     # Garonzik 2016 Table 2 (SC50_s); shared across subpopulations
 
     # ---- Direct killing (per subpopulation) ----
-    lkmax_s     <- log(14.0);                label("Maximum direct killing rate constant, susceptible (1/h)")    # Garonzik 2016 Table 2 (Kmax_s)
-    lkmax_i     <- log(1.45);                label("Maximum direct killing rate constant, intermediate (1/h)")   # Garonzik 2016 Table 2 (Kmax_i)
-    kmax_r      <- fixed(0);                 label("Maximum direct killing rate constant, resistant (1/h)") # Garonzik 2016 Table 2 footnote: "Kmax_r was estimated close to zero and was thus fixed to zero"
+    lkkill_s     <- log(14.0);                label("Maximum direct killing rate constant, susceptible (1/h)")    # Garonzik 2016 Table 2 (Kmax_s)
+    lkkill_i     <- log(1.45);                label("Maximum direct killing rate constant, intermediate (1/h)")   # Garonzik 2016 Table 2 (Kmax_i)
+    kkill_r      <- fixed(0);                 label("Maximum direct killing rate constant, resistant (1/h)") # Garonzik 2016 Table 2 footnote: "Kmax_r was estimated close to zero and was thus fixed to zero"
     lkc50       <- log(4.81);                label("Effective daptomycin concentration for 50% Kmax (mg/L)")        # Garonzik 2016 Table 2 (KC50_s); shared across subpopulations
 
     # ---- Residual error ----
@@ -186,8 +186,8 @@ Garonzik_2016_daptomycin <- function() {
     k21     <- exp(lk21)
 
     sc50    <- exp(lsc50)
-    kmax_s  <- exp(lkmax_s)
-    kmax_i  <- exp(lkmax_i)
+    kkill_s  <- exp(lkkill_s)
+    kkill_i  <- exp(lkkill_i)
     kc50    <- exp(lkc50)
 
     # ---- Active fraction selection by experimental HS level ----
@@ -195,11 +195,11 @@ Garonzik_2016_daptomycin <- function() {
     # gives factive = 1 (no serum, no protein binding); the four estimated
     # factive values cover HS = 10, 30, 50, 70. Any HS not in {0,10,30,50,70}
     # yields factive = 0 (deliberately conspicuous, not interpolated).
-    i_hs0  <- HS == 0
-    i_hs10 <- HS == 10
-    i_hs30 <- HS == 30
-    i_hs50 <- HS == 50
-    i_hs70 <- HS == 70
+    i_hs0  <- HUMAN_SERUM_PCT == 0
+    i_hs10 <- HUMAN_SERUM_PCT == 10
+    i_hs30 <- HUMAN_SERUM_PCT == 30
+    i_hs50 <- HUMAN_SERUM_PCT == 50
+    i_hs70 <- HUMAN_SERUM_PCT == 70
     factive <- i_hs0  * 1 +
                i_hs10 * fact_hs10 +
                i_hs30 * fact_hs30 +
@@ -230,9 +230,9 @@ Garonzik_2016_daptomycin <- function() {
     irep_s  <- 1 - sti_s
     irep_i  <- 1 - sti_i
     irep_r  <- 1 - sti_r
-    kill_s  <- kmax_s * dap_eff / (dap_eff + kc50)
-    kill_i  <- kmax_i * dap_eff / (dap_eff + kc50)
-    kill_r  <- kmax_r * dap_eff / (dap_eff + kc50)
+    kill_s  <- kkill_s * dap_eff / (dap_eff + kc50)
+    kill_i  <- kkill_i * dap_eff / (dap_eff + kc50)
+    kill_r  <- kkill_r * dap_eff / (dap_eff + kc50)
 
     # ---- ODE system ----
     # Daptomycin solution concentration: static (no chemical degradation in

@@ -107,7 +107,7 @@ Canini_2015_danoprevir <- function() {
     # in /day; they are converted to /h inside model() by dividing by 24 so
     # the whole system runs on the hour-scale time axis used by PK.
     # =========================================================================
-    lc    <- log(5.28)
+    lkel_virus    <- log(5.28)
     label("Virion clearance rate constant c; converted to 1/h in model() (1/day)")  # Canini 2015 Table 2: c = 5.28 /day (IIV 38.4% CV, se 5.8)
 
     ld    <- log(0.18)
@@ -148,7 +148,7 @@ Canini_2015_danoprevir <- function() {
     etalke   ~ log(1 + 0.303^2)  # Canini 2015 Table 2: ke   IIV = 30.3%  CV -> log(1 + 0.303^2) = 0.0878
     etalk12  ~ log(1 + 0.794^2)  # Canini 2015 Table 2: k12  IIV = 79.4%  CV -> log(1 + 0.794^2) = 0.489
     etalk21  ~ log(1 + 0.892^2)  # Canini 2015 Table 2: k21  IIV = 89.2%  CV -> log(1 + 0.892^2) = 0.585
-    etalc    ~ log(1 + 0.384^2)  # Canini 2015 Table 2: c    IIV = 38.4%  CV -> log(1 + 0.384^2) = 0.138
+    etalkel_virus    ~ log(1 + 0.384^2)  # Canini 2015 Table 2: c    IIV = 38.4%  CV -> log(1 + 0.384^2) = 0.138
     etald    ~ log(1 + 0.559^2)  # Canini 2015 Table 2: d    IIV = 55.9%  CV -> log(1 + 0.559^2) = 0.272
     etalrbase ~ log(1 + 1.18^2)  # Canini 2015 Table 2: V0   IIV = 118%   CV -> log(1 + 1.18^2)  = 0.872
     etalec50 ~ log(1 + 1.52^2)   # Canini 2015 Table 2: EC50 IIV = 152%   CV -> log(1 + 1.52^2)  = 1.197
@@ -187,7 +187,7 @@ Canini_2015_danoprevir <- function() {
     # time axis. V0, EC50, Hill, and p are already dimensionless or scale-
     # neutral with respect to the time axis.
     # =========================================================================
-    c_indiv    <- exp(lc + etalc) / 24
+    c_indiv    <- exp(lkel_virus + etalkel_virus) / 24
     d_indiv    <- exp(ld + etald) / 24
     v0_indiv   <- exp(lrbase + etalrbase)
     ec50_indiv <- exp(lec50 + etalec50)

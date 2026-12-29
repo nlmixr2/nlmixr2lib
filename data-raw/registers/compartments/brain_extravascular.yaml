@@ -1,0 +1,9 @@
+names:
+- brain_extravascular
+role: Drug in brain tissue beyond the BBB (volume `Vbev`, fed via the BBB-clearance
+  term `CLbev`). Paired with `brain_vascular`; transport between the two states is
+  driven by the unbound concentration on each side via the fixed `fu_plasma` and `fu_brain`
+  fractions.
+example_models: Johnson_2011_olanzapine_rat.R
+gloss: canonical brain extravascular compartment
+section: Brain-region namespace

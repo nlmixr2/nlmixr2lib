@@ -1,0 +1,22 @@
+names:
+- a_bile
+role: Cumulative amount of drug excreted into bile, integrating the biliary excretion
+  rate (`d/dt(a_bile) <- r_bile`). Used by whole-body PBPK models that resolve hepatobiliary
+  elimination as a distinct route from renal elimination. In models with enterohepatic
+  recirculation the same biliary flux is *also* returned to an upstream luminal compartment,
+  so this state is a cumulative record of biliary output rather than a closed sink.
+source_aliases:
+- alias: Amet
+  note: '`Amet` -- Sun 2026 (Supporting Information Berkeley Madonna listing, `d/dt(Amet)
+    = Rmet`, whose own comment reads "the amount of drug metabolized in liver" although
+    the main text describes the route as biliary excretion).'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: Distinct from `a_metabolized`, which accumulates drug lost to metabolic conversion
+  and can never be returned to the gut lumen; choose between the two by the route
+  the source paper names, not by the variable name in a deposited control stream.
+  `Mi_2023_cefquinome_pbpk.R` declares the same concept as a `paper_specific_compartments`
+  entry named `bile`, because no canonical existed when it was extracted; migrating
+  it to this name is a follow-up, not part of the founding extraction.
+gloss: canonical PBPK biliary excretion pool
+section: PBPK organ-amount compartments (a_<organ> namespace)

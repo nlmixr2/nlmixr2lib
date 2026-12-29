@@ -148,8 +148,8 @@ est <- function(m, nm) {
 }
 printed <- tibble::tribble(
   ~model, ~par, ~printed,
-  "ipfs", "shape", 1.47,
-  "ipfs", "scale", 568,
+  "ipfs", "shape_loglogistic", 1.47,
+  "ipfs", "scale_loglogistic", 568,
   "ipfs", "e_auc_haz", -0.246,
   "pfs", "e_auc_haz", log(0.812),
   "pfs", "e_tumsld_haz", log(1.80),
@@ -465,8 +465,8 @@ with the hazard multiplier `m = exp(-0.246 * log2(AUC / AUCREF))`. The 90 mg reg
 checks the ODE against it.
 
 ```{r ipfs-closed-form}
-shape <- est("ipfs", "shape")
-scale <- est("ipfs", "scale")
+shape <- est("ipfs", "shape_loglogistic")
+scale <- est("ipfs", "scale_loglogistic")
 lhr <- est("ipfs", "e_auc_haz")
 aucref <- 16.877562
 surv_cf <- function(t, r) ((1 + (0.001 / scale)^shape) / (1 + ((t + 0.001) / scale)^shape))^r

@@ -1,0 +1,8 @@
+names:
+- udca
+role: Ursodeoxycholic acid (UDCA) suffix used by the Zuo 2016 enterohepatic-recycling
+  UDCA PBPK (`stomach_udca` / `intestine_udca` / `portal_udca` / `liver_udca` / `biliary_udca`
+  / `blood_udca`).
+example_models: Zuo_2016_UDCA.R
+gloss: canonical ursodeoxycholic acid suffix
+section: Miscellaneous metabolite suffixes

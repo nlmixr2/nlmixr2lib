@@ -1,0 +1,16 @@
+names:
+- r_depot
+- r_central
+- r_transit1
+type: bare-pk
+role: 'Bare counterparts of `lr_depot`, `lr_central`, `lr_transit1`: the zero-order
+  input rate (amount / time) into the named compartment, used as `rate(<cmt>) <- r_<cmt>`.'
+source_aliases:
+- alias: r1
+  note: '`r1` (retired 2026-12-02, see `lr_depot`).'
+  from: header
+- alias: lr_depot
+  note: '`r1` (retired 2026-12-02, see `lr_depot`).'
+  from: header
+gloss: canonical bare zero-order input rate, named for the compartment it feeds
+section: Log-transformed structural PK parameters

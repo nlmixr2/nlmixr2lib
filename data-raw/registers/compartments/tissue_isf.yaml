@@ -1,0 +1,10 @@
+names:
+- tissue_isf
+role: Antibody amount in the lumped peripheral-tissue interstitial fluid (volume `v_tissue_i`);
+  fed by lymph-reflection convection from `tissue_vasc` and FcRn recycling, drained
+  by lymph flow `lt`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK peripheral-tissue interstitial fluid
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

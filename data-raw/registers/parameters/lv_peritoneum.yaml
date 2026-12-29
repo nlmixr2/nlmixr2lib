@@ -1,0 +1,19 @@
+names:
+- lv_peritoneum
+type: log-transformed-pk
+role: Volume of distribution of the peritoneal-cavity fluid compartment (`peritoneum`)
+  in models that resolve peritoneal fluid as a kinetically distinct space (volume).
+  Parallel to `lv_elf`; bare form `v_peritoneum` is used inside `model()`.
+source_aliases:
+- alias: V2
+  note: '`V2`, `V2pop` -- Carrie 2024 Figure 2, Equation 2, and Table 3 ("peritoneal
+    volume of distribution", 5 L).'
+  from: header
+- alias: V2pop
+  note: '`V2`, `V2pop` -- Carrie 2024 Figure 2, Equation 2, and Table 3 ("peritoneal
+    volume of distribution", 5 L).'
+  from: header
+example_models: Carrie_2024_tazobactam.R
+notes: Distinct from `lvp` / `lvp2`, which name generic peripheral compartments.
+gloss: canonical log-transformed peritoneal-cavity volume
+section: Paper-named mechanistic parameters

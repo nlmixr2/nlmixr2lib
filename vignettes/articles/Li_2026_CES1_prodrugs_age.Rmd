@@ -1,0 +1,327 @@
+---
+title: "CES1-activated prodrugs across age groups (Li 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CES1-activated prodrugs across age groups (Li 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Li et al. (2026) built one whole-body, perfusion-rate-limited prodrug-metabolite
+PBPK framework and applied it to three carboxylesterase-1 (CES1)-activated ester
+prodrugs and their active metabolites: **oseltamivir / oseltamivir carboxylate
+(OSC)**, **enalapril / enalaprilat** and **cilazapril / cilazaprilat**. Because
+the three share an identical structure and differ only in their Table 2
+drug-specific inputs, they are packaged as three model files that this one
+article validates together.
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2026_oseltamivir_pbpk"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics18101211>
+* Models:
+  `r paste(sprintf("\x60%s\x60", c("Li_2026_oseltamivir_pbpk", "Li_2026_enalapril_pbpk", "Li_2026_cilazapril_pbpk")), collapse = ", ")`
+
+Each model is a pair of parallel 13-tissue circuits (prodrug and metabolite)
+coupled at the liver, where CES1 hydrolyses the prodrug to its active metabolite.
+The gut is segmented into stomach, duodenum, jejunum, ileum, cecum and colon,
+each with a lumen and a perfused wall; absorption occurs in the duodenum,
+jejunum and ileum. Age enters through the paper's closed-form relationships for
+albumin ontogeny (Eq 4/5/10), hepatic CES1 ontogeny and liver weight (Eq 6/7),
+and glomerular filtration (Eq 8/9/11); non-eliminating volumes and flows scale
+allometrically from the 70.1 kg / 19-year adult reference (Table 1).
+
+# Population
+
+The framework pooled 25 clinical studies (Table S6). Oseltamivir had the
+richest data: oral 75-150 mg and 2 h IV infusions of 100-400 mg in adults, oral
+2-3.5 mg/kg or 30-135 mg across neonates, infants and children, and oral
+75-200 mg in the elderly (one cohort with mean age 84 years). Enalapril was
+studied at oral 10-20 mg in adults, 0.07-0.14 mg/kg across four pediatric
+cohorts (2 months to 15 years), and 10 mg in a ~70-year geriatric cohort.
+Cilazapril had the smallest dataset: oral 0.5-5 mg in adults and 1 mg in one
+~70-year geriatric cohort, with no pediatric data, so the paper treats it as a
+proof-of-concept extension. Monte-Carlo simulations drew 1000 virtual subjects
+per scenario with a 20% CV applied to Peff, fub, hepatic CLint,CES1 and renal
+CLint,r (Section 2.2); no between-subject variability was fitted.
+
+Each model's `population` metadata is available programmatically, e.g.
+`readModelDb("Li_2026_oseltamivir_pbpk")()$population`.
+
+# Source trace
+
+The per-parameter origin is an in-file comment next to each `ini()` entry. The
+drug-specific inputs below are all from **Table 2**; the system physiology is
+from **Table 1** and **Tables S1-S5**, and the ODE system is from
+**Supplementary Information Eq S1-S14**.
+
+| Parameter | Oseltamivir / OSC | Enalapril / enalaprilat | Cilazapril / cilazaprilat | Source |
+|-----------|-------------------|-------------------------|---------------------------|--------|
+| MW (g/mol) | 312.40 / 284.35 | 376.45 / 348.39 | 417.50 / 389.45 | Table 2 |
+| fup | 0.58 / 0.97 | 0.50 / 0.68 | 0.70 / 0.76 | Table 2 |
+| Rb | 1 / 1 | 0.74 / 0.73 | 1 / 1 | Table 2 |
+| Peff (1e-4 cm/s) | 2.43 | 1.6 | 1.27 (fitted) | Table 2 |
+| CLint,h (mL/min) | 11776 | 784 | 199.7 | Table 2 |
+| CLint,r (mL/min) | 638.2 / 760.1 | 382.3 / 284.6 | 118.3 / 175.4 | Table 2 |
+| Kt:p (adipose...stomach) | Table 2 | Table 2 | Table 2 | Rodgers-Rowland |
+| Intestinal radius | `radius = 0.016*BSA + 0.01592` | (same) | (same) | Eq 3 |
+| Absorption rate | `ka = 2*Peff/radius` | (same) | (same) | Eq S4 |
+| Albumin ontogeny | `1.1287*ln(age) + 33.746` | (same) | (same) | Eq 5 |
+| CES1 ontogeny | `0.1491*ln(age) + 0.5704` | (same) | (same) | Eq 7 |
+| GFR (pediatric) | Eq 9 | (same) | (same) | Eq 9 |
+| GFR decline (>40 y) | 0.75 mL/min/year | (same) | (same) | Eq 11 |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use the
+adult model-development doses of Li 2026 (Figure 2A/F/H): oseltamivir 75 mg,
+enalapril 10 mg and cilazapril 2.5 mg, each as a single oral dose in a 30-year
+adult. The typical-value prediction is overlaid on a 5th-95th percentile band
+from a stochastic cohort (the paper's 20% Monte-Carlo CVs), capped at 200
+subjects per arm.
+
+```{r cohort}
+# rxode2's simulation RNG is partitioned per solver thread, so a stochastic
+# cohort is reproducible on this machine but not identical across thread counts;
+# every assertion below is made on the DETERMINISTIC zeroRe() typical value, not
+# on the band.
+set.seed(20261224)
+
+adult_spec <- tibble::tribble(
+  ~drug,          ~model,                        ~dose, ~tend, ~met_col,
+  "oseltamivir",  "Li_2026_oseltamivir_pbpk",     75,   720,   "Cc_oselcarb",
+  "enalapril",    "Li_2026_enalapril_pbpk",       10,   720,   "Cc_enalaprilat",
+  "cilazapril",   "Li_2026_cilazapril_pbpk",      2.5, 1080,   "Cc_cilazaprilat"
+)
+
+n_sub <- 200L
+
+# One stochastic cohort + one typical-value profile for a given drug row.
+simulate_adult <- function(row, age = 30) {
+  mod <- readModelDb(row$model)
+  grid <- seq(0, row$tend, by = 10)
+  # typical value (deterministic)
+  ev_t <- rxode2::et(amt = row$dose, cmt = "stomach", time = 0) |>
+    rxode2::et(grid)
+  ev_t$AGE <- age
+  typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev_t)) |>
+    dplyr::transmute(time, parent = Cc * 1000, metabolite = .data[[row$met_col]] * 1000)
+  # stochastic cohort for the 5-95 band
+  ev_s <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+    e <- rxode2::et(amt = row$dose, cmt = "stomach", time = 0) |> rxode2::et(grid)
+    e <- as.data.frame(e); e$id <- i; e$AGE <- age; e
+  }))
+  sto <- as.data.frame(rxode2::rxSolve(mod, ev_s)) |>
+    dplyr::transmute(id, time, parent = Cc * 1000, metabolite = .data[[row$met_col]] * 1000)
+  list(typ = dplyr::mutate(typ, drug = row$drug),
+       sto = dplyr::mutate(sto, drug = row$drug))
+}
+
+res <- lapply(seq_len(nrow(adult_spec)), function(i) simulate_adult(adult_spec[i, ]))
+typ_all <- dplyr::bind_rows(lapply(res, `[[`, "typ"))
+sto_all <- dplyr::bind_rows(lapply(res, `[[`, "sto"))
+```
+
+# Replicate published figures
+
+```{r figure-2, fig.height = 6}
+# Replicates Figure 2A/F/H of Li 2026: adult oral prodrug (orange) and active
+# metabolite (blue) plasma profiles at the model-development doses.
+band <- sto_all |>
+  tidyr::pivot_longer(c(parent, metabolite), names_to = "analyte", values_to = "conc") |>
+  dplyr::group_by(drug, analyte, time) |>
+  dplyr::summarise(lo = quantile(conc, 0.05), hi = quantile(conc, 0.95), .groups = "drop")
+
+line <- typ_all |>
+  tidyr::pivot_longer(c(parent, metabolite), names_to = "analyte", values_to = "conc")
+
+ggplot(line, aes(time, conc, colour = analyte, fill = analyte)) +
+  geom_ribbon(data = band, aes(y = NULL, ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~drug, scales = "free", ncol = 1) +
+  scale_colour_manual(values = c(parent = "#D55E00", metabolite = "#0072B2")) +
+  scale_fill_manual(values = c(parent = "#D55E00", metabolite = "#0072B2")) +
+  labs(x = "Time (min)", y = "Plasma concentration (ng/mL)",
+       title = "Adult oral prodrug + active metabolite (Li 2026 Figure 2A/F/H)",
+       caption = "Line = typical value; band = 5th-95th percentile of 200 subjects.")
+```
+
+# PKNCA validation
+
+NCA is run on the deterministic typical-value profile of each analyte. The paper
+reports only summary accuracy metrics (AFE / PE% / GMFE, Table 3), not per-cohort
+Cmax / AUC, so the comparison below is against peak values the maintainers
+digitised from the predicted curves of Figure 2A/F/H.
+
+```{r pknca}
+nca_one <- function(row, analyte_col, tend) {
+  mod <- readModelDb(row$model)
+  ev <- rxode2::et(amt = row$dose, cmt = "stomach", time = 0) |>
+    rxode2::et(seq(0, tend, by = 2))
+  ev$AGE <- 30
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev))
+  conc <- s |>
+    dplyr::transmute(id = 1L, time, Cc = .data[[analyte_col]] * 1000,
+                     treatment = paste(row$drug, analyte_col)) |>
+    dplyr::filter(!is.na(Cc))
+  co <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+  do <- PKNCA::PKNCAdose(
+    data.frame(id = 1L, time = 0, amt = row$dose,
+               treatment = paste(row$drug, analyte_col)),
+    amt ~ time | treatment + id)
+  iv <- data.frame(start = 0, end = tend, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  r <- PKNCA::pk.nca(PKNCA::PKNCAdata(co, do, intervals = iv))
+  as.data.frame(r$result)
+}
+
+nca_rows <- dplyr::bind_rows(
+  nca_one(adult_spec[1, ], "Cc",             720),  # oseltamivir
+  nca_one(adult_spec[1, ], "Cc_oselcarb",    1440), # OSC
+  nca_one(adult_spec[2, ], "Cc",             720),  # enalapril
+  nca_one(adult_spec[2, ], "Cc_enalaprilat", 1440), # enalaprilat
+  nca_one(adult_spec[3, ], "Cc",            1080),  # cilazapril
+  nca_one(adult_spec[3, ], "Cc_cilazaprilat", 1440) # cilazaprilat
+)
+
+sim_tab <- nca_rows |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Peaks digitised by the maintainers from the predicted lines of Figure 2A/F/H.
+published <- tibble::tribble(
+  ~treatment,                     ~cmax_fig, ~tmax_fig_min,
+  "oseltamivir Cc",                60,        50,
+  "oseltamivir Cc_oselcarb",      250,       210,
+  "enalapril Cc",                  50,        60,
+  "enalapril Cc_enalaprilat",      40,       180,
+  "cilazapril Cc",                 70,        50,
+  "cilazapril Cc_cilazaprilat",    30,       150
+)
+
+cmp <- sim_tab |>
+  dplyr::left_join(published, by = "treatment") |>
+  dplyr::mutate(cmax_ratio = round(cmax / cmax_fig, 2)) |>
+  dplyr::transmute(
+    Analyte = treatment,
+    `Sim Cmax (ng/mL)` = round(cmax, 1),
+    `Fig2 Cmax (ng/mL)` = cmax_fig,
+    `Cmax ratio` = cmax_ratio,
+    `Sim Tmax (min)` = round(tmax, 0),
+    `Fig2 Tmax (min)` = tmax_fig_min,
+    `Sim AUClast (ng*min/mL)` = round(auclast, 0)
+  )
+
+knitr::kable(cmp, caption = "Simulated typical-value NCA vs. peaks digitised from Li 2026 Figure 2A/F/H.")
+```
+
+The three parent prodrugs reproduce the shape and approximate magnitude of their
+predicted curves; oseltamivir and enalapril run modestly above the digitised
+predicted line (within the paper's own 0.5-2 fold criterion and consistent with
+the clinically observed scatter), while cilazapril runs near the lower edge
+(its Peff was author-fitted under the paper's as-printed absorption, which the
+packaged model reconciles differently; see below). OSC is over-predicted at the
+peak and peaks earlier than Figure 2 because its printed Table 2 renal clearance
+is not consistent with the slow terminal decline shown in Figure 2A (documented
+below).
+
+```{r assertions, include = FALSE}
+# Deterministic (zeroRe) typical values -> machine-independent, so tight bounds
+# are safe. Structural guard: a mis-transcribed dose, clearance or unit would
+# move these by an order of magnitude.
+osel  <- sim_tab[sim_tab$treatment == "oseltamivir Cc", ]
+osc   <- sim_tab[sim_tab$treatment == "oseltamivir Cc_oselcarb", ]
+enal  <- sim_tab[sim_tab$treatment == "enalapril Cc", ]
+cila  <- sim_tab[sim_tab$treatment == "cilazapril Cc", ]
+stopifnot(
+  osel$cmax > 60 && osel$cmax < 140,   # ~96 ng/mL typical
+  osc$cmax  > 300 && osc$cmax < 900,   # ~600 ng/mL typical (as-printed, over Fig 2)
+  enal$cmax > 40 && enal$cmax < 130,   # ~80 ng/mL
+  cila$cmax > 20 && cila$cmax < 70,    # ~37 ng/mL
+  all(sim_tab$cmax > 0), all(sim_tab$tmax > 0)
+)
+```
+
+# Age scaling: geriatric OSC accumulation
+
+Li 2026 reports (Figure S1) that predicted OSC AUC rises with geriatric age,
+with AUC ratios of 1.29, 1.59 and 1.89 at ages 60, 70 and 80 relative to young
+adults after a 75 mg oral dose. The packaged model reproduces the direction of
+this trend; the magnitude is attenuated because the as-printed OSC terminal
+disposition decays faster than Figure 2 shows, which compresses the AUC's
+sensitivity to the age-related GFR decline.
+
+```{r age-scaling}
+mod_os <- rxode2::zeroRe(readModelDb("Li_2026_oseltamivir_pbpk"))
+osc_auc <- function(age) {
+  ev <- rxode2::et(amt = 75, cmt = "stomach", time = 0) |> rxode2::et(seq(0, 2880, by = 3))
+  ev$AGE <- age
+  s <- as.data.frame(rxode2::rxSolve(mod_os, ev))
+  sum(diff(s$time) * (head(s$Cc_oselcarb, -1) + tail(s$Cc_oselcarb, -1)) / 2)
+}
+a_adult <- osc_auc(35)
+age_tab <- tibble::tibble(
+  Age = c(60, 70, 80),
+  `OSC AUC ratio (model)` = round(sapply(c(60, 70, 80), osc_auc) / a_adult, 2),
+  `OSC AUC ratio (Li 2026 Fig S1)` = c(1.29, 1.59, 1.89)
+)
+knitr::kable(age_tab, caption = "Geriatric OSC AUC accumulation vs. young adults.")
+
+# Deterministic: OSC exposure must rise monotonically with geriatric age.
+ratios <- sapply(c(60, 70, 80), osc_auc) / a_adult
+stopifnot(all(diff(ratios) > 0), ratios[1] > 1, ratios[3] < 2)
+```
+
+# Assumptions and deviations
+
+- **Gut-radius unit (absorption rate).** Equation 3 gives the intestinal radius
+  as `radius = 0.016*BSA + 0.01592` labelled in metres; read literally this yields a
+  ~4.6 cm adult radius and an absorption rate ~10-fold lower than needed to
+  reproduce Figure 2 (and ~10-fold below the value used by the validated
+  same-drug model `Luo_2024_oseltamivir_pbpk`). The maintainers read the radius
+  as decimetres (the only interpretation that makes the adult oseltamivir
+  absorption rate agree with that validated sibling, ~0.064/min vs 0.061/min).
+  This is a unit reconciliation, not a fit, and it is applied identically to all
+  three drugs (their absorption rates then differ only through their Table 2
+  Peff). No parameter was tuned to the figures.
+- **OSC (and the active metabolites) kept exactly as printed.** With the Table 2
+  renal clearances the active-metabolite terminal phases decay faster than
+  Figure 2 shows - most visibly OSC, whose printed CLint,r (760.1 mL/min) gives
+  a terminal half-life near 3 h against the ~8 h of Figure 2A, so OSC peaks early
+  and over-predicts at the peak while under-predicting the 24 h tail. This is an
+  internal Table-2-versus-Figure-2 inconsistency in the source; the maintainers
+  kept the printed values rather than tune them, so the metabolite curves are a
+  faithful but knowingly imperfect reproduction. The geriatric OSC AUC
+  accumulation (above) is attenuated for the same reason.
+- **Cilazapril Peff was author-fitted** to the 2.5 mg adult data (Table 2 note
+  d) under the paper's own absorption implementation; combined with the
+  gut-radius reconciliation above, the packaged cilazapril runs near the lower
+  edge of the 0.5-2 fold band. Cilazapril was validated only in adult and
+  geriatric cohorts (no pediatric data); its pediatric age-scaling is carried
+  structurally but was not clinically confirmed in the source.
+- **No residual error / no fitted between-subject variability.** Li 2026 is a
+  forward predictor assessed by 0.5-2 fold agreement and 5th-95th percentile
+  coverage; its prediction bands come from the 20% Monte-Carlo CVs on Peff, fub,
+  CLint,CES1 and CLint,r (Section 2.2), encoded here as fixed-omega random
+  effects. The two plasma outputs carry no `prop()`/`add()` error model, matching
+  the two-output PBPK convention of `Wang_2022_daidzein_equol_pbpk`.
+- **Rest-of-body tissue:plasma partition** is not reported and is set to 1 for
+  both circuits; the rest-of-body lump is a non-eliminating distribution volume,
+  so this affects only the distribution time-course within the reported bounds.
+- **Blood:plasma ratio** was assumed 1 by the authors for oseltamivir/OSC and
+  cilazapril/cilazaprilat (Table 2 note b) and taken as 0.74/0.73 for
+  enalapril/enalaprilat (Table 2).
+- **Adult reference physiology** is the 70.1 kg / 19-year subject of Table 1; the
+  pediatric body-weight and liver-weight equations (Tables S4/S1/S2) evaluate to
+  these values at 19 years, so the age bands join smoothly. Geriatric organ
+  masses and flows are interpolated from the 60/70/80-year columns of Table S5.
+- No correction notice or erratum for this article was found as of 2026-12-24.

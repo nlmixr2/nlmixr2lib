@@ -1,0 +1,22 @@
+names:
+- ISG15_FOLD_CHANGE_MAX
+type: continuous
+scope: specific
+units: (ratio)
+description: Per-subject maximum (peak) observed fold change from baseline in whole-blood
+  interferon-stimulated gene 15 (ISG15) mRNA transcriptional expression over the treatment
+  period, supplied as a static per-subject pharmacodynamic biomarker covariate to
+  landmark exposure-safety models.
+example_models:
+- Jiang_2024_ruzotolimod_fls_isg15.R
+- Jiang_2024_ruzotolimod_fls_grade2_isg15.R
+notes: 'Reference: fold change = 1 represents no change from baseline; enters linearly
+  and uncentred on the logit scale in `Jiang_2024_ruzotolimod_fls_isg15.R` and `Jiang_2024_ruzotolimod_fls_grade2_isg15.R`.
+  Follows the same `<ANALYTE>_FOLD_CHANGE_MAX` convention as `CXCL10_FOLD_CHANGE_MAX`
+  (`_FOLD_CHANGE` spelled out). In Jiang 2024, whole-blood ISG15 mRNA was measured
+  via Fluidigm targeted gene expression TaqMan assay (Hs01921425_s1) normalized to
+  PPIB (Hs00168719_m1) and GUSB (Hs00939627_m1); plotted range spans roughly 1 to
+  300 fold.'
+gloss: canonical for per-subject maximum fold change from baseline in whole-blood
+  ISG15 mRNA expression
+section: Interferon / biomarker panels

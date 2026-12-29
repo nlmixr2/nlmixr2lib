@@ -1,0 +1,29 @@
+names:
+- PRIOR_ANTICD38
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject received an anti-CD38 monoclonal antibody (daratumumab
+  or isatuximab) in ANY line of therapy before the analysed treatment; 0 = anti-CD38-naive.
+  Time-fixed per subject.
+reference_category: 0 (anti-CD38-naive).
+example_models:
+- Papathanasiou_2026_belantamab_vgpr.R
+- Papathanasiou_2026_belantamab_cr.R
+- Papathanasiou_2026_belantamab_pfs.R
+- Papathanasiou_2026_belantamab_dor.R
+- Hanafin_2025_belantamab_cr.R
+notes: 'Member of the `PRIOR_<class>` prior-therapy pattern (`PRIOR_ALKI`, `PRIOR_CHECKPOINT_INHIBITOR`,
+  `PRIOR_CART`, `PRIOR_BENDAMUSTINE`). In relapsed/refractory multiple myeloma, anti-CD38
+  exposure marks more heavily pretreated and more refractory disease, so an effect
+  on response may reflect disease biology rather than a pharmacological interaction.
+  `PRIOR_ALKI` is the ALK-specific special case, registered earlier for a model whose
+  population is ALK-positive only; use `PRIOR_ALKI` there and `PRIOR_TKI` where one
+  indicator spans several driver-defined cohorts or the driver is not ALK. Distinct
+  from `LAST_PRIOR_ANTICD38`, which flags an anti-CD38 antibody in the LAST prior
+  regimen only: a patient exposed to daratumumab two lines earlier is 1 here and 0
+  there. In the founding paper the flag is almost entirely a DREAMM-6 Arm B attribute
+  (57.0% vs 1.2% in DREAMM-7), so its coefficient is partly a study effect, as the
+  authors caution.'
+gloss: canonical for prior anti-CD38 antibody therapy indicator
+section: Concomitant / prior medication

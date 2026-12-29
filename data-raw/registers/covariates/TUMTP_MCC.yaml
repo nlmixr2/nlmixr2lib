@@ -1,0 +1,23 @@
+names:
+- TUMTP_MCC
+type: binary
+scope: general
+units: (binary)
+description: 1 = Merkel cell carcinoma (MCC; in checkpoint-inhibitor cohorts typically
+  metastatic MCC), 0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in van der Walt 2025
+  the reference is NSCLC).
+source_aliases:
+- alias: MCC
+  note: '`MCC` level of a tumor-type factor -- decompose into `TUMTP_MCC = as.integer(TUMTYPE
+    == "MCC")`.'
+  from: bullet
+example_models:
+- vanderWalt_2025_avelumab.R
+- Wilkins_2019_avelumab.R
+notes: Follows the `TUMTP_<GROUP>` decomposition pattern. `MCC` here is Merkel cell
+  carcinoma; do not confuse with `TUMTP_MCL` (mantle cell lymphoma). General scope
+  because metastatic MCC recurs as a stratum of pooled anti-PD-(L)1 analyses (avelumab's
+  first approved indication).
+gloss: canonical for Merkel cell carcinoma tumor-type indicator
+section: Oncology

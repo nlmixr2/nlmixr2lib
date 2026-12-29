@@ -74,8 +74,8 @@ str(mod()$population)
 | `k_liv_livPre`, `k_livPre_liv` | 169, 4.9 /day (`k_livPre_liv` = 0 unless WD) | Table 1; `$PK` `IF(isWD.LT.1)` |
 | `k_livPre_plCP`, `k_livPre_livStore`, `k_livStore_livPre` | 0.516, 5.26, 0.711 /day | Table 1 |
 | `k_gutD_feces` | 1.00 /day | Table 1 |
-| `k_pl_liv` | exp(6.13) /day, fixed | NONMEM THETA(10) FIX; Table 1 (459) |
-| `k_liv_pl`, `k_pl_tis`, `k_tis_pl`, `k_pl_tis2`, `k_tis2_pl` | 1339, 91.8, 29.7, 42.9, 0.0863 /day | Table 1 |
+| `k_plasma_liver` | exp(6.13) /day, fixed | NONMEM THETA(10) FIX; Table 1 (459) |
+| `k_liver_pl`, `k_pl_tis`, `k_tis_pl`, `k_pl_tis2`, `k_tis2_pl` | 1339, 91.8, 29.7, 42.9, 0.0863 /day | Table 1 |
 | `k_plCP_tisCP`, `k_tisCP_plCP`, `k_plCP_liv`, `k_tis_sweat` | exp(-0.968), exp(-0.223), exp(-2.07), exp(-5.42) /day, fixed | NONMEM THETA(20, 21, 16, 17) FIX; Table 1 (0.380, 0.800, 0.126, 0.00443) |
 | `k_pl_urine`, `k_tis_abs` | 0.411, 0.983 /day | Table 1 |
 | Plasma volume | 2.8 L, fixed | Methods (2800 mL); Data S2 `theta.csv` |
@@ -250,8 +250,8 @@ the figure was evidently simulated without it.
 ```{r fig5a}
 mod_resp <- mod_ui |>
   rxode2::ini(
-    e_wilson_k_liv_livpre = 0, e_wilson_k_tis_pl = 0, e_wilson_k_tis2_pl = 0,
-    lk_livpre_liv = log(1e-12)
+    e_wilson_k_liver_livpre = 0, e_wilson_k_tis_pl = 0, e_wilson_k_tis2_pl = 0,
+    lk_livpre_liver = log(1e-12)
   )
 af_grid <- seq(0, 1, by = 0.1)
 fig5_days <- c(seq(0.25, 6, by = 0.25), seq(7, 72, by = 1)) / 24
@@ -424,7 +424,7 @@ Table 1 values it settles near 0.62 umol/L.
 ```{r zinc-table1}
 zinc_ev <- ev_s8 |> filter(id == 4)
 zinc_t1 <- rxSolve(
-  rxode2::zeroRe(mod_ui) |> rxode2::ini(e_zinc_k_abs_liv = -0.401, e_zinc_k_pl_tis = 1.2),
+  rxode2::zeroRe(mod_ui) |> rxode2::ini(e_zinc_k_abs_liver = -0.401, e_zinc_k_pl_tis = 1.2),
   zinc_ev,
   returnType = "data.frame"
 )

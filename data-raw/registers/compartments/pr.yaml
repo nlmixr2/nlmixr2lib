@@ -1,0 +1,20 @@
+names:
+- pr
+role: Electrocardiographic PR interval -- the time from the onset of the P wave to
+  the onset of the QRS complex, i.e. atrioventricular conduction time -- in milliseconds,
+  as a model PD output. Used as the observation variable in concentration-effect models
+  of drug-induced AV-conduction slowing.
+source_aliases:
+- alias: PR
+  note: '`PR`, `PR interval` -- translate to `pr`.'
+  from: header
+- alias: pr
+  note: '`PR`, `PR interval` -- translate to `pr`.'
+  from: header
+example_models: Chan_2023_amodiaquine_PR.R
+notes: Lowercase bare name, the AV-conduction sibling of `qrs` and `rr`. An absolute
+  interval, on the order of 120-200 ms; a change-from-baseline PR output would take
+  `prcfb`. Do not confuse with the `PR` abbreviation for partial response in oncology
+  response models (`prob_orr` family) -- this name is only the ECG interval.
+gloss: canonical absolute PR interval PD output
+section: Paper-specific PD-endpoint output states

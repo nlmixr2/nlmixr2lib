@@ -1,0 +1,17 @@
+names:
+- lthalf_abs
+type: log-transformed-pk
+role: Log-scale half-time (`Tabs`) of a first-order absorption or depot-to-central
+  input process, related to the first-order absorption rate constant by `ka = log(2)
+  / thalf_abs`. Bare form [[thalf_abs]]. Use when the source paper estimates and reports
+  an absorption half-time directly rather than `ka`.
+source_aliases:
+- alias: Tabs
+  note: '`Tabs` -- O''Hanlon 2024 Table 6 (printed ''Tables'' in row header, defined
+    ''Tabs, absorption half-time'' in footnote) and Data S1 (`TABS_11`).'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19. Distinct from [[lka]] (rate constant,
+  1/time) and `lmtt` (mean transit time of a transit chain).
+gloss: canonical log-transformed first-order absorption half-time
+section: Log-transformed structural PK parameters

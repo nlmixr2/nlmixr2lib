@@ -1,0 +1,8 @@
+names:
+- v_reservoir
+type: paper-named-param
+role: Volume of the closed-loop blood reservoir of an ex vivo bench circuit; splits
+  on the haematocrit into the `reservoir_plasma` and `reservoir_rbc` volumes.
+example_models: McKnite_2026_midazolam_crrt.R
+gloss: canonical ex vivo blood reservoir volume
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

@@ -1,0 +1,16 @@
+names:
+- FORM_LNP_DMAPBLP45
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the RNA-LNP dose was formulated with the ionizable lipid DMAP-BLP
+  at a particle diameter of about 45 nm; 0 = the per-paper reference formulation (MC3
+  at about 80 nm in `Wang_2024_*`).
+reference_category: 0 (MC3 LNP at about 80 nm). Paired with `FORM_LNP_DMAPBLP78`;
+  both 0 selects the MC3 arm, and the two are mutually exclusive.
+example_models: Wang_2024_ionizableLipid_mouse_pbpk.R
+notes: 'Sibling of `FORM_LNP_DMAPBLP78`. The contrast between the two is the paper''s
+  central size comparison: the smaller particle is taken up into the liver much faster
+  yet knocks down its target gene less effectively.'
+gloss: canonical for 45 nm DMAP-BLP RNA-lipid-nanoparticle formulation indicator
+section: Envenomation / venom source

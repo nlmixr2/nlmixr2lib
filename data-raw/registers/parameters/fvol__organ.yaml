@@ -1,0 +1,14 @@
+kind: pattern
+pattern:
+- fvol_<organ>
+type: paper-named-param
+role: Volume of the named organ as a fraction of body weight (L per kg), so `v_<organ>
+  = fvol_<organ> * bw / density`. One entry per organ, plus `fvol_blood` for total
+  blood; the set is expected to sum to 1. Distinct from the `vp_<organ>` / `v_<organ>`
+  *absolute* volumes, which are the derived quantities.
+example_models:
+- Gaohua_2023_permeabilityLimited_pbpk.R
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+gloss: canonical fractional organ volume
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

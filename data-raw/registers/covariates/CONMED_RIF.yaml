@@ -1,0 +1,60 @@
+names:
+- CONMED_RIF
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject is within a paper-defined rifampicin co-administration window
+  for the modeled effect (either acute single-dose use as an OATP1B inhibitor or perfusion-style
+  perpetrator, or chronic daily-dose use after the post-induction equilibrium lag
+  is reached); 0 = subject is not on rifampicin or is in the inactive pre-effect window.
+  Time-varying per subject. The semantics of "effect active" is paper-specific: for
+  chronic-induction substrate popPK (Svensson 2014 bedaquiline), the indicator switches
+  on after several days of daily 600 mg rifampicin dosing to reach the post-induction
+  CYP3A4 equilibrium; for acute single-dose DDI popPK (Barnett 2018 coproporphyrin
+  I / rosuvastatin), the indicator switches on at the rifampicin dose time and stays
+  on for the within-occasion sampling window, with no induction lag because the mechanism
+  of interest is competitive OATP1B inhibition rather than enzyme induction.'
+reference_category: 0 (no rifampicin co-administration or pre-effect lag).
+source_aliases:
+- alias: RIF
+  note: '`RIF` -- used in `Svensson_2014_bedaquiline.R` (paper-defined indicator switching
+    on at day 3 of 600 mg daily rifampicin co-administration; the 3-day lag was selected
+    by NONMEM objective-function search over 1-8 day candidates and chosen as the
+    best fit per the paper''s Methods). Also used in `Barnett_2018_coproporphyrin_I.R`
+    and `Barnett_2018_rosuvastatin.R` as the binary period-level covariate that captures
+    Barnett 2018 Table 1''s reductions of Vcpi (CPI) and V1 / V2 / Q (RSV) during
+    the rifampicin phase of the three-occasion crossover study. Also used in `Gatti_1996_dapsone.R`
+    (Gatti 1996 used the source-paper symbol `R`; the indicator switches on for the
+    7 of 53 patients on rifampin co-administration for at least 2 weeks before blood
+    sampling, so the chronic CYP3A4-induction effect was at equilibrium).'
+  from: bullet
+example_models:
+- Svensson_2014_bedaquiline.R
+- Barnett_2018_coproporphyrin_I.R
+- Barnett_2018_rosuvastatin.R
+- Gatti_1996_dapsone.R
+- Zhang_2012_lopinavir_ritonavir.R
+- Zhang_2013_lopinavir_ritonavir.R
+- Comisar_2025_zavegepant.R
+- Choules_2024_enfortumab.R
+- Choules_2024_brentuximab.R
+- Kengo_2025_atazanavir.R
+- Kengo_2025_ritonavir.R
+- Kengo_2025_atazanavir_a5231.R
+- Wang_2019_lamotrigine.R
+- Francis_2020_lumefantrine.R
+- vanDyk_2026_atazanavir.R
+- Gengiah_2012_efavirenz.R
+- Francis_2021_medroxyprogesterone.R
+notes: Distinct from `CONMED_RIF_LPVR4` (which is a compound indicator for rifampicin
+  + super-boosted LPV/r 4:4 used by Tikiso 2021 pediatric abacavir popPK and carries
+  a non-CL effect). The acute-vs-chronic semantic distinction is per-paper -- document
+  the exact window (rifampicin-dose time and effect duration; lag days to full induction)
+  in `covariateData[[CONMED_RIF]]$notes` so downstream simulations can construct the
+  correct event-table indicator. Future popPK extractions that hold rifampicin co-administration
+  as a binary indicator should reuse this canonical; if a future model needs a paper-specific
+  time-decaying induction trajectory rather than a step indicator, register a separate
+  canonical (`CONMED_RIF_INDUCTION_TIME`). Specific scope because the effect-window
+  definition is paper-specific.
+gloss: canonical for concomitant rifampicin co-administration (acute or chronic)
+section: Concomitant / prior medication

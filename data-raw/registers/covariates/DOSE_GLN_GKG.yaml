@@ -1,0 +1,21 @@
+names:
+- DOSE_GLN_GKG
+type: continuous
+scope: specific
+units: g/kg
+description: Per-administration oral L-glutamine dose in grams per kg of body weight
+  (g/kg). Carried on every record (not only dose rows) so a dose-dependent covariate
+  term can be evaluated at observation times as well. Time-varying across dose-escalation
+  periods; constant within a dose level.
+example_models: Sadaf_2024_glutamine.R
+notes: 'Reference: enters as a power term normalised to the lowest studied dose level,
+  `(DOSE_GLN_GKG / 0.1)^theta`. Sadaf 2024 studied 0.1, 0.3, and 0.6 g/kg, with 0.1
+  g/kg as the normalisation reference. Specific scope until a second L-glutamine model
+  ratifies the canonical. Member of the `DOSE_<DRUG>_<UNITS>` drug-self-dose family
+  alongside `DOSE_RIV_MGKG`, `DOSE_RTV_MGKG`, `DOSE_PHT_MGKGD`, and `DOSE_VPA_MGKGD`;
+  the `GKG` unit token is used rather than `MGKG` because oral amino-acid supplementation
+  is dosed in grams per kg, and silently rescaling to mg/kg would make the published
+  normalisation reference (0.1) read as 100. Distinct from `GLN_BL`, the *endogenous*
+  baseline glutamine concentration, which is the other Sadaf 2024 covariate.'
+gloss: canonical for per-administration L-glutamine dose per kg body weight
+section: Drug exposure metrics

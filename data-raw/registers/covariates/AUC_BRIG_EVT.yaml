@@ -1,0 +1,50 @@
+names:
+- AUC_BRIG_EVT
+type: continuous
+scope: specific
+units: ug*h/mL/day
+description: 'Per-subject brigatinib daily AUC time-averaged from the first dose to
+  an endpoint-specific landmark: the first occurrence of the adverse event of interest,
+  or the end of treatment for a subject without the event, computed as the cumulative
+  dose over that window divided by the individual CL/F of the Gupta 2021 population
+  PK model and by the number of days (Gupta 2022 Methods, Exposure-safety analyses,
+  and Methods S1; Gupta 2020 Supplementary Table S2, equation 3). Gupta 2020 also
+  uses it for efficacy, with the landmark the best (systemic or intracranial) response,
+  or the end of treatment for every patient in the paired "until end of treatment"
+  regressions. Used as the exposure driver of landmark exposure-safety and exposure-efficacy
+  logistic regressions.'
+example_models:
+- Gupta_2022_brigatinib_cpk_grade3.R
+- Gupta_2022_brigatinib_ast_grade3.R
+- Gupta_2022_brigatinib_alt_grade3.R
+- Gupta_2022_brigatinib_amylase_grade3.R
+- Gupta_2022_brigatinib_lipase_grade3.R
+- Gupta_2022_brigatinib_aesi_grade3.R
+- Gupta_2022_brigatinib_hyperglycemia_grade2.R
+- Gupta_2022_brigatinib_hypertension_grade2.R
+- Gupta_2022_brigatinib_bradycardia_grade2.R
+- Gupta_2022_brigatinib_rash_grade2.R
+- Gupta_2022_brigatinib_ast_grade2.R
+- Gupta_2022_brigatinib_alt_grade2.R
+- Gupta_2022_brigatinib_amylase_grade2.R
+- Gupta_2022_brigatinib_pulmonary_grade2.R
+- Gupta_2020_brigatinib_rash_grade2.R
+- Gupta_2020_brigatinib_amylase_grade2.R
+- Gupta_2020_brigatinib_orr.R
+- Gupta_2020_brigatinib_iorr.R
+- Gupta_2020_brigatinib_orr_eot.R
+- Gupta_2020_brigatinib_iorr_eot.R
+notes: 'Reference: Gupta 2022 enters it LINEARLY and uncentred on the logit (`logit_ref
+  + slope * AUC_BRIG_EVT`); Gupta 2022 Supporting Figures S6 and S7 plot the observed
+  values over roughly 6 to 70 `ug*h/mL/day`. Gupta 2020 enters its natural log in
+  ng*h/mL (`logit_ref + slope * log(1000 * AUC_BRIG_EVT)`); Gupta 2020 Figure 4 and
+  Supplementary Figures S1-S3 plot values up to about 80 `ug*h/mL/day`. Member of
+  the `AUC_<DRUG>` family; see `AUC_BRIG_SCAN` for the four sibling brigatinib metrics.
+  The averaging window is endpoint- AND subject-specific, so the same patient carries
+  a different value in each adverse-event model, and because the window includes the
+  7-day 90 mg lead-in an early event is attached to a lower exposure than the 180
+  mg maintenance AUC. The closest analogues are `AUC_ALIS` and `AUC_BV_ADC` (treatment-course
+  averages up to an event). Do not substitute a steady-state AUC(0-24).'
+gloss: canonical for brigatinib daily AUC time-averaged from the first dose to an
+  endpoint-specific landmark
+section: Drug exposure metrics

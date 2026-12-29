@@ -1,0 +1,406 @@
+---
+title: "Ivermectin (Golhen 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ivermectin (Golhen 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Golhen_2024_ivermectin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Golhen_2024_ivermectin"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics16091186> (open access, PMC11435260)
+* Supplement (Figures S1-S5, Tables S1-S4, Monolix model code S10):
+  <https://www.mdpi.com/article/10.3390/pharmaceutics16091186/s1>
+
+Golhen et al. fitted a population PK model to a two-period crossover in
+healthy adults comparing CHILD-IVITAB, an orodispersible ivermectin tablet
+developed for children, with the marketed STROMECTOL tablet. They then used
+the model to choose a CHILD-IVITAB dose for children under 15 kg that gives the
+same exposure as 200 ug/kg STROMECTOL in adults.
+
+# Population
+
+Sixteen healthy adults (Table 1): median age 24.0 years (IQR 20.8-28.0),
+median weight 63.7 kg (IQR 58.0-71.5), 7 women (43.8%); 62.5% Caucasian,
+12.5% African, 6.3% Hispanic/Latin American and 18.8% multiracial. Each subject
+received a single 12 mg dose (four 3 mg tablets) of each formulation in the
+fasted state, separated by at least 7 days (NCT05477810). CHILD-IVITAB tablets
+were held between gum and cheek for 30 s, then rinsed down with 150 mL water;
+STROMECTOL tablets were swallowed with 150 mL water. Plasma was sampled
+pre-dose and 0.5-96 h after each dose, giving 448 concentrations (40 below the
+0.5 ng/mL LLOQ, handled by M3 censoring). The model was fitted in Monolix 2023.
+
+The same information is available programmatically via
+`readModelDb("Golhen_2024_ivermectin")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Golhen_2024_ivermectin.R`; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka_odt` (CHILD-IVITAB ka = ktr) | log(2.41) 1/h | Table 2; Table S4 |
+| `lka_tablet` (STROMECTOL ka = ktr) | log(1.56) 1/h | Table 2; Table S4 |
+| `lcl` (CL/F at 18 kg) | log(5.8) L/h | Table 2 |
+| `lvc` (Vc/F at 18 kg) | log(60.29) L | Table 2 |
+| `lvp` (Vp/F at 18 kg) | log(103.56) L | Table 2 |
+| `lq` (Q/F at 18 kg) | log(9.73) L/h | Table 2 |
+| `lfdepot_odt` (Frel CHILD-IVITAB) | log(1.30) | Table 2 |
+| `lfdepot_tablet` (F STROMECTOL) | fixed log(1) | Sections 2.6, 3.4; code S10 `F1 = 1` |
+| `e_wt_cl`, `e_wt_q` | fixed 0.75 | Section 2.3; Table 2 |
+| `e_wt_vc`, `e_wt_vp` | fixed 1 | Section 2.3; Table 2 |
+| `etalka_odt` | 0.19^2 | Table 2 'IIV ka CHILD-IVITAB' 0.19 |
+| `etalka_tablet` | 0.43^2 | Table 2 'IIV ka STROMECTOL' 0.43 |
+| `etalcl`, `etalvc`, `etalvp`, `etalfdepot_odt` | 0.67^2, 0.84^2, 0.57^2, 0.61^2 | Table 2 |
+| Correlations in the CL / Vc / Vp / Frel block | 0.95, 0.89, 0.80, 0.92, 0.84, 0.92 | Section 3.2 |
+| `addSd` | 0.69 ng/mL | Table 2 footnote |
+| `propSd` | 0.16 | Table 2 footnote |
+| Absorption chain depot -> transit1 -> transit2 -> absorption (`transit3`) -> central, ktr = ka | n/a | Figure 1; Section 2.3; code S10 `pkmodel(Ktr, Mtt, ka, ...)`, `Ktr = ka`, `Mtt = 3/Ktr` |
+| Formulation switch on ka and F | n/a | code S10 `if (TREATMENT == 1) ka = ka1, F1 = 1 else ka = ka0, F1 = relF1` |
+| `Cc = 1000 * central / vc` (ng/mL) | n/a | code S10 `Ccscaled = Cc * 1000` |
+| Combined residual error, Monolix default `combined1` | n/a | Section 3.2 'a combined error model' |
+
+# Deterministic checks against printed derived quantities
+
+```{r deterministic}
+mod <- readModelDb("Golhen_2024_ivermectin")
+ini_df <- rxode2::rxode(mod)$iniDf
+theta <- setNames(ini_df$est, ini_df$name)
+
+# Mean transit time MTT = 3 / ktr (Table 2: 1.24 h CHILD-IVITAB, 1.92 h STROMECTOL).
+mtt <- c(odt = 3 / exp(theta[["lka_odt"]]), tablet = 3 / exp(theta[["lka_tablet"]]))
+mtt
+stopifnot(abs(mtt[["odt"]] - 1.24) < 0.01, abs(mtt[["tablet"]] - 1.92) < 0.01)
+
+# Terminal disposition slope beta at the 18 kg reference weight. The Discussion
+# quotes beta = 0.028 1/h for this model (and 0.023 1/h for Brussee et al.).
+kel <- exp(theta[["lcl"]]) / exp(theta[["lvc"]])
+k12 <- exp(theta[["lq"]]) / exp(theta[["lvc"]])
+k21 <- exp(theta[["lq"]]) / exp(theta[["lvp"]])
+s <- kel + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+c(alpha = alpha, beta = beta)
+stopifnot(abs(beta - 0.028) < 0.0005)
+
+# The packaged covariance block reproduces the printed SDs and correlations.
+omega <- rxode2::rxode(mod)$omega
+blk <- omega[c("etalcl", "etalvc", "etalvp", "etalfdepot_odt"),
+             c("etalcl", "etalvc", "etalvp", "etalfdepot_odt")]
+round(sqrt(diag(blk)), 3)
+round(stats::cov2cor(blk), 3)
+stopifnot(
+  all(abs(sqrt(diag(blk)) - c(0.67, 0.84, 0.57, 0.61)) < 1e-6),
+  abs(stats::cov2cor(blk)["etalvc", "etalcl"] - 0.95) < 1e-6,
+  abs(stats::cov2cor(blk)["etalfdepot_odt", "etalvp"] - 0.92) < 1e-6,
+  min(eigen(blk)$values) > 0
+)
+```
+
+The terminal slope matches the printed 0.028 1/h. The Discussion's
+`alpha = 0.56 1/h` is not reproduced: the standard biexponential root at 18 kg
+is `r signif(alpha, 2)` 1/h. Applying the same formula to the Brussee et al.
+estimates of Table S1 gives 0.14 1/h against the 0.11 1/h printed there, so
+the paper's alpha is computed in a way that does not match its own disposition
+parameters. Both beta values agree, and alpha is not an input to the model.
+
+# Study-design simulation (Figure 3)
+
+```{r vpc-sim}
+rxode2::rxSetSeed(20241186)
+set.seed(20241186)
+
+n_per_arm <- 200
+obs_times <- c(0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16,
+               24, 36, 48, 60, 72, 84, 96)
+
+make_trial_arm <- function(n, form_odt, id_offset) {
+  wt <- exp(rnorm(n, log(63.7), (log(71.5) - log(58.0)) / 1.349))
+  subj <- tibble(id = id_offset + seq_len(n), WT = wt, FORM_ODT = form_odt)
+  dose <- subj |> mutate(time = 0, amt = 12, evid = 1, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(formulation = ifelse(form_odt == 1, "CHILD-IVITAB", "STROMECTOL"))
+}
+
+trial_events <- bind_rows(
+  make_trial_arm(n_per_arm, 1, 0L),
+  make_trial_arm(n_per_arm, 0, n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(trial_events[, c("id", "time", "evid")])))
+
+trial_sim <- rxode2::rxSolve(mod, events = trial_events,
+                             keep = c("formulation", "WT")) |>
+  as.data.frame()
+```
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+trial_pct <- trial_sim |>
+  group_by(formulation, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95), .groups = "drop"
+  )
+ggplot(trial_pct, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = "dotted") +
+  facet_wrap(~formulation) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Ivermectin (ng/mL)",
+       title = "Simulated 5th, 50th and 95th percentiles after a 12 mg dose",
+       caption = "Replicates the layout of Figure 3 of Golhen 2024 (no observed data overlaid; residual error not added).")
+```
+
+```{r figure-3-table}
+trial_pct |>
+  filter(time %in% c(3, 5, 24, 48, 96)) |>
+  mutate(across(c(Q05, Q50, Q95), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Formulation" = formulation, "Time (h)" = time,
+    "5th pct (ng/mL)" = Q05, "Median (ng/mL)" = Q50, "95th pct (ng/mL)" = Q95
+  ) |>
+  knitr::kable(caption = "Simulated percentiles at selected times.")
+```
+
+Read from Figure 3, the observed median peaks at about 37 ng/mL after
+CHILD-IVITAB and about 30 ng/mL after STROMECTOL, and falls to about 9 and
+8.5 ng/mL at 24 h and to about 2.4 and 3 ng/mL at 96 h. The simulated
+STROMECTOL medians agree at the peak and at 24 h, and the CHILD-IVITAB median
+agrees at 96 h. From the peak to 24 h the simulated CHILD-IVITAB median runs
+about 25-45% above the observed median; see Assumptions and deviations. The STROMECTOL median at 96 h sits below the
+observed value, the late under-prediction the authors acknowledge
+(Section 4.2).
+
+```{r vpc-summary}
+peak_summary <- trial_sim |>
+  group_by(formulation, id) |>
+  summarise(cmax = max(Cc), tmax = time[which.max(Cc)], .groups = "drop") |>
+  group_by(formulation) |>
+  summarise(median_cmax = median(cmax), median_tmax = median(tmax), .groups = "drop")
+knitr::kable(peak_summary, digits = 2,
+             caption = "Median individual Cmax (ng/mL) and Tmax (h) on the simulation grid.")
+stopifnot(
+  all(peak_summary$median_cmax > 10), all(peak_summary$median_cmax < 90),
+  all(peak_summary$median_tmax >= 2), all(peak_summary$median_tmax <= 6)
+)
+```
+
+# Dose-finding simulation (Table 3 and Figure 4)
+
+Section 2.8 gives the weight distribution of each simulated group. Each is
+drawn from its normal distribution and truncated to the group's stated range.
+Adults receive 200 ug/kg STROMECTOL; children under 15 kg receive 250 ug/kg
+CHILD-IVITAB and children 15 kg and over receive 200 ug/kg CHILD-IVITAB.
+
+```{r table3-sim}
+groups <- tribble(
+  ~group,          ~mu,  ~sd,  ~lo,  ~hi,   ~ug_per_kg, ~form_odt,
+  "Adults 50.1-120 kg (STROMECTOL)", 85.1, 11.7, 50.1, 120, 200, 0,
+  "5.0-7.5 kg",     6.3,  0.4,  5.0,  7.5,  250, 1,
+  "7.6-10.0 kg",    8.8,  0.4,  7.6, 10.0,  250, 1,
+  "10.1-14.9 kg",  12.5,  0.8, 10.1, 14.9,  250, 1,
+  "15.0-30.0 kg",  22.5,  2.5, 15.0, 30.0,  200, 1,
+  "30.1-50.0 kg",  40.1,  3.3, 30.1, 50.0,  200, 1
+)
+
+rtruncnorm <- function(n, mu, sd, lo, hi) {
+  x <- rnorm(n, mu, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mu, sd)
+  x
+}
+
+auc_times <- c(0, seq(0.25, 12, by = 0.25), seq(13, 168, by = 1))
+dose_events <- bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  subj <- tibble(
+    id = (i - 1L) * n_per_arm + seq_len(n_per_arm),
+    WT = rtruncnorm(n_per_arm, g$mu, g$sd, g$lo, g$hi),
+    FORM_ODT = g$form_odt,
+    group = g$group
+  )
+  dose <- subj |> mutate(time = 0, amt = g$ug_per_kg * WT / 1000, evid = 1, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = auc_times) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+  bind_rows(dose, obs)
+})) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(dose_events[, c("id", "time", "evid")])))
+
+dose_sim <- rxode2::rxSolve(mod, events = dose_events, keep = c("group", "WT")) |>
+  as.data.frame()
+```
+
+AUC0-96h and AUC0-168h are computed with PKNCA from the simulated individual
+concentrations (prediction plus residual error is not used: the paper
+integrates the simulated concentration-time profiles).
+
+```{r pknca}
+sim_nca <- dose_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, group) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, group, time, .keep_all = TRUE) |>
+  arrange(id, group, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+dose_df <- dose_events |> filter(evid == 1) |> select(id, time, amt, group)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(start = 0, end = c(96, 168), auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_long <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(interval = paste0("AUC0-", end, "h"))
+```
+
+```{r nca-compare}
+published <- tribble(
+  ~group, ~interval, ~auclast,
+  "Adults 50.1-120 kg (STROMECTOL)", "AUC0-96h", 800,
+  "5.0-7.5 kg",   "AUC0-96h", 752,
+  "7.6-10.0 kg",  "AUC0-96h", 822,
+  "10.1-14.9 kg", "AUC0-96h", 879,
+  "15.0-30.0 kg", "AUC0-96h", 780,
+  "30.1-50.0 kg", "AUC0-96h", 899,
+  "Adults 50.1-120 kg (STROMECTOL)", "AUC0-168h", 884,
+  "5.0-7.5 kg",   "AUC0-168h", 770,
+  "7.6-10.0 kg",  "AUC0-168h", 853,
+  "10.1-14.9 kg", "AUC0-168h", 919,
+  "15.0-30.0 kg", "AUC0-168h", 832,
+  "30.1-50.0 kg", "AUC0-168h", 971
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_long |> select(group, interval, PPTESTCD, PPORRES),
+  reference = published,
+  by = c("interval", "group"),
+  units = c(auclast = "ug*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp,
+  caption = "Simulated vs. Table 3 median AUC (simulated values are medians of 200 subjects per group). * differs by >20%.")
+
+pct <- nca_long |>
+  group_by(group, interval) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  inner_join(published, by = c("group", "interval")) |>
+  mutate(pct_diff = 100 * (sim - auclast) / auclast)
+stopifnot(
+  nrow(pct) == 12,
+  # A mis-transcribed CL, F, dose or unit moves every group by tens of percent.
+  abs(median(pct$pct_diff)) < 10,
+  quantile(abs(pct$pct_diff), 0.75) < 15
+)
+```
+
+```{r figure-4, fig.width = 7, fig.height = 4}
+nca_long |>
+  mutate(group = factor(group, levels = groups$group)) |>
+  ggplot(aes(group, PPORRES)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_wrap(~interval) +
+  scale_y_log10() +
+  labs(x = NULL, y = "AUC (ug*h/L)",
+       caption = "Replicates Figure 4 of Golhen 2024 (200 rather than 1000 subjects per group).") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+The model is linear in dose, so the 200 and 300 ug/kg CHILD-IVITAB scenarios
+of Figure S5 in children under 15 kg are the 250 ug/kg exposures scaled by
+0.8 and 1.2. Relative to the simulated adult median AUC0-96h this gives the
+differences below; the paper reports -24.8%, -17.8% and -12.1% at 200 ug/kg and
++12.9%, +23.4% and +31.3% at 300 ug/kg (Section 3.6).
+
+```{r figure-s5}
+adult96 <- pct$sim[pct$group == groups$group[1] & pct$interval == "AUC0-96h"]
+pct |>
+  filter(interval == "AUC0-96h", group %in% groups$group[2:4]) |>
+  transmute(
+    group,
+    `200 ug/kg vs adults (%)` = round(100 * (0.8 * sim / adult96 - 1), 1),
+    `250 ug/kg vs adults (%)` = round(100 * (sim / adult96 - 1), 1),
+    `300 ug/kg vs adults (%)` = round(100 * (1.2 * sim / adult96 - 1), 1)
+  ) |>
+  knitr::kable(caption = "Median AUC0-96h in children < 15 kg relative to adults on 200 ug/kg STROMECTOL.")
+```
+
+# Assumptions and deviations
+
+- **Random-effect scale.** Table 2 labels the IIV values 'CV%', but they are
+  Monolix omegas, the standard deviations of the log-normal random effects,
+  and are squared for `ini()`. Figure S4 settles it: for CHILD-IVITAB ka
+  (median 2.41 1/h, no covariate) a log-normal with SD 0.19 has its mode at
+  2.32 1/h with density 0.89, which is what the plotted population curve
+  shows; reading 0.19 as a variance would put the peak at 1.99 1/h with
+  density 0.42.
+- **Residual-error scale.** The Table 2 footnote says the additive and
+  proportional errors are 'variance estimates', but Monolix estimates the
+  combined-error parameters `a` and `b` as standard deviations, the table
+  reproduces Monolix output elsewhere (the omegas above), and the additive
+  term carries concentration units rather than squared units. The values are
+  used as SDs: `addSd` = 0.69, `propSd` = 0.16. Read as variances they would
+  be SDs of 0.83 ng/mL and 0.40.
+- **Residual-error units.** The additive error is printed as 'mg/L', but the
+  fitted output is `Ccscaled = Cc * 1000` with doses in mg and volumes in L,
+  i.e. ng/mL, and observations run from 0.5 to 92 ng/mL. An additive SD of
+  0.69 mg/L would exceed every observation, so the unit is taken as ng/mL.
+  Figure S1 shows the same mg/L vs ug/L labelling slip.
+- **Combined-error form.** The paper says only 'combined'. Monolix's default
+  combined form, `combined1` (SD = a + b * f), is used.
+- **Absorption chain.** The code's `pkmodel(Ktr, Mtt, ka, ...)` with
+  `Mtt = 3 / Ktr` is Monolix's Savic transit input with
+  `n = Mtt * Ktr - 1 = 2` transit compartments. It is written as explicit ODEs
+  matching Figure 1: the dose enters `depot`, passes `transit1` and
+  `transit2` at ktr, and reaches Figure 1's 'Absorption' compartment
+  (`transit3`), which empties into `central` at ka. With `ktr = ka` every
+  stage has the same rate.
+- **Formulation parameters.** CHILD-IVITAB and STROMECTOL each have their own
+  typical ka and their own IIV on ka, as in the code (`ka0`, `ka1`); the two
+  ka random effects are not correlated with each other or with the
+  disposition block (Section 3.2 lists only the CL / Vc / Vp / Frel
+  correlations). The relative bioavailability and its random effect apply to
+  CHILD-IVITAB only (code: `F1 = 1` for STROMECTOL), but its random effect is
+  correlated with those of CL, Vc and Vp.
+- **Q has no IIV** (Section 2.3 and Table 2).
+- **Weights for the dose-finding groups** are drawn from the Section 2.8 normal
+  distributions and truncated to each group's stated range; 200 subjects per
+  group rather than 1000. Weights for the study-design simulation are
+  log-normal around the Table 1 median and IQR.
+- **Study-design simulation.** Figure 3 is a VPC against observed data, which
+  are not public. The simulation shows the model's percentiles on the same
+  layout; the observed medians quoted beside it were read from Figure 3 by
+  eye. The simulated cross-sectional CHILD-IVITAB median at 3 h (about
+  50 ng/mL) is above the observed median peak of about 37 ng/mL and stays
+  above it to 24 h, while the STROMECTOL peak and 24 h values and the
+  CHILD-IVITAB 96 h value agree. The Table 3 AUCs,
+  which depend on CL/F and Frel, are reproduced within 10% in every group, so
+  the CHILD-IVITAB peak difference concerns the early-time fit (ka, Vc/F and
+  the strongly correlated Vc/F and Frel random effects) rather than a
+  transcribed value. Figure 3 also bins pooled sampling times, which lowers
+  an observed peak median. No parameter was adjusted.
+- **Sensitivity-analysis model** (subject 14 excluded, Table S4) is not
+  packaged; the paper reports Table 2 as its final model.
+- **Errata.** No correction notice was found for this article (checked
+  2026-12-17).

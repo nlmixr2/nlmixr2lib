@@ -1,0 +1,13 @@
+names:
+- prob_hb_decrease_2g_lln
+role: Probability (0..1) that a patient has a hemoglobin decrease of more than 2 g/dL
+  from baseline AND a hemoglobin value below the lower limit of normal, in a static
+  landmark exposure-safety logistic model.
+example_models: Muensterman_2022_upadacitinib_hb_decrease_lln.R
+notes: 'A probability output in `[0, 1]`; regex-validated, so this entry is documentation.
+  A subset of `prob_hb_decrease_2g`: both conditions must hold, so for the same patients
+  it is never larger. The lower limit of normal is a per-paper definition and belongs
+  in the model description, not the name.'
+gloss: canonical probability of a > 2 g/dL hemoglobin decrease to below the lower
+  limit of normal output
+section: MBMA placebo / drug arm output compartments

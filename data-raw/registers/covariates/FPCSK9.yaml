@@ -1,0 +1,24 @@
+names:
+- FPCSK9
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Free (unbound, non-drug-bound) serum proprotein convertase subtilisin/kexin
+  type 9 (PCSK9) concentration. For anti-PCSK9 monoclonal antibodies (alirocumab,
+  evolocumab, bococizumab) the free-PCSK9 pool is the pharmacologically active target
+  fraction; drug-target binding reduces FPCSK9 relative to total PCSK9. Units: document
+  per-model if a paper reports a different unit.'
+example_models: Martinez_2019_alirocumab.R
+notes: 'Reference: used with linear-deviation forms `TVPARAM + theta * (FPCSK9 / ref)`
+  or power-form `(FPCSK9 / ref)^theta`. Reference values observed: 72.9 ng/mL (Martinez
+  2019 time-varying median). Specific scope because the column is meaningful only
+  for drugs whose mechanism is PCSK9 inhibition; reusing the name for a different
+  anti-PCSK9 agent is acceptable (add to Example models). For non-PCSK9 drugs that
+  use a similar target-concentration biomarker, register a new canonical (e.g., `FIL6R`,
+  `FTNF`) rather than overloading `FPCSK9`. Per-model `covariateData[[FPCSK9]]$notes`
+  should state whether the value is baseline-only or time-varying and how missing
+  values were imputed (Martinez 2019 used LOCF). Distinct from `TPCSK9` / `TPCSK9_BASE`,
+  which carry the TOTAL (free plus drug-bound) pool.'
+gloss: canonical for free (unbound) proprotein convertase subtilisin/kexin type 9
+  concentration
+section: Cardiometabolic / target biomarkers

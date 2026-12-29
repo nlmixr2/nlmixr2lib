@@ -1,0 +1,24 @@
+names:
+- prob_neutropenia
+role: Probability (0..1) that a patient reports neutropenia as a treatment-emergent
+  adverse event, in a static landmark exposure-safety logistic model.
+example_models:
+- Sun_2025_maribavir_neutropenia.R
+- Sathe_2025b_sacituzumab_neutropenia.R
+- Sinnollareddy_2026_epcoritamab_bnhl_neutropenia.R
+- Sinnollareddy_2026_epcoritamab_fl_neutropenia.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED
+  adverse-event term with no severity threshold, so it sits at a higher event rate
+  than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is
+  subsumed by (not a competing risk against) a composite such as `prob_teae_grade3`
+  or `prob_sae`. **Distinct from `prob_anc_decrease`**, which is the LABORATORY-derived
+  CTCAE grade >= 3 neutropenia endpoint assessed from absolute-neutrophil-count values.
+  The two describe the same toxicity through different ascertainment routes and sit
+  at materially different event rates, so a model must use whichever matches its source''s
+  endpoint definition. Distinct also from the circulating-neutrophil ODE state of
+  myelosuppression models such as the Friberg semi-mechanistic family: this is a threshold-crossing
+  probability, not a cell count.'
+gloss: canonical neutropenia adverse-event probability output
+section: Paper-specific PD-endpoint output states

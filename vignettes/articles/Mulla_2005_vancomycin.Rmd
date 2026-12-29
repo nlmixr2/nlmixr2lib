@@ -1,0 +1,590 @@
+---
+title: "Vancomycin (Mulla 2005)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Mulla 2005)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(knitr)
+
+mod_fn <- readModelDb("Mulla_2005_vancomycin")
+ui <- rxode2::rxode(mod_fn)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Br J Clin Pharmacol 60(3):265-275 (2005)](https://doi.org/10.1111/j.1365-2125.2005.02432.x)
+
+# Population
+
+Mulla and Pooboni (2005) developed a population pharmacokinetic model for intravenous vancomycin in critically ill patients of all ages receiving extracorporeal membrane oxygenation (ECMO) at Glenfield Hospital, University Hospitals of Leicester NHS Trust, United Kingdom (Table 1, p. 267). The model-building cohort comprised 45 patients (29 males, 16 females; 35.6% female) spanning term and near-term neonates (`n = 15`, gestational age median 40.4 weeks, range 34.3-42 weeks; postnatal age mean 8.2 days, range 0-28 days; weight mean 3.5 kg, range 2.5-4.5 kg), children (`n = 12`, age mean 3.7 years, range 62 days-15.0 years; weight mean 14.3 kg, range 2.4-57 kg), and adults (`n = 18`, age mean 31.4 years, range 16.7-61.5 years; weight mean 78.8 kg, range 49.5-116 kg). Across the full cohort, mean age was 13.2 years (range 0 days-61.5 years), mean weight was 36.0 kg (Table 1 overall range 2.5-116 kg), and mean serum creatinine was 97.3 umol/L (range 26.5-224.5 umol/L; subgroup medians 64.3 umol/L in neonates, 68.8 umol/L in children, and 142.8 umol/L in adults). Thirteen patients (29%) received continuous veno-venous haemofiltration (CVVH), 33 underwent veno-venous (VV) cannulation, 6 veno-arterial (VA) cannulation, and 6 undetermined cannulation; mean ECMO duration was 264.4 h (range 50-907 h), and 27 patients survived.
+
+A total of 366 plasma vancomycin concentrations (assayed by Innofluor fluorescence polarization immunoassay, limit of determination 1 mg/L, intra-assay CV < 6.0%) were analyzed using WinNonMix Professional 2.0.1 with First Order Conditional Estimation (FOCE). Rich prospective sampling (`n = 26`, 227 concentrations, drawn at baseline and 30, 60, 90, 120, 180, 240, 300, 360, and 420 min post-infusion after a single prophylactic dose or after the first and fourth treatment doses) was combined with retrospective sparse steady-state peak (1 h post-infusion) and trough monitoring data (`n = 19`, 139 concentrations). Vancomycin was administered as a 1 h intravenous infusion: 15 mg/kg in neonates and children or 1000 mg in adults for prophylaxis, and 10-15 mg/kg every 6-24 h in children or 750-1000 mg every 12-24 h in adults for infection treatment. Overall steady-state mean (SD) observed peak and trough concentrations were 30.0 (10.1) and 11.9 (6.8) mg/L, respectively (Results, p. 268). Model predictive performance was externally evaluated in a separate cohort of 20 ECMO patients (8 neonates, 4 children, 8 adults; 110 concentrations; Table 6, p. 272), yielding a bias of -7.7% and precision of 26.7%.
+
+The same information is available programmatically via the model's `population` metadata (`readModelDb("Mulla_2005_vancomycin")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Mulla_2005_vancomycin.R`. The table below collects all parameters and structural equations in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | `log(4.3)` L*umol/L/h/kg (SE 0.24) | Mulla 2005 Table 3 (p. 271): `CL = 4.3 / Cr` if Age > 1000 days |
+| `lcl_pna0` | `log(2.4)` L*umol/L/h/kg (SE 0.18) | Mulla 2005 Table 3 (p. 271): `CL = [2.4 + 0.0018 * Age (days)] / Cr` if Age < 1000 days |
+| `e_age_cl` | `0.0018` L*umol/L/h/kg/day | Mulla 2005 Table 3 (p. 271) and Table 2 footnote b (p. 269) |
+| `lq` | `log(0.09)` L/h/kg (SE 0.023) | Mulla 2005 Table 3 (p. 271): `Q = 0.09 L/kg/h` |
+| `lvc` | `log(0.45)` L/kg (SE 0.038) | Mulla 2005 Table 3 (p. 271): `V1 = 0.45 L/kg` if Age < 4000 days |
+| `e_age_vc` | `0.37 - 0.45 = -0.08` L/kg (SE on V1 > 4000 d: 0.042) | Mulla 2005 Table 2 `(V1 - theta5) * Weight` (p. 269) and Table 3 `V1 = 0.37 L/kg` if Age > 4000 days (p. 271) |
+| `lvp` | `log(0.25)` L/kg (SE 0.037) | Mulla 2005 Table 3 (p. 271): `VT = 0.25 L/kg` |
+| `etalcl` | `log(1 + 0.25^2)` = `0.0606` (25% CV) | Mulla 2005 Table 3 (p. 271): Population variability CL = 25% CV; diagonal covariance (Methods, p. 266) |
+| `etalvc` | `log(1 + 0.25^2)` = `0.0606` (25% CV) | Mulla 2005 Table 3 (p. 271): Population variability V1 = 25% CV |
+| `etalq` | `log(1 + 0.91^2)` = `0.6033` (91% CV) | Mulla 2005 Table 3 (p. 271): Population variability Q = 91% CV |
+| `etalvp` | `log(1 + 0.48^2)` = `0.2073` (48% CV) | Mulla 2005 Table 3 (p. 271): Population variability VT = 48% CV |
+| `propSd` | `0.121` (12.1%) | Mulla 2005 Table 3 (p. 271): Residual error `12.1% +/- 2.1 mg/L` |
+| `addSd` | `2.1` mg/L | Mulla 2005 Table 3 (p. 271): Residual error `12.1% +/- 2.1 mg/L` |
+| `cl` | `(cl_coef / CREAT) * WT * exp(etalcl)` | Mulla 2005 Table 2 Final model (p. 269) and Table 3 (p. 271); log-normal IIV (Methods, p. 266) |
+| `q`, `vc`, `vp` | Linear `WT` scaling with log-normal IIV | Mulla 2005 Results (p. 268) and Table 2 Final model (p. 269) |
+| `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment linear IV elimination | Mulla 2005 Methods (p. 266) and Results (p. 268) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. Two virtual cohorts are constructed below:
+
+1. **Figure 4 dosing-guideline cohort** (`n = 200` per arm, matching the four panels of Figure 4 on p. 273 at serum creatinine `CREAT = 100 umol/L` with 1 h IV infusions over 0-108 h):
+   - Panel A: Neonate (1 day), 10 mg/kg every 24 h
+   - Panel B: Child (1 year), 15 mg/kg every 24 h
+   - Panel C: Child (10 years), 15 mg/kg every 18 h
+   - Panel D: Adult (> 4000 days; 30 years), 10 mg/kg every 12 h
+   Because every structural parameter and every mg/kg dose scales linearly with body weight `WT`, simulated plasma concentrations for a weight-normalized regimen are independent of `WT`; representative body weights (3.5, 10, 30, and 70 kg) are assigned to the four age strata.
+2. **Table 1 / Table 4 demographic cohort** (`n = 100` per age category: neonates, children, and adults), drawing body weight, age, and serum creatinine within the subgroup ranges and central tendencies of Table 1 (p. 267) after a single 15 mg/kg (neonates/children) or 1000 mg (adults) 1 h IV infusion for PKNCA evaluation and comparison with Table 4 (p. 271).
+
+```{r cohort}
+set.seed(2005)
+
+make_fig4_arm <- function(n, label, age_years, wt_kg, dose_mg_kg, ii,
+                          creat_umol = 100, t_end = 108, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    treatment = label,
+    AGE       = age_years,
+    WT        = wt_kg,
+    CREAT     = creat_umol,
+    ii_hr     = ii
+  )
+  dose_times <- seq(0, t_end - ii, by = ii)
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt  = dose_mg_kg * WT,
+      dur  = 1,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs_times <- sort(unique(c(
+    seq(0, t_end, by = 0.5),
+    dose_times,
+    dose_times + 1,
+    dose_times + 2
+  )))
+  obs_times <- obs_times[obs_times <= t_end]
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+fig4_specs <- tibble::tribble(
+  ~treatment,                               ~age_years,  ~wt_kg, ~dose_mg_kg, ~ii, ~id_offset,
+  "A: Neonate (1 d), 10 mg/kg q24h",        1 / 365.25,     3.5,          10,  24,         0L,
+  "B: Child (1 y), 15 mg/kg q24h",                 1.0,    10.0,          15,  24,       200L,
+  "C: Child (10 y), 15 mg/kg q18h",               10.0,    30.0,          15,  18,       400L,
+  "D: Adult (30 y), 10 mg/kg q12h",               30.0,    70.0,          10,  12,       600L
+)
+
+events_fig4 <- dplyr::bind_rows(lapply(seq_len(nrow(fig4_specs)), function(i) {
+  make_fig4_arm(
+    n          = n_per_arm,
+    label      = fig4_specs$treatment[[i]],
+    age_years  = fig4_specs$age_years[[i]],
+    wt_kg      = fig4_specs$wt_kg[[i]],
+    dose_mg_kg = fig4_specs$dose_mg_kg[[i]],
+    ii         = fig4_specs$ii[[i]],
+    id_offset  = fig4_specs$id_offset[[i]]
+  )
+}))
+
+stopifnot(!anyDuplicated(unique(events_fig4[, c("id", "time", "evid")])))
+
+# Single-dose demographic cohort matching Table 1 age strata (n = 100 per group)
+make_demo_arm <- function(grp, ages, wts, crs, dose_amt, id_offset) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(length(ages)),
+    treatment = grp,
+    AGE       = ages,
+    WT        = wts,
+    CREAT     = crs,
+    dose_mg   = dose_amt
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = dose_mg, dur = 1, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72)) |>
+    dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_demo <- 100L
+wt_neo <- runif(n_demo, 2.5, 4.5)
+wt_chd <- exp(runif(n_demo, log(2.4), log(57)))
+wt_adt <- runif(n_demo, 49.5, 116)
+
+events_demo <- dplyr::bind_rows(
+  make_demo_arm(
+    grp       = "Neonates",
+    ages      = runif(n_demo, 0, 28) / 365.25,
+    wts       = wt_neo,
+    crs       = exp(pmin(pmax(rnorm(n_demo, log(64.3), 0.30), log(39)), log(180))),
+    dose_amt  = 15 * wt_neo,
+    id_offset = 0L
+  ),
+  make_demo_arm(
+    grp       = "Children",
+    ages      = exp(runif(n_demo, log(62 / 365.25), log(15))),
+    wts       = wt_chd,
+    crs       = exp(pmin(pmax(rnorm(n_demo, log(68.8), 0.30), log(26.5)), log(158.9))),
+    dose_amt  = 15 * wt_chd,
+    id_offset = 100L
+  ),
+  make_demo_arm(
+    grp       = "Adults",
+    ages      = runif(n_demo, 16.7, 61.5),
+    wts       = wt_adt,
+    crs       = exp(pmin(pmax(rnorm(n_demo, log(125.1), 0.30), log(48.3)), log(224.5))),
+    dose_amt  = rep(1000, n_demo),
+    id_offset = 200L
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_demo[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Stochastic simulations include full interindividual variability from Table 3 (without residual error added to `Cc`, matching Figure 4's "95% Confidence Intervals of Interindividual Variability"). A typical-value simulation (`rxode2::zeroRe()`) is also run for closed-form identity verification.
+
+```{r simulate}
+sim_fig4 <- rxode2::rxSolve(
+  ui,
+  events = events_fig4,
+  keep   = c("treatment", "WT", "AGE", "CREAT", "ii_hr")
+) |>
+  as.data.frame()
+
+sim_demo <- rxode2::rxSolve(
+  ui,
+  events = events_demo,
+  keep   = c("treatment", "WT", "AGE", "CREAT", "dose_mg")
+) |>
+  as.data.frame()
+
+# Deterministic typical-value single-dose simulation for exact AUC = Dose/CL check
+ev_typ <- fig4_specs |>
+  dplyr::transmute(
+    id        = seq_len(dplyr::n()),
+    treatment = treatment,
+    AGE       = age_years,
+    WT        = wt_kg,
+    CREAT     = 100,
+    dose_mg   = dose_mg_kg * wt_kg
+  )
+ev_typ_doses <- ev_typ |>
+  dplyr::mutate(time = 0, amt = dose_mg, dur = 1, evid = 1L, cmt = "central")
+ev_typ_obs <- ev_typ |>
+  tidyr::crossing(time = c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96, 120)) |>
+  dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+events_typ <- dplyr::bind_rows(ev_typ_doses, ev_typ_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(ui),
+  events = events_typ,
+  keep   = c("treatment", "WT", "AGE", "CREAT", "dose_mg"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_fig4$Cc >= -1e-6 * max(sim_fig4$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_demo$Cc >= -1e-6 * max(sim_demo$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 4: Simulated dosing-guideline plasma profiles
+
+Figure 4 of Mulla and Pooboni (2005, p. 273) presents simulated mean plasma vancomycin concentration-time profiles and 95% confidence intervals of interindividual variability over 0-108 h for four age-specific dosing regimens at serum creatinine 100 umol/L (Table 5). The dashed horizontal lines mark the institutional trough target (10 mg/L) and approximate 1 h post-infusion peak target (30 mg/L).
+
+```{r figure-4, fig.width = 7, fig.height = 6}
+fig4_summary <- sim_fig4 |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    q025    = quantile(Cc, 0.025, na.rm = TRUE),
+    q975    = quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = fig4_specs$treatment)
+  )
+
+ggplot(fig4_summary, aes(x = time, y = mean_cc)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.7) +
+  geom_line(aes(y = q025), colour = "steelblue4", linetype = "dotted", linewidth = 0.5) +
+  geom_line(aes(y = q975), colour = "steelblue4", linetype = "dotted", linewidth = 0.5) +
+  geom_hline(yintercept = c(10, 30), linetype = "dashed", colour = "grey45", linewidth = 0.4) +
+  facet_wrap(~treatment, ncol = 2, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 108, by = 12)) +
+  labs(
+    x       = "Time (h)",
+    y       = "Plasma concentration (mg/L)",
+    title   = "Figure 4 -- Simulated mean plasma profiles and 95% IIV intervals (CREAT = 100 umol/L)",
+    caption = "Replicates Figure 4 of Mulla and Pooboni (2005). Solid line: mean; dotted/shaded: 2.5th-97.5th percentiles."
+  ) +
+  theme_bw()
+```
+
+## Figure 1: Typical clearance versus serum creatinine and age
+
+Figure 1 of Mulla and Pooboni (2005, p. 268) illustrates the inverse relationship between weight-normalized vancomycin clearance and serum creatinine, together with the age-related maturation of clearance up to 1000 days.
+
+```{r figure-1, fig.width = 7, fig.height = 3.5}
+grid_cr <- tidyr::crossing(
+  CREAT = seq(25, 250, by = 5),
+  age_label = c("Neonate (1 d)", "Child (1 y)", "Age >= 1000 d")
+) |>
+  dplyr::mutate(
+    age_days = dplyr::case_when(
+      age_label == "Neonate (1 d)" ~ 1,
+      age_label == "Child (1 y)"   ~ 365.25,
+      TRUE                         ~ 1500
+    ),
+    cl_per_kg = ifelse(age_days < 1000, (2.4 + 0.0018 * age_days) / CREAT, 4.3 / CREAT)
+  )
+
+ggplot(grid_cr, aes(x = CREAT, y = cl_per_kg, colour = age_label)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x       = "Serum creatinine (umol/L)",
+    y       = "Typical clearance (L/kg/h)",
+    colour  = "Age stratum",
+    title   = "Figure 1 -- Model-predicted inverse relationship between CL and serum creatinine",
+    caption = "Illustrates the final covariate relationship from Figure 1 and Table 3 of Mulla and Pooboni (2005)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Steady-state NCA for Figure 4 dosing-guideline regimens
+
+Steady-state NCA parameters are computed over the final dosing interval of each Figure 4 regimen using `PKNCA` (`concu = "mg/L"`, `timeu = "h"`, `doseu = "mg"`). Because each arm has its own dosing interval (`tau` = 24, 24, 18, or 12 h), per-treatment steady-state intervals are supplied directly to `PKNCAdata()`. In addition, the 1 h post-infusion peak concentration (the institutional peak definition in Methods, p. 266) is extracted alongside PKNCA end-of-infusion `cmax` and pre-dose trough `cmin`.
+
+```{r pknca-ss}
+sim_fig4_nca <- sim_fig4 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment)
+sim_fig4_nca <- dplyr::bind_rows(
+  sim_fig4_nca,
+  sim_fig4_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_fig4_df <- events_fig4 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_fig4_obj <- PKNCA::PKNCAconc(
+  sim_fig4_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_fig4_obj <- PKNCA::PKNCAdose(
+  dose_fig4_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Per-treatment final dosing interval within the 0-108 h Figure 4 window
+ss_intervals <- fig4_specs |>
+  dplyr::transmute(
+    treatment = treatment,
+    start     = floor((108 - ii) / ii) * ii,
+    end       = start + ii,
+    cmax      = TRUE,
+    tmax      = TRUE,
+    cmin      = TRUE,
+    clast.obs = TRUE,
+    auclast   = TRUE,
+    cav       = TRUE
+  )
+
+nca_ss_data <- PKNCA::PKNCAdata(conc_fig4_obj, dose_fig4_obj, intervals = ss_intervals)
+nca_ss_res  <- PKNCA::pk.nca(nca_ss_data)
+
+# Extract 1 h post-infusion peak (start + 2 h) for comparison with institutional peak definition
+peak_1h_post <- sim_fig4 |>
+  dplyr::inner_join(ss_intervals |> dplyr::select(treatment, start), by = "treatment") |>
+  dplyr::filter(abs(time - (start + 2)) < 1e-6) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    peak_1h_mean = mean(pmax(Cc, 0)),
+    .groups      = "drop"
+  )
+
+ss_summary <- as.data.frame(nca_ss_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(mean_val = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = mean_val) |>
+  dplyr::left_join(peak_1h_post, by = "treatment") |>
+  dplyr::mutate(treatment = factor(treatment, levels = fig4_specs$treatment)) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, peak_1h_mean, cmin, clast.obs, cav, auclast)
+
+ss_summary |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Regimen (CREAT = 100 umol/L)" = treatment,
+    "Cmax EOI (mg/L)"              = cmax,
+    "Peak 1 h post-inf (mg/L)"     = peak_1h_mean,
+    "Cmin (mg/L)"                  = cmin,
+    "Clast trough (mg/L)"          = clast.obs,
+    "Cavg (mg/L)"                  = cav,
+    "AUC0-tau (mg*h/L)"            = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state PKNCA means (n = 200 per arm) for the Figure 4 dosing guidelines."
+  )
+```
+
+## Single-dose PKNCA and deterministic AUC identity check
+
+Single-dose PKNCA is performed on both the deterministic typical-value subjects (confirming `AUC0-inf = Dose / CL` against closed-form expectations) and the demographic virtual cohort approximating Table 1.
+
+```{r pknca-sd}
+# 1. Deterministic typical-value AUC0-inf vs Dose/CL check
+sim_typ_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_typ_df <- events_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_typ_df, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+typ_check <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(
+    ev_typ |>
+      dplyr::mutate(
+        age_days = AGE * 365.25,
+        cl_exact = ifelse(age_days < 1000, (2.4 + 0.0018 * age_days) / CREAT, 4.3 / CREAT) * WT,
+        auc_exact = dose_mg / cl_exact
+      ) |>
+      dplyr::select(treatment, auc_exact),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(rel_diff_pct = 100 * (PPORRES - auc_exact) / auc_exact)
+
+# Numeric-path trapezoidal AUC0-inf agrees with Dose/CL to within 2% on this grid
+stopifnot(max(abs(typ_check$rel_diff_pct)) < 2.0)
+
+# 2. Demographic virtual cohort (Neonates, Children, Adults) single-dose PKNCA
+sim_demo_nca <- sim_demo |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_demo_nca <- dplyr::bind_rows(
+  sim_demo_nca,
+  sim_demo_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_demo_df <- events_demo |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_demo_obj <- PKNCA::PKNCAconc(
+  sim_demo_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_demo_obj <- PKNCA::PKNCAdose(
+  dose_demo_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+sd_intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_demo_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_demo_obj, dose_demo_obj, intervals = sd_intervals)
+)
+```
+
+## Comparison against published targets and Table 4
+
+Mulla and Pooboni (2005) do not publish a traditional single-dose NCA table. Instead, they report (i) steady-state dosing targets of approximately 30 mg/L peak (1 h post-infusion) and 10 mg/L trough (10-15 mg/L target range, Discussion p. 274) for the Figure 4 dosing guidelines, and (ii) age-stratified Bayesian posterior estimates of `V1`, `Vss`, `CL`, and elimination half-life (`Half-life`) in Table 4 (p. 271).
+
+The combined comparison table below pairs simulated steady-state trough concentrations (`cmin`) against the 10 mg/L Figure 4 dosing-guideline trough target using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare-trough}
+published_trough <- tibble::tibble(
+  treatment = fig4_specs$treatment,
+  cmin      = rep(10.0, nrow(fig4_specs))
+)
+
+cmp_trough <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_ss_res,
+  reference     = published_trough,
+  by            = "treatment",
+  units         = c(cmin = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_trough,
+  caption = "Simulated steady-state trough (Cmin) vs. the 10 mg/L Figure 4 dosing-guideline target. * differs from 10 mg/L by >20% (target window is 10-15 mg/L).",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All four simulated Figure 4 regimens achieve mean steady-state troughs (Clast) within the paper's 10-15 mg/L efficacy window (approximately 10-12 mg/L) and 1 h post-infusion peaks around the 30 mg/L target (approximately 26-35 mg/L), matching the visual profiles of Figure 4 (p. 273).
+
+Next, the single-dose PKNCA terminal half-life (`half.life`, i.e., `t1/2,beta`) from the Table 1 demographic virtual cohort is compared alongside Table 4's published `Half-life` column using `nlmixr2lib::ncaComparisonTable()`, followed by a direct check of `V1`, `Vss`, `CL`, and the central-compartment elimination half-life `K10_HL = ln(2) * V1 / CL`.
+
+```{r nca-compare-table4}
+published_t4_hl <- tibble::tribble(
+  ~treatment, ~half.life,
+  "Neonates", 10.40,
+  "Children",  6.18,
+  "Adults",    8.55
+)
+
+cmp_t4 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_demo_res,
+  reference     = published_t4_hl,
+  by            = "treatment",
+  units         = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_t4,
+  caption = "Simulated two-compartment terminal half-life (PKNCA t1/2,beta) vs. Table 4 published Half-life. * differs by >20% (see text for K10_HL vs. t1/2,beta distinction).",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Direct comparison of individual model parameters (V1, Vss, CL, K10_HL = ln(2)*V1/CL) vs Table 4
+demo_params <- sim_demo |>
+  dplyr::filter(time == 0) |>
+  dplyr::mutate(
+    v1_kg  = vc / WT,
+    vss_kg = (vc + vp) / WT,
+    cl_kg  = cl / WT,
+    k10_hl = log(2) * vc / cl
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_v1     = mean(v1_kg),
+    sim_vss    = mean(vss_kg),
+    sim_cl     = mean(cl_kg),
+    sim_k10_hl = mean(k10_hl),
+    .groups    = "drop"
+  )
+
+t4_ref <- tibble::tribble(
+  ~treatment, ~ref_v1, ~ref_vss, ~ref_cl, ~ref_hl,
+  "Neonates",    0.45,     0.67,    0.04,   10.40,
+  "Children",    0.46,     0.71,    0.06,    6.18,
+  "Adults",      0.37,     0.73,    0.04,    8.55
+)
+
+t4_ref |>
+  dplyr::left_join(demo_params, by = "treatment") |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Age group"          = treatment,
+    "Ref V1 (L/kg)"      = ref_v1,
+    "Sim V1 (L/kg)"      = sim_v1,
+    "Ref Vss (L/kg)"     = ref_vss,
+    "Sim Vss (L/kg)"     = sim_vss,
+    "Ref CL (L/kg/h)"    = ref_cl,
+    "Sim CL (L/kg/h)"    = sim_cl,
+    "Ref t1/2 Table 4 (h)" = ref_hl,
+    "Sim ln(2)*V1/CL (h)"  = sim_k10_hl
+  ) |>
+  knitr::kable(
+    caption = "Simulated individual PK parameters (mean, n = 100 per group) vs. Mulla 2005 Table 4 Bayesian posterior means."
+  )
+```
+
+The starred (>20%) differences in the PKNCA `t1/2` table above reflect a structural parameter-definition distinction rather than a transcription discrepancy: PKNCA fits the two-compartment terminal slope `beta` (yielding `t1/2,beta` of roughly 11-16 h when `Q = 0.09 L/kg/h` and `VT = 0.25 L/kg`), whereas Table 4 reports the WinNonMix central-compartment elimination half-life `K10_HL = ln(2) * V1 / CL`. This is confirmed directly by Table 4 itself: adults and neonates share the same mean `CL` (`0.04 L/kg/h`) and adults have a larger `Vss` (`0.73` vs. `0.67 L/kg`), yet the adult-to-neonate half-life ratio (`8.55 / 10.40 = 0.8221`) equals the adult-to-neonate `V1` ratio (`0.37 / 0.45 = 0.8222`) to four significant figures. When evaluated as `ln(2) * V1 / CL`, the simulated age-group means track Table 4 closely.
+
+# Assumptions and deviations
+
+- **Table 3 vs. prose value for `V1` (`Age > 4000 days`):** Table 3 (p. 271, final parameter estimates with standard errors) reports `V1 = 0.37 L/kg` (SE `0.042`) for `Age > 4000 days`, and Table 4 reports a mean adult Bayesian posterior `V1` of `0.37 (0.08) L/kg`, whereas the Abstract (p. 265) and Discussion (p. 274) prose state `0.36 L/kg`. Following the final parameter table (Table 3), the packaged model uses `0.37 L/kg` (encoded as `e_age_vc = 0.37 - 0.45 = -0.08 L/kg` to match Table 2's `(V1 - theta5) * Weight` shift). The 0.01 L/kg difference shifts steady-state peak concentrations in adults by approximately 1%.
+- **Piecewise clearance boundary at 1000 days:** Table 3 specifies `CL = [2.4 + 0.0018 * Age (days)] / Cr` for `Age < 1000 days` (which approaches `4.2 / Cr` at 1000 days) and `4.3 / Cr` for `Age > 1000 days`, leaving a small 0.1-unit (2.3%) step attributable to rounding of the published coefficients. The model implements Table 3 verbatim with `age_days < 1000` vs. `age_days >= 1000` (and `age_days < 4000` vs. `age_days >= 4000` for `V1`).
+- **Age unit conversion:** Canonical `AGE` is supplied in years and converted inside `model()` using `age_days <- AGE * 365.25`. Table 5 uses 365 days for 1 year; the 0.07% difference changes 1-year clearance by less than 0.02%.
+- **IIV variance conversion:** Table 3 reports interindividual variability as percent coefficients of variation (`25%`, `25%`, `91%`, `48%`) under a log-normal distribution (Methods, p. 266); these are converted to log-scale variances via `omega^2 = log(1 + CV^2)`.
+- **Table 1 overall weight range typo:** Table 1 prints the overall weight range as `2.5-116 kg`, while the children subgroup column prints `2.4-57 kg`; both values are noted in `population` metadata.
+- **Screened covariates not retained:** Sex (`SEXF`), gestational age (`GA`), postconceptional age (`PAGE`), urea (`BUN`), cannulation mode (`ECMO_VA_STATUS`), and CVVH status (`RRT_CRRT_STATUS`; `P = 0.183`) were documented or screened by the authors without retention in the final model and are recorded in `covariatesDataExcluded`. Age on `Q` and ECMO pump flow rate on `Q` reduced OFV in Table 2 but were omitted by the authors because they did not improve scatterplots or reduce interindividual variability (Results, p. 268).
+- **Virtual cohort distributions:** Individual patient records were not published; the demographic simulation cohort approximates Table 1 subgroup ranges and central tendencies with uniform (age, weight) and truncated log-normal (serum creatinine) distributions.
+- **Supplements and errata:** No electronic supplementary files were announced in Mulla and Pooboni (2005).

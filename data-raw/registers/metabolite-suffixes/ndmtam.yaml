@@ -1,0 +1,22 @@
+names:
+- ndmtam
+role: N-desmethyltamoxifen (NDMT), the quantitatively dominant primary tamoxifen metabolite
+  (CYP3A-mediated N-demethylation) and the immediate precursor of endoxifen (CYP2D6-mediated
+  4-hydroxylation). Carries a full set of whole-body PBPK states in a coupled tamoxifen
+  metabolite model (`central_ndmtam`, `liver1_ndmtam`, ..., `intestine_ent_ndmtam`),
+  with the observed blood concentration output `Cc_ndmtam`.
+source_aliases:
+- alias: NDMT
+  note: '`NDMT` / `NDM` -- Nakamura 2018 main text, Figure 2B, Supplementary Methods
+    and Supplementary Tables S1-S2.'
+  from: bullet
+example_models: Nakamura_2018_tamoxifen_pbpk.R
+notes: The `tam` metabolite-suffix is already taken by the ticagrelor active metabolite
+  (see the `tam` entry's acronym-collision note), so the tamoxifen N-desmethyl species
+  is spelled `ndmtam` to make the tamoxifen parentage explicit and unmistakably distinct
+  from the five drug-specific `ndm*` suffixes of other drugs (`ndmsel`, `ndmima`,
+  `ndmclb`, `ndmenz`, `ndmsil`). Tamoxifen itself is the model's parent analyte and
+  so takes the bare canonical names (`central`, `liver1`, ...) with no suffix. Ratified
+  by the maintainers 2026-11-25 (PMC6063740, sidecar q1 option B).
+gloss: canonical N-desmethyltamoxifen suffix
+section: Metabolite / sibling-drug / payload suffixes

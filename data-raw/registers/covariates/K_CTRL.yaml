@@ -1,0 +1,26 @@
+names:
+- K_CTRL
+type: continuous
+scope: specific
+units: (fraction)
+description: 'The proportion of control-arm participants expected to experience the
+  endpoint of interest over a planned trial''s follow-up period; a fraction in (0,
+  1). A **trial-design input**, not a measured patient characteristic: it is what
+  a study-level model needs, alongside an effect size, to turn a predicted treatment
+  effect into a required enrolment. Time-dependent in principle -- the proportion
+  accrues with follow-up duration -- so the value supplied is always tied to a stated
+  follow-up length.'
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: 'Reference: continuous. Must be strictly greater than 0; the sample-size formula
+  divides by it. MBMA / trial-design covariate; a fraction, never a percentage, so
+  it does **not** belong to the `*_PERCENT` cohort-prevalence family. Pairs with `LOGRR_TARGET`;
+  a sample-size calculation needs both. Supplied externally because the source that
+  provides the effect size often does not publish the control-arm rate model in usable
+  form -- Volkova 2023 fitted a control-arm event-rate meta-regression but reported
+  it only as fitted lines in Supplementary Figure 1, with no coefficients printed
+  anywhere. Where the source publishes worked sample-size results, a value can be
+  recovered by inverting the published formula (the Volkova 2023 vignette does this
+  for nonfatal myocardial infarction, recovering `k ~ 0.043` at 4 years consistently
+  from two independent Figure 3 points).'
+gloss: canonical for control-arm event proportion over the planned follow-up
+section: Formulation / assay / study

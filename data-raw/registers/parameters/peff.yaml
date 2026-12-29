@@ -1,0 +1,10 @@
+names:
+- peff
+type: paper-named-param
+role: Bare effective epithelial permeability.
+example_models:
+- Boger_2018_inhaled_pbpk.R
+- Han_2025_alfentanil_pbpk.R
+- Kong_2020_vonoprazan_dog_pbpk.R
+gloss: canonical bare effective epithelial permeability
+section: Paper-named mechanistic parameters

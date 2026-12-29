@@ -1,0 +1,27 @@
+names:
+- T_DIAG_SCZ
+type: continuous
+scope: general
+units: year
+description: Duration of schizophrenia at study entry -- the "course of the disease"
+  of Chinese psychiatric reporting, the time elapsed since the illness began -- in
+  years. Continuous and time-fixed.
+source_aliases:
+- alias: CD
+  note: '`CD`, `course of the disease` -- Huang 2024 Results Eqs. 3 and 5, Table 1
+    ''Course of Disease (Years)''.'
+  from: bullet
+example_models:
+- Huang_2024_risperidone_panss.R
+- Huang_2024_risperidone_prolactin.R
+notes: 'Reference: enters as a power covariate `(T_DIAG_SCZ / ref)^theta`. Reference
+  value observed: 5 years (Huang 2024 cohort median, Table 1; IQR 1-8, range 0.5-38).
+  Sibling of `T_DIAG_DIAB`, `T_DIAG_CD` and `T_DIAG_RA` under the auto-approved `T_<event>`
+  family, which records a disease''s duration under the `T_DIAG_` stem. Huang 2024
+  screened "age at onset" as a separate covariate, so the course of the disease is
+  measured from the onset of the illness, which in schizophrenia usually precedes
+  the formal diagnosis; record the anchor a source uses in `covariateData[[T_DIAG_SCZ]]$notes`.
+  Must be strictly positive where it enters a power term; the Huang 2024 minimum is
+  0.5 year.'
+gloss: canonical for duration of schizophrenia (course of the disease)
+section: Disease / treatment history

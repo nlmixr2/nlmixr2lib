@@ -1,0 +1,11 @@
+names:
+- isef
+type: paper-named-param
+role: Intersystem extrapolation factor scaling recombinant enzyme to microsomal activity.
+example_models:
+- Hyland_2008_maraviroc_rcyp3a4.R
+- Itohara_2019_tacrolimus_pbpk.R
+- Stevanoska_2026_8prenylnaringenin_pbpk.R
+gloss: canonical intersystem extrapolation factor scaling recombinant enzyme to microsomal
+  activity
+section: Paper-named mechanistic parameters

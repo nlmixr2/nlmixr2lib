@@ -1,0 +1,51 @@
+names:
+- CYP3A5_EXPR
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject carries at least one functional CYP3A5*1 allele (genotype
+  *1/*1 or *1/*3, equivalent to one or two A alleles at rs776746); 0 = homozygous
+  CYP3A5*3/*3 (G/G at rs776746) -- i.e., a nonexpresser. Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (CYP3A5*3/*3 nonexpresser).
+source_aliases:
+- alias: X
+  note: '`X` -- used in `Bergmann_2014_tacrolimus.R` (Bergmann 2014 Table 2 footnote:
+    `X = 1` for *1/*1 and *1/*3; `X = 0` for *3/*3).'
+  from: bullet
+- alias: CYP3A5
+  note: '`CYP3A5` -- used in `Chen_2020b_tacrolimus.R` (Chen 2020 text below Table
+    1: CYP3A5 value = 0 for *3/*3, 1 for a CYP3A5*1 allele; multiplicative effect
+    `1.61^CYP3A5` on CL/F).'
+  from: bullet
+- alias: CYP3A5_3_2
+  note: '`CYP3A5_3_2` -- used in `Mohamed_2026_tacrolimus.R` with the **opposite polarity**
+    (control stream: 1 = *3/*3, factor 1; 0 = *1 carrier, factor 1 + THETA(3)), so
+    `CYP3A5_EXPR = 1 - CYP3A5_3_2`.'
+  from: bullet
+example_models:
+- Bergmann_2014_tacrolimus.R
+- Storset_2014_tacrolimus.R
+- Chen_2021b_tacrolimus.R
+- Mohamed_2026_tacrolimus.R
+notes: 'Distinct from the SNP-pattern canonical `SNP_<GENE>_<RSID>` (which encodes
+  "mutant allele presence" -- 1 = at least one variant allele). For CYP3A5 the *3
+  allele (rs776746 G) is the variant that abolishes function, so a literal "mutant-allele-presence"
+  indicator (1 = any G allele) would group *1/*3 heterozygotes with the *3/*3 nonexpressers,
+  which is the **opposite** of the clinically meaningful expresser-vs-nonexpresser
+  dichotomy used by every CYP3A5-aware popPK model. The `CYP3A5_EXPR` canonical preserves
+  the expresser-equals-1 orientation directly. Future CYP3A5 papers using a *3/*3
+  indicator (rather than *1 carrier) should still record their values under `CYP3A5_EXPR`
+  and document the value inversion in `notes` (`CYP3A5_EXPR = 1 - source_indicator`);
+  registering a parallel `CYP3A5_NONEXPR` is discouraged. The canonical name follows
+  the `<gene>_<phenotype>` rather than the `<gene>_<rsid>` pattern because the column
+  captures derived metabolic phenotype rather than raw genotype. Distinct from `CYP3A4`
+  (continuous individual-activity score for CYP3A4 / CYP3A4 + CYP3A5 combined): the
+  binary `CYP3A5_EXPR` is the right fit for source papers that report only the rs776746
+  genotype, while the continuous `CYP3A4` is for sources that report a probe-substrate-derived
+  activity number. In solid-organ-transplant popPK / pharmacogenetics studies that
+  genotype both the recipient and the donated graft separately (e.g., Moes 2016 liver-transplant
+  tacrolimus), the recipient genotype goes into `CYP3A5_EXPR` and the donor genotype
+  into the sibling canonical `CYP3A5_EXPR_DONOR` below.'
+gloss: canonical for CYP3A5 expresser status
+section: Concomitant / prior medication

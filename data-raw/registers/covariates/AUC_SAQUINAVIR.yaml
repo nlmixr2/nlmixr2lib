@@ -1,0 +1,21 @@
+names:
+- AUC_SAQUINAVIR
+type: continuous
+scope: specific
+units: ug*h/L
+description: Per-subject steady-state saquinavir plasma AUC over the 8 h dosing interval
+  of a thrice-daily (tid) regimen (AUC8), used as the exposure driver of an exposure-response
+  model. In the founding model it enters as log10(AUC8) in a linear CD4+ change-from-baseline
+  model.
+source_aliases:
+- alias: AUC8
+  note: '`AUC8`, `logAUC` -- FDA NDA 20-628 review (study V-13329, pp. 37-39).'
+  from: bullet
+example_models: FDA_1995_saquinavir.R
+notes: 'Reference: enters as log10(AUC) with no centring value. Member of the drug-suffixed
+  `AUC_<DRUG>` family (`AUC_RTV`, `AUC_APREMILAST`, ...), spelled with the full INN.
+  Tied to the 8 h tid interval: a ritonavir-boosted twice-daily saquinavir regimen
+  with a 12 h interval AUC is a different exposure metric and should register a sibling
+  rather than overload this name.'
+gloss: canonical for steady-state saquinavir AUC over the 8 h tid dosing interval
+section: Drug exposure metrics

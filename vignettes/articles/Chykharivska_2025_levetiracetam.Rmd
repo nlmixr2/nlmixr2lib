@@ -1,0 +1,672 @@
+---
+title: "Levetiracetam (Chykharivska 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levetiracetam (Chykharivska 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chykharivska_2025_levetiracetam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chykharivska_2025_levetiracetam"))$description`
+* Article: [Fundam Clin Pharmacol. 2025;39(2):e13059](https://doi.org/10.1111/fcp.13059) ([PMC11798909](https://pmc.ncbi.nlm.nih.gov/articles/PMC11798909/))
+
+# Population
+
+Chykharivska et al. (2025) performed a retrospective population pharmacokinetic
+(popPK) analysis of therapeutic drug monitoring (TDM) data collected from
+electronic health records at a 365-bed academic community medical center in
+New Jersey, USA (Robert Wood Johnson University Hospital Somerset, January 2017
+to March 2021). The study included 143 hospitalized adults (77 male, 66 female;
+46.2% female) with a history of seizures who received levetiracetam (LEV) and
+contributed 162 post-admission serum LEV concentrations (mean 1.1 samples per
+patient, range 1-5; Table 1 and Section 3.1). Patients were excluded if they
+were pregnant, had ALT > 120 U/L and AST > 168 U/L (> 3x upper limit of
+normal), or had serum creatinine > 2.5 mg/dL.
+
+Baseline demographics (Table 1) spanned a wide range of age (median 63 years,
+range 19-95 years), body weight (median 73 kg, range 34.4-151.3 kg), BMI
+(median 26 kg/m^2, range 12.6-52.2 kg/m^2; 36 patients obese with BMI >= 30
+kg/m^2), body surface area (BSA; median 1.81 m^2, range 1.31-2.51 m^2), and
+Cockcroft-Gault creatinine clearance (CrCL using actual body weight and actual
+serum creatinine; median 96 mL/min, range 18-377 mL/min). Twice-daily dosing
+regimens ranged from 250 mg to 2000 mg (250 mg, n = 8; 300 mg, n = 1; 500 mg,
+n = 45; 750 mg, n = 26; 1000 mg, n = 51; 1250 mg, n = 1; 1500 mg, n = 10;
+2000 mg, n = 1) administered intravascularly (n = 64) or extravascularly via
+oral, gastric, or nasogastric tube (n = 79 in Table 1; n = 78 in Section 3.1
+text).
+
+The same population summary is stored programmatically in
+`readModelDb("Chykharivska_2025_levetiracetam")()$population`.
+
+# Source trace
+
+Every parameter estimate, covariate equation, and structural assumption is
+documented inline in `inst/modeldb/specificDrugs/Chykharivska_2025_levetiracetam.R`
+and collected below for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model | 1-compartment, first-order absorption, no lag time, linear elimination | Section 3.2, paragraph 1 |
+| `lka` (`Ka`) | `log(2.31)` (`2.31 1/h`, RSE 51.2%) | Table 2; Section 3.2 Eq 1; Discussion paragraph 1 |
+| `lvc` (`V/F`) | `log(29.4)` (`29.4 L` at BSA 1.8 m^2, RSE 8.67%) | Table 2; Section 3.2 Eq 2; Discussion paragraph 1 |
+| `e_bsa_vc` (`beta_V_BSA`) | `0.46` (RSE 65.3%) | Table 2; Section 3.2 Eq 2 |
+| BSA reference value | `1.8 m^2` | Section 3.2 Eq 2 (`V/F (L) = 29.4 * (BSA / 1.8)^0.46`) |
+| `lcl` (`CL/F`) | `log(2.04)` (`2.04 L/h` at CrCL 95.5 mL/min, RSE 31.6%) | Section 3.2 Eq 3; Discussion paragraph 1 (Table 2 prints `mL/min` unit typo) |
+| `e_crcl_cl` (`beta_CL_CRCL`) | `0.42` (RSE 21.4%) | Table 2; Section 3.2 Eq 3; Discussion paragraph 2 |
+| CrCL reference value | `95.5 mL/min` | Section 3.2 Eq 3 (`CL/F (L/hr) = 2.04 * (CrCL / 95.5)^0.42`) |
+| `lfdepot` (`F`) | `fixed(log(1))` (`F = 1`) | Section 3.2 paragraph 1 (estimated at 0.94, fixed to 1 given proximity) |
+| `etalka` (`omega_Ka^2`) | `4.4521` (`omega_Ka = 2.11`, RSE 27.1%) | Table 2 (Monolix log-scale SD squared to variance) |
+| `etalvc` (`omega_V^2`) | `0.2209` (`omega_V = 0.47`, RSE 26.9%) | Table 2; Section 3.2 (`omega_V` reduced from 59% to 47%) |
+| `etalcl` (`omega_CL^2`) | `0.1444` (`omega_CL = 0.38`, RSE 12.7%) | Table 2 (Monolix log-scale SD squared to variance) |
+| `propSd` | `0.34` (RSE 10.4%) | Table 2 (`Residual error: Cc = 0.34`); Section 3.2 proportional error |
+| `d/dt(depot)` | `-ka * depot` | Section 3.2 (first-order extravascular absorption, no lag) |
+| `d/dt(central)` | `ka * depot - (cl / vc) * central` | Section 3.2 (one-compartment linear elimination) |
+| `Cc` | `central / vc` (`mg/L = ug/mL`) | Figures 1-3 (`mcg/mL`) |
+
+# Virtual cohort
+
+Original patient-level records are not publicly available. Below we construct
+two virtual populations that mirror the study design:
+
+1. A **hospitalized TDM cohort** (`n = 150`) sampling doses from the exact
+   observed regimen distribution in Section 3.1 (250-2000 mg twice daily), route
+   of administration (64/143 IV, 79/143 extravascular), BSA truncated to the
+   Table 1 range (1.31-2.51 m^2, median ~1.81 m^2), and CrCL truncated to the
+   Table 1 range (18-377 mL/min, median ~96 mL/min).
+2. A **CrCL-stratified oral dosing grid** (`n = 40` virtual patients per dose x
+   CrCL stratum, well within the 200-subject-per-arm cap) spanning the 7 twice-daily
+   regimens (250, 500, 750, 1000, 1500, 2000, 3000 mg BID over 120 h) and 6
+   renal-function strata defined in Methods Section 2.4 (`<30`, `30-45`, `45-60`,
+   `60-90`, `90-120`, and `>120 mL/min`).
+
+```{r cohort}
+set.seed(20250205)
+
+# Helper to sample truncated log-normal covariates matching Table 1 medians and ranges
+rtrunc_lnorm <- function(n, med, sdlog, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rlnorm(n * 2L, meanlog = log(med), sdlog = sdlog)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# 1. Virtual hospitalized TDM cohort (n = 150) for Figure 2C VPC replication
+n_vpc <- 150L
+dose_levels <- c(250, 300, 500, 750, 1000, 1250, 1500, 2000)
+dose_counts <- c(8, 1, 45, 26, 51, 1, 10, 1)
+
+subj_vpc <- tibble::tibble(
+  id = seq_len(n_vpc),
+  dose_mg = sample(dose_levels, n_vpc, replace = TRUE, prob = dose_counts),
+  route = sample(c("central", "depot"), n_vpc, replace = TRUE, prob = c(64, 79)),
+  BSA = rtrunc_lnorm(n_vpc, med = 1.81, sdlog = 0.14, lo = 1.31, hi = 2.51),
+  CRCL = rtrunc_lnorm(n_vpc, med = 96, sdlog = 0.45, lo = 18, hi = 377)
+)
+
+# Twice-daily dosing for 13 days (0 to 300 h, matching Figure 2C horizon)
+doses_vpc <- subj_vpc |>
+  tidyr::crossing(time = seq(0, 300, by = 12)) |>
+  dplyr::mutate(
+    evid = 1L,
+    amt = dose_mg,
+    cmt = route
+  )
+
+obs_times_vpc <- sort(unique(c(seq(0, 48, by = 2), seq(54, 300, by = 6))))
+obs_vpc <- subj_vpc |>
+  tidyr::crossing(time = obs_times_vpc) |>
+  dplyr::mutate(
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "central"
+  )
+
+events_vpc <- dplyr::bind_rows(doses_vpc, obs_vpc) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+# 2. CrCL-stratified oral dosing grid (n = 40 per arm) for Figure 3 replication
+crcl_strata <- tibble::tribble(
+  ~crcl_band,       ~crcl_lo, ~crcl_hi, ~crcl_rep,
+  "CrCL <30",        18,       30,       24,
+  "CrCL 30-45",      30,       45,       37.5,
+  "CrCL 45-60",      45,       60,       52.5,
+  "CrCL 60-90",      60,       90,       75,
+  "CrCL 90-120",     90,      120,      105,
+  "CrCL >120",      120,      250,      150
+)
+crcl_levels <- crcl_strata$crcl_band
+
+regimen_doses <- c(250, 500, 750, 1000, 1500, 2000, 3000)
+regimen_labels <- paste0(regimen_doses, " mg BID")
+
+make_grid_cohort <- function(n, dose_mg, crcl_band, crcl_lo, crcl_hi, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    BSA = rtrunc_lnorm(n, med = 1.81, sdlog = 0.14, lo = 1.31, hi = 2.51),
+    CRCL = stats::runif(n, min = crcl_lo, max = crcl_hi),
+    regimen = paste0(dose_mg, " mg BID"),
+    crcl_band = crcl_band,
+    dose_mg = dose_mg
+  )
+  doses <- subj |>
+    tidyr::crossing(time = seq(0, 108, by = 12)) |>
+    dplyr::mutate(evid = 1L, amt = dose_mg, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = seq(0, 120, by = 1)) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_cell <- 40L
+grid_specs <- tidyr::crossing(
+  dose_mg = regimen_doses,
+  crcl_strata
+) |>
+  dplyr::mutate(id_offset = (dplyr::row_number() - 1L) * n_per_cell)
+
+events_grid <- dplyr::bind_rows(lapply(seq_len(nrow(grid_specs)), function(i) {
+  make_grid_cohort(
+    n = n_per_cell,
+    dose_mg = grid_specs$dose_mg[i],
+    crcl_band = grid_specs$crcl_band[i],
+    crcl_lo = grid_specs$crcl_lo[i],
+    crcl_hi = grid_specs$crcl_hi[i],
+    id_offset = grid_specs$id_offset[i]
+  )
+}))
+
+stopifnot(!anyDuplicated(unique(events_grid[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Chykharivska_2025_levetiracetam")
+
+# Stochastic VPC simulation (hospitalized TDM cohort)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("dose_mg", "route", "BSA", "CRCL"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_vpc$Cc)),
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE))
+)
+
+# Stochastic dose x CrCL grid simulation (Figure 3 design)
+sim_grid <- rxode2::rxSolve(
+  mod,
+  events = events_grid,
+  keep = c("regimen", "crcl_band", "dose_mg", "BSA", "CRCL"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_grid$Cc)),
+  all(sim_grid$Cc >= -1e-6 * max(sim_grid$Cc, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figure 2C -- Visual predictive check of the hospitalized TDM cohort
+
+Figure 2C of Chykharivska et al. (2025) shows observed and simulated
+levetiracetam concentrations over 0-300 h across the heterogeneous hospitalized
+cohort (doses 250-2000 mg twice daily, median CrCL 96 mL/min, median BSA
+1.81 m^2). In the published VPC, the simulated median sits around 16-30 ug/mL
+and the 5th-95th percentile spans approximately 4-75 ug/mL across sampling
+bins.
+
+```{r figure-2c}
+# Replicates Figure 2C of Chykharivska 2025: cohort concentration VPC over 0-300 h.
+vpc_summary <- sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_summary, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  ggplot2::geom_line(color = "steelblue4", linewidth = 0.8) +
+  ggplot2::geom_hline(yintercept = c(12, 46), linetype = "dashed", color = "firebrick") +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Levetiracetam concentration (ug/mL)",
+    title = "Figure 2C -- Simulated TDM cohort VPC (250-2000 mg BID)",
+    subtitle = "Solid line: median; shaded band: 5th-95th percentile; red dashed lines: 12-46 ug/mL ILAE range",
+    caption = "Replicates Figure 2C of Chykharivska 2025."
+  ) +
+  ggplot2::theme_bw()
+```
+
+At steady state (time >= 48 h), the simulated cohort median concentration across
+all sampled times is `r round(stats::median(vpc_summary$Q50[vpc_summary$time >= 48]), 1)` ug/mL
+(5th-95th percentile `r round(stats::median(vpc_summary$Q05[vpc_summary$time >= 48]), 1)`-`r round(stats::median(vpc_summary$Q95[vpc_summary$time >= 48]), 1)` ug/mL),
+consistent with the published Figure 2A population prediction range (~10-55 ug/mL)
+and Figure 2C VPC median (~16-30 ug/mL) and 5th-95th percentile (~4-75 ug/mL).
+
+## Figure 3 -- Oral twice-daily dosing regimens stratified by CrCL
+
+Figure 3 of Chykharivska et al. (2025) displays simulated oral twice-daily
+regimens (250 to 3000 mg BID over 120 h) stratified across six CrCL categories,
+with red reference lines marking the ILAE therapeutic window (12-46 ug/mL).
+
+```{r figure-3, fig.width = 9, fig.height = 9}
+# Replicates Figure 3 of Chykharivska 2025: oral BID regimens stratified by CrCL.
+grid_summary <- sim_grid |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = regimen_labels),
+    crcl_band = factor(crcl_band, levels = crcl_levels)
+  ) |>
+  dplyr::group_by(regimen, crcl_band, time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc, 0.025, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q975 = stats::quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(grid_summary, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q025, ymax = Q975), fill = "steelblue", alpha = 0.25) +
+  ggplot2::geom_line(color = "black", linewidth = 0.45) +
+  ggplot2::geom_hline(yintercept = c(12, 46), color = "firebrick", linewidth = 0.4) +
+  ggplot2::facet_grid(regimen ~ crcl_band, scales = "free_y") +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Predicted LEV concentration (ug/mL)",
+    title = "Figure 3 -- Oral BID levetiracetam regimens stratified by CrCL",
+    subtitle = "Black line: median; blue band: 95% prediction interval; red lines: 12-46 ug/mL therapeutic range",
+    caption = "Replicates Figure 3 of Chykharivska 2025 using the published Table 2 and Section 3.2 equations."
+  ) +
+  ggplot2::theme_bw(base_size = 9) +
+  ggplot2::theme(strip.text = ggplot2::element_text(size = 7.5))
+```
+
+**Note on quantitative comparison with published Figure 3:** The packaged model
+implements the exact final-model parameters from Table 2, Equations 1-3 in
+Section 3.2, and Discussion (`Ka = 2.31 1/h`, `V/F = 29.4 * (BSA / 1.8)^0.46 L`,
+`CL/F = 2.04 * (CrCL / 95.5)^0.42 L/h`, `F = 1`). Under these published
+equations, a reference adult (`BSA = 1.8 m^2`, `CrCL = 95.5 mL/min`) receiving
+1000 mg oral BID has a deterministic steady-state average concentration of
+`Dose / (CL * tau) = 1000 / (2.04 * 12) = 40.8 ug/mL` (Cmin,ss = 27.0 ug/mL,
+Cmax,ss = 55.0 ug/mL). Published Figure 3, however, displays concentrations
+roughly 2-fold lower across panels (for 1000 mg BID in the 90-110 mL/min column,
+median peaks are near 22 ug/mL and troughs near 8 ug/mL) and also shows minor
+internal inconsistencies relative to Methods Section 2.4 (column headers
+labeled `90-110` and `>110 mL/min` rather than `90-120` and `>120 mL/min`, a
+nearly zero-width interval in `CrCL <30 mL/min`, and higher curves in `>110`
+than in `90-110 mL/min`). Because Table 2, Section 3.2 Equations 1-3, Discussion
+paragraph 1, and Figures 1 and 2 are mutually consistent on `CL/F = 2.04 L/h`
+and `V/F = 29.4 L`, the packaged model preserves those exact published values
+without tuning to Figure 3.
+
+# PKNCA validation
+
+Chykharivska et al. (2025) do not report a numeric non-compartmental analysis
+(NCA) summary table. We validate the packaged model with `PKNCA` in two ways:
+
+1. **Single-dose oral NCA** across 500, 1000, and 1500 mg in both a typical
+   reference adult (`BSA = 1.8 m^2`, `CrCL = 95.5 mL/min`) and a virtual
+   stochastic cohort (`n = 100` per dose), checking dose proportionality and
+   agreement of typical-value `AUC0-inf` and `half.life` against the closed-form
+   one-compartment identities (`Dose / CL` and `log(2) * V / CL = 9.99 h`).
+2. **Steady-state twice-daily NCA** for 1000 mg BID (dosing interval 108-120 h)
+   across the six CrCL strata (`n = 40` per stratum), verifying that
+   `AUC0-12,ss` scales inversely with `CL(CrCL)`.
+
+## Single-dose oral NCA (typical-value and stochastic)
+
+```{r pknca-single-dose}
+sd_doses <- c(500, 1000, 1500)
+sd_labels <- paste0(sd_doses, " mg SD")
+sd_obs_times <- sort(unique(c(
+  0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96, 120
+)))
+
+# Deterministic typical-value single-dose profiles at reference BSA = 1.8, CrCL = 95.5
+make_sd_typical <- function(dose_mg, id_val) {
+  d <- tibble::tibble(
+    id = id_val, time = 0, evid = 1L, amt = dose_mg, cmt = "depot",
+    BSA = 1.8, CRCL = 95.5, treatment = paste0(dose_mg, " mg SD")
+  )
+  o <- tibble::tibble(
+    id = id_val, time = sd_obs_times, evid = 0L, amt = NA_real_, cmt = "central",
+    BSA = 1.8, CRCL = 95.5, treatment = paste0(dose_mg, " mg SD")
+  )
+  dplyr::bind_rows(d, o) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_sd_typ <- dplyr::bind_rows(
+  make_sd_typical(500, 1L),
+  make_sd_typical(1000, 2L),
+  make_sd_typical(1500, 3L)
+)
+stopifnot(!anyDuplicated(unique(ev_sd_typ[, c("id", "time", "evid")])))
+
+mod_typ <- mod |> rxode2::zeroRe()
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd_typ,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd_typ$Cc >= -1e-6 * max(sim_sd_typ$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_sd_typ <- sim_sd_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_sd_typ <- dplyr::bind_rows(
+  conc_sd_typ,
+  conc_sd_typ |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_typ <- ev_sd_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_sd_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_sd_typ, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_sd_typ, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0, end = Inf,
+      cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, auclast = TRUE, half.life = TRUE
+    )
+  )
+)
+
+# Verify deterministic PKNCA against exact 1-compartment analytical identities
+typ_wide <- as.data.frame(nca_sd_typ$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(" mg SD", "", treatment)),
+    expected_aucinf = dose_mg / 2.04,
+    expected_thalf = log(2) * 29.4 / 2.04,
+    auc_rel_err = abs(aucinf.obs / expected_aucinf - 1),
+    thalf_rel_err = abs(half.life / expected_thalf - 1)
+  )
+
+# Linear-up / log-down trapezoidal AUC on this grid agrees with Dose/CL within <1%
+stopifnot(
+  nrow(typ_wide) == 3L,
+  max(typ_wide$auc_rel_err) < 0.01,
+  max(typ_wide$thalf_rel_err) < 0.01
+)
+
+typ_wide |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = sd_labels),
+    cmax = round(cmax, 2),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 1),
+    aucinf.obs = round(aucinf.obs, 1),
+    expected_aucinf = round(expected_aucinf, 1),
+    half.life = round(half.life, 2),
+    expected_thalf = round(expected_thalf, 2)
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(
+    treatment, cmax, tmax, auclast, aucinf.obs, expected_aucinf, half.life, expected_thalf
+  ) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ug*h/mL)" = auclast,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "Analytic Dose/CL (ug*h/mL)" = expected_aucinf,
+    "t1/2 (h)" = half.life,
+    "Analytic t1/2 (h)" = expected_thalf
+  ) |>
+  knitr::kable(
+    caption = "Typical-value single-dose oral PKNCA (reference adult: BSA = 1.8 m^2, CrCL = 95.5 mL/min) vs closed-form analytical expectations."
+  )
+```
+
+```{r pknca-single-dose-stochastic}
+# Stochastic single-dose cohort (n = 100 per dose arm)
+n_sd <- 100L
+make_sd_stoch <- function(dose_mg, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n_sd),
+    BSA = rtrunc_lnorm(n_sd, med = 1.81, sdlog = 0.14, lo = 1.31, hi = 2.51),
+    CRCL = rtrunc_lnorm(n_sd, med = 96, sdlog = 0.45, lo = 18, hi = 377),
+    treatment = paste0(dose_mg, " mg SD")
+  )
+  d <- subj |> dplyr::mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "depot")
+  o <- subj |>
+    tidyr::crossing(time = sd_obs_times) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+  dplyr::bind_rows(d, o) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_sd_stoch <- dplyr::bind_rows(
+  make_sd_stoch(500, 0L),
+  make_sd_stoch(1000, n_sd),
+  make_sd_stoch(1500, 2L * n_sd)
+)
+stopifnot(!anyDuplicated(unique(ev_sd_stoch[, c("id", "time", "evid")])))
+
+sim_sd_stoch <- rxode2::rxSolve(
+  mod,
+  events = ev_sd_stoch,
+  keep = c("treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd_stoch$Cc >= -1e-6 * max(sim_sd_stoch$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_sd_stoch <- sim_sd_stoch |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_sd_stoch <- dplyr::bind_rows(
+  conc_sd_stoch,
+  conc_sd_stoch |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_stoch <- ev_sd_stoch |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_sd_stoch <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_sd_stoch, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_sd_stoch, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0, end = 120,
+      cmax = TRUE, tmax = TRUE, auclast = TRUE
+    )
+  )
+)
+
+as.data.frame(nca_sd_stoch$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.1f (%.1f-%.1f)",
+      stats::median(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::mutate(treatment = factor(treatment, levels = sd_labels)) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, auclast) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax median (5th-95th) (ug/mL)" = cmax,
+    "Tmax median (5th-95th) (h)" = tmax,
+    "AUC0-120 median (5th-95th) (ug*h/mL)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Stochastic single-dose oral PKNCA summary (n = 100 per dose arm)."
+  )
+```
+
+## Steady-state BID NCA stratified by renal function (1000 mg q12h)
+
+```{r pknca-steady-state}
+# Extract the 1000 mg BID arm from sim_grid (n = 40 per CrCL stratum, 108-120 h SS interval)
+sim_ss_1000 <- sim_grid |>
+  dplyr::filter(dose_mg == 1000, !is.na(Cc)) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    treatment = crcl_band
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 row per subject
+sim_ss_1000 <- dplyr::bind_rows(
+  sim_ss_1000,
+  sim_ss_1000 |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_ss_1000 <- events_grid |>
+  dplyr::filter(dose_mg == 1000, evid == 1L) |>
+  dplyr::mutate(treatment = crcl_band) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_ss_1000, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_ss_1000, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 108, end = 120,
+      cmax = TRUE, cmin = TRUE, cav = TRUE, auclast = TRUE
+    )
+  )
+)
+
+ss_tbl <- as.data.frame(nca_ss$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Confirm trend: median steady-state AUC0-12 decreases from CrCL <30 to CrCL >120
+auc_low_crcl <- ss_tbl$med[ss_tbl$treatment == "CrCL <30" & ss_tbl$PPTESTCD == "auclast"]
+auc_hi_crcl <- ss_tbl$med[ss_tbl$treatment == "CrCL >120" & ss_tbl$PPTESTCD == "auclast"]
+stopifnot(length(auc_low_crcl) == 1L, length(auc_hi_crcl) == 1L, auc_low_crcl > 1.5 * auc_hi_crcl)
+
+ss_tbl |>
+  dplyr::mutate(val = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, val) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::mutate(treatment = factor(treatment, levels = crcl_levels)) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmin, cav, cmax, auclast) |>
+  dplyr::rename(
+    "CrCL stratum (mL/min)" = treatment,
+    "Cmin,ss (ug/mL)" = cmin,
+    "Cavg,ss (ug/mL)" = cav,
+    "Cmax,ss (ug/mL)" = cmax,
+    "AUC0-12,ss (ug*h/mL)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Steady-state PKNCA summary (1000 mg oral BID, interval 108-120 h, n = 40 per stratum; median and 5th-95th percentile)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Table 2 unit typo for `CL/F`:** Table 2 lists `CL/F (mL/min) = 2.04 (31.6% RSE)`,
+  whereas the printed final-model equation in Section 3.2 explicitly states
+  `CL/F (L/hr) = 2.04 * (CrCL / 95.5)^0.42` and Discussion paragraph 1 states
+  `apparent clearance (2.04 L/h)`. The packaged model uses `2.04 L/h`, which is
+  dimensionally consistent with `V/F = 29.4 L` and with the observed and
+  predicted concentrations in Figures 1 and 2.
+- **Prose unit typo for therapeutic range:** The Introduction, Section 3.3, and
+  Discussion refer to the ILAE reference range as `12-46 mcg/dL`, whereas
+  Figures 1, 2, and 3 and the Figure 3 caption correctly report `mcg/mL`
+  (`ug/mL`, equivalent to `mg/L`). All model outputs and vignette plots use
+  `ug/mL`.
+- **Covariate centering constants:** Equations 2 and 3 in Section 3.2 normalize
+  `BSA` by `1.8 m^2` and `CrCL` by `95.5 mL/min`, whereas Table 1 reports
+  cohort medians of `1.81 m^2` and `96 mL/min`. Per the equations printed in
+  Section 3.2, `1.8` and `95.5` are encoded verbatim in the model.
+- **Monolix random-effect parameterization:** Monolix reports inter-individual
+  variability (`omega_Ka = 2.11`, `omega_V = 0.47`, `omega_CL = 0.38`) as the
+  standard deviation of the log-scale random effect (confirmed in Section 3.2,
+  which describes `omega_V = 0.47` as `47%`, reduced from `59%`). In nlmixr2's
+  `ini()` block these are entered as variances (`2.11^2 = 4.4521`,
+  `0.47^2 = 0.2209`, `0.38^2 = 0.1444`).
+- **Extravascular bioavailability:** Section 3.2 states that `F` was initially
+  estimated at `0.94` and fixed to `1` given its proximity to 1. This is
+  encoded via `lfdepot <- fixed(log(1))` and `f(depot) <- exp(lfdepot)`. Because
+  the ODE system includes both `depot` and `central`, both extravascular
+  (`cmt = "depot"`) and intravascular (`cmt = "central"`) regimens can be
+  simulated.
+- **Extravascular patient count:** Table 1 lists 64 intravascular and 79
+  extravascular patients (total 143), whereas Section 3.1 text mentions 78
+  extravascular patients. The virtual TDM cohort uses the Table 1 counts
+  (64 vs 79) that sum to 143.
+- **Covariate derivation details:** Cockcroft-Gault CrCL was calculated using
+  actual body weight and actual serum creatinine (raw mL/min, not normalized to
+  1.73 m^2). The paper does not specify which BSA formula (e.g., DuBois or
+  Mosteller) was used.
+- **Discrepancy with published Figure 3:** Simulating the exact Table 2 and
+  Section 3.2 equations predicts steady-state concentrations roughly 2-fold
+  higher than the curves plotted in published Figure 3, and Methods Section 2.4
+  defines the top two CrCL bands as `90-120` and `>120 mL/min` while Figure 3
+  headers show `90-110` and `>110 mL/min`. Published Figure 3 also displays an
+  extremely narrow ribbon in `CrCL <30 mL/min` and slightly higher curves in
+  `>110` than `90-110 mL/min`, consistent with Simulx resampling of empirical
+  Bayes estimates from sparse strata. Parameters were not adjusted to match
+  Figure 3; the packaged model faithfully encodes Table 2 and Section 3.2
+  Equations 1-3, which agree with Figures 1 and 2.
+- **Virtual cohort distributions:** Because subject-level covariates and their
+  joint correlations are not published, virtual BSA and CrCL values are drawn
+  independently from truncated log-normal (VPC / single-dose) or uniform
+  within-band (Figure 3 grid) distributions matching the Table 1 medians and
+  ranges.
+- **Errata check:** No erratum or corrigendum was attached to the PMC record
+  (`PMC11798909`) as of December 2026; external publisher correction feeds were
+  not queried in this offline environment.

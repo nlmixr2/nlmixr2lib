@@ -1,0 +1,18 @@
+names:
+- budesonide
+role: Budesonide drug-name suffix for fixed-dose-combination models in which neither
+  agent is the parent, covering its inhalation depots (`depot_lung_budesonide`, `depot_oral_budesonide`),
+  its PK cascade (`central_budesonide`, `peripheral1_budesonide`), its concentration
+  `Cc_budesonide` and the associated parameters (`lka_lung_budesonide`, `lka_oral_budesonide`,
+  `lfdepot_lung_budesonide`, `lcl_budesonide`, `lvc_budesonide`, `lq_budesonide`,
+  `lvp_budesonide`, `propSd_budesonide`).
+source_aliases:
+- alias: BUD
+  note: '`BUD` -- Back 2020 Figure 2 and Methods 2.3.1 (`C_lung^BUD`, `Vp,BUD`).'
+  from: bullet
+example_models: Back_2020_budesonide_formoterol.R
+notes: Full INN name (lowercase), matching the `sunitinib` / `docetaxel` / `bevacizumab`
+  precedent for whole co-administered agents. Ratified by the maintainers 2026-12-07.
+  A budesonide-only model keeps the bare canonical names.
+gloss: canonical budesonide sibling-drug suffix
+section: K-PD virtual drug compartments

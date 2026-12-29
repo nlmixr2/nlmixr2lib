@@ -1,0 +1,28 @@
+names:
+- CYP2C9_S5_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2C9*5 allele count: 0 = no *5 allele,
+  1 = one *5 allele (heterozygous), 2 = two *5 alleles (homozygous). Time-invariant
+  (germline genotype). The *5 allele (rs28371686, D360E) encodes a markedly reduced-function
+  CYP2C9 isoform found almost exclusively in individuals of African ancestry. Registered
+  per the extension rule stated in `CYP2C9_S1_COUNT` Notes ("When a paper reports
+  additional CYP2C9 alleles (e.g. *5, *6, *8, *11), register parallel canonicals");
+  with `CYP2C9_S6_COUNT` and `CYP2C9_S8_COUNT` it extends the `CYP2C9_S{1,2,3}_COUNT`
+  family so the per-subject counts still sum to 2. Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: CYP2C9
+  note: '`CYP2C9` (genotype string such as `"*1/*5"`, `"*2/*5"`): derive `CYP2C9_S5_COUNT
+    = (number of *5 matches in the genotype string)`.'
+  from: bullet
+example_models: RodriguezFernandez_2024_warfarin.R
+notes: 'Reference: (continuous). In `RodriguezFernandez_2024_warfarin.R` this column
+  is one of four summed into the pooled reduced-function allele class "n" (*3, *5,
+  *6, *8) that Reyes-Gonzalez 2020 uses to select the CYP2C9-diplotype elimination
+  rate constant. See `CYP2C9_S1_COUNT` for the broader rationale. A model that pools
+  *3/*5/*6/*8 must still declare the individual count columns rather than a single
+  pooled column, so that a downstream user retains the resolved genotype and a future
+  paper reporting allele-specific effects can use the same dataset.'
+gloss: canonical for CYP2C9*5 reduced-function allele count
+section: Pharmacogenomic SNPs

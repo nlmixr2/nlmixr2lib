@@ -1,0 +1,20 @@
+names:
+- STUDY_SORAFENIB_PHASE1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from one of the two single-dose phase I healthy-volunteer
+  sorafenib studies pooled in Grevel 2019 (Bayer studies 100483, relative bioavailability,
+  and 100484, food effect); 0 = record from a patient study dosed to steady state.
+  Subject-level (time-fixed).
+reference_category: 0 (patient studies at steady state, relative bioavailability F1
+  = 1).
+example_models: Grevel_2019_sorafenib.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, following the
+  `STUDY_<DRUG>_PHASE1` form of `STUDY_IMEGLIMIN_PHASE1` / `STUDY_UPA_PHASE1`. In
+  Grevel 2019 the phase I studies are exactly the healthy-volunteer and the single-dose
+  records, so the indicator coincides with `DIS_HEALTHY`; the paper attributes the
+  bioavailability difference to the single-dose-vs-steady-state design, so a study
+  indicator is used.
+gloss: canonical for the sorafenib single-dose phase I healthy-volunteer study indicator
+section: Formulation / assay / study

@@ -130,8 +130,8 @@ Luo_2024_flumazenil_pbpk <- function() {
   ini({
     # ================= FLUMAZENIL =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(8.1699));       label("flumazenil hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 8169.9 mL/min (footnote c, recalculated from CL_L,b); CLb 1120 mL/min [ref 80]
-    lcl_int_k            <- fixed(log(0.00167));      label("flumazenil renal intrinsic clearance (L/min)")  # Table 2: CLint,K 1.67 mL/min [ref 83]
+    lclint_hepatic            <- fixed(log(8.1699));       label("flumazenil hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 8169.9 mL/min (footnote c, recalculated from CL_L,b); CLb 1120 mL/min [ref 80]
+    lclint_renal            <- fixed(log(0.00167));      label("flumazenil renal intrinsic clearance (L/min)")  # Table 2: CLint,K 1.67 mL/min [ref 83]
     lvc                  <- fixed(log(24.054));       label("flumazenil systemic apparent volume of distribution (L)")  # Table 2: Vsys 24.054 L [ref 81] (footnote g)
     lk12                 <- fixed(log(0.0376));       label("flumazenil central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0376 1/min [ref 81] (footnote g)
     lk21                 <- fixed(log(0.0427));       label("flumazenil peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0427 1/min [ref 81] (footnote g)
@@ -213,8 +213,8 @@ Luo_2024_flumazenil_pbpk <- function() {
     fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
     fu_b_i   <- fu_p_i / bpr
     v_sys    <- exp(lvc) * (fu_p_i / fu_p)
-    cl_int_h <- exp(lcl_int_h) * f_ces1 * f_liver
-    cl_int_k <- exp(lcl_int_k) * r_gfr
+    clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
+    clint_renal <- exp(lclint_renal) * r_gfr
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
@@ -243,7 +243,7 @@ Luo_2024_flumazenil_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # only; CES1 inactivates this drug so no active metabolite is formed.
-    hydrolysis <- cl_int_h * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -264,7 +264,7 @@ Luo_2024_flumazenil_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * cl_int_k) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys +

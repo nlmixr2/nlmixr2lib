@@ -1,0 +1,37 @@
+names:
+- DIS_BCPALL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = B-cell precursor acute lymphoblastic leukemia (BCP-ALL), 0 = B-cell
+  non-Hodgkin's lymphoma (NHL) or other non-BCP-ALL indication pooled in the source
+  analysis. Time-fixed per subject.
+reference_category: 0 (non-BCP-ALL; in the Wu 2024 cohort this is the adult B-cell
+  NHL stratum).
+source_aliases:
+- alias: ALL
+  note: '`ALL` -- used in `Wu_2024_inotuzumab.R` (Wu 2024 calls it the "ALL effect"
+    and notes it bundles disease type with the corresponding bioanalytical assay difference).'
+  from: bullet
+- alias: PTST
+  note: '`PTST` -- used in `Garrett_2019_inotuzumab.R`, where the source column is
+    coded 1 = NHL / 2 = ALL rather than 0/1 (Garrett 2019 Online Resource 3 `$INPUT`);
+    the main-text equations of that paper call the same indicator `PTSTALL`. Recoding
+    to the canonical 0/1 leaves the published coefficients verbatim because NHL is
+    the reference category in both codings.'
+  from: bullet
+example_models:
+- Wu_2024_inotuzumab.R
+- Garrett_2019_inotuzumab.R
+notes: 'Used when a population PK model pools BCP-ALL patients with a non-BCP-ALL
+  reference (e.g., Wu 2024: pooled adult B-cell NHL + adult BCP-ALL + pediatric BCP-ALL;
+  Garrett 2019: pooled adult B-cell NHL + adult B-cell ALL). Scope: specific because
+  the complement reference category is paper-defined (in both inotuzumab analyses
+  the reference is the adult B-cell NHL stratum). The "ALL effect" theta conflates
+  two physiologically distinct sources of variation -- B-cell tumor type (NHL vs ALL
+  surface CD22 burden) and bioanalytical method (ELISA for adult NHL vs HPLC-MS for
+  ALL) -- and cannot be split with the available data, because in both papers each
+  assay was used exclusively in one tumour type; document this confounding when comparing
+  across populations.'
+gloss: canonical for B-cell precursor acute lymphoblastic leukemia disease-state indicator
+section: Disease state (cross-population indicators)

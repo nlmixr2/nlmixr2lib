@@ -103,7 +103,7 @@ The same information is available programmatically via
 | `lalpha` | 2.38 L/mg | Table 6 |
 | `lbeta` | 9.67e-2 L/mg | Table 6; **sign erratum**, see below |
 | `lhill` (control), `hill` (ICU) | 2.60 | Table 6 (`gamma`) |
-| `ldelta1` | 4.23e-2 1/h (fixed) | Table 6; **sign erratum** |
+| `lk_growth_delay` | 4.23e-2 1/h (fixed) | Table 6; **sign erratum** |
 | `ldelta2` | 0.213 1/h | Table 6 |
 | `lkconv` | 5.0e-3 1/h (fixed) | Table 6 (`k1-2`); **sign erratum** |
 | `ldegmax` | 7.71e-2 1/h | Table 6; **sign erratum** |
@@ -614,7 +614,7 @@ as.data.frame(summary(nca_caz)) |>
 
 **1. Table 6 exponent signs (erratum).** The published Table 6 prints four
 values in E-notation with a superscript but **no minus sign**: `beta` as
-"9.67 E2", `delta1` as "4.23 E2", `k1-2` as "5.0 E3" and `Degmax` as
+"9.67 E2", `k_growth_delay` as "4.23 E2", `k1-2` as "5.0 E3" and `Degmax` as
 "7.71 E2". All four are encoded here with **negative** exponents
 (9.67e-2, 4.23e-2, 5.0e-3, 7.71e-2). The evidence:
 
@@ -626,7 +626,7 @@ values in E-notation with a superscript but **no minus sign**: `beta` as
 * *Dimensional analysis.* `k1-2` is added to `kdeath,1` inside the bracket of
   Eq 5, so it must carry units of 1/h; 5000/h would eradicate the inoculum
   within seconds. `Degmax` = 771/h would give ceftazidime a 3-second half-life.
-* *Plausibility.* `delta1` = 423/h would make the "delay" function reach 1
+* *Plausibility.* `k_growth_delay` = 423/h would make the "delay" function reach 1
   within milliseconds, i.e. no delay at all, contradicting its stated role.
 
 **2. `Nmax` is a log10 density, not a linear count.** Table 6 gives

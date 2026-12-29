@@ -1,0 +1,37 @@
+names:
+- TRT_BENRALIZUMAB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the subject was randomised to benralizumab,
+  0 = the subject was randomised to placebo. A patient-level property of the randomised
+  assignment, not of a trial arm in a meta-analysis.'
+reference_category: 0 (placebo).
+source_aliases:
+- alias: TRTAN
+  note: '`TRTAN` -- the actual-treatment column of Jin 2025 Resource 3, coded ''0:
+    placebo, 1: benralizumab 30 mg every 4 weeks [Q4W], 2: benralizumab 30 mg every
+    8 weeks [Q8W]''; the binary indicator is derived as `TRTAN > 0`, which collapses
+    the two active regimens because the model that uses it carries no dose or regimen
+    term.'
+  from: bullet
+example_models: Jin_2025_benralizumab_fev1.R
+notes: 'Specific scope. Follows the `TRT_<INN>` convention established by `TRT_EPHEDRINE`:
+  use `TRT_<INN>` when the drug is the study treatment under investigation, including
+  a per-drug MBMA trial-arm indicator, and `CONMED_<INN>` when it is background co-medication.
+  **MBMA trial-arm indicators take `TRT_<INN>` too** (maintainers'' ruling of 2026-09-12,
+  PMC12944528; founding batch `Vaskeikina_2026_systemicSclerosis_mbma.R`). The bare-INN
+  arm indicators already in this register (`NAPROXEN`, `TRAMADOL`, `NINTEDANIB`, `RITUXIMAB`,
+  `ETANERCEPT`, ...) are legacy names kept for the models that use them, pending a
+  migration of the whole family; do not register new bare-INN members. **An explicit
+  arm indicator is needed only when the drug effect is not concentration-driven.**
+  In an exposure-response model the Emax term vanishes of its own accord in the placebo
+  arm because the predicted concentration is zero, so no indicator is required (see
+  `Zhang_2025_dupilumab_fev1.R`, and the sibling `Jin_2025_benralizumab_aaer.R`, which
+  both rely on that). `Jin_2025_benralizumab_fev1.R` needs the indicator precisely
+  because its FEV1 exposure-response relationship was flat over the studied dose range
+  and the authors therefore re-expressed the treatment effect as a function of TIME
+  rather than of concentration -- a time-driven effect does not switch itself off
+  for placebo subjects.'
+gloss: canonical for benralizumab treatment-arm indicator
+section: Formulation / assay / study

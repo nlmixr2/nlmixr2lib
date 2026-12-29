@@ -1,0 +1,50 @@
+names:
+- fven_delay
+- kdelay_ven
+type: paper-named-param
+role: 'Parameterise the Hermann/Henthorn arterio-venous model, in which the venous-plasma
+  prediction is a fixed-fraction mixture of the arterial (central) concentration and
+  a first-order delayed copy of it carried in a `venous` delay state: `d venous /
+  dt = kdelay_ven * (Cc - venous)` and `Cvenous = fven_delay * venous + (1 - fven_delay)
+  * Cc`. `fven_delay` (unitless, 0-1) is the mixing fraction of the delayed venous
+  state in the venous prediction; `kdelay_ven` (1 / time) is the first-order rate
+  at which the delayed state equilibrates toward the arterial concentration. Both
+  are strictly positive, so the log-transformed `lfven_delay` / `lkdelay_ven` forms
+  carry the `ini` typical values; the bare `fven_delay` / `kdelay_ven` are the `model`
+  back-transforms.'
+source_aliases:
+- alias: Fven
+  note: '`Fven` / `VAFRA` (mixing fraction) and `Kdelayref` / `VKE0` (delay rate)
+    -- Eleveld 2025 Table 1 and supplementary `$PK` / `$DES` / `$ERR` (`VAFRA=EXP(THETA(9))`,
+    `VKE0=EXP(THETA(10))*((WGT/70)**(-0.25))`, `DADT(4)=VKE0*(A(1)/V1 - A(4))`, `VPRED=VAFRA*A(4)+(1-VAFRA)*APRED`).'
+  from: header
+- alias: VAFRA
+  note: '`Fven` / `VAFRA` (mixing fraction) and `Kdelayref` / `VKE0` (delay rate)
+    -- Eleveld 2025 Table 1 and supplementary `$PK` / `$DES` / `$ERR` (`VAFRA=EXP(THETA(9))`,
+    `VKE0=EXP(THETA(10))*((WGT/70)**(-0.25))`, `DADT(4)=VKE0*(A(1)/V1 - A(4))`, `VPRED=VAFRA*A(4)+(1-VAFRA)*APRED`).'
+  from: header
+- alias: Kdelayref
+  note: '`Fven` / `VAFRA` (mixing fraction) and `Kdelayref` / `VKE0` (delay rate)
+    -- Eleveld 2025 Table 1 and supplementary `$PK` / `$DES` / `$ERR` (`VAFRA=EXP(THETA(9))`,
+    `VKE0=EXP(THETA(10))*((WGT/70)**(-0.25))`, `DADT(4)=VKE0*(A(1)/V1 - A(4))`, `VPRED=VAFRA*A(4)+(1-VAFRA)*APRED`).'
+  from: header
+- alias: VKE0
+  note: '`Fven` / `VAFRA` (mixing fraction) and `Kdelayref` / `VKE0` (delay rate)
+    -- Eleveld 2025 Table 1 and supplementary `$PK` / `$DES` / `$ERR` (`VAFRA=EXP(THETA(9))`,
+    `VKE0=EXP(THETA(10))*((WGT/70)**(-0.25))`, `DADT(4)=VKE0*(A(1)/V1 - A(4))`, `VPRED=VAFRA*A(4)+(1-VAFRA)*APRED`).'
+  from: header
+example_models:
+- Eleveld_2025_remimazolam.R
+- Eleveld_2025_remimazolam_moaas.R
+- Eleveld_2025_remimazolam_bis.R
+- Eleveld_2025_remimazolam_ecmo_icu.R
+notes: 'Distinct from `cfven` / `cfven_max` / `cfven_t50`, which scale an arterial
+  `Cc` to a venous `Cvenous` by an EMPIRICAL ratio in the observation model (Zhou
+  2021 remimazolam) rather than through a delay compartment. Distinct from `ke0`,
+  the effect-compartment equilibration rate for a drug''s hysteresis PD: `kdelay_ven`
+  is a plasma-site arterio-venous mixing rate and deliberately does NOT reuse the
+  `ke0` stem even though the supplementary code labels THETA(10) `venous log(ke0)`.
+  The `venous` (and metabolite-suffixed `venous_cns7054`) delay states hold a concentration,
+  not an amount; see `compartment-names.md`.'
+gloss: canonical first-order arterio-venous delay-compartment parameters
+section: Paper-named mechanistic parameters

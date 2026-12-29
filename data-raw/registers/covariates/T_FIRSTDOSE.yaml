@@ -1,0 +1,47 @@
+names:
+- T_FIRSTDOSE
+type: continuous
+scope: general
+units: h
+description: Time elapsed since the subject's very first administration of the modelled
+  drug, i.e. since the start of the treatment course rather than since the most recent
+  dose. Time-varying within subject and monotonically increasing across the whole
+  record; it does NOT reset at each dosing event (that quantity is time-after-dose,
+  which rxode2 supplies natively via `tad` and which must not be confused with this
+  column). Used to drive slow, treatment-duration-dependent drift in a PK parameter
+  -- autoinduction, adherence decay, disease-state resolution, or a gradual change
+  in absorption or bioavailability -- over weeks to months, on a timescale far longer
+  than a dosing interval.
+source_aliases:
+- alias: TAF
+  note: '`TAF` (Eechoute 2012 imatinib; defined by Yang 2025 Table 1 abbreviation
+    list as ''TAF time from first dose administration (h)'').'
+  from: bullet
+- alias: DTT
+  note: '`DTT` (''duration of treatment with sirolimus'', in days; Wang 2019 sirolimus)
+    -- convert with `T_FIRSTDOSE = 24 * DTT`.'
+  from: bullet
+example_models:
+- Eechoute_2012_imatinib.R
+- Willmann_2024_elinzanetant.R
+- Bienczak_2016_nevirapine.R
+- Wang_2019_sirolimus.R
+- Valkenburg_2020_morphine.R
+- Abdelwahab_2020_clofazimine.R
+- Eleveld_2025_remimazolam_ecmo_icu.R
+notes: 'Reference: enters as a continuous time-decay regressor, typically inside an
+  exponential of the form `1 + a * exp(-k * T_FIRSTDOSE / 24)` where the division
+  by 24 converts the canonical hours to days so that the published rate constant `k`
+  retains its per-day units. Carried in hours to match the `units$time = "h"` convention
+  of the PK models that use it, so a model whose published decay constant is expressed
+  per day must divide by 24 at the call site (visible in the example above) rather
+  than storing days in the column. Distinct from `T_ENTRY` (a per-subject offset locating
+  study entry on a shared integration axis, not a treatment-duration clock), from
+  `CYCLE` (an integer dose/cycle counter rather than a continuous time), and from
+  `MONTH1` / `DAY14` (binary landmark indicators derived from a treatment-duration
+  clock rather than the clock itself). For a single-course simulation whose first
+  dose is at `time = 0`, `T_FIRSTDOSE` equals `time`; the column exists so that records
+  beginning mid-course, or subjects with a pre-study treatment history, can be represented
+  honestly.'
+gloss: canonical for time elapsed since the first dose of the treatment course
+section: Occasion / period (IOV)

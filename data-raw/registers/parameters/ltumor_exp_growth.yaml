@@ -1,0 +1,10 @@
+names:
+- ltumor_exp_growth
+type: paper-named-param
+role: Log-transformed exponential-phase tumour growth rate constant.
+example_models:
+- Betts_2020_PF06804103_bt474_mouse_tgi.R
+- Choi_2021_doxorubicin_mouse.R
+- Eigenmann_2017_erlotinib_gefitinib_mouse.R
+gloss: canonical log-transformed exponential-phase tumour growth rate constant
+section: Paper-named mechanistic parameters

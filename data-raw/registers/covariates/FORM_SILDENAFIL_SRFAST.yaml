@@ -1,0 +1,28 @@
+names:
+- FORM_SILDENAFIL_SRFAST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the sildenafil dose was the SRfast sustained-release matrix tablet
+  of Kim 2019 (60 mg sildenafil, 10% w/w HPMC 2208-100 cps, wet-granulated); 0 = any
+  other sildenafil tablet. Per-dose-record indicator.
+reference_category: 0. `FORM_SILDENAFIL_SRFAST = FORM_SILDENAFIL_SRMEDIUM = FORM_SILDENAFIL_SRSLOW
+  = 0` selects the immediate-release (IR, 20 mg) tablet, the model reference.
+source_aliases:
+- alias: SRfast
+  note: '`SRfast` -- Kim 2019 formulation label (Tables 1-5).'
+  from: bullet
+example_models:
+- Kim_2019_sildenafil_dog.R
+- Kim_2019_sildenafil_dog_ivivc.R
+- Kim_2019_sildenafil_invitro.R
+notes: 'Member of the `FORM_<drug>_<formulation>` family, with siblings `FORM_SILDENAFIL_SRMEDIUM`
+  and `FORM_SILDENAFIL_SRSLOW`; the three are mutually exclusive. The tablets are
+  laboratory formulations made for the founding study, not marketed products, and
+  differ only in the HPMC release-modifier fraction (lactose balancing). The indicator
+  switches a dissolution rate, not a bioavailability: the relative bioavailability
+  differences between the tablets (Kim 2019 Table 2) emerge from how much drug dissolves
+  before the gastric-emptying and colon windows of the time-varying dissolved fraction
+  close.'
+gloss: canonical for the sildenafil 'SRfast' sustained-release tablet indicator
+section: In-vitro signaling-network perturbation inputs

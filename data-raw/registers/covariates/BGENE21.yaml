@@ -1,0 +1,25 @@
+names:
+- BGENE21
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Baseline 21-gene type I interferon signature score -- a composite transcriptomic
+  score summarising the expression of 21 interferon-regulated genes in whole blood
+  relative to a healthy-donor reference, used as a biomarker of type I IFN pathway
+  activation in SLE and related autoimmune conditions. Units: fold-change score relative
+  to healthy-donor reference.'
+example_models:
+- Narwal_2013_sifalimumab.R
+- Zheng_2016_sifalimumab.R
+notes: 'Reference: used with power scaling `(BGENE21 / ref)^exponent`. Reference values
+  observed: 32 in Narwal 2013 (study-population median was 33), 12.04 in Zheng 2016
+  (median of the SLE phase IIb cohort, range 0.32-38.59). Specific to drugs whose
+  mechanism targets the type I IFN pathway (e.g., anti-IFN-alpha antibodies like sifalimumab,
+  anifrolumab). Higher BGENE21 indicates stronger target engagement / disease activity
+  and is associated with increased drug clearance via target-mediated mechanisms.
+  The 21-gene panel composition is tied to the MedImmune/AstraZeneca SLE development
+  programme; a different IFN gene signature (e.g., a 4-gene or 5-gene panel) should
+  be registered under its own canonical name (`BGENE4`, `IFN_SIG`,...) to avoid conflating
+  panel definitions.'
+gloss: canonical for 21-gene type I interferon signature score
+section: Interferon / biomarker panels

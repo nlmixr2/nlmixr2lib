@@ -1,0 +1,17 @@
+names:
+- FORM_LINALOOL_BCD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = linalool given as the (-)-linalool / beta-cyclodextrin (LIN/beta-CD)
+  slurry inclusion complex, 0 = free (-)-linalool. Per-dose-record indicator.
+reference_category: 0 (free linalool).
+example_models: Camargo_2025_linalool_oral.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. The strain-specific
+  split the paper estimated (complexation in SHR as a second covariate) is documented
+  in the model's vignette Errata rather than carried as a separate placeholder column,
+  because no magnitude is reported and the oral dataset has no free-linalool SHR arm
+  to identify a strain main effect.
+gloss: canonical for the linalool beta-cyclodextrin inclusion-complex formulation
+  indicator
+section: In-vitro signaling-network perturbation inputs

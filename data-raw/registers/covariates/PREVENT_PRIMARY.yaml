@@ -1,0 +1,24 @@
+names:
+- PREVENT_PRIMARY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the cohort (or, in a meta-analysis, the trial) enrolled a *primary*-prevention
+  population, i.e. participants with no previous history of the clinical event the
+  therapy is meant to prevent; 0 = it did not. First member of the mutually exclusive
+  `PREVENT_PRIMARY` / `PREVENT_SECONDARY` / `PREVENT_MIXED` trio that decomposes a
+  three-level prevention-category factor into binary indicators. Exactly one of the
+  three is 1.
+reference_category: 0 (not a primary-prevention cohort). Because the trio is exhaustive,
+  a model must either omit one level as the implicit reference or, as in the founding
+  example, carry all three and give each its own coefficient with no separate intercept
+  term.
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: Cardiovascular-prevention framing, but the primary/secondary distinction generalises
+  to any preventive indication (stroke, fracture, exacerbation), so this is registered
+  as general scope. Sibling canonicals `PREVENT_SECONDARY` and `PREVENT_MIXED`. The
+  event whose history defines the category is indication-specific and must be documented
+  per model in `covariateData[[PREVENT_PRIMARY]]$notes` -- in Volkova 2023 it is a
+  previous major adverse cardiac event.
+gloss: canonical for primary-prevention cohort indicator
+section: Disease / treatment history

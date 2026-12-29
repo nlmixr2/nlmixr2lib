@@ -1,0 +1,18 @@
+names:
+- melanoma_inhibitory_activity
+role: Serum melanoma inhibitory activity protein (MIA, ng/mL), a circulating melanoma
+  tumour marker, held as a turnover state whose zero-order synthesis is driven by
+  a latent tumour burden and which is eliminated first-order.
+source_aliases:
+- alias: MIA
+  note: '`MIA`, `Biomarker_j` (j = MIA) -- Irurzun-Arana 2020 Eq. 16 and Table 3.'
+  from: header
+- alias: Biomarker_j
+  note: '`MIA`, `Biomarker_j` (j = MIA) -- Irurzun-Arana 2020 Eq. 16 and Table 3.'
+  from: header
+example_models: IrurzunArana_2020_interferon_alfa_2b_mia.R
+notes: Spelled out rather than abbreviated because `mia` is not a self-explanatory
+  analyte token. The natural-log observation of this state is `lnmelanoma_inhibitory_activity`.
+  Sibling melanoma serum markers in the same paper are `ldh` and `s100b`.
+gloss: canonical serum melanoma inhibitory activity protein turnover state
+section: Standard clinical PD-output biomarkers

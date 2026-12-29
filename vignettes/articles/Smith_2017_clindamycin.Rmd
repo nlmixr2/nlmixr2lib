@@ -58,7 +58,7 @@ below collects them in one place.
 | `lvc` (V_70kg)       | 63.6 L    | Table 2 (V_70kg = 63.6, RSE 5.0%) |
 | `e_wt_cl` (allometric exp on CL) | 0.75 (fixed) | Methods Equation 4 (fixed allometric exponent) |
 | `e_wt_vc` (allometric exp on V)  | 1.0 (fixed)  | Methods Equation 5 (fixed allometric exponent) |
-| `pma_tm50` (TM50)    | 39.5 weeks | Table 2 (TM50 = 39.5, RSE 12.1%) |
+| `tmat50` (TM50)    | 39.5 weeks | Table 2 (TM50 = 39.5, RSE 12.1%) |
 | `pma_hill` (HILL)    | 2.83      | Abstract Equation (HILL = 2.83; Table 2 rounded 2.8) |
 | `e_alb_vc`           | -0.83     | Table 2 (Albumin on V exponent = -0.83, RSE 27.9%) |
 | `e_aag_vc`           | -0.25     | Table 2 (AAG on V exponent = -0.25, RSE 44.0%) |

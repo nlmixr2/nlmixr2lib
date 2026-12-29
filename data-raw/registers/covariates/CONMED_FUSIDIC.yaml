@@ -1,0 +1,34 @@
+names:
+- CONMED_FUSIDIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is coadministered oral fusidic acid (typically 500 mg three
+  times daily) alongside the modelled drug during the observation interval; 0 = no
+  concomitant fusidic acid. Fusidic acid is a bacteriostatic protein-synthesis-inhibitor
+  antibiotic used against staphylococcal infections; it is extensively plasma-protein
+  bound (about 97 % to albumin), is orally bioavailable, and has been implicated as
+  a CYP3A4 inhibitor and albumin-binding perpetrator in multiple drug-drug-interaction
+  reports.
+reference_category: 0 (no concomitant fusidic acid).
+source_aliases:
+- alias: FA
+  note: '`FA` / `RF_only` -- used in `Maggs_2026_rifampicin.R` (Maggs 2026 Table 3
+    ''in the presence of FA''; Table S2 run 1302 prints the effect with an `RF_only`
+    indicator whose coding is not defined).'
+  from: bullet
+example_models:
+- Marsot_2017_rifampicin.R
+- Maggs_2026_rifampicin.R
+notes: Specific scope because the only source is Marsot 2017 (staphylococcal osteoarticular
+  infections; 10 / 62 patients coadministered fusidic acid at 500 mg three times daily).
+  Auto-approved member of the `CONMED_<INN>` family. The Marsot 2017 Discussion attributes
+  the interaction to fusidic acid inhibition of CYP3A4 and to displacement of rifampicin
+  from albumin binding, but notes that the mechanism remains uncertain; downstream
+  models that use `CONMED_FUSIDIC` for a different modelled drug should document the
+  mechanism hypothesis in `covariateData[[CONMED_FUSIDIC]]$notes`. When a future paper
+  reports a time-varying fusidic acid coadministration schedule (start / stop within
+  the observation window), the same canonical column can carry the time-varying indicator;
+  the per-model notes should record whether the encoding is time-fixed or time-varying.
+gloss: canonical for concomitant fusidic acid coadministration indicator
+section: Concomitant / prior medication

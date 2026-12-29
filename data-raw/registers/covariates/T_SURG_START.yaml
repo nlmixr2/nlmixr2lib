@@ -1,0 +1,29 @@
+names:
+- T_SURG_START
+type: continuous
+scope: general
+units: min
+description: Time at which the surgical procedure, and with it the surgical noxious
+  stimulus, begins, relative to model time zero (usually the start of anaesthetic
+  drug administration). Time-fixed per subject. Used to switch on a surgical-stimulus
+  term inside `model()` as `t >= T_SURG_START`, for example a stimulus effect that
+  peaks at onset and then dissipates. Member of the auto-approved `T_<event>` family.
+source_aliases:
+- alias: tStim
+  note: '`tStim` -- Garraza-Obaldia 2024 Equation (7) (''the time at which the noxious
+    stimulus starts'').'
+  from: bullet
+example_models:
+- GarrazaObaldia_2024_propofol_remifentanil.R
+- Gao_2023_immunoglobulin_rat.R
+notes: 'Reference: set to a time beyond the simulation horizon for a subject without
+  surgery. Reference values observed: 20 min after induction in the simulated hysteroscopy
+  scenario of Garraza-Obaldia 2024 (Figure 1). General scope. Distinct from `T_INCISION`:
+  a procedure such as hysteroscopy starts without an incision, so the start of surgery
+  is the more general event. Distinct from `T_SURG`, which is the *duration* of the
+  operation (h), and from `T_ANAESTHESIA` (time from induction to the modelled treatment).
+  Supply the time as a time-fixed covariate and derive any indicator in `model()`,
+  as for `T_INCISION`.'
+gloss: canonical for time of the start of the surgical procedure relative to model
+  time zero
+section: Surgical history / disease state

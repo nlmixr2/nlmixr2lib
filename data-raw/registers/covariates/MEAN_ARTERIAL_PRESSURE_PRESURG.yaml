@@ -1,0 +1,29 @@
+names:
+- MEAN_ARTERIAL_PRESSURE_PRESURG
+type: continuous
+scope: general
+units: mmHg
+description: Mean arterial pressure recorded before the anaesthetic / surgical intervention
+  -- the subject's undisturbed baseline set-point. See the `_PRESURG` / `_BL` anchor-pair
+  note above.
+source_aliases:
+- alias: MAP
+  note: '`MAP` (pre-surgery row of Dings 2026 Table 2) -- same orientation, no value
+    transformation. The source distinguishes the two anchors by table row rather than
+    by column name, so the row label must be carried into the column name at data-assembly
+    time.'
+  from: bullet
+- alias: MAP_PRESURG
+  note: '`MAP_PRESURG` -- prior canonical name (until 2026-12-08); renamed to the
+    spelled-out form under the 2026-11-25 covariate-naming ruling. Same orientation
+    and units, no value transformation.'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: 'Reference: used with power scaling `(MEAN_ARTERIAL_PRESSURE_PRESURG / ref)^exponent`.
+  Reference values observed: 100 mmHg (Dings 2026 population median; cohort mean 101
+  mmHg in both treatment arms). General scope -- a pre-intervention vital-sign anchor
+  applies to any perioperative or procedural model. Sibling of `SBP_PRESURG` and `HR_PRESURG`;
+  paired with `MEAN_ARTERIAL_PRESSURE_BL`. The corresponding model *output* state
+  is `map` in `compartment-names.md` -- this column is an input, not a prediction.'
+gloss: canonical for pre-surgery mean arterial pressure
+section: Vital signs

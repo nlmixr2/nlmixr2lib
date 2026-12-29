@@ -1,0 +1,520 @@
+---
+title: "Vortioxetine and its CYP2D6 metabolite Lu AA34443 (Frederiksen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vortioxetine and its CYP2D6 metabolite Lu AA34443 (Frederiksen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Frederiksen_2021_vortioxetine"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Frederiksen_2021_vortioxetine"))$description`
+* Article: <https://doi.org/10.1002/cpt.1972> (open access, PMC7818194)
+
+The structure comes from the seven differential equations printed in the
+paper's Supplementary Material (`CPT-109-150-s004.docx`) and from Figure 2; the
+point estimates come from Table 2. The paper publishes no control stream, and
+it does not print the covariate equations (see "Covariate functional forms"
+below).
+
+# Population
+
+Frederiksen 2021 pooled 29 clinical pharmacology studies of vortioxetine run in
+the United States, Europe, China and Japan (Table S1): 1,140 subjects with
+28,845 vortioxetine and 27,942 Lu AA34443 plasma concentrations, densely
+sampled after single oral doses of 2.5-75 mg and multiple oral doses of
+2.5-60 mg/day. The studies include single and multiple ascending dose, food
+and bioavailability, drug-interaction (the co-administration periods were
+excluded), hepatic and renal impairment, elderly, Japanese, Chinese and
+paediatric PK studies. Baseline characteristics (Table 1): median age 29 years
+(range 7-78), weight 72 kg (23-147), height 171 cm (125-204), lean body mass
+55 kg (20-85), Cockcroft-Gault creatinine clearance 118 mL/min (6-412); 380
+of 1,140 (33%) were female; 768 Caucasian, 131 Asian, 238 Black or African
+American and 3 other. CYP2D6 phenotype (UM/NM/IM/PM/missing) was
+27/688/355/42/28 and CYP2C19 phenotype (NM/IM/PM/missing) 685/360/60/35.
+
+The same information is available programmatically via
+`readModelDb("Frederiksen_2021_vortioxetine")()$population`.
+
+# Model structure
+
+The dose enters a dosing compartment (`depot`, absorption lag ALAG) that
+empties at a fixed 100 /h and splits the dose:
+
+* the fraction `fm_luaa34443` (the paper's F~met~ = 0.190) is converted
+  pre-systemically, attributed to gut-wall CYP2D6, into a Lu AA34443
+  absorption compartment (`depot_luaa34443`) that is absorbed at
+  k~a,met~ = 0.281 /h;
+* the rest goes to a vortioxetine absorption compartment (`transit1`) that is
+  absorbed at k~a~ = 0.160 /h.
+
+Vortioxetine follows a two-compartment model (V3, V4, Q). Its clearance is the
+sum of a non-CYP2D6 arm CL~other~ (`cl_nonmet`, eliminated without forming the
+metabolite) and a CYP2D6 arm CL~CYP2D6~ (`cl_met`, forming Lu AA34443).
+Lu AA34443 follows its own two-compartment model (V5, V6, Q~met~, CL~met~).
+The paper's per-subject CYP2D6 activity is the product F~met~ x CL~CYP2D6~.
+CYP2D6 genotype is not a covariate of the population model; the activity
+estimates were related to genotype afterwards, from the individual random
+effects.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| ODE system (A1-A7) | -- | Supplementary Material (`CPT-109-150-s004.docx`) |
+| Dosing-compartment emptying rate (`lktr`) | 100 /h, fixed | Supplementary Material, dA1/dt |
+| k~a~ (`lka`) | 0.160 /h | Table 2 |
+| k~a,met~ (`lka_luaa34443`) | 0.281 /h | Table 2 |
+| F~met~ (`lfm_luaa34443`) | 0.190 | Table 2; Results text |
+| ALAG (`ltlag`) | 0.966 h | Table 2 |
+| V3 (`lvc`) | 1,510 L | Table 2 |
+| Q (`lq`) | 21.1 L/h | Table 2 |
+| V4 (`lvp`) | 571 L | Table 2 |
+| CL~CYP2D6~ (`lcl_met`) | 13.1 L/h | Table 2 |
+| CL~other~, CYP2C19 NM (`lcl_nonmet`) | 12.5 L/h, fixed | Table 2; Results ("fixed to 12.5 L/h") |
+| CL~other~, CYP2C19 IM (`e_cyp2c19_im_cl_nonmet`) | 8.58 L/h, ratio 0.6864 | Table 2 |
+| CL~other~, CYP2C19 PM (`e_cyp2c19_pm_cl_nonmet`) | 7.70 L/h, ratio 0.616 | Table 2 |
+| Age on CL~other~ (`e_age_cl_nonmet`) | 0.157 | Table 2; form: this vignette |
+| LBM on CL~other~ (`e_lbm_cl_nonmet`) | 1.36 | Table 2; form: this vignette |
+| Height on V3 (`e_ht_vc`) | 1.48 | Table 2; form: this vignette |
+| Weight on V4 (`e_wt_vp`) | 0.918 | Table 2; form: this vignette |
+| Q~met~ (`lq_luaa34443`) | 7.69 L/h | Table 2 |
+| V5 (`lvc_luaa34443`) | 155 L | Table 2 |
+| CL~met~ (`lcl_luaa34443`) | 22.5 L/h | Table 2 |
+| V6 (`lvp_luaa34443`) | 211 L | Table 2 |
+| Creatinine clearance on CL~met~ (`e_crcl_cl_luaa34443`) | 0.0668 | Table 2 (row labelled CL~other~); Results text (CL~met~) |
+| Weight on V5 (`e_wt_vc_luaa34443`) | 0.455 | Table 2; form: this vignette |
+| IIV (13 parameters, %CV) | see model file | Table 2, footnote: %CV = sqrt(omega^2) x 100 |
+| Correlations F~met~-V3, F~met~-CL~CYP2D6~, CL~CYP2D6~-V3, CL~met~-V5 | -0.36, 0.80, 0.22, 0.99 | Table 2, footnote a |
+| Proportional residual error, both analytes | 22.1% | Table 2, footnote b |
+
+# Covariate functional forms
+
+Table 2 prints six continuous covariate coefficients but neither the equations
+nor the reference values. The reference values are taken as the Table 1
+medians (age 29 years, LBM 55 kg, creatinine clearance 118 mL/min, height
+171 cm, weight 72 kg); the companion validation analysis by the same authors
+imputed exactly these dataset medians for subjects without the covariate
+(Frederiksen 2021, Clin Pharmacokinet, doi:10.1007/s40262-021-01026-w).
+
+For the form, the two candidates are a power model, `TV * (x / ref)^theta`, and
+the linear-additive model the same group used for the age effect in its
+tedatioxetine model (`(TV + theta * (x - ref))`, theta in parameter units per
+covariate unit). Two pieces of evidence separate them.
+
+1. **Admissibility.** Read additively, LBM (1.36 L/h per kg) gives a negative
+   CL~other~ at the median female LBM of 45 kg; the power reading is the only
+   admissible one.
+2. **Explained variance vs reported OFV drop.** With dense data and low
+   shrinkage, adding a covariate lowers the OFV by roughly
+   `N * log(1 + v / omega^2)`, where `v` is the log-scale variance the
+   covariate explains and `omega^2` the final IIV variance. The sketch below
+   computes `v` for each candidate from the Table 1 IQRs. The approximation is
+   crude (it overstates the OFV drop for the size effects by about two-fold),
+   but the candidates differ by much more than that.
+
+```{r form-evidence}
+iqr_sd <- function(q1, q3) (q3 - q1) / 1.349
+iqr_sdlog <- function(q1, q3) log(q3 / q1) / 1.349
+forms <- tibble::tribble(
+  ~effect,             ~theta, ~tv,   ~omega2,  ~q1, ~q3, ~dofv_reported,
+  "Age on CLother",     0.157, 12.5, 0.343396,  23,  40, 144,
+  "LBM on CLother",     1.36,  12.5, 0.343396,  47,  62, 117,
+  "CrCL on CLmet",      0.0668, 22.5, 0.075076, 100, 136, 108,
+  "Height on V3",       1.48,  1510, 0.090601, 164, 178,  66,
+  "Weight on V4",       0.918,  571, 0.368449,  62,  81,  41,
+  "Weight on V5",       0.455,  155, 0.068121,  62,  81,  63
+) |>
+  mutate(
+    v_power = (theta * iqr_sdlog(q1, q3))^2,
+    v_additive = (theta * iqr_sd(q1, q3) / tv)^2,
+    dofv_power = 1140 * log(1 + v_power / omega2),
+    dofv_additive = 1140 * log(1 + v_additive / omega2),
+    chosen = c("additive", "power", "additive", "power", "power", "power")
+  )
+forms |>
+  transmute(
+    Effect = effect,
+    `Reported OFV drop` = dofv_reported,
+    `Approx. drop, power` = round(dofv_power, 1),
+    `Approx. drop, additive` = round(dofv_additive, 1),
+    `Form used` = chosen
+  ) |>
+  knitr::kable(caption = "Approximate OFV drop implied by each candidate covariate form (N = 1,140).")
+
+# Age and creatinine clearance: the power reading explains an order of
+# magnitude too little; the additive reading is within the approximation's
+# two-fold error of the reported drop.
+stopifnot(
+  with(forms[forms$effect == "CrCL on CLmet", ], dofv_power < 0.1 * dofv_reported),
+  with(forms[forms$effect == "Age on CLother", ], dofv_power < 0.15 * dofv_reported),
+  with(forms[forms$effect == "CrCL on CLmet", ], dofv_additive > 0.5 * dofv_reported),
+  with(forms[forms$effect == "Age on CLother", ], dofv_additive > 0.4 * dofv_reported),
+  # Size effects: additive explains almost nothing; power is in range.
+  with(forms[forms$effect == "Height on V3", ], dofv_additive < 5 && dofv_power > dofv_reported / 3)
+)
+```
+
+So the model uses power forms for LBM, height and both weight effects, and
+linear-additive forms for age (on CL~other~) and creatinine clearance (on
+CL~met~). In CL~other~ the age term adds to the CYP2C19 group typical value
+before the LBM power term multiplies, the arrangement of the authors'
+tedatioxetine control stream; the paper does not say how the two combine.
+
+# Virtual cohort
+
+The cohort mirrors Table 1. Sex is drawn with 33% female; height, weight and
+LBM are drawn around the sex-specific dataset medians that the companion
+validation paper reports (female 162 cm / 62 kg / 45 kg, male 175 cm / 76 kg /
+59 kg); age and creatinine clearance are drawn log-normally from the Table 1
+median and IQR. Each draw is clipped to the Table 1 range. CYP2C19 phenotype
+follows the Table 1 frequencies, with missing assigned to NM as in the paper.
+
+```{r cohort}
+set.seed(20210101)
+rxode2::rxSetSeed(20210101)
+n_per_arm <- 200
+
+make_cohort <- function(n, id0) {
+  female <- rbinom(n, 1, 380 / 1140)
+  clip <- function(x, lo, hi) pmin(pmax(x, lo), hi)
+  phen <- sample(c("NM", "IM", "PM"), n, replace = TRUE, prob = c(685 + 35, 360, 60))
+  tibble(
+    id = id0 + seq_len(n),
+    SEXF = female,
+    HT = clip(rnorm(n, ifelse(female == 1, 162, 175), 7), 125, 204),
+    WT = clip(exp(rnorm(n, log(ifelse(female == 1, 62, 76)), 0.17)), 23, 147),
+    LBM = clip(exp(rnorm(n, log(ifelse(female == 1, 45, 59)), 0.10)), 20, 85),
+    AGE = clip(exp(rnorm(n, log(29), iqr_sdlog(23, 40))), 7, 78),
+    CRCL = clip(exp(rnorm(n, log(118), iqr_sdlog(100, 136))), 6, 412),
+    CYP2C19_IM = as.integer(phen == "IM"),
+    CYP2C19_PM = as.integer(phen == "PM")
+  )
+}
+
+cohort_sd <- make_cohort(n_per_arm, 0)
+cohort_md <- make_cohort(n_per_arm, 1000)
+
+cohort_sd |>
+  summarise(across(c(AGE, WT, HT, LBM, CRCL), median), pct_female = 100 * mean(SEXF)) |>
+  knitr::kable(digits = 1, caption = "Medians of the single-dose virtual cohort (compare Table 1: 29 y, 72 kg, 171 cm, 55 kg, 118 mL/min, 33% female).")
+```
+
+# Simulation
+
+Two arms of 200 subjects each: a single 10 mg dose (the most common dose in
+Table S1), sampled to 336 h, and 10 mg once daily for 21 days. Observation rows
+sit on the vortioxetine `central` state with `dvid = 1`; rxode2 returns both
+`Cc` and `Cc_luaa34443` at every observation time.
+
+```{r simulate}
+mod <- readModelDb("Frederiksen_2021_vortioxetine")
+mod_typ <- rxode2::zeroRe(mod)
+
+obs_sd <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24, 36, 48, 72, 96, 120, 144, 168, 216, 264, 336)
+build_events <- function(cohort, dose_times, obs_times, label) {
+  doses <- tidyr::crossing(id = cohort$id, time = dose_times) |>
+    mutate(amt = 10, evid = 1L, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::crossing(id = cohort$id, time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |>
+    left_join(cohort, by = "id") |>
+    mutate(treatment = label) |>
+    arrange(id, time, desc(evid))
+}
+ev_sd <- build_events(cohort_sd, 0, obs_sd, "10 mg single dose")
+ev_md <- build_events(cohort_md, seq(0, 20 * 24, by = 24), c(seq(0, 480, by = 24), 480 + obs_sd[obs_sd <= 24]), "10 mg once daily")
+
+keep_cols <- c("treatment", "AGE", "WT", "HT", "LBM", "CRCL", "CYP2C19_IM", "CYP2C19_PM")
+sim_sd <- as.data.frame(rxode2::rxSolve(mod, events = ev_sd, keep = keep_cols))
+sim_md <- as.data.frame(rxode2::rxSolve(mod, events = ev_md, keep = keep_cols))
+stopifnot(!anyNA(sim_sd$Cc), !anyNA(sim_sd$Cc_luaa34443), !anyNA(sim_md$Cc))
+```
+
+## Concentration-time profiles
+
+Figure S2 of the paper (visual predictive checks) is not part of the
+supplementary archive, so the profiles below cannot be overlaid on it; they
+show the median and 5th-95th percentiles of the simulated cohort.
+
+```{r profiles, fig.height = 6}
+bind_rows(sim_sd, sim_md) |>
+  select(id, time, treatment, Vortioxetine = Cc, `Lu AA34443` = Cc_luaa34443) |>
+  pivot_longer(c(Vortioxetine, `Lu AA34443`), names_to = "analyte", values_to = "conc") |>
+  group_by(treatment, analyte, time) |>
+  summarise(
+    med = median(conc), lo = quantile(conc, 0.05), hi = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = analyte, fill = analyte)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~treatment, ncol = 1, scales = "free") +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+Lu AA34443 peaks before vortioxetine, as the paper describes from the observed
+data (the pre-systemic formation route), and at steady state on 10 mg once
+daily the median vortioxetine concentration sits near the lower end of the
+10-40 ng/mL therapeutic reference range cited in the companion validation
+paper.
+
+## CYP2D6 activity (Figure 3)
+
+The paper's per-subject CYP2D6 activity is F~met~ x CL~CYP2D6~ from the
+individual estimates. In the population model its typical value is
+0.190 x 13.1 = 2.49 L/h and its log-scale variance is the sum of the F~met~
+and CL~CYP2D6~ variances plus twice their covariance. Figure 3 reports the
+medians by predicted CYP2D6 phenotype: PM 0.48, IM 1.56, NM 3.68 and UM 7.00.
+Pooling those groups with the Table 1 phenotype counts puts the overall median
+in the lower part of the NM group (its 25th percentile is 2.34), which is
+consistent with the typical value of 2.49.
+
+```{r activity}
+omega_f <- 0.312481
+omega_cl <- 0.186624
+cov_fcl <- 0.1931904
+sd_activity <- sqrt(omega_f + omega_cl + 2 * cov_fcl)
+# fm_luaa34443 and cl_met are time-invariant model variables returned by
+# rxSolve on every row; one row per subject is enough.
+activity <- sim_sd |>
+  distinct(id, fm_luaa34443, cl_met) |>
+  mutate(activity = fm_luaa34443 * cl_met)
+stopifnot(nrow(activity) == n_per_arm)
+
+activity_summary <- tibble(
+  quantity = c("Median", "25th percentile", "75th percentile"),
+  simulated = quantile(activity$activity, c(0.5, 0.25, 0.75)),
+  closed_form = 0.190 * 13.1 * exp(c(0, -0.6745, 0.6745) * sd_activity)
+)
+knitr::kable(activity_summary, digits = 2, caption = "Population distribution of Fmet x CL_CYP2D6 (L/h): simulated cohort vs closed form.")
+
+# Typical value from the product of the Table 2 estimates.
+stopifnot(abs(0.190 * 13.1 - 2.489) < 1e-9)
+# Cohort median within Monte-Carlo error of the closed form (200 subjects,
+# log-SD ~0.94: SE of the median ~8%).
+stopifnot(abs(log(median(activity$activity) / 2.489)) < 0.25)
+
+ggplot(activity, aes(x = activity)) +
+  geom_histogram(bins = 30, fill = "grey70", colour = "white") +
+  geom_vline(
+    data = tibble(phen = c("PM", "IM", "NM", "UM"), med = c(0.48, 1.56, 3.68, 7.00)),
+    aes(xintercept = med, linetype = phen)
+  ) +
+  scale_x_log10() +
+  labs(
+    x = "CYP2D6 activity, Fmet x CL_CYP2D6 (L/h)", y = "Simulated subjects",
+    linetype = "Figure 3 median by\nCYP2D6 phenotype"
+  ) +
+  theme_bw()
+```
+
+## CYP2D6 genotype scenarios (companion validation paper)
+
+The population model has no genotype covariate, but the authors' companion
+validation analysis (Frederiksen 2021, Clin Pharmacokinet, ESM Table 1) adjusts
+F~met~ and CL~CYP2D6~ by genotype, using the median individual estimates of the
+CYP2D6 poor metabolizers (0.08, 6.4 L/h) and of the \*1/\*1 carriers (0.26,
+17.0 L/h) from this analysis, interpolated linearly in activity score. The
+typical steady-state profiles below use those values through `ini()`
+overrides; everything else stays at the reference covariates.
+
+```{r genotype}
+geno <- tibble::tribble(
+  ~genotype,                 ~fm,  ~clmet,
+  "*null/*null (PM)",        0.08,  6.4,
+  "*1/*null (IM, AS 1)",     0.17, 11.7,
+  "*1/*1 (NM, AS 2)",        0.26, 17.0,
+  "*1/*1XN (UM, AS 3)",      0.35, 22.3
+)
+ref_cov <- tibble(AGE = 29, WT = 72, HT = 171, LBM = 55, CRCL = 118, CYP2C19_IM = 0L, CYP2C19_PM = 0L)
+ev_geno <- bind_rows(
+  tibble(id = 1L, time = seq(0, 20 * 24, by = 24), amt = 10, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  tibble(id = 1L, time = seq(480, 504, by = 0.5), amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  bind_cols(ref_cov[rep(1, 21 + 49), ]) |>
+  arrange(time, desc(evid))
+
+sim_geno <- bind_rows(lapply(seq_len(nrow(geno)), function(i) {
+  m_i <- rxode2::ini(mod_typ, lfm_luaa34443 = log(geno$fm[i]), lcl_met = log(geno$clmet[i]))
+  as.data.frame(rxode2::rxSolve(m_i, events = ev_geno)) |>
+    mutate(genotype = geno$genotype[i])
+}))
+sim_geno$genotype <- factor(sim_geno$genotype, levels = geno$genotype)
+
+ss_geno <- sim_geno |>
+  group_by(genotype) |>
+  summarise(Cavg = mean(Cc), Cavg_luaa34443 = mean(Cc_luaa34443), .groups = "drop")
+ss_geno |>
+  mutate(genotype = gsub("*", "\\*", as.character(genotype), fixed = TRUE)) |>
+  rename(Genotype = genotype, `Vortioxetine Cavg` = Cavg, `Lu AA34443 Cavg` = Cavg_luaa34443) |>
+  knitr::kable(digits = 1, caption = "Typical steady-state average concentrations on 10 mg once daily (ng/mL).")
+
+# Exposure falls monotonically as CYP2D6 activity rises.
+stopifnot(all(diff(ss_geno$Cavg) < 0))
+
+ggplot(sim_geno, aes(time - 480, Cc, colour = genotype)) +
+  geom_line() +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 10, ymax = 40, alpha = 0.08) +
+  labs(x = "Time after the day-21 dose (h)", y = "Vortioxetine (ng/mL)", colour = NULL) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Single-dose NCA on the 200-subject arm, one block per analyte.
+
+```{r pknca}
+nca_input <- sim_sd |>
+  select(id, time, treatment, Vortioxetine = Cc, `Lu AA34443` = Cc_luaa34443) |>
+  pivot_longer(c(Vortioxetine, `Lu AA34443`), names_to = "analyte", values_to = "Cc") |>
+  filter(!is.na(Cc))
+nca_dose <- ev_sd |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment) |>
+  tidyr::crossing(analyte = c("Vortioxetine", "Lu AA34443"))
+
+conc_obj <- PKNCAconc(nca_input, Cc ~ time | treatment + analyte + id)
+dose_obj <- PKNCAdose(nca_dose, amt ~ time | treatment + analyte + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, half.life = TRUE, aucinf.obs = TRUE
+)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "half.life", "aucinf.obs")) |>
+  group_by(analyte, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  rename(
+    Analyte = analyte, `Cmax (ng/mL)` = cmax, `Tmax (h)` = tmax,
+    `t1/2 (h)` = half.life, `AUC0-inf (ng*h/mL)` = aucinf.obs
+  ) |>
+  knitr::kable(digits = 1, caption = "Median single-dose NCA after 10 mg.")
+```
+
+The paper reports no NCA of its own. Its Introduction cites a vortioxetine
+elimination half-life of about 66 h from an earlier population analysis
+(Areberg 2014) and a mean Lu AA34443:vortioxetine metabolic ratio of about 1.0
+after oral dosing. The half-life comparison:
+
+```{r nca-compare}
+nca_vort <- as.data.frame(nca_res$result) |>
+  filter(analyte == "Vortioxetine", PPTESTCD == "half.life") |>
+  select(treatment, PPTESTCD, PPORRES)
+cmp <- ncaComparisonTable(
+  simulated = nca_vort,
+  reference = data.frame(treatment = "10 mg single dose", half.life = 66),
+  by = "treatment"
+)
+knitr::kable(cmp, caption = "Vortioxetine terminal half-life: simulated median vs the literature value cited by the paper.")
+```
+
+```{r nca-checks}
+auc_ratio <- nca_tab$aucinf.obs[nca_tab$analyte == "Lu AA34443"] /
+  nca_tab$aucinf.obs[nca_tab$analyte == "Vortioxetine"]
+stopifnot(
+  # Half-life within 20% of the cited ~66 h (a central-tendency check).
+  abs(median(nca_vort$PPORRES, na.rm = TRUE) / 66 - 1) < 0.2,
+  # Metabolite peaks before the parent.
+  nca_tab$tmax[nca_tab$analyte == "Lu AA34443"] < nca_tab$tmax[nca_tab$analyte == "Vortioxetine"],
+  # Metabolic ratio of the order of the cited ~1.0.
+  auc_ratio > 0.6, auc_ratio < 1.4
+)
+```
+
+The ratio of the median single-dose AUC~inf~ of Lu AA34443 to that of
+vortioxetine is `r sprintf("%.2f", auc_ratio)`.
+
+## Mass balance in the typical subject
+
+Because all of the parent's systemic clearance is either CL~other~ or
+CL~CYP2D6~, and every formed metabolite is cleared by CL~met~, the typical
+single-dose AUCs have closed forms: AUC~parent~ = D (1 - F~met~) /
+(CL~other~ + CL~CYP2D6~) and AUC~met~ = D [F~met~ + (1 - F~met~)
+CL~CYP2D6~ / (CL~other~ + CL~CYP2D6~)] / CL~met~ (x 1000 for ng/mL).
+
+```{r mass-balance}
+ev_typ <- bind_rows(
+  tibble(id = 1L, time = 0, amt = 10, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  tibble(id = 1L, time = seq(0, 2000, by = 1), amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  bind_cols(ref_cov[rep(1, 2002), ]) |>
+  arrange(time, desc(evid))
+s_typ <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_typ))
+trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+cl_tot <- 12.5 + 13.1
+auc_parent_cf <- 10 * (1 - 0.190) / cl_tot * 1000
+auc_met_cf <- 10 * (0.190 + (1 - 0.190) * 13.1 / cl_tot) / 22.5 * 1000
+mb <- tibble(
+  analyte = c("Vortioxetine", "Lu AA34443"),
+  closed_form = c(auc_parent_cf, auc_met_cf),
+  solved = c(trap(s_typ$time, s_typ$Cc), trap(s_typ$time, s_typ$Cc_luaa34443))
+) |>
+  mutate(pct_diff = 100 * (solved / closed_form - 1))
+knitr::kable(mb, digits = 2, caption = "Typical-subject AUC0-2000 h vs closed-form AUC0-inf (ng*h/mL).")
+# Same drawn parameters on both sides: only the 1-h trapezoid and the
+# negligible tail beyond 2000 h separate them.
+stopifnot(all(abs(mb$pct_diff) < 0.5))
+```
+
+# Assumptions and deviations
+
+* **Covariate equations not printed.** Functional forms and reference values
+  were reconstructed as described under "Covariate functional forms": power
+  models for LBM on CL~other~, height on V3 and weight on V4 and V5;
+  linear-additive models for age on CL~other~ and creatinine clearance on
+  CL~met~; all centred at the Table 1 medians. The order in which the age and
+  LBM terms combine in CL~other~ is also not printed.
+* **Creatinine clearance acts on CL~met~.** Table 2 labels the row "Creatinine
+  clearance on CL~other~", but the Results text lists "creatinine clearance on
+  CL~met~" among the covariates retained in forward inclusion, and the
+  companion validation paper also says "creatinine clearance on metabolite
+  clearance (CL~met~)". The model follows the text. Lu AA34443 is a carboxylic
+  acid, which makes a renal-function effect on its clearance plausible.
+* **Creatinine clearance is raw Cockcroft-Gault (mL/min).** It is carried in
+  the `CRCL` column, which the register defines as BSA-normalised; supply raw
+  Cockcroft-Gault values in mL/min, as the paper did (Table 1, footnote a).
+* **Concentration units.** The paper does not state its assay units. The ODEs
+  run in mg and L (mg/L); the outputs are multiplied by 1000 to report ng/mL,
+  the unit of the companion validation paper. The equations carry no
+  molar-mass factor on either formation flux, so Lu AA34443 concentrations are
+  in vortioxetine-mass equivalents (the metabolite's apparent volumes and
+  clearance absorb the ratio of molar masses).
+* **Absorption lag.** Table 2 gives one ALAG without naming its compartment;
+  it is applied to the dosing compartment (A1), which delays both the
+  vortioxetine and the pre-systemic Lu AA34443 input.
+* **IIV on F~met~ is exponential and unbounded,** as the Methods state; a
+  subject with eta above log(1/0.19) = 1.66 (about 0.15% of draws) would have
+  F~met~ > 1. The paper does not say whether a bound was applied.
+* **Shared residual error.** Table 2 reports a single proportional residual
+  error; it is written into both `propSd` and `propSd_luaa34443`.
+* **Inconsistent confidence intervals.** Several Table 2 MCMC 95% intervals
+  exclude their own point estimates (for example V3 1,510 with 1,491-1,494,
+  V6 211 with 218-231, Q~met~ 7.69 with 8.06-8.72, age 0.157 with
+  0.167-0.179, height 1.48 with 1.62-1.68, CL~other~ in CYP2C19 PMs 7.70 with
+  7.74-8.33). The intervals come from a separate Bayesian run; the model uses
+  the point estimates. The Results text quotes the F~met~ and CL~CYP2D6~ IIV
+  as "0.56%CV" and "0.43%CV", which are the Table 2 values 55.9% and 43.2%
+  written as fractions.
+* **Supplementary figures.** Figures S1 (goodness of fit) and S2 (visual
+  predictive checks) are listed in the article but are not in the
+  supplementary archive; they hold no parameter values or equations, and no
+  overlay against them is attempted here.
+* **Virtual cohort.** Height, weight and LBM are drawn around sex-specific
+  medians and are not correlated beyond sharing the sex; age and creatinine
+  clearance are drawn independently of body size.

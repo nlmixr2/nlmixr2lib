@@ -1,0 +1,25 @@
+names:
+- PREG
+type: binary
+scope: general
+units: (binary)
+description: '1 = pregnant, 0 = non-pregnant. Usually time-fixed per subject, in trial
+  cohorts that enrol pregnant and non-pregnant women in parallel. It is genuinely
+  time-varying in designs that re-sample the same women after delivery: `Sawe_2025_levofloxacin.R`
+  pools matched antepartum and postpartum profiles, so a subject carries `PREG = 1`
+  on the third-trimester visit and `PREG = 0` on the postpartum visit.'
+reference_category: 0 (non-pregnant).
+example_models:
+- Sawe_2025_levofloxacin.R
+- Birgersson_2019_artesunate.R
+- Scott_2023_emtricitabine.R
+notes: 'Use this canonical for adult clinical-trial models that test a pregnancy-vs-non-pregnancy
+  contrast (typical settings: malaria-in-pregnancy PK, antiviral-in-pregnancy PK).
+  Trimester or gestational-age stratification within the pregnant cohort should use
+  a separate canonical (e.g., gestational-age weeks via `GA` or a trimester indicator,
+  ratified separately when needed). The canonical convention is reference category
+  0 (non-pregnant) following the broader pharmacology default; source papers that
+  use the pregnant cohort as the reference (Birgersson 2019) preserve their published
+  structural values via a `(1 - PREG)` form on the effect coefficient.'
+gloss: canonical for pregnancy status indicator
+section: Demographics

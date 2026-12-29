@@ -1,0 +1,489 @@
+---
+title: "Cysteamine (Bouazza 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cysteamine (Bouazza 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bouazza_2011_cysteamine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bouazza_2011_cysteamine"))$description`
+* Article: <https://doi.org/10.1186/1750-1172-6-86> (open access, PMC3257201)
+
+Bouazza et al. pooled 250 plasma cysteamine and 243 polymorphonuclear
+white-blood-cell (WBC) cystine concentrations from 69 patients with
+nephropathic cystinosis on immediate-release cysteamine bitartrate every
+6 hours. Cysteamine follows a one-compartment model with first-order
+absorption and allometric weight scaling; WBC cystine follows an indirect
+response model in which cysteamine stimulates the first-order removal of
+cystine. The authors then simulated the current dosing recommendations
+against weight-banded mg/kg regimens given four (QID) or three (TID) times
+a day.
+
+# Population
+
+Sixty-nine patients aged 0.4-36 years (mean 12.5) and weighing 7.6-83 kg
+(mean 34.3) contributed data (Table 1). Thirteen non-transplant patients
+(2.5-28 years, 13.7-80.2 kg) at steady state were sampled before the dose and
+2, 3, 4 and 6 h after it; the remaining 56 contributed routine 6 h post-dose
+monitoring samples. Mean creatinine clearance was 88.6 mL/min (range
+6.4-172.5) and mean height 127.4 cm (67-177). The median daily dose was
+1 g (0.2-2.7 g) given four times a day; the mean dose was 35.5 (SD 21)
+mg/kg/day. Sex and race were not reported.
+
+The same information is available programmatically via
+`readModelDb("Bouazza_2011_cysteamine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka) | 1.38 1/h | Table 2 |
+| `lcl` (CL/F, 70 kg) | 42.3 L/h | Table 2 |
+| `lvc` (V/F, 70 kg) | 82.4 L | Table 2 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'Modeling strategy'; Table 2 footnote |
+| `etalcl` | 0.28^2 = 0.0784 | Table 2 (omega CL/F = 0.28) |
+| `propSd` (cysteamine) | 0.45 | Table 2 (PK sigma) |
+| `lrbase` (R0) | 1.59 nmol half-cystine/mg protein | Table 2 |
+| `lkout` (kout) | 20.2 1/h | Table 2 |
+| `lemax` (Emax) | 3.82 | Table 2 |
+| `lec50` (EC50) | 12.5 umol/L | Table 2 |
+| `etalrbase` | 0.62^2 = 0.3844 | Table 2 (omega Ro = 0.62) |
+| `propSd_cystine` | 0.49 | Table 2 (PD sigma) |
+| `d/dt(depot)`, `d/dt(central)` | one-compartment, first-order absorption | Results 'Cysteamine pharmacokinetics' |
+| `CL = CL70 * (WT/70)^0.75`, `V = V70 * (WT/70)` | allometric | Methods equation; Table 2 footnote |
+| `d/dt(cystine) = kout*R0 - kout*Emax*C/(EC50+C)*cystine` | indirect response | Methods 'Modeling strategy' equation; Kin = Kout x Ro |
+| `cystine(0) = R0` | initial condition | Figures 1B and 5 (every curve starts at R0 at time 0) |
+| `Cc = central/V * 1000/77.15` | mg cysteamine base to umol/L | Figure 1A (see Assumptions) |
+
+# Typical-value profile at steady state (Figure 1)
+
+Figure 1 of the paper shows the population-predicted cysteamine and cystine
+profiles over a dosing interval for a 600 mg/day dose (Results, 'WBC cystine
+levels'). The cysteamine curve starts and ends at the same value
+(about 2.2 umol/L), so cysteamine is at steady state, while the cystine curve
+starts at R0 = 1.59, the model's initial condition. The packaged model
+reproduces this with a typical patient of the cohort's mean weight (34.3 kg):
+the drug amounts are taken from a 72 h run-in at 150 mg every 6 hours and the
+cystine state starts at R0.
+
+```{r fig1}
+mod <- readModelDb("Bouazza_2011_cysteamine")
+mod_typ <- rxode2::zeroRe(mod)
+
+run_in <- rxode2::et(amt = 150, ii = 6, addl = 11, cmt = "depot") |>
+  rxode2::et(seq(0, 72, by = 0.5), cmt = "cystine")
+s_run <- rxode2::rxSolve(mod_typ, run_in, params = c(WT = 34.3), returnType = "data.frame")
+ss_state <- s_run[s_run$time == 72, ]
+
+day1 <- rxode2::et(amt = 150, time = 0, cmt = "depot") |>
+  rxode2::et(seq(0, 8, by = 0.05), cmt = "cystine")
+fig1 <- rxode2::rxSolve(
+  mod_typ, day1,
+  params = c(WT = 34.3),
+  inits = c(depot = ss_state$depot, central = ss_state$central),
+  returnType = "data.frame"
+)
+
+fig1 |>
+  select(time, `Cysteamine (umol/L)` = Cc, `WBC cystine (nmol half-cystine/mg protein)` = cystine) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = NULL,
+    caption = "Replicates Figure 1 (A, B) of Bouazza 2011: typical 34.3 kg patient, 150 mg every 6 h at steady state."
+  )
+```
+
+Values read from the published Figure 1 by the maintainers: cysteamine peaks
+at about 27 umol/L near 1 h and falls to about 2.2 umol/L at 6 h; cystine
+drops from 1.6 to a minimum of about 0.6 near 1 h and rises to about 3 at
+6 h. The typical-value solve is deterministic, so these are checked directly.
+
+```{r fig1-check}
+at <- function(t, col) fig1[[col]][which.min(abs(fig1$time - t))]
+fig1_check <- tibble::tribble(
+  ~quantity, ~published,
+  "Cysteamine peak (umol/L)", 27,
+  "Cysteamine at 6 h (umol/L)", 2.2,
+  "Cystine minimum", 0.6,
+  "Cystine at 6 h", 3.0
+) |>
+  mutate(simulated = c(max(fig1$Cc), at(6, "Cc"), min(fig1$cystine), at(6, "cystine"))) |>
+  mutate(`% diff` = round(100 * (simulated - published) / published, 1))
+knitr::kable(fig1_check, digits = 2, caption = "Typical profile vs. values read from Figure 1.")
+stopifnot(all(abs(fig1_check$`% diff`) < 15))
+```
+
+# Visual predictive check (Figure 2)
+
+Figure 2 overlays the 5th, 50th and 95th percentiles of simulations from the
+final model on the observed data, dose-normalised. The Methods say the
+normalisation was to 600 mg/day and the Figure 2 caption says 900 mg/day, so
+both are simulated here. The virtual cohort draws body weight from a
+log-normal distribution truncated to the observed 7.6-83 kg range with a mean
+near the published 34.3 kg (the paper gives no weight distribution beyond
+Table 1). Proportional residual error is added to both outputs, as in the
+paper's VPC.
+
+```{r fig2}
+rxode2::rxSetSeed(20111223)
+set.seed(20111223)
+n_vpc <- 200
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- rlnorm(4 * n, log(29), 0.55)
+    wt <- c(wt, x[x >= 7.6 & x <= 83])
+  }
+  wt[seq_len(n)]
+}
+
+make_vpc <- function(n, mg_day, id_offset) {
+  subj <- tibble(id = id_offset + seq_len(n), WT = draw_wt(n), dose = paste(mg_day, "mg/day"))
+  doses <- subj |>
+    tidyr::crossing(time = seq(0, 66, by = 6)) |>
+    mutate(evid = 1L, amt = mg_day / 4, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = seq(66, 72, by = 0.25)) |>
+    mutate(evid = 0L, amt = NA_real_, cmt = "cystine")
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+ev_vpc <- bind_rows(make_vpc(n_vpc, 600, 0L), make_vpc(n_vpc, 900, n_vpc))
+stopifnot(!anyDuplicated(ev_vpc[ev_vpc$evid == 1, c("id", "time")]))
+
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, keep = c("dose", "WT"), returnType = "data.frame") |>
+  mutate(
+    tad = time - 66,
+    Cc_obs = Cc * (1 + rnorm(n(), 0, 0.45)),
+    cystine_obs = cystine * (1 + rnorm(n(), 0, 0.49))
+  )
+
+vpc_sum <- sim_vpc |>
+  select(dose, tad, `Cysteamine (umol/L)` = Cc_obs, `WBC cystine (nmol half-cystine/mg protein)` = cystine_obs) |>
+  pivot_longer(-c(dose, tad)) |>
+  group_by(dose, name, tad) |>
+  summarise(
+    Q05 = quantile(value, 0.05), Q50 = quantile(value, 0.50), Q95 = quantile(value, 0.95),
+    .groups = "drop"
+  )
+
+# Medians read from the published Figure 2 by the maintainers.
+fig2_digitised <- tibble::tribble(
+  ~name, ~tad, ~Q50,
+  "Cysteamine (umol/L)", 2, 25,
+  "Cysteamine (umol/L)", 3, 15,
+  "Cysteamine (umol/L)", 4, 8.5,
+  "Cysteamine (umol/L)", 6, 2.4,
+  "WBC cystine (nmol half-cystine/mg protein)", 2, 0.5,
+  "WBC cystine (nmol half-cystine/mg protein)", 3, 0.65,
+  "WBC cystine (nmol half-cystine/mg protein)", 4, 0.95,
+  "WBC cystine (nmol half-cystine/mg protein)", 6, 2.1
+)
+
+ggplot(vpc_sum, aes(tad, Q50, colour = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_point(data = fig2_digitised, aes(tad, Q50), inherit.aes = FALSE, shape = 4, size = 2.5) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = NULL, colour = "Daily dose", fill = "Daily dose",
+    caption = "Replicates Figure 2 of Bouazza 2011: 5th/50th/95th percentiles; crosses = published medians read from the figure."
+  )
+```
+
+```{r fig2-table}
+fig2_cmp <- vpc_sum |>
+  filter(tad %in% fig2_digitised$tad) |>
+  select(dose, name, tad, Q50) |>
+  pivot_wider(names_from = dose, values_from = Q50) |>
+  inner_join(rename(fig2_digitised, published = Q50), by = c("name", "tad"))
+stopifnot(nrow(fig2_cmp) == nrow(fig2_digitised))
+fig2_cmp |>
+  rename(Output = name, `Time after dose (h)` = tad, `Published median` = published) |>
+  knitr::kable(digits = 2, caption = "Simulated VPC medians at the sampling times vs. medians read from Figure 2.")
+```
+
+The 600 mg/day cysteamine medians lie within about 15% of the published
+ones at 2-6 h, while 900 mg/day overshoots them by about 50%, which supports
+the Methods' 600 mg/day normalisation over the caption's 900 mg/day. The
+cystine medians bracket the published values (600 mg/day slightly above
+them at 6 h, 900 mg/day slightly below). The published cysteamine median at
+time 0 (about 10 umol/L) is above its own 6 h value and is not reproduced by
+any steady-state simulation; it is probably an artefact of how the authors
+drew the curve, since no samples were taken between the predose and 2 h
+times.
+
+# Dosing simulations (Figures 4 and 5, Table 3)
+
+The authors compared three regimens within four weight bands: the current
+recommendation (1.3 g/m^2/day below 50 kg, body surface area from
+BSA = (4 x WT + 7)/(WT + 90), and 2 g/day from 50 kg), their proposed
+80 / 70 / 60 / 50 mg/kg/day for 10-17 / 17-25 / 25-40 / 40-70 kg given QID,
+and the same daily doses given TID. Figure 5 shows the cystine median and
+90% interval over 24 h from the first dose, with cystine starting at R0.
+Here 200 virtual patients per band and regimen are drawn with uniform weight
+inside the band.
+
+```{r dose-sims}
+bands <- tibble::tribble(
+  ~band, ~wt_lo, ~wt_hi, ~mgkg,
+  "10-17 kg", 10, 17, 80,
+  "17-25 kg", 17, 25, 70,
+  "25-40 kg", 25, 40, 60,
+  "40-70 kg", 40, 70, 50
+)
+regimens <- c("Current (QID)", "Study (QID)", "Study (TID)")
+n_arm <- 200
+
+daily_dose <- function(regimen, wt, mgkg) {
+  bsa <- (4 * wt + 7) / (wt + 90)
+  ifelse(regimen == "Current (QID)", ifelse(wt < 50, 1300 * bsa, 2000), mgkg * wt)
+}
+
+make_arm <- function(b, regimen, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n_arm),
+    band = b$band, regimen = regimen,
+    WT = runif(n_arm, b$wt_lo, b$wt_hi)
+  ) |>
+    mutate(daily = daily_dose(regimen, WT, b$mgkg))
+  tau <- if (regimen == "Study (TID)") 8 else 6
+  doses <- subj |>
+    tidyr::crossing(time = seq(0, 24 - tau, by = tau)) |>
+    mutate(evid = 1L, amt = daily * tau / 24, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = seq(0, 24, by = 0.25)) |>
+    mutate(evid = 0L, amt = NA_real_, cmt = "cystine")
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+
+arms <- tidyr::expand_grid(b = seq_len(nrow(bands)), regimen = regimens)
+ev_dose <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(bands[arms$b[i], ], arms$regimen[i], id_offset = (i - 1L) * n_arm)
+}))
+stopifnot(!anyDuplicated(ev_dose[ev_dose$evid == 1, c("id", "time")]))
+
+sim_dose <- rxode2::rxSolve(mod, ev_dose, keep = c("band", "regimen", "WT"), returnType = "data.frame")
+```
+
+```{r fig5, fig.height = 7}
+fig5 <- sim_dose |>
+  group_by(band, regimen, time) |>
+  summarise(
+    Q05 = quantile(cystine, 0.05), Q50 = quantile(cystine, 0.50), Q95 = quantile(cystine, 0.95),
+    .groups = "drop"
+  )
+ggplot(fig5, aes(time, Q50)) +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = Q05), linetype = "dashed") +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  geom_hline(yintercept = 1, colour = "red", linetype = "dashed") +
+  geom_hline(yintercept = 2, colour = "grey40") +
+  facet_grid(band ~ regimen) +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(
+    x = "Time (h)", y = "Cystine (nmol half-cystine/mg protein)",
+    caption = "Replicates Figure 5 of Bouazza 2011: median (solid) and 90% interval (dashed)."
+  )
+```
+
+In the published Figure 5 the median falls from R0 to about 0.4-0.5 within
+the first hour after each dose and rises steeply towards the next dose; the
+end-of-interval peak falls with body weight and is two to three times higher
+for TID than for QID. The table below compares the medians at 24 h. The
+simulated QID medians run about 10-25% above the values read from the figure
+and the TID medians lie within 25% either side; because the 24 h value sits
+on the steep end-of-interval rise, reading it off the figure is imprecise.
+
+```{r fig5-check}
+# Median end-of-interval peaks read from the published Figure 5 by the maintainers
+# (last interval: t = 24 h).
+fig5_pub <- tibble::tribble(
+  ~band, ~regimen, ~published,
+  "10-17 kg", "Current (QID)", 1.7,
+  "10-17 kg", "Study (QID)", 1.45,
+  "10-17 kg", "Study (TID)", 4.9,
+  "17-25 kg", "Current (QID)", 1.5,
+  "17-25 kg", "Study (QID)", 1.25,
+  "17-25 kg", "Study (TID)", 3.2,
+  "25-40 kg", "Current (QID)", 1.2,
+  "25-40 kg", "Study (QID)", 1.05,
+  "25-40 kg", "Study (TID)", 2.8,
+  "40-70 kg", "Current (QID)", 1.15,
+  "40-70 kg", "Study (QID)", 0.95,
+  "40-70 kg", "Study (TID)", 1.95
+)
+fig5_cmp <- fig5 |>
+  filter(time == 24) |>
+  select(band, regimen, simulated = Q50) |>
+  inner_join(fig5_pub, by = c("band", "regimen")) |>
+  mutate(`% diff` = round(100 * (simulated - published) / published, 1))
+stopifnot(nrow(fig5_cmp) == 12)
+knitr::kable(fig5_cmp, digits = 2, caption = "Median cystine at 24 h: simulated vs. read from Figure 5.")
+stopifnot(abs(median(fig5_cmp$`% diff`)) < 20)
+```
+
+Figure 4 gives the percentage of patients with cystine below 1 and below
+2 nmol half-cystine/mg protein as a function of weight. The paper does not
+say at which time the percentage was taken; the end of the dosing interval
+(6 h after a QID dose, 8 h after a TID dose, here t = 24 h) matches the
+routine 6 h post-dose monitoring sample and is used below.
+
+```{r fig4}
+fig4 <- sim_dose |>
+  filter(time == 24) |>
+  group_by(band, regimen) |>
+  summarise(
+    `% < 2` = round(100 * mean(cystine < 2)),
+    `% < 1` = round(100 * mean(cystine < 1)),
+    .groups = "drop"
+  )
+knitr::kable(fig4, caption = "Percentage of simulated patients below the cystine targets at the end of the last interval (compare Figure 4).")
+```
+
+The published Figure 4 curves run, from 10 to 70 kg, roughly 50-70% (< 2) and
+25-50% (< 1) for the current recommendation, 60-83% and 31-60% for the study
+QID regimen, and 20-60% and 9-31% for the study TID regimen. The simulated
+percentages show the same ordering between regimens (study QID highest, TID
+lowest) and the same rise with body weight; the percentages below 1 run
+about 5-10 points under the published curves, in line with the slightly
+higher simulated QID medians in the Figure 5 comparison.
+
+## PKNCA: residual cysteamine (Table 3)
+
+Table 3 gives the median 6 h post-dose ("residual") cysteamine concentration
+per weight band under the study QID regimen. PKNCA computes `clast.obs` (the concentration at 24 h, 6 h after the last dose) over the
+last QID interval (18-24 h) per band.
+
+```{r pknca}
+nca_in <- sim_dose |>
+  filter(regimen == "Study (QID)", !is.na(Cc)) |>
+  select(id, time, Cc, band)
+nca_in <- bind_rows(
+  nca_in,
+  nca_in |> distinct(id, band) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, band, time, .keep_all = TRUE) |>
+  arrange(id, band, time)
+
+dose_nca <- ev_dose |>
+  filter(evid == 1, regimen == "Study (QID)") |>
+  select(id, time, amt, band)
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | band + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | band + id)
+intervals <- data.frame(start = 18, end = 24, cmax = TRUE, tmax = TRUE, clast.obs = TRUE, auclast = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_t3 <- tibble::tribble(
+  ~band, ~clast.obs,
+  "10-17 kg", 4.3,
+  "17-25 kg", 5.4,
+  "25-40 kg", 6.5,
+  "40-70 kg", 7.9
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_t3,
+  by = "band",
+  units = c(clast.obs = "umol/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table 3, study recommendations) median 6 h post-dose cysteamine. * differs by >20%.")
+
+# Structural check: a mis-transcribed CL/F, V/F, dose unit or molecular
+# weight moves every band by tens of percent.
+t3_check <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "clast.obs") |>
+  group_by(band) |>
+  summarise(simulated = median(PPORRES), .groups = "drop") |>
+  inner_join(published_t3, by = "band")
+stopifnot(
+  nrow(t3_check) == 4,
+  abs(median(100 * (t3_check$simulated - t3_check$clast.obs) / t3_check$clast.obs)) < 15
+)
+```
+
+The simulated median residual concentrations are within about 10% of
+Table 3 in every band. Table 3 also gives, for the current recommendation,
+the residual concentration of patients above and below 2 nmol
+half-cystine/mg protein; the simulation reproduces the low residual
+concentrations of patients above 2 closely and runs slightly high for those
+below 2.
+
+```{r table3-current}
+# Table 3 also splits the current-recommendation patients by cystine status.
+t3_current <- sim_dose |>
+  filter(regimen == "Current (QID)", time == 24) |>
+  mutate(status = ifelse(cystine > 2, "cystine > 2", "cystine < 2")) |>
+  group_by(band, status) |>
+  summarise(`simulated median Cc at 6 h (umol/L)` = round(median(Cc), 1), .groups = "drop") |>
+  left_join(
+    tibble::tribble(
+      ~band, ~status, ~`published median (umol/L)`,
+      "10-17 kg", "cystine > 2", 1.7, "10-17 kg", "cystine < 2", 4.8,
+      "17-25 kg", "cystine > 2", 2.1, "17-25 kg", "cystine < 2", 6.1,
+      "25-40 kg", "cystine > 2", 2.6, "25-40 kg", "cystine < 2", 6.4,
+      "40-70 kg", "cystine > 2", 3.3, "40-70 kg", "cystine < 2", 7.0
+    ),
+    by = c("band", "status")
+  )
+knitr::kable(t3_current, caption = "Current recommendation: residual cysteamine by cystine status (compare Table 3).")
+```
+
+# Assumptions and deviations
+
+* **Dose and concentration units.** The paper reports V/F in litres and EC50
+  and concentrations in umol/L but does not state the dose unit. Cystagon
+  strengths are labelled as cysteamine base, and with the dose in mg
+  cysteamine base converted with the cysteamine molecular weight
+  (77.15 g/mol) the typical-value profile reproduces Figure 1A (peak about
+  27, 6 h about 2.2 umol/L for 600 mg/day at the mean 34.3 kg). Reading the
+  dose as mg of the bitartrate salt (227.24 g/mol) would give concentrations
+  about three times lower than Figure 1A. Doses in this model are therefore
+  mg cysteamine base.
+* **PD equation.** The Methods equation has no drug-independent loss term:
+  dR/dt = Kin - Kout x Emax x C/(EC50 + C) x R with Kin = Kout x R0, so
+  cystine falls only while cysteamine is present and R0 is the value of the
+  state when the solve starts (the authors' "baseline (predose)" level),
+  not a drug-free steady state. Figure 1B confirms this form: with
+  "1 + Emax x C/(EC50 + C)" the 6 h cystine would be about 1.0 rather than
+  the published 3. Without cysteamine, cystine in this model rises linearly
+  at Kin = Kout x R0 (about 32 nmol half-cystine/mg protein per hour), so it
+  should not be used to simulate long drug-free periods.
+* **Initial condition.** `cystine(0) <- rbase`, matching Figures 1B and 5,
+  in which every curve starts at R0 at time 0. To reproduce Figure 1 with
+  cysteamine already at steady state, the drug amounts are passed through
+  `inits` from a run-in solve.
+* **Random effects.** Monolix reports omega as a standard deviation, so the
+  variances are 0.28^2 and 0.62^2. Residual error is proportional for both
+  outputs (Monolix error parameter b = 0.45 and 0.49).
+* **Figure 2 normalisation dose.** Methods: 600 mg/day; caption: 900 mg/day.
+  Both are simulated; 600 mg/day matches the published medians.
+* **Virtual cohorts.** Body-weight distributions are assumptions: a
+  truncated log-normal (7.6-83 kg, mean near 34 kg) for the VPC and uniform
+  weight within each band for the dosing simulations. The Figure 4
+  percentages are taken at the end of the last dosing interval, which the
+  paper does not state. The cystine status split for Table 3 uses the
+  simulated cystine without residual error.
+* **Values read from figures.** The published values compared against in the
+  Figure 1, 2 and 5 checks were read from the figures by the maintainers and
+  carry reading uncertainty of roughly 5-10%.
+* **Errata.** No correction notice was found for this article (search of
+  PubMed, PMC and the journal, 2026-12-24).

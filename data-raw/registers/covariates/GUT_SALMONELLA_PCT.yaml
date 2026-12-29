@@ -1,0 +1,21 @@
+names:
+- GUT_SALMONELLA_PCT
+type: continuous
+scope: specific
+units: '%'
+description: 'Relative abundance of the genus *Salmonella* in stool, as the percentage
+  of classified 16S rRNA gene reads. Baseline (time-fixed) unless the source paper
+  states otherwise. Units: percent of classified reads, 0-100.'
+source_aliases:
+- alias: Salmonella
+  note: '`Salmonella` -- Li 2026 Eq. 1 and Table S4 (`Salmonella on CL/F`); used in
+    `Li_2026_midazolam.R`.'
+  from: bullet
+example_models: Li_2026_midazolam.R
+notes: 'Reference: Li 2026 enters it as `(GUT_SALMONELLA_PCT / 0.187)^theta` on midazolam
+  CL/F, so the effect is 1 at 0.187 %. Scope `specific` until a second model ratifies
+  it. The power form gives CL/F = 0 at exactly 0 %, so supply a positive value (e.g.
+  the sequencing detection floor). A member of the `GUT_<GENUS>_PCT` stool-abundance
+  family with `GUT_VEILLONELLA_PCT` and `GUT_CLOSTRIDIUM_XIVB_PCT`.'
+gloss: canonical for gut genus *Salmonella* relative abundance
+section: Gut microbiome relative abundance (`GUT_<GENUS>_PCT` family)

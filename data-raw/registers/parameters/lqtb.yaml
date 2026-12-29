@@ -1,0 +1,9 @@
+names:
+- lqtb
+type: paper-named-param
+role: Log-transformed baseline QT intercept at unit RR interval.
+example_models:
+- Cirincione_2017_mealQT_24h.R
+- Davis_2008_maraviroc.R
+gloss: canonical log-transformed baseline QT intercept at unit RR interval
+section: Paper-named mechanistic parameters

@@ -1,0 +1,24 @@
+names:
+- REGION_MPUMALANGA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site is Mpumalanga, South Africa, 0 = otherwise. Sub-country
+  study-site indicator for pooled sub-Saharan African antimalarial analyses that estimate
+  an effect for an individual site rather than for a whole country.
+reference_category: 0 (non-Mpumalanga sites; the reference set is paper-specific --
+  in de Kock 2018 the sulfadoxine reference group is Magude, Bancoumana, Bela Vista,
+  Catuane and Chileka).
+example_models: deKock_2018_sulfadoxinePyrimethamine.R
+notes: 'First member of the `REGION_*` family to name a study SITE below country level.
+  The extension is deliberate: the family is documented as a "study-site / enrollment-country
+  indicator", and a pooled analysis with several sites in one country (de Kock 2018
+  has five Mozambican sites) cannot express its site effects with country indicators.
+  Per-site indicators are preferred over one composite column per estimated group
+  because the grouping is the source paper''s modelling choice, not a property of
+  the data -- `model()` sums the member indicators into a group-membership flag. Compare
+  `REGION_MOZAMBIQUE` / `REGION_SUDAN` / `REGION_ZAMBIA`, which serve the same role
+  in the sibling `deKock_2017_sulfadoxinePyrimethamine.R` where each country contributed
+  exactly one site.'
+gloss: canonical for the Mpumalanga (South Africa) study-site indicator
+section: Geographic / enrollment-country indicators

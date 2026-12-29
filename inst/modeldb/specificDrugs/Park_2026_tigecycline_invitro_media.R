@@ -68,7 +68,7 @@ Park_2026_tigecycline_invitro_media <- function() {
     lbmax <- log(2.68e9); label("Log maximum bacterial count Nmax (CFU/mL)") # Table 3: Nmax = 2.68 x 10^9 (RSE 20%)
 
     # ---- Drug effect (Table 3) --------------------------------------------
-    lkmax <- log(0.18); label("Log maximum bacterial killing rate constant Kkill,max (1/h)") # Table 3: Kkill.max = 0.18 1/h (RSE 10.5%)
+    lkkill <- log(0.18); label("Log maximum bacterial killing rate constant Kkill,max (1/h)") # Table 3: Kkill.max = 0.18 1/h (RSE 10.5%)
     lec50 <- log(0.11); label("Log tigecycline concentration for half-maximal killing, KC50 (ug/mL)") # Table 3: KC50 = 0.11 ug/mL (RSE 41.8%)
     lbeta <- log(0.16); label("Log rate constant of the delayed onset of bacterial killing, beta (1/h)") # Table 3: beta = 0.16 1/h (RSE 32.3%); footnote e: alpha omitted
 
@@ -86,7 +86,7 @@ Park_2026_tigecycline_invitro_media <- function() {
     n0 <- exp(linoc)
     kgrow <- exp(lkgrow + e_mhb_kgrow * MEDIUM_MHB + etalkgrow)
     bmax <- exp(lbmax)
-    kmax <- exp(lkmax)
+    kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     beta <- exp(lbeta)
 

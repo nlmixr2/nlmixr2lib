@@ -1,0 +1,31 @@
+names:
+- STUDY_GERECKE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject enrolled in study B (Gerecke 2021, J Antimicrob Chemother
+  2021;77:169-173, doi:10.1093/jac/dkab357; eight critically ill patients on prolonged-intermittent
+  kidney replacement therapy with a Genius 90 batch dialysis system) of the Gotz 2025
+  four-study pooled fosfomycin analysis; 0 = any of studies A (Dimski 2021), C (Huppe
+  2023) or D (Parker 2015), and 0 for any new patient being simulated. Unlike its
+  `STUDY_*` siblings, which switch a residual-error magnitude or a relative bioavailability
+  between values, this indicator is a hard structural gate: it multiplies the body-clearance
+  arm by zero, removing that elimination pathway entirely for the cohort.'
+reference_category: 0 (studies A, C, D, or a newly simulated patient).
+example_models: Gotz_2025_fosfomycin.R
+notes: 'Gotz 2025 Table 2 footnote b prints the gate literally as `(x 0 if study B)`,
+  and Results explains it: "CL_body was fixed to 0 for study B since these patients
+  presented no fosfomycin elimination without KRT (Fig. 2), which led to individual
+  CL_body estimates close to zero." The gate is NOT redundant with the anuria gate
+  that the same model carries on `URINE_VOL_24H`: study B''s median (IQR) 24-hour
+  urine output was 700 (500-1000) mL, so no study B patient meets that model''s <
+  100 mL anuria criterion, and both gates have to be carried separately. Study B contributed
+  8 of the 45 pooled patients (17.8%) and also had no height, BMI, BSA or laboratory
+  markers recorded, which is why Gotz 2025 additionally reports a sensitivity re-fit
+  on a reduced data set (n = 37) that excludes it; Table 2 shows the two parameter
+  sets to be consistent. Set to 0 for simulation -- the paper''s own Monte Carlo scenarios
+  (Methods, Simulations; Fig. S6) never invoke it. Specific scope because the indicator
+  is tied to one named cohort of one pooled analysis.'
+gloss: canonical for the Gerecke 2021 PIKRT cohort indicator in the Gotz 2025 pooled
+  fosfomycin analysis
+section: Formulation / assay / study

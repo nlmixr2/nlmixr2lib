@@ -1,0 +1,20 @@
+names:
+- REGION_CATUANE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site is Catuane, Mozambique, 0 = otherwise. Sub-country study-site
+  indicator.
+reference_category: 0 (non-Catuane sites; in de Kock 2018 the pyrimethamine reference
+  group is Magude, Mpumalanga, Boane and Chileka).
+source_aliases:
+- alias: Cutuane
+  note: '`Cutuane` -- the spelling used in the de Kock 2018 Table 1 column header.
+    The same site is spelled `Catuane` in that paper''s Table 2 footnotes and Results
+    text, which is where the covariate effect itself is reported, so `Catuane` is
+    the canonical spelling.'
+  from: bullet
+example_models: deKock_2018_sulfadoxinePyrimethamine.R
+notes: The smallest site in the de Kock 2018 pool (n = 33). Nested inside `REGION_MOZAMBIQUE`.
+gloss: canonical for the Catuane (Mozambique) study-site indicator
+section: Geographic / enrollment-country indicators

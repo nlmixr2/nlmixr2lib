@@ -1,0 +1,32 @@
+names:
+- CONMED_VITAMIN_D_PCT
+type: continuous
+scope: general
+units: '%'
+description: Study-arm percentage (0-100) of patients using concomitant vitamin D
+  compounds, pooling the active vitamin D / vitamin D receptor activator (VDRA) class
+  -- calcitriol, paricalcitol, alfacalcidol, doxercalciferol, maxacalcitol and related
+  derivatives. An MBMA study-arm-level aggregate (a property of a trial arm, not of
+  an individual patient); time-fixed per arm. Used as a covariate on an endpoint effect
+  size.
+source_aliases:
+- alias: VitaminD
+  note: '`VitaminD` / `vitamin D use` -- the arm-level percentage column in `Wang_2025_cinacalcet_ca_mbma.R`
+    (Wang 2025 Supplementary Method 5 calcium model, `TVEM = THETA(1) + (VitaminD
+    - 66) * THETA(3)`; Table 1 `theta (VD) on Emax`).'
+  from: bullet
+example_models: Wang_2025_cinacalcet_ca_mbma.R
+notes: 'Reference: continuous arm proportion (0-100%); a model centers it at its own
+  cohort median (66% in the founding model). Member of both the `CONMED_<INN>` comedication
+  family and the MBMA `_PCT` arm-level-proportion family (siblings `IGA_MOD_PCT`,
+  `RACE_ASIAN_PCT`, `PS_ECOG_0_PCT`, `TUMTP_SQUAM_PCT`, `DIS_CHD_PERCENT`); spelled
+  out (`VITAMIN_D`, not `VITD`) per the standing new-covariate rule and the register''s
+  existing spelled-out `VITAMIN_B12`. Distinct in both analyte class and shape from
+  `CONMED_COLECALCIFEROL`: that is a per-subject BINARY indicator specific to nutritional
+  colecalciferol (vitamin D3), whereas this is a continuous arm proportion pooling
+  the active VDRA compounds used in CKD-mineral-bone-disorder management. The percent
+  scale (0-100) is carried in the column and converted inline where a model needs
+  a fraction, matching the `_PCT` family convention. Name ratified by the maintainers
+  with the Wang 2025 extraction.'
+gloss: canonical for the study-arm proportion of patients using vitamin D compounds
+section: Concomitant / prior medication

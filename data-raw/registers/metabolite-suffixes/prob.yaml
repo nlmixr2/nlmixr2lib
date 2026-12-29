@@ -1,0 +1,23 @@
+names:
+- prob
+role: Probenecid (organic-anion transport inhibitor) perpetrator drug suffix, used
+  when a model carries probenecid's own one-compartment first-order-absorption PK
+  as coupled states in order to drive a concentration-dependent OAT1/OAT3 inhibition
+  term on a co-modelled substrate or endogenous biomarker.
+source_aliases:
+- alias: PROB
+  note: '`PROB` -- the near-universal paper symbol, used in `Ujihira_2025_glycochenodeoxycholicAcidSulfate.R`
+    (Table 2, Figure 2).'
+  from: bullet
+example_models:
+- Ujihira_2025_glycochenodeoxycholicAcidSulfate.R
+- Ahmad_2021_pyridoxicAcid.R
+- Ahmad_2021_homovanillicAcid.R
+notes: Distinct from the covariate canonicals `CONMED_PROBENECID` (binary co-administration
+  indicator) and `CP_PRB_MGL` (probenecid plasma concentration supplied directly as
+  a time-varying column). Use `prob` only when the probenecid PK is carried as ODE
+  states inside the model file; when the concentration is supplied externally, use
+  `CP_PRB_MGL` and register no compartment. Probenecid MW = 285.34 g/mol, so a 500
+  mg oral dose is 1752 umol.
+gloss: canonical probenecid perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes

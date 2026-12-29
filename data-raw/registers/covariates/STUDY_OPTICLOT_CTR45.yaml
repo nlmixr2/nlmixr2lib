@@ -1,0 +1,18 @@
+names:
+- STUDY_OPTICLOT_CTR45
+type: binary
+scope: specific
+units: (binary)
+description: 1 = FVIII sample from one of the two Dutch hemophilia treatment centres
+  numbered 4 and 5 in the OPTI-CLOT perioperative dataset (Hazendonk 2016 / Preijers
+  2021); 0 = otherwise. Time-fixed per subject.
+reference_category: 0 (Netherlands centres 1, 2, 3 when `STUDY_GOSH` is also 0).
+example_models: Preijers_2021_factor_viii.R
+notes: Member of the auto-approved `STUDY_<id>` family, used like `STUDY_FU2022_AZ`
+  to mark a recruiting site rather than a trial. Acts on residual error only; it does
+  not change the typical-value prediction. Mutually exclusive with `STUDY_GOSH`. The
+  Hazendonk 2016 model (`Hazendonk_2016_factor_viii.R`) estimated the same centre
+  split but ships only the centre 1-3 residual error, so it does not use this column.
+gloss: canonical for Preijers 2021 perioperative FVIII Netherlands centre 4-5 residual-error
+  stratum indicator
+section: Formulation / assay / study

@@ -1,0 +1,23 @@
+names:
+- RBC
+type: continuous
+scope: general
+units: 10^12 cells/L
+description: 'Red blood cell (erythrocyte) count (baseline or time-varying). Units:
+  clinical reporting convention; equivalent to 10^6 cells/uL. Document per-model via
+  `covariateData[[RBC]]$units`.'
+example_models:
+- Zhang_2012_bivalirudin.R
+- Jiang_2023_imatinib.R
+- Sun_2024_tacrolimus.R
+notes: 'Reference: used with linear-deviation `(RBC - ref)` or power scaling `(RBC
+  / ref)^exponent`. Reference values observed: 4.40 x 10^12/L (Zhang 2012 healthy
+  Chinese adult cohort median across the four dosing groups in Table 1); 3.7 x 10^12/L
+  (Jiang 2023 postoperative Chinese GIST cohort central value, Table 1). Universal
+  CBC component, distinct from `HGB` (hemoglobin mass concentration), `HCT` (hematocrit
+  volume fraction), and `WBC` (white blood cell count). Document time-varying-vs-baseline-only
+  status in `covariateData[[RBC]]$notes`. RBC and HCT correlate via mean corpuscular
+  volume (HCT ~ RBC * MCV / 10); models that retain both should record the dependency
+  in `notes`.'
+gloss: canonical for red blood cell (erythrocyte) count
+section: Hematology

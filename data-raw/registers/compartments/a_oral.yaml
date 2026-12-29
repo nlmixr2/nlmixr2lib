@@ -1,0 +1,14 @@
+names:
+- a_oral
+role: Cumulative amount of chemical ingested, integrating the oral intake rate (`d/dt(a_oral)
+  <- r_oral`). Process accumulator for the oral route; distinct from `depot` / `a_gut`,
+  which hold the amount still awaiting absorption, whereas this state only ever increases
+  and is never drained.
+source_aliases:
+- alias: AORAL
+  note: '`AORAL` -- Boone 2025 (Berkeley Madonna listing, `AORAL'' = Roral;amount
+    ingested-mg`).'
+  from: bullet
+example_models: Boone_2025_vinylchloride_pbpk.R
+gloss: canonical PBPK cumulative-ingestion integrator
+section: PBPK organ-amount compartments (a_<organ> namespace)

@@ -93,7 +93,7 @@ Model Code).
 | `probdeg` (degradation probability, no FcRn) | 0.95, fixed | Madonna `Prob_deg`; Table 1 prints 98% (see Errata) |
 | `fr` (apical fraction of pinocytosis) | 0.715, fixed | Methods |
 | `frecycle` (free-FcRn recycle fraction) | 0.99, fixed | Methods |
-| `sigis` (lymph reflection coefficient) | 0.2, fixed | Madonna `sigma_IS` |
+| `sigma_l` (lymph reflection coefficient) | 0.2, fixed | Madonna `sigma_IS` |
 | `e6apct` (sorting-endosome volume fraction) | 0.33, fixed | Madonna `E6a_Vol_Pct` |
 | `tauvm`, `tauism` (membrane residence times) | 1/60 h, fixed | Madonna `tau_VM`, `tau_ISM` |
 | `cigg0` (endogenous IgG, clamped) | 66.67 uM, fixed | Madonna `EDG_mg_ml` = 10 mg/mL at MW 150000 |

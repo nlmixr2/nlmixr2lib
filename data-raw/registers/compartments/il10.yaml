@@ -1,0 +1,23 @@
+names:
+- il10
+role: 'Interleukin-10 turnover state (pg/mL) with endogenous zero-order production
+  and first-order elimination. IL-10 is the anti-inflammatory counter-regulator of
+  the CRS mediator panel: in the founding example it both accumulates in response
+  to CAR T-cell activity and feeds back to inhibit IFN-gamma secretion through a decreasing
+  Hill function.'
+source_aliases:
+- alias: IL10
+  note: '`IL10`, `IL-10` -- prose, table and figure-axis notation.'
+  from: bullet
+example_models:
+- Hardiansyah_2019_CART_upn1_qsp.R
+- Hardiansyah_2019_CART_upn3_qsp.R
+notes: A well-formed member of the inflammatory-mediator family alongside `tnf` /
+  `il6` / `inos` / `no` / `ifna` / `ifng`, following the same lowercase analyte-named-state
+  convention. Distinct from the generic `cytokine_bonemarrow` / `cytokine_transit1..5`
+  / `cytokine_central` release-and-delay chain, which models an UNNAMED cytokine.
+  Distinct namespace from any future `IL10` covariate column, exactly as `il6` is
+  from `IL6`. The residual-error name would be the standard non-parent-output form
+  `addSd_il10` / `propSd_il10`.
+gloss: canonical IL-10 indirect-response state
+section: Inflammatory-mediator PD states

@@ -1,0 +1,28 @@
+names:
+- LVEDV_BL
+type: continuous
+scope: general
+units: mL
+description: Pre-dose left ventricular end-diastolic volume (echocardiographic), used
+  as the initial condition and steady-state anchor of an LVEDV (preload) turnover
+  state in cardiovascular-systems models.
+source_aliases:
+- alias: LVEDVbase
+  note: '`LVEDVbase` -- regressor name in the Sang 2021 deposited Mlxtran code.'
+  from: bullet
+- alias: LVEDV0
+  note: '`LVEDV0` -- Sang 2021 Table 1 / Table S5 row name.'
+  from: bullet
+example_models:
+- Sang_2021_doxorubicin_rat_qsp.R
+- Sang_2021_doxorubicin_human_qsp.R
+notes: 'Reference: enters as the initial condition of the `edv` state and in its steady-state
+  production rate. Reference values observed: 0.385 mL (typical rat, Sang 2021 Table
+  S5 from Snelder 2014); 113 mL (cardiovascular-healthy human) and 141 mL (LVEDV-enlarged
+  human) in Sang 2021 Table 1. General scope. Member of the `_BL` haemodynamic anchor
+  set (`MEAN_ARTERIAL_PRESSURE_BL`, `HR_BL`, `SBP_BL`, `DBP_BL`). Units are mL even
+  for rodents (a rat LVEDV is about 0.3 mL); convert microlitre echocardiography values
+  (Sang 2021 Table S2 reports uL) by dividing by 1000. Distinct from the `edv` model
+  state, which is the predicted time course.'
+gloss: canonical for left ventricular end-diastolic volume at treatment baseline
+section: Vital signs

@@ -1,0 +1,24 @@
+names:
+- CONMED_ARB
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving an angiotensin II receptor blocker (ARB; e.g.
+  losartan, valsartan, telmisartan, irbesartan) at the record, 0 = no ARB. Pooled
+  drug-class indicator; the agents are rarely recorded individually. Record in each
+  model's `covariateData[[CONMED_ARB]]$notes` whether the flag is baseline-only or
+  time-varying.
+reference_category: 0 (no ARB).
+source_aliases:
+- alias: ARBs
+  note: '`ARBs` -- Aziz 2025 Tables 4-6.'
+  from: bullet
+example_models: Aziz_2025_T2DM_egfr.R
+notes: Per-class sibling of `CONMED_ACEI`, registered as the `CONMED_RAS_INHIBITOR`
+  Notes anticipate for a paper that estimates ACE-inhibitor and ARB effects separately
+  (Aziz 2025 screened ACEi and ARBs as separate covariates and retained only ARBs).
+  Keep ACE inhibitors out of this flag, and do not use `CONMED_ARB` and the pooled
+  `CONMED_RAS_INHIBITOR` on the same parameter in one model. Distinct from `TRT_RAS_BLOCKER`,
+  which marks a study arm whose studied treatment is a RAS blocker.
+gloss: canonical for concomitant angiotensin II receptor blocker indicator
+section: Formulation / assay / study

@@ -1,0 +1,29 @@
+names:
+- CPK
+type: continuous
+scope: general
+units: U/L
+description: 'Serum creatine phosphokinase (also called creatine kinase, CK) activity
+  (baseline or time-varying). Skeletal-muscle / cardiac-muscle injury and turnover
+  marker; in macrophage-targeted PK/PD analyses (axatilimab, anti-CSF-1R) it is interpreted
+  as a Kupffer-cell / tissue-macrophage clearance surrogate because Kupffer cells
+  participate in the elimination of circulating muscle-derived enzymes. Units: SI;
+  canonical as of 2026-06-19; IU/L is used interchangeably. Document per-model via
+  `covariateData[[CPK]]$units`.'
+source_aliases:
+- alias: BLCPK
+  note: '`BLCPK` (baseline CPK) -- informal usage in Yang 2024.'
+  from: bullet
+example_models:
+- Yang_2024_axatilimab.R
+- Yang_2025_axatilimab_cpk_increase.R
+notes: 'Reference: used with power scaling `(CPK / ref)^exponent`. Reference values
+  observed: 63 U/L (Yang 2024 axatilimab; pooled-cohort median). Muscle-origin enzyme
+  distinct from `AST` / `ALT` (hepatic) and `LDH` (general tissue turnover). Yang
+  2024 uses CPK alongside `AST` and `LDH` as tracked safety biomarkers. Per-model
+  `covariateData[[CPK]]$notes` should document baseline-vs-time-varying status and
+  the clinical interpretation in the source population (skeletal-muscle injury, macrophage-clearance
+  surrogate, or both). Distinct from any model state variable representing CPK time-course
+  dynamics -- covariate column is the pre-dose laboratory observation.'
+gloss: canonical for serum creatine phosphokinase / creatine kinase
+section: Renal-replacement-therapy (RRT) family -- section-header policy

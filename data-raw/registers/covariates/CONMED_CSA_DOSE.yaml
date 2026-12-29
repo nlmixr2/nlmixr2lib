@@ -1,0 +1,42 @@
+names:
+- CONMED_CSA_DOSE
+type: continuous
+scope: specific
+units: mg/day
+description: 'Total daily dose of concomitant ciclosporin (cyclosporine A) at the
+  current observation time. The continuous-dose companion to the binary `CONMED_CSA`:
+  use `CONMED_CSA` when the source paper models cyclosporine cotreatment as a yes/no
+  contrast (typically against a tacrolimus comparator arm) and `CONMED_CSA_DOSE` when
+  it models a graded dose-response. In mycophenolic acid (MPA) popPK, ciclosporin
+  inhibits the MRP2 (ABCC2) biliary efflux transporter, reducing biliary excretion
+  of MPAG into the gut lumen and therefore suppressing enterohepatic recirculation
+  of MPA; a higher ciclosporin dose consequently raises apparent MPA clearance.'
+source_aliases:
+- alias: CIC
+  note: '`CIC` -- Maizaud 2025 S1 File mrgsolve `[PARAM] @annotated @covariates` column
+    name for the van Hest 2005 model ("Ciclosporine daily dose (mg)").'
+  from: bullet
+- alias: CSA_DOSE
+  note: '`CSA_DOSE` / `CYA_DOSE` -- common NONMEM column-name forms.'
+  from: bullet
+example_models:
+- vanHest_2005_mycophenolic_acid.R
+- Checchio_2017_psoriasis_pasi_landmark_mbma.R
+notes: 'Reference: enters as a centered power term `(CONMED_CSA_DOSE / ref)^exponent`.
+  Reference value observed: 450 mg/day (van Hest 2005 as transcribed in the Maizaud
+  2025 S1 File `[MAIN]` block, `pow(CIC/450, 0.31)`; the mrgsolve simulation default
+  for the column is 300 mg/day). **0 is not a usable value in the power form** --
+  unlike `CONMED_NAL_DOSE` / `CONMED_BUP_DOSE`, whose Emax form vanishes at 0, a centered
+  power term is singular at zero. A model needing to represent ciclosporin-free subjects
+  must pair this column with the binary `CONMED_CSA` and gate the term. Well-formed
+  member of the `CONMED_<drug>_DOSE` daily-dose family (siblings `CONMED_NAL_DOSE`,
+  `CONMED_BUP_DOSE`, `CONMED_ATV_DOSE`, `CONMED_ATORVASTATIN_DOSE`); per that family''s
+  Notes, the `CONMED_<drug>_DOSE` shape replaces the earlier `DOSE_<drug>` / `DOSE_<drug>_<unit>`
+  names. Specific scope because the exponent is tied to the van Hest 2005 MPA analysis;
+  promote to general if a second paper ratifies a graded ciclosporin-dose effect in
+  an independent programme. Distinct from `CONMED_CSA`, the binary cotreatment indicator,
+  which remains the right canonical for cyclosporine-vs-tacrolimus contrasts such
+  as `deWinter_2009_mycophenolic_acid.R`.'
+gloss: canonical for total daily dose of co-administered ciclosporin (cyclosporine
+  A)
+section: Concomitant / prior medication

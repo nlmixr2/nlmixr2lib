@@ -1,0 +1,31 @@
+names:
+- CYP3A4
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Continuous individual-level CYP3A4 (or combined CYP3A4 + CYP3A5) metabolic-activity
+  score. Same intent and documentation policy as `CYP2D6` above. Some sources measure
+  CYP3A4 alone via probe substrate; others (Ter Heine 2014) report a combined CYP3A4/5
+  activity because the chosen probe (dextromethorphan N-demethylation) cannot distinguish
+  CYP3A4 from CYP3A5. The per-model `notes` field documents whether the value is CYP3A4-only
+  or the CYP3A4 + CYP3A5 combined score. Units: Paper-specific -- document per-model
+  (e.g., `ng/L` in Ter Heine 2014 where the value is the dextromethorphan-probe model-based
+  individual CYP3A4/5 clearance).'
+source_aliases:
+- alias: CYP3A4
+  note: '`CYP3A4` -- used directly in `TerHeine_2014_tamoxifen.R` (the column carries
+    combined CYP3A4 + CYP3A5 activity per the source paper).'
+  from: bullet
+example_models:
+- TerHeine_2014_tamoxifen.R
+- Dahmane_2013_tamoxifen.R
+notes: 'Reference: (continuous). Models center on a population median (e.g., 44.7
+  ng/L in Ter Heine 2014); document the reference value per-model. TODO -- register
+  the rest of the canonical drug-metabolizing-CYP set prospectively (`CYP1A2`, `CYP2A6`,
+  `CYP2B6`, `CYP2C8`, `CYP2C9`, `CYP2C19`, `CYP2E1`, `CYP3A5`) using the same continuous-individual-activity-score
+  pattern, so future popPK models that report CYP-probe-derived covariates can drop
+  straight into the existing convention rather than re-deliberating the encoding each
+  time. Coordinate with the consolidation TODO on `CYP2D6` so categorical-vs-continuous
+  encoding is handled uniformly across all CYPs.'
+gloss: canonical for CYP3A4 / CYP3A4-and-CYP3A5 individual metabolic-activity score
+section: Concomitant / prior medication

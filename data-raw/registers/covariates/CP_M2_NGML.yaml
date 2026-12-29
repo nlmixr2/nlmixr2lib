@@ -1,0 +1,31 @@
+names:
+- CP_M2_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of M2 (LSN3106726), one
+  of the three pharmacologically active abemaciclib metabolites, supplied directly
+  as a time-varying covariate column. Used alongside `CP_ABE_NGML`, `CP_M18_NGML`
+  and `CP_M20_NGML` in QSP target-engagement models where parent and metabolites compete
+  for a shared CDK4 pool and a shared CDK6 pool. The free driving concentration is
+  `CP_M2_NGML * fu_m2` in-model.
+source_aliases:
+- alias: M2
+  note: '`M2` (Zhang 2025 Table 1 column header and throughout the Methods) -- used
+    in `Zhang_2025_abemaciclib_qsp.R`.'
+  from: bullet
+example_models: Zhang_2025_abemaciclib_qsp.R
+notes: 'Reference: enters the same association limb as `CP_ABE_NGML`, with M2''s own
+  Kd (1.2 nM for CDK4, 1.3 nM for CDK6), fraction unbound (0.093) and CSF-to-plasma
+  ratio (0.14). Set to 0 to study the parent alone. Reference value observed: Zhang
+  2025 Introduction (citing the FDA multidiscipline review, ref 14) reports M2 as
+  contributing 13% of the total plasma mass in vivo. Specific scope; plasma matrix
+  only (see `CP_ABE_NGML`). M2 is the metabolite with the highest fraction unbound
+  (0.093, roughly 2.4x the parent''s 0.039) but the lowest CSF-to-plasma ratio (0.14),
+  so it contributes proportionally much more to plasma occupancy than to CSF occupancy.
+  Named for the metabolite code the source paper uses rather than an INN because abemaciclib''s
+  active metabolites are identified only by the M-numbering in both the paper and
+  the FDA review.'
+gloss: canonical for instantaneous abemaciclib metabolite M2 plasma concentration
+  as a time-varying target-engagement driver
+section: Drug exposure metrics

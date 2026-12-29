@@ -65,10 +65,10 @@ collects them in one place for review.
 
 | Equation / parameter | Value (as encoded) | Source location |
 |----------------------|--------------------|-----------------|
-| `theta_wk4_SRI`      | `logit(0.170)` = -1.587 | Goteti 2024 Table 3 (probability-scale 0.170) |
-| `delta_wk24_SRI`     | `logit(0.469) - logit(0.170)` = +1.463 | Table 3 (probability-scale wk-24 value 0.469 for `theta_wk4 + delta_wk24`) |
-| `theta_wk4_BICLA`    | `logit(0.247)` = -1.115 | Table 3 (probability-scale 0.247) |
-| `delta_wk24_BICLA`   | `logit(0.412) - logit(0.247)` = +0.760 | Table 3 (probability-scale wk-24 value 0.412 for `theta_wk4 + delta_wk24`) |
+| `theta_wk4_sri`      | `logit(0.170)` = -1.587 | Goteti 2024 Table 3 (probability-scale 0.170) |
+| `delta_wk24_sri`     | `logit(0.469) - logit(0.170)` = +1.463 | Table 3 (probability-scale wk-24 value 0.469 for `theta_wk4 + delta_wk24`) |
+| `theta_wk4_bicla`    | `logit(0.247)` = -1.115 | Table 3 (probability-scale 0.247) |
+| `delta_wk24_bicla`   | `logit(0.412) - logit(0.247)` = +0.760 | Table 3 (probability-scale wk-24 value 0.412 for `theta_wk4 + delta_wk24`) |
 | `lthalf` (t_1/2)     | log(4.51) = 1.506  | Table 3 (t_1/2 = 4.51 wk) |
 | `c_SRI5`             | 0.586              | Table 3 c_2,SRI |
 | `c_SRI6`             | 0.693              | Table 3 c_3,SRI |

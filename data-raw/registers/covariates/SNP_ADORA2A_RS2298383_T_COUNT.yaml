@@ -1,0 +1,26 @@
+names:
+- SNP_ADORA2A_RS2298383_T_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level count of *ADORA2A* rs2298383 variant alleles
+  on the C>T orientation: 0 = CC wild-type homozygote, 1 = CT heterozygote, 2 = TT
+  variant homozygote. Time-invariant (germline genotype). *ADORA2A* encodes the adenosine
+  A2A receptor; rs2298383 lies in a putative promoter region and has been associated
+  with transcriptional regulation, with higher mRNA levels reported in CC-genotype
+  carriers. Methotrexate''s anti-inflammatory and neurotoxic effects are partly adenosine-mediated,
+  which is the mechanistic rationale for screening this receptor variant against methotrexate
+  disposition. Units: 0/1/2 alleles per subject.'
+example_models: Wei_2025_methotrexate_genotype.R
+notes: 'Reference: (continuous). A count of 0 (CC wild-type homozygote) is the natural
+  reference. Auto-approved member of the `SNP_<GENE>_RS<rsid>_<allele>_COUNT` family.
+  Direction of effect in the founding paper: the T (variant) allele is associated
+  with REDUCED methotrexate clearance (Wei 2025 Discussion: "the C allele was associated
+  with increased MTX clearance"). This is a pharmacodynamic-receptor gene rather than
+  a transporter or metabolising-enzyme gene, so a clearance association is not mechanistically
+  obvious; the founding paper retains it only as one third of a composite score whose
+  whole effect is a 9% clearance reduction, and explicitly concedes the effect "may
+  have limited clinical significance". Do not reuse this column as a standalone clearance
+  covariate without re-establishing the association in the new source.'
+gloss: canonical for ADORA2A rs2298383 variant T-allele count
+section: Pharmacogenomic SNPs

@@ -59,7 +59,7 @@ The table below collects the entries in one place.
 | `lcl` (CL/F day 1 at FFM 42 kg) | 3.35 L/h | Table 2 row 'CL/F day 1 (liter/h)' = 3.35 (95% CI 3.11-3.56) |
 | `lvc` (V/F at FFM 42 kg) | 43.2 L | Table 2 row 'V/F (liter)' = 43.2 (95% CI 41.5-44.7) |
 | `lmtt` (mean transit time) | 0.542 h | Table 2 row 'MTT (h)' = 0.542 (95% CI 0.47-0.61) |
-| `lnn` (number of transit compartments) | 28 | Table 2 row 'NN' = 28 (95% CI 7-52) |
+| `lntr` (number of transit compartments) | 28 | Table 2 row 'NN' = 28 (95% CI 7-52) |
 | `lfdepot` (bioavailability anchor) | 1 (fixed) | Table 2 row 'F' = 1 fixed |
 | `dcl_day29` (fractional CL/F increase at day 29) | 14.3% | Table 2 row 'dCL/F day 29 (%)' = 14.3 (95% CI 6.0-25.8) |
 | `e_ffm_cl` (FFM allometric exponent on CL/F) | 0.75 (fixed) | Methods 'Model development' paragraph 4; Table 2 footnote b |

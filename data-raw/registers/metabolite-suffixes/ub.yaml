@@ -1,0 +1,17 @@
+names:
+- ub
+role: Unconjugated (indirect) bilirubin, the haem-breakdown product taken up by the
+  hepatocyte and glucuronidated there to conjugated bilirubin (`cb`). Gives `central_ub`
+  (plasma) and `liver_ub` (hepatocyte) pools, the `lkm_ub` OATP Michaelis constant
+  and the `Cc_ub` plasma output.
+source_aliases:
+- alias: UB
+  note: '`UB`, `UBp`, `UBc` -- Levitt 2023 throughout (plasma and cell unconjugated
+    bilirubin).'
+  from: bullet
+example_models: Levitt_2023_bilirubin.R
+notes: 'Paired with `cb`. Two-letter token chosen to match the paper''s own abbreviations,
+  in the style of `sa` / `gx` / `h4`. Bilirubin is endogenous, so neither species
+  is a "parent": both carry a suffix and the model has no bare `central` / `Cc`.'
+gloss: canonical unconjugated-bilirubin suffix
+section: Metabolite / sibling-drug / payload suffixes

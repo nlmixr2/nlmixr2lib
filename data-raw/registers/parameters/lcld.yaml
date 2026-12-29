@@ -1,0 +1,16 @@
+names:
+- lcld
+- lsr
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lcld: log-transformed linear non-target-mediated clearance arm.
+  lsr: log-transformed scaling factor linking receptor concentration to absolute neutrophil
+    count.
+example_models:
+- Harrold_2020_filgrastim.R
+- Lee_2023_tripegfilgrastim.R
+- Melhem_2018_g_csf.R
+gloss: canonical parameters shared by the Harrold 2020 and Lee 2023 and Melhem 2018
+  models
+section: Parameters shared within one model lineage

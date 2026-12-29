@@ -1,0 +1,500 @@
+---
+title: "Enfortumab vedotin ADC and time-varying unconjugated MMAE population PK (Chudasama 2026, CPT)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enfortumab vedotin ADC and time-varying unconjugated MMAE population PK (Chudasama 2026, CPT)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Chudasama VL, Kastrissios H, Kadry H, Zhang D, Hamed S, Poondru S,
+  Bhattacharya S, Wada R, Garg A, Chia YL. Exposure-Response Analysis of
+  Enfortumab Vedotin Plus Pembrolizumab as First-Line Therapy for Locally
+  Advanced or Metastatic Urothelial Cancer. *Clin Pharmacol Ther* 2026.
+* Article: <https://doi.org/10.1002/cpt.70466> (open access, PMC13558467)
+* Upstream ADC model: Zuo P, et al. *Clin Pharmacol Ther* 2024;116(5):1278-1288,
+  <https://doi.org/10.1002/cpt.3383>
+
+Chudasama 2026 is an exposure-response analysis. Its exposures come from two
+population PK models summarised in Supplementary Table S1:
+
+* the **conjugated antibody-drug conjugate (ADC)**: the three-compartment model
+  of Zuo 2024, used unchanged and externally validated on the EV-103 and EV-302
+  data;
+* **unconjugated MMAE** (the released payload): a two-compartment model
+  re-estimated on EV-103 / EV-302 because the earlier MMAE model of Zuo 2024
+  could not describe a formation rate that declined over time despite
+  continued dosing. Table S1 adds an empirical time function
+  `EMPIR(t) = TMAX * t / (TC50 + t)` to the MMAE formation rate and reselects
+  the covariates. Table S1 credits the MMAE estimates to "Zhang et al, 2026"
+  (unpublished data).
+
+The packaged model `Chudasama_2026_enfortumab_mmae` joins the two: the ADC layer
+from Zuo 2024 Table 1, the MMAE formation link from Zuo 2024 Supplementary
+Figure S1, and the revised MMAE parameters from Chudasama 2026 Table S1.
+
+**Not the same paper as `Chudasama_2026_enfortumab`.** That model is from a
+different 2026 paper by the same first author (Chudasama VL, et al. *J Clin
+Pharmacol* 2026, doi:10.1002/jcph.70241): a tumour growth inhibition model of
+enfortumab vedotin monotherapy driven by the Zuo 2024 ADC concentration, with
+no MMAE layer. The model on this page has no tumour model, and its MMAE layer
+is new.
+
+The exposure-response layers of Chudasama 2026 (logistic regressions of
+response and adverse events on Cavg quartiles, Cox models of PFS and OS) are
+reported only as p-values, odds ratios and hazard ratios without intercepts or
+baseline hazards (Figures 2-5, Table S7), so they cannot be packaged as
+simulation models.
+
+```{r model}
+mod <- readModelDb("Chudasama_2026_enfortumab_mmae")
+ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+The exposure-response population was 553 adults with locally advanced or
+metastatic urothelial cancer treated first-line with enfortumab vedotin plus
+pembrolizumab: 121 from the phase 1b/2 study EV-103 (NCT03288545; dose
+escalation cohort, cohort A and cohort K) and 432 from the phase 3 study
+EV-302 (NCT04223856; arm A). Enfortumab vedotin was given at 1.25 mg/kg IV on
+days 1 and 8 of a 21-day cycle with pembrolizumab 200 mg on day 1. Median age
+69 years (37-91), 23.1% female, 73.6% White; median weight 75.9 kg
+(30.4-172), albumin 40 g/L, hemoglobin 122 g/L, baseline tumour size 51.2 mm;
+ECOG PS 0 / 1 / 2 in 48% / 46% / 6%; renal function normal / mild / moderate /
+severe in 11% / 39% / 46% / 3% (Chudasama 2026 Table 1). The ADC model was
+developed by Zuo 2024 in 748 patients from five monotherapy studies.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| ADC structure (3 compartments, linear elimination) | -- | Zuo 2024 Results; Supplementary Figure S1; Chudasama 2026 Table S1 (EV ADC row) |
+| `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | 0.110 L/h, 3.63 L, 0.00446 L/h, 5.79 L, 0.0397 L/h, 3.42 L | Zuo 2024 Table 1, final model |
+| ADC covariate effects (`e_wt_cl` ... `e_sexf_vp2`) | see model file | Zuo 2024 Table 1, final model |
+| ADC covariate references (75 kg, 68 y, 39 g/L, 112 g/L, 65 mm) | -- | Zuo 2024 Figure 2 legend |
+| `etalcl`, `etalvc`, `etalvp2` | 20.3, 21.3, 37.4 CV% | Zuo 2024 Table 1 (omega^2 = log(1 + CV^2)) |
+| `propSd`, `addSd` | 0.204, 0.0459 ug/mL | Zuo 2024 Table 1 |
+| MMAE input `DAR(t) * CLA / V1 * ADC` | -- | Zuo 2024 Supplementary Figure S1 |
+| `DAR(t) = DAR0 * exp(-BETA * TAD)` | -- | Zuo 2024 Supplementary Figure S1 |
+| `mdar` | 3.8 (fixed) | Chudasama 2026 Table S1 |
+| `lkdar` (BETA) | 0.000432 1/h | Chudasama 2026 Table S1 |
+| `EMPIR(t) = TMAX * t / (TC50 + t)` on the formation rate | -- | Chudasama 2026 Table S1 |
+| `form_time_max` (TMAX), `lform_t50` (TC50) | -0.6, log(309 h) | Chudasama 2026 Table S1 |
+| `lcl_mmae`, `lvc_mmae`, `lq_mmae`, `lvp_mmae` | 2.24 L/h, 96.9 L, 6.78 L/h, 44.1 L | Chudasama 2026 Table S1 |
+| `e_wt_cl_mmae`, `e_crcl_cl_mmae`, `e_alb_cl_mmae`, `e_ecog_cl_mmae` | 0.369, 0.228, 1.16, -0.143 | Chudasama 2026 Table S1 |
+| `e_alb_vc_mmae`, `e_wt_vc_mmae` | 0.861, 1 (fixed) | Chudasama 2026 Table S1 |
+| `etalcl_mmae`, `etalvc_mmae`, `etaform_time_max` | 0.205, 0.572, 0.442 | Chudasama 2026 Table S1 (omega^2) |
+| `propSd_mmae`, `addSd_mmae` | 0.313, 0.00907 ng/mL | Chudasama 2026 Table S1 (read as SDs; see Assumptions) |
+| `mw`, `mw_mmae` | 146664.1, 717.98 Da | Choules 2024 Tables 1 and 2 (not printed in either paper) |
+
+# Structural checks
+
+## Closed form with the time-varying terms switched off
+
+With BETA effectively zero and TMAX zero, the five-state system is linear and a
+single bolus has a closed-form solution through the matrix exponential. Both
+sides use the same parameter values, so the difference is pure numerical error.
+
+```{r closed-form}
+typ <- rxode2::zeroRe(mod)
+ref_covs <- data.frame(
+  WT = 75, AGE = 68, SEXF = 0L, ALB = 40, HGB = 112, TUMSZ = 65, CRCL = 60,
+  ECOG_GE1 = 0L, FORM_ENFORTUMAB_PROCESSA = 0L, ASSAY_LAB_INTERTEK = 0L
+)
+th <- as.list(typ$theta)
+# Covariate multipliers of the reference patient above.
+alb_adc <- (40 / 39)^th$e_alb_cl
+p <- list(
+  cl = exp(th$lcl) * alb_adc, vc = exp(th$lvc), q = exp(th$lq), vp = exp(th$lvp),
+  q2 = exp(th$lq2), vp2 = exp(th$lvp2),
+  clm = exp(th$lcl_mmae), vm = exp(th$lvc_mmae), qm = exp(th$lq_mmae), vmp = exp(th$lvp_mmae),
+  dar = th$mdar, mwr = th$mw_mmae / th$mw
+)
+kel <- p$cl / p$vc
+K <- matrix(0, 5, 5)
+K[1, ] <- c(-(kel + p$q / p$vc + p$q2 / p$vc), p$q / p$vp, p$q2 / p$vp2, 0, 0)
+K[2, ] <- c(p$q / p$vc, -p$q / p$vp, 0, 0, 0)
+K[3, ] <- c(p$q2 / p$vc, 0, -p$q2 / p$vp2, 0, 0)
+K[4, ] <- c(p$dar * kel * p$mwr, 0, 0, -(p$clm + p$qm) / p$vm, p$qm / p$vmp)
+K[5, ] <- c(0, 0, 0, p$qm / p$vm, -p$qm / p$vmp)
+eg <- eigen(K)
+expm_t <- function(t) Re(eg$vectors %*% diag(exp(eg$values * t)) %*% solve(eg$vectors))
+tt <- c(1, 6, 24, 72, 168, 336, 504)
+cf <- t(sapply(tt, function(t) expm_t(t) %*% c(100, 0, 0, 0, 0)))
+ref_cf <- data.frame(time = tt, Cc = cf[, 1] / p$vc, Cc_mmae = 1000 * cf[, 4] / p$vm)
+
+ev_bolus <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = 100, evid = 1L, cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1L, time = tt, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |> cbind(ref_covs)
+sol_cf <- rxode2::rxSolve(typ,
+  events = ev_bolus, params = c(lkdar = log(1e-12), form_time_max = 0),
+  returnType = "data.frame", atol = 1e-12, rtol = 1e-10
+) |>
+  distinct(time, .keep_all = TRUE) |>
+  filter(time %in% tt)
+cmp_cf <- data.frame(
+  time = tt,
+  adc_rel_err = sol_cf$Cc / ref_cf$Cc - 1,
+  mmae_rel_err = sol_cf$Cc_mmae / ref_cf$Cc_mmae - 1
+)
+knitr::kable(cmp_cf, digits = 8)
+stopifnot(max(abs(cmp_cf$adc_rel_err)) < 1e-5, max(abs(cmp_cf$mmae_rel_err)) < 1e-5)
+```
+
+## Drug-to-antibody ratio and formation decline
+
+The DAR resets at each dose and declines as `3.8 * exp(-0.000432 * TAD)`; the
+formation multiplier is `exp(-0.6 * t / (309 + t))` with `t` the time since the
+first dose, for a typical patient on days 1 and 8 of a 21-day cycle.
+
+```{r dar-empir}
+make_events <- function(cov, n_cycles = 1L, obs_step = 2) {
+  dose_t <- as.vector(outer(c(0, 168), 504 * (seq_len(n_cycles) - 1), "+"))
+  doses <- tidyr::crossing(cov, time = dose_t) |>
+    mutate(
+      amt = 1.25 * WT, rate = amt / 0.5, evid = 1L, cmt = "central",
+      dvid = NA_integer_
+    )
+  obs <- tidyr::crossing(cov, time = seq(0, 504 * n_cycles, by = obs_step)) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+ev_typ <- make_events(mutate(ref_covs, id = 1L), n_cycles = 8L)
+sim_typ <- rxode2::rxSolve(typ, events = ev_typ, returnType = "data.frame") |>
+  distinct(time, .keep_all = TRUE)
+
+chk <- sim_typ |>
+  filter(time %in% c(166, 170, 502, 506, 2000)) |>
+  select(time, dar, empir)
+chk$dar_expected <- 3.8 * exp(-0.000432 * (chk$time %% 504 - ifelse(chk$time %% 504 >= 168, 168, 0)))
+chk$empir_expected <- -0.6 * chk$time / (309 + chk$time)
+knitr::kable(chk, digits = 6)
+stopifnot(
+  max(abs(chk$dar / chk$dar_expected - 1)) < 1e-8,
+  max(abs(chk$empir - chk$empir_expected)) < 1e-10
+)
+```
+
+## Unconjugated MMAE declines across cycles despite continued dosing
+
+Chudasama 2026 reports that unconjugated MMAE "declined over time despite
+continued dosing and was evident at Cycle 2". For the typical patient, the
+per-cycle average concentrations below show the ADC close to its first-cycle
+value while MMAE falls cycle by cycle towards `exp(-0.6)` = 0.55 of the
+no-decline level.
+
+```{r cycle-cavg}
+cyc <- sim_typ |>
+  mutate(cycle = pmin(floor(time / 504) + 1, 8)) |>
+  group_by(cycle) |>
+  summarise(
+    adc_cavg = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / (max(time) - min(time)),
+    mmae_cavg = sum(diff(time) * (head(Cc_mmae, -1) + tail(Cc_mmae, -1)) / 2) / (max(time) - min(time)),
+    .groups = "drop"
+  ) |>
+  mutate(adc_ratio_c1 = adc_cavg / adc_cavg[1], mmae_ratio_c1 = mmae_cavg / mmae_cavg[1])
+cyc |>
+  rename(
+    Cycle = cycle, "ADC Cavg (ug/mL)" = adc_cavg, "MMAE Cavg (ng/mL)" = mmae_cavg,
+    "ADC / cycle 1" = adc_ratio_c1, "MMAE / cycle 1" = mmae_ratio_c1
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical patient, per-cycle Cavg (trapezoidal over each 21-day cycle).")
+# Deterministic typical-value solve: MMAE falls every cycle while ADC stays
+# within 15% of its cycle-1 value.
+stopifnot(
+  all(diff(cyc$mmae_cavg) < 0),
+  cyc$mmae_ratio_c1[2] < 0.85,
+  all(abs(cyc$adc_ratio_c1 - 1) < 0.15)
+)
+
+sim_typ |>
+  select(time, "ADC (ug/mL)" = Cc, "Unconjugated MMAE (ng/mL)" = Cc_mmae) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time / 24, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Concentration",
+    title = "Typical patient, 1.25 mg/kg on days 1 and 8 of eight 21-day cycles",
+    caption = "75 kg, albumin 40 g/L, CrCL 60 mL/min, ECOG PS 0, male; other covariates at the Zuo 2024 reference."
+  )
+```
+
+# Virtual cohort
+
+Observed data are not public. The cohort below reproduces the Chudasama 2026
+Table 1 marginal distributions: body weight log-normal around 75.9 kg within
+30.4-172 kg, albumin, hemoglobin, age and tumour size around their medians,
+23% female, 52% ECOG PS >= 1. Creatinine clearance is computed with the
+Cockcroft-Gault equation from the drawn age, weight and sex and a log-normal
+serum creatinine, so that it carries its real correlation with body weight
+(both are covariates on MMAE clearance). Range limits are applied by redrawing,
+not by clamping. Everyone is on the other manufacturing process and the
+non-Intertek laboratory (the Zuo 2024 reference).
+
+```{r cohort}
+set.seed(70466)
+n_sub <- 200L
+rtrunc <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- draw(sum(bad))
+  x
+}
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = rtrunc(n_sub, function(n) 75.9 * exp(rnorm(n, 0, 0.22)), 30.4, 172),
+  AGE = rtrunc(n_sub, function(n) rnorm(n, 69, 9), 37, 91),
+  SEXF = rbinom(n_sub, 1, 0.231),
+  ALB = rtrunc(n_sub, function(n) rnorm(n, 40, 4.5), 22, 53.6),
+  HGB = rtrunc(n_sub, function(n) rnorm(n, 122, 16), 80, 176),
+  TUMSZ = rtrunc(n_sub, function(n) 51.2 * exp(rnorm(n, 0, 0.7)), 10, 289),
+  ECOG_GE1 = rbinom(n_sub, 1, 0.517),
+  SCR = rtrunc(n_sub, function(n) 1.2 * exp(rnorm(n, 0, 0.3)), 0.4, 4),
+  FORM_ENFORTUMAB_PROCESSA = 0L,
+  ASSAY_LAB_INTERTEK = 0L
+) |>
+  mutate(
+    CRCL = (140 - AGE) * WT / (72 * SCR) * ifelse(SEXF == 1, 0.85, 1),
+    wt_cat = cut(WT, c(0, 60, 80, 100, Inf),
+      right = FALSE,
+      labels = c("<60 kg", "[60,80) kg", "[80,100) kg", ">=100 kg")
+    )
+)
+renal <- cut(cohort$CRCL, c(0, 30, 60, 90, Inf), right = FALSE,
+  labels = c("Severe", "Moderate", "Mild", "Normal"))
+knitr::kable(
+  data.frame(
+    group = c(levels(cohort$wt_cat), levels(renal)),
+    virtual_pct = round(100 * c(prop.table(table(cohort$wt_cat)), prop.table(table(renal))), 1),
+    table1_pct = c(17.0, 43.2, 29.7, 9.9, 3.1, 46.3, 38.9, 11.4)
+  ) |> rename("Group" = group, "Virtual cohort (%)" = virtual_pct, "Chudasama 2026 Table 1 (%)" = table1_pct),
+  caption = "Weight and renal-function groups of the virtual cohort.",
+  row.names = FALSE
+)
+```
+
+# Simulation
+
+One 21-day cycle of 1.25 mg/kg on days 1 and 8 (30-minute infusions), the
+setting of Chudasama 2026 Table S4 ("Exposure simulated using post-hoc
+parameters and dose of 1.25 mg/kg, which was administered on Day 1 and Day 8
+of a 21-day cycle"). Table S4 shows no plateau of exposure above 100 kg, so the
+125 mg cap is not applied.
+
+```{r simulate}
+ev <- make_events(cohort, n_cycles = 1L)
+sim <- rxode2::rxSolve(mod, events = ev, keep = "wt_cat", returnType = "data.frame")
+```
+
+# Replicate Table S4: cycle 1 Cavg by body-weight category
+
+Table S4 reports cycle 1 Cavg (AUC over the cycle divided by 21 days) of the
+ADC and of MMAE by weight category. PKNCA computes the same quantity per virtual
+patient (`cav` over 0-504 h); `ncaComparisonTable()` compares the medians.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  select(id, time, Cc, Cc_mmae, wt_cat)
+dose_nca <- ev |>
+  filter(evid == 1) |>
+  select(id, time, amt, wt_cat)
+intervals <- data.frame(start = 0, end = 504, cav = TRUE)
+
+run_cav <- function(col, unit) {
+  conc <- PKNCA::PKNCAconc(
+    sim_nca |> rename(conc = all_of(col)),
+    conc ~ time | wt_cat + id,
+    concu = unit, timeu = "h"
+  )
+  dose <- PKNCA::PKNCAdose(dose_nca, amt ~ time | wt_cat + id, doseu = "mg")
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = intervals))
+}
+nca_adc <- run_cav("Cc", "ug/mL")
+nca_mmae <- run_cav("Cc_mmae", "ng/mL")
+
+ref_s4 <- tibble::tribble(
+  ~wt_cat, ~adc, ~mmae,
+  "<60 kg", 3.01, 2.19,
+  "[60,80) kg", 3.24, 2.47,
+  "[80,100) kg", 3.60, 2.69,
+  ">=100 kg", 3.99, 3.00
+)
+cmp_adc <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_adc,
+  reference = ref_s4 |> select(wt_cat, cav = adc),
+  by = "wt_cat", units = c(cav = "ug/mL")
+)
+cmp_mmae <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_mmae,
+  reference = ref_s4 |> select(wt_cat, cav = mmae),
+  by = "wt_cat", units = c(cav = "ng/mL")
+)
+knitr::kable(
+  bind_rows(
+    mutate(cmp_adc, Analyte = "ADC", .before = 1),
+    mutate(cmp_mmae, Analyte = "Unconjugated MMAE", .before = 1)
+  ),
+  caption = paste(
+    "Cycle 1 Cavg, simulated median vs Chudasama 2026 Table S4 median by weight category.",
+    attr(cmp_adc, "footnote")
+  )
+)
+```
+
+The overall medians and geometric coefficients of variation:
+
+```{r overall}
+cav_ind <- bind_rows(
+  as.data.frame(nca_adc) |> mutate(analyte = "ADC (ug/mL)"),
+  as.data.frame(nca_mmae) |> mutate(analyte = "Unconjugated MMAE (ng/mL)")
+) |>
+  filter(PPTESTCD == "cav")
+overall <- cav_ind |>
+  group_by(analyte) |>
+  summarise(
+    sim_median = median(PPORRES),
+    sim_gcv_pct = 100 * sqrt(exp(var(log(PPORRES))) - 1),
+    .groups = "drop"
+  ) |>
+  mutate(
+    pub_median = c(3.38, 2.54),
+    pub_gcv_pct = c(20.3, 46.4),
+    pct_diff_median = 100 * (sim_median / pub_median - 1)
+  )
+overall |>
+  rename(
+    Analyte = analyte, "Simulated median" = sim_median, "Table S4 median" = pub_median,
+    "% diff (median)" = pct_diff_median, "Simulated GCV (%)" = sim_gcv_pct,
+    "Table S4 GCV (%)" = pub_gcv_pct
+  ) |>
+  knitr::kable(digits = 2)
+# Centre of the distribution only (cohort extremes are not reproducible
+# across rxode2 builds). A mis-transcribed clearance, volume, BETA or TMAX
+# moves the median by tens of percent.
+stopifnot(all(abs(overall$pct_diff_median) < 15))
+```
+
+The simulated MMAE GCV is larger than Table S4's because Table S4 summarises
+empirical Bayes (post hoc) estimates, which shrink towards the typical value,
+whereas the simulation draws the full between-patient variability.
+
+```{r figure-s4, fig.height = 4}
+cav_ind |>
+  ggplot(aes(wt_cat, PPORRES)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_point(
+    data = ref_s4 |>
+      pivot_longer(-wt_cat, names_to = "a", values_to = "PPORRES") |>
+      mutate(analyte = ifelse(a == "adc", "ADC (ug/mL)", "Unconjugated MMAE (ng/mL)")),
+    colour = "red", size = 2.5, shape = 18
+  ) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Body weight", y = "Cycle 1 Cavg",
+    caption = "Boxes: simulated virtual patients. Red diamonds: Chudasama 2026 Table S4 medians."
+  )
+```
+
+The weight trend is structural: a deterministic solve of the typical patient at
+the four category midpoints must give exposures that rise with weight for both
+analytes (weight-based dosing outpaces the weight effects on clearance).
+
+```{r weight-trend}
+wt_grid <- data.frame(id = 1:4, WT = c(52, 70, 89, 110)) |>
+  cbind(ref_covs |> select(-WT))
+sim_wt <- rxode2::rxSolve(typ, events = make_events(wt_grid), returnType = "data.frame") |>
+  group_by(id) |>
+  distinct(time, .keep_all = TRUE) |>
+  summarise(
+    WT = first(WT),
+    adc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 504,
+    mmae = sum(diff(time) * (head(Cc_mmae, -1) + tail(Cc_mmae, -1)) / 2) / 504
+  )
+knitr::kable(sim_wt, digits = 3)
+stopifnot(all(diff(sim_wt$adc) > 0), all(diff(sim_wt$mmae) > 0))
+```
+
+# Assumptions and deviations
+
+* **Form of the time-dependent formation term.** Table S1 prints
+  `EMPIR(t) = TMAX * t / (TC50 + t)` "applied to formation rate of unconjugated
+  MMAE" with TMAX = -0.6 and an inter-patient variance of 0.442 on TMAX, but
+  not how it multiplies the rate. It is entered here as `exp(EMPIR(t))` with an
+  additive eta on TMAX, the form in which the same EMPIR / TMAX / TC50 notation
+  is used in the registered anifrolumab model (`Almquist_2022_anifrolumab`) and
+  the common NONMEM idiom for a signed time-varying magnitude. The other
+  reading, `(1 + EMPIR(t))`, cannot carry the printed variability: with an
+  additive eta of standard deviation `r round(sqrt(0.442), 3)` on TMAX,
+  `r round(100 * pnorm(-1, -0.6, sqrt(0.442)), 1)`% of patients would have
+  TMAX below -1 and so a negative formation rate at long times. Under the
+  packaged form the typical asymptotic decline is 1 - exp(-0.6) = 45%.
+* **Time origin of EMPIR.** `t` is the time since the first enfortumab vedotin
+  dose (TC50 is "time to reach half-maximal decrease in MMAE formation", and
+  the decline is described across cycles "despite continued dosing"). Event
+  tables must start dosing at time 0.
+* **Residual error scale.** Table S1 labels the residual variability "sigma^2"
+  but the values (proportional 0.313, additive 0.00907 ng/mL) are read as
+  standard deviations: the proportional term matches the 32.2% CV of the
+  Zuo 2024 MMAE model and the additive term matches the ~0.01 ng/mL additive
+  SDs of other vedotin MMAE models near the assay LLOQ
+  (`Li_2017_brentuximab` 0.0119, `Gibiansky_2022_tisotumab` 0.0113). Read as
+  variances they would be 56% CV and 0.095 ng/mL, about ten times the LLOQ.
+* **MMAE covariate references are not printed.** Power models centred on 75 kg
+  (the Zuo 2024 reference and the EV-302 median), albumin 40 g/L (Table 1
+  median) and creatinine clearance 60 mL/min. Table 1 reports renal function
+  only in bands; 49.6% of the patients with a value are below 60 mL/min, so 60
+  is the median to within the band resolution. The creatinine-clearance
+  equation is not stated; Cockcroft-Gault in raw mL/min is assumed.
+* **ECOG coding.** "ECOG PS on CLM -0.143" with the text "increased MMAE
+  clearance with ... lower ECOG PS" is entered as a proportional change
+  `(1 - 0.143 * ECOG_GE1)`, the PS 0 versus >= 1 split of the Zuo 2024 model.
+* **Covariates on QM and VMP.** Table S1 lists body weight on CLM (estimated
+  exponent 0.369) and on VM (fixed 1) only; QM and VMP carry no covariates,
+  unlike the Zuo 2024 MMAE model, which scaled QM and VMP allometrically.
+* **Formation link from Zuo 2024.** Table S1 gives DAR0 and BETA but not the
+  equations; the input `DAR(t) * CLA / V1 * ADC amount` with
+  `DAR(t) = 3.8 * exp(-BETA * TAD)` (TAD = time after the previous dose) is
+  taken from Zuo 2024 Supplementary Figure S1. Its exponent is printed without
+  a visible minus sign; the declining form is used, as the DAR is described as
+  declining. Converting ADC mass to MMAE mass needs the two molecular weights,
+  printed in neither paper; they are taken from Choules 2024 (same sponsor).
+* **ADC layer.** Zuo 2024 Table 1 final model with all its covariates;
+  Chudasama 2026 used individual post hoc estimates from it and does not
+  restate it. The share of EV-103 / EV-302 drug product from manufacturing
+  process A is not reported; the simulations use the reference (other)
+  process. With all patients on process A the typical ADC cycle 1 Cavg would be
+  about 12% higher.
+* **Unpublished source.** Table S1 credits the MMAE estimates to "Zhang et al,
+  2026" (unpublished data; final run run52.lst). No standard errors or
+  shrinkage are printed.
+* **Virtual cohort.** Covariates are drawn independently except creatinine
+  clearance, which is computed from weight, age and sex; no race effect is in
+  either model.
+
+# Errata
+
+* Table S1 header "Residual variability (sigma^2, final)" appears to label
+  standard deviations as variances (see above).
+* Zuo 2024 Figure 2 legend prints the albumin reference as "39 g/mL", a unit
+  typo for g/L.

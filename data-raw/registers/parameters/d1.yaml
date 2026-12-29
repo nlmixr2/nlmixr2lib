@@ -1,0 +1,19 @@
+names:
+- d1
+type: bare-pk
+role: Bare counterpart of `ld1`. Duration of the zero-order input rate into the depot
+  (or central) compartment for sequential zero+first-order or pure zero-order absorption
+  models.
+source_aliases:
+- alias: D1
+  note: '`D1` -- NONMEM / paper notation.'
+  from: bullet
+- alias: duration
+  note: '`duration` -- alternate paper notation.'
+  from: bullet
+example_models:
+- Aouri_2017_rilpivirine.R
+- Goggin_2004_emfilermin.R
+- Heathman_2024_efavirenz.R
+gloss: canonical bare zero-order absorption duration
+section: Bare structural PK parameters

@@ -1,0 +1,27 @@
+names:
+- DOSE_BEMNIFOSBUVIR_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Assigned once-daily oral dose of the HCV NS5B nucleotide prodrug bemnifosbuvir
+  in milligrams per day, expressed as the SALT form (600 mg salt = 553 mg free base),
+  supplied as a data column so a dose-group effect can be evaluated inside `model`
+  in a model that has no pharmacokinetic layer and no dose records.
+source_aliases:
+- alias: Dose
+  note: '`Dose` / `150 mg/day`, `300 mg/day`, `600 mg/day` -- the dose groups Zitzmann
+    2026 (doi:10.1002/cpt.70342) Table 2 and Table S6 report per-dose estimates for.
+    The canonical column holds the dose LEVEL and the consuming model derives the
+    indicators as `(DOSE_BEMNIFOSBUVIR_MGD == 300)` and `(DOSE_BEMNIFOSBUVIR_MGD ==
+    600)`, as [[DOSE_ESL_MGD]] does.'
+  from: bullet
+example_models: Zitzmann_2026_bemnifosbuvir.R
+notes: 'Reference: 150 mg/day (the Wald-test reference group of the founding paper).
+  Values observed: 150, 300 and 600 mg/day. Member of the `DOSE_<drug>_<units>` family,
+  with the INN spelled out rather than the source abbreviation BEM. The column is
+  the salt dose; a model whose source reports the free-base dose must convert (553
+  / 600) or register a separate free-base name rather than reuse this one silently.
+  Distinct from the rxode2 / nlmixr2 event column `amt`. Never name a dose covariate
+  column bare `DOSE`: `rxode2::etTrans` consumes a column of that name.'
+gloss: canonical for assigned once-daily bemnifosbuvir dose
+section: Drug exposure metrics

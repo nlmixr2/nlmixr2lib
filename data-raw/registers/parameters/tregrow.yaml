@@ -1,0 +1,18 @@
+names:
+- tregrow
+type: paper-named-param
+role: Time from treatment start at which a piecewise-linear tumour-size model switches
+  from its shrinkage arm (`slope_shrink`) to its regrowth arm (`slope_regrow`) (time).
+  Bare scale.
+source_aliases:
+- alias: sp
+  note: '`sp` ("switching time-point") -- Mistry 2018 notation.'
+  from: bullet
+example_models:
+- Mistry_2018_vemurafenib_tumor.R
+- Mistry_2018_dabrafenib_tumor.R
+- Mistry_2018_trametinib_tumor.R
+notes: A population-level switch time, not an individual time to progression. Compare
+  `ltclchange`, the breakpoint of a piecewise-constant clearance.
+gloss: canonical switch time from tumour shrinkage to regrowth
+section: Paper-named mechanistic parameters

@@ -1,0 +1,29 @@
+names:
+- logitfrel
+type: log-transformed-pk
+role: Logit-scale encoding of the fraction of a dose entering the **first** process
+  of a multi-phase release input function (unitless, bounded in (0, 1)); the remaining
+  `1 - frel` enters the second process. Inside `model` the bare form is `frel = 1
+  / (1 + exp(-logitfrel_ind))` where `logitfrel_ind` collects the fixed effect, covariate
+  shifts, and IIV on the logit scale -- so IIV is additive on the logit, not multiplicative.
+  Collect the fixed effect and eta on their own line (`logitfrel_ind <- logitfrel
+  + etalogitfrel`) so the term stays in a mu-referenced position; rxode2 otherwise
+  warns that the eta defaulted to non-mu-referenced.
+source_aliases:
+- alias: FF
+  note: '`FF` -- "fraction of the available dose released in the first process" (Perlstein
+    2026 Methods p. 4 and Table 1).'
+  from: bullet
+example_models: Perlstein_2026_olanzapine_lai.R
+notes: 'The maintainers directed the **logit** scale specifically, rejecting a log-scale
+  `lfrel`, for the reason already recorded under `logitfm` and `logitfdepot`: a log-scale
+  encoding of a bounded quantity can leak above 1 under moderate eta or covariate
+  values. Follows the `logit`-transform-prefix family (`logitffo`, `logitemax`, `logitfm`,
+  `logitfdepot`). Distinct from `logitfdepot` / `lfdepot`, which is a **bioavailability**
+  -- the fraction of the administered dose that reaches the depot at all -- whereas
+  `logitfrel` splits an already-bioavailable dose between two parallel release kinetics;
+  a model can legitimately carry both. Also distinct from `fr` ("fraction of MAT in
+  transit delay"). Three or more processes would take `logitfrel2` etc., but a softmax
+  / stick-breaking encoding should be considered at that point.'
+gloss: canonical logit-transformed release-process fraction
+section: Log-transformed structural PK parameters

@@ -1,0 +1,19 @@
+names:
+- STUDY_CARIPRAZINE_FULLPROFILE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation comes from a cariprazine study with full-profile
+  PK sampling (both phase 1 pediatric studies of Ismaeil 2026); 0 = a study without
+  full-profile sampling (the sparse-sampling adult studies behind the Periclou 2021
+  model, whose residual error Ismaeil 2026 keeps fixed). Used to switch the proportional
+  residual-error magnitude of cariprazine, DCAR and DDCAR.
+reference_category: 0 (sparse-sampling study).
+example_models: Ismaeil_2026_cariprazine.R
+notes: Member of the `STUDY_<id>` family. A study-level indicator, so pre-dose samples
+  of a full-profile study carry 1; this is why `SAMPLE_INTENSIVE` (per-observation
+  sampling window) does not apply. Every observation of the Ismaeil 2026 model-development
+  dataset carries 1.
+gloss: canonical for the cariprazine full-profile-sampling study indicator in the
+  Ismaeil 2026 pediatric analysis
+section: Formulation / assay / study

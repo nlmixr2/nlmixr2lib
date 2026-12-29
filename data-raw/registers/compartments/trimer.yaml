@@ -1,0 +1,38 @@
+names:
+- trimer
+role: 'The productive ternary complex of a cell-bridging bispecific: one drug molecule
+  cross-linking one copy of each of its two targets (nM). Formed reversibly by mass
+  action from EITHER binary complex plus the opposite free target, and lost by dissociation
+  back to either binary complex and by internalisation. This is the pharmacologically
+  active species of the bispecific class -- it is what physically bridges the two
+  cells -- so it, and not the free drug concentration, is the PD driver. Covers both
+  the antigen-named case (a drug-CD3-antigen trimer in the tumor extracellular space,
+  driving tumor-cell killing via `kkill = kmax * trimer / (kc50 + trimer)`) and the
+  generic two-target case, where the paper names its targets only A and B and the
+  trimer is `target_a`-drug-`target_b`.'
+source_aliases:
+- alias: Trimer
+  note: '`Trimer` -- Betts 2019 paper notation (deprecated capitalized form).'
+  from: bullet
+- alias: RC_AB
+  note: '`RC_AB`, `RCAB` -- Schropp 2019 Eq 7 typeset name and supplement notation.'
+  from: bullet
+example_models:
+- Betts_2019_pf_06671008_qsp.R
+- Schropp_2019_bsab_tmdd_full.R
+notes: 'Founding example Betts 2019 (Eq 16 dTrimer/dt). Broadened from the CD3-and-tumor-specific
+  definition to the generic bispecific ternary complex when `Schropp_2019_bsab_tmdd_full.R`
+  was added, which is the same species in a model whose two targets are deliberately
+  unspecified; the generic free-target and binary-complex pairs it pairs with are
+  `target_a` / `target_b` and `complex_a` / `complex_b`. Trimer formation exhibits
+  the bell-shaped concentration-response phenomenon (Betts 2019 Fig 1b; Schropp 2019
+  Fig 2a and Eq 35): trimer *decreases* at very high drug concentrations, and vanishes
+  in the limit, because saturating both targets with binary complexes starves the
+  cross-linking reaction. Schropp 2019 turns this into a dosing rule -- the trimer
+  is maximal while the total drug concentration lies between the two total target
+  concentrations (its Eq 36 "optimal working range"), so raising the dose past that
+  window *delays* trimer build-up. Under a quasi-equilibrium approximation the trimer
+  becomes algebraic (`trimer = C*R_A*R_B/(alpha*K_D1*K_D2)`) rather than an integrated
+  state.'
+gloss: canonical bispecific ternary complex
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

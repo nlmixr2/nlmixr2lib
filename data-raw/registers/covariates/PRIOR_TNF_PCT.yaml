@@ -1,0 +1,27 @@
+names:
+- PRIOR_TNF_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Percentage (0-100) of a study arm's patients who had received an anti-TNF
+  agent before enrolment ("TNF-experienced"). One value per trial arm; the arm-prevalence
+  counterpart of the per-patient `PRIOR_TNF` indicator.
+source_aliases:
+- alias: PTnf
+  note: '`PTnf`, `prTNF_j` -- Javidi 2026 Data S1 gnls code and Equation S.6 (a ''normalized''
+    value of the percentage; see Notes).'
+  from: bullet
+example_models:
+- Javidi_2026_psa_acr50_acr70_wk16_mbma.R
+- Javidi_2026_psa_acr50_acr70_wk24_mbma.R
+- Yu_2024_ulcerativeColitis_clinresp_mbma.R
+- Yu_2024_ulcerativeColitis_endoimp_mbma.R
+notes: 'Reference: continuous. Any centring or scaling is done inside `model()` and
+  stated in the consuming model''s notes, never stored in the column. Member of the
+  arm-prevalence `<CONCEPT>_PCT` family (`SEXF_PCT`, `RACE_ASIAN_PCT`, `LINE_1L_PCT`).
+  The founding paper regresses on a normalised value it does not define; its implementation
+  converts the percentage as `(PRIOR_TNF_PCT - 57) / 19`, the centre being the paper-stated
+  average and the scale recovered from the paper''s Figure S19 prediction lines. Distinct
+  from `PRIOR_TNF` (per-patient binary) and from `PRIOR_BIO` / `BIOLOGIC_IR`.'
+gloss: canonical for the percentage of a study arm with prior anti-TNF exposure
+section: Concomitant / prior medication

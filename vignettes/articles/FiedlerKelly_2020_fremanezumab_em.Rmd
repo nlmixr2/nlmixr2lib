@@ -58,15 +58,15 @@ Per-parameter origin is recorded as an in-file comment next to each `ini()` entr
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| Composite endpoint equation `migraine_days = BL - exp(exp_PLC * t) - BL * Emax * Cav/(EC50+Cav)` | n/a | Figure 2A; Methods — E-R Analysis Methodology |
+| Composite endpoint equation `migraine_days = BL - exp(exp_plc * t) - BL * Emax * Cav/(EC50+Cav)` | n/a | Figure 2A; Methods — E-R Analysis Methodology |
 | Piecewise-linear baseline `BL = bl_em + slope_AM * max(0, ACUTE_MED_DAYS - 5)` | n/a | Results — Monthly Migraine Days in Patients With EM |
 | `bl_em` (typical baseline at AM ≤ 5 d/mo) | 8.35 d/mo | Table S3 |
 | `slope_AM` (slope on AM days > 5) | 0.438 d/d | Table S3 |
-| `exp_PLC` (placebo time-course exponent, FIXED) | 0.360 / month | Table S3 |
+| `exp_plc` (placebo time-course exponent, FIXED) | 0.360 / month | Table S3 |
 | `Emax_drug` typical (logit-transformed in `ini()`) | 0.252 (fractional) | Table S3 |
 | `EC50_drug` | 3.60 µg/mL | Table S3 (NE for IIV) |
 | IIV `bl_em` / `slope_AM` (shared additive eta) | SD 1.61 (variance 2.59) | Table S3 |
-| IIV `exp_PLC` (additive eta on exponent) | SD 2.92 (variance 8.53) | Table S3 |
+| IIV `exp_plc` (additive eta on exponent) | SD 2.92 (variance 8.53) | Table S3 |
 | IIV `Emax_drug` (logit-normal eta) | omega² = 0.335 (43.3 %CV per footnote a) | Table S3 |
 | Additive residual SD on monthly migraine days | SD 2.35 (variance 5.52) | Table S3 |
 
@@ -242,4 +242,4 @@ PKNCA is the wrong validation target for this model: there is no concentration p
 - **`ACUTE_MED_DAYS` distribution.** The virtual cohort draws ACUTE_MED_DAYS from N(3.50, 4.17) truncated at 0 (Supplementary Table S1 mean and SD across the pooled EM cohort). The actual data have a heavily right-skewed distribution with median 0.97, so the typical-value simulation slightly over-represents the high-AM tail.
 - **Observation variable is `migraine_days`, not `Cc`.** The `checkModelConventions()` warning recommending rename to `Cc` is not appropriate for a count-of-days endpoint that is not a concentration. Following the same convention as `Mulyukov_2018_ranibizumab` (which uses `bcva` as the output).
 - **`units$dosing` carries an explanatory string** to satisfy the `checkModelConventions()` requirement; this PD-only model does not consume dose events. The model's input is the CAV covariate column.
-- **MU-referencing warning.** `nlmixr2`'s parser flags `etalogitEmax` (and the analogous CM-side `etalogitDrugInt`) as "non-mu-referenced" because the link from the typical theta to the individual parameter goes through an inverse-logit transform rather than a simple addition. This affects estimation behaviour (the model is intended for simulation, not refitting) and is documented here for readers who attempt to refit the model on new data.
+- **MU-referencing warning.** `nlmixr2`'s parser flags `etalogitemax` (and the analogous CM-side `etalogitDrugInt`) as "non-mu-referenced" because the link from the typical theta to the individual parameter goes through an inverse-logit transform rather than a simple addition. This affects estimation behaviour (the model is intended for simulation, not refitting) and is documented here for readers who attempt to refit the model on new data.

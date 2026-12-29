@@ -1,0 +1,19 @@
+names:
+- FORM_ERVOGASTAT_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = ervogastat given as the immediate-release oral suspension, 0 = any
+  ervogastat tablet (immediate release, slow or fast controlled release, or modified
+  release).
+reference_category: 0 (any tablet formulation).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Hughes 2025 Supplement Code S1 (1 = IR suspension, 2 = IR tablet,
+    3 = slow CR tablet, 4 = fast CR tablet, 5 = MR tablet); derive `FORM_ERVOGASTAT_SUSP
+    = as.integer(FORM == 1)`.'
+  from: bullet
+example_models: Hughes_2025_ervogastat.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family.
+gloss: canonical for the ervogastat immediate-release oral suspension indicator
+section: Formulation / assay / study

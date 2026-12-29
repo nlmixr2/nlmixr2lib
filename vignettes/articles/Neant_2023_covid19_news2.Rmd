@@ -113,6 +113,14 @@ ev_typ <- dplyr::bind_rows(
 typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ,
                        returnType = "data.frame") |>
   dplyr::mutate(age = ifelse(id == 1, "< 65 years", ">= 65 years"))
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(typ$log10_viral_load)),
+  all(is.finite(typ$news2)),
+  all(is.finite(typ$tsymptom))
+)
 
 typ_summary <- typ |>
   dplyr::group_by(age) |>
@@ -228,6 +236,11 @@ sim_fig2 <- rxode2::rxSolve(
   rxode2::zeroRe(mod), events = ev_fig2, params = params_fig2,
   keep = c("efficacy", "trand"), covsInterpolation = "locf",
   returnType = "data.frame"
+)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_fig2$log10_viral_load)),
+  all(is.finite(sim_fig2$news2))
 )
 ```
 
@@ -394,6 +407,8 @@ sim_no_ke0 <- rxode2::rxSolve(
   params = params_no_ke0, keep = c("efficacy", "trand"),
   covsInterpolation = "locf", returnType = "data.frame"
 )
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(sim_no_ke0$news2)))
 no_ke0 <- sim_no_ke0 |>
   dplyr::group_by(id) |>
   dplyr::summarise(
@@ -467,6 +482,11 @@ sim_trial <- rxode2::rxSolve(
   keep = c("arm", "trand"), covsInterpolation = "locf",
   returnType = "data.frame"
 )
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_trial$log10_viral_load)),
+  all(is.finite(sim_trial$news2))
+)
 
 trial <- sim_trial |>
   dplyr::group_by(id) |>
@@ -533,6 +553,12 @@ sub_typ <- dplyr::bind_rows(lapply(names(fits), function(nm) {
   rxode2::rxSolve(rxode2::zeroRe(m), events = ev, returnType = "data.frame") |>
     dplyr::mutate(fit = nm)
 }))
+# Simulated columns used below are finite, for all four fits.
+stopifnot(
+  all(is.finite(sub_typ$log10_viral_load)),
+  all(is.finite(sub_typ$news2)),
+  all(is.finite(sub_typ$tsymptom))
+)
 
 sub_summary <- sub_typ |>
   dplyr::group_by(fit) |>

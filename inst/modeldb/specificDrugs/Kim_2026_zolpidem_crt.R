@@ -26,7 +26,11 @@ Kim_2026_zolpidem_crt <- function() {
     "CPT Pharmacometrics Syst Pharmacol. 2026;15:e70208.",
     "doi:10.1002/psp4.70208.",
     "PK layer fixed from the companion final PK model; see",
-    "modellib('Kim_2026_zolpidem')."
+    "modellib('Kim_2026_zolpidem').",
+    "Also presented as Kim HC, Sunwoo J, Yoon S, Jang IJ, Chung JY. Population",
+    "pharmacokinetic-pharmacodynamic analysis of zolpidem to explore sex",
+    "differences in healthy volunteers. PAGE 33 (2025) Abstr 11505",
+    "[www.page-meeting.org/?abstract=11505]."
   )
   vignette <- "Kim_2026_zolpidem"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
@@ -219,7 +223,7 @@ Kim_2026_zolpidem_crt <- function() {
     lmtt <- fixed(log(0.25))
     label("Mean transit time of the absorption chain (h)")                      # Kim 2026 Table 2: MTT = 0.25 h. Data S3 $THETA(4) = "(0.25) FIX".
 
-    lnn <- fixed(log(19.4))
+    lntr <- fixed(log(19.4))
     label("Number of transit compartments (unitless)")                           # Kim 2026 Table 2: NN = 19.4. Data S3 $THETA(5) = "(19.4) FIX".
 
     lfdepot <- fixed(log(1))
@@ -332,7 +336,7 @@ Kim_2026_zolpidem_crt <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     ec50  <- exp(lec50 + etalec50) * cov_ec50
@@ -345,7 +349,7 @@ Kim_2026_zolpidem_crt <- function() {
 
     # --- 4. ODE system ------------------------------------------------------
     # Identical to the companion PK model; see modellib("Kim_2026_zolpidem").
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # --- 5. Bioavailability -------------------------------------------------
@@ -359,7 +363,10 @@ Kim_2026_zolpidem_crt <- function() {
     #   CRT   = EDRUG
     # No learning term: Results 3.2.3 reports that adding one improved the
     # OFV by only 3.887, below the retention threshold.
-    CRT <- rbase * (1 + emax * Cc^hill / (ec50^hill + Cc^hill))
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    CRT <- rbase * (1 + emax * cc_pos^hill / (ec50^hill + cc_pos^hill))
 
     Cc  ~ prop(propSd) + add(addSd)
     CRT ~ prop(propSd_CRT) + add(addSd_CRT)

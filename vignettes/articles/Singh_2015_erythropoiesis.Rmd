@@ -71,9 +71,9 @@ Supporting Information). In-file `ini()` comments carry the same provenance.
 
 | Element | Value | Source |
 |---|---|---|
-| `ka`, `kel`, `kcp`, `kpc` | 8.5, 0.66, 0.014, 0.005 /h | Table 1 (Pharmacokinetics) |
+| `ka`, `kel`, `k12`, `k21` | 8.5, 0.66, 0.014, 0.005 /h | Table 1 (Pharmacokinetics) |
 | `vc` (apparent central volume) | 2.4 L at 30 mg/kg; 9.15 L at 10 mg/kg | Table 1 (V2/F, V1/F); dose-dependent |
-| `kePHD2` (KE x PHD2tot0) | 9.9 /h | Table 1 (HIF1alpha); Eq. 3 / S17 |
+| `kephd2` (KE x PHD2tot0) | 9.9 /h | Table 1 (HIF1alpha); Eq. 3 / S17 |
 | `IC50`, `g1` | 1.7 uM, 2.3 | Table 1; Eq. 1 / S15 |
 | `kdeg_HIF` | 0 (fixed) | Table 1; Methods (PHD2-mediated degradation dominates) |
 | `HIF1o` | 351 AU | Table 1; Eq. 4 (baseline) |
@@ -108,6 +108,19 @@ solve_arm <- function(amt, vc, tmax = 240, by = 0.25) {
     add.sampling(seq(0, tmax, by = by))
   s <- rxSolve(mod, ev, params = pars, atol = 1e-10, rtol = 1e-10,
                returnType = "data.frame")
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(s$Cc)),
+    all(is.finite(s$hif1)),
+    all(is.finite(s$epo_mrna)),
+    all(is.finite(s$epo_plasma)),
+    all(is.finite(s$retic)),
+    all(is.finite(s$RBC)),
+    all(is.finite(s$HGB)),
+    all(is.finite(s$PHD2ratio))
+  )
   s
 }
 
@@ -192,7 +205,6 @@ grouping variable is the dose arm.
 
 ```{r pknca}
 conc <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
   select(dose, time, Cc)
 # Defensive time-zero rows (one per arm) so AUC starts at t = 0.
 conc <- bind_rows(
@@ -281,7 +293,7 @@ knitr::kable(checks, caption = "Deterministic validation against Singh 2015 figu
   (Table 1). The model carries a single `vc` whose default is the 30 mg/kg
   value; simulating the 10 mg/kg dose requires overriding `lvc` to
   `log(9.15)`, as done above. The absorption and disposition rate constants
-  (`ka`, `kel`, `kcp`, `kpc`) are shared across doses.
+  (`ka`, `kel`, `k12`, `k21`) are shared across doses.
 
 * **PHI-1 dose amounts.** The oral amounts (25.8 and 77.4 umol for 10 and
   30 mg/kg) are the values coded in the authors' ADAPT model. They scale the

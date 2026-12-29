@@ -1,0 +1,465 @@
+---
+title: "Amoxicillin (Wolie 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amoxicillin (Wolie 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wolie_2026_amoxicillin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wolie_2026_amoxicillin"))$description`
+* Article: [JAC Antimicrob Resist 2026;8(4):dlag165](https://doi.org/10.1093/jacamr/dlag165)
+* Source data: [Barbhaiya 1979, Br J Vener Dis 55:211-3](https://doi.org/10.1136/sti.55.3.211)
+
+Wolie 2026 combines an amoxicillin solution-stability study with a population
+PK analysis. The PK part fits a one-compartment model with zero-order
+absorption and a lag time to oral data with and without probenecid, then uses
+it to compute the probability of target attainment (PTA, 95% fT > MIC) of
+intravenous amoxicillin regimens for outpatient parenteral therapy. Only the
+PK model is packaged here; the stability results are not a pharmacometric
+model.
+
+# Population
+
+The data are the individual concentration-time profiles of a previously
+published crossover study (Barbhaiya 1979): eight healthy adult volunteers aged
+22-26 years and weighing 60-80 kg, each given a single 3 g oral amoxicillin
+dose alone and, in an alternating week, with 1 g oral probenecid. Sampling ran
+from 0.5 to 8 h after the dose (Figure 3b), 128 concentrations in total. Sex
+and race are not reported.
+
+The same information is available programmatically via
+`readModelDb("Wolie_2026_amoxicillin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 1 compartment, zero-order input after a lag, linear elimination | n/a | Results, 'Model development'; Supplementary information S1 |
+| `ltlag` | log(0.22) h | Table 1, Tlag_pop |
+| `ld1` | log(2.68) h | Table 1, Tk0_pop |
+| `logitfdepot` | logit(0.77) | Table 1, F_pop; logit-normal per Supplementary information S1 |
+| `lvc` | log(49.23) L | Table 1, V_pop/F (systemic volume; see Assumptions) |
+| `lcl` | log(18.71) L/h | Table 1, Cl_pop/F(G = 0) (systemic clearance; see Assumptions) |
+| `e_conmed_probenecid_cl` | log(11.12 / 18.71) = -0.520 | Table 1, Cl_pop/F(G = 1); Results CL equation |
+| `etaltlag` | 0.47^2 = 0.2209 | Table 1, IIV_Tlag (Monolix omega is an SD) |
+| `etald1` | 0.26^2 = 0.0676 | Table 1, IIV_Tk0 |
+| `etalvc` | 0.29^2 = 0.0841 | Table 1, IIV_V |
+| `etalcl` | 0.1^2 = 0.01 | Table 1, IIV_CL |
+| `propSd` | 0.14 | Table 1, Proportional (b) |
+
+# Typical-value check against Figure 3a
+
+Figure 3a plots observations against population predictions. With every
+subject sampled at the same eight times and only two treatment arms, the
+population predictions fall in at most sixteen vertical columns, whose
+positions are fixed by the typical parameters. The maintainers read the column
+positions off Figure 3a (left panel). The table compares them with the
+packaged model's typical values, and with the alternative reading in which
+Table 1's V and CL are apparent values (oral C = dose / V, no F applied).
+
+```{r typical}
+mod <- readModelDb("Wolie_2026_amoxicillin")
+mod_typ <- rxode2::zeroRe(mod)
+
+samp <- c(0.5, 1, 1.5, 2, 3, 4, 6, 8)
+oral_events <- function(id, probenecid, times, dose = 3000) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, evid = 1, amt = dose, rate = -2),
+    data.frame(id = id, time = times, evid = 0, amt = 0, rate = 0)
+  ) |>
+    dplyr::mutate(
+      cmt = "central", CONMED_PROBENECID = probenecid, ROUTE_ORAL = 1
+    )
+}
+ev_typ <- dplyr::bind_rows(
+  oral_events(1, 0, samp),
+  oral_events(2, 1, samp)
+)
+typ <- rxode2::rxSolve(mod_typ, ev_typ, addlKeepsCov = FALSE) |>
+  as.data.frame()
+
+# Same typical values with F removed from the oral dose
+mod_noF <- mod_typ |> rxode2::ini(logitfdepot = 50)
+typ_noF <- rxode2::rxSolve(mod_noF, ev_typ, addlKeepsCov = FALSE) |>
+  as.data.frame()
+
+pred_tab <- data.frame(
+  time = typ$time,
+  arm = ifelse(typ$id == 1, "Amoxicillin alone", "With probenecid"),
+  packaged = typ$Cc,
+  no_F = typ_noF$Cc
+)
+knitr::kable(
+  pred_tab |>
+    dplyr::rename(
+      "Time (h)" = time, Arm = arm,
+      "Packaged model (F x dose / V), mg/L" = packaged,
+      "Apparent reading (dose / V), mg/L" = no_F
+    ),
+  digits = 1,
+  caption = "Typical-value predictions at the sampling times."
+)
+```
+
+Read from Figure 3a, the population-prediction columns sit at about 4.9, 9.3,
+11.8, 17.8, 19.6, 22.9, 25.8, 27.8 and 34.5 mg/L, and no prediction exceeds
+35 mg/L. The packaged model places its sixteen values at 4.2-4.8, 9.1,
+11.1-12.5, 17.5-17.7, 19.4-19.5, 22.6, 25.7, 27.5-28.3 and 34.4 mg/L, one
+group per figure column. The apparent reading has no values near 9, 18 or 20
+mg/L and predicts 44.7 mg/L at 3 h with probenecid, far beyond the figure's
+range. The fitted model therefore applies F = 0.77 to the oral dose on top of
+V = 49.23 L and CL = 18.71 L/h.
+
+```{r typical-gate}
+fig3a_max_pred <- 34.5 # digitised: right-most population-prediction column
+stopifnot(
+  abs(max(pred_tab$packaged) / fig3a_max_pred - 1) < 0.05,
+  max(pred_tab$no_F) > 1.2 * fig3a_max_pred
+)
+
+# The ODE solve matches the closed-form zero-order-input solution
+cf <- function(t, cl, v = 49.23, f = 0.77, d = 3000, tlag = 0.22, tk0 = 2.68) {
+  k <- cl / v
+  ta <- pmax(t - tlag, 0)
+  r <- f * d / tk0 / cl
+  ifelse(ta <= tk0, r * (1 - exp(-k * ta)),
+         r * (1 - exp(-k * tk0)) * exp(-k * (ta - tk0)))
+}
+closed <- c(cf(samp, 18.71), cf(samp, 11.12))
+stopifnot(max(abs(pred_tab$packaged / closed - 1)) < 1e-4)
+```
+
+# Oral virtual cohort and VPC
+
+The paper's VPC (Supplementary Figure S4) is not reproduced numerically; this
+simulation shows the 5th, 50th and 95th percentiles of 200 virtual subjects per
+arm after a single 3 g oral dose.
+
+```{r oral-sim}
+rxode2::rxSetSeed(20261208)
+n_arm <- 200
+grid <- sort(unique(c(seq(0, 12, by = 0.25), samp)))
+ev_oral <- dplyr::bind_rows(
+  lapply(seq_len(n_arm), function(i) oral_events(i, 0, grid)),
+  lapply(seq_len(n_arm), function(i) oral_events(n_arm + i, 1, grid))
+) |>
+  dplyr::mutate(
+    arm = ifelse(CONMED_PROBENECID == 1, "With probenecid", "Amoxicillin alone")
+  )
+sim_oral <- rxode2::rxSolve(
+  mod, ev_oral, keep = "arm", addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+```
+
+```{r figure-vpc}
+sim_oral |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time after 3 g oral dose (h)", y = "Amoxicillin Cc (mg/L)",
+    caption = "Median and 90% interval; compare Wolie 2026 Figure S4."
+  )
+```
+
+# PKNCA validation
+
+Wolie 2026 reports no NCA, so the simulated NCA is compared with the values
+the typical parameters imply: AUC = F x dose / CL and t1/2 = ln 2 x V / CL.
+The median AUC sits on the typical-value AUC because CL is log-normal.
+
+```{r pknca}
+sim_nca <- sim_oral |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_df <- ev_oral |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+implied <- tibble::tribble(
+  ~arm, ~aucinf.obs, ~half.life,
+  "Amoxicillin alone", 0.77 * 3000 / 18.71, log(2) * 49.23 / 18.71,
+  "With probenecid", 0.77 * 3000 / 11.12, log(2) * 49.23 / 11.12
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = implied,
+  by = "arm",
+  units = c(aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (median) vs. typical-value-implied NCA.",
+    "* differs from reference by >20%."
+  )
+)
+```
+
+```{r pknca-gate}
+nca_med <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::left_join(implied, by = "arm", suffix = c("_sim", "_ref"))
+stopifnot(
+  all(abs(nca_med$aucinf.obs_sim / nca_med$aucinf.obs_ref - 1) < 0.10),
+  all(abs(nca_med$half.life_sim / nca_med$half.life_ref - 1) < 0.15)
+)
+```
+
+# Intravenous PTA (Table 2)
+
+Wolie 2026 simulated 1000 virtual patients per regimen in Simulx, with
+intravenous amoxicillin infusions given every 12 or 24 h, and reported the
+proportion whose total plasma concentration stayed above the MIC for at least
+95% of a 24 h period. The regimens below are a subset of Table 2 rows,
+simulated with 200 subjects per arm. They are evaluated on the third day
+(48-72 h), when the regimen is at steady state; amoxicillin's half-life is
+under 2 h. Probenecid 1 g once daily is `CONMED_PROBENECID = 1`. For
+probenecid 2 g once daily, Supplementary information S1 reduces clearance by a
+further 36% relative to the 1 g value; this is applied here as an extra
+`log(0.64)` on the probenecid effect.
+
+Two parameterisations are simulated:
+
+* **Packaged model**: intravenous doses enter `central` with F = 1, using the
+  fitted V = 49.23 L and CL = 18.71 L/h.
+* **Authors' scaling**: V and CL multiplied by F = 0.77, i.e. Table 1's V and
+  CL read as apparent oral values (V/F, CL/F) and converted to systemic values.
+  This reproduces Table 2 (see Assumptions and deviations).
+
+```{r pta-sim}
+regimens <- tibble::tribble(
+  ~regimen, ~dose, ~tau, ~dur,
+  "1 g q12h, 0.5 h", 1000, 12, 0.5,
+  "4 g q12h, 2 h", 4000, 12, 2,
+  "6 g q12h, 3 h", 6000, 12, 3,
+  "12 g q24h, 4 h", 12000, 24, 4
+)
+prob_arms <- c("Alone", "Probenecid 1 g", "Probenecid 2 g")
+arms <- tidyr::expand_grid(regimens, probenecid = prob_arms) |>
+  dplyr::mutate(arm_id = dplyr::row_number())
+
+iv_events <- function(arm_row, n) {
+  dose_t <- seq(0, 72 - arm_row$tau, by = arm_row$tau)
+  obs_t <- seq(48, 72, by = 0.05)
+  ids <- (arm_row$arm_id - 1) * n + seq_len(n)
+  dplyr::bind_rows(lapply(ids, function(i) {
+    dplyr::bind_rows(
+      data.frame(
+        id = i, time = dose_t, evid = 1, amt = arm_row$dose,
+        rate = arm_row$dose / arm_row$dur
+      ),
+      data.frame(id = i, time = obs_t, evid = 0, amt = 0, rate = 0)
+    )
+  })) |>
+    dplyr::mutate(
+      cmt = "central", ROUTE_ORAL = 0,
+      CONMED_PROBENECID = as.integer(arm_row$probenecid != "Alone"),
+      arm_id = arm_row$arm_id
+    )
+}
+
+e_prob <- log(11.12 / 18.71)
+mod_scaled <- mod |>
+  rxode2::ini(lvc = log(49.23 * 0.77), lcl = log(18.71 * 0.77))
+
+run_pta <- function(model, n = 200) {
+  out <- lapply(seq_len(nrow(arms)), function(j) {
+    a <- arms[j, ]
+    m <- model
+    if (a$probenecid == "Probenecid 2 g") {
+      m <- rxode2::ini(m, e_conmed_probenecid_cl = e_prob + log(0.64))
+    }
+    rxode2::rxSolve(
+      m, iv_events(a, n), keep = "arm_id", addlKeepsCov = FALSE
+    ) |>
+      as.data.frame() |>
+      dplyr::select(id, time, Cc, arm_id)
+  })
+  dplyr::bind_rows(out)
+}
+
+rxode2::rxSetSeed(20261209)
+sim_pk <- run_pta(mod)
+sim_sc <- run_pta(mod_scaled)
+
+mics <- c(1, 2, 4, 8, 16)
+pta_of <- function(sim) {
+  dplyr::bind_rows(lapply(mics, function(mic) {
+    sim |>
+      dplyr::filter(time < 72) |>
+      dplyr::group_by(arm_id, id) |>
+      dplyr::summarise(ft = mean(Cc > mic), .groups = "drop") |>
+      dplyr::group_by(arm_id) |>
+      dplyr::summarise(pta = 100 * mean(ft >= 0.95), .groups = "drop") |>
+      dplyr::mutate(mic = mic)
+  }))
+}
+```
+
+```{r pta-table}
+published <- tibble::tribble(
+  ~regimen, ~probenecid, ~`1`, ~`2`, ~`4`, ~`8`, ~`16`,
+  "1 g q12h, 0.5 h", "Alone", 10.7, 0.9, 0, 0, 0,
+  "1 g q12h, 0.5 h", "Probenecid 1 g", 86.9, 56.1, 9.1, 0, 0,
+  "1 g q12h, 0.5 h", "Probenecid 2 g", 99.9, 98.4, 86, 20.3, 0,
+  "4 g q12h, 2 h", "Alone", 72.4, 49.5, 19.9, 1.5, 0,
+  "4 g q12h, 2 h", "Probenecid 1 g", 99.9, 98.5, 93.5, 68, 17.3,
+  "4 g q12h, 2 h", "Probenecid 2 g", 100, 100, 100, 99.7, 93.3,
+  "6 g q12h, 3 h", "Alone", 89.6, 77.3, 50.9, 16.2, 1,
+  "6 g q12h, 3 h", "Probenecid 1 g", 100, 99.8, 98.9, 92.8, 63.7,
+  "6 g q12h, 3 h", "Probenecid 2 g", 100, 100, 100, 100, 99.5,
+  "12 g q24h, 4 h", "Alone", 11.2, 4.7, 1, 0.1, 0,
+  "12 g q24h, 4 h", "Probenecid 1 g", 76.8, 60.2, 37.3, 14.9, 2.4,
+  "12 g q24h, 4 h", "Probenecid 2 g", 99.7, 97.5, 93.9, 78.6, 48.8
+) |>
+  tidyr::pivot_longer(-c(regimen, probenecid), names_to = "mic",
+                      values_to = "paper") |>
+  dplyr::mutate(mic = as.numeric(mic))
+
+pta_cmp <- arms |>
+  dplyr::select(arm_id, regimen, probenecid) |>
+  dplyr::left_join(pta_of(sim_pk) |> dplyr::rename(packaged = pta),
+                   by = "arm_id") |>
+  dplyr::left_join(pta_of(sim_sc) |> dplyr::rename(scaled = pta),
+                   by = c("arm_id", "mic")) |>
+  dplyr::left_join(published, by = c("regimen", "probenecid", "mic"))
+
+pta_cmp |>
+  dplyr::select(regimen, probenecid, mic, paper, scaled, packaged) |>
+  dplyr::rename(
+    Regimen = regimen, Probenecid = probenecid, "MIC (mg/L)" = mic,
+    "Table 2 PTA (%)" = paper, "Authors' scaling (%)" = scaled,
+    "Packaged model (%)" = packaged
+  ) |>
+  knitr::kable(digits = 1, caption = "PTA (95% fT > MIC) vs. Wolie 2026 Table 2.")
+```
+
+```{r pta-figure}
+pta_cmp |>
+  tidyr::pivot_longer(c(scaled, packaged), names_to = "param",
+                      values_to = "sim") |>
+  dplyr::mutate(param = ifelse(param == "scaled", "Authors' scaling",
+                               "Packaged model")) |>
+  ggplot(aes(paper, sim, colour = param)) +
+  geom_abline(linetype = 2) +
+  geom_point() +
+  labs(
+    x = "Wolie 2026 Table 2 PTA (%)", y = "Simulated PTA (%)", colour = NULL,
+    caption = "Replicates selected rows of Wolie 2026 Table 2."
+  )
+```
+
+```{r pta-gate}
+# Monte Carlo SE of a PTA from 200 subjects is at most 3.5 points; the
+# published values carry their own 1000-subject noise. Gate on the centre and
+# a robust quantile of the cell-wise differences, not on single cells.
+d_sc <- pta_cmp$scaled - pta_cmp$paper
+d_pk <- pta_cmp$packaged - pta_cmp$paper
+stopifnot(
+  abs(median(d_sc)) < 3,
+  quantile(abs(d_sc), 0.9) < 12,
+  # Cells of the q12h regimens with intermediate published PTA separate the
+  # two readings: the packaged model's systemic V and CL give clearly lower
+  # attainment there (about 12 points at the median).
+  median(d_pk[grepl("q12h", pta_cmp$regimen) &
+                pta_cmp$paper > 10 & pta_cmp$paper < 90]) < -5
+)
+```
+
+Table 2 is reproduced when V and CL are multiplied by F before simulating the
+intravenous regimens, and the 36% clearance reduction for 2 g probenecid,
+applied to the 1 g clearance, reproduces the 2 g columns. The packaged model,
+which uses the fitted systemic V and CL, gives lower attainment wherever the
+published PTA of a q12h regimen is between the extremes, typically by 10-15
+percentage points; the q24h regimens, whose attainment is limited by the long
+trough, differ less.
+
+# Assumptions and deviations
+
+* **V and CL are systemic, not apparent.** Table 1 labels them `V_pop/F` and
+  `Cl_pop/F`, but Supplementary information S1 says F was estimated as a free
+  parameter of a Monolix model with intravenous or extravascular input, and the
+  population predictions of Figure 3a reproduce only when F = 0.77 scales the
+  oral dose on top of V = 49.23 L and CL = 18.71 L/h (see the typical-value
+  check). The packaged model encodes that fitted structure, so the oral
+  predictions match the fit. With oral data alone F is not identifiable; the
+  paper fixed it in practice by checking the estimate against literature
+  values.
+* **Table 2 uses different intravenous exposure.** The published PTA values
+  are reproduced only when V and CL are multiplied by F (equivalently, when the
+  intravenous concentrations are divided by F), which is what reading Table
+  1's labels literally and converting apparent to systemic values gives. Under
+  the fitted model an intravenous dose has F = 1 and uses V and CL as
+  estimated, giving concentrations 23% lower (1 - 0.77) and lower PTA. The
+  packaged model follows the fit; use
+  `mod |> rxode2::ini(lvc = log(49.23 * 0.77), lcl = log(18.71 * 0.77))` to
+  reproduce the paper's intravenous simulations.
+* **Route switch.** Both routes dose `central`. `ROUTE_ORAL = 1` applies F
+  and the lag and, on a `rate = -2` dose record, the modelled zero-order
+  duration; `ROUTE_ORAL = 0` gives the full dose with no lag at the infusion
+  rate on the dose record. The paper switches route through the Simulx
+  administration, not a data column. `ROUTE_ORAL` must be constant within a
+  subject.
+* **Probenecid 2 g.** The fitted model has a binary probenecid effect (1 g).
+  The paper's 2 g once-daily scenario multiplies clearance by a further 0.64
+  (Supplementary information S1, a 36% clearance reduction from 1 g to 2 g
+  taken from cefoxitin data). It is a simulation assumption, not part of the
+  fit, so it is not built into the model; the PTA section applies it by
+  overriding `e_conmed_probenecid_cl`.
+* **Tlag units.** Table 1 gives no unit for Tlag_pop (0.22); hours are assumed,
+  consistent with the other time parameters.
+* **No IIV on F.** Table 1 lists no IIV for F; F is a fixed population value.
+* **PTA window.** The paper computes 95% fT > MIC 'over 24 hours' without
+  saying which day; the third day (steady state) is used here, which matches
+  Table 2 more closely than the first 24 h. Total, not unbound, concentration
+  is compared with the MIC: applying an unbound fraction lowers PTA well below
+  Table 2.
+* **Table 2 transcription.** Some 'amoxicillin alone' cells of Table 2 repeat
+  a neighbouring value (for 2 g q12h the MIC 16 cell equals the MIC 1 cell;
+  for 1.5-3 g q12h the MIC 4 and MIC 8 cells are identical), which looks like
+  a typesetting error. Those rows are not used here.
+* **Figure 3a digitisation.** The population-prediction column positions were
+  read from the published figure image by the maintainers.
+* **Errata.** No erratum was found for Wolie 2026 as of 2026-12-23.

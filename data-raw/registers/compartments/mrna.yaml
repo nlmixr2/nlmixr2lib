@@ -1,0 +1,26 @@
+names:
+- mrna
+role: Free (translatable) cytoplasmic mRNA copies per cell, normalised by the per-cell
+  transfected mRNA amount `m0` so that the bolus event sets `mrna = 1`. Used by single-cell
+  translation-kinetics models that explicitly model mRNA degradation, ribosome binding,
+  and protein production. Distinct from the PBPK sub-compartment-regex prefix `mrna_<organ>`
+  (membrane-limited intracellular pool in whole-body Parhiz 2024 mRNA-LNP / Sasaki
+  2022 BNT162b2 models), which is a different mechanistic concept (tissue-resolved
+  bulk mRNA) and is matched by `pbpkSubCompartmentRegex`.
+source_aliases:
+- alias: MRNA
+  note: '`MRNA` -- uppercase in `transfection_ribo_syms.m` (Frohlich 2018 Zenodo deposit).'
+  from: bullet
+- alias: m
+  note: '`m` -- the paper''s symbol for the normalised mRNA abundance.'
+  from: bullet
+- alias: m_prime
+  note: '`m_prime` (`m''`) -- the un-normalised mRNA abundance before the m0-normalisation
+    transformation (paper Methods, Mathematical models for GFP translation).'
+  from: bullet
+example_models: Frohlich_2018_mRNA_translation.R
+notes: State holds a dimensionless normalised copy-number-per-cell (m0 units). Bolus
+  event encoded as a dose of amount 1 to `mrna` with `alag(mrna) = t0` to realise
+  the per-cell transfection-onset time.
+gloss: canonical free cytoplasmic messenger RNA
+section: In-vitro single-cell mRNA-translation states (Frohlich 2018 QSP)

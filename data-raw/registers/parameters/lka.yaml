@@ -1,0 +1,8 @@
+names:
+- lka
+type: log-transformed-pk
+role: First-order absorption rate constant from the depot into the central compartment
+  (1 / time).
+notes: Always paired with a `depot` compartment.
+gloss: canonical log-transformed absorption rate constant
+section: Log-transformed structural PK parameters

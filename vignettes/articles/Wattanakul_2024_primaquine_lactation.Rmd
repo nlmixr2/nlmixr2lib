@@ -112,8 +112,8 @@ to three significant figures for nine of the ten random-effect terms.
 | `lmtt` (MTT) | 1.44 h | Table 2; `$THETA` 6 |
 | `logitfm` (FM) | 0.282 | Table 2; `$THETA` 7; logit transform in `$PK` |
 | `lq_milk` (Q/F) | 0.400 L/h, shared PQ/CPQ | Table 2 footnote c; `$THETA` 8; `$PK` `QCPQ=QPQ` |
-| `pcmilk` (PC PQ) | 0.376 | Table 2; `$THETA` 9 |
-| `pcmilk_cpq` (PC CPQ) | 0.00889 | Table 2; `$THETA` 10 |
+| `kp_milk` (PC PQ) | 0.376 | Table 2; `$THETA` 9 |
+| `kp_milk_cpq` (PC CPQ) | 0.00889 | Table 2; `$THETA` 10 |
 | `cfcap` (CF PQ) | 0.898 | Table 2; `$THETA` 11 |
 | `cfcap_cpq` (CF CPQ) | 1.06 | Table 2; `$THETA` 12 |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 fixed a priori | Methods; `$PK` `(WT/51)**0.75`, `(WT/51)` |
@@ -121,7 +121,7 @@ to three significant figures for nine of the ten random-effect terms.
 | `milk_intake` | 0.15 L/kg/day | Eq. 1 (150 mL/kg infant body weight) |
 | `kmilkinf` (MTINF) | 100 /h fixed | Results; `$PK` `MTINFPQ=MTINFCPQ=100` |
 | `lmtt_infant` | 0.706 h fixed | Methods, from a paediatric literature model (ref. 13); `$PK` `INFMTT` |
-| `pma_tm50` | 7.6 months fixed | Eq. 4 and Methods (55% MAO-A activity at term birth); `$PK` `TM50` |
+| `tmat50` | 7.6 months fixed | Eq. 4 and Methods (55% MAO-A activity at term birth); `$PK` `TM50` |
 | IIV `etalfdepot` ... `etalq_milk` | 0.0243 ... 0.590 | `$OMEGA` 1-8; cross-checked against Table 2 IIV column |
 | IOV `etaiov_fdepot_*`, `etaiov_mtt_*` | 0.0413, 0.280 | `$OMEGA` 11-18 (`BLOCK(1)` + `SAME`); Table 2 IOV column |
 | Residual `expSd*` | sqrt of 0.102, 0.0570, 0.0198, 0.0115, 0.156, 0.0911 | Table 2 sigma rows; `$SIGMA` 1-6 |
@@ -140,7 +140,7 @@ term is load-bearing, and the paper's own numbers identify which model produced
 which result.
 
 At pseudo-equilibrium and with no drain, the milk:plasma **concentration**
-ratio equals the partition coefficient `pcmilk` exactly, so the milk:plasma AUC
+ratio equals the partition coefficient `kp_milk` exactly, so the milk:plasma AUC
 ratio must equal 0.376. Table 3 reports it as 0.376 (0.375-0.377) across every
 dosing scenario. Simulating the same quantity with the drain present gives
 about 0.28. Table 3 is therefore a maternal-model result -- consistent with its
@@ -533,7 +533,7 @@ knitr::kable(
 
 ```{r table3-assert}
 # The milk:plasma AUC ratio of the MATERNAL model must equal the partition
-# coefficient pcmilk = 0.376, because milk is not drained in that model.
+# coefficient kp_milk = 0.376, because milk is not drained in that model.
 stopifnot(all(abs(table3$`Milk:plasma AUC ratio` - 0.376) < 0.01))
 
 # Every simulated infant daily dose must land within 10% of the published

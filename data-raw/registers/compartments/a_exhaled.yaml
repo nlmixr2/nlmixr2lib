@@ -1,0 +1,15 @@
+names:
+- a_exhaled
+role: Cumulative amount of chemical exhaled, integrating alveolar ventilation times
+  alveolar (exhaled) concentration (`d/dt(a_exhaled) <- qp * c_alveolar`). Process
+  accumulator for pulmonary elimination of a volatile chemical.
+source_aliases:
+- alias: AX
+  note: '`AX` -- Boone 2025 (Berkeley Madonna listing, `AX'' = QP*CX;Amount exhaled`).'
+  from: bullet
+example_models: Boone_2025_vinylchloride_pbpk.R
+notes: '`a_inhaled - a_exhaled` reproduces the listing''s separate net-absorption
+  state (`InhDOSE'' = QP*(CI-CX)`), which is therefore derived algebraically rather
+  than carried as a redundant compartment.'
+gloss: canonical PBPK cumulative-exhalation integrator
+section: PBPK organ-amount compartments (a_<organ> namespace)

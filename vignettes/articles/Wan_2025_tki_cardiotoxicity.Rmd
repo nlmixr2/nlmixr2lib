@@ -105,7 +105,7 @@ obs_events <- function(times) {
 }
 # Cardiovascular-healthy typical patient (Table 2)
 healthy_typ <- data.frame(
-  LVEDV_BL = 113, LVESV_BL = 113 * (1 - 0.6), HR_BL = 70, MAP_BL = 94.92,
+  LVEDV_BL = 113, LVESV_BL = 113 * (1 - 0.6), HR_BL = 70, MEAN_ARTERIAL_PRESSURE_BL = 94.92,
   DIS_HYPERT = 0L, DIS_DILATED_CARDIOMYOPATHY = 0L
 )
 ```
@@ -432,13 +432,13 @@ pops <- data.frame(
   LVEDV_BL = c(113, 100.95, 146),
   LVESV_BL = c(113 * 0.4, 100.95 * 0.4, 146 * 0.45),
   HR_BL = c(70, 70, 57),
-  MAP_BL = c(94.92, 106, 91.54),
+  MEAN_ARTERIAL_PRESSURE_BL = c(94.92, 106, 91.54),
   DIS_HYPERT = c(0L, 1L, 0L),
   DIS_DILATED_CARDIOMYOPATHY = c(0L, 0L, 1L)
 )
 # Table 2 SV0 and TPR0 follow from the baselines
 pops |>
-  dplyr::mutate(SV0 = LVEDV_BL - LVESV_BL, TPR0 = MAP_BL / (HR_BL * SV0)) |>
+  dplyr::mutate(SV0 = LVEDV_BL - LVESV_BL, TPR0 = MEAN_ARTERIAL_PRESSURE_BL / (HR_BL * SV0)) |>
   dplyr::select(population, SV0, TPR0) |>
   dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 3))) |>
   knitr::kable()
@@ -481,7 +481,7 @@ make_population <- function(n, population) {
   index_sv <- rlnorm_cv(n, 0.6, 0.05)
   data.frame(
     population = population, LVEDV_BL = lvedv, LVESV_BL = lvedv * (1 - index_sv),
-    HR_BL = 70, MAP_BL = map, DIS_HYPERT = as.integer(population == "Hypertension"),
+    HR_BL = 70, MEAN_ARTERIAL_PRESSURE_BL = map, DIS_HYPERT = as.integer(population == "Hypertension"),
     DIS_DILATED_CARDIOMYOPATHY = 0L
   )
 }

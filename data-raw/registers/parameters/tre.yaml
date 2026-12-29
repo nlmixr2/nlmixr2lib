@@ -1,0 +1,27 @@
+names:
+- tre
+type: paper-named-param
+role: 'Fixed efficacy threshold concentration, defined as a stated multiple of an
+  in vitro inhibitory concentration against the target organism (for example 2 x IC99),
+  in the model''s concentration units. Used as the denominator of the `Cmax/TRE` and
+  `AUC/TRE` PK-PD indices and as the threshold of `%T>TRE`. Held `fixed()`: it is
+  computed from a measured potency, not estimated in the exposure-response fit. Keep
+  the bare lower-case name, not log-transformed.'
+source_aliases:
+- alias: TRE
+  note: '`TRE` -- Lakshminarayana 2015 notation (''threshold''; TRE = 2 x the ex vivo
+    *Plasmodium berghei* IC99).'
+  from: bullet
+example_models:
+- Lakshminarayana_2015_cipargamin_cmaxtre.R
+- Lakshminarayana_2015_cipargamin_auctre.R
+notes: Sibling of `mic`, kept distinct because the threshold is a chosen multiple
+  of an inhibitory concentration (the multiple is part of the definition and is stated
+  in the `label()`), not the organism's own MIC or a single in vitro IC90 used as-is.
+  Distinct from `cthres`, which is an *estimated* hard-switch gate below which the
+  drug has no effect; `tre` only normalises an exposure metric and does not gate the
+  response. A user re-targeting the model to another parasite or strain overrides
+  it, for example with the human-relevant 2 x *P. falciparum* IC99 of 1 ng/mL that
+  Lakshminarayana 2015 quotes for cipargamin.
+gloss: canonical PK-PD efficacy threshold concentration derived from in vitro potency
+section: Paper-named mechanistic parameters

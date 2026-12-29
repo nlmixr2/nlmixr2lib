@@ -67,7 +67,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `lemax` | log(0.51) | Table 3, Emax |
 | `lec50` | log(196) ng/mL | Table 3, EC50 |
 | `lksyn` | log(35.9375) mg/h, fixed | Eq. 7: Synthesis = 3/2 x XuUA, with XuUA = 575 mg/day (Results) |
-| `lcl_nonren_urate` | log(0.213) L/h, fixed | Eq. 6: CLGutUA = 1/2 x CLRUA, with CLRUA = 7.10 mL/min (Results) |
+| `lcl_nonrenal_urate` | log(0.213) L/h, fixed | Eq. 6: CLGutUA = 1/2 x CLRUA, with CLRUA = 7.10 mL/min (Results) |
 | `lrbase` | log(5.71) mg/dL, fixed | Results, mean baseline SUA; initial value of the urate pool (Model simulation section) |
 | `CRCL` (covariate) | GFR | Methods: Ccr adjusted to 1.73 m^2 used as GFR |
 | `d/dt(depot)`, `d/dt(central)` | n/a | Methods: one-compartment model with first-order absorption |
@@ -452,7 +452,7 @@ different arm-specific GFR shifts the two arms in the way seen.
   production does a change in GFR change the urate steady state, which is the
   application to renal impairment that the paper's Discussion proposes. A
   user simulating a population whose pre-dose urate turnover differs from
-  healthy Japanese men should override `lksyn` and `lcl_nonren_urate` with
+  healthy Japanese men should override `lksyn` and `lcl_nonrenal_urate` with
   values derived by Eq. 6-7 from that population's baseline XuUA and CLRUA.
 - **GFR.** CRCL is not printed. The typical value 124.6 mL/min/1.73 m^2 is
   back-calculated from Eq. 9 with the printed mean baseline CLRUA and freabs.

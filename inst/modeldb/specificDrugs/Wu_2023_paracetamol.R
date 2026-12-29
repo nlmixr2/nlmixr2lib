@@ -200,9 +200,9 @@ Wu_2023_paracetamol <- function() {
     # PNA relationship (supplement THETA(11), THETA(12)) and one shared
     # random effect (supplement ETA(3) on CL2, CL4 and CL6).
     # ---------------------------------------------------------------------
-    lcle_gluc <- log(0.0425); label("PCM-glucuronide renal clearance CLrG at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrG = 0.0425 (RSE 5%)
-    lcle_sulf <- log(0.0256); label("PCM-sulfate renal clearance CLrS at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrS = 0.0256 (RSE 4%)
-    lcle_cysmer <- log(0.0498); label("Oxidative-metabolite renal clearance CLrO at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrO = 0.0498 (RSE 5%)
+    lcl_renal_gluc <- log(0.0425); label("PCM-glucuronide renal clearance CLrG at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrG = 0.0425 (RSE 5%)
+    lcl_renal_sulf <- log(0.0256); label("PCM-sulfate renal clearance CLrS at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrS = 0.0256 (RSE 4%)
+    lcl_renal_cysmer <- log(0.0498); label("Oxidative-metabolite renal clearance CLrO at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrO = 0.0498 (RSE 5%)
     e_wt_birth_cle <- 1.62; label("Power exponent of birthweight on the metabolite renal clearances (unitless)") # Table II renal block theta_BWb = 1.62 (RSE 9%)
     e_pna_cle <- 0.0854; label("Linear postnatal-age effect on the metabolite renal clearances (1/day)") # Table II renal block theta_PNA = 0.0854 (RSE 12%)
 
@@ -293,9 +293,9 @@ Wu_2023_paracetamol <- function() {
     vc_sulf <- exp(lf_vol_sulf) * vc
     vc_cysmer <- exp(lf_vol_cysmer) * vc
     cle_mat <- exp(etalcle) * bw_ratio^e_wt_birth_cle * (1 + (pna_days - 5) * e_pna_cle)
-    cle_gluc <- exp(lcle_gluc) * cle_mat
-    cle_sulf <- exp(lcle_sulf) * cle_mat
-    cle_cysmer <- exp(lcle_cysmer) * cle_mat
+    cl_renal_gluc <- exp(lcl_renal_gluc) * cle_mat
+    cl_renal_sulf <- exp(lcl_renal_sulf) * cle_mat
+    cl_renal_cysmer <- exp(lcl_renal_cysmer) * cle_mat
 
     kel <- cl / vc
     k12 <- q / vc
@@ -303,13 +303,13 @@ Wu_2023_paracetamol <- function() {
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(central_gluc) <- cl_gluc / vc * central - cle_gluc / vc_gluc * central_gluc
-    d/dt(central_sulf) <- cl_sulf / vc * central - cle_sulf / vc_sulf * central_sulf
-    d/dt(central_cysmer) <- cl_cysmer / vc * central - cle_cysmer / vc_cysmer * central_cysmer
+    d/dt(central_gluc) <- cl_gluc / vc * central - cl_renal_gluc / vc_gluc * central_gluc
+    d/dt(central_sulf) <- cl_sulf / vc * central - cl_renal_sulf / vc_sulf * central_sulf
+    d/dt(central_cysmer) <- cl_cysmer / vc * central - cl_renal_cysmer / vc_cysmer * central_cysmer
     d/dt(urine) <- cl_renal / vc * central
-    d/dt(urine_gluc) <- cle_gluc / vc_gluc * central_gluc
-    d/dt(urine_sulf) <- cle_sulf / vc_sulf * central_sulf
-    d/dt(urine_cysmer) <- cle_cysmer / vc_cysmer * central_cysmer
+    d/dt(urine_gluc) <- cl_renal_gluc / vc_gluc * central_gluc
+    d/dt(urine_sulf) <- cl_renal_sulf / vc_sulf * central_sulf
+    d/dt(urine_cysmer) <- cl_renal_cysmer / vc_cysmer * central_cysmer
 
     # Plasma concentrations (mg/L; metabolites in PCM equivalents).
     Cc <- central / vc

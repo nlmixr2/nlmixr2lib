@@ -72,7 +72,7 @@ Smith_2017_clindamycin <- function() {
     e_wt_vc <- fixed(1);    label("Allometric exponent on V for TBW (unitless)")   # Smith 2017 Methods Equation 5 (fixed)
 
     # Sigmoidal Hill maturation function on CL with postmenstrual age (weeks)
-    pma_tm50 <- 39.5; label("Postmenstrual age at 50% mature CL (week)")           # Smith 2017 Table 2 (TM50 = 39.5 weeks, RSE 12.1%)
+    tmat50 <- 39.5; label("Postmenstrual age at 50% mature CL (week)")           # Smith 2017 Table 2 (TM50 = 39.5 weeks, RSE 12.1%)
     pma_hill <- 2.83; label("Hill coefficient for sigmoidal CL maturation (unitless)")    # Smith 2017 Abstract Equation (HILL = 2.83; Table 2 rounded value 2.8)
 
     # Protein-binding covariate effects on V (power form, reference ALB = 3.3 g/dL, AAG = 2.4 g/L)
@@ -100,7 +100,7 @@ Smith_2017_clindamycin <- function() {
     pma_wk <- PAGE * 4.345
 
     # Sigmoidal Hill maturation function on CL (Smith 2017 Methods Equation 4)
-    maturation_cl <- pma_wk^pma_hill / (pma_tm50^pma_hill + pma_wk^pma_hill)
+    maturation_cl <- pma_wk^pma_hill / (tmat50^pma_hill + pma_wk^pma_hill)
 
     # Protein-binding multiplier on V (Smith 2017 Methods Equation 5)
     pb_vc <- (alb_gdL / 3.3)^e_alb_vc * (AAG / 2.4)^e_aag_vc

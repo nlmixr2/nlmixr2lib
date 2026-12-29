@@ -1,0 +1,30 @@
+names:
+- ASSAY_BATCH2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the sample was quantified in the second analytical batch (run series)
+  of a study whose samples were assayed in two batches by the SAME validated method;
+  0 = the first batch. Used to select a batch-specific residual-error magnitude when
+  the assay's precision differed between runs. Per patient when the laboratory analysed
+  each patient's samples within one batch, otherwise per sample.
+reference_category: 0 (the first analytical batch).
+source_aliases:
+- alias: OID
+  note: '`OID` threshold -- O''Hanlon 2024 control stream (`supplement2.ctl`) assigns
+    Starship-study patients with original study ID `OID <= 14` to batch 1 and `OID
+    > 14` to batch 2; Methods ''Bioanalysis'' ("The patient samples were analysed
+    in two batches (batch 1 and batch 2)"). Same orientation as the canonical.'
+  from: bullet
+example_models: OHanlon_2024_milrinone.R
+notes: Ratified by the maintainers 2026-11-06 as a member of the `ASSAY_<method>`
+  family. Distinct from every other `ASSAY_` entry, which contrasts two different
+  analytical METHODS or platforms; here the method is identical and only the run series
+  differs, so the indicator carries measurement precision, never a concentration-scale
+  bias. Distinct from a `STUDY_<id>` indicator because both batches belong to one
+  study. Enters the residual-error model only; a simulation of a new population sets
+  it to 0. A model that pools a second study measured by a different method keeps
+  that study on its own indicator (in the founding model `STUDY_PARADISIS2007`), and
+  `ASSAY_BATCH2` must then be 0 for that study's rows.
+gloss: canonical for the second-bioanalytical-batch indicator within one assay
+section: Formulation / assay / study

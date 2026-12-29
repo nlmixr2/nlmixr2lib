@@ -1,0 +1,15 @@
+names:
+- infected_resistant
+role: Productively-infected cells carrying the drug-resistant (mutant) strain in a
+  two-strain viral-dynamics model; produced by infection of target cells by resistant
+  free virus and lost first-order at rate delta. The plain `infected` compartment
+  carries cells infected with the drug-sensitive (wild-type) strain.
+source_aliases:
+- alias: Ir
+  note: '`Ir` -- Rong 2010 Eq. (1).'
+  from: header
+example_models: Rong_2010_telaprevir.R
+notes: Ratified by the maintainers 2026-12-24 (PMC3033690) alongside `virus_resistant`;
+  see that entry for the base-name / suffixed-sibling rationale.
+gloss: canonical cells infected with the drug-resistant strain
+section: Radiation tumor-growth-inhibition states

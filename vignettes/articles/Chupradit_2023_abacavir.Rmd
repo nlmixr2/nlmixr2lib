@@ -1,0 +1,550 @@
+---
+title: "Abacavir (Chupradit 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Abacavir (Chupradit 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r libraries, message = FALSE, warning = FALSE}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta}
+# Two rxode2 warnings are expected and muffled by name only: the
+# occasion-indicator expansion makes the between-occasion etas
+# non-mu-referenced (relevant to estimation, not to simulation), and the
+# typical-value solves run several subjects with the random effects removed.
+muffle_known <- function(w) {
+  msg <- conditionMessage(w)
+  if (grepl("etas defaulted to non-mu referenced", msg, fixed = TRUE) ||
+    grepl("multi-subject simulation without", msg, fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+mod <- readModelDb("Chupradit_2023_abacavir")
+mod_ui <- withCallingHandlers(rxode2::rxode(mod), warning = muffle_known)
+mod_typ <- withCallingHandlers(rxode2::zeroRe(mod), warning = muffle_known)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: <https://doi.org/10.1093/jpids/piad082> (open access, PMC10756690)
+
+Chupradit 2023 asks whether the WHO weight-band dosing of the pediatric
+abacavir/lamivudine 60/30 mg dispersible tablet gives adequate abacavir
+exposure in African children under 25 kg, with particular attention to the
+lowest band (3-5.9 kg), where one tablet twice daily is a much larger mg/kg
+dose than in heavier children. A one-compartment population PK model with
+allometric weight scaling and postnatal-age maturation of clearance was fitted
+to sparse data from the LIVING study and used for Monte Carlo simulation of
+steady-state AUC0-24 by weight band.
+
+# Population
+
+Three hundred and eighty-seven children living with HIV in Kenya and Uganda
+contributed 2254 abacavir concentrations (Table 1). At baseline the mean age
+was 2.91 years (range 0.3-9.7) and the mean weight 11.95 kg (4.4-23); 49.6%
+were girls. By weight-for-age z-score, 73.9% had normal or mild, 15.8%
+moderate and 10.3% severe malnutrition. All took lopinavir/ritonavir 40/10 mg
+oral pellets with abacavir/lamivudine 60/30 mg dispersible tablets twice daily
+by WHO weight band (1, 1.5, 2, 2.5 and 3 tablets for 3-5.9, 6-9.9, 10-13.9,
+14-19.9 and 20-24.9 kg). Sampling was sparse and at steady state: predose,
+0-1 h and 4-8 h after the morning dose at the 1-month visit, then predose and
+2-6 h post-dose every 6 months.
+
+The same information is available programmatically via
+`readModelDb("Chupradit_2023_abacavir")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| One compartment, first-order absorption and elimination | - | Results, Population Pharmacokinetic Analysis |
+| `lcl` CL/F at 12.9 kg, mature | 21.40 L/h | Table 2 |
+| `lvc` V/F at 12.9 kg | 7.20 L | Table 2 |
+| `lka` ka | 0.37 1/h | Table 2 |
+| `lfdepot` F | 1 (fixed) | Implied; IOV on F (Results) with no F row in Table 2 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods, Population Pharmacokinetic Analysis |
+| Reference weight | 12.9 kg | Table 2 units 'L/h/12.9kg', 'L/12.9kg' |
+| Maturation `MF = PNA^HILL / (MAT50^HILL + PNA^HILL)`, PNA in years | - | Eq. 1 |
+| `mat50_cl` MAT50 | 0.483 years | Table 2; Results '5.80 months' |
+| `hill_cl` HILL | 1 (fixed) | Table 2 |
+| `etalcl` IIV CL/F | 29.2% CV, variance 0.081823 | Table 2 |
+| `etalka` IIV ka | 21.8% CV, variance 0.046429 | Table 2 |
+| `etaiov_fdepot_*` IOV F | 47.6% CV, variance 0.204227 | Table 2 |
+| `etaiov_ka_*` IOV ka | 25.9% CV, variance 0.064927 | Table 2 |
+| `propSd` | 0.517 | Table 2 'Proportional (%)' 51.70 |
+
+Coefficients of variation are converted to log-scale variances with
+`omega^2 = log(1 + CV^2)`.
+
+# Typical-value checks
+
+## Maturation of clearance (Supplementary Figure S1)
+
+Eq. 1 with the Table 2 MAT50 must give 50% of mature clearance at 5.80 months
+(0.483 years). The text states that maturation is essentially complete by 5
+years; with HILL = 1 the model gives 91% at 5 years. The values read from
+Supplementary Figure S1 are listed for comparison.
+
+```{r maturation}
+mf <- function(pna_yr) pna_yr / (0.483 + pna_yr)
+s1 <- tibble(
+  `PNA (years)` = c(0.5, 1, 2, 3, 5, 12),
+  `Figure S1 (%)` = c(46, 63, 77, 83.5, 89.5, 95)
+) |>
+  mutate(`Eq. 1, Table 2 MAT50 (%)` = 100 * mf(`PNA (years)`))
+knitr::kable(s1, digits = 1, caption = "Maturation of CL/F: Eq. 1 with Table 2 MAT50 against values read from Supplementary Figure S1.")
+
+# The packaged model's maturation term, read from a solve at the reference
+# weight, must equal Eq. 1.
+mat_events <- tibble(
+  id = 1:4, time = 0, evid = 0L, amt = 0, cmt = "central",
+  WT = 12.9, PNA = c(0.483, 1, 5, 12) * 12, OCC = 1L
+) |> as.data.frame()
+mat_sim <- withCallingHandlers(
+  rxode2::rxSolve(mod_typ, events = mat_events, returnType = "data.frame"),
+  warning = muffle_known
+)
+stopifnot(
+  abs(mat_sim$mf_cl[1] - 0.5) < 1e-6,
+  all(abs(mat_sim$cl / (21.4 * mf(c(0.483, 1, 5, 12))) - 1) < 1e-6)
+)
+```
+
+The Figure S1 curve lies 2-5 percentage points below Eq. 1 between 0.5 and 12
+years; the curve is matched by a MAT50 near 0.57 years rather than 0.483. The
+Table 2 value, which the abstract (0.48 years) and the Results (5.80 months)
+repeat, is the one used here.
+
+## Steady-state exposure against its closed form
+
+With random effects removed, steady-state AUC0-24 must equal
+`F * daily dose / CL`. Both sides use the same parameters, so the bound is
+tight.
+
+```{r closed-form}
+cf_cov <- tibble(
+  id = 1:3,
+  WT = c(12.9, 4.5, 8),
+  PNA = c(60, 2.6, 12),
+  amt = c(120, 60, 90)
+) |>
+  mutate(cl_exp = 21.4 * (WT / 12.9)^0.75 * mf(PNA / 12))
+cf_events <- cf_cov |>
+  select(id, WT, PNA, amt) |>
+  tidyr::crossing(
+    bind_rows(
+      tibble(time = seq(0, 132, by = 12), evid = 1L),
+      tibble(time = seq(120, 144, by = 0.02), evid = 0L)
+    )
+  ) |>
+  mutate(
+    amt = ifelse(evid == 1L, amt, 0),
+    cmt = ifelse(evid == 1L, "depot", "central"),
+    OCC = 1L
+  ) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+cf_sim <- withCallingHandlers(
+  rxode2::rxSolve(mod_typ, events = cf_events, returnType = "data.frame"),
+  warning = muffle_known
+)
+cf_conc <- cf_sim |>
+  filter(time >= 120, !is.na(Cc)) |>
+  mutate(time = time - 120, treatment = "typical") |>
+  select(id, treatment, time, Cc)
+cf_dose <- cf_cov |>
+  tidyr::crossing(time = c(0, 12)) |>
+  transmute(id, treatment = "typical", time, amt)
+cf_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(cf_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(cf_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+))
+cf_auc <- as.data.frame(cf_nca) |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(cf_cov, by = "id") |>
+  mutate(expected = 2 * amt / cl_exp)
+cf_auc |>
+  transmute(
+    "Weight (kg)" = WT, "PNA (months)" = PNA, "Dose (mg BID)" = amt,
+    "PKNCA AUC0-24" = PPORRES, "2 * dose / CL" = expected
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical steady-state AUC0-24 (mg*h/L).")
+stopifnot(all(abs(cf_auc$PPORRES / cf_auc$expected - 1) < 0.005))
+```
+
+# Virtual cohort
+
+The paper simulated 100 000 children per WHO weight band from an in silico
+population of African children living with HIV whose age-weight relationship
+came from an earlier study; those data are not published. Here 200 children per
+band are drawn by rejection: postnatal age uniform from 1 month to 10 years,
+weight equal to an approximate WHO median weight-for-age scaled by a
+weight-for-age z-score drawn from N(-1.36, 1) (11% of the median per z unit),
+and the child is kept if the weight falls in the band. A mean z-score of -1.36
+puts 26% of children below -2, as in Table 1. The lowest band gets a second
+draw split into 3-3.9, 4-4.9 and 5-5.9 kg to mirror Supplementary Figure S3.
+
+```{r cohort}
+rxode2::rxSetSeed(2023)
+set.seed(2023)
+n_per_band <- 200
+
+who_age <- c(0, 1, 2, 3, 4, 6, 9, 12, 18, 24, 36, 48, 60, 72, 84, 96, 108, 120)
+who_wt <- c(
+  3.3, 4.4, 5.4, 6.1, 6.6, 7.6, 8.6, 9.4, 10.8, 12.0, 14.1, 16.1, 18.1, 20.2,
+  22.7, 25.2, 28.1, 31.4
+)
+who_median_wt <- function(age_months) approx(who_age, who_wt, xout = age_months, rule = 2)$y
+
+draw_band <- function(lo, hi, label, n = n_per_band) {
+  out <- tibble()
+  while (nrow(out) < n) {
+    cand <- tibble(
+      PNA = runif(4000, 1, 120),
+      waz = rnorm(4000, -1.36, 1)
+    ) |>
+      mutate(WT = who_median_wt(PNA) * (1 + 0.11 * waz)) |>
+      filter(WT >= lo, WT < hi)
+    out <- bind_rows(out, cand)
+  }
+  out[seq_len(n), ] |> mutate(band = label)
+}
+
+bands <- tibble(
+  lo = c(3, 6, 10, 14, 20),
+  hi = c(6, 10, 14, 20, 25),
+  label = c("3-5.9", "6-9.9", "10-13.9", "14-19.9", "20-24.9"),
+  dose = c(60, 90, 120, 150, 180)
+)
+sub_bands <- tibble(
+  lo = c(3, 4, 5), hi = c(4, 5, 6),
+  label = c("3-3.9", "4-4.9", "5-5.9"), dose = 60
+)
+
+cohort_who <- bind_rows(lapply(seq_len(nrow(bands)), function(i) {
+  draw_band(bands$lo[i], bands$hi[i], bands$label[i]) |>
+    mutate(dose = bands$dose[i], tau = 12, regimen = "WHO weight band")
+}))
+cohort_sub <- bind_rows(lapply(seq_len(nrow(sub_bands)), function(i) {
+  draw_band(sub_bands$lo[i], sub_bands$hi[i], sub_bands$label[i]) |>
+    mutate(dose = 60, tau = 12, regimen = "WHO weight band")
+}))
+# The alternative regimens are given to the same 3-5.9 kg children as the
+# WHO arm; see the simulation section for how their random effects are paired.
+low <- cohort_who |> filter(band == "3-5.9")
+cohort_main <- bind_rows(cohort_who, cohort_sub) |>
+  mutate(id = row_number())
+cohort_low <- bind_rows(
+  low |> mutate(dose = 60, tau = 12, regimen = "WHO weight band"),
+  low |> mutate(dose = 60, tau = 24, regimen = "60 mg once daily"),
+  low |> mutate(dose = 30, tau = 12, regimen = "30 mg twice daily")
+) |>
+  mutate(id = rep(seq_len(nrow(low)), 3))
+
+bind_rows(cohort_main, cohort_low |> filter(regimen != "WHO weight band")) |>
+  mutate(treatment = paste0(band, " kg, ", regimen)) |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    `Median PNA (months)` = median(PNA),
+    `Median weight (kg)` = median(WT),
+    `Dose (mg/kg/day)` = median(dose * 24 / tau / WT),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort by weight band and regimen.")
+```
+
+Each child takes abacavir for five days; the sixth day (120-144 h) is the
+steady-state AUC0-24 window. One occasion (`OCC = 1`) is used throughout, so
+each child carries a single draw of the between-occasion etas on F and ka.
+
+The three lowest-band regimens are solved separately, each after resetting
+`rxSetSeed()` to the same value with the same children in the same order, so
+child *i* draws the same random effects under every regimen and the regimens
+differ only in dose and interval. The paired check below confirms it.
+
+```{r events}
+make_events <- function(coh) {
+  dose_rows <- coh |>
+    select(id, dose, tau) |>
+    rowwise() |>
+    reframe(id = id, time = seq(0, 132, by = tau), amt = dose) |>
+    mutate(evid = 1L, cmt = "depot")
+  obs_rows <- coh |>
+    select(id) |>
+    tidyr::crossing(time = seq(120, 144, by = 0.25)) |>
+    mutate(evid = 0L, cmt = "central", amt = 0)
+  bind_rows(dose_rows, obs_rows) |>
+    left_join(coh |> select(id, WT, PNA), by = "id") |>
+    mutate(OCC = 1L) |>
+    select(id, time, evid, amt, cmt, WT, PNA, OCC) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+solve_cohort <- function(coh, seed) {
+  rxode2::rxSetSeed(seed)
+  withCallingHandlers(
+    rxode2::rxSolve(mod, events = make_events(coh), returnType = "data.frame"),
+    warning = muffle_known
+  ) |>
+    left_join(coh |> select(id, band, regimen), by = "id") |>
+    mutate(tad = time - 120)
+}
+```
+
+# Simulation
+
+```{r simulate}
+sim_main <- solve_cohort(cohort_main, 2023)
+sim_low <- bind_rows(lapply(
+  c("WHO weight band", "60 mg once daily", "30 mg twice daily"),
+  function(r) solve_cohort(cohort_low |> filter(regimen == r), 2024)
+))
+sim <- bind_rows(
+  sim_main |> mutate(arm = "main"),
+  sim_low |> mutate(arm = "low")
+) |>
+  mutate(treatment = paste0(arm, ": ", band, " kg, ", regimen))
+```
+
+## Concentration-time profiles (Figure 1)
+
+Figure 1 of the paper is a prediction-corrected VPC over all weight bands; the
+plot below shows the simulated 5th, 50th and 95th percentiles over one
+steady-state day for the WHO-dosed bands, with residual error, which
+approximates its layout.
+
+```{r vpc, fig.width = 7, fig.height = 4}
+vpc <- sim |>
+  filter(arm == "main", band %in% bands$label, tad <= 12) |>
+  group_by(tad) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  geom_hline(yintercept = 0.02, linetype = "dotted") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Abacavir (mg/L)",
+    caption = paste(
+      "Simulated 5th, 50th and 95th percentiles with residual error, WHO weight-band dosing.",
+      "Dotted line: LLOQ 0.02 mg/L. Approximates Figure 1 of Chupradit 2023."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state AUC0-24 is computed with PKNCA from the individual predictions
+(`Cc`, no residual error) over 120-144 h, by weight band and regimen.
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, treatment, time = tad, Cc)
+nca_dose <- sim |>
+  distinct(id, treatment, arm, regimen) |>
+  mutate(tau = ifelse(regimen == "60 mg once daily", 24, 12)) |>
+  left_join(
+    bind_rows(
+      cohort_main |> mutate(arm = "main"),
+      cohort_low |> mutate(arm = "low")
+    ) |> select(arm, id, regimen, dose),
+    by = c("arm", "id", "regimen")
+  ) |>
+  tidyr::crossing(time = c(0, 12)) |>
+  filter(time == 0 | tau == 12) |>
+  transmute(id, treatment, time, amt = dose)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+))
+auc <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(sim |> distinct(id, treatment, arm, band, regimen), by = c("id", "treatment"))
+```
+
+## AUC0-24 by WHO weight band (Figure 2 and Supplementary Figure S3)
+
+The paper prints the medians of the three lowest sub-bands (81.73, 40.18 and
+24.61 mg*h/L) and the percentage of children inside the 6.4-50.4 mg*h/L
+target for every band. The Figure 2 medians of the five WHO bands are read from
+the plot (about 32, 17, 14, 12.5 and 12 mg*h/L).
+
+```{r fig2, fig.width = 8, fig.height = 4.5}
+auc_plot <- auc |>
+  filter(
+    (arm == "main" & band %in% bands$label) |
+      (arm == "low" & regimen != "WHO weight band")
+  ) |>
+  mutate(
+    band = factor(band, levels = bands$label),
+    regimen = factor(regimen, levels = c("WHO weight band", "60 mg once daily", "30 mg twice daily"))
+  )
+ggplot(auc_plot, aes(band, PPORRES, fill = regimen)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 6.4, ymax = 50.4, alpha = 0.15) +
+  geom_boxplot(outlier.shape = NA, coef = 0) +
+  stat_summary(
+    fun.data = function(y) {
+      data.frame(ymin = quantile(y, 0.05), ymax = quantile(y, 0.95))
+    },
+    geom = "errorbar", position = position_dodge(width = 0.75), width = 0.3
+  ) +
+  scale_fill_grey(start = 0.6, end = 1) +
+  labs(
+    x = "WHO weight band (kg)", y = "AUC0-24 (mg*h/L)", fill = NULL,
+    caption = paste(
+      "Boxes: 25th-75th percentiles; whiskers: 5th-95th. Shaded: target 6.4-50.4 mg*h/L.",
+      "Replicates Figure 2 of Chupradit 2023."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+```{r compare}
+published <- tibble::tribble(
+  ~band,     ~regimen,             ~med_pub, ~in_target_pub,
+  "3-5.9",   "WHO weight band",    32,       66,
+  "6-9.9",   "WHO weight band",    17,       93,
+  "10-13.9", "WHO weight band",    14,       96,
+  "14-19.9", "WHO weight band",    12.5,     96,
+  "20-24.9", "WHO weight band",    12,       95,
+  "3-3.9",   "WHO weight band",    81.73,    30,
+  "4-4.9",   "WHO weight band",    40.18,    72,
+  "5-5.9",   "WHO weight band",    24.61,    90,
+  "3-5.9",   "60 mg once daily",   16,       81,
+  "3-5.9",   "30 mg twice daily",  16,       81
+)
+summary_tab <- auc |>
+  filter(arm == "main" | regimen != "WHO weight band") |>
+  group_by(band, regimen) |>
+  summarise(
+    med_sim = median(PPORRES),
+    in_target_sim = 100 * mean(PPORRES >= 6.4 & PPORRES <= 50.4),
+    .groups = "drop"
+  ) |>
+  right_join(published, by = c("band", "regimen")) |>
+  mutate(pct_diff = 100 * (med_sim / med_pub - 1))
+summary_tab |>
+  transmute(
+    "Weight band (kg)" = band, "Regimen" = regimen,
+    "Median AUC0-24, simulated" = med_sim, "Median AUC0-24, paper" = med_pub,
+    "Difference (%)" = pct_diff,
+    "In target, simulated (%)" = in_target_sim, "In target, paper (%)" = in_target_pub
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = paste(
+      "Steady-state AUC0-24 by weight band and regimen. Paper medians: printed",
+      "for the 3-3.9, 4-4.9 and 5-5.9 kg sub-bands (Results), read from Figure 2",
+      "for the WHO bands and the alternative regimens."
+    )
+  )
+```
+
+The checks below assert on the structure of the result, which does not depend
+on the reconstructed age-weight relationship:
+
+* the two alternative regimens halve every child's AUC0-24 (same children,
+  same random effects, linear kinetics);
+* exposure falls monotonically from the lightest to the heavier bands, and the
+  3-5.9 kg band sits well above the others, the paper's main finding.
+
+The band medians are also compared with the paper's: within 25% for the bands
+from 6 kg up, where maturation is nearly complete and the cohort's age matters
+little. The lowest-band medians agree with the paper to within about 15% here,
+but in that band AUC0-24 depends steeply on age through maturation, so they
+depend on the reconstructed age-weight relationship and are not asserted.
+
+The share of children inside the target is a few percentage points lower than
+the paper's 95-96% for the bands from 10 kg up. Figure 2 itself puts the 5th
+percentile of those bands at or below the 6.4 mg*h/L lower target, which
+implies at most 95% inside the target, so the simulated spread is consistent
+with the figure; the percentages are reported without an assertion.
+
+```{r assertions}
+paired <- auc |>
+  filter(arm == "low") |>
+  group_by(id) |>
+  summarise(
+    who = PPORRES[regimen == "WHO weight band"],
+    qd = PPORRES[regimen == "60 mg once daily"],
+    bid30 = PPORRES[regimen == "30 mg twice daily"],
+    .groups = "drop"
+  )
+who_med <- summary_tab |>
+  filter(regimen == "WHO weight band") |>
+  select(band, med_sim, pct_diff)
+med_of <- function(b) who_med$med_sim[who_med$band == b]
+stopifnot(
+  nrow(paired) == n_per_band,
+  # Linear kinetics: halving the daily dose halves AUC0-24 child by child.
+  # Both sides use the same drawn parameters, so the bound is tight.
+  all(abs(paired$bid30 / paired$who - 0.5) < 1e-3),
+  all(abs(paired$qd / paired$who - 0.5) < 1e-3),
+  # Exposure ordering across the lowest sub-bands and the WHO bands.
+  med_of("3-3.9") > med_of("4-4.9"),
+  med_of("4-4.9") > med_of("5-5.9"),
+  med_of("3-5.9") > 1.5 * med_of("6-9.9"),
+  # Band medians from 6 kg up against Figure 2.
+  all(abs(who_med$pct_diff[who_med$band %in% c("6-9.9", "10-13.9", "14-19.9", "20-24.9")]) < 25)
+)
+```
+
+# Assumptions and deviations
+
+* **Reference weight and maturation.** CL/F of 21.4 L/h is the mature
+  clearance of a 12.9 kg child: Eq. 1 multiplies the typical value by the
+  maturation fraction without normalising it to the reference child, and the
+  Figure 2 medians are reproduced with that reading.
+* **MAT50 against Supplementary Figure S1.** The plotted maturation curve sits
+  2-5 percentage points below Eq. 1 with the Table 2 MAT50 of 0.483 years and
+  corresponds to a MAT50 near 0.57 years. The Table 2 value, repeated in the
+  abstract and the Results, is used.
+* **Bioavailability.** Table 2 has no F row; the typical F is fixed to 1, the
+  reference for the IOV on F.
+* **Variability scale.** The %CV values in Table 2 are converted to log-scale
+  variances with `log(1 + CV^2)`.
+* **Occasions.** The paper does not define an occasion or the number of
+  occasions. One occasion per sampling visit (the 1-month visit and each
+  6-monthly visit) is the natural reading; four occasions are encoded, each
+  sharing the occasion-1 variance. Records with `OCC` outside 1-4 carry no
+  IOV.
+* **Postnatal age units.** Eq. 1 uses PNA in years; the covariate is supplied
+  in months (the package's canonical unit) and converted inside the model.
+* **Covariates screened but not retained.** Sex, height and malnutrition
+  status (weight-for-age z-score) are documented in `covariatesDataExcluded`.
+* **Simulation population.** The paper's in silico population of African
+  children living with HIV is not published. The cohort here uses an
+  approximate WHO median weight-for-age curve shifted to a mean z-score of
+  -1.36 (26% below -2, as in Table 1). It reproduces the paper's band
+  medians to within about 15%. In the lowest band AUC0-24 depends steeply on
+  age through maturation, so the lowest-band medians and the percentages inside
+  the target depend on the age-weight relationship and are reported without an
+  assertion.
+* **Regimens.** All regimens are simulated to steady state (five days) and
+  AUC0-24 is taken on the sixth day from individual predictions without
+  residual error.

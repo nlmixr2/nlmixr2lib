@@ -1,0 +1,32 @@
+names:
+- CONMED_BLEOMYCIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving bleomycin as a component of the concomitant
+  chemotherapy regimen during the observation interval, 0 = no concomitant bleomycin.
+  Bleomycin is a glycopeptide antitumour antibiotic used in germ-cell-tumour, Hodgkin-lymphoma
+  and squamous-cell regimens; roughly 65% of a dose is eliminated renally, so it is
+  co-eliminated with (and potentially competes with or perturbs the renal handling
+  of) other renally cleared cytotoxics such as methotrexate. Time-varying in principle
+  because bleomycin dosing is scheduled on specific protocol days relative to the
+  index drug.
+reference_category: 0 (no concomitant bleomycin).
+source_aliases:
+- alias: BLM
+  note: '`BLM` -- used in `Zhao_2025_methotrexate.R` (Eq. 5 writes the term as `e^BLM`
+    with `BLM = 0.08 when combined with BLM, otherwise = 0`; the register splits that
+    into a 0/1 indicator times an estimated coefficient).'
+  from: bullet
+example_models: Zhao_2025_methotrexate.R
+notes: Specific scope until a second model reuses the indicator. The direction found
+  by Zhao 2025 -- bleomycin *accelerates* methotrexate clearance -- is not mechanistically
+  established; the paper states plainly that "the influence of BLM on MTX remains
+  unexplored" and lists enzyme induction, transporter upregulation, oxidative-stress
+  modulation and detoxifying-enzyme activation as candidate explanations. A per-model
+  `covariateData[[CONMED_BLEOMYCIN]]$notes` should record the timing of bleomycin
+  relative to the index drug, because a covariate flagged at the subject level can
+  conflate a genuine interaction with a regimen-cohort difference when the two drugs
+  are not concurrent in plasma.
+gloss: canonical for concomitant bleomycin coadministration indicator
+section: Concomitant / prior medication

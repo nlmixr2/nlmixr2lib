@@ -1,0 +1,30 @@
+names:
+- SNP_SCN1A_RS3812718_AA
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *SCN1A* single-nucleotide polymorphism
+  rs3812718 (IVS5-91 G>A; intron 5 splice-donor region; *SCN1A* encodes the alpha-1
+  subunit Nav1.1 of the neuronal voltage-gated sodium channel). 1 = subject's genotype
+  is A/A (homozygous for the variant A allele), 0 = otherwise. Paired with [[SNP_SCN1A_RS3812718_GA]];
+  both indicators are 0 for the G/G reference group. Time-fixed per subject (germline
+  genotype).
+reference_category: 0 in combination with `SNP_SCN1A_RS3812718_GA` = 0, i.e. the G/G
+  genotype group (9 of 77 patients, 11.7%, in Nakashima 2015).
+example_models:
+- Nakashima_2015_valproic_acid.R
+- Nakashima_2015_valproic_acid_le18y.R
+- Nakashima_2015_valproic_acid_ge19y.R
+notes: Paired with [[SNP_SCN1A_RS3812718_GA]]; see that entry for the locus biology,
+  the unambiguous G-reference orientation, and the caution that the intercept and
+  slope coefficients partly offset so genotype cannot be summarised by its intercept
+  effect alone. The A allele is the variant and is the more common allele in the founding
+  Japanese cohort (frequency 61.7%), so the G/G reference group is small (9 patients)
+  and both coefficients carry wide bootstrap confidence intervals that span zero on
+  the intercept (-13.61 to 1.09 for G/A, -12.70 to 1.96 for A/A) while remaining bounded
+  away from zero on the slope (1.31 to 21.31 and 2.13 to 20.70) (Nakashima 2015 Table
+  3). The founding authors previously associated the A/A genotype with carbamazepine-resistant
+  epilepsy in the same patient population. Promote to general scope once a second
+  model ratifies the name.
+gloss: canonical for SCN1A rs3812718 homozygous A/A genotype indicator
+section: Pharmacogenomic SNPs

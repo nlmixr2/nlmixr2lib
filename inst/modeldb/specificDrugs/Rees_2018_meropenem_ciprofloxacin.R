@@ -73,8 +73,8 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
 
   ini({
     # --- Bacterial growth and subpopulations (Table 2, HFIM) ---
-    log10cfu0   <- 7.37;  label("Initial inoculum (log10 CFU/mL)")                                  # Table 2: Log10CFU0 = 7.37 (SE 2.53%)
-    log10cfumax <- 8.80;  label("Maximum population size (log10 CFU/mL)")                           # Table 2: Log10CFUmax = 8.80 (SE 0.796%)
+    log10_cfu0   <- 7.37;  label("Initial inoculum (log10 CFU/mL)")                                  # Table 2: Log10CFU0 = 7.37 (SE 2.53%)
+    log10_cfumax <- 8.80;  label("Maximum population size (log10 CFU/mL)")                           # Table 2: Log10CFUmax = 8.80 (SE 0.796%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")        # Table 2: k21 = 50.0 (fixed; fast replication, ref 69)
 
     # Mean generation time per subpopulation (minutes); growth rate k12 = 60/MGT (1/h)
@@ -87,14 +87,14 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
     log10mf_cip <- -4.31; label("Log10 ciprofloxacin mutation frequency; seeds CIP-resistant subpop (unitless)") # Table 2: Log10MFCIP = -4.31 (SE 3.78%)
 
     # --- Killing by meropenem (Table 2) ---
-    kmax_mem    <- 0.975; label("Maximum meropenem killing rate constant (1/h)")                   # Table 2: Kmax,MEM = 0.975 (SE 12.1%)
+    kkill_mem    <- 0.975; label("Maximum meropenem killing rate constant (1/h)")                   # Table 2: Kmax,MEM = 0.975 (SE 12.1%)
     kc50_ss_mem <- 2.08;  label("Meropenem KC50, double-susceptible (mg/L)")                       # Table 2: KC50,ss,MEM = 2.08 (SE 26.6%)
     kc50_ri_mem <- 24.5;  label("Meropenem KC50, MEM-resistant/CIP-intermediate (mg/L)")           # Table 2: KC50,ri,MEM = 24.5 (SE 13.0%)
     kc50_ir_mem <- 5.48;  label("Meropenem KC50, MEM-intermediate/CIP-resistant (mg/L)")           # Table 2: KC50,ir,MEM = 5.48 (SE 8.76%)
     hill_mem    <- 1.60;  label("Hill coefficient for meropenem killing (unitless)")               # Table 2: HILLMEM = 1.60 (SE 11.1%)
 
     # --- Killing by ciprofloxacin (Table 2) ---
-    kmax_cip    <- 5.28;  label("Maximum ciprofloxacin killing rate constant (1/h)")               # Table 2: Kmax,CIP = 5.28 (SE 6.58%)
+    kkill_cip    <- 5.28;  label("Maximum ciprofloxacin killing rate constant (1/h)")               # Table 2: Kmax,CIP = 5.28 (SE 6.58%)
     kc50_ss_cip <- 1.67;  label("Ciprofloxacin KC50, double-susceptible (mg/L)")                   # Table 2: KC50,ss,CIP = 1.67 (SE 13.9%)
     kc50_ri_cip <- 14.5;  label("Ciprofloxacin KC50, MEM-resistant/CIP-intermediate (mg/L)")       # Table 2: KC50,ri,CIP = 14.5 (SE 11.8%)
     kc50_ir_cip <- 45.8;  label("Ciprofloxacin KC50, MEM-intermediate/CIP-resistant (mg/L)")       # Table 2: KC50,ir,CIP = 45.8 (SE 10.3%)
@@ -116,8 +116,8 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
     k21 <- exp(lk21)
 
     # 1. Carrying capacity and total inoculum (log10 -> linear, CFU/mL)
-    cfumax <- 10^log10cfumax
-    cfu0   <- 10^log10cfu0
+    cfumax <- 10^log10_cfumax
+    cfu0   <- 10^log10_cfu0
 
     # 2. First-order growth rate constants from mean generation time
     #    k12 (1/h) = 60 / MGT(min)  (supplement: "k12 = 60/MGT")
@@ -142,12 +142,12 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
     #    NaN; the synergy factor in the KC50 base is guarded the same way.
     cmem_pos <- max(cmem, 0)
     syn_pos  <- max(syn, 0)
-    kill_ss <- kmax_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ss_mem)^hill_mem) +
-      kmax_cip * ccip / (ccip + kc50_ss_cip)
-    kill_ri <- kmax_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ri_mem)^hill_mem) +
-      kmax_cip * ccip / (ccip + kc50_ri_cip)
-    kill_ir <- kmax_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ir_mem)^hill_mem) +
-      kmax_cip * ccip / (ccip + kc50_ir_cip)
+    kill_ss <- kkill_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ss_mem)^hill_mem) +
+      kkill_cip * ccip / (ccip + kc50_ss_cip)
+    kill_ri <- kkill_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ri_mem)^hill_mem) +
+      kkill_cip * ccip / (ccip + kc50_ri_cip)
+    kill_ir <- kkill_mem * cmem_pos^hill_mem / (cmem_pos^hill_mem + (syn_pos * kc50_ir_mem)^hill_mem) +
+      kkill_cip * ccip / (ccip + kc50_ir_cip)
 
     # 6. Plateau factor (logistic carrying-capacity limit on successful replication)
     CFUall <- bact_susceptible_susceptible1 + bact_susceptible_susceptible2 + bact_resistant_intermediate1 + bact_resistant_intermediate2 + bact_intermediate_resistant1 + bact_intermediate_resistant2

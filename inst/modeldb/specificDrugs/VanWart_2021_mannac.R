@@ -29,6 +29,8 @@ VanWart_2021_mannac <- function() {
   # them as mg/L with IPRED = A(3) / (1/1000), and Van Wart 2021 Eqs. 3-4 write
   # them as concentrations with initial condition N0. No Neu5Ac volume is
   # defined anywhere, so none is asserted here.
+  paper_specific_parameters <- c("lslope0")
+
   compartmentData <- list(
     depot = list(analyte = "ManNAc", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ManNAc", units = "mg", specimen = "plasma", verified = TRUE),

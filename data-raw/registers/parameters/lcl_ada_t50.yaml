@@ -1,0 +1,14 @@
+names:
+- lcl_ada_t50
+type: log-transformed-pk
+role: Log-scale time on treatment at which an ADA-mediated clearance arm reaches half
+  of its maximum [[lcl_ada]] (time). IIV is `etalcl_ada_t50`.
+source_aliases:
+- alias: T50ADA
+  note: '`T50ADA`, `TVT50ADA` -- Yoshida 2024 Supplement S2.3.1.'
+  from: bullet
+example_models: Yoshida_2024_fazpilodemab.R
+notes: Ruling 2026-12-02 with [[lcl_ada]]. `checkModelConventions()` accepts a time-dependent
+  clearance line that uses `cl_ada_t50` as a registered time-varying form.
+gloss: canonical log-transformed onset midpoint of an ADA-mediated clearance arm
+section: Log-transformed structural PK parameters

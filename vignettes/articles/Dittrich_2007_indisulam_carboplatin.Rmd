@@ -1,0 +1,681 @@
+---
+title: "Indisulam and carboplatin PK and thrombocytopenia (Dittrich 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Indisulam and carboplatin PK and thrombocytopenia (Dittrich 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+This article documents and validates the two pharmacometric models reported by
+Dittrich et al. (2007) in their phase I and pharmacokinetic study of indisulam
+(E7070) in combination with carboplatin in adults with refractory solid tumours:
+
+1. **Carboplatin population PK model (`Dittrich_2007_carboplatin`)** --
+   a linear two-compartment intravenous population PK model for free
+   (ultrafilterable) carboplatin (Table 5, n = 16).
+2. **Combination thrombocytopenia exposure-response model
+   (`Dittrich_2007_indisulam_carboplatin_thrombocytopenia`)** --
+   a static modified multiplicative Hill model relating cycle-1 plasma
+   exposures of indisulam (`AUC_INDISULAM`) and ultrafilterable carboplatin
+   (`AUC_CARBO`) to cycle-1 relative nadir platelet count (Equation 3 and
+   Figure 3, n = 14).
+
+Indisulam pharmacokinetics were **not** re-estimated in Dittrich et al. (2007);
+the authors applied the previously published multi-compartment indisulam
+monotherapy model of Zandvliet et al. (2006) to confirm the absence of a
+pharmacokinetic interaction with carboplatin (Figure 1). Accordingly, only the
+two models newly estimated in Dittrich et al. (2007) are packaged here.
+
+* Citation: `r rxode2::rxode(readModelDb("Dittrich_2007_carboplatin"))$reference`
+* Carboplatin PK description: `r rxode2::rxode(readModelDb("Dittrich_2007_carboplatin"))$description`
+* Thrombocytopenia E-R description: `r rxode2::rxode(readModelDb("Dittrich_2007_indisulam_carboplatin_thrombocytopenia"))$description`
+* Article: [Br J Cancer 2007;96(4):559-566](https://doi.org/10.1038/sj.bjc.6603606) ([PMC2360043](https://pmc.ncbi.nlm.nih.gov/articles/PMC2360043/))
+
+# Population
+
+Sixteen eligible adults with refractory solid tumours received study treatment
+across two European centres (Kaiser Franz Josef-Spital, Vienna, Austria; and
+The Netherlands Cancer Institute / Slotervaart Hospital, Amsterdam, The
+Netherlands) and were evaluable for pharmacokinetics (Dittrich et al. 2007,
+Table 2). Baseline characteristics were: 5 males (31%) and 11 females (69%),
+100% Caucasian, median age 63 years (range 19-81 years), median height 164 cm
+(range 153-185 cm), and median time since diagnosis 30 months (range 2-335
+months); body weight was not tabulated in Table 2. Tumour types included
+sarcoma (3), renal cell (2), lung (2), colorectal (2), ovarian (2), pancreas
+(2), adenocarcinoma (1), melanoma (1), and gastric cancer (1). All patients had
+prior surgery (100%), and most had received prior chemotherapy (1-4 courses) or
+radiotherapy (31%).
+
+Patients received indisulam as a 1-h IV infusion on day 1 (350, 500, or 600
+mg/m^2) followed by carboplatin as a 30-min IV infusion on day 2 (dosed via the
+Calvert formula with Cockcroft-Gault creatinine clearance to target an AUC of 5
+or 6 mg*min/mL) in a planned 3-weekly cycle across four cohorts: 350/6 (n = 4),
+500/6 (n = 3), 600/6 (n = 4), and 600/5 (n = 5) (Table 3). Two patients died of
+progressive disease during cycle 1, leaving 14 patients evaluable for the
+cycle-1 thrombocytopenia exposure-response analysis.
+
+The same population metadata is stored programmatically on both models and can
+be inspected via `rxode2::rxode(readModelDb("Dittrich_2007_carboplatin"))$population`
+and `rxode2::rxode(readModelDb("Dittrich_2007_indisulam_carboplatin_thrombocytopenia"))$population`.
+
+# Source trace
+
+Every parameter estimate carries an in-file trailing source comment in
+`inst/modeldb/specificDrugs/Dittrich_2007_carboplatin.R` and
+`inst/modeldb/specificDrugs/Dittrich_2007_indisulam_carboplatin_thrombocytopenia.R`.
+The tables below summarise the provenance of every parameter and structural
+equation.
+
+## Carboplatin population PK (`Dittrich_2007_carboplatin`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL) | `log(4.87)` L/h (%SE 6) | Dittrich 2007 Table 5, row 'Clearance CL (l h-1)' |
+| `lvc` (V1) | `log(15.5)` L (%SE 20) | Dittrich 2007 Table 5, row 'Central volume of distribution V1 (l)' |
+| `lq` (Q) | `log(3.46)` L/h (%SE 18) | Dittrich 2007 Table 5, row 'Intercompartmental clearance Q (l h-1)' |
+| `lvp` (V2) | `log(9.94)` L (%SE 11) | Dittrich 2007 Table 5, row 'Peripheral volume of distribution V2 (l)' |
+| `etalcl` variance | `0.01525902` (`log(1 + 0.124^2)`, IIV 12.4%, %SE 29) | Dittrich 2007 Table 5, CL IIV% column |
+| `etalvc` variance | `0.36342681` (`log(1 + 0.662^2)`, IIV 66.2%, %SE 147) | Dittrich 2007 Table 5, V1 IIV% column |
+| `cov(etalcl, etalvc)` | `0.04988069` (`0.67 * sqrt(var_cl * var_vc)`) | Dittrich 2007 Table 5, row 'Correlation coefficient rho CL~V1' = 0.67 |
+| `etalq` variance | `0.07704318` (`log(1 + 0.283^2)`, IIV 28.3%, %SE 39) | Dittrich 2007 Table 5, Q IIV% column |
+| `etalvp` variance | `0.03845507` (`log(1 + 0.198^2)`, IIV 19.8%, %SE 41) | Dittrich 2007 Table 5, V2 IIV% column |
+| `propSd` | `0.095` (9.50%, %SE 11) | Dittrich 2007 Table 5, row 'Proportional residual error (%)'; NONMEM V log-transformed data |
+| Linear 2-cmt IV ODEs (`central`, `peripheral1`) | `d/dt(central)`, `d/dt(peripheral1)` | Dittrich 2007 Methods, 'Population pharmacokinetic analysis', p. 560 |
+
+## Combination thrombocytopenia exposure-response (`Dittrich_2007_indisulam_carboplatin_thrombocytopenia`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lauc50_indisulam` (`AUC50ind`) | `log(28.5)` mg*min/mL (RSE 21%) | Dittrich 2007 Results, 'Pharmacokinetic-pharmacodynamic analysis', p. 562; Equation 3 |
+| `lauc50_carboplatin` (`AUC50carb`) | `log(7.74)` mg*min/mL (RSE 13%) | Dittrich 2007 Results, 'Pharmacokinetic-pharmacodynamic analysis', p. 562; Equation 3 |
+| `hill_indisulam` (`gamma1`) | `fixed(1)` (P = 0.57 vs 1) | Dittrich 2007 Results, 'Pharmacokinetic-pharmacodynamic analysis', p. 562; Equation 3 |
+| `hill_carboplatin` (`gamma2`) | `10.9` (RSE 70%) | Dittrich 2007 Results, 'Pharmacokinetic-pharmacodynamic analysis', p. 562; Equation 3 |
+| `addSd` | `fixed(0)` (not reported) | Unreported in source; deterministic typical-value predictor (see Assumptions and deviations) |
+| Modified multiplicative Hill equation | `nadir / baseline = (1 - AUCind^g1 / (AUCind^g1 + AUC50ind^g1)) * (1 - AUCcarb^g2 / (AUCcarb^g2 + AUC50carb^g2))` | Dittrich 2007 Methods, Equation 3, p. 560; Figure 3A-C |
+| Canonical output mapping | `nadir_platelet_pct_change = 100 * (nadir / baseline - 1)` | Mapped to canonical `nadir_platelet_pct_change` (signed % change from baseline) |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. For the
+carboplatin population PK simulation we generate a virtual cohort of 150
+patients per carboplatin regimen (below the 200-subject-per-arm cap) receiving
+a 30-min (0.5 h) IV infusion on day 2.
+
+In Dittrich et al. (2007), administered carboplatin doses were calculated via
+the Calvert formula using enzymatic serum creatinine in the Cockcroft-Gault
+equation, which systematically overpredicted true carboplatin clearance (Figure
+2) and produced median observed AUCs of **6.1 mg*min/mL** (target 5 mg*min/mL)
+and **6.7 mg*min/mL** (target 6 mg*min/mL), with an overall range of 5-10
+mg*min/mL. With typical CL = 4.87 L/h (81.17 mL/min), those median exposures
+correspond to typical administered doses of **495 mg** (target AUC 5 arm,
+Calvert-predicted CL ~ 99 mL/min) and **544 mg** (target AUC 6 arm,
+Calvert-predicted CL ~ 91 mL/min). Observation times cover the 23-h clinical
+sampling schedule (0, 0.5, 1.5, 2.5, 4.5, 6.5, 8.5, 23.5 h) plus denser points
+out to 48 h so both Cmax and terminal elimination are resolved accurately for
+PKNCA.
+
+```{r cohort}
+set.seed(200704)
+
+# Typical carboplatin CL = 4.87 L/h = 81.17 mL/min.
+# Doses anchored to Dittrich 2007 median observed AUCs (6.1 and 6.7 mg*min/mL):
+#   495 mg / 81.17 mL/min = 6.10 mg*min/mL (Target AUC 5 mg*min/mL arm)
+#   544 mg / 81.17 mL/min = 6.70 mg*min/mL (Target AUC 6 mg*min/mL arm)
+obs_times <- sort(unique(c(
+  0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 4.5, 6, 6.5, 8, 8.5,
+  12, 16, 20, 23.5, 24, 30, 36, 48
+)))
+
+make_carbo_cohort <- function(n, dose_mg, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    cmt = "central",
+    amt = dose_mg,
+    dur = 0.5,
+    treatment = treatment_label,
+    dose_mg = dose_mg
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "central",
+      amt = NA_real_,
+      dur = NA_real_,
+      treatment = treatment_label,
+      dose_mg = dose_mg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events_pk <- dplyr::bind_rows(
+  make_carbo_cohort(n_per_arm, 495, "Target AUC 5 mg*min/mL (495 mg)", id_offset = 0L),
+  make_carbo_cohort(n_per_arm, 544, "Target AUC 6 mg*min/mL (544 mg)", id_offset = n_per_arm)
+)
+
+# Guard against duplicate subject IDs across arms.
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+## Carboplatin population PK
+
+We run both a stochastic population simulation (with full IIV including the
+CL-V1 correlation `rho = 0.67`, plus proportional residual error) and a
+deterministic typical-value simulation (`rxode2::zeroRe()`) with tight numeric
+integrator tolerances for exact closed-form checks.
+
+```{r simulate-pk}
+mod_pk <- readModelDb("Dittrich_2007_carboplatin")
+
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = events_pk,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+# Relative non-negativity guard for the numeric ODE solver.
+stopifnot(!anyNA(sim_pk$Cc))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+# Typical-value (zero random effects) single-subject simulation per arm.
+events_pk_typ <- dplyr::bind_rows(
+  make_carbo_cohort(1L, 495, "Target AUC 5 mg*min/mL (495 mg)", id_offset = 0L),
+  make_carbo_cohort(1L, 544, "Target AUC 6 mg*min/mL (544 mg)", id_offset = 1L)
+)
+mod_pk_typ <- mod_pk |> rxode2::zeroRe()
+sim_pk_typ <- rxode2::rxSolve(
+  mod_pk_typ,
+  events = events_pk_typ,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_pk_typ$Cc))
+stopifnot(all(sim_pk_typ$Cc >= -1e-6 * max(sim_pk_typ$Cc)))
+```
+
+## Combination thrombocytopenia exposure-response
+
+We evaluate `Dittrich_2007_indisulam_carboplatin_thrombocytopenia` across:
+(1) the indisulam AUC profile at median carboplatin exposure (`6.7 mg*min/mL`,
+Figure 3A); (2) the carboplatin AUC profile at median indisulam exposure
+(`94 mg*min/mL`, Figure 3B); and (3) the four dose-escalation cohorts from
+Tables 1 and 3 using the paper's published median exposures.
+
+```{r simulate-pd}
+mod_pd <- readModelDb("Dittrich_2007_indisulam_carboplatin_thrombocytopenia")
+
+# Grid for Figure 3A: AUC_INDISULAM 0-200 mg*min/mL at median AUC_CARBO = 6.7
+grid_fig3a <- tibble::tibble(
+  id = seq_len(101L),
+  time = 0,
+  evid = 0L,
+  AUC_INDISULAM = seq(0, 200, by = 2),
+  AUC_CARBO = 6.7
+)
+sim_fig3a <- rxode2::rxSolve(
+  mod_pd,
+  events = grid_fig3a,
+  keep = c("AUC_INDISULAM", "AUC_CARBO")
+) |>
+  as.data.frame()
+
+# Grid for Figure 3B: AUC_CARBO 5-10 mg*min/mL at median AUC_INDISULAM = 94
+grid_fig3b <- tibble::tibble(
+  id = seq_len(101L),
+  time = 0,
+  evid = 0L,
+  AUC_INDISULAM = 94,
+  AUC_CARBO = seq(5, 10, length.out = 101L)
+)
+sim_fig3b <- rxode2::rxSolve(
+  mod_pd,
+  events = grid_fig3b,
+  keep = c("AUC_INDISULAM", "AUC_CARBO")
+) |>
+  as.data.frame()
+
+# Trial dose levels using published median AUCs (Results p. 561-562)
+cohort_aucs <- tibble::tibble(
+  id = 1:4,
+  time = 0,
+  evid = 0L,
+  dose_level = c(
+    "350 mg/m^2 + AUC 6",
+    "500 mg/m^2 + AUC 6",
+    "600 mg/m^2 + AUC 6",
+    "600 mg/m^2 + AUC 5"
+  ),
+  AUC_INDISULAM = c(47, 94, 116, 116),
+  AUC_CARBO = c(6.7, 6.7, 6.7, 6.1)
+)
+sim_cohorts_pd <- rxode2::rxSolve(
+  mod_pd,
+  events = cohort_aucs,
+  keep = c("dose_level", "AUC_INDISULAM", "AUC_CARBO")
+) |>
+  as.data.frame()
+
+# Deterministic verification against Equation 3 to machine precision.
+eq3_exact <- function(auc_ind, auc_carb) {
+  ind_f <- 1 - auc_ind / (auc_ind + 28.5)
+  carb_f <- 1 - (auc_carb^10.9) / (auc_carb^10.9 + 7.74^10.9)
+  100 * ind_f * carb_f
+}
+
+stopifnot(max(abs(sim_fig3a$nadir_platelet_pct_baseline -
+  eq3_exact(sim_fig3a$AUC_INDISULAM, sim_fig3a$AUC_CARBO))) < 1e-10)
+stopifnot(max(abs(sim_fig3b$nadir_platelet_pct_baseline -
+  eq3_exact(sim_fig3b$AUC_INDISULAM, sim_fig3b$AUC_CARBO))) < 1e-10)
+stopifnot(max(abs(
+  sim_fig3a$nadir_platelet_pct_change - (sim_fig3a$nadir_platelet_pct_baseline - 100)
+)) < 1e-10)
+```
+
+# Replicate published figures
+
+## Carboplatin ultrafiltrate concentration-time profiles (Table 5 model)
+
+Dittrich et al. (2007) do not print a concentration-time VPC for carboplatin;
+Figure 1 shows indisulam goodness-of-fit and Figure 2 shows observed vs
+Calvert-predicted carboplatin clearance. The plot below displays the simulated
+carboplatin ultrafiltrate population profiles (median and 5th-95th prediction
+interval) over the 24-h post-dose period for the two carboplatin target-AUC
+arms.
+
+```{r figure-carbo-vpc}
+vpc_pk <- sim_pk |>
+  dplyr::filter(time >= 0.25, time <= 24) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_pk, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-3), ymax = Q95), alpha = 0.25, fill = "#2b6cb0") +
+  geom_line(color = "#1a365d", linewidth = 0.9) +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of 30-min IV infusion (h)",
+    y = "Ultrafiltrable carboplatin concentration (mg/L)",
+    title = "Simulated carboplatin ultrafiltrate profiles (Dittrich 2007 Table 5)",
+    caption = "Solid line: median; shaded band: 5th-95th percentiles (n = 150 per arm)."
+  ) +
+  theme_bw()
+```
+
+## Figure 2 context: simulated individual carboplatin clearance
+
+Figure 2 of Dittrich et al. (2007) plots observed individual carboplatin
+clearance (range roughly 53-122 mL/min, typical value 4.87 L/h = 81.2 mL/min)
+against Calvert-predicted clearance (75-155 mL/min), showing systematic
+overprediction by Cockcroft-Gault/Calvert when enzymatic serum creatinine is
+used. We verify that individual clearances sampled from `Dittrich_2007_carboplatin`
+span the published population clearance distribution around 81.2 mL/min (12.4%
+IIV CV).
+
+```{r figure-2-cl}
+cl_ind <- sim_pk |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(cl_ml_min = dplyr::first(cl) * 1000 / 60, .groups = "drop")
+
+ggplot(cl_ind, aes(x = cl_ml_min)) +
+  geom_histogram(bins = 25, fill = "#4a5568", color = "white", alpha = 0.85) +
+  geom_vline(xintercept = 4.87 * 1000 / 60, linetype = "dashed", color = "#c53030", linewidth = 0.9) +
+  labs(
+    x = "Individual carboplatin clearance (mL/min)",
+    y = "Number of virtual subjects",
+    title = "Simulated individual carboplatin CL distribution (Dittrich 2007 Table 5 / Figure 2)",
+    caption = "Dashed line: typical CL = 4.87 L/h (81.2 mL/min), IIV CV = 12.4%; contextualises Figure 2 of Dittrich 2007."
+  ) +
+  theme_bw()
+```
+
+## Figure 3A: relative nadir platelet count vs indisulam AUC
+
+```{r figure-3a}
+# Replicates Figure 3A of Dittrich 2007: relative nadir platelet count (% of
+# baseline) vs indisulam AUC at median carboplatin AUC (6.7 mg*min/mL).
+ggplot(sim_fig3a, aes(x = AUC_INDISULAM, y = nadir_platelet_pct_baseline)) +
+  geom_line(color = "#1a365d", linewidth = 1) +
+  coord_cartesian(xlim = c(0, 200), ylim = c(0, 50)) +
+  labs(
+    x = "AUC indisulam (mg*min/mL)",
+    y = "Nadir platelet count (% of baseline)",
+    title = "Figure 3A -- Nadir platelet count vs indisulam exposure",
+    caption = "Replicates Figure 3A of Dittrich 2007 at median carboplatin AUC = 6.7 mg*min/mL."
+  ) +
+  theme_bw()
+```
+
+## Figure 3B: relative nadir platelet count vs carboplatin AUC
+
+```{r figure-3b}
+# Replicates Figure 3B of Dittrich 2007: relative nadir platelet count (% of
+# baseline) vs carboplatin ultrafiltrate AUC at median indisulam AUC (94 mg*min/mL).
+ggplot(sim_fig3b, aes(x = AUC_CARBO, y = nadir_platelet_pct_baseline)) +
+  geom_line(color = "#1a365d", linewidth = 1) +
+  coord_cartesian(xlim = c(0, 10.5), ylim = c(0, 50)) +
+  labs(
+    x = "AUC carboplatin ultrafiltrate (mg*min/mL)",
+    y = "Nadir platelet count (% of baseline)",
+    title = "Figure 3B -- Nadir platelet count vs carboplatin exposure",
+    caption = "Replicates Figure 3B of Dittrich 2007 at median indisulam AUC = 94 mg*min/mL."
+  ) +
+  theme_bw()
+```
+
+## Model-predicted cycle-1 nadir platelet count across trial dose levels
+
+```{r pd-cohort-table}
+sim_cohorts_pd |>
+  dplyr::select(
+    dose_level,
+    AUC_INDISULAM,
+    AUC_CARBO,
+    nadir_platelet_pct_baseline,
+    nadir_platelet_pct_change
+  ) |>
+  dplyr::mutate(
+    nadir_platelet_pct_baseline = round(nadir_platelet_pct_baseline, 1),
+    nadir_platelet_pct_change = round(nadir_platelet_pct_change, 1)
+  ) |>
+  dplyr::rename(
+    "Dose level (Indisulam / Carboplatin)" = dose_level,
+    "Median AUC indisulam (mg*min/mL)" = AUC_INDISULAM,
+    "Median AUC carboplatin (mg*min/mL)" = AUC_CARBO,
+    "Predicted nadir (% of baseline)" = nadir_platelet_pct_baseline,
+    "Predicted nadir (% change from baseline)" = nadir_platelet_pct_change
+  ) |>
+  knitr::kable(
+    caption = "Predicted cycle-1 nadir platelet counts at the published median exposures for the four dose cohorts of Dittrich 2007."
+  )
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the simulated carboplatin ultrafiltrate profiles (grouped by
+`treatment` and `id`) and verify both:
+
+1. **Deterministic structural identities** (typical-value `zeroRe()` solve):
+   `AUC0-inf` matches `Dose / CL` (`495 / 4.87 = 101.64 mg*h/L` and
+   `544 / 4.87 = 111.70 mg*h/L`), and terminal half-life matches the exact
+   two-compartment `log(2) / beta` (`4.67 h`).
+2. **Comparison against published median exposures** (population simulation):
+   simulated `AUC0-inf` converted to `mg*min/mL` (`aucinf.obs * 60 / 1000`)
+   matches the paper's published median carboplatin AUCs (`6.1 mg*min/mL` for
+   target 5 and `6.7 mg*min/mL` for target 6).
+
+```{r pknca}
+# Prepare PKNCA concentration input: filter on !is.na(Cc) only, floor tiny
+# integrator undershoot, and guarantee a time = 0 row per (id, treatment).
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Typical-value PKNCA check against exact analytical 2-compartment identities.
+sim_nca_typ <- sim_pk_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_typ <- dplyr::bind_rows(
+  sim_nca_typ,
+  sim_nca_typ |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df_typ <- events_pk_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca_typ, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_df_typ, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals
+))
+
+typ_tbl <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life", "cmax", "tmax")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Exact analytical two-compartment parameters (Table 5):
+cl_tv <- 4.87; vc_tv <- 15.5; q_tv <- 3.46; vp_tv <- 9.94
+kel_tv <- cl_tv / vc_tv; k12_tv <- q_tv / vc_tv; k21_tv <- q_tv / vp_tv
+ksum_tv <- kel_tv + k12_tv + k21_tv
+beta_tv <- 0.5 * (ksum_tv - sqrt(ksum_tv^2 - 4 * kel_tv * k21_tv))
+thalf_beta_exact <- log(2) / beta_tv
+
+# Verify deterministic PKNCA matches Dose/CL and terminal half-life within 1%.
+expected_auc_h <- c(495, 544) / cl_tv
+stopifnot(max(abs(typ_tbl$aucinf.obs / expected_auc_h - 1)) < 0.01)
+stopifnot(max(abs(typ_tbl$half.life / thalf_beta_exact - 1)) < 0.01)
+```
+
+## Comparison against published NCA
+
+Dittrich et al. (2007) report median observed carboplatin exposures of
+`6.1 mg*min/mL` (`101.67 mg*h/L`) for target AUC 5 mg*min/mL and `6.7 mg*min/mL`
+(`111.67 mg*h/L`) for target AUC 6 mg*min/mL (overall range 5-10 mg*min/mL).
+The table below compares simulated PKNCA medians against these published target
+exposures using `nlmixr2lib::ncaComparisonTable()`, followed by the full
+PKNCA summary across all simulated endpoints.
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,                         ~aucinf.obs,
+  "Target AUC 5 mg*min/mL (495 mg)",  6.1 * 1000 / 60,
+  "Target AUC 6 mg*min/mL (544 mg)",  6.7 * 1000 / 60
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published carboplatin AUC0-inf (converted via 1 mg*min/mL = 16.67 mg*h/L). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Full PKNCA summary (median [5th-95th percentile]) by treatment arm
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary_str = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary_str) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (mg*h/L)" = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated carboplatin ultrafiltrate PKNCA summary (median and 5th-95th percentiles, n = 150 per arm)."
+  )
+```
+
+## Sequential PK to thrombocytopenia exposure-response link
+
+To show how the two packaged models compose in practice, we pass each virtual
+subject's PKNCA carboplatin `AUC0-inf` (converted to `mg*min/mL`) into
+`Dittrich_2007_indisulam_carboplatin_thrombocytopenia` at the recommended
+phase II indisulam dose exposure (`AUC_INDISULAM = 94 mg*min/mL`, median at
+500 mg/m^2).
+
+```{r pk-to-pd}
+subj_auc_carbo <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(
+    AUC_CARBO = PPORRES * 60 / 1000,
+    AUC_INDISULAM = 94,
+    time = 0,
+    evid = 0L
+  ) |>
+  dplyr::select(id, time, evid, treatment, AUC_INDISULAM, AUC_CARBO)
+
+sim_linked <- rxode2::rxSolve(
+  mod_pd,
+  events = subj_auc_carbo,
+  keep = c("treatment", "AUC_CARBO")
+) |>
+  as.data.frame()
+
+sim_linked |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc_carbo_med = stats::median(AUC_CARBO, na.rm = TRUE),
+    nadir_pct_base_med = stats::median(nadir_platelet_pct_baseline, na.rm = TRUE),
+    nadir_pct_base_q05 = stats::quantile(nadir_platelet_pct_baseline, 0.05, na.rm = TRUE),
+    nadir_pct_base_q95 = stats::quantile(nadir_platelet_pct_baseline, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    auc_carbo_med = round(auc_carbo_med, 2),
+    nadir_str = sprintf("%.1f (%.1f-%.1f)", nadir_pct_base_med, nadir_pct_base_q05, nadir_pct_base_q95)
+  ) |>
+  dplyr::select(treatment, auc_carbo_med, nadir_str) |>
+  dplyr::rename(
+    "Carboplatin arm" = treatment,
+    "Median carboplatin AUC (mg*min/mL)" = auc_carbo_med,
+    "Predicted nadir platelet (% of baseline, median [5th-95th])" = nadir_str
+  ) |>
+  knitr::kable(
+    caption = "Linked simulation: carboplatin PopPK variability propagated into the Equation 3 thrombocytopenia model at median indisulam exposure (94 mg*min/mL, 500 mg/m^2)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Indisulam PK not re-estimated:** Dittrich et al. (2007) did not fit a new
+  indisulam PK model; they externally evaluated the previously published
+  Zandvliet et al. (2006) multi-compartment indisulam model (Figure 1).
+  Accordingly, only the carboplatin ultrafiltrate PopPK model (Table 5) and the
+  combination thrombocytopenia exposure-response model (Equation 3) are
+  packaged here.
+- **Virtual cohort dosing:** Table 2 of Dittrich et al. (2007) does not report
+  patient body weights or individual Calvert-calculated carboplatin doses, and
+  the Table 5 carboplatin PopPK model contains no covariates. For the PKNCA
+  demonstration, fixed doses of 495 mg and 544 mg (30-min IV infusion) were
+  chosen so that `Dose / CL_typical` (`CL = 4.87 L/h = 81.17 mL/min`) matches
+  the paper's published median observed carboplatin AUCs of 6.1 mg*min/mL
+  (target 5) and 6.7 mg*min/mL (target 6), reflecting the ~15-20% Calvert
+  clearance overprediction shown in Figure 2.
+- **IIV variance and covariance conversion:** Table 5 reports log-normal IIV as
+  CV% (`12.4%`, `66.2%`, `28.3%`, `19.8%`) and the CL-V1 correlation (`rho =
+  0.67`). These are converted to `ini()` variances via `omega^2 = log(1 +
+  CV^2)` and covariance `cov = rho * sqrt(var_cl * var_vc)`.
+- **Thrombocytopenia output scale mapping:** Equation 3 of Dittrich et al.
+  (2007) expresses the response as `nadir / baseline` (0-1) and Figure 3 plots
+  `% of baseline` (0-100%). The packaged model uses the library's canonical
+  observation variable `nadir_platelet_pct_change = 100 * (nadir / baseline - 1)`
+  (signed percent change from baseline, -100% to 0%) and also returns
+  `nadir_platelet_ratio` and `nadir_platelet_pct_baseline` inside `model()` so
+  all three representations are immediately accessible.
+- **Unreported residual variability in the exposure-response model:** Dittrich
+  et al. (2007) report point estimates and RSEs for `AUC50ind`, `AUC50carb`,
+  and `gamma2` (with `gamma1` fixed to 1), but do not report IIV or residual
+  error magnitude for Equation 3. The packaged exposure-response model encodes
+  `addSd <- fixed(0)` rather than inventing an unreported variance and acts as
+  a deterministic typical-value predictor.
+- **Covariate canonical naming:** The maintainers registered `AUC_INDISULAM`
+  (member of the `AUC_<INN>` family, units `mg*min/mL`) in
+  `inst/references/covariate-columns.md` and reused the existing canonical
+  `AUC_CARBO` (broadening its description to cover per-subject cycle-1
+  myelosuppression exposure drivers as well as per-cycle tumour-dynamics
+  drivers).
+- **Errata check:** No erratum, corrigendum, or correction notice was found in
+  the PMC full-text archive record for Dittrich et al. (2007)
+  (`doi:10.1038/sj.bjc.6603606`, PMC2360043, PMC last updated 2026-02-22).

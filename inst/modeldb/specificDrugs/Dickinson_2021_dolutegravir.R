@@ -118,7 +118,7 @@ Dickinson_2021_dolutegravir <- function() {
     label("Mother-to-breast-milk transfer rate constant kM-BM (1/h)") # Table 2 'kM-BM' = 0.0027 1/h (RSE 32.3%)
     lk_milk_central <- log(16.3)
     label("Breast-milk-to-mother transfer rate constant kBM-M (1/h)") # Table 2 'kBM-M' = 16.3 1/h (RSE 4.6%)
-    lvmilk <- fixed(log(0.125))
+    lv_milk <- fixed(log(0.125))
     label("Breast-milk compartment volume VBM (L)") # Table 2 'VBM' = 0.125 L (Fixed); Results: fixed from refs 16 and 18 for identifiability
 
     # IIV (Table 2 footnote b), reported as percentages and converted with
@@ -160,7 +160,7 @@ Dickinson_2021_dolutegravir <- function() {
     k_fetal_central <- exp(lk_fetal_central)
     k_central_milk <- exp(lk_central_milk)
     k_milk_central <- exp(lk_milk_central)
-    vmilk <- exp(lvmilk)
+    v_milk <- exp(lv_milk)
 
     # 3. Micro-constants.
     kel <- cl / vc
@@ -186,7 +186,7 @@ Dickinson_2021_dolutegravir <- function() {
 
     # 5. Observations. Dose in mg and volumes in L give mg/L.
     Cfetal <- fetal
-    Cmilk <- milk / vmilk
+    Cmilk <- milk / v_milk
 
     Cc ~ prop(propSd)
     Cfetal ~ prop(propSd_Cfetal)

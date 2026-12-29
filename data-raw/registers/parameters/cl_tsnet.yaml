@@ -1,0 +1,15 @@
+names:
+- cl_tsnet
+type: bare-pk
+role: Bare counterpart of `lcl_tsnet`. Net renal tubular-secretion component (secretion
+  minus reabsorption) of a renal clearance decomposition `CL_renal_total = GFR + CL_tsnet`.
+source_aliases:
+- alias: nCTS
+  note: '`nCTS`, `CL_SEC`.'
+  from: header
+- alias: CL_SEC
+  note: '`nCTS`, `CL_SEC`.'
+  from: header
+example_models: Chen_2025_iohexol_creatinine.R
+gloss: canonical bare net-tubular-secretion clearance arm
+section: Bare structural PK parameters

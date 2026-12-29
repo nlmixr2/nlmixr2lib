@@ -1,0 +1,11 @@
+names:
+- kon_alb
+type: paper-named-param
+role: Association rate constant for reversible drug or ligand binding to albumin.
+example_models:
+- Kolodkin_2013_cortisol_qsp.R
+- MethvenJeknic_2026_attrcm_fpe_invitro.R
+- Ulaszek_2026_tafamidis_qsp.R
+gloss: canonical association rate constant for reversible drug or ligand binding to
+  albumin
+section: Paper-named mechanistic parameters

@@ -1,0 +1,25 @@
+names:
+- rcrit
+type: paper-named-param
+role: Radius (length) of a spherical tumour at which the nutrient concentration at
+  its centre first falls to the necrosis threshold. Below the matching critical volume
+  `vcrit = 4/3 * pi * rcrit^3` every cell proliferates (`GF = 1`); above it the growth
+  fraction follows from the diffusion constraint `vcrit / V = (1 + 2x)^(3/2) * (1
+  - x)^3` with `x = (1 - GF)^(1/3)`. Inside `model()` the bare name is `rcrit`; the
+  transformed `lrcrit` (log) or `probitrcrit` (probit) form is used in `ini()`.
+example_models:
+- Nasim_2022_irinotecan_diffusionLimited_sw620_mouse.R
+- Nasim_2022_diffusionLimited_sw620_mouse.R
+- Nasim_2022_diffusionLimited_calu6_mouse.R
+- Nasim_2022_diffusionLimited_pdac_mouse.R
+- Nasim_2022_diffusionLimited_brca_mouse.R
+- Nasim_2022_diffusionLimited_nsclc_mouse.R
+- Nasim_2022_diffusionLimited_gc_mouse.R
+- Nasim_2022_diffusionLimited_crc_mouse.R
+- Nasim_2022_diffusionLimited_cm_mouse.R
+notes: A size threshold of the tumour itself, not a drug or biomarker threshold (compare
+  `thres`, `cthres`, `tre`). A model that estimates the critical volume directly should
+  carry it as `vcrit` and derive `rcrit` if needed, rather than registering a second
+  name.
+gloss: canonical critical tumour radius at which a necrotic core forms
+section: Paper-named mechanistic parameters

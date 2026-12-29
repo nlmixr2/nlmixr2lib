@@ -1,0 +1,13 @@
+names:
+- prob_vgpr_central
+role: Probability (0..1) that a multiple-myeloma patient achieves a very good partial
+  response or better (VGPR, CR or stringent CR, IMWG criteria) as adjudicated by an
+  independent review committee, in a static landmark exposure-response logistic model.
+example_models: Gupta_2017b_ixazomib_vgpr.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Nested
+  between `prob_cr_central` (contained in it) and `prob_orr_central` (containing it);
+  separately fitted models are not constrained to stay ordered at every exposure.
+  An investigator-assessed version would be `prob_vgpr_investigator`.
+gloss: canonical central-assessment very-good-partial-response-or-better probability
+  output
+section: Paper-specific PD-endpoint output states

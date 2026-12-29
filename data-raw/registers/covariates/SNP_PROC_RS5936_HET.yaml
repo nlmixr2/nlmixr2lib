@@ -1,0 +1,26 @@
+names:
+- SNP_PROC_RS5936_HET
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the protein C gene (*PROC*) synonymous
+  polymorphism rs5936 (G>T). 1 = subject is heterozygous (T/G); 0 = otherwise (the
+  paired `SNP_PROC_RS5936_HOM` flags the T/T stratum, and both 0 denotes the G/G reference
+  stratum). Time-fixed per subject (germline genotype).
+reference_category: 0 (G/G homozygote, when paired with `SNP_PROC_RS5936_HOM` = 0).
+source_aliases:
+- alias: PROC
+  note: '`PROC` (`T/G` level) -- used in `Lv_2017_warfarin.R`, `Lv_2017_warfarin_r.R`,
+    and `Lv_2017_warfarin_s.R` (Lv 2017 Methods Genotyping, Table 1, Table 4, and
+    Table 5).'
+  from: bullet
+example_models:
+- Lv_2017_warfarin.R
+- Lv_2017_warfarin_r.R
+- Lv_2017_warfarin_s.R
+notes: 'Member of the auto-approved `SNP_<GENE>_RS<rsid>` family, paired with `SNP_PROC_RS5936_HOM`.
+  Cohort genotype distribution in Lv 2017 (n = 59 Chinese patients with CHD and AF,
+  Table 1): G/G 18.64% (11/59), T/G 59.32% (35/59), T/T 22.03% (13/59). Distinct from
+  `PROCALCITONIN` (serum procalcitonin biomarker).'
+gloss: canonical for PROC rs5936 (G>T) heterozygous T/G genotype indicator
+section: COPD FEV1 meta-analysis columns

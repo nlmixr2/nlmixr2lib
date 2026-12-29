@@ -1,0 +1,38 @@
+names:
+- CU_ASP8232
+type: continuous
+scope: specific
+units: nM
+description: Time-varying unbound (not bound to soluble or membrane-bound VAP-1) plasma
+  concentration of the vascular adhesion protein-1 (VAP-1) inhibitor ASP8232 (Cu),
+  used as the exposure driver for a PD-only exposure-response model whose PK layer
+  is defined in a separate paper. Per-observation covariate; supplied by the user
+  in the event table because the modelling paper (Hoefman 2021, PD/ER) does not embed
+  a PK compartment. The exposure time-course is produced by the companion multi-target
+  TMDD PK-PD paper (Snelder 2021, `doi:10.1007/s10928-020-09717-w`) and consumed by
+  the PD-layer paper (Hoefman 2021, `doi:10.1007/s10928-020-09716-x`).
+source_aliases:
+- alias: Cu
+  note: '`Cu` -- Hoefman 2021 Methods Sampling-and-measurements subsection and Table
+    1 caption: `Cu model-predicted unbound ASP8232 plasma concentration in nM`; identical
+    orientation, no value transformation.'
+  from: bullet
+example_models: Hoefman_2021_asp8232.R
+notes: 'Reference: 0 nM for placebo subjects at every record; the paper reports Cu
+  at steady state of 125.58 nM for 40 mg qd oral ASP8232 in a typical DKD subject
+  (Hoefman 2021 Methods Simulations). Specific scope because the value is intrinsically
+  tied to a particular drug (ASP8232) and a particular upstream PK model; the concept
+  "time-varying unbound driver-drug concentration supplied as external data because
+  the modelling paper does not embed a PK layer" is not currently generalizable across
+  drugs. Future PD-only exposure-response models for other drugs that inherit their
+  PK from a companion paper should register sibling canonicals (e.g., `CU_<DRUG>`)
+  rather than reuse this name. The `log(1 + 1000 * Cu)` linearization stated in Table
+  1''s caption is a nM-to-per-unit unit-shift plus a `log(1 + x)` transform for numerical
+  stability at Cu = 0 -- the `1 +...` is what allows the transform to remain finite
+  in the placebo condition. Distinct from `CAV` (period-averaged concentration of
+  the modelled drug from an in-file PK model) and `PRED_CMAX_FREE` (co-medication
+  free concentration): `CU_ASP8232` is the concentration of the modelled drug, but
+  supplied externally rather than computed in the model file.'
+gloss: canonical for time-varying unbound ASP8232 plasma concentration input to a
+  PD-only exposure-response model
+section: Drug exposure metrics

@@ -1,0 +1,59 @@
+names:
+- ANESTH_GA
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject received general anaesthesia (any induction / maintenance
+  regimen) at some point within the pharmacokinetic observation window; 0 = the subject
+  was conscious and unanaesthetised throughout. A **cohort / per-administration**
+  indicator, not a time-varying window: it stays 1 for the whole of an anaesthetised
+  subject''s profile, including samples drawn after extubation. Captures the same
+  composite of confounded perturbations that `INTRAOP` does -- anaesthetic-agent vasodilation,
+  intra-operative fluid loading, altered cardiac output and regional perfusion, surgical
+  stress -- but attributes it to *having been anaesthetised* rather than to *being
+  mid-procedure*, which is the only contrast a dataset can support when the anaesthetised
+  subjects are sampled post-operatively or sparsely.'
+reference_category: 0 (conscious, unanaesthetised).
+source_aliases:
+- alias: ANEST
+  note: '`ANEST` -- used in `Pelligand_2016_robenacoxib_cat.R` (Pelligand 2016 Methods
+    "Inclusion of covariate relationships" lists `ANEST` among the four screened covariates
+    as "perioperative status"; Table 2 carries it as two separate V1 rows labelled
+    "ANEST = 0" and "ANEST = 1").'
+  from: bullet
+- alias: anesthesia
+  note: '`anesthesia` -- used in `Yang_2025_plasmalyteA_cat.R` and `Yang_2025_tetrastarch_cat.R`
+    (Yang 2025 Table 2 "Effect of anesthesia on k21" and "Effect of anesthesia on
+    k10", Equations 7-8 contrasting anesthetized cats under hydromorphone/midazolam
+    premedication, propofol induction and isoflurane maintenance against conscious
+    cats).'
+  from: bullet
+example_models:
+- Pelligand_2016_robenacoxib_cat.R
+- Yang_2025_plasmalyteA_cat.R
+- Yang_2025_tetrastarch_cat.R
+- Hahn_2025_ringers.R
+notes: '**Distinct from `INTRAOP`**, and the distinction is load-bearing rather than
+  cosmetic: `INTRAOP` is time-varying *within* a subject and its reference category
+  is explicitly "pre- **or post**-operative", so coding an anaesthetised subject''s
+  post-extubation samples as `INTRAOP = 1` would assert something the source contradicts.
+  Use `INTRAOP` when the source resolves the active-surgery window per record (Stricker
+  2013); use `ANESTH_GA` when the source contrasts an anaesthetised cohort against
+  an unanaesthetised one (Pelligand 2016; Yang 2025). The two can coexist in a dataset
+  that pools both designs. Distinct from `CONMED_SEVO` / `ETSEVO` (and the anticipated
+  `CONMED_ISO` / `CONMED_DES`), which name a *specific* volatile agent: `ANESTH_GA`
+  is agent-agnostic and must be used when the source attributes the effect to general
+  anaesthesia as a whole rather than to one drug -- Pelligand 2016 Discussion names
+  acepromazine, propofol *and* isoflurane as candidate mechanisms and Yang 2025 Discussion
+  likewise notes that the specific component of general anaesthesia responsible could
+  not be identified, so narrowing the column to any single agent would misattribute
+  the effect. Also distinct from `SURG_SEV_MAJOR` (per-procedure severity), `SURG_CARD_VASOACTIVE`
+  (post-cardiotomy low-output state), `T_ANAESTHESIA` (elapsed time from induction,
+  continuous), `PFA` / `PFA_NET_RATE` (measured fluid volumes) and `POD` / `POSTTX_DAY1`
+  (post-surgical recovery time course). Promoted from `specific` to `general` upon
+  ratification by Yang 2025 (PMC12453228). Record any cohort confounding (e.g., age,
+  sex, or mechanical ventilation differing between anaesthetised and conscious cohorts)
+  in `covariateData[[ANESTH_GA]]$notes` per model.'
+gloss: canonical for general-anaesthesia cohort indicator over the PK observation
+  window
+section: Surgical history / disease state

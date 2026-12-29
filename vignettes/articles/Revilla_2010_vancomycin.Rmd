@@ -86,7 +86,7 @@ above Table 4.
 | Parameter / equation                                | Value              | Source location |
 |-----------------------------------------------------|--------------------|-----------------|
 | `lcl_renal` (slope theta1 of CL/kg on CRCL/kg)      | `log(0.67)`        | Table 4 row "CL, theta_1 CL_cr"; Results paragraph 2 above Table 4 |
-| `lcl_nonren` (implicit unit anchor for non-renal arm)| `fixed(log(1))`    | Structural equation (Results paragraph 2 above Table 4): non-renal arm = AGE^theta2 with no leading coefficient (implicitly 1 mL/min/kg) |
+| `lcl_nonrenal` (implicit unit anchor for non-renal arm)| `fixed(log(1))`    | Structural equation (Results paragraph 2 above Table 4): non-renal arm = AGE^theta2 with no leading coefficient (implicitly 1 mL/min/kg) |
 | `e_age_cl_nonren` (age exponent theta2)             | `-0.24`            | Table 4 row "CL, theta_2 AGE" |
 | `lvc` (V/kg at CrSe <= 1 mg/dL, theta3)             | `log(0.82)`        | Table 4 row "V, theta_3" |
 | `e_creat_vc` (log multiplier theta4 for CrSe > 1)   | `log(2.49)`        | Table 4 row "V, theta_4 Cr_Se" |
@@ -490,7 +490,7 @@ the MIC discretisation from Table 1 and is left to a downstream PK/PD analysis.
 * **`fixed(log(1))` non-renal anchor.** The paper's CL equation
   `CL/kg = theta1 * CRCL/kg + AGE^theta2` has no leading coefficient on the
   non-renal `AGE^theta2` term -- the implicit coefficient is `1 mL/min/kg`.
-  This is encoded as `lcl_nonren <- fixed(log(1))` so that the additive
+  This is encoded as `lcl_nonrenal <- fixed(log(1))` so that the additive
   multi-component CL pattern (`cl = renal arm + non-renal arm`) parses
   cleanly under the package conventions while preserving the paper's
   structural form exactly. There is no estimated parameter being held fixed

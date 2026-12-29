@@ -73,7 +73,7 @@ naming its source location. They are collected here for review.
 |---|---|---|---|
 | Structural model | 2-compartment, first-order elimination | 2-compartment, first-order elimination | Results sections 2 and 3; Abstract |
 | `TVCL = theta1 + theta5 * CLcr/47` (L/h) | `2.90 + 4.03 * CLcr/47` | `1.76 + 4.81 * CLcr/47` | Results sections 2 and 3 ("the final model was as follows"); Table 2 structural-model header |
-| `lcl_nonren` (theta1, L/h) | 2.90 (RSE 42.41%; bootstrap 2.80, 95% CI 0.01-5.26) | 1.76 (RSE 51.82%; bootstrap 1.72, 95% CI 0.01-3.67) | Table 2 |
+| `lcl_nonrenal` (theta1, L/h) | 2.90 (RSE 42.41%; bootstrap 2.80, 95% CI 0.01-5.26) | 1.76 (RSE 51.82%; bootstrap 1.72, 95% CI 0.01-3.67) | Table 2 |
 | `lcl_renal` (theta5, L/h at CLcr = 47) | 4.03 (RSE 32.75%; bootstrap 3.99, 95% CI 1.82-7.89) | 4.81 (RSE 23.49%; bootstrap 4.79, 95% CI 2.86-7.71) | Table 2 |
 | `TVV1 = theta2 * weight/60` (L) | `19.50 * weight/60` | `22.6 * weight/60` | Results sections 2 and 3; Table 2 structural-model header |
 | `lvc` (theta2, L at 60 kg) | 19.50 (RSE 14.82%; bootstrap 19.31, 95% CI 15.15-29.62) | 22.6 (RSE 10.84%; bootstrap 24.10, 95% CI 20.06-30.79) | Table 2 |

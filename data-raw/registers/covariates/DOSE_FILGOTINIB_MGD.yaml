@@ -1,0 +1,15 @@
+names:
+- DOSE_FILGOTINIB_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily filgotinib dose of the subject's regimen, in mg/day (for
+  example 200 for 100 mg twice daily). Constant within a regimen.
+example_models: Namour_2015_filgotinib.R
+notes: 'Reference: Studied levels 25-450 mg/day (single doses 25-200 mg; 50, 100,
+  200 mg/day b.i.d.; 200, 300, 450 mg/day q.d.). Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (sibling of `DOSE_ABROCITINIB_MGD`). The source estimated the
+  pathway only at the two studied high-dose levels, so a value between 300 and 450
+  mg/day is not supported by the source data.'
+gloss: canonical for the total daily filgotinib dose of the subject's regimen
+section: Drug exposure metrics

@@ -1,0 +1,29 @@
+names:
+- ASTR
+type: continuous
+scope: general
+units: (ratio)
+description: Baseline serum aspartate aminotransferase activity divided by the reporting
+  laboratory's upper limit of normal (`AST_observed / ULN_AST`). Dimensionless. Used
+  when a multi-site analysis pools laboratories with different reference ranges.
+source_aliases:
+- alias: ASTN
+  note: '`ASTN` -- Cerou 2026 Table 2, Table 3 and Data S2 (''normalized aspartate
+    aminotransferase''; `logtASTN = log(ASTN/0.64)`).'
+  from: bullet
+- alias: ASTN
+  note: '`ASTN` -- Pitoy 2024 Table 3 and Supplement Table I (''normalized aspartate
+    amino transferase level''). Same quantity, no value transformation.'
+  from: bullet
+example_models:
+- Cerou_2026_tusamitamab_dmae.R
+- Pitoy_2024_isatuximab.R
+notes: 'Reference: enters as `log(ASTR / <median>)` (power form). Reference values
+  observed: 0.64 (Cerou 2026 safety model, Phase I median). Reference 1.0 (the laboratory
+  ULN) used in Pitoy 2024 because the analysis-set median is not reported. Member
+  of the `<analyte>R` ULN-ratio family with `ALBR`, `ALPR`, `LDHR` and `TBILIR`. Distinct
+  from `AST` (absolute activity in U/L); do not re-centre `AST` on an assumed ULN
+  to stand in for it.'
+gloss: canonical for aspartate aminotransferase normalized to the laboratory's upper
+  limit of normal
+section: Laboratory / disease-activity

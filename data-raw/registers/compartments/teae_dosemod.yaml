@@ -1,0 +1,20 @@
+names:
+- teae_dosemod
+role: 'Ordinal grade of the clinical ACTION a treatment-emergent adverse event forced
+  within a record window: 0 = no dose-altering adverse event, 1 = an adverse event
+  leading to dose interruption only, 2 = an adverse event leading to dose reduction
+  or study-drug withdrawal. Modelled as a cumulative-logit (proportional-odds) endpoint
+  `teae_dosemod ~ c(p0, p1)`, whose simulated category `k` is grade `k - 1`.'
+source_aliases:
+- alias: AE
+  note: '`AE` grade of ''dose-altering AE'' -- Hayato 2018 Methods.'
+  from: header
+example_models: Hayato_2018_lenvatinib_teae_dosemod.R
+notes: 'The ordinal parent of the two action-defined probability outputs: `prob_teae_dosemod`
+  = `P(grade >= 1)` and `prob_teae_dosered` = `P(grade >= 2)`; a model of this grade
+  should output both. Keep the grade order by escalating clinical action, as above;
+  a source that grades by CTCAE severity is a different endpoint (`prob_teae_grade3`
+  and its relatives). Record the window per model -- the founding model''s window
+  is one week.'
+gloss: canonical ordinal dose-modification-driving-adverse-event grade output
+section: Paper-specific PD-endpoint output states

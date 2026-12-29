@@ -1,0 +1,615 @@
+---
+title: "Oxybutynin dose-efficacy and dose-dry mouth (Gupta 1999)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oxybutynin dose-efficacy and dose-dry mouth (Gupta 1999)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gupta_1999_oxybutynin_uui"))$reference`
+* Article: <https://doi.org/10.1016/S0009-9236(99)90089-9>
+* `Gupta_1999_oxybutynin_uui`: `r rxode2::rxode(readModelDb("Gupta_1999_oxybutynin_uui"))$description`
+* `Gupta_1999_oxybutynin_drymouth_study1`: `r rxode2::rxode(readModelDb("Gupta_1999_oxybutynin_drymouth_study1"))$description`
+* `Gupta_1999_oxybutynin_drymouth_study2`: `r rxode2::rxode(readModelDb("Gupta_1999_oxybutynin_drymouth_study2"))$description`
+
+Gupta 1999 (with Lewis B. Sheiner and Leon Aarons) characterises the
+therapeutic index of oral oxybutynin chloride from the dose-efficacy and
+dose-side-effect curves of two randomised trials of once-daily controlled-release
+oxybutynin XL against immediate-release (IR) oxybutynin. All three models are
+direct dose-response models fitted with NONMEM IV (FOCE): there is no
+pharmacokinetic layer, and the daily dose enters as the covariate `DOSE` in
+mg/day.
+
+1. Study 1 weekly urge urinary incontinence (U-UI) episode counts, a Poisson
+   model with a placebo time course (Table II model A, Appendix A model 6).
+2. Study 1 dry mouth severity, a proportional-odds model (Table III, Appendix B
+   model 15).
+3. Study 2 dry mouth severity, a proportional-odds model (Table IV, Appendix C
+   model 25).
+
+The authors fitted the three separately, so they are packaged as three files
+with this one article. Study 2 recorded U-UI only at baseline and in the
+maintenance week, so it has no dose-U-UI model.
+
+# Population
+
+**Study 1** (Table I): a nine-centre, randomised, double-blind, placebo- and
+active-controlled forced-escalation trial in 82 women aged 41-85 years with
+urge urinary incontinence (XL n = 34, IR n = 32, placebo n = 16). After a
+single-blind placebo run-in week, each patient took 5, 10 and then 15 mg/day
+for 2 weeks each, XL once daily or IR three times daily. U-UI episodes were
+counted from 7-day diaries, and dry mouth was rated weekly as 1 none,
+2 mild, 3 moderate or 4 severe.
+
+**Study 2** (Table I): a 13-centre, randomised, double-blind individual
+dose-titration trial of XL (n = 53, up to 30 mg/day) against IR (n = 52, up to
+20 mg/day) in 105 adults (97 women) aged 34-76 years with urge or mixed
+urinary incontinence. Doses rose in 5 mg/day steps every 4-7 days to the
+minimum effective dose, the maximum tolerated dose or the maximum allowed
+dose. Dry mouth was rated at baseline, at each dose change and in the
+maintenance week.
+
+The same information is in each model's `population` metadata.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Poisson count model, `P(Y = x) = exp(-lambda) lambda^x / x!` | -- | Eq. 1 |
+| `log(lambda) = Int + fd + fp` | -- | Eq. 2 |
+| `Int = alpha_i + eta1` | -- | Eq. 3 |
+| `fd = -(gamma + eta2) * Dose` (see the sign note below) | -- | Eq. 4 |
+| `fp = log((1 - A) exp(-beta Time) + A)`, `A = expit(phi)` | -- | Eq. 5 |
+| `lrbase` (alpha1, XL and placebo) | 2.91 | Table II model A; Appendix A model 6 |
+| `e_form_oxybutynin_ir_lrbase` (alpha2 - alpha1) | 3.46 - 2.91 = 0.55 | Table II model A |
+| `slope_drug` (gamma1, XL and IR) | -0.144 per mg/day | Table II model A; Appendix A model 6 |
+| `lkplacebo` (beta1, fixed) | log(0.094) per day | Table II model A footnote; Appendix A model 1 |
+| `logitfplacebo` (phi1, fixed) | 5.7e-5 (A = 0.5) | Table II model A; Appendix A model 1 |
+| `etalrbase` variance | 0.390 | Appendix A model 6 (Table II SD 0.63) |
+| `etaslope_drug` variance | 0.01 | Appendix A model 6 (Table II SD 0.100) |
+| Proportional-odds model, `logit P(Y <= m) = sum mu_L + nu Dose + eta` | -- | Eq. 6-10 |
+| Study 1 `logite0` (mu11) | 1.90 | Table III; Appendix B model 15 |
+| Study 1 `logitstep1` (mu21) | 3.29 | Table III; Appendix B model 15 |
+| Study 1 `logitstep2` (mu32, XL and IR) | 2.16 | Table III |
+| Study 1 `e_placebo_logitstep2` (mu31 - mu32) | 12.90 - 2.16 = 10.74 | Table III |
+| Study 1 `e_dose_dry_mouth` (nu1) | -0.30 per mg/day | Table III; Appendix B model 15 |
+| Study 1 `etalogite0` variance | 4.57 | Table III; Appendix B model 15 |
+| Study 2 `logite0` (mu11) | 3.08 | Table IV; Appendix C model 25 |
+| Study 2 `logitstep1` (mu21) | 4.1 | Table IV; Appendix C model 25 |
+| Study 2 `logitstep2` (mu31) | 4.57 | Table IV; Appendix C model 25 |
+| Study 2 `e_dose_dry_mouth` (nu1, XL) | -0.223 per mg/day | Table IV; Appendix C model 25 |
+| Study 2 `e_form_oxybutynin_ir_dose_dry_mouth` (nu2 - nu1) | -0.357 + 0.223 = -0.134 per mg/day | Table IV |
+| Study 2 `etalogite0` variance | 7.98 | Table IV; Appendix C model 25 |
+
+```{r load-models}
+ui_uui <- rxode2::rxode(readModelDb("Gupta_1999_oxybutynin_uui"))
+ui_dm1 <- rxode2::rxode(readModelDb("Gupta_1999_oxybutynin_drymouth_study1"))
+ui_dm2 <- rxode2::rxode(readModelDb("Gupta_1999_oxybutynin_drymouth_study2"))
+th_uui <- ui_uui$theta
+th_dm1 <- ui_dm1$theta
+th_dm2 <- ui_dm2$theta
+```
+
+# Urge urinary incontinence (study 1)
+
+## Typical-value time course (Figure 2)
+
+Figure 2 plots the population-predicted natural log of the weekly U-UI count
+at each visit for the three arms. Time is the visit day counted from the start
+of the single-blind placebo run-in, so the baseline diary week ends on day 7,
+and the dose shown under each visit is the dose of the week ending that day.
+The values below were read from Figure 2 by the maintainers.
+
+```{r uui-design}
+visits <- data.frame(
+  time = c(7, 14, 21, 28, 35, 42, 49),
+  dose_active = c(0, 5, 5, 10, 10, 15, 15)
+)
+arms <- data.frame(
+  arm = c("XL", "IR", "Placebo"),
+  FORM_OXYBUTYNIN_IR = c(0L, 1L, 0L),
+  active = c(1, 1, 0)
+)
+typ_events <- tidyr::crossing(arms, visits) |>
+  dplyr::mutate(
+    id = match(arm, arms$arm),
+    evid = 0L,
+    DOSE = dose_active * active
+  ) |>
+  dplyr::select(id, time, evid, arm, DOSE, FORM_OXYBUTYNIN_IR) |>
+  dplyr::arrange(id, time) |>
+  as.data.frame()
+
+typ_uui <- rxode2::rxSolve(rxode2::zeroRe(ui_uui), typ_events,
+  keep = "arm", returnType = "data.frame"
+)
+
+fig2 <- data.frame(
+  arm = rep(c("XL", "IR", "Placebo"), each = 7),
+  time = rep(visits$time, 3),
+  log_fig2 = c(
+    2.63, 1.74, 1.64, 0.87, 0.84, 0.11, 0.11,
+    3.19, 2.29, 2.19, 1.42, 1.39, 0.66, 0.65,
+    2.63, 2.47, 2.36, 2.30, 2.27, 2.25, 2.25
+  )
+)
+cmp_fig2 <- typ_uui |>
+  dplyr::transmute(arm, time, DOSE, log_model = log(uui_count)) |>
+  dplyr::left_join(fig2, by = c("arm", "time")) |>
+  dplyr::mutate(diff = log_model - log_fig2)
+knitr::kable(
+  cmp_fig2 |>
+    dplyr::rename(
+      Arm = arm, `Visit day` = time, `Dose (mg/day)` = DOSE,
+      `log U-UI, model` = log_model, `log U-UI, Figure 2` = log_fig2,
+      Difference = diff
+    ),
+  digits = 3
+)
+
+# The typical solve has no random draw, so the only error is the reading of
+# Figure 2 (about 0.01 log units per pixel at the published size).
+stopifnot(max(abs(cmp_fig2$diff)) < 0.06)
+```
+
+The packaged model reproduces Figure 2 at every visit of every arm, which
+confirms the sign conventions (see Assumptions and deviations) and that time is
+counted in days from the start of the run-in.
+
+```{r fig2-plot}
+ggplot(cmp_fig2, aes(time, log_model, colour = arm)) +
+  geom_line() +
+  geom_point(aes(y = log_fig2), shape = 4, size = 2.5) +
+  labs(
+    x = "Visit day", y = "log weekly U-UI episodes", colour = NULL,
+    title = "Replicates Figure 2 of Gupta 1999",
+    caption = "Lines: packaged model (typical values). Crosses: read from Figure 2."
+  ) +
+  theme_bw()
+```
+
+## The packaged model against its closed form
+
+```{r uui-closed-form}
+kp <- exp(th_uui[["lkplacebo"]])
+fa <- plogis(th_uui[["logitfplacebo"]])
+closed <- with(
+  typ_events,
+  th_uui[["lrbase"]] + th_uui[["e_form_oxybutynin_ir_lrbase"]] * FORM_OXYBUTYNIN_IR +
+    th_uui[["slope_drug"]] * DOSE + log((1 - fa) * exp(-kp * time) + fa)
+)
+stopifnot(max(abs(log(typ_uui$uui_count) - closed)) < 1e-10)
+```
+
+## Dose effect without the placebo effect (Figure 3A)
+
+Figure 3A plots the decrease from baseline attributable to dose alone,
+`exp(alpha) * (1 - exp(gamma * Dose))`. The curve's shape depends only on
+`gamma`. The comparison below therefore divides each curve by its value at
+15 mg/day; the values were read from Figure 3A by the maintainers.
+
+```{r fig3a}
+fig3a <- data.frame(dose = c(5, 10, 15), decrease_fig3a = c(10.06, 15.37, 17.75))
+fig3a$decrease_model <- exp(th_uui[["lrbase"]]) * (1 - exp(th_uui[["slope_drug"]] * fig3a$dose))
+fig3a <- fig3a |>
+  dplyr::mutate(
+    shape_model = decrease_model / decrease_model[dose == 15],
+    shape_fig3a = decrease_fig3a / decrease_fig3a[dose == 15],
+    scale_ratio = decrease_fig3a / decrease_model
+  )
+knitr::kable(
+  fig3a |>
+    dplyr::rename(
+      `Dose (mg/day)` = dose, `Decrease, Figure 3A` = decrease_fig3a,
+      `Decrease, model` = decrease_model, `Shape, model` = shape_model,
+      `Shape, Figure 3A` = shape_fig3a, `Figure / model` = scale_ratio
+    ),
+  digits = 3
+)
+stopifnot(max(abs(fig3a$shape_model - fig3a$shape_fig3a)) < 0.03)
+```
+
+The shape matches, so `gamma = -0.144` per mg/day is what the figure used.
+The figure's curve is 7-10% higher at every dose than
+`exp(alpha1) = 18.4` episodes per week predicts; a near-constant ratio is a
+different baseline scale, not a different slope. The paper does not say
+which baseline Figure 3A used, so the difference is noted rather than
+resolved (Assumptions and deviations).
+
+## Simulated cohort (Figure 1)
+
+A virtual cohort of 100 patients per arm follows the study 1 schedule. rxode2
+draws each weekly count from the patient's Poisson mean.
+
+```{r uui-sim}
+n_per_arm <- 100L
+cohort <- data.frame(
+  id = seq_len(3L * n_per_arm),
+  arm = rep(arms$arm, each = n_per_arm)
+) |>
+  dplyr::left_join(arms, by = "arm")
+uui_events <- tidyr::crossing(cohort, visits) |>
+  dplyr::mutate(evid = 0L, DOSE = dose_active * active) |>
+  dplyr::select(id, time, evid, arm, DOSE, FORM_OXYBUTYNIN_IR) |>
+  dplyr::arrange(id, time) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(uui_events[, c("id", "time")]))
+
+rxode2::rxSetSeed(1999)
+sim_uui <- rxode2::rxSolve(ui_uui, uui_events, keep = "arm", returnType = "data.frame")
+# `sim` is the Poisson draw from the endpoint `uui_count ~ pois(lambda)`.
+sim_uui$count <- sim_uui$sim
+stopifnot(all(sim_uui$count >= 0), all(sim_uui$count == round(sim_uui$count)))
+
+uui_summary <- sim_uui |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(count, 0.05), p50 = median(count), p95 = quantile(count, 0.95),
+    median_lambda = median(uui_count), .groups = "drop"
+  ) |>
+  dplyr::left_join(dplyr::select(typ_uui, arm, time, typical = uui_count), by = c("arm", "time"))
+
+# With an additive eta on log(lambda) the median individual mean is the
+# typical value; the slope eta skews it slightly at the higher doses.
+stopifnot(abs(median(uui_summary$median_lambda / uui_summary$typical - 1)) < 0.15)
+
+ggplot(uui_summary, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2) +
+  geom_line() +
+  geom_line(aes(y = typical), linetype = 2) +
+  facet_wrap(~arm, ncol = 1) +
+  labs(
+    x = "Visit day", y = "Weekly U-UI episodes",
+    title = "Simulated weekly U-UI counts, cf. Figure 1 of Gupta 1999",
+    caption = "Solid: simulated median; band: 5th-95th percentiles; dashed: typical value."
+  ) +
+  theme_bw()
+```
+
+# Dry mouth
+
+## Typical-value probabilities against their closed form
+
+The two dry-mouth models return the probabilities `p1`, `p2` and `p3` of
+scores 1 to 3 (none, mild, moderate); severe is `1 - p1 - p2 - p3`.
+
+```{r dm-closed-form}
+dm1_events <- tidyr::crossing(
+  data.frame(id = 1:2, PLACEBO = c(0L, 1L)),
+  data.frame(time = 1:4, DOSE = c(0, 5, 10, 15))
+) |>
+  dplyr::mutate(evid = 0L) |>
+  dplyr::select(id, time, evid, DOSE, PLACEBO) |>
+  as.data.frame()
+typ_dm1 <- rxode2::rxSolve(rxode2::zeroRe(ui_dm1), dm1_events, returnType = "data.frame") |>
+  dplyr::left_join(dplyr::select(dm1_events, id, time, PLACEBO), by = c("id", "time"))
+lp1 <- th_dm1[["logite0"]] + th_dm1[["e_dose_dry_mouth"]] * typ_dm1$DOSE
+step2 <- th_dm1[["logitstep2"]] + th_dm1[["e_placebo_logitstep2"]] * typ_dm1$PLACEBO
+stopifnot(
+  max(abs(typ_dm1$p1 - plogis(lp1))) < 1e-12,
+  max(abs(typ_dm1$p1 + typ_dm1$p2 - plogis(lp1 + th_dm1[["logitstep1"]]))) < 1e-12,
+  max(abs(typ_dm1$p1 + typ_dm1$p2 + typ_dm1$p3 -
+    plogis(lp1 + th_dm1[["logitstep1"]] + step2))) < 1e-12
+)
+```
+
+## Population-mean probabilities
+
+Figures 4 and 5 show *mean predicted* probabilities per arm and dose. The
+packaged models give the population mean of each cumulative probability by
+integrating the inverse logit over the normal random effect.
+
+```{r dm-helpers}
+marginal_cum <- function(lp, omega2) {
+  integrate(function(e) plogis(lp + e) * dnorm(e, 0, sqrt(omega2)), -Inf, Inf)$value
+}
+category_probs <- function(lp, steps, omega2) {
+  cum <- vapply(cumsum(c(0, steps)), function(s) marginal_cum(lp + s, omega2), numeric(1))
+  c(none = cum[1], mild = cum[2] - cum[1], moderate = cum[3] - cum[2], severe = 1 - cum[3])
+}
+```
+
+### Study 1 (Figure 4)
+
+```{r fig4}
+om1 <- ui_dm1$omega[["etalogite0", "etalogite0"]]
+grid1 <- tidyr::crossing(arm = c("Active", "Placebo"), dose = c(0, 5, 10, 15))
+pm1 <- grid1 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    p = list(category_probs(
+      th_dm1[["logite0"]] + th_dm1[["e_dose_dry_mouth"]] * dose * (arm == "Active"),
+      c(
+        th_dm1[["logitstep1"]],
+        th_dm1[["logitstep2"]] + th_dm1[["e_placebo_logitstep2"]] * (arm == "Placebo")
+      ),
+      om1
+    ))
+  ) |>
+  dplyr::ungroup() |>
+  tidyr::unnest_wider(p) |>
+  dplyr::mutate(any = 1 - none)
+
+# Read from the predicted panel of Figure 4 by the maintainers: percent with
+# any dry mouth (score >= 2) and, at 10 and 15 mg/day, with severe dry mouth
+# (score 4). The figure
+# plots XL and IR separately; their predictions differ only through the
+# patients' individual random effects, because the fitted model shares every
+# parameter between them.
+fig4 <- data.frame(
+  dose = c(0, 5, 10, 15),
+  any_xl = c(25.5, 46.9, 68.7, 84.2),
+  any_ir = c(25.5, 52.3, 79.0, 93.7),
+  any_placebo = c(25.9, 26.3, 26.7, 27.1),
+  severe_xl = c(NA, NA, 6.1, 16.6),
+  severe_ir = c(NA, NA, 6.7, 15.2)
+)
+cmp4 <- pm1 |>
+  dplyr::select(arm, dose, any, severe) |>
+  tidyr::pivot_wider(names_from = arm, values_from = c(any, severe)) |>
+  dplyr::left_join(fig4, by = "dose") |>
+  dplyr::mutate(
+    any_Active = 100 * any_Active, any_Placebo = 100 * any_Placebo,
+    severe_Active = 100 * severe_Active, severe_Placebo = 100 * severe_Placebo
+  )
+knitr::kable(
+  cmp4 |>
+    dplyr::select(dose, any_Active, any_xl, any_ir, any_Placebo, any_placebo, severe_Active, severe_xl, severe_ir, severe_Placebo) |>
+    dplyr::rename(
+      `Dose (mg/day)` = dose,
+      `Any DM %, model active` = any_Active, `Fig. 4 XL` = any_xl, `Fig. 4 IR` = any_ir,
+      `Any DM %, model placebo` = any_Placebo, `Fig. 4 placebo` = any_placebo,
+      `Severe %, model active` = severe_Active, `Fig. 4 XL severe` = severe_xl,
+      `Fig. 4 IR severe` = severe_ir, `Severe %, model placebo` = severe_Placebo
+    ),
+  digits = 1
+)
+
+stopifnot(
+  # The model's population mean lies within 10 points of the figure's XL bar
+  # and at or below its IR bar at every dose.
+  max(abs(cmp4$any_Active - cmp4$any_xl)) < 10,
+  all(cmp4$any_Active <= cmp4$any_ir + 1),
+  max(abs(cmp4$any_Placebo - cmp4$any_placebo)) < 5,
+  # Severe dry mouth: about 15% at 15 mg/day on active drug and none on
+  # placebo. This pins the orientation of mu31 / mu32 (Assumptions).
+  abs(cmp4$severe_Active[cmp4$dose == 15] - mean(c(16.6, 15.2))) < 3,
+  max(cmp4$severe_Placebo) < 1e-3
+)
+```
+
+```{r fig4-plot}
+pm1 |>
+  dplyr::select(arm, dose, none, mild, moderate, severe) |>
+  tidyr::pivot_longer(c(none, mild, moderate, severe), names_to = "score", values_to = "p") |>
+  dplyr::mutate(score = factor(score, levels = c("none", "mild", "moderate", "severe"))) |>
+  ggplot(aes(factor(dose), 100 * p, fill = score)) +
+  geom_col() +
+  facet_wrap(~arm) +
+  scale_fill_grey(start = 0.95, end = 0.1) +
+  labs(
+    x = "Daily dose (mg)", y = "Probability (%)", fill = "Dry mouth",
+    title = "Replicates the predicted panel of Figure 4 of Gupta 1999",
+    caption = "Population-mean probabilities; XL and IR share one curve in study 1."
+  ) +
+  theme_bw()
+```
+
+### Study 2 (Figure 5)
+
+```{r fig5}
+om2 <- ui_dm2$omega[["etalogite0", "etalogite0"]]
+grid2 <- dplyr::bind_rows(
+  data.frame(form = "XL", dose = seq(0, 30, by = 5)),
+  data.frame(form = "IR", dose = seq(0, 20, by = 5))
+)
+pm2 <- grid2 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    p = list(category_probs(
+      th_dm2[["logite0"]] +
+        (th_dm2[["e_dose_dry_mouth"]] + th_dm2[["e_form_oxybutynin_ir_dose_dry_mouth"]] * (form == "IR")) * dose,
+      c(th_dm2[["logitstep1"]], th_dm2[["logitstep2"]]),
+      om2
+    ))
+  ) |>
+  dplyr::ungroup() |>
+  tidyr::unnest_wider(p) |>
+  dplyr::mutate(any = 100 * (1 - none))
+
+# Read from the predicted panel of Figure 5 by the maintainers: percent with
+# any dry mouth (score >= 2).
+fig5 <- data.frame(
+  form = c(rep("XL", 7), rep("IR", 5)),
+  dose = c(seq(0, 30, by = 5), seq(0, 20, by = 5)),
+  any_fig5 = c(15.8, 25.7, 35.6, 57.5, 66.8, 74.3, 70.6, 17.6, 42.3, 64.8, 70.2, 80.8)
+)
+cmp5 <- pm2 |>
+  dplyr::select(form, dose, any) |>
+  dplyr::left_join(fig5, by = c("form", "dose")) |>
+  dplyr::mutate(diff = any - any_fig5)
+knitr::kable(
+  cmp5 |>
+    dplyr::rename(
+      Formulation = form, `Dose (mg/day)` = dose, `Any DM %, model` = any,
+      `Any DM %, Figure 5` = any_fig5, Difference = diff
+    ),
+  digits = 1
+)
+
+stopifnot(
+  # Baseline: no titration selection yet.
+  max(abs(cmp5$diff[cmp5$dose == 0])) < 3,
+  # Up to 20 mg/day, where both formulations have data, the model's
+  # population mean stays within 15 points of the figure's mean prediction.
+  max(abs(cmp5$diff[cmp5$dose <= 20])) < 15,
+  # IR carries more dry mouth than XL at every shared dose above 0.
+  all(pm2$any[pm2$form == "IR" & pm2$dose > 0] > pm2$any[pm2$form == "XL" & pm2$dose > 0 & pm2$dose <= 20])
+)
+```
+
+The agreement at baseline is close; above it, Figure 5 shows means of the
+individual predictions of the patients who actually reached each dose. In a
+titration trial only the least sensitive patients reach the highest doses
+(Discussion), so the figure's 30 mg/day XL bar sits below its 25 mg/day bar,
+while the population mean keeps rising. The model is not expected to follow
+that selection.
+
+```{r fig5-plot}
+pm2 |>
+  dplyr::select(form, dose, none, mild, moderate, severe) |>
+  tidyr::pivot_longer(c(none, mild, moderate, severe), names_to = "score", values_to = "p") |>
+  dplyr::mutate(
+    score = factor(score, levels = c("none", "mild", "moderate", "severe")),
+    form = factor(form, levels = c("XL", "IR"))
+  ) |>
+  ggplot(aes(factor(dose), 100 * p, fill = score)) +
+  geom_col() +
+  facet_wrap(~form) +
+  scale_fill_grey(start = 0.95, end = 0.1) +
+  labs(
+    x = "Daily dose (mg)", y = "Probability (%)", fill = "Dry mouth",
+    title = "Replicates the predicted panel of Figure 5 of Gupta 1999",
+    caption = "Population-mean probabilities."
+  ) +
+  theme_bw()
+```
+
+## Simulated ordinal scores
+
+Each dry-mouth model is also simulated as an ordinal endpoint: rxode2 draws
+the score, 1 to 4, in the column `sim`. The cohort is 100 patients per arm,
+each observed once at every dose level of the study.
+
+```{r dm-sim}
+dm1_cohort <- data.frame(id = seq_len(3L * n_per_arm), arm = rep(arms$arm, each = n_per_arm)) |>
+  dplyr::mutate(PLACEBO = as.integer(arm == "Placebo"))
+dm1_sim_events <- tidyr::crossing(dm1_cohort, data.frame(time = 1:4, dose = c(0, 5, 10, 15))) |>
+  dplyr::mutate(evid = 0L, DOSE = dose * (1 - PLACEBO)) |>
+  dplyr::select(id, time, evid, arm, DOSE, PLACEBO) |>
+  dplyr::arrange(id, time) |>
+  as.data.frame()
+rxode2::rxSetSeed(19991)
+sim_dm1 <- rxode2::rxSolve(ui_dm1, dm1_sim_events, keep = "arm", returnType = "data.frame")
+stopifnot(all(sim_dm1$sim %in% 1:4))
+
+obs1 <- sim_dm1 |>
+  dplyr::mutate(group = ifelse(arm == "Placebo", "Placebo", "Active"), dose = c(0, 5, 10, 15)[time]) |>
+  dplyr::group_by(group, dose) |>
+  dplyr::summarise(any_sim = 100 * mean(sim >= 2), .groups = "drop") |>
+  dplyr::left_join(
+    dplyr::transmute(pm1, group = arm, dose, any_pop = 100 * any),
+    by = c("group", "dose")
+  )
+knitr::kable(
+  obs1 |>
+    dplyr::rename(Group = group, `Dose (mg/day)` = dose, `Any DM %, simulated` = any_sim, `Any DM %, population mean` = any_pop),
+  digits = 1
+)
+# Monte Carlo agreement over 200 active and 100 placebo patients, judged on
+# the centre so that the particular cohort drawn does not matter.
+stopifnot(abs(median(obs1$any_sim - obs1$any_pop)) < 6)
+```
+
+## Therapeutic window (Figure 6)
+
+Figure 6 overlays the decrease in weekly U-UI episodes and the probability of
+dry mouth against dose. It uses separate U-UI dose slopes for XL and IR
+(Table II model B, not packaged because the authors kept model A). The panel
+below uses the packaged model A U-UI curve, which is common to both
+formulations, and the study 2 population-mean probability of any dry mouth.
+
+```{r fig6}
+win <- tidyr::crossing(form = c("XL", "IR"), dose = seq(0, 15, by = 0.5)) |>
+  dplyr::mutate(
+    decrease = exp(th_uui[["lrbase"]]) * (1 - exp(th_uui[["slope_drug"]] * dose)),
+    lp = th_dm2[["logite0"]] +
+      (th_dm2[["e_dose_dry_mouth"]] + th_dm2[["e_form_oxybutynin_ir_dose_dry_mouth"]] * (form == "IR")) * dose
+  ) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(p_dm = 100 * (1 - marginal_cum(lp, om2))) |>
+  dplyr::ungroup()
+ggplot(win, aes(dose)) +
+  geom_line(aes(y = decrease, linetype = "U-UI decrease (left axis)")) +
+  geom_line(aes(y = p_dm / 5, colour = form, linetype = "Any dry mouth (right axis)")) +
+  scale_y_continuous(
+    "Decrease in weekly U-UI episodes",
+    sec.axis = sec_axis(~ . * 5, name = "Probability of any dry mouth (%)")
+  ) +
+  labs(
+    x = "Daily dose (mg)", colour = NULL, linetype = NULL,
+    title = "Therapeutic window, cf. Figure 6 of Gupta 1999"
+  ) +
+  theme_bw()
+```
+
+# PKNCA
+
+The source has no pharmacokinetic data or model: dose enters the three models
+directly as the daily dose, so there is no concentration-time profile for
+PKNCA to summarise and no published NCA to compare against. The validation
+above uses the paper's own model-predicted figures instead.
+
+# Assumptions and deviations
+
+* **Signs of beta and gamma.** Eq. 4 and 5 print `fd = -(gamma + eta2) Dose`
+  and `exp(-beta Time)`, while Table II prints `gamma1 = -0.144` and
+  `beta1 = -0.094`. Read literally the two minus signs cancel and episodes
+  would *rise* with dose and time, contradicting Figures 1-3 and the text. The
+  packaged model uses `log(lambda) = ... - 0.144 Dose` and
+  `exp(-0.094 t)`, which reproduces Figure 2 to within 0.05 log units at every
+  visit. The Appendix A header also omits the `log()` around the placebo term
+  that Eq. 5 carries; Eq. 5 is used, and Figure 2 confirms it.
+* **Time origin and units.** Figure 2 plots visit days 7-49 with the baseline
+  week at day 7; the placebo time course starts at the start of the
+  single-blind run-in (`t = 0`). The rate constant is per day; reading it per
+  week does not reproduce Figure 2.
+* **Placebo plateau.** `phi1 = 5.7e-5` makes `A = 0.5`, as Appendix A model 1
+  states; the run-in and placebo effect at most halves the weekly count.
+* **Random effects.** Appendix A and the Table III and IV rows labelled
+  `eta` are variances: Appendix A model 6 gives 0.390 for alpha where Table II
+  prints its square root 0.63. The dry-mouth variances 4.57 and 7.98 are read
+  the same way; as standard deviations the population-mean probability of any
+  dry mouth at dose 0 would be about 35% in study 1, against the 25% of
+  Figure 4. No covariance between the two U-UI etas was estimated (Results:
+  'no significant correlation was found between the dose-effect slope and the
+  intercept'). The time-course etas eta3 and eta4 of Eq. 5 belong to the
+  placebo-only fit; beta and phi were fixed with no random effect in the
+  final model.
+* **Study 1 third threshold.** Table III assigns `mu31 = 12.90` to placebo and
+  `mu32 = 2.16` to XL and IR; Appendix B (models 12, 13 and 15) prints the two
+  under the opposite column headers. Table III is used: the Results explain the
+  separate placebo threshold by the absence of severe dry mouth on placebo, and
+  Figure 4 shows about 15% severe dry mouth at 15 mg/day on active drug, which
+  `mu3 = 2.16` reproduces and `mu3 = 12.9` would not.
+* **Parameters stored as differences.** The IR baseline (alpha2), the placebo
+  third threshold (mu31) and the study 2 IR dose slope (nu2) are stored as
+  differences from the reference-arm value, so that each enters as a covariate
+  effect on a registered parameter. The printed values are recovered exactly:
+  2.91 + 0.55 = 3.46, 2.16 + 10.74 = 12.90, -0.223 - 0.134 = -0.357.
+* **Figure 3A scale.** The shape of Figure 3A matches `gamma = -0.144`, but its
+  level is 7-10% above `exp(alpha1)`. The paper does not say which baseline
+  the figure used; the model keeps the tabulated alpha1.
+* **Model B not packaged.** Table II model B (separate U-UI dose slopes,
+  -0.178 per mg/day for XL and -0.126 for IR) lowered the objective function
+  by 5 points for one more parameter, short of the P < .01 criterion, and the
+  authors kept model A.
+* **Mean predictions in Figures 4 and 5.** The figures show mean individual
+  predictions per arm and dose, which reflect the random effects of the
+  patients observed there; the comparison above uses population means, so it
+  is gated loosely and at baseline more tightly.
+* **Virtual cohort.** The simulated cohorts carry no demographic covariates,
+  because none enter the models.

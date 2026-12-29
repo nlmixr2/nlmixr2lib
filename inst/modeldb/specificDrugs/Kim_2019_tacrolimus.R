@@ -16,6 +16,16 @@ Kim_2019_tacrolimus <- function() {
     concentration = "ng/mL (tacrolimus); ug/mL (MPA, MPAG, AcMPAG)"
   )
 
+  paper_specific_parameters <- c(
+    "lehc",
+    "lk32",
+    "lk56",
+    "lk65",
+    "lk90",
+    "lmtime1",
+    "lmtime2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tacrolimus", units = "mg", specimen = "whole blood", verified = TRUE),
@@ -122,7 +132,7 @@ Kim_2019_tacrolimus <- function() {
     lvc_mpa <- log(23.2);        label("MPA apparent central volume V/F (L)")              # Table 2 V MPA = 23.2 L
     lk56    <- log(1.75);        label("MPA central-to-peripheral rate constant k56 (1/h)") # Table 2 k56 = 1.75 1/h
     lk65    <- log(0.0089);      label("MPA peripheral-to-central rate constant k65 (1/h)") # Table 2 k65 = 0.0089 1/h
-    f_mpag  <- fixed(0.85);      label("Fraction of MPA metabolism forming MPAG; fMPA (fraction)")   # Table 2 f MPA = 0.85 FIX
+    fm_mpag  <- fixed(0.85);      label("Fraction of MPA metabolism forming MPAG; fMPA (fraction)")   # Table 2 f MPA = 0.85 FIX
     e_ugt2b7_k59 <- 0.812;       label("UGT2B7 rs7439366 T-carrier multiplier on AcMPAG formation rate constant k59 (unitless)") # Table 2 UGT2B7 on k59 = 0.812
 
     # MPAG with enterohepatic recirculation through the gallbladder
@@ -130,7 +140,7 @@ Kim_2019_tacrolimus <- function() {
     e_slco1b3_vc_mpag <- 1.2;     label("SLCO1B3 rs4149117 T-carrier multiplier on MPAG volume (unitless)") # Table 2 SLCO1B3 on V MPAG = 1.2
     lk70     <- log(0.103);       label("MPAG elimination rate constant k70 (1/h)")          # Table 2 k70 = 0.103 1/h
     lehc     <- fixed(log(0.367)); label("Fraction of MPAG elimination via the bile; EHC (fraction)")  # Table 2 EHC = 0.367 FIX
-    lk84     <- fixed(log(18.4)); label("Gallbladder emptying rate constant k84 (1/h)")      # Table 2 k84 = 18.4 FIX
+    lkehc     <- fixed(log(18.4)); label("Gallbladder emptying rate constant k84 (1/h)")      # Table 2 k84 = 18.4 FIX
     lmtime1  <- fixed(log(7.96)); label("Gallbladder emptying start MTIME1, after the dose (h)") # Table 2 MTIME1 = 7.96 FIX
     lmtime2  <- fixed(log(1));    label("Gallbladder emptying duration MTIME2 (h)")          # Table 2 MTIME2 = 1 FIX
 
@@ -169,7 +179,7 @@ Kim_2019_tacrolimus <- function() {
     vc_mpag <- exp(lvc_mpag) * e_slco1b3_vc_mpag^SNP_SLCO1B3_RS4149117_T_CARRIER
     k70     <- exp(lk70)
     ehc     <- exp(lehc)
-    k84     <- exp(lk84)
+    kehc     <- exp(lkehc)
     mtime1  <- exp(lmtime1)
     mtime2  <- exp(lmtime2)
 
@@ -187,8 +197,8 @@ Kim_2019_tacrolimus <- function() {
     # k57 + k59 = CL/F MPA / V/F MPA, split by fMPA. The UGT2B7 effect acts on
     # k59 alone. EHC = k78 / (k70 + k78) gives k78 = EHC * k70 / (1 - EHC).
     ke_mpa <- cl_mpa / vc_mpa
-    k57    <- f_mpag * ke_mpa
-    k59    <- (1 - f_mpag) * ke_mpa * e_ugt2b7_k59^SNP_UGT2B7_RS7439366_T_CARRIER
+    k57    <- fm_mpag * ke_mpa
+    k59    <- (1 - fm_mpag) * ke_mpa * e_ugt2b7_k59^SNP_UGT2B7_RS7439366_T_CARRIER
     k78    <- ehc * k70 / (1 - ehc)
 
     # Gallbladder empties into the MPA GI compartment from MTIME1 to
@@ -200,7 +210,7 @@ Kim_2019_tacrolimus <- function() {
     if (tad_mmf >= mtime1 && tad_mmf <= mtime1 + mtime2) {
       empty_on <- 1
     }
-    k84_eff <- k84 * empty_on
+    k84_eff <- kehc * empty_on
 
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <- ka * depot - kel * central - k23 * central + k32 * peripheral1

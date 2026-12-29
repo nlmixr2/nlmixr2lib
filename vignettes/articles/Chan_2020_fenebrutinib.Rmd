@@ -80,7 +80,7 @@ log-scale values are `log()` of the printed numbers.
 | `lq` | log(52.8 L/h) | Table I, theta4 |
 | `lvp2` | log(273 L) | Table I, theta5 |
 | `lq2` | log(4.47 L/h) | Table I, theta6 |
-| `lnn` (NTR) | log(14.9) | Table I, theta7 |
+| `lntr` (NTR) | log(14.9) | Table I, theta7 |
 | `lmtt` (MTT) | log(0.849 h) | Table I, theta8 |
 | `lfdepot` | log(1), fixed | Model S1 `TVF1 = 1` |
 | `e_fed_mtt` | log(1.43) | Table I, theta11 |
@@ -88,8 +88,8 @@ log-scale values are `log()` of the printed numbers.
 | `e_ppi_fed_mtt` | log(2.26) | Table I, theta13 |
 | `e_conmed_ppi_f` | log(0.657) | Table I, theta14 |
 | `e_ppi_fed_f` | log(0.693) | Table I, theta15 |
-| `e_fed_nn` | log(0.864) | Table I, theta16 |
-| `e_tablet_nn` | log(0.049) | Table I, theta17 |
+| `e_fed_ntr` | log(0.864) | Table I, theta16 |
+| `e_tablet_ntr` | log(0.049) | Table I, theta17 |
 | `e_conmed_ppi_cl` | log(0.663) | Table I, theta20 |
 | `e_age_cl` | -0.161 | Table I, theta22 (untransformed, RSE 41.4%) |
 | `e_healthy_cl` | log(1.52) | Table I, theta23 |

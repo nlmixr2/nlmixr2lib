@@ -126,12 +126,15 @@ cohort <- tibble(
   )
 
 # The virtual cohort must reproduce the Table 1 marginals it was built from.
+# The medians of 200 draws move with the seed; each bound covers their range
+# over 1,000 seeds of this chunk: WT 42.3-52.7, HT 148.3-160.5,
+# BSA 1.320-1.527, CRCL 92.1-113.2, TBILI 13.1-18.5, ALB 40.0-42.0.
 stopifnot(
-  abs(median(cohort$WT)   - 47)    < 4,
+  abs(median(cohort$WT)   - 47)    < 7,
   abs(median(cohort$HT)   - 155)   < 8,
-  abs(median(cohort$BSA)  - 1.42)  < 0.10,
-  abs(median(cohort$CRCL) - 102.2) < 10,
-  abs(median(cohort$TBILI)- 15.3)  < 2,
+  abs(median(cohort$BSA)  - 1.42)  < 0.15,
+  abs(median(cohort$CRCL) - 102.2) < 13,
+  abs(median(cohort$TBILI)- 15.3)  < 3.5,
   abs(median(cohort$ALB)  - 40.9)  < 1.5,
   all(cohort$WT >= 14, cohort$WT <= 121),
   all(cohort$BSA >= 0.63, cohort$BSA <= 2.56)
@@ -464,10 +467,14 @@ the slow infusion (12 h) -- and which is higher depends on the subject's own
 CL/Vc ratio. Raising clearance depresses the long infusion's plateau more than
 the short infusion's spike, so the with-bleomycin arm tips towards the 1 h peak.
 
-Bleomycin raises clearance, so the with-bleomycin arm should show a lower
-median AUC than the no-bleomycin arm once the arms are matched on dose. Because
+Bleomycin raises clearance, so the with-bleomycin arm should show lower
+exposure than the no-bleomycin arm once the arms are matched on dose. Because
 the two virtual arms differ in BSA-scaled dose by chance, the comparison below is
-made on dose-normalised AUC.
+made on dose-normalised AUC. The arms also differ by chance in body weight, eGFR,
+bilirubin and albumin, and the 8% bleomycin effect is small against that spread
+and the 17% IIV on clearance. The check is therefore a regression of the
+simulated log dose-normalised AUC on the covariates, whose bleomycin coefficient
+estimates `-0.08` (AUC is `Dose / CL`) with a standard error of about 0.025.
 
 ```{r blm-auc}
 auc_norm <- ident |>            # `arm` already rode in from the PKNCA grouping
@@ -475,15 +482,28 @@ auc_norm <- ident |>            # `arm` already rode in from the PKNCA grouping
   summarise(`Median dose-normalised AUC (h/L)` = median(aucinf.obs / dose_umol),
             .groups = "drop")
 
+fit_auc <- ident |>
+  select(id, aucinf.obs, dose_umol) |>
+  left_join(cohort |> select(id, CRCL, WT, TBILI, ALB, CONMED_BLEOMYCIN), by = "id") |>
+  lm(formula = log(aucinf.obs / dose_umol) ~ log(CRCL) + log(WT) + log(TBILI) +
+       log(ALB) + CONMED_BLEOMYCIN)
+blm_auc <- summary(fit_auc)$coefficients["CONMED_BLEOMYCIN", ]
+
+# Over 20 seeds the coefficient ranged -0.129 to -0.029 (standard error
+# 0.022-0.029). The raw ratio of the two arms' median dose-normalised AUCs,
+# the earlier form of this check, ranged 0.83-0.99: an unadjusted comparison
+# sits under 2 standard errors from no effect and fails at some seeds.
 stopifnot(
-  auc_norm$`Median dose-normalised AUC (h/L)`[auc_norm$arm == "with bleomycin"] <
-    auc_norm$`Median dose-normalised AUC (h/L)`[auc_norm$arm == "no bleomycin"]
+  blm_auc[["Estimate"]] < 0,
+  abs(blm_auc[["Estimate"]] - (-0.08)) < 3.5 * blm_auc[["Std. Error"]]
 )
+sprintf("Covariate-adjusted bleomycin effect on log(AUC / dose): %.3f (SE %.3f; published -0.08)",
+        blm_auc[["Estimate"]], blm_auc[["Std. Error"]])
 
 auc_norm |>
   mutate(`Median dose-normalised AUC (h/L)` = signif(`Median dose-normalised AUC (h/L)`, 4)) |>
   rename("Co-medication" = arm) |>
-  knitr::kable(caption = "Dose-normalised exposure is lower with bleomycin, as the positive CL coefficient requires.")
+  knitr::kable(caption = "Median dose-normalised AUC by arm, unadjusted for the other covariates; the regression above is the asserted comparison.")
 ```
 
 # Comparison against published values
@@ -554,8 +574,8 @@ stopifnot(
 # 760 pooled records rather than on their minimum and maximum. The minimum is
 # set by whichever draw has a proportional error closest to -1, so it can land
 # arbitrarily close to zero; over 21 seeds it ranged 0.0003-0.035 and the
-# maximum 33-59, while the 0.5th percentile stayed within 0.027-0.049 and the
-# 99.5th within 30-37.
+# maximum 33-59. Over 20 seeds (rxode2 5.1.8.9000) the 0.5th percentile stayed
+# within 0.018-0.048, the 99.5th within 32-38 and the median within 0.67-0.98.
 stopifnot(
   median(pooled) > 0.6, median(pooled) < 2.5,
   quantile(pooled, 0.995) < 55.80,

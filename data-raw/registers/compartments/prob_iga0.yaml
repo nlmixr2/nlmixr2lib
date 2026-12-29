@@ -1,0 +1,12 @@
+names:
+- prob_iga0
+role: Probability (0..1) that an atopic-dermatitis patient has an Investigator's Global
+  Assessment score of 0 (clear skin), P(IGA = 0). A stricter end point than `prob_iga01`,
+  so at any exposure it lies below `prob_iga01` from the same population.
+example_models:
+- FDA_2022_upadacitinib_iga0.R
+- FDA_2022_upadacitinib_tcs_iga0.R
+notes: Sibling of `prob_iga01`; the digits name the IGA scores counted as response.
+  A probability output, not a score.
+gloss: canonical IGA 0 (clear) responder-probability output
+section: Paper-specific PD-endpoint output states

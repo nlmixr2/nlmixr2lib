@@ -1,0 +1,14 @@
+names:
+- CAREGIVER_SIBLING
+type: binary
+scope: general
+units: (binary)
+description: 1 = the participant's primary caregiver is a sibling (in Ngara 2020,
+  a sibling younger than 19 years, i.e. a child-headed household); 0 = otherwise.
+  Member of the `CAREGIVER_` indicator set.
+reference_category: 0 (reference caregiver, when the other `CAREGIVER_` indicators
+  are also 0).
+example_models: Ngara_2020_atazanavir.R
+notes: See `CAREGIVER_PARENT`.
+gloss: canonical for sibling-as-primary-caregiver indicator
+section: Lifestyle / medical history

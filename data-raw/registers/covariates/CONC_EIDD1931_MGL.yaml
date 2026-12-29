@@ -1,0 +1,22 @@
+names:
+- CONC_EIDD1931_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static in-vitro EIDD-1931 (beta-D-N4-hydroxycytidine) concentration in
+  ACE2-A549 culture medium (1 mg/L = 1 ug/mL) Distinct from `CP_EIDD_NGML`, which
+  is bound to instantaneous in-vivo *plasma* EIDD-1931 concentrations in ng/mL (`Rao_2023_covid19_qsp.R`).
+example_models:
+- Franco_2023_uv4b_eidd1931_beta.R
+- Franco_2023_uv4b_eidd1931_delta.R
+- Franco_2023_uv4b_eidd1931_omicron.R
+notes: 'Reference: continuous; the reference is read from the model equations Static
+  drug concentrations evaluated against the beta variant in combination studies (Section
+  3.2, Figure 1A): 0, 0.03125, 0.0625, 0.125, 0.25, and 0.5 ug/mL (= mg/L). EIDD-1931
+  was tested directly rather than the prodrug molnupiravir. Set to 0 for no-treatment
+  controls or UV-4B monotherapy arms. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family. Must not be conflated with `CP_EIDD_NGML` (plasma matrix,
+  ng/mL). Ratified by the maintainers 2026-12-19 with the Franco 2023 extraction (PMC10224493).'
+gloss: canonical for static in-vitro EIDD-1931 concentration in ACE2-A549 culture
+  medium
+section: Drug exposure metrics

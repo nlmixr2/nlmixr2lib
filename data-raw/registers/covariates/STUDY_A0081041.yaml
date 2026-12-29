@@ -1,0 +1,18 @@
+names:
+- STUDY_A0081041
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from Pfizer study A0081041 (PERIWINKLE, NCT01389596), the
+  phase III randomised placebo-controlled trial of adjunctive pregabalin in pediatric
+  patients aged 4-16 years with focal onset seizures; 0 = any other study in the Chan
+  2021 pooled pediatric + adult population PK analysis.
+reference_category: 0 (the adult studies and the phase I pediatric study A0081074).
+example_models: Chan_2021_pregabalin.R
+notes: Member of the `STUDY_<id>` family. Pairs with `STUDY_A0081074`. The PERIWINKLE
+  patients are also the pediatric population of the companion exposure-response model
+  `Chan_2021_pregabalin_lsr28.R`, which carries that contrast with the general `CHILD`
+  indicator rather than this study indicator.
+gloss: canonical for the pregabalin phase III pediatric PERIWINKLE study A0081041
+  cohort indicator
+section: Formulation / assay / study

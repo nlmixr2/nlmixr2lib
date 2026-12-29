@@ -1,0 +1,14 @@
+names:
+- LIVER_LESIONS_GE3
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary patient-level indicator: 1 = three or more RECIST target lesions
+  in the liver at baseline, 0 = fewer than three (including no liver lesion).'
+reference_category: 0 (fewer than three liver target lesions at baseline).
+example_models: Krishnan_2021_docetaxel_newlesion.R
+notes: Time-fixed. Specific scope because the cut-off of three lesions is the founding
+  paper's own; a different count threshold or organ is a different column. Count the
+  target lesions of the `LESION_SITE_LIVER` set at baseline.
+gloss: canonical for three-or-more liver target lesions at baseline indicator
+section: Oncology

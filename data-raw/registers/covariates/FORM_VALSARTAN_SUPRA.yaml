@@ -1,0 +1,19 @@
+names:
+- FORM_VALSARTAN_SUPRA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = generic candidate 'VALS_Supra/HCTZ_BE' 320/25 mg tablet (18.5 mg
+  sorbitol), 0 = otherwise
+reference_category: 0 (Co-Diovan Forte reference tablet when both FORM_VALSARTAN_*
+  indicators are 0) 0 (Co-Diovan Forte reference tablet when `FORM_VALSARTAN_LOW =
+  FORM_VALSARTAN_SUPRA = 0`).
+example_models:
+- GonzalezAlvarez_2024_valsartan.R
+- GonzalezAlvarez_2024_valsartan_gis.R
+notes: 'Selects the VALS_Supra/HCTZ_BE column of Table 7 (Peff, gastric emptying half-life,
+  tcut, kpre_s, Zs, Zd, Zj). Sibling of `FORM_VALSARTAN_LOW`, whose Notes apply here.
+  Named for its outcome: valsartan supra-bioavailable (Cmax and AUC 90% CIs above
+  the acceptance range), hydrochlorothiazide bioequivalent.'
+gloss: canonical for 1 = generic candidate 'VALS_Supra/HCTZ_BE' 320/25 mg tablet
+section: Formulation / assay / study

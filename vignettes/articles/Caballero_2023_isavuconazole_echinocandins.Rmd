@@ -91,8 +91,8 @@ between-occasion variability improved the fit, so the final models have none
 | Combined effect | | | | Equation 3; Data S1-S3 `kanf`/`kcsp` + `kisv` |
 | `lkgrow` (kgrowth, 1/h) | 0.158 (fixed) | 0.140 (fixed) | 0.145 (fixed) | Table 1 |
 | `lklag` (alpha, 1/h) | 0.162 | 0.161 | 0.158 | Table 1 |
-| `log10cfumax` (Nmax, log CFU/mL) | 8 (fixed) | 8 (fixed) | 8 (fixed) | Table 1 |
-| `log10cfu0` (log CFU/mL) | 5.35 (fixed) | 5.35 (fixed) | 5.35 (fixed) | Methods (1-5 x 10^5 CFU/mL); see Assumptions |
+| `log10_cfumax` (Nmax, log CFU/mL) | 8 (fixed) | 8 (fixed) | 8 (fixed) | Table 1 |
+| `log10_cfu0` (log CFU/mL) | 5.35 (fixed) | 5.35 (fixed) | 5.35 (fixed) | Methods (1-5 x 10^5 CFU/mL); see Assumptions |
 | `lemax_isv` (1/h) | 0.0198 | 0.0168 | 0.0176 | Table 1 |
 | `lec50_isv` (mg/L) | 0.0683 | 0.0554 | 0.0511 | Table 1 |
 | `hill_isv` | 1.58 | 1.16 | 1.12 | Table 1 |
@@ -452,7 +452,7 @@ roughly between 6.0 and 6.3 log CFU/mL on the typical day-7 values above.
 
 * **Starting inoculum.** The control streams enter each well's starting count
   through `AMT` into the fungal compartment, so the paper reports no single
-  value. `log10cfu0` is fixed at 5.35 log CFU/mL, the log10 of the geometric
+  value. `log10_cfu0` is fixed at 5.35 log CFU/mL, the log10 of the geometric
   midpoint of the stated 1-5 x 10^5 CFU/mL range; it matches the start of the
   Figure 2 VPCs (about 5.3). Override it with `ini()` to simulate another
   inoculum.

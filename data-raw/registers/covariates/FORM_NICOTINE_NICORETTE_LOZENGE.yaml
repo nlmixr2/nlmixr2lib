@@ -1,0 +1,22 @@
+names:
+- FORM_NICOTINE_NICORETTE_LOZENGE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the nicotine lozenge used on this record was a Nicorette lozenge
+  (McNeil AB); 0 = a NiQuitin lozenge (GlaxoSmithKline). Per-dose-record indicator
+  within a lozenge-only model.
+reference_category: 0 (NiQuitin lozenge).
+source_aliases:
+- alias: TMT
+  note: '`TMT` (codes 20001, 20003, 20005 and 20006, control-stream term `EFF_FRSW1`)
+    -- Olsson Gisleskog 2021 ESM lozenge control stream; Table 5 row ''Nicorette on
+    Frsw''.'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_lozenge.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. The product
+  name is spelled out with the dosage form because 'Nicorette' is the brand of several
+  nicotine products (gum, patch, spray, inhaler); the indicator is only meaningful
+  among lozenges.
+gloss: canonical for the Nicorette-vs-NiQuitin nicotine lozenge indicator
+section: COPD FEV1 meta-analysis columns

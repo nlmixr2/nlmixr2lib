@@ -101,7 +101,7 @@ condensed reference -- the model file is the authoritative record.
 | DAS28cfb | `etaCS` (subject-level additive) | SD 0.475 DAS28 | Supp Table S1, "SD(eta3)" row |
 | DAS28cfb | Additive residual | 0.693 DAS28 | Supp Table S1, "sigma" row |
 | DAS28cfb | Model equations | n/a | Supp Methods "DAS28cfb model" section |
-| ACR | `probitACR20` = -1.91 | Estimate -1.91, SE 0.529 | Supp Table S1, "theta1" row |
+| ACR | `probitacr20` = -1.91 | Estimate -1.91, SE 0.529 | Supp Table S1, "theta1" row |
 | ACR | `lgap_acr50` = 0.306 (exp = 1.36) | Estimate 0.306, SE 0.0567 | Supp Table S1, "theta2" row |
 | ACR | `lgap_acr70` = -0.196 (exp = 0.822) | Estimate -0.196, SE 0.0822 | Supp Table S1, "theta3" row |
 | ACR | `lpmax_acr` = -2.73 | Estimate -2.73, SE 0.506 | Supp Table S1, "PMAX" row |

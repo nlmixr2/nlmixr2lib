@@ -1,0 +1,24 @@
+names:
+- CYP3A5_STAR1_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the CYP3A5*1/*1 homozygote group. 1 = subject
+  carries two functional CYP3A5*1 alleles at rs776746 (genotype *1/*1); 0 = otherwise
+  (the union of *3/*3 nonexpressers and *1/*3 heterozygotes; the paired indicator
+  `CYP3A5_STAR1_HET` flags the heterozygous group). Time-fixed per subject (germline
+  genotype). When a source also types CYP3A5*6 and *7, '*1/*1' means neither allele
+  carries *3, *6 or *7 (see `CYP3A5_STAR1_HET`).
+reference_category: 0 (CYP3A5*3/*3 nonexpresser, when paired with `CYP3A5_STAR1_HET
+  = 0`). The reference group is the homozygous *3/*3 nonexpresser stratum; `CYP3A5_STAR1_HET`
+  flags the heterozygous-expresser stratum.
+example_models:
+- Passey_2011_tacrolimus.R
+- Pei_2023_tacrolimus.R
+- Zhou_2025_tacrolimus.R
+- Saqr_2024_tacrolimus.R
+- Sanghavi_2017_tacrolimus.R
+notes: Paired with `CYP3A5_STAR1_HET` (see that entry's Notes for the three-level
+  decomposition rationale).
+gloss: canonical for CYP3A5*1/*1 homozygote indicator
+section: Concomitant / prior medication

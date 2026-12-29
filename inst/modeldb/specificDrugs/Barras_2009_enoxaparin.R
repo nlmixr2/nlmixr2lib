@@ -190,7 +190,7 @@ Barras_2009_enoxaparin <- function() {
     # model() with a single shared IIV multiplier on the total.
     # ------------------------------------------------------------
     lcl_renal  <- log(0.30); label("Renal arm of CL at CRCL = 70 mL/min (L/h)")  # Barras 2009 Table 4: CL_renal = 0.3 (95% CI 0.14, 0.45)
-    lcl_nonren <- log(0.42); label("Non-renal arm of CL at LBM = 55 kg (L/h)")   # Barras 2009 Table 4: CL_nonren = 0.42 (95% CI 0.24, 0.61)
+    lcl_nonrenal <- log(0.42); label("Non-renal arm of CL at LBM = 55 kg (L/h)")   # Barras 2009 Table 4: CL_nonren = 0.42 (95% CI 0.24, 0.61)
 
     # ------------------------------------------------------------
     # Inter-individual variability. Barras 2009 Table 4 reports
@@ -229,7 +229,7 @@ Barras_2009_enoxaparin <- function() {
     # (LBW-substituted C-G); non-renal arm scales linearly with
     # LBM. Vc scales linearly with LBM (Eq. 3).
     # ------------------------------------------------------------
-    cl <- (exp(lcl_renal) * (CRCL / 70) + exp(lcl_nonren) * (LBM / 55)) * exp(etalcl)
+    cl <- (exp(lcl_renal) * (CRCL / 70) + exp(lcl_nonrenal) * (LBM / 55)) * exp(etalcl)
     vc <- exp(lvc + etalvc) * (LBM / 55)
     vp <- exp(lvp)
     q  <- exp(lq)

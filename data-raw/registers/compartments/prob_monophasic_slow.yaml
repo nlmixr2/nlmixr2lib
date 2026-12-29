@@ -1,0 +1,17 @@
+names:
+- prob_monophasic_slow
+role: Probability that a patient belongs to the "monophasic slow" latent class of
+  a four-class longitudinal tumour-size mixture model -- steady first-order shrinkage
+  at the base kill rate, with no static residual tumour mass. Time-invariant per subject;
+  output of a multinomial logistic regression on baseline covariates and a scalar
+  exposure metric.
+source_aliases:
+- alias: P2
+  note: '`P2` -- Chatterjee 2017 main-article Table 2 and supplementary Table 2B row
+    label.'
+  from: header
+example_models: Chatterjee_2017_pembrolizumab_mixture.R
+notes: The most prevalent class in the founding cohort (about 39%). See `prob_escape`
+  for why these are derived variables rather than observation endpoints.
+gloss: canonical monophasic-slow-responder subpopulation membership probability output
+section: Survival / dropout cumulative-hazard compartments

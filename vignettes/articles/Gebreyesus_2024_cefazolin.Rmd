@@ -63,7 +63,7 @@ The same information is available programmatically via
 | `lvc` | log(1.07) L | Table 3 'Central volume of distribution'; S3 `THETA(2)` |
 | `lq` | log(1.41) L/h | Table 3 'Intercompartmental clearance'; S3 `THETA(6)` |
 | `lvp` | log(1.61) L | Table 3 'Peripheral volume of distribution'; S3 `THETA(5)` |
-| `qbfr` | 336 L/h, fixed | Table 3 'Intercompartmental clearance for CPB compartment'; S3 `THETA(7)` |
+| `q_blood_circuit` | 336 L/h, fixed | Table 3 'Intercompartmental clearance for CPB compartment'; S3 `THETA(7)` |
 | `fcircuit` | 0.679 | Table 3 'Scaling factor for the CPB compartment'; S3 `THETA(8)` |
 | `e_wt_cl_q` | 0.75, fixed | S1 'Population pharmacokinetic modelling'; S3 `ALLMCL_WT`, `ALLMQ2` |
 | `e_wt_vc_vp` | 1, fixed | S1; S3 `ALLMV_WT` |

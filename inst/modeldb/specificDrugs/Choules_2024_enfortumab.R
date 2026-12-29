@@ -90,7 +90,7 @@ Choules_2024_enfortumab <- function() {
     # releases dar molecules of MMAE; Frel (deconjugation) and Frel (catabolic)
     # are both 1 in Choules 2024 Table 1, so the released fraction is 1 and the
     # mass conversion is purely stoichiometric.
-    dar     <- fixed(3.735);    label("Mean drug-antibody ratio; mol MMAE per mol conjugated antibody (unitless)") # Choules 2024 Table 1: mean DAR 3.735, automatically calculated by Simcyp from the discrete DAR distribution
+    mdar     <- fixed(3.735);    label("Mean drug-antibody ratio; mol MMAE per mol conjugated antibody (unitless)") # Choules 2024 Table 1: mean DAR 3.735, automatically calculated by Simcyp from the discrete DAR distribution
     mw  <- fixed(146664.1); label("Enfortumab vedotin molecular weight (Da)")                        # Choules 2024 Table 1: 146,664.1 Da, from the investigational new drug application
     mw_mmae <- fixed(717.98);   label("MMAE molecular weight (Da)")                                      # Choules 2024 Table 2: 717.98 Da
 
@@ -115,7 +115,7 @@ Choules_2024_enfortumab <- function() {
   model({
     # 1. Derived terms. Mass of MMAE released per unit mass of conjugated
     # antibody eliminated, from the mean DAR and the two molecular weights.
-    fpayload <- dar * mw_mmae / mw
+    fpayload <- mdar * mw_mmae / mw
 
     # 2. Individual parameters
     cl <- exp(lcl)

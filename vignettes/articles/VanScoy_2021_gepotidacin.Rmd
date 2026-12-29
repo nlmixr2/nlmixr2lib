@@ -1,0 +1,555 @@
+---
+title: "Gepotidacin against Escherichia coli in vitro (VanScoy 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gepotidacin against Escherichia coli in vitro (VanScoy 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+VanScoy 2021 characterised the pharmacokinetics-pharmacodynamics (PK/PD) of
+gepotidacin against four *Escherichia coli* challenge isolates in a 24-h
+one-compartment *in vitro* infection model (dose-fractionation and
+multiple-isolate dose-ranging studies) and a 10-day hollow-fiber *in vitro*
+infection model (resistance-amplification study). In the one-compartment
+studies, the 24-h change in bacterial burden from baseline (`log10 CFU/mL`) was
+related to the gepotidacin free-drug AUC0-24/MIC ratio using an inhibitory
+Hill-type sigmoid Emax model,
+
+`E = E0 - Emax * X^H / (X^H + EC50^H)`
+
+fitted by inverse-variance-weighted nonlinear least squares. Six independent
+fits have printed parameter estimates in the paper -- one dose-fractionation fit
+on *E. coli* NCTC 13441 (Results text and Figure 2A) and five dose-ranging fits
+(four individual isolates plus the pooled four-isolate fit, Table 3 and
+Figure 3). All six are packaged, one file per fit, sharing this vignette.
+
+```{r fits}
+fits <- tibble::tribble(
+  ~fit,                ~study,              ~isolate,        ~mic, ~r2,   ~source,
+  "NCTC13441_dosefrac", "Dose-fractionation", "EC-NCTC-13441", 2,    0.925, "Results text, Fig. 2A",
+  "NCTC13441",          "Dose-ranging",       "EC-NCTC-13441", 2,    0.92,  "Table 3, row EC-13441",
+  "ALL",                "Dose-ranging",       "EC-ALL",        4,    0.95,  "Table 3, row EC-ALL",
+  "ATCC25922",          "Dose-ranging",       "EC-25922",      1,    0.91,  "Table 3, row EC-25922",
+  "IR5_3257",           "Dose-ranging",       "EC-IR5-3257",   4,    0.84,  "Table 3, row EC-IR5-3257",
+  "pooled",             "Dose-ranging",       "All 4 pooled",  NA,   0.897, "Table 3, row Pooled value, Fig. 3"
+) |>
+  mutate(stem = paste0("VanScoy_2021_gepotidacin_Ecoli_", fit))
+
+fits |>
+  transmute(
+    stem = paste0("`", stem, "`"),
+    study = study,
+    isolate = isolate,
+    mic = ifelse(is.na(mic), "1-4", as.character(mic)),
+    r2 = r2,
+    source = source
+  ) |>
+  rename(
+    "Model file" = stem,
+    "Study" = study,
+    "Isolate" = isolate,
+    "Broth MIC (mg/L)" = mic,
+    "r^2" = r2,
+    "Source" = source
+  ) |>
+  knitr::kable()
+```
+
+* Citation: `r rxode2::rxode(readModelDb("VanScoy_2021_gepotidacin_Ecoli_pooled"))$reference`
+* Article: <https://doi.org/10.1128/AAC.00122-21> (PMCID: PMC8597728, open access)
+
+```{r description, results = "asis"}
+cat(
+  "**`VanScoy_2021_gepotidacin_Ecoli_pooled`** -- ",
+  rxode2::rxode(readModelDb("VanScoy_2021_gepotidacin_Ecoli_pooled"))$description,
+  "\n",
+  sep = ""
+)
+```
+
+## How exposure enters
+
+None of the six models carries a compartmental PK layer: VanScoy 2021 fitted PK
+models to the *in vitro* assay samples to verify target attainment (Figure 1)
+and compute exposure indices, but printed no compartmental PK parameters.
+Exposure therefore enters every file through two covariates:
+
+* `AUC_GEPOTIDACIN` (`mg*h/L`) -- 0-24 h gepotidacin free-drug AUC in the
+  protein-free cation-adjusted Mueller-Hinton II broth of the one-compartment
+  apparatus (simulating human free-drug profiles assuming 33% plasma protein
+  binding, `fu = 0.67`). To drive any model from a human total plasma AUC0-24,
+  multiply by `0.67` before supplying `AUC_GEPOTIDACIN`. Set to `0` for
+  drug-free growth controls.
+* `MIC` (`mg/L`) -- gepotidacin CLSI broth microdilution MIC of the challenge
+  isolate (Table 1: `1` to `4 mg/L`).
+
+Each model forms `pkpd_index <- AUC_GEPOTIDACIN / MIC` (units `h`), evaluates
+the closed-form 24-h change `dlog10cfu`, and adds it to the nominal starting
+burden (`log10_cfu0 = 6`, from `1.0 x 10^6 CFU/mL`) to return `log_cfu`.
+
+# Population
+
+The models are *in vitro* models of four *Escherichia coli* challenge isolates
+(two reference strains from ATCC and NCTC, two multidrug-resistant clinical
+isolates provided by GlaxoSmithKline). Baseline broth microdilution and agar
+dilution MICs (Table 1) and 48-h resistance frequencies (Table 2) are
+summarised below.
+
+```{r isolates}
+isolates <- tibble::tribble(
+  ~isolate,        ~mechanism,                      ~gep_broth, ~mero_broth, ~levo_broth, ~gep_agar, ~for_2p5x,
+  "EC-NCTC-13441", "CTX-M-15 (ST-131)",             2,          "0.03",      16,          1,         "1.1 x 10^-9",
+  "EC-ALL",        "NDM-1, CTX-M-15, OXA-1, OXA-2", 4,          "0.06",      32,          2,         "<1.2 x 10^-9",
+  "EC-25922",      "Wild type",                     1,          "0.03",      0.015,       1,         "<1.1 x 10^-9",
+  "EC-IR5-3257",   "NDM-1, CTX-M-1/15",             4,          ">8",        32,          2,         "4.5 x 10^-9"
+)
+
+isolates |>
+  rename(
+    "Isolate" = isolate,
+    "Resistance mechanism" = mechanism,
+    "Gepotidacin broth MIC (mg/L)" = gep_broth,
+    "Meropenem broth MIC (mg/L)" = mero_broth,
+    "Levofloxacin broth MIC (mg/L)" = levo_broth,
+    "Gepotidacin agar MIC (mg/L)" = gep_agar,
+    "48-h resistance frequency (2.5x MIC)" = for_2p5x
+  ) |>
+  knitr::kable(caption = "Susceptibility and resistance frequency of the four E. coli isolates (VanScoy 2021 Tables 1 and 2).")
+```
+
+In the 24-h one-compartment *in vitro* infection model, the central compartment
+held cation-adjusted Mueller-Hinton II broth inoculated with `1.0 x 10^6 CFU/mL`,
+stirred at 125 rpm at 35 C, and diluted by peristaltic pumps with
+computer-controlled syringe infusions of gepotidacin simulating human free-drug
+concentration-time profiles (33% plasma protein binding assumed). Samples were
+collected at 0, 2, 4, 8, 12 and 24 h for quantitative culture (washed twice in
+sterile normal saline to prevent drug carryover) and LC-MS/MS drug assay (LLOQ
+0.05 mg/L).
+
+* **Dose-fractionation study (objective i):** *E. coli* NCTC 13441 was exposed
+  to seven total daily gepotidacin free-drug AUCs fractionated q6h, q12h and
+  q24h. Free-drug AUC/MIC (`r^2 = 0.925`) outperformed `Cmax/MIC`
+  (`r^2 = 0.874`) and `%T>MIC` (`r^2 = 0.740`) (Figure 2).
+* **Multiple-isolate dose-ranging studies (objective ii):** All four isolates
+  were evaluated in duplicate across a range of q12h simulated free-drug
+  exposures alongside no-treatment controls (Table 3, Figure 3).
+* **Hollow-fiber study (objective iii, descriptive):** *E. coli* NCTC 13441 at
+  `1.0 x 10^8 CFU/mL` was exposed to q12h regimens spanning free-drug AUC/MIC
+  4.85 to 406 over 10 days; free-drug AUC/MIC >= 275 suppressed amplification of
+  2.5x and 4x MIC efflux-mediated resistant subpopulations (Figures 4-6).
+
+```{r population}
+p <- rxode2::rxode(readModelDb("VanScoy_2021_gepotidacin_Ecoli_pooled"))$population
+str(p[c("species", "organism", "starting_inoculum", "dose_range")], max.level = 1, width = 78)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside `ini()` in
+each `inst/modeldb/specificDrugs/VanScoy_2021_gepotidacin_Ecoli_*.R` file and
+collected in the table below.
+
+| Equation / parameter | Value (SE) | Source location |
+|---|---|---|
+| `pkpd_index = AUC_GEPOTIDACIN / MIC` | n/a | Methods, "Pharmacokinetic-pharmacodynamic analysis"; Table 1 broth microdilution MIC; confirmed by Figures 4 and 5 |
+| `dlog10cfu = e0 - emax * pkpd_index^hill / (pkpd_index^hill + ec50^hill)` | n/a | Methods, "Pharmacokinetic-pharmacodynamic analysis"; Table 3 footnote a |
+| `NCTC13441_dosefrac`: `e0`, `lemax`, `lec50`, `hill` | `2.83` (0.34), `log(7.74)` (0.88), `log(43.1)` (3.92), `2.66` (0.57) | Results, "Dose-fractionation studies"; Figure 2A (`r^2 = 0.925`) |
+| `NCTC13441`: `e0`, `lemax`, `lec50`, `hill` | `2.51` (0.21), `log(6.79)` (0.47), `log(40.5)` (2.15), `3.61` (0.66) | Table 3, row `EC-13441` (`r^2 = 0.92`) |
+| `ALL`: `e0`, `lemax`, `lec50`, `hill` | `2.40` (0.30), `log(8.58)` (1.04), `log(53.7)` (7.74), `2.19` (0.62) | Table 3, row `EC-ALL` (`r^2 = 0.95`) |
+| `ATCC25922`: `e0`, `lemax`, `lec50`, `hill` | `2.62` (0.34), `log(9.22)` (1.00), `log(82.6)` (28.6), `fixed(1.00)` | Table 3, row `EC-25922` (`r^2 = 0.91`; `H` marked Fixed) |
+| `IR5_3257`: `e0`, `lemax`, `lec50`, `hill` | `2.77` (0.46), `log(9.38)` (1.78), `log(64.0)` (35.4), `fixed(1.00)` | Table 3, row `EC-IR5-3257` (`r^2 = 0.84`; `H` marked Fixed) |
+| `pooled`: `e0`, `lemax`, `lec50`, `hill` | `2.33` (0.14), `log(6.42)` (0.27), `log(40.5)` (1.79), `3.55` (0.50) | Table 3, row `Pooled value` (`r^2 = 0.90`; Results text prints `EC50 = 40.4`, `r^2 = 0.897`; Figure 3) |
+| `log10_cfu0` (all 6 files) | `fixed(6)` | Methods, "One-compartment in vitro infection model": `1.0 x 10^6 CFU/ml` |
+| `addSd` (all 6 files) | `fixed(0)` | Not reported (parameter SEs and `r^2` only) |
+| Bacterial reduction targets (stasis, 1-log, 2-log) | Table 3 | Table 3, individual isolate, Pooled value, and Median value rows |
+| Hollow-fiber Free-Drug AUC and AUC/MIC ratios | Figures 4-5 | Figure 4 panel headers (`9.7` to `811 mg*h/L`) and Figure 5 x-axis (`4.85` to `406`) |
+
+# Simulation and replicating published figures
+
+```{r solve-helper}
+models <- setNames(lapply(fits$stem, readModelDb), fits$fit)
+
+# None of the six fits carries random effects, so rxode2's multi-subject
+# "without 'omega'" warning is expected; muffle only that warning.
+rx_solve <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Solve one packaged model across a vector of free-drug AUC/MIC values.
+# MIC is set to the isolate's Table 1 broth MIC (2 mg/L for pooled) and
+# AUC_GEPOTIDACIN = index * MIC so the model exercises both covariates.
+solve_index <- function(fit_key, index_vals, mic = 2) {
+  ev <- data.frame(
+    id = seq_along(index_vals),
+    time = 24,
+    evid = 0,
+    amt = NA_real_,
+    AUC_GEPOTIDACIN = index_vals * mic,
+    MIC = mic
+  )
+  out <- rx_solve(models[[fit_key]], ev)
+  if (is.null(out$id)) {
+    stopifnot(nrow(out) == length(index_vals))
+    ord <- seq_len(nrow(out))
+  } else {
+    ord <- match(seq_along(index_vals), out$id)
+    stopifnot(!anyNA(ord))
+  }
+  stopifnot(!anyNA(out$dlog10cfu), !anyNA(out$log_cfu))
+  tibble(
+    fauc_mic = index_vals,
+    dlog10cfu = out$dlog10cfu[ord],
+    log_cfu = out$log_cfu[ord]
+  )
+}
+```
+
+## Replicating Figure 2A (dose-fractionation study)
+
+Figure 2A of VanScoy 2021 shows the fitted Hill-type curve for *E. coli*
+NCTC 13441 (`MIC = 2 mg/L`) across free-drug AUC/MIC from `0` to about `110`,
+falling from `E0 = +2.83` at zero exposure through stasis (`0`) near `35` and
+reaching approximately `-4.3` at `fAUC/MIC = 110`.
+
+```{r figure-2a, fig.cap = "Replicates Figure 2A of VanScoy 2021: dose-fractionation Hill-type curve for E. coli NCTC 13441 (change in log10 CFU/mL at 24 h vs. gepotidacin free-drug AUC/MIC ratio; observed points are not tabulated)."}
+df_fig2a <- solve_index("NCTC13441_dosefrac", seq(0, 110, by = 0.5), mic = 2)
+
+ggplot(df_fig2a, aes(fauc_mic, dlog10cfu)) +
+  geom_hline(yintercept = c(0, -1, -2), linetype = "dashed", colour = "grey60") +
+  geom_line(colour = "black", linewidth = 0.9) +
+  coord_cartesian(xlim = c(0, 110), ylim = c(-5.2, 3.5)) +
+  labs(
+    x = "Free-Drug AUC/MIC Ratio",
+    y = "Change in Log10 CFU at 24 Hours",
+    title = "Figure 2A -- E. coli NCTC 13441 dose-fractionation fit (r^2 = 0.925)",
+    caption = "Replicates Figure 2A of VanScoy 2021 (dashed lines: stasis, 1-log10 and 2-log10 reductions)."
+  ) +
+  theme_bw()
+```
+
+## Replicating Figure 3 (multiple-isolate dose-ranging study)
+
+Figure 3 of VanScoy 2021 shows the pooled four-isolate Hill-type curve across
+free-drug AUC/MIC from `0` to `340`, starting at `E0 = +2.33`, crossing stasis
+at `34.5`, and plateauing near `E0 - Emax = -4.09 log10 CFU/mL`. The figure
+below overlays the four individual-isolate fits from Table 3 beside the pooled
+curve.
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of VanScoy 2021: pooled dose-ranging Hill-type curve across four E. coli isolates (solid black) alongside the four individual Table 3 isolate fits."}
+grid3 <- seq(0, 340, by = 1)
+dr_meta <- fits |> filter(study == "Dose-ranging")
+
+curves3 <- lapply(seq_len(nrow(dr_meta)), function(i) {
+  f <- dr_meta[i, ]
+  m <- ifelse(is.na(f$mic), 2, f$mic)
+  solve_index(f$fit, grid3, mic = m) |>
+    mutate(label = ifelse(f$fit == "pooled", "Pooled (Fig. 3)", f$isolate))
+}) |> bind_rows()
+
+curves3$label <- factor(
+  curves3$label,
+  levels = c("Pooled (Fig. 3)", "EC-NCTC-13441", "EC-ALL", "EC-25922", "EC-IR5-3257")
+)
+
+ggplot(curves3, aes(fauc_mic, dlog10cfu, colour = label, linewidth = label)) +
+  geom_hline(yintercept = c(0, -1, -2), linetype = "dashed", colour = "grey60") +
+  geom_line() +
+  scale_linewidth_manual(values = c(
+    "Pooled (Fig. 3)" = 1.1,
+    "EC-NCTC-13441" = 0.65,
+    "EC-ALL" = 0.65,
+    "EC-25922" = 0.65,
+    "EC-IR5-3257" = 0.65
+  )) +
+  scale_colour_manual(values = c(
+    "Pooled (Fig. 3)" = "black",
+    "EC-NCTC-13441" = "#d62728",
+    "EC-ALL" = "#ff7f0e",
+    "EC-25922" = "#1f77b4",
+    "EC-IR5-3257" = "#2ca02c"
+  )) +
+  coord_cartesian(xlim = c(0, 340), ylim = c(-6.2, 4.0)) +
+  labs(
+    x = "Free-Drug AUC/MIC Ratio",
+    y = "Change in Log10 CFU at 24 Hours",
+    colour = "Fit",
+    linewidth = "Fit",
+    title = "Figure 3 -- Multiple-isolate dose-ranging fits (Table 3)",
+    caption = "Replicates Figure 3 of VanScoy 2021 (pooled curve in black; individual Table 3 curves overlaid)."
+  ) +
+  theme_bw()
+```
+
+# Validation checks
+
+## Published Table 3 bacterial reduction targets
+
+Table 3 prints the free-drug AUC/MIC ratios associated with net bacterial stasis
+(`dlog10cfu = 0`), a `1-log10 CFU/mL` reduction (`-1`), and a `2-log10 CFU/mL`
+reduction (`-2`) for each individual isolate and for the pooled fit, plus the
+median across the four individual isolates. Inverting the packaged models via
+`rxSolve()` and `uniroot()` must reproduce all 15 fitted targets and the 3
+median targets.
+
+```{r target-validation}
+invert_model <- function(fit_key, target_y, mic = 2, upper = 1e4) {
+  uniroot(
+    function(x) solve_index(fit_key, x, mic = mic)$dlog10cfu - target_y,
+    c(1e-6, upper),
+    tol = 1e-8
+  )$root
+}
+
+pub_targets <- tibble::tribble(
+  ~fit,        ~isolate,       ~mic, ~endpoint,          ~target_y, ~published,
+  "NCTC13441", "EC-13441",     2,    "Stasis (0)",       0,         34.9,
+  "NCTC13441", "EC-13441",     2,    "1-log kill (-1)", -1,         41.2,
+  "NCTC13441", "EC-13441",     2,    "2-log kill (-2)", -2,         48.8,
+  "ALL",       "EC-ALL",       4,    "Stasis (0)",       0,         34.9,
+  "ALL",       "EC-ALL",       4,    "1-log kill (-1)", -1,         44.4,
+  "ALL",       "EC-ALL",       4,    "2-log kill (-2)", -2,         55.0,
+  "ATCC25922", "EC-25922",     1,    "Stasis (0)",       0,         32.8,
+  "ATCC25922", "EC-25922",     1,    "1-log kill (-1)", -1,         53.4,
+  "ATCC25922", "EC-25922",     1,    "2-log kill (-2)", -2,         83.0,
+  "IR5_3257",  "EC-IR5-3257",  4,    "Stasis (0)",       0,         26.8,
+  "IR5_3257",  "EC-IR5-3257",  4,    "1-log kill (-1)", -1,         43.0,
+  "IR5_3257",  "EC-IR5-3257",  4,    "2-log kill (-2)", -2,         66.3,
+  "pooled",    "Pooled value", 2,    "Stasis (0)",       0,         34.5,
+  "pooled",    "Pooled value", 2,    "1-log kill (-1)", -1,         41.3,
+  "pooled",    "Pooled value", 2,    "2-log kill (-2)", -2,         49.7
+)
+
+pub_targets$model <- vapply(seq_len(nrow(pub_targets)), function(i) {
+  invert_model(pub_targets$fit[i], pub_targets$target_y[i], mic = pub_targets$mic[i])
+}, numeric(1))
+
+pub_targets <- pub_targets |>
+  mutate(pct_diff = 100 * (model / published - 1))
+
+# Median across the four individual isolates (Table 3 'Median value' row).
+med_chk <- pub_targets |>
+  filter(fit != "pooled") |>
+  group_by(endpoint, target_y) |>
+  summarise(
+    model_median = median(model),
+    .groups = "drop"
+  ) |>
+  left_join(
+    tibble::tribble(
+      ~endpoint,         ~pub_median,
+      "Stasis (0)",      33.9,
+      "1-log kill (-1)", 43.7,
+      "2-log kill (-2)", 60.7
+    ),
+    by = "endpoint"
+  ) |>
+  mutate(pct_diff = 100 * (model_median / pub_median - 1))
+
+pub_targets |>
+  mutate(model = round(model, 2), pct_diff = round(pct_diff, 2)) |>
+  select(isolate, endpoint, published, model, pct_diff) |>
+  rename(
+    "Fit" = isolate,
+    "Endpoint (Delta log10 CFU/mL)" = endpoint,
+    "Published fAUC/MIC" = published,
+    "Packaged model fAUC/MIC" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Published vs. packaged-model free-drug AUC/MIC targets (VanScoy 2021 Table 3).")
+
+# Every inverted target agrees with Table 3 within 0.3% (absorbing 3-sig-fig
+# rounding of the printed parameters); median row agrees within 0.3%.
+stopifnot(nrow(pub_targets) == 15L)
+stopifnot(all(abs(pub_targets$pct_diff) < 0.5))
+stopifnot(nrow(med_chk) == 3L)
+stopifnot(all(abs(med_chk$pct_diff) < 0.5))
+```
+
+All 15 fitted Table 3 targets and all 3 inter-isolate median targets are
+reproduced to within `0.3%`. For the dose-fractionation fit on *E. coli*
+NCTC 13441 (which does not print target rows), inverting
+`VanScoy_2021_gepotidacin_Ecoli_NCTC13441_dosefrac` returns stasis, 1-log10 and
+2-log10 reduction targets of `r round(invert_model("NCTC13441_dosefrac", 0, 2), 1)`,
+`r round(invert_model("NCTC13441_dosefrac", -1, 2), 1)` and
+`r round(invert_model("NCTC13441_dosefrac", -2, 2), 1)`, closely matching the
+dose-ranging fit for the same isolate (`34.9`, `41.2` and `48.8`).
+
+## Structural properties across all six models
+
+```{r structure-validation}
+struct_chk <- lapply(seq_len(nrow(fits)), function(i) {
+  f <- fits[i, ]
+  th <- rxode2::rxode(models[[f$fit]])$theta
+  e0 <- th[["e0"]]
+  emax <- exp(th[["lemax"]])
+  ec50 <- exp(th[["lec50"]])
+  m <- ifelse(is.na(f$mic), 2, f$mic)
+
+  g <- solve_index(f$fit, c(0, seq(1, 500, by = 5)), mic = m)
+  at_ec50 <- solve_index(f$fit, ec50, mic = m)
+
+  tibble(
+    fit = f$fit,
+    at_zero_err = abs(g$dlog10cfu[1] - e0),
+    half_err = abs(at_ec50$dlog10cfu - (e0 - emax / 2)),
+    monotone = all(diff(g$dlog10cfu) <= 1e-12),
+    above_asymptote = all(g$dlog10cfu >= (e0 - emax) - 1e-12),
+    offset_err = max(abs((g$log_cfu - g$dlog10cfu) - 6))
+  )
+}) |> bind_rows()
+
+stopifnot(
+  nrow(struct_chk) == 6L,
+  all(struct_chk$at_zero_err < 1e-12),
+  all(struct_chk$half_err < 1e-12),
+  all(struct_chk$monotone),
+  all(struct_chk$above_asymptote),
+  all(struct_chk$offset_err < 1e-12)
+)
+```
+
+Every model starts identically at `e0` when `AUC_GEPOTIDACIN = 0`, reaches
+`e0 - emax / 2` at `AUC_GEPOTIDACIN = ec50 * MIC`, decreases monotonically with
+exposure while staying bounded below by `e0 - emax`, and returns
+`log_cfu = 6 + dlog10cfu`.
+
+## Exposure-index arithmetic (Figures 4 and 5)
+
+Although VanScoy 2021 prints no compartmental PK parameters, Figure 4 prints the
+simulated gepotidacin `Free-Drug AUC` (`mg*h/L`) for all ten active arms in the
+*E. coli* NCTC 13441 hollow-fiber study, and Figure 5 prints the corresponding
+ten `Free-Drug AUC/MIC` ratios on its x-axis. Dividing Figure 4's free-drug AUCs
+by the Table 1 broth microdilution MIC (`2 mg/L`, rather than the agar dilution
+MIC of `1 mg/L`) reproduces all ten Figure 5 ratios to the printed precision,
+confirming how `AUC_GEPOTIDACIN` and `MIC` combine.
+
+```{r hf-exposure-check}
+hf_arms <- tibble::tribble(
+  ~dose_g_q12h, ~fauc_fig4, ~faucmic_fig5,
+  0.5,          9.7,        4.85,
+  1,            19.7,       9.85,
+  2,            39.5,       19.8,
+  4,            70.7,       35.4,
+  6,            108,        54.0,
+  8,            141,        70.5,
+  16,           271,        136,
+  24,           417,        209,
+  32,           549,        275,
+  48,           811,        406
+) |>
+  mutate(
+    calc_ratio = fauc_fig4 / 2,
+    rel_diff_pct = 100 * (calc_ratio / faucmic_fig5 - 1)
+  )
+
+pred_24h <- solve_index("NCTC13441", hf_arms$calc_ratio, mic = 2)
+hf_arms$pred_dlog10cfu_24h <- round(pred_24h$dlog10cfu, 2)
+
+hf_arms |>
+  mutate(
+    calc_ratio = round(calc_ratio, 2),
+    rel_diff_pct = round(rel_diff_pct, 2)
+  ) |>
+  rename(
+    "Simulated dose (g q12h)" = dose_g_q12h,
+    "Fig. 4 Free-Drug AUC (mg*h/L)" = fauc_fig4,
+    "Fig. 5 Free-Drug AUC/MIC" = faucmic_fig5,
+    "fAUC / broth MIC (2 mg/L)" = calc_ratio,
+    "Ratio diff (%)" = rel_diff_pct,
+    "One-cmt 24-h Delta log10 CFU/mL" = pred_dlog10cfu_24h
+  ) |>
+  knitr::kable(caption = "Verification of Figure 4 Free-Drug AUC / Table 1 broth MIC against Figure 5 Free-Drug AUC/MIC for E. coli NCTC 13441, with illustrative 24-h one-compartment model predictions.")
+
+# Every ratio reproduces Figure 5 within 0.4% (3-significant-figure rounding).
+stopifnot(all(abs(hf_arms$rel_diff_pct) < 0.5))
+```
+
+As the final column illustrates, the 24-h one-compartment fit reaches near its
+maximal kill (`-4.28 log10 CFU/mL`) by `fAUC/MIC = 70.5` (`8 g q12h`), whereas
+in the 10-day hollow-fiber study exposures up to `fAUC/MIC = 209` allowed
+efflux-mediated resistant subpopulations to amplify on days 1-8 and
+`fAUC/MIC >= 275` was required for 10-day suppression. The packaged models
+describe only the 24-h one-compartment total-population endpoint, not multi-day
+resistance amplification.
+
+# PKNCA
+
+There is no PKNCA section. VanScoy 2021 published no compartmental PK parameters
+for gepotidacin (only target-attainment scatter plots in Figure 1), so none of
+the six files simulates a concentration-time curve and exposure enters via
+`AUC_GEPOTIDACIN` and `MIC`. The Figure 4 / Figure 5 exposure-ratio check above
+verifies the PK-side input mapping.
+
+# Assumptions and deviations
+
+* **Split exposure and MIC covariates.** Following the library's register rule
+  for antibacterial PK/PD-index models when every challenge isolate's MIC is
+  published and reconstructs the index, the maintainers ratified
+  `AUC_GEPOTIDACIN` (0-24 h free-drug AUC in `mg*h/L`) paired with the
+  registered `MIC` covariate (`mg/L`), so each model computes
+  `AUC_GEPOTIDACIN / MIC` and can be re-targeted to another isolate. For human
+  total plasma AUC0-24 inputs, multiply by `fu = 0.67` (33% protein binding per
+  Methods) before supplying `AUC_GEPOTIDACIN`.
+* **Algebraic closed-form endpoint.** The paper fitted the 24-h change in
+  `log10 CFU/mL` directly as a static function of `fAUC/MIC`. Each model
+  therefore returns `dlog10cfu` algebraically and adds `log10_cfu0 = 6`
+  (`1.0 x 10^6 CFU/mL`) to form `log_cfu`, without inventing an unmeasured
+  intermediate time-kill ODE trajectory.
+* **No random effects or residual SD.** VanScoy 2021 fitted weighted nonlinear
+  least squares and printed parameter standard errors and `r^2` without a
+  residual error SD or inter-isolate variance component; accordingly, there are
+  no `eta` parameters and `addSd` is held at `0` for deterministic typical-value
+  simulation.
+* **Natural-scale Hill coefficient.** Because VanScoy 2021 estimated `H` by
+  nonlinear least squares (and fixed `H = 1.00` for `EC-25922` and
+  `EC-IR5-3257`) without reporting a log-scale parameterization, `hill` is
+  stored on the natural scale (`fixed(1.00)` where Table 3 prints `Fixed`).
+* **Unprinted fits excluded.** Dose-fractionation fits against `Cmax/MIC`
+  (Figure 2B, `r^2 = 0.874`) and `%T>MIC` (Figure 2C, `r^2 = 0.740`), the
+  hollow-fiber day-10 inverted-U curves (Figure 5), and the resistance-free AUC
+  vs. therapy duration line (Figure 6) have no printed parameter estimates and
+  are not packaged.
+
+## Errata in the source
+
+* **Pooled `EC50` and `r^2` (Results text vs. Table 3).** Results
+  ("Multiple-isolate dose-ranging studies") prints `EC50 = 40.4 (1.79)` and
+  `r^2 = 0.897` (the latter matching Figure 3), whereas Table 3 row
+  `Pooled value` prints `EC50 = 40.5 (1.79)` and `r^2 = 0.90`. The packaged
+  model `VanScoy_2021_gepotidacin_Ecoli_pooled` follows Table 3 (`40.5`). Both
+  `40.5` and `40.4` reproduce all three Table 3 pooled targets (`34.5`, `41.3`,
+  `49.7`) within `0.25%` (`34.56 / 41.36 / 49.72` vs. `34.48 / 41.26 / 49.60`,
+  consistent with rounding an unrounded estimate near `40.45`).
+* **Abstract and Results wording on pooled vs. median targets.** Both the
+  Abstract and Results text describe `33.9`, `43.7`, and `60.7` as the median
+  free-drug AUC/MIC ratios "for the pooled data set." Table 3 clarifies that
+  `33.9`, `43.7`, and `60.7` are the medians of the four **individual-isolate**
+  rows (`Median value`), whereas the pooled-fit row (`Pooled value`) gives
+  `34.5`, `41.3`, and `49.7`.
+* **Discussion figure cross-reference.** The Discussion cites `(Fig. 1)` when
+  stating that free-drug AUC/MIC was the PK/PD index most closely associated
+  with efficacy in the dose-fractionation studies; those plots are Figure 2
+  (Figure 1 plots observed vs. targeted concentrations).
+* **Isolate label conventions.** Table 1 prints `EC-NCTC-13441` and `EC-ALL`,
+  Tables 2-3 print `EC-13441` and `EC-ALL`, and Figure 3's legend prints
+  `EC-13441` and `EC-All`.
+* No published erratum or correction notice for VanScoy 2021 was found in the
+  EuropePMC / JATS metadata record as of 2026-12-19.

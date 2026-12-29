@@ -1,0 +1,18 @@
+names:
+- ICU_ADM_POSTSURG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's ICU admission etiology is postsurgical (elective or urgent
+  surgical recovery, not polytrauma); 0 = otherwise. One of three mutually-exclusive
+  ICU admission etiology indicators (see `ICU_ADM_POLYTRAUMA` for the partition definition).
+  Time-fixed per subject.
+reference_category: 0 (other admission etiology -- ICU_ADM_POLYTRAUMA = 1 or ICU_ADM_MEDICAL
+  = 1).
+example_models: Georges_2009_ceftazidime.R
+notes: See `ICU_ADM_POLYTRAUMA` for shared scope rationale and partition rules. Specific
+  scope because the postsurgical stratum definition is cohort-dependent and the partition
+  into the three Georges 2009 categories is not universal across ICU popPK papers
+  (some cohorts merge postsurgical with medical or split it into elective vs urgent).
+gloss: 'canonical for ICU admission etiology indicator: postsurgical'
+section: Critical-illness severity

@@ -1,0 +1,33 @@
+names:
+- SNP_EPHX1_RS2234922_HOM
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *EPHX1* (microsomal epoxide hydrolase)
+  rs2234922 single-nucleotide polymorphism (c.416A>G; exon 4; amino-acid Tyr113His
+  / Y113H, sometimes written His113; the variant allele is associated with reduced
+  epoxide-hydrolase activity). 1 = homozygous variant (416G/G) carrier; 0 = otherwise
+  (the union of heterozygous 416A/G and homozygous wild-type 416A/A). Recessive-model
+  encoding: only the 416G/G stratum carries a distinct typical-value effect in the
+  founding example. Time-fixed per subject (germline genotype).'
+reference_category: 0 (the union of 416A/A wild-type homozygotes and 416A/G heterozygotes).
+source_aliases:
+- alias: EPHXAGHOM
+  note: '`EPHXAGHOM` -- used in `Yip_2021_carbamazepine.R` (Yip 2021 Table 5 `Cov.Eff.(EPHXAGHOM
+    on CL2E)`, Table 6, and Eqs 15-18: the `EPHXAG` homozygous-mutant dummy for the
+    EPHX1 416A>G genotype).'
+  from: bullet
+example_models: Yip_2021_carbamazepine.R
+notes: Auto-approved member of the `SNP_<GENE>_RS<rsid>_HOM` family, following the
+  `SNP_ABCG2_RS2231142_HOM`, `SNP_UGT1A1_RS8175347_HOM` and `SNP_ABCB1_RS1045642_HOM`
+  recessive-encoding precedents. The companion EPHX1 variant c.337T>C (rs1051740,
+  His139Arg, associated with INCREASED activity) is a distinct SNP and must be registered
+  separately if a future model uses it -- Yip 2021 screened it (its `EPHXTC` dummy)
+  but did not retain it. When a future paper resolves a distinct heterozygous effect,
+  register a paired `SNP_EPHX1_RS2234922_HET` following the `SNP_ABCG2_RS2231142_HET`
+  precedent; the per-subject column value is unchanged. EPHX1 hydrolyses the electrophilic
+  carbamazepine-10,11-epoxide to its dihydrodiol, so reduced activity raises CBZE
+  exposure -- clinically relevant because CBZE retains anticonvulsant activity and
+  has been implicated in carbamazepine hypersensitivity.
+gloss: canonical for EPHX1 rs2234922 (His113, 416A>G) homozygous-variant indicator
+section: Pharmacogenomic SNPs

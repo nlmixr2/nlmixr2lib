@@ -1,0 +1,23 @@
+names:
+- noxvori
+role: Voriconazole N-oxide (UK-121,265), the major circulating metabolite of voriconazole,
+  formed mainly by CYP2C19 with CYP3A4 and flavin-containing monooxygenase contributions;
+  pharmacologically inactive against fungi but reported as an inhibitor of voriconazole's
+  own metabolism. Drives `central_noxvori`, `Cc_noxvori`, `lvc_noxvori`, `lcl_noxvori`,
+  `etalcl_noxvori` and `propSd_noxvori` in joint parent + metabolite voriconazole
+  popPK models.
+source_aliases:
+- alias: VNO
+  note: '`VNO` -- Li 2021 abbreviation throughout the text, Table 1 and Table 2 (''VNO-sigma'').'
+  from: bullet
+- alias: A2
+  note: '`A2` / `C2` / `V2` / `CL2` -- Li 2021 Equations 10-13 and Table 2 metabolite-compartment
+    amount, concentration, volume and clearance symbols.'
+  from: bullet
+example_models: Li_2021_voriconazole.R
+notes: Parent-qualified on the `noxpeflox` precedent because the bare `noxide` is
+  registered to roflumilast N-oxide. The parent stem `vori` is the shortest unambiguous
+  voriconazole stem; a later hydroxy-voriconazole metabolite should follow the same
+  shape (`ohvori`).
+gloss: canonical voriconazole N-oxide metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

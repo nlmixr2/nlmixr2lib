@@ -1,0 +1,430 @@
+---
+title: "Eribulin PK and tumor growth inhibition (Majid 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eribulin PK and tumor growth inhibition (Majid 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Majid 2014 reports two sequentially fitted models, packaged here as two files
+that share this article:
+
+* `Majid_2014_eribulin` -- the population PK model of the combined phase 1, 2
+  and 3 data (Table 1).
+* `Majid_2014_eribulin_tumor` -- the tumor growth-inhibition model of the phase 3
+  data (Table 2), driven by a per-administration exposure computed from the
+  individual clearance of the PK model.
+
+* Citation: `r rxode2::rxode(readModelDb("Majid_2014_eribulin"))$reference`
+* PK description: `r rxode2::rxode(readModelDb("Majid_2014_eribulin"))$description`
+* Tumor description: `r rxode2::rxode(readModelDb("Majid_2014_eribulin_tumor"))$description`
+* Article: [Majid 2014, *J Clin Pharmacol* 54(10):1134-1143](https://doi.org/10.1002/jcph.315)
+* Covariate medians: [Kawamura 2018, *Cancer Sci* 109(9):2822-2829](https://doi.org/10.1111/cas.13708) (section 2.3)
+
+The paper also describes a parametric (log-normal) overall-survival model with
+change in tumor size at week 6, baseline tumor size, years since first
+diagnosis, age and ECOG status as predictors. Its coefficients are not printed
+in the article (Figure 3 shows only Kaplan-Meier curves and a predictive check),
+so it is not packaged.
+
+# Population
+
+The PK model was fitted to 4093 plasma eribulin concentrations from 513
+patients in nine studies: seven phase 1 studies in advanced solid tumors (129
+patients), the phase 2 Study 211 in metastatic breast cancer (211 patients) and
+the phase 3 Study 301 (NCT00337103; 173 eribulin-arm patients with sparse cycle 1
+sampling, 660 observations). 384 patients (74.9%) had breast cancer. Eribulin
+mesylate was given as a 2-5 minute IV infusion; in Study 301 the dose was
+1.4 mg/m^2 (1.23 mg/m^2 free base) on days 1 and 8 of each 21-day cycle. Doses
+were converted to the free base for modelling, and the population median body
+surface area was 1.74 m^2. Demographics are tabulated only in Supplemental
+Table S2.
+
+The tumor model used 585 tumor-size observations (sum of the longest diameters
+of the target lesions, RECIST v1.0, independent review) from 142 of the
+Study 301 patients in the PK analysis. Median baseline tumor size was 77.5 mm
+(range 10-429 mm).
+
+The same information is available as
+`readModelDb("Majid_2014_eribulin")()$population` and
+`readModelDb("Majid_2014_eribulin_tumor")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Three-compartment model, linear elimination from central | n/a | Results; Table 1 |
+| `lcl` (CL at median covariates) | 3.11 L/h | Table 1 'Basal clearance Theta1CL' |
+| `lvc` (V1) | 4.06 L | Table 1 'Theta1V1' |
+| `lq` (Q2) | 2.64 L/h | Table 1 'Theta1Q2' |
+| `lvp` (V2) | 2.42 L | Table 1 'Theta1V2' |
+| `lq2` (Q3) | 6.60 L/h | Table 1 'Theta1Q3' |
+| `lvp2` (V3) | 121 L | Table 1 'Theta1V3' |
+| `e_wt_cl` (WGT exponent on CL, Q2, Q3) | 0.75, fixed | Table 1 equations |
+| V1, V2, V3 proportional to WGT | n/a | Table 1 equations |
+| `e_alb_cl` | 0.946 | Results text (Table 1: 0.95) |
+| `e_alp_cl` | -0.209 | Results text (Table 1: -0.21) |
+| `e_tbili_cl` | -0.180 | Results text (Table 1: -0.18) |
+| Covariate medians WT 68.7 kg, ALB 4.0 g/dL, ALP 132 U/L, BILI 0.5 mg/dL | n/a | Kawamura 2018 section 2.3 |
+| `etalcl`, `etalvc`, `etalq`, `etalq2`, `etalvp2` | 0.520^2, 0.382^2, 0.373^2, 0.504^2, 0.366^2 | Table 1 IIV CV% (52.0, 38.2, 37.3, 50.4, 36.6) |
+| `propSd` | 0.240 | Table 1 sigma2 prop 0.06, CV 24.0% |
+| dy/dt = KG y - KD Exposure exp(-lambda t) y, y(0) = y0 | n/a | Methods, tumor growth-inhibition equation |
+| Exposure = Dose (mg) at time of assessment / individual CL | n/a | Methods, exposure equation |
+| `lp` (KG) | 0.0022 /week | Table 2 |
+| `lkkill` (KD) | 0.000017 mL/(ng h week) | Table 2 |
+| `lres` (lambda) | 0.025 /week | Table 2 |
+| `etalp`, `etalkkill` | 3.31, 2.46 | Table 2 IIV (CV 182%, 157%) |
+| `propSd_tumor_size` | 0.188 | Table 2 sigma2 0.04, CV 18.8% (tumor > 0 mm) |
+| `propSd_tumor_size_zero` | 2.20 | Table 2 sigma2 4.85, CV 220% (tumor = 0 mm) |
+
+# Population PK
+
+## Virtual cohort
+
+Supplemental Table S2 (the covariate distributions) is not available, so the
+cohort below places each covariate around the published median with an assumed
+spread. Each subject receives 1.23 mg/m^2 free base for a body surface area of
+1.74 m^2 (2.14 mg) on days 1 and 8, the Study 301 cycle 1.
+
+```{r pk-cohort}
+mod_pk <- readModelDb("Majid_2014_eribulin")
+
+dose_fb <- 1.23 * 1.74 # mg free base per administration
+dose_mesylate <- 1.4 * 1.74 # mg eribulin mesylate per administration
+
+rxode2::rxSetSeed(2014)
+set.seed(2014)
+n_pk <- 200
+draw_band <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- draw(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+cov_pk <- tibble(
+  id = seq_len(n_pk),
+  WT = draw_band(n_pk, function(n) rlnorm(n, log(68.7), 0.2), 40, 130),
+  ALB = draw_band(n_pk, function(n) rnorm(n, 40, 4.5), 20, 52),
+  ALP = draw_band(n_pk, function(n) rlnorm(n, log(132), 0.55), 40, 1500),
+  TBILI = draw_band(n_pk, function(n) rlnorm(n, log(8.55), 0.45), 2, 40)
+)
+
+# Minute-scale sampling over the first hour: the distribution phase falls
+# from about 500 ng/mL at the end of the 5-minute infusion to below
+# 100 ng/mL within the hour and carries a sizeable share of the AUC.
+obs_times <- sort(unique(c(seq(0, 1, by = 1 / 60), seq(1, 24, by = 0.25), seq(25, 336, by = 1))))
+ev_pk <- rxode2::et(amt = dose_fb, dur = 5 / 60, cmt = "central", time = c(0, 168)) |>
+  rxode2::et(obs_times, cmt = "central") |>
+  as.data.frame() |>
+  dplyr::select(-dplyr::any_of("id")) |>
+  tidyr::crossing(cov_pk) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+## Concentration-time profiles (Figure 1)
+
+Figure 1 of the paper is a prediction-corrected VPC of all regimens on a
+time-after-previous-dose axis (0-168 h); the observed median runs from several
+hundred ng/mL at the end of infusion to roughly 5 ng/mL at 24 h and below
+1 ng/mL at 168 h.
+
+```{r pk-sim}
+sim_pk <- rxode2::rxSolve(mod_pk, events = ev_pk, returnType = "data.frame")
+typ_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = ev_pk |> dplyr::filter(id == 1) |>
+    dplyr::mutate(WT = 68.7, ALB = 40, ALP = 132, TBILI = 0.5 * 17.1),
+  omega = NA, sigma = NA, returnType = "data.frame"
+)
+
+sim_pk |>
+  dplyr::filter(time > 0, time <= 168) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_line(
+    data = typ_pk |> dplyr::filter(time > 0, time <= 168),
+    aes(time, Cc), linetype = "dashed", colour = "firebrick"
+  ) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.01, 1000)) +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  labs(
+    x = "Time from previous dose (h)", y = "Eribulin concentration (ng/mL)",
+    title = "First dose of 1.4 mg/m^2 eribulin mesylate (2.14 mg free base)",
+    caption = "Median and 90% interval of 200 simulated patients; dashed: typical patient.\nCompare with Figure 1 of Majid 2014."
+  )
+```
+
+```{r pk-typical-table}
+typ_pk |>
+  dplyr::filter(time %in% c(0.25, 1, 4, 24, 48, 72, 120, 168)) |>
+  dplyr::transmute(`Time (h)` = time, `Typical Cc (ng/mL)` = signif(Cc, 3)) |>
+  knitr::kable(caption = "Typical-patient concentrations after the first dose.")
+```
+
+## PKNCA validation
+
+The paper reports no NCA table. Its one exposure number is the median eribulin
+exposure of 785 ng.h/mL for a 1.4 mg/m^2 mesylate dose at the population BSA
+(Results), which is the mesylate dose divided by the typical clearance
+(2.436 mg / 3.11 L/h = 783 ng.h/mL). The PK model doses free base, so the
+corresponding free-base AUC is 785 x 1.23 / 1.4 = 690 ng.h/mL. The comparison
+uses the typical patient over the first dosing interval extrapolated to
+infinity, which isolates the clearance.
+
+```{r pknca}
+nca_conc <- dplyr::bind_rows(
+  typ_pk |> dplyr::mutate(id = 1L, treatment = "typical patient"),
+  # The first 50 virtual patients keep the NCA within the render time budget.
+  sim_pk |> dplyr::filter(id <= 50) |> dplyr::mutate(treatment = "virtual cohort")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+# First dosing interval only (the second dose is at 168 h), on a rich-sampling
+# schedule: every minute for the first hour, then hourly to daily. The
+# time-zero row is guaranteed just below.
+nca_times <- c(seq(0, 1, by = 1 / 60), 1.5, 2, 3, 4, 6, 8, 12, 24, 36, 48, 72, 96, 120, 144, 167)
+nca_conc <- nca_conc[nca_conc$time %in% nca_times, ]
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+nca_dose <- nca_conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose_fb)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, route = "intravascular", duration = 5 / 60)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- data.frame(treatment = c("typical patient", "virtual cohort"), aucinf.obs = 785 * 1.23 / 1.4)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "aucinf.obs",
+  units = c(aucinf.obs = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "Simulated vs. published first-dose exposure (free base). * differs by >20%.")
+```
+
+```{r pknca-check}
+auc_typ <- as.data.frame(nca_res) |>
+  dplyr::filter(treatment == "typical patient", PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+stopifnot(
+  # The typical-patient AUCinf must equal dose / CL; the residual is the
+  # PKNCA log-linear extrapolation beyond 168 h.
+  abs(auc_typ / (1000 * dose_fb / 3.11) - 1) < 0.03,
+  # Against the paper's 785 ng.h/mL converted to the free base.
+  abs(auc_typ / (785 * 1.23 / 1.4) - 1) < 0.03
+)
+```
+
+The simulated terminal half-life of the typical patient is
+`r signif(as.data.frame(nca_res) |> dplyr::filter(treatment == "typical patient", PPTESTCD == "half.life") |> dplyr::pull(PPORRES), 3)`
+h.
+
+# Tumor growth inhibition
+
+## Structure and exposure
+
+The sum of the longest diameters follows
+
+dy/dt = KG y - KD AUC exp(-lambda t) y, y(0) = observed baseline,
+
+with time t in weeks since the first dose and AUC the per-administration
+exposure, dose / individual clearance. In the packaged model the exposure is
+computed from `DOSE_ERIBULINMESYLATE_MG` and the covariates of the PK clearance
+model (including its IIV, held fixed). With the typical clearance a full
+1.4 mg/m^2 dose at 1.74 m^2 gives 783 ng.h/mL and a shrinkage rate of
+KD x AUC = 0.0133 per week, the paper's "0.013 per week" for its median
+exposure of 785 ng.h/mL.
+
+```{r tgi-typical}
+mod_tgi <- readModelDb("Majid_2014_eribulin_tumor")
+
+weeks <- seq(0, 48, by = 0.5)
+dose_levels <- c("1.4 mg/m^2" = 1.4, "1.1 mg/m^2" = 1.1, "0.7 mg/m^2" = 0.7)
+ev_typ <- tidyr::crossing(
+  data.frame(time = weeks),
+  data.frame(id = seq_along(dose_levels), regimen = names(dose_levels), dose = unname(dose_levels) * 1.74)
+) |>
+  dplyr::mutate(
+    evid = 0L, dvid = 1L,
+    TUM_SLD = 78, DOSE_ERIBULINMESYLATE_MG = dose,
+    WT = 68.7, ALB = 40, ALP = 132, TBILI = 0.5 * 17.1
+  ) |>
+  dplyr::arrange(id, time)
+
+typ_tgi <- rxode2::rxSolve(
+  mod_tgi, events = ev_typ, omega = NA, sigma = NA,
+  keep = c("regimen", "dose"), returnType = "data.frame"
+)
+
+# Closed form of the ODE for a constant exposure.
+typ_tgi <- typ_tgi |>
+  dplyr::mutate(
+    closed = 78 * exp(0.0022 * time - 0.000017 * auc_dose * (1 - exp(-0.025 * time)) / 0.025)
+  )
+stopifnot(
+  max(abs(typ_tgi$tumor_size / typ_tgi$closed - 1)) < 1e-4,
+  abs(typ_tgi$auc_dose[typ_tgi$regimen == "1.4 mg/m^2"][1] - 783.3) < 0.5,
+  abs(0.000017 * typ_tgi$auc_dose[typ_tgi$regimen == "1.4 mg/m^2"][1] - 0.013) < 0.0005
+)
+
+ggplot(typ_tgi, aes(time, tumor_size, colour = regimen)) +
+  geom_line() +
+  labs(
+    x = "Time after first dose (weeks)", y = "Sum of longest diameters (mm)",
+    colour = "Eribulin mesylate",
+    title = "Typical patient, baseline 78 mm",
+    caption = "Doses given on days 1 and 8 of each 21-day cycle; exposure is per administration."
+  )
+```
+
+```{r tgi-typical-table}
+typ_tgi |>
+  dplyr::filter(time %in% c(6, 12, 24, 36, 48)) |>
+  dplyr::select(regimen, time, tumor_size) |>
+  dplyr::mutate(tumor_size = round(tumor_size, 1)) |>
+  tidyr::pivot_wider(names_from = regimen, values_from = tumor_size) |>
+  dplyr::rename(`Week` = time) |>
+  knitr::kable(caption = "Typical-patient tumor size (mm) by dose level.")
+```
+
+## Visual predictive check (Figure 2C)
+
+A virtual cohort of 142 patients (the size of the analysed phase 3 set) with
+log-normal baseline sizes around the 77.5 mm median, restricted to the observed
+10-429 mm range, all receiving the full 1.4 mg/m^2 dose at 1.74 m^2.
+
+```{r tgi-vpc}
+rxode2::rxSetSeed(36)
+set.seed(36)
+n_tgi <- 142
+cov_tgi <- tibble(
+  id = seq_len(n_tgi),
+  TUM_SLD = draw_band(n_tgi, function(n) rlnorm(n, log(77.5), 0.7), 10, 429),
+  WT = draw_band(n_tgi, function(n) rlnorm(n, log(68.7), 0.2), 40, 130),
+  ALB = draw_band(n_tgi, function(n) rnorm(n, 40, 4.5), 20, 52),
+  ALP = draw_band(n_tgi, function(n) rlnorm(n, log(132), 0.55), 40, 1500),
+  TBILI = draw_band(n_tgi, function(n) rlnorm(n, log(8.55), 0.45), 2, 40),
+  DOSE_ERIBULINMESYLATE_MG = dose_mesylate
+)
+ev_vpc <- tidyr::crossing(cov_tgi, data.frame(time = seq(0, 48, by = 3))) |>
+  dplyr::mutate(evid = 0L, dvid = 1L) |>
+  dplyr::arrange(id, time)
+
+sim_tgi <- rxode2::rxSolve(mod_tgi, events = ev_vpc, returnType = "data.frame")
+
+vpc_tgi <- sim_tgi |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05), Q50 = median(tumor_size), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_tgi, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1, 1000)) +
+  labs(
+    x = "Time after dose (weeks)", y = "Tumor size (mm)",
+    title = "Simulated tumor size, 142 patients",
+    caption = "Line: median model-predicted size; band: 90% prediction interval.\nCompare with Figure 2C of Majid 2014."
+  )
+
+wk36 <- sim_tgi |> dplyr::filter(time == 36)
+pct_change_36 <- 100 * (median(wk36$tumor_size / wk36$TUM_SLD) - 1)
+pct_change_36
+```
+
+```{r tgi-vpc-check}
+# Robust centre only (cohort extremes are not reproducible across rxode2 builds).
+stopifnot(
+  pct_change_36 < 0,
+  pct_change_36 > -40
+)
+```
+
+Majid 2014 reports that the median model-predicted tumor size fell from 78 mm
+at baseline to 50 mm (36% decrease) at week 36. The packaged model reproduces a
+smaller decline (about `r round(-pct_change_36)`% in the virtual cohort, and
+21% for the typical patient at 1.4 mg/m^2): the parameters of Table 2 cannot
+produce a 36% decrease at week 36 even without resistance (KG - KD x 785 =
+-0.011 per week gives 33% after 36 weeks), so the published figure depends on
+the observed data set used in that simulation (individual exposures, dose
+histories and baseline sizes of the 142 patients), which is not available. The
+parameters were not adjusted.
+
+# Assumptions and deviations
+
+- **Covariate medians.** Table 1 centres weight, albumin, alkaline phosphatase
+  and bilirubin at their study medians, which are printed only in Supplemental
+  Table S2. The medians used here (68.7 kg, 4.0 g/dL, 132 U/L, 0.5 mg/dL) are
+  those printed in Kawamura 2018 section 2.3, which reproduces the Majid 2014
+  equations. The supplement could not be retrieved, so these values were not
+  checked against it.
+- **Q3 connectivity.** The Results text calls Q3 the clearance "from V2 to V3",
+  while the Table 1 footnote defines it as "from V1 to V3". The footnote's
+  mammillary form (both peripheral compartments exchange with the central one)
+  is used, as in Kawamura 2018 and Ideno 2026, which reuse this model.
+- **Table 1 layout.** The corrected Table 1 prints Theta1Q3 under the V2
+  equation and Theta1V3 under the Q3 equation; the labelled estimates
+  (Q3 = 6.60 L/h, V3 = 121 L) are used.
+- **Precision.** The covariate exponents use the three-figure values of the
+  Results text (0.946, -0.209, -0.180) rather than the two-decimal Table 1
+  values. The PK IIV variances are the squares of the printed CVs, because
+  Table 1 reports CV = sqrt(omega^2) to three figures but omega^2 to two
+  decimals; the residual SDs are the printed CVs.
+- **Residual error.** Both models were fitted to log-transformed data with an
+  additive error on the log scale, reported as a proportional error; it is
+  encoded as `prop()`.
+- **Exposure in the tumor model.** The Methods give the exposure as
+  "Dose (mg) at time of assessment / Individual clearance (L/h)". The packaged
+  model takes that dose as the eribulin mesylate dose, because the paper's median
+  exposure of 785 ng.h/mL matches 1.4 mg/m^2 mesylate x 1.74 m^2 / 3.11 L/h
+  (783 ng.h/mL) and not the free-base dose (688 ng.h/mL). The exposure stays at
+  the per-administration value between doses; supply the dose level in force at
+  each record (and 0 after treatment stops, if that is intended).
+- **Individual clearance.** The authors used post hoc clearances from the PK
+  fit. The tumor model instead draws clearance from the PK model's IIV
+  (`etalcl`, fixed at 0.520^2), which gives the same distribution in simulation.
+- **Zero-length measurements.** Only the first zero-length measurement per
+  patient was modelled, with its own residual error (CV 220%). Such records
+  select the second endpoint `tumor_size_zero` (`dvid = 2`); all other
+  measurements use `dvid = 1`.
+- **Virtual cohorts.** Covariate spreads, the fixed 1.74 m^2 body surface area
+  and the absence of dose reductions are assumptions made by the maintainers;
+  the published distributions are in the unavailable supplement.
+- **Overall survival.** The parametric survival model is not packaged because
+  its estimates are not printed.
+- No erratum other than the Table 1 correction noted on the first page of the
+  article was found (PubMed and Europe PMC, checked 2026-12-23).

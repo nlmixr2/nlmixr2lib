@@ -188,41 +188,41 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # =====================================================================
 
     # --- Physiology, female mouse (Table S2) ---------------------------------
-    qp_per_kg <- fixed(29.1); label("Alveolar ventilation (L/h/kg^0.75)") # Table S2, QPC, Brown et al. 1997
+    q_alveolar_ventilation_per_kg <- fixed(29.1); label("Alveolar ventilation (L/h/kg^0.75)") # Table S2, QPC, Brown et al. 1997
     qcc <- fixed(20.1); label("Cardiac output (L/h/kg^0.75)") # Table S2, QCC, Marino et al. 2006
     e_wt_flow <- fixed(0.75); label("Allometric exponent on flows and Vmax (unitless)") # supplement code, pow(BW,0.75)
     e_wt_kp <- fixed(-0.3); label("Allometric exponent on GSH turnover KP (unitless)") # Table 1, KPC units '/hr*kg BW^-0.3'
 
-    qlc <- fixed(0.161); label("Flow to liver, fraction of cardiac output (fraction)") # Table S2, QLC
-    qfc <- fixed(0.07); label("Flow to fat, fraction of cardiac output (fraction)") # Table S2, QFC
-    qsc <- fixed(0.159); label("Flow to slowly-perfused tissue, fraction of cardiac output (fraction)") # Table S2, QSC
-    qkc <- fixed(0.09); label("Flow to kidney, fraction of cardiac output (fraction)") # Table S2, QKC
-    qrc <- fixed(0.52); label("Flow to rapidly-perfused tissue, fraction of cardiac output (fraction)") # supplement code, QRC
+    fq_liver <- fixed(0.161); label("Flow to liver, fraction of cardiac output (fraction)") # Table S2, QLC
+    fq_fat <- fixed(0.07); label("Flow to fat, fraction of cardiac output (fraction)") # Table S2, QFC
+    fq_slowly_perfused <- fixed(0.159); label("Flow to slowly-perfused tissue, fraction of cardiac output (fraction)") # Table S2, QSC
+    fq_kidney <- fixed(0.09); label("Flow to kidney, fraction of cardiac output (fraction)") # Table S2, QKC
+    fq_rapidly_perfused <- fixed(0.52); label("Flow to rapidly-perfused tissue, fraction of cardiac output (fraction)") # supplement code, QRC
 
-    vlc <- fixed(0.0549); label("Liver volume, fraction of body weight (fraction)") # Table S2, VLC
-    vluc <- fixed(0.0073); label("Lung volume, fraction of body weight (fraction)") # Table S2, VLUC
-    vfc <- fixed(0.1); label("Fat volume, fraction of body weight (fraction)") # Table S2, VFC
-    vrc <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight (fraction)") # Table S2, VRC
-    vsc <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight (fraction)") # Table S2, VSC
-    vkc <- fixed(0.0167); label("Kidney volume, fraction of body weight (fraction)") # Table S2, VKC
+    fvol_liver <- fixed(0.0549); label("Liver volume, fraction of body weight (fraction)") # Table S2, VLC
+    fvol_lung <- fixed(0.0073); label("Lung volume, fraction of body weight (fraction)") # Table S2, VLUC
+    fvol_fat <- fixed(0.1); label("Fat volume, fraction of body weight (fraction)") # Table S2, VFC
+    fvol_rapidly_perfused <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight (fraction)") # Table S2, VRC
+    fvol_slowly_perfused <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight (fraction)") # Table S2, VSC
+    fvol_kidney <- fixed(0.0167); label("Kidney volume, fraction of body weight (fraction)") # Table S2, VKC
     vtot_b <- fixed(0.64398); label("Perfused-tissue fraction used to normalise tissue volumes (fraction)") # supplement code, VTOT_B
 
     # --- Partition coefficients, parent CP, mouse (Table S3) -----------------
-    pb <- fixed(7.83); label("CP blood:air partition coefficient (unitless)") # Table S3, Himmelstein et al. 2004
-    plu <- fixed(2.38); label("CP lung:blood partition coefficient (unitless)") # Table S3
-    pl <- fixed(1.26); label("CP liver:blood partition coefficient (unitless)") # Table S3
-    pf <- fixed(17.35); label("CP fat:blood partition coefficient (unitless)") # Table S3
-    ps <- fixed(0.59); label("CP slowly-perfused (muscle):blood partition coefficient (unitless)") # Table S3
-    pr <- fixed(1.76); label("CP rapidly-perfused (kidney):blood partition coefficient (unitless)") # Table S3
-    pk <- fixed(1.76); label("CP kidney:blood partition coefficient (unitless)") # Table S3, 'used for rapidly perfused'
+    pc_blood_air <- fixed(7.83); label("CP blood:air partition coefficient (unitless)") # Table S3, Himmelstein et al. 2004
+    pc_lung <- fixed(2.38); label("CP lung:blood partition coefficient (unitless)") # Table S3
+    pc_liver <- fixed(1.26); label("CP liver:blood partition coefficient (unitless)") # Table S3
+    pc_fat <- fixed(17.35); label("CP fat:blood partition coefficient (unitless)") # Table S3
+    pc_slowly_perfused <- fixed(0.59); label("CP slowly-perfused (muscle):blood partition coefficient (unitless)") # Table S3
+    pc_rapidly_perfused <- fixed(1.76); label("CP rapidly-perfused (kidney):blood partition coefficient (unitless)") # Table S3
+    pc_kidney <- fixed(1.76); label("CP kidney:blood partition coefficient (unitless)") # Table S3, 'used for rapidly perfused'
 
     # --- Partition coefficients, 1-CEO (Table 1; IndusChemFate, logKow 1.22) --
-    pb1 <- fixed(5.74); label("1-CEO blood:air partition coefficient (unitless)") # Table 1, PB1
-    plu1 <- fixed(0.69); label("1-CEO lung:blood partition coefficient (unitless)") # Table 1, PLU1
-    pl1 <- fixed(1.18); label("1-CEO liver:blood partition coefficient (unitless)") # Table 1, PL1
-    pf1 <- fixed(5.15); label("1-CEO fat:blood partition coefficient (unitless)") # Table 1, PF1
-    ps1 <- fixed(0.69); label("1-CEO slowly-perfused:blood partition coefficient (unitless)") # Table 1, PS1
-    pr1 <- fixed(1.18); label("1-CEO rapidly-perfused:blood partition coefficient (unitless)") # Table 1, PR1
+    pc_blood_air_1 <- fixed(5.74); label("1-CEO blood:air partition coefficient (unitless)") # Table 1, PB1
+    pc_lung_1 <- fixed(0.69); label("1-CEO lung:blood partition coefficient (unitless)") # Table 1, PLU1
+    pc_liver_1 <- fixed(1.18); label("1-CEO liver:blood partition coefficient (unitless)") # Table 1, PL1
+    pc_fat_1 <- fixed(5.15); label("1-CEO fat:blood partition coefficient (unitless)") # Table 1, PF1
+    pc_slowly_perfused_1 <- fixed(0.69); label("1-CEO slowly-perfused:blood partition coefficient (unitless)") # Table 1, PS1
+    pc_rapidly_perfused_1 <- fixed(1.18); label("1-CEO rapidly-perfused:blood partition coefficient (unitless)") # Table 1, PR1
 
     # --- Molecular weights and ppm conversion -------------------------------
     mw <- fixed(88.5); label("Chloroprene molecular weight (g/mol)") # supplement code, MW
@@ -230,7 +230,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     molar_vol <- fixed(24450); label("Ideal-gas molar volume for ppm<->mg/L (mL/mol)") # supplement code, CIX=CONC*MW/24450
 
     # --- Parent CP oxidation, mouse (Table S6 central value; Clewell 2019) ----
-    vmaxc <- fixed(7.99); label("CP oxidation Vmax, liver (mg/h/kg^0.75)") # Table S6, VMAXC
+    vmax_liver <- fixed(7.99); label("CP oxidation Vmax, liver (mg/h/kg^0.75)") # Table S6, VMAXC
     km <- fixed(0.040); label("CP oxidation Km, liver (mg/L)") # Table S6, KM
     vmaxclu <- fixed(0.120); label("CP oxidation Vmax, lung (mg/h/kg^0.75)") # Table S6, VMAXCLU
     kmlu <- fixed(0.210); label("CP oxidation Km, lung (mg/L)") # Table S6, KMLU
@@ -252,7 +252,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vmaxc1o <- fixed(2.25); label("1-CEO oxidation Vmax, liver, mouse only (mg/h/kg^0.75)") # Table 1, VMAXC1O
     km1o <- fixed(1.5); label("1-CEO oxidation Km, liver (mg/L)") # Table 1, KM1O
     lloxact <- fixed(0.42); label("Lung:liver ratio for 1-CEO oxidation (unitless)") # Table 1, LLOXACT
-    pa1 <- fixed(1.0); label("1-CEO tissue<->blood permeation coefficient; fraction of blood flow (fraction)") # supplement code, PA1
+    pa_tissue_1 <- fixed(1.0); label("1-CEO tissue<->blood permeation coefficient; fraction of blood flow (fraction)") # supplement code, PA1
 
     # --- Reactive product (RP) pool and GSH, mouse (Table 1) ----------------
     kgshlc <- fixed(0.13); label("2nd-order rate of RP reaction with GSH, liver (L/umol/h)") # Table 1, KGSHLC
@@ -263,7 +263,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # value 35 is applied as 1/h. See vignette Errata.
     kfeec <- fixed(35); label("First-order RP disposal by non-GSH constituents, liver (1/h)") # Table 1, KFEEC
     lleeact <- fixed(0.14); label("Lung:liver ratio for RP disposal by non-GSH (unitless)") # Table 1, LLEEACT
-    kpc <- fixed(0.06); label("GSH turnover rate constant (1/h/kg^-0.3)") # Table 1, KPC
+    kout_gsh <- fixed(0.06); label("GSH turnover rate constant (1/h/kg^-0.3)") # Table 1, KPC
     gso <- fixed(7000); label("Initial / steady-state liver GSH concentration (uM)") # Table 1, GSO
     gsolu <- fixed(1500); label("Initial / steady-state lung GSH concentration (uM)") # Table 1, GSOLU
 
@@ -283,25 +283,25 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     #    output because the fractional flows are renormalised by their own
     #    sum (qtot_frac) before being multiplied back up.
     # -------------------------------------------------------------------
-    qp <- qp_per_kg * WT^e_wt_flow
+    qp <- q_alveolar_ventilation_per_kg * WT^e_wt_flow
     qci <- qcc * WT^e_wt_flow
-    qtot_frac <- qrc + qlc + qkc + qfc + qsc
-    ql <- qlc * qci / qtot_frac
-    qf <- qfc * qci / qtot_frac
-    qs <- qsc * qci / qtot_frac
-    qk <- qkc * qci / qtot_frac
-    qr <- qrc * qci / qtot_frac
+    qtot_frac <- fq_rapidly_perfused + fq_liver + fq_kidney + fq_fat + fq_slowly_perfused
+    ql <- fq_liver * qci / qtot_frac
+    qf <- fq_fat * qci / qtot_frac
+    qs <- fq_slowly_perfused * qci / qtot_frac
+    qk <- fq_kidney * qci / qtot_frac
+    qr <- fq_rapidly_perfused * qci / qtot_frac
     qc <- ql + qf + qs + qk + qr
 
-    vtot <- vlc + vluc + vfc + vsc + vrc + vkc
-    vl <- vlc * WT * (vtot_b / vtot)
-    vlu <- vluc * WT * (vtot_b / vtot)
-    vf <- vfc * WT * (vtot_b / vtot)
-    vs <- vsc * WT * (vtot_b / vtot)
-    vr <- vrc * WT * (vtot_b / vtot)
-    vk <- vkc * WT * (vtot_b / vtot)
+    vtot <- fvol_liver + fvol_lung + fvol_fat + fvol_slowly_perfused + fvol_rapidly_perfused + fvol_kidney
+    vl <- fvol_liver * WT * (vtot_b / vtot)
+    vlu <- fvol_lung * WT * (vtot_b / vtot)
+    vf <- fvol_fat * WT * (vtot_b / vtot)
+    vs <- fvol_slowly_perfused * WT * (vtot_b / vtot)
+    vr <- fvol_rapidly_perfused * WT * (vtot_b / vtot)
+    vk <- fvol_kidney * WT * (vtot_b / vtot)
 
-    vmax <- vmaxc * WT^e_wt_flow
+    vmax <- vmax_liver * WT^e_wt_flow
     vmaxlu <- vmaxclu * WT^e_wt_flow
     vmax1 <- vmaxc1 * WT^e_wt_flow
     vmaxlu1 <- vmaxclu1 * WT^e_wt_flow
@@ -309,7 +309,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vmaxlu1o <- vmax1o * lloxact
     kfee <- kfeec
     kfeelu <- kfee * lleeact
-    kp <- kpc * WT^e_wt_kp
+    kp <- kout_gsh * WT^e_wt_kp
 
     # -------------------------------------------------------------------
     # 2. Inhalation exposure as a repeated square wave: on for
@@ -329,14 +329,14 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     #    The lung is in series: cpu supplies the lung, lung venous (cvlu)
     #    supplies every other tissue, and cv returns to the lung.
     # -------------------------------------------------------------------
-    cvlu <- a_lung / (vlu * plu)
-    cvl <- a_liver / (vl * pl)
-    cvk <- a_kidney / (vk * pk)
-    cvs <- a_slow / (vs * ps)
-    cvr <- a_rapid / (vr * pr)
-    cvf <- a_fat / (vf * pf)
-    cpu <- (qp * ci + (qf * cvf + ql * cvl + qs * cvs + qr * cvr + qk * cvk)) / (qp / pb + qc)
-    cx <- cpu / pb
+    cvlu <- a_lung / (vlu * pc_lung)
+    cvl <- a_liver / (vl * pc_liver)
+    cvk <- a_kidney / (vk * pc_kidney)
+    cvs <- a_slow / (vs * pc_slowly_perfused)
+    cvr <- a_rapid / (vr * pc_rapidly_perfused)
+    cvf <- a_fat / (vf * pc_fat)
+    cpu <- (qp * ci + (qf * cvf + ql * cvl + qs * cvs + qr * cvr + qk * cvk)) / (qp / pc_blood_air + qc)
+    cx <- cpu / pc_blood_air
     cv <- (qf * cvf + ql * cvl + qs * cvs + qr * cvr + qk * cvk) / qc
 
     # CP oxidation (Michaelis-Menten) in liver and lung and its split to the
@@ -370,15 +370,15 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     #    perfused group (flow qr + qk), as in the supplement code.
     # -------------------------------------------------------------------
     clue1 <- a_ceo1_lung_epi / vlu
-    cvlu1 <- a_ceo1_lung / (vlu * plu1)
+    cvlu1 <- a_ceo1_lung / (vlu * pc_lung_1)
     cle1 <- a_ceo1_liver_epi / vl
-    cvl1 <- a_ceo1_liver / (vl * pl1)
-    cvs1 <- a_ceo1_slow / (vs * ps1)
-    cvr1 <- a_ceo1_rapid / (vr * pr1)
-    cvf1 <- a_ceo1_fat / (vf * pf1)
+    cvl1 <- a_ceo1_liver / (vl * pc_liver_1)
+    cvs1 <- a_ceo1_slow / (vs * pc_slowly_perfused_1)
+    cvr1 <- a_ceo1_rapid / (vr * pc_rapidly_perfused_1)
+    cvf1 <- a_ceo1_fat / (vf * pc_fat_1)
     cv1 <- (qf * cvf1 + ql * cvl1 + qs * cvs1 + (qr + qk) * cvr1) / qc
-    cpu1 <- (qc * cv1) / (qp / pb1 + qc)
-    cx1 <- cpu1 / pb1
+    cpu1 <- (qc * cv1) / (qp / pc_blood_air_1 + qc)
+    cx1 <- cpu1 / pc_blood_air_1
     # Total 1-CEO tissue concentration (both sub-compartments)
     cl1 <- (a_ceo1_liver_epi + a_ceo1_liver) / vl
     clu1 <- (a_ceo1_lung_epi + a_ceo1_lung) / vlu
@@ -390,10 +390,10 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     ramlu1o <- vmaxlu1o * cvlu1 / (km1o + cvlu1)
 
     # Conversion of CP-mass 1-CEO production to 1-CEO mass: * mwceo / mw.
-    d/dt(a_ceo1_lung_epi) <- pa1 * qc * (cvlu1 - clue1 / plu1) + ramlucp_1ceo * beta * mwceo / mw - ramlu1 - ramlu1o
-    d/dt(a_ceo1_lung) <- qc * (cpu1 - cvlu1) + pa1 * qc * (clue1 / plu1 - cvlu1)
-    d/dt(a_ceo1_liver_epi) <- pa1 * ql * (cvl1 - cle1 / pl1) + ramcp_1ceo * beta * mwceo / mw - ram1 - ram1o
-    d/dt(a_ceo1_liver) <- ql * (cvlu1 - cvl1) + pa1 * ql * (cle1 / pl1 - cvl1)
+    d/dt(a_ceo1_lung_epi) <- pa_tissue_1 * qc * (cvlu1 - clue1 / pc_lung_1) + ramlucp_1ceo * beta * mwceo / mw - ramlu1 - ramlu1o
+    d/dt(a_ceo1_lung) <- qc * (cpu1 - cvlu1) + pa_tissue_1 * qc * (clue1 / pc_lung_1 - cvlu1)
+    d/dt(a_ceo1_liver_epi) <- pa_tissue_1 * ql * (cvl1 - cle1 / pc_liver_1) + ramcp_1ceo * beta * mwceo / mw - ram1 - ram1o
+    d/dt(a_ceo1_liver) <- ql * (cvlu1 - cvl1) + pa_tissue_1 * ql * (cle1 / pc_liver_1 - cvl1)
     d/dt(a_ceo1_slow) <- qs * (cvlu1 - cvs1)
     d/dt(a_ceo1_rapid) <- (qr + qk) * (cvlu1 - cvr1)
     d/dt(a_ceo1_fat) <- qf * (cvlu1 - cvf1)

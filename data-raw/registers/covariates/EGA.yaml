@@ -1,0 +1,44 @@
+names:
+- EGA
+type: continuous
+scope: general
+units: weeks
+description: 'The mother''s estimated gestational age at the time of an observation
+  or dose, in weeks. Time-varying across a pregnancy (though usually effectively constant
+  within a single treatment cycle). `EGA = 0` is the non-pregnant anchor: semi-physiological
+  pregnancy models are constructed so that every gestational relation collapses to
+  its non-pregnant value at `EGA = 0`, which makes the covariate a continuous pregnant-vs-non-pregnant
+  contrast rather than a within-pregnancy-only stratifier.'
+source_aliases:
+- alias: EGA
+  note: '`EGA` -- Janssen 2023 symbol for estimated gestational age; same orientation
+    and units, no transformation.'
+  from: bullet
+- alias: GAWK
+  note: '`GAWK`, `GESTAGE`, `GAWEEK` -- common NONMEM column spellings for maternal
+    gestational age in weeks; same orientation, no transformation.'
+  from: bullet
+example_models:
+- Janssen_2023_docetaxel.R
+- Janssen_2023_paclitaxel.R
+- Janssen_2023_doxorubicin.R
+- Janssen_2023_epirubicin.R
+- Schalkwijk_2018_efavirenz.R
+- Scott_2023_tenofovir.R
+notes: 'Reference: `EGA = 0` is the non-pregnant reference value, not a category.
+  Enters as the argument of the gestational physiology polynomials (serum albumin,
+  alpha-1-acid glycoprotein, GFR, haematocrit, CYP3A4 activity, plasma volume, extracellular
+  water, total body water), each of which is written so that it returns the non-pregnant
+  value at `EGA = 0`. Distinct from `GA` (**gestational age at birth**), which is
+  a time-fixed maturity descriptor of the **neonate** used in paediatric models --
+  `EGA` describes the **mother** and varies over her pregnancy. Also distinct from
+  `PREG` (binary pregnancy status) and from `TPP` (time postpartum, which is 0 during
+  pregnancy and increases after delivery). `PREG` gives a step contrast; `EGA` gives
+  the continuous within-pregnancy trajectory that `PREG` explicitly defers to (see
+  the `PREG` entry''s note that "trimester or gestational-age stratification within
+  the pregnant cohort should use a separate canonical... ratified separately when
+  needed"). When a source paper reports trimesters rather than weeks, record the week
+  value used per trimester in `covariateData[[EGA]]$notes` rather than introducing
+  a trimester-indicator canonical.'
+gloss: canonical for maternal estimated gestational age during pregnancy
+section: Pregnancy / hormonal status

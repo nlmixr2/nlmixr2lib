@@ -1,0 +1,20 @@
+names:
+- k_central_spinal_cord
+- k_spinal_cord_central
+type: bare-pk
+role: First-order passive transfer rate constants (1 / time) between `central` and
+  the bare whole-tissue `spinal_cord` compartment. The log-transformed `lk_central_spinal_cord`
+  / `lk_spinal_cord_central` forms are used in `ini`.
+source_aliases:
+- alias: k14
+  note: '`k14` / `k41` -- Chiang 2024 Eqs. 1 and 4 and Table III (states A1 = central,
+    A4 = spinal cord).'
+  from: bullet
+example_models:
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: Ratified by the maintainers 2026-11-10 (PMC11263240) together with the `spinal_cord`
+  compartment. Members of the `k_<from>_<to>` directional-transfer family; the spinal-cord
+  counterparts of `k_central_brain` / `k_brain_central`. Pairs with `lv_spinal_cord`.
+gloss: canonical bare central-to-spinal-cord and spinal-cord-to-central rate constants
+section: Bare structural PK parameters

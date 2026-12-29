@@ -165,8 +165,8 @@ Desai_2024_crisprCas9_human <- function() {
     lkout_exo <- log(775); label("Rate of exocytosis for LNP, sgRNA and mRNA (1/h)")      # Table 2, human (0.602% RSE)
     lkdeg_dr <- log(5.15); label("Rate of degradation of the LNP-LDL receptor complex (1/h)")  # Table 2, human (6.47% RSE)
     lldltot <- log(84.5); label("Total LDL receptor concentration (ug/mL)")               # Table 2, human (0.508% RSE)
-    lkdis <- log(0.186); label("Rate of dissociation from opsonins (1/h)")                # Table 2, human (27.2% RSE)
-    lkass <- log(56.8); label("Rate of association to opsonins (1/h)")                    # Table 2, human (16% RSE)
+    lk_deopsonization <- log(0.186); label("Rate of dissociation from opsonins (1/h)")                # Table 2, human (27.2% RSE)
+    lk_opsonization <- log(56.8); label("Rate of association to opsonins (1/h)")                    # Table 2, human (16% RSE)
     lkdeg_lnp <- log(0.101); label("Rate of degradation of unbound LNP (1/h)")            # Table 2, human (35.9% RSE)
     lkel <- log(0.009); label("Rate of elimination of the LDL receptor (1/h)")            # Table 2, human (44.7% RSE)
 
@@ -251,8 +251,8 @@ Desai_2024_crisprCas9_human <- function() {
     kout_exo <- exp(lkout_exo)
     kdeg_dr <- exp(lkdeg_dr)
     ldltot <- exp(lldltot)
-    kdis <- exp(lkdis)
-    kass <- exp(lkass)
+    k_deopsonization <- exp(lk_deopsonization)
+    k_opsonization <- exp(lk_opsonization)
     kdeg_lnp <- exp(lkdeg_lnp)
     kel <- exp(lkel)
 
@@ -343,15 +343,15 @@ Desai_2024_crisprCas9_human <- function() {
       clin_livervas * c_lnp_livervas -
       ll * (1 - sigma_v) * c_lnp_livervas -
       kint * vlivervas * c_lnp_livervas -
-      kass * vlivervas * c_lnp_livervas +
-      kdis * lnp_opsonin +
+      k_opsonization * vlivervas * c_lnp_livervas +
+      k_deopsonization * lnp_opsonin +
       clout_endo * c_lnp_ldlr
 
     d/dt(lnp_mps) <-
       kint * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
 
     d/dt(lnp_opsonin) <-
-      kass * vlivervas * c_lnp_livervas - kdis * lnp_opsonin
+      k_opsonization * vlivervas * c_lnp_livervas - k_deopsonization * lnp_opsonin
 
     d/dt(lnp_liverendo) <-
       clin_livervas * c_lnp_livervas -

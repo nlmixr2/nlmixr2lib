@@ -94,7 +94,7 @@ collects them in one place.
 | `lvc` (theta2, V at 1.37 kg, no infection) | 1.93 L | Table 2, RSE 39%, bootstrap 1.89 (0.823-3.50) |
 | `e_wt_cl` (allometric exponent on CL) | 0.75 (fixed) | Methods Section 2.3 item 1; also printed in the Table 2 CL equation |
 | `e_wt_vc` (allometric exponent on V) | 1 (fixed) | Methods Section 2.3, "a pre-defined fixed allometric exponent with value 1" |
-| `pma_tm50` (theta3, PMA50) | 50 weeks (fixed) | Table 2, footnote b "Fixed to literature value" |
+| `tmat50` (theta3, PMA50) | 50 weeks (fixed) | Table 2, footnote b "Fixed to literature value" |
 | `pma_hill` (HILL) | 1 (fixed) | Table 2 final-model CL equation printed as `PMA/(theta3 + PMA)` |
 | `e_crcl_cl` (CLCR into CL) | unit slope; 0.06 L/h per mL/min | Table 2 CL equation `+ CLCR`; Methods Section 2.3 item 3 for the L/h conversion |
 | `e_infect_vc` (theta4, systemic infection on V) | 2.67 | Table 2, RSE 38%, bootstrap 2.74 (1.46-6.43); orientation from the Abstract |

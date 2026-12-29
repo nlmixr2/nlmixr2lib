@@ -82,7 +82,7 @@ Li_2026_meropenem <- function() {
     # Structural parameters -- Li 2026 Table 5 (final meropenem model) and the
     # Results equations. CL = (CLNR + CLR) * exp(eta_CL), with
     # CLR = CLRE * CRCL^HILL / (CR50^HILL + CRCL^HILL).
-    lcl_nonren <- fixed(log(3.94))
+    lcl_nonrenal <- fixed(log(3.94))
     label("Non-renal clearance from the central compartment (L/h)") # Table 5, 'CLNR' = 3.94 L/h, held constant (no RSE)
     lcl_renal_max <- log(10.9)
     label("Maximal renal clearance (L/h)") # Table 5, 'Maximal renal clearance, CLRE' = 10.9 L/h (RSE 9.00%)
@@ -116,12 +116,12 @@ Li_2026_meropenem <- function() {
     # 1. Renal and non-renal clearance arms.
     hill <- exp(lhill)
     crcl50 <- exp(lcrcl50)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal_max) * CRCL^hill / (crcl50^hill + CRCL^hill)
 
     # 2. Individual PK parameters. The eta multiplies total clearance (the
     #    published equation brackets CLNR + CLR before the exponential).
-    cl <- (cl_nonren + cl_renal) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp) * (WT / 65.6)^e_wt_vp

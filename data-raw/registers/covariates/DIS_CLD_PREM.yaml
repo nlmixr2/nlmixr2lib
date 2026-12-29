@@ -1,0 +1,25 @@
+names:
+- DIS_CLD_PREM
+type: binary
+scope: general
+units: (binary)
+description: 1 = chronic lung disease of prematurity (bronchopulmonary dysplasia,
+  BPD), 0 = no CLD. Time-fixed per subject (diagnosis at study entry).
+reference_category: 0 (no CLD of prematurity).
+source_aliases:
+- alias: CLD_PREM
+  note: '`CLD_PREM` -- prior canonical name used in `Robbie_2012_palivizumab.R` prior
+    to the 2026-06-19 DIS_ prefix standardization.'
+  from: bullet
+- alias: CLD
+  note: '`CLD` -- used in `Robbie_2012_palivizumab.R`.'
+  from: bullet
+- alias: BPD
+  note: '`BPD` -- bronchopulmonary-dysplasia shorthand.'
+  from: bullet
+example_models: Robbie_2012_palivizumab.R
+notes: Standard pediatric / neonatology comorbidity flag; ties to palivizumab's label
+  population (high-risk preterm infants) and may re-appear in future pediatric mAb
+  PK analyses (RSV, parenteral nutrition, etc.).
+gloss: canonical for chronic lung disease of prematurity
+section: Pediatric comorbidities

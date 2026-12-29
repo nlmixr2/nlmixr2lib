@@ -1,0 +1,24 @@
+names:
+- lrspan_cst
+type: paper-named-param
+role: Log-transformed distance, in the endpoint's own units, between the floor `rmin_<output>`
+  that maximal drug effect can reach and the untreated steady-state ceiling `rmax
+  = rmin_<output> + rspan_<output>`. Inside `model()` the bare name is `rspan_<output>`;
+  IIV is `etalrspan_<output>`. In an indirect-response model with drug-stimulated
+  loss it fixes `kout = kin / (rmin + rspan)` and `emax = rspan / rmin`, a reparameterisation
+  that keeps the estimated parameters nearly independent and keeps the response above
+  its floor.
+source_aliases:
+- alias: CSTDEL
+  note: '`CSTDEL` -- Hermes 2025 Eqs. 7-9, 13 and Table (36.6 um).'
+  from: bullet
+example_models: Hermes_2025_aflibercept_ranibizumab.R
+notes: Opens the `lrspan_<output>` family; add members with the output suffix. Kept
+  on the authors' span scale rather than converted to an `lrmax_<output>` ceiling,
+  because the IIV is on the span. Distinct from `lemax` (a unitless ratio or an increment
+  driven by exposure, here derived as `rspan / rmin`), from `lwamp_<output>` and `lamp_decline_egfr`
+  (amplitudes of a Weibull or mono-exponential time course, not tied to a drug-effect
+  floor) and from the maturation span `*_matspan`.
+gloss: canonical log-transformed span between the floor and the untreated ceiling
+  of a PD output
+section: Paper-named mechanistic parameters

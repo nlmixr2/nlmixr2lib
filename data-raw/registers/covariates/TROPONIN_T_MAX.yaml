@@ -1,0 +1,29 @@
+names:
+- TROPONIN_T_MAX
+type: continuous
+scope: specific
+units: ng/L
+description: Peak (maximum) high-sensitive serum troponin T concentration observed
+  per subject during or after the anthracycline-containing portion of an adjuvant
+  or neoadjuvant chemotherapy regimen, in ng/L. Used as a covariate on subsequent
+  trastuzumab-induced LVEF decline (the peak captures the cumulative anthracycline-driven
+  myocyte damage that sensitises the heart to subsequent HER2-directed therapy).
+source_aliases:
+- alias: TRPmax
+  note: '`TRPmax` -- used in `deVriesSchultink_2018_trastuzumab_LVEF.R`.'
+  from: bullet
+example_models: deVriesSchultink_2018_trastuzumab_LVEF.R
+notes: 'Reference: median-centered power covariate in de Vries Schultink 2018: `EC50_i
+  = EC50_pop * (TROPONIN_T_MAX / 18)^(-1.16)`, where 18 ng/L is the cohort-median
+  TROPONIN_T_MAX. A TROPONIN_T_MAX value at the cohort median leaves EC50 unchanged
+  from its population value. Derived per-subject from the upstream K-PD anthracycline-troponin
+  T model output (see `deVriesSchultink_2018_anthracycline_troponinT.R`). Treated
+  as a time-fixed baseline covariate for the LVEF model: even though the troponin
+  T peak occurs during anthracycline treatment, by the time the LVEF observations
+  start (typically a few weeks after the last anthracycline dose), the peak is a determined
+  historical scalar per subject. Specific scope until a second cardiotoxicity / cardiac-biomarker
+  model legitimately reuses this indicator. Values are positive; sub-LLOQ peak values
+  are imputed at LLOQ/2 (= 1.5 ng/L for the Roche Modular E hs-TnT assay used in de
+  Vries Schultink 2018).'
+gloss: canonical for peak post-anthracycline high-sensitive serum troponin T concentration
+section: Oncology

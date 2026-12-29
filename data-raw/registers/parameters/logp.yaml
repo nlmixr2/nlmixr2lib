@@ -1,0 +1,16 @@
+names:
+- logp
+type: paper-named-param
+role: Base-10 logarithm of the octanol:water partition coefficient, an input to a
+  tissue-composition partition or permeability equation. A partition coefficient of
+  a tissue is `pc_<tissue>`.
+source_aliases:
+- alias: logP
+  note: '`logP`.'
+  from: header
+example_models:
+- Bartelink_2022_afatinib_pbpk.R
+- Gulave_2025_morphine_pbpk.R
+- Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R
+gloss: canonical octanol:water partition coefficient, log10
+section: Paper-named mechanistic parameters

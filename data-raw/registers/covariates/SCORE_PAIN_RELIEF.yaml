@@ -1,0 +1,20 @@
+names:
+- SCORE_PAIN_RELIEF
+type: count
+scope: general
+units: (score)
+description: Pain relief score on the 5-point categorical (Likert) scale used in acute-pain
+  analgesic trials, 0 = no pain relief to 4 = complete pain relief, taking the value
+  of the most recent assessment and carried forward until the next. Used as the conditioner
+  of a dropout (rescue medication) hazard that depends on the current observed score.
+example_models:
+- Kowalski_2008_SC75416_dropout.R
+- Kowalski_2008_valdecoxib_dropout.R
+notes: 'Reference: selects one of five baseline hazards `lambda_m` (m = 0..4); integer
+  values only. Member of the `SCORE_<instrument>` family. Scope general because the
+  same 0-4 pain relief scale and the score-dependent dropout hazard (Sheiner 1994,
+  Mandema and Stanski 1996, Sheiner, Beal and Dunne 1997) recur across analgesic dental-pain
+  analyses. Distinct from `PAIN` (a 0-100 mm pain-intensity VAS, where larger is worse)
+  and from `PREV_AE_SCORE` (a previous-step adverse-event grade used as a Markov state).'
+gloss: canonical for the most recently observed categorical pain relief score
+section: Drug exposure metrics

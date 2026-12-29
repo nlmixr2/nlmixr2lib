@@ -1,0 +1,10 @@
+names:
+- temp_k
+type: paper-named-param
+role: Absolute temperature.
+example_models:
+- Guo_2025_imipenem_mucus.R
+- Humphries_2021_kanamycin.R
+- Katz_2024_argon_adultfemale_pbpk.R
+gloss: canonical absolute temperature
+section: Paper-named mechanistic parameters

@@ -1,0 +1,22 @@
+names:
+- CONMED_NIVOLUMAB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = relatlimab (anti-LAG-3) given together with nivolumab, either as
+  the nivolumab/relatlimab fixed-dose combination or as single-agent vials; 0 = relatlimab
+  monotherapy. Per-subject (time-fixed) in the founding model.
+reference_category: 1 in the founding model, whose reference subject receives the
+  combination; the printed monotherapy effect is applied as `exp(coef * (1 - CONMED_NIVOLUMAB))`.
+source_aliases:
+- alias: MONO
+  note: '`MONO` -- Zhao 2024 relatlimab model, ''if monotherapy'' (CL_MONO). INVERTED
+    coding: `CONMED_NIVOLUMAB = 1 - MONO`.'
+  from: bullet
+example_models: Zhao_2024_relatlimab_full.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Distinct from `COMBO_NIVO`
+  and the `CONMED_NIVO_*` schedule indicators, which flag nivolumab given with ipilimumab.
+  Mirror image of `CONMED_RELATLIMAB`, which the nivolumab model of the same paper
+  uses.
+gloss: canonical for nivolumab co-administration indicator in a relatlimab model
+section: Concomitant / prior medication

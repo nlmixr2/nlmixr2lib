@@ -1,0 +1,23 @@
+names:
+- DIS_AF
+type: binary
+scope: general
+units: (binary)
+description: 1 = record belongs to a cohort or study arm of patients with nonvalvular
+  atrial fibrillation (AF), 0 = non-AF cohort (the model reference). Used when a pooled
+  multi-indication analysis carries the AF cohort as its own binary partition of the
+  data.
+reference_category: 0 (non-AF cohort; which indication that reference actually is
+  must be stated per model).
+example_models: Willmann_2018a_rivaroxaban.R
+notes: 'Sibling of `DIS_ACS` and `DIS_VTE_P` within the `DIS_<indication>` family;
+  mutually exclusive with them per record in the founding model. Distinct from an
+  anticoagulation-*treatment* indicator: this flags the enrolled indication, not the
+  drug. Willmann 2018a is explicit that its indication effects are not mechanistically
+  resolved -- the Discussion calls them "likely multifactorial", mixing real differences
+  in patient health status against study-specific peak / trough sampling windows that
+  emphasise different parts of the concentration-time profile -- so a `DIS_AF` coefficient
+  estimated in one pooled analysis should not be transported to another study design
+  without re-estimation.'
+gloss: canonical for nonvalvular atrial fibrillation cohort indicator
+section: Formulation / assay / study

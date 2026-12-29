@@ -1,0 +1,20 @@
+names:
+- qeff_wt
+type: paper-named-param
+role: Weight-normalised total CRRT effluent flow rate (sum of replacement and filtration/dialysate
+  flows per kg body weight, e.g. L/h/kg), multiplied by `WT` (and gated by `RRT_CRRT_STATUS`
+  or `RRT_CRRT_ACTIVE`) inside `model()` to yield the absolute effluent flow `qeff`.
+  Exposed as a fixed `ini()` parameter when the source fixes a per-kg CRRT prescription
+  rather than carrying per-subject measured effluent flow as a covariate.
+source_aliases:
+- alias: Flow
+  note: '`Q (L/h/kg)`, `Flow` -- Wang 2021 Methods (''45 ml/kg/h'') and Table 4 (''0.045
+    * bodyweight fixed'').'
+  from: header
+example_models: Wang_2021_meropenem.R
+notes: Distinct from the `RRT_CRRT_EFFLUENT_FLOW` covariate (subject-supplied absolute
+  effluent flow in mL/h, used when a paper varies or records per-patient effluent
+  flows as data) and from the unnormalised machine dial flows `qdia` / `qrep` / `qpfr`.
+  Ratified by the maintainers 2026-12-19 with the Wang 2021 meropenem extraction.
+gloss: canonical weight-normalised CRRT effluent flow rate
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

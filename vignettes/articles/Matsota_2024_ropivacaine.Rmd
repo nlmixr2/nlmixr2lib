@@ -1,0 +1,407 @@
+---
+title: "Ropivacaine, arterial and venous plasma (Matsota 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ropivacaine, arterial and venous plasma (Matsota 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Matsota et al. gave ropivacaine through an ultrasound-guided thoracic
+paravertebral (PVT) catheter in adults undergoing open thoracotomy, and sampled
+radial-artery and cubital-vein plasma in parallel. The authors fitted the two
+blood pools as two independent population PK models (Monolix 2020R1), so the
+package ships two model files that share this article:
+
+* `Matsota_2024_ropivacaine_arterial` -- arterial plasma
+* `Matsota_2024_ropivacaine_venous` -- venous plasma
+
+* Citation: `r rxode2::rxode(readModelDb("Matsota_2024_ropivacaine_arterial"))$reference`
+* Article: [J Anaesthesiol Clin Pharmacol 2024;40(2):283-292](https://doi.org/10.4103/joacp.joacp_353_22)
+  (open access, PMC11196052)
+
+No correction notice was listed for the article in PubMed (PMID 38919447) as of
+2026-12-09.
+
+# Population
+
+Eighteen of 29 screened adults (ASA I-III) scheduled for elective open
+thoracotomy took part in a single-centre study at University Hospital "Attikon",
+Athens (ClinicalTrials.gov NCT03721406; Figure 1). Table 1 gives a median age of
+67.5 years (range width 32 years), 5 women (27.8 %) and 13 men, and a median BMI
+of 27.2 kg/m^2; body weight itself is not reported. Morbid obesity,
+hypoalbuminaemia and severe cardiac, hepatic or systemic disease were exclusion
+criteria.
+
+Every patient received the same regimen through the PVT catheter: 25 mL of
+ropivacaine 0.5 % (125 mg) after induction and before incision, then
+ropivacaine 0.2 % at 14 mL/h (28 mg/h) from the end of surgery for the first
+three postoperative days. Total ropivacaine was measured by HPLC (LLOQ
+0.084 ug/mL).
+
+```{r population}
+str(readModelDb("Matsota_2024_ropivacaine_arterial")()$population)
+```
+
+# Source trace
+
+Both files have the same structure (Figure 2): the dose, bolus or infusion,
+enters a pre-absorption compartment for the PVT space (`depot`), which empties
+into a single central compartment by the first-order constant `kb` (packaged as
+`ka`); elimination is linear. Clearance and volume are apparent (`CL/F`, `V/F`)
+because the route is extravascular (Table 2 footnote a).
+
+| Parameter | Arterial | Venous | Source location |
+|-----------|----------|--------|-----------------|
+| `ka` (kb, 1/min) | 0.021 | 0.022 | Table 2, Fixed effects, kb |
+| `vc` (Vap = V/F) | 160,983.32 mL = 160.98 L | 177,453.29 mL = 177.45 L | Table 2, Fixed effects, Vap |
+| `cl` (Cl = CL/F, male) | 190.48 mL/min = 0.19048 L/min | 183.03 mL/min = 0.18303 L/min | Table 2, Fixed effects, Cl |
+| `e_sexf_cl` (log-scale, female) | -0.17 | -0.20 | Table 2, beta_Cl_Sex; Results text |
+| `etalcl` variance | 0.2^2 = 0.04 | 0.15^2 = 0.0225 | Table 2, omega_Cl (SD) |
+| `etalvc` variance | 0.34^2 = 0.1156 | 0.49^2 = 0.2401 | Table 2, omega_Vap (SD) |
+| `etalcl`-`etalvc` covariance | 0.89 x 0.2 x 0.34 = 0.06052 | 0.87 x 0.15 x 0.49 = 0.063945 | Table 2, corr_Vap_Cl |
+| `propSd` | 0.32 | 0.5 | Table 2, error model b |
+| `d/dt(depot) = -ka * depot` | | | Figure 2; Methods (pre-absorption PVT compartment) |
+| `d/dt(central) = ka * depot - cl/vc * central` | | | Figure 2; Results (one-compartment disposition) |
+| `cl = exp(lcl + e_sexf_cl * SEXF + etalcl)` | | | Monolix categorical covariate on a log-normal parameter; Table 2 legend ("decrease of clearance in women"); Figure 3 |
+
+# Typical-value checks
+
+The model is linear, so each typical-value profile has a closed form. The bolus
+`D` into the depot gives
+`C(t) = D ka / (V (ka - k)) (exp(-k t) - exp(-ka t))`, and a zero-order input
+`R` into the depot from time 0 gives
+`C(t) = R / (V k) (1 - (ka exp(-k t) - k exp(-ka t)) / (ka - k))`; the stop of
+the infusion is the same term subtracted at `t - Tinf`. The solved profiles must
+match these, and `CL * AUC(0-inf)` must recover the total dose.
+
+```{r typical}
+mods <- list(
+  arterial = rxode2::rxode(readModelDb("Matsota_2024_ropivacaine_arterial")),
+  venous = rxode2::rxode(readModelDb("Matsota_2024_ropivacaine_venous"))
+)
+
+dose_bolus <- 125 # mg; 25 mL of 0.5 %
+rate_inf <- 28 / 60 # mg/min; 14 mL/h of 0.2 %
+dur_inf <- 72 * 60 # min; first three postoperative days
+amt_inf <- rate_inf * dur_inf # 2016 mg
+t_inf <- 180 # min; assumed end of surgery (not reported; see Assumptions)
+
+obs_times <- sort(unique(c(
+  0, 2.5, 5, 7.5, 10, 15, 20, 30, 45, 60, 90, 120, 150, t_inf,
+  t_inf + c(2.5, 7.5, 10, 15, 30, 60, 120, 360, 1440, 2880, dur_inf),
+  seq(0, 9000, by = 60)
+)))
+
+make_events <- function(ids) {
+  doses <- dplyr::bind_rows(
+    data.frame(id = ids, time = 0, amt = dose_bolus, rate = 0, evid = 1L, cmt = "depot"),
+    data.frame(id = ids, time = t_inf, amt = amt_inf, rate = rate_inf, evid = 1L, cmt = "depot")
+  )
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+closed_form <- function(t, ka, cl, v) {
+  k <- cl / v
+  bolus <- dose_bolus * ka / (v * (ka - k)) * (exp(-k * t) - exp(-ka * t))
+  step <- function(tt) {
+    ifelse(
+      tt > 0,
+      rate_inf / (v * k) * (1 - (ka * exp(-k * tt) - k * exp(-ka * tt)) / (ka - k)),
+      0
+    )
+  }
+  bolus + step(t - t_inf) - step(t - t_inf - dur_inf)
+}
+
+typ <- lapply(names(mods), function(pool) {
+  ini <- mods[[pool]]$iniDf
+  th <- setNames(ini$est, ini$name)
+  ev <- make_events(1:2) |> dplyr::mutate(SEXF = ifelse(id == 2, 1, 0))
+  s <- rxode2::rxSolve(
+    rxode2::zeroRe(mods[[pool]]), ev,
+    rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+  )
+  ka <- exp(th[["lka"]])
+  v <- exp(th[["lvc"]])
+  s |>
+    dplyr::mutate(
+      pool = pool,
+      sex = ifelse(SEXF == 1, "female", "male"),
+      v_typ = v,
+      cl_typ = exp(th[["lcl"]] + th[["e_sexf_cl"]] * SEXF),
+      Cc_cf = closed_form(time, ka, cl_typ, v)
+    )
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(max(abs(typ$Cc - typ$Cc_cf) / max(typ$Cc_cf)) < 1e-6)
+
+# Female/male clearance ratio is exp(beta_Cl_Sex): 0.844 arterial, 0.819 venous.
+cl_ratio <- typ |>
+  dplyr::distinct(pool, sex, cl_typ) |>
+  tidyr::pivot_wider(names_from = sex, values_from = cl_typ) |>
+  dplyr::mutate(ratio = female / male)
+stopifnot(
+  abs(cl_ratio$ratio[cl_ratio$pool == "arterial"] - exp(-0.17)) < 1e-12,
+  abs(cl_ratio$ratio[cl_ratio$pool == "venous"] - exp(-0.20)) < 1e-12
+)
+
+# Steady state of the 28 mg/h infusion is R / CL; at the end of 72 h the
+# typical male is within ~5 % of it (k = 0.0012 1/min, about 5 half-lives).
+css <- typ |>
+  dplyr::filter(time == t_inf + dur_inf) |>
+  dplyr::mutate(Css = rate_inf / cl_typ, frac = Cc / Css)
+knitr::kable(
+  css |>
+    dplyr::select(pool, sex, Cc, Css, frac) |>
+    dplyr::rename(
+      "Pool" = pool, "Sex" = sex, "Cc at end of infusion (ug/mL)" = Cc,
+      "R / CL (ug/mL)" = Css, "Fraction of steady state" = frac
+    ),
+  digits = 3,
+  caption = "Typical-value concentration at the end of the 72 h PVT infusion."
+)
+stopifnot(all(css$frac > 0.9 & css$frac < 1))
+```
+
+```{r mass-balance}
+mb <- typ |>
+  dplyr::group_by(pool, sex) |>
+  dplyr::summarise(
+    cl = cl_typ[1],
+    k = cl_typ[1] / v_typ[1],
+    auclast = PKNCA::pk.calc.auc.last(conc = Cc, time = time),
+    clast = Cc[which.max(time)],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    aucinf = auclast + clast / k,
+    recovered = cl * aucinf / (dose_bolus + amt_inf)
+  )
+# The tail is extrapolated with the elimination rate constant, which is the
+# terminal slope here (k << kb). Linear trapezoid error on the 60 min grid is
+# below 0.1 %.
+stopifnot(all(abs(mb$recovered - 1) < 0.005))
+```
+
+# Virtual cohort and Figure 4
+
+Each pool is simulated in 200 virtual patients with the Table 1 sex split
+(27.8 % female). Sex is the only covariate in either model.
+
+```{r cohort}
+rxode2::rxSetSeed(20240311)
+n_sub <- 200
+cohort <- lapply(names(mods), function(pool) {
+  ids <- seq_len(n_sub) + if (pool == "venous") n_sub else 0
+  sexf <- stats::rbinom(n_sub, 1, 5 / 18)
+  make_events(ids) |>
+    dplyr::mutate(pool = pool, SEXF = sexf[match(id, ids)])
+})
+names(cohort) <- names(mods)
+stopifnot(!anyDuplicated(unique(dplyr::bind_rows(cohort)[, c("id", "time", "evid")])))
+
+sim <- lapply(names(mods), function(pool) {
+  rxode2::rxSolve(
+    mods[[pool]], cohort[[pool]],
+    keep = c("pool", "SEXF"), returnType = "data.frame"
+  )
+}) |>
+  dplyr::bind_rows()
+```
+
+```{r figure-4, fig.width = 8, fig.height = 4}
+vpc <- sim |>
+  dplyr::filter(time <= 6000) |>
+  dplyr::group_by(pool, time) |>
+  dplyr::summarise(
+    p10 = stats::quantile(Cc, 0.10),
+    p50 = stats::median(Cc),
+    p90 = stats::quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+
+# Observed medians read by the maintainers from the black middle lines of
+# Figure 4 at its 24 h and 48 h post-infusion bins (plotted near 1600 and
+# 3000 min from the bolus).
+fig4_obs <- tibble::tribble(
+  ~pool, ~time, ~p50_obs,
+  "arterial", 1600, 2.0,
+  "arterial", 3050, 2.6,
+  "venous", 1600, 2.5,
+  "venous", 3000, 2.7
+)
+
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25, fill = "steelblue") +
+  geom_line() +
+  geom_point(data = fig4_obs, aes(time, p50_obs), colour = "black", size = 2) +
+  facet_wrap(~pool) +
+  labs(
+    x = "Time after the PVT bolus (min)",
+    y = "Total ropivacaine (ug/mL)",
+    title = "Simulated 10th, 50th and 90th percentiles",
+    caption = paste(
+      "Replicates Figure 4 of Matsota 2024. Points: observed medians digitised from Figure 4.",
+      "Infusion assumed to start at 180 min."
+    )
+  )
+```
+
+```{r figure-4-check}
+chk <- fig4_obs |>
+  dplyr::mutate(
+    time_grid = sapply(time, function(x) obs_times[which.min(abs(obs_times - x))])
+  ) |>
+  dplyr::left_join(vpc, by = c("pool", "time_grid" = "time")) |>
+  dplyr::mutate(pct_diff = 100 * (p50 - p50_obs) / p50_obs)
+knitr::kable(
+  chk |>
+    dplyr::select(pool, time, p50_obs, p50, pct_diff) |>
+    dplyr::rename(
+      "Pool" = pool, "Time (min)" = time, "Observed median (Figure 4)" = p50_obs,
+      "Simulated median" = p50, "% difference" = pct_diff
+    ),
+  digits = 2,
+  caption = "Median concentration during the infusion: simulation vs Figure 4."
+)
+# The typical male value moves by < 2 % across cohorts; the median also
+# depends on how many women are drawn (CL x 0.82-0.84). A mis-transcribed
+# volume, clearance, dose or unit moves these medians by far more than 30 %.
+stopifnot(all(abs(chk$pct_diff) < 30))
+```
+
+# PKNCA validation
+
+Table 3 summarises a noncompartmental analysis of the bolus segment alone
+(before the infusion starts) and of the whole profile. The same two windows are
+computed here.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, pool, time, Cc)
+doses <- dplyr::bind_rows(cohort) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, pool, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | pool + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | pool + id)
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(t_inf, Inf),
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_long <- as.data.frame(nca_res) |>
+  dplyr::mutate(segment = ifelse(is.finite(end), "bolus only", "entire profile")) |>
+  dplyr::select(pool, segment, PPTESTCD, PPORRES)
+
+published <- tibble::tribble(
+  ~pool, ~segment, ~cmax, ~tmax, ~aucinf.obs,
+  "arterial", "bolus only", 1.55, 20.0, NA,
+  "arterial", "entire profile", 1.17, 235.0, 13073.55,
+  "venous", "bolus only", 0.94, 60.0, NA,
+  "venous", "entire profile", 1.18, 253.8, 11667.97
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_long,
+  reference = published,
+  by = c("pool", "segment"),
+  units = c(cmax = "ug/mL", tmax = "min", aucinf.obs = "ug*min/mL"),
+  tolerance_pct = 20
+)
+cmp <- cmp[!is.na(cmp$Reference) & cmp$Reference != "NA", ]
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (median of 200 per pool) vs published median NCA (Table 3).",
+    "* differs from the reference by more than 20 %."
+  )
+)
+
+auc_chk <- nca_long |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(pool) |>
+  dplyr::summarise(sim = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(
+    published |> dplyr::filter(!is.na(aucinf.obs)) |> dplyr::select(pool, ref = aucinf.obs),
+    by = "pool"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim - ref) / ref)
+# AUC over the whole regimen is set by dose / CL alone; it matches Table 3 to
+# within about 15 %.
+stopifnot(all(abs(auc_chk$pct_diff) < 25))
+```
+
+The whole-profile AUC reproduces Table 3. The bolus-segment and whole-profile
+`Cmax` and `Tmax` do not, for reasons that lie in the published model and the
+published NCA rather than in the transcription:
+
+* **Bolus Cmax and Tmax.** For a typical man the arterial model cannot exceed
+  `D / (V/F) = 125 mg / 161 L = 0.78 ug/mL` after the bolus, however fast the
+  absorption, and with `kb = 0.021 1/min` it peaks near 0.6 ug/mL about
+  140 min after the injection. Table 3 reports a median bolus Cmax of
+  1.55 ug/mL (arterial) at a median of 20 min, and even its minimum
+  (0.70 ug/mL) is above the typical model peak. The one-compartment model fitted
+  to the whole 3-day profile does not describe the early systemic peak after the
+  PVT bolus; this is a limitation of the published structure.
+* **Whole-profile Cmax and Tmax.** Table 3 gives a median whole-profile Cmax of
+  about 1.2 ug/mL at about 4 h, lower than the median concentrations on days 1
+  and 2 in Figure 4 (2.0-2.7 ug/mL) and lower than the steady state implied by
+  the paper's own clearance (28 mg/h / 190 mL/min = 2.45 ug/mL). These two
+  columns of Table 3 are not consistent with Figure 4 or Table 2, so they are
+  shown for completeness and not used as a check.
+
+# Assumptions and deviations
+
+- **End of surgery.** The infusion starts at the end of surgery, whose time the
+  paper does not report. The simulations start it 180 min after the bolus,
+  which places the 24 h and 48 h post-infusion samples near the 1600 and
+  3000 min bins of Figure 4. The typical-value checks above do not depend on
+  this choice; the bolus-only NCA window does.
+- **Duration of the infusion.** The regimen is simulated as printed (72 h).
+  Figure 4 has a last bin near 5900 min with concentrations still at the
+  plateau, which suggests some last samples were taken later than 72 h after
+  the infusion started; that bin is not used as a check.
+- **Sex coding.** The paper's `beta_Cl_Sex` is applied to women on the log
+  scale (`CL/F = CL/F_pop x exp(beta)` for women), because Monolix uses that
+  form for a categorical covariate on a log-normal parameter, the Table 2 legend
+  calls it "the decrease of clearance in women", and Figure 3 places the male
+  median of the individual log-clearances at `log(CL/F_pop)`.
+- **No random effect on kb.** The Discussion states that the inter-individual
+  variability of kb could not be estimated; `ka` therefore has no `eta`.
+- **Apparent parameters.** `vc` and `cl` are `V/F` and `CL/F`; the model has no
+  bioavailability term.
+- **Units.** Time is in minutes, as in the paper; volumes are converted from mL
+  to L so that `Cc = central / vc` is in mg/L = ug/mL.
+- **AUC definition.** Table 3 does not say whether its AUC is AUC(0-last) or
+  AUC(0-inf). It is compared against AUC(0-inf) here; AUC to the end of the
+  infusion is about 20 % smaller.
+- **Figure 4 digitisation.** The observed medians in the Figure 4 check were
+  read by the maintainers from the published plot to about +/- 0.1 ug/mL.
+- **Covariates screened but not retained.** Age, weight, height, BMI, liver and
+  renal biochemistry, haematology, haemodynamics and pain scores were tested
+  and not retained; the Discussion reports that allometric weight models fitted
+  worse than the sex-on-clearance model. Age, weight and BMI are listed under
+  `covariatesDataExcluded`.

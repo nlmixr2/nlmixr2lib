@@ -30,6 +30,8 @@ Gulati_2014_brownSnakeVenom <- function() {
   vignette <- "Gulati_2014_brownSnakeVenom"
   units <- list(time = "h", dosing = "nmol/L", concentration = "g/L")
 
+  paper_specific_parameters <- c("bl_fibrinogen")
+
   compartmentData <- list(
     depot = list(
       analyte = "brown snake venom (procoagulant activity)",

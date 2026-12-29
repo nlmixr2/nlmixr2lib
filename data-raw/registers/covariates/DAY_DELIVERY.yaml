@@ -1,0 +1,29 @@
+names:
+- DAY_DELIVERY
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator that the PK sample was collected on the day of delivery
+  (the labour-and-childbirth occasion). `1` = sample taken on the day of delivery;
+  `0` = otherwise (pregnant non-delivery, or non-pregnant). In Hirt 2007 the indicator
+  is mutually exclusive with `PREG = 1`: per the paper, on the day of delivery the
+  coding was `PREG = 0` and `DAY_DELIVERY = 1`, so the two indicators jointly partition
+  women into non-pregnant (PREG = 0, DAY_DELIVERY = 0), pregnant non-delivery (PREG
+  = 1, DAY_DELIVERY = 0), and delivery (PREG = 0, DAY_DELIVERY = 1) cohorts. Time-fixed
+  per sampling occasion.'
+reference_category: 0 (not day of delivery).
+source_aliases:
+- alias: DEL
+  note: '`DEL` -- Hirt 2007 NONMEM symbol for the day-of-delivery indicator; same
+    orientation, no value transformation.'
+  from: bullet
+example_models: Hirt_2007_nelfinavir.R
+notes: Distinct from `PREG` (pregnant non-delivery, 1 = pregnant; see entry above),
+  `TPP` (time postpartum, a continuous time-since-delivery covariate for postpartum
+  recovery), and `TERM_BIRTH` (term-vs-preterm birth at any postnatal time). Use `DAY_DELIVERY`
+  when the source paper carries a contrasted day-of-delivery cohort against pregnant
+  non-delivery women in the same PK analysis (placental-transfer / labour-PK studies).
+  Specific scope until a second model ratifies the name; promote to general when a
+  future placental-transfer or labour-PK paper uses the same indicator.
+gloss: canonical for day-of-delivery indicator
+section: Pregnancy / hormonal status

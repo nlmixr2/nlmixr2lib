@@ -1,0 +1,24 @@
+names:
+- ROUTE_IP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject (or dose record) received intraperitoneal (IP) administration;
+  0 = subcutaneous (SC), intravenous (IV), or any other non-IP route. Per-dose-record
+  covariate flagging the IP route when a preclinical popPK pools multiple routes with
+  route-specific bioavailability and the IP arm is the only route that carries a non-unity
+  F.
+reference_category: 0 (non-IP, typically SC or IV with bioavailability fixed at 1).
+example_models:
+- Johnson_2011_olanzapine_rat.R
+- Kozielska_2012_risperidone_rat.R
+notes: 'This is the per-dose-record covariate-equation indicator, distinct from the
+  dosing-event `cmt` column that names the target compartment (Johnson 2011 doses
+  all routes directly into `central` because the absorption rate constant was not
+  estimable from the available data). When simulating IP doses, set `ROUTE_IP = 1`
+  on the dose record(s); set `ROUTE_IP = 0` for SC and IV dose records. Scope: specific
+  because the IP-vs-other contrast and which parameter it modifies (here, bioavailability)
+  is paper-specific; complementary to `ROUTE_IV` (IV-vs-SC indicator) -- a future
+  tri-route study could use both indicators jointly.'
+gloss: canonical for intraperitoneal-vs-non-IP administration route indicator
+section: Formulation / assay / study

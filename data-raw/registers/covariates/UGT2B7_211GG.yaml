@@ -1,0 +1,26 @@
+names:
+- UGT2B7_211GG
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is homozygous for the wild-type (ancestral) guanine at nucleotide
+  211 of the UGT2B7 gene, corresponding to alanine at amino-acid position 71 (Ala71/Ala71)
+  in the substrate-binding N-terminal half of the UGT2B7 enzyme; 0 = otherwise (211GT
+  heterozygote or 211TT homozygote). Encoded by the UGT2B7 211G>T single-nucleotide
+  polymorphism (rs7438135, also referred to as the UGT2B7*2 variant). Time-fixed per
+  subject (germline genotype).
+reference_category: '0 (any non-G/G genotype: 211GT or 211TT).'
+example_models: Yu_2017_mycophenolic_acid.R
+notes: 'rs7438135 (UGT2B7 c.211G>T, p.Ala71Ser) is a coding-region SNP in the UGT2B7
+  N-terminal substrate-binding half; the T (Ser71) allele is the variant. Allele frequencies
+  vary by ethnicity (the T allele is most common in Asian populations in Yu 2017''s
+  Chinese renal-transplant cohort: 51/101 GT + 8/101 TT = 59/101 PK evaluations carrying
+  at least one T allele). Future papers that use a dominant (any-G vs T/T) or recessive
+  (G/G vs any-T) grouping should still register the same three binary canonicals UGT2B7_211GG
+  / UGT2B7_211GT / UGT2B7_211TT in the input data so that downstream simulations can
+  reconstruct the paper''s chosen grouping. Distinct from UGT1A9 promoter / 5''-UTR
+  variants (Yu 2017 also genotyped UGT1A9*22 but did not find it significant; no UGT1A9
+  canonical is being proposed here).'
+gloss: canonical for UGT2B7 211G>T (rs7438135 / UGT2B7*2 Ala71Ser) homozygous G/G
+  genotype indicator
+section: Concomitant / prior medication

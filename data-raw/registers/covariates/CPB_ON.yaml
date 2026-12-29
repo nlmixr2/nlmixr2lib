@@ -1,0 +1,37 @@
+names:
+- CPB_ON
+type: binary
+scope: general
+units: (binary)
+description: '1 = the observation or dosing record falls within the cardiopulmonary
+  bypass (CPB) phase proper, i.e. from commencement of bypass until rewarming begins;
+  0 = pre-CPB, during rewarming, or post-CPB. Time-varying within subject. Captures
+  the acute intra-CPB physiological perturbation -- hemodilution by the circuit priming
+  volume, non-pulsatile flow, hypothermia, altered regional perfusion, and drug sequestration
+  onto circuit components -- as it applies during bypass but before the rewarming
+  manoeuvre. Pairs with `CPB_REWARM` (below): the two are mutually exclusive, and
+  the patient is on the bypass circuit whenever `CPB_ON + CPB_REWARM == 1`. A source
+  paper that records the intra-operative CPB phase as a single multi-level column
+  (commonly coded 0 = pre-CPB, 1 = CPB, 2 = warming, 3 = post-CPB) decomposes into
+  these two binary indicators per the standing policy of decomposing categorical covariates
+  rather than testing levels inside `model`; the post-CPB level carries no indicator
+  of its own and therefore collapses onto the pre-CPB reference unless a paper retains
+  a distinct post-CPB effect (in which case register a sibling `CPB_POST`).'
+reference_category: 0 (pre-CPB or post-CPB; i.e. off the bypass circuit).
+example_models: Khaowroongrueng_2024_sufentanil.R
+notes: 'General scope because the intra-operative CPB phase is a routine time-varying
+  covariate in any popPK study of open-heart surgery, and the CPB-versus-rewarming
+  split recurs whenever a paper resolves the bypass run into sub-phases. Distinct
+  in kind from `T_CPB`, which is the time-fixed total *duration* of the bypass run
+  (continuous, minutes) rather than a within-surgery window indicator -- the two can
+  coexist in one dataset. Distinct from `INTRAOP`, whose window is the whole active-surgery
+  period: in a CPB cohort every record is intra-operative, so `INTRAOP` would be constant
+  1 and carry no information, which is precisely why this finer canonical is needed.
+  Distinct from the ECMO family (`T_ECMO`, `T_POST_ECMO`, `ECMO_PUMP_SPEED`) -- a
+  different extracorporeal circuit, and those time covariates are continuous rather
+  than phase indicators. Distinct from the subject-level extracorporeal-therapy status
+  flags `RRT_CRRT_STATUS` / `RRT_HEMODIAL_STATUS`. Because the name reads as though
+  it should cover the whole time on the circuit, record explicitly in `covariateData[[CPB_ON]]$notes`
+  that rewarming is excluded and is carried by `CPB_REWARM`.'
+gloss: canonical for cardiopulmonary bypass phase indicator, before rewarming begins
+section: Surgical history / disease state

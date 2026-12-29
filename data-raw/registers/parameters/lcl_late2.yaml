@@ -1,0 +1,18 @@
+names:
+- lcl_late2
+type: log-transformed-pk
+role: Clearance in force after the SECOND breakpoint of a piecewise-constant time-varying
+  clearance (volume / time). Paired with `ltclchange2`; the preceding arms are `lcl_late`
+  and, earliest, the plain `lcl`.
+example_models: Salinger_2019_pretomanid.R
+notes: A source that reports its later arms as additive INCREMENTS on the first arm
+  -- as Salinger 2019 does, tabulating 0.175 L/h for "SS CL" and 0.466 L/h for "CL
+  NIX WK >= 6" rather than the attained totals -- must be transcribed as the SUM,
+  because this canonical names an attained clearance level and not an increment. Record
+  each reported increment and its confidence interval in the in-file source-trace
+  comment, since the summed level has no published interval of its own. Encoding an
+  increment here would understate the clearance by the value of every earlier arm,
+  the same class of error the `lemax` / `lrmax_<output>` boundary guards against.
+  Only the post-breakpoint arms carry suffixes; there is no `lcl_early`.
+gloss: canonical log-transformed second post-breakpoint clearance arm
+section: Log-transformed structural PK parameters

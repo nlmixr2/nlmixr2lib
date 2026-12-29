@@ -1,0 +1,23 @@
+names:
+- DIS_PNH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = paroxysmal nocturnal hemoglobinuria (PNH) patient, 0 = non-PNH subject
+  (healthy volunteer or another indication pooled in the source analysis). Time-fixed
+  per subject.
+reference_category: 0 (non-PNH subject; the complement group is paper-defined -- for
+  Lin 2024 it pools healthy adult volunteers and CHAPLE disease patients, while for
+  Lee 2024 it is the healthy phase I subjects only).
+example_models:
+- Lin_2024_pozelimab.R
+- Lee_2024_eculizumab.R
+- Crass_2024_pegcetacoplan.R
+- Crass_2024_pegcetacoplan_hemoglobin.R
+- Crass_2024_pegcetacoplan_ldh.R
+notes: 'Paroxysmal nocturnal hemoglobinuria is a rare hematological disease characterized
+  by uncontrolled complement activation on red blood cells; treated with C5-targeted
+  complement inhibitors (eculizumab, ravulizumab, pozelimab). Scope: specific because
+  the disease-pooling reference category is paper-defined.'
+gloss: canonical for paroxysmal nocturnal hemoglobinuria indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,20 @@
+names:
+- lsmod
+- smod
+type: paper-named-param
+role: 'Scaling factor by which a driving model state stimulates the loss rate constant
+  of a `moderator<n>` turnover pool: `d/dt(moderator1) = kin - kout * moderator1 *
+  (1 + smod * <driver>)`. Units are the reciprocal of the driver''s units, so the
+  `label` must state them. A larger `smod` suppresses the pool faster and further
+  for a given driver level, switching off the process the pool gates sooner.'
+source_aliases:
+- alias: S
+  note: '`S` -- used in `SchaedeliStark_2024_balovaptan.R` (Table 2, "scaling factor
+    for the effect of Aa on Kout").'
+  from: bullet
+example_models: SchaedeliStark_2024_balovaptan.R
+notes: 'Belongs with `kin` / `kout` and the `moderator<n>` compartment family. Distinct
+  from the `e_<cov>_<param>` covariate-effect family: the driver here is a model state,
+  not a data column, so no covariate-effect name applies.'
+gloss: canonical moderator-pool stimulation scaling factor
+section: Nested (multi-level) random effects

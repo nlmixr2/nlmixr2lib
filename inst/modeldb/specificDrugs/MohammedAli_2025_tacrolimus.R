@@ -329,7 +329,7 @@ MohammedAli_2025_tacrolimus <- function() {
     # drive clearance negative), and both are smaller than their mesor
     # (3.42 < 11.9 and 1.55 < 2.04), so the rhythm never changes sign.
     # =====================================================================
-    acrophase_cl <- 17
+    tacro_cl <- 17
     label("Acrophase (clock time of peak) of the CL/F circadian rhythm (h)")
     # Table 3 row 'Acrophase CL/F (h) = 17 (RSE 3.6%)'; bootstrap median 16.94 (90% CI 15.94-17.98)
 
@@ -454,7 +454,7 @@ MohammedAli_2025_tacrolimus <- function() {
     #    the amplitude they scale rather than for the parameter they enter, per
     #    the parameter-names.md rule that a component must not be nameable as
     #    the total quantity the ODE consumes.
-    amp_cl_t    <- amp_cl    * cos(2 * pi * (t - acrophase_cl)    / 24)
+    amp_cl_t    <- amp_cl    * cos(2 * pi * (t - tacro_cl)    / 24)
     amp_ka_ir_t <- amp_ka_ir * cos(2 * pi * (t - acrophase_ka_ir) / 24)
 
     # ------------------------------------------------------------------

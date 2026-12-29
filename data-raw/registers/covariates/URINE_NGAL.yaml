@@ -1,0 +1,30 @@
+names:
+- URINE_NGAL
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Spot-urine neutrophil gelatinase-associated lipocalin (NGAL) concentration
+  on its own, NOT divided by urine creatinine. Same tubular-injury biomarker as [[UNGALCR]],
+  but because it is not normalised it also moves with urine dilution / urine volume.
+  Absolute uNGAL is the form most AKI-prediction studies use, and the form in clinical
+  reflex-testing protocols (for example the renal-angina-index protocol at Cincinnati
+  Children''s, where an RAI >= 8 triggers a uNGAL order and >= 150 ng/mL marks high
+  risk of severe AKI). Units: Values below the assay limit of quantification are usually
+  set to the LLOQ (50 ng/mL in Hambrick 2026).'
+source_aliases:
+- alias: uNGAL
+  note: '`uNGAL` -- Hambrick 2026 text, tables and Table 2 (`NGAL (1 or 0)` for the
+    thresholded indicator).'
+  from: bullet
+example_models: Hambrick_2026_cefepime.R
+notes: 'Reference: Store the measured concentration; any threshold or transform is
+  applied inside `model()`. Thresholds observed: 500 ng/mL (Hambrick 2026, binary
+  indicator `URINE_NGAL >= 500`). Forms screened but not retained: log-transformed,
+  inverse, and cut-offs of 150 and 1000 ng/mL (Hambrick 2026 Methods). Kept separate
+  from [[UNGALCR]] because the units (ng/mL vs ng/mg creatinine), dynamic range and
+  dependence on urine dilution differ; a ratio and an absolute concentration cannot
+  be converted without the urine creatinine of the same sample. Distinct also from
+  plasma NGAL, which the UNGALCR notes reserve as `NGAL`. Scope is specific until
+  a second model uses the column.'
+gloss: canonical for urine NGAL concentration, not creatinine-normalised
+section: Renal / hepatic function

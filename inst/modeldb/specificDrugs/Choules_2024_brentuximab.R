@@ -88,7 +88,7 @@ Choules_2024_brentuximab <- function() {
     # Payload stoichiometry. Frel (deconjugation) and Frel (catabolic) are both
     # 1 in Choules 2024 Table S1, so the released fraction is 1 and the mass
     # conversion is purely stoichiometric.
-    dar     <- fixed(4.026);  label("Mean drug-antibody ratio; MMAE per conjugated antibody (mol/mol)")   # Choules 2024 Table S1: mean DAR 4.026, automatically calculated by Simcyp from the discrete DAR distribution
+    mdar     <- fixed(4.026);  label("Mean drug-antibody ratio; MMAE per conjugated antibody (mol/mol)")   # Choules 2024 Table S1: mean DAR 4.026, automatically calculated by Simcyp from the discrete DAR distribution
     mw  <- fixed(148081); label("Brentuximab vedotin molecular weight (Da)")                         # Choules 2024 Table S1: 148,081 Da, from the Adcetris CHMP assessment report
     mw_mmae <- fixed(717.98); label("MMAE molecular weight (Da)")                                        # Choules 2024 Table 2: 717.98 Da
 
@@ -111,7 +111,7 @@ Choules_2024_brentuximab <- function() {
   model({
     # 1. Derived terms. Mass of MMAE released per unit mass of conjugated
     # antibody eliminated, from the mean DAR and the two molecular weights.
-    fpayload <- dar * mw_mmae / mw
+    fpayload <- mdar * mw_mmae / mw
 
     # 2. Individual parameters
     cl <- exp(lcl)

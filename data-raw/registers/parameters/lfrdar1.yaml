@@ -1,0 +1,28 @@
+names:
+- lfrdar1
+- lfrdar2
+- lfrdar3
+- lfrdar4
+- lfrdar5
+- lfrdar6
+- lfrdar7
+- lfrnab
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lfrdar1: log ratio of administered DAR1 to DAR8 antibody-drug-conjugate dose fraction.
+  lfrdar2: log ratio of administered DAR2 to DAR8 antibody-drug-conjugate dose fraction.
+  lfrdar3: log ratio of administered DAR3 to DAR8 antibody-drug-conjugate dose fraction.
+  lfrdar4: log ratio of administered DAR4 to DAR8 antibody-drug-conjugate dose fraction.
+  lfrdar5: log ratio of administered DAR5 to DAR8 antibody-drug-conjugate dose fraction.
+  lfrdar6: log ratio of administered DAR6 to DAR8 antibody-drug-conjugate dose fraction.
+  lfrdar7: log ratio of administered DAR7 to DAR8 antibody-drug-conjugate dose fraction.
+  lfrnab: log ratio of administered naked-antibody to DAR8 antibody-drug-conjugate
+    dose fraction.
+example_models:
+- Cerou_2026_tusamitamab_tgi_pfs.R
+- Pouzin_2022_tusamitamab.R
+- Pouzin_2023_tusamitamab.R
+gloss: canonical parameters shared by the Cerou 2026 and Pouzin 2022 and Pouzin 2023
+  models
+section: Parameters shared within one model lineage

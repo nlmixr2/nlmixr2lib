@@ -160,7 +160,7 @@ build_events <- function(scen, obs_times) {
       amt = abx$dose / abx$n_doses, cmt = "central", evid = 1L
     ))
   }
-  covs <- scen[, c("id", "NEUT", "MONO_ABS", "MIC", "kgmin", "lhill", "lkgrowth")]
+  covs <- scen[, c("id", "NEUT", "MONO_ABS", "MIC", "kgmin", "lhill", "lkgrow")]
   ev <- merge(ev, covs, by = "id")
   ev <- ev[order(ev$id, ev$time, -ev$evid), ]
   list(events = ev, scen = scen)
@@ -189,7 +189,7 @@ the closed form `C(t) = 20 * exp(-ln(2) t / 5)` mg/L.
 ```{r pk-check}
 pk_scen <- data.frame(
   NEUT = 0, MONO_ABS = 0, MIC = 1, dose = 100, n_doses = 1, b0 = 0,
-  lkgrowth = log(0.9), default_type, treatment = "100 mg IV bolus"
+  lkgrow = log(0.9), default_type, treatment = "100 mg IV bolus"
 )
 pk_sim <- simulate_grid(pk_scen, obs_times = seq(0, 48, by = 0.5))
 closed_form <- 100 / 5 * exp(-log(2) / 5 * pk_sim$time)
@@ -240,7 +240,7 @@ s1_scen <- tidyr::expand_grid(
   b0 = 10^(5:9),
   kgrw = c(0.5885, 0.9)
 ) |>
-  dplyr::mutate(MIC = 1, dose = 0, n_doses = 1, lkgrowth = log(kgrw), kgmin = -1, lhill = log(0.5)) |>
+  dplyr::mutate(MIC = 1, dose = 0, n_doses = 1, lkgrow = log(kgrw), kgmin = -1, lhill = log(0.5)) |>
   as.data.frame()
 s1_sim <- simulate_grid(s1_scen, obs_times = seq(0, 24, by = 0.25))
 
@@ -341,7 +341,7 @@ f3_scen <- tidyr::expand_grid(
   dose = seq(0, 100, by = 5)
 ) |>
   dplyr::mutate(
-    MIC = 1, b0 = 1e9, lkgrowth = log(0.9), lhill = log(hill),
+    MIC = 1, b0 = 1e9, lkgrow = log(0.9), lhill = log(hill),
     interval = factor(24 / n_doses, levels = c(4, 8, 12, 24))
   ) |>
   as.data.frame()
@@ -373,7 +373,7 @@ f4_scen <- tidyr::expand_grid(
   antibiotic_types,
   dose = seq(0, 200, by = 1)
 ) |>
-  dplyr::mutate(MIC = 1, b0 = 1e9, n_doses = 1, lkgrowth = log(0.9), lhill = log(hill)) |>
+  dplyr::mutate(MIC = 1, b0 = 1e9, n_doses = 1, lkgrow = log(0.9), lhill = log(hill)) |>
   as.data.frame()
 f4_sim <- simulate_grid(f4_scen, obs_times = 24)
 
@@ -524,7 +524,7 @@ about 2 x 10^6 to 2 x 10^7 CFU/mL).
 ```{r mouse}
 mouse_scen <- data.frame(
   NEUT = 170, MONO_ABS = 1400, MIC = 1, dose = 0, n_doses = 1, b0 = 1.6e7,
-  lkgrowth = log(0.5885), default_type
+  lkgrow = log(0.5885), default_type
 )
 mouse_sim <- simulate_grid(mouse_scen, obs_times = seq(0, 24, by = 0.5))
 ggplot(mouse_sim, aes(time, cfu)) +

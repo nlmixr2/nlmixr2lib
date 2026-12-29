@@ -1,0 +1,36 @@
+names:
+- INOC_LOG10CFU
+type: continuous
+scope: general
+scope_qualifier: the starting inoculum is a universal in-vitro time-kill design input
+  and the natural driver of any inoculum-effect model.
+units: log10 CFU/mL
+description: 'Starting (time-zero) inoculum size of an in-vitro bacterial time-kill
+  experiment, on the log10 CFU/mL scale, supplied as a per-experiment covariate. Does
+  double duty: it sets the initial bacterial state (`10^INOC_LOG10CFU` CFU/mL) and,
+  in inoculum-effect models, drives the continuous dependence of pharmacodynamic parameters
+  on the starting density. Distinct from the binary `LOWINOC` low-inoculum indicator
+  (which only flags an arm) and from `BACT_PTT_LOG10CFU` (a patient''s pre-treatment
+  bloodstream bacterial burden, a clinical rather than experimental quantity).'
+source_aliases:
+- alias: INOC
+  note: '`INOC` (Aubry 2025 NONMEM `$INPUT` and Supplementary Code S1).'
+  from: header
+example_models:
+- Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R
+- Phee_2019_colistin_fusidicAcid.R
+- Soeorg_2026_meropenem_colistin_polymyxinB.R
+- Thorsted_2020_cefuroxime_endotoxin.R
+notes: 'Reference: in the founding inoculum-effect model it enters as the ratio `INOC_LOG10CFU
+  / log10(5e5)` raised to a power, where the standard inoculum log10(5e5) = 5.699
+  log10 CFU/mL gives a ratio of 1 (no effect). General scope. Stored on the log10
+  CFU/mL scale because the founding model uses the log10 value directly in the inoculum-effect
+  power function; a model consuming a linear starting count should register `INOC_CFU`
+  rather than fold a different scale into this name. Inter-experimental variability
+  around the inoculum is a separate (fixed) random effect in the founding model, not
+  part of this covariate. For an in vivo thigh infection, where the inoculum is a
+  count per thigh rather than a concentration, use `INOC_LOG10CFU_THIGH` (and `INOC_NOMINAL_LOG10CFU_THIGH`
+  for the nominal design value).'
+gloss: canonical for starting inoculum size of an in-vitro time-kill experiment, log10
+  CFU/mL
+section: Formulation / assay / study

@@ -1,0 +1,21 @@
+names:
+- CYP2D6_EM_1FUNC_1NULL
+type: binary
+scope: specific
+units: (binary)
+description: CYP2D6 extensive-metabolizer with 1 functional + 1 null allele indicator
+  (Kim 2008 Group III)
+reference_category: 0 (any non-Group-III stratum). When paired with CYP2D6_EM = 1,
+  CYP2D6_PM = 0, CYP2D6_EM_1FUNC_1PD = 0, identifies Group III.
+example_models: Kim_2008_aripiprazole.R
+notes: '1 = subject is a CYP2D6 extensive metabolizer carrying one fully functional
+  allele (*1, *2) paired with one null allele (*4, *5, *14, *36); 0 otherwise. The
+  *4 (1846 G>A), *5 (gene deletion), *14 (1758 G>A), and *36 (CYP2D6 -> CYP2D7P conversion
+  in exon 9) alleles encode no CYP2D6 activity. Cohort distribution per Kim 2008 Table
+  2: Group III 12/80 subjects (15.0%) comprising *1/*5 (6), *1/*14 (2), *1/*36 (1),
+  *2/*5 (2), and *2/*36 (1). Time-fixed germline genotype. In the final model this
+  indicator selects the lcl_em_1f1null typical-value clearance (2.27 L/h) instead
+  of the Group I reference lcl_em_2func (3.15 L/h).'
+gloss: canonical for CYP2D6 extensive-metabolizer with 1 functional + 1 null allele
+  indicator
+section: Concomitant / prior medication

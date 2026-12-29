@@ -1,0 +1,25 @@
+names:
+- auc_log_central
+role: 'Integrator state carrying the cumulative area under the NATURAL-LOG central
+  concentration curve from time zero, the "AUlogC" exposure metric: `d/dt(auc_log_central)
+  <- log(max(Cc_conv, 1)) / tscale`, where `Cc_conv` is the central concentration
+  in the unit the source takes the logarithm in and `tscale` converts the model time
+  unit to the source''s AUlogC time unit. The `max(..., 1)` truncation integrates
+  only the positive part of `ln C`, so the accumulator never decreases and stops growing
+  once the concentration falls below 1 unit. A bookkeeping output with no volume and
+  no outflow, like `auc_central`.'
+source_aliases:
+- alias: AUlogC
+  note: '`AUlogC`, "total cumulative AUlogC", "area under the log plasma concentration-time
+    curve" (Watson 2019).'
+  from: header
+example_models: Watson_2019_fexinidazole.R
+notes: 'Distinct from `auc_central`, which integrates the LINEAR concentration: the
+  two differ by orders of magnitude and are not interchangeable as the driver of an
+  exposure-response curve. The value depends on the concentration unit inside the
+  logarithm (changing from nmol/L to umol/L shifts every `ln C` by `ln 1000` and moves
+  where the truncation bites), so record that unit and the time unit in `compartmentData`
+  and in the model''s comments. Named in the `auc_` family so it sorts beside `auc_central`;
+  the `_log` qualifier names the transform of the integrand.'
+gloss: canonical cumulative area under the log-concentration curve accumulator
+section: Standard drug-disposition compartments

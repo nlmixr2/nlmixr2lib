@@ -1,0 +1,18 @@
+names:
+- CONMED_IPI_1Q6W
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving nivolumab in combination with ipilimumab 1 mg/kg
+  every 6 weeks (continuous maintenance); 0 = otherwise.
+reference_category: 0 (any non-1Q6W regimen -- monotherapy, chemotherapy combination,
+  or another ipilimumab schedule).
+source_aliases:
+- alias: IPI1Q6W
+  note: '`IPI1Q6W` -- used in `Zhang_2019_nivolumab.R`.'
+  from: bullet
+example_models: Zhang_2019_nivolumab.R
+notes: Paired with `CONMED_IPI_3Q3W`. See the CONMED_IPI_3Q3W note for how the other
+  ipilimumab schedules collapse into the reference group.
+gloss: canonical for nivolumab + ipilimumab 1 mg/kg q6w combination indicator
+section: Concomitant / prior medication

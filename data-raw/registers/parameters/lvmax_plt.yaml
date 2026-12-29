@@ -1,0 +1,15 @@
+names:
+- lvmax_plt
+- vmax_plt
+type: paper-named-param
+role: 'Maximum first-order uptake rate (1 / time / volume) of free drug from the central
+  compartment into the platelet pool `plt_<analyte>`: `uptake = vmax_plt * vc * (1
+  - plt_<analyte> / (km_plt + plt_<analyte>)) * central`. The rate is first order
+  in the free central amount and shuts off as the pool fills.'
+example_models: Bihorel_2026_aflibercept.R
+notes: Named after `lvmax_rbc`, but the units differ. `vmax_rbc` is a Michaelis-Menten
+  maximum flux (concentration or amount / time); `vmax_plt` in the founding example
+  multiplies an amount and a volume, so it carries 1 / time / volume. Read the units
+  from `label()`.
+gloss: canonical maximum uptake rate into the platelet analyte pool
+section: Paper-named mechanistic parameters

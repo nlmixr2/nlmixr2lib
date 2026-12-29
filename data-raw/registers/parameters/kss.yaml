@@ -1,0 +1,6 @@
+names:
+- kss
+type: paper-named-param
+role: Steady-state binding parameter in quasi-steady-state TMDD approximations (concentration).
+gloss: canonical steady-state dissociation parameter
+section: Paper-named mechanistic parameters

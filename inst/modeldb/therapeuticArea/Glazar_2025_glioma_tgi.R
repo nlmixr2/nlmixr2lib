@@ -35,6 +35,11 @@ Glazar_2025_glioma_tgi <- function() {
     concentration = "cm^3 (the observed variable is T2/FLAIR tumor volume, not a drug concentration)"
   )
 
+  paper_specific_parameters <- c(
+    "kappa",
+    "lres"
+  )
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "T2/FLAIR non-enhancing tumor volume",

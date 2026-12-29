@@ -1,0 +1,16 @@
+names:
+- cdb4453
+role: Active monodemethylated metabolite of telapristone (CDB-4124). Removal of one
+  N-methyl group on the C-17 side chain produces CDB-4453, a more polar (smaller apparent
+  volume of distribution) metabolite with possible equipotent antiprogestational activity
+  in vivo (Morris 2011 Discussion). Drives `central_cdb4453` and the `propSd_cdb4453`
+  residual; the parent-side parameters use the canonical unsuffixed names (`lcl_pop1`
+  / `lcl_pop2` / `lvc` / `lvp` / `lq` / `lka`).
+example_models: Morris_2011_telapristone.R
+notes: The Morris 2011 model fixes the metabolite apparent volume V3/F to 1 L for
+  identifiability (Fmet not separately identifiable from V3), so the estimated `fmetest`
+  (= Fmet / V3_metab, units 1/L) numerically equals Fmet under that constraint. The
+  metabolite compartment `central_cdb4453` therefore numerically equals the metabolite
+  concentration (nmol/L) when V3 = 1 L.
+gloss: canonical CDB-4453 monodemethylated-telapristone metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

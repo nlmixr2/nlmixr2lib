@@ -1,0 +1,20 @@
+names:
+- DOSE_VORI_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: The patient's own total daily maintenance voriconazole dose, in mg/day
+  (the sum of all doses in a day, e.g. 200 mg twice daily -> 400). Per-record covariate,
+  updated whenever the prescriber changes the maintenance dose.
+example_models: Suetsugu_2021_voriconazole.R
+notes: 'Reference: it is the dose-rate input of a steady-state Michaelis-Menten equation,
+  `Css = km * F * DOSE_VORI_MGD / (vmax - F * DOSE_VORI_MGD)`, not a covariate effect
+  on a parameter. The equation is only defined for `F * DOSE_VORI_MGD < vmax`. Follows
+  the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_TAC_MGD]], [[DOSE_LOR_MGD]],
+  [[DOSE_TPM_MGD]]); the `VORI` abbreviation matches [[CONC_VORI_NGML]] and [[ORAL_VORI]].
+  Because the model has no time dimension, the column replaces dosing events entirely:
+  a consumer simulates by putting the dose level on observation rows, not by supplying
+  `amt`. Distinct from the event column `amt` and from [[CONMED_VORICONAZOLE]] (a
+  perpetrator indicator in models of other drugs).'
+gloss: canonical for daily voriconazole maintenance dose
+section: Drug exposure metrics

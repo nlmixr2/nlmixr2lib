@@ -1,0 +1,21 @@
+names:
+- lwamp_alt
+- lwamp_ast
+type: paper-named-param
+role: 'Log-transformed amplitude of a Weibull decline-to-asymptote time course `y(t)
+  = rmin + wamp * exp(-wlambda * t^wgamma)`: the distance between the pre-treatment
+  value (`t = 0`) and the plateau `rmin`, in the endpoint''s units. Inside `model()`
+  the bare name is `wamp`.'
+source_aliases:
+- alias: A
+  note: '`A` -- Tran 2026 Table 2 ("scale factor" in Methods 2.2.2).'
+  from: bullet
+example_models:
+- Tran_2026_pioglitazone_alt_mbma.R
+- Tran_2026_pioglitazone_ast_mbma.R
+notes: Part of the Weibull time-course family with `lwlambda_<stratum>` and `lwgamma`.
+  Distinct from `lemax` (a drug-effect increment driven by exposure); here the decline
+  happens on placebo too and the drug changes only its rate. Distinct from the Weibull-ABSORPTION
+  stems `lra` / `lgam1`, which parameterise an input rate as `exp(-(ra * t)^gam1)`.
+gloss: canonical log-transformed amplitude of a Weibull decline to a plateau
+section: Paper-named mechanistic parameters

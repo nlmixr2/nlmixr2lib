@@ -1,0 +1,418 @@
+---
+title: "Cefquinome PK/PD against Escherichia coli in a piglet tissue-cage model (Gu 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome PK/PD against Escherichia coli in a piglet tissue-cage model (Gu 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gu 2015 infected subcutaneous tissue cages in piglets with a clinical
+*Escherichia coli* strain and treated them with intramuscular **cefquinome**
+every 12 h for 3 days at seven doses (0.2-4 mg/kg). Bacteria were counted in
+tissue-cage fluid before every dose, and cefquinome was measured 1, 3, 6, 9
+and 12 h after every dose. For each cage and each 12 h interval the paper
+formed three PK/PD indices (%T>MIC, AUC0-12/MIC, Cmax/MIC) and fitted each to
+the change in bacterial count over that interval with an inhibitory sigmoid
+Emax model in WinNonlin (Methods, PK/PD integration; Figure 2; Table 4).
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Gu_2015_cefquinome_tmic` | 12 h change in log10 CFU/mL vs %T>MIC (the paper's selected index, R^2 0.90) | Table 4, Figure 2 left |
+| `Gu_2015_cefquinome_aucmic` | 12 h change in log10 CFU/mL vs AUC0-12/MIC (R^2 0.62) | Figure 2 middle |
+| `Gu_2015_cefquinome_cmaxmic` | 12 h change in log10 CFU/mL vs Cmax/MIC (R^2 0.61) | Figure 2 right |
+
+The pharmacokinetics are non-compartmental only (Table 2), so no PK model is
+packaged and the index enters each model as a covariate with one value per
+12 h dosing interval. Each model integrates the bacterial density so that its
+log10 changes by exactly the sigmoid value across each 12 h interval.
+
+* Article: <https://doi.org/10.1186/s12917-015-0486-6>
+
+```{r models}
+mod_tmic <- rxode2::rxode2(readModelDb("Gu_2015_cefquinome_tmic"))
+mod_auc <- rxode2::rxode2(readModelDb("Gu_2015_cefquinome_aucmic"))
+mod_cmax <- rxode2::rxode2(readModelDb("Gu_2015_cefquinome_cmaxmic"))
+```
+
+# Population
+
+Sixteen healthy castrated cross-bred piglets (Duroc x Landrace x Yorkshire,
+25-30 kg) each carried two silicone tissue cages under the skin of the neck,
+implanted 3-4 weeks before infection. Each cage was inoculated with 1 mL of
+1.4 x 10^8 CFU/mL *E. coli* and left untreated for two days, after which the
+fluid held about 10^7 CFU/mL. Eight groups of two piglets (four cages) received
+saline or cefquinome 0.2, 0.4, 0.6, 0.8, 1, 2 or 4 mg/kg intramuscularly every
+12 h for six doses.
+
+The strain is an enteroinvasive serotype O29 pig isolate, chosen for high
+pathogenicity in mice from the nine of 210 pig isolates whose agar-dilution
+MIC equalled the MIC90 of 0.25 ug/mL (Table 1). Its MIC in tissue-cage fluid
+was 0.128 ug/mL and did not change during treatment. The models take no
+animal covariates; every simulation below is a deterministic typical-value
+solve.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Sigmoid equation | `E = Emax - (Emax - E0) * Ce^N / (Ce^N + EC50^N)` | Methods, PK/PD integration |
+| Paper's Emax = change at zero index -> `e0` (%T>MIC) | -0.09 log10 CFU/mL per 12 h | Table 4 magnitude 0.09; sign from Figure 2 |
+| Paper's E0 = maximal effect -> `emax` (%T>MIC) | -0.63 log10 CFU/mL per 12 h | Table 4 'Emax - E0' 0.63; Figure 2 plateau |
+| Hill coefficient N (%T>MIC) | 1.73 | Table 4 |
+| EC50 (%T>MIC) | 22.5% (digitised) | Figure 2 left |
+| %T>MIC targets for 1/6, 1/3, 1/2 log drop per 12 h | 3.97, 17.08, 52.68% | Table 4, Abstract |
+| AUC0-12/MIC fit `e0`, `emax`, EC50, N | -0.0618, -0.595, 9.98 h, 7.76 (digitised) | Figure 2 middle |
+| Cmax/MIC fit `e0`, `emax`, EC50, N | -0.0617, -0.589, 1.07, 8.77 (digitised) | Figure 2 right |
+| MIC in tissue-cage fluid (`mic`) | 0.128 ug/mL | Results, MICs |
+| Starting density (`log10_cfu0`) | about 10^7 CFU/mL | Results, PK and PD parameters; Figure 1 |
+| Six-dose mean AUC0-12, Cmax by dose | 1.346-20.73 ug*h/mL, 0.135-2.069 ug/mL | Table 2 |
+| Change per interval and 3-day total by dose | -1.00 to -3.43 log10 CFU/mL | Table 3 |
+
+# The %T>MIC parameters: Table 4 versus Figure 2
+
+Table 4 prints `Emax` 0.09, `E0` -0.54, `Emax - E0` 0.63 and N 1.73, and no
+EC50. Read at face value this is a curve that starts at +0.09 log10 CFU/mL at
+zero exposure (net growth) and falls to -0.54. The curve drawn in Figure 2
+does not do that: it starts at about -0.09 and levels off at about -0.63, and
+every plotted point at %T>MIC = 0 lies below zero. The three printed numbers
+are the drawn curve's magnitudes with their roles garbled: 0.09 is the
+zero-exposure value without its sign, 0.63 is the plateau, and 0.54 is the
+range between them.
+
+The drawn curve was digitised by the maintainers (the blue pixels of each
+column, mapped through the axis ticks). Fixing `e0` = -0.09, `emax` = -0.63
+and N = 1.73 and fitting only EC50 to the trace gives 22.5%, with a residual
+of 0.002 log10 CFU/mL; a free four-parameter fit returns -0.088, -0.625, 22.1
+and 1.72, the printed magnitudes. The packaged model uses -0.09, -0.63, 22.5
+and 1.73.
+
+The face-value reading needs an EC50, which is not printed. Two of the three
+Table 4 targets (17.08% and 52.68%) imply an EC50 of about 11.2 under it, and
+that curve is shown for comparison.
+
+```{r fig2-trace}
+# Digitised Figure 2 (left panel) fitted curve, %T>MIC and log10 CFU/mL.
+fig2_curve <- data.frame(
+  x = c(2.6, 5.0, 7.4, 10.3, 15.1, 19.9, 25.2, 31.4, 40.0, 50.1, 60.2, 69.3, 82.3, 89.9),
+  y = c(-0.103, -0.127, -0.159, -0.202, -0.273, -0.333, -0.386, -0.435, -0.485, -0.520, -0.545, -0.559, -0.573, -0.584)
+)
+sigmoid <- function(x, top, bottom, c50, n) top - (top - bottom) * x^n / (x^n + c50^n)
+packaged <- c(top = -0.09, bottom = -0.63, c50 = 22.5, n = 1.73)
+face_value <- c(top = 0.09, bottom = -0.54, c50 = 11.2, n = 1.73)
+fig2_curve <- fig2_curve |>
+  dplyr::mutate(
+    packaged = sigmoid(x, packaged[["top"]], packaged[["bottom"]], packaged[["c50"]], packaged[["n"]]),
+    face_value = sigmoid(x, face_value[["top"]], face_value[["bottom"]], face_value[["c50"]], face_value[["n"]])
+  )
+fig2_curve |>
+  dplyr::mutate(dplyr::across(c(packaged, face_value), \(v) round(v, 3))) |>
+  dplyr::rename(
+    "%T>MIC" = x, "Figure 2 curve" = y,
+    "Packaged model" = packaged, "Table 4 at face value (EC50 11.2)" = face_value
+  ) |>
+  knitr::kable(caption = "Figure 2 (left) fitted curve versus the two readings of Table 4 (log10 CFU/mL per 12 h).")
+```
+
+```{r fig2-trace-check}
+stopifnot(
+  # The packaged parameters reproduce the drawn curve everywhere.
+  max(abs(fig2_curve$packaged - fig2_curve$y)) < 0.01,
+  # The face-value reading misses it by more than 0.1 log10 at low exposure
+  # and by more than 0.05 on the plateau.
+  abs(fig2_curve$face_value[1] - fig2_curve$y[1]) > 0.1,
+  abs(fig2_curve$face_value[nrow(fig2_curve)] - fig2_curve$y[nrow(fig2_curve)]) > 0.05,
+  # The printed magnitudes are the packaged plateaus and their range.
+  abs(abs(packaged[["top"]]) - 0.09) < 1e-12,
+  abs(abs(packaged[["bottom"]]) - 0.63) < 1e-12,
+  abs((packaged[["top"]] - packaged[["bottom"]]) - 0.54) < 1e-12
+)
+```
+
+```{r fig2-plot, fig.cap = "Replicates Figure 2 (left) of Gu 2015: change in E. coli count per 12 h interval versus %T>MIC. Solid: packaged model. Dashed: Table 4 read at face value with EC50 11.2. Points: digitised Figure 2 fitted curve."}
+grid_tmic <- seq(0, 100, by = 0.5)
+curves <- data.frame(
+  x = grid_tmic,
+  packaged = sigmoid(grid_tmic, packaged[["top"]], packaged[["bottom"]], packaged[["c50"]], packaged[["n"]]),
+  face_value = sigmoid(grid_tmic, face_value[["top"]], face_value[["bottom"]], face_value[["c50"]], face_value[["n"]])
+)
+ggplot(curves, aes(x)) +
+  geom_line(aes(y = packaged), linewidth = 1, colour = "navy") +
+  geom_line(aes(y = face_value), linetype = "dashed", colour = "grey30") +
+  geom_point(data = fig2_curve, aes(x, y), colour = "firebrick", size = 2) +
+  labs(x = "%T>MIC (% of the 12 h dosing interval)", y = "Change in log10 CFU/mL per 12 h") +
+  theme_bw()
+```
+
+# The Table 4 %T>MIC targets
+
+Table 4 and the Abstract give the %T>MIC for a continuous 1/6, 1/3 and 1/2
+log10 drop per 12 h interval (1, 2 and 3 log10 over six doses) as 3.97%,
+17.08% and 52.68%. With the plateaus and N fixed, each target fixes one EC50.
+Under neither reading of the plateaus do the three targets agree on one EC50,
+so the targets cannot be reproduced by any single curve of the printed shape.
+
+```{r targets}
+inv_sigmoid <- function(e, top, bottom, c50, n) {
+  frac <- (top - e) / (top - bottom)
+  c50 * (frac / (1 - frac))^(1 / n)
+}
+ec50_from_target <- function(e, x, top, bottom, n) x / inv_sigmoid(e, top, bottom, 1, n)
+tab4 <- data.frame(
+  target = c("1/6 log drop", "1/3 log drop", "1/2 log drop"),
+  E = -c(1, 2, 3) / 6,
+  published = c(3.97, 17.08, 52.68)
+) |>
+  dplyr::mutate(
+    ec50_packaged_plateaus = ec50_from_target(E, published, -0.09, -0.63, 1.73),
+    ec50_face_value = ec50_from_target(E, published, 0.09, -0.54, 1.73),
+    model = inv_sigmoid(E, packaged[["top"]], packaged[["bottom"]], packaged[["c50"]], packaged[["n"]])
+  )
+tab4 |>
+  dplyr::mutate(dplyr::across(c(E, ec50_packaged_plateaus, ec50_face_value, model), \(v) round(v, 2))) |>
+  dplyr::rename(
+    "Target" = target, "E per 12 h" = E, "Published %T>MIC" = published,
+    "EC50 implied (packaged plateaus)" = ec50_packaged_plateaus,
+    "EC50 implied (face value)" = ec50_face_value,
+    "Packaged model %T>MIC" = model
+  ) |>
+  knitr::kable(caption = "Table 4 %T>MIC targets: the EC50 each implies under each reading of the plateaus, and the packaged model's value.")
+```
+
+```{r targets-check}
+stopifnot(
+  # Neither reading gives one EC50: the implied values spread by more than 2-fold.
+  max(tab4$ec50_packaged_plateaus) / min(tab4$ec50_packaged_plateaus) > 2,
+  max(tab4$ec50_face_value) / min(tab4$ec50_face_value) > 2,
+  # The face-value reading reproduces the 1/3- and 1/2-log targets with one EC50 near 11.2.
+  abs(tab4$ec50_face_value[2] / 11.2 - 1) < 0.02,
+  abs(tab4$ec50_face_value[3] / 11.2 - 1) < 0.02,
+  # The packaged plateaus reproduce the 1/6-log target with that same EC50.
+  abs(tab4$ec50_packaged_plateaus[1] / 11.2 - 1) < 0.02,
+  # The packaged model places the three targets at about 8, 20 and 44%.
+  all(abs(tab4$model - c(7.96, 20.06, 43.71)) < 0.1)
+)
+```
+
+All three targets are consistent with an EC50 of about 11.2, but the 1/6-log
+target needs the drawn curve's plateaus (-0.09, -0.63) while the 1/3- and
+1/2-log targets need the face-value plateaus (+0.09, -0.54). The drawn curve's
+EC50 is twice that, 22.5. The paper's headline target of 52.68% therefore does
+not come from the curve it plots; the packaged model places a 3 log10 drop
+over six doses at about 44% instead.
+
+# Simulated treatment courses
+
+Each model is solved over six 12 h intervals with the index held constant,
+and the bacterial density is read at every dose time. The change over each
+interval must equal the closed-form sigmoid exactly; both sides use the same
+parameters, so a tight bound applies.
+
+```{r course}
+course_events <- function(levels, covariate) {
+  ids <- seq_along(levels)
+  out <- expand.grid(time = seq(0, 72, by = 12), id = ids)
+  out$evid <- 0
+  out$amt <- 0
+  out$cmt <- "bact"
+  out[[covariate]] <- levels[out$id]
+  out[order(out$id, out$time), c("id", "time", "evid", "amt", "cmt", covariate)]
+}
+tmic_levels <- c(0, 10, 22.5, 52.68, 100)
+sim_tmic <- rxode2::rxSolve(mod_tmic, course_events(tmic_levels, "FTMIC_CEFQ"), returnType = "data.frame")
+course <- sim_tmic |>
+  dplyr::mutate(tmic = tmic_levels[id], log10_bact = log10(bact)) |>
+  dplyr::group_by(tmic) |>
+  dplyr::mutate(change = log10_bact - log10_bact[time == 0]) |>
+  dplyr::ungroup()
+per_interval <- course |>
+  dplyr::group_by(tmic) |>
+  dplyr::summarise(step = mean(diff(log10_bact)), total = change[time == 72], .groups = "drop") |>
+  dplyr::mutate(closed_form = sigmoid(tmic, packaged[["top"]], packaged[["bottom"]], packaged[["c50"]], packaged[["n"]]))
+per_interval |>
+  dplyr::mutate(dplyr::across(c(step, total, closed_form), \(v) round(v, 3))) |>
+  dplyr::rename(
+    "%T>MIC" = tmic, "Change per 12 h (ODE)" = step,
+    "Change per 12 h (closed form)" = closed_form, "Change over 72 h" = total
+  ) |>
+  knitr::kable(caption = "Typical-value courses of six 12 h intervals at constant %T>MIC.")
+```
+
+```{r course-check}
+stopifnot(
+  all(abs(per_interval$step - per_interval$closed_form) < 1e-4),
+  all(abs(per_interval$total - 6 * per_interval$closed_form) < 1e-3),
+  # At the published 52.68% target the packaged model gives a little more
+  # than the paper's 3 log10 drop over six doses (about -3.17), because its
+  # 3 log10 target sits at about 44%.
+  abs(per_interval$total[per_interval$tmic == 52.68] - (-3.17)) < 0.02
+)
+```
+
+```{r course-plot, fig.cap = "Typical-value E. coli density in tissue-cage fluid over six 12 h dosing intervals at constant %T>MIC (Gu_2015_cefquinome_tmic)."}
+ggplot(course, aes(time, log10_bact, colour = factor(tmic))) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+  labs(x = "Time after first dose (h)", y = "log10 CFU/mL", colour = "%T>MIC") +
+  theme_bw()
+```
+
+# AUC0-12/MIC and Cmax/MIC fits
+
+Gu 2015 prints no parameters for these two fits. Each was read from the curve
+drawn in Figure 2 by fitting the sigmoid to the digitised trace (the distance
+from each traced pixel to the curve). Both curves are near steps, so the Hill
+coefficient is the least certain value. The digitised plateaus are listed
+below for the gate.
+
+```{r other-indices}
+fig2_mid <- data.frame(x = c(82.5, 124.1, 164.6, 195.8), y = rep(-0.594, 4))
+fig2_right <- data.frame(x = c(8.16, 12.2, 16.4, 19.4), y = rep(-0.587, 4))
+mic <- 0.128
+sim_auc <- rxode2::rxSolve(mod_auc, course_events(fig2_mid$x * mic, "AUC_CEFQ"), returnType = "data.frame")
+sim_cmax <- rxode2::rxSolve(mod_cmax, course_events(fig2_right$x * mic, "CMAX_CEFQUINOME"), returnType = "data.frame")
+step_of <- function(sim) {
+  sim |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(step = mean(diff(log10(bact))), .groups = "drop") |>
+    dplyr::pull(step)
+}
+data.frame(
+  panel = rep(c("AUC0-12/MIC (h)", "Cmax/MIC"), each = 4),
+  index = c(fig2_mid$x, fig2_right$x),
+  figure = c(fig2_mid$y, fig2_right$y),
+  model = round(c(step_of(sim_auc), step_of(sim_cmax)), 3)
+) |>
+  knitr::kable(caption = "Figure 2 middle and right plateaus versus the packaged models (log10 CFU/mL per 12 h).")
+```
+
+```{r other-indices-check}
+stopifnot(
+  all(abs(step_of(sim_auc) - fig2_mid$y) < 0.01),
+  all(abs(step_of(sim_cmax) - fig2_right$y) < 0.01)
+)
+```
+
+# Table 3: observed 3-day reductions by dose
+
+Table 3 gives the change in bacterial count after each dose and over the
+three days. Table 2 gives the six-dose mean AUC0-12 and Cmax by dose, so the
+AUC0-12/MIC and Cmax/MIC models can be driven with them directly (the %T>MIC
+of each dose group is not reported). Holding the six-dose mean constant over
+all six intervals ignores the accumulation from the first dose, so this is a
+descriptive comparison. The near-step fits are within 20% of their plateau
+from 0.4 mg/kg upwards (index at least 1.2 times EC50), so they cannot follow
+the graded effect of Table 3 between 0.4 and 0.8 mg/kg, consistent with their
+lower R^2.
+
+```{r table3}
+tab23 <- data.frame(
+  dose = c(0.2, 0.4, 0.6, 0.8, 1, 2, 4),
+  auc = c(1.346, 1.553, 2.802, 3.693, 4.230, 11.157, 20.730),
+  cmax = c(0.135, 0.170, 0.286, 0.396, 0.448, 1.175, 2.069),
+  observed = c(-1.00, -1.83, -2.33, -2.96, -2.99, -2.93, -3.43)
+)
+total_of <- function(sim) {
+  sim |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(total = log10(bact[time == 72]) - log10(bact[time == 0]), .groups = "drop") |>
+    dplyr::pull(total)
+}
+tab23$model_auc <- total_of(rxode2::rxSolve(mod_auc, course_events(tab23$auc, "AUC_CEFQ"), returnType = "data.frame"))
+tab23$model_cmax <- total_of(rxode2::rxSolve(mod_cmax, course_events(tab23$cmax, "CMAX_CEFQUINOME"), returnType = "data.frame"))
+tab23 |>
+  dplyr::mutate(
+    aucmic = round(auc / mic, 1), cmaxmic = round(cmax / mic, 2),
+    dplyr::across(c(model_auc, model_cmax), \(v) round(v, 2))
+  ) |>
+  dplyr::select(dose, aucmic, cmaxmic, observed, model_auc, model_cmax) |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose, "AUC0-12/MIC (h)" = aucmic, "Cmax/MIC" = cmaxmic,
+    "Table 3 total" = observed, "AUC0-12/MIC model" = model_auc, "Cmax/MIC model" = model_cmax
+  ) |>
+  knitr::kable(caption = "Table 3 three-day change (log10 CFU/mL) versus the AUC0-12/MIC and Cmax/MIC models driven by the Table 2 means.")
+```
+
+```{r table3-check}
+frac_of_plateau <- function(x, c50, n) x^n / (x^n + c50^n)
+stopifnot(
+  # Index at 0.4 mg/kg and above is within 20% of the plateau in both fits.
+  all(frac_of_plateau(tab23$auc[-1] / mic, 9.98, 7.76) > 0.8),
+  all(frac_of_plateau(tab23$cmax[-1] / mic, 1.07, 8.77) > 0.8),
+  # The Table 2 ratios span the Figure 2 x ranges (MIC 0.128 ug/mL).
+  abs(20.730 / mic - 162) < 0.5, abs(2.069 / mic - 16.2) < 0.05,
+  # At 4 mg/kg every index is far above its EC50; both models sit within
+  # 0.2 log10 of the observed -3.43 over three days.
+  abs(tab23$model_auc[7] - (-3.43)) < 0.2,
+  abs(tab23$model_cmax[7] - (-3.43)) < 0.2
+)
+```
+
+# PKNCA
+
+There is no PKNCA section. None of the packaged models has a pharmacokinetic
+state: Gu 2015 reports only a non-compartmental analysis of the tissue-cage
+fluid concentrations (Table 2) and no structural PK model, so there is no
+simulated concentration-time profile to analyse. Exposure enters as the
+`FTMIC_CEFQ`, `AUC_CEFQ` and `CMAX_CEFQUINOME` covariates.
+
+# Assumptions and deviations
+
+* **Table 4 roles and signs.** Table 4's `Emax` 0.09, `E0` -0.54 and
+  `Emax - E0` 0.63 do not describe the curve drawn in Figure 2 or the plotted
+  data, whose zero-exposure points all lie below zero. The packaged model uses
+  the drawn curve: zero-exposure change -0.09 (0.09 with the sign restored),
+  plateau -0.63 (the printed 'Emax - E0' magnitude) and the printed N 1.73.
+  A refit of the sigmoid to the digitised Figure 2 data points (the red
+  symbols, pixel-weighted) gave -0.10, -0.63, EC50 about 25 and N about 2.2,
+  and against those data the drawn-curve parameters leave a residual sum of
+  squares 3.5-fold smaller than Table 4 read at face value (EC50 11.2), so
+  the drawn curve, not the face-value table, is the fit to the data.
+* **EC50 of the %T>MIC fit.** Not printed. It is the least-squares fit to
+  the digitised Figure 2 curve with the other three parameters fixed (22.5%);
+  it is not a published estimate.
+* **Table 4 targets.** No single curve of the printed shape reproduces the
+  three published targets (3.97, 17.08, 52.68%); see above. The packaged model
+  places them at about 8, 20 and 44%. The Abstract and Conclusions quote the
+  52.68% target.
+* **Emax and E0 naming.** As in other papers from this group, the paper's
+  `Emax` is the change at zero exposure and its `E0` the maximal effect. The
+  models map them onto the canonical `e0` and `emax` without changing any
+  value. Table 4 defines `Emax` as the change in the control sample; the
+  fitted zero-exposure value is the curve at %T>MIC = 0, which is what the
+  model carries.
+* **AUC0-12/MIC and Cmax/MIC models.** Their parameters are printed nowhere;
+  all four of each are digitised from Figure 2. The zero-exposure end of both
+  curves is hidden under the plotted points, so `e0` is the first visible
+  point of the trace (about -0.06). These fits were rejected by the paper
+  in favour of %T>MIC and are packaged for completeness.
+* **Exposure covariates.** The index is per 12 h dosing interval. The
+  AUC0-12 and Cmax are carried as absolute exposures divided by the model
+  `mic` (0.128 ug/mL), because the paper reports a single challenge-strain
+  MIC. `CMAX_CEFQUINOME` is a new member of the `CMAX_<DRUG>` family;
+  `AUC_CEFQ` and `FTMIC_CEFQ` were founded on 24 h intervals and are
+  documented per model here as 12 h values.
+* **Starting density.** The Results state the untreated controls stayed at
+  about 10^7 CFU/mL and Figure 1 shows about 7.1 log10 CFU/mL at the first
+  dose in every group; `log10_cfu0` is 7. The predicted change per interval
+  does not depend on it.
+* **MIC.** The Abstract calls 0.25 ug/mL the strain's MIC (the MIC90 of 210
+  isolates by agar dilution); the strain's MIC in tissue-cage fluid,
+  0.128 ug/mL, is the one that forms the indices (the Figure 2 x ranges match
+  Table 2 divided by 0.128). The Conclusions call 0.128 ug/mL the MIC90.
+* **Variability.** No between-animal variance or residual error was reported
+  (R^2 only), so the models have no random effects and `addSd` is fixed at 0.
+* **Errata.** No erratum or correction to Gu 2015 was found; the article has
+  no supplementary material beyond its figures (Europe PMC, checked
+  2026-12-24).

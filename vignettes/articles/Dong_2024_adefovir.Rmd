@@ -57,7 +57,7 @@ Every value is also traced by an in-file comment in
 | `fu = 1` (MM term on total concentration) | -- | Methods 'Basic population pharmacokinetic analysis' |
 | `ltlag` | log(0.122 h) | Table 3, ALAG |
 | `lvc` | log(235 L) | Table 3, V |
-| `lcl_nonren` | log(11.8 L/h) | Table 3, CLNR |
+| `lcl_nonrenal` | log(11.8 L/h) | Table 3, CLNR |
 | `lkm` | log(0.170 umol/L) | Table 3, Km = 170 nmol/L |
 | `lvmax` | log(2.40 umol/h) | Table 3, Vmax |
 | `vmax * (CRCL / 105)` | -- | Results 'Final model with demographic and physiological covariates' (TVVmax equation) |

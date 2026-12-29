@@ -44,6 +44,7 @@ Samant_2017_desipramine_pbpk <- function() {
   # and YellowMarrow are separate perfusion-limited tissues in the
   # deposited physiology, each with its own volume, flow and Kp.
   paper_specific_compartments <- c("reproductive_organs", "red_marrow", "yellow_marrow")
+  paper_specific_parameters <- c("wt")
 
   compartmentData <- list(
     arterial = list(analyte = "desipramine", units = "mg", specimen = "whole blood", verified = TRUE),
@@ -93,8 +94,8 @@ Samant_2017_desipramine_pbpk <- function() {
 
   ini({
     # ===== Drug-specific parameters =====
-    bp <- fixed(1.03); label("Blood-to-plasma concentration ratio used in simulation (unitless)") # Table 1 'B/P ratio 1.03'; Methods: reverted to 1.03 after the Kp values were computed; mdb Drugs.RatioBloodPlasma = 1.03
-    fup <- fixed(0.178); label("Fraction unbound in plasma, adjusted (fraction)") # Supplementary Table, 'Fup' column, adults = 17.8 (GastroPlus adjusted fup; Table 1 unadjusted fu = 0.19)
+    bpr <- fixed(1.03); label("Blood-to-plasma concentration ratio used in simulation (unitless)") # Table 1 'B/P ratio 1.03'; Methods: reverted to 1.03 after the Kp values were computed; mdb Drugs.RatioBloodPlasma = 1.03
+    fu <- fixed(0.178); label("Fraction unbound in plasma, adjusted (fraction)") # Supplementary Table, 'Fup' column, adults = 17.8 (GastroPlus adjusted fup; Table 1 unadjusted fu = 0.19)
     cl_kg <- fixed(508); label("Total plasma clearance per kg body weight (mL/h/kg)") # Supplementary Table, 34.5 years, Males, 'CL (mL/h/kg)' = 508
 
     # Tissue:plasma partition coefficients for the 12.5 mg IV male arm,
@@ -121,21 +122,21 @@ Samant_2017_desipramine_pbpk <- function() {
     wt <- fixed(83.4); label("Body weight (kg)") # pbk Properties Weight = 83.4; ipd 'Body Wt [kg] = 83.4'
     gfr <- fixed(1.94245796736); label("Glomerular filtration rate (mL/s)") # pbk GlomerularFiltrationRate = 1.94245796736
 
-    vol_arterial <- fixed(2133.86); label("Arterial blood volume (mL)") # pbk Arterial Supply Volume = 2133.86269039111
-    vol_venous <- fixed(4267.73); label("Venous blood volume (mL)") # pbk Venous Return Volume = 4267.72538078221
-    vol_lung <- fixed(1089.46); label("Lung volume (mL)") # pbk Lung Volume = 1089.45945945946
-    vol_adipose <- fixed(29799.5); label("Adipose volume (mL)") # pbk Adipose Volume = 29799.4910655919
-    vol_muscle <- fixed(20286.5); label("Muscle volume (mL)") # pbk Muscle Volume = 20286.4864864865
-    vol_liver <- fixed(1596.62); label("Liver volume (mL)") # pbk Liver Volume = 1596.62162162162
-    vol_spleen <- fixed(162.687); label("Spleen volume (mL)") # pbk Spleen Volume = 162.687279369819
-    vol_heart <- fixed(317.459); label("Heart volume (mL)") # pbk Heart Volume = 317.459182363375
-    vol_brain <- fixed(1650.49); label("Brain volume (mL)") # pbk Brain Volume = 1650.49220193621
-    vol_kidney <- fixed(271.923); label("Kidney volume (mL)") # pbk Kidney Volume = 271.922531422703
-    vol_skin <- fixed(1915.95); label("Skin volume (mL)") # pbk Skin Volume = 1915.94594594594
-    vol_reproductive_organs <- fixed(31.3584); label("Reproductive organ volume (mL)") # pbk ReproOrg Volume = 31.3584
-    vol_red_marrow <- fixed(1142.18); label("Red marrow volume (mL)") # pbk RedMarrow Volume = 1142.1810379776
-    vol_yellow_marrow <- fixed(3174.87); label("Yellow marrow volume (mL)") # pbk YellowMarrow Volume = 3174.86760664214
-    vol_other <- fixed(11903.4); label("Rest-of-body volume (mL)") # pbk RestOfBody Volume = 11903.3962983905
+    v_arterial_ml <- fixed(2133.86); label("Arterial blood volume (mL)") # pbk Arterial Supply Volume = 2133.86269039111
+    v_venous_ml <- fixed(4267.73); label("Venous blood volume (mL)") # pbk Venous Return Volume = 4267.72538078221
+    v_lung_ml <- fixed(1089.46); label("Lung volume (mL)") # pbk Lung Volume = 1089.45945945946
+    v_adipose_ml <- fixed(29799.5); label("Adipose volume (mL)") # pbk Adipose Volume = 29799.4910655919
+    v_muscle_ml <- fixed(20286.5); label("Muscle volume (mL)") # pbk Muscle Volume = 20286.4864864865
+    v_liver_ml <- fixed(1596.62); label("Liver volume (mL)") # pbk Liver Volume = 1596.62162162162
+    v_spleen_ml <- fixed(162.687); label("Spleen volume (mL)") # pbk Spleen Volume = 162.687279369819
+    v_heart_ml <- fixed(317.459); label("Heart volume (mL)") # pbk Heart Volume = 317.459182363375
+    v_brain_ml <- fixed(1650.49); label("Brain volume (mL)") # pbk Brain Volume = 1650.49220193621
+    v_kidney_ml <- fixed(271.923); label("Kidney volume (mL)") # pbk Kidney Volume = 271.922531422703
+    v_skin_ml <- fixed(1915.95); label("Skin volume (mL)") # pbk Skin Volume = 1915.94594594594
+    v_reproductive_organs_ml <- fixed(31.3584); label("Reproductive organ volume (mL)") # pbk ReproOrg Volume = 31.3584
+    v_red_marrow_ml <- fixed(1142.18); label("Red marrow volume (mL)") # pbk RedMarrow Volume = 1142.1810379776
+    v_yellow_marrow_ml <- fixed(3174.87); label("Yellow marrow volume (mL)") # pbk YellowMarrow Volume = 3174.86760664214
+    v_other_ml <- fixed(11903.4); label("Rest-of-body volume (mL)") # pbk RestOfBody Volume = 11903.3962983905
 
     perf_hepatic_artery <- fixed(8.21551); label("Hepatic arterial blood flow (mL/s)") # pbk Hepatic Artery TissuePerfusion = 8.21551243642963
     perf_gut <- fixed(13.7877); label("Gut (portal) blood flow (mL/s)") # pbk ACAT Gut TissuePerfusion = 13.787726274472
@@ -154,21 +155,21 @@ Samant_2017_desipramine_pbpk <- function() {
 
   model({
     # ===== Unit conversion: mL -> L, mL/s -> L/h =====
-    v_arterial <- vol_arterial / 1000
-    v_venous <- vol_venous / 1000
-    v_lung <- vol_lung / 1000
-    v_adipose <- vol_adipose / 1000
-    v_muscle <- vol_muscle / 1000
-    v_liver <- vol_liver / 1000
-    v_spleen <- vol_spleen / 1000
-    v_heart <- vol_heart / 1000
-    v_brain <- vol_brain / 1000
-    v_kidney <- vol_kidney / 1000
-    v_skin <- vol_skin / 1000
-    v_reproductive_organs <- vol_reproductive_organs / 1000
-    v_red_marrow <- vol_red_marrow / 1000
-    v_yellow_marrow <- vol_yellow_marrow / 1000
-    v_other <- vol_other / 1000
+    v_arterial <- v_arterial_ml / 1000
+    v_venous <- v_venous_ml / 1000
+    v_lung <- v_lung_ml / 1000
+    v_adipose <- v_adipose_ml / 1000
+    v_muscle <- v_muscle_ml / 1000
+    v_liver <- v_liver_ml / 1000
+    v_spleen <- v_spleen_ml / 1000
+    v_heart <- v_heart_ml / 1000
+    v_brain <- v_brain_ml / 1000
+    v_kidney <- v_kidney_ml / 1000
+    v_skin <- v_skin_ml / 1000
+    v_reproductive_organs <- v_reproductive_organs_ml / 1000
+    v_red_marrow <- v_red_marrow_ml / 1000
+    v_yellow_marrow <- v_yellow_marrow_ml / 1000
+    v_other <- v_other_ml / 1000
 
     q_hepatic_artery <- perf_hepatic_artery * 3.6
     q_gut <- perf_gut * 3.6
@@ -198,15 +199,15 @@ Samant_2017_desipramine_pbpk <- function() {
     # Renal: fu x GFR on the plasma leaving the kidney (Methods: 'renal
     # clearance was estimated as fu*GFR'). In blood-flow terms the
     # intrinsic renal clearance is fup * GFR / BP.
-    clint_renal <- fup * gfr * 3.6 / bp
-    cl_renal_plasma <- bp * q_kidney * clint_renal / (q_kidney + clint_renal)
+    clint_renal <- fu * gfr * 3.6 / bpr
+    cl_renal_plasma <- bpr * q_kidney * clint_renal / (q_kidney + clint_renal)
     # Hepatic: the total plasma clearance is taken from the paper's
     # Supplementary Table (cl_kg, mL/h/kg) and the renal share removed; the
     # remaining blood clearance is inverted through the well-stirred liver
     # model to the intrinsic clearance acting on liver venous blood. This
     # needs cl_hepatic_blood < q_liver.
     cl_total_plasma <- cl_kg / 1000 * wt
-    cl_hepatic_blood <- (cl_total_plasma - cl_renal_plasma) / bp
+    cl_hepatic_blood <- (cl_total_plasma - cl_renal_plasma) / bpr
     clint_hepatic <- q_liver * cl_hepatic_blood / (q_liver - cl_hepatic_blood)
 
     # ===== Concentrations (mg/L) =====
@@ -214,19 +215,19 @@ Samant_2017_desipramine_pbpk <- function() {
     c_venous <- venous / v_venous
     # Blood leaving a perfusion-limited tissue: c_tissue / Kp is the plasma
     # concentration, times BP for whole blood.
-    cb_lung <- lung / v_lung / kp_lung * bp
-    cb_adipose <- adipose / v_adipose / kp_adipose * bp
-    cb_muscle <- muscle / v_muscle / kp_muscle * bp
-    cb_liver <- liver / v_liver / kp_liver * bp
-    cb_spleen <- spleen / v_spleen / kp_spleen * bp
-    cb_heart <- heart / v_heart / kp_heart * bp
-    cb_brain <- brain / v_brain / kp_brain * bp
-    cb_kidney <- kidney / v_kidney / kp_kidney * bp
-    cb_skin <- skin / v_skin / kp_skin * bp
-    cb_reproductive_organs <- reproductive_organs / v_reproductive_organs / kp_reproductive_organs * bp
-    cb_red_marrow <- red_marrow / v_red_marrow / kp_red_marrow * bp
-    cb_yellow_marrow <- yellow_marrow / v_yellow_marrow / kp_yellow_marrow * bp
-    cb_other <- other / v_other / kp_other * bp
+    cb_lung <- lung / v_lung / kp_lung * bpr
+    cb_adipose <- adipose / v_adipose / kp_adipose * bpr
+    cb_muscle <- muscle / v_muscle / kp_muscle * bpr
+    cb_liver <- liver / v_liver / kp_liver * bpr
+    cb_spleen <- spleen / v_spleen / kp_spleen * bpr
+    cb_heart <- heart / v_heart / kp_heart * bpr
+    cb_brain <- brain / v_brain / kp_brain * bpr
+    cb_kidney <- kidney / v_kidney / kp_kidney * bpr
+    cb_skin <- skin / v_skin / kp_skin * bpr
+    cb_reproductive_organs <- reproductive_organs / v_reproductive_organs / kp_reproductive_organs * bpr
+    cb_red_marrow <- red_marrow / v_red_marrow / kp_red_marrow * bpr
+    cb_yellow_marrow <- yellow_marrow / v_yellow_marrow / kp_yellow_marrow * bpr
+    cb_other <- other / v_other / kp_other * bpr
 
     # ===== Mass balance (mg/h) =====
     d/dt(venous) <- q_adipose * cb_adipose + q_muscle * cb_muscle +
@@ -257,6 +258,6 @@ Samant_2017_desipramine_pbpk <- function() {
     # ===== Observation =====
     # Venous plasma concentration (GastroPlus 'Venous Return' plasma),
     # mg/L x 1000 = ng/mL.
-    Cc <- c_venous / bp * 1000
+    Cc <- c_venous / bpr * 1000
   })
 }

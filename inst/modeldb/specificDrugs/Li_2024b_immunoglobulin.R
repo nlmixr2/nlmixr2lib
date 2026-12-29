@@ -5,6 +5,7 @@ Li_2024b_immunoglobulin <- function() {
   units <- list(time = "day", dosing = "g", concentration = "g/L")
 
   paper_specific_compartments <- c("gs")
+  paper_specific_parameters <- c("bl_igg")
 
   covariateData <- list(
     LBM = list(

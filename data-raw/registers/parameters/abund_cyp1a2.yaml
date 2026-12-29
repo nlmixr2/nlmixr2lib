@@ -1,0 +1,18 @@
+names:
+- abund_cyp1a2
+- abund_cyp2c19
+- abund_cyp2c9
+- abund_cyp3a4
+type: paper-named-param
+role: Hepatic enzyme abundance, by enzyme.
+name_notes:
+  abund_cyp1a2: hepatic CYP1A2 enzyme abundance.
+  abund_cyp2c19: hepatic CYP2C19 enzyme abundance.
+  abund_cyp2c9: hepatic CYP2C9 enzyme abundance.
+  abund_cyp3a4: hepatic CYP3A4 enzyme abundance.
+example_models:
+- Sier_2017_estradiol_liverode_pbpk.R
+- Xu_2020_clopidogrel_pbpk.R
+- Schulz_2022_voriconazole_rcyp2c19.R
+gloss: canonical hepatic enzyme abundance, by enzyme
+section: Paper-named mechanistic parameters

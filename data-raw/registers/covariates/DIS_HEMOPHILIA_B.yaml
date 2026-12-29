@@ -1,0 +1,25 @@
+names:
+- DIS_HEMOPHILIA_B
+type: binary
+scope: general
+units: (binary)
+description: 1 = hemophilia B (congenital factor IX deficiency); 0 = hemophilia A
+  or no hemophilia. Time-fixed per subject.
+reference_category: 0 (hemophilia A in a hemophilia-only population; in a pooled population,
+  healthy volunteers also carry 0 and are distinguished by `DIS_HEALTHY`).
+source_aliases:
+- alias: HB
+  note: '`HB`, `hemophilia type` -- Nayak 2026 Table 5 (''Additional effect on CL
+    for HB participants'' = 0.118, linear form `CL * (1 + 0.118 * f_HB)` per Supplementary
+    eq 7.1; Table 5 footnote names the hemophilia A subgroup as the default population).
+    From a hemophilia-type column: `DIS_HEMOPHILIA_B = as.integer(type == "B")`.'
+  from: bullet
+example_models: Nayak_2026_marstacimab.R
+notes: Follows the `DIS_<disease>` pattern of `DIS_HEMOPHILIA_A_MILD`. It encodes
+  hemophilia type, not severity; a model that tests severity within hemophilia B registers
+  a `DIS_HEMOPHILIA_B_<stage>` sibling. A model whose reference category is hemophilia
+  B uses `1 - DIS_HEMOPHILIA_B` for a hemophilia-only population; in a population
+  that also contains healthy volunteers the hemophilia A indicator is `(1 - DIS_HEMOPHILIA_B)
+  * (1 - DIS_HEALTHY)`.
+gloss: canonical for hemophilia B (factor IX deficiency) indicator
+section: Coagulation / hemostasis biomarkers

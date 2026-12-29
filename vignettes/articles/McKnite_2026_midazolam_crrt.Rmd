@@ -105,12 +105,12 @@ here for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `qfil = qpbp + qrep + qpfr` | n/a | Appendix S1 Equation 1 |
+| `qfil = q_pre_blood_pump + qrep + qpfr` | n/a | Appendix S1 Equation 1 |
 | `qeff = qdia + qfil` | n/a | Appendix S1 Equation 2 |
 | (`Q_PR`, total fluid removal) | not carried | Appendix S1 Equation 3; a reporting quantity that enters no mass transfer |
-| `qret = qbfr - qrep - qpfr` | n/a | Appendix S1 Equation 4 |
-| `hctin = hct * qbfr / (qbfr + qpbp)` | n/a | Appendix S1 Equation 5 |
-| `hctout = hct * qbfr / qret` | n/a | Appendix S1 Equation 6 |
+| `qret = q_blood_circuit - qrep - qpfr` | n/a | Appendix S1 Equation 4 |
+| `hctin = hct * q_blood_circuit / (q_blood_circuit + q_pre_blood_pump)` | n/a | Appendix S1 Equation 5 |
+| `hctout = hct * q_blood_circuit / qret` | n/a | Appendix S1 Equation 6 |
 | `hctfil = (hctin + hctout) / 2` | n/a | Not printed; the filter plasma / red-cell volume split stored in the deposited MoBi project |
 | red-cell delivery / return flux | n/a | Appendix S1 Equation 7 (`Q_BFR * HCT * C_rbc`); the return leg's `Q_RET * HCT_OUT` form is from the deposited project, which is what Equations 4 and 6 exist to supply |
 | plasma delivery / return flux | n/a | Appendix S1 Equation 8 (`Q_BFR * (1 - HCT) * C_pls`) |
@@ -118,21 +118,21 @@ here for review.
 | `jconv = fu * qfil * C_pls` | n/a | Appendix S1 Equation 10 |
 | `jeff = C_dia * qeff` | n/a | Appendix S1 Equation 11 |
 | saturable circuit loss `vmaxcrrt * C / (C + kmcrrt)` | n/a | Appendix S1 closing paragraph ("the elimination rate constant included drug adsorption, clearance by the dialysis filter and, if present, drug degradation"); rate law from the deposited project's `MidazolamDegradation` reaction |
-| plasma / red-cell exchange `PS * (C_pls - C_rbc / krbc)` | n/a | Not printed; the deposited project's `PassiveDiffusionPl2RBC` transport |
-| `qbfr` | 4.8 L/h | Methods 2.5, "blood flow rate, 80 mL/min" |
+| plasma / red-cell exchange `PS * (C_pls - C_rbc / kp_rbc)` | n/a | Not printed; the deposited project's `PassiveDiffusionPl2RBC` transport |
+| `q_blood_circuit` | 4.8 L/h | Methods 2.5, "blood flow rate, 80 mL/min" |
 | `qdia` | 0.4 L/h | Methods 2.5, "dialysate flow rate, 400 mL/min" -- unit typo, see Errata |
-| `qpbp` | 0.3 L/h | Methods 2.5, "pre-blood pump, 300 mL/h" |
+| `q_pre_blood_pump` | 0.3 L/h | Methods 2.5, "pre-blood pump, 300 mL/h" |
 | `qrep` | 0.1 L/h | Methods 2.5, "replacement fluids, 100 mL/h" |
 | `qpfr` | 0 L/h | Methods 2.5, "patient fluid removal, 0 mL/h" |
 | `hct` | 0.30 | Methods 2.5, mean of three ex vivo replicates |
-| `vreservoir` | 0.600 L | Methods 2.5, "a reservoir volume of 600 mL" |
-| `vfilter` | 0.165 L | Methods 2.5, "filter volume 165 mL"; equals the HF1000 circuit blood volume in Table S3 |
-| `vdialysate` | 0.0591 L | Methods 2.5, "dialysate volume 59.1 mL" |
+| `v_reservoir` | 0.600 L | Methods 2.5, "a reservoir volume of 600 mL" |
+| `v_filter` | 0.165 L | Methods 2.5, "filter volume 165 mL"; equals the HF1000 circuit blood volume in Table S3 |
+| `v_dialysate` | 0.0591 L | Methods 2.5, "dialysate volume 59.1 mL" |
 | `safilter` | 120 dm^2 | Methods 2.5, "surface area 1.2 m2"; Table S3 lists 1.1 m2, see Errata |
 | `thfilter` | 5e-4 dm | Methods 2.5, "membrane thickness 50 um"; Table S3 lists 50 um for every filter |
 | `dfilter` | 0.594 dm^2/h | **Not printed.** Deposited MoBi project, HF1000 `MembraneDiffusionCoefficient` = 0.0099 dm^2/min |
 | `fu` | 0.02 | Table 1, optimized fraction unbound 2.0% |
-| `krbc` | 0.2492 | **Not printed.** Evaluated from the deposited project's own `K_rbc` formula; see Errata |
+| `kp_rbc` | 0.2492 | **Not printed.** Evaluated from the deposited project's own `K_rbc` formula; see Errata |
 | `permrbc` | 0.3004 dm/h | **Not printed.** Evaluated from the deposited project's own `P` formula; see Errata |
 | `satovrbc` | 1.002e6 1/dm | **Not printed.** Deposited project, `Surface/Volume ratio (blood cells)` 167000 1/cm times the OSP accessibility factor 0.6 |
 | `vmaxcrrt` | 0.047888 mg/h | Results 3.3, "V max of 0.002 L/min"; unrounded 0.00245 from the deposited project, converted with MW 325.77 g/mol (Table 1) |
@@ -185,16 +185,16 @@ arms <- arms |>
     vdia_ml = ifelse(arm == "Ex vivo", 59.1, NA_real_),
     id = seq_len(dplyr::n()),
     # Flows to L/h. Blood flow is printed in mL/min, everything else in mL/h.
-    qbfr = bfr_mlmin * 0.06,
+    q_blood_circuit = bfr_mlmin * 0.06,
     qdia = qdia_mlh / 1000,
-    qpbp = qpbp_mlh / 1000,
+    q_pre_blood_pump = qpbp_mlh / 1000,
     qrep = qrep_mlh / 1000,
     qpfr = qpfr_mlh / 1000,
     # Filter geometry. The membrane surface area is printed in m^2 and the
     # model wants dm^2; the blood-side volume is the Table S3 circuit blood
     # volume, matching what Methods 2.5 used for the HF1000.
     safilter = sa_m2 * 100,
-    vfilter = circuit_ml / 1000,
+    v_filter = circuit_ml / 1000,
     # ASSUMPTION for the five clinical arms. Table S3 does not tabulate a
     # dialysate-side volume for any filter; Methods 2.5 gives it only for the
     # HF1000 (59.1 mL, "equivalent to HF1000 filter prime volume"). Scaled here
@@ -202,17 +202,17 @@ arms <- arms |>
     # below shows the model output is insensitive to this choice, because the
     # membrane permeability-surface product is five orders of magnitude larger
     # than the effluent flow.
-    vdialysate = dplyr::coalesce(vdia_ml, 59.1 * sa_m2 / 1.2) / 1000
+    v_dialysate = dplyr::coalesce(vdia_ml, 59.1 * sa_m2 / 1.2) / 1000
   )
 
 knitr::kable(
   arms |>
-    dplyr::select(arm, filter, qbfr, qdia, qpbp, qrep, qpfr, safilter, vfilter, vdialysate) |>
+    dplyr::select(arm, filter, q_blood_circuit, qdia, q_pre_blood_pump, qrep, qpfr, safilter, v_filter, v_dialysate) |>
     dplyr::rename(
       "Arm" = arm, "Filter" = filter,
-      "Q_BFR (L/h)" = qbfr, "Q_DIA (L/h)" = qdia, "Q_PBP (L/h)" = qpbp,
+      "Q_BFR (L/h)" = q_blood_circuit, "Q_DIA (L/h)" = qdia, "Q_PBP (L/h)" = q_pre_blood_pump,
       "Q_REP (L/h)" = qrep, "Q_PFR (L/h)" = qpfr,
-      "SA (dm2)" = safilter, "V filter (L)" = vfilter, "V dialysate (L)" = vdialysate
+      "SA (dm2)" = safilter, "V filter (L)" = v_filter, "V dialysate (L)" = v_dialysate
     ),
   digits = 4,
   caption = "Circuit configurations. Ex vivo arm from Methods 2.5; the five clinical arms from Table S4 with filter geometry from Table S3."
@@ -269,10 +269,10 @@ solve_arms <- function(dose, id_offset = 0L, extra = NULL, arm_tbl = arms) {
   out <- vector("list", nrow(arm_tbl))
   for (i in seq_len(nrow(arm_tbl))) {
     p <- c(
-      qbfr = arm_tbl$qbfr[i], qdia = arm_tbl$qdia[i], qpbp = arm_tbl$qpbp[i],
+      q_blood_circuit = arm_tbl$q_blood_circuit[i], qdia = arm_tbl$qdia[i], q_pre_blood_pump = arm_tbl$q_pre_blood_pump[i],
       qrep = arm_tbl$qrep[i], qpfr = arm_tbl$qpfr[i],
-      safilter = arm_tbl$safilter[i], vfilter = arm_tbl$vfilter[i],
-      vdialysate = arm_tbl$vdialysate[i]
+      safilter = arm_tbl$safilter[i], v_filter = arm_tbl$v_filter[i],
+      v_dialysate = arm_tbl$v_dialysate[i]
     )
     if (!is.null(extra)) p[names(extra)] <- extra
     id_i <- id_offset + i
@@ -314,11 +314,11 @@ than to a cohort spread.
 ```{r gate-flows}
 flows <- arms |>
   dplyr::mutate(
-    qfil = qpbp + qrep + qpfr,                 # Eq 1
+    qfil = q_pre_blood_pump + qrep + qpfr,                 # Eq 1
     qeff = qdia + qfil,                        # Eq 2
-    qret = qbfr - qrep - qpfr,                 # Eq 4
-    hctin = hct0 * qbfr / (qbfr + qpbp),       # Eq 5
-    hctout = hct0 * qbfr / qret                # Eq 6
+    qret = q_blood_circuit - qrep - qpfr,                 # Eq 4
+    hctin = hct0 * q_blood_circuit / (q_blood_circuit + q_pre_blood_pump),       # Eq 5
+    hctout = hct0 * q_blood_circuit / qret                # Eq 6
   )
 
 # Every derived flow must be strictly positive: a prescription whose
@@ -385,15 +385,15 @@ the assumed per-filter dialysate volumes above cannot matter.
 
 ```{r gate-dialysate}
 xv <- arms[arms$arm == "Ex vivo", ]
-hctfil_xv <- 0.5 * (hct0 * xv$qbfr / (xv$qbfr + xv$qpbp) +
-                      hct0 * xv$qbfr / (xv$qbfr - xv$qrep - xv$qpfr))
+hctfil_xv <- 0.5 * (hct0 * xv$q_blood_circuit / (xv$q_blood_circuit + xv$q_pre_blood_pump) +
+                      hct0 * xv$q_blood_circuit / (xv$q_blood_circuit - xv$qrep - xv$qpfr))
 
 dia <- sim_exvivo |>
   dplyr::filter(arm == "Ex vivo", time > 0.1) |>
   dplyr::mutate(
-    c_dia = circuit_dialysate / xv$vdialysate,
+    c_dia = circuit_dialysate / xv$v_dialysate,
     c_fil_pls_unbound = 0.02 * circuit_plasma /
-      (xv$vfilter * (1 - hctfil_xv))
+      (xv$v_filter * (1 - hctfil_xv))
   )
 # Realised worst deviation 2.9e-6 across the whole 24 h window: the quasi-
 # equilibrium is essentially exact, as predicted by
@@ -404,13 +404,13 @@ stopifnot(max(abs(dia$c_dia / dia$c_fil_pls_unbound - 1)) < 1e-3)
 
 # Because the dialysate sits at that equilibrium, its volume enters the model
 # in exactly one way: as an extra distribution volume of size
-# `vdialysate * fu`. Nothing else about the circuit depends on it. At the
+# `v_dialysate * fu`. Nothing else about the circuit depends on it. At the
 # sourced value that volume is a fifth of a percent of the system total, so the
 # per-filter scaling assumed for the clinical arms cannot matter; the
 # clearance-level sensitivity is quantified after the PKNCA section.
-v_dia_eq <- xv$vdialysate * 0.02
+v_dia_eq <- xv$v_dialysate * 0.02
 v_system <- 0.600 * (1 - hct0) + 0.600 * hct0 * krbc0 +
-  xv$vfilter * (1 - hctfil_xv) + xv$vfilter * hctfil_xv * krbc0 + v_dia_eq
+  xv$v_filter * (1 - hctfil_xv) + xv$v_filter * hctfil_xv * krbc0 + v_dia_eq
 cat(sprintf("dialysate plasma-equivalent volume %.5g L of %.5g L total (%.3g%%)\n",
             v_dia_eq, v_system, 100 * v_dia_eq / v_system))
 stopifnot(v_dia_eq / v_system < 0.005)
@@ -479,11 +479,11 @@ knitr::kable(
 
 ## The circuit clearance matches a closed form derived from Equations 7-11
 
-Let `A = qbfr * (1 - hct) + qbfr * hct * krbc` be the delivery of drug to the
+Let `A = q_blood_circuit * (1 - hct) + q_blood_circuit * hct * kp_rbc` be the delivery of drug to the
 circuit per unit reservoir plasma concentration, and
-`B = qret * (1 - hctout) + qbfr * hct * krbc` the corresponding return. In the
+`B = qret * (1 - hctout) + q_blood_circuit * hct * kp_rbc` the corresponding return. In the
 deep-linear limit of the Michaelis-Menten sink the removal capacity of the
-circuit is `R = fu * qeff + (vmaxcrrt / kmcrrt) * (1 + krbc)`: the flow-limited
+circuit is `R = fu * qeff + (vmaxcrrt / kmcrrt) * (1 + kp_rbc)`: the flow-limited
 filter clearance plus the first-order adsorption clearance acting on the filter
 plasma and red-cell phases. Balancing delivery against return plus removal
 gives the system clearance
@@ -499,8 +499,8 @@ which involves no fitted quantity beyond the two Michaelis-Menten constants and
 closed_form <- flows |>
   dplyr::mutate(
     kads = 0.047888 / 0.358347,                      # vmaxcrrt / kmcrrt
-    A = qbfr * (1 - hct0) + qbfr * hct0 * krbc0,
-    B = qret * (1 - hctout) + qbfr * hct0 * krbc0,
+    A = q_blood_circuit * (1 - hct0) + q_blood_circuit * hct0 * krbc0,
+    B = qret * (1 - hctout) + q_blood_circuit * hct0 * krbc0,
     R = 0.02 * qeff + kads * (1 + krbc0),
     cl_closed = A * R / (B + R)
   ) |>
@@ -514,7 +514,7 @@ cmp_cl <- closed_form |>
 # Realised worst deviation 0.4% (24 h window, 0-2 h at 0.02 h resolution). The
 # residual is the finite membrane and plasma / red-cell exchange rates, which
 # the closed form takes to infinity, plus the AUCinf extrapolation. A
-# mis-signed flux, a swapped hematocrit or a dropped (1 + krbc) factor moves
+# mis-signed flux, a swapped hematocrit or a dropped (1 + kp_rbc) factor moves
 # this by tens of percent.
 stopifnot(max(abs(cmp_cl$pct_diff)) < 3)
 
@@ -535,7 +535,7 @@ unmoved.
 
 ```{r gate-vdia-sensitivity}
 arms_vdia10 <- arms
-arms_vdia10$vdialysate <- arms$vdialysate * 10
+arms_vdia10$v_dialysate <- arms$v_dialysate * 10
 nca_vdia10 <- run_nca(
   solve_arms(dose_tracer, id_offset = 300L, arm_tbl = arms_vdia10),
   dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
@@ -563,7 +563,7 @@ studies demonstrated that midazolam primarily absorbed to CRRT circuit
 components but was minimally cleared through the hemofilter. This was due to
 the high lipophilicity and albumin binding properties of midazolam."* The
 module makes that quantitative without any simulation. In the linear regime the
-adsorption clearance is `(vmaxcrrt / kmcrrt) * (1 + krbc)` and the flow-limited
+adsorption clearance is `(vmaxcrrt / kmcrrt) * (1 + kp_rbc)` and the flow-limited
 filter clearance is `fu * qeff`.
 
 ```{r gate-adsorption-dominates}
@@ -783,7 +783,7 @@ from the base unit rather than from what the project displays.
   `MembraneDiffusionCoefficient`, stored as 0.0099 in the dm^2/min base unit.
   Methods 2.5 says the coefficient was optimized alongside the elimination rate
   constant but never reports it.
-- **`krbc = 0.2492`**, the red-cell to plasma concentration ratio. PK-Sim
+- **`kp_rbc = 0.2492`**, the red-cell to plasma concentration ratio. PK-Sim
   computes this internally rather than exposing it as an input, so it was
   evaluated from the project's own stored formula
   `K_rbc = (f_water_rbc + f_lipids_rbc * 10^LogMA + f_proteins_rbc * KProt) * fu`
@@ -792,7 +792,7 @@ from the base unit rather than from what the project displays.
   `f_water_rbc = 0.625`, `f_lipids_rbc = 0.005`, `f_proteins_rbc = 0.325` and
   `fu = 0.02`, every one of which is stored in the project. The derivation
   checks out independently: the implied blood-to-plasma ratio
-  `krbc * hct + 1 - hct` is 0.775 at hematocrit 0.30, which is the accepted
+  `kp_rbc * hct + 1 - hct` is 0.775 at hematocrit 0.30, which is the accepted
   value for midazolam. No literature blood-to-plasma ratio was substituted.
 - **`permrbc = 0.3004 dm/h`**, the plasma to red-cell membrane permeability,
   from the project's stored formula
@@ -806,7 +806,7 @@ from the base unit rather than from what the project displays.
 The last three enter only the plasma / red-cell exchange, whose
 permeability-surface product comes out two to three orders of magnitude larger
 than the blood flow. The two phases therefore remain at equilibrium throughout
-(verified above to within 0.1%), so the model's behaviour depends on `krbc` but
+(verified above to within 0.1%), so the model's behaviour depends on `kp_rbc` but
 is insensitive to `permrbc` and `satovrbc`. They are carried explicitly rather
 than replaced by an instantaneous-equilibrium assumption so that the assumption
 stays visible and testable.

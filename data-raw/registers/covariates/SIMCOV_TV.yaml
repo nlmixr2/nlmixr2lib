@@ -1,0 +1,34 @@
+names:
+- SIMCOV_TV
+type: continuous
+scope: general
+units: (unitless)
+description: 'A semantically-empty per-subject covariate used in a simulation or methodology
+  study to demonstrate estimation of a **time-varying** covariate effect. Carries
+  no clinical interpretation; in the founding example it is a standard-normal draw
+  (mean 0, SD 1) that enters the log hazard multiplied by an explicit function of
+  time. Units: z-score; standard normal, mean 0, SD 1 in the founding example -- record
+  the actual generating distribution per model via `covariateData[["SIMCOV_TV"]]$units`.'
+source_aliases:
+- alias: DSSTB1
+  note: '`DSSTB1` -- the `$INPUT` column name in the Kim 2026 deposited NONMEM control
+    streams, glossed there as "DSST baseline 1h".'
+  from: bullet
+example_models:
+- Kim_2026_zolpidem_dsst.R
+- Kim_2026_zolpidem_crt.R
+- Kim_2026_zolpidem_vas.R
+- Kim_2026_zolpidem.R
+- Lin_2026_sc1cmt_coxTte.R
+notes: 'Reference: continuous, and centred at 0 by construction when the generating
+  distribution is standard normal. Member of the `_BL` per-subject-baseline suffix
+  family, registered alongside `CRT_BL` and `VAS_SEDATION_BL` from the same founding
+  paper. Deliberately NOT named `SCORE_DSST_BL`: the `SCORE_` prefix belongs to the
+  composite clinical rating instruments (`SCORE_ADAS_COG`, `SCORE_MMSE`) that are
+  reported as an instrument total without a pre-dose/post-dose baseline distinction,
+  whereas the `_BL` family is specifically the pre-dose readout entering a PD parameter.
+  Register a separate `SCORE_DSST` canonical if a future model needs a time-varying
+  (non-baseline) DSST column. Ratified canonically on 2026-09-01 alongside the Kim
+  2026 zolpidem extraction.'
+gloss: canonical for a meaning-free simulation covariate with a time-varying effect
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

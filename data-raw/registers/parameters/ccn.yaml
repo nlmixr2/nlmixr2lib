@@ -1,0 +1,12 @@
+names:
+- ccn
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ccn: carrying capacity of one functional T cell for naive B-cell activation.
+example_models:
+- Chen_2014_immunogenicity_qsp.R
+- Dasti_2025_bnt162b2_over60_qsp.R
+gloss: canonical carrying capacity of one functional T cell for naive B-cell activation,
+  Chen 2014 and Dasti 2025 models
+section: Parameters shared within one model lineage

@@ -56,6 +56,8 @@ Ravva_2010_varenicline_car_w4_7_study2 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("base_logit")
+
   population <- list(
     species = "human",
     n_subjects = 609L,

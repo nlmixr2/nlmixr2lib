@@ -1,0 +1,11 @@
+names:
+- desacetylrbn
+role: 25-O-desacetyl rifabutin, primary active metabolite of rifabutin formed by arylacetamide
+  deacetylase.
+source_aliases:
+- alias: desrbn
+  note: '`desrbn` -- prior canonical name (pre-2026-06-19 readability standardization).'
+  from: bullet
+example_models: Hennig_2015_rifabutin.R
+gloss: canonical 25-O-desacetyl rifabutin suffix
+section: Metabolite / sibling-drug / payload suffixes

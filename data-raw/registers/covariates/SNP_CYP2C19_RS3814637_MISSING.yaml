@@ -1,0 +1,26 @@
+names:
+- SNP_CYP2C19_RS3814637_MISSING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for a subject whose CYP2C19 rs3814637 genotype was not
+  measured / not available. 1 = genotype missing; 0 = genotype known (in which case
+  `SNP_CYP2C19_RS3814637_VAR_COUNT` carries the 0/1/2 variant-allele count). Companion
+  to `SNP_CYP2C19_RS3814637_VAR_COUNT` so popPK models that estimate a separate typical-value
+  covariate effect for the missing-genotype subgroup (rather than imputing it as wild-type)
+  can do so faithfully.
+reference_category: 0 (genotype known). When `SNP_CYP2C19_RS3814637_MISSING == 1`
+  the `SNP_CYP2C19_RS3814637_VAR_COUNT` column should be 0 so the genotype-indicator
+  products correctly evaluate to zero for the missing-genotype subject.
+source_aliases:
+- alias: Missing
+  note: '`Missing` (Lane 2011 Table 3 `q_CYP2C19 Missing` row -- the paper treats
+    unknown CYP2C19 rs3814637 genotype as a distinct categorical level with its own
+    multiplicative CL effect; 61 of 309 R-warfarin subjects were missing CYP2C19 genotype
+    per Lane 2011 Table 1).'
+  from: bullet
+example_models: Lane_2011_warfarin_r.R
+notes: Follows the same missing-data-indicator pattern as `CYP2C9_MISSING`, `ADA_MISSING`,
+  and `HEPIMP_MOD_OR_MISSING`.
+gloss: canonical for CYP2C19 rs3814637 genotype-missing indicator
+section: Pharmacogenomic SNPs

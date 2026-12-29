@@ -1,0 +1,36 @@
+names:
+- fdepot_dosespan
+- fdepot_dosehill
+type: paper-named-param
+role: 'With [[lfdepot_dose50]], the parameters of a bioavailability that falls from
+  1 as the dose rises above a reference dose, `f(depot) <- 1 - fdepot_dosespan * doseAbove^fdepot_dosehill
+  / (doseAbove^fdepot_dosehill + fdepot_dose50^fdepot_dosehill)` with `doseAbove <-
+  max(DOSE_<DRUG>_<UNITS> - <reference dose>, 0)`. `fdepot_dosespan` is the maximal
+  reduction (unitless, between 0 and 1), `fdepot_dose50` the dose excess giving half
+  of it (dose units) and `fdepot_dosehill` the steepness (1 gives the hyperbolic form).
+  Founding use: Ernest 2023 supplement Eq. S12 for pyrazinamide and pretomanid in
+  mice. The same names serve a bioavailability that RISES with dose from a zero-dose
+  value `fdepot`, `f(depot) <- fdepot + fdepot_dosespan * DOSE_<DRUG>_<UNITS> / (fdepot_dose50
+  + DOSE_<DRUG>_<UNITS>)`, where `fdepot_dosespan` is then the maximal increase and
+  is not bounded by 1 (Shearer 2024).'
+source_aliases:
+- alias: FDIF
+  note: '`FDIF`, `FD50`, `gamma` -- Ernest 2023 supplement Eq. S12 and Table 1 (`Fdif`,
+    `FD50`, `gamma`).'
+  from: bullet
+- alias: Fmax
+  note: '`Fmax`, `D50` -- Shearer 2024 Supplementary Table S2 (''Fmax 2 fixed'', ''D50,
+    mg 150 fixed'').'
+  from: bullet
+example_models:
+- Shearer_2024_nirogacestat.R
+- Ernest_2023_pyrazinamide_mouse.R
+- Ernest_2023_pretomanid_mouse.R
+notes: 'Ratified by the maintainers 2026-12-10. `span` follows [[cl_dosespan]]: it
+  is a difference between two bioavailabilities (1 and the high-dose asymptote), not
+  a bioavailability. Deliberately not `fdepot_dosemax`, which is already the numerator
+  constant of the Lanke form above and carries dose units. The reference dose is the
+  truncation of the dose excess and is written as a literal in `model()`, as the dose-dependent
+  clearance family does, not carried as a parameter.'
+gloss: canonical span and steepness of a saturable dose-dependent bioavailability
+section: Neural-ODE (NODE) network parameters

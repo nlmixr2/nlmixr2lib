@@ -1,0 +1,31 @@
+names:
+- lflnode
+type: log-transformed-pk
+role: Fraction of a subcutaneously absorbed dose that is routed through the `lnode`
+  lymph-node compartment rather than entering `central` directly through the blood
+  capillaries of the SC tissue (unitless, bounded in (0, 1)). The complementary fraction
+  `1 - flnode` reaches plasma directly, so a single absorption rate constant `ka`
+  empties the `depot` and the two destinations split its flux. The bare counterpart
+  inside `model()` is `flnode`.
+source_aliases:
+- alias: Frc
+  note: '`Frc` -- Wu 2012 Table II and Eqs. (3), (5); Fig. 1 legend ("The fraction
+    absorbed by the lymphatic compartment is given by Frc, and the fraction taken
+    up by the blood capillaries is 1-Frc").'
+  from: bullet
+example_models: Wu_2012_bevacizumab_mouse.R
+notes: 'Ratified by the maintainers 2026-09-02 (PMC3326166). Named by DESTINATION
+  COMPARTMENT, exactly as `fdepot` names the fraction routed to `depot`, so the name
+  inherits the `lnode` token and stays synchronised with `lv_lnode` and `lk_lnode_central`.
+  Deliberately **not** any `flymph` / `f_lymph` spelling: `f_lymph` is already in
+  use in `Lindauer_2017_pembrolizumab.R` and `Michelet_2025_BI754111_mpbpk.R` for
+  a **different** quantity -- lymph flow as a fraction of plasma flow -- and the two
+  would be indistinguishable to a reader. Also deliberately not `lffo`, which is the
+  fraction routed to the FAST site of a parallel two-site absorption model; the lymphatic
+  route is the slow one (into the node at `ka`, out of it at the much smaller `k_lnode_central`),
+  so `lffo` would assert the opposite of the mechanism. Held on the log scale to match
+  the sibling fraction canonicals `lfdepot` / `lffo`; use the `logitflnode` spelling
+  instead if a future source estimates the fraction on the logit scale or carries
+  IIV on it, per the reasoning in the `logitfdepot` entry.'
+gloss: canonical log-transformed lymphatic-absorption fraction
+section: Bare structural PK parameters

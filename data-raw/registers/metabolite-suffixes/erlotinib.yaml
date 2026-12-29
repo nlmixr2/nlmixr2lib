@@ -1,0 +1,19 @@
+names:
+- erlotinib
+role: Erlotinib drug-name suffix for multi-drug combination models in which no single
+  agent is the parent, covering its PK cascade (`central_erlotinib`, `peripheral1_erlotinib`,
+  `depot_erlotinib`), its cumulative-exposure accumulator `auc_central_erlotinib`
+  and the associated parameters (`lcl_erlotinib`, `lvc_erlotinib`, `Cc_erlotinib`,
+  drug-effect weight `lw_erlotinib`, resistance rate `lres_erlotinib`).
+source_aliases:
+- alias: erl
+  note: '`erl` (deposited Mlxtran code: `cc_erl`, `cl_erl`, `v1_erl`, `ka_erl`, `F_erl`,
+    `w_erl`, `L_erl`).'
+  from: bullet
+example_models: Schneider_2025_bevacizumab_nsclc_tgi.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in
+  oncology combination models. A standalone model of this drug keeps the bare canonical
+  names.
+gloss: canonical erlotinib sibling-drug suffix
+section: K-PD virtual drug compartments

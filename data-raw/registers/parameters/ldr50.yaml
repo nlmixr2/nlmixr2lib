@@ -1,0 +1,32 @@
+names:
+- ldr50
+- dr50
+type: paper-named-param
+role: The value of the *excess* receptor-activation fraction above baseline, `FRAC
+  - FRAC_0`, that elicits a half-maximal reduction in the receptor synthesis rate.
+  Unitless (the driver is a fraction, so `dr50` lies in the same 0-0.5 range), strictly
+  positive, so the log-transformed `ldr50` carries the `ini()` typical value and any
+  exponential IIV. The term is INHIBITORY with an implicit maximum of 1 and is written
+  `DRR = dr50^hill_dr / (dr50^hill_dr + max(0, frac - frac0)^hill_dr)`, multiplying
+  the receptor synthesis rate `kin_rt`; the `max(0, ...)` reproduces the source guard
+  that holds `DRR = 1` whenever occupancy has not risen above baseline.
+source_aliases:
+- alias: DR50
+  note: '`DR50` -- Snelder 2019 Equation 1 and Table 3; Romero 2012 triptorelin, the
+    model Snelder 2019 adapts.'
+  from: bullet
+example_models: Snelder_2019_leuprorelin.R
+notes: 'Ratified 2026-09-02 alongside the Snelder 2019 leuprorelin extraction (PMC6533438;
+  ratified by the maintainers). Deliberately NOT folded into the registered `ki50`:
+  `ki50`''s documented form is *stimulatory*, `rate = rmax * I^hill/(ki50^hill + I^hill)`,
+  so reusing it would silently re-label an Imax-type term as an Emax-type one, and
+  its axis is a biomarker readout rather than a receptor-occupancy fraction. Distinct
+  from `lec50` for the same reason -- the driver here is not a concentration. The
+  concept recurs across the GnRH-agonist downregulation family (Romero 2012 triptorelin,
+  Gries 1999 hCG), so a future extraction of either should reuse this name. The Snelder
+  2019 Discussion warns that `dr50` (with `kd` and `hill_dr`) is conditional on the
+  assumption `agonist_kd_ratio = 1` and "should not be used outside the context of
+  the model".'
+gloss: canonical half-maximal receptor-activation-fraction difference for agonist-induced
+  receptor downregulation
+section: Paper-named mechanistic parameters

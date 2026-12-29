@@ -1,0 +1,37 @@
+names:
+- CONMED_NVP
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving nevirapine (NVP) -- typically as the non-nucleoside
+  reverse-transcriptase inhibitor (NNRTI) third agent in an HIV combination ART regimen
+  -- coadministered with the modelled antiretroviral; 0 = subject is not on nevirapine.
+  Nevirapine is a CYP3A inducer; the indicator is used to flag PXR-mediated induction
+  of metabolic clearance for coadministered CYP3A-cleared antiretrovirals (e.g., the
+  protease inhibitor lopinavir).
+reference_category: 0 (no nevirapine; paper-defined ART backbone excluding NVP).
+source_aliases:
+- alias: 'N'
+  note: '`N` -- in-equation indicator used by Jullien 2006 (final covariate submodel:
+    `CL/F =... * 1.34^N` with N = 1 if nevirapine combined with lopinavir).'
+  from: bullet
+- alias: NVP
+  note: '`NVP` -- standard 3-letter HIV abbreviation in NONMEM control streams from
+    pediatric-ART cohorts; same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Jullien_2006_lopinavir.R
+- Hoglund_2015_lumefantrine.R
+- Hoglund_2015_artemether.R
+- Svensson_2014_bedaquiline_nvp.R
+- Kay_2022_lumefantrine.R
+- Kay_2020_lumefantrine.R
+- Maganda_2015_lumefantrine.R
+notes: 'Scope promoted from specific to general on 2026-06-27 alongside the Svensson
+  2014 bedaquiline-NVP extraction (the fourth model ratifying the canonical: Jullien
+  2006, Hoglund 2015 lumefantrine, Hoglund 2015 artemether, Svensson 2014). Sister
+  indicator to the registered `CONMED_EFV` (efavirenz) entry, applying to the second
+  commonly co-administered NNRTI. Future ART popPK models that test an NVP-vs-comparator
+  contrast should extend the example list when the comparator matches.'
+gloss: canonical for concomitant nevirapine indicator
+section: Concomitant / prior medication

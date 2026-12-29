@@ -1,0 +1,19 @@
+names:
+- lrbase_ttp
+type: paper-named-param
+role: Log-transformed typical value of the mycobacterial time to positivity (`ttp`
+  output, in the model's TTP units) at the start of treatment, the per-output `lrbase`
+  of a longitudinal TTP model. Inside `model()` the bare name is `rbase_ttp`.
+source_aliases:
+- alias: BASE
+  note: '`BASE` / `Baseline` -- Solans 2023 Supplementary ''Model Equations'' and
+    Table 2 (''TTP at asymptotic baseline (pre-study)'').'
+  from: bullet
+example_models: Solans_2023_TB_ttp.R
+notes: Ratified 2026-12-10 under the `lrbase` alias rule (`BASE` translates to `lrbase`),
+  suffixed with the registered `ttp` output. Registered by name so that a stratum
+  suffix parses (`lrbase_ttp_risk_low` = `lrbase_ttp` + `risk_low`). A model whose
+  TTP intercept is the parameter of an exponential approach (`la_exp` in `You_2026_moxifloxacin_ttp28d.R`)
+  keeps its own name.
+gloss: canonical log-transformed time to positivity at the start of treatment
+section: Paper-named mechanistic parameters

@@ -1,0 +1,6 @@
+names:
+- aaa_size
+role: Abdominal aortic aneurysm size PD output.
+example_models: Sherer_2012_AAA.R
+gloss: canonical abdominal aortic aneurysm size
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,21 @@
+names:
+- lclgi
+type: log-transformed-pk
+role: 'Log-scale insulin-dependent glucose clearance of the integrated glucose-insulin
+  (IGI) model family: glucose elimination `(clg + clgi * effect_insulin) * glucose
+  / vg`, so `clgi` has units of clearance per unit insulin concentration, e.g. (L/h)/(pmol/L)
+  or (L/min)/(mU/L).'
+source_aliases:
+- alias: CLGI
+  note: '`CLGI` / `CL_GI` -- Silber 2007, Jauslin 2007, Jauslin 2011, Hong 2013.'
+  from: bullet
+- alias: lclgi_mtt
+  note: '`lclgi_mtt`, `lclgi_hgc` -- `Hong_2013_glucose_insulin_MTT.R` / `Hong_2013_glucose_insulin_HGC.R`
+    (per-provocation variants).'
+  from: bullet
+example_models: Jauslin_2011_glucose_insulin.R
+notes: The partner insulin-independent clearance is `lclg` and the driving state is
+  `effect_insulin` (compartment register). Per-provocation variants take a suffix
+  (`lclgi_iv`, `lclgi_po`).
+gloss: canonical log-transformed insulin-dependent glucose clearance
+section: Log-transformed structural PK parameters

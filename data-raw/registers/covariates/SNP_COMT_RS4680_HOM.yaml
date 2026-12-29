@@ -1,0 +1,27 @@
+names:
+- SNP_COMT_RS4680_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *COMT* (catechol-O-methyltransferase)
+  rs4680 G>A polymorphism (p.Val158Met; written c.1947G>A in Scholl 2018). 1 = subject
+  carries two A alleles (A/A, Met/Met, the low-activity, thermolabile enzyme); 0 =
+  otherwise (G/G and G/A pooled). Time-fixed per subject (germline genotype).
+reference_category: 0 (G/G Val/Val and G/A Val/Met pooled).
+source_aliases:
+- alias: COMT
+  note: '`COMT` (Scholl 2018 NONMEM column, G/G = 0, G/A = 1, A/A = 2; derive HOM
+    = (COMT == 2)) -- S6 File EGC stream; Table 3 row `COMT_rs4680`.'
+  from: bullet
+example_models: Scholl_2018_egc.R
+notes: 'The reference category pools G/G with G/A because the founding model contrasted
+  A/A against the rest; a future extraction that separates the heterozygote should
+  register a paired `SNP_COMT_RS4680_HET` on the usual `_HET` / `_HOM` pattern rather
+  than redefining this column''s reference. In Europeans the A (Met) allele is close
+  to half of alleles (A frequency 0.55 in the founding cohort: G/G 14, G/A 47, A/A
+  23; Scholl 2018 Table 4), so "variant = 1" does not mean "minority = 1". Not to
+  be confused with `CONMED_COMTI`, the concomitant COMT-inhibitor drug indicator.
+  The founding authors themselves call the effect statistically weak and counterintuitive
+  (retained at the relaxed p <= 0.025 exploratory threshold).'
+gloss: canonical for COMT rs4680 (Val158Met) homozygous A/A (Met/Met) indicator
+section: Concomitant / prior medication

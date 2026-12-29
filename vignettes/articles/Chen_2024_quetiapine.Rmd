@@ -1,0 +1,679 @@
+---
+title: "Quetiapine (Chen 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Quetiapine (Chen 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta-load, include = FALSE}
+mod_fn <- readModelDb("Chen_2024_quetiapine")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Front Pharmacol 2024;15:1496043](https://doi.org/10.3389/fphar.2024.1496043) ([PMC11614649](https://pmc.ncbi.nlm.nih.gov/articles/PMC11614649/))
+
+# Population
+
+The model was developed from retrospective routine therapeutic drug monitoring (TDM)
+data collected between July 2020 and November 2023 at a single hospital in China
+(Xuzhou Oriental Hospital Affiliated to Xuzhou Medical University; Sections 2.1 and 3.1).
+Ninety-six adult patients with schizophrenia (52 men and 44 women; 45.8% female)
+treated with immediate-release quetiapine tablets contributed 154 sparse quetiapine
+concentrations. Mean (+/- SD) age was 43.53 +/- 14.17 years and mean body weight was
+70.88 +/- 16.84 kg (Table 1; min-max ranges were not reported). Baseline laboratory
+values (albumin, globulin, ALT, AST, creatinine, urea, total protein, cholesterol,
+triglycerides, direct and total bilirubin, hematocrit, hemoglobin, MCH, and MCHC) are
+summarized in Table 1, and 26 concomitant medications are tabulated in Table 2.
+Two of 96 patients (2.1%) received concomitant fluvoxamine maleate tablets and 2 of 96
+patients (2.1%) received concomitant duloxetine hydrochloride enteric-coated capsules.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Chen_2024_quetiapine")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry
+in `inst/modeldb/specificDrugs/Chen_2024_quetiapine.R`. The table below collects them
+in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL/F` at 70 kg, no DDI) | `log(118)` (118 L/h, SE 6.9%) | Section 3.2 Eq. 6; Table 3 (bootstrap median 117, 90% CI [100, 130]) |
+| `lvc` (`V/F` at 70 kg) | `log(2460)` (2460 L, SE 33.5%) | Section 3.2 Eq. 7; Table 3 (bootstrap median 2505, 90% CI [1222, 5163]) |
+| `lka` (`Ka`, fixed) | `fixed(log(1.46))` (1.46 1/h) | Section 2.2; Table 3 (fixed from Zhou et al., 2015) |
+| `e_wt_cl` (allometric exponent on `CL/F`) | `fixed(0.75)` | Section 2.2 Eq. 3; Section 3.2 Eq. 6 (Anderson and Holford, 2008) |
+| `e_wt_vc` (allometric exponent on `V/F`) | `fixed(1)` | Section 2.2 Eq. 3; Section 3.2 Eq. 7 (Anderson and Holford, 2008) |
+| `e_conmed_fluvoxamine_cl` (`theta_FLU`) | `-0.536` (SE 4.7%) | Section 3.2 Eq. 6; Table 3 (bootstrap median -0.535, 90% CI [-0.579, -0.487]) |
+| `e_conmed_duloxetine_cl` (`theta_DUL`) | `-0.537` (SE 12.0%) | Section 3.2 Eq. 6; Table 3 (bootstrap median -0.533, 90% CI [-0.642, -0.417]) |
+| `etalcl` (IIV variance on `CL/F`) | `0.110889` (`0.333^2`; ~34.2% CV) | Table 3 (`omega_CL/F = 0.333`, SE 12.9%, SD scale; bootstrap 90% CI [0.230, 0.410]) |
+| `propSd` (`sigma1`) | `0.267` (SE 15.3%) | Section 2.2 Eq. 2; Table 3 (bootstrap median 0.258, 90% CI [0.168, 0.327]) |
+| `addSd` (`sigma2`) | `29.917` ng/mL (SE 34.7%) | Section 2.2 Eq. 2; Table 3 (bootstrap median 31.780, 90% CI [2.380, 49.785]) |
+| `CL/F` covariate equation | `118 * (WT/70)^0.75 * (1 - 0.536*FLU) * (1 - 0.537*DUL)` | Section 3.2 Eq. 6 |
+| `V/F` covariate equation | `2460 * (WT/70)` | Section 3.2 Eq. 7 |
+| One-compartment oral ODEs | `d/dt(depot) = -ka*depot`, `d/dt(central) = ka*depot - (cl/vc)*central` | Section 2.2 (NONMEM 1-cmt oral model) |
+| Observation and residual error | `Cc = central / vc * 1000` (ng/mL); `Cc ~ add(addSd) + prop(propSd)` | Section 2.2 Eq. 2; Figures 3-6 (ng/mL) |
+
+# Virtual cohort
+
+Original observed TDM data are not publicly available. Following Section 2.4 of Chen
+(2024), we construct virtual cohorts across the four drug-drug interaction (DDI)
+conditions (no fluvoxamine or duloxetine, fluvoxamine coadministration, duloxetine
+coadministration, and both fluvoxamine and duloxetine coadministration) and five body
+weights (40, 60, 80, 100, and 120 kg), with 200 virtual patients per condition-weight
+arm (4,000 virtual subjects in total). Because the structural PK model is strictly
+linear in dose, simulating a unit daily regimen of 1 mg/kg/day split twice daily
+(0.5 mg/kg every 12 h for 3 days, 6 doses, sampled at the 72 h trough) and scaling the
+simulated `Cc` by the 8 published daily dosages (1, 4, 8, 12, 16, 20, 24, and
+28 mg/kg/day) reproduces the full 4 x 5 x 8 design of Figures 3-8 and Table 4 while
+keeping runtime fast.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG (not rxode2's thread-partitioned solver RNG).
+# Downstream assertions are written to hold across any cohort the model draws.
+set.seed(20241496)
+
+ddi_grid <- tibble::tribble(
+  ~condition,                 ~CONMED_FLUVOXAMINE, ~CONMED_DULOXETINE,
+  "No fluvoxamine/duloxetine", 0,                   0,
+  "With fluvoxamine",          1,                   0,
+  "With duloxetine",           0,                   1,
+  "With both",                 1,                   1
+)
+
+weights_kg <- c(40, 60, 80, 100, 120)
+doses_mg_kg_day <- c(1, 4, 8, 12, 16, 20, 24, 28)
+n_per_arm <- 200L
+
+make_bid_unit_cohort <- function(n, wt, flu, dul, condition_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  # 1 mg/kg/day split q12h (0.5 mg/kg per dose) for 3 days (6 doses at 0..60 h)
+  dose_amt_mg <- 0.5 * wt
+
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_amt_mg,
+    evid = 1L,
+    cmt = "depot",
+    ii = 12,
+    addl = 5L,
+    WT = wt,
+    CONMED_FLUVOXAMINE = flu,
+    CONMED_DULOXETINE = dul,
+    condition = condition_label
+  )
+
+  obs <- tibble::tibble(
+    id = ids,
+    time = 72,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    ii = 0,
+    addl = 0L,
+    WT = wt,
+    CONMED_FLUVOXAMINE = flu,
+    CONMED_DULOXETINE = dul,
+    condition = condition_label
+  )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+arm_grid <- tidyr::crossing(ddi_grid, WT = weights_kg)
+events_unit <- purrr::pmap_dfr(
+  list(
+    idx = seq_len(nrow(arm_grid)),
+    wt = arm_grid$WT,
+    flu = arm_grid$CONMED_FLUVOXAMINE,
+    dul = arm_grid$CONMED_DULOXETINE,
+    cond = arm_grid$condition
+  ),
+  function(idx, wt, flu, dul, cond) {
+    make_bid_unit_cohort(
+      n = n_per_arm,
+      wt = wt,
+      flu = flu,
+      dul = dul,
+      condition_label = cond,
+      id_offset = (idx - 1L) * n_per_arm
+    )
+  }
+)
+
+stopifnot(!anyDuplicated(unique(events_unit[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Chen_2024_quetiapine")
+
+sim_unit <- rxode2::rxSolve(
+  mod,
+  events = events_unit,
+  keep = c("WT", "CONMED_FLUVOXAMINE", "CONMED_DULOXETINE", "condition")
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 72)
+
+stopifnot(nrow(sim_unit) == nrow(arm_grid) * n_per_arm)
+stopifnot(all(!is.na(sim_unit$Cc)))
+stopifnot(all(sim_unit$Cc >= -1e-6 * max(sim_unit$Cc)))
+sim_unit <- sim_unit |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Linear dose scaling across the 8 published daily dosages (1 to 28 mg/kg/day)
+sim_doses <- sim_unit |>
+  tidyr::crossing(dose_mg_kg_day = doses_mg_kg_day) |>
+  dplyr::mutate(
+    Cc_dose = Cc * dose_mg_kg_day,
+    dose_label = factor(
+      paste0(dose_mg_kg_day, " mg/kg"),
+      levels = paste0(doses_mg_kg_day, " mg/kg")
+    ),
+    condition = factor(condition, levels = ddi_grid$condition)
+  )
+```
+
+# Replicate published figures
+
+## Figures 3-6: Simulated quetiapine concentrations by DDI condition, weight, and dose
+
+Figure 3 of Chen (2024) plots individual simulated concentrations across the 8 daily
+dosages (1-28 mg/kg/day) for weights 40, 60, 80, 100, and 120 kg without fluvoxamine
+or duloxetine coadministration; Figures 4, 5, and 6 show the corresponding panels with
+fluvoxamine, with duloxetine, and with both drugs. Dashed red lines mark the 100-500
+ng/mL therapeutic window.
+
+```{r figure-3, fig.height = 7}
+# Replicates Figure 3 of Chen (2024): simulated concentrations without fluvoxamine or duloxetine
+sim_doses |>
+  dplyr::filter(condition == "No fluvoxamine/duloxetine") |>
+  dplyr::mutate(wt_label = factor(paste0(WT, " kg"), levels = paste0(weights_kg, " kg"))) |>
+  ggplot(aes(x = dose_label, y = Cc_dose, color = dose_label)) +
+  geom_jitter(width = 0.25, alpha = 0.35, size = 0.8) +
+  geom_hline(yintercept = c(100, 500), linetype = "dashed", color = "red") +
+  facet_wrap(~wt_label, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Daily dosage (mg/kg/day)",
+    y = "Concentrations (ng/mL)",
+    title = "Simulated quetiapine concentrations without fluvoxamine or duloxetine",
+    caption = "Replicates Figure 3 (A-E) of Chen (2024); 200 virtual patients per weight-dose cell."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r figures-4-6, fig.height = 6.5}
+# Replicates Figures 3-6 (panel A, 40 kg, and panel C, 80 kg) across all four DDI conditions
+sim_doses |>
+  dplyr::filter(WT %in% c(40, 80)) |>
+  dplyr::mutate(wt_label = factor(paste0("WT = ", WT, " kg"), levels = c("WT = 40 kg", "WT = 80 kg"))) |>
+  ggplot(aes(x = dose_label, y = Cc_dose, color = dose_label)) +
+  geom_jitter(width = 0.25, alpha = 0.3, size = 0.7) +
+  geom_hline(yintercept = c(100, 500), linetype = "dashed", color = "red") +
+  facet_grid(condition ~ wt_label, scales = "free_y") +
+  labs(
+    x = "Daily dosage (mg/kg/day)",
+    y = "Concentrations (ng/mL)",
+    title = "Simulated quetiapine concentrations across DDI conditions (40 and 80 kg)",
+    caption = "Replicates Figures 3-6 of Chen (2024); dashed lines mark 100-500 ng/mL therapeutic window."
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 35, hjust = 1)
+  )
+```
+
+## Figures 7 and 8: Probability of target attainment (100-500 ng/mL) and supra-therapeutic exposure (>500 ng/mL)
+
+```{r pta-summary}
+pta_tbl <- sim_doses |>
+  dplyr::group_by(condition, WT, dose_mg_kg_day, dose_label) |>
+  dplyr::summarise(
+    prob_target = mean(Cc_dose >= 100 & Cc_dose <= 500) * 100,
+    prob_gt500 = mean(Cc_dose > 500) * 100,
+    median_Cc = median(Cc_dose),
+    .groups = "drop"
+  )
+```
+
+```{r figure-7, fig.height = 6}
+# Replicates Figure 7 (A-D) of Chen (2024): probability of achieving 100-500 ng/mL
+ggplot(pta_tbl, aes(x = WT, y = prob_target, color = dose_label, group = dose_label)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.8) +
+  facet_wrap(~condition, ncol = 2) +
+  scale_x_continuous(breaks = weights_kg) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Weight (kg)",
+    y = "Probability of achieving 100-500 ng/mL (%)",
+    color = "Dosage",
+    title = "Probability of achieving target quetiapine concentrations (100-500 ng/mL)",
+    caption = "Replicates Figure 7 (A-D) of Chen (2024)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-8, fig.height = 6}
+# Replicates Figure 8 (A-D) of Chen (2024): probability of exceeding 500 ng/mL
+ggplot(pta_tbl, aes(x = WT, y = prob_gt500, color = dose_label, group = dose_label)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.8) +
+  facet_wrap(~condition, ncol = 2) +
+  scale_x_continuous(breaks = weights_kg) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Weight (kg)",
+    y = "Probability of exceeding 500 ng/mL (%)",
+    color = "Dosage",
+    title = "Probability of exceeding the upper therapeutic limit (>500 ng/mL)",
+    caption = "Replicates Figure 8 (A-D) of Chen (2024)."
+  ) +
+  theme_bw()
+```
+
+## Comparison against Table 4 recommended initial dosages
+
+```{r table-4-compare}
+rec_compare <- tibble::tribble(
+  ~condition,                  ~wt_range, ~dose_mg_kg_day, ~wt_min, ~wt_max, ~pub_pta,     ~pub_gt500,
+  "No fluvoxamine/duloxetine", "40 kg",   16,              40,      40,      "94.0-94.7",  "3.1-4.6",
+  "No fluvoxamine/duloxetine", "60-120",  12,              60,      120,     "94.0-97.3",  "0.2-1.8",
+  "With fluvoxamine",          "40-120",  8,               40,      120,     "99.3-99.8",  "0-0.7",
+  "With duloxetine",           "40-120",  8,               40,      120,     "99.3-99.8",  "0-0.7",
+  "With both",                 "40-120",  4,               40,      120,     "99.9-100.0", "0"
+)
+
+sim_rec_summary <- purrr::pmap_dfr(rec_compare, function(condition, wt_range, dose_mg_kg_day, wt_min, wt_max, pub_pta, pub_gt500) {
+  cond_val <- condition
+  dose_val <- dose_mg_kg_day
+  sub <- pta_tbl |>
+    dplyr::filter(
+      as.character(.data$condition) == .env$cond_val,
+      .data$dose_mg_kg_day == .env$dose_val,
+      .data$WT >= .env$wt_min,
+      .data$WT <= .env$wt_max
+    )
+  expected_n <- sum(weights_kg >= wt_min & weights_kg <= wt_max)
+  stopifnot(nrow(sub) == expected_n)
+  fmt_rng <- function(x) {
+    if (length(x) == 1L) sprintf("%.1f", x) else sprintf("%.1f-%.1f", min(x), max(x))
+  }
+  tibble::tibble(
+    condition = cond_val,
+    wt_range = wt_range,
+    dose_mg_kg_day = dose_val,
+    pub_pta = pub_pta,
+    sim_pta = fmt_rng(sub$prob_target),
+    pub_gt500 = pub_gt500,
+    sim_gt500 = fmt_rng(sub$prob_gt500)
+  )
+})
+
+sim_rec_summary |>
+  dplyr::select(condition, wt_range, dose_mg_kg_day, pub_pta, sim_pta, pub_gt500, sim_gt500) |>
+  dplyr::rename(
+    "DDI condition" = condition,
+    "Weight grid (kg)" = wt_range,
+    "Recommended dose (mg/kg/day)" = dose_mg_kg_day,
+    "Published PTA (%)" = pub_pta,
+    "Simulated PTA (%)" = sim_pta,
+    "Published >500 ng/mL (%)" = pub_gt500,
+    "Simulated >500 ng/mL (%)" = sim_gt500
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published (Table 4 of Chen 2024) target attainment (100-500 ng/mL) and supra-therapeutic (>500 ng/mL) probabilities at the recommended initial regimens (Day 3 q12h trough, n = 200 per weight-condition arm)."
+  )
+```
+
+# PKNCA validation
+
+Chen (2024) does not report an observational NCA table (`Cmax`, `Tmax`, `AUC`, `t1/2`),
+so we validate the packaged model with PKNCA in two ways:
+
+1. **Deterministic analytical verification** (`rxode2::zeroRe()` at tight ODE tolerances)
+   after a single 300 mg oral dose in a 70 kg reference adult across all four DDI
+   conditions, verifying that PKNCA recovers the exact closed-form `AUC0-inf = Dose / (CL/F)`,
+   terminal half-life `t1/2 = log(2) * (V/F) / (CL/F)`, and the four Section 3.2
+   relative clearance ratios (`1.000`, `0.464`, `0.463`, and `0.214832`).
+2. **Stochastic population NCA** (`n = 200` virtual 70 kg patients per arm) across the
+   four recommended initial BID regimens (12, 8, 8, and 4 mg/kg/day) on the Day 3
+   dosing interval (60-72 h), summarized with PKNCA (`Cmax`, `Cmin`, `AUC0-12`, `Cavg`).
+
+```{r pknca-deterministic}
+# Dense single-dose grid (300 mg oral, 70 kg) out to 480 h (~7 half-lives even under dual DDI)
+obs_times_sd <- sort(unique(c(
+  0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24,
+  seq(36, 120, by = 12), seq(144, 480, by = 24)
+)))
+
+make_sd_typical <- function(id_val, cond, flu, dul) {
+  dose_row <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    amt = 300,
+    evid = 1L,
+    cmt = "depot",
+    WT = 70,
+    CONMED_FLUVOXAMINE = flu,
+    CONMED_DULOXETINE = dul,
+    treatment = cond
+  )
+  obs_rows <- tibble::tibble(
+    id = id_val,
+    time = obs_times_sd,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    WT = 70,
+    CONMED_FLUVOXAMINE = flu,
+    CONMED_DULOXETINE = dul,
+    treatment = cond
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ <- purrr::pmap_dfr(
+  list(
+    id_val = seq_len(nrow(ddi_grid)),
+    cond = ddi_grid$condition,
+    flu = ddi_grid$CONMED_FLUVOXAMINE,
+    dul = ddi_grid$CONMED_DULOXETINE
+  ),
+  make_sd_typical
+)
+
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("treatment", "CONMED_FLUVOXAMINE", "CONMED_DULOXETINE"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_typ <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_typ <- dplyr::bind_rows(
+  conc_typ,
+  conc_typ |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ <- ev_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0,
+      end = Inf,
+      cmax = TRUE,
+      tmax = TRUE,
+      aucinf.obs = TRUE,
+      half.life = TRUE
+    )
+  )
+)
+
+nca_typ_wide <- as.data.frame(nca_typ_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(ddi_grid, by = c("treatment" = "condition")) |>
+  dplyr::mutate(
+    cl_analytic = 118 * (1 - 0.536 * CONMED_FLUVOXAMINE) * (1 - 0.537 * CONMED_DULOXETINE),
+    auc_analytic = 300 * 1000 / cl_analytic,
+    thalf_analytic = log(2) * 2460 / cl_analytic,
+    cl_ratio_paper = c(1, 0.464, 0.463, 0.214832)[match(treatment, ddi_grid$condition)],
+    cl_ratio_nca = aucinf.obs[match("No fluvoxamine/duloxetine", treatment)] / aucinf.obs
+  )
+
+# Exact closed-form verification on deterministic typical-value simulation
+stopifnot(max(abs(nca_typ_wide$aucinf.obs / nca_typ_wide$auc_analytic - 1)) < 0.01)
+stopifnot(max(abs(nca_typ_wide$half.life / nca_typ_wide$thalf_analytic - 1)) < 0.01)
+stopifnot(max(abs(nca_typ_wide$cl_ratio_nca - nca_typ_wide$cl_ratio_paper)) < 0.002)
+
+nca_typ_wide |>
+  dplyr::select(
+    treatment, cmax, tmax, aucinf.obs, auc_analytic, half.life, thalf_analytic, cl_ratio_nca
+  ) |>
+  dplyr::rename(
+    "DDI condition" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "PKNCA AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "Analytic AUC0-inf (ng*h/mL)" = auc_analytic,
+    "PKNCA t1/2 (h)" = half.life,
+    "Analytic t1/2 (h)" = thalf_analytic,
+    "Relative CL/F (NCA)" = cl_ratio_nca
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value single-dose (300 mg oral, 70 kg) PKNCA vs. closed-form analytical PK quantities across the four DDI conditions."
+  )
+```
+
+```{r pknca-stochastic}
+# Stochastic population PKNCA at recommended Day 3 BID dosages (70 kg, n = 200/arm)
+rec_70 <- tibble::tribble(
+  ~treatment,                               ~dose_mg_kg_day, ~CONMED_FLUVOXAMINE, ~CONMED_DULOXETINE,
+  "No DDI (12 mg/kg/day BID)",              12,              0,                   0,
+  "Fluvoxamine (8 mg/kg/day BID)",          8,               1,                   0,
+  "Duloxetine (8 mg/kg/day BID)",           8,               0,                   1,
+  "Fluvoxamine + Duloxetine (4 mg/kg/day BID)", 4,           1,                   1
+)
+
+obs_day3 <- c(0, 60, 60.5, 61, 61.5, 62, 63, 64, 66, 68, 70, 72)
+
+ev_pop_nca <- purrr::pmap_dfr(
+  list(
+    idx = seq_len(nrow(rec_70)),
+    trt = rec_70$treatment,
+    d_day = rec_70$dose_mg_kg_day,
+    flu = rec_70$CONMED_FLUVOXAMINE,
+    dul = rec_70$CONMED_DULOXETINE
+  ),
+  function(idx, trt, d_day, flu, dul) {
+    ids <- (idx - 1L) * n_per_arm + seq_len(n_per_arm)
+    dose_amt_mg <- 0.5 * d_day * 70
+
+    doses <- tibble::tibble(
+      id = ids,
+      time = 0,
+      amt = dose_amt_mg,
+      evid = 1L,
+      cmt = "depot",
+      ii = 12,
+      addl = 5L,
+      WT = 70,
+      CONMED_FLUVOXAMINE = flu,
+      CONMED_DULOXETINE = dul,
+      treatment = trt
+    )
+    obs <- tidyr::crossing(id = ids, time = obs_day3) |>
+      dplyr::mutate(
+        amt = NA_real_,
+        evid = 0L,
+        cmt = "central",
+        ii = 0,
+        addl = 0L,
+        WT = 70,
+        CONMED_FLUVOXAMINE = flu,
+        CONMED_DULOXETINE = dul,
+        treatment = trt
+      )
+    dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(id, time, dplyr::desc(evid))
+  }
+)
+
+stopifnot(!anyDuplicated(unique(ev_pop_nca[, c("id", "time", "evid")])))
+
+sim_pop_nca <- rxode2::rxSolve(
+  mod,
+  events = ev_pop_nca,
+  keep = c("treatment")
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_pop_nca$Cc >= -1e-6 * max(sim_pop_nca$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_pop <- sim_pop_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_pop <- dplyr::bind_rows(
+  conc_pop,
+  conc_pop |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_pop <- ev_pop_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_pop_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_pop, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_pop, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 60,
+      end = 72,
+      cmax = TRUE,
+      cmin = TRUE,
+      auclast = TRUE,
+      cav = TRUE
+    )
+  )
+)
+
+nca_pop_tbl <- as.data.frame(nca_pop_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(val = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, val) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val)
+
+nca_pop_tbl |>
+  dplyr::select(treatment, cmin, cmax, cav, auclast) |>
+  dplyr::rename(
+    "Recommended regimen (70 kg)" = treatment,
+    "Cmin,60-72h (ng/mL)" = cmin,
+    "Cmax,60-72h (ng/mL)" = cmax,
+    "Cavg,60-72h (ng/mL)" = cav,
+    "AUC60-72h (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated Day 3 (60-72 h) PKNCA summary (median and 5th-95th percentiles, n = 200 per arm) at the Chen (2024) Table 4 recommended initial dosages for a 70 kg patient."
+  )
+```
+
+```{r assertions, include = FALSE}
+# Broad cohort-level sanity checks that hold across any RNG draw / thread count.
+# At n = 200 per arm, binomial SE for p = 0.95 is 1.54%; bounds leave >= 4 SE headroom
+# while still failing on a mis-transcribed clearance, volume, unit, or covariate sign.
+rec_no_ddi_120 <- pta_tbl |>
+  dplyr::filter(condition == "No fluvoxamine/duloxetine", WT == 120, dose_mg_kg_day == 12)
+rec_flu_80 <- pta_tbl |>
+  dplyr::filter(condition == "With fluvoxamine", WT == 80, dose_mg_kg_day == 8)
+rec_dul_80 <- pta_tbl |>
+  dplyr::filter(condition == "With duloxetine", WT == 80, dose_mg_kg_day == 8)
+rec_both_80 <- pta_tbl |>
+  dplyr::filter(condition == "With both", WT == 80, dose_mg_kg_day == 4)
+
+stopifnot(
+  nrow(rec_no_ddi_120) == 1L,
+  nrow(rec_flu_80) == 1L,
+  nrow(rec_dul_80) == 1L,
+  nrow(rec_both_80) == 1L,
+  rec_no_ddi_120$prob_target > 85,
+  rec_flu_80$prob_target > 92,
+  rec_dul_80$prob_target > 92,
+  rec_both_80$prob_target > 94,
+  rec_both_80$prob_gt500 < 5
+)
+```
+
+# Assumptions and deviations
+
+- **IIV scale (`omega_CL/F = 0.333`):** Table 3 reports `omega_CL/F = 0.333` (SE 12.9%,
+  bootstrap 90% CI `[0.230, 0.410]`) without stating explicitly whether the value is an
+  SD or a variance. Treating `0.333` as a variance (SD = 0.577) makes it mathematically
+  impossible to achieve the >94% to 100% target-attainment probabilities in the
+  100-500 ng/mL window reported in Table 4 and Figure 7. Treating `0.333` as the SD on
+  the log-CL scale (`omega^2 = 0.333^2 = 0.110889`, approximately 34.2% CV) reproduces
+  Figures 3-8 and Table 4 across all four DDI conditions.
+- **Residual error scale (`sigma1 = 0.267`, `sigma2 = 29.917`):** Following Equation 2
+  (`Di = Fi + Fi * eps1 + eps2`), `sigma1 = 0.267` is encoded as the proportional error
+  SD (`propSd = 0.267`) and `sigma2 = 29.917` as the additive error SD in ng/mL
+  (`addSd = 29.917`), consistent with the SD convention used for `omega_CL/F` and the
+  50-650 ng/mL concentration range in Figure 1.
+- **Simulation dosing frequency and sampling time:** Section 2.4 specifies daily doses in
+  mg/kg/day (1-28 mg/kg/day) across 40-120 kg but does not state the dosing interval or
+  sampling time used for Figures 3-8 and Table 4. Dividing the daily dose every 12 h
+  (BID, the standard immediate-release quetiapine schedule) for 3 days (6 doses at 0-60 h)
+  and evaluating the 72 h trough reproduces all four DDI panels of Figures 3-8 and Table 4,
+  including the partial accumulation at 72 h under dual fluvoxamine + duloxetine
+  coadministration (where typical `t1/2` lengthens to ~67 h). Evaluating at full steady
+  state would yield >90% supra-therapeutic concentrations at 8 mg/kg/day under dual DDI,
+  contradicting Figure 8D (~12-37% >500 ng/mL).
+- **Small DDI subgroup sizes and multiplicative independence:** Only 2 of 96 patients
+  received fluvoxamine and 2 of 96 received duloxetine (Table 2); simultaneous
+  coadministration of both drugs (`0.464 * 0.463 = 0.214832` relative clearance) is an
+  extrapolation from Equation 6 rather than directly observed in a dual-exposed subgroup.
+- **Biological matrix (`specimen`):** The article reports routine TDM quetiapine
+  concentrations in ng/mL without explicitly stating plasma versus serum; accordingly,
+  `compartmentData$central$specimen` is set to `"plasma"` with `verified = FALSE`.
+- **Canonical covariate registration:** `CONMED_DULOXETINE` (binary, general scope,
+  reference 0) was added to `inst/references/covariate-columns.md` by the maintainers
+  alongside `CONMED_FLUVOXAMINE` to represent the per-drug duloxetine DDI term rather
+  than pooling into a class-level CYP2D6 inhibitor indicator.
+- **Supplements and errata:** The PMC full-text record (`PMC11614649`) carries no
+  supplementary files (`has-supplement = no`) and no correction or erratum notice as of
+  2026-12-20.

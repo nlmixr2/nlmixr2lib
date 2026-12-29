@@ -1,0 +1,27 @@
+names:
+- CONMED_NONCHEMO_OTHER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the regimen includes at least one non-chemotherapy anticancer agent
+  that the source did not model as its own level, 0 = otherwise. A residual-bucket
+  indicator whose membership is defined by the source's own enumeration.
+reference_category: 0 (no other non-chemotherapy drug).
+example_models:
+- Li_2017_nhl_pfs_mbma.R
+- Zhang_2022_ici_irae_mbma.R
+- Zhang_2022_ici_irae_grade3_mbma.R
+notes: Residual-bucket indicator, following the `TUMTP_OTHER` / `TUMTP_PTCL_OTHER`
+  pattern on the covariate side. **Its membership is source-specific and MUST be enumerated
+  per model in `covariateData[[CONMED_NONCHEMO_OTHER]]$notes`** -- in Li 2017 it pools
+  temsirolimus, GM-CSF, enzastaurin, celecoxib, tositumomab, alisertib, lenalidomide,
+  pidilizumab, idelalisib, flavopiridol, cladribine, ibrutinib, everolimus, SAM486A,
+  dacetuzumab, bevacizumab, galiximab, obinutuzumab, inotuzumab, thalidomide, epratuzumab,
+  dexamethasone and ofatumumab under one coefficient, and explicitly EXCLUDES rituximab
+  and bortezomib because those carry their own levels. Because one estimate spans
+  that whole list, the column must never be read as a class effect for any single
+  agent. Distinct from `CONMED_CHEMO`, which means any chemotherapy backbone rather
+  than a non-chemotherapy residual.
+gloss: canonical for residual 'other non-chemotherapy anticancer drug' coadministration
+  indicator
+section: Concomitant / prior medication

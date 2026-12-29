@@ -34,6 +34,8 @@ Collins_2023_belantamab_mprotein <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     central = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -267,7 +269,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # "M-protein model fixed-effects parameter"; equations printed in
     # Figure 1a).
     # ------------------------------------------------------------------
-    lkg      <- log(0.0174);  label("Typical M-protein growth rate constant KGR (1/day)")              # Collins 2023 Table 1: TVKGR = 0.0174 /day (95% CI 0.0146, 0.0208)
+    lkgrow      <- log(0.0174);  label("Typical M-protein growth rate constant KGR (1/day)")              # Collins 2023 Table 1: TVKGR = 0.0174 /day (95% CI 0.0146, 0.0208)
     lkd      <- log(0.0207);  label("Typical M-protein kill (death) rate constant KD (1/day)")         # Collins 2023 Table 1: TVKD = 0.0207 /day (95% CI 0.0159, 0.0268)
     llambda  <- log(0.0024);  label("Typical resistance rate constant LAMBDA (1/day)")                 # Collins 2023 Table 1: TVLAMBDA = 0.0024 /day (95% CI 0.00123, 0.00480)
     lslope   <- log(0.619);   label("Slope of the saturating drug-effect term on the kill rate (mL/ug)")  # Collins 2023 Table 1: Slope = 0.619 mL/ug (95% CI 0.554, 0.691)
@@ -301,7 +303,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # encoded here as factor^indicator so that a patient in the reference
     # category contributes a factor of exactly 1.
     # ------------------------------------------------------------------
-    e_b2m_kg     <-  0.219;  label("Power exponent of baseline beta-2-microglobulin on KGR, B2M/350 scaling (unitless)")           # Collins 2023 Table 1: Effect of bB2M on KGR = 0.219 (95% CI 0.011, 0.427)
+    e_b2m_kgrow     <-  0.219;  label("Power exponent of baseline beta-2-microglobulin on KGR, B2M/350 scaling (unitless)")           # Collins 2023 Table 1: Effect of bB2M on KGR = 0.219 (95% CI 0.011, 0.427)
     e_mcprot_kd  <-  1.41;   label("Multiplicative factor on KD when baseline M-protein is below 20 g/L (unitless)")     # Collins 2023 Table 1: Effect of bMPROT < 20 on KD = 1.41 (95% CI 1.08, 1.85)
     e_emd_ke0    <-  0.108;  label("Multiplicative factor on KEO for extramedullary disease, power form on DIS_EMD (unitless)")          # Collins 2023 Table 1: Effect of MEDFL on KEO = 0.108 (95% CI 0.0617, 0.187)
     e_sbcma_ke0  <- -0.414;  label("Power exponent of baseline soluble BCMA on KEO, SBCMA/100 scaling (unitless)")                   # Collins 2023 Table 1: Effect of baseline sBCMA on KEO = -0.414 (95% CI -0.561, -0.267)
@@ -322,7 +324,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # were held at 0.015 rather than estimated ("FIXED" / "fixed" in the
     # Table 1 rows) and are wrapped in fixed() accordingly.
     # ------------------------------------------------------------------
-    etalkg + etalkd + etallambda ~ c(0.677,
+    etalkgrow + etalkd + etallambda ~ c(0.677,
                                      0.546, 1.07,
                                      0.217, 1.12, 3.04)  # Collins 2023 Table 1: omega^2 KGR 0.677 (%RSE 15.5, shrinkage 15.8), Covariance(KGR~KD) 0.546 (20.0), omega^2 KD 1.07 (21.1) [19.7], Covariance(KGR~LAMBDA) 0.217 (78.3), Covariance(KD~LAMBDA) 1.12 (46.4), omega^2 LAMBDA 3.04 (32.9) [35.6]
 
@@ -383,7 +385,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # ------------------------------------------------------------------
     mcprot_low <- (MCPROT < 20)   # binary indicator "bMPROT < 20" (g/L) per Collins 2023 Table 1
 
-    kg     <- exp(lkg + etalkg) * (B2M / 350)^e_b2m_kg
+    kgrow     <- exp(lkgrow + etalkgrow) * (B2M / 350)^e_b2m_kgrow
     kd     <- exp(lkd + etalkd) * e_mcprot_kd^mcprot_low
     lambda <- exp(llambda + etallambda)
     ke0    <- exp(lke0 + etalke0) * e_emd_ke0^DIS_EMD * (SBCMA / 100)^e_sbcma_ke0
@@ -418,7 +420,7 @@ Collins_2023_belantamab_mprotein <- function() {
 
     d/dt(effect) <- ke0 * (Cc - effect)
 
-    kgr_t <- kg * (tumor / (tumor + a50)) * (1 - tumor / tsmax)
+    kgr_t <- kgrow * (tumor / (tumor + a50)) * (1 - tumor / tsmax)
     kd_t  <- kd * (1 - exp(-slope * effect)) * exp(-lambda * t)
 
     d/dt(tumor) <- (kgr_t - kd_t) * tumor

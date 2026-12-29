@@ -1,0 +1,32 @@
+names:
+- OXYSUP_LOW
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving low-flow supplemental oxygen at baseline (e.g.,
+  nasal cannula, simple face mask), 0 = no supplemental oxygen at baseline.
+reference_category: 0 (no supplemental oxygen at baseline; the high-flow / mechanical-ventilation
+  categories are encoded by the parallel `OXYSUP_HIGH` indicator).
+source_aliases:
+- alias: OXYSTAT1
+  note: '`OXYSTAT1` -- used in `Lin_2024_casirivimab.R`.'
+  from: bullet
+- alias: OXYGEN
+  note: '`OXYGEN` -- used in `Tang_2020_nintedanib_exacerbation.R` and `Tang_2020_nintedanib_exacerbation_baseline.R`
+    (Tang 2020 Equations 7 and 8: 1 = supplemental oxygen use at baseline, 0 = none;
+    flow not stated).'
+  from: bullet
+example_models:
+- Lin_2024_casirivimab.R
+- Tang_2020_nintedanib_exacerbation.R
+- Tang_2020_nintedanib_exacerbation_baseline.R
+notes: Decomposed indicator from a 4-level ordered categorical (no oxygen / low-flow
+  / high-flow / mechanical ventilation). Use with the parallel `OXYSUP_HIGH` indicator.
+  Also used, without a high-flow partner, for an undifferentiated yes / no supplemental-oxygen
+  indicator in an OUTPATIENT population (idiopathic pulmonary fibrosis, Tang 2020),
+  where supplemental oxygen is ambulatory or long-term low-flow oxygen and no high-flow
+  category exists; the maintainers ruled that reuse is preferable to a near-duplicate
+  any-flow canonical. Register a separate `OXYSUP_VENT` canonical if a future analysis
+  splits mechanical ventilation from high-flow oxygen.
+gloss: canonical for low-flow supplemental oxygen indicator
+section: Infectious disease

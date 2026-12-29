@@ -1,0 +1,14 @@
+names:
+- prob_pulmonary_ae_grade2
+role: Probability (0..1) that a patient experiences a grade >= 2 pulmonary adverse
+  event -- pneumonitis or interstitial lung disease -- under CTCAE v4.03, in a static
+  landmark exposure-safety logistic model.
+example_models: Gupta_2022_brigatinib_pulmonary_grade2.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`.
+  The founding definition pools pneumonitis and interstitial lung disease (Gupta 2022
+  Table 3 footnote b); record the pooled terms per model. Brigatinib early-onset pulmonary
+  events (within days of starting) are a distinct clinical syndrome that this landmark
+  endpoint does not separate. The founding model rests on 2 events in 123 patients.
+gloss: canonical grade >= 2 pulmonary-adverse-event probability output
+section: Paper-specific PD-endpoint output states

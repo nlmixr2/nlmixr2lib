@@ -1,0 +1,14 @@
+names:
+- LAST_PRIOR_ANTICD38
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's last prior anticancer regimen before the study treatment
+  included an anti-CD38 monoclonal antibody (daratumumab or isatuximab); 0 = it did
+  not. Time-fixed per subject.
+reference_category: '0.'
+example_models: Wu_2025_idecabtageneVicleucel_pfs.R
+notes: See `LAST_PRIOR_CORTICOSTEROID`. Distinct from `PRIOR_ANTICD38` (an anti-CD38
+  antibody in ANY prior line).
+gloss: canonical for an anti-CD38 antibody in the last prior regimen indicator
+section: Concomitant / prior medication

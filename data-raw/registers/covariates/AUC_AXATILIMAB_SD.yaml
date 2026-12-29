@@ -1,0 +1,27 @@
+names:
+- AUC_AXATILIMAB_SD
+type: continuous
+scope: specific
+units: ug*day/mL
+description: 'Per-subject axatilimab area under the plasma concentration-time curve
+  from time 0 to infinity after a single dose at the nominal starting dose and regimen
+  (AUCSDINF), supplied as a static drug-exposure covariate to exposure-response models
+  with no PK layer. Derived from the empirical Bayes estimates of the axatilimab population
+  PK/PD model (`Yang_2024_axatilimab.R`). Units: equivalent to mg*day/L`. Document
+  per-model via `covariateData[[AUC_AXATILIMAB_SD]]$units`.'
+source_aliases:
+- alias: AUCSDINF
+  note: '`AUCSDINF` -- Yang 2025 variable name.'
+  from: bullet
+example_models:
+- Yang_2025_axatilimab_orr.R
+- Yang_2025_axatilimab_mlss_improve7.R
+notes: 'Reference: enters uncentred and linearly on the logit. Calibration: AGAVE-201
+  efficacy population median 64.0 ug*day/mL (5th-95th percentile 8.99-714.5) across
+  0.3 mg/kg Q2W, 1 mg/kg Q2W and 3 mg/kg Q4W (Yang 2025 Table 1). **Distinct from
+  `AUC_AXATILIMAB_SS`**, the steady-state cycle AUC the same paper uses for its safety
+  endpoints; the metric qualifier follows `AUC_MBV_SS` / `AUC_VENETOCLAX_SS`. Under
+  linear kinetics AUCSDINF equals the dosing-interval AUC at steady state, but axatilimab
+  has target-mediated clearance, so the two differ in practice.'
+gloss: canonical for axatilimab single-dose AUC from time 0 to infinity
+section: Drug exposure metrics

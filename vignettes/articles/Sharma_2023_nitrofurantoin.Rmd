@@ -484,20 +484,20 @@ few percentage points, while the biliary route disappears entirely.
 
 ```{r rat-ehr-knockout}
 ko <- rxode2::rxSolve(
-  rat, rat_events, params = c(Vehrc = 0),
+  rat, rat_events, params = c(vehrc = 0),
   keep = c("route", "dose_mgkg"), returnType = "data.frame"
 ) |>
   mutate(pct_urine = 100 * a_urine / (dose_mgkg * rat_bw))
 
 bind_rows(
   rat_sim |> mutate(scenario = "Model V5a (EHR intact)"),
-  ko |> mutate(scenario = "EHR knockout (Vehrc = 0)")
+  ko |> mutate(scenario = "EHR knockout (vehrc = 0)")
 ) |>
   filter(route == "IV") |>
   group_by(scenario, dose_mgkg) |>
   summarise(pct = pct_urine[which.max(time)], .groups = "drop") |>
   pivot_wider(names_from = scenario, values_from = pct) |>
-  mutate(`Difference (pp)` = `EHR knockout (Vehrc = 0)` - `Model V5a (EHR intact)`) |>
+  mutate(`Difference (pp)` = `EHR knockout (vehrc = 0)` - `Model V5a (EHR intact)`) |>
   rename("IV dose (mg/kg)" = dose_mgkg) |>
   knitr::kable(
     digits = 1,

@@ -1,0 +1,29 @@
+names:
+- PFMDR1_CN2
+type: binary
+scope: specific
+units: (binary)
+description: Plasmodium falciparum pfmdr1 double-copy amplification indicator (1 =
+  two copies of pfmdr1, all wild-type 86N/1042N, Simpson 2013 Genotype 4; 0 = otherwise).
+  Time-fixed per parasite isolate. Parasite-genome indicator (not host pharmacogenetics).
+reference_category: 0 = Simpson 2013 Genotype 1 single-copy wild-type 86N/1042N (when
+  all four PFMDR1 indicators are 0). Mutually exclusive with the other three PFMDR1
+  indicators.
+source_aliases:
+- alias: X3
+  note: '`X3` -- used in `Simpson_2013_artesunate.R`, `Simpson_2013_chloroquine.R`,
+    `Simpson_2013_lumefantrine.R`, `Simpson_2013_mefloquine.R` (per-isolate Genotype-4
+    indicator).'
+  from: bullet
+example_models:
+- Simpson_2013_artesunate.R
+- Simpson_2013_chloroquine.R
+- Simpson_2013_lumefantrine.R
+- Simpson_2013_mefloquine.R
+notes: Specific scope. Distinct from the human `ABCB1_*` canonicals (see `PFMDR1_86Y`
+  notes). Member of the four-member mutually-exclusive `PFMDR1_*` Simpson 2013 genotype
+  set with single-copy WT as the all-zero reference; `PFMDR1_CN2` (two copies) and
+  `PFMDR1_CN3PLUS` (three-or-more copies) jointly encode the copy-number amplification
+  axis.
+gloss: canonical for P. falciparum pfmdr1 double-copy amplification indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,16 @@
+names:
+- cervix
+role: Cervical (ectocervical) mucosal tissue as a sampled drug-distribution compartment
+  (biopsy homogenate). Holds parent drug; the anabolite in the same tissue is `cervix_<metab>`.
+  The observation is `Ccervix` (`Ccervix_<metab>`).
+source_aliases:
+- alias: Ve
+  note: '`Ve` (parent) / `Vetp` (metabolite) -- Leung 2023 Figure 1 and control-stream
+    compartments 5 and 8.'
+  from: bullet
+example_models:
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+notes: See `vagina`.
+gloss: canonical cervical mucosal-tissue compartment
+section: Semi-physiological organ states

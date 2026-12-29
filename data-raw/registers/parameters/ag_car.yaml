@@ -1,0 +1,15 @@
+names:
+- ag_car
+- ag_tumor
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ag_car: chimeric antigen receptor density on CAR T cells.
+  ag_tumor: target antigen density on tumour cells.
+example_models:
+- Salem_2023_CART_CAT19_immunophenotype_qsp.R
+- Singh_2020_idecabtageneVicleucel_mouse_pbpk.R
+- Singh_2021_idecabtageneVicleucel_human.R
+gloss: canonical parameters shared by the Salem 2023 and Singh 2020 and Singh 2021
+  models
+section: Parameters shared within one model lineage

@@ -1,0 +1,42 @@
+names:
+- lt50max
+- t50max
+type: paper-named-param
+role: 'The value of the sigmoid''s driver (in the founding examples, the subject''s
+  age in years, which is also the model time) at which half of the maximum change
+  `dmax` / `imax` of a disease-progression measure has occurred: `S = S0 * (1 - imax
+  * age^hill / (t50max^hill + age^hill))` for a decline, or `S0 + dmax * ...` for
+  a rise. Log form `lt50max` carries the `ini()` typical value and the exponential
+  IIV `etalt50max`; covariate effects are `e_<cov>_t50max`.'
+source_aliases:
+- alias: DPT50
+  note: '`DPT50`, `TV_DPT50` -- Ramesh 2025 Table 2A (age at half of the maximum fractional
+    eGFR decrease).'
+  from: bullet
+- alias: T50
+  note: '`T50`, `$THETA(3)` -- Harun 2019 Table E3 (age at which 50% of the maximum
+    FEV1% predicted change occurs).'
+  from: bullet
+- alias: T50
+  note: '`T50`, `mu_T50`, `t50` -- Hendrickx 2024 Eq. 3 and Table II (time since onset
+    of symptoms at which the SARA score is midway between its value at onset and its
+    maximum).'
+  from: bullet
+example_models:
+- Harun_2019_cysticFibrosis.R
+- Ramesh_2025_adtkd_umod_egfr.R
+- Ramesh_2025_adtkd_muc1_egfr.R
+- Hendrickx_2024_arsacs_sara.R
+notes: Use for a disease-progression trajectory whose magnitude parameter is a fraction
+  or an absolute span of the baseline measure. Also used for the half-point of a postanesthesia
+  washout recovery, `rbase + emax_postanesthesia * T_POST_SURG / (t50max + T_POST_SURG)`
+  -- the same sigmoid with Hill = 1 and the driver being time after surgery rather
+  than age (`Bardol_2025_clonidine_midazolam_comfortb.R`, where TPS50 = 0.11 h is
+  shared across the clonidine and midazolam arms; source token `TPS50`). Distinct
+  from the `age50_<param>` family, which is the hill = 1 half-point of a fractional
+  age effect ON A PARAMETER (`kel`, `cl`), and from `cl_t50` / `ec50_t50`, which are
+  half-times of a time-varying clearance or EC50. The name was first used in `Harun_2019_cysticFibrosis.R`
+  and registered with the Ramesh 2025 extraction.
+gloss: canonical age or time at half of the maximum change of a disease-progression
+  sigmoid
+section: Paper-named mechanistic parameters

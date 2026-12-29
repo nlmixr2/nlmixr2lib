@@ -1,0 +1,357 @@
+---
+title: "Itraconazole amorphous solid dispersion tablet IVIVC (Coutinho 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Itraconazole amorphous solid dispersion tablet IVIVC (Coutinho 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Coutinho 2025 develops an FDA level A in vitro/in vivo correlation (IVIVC) for
+itraconazole, a BCS class II drug, delivered from three spray-dried amorphous
+solid dispersion (ASD) immediate-release 100 mg tablets. The three tablets
+differ in the grade of HPMCAS polymer, the amount of disintegrant, and the
+compaction process, giving fast, medium and slow in vitro release. A
+commercial Sporanox oral solution was given in the same four-way crossover and
+supplies the disposition model.
+
+The IVIVC is a single differential-equation model:
+
+* the undissolved tablet (`depot`) dissolves into the gut lumen (`gut_lumen`)
+  by a non-sink, solubility-limited equation (Eqs. 2-4), with a
+  per-formulation precipitation term for the fast tablet only;
+* dissolution in vivo is slowed by a per-formulation time-scaling factor `Sf`
+  (Eqs. 8-10) and the tablet dose is lagged;
+* dissolved drug permeates first-order into a two-compartment disposition
+  (Eqs. 5-7) whose rate constants and volume come from the oral-solution fit.
+
+Only the oral solution's absolute bioavailability (38.1% of each 100 mg dose,
+i.e. 38.1 mg) is available for dissolution and absorption.
+
+```{r model-meta}
+mod <- readModelDb("Coutinho_2025_itraconazole_ivivc")
+
+# The model was fitted to mean profiles and declares no random effects, so a
+# solve gives the typical profile. rxode2 warns on every solve without omega;
+# muffle that one warning only.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+* Model: `r rxode2::rxode(mod)$description`
+* Citation: `r rxode2::rxode(mod)$reference`
+* Article: <https://doi.org/10.1007/s11095-025-03837-z>
+
+# Population
+
+The clinical study (NCT04035187) was an open-label, randomised, single-dose,
+fasted, four-way crossover in healthy adults at the University of Maryland.
+Twelve subjects completed all four periods; Subject-002 was excluded for a
+within-subject change in CYP3A handling across dosing rounds (one product was
+given more than a year before the others, around the COVID-19 shutdown), so the
+IVIVC was fitted to the mean profiles of the remaining 11. Demographics of the
+12 completers (Table S3): 58% female; 58% White, 25% Black, 17% Asian; 8 of 12
+younger than 30 years. Weight and exact ages were not reported.
+
+```{r population}
+pop <- rxode2::rxode(mod)$meta$population
+str(pop)
+```
+
+# Source trace
+
+Every parameter is fixed from the paper; the model estimates nothing (it is a
+reproduction of the authors' final IVIVC).
+
+| Quantity | Symbol | Value | Source |
+|---|---|---|---|
+| Permeation rate constant | kp | 19.4 /h | Oral Solution Disposition Model text |
+| Central to peripheral | k12 | 0.221 /h | Oral Solution Disposition Model text |
+| Peripheral to central | k21 | 0.0807 /h | Oral Solution Disposition Model text |
+| Elimination rate | kel | 0.201 /h | Oral Solution Disposition Model text |
+| Central volume | V | 102 L | Oral Solution Disposition Model text |
+| Available fraction | F | 0.381 | Table IV (oral solution absolute bioavailability) |
+| Tablet lag time | Tlag | 0.676 h | Addition of Lag Time and Scaling Factor |
+| Dissolution rate coeff. | kd | 1807 / 103.6 / 68.67 mL/mg/h | Table V (Fast / Medium / Slow) |
+| Solubility | cs | 0.0358 / 0.0253 / 0.0211 mg/mL | Table V |
+| Precipitation coeff. | kpp | 45.49 (Fast only) | Table V |
+| Dissolution-vessel volume | Vdiss | 900 mL | In Vitro Dissolution methods |
+| Time-scaling factor | Sf | 0.0178 / 0.213 / 0.217 | Table V (Regression Sf) |
+| Dissolution ODE | | Eqs. 2-4, 8-10 | In Vitro Dissolution Modeling |
+| Disposition ODE | | Eqs. 5-7 | Convolution of Tablet Dissolution |
+
+The model uses the Table V **Regression Sf** values (0.0178 / 0.213 / 0.217),
+which are what the final IVIVC predictions in Table VI are built on. The
+printed regression equation (Eq. 11, `Sf = -0.000121 * kd + 0.2251`) does not
+reproduce the fast tablet's Regression Sf: it gives `Sf = 0.0065` for
+`kd = 1807`, which would halve the fast Cmax. Regressing the three fitted
+Sf values on kd ourselves gives a slope of about `-0.0001143` and an intercept
+of about `0.2245`, which returns the Table V values; the printed slope/intercept
+is a rounding of that fit. We therefore use the tabulated Regression Sf
+values directly (see Assumptions and deviations).
+
+# In vitro dissolution
+
+Setting `Sf = 1`, suppressing permeation and lag, and reading the gut-lumen
+amount reproduces the in vitro dissolution test (Fig. 4, crushed tablets, USP
+apparatus II at 50 rpm, pH 6.4, 900 mL). The non-sink equation stops dissolving
+when the dissolved amount reaches `cs * Vdiss`, which sets each formulation's
+maximum percent dissolved; the fast tablet then declines slightly from
+precipitation.
+
+```{r invitro}
+invitro <- rxode2::ini(
+  mod,
+  livivc_tscale_fast = 0, livivc_tscale_medium = 0, livivc_tscale_slow = 0,
+  lka = log(1e-9), ltlag = log(1e-9)
+)
+tv <- c(seq(0, 2, by = 1 / 60), seq(2.5, 4, by = 0.5))
+invitro_ev <- function(med, slow) {
+  data.frame(
+    time = c(0, tv), amt = c(100, rep(0, length(tv))),
+    evid = c(1, rep(0, length(tv))),
+    cmt = c("depot", rep("gut_lumen", length(tv))),
+    FORM_ITRACONAZOLE_MEDIUM = med, FORM_ITRACONAZOLE_SLOW = slow
+  )
+}
+diss <- bind_rows(
+  solve_typical(invitro, invitro_ev(0, 0), addlKeepsCov = FALSE) |>
+    as.data.frame() |> mutate(formulation = "Fast"),
+  solve_typical(invitro, invitro_ev(1, 0), addlKeepsCov = FALSE) |>
+    as.data.frame() |> mutate(formulation = "Medium"),
+  solve_typical(invitro, invitro_ev(0, 1), addlKeepsCov = FALSE) |>
+    as.data.frame() |> mutate(formulation = "Slow")
+) |>
+  mutate(pct_dissolved = 100 * gut_lumen / 38.1)
+
+ggplot(diss, aes(time, pct_dissolved, colour = formulation)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Percent dissolved (of 38.1 mg available)",
+    colour = NULL,
+    title = "In vitro dissolution reproduced from the fixed Polli-model parameters",
+    caption = "Replicates Fig. 4 of Coutinho 2025 (crushed tablets, USP II, pH 6.4)."
+  )
+```
+
+```{r invitro-check}
+# Maximum percent dissolved is set by cs * Vdiss / available dose. The paper
+# reports 84.7 / 59.7 / 49.8% for Fast / Medium / Slow (cs footnote, Table V).
+max_pct <- diss |>
+  group_by(formulation) |>
+  summarise(max_pct = max(pct_dissolved), .groups = "drop")
+max_pct
+ref_max <- c(Fast = 84.7, Medium = 59.7, Slow = 49.8)
+stopifnot(all(abs(max_pct$max_pct - ref_max[max_pct$formulation]) < 3))
+```
+
+# In vivo profiles
+
+```{r invivo}
+grid <- c(0, 1, 2, 3, 4, 5, 6, 8, 12, 15, 24, 36, 48)
+oral_grid <- c(grid, 72)
+tablet_ev <- function(med, slow) {
+  data.frame(
+    time = c(0, grid), amt = c(100, rep(0, length(grid))),
+    evid = c(1, rep(0, length(grid))),
+    cmt = c("depot", rep("central", length(grid))),
+    FORM_ITRACONAZOLE_MEDIUM = med, FORM_ITRACONAZOLE_SLOW = slow
+  )
+}
+oral_ev <- data.frame(
+  time = c(0, oral_grid), amt = c(100, rep(0, length(oral_grid))),
+  evid = c(1, rep(0, length(oral_grid))),
+  cmt = c("gut_lumen", rep("central", length(oral_grid))),
+  FORM_ITRACONAZOLE_MEDIUM = 0, FORM_ITRACONAZOLE_SLOW = 0
+)
+sim <- bind_rows(
+  as.data.frame(solve_typical(mod, oral_ev, addlKeepsCov = FALSE)) |>
+    mutate(formulation = "Oral solution"),
+  as.data.frame(solve_typical(mod, tablet_ev(0, 0), addlKeepsCov = FALSE)) |>
+    mutate(formulation = "Fast"),
+  as.data.frame(solve_typical(mod, tablet_ev(1, 0), addlKeepsCov = FALSE)) |>
+    mutate(formulation = "Medium"),
+  as.data.frame(solve_typical(mod, tablet_ev(0, 1), addlKeepsCov = FALSE)) |>
+    mutate(formulation = "Slow")
+)
+
+sim |>
+  filter(time <= 48) |>
+  ggplot(aes(time, Cc, colour = formulation)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Itraconazole (ng/mL)", colour = NULL,
+    title = "Predicted plasma profiles for the three tablets and oral solution",
+    caption = "Replicates Fig. 2 (oral solution) and Fig. 6 (tablet predictions) of Coutinho 2025."
+  )
+```
+
+# PKNCA
+
+Non-compartmental analysis on the paper's sampling grid, compared to the
+authors' IVIVC predictions (Table VI, internal predictability). The tablet NCA
+is the right check: Table VI compares the model's own predictions to the
+observed data, and the tablet predicted Cmax / AUC are what the model is
+required to reproduce.
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = formulation, id = as.integer(factor(formulation))) |>
+  select(id, time, Cc, treatment)
+dose <- conc |>
+  distinct(id, treatment) |>
+  mutate(time = 0, amt = 100)
+o_conc <- PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE
+)
+nca <- suppressWarnings(pk.nca(PKNCAdata(o_conc, o_dose, intervals = intervals)))
+sim_nca <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs")) |>
+  select(treatment, PPTESTCD, PPORRES)
+
+# Table VI predicted (tablets) and Table III observed average profile (oral
+# solution, which has no Table VI row).
+ref_nca <- tribble(
+  ~treatment, ~PPTESTCD, ~PPORRES,
+  "Fast", "cmax", 147.6, "Fast", "auclast", 1388.1, "Fast", "aucinf.obs", 1585.0,
+  "Medium", "cmax", 98.7, "Medium", "auclast", 979.6, "Medium", "aucinf.obs", 1119.6,
+  "Slow", "cmax", 73.4, "Slow", "auclast", 813.2, "Slow", "aucinf.obs", 931.9,
+  "Oral solution", "cmax", 254.6, "Oral solution", "auclast", 1614.6, "Oral solution", "aucinf.obs", 1751.4
+)
+
+cmp <- ncaComparisonTable(
+  sim_nca, ref_nca,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL")
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated NCA vs Table VI predicted (tablets) / Table III observed average (oral solution) of Coutinho 2025."
+)
+```
+
+```{r pknca-check}
+pct <- sim_nca |>
+  inner_join(ref_nca, by = c("treatment", "PPTESTCD"), suffix = c("_sim", "_ref")) |>
+  mutate(pct_diff = 100 * (PPORRES_sim - PPORRES_ref) / PPORRES_ref)
+
+# Tablet rows: a deterministic solve of the fixed model against the authors'
+# predictions from the same model, so the agreement is tight.
+tablet <- pct |> filter(treatment %in% c("Fast", "Medium", "Slow"))
+# Oral solution: our solve vs the observed average profile (Table III), a
+# looser envelope because the disposition was fitted to that curve, not
+# predicted from it.
+oral <- pct |> filter(treatment == "Oral solution")
+stopifnot(
+  all(abs(tablet$pct_diff) < 3),
+  all(abs(oral$pct_diff) < 6)
+)
+```
+
+The three tablet Cmax and AUC values reproduce the Table VI predictions within
+3% (the Medium and Slow Cmax match to the first decimal place), and the oral
+solution agrees with its observed average profile within 6%. All of the
+model's parameters except the formulation Tlag and Sf come from the oral
+solution; the tablet profiles are genuine out-of-sample predictions, which is
+what makes this a level A IVIVC.
+
+# Dissolution sensitivity (safe space)
+
+The paper defines a dissolution safe space around the Medium tablet by scaling
+the solubility `cs` by 1.14-fold up and down, which moves Cmax or AUC0-inf by
+at most 20% relative to the observed Medium profile (Fig. 7). Reproducing that
+scaling:
+
+```{r sensitivity}
+sens <- function(scale) {
+  m <- rxode2::ini(mod, lcsol_medium = log(0.0253 * scale))
+  d <- as.data.frame(solve_typical(m, tablet_ev(1, 0), addlKeepsCov = FALSE))
+  d3 <- tail(d, 3)
+  lambda_z <- -coef(lm(log(d3$Cc) ~ d3$time))[2]
+  aucinf <- sum(diff(d$time) * (head(d$Cc, -1) + tail(d$Cc, -1)) / 2) +
+    tail(d$Cc, 1) / lambda_z
+  data.frame(scale = scale, cmax = max(d$Cc), aucinf = aucinf)
+}
+safe <- bind_rows(sens(1 / 1.14), sens(1), sens(1.14))
+safe
+```
+
+```{r sensitivity-check}
+# Observed Medium Cmax 91.6 ng/mL and AUC0-inf 1205.3 ng*h/mL (Table III).
+# The +-14% cs scaling should bracket about +-20% of these.
+obs_cmax <- 91.6
+obs_aucinf <- 1205.3
+up <- safe |> filter(scale == 1.14)
+dn <- safe |> filter(abs(scale - 1 / 1.14) < 1e-6)
+stopifnot(
+  # Upper cs: Cmax is the more sensitive of the two, near the +20% edge.
+  abs(100 * (up$cmax - obs_cmax) / obs_cmax - 20) < 6,
+  # Lower cs: AUC0-inf is the more sensitive, near the -20% edge.
+  abs(100 * (dn$aucinf - obs_aucinf) / obs_aucinf + 20) < 6
+)
+```
+
+A 14% increase in `cs` raises the Medium Cmax to about the +20% limit of the
+observed Cmax; a 14% decrease lowers AUC0-inf to about the -20% limit of the
+observed AUC0-inf. This matches the paper's conclusion that Cmax bounds the
+upper edge of the safe space and AUC0-inf the lower edge.
+
+# Assumptions and deviations
+
+* **Regression Sf, not Eq. 11.** The final IVIVC predictions (Table VI) are
+  built on the Table V Regression Sf values (0.0178 / 0.213 / 0.217). The
+  printed regression equation Eq. 11
+  (`Sf = -0.000121 * kd + 0.2251`) does not reproduce the fast tablet's
+  Regression Sf (it returns 0.0065 instead of 0.0178), because its slope and
+  intercept are rounded; a least-squares fit of the three Fitted Sf values on
+  kd gives about `-0.0001143 * kd + 0.2245`, which returns the tabulated
+  values. The model therefore stores the Table V Regression Sf values
+  directly.
+* **Sf as the IVIVC time-scaling factor.** `Sf` multiplies the dissolution
+  rate coefficient `kd` in an autonomous dissolution ODE, which is the same as
+  evaluating the in vitro dissolution on the clock `Sf * t`. It is therefore
+  stored as the registered IVIVC time-scaling factor `livivc_tscale` (one per
+  formulation), with the time-shaping exponent at 1.
+* **kpp units.** Table V prints the precipitation coefficient kpp in
+  `mL/mg per h`, but Eq. 3 applies it as `kpp * Md / Vdiss` (giving mg/h),
+  which balances dimensionally only if kpp is in mL/h. The model treats the
+  tabulated 45.49 as mL/h, since that is the form the equation uses. kpp acts
+  on the fast tablet only (NA for Medium and Slow).
+* **Available dose in the dissolution equation.** Eqs. 2-4 and 8-10 use
+  `Dose = 38.1 mg` as the amount available at t = 0 (the oral solution's
+  absolute bioavailability of the 100 mg dose). The model computes this as
+  `F * podo(depot)`, so the back-concentration term is scaled consistently
+  with the available dose.
+* **No variability.** The IVIVC was fitted to mean (average) profiles, so the
+  model has no between-subject variability and no reported residual error
+  (`propSd` fixed at 0). Simulating a cohort reproduces the single typical
+  profile.
+* **Disposition from the oral solution.** k12, k21, kel, V and kp are fixed
+  from the oral-solution fit and are not re-estimated per tablet; only Tlag
+  and Sf are tablet-specific, which is the strength the authors emphasise.
+* **Tmax.** The predicted Medium Tmax falls at 2 h on the sampling grid versus
+  the observed 3 h (Table III); the structural prediction is retained as is.

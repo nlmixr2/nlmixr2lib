@@ -1,0 +1,18 @@
+names:
+- STUDY_B7451006
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the abrocitinib phase IIb atopic-dermatitis dose-ranging
+  study B7451006 (NCT02780167), 0 = record from any other study in the pooled analysis.
+  Per-record (study-fixed) binary indicator.
+reference_category: 0 (the reference studies B7451001, B7451004, B7451013, B7451017,
+  B7451019, B7451020 and B7451027).
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+notes: Auto-approved member of the `STUDY_<id>` family; affects only the residual
+  error.
+gloss: canonical for the abrocitinib phase IIb atopic-dermatitis dose-ranging study
+  B7451006 (NCT02780167) indicator
+section: Formulation / assay / study

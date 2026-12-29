@@ -1,0 +1,50 @@
+names:
+- FORM_RUTIN_EXTRACT
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the administered rutin (quercetin-3-O-rutinoside) was delivered
+  inside a botanical extract matrix; 0 = the same flavonoid was administered as the
+  isolated pure compound. The contrast is a whole-matrix effect: the extract carries
+  an uncharacterised mixture of co-constituents whose proposed mechanisms are displacement
+  of rutin from plasma protein binding (raising free fraction, hence distribution
+  volume and clearance) and P-glycoprotein inhibition at the enterocyte (raising conjugate
+  absorption and enteric recirculation). It is therefore a property of the administered
+  product, not of the animal. Name the specific extract in `covariateData[[FORM_RUTIN_EXTRACT]]$notes`;
+  the founding models use the hydroethanolic extract of *Physalis peruviana* calyces
+  standardised to 14.80 ug rutin per mg.'
+reference_category: 0 (pure rutin, the isolated analytical-standard compound).
+source_aliases:
+- alias: RUT
+  note: '`source of rutin` -- Dominguez More 2024 Section 2.3.2 ("using the source
+    of rutin as categorical covariate (pure compound or extract)"); `RUT` / `EXT`
+    -- the arm labels used throughout that paper''s tables and figures.'
+  from: header
+- alias: EXT
+  note: '`source of rutin` -- Dominguez More 2024 Section 2.3.2 ("using the source
+    of rutin as categorical covariate (pure compound or extract)"); `RUT` / `EXT`
+    -- the arm labels used throughout that paper''s tables and figures.'
+  from: header
+example_models:
+- DominguezMore_2024_rutin_rabbit.R
+- DominguezMore_2024_quercetin_rabbit.R
+- DominguezMore_2024_rutin_human.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` canonical family, alongside
+  `FORM_CLO_GENERIC` and the `FORM_LNG_IUS*` device selectors. The `<formulation>`
+  token is `EXTRACT` rather than a named product because what is contrasted is "inside
+  a plant extract" against "pure compound", the standard design of a herbal-medicine
+  matrix-effect study; a second botanical extract of rutin would reuse this column
+  and record its identity in the per-model notes rather than register a sibling. Distinct
+  from `FORM_TABLET` / `FORM_CAPSULE` / `FORM_SOLUTION`, which contrast dosage forms
+  of one drug product, and from `DOSE_GHI_MLKG`, which is the volume dose of a herbal
+  injection whose rutin content is one of eight quantified constituents (`Chen_2024_rutin_rat.R`)
+  -- that column is a continuous dose, not a matrix indicator. **Confounding warning:**
+  in both founding rabbit models the extract arm and the pure-compound arm did not
+  receive equal rutin doses (1.48 vs 0.37 mg/kg intravenously; 7.4 vs 100 mg/kg orally),
+  because the extract dose was set by the extract's own reference dose and rutin content.
+  The authors fitted no dose effect, so any dose-nonlinearity is absorbed into this
+  covariate's coefficients; record the per-arm doses in `covariateData[[FORM_RUTIN_EXTRACT]]$notes`
+  for every model that uses it.
+gloss: canonical for rutin-within-a-botanical-extract-matrix versus pure-compound
+  indicator
+section: Formulation / assay / study

@@ -1,0 +1,16 @@
+names:
+- infusate_volume
+role: ODE state holding the VOLUME (mL) of infused fluid not yet delivered, for models
+  in which the infused fluid itself -- not only the drug it carries -- has a mechanistic
+  effect, typically the bulk-flow velocity an intrathecal infusion imposes on the
+  CSF. It is dosed in mL with the infusion's rate or duration, and its outflow `Q
+  = ka * infusate_volume` (mL/min) is the volumetric flow rate that enters the receiving
+  space. A drug-free flush is a volume-only dose into this state; the drug amount
+  is dosed separately into `depot` with the same timing.
+example_models: Linninger_2023_aso_monkey.R
+notes: Holds no drug (its `compartmentData` analyte is the infusate volume, units
+  mL). Distinct from `infusion_container`, which holds the drug amount remaining in
+  a prepared container; `infusate_volume` holds fluid and is used together with an
+  ordinary drug depot. Ratified by the maintainers 2026-12-10.
+gloss: canonical infused-fluid volume state
+section: Infusion-solution (in-container) states

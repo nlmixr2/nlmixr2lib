@@ -1,0 +1,31 @@
+names:
+- LIVER_RESECT_MAJOR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = major hepatic resection (three or more liver segments resected),
+  0 = minor hepatic resection (two liver segments resected). Time-fixed per subject,
+  describing the surgical exposure rather than a chronic hepatic-impairment state.
+  Distinct from the `HEPIMP_*` family (which classifies chronic liver disease by NCI
+  ODWG / Child-Pugh criteria) because major hepatic resection produces a transient
+  reduction in metabolic capacity that recovers within 2-3 weeks in patients with
+  normal underlying liver function (Ollier 2015 Discussion citing Fortner et al.,
+  Ann Surg 1987).
+reference_category: 0 (minor resection; two liver segments)
+source_aliases:
+- alias: NSH
+  note: '`NSH` -- used in `Ollier_2015_ropivacaine.R` (Ollier 2015 paper notation,
+    dichotomised: NSH = 0 for 2 segments, NSH = 1 for 3, 4 or 5 segments per Methods
+    ''Covariate model'').'
+  from: bullet
+example_models: Ollier_2015_ropivacaine.R
+notes: 'Specific scope pending a second liver-resection-popPK model to ratify the
+  name. The dichotomisation at >= 3 segments reflects the Ollier 2015 analytical choice;
+  a future model that parameterises resection extent as a continuous count of segments
+  should introduce a separate canonical rather than repurpose LIVER_RESECT_MAJOR.
+  Do not confuse with the `HEPIMP_*` family: `HEPIMP_MILD` / `HEPIMP_MOD` / `HEPIMP_SEV`
+  etc. describe chronic hepatic impairment classified from labs (bilirubin, AST) or
+  Child-Pugh scores, whereas LIVER_RESECT_MAJOR is a surgical-exposure covariate that
+  acts on drug clearance for the transient postoperative window.'
+gloss: canonical for major hepatic-resection indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

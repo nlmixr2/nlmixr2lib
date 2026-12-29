@@ -1,0 +1,23 @@
+names:
+- f_ffm_vp
+type: paper-named-param
+role: 'Unitless fraction (0-1) of the peripheral volume that scales with fat-free
+  (lean) body mass, the remainder `1 - f_ffm_vp` scaling with fat mass, in the LBW/FM
+  body-composition approach of Huisinga et al. 2012: `vp <- exp(lvp + etalvp) * (f_ffm_vp
+  * FFM / ref_ffm + (1 - f_ffm_vp) * FM / ref_fm)`. Both reference values are the
+  cohort medians the typical `vp` is quoted at.'
+source_aliases:
+- alias: R
+  note: '`R` -- Bindellini 2025 Table 2 (''scaling factor in the LBW/FM approach (fraction
+    scaled with LBW)'').'
+  from: bullet
+example_models: Bindellini_2025_cefazolin.R
+notes: Ratified by the maintainers 2026-11-06 (PMC11947583). The `f_<covariate>_<param>`
+  shape names the covariate share and the parameter it splits; a model applying the
+  same split to another parameter takes the matching suffix (`f_ffm_vc`, `f_ffm_cl`).
+  Distinct from the normal-fat-mass `ffat` approach (`NFM = FFM + ffat * FM`), which
+  adds a weighted fat mass to the full fat-free mass and then applies one power exponent;
+  here the two body-composition terms are separately normalised and linearly weighted.
+gloss: canonical fraction of a volume that scales with fat-free mass in the LBW/FM
+  approach
+section: Nested (multi-level) random effects

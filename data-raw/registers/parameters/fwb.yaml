@@ -1,0 +1,10 @@
+names:
+- fwb
+type: bare-pk
+role: Bare counterpart of `lfwb`. Unitless constant relating equilibrium breath concentration
+  to exposure-medium (water) concentration, `fwb <- exp(lfwb + etalfwb)` and `Css
+  <- fwb * WATER_CHLOROFORM`.
+example_models: Gordon_1998_chloroform_1cmt.R
+notes: See `lfwb` above.
+gloss: canonical bare water-to-breath equilibrium partition constant
+section: Bare structural PK parameters

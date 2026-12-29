@@ -1,0 +1,19 @@
+names:
+- STUDY_CAZAVI_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation belongs to the Phase 3 stratum of the Li 2019 pooled
+  ceftazidime-avibactam popPK analysis (RECLAIM 1/2, RECLAIM 3, RECAPTURE 1/2, REPRISE
+  and REPROVE); 0 = otherwise. Paired with `STUDY_CAZAVI_PHASE2`.
+reference_category: 0 with `STUDY_CAZAVI_PHASE2` also 0 (Phase 1 stratum).
+example_models:
+- Li_2019_avibactam.R
+- Li_2019_ceftazidime.R
+- Franzese_2022_ceftazidime.R
+- Franzese_2022_avibactam.R
+notes: Specific scope; see `STUDY_CAZAVI_PHASE2` for the full family rationale and
+  for why the pair is not collapsed into one flag.
+gloss: canonical for Li 2019 ceftazidime-avibactam phase 3 residual-error stratum
+  indicator
+section: Formulation / assay / study

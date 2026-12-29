@@ -150,7 +150,7 @@ recorded in the Errata.
 | `slope` (CKD, paper `KEPO`) | mL/mIU | `slope * Cc` must be dimensionless inside `(1 + slope * Cc)`; the paper reports `KEPO` without units |
 | `slope` (CIA, paper `Kcarb`) | mL/ug | `slope * Cc_carb` must be dimensionless inside `(1 - slope * Cc_carb)`; Table 2 prints "h-1", which cannot be right |
 | `precursor1` ... `erythrocytes` | 1e12 cells/L | same scale as `RBC0` |
-| `tp`, `trbc`, `mtt` | h | lifespans / mean transit time |
+| `t_precursor_lifespan`, `mtt_rbc`, `mtt` | h | lifespans / mean transit time |
 | `gamma` | unitless | exponent on `(rbc0 / erythrocytes)` |
 | `mch` | pg/cell | `hb = mch * erythrocytes / 10` gives g/dL |
 | `erfe_base`, `erfe_induced`, `transit1`, `transit2`, `erfe` | ng/mL | ERFE concentration scale |
@@ -332,23 +332,23 @@ the balance non-trivial.
 
 ```{r flux-balance}
 th <- ckd$theta
-tp   <- exp(th[["ltp"]])
-trbc <- exp(th[["ltrbc"]])
+t_precursor_lifespan   <- exp(th[["lt_precursor_lifespan"]])
+mtt_rbc <- exp(th[["lmtt_rbc"]])
 rbc0 <- exp(th[["lrbase_rbc"]])
 ampn <- th[["ampn"]]
 ampc <- th[["ampc"]]
 
-kin0 <- rbc0 / ((trbc + tp) * ampn * ampc)
-p1   <- rbc0 * tp / ((trbc + tp) * ampc * ampn)
-p2   <- rbc0 * tp / ((trbc + tp) * ampc)
-p3   <- rbc0 * tp / (trbc + tp)
+kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * ampn * ampc)
+p1   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc * ampn)
+p2   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc)
+p3   <- rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
 p4   <- p3
 rbc  <- rbc0 - p3
 
 flux <- data.frame(
   pool = c("precursor1", "precursor2", "precursor3", "precursor4", "erythrocytes"),
-  flux_in  = c(kin0,          ampn * p1 / tp, ampc * p2 / tp, p3 / tp, p4 / tp),
-  flux_out = c(p1 / tp,       p2 / tp,        p3 / tp,        p4 / tp, rbc / trbc)
+  flux_in  = c(kin0,          ampn * p1 / t_precursor_lifespan, ampc * p2 / t_precursor_lifespan, p3 / t_precursor_lifespan, p4 / t_precursor_lifespan),
+  flux_out = c(p1 / t_precursor_lifespan,       p2 / t_precursor_lifespan,        p3 / t_precursor_lifespan,        p4 / t_precursor_lifespan, rbc / mtt_rbc)
 )
 flux$imbalance <- flux$flux_in - flux$flux_out
 flux$rel_imbalance <- flux$imbalance / flux$flux_out
@@ -834,6 +834,6 @@ the maintainer's consideration and deliberately **not** made here:
 Everything else uses existing canonical names: `central` / `peripheral1`
 (rHuEPO), `precursor1` ... `precursor4`, `erythrocytes`, `transit1` /
 `transit2`, `hb`, and the parameter canonicals `lvmax` / `lkm` / `lvc` /
-`lkel` / `lk12` / `lk21` / `lmtt` / `ltp` / `lgamma` / `lrbase_rbc` /
+`lkel` / `lk12` / `lk21` / `lmtt` / `lt_precursor_lifespan` / `lgamma` / `lrbase_rbc` /
 `lslope` / `lkin`-family `lkout` / `lktr` / `lemax` / `lec50` and the circadian
 trio `lrm` / `lra` / `ltacro`.

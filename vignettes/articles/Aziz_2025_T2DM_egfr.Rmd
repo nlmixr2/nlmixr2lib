@@ -1,0 +1,352 @@
+---
+title: "eGFR disease progression in type 2 diabetes (Aziz 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{eGFR disease progression in type 2 diabetes (Aziz 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Aziz_2025_T2DM_egfr"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Aziz_2025_T2DM_egfr"))$description`
+* Article: <https://doi.org/10.1111/1753-0407.70104> (open access; PMC12141788)
+
+Aziz 2025 fitted a linear disease-progression model to 3241 eGFR
+measurements from 251 Malaysian adults with type 2 diabetes mellitus (T2DM),
+followed every six months from the diagnosis of diabetes for up to 6.6 years
+(NONMEM 7.4, FOCE with interaction). eGFR declines from an estimated baseline
+by a constant fraction of that baseline per year, and five covariates scale
+the whole trajectory: concomitant metformin, fasting blood sugar (FBS) above
+7.4 mmol/L, concomitant angiotensin II receptor blockers (ARBs), concomitant
+statins and cardiovascular disease (CVD).
+
+```{r load-model}
+mod <- readModelDb("Aziz_2025_T2DM_egfr")
+mod_ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+The development cohort (Aziz 2025 Table 1) comprised 155 patients without
+and 96 with diabetic nephropathy (DN), aged 18-65 years at inclusion (mean
+49.9 and 48.9 years), 38.2% female, and 70.1% Malay, 21.9% Indian and 8.0%
+Chinese. Mean baseline eGFR was 87.4 +/- 16.1 (non-DN) and 82.6 +/- 17.6
+(DN) mL/min/1.73 m^2, and mean FBS 8.2 +/- 2.9 and 9.1 +/- 3.1 mmol/L.
+Patients with proteinuria at the diagnosis of T2DM, non-diabetic
+nephropathy, cancer, other chronic complications that may damage the kidney,
+and pregnant women were excluded. A separate cohort of 109 patients was used
+for external validation. Table 1 does not report how many patients used
+metformin, ARBs or statins, or how many had CVD.
+
+```{r population}
+str(mod_ui$population)
+```
+
+# Source trace
+
+| Element | Value in the model | Source |
+|---|---|---|
+| Structural equation | `egfr = rbase * (1 + slope_dp * t) * cov_factor` | Table 5 rows 2-11: S(t) = S0 * (1 + alpha t) x (1 + theta1 metformin + ...) |
+| Covariate factor | `1 + e_conmed_metformin_rbase * CONMED_METFORMIN + e_fpg_rbase * (FPG - 7.4) + e_conmed_arb_rbase * CONMED_ARB + e_conmed_statin_rbase * CONMED_STATIN + e_dis_cvd_rbase * DIS_CVD` | Table 5 row 6 (final forward-addition model); rows 7-11 confirm the set |
+| Time | `t` in years since the T2DM diagnosis | Table 5 footnote ('t, time since diagnosis'); Figure 1 x-axis |
+| `lrbase` | log(84.6) mL/min/1.73 m^2 | Table 6, Baseline eGFR 84.6 (RSE 2%) |
+| `slope_dp` | -0.0041 1/year | Table 6, Rate of DP -0.0041 (RSE 20%) |
+| `e_conmed_metformin_rbase` | 0.029 | Table 6, Metformin (RSE 28%) |
+| `e_fpg_rbase` | -0.0038 per mmol/L | Table 6, FBS (RSE 34%) |
+| `e_conmed_arb_rbase` | 0.0361 | Table 6, ARBs (RSE 32%) |
+| `e_conmed_statin_rbase` | 0.0314 | Table 6, Statin (RSE 33%) |
+| `e_dis_cvd_rbase` | -0.0925 | Table 6, CVD (RSE 25%) |
+| `etalrbase` | log(1 + 0.187^2) | Table 6, BSV base 18.7% (RSE 9%); exponential BSV, Data S1 Equation 2 |
+| `etaslope_dp` | log(1 + 1.578^2) | Table 6, BSV alpha 157.8% (RSE 16%) |
+| `addSd` | 6.29 mL/min/1.73 m^2 | Table 6 residual error 6.29 (RSE 3%); additive per Tables 2-3 (see Assumptions) |
+
+# Typical trajectories
+
+The typical patient on no co-medication, without CVD and with FBS at the
+7.4 mmol/L reference loses 0.41% of the baseline per year: 84.6 falls to
+82.2 mL/min/1.73 m^2 after 7 years. Because the covariate factor multiplies
+the whole trajectory, each covariate shifts eGFR by a constant fraction at
+every time point.
+
+```{r typical}
+scenarios <- tibble::tribble(
+  ~scenario, ~CONMED_METFORMIN, ~FPG, ~CONMED_ARB, ~CONMED_STATIN, ~DIS_CVD,
+  "Reference (no co-medication, FBS 7.4, no CVD)", 0, 7.4, 0, 0, 0,
+  "Metformin + ARB + statin", 1, 7.4, 1, 1, 0,
+  "CVD", 0, 7.4, 0, 0, 1,
+  "FBS 12 mmol/L", 0, 12, 0, 0, 0,
+  "CVD + FBS 12 mmol/L", 0, 12, 0, 0, 1
+) |>
+  mutate(id = row_number())
+
+typ_events <- scenarios |>
+  tidyr::crossing(time = seq(0, 7, by = 0.25)) |>
+  mutate(evid = 0) |>
+  arrange(id, time)
+
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_events) |>
+  as.data.frame() |>
+  left_join(dplyr::select(scenarios, id, scenario), by = "id")
+
+ggplot(typ, aes(time, egfr, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Years since T2DM diagnosis",
+    y = "Typical eGFR (mL/min/1.73 m^2)",
+    colour = NULL,
+    caption = "Typical-value trajectories implied by Aziz 2025 Tables 5 and 6."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+The packaged solve reproduces the Table 5 equation evaluated by hand, which
+pins the structure and every transcribed coefficient (both sides use the
+same parameters, so the bound is numerical precision).
+
+```{r typical-check}
+closed_form <- typ |>
+  dplyr::select(id, time, egfr) |>
+  left_join(dplyr::select(scenarios, -scenario), by = "id") |>
+  mutate(
+    egfr_hand = 84.6 * (1 - 0.0041 * time) *
+      (1 + 0.029 * CONMED_METFORMIN - 0.0038 * (FPG - 7.4) +
+        0.0361 * CONMED_ARB + 0.0314 * CONMED_STATIN - 0.0925 * DIS_CVD)
+  )
+stopifnot(max(abs(closed_form$egfr - closed_form$egfr_hand)) < 1e-8)
+```
+
+## Covariate effects in mL/min/1.73 m^2
+
+The Results and Abstract restate the Table 6 coefficients as annual changes
+(CVD -1.05, ARBs +0.4, statin +0.34, metformin +0.32 mL/min/1.73 m^2 per
+year, and -0.043 per mmol/L of FBS above 7.4). Under the Table 5 equation a
+covariate is a constant fractional shift, so its size in mL/min/1.73 m^2 is
+`84.6 * theta` at baseline. The quoted annual figures equal that shift spread
+over roughly 7.5 years of follow-up, which is how the table below reads them;
+they are not a separate slope in the model.
+
+```{r covariate-shifts}
+shifts <- tibble::tibble(
+  Covariate = c("CVD", "ARBs", "Statin", "Metformin", "FBS (per mmol/L above 7.4)"),
+  theta = c(-0.0925, 0.0361, 0.0314, 0.029, -0.0038),
+  quoted_per_year = c(-1.05, 0.4, 0.34, 0.32, -0.043)
+) |>
+  mutate(
+    shift_at_baseline = 84.6 * theta,
+    implied_years = shift_at_baseline / quoted_per_year
+  )
+shifts |>
+  dplyr::rename(
+    "Table 6 coefficient" = theta,
+    "Shift at baseline (mL/min/1.73 m^2)" = shift_at_baseline,
+    "Quoted change (mL/min/1.73 m^2/year)" = quoted_per_year,
+    "Shift / quoted change (years)" = implied_years
+  ) |>
+  knitr::kable(digits = c(0, 4, 3, 2, 2))
+```
+
+# Virtual cohort
+
+Aziz 2025 does not report the prevalence of metformin, ARB or statin use, or
+of CVD, so the cohort below uses illustrative values (half of the patients on
+each drug class, a quarter with CVD). FBS is drawn from a normal distribution
+with the pooled Table 1 mean and SD, truncated to 4-20 mmol/L. Covariates
+are held constant within a patient. 200 patients are observed every six
+months from 0.5 to 7 years, as in the study design.
+
+```{r cohort}
+set.seed(20251208)
+rxode2::rxSetSeed(20251208)
+n_sub <- 200
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  CONMED_METFORMIN = rbinom(n_sub, 1, 0.5),
+  CONMED_ARB = rbinom(n_sub, 1, 0.5),
+  CONMED_STATIN = rbinom(n_sub, 1, 0.5),
+  DIS_CVD = rbinom(n_sub, 1, 0.25),
+  FPG = pmin(pmax(rnorm(n_sub, mean = 8.6, sd = 3.0), 4), 20)
+)
+vpc_events <- cohort |>
+  tidyr::crossing(time = seq(0.5, 7, by = 0.5)) |>
+  mutate(evid = 0) |>
+  arrange(id, time)
+
+sim <- rxode2::rxSolve(mod, vpc_events) |> as.data.frame()
+```
+
+# Replicate Figure 1 (visual predictive check)
+
+The grey bands of Aziz 2025 Figure 1 (95% confidence intervals of the
+simulated 5th, 50th and 95th percentiles) were read by the maintainers from
+the published figure at the visit times below, to about 1 mL/min/1.73 m^2;
+the 7-year visit is the sparse tail and has the widest bands.
+
+```{r fig1-digitised}
+fig1 <- tibble::tribble(
+  ~time, ~p05_lo, ~p05_hi, ~p50_lo, ~p50_hi, ~p95_lo, ~p95_hi,
+  0.5, 55.8, 62.4, 80.8, 86.1, 111.7, 122.2,
+  1, 55.1, 61.1, 80.8, 85.4, 111.7, 122.9,
+  2, 55.1, 61.1, 80.1, 87.4, 110.4, 122.2,
+  3, 54.5, 60.4, 80.1, 85.4, 111.1, 122.9,
+  4, 52.5, 58.4, 79.5, 85.4, 111.1, 122.9,
+  5, 49.2, 57.8, 78.8, 84.7, 108.4, 120.9,
+  6, 46.6, 57.8, 77.5, 84.7, 107.8, 125.5,
+  7, 40.7, 67.6, 70.9, 90.7, 98.6, 122.9
+)
+
+sim_pct <- sim |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = quantile(sim, 0.50),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+fig1_long <- fig1 |>
+  tidyr::pivot_longer(-time, names_to = c("pct", ".value"), names_sep = "_")
+
+ggplot() +
+  geom_ribbon(
+    data = fig1_long,
+    aes(time, ymin = lo, ymax = hi, group = pct),
+    fill = "grey70", alpha = 0.6
+  ) +
+  geom_line(
+    data = tidyr::pivot_longer(sim_pct, -time, names_to = "pct"),
+    aes(time, value, group = pct),
+    colour = "firebrick", linewidth = 0.8
+  ) +
+  labs(
+    x = "Years since T2DM diagnosis",
+    y = "eGFR (mL/min/1.73 m^2)",
+    caption = paste(
+      "Replicates Figure 1 of Aziz 2025. Grey: published 95% CI bands of the",
+      "simulated 5th/50th/95th percentiles; red: packaged model, 200 virtual patients."
+    )
+  ) +
+  theme_bw()
+```
+
+The packaged model's percentiles sit on the published bands. The check
+compares each percentile with its band at the visits up to 6 years and
+asserts on the median distance outside the band across visits, which is
+robust to the Monte-Carlo noise of a 200-patient cohort and to which patients
+land in the tails. A mis-transcribed baseline, residual SD or BSV moves a
+whole percentile line by 10 mL/min/1.73 m^2 or more and fails it.
+
+```{r fig1-check}
+outside <- function(x, lo, hi) pmax(lo - x, x - hi, 0)
+cmp <- sim_pct |>
+  inner_join(fig1, by = "time") |>
+  filter(time <= 6) |>
+  mutate(
+    out_p05 = outside(p05, p05_lo, p05_hi),
+    out_p50 = outside(p50, p50_lo, p50_hi),
+    out_p95 = outside(p95, p95_lo, p95_hi)
+  )
+cmp |>
+  dplyr::select(time, p05, p05_lo, p05_hi, p50, p50_lo, p50_hi, p95, p95_lo, p95_hi) |>
+  dplyr::rename(
+    "Years" = time,
+    "Sim 5th" = p05, "Band 5th low" = p05_lo, "Band 5th high" = p05_hi,
+    "Sim median" = p50, "Band median low" = p50_lo, "Band median high" = p50_hi,
+    "Sim 95th" = p95, "Band 95th low" = p95_lo, "Band 95th high" = p95_hi
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  median(cmp$out_p05) < 3,
+  median(cmp$out_p50) < 3,
+  median(cmp$out_p95) < 3
+)
+```
+
+# Replicate Figure 2A (population-prediction range)
+
+Figure 2A plots observations against population predictions; the
+predictions span about 73.5 to 93.8 mL/min/1.73 m^2 in two clusters. Under
+the Table 5 equation the typical prediction is highest for a patient on all
+three protective drugs, without CVD and with low FBS at diagnosis, and
+lowest for a patient with CVD, no protective drug and high FBS late in
+follow-up. The clusters are the CVD split, `84.6 * 0.0925` = 7.8
+mL/min/1.73 m^2 apart. The extremes below use FBS 4 and 15 mmol/L, round
+values near the edges of the Table 1 distribution (mean + 2 SD = 15.3
+mmol/L in the DN group).
+
+```{r fig2a}
+pred_range <- tibble::tribble(
+  ~id, ~time, ~CONMED_METFORMIN, ~FPG, ~CONMED_ARB, ~CONMED_STATIN, ~DIS_CVD,
+  1, 0, 1, 4, 1, 1, 0,
+  2, 7, 0, 15, 0, 0, 1
+) |>
+  mutate(evid = 0)
+pr <- rxode2::rxSolve(rxode2::zeroRe(mod), pred_range) |> as.data.frame()
+pr$egfr
+stopifnot(
+  abs(pr$egfr[1] - 93.8) < 2,
+  abs(pr$egfr[2] - 73.5) < 2
+)
+```
+
+# NCA
+
+Not applicable: this is a disease-progression model of a renal-function
+endpoint with no drug dosing or concentration, so there is nothing for an
+NCA to summarise. Validation rests on the closed-form check of the Table 5
+equation, the Figure 1 percentile bands and the Figure 2A prediction range.
+
+# Assumptions and deviations
+
+* **Structural equation.** Table 5 writes the covariate model as
+  S(t) = S0 * (1 + alpha t) x (1 + theta1 metformin + ...), whereas Data S1
+  Equation 7 writes S(t) = S0 + alpha t x (1 + theta1 cov1 + ...). The model
+  implements Table 5: with alpha = -0.0041, only the multiplicative form
+  produces the spread of population predictions in Figure 2A (Data S1
+  Equation 7 confines them to 84.57-84.60) and the Figure 1 bands, and it
+  explains the annual figures the text quotes for each covariate.
+* **Units of alpha.** Table 6 and the text give the rate of disease
+  progression as -0.0041 mL/min/1.73 m^2/year. In the Table 5 equation alpha
+  multiplies the baseline, so it is a fractional rate per year (1/year); the
+  absolute typical decline is 84.6 * 0.0041 = 0.35 mL/min/1.73 m^2/year.
+* **Residual error.** Table 6 labels the residual row 'Proportional residual
+  error = 6.29'. Table 2 selected the additive error model (OFV 15411.1
+  against 15430.0 for proportional), Table 3 reports a base-model additive
+  error of 6.46 with the same 3% RSE, the Results never mention a change of
+  error model, and the residual plots in Figure 2B-C match an additive SD of
+  about 6 mL/min/1.73 m^2. The model uses additive `addSd = 6.29`
+  mL/min/1.73 m^2.
+* **Between-subject variability.** The paper reports BSV as percentages
+  without stating how they were computed from the variances; the model uses
+  the usual log-normal relation omega^2 = log(1 + CV^2) for both etas. The
+  Figure 1 bands do not discriminate this from omega^2 = CV^2 at the
+  baseline (18.7% CV), and both conventions keep the lower band within the
+  published range for the slope.
+* **Time-varying covariates.** The Methods state that FBS and the
+  pharmacological treatments entered as time-varying covariates; supply them
+  per record. The virtual cohort above holds them constant within a patient
+  for simplicity.
+* **Covariate prevalence.** Not reported; the virtual-cohort proportions
+  (50% on each drug class, 25% with CVD) are illustrative.
+* **CVD definition.** The paper abbreviates the covariate as 'cardiovascular
+  disorders' without listing diagnoses; hypertension was screened separately
+  (Table 4) and is not part of it.
+* **Screened covariates.** HbA1c, ACE inhibitors, beta blockers, calcium
+  channel blockers, alpha-glucosidase inhibitors, concomitant disorders,
+  hypertension and the other Table 4 covariates were screened but not
+  retained; the main ones are listed in the model's
+  `covariatesDataExcluded`.
+* **Errata.** Europe PMC lists no erratum or correction notice for the article
+  (checked 2026-12-24).

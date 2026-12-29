@@ -1,0 +1,33 @@
+names:
+- prob_clinical_success
+role: Probability (0..1) that a course of antimicrobial therapy achieves a positive
+  clinical outcome -- the infection resolves and the patient does not need the agent
+  changed -- in a static landmark exposure-response logistic model whose driver is
+  a PK/PD index. The endpoint is the classic antibacterial clinical-cure-versus-failure
+  dichotomy adjudicated at or shortly after end of therapy, not a microbiological-eradication
+  endpoint and not a survival endpoint.
+example_models:
+- Komatsu_2016_penicillinG_clinical_success.R
+- Tanigawara_2012_garenoxacin_cure.R
+- Tanigawara_2012_garenoxacin_cure_cart.R
+- Huang_2026_colistinSulfate_clinical_success.R
+- AranzanaCliment_2024_colistin_meropenem.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and is
+  shape-validated by `conv$probOutputRegex`, so no separate ruling was needed; this
+  entry is the required documentation. **The cure definition is NOT part of the name
+  and must be recorded per model**, because antibacterial trials differ in whether
+  relapse, all-cause mortality, adjunctive surgery or a switch of agent counts as
+  failure, and in whether the assessment is at end of therapy or at a test-of-cure
+  visit. **A second thing this canonical cannot carry, and which the founding model's
+  description records instead, is that a paper may not actually recommend dosing off
+  the fitted curve.** Komatsu 2016 derives a ROC cut-off from the logistic and then
+  sets its entire dosing nomogram against that threshold (Cmin/MIC > 60, sensitivity
+  68 %, specificity 100 %) rather than against a probability contour; the fitted probability
+  at the chosen threshold is only 0.82, so a user who reads the curve as the decision
+  rule will not reproduce the paper's recommendations. Distinct from `prob_infection`,
+  which is the probability of ACQUIRING an infection as a safety endpoint rather than
+  of curing one; distinct from `prob_cmv_clearance_wk8` and its siblings, which are
+  virologic-clearance endpoints defined by an assay result rather than by clinical
+  adjudication.
+gloss: canonical antimicrobial clinical-cure / treatment-success probability output
+section: Paper-specific PD-endpoint output states

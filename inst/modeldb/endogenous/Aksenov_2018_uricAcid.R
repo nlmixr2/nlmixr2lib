@@ -66,7 +66,7 @@ Aksenov_2018_uricAcid <- function() {
 
   ini({
     # ----- UA disposition (mechanistic) -----
-    cl_i <- 0.27;   label("Intestinal clearance of UA (L/h)")           # Aksenov 2018 Table 1
+    cl_intestine <- 0.27;   label("Intestinal clearance of UA (L/h)")           # Aksenov 2018 Table 1
     v_ua <- 19;     label("Volume of distribution of UA (L)")           # Aksenov 2018 Table 1
 
     # Typical-value baseline production rate and fractional excretion (Appendix 2 Table 2;
@@ -118,11 +118,11 @@ Aksenov_2018_uricAcid <- function() {
     sUA <- sua_mgL / 10
 
     # ODE system (Eq. 1 and Eq. 2).
-    d/dt(serum) <- kp - cl_i * sua_mgL - gfr_lh * fe * sua_mgL
+    d/dt(serum) <- kp - cl_intestine * sua_mgL - gfr_lh * fe * sua_mgL
     d/dt(urine) <- gfr_lh * fe * sua_mgL
 
     # Drug-free steady-state baseline serum UA from Eq. 5 used as the initial condition.
-    bl_sua_mgL <- kp0 / (cl_i + gfr_lh * fe0)
+    bl_sua_mgL <- kp0 / (cl_intestine + gfr_lh * fe0)
     serum(0) <- bl_sua_mgL * v_ua
     urine(0) <- 0
 

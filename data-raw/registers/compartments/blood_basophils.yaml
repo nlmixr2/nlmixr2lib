@@ -1,0 +1,14 @@
+names:
+- blood_basophils
+role: Absolute peripheral blood basophil count, in cells/uL (or 10^9 cells/L as the
+  source reports it), used as a turnover ODE state and/or a PD output of glucocorticoid-suppression
+  and inflammatory-response models. Sibling of `blood_eosinophils`, spelled out rather
+  than abbreviated to `baso`.
+source_aliases:
+- alias: BASO
+  note: '`BASO` -- Krzyzanski 2021 Eqs. 8-12 and Table 2, absolute blood basophil
+    count in cells/uL.'
+  from: bullet
+example_models: Krzyzanski_2021_corticosteroids_basophils.R
+gloss: canonical blood basophil count PD state / output
+section: Standard clinical PD-output biomarkers

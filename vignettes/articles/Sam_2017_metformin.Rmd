@@ -1,0 +1,462 @@
+---
+title: "Metformin (Sam 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin (Sam 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sam_2017_metformin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sam_2017_metformin"))$description`
+* Article: <https://doi.org/10.1002/jcph.796> (open access, PMC5233569)
+
+Sam et al. characterised the steady-state population pharmacokinetics of an
+immediate-release metformin hydrochloride capsule made by the NIH Clinical
+Center in severely obese, insulin-resistant children who took part in a
+6-month randomised placebo-controlled trial (NCT00005669). Most individual
+profiles had two absorption peaks, which the authors described with a
+one-compartment model with two parallel first-order absorption sites
+(Figure 1): a fraction `f` of the dose is absorbed at `ka1` from the time of
+dosing, and the remaining `1 - f` at `ka2` after a delay `tx`. Body weight
+entered CL/F and V/F allometrically before covariate screening; eGFR (revised
+bedside Schwartz) was the only covariate retained on CL/F. SLC22A1 (OCT1)
+genotype had no significant effect on the PK.
+
+# Population
+
+The model was fitted to 328 steady-state concentrations from 28 of the 30
+metformin-treated children with PK samples (Results). At the PK visit, the
+median age was 11.2 years (range 7.7-13.5), median weight 77 kg (50.5-118),
+median BMI 33.5 kg/m^2 (24.2-43.6) and median baseline eGFR
+116 mL/min/1.73 m^2 (93.0-180). Seventeen children were White, 12 African
+American and 1 Asian; the sex split of the PK subset is not reported. All but
+one child took 1000 mg twice daily (one took 500 mg twice daily); samples were
+drawn before the morning dose and at 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8 and
+12 h after it, at the end of the 6-month treatment.
+
+The same information is available programmatically via
+`readModelDb("Sam_2017_metformin")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Sam_2017_metformin.R`. The table
+below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 77.6 kg, eGFR 116) | log(68.1 L/h) | Table 3 |
+| `lvc` (V/F at 77.6 kg) | log(28.8 L) | Table 3 |
+| `lka` (ka1) | log(0.335 1/h) | Table 3 |
+| `lka_depot2` (ka2) | log(0.139 1/h) | Table 3 |
+| `ltlag` (tx, delay of the second site) | log(2.28 h) | Table 3 |
+| `lfdepot` (f, fraction absorbed at the first site) | log(0.446) | Table 3, row 'F'; the footnote defines f |
+| `e_wt_cl` | 0.75, fixed | Methods, Eq. 1 |
+| `e_wt_vc` | 1, fixed | Methods, Eq. 2 |
+| `e_crcl_cl` (eGFR power on CL/F) | 1.10 | Table 3 |
+| eGFR reference value | 116 mL/min/1.73 m^2 | Methods (power models scaled to the population median) and Results (median eGFR) |
+| Weight reference value | 77.6 kg | Methods, Eqs. 1-2 |
+| `etalcl + etalvc` | 0.0804, 0.129, 0.406 | Table 3 (omega^2 CL/F, covariance V/F-CL/F, omega^2 V/F) |
+| `etalka` | 0.103 | Table 3 (omega^2 ka1) |
+| `etalka_depot2` | 0.324 | Table 3 (omega^2 ka2) |
+| `expSd` | sqrt(0.158) = 0.397 | Table 3 prints 1.58; see Assumptions and deviations |
+| `d/dt(depot)`, `d/dt(depot2)`, `d/dt(central)` | n/a | Figure 1; Methods (ADVAN5, one compartment, two absorption sites) |
+| `f(depot) = f`, `f(depot2) = 1 - f`, `alag(depot2) = tx` | n/a | Figure 1 legend |
+| `Cc ~ lnorm(expSd)` | n/a | Methods: ln-transformed concentrations, additive residual model |
+
+# Dosing records
+
+Each administration is entered as **two** dose records with the same amount,
+one into `depot` and one into `depot2`. The model's `f(depot) = f` and
+`f(depot2) = 1 - f` split the dose between the two sites, and
+`alag(depot2) = tx` delays the second site. `f()` depends on no covariate, so
+the pairing of lagged doses with covariate records does not matter here;
+`addlKeepsCov = FALSE` is still passed explicitly.
+
+```{r helpers}
+mod <- rxode2::rxode2(readModelDb("Sam_2017_metformin"))
+
+# Sampling times of the steady-state profile (Methods)
+tobs <- c(0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12)
+n_dose <- 10 # 5 days of twice-daily dosing; t1/2 is under 6 h
+t_last <- 12 * (n_dose - 1)
+
+make_cohort <- function(n, dose, wt, egfr, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  covs <- tibble(id = ids, WT = wt, CRCL = egfr, regimen = label)
+  dose_times <- 12 * (seq_len(n_dose) - 1)
+  doses <- tidyr::expand_grid(
+    id = ids,
+    time = dose_times,
+    cmt = c("depot", "depot2")
+  ) |>
+    mutate(amt = dose, evid = 1L)
+  obs <- tidyr::expand_grid(id = ids, time = t_last + tobs) |>
+    mutate(cmt = "central", amt = 0, evid = 0L)
+  bind_rows(doses, obs) |>
+    left_join(covs, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Virtual cohort
+
+Observed data are not available. The virtual cohort reproduces the PK
+subset's covariate medians and ranges: weight is log-normal around 77 kg and
+eGFR log-normal around 116 mL/min/1.73 m^2, each clipped to the observed
+range, and every child takes 1000 mg twice daily.
+
+```{r cohort}
+set.seed(2017)
+rxode2::rxSetSeed(2017)
+n_sub <- 200
+wt <- pmin(pmax(rlnorm(n_sub, log(77), 0.22), 50.5), 118)
+egfr <- pmin(pmax(rlnorm(n_sub, log(116), 0.15), 93), 180)
+events <- make_cohort(n_sub, 1000, wt, egfr, "1000 mg BID")
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid", "cmt")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("regimen", "WT", "CRCL"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+) |>
+  mutate(tad = round(time - t_last, 2))
+```
+
+# Replicate Figure 3 (visual predictive check)
+
+Figure 3 of the paper is a VPC of ln-transformed concentrations over the
+steady-state dosing interval: the 2.5th, 50th and 97.5th percentiles of 1000
+simulated data sets. The maintainers digitised the percentile lines at 0.5 to
+12 h after the dose (the published band at time zero collapses towards
+ln(C) = -3.5, which does not correspond to a steady-state pre-dose
+concentration and was not digitised). The simulated percentiles below include
+the residual error (`sim` column).
+
+```{r figure-3}
+fig3 <- tibble::tribble(
+  ~tad, ~lo, ~med, ~hi,
+  0.5, -0.80, 0.45, 1.65,
+  1, -0.62, 0.52, 1.65,
+  2, -0.65, 0.35, 1.38,
+  3, -0.42, 0.68, 1.75,
+  4, -0.50, 0.55, 1.60,
+  6, -0.95, 0.00, 1.00,
+  8, -1.35, -0.28, 0.75,
+  12, -2.55, -0.97, 0.15
+)
+
+vpc <- sim |>
+  group_by(tad) |>
+  summarise(
+    lo = quantile(log(sim), 0.025),
+    med = median(log(sim)),
+    hi = quantile(log(sim), 0.975),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line(aes(y = med)) +
+  geom_point(data = fig3, aes(y = med), shape = 16) +
+  geom_point(data = fig3, aes(y = lo), shape = 2) +
+  geom_point(data = fig3, aes(y = hi), shape = 6) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Metformin concentration (ln mg/L)",
+    title = "Figure 3: steady-state VPC, 1000 mg twice daily",
+    caption = paste(
+      "Ribbon and line: simulated 2.5th-97.5th percentiles and median.",
+      "Points: percentiles digitised from Figure 3 of Sam 2017."
+    )
+  )
+```
+
+```{r figure-3-check}
+cmp3 <- inner_join(vpc, fig3, by = "tad", suffix = c("_sim", "_fig"))
+width_ratio <- mean(cmp3$hi_sim - cmp3$lo_sim) / mean(cmp3$hi_fig - cmp3$lo_fig)
+cmp3 |>
+  transmute(
+    tad,
+    `median sim` = med_sim, `median Fig 3` = med_fig,
+    `2.5th sim` = lo_sim, `2.5th Fig 3` = lo_fig,
+    `97.5th sim` = hi_sim, `97.5th Fig 3` = hi_fig
+  ) |>
+  rename("Time after dose (h)" = tad) |>
+  knitr::kable(digits = 2, caption = "Simulated vs. digitised Figure 3 percentiles (ln mg/L).")
+stopifnot(
+  # Structural: a wrong CL/F, V/F, dose split or unit moves the whole median
+  # line by far more than this.
+  abs(median(cmp3$med_sim - cmp3$med_fig)) < 0.25,
+  # The 95% band width with the encoded residual SD agrees with Figure 3.
+  abs(width_ratio - 1) < 0.25
+)
+```
+
+The simulated median follows the published median and the mean width of the
+95% band is `r round(width_ratio, 2)` times the published width.
+
+## Why the printed residual SD is not encoded literally
+
+Table 3 prints the residual error as "Standard deviation (mg/L) 1.58" with a
+bootstrap median of 1.14 (95% CI 1.09-1.24). The same VPC re-simulated with
+the printed value read as an SD on the ln scale (1.58), as a variance
+(SD 1.26), and with the encoded value (variance 0.158, SD 0.397) gives these
+band widths:
+
+```{r residual-readings}
+readings <- c(
+  "printed 1.58 as ln-scale SD" = 1.58,
+  "printed 1.58 as variance (SD 1.26)" = sqrt(1.58),
+  "encoded: variance 0.158 (SD 0.397)" = sqrt(0.158),
+  "bootstrap 1.14 as variance 0.114 (SD 0.338)" = sqrt(0.114)
+)
+fig_width <- mean(fig3$hi - fig3$lo)
+band <- lapply(names(readings), function(nm) {
+  s <- rxode2::rxSolve(
+    mod |> rxode2::ini(expSd = readings[[nm]]),
+    events = events,
+    addlKeepsCov = FALSE,
+    returnType = "data.frame"
+  )
+  q <- s |>
+    mutate(tad = round(time - t_last, 2)) |>
+    filter(tad %in% fig3$tad) |>
+    group_by(tad) |>
+    summarise(w = diff(quantile(log(sim), c(0.025, 0.975))), .groups = "drop")
+  tibble(reading = nm, residual_sd = readings[[nm]], ratio = mean(q$w) / fig_width)
+}) |>
+  bind_rows()
+band |>
+  rename(
+    "Reading of Table 3" = reading,
+    "Residual SD (ln scale)" = residual_sd,
+    "Band width / Figure 3 width" = ratio
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # The literal reading cannot reproduce Figure 3: its band is several times wider.
+  band$ratio[1] > 2,
+  band$ratio[2] > 1.8
+)
+```
+
+# Replicate Figure 4 (dose-safety simulations)
+
+Figure 4 shows steady-state concentrations at 850 mg twice daily with
+eGFR 90, 1000 mg twice daily with eGFR 120 and 1350 mg twice daily with
+eGFR 180 mL/min/1.73 m^2, for body weights drawn from a normal distribution
+with mean 78.7 kg and SD 18.2 kg (Discussion). The authors state that none of
+the three regimens exceeds 5 mg/L at steady state. Individual predictions
+(`Cc`, without residual error) are summarised here.
+
+```{r figure-4}
+scen <- tibble::tribble(
+  ~label, ~dose, ~egfr,
+  "A) 850 mg BID, eGFR 90", 850, 90,
+  "B) 1000 mg BID, eGFR 120", 1000, 120,
+  "C) 1350 mg BID, eGFR 180", 1350, 180
+)
+n_fig4 <- 200
+events4 <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+  w <- pmin(pmax(rnorm(n_fig4, 78.7, 18.2), 40), 140)
+  make_cohort(
+    n_fig4, scen$dose[i], w, rep(scen$egfr[i], n_fig4), scen$label[i],
+    id_offset = (i - 1L) * n_fig4
+  )
+}))
+stopifnot(!anyDuplicated(events4[, c("id", "time", "evid", "cmt")]))
+
+sim4 <- rxode2::rxSolve(
+  mod,
+  events = events4,
+  keep = c("regimen"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+) |>
+  mutate(tad = round(time - t_last, 2))
+
+pct4 <- sim4 |>
+  group_by(regimen, tad) |>
+  summarise(
+    lo = quantile(Cc, 0.025),
+    med = median(Cc),
+    hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(pct4, aes(tad)) +
+  geom_line(aes(y = med)) +
+  geom_line(aes(y = lo), linetype = 2) +
+  geom_line(aes(y = hi), linetype = 2) +
+  geom_hline(yintercept = 5, linetype = 3) +
+  facet_wrap(~regimen, ncol = 1) +
+  scale_y_log10(limits = c(0.1, 10)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Metformin plasma concentration (mg/L)",
+    title = "Figure 4: steady-state simulations",
+    caption = "Replicates Figure 4 of Sam 2017 (2.5th, 50th, 97.5th percentiles)."
+  )
+```
+
+```{r figure-4-check}
+peak4 <- sim4 |>
+  group_by(regimen, id) |>
+  summarise(cmax = max(Cc), .groups = "drop") |>
+  group_by(regimen) |>
+  summarise(
+    median_cmax = median(cmax),
+    p90_cmax = quantile(cmax, 0.9),
+    pct_over_5 = 100 * mean(cmax > 5),
+    .groups = "drop"
+  )
+peak4 |>
+  rename(
+    "Regimen" = regimen,
+    "Median Cmax (mg/L)" = median_cmax,
+    "90th percentile Cmax (mg/L)" = p90_cmax,
+    "Subjects with Cmax > 5 mg/L (%)" = pct_over_5
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # Typical steady-state peaks in Figure 4 are about 2 mg/L in every panel;
+  # a wrong dose split, CL/F or eGFR scaling moves them well outside this.
+  all(abs(peak4$median_cmax - 2) < 0.8),
+  # The paper's conclusion that the regimens stay below 5 mg/L, checked on a
+  # quantile that is stable for a 200-subject cohort (about 3.5 mg/L here).
+  all(peak4$p90_cmax < 5)
+)
+```
+
+Figure 4 places the 97.5th percentile at about 4 mg/L in every panel. In this
+simulation the per-subject Cmax exceeds 5 mg/L in a few percent of children
+at most; a 97.5th percentile from 200 subjects is too noisy to gate on, so the
+check uses the 90th percentile.
+
+# PKNCA validation
+
+The paper reports no NCA, but it gives the median post hoc CL/F
+(68.4 L/h, range 40.4-149 L/h) and the median observed concentration 12 h
+after the dose (0.32 mg/L, range 0.14-1.77 mg/L) (Results). At steady state
+`cl.last` over one 12-h dosing interval is the apparent clearance, and `cmin`
+falls at the end of the interval. Only the `depot` dose record of each
+administration is passed to PKNCA, so the dose is counted once.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_df <- events |>
+  filter(evid == 1, cmt == "depot") |>
+  select(id, time, amt, regimen)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
+
+intervals <- data.frame(
+  start = t_last,
+  end = t_last + 12,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE,
+  cl.last = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~regimen, ~cl.last, ~cmin,
+  "1000 mg BID", 68.4, 0.32
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "regimen",
+  units = c(cl.last = "L/h", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published steady-state values. * differs from the reference by >20%."
+)
+cl_med <- nca_res$result |>
+  filter(PPTESTCD == "cl.last") |>
+  pull(PPORRES) |>
+  median()
+stopifnot(abs(cl_med / 68.4 - 1) < 0.15)
+```
+
+The simulated median apparent clearance agrees with the median post hoc CL/F.
+The simulated median `cmin` is above the observed median 12-h concentration
+(starred row). The published model itself predicts the same: the median line
+of Figure 3 at 12 h is ln(C) = -0.97, i.e. 0.38 mg/L, against the observed
+median of 0.32 mg/L (0.34 mg/L before the dose). The difference is between the
+published model and the observed data, not a transcription error; the
+simulated 12-h median matches the digitised Figure 3 median (table above).
+
+# Assumptions and deviations
+
+- **Residual error.** Table 3 prints the residual error as "Standard deviation
+  (mg/L) 1.58 (RSE 16.9%)", with a bootstrap median of 1.14 (95% CI
+  1.09-1.24). Concentrations were ln-transformed and the residual model was
+  additive (Methods), so the value is an SD on the ln scale and the "mg/L"
+  unit cannot apply. The printed estimate also lies outside its own bootstrap
+  interval. Read literally (SD 1.58) or as a variance (SD 1.26), it makes the
+  95% prediction band about three times wider than the published VPC
+  (Figure 3), and would put the 97.5th percentile near 55 mg/L at 3 h, which
+  contradicts the paper's own conclusion that 1000 mg twice daily stays below
+  5 mg/L. Read as ten times a variance, both printed numbers fall inside the
+  Figure 3 band: the estimate gives SD sqrt(0.158) = 0.397 and the bootstrap
+  median SD sqrt(0.114) = 0.338. The maintainers encode the estimate's reading,
+  `expSd = sqrt(0.158)`; a grid of residual SDs against the digitised band
+  edges put the best fit near 0.35, between the two readings. The table above
+  ("Why the printed residual SD is not encoded literally") shows the band width
+  under each reading. This is a presumed misprint, not a published value.
+- **V/F-CL/F covariance.** The Methods text describes the CL/F and V/F etas
+  as independent, but Table 3 reports a V/F-CL/F covariance (0.129) for the
+  final model. The covariance is encoded, as the table reports the final
+  estimates (correlation 0.71).
+- **'F' in Table 3** is the fraction absorbed at the first site (`f`), as the
+  table footnote defines it, not an absolute bioavailability; the model is
+  parameterised in apparent CL/F and V/F.
+- **eGFR reference.** The covariate equation for eGFR is not printed; the
+  Methods state that power models were "scaled to the population median
+  covariate value", and the median baseline eGFR (116 mL/min/1.73 m^2,
+  Results) is used.
+- **Screened covariates.** SLC22A1 genotype, fasting glucose (on V/F) and
+  left-arm fat (on ka1) were tested and not retained (Table 2); they are
+  documented in `covariatesDataExcluded` and not used in the model.
+- **Virtual cohort.** Weight and eGFR distributions were assumed log-normal,
+  matched to the reported medians and clipped to the reported ranges; the one
+  child on 500 mg twice daily is not represented. For Figure 4, weights
+  were drawn from the stated normal distribution (78.7 +/- 18.2 kg) and
+  clipped to 40-140 kg.
+- **Figure 3 at time zero.** The published VPC band collapses towards
+  ln(C) = -3.5 at the pre-dose time, which a steady-state simulation does not
+  produce; the comparison uses 0.5-12 h only.
+- **Errata.** No correction notice was found for this article (Europe PMC,
+  checked 2026-12-11).

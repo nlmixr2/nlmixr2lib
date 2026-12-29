@@ -1,0 +1,44 @@
+names:
+- FORM_UPA_ER
+type: binary
+scope: specific
+units: (binary)
+description: Upadacitinib (UPA) formulation indicator. 1 = the dose was given as the
+  extended-release tablet; 0 = given as the immediate-release capsule (the reference
+  formulation). Per-dose-occasion indicator. The contrast is between two dosage forms
+  of the same drug with materially different absorption behaviour, so it belongs to
+  the `FORM_<drug>_<formulation>` drug-specific branch of the `FORM_*` family rather
+  than to the generic oral solid-dosage members.
+reference_category: '0 (immediate-release capsule). The immediate-release form is
+  the bioavailability reference: Bhatnagar 2024 Table S3 footnote a states that the
+  tabulated CL/F, Vc/F, Q/F and Vp/F "are for the immediate-release formulation (based
+  on immediate-release bioavailability)", and the extended-release arm carries a 76.2%
+  relative-bioavailability factor on top of it.'
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- source column in the Bhatnagar 2024 Appendix S1 NONMEM control
+    streams, coded 1 = immediate release and 2 = extended release, i.e. `FORM_UPA_ER
+    = FORM - 1`. Note the source coding is the OPPOSITE polarity to the canonical
+    orientation in the sense that its low level is the extended-release-absent case
+    only after the shift; always apply the subtraction rather than using `FORM` directly.'
+  from: bullet
+example_models:
+- Bhatnagar_2024_upadacitinib.R
+- Klunder_2019_upadacitinib.R
+- PonceBobadilla_2023_upadacitinib.R
+- Muensterman_2022_upadacitinib.R
+- Mohamed_2020_upadacitinib.R
+- Mohamed_2020_upadacitinib_hv_er.R
+- Mohamed_2020_upadacitinib_clinresp.R
+notes: 'Specific scope because the contrast and the absorption-branch switch are particular
+  to the upadacitinib formulation pair. Unlike most `FORM_*` members, this indicator
+  does not modify a single parameter: it selects between two complete absorption sub-models,
+  including whether the zero-order arm exists at all and whether the absorption rate
+  constant carries interindividual variability. Every subject in the Bhatnagar 2024
+  axial-spondyloarthritis analysis received the extended-release tablet, so `FORM_UPA_ER
+  = 1` reproduces that paper; the immediate-release branch is retained because it
+  is fully parameterized in the source and defines the bioavailability reference.
+  Distinct from `FORM_TABLET` / `FORM_CAPSULE`, which contrast dosage forms generically
+  without implying a release-rate difference.'
+gloss: canonical for the upadacitinib extended-release tablet indicator
+section: Formulation / assay / study

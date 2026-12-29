@@ -1,0 +1,416 @@
+---
+title: "Palonosetron (FDA 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Palonosetron (FDA 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2014_palonosetron"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2014_palonosetron"))$description`
+* Regulatory review: [FDA Pediatric Clinical Pharmacology Review, NDA 021372 S-019 (Drugs@FDA PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021372%20palonsetron%20clinpharm%20bpca.pdf)
+
+This population pharmacokinetic (PK) model was fitted by the **Applicant**
+(Helsinn, the sponsor of Aloxi) and submitted with the pediatric efficacy
+supplement of NDA 021372 in response to the Pediatric Written Request. The FDA
+Office of Clinical Pharmacology reviewers (Jian Wang and Insook Kim) re-ran
+and assessed it and judged it acceptable ("the Applicant's analysis is
+acceptable", Section 4.1.2; "the final model provided by the Applicant is
+acceptable", Section 4.2.2.5). The parameter estimates come from Figure 9 of
+the review (p. 30), which reproduces page 43 of the Applicant's population PK
+report.
+
+The review also describes an exposure-response analysis of complete response
+in the acute phase (CRA) fitted by the FDA reviewer: a logistic Emax model of
+CRA probability against population-PK-predicted AUC, with age as a covariate on
+EC50 (Section 4.2.1.5, Figures 10 and 12). The review prints no parameter
+estimates for that model -- only the fitted curves -- so it cannot be rebuilt
+from the review and is not packaged.
+
+**Related models in `nlmixr2lib`:** none. This is the first palonosetron model
+in the library.
+
+# Population
+
+The analysis set pooled 779 plasma concentrations from 134 pediatric cancer
+patients receiving moderately or highly emetogenic chemotherapy: 71 patients
+from PALO-99-07 (3 or 10 ug/kg as a 30 s intravenous injection) and 63 from the
+PK substudy of PALO-10-20 (10 or 20 ug/kg as a 15 min intravenous infusion).
+Median age was 9.2 years (0.3-17.4), with 18 patients (13.4%) under 2 years,
+27 (20.2%) aged 2 to <6 years, 37 (27.6%) aged 6 to <12 years and 52 (38.8%)
+aged 12-17 years. Median body weight was 33 kg (4.5-112) and 44% were female
+(Table 14, p. 29). The same information is available programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("FDA_2014_palonosetron"))$population)
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: two-compartment, IV infusion input, first-order elimination | -- | Section 4.2.2.5 (p. 36); Conclusion (p. 39) |
+| `lcl` (CL at 33 kg) | 5.72 L/h | Figure 9, THETA 1 (p. 30) |
+| `lvc` (V1 at 33 kg) | 27.5 L | Figure 9, THETA 2 |
+| `lq` (Q at 33 kg) | 47.6 L/h | Figure 9, THETA 3 |
+| `lvp` (V2 at 33 kg) | 130 L | Figure 9, THETA 4 |
+| `e_wt_vp` | 1.10 | Figure 9, THETA 5 'WT-V2' |
+| `e_wt_cl` | 0.715 | Figure 9, THETA 6 'WT-CL' |
+| `e_wt_q` | 1.37 | Figure 9, THETA 7 'WT-Q' |
+| `e_wt_vc` | 0.855 | Figure 9, THETA 8 'WT-V1' |
+| `etalcl` | 0.306 (CV 55.3%) | Figure 9, OMEGA(1,1) |
+| `etalvc` | 3.14 (CV 177%) | Figure 9, OMEGA(2,2) |
+| `etalq` | 1.50 (CV 122%) | Figure 9, OMEGA(3,3) |
+| `etalvp` | 0.0721 (CV 26.9%) | Figure 9, OMEGA(4,4) |
+| `propSd` | sqrt(0.0729) = 0.27 | Figure 9, SIGMA(1,1), CV 27.0% |
+| `addSd` (fixed) | 50 ng/L = 0.05 ug/L | Figure 9, SIGMA(2,2) = 2500, SD 50.0; SE printed as '...' |
+| Covariates: WT on CL, V1, Q and V2 | power form, centred on 33 kg | Section 4.2.2.5 (p. 36); Table 14 median weight; Conclusion (p. 39) |
+| Validation NCA | Cmax, AUCinf (geometric means) | Table 8 (p. 21), PALO-10-20 PK substudy |
+
+# Virtual cohort
+
+The review tabulates the age-group mix of the analysis set but not individual
+weights. The virtual cohort draws ages with the Table 14 age-group proportions
+and weights from an approximate median weight-for-age curve with 20%
+log-normal spread, truncated to the 4.5-112 kg range observed in the analysis
+set. Each dose group (10 and 20 ug/kg, 15 min infusion, as in PALO-10-20) has
+200 subjects.
+
+```{r cohort}
+set.seed(20140527)
+rxode2::rxSetSeed(20140527)
+
+# Approximate median weight-for-age (kg) for children and adolescents.
+wfa <- data.frame(
+  age = c(0.25, 0.5, 1, 2, 4, 6, 8, 10, 12, 14, 16, 18),
+  wt  = c(6, 7.8, 9.8, 12.4, 16.3, 20.8, 25.8, 32.0, 40.0, 49.5, 58.5, 63.5)
+)
+
+draw_cohort <- function(n, id0 = 0) {
+  grp <- sample(1:4, n, replace = TRUE, prob = c(0.134, 0.202, 0.276, 0.388))
+  lo <- c(0.3, 2, 6, 12)[grp]
+  hi <- c(2, 6, 12, 17.4)[grp]
+  age <- runif(n, lo, hi)
+  wt <- stats::approx(wfa$age, wfa$wt, xout = age)$y * exp(rnorm(n, 0, 0.2))
+  data.frame(
+    id = id0 + seq_len(n),
+    AGE = age,
+    WT = pmin(pmax(wt, 4.5), 112)
+  )
+}
+
+nsub <- 200
+cohort <- bind_rows(
+  draw_cohort(nsub, 0) |> mutate(treatment = "10 ug/kg", dose_ugkg = 10),
+  draw_cohort(nsub, nsub) |> mutate(treatment = "20 ug/kg", dose_ugkg = 20)
+)
+
+cohort |>
+  group_by(treatment) |>
+  summarise(
+    median_age = median(AGE),
+    median_wt = median(WT),
+    min_wt = min(WT),
+    max_wt = max(WT)
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort demographics.")
+```
+
+# Simulation
+
+Doses enter `central` as a zero-order infusion over 0.25 h. Plasma is
+observed on the `central` state, which returns `Cc` (ug/L) at each sampling
+time; the grid runs to 216 h, the last sampling time of PALO-10-20.
+
+```{r events}
+obs_times <- sort(unique(c(
+  0, 0.1, 0.2, 0.25, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36,
+  48, 72, 96, 120, 144, 168, 216
+)))
+
+build_events <- function(cohort) {
+  dose <- cohort |>
+    mutate(
+      time = 0, amt = dose_ugkg * WT, rate = amt / 0.25,
+      evid = 1L, cmt = "central"
+    )
+  obs <- cohort[rep(seq_len(nrow(cohort)), each = length(obs_times)), ] |>
+    mutate(
+      time = rep(obs_times, nrow(cohort)), amt = 0, rate = 0,
+      evid = 0L, cmt = "central"
+    )
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, rate, evid, cmt, WT, AGE, treatment, dose_ugkg)
+}
+
+events <- build_events(cohort)
+
+mod <- readModelDb("FDA_2014_palonosetron")
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("treatment", "dose_ugkg", "WT")
+) |>
+  as.data.frame()
+```
+
+## Typical-value check against the closed form
+
+With between-subject and residual variability removed, the simulated
+AUC0-infinity must equal dose / CL exactly, with CL = 5.72 (WT/33)^0.715. This
+checks the model encoding (units, covariate centring) independent of any
+cohort assumption.
+
+```{r typical}
+typ_cohort <- data.frame(
+  id = 1:5, WT = c(5, 10, 20, 33, 60), AGE = NA_real_,
+  treatment = "20 ug/kg", dose_ugkg = 20
+)
+typ_events <- build_events(typ_cohort)
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), typ_events,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+
+typ_nca_conc <- PKNCA::PKNCAconc(
+  typ |> dplyr::filter(!is.na(Cc)), Cc ~ time | treatment + id,
+  concu = "ug/L", timeu = "h"
+)
+typ_nca_dose <- PKNCA::PKNCAdose(
+  typ_events |> dplyr::filter(evid == 1), amt ~ time | treatment + id,
+  doseu = "ug"
+)
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  typ_nca_conc, typ_nca_dose,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+typ_chk <- as.data.frame(typ_nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(typ_cohort |> select(id, WT), by = "id") |>
+  mutate(
+    cl_typ = 5.72 * (WT / 33)^0.715,
+    auc_closed = 20 * WT / cl_typ,
+    pct_diff = 100 * (aucinf.obs / auc_closed - 1)
+  )
+
+typ_chk |>
+  select(WT, cl_typ, auc_closed, aucinf.obs, pct_diff, half.life) |>
+  dplyr::rename(
+    "Weight (kg)" = WT,
+    "Typical CL (L/h)" = cl_typ,
+    "Dose/CL (ug*h/L)" = auc_closed,
+    "Simulated AUCinf (ug*h/L)" = aucinf.obs,
+    "Difference (%)" = pct_diff,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value AUC at 20 ug/kg against dose / CL.")
+
+# Same parameters on both sides: the only difference is the extrapolation of
+# the terminal phase beyond 216 h, so the bound can be tight.
+stopifnot(all(abs(typ_chk$pct_diff) < 2))
+```
+
+The typical 33 kg patient receiving 20 ug/kg has an AUC0-infinity of about
+115 ug*h/L and a terminal half-life of about 21 h, against the review's
+geometric-mean AUCinf of 106.6 ug*h/L in PALO-10-20 (Table 8) and its mean
+terminal half-lives of 21-37 h across age groups (Section 2.3.5).
+
+## Concentration-time profiles
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+vpc <- sim |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+# The log axis cannot show the pre-dose zero.
+vpc <- vpc[vpc$time != 0, ]
+
+ggplot(vpc, aes(time, p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "Palonosetron plasma concentration (ug/L)",
+    colour = NULL, fill = NULL,
+    title = "Simulated median and 90% interval",
+    caption = "Compare with Figure 8 of the review (median profiles, PALO-10-20)."
+  ) +
+  theme_bw()
+```
+
+## Exposure against body weight
+
+The review's Figure 4 (and Figure 16) shows the predicted AUC0-infinity at
+20 ug/kg against body weight, with a shallow upward LOESS trend. Under the
+model, AUC at a fixed ug/kg dose scales as WT^(1 - 0.715) = WT^0.285.
+
+```{r auc-wt, fig.width = 6, fig.height = 4}
+sim_auc <- sim |>
+  dplyr::filter(treatment == "20 ug/kg") |>
+  group_by(id, WT) |>
+  summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop")
+
+ggplot(sim_auc, aes(WT, auc)) +
+  geom_point(shape = 1, alpha = 0.6) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE) +
+  labs(
+    x = "Body weight (kg)", y = "AUC0-216 (ug*h/L)",
+    title = "Simulated AUC at 20 ug/kg against body weight",
+    caption = "Replicates the right panel of Figure 4 / Figure 16 of the review (shape only)."
+  ) +
+  theme_bw()
+```
+
+This plot is a quick visual (trapezoid over the simulation grid); the
+NCA comparison below uses PKNCA.
+
+# PKNCA validation
+
+```{r pknca}
+# Subjects with a high clearance reach the solver's round-off floor by 216 h
+# (values of order -1e-13); set those to zero so PKNCA sees no negative
+# concentration.
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+nca_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id,
+  concu = "ug/L", timeu = "h"
+)
+nca_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "ug")
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  nca_conc, nca_dose,
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+summary(nca_res)
+```
+
+# Comparison against the published NCA
+
+Table 8 of the review reports the non-compartmental results of the PALO-10-20
+PK substudy (15 min infusion; n = 32 at 10 ug/kg and n = 29 at 20 ug/kg). The
+geometric means are the comparator here, because the simulated column is a
+median and the arithmetic means of Table 8 are dominated by a few very high
+end-of-infusion concentrations. Table 8 labels AUC in ng*h/L; the values are
+in ug*h/L (Table 9 and Figure 1 give the same AUCs in ug*h/L, and dose / CL
+for a typical patient is of that order). Cmax is converted from ng/L to ug/L.
+
+```{r compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~aucinf.obs,
+  "10 ug/kg", 6.343, 47.8,
+  "20 ug/kg", 19.322, 106.6
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/L", aucinf.obs = "ug*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated median vs. Table 8 geometric mean (PALO-10-20).",
+    "* differs from reference by >20%."
+  )
+)
+
+sim_auc_med <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  group_by(treatment) |>
+  summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  left_join(published, by = "treatment") |>
+  mutate(pct = 100 * (med / aucinf.obs - 1))
+
+# Structural check on the centre of the distribution: a mis-transcribed CL,
+# a wrong weight centring or a ug/ng slip moves this by far more than 30%.
+stopifnot(all(abs(sim_auc_med$pct) < 30))
+```
+
+Simulated median AUC0-infinity lies about 10% above the Table 8 geometric
+means at both doses, so the model reproduces the reported exposure. Cmax
+differs by 20-30% in opposite directions at the two doses. It is less well
+determined than AUC: with a 15 min infusion the peak falls at the end of
+infusion, where the review notes that "the Ct was highly variable and
+substantially high concentrations were noted in some patients" and that blood
+sampling procedure may have contributed (Section 2.3.5). A difference in Cmax
+larger than in AUC is therefore expected and is not a sign of a transcription
+error.
+
+# Assumptions and deviations
+
+* **Covariate centring weight.** Figure 9 names the weight effects (WT-CL,
+  WT-V1, WT-Q, WT-V2) but the review does not print the model equation or the
+  centring weight. The model uses power effects centred on 33 kg, the median
+  weight of the analysis set (Table 14). Two pieces of evidence support 33 kg:
+  the Conclusion (p. 39) quotes the typical clearance "for patients of median
+  body weight (33 kg)", and the typical-value curve of CL against weight in
+  Figure 16 (digitised by the maintainers) passes through 5.70 L/h at 33 kg,
+  matching THETA(1) = 5.72 L/h.
+* **Inconsistent typical-CL statements in the review.** The Conclusion quotes
+  a median clearance of 5.27 L/h at 33 kg, which disagrees with THETA(1) =
+  5.72 L/h and with Figure 16; it is most likely a transposition of digits.
+  Section 2.1.3 quotes a typical-value CL range of 1.26-14.1 L/h over the
+  pediatric weight range; with an exponent of 0.715 the 4.5-112 kg range
+  gives 1.38-13.7 L/h. The digitised Figure 16 curve also rises less steeply
+  than an exponent of 0.715 implies (about 1.8 L/h at 4.5 kg and 11.8 L/h at
+  112 kg, a fitted slope near 0.59 on the log-log scale). The packaged model
+  follows the Figure 9 estimates, which are the final NONMEM output; none of
+  these three statements can be reconciled with a single power model.
+* **Form of the weight effects.** The weight effects are encoded as power
+  functions, (WT/33)^theta, the form implied by exponent-sized estimates
+  (0.715 on CL, about 1 on the volumes) and by the curved typical-value line of
+  Figure 16. The review does not print the equation.
+* **IIV assignment.** The OMEGA diagonal is taken to follow the THETA order
+  (1 = CL, 2 = V1, 3 = Q, 4 = V2); the review labels only the CV of each
+  element. The CV column equals 100 * sqrt(omega), so the omegas are
+  log-scale variances of exponential random effects ("the structural model
+  parameters were assumed to be log normally distributed", p. 39).
+* **Residual error.** SIGMA(1,1) = 0.0729 is the proportional variance and
+  SIGMA(2,2) = 2500 the additive variance in the assay units (ng/L, SD 50
+  ng/L). SIGMA(2,2) has no standard error or confidence interval ('...' in
+  Figure 9, NONMEM's marker for a fixed element), so `addSd` is fixed. The
+  model reports concentrations in ug/L, so the additive SD is 0.05 ug/L. The
+  two components are combined as independent variances.
+* **Very large IIV on V1 and Q.** OMEGA(2,2) = 3.14 and OMEGA(3,3) = 1.50
+  imply 95% ranges for individual V1 of about 0.03-32 times, and for Q of
+  about 0.09-11 times, the typical value. Stochastic simulations therefore include subjects with extreme
+  distribution kinetics; this is how the model was fitted, and the
+  comparisons above use medians and geometric means accordingly.
+* **Virtual cohort.** Individual weights are not available; the cohort uses
+  the Table 14 age-group mix and an approximate median weight-for-age curve
+  with 20% spread. Exposure comparisons therefore check the centre of the
+  distribution, not its tails.
+* **Units in Table 8.** Table 8 labels AUC in ng*h/L; the values are in
+  ug*h/L, consistent with Table 9, Figure 1 and dose / CL.
+* **Exposure-response model not packaged.** The reviewer's logistic Emax
+  model of CRA probability (with age on EC50) has no printed estimates and
+  cannot be rebuilt from the review.

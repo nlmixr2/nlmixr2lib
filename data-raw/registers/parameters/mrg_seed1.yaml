@@ -1,0 +1,21 @@
+names:
+- mrg_seed1
+- mrg_seed2
+- mrg_seed3
+- mrg_seed4
+- mrg_seed5
+- mrg_seed6
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  mrg_seed1: first seed of an MRG32k3a random-number generator.
+  mrg_seed2: second seed of an MRG32k3a random-number generator.
+  mrg_seed3: third seed of an MRG32k3a random-number generator.
+  mrg_seed4: fourth seed of an MRG32k3a random-number generator.
+  mrg_seed5: fifth seed of an MRG32k3a random-number generator.
+  mrg_seed6: sixth seed of an MRG32k3a random-number generator.
+example_models:
+- Chandrasekaran_2021_staph_aureus_tauleap.R
+- Sanche_2017_darunavir_qsp_tauleap.R
+gloss: canonical parameters shared by the Chandrasekaran 2021 and Sanche 2017 models
+section: Parameters shared within one model lineage

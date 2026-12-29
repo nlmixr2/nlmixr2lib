@@ -1,0 +1,16 @@
+names:
+- DOSE_PRETOMANID_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Oral pretomanid dose of the treatment group in mg per kg body weight;
+  selects the dose-dependent bioavailability
+example_models: Ernest_2023_pretomanid_mouse.R
+notes: 'Reference: continuous; the reference is read from the model equations Enters
+  the saturable bioavailability of supplement Eq. S12 above a reference dose of 6
+  mg/kg, the lowest PK dose (the paper does not print the PMD reference dose). Well-formed
+  member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`).
+  Distinct from the human `DOSE_PRETOMANID_MG` (mg per administration).'
+gloss: canonical for oral pretomanid dose of the treatment group in mg per kg body
+  weight
+section: Drug exposure metrics

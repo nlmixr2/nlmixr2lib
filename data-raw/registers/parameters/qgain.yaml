@@ -1,0 +1,14 @@
+names:
+- qgain
+type: paper-named-param
+role: Rate at which a dialysis patient's body-fluid volume is restored between sessions
+  (volume / time), the counterpart of the intradialytic net ultrafiltration `qpfr`.
+  Drives the `fluid_balance` state up while `RRT_HEMODIAL_ACTIVE = 0`.
+example_models: Eloot_2016_urea.R
+notes: 'Schedule-dependent: when a simulation changes the session length or frequency,
+  set `qgain` so that `qgain x interdialytic time = qpfr x dialysis time` per week,
+  otherwise the volumes drift across weeks. Distinct from a fluid-intake covariate
+  such as `FLUID_IN_24H`, which is a daily volume supplied as data rather than a structural
+  rate. Ratified by the maintainers 2026-11-25 with the Eloot 2016 extraction.'
+gloss: canonical interdialytic fluid regain rate
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

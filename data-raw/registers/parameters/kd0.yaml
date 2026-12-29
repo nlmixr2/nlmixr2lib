@@ -1,0 +1,6 @@
+names:
+- kd0
+type: paper-named-param
+role: Baseline / initial value of a time-varying dissociation parameter.
+gloss: canonical baseline mechanistic dissociation rate
+section: Paper-named mechanistic parameters

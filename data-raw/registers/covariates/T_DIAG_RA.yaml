@@ -1,0 +1,19 @@
+names:
+- T_DIAG_RA
+type: continuous
+scope: general
+units: year
+description: Time elapsed since the clinical diagnosis of rheumatoid arthritis at
+  study entry (RA disease duration), in years. Continuous time-fixed covariate; per-subject,
+  or the arm mean in a model-based meta-analysis.
+example_models:
+- Leil_2021_rheumatoidArthritis_das28_mbma.R
+- Chen_2025_methotrexate_das28_mbma.R
+- Chen_2025_methotrexate_acr20_mbma.R
+- Chen_2025_methotrexate_acr50_mbma.R
+notes: 'Reference: continuous. Leil 2021 centres it at 8.2 years (log-transformed,
+  additive on the placebo Emax). Sibling of `T_DIAG_DIAB` and `T_DIAG_CANCER` under
+  the canonical `T_<event>` family. Must be strictly positive where it enters through
+  `log()`; supply a small floor for arms of newly diagnosed patients.'
+gloss: canonical for time since rheumatoid arthritis diagnosis
+section: Disease / treatment history

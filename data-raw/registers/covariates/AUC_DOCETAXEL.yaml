@@ -1,0 +1,25 @@
+names:
+- AUC_DOCETAXEL
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Per-patient docetaxel plasma AUC from time zero to infinity after the
+  first-cycle dose, computed as the administered dose divided by the patient''s individual
+  (empirical-Bayes / posthoc) clearance from a population PK model. Used as a time-fixed
+  exposure covariate in exposure-safety models. Units: document per-model via `covariateData[[AUC_DOCETAXEL]]$units`.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- the SAS variable in the NDA 20-449 febrile-neutropenia regression
+    (FDA review of the July 1995 amendment, reviewer page 15).'
+  from: bullet
+example_models: FDA_1996_docetaxel_fn.R
+notes: 'Reference: enters linearly and uncentred in the founding model. Ratified by
+  the maintainers 2026-12-25. Member of the drug-suffixed `AUC_<DRUG>` family with
+  the INN spelled out (the shorter `AUC_DTX` was rejected; `AUC_PTX` is a legacy abbreviation).
+  A single-cycle plasma AUC: distinct from a cumulative docetaxel AUC summed over
+  cycles, which needs its own `_CUM` canonical (one is proposed as AUC_DOCETAXEL_CUM
+  with the Veyrat-Follet 2000 docetaxel time-to-event extraction), and from an unbound
+  AUC (`fu * AUC`), which Kenmotsu 2017 computes inside its model rather than taking
+  as a column.'
+gloss: canonical for Cycle-1 docetaxel plasma AUC from time zero to infinity
+section: Drug exposure metrics

@@ -74,6 +74,7 @@ Kolodkin_2013_cortisol_qsp <- function() {
     "tatgene_grcort",
     "tatgene_grdex"
   )
+  paper_specific_parameters <- c("koff_alb")
 
   units <- list(
     time = "min",

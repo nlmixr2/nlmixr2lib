@@ -1,0 +1,29 @@
+names:
+- STUDY_ING111521
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study ING111521 (phase 2a, proof-of-concept dose-ranging
+  study of dolutegravir monotherapy in HIV-1-infected adults; n = 19 in the Zhang
+  2015 pooled analysis) of the Zhang 2015 dolutegravir PopPK; 0 = SPRING-1 (phase
+  2b, n = 141) or SPRING-2 (phase 3, n = 403). Used to switch the typical CL/F magnitude
+  in study ING111521.
+reference_category: 0 (SPRING-1 / SPRING-2 combined adult treatment-naive HIV-1 cohort).
+source_aliases:
+- alias: POC
+  note: '`POC` (proof-of-concept) -- used in `Zhang_2015_dolutegravir.R` (= 1 for
+    ING111521, 0 otherwise; per Zhang 2015 Table 3 footnote `CL/F = 0.901 * 1.16^SMOK
+    * 1.35^POC * (WT/70)^0.438 * (AGE/40)^0.193 * (BILI/9)^-0.211`).'
+  from: bullet
+example_models: Zhang_2015_dolutegravir.R
+notes: Sibling of `STUDY_C2201` (Bienczak 2025 ligelizumab), `STUDY_LBSL` (Zhou 2021
+  belimumab), `STUDY_M281_004` (Vivacity-MG nipocalimab), `STUDY_MD` (Cirincione 2017
+  ER exenatide multi-dose), `STUDY_PKU015` (Qi 2014 sapropterin pediatric), and `STUDY_RIV201`
+  (Tammara 2017 rivipansel); member of the `STUDY_<name>` family of paper-specific
+  study cohort indicators. The 35% higher CL/F in ING111521 vs SPRING-1 / SPRING-2
+  is unexplained by available covariates; Zhang 2015 attributes it plausibly to the
+  smaller sample size and less diverse patient population in ING111521 (Zhang 2015
+  Discussion p. 506). Subject-level (time-fixed); set once from the trial identifier
+  on each subject record.
+gloss: canonical for Zhang 2015 dolutegravir proof-of-concept study cohort indicator
+section: Formulation / assay / study

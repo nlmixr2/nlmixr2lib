@@ -1,0 +1,24 @@
+names:
+- T_MMC_PHASE3
+type: continuous
+scope: general
+units: h
+description: Time from an oral dose to the first post-dose phase III ("house-keeper")
+  contraction of the migrating motor complex, identified by antroduodenal manometry.
+  Used inside `model()` as `t >= T_MMC_PHASE3` to switch gastric emptying of solid
+  drug to a much faster rate when the phase III wave arrives. Member of the auto-approved
+  `T_<event>` family.
+source_aliases:
+- alias: TMMC
+  note: '`TMMC` -- Bermejo 2020 Supplement Equations 2-3 and Figure 1 ("time to the
+    next Phase III wave post-dose").'
+  from: bullet
+example_models: Bermejo_2020_ibuprofen.R
+notes: 'Reference: Reference values observed: 2.04 h, the mean over the fasted visits
+  of the founding study (Bermejo 2020). General scope: phase III timing governs the
+  gastric emptying of undissolved solids in any fasted-state oral absorption model.
+  Supplied as a time-fixed per-subject value; the 0/1 phase indicator is derived in
+  `model()`, which avoids a time-varying indicator column.'
+gloss: canonical for time from dose to the first post-dose phase III contraction of
+  the migrating motor complex
+section: Surgical history / disease state

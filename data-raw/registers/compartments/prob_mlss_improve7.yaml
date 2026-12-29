@@ -1,0 +1,12 @@
+names:
+- prob_mlss_improve7
+role: Probability (0..1) that a patient with chronic graft-versus-host disease reports
+  a clinically meaningful symptom improvement, a reduction of at least 7 points from
+  baseline in the modified Lee Symptom Scale (mLSS) summary score, within a defined
+  treatment window, in a static landmark exposure-response logistic model.
+example_models: Yang_2025_axatilimab_mlss_improve7.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  7-point threshold is the regulatory threshold for a clinically meaningful mLSS change;
+  a model using a different threshold needs a different name.
+gloss: canonical >= 7-point modified Lee Symptom Scale improvement probability output
+section: Paper-specific PD-endpoint output states

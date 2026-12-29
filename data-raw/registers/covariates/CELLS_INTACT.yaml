@@ -1,0 +1,30 @@
+names:
+- CELLS_INTACT
+type: binary
+scope: general
+units: (binary)
+description: 'Binary flag recording which cell preparation an in-vitro target-binding
+  observation came from: `1` = intact (whole) bacterial cells, in which the outer
+  membrane is present and drug must penetrate it to reach a periplasmic or intracellular
+  target; `0` = lysed cells, i.e. isolated target-containing membrane fractions, in
+  which the outer-membrane barrier has been removed and drug is applied in vast excess.
+  The flag is a property of the sample preparation, not of the bioanalytical measurement
+  method -- it is therefore distinct from the `ASSAY_<METHOD>` bioanalytical-method
+  family.'
+reference_category: '`0` = lysed cells (isolated membranes). Structural, not a coefficient
+  multiplier: the flag gates both the outer-membrane influx term (`rate_influx = CELLS_INTACT
+  * rate_influx_scaled * CONC_<DRUG>_MGL`) and the periplasmic initial condition (`periplasm(0)
+  = (1 - CELLS_INTACT) * n_peri_lysed`).'
+source_aliases:
+- alias: INTACT
+  note: '`INTACT` -- used in the Lopez-Arguello 2023 S-ADAPT-TRAN estimation code
+    (Fig. S8 line 66, `IF (INTACT.EQ.1) THEN`).'
+  from: bullet
+notes: General scope because the intact-versus-lysed contrast is a standard design
+  in Gram-negative target-site-penetration work and is not specific to beta-lactams
+  or to PBPs; a new model using the same design should reuse this name rather than
+  register a sibling. Because the flag changes model structure rather than scaling
+  a parameter, it has no associated `e_<cov>_<param>` covariate-effect coefficient.
+gloss: canonical for the intact-versus-lysed cell-preparation flag in an in-vitro
+  target-binding assay
+section: Drug exposure metrics

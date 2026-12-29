@@ -1,0 +1,22 @@
+names:
+- CONMED_METHYLPREDNISOLONE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was receiving systemic methylprednisolone at the observation;
+  0 = not. Time-varying at the sample level.
+reference_category: 0 (no concomitant methylprednisolone).
+source_aliases:
+- alias: mPSL
+  note: '`mPSL` -- used in `Suetsugu_2021_voriconazole.R` (Suetsugu 2021 Eq. 4: ''mPSLi
+    is concomitant methylprednisolone use in subject i (used = 1, not used = 0)'').'
+  from: bullet
+example_models:
+- Suetsugu_2021_voriconazole.R
+- Xie_2025_midazolam.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = methylprednisolone).
+  Use this drug-specific indicator when a paper singles methylprednisolone out with
+  its own coefficient; use the class-level [[CONMED_STEROID]] when corticosteroids
+  are pooled, and [[PRED_DOSE]] when the dose magnitude enters the model.
+gloss: canonical for concomitant methylprednisolone coadministration indicator
+section: Concomitant / prior medication

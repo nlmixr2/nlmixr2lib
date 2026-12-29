@@ -1,0 +1,29 @@
+names:
+- DOSE_MANNAC_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Administered oral dose of N-acetylmannosamine (ManNAc, an orphan-drug
+  substrate-replacement therapy for GNE myopathy) carried on each dose record, in
+  milligrams of a single administration (not the daily total: a 4 g TID subject carries
+  4000, a 6 g BID subject 6000). Time-varying within subject in the Van Wart 2021
+  analysis, where the same participants received 3 g or 6 g BID, then 6 g BID, then
+  4 g TID.'
+source_aliases:
+- alias: DOSEMG
+  note: '`DOSEMG` -- the NONMEM `$INPUT` column in the Van Wart 2021 Online Resource
+    6 control stream (`F1=1*(DOSEMG/6000)**THETA(11)`).'
+  from: bullet
+example_models: VanWart_2021_mannac.R
+notes: 'Reference: used as a normalized power term `(DOSE_MANNAC_MG / 6000)^-0.405`
+  on relative bioavailability, with F = 1 at the 6 g reference dose (Van Wart 2021
+  Table 4, "F for 6 g dose = 1, Fixed"). Records with the column at 0 leave F at 1,
+  reproducing the control stream''s `IF(DOSEMG.GT.0)` guard; set it to the dose amount
+  on every dose record. A drug-specific member of the auto-approved `DOSE_<drug>_<units>`
+  family, required here rather than the general `DOSE` canonical for the same solve-path
+  reason as `DOSE_TBPPI_MG`: rxode2''s event-table translator (`etTrans`) consumes
+  a column literally named `DOSE` and never exposes it to `model`. Place the column
+  after `id`, `time`, `amt`, `evid`, `cmt` and `dvid` in an event table, or rxode2
+  can drop it.'
+gloss: canonical for administered N-acetylmannosamine (ManNAc) dose level
+section: Drug exposure metrics

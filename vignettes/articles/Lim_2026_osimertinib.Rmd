@@ -1,0 +1,509 @@
+---
+title: "Osimertinib (Lim 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Osimertinib (Lim 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Lim JW, Kim H, Lee H, Kim H, Kim K, Ryu K, Chang MJ.
+  Osimertinib Optimal Dosing Through Population Pharmacokinetics in Virtual
+  Patients with NSCLC: An Approach Integrating Multiple Studies.
+  Pharmaceutics. 2026;18(10):1332. doi:10.3390/pharmaceutics18101332
+* Article: <https://doi.org/10.3390/pharmaceutics18101332>
+* PMC open-access copy: <https://pmc.ncbi.nlm.nih.gov/articles/PMC13708703/>
+
+The packaged model is `Lim_2026_osimertinib`, a one-compartment
+parent-metabolite population PK model for osimertinib and its active
+metabolite AZ5104. It is an *integrated* model: Lim 2026 simulated 1000
+virtual patients from each of four published osimertinib popPK models
+(Brown 2017, Rodier 2022, Agema 2022 and Ishikawa 2023), pooled the
+4000 simulated profiles, and fitted a new model to them in NONMEM 7.6
+(FOCE-I, ADVAN6). Two of the source models are packaged separately
+(`Brown_2017_osimertinib`, and the later `Johnson_2025_osimertinib` update
+of the same sponsor analysis).
+
+```{r model}
+mod <- nlmixr2lib::readModelDb("Lim_2026_osimertinib")
+```
+
+# Population
+
+All observations behind this model are simulated, not measured (Lim 2026
+Section 2.2). The virtual cohort reconstructs the four source populations
+from their published marginal summaries (Lim 2026 Table 1):
+
+* Brown 2017 (AURA phase I/II): 778 patients, mean weight 63.3 kg.
+* Rodier 2022 (France): 87 patients; weight derived from BMI and an
+  assigned NHANES height.
+* Agema 2022 (the Netherlands): 159 patients, median weight 69 kg.
+* Ishikawa 2023 (Japan): 53 patients, median weight 55 kg.
+
+Each source contributed 1000 virtual patients (4000 in total; 55 percent
+female, simulated mean age 64.4 years, weight 64.6 kg (SD 12.7), albumin
+3.87 g/dL (SD 0.46)). Every virtual patient received osimertinib 80 mg once
+daily for 19 days; AZ5104 concentrations exist only for the two source
+models that carried a metabolite (Brown 2017 and Ishikawa 2023). The final
+model was estimated on an 80 percent model-building subset (n = 3200).
+
+```{r population}
+str(rxode2::rxode2(mod)$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source location |
+|---|---|---|
+| Structure: one-compartment parent, first-order absorption, one-compartment AZ5104 | -- | Section 2.3 and 3.2 |
+| `lka` | log(0.284), fixed | Table 3 (ka 0.284 FIX); Section 2.3 |
+| `lcl` | log(14.8 L/h) | Table 3 |
+| `lvc` | log(1110 L) | Table 3 |
+| `lcl_az5104` | log(40.1 L/h) | Table 3 |
+| `lvc_az5104` | log(432 L) | Table 3 |
+| `e_wt_cl`, `e_wt_vc`, `e_wt_cl_az5104` | 0.105, 0.249, 0.36 | Table 3; Section 3.2 equations |
+| `e_alb_cl`, `e_alb_vc`, `e_alb_cl_az5104` | 0.458, 0.199, 0.879 | Table 3; Section 3.2 equations |
+| `e_sexm_cl_az5104` | -0.217, as `(1 + theta * SEX)` | Table 3; Section 3.2 equation for CLm/F |
+| `e_sexm_vc_az5104` | -0.457, as `exp(theta * SEX)` | Table 3; Section 3.2 equation for Vm/F |
+| Covariate centring | 64.57 kg, 3.87 g/dL | Section 3.2 |
+| SEX coding | 1 = male, 0 = female | Section 3.2 |
+| `etalcl`, `etalvc`, `etalcl_az5104`, `etalvc_az5104` (variances) | 0.0124, 0.0208, 0.346, 0.763 | Table 3 |
+| `propSd`, `propSd_az5104` | sqrt(0.0912) = 0.302 | Table 3 (proportional error, variance) |
+| `addSd`, `addSd_az5104` | sqrt(7.99e-8) ng/mL, fixed | Table 3 (additive error 7.99e-8 FIX, variance) |
+| `fm_az5104` | 0.15, fixed | **Not printed**; back-solved by the maintainers from the AZ5104 AUCss range in Section 3.4 (see below) |
+| Concentration units ng/mL | -- | Section 3.3 (RMSE in ng/mL); Figures 2 and 3 axes |
+
+# Recovering the AZ5104 formation fraction
+
+Lim 2026 prints apparent AZ5104 clearance and volume but not the fraction
+of osimertinib elimination that forms AZ5104. In a linear
+parent-metabolite model at steady state the metabolite AUC over a dosing
+interval is
+
+$$AUC_{ss,m} = f_m \cdot \frac{\text{Dose}}{CL_m/F},$$
+
+independent of the parent clearance and of both volumes. Section 3.4 gives
+the AZ5104 AUCss range among patients with albumin 4.0 g/dL as 233 to
+443 ng h/mL across the 40-120 kg, both-sex scenario grid. The highest AUC
+belongs to the smallest-CLm/F scenario (40 kg, male) and the lowest to the
+largest (120 kg, female), so each end of the range back-solves `f_m`
+independently:
+
+```{r fm-backsolve}
+clm_typ <- function(wt, alb_gdl, male) {
+  40.1 * (wt / 64.57)^0.36 * (alb_gdl / 3.87)^0.879 * (1 - 0.217 * male)
+}
+dose_ng <- 80e6 # 80 mg in ng
+aucm_unit <- function(wt, male) dose_ng / (clm_typ(wt, 4.0, male) * 1000) # ng h/mL per unit fm
+
+fm_from_max <- 443 / aucm_unit(40, 1)
+fm_from_min <- 233 / aucm_unit(120, 0)
+c(fm_from_max = fm_from_max, fm_from_min = fm_from_min)
+
+stopifnot(
+  # Both ends of the printed range give the same fraction, so a single
+  # constant (not a covariate-dependent one) generated them.
+  abs(fm_from_max / fm_from_min - 1) < 0.01,
+  abs(fm_from_max - 0.15) < 0.002,
+  abs(fm_from_min - 0.15) < 0.002
+)
+```
+
+Both ends give 0.150, so the packaged model fixes `fm_az5104` at 0.15. Only
+the product of the formation fraction and `1 / (CLm/F)` is identifiable
+from parent-only dosing, so whether Lim 2026 routed the flux on a mass or
+a molar basis cannot be separated from `f_m`; the packaged model routes
+mass and the back-solved 0.15 absorbs any molecular-weight factor. The
+non-circular check of this choice is the AZ5104 *trough* figure below
+(Figure 3b), which also depends on the metabolite volume and the sex
+effect on it, neither of which entered the back-solve.
+
+# Replicating the paper's covariate simulations
+
+Lim 2026 Section 3.4 simulates 108 scenarios (weight 40-120 kg in 10 kg
+steps x albumin 2.5-5.0 g/dL in 0.5 g/dL steps x both sexes), 80 mg once
+daily for 19 days, and reports day-19 AUCss and Cmin,ss. The box plots in
+Figures 2 and 3 summarise these scenarios (the spread within each box is
+the 18 weight-by-sex scenarios at that albumin level), so they are
+reproduced here with the typical-value model (`rxode2::zeroRe()`).
+
+The model has two endpoints, so observation rows carry `dvid = 1` rather
+than a compartment; `rxode2` still returns both `Cc` and `Cc_az5104` at
+every observation time.
+
+```{r scenario-events}
+scen <- expand.grid(WT = seq(40, 120, by = 10),
+                    alb_gdl = seq(2.5, 5.0, by = 0.5),
+                    SEXF = c(0L, 1L),
+                    dose = c(80, 40)) |>
+  dplyr::mutate(id = dplyr::row_number(), ALB = alb_gdl * 10,
+                treatment = paste0(dose, " mg QD"))
+
+dose_times <- seq(0, 18 * 24, by = 24)
+obs_times <- c(0, seq(18 * 24, 19 * 24, by = 0.25))
+
+scen_events <- dplyr::bind_rows(
+  tidyr::expand_grid(id = scen$id, time = dose_times) |>
+    dplyr::mutate(evid = 1L, cmt = "depot", dvid = NA_integer_),
+  tidyr::expand_grid(id = scen$id, time = obs_times) |>
+    dplyr::mutate(evid = 0L, cmt = NA_character_, dvid = 1L)
+) |>
+  dplyr::left_join(dplyr::select(scen, id, WT, ALB, SEXF, dose), by = "id") |>
+  dplyr::mutate(amt = ifelse(evid == 1L, dose, 0)) |>
+  dplyr::select(-dose) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+sim_scen <- rxode2::rxSolve(rxode2::zeroRe(mod), events = scen_events,
+                            returnType = "data.frame") |>
+  dplyr::left_join(dplyr::select(scen, id, alb_gdl, treatment), by = "id")
+```
+
+## PKNCA on the day-19 dosing interval
+
+```{r scenario-nca}
+nca_conc <- function(sim, col) {
+  sim |>
+    dplyr::filter(!is.na(.data[[col]])) |>
+    dplyr::transmute(id, treatment, time, conc = .data[[col]])
+}
+nca_dose <- scen_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::left_join(dplyr::select(scen, id, treatment), by = "id") |>
+  dplyr::select(id, treatment, time, amt)
+nca_int <- data.frame(start = 18 * 24, end = 19 * 24,
+                      cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE)
+
+run_nca <- function(col) {
+  conc_obj <- PKNCA::PKNCAconc(nca_conc(sim_scen, col), conc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = nca_int))
+  as.data.frame(res$result) |>
+    dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::left_join(dplyr::select(scen, id, WT, alb_gdl, SEXF), by = "id")
+}
+nca_parent <- run_nca("Cc")
+nca_az5104 <- run_nca("Cc_az5104")
+```
+
+## Figure 2: AUCss by albumin and by weight
+
+```{r figure-2, fig.height = 6}
+auc_long <- dplyr::bind_rows(
+  dplyr::mutate(nca_parent, analyte = "osimertinib"),
+  dplyr::mutate(nca_az5104, analyte = "AZ5104")
+) |>
+  dplyr::filter(treatment == "80 mg QD")
+
+ggplot(auc_long, aes(factor(alb_gdl), auclast)) +
+  geom_boxplot() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Albumin (g/dL)", y = "AUCss (ng h/mL)",
+       caption = "Replicates Figure 2a and 2b of Lim 2026 (80 mg QD, day 19).")
+
+ggplot(auc_long, aes(factor(WT), auclast)) +
+  geom_boxplot() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Body weight (kg)", y = "AUCss (ng h/mL)",
+       caption = "Replicates Figure 2c and 2d of Lim 2026 (80 mg QD, day 19).")
+```
+
+## Figure 3: Cmin,ss by albumin
+
+```{r figure-3, fig.height = 4}
+cmin_long <- dplyr::bind_rows(
+  dplyr::mutate(nca_parent, analyte = "osimertinib"),
+  dplyr::mutate(nca_az5104, analyte = "AZ5104")
+) |>
+  dplyr::filter(treatment == "80 mg QD")
+
+ggplot(cmin_long, aes(factor(alb_gdl), cmin)) +
+  geom_boxplot() +
+  geom_hline(data = data.frame(analyte = "osimertinib", y = c(166, 259)),
+             aes(yintercept = y), linetype = "dashed") +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Albumin (g/dL)", y = "Cmin,ss (ng/mL)",
+       caption = paste("Replicates Figure 3 of Lim 2026 (80 mg QD, day 19).",
+                       "Dashed lines: the 166 and 259 ng/mL reference interval."))
+```
+
+## Checks against the paper's printed numbers and digitised medians
+
+The medians below were read off Figures 2 and 3 by the maintainers. The
+model is solved deterministically, so a tight tolerance is appropriate; the
+3 percent bound covers the reading precision of the box-plot medians.
+
+```{r check-figures}
+by_alb <- function(nca) {
+  nca |>
+    dplyr::filter(treatment == "80 mg QD") |>
+    dplyr::group_by(alb_gdl) |>
+    dplyr::summarise(auc = median(auclast), cmin = median(cmin), .groups = "drop")
+}
+p_alb <- by_alb(nca_parent)
+m_alb <- by_alb(nca_az5104)
+m_wt <- nca_az5104 |>
+  dplyr::filter(treatment == "80 mg QD") |>
+  dplyr::group_by(WT) |>
+  dplyr::summarise(auc = median(auclast), .groups = "drop")
+
+digitised <- data.frame(
+  alb_gdl = seq(2.5, 5.0, by = 0.5),
+  fig2a_parent_auc = c(6390, 5890, 5495, 5175, 4905, 4680),
+  fig2b_az5104_auc = c(470, 401, 349, 312, 282, 257),
+  fig3a_parent_cmin = c(240.5, 220.5, 205.0, 192.3, 181.8, 172.8),
+  fig3b_az5104_cmin = c(19.0, 16.2, 14.1, 12.5, 11.2, 10.2)
+)
+fig2d_az5104_auc <- c(421, 388, 363, 343, 327, 314, 302, 292, 283)
+
+cmp_fig <- digitised |>
+  dplyr::mutate(
+    sim_parent_auc = p_alb$auc, sim_az5104_auc = m_alb$auc,
+    sim_parent_cmin = p_alb$cmin, sim_az5104_cmin = m_alb$cmin
+  )
+knitr::kable(cmp_fig, digits = 1,
+             caption = "Digitised Figure 2/3 medians vs simulated medians by albumin level.")
+
+rel <- function(sim, ref) abs(sim / ref - 1)
+stopifnot(
+  max(rel(cmp_fig$sim_parent_auc, cmp_fig$fig2a_parent_auc)) < 0.03,
+  max(rel(cmp_fig$sim_az5104_auc, cmp_fig$fig2b_az5104_auc)) < 0.03,
+  max(rel(cmp_fig$sim_parent_cmin, cmp_fig$fig3a_parent_cmin)) < 0.03,
+  # Figure 3b depends on the AZ5104 volume and its sex effect, neither of
+  # which entered the formation-fraction back-solve.
+  max(rel(cmp_fig$sim_az5104_cmin, cmp_fig$fig3b_az5104_cmin)) < 0.03,
+  max(rel(m_wt$auc, fig2d_az5104_auc)) < 0.03
+)
+```
+
+Section 3.4 and the Discussion also print exact values:
+
+```{r check-text}
+cmin_worst_80 <- nca_parent |>
+  dplyr::filter(treatment == "80 mg QD", WT == 40, alb_gdl == 2.5) |>
+  dplyr::pull(cmin)
+cmin_worst_40 <- nca_parent |>
+  dplyr::filter(treatment == "40 mg QD", WT == 40, alb_gdl == 2.5) |>
+  dplyr::pull(cmin)
+auc_alb4_parent <- range(nca_parent$auclast[nca_parent$treatment == "80 mg QD" &
+                                               nca_parent$alb_gdl == 4.0])
+auc_alb4_az5104 <- range(nca_az5104$auclast[nca_az5104$treatment == "80 mg QD" &
+                                               nca_az5104$alb_gdl == 4.0])
+max_cmin_80 <- max(nca_parent$cmin[nca_parent$treatment == "80 mg QD"])
+min_cmin_80 <- min(nca_parent$cmin[nca_parent$treatment == "80 mg QD"])
+
+text_cmp <- data.frame(
+  quantity = c("Highest Cmin,ss at 80 mg (40 kg, 2.5 g/dL)",
+               "Cmin,ss at 40 mg, same scenario",
+               "Parent AUCss at 4.0 g/dL, low end",
+               "Parent AUCss at 4.0 g/dL, high end",
+               "AZ5104 AUCss at 4.0 g/dL, low end",
+               "AZ5104 AUCss at 4.0 g/dL, high end"),
+  paper = c(257.07, 129.1, 4951, 5579, 233, 443),
+  simulated = c(max(cmin_worst_80), max(cmin_worst_40), auc_alb4_parent,
+                auc_alb4_az5104)
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated / paper - 1))
+knitr::kable(text_cmp, digits = c(0, 2, 2, 1))
+
+stopifnot(
+  # The scenario with the highest trough is the one the paper names.
+  isTRUE(all.equal(max_cmin_80, max(cmin_worst_80))),
+  all(abs(text_cmp$pct_diff) < 2),
+  # The paper's headline: every 80 mg scenario lies inside 166-259 ng/mL.
+  min_cmin_80 > 166, max_cmin_80 < 259
+)
+```
+
+Every printed number is reproduced to within 1 percent. Lim 2026 reports
+medians over 1000 stochastic replicates per scenario, which differ from the
+typical value by sampling noise of about this size.
+
+# Virtual-patient simulation with variability
+
+A stochastic cohort at 80 mg and 40 mg once daily (200 virtual patients
+per arm), with weight, albumin and sex drawn from the simulated
+characteristics of Lim 2026 Table 1. The random effects are drawn in base R
+and passed to the typical-value model, so the cohort is identical on every
+machine.
+
+```{r cohort}
+set.seed(20261332)
+n_per_arm <- 200
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+omega <- c(etalcl = 0.0124, etalvc = 0.0208,
+           etalcl_az5104 = 0.346, etalvc_az5104 = 0.763)
+
+cohort <- data.frame(id = seq_len(2 * n_per_arm),
+                     dose = rep(c(80, 40), each = n_per_arm)) |>
+  dplyr::mutate(
+    treatment = paste0(dose, " mg QD"),
+    WT = draw_trunc(dplyr::n(), 64.63, 12.72, 33, 122),
+    ALB = 10 * draw_trunc(dplyr::n(), 3.87, 0.46, 2.5, 5.0),
+    SEXF = rbinom(dplyr::n(), 1, 0.55)
+  )
+for (nm in names(omega)) cohort[[nm]] <- rnorm(nrow(cohort), 0, sqrt(omega[[nm]]))
+
+coh_obs <- sort(unique(c(seq(0, 4 * 24, by = 2), seq(5 * 24, 14 * 24, by = 24),
+                         seq(15 * 24, 19 * 24, by = 2))))
+coh_events <- dplyr::bind_rows(
+  tidyr::expand_grid(id = cohort$id, time = dose_times) |>
+    dplyr::mutate(evid = 1L, cmt = "depot", dvid = NA_integer_),
+  tidyr::expand_grid(id = cohort$id, time = coh_obs) |>
+    dplyr::mutate(evid = 0L, cmt = NA_character_, dvid = 1L)
+) |>
+  dplyr::left_join(dplyr::select(cohort, id, WT, ALB, SEXF, dose), by = "id") |>
+  dplyr::mutate(amt = ifelse(evid == 1L, dose, 0)) |>
+  dplyr::select(-dose) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+sim_coh <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = coh_events,
+  params = dplyr::select(cohort, id, dplyr::all_of(names(omega))),
+  returnType = "data.frame"
+) |>
+  dplyr::left_join(dplyr::select(cohort, id, treatment), by = "id")
+```
+
+```{r cohort-vpc, fig.height = 4}
+sim_coh |>
+  tidyr::pivot_longer(c(Cc, Cc_az5104), names_to = "analyte", values_to = "conc") |>
+  dplyr::group_by(treatment, analyte, time) |>
+  dplyr::summarise(lo = quantile(conc, 0.05), mid = median(conc),
+                   hi = quantile(conc, 0.95), .groups = "drop") |>
+  ggplot(aes(time / 24, mid, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time (days)", y = "Concentration (ng/mL)",
+       caption = "Simulated median and 5th-95th percentiles over 19 days of once-daily dosing.")
+```
+
+```{r cohort-nca}
+coh_conc <- sim_coh |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, time, Cc)
+coh_dose <- coh_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::left_join(dplyr::select(cohort, id, treatment), by = "id") |>
+  dplyr::select(id, treatment, time, amt)
+coh_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(coh_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(coh_dose, amt ~ time | treatment + id),
+  intervals = nca_int
+))
+coh_nca <- as.data.frame(coh_res$result) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+coh_summary <- coh_nca |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(cmin = median(cmin), cmax = median(cmax),
+                   tmax = median(tmax), auclast = median(auclast),
+                   .groups = "drop")
+knitr::kable(coh_summary, digits = 1,
+             caption = "Median day-19 NCA of the stochastic cohort (tmax in hours after the day-19 dose).")
+
+med_80 <- coh_summary$cmin[coh_summary$treatment == "80 mg QD"]
+med_40 <- coh_summary$cmin[coh_summary$treatment == "40 mg QD"]
+stopifnot(
+  # Median trough at 80 mg sits inside the paper's 166-259 ng/mL interval.
+  med_80 > 166, med_80 < 259,
+  # Linear kinetics: halving the dose halves the median trough.
+  abs(med_40 / med_80 - 0.5) < 0.05
+)
+```
+
+# Comparison against published values
+
+Lim 2026 reports no NCA table; its exposure statements are the Section 3.4
+and Discussion values. The combined comparison uses those values for the
+typical-value scenarios.
+
+```{r nca-compare}
+simulated <- data.frame(
+  cmin_worst_80 = max(cmin_worst_80),
+  cmin_worst_40 = max(cmin_worst_40),
+  auc_alb4_lo = auc_alb4_parent[1],
+  auc_alb4_hi = auc_alb4_parent[2],
+  aucm_alb4_lo = auc_alb4_az5104[1],
+  aucm_alb4_hi = auc_alb4_az5104[2]
+)
+reference <- data.frame(
+  cmin_worst_80 = 257.07,
+  cmin_worst_40 = 129.1,
+  auc_alb4_lo = 4951,
+  auc_alb4_hi = 5579,
+  aucm_alb4_lo = 233,
+  aucm_alb4_hi = 443
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = reference,
+  params = names(reference),
+  units = c(cmin_worst_80 = "ng/mL", cmin_worst_40 = "ng/mL",
+            auc_alb4_lo = "ng*h/mL", auc_alb4_hi = "ng*h/mL",
+            aucm_alb4_lo = "ng*h/mL", aucm_alb4_hi = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated vs published values (Lim 2026 Section 3.4 and Discussion).",
+  "cmin_worst: 40 kg, 2.5 g/dL albumin; auc_alb4: range over the 40-120 kg,",
+  "both-sex scenarios at 4.0 g/dL albumin (aucm = AZ5104).",
+  "* differs from reference by >20%."
+))
+```
+
+No row differs by more than 20 percent.
+
+# Assumptions and deviations
+
+* **AZ5104 formation fraction.** Lim 2026 does not print the fraction of
+  osimertinib elimination that forms AZ5104. The maintainers back-solved it
+  as 0.15 from the Section 3.4 AZ5104 AUCss range (both ends agree to
+  0.150), and confirmed it against the digitised AZ5104 troughs of Figure 3b,
+  which the back-solve did not use. Mass and molar routing cannot be
+  distinguished; the model routes mass.
+* **Variance scale of Table 3.** Table 3 labels the IIV and residual rows
+  without a scale. They are read as NONMEM OMEGA / SIGMA variances. The
+  standard-deviation reading is excluded by the residual row: the simulated
+  data carried a 15 percent proportional error (Section 2.2), and a fitted
+  proportional SD of 9.1 percent would be smaller than the error the data
+  were generated with, whereas the variance reading gives 30.2 percent.
+* **Log-normal IIV.** The IIV form is not stated; exponential (log-normal)
+  random effects, the NONMEM default for these parameters, are assumed.
+* **Shared residual error.** Table 3 reports one proportional and one fixed
+  additive term; both are applied to osimertinib and AZ5104.
+* **Albumin units.** The paper works in g/dL; the canonical `ALB` column is
+  g/L, so the centring value is written as 38.7 g/L. The power-form ratio is
+  unit-free and the exponents are unchanged.
+* **Sex coding.** The paper's `SEX` is 1 for male; the model uses
+  `1 - SEXF`.
+* **Virtual cohort.** Weight and albumin are drawn independently from normal
+  distributions with the simulated means and SDs of Table 1, redrawn outside
+  33-122 kg (the observed weight range of Brown 2017) and 2.5-5.0 g/dL (the
+  paper's simulation grid); sex is 55 percent female.
+* **Simulated, not clinical, data.** The model was fitted to simulations of
+  four published models, not to patient measurements, and the paper notes
+  that the narrow bootstrap intervals reflect the number of simulated
+  observations rather than the uncertainty of the source estimates. AZ5104
+  predictions were less accurate than the parent's in the paper's own cross
+  validation (relative RMSE 53-93 percent).

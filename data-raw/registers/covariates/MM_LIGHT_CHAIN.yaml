@@ -1,0 +1,22 @@
+names:
+- MM_LIGHT_CHAIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = light-chain-only (Bence Jones) multiple myeloma, in which the clone
+  secretes free light chains without an intact immunoglobulin heavy chain, 0 = any
+  other myeloma subtype (IgG, IgA, IgD, IgE or IgM). Time-fixed per subject.
+reference_category: 0 (any other myeloma subtype).
+example_models: Lon_2025_elranatamab_crr_event.R
+notes: 'A different cut of the immunoglobulin-type variable from `MM_NIGG`: `MM_NIGG
+  = 1` pools IgA, IgD, IgE, IgM, light-chain-only and non-secretory myeloma against
+  IgG, so it cannot identify the light-chain-only stratum; `MM_LIGHT_CHAIN = 1` isolates
+  light-chain-only disease against every other subtype, IgG included. A light-chain-only
+  patient is `MM_NIGG = 1` and `MM_LIGHT_CHAIN = 1`; an IgA patient is `MM_NIGG =
+  1` and `MM_LIGHT_CHAIN = 0`. The founding paper does not say where non-secretory
+  myeloma was placed. Lon 2025 prints one coefficient for the type of myeloma, which
+  is what a two-level factor gives. Light-chain-only disease is followed by serum
+  free light chains rather than serum M-protein, which changes how IMWG complete response
+  is reached; that may explain part of the association. Scope: specific, as for `MM_NIGG`.'
+gloss: canonical for light-chain-only multiple myeloma indicator
+section: Oncology

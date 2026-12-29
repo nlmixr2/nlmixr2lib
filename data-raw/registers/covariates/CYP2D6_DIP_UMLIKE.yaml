@@ -1,0 +1,18 @@
+names:
+- CYP2D6_DIP_UMLIKE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = CYP2D6 diplotype in the pooled high-activity class: a gene-duplication
+  carrier classed NM/NM/IM, or UM/UM. 0 = any other diplotype. Member of the `CYP2D6_DIP_<a>_<b>`
+  family, which codes the diplotype by the function class of each allele (NM normal
+  function, e.g. *1, *2; IM decreased function, e.g. *9, *10, *17, *41; PM no function,
+  e.g. *4, *5, *6, *7); NM/NM is the reference, all family members 0. Time-fixed per
+  subject.'
+reference_category: 0 (NM/NM when all `CYP2D6_DIP_*` are 0 and `CYP2D6_MISSING` is
+  0).
+example_models: Puszkiel_2021_tamoxifen_diplotype.R
+notes: Scoped `specific` because the pooling of duplication carriers with UM/UM is
+  the source's own grouping; the remaining family members are generic diplotype classes.
+gloss: canonical for pooled high-activity CYP2D6 diplotype indicator (NM/NM/IM + UM/UM)
+section: Concomitant / prior medication

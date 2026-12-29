@@ -84,7 +84,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
 
     addSd <- 9.41
     label("Additive residual error SD, per ECG timepoint (ms)") # Table S4 'Additive error [ms]' = 9.41 (RSE 8.9%)
-    addSdRepl <- 4.48
+    addSd_repl <- 4.48
     label("Additive residual error SD, per ECG replicate (ms)") # Table S4 'Replicate additive error [ms]' = 4.48 (RSE 12%)
   })
 
@@ -103,7 +103,7 @@ Koele_2025_bedaquiline_QTcF <- function() {
     # Marginal SD of one reading: independent per-timepoint and per-replicate
     # errors, each scaled by its own exponential IIV. The within-timepoint
     # correlation NONMEM builds from the L2 data item is not represented.
-    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSdRepl * exp(eta_re_repl))^2)
+    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSd_repl * exp(eta_re_repl))^2)
     QTcF ~ add(sd_qtc)
   })
 }

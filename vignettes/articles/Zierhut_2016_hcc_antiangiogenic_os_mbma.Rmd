@@ -166,7 +166,7 @@ cts_arms <- data.frame(
   evid            = 0,
   amt             = NA_real_,
   ON_TREATMENT    = c(0, 1, 1),
-  SORAFENIB       = c(0, 0, 1),
+  TRT_SORAFENIB       = c(0, 0, 1),
   CONMED_LOCOREGIONAL = 0,
   DIS_CHB_PERCENT = 50,
   PRIOR_SYSTEMIC  = 1,
@@ -336,7 +336,7 @@ n_trials <- 200  # simulated trials, not patients
 paired <- do.call(rbind, lapply(seq_len(n_trials), function(i) {
   data.frame(
     id = i, time = c(0, 1), evid = 0, amt = NA_real_,
-    ON_TREATMENT = c(0, 1), SORAFENIB = 0, CONMED_LOCOREGIONAL = 0,
+    ON_TREATMENT = c(0, 1), TRT_SORAFENIB = 0, CONMED_LOCOREGIONAL = 0,
     DIS_CHB_PERCENT = 50, PRIOR_SYSTEMIC = 1, CONMED_CHEMO = 0
   )
 }))
@@ -427,7 +427,7 @@ grid <- tidyr::expand_grid(
 ) |>
   dplyr::mutate(
     ON_TREATMENT        = as.numeric(scenario != "Placebo"),
-    SORAFENIB           = as.numeric(scenario %in% c("Sorafenib", "Sorafenib + locoregional")),
+    TRT_SORAFENIB           = as.numeric(scenario %in% c("Sorafenib", "Sorafenib + locoregional")),
     CONMED_LOCOREGIONAL = as.numeric(scenario == "Sorafenib + locoregional"),
     PRIOR_SYSTEMIC      = 0,
     CONMED_CHEMO        = 0,

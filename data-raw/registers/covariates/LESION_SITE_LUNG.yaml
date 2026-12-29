@@ -1,0 +1,33 @@
+names:
+- LESION_SITE_LUNG
+- LESION_SITE_LIVER
+- LESION_SITE_LYMPH_NODE
+- LESION_SITE_SOFT_TISSUE
+- LESION_SITE_BREAST
+- LESION_SITE_MEDIASTINUM
+type: binary
+scope: general
+units: (binary)
+description: Mutually exclusive binary indicators of the organ in which the record's
+  tumor target lesion lies, for models that describe each lesion of a patient separately
+  (see `LESION`). `LESION_SITE_LUNG` = 1 for a lung lesion, `LESION_SITE_LIVER` =
+  1 for liver, `LESION_SITE_LYMPH_NODE` = 1 for a lymph node, `LESION_SITE_SOFT_TISSUE`
+  = 1 for soft tissue, `LESION_SITE_BREAST` = 1 for breast and `LESION_SITE_MEDIASTINUM`
+  = 1 for mediastinum. Constant within a lesion; at most one indicator is 1 on a record.
+reference_category: 0 for all six indicators = "other sites" (in the founding model
+  adrenal, skin, pelvis, kidneys and any other organ).
+source_aliases:
+- alias: TMSITECD
+  note: '`TMSITECD` -- organ code of the Krishnan 2021 Supporting Information data
+    set (1 = lung, 2 = liver, 6 = lymph node, 9 = soft tissue, 14 = breast, 19 = mediastinum,
+    26 = other sites).'
+  from: bullet
+example_models: Krishnan_2021_docetaxel.R
+notes: 'A per-record lesion attribute, not a patient characteristic: one patient''s
+  records carry different indicator values for different lesions. A patient-level
+  summary of the organs involved (for example `LIVER_LESIONS_GE3`) is a separate column.
+  Add a further `LESION_SITE_<ORGAN>` member (for example bone or brain) when a model
+  estimates a separate value for that organ; the reference level stays "all indicators
+  0".'
+gloss: canonical for the metastatic-organ indicator set of a per-lesion tumor record
+section: Oncology

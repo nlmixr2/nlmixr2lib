@@ -49,7 +49,7 @@ Nguyen_2017_warfarin <- function() {
   ini({
     lcl <- fixed(log(0.135)); label("Clearance at 70 kg (L/h)") # Supp Table S2 'muCL (L/h)' = 0.135
     lvc <- fixed(log(8.03)); label("Volume of distribution at 70 kg (L)") # Supp Table S2 'muV (L)' = 8.03
-    ltabs <- fixed(log(0.588)); label("Absorption half-life (h)") # Supp Table S2 'muTabs (h)' = 0.588
+    lthalf_abs <- fixed(log(0.588)); label("Absorption half-life (h)") # Supp Table S2 'muTabs (h)' = 0.588
     ltlag <- fixed(log(0.842)); label("Absorption lag time (h)") # Supp Table S2 'muTlag (h)' = 0.842
     e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Supp Table S2 'beta Weight on CL' = 0.75 (fixed)
     e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V (unitless)") # Supp Table S2 'beta Weight on V' = 1 (fixed)
@@ -61,7 +61,7 @@ Nguyen_2017_warfarin <- function() {
 
     etalcl ~ fixed(0.0703) # Supp Table S2 omega2 CL = 0.0703
     etalvc ~ fixed(0.0195) # Supp Table S2 omega2 V = 0.0195
-    etaltabs ~ fixed(0.551) # Supp Table S2 omega2 Tabs = 0.551
+    etalthalf_abs ~ fixed(0.551) # Supp Table S2 omega2 Tabs = 0.551
     etaltlag ~ fixed(0.347) # Supp Table S2 omega2 Tlag = 0.347
     etalrbase ~ fixed(0.00286) # Supp Table S2 omega2 PCA0 = 0.00286
     etalic50 ~ fixed(0.2) # Supp Table S2 omega2 C50 = 0.2
@@ -76,7 +76,7 @@ Nguyen_2017_warfarin <- function() {
     # Eq. 25: theta_i = mu * (Weight/70)^beta * exp(eta_i)
     cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    tabs <- exp(ltabs + etaltabs)
+    tabs <- exp(lthalf_abs + etalthalf_abs)
     tlag <- exp(ltlag + etaltlag)
     rbase <- exp(lrbase + etalrbase)
     imax <- exp(limax)

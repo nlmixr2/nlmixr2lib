@@ -80,7 +80,7 @@ block printed immediately above Table 2 on page 9.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `CL = [CL_non-renal + CL_renal] * f(WGT)` | n/a | Equation block above Table 2, p. 9; Table 2 `CL` Description column |
-| `lcl_nonren` (axi-cel non-renal arm) | 4.4 L/h (RSE 1.2%) | Table 2, `CL` row, `theta_CART=1` |
+| `lcl_nonrenal` (axi-cel non-renal arm) | 4.4 L/h (RSE 1.2%) | Table 2, `CL` row, `theta_CART=1` |
 | `e_tisacel_cl_nonren` | 3.9 / 4.4 = 0.8864 | Table 2, `CL` row, `theta_CART=2` = 3.9 (RSE 0.9%) |
 | `lcl_renal` (renal arm at CRCL 96) | 1.7 L/h (RSE 1.0%) | Table 2, `CL` row, `theta_CRCL`; `CL_renal = theta_CRCL * CRCL/96` |
 | `lvc` (V1) | 41.2 L (RSE 9.3%) | Table 2, `V1` row, `theta_V1` |

@@ -150,7 +150,7 @@ Delor_2013_alzheimer <- function() {
     lpl <- log(0.434); label("Log placebo-effect magnitude; CDR-SOB units; subtracted from predicted score after study entry (unitless)")
     # Delor 2013 Table 2 final 'Placebo magnitude (PL)' = 0.434.
 
-    lkpl <- fixed(log(1)); label("Log placebo-effect equilibration rate constant; 1 in source -- IIV not supported by the data (1/year)")
+    lkplacebo <- fixed(log(1)); label("Log placebo-effect equilibration rate constant; 1 in source -- IIV not supported by the data (1/year)")
     # Delor 2013 Table 2 final 'Placebo rate (KPL), 1/year' = 1 with no
     # estimated CV%, indicating FIXED. The source text 'estimation of IIV on
     # KPL was not supported by the data' confirms that the typical value
@@ -225,7 +225,7 @@ Delor_2013_alzheimer <- function() {
     alpha_indiv <- exp(lalpha + etalalpha) *
                    (SCORE_MMSE / 26)^e_mmse_alpha
     pl_indiv  <- exp(lpl + etalpl)
-    kpl_indiv <- exp(lkpl)
+    kpl_indiv <- exp(lkplacebo)
     rate_fast <- exp(lrate_fast)
     rate_slow <- exp(lrate_slow)
 

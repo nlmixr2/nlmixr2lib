@@ -1,0 +1,462 @@
+---
+title: "Amikacin in critically ill Kuwaiti adults (Matar 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amikacin in critically ill Kuwaiti adults (Matar 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Matar 2013 fitted a two-compartment population PK model for amikacin to
+routine therapeutic drug monitoring data from adult intensive care unit (ICU)
+patients in Kuwait, using the nonparametric adaptive grid (NPAG) algorithm of
+the MM-USCPACK software. The model is parameterised in micro-constants: a
+central volume per kg of body weight (Vc), the distribution rate constants k12
+and k21, and an elimination rate constant proportional to creatinine
+clearance, `Kel = knr + ks * CLcr`, with the nonrenal part `knr` fixed to zero
+(Eq. 2).
+
+```{r model}
+mod <- readModelDb("Matar_2013_amikacin")
+mod_ui <- rxode2::rxode(mod)
+```
+
+* Description: `r mod_ui$description`
+* Citation: `r mod_ui$reference`
+* Article (open access): <https://doi.org/10.1155/2013/202818>
+
+# Population
+
+Fifty-six Kuwaiti adults treated with amikacin in the ICU of Al-Amiri
+Hospital between December 2008 and October 2010 were included
+retrospectively. The most frequent conditions were severe trauma (27),
+septicaemia (23) and pneumonia (6). The cohort was 32 men and 24 women, mean
+age 57.4 years (range 19-90), mean weight 72.6 kg (50-110), mean height 166.2
+cm (148-182), mean serum creatinine 1.50 mg/dL (0.60-6.26) and mean creatinine
+clearance 75.06 mL/min (7.81-177.10) (Table 1, Sect. 2.2).
+
+All patients started on the standard Kuwaiti regimen of 500 mg every 12 h,
+given intravenously over 5 min (Sect. 2.3). Troughs were drawn within 30 min
+before a dose and peaks 1 h after the start of the infusion; 331
+concentrations (85 peaks, 246 troughs) were analysed (Sect. 2.4, Table 1).
+
+```{r population-metadata}
+str(mod_ui$population[c("n_subjects", "n_concentrations", "regions", "renal_function")])
+```
+
+# Source trace
+
+The per-parameter origin is also recorded as an in-file comment next to each
+`ini()` entry in the model file.
+
+| Equation / parameter | Value in model | Source location |
+|---|---|---|
+| Two-compartment model, elimination from central | structure | Sect. 2.7 |
+| `kel = knr + ks * CRCL`, `knr` fixed to 0 | `kel <- kel_renal * CRCL` | Eq. 2, Sect. 2.7 |
+| `vc = Vc * WT` (Vc in L/kg) | `vc <- exp(lvc + etalvc) * WT` | Sect. 2.7, Table 2 |
+| `lkel_renal` (ks) | log(0.002576) 1/h per mL/min | Table 2, median (mean 0.004045) |
+| `lk12` | log(0.584539) 1/h | Table 2, median (mean 2.21207) |
+| `lk21` | log(0.23237) 1/h | Table 2, median (mean 1.43121) |
+| `lvc` | log(0.218929) L/kg | Table 2, median (mean 0.23012) |
+| `etalkel_renal` | log(1 + 1.74389^2) | Table 2, CV 174.389% |
+| `etalk12` | log(1 + 2.48912^2) | Table 2, CV 248.912% |
+| `etalk21` | log(1 + 1.95338^2) | Table 2, CV 195.338% |
+| `etalvc` | log(1 + 0.376236^2) | Table 2, CV 37.6236% |
+| `addSd` (fixed) | 0.2451 mg/L | Eq. 3, Sect. 3.1 (assay SD polynomial A0) |
+| `propSd` (fixed) | 0.0950 | Eq. 3, Sect. 3.1 (assay SD polynomial A1) |
+| Error form `SD = A0 + A1 * C` | `combined1()` | Eqs. 1 and 3 |
+
+# Which column of Table 2 is the typical value
+
+NPAG estimates a discrete joint distribution (27 support points here), and
+Table 2 summarises each marginal by its mean, median, SD and CV%. The means and
+medians differ several-fold for k12 and k21. Figure 2 of the paper settles
+which summary describes the data: population predictions from the **median**
+parameter vector track the observations (observed = 1.05 x predicted - 0.8,
+mean error 0.29), while those from the **mean** vector underpredict (observed
+= 1.57 x predicted + 0.53, mean error -3.71). The model therefore uses the
+medians as typical values.
+
+The check below repeats that comparison on a virtual cohort. Each subject
+receives 500 mg every 12 h as a 5-min infusion, with a peak 1 h after the
+start of the morning dose on days 1-5 and a trough 15 min before the morning
+dose on days 2-6, roughly matching the 85 peaks and 246 troughs from 56
+patients. Weight and creatinine clearance are drawn from truncated log-normal
+distributions matching the means and ranges of Table 1.
+
+```{r cohort}
+set.seed(2013)
+rxode2::rxSetSeed(2013)
+n_sub <- 200
+draw_trunc <- function(n, mean, cv, lo, hi) {
+  sdl <- sqrt(log(1 + cv^2))
+  mu <- log(mean) - sdl^2 / 2
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(2 * n, mu, sdl)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_trunc(n_sub, 72.6, 0.20, 50, 110),
+  CRCL = draw_trunc(n_sub, 75.06, 0.50, 7.81, 177.10)
+)
+
+dose_times <- seq(0, 132, by = 12)
+peak_times <- seq(0, 96, by = 24) + 1
+trough_times <- seq(24, 120, by = 24) - 0.25
+
+events <- bind_rows(
+  expand.grid(id = cohort$id, time = dose_times) |>
+    mutate(evid = 1L, amt = 500, dur = 5 / 60, cmt = "central"),
+  expand.grid(id = cohort$id, time = c(peak_times, trough_times)) |>
+    mutate(evid = 0L, amt = 0, dur = 0, cmt = "central")
+) |>
+  left_join(cohort, by = "id") |>
+  arrange(id, time, desc(evid))
+
+label_sample <- function(d) {
+  mutate(d, sample = ifelse(time %in% peak_times, "Peak", "Trough"))
+}
+```
+
+```{r mean-vs-median}
+mod_means <- mod |>
+  rxode2::ini(
+    lkel_renal = log(0.004045), lk12 = log(2.21207),
+    lk21 = log(1.43121), lvc = log(0.23012)
+  )
+pred_typ <- bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = events,
+                  returnType = "data.frame") |>
+    mutate(vector = "Medians (model)"),
+  rxode2::rxSolve(rxode2::zeroRe(mod_means), events = events,
+                  returnType = "data.frame") |>
+    mutate(vector = "Means")
+) |>
+  label_sample()
+
+pred_summary <- pred_typ |>
+  group_by(vector, sample) |>
+  summarise(mean_pred = mean(Cc), .groups = "drop") |>
+  pivot_wider(names_from = sample, values_from = mean_pred) |>
+  mutate(Pooled = (85 * Peak + 246 * Trough) / 331)
+
+pred_summary |>
+  mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
+  rename(
+    "Parameter vector" = vector,
+    "Mean predicted peak (mg/L)" = Peak,
+    "Mean predicted trough (mg/L)" = Trough,
+    "Pooled mean, 85 peaks + 246 troughs (mg/L)" = Pooled
+  ) |>
+  knitr::kable(caption = paste(
+    "Population (typical-value) predictions over the virtual cohort.",
+    "Observed means in the paper: peak 22.32 mg/L, trough 4.26 mg/L (Results)."
+  ))
+```
+
+The paper's Figure 2 regressions imply the pooled mean prediction of each
+vector. With a pooled observed mean of (85 x 22.32 + 246 x 4.26) / 331 = 8.90
+mg/L, the medians give (8.90 + 0.8) / 1.05 = 9.24 mg/L and the means give
+(8.90 - 0.53) / 1.57 = 5.33 mg/L, a ratio of 0.58. These are consistent with
+the printed mean errors (9.24 - 8.90 = 0.34 against the printed 0.29; 5.33 -
+8.90 = -3.57 against -3.71).
+
+```{r mean-vs-median-gate}
+obs_pooled <- (85 * 22.32 + 246 * 4.26) / 331
+paper_ratio <- ((obs_pooled - 0.53) / 1.57) / ((obs_pooled + 0.8) / 1.05)
+sim_ratio <- pred_summary$Pooled[pred_summary$vector == "Means"] /
+  pred_summary$Pooled[pred_summary$vector == "Medians (model)"]
+med_peak <- pred_summary$Peak[pred_summary$vector == "Medians (model)"]
+mean_peak <- pred_summary$Peak[pred_summary$vector == "Means"]
+c(paper_ratio = paper_ratio, simulated_ratio = sim_ratio)
+stopifnot(
+  # The medians reproduce the observed mean peak; the means fall well short,
+  # as Figure 2(a) shows.
+  abs(med_peak / 22.32 - 1) < 0.2,
+  mean_peak / 22.32 < 0.75,
+  # The means-to-medians ratio of pooled predictions matches the ratio the
+  # Figure 2 regressions imply. A ratio does not depend on the cohort's
+  # absolute exposure, which the virtual dosing history only approximates.
+  abs(sim_ratio / paper_ratio - 1) < 0.2
+)
+```
+
+The ratio reproduces. The absolute pooled prediction of the medians is higher
+than the paper's 9.24 mg/L because the virtual troughs are higher than the
+observed ones (see the next section): the real dosing histories are not known,
+and the paper notes only that patients *started* on 500 mg every 12 h.
+
+# Stochastic simulation against the observed peaks and troughs
+
+```{r vpc}
+sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame") |>
+  label_sample()
+
+sim_summary <- sim |>
+  group_by(sample) |>
+  summarise(
+    P05 = quantile(sim, 0.05), P25 = quantile(sim, 0.25),
+    Median = median(sim), P75 = quantile(sim, 0.75), P95 = quantile(sim, 0.95),
+    Mean = mean(sim),
+    in_range = mean(ifelse(sample == "Peak", sim >= 30 & sim <= 50,
+                           sim >= 5 & sim <= 10)),
+    .groups = "drop"
+  ) |>
+  mutate(
+    obs_mean = ifelse(sample == "Peak", 22.32, 4.26),
+    obs_in_range = ifelse(sample == "Peak", 0.14, 0.24)
+  )
+
+sim_summary |>
+  mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
+  rename(
+    "Sample" = sample, "5th pct" = P05, "25th pct" = P25, "75th pct" = P75,
+    "95th pct" = P95, "Simulated mean" = Mean,
+    "Simulated fraction in target" = in_range,
+    "Observed mean" = obs_mean, "Observed fraction in target" = obs_in_range
+  ) |>
+  knitr::kable(caption = paste(
+    "Simulated concentrations (mg/L, with residual error) versus the observed",
+    "means and the fraction of samples in the target ranges (peaks 30-50,",
+    "troughs 5-10 mg/L) reported in the Results."
+  ))
+
+ggplot(sim, aes(sample, sim)) +
+  geom_boxplot(outlier.shape = NA, fill = "grey85") +
+  geom_point(
+    data = data.frame(sample = c("Peak", "Trough"), obs = c(22.32, 4.26)),
+    aes(y = obs), colour = "firebrick", size = 3, shape = 18
+  ) +
+  geom_errorbar(
+    data = data.frame(sample = c("Peak", "Trough"),
+                      lo = c(19.7, 3.88), hi = c(24.9, 4.64)),
+    aes(x = sample, ymin = lo, ymax = hi), inherit.aes = FALSE,
+    colour = "firebrick", width = 0.2
+  ) +
+  coord_cartesian(ylim = c(0, 60)) +
+  labs(
+    x = NULL, y = "Amikacin (mg/L)",
+    title = "Simulated peaks and troughs, 500 mg q12h (5-min infusion)",
+    caption = paste(
+      "Boxes: simulated 25th-75th percentiles and median. Red: observed",
+      "mean and 95% CI (Matar 2013 Results)."
+    )
+  )
+```
+
+```{r vpc-gate}
+peak_med <- sim_summary$Median[sim_summary$sample == "Peak"]
+trough_med <- sim_summary$Median[sim_summary$sample == "Trough"]
+stopifnot(
+  # Centre only: the simulated tails are far wider than the data (see
+  # Assumptions and deviations), so no assertion is made on means or extremes.
+  abs(log(peak_med / 22.32)) < log(1.6),
+  abs(log(trough_med / 4.26)) < log(1.6)
+)
+```
+
+The simulated medians sit close to the observed means: about
+`r signif(peak_med, 3)` mg/L for peaks against 22.32, and
+`r signif(trough_med, 3)` mg/L for troughs against 4.26. The fraction of
+samples in the target ranges is similar to the 14% of peaks and 24% of
+troughs the paper reports. The simulated **means** and upper percentiles are
+much higher than the data, which had an observed SD of 3.26 mg/L for troughs
+and 12.32 mg/L for peaks (Results). That is the cost of replacing the NPAG
+density with independent log-normal marginals whose CVs are 174-249% (see
+Assumptions and deviations).
+
+# Marginal distributions of ks and Vc (Figure 1)
+
+Figure 1 shows the NPAG marginal densities of ks and Vc. The main ks mode
+lies between almost zero and 0.005 1/h per mL/min, with a small second mode
+at 0.033-0.039; Vc has modes near 0.2 and 0.36 L/kg (Sect. 3.2). The plot
+below shows the log-normal marginals the model uses, with those modes shaded.
+
+```{r figure1, fig.height = 3.5}
+om <- mod_ui$omega
+marg <- bind_rows(
+  data.frame(
+    parameter = "ks (1/h per mL/min)",
+    x = seq(1e-5, 0.045, length.out = 400)
+  ) |>
+    mutate(density = dlnorm(x, log(0.002576), sqrt(om["etalkel_renal", "etalkel_renal"]))),
+  data.frame(parameter = "Vc (L/kg)", x = seq(0.01, 0.6, length.out = 400)) |>
+    mutate(density = dlnorm(x, log(0.218929), sqrt(om["etalvc", "etalvc"])))
+)
+modes <- data.frame(
+  parameter = c("ks (1/h per mL/min)", "ks (1/h per mL/min)", "Vc (L/kg)", "Vc (L/kg)"),
+  lo = c(0, 0.033, 0.18, 0.34), hi = c(0.005, 0.039, 0.22, 0.38)
+)
+ggplot(marg, aes(x, density)) +
+  geom_rect(data = modes, aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "steelblue", alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~parameter, scales = "free") +
+  labs(x = NULL, y = "Density",
+       caption = "Compare with Figure 1 of Matar 2013. Shaded: NPAG modes described in Sect. 3.2.")
+```
+
+# PKNCA validation
+
+The paper reports no NCA. For a typical subject (random effects removed,
+72.6 kg, creatinine clearance 75.06 mL/min), the AUC over a steady-state
+dosing interval must equal `dose / CL` with `CL = kel * vc`, and the terminal
+half-life after the last dose must equal the closed-form beta-phase half-life
+of the micro-constants.
+
+```{r pknca-typical}
+tv <- with(as.list(c(
+  ks = 0.002576, k12 = 0.584539, k21 = 0.23237, vck = 0.218929
+)), {
+  kel <- ks * 75.06
+  vc <- vck * 72.6
+  s <- kel + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+  c(cl = kel * vc, thalf_beta = log(2) / beta)
+})
+tv
+
+typ_dose_times <- seq(0, 240, by = 12)
+typ_events <- bind_rows(
+  data.frame(id = 1L, time = typ_dose_times, evid = 1L, amt = 500,
+             dur = 5 / 60, cmt = "central"),
+  data.frame(id = 1L, time = c(seq(0, 252, by = 0.05), seq(253, 480, by = 1)),
+             evid = 0L, amt = 0, dur = 0, cmt = "central")
+) |>
+  mutate(WT = 72.6, CRCL = 75.06, treatment = "500 mg q12h") |>
+  arrange(time, desc(evid))
+# The last dose is at 240 h (20 half-lives in), so 240-252 h is a
+# steady-state interval and 300-480 h is the terminal washout.
+
+typ_sim <- rxode2::rxSolve(rxode2::zeroRe(mod), events = typ_events,
+                           returnType = "data.frame", atol = 1e-10, rtol = 1e-10,
+                           keep = "treatment") |>
+  mutate(id = 1L)
+
+typ_conc <- typ_sim |> filter(!is.na(Cc)) |> select(id, time, Cc, treatment)
+typ_dose <- typ_events |> filter(evid == 1) |> select(id, time, amt, treatment)
+
+typ_int <- data.frame(
+  start = c(240, 300), end = c(252, 480),
+  auclast = c(TRUE, FALSE), cmax = c(TRUE, FALSE), cmin = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(typ_dose, amt ~ time | treatment + id),
+  intervals = typ_int
+))
+
+reference <- tibble::tibble(
+  treatment = "500 mg q12h",
+  auclast = 500 / tv[["cl"]],
+  half.life = tv[["thalf_beta"]]
+)
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated = typ_nca, reference = reference, by = "treatment",
+  params = c("auclast", "half.life"),
+  units = c(auclast = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_typ, caption = paste(
+  "Typical subject: PKNCA versus closed form (AUC over the steady-state",
+  "interval 240-252 h = dose / CL; terminal half-life = ln 2 / beta).",
+  "* marks a difference of more than 20%."
+))
+
+typ_res <- as.data.frame(typ_nca) |>
+  filter(PPTESTCD %in% c("auclast", "half.life", "cmax", "cmin")) |>
+  select(PPTESTCD, PPORRES) |>
+  filter(!is.na(PPORRES))
+typ_res |>
+  mutate(PPORRES = signif(PPORRES, 4)) |>
+  rename("NCA parameter" = PPTESTCD, "Value" = PPORRES) |>
+  knitr::kable(caption = "Typical-subject steady-state NCA (mg/L, h).")
+
+auc_sim <- typ_res$PPORRES[typ_res$PPTESTCD == "auclast"]
+hl_sim <- typ_res$PPORRES[typ_res$PPTESTCD == "half.life"]
+# Same parameters on both sides, so only numerical error separates them: the
+# linear-trapezoid AUC on a 0.05 h grid and a 180 h washout fit.
+stopifnot(
+  abs(auc_sim / reference$auclast - 1) < 0.01,
+  abs(hl_sim / reference$half.life - 1) < 0.02
+)
+```
+
+The typical subject's terminal half-life is about
+`r signif(tv[["thalf_beta"]], 3)` h, much longer than the elimination-phase
+half-life of amikacin usually quoted for adults with normal renal function.
+The cause is the small median k21 (0.23 1/h), which gives a large peripheral
+reservoir that fills slowly and holds the troughs up: the typical subject's
+steady-state trough is `r signif(typ_res$PPORRES[typ_res$PPTESTCD == "cmin"], 3)`
+mg/L, about twice the observed mean trough. Within each dosing interval the
+profile still falls steeply, because the distribution phase is fast (alpha
+half-life about 0.7 h) and the elimination rate constant alone corresponds
+to a half-life of `r signif(log(2) / (0.002576 * 75.06), 3)` h.
+
+# Assumptions and deviations
+
+* **Medians as typical values.** Table 2 gives mean, median, SD and CV% of the
+  NPAG marginals. The medians are used because the paper's Figure 2 shows
+  that population predictions from the median vector describe the data and
+  those from the mean vector do not (checked above). The Abstract and the
+  Table 4 comparison quote the means; those values are listed in the source
+  trace.
+* **IIV from CV%.** Each eta is log-normal with variance
+  `log(1 + CV^2)` from the Table 2 CV%, which is computed on the mean. The
+  NPAG density is discrete (27 support points) and, by the paper's own
+  description, bimodal in ks and Vc, so independent log-normal marginals with
+  CVs of 174-249% overstate the right tails: simulated means and upper
+  percentiles of peaks and troughs are well above the observed ones, while
+  the medians agree. Use the model for central tendency and treat simulated
+  extremes with caution.
+* **No correlation between etas.** The paper reports a Vc-ks correlation
+  (r^2 = 0.44, Figure 5) but neither its sign nor a covariance matrix, and
+  the sign cannot be read reliably from the three-dimensional plot. The etas
+  are independent.
+* **Residual error is the assay error.** NPAG weighted each concentration by
+  the reciprocal of the assay variance from Eq. 3, `SD = 0.2451 + 0.0950 * C`
+  (the C^2 term was set to zero). No additional process-noise term (gamma or
+  lambda) is reported, so the encoded residual is the assay error alone and is
+  likely an underestimate of the total residual variability. The polynomial is
+  evaluated at the prediction rather than the observation, as nlmixr2
+  requires.
+* **Creatinine clearance units.** MM-USCPACK estimates creatinine clearance
+  from serum creatinine by its own method (the paper cites ref 8 but gives no
+  equation). Table 1 reports it in mL/min, which is used here. The MM-USCPACK
+  estimate is often expressed per 1.73 m^2; the paper does not say whether it
+  was normalised. Whether CRCL was time-varying in the fit is not stated.
+* **Nonrenal elimination.** `knr` was fixed to zero in the fit (Sect. 2.7), so
+  the model has no nonrenal elimination term and predicts no elimination at a
+  creatinine clearance of zero. Do not use it for anuric patients.
+* **Virtual dosing history.** Patients started on 500 mg every 12 h, but
+  later dosing, the number of days sampled and the sampling days are not
+  reported. The virtual cohort samples peaks on days 1-5 and troughs on days
+  2-6 at the standard regimen, so its trough levels are higher than the
+  observed ones; the mean-versus-median check above uses a ratio that does
+  not depend on that.
+* **Abstract units.** The Abstract gives ks in "min per unit of creatinine
+  clearance"; Sect. 2.7 and Tables 2 and 4 give 1/h per unit of creatinine
+  clearance, which is used here.
+* **Two reported observed means.** The Results report observed means of
+  22.32 mg/L (peaks) and 4.26 mg/L (troughs), and later 23.36 +/- 12.32 and
+  4.38 +/- 3.26 mg/L in the peak/trough split. The first pair is used for the
+  checks.
+* **Not reproduced.** Figures 3 and 4 and Table 3 use each patient's Bayesian
+  posterior, which needs the individual data.

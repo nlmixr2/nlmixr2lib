@@ -1,0 +1,45 @@
+names:
+- DOSE_TV44749_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Olanzapine milligram dose delivered at a given TV-44749 injection. TV-44749
+  is an investigational copolymer-based extended-release subcutaneous olanzapine suspension;
+  the copolymer precipitates on injection and forms a depot that releases olanzapine
+  over a monthly interval. The dose the model reads is the olanzapine mass, not a
+  suspension volume -- Perlstein 2026 reports the covariate and every simulated regimen
+  in milligrams, and describes the simulated dose grid as "approximately 0.1 mL increments
+  [35.4 mg] of dosing volume", i.e. milligrams are the primary unit and volume the
+  derived one. Per-dose-record: a subject who changes dose strength between injections
+  carries a different value on each dose record.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the covariate is listed simply as "dose" in Perlstein 2026 Methods
+    (Covariate Analysis); the paper does not disclose the NONMEM `$INPUT` column name.
+    The bare name `DOSE` is unusable for the mechanical reason documented under `DOSE_TBPPI_MG`:
+    rxode2''s `etTrans` consumes a column literally named `DOSE` and never exposes
+    it to `model`.'
+  from: bullet
+example_models: Perlstein_2026_olanzapine_lai.R
+notes: 'Reference: enters as a linear ADDITIVE effect on the second-process Weibull
+  release time, `TD1 = TD1_0 + TD1_1 * DOSE` (Perlstein 2026 Table 1 footnote: "TD_0
+  and TD1_0, the parameter values at the dose = 0; TD_1 and TD1_1, dose dependent
+  changes"), so the reference is a nominal zero dose rather than a cohort centring
+  value and no median is needed. In `Perlstein_2026_olanzapine_lai.R` the release
+  processes are parameterised by their rate scalers, so the effect is applied on the
+  reciprocal: `ra2 = 1 / (1 / ra2_0 + e_dose_ra2 * DOSE_TV44749_MG)`, which is algebraically
+  identical. Doses observed in the source study: 70 and 105 mg (healthy participants,
+  subtherapeutic), 283, 318, 425, 531 and 566 mg (patients); the paper simulated 150-708
+  mg. Must be supplied on observation records as well as dose records, because it
+  is read inside `model`. A drug-specific member of the `DOSE_<drug>_<units>` family.
+  Sibling to `DOSE_TV46000_ML`, the corresponding covariate for the same sponsor''s
+  risperidone long-acting subcutaneous product, and a useful contrast: TV-46000''s
+  covariate is registered as a VOLUME because that paper''s effect is physically about
+  the injected bolus geometry and is centred on a cohort median volume, whereas TV-44749''s
+  is a MASS entering an uncentred additive term. Both encode the same underlying idea
+  -- a bigger subcutaneous depot releases more slowly -- and in both models the effect
+  is statistically significant but judged not clinically relevant by the authors (Perlstein
+  2026 Discussion: "the rate of absorption only marginally decreased with the increase
+  of the dose, without any effect on the extent of absorption").'
+gloss: canonical for administered TV-44749 subcutaneous injection dose
+section: Drug exposure metrics

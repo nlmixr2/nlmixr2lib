@@ -1,0 +1,30 @@
+names:
+- CONMED_IMMUNOMOD
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is on at least one concomitant immunomodulator (any of:
+  azathioprine (AZA), 6-mercaptopurine (6-MP), or methotrexate (MTX)) at the PK observation,
+  0 = no concomitant immunomodulator from this class. A composite pooled indicator
+  used in inflammatory-bowel-disease popPK analyses where the source paper does not
+  separate the individual thiopurine vs MTX effects on therapeutic-mAb (typically
+  anti-TNF) clearance.'
+reference_category: 0 (no concomitant immunomodulator from the AZA / 6-MP / MTX class).
+source_aliases:
+- alias: IMM
+  note: '`IMM` -- used in `Frymoyer_2017_infliximab.R` (pooled purine-analogue-or-MTX
+    indicator per Table 1 footnote of Frymoyer 2017: "Concomitant immunomodulation
+    refers to purine-analogue or methotrexate.").'
+  from: bullet
+example_models:
+- Frymoyer_2017_infliximab.R
+- Mould_2026_infliximab_ada_tte.R
+notes: Distinct from the per-drug indicators `CONMED_AZA`, `CONMED_MP`, and `CONMED_MTX`,
+  which model the effect of each immunomodulator separately. Use `CONMED_IMMUNOMOD`
+  only when the source paper itself pools the three under a single binary; use the
+  per-drug indicators when the source paper estimates separate effects. Future IBD
+  popPK extractions that pool thiopurines + MTX into a single indicator should reuse
+  this canonical and extend the example list.
+gloss: canonical for any-immunomodulator (purine analogue or methotrexate) composite
+  indicator
+section: Concomitant / prior medication

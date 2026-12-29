@@ -1,0 +1,361 @@
+---
+title: "Inhaled methanol toxicokinetics (Perkins 1995)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inhaled methanol toxicokinetics (Perkins 1995)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Perkins_1995_methanol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Perkins_1995_methanol"))$description`
+* Article: <https://doi.org/10.1289/ehp.95103726>
+
+Perkins, Ward and Pollack built a semi-physiologic one-compartment
+toxicokinetic model of methanol in humans, fitted to human and non-human
+primate blood and urine methanol concentrations collected from the literature
+after intravenous (IV), oral (PO) and inhalation administration. Methanol is
+eliminated by a single saturable (Michaelis-Menten) metabolic pathway
+(alcohol dehydrogenase). During inhalation, systemic uptake is the product of
+the fraction of inhaled methanol absorbed (`phi`), minute ventilation and the
+inhaled vapour concentration.
+
+Two model files come from this paper:
+
+* `Perkins_1995_methanol` -- the core human model (Equations 1-3: inhalation,
+  IV and oral input to a one-compartment Michaelis-Menten disposition model).
+* `Perkins_1995_methanol_ethanol` -- the ethanol co-administration model, which
+  adds a second Michaelis-Menten arm for ethanol and lets ethanol
+  competitively inhibit methanol metabolism (Figure 5; Methods/Discussion).
+
+# Population
+
+The model parameters were estimated from published human and non-human primate
+data rather than from a single prospective trial. Michaelis-Menten constants
+(`Vmax` 115 mg/L/h, `Km` 460 mg/L) were taken as common across primates, since
+`Km` reflects alcohol-dehydrogenase binding. Absorption and ventilation values
+come from controlled human chamber studies: minute ventilation 10.5 L/min for
+70-kg non-exercising volunteers, with the fraction absorbed `phi` falling
+between 0.64 and 0.80 at rest (and to about 0.50 during exercise). The
+mid-dose inhalation subjects weighed 57 and 78.5 kg. Background blood methanol
+is about 1.0 mg/L from endogenous and dietary sources. The `population`
+metadata is available programmatically via
+`readModelDb("Perkins_1995_methanol")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Perkins_1995_methanol.R` (and
+`..._ethanol.R`). The table collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `vmax` (methanol)    | 115 mg/L/h | Results (back-calculated from Kel 0.25/h and Km 460) |
+| `km` (methanol)      | 460 mg/L | Results (average of 278, 544, 640 primate estimates) |
+| `vd` (methanol)      | 0.84 L/kg | Results (Leaf & Zatman reanalysis, Eq 3 fit) |
+| `ka` (oral)          | 2.15 /h | Results (Leaf & Zatman reanalysis, Eq 3 fit) |
+| `phi`                | 0.64-0.80 (0.75 default) | Table 2 / Discussion |
+| `vvent`              | 10.5 L/min | Methods (refs 21, 22) |
+| `bl_meoh`            | 1 mg/L | Methods (ref 8) |
+| ppm -> mg/L air      | 32.04 / 24.45 / 1000 | ideal-gas molar volume at 25 C; methanol MW 32.04 |
+| `d/dt(central)`      | n/a | Equations 1-3 |
+| `vmax_ethanol`       | 230 mg/L/h | Methods (ref 19) |
+| `km_ethanol`         | 82 mg/L | Methods (ref 19) |
+| `vd_ethanol`         | 0.54 L/kg | Methods (ref 19) |
+| inhibition function  | 0/70/90% at ratio 0/0.25/>=1 | Methods (ref 20) |
+
+# A note on validation style
+
+This is a deterministic model: all parameters are fixed point values and there
+are no random effects. The checks below therefore reproduce the paper's own
+deterministic predictions (Figures 1-5 and Table 3) and compare them with tight
+tolerances -- there is no simulated cohort whose extremes could drift. The
+`propSd` entry in each model is a residual-error placeholder with no information
+content (the paper reports no residual-error model); the solves below use the
+typical-value prediction `Cc`.
+
+```{r mods}
+mod <- readModelDb("Perkins_1995_methanol")
+mod_etoh <- readModelDb("Perkins_1995_methanol_ethanol")
+
+# Helper: observation-only event table (inhalation uptake and the background
+# initial condition drive the ODE; no dosing event is required).
+obs_events <- function(tmax, by = 0.1, wt = 70) {
+  ev <- as.data.frame(rxode2::et(seq(0, tmax, by = by)))
+  ev$WT <- wt
+  ev
+}
+```
+
+# Figure 1 -- IV one-compartment Michaelis-Menten decline (Eq 2)
+
+Figure 1 demonstrates the one-compartment Michaelis-Menten disposition model
+(Equation 2) fitted to high-dose IV / post-absorption human data (ref 28,
+initial blood methanol about 1400 mg/L). At high concentration the saturable
+pathway runs near `Vmax`, so the early decline is almost linear in time; as the
+concentration falls below `Km` the decline becomes first-order.
+
+```{r figure-1}
+# Replicates the human curve of Figure 1 of Perkins 1995: Eq 2 decline from
+# C0 ~ 1400 mg/L. Background is set to zero for the pure IV demonstration.
+c0_human <- 1400 # mg/L, Table 1 human (ref 28)
+wt <- 70
+vd <- 0.84
+dose_mg <- c0_human * vd * wt # bolus giving C0 = dose/(vd*WT)
+
+ev_iv <- as.data.frame(rxode2::et(amt = dose_mg, cmt = "central", time = 0)) |>
+  dplyr::bind_rows(as.data.frame(rxode2::et(seq(0, 48, by = 0.25)))) |>
+  dplyr::arrange(time)
+ev_iv$WT <- wt
+
+sim_iv <- rxode2::rxSolve(mod, events = ev_iv, params = c(bl_meoh = 0))
+
+ggplot(sim_iv, aes(time, Cc)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Blood methanol (mg/L)",
+    title = "Figure 1 - IV Michaelis-Menten decline (human, Eq 2)",
+    caption = "Replicates the human curve of Figure 1 of Perkins 1995."
+  )
+```
+
+# Figure 2 -- low-dose inhalation (Eq 1)
+
+Four to eight-hour exposures at 77, 156.5 and 229 ppm were fitted with a single
+absorption fraction `phi = 0.645` (Sedivec et al., ref 22). The model was
+tuned so this `phi` reproduced the 8-hour blood methanol of the 156.5 ppm arm.
+
+```{r figure-2}
+# Replicates Figure 2 of Perkins 1995: Eq 1 with phi = 0.645.
+ppm_low <- c(77, 156.5, 229)
+ev_day <- obs_events(24)
+fig2 <- lapply(ppm_low, function(p) {
+  s <- rxode2::rxSolve(mod, events = ev_day, params = c(cinh = p, phi = 0.645))
+  data.frame(time = s$time, Cc = s$Cc, ppm = factor(p))
+}) |>
+  dplyr::bind_rows()
+
+ggplot(fig2, aes(time, Cc, colour = ppm)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Blood methanol (mg/L)", colour = "Exposure (ppm)",
+    title = "Figure 2 - low-dose inhalation (phi = 0.645)",
+    caption = "Replicates Figure 2 of Perkins 1995."
+  )
+
+# End-of-exposure (8 h) blood methanol, monotone increasing with exposure.
+fig2_8h <- fig2 |>
+  dplyr::filter(abs(time - 8) < 1e-6) |>
+  dplyr::arrange(as.numeric(as.character(ppm)))
+knitr::kable(
+  fig2_8h |> dplyr::transmute(`Exposure (ppm)` = ppm, `Blood MeOH 8 h (mg/L)` = round(Cc, 2)),
+  caption = "Model 8-h blood methanol at phi = 0.645 (cf. Figure 2)."
+)
+stopifnot(
+  # Monotone in exposure, and the overall magnitude matches the figure
+  # (~2.6, ~5.1, ~7.4 mg/L at 8 h).
+  all(diff(fig2_8h$Cc) > 0),
+  abs(fig2_8h$Cc[2] - 5.1) < 0.6, # 156.5 ppm arm the model was tuned to
+  max(fig2_8h$Cc) < 9
+)
+```
+
+# Table 3 -- 8-hour blood methanol vs exposure concentration
+
+Table 3 gives the model-predicted human blood methanol concentration after an
+8-hour exposure at a range of vapour concentrations, with `phi = 0.75`. This is
+the paper's primary quantitative human prediction and the main validation
+target here.
+
+```{r table-3}
+ppm_vec <- c(100, 200, 305, 500, 1000, 3078, 5000)
+# Table 3, human column. The published 5000 ppm value is printed as "2249";
+# the maintainers read this as an OCR doubling of 249: the companion abstract
+# states mouse blood is 13-18x and rat 5x the human value at 5000 ppm
+# (mouse 2976-4188, rat 1018 mg/L in Table 3), which requires a human value
+# near 230-250 mg/L, not 2249. The model (223 mg/L) corroborates 249.
+tab3_human <- c(4, 7.5, 11.5, 19, 38.5, 129, 249)
+
+ev8 <- obs_events(8)
+model8 <- vapply(ppm_vec, function(p) {
+  s <- rxode2::rxSolve(mod, events = ev8, params = c(cinh = p, phi = 0.75))
+  s$Cc[which.min(abs(s$time - 8))]
+}, numeric(1))
+
+tab3 <- data.frame(
+  `Exposure (ppm)` = ppm_vec,
+  `Table 3 human (mg/L)` = tab3_human,
+  `Model (mg/L)` = round(model8, 1),
+  `Ratio` = round(model8 / tab3_human, 2),
+  check.names = FALSE
+)
+knitr::kable(tab3, caption = "Simulated vs. Table 3 (human column), 8-h exposure, phi = 0.75.")
+
+# Deterministic agreement: tight tolerance for 100-3078 ppm (the regime the
+# authors state the model predicts accurately). The 5000 ppm point sits on the
+# steep saturating limb and is checked loosely.
+idx_tight <- ppm_vec <= 3078
+stopifnot(
+  all(abs(model8[idx_tight] / tab3_human[idx_tight] - 1) < 0.10),
+  abs(model8[ppm_vec == 5000] / 249 - 1) < 0.20
+)
+```
+
+# PKNCA validation -- low-dose IV half-life recovers Kel = 0.25/h
+
+At low blood methanol the saturable pathway is approximately first order with
+`Kel = Vmax / Km = 115 / 460 = 0.25 /h` (Equation 4), i.e. a terminal
+half-life of `ln(2) / 0.25 = 2.77 h`. A low-dose IV solve (background set to
+zero so the terminal phase is clean) should recover this by NCA.
+
+```{r pknca}
+c0_low <- 10 # mg/L, well below Km = 460 so elimination is first order
+dose_low <- c0_low * vd * wt
+ev_low <- as.data.frame(rxode2::et(amt = dose_low, cmt = "central", time = 0)) |>
+  dplyr::bind_rows(as.data.frame(rxode2::et(seq(0, 24, by = 0.25)))) |>
+  dplyr::arrange(time)
+ev_low$WT <- wt
+
+sim_low <- rxode2::rxSolve(mod, events = ev_low, params = c(bl_meoh = 0))
+
+sim_nca <- sim_low |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Cc, treatment = "IV low dose")
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = dose_low, treatment = "IV low dose")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_nca <- tibble::tribble(
+  ~treatment, ~half.life,
+  "IV low dose", log(2) / 0.25 # implied by Kel = Vmax/Km = 0.25/h
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "NCA terminal half-life vs. the implied first-order value (2.77 h). * differs by >20%.")
+
+hl <- as.data.frame(nca_res)
+hl_val <- hl$PPORRES[hl$PPTESTCD == "half.life"][1]
+stopifnot(abs(hl_val - log(2) / 0.25) < 0.1) # within 0.1 h of 2.77 h
+```
+
+# Figure 5 -- ethanol co-administration
+
+The ethanol co-administration model adds ethanol (dosed IV-like into its own
+compartment, 30 mL of pure ethanol -- about 23.7 g -- at 0, 4, 8, 12 and 16 h)
+and lets it competitively inhibit methanol metabolism. Co-administered ethanol
+raises methanol concentrations substantially. The paper reports: at 200 ppm the
+8-h methanol roughly doubles but stays below 20 mg/L; at 1000 ppm it is
+75-100% higher; and at 5000 ppm the 8-h methanol (321-365 mg/L) approaches the
+394 mg/L reported for that exposure (ref 16).
+
+```{r figure-5}
+# Replicates the Figure 5 scenarios of Perkins 1995.
+etoh_mg <- 30 * 0.789 * 1000 # 30 mL pure ethanol * 0.789 g/mL -> mg
+ppm_etoh <- c(200, 1000, 5000)
+
+ev_etoh_doses <- as.data.frame(
+  rxode2::et(amt = etoh_mg, cmt = "central_ethanol", time = c(0, 4, 8, 12, 16))
+)
+ev_etoh <- dplyr::bind_rows(
+  ev_etoh_doses,
+  as.data.frame(rxode2::et(seq(0, 24, by = 0.1)))
+) |>
+  dplyr::arrange(time)
+ev_etoh$WT <- 70
+
+fig5 <- lapply(ppm_etoh, function(p) {
+  with_e <- rxode2::rxSolve(mod_etoh, events = ev_etoh, params = c(cinh = p))
+  without_e <- rxode2::rxSolve(mod, events = obs_events(24), params = c(cinh = p, phi = 0.75))
+  i1 <- which.min(abs(with_e$time - 8))
+  i0 <- which.min(abs(without_e$time - 8))
+  data.frame(
+    ppm = p,
+    meoh_with_etoh = with_e$Cc[i1],
+    meoh_no_etoh = without_e$Cc[i0]
+  )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(ratio = meoh_with_etoh / meoh_no_etoh)
+
+knitr::kable(
+  fig5 |> dplyr::transmute(
+    `Exposure (ppm)` = ppm,
+    `MeOH 8 h, no ethanol (mg/L)` = round(meoh_no_etoh, 1),
+    `MeOH 8 h, + ethanol (mg/L)` = round(meoh_with_etoh, 1),
+    `Fold increase` = round(ratio, 2)
+  ),
+  caption = "Figure 5 - 8-h blood methanol with and without co-administered ethanol."
+)
+
+r200 <- fig5[fig5$ppm == 200, ]
+r1000 <- fig5[fig5$ppm == 1000, ]
+r5000 <- fig5[fig5$ppm == 5000, ]
+stopifnot(
+  # 200 ppm: roughly doubles, stays < 20 mg/L
+  r200$meoh_with_etoh < 20, abs(r200$ratio - 2) < 0.5,
+  # 1000 ppm: 75-100% higher
+  r1000$ratio > 1.7, r1000$ratio < 2.05,
+  # 5000 ppm: within the reported 321-365 mg/L range
+  r5000$meoh_with_etoh > 321, r5000$meoh_with_etoh < 365
+)
+```
+
+# Assumptions and deviations
+
+- **ppm to mg/L air conversion.** The paper does not print the vapour-mass
+  conversion it used. The maintainers used the ideal-gas molar volume of
+  24.45 L/mol (25 C, 1 atm) and methanol's molar mass of 32.04 g/mol, giving
+  `cinhAir = cinh * 32.04 / 24.45 / 1000` mg/L of air. This constant reproduces
+  Figure 2 (all three low-dose arms) and Table 3 (100-3078 ppm) to within a
+  few percent, which validates the choice.
+- **Table 3 5000 ppm human value.** The scanned table prints "2249" mg/L. The
+  maintainers read this as an OCR doubling of 249: the abstract states mouse
+  blood methanol is 13-18x and rat blood 5x the human value at 5000 ppm (Table
+  3 gives mouse 2976-4188 and rat 1018 mg/L), which requires a human value near
+  230-250 mg/L. The model predicts 223 mg/L, corroborating 249 and ruling out
+  2249. The 5000 ppm point lies on the steep saturating limb and is checked
+  with a looser tolerance than the lower exposures.
+- **Minute ventilation is not weight-scaled** in the human model. The paper
+  used a measured absolute value (10.5 L/min) for 70-kg volunteers and absorbed
+  body-size differences into `phi` (the 57-kg and 78.5-kg mid-dose subjects
+  differed in `phi`, not ventilation). The companion model therefore scales
+  only the volume of distribution with `WT`.
+- **Exercise.** Fractional absorption falls to about 0.50 during exercise
+  (ventilation ~77% above resting; Table 2). This is reproduced by overriding
+  `phi` and `vvent`, not by a built-in exercise term.
+- **Rodent comparison not packaged.** Table 3's mouse and rat columns use the
+  rodent toxicokinetic model of Ward et al. (ref 10), a separate publication;
+  only the human model is packaged here.
+- **No residual-error or random-effect model** is reported. The `propSd`
+  entries are fixed placeholders carrying no information; every result above is
+  a typical-value (deterministic) prediction.
+- **Errata.** No correction notice for this 1995 article was found as of the
+  2026 literature check.
+```

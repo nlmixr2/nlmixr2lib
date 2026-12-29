@@ -1,0 +1,47 @@
+names:
+- lq_trachea
+- lq_bronchi
+- lq_alveolar
+- q_trachea
+- q_bronchi
+- q_alveolar
+type: log-transformed-pk
+role: Blood flows perfusing the `trachea`, `bronchi` and `alveolar` tissue compartments
+  of a regional-lung distribution model (volume / time), applied in a perfusion-limited
+  uptake term `q_<tissue> * fu * (Cc - C<tissue> / kp_<tissue>)`. Members of the `lq_<destination>`
+  family under the standing authorisation in the `lq_kidney` entry. The bare forms
+  `q_trachea`, `q_bronchi`, `q_alveolar` are used inside `model()`.
+source_aliases:
+- alias: QT
+  note: '`QT`, `QB`, `QA` -- Himstedt 2020 Table 1 and Supplementary Material 2 (`tvQT`,
+    `tvQB`, `tvQA`).'
+  from: header
+- alias: QB
+  note: '`QT`, `QB`, `QA` -- Himstedt 2020 Table 1 and Supplementary Material 2 (`tvQT`,
+    `tvQB`, `tvQA`).'
+  from: header
+- alias: QA
+  note: '`QT`, `QB`, `QA` -- Himstedt 2020 Table 1 and Supplementary Material 2 (`tvQT`,
+    `tvQB`, `tvQA`).'
+  from: header
+- alias: tvQT
+  note: '`QT`, `QB`, `QA` -- Himstedt 2020 Table 1 and Supplementary Material 2 (`tvQT`,
+    `tvQB`, `tvQA`).'
+  from: header
+- alias: tvQB
+  note: '`QT`, `QB`, `QA` -- Himstedt 2020 Table 1 and Supplementary Material 2 (`tvQT`,
+    `tvQB`, `tvQA`).'
+  from: header
+- alias: tvQA
+  note: '`QT`, `QB`, `QA` -- Himstedt 2020 Table 1 and Supplementary Material 2 (`tvQT`,
+    `tvQB`, `tvQA`).'
+  from: header
+example_models: Himstedt_2020_lung_retention_rat.R
+notes: 'Ratified by the maintainers 2026-12-07 (PMC7284631). In the founding example
+  the tissues are ''virtual'': uptake is not removed from `central`, so these flows
+  are apparent exchange flows fitted to tissue concentrations rather than anatomical
+  blood flows. The paired tissue weights are fixed constants in `model()` (`v_trachea`,
+  `v_bronchi`, `v_alveolar`, kg tissue per kg body weight) and follow the `lv_<space>`
+  family if a later model estimates them.'
+gloss: canonical log-transformed regional-lung tissue blood flows
+section: Paper-named mechanistic parameters

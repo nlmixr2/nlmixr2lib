@@ -1,0 +1,28 @@
+names:
+- TUM_CYTOGENETIC_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that baseline cytogenetic classification is missing/unknown
+  or non-informative due to insufficient metaphases. In the founding Chen 2021 ALL
+  models, 1 = missing cytogenetic information OR normal baseline cytogenetics with
+  fewer than 20 metaphases or an unknown number of metaphases; 0 = otherwise. Time-fixed
+  baseline value.
+reference_category: 0 (informative cytogenetics -- normal with >= 20 metaphases, Ph+,
+  or other when paired with `TUM_CYTOGENETIC_COMPLEX_T411 = 0`).
+source_aliases:
+- alias: BCYTOC2
+  note: '`BCYTOC2`, `BCYTO2`, `Baseline cytogenetics (missing/unknown)` -- Chen 2021
+    Results and Tables 3-4.'
+  from: bullet
+example_models:
+- Chen_2021_inotuzumabOzogamicin_mrd_er.R
+- Chen_2021_inotuzumabOzogamicin_mrd_trt.R
+notes: Member of the `TUM_CYTOGENETIC_*` and `*_MISSING` indicator families. Note
+  that Chen 2021's `BCYTOC2` pools missing cytogenetics together with normal karyotypes
+  having `< 20` or an unknown number of metaphases, and fits it as its own indicator
+  level separate from the reference group -- differing from `TUM_CYTOGENETIC_HIGH_RISK`
+  (Srimani 2022 myeloma), which pools unavailable risk into the reference category.
+  Mutually exclusive with `TUM_CYTOGENETIC_COMPLEX_T411`.
+gloss: canonical for missing or insufficient-metaphase baseline cytogenetics indicator
+section: Oncology

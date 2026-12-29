@@ -151,7 +151,7 @@ Jang_2025_lacosamide <- function() {
     # Saliva:plasma concentration scale factor, Csaliva = fsaliva * Cc
     # (Figure 2A; Results "The scaling factor of 1.44 well explained the
     # saliva lacosamide concentration").
-    lfsaliva <- log(1.44); label("Saliva:plasma concentration scale factor (unitless)")                                       # Supp Table 2: theta9 = 1.44, RSE 4.0% (bootstrap 1.44, 1.33-1.55)
+    lkp_saliva <- log(1.44); label("Saliva:plasma concentration scale factor (unitless)")                                       # Supp Table 2: theta9 = 1.44, RSE 4.0% (bootstrap 1.44, 1.33-1.55)
 
     # Covariate effects. Supplementary Table 2 structure row:
     # CL/F = (theta1 or theta2) x (1 + theta3 x CBZ + theta4 x PB) x (CLcr/107)^theta5
@@ -188,7 +188,7 @@ Jang_2025_lacosamide <- function() {
       (1 + e_conmed_cbz_cl * CONMED_CBZ + e_conmed_pb_cl * CONMED_PB) *
       (CRCL / 107)^e_crcl_cl
     vc <- exp(lvc) * (BSA / 1.856)^e_bsa_vc
-    fsaliva <- exp(lfsaliva)
+    kp_saliva <- exp(lkp_saliva)
 
     kel <- cl / vc
 
@@ -199,7 +199,7 @@ Jang_2025_lacosamide <- function() {
 
     # Plasma/serum concentration and the saliva concentration scaled from it.
     Cc <- central / vc
-    Csaliva <- fsaliva * Cc
+    Csaliva <- kp_saliva * Cc
 
     Cc ~ prop(propSd)
     Csaliva ~ prop(propSd_Csaliva)

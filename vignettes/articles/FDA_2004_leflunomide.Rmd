@@ -1,0 +1,311 @@
+---
+title: "Leflunomide in juvenile rheumatoid arthritis (FDA 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Leflunomide in juvenile rheumatoid arthritis (FDA 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2004_leflunomide_jra"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2004_leflunomide_jra"))$description`
+* FDA review: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2004/020905_S012_ARAVA.pdf>
+* Same model, peer-reviewed: Shi et al. 2005, <https://doi.org/10.1007/s10928-005-0049-8>
+
+**Who fitted the model.** The population PK model was developed by the
+sponsor (Aventis Pharmaceuticals) in NONMEM V (FOCE with interaction) and
+submitted with the pediatric supplement S-012 of NDA 20-905 (Arava). The FDA
+pharmacometrics reviewer (Jenny J. Zheng) reproduced the sponsor's report in
+Appendix 6.1 of the Office of Clinical Pharmacology and Biopharmaceutics
+review; the FDA did not refit the model. The same analysis, with the same 73
+subjects, 674 concentrations and estimates, was later published by the
+sponsor's modellers as Shi et al. (2005).
+
+The model describes the active metabolite M1 (teriflunomide, A77 1726).
+Leflunomide is converted to M1 almost completely before it reaches the
+systemic circulation, and M1 and leflunomide are isomers with the same
+molecular weight, so the leflunomide dose in mg enters the depot directly and
+`Cc` (mg/L = ug/mL) is the plasma M1 concentration.
+
+**A second model in the review is not packaged.** The review also prints the
+sponsor's pooled analysis of Study 1037 with adult Phase I, II and III data
+(review p. 26-27, PDF pp. 175-176): CL and V scale linearly with BSA/1.73 m^2,
+with female-sex and study-phase multipliers on both. That table gives CL
+(0.025 L/h), V (12.1 L), their IIV and the covariate coefficients, but no
+absorption rate constant anywhere in the review, and its residual-error block
+(a theta and a sigma^2 per study phase) is printed without the error equation
+it belongs to. It cannot be run from the printed values and is held until the
+missing absorption rate and error model are available.
+
+# Population
+
+The PK population was 73 children and adolescents with polyarticular course
+juvenile rheumatoid arthritis (JRA): 27 from the open-label Phase IB Study
+HWA486/1037 (493 M1 concentrations) and 46 from the randomised, double-blind
+methotrexate-controlled Study HWA486/3503 (181 M1 concentrations). Fifty-seven
+were female and 16 male. Ages ranged from 3.1 to 17.4 years (median 12.0),
+body weight from 13 to 75 kg (median 37.4), BSA from 0.56 to 1.83 m^2 and
+height from 88 to 176 cm (review Table 2, PDF p. 166). Ten subjects weighed
+< 20 kg, 30 weighed 20-40 kg and 33 weighed > 40 kg.
+
+Study 3503 dosed by weight band: a loading dose of 100 mg once daily for 1, 2
+or 3 days (< 20, 20-40, > 40 kg), followed by 10 mg every other day, 10 mg
+daily or 20 mg daily. Study 1037 used BSA-scaled loading and maintenance doses
+(review p. 15, PDF p. 164).
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure | One compartment, first-order absorption | Review p. 15-16 (PDF pp. 164-165), 'Model development' |
+| CL/F at 40 kg (`lcl`) | 0.02 L/h | Table 1, theta1 (PDF p. 166); Table 3 row '1037+3503' (PDF p. 169) |
+| V/F at 40 kg (`lvc`) | 5.8 L | Table 1, theta2 |
+| ka (`lka`) | 1.13 1/h | Table 1, theta3 |
+| WT exponent on CL/F (`e_wt_cl`) | 0.43 | Table 1, theta4 |
+| WT exponent on V/F (`e_wt_vc`) | 0.769 | Table 1, theta5 |
+| Covariate form | P = theta * (WT/40)^exponent | Table 1; Table 3 footnote b |
+| IIV CL/F (`etalcl`) | 50.4% CV -> 0.254 | Table 1 |
+| IIV V/F (`etalvc`) | 18.6% CV -> 0.0346 | Table 1 |
+| IIV ka (`etalka`) | 171.5% CV -> 2.94 | Table 1 |
+| IIV structure | Exponential, diagonal OMEGA | Review p. 16 (PDF p. 165) |
+| Residual error (`propSd`) | 18.2% proportional | Table 1, footnote c; proportional chosen over combined (review p. 17) |
+
+# Typical-value checks
+
+The review states that the final model predicts CL/F = 0.0254 L/h for a
+70 kg subject (review p. 21, PDF p. 170), and 0.020 L/h and 5.8 L for a
+typical 40 kg patient (review p. 17).
+
+```{r typical-checks}
+mod <- readModelDb("FDA_2004_leflunomide_jra")
+ini_vals <- rxode2::rxode(mod)$theta
+cl_wt <- function(wt) exp(ini_vals[["lcl"]]) * (wt / 40)^ini_vals[["e_wt_cl"]]
+vc_wt <- function(wt) exp(ini_vals[["lvc"]]) * (wt / 40)^ini_vals[["e_wt_vc"]]
+
+typical <- data.frame(WT = c(15, 30, 40, 60, 70)) |>
+  mutate(
+    `CL/F (L/h)` = signif(cl_wt(WT), 3),
+    `V/F (L)` = signif(vc_wt(WT), 3),
+    `t1/2 (days)` = round(log(2) * vc_wt(WT) / cl_wt(WT) / 24, 2)
+  )
+knitr::kable(typical, caption = "Typical apparent clearance, volume and half-life by body weight.")
+
+stopifnot(
+  round(cl_wt(70), 4) == 0.0254,
+  abs(cl_wt(40) - 0.020) < 1e-12,
+  abs(vc_wt(40) - 5.8) < 1e-12
+)
+```
+
+# Steady-state profile of a typical 40 kg patient
+
+Replicates the shape of Figure 1 of the pharmacometrics review (PDF p. 167):
+the steady-state M1 profile of a typical 40 kg patient given 20 mg daily. With
+a half-life of about 8 days and daily dosing, the within-interval fluctuation
+is small; the average concentration is dose / (CL/F x 24 h) =
+`r round(20 / (cl_wt(40) * 24), 1)` ug/mL.
+
+```{r fig1}
+mod_typ <- rxode2::zeroRe(mod)
+ev_ss <- data.frame(
+  id = 1L, time = c(0, seq(0, 24, by = 0.5)),
+  evid = c(1L, rep(0L, 49)), amt = c(20, rep(0, 49)),
+  ii = c(24, rep(0, 49)), ss = c(1L, rep(0L, 49)),
+  cmt = c("depot", rep("central", 49)), WT = 40
+)
+sim_ss <- rxode2::rxSolve(mod_typ, ev_ss, returnType = "data.frame")
+ggplot(sim_ss, aes(time, Cc)) +
+  geom_line() +
+  labs(
+    x = "Time after dose at steady state (h)", y = "M1 concentration (ug/mL)",
+    title = "Typical 40 kg patient, leflunomide 20 mg daily at steady state",
+    caption = "Replicates Figure 1 of the FDA pharmacometrics review (NDA 20-905 S-012)."
+  ) +
+  expand_limits(y = 0)
+
+# Trapezoidal AUC over the interval / tau against the closed form dose / (CL/F * tau)
+auc_typ <- sum(diff(sim_ss$time) * (head(sim_ss$Cc, -1) + tail(sim_ss$Cc, -1)) / 2)
+cav_typ <- auc_typ / 24
+stopifnot(abs(cav_typ / (20 / (cl_wt(40) * 24)) - 1) < 0.02)
+```
+
+# Loading and maintenance in Study 3503
+
+A typical subject in each weight band of Study 3503 over the 16-week trial,
+with the loading doses and maintenance regimens of the study (review p. 15).
+
+```{r study3503-course}
+regimens <- data.frame(
+  band = factor(c("< 20 kg", "20-40 kg", "> 40 kg"), levels = c("< 20 kg", "20-40 kg", "> 40 kg")),
+  WT = c(16.5, 30, 57.5),
+  n_load = c(1L, 2L, 3L),
+  maint_amt = c(10, 10, 20),
+  maint_ii = c(48, 24, 24)
+)
+course_events <- function(r, id) {
+  load <- data.frame(time = 24 * (seq_len(r$n_load) - 1), amt = 100)
+  start <- 24 * r$n_load
+  maint_t <- seq(start, 16 * 7 * 24, by = r$maint_ii)
+  doses <- rbind(load, data.frame(time = maint_t, amt = r$maint_amt))
+  obs <- data.frame(time = seq(0, 16 * 7 * 24, by = 12))
+  bind_rows(
+    doses |> mutate(evid = 1L, cmt = "depot"),
+    obs |> mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    mutate(id = id, WT = r$WT, band = r$band) |>
+    arrange(time, desc(evid))
+}
+ev_course <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) course_events(regimens[i, ], i)))
+sim_course <- rxode2::rxSolve(mod_typ, ev_course, keep = "band", returnType = "data.frame")
+ggplot(sim_course, aes(time / 24 / 7, Cc, colour = band)) +
+  geom_line() +
+  labs(
+    x = "Time (weeks)", y = "M1 concentration (ug/mL)", colour = "Weight band",
+    title = "Typical subjects, Study 3503 regimens"
+  )
+```
+
+# Steady-state exposure by weight band (Study 3503 regimens)
+
+The review's Table 5 (PDF p. 171) summarises the model-estimated average
+steady-state M1 concentration (Css) in the 47 leflunomide-treated subjects of
+Study 3503 by weight band. The virtual cohort below draws 200 subjects per
+band, with body weight uniform across the band (13-20, 20-40 and 40-75 kg),
+gives each the band's Study 3503 maintenance regimen at steady state, and
+computes Css = AUC over one dosing interval / tau with PKNCA.
+
+```{r cohort}
+rxode2::rxSetSeed(20040305)
+n_per_band <- 200L
+band_ranges <- data.frame(
+  band = regimens$band, wt_lo = c(13, 20, 40), wt_hi = c(20, 40, 75),
+  amt = regimens$maint_amt, ii = regimens$maint_ii
+)
+cohort <- band_ranges[rep(seq_len(nrow(band_ranges)), each = n_per_band), ] |>
+  mutate(id = row_number(), WT = runif(n(), wt_lo, wt_hi))
+
+ss_events <- function(c) {
+  obs_t <- sort(unique(c(seq(0, c$ii, by = 1), c(0.25, 0.5))))
+  bind_rows(
+    data.frame(time = 0, evid = 1L, amt = c$amt, ii = c$ii, ss = 1L, cmt = "depot"),
+    data.frame(time = obs_t, evid = 0L, amt = 0, ii = 0, ss = 0L, cmt = "central")
+  ) |>
+    mutate(id = c$id, WT = c$WT, band = c$band)
+}
+ev_cohort <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) ss_events(cohort[i, ])))
+sim_cohort <- rxode2::rxSolve(mod, ev_cohort, keep = "band", returnType = "data.frame")
+```
+
+```{r pknca}
+conc <- sim_cohort |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, band, time, Cc)
+doses <- ev_cohort |>
+  dplyr::filter(evid == 1L) |>
+  select(id, band, time, amt)
+intervals <- band_ranges |>
+  transmute(band, start = 0, end = ii, cav = TRUE, cmax = TRUE, cmin = TRUE)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | band + id)
+o_dose <- PKNCA::PKNCAdose(doses, amt ~ time | band + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+reference <- data.frame(band = levels(regimens$band), cav = c(12.6, 26.2, 36.7))
+cmp <- ncaComparisonTable(
+  as.data.frame(nca$result) |> mutate(band = as.character(band)),
+  reference,
+  by = "band", params = "cav", units = c(cav = "ug/mL")
+)
+knitr::kable(cmp, caption = "Median Css by weight band: simulated vs. review Table 5 (Study 3503, model-estimated).")
+```
+
+The review's means (14.5, 30.0 and 38.9 ug/mL) and coefficients of variation
+(0.50, 0.64 and 0.52) can be set against the simulated means:
+
+```{r css-means}
+cav_sim <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  group_by(band) |>
+  summarise(
+    sim_mean = mean(PPORRES), sim_median = median(PPORRES),
+    sim_cv = sd(PPORRES) / mean(PPORRES), .groups = "drop"
+  ) |>
+  mutate(band = factor(band, levels = levels(regimens$band))) |>
+  arrange(band) |>
+  mutate(
+    review_n = c(8L, 19L, 20L), review_mean = c(14.5, 30.0, 38.9),
+    review_median = c(12.6, 26.2, 36.7), review_cv = c(0.50, 0.64, 0.52)
+  )
+cav_sim |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    `Weight band` = band, `Simulated mean` = sim_mean, `Simulated median` = sim_median,
+    `Simulated CV` = sim_cv, `Review N` = review_n, `Review mean` = review_mean,
+    `Review median` = review_median, `Review CV` = review_cv
+  ) |>
+  knitr::kable(caption = "Css (ug/mL) by weight band at the Study 3503 maintenance regimens.")
+
+# The review's values summarise 8-20 subjects per band, so allow for their
+# sampling error: the centre of each simulated band must sit within 25% of
+# the review's median.
+stopifnot(all(abs(cav_sim$sim_median / cav_sim$review_median - 1) < 0.25))
+```
+
+# Apparent clearance by weight band
+
+The review's clinical pharmacology summary (Table 1 of the executive summary,
+review p. 4, PDF p. 153) gives the post hoc CL/F of M1 by weight band as mean +/- SD:
+18 +/- 9.8, 18 +/- 9.5 and 26 +/- 16 mL/h for 13-20, 20-40 and 40-75 kg.
+
+```{r cl-bands}
+cl_sim <- cohort |>
+  left_join(
+    sim_cohort |> distinct(id, cl),
+    by = "id"
+  ) |>
+  group_by(band) |>
+  summarise(sim_mean_ml_h = 1000 * mean(cl), sim_sd_ml_h = 1000 * sd(cl), .groups = "drop") |>
+  mutate(review_mean_ml_h = c(18, 18, 26), review_sd_ml_h = c(9.8, 9.5, 16))
+cl_sim |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    `Weight band` = band, `Simulated mean (mL/h)` = sim_mean_ml_h,
+    `Simulated SD (mL/h)` = sim_sd_ml_h, `Review mean (mL/h)` = review_mean_ml_h,
+    `Review SD (mL/h)` = review_sd_ml_h
+  ) |>
+  knitr::kable(caption = "CL/F by weight band: simulated vs. review post hoc estimates.")
+```
+
+# Assumptions and deviations
+
+* **IIV and residual error as %CV.** Table 1 prints the IIV and the residual
+  variability as %CV. The variances are taken as (CV/100)^2, the convention
+  the same sponsor analysis follows in its pooled adult-pediatric table
+  (omega^2 = 0.375 is printed beside 61.2%). For the large ka IIV (171.5%)
+  the alternative log(1 + CV^2) would give 1.37 instead of 2.94; ka barely
+  affects steady-state exposure for a drug with an 8-day half-life.
+* **Body weight within bands.** The virtual cohort draws weight uniformly
+  across each Study 3503 band; the review gives only band counts and the
+  overall distribution (median 37.4 kg).
+* **Comparator for Css.** The review's Table 5 summarises model-estimated
+  (post hoc) Css for the 47 Study 3503 subjects; the comparison above uses
+  population simulation at the nominal maintenance regimen, so close but not
+  identical values are expected.
+* **Leflunomide to M1.** The model takes the leflunomide dose as the M1 input
+  (apparent CL/F and V/F absorb the fraction converted); M1 and leflunomide
+  have the same molecular weight, so no mass conversion is applied.
+* **Pooled adult-pediatric BSA model not packaged.** See the note under
+  "Model and source": its absorption rate constant is not printed and its
+  residual-error equation is not given.

@@ -1,0 +1,29 @@
+names:
+- CMAX_D1
+type: continuous
+scope: general
+units: ng/mL
+description: 'Per-subject maximum plasma concentration of the modelled drug over the
+  first 24 h (Day 1) after the first dose, supplied as a data column. An early-exposure
+  landmark, fixed per subject, used by models that condition the time course of an
+  early event (a cytokine release syndrome after a T-cell engager, an infusion reaction)
+  on exposure before most events occur. Typically an individual prediction from a
+  previously published population PK model. Units: document per model via `covariateData[[CMAX_D1]]$units`
+  if a different concentration unit is reported.'
+source_aliases:
+- alias: CMAX24F
+  note: '`CMAX24F` -- Irby 2025 Supplemental Methods M1 / M2 (`$INPUT`, `$PARAM`);
+    FREE elranatamab Cmax over 0-24 h.'
+  from: bullet
+example_models: Irby_2025_elranatamab.R
+notes: 'Reference: in the founding model it enters as power functions of `CMAX_D1
+  / 108.78`, the median in the CRS-yes subset. Each model''s `covariateData[[CMAX_D1]]$notes`
+  must state whether the value is TOTAL or FREE and how it was derived. Distinct from
+  `CMAX` (peak over a dosing interval or, as in Irby 2025 and Chen 2021, up to a subject-specific
+  event time) and from `CMAX_M1` (peak over the first month or cycle): the windows
+  are not interchangeable, and Irby 2025 uses `CMAX` and `CMAX_D1` together in one
+  model. General scope because a Day-1 peak is a drug-agnostic landmark definition,
+  unlike the drug-specific `CMAX` entry.'
+gloss: canonical for peak drug plasma concentration within the first 24 h after the
+  first dose
+section: Drug exposure metrics

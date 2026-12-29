@@ -1,0 +1,24 @@
+names:
+- CPEPTIDE_K12
+type: continuous
+scope: specific
+units: 1/min
+description: Per-subject C-peptide transfer rate constant FROM the peripheral TO the
+  central compartment, in Cobelli notation (k_ij = from j to i), supplied as data
+  from the Van Cauter 1992 regression.
+source_aliases:
+- alias: K12
+  note: '`K12` -- Liu 2026 Source Data C-peptide model dataset. The Liu 2026 Eq. 6-7
+    label this rate K21 (opposite convention); the dataset column and the code''s
+    peripheral equation `DADT(2) = K21*A(4) - K12*A(2)` use Cobelli notation.'
+  from: bullet
+example_models:
+- Liu_2026_empagliflozin_cpeptide.R
+- Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
+- Liu_2026_dorzagliatin_cpeptide.R
+notes: 'Direction is load-bearing: this column is peripheral -> central, the reverse
+  of the library''s PK `k12` (central -> peripheral). It follows the C-peptide literature''s
+  Cobelli notation, which `Larizza_2018_insulinMinimalModel.R` also uses for its `lk12`.'
+gloss: canonical for per-subject C-peptide peripheral-to-central transfer rate constant
+  (Cobelli notation)
+section: Drug exposure metrics

@@ -1,0 +1,582 @@
+---
+title: "Dolutegravir with rifampicin in children (Naidoo 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dolutegravir with rifampicin in children (Naidoo 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Naidoo_2025_dolutegravir"))$reference`
+* Article: <https://doi.org/10.1016/S2352-3018(24)00312-6> (NIH author
+  manuscript, PMC11975510)
+* Supplementary appendix (`NIHMS2064568-supplement-1.pdf`): modelling
+  methods (p 4), non-significant covariates (Supplemental Table 1), final
+  parameter estimates (Supplemental Table 2), simulated exposures
+  (Supplemental Table 3) and typical profiles (Supplemental Figure 5). No
+  model code was published.
+
+ORCHID is a prospective cohort study of children with HIV and tuberculosis
+in Durban, South Africa. Children weighing 20-35 kg took the 50 mg
+dolutegravir film-coated tablet twice daily during rifampicin-based
+tuberculosis treatment (and for two weeks after it), then once daily. A
+one-compartment model with an absorption lag described the data;
+rifampicin doubled dolutegravir clearance. The authors then simulated
+once-daily dolutegravir with rifampicin in children and adults.
+
+```{r load-model}
+mod <- readModelDb("Naidoo_2025_dolutegravir")
+mod_ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+`r mod_ui$population$n_subjects` children contributed 212 dolutegravir
+concentrations (Naidoo 2025 Results and Table 1). Median (range) age was
+10 (5.9-13) years and weight 23.8 (20.6-33.3) kg; median height was 125 cm;
+7 were male and 6 female, all Black and all at WHO clinical stage 4.
+Intensive profiles (pre-dose, 1, 2, 3, 4, 6 and 12 h) were collected at
+week 8 on twice-daily dolutegravir with rifampicin and at week 32 on
+once-daily dolutegravir without it; two sparse samples (11 and 12 h after a
+home dose) were collected at week 24.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: 1-compartment, first-order absorption after a lag, first-order elimination | -- | Results 'Pharmacokinetic model'; appendix p 4 |
+| `lcl` CL/F at 20 kg FFM, no rifampicin | 0.584 L/h | Supplemental Table 2; Abstract |
+| `lvc` V/F at 20 kg FFM | 6.98 L | Supplemental Table 2 |
+| `lka` absorption rate constant | 1.34 1/h | Supplemental Table 2 |
+| `lfdepot` relative bioavailability | 1 (fixed) | Supplemental Table 2 |
+| `ltlag` absorption lag time | 0.442 h | Supplemental Table 2 |
+| `e_rifampicin_cl` rifampicin effect on CL | +99.1% | Supplemental Table 2; Results; Abstract |
+| `e_selfadmin_iov` BOV-on-F scaling after an unobserved dose | 2.13-fold | Supplemental Table 2; Results |
+| `e_ffm_cl`, `e_ffm_vc` allometric exponents, 20 kg FFM reference | 0.75, 1 (fixed) | appendix p 4; Supplemental Table 2 footnote b; Supplemental Figure 5 caption |
+| `etalcl` BSV CL | 23.0% CV -> omega^2 0.0529 | Supplemental Table 2, footnote c |
+| `etaiov_ka_*` BOV ka | 85.1% CV -> 0.724 | Supplemental Table 2, footnote c |
+| `etaiov_fdepot_*` BOV F | 42.5% CV -> 0.181 | Supplemental Table 2, footnote c |
+| `etaiov_tlag_*` BOV lag time | 62.8% CV -> 0.394 | Supplemental Table 2, footnote c |
+| `propSd` proportional error | 9.12% | Supplemental Table 2 |
+| `addSd` additive error | 0.161 mg/L | Supplemental Table 2 |
+| Combined additive + proportional error | -- | appendix p 4 |
+
+Supplemental Table 2 footnote c defines the reported variability as
+`%CV = sqrt(omega^2) x 100`, so each variance is `(CV/100)^2`.
+
+# Virtual cohort
+
+The paper simulated 10,000 children with uniformly distributed ages and
+weights from WHO and CDC weight-for-age curves adjusted for children with
+HIV or tuberculosis, keeping those weighing 20-35 kg, plus adults weighing
+40-85 kg (Methods 'Statistical analysis'). The growth-curve adjustment is
+not given, so the children here are drawn to resemble the ORCHID cohort
+(Table 1): age uniform on 6-13 years, weight log-normal around 24.5 kg
+truncated to 20-35 kg, and BMI around the observed 16.4 kg/m^2. Fat-free
+mass is computed with the Janmahasatian equation and, for children, the
+Al-Sallami et al. (2015) age correction. Adults weigh 40-85 kg uniformly
+with heights around 165 cm. Each arm has 200 subjects; the same 200
+children are used in each of the four paediatric regimens.
+
+```{r cohort}
+ffm_janmahasatian <- function(wt, ht_cm, female) {
+  bmi <- wt / (ht_cm / 100)^2
+  ifelse(female == 1, 9270 * wt / (8780 + 244 * bmi), 9270 * wt / (6680 + 216 * bmi))
+}
+# Al-Sallami 2015 paediatric multiplier on the adult Janmahasatian FFM; it
+# converges to 1 by adolescence.
+ffm_alsallami <- function(wt, ht_cm, age, female) {
+  mult <- ifelse(
+    female == 1,
+    1.11 + (1 - 1.11) / (1 + (age / 7.1)^-1.1),
+    0.88 + (1 - 0.88) / (1 + (age / 13.4)^-12.7)
+  )
+  ffm_janmahasatian(wt, ht_cm, female) * mult
+}
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- stats::rnorm(sum(bad), mean, sd)
+  x
+}
+
+set.seed(20250401)
+n_arm <- 200
+children <- tibble::tibble(
+  subj = seq_len(n_arm),
+  AGE = stats::runif(n_arm, 6, 13),
+  female = stats::rbinom(n_arm, 1, 0.46),
+  WT = exp(rtrunc_norm(n_arm, log(24.5), 0.15, log(20), log(35))),
+  BMI = rtrunc_norm(n_arm, 16.4, 1.2, 13.7, 19)
+) |>
+  dplyr::mutate(HT = 100 * sqrt(WT / BMI), FFM = ffm_alsallami(WT, HT, AGE, female))
+adults <- tibble::tibble(
+  subj = seq_len(n_arm),
+  AGE = 35,
+  female = stats::rbinom(n_arm, 1, 0.5),
+  WT = stats::runif(n_arm, 40, 85),
+  HT = rtrunc_norm(n_arm, 165, 8, 150, 185)
+) |>
+  dplyr::mutate(FFM = ffm_janmahasatian(WT, HT, female))
+
+regimens <- tibble::tibble(
+  regimen = c("Children 50 mg OD", "Children 50 mg BD + RIF",
+              "Children 100 mg OD + RIF", "Children 50 mg OD + RIF",
+              "Adults 50 mg OD + RIF"),
+  pop = c("child", "child", "child", "child", "adult"),
+  dose = c(50, 50, 100, 50, 50),
+  ii = c(24, 12, 24, 24, 24),
+  CONMED_RIFAMPICIN = c(0, 1, 1, 1, 1)
+) |>
+  dplyr::mutate(regimen = factor(regimen, levels = regimen))
+
+cohort <- dplyr::bind_rows(
+  tidyr::expand_grid(dplyr::filter(regimens, pop == "child"), children),
+  tidyr::expand_grid(dplyr::filter(regimens, pop == "adult"), adults)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+cohort |>
+  dplyr::distinct(pop, subj, .keep_all = TRUE) |>
+  dplyr::group_by(pop) |>
+  dplyr::summarise(n = dplyr::n(), median_wt = median(WT), min_wt = min(WT),
+                   max_wt = max(WT), median_ffm = median(FFM), .groups = "drop") |>
+  dplyr::rename("Population" = pop, "N" = n, "Median weight (kg)" = median_wt,
+                "Min weight (kg)" = min_wt, "Max weight (kg)" = max_wt,
+                "Median FFM (kg)" = median_ffm) |>
+  knitr::kable(digits = 1)
+```
+
+# Simulation
+
+Each regimen is dosed for 7 days, which is beyond steady state (half-life
+about 8 h without and 4 h with rifampicin), and the last 24 h is sampled
+every 0.25 h. Every dose is treated as observed (`SELFADMIN = 0`), as in the
+paper's simulations, which assume perfect adherence (Figure 1 note).
+
+The paper does not say how between-occasion variability entered its
+steady-state simulations. Two versions are run: one with all random
+effects, every dose sharing occasion 1 (`OCC = 1`), so the occasion
+deviations act as subject-level variability; and one with between-subject
+variability only (`OCC = 0`, which selects no occasion deviation).
+
+```{r sim}
+days <- 7
+t_start <- (days - 1) * 24
+make_events <- function(cohort, occ) {
+  doses <- cohort |>
+    dplyr::rowwise() |>
+    dplyr::reframe(id = id, time = seq(0, days * 24 - ii, by = ii), amt = dose) |>
+    dplyr::mutate(evid = 1L, cmt = "depot")
+  obs <- tidyr::expand_grid(id = cohort$id, time = seq(t_start, days * 24, by = 0.25)) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_)
+  covs <- cohort |>
+    dplyr::select(id, FFM, CONMED_RIFAMPICIN) |>
+    dplyr::mutate(OCC = occ, SELFADMIN = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::left_join(covs, by = "id")
+}
+run_sim <- function(occ) {
+  rxode2::rxSolve(mod, make_events(cohort, occ), returnType = "data.frame",
+                  addlKeepsCov = FALSE) |>
+    dplyr::left_join(dplyr::select(cohort, id, regimen, pop, dose, ii), by = "id") |>
+    dplyr::mutate(tad = time - t_start)
+}
+rxode2::rxSetSeed(20250401)
+sim_all <- run_sim(occ = 1)
+sim_bsv <- run_sim(occ = 0)
+```
+
+## Structural check: steady-state AUC equals F x dose / CL
+
+With the random effects removed, the AUC over the final 24 h equals the
+daily dose divided by clearance (F = 1). This checks the dose route, the
+fat-free-mass reference and the rifampicin effect against Supplemental
+Table 2 in closed form.
+
+```{r closed-form}
+mod_typ <- rxode2::zeroRe(mod)
+typ <- regimens |>
+  dplyr::select(-pop) |>
+  tidyr::expand_grid(FFM = c(15, 20, 45)) |>
+  dplyr::mutate(id = dplyr::row_number())
+ev_typ <- typ |>
+  dplyr::rowwise() |>
+  dplyr::reframe(id = id, time = seq(0, days * 24 - ii, by = ii), amt = dose) |>
+  dplyr::mutate(evid = 1L, cmt = "depot") |>
+  dplyr::bind_rows(
+    tidyr::expand_grid(id = typ$id, time = seq(t_start, days * 24, by = 0.01)) |>
+      dplyr::mutate(evid = 0L, cmt = "central")
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::left_join(dplyr::select(typ, id, FFM, CONMED_RIFAMPICIN), by = "id") |>
+  dplyr::mutate(OCC = 1, SELFADMIN = 0)
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame",
+                           atol = 1e-10, rtol = 1e-10)
+auc_typ <- sim_typ |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+                   .groups = "drop") |>
+  dplyr::left_join(typ, by = "id") |>
+  dplyr::mutate(
+    cl = 0.584 * (FFM / 20)^0.75 * (1 + 0.991 * CONMED_RIFAMPICIN),
+    auc_expected = dose * (24 / ii) / cl,
+    pct_diff = 100 * (auc - auc_expected) / auc_expected
+  )
+auc_typ |>
+  dplyr::select(regimen, FFM, auc, auc_expected, pct_diff) |>
+  dplyr::rename("Regimen" = regimen, "FFM (kg)" = FFM, "AUC0-24 solved" = auc,
+                "Daily dose / CL" = auc_expected, "% diff" = pct_diff) |>
+  knitr::kable(digits = 2, caption = "Typical-value steady-state AUC0-24 (mg*h/L) against the closed form.")
+
+# Both sides use the same typical parameters, so the difference is numerical
+# (trapezoid on a 0.01 h grid).
+stopifnot(all(abs(auc_typ$pct_diff) < 0.5))
+```
+
+## Replicate Supplemental Figure 5
+
+Replicates Supplemental Figure 5 of Naidoo 2025: steady-state profiles of a
+typical child with 20 kg fat-free mass for each regimen.
+
+```{r figS5}
+sim_typ |>
+  dplyr::left_join(dplyr::select(typ, id, regimen), by = "id") |>
+  dplyr::filter(FFM == 20, regimen != "Adults 50 mg OD + RIF") |>
+  dplyr::mutate(tad = time - t_start) |>
+  ggplot(aes(tad, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 0.064, linetype = "dashed", colour = "red") +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(x = "Time after morning dose (h)", y = "Dolutegravir (mg/L)", colour = NULL,
+       caption = "Typical child, FFM 20 kg. Dashed: PA-IC90 0.064 mg/L.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Exposures against Supplemental Table 3
+
+```{r exposure}
+exposure_of <- function(sim) {
+  sim |>
+    dplyr::filter(tad >= 0) |>
+    dplyr::group_by(id, regimen, pop) |>
+    dplyr::summarise(
+      auc24 = sum(diff(tad) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+      ctrough = Cc[which.min(abs(tad - ii[1]))],
+      hours_below = 0.25 * sum(head(Cc, -1) < 0.064),
+      hours_below_obs = 0.25 * sum(head(sim, -1) < 0.064),
+      .groups = "drop"
+    )
+}
+gm <- function(x) exp(mean(log(x)))
+gcv <- function(x) 100 * sqrt(exp(stats::var(log(x))) - 1)
+
+table_s3 <- tibble::tibble(
+  regimen = levels(regimens$regimen),
+  ctrough_paper = c(1.24, 1.45, 0.336, 0.168, 0.150),
+  ctrough_cv_paper = c(69.8, 67.6, 128, 128, 104),
+  auc_paper = c(83.5, 83.9, 83.9, 42.0, 24.5),
+  auc_cv_paper = c(26, 26, 26, 26, 26)
+)
+
+summarise_exposure <- function(exposure, label) {
+  exposure |>
+    dplyr::group_by(regimen) |>
+    dplyr::summarise(ctrough_gm = gm(ctrough), ctrough_cv = gcv(ctrough),
+                     auc_gm = gm(auc24), auc_cv = gcv(auc24), .groups = "drop") |>
+    dplyr::mutate(regimen = as.character(regimen), sim = label) |>
+    dplyr::left_join(table_s3, by = "regimen") |>
+    dplyr::mutate(auc_pct = 100 * (auc_gm - auc_paper) / auc_paper,
+                  ctrough_pct = 100 * (ctrough_gm - ctrough_paper) / ctrough_paper)
+}
+exp_all <- exposure_of(sim_all)
+exp_bsv <- exposure_of(sim_bsv)
+s3 <- dplyr::bind_rows(summarise_exposure(exp_all, "all random effects"),
+                       summarise_exposure(exp_bsv, "BSV only"))
+
+s3 |>
+  dplyr::select(sim, regimen, ctrough_gm, ctrough_paper, ctrough_cv, ctrough_cv_paper,
+                auc_gm, auc_paper, auc_cv, auc_cv_paper) |>
+  dplyr::rename("Simulation" = sim, "Regimen" = regimen,
+                "Ctrough GM" = ctrough_gm, "Ctrough GM (paper)" = ctrough_paper,
+                "Ctrough CV%" = ctrough_cv, "Ctrough CV% (paper)" = ctrough_cv_paper,
+                "AUC0-24 GM" = auc_gm, "AUC0-24 GM (paper)" = auc_paper,
+                "AUC0-24 CV%" = auc_cv, "AUC0-24 CV% (paper)" = auc_cv_paper) |>
+  knitr::kable(digits = c(0, 0, 3, 3, 0, 1, 1, 1, 0, 0),
+               caption = "Geometric mean (geometric CV%) Ctrough (mg/L) and AUC0-24 (mg*h/L).")
+
+# Centre-of-distribution checks. AUC0-24 depends only on dose and the
+# individual clearance, so a mis-scaled clearance, FFM reference or rifampicin
+# factor moves it by tens of percent; the cohort's FFM distribution is an
+# approximation of the paper's, hence the envelope.
+auc_chk <- dplyr::filter(s3, sim == "all random effects")
+stopifnot(
+  abs(median(auc_chk$auc_pct)) < 10,
+  max(abs(auc_chk$auc_pct)) < 20,
+  abs(median(auc_chk$ctrough_pct)) < 15
+)
+```
+
+Both versions reproduce the geometric-mean AUC0-24 of every regimen within
+about 10%; the simulated children carry a slightly lower fat-free mass than
+the paper's cohort implies, which raises their AUC0-24 by a few percent.
+With all random effects, the geometric-mean troughs and their CVs also
+match Supplemental Table 3 closely. The paper's AUC0-24 CV of 26%, identical
+for every regimen, is reproduced only without the occasion variability on
+bioavailability, which suggests that the paper's AUC0-24 reflects the
+individual clearance alone (dose / CL), while its troughs include the
+occasion variability.
+
+## Replicate Figure 1
+
+Replicates Figure 1 of Naidoo 2025 (boxplots of simulated Ctrough and
+AUC0-24 by regimen; whiskers at the 5th and 95th percentiles).
+
+```{r fig1, fig.height = 5}
+exp_all |>
+  tidyr::pivot_longer(c(ctrough, auc24), names_to = "metric", values_to = "value") |>
+  dplyr::mutate(metric = factor(metric, levels = c("ctrough", "auc24"),
+                                labels = c("Ctrough (mg/L)", "AUC0-24 (mg*h/L)"))) |>
+  ggplot(aes(regimen, value)) +
+  stat_summary(
+    fun.data = function(y) {
+      q <- stats::quantile(y, c(0.05, 0.25, 0.5, 0.75, 0.95))
+      data.frame(ymin = q[1], lower = q[2], middle = q[3], upper = q[4], ymax = q[5])
+    },
+    geom = "boxplot", width = 0.6, fill = "grey85"
+  ) +
+  stat_summary(fun = gm, geom = "point", shape = 23, fill = "red", size = 2.5) +
+  scale_y_log10() +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(x = NULL, y = NULL, caption = "Red diamond: geometric mean. All random effects.") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+## Replicate Figure 2: time below the PA-IC90
+
+The paper reports that concentrations never fell below 0.064 mg/L with
+50 mg once daily without rifampicin or 50 mg twice daily with it, and that
+9.4% of children on 100 mg once daily, 23.9% of children on 50 mg once daily
+and 24.5% of adults on 50 mg once daily (all with rifampicin) fell below it
+at some point, but for more than 2 h in only 3%, 10% and 10% (Results
+'Pharmacokinetic simulations'; Figure 2).
+
+```{r fig2}
+below <- exp_all |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(any_below = 100 * mean(hours_below > 0),
+                   over_2h = 100 * mean(hours_below > 2),
+                   any_below_obs = 100 * mean(hours_below_obs > 0),
+                   .groups = "drop") |>
+  dplyr::mutate(any_paper = c(0, 0, 9.4, 23.9, 24.5), over_2h_paper = c(0, 0, 3, 10, 10))
+below |>
+  dplyr::rename("Regimen" = regimen, "% ever below" = any_below,
+                "% ever below (paper)" = any_paper, "% below > 2 h" = over_2h,
+                "% below > 2 h (paper)" = over_2h_paper,
+                "% ever below, with residual error" = any_below_obs) |>
+  knitr::kable(digits = 1)
+
+exp_all |>
+  dplyr::mutate(category = cut(hours_below, c(-Inf, 0, 2, 4, 6, Inf),
+                               labels = c("never", "< 2 h", "2-4 h", "4-6 h", "> 6 h"))) |>
+  dplyr::count(regimen, category) |>
+  dplyr::group_by(regimen) |>
+  dplyr::mutate(pct = 100 * n / sum(n)) |>
+  ggplot(aes(regimen, pct, fill = category)) +
+  geom_col() +
+  labs(x = NULL, y = "% of simulated subjects", fill = "Time below 0.064 mg/L") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+# The two regimens the paper reports as never falling below the target sit
+# far above it; the shares for once-daily dosing with rifampicin are tail
+# summaries and are reported, not asserted.
+stopifnot(all(below$any_below[1:2] < 5))
+```
+
+The simulated shares are ordered as in the paper (100 mg once daily below
+50 mg once daily, children no worse than adults) and the shares below the
+target for more than 2 h are close to the paper's, but fewer simulated
+subjects dip below the target at all. These shares come from the lower
+tail of the trough distribution, which depends on how the occasion
+variability enters a steady-state simulation (all doses sharing one
+occasion here; the paper does not say). Adding residual error (the
+"with residual error" column) overshoots the paper's shares several-fold,
+because the 0.161 mg/L additive error is large next to the 0.064 mg/L
+target, so the paper's Figure 2 is evidently based on predictions without
+residual error, as is the first column. No parameter was adjusted.
+
+# Study-design simulation (Supplemental Figure 3 in outline)
+
+The week-8 visit of ORCHID, simulated for 200 children: 50 mg twice daily
+with rifampicin taken at home for 7 days (`SELFADMIN = 1`, occasion 1),
+then the observed PK-visit dose (`SELFADMIN = 0`, occasion 2), sampled at
+the paper's times. The pre-dose sample follows the last home dose, so it
+carries occasion 1 and the inflated bioavailability variability. Every
+record carries the covariates of the dose that opened its interval.
+
+```{r vpc}
+pk_day <- 7 * 24
+vpc_ids <- children |> dplyr::mutate(id = subj)
+vpc_doses <- tidyr::expand_grid(id = vpc_ids$id, time = seq(0, pk_day, by = 12)) |>
+  dplyr::mutate(evid = 1L, cmt = "depot", amt = 50,
+                OCC = ifelse(time < pk_day, 1, 2), SELFADMIN = ifelse(time < pk_day, 1, 0))
+vpc_obs <- tidyr::expand_grid(id = vpc_ids$id, tad = c(-0.01, 1, 2, 3, 4, 6, 12)) |>
+  dplyr::mutate(time = pk_day + tad, evid = 0L, cmt = "central", amt = NA_real_,
+                OCC = ifelse(tad < 0, 1, 2), SELFADMIN = ifelse(tad < 0, 1, 0)) |>
+  dplyr::select(-tad)
+vpc_ev <- dplyr::bind_rows(vpc_doses, vpc_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::left_join(dplyr::select(vpc_ids, id, FFM), by = "id") |>
+  dplyr::mutate(CONMED_RIFAMPICIN = 1)
+
+rxode2::rxSetSeed(8)
+vpc_sim <- rxode2::rxSolve(mod, vpc_ev, returnType = "data.frame", addlKeepsCov = FALSE) |>
+  dplyr::filter(time >= pk_day - 0.01) |>
+  dplyr::mutate(tad = pmax(time - pk_day, 0))
+stopifnot(!anyNA(vpc_sim$sim))
+
+vpc_q <- vpc_sim |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(p10 = quantile(sim, 0.1), p50 = median(sim), p90 = quantile(sim, 0.9),
+                   .groups = "drop")
+ggplot(vpc_q, aes(tad)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  scale_x_continuous(breaks = c(0, 1, 2, 3, 4, 6, 12)) +
+  labs(x = "Time after dose (h)", y = "Dolutegravir (mg/L)",
+       caption = "Median and 10th-90th percentiles of simulated observations, week 8, 50 mg BD + rifampicin.") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state NCA over the final 24 h of each simulated subject (all random
+effects), grouped by regimen. Ctrough is the concentration at the end of
+the dosing interval (12 h for twice-daily dosing).
+
+```{r pknca}
+conc_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc), tad >= 0) |>
+  dplyr::select(id, regimen, tad, Cc)
+dose_nca <- cohort |>
+  dplyr::select(id, regimen, dose, ii) |>
+  tidyr::expand_grid(tad = c(0, 12)) |>
+  dplyr::filter(tad == 0 | ii == 12) |>
+  dplyr::select(-ii)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ tad | regimen + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_nca, dose ~ tad | regimen + id, doseu = "mg")
+intervals <- dplyr::bind_rows(
+  data.frame(regimen = levels(regimens$regimen), start = 0, end = 24,
+             auclast = TRUE, cmax = TRUE, tmax = TRUE, ctrough = FALSE),
+  data.frame(regimen = levels(regimens$regimen),
+             start = 0, end = ifelse(regimens$ii == 12, 12, 24),
+             auclast = FALSE, cmax = FALSE, tmax = FALSE, ctrough = TRUE)
+) |>
+  dplyr::mutate(regimen = factor(regimen, levels = levels(regimens$regimen)))
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "ctrough"), !is.na(PPORRES))
+
+nca_df |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename("Regimen" = regimen, "AUC0-24 (mg*h/L)" = auclast, "Cmax (mg/L)" = cmax,
+                "Tmax (h)" = tmax, "Ctrough (mg/L)" = ctrough) |>
+  knitr::kable(digits = 3, caption = "Median steady-state NCA (200 simulated subjects per regimen).")
+```
+
+## Comparison with Supplemental Table 3
+
+`ncaComparisonTable()` compares the median simulated value per regimen with
+the paper's geometric means (Supplemental Table 3); for these
+right-skewed, roughly log-normal exposures the median and the geometric
+mean are close.
+
+```{r compare}
+ref <- table_s3 |>
+  dplyr::transmute(regimen, auclast = auc_paper, ctrough = ctrough_paper)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_df |>
+    dplyr::filter(PPTESTCD %in% c("auclast", "ctrough")) |>
+    dplyr::mutate(regimen = as.character(regimen)),
+  ref,
+  by = "regimen",
+  units = c(auclast = "mg*h/L", ctrough = "mg/L")
+)
+knitr::kable(cmp, digits = 3)
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"))
+```
+
+# Assumptions and deviations
+
+* **Fat-free mass, not total body weight.** Supplemental Table 2 footnote b
+  reads "Allometric scaling was used using total body weight in kg with a
+  reference individual with a fat-free mass of 20 kg". The Results state
+  that fat-free mass improved the fit and was added to the disposition
+  parameters, and Supplemental Figure 5 describes a "typical individual
+  with 20 kg fat-free mass", so the model scales on fat-free mass with a
+  20 kg reference. The typical AUC0-24 this gives (50 mg / 0.584 L/h =
+  85.6 mg*h/L at 20 kg) agrees with the simulated geometric means of
+  Supplemental Table 3.
+* **Fat-free-mass equation.** The paper does not state which equation
+  produced its fat-free-mass column. The virtual cohort uses the
+  Janmahasatian equation with the Al-Sallami et al. (2015) paediatric
+  correction. Users should supply fat-free mass from the same equation as
+  their own data.
+* **Virtual cohort.** The paper's weight-for-age curves adjusted for HIV or
+  tuberculosis are not given; children are drawn to resemble the ORCHID
+  cohort and adults from an assumed height distribution, so the simulated
+  geometric means can differ from Supplemental Table 3 by a few percent
+  from the fat-free-mass distribution alone.
+* **Number of occasions.** Occasions were defined to separate samples from
+  different doses (appendix p 4), but their number is not stated. Five
+  slots (`OCC` 1-5) are carried, matching the sampling design (the home
+  dose before the week-8 pre-dose sample, the observed week-8 dose, the
+  home dose before the week-24 sparse samples, the home dose before the
+  week-32 pre-dose sample and the observed week-32 dose).
+* **Unobserved-dose scaling.** Supplemental Table 2 gives a 2.13-fold
+  "scaling factor for increased variability of pre-dose bioavailability",
+  applied in the Results to samples after unobserved doses, pre-dose
+  samples from visits 1 and 3 and the sparse-visit samples. It is applied
+  as a multiplier on the bioavailability occasion eta (standard-deviation
+  scale), the form the same group uses in its control streams
+  (`Kengo_2025_atazanavir`, `Ndzamba_2025_ethambutol`,
+  `vanDyk_2026_atazanavir`), through the `SELFADMIN` indicator.
+* **Random effects in the steady-state simulations.** The paper does not say
+  how between-occasion variability entered its simulations. Here all doses
+  share one occasion. Geometric means are unaffected; the trough CVs match
+  the paper's with the occasion variability included, while its AUC0-24 CV
+  of 26% is reproduced only without it. The shares of subjects ever falling
+  below the PA-IC90 are lower than the paper's (Figure 2 section); they
+  depend on the tails and on these choices, and are reported for
+  comparison only.
+* **Residual error.** The appendix describes a combined additive and
+  proportional error model without giving the combination rule. It is
+  encoded as rxode2's default combined form (variances added), the form
+  used in the group's other models. The M6 handling of samples below the
+  LLOQ is estimation-time data handling with no counterpart in simulation.
+* **Covariates screened but not retained.** Rifampicin effects on
+  bioavailability and absorption rate and the effect of crushed tablets on
+  bioavailability (Supplemental Table 1) are not part of the model; total
+  body weight and tablet crushing are listed in `covariatesDataExcluded`.
+* **Source version.** The values are from the NIH author manuscript and its
+  supplementary appendix (PMC11975510).
+* **Errata.** No erratum or correction was found for this article (checked
+  2026-12-21).

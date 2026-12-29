@@ -73,15 +73,15 @@ paper and `.mod` `$THETA`; the `.mod` and the model file convert to
 | sKIT (treated) ODE: `dskit_drug/dt = kin_skit*(1-eff_skit) - kout_skit*skit_drug` | n/a | n/a | `.mod` `$DES` line `DADT(1) = KINS*(1-EFFS)-KOUTS*A(1)` |
 | sKIT (placebo) ODE: `dskit_pla/dt  = kin_skit             - kout_skit*skit_pla`  | n/a | n/a | `.mod` `$DES` line `DADT(2) = KINS-KOUTS*A(2)` |
 | sVEGFR3 ODE: `dsvegfr3/dt = kin_svegfr3*(1-eff_svegfr3) - kout_svegfr3*svegfr3`  | n/a | n/a | `.mod` `$DES` line `DADT(3) = KIN3*(1-EFF3)-KOUT3*A(3)` |
-| Tumor ODE: `dtumor/dt = kg*tumor - (auc_eff + skit_eff + svegfr3_eff) * exp(-lam*t) * tumor` | n/a | n/a | `.mod` `$DES` line `DADT(4) = KL*A(4)-(AUC1+(-SKIT)+(-VEG3))*EXP(-(LAM*T))*A(4)` |
+| Tumor ODE: `dtumor/dt = kgrow*tumor - (auc_eff + skit_eff + svegfr3_eff) * exp(-lam*t) * tumor` | n/a | n/a | `.mod` `$DES` line `DADT(4) = KL*A(4)-(AUC1+(-SKIT)+(-VEG3))*EXP(-(LAM*T))*A(4)` |
 | Tumor IC: `tumor(0) = TUMSZ * (1 + etaibase * propSd)` (IPP) | n/a | n/a | `.mod` `$PK` `IBASE = OBASE + ETA(5)*W1`, `W1 = THETA(4)*OBASE` |
-| `lkg = log(0.0118 / 24 / 7)` (1/h) | KG = 0.0118/week | exp(lkg + etalkg) | `.lst` TH 1 final = 1.18E-02; paper Table 3 row "KG (/week)" = 0.0118 (RSE 23%) |
+| `lkgrow = log(0.0118 / 24 / 7)` (1/h) | KG = 0.0118/week | exp(lkg + etalkg) | `.lst` TH 1 final = 1.18E-02; paper Table 3 row "KG (/week)" = 0.0118 (RSE 23%) |
 | `lksk = log(0.00282 / 24 / 7)` (1/h) | KsKIT = 0.00282/week (magnitude; paper notes effect direction with negative sign) | exp(lksk + etalksk) | `.lst` TH 2 final = 2.82E-03; paper Table 3 row "KsKIT (/week)" = -0.00282 (RSE 89%, 95% CI 0.0013-0.11 by log-likelihood profiling) |
 | `llam = log(0.0217 / 24 / 7)` (1/h) | LAMBDA = 0.0217/week | exp(llam) (no IIV) | `.lst` TH 3 final = 2.17E-02; paper Table 3 row "lambda (/week)" = 0.0217 (RSE 32%) |
 | `propSd = 0.125` (fraction) | residual error 12.5%; also IPP baseline-residual scale | `tumor ~ prop(propSd)`; `tumor(0) = TUMSZ * (1 + etaibase * propSd)` | `.lst` TH 4 final = 1.25E-01; paper Table 3 row "Residual error (%)" = 12.5 (RSE 20%) |
 | `lkdrug = log(0.00503 / 24 / 7)` (1/h per (mg*h/L)) | KDRUG = 0.0050/week per AUC | exp(lkdrug + etalkdrug) | `.lst` TH 5 final = 5.03E-03; paper Table 3 row "KDRUG (/week/AUC)" = 0.0050 (RSE 47%) |
 | `lkv3 = log(0.0371 / 24 / 7)` (1/h) | KsVEGFR3 = 0.0371/week (magnitude) | exp(lkv3) (no IIV) | `.lst` TH 6 final = 3.71E-02; paper Table 3 row "KsVEGFR-3 (/week)" = -0.0371 (RSE 30%) |
-| `etalkg     ~ 0.290`  | omega^2 (KG IIV) | random | `.lst` FINAL OMEGA(1,1) = 2.90E-01; paper Table 3 IIV CV = 54% (= sqrt(0.290) approx) |
+| `etalkgrow     ~ 0.290`  | omega^2 (KG IIV) | random | `.lst` FINAL OMEGA(1,1) = 2.90E-01; paper Table 3 IIV CV = 54% (= sqrt(0.290) approx) |
 | `etalksk    ~ 5.91`   | omega^2 (KSKIT IIV) | random | `.lst` FINAL OMEGA(2,2) = 5.91E+00; paper Table 3 IIV CV = 243% (= sqrt(5.91) approx) |
 | (LAMBDA omega FIX 0)  | OMEGA(3,3) = 0 FIX | omitted (no IIV) | `.lst` FINAL OMEGA(3,3) = 0; paper Table 3 LAMBDA IIV blank |
 | `etalkdrug  ~ 1.42`   | omega^2 (KDRUG IIV) | random | `.lst` FINAL OMEGA(4,4) = 1.42E+00; paper Table 3 IIV CV = 119% (= sqrt(1.42) approx) |

@@ -54,7 +54,7 @@ reviewer use.
 
 | Block | Parameter | Value | Units | Source |
 |-------|-----------|-------|-------|--------|
-| MTP growth | `lkg`       | log(0.796)     | 1/day  | Clewe 2018 Table 1 (RSE 5%) |
+| MTP growth | `lkgrow`       | log(0.796)     | 1/day  | Clewe 2018 Table 1 (RSE 5%) |
 | MTP growth | `lkfs_lin`  | log(1.66e-3) FIX | 1/day^2 | Clewe 2018 Table 1 footnote b (fixed from Clewe 2016) |
 | MTP growth | `lkfn`      | log(8.97e-7) FIX | 1/day | Clewe 2018 Table 1 footnote b |
 | MTP growth | `lksn`      | log(0.186) FIX   | 1/day | Clewe 2018 Table 1 footnote b |
@@ -64,7 +64,7 @@ reviewer use.
 | MTP init   | `ls0`       | log(324000)    | CFU/mL | Clewe 2018 Table 1 (RSE 12%) |
 | RIF mono   | `lemax_fg_rif` | log(1) FIX   | 1/day  | Clewe 2018 Table 1 (Emax fixed at 1) |
 | RIF mono   | `lec50_fg_rif` | log(0.388)   | mg/L   | Clewe 2018 Table 1 (RSE 19%) |
-| RIF mono   | `gamma_fg_r`   | 2.8          | unitless | Clewe 2018 Table 1 (RSE 28%) |
+| RIF mono   | `hill_fg_r`   | 2.8          | unitless | Clewe 2018 Table 1 (RSE 28%) |
 | RIF mono   | `lemax_fd_rif` | log(1.97)    | 1/day  | Clewe 2018 Table 1 (RSE 3%) |
 | RIF mono   | `lec50_fd_rif` | log(0.00303) | mg/L   | Clewe 2018 Table 1 (RSE 10%) |
 | RIF mono   | `lemax_sd_rif` | log(1.79)    | 1/day  | Clewe 2018 Table 1 (RSE 4%) |
@@ -72,16 +72,16 @@ reviewer use.
 | RIF mono   | `lknd_rif`     | log(3.29)    | L/mg/day | Clewe 2018 Table 1 (RSE 17%) |
 | INH mono   | `lemax_fd_inh` | log(22.2)    | 1/day  | Clewe 2018 Table 1 (RSE 35%) |
 | INH mono   | `lec50_fd_inh` | log(0.168)   | mg/L   | Clewe 2018 Table 1 (RSE 34%) |
-| INH mono   | `gamma_fd_h`   | 1.9          | unitless | Clewe 2018 Table 1 (RSE 11%) |
+| INH mono   | `hill_fd_h`   | 1.9          | unitless | Clewe 2018 Table 1 (RSE 11%) |
 | INH mono   | `lemax_sd_inh` | log(8.55)    | 1/day  | Clewe 2018 Table 1 (RSE 17%) |
 | INH mono   | `lec50_sd_inh` | log(0.0329)  | mg/L   | Clewe 2018 Table 1 (RSE 49%) |
-| INH mono   | `gamma_sd_h`   | 1.74         | unitless | Clewe 2018 Table 1 (RSE 25%) |
+| INH mono   | `hill_sd_h`   | 1.74         | unitless | Clewe 2018 Table 1 (RSE 25%) |
 | INH AR     | `lkon`         | log(0.0206)  | L/mg/day | Clewe 2018 Table 1 (RSE 31%) |
 | INH AR     | `lkar_fd_inh`  | log(522)     | unitless | Clewe 2018 Table 1 (RSE 46%) |
 | INH AR     | `lkar_sd_inh`  | log(2350)    | unitless | Clewe 2018 Table 1 (RSE 51%) |
 | EMB mono   | `lemax_fd_emb` | log(2.21)    | 1/day  | Clewe 2018 Table 1 (RSE 1%) |
 | EMB mono   | `lec50_fd_emb` | log(0.86)    | mg/L   | Clewe 2018 Table 1 (RSE 16%) |
-| EMB mono   | `gamma_fd_e`   | 2.46         | unitless | Clewe 2018 Table 1 (RSE 23%) |
+| EMB mono   | `hill_fd_e`   | 2.46         | unitless | Clewe 2018 Table 1 (RSE 23%) |
 | EMB mono   | `lksd_emb`     | log(4.39)    | L/mg/day | Clewe 2018 Table 1 (RSE 69%) |
 | GPDI F     | `int_fd_rif_inh` | -0.679     | fractional | Clewe 2018 Table 3 (RSE 11%) |
 | GPDI F     | `int_fd_inh_rif` | 0 FIX      | fractional | Clewe 2018 Table 3 footnote b |

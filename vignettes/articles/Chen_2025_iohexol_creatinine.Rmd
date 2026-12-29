@@ -30,6 +30,10 @@ ui <- rxode2::rxode(readModelDb("Chen_2025_iohexol_creatinine"))
   full NONMEM control stream): <https://doi.org/10.1002/cpt.3612> Supporting
   Information, file `CPT-118-510-s001.docx`
 * PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12272311/>
+* Conference abstract: Chen Z, Dong Q, Dokos C, Boland J, Fuhr U, Taubert M. A
+  joint pharmacometric model of iohexol and creatinine administered through a
+  meat meal to assess GFR and renal OCT2/MATE activity. PAGE 33 (2025) Abstr
+  11370. <https://www.page-meeting.org/?abstract=11370>
 
 Chen and colleagues gave 14 healthy volunteers intravenous iohexol as a
 reference glomerular filtration rate (GFR) probe and, in one study period, a

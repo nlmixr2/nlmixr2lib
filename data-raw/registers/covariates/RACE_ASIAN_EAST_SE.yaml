@@ -1,0 +1,32 @@
+names:
+- RACE_ASIAN_EAST_SE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = East Asian, Japanese, or South East Asian heritage; 0 = any other
+  race. Composite indicator for a paper-defined grouping that pools the three East/South-East
+  Asian heritage categories of a multi-level race column while deliberately EXCLUDING
+  Central / South Asian heritage, which the same analysis assigns to a separate smaller-N
+  composite.
+reference_category: 0, with White/Caucasian as the model's implicit reference when
+  paired on the same parameter with `RACE_BLACK` and `RACE_ASIAN_CENTRAL_ARABIC_AMIND_OTH`
+  (all three indicators = 0 selects White/Caucasian).
+source_aliases:
+- alias: RACE
+  note: '`RACE` -- used in `FDA_2015_eltrombopag.R` (FDA NDA 022291 SUPPL-15 Tables
+    9 and 10: 1 = East/Southeast Asian, 0 = Other).'
+  from: bullet
+example_models:
+- Siederer_2016_fluticasoneFuroate.R
+- Mehta_2018_fluticasoneFuroate.R
+- FDA_2015_eltrombopag.R
+notes: Specific scope because the composite grouping is defined by the source paper's
+  analysis plan (driven by the small N available in the individual race categories)
+  rather than by a uniform external standard. Distinct from `RACE_ASIAN` (which also
+  includes Central / South Asian), from `RACE_ASIAN_NORTHEAST` (Chinese / Japanese
+  / Korean only -- excludes South East Asian, includes Korean), and from `RACE_JAPANESE`
+  (Japanese heritage alone). Do not combine with the decomposed `RACE_JAPANESE` /
+  `RACE_ASIAN` indicators in the same model; the composite is mutually exclusive with
+  its decomposition.
+gloss: canonical for the East Asian / Japanese / South East Asian composite race indicator
+section: Race / ethnicity

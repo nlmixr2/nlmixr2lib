@@ -1,0 +1,18 @@
+names:
+- diarrhea
+role: Ordinal clinician-graded diarrhea severity on the NCI Common Toxicity Criteria
+  / CTCAE scale, integer grades 0 (none) to 4 (life-threatening), within a model-specific
+  window (the founding models use the worst grade over a 3-week treatment course).
+  Modelled as a cumulative-logit endpoint `diarrhea ~ c(p0, p1, p2, p3)`, whose simulated
+  category `k` is grade `k - 1`.
+example_models:
+- Xie_2002_irinotecan_diarrhea_irinotecan.R
+- Xie_2002_irinotecan_diarrhea_sn38g.R
+notes: 'A grade, not a probability: the cumulative probabilities of the same model
+  are `prob_diarrhea` (grade >= 1), `prob_diarrhea_grade2`, `prob_diarrhea_grade3`
+  and `prob_diarrhea_grade4`, and a model of this grade should output them. Distinct
+  from `gsrs_diarrhea`, the patient-reported 1-7 GSRS diarrhea-bother score. CTCAE
+  is the default grade scale of the register''s diarrhea outputs, so no `ctcae_` prefix
+  is used. Record the grading window per model.'
+gloss: canonical ordinal NCI-CTC / CTCAE diarrhea grade output (0-4)
+section: Paper-specific PD-endpoint output states

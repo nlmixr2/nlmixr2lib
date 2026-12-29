@@ -1,0 +1,59 @@
+names:
+- CONMED_ENOXAPARIN_DOSE
+- CONMED_ARDEPARIN_DOSE
+- CONMED_BEMIPARIN_DOSE
+- CONMED_DALTEPARIN_DOSE
+- CONMED_NADROPARIN_DOSE
+- CONMED_REVIPARIN_DOSE
+- CONMED_TINZAPARIN_DOSE
+- CONMED_APIXABAN_DOSE
+- CONMED_BETRIXABAN_DOSE
+- CONMED_EDOXABAN_DOSE
+- CONMED_RAZAXABAN_DOSE
+- CONMED_RIVAROXABAN_DOSE
+- CONMED_LY517717_DOSE
+- CONMED_PD0348292_DOSE
+- CONMED_YM150_DOSE
+- CONMED_AVE5026_DOSE
+- CONMED_FONDAPARINUX_DOSE
+- CONMED_DABIGATRAN_DOSE
+- CONMED_XIMELAGATRAN_DOSE
+- CONMED_DESIRUDIN_DOSE
+- CONMED_SR123781A_DOSE
+- CONMED_HEPARIN_DOSE
+- CONMED_WARFARIN_DOSE
+type: continuous
+scope: specific
+units: (model-specific)
+description: 'Per-study-arm TOTAL DAILY dose of the named anticoagulant. 0 = that
+  drug is not the agent given in this arm; an arm in which every column of the family
+  is 0 is a placebo arm. Suffix is the INN (or the development code where the agent
+  never received an INN: `LY517717`, `PD0348292`, `YM150`, `AVE5026`, `SR123781A`).
+  Members of the `CONMED_<drug>_DOSE` family; each column drives its own drug''s dose-response
+  term in a model-based meta-analysis, exactly as the statin members of that family
+  do. Units: Per drug, and NOT interchangeable. mg/day for enoxaparin, apixaban, betrixaban,
+  edoxaban, razaxaban, rivaroxaban, LY517717, PD0348292, YM150, AVE5026, fondaparinux,
+  dabigatran, ximelagatran, desirudin and SR123781A; IU/kg/day (weight-normalised
+  anti-Xa activity) for ardeparin, nadroparin and tinzaparin; kIU/day (thousands of
+  anti-Xa IU) for bemiparin, dalteparin, reviparin and unfractionated heparin; and
+  achieved INR for warfarin. The unit of each column must match the unit of the matching
+  ED50 parameter in the model. Record the per-column unit in `covariateData[[<name>]]$units`.'
+example_models: Mandema_2011_anticoagulants_mbma.R
+notes: 'Reference: 0 (this drug was not the agent given in this arm, so it contributes
+  nothing to the dose-response). All columns 0 = placebo arm. `CONMED_WARFARIN_DOSE`
+  carries an achieved INR rather than a milligram dose because warfarin is titrated
+  to an INR target and the source models it that way (Mandema 2011 Table 1 gives the
+  warfarin "daily dose range" as 2.2-2.5 INR and the Supplementary Data gives "ED50
+  Warfarin (INR)"); it is distinct from `INR_BASE`, which is a subject-level PRE-medication
+  baseline INR used as a PK/PD covariate. `CONMED_HEPARIN_DOSE` is a per-arm total
+  DAILY prophylactic dose in kIU/day and is distinct from `DOSE_UFH_UH`, a concomitant
+  continuous-infusion heparin dose RATE in U/h. `CONMED_RIVAROXABAN_DOSE` is a per-arm
+  total daily mass dose and is distinct from `DOSE_RIV_MGKG`, a per-administration
+  weight-normalised paediatric dose. Certoparin appears in the Mandema 2011 Methods
+  search list but no certoparin trial met the inclusion criteria, so no `CONMED_CERTOPARIN_DOSE`
+  is registered. Regimen variants that the source treated as a separate potency are
+  carried by a sibling `FORM_<drug>_<regimen>` indicator rather than by a second dose
+  column (see `FORM_XIMELAGATRAN_PRESURG`).'
+gloss: canonical for per-arm total daily dose of a named anticoagulant in a VTE-prophylaxis
+  dose-response meta-analysis
+section: Formulation / assay / study

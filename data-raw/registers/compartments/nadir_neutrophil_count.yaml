@@ -1,0 +1,20 @@
+names:
+- nadir_neutrophil_count
+role: 'Per-subject scalar endpoint: the lowest absolute neutrophil count observed
+  after the start of treatment, in 10^3 cells/uL. The observation variable of an exposure-response
+  model that relates one exposure summary per subject to delayed drug-induced neutropenia.
+  One value per subject and no ODE state; when the model computes it as an algebraic
+  function of an accumulating exposure state, the value at the end of the simulated
+  course is the prediction.'
+source_aliases:
+- alias: nadir_neutrophils
+  note: '`nadir_neutrophils` (Watson 2019 supplement Stan code), "nadir observed blood
+    neutrophil counts".'
+  from: header
+example_models: Watson_2019_fexinidazole.R
+notes: 'Spelled out per the `nadir_lymphocyte_count` ruling rather than built on the
+  registered `ANC` abbreviation. A nadir summary, not a neutrophil time course: longitudinal
+  neutrophil states belong in the Friberg myelosuppression chain (`circ`, `prol`,
+  `transit<n>`). Distinct from `nadir_neutrophil_pct_change`, the relative version.'
+gloss: canonical nadir absolute neutrophil count
+section: Standard clinical PD-output biomarkers

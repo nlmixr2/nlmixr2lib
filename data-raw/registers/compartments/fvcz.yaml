@@ -1,0 +1,25 @@
+names:
+- fvcz
+role: Forced vital capacity standardised for age, sex, height and ethnicity as a Z-score
+  (GLI reference equations) -- the growth-robust form of the FVC endpoint, preferred
+  over percent predicted in pediatric populations where a child's reference value
+  changes as they grow.
+source_aliases:
+- alias: zFVC
+  note: '`FVC Z-score`, `zFVC`, `FVC SDS`.'
+  from: header
+example_models:
+- Hartmann_2026_nintedanib_adult_fvcz.R
+- Hartmann_2026_nintedanib_fvcz.R
+notes: 'A standardised score, so it is dimensionless and **signed** -- values are
+  typically negative in fibrosing-ILD populations and a treatment benefit is a less-negative
+  slope, which means sign-sensitive validation assertions on this state must not assume
+  positivity. Registered alongside `fvcpp` because the two are reported as co-primary
+  forms of the same measurement (Hartmann 2026 models both), but they are separate
+  states: converting between them requires the GLI reference equation and the subject''s
+  age, sex and height, so never treat one as a rescaling of the other. This is the
+  register''s first Z-score-standardised endpoint; a further standardised endpoint
+  (e.g. a height or weight Z-score) should follow the `<endpoint>z` form established
+  here.'
+gloss: canonical FVC Z-score
+section: Paper-specific PD-endpoint output states

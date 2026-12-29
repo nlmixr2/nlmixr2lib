@@ -1,0 +1,16 @@
+names:
+- lkel_late
+type: log-transformed-pk
+role: First-order elimination rate constant (1 / time) in force from the estimated
+  switch time `tkchange` until the next phase boundary. The pre-switch arm is the
+  plain `lkel`.
+source_aliases:
+- alias: kE2
+  note: '`kE2` -- Skip 2014 Table 3, models 3E1 and 3E2 (stage II).'
+  from: bullet
+example_models: Skip_2014_nickel.R
+notes: 'Ratified 2026-11-25 with `lkassim`. Same asymmetric naming as `lcl` / `lcl_late`:
+  there is no `lkel_early`.'
+gloss: canonical log-transformed elimination rate constant after an estimated within-exposure
+  switch
+section: Log-transformed structural PK parameters

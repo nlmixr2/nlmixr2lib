@@ -1,0 +1,23 @@
+names:
+- lka_depot2
+type: log-transformed-pk
+role: 'First-order rate constant (1 / time) at which a SECOND depot compartment `depot2`
+  drains into `central`, in a model with two parallel absorption paths (the first
+  being `depot -> central` at `ka`), e.g. `depot -> (ktr) -> depot2 -> central`. Named
+  for the compartment it drains, not by an ordinal. Bare name inside `model()`: `ka_depot2`.'
+source_aliases:
+- alias: KA2
+  note: '`KA2`, `ka2`, `lka2` -- Yoshida 2024 S2.3.1 (`TVKA2`); the package''s `addSecondAbsorption()`
+    also names this rate `ka2` by default.'
+  from: bullet
+example_models: Yoshida_2024_fazpilodemab.R
+notes: 'Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames
+  q2: avoid compartment numbering, name the rate for the compartment it drains). Distinct
+  from `lka_fast` / `lka_slow`, where one bolus is split by `frel` across two depots
+  that release at the same time, and from `lka_early` / `lka_late`, a sequential switch.
+  About 59 other models spell some second absorption rate `lka2`; their meanings were
+  not audited here (follow-up proposed), and `addSecondAbsorption()`''s default name
+  is unchanged.'
+gloss: canonical log-transformed absorption rate constant out of a second, parallel
+  depot
+section: Bare structural PK parameters

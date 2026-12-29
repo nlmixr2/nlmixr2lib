@@ -1,0 +1,34 @@
+names:
+- SCORE_CDR_SOB
+type: continuous
+scope: general
+units: (score)
+description: 'Clinical Dementia Rating scale - Sum of Boxes (CDR-SOB) score, the unweighted
+  sum of the six CDR-box scores (memory, orientation, judgement and problem solving,
+  community affairs, home and hobbies, personal care; each scored 0 / 0.5 / 1 / 2
+  / 3). Total ranges 0-18; higher values indicate more severe cognitive and functional
+  impairment. Widely used as a primary efficacy endpoint in Alzheimer''s-disease (AD)
+  clinical trials and as a disease-progression biomarker in mild-cognitive-impairment
+  (MCI) / prodromal-AD populations. Units: CDR-SOB units, 0-18 score.'
+source_aliases:
+- alias: CDR_SOB
+  note: '`CDR_SOB` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: CDR_bsl
+  note: '`CDR_bsl` -- used in `Delor_2013_alzheimer.R` (baseline CDR-SOB at study
+    entry).'
+  from: bullet
+- alias: CDR
+  note: '`CDR` -- alternative bare-name often seen in ADNI / CAMD-style NONMEM datasets.'
+  from: bullet
+example_models: Delor_2013_alzheimer.R
+notes: 'Reference: the source paper centres covariate effects on dataset medians (e.g.,
+  Delor 2013 uses SCORE_CDR_SOB / 2 in the DOT power-form and SCORE_CDR_SOB - 1 in
+  the mixture-logit additive form). Canonical name is `SCORE_CDR_SOB` without a `_BL`
+  suffix to match the `SCORE_EASI` / `SCORE_MGADL` / `SCORE_BCVA` pattern (baseline-vs-time-varying
+  status recorded in `covariateData[[SCORE_CDR_SOB]]$notes`). The CDR sum-of-boxes
+  form is distinct from the global CDR rating (`CDR_GLOBAL`, a 0 / 0.5 / 1 / 2 / 3
+  ordinal); the sum-of-boxes is preferred in disease-progression modelling for its
+  finer granularity.'
+gloss: canonical for Clinical Dementia Rating - Sum of Boxes score
+section: Disease severity scores

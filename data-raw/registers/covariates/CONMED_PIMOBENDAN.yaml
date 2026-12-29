@@ -1,0 +1,36 @@
+names:
+- CONMED_PIMOBENDAN
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is coadministered pimobendan during the study window (or,
+  for per-time-point datasets, at the current time), 0 = no concomitant pimobendan.
+  Pimobendan is an inodilator combining calcium sensitisation of cardiac troponin
+  C with phosphodiesterase-3 inhibition, licensed for canine myxomatous mitral valve
+  disease and dilated cardiomyopathy; it is the most frequently prescribed positive
+  inotrope in small-animal cardiology and therefore a routine screening covariate
+  in veterinary cardiac popPK analyses. Two distinct mechanisms motivate screening
+  it: as a positive inotrope it raises cardiac output and so may change hepatic and
+  splanchnic blood flow (altering absorption and first-pass extraction of a coadministered
+  drug), and as a PDE3 inhibitor it shares the cyclic-nucleotide-phosphodiesterase
+  target family with PDE5 inhibitors such as sildenafil, though the two isoenzymes
+  are distinct. In observational veterinary cohorts the indicator is frequently a
+  **marker of the cardiac disease that prompted the prescription** rather than of
+  a direct interaction; state which interpretation the source paper supports in `covariateData[[CONMED_PIMOBENDAN]]$notes`.'
+reference_category: 0 (no concomitant pimobendan).
+source_aliases:
+- alias: pimobendan
+  note: '`pimobendan` -- Yata 2026 Methods 2.6 and Results narrative term (listed
+    there as one of two binary categorical covariates screened, alongside concurrent
+    diuretic administration).'
+  from: bullet
+example_models: Yata_2026_sildenafil_dog.R
+notes: 'Named-drug member of the `CONMED_<INN>` family, following the same registration
+  pattern as `CONMED_FUROSEMIDE` and `CONMED_SPIRON`. Distinct from the class-level
+  `CONMED_DIURETIC`: pimobendan is not a diuretic, and a paper that pools cardiac
+  co-medications into a single indicator should register a separate class canonical
+  rather than overloading either. Veterinary cardiac cohorts commonly carry both `CONMED_PIMOBENDAN`
+  and `CONMED_DIURETIC` because the two are prescribed for overlapping but non-identical
+  indications.'
+gloss: canonical for concomitant pimobendan coadministration indicator
+section: Concomitant / prior medication

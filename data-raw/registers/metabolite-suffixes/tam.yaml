@@ -1,0 +1,15 @@
+names:
+- tam
+role: 'Ticagrelor active metabolite AR-C124910XX, abbreviated TAM (ticagrelor active
+  metabolite) by both registering papers. Note the acronym collision: `tam` here is
+  NOT tamoxifen -- tamoxifen''s own tracking species is registered separately (see
+  `TerHeine_2014_tamoxifen.R` and the `endoxifen` entry).'
+source_aliases:
+- alias: TAM
+  note: '`TAM` -- Almquist 2016 notation for the tracking species paired with ticagrelor.'
+  from: bullet
+example_models:
+- Almquist_2016_ticagrelor.R
+- Kang_2026_ticagrelor.R
+gloss: canonical ticagrelor-active-metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

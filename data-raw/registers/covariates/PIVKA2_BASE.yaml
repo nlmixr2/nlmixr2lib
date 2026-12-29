@@ -1,0 +1,31 @@
+names:
+- PIVKA2_BASE
+type: continuous
+scope: general
+units: ng/mL
+description: 'Pre-treatment plasma concentration of PIVKA-II -- proteins induced by
+  vitamin K absence or antagonism, factor II -- the des-gamma-carboxylated (under-carboxylated)
+  form of prothrombin. A direct biomarker of hepatic vitamin K status and dietary
+  vitamin K intake: PIVKA-II rises when vitamin K is deficient (the opposite direction
+  to the fully-carboxylated `NPT_BASE`, which falls). Time-fixed per subject, measured
+  before the first vitamin-K-antagonist dose. It is a mass concentration of a specific
+  protein species, not a clotting-time index, so it is distinct from `INR_BASE` and
+  `PTR` (unitless prothrombin-time ratios) and from `NPT_BASE` (the carboxylated subfraction).
+  Units: ng/mL.'
+example_models: Gong_2011_warfarin_s.R
+notes: 'Reference: subject-specific measured baseline. Where a model enters it as
+  an untransformed linear covariate effect (as in the founding model), no centering
+  value is used; document any centering per-model. Measured by ELISA in the founding
+  model (Diagnostica-Stago). PIVKA-II is the under-carboxylated counterpart of normal
+  prothrombin: in vitamin K antagonism the carboxylated fraction (`NPT_BASE`) falls
+  while the des-carboxy fraction (`PIVKA2_BASE`) rises, so the two are mechanistically
+  linked but measured on different assays and are NOT interchangeable -- populate
+  each only from its own assay. The `_BASE` suffix follows the established `<ANALYTE>_BASE`
+  family (`NPT_BASE`, `INR_BASE`, `WT_BASE`, `CRCL_BASE`, ...). The numeral "2" (rather
+  than Roman "II") keeps the name ASCII and token-compact while preserving the factor-II
+  meaning; `PIVKA-II` and `PIVKA_II_BASE` are recorded as source aliases. Promote
+  any narrowing of scope per-model if a future source uses a materially different
+  assay or units.'
+gloss: canonical for baseline PIVKA-II (proteins induced by vitamin K absence, factor
+  II) concentration
+section: Coagulation / hemostasis biomarkers

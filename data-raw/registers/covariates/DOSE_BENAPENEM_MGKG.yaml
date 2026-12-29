@@ -1,0 +1,24 @@
+names:
+- DOSE_BENAPENEM_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Benapenem dose per administration normalised to body weight, in mg/kg,
+  carried as a covariate because both clearance and central volume rise with dose.
+  Per-subject (per dose group).
+source_aliases:
+- alias: dose
+  note: '`dose` -- Ji 2020 Equations 1 and 2. Same orientation and units, no value
+    transformation.'
+  from: bullet
+example_models: Ji_2020_benapenem_mouse.R
+notes: 'Reference: continuous, scaled by 58.4 mg/kg inside a `1 + (DOSE / 58.4)^theta`
+  term: `CL = 0.913 * [1 + (DOSE / 58.4)^1.46]` mL/h and `V1 = 3.62 * [1 + (DOSE /
+  58.4)^1.06]` mL (Ji 2020 Equations 1 and 2). 58.4 mg/kg is the third of the four
+  PK-study dose levels (1.9, 14.6, 58.4, 233 mg/kg). Well-formed member of the auto-approved
+  `DOSE_<DRUG>_<UNITS>` family (cf. [[DOSE_CARBOPLATIN_MGKG]], [[DOSE_DYP688_MGKG]]).
+  Carried in mg/kg because the dose records hold the amount per mouse (ug), from which
+  the mg/kg level cannot be recovered without the body weight, which the source does
+  not report. The human sibling model takes the mg dose in [[DOSE_BENAPENEM_MG]].'
+gloss: canonical for the benapenem dose per administration in mg/kg
+section: Drug exposure metrics

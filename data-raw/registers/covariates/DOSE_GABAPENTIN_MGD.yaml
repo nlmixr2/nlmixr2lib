@@ -1,0 +1,27 @@
+names:
+- DOSE_GABAPENTIN_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily oral gabapentin dose, in mg/day. A per-record patient-level
+  covariate, constant within a titration step and updated when the daily dose changes.
+  For a t.i.d. regimen the value is the sum across the day (100 mg t.i.d. -> `DOSE_GABAPENTIN_MGD`
+  = 300). In a pediatric weight-banded regimen it is the mg/kg/day dose times body
+  weight, in absolute mg/day.
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- used in `Healy_2023_gabapentin.R` (Healy 2023 Supplement equation
+    1, `F = (2340 * Dose / (3080 + Dose)) / Dose`).'
+  from: bullet
+example_models: Healy_2023_gabapentin.R
+notes: 'Reference: enters the saturable relative bioavailability `F = (2340 / (3080
+  + DOSE_GABAPENTIN_MGD)) / (2340 / (3080 + 900))`, normalised at 900 mg/day, where
+  F = 1. Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (siblings: [[DOSE_TPM_MGD]],
+  [[DOSE_LOR_MGD]]). Distinct from the rxode2 event column `amt`, which carries each
+  administration: for a t.i.d. regimen `amt` is a third of `DOSE_GABAPENTIN_MGD`.
+  Distinct also from the per-administration saturable bioavailability of `AlZubaydi_2024_gabapentin.R`,
+  which reads the dose being given from `podo(depot)` rather than from a daily-dose
+  column. Simulations that vary the dose must update this column or the dose dependence
+  of the bioavailability is silently lost.'
+gloss: canonical for daily gabapentin dose
+section: Drug exposure metrics

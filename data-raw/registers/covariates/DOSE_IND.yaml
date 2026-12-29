@@ -1,0 +1,22 @@
+names:
+- DOSE_IND
+type: continuous
+scope: specific
+units: ug/day
+description: Per-study-arm once-daily inhaled indacaterol dose (ug/day; 0 for placebo
+  arms). Study-arm-level (not individual-level) drug-exposure covariate used as the
+  dose regressor in a model-based meta-analysis (MBMA) of bronchodilator dose-response.
+source_aliases:
+- alias: DOSE_IND
+  note: '`DOSE_IND` -- used in `Renard_2011_indacaterol.R` (per-arm indacaterol dose,
+    ug/day; Renard 2011 Table 1).'
+  from: bullet
+example_models: Renard_2011_indacaterol.R
+notes: 'Reference: enters as the dose regressor in the MBMA (Emax-type) bronchodilator
+  dose-response; set to 0 for placebo arms. Specific scope because the value is intrinsically
+  tied to indacaterol and the Renard 2011 MBMA dose-response. Drug-specific dose canonical
+  paralleling `DOSE_PHT_MGKGD` (phenytoin); future MBMA / dose-response models for
+  other drugs should register a sibling `DOSE_<DRUG>` canonical rather than overloading
+  this name.'
+gloss: canonical for per-arm once-daily inhaled indacaterol dose
+section: Drug exposure metrics

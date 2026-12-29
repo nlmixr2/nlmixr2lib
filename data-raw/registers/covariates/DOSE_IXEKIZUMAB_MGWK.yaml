@@ -1,0 +1,21 @@
+names:
+- DOSE_IXEKIZUMAB_MGWK
+type: continuous
+scope: specific
+units: mg/week
+description: 'Average weekly ixekizumab dose of a study arm over the first 12 weeks
+  of treatment, in mg/week: the total dose given during the 12 weeks divided by 12
+  weeks. Trial-arm-level regressor of a dose-based MBMA; one value per arm. Set to
+  0 for placebo arms.'
+source_aliases:
+- alias: x
+  note: '`x`, `Dose (mg/week)` -- Ayyar 2022 Eq. 1 and the Figure 2 x-axis.'
+  from: bullet
+example_models: Ayyar_2022_ixekizumab_mbma.R
+notes: 'Reference: the regressor `x` of the sigmoid Emax trend line for the week-12
+  placebo-adjusted PASI75 / PASI90 responder rate (Ayyar 2022 Eq. 1, Figure 2). Sibling
+  of `DOSE_SECUKINUMAB_MGWK`; see that entry for how it differs from the per-administration
+  `CONMED_IXEKIZUMAB_DOSE`. The founding paper''s Figure 2 plots the arms about 20%
+  below the stated definition.'
+gloss: canonical for study-arm average weekly ixekizumab dose
+section: Drug exposure metrics

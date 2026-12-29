@@ -1,0 +1,31 @@
+names:
+- AGE_GE10
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is aged 10 years or older at baseline, 0 = subject is younger
+  than 10 years. Time-fixed at study entry per subject. Used when the source paper
+  reports an age effect as a threshold indicator rather than as a continuous covariate
+  on `AGE`; in the founding example it encodes the veterinary "aged dog" versus "adult
+  dog" classification.
+reference_category: 0 (< 10 years).
+source_aliases:
+- alias: age
+  note: '`age` (0 = adult; 1 = aged dog) -- Prados 2014 Methods 2.3 and Table 2 footnote.
+    The paper prints no cut point; its aged dogs were 10-13 years old and its adults
+    2-8 years old (Table 1), so `AGE_GE10 = as.integer(AGE >= 10)` reproduces the
+    classification of every dog in that analysis.'
+  from: bullet
+example_models: Prados_2014_cephalexin_dog.R
+notes: Sibling to `AGE_GE60`, `AGE_GE65`, `AGE_GE70` and the `AGE_GT<n>` entries,
+  registered under their standing instruction to register a separate canonical for
+  each threshold and inequality. Unlike those siblings, the founding paper classified
+  its animals as aged or adult without stating a threshold, so 10 years is the lowest
+  age observed in its aged group rather than a paper-chosen cut point; any cut between
+  8 and 10 years classifies that cohort identically, and the paper gives no basis
+  for classifying a 9-year-old dog. Life-stage boundaries in dogs depend on breed
+  and body size, so an effect size estimated in one cohort's aged-versus-adult split
+  is not transportable to a differently composed cohort. The underlying continuous
+  `AGE` may still be recorded alongside for downstream re-derivation.
+gloss: canonical for age >= 10 years indicator
+section: Demographics

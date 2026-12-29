@@ -1,0 +1,14 @@
+names:
+- reg_qm
+type: paper-named-param
+role: Bare counterpart of `lreg_qm`; the linear-scale multiplicative modifier on EC50
+  for once-monthly dosing regimens in static Emax-on-AUC exposure-response models.
+  Applied as `ec50_eff = ec50 * reg_qm^REGI_QM` so that `reg_qm` acts as the EC50
+  multiplier when `REGI_QM = 1` and the EC50 is unchanged when `REGI_QM = 0`.
+source_aliases:
+- alias: REG
+  note: '`REG` -- Kuchimanchi 2018 notation.'
+  from: bullet
+example_models: Kuchimanchi_2018_evolocumab_ldlc.R
+gloss: canonical bare once-monthly regimen EC50 multiplier
+section: Paper-named mechanistic parameters

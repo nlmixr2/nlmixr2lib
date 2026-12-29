@@ -1,0 +1,25 @@
+names:
+- WBC
+type: continuous
+scope: general
+units: 10^9 cells/L
+description: 'Total white blood cell count (baseline or time-varying). In chronic
+  lymphocytic leukaemia (CLL) populations the value is elevated because circulating
+  leukaemic B-cells make up the majority of the count, so WBC can serve as a biomarker
+  of target-cell burden rather than general hematology. Units: equivalent to 10^3
+  cells/uL. Document per-model via `covariateData[[WBC]]$units`.'
+example_models:
+- Mould_2007_alemtuzumab.R
+- Dirks_2008_cetuximab.R
+- Gibiansky_2021_rituximab.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+- Wang_2023_polymyxinB_aki.R
+- Dimelow_2021_belimumab.R
+notes: 'Reference: used with power scaling `(WBC / ref)^exponent`. Reference values
+  observed: 10 x 10^9/L (Mould 2007, typical CLL Vmax normalization). Time-varying
+  in treatment studies where the drug depletes the leukaemic clone (e.g., alemtuzumab
+  in CLL): WBC must be supplied at every observation time in the event dataset. In
+  diseases where WBC is not therapeutically targeted the column can be treated as
+  a baseline-only covariate; record the per-model convention in `covariateData[[WBC]]$notes`.'
+gloss: canonical for white blood cell count
+section: Hematology

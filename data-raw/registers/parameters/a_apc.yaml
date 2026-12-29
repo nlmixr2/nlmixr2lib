@@ -1,0 +1,60 @@
+names:
+- a_apc
+- a_cancer_cell
+- a_macrophage
+- a_synapse
+- a_t_cell
+- apc0_ln
+- apc0_t
+- apc_cd80_total
+- apc_cd86_total
+- apc_pdl1_base
+- apc_pdl1_total
+- apc_pdl2_total
+- argi_50_teff
+- argi_50_treg
+- c1_cd80_total
+- c1_cd86_total
+- c1_cea_total
+- c1_pdl1_base
+- c1_pdl1_total
+- c1_pdl2_total
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  a_apc: surface area of an antigen-presenting cell.
+  a_cancer_cell: surface area of a cancer cell.
+  a_macrophage: surface area of a macrophage.
+  a_synapse: immunological synapse surface area in a tumour-immunity systems model.
+  a_t_cell: surface area of a T cell.
+  apc0_ln: steady-state antigen-presenting cell density in the lymph node.
+  apc0_t: steady-state antigen-presenting cell density in the tumour.
+  apc_cd80_total: number of CD80 molecules per antigen-presenting cell.
+  apc_cd86_total: number of CD86 molecules per antigen-presenting cell.
+  apc_pdl1_base: baseline PD-L1 receptor count per APC.
+  apc_pdl1_total: number of PD-L1 molecules per antigen-presenting cell in a tumour-immunity
+    model.
+  apc_pdl2_total: number of PD-L2 molecules per antigen-presenting cell.
+  argi_50_teff: rate of ArgI-induced effector T-cell death.
+  argi_50_treg: half-maximal ArgI level for regulatory T-cell expansion.
+  c1_cd80_total: number of CD80 molecules per C1 cancer cell.
+  c1_cd86_total: number of CD86 molecules per C1 cancer cell.
+  c1_cea_total: number of CEA molecules per C1 cancer cell.
+  c1_pdl1_base: baseline PD-L1 receptor count per C1 cancer cell.
+  c1_pdl1_total: number of PD-L1 molecules per tumour cell clone 1.
+  c1_pdl2_total: number of PD-L2 molecules per tumour cell clone 1.
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 1 of 13
+section: Parameters shared within one model lineage

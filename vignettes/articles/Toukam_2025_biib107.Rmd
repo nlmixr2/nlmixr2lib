@@ -63,11 +63,11 @@ The same population information is available programmatically via `readModelDb("
 | IIV V2 35% CV | `etalvc` (omega^2 = 0.11556) | Toukam 2025 Table 3 |
 | IIV Ka 41% CV | `etalka` (omega^2 = 0.15538) | Toukam 2025 Table 3 |
 | Additive PK residual error 8.67 (SC) | `addSd` | Toukam 2025 Table 3 |
-| E0 = 17.7% baseline alpha-4 saturation | `a4satE0` | Toukam 2025 Table 4 |
-| Emax = 77.5% above baseline | `a4satEmax` | Toukam 2025 Table 4 |
-| EC50 = 0.376 ug/mL | `la4satEC50` | Toukam 2025 Table 4 |
-| Hill gamma = 1 (FIXED) | `a4satGamma` (FIXED) | Toukam 2025 Results "Base PD Model Development" |
-| IIV EC50 10% CV | `etala4satEC50` (omega^2 = 0.00995) | Toukam 2025 Table 4 |
+| E0 = 17.7% baseline alpha-4 saturation | `a4sat_e0` | Toukam 2025 Table 4 |
+| Emax = 77.5% above baseline | `a4sat_emax` | Toukam 2025 Table 4 |
+| EC50 = 0.376 ug/mL | `la4sat_ec50` | Toukam 2025 Table 4 |
+| Hill gamma = 1 (FIXED) | `a4sat_gamma` (FIXED) | Toukam 2025 Results "Base PD Model Development" |
+| IIV EC50 10% CV | `etala4sat_ec50` (omega^2 = 0.00995) | Toukam 2025 Table 4 |
 | Additive PD residual error 15.8% (SC) | `addSd_a4sat` | Toukam 2025 Table 4 |
 
 # Errata

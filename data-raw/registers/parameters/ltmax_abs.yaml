@@ -1,0 +1,11 @@
+names:
+- ltmax_abs
+type: log-transformed-pk
+role: Log-scale maximum rate of saturable Michaelis-Menten ABSORPTION from the depot
+  / absorption compartment into central (amount / time). Distinct from `lvmax`, which
+  is MM ELIMINATION from central.
+example_models: Jansson_2008_eflornithine_rat.R
+notes: Paired with `lkt_abs` (half-saturation amount). The `_abs` suffix disambiguates
+  from `lvmax` (MM elimination).
+gloss: canonical log-transformed saturable absorption Vmax
+section: Log-transformed structural PK parameters

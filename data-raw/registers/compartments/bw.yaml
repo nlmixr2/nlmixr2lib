@@ -1,0 +1,10 @@
+names:
+- bw
+role: Body-weight PD output compartment used by drug-induced weight-change models.
+  The state is the kg / g body-weight value with first-order turnover driven by drug-modulated
+  production.
+example_models:
+- Han_2015_sibutramine.R
+- Thorsted_2016_somatropin_rat.R
+gloss: canonical body-weight PD output
+section: Body-weight PD output

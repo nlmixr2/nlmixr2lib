@@ -1,0 +1,19 @@
+names:
+- prob_pasi75_pbo_adj
+- prob_pasi90_pbo_adj
+role: Study-arm PASI75 (or PASI90) responder fraction MINUS the placebo-arm fraction
+  of the same trial, on a 0-1 scale, at a single landmark read-out. In the founding
+  models it is a sigmoid Emax trend line of a dose-based or a target-engagement-based
+  MBMA.
+example_models:
+- Ayyar_2022_secukinumab_mbma.R
+- Ayyar_2022_ixekizumab_mbma.R
+- Ayyar_2022_secukinumab_mpbpk.R
+- Ayyar_2022_ixekizumab_mpbpk.R
+notes: 'Not a probability: it is a DIFFERENCE of two arm proportions, so it can be
+  slightly negative where the source''s trend line extrapolates (near zero dose, or
+  beyond the plotted exposure range), and it is not comparable with the absolute `prob_pasi75`
+  / `prob_pasi90` outputs without adding a placebo rate. The `_pbo_adj` suffix keeps
+  it from being read as one. Follows the `prob_<endpoint>` shape.'
+gloss: canonical placebo-adjusted PASI75 / PASI90 responder-fraction outputs
+section: Survival / dropout cumulative-hazard compartments

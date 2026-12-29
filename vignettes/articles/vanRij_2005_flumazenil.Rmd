@@ -1,0 +1,330 @@
+---
+title: "11C-flumazenil (van Rij 2005)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{11C-flumazenil (van Rij 2005)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanRij_2005_flumazenil"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vanRij_2005_flumazenil"))$description`
+* Article: [Br J Clin Pharmacol 2005;60:477-485](https://doi.org/10.1111/j.1365-2125.2005.02487.x)
+  (open access at [PMC1884950](https://pmc.ncbi.nlm.nih.gov/articles/PMC1884950/))
+
+11C-flumazenil is the positron-emitting form of the benzodiazepine-receptor
+antagonist flumazenil, given in tracer amounts (about 370 MBq, 1-4 ug) for PET
+quantification of central benzodiazepine receptors. Quantification needs the
+arterial plasma input curve of the parent compound, which van Rij et al.
+characterised with a population model so that the curve could be predicted
+from a small number of samples.
+
+All concentrations in the paper, and therefore in this model, are parent
+11C-flumazenil in arterial plasma **decay-corrected to the time of injection**
+(MBq/L). The model therefore describes the pharmacokinetics of the molecule;
+physical decay of 11C (half-life 20 min) is not in the model. To obtain the
+activity actually present at time `t`, multiply `Cc` by
+`exp(-log(2) * t / 20.4)`.
+
+# Population
+
+Data were collected retrospectively from successive 11C-flumazenil PET studies
+at VU University Medical Center, Amsterdam, between 1999 and 2003 (van Rij 2005
+Methods; Table 1). The analysis included 51 patients: 34 with epilepsy and 17
+with depression, 26 male and 25 female, aged 11-54 years (mean 32.8, median 36),
+weighing 38-105 kg (mean 69.7, median 75) and 150-197 cm tall (mean 171.7).
+None had taken a benzodiazepine for at least one week before the scan. Each
+received about 370 MBq 11C-flumazenil as an intravenous bolus, and seven
+arterial samples were drawn at 2.5, 5, 10, 20, 30, 40 and 60 min, giving 330
+plasma concentrations measured by HPLC with radiometric detection. The model was
+fitted with NONMEM V (FOCE with interaction).
+
+The same information is available programmatically via
+`readModelDb("vanRij_2005_flumazenil")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/vanRij_2005_flumazenil.R`. All values are
+from the final model fitted to the original data set (Table 2, middle column).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two compartments, IV bolus, first-order elimination from central (ADVAN3 TRANS4) | n/a | Methods, Basic pharmacokinetic model |
+| IIV: `P_i = P * exp(eta_i)` on CL, V1, V2, Q | n/a | Methods, equation for CL_i |
+| Residual: `C = Chat * (1 + eps)` | n/a | Methods, residual-error equation |
+| `CL = theta1 * theta2^PROT` | n/a | Methods, Covariate model building, Model 2 |
+| `V1 = theta1 * (1 + theta2 * (WGT - 70))` | n/a | Methods, Covariate model building, Model 3 |
+| `lcl` | log(1.53 L/min) | Table 2, CL 1530 mL/min |
+| `lvc` | log(24.8 L) | Table 2, V1 24.8 x 1000 mL |
+| `lvp` | log(27.3 L) | Table 2, V2 27.3 x 1000 mL |
+| `lq` | log(2.51 L/min) | Table 2, Q 2510 mL/min |
+| `e_dis_epilepsy_cl` | 0.80 | Table 2, 'CL, type of disease' (footnote: effect of epilepsy on CL) |
+| `e_wt_vc` | 0.0055 per kg | Table 2, 'V1, weight (%)' 0.55 (footnote: effect per kg, scaled to 70 kg) |
+| `etalcl` | log(1 + 0.252^2) | Table 2, CV CL 25.2% |
+| `etalvc` | log(1 + 0.217^2) | Table 2, CV V1 21.7% |
+| `etalvp` | log(1 + 0.316^2) | Table 2, CV V2 31.6% |
+| `etalq` | log(1 + 0.209^2) | Table 2, CV Q 20.9% |
+| `propSd` | 0.0816 | Table 2, proportional error 8.16% |
+
+# Typical-value checks
+
+The paper reports half-lives of 3 min for the first and 28 min for the second
+phase (Results). These follow in closed form from the typical parameters; the
+reference patient below has depression (the CL reference) and weighs 70 kg (the
+V1 reference), so both covariate terms are 1.
+
+```{r closed-form}
+mod <- readModelDb("vanRij_2005_flumazenil")
+mod_typ <- rxode2::zeroRe(rxode2::rxode2(mod))
+
+cl <- 1.53
+vc <- 24.8
+vp <- 27.3
+q <- 2.51
+k10 <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+s <- k10 + k12 + k21
+lambda1 <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+lambda2 <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+half_lives <- log(2) / c(alpha = lambda1, beta = lambda2)
+round(half_lives, 2)
+
+# Paper: 3 min and 28 min, printed to the nearest minute.
+stopifnot(
+  abs(half_lives[["alpha"]] - 3) < 0.5,
+  abs(half_lives[["beta"]] - 28) < 0.5
+)
+```
+
+The solved typical profile must reproduce the biexponential closed form, and
+its area must equal Dose / CL (the paper's Eq. 7). Both sides use the same
+parameters, so the comparison is a numerical-accuracy check and is held to a
+tight bound with tight solver tolerances.
+
+```{r typical-solve}
+dose <- 370
+t_grid <- c(0, 2.5, 5, 10, 20, 30, 40, 60, seq(90, 600, by = 30))
+ev_typ <- dplyr::bind_rows(
+  data.frame(time = 0, evid = 1L, amt = dose),
+  data.frame(time = t_grid, evid = 0L, amt = 0)
+) |>
+  dplyr::mutate(id = 1L, cmt = "central", WT = 70, DIS_EPILEPSY = 0L)
+
+sim_typ <- as.data.frame(rxode2::rxSolve(
+  mod_typ, ev_typ,
+  rtol = 1e-10, atol = 1e-12
+))
+
+# Biexponential closed form for an IV bolus into the central compartment
+A <- dose / vc * (lambda1 - k21) / (lambda1 - lambda2)
+B <- dose / vc * (k21 - lambda2) / (lambda1 - lambda2)
+closed <- A * exp(-lambda1 * sim_typ$time) + B * exp(-lambda2 * sim_typ$time)
+rel_err <- max(abs(sim_typ$Cc / closed - 1))
+rel_err
+stopifnot(rel_err < 1e-6)
+
+# AUC(0-inf) = A / lambda1 + B / lambda2 = Dose / CL
+auc_closed <- A / lambda1 + B / lambda2
+c(auc_closed = auc_closed, dose_over_cl = dose / cl)
+stopifnot(abs(auc_closed / (dose / cl) - 1) < 1e-10)
+```
+
+# Virtual cohort
+
+Observed data are not public. The virtual cohort keeps the paper's 2:1 ratio of
+epilepsy to depression patients (34/17, Table 1) at 136 and 68 subjects, under
+the 200-per-arm cap. Body weight is drawn from a normal distribution with the
+paper's mean (69.7 kg) and a standard deviation of 15 kg, truncated to the
+observed range 38-105 kg; the paper gives only the mean, median and range.
+
+```{r cohort}
+set.seed(2005)
+rxode2::rxSetSeed(2005)
+
+sample_times <- c(2.5, 5, 10, 20, 30, 40, 60)
+
+make_cohort <- function(n, dis_epilepsy, id_offset = 0L) {
+  wt <- rnorm(n * 3, mean = 69.7, sd = 15)
+  wt <- wt[wt >= 38 & wt <= 105][seq_len(n)]
+  subj <- data.frame(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    DIS_EPILEPSY = dis_epilepsy,
+    disease = if (dis_epilepsy == 1L) "Epilepsy" else "Depression"
+  )
+  dosing <- dplyr::mutate(subj, time = 0, evid = 1L, amt = dose)
+  obs <- tidyr::crossing(subj, time = c(0, sample_times)) |>
+    dplyr::mutate(evid = 0L, amt = 0)
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::mutate(cmt = "central") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(136, dis_epilepsy = 1L, id_offset = 0L),
+  make_cohort(68, dis_epilepsy = 0L, id_offset = 136L)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+events |>
+  dplyr::distinct(id, disease, WT) |>
+  dplyr::group_by(disease) |>
+  dplyr::summarise(n = dplyr::n(), mean_WT = mean(WT), min_WT = min(WT), max_WT = max(WT))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = c("disease", "WT")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Concentration-time profiles (Figure 2)
+
+Figure 2 of the paper plots the log concentration of every patient over the
+60-min scan; the observed concentrations span roughly 0.5-15 MBq/L
+(Figures 2, 3 and 6).
+
+```{r figure-2, fig.cap = "Simulated 11C-flumazenil plasma concentrations (decay-corrected) for the virtual cohort; compare Figure 2 of van Rij 2005. Lines are individual predictions; the band is the 5th-95th percentile of the observations with residual error."}
+vpc <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time, disease) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = median(sim),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot() +
+  geom_line(
+    data = dplyr::filter(sim, time > 0),
+    aes(time, Cc, group = id), alpha = 0.1
+  ) +
+  geom_ribbon(data = vpc, aes(time, ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line(data = vpc, aes(time, p50), colour = "steelblue", linewidth = 1) +
+  facet_wrap(~disease) +
+  scale_y_log10() +
+  labs(x = "Time (min)", y = "11C-flumazenil (MBq/L, decay-corrected)")
+```
+
+```{r figure-2-check}
+med_by_time <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(median_Cc = median(Cc))
+med_by_time
+# Figures 2, 3 and 6: the early samples sit near the top of the 0-15 MBq/L
+# axis and the 60-min samples around 1 MBq/L. A wrong volume or a dose-unit
+# slip moves these medians several-fold.
+stopifnot(
+  dplyr::between(med_by_time$median_Cc[med_by_time$time == 2.5], 5, 15),
+  dplyr::between(med_by_time$median_Cc[med_by_time$time == 60], 0.4, 2.5)
+)
+```
+
+# PKNCA validation
+
+The paper's reference AUC was computed by noncompartmental analysis
+(WinNonlin, log-trapezoidal rule, extrapolated to infinity) from the seven
+samples of each patient: 296 MBq.min/L (95% CI 102-490) across the cross-validation
+set (Results). The same seven-sample design is applied to the simulated
+individual predictions, with PKNCA's intravascular back-extrapolation of the
+time-zero concentration.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, disease)
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, disease)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | disease + id, concu = "MBq/L", timeu = "min")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | disease + id, route = "intravascular", doseu = "MBq")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+The paper pools both disease groups in its AUC, so the comparison below pools
+them too, in the paper's 2:1 ratio.
+
+```{r nca-comparison}
+nca_pooled <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(PPTESTCD, PPORRES)
+reference <- data.frame(aucinf.obs = 296)
+tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_pooled, reference,
+  units = c(aucinf.obs = "MBq*min/L")
+)
+knitr::kable(tbl, caption = "Simulated median vs published NCA AUC (van Rij 2005 Results, cross-validation).")
+```
+
+```{r nca-check}
+auc_by_group <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(disease) |>
+  dplyr::summarise(median_auc = median(PPORRES))
+auc_by_group
+pooled_median <- median(nca_pooled$PPORRES)
+# Medians, not extremes: the published value has a 95% CI of 102-490, and the
+# per-group medians follow Dose / CL (370 / 1.224 = 302 for epilepsy,
+# 370 / 1.53 = 242 for depression).
+stopifnot(
+  abs(pooled_median / 296 - 1) < 0.15,
+  abs(auc_by_group$median_auc[auc_by_group$disease == "Epilepsy"] / (dose / (1.53 * 0.80)) - 1) < 0.10,
+  abs(auc_by_group$median_auc[auc_by_group$disease == "Depression"] / (dose / 1.53) - 1) < 0.10
+)
+```
+
+# Assumptions and deviations
+
+* **IIV conversion.** Table 2 reports interindividual variability as CV% under
+  the heading "(omega)". The variances are encoded as
+  `omega^2 = log(1 + CV^2)`, the exact relation for a log-normal parameter.
+  Reading the CV as `100 * omega` instead would give variances 0.0635, 0.0471,
+  0.0999 and 0.0437 rather than 0.0616, 0.0460, 0.0952 and 0.0428; the
+  difference is 5% or less.
+* **Diagonal OMEGA.** The paper states that "a full variance-covariance matrix
+  was estimated" but reports no covariances, so the four etas are uncorrelated.
+* **Bootstrap IIV not used.** The bootstrap medians for the IIV of V2 (85.7%)
+  and Q (73.3%) differ greatly from the original-data estimates (31.6% and
+  20.9%), which the paper notes. The model uses the original-data estimates.
+* **Text inconsistency.** The Discussion quotes a total plasma clearance of
+  1580 mL/min; Table 2 and the Results give 1530 mL/min, which the model uses.
+* **Disease covariate.** The paper's `PROT` (1 = epilepsy, 0 = depression) is
+  carried as `DIS_EPILEPSY`; its reference level in this model is the
+  depression cohort. Typical CL in epilepsy is 1.53 * 0.80 = 1.224 L/min.
+* **Body weight.** The weight effect on V1 is linear, `1 + 0.0055 * (WT - 70)`,
+  exactly as printed (Model 3); it is not an allometric power. The virtual
+  cohort's weight distribution (normal, SD 15 kg, truncated to 38-105 kg) is
+  assumed, since only the mean, median and range are reported.
+* **Screened, not retained.** Sex and age were screened (Models 1 and 4) and
+  not retained; they are documented in `covariatesDataExcluded`. A weight
+  effect on V2 was dropped at backward elimination.
+* **Decay correction.** Concentrations are decay-corrected to the time of
+  injection; physical decay of 11C is not modelled (see Model and source).
+* **Optimal sampling not reproduced.** The paper's Table 3 evaluates
+  limited-sampling schemes by Bayesian (POSTHOC) estimation of individual CL on
+  1000 simulated data sets per scheme. That is a design study built on the
+  model rather than part of it, and it is not reproduced here.
+* **Errata.** No erratum or correction for this article was found (search of
+  the PMC record and the web, December 2026).

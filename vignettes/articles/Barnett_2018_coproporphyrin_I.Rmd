@@ -36,7 +36,7 @@ The same context is available programmatically via `readModelDb("Barnett_2018_co
 |----------------------|---------------|-------------------------------------------------------|
 | `lksyn`              | log(12.7)     | Barnett 2018 Table 1, CPI row 'k syn (nM/h)' = 12.7 (SE 6%) -- but see Errata below on the 'nM/h' label |
 | `lclb`               | log(12.3)     | Barnett 2018 Table 1, CPI row 'CL b,CPI (L/h)' = 12.3 |
-| `lclr`               | log(1.64)     | Barnett 2018 Table 1, CPI row 'CL R,CPI (L/h)' = 1.64 |
+| `lcl_renal`               | log(1.64)     | Barnett 2018 Table 1, CPI row 'CL R,CPI (L/h)' = 1.64 |
 | `lvc` (baseline)     | log(6.59)     | Barnett 2018 Table 1, CPI row 'V CPI (L)' = 6.59      |
 | `e_rif_vc`           | -0.4841       | Barnett 2018 Table 1, CPI row 'V CPI (L) (RIF)' = 3.4; derived as 3.4 / 6.59 - 1 |
 | `lki`                | log(1.15)     | Barnett 2018 Table 1, CPI row 'Ki CPI (uM) c' = 1.15 (footnote c: unbound Ki = 0.13 uM after RIF fu = 0.11) |

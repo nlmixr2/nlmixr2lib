@@ -1,0 +1,22 @@
+names:
+- lncacvolcfb
+role: 'Change from baseline in the natural logarithm of the coronary artery calcium
+  (CAC) volume score measured by non-contrast multi-detector computed tomography,
+  used as the modelled endpoint of vascular-calcification progression models. A unitless
+  log fold-change: `100 * (exp(lncacvolcfb) - 1)` is the percent change in CAC volume,
+  and a positive value is calcification progression.'
+source_aliases:
+- alias: lncacvolcfb
+  note: '`change from baseline of log CAC volume`, `CFB CAC volume` (on the log scale),
+    `% CFB CAC volume` (the back-transformed form) -- translate to `lncacvolcfb` on
+    the natural-log scale.'
+  from: header
+example_models: Perello_2024_hexasodiumFytate_cac.R
+notes: Named under the library-wide `<state>cfb` change-from-baseline convention (maintainers'
+  ruling of 2026-09-11, PMC11997835; see `bcvacfb`), with the `ln` prefix of `lnalt`
+  marking the natural-log scale. No absolute CAC-volume state is registered; a model
+  of the absolute score should register `cacvol`, and one of the Agatston score a
+  separate name, since volume (mm^3) and Agatston (density-weighted, unitless) scores
+  are not interchangeable.
+gloss: canonical change-from-baseline natural-log coronary artery calcium volume score
+section: Paper-specific PD-endpoint output states

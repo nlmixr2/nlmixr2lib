@@ -60,12 +60,12 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
       notes = "Time-fixed. Baseline SV = LVEDV_BL - LVESV_BL; also anchors the LVESV feedback on LVEDV dissipation. Typical rat value 0.085 mL ('LVESV0 = 0.085' in the deposited Mlxtran code).",
       source_name = "LVESVbase"
     ),
-    MAP_BL = list(
+    MEAN_ARTERIAL_PRESSURE_BL = list(
       description = "Baseline (pre-dose) mean arterial pressure",
       units = "mmHg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Baseline TPR = MAP_BL / (HR0 * SV_BL), and the MAP feedback constant scales as (MAP_BL / 106.596)^-1.98. 106.596 mmHg is the typical rat MAP implied by Table S5 (0.3 mL * 423 beats/min * 0.84 mmHg*min/mL).",
+      notes = "Time-fixed. Baseline TPR = MEAN_ARTERIAL_PRESSURE_BL / (HR0 * SV_BL), and the MAP feedback constant scales as (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^-1.98. 106.596 mmHg is the typical rat MAP implied by Table S5 (0.3 mL * 423 beats/min * 0.84 mmHg*min/mL).",
       source_name = "MAPbase"
     ),
     STRAIN_SD = list(
@@ -153,7 +153,7 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
     lkout_edv <- fixed(log(0.126)); label("Dissipation rate constant of LVEDV, kout_LVEDV (1/h)") # Mlxtran 'KoutLVEDV = 0.126'; Table 1 rat 0.126
     lkout_sv <- fixed(log(0.126)); label("Dissipation rate constant of SV, kout_SV (1/h)") # Table S5 k_out_SV = 0.126 (Source (1), no RSE); Table 1 rat 0.126
     lfb0 <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Mlxtran 'FB_MAP = 0.0029*...'; Table 1 FB_MAP_0 = 2.9e-3
-    e_bslmap_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Eq. 8 and Methods 'a fixed exponent of -1.98' (Snelder 2014)
+    e_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Eq. 8 and Methods 'a fixed exponent of -1.98' (Snelder 2014)
 
     # Estimated QSP / PD parameters (Table S5)
     lfb_lvesv <- log(1.43); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV (1/mL)") # Table S5 FB_LVESV = 1.43 (RSE 12.4%)
@@ -197,14 +197,14 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
     # TPRbase = MAPbase/(HR0*SVbase)); 106.596 mmHg is the reference MAP
     # of Eq. 8 as coded.
     sv_bl <- LVEDV_BL - LVESV_BL
-    tpr_bl <- MAP_BL / (hr0 * sv_bl)
-    fb_map <- exp(lfb0) * (MAP_BL / 106.596)^e_bslmap_fb
+    tpr_bl <- MEAN_ARTERIAL_PRESSURE_BL / (hr0 * sv_bl)
+    fb_map <- exp(lfb0) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^e_mean_arterial_pressure_bl_fb
 
     # Zero-order production rates from the pre-dose steady state
-    kin_sv <- kout_sv * sv_bl / (1 - fb_map * MAP_BL)
-    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MAP_BL)
-    kin_hr <- kout_hr * hr0 / (1 - fb_map * MAP_BL)
-    kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MAP_BL)
+    kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_hr <- kout_hr * hr0 / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
 
     # Doxorubicin PK (per-animal amounts in ug, volumes in mL)
     d/dt(depot) <- -ka * depot

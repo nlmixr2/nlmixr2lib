@@ -1,0 +1,24 @@
+names:
+- KSQ_LUNG_BL
+type: continuous
+scope: specific
+units: (score)
+description: 'Subject''s King''s Sarcoidosis Questionnaire-Lung (KSQ-Lung) module
+  score at baseline (the last assessment on or before the first dose), carried into
+  a model as a time-fixed per-subject covariate. KSQ-Lung is the sarcoidosis-specific
+  patient-reported outcome for pulmonary symptoms (cough, dyspnoea, chest pain), scored
+  0-100 with HIGHER scores indicating BETTER health status; a 4-point increase is
+  the validated minimal clinically important difference. Units: points, 0-100.'
+example_models: Walker_2023_efzofitimod_ksqlung_mcid.R
+notes: 'Reference: enters uncentred as a linear term on a logit in the founding example.
+  Baseline means observed: 50.9 (SD 13) on efzofitimod and 42.4 (SD 10.6) on placebo
+  (Walker 2023 Table 4). Member of the `_BL` per-subject-baseline instrument-readout
+  family (`CRT_BL`, `DSST_BL`, `IPSS_BL`): an observed pre-treatment readout of the
+  instrument the model predicts, used as a data column rather than an estimated baseline.
+  The matching output is the absolute score `ksqlung`. The negative coefficient in
+  the founding example reflects ceiling effects: a patient who starts higher has less
+  room to gain 4 points. The other KSQ modules (General Health Status, Skin, Eyes,
+  Medication) are different instruments and would need their own canonicals; do not
+  overload this name with them.'
+gloss: canonical for per-subject baseline King's Sarcoidosis Questionnaire-Lung score
+section: Molecule-level physicochemical / developability attributes

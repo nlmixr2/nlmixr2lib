@@ -1,0 +1,45 @@
+names:
+- CONMED_CHEMO
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving an anti-PD-(L)1 monoclonal antibody in combination
+  with platinum-based chemotherapy (gemcitabine + cisplatin, pemetrexed + cisplatin,
+  paclitaxel + carboplatin, or platinum-doublet); 0 = otherwise. Encodes chemotherapy
+  coadministration as a study-design covariate on the antibody's CL.
+reference_category: 0 (no chemotherapy coadministration -- monotherapy or, where applicable,
+  a non-chemotherapy combination such as anti-PD-1 + anti-CTLA-4).
+source_aliases:
+- alias: CHEMO
+  note: '`CHEMO` -- used in `Zhang_2019_nivolumab.R`.'
+  from: bullet
+- alias: MONOTR
+  note: '`MONOTR` -- used in `Kuchimanchi_2024_dostarlimab.R` (the paper''s structural-equation
+    indicator for monotherapy; the canonical column carries the inverse value, i.e.
+    `CONMED_CHEMO = 1 - MONOTR`, so the canonical column is 1 when the patient is
+    on combo-chemotherapy).'
+  from: bullet
+- alias: comb
+  note: '`comb` (three-level combination-therapy column; levels 1 and 2 both carry
+    a chemotherapy backbone in Abegesah 2025) -- decompose into `CONMED_CHEMO = as.integer(comb
+    >= 1)`.'
+  from: bullet
+example_models:
+- Zhang_2019_nivolumab.R
+- Kuchimanchi_2024_dostarlimab.R
+- Abegesah_2025_durvalumab.R
+- Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+- Xiang_2021_bemarituzumab.R
+- Shulgin_2020_ici_trae34_covariate_mbma.R
+- Zhang_2022_ici_irae_mbma.R
+- Zhang_2022_ici_irae_grade3_mbma.R
+notes: Promoted from specific to general scope on 2026-04-27 after the Kuchimanchi
+  2024 dostarlimab + carboplatin/paclitaxel analysis ratified the same pooling convention
+  (any chemotherapy backbone collapsed into a single binary indicator). The two papers
+  use different functional forms for the effect on CL -- Zhang 2019 uses `exp(theta
+  * CONMED_CHEMO)` (exponential) and Kuchimanchi 2024 uses `(1 + theta * CONMED_CHEMO)`
+  (multiplicative); these are different parameterisations of the same underlying study-design
+  indicator and the canonical column meaning is unchanged. Document the per-model
+  functional form in `covariateData[[CONMED_CHEMO]]$notes`.
+gloss: canonical for anti-PD-(L)1 mAb + chemotherapy combination indicator
+section: Concomitant / prior medication

@@ -1,0 +1,33 @@
+names:
+- INJ_SPLIT
+type: binary
+scope: general
+units: (binary)
+description: '1 = the dose was administered as TWO split injections (the volume divided
+  between two injection sites given at the same visit), 0 = the dose was given as
+  a single injection (the reference). Per-dose-record covariate describing how an
+  injected dose was divided, not where it went: supply it on each dose record and
+  carry it forward, since absorption from the resulting depot keeps the value the
+  dose was given with.'
+reference_category: 0 (single, unsplit injection).
+source_aliases:
+- alias: split
+  note: '`split` / `Split` -- Han 2022 Table 3 row ''Split on KALA'' and Results 3.2
+    equation ''(1 + 47.8% if split)'', where "''split'' indicates that the LA IM injection
+    was given as two split injections".'
+  from: bullet
+example_models:
+- Han_2022_cabotegravir.R
+- Han_2024_cabotegravir.R
+notes: 'Shared by the Han 2022 (oral + gluteal) and Han 2024 (thigh) cabotegravir
+  models, the latter carrying the Han 2022 gluteal absorption model forward; one definition
+  serves both. Belongs with the administration-technique covariates `NEEDLE_LEN_IN`,
+  `INJSITE_ARM` / `INJSITE_THIGH` / `INJSITE_BUTTOCK` and `DEVICE_AI`, but is distinct
+  from all of them: it records how the volume was divided, not the site, needle or
+  device. Distinct from `FORM_TRI_SPLIT50`, which is a broken TABLET (a dose-form
+  integrity flag in the drug-specific `FORM_<drug>_<formulation>` family) rather than
+  a divided injection. General scope because dividing a large-volume depot injection
+  between two sites is a routine practice for long-acting injectables of any drug.
+  Ratified by the maintainers 2026-10-15.'
+gloss: canonical for split-injection administration indicator
+section: Formulation / assay / study

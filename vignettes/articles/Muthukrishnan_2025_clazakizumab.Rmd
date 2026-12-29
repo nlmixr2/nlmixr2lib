@@ -195,10 +195,22 @@ typ_events <- events |>
 mod_typ <- rxode2::zeroRe(mod)
 sim_typ <- rxode2::rxSolve(mod_typ, events = typ_events,
                            keep = c("treatment", "WT", "IL6", "CRP"))
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_typ$Cc)),
+  all(is.finite(sim_typ$hsCRP))
+)
 
 # Stochastic full-cohort simulation for NCA + summary statistics.
 sim <- rxode2::rxSolve(mod, events = events,
                        keep = c("treatment", "WT", "IL6", "CRP"))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$hsCRP))
+)
 ```
 
 # Replicate published figures
@@ -216,7 +228,6 @@ features to reproduce.
 ```{r figure-1-typical}
 sim_typ |>
   as.data.frame() |>
-  dplyr::filter(!is.na(Cc)) |>
   ggplot(aes(time / 7, Cc, colour = treatment)) +
   geom_line(linewidth = 0.7) +
   scale_y_log10() +
@@ -231,14 +242,14 @@ sim_typ |>
 ```{r figure-1-vpc}
 sim |>
   as.data.frame() |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::group_by(treatment, time) |>
   dplyr::summarise(
-    q05 = quantile(Cc, 0.05, na.rm = TRUE),
-    q50 = quantile(Cc, 0.50, na.rm = TRUE),
-    q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    q05 = quantile(Cc, 0.05),
+    q50 = quantile(Cc, 0.50),
+    q95 = quantile(Cc, 0.95),
     .groups = "drop"
   ) |>
+  # Positive medians only, for the log scale.
   dplyr::filter(q50 > 0) |>
   ggplot(aes(time / 7, q50, colour = treatment, fill = treatment)) +
   geom_ribbon(aes(ymin = pmax(q05, 0.1), ymax = q95), alpha = 0.15, colour = NA) +
@@ -262,7 +273,6 @@ below reproduce that qualitative pattern.
 ```{r figure-2-typical}
 sim_typ |>
   as.data.frame() |>
-  dplyr::filter(!is.na(hsCRP)) |>
   ggplot(aes(time / 7, hsCRP, colour = treatment)) +
   geom_line(linewidth = 0.7) +
   scale_y_log10() +
@@ -277,12 +287,13 @@ sim_typ |>
 ```{r figure-2-vpc}
 sim |>
   as.data.frame() |>
-  dplyr::filter(!is.na(hsCRP), hsCRP > 0) |>
+  # Positive values only, for the log scale.
+  dplyr::filter(hsCRP > 0) |>
   dplyr::group_by(treatment, time) |>
   dplyr::summarise(
-    q05 = quantile(hsCRP, 0.05, na.rm = TRUE),
-    q50 = quantile(hsCRP, 0.50, na.rm = TRUE),
-    q95 = quantile(hsCRP, 0.95, na.rm = TRUE),
+    q05 = quantile(hsCRP, 0.05),
+    q50 = quantile(hsCRP, 0.50),
+    q95 = quantile(hsCRP, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time / 7, q50, colour = treatment, fill = treatment)) +
@@ -312,7 +323,6 @@ The comparable outcomes from this vignette's 450-subject cohort:
 ```{r wk12-outcomes}
 wk12 <- sim |>
   as.data.frame() |>
-  dplyr::filter(!is.na(hsCRP)) |>
   dplyr::mutate(day = time) |>
   # nearest observation to Week 12 (day 84)
   dplyr::group_by(id, treatment) |>
@@ -324,7 +334,7 @@ wk12 <- sim |>
 
 baseline <- sim |>
   as.data.frame() |>
-  dplyr::filter(!is.na(hsCRP), time == 0) |>
+  dplyr::filter(time == 0) |>
   dplyr::group_by(id, treatment) |>
   dplyr::summarise(hsCRP_baseline = dplyr::first(hsCRP), .groups = "drop")
 
@@ -332,8 +342,8 @@ wk12_out <- dplyr::inner_join(wk12, baseline, by = c("id", "treatment")) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
     n              = dplyr::n(),
-    pct_ge80drop   = 100 * mean((hsCRP_baseline - hsCRP_wk12) / hsCRP_baseline >= 0.80, na.rm = TRUE),
-    pct_lt2mg      = 100 * mean(hsCRP_wk12 < 2, na.rm = TRUE),
+    pct_ge80drop   = 100 * mean((hsCRP_baseline - hsCRP_wk12) / hsCRP_baseline >= 0.80),
+    pct_lt2mg      = 100 * mean(hsCRP_wk12 < 2),
     .groups = "drop"
   )
 
@@ -361,7 +371,7 @@ simulated clazakizumab profiles restricted to the first dose interval
 ```{r pknca-single}
 sim_nca_single <- sim |>
   as.data.frame() |>
-  dplyr::filter(!is.na(Cc), time <= 28) |>
+  dplyr::filter(time <= 28) |>
   dplyr::distinct(id, time, .keep_all = TRUE) |>
   dplyr::select(id, time, Cc, treatment)
 
@@ -400,7 +410,7 @@ nca_single <- PKNCA::pk.nca(
 # only as the anchoring dose for AUCtau at steady state.
 sim_nca_ss <- sim |>
   as.data.frame() |>
-  dplyr::filter(!is.na(Cc), time >= 140, time <= 168) |>
+  dplyr::filter(time >= 140, time <= 168) |>
   dplyr::mutate(time_ss = time - 140) |>
   dplyr::distinct(id, time_ss, .keep_all = TRUE) |>
   dplyr::select(id, time_ss, Cc, treatment) |>

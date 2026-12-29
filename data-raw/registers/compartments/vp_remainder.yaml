@@ -1,0 +1,12 @@
+names:
+- vp_remainder
+role: Vascular concentration in the lumped remainder compartment.
+source_aliases:
+- alias: vp_re
+  note: '`vp_re` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK remainder vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

@@ -104,7 +104,7 @@ Molto_2016_atazanavir_ritonavir <- function() {
     label("Atazanavir absorption rate constant ka (1/h)")             # Table 2 final ka_ATV = 2.05 1/h (RSE 19.5%)
     lmtt <- log(0.80)
     label("Atazanavir mean transit time MTT (h)")                      # Table 2 final MTT_ATV = 0.80 h (RSE 6.2%)
-    lnn  <- fixed(log(7))
+    lntr  <- fixed(log(7))
     label("Atazanavir number of transit compartments N; integer 7 (unitless)") # Table 2 N_transit_ATV = 7; no RSE reported because N was held at an integer selected by model search
     lcl  <- log(11.7)
     label("Atazanavir baseline apparent clearance in the absence of ritonavir, CL/F_ATV (L/h)") # Table 2 final CL/F_ATV = 11.7 L/h (RSE 6.8%); represents the unboosted typical value (interaction factor evaluates to 1 at C_RTV = 0)
@@ -119,7 +119,7 @@ Molto_2016_atazanavir_ritonavir <- function() {
     label("Ritonavir absorption rate constant ka (1/h)")                # Table 2 final ka_RTV = 1.21 1/h (RSE 24.7%)
     lmtt_rtv <- log(0.522)
     label("Ritonavir mean transit time MTT (h)")                        # Table 2 final MTT_RTV = 0.522 h (RSE 3.8%)
-    lnn_rtv  <- fixed(log(11))
+    lntr_rtv  <- fixed(log(11))
     label("Ritonavir number of transit compartments N; integer 11 (unitless)") # Table 2 N_transit_RTV = 11; no RSE reported because N was held at an integer selected by model search
     lcl_rtv  <- log(9.68)
     label("Ritonavir apparent clearance, CL/F_RTV (L/h)")               # Table 2 final CL/F_RTV = 9.68 L/h (RSE 3.0%)
@@ -184,7 +184,7 @@ Molto_2016_atazanavir_ritonavir <- function() {
     # ---------------------------------------------------------------
     ka_rtv  <- exp(lka_rtv + etalka_rtv)
     mtt_rtv <- exp(lmtt_rtv)
-    nn_rtv  <- exp(lnn_rtv)
+    ntr_rtv  <- exp(lntr_rtv)
     cl_rtv  <- exp(lcl_rtv + etalcl_rtv)
     vc_rtv  <- exp(lvc_rtv + etalvc_rtv)
 
@@ -200,7 +200,7 @@ Molto_2016_atazanavir_ritonavir <- function() {
 
     ka      <- exp(lka  + etalka)
     mtt     <- exp(lmtt)
-    nn      <- exp(lnn)
+    ntr      <- exp(lntr)
     cl      <- exp(lcl  + etalcl) * exp(-e_crtv_cl * crtv)
     vc      <- exp(lvc  + etalvc)
 
@@ -214,10 +214,10 @@ Molto_2016_atazanavir_ritonavir <- function() {
     #    share a one-compartment-with-first-order-absorption
     #    disposition (depot -> central -> linear elimination).
     # ---------------------------------------------------------------
-    d/dt(depot)           <-  transit(nn,     mtt,     1) - ka     * depot
+    d/dt(depot)           <-  transit(ntr,     mtt,     1) - ka     * depot
     d/dt(central)         <-  ka     * depot     - cl     / vc     * central
 
-    d/dt(depot_rtv)       <-  transit(nn_rtv, mtt_rtv, 1) - ka_rtv * depot_rtv
+    d/dt(depot_rtv)       <-  transit(ntr_rtv, mtt_rtv, 1) - ka_rtv * depot_rtv
     d/dt(central_rtv)     <-  ka_rtv * depot_rtv - cl_rtv / vc_rtv * central_rtv
 
     # Suppress the bolus contribution; transit() provides the input.

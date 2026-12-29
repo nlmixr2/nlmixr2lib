@@ -1,0 +1,31 @@
+names:
+- SURG_CARD_CONTINF
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is in intensive care after cardiac surgery AND is receiving
+  the drug as a continuous intravenous infusion (typically a loading bolus followed
+  by a maintenance infusion lasting hours); 0 = everyone else, including cardiac-surgery
+  patients given only a single bolus early after surgery and non-cardiac patients
+  given a continuous infusion for general sedation. Both halves of the conjunction
+  are required for a 1. Time-fixed per subject over one course of therapy.
+reference_category: 0 (non-cardiac patients, or cardiac-surgery patients given bolus
+  dosing).
+source_aliases:
+- alias: Finf
+  note: '`Finf` -- Potts 2009 Table 2a and footnote (''An additional factor for postoperative
+    cardiac children receiving infusion (Finf) is required to describe reduced clearance
+    in that group''); the name is the paper''s parameter, not a data column, and the
+    group it applies to is fixed by Table 4, which gives Finf = 1 for ''general sedation''
+    maintenance infusions and 0.73 only for ''postoperative cardiac infusion''.'
+  from: bullet
+example_models: Potts_2009_dexmedetomidine.R
+notes: Specific scope pending a second model with the same conjunction. Not `REGIMEN_CONTINF`
+  alone, which would also apply the factor to non-cardiac continuous infusions that
+  the founding paper explicitly excludes (Table 4), and not `SURG_CARD_VASOACTIVE`
+  (cardiac surgery with concomitant vasoactive agents) or `CPB_POST` (a time-varying
+  perioperative window). A future paper that retains a plain cardiac-surgery indicator
+  should register a sibling `SURG_CARD` rather than reuse this column.
+gloss: canonical for postoperative cardiac-surgery patient receiving a continuous
+  IV infusion of the drug
+section: Surgical history / disease state

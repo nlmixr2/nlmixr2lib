@@ -1,0 +1,37 @@
+names:
+- TRACER_TC99M_DTPA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record's administered exogenous glomerular-filtration tracer
+  is technetium-99m diethylenetriaminepentaacetate (99mTc-DTPA); 0 = chromium-51 ethylenediaminetetraacetate
+  (51Cr-EDTA). Per-record (per-occasion) binary covariate identifying which tracer
+  compound a plasma-concentration record and its PK parameters belong to, when a population
+  analysis fits two exogenous GFR tracers simultaneously in order to estimate the
+  systematic bias between their measured clearances.
+reference_category: 0 (51Cr-EDTA, the historical GFR reference tracer).
+source_aliases:
+- alias: MES
+  note: '`MES` ("GFR measurement") -- used in `Gracia_2025_cr51edta_tc99mdtpa.R` (Gracia
+    2025 Methods "Pharmacokinetic analysis" and Table 2 footnote: "MES = 0 or = 1,
+    respectively, for 51Cr-EDTA or 99mTc-DTPA data").'
+  from: bullet
+example_models: Gracia_2025_cr51edta_tc99mdtpa.R
+notes: 'Distinct from `CRCL`, which carries the measured GFR *value* regardless of
+  which tracer produced it (the `CRCL` entry already lists iohexol, inulin, 99mTc-DTPA
+  and 51Cr-EDTA as interchangeable measurement methods for that value); `TRACER_TC99M_DTPA`
+  carries the tracer *identity* for a record in a joint two-tracer fit. Distinct from
+  the `ASSAY_*` / `RIA_ASSAY` / `IMMUNOASSAY` bioanalytical-method family, which distinguishes
+  how a *single* fixed analyte was measured -- here the two tracers are different
+  administered molecules with their own disposition, and the covariate names which
+  compound the record belongs to. Also distinct from a `STUDY_*` cohort indicator:
+  in Gracia 2025 tracer and source study happen to be perfectly confounded (Cysped
+  NCT02822404 supplied all 51Cr-EDTA data, CysPedVal RnIPH 2020-101 all 99mTc-DTPA
+  data, and "No patient successively received both radioisotopic tracers"), but the
+  estimand is the tracer bias, and a future study administering both tracers to the
+  same patients would break the confounding with no way to recover the distinction
+  from a study label. Founds a `TRACER_<agent>` family; a future iohexol-vs-inulin
+  or 99mTc-DTPA-vs-iohexol comparison should register a sibling (e.g. `TRACER_IOHEXOL`)
+  with the same shape.'
+gloss: canonical for the 99mTc-DTPA-vs-51Cr-EDTA exogenous GFR-tracer identity indicator
+section: Formulation / assay / study

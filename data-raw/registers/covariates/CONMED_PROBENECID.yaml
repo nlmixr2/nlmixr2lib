@@ -1,0 +1,29 @@
+names:
+- CONMED_PROBENECID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject coadministered probenecid (organic-anion transport inhibitor;
+  multidrug resistance protein (MRP) family modulator with documented activity at
+  the blood-brain barrier, blood-CSF barrier, and renal tubular secretion sites),
+  0 = no concomitant probenecid. Time-varying per subject because probenecid exposure
+  can start and stop within the observation period.
+reference_category: 0 (no probenecid coadministration).
+example_models:
+- Xie_2000_m3g_rat.R
+- Landersdorfer_2009_gemifloxacin.R
+- Hamren_2008_tesaglitazar.R
+- Stocker_2012_oxypurinol.R
+- Ujihira_2025_glycochenodeoxycholicAcidSulfate.R
+- Yamamoto_2017b_methotrexate_rat.R
+- Wolie_2026_amoxicillin.R
+- Wilson_2024_phenoxymethylpenicillin.R
+notes: 'Scope: specific because the only source is a preclinical microdialysis rat
+  BBB-transport paper (Xie 2000) and the column meaning is intrinsically tied to the
+  day-2 probenecid co-infusion design rather than a general clinical-coadministration
+  indicator. Per-model `covariateData[[CONMED_PROBENECID]]$notes` must document the
+  dose / regimen of probenecid used (Xie 2000: 70 umol/kg IV loading dose plus 70
+  umol/kg/h constant infusion in male Sprague-Dawley rats), the parameter the indicator
+  modifies, and any per-subject vs per-record time-varying convention.'
+gloss: canonical for concomitant probenecid co-administration indicator
+section: Concomitant / prior medication

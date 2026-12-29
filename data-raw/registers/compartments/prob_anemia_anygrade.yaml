@@ -1,0 +1,14 @@
+names:
+- prob_anemia_anygrade
+role: Probability (0..1) that a patient develops anemia of ANY grade (CTCAE grade
+  >= 1) assessed from laboratory hemoglobin values, in a static landmark exposure-safety
+  logistic model.
+example_models: Yin_2021b_trastuzumabDeruxtecan_anemia.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (the
+  `_anygrade` suffix as in `prob_infection_anygrade`). The any-grade counterpart of
+  `prob_anemia`, which is the laboratory grade >= 3 endpoint; both are threshold crossings
+  on measured hemoglobin, so they are nested (grade >= 3 implies any grade), not competing.
+  Distinct from `prob_anemia_ae`, which counts the investigator-reported adverse-event
+  term, and from a modelled hemoglobin concentration state.
+gloss: canonical any-grade laboratory-anemia probability output
+section: MBMA placebo / drug arm output compartments

@@ -1,0 +1,34 @@
+names:
+- AUCMIC_FLOR
+type: continuous
+scope: specific
+units: h
+description: 'Florfenicol PK/PD index formed as the area under the concentration-time
+  curve over 24 h divided by the MIC of the test isolate (AUC24h/MIC), supplied to
+  an antibacterial sigmoid Emax PK/PD-index model as an ALREADY-FORMED RATIO. Member
+  of the `AUCMIC_<DRUG>` family (siblings `AUCMIC_TYLO`, `AUCMIC_TILM`, `AUCMIC_CEFQ`);
+  see the `AUCMIC_TYLO` entry for the family definition and the ratio-versus-split
+  rule. In the founding example the index comes from a static-concentration in vitro
+  time-kill assay, where it equals 24 h times the florfenicol concentration expressed
+  as a multiple of the isolate''s own MIC. Units: equivalently `h*ug/mL` divided by
+  `ug/mL`. Document per-model via `covariateData[[AUCMIC_FLOR]]$units` if a different
+  exposure or susceptibility unit is reported.'
+example_models:
+- Dorey_2017_florfenicol_Pmultocida_broth.R
+- Dorey_2017_florfenicol_Pmultocida_serum.R
+- Dorey_2017_florfenicol_Apleuropneumoniae_broth.R
+- Dorey_2017_florfenicol_Apleuropneumoniae_serum.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the control value `e0`.
+  Specific scope -- florfenicol-specific, and tied to a 24 h interval-AUC convention.
+  The ratio-carrying form was chosen because each Dorey 2017 parameter set pools six
+  isolates that were each exposed to multiples of their OWN MIC; the fitted EC50 and
+  breakpoints are means of per-isolate values normalised by different denominators,
+  and only the geometric-mean MIC of the six (0.30-0.42 ug/mL by organism and matrix)
+  is reported, so no single strain MIC can split the ratio into an absolute AUC and
+  a model `mic` parameter. To drive one of these models from a plasma exposure, form
+  the ratio from the plasma AUC0-24 and the MIC of the isolate of interest in the
+  matching growth matrix. Distinct from the `CONC_<DRUG>_<UNITS>` family, which carries
+  an instantaneous concentration time course into a mechanism-based kill-rate model.'
+gloss: canonical for the florfenicol AUC24h/MIC PK/PD index, carried as a ratio
+section: Drug exposure metrics

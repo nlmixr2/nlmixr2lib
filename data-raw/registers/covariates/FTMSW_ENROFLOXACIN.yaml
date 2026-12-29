@@ -1,0 +1,31 @@
+names:
+- FTMSW_ENROFLOXACIN
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of a 24 h dosing interval during which the unbound plasma
+  concentration of enrofloxacin (plus active metabolite ciprofloxacin in enrofloxacin
+  molar equivalents) lies inside the mutant selection window (`MIC < C < MPC`, where
+  MIC = 0.125 ug/mL and MPC = 0.750 ug/mL for *Klebsiella pneumoniae* ZJ42 in Wei
+  2024), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model. Founding
+  member of the `FTMSW_<DRUG>` family, parallel to `FTMIC_<DRUG>` (percent of interval
+  above MIC) and `FTTRE_<DRUG>` (percent of interval above a general efficacy threshold).
+  Like `FTMIC_<DRUG>` and `FTTRE_<DRUG>`, this is a duration statistic already expressed
+  relative to the strain''s MIC and MPC boundaries, so it is carried whole with no
+  `mic` or `mpc` divisor. Units: percent (0-100), not a 0-1 fraction -- the fitted
+  EC50 (25.000%) is on the percent scale, so a fraction-scaled column would silently
+  mis-scale the sigmoid. Document per-model via `covariateData[[FTMSW_ENROFLOXACIN]]$units`.'
+example_models: Wei_2024_enrofloxacin_plasma_tmsw.R
+notes: 'Reference: set to 0 for untreated blank-control records so the sigmoid term
+  vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model
+  exposures (Wei 2024 Table 8 plasma `%TMSW`): 0, 18.36, 31.25, 23.66, 29.27, 45.96
+  and 51.56% across control and 2.5-40 mg/kg once daily for 3 days. Founding member
+  of the `FTMSW_<DRUG>` family alongside `FTMIC_<DRUG>` and `FTTRE_<DRUG>`, with the
+  leading `F` marking a percent-of-interval duration statistic and the full drug INN
+  spelled out. Plasma-matrix member of the matrix-split pair; the lung-tissue counterpart
+  is `FTMSW_ENROFLOXACIN_LUNG`. Note that `%TMSW` is non-monotone in dose once peak
+  concentrations exceed MPC (0.750 ug/mL), because concentrations above MPC leave
+  the upper edge of the mutant selection window.'
+gloss: canonical for the enrofloxacin free plasma percentage-of-interval-within-mutant-selection-window
+  PK/PD index
+section: Drug exposure metrics

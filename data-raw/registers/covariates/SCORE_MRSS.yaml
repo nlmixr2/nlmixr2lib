@@ -1,0 +1,25 @@
+names:
+- SCORE_MRSS
+type: continuous
+scope: general
+units: (score)
+description: 'Modified Rodnan skin score (mRSS) of systemic sclerosis: skin thickness
+  assessed by palpation at 17 body areas, each scored 0 (normal) to 3 (severe thickening),
+  summed to a total of 0-51 points. Higher values = more skin involvement. As a covariate
+  it is usually the subject''s observed BASELINE score.'
+source_aliases:
+- alias: Baseline_obs
+  note: '`Baseline_obs`, `baseline observed`, `observed baseline mRSS` -- Neve 2024
+    Supplementary Material ''Equations for models''.'
+  from: bullet
+example_models: Neve_2024_ziritaxestat.R
+notes: 'Reference: continuous; the founding model uses it linearly and uncentred.
+  Member of the `SCORE_<instrument>` family (`SCORE_EASI`, `SCORE_DAS28CRP`, `SCORE_PPNRS`,
+  ...), registered on the same family-conforming basis; baseline-vs-time-varying status
+  is recorded in the per-model `notes`, as for `SCORE_EASI`. When the model''s output
+  is the mRSS itself, the column must carry the time-fixed baseline value on every
+  record, not the evolving score. Distinct from the OUTPUT-side canonicals `mrss`
+  (absolute score) and `mrsscfb` (change from baseline) in `inst/references/compartment-names.md`.
+  In an MBMA the column carries an arm-mean baseline; record that grain per model.'
+gloss: canonical for modified Rodnan skin score
+section: Disease severity scores

@@ -1,0 +1,6 @@
+names:
+- aroff
+role: Adaptive-resistance "off" state. Paired with `aron`.
+example_models: Clewe_2018_TB_MTP_GPDI_invitro.R
+gloss: canonical adaptive-resistance off state
+section: Adaptive-resistance bacterial states

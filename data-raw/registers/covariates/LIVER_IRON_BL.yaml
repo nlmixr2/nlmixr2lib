@@ -1,0 +1,18 @@
+names:
+- LIVER_IRON_BL
+type: continuous
+scope: specific
+units: mg/g
+description: 'Per-subject pre-treatment liver iron concentration (LIC), the standard
+  measure of body iron burden in transfusional iron overload, measured by MRI R2/R2*
+  or by biopsy. Time-fixed per subject; typically sets the initial condition of a
+  liver (storage) iron state. Units: mg iron per g liver dry weight.'
+example_models: Sakares_2025_deferasirox.R
+notes: 'Reference: subject-level baseline. Reference values observed: healthy adults
+  0.98 mg/g (Sakares 2025 Table S1 footnote, from Obrzut 2020); transfusion-dependent
+  thalassaemia 2.5-31.44 mg/g (Sakares 2025 Table S1). Spelled out rather than the
+  clinical abbreviation `LIC`. A value reported per g of WET liver weight must be
+  converted to dry weight before use. Distinct from `IRON_BL` (serum total iron),
+  `FERRITIN_BL` (serum ferritin) and `ORGVOL_LIVER` (liver volume).'
+gloss: canonical for baseline liver iron concentration
+section: Hematology

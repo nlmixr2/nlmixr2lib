@@ -16,6 +16,8 @@ Jansen_2023_itraconazole <- function() {
   # biological matrix. Verified against the supplementary final model control
   # stream ($MODEL block: CEN / PERI / MET / NANO) and the Methods paragraph
   # describing the nanocrystal dissolution compartment.
+  paper_specific_parameters <- c("lkdiss")
+
   compartmentData <- list(
     central_np = list(
       analyte = "itraconazole (nanocrystal-bound)",

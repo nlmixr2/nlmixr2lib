@@ -109,6 +109,8 @@ Nguyen_2025_valbenazine_tmc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltswitch")
+
   population <- list(
     species = "human",
     n_subjects = 125L,

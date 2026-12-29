@@ -1,0 +1,11 @@
+names:
+- tlag
+type: bare-pk
+role: Bare counterpart of `ltlag`. Absorption lag time before drug enters the depot
+  (time).
+source_aliases:
+- alias: alag
+  note: '`alag` -- legacy.'
+  from: bullet
+gloss: canonical bare absorption lag time
+section: Bare structural PK parameters

@@ -1,0 +1,22 @@
+names:
+- growth_recovery_day
+role: 'Per-experiment scalar endpoint: the day after inoculation on which the treated-arm
+  count has rebounded by a stated amount (1 log10 CFU/mL in the founding paper) above
+  its minimum, linearly interpolated between sampling days. A marker of the emergence
+  of resistance in hollow-fiber monotherapy experiments; it rises as exposure delays
+  regrowth. Units: day. Algebraic output, one value per experiment.'
+source_aliases:
+- alias: DGR
+  note: '`DGR`, `day of growth recovery` -- Gibson 2024 Methods, Table 1 and Figure
+    3.'
+  from: bullet
+example_models:
+- Gibson_2024_amikacin_hfim_tmic_dgr.R
+- Gibson_2024_amikacin_hfim_aucmic_dgr.R
+notes: 'State the rebound threshold per model. Not a time-to-event output: there is
+  no hazard and no censoring, and every arm in the founding data regrew within 14
+  days. The spelled-out name was ratified by the maintainers 2026-12-10 with the Gibson
+  2024 extraction (PMC10846206) over the paper''s abbreviation `dgr`; it founds the
+  per-experiment day-of-event summary, which no earlier output family covered.'
+gloss: canonical day of bacterial growth recovery
+section: Standard clinical PD-output biomarkers

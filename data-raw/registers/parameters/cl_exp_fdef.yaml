@@ -1,0 +1,25 @@
+names:
+- cl_exp_fdef
+type: paper-named-param
+role: 'Dimensionless fraction by which a clearance falls short of its asymptotic value
+  at the start of therapy, the deficit decaying exponentially over time on treatment:
+  `cl(t) = cl * (1 - cl_exp_fdef * exp(-cl_exp_kdes * t))`, so `cl(0) = cl * (1 -
+  cl_exp_fdef)` and `cl(inf) = cl`. Here the bare `cl` (and every covariate on it)
+  is the ASYMPTOTIC clearance, unlike [[cl_exp_famp]], where `cl` is the value at
+  t = 0. The decay rate is the registered `cl_exp_kdes` (log scale `lcl_exp_kdes`).'
+source_aliases:
+- alias: FCL
+  note: '`FCL` -- O''Hanlon 2024 Eq. 9 and 13 and Table 2 (''FCL'', ''fraction of
+    population clearance at the start of dose initiation''; control stream `POP_CONCL`),
+    with the half-time `TCL` giving `lcl_exp_kdes = log(log(2) / TCL)`.'
+  from: bullet
+example_models: OHanlon_2024_milrinone.R
+notes: 'Ratified by the maintainers 2026-11-06 in preference to reparameterising onto
+  `cl_exp_famp` (`cl_exp_famp = fdef / (1 - fdef)` with `cl` rescaled to the t = 0
+  value), which would describe the same curve but leave neither `ini()` value equal
+  to a printed estimate. Linear and not log-transformed: positive for a clearance
+  that rises toward its asymptote, and a negative value would describe one that falls.
+  Use `cl_exp_famp` when the source''s typical clearance is the value at the first
+  dose, and this name when it is the asymptote.'
+gloss: canonical fractional deficit of a time-varying clearance below its asymptote
+section: Paper-named mechanistic parameters
