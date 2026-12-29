@@ -2,11 +2,13 @@
 
 # development version
 
-* Requires rxode2 (> 5.1.8) for its one-dimensional method-of-lines
-  PDE support (`grid()`, `d/dt(C[x])`, `d2x()`/`dx()`, `value()`, `flux()`,
-  `integrate()`), which spatial and age-structured models in the library
-  depend on. **This floor names an unreleased rxode2**, so a CRAN
-  submission is gated on the release that carries PDE support.
+- Requires rxode2 (> 5.1.8) for its one-dimensional method-of-lines PDE
+  support (`grid()`, `d/dt(C[x])`, `d2x()`/`dx()`, `value()`, `flux()`,
+  `integrate()`). No model in the library uses that syntax yet; the floor is
+  raised ahead of the spatial and age-structured extractions it unblocks, so
+  they can be added without a second dependency bump. **This floor names an
+  unreleased rxode2**, so a CRAN submission is gated on the release that
+  carries PDE support.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
