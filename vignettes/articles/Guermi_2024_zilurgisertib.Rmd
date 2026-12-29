@@ -1,0 +1,717 @@
+---
+title: "Zilurgisertib (Guermi 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zilurgisertib (Guermi 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Guermi_2024_zilurgisertib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Guermi_2024_zilurgisertib"))$description`
+* Abstract: [PAGE 32 (2024) Abstr 11088](https://www.page-meeting.org/?abstract=11088)
+
+# Population
+
+The sequential population PK-PD model for zilurgisertib (INCB00928, a selective
+ALK2 inhibitor) and blood hepcidin was developed from three clinical studies:
+two Phase 1 studies in healthy individuals (INCB 00928-101 and INCB 00928-102)
+and one Phase 1/2 study in patients with myelofibrosis (INCB 00928-104). Oral
+zilurgisertib was administered once daily (QD) across doses from 10 mg to
+600 mg, alongside placebo cohorts contributing blood hepcidin observations.
+
+The final combined analysis dataset comprised 3,033 plasma zilurgisertib PK
+samples from 177 participants and 3,501 blood hepcidin measurements from 196
+participants. Estimation was performed sequentially (PK followed by PD) using
+first-order conditional estimation with interaction (FOCEI) in Pumas version
+2.4.1. Baseline demographic distributions (age, body weight, sex, race, and
+ferritin summary statistics) were not tabulated in the PAGE 32 abstract or
+poster (Poster II-019).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Guermi_2024_zilurgisertib"))$population`).
+
+# Source trace
+
+Every `ini()` parameter carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Guermi_2024_zilurgisertib.R`. The table below
+collects the full source trace from Guermi et al. (2024) PAGE 32 Abstract 11088
+and Poster II-019.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL) | `log(10.63)` (10.63 L/h, RSE 5.7%) | Poster Table 1, 'Clearance, L/hr' |
+| `lvc` (Vc) | `log(204.8)` (204.8 L, RSE 6.6%) | Poster Table 1, 'Volume of distribution central compartment, L' |
+| `lka` (Ka) | `log(1.678)` (1.678 1/h, RSE 3.7%) | Poster Table 1, 'Absorption rate constant, 1/hr'; Figure 1 |
+| `lq` (Q1) | `log(16.77)` (16.77 L/h, RSE 9.1%) | Poster Table 1, 'Intercompartmental clearance 1, L/hr' |
+| `lvp` (Vp1) | `log(104.2)` (104.2 L, RSE 7.5%) | Poster Table 1, 'Volume of distribution peripheral compartment 1, L' |
+| `lq2` (Q2) | `log(1.196)` (1.196 L/h, RSE 13.5%) | Poster Table 1, 'Intercompartmental clearance 2, L/hr' |
+| `lvp2` (Vp2) | `log(56.68)` (56.68 L, RSE 8.3%) | Poster Table 1, 'Volume of distribution peripheral compartment 2, L' |
+| `lfdepot` (Fr0) | `log(0.523)` (0.523, RSE 7.0%) | Poster Table 1, 'Relative bioavailability for dose'; Eq. 1 footnote |
+| `lk_fdepot_dose` (k) | `log(0.0056)` (0.0056 1/mg, RSE 25.3%) | Poster Table 1, 'Constant governing the exponential increase in relative bioavailability per mg of dose' |
+| `lrbase_hv` (Ebase, healthy) | `log(10389)` (10,389 ng/L, RSE 6.4%) | Poster Table 1, 'Baseline hepcidin concentration in healthy individuals, ng/L' |
+| `lrbase_patient` (Ebase, MF) | `log(39749)` (39,749 ng/L, RSE 36.3%) | Poster Table 1, 'Baseline hepcidin concentration in patients with MF, ng/L' |
+| `lamp` (Amplitude) | `log(0.275)` (0.275, RSE 10.4%) | Poster Table 1, 'Amplitude'; Eq. 2 |
+| `ltacro` (Acrophase) | `log(7.327)` (7.327 h, RSE 8.5%) | Poster Table 1, 'Acrophase, hr'; Eq. 2 |
+| `e_ferritin_bl_rbase` | `0.385` (RSE 35.2%) | Poster Table 1, 'Ferritin effect on Ebase' |
+| `lke0` (Ke) | `log(0.010)` (0.010 1/h, RSE 23.6%) | Poster Table 1, 'Equilibrium rate constant for effect compartment, 1/hr' |
+| `lslope_hv` (Slope, healthy) | `log(0.019)` (0.019, RSE 57.9%) | Poster Table 1, 'Slope, healthy individuals'; Eq. 3 |
+| `lslope_patient` (Slope, MF) | `log(0.018)` (0.018, RSE 90.1%) | Poster Table 1, 'Slope, patients with MF'; Eq. 3 |
+| `pow_effect_hv` (Power, healthy) | `0.629` (RSE 13.5%) | Poster Table 1, 'Power, healthy individuals'; Eq. 3 |
+| `pow_effect_patient` (Power, MF) | `0.412` (RSE 34.6%) | Poster Table 1, 'Power, patients with MF'; Eq. 3 |
+| `etalcl` | `0.09176` (31% CV, shrinkage 3%) | Poster Table 1; `log(0.31^2 + 1)` |
+| `etalvc` | `0.14159` (39% CV, shrinkage 5%) | Poster Table 1; `log(0.39^2 + 1)` |
+| `etalka` | `0.10337` (33% CV, shrinkage 15%) | Poster Table 1; `log(0.33^2 + 1)` |
+| `etalvp` | `0.03546` (19% CV, shrinkage 45%) | Poster Table 1; `log(0.19^2 + 1)` |
+| `etalrbase_hv` | `0.46556` (77% CV, shrinkage 10%) | Poster Table 1; `log(0.77^2 + 1)` |
+| `etalrbase_patient` | `0.13488` (38% CV, shrinkage 71%) | Poster Table 1; `log(0.38^2 + 1)` |
+| `etalamp` | `0.16246` (42% CV, shrinkage 29%) | Poster Table 1; `log(0.42^2 + 1)` |
+| `etaltacro` | `0.32527` (62% CV, shrinkage 14%) | Poster Table 1; `log(0.62^2 + 1)` |
+| `etalslope` | `0.54378` (85% CV, shrinkage 28%, shared) | Poster Table 1 (identical for healthy and MF); `log(0.85^2 + 1)` |
+| `propSd` | `0.167` (16.7% CV, shrinkage 8%) | Poster Table 1, `sigma_prop_zilurgisertib` |
+| `propSd_hep` | `0.44` (44% CV, shrinkage 6%) | Poster Table 1, `sigma_prop_hepcidin` |
+| 3-cmt PK + 1 transit cmt (`Ka` on both steps) | n/a | Poster Figure 1 schematic |
+| `Fr = Fr0 + (1 - Fr0) * (1 - exp(-k * DOSE))` | n/a | Poster Equation 1 |
+| `hep = Ebase * exp(Amp * cos(2*pi*(TCLOCK - tacro)/24)) * Edrug` | n/a | Poster Equation 2 |
+| `Edrug = exp(-slope * EC^power)`, `d/dt(effect) = ke0 * (Cc - effect)` | n/a | Poster Equation 3 and Figure 1; Abstract Results |
+
+# Virtual cohort
+
+Original individual study data are not publicly available. To verify the PK-PD
+implementation across the studied dose range (10-600 mg QD) and both clinical
+populations (healthy individuals and patients with myelofibrosis), we construct
+virtual cohorts for:
+
+1. **Deterministic typical-value verification** across 0 (placebo), 10, 50,
+   200, and 600 mg QD for 14 days in healthy individuals (`DIS_MF = 0`,
+   `FERRITIN_BL = 100 ug/L`) and patients with myelofibrosis (`DIS_MF = 1`,
+   `FERRITIN_BL = 500 ug/L`), dosed at 08:00 local clock time.
+2. **Stochastic population simulation** (`n = 80` subjects per arm, well within
+   the 200-subject per-arm ceiling) across 10, 50, 200, and 600 mg QD in
+   healthy individuals (`FERRITIN_BL` log-normal around 100 ug/L) and patients
+   with myelofibrosis (`FERRITIN_BL` log-normal around 500 ug/L).
+3. **Single-dose PK NCA cohort** (0-168 h) across 10, 50, 200, and 600 mg for
+   PKNCA validation of dose-dependent bioavailability and mass balance.
+
+Because the poster reports plasma concentrations in `nmol/L` (Figure 2) and oral
+doses in `mg` without stating zilurgisertib molecular weight, the model takes
+`depot` amounts (`amt`) in `nmol` while `DOSE` carries the `mg` dose for
+Equation 1. For illustrative simulations below we apply a nominal reference
+molecular weight of 500 g/mol (`2000 nmol/mg`), which maps 10-600 mg QD onto
+the 0-6,000 nmol/L predicted concentration range displayed in Poster Figure 2.
+
+```{r cohort}
+set.seed(20241108)
+
+# Illustrative small-molecule conversion factor (500 g/mol -> 2000 nmol/mg);
+# not printed in the poster (see Assumptions and deviations).
+nmol_per_mg <- 2000
+dose_clock_hr <- 8
+
+make_qd_cohort <- function(n, dose_mg, dis_mf, ferritin_vals, id_offset = 0L,
+                           n_days = 14L, obs_times) {
+  pop_label <- if (dis_mf == 1L) "Myelofibrosis" else "Healthy"
+  trt_label <- if (dose_mg == 0) "Placebo" else paste0(dose_mg, " mg QD")
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    DOSE = dose_mg,
+    DIS_MF = dis_mf,
+    FERRITIN_BL = ferritin_vals,
+    population = pop_label,
+    treatment = trt_label
+  )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      TCLOCK = (dose_clock_hr + time) %% 24
+    )
+
+  if (dose_mg > 0) {
+    doses <- subj |>
+      tidyr::crossing(time = seq(0, (n_days - 1L) * 24, by = 24)) |>
+      dplyr::mutate(
+        amt = dose_mg * nmol_per_mg,
+        evid = 1L,
+        cmt = "depot",
+        dvid = NA_integer_,
+        TCLOCK = (dose_clock_hr + time) %% 24
+      )
+    ev <- dplyr::bind_rows(doses, obs)
+  } else {
+    ev <- obs
+  }
+
+  ev |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Typical-value multi-dose grid (days 1-14, dense on Day 1 and Day 14)
+obs_qd_tv <- sort(unique(c(
+  seq(0, 24, by = 0.5),
+  seq(24, 13 * 24, by = 4),
+  seq(13 * 24, 14 * 24, by = 0.5)
+)))
+
+tv_grid <- tidyr::crossing(
+  dose_mg = c(0, 10, 50, 200, 600),
+  dis_mf = c(0L, 1L)
+)
+
+events_tv <- purrr::pmap_dfr(
+  list(tv_grid$dose_mg, tv_grid$dis_mf, seq_len(nrow(tv_grid)) - 1L),
+  function(d, mf, idx) {
+    fer <- if (mf == 1L) 500 else 100
+    make_qd_cohort(
+      n = 1L,
+      dose_mg = d,
+      dis_mf = mf,
+      ferritin_vals = fer,
+      id_offset = as.integer(idx),
+      n_days = 14L,
+      obs_times = obs_qd_tv
+    )
+  }
+)
+stopifnot(!anyDuplicated(unique(events_tv[, c("id", "time", "evid")])))
+
+# 2. Stochastic population cohort (n = 80 per arm, 4 active doses x 2 populations)
+n_per_arm <- 80L
+obs_qd_pop <- sort(unique(c(
+  seq(0, 24, by = 1),
+  seq(24, 13 * 24, by = 12),
+  seq(13 * 24, 14 * 24, by = 1)
+)))
+
+pop_grid <- tidyr::crossing(
+  dose_mg = c(10, 50, 200, 600),
+  dis_mf = c(0L, 1L)
+)
+
+events_pop <- purrr::pmap_dfr(
+  list(pop_grid$dose_mg, pop_grid$dis_mf, seq_len(nrow(pop_grid)) - 1L),
+  function(d, mf, idx) {
+    fer_med <- if (mf == 1L) 500 else 100
+    fer_sd <- if (mf == 1L) 0.7 else 0.4
+    fer_vals <- fer_med * exp(rnorm(n_per_arm, mean = 0, sd = fer_sd))
+    make_qd_cohort(
+      n = n_per_arm,
+      dose_mg = d,
+      dis_mf = mf,
+      ferritin_vals = fer_vals,
+      id_offset = as.integer(idx * n_per_arm),
+      n_days = 14L,
+      obs_times = obs_qd_pop
+    )
+  }
+)
+stopifnot(!anyDuplicated(unique(events_pop[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Guermi_2024_zilurgisertib"))
+mod_tv <- rxode2::zeroRe(mod)
+
+sim_tv <- rxode2::rxSolve(
+  mod_tv,
+  events = events_tv,
+  keep = c("treatment", "population", "DOSE", "DIS_MF", "FERRITIN_BL", "TCLOCK"),
+  covsInterpolation = "locf",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_tv$Cc),
+  !anyNA(sim_tv$hep),
+  all(sim_tv$Cc >= -1e-6 * max(sim_tv$Cc)),
+  all(sim_tv$hep > 0)
+)
+
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = events_pop,
+  keep = c("treatment", "population", "DOSE", "DIS_MF", "FERRITIN_BL", "TCLOCK"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pop$Cc),
+  !anyNA(sim_pop$hep),
+  all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc)),
+  all(sim_pop$hep > 0)
+)
+```
+
+## Deterministic structural verification
+
+Before plotting, we verify the exact deterministic behaviours encoded by
+Equations 1-3:
+
+1. **Circadian placebo rhythm (Equation 2):** With `DOSE = 0` (`Cc = 0`,
+   `effect = 0`, `Edrug = 1`) and `FERRITIN_BL = 100 ug/L`, healthy baseline
+   hepcidin oscillates around `10,389 ng/L` with exact peak-to-trough ratio
+   `exp(2 * 0.275) = 1.733` and peak near `TCLOCK = 7.327 h`.
+2. **Baseline ferritin power scaling:** Evaluating `FERRITIN_BL = 500 ug/L` vs
+   `100 ug/L` in placebo myelofibrosis scales baseline hepcidin by
+   `(500 / 100)^0.385 = 1.858` (exact).
+3. **Dose-dependent bioavailability (Equation 1):** Steady-state exposure rises
+   super-proportionally with dose as `Fr` increases from `0.549` at 10 mg to
+   `0.983` at 600 mg.
+
+```{r deterministic-checks}
+# Check 1: Placebo healthy circadian rhythm peak-to-trough ratio
+pbo_hv <- sim_tv |>
+  dplyr::filter(DOSE == 0, DIS_MF == 0, time <= 24)
+expected_max_hv <- 10389 * exp(0.275)
+expected_min_hv <- 10389 * exp(-0.275)
+stopifnot(
+  abs(max(pbo_hv$hep) / expected_max_hv - 1) < 0.005,
+  abs(min(pbo_hv$hep) / expected_min_hv - 1) < 0.005
+)
+
+# Check 2: Placebo MF with FERRITIN_BL = 500 ug/L vs healthy at 100 ug/L
+pbo_mf <- sim_tv |>
+  dplyr::filter(DOSE == 0, DIS_MF == 1, time <= 24)
+expected_mf_ratio <- (39749 / 10389) * (500 / 100)^0.385
+stopifnot(
+  abs((max(pbo_mf$hep) / max(pbo_hv$hep)) / expected_mf_ratio - 1) < 1e-6
+)
+
+# Check 3: Dose-dependent suppression at Day 14 (600 mg reduces hepcidin more than 10 mg)
+day14_tv <- sim_tv |>
+  dplyr::filter(time >= 13 * 24) |>
+  dplyr::group_by(population, DOSE) |>
+  dplyr::summarise(
+    cmax_ss = max(Cc),
+    hep_mean_ss = mean(hep),
+    ec_mean_ss = mean(effect),
+    .groups = "drop"
+  )
+
+hv_10 <- day14_tv$hep_mean_ss[day14_tv$population == "Healthy" & day14_tv$DOSE == 10]
+hv_600 <- day14_tv$hep_mean_ss[day14_tv$population == "Healthy" & day14_tv$DOSE == 600]
+mf_10 <- day14_tv$hep_mean_ss[day14_tv$population == "Myelofibrosis" & day14_tv$DOSE == 10]
+mf_600 <- day14_tv$hep_mean_ss[day14_tv$population == "Myelofibrosis" & day14_tv$DOSE == 600]
+stopifnot(hv_600 < hv_10, mf_600 < mf_10)
+
+day14_tv |>
+  dplyr::mutate(
+    cmax_ss = round(cmax_ss, 1),
+    ec_mean_ss = round(ec_mean_ss, 1),
+    hep_mean_ss = round(hep_mean_ss, 0)
+  ) |>
+  dplyr::rename(
+    "Population" = population,
+    "Dose (mg QD)" = DOSE,
+    "Steady-state Cmax (nmol/L)" = cmax_ss,
+    "Mean steady-state EC (nmol/L)" = ec_mean_ss,
+    "Mean Day-14 hepcidin (ng/L)" = hep_mean_ss
+  ) |>
+  knitr::kable(
+    caption = "Typical-value Day-14 steady-state PK and blood hepcidin predictions across doses (illustrative 500 g/mol conversion)."
+  )
+```
+
+# Model behaviour and visual verification
+
+Poster II-019 reports the structural schematic (Figure 1) and goodness-of-fit
+diagnostic plots (Figure 2), where population-predicted zilurgisertib plasma
+concentrations span 0-6,000 nmol/L (observed up to ~8,000 nmol/L) and
+population-predicted blood hepcidin concentrations span 0-200,000 ng/L
+(observed up to ~400,000 ng/L). Because no concentration-time VPC figure was
+printed in the poster, the plots below verify that simulated stochastic
+trajectories reproduce both exposure and hepcidin ranges alongside the circadian
+rhythm, slow effect-compartment onset (`Ke = 0.010 1/h`, equilibration half-life
+69.3 h), and disease-status differences.
+
+```{r plot-pk, fig.width = 7, fig.height = 4.5}
+pk_sum <- sim_pop |>
+  dplyr::filter(population == "Healthy", time >= 13 * 24) |>
+  dplyr::mutate(
+    tad = time - 13 * 24,
+    treatment = factor(treatment, levels = c("10 mg QD", "50 mg QD", "200 mg QD", "600 mg QD"))
+  ) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pk_sum, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#3182bd", alpha = 0.25) +
+  geom_line(color = "#08519c", linewidth = 0.9) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time after Day-14 dose (h)",
+    y = "Plasma zilurgisertib (nmol/L)",
+    title = "Steady-state plasma zilurgisertib (median and 90% PI, n = 80/arm)",
+    caption = "Simulated Day-14 profiles across the 10-600 mg QD range (illustrative 500 g/mol scaling); spans the 0-6,000 nmol/L predicted range of Guermi 2024 Figure 2."
+  ) +
+  theme_bw()
+```
+
+```{r plot-pd, fig.width = 7, fig.height = 5}
+pd_sum <- sim_pop |>
+  dplyr::mutate(
+    day = time / 24,
+    treatment = factor(treatment, levels = c("10 mg QD", "50 mg QD", "200 mg QD", "600 mg QD"))
+  ) |>
+  dplyr::group_by(population, treatment, day) |>
+  dplyr::summarise(
+    Q05 = quantile(hep, 0.05),
+    Q50 = quantile(hep, 0.50),
+    Q95 = quantile(hep, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pd_sum, aes(x = day, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.12, color = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~population, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time since first dose (days)",
+    y = "Blood hepcidin (ng/L)",
+    color = "Regimen",
+    fill = "Regimen",
+    title = "Blood hepcidin target engagement over 14 days of QD dosing",
+    caption = "Median and 90% PI (n = 80/arm). Illustrates 24-h circadian rhythm, delayed onset via the effect compartment (t1/2 = 69.3 h), and steeper exposure-response in healthy individuals (power 0.629) than in MF patients (power 0.412)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The PAGE 32 abstract and poster did not tabulate observed NCA parameters. We
+run `PKNCA` on single-dose simulations (0-168 h across 10, 50, 200, and 600 mg)
+to verify:
+
+1. Typical-value `AUC0-inf` agrees with the exact analytical mass-balance
+   identity `AUC0-inf = (amt * Fr(DOSE)) / CL`.
+2. Dose-normalized exposure (`AUC0-inf / Dose`) increases with dose by the
+   exact bioavailability ratio `Fr(DOSE) / Fr(10)`.
+3. Population median and interquartile ranges of `Cmax`, `Tmax`, `AUC0-inf`,
+   and terminal `t1/2` are well-behaved across the dose range.
+
+```{r pknca}
+obs_sd <- sort(unique(c(
+  0,
+  seq(0.1, 2, by = 0.1),
+  seq(2.25, 6, by = 0.25),
+  seq(7, 24, by = 1),
+  seq(28, 72, by = 4),
+  seq(84, 168, by = 12)
+)))
+
+make_sd_cohort <- function(n, dose_mg, id_offset = 0L) {
+  trt_label <- paste0(dose_mg, " mg")
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    DOSE = dose_mg,
+    DIS_MF = 0L,
+    FERRITIN_BL = 100,
+    treatment = trt_label
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg * nmol_per_mg,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_,
+      TCLOCK = dose_clock_hr
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_sd) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      TCLOCK = (dose_clock_hr + time) %% 24
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+sd_doses <- c(10, 50, 200, 600)
+
+# Typical-value single-dose NCA
+events_sd_tv <- purrr::map2_dfr(
+  sd_doses,
+  seq_along(sd_doses) - 1L,
+  function(d, idx) make_sd_cohort(1L, d, id_offset = as.integer(idx))
+)
+stopifnot(!anyDuplicated(unique(events_sd_tv[, c("id", "time", "evid")])))
+
+sim_sd_tv <- rxode2::rxSolve(
+  mod_tv,
+  events = events_sd_tv,
+  keep = c("treatment", "DOSE"),
+  covsInterpolation = "locf",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd_tv$Cc),
+  all(sim_sd_tv$Cc >= -1e-6 * max(sim_sd_tv$Cc))
+)
+
+sim_nca_tv <- sim_sd_tv |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca_tv <- dplyr::bind_rows(
+  sim_nca_tv,
+  sim_nca_tv |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df_tv <- events_sd_tv |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_tv <- PKNCA::PKNCAconc(
+  sim_nca_tv,
+  Cc ~ time | treatment + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+dose_obj_tv <- PKNCA::PKNCAdose(
+  dose_df_tv,
+  amt ~ time | treatment + id,
+  doseu = "nmol"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res_tv <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_tv, dose_obj_tv, intervals = intervals_sd)
+)
+
+# Verify typical-value AUC0-inf against exact analytical (amt * Fr) / CL
+tv_nca_tbl <- as.data.frame(nca_res_tv$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(" mg$", "", treatment)),
+    fr_exact = 0.523 + (1 - 0.523) * (1 - exp(-0.0056 * dose_mg)),
+    aucinf_exact = (dose_mg * nmol_per_mg * fr_exact) / 10.63,
+    auc_rel_err_pct = 100 * (aucinf.obs / aucinf_exact - 1)
+  ) |>
+  dplyr::arrange(dose_mg)
+
+# Exact ODE mass-balance verification (typical values)
+stopifnot(max(abs(tv_nca_tbl$auc_rel_err_pct)) < 1.5)
+
+tv_nca_tbl |>
+  dplyr::select(treatment, fr_exact, cmax, tmax, aucinf.obs, aucinf_exact, auc_rel_err_pct, half.life) |>
+  dplyr::mutate(
+    fr_exact = round(fr_exact, 3),
+    cmax = round(cmax, 1),
+    tmax = round(tmax, 2),
+    aucinf.obs = round(aucinf.obs, 0),
+    aucinf_exact = round(aucinf_exact, 0),
+    auc_rel_err_pct = round(auc_rel_err_pct, 2),
+    half.life = round(half.life, 1)
+  ) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Fr (Eq. 1)" = fr_exact,
+    "Cmax (nmol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf PKNCA (nmol*h/L)" = aucinf.obs,
+    "AUC0-inf exact (nmol*h/L)" = aucinf_exact,
+    "Rel. diff (%)" = auc_rel_err_pct,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Typical-value single-dose PKNCA metrics vs. analytical AUC0-inf = (amt * Fr) / CL."
+  )
+```
+
+```{r pknca-pop}
+# Stochastic single-dose NCA (n = 80 per dose level)
+n_nca <- 80L
+events_sd_pop <- purrr::map2_dfr(
+  sd_doses,
+  seq_along(sd_doses) - 1L,
+  function(d, idx) make_sd_cohort(n_nca, d, id_offset = as.integer(idx * n_nca))
+)
+stopifnot(!anyDuplicated(unique(events_sd_pop[, c("id", "time", "evid")])))
+
+sim_sd_pop <- rxode2::rxSolve(
+  mod,
+  events = events_sd_pop,
+  keep = c("treatment", "DOSE"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd_pop$Cc),
+  all(sim_sd_pop$Cc >= -1e-6 * max(sim_sd_pop$Cc))
+)
+
+sim_nca_pop <- sim_sd_pop |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca_pop <- dplyr::bind_rows(
+  sim_nca_pop,
+  sim_nca_pop |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df_pop <- events_sd_pop |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_pop <- PKNCA::PKNCAconc(
+  sim_nca_pop,
+  Cc ~ time | treatment + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+dose_obj_pop <- PKNCA::PKNCAdose(
+  dose_df_pop,
+  amt ~ time | treatment + id,
+  doseu = "nmol"
+)
+nca_res_pop <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_pop, dose_obj_pop, intervals = intervals_sd)
+)
+
+pop_nca_sum <- as.data.frame(nca_res_pop$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.1f (%.1f-%.1f)", med, q05, q95),
+    dose_mg = as.numeric(sub(" mg$", "", treatment))
+  ) |>
+  dplyr::select(dose_mg, treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::arrange(dose_mg) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+pop_nca_sum |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax, median (5th-95th) (nmol/L)" = cmax,
+    "Tmax, median (5th-95th) (h)" = tmax,
+    "AUC0-inf, median (5th-95th) (nmol*h/L)" = aucinf.obs,
+    "t1/2, median (5th-95th) (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Stochastic single-dose PKNCA summary (n = 80/dose level; illustrative 500 g/mol conversion)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Conference abstract and poster source:** This model was extracted from
+  PAGE 32 (2024) Abstract 11088 and its accompanying Poster II-019. As a
+  conference presentation, it carries no DOI and does not report a baseline
+  demographics table, observed NCA summary table, or VPC plot.
+- **PK dose vs. concentration units (molecular weight not stated):** The poster
+  reports oral doses in `mg` (10-600 mg QD) and the Equation 1 bioavailability
+  rate constant `k = 0.0056` per mg of dose, while Figure 2 reports plasma
+  zilurgisertib concentrations in `nmol/L` and does not print the molecular
+  weight of zilurgisertib. To avoid introducing an unprinted molecular-weight
+  constant into `model()`, the packaged model specifies `dosing = "nmol"` so
+  that `Cc = central / vc` directly yields `nmol/L`, while `DOSE` carries the
+  administered `mg` dose for Equation 1 (`f(depot) <- fdepot`). In this
+  vignette, an illustrative small-molecule reference molecular weight of
+  500 g/mol (`2000 nmol/mg`) is used to convert mg doses to nmol for simulation
+  and PKNCA; this maps 10-600 mg QD to steady-state plasma concentrations
+  spanning 0-6,000 nmol/L, matching Poster Figure 2.
+- **Transit-compartment absorption rate:** Poster Figure 1 labels both
+  `Depot -> Transit` and `Transit -> Central` with `Ka`, and Table 1 reports a
+  single absorption rate constant (`1.678 1/h`). Both transfer steps therefore
+  share `ka`.
+- **Effect-compartment driving concentration and numerical floor:** Poster
+  Figure 1 labels the effect-compartment input `Ke*Central`, whereas the
+  abstract text states that zilurgisertib plasma concentrations equilibrate with
+  the effect compartment. Dimensional analysis confirms that `effect` is driven
+  by plasma concentration `Cc = central / vc` in `nmol/L` (`d/dt(effect) =
+  ke0 * (Cc - effect)`), as driving by central amount in `nmol` would make
+  `slope * effect^power` exceed 100 and suppress hepcidin to zero at every
+  studied dose. Inside `model()`, `ec_pos <- max(effect, 0)` prevents tiny
+  negative ODE solver undershoots from producing `NaN` in the fractional power
+  `ec_pos^pow_effect`.
+- **Baseline ferritin covariate form and reference:** Poster Table 1 lists
+  `Ferritin effect on Ebase = 0.385` (RSE 35.2%) without specifying the
+  functional form, units, or reference value. The maintainers encoded a power
+  model `(FERRITIN_BL / 100)^e_ferritin_bl_rbase` centered at a rounded adult
+  clinical reference of `100 ug/L` (`100 ng/mL`). A power form is the only
+  standard pharmacometric parameterization consistent with `0.385` and the
+  0-200,000 ng/L population-predicted hepcidin range in Poster Figure 2 (linear
+  or exponential forms diverge by orders of magnitude across clinical ferritin
+  levels).
+- **Circadian time-of-day origin:** Poster Equation 2 writes
+  `cos(2 * pi * (time - acrophase) / 24)` without specifying the clock-time
+  origin. The model uses the canonical `TCLOCK` wall-clock covariate (decimal
+  hours after midnight, 0-24 h) evaluated on each observation record.
+- **IIV encoding and completeness:** Table 1 prints inter-individual
+  variability as CV% for log-normal parameters; variances in `ini()` are
+  encoded via `omega^2 = log(CV^2 + 1)`. Healthy and myelofibrosis slopes share
+  an identical IIV (`85% CV`, `28% shrinkage`) and are encoded with a single
+  shared `etalslope`; baseline hepcidin has distinct IIVs (`77% CV` healthy,
+  `38% CV` MF) encoded as `etalrbase_hv` and `etalrbase_patient` gated by
+  `DIS_MF`. All estimated IIVs named in the abstract and both proportional
+  residual errors (`16.7%` PK, `44%` hepcidin) were reported in Poster Table 1,
+  so no `fixed(0)` variance placeholders were needed.
+- **Covariate interpolation:** Simulations pass `covsInterpolation = "locf"`
+  explicitly. `DOSE`, `DIS_MF`, and `FERRITIN_BL` are constant within each
+  subject, and `TCLOCK` enters only algebraically at each observation row.

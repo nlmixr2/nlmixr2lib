@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Guermi 2024 zilurgisertib ([PAGE 32 (2024) Abstr 11088](https://www.page-meeting.org/?abstract=11088)) -- healthy individuals and patients with myelofibrosis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
