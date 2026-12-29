@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Janssen 2022 factor VIII ([doi:10.1002/psp4.12828](https://doi.org/10.1002/psp4.12828)) -- patients with moderate or severe hemophilia A undergoing surgery (covariate-free base model).
+- Add van der Togt 2022 (`vanderTogt_2022_tofacitinib`, PRACTICAL study) one-compartment population PK model for oral tofacitinib with zero-order absorption and cobicistat 150 mg once-daily pharmacokinetic boosting in adults with rheumatoid arthritis or psoriatic arthritis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

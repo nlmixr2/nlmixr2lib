@@ -1,0 +1,608 @@
+---
+title: "Tofacitinib with cobicistat boosting (van der Togt 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tofacitinib with cobicistat boosting (van der Togt 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("vanderTogt_2022_tofacitinib")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Ther Adv Musculoskelet Dis. 2022;14:1759720X221142277](https://doi.org/10.1177/1759720X221142277) ([PMC9749037](https://pmc.ncbi.nlm.nih.gov/articles/PMC9749037/))
+
+# Population
+
+The PRACTICAL study (Netherlands Trial Register NL7766) was an open-label,
+non-randomized, within-group crossover pharmacokinetic bioequivalence study
+conducted at the Sint Maartenskliniek (Ubbergen, The Netherlands) between
+September 2019 and March 2021. Adults (aged >= 16 years) with rheumatoid
+arthritis (RA) or psoriatic arthritis (PsA) already receiving tofacitinib
+5 mg twice daily (BID) for at least 14 days without contraindicated
+CYP3A-interacting co-medication were enrolled. Of 89 patients screened, 30
+were enrolled, 27 completed at least the first steady-state PK sampling day
+and entered baseline and secondary analyses, and 25 completed both sampling
+days per protocol and formed the primary bioequivalence analysis set
+(van der Togt 2022 Figure 2 and Table 1).
+
+Baseline demographics of the 27 participants (Table 1) were: median age
+59 years (IQR 49-67), 56% female (15/27), mean body weight 85 kg (SD 21),
+and median CKD-EPI estimated glomerular filtration rate (eGFR)
+88 mL/min/1.73 m^2 (IQR 73-90). Seventeen patients (63%) had RA (14/17 RF
+and/or ACPA positive) and 10 (37%) had PsA; median disease duration was
+11 years (IQR 4-18), mean baseline DAS28-CRP was 3.27 (SD 1.41), and 81%
+(22/27) had used tofacitinib for <= 3 months. Eight patients (30%) used
+concomitant csDMARDs (4 methotrexate, 4 leflunomide). Patients underwent
+rich steady-state PK sampling (pre-dose and 0.5, 1, 2, 3, 4, 6, 9, and
+12 h post-dose, plus 24 h during intervention) after >= 2 weeks on
+tofacitinib 5 mg BID (control) and again after 2-6 weeks on tofacitinib
+5 mg plus cobicistat 150 mg once daily (QD) ingested simultaneously
+(intervention).
+
+The same information is available programmatically via the model's
+`population` metadata (`readModelDb("vanderTogt_2022_tofacitinib")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/vanderTogt_2022_tofacitinib.R`. The table below
+summarizes the origin of every parameter and structural equation.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (1-cmt, zero-order oral absorption, 1st-order elimination) | `d/dt(central) = -kel * central`, `dur(central) = d1` | Methods, 'Pharmacokinetic analysis' (citing FDA 2011 review, ref 21) |
+| `lcl_nonrenal` | `log(14.6)` (14.6 L/h, RSE 23%) | Results, 'Pharmacokinetic parameters' ('baseline apparent oral clearance (in absence of renal function) was 14.6 l/h') |
+| `e_crcl_cl_renal` | `0.0531` L/h per mL/min (RSE 54%) | Results, 'Pharmacokinetic parameters' ('increased by 0.0531 l/h per ml/min increase in eGFR') |
+| `e_conmed_cobicistat_cl_nonrenal` | `-0.391` (-39.1%, RSE 10%) | Results, 'Pharmacokinetic parameters' ('Baseline clearance decreased with 39.1% (RSE 10%) as a result of boosting') |
+| `lvc` | `log(91.4)` (91.4 L, RSE 7%) | Results, 'Pharmacokinetic parameters' ('Volume of distribution was estimated to be 91.4 litres (RSE 7%)') |
+| `ld1` | `fixed(log(0.352))` (0.352 h) | Results, 'Pharmacokinetic parameters' ('fixed to 0.352 h, based on the population pharmacokinetic parameters of the manufacturer', ref 21) |
+| `lfcentral` | `fixed(log(1))` (anchor F = 1) | Structural reference for unboosted tofacitinib control regimen |
+| `e_conmed_cobicistat_fcentral` | `0.23` (+23%, RSE 6%) | Results, 'Pharmacokinetic parameters' ('Relative oral bioavailability increased by 23% (RSE 6%) as a result of boosting') |
+| `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` (ref 70 kg) | Methods, 'Pharmacokinetic analysis' ('allometrically scaled to a standard body weight of 70 kg', citing Anderson & Holford 2008, ref 22) |
+| `etalcl` | `0.091759` (`log(1 + 0.31^2)`, 31% CV, RSE 29%) | Results, 'Pharmacokinetic parameters' ('interindividual variability in clearance was estimated to be 31%') |
+| `etalfcentral_nocobicistat` | `0.098657` (`log(1 + 0.322^2)`, 32.2% CV, RSE 30.9%) | Results, 'Pharmacokinetic parameters' ('interindividual variability in relative bioavailability ... without pharmacokinetic boosting was ... 32.2%') |
+| `etalfcentral_cobicistat` | `0.043155` (`log(1 + 0.21^2)`, 21% CV, RSE 73%) | Results, 'Pharmacokinetic parameters' ('interindividual variability in relative bioavailability with ... pharmacokinetic boosting was 21%') |
+| `propSd` | `fixed(0)` | Not reported in van der Togt 2022 or its supplementary files |
+| `Cc = 1000 * central / vc` | mg / L -> ng/mL | Results, 'Pharmacokinetic bioequivalence' (Cavg,ss in ng/mL) |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. We
+construct a virtual crossover cohort of 200 patients whose body weight and
+baseline CKD-EPI eGFR approximate Table 1 (mean weight 85 kg, SD 21 kg,
+truncated to 45-145 kg; baseline eGFR approximating median 88 and IQR
+73-90 mL/min/1.73 m^2 with the Dutch clinical laboratory reporting ceiling
+of 90 mL/min/1.73 m^2). Each virtual patient is evaluated at steady state
+under both regimens in a single crossover event table:
+
+1. **Control** (`CONMED_COBICISTAT = 0`): tofacitinib 5 mg BID (`ii = 12 h`,
+   `ss = 1`, `rate = -2`) over `0-12 h`.
+2. **Intervention** (`CONMED_COBICISTAT = 1`): tofacitinib 5 mg + cobicistat
+   150 mg QD (`ii = 24 h`, `ss = 1`, `rate = -2`) reset to steady state at
+   `t = 24 h` and observed over `24-48 h`.
+
+Because both regimens share the same subject `id`, each patient shares a
+single clearance random effect (`etalcl`) across regimens while drawing
+separate bioavailability random effects (`etalfcentral_nocobicistat` and
+`etalfcentral_cobicistat`), matching the crossover study design.
+
+```{r cohort}
+set.seed(2022)
+n_subj <- 200L
+
+subj <- tibble::tibble(
+  id   = seq_len(n_subj),
+  WT   = pmin(pmax(rnorm(n_subj, mean = 85, sd = 21), 45), 145),
+  CRCL = pmin(pmax(rnorm(n_subj, mean = 85, sd = 15), 35), 90)
+)
+
+# Include 0.352 h explicitly so the zero-order infusion peak (Cmax at d1) is
+# resolved cleanly for PKNCA.
+t_bid <- sort(unique(c(seq(0, 12, by = 0.25), 0.1, 0.2, 0.352)))
+t_qd  <- sort(unique(c(seq(0, 24, by = 0.25), 0.1, 0.2, 0.352)))
+
+ev_bid <- dplyr::bind_rows(
+  subj |>
+    dplyr::mutate(
+      time = 0, evid = 1L, amt = 5, cmt = "central",
+      rate = -2, ss = 1L, ii = 12,
+      CONMED_COBICISTAT = 0,
+      treatment = "Tofacitinib 5 mg BID"
+    ),
+  subj |>
+    tidyr::crossing(time = t_bid) |>
+    dplyr::mutate(
+      evid = 0L, amt = NA_real_, cmt = "central",
+      rate = NA_real_, ss = 0L, ii = 0,
+      CONMED_COBICISTAT = 0,
+      treatment = "Tofacitinib 5 mg BID"
+    )
+)
+
+ev_qd <- dplyr::bind_rows(
+  subj |>
+    dplyr::mutate(
+      time = 24, evid = 1L, amt = 5, cmt = "central",
+      rate = -2, ss = 1L, ii = 24,
+      CONMED_COBICISTAT = 1,
+      treatment = "Tofacitinib 5 mg + cobicistat 150 mg QD"
+    ),
+  subj |>
+    tidyr::crossing(time = 24 + t_qd) |>
+    dplyr::mutate(
+      evid = 0L, amt = NA_real_, cmt = "central",
+      rate = NA_real_, ss = 0L, ii = 0,
+      CONMED_COBICISTAT = 1,
+      treatment = "Tofacitinib 5 mg + cobicistat 150 mg QD"
+    )
+)
+
+events <- dplyr::bind_rows(ev_bid, ev_qd) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+First we verify the deterministic steady-state mass-balance identity
+(`Cavg,ss = Dose * F / (CL * tau)`) for a typical patient (`WT = 85 kg`,
+`CRCL = 88 mL/min/1.73 m^2`), then simulate the full stochastic crossover
+cohort (`n = 200`).
+
+```{r simulate}
+mod_typical <- rxode2::zeroRe(ui)
+
+ev_typical <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, evid = 1L, amt = 5, cmt = "central",
+    rate = -2, ss = 1L, ii = 12, WT = 85, CRCL = 88,
+    CONMED_COBICISTAT = 0, treatment = "Tofacitinib 5 mg BID"
+  ),
+  tibble::tibble(
+    id = 1L, time = t_bid, evid = 0L, amt = NA_real_, cmt = "central",
+    rate = NA_real_, ss = 0L, ii = 0, WT = 85, CRCL = 88,
+    CONMED_COBICISTAT = 0, treatment = "Tofacitinib 5 mg BID"
+  ),
+  tibble::tibble(
+    id = 1L, time = 24, evid = 1L, amt = 5, cmt = "central",
+    rate = -2, ss = 1L, ii = 24, WT = 85, CRCL = 88,
+    CONMED_COBICISTAT = 1, treatment = "Tofacitinib 5 mg + cobicistat 150 mg QD"
+  ),
+  tibble::tibble(
+    id = 1L, time = 24 + t_qd, evid = 0L, amt = NA_real_, cmt = "central",
+    rate = NA_real_, ss = 0L, ii = 0, WT = 85, CRCL = 88,
+    CONMED_COBICISTAT = 1, treatment = "Tofacitinib 5 mg + cobicistat 150 mg QD"
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typical,
+  keep = c("treatment", "CONMED_COBICISTAT"),
+  covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12,
+  ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+if (is.null(sim_typical$id)) sim_typical$id <- 1L
+stopifnot(!anyNA(sim_typical$Cc), all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc)))
+
+# Check steady-state average concentration against exact analytic Dose*F/(CL*tau)
+typ_check <- sim_typical |>
+  dplyr::mutate(
+    tad = ifelse(CONMED_COBICISTAT == 0, time, time - 24),
+    tau = ifelse(CONMED_COBICISTAT == 0, 12, 24)
+  ) |>
+  dplyr::group_by(treatment, CONMED_COBICISTAT, tau) |>
+  dplyr::summarise(
+    cavg_num = sum(diff(tad) * (Cc[-1] + Cc[-dplyr::n()]) / 2) / unique(tau),
+    cmax = max(Cc),
+    tmax = tad[which.max(Cc)],
+    cmin = min(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    cl_analytic = (14.6 * (1 - 0.391 * CONMED_COBICISTAT) + 0.0531 * 88) * (85 / 70)^0.75,
+    f_analytic  = 1 + 0.23 * CONMED_COBICISTAT,
+    cavg_exact  = (5e6 * f_analytic) / (cl_analytic * 1000 * tau),
+    rel_err     = abs(cavg_num / cavg_exact - 1)
+  )
+
+# Trapezoidal integration on the 0.25 h grid matches analytic Cavg,ss within 0.2%.
+stopifnot(nrow(typ_check) == 2L, all(typ_check$rel_err < 0.002))
+
+# Stochastic crossover cohort (n = 200)
+sim <- rxode2::rxSolve(
+  ui,
+  events = events,
+  keep = c("treatment", "WT", "CRCL", "CONMED_COBICISTAT"),
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Confirm locf vs nocb invariance for this crossover event table
+sim_typ_nocb <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typical,
+  keep = c("treatment", "CONMED_COBICISTAT"),
+  covsInterpolation = "nocb",
+  rtol = 1e-10, atol = 1e-12,
+  ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+stopifnot(max(abs(sim_typical$Cc - sim_typ_nocb$Cc)) < 1e-6 * max(sim_typical$Cc))
+```
+
+# PKNCA validation
+
+Steady-state exposure metrics (`Cavg,ss`, `AUC0-tau`, `Cmax,ss`, `Tmax`, and
+`Cmin,ss`) are computed with `PKNCA` over each regimen's steady-state dosing
+interval (`0-12 h` for tofacitinib 5 mg BID and `0-24 h` for tofacitinib
+5 mg + cobicistat 150 mg QD), and compared against the published steady-state
+`Cavg,ss` medians (van der Togt 2022 Results, 'Pharmacokinetic
+bioequivalence').
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::mutate(
+    time = ifelse(CONMED_COBICISTAT == 0, time, time - 24),
+    Cc   = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 rows exist for every (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  treatment = c("Tofacitinib 5 mg BID", "Tofacitinib 5 mg + cobicistat 150 mg QD"),
+  start     = c(0, 0),
+  end       = c(12, 24),
+  cmax      = TRUE,
+  tmax      = TRUE,
+  cmin      = TRUE,
+  auclast   = TRUE,
+  cav       = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,                                ~cav,
+  "Tofacitinib 5 mg BID",                    19.0,
+  "Tofacitinib 5 mg + cobicistat 150 mg QD", 15.7
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(cav = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (n = 200 virtual crossover) vs. published (n = 25 PRACTICAL study) steady-state Cavg,ss. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Check simulated medians stay within 20% of published values across any RNG thread count
+# (typical values are 18.7 vs 19.0 and 16.3 vs 15.7; with n = 200, SE of median is ~3.5%).
+cav_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q25 = quantile(PPORRES, 0.25),
+    q75 = quantile(PPORRES, 0.75),
+    gcv = 100 * sqrt(exp(sd(log(PPORRES))^2) - 1),
+    .groups = "drop"
+  )
+
+stopifnot(
+  nrow(cav_tbl) == 2L,
+  abs(cav_tbl$med[cav_tbl$treatment == "Tofacitinib 5 mg BID"] / 19.0 - 1) < 0.20,
+  abs(cav_tbl$med[cav_tbl$treatment == "Tofacitinib 5 mg + cobicistat 150 mg QD"] / 15.7 - 1) < 0.20
+)
+```
+
+The table below summarizes all steady-state PKNCA parameters across both
+regimens (medians and IQRs) alongside the published `Cavg,ss` IQR.
+
+```{r nca-summary}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cav", "auclast", "cmax", "cmin", "tmax")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    val = sprintf("%.2f (%.2f-%.2f)", median(PPORRES), quantile(PPORRES, 0.25), quantile(PPORRES, 0.75)),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::select(treatment, cav, auclast, cmax, cmin, tmax) |>
+  dplyr::rename(
+    "Regimen"               = treatment,
+    "Cavg,ss (ng/mL)"       = cav,
+    "AUC0-tau (ng*h/mL)"    = auclast,
+    "Cmax,ss (ng/mL)"       = cmax,
+    "Cmin,ss (ng/mL)"       = cmin,
+    "Tmax (h)"              = tmax
+  )
+
+knitr::kable(
+  nca_wide,
+  caption = "Simulated steady-state PKNCA summary by regimen (median and IQR, n = 200). Published Cavg,ss median (IQR): 19.0 (14.1-24.3) ng/mL for 5 mg BID and 15.7 (14.0-19.3) ng/mL for 5 mg + cobicistat 150 mg QD."
+)
+```
+
+# Replicate published figures
+
+## Figure 3: Assessment of bioequivalence (GMR and 90% CI)
+
+Figure 3 of van der Togt et al. (2022) displays the geometric mean ratio
+(GMR) and 90% confidence interval of steady-state `Cavg,ss` for tofacitinib
+5 mg + cobicistat 150 mg QD relative to tofacitinib 5 mg BID against the EMA
+80-125% bioequivalence margins (reported GMR 85%, 90% CI 75-96% in
+`n = 25` crossover patients). Below we compute the paired crossover GMR from
+our PKNCA `cav` results and compare both the `n = 200` 90% CI and the
+implied `n = 25` study-sized 90% CI against the published Figure 3 result.
+
+```{r figure-3, fig.width = 7, fig.height = 3.2}
+# Replicates Figure 3 of van der Togt 2022: GMR and 90% CI of tofacitinib Cavg,ss.
+cav_paired <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  tidyr::pivot_wider(id_cols = id, names_from = treatment, values_from = PPORRES)
+
+log_ratio <- log(
+  cav_paired[["Tofacitinib 5 mg + cobicistat 150 mg QD"]] /
+    cav_paired[["Tofacitinib 5 mg BID"]]
+)
+gmr_sim  <- exp(mean(log_ratio))
+sd_ratio <- sd(log_ratio)
+ci_200   <- exp(mean(log_ratio) + c(-1, 1) * qt(0.95, n_subj - 1) * sd_ratio / sqrt(n_subj))
+ci_25    <- exp(mean(log_ratio) + c(-1, 1) * qt(0.95, 24) * sd_ratio / sqrt(25))
+
+# Analytic population GMR is ~87-88%; n = 200 Monte Carlo SE is ~2.3%.
+# Keep generous headroom (75%-100%) so the gate holds across solver thread counts
+# while still catching any sign or magnitude error in the boosting effect.
+stopifnot(gmr_sim > 0.75, gmr_sim < 1.00)
+
+be_df <- tibble::tibble(
+  source = factor(
+    c(
+      "Published (PRACTICAL, n = 25)",
+      "Simulated GMR + implied n = 25 90% CI",
+      "Simulated GMR + n = 200 90% CI"
+    ),
+    levels = rev(c(
+      "Published (PRACTICAL, n = 25)",
+      "Simulated GMR + implied n = 25 90% CI",
+      "Simulated GMR + n = 200 90% CI"
+    ))
+  ),
+  gmr = 100 * c(0.85, gmr_sim, gmr_sim),
+  lo  = 100 * c(0.75, ci_25[1], ci_200[1]),
+  hi  = 100 * c(0.96, ci_25[2], ci_200[2])
+)
+
+ggplot2::ggplot(be_df, ggplot2::aes(x = gmr, y = source)) +
+  ggplot2::geom_vline(xintercept = c(80, 125), linetype = "dashed") +
+  ggplot2::geom_errorbarh(ggplot2::aes(xmin = lo, xmax = hi), height = 0.15, linewidth = 0.8) +
+  ggplot2::geom_point(shape = 18, size = 4) +
+  ggplot2::scale_x_continuous(
+    limits = c(60, 140),
+    breaks = seq(60, 140, by = 10),
+    labels = function(x) paste0(x, "%")
+  ) +
+  ggplot2::labs(
+    x = "Ratio of tofacitinib + cobicistat QD to tofacitinib BID on tofacitinib Cavg,ss",
+    y = NULL,
+    title = "Figure 3 -- Assessment of pharmacokinetic bioequivalence",
+    caption = "Replicates Figure 3 of van der Togt 2022. Dashed vertical lines mark 80% and 125% equivalence margins."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Steady-state concentration-time profiles
+
+Although van der Togt et al. (2022) do not print a concentration-time VPC
+figure, plotting the simulated steady-state 24-h profiles illustrates how
+cobicistat boosting slows elimination and raises relative bioavailability so
+that a single 5 mg daily dose approximates the daily average exposure of
+5 mg BID (at a higher peak-to-trough ratio).
+
+```{r ss-profiles, fig.width = 7, fig.height = 4.2}
+# Build a 24-h view: repeat the 12-h BID steady-state curve over 12-24 h for
+# visual comparison alongside the 24-h boosted QD curve.
+sim_bid_24 <- dplyr::bind_rows(
+  sim |>
+    dplyr::filter(CONMED_COBICISTAT == 0) |>
+    dplyr::mutate(t_plot = time),
+  sim |>
+    dplyr::filter(CONMED_COBICISTAT == 0) |>
+    dplyr::mutate(t_plot = time + 12)
+) |>
+  dplyr::distinct(id, treatment, t_plot, .keep_all = TRUE)
+sim_qd_24 <- sim |>
+  dplyr::filter(CONMED_COBICISTAT == 1) |>
+  dplyr::mutate(t_plot = time - 24)
+
+prof_df <- dplyr::bind_rows(sim_bid_24, sim_qd_24) |>
+  dplyr::group_by(treatment, t_plot) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(prof_df, ggplot2::aes(x = t_plot, y = Q50, colour = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.18, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::labs(
+    x = "Time over a 24-h steady-state day (h)",
+    y = "Tofacitinib plasma concentration (ng/mL)",
+    colour = "Regimen",
+    fill = "Regimen",
+    title = "Simulated steady-state 24-h profiles (median and 5th-95th percentiles, n = 200)"
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Covariate sensitivity check
+
+Because the paper reports CKD-EPI eGFR in `mL/min/1.73 m^2` (Table 1) and
+states the clearance slope per `mL/min` without displaying an equation or
+mentioning BSA de-indexing, the packaged model scales total clearance
+(`cl_nonrenal + cl_renal`) allometrically by `(WT / 70)^0.75`. The table
+below compares typical steady-state `Cavg,ss` and GMR against the alternative
+form where `(WT / 70)^0.75` scales only the non-renal arm. The two forms are
+identical at 70 kg and differ by 3.3% (control) to 4.7% (boosted) at the
+cohort mean weight of 85 kg.
+
+```{r sensitivity}
+sens_tbl <- tibble::tribble(
+  ~Scenario,                                          ~WT, ~CRCL, ~allom_scope,
+  "Reference weight (70 kg), typical eGFR (88)",       70,    88, "Total CL (packaged)",
+  "Reference weight (70 kg), typical eGFR (88)",       70,    88, "Non-renal CL only",
+  "Cohort mean weight (85 kg), typical eGFR (88)",     85,    88, "Total CL (packaged)",
+  "Cohort mean weight (85 kg), typical eGFR (88)",     85,    88, "Non-renal CL only",
+  "Impaired renal function (85 kg, eGFR 45)",          85,    45, "Total CL (packaged)"
+) |>
+  dplyr::mutate(
+    cl_ctrl = ifelse(
+      allom_scope == "Total CL (packaged)",
+      (14.6 + 0.0531 * CRCL) * (WT / 70)^0.75,
+      14.6 * (WT / 70)^0.75 + 0.0531 * CRCL
+    ),
+    cl_boost = ifelse(
+      allom_scope == "Total CL (packaged)",
+      (14.6 * (1 - 0.391) + 0.0531 * CRCL) * (WT / 70)^0.75,
+      14.6 * (1 - 0.391) * (WT / 70)^0.75 + 0.0531 * CRCL
+    ),
+    cavg_ctrl  = round((5e6 / 12) / (cl_ctrl * 1000), 2),
+    cavg_boost = round((5e6 * 1.23 / 24) / (cl_boost * 1000), 2),
+    gmr_pct    = round(100 * cavg_boost / cavg_ctrl, 1)
+  ) |>
+  dplyr::select(Scenario, allom_scope, cavg_ctrl, cavg_boost, gmr_pct) |>
+  dplyr::rename(
+    "Allometry scope"          = allom_scope,
+    "Control Cavg,ss (ng/mL)"  = cavg_ctrl,
+    "Boosted Cavg,ss (ng/mL)"  = cavg_boost,
+    "GMR (%)"                  = gmr_pct
+  )
+
+knitr::kable(
+  sens_tbl,
+  caption = "Typical-patient sensitivity to allometric scaling placement and baseline renal function."
+)
+```
+
+# Assumptions and deviations
+
+- **Residual unexplained variability not reported:** Neither van der Togt et
+  al. (2022) nor its supplementary files report the residual error structure
+  or magnitude. Rather than inventing a value, `propSd` is encoded as
+  `fixed(0)`. Users simulating noisy individual observations should supply
+  their own assay/residual error.
+- **Allometric scaling of clearance and eGFR scale:** Methods states that
+  pharmacokinetics were allometrically scaled to 70 kg (citing Anderson &
+  Holford 2008) without printing the exponents or an explicit equation; the
+  canonical exponents `0.75` (clearance) and `1` (volume) are fixed a priori.
+  Table 1 reports baseline CKD-EPI eGFR in BSA-normalized `mL/min/1.73 m^2`
+  (median 88, IQR 73-90) with no height or BSA recorded and no BSA
+  de-indexing described, whereas Results quotes the renal slope as
+  `0.0531 L/h per mL/min`. Applying `(WT / 70)^0.75` to the summed
+  `cl_nonrenal + cl_renal` accounts for body size on the BSA-normalized
+  Table 1 column and reproduces the published `Cavg,ss` medians to within
+  ~2-4% at typical covariate values (and differs from non-renal-only
+  allometry by 3.3% at 85 kg and 0% at 70 kg).
+- **Boosting effect applied to non-renal baseline clearance:** Results states
+  that "baseline apparent oral clearance (in absence of renal function) was
+  14.6 l/h" and "Baseline clearance decreased with 39.1% as a result of
+  boosting." Applying the 39.1% reduction to the non-renal CYP3A-mediated arm
+  (`14.6 L/h`) rather than to total clearance is both pharmacologically
+  consistent and required to match the published bioequivalence GMR of 85%
+  (applying -39.1% to total clearance would yield a GMR of 101%).
+- **Bioavailability random effects and Methods wording on IIV/IOV:** Methods
+  mentions investigating intra-individual variability on clearance, but
+  Results reports only inter-individual variability on clearance (31%) and
+  regimen-specific inter-individual variability on relative bioavailability
+  without (32.2%) and with (21%) cobicistat boosting. Encoding two
+  independent bioavailability random effects (`etalfcentral_nocobicistat` and
+  `etalfcentral_cobicistat`) reproduces the published n = 25 crossover GMR
+  90% confidence interval width (`75-96%`). Exact log-normal variances
+  `omega^2 = log(1 + CV^2)` are used for all three reported percentages.
+- **External pharmacodynamic simulation excluded:** Van der Togt et al. (2022)
+  also simulated predicted DAS28-CRP and ACR20 response by passing their
+  steady-state PK exposures into the previously published exposure-response
+  model of Lamba et al. (2017, Clin Pharmacol Ther 101:745-753). None of the
+  Lamba et al. (2017) PD equations or parameter values are printed in van der
+  Togt et al. (2022), so only the original population PK model developed in
+  the PRACTICAL study is packaged here.
+- **Covariate interpolation:** Event tables follow `covsInterpolation = "locf"`
+  (explicitly verified above to agree with `"nocb"` to `< 1e-6` relative
+  difference on the crossover steady-state design).
+- **Virtual cohort approximation:** Because only summary statistics are
+  published in Table 1, virtual weights were drawn from a truncated normal
+  distribution (`mean = 85`, `SD = 21`, bounds `45-145 kg`) and baseline
+  CKD-EPI eGFR from a normal distribution capped at the 90 mL/min/1.73 m^2
+  clinical reporting ceiling (`median ~85`, `IQR ~74-90`).
+- **Errata check:** No erratum or corrigendum was present in the PMC archive
+  for PMC9749037 as of 2026-12-28.
