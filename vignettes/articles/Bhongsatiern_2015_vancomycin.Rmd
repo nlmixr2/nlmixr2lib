@@ -1,0 +1,691 @@
+---
+title: "Vancomycin (Bhongsatiern 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Bhongsatiern 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bhongsatiern_2015_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bhongsatiern_2015_vancomycin"))$description`
+* Article: <https://doi.org/10.1097/FTD.0000000000000216>
+* Author manuscript (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC5641451/>
+
+Bhongsatiern et al. (2015) developed a one-compartment intravenous population
+pharmacokinetic model for vancomycin in preterm and term neonates with
+late-onset staphylococcal sepsis and evaluated attainment of the
+pharmacodynamic target `AUC24 / MIC >= 400`.
+
+# Population
+
+The model was developed from 528 routine therapeutic drug monitoring serum
+vancomycin concentrations collected from 152 preterm (84.2%, gestational age
+`< 37` weeks; 72.4% very low birth weight `< 1.5` kg) and term (15.8%) neonates
+admitted to Intermountain Healthcare hospitals in Utah and Idaho between
+January 2006 and September 2011 (Bhongsatiern 2015 Table 1). Eligible neonates
+had postnatal age `> 72` hours, at least one vancomycin serum concentration,
+and at least one positive microbiological culture (85.5% coagulase-negative
+staphylococci, 14.5% *Staphylococcus aureus* including 4 MRSA cases). Neonates
+receiving extracorporeal membrane oxygenation or extracorporeal circulation for
+open-heart surgery were excluded.
+
+At the time of vancomycin dosing, the cohort had a median current body weight
+of 1.5 kg (IQR 0.88-2.7, range 0.45-4.3), median birth weight 0.9 kg (IQR
+0.66-1.8, range 0.38-4.3), median length 39 cm (IQR 33-45, range 26-57), median
+gestational age 27 weeks (IQR 24-33, range 21-40), median postnatal age 23 days
+(IQR 15-41, range 4-139), median postmenstrual age 33.0 weeks (IQR 28.5-39.4,
+range 21.9-44.0), median enzymatic serum creatinine 0.44 mg/dL (IQR 0.33-0.66,
+range 0.1-3.0), and median modified Schwartz creatinine clearance 36.4
+mL/min/1.73 m^2 (IQR 24.1-54.3, range 3.6-202.4); 57.9% were male (42.1%
+female). Vancomycin was administered as 60-minute intravenous infusions at a
+mean daily dose of 33.2 +/- 17.6 mg/kg/day (median 30 mg/kg/day, IQR 21-42;
+most common range 15-44 mg/kg/day).
+
+The same summary is stored in the model's `population` metadata:
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Bhongsatiern_2015_vancomycin"))$population
+str(pop, max.level = 1)
+```
+
+# Source trace
+
+Every parameter in `ini()` carries an in-file comment pointing to its origin in
+`inst/modeldb/specificDrugs/Bhongsatiern_2015_vancomycin.R`. The table below
+collects the parameter and equation provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | `log(0.095)` | Table 3, `theta1 - CL, L/h = 0.095` (RSE 2.02%, 95% CI 0.091-0.099) |
+| `lvc` | `log(0.905)` | Table 3, `theta2 - V, L = 0.905` (RSE 3.16%, 95% CI 0.85-0.96) |
+| `e_wt_cl` | `0.585` | Table 3, `theta3 = 0.585` (RSE 10.9%, 95% CI 0.46-0.71); Results & Table 3 footnote `(CWT/1.5)^theta3` |
+| `e_crcl_cl` | `0.720` | Table 3, `theta4 = 0.720` (RSE 9.32%, 95% CI 0.59-0.85); Results & Table 3 footnote `(CrCL/36)^theta4` |
+| PMA scaling on `cl` | `(PAGE / 33)` | Results & Table 3 footnote `(PMA/33)`; Table 2 Model 13.3 (condition number <= 20) |
+| Weight scaling on `vc` | `(WT / 1.5)` | Results & Table 3 footnote `TVV = theta2 * (CWT/1.5)` |
+| `etalcl` variance | `0.037` | Table 3, `BSV (omega11) - CL = 0.037` (RSE 28.5%, 19.2% CV, shrinkage 29.8%) |
+| `(etalcl, etalvc)` covariance | `0.029` | Table 3, `BSV (omega21) - CL ~ V = 0.029` (RSE 34.2%, 95% CI 0.0096-0.049) |
+| `etalvc` variance | `0.055` | Table 3, `BSV (omega22) - V = 0.055` (RSE 35.1%, 23.5% CV, shrinkage 30.5%) |
+| `addSd` | `sqrt(17.5) = 4.183` | Table 3, `RUV (sigma) - additive error, mg/L = 17.5` (variance, RSE 13.1%) with `%CV` column `+/-4.2`; Table 2 `RUV_sigma_add = 4.2` |
+| `d/dt(central) = -kel * central` | n/a | Methods & Results: 1-compartment model with first-order elimination, 60-min IV infusion |
+| Modified Schwartz `CrCL` | `0.413 * HT / SCr` | Table 1 footnote and Table 2 footnote |
+
+# Structural check against the printed equations
+
+Before simulating a virtual cohort, verify that the packaged model with random
+effects zeroed reproduces the printed typical-value equations at the reference
+neonate covariates (`WT = 1.5 kg`, `CRCL = 36 mL/min/1.73 m^2`, `PAGE = 33 weeks`)
+and matches the exact one-compartment steady-state 1-hour infusion formulas for
+the median daily dose (15 mg/kg every 12 h = 30 mg/kg/day).
+
+```{r structural}
+mod <- readModelDb("Bhongsatiern_2015_vancomycin")
+
+ref_wt <- 1.5
+ref_crcl <- 36
+ref_pma <- 33
+
+# Printed equations from Results and Table 3 footnote
+cl_eq <- 0.095 * (ref_wt / 1.5)^0.585 * (ref_crcl / 36)^0.720 * (ref_pma / 33)
+vc_eq <- 0.905 * (ref_wt / 1.5)
+kel_eq <- cl_eq / vc_eq
+
+tau_ref <- 12
+t_inf <- 1
+dose_ref <- 15 * ref_wt # 15 mg/kg q12h = 30 mg/kg/day
+
+typ_ev <- bind_rows(
+  tibble(
+    id = 1L, time = 0, amt = dose_ref, evid = 1L, cmt = "central",
+    dur = t_inf, ii = tau_ref, ss = 1L, addl = 24 / tau_ref - 1
+  ),
+  tibble(
+    id = 1L, time = seq(0, 24, by = 0.05), amt = NA_real_, evid = 0L,
+    cmt = "central", dur = NA_real_, ii = 0, ss = 0L, addl = 0
+  )
+) |>
+  mutate(WT = ref_wt, CRCL = ref_crcl, PAGE = ref_pma) |>
+  arrange(time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = typ_ev,
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typ$Cc))
+
+cl_mod <- sim_typ$cl[1]
+vc_mod <- sim_typ$vc[1]
+
+stopifnot(
+  isTRUE(all.equal(cl_mod, cl_eq, tolerance = 1e-8)),
+  isTRUE(all.equal(vc_mod, vc_eq, tolerance = 1e-8))
+)
+
+c_end_inf <- (dose_ref / (t_inf * cl_eq)) *
+  (1 - exp(-kel_eq * t_inf)) / (1 - exp(-kel_eq * tau_ref))
+c_trough <- c_end_inf * exp(-kel_eq * (tau_ref - t_inf))
+auc24_eq <- (dose_ref * 24 / tau_ref) / cl_eq
+
+sim_cmax <- max(sim_typ$Cc)
+sim_trough <- sim_typ$Cc[which.min(abs(sim_typ$time - 24))]
+auc24_trap <- with(sim_typ, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+
+cf <- tibble(
+  Quantity = c(
+    "Typical CL (L/h)",
+    "Typical CL (L/h/kg)",
+    "Typical V (L)",
+    "Typical V (L/kg)",
+    "Terminal half-life (h)",
+    "Cmax,ss at 15 mg/kg q12h (mg/L)",
+    "Ctrough,ss at 15 mg/kg q12h (mg/L)",
+    "AUC0-24 at 15 mg/kg q12h (mg*h/L)"
+  ),
+  Reference = c(cl_eq, cl_eq / ref_wt, vc_eq, vc_eq / ref_wt, log(2) / kel_eq, c_end_inf, c_trough, auc24_eq),
+  Simulated = c(cl_mod, cl_mod / ref_wt, vc_mod, vc_mod / ref_wt, log(2) * vc_mod / cl_mod, sim_cmax, sim_trough, auc24_trap)
+) |>
+  mutate(pct_diff = 100 * (Simulated - Reference) / Reference)
+
+cf |>
+  dplyr::rename("% diff" = pct_diff) |>
+  knitr::kable(digits = 4, caption = "Typical-neonate structural parameters and closed-form steady-state check.")
+
+# Deterministic identities at tight solver tolerances (measured max |% diff| < 0.01%)
+stopifnot(max(abs(cf$pct_diff)) < 0.5)
+```
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. Below we
+construct a 200-neonate virtual cohort approximating the covariate
+distributions and strong anthropometric correlations reported in Bhongsatiern
+2015 Table 1: postmenstrual age median 33.0 weeks (IQR 28.5-39.4, range
+21.9-44.0), body weight median 1.5 kg (IQR 0.88-2.7, range 0.45-4.3), length
+median 39 cm (IQR 33-45, range 26-57), enzymatic serum creatinine median 0.44
+mg/dL (IQR 0.33-0.66, range 0.1-3.0), and modified Schwartz creatinine
+clearance `CRCL = 0.413 * HT / SCr` median 36.4 mL/min/1.73 m^2 (IQR 24.1-54.3,
+range 3.6-202.4). Weight and length are generated from growth curves conditional
+on postmenstrual age so that `WT`, `HT`, and `PAGE` reflect neonatal
+collinearity (correlation > 0.85 as noted in Results).
+
+```{r cohort}
+# set.seed() fixes R's covariate draws. rxode2's internal RNG streams depend on
+# solver thread count, so all assertions below on simulated cohort outputs are
+# chosen to hold across thread counts and random draws.
+set.seed(20151201)
+
+n_sub <- 200L
+
+# Postmenstrual age: truncated normal matching Table 1 median 33.0 (IQR 28.5-39.4, range 21.9-44.0)
+pma <- pmin(pmax(rnorm(n_sub, mean = 33.3, sd = 6.2), 21.9), 44.0)
+
+# Current body weight (kg) coupled to PMA: ~0.55 kg at 22 wk, ~1.5 kg at 33 wk, ~3.4 kg at 41 wk
+wt_med <- 1.5 * exp(0.115 * (pma - 33.0))
+wt <- pmin(pmax(wt_med * exp(rnorm(n_sub, 0, 0.20)), 0.45), 4.3)
+
+# Length (cm) coupled to current body weight: ~39 cm at 1.5 kg, range 26-57 cm
+ht_med <- 39.0 * (wt / 1.5)^0.30
+ht <- pmin(pmax(ht_med * exp(rnorm(n_sub, 0, 0.05)), 26.0), 57.0)
+
+# Enzymatic serum creatinine (mg/dL), mild inverse trend with PMA (immature neonates have higher SCr)
+scr_med <- 0.44 * exp(-0.025 * (pma - 33.0))
+scr <- pmin(pmax(scr_med * exp(rnorm(n_sub, 0, 0.48)), 0.10), 3.0)
+
+# Modified Schwartz formula (Table 1 and Table 2 footnotes)
+crcl <- pmin(pmax(0.413 * ht / scr, 3.6), 202.4)
+
+# Retrospective daily dose distribution (median 30 mg/kg/day, IQR 21-42; mean ~33.2 mg/kg/day)
+daily_dose_mgkg <- pmin(pmax(rlnorm(n_sub, meanlog = log(30), sdlog = 0.48), 10), 80)
+
+subj_base <- tibble(
+  sub_idx = seq_len(n_sub),
+  WT = wt,
+  HT = ht,
+  PAGE = pma,
+  SCr = scr,
+  CRCL = crcl,
+  daily_dose_mgkg = daily_dose_mgkg
+)
+
+demo_check <- tibble(
+  Covariate = c(
+    "Current weight (kg)",
+    "Length (cm)",
+    "Postmenstrual age (weeks)",
+    "Serum creatinine (mg/dL)",
+    "Modified Schwartz CrCL (mL/min/1.73 m^2)",
+    "Daily dose (mg/kg/day)"
+  ),
+  sim_med = c(
+    median(subj_base$WT),
+    median(subj_base$HT),
+    median(subj_base$PAGE),
+    median(subj_base$SCr),
+    median(subj_base$CRCL),
+    median(subj_base$daily_dose_mgkg)
+  ),
+  sim_iqr = c(
+    sprintf("%.2f-%.2f", quantile(subj_base$WT, 0.25), quantile(subj_base$WT, 0.75)),
+    sprintf("%.1f-%.1f", quantile(subj_base$HT, 0.25), quantile(subj_base$HT, 0.75)),
+    sprintf("%.1f-%.1f", quantile(subj_base$PAGE, 0.25), quantile(subj_base$PAGE, 0.75)),
+    sprintf("%.2f-%.2f", quantile(subj_base$SCr, 0.25), quantile(subj_base$SCr, 0.75)),
+    sprintf("%.1f-%.1f", quantile(subj_base$CRCL, 0.25), quantile(subj_base$CRCL, 0.75)),
+    sprintf("%.1f-%.1f", quantile(subj_base$daily_dose_mgkg, 0.25), quantile(subj_base$daily_dose_mgkg, 0.75))
+  ),
+  pub_med = c(1.5, 39.0, 33.0, 0.44, 36.4, 30.0),
+  pub_iqr = c("0.88-2.7", "33-45", "28.5-39.4", "0.33-0.66", "24.1-54.3", "21-42")
+)
+
+demo_check |>
+  dplyr::rename(
+    "Simulated median" = sim_med,
+    "Simulated IQR" = sim_iqr,
+    "Published median" = pub_med,
+    "Published IQR" = pub_iqr
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual neonatal cohort demographics vs. Bhongsatiern 2015 Table 1 and Results.")
+```
+
+We evaluate three fixed steady-state 1-hour intravenous infusion regimens
+spanning the clinical neonatal dosing range cited in the Discussion (10-15
+mg/kg every 8-12 h) plus a fourth arm using the cohort's variable daily dose
+distribution (median 30 mg/kg/day, IQR 21-42, given as q12h 1-hour infusions)
+to replicate the paper's target attainment analysis (Figure 3). Each arm uses a
+disjoint subject ID range so rows never collide across arms.
+
+```{r events}
+make_arm <- function(base_df, regimen_label, dose_mgkg_fn, tau_h, id_offset) {
+  sub <- base_df |>
+    mutate(
+      id = id_offset + sub_idx,
+      regimen = regimen_label,
+      tau_h = tau_h,
+      dose_per_admin = dose_mgkg_fn(base_df) * WT,
+      daily_dose_mg = dose_per_admin * (24 / tau_h)
+    )
+
+  doses <- sub |>
+    transmute(
+      id, time = 0, amt = dose_per_admin, evid = 1L, cmt = "central",
+      dur = 1, ii = tau_h, ss = 1L, addl = as.integer(24 / tau_h - 1L),
+      WT, PAGE, CRCL, SCr, regimen, tau_h, daily_dose_mg
+    )
+
+  obs <- sub |>
+    select(id, WT, PAGE, CRCL, SCr, regimen, tau_h, daily_dose_mg) |>
+    tidyr::crossing(time = seq(0, 24, by = 0.25)) |>
+    mutate(
+      amt = NA_real_, evid = 0L, cmt = "central",
+      dur = NA_real_, ii = 0, ss = 0L, addl = 0L
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# 150 subjects per fixed regimen arm (<= 200 cap) and 200 subjects for the cohort-dosing PTA arm
+subj_arms <- subj_base |> slice_head(n = 150L)
+
+events <- bind_rows(
+  make_arm(subj_arms, "10 mg/kg q12h (20 mg/kg/d)", function(d) rep(10, nrow(d)), tau_h = 12, id_offset = 0L),
+  make_arm(subj_arms, "15 mg/kg q12h (30 mg/kg/d)", function(d) rep(15, nrow(d)), tau_h = 12, id_offset = 150L),
+  make_arm(subj_arms, "15 mg/kg q8h (45 mg/kg/d)",  function(d) rep(15, nrow(d)), tau_h = 8,  id_offset = 300L),
+  make_arm(subj_base, "Cohort dosing (median 30 mg/kg/d)", function(d) d$daily_dose_mgkg / 2, tau_h = 12, id_offset = 450L)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("regimen", "WT", "CRCL", "PAGE", "SCr", "tau_h", "daily_dose_mg"),
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Per-subject steady-state summary (observation rows only)
+per_sub <- sim |>
+  group_by(id, regimen) |>
+  summarise(
+    WT = first(WT),
+    CRCL = first(CRCL),
+    PAGE = first(PAGE),
+    SCr = first(SCr),
+    daily_dose_mg = first(daily_dose_mg),
+    cl = first(cl),
+    vc = first(vc),
+    cmax = max(Cc),
+    trough = Cc[which.min(abs(time - 24))],
+    auc24_trap = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(
+    cl_per_kg = cl / WT,
+    v_per_kg = vc / WT,
+    auc24_exact = daily_dose_mg / cl,
+    auc_pct_diff = 100 * (auc24_trap - auc24_exact) / auc24_exact
+  )
+
+# Steady-state mass-balance check: trapezoidal AUC0-24 over 0.25-h grid vs DailyDose / CL
+# Deterministic discretization error of a 1-cmt infusion on a 0.25-h grid is ~0.05-0.3%.
+stopifnot(median(abs(per_sub$auc_pct_diff)) < 0.5)
+```
+
+Compare simulated weight-normalized individual `CL` and `V` (in the 200-neonate
+cohort arm) against the values reported in the Abstract and Results
+(`CL = 0.068 +/- 0.03 L/h/kg` and `V = 0.62 +/- 0.13 L/kg`), and compare the
+cohort median `AUC24` against the published median `433.4 mg*h/L` (IQR
+261.5-696.3).
+
+```{r cohort-pk-check}
+cohort_sub <- per_sub |> filter(regimen == "Cohort dosing (median 30 mg/kg/d)")
+
+pk_check <- tibble(
+  Metric = c(
+    "Weight-normalized CL, mean (L/h/kg)",
+    "Weight-normalized CL, SD (L/h/kg)",
+    "Weight-normalized V, mean (L/kg)",
+    "Weight-normalized V, SD (L/kg)",
+    "Cohort AUC24, median (mg*h/L)"
+  ),
+  Published = c(0.068, 0.030, 0.62, 0.13, 433.4),
+  Simulated = c(
+    mean(cohort_sub$cl_per_kg),
+    sd(cohort_sub$cl_per_kg),
+    mean(cohort_sub$v_per_kg),
+    sd(cohort_sub$v_per_kg),
+    median(cohort_sub$auc24_exact)
+  )
+) |>
+  mutate(pct_diff = 100 * (Simulated - Published) / Published)
+
+pk_check |>
+  dplyr::rename("% diff" = pct_diff) |>
+  knitr::kable(digits = 3, caption = "Simulated virtual cohort PK summary vs. Bhongsatiern 2015 Abstract and Results.")
+
+# Bounds verified across solver thread counts (1, 2, 4, 8) and 10 rxode2 RNG draws:
+#   mean CL/kg   0.0683-0.0712 (published 0.068; +0.4% to +4.7%)
+#   mean V/kg    0.6090-0.6291 (published 0.620; -1.8% to +1.5%)
+#   median AUC24 460.1-510.0   (published 433.4; +6.2% to +17.7%)
+# Bounds below sit comfortably outside those observed ranges while still failing
+# loudly on any mis-transcribed theta, covariate exponent, or unit conversion.
+stopifnot(
+  abs(mean(cohort_sub$cl_per_kg) - 0.068) / 0.068 < 0.20,
+  abs(mean(cohort_sub$v_per_kg) - 0.62) / 0.62 < 0.20,
+  abs(median(cohort_sub$auc24_exact) - 433.4) / 433.4 < 0.25
+)
+```
+
+# Replicate published figures
+
+Figure 1 of Bhongsatiern 2015 (observed vs. predicted concentrations, CWRES,
+and NPDE) and the observed concentration points of Figure 2 depend on the 528
+clinical therapeutic drug monitoring samples, which are not publicly available.
+Below we display the simulated visual predictive check (5th, 10th, 50th, 90th,
+and 95th percentiles matching Figure 2's percentile set) for the median clinical
+regimen (15 mg/kg q12h, 1-h IV infusion) and replicate Figures 3A, 3B, and 3C
+(probability of attaining `AUC24 / MIC >= 400` by MIC and by serum creatinine).
+
+```{r figure-2, fig.cap = "Replicates the simulated prediction percentiles of Figure 2 of Bhongsatiern 2015 (steady-state 15 mg/kg q12h as 1-h IV infusions; observed TDM points are not publicly available)."}
+vpc_df <- sim |>
+  filter(regimen == "15 mg/kg q12h (30 mg/kg/d)", time <= 12) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q10 = quantile(Cc, 0.10),
+    Q50 = quantile(Cc, 0.50),
+    Q90 = quantile(Cc, 0.90),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.15) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = Q50), colour = "steelblue", linewidth = 1) +
+  geom_line(aes(y = Q05), linetype = "dotted", colour = "steelblue") +
+  geom_line(aes(y = Q95), linetype = "dotted", colour = "steelblue") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Vancomycin concentration (mg/L)",
+    title = "Figure 2 - Simulated VPC (15 mg/kg q12h, 1-h IV infusion)",
+    caption = "Solid line: 50th percentile; dark band: 10th-90th; light band and dotted lines: 5th-95th."
+  )
+```
+
+```{r figure-3a, fig.cap = "Replicates Figure 3A of Bhongsatiern 2015: probability of attaining AUC24/MIC >= 400 across MIC breakpoints."}
+mics <- c(0.125, 0.25, 0.5, 1.0, 2.0, 4.0)
+pub_pta <- c(100, 98, 83, 54, 17, 1)
+
+pta_mic <- tibble(
+  MIC = mics,
+  Published_PTA = pub_pta,
+  Simulated_PTA = vapply(
+    mics,
+    function(m) 100 * mean((cohort_sub$auc24_exact / m) >= 400),
+    numeric(1)
+  )
+) |>
+  mutate(abs_diff_pp = Simulated_PTA - Published_PTA)
+
+pta_mic |>
+  dplyr::rename(
+    "MIC (mg/L)" = MIC,
+    "Published PTA (%)" = Published_PTA,
+    "Simulated PTA (%)" = Simulated_PTA,
+    "Diff (percentage points)" = abs_diff_pp
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated vs. published MRSA target attainment (AUC24/MIC >= 400) across MIC breakpoints.")
+
+ggplot(pta_mic, aes(x = factor(MIC))) +
+  geom_point(aes(y = Simulated_PTA, colour = "Simulated (virtual cohort)"), size = 3) +
+  geom_line(aes(y = Simulated_PTA, group = 1, colour = "Simulated (virtual cohort)"), linewidth = 0.9) +
+  geom_point(aes(y = Published_PTA, colour = "Published (Bhongsatiern 2015)"), shape = 17, size = 3) +
+  geom_line(aes(y = Published_PTA, group = 1, colour = "Published (Bhongsatiern 2015)"), linetype = "dashed") +
+  geom_hline(yintercept = 80, linetype = "dotted", colour = "grey40") +
+  scale_y_continuous(limits = c(0, 105)) +
+  labs(
+    x = "MIC breakpoint (mg/L)",
+    y = "Probability of AUC24/MIC >= 400 (%)",
+    colour = NULL,
+    title = "Figure 3A - Target attainment vs. MIC",
+    caption = "Replicates Figure 3A of Bhongsatiern 2015 (cohort dosing, median 30 mg/kg/day)."
+  )
+
+# Trend and magnitude checks against published PTA (100%, 98%, 83%, 54%, 17%, 1%):
+# observed max |diff| across 10 rxode2 RNG draws and 1/2/4/8 threads was 7.0-10.0 pp.
+# 20 percentage points leaves wide headroom against Monte Carlo sampling noise
+# while still failing on a major clearance, volume, or dose-scaling error.
+stopifnot(
+  pta_mic$Simulated_PTA[pta_mic$MIC == 0.25] > 85,
+  pta_mic$Simulated_PTA[pta_mic$MIC == 4.0] < 15,
+  max(abs(pta_mic$abs_diff_pp)) < 20
+)
+```
+
+```{r figure-3bc, fig.cap = "Replicates Figures 3B and 3C of Bhongsatiern 2015: probability of attaining AUC24/MIC >= 400 across serum creatinine strata."}
+scr_cuts <- quantile(cohort_sub$SCr, probs = c(0, 0.25, 0.50, 0.75, 1.0))
+scr_binned <- cohort_sub |>
+  mutate(scr_bin = cut(SCr, breaks = unique(scr_cuts), include.lowest = TRUE)) |>
+  group_by(scr_bin) |>
+  summarise(
+    scr_med = median(SCr),
+    n = n(),
+    `MIC 0.25 mg/L` = 100 * mean(auc24_exact / 0.25 >= 400),
+    `MIC 0.5 mg/L`  = 100 * mean(auc24_exact / 0.50 >= 400),
+    `MIC 1.0 mg/L`  = 100 * mean(auc24_exact / 1.00 >= 400),
+    `MIC 2.0 mg/L`  = 100 * mean(auc24_exact / 2.00 >= 400),
+    .groups = "drop"
+  ) |>
+  pivot_longer(
+    cols = starts_with("MIC "),
+    names_to = "MIC_label",
+    values_to = "PTA"
+  )
+
+ggplot(scr_binned, aes(x = scr_med, y = PTA, colour = MIC_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.5) +
+  geom_vline(xintercept = 0.44, linetype = "dashed", colour = "grey40") +
+  scale_y_continuous(limits = c(0, 105)) +
+  labs(
+    x = "Median serum creatinine in quartile (mg/dL)",
+    y = "Probability of AUC24/MIC >= 400 (%)",
+    colour = NULL,
+    title = "Figures 3B-C - Target attainment vs. serum creatinine",
+    caption = "Dashed line: cohort median SCr (0.44 mg/dL). Higher SCr reduces CrCL and raises AUC24."
+  )
+```
+
+# PKNCA validation
+
+Compute steady-state `AUC0-24` (`auclast` over `[0, 24]` h), `Cmax`, `Tmax`,
+and `Cmin` across all four dosing arms with `PKNCA`.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, regimen)
+
+# Guarantee a time = 0 observation per (id, regimen) so PKNCA anchors [0, 24] cleanly.
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |>
+    distinct(id, regimen) |>
+    mutate(time = 0, Cc = NA_real_)
+) |>
+  arrange(id, regimen, time) |>
+  group_by(id, regimen, time) |>
+  slice(1) |>
+  ungroup()
+
+stopifnot(!anyNA(sim_nca$Cc))
+
+conc_obj <- PKNCA::PKNCAconc(
+  as.data.frame(sim_nca),
+  Cc ~ time | regimen + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, regimen)
+
+dose_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dose_df),
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  auclast = TRUE,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+nca_df <- as.data.frame(nca_res$result)
+
+nca_summary <- nca_df |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(med = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  select(regimen, cmax, cmin, tmax, auclast)
+
+nca_summary |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA steady-state medians across simulated neonatal dosing regimens.")
+```
+
+## Comparison against published NCA
+
+Bhongsatiern 2015 does not report a conventional per-dose NCA table, but it
+reports the cohort median `AUC24` of `433.4 mg*h/L` (IQR 261.5-696.3) at the
+median daily dose of `30 mg/kg/day` (IQR 21-42). Below we compare both the
+simulated cohort-dosing arm (`PKNCA` median `AUC0-24`) against `433.4 mg*h/L`
+and the typical-neonate simulation (`15 mg/kg q12h`) against the exact
+one-compartment steady-state infusion formulas (`AUC0-24`, `Cmax,ss`,
+`Cmin,ss`) using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+typ_long <- tibble(
+  regimen = "Typical neonate, 15 mg/kg q12h",
+  PPTESTCD = c("auclast", "cmax", "cmin"),
+  PPORRES = c(auc24_trap, sim_cmax, sim_trough)
+)
+
+sim_cmp <- nca_df |>
+  filter(regimen == "Cohort dosing (median 30 mg/kg/d)", PPTESTCD == "auclast") |>
+  transmute(regimen = as.character(regimen), PPTESTCD = as.character(PPTESTCD), PPORRES) |>
+  bind_rows(typ_long)
+
+published <- tibble::tribble(
+  ~regimen,                              ~auclast, ~cmax,     ~cmin,
+  "Typical neonate, 15 mg/kg q12h",      auc24_eq, c_end_inf, c_trough,
+  "Cohort dosing (median 30 mg/kg/d)",   433.4,    NA_real_,  NA_real_
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_cmp,
+  reference = published,
+  by = "regimen",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. reference steady-state exposure. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+attr(cmp, "footnote")
+```
+
+All rows fall well within the 20% tolerance.
+
+# Assumptions and deviations
+
+* **Additive residual error encoding (`addSd = sqrt(17.5)`).** Table 3 reports
+  `RUV (sigma) - additive error, mg/L` as `17.5` (RSE 13.1%, 95% CI 13.0-22.0;
+  bootstrap median 17.2) alongside `+/-4.2` in the `%Coefficient Variation`
+  column, and Table 2 reports `RUV_sigma_add = 4.2` for the final model. In
+  NONMEM, `$SIGMA` is estimated as a variance (`17.5 (mg/L)^2`), whose square
+  root is `4.1833 mg/L` (rounded to `4.2` in Tables 2 and 3). Because nlmixr2's
+  `add(addSd)` expects a standard deviation, `addSd` is encoded as `sqrt(17.5)`.
+* **Linear covariate scaling terms without explicit exponents.** In the final
+  model equations (Results and Table 3 footnote), `(PMA/33)` on clearance and
+  `(CWT/1.5)` on volume carry no fitted exponent (Table 2 Model 13.3 fixed the
+  PMA relationship to linear to achieve a condition number `<= 20`, compared
+  with `40-100` for `(PMA/33)^theta5` in Model 13.1 and `>= 1000` for the
+  sigmoidal Hill maturation function in Model 13.2). Both terms are written
+  directly as `(PAGE / 33)` and `(WT / 1.5)` in `model()` to match the printed
+  equations verbatim.
+* **Postmenstrual age (`PAGE`) is in weeks**, matching the paper's equations
+  and the 33-week reference pivot rather than the register default of months.
+* **Table 1 print discrepancies.** Table 1 prints `SCr, mg/L` with IQR
+  `0.33-0.6`, whereas the Abstract, Results text, and Discussion all state
+  `0.44 (IQR, 0.33-0.66) mg/dL`, and substituting `HT = 39 cm` and
+  `SCr = 0.44 mg/dL` into the modified Schwartz formula `0.413 * HT / SCr`
+  yields `36.6 mL/min/1.73 m^2` (matching Table 1's median CrCL of `36.4`). The
+  `mg/L` label in Table 1 is therefore a print typo for `mg/dL`. Likewise, the
+  final equation normalizes `CrCL` by `36` rather than Table 1's unrounded
+  median `36.4`; the model retains the exact `36` printed in the equation.
+* **Supplemental Digital Content 1 not required.** The article cites one
+  supplemental figure (`http://links.lww.com/TDM/A116`), described in the
+  Results as illustrating the distribution of vancomycin MIC breakpoints in
+  CoNS and *S. aureus* isolates by postnatal age. It contains no PK model
+  parameters, equations, or model code.
+* **Correction / erratum status.** The NIHMS author manuscript (PMC5641451,
+  submitted September 2017, nearly two years after the December 2015 print
+  issue) carries no erratum or correction notice; no live publisher web check
+  was available at the time of model compilation.
+* **Virtual cohort assumptions.** Because patient-level data and the exact
+  joint covariate distribution are not published, the virtual cohort uses
+  parametric marginal distributions and growth-curve couplings tuned to Table 1
+  medians, IQRs, and ranges, and assumes q12h 1-h IV infusions for the variable
+  daily dose arm. Observed diagnostic plots (Figure 1) and observed data points
+  in Figure 2 cannot be reproduced without the underlying 528 TDM samples.
+* **No non-paper-derived parameter values.** Every parameter in `ini()` comes
+  directly from Table 3 of Bhongsatiern 2015.

@@ -16288,6 +16288,8 @@ navbar:
         href: articles/Bae_2019_vancomycin.html
       - text: "Vancomycin (Bai 2026)"
         href: articles/Bai_2026_vancomycin.html
+      - text: "Vancomycin (Bhongsatiern 2015)"
+        href: articles/Bhongsatiern_2015_vancomycin.html
       - text: "Vancomycin (Borkenstein 2026)"
         href: articles/Borkenstein_2026_intravitreal_geometry.html
       - text: "Vancomycin (Buelga 2005)"
@@ -17673,6 +17675,7 @@ articles:
   - articles/Bhagunde_2026_lecanemab_biomarkers
   - articles/Bhagunde_2026_lecanemab_cdrsb
   - articles/Bhatnagar_2024_upadacitinib
+  - articles/Bhongsatiern_2015_vancomycin
   - articles/Bi_2017_peginterferon_alfa_2a
   - articles/Bi_2018_testosteroneCypionate
   - articles/Bian_2024_lefamulin
