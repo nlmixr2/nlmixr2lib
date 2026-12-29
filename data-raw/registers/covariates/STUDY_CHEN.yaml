@@ -1,0 +1,32 @@
+names:
+- STUDY_CHEN
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject enrolled in Study 2 of the Lau 2026 pooled paracetamol analysis
+  (the previously published Chen et al. study: single 1500 mg oral paracetamol liquid
+  in patients with obesity scheduled for laparoscopic Roux-en-Y gastric bypass, United
+  States, fasted); 0 = otherwise.'
+reference_category: 0. Paired with `STUDY_PAPAYA`; when both are 0 the subject is
+  in Study 3 (van Rongen intravenous), the reference cohort.
+source_aliases:
+- alias: FLG1
+  note: '`FLG1` -- the NONMEM flag in the deposited control stream (Supplementary
+    Materials 3), set by `IF (ID.GT.300) FLG1=1`.'
+  from: bullet
+example_models: Lau_2026_paracetamol.R
+notes: The most load-bearing of the two indicators. It selects the Study 2 gallbladder-emptying
+  schedule (480 and 660 min post-dose, the latest of the three studies, consistent
+  with the fasted state), four structural multipliers -- 1.94 on the oxidative intrinsic
+  hepatic clearance, 0.650 on the PCM-GLU elimination clearance, 0.826 on the PCM-SUL
+  elimination clearance and 1.59 on the PCM-CYS & PCM-MER elimination clearance --
+  the switch of the PCM-CYS & PCM-MER residual error from proportional to purely additive
+  (0.288 umol/L), and the Study 2 fold increase in the combined paracetamol residual
+  error (1.87). Lau 2026 Discussion attributes the structural multipliers to the higher
+  BMI of the Study 2 cohort at total body weights comparable to the other studies,
+  hypothesising metabolic-associated fatty liver disease (MAFLD) as the mechanism;
+  the covariate is therefore a cohort marker standing in for an unmeasured hepatic-status
+  covariate rather than a study-conduct artefact, and that reading should be preserved
+  in the per-model `covariateData` notes.
+gloss: canonical for Lau 2026 paracetamol Chen oral-liquid study cohort indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

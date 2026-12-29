@@ -1,0 +1,26 @@
+names:
+- SCORE_CKM2S2_BAG
+type: continuous
+scope: specific
+units: (score)
+description: 'CKM2S2-BAG score: an integer point score built from cardiovascular-kidney-metabolic
+  (CKM) health metrics to predict 10-year cardiovascular risk (Yang Z, Zhou P, Fan
+  F, et al. iScience 2025;28:112780). Points per Chai 2026 Table 1: age 1 per 10 years
+  above the 40-49 reference band; male sex 2; current smoking 2; systolic blood pressure
+  1 per 10 mmHg above 120; fasting blood glucose 1 per 10 mg/dL above 100; non-HDL
+  cholesterol 1 per 10 mg/dL above 160; eGFR 1 per 10 mL/min/1.73 m^2 below 90. Higher
+  = greater multi-organ CKM burden. The developers'' risk strata are low (<= 4), intermediate
+  (5-9) and high (> 9). Time-fixed per subject in the founding model (assessed at
+  enrolment). Units: points.'
+example_models: Chai_2026_metoprolol.R
+notes: 'Reference: the founding model uses only a dichotomy of the score, `SCORE_CKM2S2_BAG
+  > 11` (the cohort median), formed inside `model()`; check the source cut before
+  reuse, since the developers'' own high-risk cut is > 9. Named per the `SCORE_<instrument>`
+  family (`SCORE_CCI`, `SCORE_ISAR`, ...). The raw score is registered rather than
+  a `_GT11` indicator because the cut is cohort-specific (the median of a 42-subject
+  cohort) and the source tabulates the raw score per subject, so a later paper using
+  a different cut can reuse the column. Distinct from `CKM` stage (the AHA 0-4 staging
+  of CKM syndrome, not registered), which Chai 2026 screened separately (stage 3 vs
+  4) and did not retain.'
+gloss: canonical for CKM2S2-BAG cardiovascular-kidney-metabolic risk score
+section: Critical-illness severity

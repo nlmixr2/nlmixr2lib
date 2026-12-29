@@ -1,0 +1,36 @@
+names:
+- CONC_TFVDP_FMOLMC
+type: continuous
+scope: specific
+units: fmol/million cells
+description: 'Tenofovir-diphosphate (TFVdp) concentration in rectal mucosal mononuclear
+  cells (MMCs), measured 30 minutes postdose and supplied externally as a per-explant
+  exogenous covariate that drives the linear drug-effect term of an ex vivo HIV-1
+  viral-dynamics model. TFVdp has no PK compartment in the consuming PD model: the
+  concentration is provided as data (from a companion PK model) rather than computed
+  inside the model. Applied concentration in the cellular matrix; distinct from the
+  modelled state and from the `CP_<DRUG>` plasma-PD-driver family.'
+source_aliases:
+- alias: CP
+  note: '`CP` -- MMC TFVdp concentration column in the Jayachandran 2021 Supplementary
+    Model Code 2 NONMEM control stream.'
+  from: bullet
+example_models:
+- Jayachandran_2021_tenofovir_p24.R
+- Jayachandran_2021_tenofovir.R
+notes: 'Reference: enters the linear drug effect `E = slope * CONC_TFVDP_FMOLMC *
+  exp(-kdeg * t)`, where t is the ex vivo assay time; set to 0 for a baseline (no-treatment)
+  explant, giving E = 0. Member of the applied-drug-concentration `CONC_<DRUG>_<UNITS>`
+  family (siblings `CONC_RIFAMPICIN_MGL`, `CONC_VORI_NGML`, `CONC_VENETOCLAX_MGL`,...);
+  like `CONC_VENETOCLAX_MGL` the consuming model has no PK compartment for the driving
+  drug and takes the concentration as data from a companion PK model, exposing it
+  as a covariate so the published PD equations are encoded faithfully. The unit token
+  is `FMOLMC` (femtomoles per million cells) because intracellular nucleotide anabolites
+  are assayed per cell count rather than per volume; this is the first `CONC_` member
+  reported on that basis, and a future model measuring an intracellular anabolite
+  in fmol/million cells should reuse the token. Distinct from a plasma or in-vitro-medium
+  concentration: the value is an intracellular, cell-count-normalised anabolite concentration
+  in a specific mucosal cell population.'
+gloss: canonical for mucosal-mononuclear-cell tenofovir-diphosphate concentration
+  driving an ex vivo HIV-1 viral-dynamics PK/PD model
+section: Drug exposure metrics

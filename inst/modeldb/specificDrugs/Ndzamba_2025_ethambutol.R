@@ -265,7 +265,7 @@ Ndzamba_2025_ethambutol <- function() {
     label("Absorption rate constant ka from the absorption compartment (1/h)") # Table 2 Absorption rate constant 0.877 1/h (0.755-1.02); THETA 3
     lmtt <- log(0.717)
     label("Mean transit time MTT with e-275 Rifafour (h)") # Table 2 Mean transit time 0.717 h (0.641-0.788); THETA 7
-    lnn <- fixed(log(3))
+    lntr <- fixed(log(3))
     label("Number of transit compartments NN; the chain has NN + 1 compartments (unitless)") # Table 2 Transit compartments (NN) 3 (FIXED); THETA 12
     lfdepot <- fixed(log(1))
     label("Oral bioavailability F with e-275 Rifafour (unitless)") # Table 2 Bioavailability (F) 1 (FIXED); THETA 4
@@ -371,10 +371,10 @@ Ndzamba_2025_ethambutol <- function() {
     vp <- exp(lvp) * (WT / 57)^e_wt_vp
     ka <- exp(lka + iov_ka * iov_scale)
     mtt <- exp(lmtt + iov_mtt * iov_scale) * mtt_form
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale) * f_form
 
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp

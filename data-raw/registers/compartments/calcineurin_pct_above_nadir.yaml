@@ -1,0 +1,28 @@
+names:
+- calcineurin_pct_above_nadir
+role: Percentage by which a patient's calcineurin (CN) activity at a given time exceeds
+  that same patient's lowest (nadir) CN activity over the sampled profile, `100 *
+  (I(t) - I_nadir) / I_nadir`, where I is CN activity measured in a cell lysate (e.g.
+  PBMC dephosphorylation of the RIIp peptide, pmol RII/min/mg protein). Zero at the
+  patient's nadir and positive elsewhere; a calcineurin inhibitor drives it DOWN,
+  so higher values mean LESS inhibition. Normalising to the within-subject nadir removes
+  between-patient differences in nadir activity before the PD fit. Used as the observation
+  variable of direct-effect calcineurin-inhibitor concentration-response models.
+source_aliases:
+- alias: calcineurin_pct_above_nadir
+  note: '`% inhibition Inadir` (Fontova 2023 Equation 2) -- translate to `calcineurin_pct_above_nadir`.
+    Despite the source wording, the quantity is the activity above the nadir, not
+    an inhibition.'
+  from: header
+example_models: Fontova_2023_tacrolimus.R
+notes: 'Drug-agnostic: any calcineurin inhibitor (tacrolimus, ciclosporin, voclosporin)
+  observed through the same nadir-normalised transform should reuse it. Distinct from
+  absolute CN activity and from activity normalised to the pre-dose value (the paper''s
+  companion `% inhibition Imin`, Fontova 2023 Equation 1, `100 * (I_min - I(t)) /
+  I_min`, where I_min is the patient''s minimum inhibition, i.e. maximum activity);
+  each of those would need its own canonical. The normalising nadir is a per-patient
+  data constant, not a model parameter. Residual error follows the standard per-output
+  rule (`addSd` for a single-output model, `addSd_calcineurin_pct_above_nadir` when
+  multi-output).'
+gloss: canonical calcineurin activity relative to the within-subject nadir
+section: Standard clinical PD-output biomarkers

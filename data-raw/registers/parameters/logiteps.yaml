@@ -1,0 +1,17 @@
+names:
+- logiteps
+- eps
+type: paper-named-param
+role: Logit-transformed fractional treatment effectiveness or inhibition. The bare
+  `eps` is the same fraction on the natural scale, needed wherever the source sets
+  it to an endpoint of the interval -- an untreated arm is `eps = 0`, which has no
+  logit.
+example_models:
+- Desmee_2015_PSA_mCRPC.R
+- Neant_2023_covid19_news2.R
+- Tarek_2020_hydroxychloroquine_qsp.R
+notes: 'The bare form was added 2026-12-26. Distinct from the residual-error terms
+  that rxode2 also spells `eps`: this is a structural efficacy fraction inside `model()`,
+  never an unexplained-variability term.'
+gloss: canonical logit-transformed fractional treatment effectiveness or inhibition
+section: Paper-named mechanistic parameters

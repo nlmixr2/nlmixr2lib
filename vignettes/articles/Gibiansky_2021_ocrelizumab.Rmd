@@ -1,0 +1,405 @@
+---
+title: "Ocrelizumab (Gibiansky 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ocrelizumab (Gibiansky 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gibiansky_2021_ocrelizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gibiansky_2021_ocrelizumab"))$description`
+* Article: <https://doi.org/10.1111/bcp.14658> (open access)
+
+Ocrelizumab is a humanized anti-CD20 IgG1 monoclonal antibody given as 600 mg
+intravenously every 24 weeks in relapsing (RMS) and primary progressive (PPMS)
+multiple sclerosis. Gibiansky 2021 developed a population PK model from the
+Phase II dose-finding study WA21493 and the Phase III OPERA I and OPERA II
+studies in RMS, and evaluated it externally against the ORATORIO Phase III
+study in PPMS without re-estimation. The model is two-compartment with a total
+clearance that is the sum of a time-independent component and a
+time-dependent component that declines exponentially with time on treatment
+(attributed to depletion of CD20-positive B cells, i.e. target-mediated
+disposition):
+
+`CL(t) = CL_inf + CL_T0 * exp(-k_des * t)`
+
+In the Phase II open-label extension (OLE), which followed a treatment-free
+period with partial B-cell recovery, time was reset to zero and a separate,
+smaller initial time-dependent clearance `CL_T02` was estimated.
+
+The paper's pharmacodynamic analysis (the proportion of patients with blood
+B-cell counts of 5 cells/uL or less, by Cmean quartile; Figure 1) is
+graphical, without a fitted exposure-response model, so the library model
+covers the PK only.
+
+# Population
+
+The PK data set had 4901 quantifiable serum samples from 941 RMS patients
+(Phase II: 1182 samples from 159 patients; OPERA I: 1866 from 393; OPERA II:
+1853 from 389). Mean (SD) body weight was 74.8 (17.9) kg in RMS and 72.4
+(17.2) kg in PPMS; mean (SD) age 37.3 (9.17) and 44.6 (7.85) years; mean (SD)
+baseline B-cell count 0.245 (0.136) and 0.232 (0.148) x 10^9/L. The 2.5th and
+97.5th percentiles of body weight were 48.5 and 116 kg, and of baseline
+B-cell count 0.0715 and 0.598 x 10^9/L (Table 4). Samples below the
+250 ng/mL LLOQ (13% in RMS) were excluded. The paper does not report the sex
+distribution.
+
+The same information is available programmatically via
+`readModelDb("Gibiansky_2021_ocrelizumab")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment structure, IV infusion into central | n/a | Results; Table 2 runs 102-107 |
+| `CL(t) = CL_inf + CL_T0 * exp(-kdes * t)` | n/a | Table 2 run 103 |
+| `lcl_exp_inf` (CL_inf) | 0.17 L/day | Table 3 theta1 |
+| `lvc` (V1) | 2.78 L | Table 3 theta2 |
+| `lvp` (V2) | 2.68 L | Table 3 theta3 |
+| `lq` (Q) | 0.294 L/day | Table 3 theta4 |
+| `lcl_exp_kdes` (kdes) | 1.11 1/year = 1.11/365.25 1/day | Table 3 theta5 |
+| `lcl_exp_component_start` (CLT0) | 0.0489 L/day | Table 3 theta6 |
+| `lcl_exp_component_ole` (CLT02) | 0.0199 L/day | Table 3 theta7 |
+| `e_wt_cl_exp_inf` | 0.684 | Table 3 theta8 (reference 75 kg, footnote a) |
+| `e_wt_vc` | 0.397 | Table 3 theta9 |
+| `e_wt_vp` | 0.853 | Table 3 theta10 |
+| `e_wt_q` | 0.75 (fixed) | Table 3 theta11 |
+| `e_wt_cl_exp_component` | 0.981 | Table 3 theta12 |
+| `e_sex_vc` (male / female) | 1.12 | Table 3 theta13; Table 4 (+11.7%) |
+| `e_blbcell_cl_exp_inf`, form `1 + theta * (BLBCELL/225 - 1)` | 0.0403 | Table 3 theta14 (reference 0.225 x 10^9/L, footnote c); form from Table 4 |
+| `etalcl_exp_inf`, `etalvc` block | 0.0535, 0.026, 0.0453 | Table 3 Omega(1,1), Omega(1,2), Omega(2,2) |
+| `etalq` | 0.239 | Table 3 Omega(3,3) |
+| `etalcl_exp_component` | 0.125 | Table 3 Omega(4,4) |
+| `expSd_early` (TAD <= 1 day) | sqrt(0.0346) = 0.186 | Table 3 Sigma(1,1); Table 2 runs 102 and 107 |
+| `expSd_late` (TAD > 1 day) | sqrt(0.0487) = 0.221 | Table 3 Sigma(2,2) |
+
+# Virtual cohort
+
+The cohort mirrors the RMS population: body weight log-normal with the
+reported mean 74.8 kg and SD 17.9 kg, truncated to the 38-170 kg range of
+Figure 1; baseline B-cell count log-normal with mean 245 and SD 136 cells/uL;
+65% female (an assumption; see below). Two regimens are simulated over the
+96-week controlled treatment period of OPERA I/II, each with 200 virtual
+patients: the 600 mg flat dose (2 x 300 mg on days 1 and 15, then 600 mg at
+weeks 24, 48 and 72) and the 8 mg/kg weight-based alternative of Table 5
+(2 x 4 mg/kg, then 8 mg/kg).
+
+```{r cohort}
+n_per_arm <- 200
+set.seed(20210601)
+rxode2::rxSetSeed(20210601)
+
+lnorm_draw <- function(n, mean, sd) {
+  sdlog <- sqrt(log(1 + (sd / mean)^2))
+  rlnorm(n, log(mean) - sdlog^2 / 2, sdlog)
+}
+
+cohort <- data.frame(
+  ID = seq_len(n_per_arm),
+  WT = pmin(pmax(lnorm_draw(n_per_arm, 74.8, 17.9), 38), 170),
+  BLBCELL = lnorm_draw(n_per_arm, 245, 136),
+  SEXF = rbinom(n_per_arm, 1, 0.65),
+  STUDY_WA21493_OLE = 0
+)
+summary(cohort[, c("WT", "BLBCELL", "SEXF")])
+```
+
+# Simulation
+
+Infusion durations are not reported in the paper; 2.5 h for 300 mg and
+3.5 h for 600 mg are used. Times are in days from the first infusion.
+
+```{r events}
+dose_times <- c(0, 14, 168, 336, 504)
+obs_times <- sort(unique(c(
+  seq(0, 672, by = 1),
+  dose_times + 2.5 / 24, dose_times + 3.5 / 24
+)))
+
+make_events <- function(cohort, regimen) {
+  doses <- lapply(seq_len(nrow(cohort)), function(i) {
+    wt <- cohort$WT[i]
+    amt <- if (regimen == "600 mg") {
+      c(300, 300, 600, 600, 600)
+    } else {
+      c(4, 4, 8, 8, 8) * wt
+    }
+    dur <- c(2.5, 2.5, 3.5, 3.5, 3.5) / 24
+    data.frame(id = cohort$ID[i], time = dose_times, amt = amt, rate = amt / dur, evid = 1, cmt = "central")
+  })
+  obs <- expand.grid(id = cohort$ID, time = obs_times)
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$evid <- 0
+  obs$cmt <- "central"
+  dplyr::bind_rows(dplyr::bind_rows(doses), obs) |>
+    dplyr::left_join(cohort, by = c("id" = "ID")) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(treatment = regimen)
+}
+
+events <- dplyr::bind_rows(
+  make_events(cohort, "600 mg"),
+  make_events(cohort, "8 mg/kg") |> dplyr::mutate(id = id + n_per_arm)
+)
+
+mod <- readModelDb("Gibiansky_2021_ocrelizumab")
+sim <- rxode2::rxSolve(mod, events, keep = c("treatment", "WT"), returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Typical-value checks
+
+The paper reports a terminal half-life of 26 days, a half-life of 33 weeks for
+the decline of the time-dependent clearance, and an initial time-dependent
+clearance that is about 20% of the total initial clearance. These are
+closed-form properties of the typical parameters (female, 75 kg, 225 B
+cells/uL).
+
+```{r typical}
+p <- list(clinf = 0.17, vc = 2.78, vp = 2.68, q = 0.294, clt0 = 0.0489, kdes = 1.11 / 365.25)
+k10 <- p$clinf / p$vc
+k12 <- p$q / p$vc
+k21 <- p$q / p$vp
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+checks <- data.frame(
+  Quantity = c(
+    "Terminal half-life at CL = CL_inf (days)",
+    "Half-life of the time-dependent clearance (weeks)",
+    "CL_T0 / (CL_inf + CL_T0) at time 0 (%)"
+  ),
+  Paper = c(26, 33, 20),
+  Model = c(log(2) / beta, log(2) / p$kdes / 7, 100 * p$clt0 / (p$clinf + p$clt0))
+)
+checks$Model <- signif(checks$Model, 3)
+knitr::kable(checks)
+stopifnot(
+  abs(log(2) / beta - 26) < 1,
+  abs(log(2) / p$kdes / 7 - 33) < 1
+)
+```
+
+The covariate effects of Table 4 follow directly from the coefficients; the
+baseline B-cell effect reproduces the table only in the linear normalised form
+used by the model (see Assumptions and deviations).
+
+```{r table4}
+tab4 <- data.frame(
+  Parameter = c("CLinf", "CLinf", "CLinf", "CLinf", "V1", "V1", "V1", "CLT0", "CLT0", "V2", "V2", "Q", "Q"),
+  Covariate = c("WT 48.5", "WT 116", "B cells 71.5", "B cells 598", "WT 48.5", "WT 116", "Male", "WT 48.5", "WT 116", "WT 48.5", "WT 116", "WT 48.5", "WT 116"),
+  Paper = c(-25.8, 34.8, -2.7, 6.7, -15.9, 18.9, 11.7, -34.8, 53.4, -31.1, 45.1, -27.9, 38.7),
+  Model = 100 * (c(
+    (48.5 / 75)^0.684, (116 / 75)^0.684,
+    1 + 0.0403 * (71.5 / 225 - 1), 1 + 0.0403 * (598 / 225 - 1),
+    (48.5 / 75)^0.397, (116 / 75)^0.397, 1.12,
+    (48.5 / 75)^0.981, (116 / 75)^0.981,
+    (48.5 / 75)^0.853, (116 / 75)^0.853,
+    (48.5 / 75)^0.75, (116 / 75)^0.75
+  ) - 1)
+)
+tab4$Model <- round(tab4$Model, 1)
+knitr::kable(tab4, caption = "Covariate effects (% change from the reference patient). Replicates Table 4 of Gibiansky 2021.")
+# 1.12 is the rounded estimate of the 11.7% male effect; all other rows agree to rounding.
+stopifnot(all(abs(tab4$Model - tab4$Paper) < 0.6))
+```
+
+# Concentration-time profiles
+
+```{r profiles}
+sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 7, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time since first infusion (weeks)", y = "Ocrelizumab serum concentration (ug/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 90% interval of 200 virtual RMS patients per regimen (IPRED, no residual error)."
+  )
+```
+
+# PKNCA validation
+
+Cmean in the paper is the cumulative AUC up to the last dose plus 24 weeks
+divided by that duration, i.e. the average concentration over days 0-672 for a
+patient who received all four doses. PKNCA computes it as `cav` over that
+interval; AUCtau and Cmax are computed over the last dosing interval (weeks
+72-96).
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 504),
+  end = c(672, 672),
+  cav = c(TRUE, FALSE),
+  auclast = c(FALSE, TRUE),
+  cmax = c(FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+```
+
+## Cmean distribution (Table 5)
+
+```{r table5}
+cav <- nca_res |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    Mean = mean(PPORRES), Median = median(PPORRES),
+    P05 = quantile(PPORRES, 0.05), P95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  )
+table5 <- data.frame(
+  treatment = c("600 mg", "8 mg/kg"),
+  Mean = c(19.3, 18.2), Median = c(18.9, 18.1), P05 = c(11.8, 12.6), P95 = c(28.1, 24.6)
+)
+dplyr::bind_rows(
+  dplyr::mutate(table5, Source = "Gibiansky 2021 Table 5"),
+  dplyr::mutate(cav, Source = "Simulated")
+) |>
+  dplyr::mutate(dplyr::across(c(Mean, Median, P05, P95), ~ signif(.x, 3))) |>
+  dplyr::arrange(treatment, Source) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Mean (ug/mL)" = Mean, "Median (ug/mL)" = Median,
+    "5th percentile" = P05, "95th percentile" = P95
+  ) |>
+  knitr::kable(caption = "Cmean over the 96-week treatment period. Replicates Table 5 of Gibiansky 2021.")
+
+# Structural check on the centre of the distribution; a mis-transcribed clearance
+# or volume moves the median by tens of percent.
+stopifnot(all(abs(cav$Median / table5$Median - 1) < 0.15))
+```
+
+The RMS Cmean quartile limits in the Figure 1 legend (15.38, 18.72 and
+22.17 ug/mL) give a second view of the same distribution:
+
+```{r quartiles}
+q_sim <- quantile(dplyr::filter(nca_res, PPTESTCD == "cav", treatment == "600 mg")$PPORRES, c(0.25, 0.5, 0.75))
+knitr::kable(data.frame(
+  Quartile = c("Q1/Q2 limit", "Median", "Q3/Q4 limit"),
+  Paper = c(15.38, 18.72, 22.17),
+  Simulated = signif(unname(q_sim), 4)
+), caption = "Cmean quartile limits, 600 mg flat dose (Figure 1A legend of Gibiansky 2021).")
+```
+
+## Comparison against published values
+
+```{r nca-compare}
+reference <- data.frame(treatment = c("600 mg", "8 mg/kg"), cav = c(18.9, 18.1))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::filter(nca_res, PPTESTCD == "cav"),
+  reference = reference,
+  by = "treatment",
+  params = "cav",
+  units = c(cav = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median Cmean over weeks 0-96: simulated versus Table 5. * differs by more than 20%.")
+```
+
+## Body-weight categories
+
+The Results report that, relative to the 60-90 kg group, Cmax is 19% higher
+below 60 kg and 13% lower above 90 kg, and AUCtau is 26% higher and 21% lower.
+
+```{r weight-categories}
+wt_cat <- nca_res |>
+  dplyr::filter(treatment == "600 mg", PPTESTCD %in% c("cmax", "auclast"), start == 504) |>
+  dplyr::left_join(dplyr::distinct(sim, id, WT), by = "id") |>
+  dplyr::mutate(wt_cat = cut(WT, c(0, 60, 90, Inf), labels = c("< 60 kg", "60-90 kg", "> 90 kg"), right = FALSE)) |>
+  dplyr::group_by(PPTESTCD, wt_cat) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop") |>
+  dplyr::mutate(wt_cat = as.character(wt_cat)) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::mutate(pct = 100 * (med / med[wt_cat == "60-90 kg"] - 1)) |>
+  dplyr::ungroup()
+
+wt_cmp <- wt_cat |>
+  dplyr::filter(wt_cat != "60-90 kg") |>
+  dplyr::left_join(
+    data.frame(
+      PPTESTCD = c("cmax", "cmax", "auclast", "auclast"),
+      wt_cat = c("< 60 kg", "> 90 kg", "< 60 kg", "> 90 kg"),
+      Paper = c(19, -13, 26, -21)
+    ),
+    by = c("PPTESTCD", "wt_cat")
+  )
+wt_cmp |>
+  dplyr::mutate(PPTESTCD = ifelse(PPTESTCD == "cmax", "Cmax", "AUCtau"), pct = round(pct, 1)) |>
+  dplyr::select(PPTESTCD, wt_cat, Paper, pct) |>
+  dplyr::rename("Exposure" = PPTESTCD, "Weight category" = wt_cat, "Paper (%)" = Paper, "Simulated (%)" = pct) |>
+  knitr::kable(caption = "Exposure in the last dosing interval relative to 60-90 kg (600 mg flat dose).")
+
+# Direction and rough size of the weight effect; the category medians of a
+# 200-patient cohort carry several percent of sampling noise.
+stopifnot(all(sign(wt_cmp$pct) == sign(wt_cmp$Paper)), all(abs(wt_cmp$pct - wt_cmp$Paper) < 12))
+```
+
+# Assumptions and deviations
+
+* **Baseline B-cell effect form.** Table 3 footnote c describes the baseline
+  B-cell coefficient (printed `VLinf,BCD19`, which Table 4 shows acts on
+  `CL_inf`) as the power coefficient of a power function. A power function
+  with coefficient 0.0403 gives -4.5% and +4.0% at the 2.5th and 97.5th
+  percentiles, whereas Table 4 reports -2.7% and +6.7%; the linear normalised
+  form `1 + 0.0403 * (BCD19 / 0.225 - 1)` reproduces both exactly, and the
+  Results confirm "<7% increase at the 97.5th percentile". The model uses the
+  linear form. The effect is small either way.
+* **CLT02 for the Phase II OLE.** The covariate `STUDY_WA21493_OLE = 1`
+  replaces CLT0 by CLT02. The paper does not say whether the weight effect and
+  the random effect of CLT0 also apply to CLT02; the model applies both. In the
+  source data, time was reset to zero at the start of the OLE, so a
+  simulation of that period must start its own time origin at the first OLE
+  dose. Simulations of treatment-naive patients use `STUDY_WA21493_OLE = 0`.
+* **kdes units.** Table 3 reports kdes per year; it is converted with
+  365.25 days per year. The resulting half-life (32.6 weeks) matches the
+  33 weeks in the Results.
+* **Residual error.** The residual error is exponential (additive on the log
+  scale), with separate variances for samples within 1 day of a dose
+  (`expSd_early`) and later (`expSd_late`). Table 3 labels the first stratum
+  `TAD <= 1` and Table 2 `TAD < 1`; the model uses `tad() <= 1` (days).
+* **Virtual cohort.** Body weight and baseline B-cell count are drawn from
+  log-normal distributions matching the reported means and SDs; the proportion
+  of women (65%) is an assumption, since the paper does not report sex. The
+  actual analysis data set (and hence Table 5) reflects the real covariate
+  mix.
+* **Infusion durations.** Not reported; 2.5 h for 300 mg and 3.5 h for
+  600 mg are assumed. They have no visible effect on Cmean or AUCtau over
+  24-week intervals.
+* **Table 5 regimen.** The paper does not state the exact regimen behind
+  Table 5; the 96-week OPERA schedule (2 x 300 mg, then three 600 mg
+  infusions) with Cmean over weeks 0-96 is used, matching the Cmean definition
+  in the Methods.
+* **Pharmacodynamics.** The B-cell analysis is graphical (Figure 1) and has
+  no fitted model, so it is not part of the library model.
+* **Covariates not retained.** Age, race and ethnicity were screened in the
+  full covariate model and are listed in `covariatesDataExcluded`.

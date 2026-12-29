@@ -1,0 +1,444 @@
+---
+title: "Native and pegylated E. coli asparaginase (Sethuramalingam 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Native and pegylated E. coli asparaginase (Sethuramalingam 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Biosimilar native and pegylated asparaginase in Indian children with ALL
+
+Sethuramalingam et al. (2026) randomized 28 Indian children with newly
+diagnosed acute lymphoblastic leukemia (ALL) to intramuscular biosimilar
+native *E. coli* asparaginase (N-Asp, 10,000 IU/m^2) or biosimilar pegylated
+asparaginase (P-Asp, Hamsyl, 1,000 IU/m^2) during ICiCLe induction. Plasma
+asparaginase activity after the first dose of each arm was described by a
+separate one-compartment model with first-order absorption and linear
+elimination, fit in Monolix 2020R1. Body surface area (BSA) entered the
+volume of distribution and clearance of both models as a power of the
+centred log-BSA.
+
+The two arms were fit independently, so the package carries two models:
+
+* `Sethuramalingam_2026_asparaginase` -- native E. coli asparaginase (N-Asp)
+* `Sethuramalingam_2026_pegasparaginase` -- pegylated asparaginase (P-Asp)
+
+Links:
+
+* Article: <https://doi.org/10.1186/s12885-026-16362-y>
+* PubMed: <https://pubmed.ncbi.nlm.nih.gov/42304309/>
+* Trial registration: CTRI/2019/06/019520
+
+## Population
+
+From Table 1 of the paper (14 children per arm, all Indian of South Asian
+ethnicity, age 1-18 years by eligibility):
+
+| Characteristic | N-Asp (n = 14) | P-Asp (n = 14) |
+|---|---|---|
+| Age, years, mean (SD) | 7.71 (5.09) | 6.00 (3.78) |
+| Female, n (%) | 4 (28.6) | 6 (42.9) |
+| Weight, kg, median [IQR] | 20.23 [12.58, 29.65] | 14.50 [11.96, 19.50] |
+| Height, cm, median [IQR] | 113.5 [71, 169] | 100 [90, 136] |
+| BSA, m^2, median [IQR] | 0.80 [0.58, 1.08] | 0.64 [0.56, 0.79] |
+| B-ALL / T-ALL, n | 11 / 3 | 12 / 2 |
+
+PK samples were drawn at 0, 0.0167, 0.333, 1, 2, 4, 24 and 72 h after the
+first N-Asp dose and at 0, 0.0833, 3, 6, 24, 48, 168 and 336 h after the
+first P-Asp dose. Activity was measured with the indooxine assay (LLOQ
+2.34 IU/L). The same facts are stored in each model's `population`
+metadata.
+
+## Source trace
+
+| Element | N-Asp value | P-Asp value | Source |
+|---|---|---|---|
+| Structure: 1-cmt, first-order absorption, linear elimination | -- | -- | Results, "PopPK of N-Asp and P-Asp" |
+| `lka` (ka, 1/h) | log(0.054) | log(0.020) | Table 3, final `ka_pop` |
+| `lvc` (V, L) | log(5.43) | log(1.31) | Table 3, final `V_pop` |
+| `lcl` (CL, L/h) | log(0.32) | log(0.004) | Table 3, final `Cl_pop` |
+| `e_bsa_vc` | 1.86 | 2.03 | Table 3, final `beta_V_logtBSA` |
+| `e_bsa_cl` | 0.14 | 1.40 | Table 3, final `beta_Cl_logtBSA` |
+| BSA centring value (m^2) | 0.80 | 0.64 | Table 1 arm median (see Assumptions) |
+| `etalka` variance | 0.15^2 | 0.41^2 | Table 3, final `omega_ka` (SD) |
+| `etalvc` variance | 1.13^2 | 0.42^2 | Table 3, final `omega_V` (SD) |
+| `etalcl` variance | 1.09^2 | 0.12^2 | Table 3, final `omega_Cl` (SD) |
+| `addSd` (IU/L) | 5.73 | 12.78 | Table 3, final `a` |
+| `propSd` | 0.41 | 0.18 | Table 3, final `b` |
+| Dose | 10,000 IU/m^2 IM | 1,000 IU/m^2 IM | Methods, Procedure |
+
+The individual parameters are
+
+```
+ka = exp(lka + etalka)
+V  = exp(lvc + etalvc + e_bsa_vc * log(BSA / BSA_ref))
+CL = exp(lcl + etalcl + e_bsa_cl * log(BSA / BSA_ref))
+Cc = central / V          (IU / L = IU/L of asparaginase activity)
+```
+
+## Typical-value profiles
+
+A typical child at each arm's median BSA receives the BSA-based first dose
+into the intramuscular depot. The paper's Figure 3 medians (read by the
+maintainers from the figure) are shown for orientation.
+
+```{r typical}
+mod_n <- readModelDb("Sethuramalingam_2026_asparaginase")
+mod_p <- readModelDb("Sethuramalingam_2026_pegasparaginase")
+
+arms <- data.frame(
+  treatment = c("N-Asp", "P-Asp"),
+  dose_per_m2 = c(10000, 1000),
+  bsa_median = c(0.80, 0.64),
+  bsa_q1 = c(0.58, 0.56),
+  bsa_q3 = c(1.08, 0.79),
+  tend = c(72, 336)
+)
+models <- list(`N-Asp` = mod_n, `P-Asp` = mod_p)
+
+typical_events <- function(arm, times) {
+  bsa <- arm$bsa_median
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = arm$dose_per_m2 * bsa, evid = 1L, cmt = "depot", BSA = bsa),
+    data.frame(id = 1L, time = times, amt = 0, evid = 0L, cmt = "central", BSA = bsa)
+  )
+}
+
+typ <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  arm <- arms[i, ]
+  times <- seq(0, arm$tend, length.out = 241)
+  s <- rxode2::rxSolve(rxode2::zeroRe(models[[arm$treatment]]), typical_events(arm, times),
+                       returnType = "data.frame")
+  s$treatment <- arm$treatment
+  s
+}))
+
+fig3_median <- data.frame(
+  treatment = c(rep("N-Asp", 3), rep("P-Asp", 4)),
+  time = c(4, 24, 72, 24, 48, 168, 336),
+  Cc = c(175, 255, 65, 200, 310, 355, 220)
+)
+
+ggplot(typ, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = fig3_median, shape = 4, size = 3, colour = "firebrick") +
+  geom_hline(yintercept = 100, linetype = "dashed") +
+  facet_wrap(~treatment, scales = "free") +
+  labs(x = "Time after first dose (h)", y = "Asparaginase activity (IU/L)",
+       caption = "Line: typical value at the arm median BSA. Crosses: Figure 3 simulated medians.")
+```
+
+### Closed-form check
+
+For a one-compartment model with first-order absorption the ODE solution must
+equal the Bateman function, and the total exposure must satisfy
+`AUC(0-inf) = Dose / CL`. Both sides use the same typical parameters, so the
+difference is purely numerical.
+
+```{r closed-form}
+closed_form_check <- function(arm, ui) {
+  p <- ui$theta
+  bsa <- arm$bsa_median
+  ka <- exp(p[["lka"]])
+  v <- exp(p[["lvc"]])
+  cl <- exp(p[["lcl"]])
+  k <- cl / v
+  dose <- arm$dose_per_m2 * bsa
+  times <- c(1, 4, 24, 72, 168, 336)
+  s <- rxode2::rxSolve(rxode2::zeroRe(ui), typical_events(arm, times), returnType = "data.frame")
+  bateman <- dose * ka / (v * (ka - k)) * (exp(-k * s$time) - exp(-ka * s$time))
+  long <- rxode2::rxSolve(rxode2::zeroRe(ui),
+                          typical_events(arm, seq(0, 40 * log(2) / min(k, ka), length.out = 20001)),
+                          returnType = "data.frame")
+  auc <- sum(diff(long$time) * (head(long$Cc, -1) + tail(long$Cc, -1)) / 2)
+  data.frame(
+    treatment = arm$treatment,
+    max_rel_err_bateman = max(abs(s$Cc - bateman) / bateman),
+    auc_trapezoid = auc,
+    dose_over_cl = dose / cl
+  )
+}
+cf <- dplyr::bind_rows(
+  closed_form_check(arms[1, ], rxode2::rxode2(mod_n)),
+  closed_form_check(arms[2, ], rxode2::rxode2(mod_p))
+)
+knitr::kable(cf, digits = c(0, 8, 0, 0))
+stopifnot(
+  all(cf$max_rel_err_bateman < 1e-4),
+  all(abs(cf$auc_trapezoid / cf$dose_over_cl - 1) < 1e-3)
+)
+```
+
+## Virtual cohort
+
+Each arm gets 200 virtual children. BSA is drawn from a log-normal
+distribution matched to the arm's Table 1 median and interquartile range,
+and the dose is the arm's per-m^2 dose times BSA. Random effects are drawn
+in base R from the published variances and passed to the model with the
+random effects zeroed, so the cohort is the same on every machine.
+
+```{r cohort}
+n_per_arm <- 200
+set.seed(20261023)
+
+draw_arm <- function(arm, ui, id_offset) {
+  sdlog <- log(arm$bsa_q3 / arm$bsa_q1) / (2 * qnorm(0.75))
+  # Both models have a diagonal omega, so independent normal draws suffice.
+  om <- ui$omega
+  etas <- vapply(diag(om), function(v) rnorm(n_per_arm, 0, sqrt(v)), numeric(n_per_arm))
+  colnames(etas) <- rownames(om)
+  data.frame(
+    id = id_offset + seq_len(n_per_arm),
+    treatment = arm$treatment,
+    BSA = exp(rnorm(n_per_arm, log(arm$bsa_median), sdlog)),
+    etas
+  )
+}
+
+cohort <- list(
+  `N-Asp` = draw_arm(arms[1, ], rxode2::rxode2(mod_n), 0),
+  `P-Asp` = draw_arm(arms[2, ], rxode2::rxode2(mod_p), 1000)
+)
+dplyr::bind_rows(cohort) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    bsa_median = median(BSA),
+    bsa_q1 = quantile(BSA, 0.25),
+    bsa_q3 = quantile(BSA, 0.75)
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+## Simulation
+
+```{r simulate}
+sim_arm <- function(arm, ui, subj, times) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = subj$id, time = 0, amt = arm$dose_per_m2 * subj$BSA, evid = 1L, cmt = "depot"),
+    tidyr::expand_grid(id = subj$id, time = times) |>
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::left_join(subj[, c("id", "BSA")], by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  params <- subj[, c("id", "etalka", "etalvc", "etalcl")]
+  s <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, params = params, returnType = "data.frame")
+  s$treatment <- arm$treatment
+  s
+}
+
+grid <- list(`N-Asp` = seq(0, 72, by = 1), `P-Asp` = seq(0, 336, by = 4))
+sim <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  arm <- arms[i, ]
+  sim_arm(arm, models[[arm$treatment]], cohort[[arm$treatment]], grid[[arm$treatment]])
+}))
+```
+
+### Replicates Figure 3 of Sethuramalingam 2026
+
+```{r figure-3}
+pct <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p25 = quantile(Cc, 0.25), p50 = median(Cc),
+    p75 = quantile(Cc, 0.75), p95 = quantile(Cc, 0.95), .groups = "drop"
+  )
+
+ggplot(pct, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey85") +
+  geom_ribbon(aes(ymin = p25, ymax = p75), fill = "grey60") +
+  geom_line(aes(y = p50)) +
+  geom_point(data = fig3_median, aes(y = Cc), shape = 4, size = 3, colour = "firebrick") +
+  geom_hline(yintercept = 100, linetype = "dashed") +
+  facet_wrap(~treatment, scales = "free") +
+  labs(x = "Time after first dose (h)", y = "Asparaginase activity (IU/L)",
+       caption = "Bands: 5-95th and 25-75th percentiles; line: median; crosses: Figure 3 medians.")
+```
+
+Simulated percentiles at the Figure 3 time points:
+
+```{r figure-3-table}
+pct |>
+  dplyr::inner_join(dplyr::rename(fig3_median, fig3_median = Cc), by = c("treatment", "time")) |>
+  dplyr::select(treatment, time, fig3_median, p05, p50, p95) |>
+  dplyr::rename(
+    "Arm" = treatment, "Time (h)" = time, "Figure 3 median (read)" = fig3_median,
+    "Simulated 5th" = p05, "Simulated median" = p50, "Simulated 95th" = p95
+  ) |>
+  knitr::kable(digits = 0)
+```
+
+### Subtherapeutic trough activity
+
+The paper reports that the N-Asp simulation fell below the 100 IU/L
+therapeutic threshold "around 45-55% of the time", that 9 of 14 N-Asp and
+0 of 14 P-Asp patients had an observed trough below 100 IU/L, and observed
+median troughs of 71 IU/L (N-Asp, 72 h) and 218 IU/L (P-Asp, 336 h).
+
+```{r trough}
+trough <- sim |>
+  dplyr::filter((treatment == "N-Asp" & time == 72) | (treatment == "P-Asp" & time == 336)) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median_trough = median(Cc),
+    frac_below_100 = mean(Cc < 100)
+  ) |>
+  dplyr::mutate(
+    observed_median = c(71, 218),
+    observed_frac_below_100 = c(9 / 14, 0)
+  )
+knitr::kable(trough, digits = 2)
+
+stopifnot(
+  # N-Asp: the published simulation was subtherapeutic 45-55% of the time.
+  dplyr::between(trough$frac_below_100[trough$treatment == "N-Asp"], 0.35, 0.70),
+  # P-Asp: essentially no subject drops below 100 IU/L by 336 h.
+  trough$frac_below_100[trough$treatment == "P-Asp"] < 0.10
+)
+```
+
+## PKNCA validation
+
+Table 2 of the paper reports NCA of the observed first-dose data. To compare
+like with like, the virtual cohort is sampled on each arm's study sampling
+times and analysed with PKNCA.
+
+```{r pknca}
+sample_times <- list(
+  `N-Asp` = c(0, 0.0167, 0.333, 1, 2, 4, 24, 72),
+  `P-Asp` = c(0, 0.0833, 3, 6, 24, 48, 168, 336)
+)
+sparse <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  arm <- arms[i, ]
+  sim_arm(arm, models[[arm$treatment]], cohort[[arm$treatment]], sample_times[[arm$treatment]])
+}))
+
+conc_df <- sparse |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  arm <- arms[i, ]
+  subj <- cohort[[arm$treatment]]
+  data.frame(id = subj$id, time = 0, dose = arm$dose_per_m2 * subj$BSA, treatment = arm$treatment)
+}))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id)
+
+intervals <- dplyr::bind_rows(
+  data.frame(treatment = arms$treatment, start = 0, end = Inf,
+             cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE),
+  data.frame(treatment = arms$treatment, start = 0, end = arms$tend, auclast = TRUE)
+)
+intervals[is.na(intervals)] <- FALSE
+
+# The study sampling leaves only two post-peak points in each arm (24 and
+# 72 h for N-Asp, 168 and 336 h for P-Asp), so the terminal slope is fit to
+# two points, as the paper's "linear modeling of the terminal section" must
+# have been; PKNCA's default of three points would leave most profiles
+# without a half-life.
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(min.hl.points = 2, allow.tmax.in.half.life = TRUE)
+))
+```
+
+### Comparison against Table 2
+
+```{r nca-compare}
+reference <- data.frame(
+  treatment = c("N-Asp", "P-Asp"),
+  aucinf.obs = c(26007, 240877),
+  auclast = c(24373, 97341),
+  cmax = c(588.31, 352.69),
+  tmax = c(24, 148),
+  half.life = c(20.46, 160.50)
+)
+
+cmp <- ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  units = c(cmax = "IU/L", tmax = "h", auclast = "h*IU/L",
+            aucinf.obs = "h*IU/L", half.life = "h")
+)
+knitr::kable(cmp)
+```
+
+`r paste(attr(cmp, "footnote"), collapse = " ")`
+
+The simulated medians use model-predicted concentrations without residual
+error and a virtual BSA distribution reconstructed from a median and IQR,
+whereas Table 2 summarises 14 observed profiles per arm. For N-Asp the
+simulated Cmax and AUC(0-72) medians sit about a third below the observed
+Table 2 medians. The published model shows the same gap: in the paper's own
+VPC (Figure 2a) the observed median at 24 h is about 400 IU/L against a
+model-predicted median of about 260 IU/L, and the Figure 3a simulated median
+at 24 h is about 255 IU/L. The shortfall belongs to the published N-Asp
+model (an inter-individual SD of about 1.1 on both V and CL fitted to 14
+children), not to this implementation.
+
+For P-Asp the half-life and `AUC(0-inf)` rest on a slope through the 168 h
+and 336 h samples, which still carry slow absorption (the typical
+absorption half-life is `log(2) / 0.020` = 35 h and the typical elimination
+half-life `log(2) * 1.31 / 0.004` = 227 h at the median BSA), so the
+two-point slope of the model profiles is longer than the paper's observed
+median of 160.5 h. The Table 2 `AUC(0-inf)` median is also hard to reconcile
+with the other Table 2 medians: `AUC(0-336) + C336 * t1/2 / log(2)` =
+97,341 + 218 x 160.5 / 0.693, about 148,000 h*IU/L, against the printed
+240,877. For the published model the typical `AUC(0-inf)` is exactly
+`Dose / CL` = 640 / 0.004 = 160,000 h*IU/L (see the closed-form check
+above), close to the simulated median; the P-Asp `AUC(0-inf)` and
+half-life rows are therefore not evidence against the implementation.
+
+## Assumptions and deviations
+
+* **BSA centring.** Table 3 names the covariate `logtBSA`, Monolix's
+  centred log-transformed covariate, while the Results display equations
+  print an uncentred `log(BSA)`. The uncentred reading is implausible as
+  printed: it would raise the typical P-Asp volume from the base-model
+  1.44 L to about 3.6 L at 1 m^2, and predict P-Asp peaks and AUC(0-336)
+  more than twice the Table 2 medians and the Figure 2b/3b simulated
+  medians. Monolix's centring constant is not printed, so the maintainers
+  centre each model at the arm's Table 1 median BSA (0.80 m^2 for N-Asp,
+  0.64 m^2 for P-Asp). If Monolix centred on a (weighted) mean BSA, the
+  true reference differs slightly from these medians.
+* **N-Asp BSA exponent on V.** The Results equation prints 1.85; Table 3
+  prints 1.86. The model uses the Table 3 value.
+* **Random effects.** Table 3 labels omega as the standard deviation of the
+  random effect; the model variances are the squared values.
+* **Residual error.** Table 3 gives an additive (`a`) and a proportional
+  (`b`) component without naming the Monolix error model. The model uses
+  Monolix's `combined1` form (`a + b * f`, the standard deviations add).
+* **Covariates screened but not retained.** Age, sex, type of ALL (B- vs
+  T-ALL), weight and height were screened and not retained; they are listed
+  under `covariatesDataExcluded` in both models.
+* **Simulation design.** The virtual cohorts use a log-normal BSA
+  distribution matched to the Table 1 median and IQR (the paper does not
+  give individual BSA values). The Figure 3 medians plotted above were read
+  from the figure by the maintainers and are approximate. Simulated N-Asp
+  medians lie above the Figure 3a medians while the subtherapeutic
+  fraction at 72 h agrees with the published 45-55%; the paper's
+  simulation used the 14 observed subjects' covariates, which this cohort
+  does not reproduce.
+* **First dose only.** Both models were fit to the first dose; neither
+  includes anti-asparaginase antibody formation or time-varying clearance,
+  so later doses of the induction schedule are extrapolations.

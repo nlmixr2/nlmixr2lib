@@ -1,0 +1,25 @@
+names:
+- DOSE_GLUCOSAMINE_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Once-daily oral glucosamine dose of the subject or treatment arm, in
+  mg/day; 0 for placebo. Supplied as a covariate column rather than as dosing events
+  for models that drive their pharmacodynamics from a steady-state exposure computed
+  from the daily dose, with no PK compartment.
+source_aliases:
+- alias: dose_mg
+  note: '`dose_mg` -- the Soheili 2026 MATLAB simulator argument (`simulate_glucosamine.m`);
+    `Dose` in the paper''s Module A equation.'
+  from: bullet
+example_models: Soheili_2026_glucosamine.R
+notes: 'Reference: enters linearly through a reference scaling of the steady-state
+  effective synovial concentration, `Csyn = 0.30 * (F / 0.22) * (DOSE_GLUCOSAMINE_MGD
+  / 1500)` ug/mL, in `Soheili_2026_glucosamine.R` (1500 mg/day of crystalline glucosamine
+  sulfate is the reference). Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family,
+  with the `MGD` daily-dose unit of [[DOSE_EMPA_MGD]]. The dose is of the glucosamine
+  salt as labelled (crystalline glucosamine sulfate or glucosamine hydrochloride);
+  the salt form is carried separately in `FORM_GLUCOSAMINE_HYDROCHLORIDE`, which selects
+  the bioavailability. Placebo arms are 0 mg/day.'
+gloss: canonical for the once-daily oral glucosamine dose, in mg/day
+section: Drug exposure metrics

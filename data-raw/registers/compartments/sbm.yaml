@@ -1,0 +1,22 @@
+names:
+- sbm
+role: The number of spontaneous bowel movements (SBMs; bowel movements without rescue
+  laxative use in the previous 24 h) recorded in a patient's daily diary, truncated
+  at a paper-specific maximum and modelled as an ordered-categorical endpoint `sbm
+  ~ c(p0, ..., p<K-1>)`. rxode2 numbers the categories from 1, so simulated category
+  k is an SBM count of k - 1 and the unlisted last category is the truncation level
+  ("K or more").
+source_aliases:
+- alias: DVORD
+  note: '`DVORD`, `SBM` -- Al-Huniti 2016 control stream.'
+  from: header
+- alias: SBM
+  note: '`DVORD`, `SBM` -- Al-Huniti 2016 control stream.'
+  from: header
+example_models: AlHuniti_2016_naloxegol_sbm.R
+notes: Holds an ordinal category, not a concentration. The weekly SBM frequency used
+  in responder definitions is a sum of daily counts and is not a model output. Distinct
+  from stool-consistency or straining scores, which are separate patient-reported
+  scales.
+gloss: canonical daily spontaneous-bowel-movement count ordinal observation
+section: Standard clinical PD-output biomarkers

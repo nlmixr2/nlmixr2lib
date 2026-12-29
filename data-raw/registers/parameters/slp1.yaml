@@ -1,0 +1,12 @@
+names:
+- slp1
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  slp1: slope of inhibitory drug effect on CLL cell proliferation and homing.
+example_models:
+- Ibrahim_2023_ibrutinib_leukocyte_spd.R
+- Ibrahim_2025_ibrutinib_cll.R
+gloss: canonical slope of inhibitory drug effect on CLL cell proliferation and homing,
+  Ibrahim 2023 and Ibrahim 2025 models
+section: Parameters shared within one model lineage

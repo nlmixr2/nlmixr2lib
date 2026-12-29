@@ -1,0 +1,25 @@
+names:
+- amp1
+- amp2
+type: paper-named-param
+role: 'Absolute (not fractional) amplitude, in the rhythm''s own units, of harmonic
+  `<n>` of a multi-harmonic cosine rhythm that is ADDED to a prediction rather than
+  multiplying a baseline or a rate: `circ <- amp1 * cos(2 * pi * (TCLOCK - tacro1)
+  / P1) + amp2 * cos(2 * pi * (TCLOCK - tacro2) / P2)`. Harmonic `<n>` pairs with
+  acrophase `tacro<n>`. The multi-harmonic absolute-amplitude counterpart of the single-harmonic
+  `lamp` / `amp`, and the absolute-amplitude sibling of the fractional `kin_circ_famp<n>`.
+  The periods `P<n>` are structural constants from the source paper, stated in the
+  model comments.'
+example_models:
+- Tanneau_2022_bedaquiline_delamanid_QTcF.R
+- Vongjarudech_2025_bedaquiline_QTcTBT.R
+- Vongjarudech_2025_bedaquiline_QTcF.R
+notes: Carried on the linear scale because the source estimates the amplitudes untransformed;
+  use `lamp<n>` if a future paper estimates them on the log scale. The `_<n>` suffix
+  numbers harmonics in the order the source lists them. Distinct from `kin_circ_famp<n>`
+  (a dimensionless fraction that multiplies a production rate) and from `rbase_circ_famp`
+  (a fraction that multiplies a baseline); `amp<n>` carries an absolute amplitude
+  that is added. A single-harmonic additive rhythm drops the number (`amp` / `lamp`,
+  `tacro`).
+gloss: canonical bare absolute amplitudes of a multi-harmonic additive cosine rhythm
+section: Paper-named mechanistic parameters

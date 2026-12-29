@@ -1,0 +1,16 @@
+names:
+- drug_cd3_bonemarrow
+role: 'Drug-CD3 receptor dimer on T cells in the bone marrow site of action (pM).
+  The bone-marrow sibling of `drug_cd3_tumor`; binds free BCMA to yield the productive
+  `trimer`. Its accumulation is the mechanism behind the bell-shaped dose-response:
+  at high drug concentrations CD3 is sequestered as dimer and cannot form trimers.'
+source_aliases:
+- alias: Ab_CD3_BM
+  note: '`Ab_CD3_BM` -- Poels 2025 paper notation.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: Founding example Poels 2025 (Supplementary Eq 18). Use `drug_cd3_tumor` for
+  solid-tumour sites and this name when the site of action is marrow (haematological
+  malignancies).
+gloss: canonical drug-CD3 dimer in bone marrow
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

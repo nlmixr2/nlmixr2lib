@@ -1,0 +1,620 @@
+---
+title: "10E8.4/iMab bispecific antibody in people with or without HIV-1 (Theodore 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{10E8.4/iMab bispecific antibody in people with or without HIV-1 (Theodore 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Theodore 2026 reports the first-in-human phase 1 trial (ABA-0101) of
+10E8.4/iMab, a bispecific broadly neutralizing antibody. One arm (10E8.4)
+binds the membrane-proximal external region of HIV-1 gp41. The other is
+ibalizumab (iMab), which binds human CD4. Because the iMab arm binds CD4 on
+host cells, the antibody shows target-mediated disposition: elimination
+speeds up as concentrations fall and CD4 receptor occupancy (CD4RO) drops.
+
+The paper fits two population PK/PD models separately, and the package
+carries each as its own model file. It also applies a fixed
+combination-ART viral-decay curve to the three viremic participants, which
+is packaged as a third file:
+
+* `Theodore_2026_10E8iMab_plwoh`: people living without HIV (PLWoH),
+  IV and SC. A two-compartment model with linear clearance and a
+  *non-stationary* Michaelis-Menten elimination whose maximal velocity decays
+  from Vm,0 to Vm,inf. CD4RO follows a Hill model.
+* `Theodore_2026_10E8iMab_plwh`: people living with HIV (PLWH), IV only.
+  A two-compartment model with a *stationary* Michaelis-Menten elimination.
+  Body weight acts on Vc and baseline CD4% on clearance, with the same Hill
+  CD4RO model.
+* `Theodore_2026_10E8iMab_viralLoad`: the biphasic combination-ART
+  viral-load decay curve for the group H participants (10 mg/kg IV,
+  viremic).
+
+* Citation: `r rxode2::rxode(readModelDb("Theodore_2026_10E8iMab_plwoh"))$reference`
+* Article: <https://doi.org/10.1038/s41591-026-04472-w> (open access, PMC13375543)
+
+# Population
+
+The trial enrolled 54 participants between March 2019 and October 2021 at two
+US centres (Table 1). The PLWoH model was fitted to the 39 PLWoH who received
+active product. Of these, 24 had a single 60-min IV infusion of 0.3, 1, 3, 10
+or 30 mg/kg (groups A, C, D, E, F) and 15 a single SC injection of 1, 2.5 or
+10 mg/kg (groups B, J, K). In arms 1, 2 and 4 (placebo included), median ages
+were 28, 33.5 and 25 years and median weights 75, 82 and 67 kg; 50-67% of
+participants were female.
+
+The PLWH model was fitted to 9 men living with HIV-1 with CD4+ counts above
+350 cells/mm^3, given 10 mg/kg (group H, viremic, n = 3) or 30 mg/kg
+(group I, suppressed on ART, n = 6) IV. Their median age was 47 years
+(28-58), median weight 71 kg (55-107) and median baseline CD4 percentage
+38.5%. Serum concentrations below the 0.2 ug/mL LLoQ were treated as
+left-censored. Each model's `population` metadata holds the same
+information (`readModelDb("Theodore_2026_10E8iMab_plwoh")()$population`).
+
+# Source trace
+
+| Equation / parameter | PLWoH | PLWH | Source location |
+|---|---|---|---|
+| Two-compartment ODEs with SC depot and Michaelis-Menten term `Vm/(Km + C) * C` | yes | yes (no depot) | Methods 'PK models', ODE system |
+| `kel = Cl/Vc`, `k12 = Q/Vc`, `k21 = Q/Vp` | yes | yes | Methods 'PK models' |
+| `Vm(t) = Vm,inf + (Vm,0 - Vm,inf) exp(-vk t)` | yes | no (stationary) | Methods 'PK models'; Supplementary Fig. 4 |
+| `CD4RO = C^h / (C^h + EC50^h)` | yes | yes | Methods 'PD model' |
+| `lka` (ka) | 0.25 /day | -- | Table 3 |
+| `logitfdepot` (F, logit-normal) | 0.63 | -- | Table 3; Methods 'Population PK/PD modeling' |
+| `lcl` (Cl) | 0.13 L/day | 0.28 L/day | Table 3 |
+| `lvc` (Vc) | 2.38 L | 2.68 L | Table 3 |
+| `lq` (Q) | 0.43 L/day | 0.31 L/day | Table 3 |
+| `lvp` (Vp) | 1.38 L | 1.59 L | Table 3 |
+| `lvmax` (Vm,0; PLWH Vm) | 104.99 ug/mL/day | 10.06 ug/mL/day | Table 3 |
+| `lvmax_exp_kdes` (vk) | 11.49 /day | -- | Table 3 |
+| `lvmax_exp_inf` (Vm,inf) | 19.95 ug/mL/day | -- | Table 3 |
+| `lkm` (Km, fixed at LLoQ) | 0.2 ug/mL | 0.2 ug/mL | Table 3 and footnote; Methods |
+| `e_wt_vc` (power, ref 70 kg) | -- | 0.97 | Table 3; footnote; Supplementary Table 4 |
+| `e_cd4_pct_cl` (power, ref 38.5%) | -- | -0.59 | Table 3; footnote; Supplementary Fig. 5 |
+| `lec50` (EC50) | 0.39 ug/mL | 0.38 ug/mL | Table 3 |
+| `lhill` (h) | 0.79 | 1.90 | Table 3 |
+| `etalvc` (omega SD) | 0.23 | -- | Table 3 |
+| `etalcl` (omega SD) | 0.24 | 0.15 | Table 3 |
+| `etalec50` (omega SD) | 0.85 | -- | Table 3 |
+| `propSd` (concentration, proportional) | 0.21 | 0.26 | Table 3; Methods (normal error) |
+| `propSd_RO` (CD4RO, logit-normal proportional) | 0.50 | 0.15 | Table 3; Methods (logit-normal error on 0-100%) |
+
+| Viral-load parameter | Value | Source location |
+|---|---|---|
+| `V(t) = V0 [A1 e^(-delta t) + A2 e^(-mu_M t) + (1 - A1 - A2) e^(-c t)]`, `A1 = K/(c - delta)`, `A2 = (c - K)/(c - mu_M)` | -- | Methods 'VL analysis' |
+| `delta` | log(2)/0.69 /day | Methods (first-phase half-life 0.69 days) |
+| `mu_m` | log(2)/25 /day | Methods (second-phase half-life 25 days) |
+| `cl_virus` (c) | 23 /day | Methods |
+| `tlag_vl` | 2 days | Methods; Fig. 3d legend |
+| `k_vl` (K) | 22.58 (median; 22.14, 22.65, 22.58) | Extended Data Table 3 |
+| `log10_vl0` (V0) | 4.38 (median; 4.01, 4.50, 4.38) | Extended Data Table 3 |
+
+```{r models}
+ui_plwoh <- rxode2::rxode2(readModelDb("Theodore_2026_10E8iMab_plwoh"))
+ui_plwh <- rxode2::rxode2(readModelDb("Theodore_2026_10E8iMab_plwh"))
+ui_vl <- rxode2::rxode2(readModelDb("Theodore_2026_10E8iMab_viralLoad"))
+```
+
+# Closed-form checks
+
+## Maximal half-life
+
+With the CD4 receptors fully saturated, the model reduces to a linear
+two-compartment model. Its terminal half-life is the paper's "maximum
+half-life": 21.3 days for PLWoH and 12.3 days for PLWH (Table 3). The paper
+computes it from the Table 3 typical values (Methods, 'Elimination
+half-life').
+
+```{r max-half-life}
+beta_hl <- function(cl, vc, q, vp) {
+  kel <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- kel + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * k21 * kel)) / 2
+  log(2) / beta
+}
+th1 <- ui_plwoh$theta
+th2 <- ui_plwh$theta
+hl_max <- tibble::tibble(
+  cohort = c("PLWoH", "PLWH"),
+  model = c(
+    beta_hl(exp(th1[["lcl"]]), exp(th1[["lvc"]]), exp(th1[["lq"]]), exp(th1[["lvp"]])),
+    beta_hl(exp(th2[["lcl"]]), exp(th2[["lvc"]]), exp(th2[["lq"]]), exp(th2[["lvp"]]))
+  ),
+  paper = c(21.3, 12.3)
+) |>
+  mutate(pct_diff = 100 * (model / paper - 1))
+hl_max |>
+  dplyr::rename(
+    "Cohort" = cohort,
+    "Model (days)" = model,
+    "Table 3 (days)" = paper,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Maximum (fully saturated) half-life.")
+# The printed parameters are rounded to two decimals, which accounts for the
+# 1-2% shortfall (20.9 vs 21.3 days, 12.2 vs 12.3 days). A transposed or
+# mis-scaled volume or clearance moves these by tens of percent.
+stopifnot(all(abs(hl_max$pct_diff) < 4))
+```
+
+## CD4 receptor occupancy versus concentration
+
+The Results give concentrations for set occupancy levels. For PLWH they are
+22.7%, 86.1% and 99.8% CD4RO at 0.2 ("0", the LLoQ), 1 and 10 ug/mL, and
+0.79 and 4.3 ug/mL for 80% and 99% CD4RO. For PLWoH, 130 ug/mL gives 99%
+CD4RO. The check below reads the occupancy off a typical-value solve of each
+packaged model, along the post-peak decline, and interpolates where it
+crosses each level.
+
+```{r ro-check}
+ro_grid <- c(seq(0, 1, by = 0.01), seq(1.02, 40, by = 0.02))
+mk_iv <- function(amt, cov = list()) {
+  d <- dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = amt, evid = 1L, cmt = "central", dur = 1 / 24, dvid = NA_integer_),
+    data.frame(id = 1L, time = ro_grid, amt = 0, evid = 0L, cmt = NA_character_, dur = 0, dvid = 1L)
+  )
+  for (nm in names(cov)) d[[nm]] <- cov[[nm]]
+  d
+}
+s1 <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_plwoh), mk_iv(30 * 82),
+  returnType = "data.frame", rtol = 1e-10, atol = 1e-12
+))
+s2 <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_plwh), mk_iv(30 * 70, list(WT = 70, CD4_PCT = 38.5)),
+  returnType = "data.frame", rtol = 1e-10, atol = 1e-12
+))
+# Concentration at which RO crosses a level on the declining limb
+cross_conc <- function(s, level) {
+  d <- s[s$time > s$time[which.max(s$Cc)] & s$Cc > 1e-3, ]
+  stats::approx(d$RO, log(d$Cc), xout = level, ties = mean)$y |> exp()
+}
+ro_at <- function(s, conc) {
+  d <- s[s$time > s$time[which.max(s$Cc)] & s$Cc > 1e-3, ]
+  stats::approx(log(d$Cc), d$RO, xout = log(conc), ties = mean)$y
+}
+ro_tab <- tibble::tribble(
+  ~cohort, ~quantity, ~paper, ~model,
+  "PLWH", "CD4RO (%) at 0.2 ug/mL", 22.7, ro_at(s2, 0.2),
+  "PLWH", "CD4RO (%) at 1 ug/mL", 86.1, ro_at(s2, 1),
+  "PLWH", "CD4RO (%) at 10 ug/mL", 99.8, ro_at(s2, 10),
+  "PLWH", "Conc. (ug/mL) for 80% CD4RO", 0.79, cross_conc(s2, 80),
+  "PLWH", "Conc. (ug/mL) for 99% CD4RO", 4.3, cross_conc(s2, 99),
+  "PLWoH", "Conc. (ug/mL) for 99% CD4RO", 130, cross_conc(s1, 99)
+) |>
+  mutate(pct_diff = 100 * (model / paper - 1))
+ro_tab |>
+  dplyr::rename(
+    "Cohort" = cohort, "Quantity" = quantity, "Paper (Results)" = paper,
+    "Model" = model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "CD4 receptor occupancy versus concentration.")
+# EC50 and h are printed to two decimals, which limits agreement to about 2%.
+stopifnot(all(abs(ro_tab$pct_diff) < 3))
+```
+
+The Results also state that 50% CD4RO needs 0.34 ug/mL ("the EC50") and 99.9%
+needs 15 ug/mL. Those two values match the PLWH *base* model's EC50 (0.34)
+rather than the covariate-adjusted model's 0.38, which gives 14.4 ug/mL for
+99.9%. The other four PLWH values match the covariate-adjusted model, so the
+packaged model keeps the Table 3 covariate-adjusted estimates.
+
+# Typical-value profiles (Figures 2c and 3b)
+
+The population-mean curves are simulated at each dose group's median weight:
+75 kg for arm 1 (groups A, B, C), 82 kg for arm 2 (D, E, F) and 67 kg for
+arm 4 (J, K). PLWH are simulated at the model's reference covariates (70 kg,
+38.5% CD4).
+
+```{r typical}
+obs_grid <- sort(unique(c(1 / 24 + 1 / 24, seq(0, 42, by = 0.1))))
+groups <- tibble::tribble(
+  ~group, ~cohort, ~route, ~mgkg, ~wt,
+  "A: 0.3 mg/kg IV", "PLWoH", "IV", 0.3, 75,
+  "C: 1 mg/kg IV", "PLWoH", "IV", 1, 75,
+  "D: 3 mg/kg IV", "PLWoH", "IV", 3, 82,
+  "E: 10 mg/kg IV", "PLWoH", "IV", 10, 82,
+  "F: 30 mg/kg IV", "PLWoH", "IV", 30, 82,
+  "B: 1 mg/kg SC", "PLWoH", "SC", 1, 75,
+  "J: 2.5 mg/kg SC", "PLWoH", "SC", 2.5, 67,
+  "K: 10 mg/kg SC", "PLWoH", "SC", 10, 67,
+  "H: 10 mg/kg IV", "PLWH", "IV", 10, 70,
+  "I: 30 mg/kg IV", "PLWH", "IV", 30, 70
+)
+make_events <- function(g, ids, wt, cd4 = 38.5, grid = obs_grid) {
+  dose <- data.frame(
+    id = ids, time = 0, amt = g$mgkg * wt, evid = 1L,
+    cmt = if (g$route == "IV") "central" else "depot",
+    dur = if (g$route == "IV") 1 / 24 else 0, dvid = NA_integer_,
+    WT = wt, CD4_PCT = cd4
+  )
+  obs <- tidyr::expand_grid(id = ids, time = grid) |>
+    dplyr::left_join(data.frame(id = ids, WT = wt, CD4_PCT = cd4), by = "id") |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = NA_character_, dur = 0, dvid = 1L)
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::mutate(group = g$group, cohort = g$cohort, wt_keep = WT) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+solve_group <- function(g, ids, wt, cd4 = 38.5, typical = TRUE, grid = obs_grid) {
+  ui <- if (g$cohort == "PLWoH") ui_plwoh else ui_plwh
+  ui <- if (typical) rxode2::zeroRe(ui) else rxode2::zeroRe(ui, "sigma")
+  as.data.frame(rxode2::rxSolve(ui, make_events(g, ids, wt, cd4, grid),
+    keep = c("group", "cohort", "wt_keep"), returnType = "data.frame"
+  ))
+}
+typ <- dplyr::bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  solve_group(groups[i, ], 1L, groups$wt[i])
+}))
+typ |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(Cc = pmax(Cc, 0.1)) |>
+  ggplot(aes(time, Cc, colour = group)) +
+  geom_line() +
+  geom_hline(yintercept = 0.2, linetype = "dotted") +
+  scale_y_log10() +
+  facet_wrap(~cohort) +
+  labs(
+    x = "Days post-administration", y = "10E8.4/iMab (ug/mL)", colour = NULL,
+    caption = "Typical-value replication of the population-mean lines of Figures 2c and 3b of Theodore 2026."
+  )
+typ |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, RO, colour = group)) +
+  geom_line() +
+  facet_wrap(~cohort) +
+  labs(
+    x = "Days post-administration", y = "CD4RO (%)", colour = NULL,
+    caption = "Typical-value CD4 receptor occupancy (Figures 2c and 3b of Theodore 2026)."
+  )
+```
+
+The typical curves follow the shapes in Figures 2c and 3b. Group E (10 mg/kg
+IV) falls below the LLoQ on about day 12 and group F (30 mg/kg IV) on about
+day 29. The 10 mg/kg SC curve peaks near 20 ug/mL on day 2-3, and the PLWH
+curves reach the LLoQ on about days 13 (H) and 27 (I). Groups B and J stay at
+or below the LLoQ, consistent with the paper's note that group B had no
+positive concentrations and that only 3 of 6 group J participants contributed
+to the NCA.
+
+## Approximate half-life of the slowest linear phase
+
+For the 10 and 30 mg/kg IV groups, the paper estimates the half-life of the
+slowest, nearly linear phase while the receptors are saturated (Table 3;
+Supplementary Fig. 2). The Methods give the algorithm: simulate the
+population curve at the median administered dose, regress log concentration
+on time over every window of at least 7 days between days 3 and 28, and keep
+the slowest slope with R-squared above 98%. The paper does not print the
+median administered doses. They are recovered here from Supplementary
+Table 1 as median AUC divided by median dose-adjusted AUC: E 902 mg,
+F 2141 mg, H 681 mg and I 2457 mg. Windows are limited to concentrations
+above the LLoQ.
+
+```{r approx-hl}
+approx_hl <- function(s) {
+  best <- c(slope = -Inf, start = NA, end = NA)
+  for (a in 3:21) {
+    for (b in (a + 7):28) {
+      w <- s[s$time >= a & s$time <= b, ]
+      if (nrow(w) < 3 || any(w$Cc < 0.2)) next
+      fit <- stats::lm(log(Cc) ~ time, data = w)
+      sl <- unname(stats::coef(fit)[2])
+      if (summary(fit)$r.squared > 0.98 && sl < 0 && sl > best[["slope"]]) {
+        best <- c(slope = sl, start = a, end = b)
+      }
+    }
+  }
+  c(hl = log(0.5) / best[["slope"]], best[c("start", "end")])
+}
+hl_doses <- tibble::tribble(
+  ~group, ~amt, ~paper, ~paper_window,
+  "E: 10 mg/kg IV", 902, 3.4, "3-10",
+  "F: 30 mg/kg IV", 2141, 8.7, "6-13",
+  "H: 10 mg/kg IV", 681, 2.3, "3-10",
+  "I: 30 mg/kg IV", 2457, 6.6, "7-14"
+)
+hl_tab <- dplyr::bind_rows(lapply(seq_len(nrow(hl_doses)), function(i) {
+  g <- groups[groups$group == hl_doses$group[i], ]
+  g$mgkg <- hl_doses$amt[i] / 70
+  s <- solve_group(g, 1L, 70, grid = seq(0, 28, by = 0.05))
+  r <- approx_hl(s)
+  tibble::tibble(
+    group = hl_doses$group[i], model = r[["hl"]],
+    model_window = paste0(r[["start"]], "-", r[["end"]]),
+    paper = hl_doses$paper[i], paper_window = hl_doses$paper_window[i]
+  )
+})) |>
+  mutate(pct_diff = 100 * (model / paper - 1))
+hl_tab |>
+  dplyr::rename(
+    "Group" = group, "Model (days)" = model, "Model window (days)" = model_window,
+    "Table 3 (days)" = paper, "Paper window (days)" = paper_window,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Approximate half-life of the slowest linear phase (Supplementary Fig. 2).")
+# E, F and I reproduce within 7%. H (+21%) is a known deviation, discussed
+# below, and is not gated.
+stopifnot(all(abs(hl_tab$pct_diff[hl_tab$group != "H: 10 mg/kg IV"]) < 10))
+```
+
+The model reproduces the PLWoH values and the PLWH 30 mg/kg value, and finds
+regression windows within two days of the paper's. For group H it gives 2.8 days
+against the paper's 2.3. The paper used "mean population PK parameters",
+which for the covariate model may mean group-specific weight and CD4%. A
+viremic group with lower CD4% would have a faster clearance and a shorter
+half-life. The packaged model reports the difference rather than tuning to
+it.
+
+# Prediction intervals (Figures 2c and 3b)
+
+The figures show 90% prediction intervals that come from the random effects
+alone. The simulation below draws 100 virtual participants per group with the
+residual error set to zero. Weights are log-normal around each arm's median
+(CV 15%) and redrawn if they fall outside the arm's Table 1 range. PLWH
+baseline CD4% is drawn from a normal distribution with mean 38.5% and SD 8%,
+truncated to 20-60% (an assumption; the paper gives only the median).
+
+```{r vpc}
+rxode2::rxSetSeed(20261224)
+set.seed(20261224)
+draw_trunc <- function(n, rdraw, lo, hi) {
+  x <- rdraw(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rdraw(sum(bad))
+  x
+}
+wt_range <- list(
+  "75" = c(47, 96), "82" = c(55, 99), "67" = c(49, 75), "70" = c(55, 107)
+)
+n_per <- 100L
+vpc_groups <- groups[groups$group %in% c(
+  "C: 1 mg/kg IV", "D: 3 mg/kg IV", "E: 10 mg/kg IV", "F: 30 mg/kg IV",
+  "J: 2.5 mg/kg SC", "K: 10 mg/kg SC", "H: 10 mg/kg IV", "I: 30 mg/kg IV"
+), ]
+vpc_grid <- sort(unique(c(1 / 24 + 1 / 24, seq(0, 42, by = 0.25))))
+vpc <- dplyr::bind_rows(lapply(seq_len(nrow(vpc_groups)), function(i) {
+  g <- vpc_groups[i, ]
+  rng <- wt_range[[as.character(g$wt)]]
+  wt <- draw_trunc(n_per, function(n) g$wt * exp(stats::rnorm(n, 0, 0.15)), rng[1], rng[2])
+  cd4 <- draw_trunc(n_per, function(n) stats::rnorm(n, 38.5, 8), 20, 60)
+  solve_group(g, (i - 1L) * n_per + seq_len(n_per), wt, cd4, typical = FALSE, grid = vpc_grid)
+}))
+stopifnot(!anyNA(vpc$Cc))
+vpc_sum <- vpc |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(cohort, group, time) |>
+  dplyr::summarise(
+    dplyr::across(c(Cc, RO), list(
+      lo = ~ stats::quantile(.x, 0.05), med = stats::median, hi = ~ stats::quantile(.x, 0.95)
+    )),
+    .groups = "drop"
+  )
+vpc_sum |>
+  dplyr::mutate(dplyr::across(dplyr::starts_with("Cc_"), ~ pmax(.x, 0.1))) |>
+  ggplot(aes(time, Cc_med)) +
+  geom_ribbon(aes(ymin = Cc_lo, ymax = Cc_hi), alpha = 0.3) +
+  geom_line() +
+  geom_hline(yintercept = 0.2, linetype = "dotted") +
+  scale_y_log10() +
+  facet_wrap(~group, nrow = 2) +
+  labs(
+    x = "Days post-administration", y = "10E8.4/iMab (ug/mL)",
+    caption = "Median and 90% prediction interval; replicates the concentration panels of Figures 2c and 3b of Theodore 2026."
+  )
+vpc_sum |>
+  ggplot(aes(time, RO_med)) +
+  geom_ribbon(aes(ymin = RO_lo, ymax = RO_hi), alpha = 0.3) +
+  geom_line() +
+  facet_wrap(~group, nrow = 2) +
+  labs(
+    x = "Days post-administration", y = "CD4RO (%)",
+    caption = "Median and 90% prediction interval; replicates the CD4RO panels of Figures 2c and 3b of Theodore 2026."
+  )
+```
+
+# PKNCA: AUC by group (Supplementary Table 1)
+
+Supplementary Table 1 gives the median (range) AUC by group, computed with the
+linear-up/log-down trapezoid method on the observed concentrations above the
+LLoQ. The simulated concentrations below the LLoQ are set to zero, so PKNCA's
+AUClast ends at the last quantifiable time. The simulation is dense, while
+the trial sampled sparsely; this matters most for the low-dose and SC groups.
+
+```{r pknca}
+nca_in <- vpc |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = ifelse(Cc < 0.2, 0, Cc)) |>
+  dplyr::select(id, time, Cc, group)
+nca_in <- dplyr::bind_rows(
+  nca_in,
+  nca_in |> dplyr::distinct(id, group) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, group, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, group, time)
+# rxSolve returns observation rows only, so the doses are rebuilt per subject.
+dose_in <- vpc |>
+  dplyr::distinct(id, group, wt_keep) |>
+  dplyr::left_join(vpc_groups |> dplyr::select(group, mgkg), by = "group") |>
+  dplyr::mutate(time = 0, amt = mgkg * wt_keep)
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_in, amt ~ time | group + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+  intervals = intervals, options = list(auc.method = "lin up/log down")
+))
+published <- tibble::tribble(
+  ~group, ~auclast,
+  "C: 1 mg/kg IV", 16.52,
+  "D: 3 mg/kg IV", 132.74,
+  "E: 10 mg/kg IV", 1155.20,
+  "F: 30 mg/kg IV", 7666.68,
+  "J: 2.5 mg/kg SC", 12.48,
+  "K: 10 mg/kg SC", 51.50,
+  "H: 10 mg/kg IV", 1218.56,
+  "I: 30 mg/kg IV", 5111.54
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "group",
+  units = c(auclast = "ug*day/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median AUClast versus Supplementary Table 1 (median). * differs from the reference by >20%.")
+```
+
+```{r pknca-gate}
+sim_auc <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(auc = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::inner_join(published, by = "group") |>
+  dplyr::mutate(ratio = auc / auclast)
+# The 3-30 mg/kg IV groups, where most concentrations are quantifiable and
+# sparse sampling matters least, agree within 13% (100 per group); the gate
+# allows 40% for cohort-to-cohort noise in the medians. A
+# mis-scaled Vm (concentration vs amount units) or volume moves these
+# several-fold.
+gate <- sim_auc$group %in% c("D: 3 mg/kg IV", "E: 10 mg/kg IV", "F: 30 mg/kg IV", "H: 10 mg/kg IV", "I: 30 mg/kg IV")
+stopifnot(all(abs(log(sim_auc$ratio[gate])) < log(1.4)))
+```
+
+The 3-30 mg/kg IV groups agree with the observed medians to within about
+13%. The 1 mg/kg IV and SC groups differ more, for three reasons. The trial sampled
+weekly after the first days, so the observed AUC misses the area between the
+last quantifiable sample and the steep fall below the LLoQ. Groups of 3-6
+participants give noisy medians. The paper's NCA also left out participants
+without at least two quantifiable samples ("NCA N"), which biases J (3 of 6
+included) upward. The 1 mg/kg IV group and the SC groups lie on the steepest,
+target-mediated part of the curve, where the timing of a handful of samples
+drives the observed AUC.
+
+# Viral load after 10 mg/kg IV in viremic PLWH (Figure 3d)
+
+The viral-load curve is not linked to drug exposure: it assumes complete
+antiviral activity from day 2 and stops at rebound (between days 14 and 21).
+Each participant's fitted K and V0 from Extended Data Table 3 are supplied as
+per-participant columns, which override the typical (median) values in
+`ini()`.
+
+```{r viral-load}
+vl_par <- tibble::tribble(
+  ~id, ~pubid, ~log10_vl0, ~k_vl, ~nadir_obs,
+  1L, "1212", 4.01, 22.14, 2.32,
+  2L, "1324", 4.50, 22.65, 2.59,
+  3L, "1363", 4.38, 22.58, 2.54
+)
+vl_ev <- tidyr::expand_grid(id = vl_par$id, time = seq(2, 14, by = 0.1)) |>
+  dplyr::left_join(vl_par |> dplyr::select(id, log10_vl0, k_vl), by = "id") |>
+  dplyr::mutate(evid = 0L)
+vl_sim <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_vl), vl_ev,
+  returnType = "data.frame"
+)) |>
+  dplyr::select(id, time, log10_viral_load) |>
+  dplyr::left_join(vl_par |> dplyr::select(id, log10_vl0, k_vl), by = "id")
+# Closed form of Methods 'VL analysis', evaluated directly
+vl_closed <- function(t, v0, k) {
+  d <- log(2) / 0.69
+  mu <- log(2) / 25
+  cc <- 23
+  a1 <- k / (cc - d)
+  a2 <- (cc - k) / (cc - mu)
+  tau <- pmax(t - 2, 0)
+  v0 + log10(a1 * exp(-d * tau) + a2 * exp(-mu * tau) + (1 - a1 - a2) * exp(-cc * tau))
+}
+vl_sim$closed <- vl_closed(vl_sim$time, vl_sim$log10_vl0, vl_sim$k_vl)
+# Same equation on both sides: the difference is numerical only.
+stopifnot(max(abs(vl_sim$log10_viral_load - vl_sim$closed)) < 1e-8)
+vl_sim |>
+  dplyr::left_join(vl_par |> dplyr::select(id, pubid), by = "id") |>
+  ggplot(aes(time, log10_viral_load)) +
+  geom_line() +
+  geom_point(
+    data = vl_par |> dplyr::mutate(time = 14),
+    aes(time, nadir_obs), colour = "red"
+  ) +
+  facet_wrap(~pubid, ncol = 1) +
+  labs(
+    x = "Days post-administration", y = "log10 viral load (copies/mL)",
+    caption = "Replicates the fitted curves of Figure 3d of Theodore 2026; red points are the observed day-14 nadir (Extended Data Table 3)."
+  )
+nadir <- vl_sim |>
+  dplyr::filter(abs(time - 14) < 1e-6) |>
+  dplyr::left_join(vl_par |> dplyr::select(id, pubid, nadir_obs), by = "id") |>
+  dplyr::select(pubid, model = log10_viral_load, nadir_obs) |>
+  dplyr::mutate(diff = model - nadir_obs)
+nadir |>
+  dplyr::rename(
+    "Participant" = pubid, "Model day 14 (log10)" = model,
+    "Observed nadir day 14 (log10)" = nadir_obs, "Difference (log10)" = diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Model curve at day 14 versus the observed nadir (Extended Data Table 3).")
+# Each curve passes within 0.15 log10 of the observed day-14 nadir, as in
+# Figure 3d. A misread K (for example K/(c - mu) in place of K/(c - delta)) or
+# a missing lag moves the day-14 value by more than half a log.
+stopifnot(all(abs(nadir$diff) < 0.2))
+```
+
+# Assumptions and deviations
+
+- **Vm(t) form.** The Methods give `Vm(t) = Vm,inf + (Vm,0 - Vm,inf) exp(-vk t)`.
+  The Figure 2b schematic prints `Vm0 + (Vm0 - Vm,inf) exp(-vk t)`, which
+  would start at `2 Vm0 - Vm,inf` rather than at Vm,0. The Methods equation is
+  used, since only it starts at Vm,0. `t` is the time since the single
+  administration. The paper simulates three doses 28 days apart
+  (Supplementary Fig. 3) but does not say whether Vm(t) restarts at each dose.
+  The packaged model counts `t` from the start of the record, so for repeat
+  dosing Vm stays near Vm,inf after the first dose.
+- **Units of Vm.** Vm is a concentration rate (ug/mL/day), as in the paper's
+  concentration ODE. The amount equation therefore subtracts
+  `Vm * Vc * C / (Km + C)`.
+- **PLWH Vm.** Table 3 lists the stationary PLWH Vm in the 'Vm,inf' row.
+  It is encoded as `lvmax`, the constant Vmax of a stationary model.
+- **Residual error on CD4RO.** Monolix fitted CD4RO with a logit-normal
+  distribution bounded at 0-100% and a proportional error model. Monolix
+  applies a transformed-data error model on the transformed prediction, so
+  this is encoded as `propT(propSd_RO) + logitNorm(NA, 0, 100)`. The
+  occupancy is set to 0 when the concentration is zero, as before the dose.
+  An observation at exactly 0% occupancy is outside the logit-normal support.
+- **Bioavailability.** F was logit-normal without a random effect. It is
+  stored as `logitfdepot = logit(0.63)`; with no random effect this only
+  changes the scale, not the value.
+- **Random effects.** Table 3 reports the standard deviations of the random
+  effects; the variances in `ini()` are their squares. The PLWH
+  covariate-adjusted model keeps only the random effect on Cl (Table 3 leaves
+  omega_Vc and omega_EC50 blank for it).
+- **Covariate centring.** Supplementary Table 4 says covariates were
+  log-transformed and centred on their medians. With the Table 3 footnote this
+  gives the power forms `(WT/70)^0.97` and `(CD4_PCT/38.5)^-0.59`, matching
+  Supplementary Fig. 5 (`Cl = 0.28 (CD4%/38.5)^-0.59`). The covariate
+  relationship does not carry over to PLWoH (Supplementary Fig. 5), and the
+  PLWoH model has no covariates because the covariate search failed to
+  converge.
+- **Base PLWH model not packaged.** Table 3 also reports a PLWH base model
+  without covariates. Only the final covariate-adjusted model is packaged.
+- **Viral-load curve.** The curve is a per-participant non-linear
+  least-squares fit of K with the ART constants fixed. There is no population
+  variance and no reported residual SD, so the residual error is fixed at
+  zero. The typical values in `ini()` are the medians of the three
+  per-participant estimates. V0 is the day-2 measurement by construction, so
+  the packaged curve holds V0 before day 2.
+- **Doses for the approximate half-life.** The paper does not print the
+  median administered doses. They were recovered from Supplementary Table 1
+  as median AUC divided by median dose-adjusted AUC (a ratio of medians, so
+  approximate).
+- **Virtual cohort.** Weights are log-normal around each arm's Table 1 median
+  (CV 15%) and redrawn outside the arm's range. PLWH baseline CD4% (mean
+  38.5%, SD 8%, range 20-60%) is an assumption; only the median is reported.
+- No erratum or correction notice was found for this article as of
+  2026-12-24.

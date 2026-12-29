@@ -1,0 +1,27 @@
+names:
+- SNP_SLCO1B1_RS4149056_HOM
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *SLCO1B1* (OATP1B1 hepatic uptake
+  transporter) c.521T>C polymorphism (rs4149056, V174A / p.Val174Ala): 1 = subject
+  carries the homozygous-variant (521C/C) genotype; 0 = otherwise (the paired `SNP_SLCO1B1_RS4149056_HET`
+  flags the other variant stratum). Time-fixed per subject (germline genotype).'
+reference_category: 0 (wild-type homozygote, when paired with `SNP_SLCO1B1_RS4149056_HET`
+  = 0).
+example_models:
+- Toshimoto_2017_irinotecan_pbpk.R
+- Stillemans_2022_atorvastatin.R
+- Wegler_2021_rosuvastatin_pbpk.R
+- Scholl_2018_egcg.R
+- Hoa_2024_rifampicin.R
+- Beck_2022_elagolix.R
+- Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R
+- Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R
+- Jang_2023_fexofenadine_oatp1b1.R
+- Yoshikado_2025_grazoprevir_pbpk.R
+notes: Companion to `SNP_SLCO1B1_RS4149056_HET`; see that entry's Notes for the \*15-haplotype
+  relationship, the linkage-disequilibrium sampling and the unpublished-ratio caveat.
+  Activity ratio 26.8 percent of wild type.
+gloss: canonical for SLCO1B1 c.521T>C homozygous-variant (521C/C) indicator
+section: Pharmacogenomic SNPs

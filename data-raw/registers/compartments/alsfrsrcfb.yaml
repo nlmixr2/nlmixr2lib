@@ -1,0 +1,12 @@
+names:
+- alsfrsrcfb
+role: Change from baseline in the revised Amyotrophic Lateral Sclerosis Functional
+  Rating Scale total score (ALSFRS-R, 1999 version; 12 items scored 0-4, total 0-48,
+  higher = better function), the observation of a model that fits the change score
+  directly. Negative values are a decline in function.
+example_models: Cai_2024_als_alsfrsr_placebo_mbma.R
+notes: '`cfb` suffix as in `das28cfb`. The 1999 revision (0-48) is not interchangeable
+  with the original ALSFRS (0-40); a model of the original scale should register its
+  own `alsfrscfb`. A model of the absolute score should register a companion `alsfrsr`.'
+gloss: canonical ALSFRS-R total score change-from-baseline output
+section: PASI psoriasis-severity score

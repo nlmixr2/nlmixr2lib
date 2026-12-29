@@ -1,0 +1,27 @@
+names:
+- HOSPRA
+type: binary
+scope: specific
+units: (binary)
+description: 'Time-varying binary indicator of inpatient hospitalisation for management
+  of a pulmonary exacerbation at the time of the FEV1% predicted measurement: 1 =
+  subject is hospitalised because of a pulmonary exacerbation when the spirometry
+  value is recorded, 0 = not hospitalised at that visit. Used as a per-visit covariate
+  in disease-progression models of FEV1% decline in cystic fibrosis where pulmonary
+  exacerbations are tracked from the Australian Cystic Fibrosis Data Registry (ACFDR)
+  inpatient records.'
+reference_category: 0 (not hospitalised for a pulmonary exacerbation at the time of
+  the FEV1% measurement).
+source_aliases:
+- alias: HOSPRA
+  note: '`HOSPRA` -- used in `Harun_2019_cysticFibrosis.R` (Harun 2019 NMTRAN `$INPUT`
+    column, "hospitalisation at the time of FEV1% predicted measurement; 0=no, 1=yes").'
+  from: bullet
+example_models: Harun_2019_cysticFibrosis.R
+notes: Specific scope because the canonical encoding pools all pulmonary exacerbation-driven
+  hospitalisations into a single binary regardless of severity, duration, or treatment
+  intensity; future CF / chronic-respiratory-disease studies that need to distinguish
+  exacerbation severity (e.g., requiring intravenous antibiotics vs oral) should register
+  a finer-grained canonical.
+gloss: canonical for hospitalisation due to a pulmonary exacerbation
+section: Cystic fibrosis lung-disease indicators

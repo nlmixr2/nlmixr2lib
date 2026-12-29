@@ -1,0 +1,23 @@
+names:
+- PRIOR_IL17
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject previously treated with an interleukin-17 (IL-17 or IL-17
+  receptor) inhibitor biologic (e.g. secukinumab, ixekizumab, brodalumab), 0 = no
+  prior IL-17 inhibitor.
+reference_category: 0 (no prior IL-17 inhibitor).
+source_aliases:
+- alias: IL17
+  note: '`IL17` -- Ooi 2023 Appendix S1 NONMEM `$INPUT` column (''Prior use of IL-17
+    drugs flag'').'
+  from: bullet
+example_models: Ooi_2023_bevurogant_pasi.R
+notes: 'A strict subset of `PRIOR_BIO`, as `PRIOR_TNF` is: `PRIOR_IL17 = 1` implies
+  `PRIOR_BIO = 1`. Use it alongside `PRIOR_BIO` when a paper separates prior IL-17
+  inhibitor use from other prior biologics; the "prior non-IL-17 biologic" category
+  is `PRIOR_BIO = 1` with `PRIOR_IL17 = 0` and needs no column of its own. General
+  scope because prior IL-17 inhibitor exposure is a routine stratification in psoriasis,
+  psoriatic arthritis and axial spondyloarthritis trials.'
+gloss: canonical for prior IL-17 inhibitor exposure indicator
+section: Concomitant / prior medication

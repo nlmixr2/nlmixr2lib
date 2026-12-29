@@ -1,0 +1,27 @@
+names:
+- PROCEDURE_COLONOSCOPY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject is a patient sedated for a colonoscopy; 0 = otherwise.
+  Time-fixed per subject. Opens the `PROCEDURE_<procedure>` family of binary indicators
+  for the procedure a sedation or anaesthesia patient undergoes, decomposed one indicator
+  per procedure; every indicator 0 is the model's reference population (healthy volunteers
+  in the founding model).
+reference_category: 0 (not a colonoscopy patient; with every other `PROCEDURE_<procedure>`
+  indicator also 0, the model's reference population)
+source_aliases:
+- alias: PTI1
+  note: '`PTI1` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1 ''IF (PT.EQ.2.AND.STDY.NE.18)
+    PTI1 = 1'', derived from the patient-type column PT (2 = procedural sedation)
+    excluding the bronchoscopy study.'
+  from: bullet
+example_models: Zhou_2021_remimazolam_moaas.R
+notes: General scope because procedure type is a recurring covariate of sedation and
+  anaesthesia PK/PD (onset, effect-site equilibration, stimulus intensity). Use one
+  indicator per procedure, `PROCEDURE_<procedure>` with the procedure spelled out
+  (`PROCEDURE_BRONCHOSCOPY`), rather than a single categorical code. Distinct from
+  the surgical-severity indicators (`SURG_SEV_MAJOR`, `SURG_CARD_VASOACTIVE`), which
+  classify surgery rather than name a diagnostic procedure.
+gloss: canonical for procedural-sedation patient undergoing colonoscopy indicator
+section: Surgical history / disease state

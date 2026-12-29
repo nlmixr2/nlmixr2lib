@@ -1,0 +1,22 @@
+names:
+- C3_BL
+type: continuous
+scope: specific
+units: g/L
+description: Per-subject serum concentration of complement component 3 (C3) measured
+  before the first dose. C3 is the central protein of all three complement activation
+  pathways and the binding target of C3 inhibitors such as pegcetacoplan, so in their
+  population PK models the endogenous C3 pool is a candidate driver of target-mediated
+  clearance.
+example_models: Crass_2025_pegcetacoplan_intravitreal.R
+notes: 'Reference: continuous; the reference value is model-specific (1.2 g/L, the
+  analysis-population mean, in `Crass_2025_pegcetacoplan_intravitreal.R`). Papers
+  reporting mg/dL must be converted (1 g/L = 100 mg/dL); record the conversion in
+  `covariateData[[C3_BL]]$notes`. Member of the `<ANALYTE>_BL` baseline-concentration
+  family (`D25OH_BL`, `GLN_BL`, `HGB_BL`, `FERRITIN_BL`, `INS_BL`). Time-fixed per
+  subject. Distinct from a time-varying C3 observation (an endogenous PD state in
+  a C3-inhibitor PK/PD model), which would be an output rather than a covariate, and
+  from C3 activation fragments (C3a, C3b, C3d), which are different analytes and need
+  their own names. Specific scope until a second model ratifies the name.'
+gloss: canonical for baseline serum complement component 3 (C3) concentration
+section: Nutritional status

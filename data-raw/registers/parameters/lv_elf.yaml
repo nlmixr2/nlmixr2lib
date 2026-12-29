@@ -1,0 +1,29 @@
+names:
+- lv_elf
+type: log-transformed-pk
+role: Volume of the lung epithelial-lining-fluid space (volume). Needed because the
+  bare volume canonicals `lvc` / `lvp` / `lvp2` / `lvp3` are reserved for the central
+  and numbered peripheral compartments of a classical-PK model, and an ELF volume
+  is a named physiological space rather than a peripheral compartment. The bare form
+  `v_elf` inside `model` predates this entry -- it is already used as a hardcoded
+  physiological constant in `Parmar_2023_spectinamide_1599_mouse_pbpk.R` -- so this
+  registers the `l`-prefixed `ini` form for models that estimate it.
+source_aliases:
+- alias: V_L
+  note: '`V_L`, `VL` -- Kurup 2024 Table 1 ("ELF compartment volume") and supplement
+    eqs. (1)-(3), (6).'
+  from: header
+- alias: VL
+  note: '`V_L`, `VL` -- Kurup 2024 Table 1 ("ELF compartment volume") and supplement
+    eqs. (1)-(3), (6).'
+  from: header
+example_models:
+- Kurup_2024_DZIF10c.R
+- Parmar_2023_spectinamide_1599_mouse_pbpk.R
+- Li_2025_polymyxinB.R
+notes: When a model carries regional `elf_<region>` pools alongside the bare `elf`,
+  a single `v_elf` normally serves all of them and the whole-lung ELF concentration
+  is the summed amount over that one volume; a model that gives each region its own
+  volume should register `lv_elf_<region>` names.
+gloss: canonical log-transformed lung-ELF volume
+section: Paper-named mechanistic parameters

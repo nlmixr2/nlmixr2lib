@@ -1,0 +1,19 @@
+names:
+- c4
+role: Serum 7-alpha-hydroxy-4-cholesten-3-one (C4) concentration, the circulating
+  intermediate of hepatic bile-acid synthesis by CYP7A1 and the standard biomarker
+  of that synthesis rate. Carried as an indirect-response turnover state in concentration
+  units (ng/mL).
+source_aliases:
+- alias: C4
+  note: '`C4` -- Carreno 2025 Supplementary Equation 1 and Table 2; casing only.'
+  from: bullet
+example_models: Carreno_2025_linerixibat.R
+notes: 'C4 rises when ileal bile-acid reabsorption is blocked (ileal bile acid transporter
+  inhibitors such as linerixibat, odevixibat, maralixibat and elobixibat, and bile-acid
+  sequestrants) and falls with FXR agonists, so the name serves both directions. It
+  is a measured concentration, not a dose-driving amount: the K-PD virtual compartment
+  that drives it is `depot_kpd`. Not to be confused with complement component C4,
+  which, if a future model needs it, should get a distinct name such as `complement_c4`.'
+gloss: canonical serum 7-alpha-hydroxy-4-cholesten-3-one (C4) PD output
+section: Lab values and endogenous biomarker compartments

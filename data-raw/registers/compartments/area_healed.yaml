@@ -1,0 +1,19 @@
+names:
+- area_healed
+role: 'Area of a cutaneous wound that has healed since wounding (cm^2), growing from
+  0 under a logistic law seeded by a rim of initially proliferating cells: `d/dt(area_healed)
+  <- (p + stim) * (area_healed + area_proliferating) * (1 - area_healed / (rbase +
+  area_recoil))`. The observed open wound area is the initial area plus recoil minus
+  this state (see `wound_area`).'
+source_aliases:
+- alias: AH
+  note: '`AH` -- Almquist 2020 notation (Methods, ''Wound healing model for vehicle-treated
+    mice'').'
+  from: bullet
+example_models: Almquist_2020_azd8601_wound_mouse.R
+notes: 'Ratified by the maintainers 2026-12-07 (PMC7376292). A healed-area state,
+  not the measured wound size: the wound closes when `area_healed` reaches `rbase
+  + area_recoil`. Reusable for any wound / ulcer / lesion healing model that tracks
+  the closed area rather than the open one.'
+gloss: canonical healed (re-epithelialised) wound-area state
+section: Wound-healing states

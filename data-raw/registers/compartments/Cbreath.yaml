@@ -1,0 +1,20 @@
+names:
+- Cbreath
+role: 'Drug concentration measured in exhaled breath, as an algebraic output of a
+  model that links plasma to breath through a lung (or other delay) state. Units are
+  those of the breath assay, typically ppb (by volume) for a calibrated gas-phase
+  reading. Not an ODE state: it is computed from the model''s lung concentration through
+  the paper''s breath-to-lung relationship.'
+example_models:
+- Kreuer_2014_propofol_lungdelay.R
+- Kreuer_2014_propofol_lungcmt.R
+notes: The breath-to-lung coefficients take the `cal_slope_breath` / `cal_slope_breath_quad`
+  names of the `cal_slope_<assay>` family (`parameter-names.md`), because they map
+  the breath reading onto the model's lung-concentration scale. Distinct from `a_exhaled`,
+  the cumulative exhaled AMOUNT integrator of volatile-chemical PBPK models (alveolar
+  ventilation times alveolar concentration), and from end-tidal anaesthetic-gas concentrations,
+  which models in this library carry as the central concentration `Cc`. A model reporting
+  the same breath signal in raw instrument units as well uses `Cbreath_<unit>` for
+  that output (`Cbreath_volt`).
+gloss: canonical exhaled-breath drug concentration output
+section: Paper-specific PD-endpoint output states

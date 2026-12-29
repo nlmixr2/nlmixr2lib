@@ -1,0 +1,35 @@
+names:
+- tmat50
+- ltmat50
+type: paper-named-param
+role: Postmenstrual age, in WEEKS, at which a sigmoid (Hill) maturation function reaches
+  half of its mature value, in the Rhodin / Anderson-Holford form `fmat <- PAGE^hill
+  / (PAGE^hill + tmat50^hill)` (equivalently `1 / (1 + (PAGE / tmat50)^(-hill))`)
+  multiplying an allometrically scaled clearance. Pairs with the bare [[hill]] coefficient
+  of the same sigmoid. The model's `covariateData$PAGE$units` is `"weeks"` whenever
+  this parameter is used.
+scale: log form `ltmat50 <- log(x)` with `tmat50 <- exp(ltmat50)` in `model()` when
+  the source ESTIMATED the value; bare `tmat50 <- fixed(x)` when the source fixed
+  it (typically to the Rhodin 2009 value 47.7 weeks). Both spellings are accepted
+  by `checkModelConventions()`.
+source_aliases:
+- alias: TM50
+  note: '`TM50` -- Potts 2009 Table 2a (''TM50 (weeks)'' = 44.5); O''Hanlon 2024 Table
+    2; Rhodin 2009 and the many models that fix its value.'
+  from: bullet
+example_models:
+- Potts_2009_dexmedetomidine.R
+- OHanlon_2024_milrinone.R
+- Back_2019_phenobarbital.R
+- Germovsek_2018_meropenem.R
+- Franzese_2022_ceftazidime.R
+notes: Ratified 2026-12-24 with the Potts 2009 dexmedetomidine extraction, formalising
+  a name already shipped across more than fifty model files. The `mat` infix marks
+  a maturation axis anchored to postmenstrual age; distinct from [[pna50]] (postnatal
+  age in DAYS, the half-point of an absolute span added to an intercept), from [[age50_kel]]
+  (chronological age in years, a fractional change that may be a decline) and from
+  the time-on-treatment half-time [[cl_t50]]. Some shipped files spell the same role
+  `pma50_cl` (`Standing_2018_ceftriaxone.R`); they are candidates to migrate onto
+  this name.
+gloss: canonical postmenstrual age at 50% maturation of a parameter
+section: Paper-named mechanistic parameters

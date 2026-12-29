@@ -1,0 +1,30 @@
+names:
+- pleura
+role: 'The pleural space, a serous cavity modelled as a fluid sub-compartment of the
+  lung. Pleural liquid is a microvascular filtrate that flows in through the parietal
+  pleural capillaries and is removed via lymphatic stomata in the parietal pleura,
+  so the state is fed by lung efflux at a pleural fluid flow `q_pleura` and drained
+  at the same flow: `d/dt(pleura) = q_pleura * cv_lung - q_pleura * Cpleura`. Because
+  it is a fluid space rather than a perfused tissue it carries **no** tissue:plasma
+  partition coefficient -- its outflow uses the pleural concentration directly, not
+  `Cpleura / kp_pleura`. Distinct from `isf` (the generic mAb interstitial-fluid space)
+  and from `ecf` (brain / tumour extracellular fluid in microdialysis models): the
+  pleural cavity is an anatomically separate serous cavity and a model could legitimately
+  carry `pleura` alongside either of those. Pleural tuberculosis is the second most
+  common form of extrapulmonary TB, and pleural effusion is also a site of interest
+  for oncology and anti-infective penetration studies.'
+source_aliases:
+- alias: Pl
+  note: '`Pl` / `C_Pl` -- pleural state in `Ramachandran_2023_*_pbpk.R` (Appendix
+    S1 section 3).'
+  from: bullet
+example_models:
+- Ramachandran_2023_rifampicin_pbpk.R
+- Ramachandran_2023_ethambutol_pbpk.R
+- Ramachandran_2023_isoniazid_pbpk.R
+- Ramachandran_2023_pyrazinamide_pbpk.R
+notes: Pair with `lnode` when a model resolves both major extrapulmonary-TB sites.
+  The volume and flow are per-kg quantities (0.3 mL/kg and 0.15 mL/kg/h in the founding
+  example), not fractions of body weight or cardiac output.
+gloss: canonical pleural-space fluid compartment
+section: Paper-specific PD-endpoint output states

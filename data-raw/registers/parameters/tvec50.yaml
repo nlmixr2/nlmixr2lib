@@ -1,0 +1,13 @@
+names:
+- tvec50
+type: paper-named-param
+role: Value of a drifting potency `ec50t` at time zero, i.e. the intercept of the
+source_aliases:
+- alias: tvEC50
+  note: '`tvEC50` -- used in `Zhang_2016_burosumab.R` (Zhang 2016 Table 3, "tvEC50,
+    EC50,t at time 0").'
+  from: bullet
+example_models: Zhang_2016_burosumab.R
+notes: The derived time-varying quantity itself is written `ec50t` inside `model()`,
+gloss: canonical time-zero value of a time-varying EC50
+section: Paper-named mechanistic parameters

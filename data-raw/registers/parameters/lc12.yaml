@@ -1,0 +1,17 @@
+names:
+- lc12
+- lc13
+- lt1
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lc12: log-transformed first-process release rate coefficient of a two-process drug-release
+    model.
+  lc13: log-transformed second-process release coefficient of a two-process drug-release
+    model.
+  lt1: log-transformed time parameter governing the drop in a second release process.
+example_models:
+- Jensen_2023_lngIus52mg.R
+- Reinecke_2018_levonorgestrel_implant.R
+gloss: canonical parameters shared by the Jensen 2023 and Reinecke 2018 models
+section: Parameters shared within one model lineage

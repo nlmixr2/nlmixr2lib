@@ -10,6 +10,7 @@ Khan_2015_ciprofloxacin <- function() {
   )
   vignette <- "Khan_2015_ciprofloxacin"
   paper_specific_compartments <- c("bact_s", "bact_r", "bact_spe", "bact_np", "bact_rpe", "bact_nppe")
+  paper_specific_parameters <- c("lgam")
 
   units <- list(time = "h", dosing = "mg/L", concentration = "log CFU/mL")
   ddmore_id <- "DDMODEL00000225"
@@ -75,7 +76,7 @@ Khan_2015_ciprofloxacin <- function() {
       notes = "Per-tube fixed covariate. CONMED_CAB_CC = 0 represents the no-drug control arm (drug effect is identically 0). The original Khan 2015 experiment static-dosed CONMED_CAB_CC at 0, 0.0625, 0.125, 0.25, 1, 2, 4, 8, and 16 x MIC for each strain; the bundle's cipro_simulated.csv replays a similar grid for CONMED_STR_CC = 202 (CONMED_CAB_CC in {0, 0.0029, 0.0059, 0.0118, 0.0235, 0.047, 0.094, 0.188, 0.376} mg/L). In vitro experimental-design column, not a population-PK covariate.",
       source_name = "CONMED_CAB_CC"
     ),
-    BASE = list(
+    INOC_LNCFU = list(
       description = "Per-tube logarithm (natural-ln) of the baseline bacterial inoculum (log CFU/mL). Sets sbase = exp(BASE), which seeds the susceptible-growing compartment at sbase * (1 - mut*1e-6) and the pre-existing resistant-growing compartment at sbase * mut * 1e-6.",
       units = "log CFU/mL",
       type = "continuous",
@@ -113,7 +114,7 @@ Khan_2015_ciprofloxacin <- function() {
     # FIX flags here.
 
     # Sensitive subpopulation: growth and drug-effect Emax / EC50
-    lkgs       <- log(1.70)              ; label("Growth rate of susceptible (sensitive) subpopulation kgs (1/h)")                           # .mod $THETA(1) = (1, 1.70); init 1.70
+    lkgrow_susceptible       <- log(1.70)              ; label("Growth rate of susceptible (sensitive) subpopulation kgs (1/h)")                           # .mod $THETA(1) = (1, 1.70); init 1.70
     lemax      <- log(5.24)              ; label("Maximum drug-induced bacterial-kill rate Emax (1/h)")                                       # .mod $THETA(2) = (0, 5.24); init 5.24
     lec50_347  <- fixed(log(0.037))      ; label("EC50 for E. coli LM347 (mg/L)")                                                              # .mod $THETA(3) = (0, 0.037) FIX
     lec50_202  <- log(0.057)             ; label("EC50 for E. coli LM202 wild-type (mg/L)")                                                    # .mod $THETA(4) = (0, 0.057); init 0.057 (only LM202 was estimated; ciprotest.csv carries LM202 only)
@@ -141,7 +142,7 @@ Khan_2015_ciprofloxacin <- function() {
     lksnc_max  <- log(5.83)              ; label("Maximum rate of active -> non-colony-forming transition kSNc,max (1/h)")                      # .mod $THETA(15) = (0, 5.83); init 5.83
     lknc_factor <- log(0.17)             ; label("NC -> active transition rate factor sfNcS; multiplies EC50/CONMED_CAB_CC to give 1/h (unitless)")        # .mod $THETA(16) = (0, 0.17); init 0.17
     lgam_nc    <- fixed(log(20))         ; label("Hill exponent for active -> NC transition (unitless)")                                        # .mod $THETA(17) = (0, 20) FIX
-    ltr50      <- log(0.24)              ; label("Fold-EC50 ratio at which active -> NC transition is 50% saturated (unitless)")                # .mod $THETA(18) = (0, 0.24); init 0.24
+    lratio50_ec50      <- log(0.24)              ; label("Fold-EC50 ratio at which active -> NC transition is 50% saturated (unitless)")                # .mod $THETA(18) = (0, 0.24); init 0.24
 
     # Model-time gate: active -> NC transition switches off after tmtime
     # hours (NONMEM's MTIME(2) mechanism translated to a step on `t`).
@@ -160,7 +161,7 @@ Khan_2015_ciprofloxacin <- function() {
     kk <- 0.179
 
     # Back-transformed structural parameters.
-    kgs        <- exp(lkgs)
+    kgrow_susceptible        <- exp(lkgrow_susceptible)
     kgs2       <- exp(lkgs2)
     emax       <- exp(lemax)
     gam        <- exp(lgam)
@@ -170,7 +171,7 @@ Khan_2015_ciprofloxacin <- function() {
     ksnc_max   <- exp(lksnc_max)
     knc_factor <- exp(lknc_factor)
     gam_nc     <- exp(lgam_nc)
-    tr50       <- exp(ltr50)
+    ratio50_ec50       <- exp(lratio50_ec50)
     tmtime     <- exp(ltmtime)
 
     # Strain-specific EC50 cascade (mg/L). The seven CONMED_STR_CC codes are
@@ -197,9 +198,9 @@ Khan_2015_ciprofloxacin <- function() {
     # via a Hill curve in fold-EC50 with exponent gam_nc and half-max
     # at fold-ratio tr50.
     ksnc_1 <- ksnc_max * (CONMED_CAB_CC / ec50 )^gam_nc /
-              ((CONMED_CAB_CC / ec50 )^gam_nc + tr50^gam_nc + 1e-30)
+              ((CONMED_CAB_CC / ec50 )^gam_nc + ratio50_ec50^gam_nc + 1e-30)
     ksnc_2 <- ksnc_max * (CONMED_CAB_CC / ec502)^gam_nc /
-              ((CONMED_CAB_CC / ec502)^gam_nc + tr50^gam_nc + 1e-30)
+              ((CONMED_CAB_CC / ec502)^gam_nc + ratio50_ec50^gam_nc + 1e-30)
 
     # NC -> active transition rates: fast when drug is gone, asymptote
     # to 0 when CONMED_CAB_CC >> EC50. The .mod adds 1e-10 to the denominator to
@@ -225,7 +226,7 @@ Khan_2015_ciprofloxacin <- function() {
     # by the pre-existing resistant fraction; the .mod's
     # exp(ETA(1)*sqrt(SIGMA(1))) IIV term on the baseline is dropped
     # here (see vignette Errata).
-    sbase <- exp(BASE)
+    sbase <- exp(INOC_LNCFU)
     bact_s(0)   <- sbase * (1 - mut * 1e-6)
     bact_spe(0) <- sbase *      mut * 1e-6
     # bact_r, bact_np, bact_rpe, bact_nppe default to 0.
@@ -233,7 +234,7 @@ Khan_2015_ciprofloxacin <- function() {
     # ODE system; line-for-line image of the .mod $DES block (lines
     # 117-123). NC compartments share the same drug-induced kill
     # term (kk + drugs) as the active subpopulation they came from.
-    d/dt(bact_s)    <- kgs  * bact_s   - (kk + drugs)  * bact_s   - sr  * bact_s   + knc_s_1 * bact_np   - ksnc_1 * bact_s   * flag
+    d/dt(bact_s)    <- kgrow_susceptible  * bact_s   - (kk + drugs)  * bact_s   - sr  * bact_s   + knc_s_1 * bact_np   - ksnc_1 * bact_s   * flag
     d/dt(bact_r)    <- -kk  * bact_r   + sr  * bact_s
     d/dt(bact_spe)  <- kgs2 * bact_spe - (kk + drugs2) * bact_spe - sr2 * bact_spe + knc_s_2 * bact_nppe - ksnc_2 * bact_spe * flag
     d/dt(bact_np)   <- ksnc_1 * bact_s   * flag - knc_s_1 * bact_np   - (kk + drugs)  * bact_np

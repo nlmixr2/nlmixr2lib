@@ -1,0 +1,19 @@
+names:
+- DRINK_FAT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the postprandial test drink contains fat (any nonzero
+  fat content). 1 = the drink contains fat (e.g., the Study C low / medium / high-fat
+  isocaloric drinks, or the Study D medium-high-fat drink); 0 = otherwise (water or
+  glucose-only OGTT drinks). Per-occasion covariate -- a single subject in a crossover
+  challenge protocol receives different drink types across occasions.
+reference_category: 0 (water or glucose-only drink). Mutually exclusive with `DRINK_OGTT`
+  -- both indicators cannot be 1 simultaneously.
+example_models: Guiastrennec_2016_gastric_emptying.R
+notes: 'Specific scope because the fat-containing partition is tied to the Guiastrennec
+  2016 postprandial-challenge design. Pairs with `DRINK_OGTT`: the two indicators
+  jointly select the appropriate gastric-emptying-delay T50 parameter (T50OGTT vs
+  T50Fat) for the Hill onset function.'
+gloss: canonical for fat-containing test-drink indicator
+section: Nutritional status

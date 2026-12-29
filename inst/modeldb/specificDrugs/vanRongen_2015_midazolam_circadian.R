@@ -213,7 +213,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     label("Midazolam clearance mesor CLmesor (L/min)")                          # Table 2 CLmesor = 0.379 L/min (RSE 4.8%); bootstrap 0.380 (0.344-0.417)
     amp_cl <- 0.027
     label("Amplitude of the 24-hour cosine on clearance (L/min)")               # Table 2 Amp = 0.027 L/min (RSE 14.8%); bootstrap 0.028 (0.017-0.039)
-    acrophase_cl <- 1130
+    tacro_cl <- 1130
     label("Acrophase of the 24-hour cosine on clearance; min after midnight (min)")  # Table 2 Acrophase = 1,130 min (RSE 2.9%); bootstrap 1,130.2 (1,005.3-1,204.7); 1130 min = 18:50, the peak time quoted in Results and Figure 4
 
     # ---- Disposition ----
@@ -317,7 +317,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     # terms so neither component can be mistaken for the total quantity the
     # ODE consumes, per the parameter-names.md naming rule.
     amp_cl_t <- amp_cl *
-      cos(2 * 3.141592653589793 * (clockTime - acrophase_cl) / 1440)
+      cos(2 * 3.141592653589793 * (clockTime - tacro_cl) / 1440)
     amp_fdepot_t <- amp_fdepot *
       cos(2 * 3.141592653589793 * (clockTime - acrophase_fdepot) / 1440)
 

@@ -1,0 +1,32 @@
+names:
+- NDIV
+type: continuous
+scope: specific
+units: divisions
+description: 'Per-subject number of cell divisions that an activated (antigen-stimulated)
+  therapeutic cell undergoes before differentiating into the effector phenotype. Drives
+  the expansion amplification factor `2^NDIV` applied to the activated-cell-to-effector
+  flux. Non-integer values are expected and meaningful: the parameter is fitted on
+  a continuous scale and represents a population-average division count, not a per-cell
+  integer. Units: dimensionless count, continuous-valued.'
+source_aliases:
+- alias: ndiv
+  note: '`ndiv` -- column in the Minucci 2024 Supplementary Material `Table 1 (1).XLSX`,
+    sheet `params-case-study-final` (the sheet''s `units` cell reads `# cells`, which
+    is a labelling error: the description column and the paper''s Methods 2.3 both
+    define it as a division count); used in `Minucci_2024_CART_qsp.R`.'
+  from: bullet
+example_models: Minucci_2024_CART_qsp.R
+notes: 'Reference: multiplicative expansion parameter. Scope: specific because the
+  value is the output of a per-subject fit to that subject''s own cellular-kinetic
+  trajectory, not an independently measurable patient characteristic. Minucci 2024
+  global sensitivity analysis identifies `NDIV` as the single most influential parameter
+  for CAR T-cell Cmax, contributing more than 80 percent of the variance -- so the
+  column is load-bearing and must not be defaulted. Although the paper classifies
+  it as a drug-product (manufacturing) property, it is carried as a per-subject covariate
+  because CAR T-cell products are manufactured from each patient''s own cells. Promote
+  to general only if a second cell-therapy extraction retains an identically-defined
+  division-count input.'
+gloss: canonical for the fitted number of divisions per activated cell in an expansion-driven
+  cell-therapy model
+section: Oncology

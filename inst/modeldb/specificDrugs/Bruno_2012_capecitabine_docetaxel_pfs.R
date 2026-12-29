@@ -107,7 +107,7 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # The Table 2 footnote states "Estimates correspond to values in month", so
     # the linear predictor below is log(median PFS time in months). Bruno 2012
     # Results: "The log-normal distribution best described the PFS time."
-    ltmed0 <- 1.38
+    lt_median <- 1.38
     label("Intercept beta_0: log median PFS at the reference covariate values (month)")  # Bruno 2012 Table 2: beta_0 = 1.38 (RSE 7%, 95% CI 1.20 to 1.56, P < 0.001)
 
     e_tumsld_tmed <- -0.00165
@@ -122,7 +122,7 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     e_studyno16853_tmed <- 0.216
     label("Effect of the 1/2-coded study indicator on log median PFS (unitless)")                        # Bruno 2012 Table 2: beta_4 = 0.216 (RSE 26%, 95% CI 0.107 to 0.325, P < 0.001, delta-2LL +15.09); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.216 x 2 = 0.432
 
-    sdlogt <- 0.799
+    sd_log_time <- 0.799
     label("Scale sigma of the log-normal PFS distribution; SD of log PFS time (unitless)")              # Bruno 2012 Table 2: sigma = 0.799 (random variability; no RSE or CI reported)
   })
   model({
@@ -136,7 +136,7 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # 3.8 months at RCFB6_SLD = +0.30 and 7.7 months at -0.30 quoted in Bruno
     # 2012 Results (reference patient: baseline tumor size 75 mm, ECOG 0, study
     # NO16853).
-    mu_logt <- ltmed0 +
+    mu_logt <- lt_median +
       e_tumsld_tmed * TUM_SLD +
       e_rcfb6sld_tmed * RCFB6_SLD +
       e_whops_tmed * WHO_PS +
@@ -148,7 +148,7 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # Progression-free (survival) function of the log-normal distribution. The
     # 1e-6 offset keeps log(t) finite at t = 0, where the expression already
     # evaluates to 1.
-    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sdlogt)
+    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sd_log_time)
 
     # Cumulative hazard, exposed for convenience when sampling event times.
     cumhaz <- -log(surv)

@@ -1,0 +1,32 @@
+names:
+- CP_ORISMILAST_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of orismilast (UNION Therapeutics
+  oral selective phosphodiesterase 4B/4D inhibitor) supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in PD-only exposure-response
+  models that take orismilast exposure as an external input to a concentration-effect
+  equation (e.g., sigmoidal Imax inhibition of whole-blood IL-13 production).
+example_models: Warren_2025_orismilast.R
+notes: 'Reference: enters as the driving concentration of the sigmoidal Imax expression
+  `il13Inhibition = imax * CP_ORISMILAST_NGML^hill / (ec50^hill + CP_ORISMILAST_NGML^hill)`
+  (Warren 2025). Set to 0 outside the drug-exposure window (the inhibition term then
+  collapses to 0). Reference values observed: model-predicted steady-state exposures
+  in atopic dermatitis patients read from Warren 2025 Fig. 1A span Caverage-ss ~38-63
+  ng/mL and Cmax-ss ~90-189 ng/mL across 20-40 mg twice daily, against a whole-blood
+  IL-13 IC50 of 4.08 ng/mL and IC90 of 25.0 ng/mL. Specific scope; orismilast-specific.
+  The drug-specific naming follows the established `CP_<drug>_<units>` precedent (`CP_OXY_NGML`,
+  `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_REM_NGML`, `CP_GLASDEGIB_NGML`).
+  Warren 2025 measured the IL-13 potency in whole blood, so the paper maps plasma
+  concentrations onto the potency curve directly with no protein-binding or cellular-penetration
+  correction ("As the in vitro IL-13 potency was assessed in whole blood, adjustments
+  for protein binding and cellular penetrations were not considered", Warren 2025
+  Methods). No orismilast population PK model exists in the nlmixr2lib registry and
+  none can be built from Warren 2025: the paper''s orismilast popPK model is a company-internal
+  two-compartment-with-lag analysis of 366 subjects whose parameter values are not
+  published in the paper, its reference list, or any supplement. Users wishing to
+  drive this PD model must therefore supply their own concentration trajectory.'
+gloss: canonical for instantaneous orismilast plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

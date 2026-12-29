@@ -1,0 +1,202 @@
+---
+title: "LNA-i-miR-221 rat popPK (Marchiori 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{LNA-i-miR-221 rat popPK (Marchiori 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Marchiori_2026_LNAimiR221_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Marchiori_2026_LNAimiR221_rat"))$description`
+* Article: <https://doi.org/10.1002/psp4.70359>
+* Rat study / toxicokinetics source: <https://doi.org/10.1016/j.omtn.2020.01.036>
+
+Marchiori 2026 compares allometric scaling methods for predicting the human
+pharmacokinetics of the locked-nucleic-acid antisense oligonucleotide
+LNA-i-miR-221 from preclinical data. The nonlinear mixed-effects PK model it
+scales from is a three-compartment model with linear elimination and a dose
+lag time, fit to Sprague-Dawley rat data; this package extracts that **rat**
+model (Equation 1 and Table 1). The human parameters (Table 2) come from a
+separate publication (Fonsi 2024, Curr Res Pharmacol Drug Discov 7:100197,
+doi:10.1016/j.crphar.2024.100197) and are not extracted here.
+
+# Population
+
+The rat PK data come from a GLP dose-range-finding toxicology study in 42
+Sprague-Dawley rats (21 male, 21 female). Each rat received intravenous bolus
+doses of LNA-i-miR-221 at 5, 12.5 or 125 mg/kg/day on days 1-4 and again on
+days 15-18 (two four-day cycles separated by a 10-day washout). Doses were
+adjusted to body weight at a fixed injection volume of 1.0 mL/kg. Body weight
+is not reported in the article or its toxicokinetics source, so the model's
+absolute parameters (clearance in L/h, volumes in L) are per animal.
+
+The same information is available programmatically via the model's
+`population` metadata
+(`readModelDb("Marchiori_2026_LNAimiR221_rat")()$population`).
+
+# Source trace
+
+Every `ini()` value is carried with an in-file comment pointing to its source
+location; they are collected here for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ltlag` (Tlag)       | 0.04 h | Marchiori 2026 Table 1, Tlag[h] (RSE 22.2%) |
+| `lcl` (CL)           | 0.11 L/h | Marchiori 2026 Table 1, CL[L/h] (RSE 7.26%) |
+| `lvc` (V1)           | 0.04 L | Marchiori 2026 Table 1, V1[L] (RSE 8.60%) |
+| `lq` (BCL2 = Q2)     | 0.22 L/h | Marchiori 2026 Table 1, Q2[L/h] (RSE 15.1%) |
+| `lvp` (V2)           | 0.15 L | Marchiori 2026 Table 1, V2[L] (RSE 8.99%) |
+| `lq2` (BCL3 = Q3)    | 0.03 L/h | Marchiori 2026 Table 1, Q3[L/h] (RSE 8.59%) |
+| `lvp2` (V3)          | 1.85 L | Marchiori 2026 Table 1, V3[L] (RSE 27.3%) |
+| ODE system           | (structure) | Marchiori 2026 Equation 1; micro-constants from Eq. 2-4 |
+| `propSd`             | 0 (fixed) | not reported; typical-value model |
+
+The micro-constants follow Equations 2-4: `k01 = CL/V1`, `k21 = BCL2/V1`,
+`k12 = BCL2/V2`, `k31 = BCL3/V1`, `k13 = BCL3/V3`.
+
+```{r load-model}
+mod <- readModelDb("Marchiori_2026_LNAimiR221_rat")
+mod
+```
+
+# Closed-form validation: AUC recovers the input clearance
+
+For any linear mammillary model with central-compartment input and elimination,
+the area under the plasma curve extrapolated to infinity after an IV bolus
+satisfies `AUCinf = Dose / CL` exactly, independent of the number of
+peripheral compartments. A single-dose simulation followed by NCA therefore
+recovers the model's clearance to numerical precision, confirming the
+micro-constants are wired correctly.
+
+Because body weight is not reported, we dose an arbitrary absolute amount; the
+recovered clearance (L/h) does not depend on that choice for a linear
+dose-proportional model.
+
+```{r closed-form}
+dose_mg <- 1 # arbitrary absolute IV bolus
+# Dense early grid captures the sharp peak; long tail captures the terminal
+# phase so the AUCinf extrapolation is small.
+ev <- rxode2::et(amt = dose_mg, cmt = "central") |>
+  rxode2::et(c(seq(0, 5, by = 0.01), seq(5.1, 500, by = 0.1)))
+
+sim <- rxode2::rxSolve(mod, ev, addlKeepsCov = FALSE)
+sim_df <- as.data.frame(sim)
+
+# Ensure a time-zero record is present for PKNCA.
+conc <- sim_df |>
+  dplyr::transmute(id = 1L, time = time, Cc = Cc) |>
+  dplyr::filter(!is.na(Cc))
+conc <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, Cc = conc$Cc[which.min(conc$time)]),
+  conc
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(time)
+
+dose_tab <- data.frame(id = 1L, time = 0, amt = dose_mg)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(dose_tab, amt ~ time | id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, cl.obs = TRUE, aucinf.obs = TRUE)
+)
+res <- as.data.frame(suppressWarnings(PKNCA::pk.nca(o_data)))
+
+cl_nca <- res$PPORRES[res$PPTESTCD == "cl.obs"]
+cl_model <- 0.11 # Table 1 CL[L/h]
+
+knitr::kable(
+  data.frame(
+    Quantity = c("CL from NCA (Dose/AUCinf)", "CL in model (Table 1)"),
+    `L/h` = c(round(cl_nca, 4), cl_model),
+    check.names = FALSE
+  )
+)
+
+stopifnot(abs(cl_nca - cl_model) / cl_model < 0.03)
+```
+
+The NCA clearance matches the input clearance to within a few percent (the
+small residual is non-compartmental extrapolation error, not a model
+discrepancy), confirming the encoding of Equation 1.
+
+# Plausibility: per-kg clearance versus observed rat toxicokinetics
+
+The model's clearance is 0.11 L/h per animal. Converting to the per-kg units
+used in the rat non-compartmental toxicokinetics (Di Martino 2020, Table 3)
+requires a body weight. Using a representative Sprague-Dawley weight of 0.25 kg,
+the model clearance is `r round(0.11 / 0.25 * 1000)` mL/h/kg, which sits within
+the observed rat clearance range of roughly 130-780 mL/h/kg across dose levels
+and sampling days (Di Martino 2020, Table 3). This is a plausibility envelope,
+not an exact gate: the observed toxicokinetics were derived by non-compartmental
+analysis on sparse pooled data at 5-125 mg/kg/day, while the model is a
+population fit across the same cohort, and the assumed body weight is not from
+the source.
+
+```{r per-kg}
+bw_kg <- 0.25
+cl_per_kg <- 0.11 / bw_kg * 1000 # mL/h/kg
+knitr::kable(
+  data.frame(
+    Quantity = c(
+      "Model CL (per kg, assumed 0.25 kg)",
+      "Observed rat NCA CL range (Di Martino 2020 Table 3)"
+    ),
+    Value = c(paste0(round(cl_per_kg), " mL/h/kg"), "~130-780 mL/h/kg")
+  )
+)
+stopifnot(cl_per_kg > 130, cl_per_kg < 780)
+```
+
+# Concentration-time profile over the first dosing cycle
+
+The first four-day cycle dosed once daily (days 1-4). A representative profile
+at 5 mg/kg/day (0.25 kg rat, so 1.25 mg/day) shows the rapid distribution and
+slow terminal phase characteristic of the oligonucleotide.
+
+```{r profile}
+daily_mg <- 5 * bw_kg # 5 mg/kg at 0.25 kg
+times_h <- seq(0, 96, by = 24)
+ev2 <- rxode2::et(amt = daily_mg, cmt = "central", time = times_h) |>
+  rxode2::et(seq(0, 144, by = 0.25))
+prof <- as.data.frame(rxode2::rxSolve(mod, ev2, addlKeepsCov = FALSE))
+
+ggplot(prof, aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ug/mL)",
+    title = "LNA-i-miR-221 rat model, 5 mg/kg/day x4 (assumed 0.25 kg)"
+  )
+```
+
+# Assumptions and deviations
+
+* **Human model not extracted.** Marchiori 2026 Table 2 lists human PK
+  parameters that originate from Fonsi 2024 (doi:10.1016/j.crphar.2024.100197);
+  only the rat model (Table 1, Equation 1) is packaged here.
+* **Body weight not reported.** Neither Marchiori 2026 nor its toxicokinetics
+  source (Di Martino 2020) prints rat body weights. The model parameters are
+  absolute (L, L/h), so dosing requires a body weight. A representative
+  Sprague-Dawley weight of 0.25 kg is used only to convert mg/kg doses to
+  absolute amounts and to express clearance per kg; it is not a fitted value.
+* **Residual error not reported.** Table 1 lists fixed effects and their RSE
+  only. `propSd` is fixed at 0 so the model returns typical-value predictions;
+  no between-animal variability is declared.
+* **Lag time.** Tlag was fixed for all preclinical subjects (Marchiori 2026,
+  "The PK Model"); it is applied to the central-compartment bolus here, since
+  the model has no absorption compartment.

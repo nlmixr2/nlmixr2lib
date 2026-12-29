@@ -1,0 +1,16 @@
+names:
+- q_pre_blood_pump
+type: paper-named-param
+role: Pre-blood pump replacement fluid flow rate, infused into the blood line upstream
+  of the filter. Dilutes the blood entering the filter, which is why the pre-filter
+  haematocrit is `hct * q_blood_circuit / (q_blood_circuit + q_pre_blood_pump)`.
+source_aliases:
+- alias: Q_PBP
+  note: '`Q_PBP`, `PBP`, `pre-blood pump`'
+  from: header
+- alias: PBP
+  note: '`Q_PBP`, `PBP`, `pre-blood pump`'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+gloss: canonical pre-blood pump flow rate
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

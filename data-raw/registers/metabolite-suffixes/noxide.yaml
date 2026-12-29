@@ -1,0 +1,7 @@
+names:
+- noxide
+role: Roflumilast N-oxide, active metabolite of roflumilast (contributes ~90% of total
+  PDE4 inhibitory activity).
+example_models: Lahu_2010_roflumilast.R
+gloss: canonical roflumilast N-oxide suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,20 @@
+names:
+- UGT1A1_PM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a UGT1A1 poor metabolizer by the CPIC phenotype assignment
+  (two decreased-function alleles, e.g. *28/*28, *28/*37, *37/*37, *6/*6); 0 = extensive
+  (normal) or intermediate metabolizer. Time-fixed per subject (germline genotype-derived
+  phenotype). Combines the promoter (TA)n repeat (*28 = TA7, *37 = TA8, *36 = TA5)
+  with coding variants such as *6 (211G>A, rs4148323).
+reference_category: 0 (extensive or intermediate metabolizer).
+example_models: Chanruang_2026_dolutegravir.R
+notes: 'Member of the `<GENE>_<phenotype>` paired-binary-indicator family (`CYP2D6_PM`,
+  `CYP2C19_PM`, `UGT2B17_PM`, `UGT2B15_PM`). Distinct from `UGT1A1_STAR28_HOM` and
+  `SNP_UGT1A1_RS8175347_HOM`, which encode the *28 7/7 diplotype alone: a poor metabolizer
+  by CPIC also includes *28/*37, *37/*37 and *6/*6, so the phenotype cannot be derived
+  from the *28 genotype indicator. A companion `UGT1A1_IM` should be registered by
+  the first model that needs the intermediate stratum separately.'
+gloss: canonical for UGT1A1 poor-metabolizer phenotype indicator
+section: Concomitant / prior medication

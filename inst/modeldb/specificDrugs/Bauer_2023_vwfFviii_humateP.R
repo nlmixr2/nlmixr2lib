@@ -41,6 +41,7 @@ Bauer_2023_vwfFviii_humateP <- function() {
   # site, so it is declared as a paper-specific compartment rather than
   # reusing `effect`.
   paper_specific_compartments <- c("fviii")
+  paper_specific_parameters <- c("bl_vwf")
 
   units <- list(
     time = "h",

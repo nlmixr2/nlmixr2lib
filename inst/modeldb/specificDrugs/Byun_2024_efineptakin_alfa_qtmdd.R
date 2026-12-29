@@ -23,6 +23,17 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
   units <- list(time = "h", dosing = "pmol", concentration = "pmol/L")
   dosing <- c("depot", "depot2")
 
+  paper_specific_parameters <- c(
+    "lc_fcrn_t",
+    "lc_il7r_t",
+    "lkd1",
+    "lkoff2",
+    "lkon1",
+    "lkon2",
+    "lkrec",
+    "lkup"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "efineptakin alfa (IL-7 basis)",
@@ -64,7 +75,6 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
       description = "Observed baseline endogenous serum IL-7 concentration of the subject",
       units = "pmol/L",
       type = "continuous",
-      reference_category = "n/a",
       notes = "Added to the predicted drug concentration: S1 Text (g) $ERROR 'IPRED = BASE + Cf ; add baseline IL7 conc'. Range 1.51-4.98 pmol/L in the S2 Table dataset.",
       source_name = "BASE"
     )

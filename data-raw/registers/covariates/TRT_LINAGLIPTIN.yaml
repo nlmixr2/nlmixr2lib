@@ -1,0 +1,34 @@
+names:
+- TRT_LINAGLIPTIN
+- TRT_EMPAGLIFLOZIN
+- TRT_ALOGLIPTIN
+- TRT_EXENATIDE
+- TRT_SITAGLIPTIN
+- TRT_SAXAGLIPTIN
+- TRT_DAPAGLIFLOZIN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomised-arm indicators: 1 = the participant (or trial arm)
+  received the named antihyperglycaemic drug, 0 = placebo or a different drug. Linagliptin,
+  alogliptin, sitagliptin and saxagliptin are dipeptidyl peptidase-4 (DPP-4) inhibitors;
+  empagliflozin and dapagliflozin are sodium-glucose co-transporter 2 (SGLT2) inhibitors;
+  exenatide is a glucagon-like peptide-1 (GLP-1) receptor agonist.'
+reference_category: 0. All seven 0 = placebo arm.
+source_aliases:
+- alias: TRT
+  note: '`TRT` = 1 ... 7 -- the single categorical treatment column of the Colin 2026
+    control stream (Text S1), ordered linagliptin, empagliflozin, alogliptin, exenatide,
+    sitagliptin, saxagliptin, dapagliflozin as in Table S1 and Figure 1; `TRT` = 0
+    is placebo. One indicator per level.'
+  from: bullet
+example_models: Colin_2026_pediatricT2DM_hba1c_mbma.R
+notes: 'Specific scope. Members of the `TRT_<INN>` arm-indicator family (maintainers''
+  ruling of 2026-09-12; see `TRT_BENRALIZUMAB`). Mutually exclusive in the founding
+  model: each participant was randomised to one drug or placebo. The indicators record
+  the randomised arm, not exposure; the founding model has no dose or concentration
+  term and pools every dose arm of a drug (empagliflozin 10/25 mg, saxagliptin 2.5/5
+  mg) into one effect. Distinct from `CONMED_METFORMIN` / `CONMED_INSULIN` (background
+  therapy) and from `AUC_EMPA` (empagliflozin exposure).'
+gloss: canonical for per-drug treatment-arm indicators of antihyperglycaemic drugs
+section: Formulation / assay / study

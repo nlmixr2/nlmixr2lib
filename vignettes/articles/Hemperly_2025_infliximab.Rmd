@@ -1,0 +1,392 @@
+---
+title: "Infliximab in pediatric IBD induction (Hemperly 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab in pediatric IBD induction (Hemperly 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: Hemperly A, Yang J, Ta A, Vande Casteele N. Pharmacokinetics
+  and Exposure-Response During Infliximab Induction Therapy in Pediatric
+  IBD Using Point-of-Care Assay. J Clin Med. 2025;14(22):7968.
+* Article: [doi:10.3390/jcm14227968](https://doi.org/10.3390/jcm14227968)
+  (open access)
+
+Hemperly et al. followed 30 anti-TNF-naive children and young adults
+with inflammatory bowel disease through intravenous infliximab
+induction at a single US centre, measuring serum infliximab by ELISA
+before every induction infusion, about one hour after the first and
+second infusions, and opportunistically in hospitalised patients. A
+two-compartment model was fitted in NONMEM 7.3, with size scaling by
+body weight and power effects of baseline albumin on CL, Vc and Vp.
+
+The paper's exposure-response part (tertile analysis with Fisher's
+exact and Cochran-Armitage tests) and its ELISA versus point-of-care
+assay comparison (Bland-Altman, concordance correlation coefficient)
+are statistical analyses, not models, and are not packaged.
+
+```{r model}
+mod <- readModelDb("Hemperly_2025_infliximab")
+mod
+```
+
+# Population
+
+Hemperly 2025 Table 1 (n = 30 completers): 17 (57%) male, median age 15
+years (range 8-17), median weight 51.2 kg (24.9-92.8). Crohn's disease
+17 (57%), ulcerative colitis 7 (23%), IBD-unclassified 6 (20%); 17
+(57%) were hospitalised at infliximab start. Median baseline albumin 4
+g/dL (IQR 3.05-4.6), median CRP 1 (IQR 0.25-4.35). Twelve patients
+(40%) were on corticosteroids and 13 (43%) on an immunomodulator. No
+patient developed detectable antibodies to infliximab during induction.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2 compartments, IV, linear elimination | Section 3.4 |
+| `lvc` | log(3.43) L | Table 3 Theta1; abstract; Section 3.4 |
+| `lcl` | log(0.252) L/day | Table 3 Theta2 |
+| `lvp` | log(2.11) L | Table 3 Theta3 |
+| `lq` | log(1.41) L/day | Table 3 Theta4 |
+| `e_alb_cl` | -1.73 | Table 3 Theta5; footnote CL equation |
+| `e_alb_vp` | -1.86 | Table 3 Theta6; footnote Vp equation |
+| `e_alb_vc` | -0.906 | Table 3 Theta7; footnote VC equation |
+| `e_wt_cl`, `e_wt_q` | 0.75, fixed | Table 3 footnote equations |
+| `e_wt_vc`, `e_wt_vp` | 1, fixed | Table 3 footnote equations |
+| Reference covariates | WT 51.2 kg, albumin 4.2 g/dL | Table 3 footnote equations |
+| `etalcl` | log(1 + 0.454^2) = 0.18742 | Table 3 IIV on CL 45.4% |
+| `etalvc` | log(1 + 0.216^2) = 0.04560 | Table 3 IIV on VC 21.6% |
+| `propSd` | 0.269 | Table 3 proportional error 26.9%; Methods 2.4 |
+
+# Covariate column naming
+
+| Paper | Column | Notes |
+|---|---|---|
+| Weight | `WT` | kg, baseline |
+| Albumin | `ALB` | canonical g/L; the model converts to g/dL (`ALB * 0.1`) because the exponents were estimated on g/dL |
+
+# Terminal half-life
+
+Section 3.4 reports a median terminal half-life of 15 days. For the
+typical patient (51.2 kg, albumin 4.2 g/dL) the half-life follows in
+closed form from the two-compartment micro-constants.
+
+```{r half-life}
+beta_half_life <- function(cl, vc, vp, q) {
+  kel <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- kel + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+  log(2) / beta
+}
+thalf_343 <- beta_half_life(0.252, 3.43, 2.11, 1.41)
+thalf_247 <- beta_half_life(0.252, 2.47, 2.11, 1.41)
+data.frame(
+  `Vc used (L)` = c(3.43, 2.47),
+  `Terminal half-life (days)` = c(thalf_343, thalf_247),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2)
+stopifnot(abs(thalf_343 / 15 - 1) < 0.1)
+```
+
+With Vc = 3.43 L (Theta1 in Table 3) the typical half-life is
+`r round(thalf_343, 1)` days, matching the reported 15 days. The value
+2.47 L printed in the Table 3 footnote Vc equation would give
+`r round(thalf_247, 1)` days; see Assumptions and deviations.
+
+# Replicating Figure 3: albumin and weight effects
+
+Figure 3 plots the individual (empirical Bayes) CL, Vc and Vp against
+albumin and CL against weight. The curves below are the typical-value
+relationships of the final model: albumin effects at the 51.2 kg
+reference weight and the weight effect at the 4.2 g/dL reference
+albumin.
+
+```{r fig3}
+alb_grid <- seq(2, 5, by = 0.05)
+wt_grid <- seq(25, 95, by = 1)
+cov_curves <- dplyr::bind_rows(
+  data.frame(x = alb_grid, value = 0.252 * (alb_grid / 4.2)^-1.73,
+             panel = "A: CL (L/day) vs albumin (g/dL)"),
+  data.frame(x = alb_grid, value = 3.43 * (alb_grid / 4.2)^-0.906,
+             panel = "B: Vc (L) vs albumin (g/dL)"),
+  data.frame(x = alb_grid, value = 2.11 * (alb_grid / 4.2)^-1.86,
+             panel = "C: Vp (L) vs albumin (g/dL)"),
+  data.frame(x = wt_grid, value = 0.252 * (wt_grid / 51.2)^0.75,
+             panel = "D: CL (L/day) vs weight (kg)")
+)
+ggplot(cov_curves, aes(x, value)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free") +
+  labs(x = NULL, y = NULL,
+       caption = "Typical-value relationships; compare Figure 3 of Hemperly 2025.") +
+  theme_bw()
+```
+
+Figure 3B shows the individual Vc values of the patients with albumin
+4.4-5.0 g/dL clustered around 3 L (median about 3.1 L read from the
+figure). The model's typical Vc at 4.6 g/dL is
+`r round(3.43 * (4.6 / 4.2)^-0.906, 2)` L; the 2.47 L alternative would
+give `r round(2.47 * (4.6 / 4.2)^-0.906, 2)` L.
+
+# Virtual cohort and induction simulation
+
+Doses were set by the treating physicians and are not tabulated in the
+paper, and dose in mg/kg was among the screened covariates, so it
+varied. The same 200 virtual patients are therefore simulated on
+induction at weeks 0, 2 and 6 with 5 mg/kg (the standard label dose)
+and with 10 mg/kg, as 2-hour infusions. Body
+weight is drawn log-normally around the median 51.2 kg and truncated
+to the observed 24.9-92.8 kg range; albumin is drawn normally around
+the median 4 g/dL with the SD implied by the IQR (3.05-4.6) and
+truncated to the 2.1-5.0 g/dL range shown in Figure 3.
+
+```{r cohort}
+rxode2::rxSetSeed(20257968)
+n_sub <- 200
+wt <- exp(rnorm(n_sub * 3, log(51.2), 0.35))
+wt <- head(wt[wt >= 24.9 & wt <= 92.8], n_sub)
+alb_sd <- (4.6 - 3.05) / (2 * qnorm(0.75))
+alb <- rnorm(n_sub * 3, 4, alb_sd)
+alb <- head(alb[alb >= 2.1 & alb <= 5.0], n_sub)
+cohort <- data.frame(id = seq_len(n_sub), WT = wt, ALB = alb * 10)
+
+dose_days <- c(0, 14, 42)
+inf_dur <- 2 / 24
+obs_days <- sort(unique(c(
+  seq(0, 98, by = 0.5),
+  dose_days + inf_dur + 1 / 24, # about 1 h after the end of infusion
+  dose_days[-1] # pre-infusion troughs
+)))
+
+make_events <- function(cohort, mg_per_kg, id_offset) {
+  cohort <- dplyr::mutate(cohort, id = id + id_offset)
+  doses <- merge(cohort, data.frame(time = dose_days)) |>
+    dplyr::mutate(amt = mg_per_kg * WT, rate = amt / inf_dur, evid = 1, cmt = "central")
+  obs <- merge(cohort, data.frame(time = obs_days)) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(treatment = paste(mg_per_kg, "mg/kg"))
+}
+events <- dplyr::bind_rows(
+  make_events(cohort, 5, 0),
+  make_events(cohort, 10, n_sub)
+)
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("WT", "ALB", "treatment")) |>
+  as.data.frame()
+```
+
+```{r cohort-plot}
+sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p10 = quantile(sim, 0.1), p50 = median(sim), p90 = quantile(sim, 0.9),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 7, fill = treatment, colour = treatment)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.2, colour = NA) +
+  geom_line(aes(y = p50)) +
+  scale_y_log10() +
+  labs(x = "Time (weeks)", y = "Infliximab concentration (ug/mL)",
+       fill = "Dose", colour = "Dose",
+       caption = "Median and 10th-90th percentiles, 200 virtual patients per dose with residual error.") +
+  theme_bw()
+```
+
+The paper's Figure 2E is a visual predictive check plotted against
+time after the most recent dose: peaks at time zero, the week-2 trough
+two weeks after dose, the week-6 trough four weeks after dose and the
+week-14 trough eight weeks after dose. Read from the figure, the
+observed medians are roughly 110 ug/mL at the peaks and 30, 14 and 10
+ug/mL at the week-2, week-6 and week-14 troughs. Section 3.6 reports
+the median observed week-14 trough as 10 ug/mL in both clinical
+responders and non-responders.
+
+```{r vpc-points}
+key_times <- data.frame(
+  time = c(inf_dur + 1 / 24, 14, 42, 98),
+  label = c("Peak after dose 1", "Week-2 trough", "Week-6 trough", "Week-14 trough")
+)
+vpc_tab <- sim |>
+  dplyr::inner_join(key_times, by = "time") |>
+  dplyr::group_by(treatment, label, time) |>
+  dplyr::summarise(
+    p10 = quantile(sim, 0.1), median = median(sim), p90 = quantile(sim, 0.9),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(treatment, time)
+vpc_tab |>
+  dplyr::select(-time) |>
+  dplyr::rename("Dose" = treatment, "Sample" = label, "P10 (ug/mL)" = p10,
+                "Median (ug/mL)" = median, "P90 (ug/mL)" = p90) |>
+  knitr::kable(digits = 1)
+wk14 <- vpc_tab |>
+  dplyr::filter(label == "Week-14 trough") |>
+  dplyr::select(treatment, median)
+wk14_5 <- wk14$median[wk14$treatment == "5 mg/kg"]
+wk14_10 <- wk14$median[wk14$treatment == "10 mg/kg"]
+```
+
+The comparison is qualitative because the doses given are not
+reported. The observed peak and week-2 trough medians lie between the
+5 and 10 mg/kg simulations, and the week-6 trough matches the 5 mg/kg
+simulation. The observed week-14 median of 10 ug/mL is above both
+simulated medians (`r round(wk14_5, 1)` ug/mL at 5 mg/kg and
+`r round(wk14_10, 1)` ug/mL at 10 mg/kg), although inside both
+simulated 10th-90th percentile ranges. Under therapeutic drug
+monitoring, patients with low concentrations (low albumin, high
+clearance) are the ones whose doses get escalated or whose intervals
+get shortened (13% had accelerated regimens), which raises the
+observed late troughs relative to a fixed-regimen simulation. The
+model itself is checked against dose-independent quantities: the
+terminal half-life above and below, and the Figure 3 covariate
+relationships.
+
+# PKNCA validation
+
+Typical-value NCA (51.2 kg, albumin 4.2 g/dL) after a single 5 mg/kg
+dose, sampled to 120 days so the terminal phase is well defined; the
+half-life is compared with the median terminal half-life of 15 days
+reported in Section 3.4. Two further typical patients at albumin 3.0
+and 5.0 g/dL show the albumin effect.
+
+```{r pknca}
+mod_typ <- rxode2::zeroRe(mod)
+typ_cov <- data.frame(
+  id = 1:3, WT = 51.2, ALB = c(42, 30, 50),
+  treatment = c("Albumin 4.2 g/dL", "Albumin 3.0 g/dL", "Albumin 5.0 g/dL")
+)
+sd_times <- sort(unique(c(0, inf_dur, seq(0.25, 2, by = 0.25), seq(3, 120, by = 1))))
+typ_events <- dplyr::bind_rows(
+  typ_cov |> dplyr::mutate(time = 0, amt = 5 * WT, rate = amt / inf_dur, evid = 1, cmt = "central"),
+  merge(typ_cov, data.frame(time = sd_times)) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+# zeroRe() solves warn that no omega is present; only that warning is muffled.
+sim_typ <- withCallingHandlers(
+  rxode2::rxSolve(mod_typ, events = typ_events, keep = "treatment"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  as.data.frame()
+
+nca_conc <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+nca_dose <- typ_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename("Patient" = treatment, "Cmax (ug/mL)" = cmax, "Tmax (day)" = tmax,
+                "AUCinf (ug*day/mL)" = aucinf.obs, "t1/2 (day)" = half.life) |>
+  knitr::kable(digits = 2)
+
+reference_nca <- data.frame(treatment = "Albumin 4.2 g/dL", half.life = 15)
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference_nca,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "day")
+) |>
+  dplyr::rename("Patient" = treatment) |>
+  knitr::kable(caption = "Typical-value terminal half-life versus the median reported in Hemperly 2025 Section 3.4.")
+
+auc_typ <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs", treatment == "Albumin 4.2 g/dL") |>
+  dplyr::pull(PPORRES)
+# Dose / CL closed form for a linear model: 256 mg / 0.252 L/day.
+stopifnot(abs(auc_typ / (5 * 51.2 / 0.252) - 1) < 0.01)
+```
+
+The AUC from zero to infinity of the typical patient equals Dose / CL
+(256 mg / 0.252 L/day = `r round(5 * 51.2 / 0.252)` ug*day/mL), and its
+terminal half-life matches the 15 days reported.
+
+# Assumptions and deviations
+
+* **Central volume in the Table 3 footnote.** The footnote writes the
+  Vc equation as `VC (L) = 2.47 x (WT/51.2) x (Albumin/4.2)^-0.906`,
+  while Theta1 in the same table, the abstract, Section 3.4 and the
+  Discussion all give 3.43 L. The model uses 3.43 L: it reproduces the
+  reported 15-day median terminal half-life (2.47 L gives about 13
+  days) and the individual Vc values of Figure 3B, and is the value
+  stated in four places against one.
+* **Albumin units.** Table 1 labels albumin as g/L, but the values
+  (median 4, IQR 3.05-4.6), the 4.2 normalising value and the Figure 3
+  axes (g/dL, range 2-5) are in g/dL. The exponents are applied on the
+  g/dL scale, converted from the canonical g/L column inside the model.
+* **Fixed allometric exponents.** The weight exponents (0.75 on CL and
+  Q, 1 on Vc and Vp) appear only in the footnote equations with no
+  estimate or standard error, and Methods 2.4 scales parameters by size
+  before the covariate search, so they are encoded as fixed.
+* **Albumin on Vc and Vp.** Section 3.5 and the abstract say weight and
+  albumin act on clearance; Table 3 and its equations also put albumin
+  on Vc and Vp, and those are encoded.
+* **IIV conversion.** Table 3 gives IIV as percentages without saying
+  whether they are CVs or square roots of the variances; they are
+  converted as CVs, omega^2 = log(1 + CV^2) (0.1874 for CL and 0.0456
+  for Vc). The alternative reading would give 0.2061 and 0.0467. No IIV
+  was estimated on Vp or Q.
+* **Covariates are baseline values.** Methods 2.4 evaluates baseline
+  covariates only, so `WT` and `ALB` are constant per patient.
+* **Dosing in the simulations.** Doses were set by the treating
+  physicians and are not tabulated; 5 and 10 mg/kg at weeks 0, 2 and 6
+  with 2-hour infusions are simulated. Four patients (13%) received
+  accelerated regimens, which the virtual cohort does not include. The
+  Figure 2E peaks and week-2 troughs lie between the two simulated
+  regimens, while the reported week-14 median trough (10 ug/mL) is
+  above both simulated medians; dose individualisation in the study is
+  the likely reason, and no simulated concentration is asserted against
+  an observed one.
+* **Virtual cohort.** Weight and albumin are drawn independently from
+  distributions built on the Table 1 medians and ranges; their
+  correlation in the study is not reported.
+* **Typo in the Table 3 legend.** The legend lists "Q, bioavailability"
+  as well as "Q, intercompartmental clearance"; the model is IV only and
+  Q is the intercompartmental clearance.
+
+# Reference
+
+Hemperly A, Yang J, Ta A, Vande Casteele N. Pharmacokinetics and
+Exposure-Response During Infliximab Induction Therapy in Pediatric IBD
+Using Point-of-Care Assay. J Clin Med. 2025;14(22):7968.
+doi:10.3390/jcm14227968

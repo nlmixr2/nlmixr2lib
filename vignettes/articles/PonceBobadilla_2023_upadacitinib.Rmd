@@ -117,7 +117,7 @@ collected here.
 | `etalcl`, `etalvc` | 34.5%, 27.0% | OSM Table 6 ISV, as 100 * sqrt(omega^2) |
 | `etalka_er`, `etalka_ir` | 94.3%, 71.4% | OSM Table 6 ISV |
 | `propSd_Cc_phase1`, `propSd_Cc_phase23` | 0.261, 0.456 | OSM Table 6 |
-| `addSdBase` | 0.115 ng/mL | OSM Table 6 |
+| `addSd_base` | 0.115 ng/mL | OSM Table 6 |
 | `ruv_early` | 1.68 | OSM Table 6 'Scaling Factor on Residual Error'; OSM Supplementary Results (first 2 h after dosing) |
 | Covariate equation | power / exp(cov * theta) | OSM Methods 'Population pharmacokinetic modeling' |
 | Residual-error form | C = Chat (1 + eps_Phase) + eps_ADD | OSM Methods |

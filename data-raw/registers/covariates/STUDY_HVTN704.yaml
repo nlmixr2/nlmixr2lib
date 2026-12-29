@@ -1,0 +1,27 @@
+names:
+- STUDY_HVTN704
+type: binary
+scope: specific
+units: (binary)
+description: 1 = HVTN 704/HPTN 085 (NCT02716675; AMP trial in cisgender men and transgender
+  persons in South America, the USA and Switzerland), 0 = HVTN 703/HPTN 081 (NCT02568215;
+  AMP trial in women in sub-Saharan Africa). Subject-level (time-fixed).
+reference_category: 0 (HVTN 703/HPTN 081).
+source_aliases:
+- alias: protocol
+  note: '"protocol" / "study" -- Reeves 2023 Supplementary Table 4 (''Study influence
+    on CL'', ''Study influence on Vp'') and the `protocol` column of Supplementary
+    Data 3. "study" -- Seaton 2023 Methods (Population PK modelling) and Supplemental
+    Figure S4 (''Study influence on CL'', ''Study influence on Vp'').'
+  from: header
+example_models:
+- Reeves_2023_vrc01.R
+- Seaton_2023_vrc01.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family (the
+  HVTN protocol number names the trial; the paired HPTN number is the same trial).
+  The NCT numbers follow Reeves 2023 Methods ('HVTN 704/HPTN 085 (NCT02716675) and
+  HVTN 703/HPTN 081 (NCT02568215)'). The two AMP trials differ in sex, region and
+  race together, so the indicator is a trial effect and should not be read as a sex
+  or race effect.
+gloss: canonical for the AMP trial HVTN 704/HPTN 085 indicator
+section: Formulation / assay / study

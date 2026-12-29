@@ -152,7 +152,7 @@ Spinosa_2021_KSQmAb_qsp <- function() {
     # ---- Volumes (Table S2) ----------------------------------------------
     lvc <- fixed(log(2.5)); label("Volume of central compartment, V_cen,L (L)") # Table S2 V_cen,L = 2.50 L
     lvp <- fixed(log(11)); label("Volume of peripheral compartment, V_per,L (L)") # Table S2 V_per,L = 11 L
-    lvtumor <- fixed(log(0.01)); label("Volume of tumor compartment, V_tum,L (L)") # Table S2 V_tum,L = 0.01 L
+    lv_tumor <- fixed(log(0.01)); label("Volume of tumor compartment, V_tum,L (L)") # Table S2 V_tum,L = 0.01 L
 
     # ---- Nonspecific disposition -----------------------------------------
     # Rate constants are published in 1/s and multiplied by 86400 here so the
@@ -161,7 +161,7 @@ Spinosa_2021_KSQmAb_qsp <- function() {
     tdist12 <- fixed(11); label("Half-time of drug distribution central to peripheral, T_dist,12 (h)") # Table S2 T_dist,12 = 11 h
     tdist13 <- fixed(11); label("Half-time of drug perfusion central to tumor, T_dist,13 (h)") # Table S2 T_dist,13 = 11 h
     pdist12 <- fixed(0.4); label("Partition coefficient of drug, peripheral to central, P_dist,12 (unitless)") # Table S2 P_dist,12 = 0.4
-    pdist13 <- fixed(0.55); label("Partition coefficient of drug, tumor to central, P_dist,13 (unitless)") # Table S2 P_dist,13 = 0.55; Figure 5 'nominal value = 0.55'
+    kp_tumor <- fixed(0.55); label("Partition coefficient of drug, tumor to central, P_dist,13 (unitless)") # Table S2 P_dist,13 = 0.55; Figure 5 'nominal value = 0.55'
 
     # ---- NKG2A binding ---------------------------------------------------
     lkon <- fixed(log(0.0012 * 86400)); label("On-rate of drug binding to NKG2A, per antibody arm, k_on (L/nmol/day)") # Table S2 k_on = 0.0012 L/nmol/s
@@ -193,7 +193,7 @@ Spinosa_2021_KSQmAb_qsp <- function() {
 
     vc <- exp(lvc)
     vp <- exp(lvp)
-    vtumor <- exp(lvtumor)
+    v_tumor <- exp(lv_tumor)
     kel <- exp(lkel)
     kon <- exp(lkon)
     koff <- exp(lkoff)
@@ -205,8 +205,8 @@ Spinosa_2021_KSQmAb_qsp <- function() {
     kdist13 <- log(2) / tdist13 * 24
     k12 <- kdist12 * pdist12 / (pdist12 + vc / vp)
     k21 <- kdist12 / (1 + pdist12 * vp / vc)
-    k13 <- kdist13 * pdist13 / (pdist13 + vc / vtumor)
-    k31 <- kdist13 / (1 + pdist13 * vtumor / vc)
+    k13 <- kdist13 * kp_tumor / (kp_tumor + vc / v_tumor)
+    k31 <- kdist13 / (1 + kp_tumor * v_tumor / vc)
 
     # Receptor synthesis (nmol/day) from the steady-state receptor burden
     ksyn_central <- kint *
@@ -253,14 +253,14 @@ Spinosa_2021_KSQmAb_qsp <- function() {
       2 * (koff + kint) * complex2_peripheral1
 
     d/dt(tumor_free) <- k13 * central + koff * (complex_site1_tumor + complex_site2_tumor) -
-      2 * kon / vtumor * target_tumor * tumor_free - k31 * tumor_free
+      2 * kon / v_tumor * target_tumor * tumor_free - k31 * tumor_free
     d/dt(target_tumor) <- ksyn_tumor + koff * (complex_site1_tumor + complex_site2_tumor + 2 * complex2_tumor) -
-      kon / vtumor * target_tumor * (2 * tumor_free + complex_site1_tumor + complex_site2_tumor) - kint * target_tumor
+      kon / v_tumor * target_tumor * (2 * tumor_free + complex_site1_tumor + complex_site2_tumor) - kint * target_tumor
     d/dt(complex_site1_tumor) <- koff * (complex2_tumor - complex_site1_tumor) +
-      kon / vtumor * target_tumor * (tumor_free - complex_site1_tumor) - kint * complex_site1_tumor
+      kon / v_tumor * target_tumor * (tumor_free - complex_site1_tumor) - kint * complex_site1_tumor
     d/dt(complex_site2_tumor) <- koff * (complex2_tumor - complex_site2_tumor) +
-      kon / vtumor * target_tumor * (tumor_free - complex_site2_tumor) - kint * complex_site2_tumor
-    d/dt(complex2_tumor) <- kon / vtumor * target_tumor * (complex_site1_tumor + complex_site2_tumor) -
+      kon / v_tumor * target_tumor * (tumor_free - complex_site2_tumor) - kint * complex_site2_tumor
+    d/dt(complex2_tumor) <- kon / v_tumor * target_tumor * (complex_site1_tumor + complex_site2_tumor) -
       2 * (koff + kint) * complex2_tumor
 
     # Dose in mg -> nmol

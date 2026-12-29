@@ -1,0 +1,25 @@
+names:
+- eidd1931
+role: EIDD-1931 (beta-D-N4-hydroxycytidine / NHC, the active circulating nucleoside-analogue
+  metabolite of molnupiravir) drug-name suffix for multi-drug combination models (and
+  joint molnupiravir + EIDD-1931 models), scoping drug-specific PD parameters (`lec50_eidd1931`,
+  `hill_eidd1931`) and any future PK states (`central_eidd1931`, `Cc_eidd1931`).
+source_aliases:
+- alias: D2
+  note: '`D2`, `2` (`EC50, D2`, `m2`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.'
+  from: header
+- alias: '2'
+  note: '`D2`, `2` (`EC50, D2`, `m2`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.'
+  from: header
+- alias: m2
+  note: '`D2`, `2` (`EC50, D2`, `m2`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.'
+  from: header
+example_models:
+- Franco_2023_uv4b_eidd1931_beta.R
+- Franco_2023_uv4b_eidd1931_omicron.R
+- Franco_2023_uv4b_eidd1931_delta.R
+notes: Ratified by the maintainers 2026-12-19 (PMC10224493). Paired with `uv4b` and
+  matches the covariate token in `CONC_EIDD1931_MGL`. Uses the full compound designation
+  `eidd1931` rather than the abbreviation `nhc`.
+gloss: canonical EIDD-1931 sibling-drug suffix
+section: Antiviral combination sibling-drug suffixes

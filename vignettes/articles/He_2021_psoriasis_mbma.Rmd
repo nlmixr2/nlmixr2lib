@@ -396,7 +396,7 @@ omega <- sqrt(p75[["eta_study_lkpbo"]])
 #' Typical risankizumab PASI75 (%) at `t` weeks with the random effect `eta`
 #' on the onset rate (`where = "kpbo"`) or on the asymptote (`where = "A"`).
 risPasi75 <- function(t, eta, where) {
-  kpbo <- exp(p75[["lkpbo"]] + if (where == "kpbo") eta else 0)
+  kpbo <- exp(p75[["lkplacebo"]] + if (where == "kpbo") eta else 0)
   asym <- p75[["asym_pbo"]] * if (where == "A") exp(eta) else 1
   e0 <- p75[["bsl_pbo"]] + asym * (1 - exp(-kpbo * t))
   ed <- p75[["emax_risankizumab"]] * (1 - exp(-exp(p75[["lkdrug_risankizumab"]]) * t))

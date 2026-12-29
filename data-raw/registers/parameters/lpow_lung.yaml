@@ -1,0 +1,29 @@
+names:
+- lpow_lung
+- pow_lung
+type: paper-named-param
+role: Dimensionless exponent applied to the plasma concentration in a perfusion-limited
+  plasma-to-lung exchange written as a power law, `d/dt(lung) <- q_lung * (Cc^pow_lung
+  - Clung)` (with any unit-conversion factor the model's amount units need), so that
+  at equilibrium `Clung = Cc^pow_lung`. `pow_lung = 1` recovers ordinary perfusion-limited
+  distribution with a lung:plasma ratio of 1; `pow_lung < 1` makes the lung:plasma
+  ratio fall as plasma concentration rises. Inside `model()` the bare name is `pow_lung`;
+  `lpow_lung` is used in `ini()` because the exponent is strictly positive. The lung
+  member of the `pow_<destination>` family founded by `pow_elf`.
+source_aliases:
+- alias: Xcl
+  note: '`Xcl`, `X cl` -- Kim 2024 Table 2 and Equation 2 (''anomalous reaction order
+    between central and lung compartment'', after Kopelman).'
+  from: bullet
+example_models: Kim_2024_niclosamide_hamster.R
+notes: 'Unlike `pow_elf` and `pow_prostate`, the power acts inside a lung COMPARTMENT''s
+  exchange term rather than in an algebraic link, and has no separate ratio parameter:
+  the equilibrium lung concentration is the power of the plasma concentration itself,
+  so the value is tied to the source''s concentration units (ng/mL in the founding
+  example) and a model re-expressed in other units must convert the concentration
+  before the power is taken. Not `h_lung`: `h_<process>` is the Kopelman fractal-kinetics
+  exponent of a time-varying rate coefficient, whereas this exponent acts on concentration.
+  The linear alternative of the same exchange uses the partition coefficient `kp_lung`,
+  `q_lung * (Cc - Clung / kp_lung)` (`Kim_2024_niclosamide_hamster_linear.R`).'
+gloss: canonical power exponent of plasma concentration in a plasma-to-lung exchange
+section: Paper-named mechanistic parameters

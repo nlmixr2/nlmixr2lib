@@ -1,0 +1,27 @@
+names:
+- SNP_ABCG2_RS2231137_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the homozygous-variant stratum of the *ABCG2*
+  rs2231137 single-nucleotide polymorphism (c.34G>A; exon 2; amino-acid V12M / p.Val12Met;
+  encodes breast cancer resistance protein, BCRP). 1 = subject carries two variant
+  alleles (genotype 34A/A); 0 = otherwise (the union of 34G/G wild-type homozygotes
+  and 34G/A heterozygotes). Recessive-model encoding. Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (pooled 34G/G wild-type homozygotes and 34G/A heterozygotes).
+example_models: Wang_2019_lamotrigine.R
+notes: 'Auto-approved member of the `SNP_<GENE>_RS<rsid>` family. **Do not confuse
+  with the rs2231142 (Q141K, c.421C>A) entries already in this register** (`SNP_ABCG2_RS2231142_HOM`
+  / `_HET` / `_T_COUNT`): rs2231137 is a different coding variant in exon 2, and the
+  founding paper screened BOTH and retained only rs2231137 -- "In our final model,
+  ABCG2 421C>A had no effect on LTG concentrations, ... whereas ABCG2 34G>A was found
+  to be a significant covariate" (Wang 2019 Discussion). The 34A allele is linked
+  to reduced *ABCG2* translation and lower mRNA expression (Tamura 2007, Rudin 2008,
+  cited in the founding paper), and lamotrigine is an established BCRP substrate (Romermann
+  2015). Founding cohort (Wang 2019 Results): GG 36.0%, AA 13.5% of 89 Han Chinese
+  patients with epilepsy. Register `SNP_ABCG2_RS2231137_HET` or `_A_COUNT` companions
+  if a future source resolves the heterozygous stratum or needs an additive allele
+  dose.'
+gloss: canonical for ABCG2 (BCRP) 34G>A (rs2231137, V12M) homozygous-variant indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,27 @@
+names:
+- CONC_CEFQUINOME_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) cefquinome concentration applied to the broth
+  of an in-vitro time-kill experiment, supplied as an exogenous covariate that drives
+  a bacterial kill rate. Distinct from a state-derived plasma concentration (`Cc`)
+  and from the PK/PD-index covariates `AUCMIC_CEFQ`, `CMAXMIC_CEFQ` and `FTMIC_CEFQ`.
+source_aliases:
+- alias: Ce
+  note: Wei 2023 (Front Pharmacol 14:1226936) writes `Ce` in the static Emax kill-rate
+    equation and tested 0 to 8x MIC alone (Figure 1B) and 0.25 to 4x MIC with 0.5x
+    MIC enrofloxacin (Figures 1C, 1D).
+  from: header
+example_models:
+- Wei_2023_cefquinome_killrate.R
+- Wei_2023_cefquinome_enrofloxacin_killrate_ZJ42s.R
+- Wei_2023_cefquinome_enrofloxacin_killrate_CLS2.R
+notes: 'Reference: set to 0 for the drug-free control, where the sigmoid Emax kill
+  rate is 0. Specific scope because the value is bound to cefquinome and to the in-vitro
+  assay design. Member of the `CONC_<DRUG>_MGL` family. In the combination models
+  the enrofloxacin background is fixed by design at 0.5x the strain''s MIC and is
+  not a covariate.'
+gloss: canonical for static in-vitro cefquinome concentration driving an antibacterial
+  kill-rate model
+section: Drug exposure metrics

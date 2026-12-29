@@ -57,6 +57,27 @@ Bosch_2022_liraglutide_qsp <- function() {
     "lira_depot",
     "lira_central"
   )
+  paper_specific_parameters <- c(
+    "lbslgip",
+    "lbslglg",
+    "lbslglp",
+    "lbslins",
+    "lclgip",
+    "lclglg",
+    "lclins",
+    "lkaglc",
+    "lke0ins",
+    "lkelglc",
+    "lqgip",
+    "lqglc",
+    "lvcgip",
+    "lvcglc",
+    "lvcglg",
+    "lvcglp",
+    "lvcins",
+    "lvpgip",
+    "lvpglc"
+  )
 
   units <- list(
     time = "h",

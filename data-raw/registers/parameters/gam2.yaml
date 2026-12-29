@@ -1,0 +1,13 @@
+names:
+- gam2
+type: bare-pk
+role: Bare counterpart of `lgam2`. Unitless Weibull shape (sigmoidicity) parameter
+  of the second process of a Weibull release input function.
+source_aliases:
+- alias: SS1
+  note: '`SS1` -- release-function "sigmoidicity factor for the second process"; `GAM2`
+    / `GAMMA2` -- NONMEM convention.'
+  from: bullet
+example_models: Perlstein_2026_olanzapine_lai.R
+gloss: canonical bare second-process Weibull release shape parameter
+section: Bare structural PK parameters

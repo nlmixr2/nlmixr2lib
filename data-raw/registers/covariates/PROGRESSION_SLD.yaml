@@ -1,0 +1,24 @@
+names:
+- PROGRESSION_SLD
+type: binary
+scope: specific
+units: (binary)
+description: 'Time-varying binary indicator: 1 when the sum of longest diameters at
+  the record''s scan is at least 20% above its nadir so far and at least 5 mm above
+  it (the RECIST 1.1 target-lesion progression rule), 0 otherwise. The nadir includes
+  the baseline SLD.'
+reference_category: 0 (no SLD progression at this scan).
+source_aliases:
+- alias: Disease_progression
+  note: '`Disease_progression` -- Krishnan 2021 Table 3 (footnote: ''20% increase
+    in SLD from tumor nadir and an absolute increase of 5 mm'').'
+  from: bullet
+example_models: Krishnan_2021_docetaxel_newlesion.R
+notes: Evaluated at scans; between scans it carries the last scan's value. Covers
+  only the target-lesion SLD criterion; the appearance of a new lesion, the other
+  RECIST progression criterion, is `NEW_LESION`. Distinct from `PFS_EVENT` (a progression-free-survival
+  event indicator) and `T_PROGRESSION` (a time). Specific scope because the 20% /
+  5 mm thresholds are fixed in the name's definition; a different threshold is a different
+  column.
+gloss: canonical for time-varying SLD-based disease-progression flag
+section: Oncology

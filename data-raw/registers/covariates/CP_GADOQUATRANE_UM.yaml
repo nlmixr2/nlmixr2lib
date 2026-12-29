@@ -1,0 +1,24 @@
+names:
+- CP_GADOQUATRANE_UM
+type: continuous
+scope: specific
+units: umol Gd/L
+description: Instantaneous plasma concentration of the tetrameric gadolinium-based
+  contrast agent gadoquatrane, **expressed as gadolinium** (umol Gd/L), supplied as
+  a time-varying covariate column rather than computed from a coupled PK model. Each
+  gadoquatrane molecule carries four Gd ions, so 1 umol gadoquatrane/L = 4 umol Gd/L;
+  this is the scale on which the source paper reports every dose and concentration.
+example_models: Hofmann_2024_gadoquatrane_QTcF.R
+notes: 'Reference: set to 0 for placebo and pre-dose records. Reference values observed:
+  Hofmann 2024 C-QTc dataset 0.577-2782 umol Gd/L (mean 353; Supplement Chapter 6);
+  geometric-mean Cmax 250, 948 and 1780 umol Gd/L after 0.03, 0.1 and 0.2 mmol Gd/kg
+  IV bolus (Table 2). Specific scope; gadoquatrane-specific. Follows the `CP_<drug>_<units>`
+  family (`CP_RIF_UM`, `CP_DEFERASIROX_UM`), as `CP_MGL`''s Notes prescribe for a
+  new drug. **Gadolinium-equivalent, not molar gadoquatrane**: supplying a molar gadoquatrane
+  concentration understates the driver four-fold. The `Cc` output of `Hofmann_2024_gadoquatrane.R`
+  is on the same umol Gd/L scale and can be fed in directly. Total gadolinium measured
+  by ICP-MS; metabolite profiling found no degradation or free Gd, so total Gd equals
+  intact gadoquatrane.'
+gloss: canonical for instantaneous gadoquatrane plasma concentration, expressed as
+  gadolinium, as a time-varying PD driver
+section: Drug exposure metrics

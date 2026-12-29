@@ -1,0 +1,619 @@
+---
+title: "Colistin sulfate (Huang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Colistin sulfate (Huang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Huang 2026 developed two linked models in 55 critically ill adults with
+carbapenem-resistant Gram-negative infections treated with intravenous colistin
+sulfate:
+
+* `Huang_2026_colistinSulfate` -- the NONMEM two-compartment population PK model
+  with creatinine clearance on clearance.
+* `Huang_2026_colistinSulfate_clinical_success` -- the multivariable logistic
+  regression of end-of-treatment clinical efficacy on APACHE II and the
+  steady-state AUCss,24h/MIC ratio, the exposure coming from the PK model's
+  empirical-Bayes clearances.
+
+Both are packaged as the authors built them: two separately fitted models, one
+file each.
+
+* Citation: `r rxode2::rxode(readModelDb("Huang_2026_colistinSulfate"))$reference`
+* Article: <https://doi.org/10.2147/DDDT.S641015>
+
+Every value below comes from the main text, Tables 1-4, the two typeset
+equations (final PK model and logit model) or Figures 2-4. The supplementary
+material (Supplementary Tables S1-S2, Figures S1-S8: covariate-search steps,
+univariable logistic screen, diagnostic plots, machine-learning sensitivity
+analyses and the loading-dose AUC plot) was not available; the main text
+reports every final parameter, so nothing in either model depends on it.
+
+Colistin sulfate is the **active** polymyxin E salt, given intravenously as
+such. It is not colistimethate sodium (CMS), the inactive prodrug.
+
+```{r load-models}
+mod_pk <- readModelDb("Huang_2026_colistinSulfate")
+mod_er <- readModelDb("Huang_2026_colistinSulfate_clinical_success")
+ui_pk <- rxode2::rxode(mod_pk)
+ui_er <- rxode2::rxode(mod_er)
+```
+
+# Population
+
+The modelling cohort comprised 55 ICU patients enrolled prospectively between
+May 2023 and September 2025 at a single Chinese tertiary teaching hospital, with
+277 plasma concentrations of total colistin (colistin A + colistin B by
+UPLC-MS/MS). Mean age was 59 +/- 15 years, 81.8% were male and mean weight was
+65 +/- 11 kg. Renal function was relatively preserved (Cockcroft-Gault CrCL 90
++/- 54 mL/min, median 76.9 mL/min) and illness was severe (APACHE II 23.7 +/-
+5.7, SOFA 7.8 +/- 3.0). Pulmonary infection was present in 92.7%, and the
+pathogens were *A. baumannii* (78.2%), *P. aeruginosa* (38.2%) and *K.
+pneumoniae* (25.5%); 67.3% of patients had a highest colistin MIC <= 0.5 mg/L,
+5.5% 1 mg/L and 27.3% >= 2 mg/L (Table 1). Patients received 1.0-1.5 MU daily
+in two or three infusions of 0.5-2.0 h, and were sampled at steady state (a
+trough plus four to six samples at 0.5-6 h after a dose). Patients on
+continuous renal replacement therapy or ECMO were excluded. A further 15
+patients (82 concentrations) formed an independent PK-prediction cohort.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, IV infusion, first-order elimination | Methods (ADVAN3 TRANS4); Results 'final two-compartment model' |
+| CL | 6.67 L/h at CrCL 76.9 mL/min | Table 2 final; final-model equation |
+| CrCL exponent on CL | 0.648 | Table 2 final; final-model equation |
+| CrCL centring value | 76.9 mL/min (cohort median) | Results text below the final-model equation |
+| V1 | 0.57 L | Table 2 final; Results text |
+| V2 | 58.70 L | Table 2 final; Results text |
+| Q | 47.10 L/h | Table 2 final; Results text |
+| IIV on CL | 46.70 %CV, encoded as omega^2 = 0.467^2 | Table 2 final; reading checked against Figure 3 below |
+| Residual error | proportional, 23.60 %CV | Table 2 final; Results 'a proportional residual-error model was selected' |
+| Logit intercept | 3.973 | Results, logit equation |
+| APACHE II slope | -0.232 per point | Results, logit equation (Table 4 OR 0.81) |
+| AUCss,24h/MIC slope | 0.031 per unit | Results, logit equation (Table 4 OR 1.04) |
+| AUCss,24h/MIC cut-off | 40.53 | Table 4B (not a model parameter) |
+| Dose scale | 100 mg per MU | derived below from the paper's own outputs |
+
+# The dose scale: 100 mg per MU
+
+The Methods state that '1 MU = 44 mg'. Every quantitative output the paper
+derives from its model, however, reproduces only if one million units is entered
+as 100 mg of dose. Because steady-state AUC over a dosing interval equals the
+dose divided by clearance exactly, three of the paper's numbers settle this with
+arithmetic alone.
+
+```{r dose-scale-arithmetic}
+cl_typ <- 6.67
+cl_calc <- 6.67 * (50 / 76.9)^0.648 # Figure 4 calculator patient, CrCL 50 mL/min
+
+dose_scale <- tibble::tibble(
+  Check = c(
+    "Steady-state AUCtau, 0.75 MU q12h, typical patient (mg*h/L)",
+    "Calculator: predicted CL at CrCL 50 mL/min (L/h)",
+    "Calculator: daily dose for AUCss,24h = 40.53 at MIC 1 mg/L (MU)"
+  ),
+  Published = c(11.24, 5.05, 2.05),
+  `At 100 mg/MU` = c(0.75 * 100 / cl_typ, cl_calc, 40.53 * cl_calc / 100),
+  `At 44 mg/MU` = c(0.75 * 44 / cl_typ, cl_calc, 40.53 * cl_calc / 44)
+)
+knitr::kable(dose_scale, digits = 2, caption = paste(
+  "Published values against the two candidate dose scales. The clearance row",
+  "does not depend on the scale and confirms the covariate model."
+))
+
+stopifnot(
+  abs(dose_scale$`At 100 mg/MU`[1] - 11.24) < 0.01,
+  abs(cl_calc - 5.05) < 0.005,
+  abs(dose_scale$`At 100 mg/MU`[3] - 2.05) < 0.005
+)
+```
+
+The fit itself is on the same scale. At the cohort's typical 1.5 MU/day, 150
+mg/day divided by 6.67 L/h gives an average steady-state concentration of
+`r round(150 / 24 / 6.67, 2)` mg/L, which is where the observed medians of the
+Figure 2 pcVPC sit (roughly 0.5-1.2 mg/L across the dosing interval); 66 mg/day
+would give `r round(66 / 24 / 6.67, 2)` mg/L, well below them. Expressed per mg
+of colistin sulfate at 44 mg/MU, the clearance would be about
+`r round(6.67 * 44 / 100, 2)` L/h -- in line with the 2.66 L/h at CrCL 71.4
+mL/min of `Sun_2025_colistinSulfate`, whose authors' data back-solve to roughly
+44-46 mg/MU. The parameters are packaged exactly as published, and every
+simulation below doses in MU x 100.
+
+```{r helpers}
+mg_per_mu <- 100
+
+# One subject's event table: 1 h infusions into central, optional first-dose
+# doubling, observations every 0.05 h. Observation rows are on the ODE state.
+make_events <- function(id, crcl, mu, tau, n_dose, loading = FALSE, dur = 1,
+                        dt = 0.05) {
+  amt <- rep(mu * mg_per_mu, n_dose)
+  if (loading) amt[1] <- 2 * amt[1]
+  dose <- data.frame(
+    id = id, time = (seq_len(n_dose) - 1) * tau, amt = amt,
+    rate = amt / dur, evid = 1L, cmt = "central"
+  )
+  obs <- data.frame(
+    id = id, time = seq(0, n_dose * tau, by = dt), amt = 0, rate = 0,
+    evid = 0L, cmt = "central"
+  )
+  out <- rbind(dose, obs)
+  out$CRCL <- crcl
+  out[order(out$id, out$time, -out$evid), ]
+}
+
+trap <- function(time, conc, from, to) {
+  keep <- time >= from - 1e-9 & time <= to + 1e-9
+  x <- time[keep]
+  y <- conc[keep]
+  sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+}
+
+mod_typ <- rxode2::zeroRe(ui_pk)
+
+# Terminal (beta) half-life of the two-compartment system at the typical values.
+beta_rate <- function(cl, vc, q, vp) {
+  k <- cl / vc
+  a <- k + q / vc + q / vp
+  (a - sqrt(a^2 - 4 * k * q / vp)) / 2
+}
+thalf_typ <- log(2) / beta_rate(6.67, 0.57, 47.1, 58.7)
+```
+
+# Replicating the paper's simulations
+
+## Loading dose (Results, Monte Carlo Simulation; Supplementary Figure S8)
+
+'With 0.75 MU every 12 h in a typical patient, the loading dose (1.5 MU) achieved
+a first-dose AUCtau of 16.15 mg*h/L, exceeding the steady-state value (11.24
+mg*h/L), whereas without a loading dose steady state was reached only by the
+third dose.' The infusion duration of the simulations is not stated; 1 h, the
+middle of the study's 0.5-2.0 h range, reproduces the published value.
+
+```{r loading-dose}
+ev_ld <- make_events(1, 76.9, 0.75, 12, 6, loading = TRUE)
+ev_no <- make_events(1, 76.9, 0.75, 12, 6, loading = FALSE)
+s_ld <- as.data.frame(rxSolve(mod_typ, ev_ld, returnType = "data.frame"))
+s_no <- as.data.frame(rxSolve(mod_typ, ev_no, returnType = "data.frame"))
+
+auc_tau <- tibble::tibble(
+  Dose = 1:6,
+  `With loading dose` = sapply(0:5, function(k) trap(s_ld$time, s_ld$Cc, 12 * k, 12 * k + 12)),
+  `Without loading dose` = sapply(0:5, function(k) trap(s_no$time, s_no$Cc, 12 * k, 12 * k + 12))
+)
+knitr::kable(auc_tau, digits = 2, caption = paste(
+  "AUC over each 12 h dosing interval (mg*h/L), typical patient (CrCL 76.9",
+  "mL/min), 0.75 MU q12h by 1 h infusion. Published: first-dose AUCtau 16.15",
+  "with the loading dose, steady state 11.24."
+))
+
+stopifnot(
+  abs(auc_tau$`With loading dose`[1] - 16.15) / 16.15 < 0.01,
+  abs(auc_tau$`Without loading dose`[6] - 11.24) / 11.24 < 0.02
+)
+```
+
+```{r loading-dose-plot, fig.cap = "Typical-patient concentration-time profiles with and without first-dose doubling (0.75 MU q12h, 1 h infusions). The loading dose reaches near-steady-state exposure from the first interval, as Huang 2026 reports."}
+bind_rows(
+  mutate(s_ld, Regimen = "1.5 MU loading, then 0.75 MU q12h"),
+  mutate(s_no, Regimen = "0.75 MU q12h")
+) |>
+  ggplot(aes(time, Cc, colour = Regimen)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Total colistin (mg/L)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## The research calculator (Figure 4)
+
+The Figure 4 calculator shows, for CrCL 50 mL/min on the recommended 1.0 MU
+q12h, the AUC over each of the first three days with and without first-dose
+doubling: 29.3, 38.0, 39.4 mg*h/L without and 46.2, 40.5, 39.8 mg*h/L with.
+These values exercise the distribution parameters (V1, V2, Q), not just the
+clearance.
+
+```{r calculator}
+s_c_ld <- as.data.frame(rxSolve(mod_typ, make_events(1, 50, 1, 12, 6, loading = TRUE),
+  returnType = "data.frame"
+))
+s_c_no <- as.data.frame(rxSolve(mod_typ, make_events(1, 50, 1, 12, 6, loading = FALSE),
+  returnType = "data.frame"
+))
+calc <- tibble::tibble(
+  Day = 1:3,
+  `Published, no loading` = c(29.3, 38.0, 39.4),
+  `Simulated, no loading` = sapply(0:2, function(k) trap(s_c_no$time, s_c_no$Cc, 24 * k, 24 * k + 24)),
+  `Published, loading` = c(46.2, 40.5, 39.8),
+  `Simulated, loading` = sapply(0:2, function(k) trap(s_c_ld$time, s_c_ld$Cc, 24 * k, 24 * k + 24))
+)
+knitr::kable(calc, digits = 1, caption = "Daily AUC (mg*h/L) for the Figure 4 calculator patient (CrCL 50 mL/min, 1.0 MU q12h, 1 h infusions).")
+
+stopifnot(
+  all(abs(calc$`Simulated, no loading` - calc$`Published, no loading`) < 0.15),
+  all(abs(calc$`Simulated, loading` - calc$`Published, loading`) < 0.15)
+)
+```
+
+## Probability of target attainment (Figure 3)
+
+Figure 3 gives the probability of reaching AUCss,24h/MIC >= 40.53 for six
+regimens, five MICs and four CrCL strata, from 2000 virtual patients per
+scenario. At steady state AUCss,24h is exactly the daily dose divided by the
+individual clearance (verified against the ODE solution further below), so the
+grid needs only clearance draws. The paper does not say how CrCL was distributed
+within each stratum; a uniform distribution is assumed.
+
+Table 2 reports IIV on clearance as 46.70 %CV. Two readings are common: omega^2
+= 0.467^2 = 0.2181 (the NONMEM `sqrt(omega^2)` convention) or omega^2 =
+log(1 + 0.467^2) = 0.1973 (exact log-normal CV). The grid is compared under
+both, with the dose scale also varied.
+
+```{r pta}
+pta_pub <- list(
+  "10-30" = rbind(
+    c(99, 88, 42, 6, 0), c(100, 97, 75, 24, 2), c(100, 98, 73, 22, 2),
+    c(100, 100, 91, 51, 9), c(100, 99, 87, 41, 6), c(100, 100, 98, 72, 24)
+  ),
+  "30-80" = rbind(
+    c(92, 45, 6, 0, 0), c(98, 75, 25, 2, 0), c(98, 77, 24, 2, 0),
+    c(100, 93, 57, 12, 1), c(100, 90, 45, 6, 0), c(100, 98, 73, 24, 2)
+  ),
+  "80-130" = rbind(
+    c(66, 14, 1, 0, 0), c(89, 41, 5, 0, 0), c(89, 42, 5, 0, 0),
+    c(98, 75, 22, 2, 0), c(96, 65, 15, 1, 0), c(100, 89, 41, 4, 0)
+  ),
+  "130-150" = rbind(
+    c(49, 7, 0, 0, 0), c(82, 28, 2, 0, 0), c(80, 28, 2, 0, 0),
+    c(96, 61, 14, 0, 0), c(92, 50, 6, 0, 0), c(99, 80, 26, 2, 0)
+  )
+)
+regimens <- data.frame(
+  label = c("0.5 MU q12h", "0.5 MU q8h", "0.75 MU q12h", "0.75 MU q8h", "1 MU q12h", "1 MU q8h"),
+  daily_mu = c(1, 1.5, 1.5, 2.25, 2, 3)
+)
+mics <- c(0.25, 0.5, 1, 2, 4)
+strata <- list("10-30" = c(10, 30), "30-80" = c(30, 80), "80-130" = c(80, 130), "130-150" = c(130, 150))
+
+theta <- ui_pk$theta
+cl_draws <- function(stratum, omega2, n = 20000) {
+  crcl <- stats::runif(n, strata[[stratum]][1], strata[[stratum]][2])
+  exp(theta[["lcl"]]) * (crcl / 76.9)^theta[["e_crcl_cl"]] * exp(stats::rnorm(n, 0, sqrt(omega2)))
+}
+pta_grid <- function(omega2, mg_mu) {
+  bind_rows(lapply(names(strata), function(st) {
+    cl <- cl_draws(st, omega2)
+    expand.grid(r = seq_len(nrow(regimens)), m = seq_along(mics)) |>
+      rowwise() |>
+      mutate(
+        stratum = st,
+        regimen = regimens$label[r],
+        mic = mics[m],
+        sim = 100 * mean(regimens$daily_mu[r] * mg_mu / cl / mics[m] >= 40.53),
+        pub = pta_pub[[st]][r, m]
+      ) |>
+      ungroup()
+  }))
+}
+
+set.seed(20261208)
+omega2_model <- with(ui_pk$iniDf, est[name == "etalcl"])
+scenarios <- tibble::tribble(
+  ~reading,                        ~omega2,           ~mg_mu,
+  "omega^2 = 0.467^2, 100 mg/MU",  0.467^2,           100,
+  "omega^2 = log(1+0.467^2), 100 mg/MU", log(1 + 0.467^2), 100,
+  "omega^2 = 0.467^2, 44 mg/MU",   0.467^2,           44
+)
+grids <- lapply(seq_len(nrow(scenarios)), function(i) pta_grid(scenarios$omega2[i], scenarios$mg_mu[i]))
+
+# z-score of each informative cell against the binomial SE of a 2000-patient
+# published estimate; cells at 0-5% or 95-100% carry almost no information.
+score <- function(g) {
+  k <- g$pub > 5 & g$pub < 95
+  se <- 100 * sqrt(g$pub[k] / 100 * (1 - g$pub[k] / 100) / 2000)
+  c(
+    mean_abs = mean(abs(g$sim - g$pub)), max_abs = max(abs(g$sim - g$pub)),
+    sum_z2 = sum(((g$sim[k] - g$pub[k]) / se)^2), n_cells = sum(k)
+  )
+}
+pta_fit <- cbind(scenarios[, "reading"], do.call(rbind, lapply(grids, score)))
+knitr::kable(dplyr::rename(pta_fit, "Reading" = reading, "Mean |diff|" = mean_abs, "Max |diff|" = max_abs, "Sum z^2" = sum_z2, "Cells" = n_cells), digits = 1, caption = paste(
+  "Agreement with the 120-cell Figure 3 grid: mean and maximum absolute",
+  "difference (percentage points) and the sum of squared z-scores over the",
+  "informative cells (expected roughly equal to the number of cells if only",
+  "Monte Carlo error remained)."
+))
+
+stopifnot(
+  abs(omega2_model - 0.2181) < 1e-9,
+  pta_fit$mean_abs[1] < 1.5,
+  pta_fit$max_abs[1] < 6,
+  pta_fit$sum_z2[1] < pta_fit$sum_z2[2],
+  pta_fit$mean_abs[3] > 10
+)
+```
+
+At 100 mg/MU the grid is reproduced to within about Monte Carlo error under both
+variance readings, and the `0.467^2` reading fits better, which is how the
+model encodes it. At 44 mg/MU the grid is off by up to tens of percentage
+points.
+
+```{r pta-plot, fig.height = 6, fig.cap = "Replicates Figure 3 of Huang 2026: probability of target attainment for AUCss,24h/MIC >= 40.53 by regimen, MIC and CrCL stratum. Numbers are simulated (100 mg/MU, omega^2 = 0.467^2); the published value is in parentheses."}
+grids[[1]] |>
+  mutate(
+    stratum = factor(paste("CrCL", stratum, "mL/min"), levels = paste("CrCL", names(strata), "mL/min")),
+    regimen = factor(regimen, levels = rev(regimens$label)),
+    lab = sprintf("%.0f\n(%d)", sim, pub)
+  ) |>
+  ggplot(aes(factor(mic), regimen, fill = sim)) +
+  geom_tile() +
+  geom_text(aes(label = lab), size = 2.6) +
+  scale_fill_gradient2(low = "#b2182b", mid = "#fee08b", high = "#1a9850", midpoint = 50, limits = c(0, 100)) +
+  facet_wrap(~stratum) +
+  labs(x = "MIC (mg/L)", y = NULL, fill = "PTA (%)") +
+  theme_bw()
+```
+
+# Virtual cohort and steady-state simulation
+
+A stochastic cohort of 200 patients per regimen is simulated at the two most
+common study regimens, 0.5 MU q8h (1.5 MU/day; 72.7% of patients received 1.5
+MU/day and 58.2% a q8h schedule) and 0.75 MU q12h, by 1 h infusion. CrCL is
+drawn log-normally to match Table 1's mean of 90 mL/min and median of 76.9
+mL/min, truncated to the 10-250 mL/min range.
+
+```{r cohort}
+set.seed(2026)
+n_per_arm <- 200
+draw_crcl <- function(n) {
+  # log-normal with median 76.9 and mean 90: sigma^2 = 2 * log(90 / 76.9)
+  x <- stats::rlnorm(n * 2, log(76.9), sqrt(2 * log(90 / 76.9)))
+  x <- x[x >= 10 & x <= 250]
+  x[seq_len(n)]
+}
+arms <- data.frame(regimen = c("0.5 MU q8h", "0.75 MU q12h"), mu = c(0.5, 0.75), tau = c(8, 12))
+cohort <- bind_rows(lapply(seq_len(nrow(arms)), function(a) {
+  crcl <- draw_crcl(n_per_arm)
+  bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    ev <- make_events((a - 1) * n_per_arm + i, crcl[i], arms$mu[a], arms$tau[a],
+      n_dose = 72 / arms$tau[a], dt = 0.25
+    )
+    ev$regimen <- arms$regimen[a]
+    ev
+  }))
+}))
+
+sim <- as.data.frame(rxSolve(ui_pk, cohort,
+  keep = "regimen", returnType = "data.frame"
+))
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= 0))
+```
+
+```{r vpc-plot, fig.cap = "Simulated steady-state profiles over the last dosing interval (day 3) with the 5th, 50th and 95th percentiles of the individual predictions. The Figure 2 pcVPC observed median runs from about 1.2 mg/L at 1.5 h to 0.5 mg/L at 9.5 h after a dose."}
+last_tau <- sim |>
+  left_join(distinct(arms, regimen, tau), by = "regimen") |>
+  filter(time >= 72 - tau, time <= 72) |>
+  mutate(tad = time - (72 - tau))
+last_tau |>
+  group_by(regimen, tad) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc),
+    p95 = quantile(Cc, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  labs(x = "Time after dose (h)", y = "Total colistin (mg/L)") +
+  theme_bw()
+
+css_avg <- last_tau |>
+  group_by(regimen, id, tau) |>
+  summarise(cav = trap(tad, Cc, 0, first(tau)) / first(tau), .groups = "drop")
+# Centre-of-distribution check against the pcVPC observed medians
+# (~0.5-1.2 mg/L): a factor of 2.27 in the dose scale would move the median
+# out of this window.
+stopifnot(all(tapply(css_avg$cav, css_avg$regimen, median) > 0.5),
+          all(tapply(css_avg$cav, css_avg$regimen, median) < 1.3))
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen)
+
+dose_df <- cohort |>
+  filter(evid == 1L) |>
+  select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id, doseu = "mg")
+
+intervals <- data.frame(
+  regimen = arms$regimen,
+  start = 72 - arms$tau,
+  end = 72,
+  cmax = TRUE, cmin = TRUE, tmax = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+stopifnot(nrow(nca_df) > 0)
+
+nca_df |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "cav")) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(median = median(PPORRES), p05 = quantile(PPORRES, 0.05), p95 = quantile(PPORRES, 0.95), .groups = "drop") |>
+  knitr::kable(digits = 2, caption = "Steady-state (day 3) NCA of the simulated cohort.")
+```
+
+## Identity check against the closed form
+
+On day 3 the system is at steady state for practical purposes (the
+distribution phase equilibrates within an hour, and the terminal half-life is
+`r round(thalf_typ, 1)`
+h at the typical clearance, and shorter or at most a few-fold longer across the
+cohort), so the dosing-interval AUC from PKNCA should equal the dose divided by
+each subject's own clearance. Both sides use the same drawn parameters.
+
+```{r identity}
+cl_i <- sim |>
+  group_by(id) |>
+  summarise(cl = first(cl), .groups = "drop")
+ident <- nca_df |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(cl_i, by = "id") |>
+  left_join(arms, by = "regimen") |>
+  mutate(closed = mu * mg_per_mu / cl, pct_diff = 100 * (PPORRES / closed - 1))
+stopifnot(abs(median(ident$pct_diff)) < 1, quantile(abs(ident$pct_diff), 0.9) < 3)
+summary(ident$pct_diff)
+```
+
+# Comparison against published exposure
+
+The paper reports one exposure value directly on the steady-state scale: the
+typical-patient AUCtau of 11.24 mg*h/L for 0.75 MU q12h. The same regimen with
+the loading dose gives a first-interval AUCtau of 16.15 mg*h/L.
+
+```{r nca-compare}
+typ_ss <- as.data.frame(rxSolve(mod_typ, make_events(1, 76.9, 0.75, 12, 10, dt = 0.05),
+  returnType = "data.frame"
+)) |>
+  mutate(regimen = "0.75 MU q12h, steady state")
+typ_ld <- s_ld |>
+  mutate(regimen = "1.5 MU loading dose, first interval")
+
+conc_typ <- bind_rows(
+  filter(typ_ss, time >= 108, time <= 120) |> mutate(time = time - 108),
+  filter(typ_ld, time <= 12)
+) |>
+  mutate(id = 1L) |>
+  select(id, time, Cc, regimen)
+dose_typ <- data.frame(
+  id = 1L, time = 0, amt = c(75, 150),
+  regimen = c("0.75 MU q12h, steady state", "1.5 MU loading dose, first interval")
+)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | regimen + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | regimen + id),
+  intervals = data.frame(start = 0, end = 12, auclast = TRUE)
+))
+sim_typ <- as.data.frame(nca_typ) |>
+  filter(PPTESTCD == "auclast") |>
+  select(regimen, auclast = PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_typ,
+  reference = tibble::tibble(
+    regimen = c("0.75 MU q12h, steady state", "1.5 MU loading dose, first interval"),
+    auclast = c(11.24, 16.15)
+  ),
+  by = "regimen",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Typical-patient (CrCL 76.9 mL/min) AUC over 12 h, 1 h infusions, against",
+  "Huang 2026 Results (Monte Carlo Simulation). * differs by more than 20%."
+))
+```
+
+# Clinical-efficacy model
+
+The logit model is
+`logit(P) = 3.973 - 0.232 x APACHE II + 0.031 x AUCss,24h/MIC`. The Figure 4
+calculator patient (APACHE II 15, MIC 1 mg/L, CrCL 50 mL/min) on the
+recommended 1.0 MU q12h has AUCss,24h = 200 mg / 5.05 L/h; the calculator
+reports a model-predicted clinical-efficacy probability of 84.8%.
+
+```{r efficacy-calculator}
+auc_calc <- 2 * 1 * mg_per_mu / cl_calc
+er_typ <- rxode2::zeroRe(ui_er)
+pt <- data.frame(id = 1, time = 0, evid = 0, APACHE_II = 15, AUC_COLISTIN = auc_calc, MIC = 1)
+p_calc <- as.data.frame(rxSolve(er_typ, pt, returnType = "data.frame"))$prob_clinical_success
+
+# The same patient with the Table 4 odds ratios in place of the equation slopes.
+p_or <- plogis(3.973 + log(0.81) * 15 + log(1.04) * auc_calc)
+c(AUCss24 = auc_calc, P_equation = p_calc, P_table4_OR = p_or)
+stopifnot(abs(p_calc - 0.848) < 0.001, abs(p_or - 0.848) > 0.05)
+```
+
+The equation reproduces the calculator's 84.8%; the Table 4 odds ratios (1.04
+and 0.81, against exp(0.031) = 1.031 and exp(-0.232) = 0.793) would give
+`r round(100 * p_or, 1)`%. The model therefore follows the printed equation.
+
+```{r efficacy-curve, fig.cap = "Predicted probability of clinical efficacy against AUCss,24h/MIC at the 25th, 50th and 75th percentiles of a normal APACHE II distribution with the cohort mean 23.7 and SD 5.7. The dashed line marks the exploratory ROC cut-off of 40.53."}
+apache_lv <- round(23.7 + c(-0.674, 0, 0.674) * 5.7, 1)
+grid_er <- expand.grid(ratio = seq(0, 150, by = 2), APACHE_II = apache_lv) |>
+  mutate(id = seq_len(n()), time = 0, evid = 0, MIC = 1, AUC_COLISTIN = ratio)
+pred_er <- as.data.frame(rxSolve(er_typ, grid_er, keep = c("ratio", "APACHE_II"), returnType = "data.frame"))
+ggplot(pred_er, aes(ratio, prob_clinical_success, colour = factor(APACHE_II))) +
+  geom_line() +
+  geom_vline(xintercept = 40.53, linetype = 2) +
+  labs(x = "AUCss,24h/MIC (h)", y = "P(clinical efficacy)", colour = "APACHE II") +
+  theme_bw()
+
+p_cut <- plogis(3.973 - 0.232 * 23.7 + 0.031 * 40.53)
+stopifnot(all(diff(pred_er$prob_clinical_success[pred_er$APACHE_II == apache_lv[2]]) > 0))
+```
+
+At the cohort mean APACHE II of 23.7 the model gives a probability of
+`r round(100 * p_cut, 1)`% at the cut-off. The cut-off itself comes from a
+univariable ROC analysis (AUROC 0.712, 95% CI 0.573-0.852; bootstrap 95% CI of
+the cut-off 20.87-60.30) and is not a contour of this curve.
+
+# Assumptions and deviations
+
+* **Dose scale.** The Methods state 1 MU = 44 mg, but every model-derived output
+  of the paper (the steady-state AUCtau of 11.24 mg*h/L, the loading-dose
+  AUCtau of 16.15 mg*h/L, the Figure 4 calculator's clearance, daily dose and
+  daily AUCs, and the Figure 3 PTA grid) reproduces only with 100 mg per MU,
+  and the pcVPC observed concentrations agree with the fitted clearance only on
+  that scale. The PK model is packaged with the published parameters
+  unchanged; doses must be supplied as MU x 100 to reproduce the paper's
+  concentrations. Rescaled to 44 mg/MU the clearance (and both volumes and Q)
+  would be 0.44 times the published values.
+* **Infusion duration.** The paper's simulations do not state an infusion time;
+  1 h (within the study's 0.5-2.0 h range) reproduces the loading-dose and
+  calculator AUCs exactly and is used throughout.
+* **IIV on CL.** Table 2's 46.70 %CV is encoded as omega^2 = 0.467^2 = 0.2181,
+  the reading that reproduces the Figure 3 grid better than log(1 + 0.467^2).
+* **CrCL in the PTA strata** is assumed uniform within each stratum; the paper
+  does not say. CrCL in the virtual cohort is log-normal matched to the Table 1
+  mean and median and truncated to 10-250 mL/min.
+* **CrCL definition.** Cockcroft-Gault, raw mL/min; the body weight entering the
+  equation is not stated.
+* **Logistic coefficients.** Table 4's odds ratios do not exponentiate from the
+  printed logit coefficients; the equation is followed because it reproduces
+  the paper's calculator output. The logistic model has no random effects; its
+  Bernoulli likelihood is represented by a fixed placeholder additive residual
+  (0.001) on the probability so that rxode2 has an endpoint.
+* **AUCss,24h** in the efficacy model is the empirical-Bayes steady-state 24 h
+  AUC from the PK model (daily dose / individual CL), in real concentration-time
+  units because the PK model reproduces the measured concentrations, and it is
+  total (not unbound) colistin. For polymicrobial infections the MIC is the
+  highest among the confirmed pathogens.
+* **V1 of 0.57 L** is physiologically implausible and imprecise (bootstrap 95%
+  CI 0.17-24.03 L); the Discussion attributes this to sparse early sampling. It
+  is packaged as published. Because Q is large, V1 and V2 together behave
+  almost as a single 59 L compartment after the first hour.
+* **Supplementary material** was not available; it holds the covariate-search
+  table, the univariable logistic screen, diagnostics and sensitivity analyses,
+  none of which is needed for either model.
+* **Not packaged:** the exploratory machine-learning models (XGBoost, gradient
+  boosting, random forest), which are not parametric pharmacometric models.

@@ -1,0 +1,556 @@
+---
+title: "Prednisolone in plasma and pericardial fluid (Shenje 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Prednisolone in plasma and pericardial fluid (Shenje 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shenje_2019_prednisolone_plasma"))$reference`
+* Plasma model: `r rxode2::rxode(readModelDb("Shenje_2019_prednisolone_plasma"))$description`
+* Pericardial fluid model: `r rxode2::rxode(readModelDb("Shenje_2019_prednisolone_pericardial"))$description`
+* Article: [Int J Cardiol Heart Vasc 2019;22:105-110](https://doi.org/10.1016/j.ijcha.2018.12.008) (open access; [PMC6437290](https://pmc.ncbi.nlm.nih.gov/articles/PMC6437290/))
+
+Shenje et al. (2019) evaluated the penetration of oral prednisolone (120 mg)
+into pericardial fluid and saliva relative to plasma in patients with
+tuberculous pericarditis (TBP) undergoing pericardiocentesis. Because
+pericardial fluid concentrations exhibited pronounced system hysteresis
+relative to plasma, the authors fitted **two separate one-compartment
+population PK models** with first-order oral absorption and first-order
+elimination in ADAPT 5 (maximum likelihood expectation maximization, MLEM):
+one to plasma concentrations and one to pericardial fluid concentrations
+(Section 3.2, Tables 2 and 3). Saliva was evaluated only by naive-pooled
+non-compartmental comparisons and was not modeled compartmentally. Following
+the authors' structure, the plasma and pericardial fluid fits are packaged as
+two independent model files sharing this validation vignette:
+
+$$\frac{dA_{\mathrm{depot}}}{dt} = -K_a \cdot A_{\mathrm{depot}}, \qquad
+\frac{dA_{\mathrm{central}}}{dt} = K_a \cdot A_{\mathrm{depot}} - \frac{CL}{V} \cdot A_{\mathrm{central}}, \qquad
+C_c = \frac{A_{\mathrm{central}}}{V}$$
+
+# Population
+
+Ten adult patients (> 18 years) with definite or probable tuberculous
+pericarditis and large pericardial effusions requiring pericardiocentesis were
+enrolled in a pharmacokinetic sub-study of the IMPI trial (NCT00810849) at a
+tertiary hospital in Cape Town, South Africa (Shenje 2019 Table 1 and
+Supplementary Material 1). Five patients were randomized to a single
+supervised 120 mg oral dose of prednisolone (median 1.81 mg/kg, range
+1.67-2.31 mg/kg) immediately after pericardiocentesis and five to placebo;
+placebo samples were all below the limit of detection, so the compartmental PK
+models were fitted to the five prednisolone-treated patients.
+
+In the prednisolone arm (N = 5), median age was 31 years (range 24.0-58.8),
+median weight was 66 kg (range 52-72), 60% were female (3/5), 60% had
+microbiologically confirmed AFB-positive TBP (3/5), and 60% had HIV
+co-infection (3/5, none on HAART at enrolment). Baseline medians (range) in
+the prednisolone arm were: CD4 count 139 (42-874) cells/mm^3, plasma
+creatinine 65 (43-97) umol/L, plasma globulin 55 (36-56) g/L, pericardial
+fluid total protein 66 (55-70) g/L, and pericardial fluid adenosine deaminase
+51 (25.9-119.4) U/L. Plasma, pericardial fluid (via an indwelling 24-h
+pigtail catheter), and saliva were collected at baseline (within 5 min of
+dosing) and at 0.5, 1, 2, 3, 5, 8, and 24 h post-dose, and assayed by
+LC-MS/MS (calibration range 1.95-1000 ng/mL with a validated 5-fold dilution).
+No covariates were included in either model.
+
+The same population metadata is available programmatically from either model
+file:
+
+```{r population}
+str(readModelDb("Shenje_2019_prednisolone_plasma")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file trailing comment pointing to its source
+in `inst/modeldb/specificDrugs/Shenje_2019_prednisolone_plasma.R` and
+`inst/modeldb/specificDrugs/Shenje_2019_prednisolone_pericardial.R`. Table 3
+of Shenje 2019 reports the ADAPT 5 MLEM population arithmetic mean $m$ and
+standard deviation $s$ of each log-normal parameter (Section 3.2 explicitly
+identifies $s/m = 0.0732 / 0.0735 = 99.59\%$ as the between-patient %CV on
+pericardial $K_a$). These map to the log-scale median
+$\mu = \ln(m / \sqrt{1 + (s/m)^2})$ and log-scale variance
+$\omega^2 = \ln(1 + (s/m)^2)$.
+
+| Equation / parameter | Plasma model | Pericardial fluid model | Source location |
+|---|---|---|---|
+| `lcl` (CL/F typical / median) | `log(17.2 / sqrt(1 + (7.86/17.2)^2))` (15.64 L/h; mean 17.2 L/h) | `log(13.7 / sqrt(1 + (0.483/13.7)^2))` (13.69 L/h; mean 13.7 L/h) | Table 3, Clearance (L/h) |
+| `lvc` (V/F typical / median) | `log(37.6 / sqrt(1 + (1.54/37.6)^2))` (37.57 L; mean 37.6 L) | `log(25.7 / sqrt(1 + (1.58/25.7)^2))` (25.65 L; mean 25.7 L) | Table 3, Volume of distribution (L) |
+| `lka` (Ka typical / median) | `log(0.693 / sqrt(1 + (0.039/0.693)^2))` (0.6919 1/h; mean 0.693 1/h) | `log(0.0735 / sqrt(1 + (0.0732/0.0735)^2))` (0.0521 1/h; mean 0.0735 1/h) | Table 3, Absorption constant (1/h) |
+| `etalcl` (IIV variance on CL/F) | `log(1 + (7.86/17.2)^2)` = 0.1897 (CV 45.70%) | `log(1 + (0.483/13.7)^2)` = 0.00124 (CV 3.53%) | Table 3, Clearance SD / Mean |
+| `etalvc` (IIV variance on V/F) | `log(1 + (1.54/37.6)^2)` = 0.00168 (CV 4.10%) | `log(1 + (1.58/25.7)^2)` = 0.00377 (CV 6.15%) | Table 3, Volume SD / Mean |
+| `etalka` (IIV variance on Ka) | `log(1 + (0.039/0.693)^2)` = 0.00316 (CV 5.63%) | `log(1 + (0.0732/0.0735)^2)` = 0.6891 (CV 99.59%) | Table 3, Absorption constant SD / Mean; Section 3.2 |
+| `propSd` (proportional residual SD) | `fixed(0)` | `fixed(0)` | Not reported in Shenje 2019 or supplements |
+| `d/dt(depot)`, `d/dt(central)` | 1-cmt first-order oral absorption and elimination | 1-cmt first-order oral absorption and elimination | Section 2.3 and Table 2 (selected by AIC/BIC over 2-cmt) |
+
+# Virtual cohort
+
+Original individual covariates do not enter either model, so the virtual
+cohort simulates 200 subjects per matrix receiving a single 120 mg oral dose
+into `depot`, with dense observations on the `central` compartment over 0-24 h
+that include all study sampling times (0, 0.5, 1, 2, 3, 5, 8, and 24 h) plus
+intermediate points to resolve $T_{\max}$ and $\mathrm{AUC}_{0-24}$ cleanly.
+
+```{r cohort}
+set.seed(20190301)
+n_sub <- 200L
+obs_times <- sort(unique(c(
+  seq(0, 6, by = 0.1),
+  seq(6, 24, by = 0.25),
+  0.5, 1, 2, 3, 5, 8, 24
+)))
+
+make_cohort <- function(n, matrix_label, id_offset = 0L) {
+  doses <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    time = 0,
+    amt = 120,
+    evid = 1L,
+    cmt = "depot",
+    matrix = matrix_label
+  )
+  obs <- tidyr::expand_grid(
+    id = id_offset + seq_len(n),
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      matrix = matrix_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_plasma <- make_cohort(n_sub, "Plasma", id_offset = 0L)
+ev_pericardial <- make_cohort(n_sub, "Pericardial fluid", id_offset = 0L)
+ev_typical <- make_cohort(1L, "Typical", id_offset = 0L)
+```
+
+# Simulation
+
+Both models are solved stochastically (200 virtual patients per matrix) and
+deterministically (via `rxode2::zeroRe()`). First, we verify that the numeric
+ODE solution matches the exact closed-form one-compartment oral equation and
+that the published absorption half-lives (Section 3.2: 1.0 h in plasma and
+9.431 h in pericardial fluid, evaluated at the Table 3 mean $K_a$) are
+reproduced.
+
+```{r simulate}
+mod_plasma <- readModelDb("Shenje_2019_prednisolone_plasma")
+mod_pericardial <- readModelDb("Shenje_2019_prednisolone_pericardial")
+
+# Deterministic typical-value verification against closed-form 1-cmt oral equation
+typ_plasma <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_plasma), events = ev_typical,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+typ_pericardial <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pericardial), events = ev_typical,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+closed_form_1cmt <- function(t, dose, cl, vc, ka) {
+  ke <- cl / vc
+  (dose / vc) * (ka / (ka - ke)) * (exp(-ke * t) - exp(-ka * t))
+}
+
+cf_plasma <- closed_form_1cmt(
+  typ_plasma$time, 120,
+  17.2 / sqrt(1 + (7.86 / 17.2)^2),
+  37.6 / sqrt(1 + (1.54 / 37.6)^2),
+  0.693 / sqrt(1 + (0.039 / 0.693)^2)
+)
+cf_pericardial <- closed_form_1cmt(
+  typ_pericardial$time, 120,
+  13.7 / sqrt(1 + (0.483 / 13.7)^2),
+  25.7 / sqrt(1 + (1.58 / 25.7)^2),
+  0.0735 / sqrt(1 + (0.0732 / 0.0735)^2)
+)
+
+rel_err_plasma <- max(abs(typ_plasma$Cc - cf_plasma)) / max(cf_plasma)
+rel_err_pericardial <- max(abs(typ_pericardial$Cc - cf_pericardial)) / max(cf_pericardial)
+# Measured ~1e-10 on numeric LSODA at rtol=1e-10, atol=1e-12
+stopifnot(rel_err_plasma < 1e-7, rel_err_pericardial < 1e-7)
+
+# Verify absorption half-lives quoted in Section 3.2 from Table 3 mean Ka
+t_half_abs_plasma <- log(2) / 0.693
+t_half_abs_pericardial <- log(2) / 0.0735
+stopifnot(
+  abs(t_half_abs_plasma - 1.0) < 0.01,
+  abs(t_half_abs_pericardial - 9.431) < 0.01
+)
+
+# Stochastic 200-subject simulations per matrix
+rxode2::rxSetSeed(20190301)
+sim_plasma <- rxode2::rxSolve(
+  mod_plasma, events = ev_plasma, keep = "matrix"
+) |> as.data.frame()
+sim_pericardial <- rxode2::rxSolve(
+  mod_pericardial, events = ev_pericardial, keep = "matrix"
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_plasma$Cc),
+  !anyNA(sim_pericardial$Cc),
+  all(sim_plasma$Cc >= -1e-6 * max(sim_plasma$Cc)),
+  all(sim_pericardial$Cc >= -1e-6 * max(sim_pericardial$Cc))
+)
+
+sim_all <- dplyr::bind_rows(sim_plasma, sim_pericardial) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    matrix = factor(matrix, levels = c("Plasma", "Pericardial fluid"))
+  )
+```
+
+# Replicate published figures
+
+## Figure 2A and 2B: Predicted plasma and pericardial fluid concentration-time profiles
+
+Figure 2A and 2B of Shenje 2019 display the model-predicted 0-24 h prednisolone
+concentration-time profiles in plasma and pericardial fluid for the five
+treated patients. Below we plot the simulated population median and 5th-95th
+percentile prediction band alongside five representative virtual patients to
+illustrate the rapid plasma absorption and clearance versus the slower,
+sustained, and highly variable pericardial fluid profile.
+
+```{r figure-2ab, fig.width = 7.5, fig.height = 4}
+sim_summary <- sim_all |>
+  dplyr::group_by(matrix, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+sim_sample5 <- sim_all |>
+  dplyr::filter(id <= 5L)
+
+ggplot(sim_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey80", alpha = 0.6) +
+  geom_line(
+    data = sim_sample5,
+    aes(y = Cc, group = id, colour = factor(id)),
+    linewidth = 0.6, alpha = 0.85
+  ) +
+  geom_line(aes(y = Q50), colour = "black", linewidth = 0.9, linetype = "dashed") +
+  facet_wrap(~matrix) +
+  coord_cartesian(ylim = c(0, 2.5)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Prednisolone concentration (mg/L)",
+    colour = "Virtual patient",
+    title = "Figure 2A & 2B -- Simulated plasma and pericardial fluid profiles (120 mg oral)",
+    caption = paste(
+      "Replicates Figure 2A and 2B of Shenje 2019.",
+      "Dashed line: simulated median; band: 5th-95th percentiles (n = 200);",
+      "coloured lines: 5 representative virtual patients."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is run with `PKNCA` over the 0-24 h window for both
+matrices (with a guaranteed `time = 0, Cc = 0` anchor per subject and
+treatment grouping by `matrix`), yielding `Cmax`, `Tmax`, and `AUC0-24`
+(`auclast`) for each virtual patient.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, matrix)
+
+# Guarantee time = 0, Cc = 0 for every (id, matrix)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, matrix) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, matrix, time, .keep_all = TRUE) |>
+  dplyr::arrange(matrix, id, time)
+
+dose_nca <- sim_nca |>
+  dplyr::distinct(id, matrix) |>
+  dplyr::mutate(time = 0, amt = 120)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | matrix + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca, amt ~ time | matrix + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+```
+
+## Figure 2C and 2D: Delayed pericardial Tmax and penetration ratios
+
+Using the PKNCA individual `Cmax`, `Tmax`, and `AUC0-24` estimates, we
+replicate Figure 2C (comparison of model-derived `Tmax` between plasma and
+pericardial fluid) and Figure 2D (pericardial fluid-to-plasma `Cmax` and
+`AUC0-24` penetration ratios).
+
+```{r figure-2cd, fig.width = 7.5, fig.height = 4}
+nca_wide <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::select(matrix, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Figure 2C: Tmax distribution by matrix
+p_2c <- ggplot(nca_wide, aes(x = matrix, y = tmax, fill = matrix)) +
+  geom_boxplot(alpha = 0.5, outlier.alpha = 0.3, width = 0.45) +
+  geom_point(
+    data = tibble::tibble(
+      matrix = factor(c("Plasma", "Pericardial fluid"),
+                      levels = c("Plasma", "Pericardial fluid")),
+      tmax = c(2.49, 4.09)
+    ),
+    colour = "red", shape = 18, size = 3.5
+  ) +
+  labs(
+    x = NULL,
+    y = "Model-derived Tmax (h)",
+    title = "Figure 2C -- Tmax by matrix",
+    caption = "Red diamonds: Shenje 2019 Fig. 2C medians (2.49 h, 4.09 h)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+
+# Figure 2D: Pericardial-to-plasma penetration ratios (paired by virtual id)
+ratios <- nca_wide |>
+  dplyr::select(id, matrix, cmax, auclast) |>
+  tidyr::pivot_wider(
+    names_from = matrix,
+    values_from = c(cmax, auclast)
+  ) |>
+  dplyr::transmute(
+    id,
+    `Cmax ratio` = `cmax_Pericardial fluid` / cmax_Plasma,
+    `AUC0-24 ratio` = `auclast_Pericardial fluid` / auclast_Plasma
+  ) |>
+  tidyr::pivot_longer(-id, names_to = "metric", values_to = "ratio") |>
+  dplyr::mutate(metric = factor(metric, levels = c("Cmax ratio", "AUC0-24 ratio")))
+
+pub_ratios <- tibble::tibble(
+  metric = factor(c("Cmax ratio", "AUC0-24 ratio"),
+                  levels = c("Cmax ratio", "AUC0-24 ratio")),
+  pub_med = c(0.218, 0.793)
+)
+
+p_2d <- ggplot(ratios, aes(x = metric, y = ratio, fill = metric)) +
+  geom_boxplot(alpha = 0.5, outlier.alpha = 0.3, width = 0.45) +
+  geom_point(
+    data = pub_ratios, aes(y = pub_med),
+    colour = "red", shape = 18, size = 3.5
+  ) +
+  coord_cartesian(ylim = c(0, 2.0)) +
+  labs(
+    x = NULL,
+    y = "Pericardial fluid-to-plasma ratio",
+    title = "Figure 2D -- Penetration ratios",
+    caption = "Red diamonds: Shenje 2019 medians (0.218, 0.793)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+
+print(p_2c)
+print(p_2d)
+```
+
+## Comparison against published NCA and penetration ratios
+
+Shenje 2019 reports observed naive-pooled median `Cmax` (Figure 1B: 2150 ng/mL
+= 2.150 mg/L in plasma, 389 ng/mL = 0.389 mg/L in pericardial fluid) and
+model-derived median `Tmax` (Section 3.2 and Figure 2C: 2.49 h in plasma,
+4.09 h in pericardial fluid; observed medians in Figure 1C were 2.0 h and
+5.0 h), together with the model-derived pericardial fluid-to-plasma `Cmax`
+ratio (median 0.218, CV 96.93%) and `AUC0-24` ratio (median 0.793, 95% CI
+0.419-1.269, CV 40.55%).
+
+```{r nca_compare}
+published_nca <- tibble::tribble(
+  ~matrix,             ~cmax, ~tmax,
+  "Plasma",            2.150,  2.49,
+  "Pericardial fluid", 0.389,  4.09
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "matrix",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (PKNCA median, n = 200 per matrix) vs. published Cmax",
+    "(observed median, Fig. 1B) and Tmax (model-derived median, Fig. 2C).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r ratio_compare}
+ratio_summary <- ratios |>
+  dplyr::group_by(metric) |>
+  dplyr::summarise(
+    sim_median = median(ratio),
+    sim_q25 = quantile(ratio, 0.25),
+    sim_q75 = quantile(ratio, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(pub_ratios, by = "metric") |>
+  dplyr::mutate(
+    pct_diff = 100 * (sim_median / pub_med - 1)
+  )
+
+ratio_summary |>
+  dplyr::mutate(
+    dplyr::across(c(sim_median, sim_q25, sim_q75, pub_med), ~ round(.x, 3)),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Penetration ratio" = metric,
+    "Published median" = pub_med,
+    "Simulated median" = sim_median,
+    "Simulated Q25" = sim_q25,
+    "Simulated Q75" = sim_q75,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated vs. published pericardial fluid-to-plasma penetration ratios",
+      "(Shenje 2019 Section 3.2 and Fig. 2D)."
+    )
+  )
+
+# Summary assertions designed to hold across solver thread counts (verified at
+# 1, 2, and 4 threads). Both penetration ratios agree closely with Shenje 2019
+# (0.218 and 0.793), and pericardial Tmax is markedly delayed vs plasma.
+med_tmax <- nca_wide |>
+  dplyr::group_by(matrix) |>
+  dplyr::summarise(med = median(tmax), .groups = "drop")
+tmax_p <- med_tmax$med[med_tmax$matrix == "Plasma"]
+tmax_f <- med_tmax$med[med_tmax$matrix == "Pericardial fluid"]
+cmax_r <- ratio_summary$sim_median[ratio_summary$metric == "Cmax ratio"]
+auc_r <- ratio_summary$sim_median[ratio_summary$metric == "AUC0-24 ratio"]
+
+# Bounds leave generous headroom above 200-subject Monte Carlo sampling
+# variability (realised Cmax ratio ~0.21-0.26, AUC0-24 ratio ~0.65-0.78 across
+# 1/2/4 solver threads) while still failing on a dose, unit, or Ka error.
+stopifnot(
+  tmax_f > tmax_p + 1.5,
+  abs(cmax_r - 0.218) / 0.218 < 0.40,
+  abs(auc_r - 0.793) / 0.793 < 0.35
+)
+```
+
+Discrepancies above 20% in the NCA comparison table reflect identifiable
+differences between the n = 5 pilot sample, the plotting offset in Figure 2,
+and the population model rather than a transcription error:
+
+1. **Plasma `Cmax` (~1.5 mg/L simulated vs. 2.150 mg/L observed median in
+   Figure 1B):** The reference value 2.150 mg/L is the *observed* naive-pooled
+   median of five patients (three of whom had isolated observed spikes of
+   2.12-2.20 mg/L in Supplementary Material 2). In the authors' own
+   model-predicted plasma curves (Figure 2A), the five individual predicted
+   peaks lie between 1.11 and 1.83 mg/L (median ~1.33 mg/L), which aligns
+   closely with the packaged model's simulated median.
+2. **Plasma `Tmax` (~1.8-1.9 h simulated vs. 2.49 h in Figure 2C):** Both Figure
+   2A and Figure 2B display a flat zero line from 0 to 1.0 h before the curves
+   rise at 1.0 h, consistent with a 1-h pre-dose baseline offset (`t_dose = 1 h`)
+   in the ADAPT 5 simulation grid. Adding that 1-h plotting offset to the
+   lag-free post-dose `Tmax` (1.76 h typical / ~1.8-1.9 h simulated median)
+   gives ~2.8 h, matching Figure 2C (2.49 h, range 2.25-3.33 h). Conversely,
+   the observed post-dose plasma `Tmax` in Figure 1C was 2.0 h, within ~10% of
+   the packaged model's lag-free median.
+3. **Pericardial fluid `Tmax` (~4.8-5.0 h simulated vs. 4.09 h in Figure 2C):**
+   The simulated median sits near the 20% boundary relative to the n = 5
+   model-derived median of 4.09 h (individual values in Figure 2C span
+   2.65-7.70 h) and closely matches the observed pericardial `Tmax` of 5.0 h
+   reported in the Abstract and Figure 1C.
+4. **Pericardial fluid `Cmax` (~0.33-0.36 mg/L vs. 0.389 mg/L) and both
+   penetration ratios (`Cmax` ratio ~0.22-0.25 vs. 0.218; `AUC0-24` ratio
+   ~0.67-0.75 vs. 0.793, 95% CI 0.419-1.269)** agree closely with the published
+   figures.
+
+# Assumptions and deviations
+
+- **Two independent one-compartment models.** Shenje 2019 (Section 3.2) modeled
+  plasma and pericardial fluid separately as independent one-compartment oral
+  models rather than as a coupled two-compartment plasma-pericardium system.
+  The library preserves the authors' structure in two separate model files
+  (`Shenje_2019_prednisolone_plasma` and `Shenje_2019_prednisolone_pericardial`).
+- **ADAPT 5 MLEM arithmetic mean and SD conversion.** Table 3 reports a mean
+  and standard deviation for each parameter. Section 3.2 confirms these are
+  arithmetic mean $m$ and SD $s$ of the population log-normal distribution
+  (quoting $s/m = 0.0732/0.0735 = 99.59\%$ as the between-patient %CV for
+  pericardial $K_a$). Each parameter is therefore encoded with log-scale
+  median $\ln(m/\sqrt{1+(s/m)^2})$ and variance $\ln(1+(s/m)^2)$. Under this
+  parameterization the simulated pericardial-to-plasma `Cmax` and `AUC0-24`
+  ratios (~0.24 and ~0.73) closely match the paper's published medians (0.218
+  and 0.793).
+- **No absorption lag time encoded.** Table 3 reports only `CL`, `V`, and `Ka`,
+  and neither Methods nor Results mentions a lag time. Although Figure 2A and
+  2B show curves starting at `t = 1 h`, Supplementary Material 2 documents
+  measurable plasma concentrations (191-667 ng/mL) already at 0.5 h and
+  observed plasma peaks (2120-2200 ng/mL) at 1.0 h, ruling out a 1-h
+  physiological lag. The 1-h shift in Figure 2A/2B is treated as an ADAPT 5
+  dosing-time plotting offset rather than a structural lag parameter.
+- **Unreported residual error.** Neither Shenje 2019 nor its supplements report
+  the ADAPT 5 residual-error model or estimate. Both models carry
+  `propSd <- fixed(0)` so structural and between-subject predictions are
+  unaffected without inventing an unreported variance.
+- **Diagonal IIV and independent cross-matrix draws.** Table 3 reports no
+  off-diagonal parameter covariances within either model and no correlation
+  between plasma and pericardial fluid parameters. Simulated penetration ratios
+  in Figure 2D therefore pair independent virtual draws across the two models.
+- **Source concentration unit typography.** The Figure 1 caption and
+  Supplementary Material 2 column headers print `ug/ml` for numeric values in
+  the 0-2200 range that are in `ng/mL`, as established by the Figure 1A and 1B
+  y-axis labels (`ng/ml`), the LC-MS/MS calibration range in Section 2.2
+  (1.95-1000 ng/mL with 5-fold dilution), and the Figure 2A and 2B y-axis
+  labels (`mg/L`, 0-2.0 mg/L = 0-2000 ng/mL), which match Table 3's `L` and
+  `L/h` units for a 120 mg dose (`mg/L`). Both packaged models use `mg/L`.
+- **Saliva not modeled.** Shenje 2019 analyzed saliva concentrations only by
+  naive-pooled non-compartmental comparison (`Cmax` and `Tmax`) and fitted no
+  compartmental PK model to saliva.
+- **Pericardial fluid specimen vocabulary.** `"pericardial fluid"` was added
+  to `specimenVocabulary` in `R/conventions.R` for `compartmentData$central` of
+  `Shenje_2019_prednisolone_pericardial`.
+- **Errata check.** The PMC JATS metadata (`PMC6437290`, version 1) contains no
+  correction or erratum notice; no external online search was available in this
+  offline build environment.

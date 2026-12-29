@@ -72,7 +72,7 @@ comment naming its source location. They are collected here for review.
 | `lq` = log(Q/F) | 5.16 L/h | Table 2, theta_3 (95% CI 4.82, 5.56) |
 | `lvp` = log(V3/F) | 60.4 L | Table 2, theta_4 (95% CI 56.4, 64.3) |
 | `lka` = log(ka) | 0.224 1/h | Table 2, theta_5 (95% CI 0.176, 0.279) |
-| `lalag` = log(ALAG1), FIXED | 0.5 h | Table 2 footnote; Methods ("the absorption lag ... was fixed at 0.5 hours") |
+| `ltlag` = log(ALAG1), FIXED | 0.5 h | Table 2 footnote; Methods ("the absorption lag ... was fixed at 0.5 hours") |
 | `e_wt_cl`, FIXED | 0.75 | Table 2, theta_20 (FIXED); Methods equation 1 |
 | `e_wt_vc`, FIXED | 1 | Table 2, theta_21 (FIXED) |
 | `e_wt_q`, FIXED | 0.75 | Table 2, theta_22 (FIXED) |

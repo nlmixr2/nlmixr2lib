@@ -1,0 +1,11 @@
+names:
+- prob_irr
+role: Probability (0..1) that a patient experiences an infusion-related reaction,
+  including hypersensitivity reactions, reported as a treatment-emergent adverse event
+  (grouped adverse-event terms, any grade), in a static landmark exposure-safety logistic
+  model.
+example_models: Yang_2025_axatilimab_irr.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Record
+  per model whether hypersensitivity reactions are pooled into the term.
+gloss: canonical infusion-related-reaction probability output
+section: Paper-specific PD-endpoint output states

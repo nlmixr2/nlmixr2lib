@@ -1,0 +1,23 @@
+names:
+- ORGVOL_KIDNEY
+type: continuous
+scope: general
+units: mL
+description: Measured total volume of the kidneys (both kidneys combined unless the
+  model states otherwise), typically delineated on CT or the CT component of a SPECT/CT
+  or PET/CT acquisition.
+example_models:
+- Budiansah_2025_dotatate_pbpk.R
+- Golzaryan_2025_lu177psmaIT_pbpk.R
+- Jiang_2019_iopamidol.R
+notes: 'Reference: used directly as a physiologic input that sets a compartment''s
+  sub-volumes, its perfusion and its permeability-surface-area product; not a covariate-effect
+  coefficient. Founding member of the `ORGVOL_<ORGAN>` family, whose members carry
+  a per-patient measured organ volume that a physiologically-based model uses to build
+  that organ''s sub-volumes rather than scaling it allometrically from body size.
+  In the founding model the measured volume is split into vascular (5.5 %), interstitial
+  (15 %) and intracellular (two thirds of the remainder) sub-volumes and multiplies
+  the fitted sst2 binding-site density. Cohort range 125-233 mL. Distinct from `KBF`
+  (renal blood flow, mL/min) -- that is a flow, this is a volume.'
+gloss: canonical for measured total kidney volume
+section: Oncology

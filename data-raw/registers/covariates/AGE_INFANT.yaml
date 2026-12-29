@@ -1,0 +1,26 @@
+names:
+- AGE_INFANT
+type: continuous
+scope: general
+units: months
+description: Postnatal age of the breastfed infant paired with the modelled lactating
+  subject. Distinct from `AGE`, which in a dyad model is the mother's age.
+source_aliases:
+- alias: INFAGE
+  note: '`INFAGE` -- NONMEM `$INPUT` column name in `Wattanakul_2024_primaquine_motherinfant.R`
+    (`INFAGE; INFANT AGE (MONTHS)`); same quantity in months, no value transformation.'
+  from: bullet
+example_models: Wattanakul_2024_primaquine_motherinfant.R
+notes: 'Reference: typically enters an enzyme-maturation function on the infant''s
+  clearance. When the maturation function is written in postmenstrual age, the model
+  derives PMA internally by adding an assumed term gestation to `AGE_INFANT` rather
+  than requiring a separate column, because individual gestational ages are rarely
+  reported in lactation studies; the assumed gestation must be stated in the model
+  file. Months, not years -- lactation cohorts are dominated by infants under two
+  years old, where a year scale loses resolution, and paediatric maturation functions
+  are conventionally written in months or weeks of postmenstrual age. This matches
+  the units of the general `PAGE` canonical. Distinct from `PAGE`: `AGE_INFANT` is
+  postnatal, so a model that needs postmenstrual age must add the gestational term
+  explicitly.'
+gloss: canonical for breastfed-infant postnatal age in a mother-infant dyad model
+section: Mother-infant dyad partner

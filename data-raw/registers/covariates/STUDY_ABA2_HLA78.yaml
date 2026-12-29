@@ -1,0 +1,30 @@
+names:
+- STUDY_ABA2_HLA78
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the ABA2 hematopoietic-cell-transplant trial
+  (IM101311; NCT01743131) HLA 7/8 (one-allele-mismatched donor) cohort, 0 = any other
+  study in the Takahashi 2023 pooled abatacept population PK analysis (RA/JIA reference
+  and ABA2 8/8 cohort).
+reference_category: 0 (non-ABA2-7/8 -- pooled adult RA / pediatric JIA cohort, plus
+  ABA2 HLA 8/8 cohort which is flagged separately by `STUDY_ABA2_HLA88`).
+source_aliases:
+- alias: thetaCohort_CL
+  note: derived per subject from the trial-cohort identifier (`Cohort = ABA2 7/8`
+    -> 1, else -> 0). Takahashi 2023 Supplemental Table 4 names the corresponding
+    theta `thetaCohort_CL` / `thetaCohort_Vc`.
+  from: header
+- alias: thetaCohort_Vc
+  note: derived per subject from the trial-cohort identifier (`Cohort = ABA2 7/8`
+    -> 1, else -> 0). Takahashi 2023 Supplemental Table 4 names the corresponding
+    theta `thetaCohort_CL` / `thetaCohort_Vc`.
+  from: header
+example_models: Takahashi_2023_abatacept.R
+notes: 'Pairs with `STUDY_ABA2_HLA88` to reproduce the three-level cohort categorical
+  (RA/JIA, ABA2 7/8, ABA2 8/8) the paper reports as the only retained categorical
+  PK covariate. At most one of `STUDY_ABA2_HLA78` and `STUDY_ABA2_HLA88` is 1 per
+  subject; both 0 reproduces the RA/JIA reference. Scope: specific because the contrast
+  is tied to the ABA2-vs-RA/JIA pooling design.'
+gloss: canonical for ABA2 trial HLA 7/8-matched cohort indicator
+section: Formulation / assay / study

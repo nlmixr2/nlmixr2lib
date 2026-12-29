@@ -32,6 +32,13 @@ Tornoe_2006_degarelix <- function() {
   dosing <- c("depot", "depot2")
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
+  paper_specific_parameters <- c(
+    "lkappa",
+    "lkef",
+    "llambda",
+    "logitfburst"
+  )
+
   paper_specific_etas <- c(
     "etalkaslow",
     "etalogitfburst",
@@ -115,8 +122,8 @@ Tornoe_2006_degarelix <- function() {
 
     # ka,fast = ln(2) / (1.98 d * 24 h/d) = 0.01459 1/h
     # ka,slow,40 = ln(2) / (73.7 d * 24 h/d) = 3.919e-4 1/h
-    lkafast   <- log(0.01459)                    ; label("Fast absorption rate ka,fast (1/h)")                          # Table 3: t_1/2,fast = 1.98 d (RSE 6.17%)
-    lkaslow   <- log(3.919e-4)                   ; label("Slow absorption rate ka,slow at 40 mg/mL (1/h)")              # Table 3: t_1/2,slow,40 = 73.7 d (RSE 4.74%)
+    lka_fast   <- log(0.01459)                    ; label("Fast absorption rate ka,fast (1/h)")                          # Table 3: t_1/2,fast = 1.98 d (RSE 6.17%)
+    lka_slow   <- log(3.919e-4)                   ; label("Slow absorption rate ka,slow at 40 mg/mL (1/h)")              # Table 3: t_1/2,slow,40 = 73.7 d (RSE 4.74%)
 
     # Fr and F are reported on the natural (0, 1) scale with IIVs
     # given as logit-transformed approximations (CV(q) = (1-q) * w_q).
@@ -157,7 +164,7 @@ Tornoe_2006_degarelix <- function() {
     # ----------------------------------------------------------------
     etalcl       ~ log(1 + 0.281^2)              # Table 3 IIV CL    CV 28.1% (RSE 9.61)
     etalvc       ~ log(1 + 0.246^2)              # Table 3 IIV Vc    CV 24.6% (RSE 32.3)
-    etalkaslow   ~ log(1 + 0.444^2)              # Table 3 IIV t_1/2,slow,40 CV 44.4% (RSE 7.30); same on log-rate
+    etalka_slow   ~ log(1 + 0.444^2)              # Table 3 IIV t_1/2,slow,40 CV 44.4% (RSE 7.30); same on log-rate
     etalogitfburst   ~ (0.378 / (1 - 0.0573))^2      # Table 3 IIV Fr_40 CV 37.8% (RSE 10.5) on logit scale
     etalogitfdeg ~ (0.232 / (1 - 0.240))^2       # Table 3 IIV F_40  CV 23.2% (RSE 13.4) on logit scale
 
@@ -186,8 +193,8 @@ Tornoe_2006_degarelix <- function() {
     vc     <- exp(lvc + etalvc)
     q      <- exp(lq)
     vp     <- exp(lvp)
-    kafast <- exp(lkafast)
-    kaslow <- exp(lkaslow + etalkaslow)
+    ka_fast <- exp(lka_fast)
+    ka_slow <- exp(lka_slow + etalka_slow)
     fr     <- expit(logitfburst   + etalogitfburst)
     fdeg   <- expit(logitfdeg + etalogitfdeg)
 
@@ -232,9 +239,9 @@ Tornoe_2006_degarelix <- function() {
     #    - depot  (rapid): receives bolus Dose with f(depot)  = Fr * F
     #    - depot2 (slow):  receives bolus Dose with f(depot2) = (1 - Fr) * F
     # ----------------------------------------------------------------
-    d/dt(depot)       <- -kafast * depot
-    d/dt(depot2)      <- -kaslow * depot2
-    d/dt(central)     <-  kafast * depot + kaslow * depot2 -
+    d/dt(depot)       <- -ka_fast * depot
+    d/dt(depot2)      <- -ka_slow * depot2
+    d/dt(central)     <-  ka_fast * depot + ka_slow * depot2 -
                           kel * central -
                           k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1

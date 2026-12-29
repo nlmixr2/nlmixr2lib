@@ -1,0 +1,30 @@
+names:
+- STUDY_FU2022_AZ
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in Study 2 (AstraZeneca Alderley Park, UK; 4 male
+  beagle dogs, 14.2-14.6 kg, 17-22 months old; oral atenolol 0/1/3/10 mg/kg; hemodynamic
+  markers HR, dP/dtmax, and MAP measured but NO cardiac output) of the Fu 2022 CVS-CTR
+  systems-model development pool; 0 = Study 1 (Servier, France; 4 male beagle dogs,
+  10-15 kg; oral atenolol 0/3/10/30 mg/kg; HR, dP/dtmax, CO, and MAP measured). Time-fixed
+  per subject.
+reference_category: 0 (Study 1, Servier site).
+source_aliases:
+- alias: SSID
+  note: '`SSID` in the NONMEM control stream (`SSID = 1` -> Servier -> `STUDY_FU2022_AZ
+    = 0`; `SSID = 2` -> AstraZeneca -> `STUDY_FU2022_AZ = 1`; `SSID = 3` -> GSK external
+    validation, excluded from the estimation dataset via `IGNORE=(SSID.EQ.3)` and
+    encoded as `STUDY_FU2022_AZ = 0` alongside Study 1 for the packaged model).'
+  from: bullet
+example_models: Fu_2022_atenolol_qsp.R
+notes: Specific scope because the contrast is tied to the multi-site Servier/AstraZeneca
+  beagle-dog telemetry pool used by Fu 2022 to develop the CVS-CTR systems model.
+  Sibling of `STUDY_C2201` (Bienczak 2025 ligelizumab), `STUDY_ING111521` (Zhang 2015
+  dolutegravir), `STUDY_LBSL` (Zhou 2021 belimumab), `STUDY_M281_004` (Vivacity-MG
+  nipocalimab), `STUDY_MD` (Cirincione 2017 ER exenatide multi-dose), `STUDY_PKU015`
+  (Qi 2014 sapropterin pediatric), and `STUDY_RIV201` (Tammara 2017 rivipansel); member
+  of the `STUDY_<name>` family of paper-specific study cohort indicators. Subject-level
+  (time-fixed); set once from the trial identifier on each subject record.
+gloss: canonical for Fu 2022 CVS-CTR atenolol Study 2 (AstraZeneca) cohort indicator
+section: Formulation / assay / study

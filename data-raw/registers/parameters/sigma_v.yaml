@@ -1,0 +1,14 @@
+names:
+- sigma_v
+type: paper-named-param
+role: Reflection coefficient (0..1) of the vascular endothelium where a model has
+  a single one, such as a tumour.
+source_aliases:
+- alias: sigma_V
+  note: '`sigma_V`.'
+  from: header
+example_models:
+- Pressly_2023_trastuzumab_mpbpk.R
+- Salgado_2022_MMOT0530A_ovarian_pbpk.R
+gloss: canonical vascular reflection coefficient of one tissue
+section: Paper-named mechanistic parameters

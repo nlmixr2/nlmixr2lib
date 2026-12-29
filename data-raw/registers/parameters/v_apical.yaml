@@ -1,0 +1,30 @@
+names:
+- v_apical
+- v_basolateral
+type: paper-named-param
+role: Volumes of the well-mixed `apical` and `basolateral` media of a transwell assay,
+  so that `Capical = apical / v_apical` and `Cbasolateral = basolateral / v_basolateral`.
+  Usually device constants fixed from the protocol.
+source_aliases:
+- alias: V_a
+  note: '`V_a`, `V_b` -- Tarnoki-Zach 2023 Equation 17 and the deposited `cell-sim-4`
+    notebook (as heights `h_a`, `h_b` times the insert area).'
+  from: header
+- alias: V_b
+  note: '`V_a`, `V_b` -- Tarnoki-Zach 2023 Equation 17 and the deposited `cell-sim-4`
+    notebook (as heights `h_a`, `h_b` times the insert area).'
+  from: header
+- alias: h_a
+  note: '`V_a`, `V_b` -- Tarnoki-Zach 2023 Equation 17 and the deposited `cell-sim-4`
+    notebook (as heights `h_a`, `h_b` times the insert area).'
+  from: header
+- alias: h_b
+  note: '`V_a`, `V_b` -- Tarnoki-Zach 2023 Equation 17 and the deposited `cell-sim-4`
+    notebook (as heights `h_a`, `h_b` times the insert area).'
+  from: header
+example_models: TarnokiZach_2023_tb501_invitro.R
+notes: The basolateral volume is the well-mixed medium of the transport model; a separate
+  sampling sub-volume (Tarnoki-Zach 2023 Equation 17, 110 uL) belongs to a sampling
+  model and is not this parameter.
+gloss: canonical transwell media volumes
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

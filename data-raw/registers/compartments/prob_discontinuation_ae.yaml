@@ -1,0 +1,28 @@
+names:
+- prob_discontinuation_ae
+- prob_discontinuation_other
+role: 'Marginal probabilities of occupying, at time `t`, the treatment-discontinuation
+  states of an oncology multistate model: discontinuation because of adverse events
+  (`prob_discontinuation_ae`) and discontinuation for any other reason, such as sponsor
+  decision, protocol violation, loss to follow-up or non-RECIST-confirmed progression
+  (`prob_discontinuation_other`). Both states are left only by death.'
+source_aliases:
+- alias: P_4
+  note: '`P_4`, `P_5` -- Liu 2026 Supplementary S3 state equations (S4 ''Discontinuation
+    due to AEs'', S5 ''Discontinuation due to other reasons'').'
+  from: header
+- alias: P_5
+  note: '`P_4`, `P_5` -- Liu 2026 Supplementary S3 state equations (S4 ''Discontinuation
+    due to AEs'', S5 ''Discontinuation due to other reasons'').'
+  from: header
+example_models: Liu_2026_sunitinib_multistate.R
+notes: 'Probability outputs in `[0, 1]`. These are state occupancies, not cumulative
+  incidences: a subject who discontinued and then died has left the state, so the
+  cumulative probability of discontinuation due to AEs is the integral of the inflow,
+  not `prob_discontinuation_ae`. Distinct from `prob_treatment_discontinuation`, which
+  is the cumulative probability of a first AE-driven discontinuation from a discrete-time
+  hazard model, and from `prob_dropout`, a dropout state that competes with death
+  and may have any cause.'
+gloss: canonical treatment-discontinuation-state occupancy probability outputs of
+  an oncology multistate model
+section: Survival / dropout cumulative-hazard compartments

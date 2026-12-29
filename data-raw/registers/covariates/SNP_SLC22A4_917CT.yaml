@@ -1,0 +1,25 @@
+names:
+- SNP_SLC22A4_917CT
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *SLC22A4* (OCTN1) c.917C>T single-nucleotide
+  polymorphism (protein change T306I / p.Thr306Ile). 1 = at least one variant (T)
+  allele present (heterozygous 917CT or homozygous 917TT carrier); 0 = homozygous
+  wild-type 917CC. Time-fixed per subject (germline genotype).
+reference_category: 0 (homozygous wild-type 917CC).
+example_models: Yoon_2013_metformin.R
+notes: Position-based canonical name because the source paper reports the SNP by nucleotide
+  position and protein change without an accompanying rsID. Distinct from the well-characterised
+  SLC22A4 c.1507C>T (L503F, rs1050152) OCTN1 variant which was also genotyped by Yoon
+  2013 but occurred with zero variant-allele frequency in the Korean cohort (Table
+  I) and was not carried forward as a model covariate. OCTN1 (organic cation transporter,
+  novel, type 1) is expressed at the apical membrane of renal proximal-tubule cells
+  and contributes to the renal secretion of metformin; the T306I substitution is a
+  candidate function-altering variant whose direct in-vitro effect on metformin transport
+  has not been characterised (Yoon 2013 Discussion notes that in-vitro confirmation
+  is still needed). Yoon 2013 Discussion further notes that the 917C>T variant-allele
+  carrier rate is ~90% in Koreans, ~60% in other Asians, and ~33% in Caucasians, so
+  the impact of OCTN1 917C>T on metformin PK is expected to be larger in Asian populations.
+gloss: canonical for SLC22A4 (OCTN1) c.917C>T T306I variant carrier indicator
+section: Pharmacogenomic SNPs

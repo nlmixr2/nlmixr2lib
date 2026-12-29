@@ -36,8 +36,7 @@ Li_2024_norepinephrine <- function() {
       description = "Measured plasma concentration of co-administered propofol",
       units = "ug/mL",
       type = "continuous",
-      reference_category = "0 (awake phase; no propofol administered)",
-      notes = "Time-varying covariate on CL (Results 3.2, Eq. 4). Set to 0 for the awake phase. In the general-anesthesia phase of the source study propofol was delivered by Eleveld-model target-controlled infusion to a 50% age-adjusted drug-effect concentration; the observed median measured concentration was 3.53 ug/mL. This covariate replaced the binary session factor F_SESS in the final model.",
+      notes = "Time-varying covariate on CL (Results 3.2, Eq. 4). Set to 0 for the awake phase. In the general-anesthesia phase of the source study propofol was delivered by Eleveld-model target-controlled infusion to a 50% age-adjusted drug-effect concentration; the observed median measured concentration was 3.53 ug/mL. This covariate replaced the binary session factor F_SESS in the final model. Reference: 0 (awake phase; no propofol administered).",
       source_name = "CPROP"
     )
   )

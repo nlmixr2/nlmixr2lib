@@ -1,0 +1,19 @@
+names:
+- CONC_TETRACYCLINE_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) tetracycline concentration in the growth medium
+  of an in-vitro concentration-effect experiment, supplied as an exogenous covariate.
+  Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
+example_models:
+- Ahmad_2015_tetracycline_ecoli_susceptible.R
+- Ahmad_2015_tetracycline_ecoli_resistant.R
+notes: 'Reference: set to 0 for drug-free controls (then the net growth rate equals
+  the drug-free maximum). Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL`
+  family (siblings `CONC_STREPTOMYCIN_MGL`, `CONC_AMIKACIN_MGL`, `CONC_VANCOMYCIN_MGL`).
+  Here the PD effect is bacteriostatic: the covariate reduces the net growth rate
+  toward zero rather than driving a kill term. mg/L and ug/mL are numerically identical.'
+gloss: canonical for static in-vitro tetracycline concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

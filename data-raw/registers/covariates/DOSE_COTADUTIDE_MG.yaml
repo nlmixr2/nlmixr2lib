@@ -1,0 +1,27 @@
+names:
+- DOSE_COTADUTIDE_MG
+type: continuous
+scope: general
+units: mg
+description: 'Assigned cotadutide (MEDI0382, a GLP-1/glucagon dual agonist) dose in
+  mg per once-daily subcutaneous injection; 0 when the arm/subject did not receive
+  cotadutide. In a model of a titration regimen it is the time-varying current daily
+  dose level on each record (0 on a day without a dose). Units: per once-daily injection.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` (ug) -- Yu 2024 nausea Markov model, Appendix S1 control stream (`AUC
+    = DOSE/CL`); convert with `DOSE_COTADUTIDE_MG = DOSE / 1000`.'
+  from: bullet
+example_models:
+- Guo_2025_glp1ReceptorAgonists_mbma.R
+- Yu_2024_cotadutide.R
+notes: 'Reference: 0 means "this arm did not receive cotadutide". Enters an Emax-in-dose
+  term with ED50 = 0.219 mg in the founding model. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family. A cotadutide QSP model already exists in this package (`Bosch_2024_cotadutide_qsp.R`)
+  but drives its effect from simulated exposure rather than an assigned dose column,
+  so it does not use this covariate. Founded alongside the Guo 2025 GLP-1RA weight-reduction
+  MBMA extraction. General scope since the Yu 2024 nausea model became a second, subject-level
+  user: the column holds whatever dose applies on each record, a fixed per-arm dose
+  in an MBMA or the current titration step in a subject-level model.'
+gloss: canonical for per-arm assigned cotadutide dose
+section: Drug exposure metrics

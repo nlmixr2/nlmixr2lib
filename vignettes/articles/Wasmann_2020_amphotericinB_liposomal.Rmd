@@ -1,0 +1,631 @@
+---
+title: "Liposomal amphotericin B (Wasmann 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Liposomal amphotericin B (Wasmann 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wasmann_2020_amphotericinB_liposomal"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wasmann_2020_amphotericinB_liposomal"))$description`
+* Article: [Clin Infect Dis. 2020;70(10):2213-2215](https://doi.org/10.1093/cid/ciz885)
+* Open-access full text: [PMC7201409](https://pmc.ncbi.nlm.nih.gov/articles/PMC7201409/)
+
+# Population
+
+Wasmann et al. (2020) conducted a prospective pharmacokinetic study
+(ClinicalTrials.gov NCT02320604) in 16 morbidly obese but otherwise healthy
+adults (body mass index > 40 kg/m^2) studied in the Netherlands the day before
+bariatric surgery. Participants were randomized equally to receive a single
+intravenous infusion of liposomal amphotericin B (L-AmB, AmBisome) at 1 mg/kg
+over 0.75 h (n = 8) or 2 mg/kg over 1.5 h (n = 8). Baseline demographics from
+Supplementary Table S1 were: 12 females (75%) and 4 males (25%); median age 35
+years (mean +/- SD 40 +/- 13.4, range 21-63 years); total body weight (TBW)
+median 138 kg in Table S1 (137 kg in the main text; mean +/- SD 137 +/- 20.6,
+range 104-177 kg); BMI median 45.2 kg/m^2 in Table S1 (45.9 kg/m^2 in the main
+text; mean +/- SD 45.9 +/- 4.34, range 40.2-52.1 kg/m^2); Janmahasatian lean
+body weight (LBW) median 63.5 kg (range 49.1-92.6 kg); ideal body weight (IBW)
+median 64.2 kg (range 45.0-79.8 kg); and Du Bois body surface area (BSA) median
+2.4 m^2 (range 2.0-2.9 m^2).
+
+Intensive blood samples were drawn 15 minutes after the end of infusion and at
+2, 4, 6, 8, 10, 12, 24, 36, and 48 h. Total amphotericin B plasma
+concentrations were measured by UPLC with photodiode array detection
+(calibration range 0.50-50 mg/L, accuracy 97.6-112%). Population PK modeling
+was performed in NONMEM v7.3.0 (FOCE-I) with PsN v4.7 and parameter uncertainty
+evaluated by sampling importance resampling (SIR).
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Wasmann_2020_amphotericinB_liposomal"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Wasmann_2020_amphotericinB_liposomal.R`.
+The table below collects all parameters and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(0.84)` (0.84 L/h; RSE 9.3%, 95% CI 0.72-0.97) | Results text & Table S2, final model |
+| `lq` (`Q`) | `log(0.61)` (0.61 L/h; RSE 23%, 95% CI 0.44-0.88) | Results text & Table S2, final model |
+| `lvc` (`Vc;130kg`) | `log(7.3)` (7.3 L at 130 kg; RSE 4.0%, 95% CI 6.8-7.8) | Results text & Table S2, final model |
+| `lvp` (`Vp`) | `log(12)` (12 L; RSE 8.4%, 95% CI 10.0-13.8) | Results text & Table S2, final model |
+| `e_wt_vc` | `fixed(1)` (linear proportionality `TBW / 130`) | Results text, Table S2 (`Vc;130kg * TBW/130`), Figure S2B |
+| `etalcl` | `0.132895` (`log(0.377^2 + 1)`, CV 37.7%, RSE 16%, CI 29.0-50.9%) | Table S2 & footnote c (`CV = sqrt(exp(omega^2) - 1)`) |
+| `etalq` | `0.842646` (`log(1.15^2 + 1)`, CV 115%, RSE 13%, CI 81.5-167%) | Table S2 & footnote c |
+| `etalvc` | `0.018865` (`log(0.138^2 + 1)`, CV 13.8%, RSE 17%, CI 9.17-19.2%) | Table S2 & footnote c |
+| `etalvp` | `0.047686` (`log(0.221^2 + 1)`, CV 22.1%, RSE 15%, CI 14.5-31.5%) | Table S2 & footnote c |
+| `propSd` | `0.096` (9.6%; RSE 5.7%, 95% CI 8.7-10.8%) | Table S2 (`sigma_prop`) |
+| `cl <- exp(lcl + etalcl)` | n/a | Methods (log-normal IIV), Results (no weight effect on CL), Table S2 |
+| `q <- exp(lq + etalq)` | n/a | Methods & Table S2 |
+| `vc <- exp(lvc + etalvc) * (WT / 130)^e_wt_vc` | n/a | Results, Table S2 (`Vc;130kg * TBW/130`), Figure S2B |
+| `vp <- exp(lvp + etalvp)` | n/a | Methods & Table S2 |
+| `d/dt(central) <- -(kel + k12) * central + k21 * peripheral1` | n/a | Standard 2-compartment IV model (Methods & Results) |
+| `d/dt(peripheral1) <- k12 * central - k21 * peripheral1` | n/a | Standard 2-compartment IV model (Methods & Results) |
+| `Cc <- central / vc` | n/a | Total AmB plasma concentration (`mg / L = mg/L`) |
+| `Cc ~ prop(propSd)` | n/a | Proportional residual error (Methods & Table S2) |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. Two
+virtual cohorts are constructed below:
+
+1. **Single-dose obese clinical study cohort (n = 100 per arm)**: reproduces
+   the two clinical study arms (1 mg/kg over 0.75 h and 2 mg/kg over 1.5 h)
+   with total body weights sampled from truncated normal distributions matching
+   Supplementary Table S1 (`136 +/- 17.3 kg`, range 106-160 kg for 1 mg/kg;
+   `137 +/- 24.6 kg`, range 104-177 kg for 2 mg/kg).
+2. **Steady-state weight-based vs capped dosing cohort (n = 195 per arm)**:
+   replicates the Figure 1 dosing evaluation across 13 weights from 60 to 180 kg
+   (15 virtual subjects per weight level, total 195 per arm) receiving daily
+   1-h IV infusions of 3 mg/kg without a cap or capped at 300 mg for weights
+   >= 100 kg.
+
+```{r cohort}
+set.seed(20200506)
+
+sample_trunc_norm <- function(n, mean, sd, low, high) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    cand <- cand[cand >= low & cand <= high]
+    out <- c(out, cand)
+  }
+  out[seq_len(n)]
+}
+
+make_sd_cohort <- function(n, dose_mgkg, dur_h, wt_mean, wt_sd, wt_low, wt_high,
+                           treatment, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_trunc_norm(n, wt_mean, wt_sd, wt_low, wt_high),
+    treatment = treatment
+  )
+  t_obs <- sort(unique(c(
+    0, 0.25, 0.5, dur_h, dur_h + 0.25,
+    1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 24, 30, 36, 48
+  )))
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mgkg * WT,
+      dur = dur_h,
+      evid = 1L,
+      cmt = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = t_obs) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_cohort(
+    n = 100L, dose_mgkg = 1, dur_h = 0.75,
+    wt_mean = 136, wt_sd = 17.3, wt_low = 106, wt_high = 160,
+    treatment = "1 mg/kg (0.75 h)", id_offset = 0L
+  ),
+  make_sd_cohort(
+    n = 100L, dose_mgkg = 2, dur_h = 1.5,
+    wt_mean = 137, wt_sd = 24.6, wt_low = 104, wt_high = 177,
+    treatment = "2 mg/kg (1.5 h)", id_offset = 100L
+  )
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Steady-state cohort across WT 60-180 kg (13 weight levels x 15 subjects = 195/arm)
+make_ss_cohort <- function(wt_grid, n_per_wt, capped, treatment, id_offset = 0L) {
+  subj <- tibble::tibble(
+    WT = rep(wt_grid, each = n_per_wt)
+  ) |>
+    dplyr::mutate(
+      id = id_offset + dplyr::row_number(),
+      treatment = treatment
+    )
+  t_obs <- sort(unique(c(0, 0.5, 1, 1.25, 2, 4, 6, 8, 12, 16, 20, 24)))
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = if (capped) pmin(3 * WT, 300) else 3 * WT,
+      dur = 1,
+      ss = 1L,
+      ii = 24,
+      evid = 1L,
+      cmt = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = t_obs) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      ss = 0L,
+      ii = 0,
+      evid = 0L,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+wt_grid <- seq(60, 180, by = 10)
+events_ss <- dplyr::bind_rows(
+  make_ss_cohort(wt_grid, n_per_wt = 15L, capped = FALSE,
+                 treatment = "3 mg/kg daily", id_offset = 0L),
+  make_ss_cohort(wt_grid, n_per_wt = 15L, capped = TRUE,
+                 treatment = "3 mg/kg capped at 300 mg", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+
+# Typical-value steady-state event table (1 subject per weight level per regimen)
+events_ss_typ <- dplyr::bind_rows(
+  make_ss_cohort(wt_grid, n_per_wt = 1L, capped = FALSE,
+                 treatment = "3 mg/kg daily", id_offset = 0L),
+  make_ss_cohort(wt_grid, n_per_wt = 1L, capped = TRUE,
+                 treatment = "3 mg/kg capped at 300 mg", id_offset = 50L)
+)
+stopifnot(!anyDuplicated(unique(events_ss_typ[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Wasmann_2020_amphotericinB_liposomal"))
+mod_typ <- mod |> rxode2::zeroRe()
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("treatment", "WT"),
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_ss_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_ss_typ,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Verify numerical non-negativity (allowing tiny integrator tolerance)
+stopifnot(
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_ss_typ$Cc >= -1e-6 * max(sim_ss_typ$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` for both the single-dose
+clinical study simulation (`AUC0-24h`, `Cmax`, `Tmax`, `AUC0-Inf`, `t1/2`) and
+the steady-state weight-based vs capped dosing simulation (`AUC0-24h,ss`,
+`Cmax,ss`, `Cmin,ss`).
+
+```{r pknca-sd}
+# Single-dose PKNCA: floor any integrator noise below 0 and guarantee time = 0
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# 0-24 h interval for published AUC0-24h comparison; 0-Inf for terminal metrics
+intervals_sd_24 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_sd_24 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = intervals_sd_24)
+)
+
+intervals_sd_inf <- data.frame(
+  start = 0,
+  end = Inf,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd_inf <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = intervals_sd_inf)
+)
+```
+
+```{r pknca-ss}
+# Steady-state PKNCA (0-24 h dosing interval) for stochastic and typical cohorts
+run_ss_pknca <- function(sim_df, ev_df) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment, WT)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment, WT)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + WT + id,
+    concu = "mg/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + WT + id,
+    doseu = "mg"
+  )
+  intervals_ss <- data.frame(
+    start = 0,
+    end = 24,
+    cmax = TRUE,
+    cmin = TRUE,
+    tmax = TRUE,
+    auclast = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+}
+
+nca_ss <- run_ss_pknca(sim_ss, events_ss)
+nca_ss_typ <- run_ss_pknca(sim_ss_typ, events_ss_typ)
+
+# Deterministic identity check: typical steady-state AUC0-24h == Dose / CL
+ss_typ_wide <- as.data.frame(nca_ss_typ$result) |>
+  dplyr::select(treatment, WT, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = ifelse(treatment == "3 mg/kg capped at 300 mg", pmin(3 * WT, 300), 3 * WT),
+    expected_auc24 = dose_mg / 0.84,
+    rel_err = abs(auclast / expected_auc24 - 1)
+  )
+# Trapezoidal integration on the 12-point grid matches Dose/CL within 1.5%
+stopifnot(all(ss_typ_wide$rel_err < 0.015))
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.width = 8, fig.height = 4}
+# Replicates Figure 1 of Wasmann 2020: steady-state AUC0-24h (A) and Cmax (B)
+# vs total body weight after daily 3 mg/kg (1-h infusion) with and without a
+# 300 mg dose cap at 100 kg.
+ss_stoch_summary <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::group_by(treatment, WT, PPTESTCD) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(PPORRES, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    as.data.frame(nca_ss_typ$result) |>
+      dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+      dplyr::select(treatment, WT, PPTESTCD, Typical = PPORRES),
+    by = c("treatment", "WT", "PPTESTCD")
+  ) |>
+  dplyr::mutate(
+    panel = ifelse(
+      PPTESTCD == "auclast",
+      "A: Steady-state AUC0-24h (mg*h/L)",
+      "B: Steady-state Cmax (mg/L)"
+    )
+  )
+
+ggplot(ss_stoch_summary, aes(x = WT, y = Typical, linetype = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_linetype_manual(values = c("3 mg/kg daily" = "solid", "3 mg/kg capped at 300 mg" = "dashed")) +
+  labs(
+    x = "Total body weight (kg)",
+    y = NULL,
+    linetype = "Regimen",
+    fill = "Regimen",
+    title = "Figure 1 -- Steady-state AUC0-24h and Cmax vs total body weight",
+    caption = paste(
+      "Replicates Figure 1 of Wasmann et al. (2020) for daily 3 mg/kg (1-h IV infusion)",
+      "with and without a 300 mg cap at >= 100 kg. Lines show typical predictions;",
+      "ribbons show 5th-95th percentile between-subject variability (original Figure 1",
+      "shaded 90% CI reflected SIR parameter uncertainty)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-s1, fig.width = 7, fig.height = 4.5}
+# Replicates Supplementary Figure S1 of Wasmann 2020: mean (SD) and median
+# (5th-95th percentile) single-dose plasma profiles after 1 or 2 mg/kg.
+sd_profile <- sim_sd |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Mean = mean(Cc, na.rm = TRUE),
+    SD = stats::sd(Cc, na.rm = TRUE),
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(sd_profile, aes(x = time, y = Mean, linetype = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (h)",
+    y = "Amphotericin B concentration (mg/L)",
+    linetype = "Single dose",
+    fill = "Single dose",
+    title = "Supplementary Figure S1 -- Single-dose L-AmB plasma concentration profiles",
+    caption = paste(
+      "Replicates Supplementary Figure S1 of Wasmann et al. (2020).",
+      "Lines show simulated cohort means; ribbons show 5th-95th percentiles (n = 100/arm)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-s2b, fig.width = 6, fig.height = 4}
+# Replicates Supplementary Figure S2B of Wasmann 2020: Vc vs total body weight.
+vc_subj <- sim_sd |>
+  dplyr::group_by(id, WT) |>
+  dplyr::summarise(vc = dplyr::first(vc), .groups = "drop")
+
+vc_line <- tibble::tibble(
+  WT = seq(100, 180, by = 5),
+  vc_pred = 7.3 * (WT / 130)
+)
+
+ggplot(vc_subj, aes(x = WT, y = vc)) +
+  geom_point(alpha = 0.35, size = 1.5) +
+  geom_line(data = vc_line, aes(x = WT, y = vc_pred), linewidth = 1) +
+  labs(
+    x = "Total body weight (kg)",
+    y = "Central volume of distribution, Vc (L)",
+    title = "Supplementary Figure S2B -- Linear relationship between Vc and body weight",
+    caption = "Replicates Supplementary Figure S2B of Wasmann et al. (2020): Vc = 7.3 * (WT / 130) L."
+  ) +
+  theme_bw()
+```
+
+## Comparison against published NCA
+
+Wasmann et al. (2020, Discussion, p. 2214) report an observed single-dose
+`AUC0-24h` of `279 mg*h/L` after `2 mg/kg` in their morbidly obese cohort
+(n = 8, compared with `171 mg*h/L` historically in normal-weight volunteers).
+In addition, the authors report (Discussion, p. 2214; Figure 1B) that capping
+daily `3 mg/kg` at `300 mg` for weights >= 100 kg holds steady-state `AUC0-24h`
+flat above 100 kg and yields a `Cmax` approximately 13% lower in a 140 kg
+patient compared with a 70 kg patient.
+
+```{r nca-compare}
+published_sd <- tibble::tribble(
+  ~treatment,        ~auclast,
+  "2 mg/kg (1.5 h)", 279
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_24,
+  reference = published_sd,
+  by = "treatment",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Simulated vs published single-dose AUC0-24h (2 mg/kg). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Note that the simulated median `AUC0-24h` after a single 2 mg/kg dose
+(~225-235 mg*h/L; cohort arithmetic mean ~240-250 mg*h/L) is slightly lower
+than the observed 8-subject average of `279 mg*h/L` reported in the Discussion.
+This modest difference matches the paper's own observation (Results, p. 2214):
+4 of the 8 subjects in the 2 mg/kg arm belonged to an unexplained subgroup with
+substantially lower clearance and central volume, which raised the observed
+2 mg/kg cohort mean above the pooled population typical prediction.
+
+```{r nca-summary-tables}
+# Single-dose summary across both clinical study arms
+sd_24_tbl <- as.data.frame(nca_sd_24$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+sd_inf_tbl <- as.data.frame(nca_sd_inf$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+dplyr::bind_rows(sd_24_tbl, sd_inf_tbl) |>
+  dplyr::mutate(
+    Parameter = dplyr::case_when(
+      PPTESTCD == "auclast" ~ "AUC0-24h (mg*h/L)",
+      PPTESTCD == "aucinf.obs" ~ "AUC0-Inf (mg*h/L)",
+      PPTESTCD == "cmax" ~ "Cmax (mg/L)",
+      PPTESTCD == "tmax" ~ "Tmax (h)",
+      PPTESTCD == "half.life" ~ "t1/2 (h)",
+      TRUE ~ PPTESTCD
+    ),
+    Summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, Parameter, Summary) |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "NCA parameter" = Parameter,
+    "Median (5th-95th pct)" = Summary
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose PKNCA summary in morbidly obese virtual adults (n = 100/arm)."
+  )
+```
+
+```{r ss-benchmark-table}
+# Steady-state benchmark table at key weights matching Figure 1A and 1B
+bench_wts <- c(60, 70, 100, 140, 180)
+ss_bench <- ss_typ_wide |>
+  dplyr::filter(WT %in% bench_wts) |>
+  dplyr::select(treatment, WT, dose_mg, auclast, cmax, cmin) |>
+  dplyr::arrange(treatment, WT)
+
+cmax_70 <- ss_bench$cmax[ss_bench$treatment == "3 mg/kg daily" & ss_bench$WT == 70]
+cmax_140_cap <- ss_bench$cmax[ss_bench$treatment == "3 mg/kg capped at 300 mg" & ss_bench$WT == 140]
+pct_lower_140_vs_70 <- (1 - cmax_140_cap / cmax_70) * 100
+# Deterministic typical check: paper reports ~13% lower in SIR Monte Carlo
+# (typical value gives 15.1% lower; both confirm comparable Cmax at 140 vs 70 kg).
+stopifnot(pct_lower_140_vs_70 > 10 && pct_lower_140_vs_70 < 20)
+
+ss_bench |>
+  dplyr::mutate(
+    auclast = round(auclast, 1),
+    cmax = round(cmax, 1),
+    cmin = round(cmin, 2)
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Weight (kg)" = WT,
+    "Daily dose (mg)" = dose_mg,
+    "Typical AUC0-24h,ss (mg*h/L)" = auclast,
+    "Typical Cmax,ss (mg/L)" = cmax,
+    "Typical Cmin,ss (mg/L)" = cmin
+  ) |>
+  knitr::kable(
+    caption = "Typical steady-state exposure benchmarks across body weights (daily 1-h IV infusion, Figure 1)."
+  )
+```
+
+For the typical patient, capping daily dosing at 300 mg holds steady-state
+`AUC0-24h` constant at `357.1 mg*h/L` for all weights >= 100 kg and gives a
+steady-state `Cmax` at 140 kg (`41.0 mg/L`) that is
+`r sprintf("%.1f%%", pct_lower_140_vs_70)` lower than in a 70 kg patient
+receiving 3 mg/kg (`48.3 mg/L`), reproducing the headline findings and Figure 1
+trajectories of Wasmann et al. (2020).
+
+# Assumptions and deviations
+
+- **Main-text copy-editing slip on Vc**: The Results paragraph (p. 2214) prints
+  "volume of distribution of the peripheral compartment, 7.3 L * TBW/130
+  (13.8%); and Vp, 12 L (22.1%)". Supplementary Table S2, the preceding
+  sentence of Results, and Supplementary Figure S2B confirm unambiguously that
+  `7.3 * (TBW / 130)` L (13.8% IIV) is the central volume `Vc` and `12` L
+  (22.1% IIV) is the peripheral volume `Vp`. The model follows Table S2 and
+  Figure S2B.
+- **Supplementary Table S1 typographical slips**: Table S1 prints the height
+  unit as `(m)` for values of 152-186 (clearly cm), prints the 1 mg/kg LBW
+  range as `491.85.6` (clearly `49.1-85.6` kg, consistent with the total range
+  `49.1-92.6` kg), and reports total cohort median TBW as 138 kg and median BMI
+  as 45.2 kg/m^2 (whereas the main text reports the means 137 kg and 45.9
+  kg/m^2 as medians). None of these affect the model parameters.
+- **Parameter uncertainty vs between-subject variability in Figure 1**: The
+  original Figure 1 shaded 90% confidence intervals generated from 500 SIR
+  parameter sets in PsN. Because `nlmixr2lib` stores final parameter point
+  estimates and the OMEGA/SIGMA matrices rather than posterior parameter
+  draws, the Figure 1 replication displays the typical-value trajectories
+  together with 5th-95th percentile inter-individual variability ribbons.
+- **Unexplained low-clearance subgroup**: Wasmann et al. (2020) observed 4 of
+  8 subjects in the 2 mg/kg arm with lower CL and Vc and no explanatory
+  covariate. Because the authors did not implement a mixture model, this
+  heterogeneity enters the packaged model via the estimated log-normal IIV
+  (37.7% CV on CL, 115% CV on Q).
+- **Extrapolation to normal body weight**: The clinical dataset spanned
+  104-177 kg, and the authors extrapolated Figure 1 down to 60 kg citing
+  agreement with earlier studies in normal-weight adults (Bekersky 2002;
+  Wurthwein 2012). The same 60-180 kg range is used here to replicate Figure 1.
+- **Linear weight scaling exponent encoding**: `Vc = 7.3 * (WT / 130)` is
+  encoded using `e_wt_vc <- fixed(1)` and `(WT / 130)^e_wt_vc`, which is
+  algebraically identical and preserves fixed-vs-estimated provenance in `ini()`.
+- **Errata check**: A literature check of PubMed (PMID 31588493), EuropePMC
+  (PMC7201409), and Crossref (`doi:10.1093/cid/ciz885`) on 2026-12-25 found no
+  erratum or corrigendum revising any parameter or equation (one commentary
+  letter was published at Clin Infect Dis 2021;72(9):e431 without model
+  revisions).

@@ -1,0 +1,27 @@
+names:
+- RISS_III
+type: binary
+scope: specific
+units: (binary)
+description: 1 = baseline Revised International Staging System (R-ISS) stage III multiple
+  myeloma (ISS stage III with high-risk cytogenetics [del(17p), t(4;14), or t(14;16)]
+  or elevated serum LDH), 0 = otherwise (R-ISS stage I or stage II). Time-fixed per
+  subject. Paired with `RISS_II`; see that entry for the full R-ISS staging definition
+  and family encoding.
+reference_category: 0; family reference level is R-ISS stage I (`RISS_II` = 0 and
+  `RISS_III` = 0).
+source_aliases:
+- alias: DISSFF
+  note: '`DISSFF` -- Lon 2025 Supplementary Figure 3B strata (DISSFF = 1 indicates
+    R-ISS 3, 0 indicates R-ISS 1 or 2); printed in Table 4 as ''Disease stage R-ISS
+    of 3 (versus 1-2)''. Same orientation; no value transformation. A source that
+    pools R-ISS I and II as the reference, as Lon 2025 does, uses `RISS_III` alone.'
+  from: bullet
+example_models:
+- Lon_2025_elranatamab_dor.R
+- Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: 'Mutually exclusive with `RISS_II`; distinct from `ISS_III` (see `RISS_II`
+  notes). Scope: specific to multiple myeloma.'
+gloss: canonical for Revised International Staging System stage III indicator in multiple
+  myeloma
+section: Oncology

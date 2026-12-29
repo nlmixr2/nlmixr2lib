@@ -1,0 +1,30 @@
+names:
+- T_PREVEVENT
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Time at which the subject''s most recent previous event of the modelled
+  repeated-time-to-event process occurred, on the model integration axis; 0 before
+  the first event. Piecewise constant: it steps to the event time at each event and
+  is used inside `model()` as `t - T_PREVEVENT` to restart the hazard clock after
+  each event. Units: the model''s `units$time` (week in the founding model).'
+source_aliases:
+- alias: TP
+  note: '`TP` -- derived in the Albitar 2021 NONMEM control stream (`IF(FLAG.EQ.2)
+    TP = TIME` in $ERROR, `IF(NEWIND.NE.2) TP = 0` in $PK); the common NONMEM RTTE
+    idiom for a clock reset.'
+  from: bullet
+example_models: Albitar_2021_clozapine.R
+notes: 'Reference: an offset of the time-since-previous-event clock. Member of the
+  auto-approved `T_<event>` family. A time OF an event (like `T_CONMED`), not a time
+  SINCE it: the elapsed time keeps changing between records and cannot be a piecewise-constant
+  column, so the model derives it. Put the new value on the event record itself; under
+  rxode2''s default `locf` interpolation the solver then uses it from the event onward,
+  matching NONMEM, where $ERROR updates TP after the event record and $DES uses it
+  over the following interval. Distinct from `T_PREVOBS` (the gap between successive
+  observation records, regardless of events) and from `T_LASTDOSE` / rxode2''s `tad`
+  (keyed to doses). A model whose clock does not reset (time since study start) needs
+  no such column.'
+gloss: canonical for time of the subject's most recent previous event on the model
+  time axis
+section: Occasion / period (IOV)

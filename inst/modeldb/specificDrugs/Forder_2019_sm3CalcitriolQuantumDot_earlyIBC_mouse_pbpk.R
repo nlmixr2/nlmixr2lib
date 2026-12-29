@@ -33,6 +33,7 @@ Forder_2019_sm3CalcitriolQuantumDot_earlyIBC_mouse_pbpk <- function() {
   # Breast (mammary) tissue housing the early-stage tumor; no registered
   # canonical exists for a breast-tissue PBPK compartment.
   paper_specific_compartments <- c("breast")
+  paper_specific_parameters <- c("kelim")
 
   compartmentData <- list(
     plasma = list(

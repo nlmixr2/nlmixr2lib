@@ -1,0 +1,8 @@
+names:
+- albumin_arterial
+role: Unoccupied serum albumin in arterial plasma (nM); arterial counterpart of `albumin_venous`.
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+gloss: canonical free albumin in arterial plasma
+section: Plasma-protein and receptor binding states in whole-body PBPK

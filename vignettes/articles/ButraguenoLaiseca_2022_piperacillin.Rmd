@@ -71,7 +71,7 @@ place in the source it came from. "SM" is the published supplementary material
 | (large filter multiplier) | 1, fixed | Table 2, `theta_FILT_High` = 1 Fixed; footnote "FILT_high, filter surface 1.2 m2 (reference)" |
 | `etalcl_renal` | log(1 + 0.70^2) | Table 2, IPV CLR = 70% CV (40-96); footnote gives CV = sqrt(exp(omega^2) - 1) x 100 |
 | `etalcl_hemodialysis` | log(1 + 0.20^2) | Table 2, IPV CLCKRT = 20% CV (5-26) |
-| `etalcl_nonren` | log(1 + 1.23^2) | Table 2, IPV CLM = 123% CV (59-239) |
+| `etalcl_nonrenal` | log(1 + 1.23^2) | Table 2, IPV CLM = 123% CV (59-239) |
 | `etalvc` | log(1 + 0.29^2) | Table 2, IPV V1 = 29% CV (11-44) |
 | `etalvp` | log(1 + 0.91^2) | Table 2, IPV V2 = 91% CV (28-188) |
 | (no IIV on CLD) | -- | Table 2 records "Ne" (not estimated) for the CLD IPV and shrinkage |
@@ -141,10 +141,10 @@ typ <- solve_one(cov_median)
 
 cl_total  <- unique(round(typ$cl, 10))
 cl_renal  <- unique(round(typ$cl_renal, 10))
-cl_nonren <- unique(round(typ$cl_nonren, 10))
+cl_nonrenal <- unique(round(typ$cl_nonrenal, 10))
 
-c(CL = cl_total, CLR = cl_renal, CLM = cl_nonren,
-  CLR_pct = 100 * cl_renal / cl_total, CLM_pct = 100 * cl_nonren / cl_total)
+c(CL = cl_total, CLR = cl_renal, CLM = cl_nonrenal,
+  CLR_pct = 100 * cl_renal / cl_total, CLM_pct = 100 * cl_nonrenal / cl_total)
 ```
 
 The Results state that for a patient at the median covariates "CL~R~ contributes
@@ -156,10 +156,10 @@ stopifnot(
   # CL = theta_CLR + theta_CLM exactly at the centring covariates.
   abs(cl_total - 1.8) < 1e-8,
   abs(cl_renal - 1.3) < 1e-8,
-  abs(cl_nonren - 0.5) < 1e-8,
+  abs(cl_nonrenal - 0.5) < 1e-8,
   # Published split, to the precision the paper prints it.
   abs(100 * cl_renal / cl_total - 72) < 0.5,
-  abs(100 * cl_nonren / cl_total - 28) < 0.5
+  abs(100 * cl_nonrenal / cl_total - 28) < 0.5
 )
 ```
 
@@ -624,7 +624,7 @@ comparison <- tibble::tibble(
   ),
   published = c(1.8, 72, 28, 0.57, 1.34, 1.01, 0.38, 0.18, 0.77, 8),
   model = c(
-    cl_total, 100 * cl_renal / cl_total, 100 * cl_nonren / cl_total, vss / 8.1,
+    cl_total, 100 * cl_renal / cl_total, 100 * cl_nonrenal / cl_total, vss / 8.1,
     filters$model_CLCKRT[1], filters$model_CLCKRT[2], filters$model_CLCKRT[3],
     E_mean, SC_mean, d_clr
   )

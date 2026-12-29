@@ -1,0 +1,60 @@
+names:
+- AGE
+type: continuous
+scope: general
+units: years
+description: Subject age in years.
+source_aliases:
+- alias: Age
+  note: '`Age` (days) -- used in `Le_2013_vancomycin.R`, whose clearance term `(ln(Age)
+    / 7.8)^0.995` takes age in DAYS (Le 2013 Tables 2-4 footnotes). `model()` recovers
+    days with `AGE * 365.25` before taking the logarithm; the centring value 7.8 is
+    ln(2440 days), about 6.7 years.'
+  from: bullet
+example_models:
+- Archary_2019_lamivudine.R
+- Budha_2023_tislelizumab.R
+- Chakraborty_2012_canakinumab.R
+- Chen_2020_luspatercept.R
+- Conrado_2014_alzheimer.R
+- Diepstraten_2013_propofol.R
+- Gandhi_2021_abatacept.R
+- Goel_2016_Sonidegib.R
+- Hennig_2013_tobra.R
+- Hong_2025_datopotamab.R
+- Ide_2020_elotuzumab.R
+- Koopman_2023_factorix.R
+- Kuchimanchi_2024_dostarlimab.R
+- Kunarajah_2017_doxorubicin.R
+- Kyhl_2016_nalmefene.R
+- Lahu_2010_roflumilast.R
+- Li_2006_meropenem.R
+- Li_2017_cediranib.R
+- Li_2019_abatacept.R
+- Lin_2024_casirivimab.R
+- Martinez_2019_alirocumab.R
+- Melhem_2022_dostarlimab.R
+- Mulyukov_2018_ranibizumab.R
+- NA_NA_tte_gompertz.R
+- NA_NA_tte_lognormal.R
+- Retlich_2015_linagliptin.R
+- Rosario_2015_vedolizumab.R
+- Svensson_2016_bedaquiline.R
+- Thakre_2022_risankizumab.R
+- Wu_2024_inotuzumab.R
+- Yassen_2025_asundexian.R
+- Yu_2022_ofatumumab.R
+- Zhong_2026_abatacept.R
+- Zhou_2021_belimumab.R
+- Zhu_2017_lebrikizumab.R
+- Ekobena_2025_bictegravir.R
+- GarciaHervalejo_2026_teicoplanin.R
+- Hughes_2025_ervogastat_clesacostat_liverfat.R
+- Courlet_2021_rosuvastatin.R
+- Le_2013_vancomycin.R
+- Mould_2026_infliximab_crpnorm.R
+- Mould_2026_infliximab_ada.R
+- Wijk_2026_rifampicin.R
+notes: Zhu 2017 normalizes as `AGE/40`. Ekobena 2025 uses a form worth
+gloss: canonical for subject age
+section: Demographics

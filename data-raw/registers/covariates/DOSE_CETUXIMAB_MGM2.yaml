@@ -1,0 +1,20 @@
+names:
+- DOSE_CETUXIMAB_MGM2
+type: continuous
+scope: specific
+units: mg/m^2
+description: The cetuximab dose per administration in mg/m^2 (every-2-week schedule
+  in the founding use); 0 for a subject or arm not receiving cetuximab. Time-fixed
+  per subject.
+source_aliases:
+- alias: DoseC
+  note: '`DoseC` -- Seurat 2020 notation (printed `DoseE` in Equation 1).'
+  from: bullet
+example_models: Seurat_2020_cetuximab_drugM_tgi.R
+notes: 'Reference: converted to a 2-week AUC, `AUC_C = DOSE_CETUXIMAB_MGM2 * BSA /
+  (CL_C * (BSA/1.85)^0.75)` (Seurat 2020 Equation 1), which drives a linear tumor
+  kill rate. Simulated doses 500, 400 and 200 mg/m^2 every 2 weeks. Well-formed member
+  of the auto-approved `DOSE_<DRUG>_<UNITS>` family. An exposure input used in place
+  of dose events; it is not an `amt`.'
+gloss: canonical for cetuximab dose per administration per body-surface area
+section: Inflammation markers

@@ -1,0 +1,39 @@
+names:
+- CP_HCTZ_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of hydrochlorothiazide (HCTZ, a thiazide
+  diuretic) supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in cardiovascular-systems (CVS) hemodynamic models
+  that take diuretic exposure as an external input to an Emax inhibition of a cardiac-output
+  or stroke-volume production rate.
+source_aliases:
+- alias: C
+  note: '`C` (Snelder 2013 Equation 6 and Snelder 2014 Equations 6 and 7; values in
+    ng/mL).'
+  from: bullet
+example_models:
+- Snelder_2013_cardiovascular_rat.R
+- Snelder_2014_cardiovascular_rat.R
+notes: 'Reference: enters as the Hill term of an Emax inhibition expression `EFF =
+  -emax * CP_HCTZ_NGML / (ec50 + CP_HCTZ_NGML)` inside the CO production term in Snelder
+  2013 (Equations 4 and 6) and inside the SV production term in Snelder 2014 (Equations
+  6 and 7), which is the same site of action expressed at the finer resolution the
+  2014 model provides. Set to 0 outside the exposure window. Reference values observed:
+  IC50 = 12 300 ng/mL (Snelder 2013 Table 6) and EC50 = 28 900 ng/mL (Snelder 2014
+  Table 5). Specific scope; hydrochlorothiazide-specific. The abbreviated stem `HCTZ`
+  is the source papers'' own abbreviation and is the universally recognised short
+  form. Follows the established `CP_<drug>_<units>` precedent. Both Snelder papers
+  built the HCTZ profile from a one-compartment model taking Ke, Ka and Vd from Asdaq
+  & Inamdar 2009 (Wistar-Kyoto rats) with the bioavailability term back-calculated
+  from the reported AUC; neither publishes PK parameter values and no hydrochlorothiazide
+  PK model exists in the nlmixr2lib registry, so downstream users must supply this
+  column externally. Snelder 2013 reported that the 1 mg/kg HCTZ response was under-predicted
+  and attributed it to the Emax = 1 constraint (the 0.1-3 mg/kg range had not spanned
+  no-effect to maximal effect) rather than to the system model; Snelder 2014 addressed
+  this directly by adding a second occasion at 10 and 30 mg/kg, which is why the two
+  EC50 estimates differ by rather more than the other shared compounds.'
+gloss: canonical for instantaneous hydrochlorothiazide plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

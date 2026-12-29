@@ -82,8 +82,8 @@ below for review:
 | `etalcl` (IIV CL/F, variance)                  | 0.0654              | Table 2 IIV(CL/F)   = 26%  CV; log(1 + 0.26^2) |
 | `etaiov_cl_1` (`_2` fixed)                     | log(1 + 0.20^2) = 0.0392 | Table 2 (p. 851) BOV(CL/F) = 20% CV (RSE 89.6%) |
 | `etaiov_vc_1` (`_2` fixed)                     | log(1 + 0.93^2) = 0.6232 | Table 2 (p. 851) BOV(Vd/F) = 93% CV (RSE 280%) |
-| `propSdAdult` (adult proportional residual SD) | 0.29                | Table 2: adult proportional residual variability = 29% (RSE 5.9%) |
-| `propSdPaed` (paediatric proportional residual SD) | 0.18            | Table 2: paediatric proportional residual variability = 18% (RSE 19.9%) |
+| `propSd_adult` (adult proportional residual SD) | 0.29                | Table 2: adult proportional residual variability = 29% (RSE 5.9%) |
+| `propSd_paed` (paediatric proportional residual SD) | 0.18            | Table 2: paediatric proportional residual variability = 18% (RSE 19.9%) |
 | Dual transit + single central compartment      | n/a                 | Figure 2 schematic; Methods page 848 ('Best fit was obtained using dual absorption compartments with a single disposition compartment, and transit absorption') |
 | Savic 2007 analytical transit input rate       | n/a                 | Methods page 847 ('transit compartment model [14]'); implemented via rxode2's `transit(n, mtt, bio)` with `lgamma(n + 1)` |
 | Allometric scaling CL ~ (W/70)^0.75, V ~ (W/70)^1, reference 70 kg | n/a | Methods page 848: 'Allometric weight scaling was added to all clearance and volume fixed effects a priori and standardized to a body weight of 70 kg' |
@@ -263,8 +263,9 @@ set.seed(20080309)
 rxode2::rxSetSeed(20080309)
 
 n_bov <- 300L
-# The two admissions are 100 h apart: a dose record later than about 600 h after
-# time zero can return NA concentrations from the transit chain (see Assumptions).
+# The two admissions are 100 h apart: with rxode2 5.1.8 and earlier, a dose record
+# later than about 600 h after time zero can return NA concentrations from the
+# transit chain (see Assumptions).
 occasion_start <- c(0, 100)  # h; two admissions
 bov_events <- do.call(rbind, lapply(1:2, function(k) {
   base <- data.frame(id = seq_len(n_bov), WT = 20, CHILD = 1L, OCC = k)
@@ -418,7 +419,8 @@ cmp |>
   absorption; it is required because rxode2's `transit()` is
   compartment-aware (it reads `podo()` / `tad()` for the dose-target
   compartment).
-* **A dose record late in the event table can return NA concentrations.** The
+* **With rxode2 5.1.8 and earlier, a dose record late in the event table can
+  return NA concentrations.** The
   transit-chain input of this model failed to solve for part of the simulated
   children when a dose was given later than about 600 h after time zero and the
   first observation followed it by 1 h: 5 of 400 children for a dose at 600 h, 36
@@ -427,8 +429,10 @@ cmp |>
   solver (liblsoda, lsoda and dop853 at default tolerances, liblsoda and dop853
   at 1e-10 and lsoda at 1e-12 all failed), or on the observation time (a dose at 0 h observed at 1000 h solved
   for every child, and so did a dose at 1000 h also observed 12 h later); the
-  simulations above, with the dose at time 0, never reach it. Start the clock
-  at the first dose, as in the cohort above.
+  simulations above, with the dose at time 0, never reach it. With those
+  versions, start the clock at the first dose, as in the cohort above. Later
+  rxode2 (the development version of December 2026) solves a dose at 600 h to
+  5000 h for every one of 400 simulated children.
 * **Between-occasion variability uses the occasion-indicator expansion, with
   two occasions.** Standing 2008 Table 2 (p. 851) reports BOV on CL/F of 20%
   CV (RSE 89.6%) and on Vd/F of 93% CV (RSE 280%); both are poorly estimated.
@@ -479,6 +483,6 @@ cmp |>
   cohorts because the two HPLC/MS assays used different internal
   standards (ketoprofen / naproxen) and different matrices (serum /
   plasma). The `CHILD` covariate column (binary, 1 = paediatric,
-  0 = adult) selects `propSdPaed` (18 %) or `propSdAdult` (29 %) in
+  0 = adult) selects `propSd_paed` (18 %) or `propSd_adult` (29 %) in
   the residual-error expression; users simulating mixed cohorts must
   carry `CHILD` on every observation record.

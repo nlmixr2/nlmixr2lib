@@ -1,0 +1,11 @@
+names:
+- ada_pos
+- ada_neg
+type_qualifier: ADA status
+role: Subgroup of a parameter estimated separately in ADA-positive (`ADA_POS` = 1)
+  and ADA-negative (`ADA_POS` = 0) subjects or records.
+example_models:
+- Kim_2025_infliximab_ternant.R
+- Okamoto_2021_vedolizumab.R
+gloss: anti-drug-antibody stratum levels
+section: Stratum-suffixed parameters

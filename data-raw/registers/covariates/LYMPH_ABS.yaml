@@ -1,0 +1,47 @@
+names:
+- LYMPH_ABS
+type: continuous
+scope: general
+units: cells/uL
+description: 'Total absolute peripheral-blood lymphocyte count (all lymphocyte subsets
+  pooled: T, B, and NK cells). Baseline or time-varying; document the time resolution
+  per model via `covariateData[[LYMPH_ABS]]$notes`. Used as a continuous covariate
+  on clearance and other PK parameters when the source paper carries the count as
+  an exogenous exposure covariate rather than as a modelled PD state. Common in allo-HSCT
+  / GvHD-prophylaxis popPK studies where circulating-lymphocyte burden is a mechanistic
+  driver for lymphocyte-targeting biologics (integrin blockers, T-cell / B-cell-depleting
+  mAbs). Units: equivalent to 10^9 cells/L = K/uL x 1000; document the per-paper reporting
+  unit in `covariateData[[LYMPH_ABS]]$units`. Reporting conventions vary: some papers
+  report as `K/uL` (i.e., 10^3 cells/uL, numerically identical to 10^9 cells/L) and
+  some as `cells/uL` -- both encode the same numerical value once the K/uL suffix
+  is expanded. Prefer `cells/uL` as the canonical unit for consistency with `CD4_ABS`,
+  `CD19_ABS`, and `NEUT`.'
+source_aliases:
+- alias: LYMPH
+  note: '`LYMPH` -- Waterhouse 2024 NM-TRAN column, time-varying absolute lymphocyte
+    count in K/uL.'
+  from: bullet
+- alias: ALC
+  note: '`ALC` -- clinical laboratory abbreviation for "absolute lymphocyte count";
+    common in hematology / transplant papers. Same semantics; no value transformation.'
+  from: bullet
+example_models:
+- Waterhouse_2024_vedolizumab.R
+- Lee_2013_fingolimod_arr.R
+- Sun_2005_efalizumab.R
+notes: 'Reference: typically enters as a power term `(LYMPH_ABS / ref)^exponent` against
+  a paper-specific reference. Reference values observed: 100 cells/uL (Waterhouse
+  2024, `0.1 K/uL`, exponent -0.0180 on CL; the paper further replaces any zero lymphocyte
+  counts with `0.01 K/uL` = 10 cells/uL to avoid a log-of-zero in the power form).
+  Distinct from `CD4_ABS` (a subset -- CD4+ T-lymphocytes only), `CD19_ABS` (a subset
+  -- CD19+ B-lymphocytes only), and `NLR` (a ratio, neutrophil-to-lymphocyte). `LYMPH_ABS`
+  is the total pooled lymphocyte count and is the correct canonical for papers that
+  measure "absolute lymphocyte count" without further flow-cytometry subsetting. Distinct
+  from `WBC` (total white blood cell count, of which lymphocytes are one differential
+  fraction). Zero-value handling: allo-HSCT / lymphocyte-depleting-therapy cohorts
+  routinely have observed lymphocyte counts of exactly 0 K/uL at some time points;
+  source papers commonly substitute a small floor (e.g., Waterhouse 2024 uses 0.01
+  K/uL) before evaluating a power-form covariate effect, per Waterhouse 2024 Supplement
+  Equation S2. Document any per-paper zero-floor convention in `covariateData[[LYMPH_ABS]]$notes`.'
+gloss: canonical for absolute peripheral-blood lymphocyte count (total)
+section: Hematology

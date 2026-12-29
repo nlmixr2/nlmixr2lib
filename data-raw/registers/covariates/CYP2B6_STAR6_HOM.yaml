@@ -1,0 +1,17 @@
+names:
+- CYP2B6_STAR6_HOM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is homozygous for the CYP2B6*6 reduced-function haplotype
+  (*6/*6; 516G>T and 785A>G); 0 = *1/*1 or *1/*6. Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (CYP2B6 *1/*1 or *1/*6).
+example_models:
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: Recessive coding, following `CYP2D6_STAR10_HOM` and `UGT2B15_STAR2_HOM`. Distinct
+  from the CYP2B6 phenotype indicators (`CYP2B6_IM`, `CYP2B6_SM`, `CYP2B6_USM`, `CYP2B6_PM`),
+  which combine several loci.
+gloss: canonical for CYP2B6*6/*6 homozygote indicator
+section: Concomitant / prior medication

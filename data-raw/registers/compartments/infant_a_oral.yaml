@@ -1,0 +1,30 @@
+names:
+- infant_a_oral
+- infant_a_metabolized
+role: '`infant_a_oral` is the cumulative amount of drug ingested by the breastfed
+  infant via milk, integrating the milk-to-infant transfer rate (`d/dt(infant_a_oral)
+  <- kmilkinf * milk * <feeding gate>`). `infant_a_metabolized` is the cumulative
+  amount the infant has eliminated, integrating its metabolic rate. Dyad-partner forms
+  of the `a_oral` and `a_metabolized` process accumulators: both only ever increase
+  and are never drained, unlike `infant_depot`, which holds milk-derived drug still
+  awaiting absorption.'
+source_aliases:
+- alias: Milk_intake
+  note: '`Milk_intake` and `Metab_c` -- the accumulator states of the Garessus 2019
+    supplementary deSolve script.'
+  from: header
+- alias: Metab_c
+  note: '`Milk_intake` and `Metab_c` -- the accumulator states of the Garessus 2019
+    supplementary deSolve script.'
+  from: header
+example_models: Garessus_2019_isoniazid_pbpk.R
+notes: This is the mechanistically consistent external infant dose, i.e. the amount
+  the coupled ODE system actually moved from milk into the infant. It is deliberately
+  distinct from the "relative infant dose" bookkeeping figure that lactation papers
+  usually headline, which is a sum of the milk AMOUNT standing in the compartment
+  at each feed time and so presumes every feed empties the compartment completely.
+  When a paper reports the bookkeeping figure, reproduce it in the vignette from the
+  solved milk trajectory and state the difference; do not redefine this state to match
+  it.
+gloss: canonical breastfed-infant process accumulators
+section: Lactation / mother-to-infant dyad namespace

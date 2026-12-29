@@ -1,0 +1,10 @@
+names:
+- f_lymph
+type: paper-named-param
+role: Lymph flow as a fraction of tissue plasma flow.
+example_models:
+- Khot_2019_tcell_mouse.R
+- Lindauer_2017_pembrolizumab.R
+- Michelet_2025_BI754111_mpbpk.R
+gloss: canonical lymph flow as a fraction of tissue plasma flow
+section: Paper-named mechanistic parameters

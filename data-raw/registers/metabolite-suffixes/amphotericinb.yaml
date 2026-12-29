@@ -1,0 +1,35 @@
+names:
+- amphotericinb
+role: Amphotericin B drug-name suffix for combination K-PD compartments and rate constants
+  (`depot_kpd_amphotericinb`, `lkel_amphotericinb`, `kel_amphotericinb`) and for the
+  paired drug-specific linear kill slope (`lslope_amphotericinb`, `slope_amphotericinb`).
+source_aliases:
+- alias: Amb
+  note: '`Amb` (Verrest 2024 Table 2 `lambda_Amb`), `AmB`, `LAmB`, `AmBisome` (the
+    liposomal formulation trade name used throughout the visceral-leishmaniasis literature).'
+  from: header
+- alias: lambda_Amb
+  note: '`Amb` (Verrest 2024 Table 2 `lambda_Amb`), `AmB`, `LAmB`, `AmBisome` (the
+    liposomal formulation trade name used throughout the visceral-leishmaniasis literature).'
+  from: header
+- alias: AmB
+  note: '`Amb` (Verrest 2024 Table 2 `lambda_Amb`), `AmB`, `LAmB`, `AmBisome` (the
+    liposomal formulation trade name used throughout the visceral-leishmaniasis literature).'
+  from: header
+- alias: LAmB
+  note: '`Amb` (Verrest 2024 Table 2 `lambda_Amb`), `AmB`, `LAmB`, `AmBisome` (the
+    liposomal formulation trade name used throughout the visceral-leishmaniasis literature).'
+  from: header
+- alias: AmBisome
+  note: '`Amb` (Verrest 2024 Table 2 `lambda_Amb`), `AmB`, `LAmB`, `AmBisome` (the
+    liposomal formulation trade name used throughout the visceral-leishmaniasis literature).'
+  from: header
+example_models: Verrest_2024_leishmania.R
+notes: 'Full INN name (lowercase, with the `B` folded into the token) per the `sunitinib`
+  / `irinotecan` precedent. The abbreviated `amb` form is deliberately NOT used: it
+  collides with ambrisentan and ambroxol. The suffix names the drug substance, not
+  the formulation -- a future model of conventional amphotericin B deoxycholate reuses
+  this token and distinguishes the formulation through the model file and a `FORM_<drug>_<formulation>`
+  covariate if needed.'
+gloss: canonical amphotericin B K-PD drug-name suffix
+section: K-PD virtual drug compartments

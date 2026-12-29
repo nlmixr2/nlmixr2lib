@@ -39,6 +39,7 @@ Dabour_2026_doxorubicin <- function() {
     "transit4_gdf15",
     "gdf15"
   )
+  paper_specific_parameters <- c("lcle_doxol")
 
   covariateData <- list(
     DOSE_DOXORUBICIN_CUM_MGM2 = list(

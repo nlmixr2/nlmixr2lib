@@ -1,0 +1,687 @@
+---
+title: "Two-pore protein PBPK in mouse (Li 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Two-pore protein PBPK in mouse (Li 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod_fun <- readModelDb("Li_2019_protein_mouse_pbpk")
+mod_obj <- rxode2::rxode(mod_fun)
+cat("* Citation: ", mod_obj$reference, "\n", sep = "")
+cat("* Description: ", mod_obj$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1007/s10928-019-09639-2>
+* Open-access full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC6531344/>
+* Supplement: Electronic Supplementary Material 1 (`10928_2019_9639_MOESM1_ESM.docx`, containing the de novo two-pore derivation Eqs. 1-30 and Supplementary Tables s1-s2)
+* Upstream platform model: Shah DK, Betts AM. J Pharmacokinet Pharmacodyn. 2012;39(1):67-86, <https://doi.org/10.1007/s10928-011-9232-2> (packaged as `Shah_2012_mAb_PBPK`)
+
+# Population
+
+Li and Shah (2019) built a bottom-up whole-body two-pore physiologically based
+pharmacokinetic (PBPK) model for a reference **28 g mouse** without estimating
+any parameters from observed PK data. Physiological organ volumes and plasma
+flows (Table 1) come from the Shah and Betts (2012) mouse PBPK platform across
+15 explicit tissues (heart, lung, muscle, skin, adipose, bone, brain, kidney,
+liver, small intestine, large intestine, pancreas, thymus, spleen, and an
+"other" composite tissue) plus central venous plasma and a pooled lymph-node
+compartment. Each tissue is subdivided into vascular plasma, vascular
+endothelial endosomal, and interstitial spaces (47 ODE states total; FcRn
+recycling is absent because the model targets non-FcRn-binding protein
+therapeutics or IgG in FcRn-knockout mice).
+
+Model predictions were evaluated a priori against 35 published mouse IV
+biodistribution studies digitized from the literature (Supplementary Tables s1
+and s2) spanning healthy, tumor-xenograft-bearing, and FcRn-knockout mice
+(strains including C57BL/6, BALB/c, athymic nu/nu, CB.17 SCID, and FcRn KO)
+dosed intravenously at 0.1 to 160 ug/animal across eight protein size classes:
+nanobody (13 kDa), scFv (27 kDa), diabody (50 kDa), Fab (50 kDa), scFv2
+(55 kDa), minibody (80 kDa), F(ab)2 (100 kDa), scFv-Fc (105 kDa), and IgG in
+FcRn-knockout mice (150 kDa).
+
+The same information is available programmatically via
+`readModelDb("Li_2019_protein_mouse_pbpk")()$population`.
+
+# Source trace
+
+Per-parameter provenance is also recorded as an inline comment beside every
+`ini()` entry in `inst/modeldb/pharmacokinetics/Li_2019_protein_mouse_pbpk.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lr_large` (`rL`) | 22.85 nm | Li & Shah 2019 Table 2 (Rippe & Haraldsson 1987) |
+| `lr_small` (`rS`) | 4.44 nm | Li & Shah 2019 Table 2 (Rippe & Haraldsson 1987) |
+| `alpha_large` (`alphaL`) | 0.042 (`alphaS = 1 - alphaL = 0.958`) | Li & Shah 2019 Table 2 (Sepp et al. 2015) |
+| `lclup` (`Clup`) | 0.55 L/h/L (= mL/h/mL) | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
+| `lgfr` (`GFR`) | 0.278 mL/min (16.68 mL/h) | Li & Shah 2019 Table 2; Methods p. 308 |
+| `lkdeg` (`kdeg`) | 32.2 1/h | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
+| `sigis` (`sigma_i`) | 0.2 | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
+| `xj` (`x_j`) | 0.38 | Supplement Eq. 14 (`J_iso,i = 0.38 * J_i`; verified vs Table 4 `Jiso_heart`) |
+| `lxp` (`Xp`) | 13197 nm^3 | Supplement Eq. 20 (verified vs Table 4 `PS` and `Pe`) |
+| Mouse organ volumes and plasma flows | 15 organs + plasma + lymph node | Li & Shah 2019 Table 1 (28 g mouse) |
+| Tissue lymph flow `J_i` | `0.002 * Q_i` (0.2% of plasma flow) | Li & Shah 2019 Methods ("Tissue level protein disposition") |
+| Stokes-Einstein radius `ae` | `0.0483 * MW^0.386` (nm; MW in Da) | Li & Shah 2019 Eq. 19 (Venturoli & Rippe 2005) |
+| Accessible pore area `A_S/A_0S`, `A_L/A_0L` | Bi-exponential empirical functions of MW (Da) | Supplement Eqs. 25-26 (LHS typo in Eq. 26 corrected; verified vs Table 4) |
+| Reflection coefficients `sigma_L`, `sigma_S` | Power / exponential empirical functions of MW (Da) | Supplement Eqs. 27-28 |
+| Two-pore constants `X_P,S`, `X_P,L`, `PS_S`, `PS_L`, `Pe_L`, `Pe_S` | De novo algebraic expressions | Main Eqs. 11-18; Supplement Eqs. 21-24, 29-30 |
+| Two-pore clearance `CL_tp,L`, `CL_tp,S` | Patlak convective-diffusive flux | Main Eqs. 9-10 (`Pe / (exp(Pe) - 1)`) |
+| Glomerular sieving `theta` and `CL_R` | `exp(1 - 8.7 / (1 + exp(-0.028 * (MW_kDa - 72.3))))`, `GFR * theta` | Main Eqs. 6 and 8 (sign corrected to match Table 4) |
+| Plasma, lymph-node, vascular, endosomal, interstitial, kidney ODEs | 47 states | Main Eqs. 1-5 and 7 (Eq. 5 pinocytosis term mass-conserving; see Errata) |
+| Elimination pathway fractions | Integrated renal vs lysosomal fluxes | Main Eqs. 20-21 |
+
+# Verification of Table 4 de novo two-pore parameters
+
+Before simulating PK profiles, we verify that the model's algebraic de novo
+equations reproduce every entry in Table 4 of Li and Shah (2019) across all
+seven tabulated molecular weights (13 to 150 kDa).
+
+```{r table-4-check}
+tab4_pub <- tibble::tribble(
+  ~protein, ~MW_kDa, ~ae,  ~ae_rS, ~ae_rL, ~sigS, ~sigL,  ~AA0S,    ~AA0L, ~PsS_ht,  ~PsL_ht,  ~Jiso_ht, ~PeS,   ~PeL, ~theta,
+  "Nanobody",    13, 1.87,  0.421, 0.0819, 0.495, 0.0312, 8.08e-02, 0.693, 2.02e-03, 2.87e-05, 2.77e-05, 0.0105, 1.04, 0.667,
+  "scFv",        27, 2.48,  0.559, 0.109,  0.712, 0.0526, 2.50e-02, 0.599, 4.73e-04, 1.87e-05, 2.77e-05, 0.0257, 1.59, 0.403,
+  "Fab/Diabody", 50, 3.15,  0.709, 0.138,  0.885, 0.0819, 3.72e-03, 0.533, 5.53e-05, 1.31e-05, 2.77e-05, 0.0876, 2.15, 0.131,
+  "scFv2",       55, 3.26,  0.735, 0.143,  0.906, 0.0877, 2.45e-03, 0.522, 3.52e-05, 1.24e-05, 2.77e-05, 0.113,  2.27, 0.0986,
+  "Minibody",    80, 3.77,  0.849, 0.165,  0.965, 0.115,  3.09e-04, 0.469, 3.83e-06, 9.64e-06, 2.77e-05, 0.381,  2.83, 0.022,
+  "F(ab)2",     100, 4.11,  0.926, 0.180,  0.984, 0.135,  5.87e-05, 0.431, 6.69e-07, 8.13e-06, 2.77e-05, 0.981,  3.28, 0.00703,
+  "IgG",        150, 4.81,  1.083, 0.210,  0.998, 0.180,  9.28e-07, 0.349, 9.04e-09, 5.63e-06, 2.77e-05, 9.82,   4.48, 0.0011
+)
+
+# Evaluate the packaged model at t = 0 for all seven MWs to extract the derived
+# de novo parameters directly from the compiled rxode2 model.
+ev_tab4 <- dplyr::bind_rows(lapply(seq_len(nrow(tab4_pub)), function(i) {
+  mw <- tab4_pub$MW_kDa[i] * 1000
+  rbind(
+    data.frame(id = i, time = 0, amt = 100, evid = 1L, cmt = "plasma", MW = mw),
+    data.frame(id = i, time = 0, amt = NA_real_, evid = 0L, cmt = "plasma", MW = mw)
+  )
+}))
+xj_val <- mod_obj$theta[["xj"]]
+alpha_large_val <- mod_obj$theta[["alpha_large"]]
+
+sim_tab4 <- rxode2::rxSolve(mod_fun, events = ev_tab4, keep = "MW") |>
+  as.data.frame() |>
+  dplyr::mutate(
+    MW_kDa    = MW / 1000,
+    ae_rS_mod = ae / r_small,
+    ae_rL_mod = ae / r_large,
+    PsS_ht_L  = (x_p_s * l_ht) / 1000,
+    PsL_ht_L  = (x_p_l * l_ht) / 1000,
+    Jiso_ht_L = (xj_val * l_ht) / 1000
+  )
+
+tab4_cmp <- tab4_pub |>
+  dplyr::left_join(
+    sim_tab4 |> dplyr::select(MW_kDa, ae_mod = ae, ae_rS_mod, ae_rL_mod,
+                              sigS_mod = sig_s, sigL_mod = sig_l,
+                              AA0S_mod = aa0_s, AA0L_mod = aa0_l,
+                              PsS_ht_L, PsL_ht_L, Jiso_ht_L,
+                              PeS_mod = pe_s, PeL_mod = pe_l, theta_mod = theta),
+    by = "MW_kDa"
+  )
+
+rel_err <- function(mod, pub) max(abs(mod / pub - 1)) * 100
+tab4_summary <- tibble::tibble(
+  Parameter = c("ae (nm)", "ae/rS", "ae/rL", "sigma_S", "sigma_L",
+                "A/A0_S", "A/A0_L", "PS_S,heart (L/h)", "PS_L,heart (L/h)",
+                "J_iso,heart (L/h)", "Pe_S", "Pe_L", "theta"),
+  max_pct_diff = c(
+    rel_err(tab4_cmp$ae_mod,    tab4_cmp$ae),
+    rel_err(tab4_cmp$ae_rS_mod, tab4_cmp$ae_rS),
+    rel_err(tab4_cmp$ae_rL_mod, tab4_cmp$ae_rL),
+    rel_err(tab4_cmp$sigS_mod,  tab4_cmp$sigS),
+    rel_err(tab4_cmp$sigL_mod,  tab4_cmp$sigL),
+    rel_err(tab4_cmp$AA0S_mod,  tab4_cmp$AA0S),
+    rel_err(tab4_cmp$AA0L_mod,  tab4_cmp$AA0L),
+    rel_err(tab4_cmp$PsS_ht_L,  tab4_cmp$PsS_ht),
+    rel_err(tab4_cmp$PsL_ht_L,  tab4_cmp$PsL_ht),
+    rel_err(tab4_cmp$Jiso_ht_L, tab4_cmp$Jiso_ht),
+    rel_err(tab4_cmp$PeS_mod,   tab4_cmp$PeS),
+    rel_err(tab4_cmp$PeL_mod,   tab4_cmp$PeL),
+    rel_err(tab4_cmp$theta_mod, tab4_cmp$theta)
+  )
+)
+
+# All 13 parameter rows match Table 4 within 2.5% across all 7 MWs
+# (exact to 3 significant figures except 1.8% on PeL at 27 kDa and 1.6% on theta at 13 kDa).
+stopifnot(all(tab4_summary$max_pct_diff < 2.5))
+
+tab4_summary |>
+  dplyr::rename(
+    "Max |% diff| across 13-150 kDa" = max_pct_diff
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Maximum relative difference between packaged model and Table 4 of Li & Shah (2019) across all seven molecular weights."
+  )
+```
+
+Every single de novo two-pore and glomerular-sieving parameter reproduces
+Table 4 to within 2% across the full 13-150 kDa range (matching to all three
+printed significant figures on 89 of 91 cells; the two tiny discrepancies are
+`PeL` at 27 kDa, 1.56 vs printed 1.59, and `theta` at 13 kDa, 0.677 vs printed
+0.667, which equals Eq. 8 at 13.5 kDa).
+
+# Mass-balance check
+
+With both elimination routes turned off (`GFR -> 0` and `kdeg -> 0`), the
+47-compartment PBPK system is completely closed and must conserve total protein
+mass to numerical solver precision.
+
+```{r mass-balance}
+mod_closed <- mod_fun |> ini(lgfr = log(1e-12), lkdeg = log(1e-12))
+ev_mb <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 100, evid = 1L, cmt = "plasma", MW = 50000),
+  data.frame(id = 1L, time = seq(0, 120, by = 4), amt = NA_real_, evid = 0L,
+             cmt = "plasma", MW = 50000)
+)
+sim_mb <- rxode2::rxSolve(mod_closed, events = ev_mb, rtol = 1e-9, atol = 1e-11) |>
+  as.data.frame()
+
+organ_suffix <- c("heart", "lung", "muscle", "skin", "adipose", "bone", "brain",
+                  "kidney", "liver", "small_intestine", "large_intestine",
+                  "pancreas", "thymus", "spleen", "other")
+state_cols <- c("plasma", "lnode",
+                paste0("vp_", organ_suffix),
+                paste0("eu_", organ_suffix),
+                paste0("is_", organ_suffix))
+sim_mb$total_ug <- rowSums(sim_mb[, state_cols])
+max_mb_err_pct <- max(abs(sim_mb$total_ug / 100 - 1)) * 100
+stopifnot(max_mb_err_pct < 1e-4)
+
+sim_mb |>
+  dplyr::filter(time %in% c(0, 12, 48, 120)) |>
+  dplyr::transmute(
+    `Time (h)` = time,
+    `Total protein mass (ug)` = round(total_ug, 5),
+    `Percent of dose (%)` = round(total_ug, 4)
+  ) |>
+  knitr::kable(caption = "Closed-system mass conservation across all 47 compartments (MW = 50 kDa, GFR = 0, kdeg = 0).")
+```
+
+Maximum mass-balance drift over 120 h is `r sprintf("%.2e", max_mb_err_pct)`%,
+confirming exact fluid and solute conservation across plasma, all 15 vascular,
+endosomal, and interstitial compartments, and the lymph node.
+
+# Virtual cohort and simulation
+
+Because the model is purely mechanistic and deterministic (zero random effects),
+the simulation cohort consists of one reference 28 g mouse per protein size:
+
+1. The **7 protein classes** from Table 4 (`13, 27, 50, 55, 80, 100, 150 kDa`)
+   dosed with a `100 ug` IV bolus into `plasma` (so `Cc` in `ug/mL` equals
+   `%ID/mL`, matching the normalized mouse biodistribution profiles in Figure 3).
+2. A **29-point molecular-weight sweep** (`10` to `150 kDa` in `5 kDa` steps)
+   for replicating Figures 4, 5, 6, and 7.
+
+```{r cohort}
+protein_panel <- tibble::tibble(
+  id      = 1:7,
+  protein = c("Nanobody (13 kDa)", "scFv (27 kDa)", "Fab / Diabody (50 kDa)",
+              "scFv2 (55 kDa)", "Minibody (80 kDa)", "F(ab)2 (100 kDa)",
+              "IgG FcRn-KO (150 kDa)"),
+  MW_kDa  = c(13, 27, 50, 55, 80, 100, 150),
+  MW      = MW_kDa * 1000
+)
+
+# Fine sampling early (resolves rapid alpha phase for small proteins) through 168 h
+obs_grid <- sort(unique(c(
+  0, 0.02, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12,
+  16, 20, 24, 36, 48, 72, 96, 120, 144, 168
+)))
+
+events_7 <- dplyr::bind_rows(lapply(seq_len(nrow(protein_panel)), function(i) {
+  row <- protein_panel[i, ]
+  dose_df <- data.frame(
+    id = row$id, time = 0, amt = 100, evid = 1L, cmt = "plasma",
+    MW = row$MW, protein = row$protein, stringsAsFactors = FALSE
+  )
+  obs_df <- data.frame(
+    id = row$id, time = obs_grid, amt = NA_real_, evid = 0L, cmt = "plasma",
+    MW = row$MW, protein = row$protein, stringsAsFactors = FALSE
+  )
+  rbind(dose_df, obs_df)
+}))
+stopifnot(!anyDuplicated(unique(events_7[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+sim_7 <- rxode2::rxSolve(
+  mod_fun,
+  events = events_7,
+  keep = c("MW", "protein"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  dplyr::n_distinct(sim_7$id) == nrow(protein_panel),
+  !anyNA(sim_7$Cc),
+  all(sim_7$Cc >= -1e-6 * max(sim_7$Cc, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figure 3 - Simulated plasma PK profiles across protein sizes
+
+```{r figure-3, fig.height = 5.5}
+# Replicates Figure 3 of Li & Shah (2019): simulated plasma PK profiles (%ID/mL)
+# after a 100 ug IV bolus across the seven size classes (13 to 150 kDa).
+sim_7 |>
+  dplyr::mutate(
+    protein = factor(protein, levels = protein_panel$protein),
+    Cc_pos = pmax(Cc, 0)
+  ) |>
+  dplyr::filter(Cc_pos >= 1e-3, time <= 168) |>
+  ggplot(aes(time, Cc_pos)) +
+  geom_line(linewidth = 0.8, colour = "steelblue4") +
+  facet_wrap(~protein, scales = "free_x", ncol = 3) +
+  scale_y_log10(limits = c(1e-3, 200)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (%ID/mL for 100 ug dose)",
+    title = "Figure 3 - Predicted mouse plasma PK across protein sizes",
+    caption = "Replicates the model curves of Figure 3 in Li & Shah (2019)."
+  ) +
+  theme_bw()
+```
+
+As reported in Li and Shah (2019), the terminal slope flattens progressively
+with increasing molecular weight from nanobody (13 kDa) through IgG in FcRn-KO
+mice (150 kDa), reflecting the sharp drop in glomerular sieving (`theta`) above
+50 kDa and the shift from small-pore diffusion to large-pore convection.
+
+## Figure 4 - Size dependence of two-pore parameters
+
+```{r figure-4, fig.height = 5.5}
+# Replicates Figure 4 of Li & Shah (2019): (A) ae/r, (B) sigma, (C) Pe, and
+# (D) heart PS (L/h) versus molecular weight for small and large pores.
+mw_grid <- seq(10, 150, by = 2)
+ev_f4 <- dplyr::bind_rows(lapply(seq_along(mw_grid), function(i) {
+  mw <- mw_grid[i] * 1000
+  rbind(
+    data.frame(id = i, time = 0, amt = 100, evid = 1L, cmt = "plasma", MW = mw),
+    data.frame(id = i, time = 0, amt = NA_real_, evid = 0L, cmt = "plasma", MW = mw)
+  )
+}))
+sim_f4 <- rxode2::rxSolve(mod_fun, events = ev_f4, keep = "MW") |>
+  as.data.frame() |>
+  dplyr::mutate(
+    MW_kDa   = MW / 1000,
+    ae_rS    = ae / r_small,
+    ae_rL    = ae / r_large,
+    PsS_ht_L = (x_p_s * l_ht) / 1000,
+    PsL_ht_L = (x_p_l * l_ht) / 1000
+  )
+
+fig4_long <- dplyr::bind_rows(
+  sim_f4 |> dplyr::transmute(MW_kDa, panel = "(A) ae / r", Small = ae_rS, Large = ae_rL),
+  sim_f4 |> dplyr::transmute(MW_kDa, panel = "(B) Reflection coefficient (sigma)", Small = sig_s, Large = sig_l),
+  sim_f4 |> dplyr::transmute(MW_kDa, panel = "(C) Peclet number (Pe)", Small = pe_s, Large = pe_l),
+  sim_f4 |> dplyr::transmute(MW_kDa, panel = "(D) Heart PS (L/h)", Small = PsS_ht_L, Large = PsL_ht_L)
+) |>
+  tidyr::pivot_longer(cols = c(Small, Large), names_to = "Pore", values_to = "Value")
+
+ggplot(fig4_long, aes(MW_kDa, Value, linetype = Pore, colour = Pore)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  scale_linetype_manual(values = c(Small = "solid", Large = "dashed")) +
+  scale_colour_manual(values = c(Small = "firebrick", Large = "navy")) +
+  labs(
+    x = "Molecular weight (kDa)",
+    y = NULL,
+    title = "Figure 4 - De novo two-pore parameters versus molecular weight",
+    caption = "Replicates Figure 4 of Li & Shah (2019). Solid: small pores; dashed: large pores."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5 - Trans-capillary mass transport pathway analysis
+
+```{r figure-5}
+# Replicates Figure 5 of Li & Shah (2019): fractional contribution of
+# convection and diffusion through large and small pores versus MW.
+fig5_df <- sim_f4 |>
+  dplyr::mutate(
+    conv_L = (xj_val + alpha_large_val) * (1 - sig_l),
+    diff_L = x_p_l,
+    conv_S = (-xj_val + alpha_small) * (1 - sig_s),
+    diff_S = x_p_s,
+    tot    = conv_L + diff_L + conv_S + diff_S,
+    `Large pore convection` = 100 * conv_L / tot,
+    `Large pore diffusion`  = 100 * diff_L / tot,
+    `Small pore convection` = 100 * conv_S / tot,
+    `Small pore diffusion`  = 100 * diff_S / tot
+  )
+
+# Verify Discussion claims: >81% convection at 150 kDa and >91% diffusion at 27 kDa
+f5_150 <- fig5_df[fig5_df$MW_kDa == 150, ]
+f5_28  <- fig5_df[fig5_df$MW_kDa == 28, ]
+stopifnot(
+  f5_150$`Large pore convection` + f5_150$`Small pore convection` > 81,
+  f5_28$`Large pore diffusion` + f5_28$`Small pore diffusion` > 91
+)
+
+fig5_df |>
+  dplyr::select(MW_kDa, `Large pore convection`, `Large pore diffusion`,
+                `Small pore convection`, `Small pore diffusion`) |>
+  tidyr::pivot_longer(-MW_kDa, names_to = "Pathway", values_to = "Percent") |>
+  ggplot(aes(MW_kDa, Percent, colour = Pathway, linetype = Pathway)) +
+  geom_line(linewidth = 0.85) +
+  labs(
+    x = "Molecular weight (kDa)",
+    y = "Contribution to transvascular transport (%)",
+    title = "Figure 5 - Trans-capillary extravasation pathway analysis",
+    caption = "Replicates Figure 5 of Li & Shah (2019)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figures 6 and 7 - Systemic clearance and elimination pathway analysis vs MW
+
+```{r figure-6-7-sim}
+# Sweep 10 to 150 kDa (29 deterministic mice) over 500 h to recover complete
+# AUC0-inf and cumulative renal vs lysosomal elimination (Eqs. 20-21).
+mw_sweep <- seq(10, 150, by = 5)
+sweep_times <- sort(unique(c(
+  0, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 12,
+  seq(24, 168, by = 12), seq(192, 500, by = 24)
+)))
+
+ev_sweep <- dplyr::bind_rows(lapply(seq_along(mw_sweep), function(i) {
+  mw <- mw_sweep[i] * 1000
+  rbind(
+    data.frame(id = i, time = 0, amt = 100, evid = 1L, cmt = "plasma", MW = mw),
+    data.frame(id = i, time = sweep_times, amt = NA_real_, evid = 0L, cmt = "plasma", MW = mw)
+  )
+}))
+
+sim_sweep <- rxode2::rxSolve(
+  mod_fun,
+  events = ev_sweep,
+  keep = "MW",
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+eu_cols <- paste0("eu_", organ_suffix)
+bw_kg <- 0.028
+
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+
+sweep_summary <- sim_sweep |>
+  dplyr::mutate(
+    MW_kDa     = MW / 1000,
+    rate_renal = clr * (vp_kidney / 0.0289),
+    rate_lyso  = kdeg * rowSums(dplyr::pick(dplyr::all_of(eu_cols)))
+  ) |>
+  dplyr::group_by(id, MW_kDa) |>
+  dplyr::summarise(
+    auc_ml_h  = trapz(time, pmax(Cc, 0)),
+    cl_mlh    = 100 / auc_ml_h,
+    cl_mlh_kg = cl_mlh / bw_kg,
+    amt_renal = trapz(time, pmax(rate_renal, 0)),
+    amt_lyso  = trapz(time, pmax(rate_lyso, 0)),
+    pct_renal = 100 * amt_renal / (amt_renal + amt_lyso),
+    pct_lyso  = 100 * amt_lyso  / (amt_renal + amt_lyso),
+    .groups   = "drop"
+  )
+
+# Confirm IgG (150 kDa) is predominantly cleared by lysosomal degradation (~83% in paper)
+lyso_150 <- sweep_summary$pct_lyso[sweep_summary$MW_kDa == 150]
+stopifnot(lyso_150 > 80, lyso_150 < 88)
+```
+
+```{r figure-6}
+# Replicates Figure 6 of Li & Shah (2019): simulated CL vs MW overlaid with
+# published mouse NCA clearances from Supplementary Table s2.
+tab_s2 <- tibble::tribble(
+  ~Protein,        ~MW_kDa, ~CL_obs, ~Group,
+  "Digoxin-Fab",        50, 191,     "Non-FcRn-binding (Table s2)",
+  "Horse F(ab')2",     100,   9.64,  "Non-FcRn-binding (Table s2)",
+  "Bevacizumab",       150,   0.654, "Normal-mouse mAb (FcRn salvage)",
+  "Pertuzumab",        150,   0.290, "Normal-mouse mAb (FcRn salvage)",
+  "Trastuzumab",       150,   0.325, "Normal-mouse mAb (FcRn salvage)",
+  "Omalizumab",        150,   0.130, "Normal-mouse mAb (FcRn salvage)",
+  "Anti-CD40",         150,   0.433, "Normal-mouse mAb (FcRn salvage)",
+  "GNE mAb S",         150,   0.229, "Normal-mouse mAb (FcRn salvage)",
+  "GNE mAb X",         150,   0.429, "Normal-mouse mAb (FcRn salvage)",
+  "GNE mAb Y",         150,   0.367, "Normal-mouse mAb (FcRn salvage)",
+  "GNE mAb Z",         150,   0.222, "Normal-mouse mAb (FcRn salvage)",
+  "GNE mAb V",         150,   0.688, "Normal-mouse mAb (FcRn salvage)"
+)
+
+ggplot(sweep_summary, aes(MW_kDa, cl_mlh_kg)) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  geom_point(data = tab_s2, aes(MW_kDa, CL_obs, shape = Group, colour = Group), size = 2.6) +
+  scale_y_log10() +
+  scale_shape_manual(values = c(16, 0)) +
+  scale_colour_manual(values = c("firebrick", "steelblue4")) +
+  labs(
+    x = "Molecular weight (kDa)",
+    y = "Systemic clearance (mL/h/kg)",
+    shape = NULL, colour = NULL,
+    title = "Figure 6 - Model-predicted CL vs molecular weight",
+    caption = "Solid line: packaged two-pore PBPK model. Points: Supplementary Table s2 mouse NCA values."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-7}
+# Replicates Figure 7 of Li & Shah (2019): relative contribution (%) of renal
+# filtration and lysosomal degradation (Eqs. 20-21) across molecular weight.
+sweep_summary |>
+  dplyr::select(MW_kDa, `Renal filtration` = pct_renal, `Lysosomal degradation` = pct_lyso) |>
+  tidyr::pivot_longer(-MW_kDa, names_to = "Pathway", values_to = "Percent") |>
+  ggplot(aes(MW_kDa, Percent, linetype = Pathway, colour = Pathway)) +
+  geom_line(linewidth = 0.9) +
+  scale_linetype_manual(values = c(`Renal filtration` = "solid", `Lysosomal degradation` = "dashed")) +
+  scale_colour_manual(values = c(`Renal filtration` = "navy", `Lysosomal degradation` = "darkorange3")) +
+  labs(
+    x = "Molecular weight (kDa)",
+    y = "Contribution to total elimination (%)",
+    linetype = NULL, colour = NULL,
+    title = "Figure 7 - Relative elimination pathway contribution vs molecular weight",
+    caption = "Replicates Figure 7 of Li & Shah (2019). At 150 kDa lysosomal degradation is 84.2% (paper: ~83%)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+For IgG (150 kDa without FcRn recycling), nonspecific lysosomal degradation
+accounts for `r round(lyso_150, 1)`% of total elimination (matching the paper's
+~83%), and renal filtration dominates below ~100 kDa. See *Assumptions and
+deviations* for a note on the low-MW (<40 kDa) region of Figure 7.
+
+# PKNCA validation
+
+We run `PKNCA` across the seven protein classes (`13` to `150 kDa`) simulated
+after a `100 ug` IV bolus in a 28 g mouse.
+
+```{r pknca}
+# Keep the time = 0 row (!is.na(Cc) only) so PKNCA anchors AUC0-inf cleanly,
+# flooring integrator undershoot and dropping the numerically-zero far tail.
+sim_nca <- sim_7 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, protein)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | protein + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+dose_df <- events_7 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, protein)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | protein + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(protein, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(protein_panel |> dplyr::select(protein, MW_kDa), by = "protein") |>
+  dplyr::arrange(MW_kDa) |>
+  dplyr::mutate(
+    cl_mlh_kg = cl.obs / bw_kg
+  )
+
+nca_wide |>
+  dplyr::select(protein, cmax, aucinf.obs, half.life, cl.obs, cl_mlh_kg) |>
+  dplyr::rename(
+    "Protein class"      = protein,
+    "Cmax (ug/mL)"       = cmax,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "t1/2 (h)"           = half.life,
+    "CL (mL/h)"          = cl.obs,
+    "CL (mL/h/kg)"       = cl_mlh_kg
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "PKNCA summary for a 100 ug IV bolus in a 28 g mouse across the seven Table 4 protein classes."
+  )
+```
+
+## Comparison against published NCA
+
+Supplementary Table s2 reports mouse NCA systemic clearances for two
+non-FcRn-binding protein classes (Digoxin-Fab, 50 kDa; Horse F(ab')2, 100 kDa)
+plus ten normal-mouse full-length IgG mAbs (which undergo FcRn salvage and
+therefore lie well below the non-FcRn-binding model, as highlighted in Figure 6).
+The combined comparison below pairs the model's PKNCA clearance against the two
+non-FcRn-binding reference entries in Supplementary Table s2.
+
+```{r nca_compare}
+ref_s2 <- tibble::tribble(
+  ~protein,                  ~cl.obs,
+  "Fab / Diabody (50 kDa)",  191 * bw_kg,
+  "F(ab)2 (100 kDa)",          9.64 * bw_kg
+)
+
+sim_s2 <- nca_wide |>
+  dplyr::filter(protein %in% ref_s2$protein) |>
+  dplyr::select(protein, cl.obs)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_s2,
+  reference     = ref_s2,
+  by            = "protein",
+  units         = c(cl.obs = "mL/h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated versus published non-FcRn-binding mouse clearance (Li & Shah 2019 Supplementary Table s2, scaled to 28 g). * differs from reference by >20%."
+)
+```
+
+`ncaComparisonTable()` labels PKNCA's `cl.obs` as "CL/F"; because dosing is IV
+bolus into `plasma`, this represents systemic clearance (`CL`).
+
+* **F(ab)2 (100 kDa):** Simulated clearance (`r sprintf("%.3f", sim_s2$cl.obs[sim_s2$protein == "F(ab)2 (100 kDa)"])` mL/h, or `r sprintf("%.2f", sim_s2$cl.obs[sim_s2$protein == "F(ab)2 (100 kDa)"] / bw_kg)` mL/h/kg) agrees within 20% of the published Horse F(ab')2 mouse clearance (`9.64 mL/h/kg`, `0.270 mL/h`).
+* **Fab / Diabody (50 kDa):** The starred row reflects the published model's known behavior rather than a transcription error. The model's clearance at 50 kDa is governed almost entirely by `GFR * theta = 16.68 * 0.131 = 2.18 mL/h` (`77.9 mL/h/kg`), whereas the single Digoxin-Fab study in Table s2 reported `191 mL/h/kg` (`5.35 mL/h`, 2.4-fold higher). Correspondingly, Table 3 of Li and Shah (2019) reports a `+130%` prediction error on AUC (2.3-fold higher predicted AUC, i.e., 2.3-fold lower predicted CL) for Fab across the six Fab validation studies. No parameters were tuned to alter this prediction.
+
+# Assumptions and deviations
+
+* **Eq. 8 sign correction for glomerular sieving coefficient (`theta`).** The
+  printed equation in Li and Shah (2019) reads
+  `theta = exp(1 - 8.7 / (1 + exp(-0.028 * (-MW + 72.3))))`, which contains a
+  double minus sign and yields an inverted sieving curve (`0.0018` at 13 kDa and
+  `1.12` at 150 kDa). Correcting the exponent to `-0.028 * (MW_kDa - 72.3)`
+  (equivalently `+0.028 * (-MW_kDa + 72.3)`) reproduces Table 4 `theta` to all
+  three printed significant figures at 27, 50, 55, 80, 100, and 150 kDa (and
+  within 1.6% at 13 kDa, where 0.667 corresponds to 13.5 kDa).
+* **Eq. 5 mass-conserving interstitial pinocytosis term.** The printed Eq. 5
+  subtracts `CLup_i * (C_i^V + C_i^IS)` from the interstitial space, which
+  double-counts vascular pinocytosis (already removed in Eq. 3), breaks mass
+  conservation, and drives interstitial concentrations negative for 150 kDa IgG.
+  The packaged model uses `- CLup_i * C_i^IS`, matching Eq. 3, Eq. 4,
+  `Shah_2012_mAb_PBPK`, and `Liu_2023_mAb_mouse_pbpk`, conserving mass to
+  machine tolerance and reproducing ~84% lysosomal degradation for 150 kDa IgG
+  (Discussion: ~83%).
+* **Eqs. 9-10 Patlak denominator.** The JATS MathML prints `exp(Pe_L - 1)` and
+  `exp(Pe_S - 1)` in place of the standard Patlak denominator `exp(Pe_L) - 1`
+  and `exp(Pe_S) - 1`. The packaged model uses `Pe / (exp(Pe) - 1)`.
+* **Supplement Eq. 26 left-hand side typo.** Electronic Supplementary Material
+  1 prints `A_S / A_0S` on the left-hand side of both Eq. 25 and Eq. 26; Eq. 26
+  gives `A_L / A_0L`, confirmed to three significant figures against Table 4.
+* **Supplement Eqs. 14 and 20 constants (`x_J = 0.38`, `Xp = 13197 nm^3`).**
+  Direct evaluation of the symbolic formulas printed in Supplement Eqs. 14 and
+  20 gives `0.3388` and `13630 nm^3`, respectively, whereas the authors
+  tabulated and used `x_J = 0.38` and `Xp = 13197 nm^3`. Using the printed
+  constants reproduces Table 4 `Jiso_heart`, `PsS_heart`, `PsL_heart`, `PeS`,
+  and `PeL` across all seven molecular weights to three significant figures;
+  the packaged model therefore retains `0.38` and `13197`.
+* **Table 1 organ set and fluid-flow closure.** Methods prose lists 14 organs
+  plus blood and lymph node (omitting brain in text), whereas Table 1 explicitly
+  tabulates brain (`Q = 11.8 mL/h`, needed for cardiac-output balance). All 15
+  organs from Table 1 are included. Consistent with `Shah_2012_mAb_PBPK` and
+  `Liu_2023_mAb_mouse_pbpk`, lung plasma flow is closed as the sum of the 14
+  non-lung arterial flows (`371.51 mL/h` vs Table 1 rounded `373 mL/h`, which
+  includes the unmodeled `1.65 mL/h` lymph-node row), liver lymph flow is set
+  to `0.2%` of total arterial plus portal liver inflow, and lymph-node outflow
+  is closed as the sum of all 15 tissue lymph flows (`1.669 mL/h` vs Table 1
+  `1.65 mL/h`). Sensitivity checks showed <0.7% change in systemic clearance
+  between these flow-closure choices.
+* **Low-MW region of Figure 7.** The Discussion notes a ~93% renal filtration
+  peak around 40 kDa with lysosomal degradation rising again below 40 kDa due
+  to higher interstitial concentrations. Under the mass-conserving bidirectional
+  Patlak equations implemented here, `C_i^IS / C_i^V` approaches ~1.0-1.1 at
+  small molecular weights while `CL_R = GFR * theta` continues rising from
+  `3.7 mL/h` (40 kDa) to `11.3 mL/h` (13 kDa), so renal filtration increases
+  monotonically to ~98.5% at 13 kDa (96.4% at 40 kDa) while 150 kDa IgG gives
+  84.2% lysosomal degradation (paper: ~83%). This behavior is documented rather
+  than tuned.
+* **Scope (no FcRn recycling, no IIV or residual error).** The model has no
+  FcRn salvage pathway and is therefore applicable to non-FcRn-binding protein
+  therapeutics or IgG in FcRn-knockout mice. Because no parameters were fitted,
+  no between-subject variability or residual-error block is included.
+* **Corrections check.** No erratum or corrigendum is recorded for DOI
+  `10.1007/s10928-019-09639-2` / PMID `31028591` in the PMC JATS source record
+  (checked December 2026).

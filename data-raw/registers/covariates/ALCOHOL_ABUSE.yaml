@@ -1,0 +1,32 @@
+names:
+- ALCOHOL_ABUSE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has a documented history of chronic alcohol abuse (defined
+  per paper; commonly >= 6 standard drinks / units per day for a sustained period,
+  per Swart 2004 which follows the Vrije Universiteit Medical Center clinical criteria);
+  0 = no such history. Subject-level baseline behavioural / clinical-history flag
+  captured at study or ICU admission from patient / next-of-kin interview, not a laboratory
+  measurement and NOT a pharmacogenomic marker. Time-fixed per subject.
+reference_category: 0 (no chronic alcohol abuse).
+example_models:
+- Swart_2004_lorazepam.R
+- Swart_2004_midazolam.R
+notes: 'General scope because chronic alcohol abuse is a clinically-defined behavioural
+  indicator applicable across drug classes and populations, and appears frequently
+  as a hepatic-metabolism modifier (predominantly via CYP2E1 induction and cirrhosis-linked
+  reductions in phase-I and phase-II capacity). Critically distinct from the pharmacogenomic
+  `ADH1B_S2_HOM` / `ADH1B_S2_CARRIER` canonicals (Nemoto 2017 ethanol PK): those encode
+  a germline high-activity aldehyde-dehydrogenase-1B allele (rs1229984) that changes
+  intrinsic ethanol clearance; `ALCOHOL_ABUSE` encodes patient behaviour / history
+  and would remain 1 regardless of ADH1B genotype. Per-model `covariateData[[ALCOHOL_ABUSE]]$notes`
+  must document the paper''s exact definition (units/day, duration, ascertainment
+  source); Swart 2004 uses "> 6 units per day" as the threshold. Future popPK papers
+  using a different definition (e.g., DSM alcohol use disorder criteria, positive
+  CAGE screen, ICD codes) can extend `Example models` provided they document the definition
+  in per-model notes; if the paper uses a numerically-graded alcohol-use covariate
+  rather than a binary flag, prefer a separate ordinal canonical rather than reusing
+  this binary.'
+gloss: canonical for chronic alcohol abuse clinical indicator
+section: Lifestyle / medical history

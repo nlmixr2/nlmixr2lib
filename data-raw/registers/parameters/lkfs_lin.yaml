@@ -1,0 +1,12 @@
+names:
+- lkfs_lin
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkfs_lin: log-transformed time-dependent F-to-S transfer slope.
+example_models:
+- Chen_2017_TB_MTP_GPDI_mouse.R
+- Clewe_2018_TB_MTP_GPDI_invitro.R
+gloss: canonical log-transformed time-dependent F-to-S transfer slope, Chen 2017 and
+  Clewe 2018 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,19 @@
+names:
+- tumor_core
+role: 'The innermost core of a solid brain tumour: the most disrupted barrier, the
+  most acidic interstitium, and the lowest convective bulk flow because interstitial
+  pressure is highest there. Terminal member of the spatial `tumor_<region>` chain,
+  reached from `tumor_bulk` by diffusion and bulk flow as well as directly from the
+  tumour vasculature.'
+source_aliases:
+- alias: CT3
+  note: '`CT3`, `T3`, `tumor mass 3`, `tumor core`.'
+  from: header
+- alias: T3
+  note: '`CT3`, `T3`, `tumor mass 3`, `tumor core`.'
+  from: header
+example_models: Wickramasinghe_2025_abemaciclib_cns_pbpk.R
+notes: See `tumor_rim` for how the `tumor_<region>` namespace differs from `tumor`,
+  `tumor_size` / `TS` and `is_tumor` / `int_tumor`.
+gloss: canonical tumor-core compartment
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

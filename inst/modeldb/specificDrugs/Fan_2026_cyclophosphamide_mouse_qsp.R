@@ -48,6 +48,7 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     "th_lung",
     "treg_lung"
   )
+  paper_specific_parameters <- c("lvecf")
 
   compartmentData <- list(
     central = list(analyte = "cyclophosphamide", units = "umol", specimen = "plasma", verified = TRUE),
@@ -253,7 +254,7 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     frac_tcell_graft <- fixed(0.343); label("Fraction of infused splenocytes that are T cells (fraction)") # Authors' notebook: total_Tcells = 40e6 x 34.3/100
     ratio_cd4_cd8 <- fixed(0.598); label("CD4:CD8 ratio of the infused T cells (unitless)") # Authors' notebook: R = 0.598
     frac_treg_cd4 <- fixed(0.004); label("Treg fraction of infused CD4+ T cells (fraction)") # Authors' notebook: Rreg = 0.4/100
-    vblood_per_wt <- fixed(77); label("Blood volume per gram of body weight (uL/g)") # Eq. 12: Vb = W x 77 uL/g
+    fvol_blood <- fixed(77); label("Blood volume per gram of body weight (uL/g)") # Eq. 12: Vb = W x 77 uL/g
 
     # ---- Residual error (Eq. 14). The paper estimated ONE proportional
     # parameter xi shared by every T-cell output; rxode2 needs a separate
@@ -455,7 +456,7 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     treg_blood(0) <- frac_treg_cd4 * ratio_cd4_cd8 / (1 + ratio_cd4_cd8) * graft_tcells
 
     # ---- Observations: blood in cells/uL (Eq. 12), tissues in cells ----
-    vblood <- WT * 1000 * vblood_per_wt
+    vblood <- WT * 1000 * fvol_blood
     tc_blood_conc <- tc_blood / vblood
     th_blood_conc <- th_blood / vblood
     treg_blood_conc <- treg_blood / vblood

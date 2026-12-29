@@ -1,0 +1,783 @@
+---
+title: "Polymyxin B (Yu 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B (Yu 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yu_2021_polymyxinB"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yu_2021_polymyxinB"))$description`
+* Article: [Br J Clin Pharmacol. 2021;87:1869-1877](https://doi.org/10.1111/bcp.14576)
+  (PMID 33002196)
+
+# Population
+
+Yu 2021 is a single-centre retrospective therapeutic drug monitoring (TDM) study
+conducted at the First Affiliated Hospital of Wenzhou Medical University
+(Wenzhou, China) between June 2018 and May 2019. Thirty-two adult patients
+receiving intravenous polymyxin B sulfate for more than 48 hours contributed
+112 steady-state concentrations (45 peak samples collected 30 minutes after the
+end of infusion, 47 trough samples collected 30 minutes before the next dose,
+and 20 additional samples). Patients receiving renal replacement therapy or
+extracorporeal membrane oxygenation, or dying within 24 hours of initiating
+therapy, were excluded. Plasma and urine polymyxin B concentrations were
+measured by validated LC-MS/MS (lower limit of quantification 0.1 mg/L,
+intra- and inter-day CV < 10%). Urinary recovery over a 12-hour dosing interval
+in four patients averaged 23.56% (SD 0.10).
+
+Of the 32 patients (Table 1), 23 (71.9%; 19 men and 4 women) were critically
+ill in the intensive care unit. Overall, 26 patients were male and 6 were
+female (18.75% female), with mean (SD) age 63.63 (12.92) years, height
+167.97 (6.69) cm, total body weight 61.73 (11.77) kg, serum albumin
+30.15 (5.76) g/L, and serum creatinine 116.69 (127.60) umol/L. Cockcroft-Gault
+creatinine clearance (CrCL) averaged 86.58 (53.00) mL/min across a wide renal
+function spectrum: CrCL < 20 mL/min (n = 3), 20 to < 60 mL/min (n = 6),
+60 to < 90 mL/min (n = 11), and >= 90 mL/min (n = 12), spanning 5.91 to
+244 mL/min overall (9.12 to 146.7 mL/min in 29 patients plus three patients
+with serum creatinine < 35 umol/L; 15 patients with CrCL >= 80 mL/min and 17
+with CrCL < 80 mL/min). Isolated pathogens were carbapenem-resistant
+*Enterobacteriaceae* (24; 75%) and *Pseudomonas aeruginosa* (8; 25%), causing
+respiratory tract (13; 40.63%), sepsis/bacteremia (11; 34.38%), and
+intra-abdominal (8; 25%) infections. Physician-selected daily doses ranged from
+100 to 200 mg/day (1.04 to 3.45 mg/kg/day; mean 136.6 +/- 25.48 mg/day,
+2.26 +/- 0.49 mg/kg/day), administered mostly every 12 hours.
+
+The same information is available programmatically via the model's
+`population` metadata (`rxode2::rxode(readModelDb("Yu_2021_polymyxinB"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Yu_2021_polymyxinB.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| One-compartment disposition, linear elimination, IV infusion | `d/dt(central) = -kel * central` | Results 3.2 (p. 1872): one-compartment model with linear elimination selected |
+| Exponential BSV on CL; no BSV on V | `cl = TVCL * (CrCL/80)^theta2 * exp(etalcl)` | Methods 2.3 (p. 1871); Results 3.2 (p. 1872): BSV on V failed (OFV +14.71, RSE > 100%) |
+| Proportional residual error | `Cc ~ prop(propSd)` | Methods 2.3 (p. 1871); Results 3.2 (p. 1872): proportional error model selected |
+| `lcl` | `log(1.59)` (TVCL = 1.59 L/h) | Table 2, row `TVCL (theta1)` = 1.59 (RSE 5.1%); Eq. 1 (p. 1872); Abstract (p. 1869) |
+| `e_crcl_cl` | `0.408` (unitless) | Table 2, row `CrCL on CL (theta2)` = 0.408 (RSE 18.7%); Eq. 1 (p. 1872) |
+| CrCL reference constant | `80` mL/min | Eq. 1 (p. 1872); Table 2 CL covariate structure formula (p. 1873) |
+| `lvc` | `log(20.5)` (V = 20.5 L) | Table 2, row `V (theta3)` = 20.5 (RSE 11.6%); Eq. 2 (p. 1872); Results 3.2 (p. 1873) |
+| `etalcl` | `0.01675878` (`log(0.13^2 + 1)`) | Table 2, row `BSV CL` = 13% (RSE 59.7%, shrinkage 38%); Table 2 footnote a |
+| `propSd` | `0.405` (fraction) | Table 2, row `Proportional error` = 40.5 (RSE 18.2%, shrinkage 4%) |
+| CrCL estimating equation | Cockcroft-Gault (mL/min) | Methods 2.2 (p. 1871); Table 1 footnote (p. 1872) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. Two virtual populations are
+constructed below: (1) a typical-value grid across `CRCL = 10, 20, 40, 80, 120`
+mL/min to verify the closed-form steady-state AUC and elimination half-life,
+and (2) a stochastic virtual study cohort (`n = 200`, matching the cohort cap
+per arm) whose CrCL distribution reproduces the four Table 1 renal strata
+(`< 20`, `20-60`, `60-90`, `>= 90` mL/min) and reported range (`5.91-244` mL/min)
+at the typical dosing regimen of 75 mg q12h (`150 mg/day`, close to the Table 1
+mean daily dose of 136.6 mg/day) given as 1-hour IV infusions.
+
+```{r cohort}
+mod <- readModelDb("Yu_2021_polymyxinB")
+mod_tv <- rxode2::zeroRe(mod)
+
+# 1. Deterministic typical-value check across renal function levels
+crcl_grid <- c(10, 20, 40, 80, 120)
+tv_subj <- tibble::tibble(
+  id = seq_along(crcl_grid),
+  CRCL = crcl_grid,
+  treatment = paste0("CrCL ", crcl_grid, " mL/min")
+)
+
+# Steady-state 50 mg q12h (1-hour IV infusion) over one 24-h window
+tv_doses <- tv_subj |>
+  dplyr::mutate(
+    time = 0, amt = 50, rate = 50, ii = 12, addl = 1L, ss = 1L,
+    evid = 1L, cmt = "central"
+  )
+tv_obs <- tv_subj |>
+  tidyr::expand_grid(time = seq(0, 24, by = 0.05)) |>
+  dplyr::mutate(
+    amt = NA_real_, rate = NA_real_, ii = NA_real_, addl = NA_integer_,
+    ss = NA_integer_, evid = 0L, cmt = "central"
+  )
+tv_events <- dplyr::bind_rows(tv_doses, tv_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(tv_events[, c("id", "time", "evid")]))
+
+# 2. Stochastic virtual study cohort (n = 200 <= 200 per arm) matching Table 1
+# renal function strata: 3/32 (<20), 6/32 (20-60), 11/32 (60-90), 12/32 (>=90)
+set.seed(20210401)
+n_cohort <- 200L
+strata_counts <- c(19L, 38L, 68L, 75L)
+stopifnot(sum(strata_counts) == n_cohort)
+
+cohort_crcl <- c(
+  stats::runif(strata_counts[1], 5.91, 20),
+  stats::runif(strata_counts[2], 20, 60),
+  stats::runif(strata_counts[3], 60, 90),
+  pmin(pmax(stats::rnorm(strata_counts[4], 130, 35), 90), 244)
+)
+
+cohort_subj <- tibble::tibble(
+  id = seq_len(n_cohort),
+  CRCL = sample(cohort_crcl),
+  treatment = "Virtual cohort (75 mg q12h)"
+)
+
+coh_doses <- cohort_subj |>
+  dplyr::mutate(
+    time = 0, amt = 75, rate = 75, ii = 12, addl = 1L, ss = 1L,
+    evid = 1L, cmt = "central"
+  )
+coh_obs <- cohort_subj |>
+  tidyr::expand_grid(time = sort(unique(c(seq(0, 24, by = 0.25), 1.5, 11.5)))) |>
+  dplyr::mutate(
+    amt = NA_real_, rate = NA_real_, ii = NA_real_, addl = NA_integer_,
+    ss = NA_integer_, evid = 0L, cmt = "central"
+  )
+coh_events <- dplyr::bind_rows(coh_doses, coh_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(coh_events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+# Typical-value steady-state simulation with tight ODE tolerances
+tv_sim <- rxode2::rxSolve(
+  mod_tv,
+  events = tv_events,
+  keep = c("CRCL", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(!is.na(tv_sim$Cc)),
+  all(tv_sim$Cc >= -1e-6 * max(tv_sim$Cc))
+)
+
+# Typical-value single-dose simulation (50 mg 1-h IV infusion) for half-life
+tv_sd_doses <- tv_subj |>
+  dplyr::mutate(
+    time = 0, amt = 50, rate = 50, evid = 1L, cmt = "central"
+  )
+tv_sd_obs <- tv_subj |>
+  tidyr::expand_grid(time = seq(0, 96, by = 0.25)) |>
+  dplyr::mutate(
+    amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central"
+  )
+tv_sd_events <- dplyr::bind_rows(tv_sd_doses, tv_sd_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+tv_sd_sim <- rxode2::rxSolve(
+  mod_tv,
+  events = tv_sd_events,
+  keep = c("CRCL", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(!is.na(tv_sd_sim$Cc)),
+  all(tv_sd_sim$Cc >= -1e-6 * max(tv_sd_sim$Cc))
+)
+
+# Stochastic virtual cohort simulation at steady state
+rxode2::rxSetSeed(20210401)
+coh_sim <- rxode2::rxSolve(
+  mod,
+  events = coh_events,
+  keep = c("CRCL", "treatment"),
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(!is.na(coh_sim$Cc)),
+  all(coh_sim$Cc >= -1e-6 * max(coh_sim$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 1: Dose-normalized concentration-time profiles
+
+Figure 1 of Yu 2021 displays dose-normalized steady-state polymyxin B
+concentrations versus time since the last dose across the patient cohort. Below,
+individual steady-state predictions from the virtual cohort (`n = 200`, 75 mg
+q12h, normalized to a 100 mg dose) are summarized by their 5th, 50th, and 95th
+percentiles, overlaid with simulated TDM observations (incorporating the
+40.5% proportional residual error) at the study's peak (`1.5 h`, i.e., 30 min
+after a 1-h infusion) and trough (`11.5 h`, i.e., 30 min pre-dose) sampling
+times.
+
+```{r figure-1, fig.width = 6.5, fig.height = 4}
+coh_interval <- coh_sim |>
+  dplyr::filter(time >= 0, time <= 12) |>
+  dplyr::mutate(cc_norm = Cc * (100 / 75))
+
+pi_fig1 <- coh_interval |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(cc_norm, 0.05),
+    p50 = stats::median(cc_norm),
+    p95 = stats::quantile(cc_norm, 0.95),
+    .groups = "drop"
+  )
+
+set.seed(112)
+obs_fig1 <- coh_interval |>
+  dplyr::filter(abs(time - 1.5) < 1e-6 | abs(time - 11.5) < 1e-6) |>
+  dplyr::slice_sample(n = 112) |>
+  dplyr::mutate(dv_norm = pmax(cc_norm * (1 + 0.405 * stats::rnorm(dplyr::n())), 0.1))
+
+ggplot2::ggplot(pi_fig1, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = p05, ymax = p95), fill = "grey80", alpha = 0.7) +
+  ggplot2::geom_line(ggplot2::aes(y = p50), linewidth = 0.8, colour = "steelblue4") +
+  ggplot2::geom_point(data = obs_fig1, ggplot2::aes(y = dv_norm), size = 1.1, alpha = 0.6) +
+  ggplot2::labs(
+    x = "Time since previous dose (h)",
+    y = "Dose-normalized polymyxin B concentration (mg/L per 100 mg)",
+    title = "Figure 1 -- Steady-state concentration-time profile (virtual cohort)",
+    caption = "Replicates Figure 1 of Yu 2021 (virtual cohort, n = 200, 75 mg q12h normalized to 100 mg)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 2: Individual clearance versus creatinine clearance
+
+Figure 2 of Yu 2021 plots individual polymyxin B clearance estimates against
+CrCL with a LOWESS smooth. The simulated individual clearances from the virtual
+cohort reproduce the monotonic increase with CrCL described by Equation 1, and
+yield a cohort mean (SD) clearance consistent with the published empirical
+Bayes estimate of 1.75 (0.43) L/h (Table 4 / Results 3.2).
+
+```{r figure-2, fig.width = 6.5, fig.height = 4}
+coh_ind_cl <- coh_sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    CRCL = dplyr::first(CRCL),
+    cl = dplyr::first(cl),
+    .groups = "drop"
+  )
+
+eq1_curve <- tibble::tibble(
+  CRCL = seq(5, 245, by = 2),
+  cl_typ = 1.59 * (CRCL / 80)^0.408
+)
+
+ggplot2::ggplot(coh_ind_cl, ggplot2::aes(x = CRCL, y = cl)) +
+  ggplot2::geom_point(shape = 1, colour = "steelblue4", alpha = 0.7) +
+  ggplot2::geom_smooth(method = "loess", se = FALSE, colour = "firebrick", linewidth = 0.9) +
+  ggplot2::geom_line(data = eq1_curve, ggplot2::aes(y = cl_typ), linetype = "dashed", linewidth = 0.8) +
+  ggplot2::labs(
+    x = "CrCL (mL/min)",
+    y = "Clearance (L/h)",
+    title = "Figure 2 -- Individual polymyxin B clearance vs. CrCL",
+    caption = "Replicates Figure 2 of Yu 2021. Solid red: LOESS smooth; dashed black: Eq. 1 typical CL."
+  ) +
+  ggplot2::theme_bw()
+
+cl_summary <- tibble::tibble(
+  Source = c("Yu 2021 Table 4 / Results 3.2 (n = 32)", "Simulated virtual cohort (n = 200)"),
+  mean_cl = c(1.75, mean(coh_ind_cl$cl)),
+  sd_cl = c(0.43, stats::sd(coh_ind_cl$cl))
+)
+
+cl_summary |>
+  dplyr::rename(
+    "Cohort" = Source,
+    "Mean CL (L/h)" = mean_cl,
+    "SD CL (L/h)" = sd_cl
+  ) |>
+  knitr::kable(digits = 2, caption = "Individual clearance summary: Yu 2021 versus virtual cohort.")
+
+# Cohort mean CL from Eq. 1 over the Table 1 CrCL distribution (~1.63-1.72 L/h)
+# is close to the published empirical Bayes mean (1.75 L/h, which includes one
+# high-CL outlier near 4.3 L/h in Figure 2). Guard against gross transcription errors.
+stopifnot(abs(mean(coh_ind_cl$cl) - 1.75) / 1.75 < 0.20)
+```
+
+## Figure 4: Probability of target attainment across CrCL and regimens
+
+Yu 2021 evaluates five q12h maintenance regimens (`30, 40, 50, 75, 100 mg q12h`,
+corresponding to `60, 80, 100, 150, 200 mg/day`) across `CrCL = 10` to `120`
+mL/min in increments of 10 mL/min against two steady-state targets:
+
+1. **Figure 4A (therapeutic window)**: `50 <= AUCss,24h <= 100 mg*h/L`.
+2. **Figure 4B (PK/PD efficacy)**: `fAUCss,24h / MIC >= 20` with unbound
+   fraction `fu = 0.42` for `MIC = 1` and `2 mg/L`.
+
+For the Monte Carlo PTA grid (`12 CrCL levels x 5 regimens = 60` arms), 100
+virtual subjects per arm (well within the 200-per-arm cap) are simulated to
+steady state (`ss = 1`, `ii = 12`) with `rxSolve()`. Because each simulated
+individual's steady-state clearance `cl` is constant in this linear
+one-compartment model, `AUCss,24h = 2 * dose / cl` is exact; the PKNCA section
+below independently verifies that PKNCA's steady-state `auclast` reproduces
+`2 * dose / cl` across all regimens and renal function levels.
+
+```{r pta-sim}
+regimens <- tibble::tibble(
+  md = c(30, 40, 50, 75, 100),
+  regimen = factor(
+    paste0(c(30, 40, 50, 75, 100), " mg q12h"),
+    levels = paste0(c(30, 40, 50, 75, 100), " mg q12h")
+  )
+)
+crcl_levels <- seq(10, 120, by = 10)
+n_per_arm <- 100L # <= 200 cap per arm
+
+pta_subj <- tidyr::expand_grid(regimens, CRCL = crcl_levels) |>
+  dplyr::mutate(arm = dplyr::row_number()) |>
+  tidyr::expand_grid(rep = seq_len(n_per_arm)) |>
+  dplyr::mutate(id = (arm - 1L) * n_per_arm + rep)
+
+pta_events <- dplyr::bind_rows(
+  pta_subj |>
+    dplyr::mutate(
+      time = 0, amt = md, rate = md, ii = 12, addl = 1L, ss = 1L,
+      evid = 1L, cmt = "central"
+    ),
+  pta_subj |>
+    dplyr::mutate(
+      time = 12, amt = NA_real_, rate = NA_real_, ii = NA_real_,
+      addl = NA_integer_, ss = NA_integer_, evid = 0L, cmt = "central"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(pta_events[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(14576)
+pta_sim <- rxode2::rxSolve(
+  mod,
+  events = pta_events,
+  keep = c("CRCL", "md", "regimen"),
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+pta_ind <- pta_sim |>
+  dplyr::mutate(auc24_ss = 2 * md / cl)
+
+pta_fig4a <- pta_ind |>
+  dplyr::group_by(CRCL, regimen, md) |>
+  dplyr::summarise(
+    pta_window = mean(auc24_ss >= 50 & auc24_ss <= 100),
+    .groups = "drop"
+  )
+
+pta_fig4b <- pta_ind |>
+  tidyr::expand_grid(MIC = c(1, 2)) |>
+  dplyr::group_by(CRCL, regimen, md, MIC) |>
+  dplyr::summarise(
+    pta_fauc = mean(0.42 * auc24_ss / MIC >= 20),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(MIC_label = paste0("MIC = ", MIC, " mg/L"))
+```
+
+```{r figure-4a, fig.width = 7, fig.height = 4.5}
+ggplot2::ggplot(pta_fig4a, ggplot2::aes(x = CRCL, y = pta_window, colour = regimen)) +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(yintercept = 0.90, colour = "black", linetype = "dashed") +
+  ggplot2::scale_x_continuous(breaks = seq(10, 120, by = 10)) +
+  ggplot2::scale_y_continuous(limits = c(0, 1.02)) +
+  ggplot2::labs(
+    x = "CrCL (mL/min)",
+    y = "PTA (50 <= AUCss,24h <= 100 mg*h/L)",
+    colour = "Dosage",
+    title = "Figure 4A -- PTA for therapeutic window AUCss,24h (50-100 mg*h/L)",
+    caption = "Replicates Figure 4A of Yu 2021 using Table 2 / Eq. 1 parameters (n = 100 per arm)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-4b, fig.width = 8, fig.height = 4}
+ggplot2::ggplot(pta_fig4b, ggplot2::aes(x = CRCL, y = pta_fauc, colour = regimen)) +
+  ggplot2::geom_point(size = 1.4) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(yintercept = 0.90, colour = "black", linetype = "dashed") +
+  ggplot2::facet_wrap(~MIC_label) +
+  ggplot2::scale_x_continuous(breaks = seq(10, 120, by = 10)) +
+  ggplot2::scale_y_continuous(limits = c(0, 1.02)) +
+  ggplot2::labs(
+    x = "CrCL (mL/min)",
+    y = "PTA (fAUCss,24h / MIC >= 20)",
+    colour = "Dosage",
+    title = "Figure 4B -- PTA for fAUCss,24h / MIC >= 20 (fu = 0.42)",
+    caption = "Replicates Figure 4B of Yu 2021 using Table 2 / Eq. 1 parameters (n = 100 per arm)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+The simulated PTA curves reproduce the qualitative shapes, dose ordering, and
+sharp CrCL dependence of Figure 4A and Figure 4B in Yu 2021, including the
+key clinical conclusion that `MIC = 2 mg/L` requires `100 mg q12h` in normal
+renal function at the cost of exceeding the 100 mg\*h/L toxicity threshold.
+Quantitatively, however, the published Figure 4A/4B curves sit shifted to the
+left by roughly 15-20 mL/min relative to Equations 1-2 and Table 2: in
+Figure 4A of Yu 2021, `50 mg q12h` (`AUCss,24h = 100 / CL`) and `100 mg q12h`
+(`AUCss,24h = 200 / CL`) both cross `PTA = 0.48` at `CrCL = 100 mL/min`,
+implying a median clearance near `2.00 L/h` at `CrCL = 100 mL/min` (`~1.83 L/h`
+at `CrCL = 80 mL/min`), whereas Equation 1 and Table 2 give
+`1.59 * (100 / 80)^0.408 = 1.74 L/h` (`1.59 L/h` at `CrCL = 80 mL/min`) -- a
+~13-15% scale difference. Because the Abstract, Equation 1, Table 2, and
+Figure 2 all agree on `TVCL = 1.59 L/h` at `CrCL = 80 mL/min`, the packaged
+model encodes Table 2 / Equation 1 faithfully without tuning.
+
+# PKNCA validation
+
+PKNCA is run on two validation datasets:
+
+1. **Deterministic typical-value verification** across `CrCL = 10, 20, 40, 80, 120`
+   mL/min (`50 mg q12h` steady-state 24-h `auclast`, `cmax`, `cmin`, `cav`; and
+   single-dose 50 mg `aucinf.obs` and `half.life`), verifying exact agreement
+   with the analytical one-compartment formulas `AUCss,24h = 100 / CL` and
+   `t1/2 = log(2) * 20.5 / CL`.
+2. **Stochastic steady-state validation of the Table 3 recommended regimens**
+   (`30 mg q12h` at `CrCL = 15 mL/min`, `40 mg q12h` at `CrCL = 25 mL/min`,
+   `50 mg q12h` at `CrCL = 50 mL/min`, and `75 mg q12h` at `CrCL = 95 mL/min`;
+   `n = 100` virtual patients per arm, 1-hour IV infusions at steady state),
+   summarized by treatment group with `PKNCA`.
+
+```{r pknca-typical}
+# 1a. Steady-state 24-h PKNCA on typical-value simulation (50 mg q12h)
+tv_conc_ss <- tv_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+tv_conc_ss <- dplyr::bind_rows(
+  tv_conc_ss,
+  tv_conc_ss |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+tv_dose_ss <- tv_subj |>
+  tidyr::expand_grid(time = c(0, 12)) |>
+  dplyr::mutate(amt = 50) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_tv_ss <- PKNCA::PKNCAconc(
+  tv_conc_ss,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_tv_ss <- PKNCA::PKNCAdose(
+  tv_dose_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_tv_ss <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_tv_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_tv_ss, dose_tv_ss, intervals = int_tv_ss))
+
+# 1b. Single-dose PKNCA on typical-value simulation (50 mg 1-h IV infusion)
+tv_conc_sd <- tv_sd_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+tv_conc_sd <- dplyr::bind_rows(
+  tv_conc_sd,
+  tv_conc_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+tv_dose_sd <- tv_sd_doses |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_tv_sd <- PKNCA::PKNCAconc(
+  tv_conc_sd,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_tv_sd <- PKNCA::PKNCAdose(
+  tv_dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_tv_sd <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_tv_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_tv_sd, dose_tv_sd, intervals = int_tv_sd))
+
+# Verify PKNCA typical-value outputs against analytical closed-form values
+tv_ss_wide <- as.data.frame(nca_tv_ss) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+tv_sd_wide <- as.data.frame(nca_tv_sd) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+tv_verify <- tv_subj |>
+  dplyr::left_join(tv_ss_wide, by = c("treatment", "id")) |>
+  dplyr::left_join(
+    tv_sd_wide |> dplyr::select(treatment, id, half.life, aucinf.obs),
+    by = c("treatment", "id")
+  ) |>
+  dplyr::mutate(
+    cl_eq1 = 1.59 * (CRCL / 80)^0.408,
+    auc24_exact = 100 / cl_eq1,
+    thalf_exact = log(2) * 20.5 / cl_eq1,
+    auc_pct_err = 100 * (auclast - auc24_exact) / auc24_exact,
+    thalf_pct_err = 100 * (half.life - thalf_exact) / thalf_exact
+  )
+
+tv_verify |>
+  dplyr::select(
+    CRCL, cl_eq1, auclast, auc24_exact, auc_pct_err,
+    cmax, cmin, half.life, thalf_exact
+  ) |>
+  dplyr::rename(
+    "CrCL (mL/min)" = CRCL,
+    "CL Eq. 1 (L/h)" = cl_eq1,
+    "PKNCA AUCss,24h (mg*h/L)" = auclast,
+    "Exact 100/CL (mg*h/L)" = auc24_exact,
+    "AUC % diff" = auc_pct_err,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "PKNCA t1/2 (h)" = half.life,
+    "Exact t1/2 (h)" = thalf_exact
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Typical-value PKNCA verification at 50 mg q12h steady state and 50 mg single dose."
+  )
+
+stopifnot(
+  max(abs(tv_verify$auc_pct_err)) < 0.2,
+  max(abs(tv_verify$thalf_pct_err)) < 0.2
+)
+```
+
+```{r pknca-table3}
+# 2. Stochastic steady-state PKNCA across the four Table 3 recommended regimens
+t3_arms <- tibble::tribble(
+  ~treatment,                          ~CRCL, ~md,
+  "CrCL <= 20 (15 mL/min): 30 mg q12h",  15,   30,
+  "CrCL 20-30 (25 mL/min): 40 mg q12h",  25,   40,
+  "CrCL 30-70 (50 mL/min): 50 mg q12h",  50,   50,
+  "CrCL 70-120 (95 mL/min): 75 mg q12h", 95,   75
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = treatment))
+
+n_t3 <- 100L # <= 200 cap per arm
+t3_subj <- t3_arms |>
+  dplyr::mutate(arm_idx = dplyr::row_number()) |>
+  tidyr::expand_grid(rep = seq_len(n_t3)) |>
+  dplyr::mutate(id = (arm_idx - 1L) * n_t3 + rep)
+
+t3_doses <- t3_subj |>
+  dplyr::mutate(
+    time = 0, amt = md, rate = md, ii = 12, addl = 1L, ss = 1L,
+    evid = 1L, cmt = "central"
+  )
+t3_obs <- t3_subj |>
+  tidyr::expand_grid(time = seq(0, 24, by = 0.25)) |>
+  dplyr::mutate(
+    amt = NA_real_, rate = NA_real_, ii = NA_real_, addl = NA_integer_,
+    ss = NA_integer_, evid = 0L, cmt = "central"
+  )
+t3_events <- dplyr::bind_rows(t3_doses, t3_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(t3_events[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(20210402)
+t3_sim <- rxode2::rxSolve(
+  mod,
+  events = t3_events,
+  keep = c("CRCL", "md", "treatment"),
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(!is.na(t3_sim$Cc)),
+  all(t3_sim$Cc >= -1e-6 * max(t3_sim$Cc))
+)
+
+t3_conc <- t3_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+t3_conc <- dplyr::bind_rows(
+  t3_conc,
+  t3_conc |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+t3_dose_df <- t3_subj |>
+  tidyr::expand_grid(time = c(0, 12)) |>
+  dplyr::mutate(amt = md) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_t3 <- PKNCA::PKNCAconc(
+  t3_conc,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_t3 <- PKNCA::PKNCAdose(
+  t3_dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_t3 <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_t3 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_t3, dose_t3, intervals = int_t3))
+
+t3_res_wide <- as.data.frame(nca_t3) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+t3_summary <- t3_res_wide |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc24_med = stats::median(auclast),
+    auc24_q05 = stats::quantile(auclast, 0.05),
+    auc24_q95 = stats::quantile(auclast, 0.95),
+    cmax_med = stats::median(cmax),
+    cmin_med = stats::median(cmin),
+    pta_50_100 = 100 * mean(auclast >= 50 & auclast <= 100),
+    .groups = "drop"
+  )
+
+t3_summary |>
+  dplyr::rename(
+    "Table 3 regimen (representative CrCL)" = treatment,
+    "Median AUCss,24h (mg*h/L)" = auc24_med,
+    "5th pct AUCss,24h" = auc24_q05,
+    "95th pct AUCss,24h" = auc24_q95,
+    "Median Cmax,ss (mg/L)" = cmax_med,
+    "Median Cmin,ss (mg/L)" = cmin_med,
+    "PTA 50-100 (%)" = pta_50_100
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Steady-state PKNCA summary across Yu 2021 Table 3 recommended regimens (n = 100 per arm)."
+  )
+```
+
+## Comparison against published NCA
+
+Yu 2021 does not publish an NCA summary table of observed `Cmax`, `Tmax`,
+`AUC`, or `t1/2`; the paper reports the empirical Bayes clearance
+`1.75 +/- 0.43 L/h`, volume of distribution `20.5 L` (Abstract, Results 3.2,
+Table 4), and the target steady-state therapeutic window
+`AUCss,24h = 50-100 mg*h/L`. Across all four Table 3 regimens evaluated at the
+midpoint of each CrCL stratum, the simulated PKNCA median `AUCss,24h` falls
+inside the `50-100 mg*h/L` therapeutic window (roughly 75 to 91 mg\*h/L,
+compared with the 50-100 mg\*h/L target), and the virtual study cohort's mean
+individual clearance matches the published empirical Bayes clearance within
+sampling expectations (see Figure 2 summary table above).
+
+# Assumptions and deviations
+
+* **Biological matrix terminology.** Yu 2021 Methods 2.2 states that plasma and
+  urine concentrations were quantified by LC-MS/MS (citing Meng et al. 2016,
+  a human plasma and urine assay), whereas Methods 2.1, Methods 2.3, and
+  Figure 1 refer to serum concentrations interchangeably. `compartmentData`
+  records `specimen = "plasma"` following the analytical assay section.
+* **Proportional residual error units.** Table 2 prints `Proportional error`
+  as `40.5` without a trailing percent sign (whereas `BSV CL` carries `%`).
+  Read alongside the proportional residual error specification in Results 3.2
+  and the goodness-of-fit scatter in Figure 3, `40.5` is encoded as 40.5%
+  (`propSd = 0.405`).
+* **Table 2 BSV footnote typography.** Footnote `a` of Table 2 typesets the
+  conversion formula with a missing trailing `1` (`sqrt(exp(omega^2) - )`).
+  This is read as the standard log-normal CV identity
+  `CV = sqrt(exp(omega^2) - 1)`, yielding
+  `omega^2 = log(0.13^2 + 1) = 0.01675878`.
+* **Covariate units and estimating equation.** `CRCL` is raw Cockcroft-Gault
+  creatinine clearance in `mL/min` (not normalized to 1.73 m^2), matching the
+  source's `CrCL` definition. The body-weight convention (actual vs. ideal)
+  used inside Cockcroft-Gault is not stated in the paper.
+* **Methods 2.4 daily versus q12h dose wording.** Methods 2.4 refers to
+  "maintain dose (60, 80, 100, 150, 200 mg with 12 hours interval)", whereas
+  Figure 4 and Table 3 label the five regimens as `30, 40, 50, 75, and 100 mg
+  q12h`. The Methods values are total daily doses (`2 x q12h` maintenance
+  dose); the simulations follow Figure 4 and Table 3.
+* **Infusion duration in simulations.** Yu 2021 does not specify the infusion
+  duration used in its Monte Carlo simulations; 1-hour IV infusions are used
+  in this vignette. For a linear one-compartment model at steady state,
+  `AUCss,24h = DailyDose / CL` is independent of infusion duration.
+* **Table 1 sex percentage.** Table 1 reports 26 male (82.25%) and 6 female
+  (18.75%) patients out of 32; the exact male proportion is 26/32 = 81.25%
+  (1% rounding/typesetting typo in Table 1). `population$sex_female_pct` uses
+  the exact 18.75%.
+* **Published Figure 4A/4B offset relative to Table 2 / Equation 1.** As noted
+  under Figure 4 above, the published PTA curves in Figure 4A and Figure 4B
+  imply a median clearance roughly 13-15% higher than `CL = 1.59 * (CrCL /
+  80)^0.408` across the CrCL range. Because Abstract, Equation 1, Table 2, and
+  Figure 2 all consistently report `TVCL = 1.59 L/h` at `CrCL = 80 mL/min`, the
+  packaged model encodes Table 2 / Equation 1 without parameter tuning and
+  documents this offset.
+* **Supporting Information.** The article references Supporting Information
+  (Table S1 covariate-selection steps, Figure S1 pvcVPC, Figure S2 NPDE,
+  Table S2 PTA for `AUCss,24h`, and Table S3 PTA for `fAUC/MIC`) which is
+  behind the publisher paywall and not available on disk. All structural
+  equations (Equations 1-2) and final parameter estimates (Table 2) are
+  reported in the main article, so no model parameters depend on the
+  supplement.
+* **No errata** were found for this article (CrossRef and Europe PMC check,
+  December 2026; PMID 33325056 / doi:10.1111/bcp.14675 is an independent
+  clinical commentary, not a correction notice).

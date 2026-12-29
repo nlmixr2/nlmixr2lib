@@ -1,0 +1,22 @@
+names:
+- CIRCUIT_PRIME_RBC_VOL
+type: continuous
+scope: general
+units: L
+description: Volume of washed or packed red blood cells added to prime an extracorporeal
+  circuit before recirculation. Splits on the blood product's hematocrit (`HCT` /
+  100) into cellular and non-cellular fluid volumes without supplying plasma albumin.
+  Time-fixed per circuit run.
+source_aliases:
+- alias: WRBC
+  note: '`WRBC` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O''Hanlon
+    2024 Data S1 `$INPUT WRBC ; Washed red blood cells L`; Table 2 runs CPRC, NPRV,
+    APRV).'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: 'Reference: 0 L when no packed/washed RBCs are added to the prime. Ratified
+  by the maintainers 2026-12-19 (ending in `_VOL`). Pair with [[HCT]] for the hematocrit
+  of the RBC product before mixing with crystalloid.'
+gloss: canonical for washed/packed red blood cell priming volume of an extracorporeal
+  circuit
+section: Surgical history / disease state

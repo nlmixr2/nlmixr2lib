@@ -1,0 +1,13 @@
+names:
+- surge_width
+type: bare-pk
+role: Bare counterpart of `lsurge_width` (time).
+source_aliases:
+- alias: lsurge_width
+  note: see `lsurge_width`.
+  from: header
+example_models:
+- Lv_2025_melatonin.R
+- Jauslin_2011_glucose_insulin.R
+gloss: canonical bare surge-function width
+section: Bare structural PK parameters

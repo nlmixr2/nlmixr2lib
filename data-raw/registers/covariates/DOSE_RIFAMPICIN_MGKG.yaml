@@ -1,0 +1,18 @@
+names:
+- DOSE_RIFAMPICIN_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Oral rifampicin dose of the treatment group in mg per kg body weight;
+  selects the dose-dependent bioavailability
+example_models: Ernest_2023_rifampicin_mouse.R
+notes: 'Reference: continuous; the reference is read from the model equations. 10
+  mg/kg -- selects the relative bioavailability estimated per PK dose level (Ernest
+  2023 Table 1 ''F10mg/kg (fixed)'', ''F15mg/kg'' 0.743, ''F20mg/kg'' 0.845, ''F40mg/kg''
+  0.493); Selects the bioavailability estimated for the highest PK dose level (10,
+  15, 20 or 40 mg/kg) not above the dose; below 15 mg/kg the 10 mg/kg reference (F
+  = 1) applies. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family
+  (cf. `DOSE_DYP688_MGKG`). Distinct from the human `DOSE_RIFAMPICIN_MG` (mg per administration).'
+gloss: canonical for oral rifampicin dose of the treatment group in mg per kg body
+  weight
+section: Drug exposure metrics

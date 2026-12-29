@@ -1,0 +1,36 @@
+names:
+- RACE_WHITE
+type: binary
+scope: general
+units: (binary)
+description: 1 = White, 0 = non-White.
+reference_category: 0 (non-White; complement composition depends on the source paper,
+  typically pooling Black/African American, Asian, American Indian/Alaska Native,
+  Native Hawaiian/Pacific Islander, Other, Not reported, Unknown). Some papers (e.g.,
+  Hu 2014) instead use the Caucasian (RACE_WHITE = 1) subgroup as the typical-value
+  reference; the column encoding is unchanged but the model implements the effect
+  on `(1 - RACE_WHITE)`.
+source_aliases:
+- alias: RACE
+  note: '`RACE` (with values `1 = White / 0 = non-White`) -- used in `Lin_2024_casirivimab.R`.
+    Source column name `RACE` is generic; the canonical name is intentionally explicit
+    because some other models use `RACE` for a different dichotomy.'
+  from: bullet
+- alias: RACE
+  note: '`RACE` (Caucasian-vs-non-Caucasian dichotomy as named in Hu 2014 Table 2)
+    -- used in `Hu_2014_bapineuzumab.R`. Same canonical column name and 1 = White
+    / 0 = non-White encoding; the typical-value reference is the Caucasian subgroup,
+    so the model implements the 15% non-Caucasian effect on `(1 - RACE_WHITE)`.'
+  from: bullet
+example_models:
+- Lin_2024_casirivimab.R
+- Hu_2014_bapineuzumab.R
+notes: Used by papers that dichotomize race as White vs. non-White rather than decomposing
+  into separate group indicators. Sign and reference-category interpretation are inverted
+  relative to `RACE_BLACK` / `RACE_ASIAN` / etc.; do NOT combine `RACE_WHITE` with
+  the decomposed indicators in the same model. The model's typical-value reference
+  category (which subgroup gets the unmodified `lcl` / `lvc`) varies between papers
+  -- Lin 2024 uses non-White as the reference, Hu 2014 uses Caucasian (White) as the
+  reference; both share the same canonical column encoding.
+gloss: canonical for White race indicator
+section: Race / ethnicity

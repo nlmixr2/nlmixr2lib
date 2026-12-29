@@ -1,0 +1,29 @@
+names:
+- FTMSW_ENROFLOXACIN_LUNG
+type: continuous
+scope: specific
+units: percent
+description: Percentage of a 24 h dosing interval during which the total lung-tissue
+  concentration of enrofloxacin (plus active metabolite ciprofloxacin in enrofloxacin
+  molar equivalents) lies inside the mutant selection window (`MIC < C < MPC`, where
+  MIC = 0.125 ug/mL and MPC = 0.750 ug/mL for *Klebsiella pneumoniae* ZJ42 in Wei
+  2024), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model. Lung-matrix
+  sibling of `FTMSW_ENROFLOXACIN` in the `FTMSW_<DRUG>` family. Carried whole on the
+  0-100 percent scale (not a 0-1 fraction) because the fitted EC50 (15.000%) is on
+  the percent scale. Document per-model via `covariateData[[FTMSW_ENROFLOXACIN_LUNG]]$units`.
+example_models: Wei_2024_enrofloxacin_lung_tmsw.R
+notes: 'Reference: set to 0 for untreated blank-control records so the sigmoid term
+  vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model
+  exposures (Wei 2024 Table 8 lung `%TMSW`): 0, 16.79, 23.65, 18.91, 30.15, 56.14
+  and 26.36% across control and 2.5-40 mg/kg once daily for 3 days (peaking at 20
+  mg/kg and dropping at 40 mg/kg as lung concentrations spend more time above MPC
+  = 0.750 ug/mL). Lung-matrix sibling of `FTMSW_ENROFLOXACIN` in the `FTMSW_<DRUG>`
+  family, parallel to the plasma/lung split in `CMAX_ENROFLOXACIN` / `CMAX_ENROFLOXACIN_LUNG`
+  and `AUC_ENROFLOXACIN_72H` / `AUC_ENROFLOXACIN_LUNG_72H`. Because lung concentrations
+  exceed free plasma concentrations by roughly 1.5-2.6x, the 40 mg/kg lung profile
+  spends substantial time above MPC (0.750 ug/mL), pulling lung `%TMSW` down to 26.36%
+  (vs 56.14% at 20 mg/kg) and explaining the lower R^2 (0.694) of the lung `%TMSW`
+  fit.'
+gloss: canonical for the enrofloxacin lung-tissue percentage-of-interval-within-mutant-selection-window
+  PK/PD index
+section: Drug exposure metrics

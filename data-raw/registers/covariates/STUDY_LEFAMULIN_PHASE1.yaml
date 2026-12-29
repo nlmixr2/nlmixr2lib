@@ -1,0 +1,34 @@
+names:
+- STUDY_LEFAMULIN_PHASE1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in one of the Phase 1 studies (n = 98 healthy adults)
+  of the pooled lefamulin popPK model-building dataset; 0 = otherwise. Paired with
+  `STUDY_LEFAMULIN_PHASE2`; both indicators 0 selects the Phase 3 CABP studies (n
+  = 622), which are the reference stratum. Shifts clearance, distributional clearance
+  to the first peripheral compartment, and the first peripheral volume.
+reference_category: '0 with `STUDY_LEFAMULIN_PHASE2` also 0 (Phase 3 community-acquired
+  bacterial pneumonia studies). Bian 2024 Equations 1, 3 and 4 all state it explicitly:
+  "When PHASE = 3, CLPHASE = 1".'
+source_aliases:
+- alias: PHASE
+  note: derived per subject from the integer `PHASE` column of the pooled dataset
+    (`PHASE == 1` -> 1).
+  from: header
+example_models:
+- Bian_2024_lefamulin_original_ppb.R
+- Bian_2024_lefamulin_higher_ppb.R
+notes: Specific scope because the contrast is tied to the lefamulin clinical-development
+  pooled analysis. Drug-specific paper-anchored member of the `STUDY_<DRUG>_PHASE<N>`
+  family alongside `STUDY_SULDUR_PHASE2` / `STUDY_SULDUR_PHASE3` (Cammarata 2024),
+  `STUDY_POSA_PHASE3` (van Iersel 2018), `STUDY_ASP8232_PHASE2` (Snelder 2020), `STUDY_NIPOCALIMAB_PHASE1`
+  (Valenzuela 2025) and `STUDY_FARLETUZUMAB_PHASE2` (Farrell 2012). Like the sulbactam-durlobactam
+  pair this needs TWO indicators because the source stratifies across three phases;
+  keeping both columns rather than an integer `PHASE` column keeps the reference stratum
+  explicit. Subject-level (time-fixed). The underlying source is the pooled foreign
+  dataset also used by Zhang 2019 (doi:10.1093/jac/dkz088) and the FDA XENLETA review
+  (NDA 211672/211673), so the same two columns apply to any further extraction from
+  that lineage.
+gloss: canonical for Bian 2024 lefamulin phase 1 study cohort indicator
+section: Formulation / assay / study

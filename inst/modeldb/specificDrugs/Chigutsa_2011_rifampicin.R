@@ -86,7 +86,7 @@ Chigutsa_2011_rifampicin <- function() {
     label("Mean transit time MTT (h)")
     # Chigutsa 2011 Table 2 row 'MTT (h) = 1.6 (1.3, 1.8)'.
 
-    lnn <- fixed(log(19))
+    lntr <- fixed(log(19))
     label("Erlang transit-chain shape NN (unitless)")
     # Chigutsa 2011 Table 2 row 'NN = 19 (fixed)'. The Savic transit
     # chain shape parameter is fixed at 19 transit compartments;
@@ -237,7 +237,7 @@ Chigutsa_2011_rifampicin <- function() {
     mtt <- exp(lmtt + etalmtt) *
            (1 + e_sexf_mtt * SEXF) *
            (1 + e_dose_high_mtt * dose_high)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot) * snp_fdepot_factor
 
     # ------------------------------------------------------------
@@ -251,7 +251,7 @@ Chigutsa_2011_rifampicin <- function() {
     #    dose; ka drives depot -> central; first-order elimination
     #    from central.
     # ------------------------------------------------------------
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <-  ka * depot - kel * central
 
     # transit() is the only depot input; disable the normal F-based

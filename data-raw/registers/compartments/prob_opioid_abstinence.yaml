@@ -1,0 +1,13 @@
+names:
+- prob_opioid_abstinence
+role: 'Probability (0..1) that a participant with opioid use disorder is abstinent
+  from illicit opioids over the past week (negative urine drug screen and negative
+  self-report), output of a mixed-effects logistic exposure-response model. Time-varying:
+  the driver is the buprenorphine plasma concentration (or an effect-compartment concentration)
+  over the treatment course.'
+example_models: Lohmer_2026_buprenorphine_opioidUse.R
+notes: 'The observation `opioid_use` is fitted through this probability as rxode2
+  category 1. A probability of abstinence, not of use: one minus it is the probability
+  of a positive week.'
+gloss: canonical probability of a week without illicit opioid use
+section: Survival / dropout cumulative-hazard compartments

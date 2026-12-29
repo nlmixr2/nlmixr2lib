@@ -128,12 +128,12 @@ table collects them.
 | `lfdepot` | 0.772 (fixed) | Companion Table 1, footnote * |
 | `lkd`, `lk2`, `lkoff`, `lkdeg` | 71.9 nmol/L; 23.4, 0.612, 0.110 /h | Companion Table 1 |
 | `lrmaxc`, `lrmaxp`, `lcf1` | 5.0, 13000 nmol; 2.80 | Companion Table 1 (`R_maxP` printed "13.0 mmol"; see below) |
-| `lkout_glp_lin`, `ls1`, `lcf2`, `lbl_glp` | 2.07 /h; 0.049 /g; 0.641; 1.68 pmol/L | Table 1, p. 380 |
+| `lkout_glp_lin`, `ls1`, `lcf2`, `lrbase_glp` | 2.07 /h; 0.049 /g; 0.641; 1.68 pmol/L | Table 1, p. 380 |
 | `lfdepot_breakfast/lunch/dinner/snack` | 0.796, 0.865, 0.817, 0.342 | Table 1 (`F_B`, `F_L`, `F_D`, `F_S`) |
 | `lka_breakfast/lunch/dinner/snack` | 0.732, 0.520, 0.252, 0.169 /h | Table 1 (`k_aB`, `k_aL`, `k_aD`, `k_aS`) |
-| `lbl_glc`, `lkout_glc`, `ls5`, `ls4` | 133 mg/dL; 0.334 /h; 0.584 mL/mIU; 1.90 L/pmol | Table 1 (`S5` prefix per Figure 7B) |
+| `lrbase_glc`, `lkout_glc`, `ls5`, `ls4` | 133 mg/dL; 0.334 /h; 0.584 mL/mIU; 1.90 L/pmol | Table 1 (`S5` prefix per Figure 7B) |
 | `lv_glc` | 250 dL | **Not published** -- back-solved from Figure 3 |
-| `lbl_ins`, `lkout_ins`, `ls3`, `ls2` | 9.75 mIU/L; 14.0 /h; 0.0185 dL/mg; 0.0701 L/pmol | Table 1 |
+| `lrbase_ins`, `lkout_ins`, `ls3`, `ls2` | 9.75 mIU/L; 14.0 /h; 0.0185 dL/mg; 0.0701 L/pmol | Table 1 |
 | IIV (all etas) | BSV% squared | Table 1 "BSV (%)"; S-ADAPT reports sqrt(variance) (Methods p. 376) |
 | Residual error (5 outputs) | `CV`/`SD` pairs | Table 1 (PD) and companion Table 1 (PK) |
 | Meal gut ODEs, `Glc_Gut` | n/a | Methods "Structural PD model", p. 375 |
@@ -553,7 +553,7 @@ claims <- tibble::tribble(
   "Half-life of vildagliptin hydrolysis by DPP-4 = 6.3 h (companion Abstract)",
     6.3,  log(2) / th("lkdeg"),
   "Endogenous glucose production is physiological (mg/kg/min, 91 kg) -- consistency check on the back-solved V_glc",
-    2.0,  th("lbl_glc") * th("lkout_glc") * th("lv_glc") / 60 / 91
+    2.0,  th("lrbase_glc") * th("lkout_glc") * th("lv_glc") / 60 / 91
 ) |>
   dplyr::mutate(pct_diff = 100 * (reproduced - published) / published)
 

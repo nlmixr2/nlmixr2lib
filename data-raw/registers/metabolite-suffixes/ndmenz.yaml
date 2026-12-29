@@ -1,0 +1,30 @@
+names:
+- ndmenz
+role: N-desmethyl enzalutamide, the major active metabolite of the androgen-receptor
+  inhibitor enzalutamide, formed by CYP2C8/CYP3A4-mediated N-demethylation. It has
+  anti-androgen potency clinically comparable to the parent and circulates at a similar
+  steady-state concentration with a longer half-life (approximately 7.8-8.6 days versus
+  5.8 days for enzalutamide), so it contributes roughly half of the total pharmacologically
+  active exposure and must be carried explicitly in any model of an enzalutamide drug-drug
+  interaction.
+source_aliases:
+- alias: M2
+  note: '`M2` -- the metabolite code used in some enzalutamide regulatory documents.
+    Do NOT map this onto the registered `m2` suffix, which is N-desmethyl-bedaquiline.'
+  from: bullet
+example_models: Hadigol_2026_talazoparib_enzalutamide.R
+notes: 'Follows the `ndm<drug>` contraction established by `ndmsel` (N-desmethyl-selumetinib),
+  `ndmima` (N-desmethyl-imatinib) and `ndmclb` (N-desmethylclobazam), so the suffix
+  reads as `n-desmethyl-enz`, and pairs with the `enz` sibling-drug suffix for the
+  parent. Unlike `ndmima` and `ndmclb`, the founding model''s metabolite clearance
+  and volume are NOT scaled by an unidentifiable fraction metabolised: Hadigol 2026
+  resolves the same Fmet-versus-Vcn unidentifiability the other way round, by FIXING
+  `fm` to 0.634 from a published enzalutamide PBPK model and estimating `Vcn` freely,
+  so `central_ndmenz` holds a true amount. Whichever way a source resolves it, only
+  one of the pair can be estimated -- see the `fm` entry in `parameter-names.md`.
+  Note also that in the founding model the parent itself carries a suffix (`enz`)
+  rather than the bare canonical names, because the substrate of interest in that
+  paper is a third drug (talazoparib); a metabolite suffix does not imply that its
+  parent is unsuffixed.'
+gloss: canonical N-desmethyl-enzalutamide suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,19 @@
+names:
+- mgfrcfb
+role: 'Absolute change in the glomerular filtration rate MEASURED by the plasma clearance
+  of an exogenous filtration marker (iohexol, iothalamate, inulin, 51Cr-EDTA, 99mTc-DTPA),
+  in mL/min/1.73 m^2. Signed: a NEGATIVE value is a fall in filtration (for SGLT2
+  inhibitors, the expected acute haemodynamic dip). Algebraic output in the founding
+  model (no ODE state).'
+source_aliases:
+- alias: mGFR
+  note: '`mGFR`, `Measured GFR (ml/min/1.73 m2)` -- van der Aart-van der Beek 2021
+    Table 3 and Figure 3.'
+  from: header
+example_models: vanderAartvanderBeek_2021_dapagliflozin_mgfr.R
+notes: Sibling of `egfrcfb`, kept separate because a tracer-measured GFR and a creatinine-based
+  estimate respond differently to drugs that alter creatinine secretion or muscle
+  mass, and the founding paper analysed both and chose the measured one. As a covariate
+  the two share `CRCL`; as an output they are not interchangeable.
+gloss: canonical change in measured glomerular filtration rate output
+section: Depression-severity clinical scores

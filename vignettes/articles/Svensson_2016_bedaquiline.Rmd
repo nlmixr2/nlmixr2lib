@@ -48,7 +48,7 @@ Per-parameter origins are recorded as inline comments next to each `ini()` entry
 | Parameter / equation | Value | Source |
 |---|---|---|
 | `lmat` (mean absorption time, h) | log(0.66 × 6) ≈ log(3.97) | THETA(9); Svensson 2016 Table 3 "MAT, fraction of 6 hours" |
-| `logitfr` (fraction of MAT in delay) | logit(0.466) | THETA(10); Table 3 "FR" |
+| `logitfmat` (fraction of MAT in delay) | logit(0.466) | THETA(10); Table 3 "FR" |
 | `lcl` (CL/F) | log(2.616) | THETA(11); Table 3 "CL/F = 2.62 L/h" |
 | `lvc` (Vc/F) | log(198.34) | THETA(12); Table 3 "V/F = 198 L/70 kg" |
 | `lq` (Q1/F) | log(3.658) | THETA(13); Table 3 "Q1/F = 3.66 L/h" |

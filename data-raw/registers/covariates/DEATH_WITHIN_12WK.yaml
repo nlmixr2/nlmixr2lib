@@ -1,0 +1,28 @@
+names:
+- DEATH_WITHIN_12WK
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject died within 12 weeks of starting treatment; 0 = the subject
+  was alive 12 weeks after starting treatment. A subject-level, time-fixed stratum
+  defined by an outcome observed after the PK sampling, used by a source paper to
+  split a cohort by severity of illness. It is not a baseline measurement and cannot
+  be known when the drug is given, so a model carrying it describes the stratum, not
+  a predictor usable for dosing.
+reference_category: 0 (survived 12 weeks).
+source_aliases:
+- alias: DIED
+  note: '`DIED` / `PATIENT == 2` -- Abdelgawad 2022 control-stream columns (`DIED`
+    1 = died within 12 weeks, `-99` for outpatients whose outcome was not recorded;
+    `PATIENT` 2 = hospitalized and died within 12 weeks): `DEATH_WITHIN_12WK = as.integer(PATIENT
+    == 2)`.'
+  from: bullet
+example_models:
+- Abdelgawad_2022_rifampicin.R
+- Abdelgawad_2022_pyrazinamide.R
+notes: Only read together with `OUTPATIENT = 0` in the founding models; outpatients
+  carry 0. Distinct from `TTD` (time to death, a continuous event time) and from `MORTRISK_HIGH`
+  (a baseline composite risk score). A paper that stratifies by death over a different
+  window registers its own `DEATH_WITHIN_<window>` indicator.
+gloss: canonical for death-within-12-weeks outcome stratum indicator
+section: Occasion / period (IOV)

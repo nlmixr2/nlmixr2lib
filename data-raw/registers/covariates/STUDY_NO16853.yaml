@@ -1,0 +1,32 @@
+names:
+- STUDY_NO16853
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator for the randomized phase II noninferiority study NO16853
+  in the Bruno 2012 pooled metastatic-breast-cancer analysis: 1 = NO16853, 0 = the
+  pivotal phase III study SO14999. Time-fixed per subject. Study NO16853 compared
+  capecitabine 825 mg/m^2 twice daily with the registered 1,250 mg/m^2 dose, both
+  plus docetaxel 75 mg/m^2; SO14999 established the registered dose against single-agent
+  docetaxel roughly a decade earlier.'
+reference_category: 0 (study SO14999).
+source_aliases:
+- alias: STUD
+  note: '`STUD` -- Bruno 2012 NONMEM `$INPUT` column; the control stream tests `IF(STUD.EQ.2)`,
+    i.e. `STUD = 2` is NO16853 and `STUD = 1` is SO14999.'
+  from: bullet
+example_models:
+- Bruno_2012_capecitabine_docetaxel_tgi.R
+- Bruno_2012_capecitabine_docetaxel_os.R
+- Bruno_2012_capecitabine_docetaxel_pfs.R
+notes: The indicator carries three distinct effects across the paper's three models,
+  which is why it is a single column rather than three. Bruno 2012 attributes the
+  longer survival in NO16853 to a change in the standard of care between the two studies
+  (the prognostic factors in the model could not explain it) and the longer PFS partly
+  to the different progression-assessment criteria -- WHO in SO14999, RECIST in NO16853
+  -- which is also the stated reason for the larger residual error in the older study.
+  The clinical trial simulations in the paper were conditioned on NO16853, so `STUDY_NO16853
+  = 1` is the natural setting when re-running the published framework.
+gloss: canonical for the Bruno 2012 metastatic-breast-cancer study NO16853 cohort
+  indicator
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

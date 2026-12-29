@@ -40,6 +40,13 @@ Schropp_2019_bsab_tmdd_full <- function() {
   # `specimen` is "not applicable" for the receptor and complex states: they are
   # membrane-borne species on two unnamed cell types, not anything drawn into a
   # sampled matrix.
+  paper_specific_parameters <- c(
+    "lkoff1",
+    "lkoff2",
+    "lkon1",
+    "lkon2"
+  )
+
   compartmentData <- list(
     depot_sc = list(
       analyte = "bispecific antibody (s.c. depot)",

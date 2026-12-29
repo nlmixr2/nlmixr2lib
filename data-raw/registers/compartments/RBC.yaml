@@ -1,0 +1,5 @@
+names:
+- RBC
+role: Red blood cell count PD output.
+gloss: canonical red blood cell count
+section: Standard clinical PD-output biomarkers

@@ -25,7 +25,11 @@ Kim_2026_zolpidem_dsst <- function() {
     "CPT Pharmacometrics Syst Pharmacol. 2026;15:e70208.",
     "doi:10.1002/psp4.70208.",
     "PK layer fixed from the companion final PK model; see",
-    "modellib('Kim_2026_zolpidem')."
+    "modellib('Kim_2026_zolpidem').",
+    "Also presented as Kim HC, Sunwoo J, Yoon S, Jang IJ, Chung JY. Population",
+    "pharmacokinetic-pharmacodynamic analysis of zolpidem to explore sex",
+    "differences in healthy volunteers. PAGE 33 (2025) Abstr 11505",
+    "[www.page-meeting.org/?abstract=11505]."
   )
   vignette <- "Kim_2026_zolpidem"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
@@ -219,7 +223,7 @@ Kim_2026_zolpidem_dsst <- function() {
     lmtt <- fixed(log(0.25))
     label("Mean transit time of the absorption chain (h)")                      # Kim 2026 Table 2: MTT = 0.25 h. Data S2 $THETA(4) = "(0.25) FIX".
 
-    lnn <- fixed(log(19.4))
+    lntr <- fixed(log(19.4))
     label("Number of transit compartments (unitless)")                           # Kim 2026 Table 2: NN = 19.4. Data S2 $THETA(5) = "(19.4) FIX".
 
     lfdepot <- fixed(log(1))
@@ -319,7 +323,7 @@ Kim_2026_zolpidem_dsst <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     ic50       <- exp(lic50 + etalic50) * cov_ic50
@@ -335,7 +339,7 @@ Kim_2026_zolpidem_dsst <- function() {
     # Identical to the companion PK model; see modellib("Kim_2026_zolpidem")
     # for the derivation of the Savic transit input from the Data S1 $DES
     # block.
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # --- 5. Bioavailability -------------------------------------------------
@@ -352,7 +356,10 @@ Kim_2026_zolpidem_dsst <- function() {
     # Day -1 assessment (-23 h) as t = 1 h so that dosing occurs at
     # t = 24 h; event tables driving this model must place the dose there
     # for the learning term to be on the scale the authors estimated.
-    edrug  <- Cc^hill / (ic50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    edrug  <- cc_pos^hill / (ic50^hill + cc_pos^hill)
     elearn <- rbase + emax_learn * time / (time + t50_learn)
     DSST   <- elearn * (1 - edrug)
 

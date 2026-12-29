@@ -1,0 +1,21 @@
+names:
+- DOSE_CIS43LS_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The single intravenous CIS43LS dose in mg/kg. Time-fixed per subject.
+source_aliases:
+- alias: DOSE_CONT
+  note: '`DOSE_CONT` -- Tran 2026 Monolix covariate (`beta_Vc_DOSE_CONT`).'
+  from: bullet
+- alias: DOSE_mgkg
+  note: '`DOSE_mgkg` -- Tran 2026 analysis-code column.'
+  from: bullet
+example_models: Tran_2026_cis43ls.R
+notes: 'Reference: enters log Vc linearly and uncentred, `exp(e_dose_vc * DOSE_CIS43LS_MGKG)`
+  with `e_dose_vc = -0.0028` (Tran 2026 Table 1). Fitted doses: 10 and 40 mg/kg. Well-formed
+  member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A covariate, not the dosed
+  amount: the infusion `amt` in mg is `DOSE_CIS43LS_MGKG * WT`, and the two must agree
+  in a simulation.'
+gloss: canonical for the administered CIS43LS dose per kilogram of body weight
+section: Inflammation markers

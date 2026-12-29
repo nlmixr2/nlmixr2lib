@@ -1,0 +1,26 @@
+names:
+- FORM_BELZ_FMF
+type: binary
+scope: specific
+units: (binary)
+description: Belzutifan final market formulation (film-coated tablet) indicator; 0
+  = oral compressed fit-for-purpose (FFP) tablet
+reference_category: 0 (FFP oral compressed fit-for-purpose tablet)
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- source spelling in `Marathe_2023_belzutifan.R`; no value transformation.'
+  from: bullet
+example_models: Marathe_2023_belzutifan.R
+notes: 'Per-dose-record indicator. Linear-deviation effect on the absorption rate
+  constant: KA = KApop * (1 + (-0.47) * FORM_BELZ_FMF), i.e. a 47.4% reduction in
+  KA for the film-coated final market formulation relative to the FFP compressed tablet
+  (2.40 -> 1.26 1/h; Marathe 2023 Table 3). Formulation had no effect on AUCss (Discussion).
+  Assessed in a crossover relative- bioavailability study (Study 6), so a subject
+  can contribute both levels; Table S2 reports 190 (79.5%) FFP and 67 (28.0%) FMF
+  records. The source control stream (supplement 2) codes FORM = 1 for FFP (the most
+  common level, reference), FORM = 2 for FMF, and FORM = -99 for missing, with missing
+  mapped onto the FFP reference; the canonical column is re-oriented as FORM_BELZ_FMF
+  = 1 for FMF and 0 for FFP or missing. Formulation was tested on lag time in the
+  SCM but not retained (Table S3).'
+gloss: canonical for belzutifan final market formulation (film-coated tablet) indicator
+section: Formulation / assay / study

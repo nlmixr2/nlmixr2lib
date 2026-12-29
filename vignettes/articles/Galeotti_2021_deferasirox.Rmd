@@ -1,0 +1,501 @@
+---
+title: "Deferasirox (Galeotti 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Deferasirox (Galeotti 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Galeotti_2021_deferasirox"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Galeotti_2021_deferasirox"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13081238> (open access)
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics13081238/s1>
+  (Ctrough statistics by toxicity group, Tables S1-S12; no model code)
+
+# Population
+
+Galeotti et al. studied 39 children (26 male, 13 female) aged 2-17 years who
+had received an allogeneic haematopoietic stem cell transplant after
+myeloablative conditioning at IRCCS Burlo Garofolo, Trieste, Italy, and who
+were chelated with oral deferasirox once daily for severe systemic iron
+overload diagnosed by abdominal MRI. The median dose was 500 mg/day (range
+406-1000 mg/day). Table 1 of the paper gives the cohort medians (IQR): age 9.5
+(5.3-14.0) years, weight 30.0 (18.6-45.8) kg, lean body mass 26.0
+(17.0-39.2) kg, AST 31.5 (22.0-42.0) U/L, ALT 31.0 (24.0-52.8) U/L, direct
+bilirubin 0.2 (0.1-0.3) mg/dL and serum creatinine 0.5 (0.3-0.9) mg/dL.
+All patients had steady-state trough samples at routine monthly visits; 7 also
+had a dense 24-h profile (1, 2, 4, 6, 9, 12, 22 h and pre-dose).
+
+The same information is available programmatically via
+`readModelDb("Galeotti_2021_deferasirox")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment, first-order absorption, mixed residual error | n/a | Section 2.3 and 3.3 (NONMEM ADVAN2 TRANS2) |
+| `fdepot` = 0.7 - 1.2 (LBM/60 - 0.5)^2 | n/a | Eq. 1 |
+| `cl` = theta1 exp(-k theta4 (Bil/0.2)(ALT/45)(Crea/Crea_th)) exp(eta1), k = 1 if Bil, ALT, Crea and AST are all below threshold, else k = 3 | n/a | Eq. 2 |
+| Thresholds: direct bilirubin 0.2 mg/dL, ALT 45 U/L, AST 45 U/L | n/a | Text after Eq. 4 |
+| Creatinine threshold `creat_th` by age and sex | 0.4-1.3 mg/dL | Table 2 |
+| `vc` = theta2 WT^0.75 exp(eta2) | n/a | Eq. 3 |
+| `ka` = theta3 exp(-LBM/60) exp(eta3) | n/a | Eq. 4 |
+| `lcl` (theta1) | log(1.39 L/h) | Table 3 |
+| `lvc` (theta2) | log(1.40 L/kg^0.75) | Table 3 |
+| `lka` (theta3) | log(1.02 1/h) | Table 3 |
+| `e_dbil_alt_creat_cl` (theta4) | 0.0916 | Table 3 |
+| `e_wt_vc` | 0.75 (fixed) | Eq. 3 |
+| `etalcl` | 0.55^2 | Table 3, omega1 |
+| `etalvc` | 0.48^2 | Table 3, omega2 |
+| `etalka` | 0.48^2 | Table 3, omega3 |
+| `propSd` | 0.48 | Table 3, sigma1 |
+| `addSd` | 1.32 mg/L | Table 3, sigma2 |
+
+# Covariate functions
+
+The creatinine threshold is computed inside the model from `AGE` and `SEXF`.
+Solving the typical-value model at one age per Table 2 row reproduces that
+table exactly.
+
+```{r creat-threshold}
+mod <- readModelDb("Galeotti_2021_deferasirox")
+mod_typical <- rxode2::zeroRe(mod)
+
+# zeroRe() leaves no omega, so rxSolve() warns on every multi-subject solve.
+# Typical-value solves are intended here; muffle that one warning only.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typical, ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+table2 <- tibble::tribble(
+  ~SEXF, ~AGE, ~creat_th_paper,
+  0, 2, 0.4,
+  0, 3, 0.5,
+  0, 4, 0.5,
+  0, 7, 0.6,
+  0, 10, 0.7,
+  0, 12, 0.8,
+  0, 14, 0.9,
+  0, 16, 1.3,
+  1, 3, 0.4,
+  1, 4, 0.5,
+  1, 6, 0.6,
+  1, 9, 0.7,
+  1, 15, 0.7,
+  1, 16, 1.1
+) |>
+  mutate(id = row_number())
+
+table2_events <- table2 |>
+  transmute(
+    id, SEXF, AGE,
+    time = 1, evid = 0, amt = 0, cmt = "central",
+    WT = 30, LBM = 26, DBIL = 0.2 * 17.1, ALT = 31, AST = 31.5, CREAT = 0.5
+  )
+
+table2_sim <- solve_typical(events = table2_events) |>
+  as.data.frame() |>
+  select(id, creat_th) |>
+  left_join(table2, by = "id")
+
+knitr::kable(
+  table2_sim |>
+    mutate(Sex = ifelse(SEXF == 1, "female", "male")) |>
+    select(Sex, AGE, creat_th_paper, creat_th) |>
+    rename(
+      "Age (years)" = AGE,
+      "Table 2 threshold (mg/dL)" = creat_th_paper,
+      "Model threshold (mg/dL)" = creat_th
+    ),
+  caption = "Creatinine thresholds: Table 2 of Galeotti 2021 against the packaged model."
+)
+
+# Same deterministic function on both sides, so an exact comparison is right.
+stopifnot(isTRUE(all.equal(table2_sim$creat_th, table2_sim$creat_th_paper)))
+```
+
+Clearance falls exponentially with the product of the three laboratory ratios,
+and the slope triples once any of direct bilirubin, ALT, AST or creatinine
+reaches its threshold. The Discussion notes that impaired liver and kidney
+function can lower deferasirox clearance by more than 20%; with the abnormal
+branch that needs a ratio product above `log(1 / 0.8) / (3 * 0.0916)` = 0.81.
+
+```{r cl-multiplier, fig.width = 6, fig.height = 4}
+theta4 <- 0.0916
+cl_mult <- expand.grid(
+  product = seq(0, 4, by = 0.05),
+  branch = c("all below threshold (theta4)", "any at/above threshold (3 x theta4)")
+) |>
+  mutate(
+    k = ifelse(grepl("^all", branch), 1, 3),
+    multiplier = exp(-k * theta4 * product)
+  )
+
+ggplot(cl_mult, aes(product, multiplier, colour = branch)) +
+  geom_line() +
+  geom_hline(yintercept = 0.8, linetype = "dashed") +
+  labs(
+    x = "(Bil/0.2) x (ALT/45) x (Crea/Crea_th)",
+    y = "CL / theta1",
+    colour = NULL,
+    caption = "Eq. 2 of Galeotti 2021. Dashed line: 20% reduction."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort
+
+The observed data are not public. The virtual cohort below approximates the
+Table 1 demographics:
+
+* Age uniform on 2-18 years; sex female with probability 13/39.
+* Weight from the CDC 2000 sex-averaged median weight-for-age (which gives
+  30.9 kg at the cohort median age of 9.5 years against 30.0 kg observed),
+  with 15% log-normal scatter.
+* Lean body mass = 0.87 x weight (the ratio of the Table 1 medians, 26/30).
+* AST, ALT, direct bilirubin and creatinine drawn independently from
+  log-normal distributions with the Table 1 median and an SD on the log scale
+  from the Table 1 IQR, `log(Q3 / Q1) / 1.349`.
+* Deferasirox once daily at 16.7 mg/kg (the median 500 mg/day divided by the
+  median 30 kg), limited to the observed 406-1000 mg/day range.
+
+```{r cohort}
+# CDC 2000 50th-percentile weight-for-age, sexes averaged. Reference data for
+# building the virtual cohort only, not a model parameter.
+cdc_age_yr <- 2:18
+cdc_wt_kg <- c(
+  12.5, 14.3, 16.3, 18.3, 20.7, 23.2, 26.0, 29.2, 32.7,
+  36.7, 41.3, 46.0, 50.6, 54.6, 58.0, 60.6, 62.6
+)
+
+lnorm_from_iqr <- function(n, median, q1, q3) {
+  exp(rnorm(n, log(median), log(q3 / q1) / 1.349))
+}
+
+set.seed(20210811)
+rxode2::rxSetSeed(20210811)
+n_sub <- 200L
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  AGE = runif(n_sub, 2, 18),
+  SEXF = rbinom(n_sub, 1, 13 / 39)
+) |>
+  mutate(
+    WT = stats::approx(cdc_age_yr, cdc_wt_kg, xout = AGE, rule = 2)$y *
+      exp(rnorm(n_sub, 0, 0.15)),
+    LBM = 0.87 * WT,
+    AST = lnorm_from_iqr(n_sub, 31.5, 22.0, 42.0),
+    ALT = lnorm_from_iqr(n_sub, 31.0, 24.0, 52.8),
+    DBIL = 17.1 * lnorm_from_iqr(n_sub, 0.2, 0.1, 0.3),
+    CREAT = lnorm_from_iqr(n_sub, 0.5, 0.3, 0.9),
+    dose = pmin(pmax(WT * 500 / 30, 406), 1000),
+    treatment = cut(
+      WT,
+      breaks = c(0, 20, 40, Inf),
+      labels = c("WT < 20 kg", "WT 20-40 kg", "WT >= 40 kg"),
+      right = FALSE
+    )
+  )
+
+# One steady-state dose (ss = 1, ii = 24 h) at time 0, observed over the
+# following 24-h interval. Children with markedly abnormal laboratory values
+# have half-lives of several days, so a finite dose train would leave them
+# short of steady state.
+obs_times <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24)
+
+dose_rows <- cohort |>
+  transmute(id, time = 0, evid = 1L, amt = dose, cmt = "depot", ii = 24, ss = 1L)
+obs_rows <- cohort |>
+  select(id) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, cmt = "central", ii = 0, ss = 0L)
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  left_join(
+    cohort |> select(id, AGE, SEXF, WT, LBM, AST, ALT, DBIL, CREAT, treatment),
+    by = "id"
+  ) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+cohort |>
+  summarise(
+    across(
+      c(AGE, WT, LBM, AST, ALT, CREAT, dose),
+      ~ sprintf("%.1f (%.1f-%.1f)", median(.x), quantile(.x, 0.25), quantile(.x, 0.75))
+    ),
+    `DBIL (mg/dL)` = sprintf(
+      "%.2f (%.2f-%.2f)", median(DBIL / 17.1),
+      quantile(DBIL / 17.1, 0.25), quantile(DBIL / 17.1, 0.75)
+    )
+  ) |>
+  tidyr::pivot_longer(everything(), names_to = "Covariate", values_to = "Median (IQR)") |>
+  knitr::kable(caption = "Virtual cohort covariates (compare with Table 1 of Galeotti 2021).")
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events, keep = c("treatment"), maxsteps = 500000L
+) |>
+  as.data.frame() |>
+  mutate(tad = time)
+
+sim_typical <- solve_typical(
+  events = events, keep = c("treatment"), maxsteps = 500000L
+) |>
+  as.data.frame() |>
+  mutate(tad = time)
+
+# A failed steady-state solve returns NA for that subject, which the PKNCA
+# filter below would otherwise drop without a trace.
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim_typical$Cc),
+  length(unique(sim$id)) == n_sub
+)
+```
+
+## Closed-form steady-state check
+
+For each subject the typical-value steady-state solve should equal the
+closed-form one-compartment oral steady-state profile built from the same
+individual `cl`, `vc`, `ka` and `fdepot`. Both sides use the same parameters,
+so the difference is ODE solver error only.
+
+```{r closed-form}
+ss_check <- sim_typical |>
+  left_join(cohort |> select(id, dose), by = "id") |>
+  mutate(
+    k = cl / vc,
+    tau = 24,
+    cc_closed = fdepot * dose * ka / (vc * (ka - k)) *
+      (exp(-k * tad) / (1 - exp(-k * tau)) - exp(-ka * tad) / (1 - exp(-ka * tau))),
+    rel_diff = abs(Cc - cc_closed) / cc_closed
+  )
+
+stopifnot(max(ss_check$rel_diff) < 1e-3)
+summary(ss_check$rel_diff)
+```
+
+# Replicate published figures
+
+## Figure 3: visual predictive check
+
+Figure 3 of the paper is a VPC of all steady-state samples against time after
+dose. Read off the figure, the observed median is about 15-17 mg/L between
+0.5 and 6 h after dose and about 5 mg/L at the 24-h trough; the simulated
+95% confidence interval of the median spans roughly 13-25 mg/L over 0-6 h
+and roughly 0-10 mg/L at 21-24 h.
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+vpc <- sim |>
+  group_by(tad) |>
+  summarise(
+    Q025 = quantile(sim, 0.025, na.rm = TRUE),
+    Q50 = quantile(sim, 0.50, na.rm = TRUE),
+    Q975 = quantile(sim, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+fig3_observed <- tibble::tribble(
+  ~tad, ~median_obs,
+  1.5, 15.5,
+  6.0, 17.0,
+  10.0, 5.5,
+  14.0, 6.5,
+  17.0, 2.5,
+  23.8, 5.5
+)
+
+ggplot(vpc, aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  geom_point(data = fig3_observed, aes(tad, median_obs), colour = "red", shape = 4, size = 3) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Deferasirox (mg/L)",
+    title = "Steady-state VPC (median and 95% prediction interval)",
+    caption = paste(
+      "Replicates Figure 3 of Galeotti 2021.",
+      "Red crosses: observed medians read off the figure by the maintainers."
+    )
+  )
+```
+
+```{r figure-3-check}
+median_early <- median(sim$sim[sim$tad >= 1 & sim$tad <= 6])
+median_trough <- median(sim$sim[sim$tad == 24])
+c(median_early = median_early, median_trough = median_trough)
+
+# Bounds are the simulated-median confidence bands of Figure 3 (about 13-25
+# mg/L over 0-6 h and 0-10 mg/L at 21-24 h), widened for the uncertainty of
+# reading them off the figure. A wrong clearance, volume or bioavailability
+# moves both medians well outside these bands.
+stopifnot(
+  median_early > 8, median_early < 30,
+  median_trough > 0.5, median_trough < 12
+)
+```
+
+## Figure 4 and the toxicity thresholds
+
+The paper reports measured troughs pooled over all patients and occasions in
+Table S1: 54 measurements with a mean of 14.4 mg/L (18 measurements averaging
+34.8 mg/L in patients with hepatic/renal toxicity, 36 averaging 4.2 mg/L in
+those without). The abstract's "32.4 +/- 23.2 mg/L" is not reproduced by any
+combination of the Table S1 groups. The paper proposes trough thresholds of
+7.0 mg/L (hepatic/renal toxicity) and 11.5 mg/L (haematological toxicity).
+
+```{r trough-summary}
+trough <- sim |>
+  filter(tad == 24) |>
+  select(id, treatment, ipred = Cc, sim)
+
+trough_summary <- trough |>
+  summarise(
+    n = n(),
+    `median IPRED (mg/L)` = median(ipred),
+    `mean IPRED (mg/L)` = mean(ipred),
+    `% above 7.0 mg/L` = 100 * mean(ipred > 7),
+    `% above 11.5 mg/L` = 100 * mean(ipred > 11.5)
+  )
+knitr::kable(trough_summary, digits = 1, caption = "Simulated steady-state troughs (individual predictions).")
+```
+
+The mean simulated trough is `r sprintf("%.1f", mean(trough$ipred))` mg/L
+against the pooled measured mean of 14.4 mg/L. The measured troughs come from
+routine monitoring of children who stayed on therapy, 18 of the 54 came from
+patients with hepatic/renal toxicity, and the doses did not follow the rule
+assumed here, so this comparison is descriptive and is not asserted. Both
+means are pulled up by a long right tail: the median simulated trough is
+`r sprintf("%.1f", median(trough$ipred))` mg/L.
+
+# PKNCA validation
+
+The paper reports no NCA. Steady-state exposure over the last dosing interval
+is summarised by weight band.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+
+nca_summary |>
+  rename(
+    "Weight band" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (mg/L)" = cmin,
+    "AUC0-24 (mg*h/L)" = auclast,
+    "Cav (mg/L)" = cav
+  ) |>
+  knitr::kable(digits = 2, caption = "Median simulated steady-state NCA by weight band.")
+
+# AUC0-24 at steady state equals F * dose / CL for every subject.
+auc_check <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auclast = PPORRES) |>
+  left_join(
+    sim |> filter(tad == 0) |> select(id, cl, fdepot),
+    by = "id"
+  ) |>
+  left_join(cohort |> select(id, dose), by = "id") |>
+  mutate(rel = auclast / (fdepot * dose / cl) - 1)
+# Linear-up/log-down AUC on a 19-point grid against the exact F * dose / CL:
+# the only gap is trapezoid error around the absorption peak, and it
+# varies with each subject's ka, so assert on the centre and the 90th
+# percentile.
+stopifnot(
+  abs(median(auc_check$rel)) < 0.02,
+  quantile(abs(auc_check$rel), 0.9) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+- **Omega and sigma scale.** Table 3 prints omega and sigma without a square.
+  The printed RSE of omega1 (11.9%) matches the value expected for an SD
+  estimated from 39 subjects (1/sqrt(2 x 39) = 11.3%) and not for a variance
+  (22.6%), and the bootstrap interval of omega1 (0.42-0.65) has the relative
+  width expected for an SD. The omegas are therefore read as SDs on the log
+  scale and squared for `ini()`. The sigmas are read on the same SD scale as
+  the omegas in the same table: `propSd = 0.48`, `addSd = 1.32 mg/L`.
+- **Units of theta4.** Table 3 lists theta4 in L/h, but Eq. 2 multiplies it by a
+  product of dimensionless laboratory ratios inside an exponential, so it is
+  unitless here.
+- **Units of theta2.** Table 3 lists theta2 in L/kg; with Eq. 3 (`V = theta2 x
+  WT^0.75`, no reference weight) its unit is L/kg^0.75.
+- **AST in Eq. 2.** AST appears only in the condition that selects theta4 or
+  3 x theta4, not in the exponent, exactly as printed.
+- **Constants in Eq. 1 and Eq. 4.** The bioavailability constants (0.7, 1.2,
+  0.5, 60 kg) and the 60 kg divisor of the absorption-rate term have no
+  estimate or RSE in Table 3 and are coded as constants. F1 has no random
+  effect. F1 turns negative above a lean body mass of about 75.8 kg, outside
+  the paediatric range the model was fitted to.
+- **Age bands of Table 2.** Table 2 lists integer-year bands with gaps
+  (e.g. male 3-4 then 5-9 years); the model reads them as completed years,
+  so the male 3-4 band covers 3 <= AGE < 5.
+- **Direct bilirubin units.** The canonical `DBIL` column is in umol/L; the
+  model divides by 17.1 to recover the paper's mg/dL before applying the
+  0.2 mg/dL threshold.
+- **Lean body mass formula.** The paper does not say how LBM was computed;
+  the virtual cohort uses 0.87 x weight, the ratio of the Table 1 medians.
+- **Dose rule.** Individual doses are not reported. The cohort uses 16.7 mg/kg
+  once daily limited to 406-1000 mg/day, the reported median dose over the
+  median weight, within the reported dose range.
+- **Laboratory covariates** are drawn independently of each other and of age,
+  so the cohort lacks whatever correlation existed in the study (for example
+  between creatinine and age).
+- **Figure 3 values** used in the VPC comparison were read off the published
+  figure by the maintainers and are approximate.
+- No correction notice for this article was found in Europe PMC as of
+  2026-12-04.

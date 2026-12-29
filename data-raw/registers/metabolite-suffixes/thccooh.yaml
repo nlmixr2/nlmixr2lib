@@ -1,0 +1,22 @@
+names:
+- thccooh
+role: 11-nor-9-carboxy-delta-9-tetrahydrocannabinol (THC-COOH), the inactive terminal
+  oxidative metabolite of delta-9-tetrahydrocannabinol, formed from `11oh` and the
+  principal circulating and urinary cannabinoid marker after the parent has cleared.
+  MW 344.4 g/mol.
+source_aliases:
+- alias: THCCOOH
+  note: '`THC-COOH`, `THCCOOH`, `11-nor-9-carboxy-THC`, `carboxy-THC` -- translate
+    to `thccooh`.'
+  from: header
+- alias: thccooh
+  note: '`THC-COOH`, `THCCOOH`, `11-nor-9-carboxy-THC`, `carboxy-THC` -- translate
+    to `thccooh`.'
+  from: header
+example_models: Li_2025_tetrahydrocannabinol.R
+notes: Carries the drug stem because a bare `cooh` would read as a generic carboxy
+  metabolite of any parent; unlike the positional-hydroxy family (`3oh` ... `11oh`)
+  there is no numeric locant to anchor it. Distinct from `11oh`, its precursor, and
+  from `cpq` (carboxyprimaquine) and `oselcarb` (oseltamivir carboxylate).
+gloss: canonical 11-nor-9-carboxy-delta-9-tetrahydrocannabinol suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,18 @@
+names:
+- naloxone
+role: Naloxone (competitive mu-opioid receptor antagonist) sibling-drug suffix for
+  opioid-overdose-reversal PK-PD models in which a full naloxone PK model runs alongside
+  the opioid agonist's. Drives the `depot_naloxone` / `transit1_naloxone` / `transit2_naloxone`
+  / `transit3_naloxone` / `central_naloxone` / `peripheral1_naloxone` / `effect_naloxone`
+  compartment chain and the `lktr_naloxone` / `lcl_naloxone` / `lvc_naloxone` / `lq_naloxone`
+  / `lvp_naloxone` / `lke0_naloxone` / `lec50_naloxone` parameters. Naloxone always
+  needs its own effect compartment here, because it is the naloxone biophase concentration
+  -- not the plasma concentration -- that competes with the opioid at the receptor.
+example_models:
+- Yang_2024_naloxone_buprenorphine.R
+- Yang_2024_naloxone_morphine.R
+- Yang_2024_naloxone_fentanyl.R
+- Yang_2024_naloxone_carfentanil.R
+- Yang_2024_naloxone.R
+gloss: canonical naloxone antagonist sibling-drug suffix
+section: Opioid-antagonist / reversal-agent sibling-drug suffixes

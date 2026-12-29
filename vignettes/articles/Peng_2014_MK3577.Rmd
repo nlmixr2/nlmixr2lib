@@ -94,9 +94,9 @@ Both models track per-kg amounts; concentrations are derived as `state / V`. Tim
 | ODE term                                                     | Units             | Calculation                                                                     |
 |--------------------------------------------------------------|-------------------|---------------------------------------------------------------------------------|
 | `gprod0 = gss * (clg + clgi * iss)`                          | mg/kg/h           | (mg/dL) * (dL/kg/h + dL/kg/h/(uU/mL) * uU/mL) = (mg/dL) * (dL/kg/h) = mg/kg/h   |
-| `(clg / vgc) * glucose`                                       | mg/kg/h           | (dL/kg/h / dL/kg) * mg/kg = (1/h) * mg/kg                                       |
-| `(qg / vgc) * glucose`                                        | mg/kg/h           | (dL/kg/h / dL/kg) * mg/kg = (1/h) * mg/kg                                       |
-| `(qg / vgp) * glucose_peripheral`                             | mg/kg/h           | (dL/kg/h / dL/kg) * mg/kg = (1/h) * mg/kg                                       |
+| `(clg / vc_glucose) * glucose`                                       | mg/kg/h           | (dL/kg/h / dL/kg) * mg/kg = (1/h) * mg/kg                                       |
+| `(q_glucose / vc_glucose) * glucose`                                        | mg/kg/h           | (dL/kg/h / dL/kg) * mg/kg = (1/h) * mg/kg                                       |
+| `(q_glucose / vp_glucose) * glucose_peripheral`                             | mg/kg/h           | (dL/kg/h / dL/kg) * mg/kg = (1/h) * mg/kg                                       |
 | `gnss * clgn`                                                 | pg/mL * L/kg/h    | numerically yields ng/kg/h, matching ng/kg glucagon state                       |
 | `(clgn / vgn) * glucagon`                                     | ng/kg/h           | (L/kg/h / L/kg) * ng/kg = (1/h) * ng/kg                                         |
 | `iss * cli * (cgc/gss)^iprg`                                  | mU/kg/h           | (uU/mL) * (L/kg/h) numerically yields mU/kg/h                                   |

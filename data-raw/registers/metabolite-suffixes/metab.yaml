@@ -1,0 +1,14 @@
+names:
+- metab
+role: Generic metabolite suffix used by template / placeholder models that track an
+  unnamed metabolite.
+example_models:
+- NA_NA_sunitinib.R
+- Chou_2022_penicillinG_cattle_pbpk.R
+- Chou_2022_penicillinG_swine_pbpk.R
+- Namour_2015_filgotinib.R
+notes: Documented as "the active metabolite of the parent drug" without naming a specific
+  INN. Use it only when the source does not name the metabolite; a named metabolite
+  takes its own suffix.
+gloss: canonical generic-metabolite template suffix
+section: Miscellaneous metabolite suffixes

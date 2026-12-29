@@ -72,7 +72,7 @@ Sluka_2016_acetaminophen_hepatocyte_qsp <- function() {
   )
 
   ini({
-    v_hep <- fixed(1); label("Volume of the hepatocyte reaction compartment (L)") # deposited SBML compartment 'Hepatocyte' size = 1 litre
+    v_hepatocyte <- fixed(1); label("Volume of the hepatocyte reaction compartment (L)") # deposited SBML compartment 'Hepatocyte' size = 1 litre
 
     lvmax_gluc <- fixed(log(0.001)); label("Maximum rate of APAP glucuronidation (mmol/L/s)") # Table 6 'sc_Vmax_GLUC' 0.001 mmol/L/s; S1 File Table 10 REFSIM 1.E-3
     lkm_gluc <- fixed(log(1)); label("Michaelis constant of APAP glucuronidation (mmol/L)") # Table 6 'sc_Km_GLUC' 1 mmol/L
@@ -94,9 +94,9 @@ Sluka_2016_acetaminophen_hepatocyte_qsp <- function() {
     vmax_cyp2e1 <- exp(lvmax_cyp2e1)
     km_cyp2e1 <- exp(lkm_cyp2e1)
 
-    c_apap <- hep_apap / v_hep
-    c_napqi <- hep_napqi / v_hep
-    c_gsh <- hep_gsh / v_hep
+    c_apap <- hep_apap / v_hepatocyte
+    c_napqi <- hep_napqi / v_hepatocyte
+    c_gsh <- hep_gsh / v_hepatocyte
 
     # Table 5 rate equations (mmol/L/s).
     r_gluc <- vmax_gluc * c_apap / (km_gluc + c_apap) # APAP -> APAPG
@@ -105,20 +105,20 @@ Sluka_2016_acetaminophen_hepatocyte_qsp <- function() {
     r_conj <- k_napqi_gsh * c_napqi * c_gsh # NAPQI + GSH -> NAPQI-GSH
     r_gsh <- ksyn_gsh * (gshmax - c_gsh) # phi -> GSH
 
-    d/dt(hep_apap) <- -v_hep * (r_gluc + r_sulf + r_cyp2e1)
-    d/dt(hep_apapg) <- v_hep * r_gluc
-    d/dt(hep_apaps) <- v_hep * r_sulf
-    d/dt(hep_napqi) <- v_hep * (r_cyp2e1 - r_conj)
-    d/dt(hep_gsh) <- v_hep * (r_gsh - r_conj)
-    d/dt(hep_napqigsh) <- v_hep * r_conj
-    hep_gsh(0) <- gsh0 * v_hep
+    d/dt(hep_apap) <- -v_hepatocyte * (r_gluc + r_sulf + r_cyp2e1)
+    d/dt(hep_apapg) <- v_hepatocyte * r_gluc
+    d/dt(hep_apaps) <- v_hepatocyte * r_sulf
+    d/dt(hep_napqi) <- v_hepatocyte * (r_cyp2e1 - r_conj)
+    d/dt(hep_gsh) <- v_hepatocyte * (r_gsh - r_conj)
+    d/dt(hep_napqigsh) <- v_hepatocyte * r_conj
+    hep_gsh(0) <- gsh0 * v_hepatocyte
 
     # Intracellular concentrations (mmol/L), the quantities plotted in Fig 6.
     Cc <- c_apap
-    Cc_apapg <- hep_apapg / v_hep
-    Cc_apaps <- hep_apaps / v_hep
+    Cc_apapg <- hep_apapg / v_hepatocyte
+    Cc_apaps <- hep_apaps / v_hepatocyte
     Cc_napqi <- c_napqi
     Cc_gsh <- c_gsh
-    Cc_napqigsh <- hep_napqigsh / v_hep
+    Cc_napqigsh <- hep_napqigsh / v_hepatocyte
   })
 }

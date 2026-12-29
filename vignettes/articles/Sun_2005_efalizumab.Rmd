@@ -1,0 +1,423 @@
+---
+title: "Efalizumab (Sun 2005)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Efalizumab (Sun 2005)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sun_2005_efalizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sun_2005_efalizumab"))$description`
+* Article: <https://doi.org/10.1177/0091270004272731>
+
+Efalizumab is a humanized IgG1 monoclonal antibody against CD11a, the alpha
+subunit of LFA-1. It was approved for moderate-to-severe plaque psoriasis as a
+0.7 mg/kg subcutaneous conditioning dose followed by 1 mg/kg weekly, and was
+withdrawn from the market in 2009. Its clearance is target mediated and
+nonlinear over a wide dose range (Bauer 1999), but across the two clinical SC
+dose levels Sun 2005 could not identify a Michaelis-Menten term (the estimated
+Km, 145 ug/mL, was far above the observed concentrations) and kept a linear
+one-compartment model, with a dose-group effect on CL/F standing in for the
+residual nonlinearity. The authors note that the model is therefore limited to
+the 1 and 2 mg/kg/wk doses actually studied.
+
+# Population
+
+Sun 2005 pooled 1088 adults with moderate-to-severe chronic plaque psoriasis
+from four 12-week trials of weekly SC efalizumab: a phase I open-label study
+(66 subjects, rich sampling with a median of 10 samples, including a 4-week
+washout profile after the last dose on day 77), a phase IIIb study (320
+subjects, troughs on days 42 and 84) and two phase III studies (702 subjects,
+one day-84 trough each), 1869 concentrations in total. Every subject received
+a 0.7 mg/kg conditioning dose followed by 11 weekly doses of 1 mg/kg (367
+subjects) or 2 mg/kg (721 subjects). Median age was 44 years (18-74), median
+weight 91 kg (43-192), 720 of 1088 were men, 557 were obese (BMI >= 30
+kg/m^2), the median baseline PASI was 17.1 (5.6-70.8) and the median
+lymphocyte count 1.8 x 10^3 cells/uL (0.5-5.2) (Results, first paragraph).
+Subjects with anti-efalizumab antibodies (42, 3.7%) and concentrations below
+the 0.039 ug/mL LOQ were excluded.
+
+The same information is available programmatically via
+`readModelDb("Sun_2005_efalizumab")()$population`.
+
+# Source trace
+
+All values are from Sun 2005 Table I (final model) and the final CL/F equation
+in Results ("Covariate Effects").
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | log(0.191) 1/day | Table I, Typical ka |
+| `lcl` | log(1.29) L/day | Table I, Typical CL/F |
+| `lvc` | log(9.13) L | Table I, Typical V/F |
+| `e_wt_cl` | 0.754 | Table I, thetaWT; reference 91.0 kg (CL/F equation) |
+| `e_obese_cl` | 0.0997 | Table I, thetaOBS; linear factor (1 + theta OBS) |
+| `e_pasi_cl` | 0.220 | Table I, thetaPASI; reference 17.1 |
+| `e_lymph_cl` | 0.165 | Table I, thetaLYM; reference 1.82 x 10^3 cells/uL |
+| `e_age_cl` | 0.218 | Table I, thetaAGE; reference 44 years |
+| `e_dose_high_cl` | -0.240 | Table I, thetaDOSE; linear factor (1 + theta DOSE) |
+| `etalcl` | 0.482^2 | Table I, omegaCL/F 48.2% |
+| `etalvc` | 0.286^2 | Table I, omegaV/F 28.6% |
+| `etalka` | fixed(0) | Table I, omegaka 0, footnote b |
+| `propSd` | 0.263 | Table I, sigmaProp 26.3% |
+| `addSd` | 1.58 ug/mL | Table I, sigmaAdd 1.58 ug/mL |
+| CL/F covariate model | n/a | Results, final CL/F equation |
+| One compartment, first-order absorption and elimination | n/a | Methods (Data Analysis); Results (Base Model) |
+| Exponential IIV, combined residual error | n/a | Methods (Data Analysis), equations for P_j and Cp_ij |
+
+# Typical-value checks against the paper's printed predictions
+
+Sun 2005 prints the percentage change in CL/F, and the model-predicted
+steady-state trough after 1 mg/kg/wk, at the 2.5th and 97.5th percentiles of
+body weight and of baseline PASI (Results, "Covariate Effects"). These are
+typical-value predictions with the other covariates at their medians. The
+percentage changes are a closed form of the published coefficients; the
+troughs are solved with the packaged model on the actual 0.7 mg/kg + 11 x
+1 mg/kg regimen and read at day 84, 7 days after the last dose.
+
+```{r typical-scenarios}
+mod <- readModelDb("Sun_2005_efalizumab")
+mod_typ <- rxode2::zeroRe(mod)
+
+scenarios <- tibble::tribble(
+  ~scenario, ~WT, ~PASI_BL, ~pct_cl_paper, ~ctrough_paper,
+  "Weight 2.5th percentile (57.2 kg)", 57.2, 17.1, -29.5, 8.32,
+  "Weight 97.5th percentile (139 kg)", 139, 17.1, 37.6, 9.60,
+  "PASI 2.5th percentile (12.0)", 91, 12.0, -7.5, 9.88,
+  "PASI 97.5th percentile (41.6)", 91, 41.6, 21.6, 7.25
+) |>
+  mutate(
+    id = seq_len(n()),
+    DIS_OBESE = 0,
+    LYMPH_ABS = 1820,
+    AGE = 44,
+    DOSE_HIGH = 0
+  )
+
+make_events <- function(cov, mgkg, obs_times) {
+  dose_times <- seq(0, 77, by = 7)
+  doses <- cov |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(
+      evid = 1L, cmt = "depot",
+      amt = ifelse(time == 0, 0.7, mgkg) * WT
+    )
+  obs <- cov |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_scen <- make_events(scenarios, mgkg = 1, obs_times = 84)
+sim_scen <- rxode2::rxSolve(mod_typ, events = ev_scen, keep = "scenario") |>
+  as.data.frame()
+
+ref <- scenarios |>
+  mutate(
+    cl_typ = 1.29 * (WT / 91)^0.754 * (PASI_BL / 17.1)^0.220,
+    pct_cl_model = 100 * (cl_typ / 1.29 - 1)
+  )
+chk <- sim_scen |>
+  filter(time == 84) |>
+  select(id, ctrough_model = Cc) |>
+  left_join(ref, by = "id")
+
+chk |>
+  select(scenario, pct_cl_paper, pct_cl_model, ctrough_paper, ctrough_model) |>
+  mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "CL/F change, paper (%)" = pct_cl_paper,
+    "CL/F change, model (%)" = pct_cl_model,
+    "Day-84 trough, paper (ug/mL)" = ctrough_paper,
+    "Day-84 trough, model (ug/mL)" = ctrough_model
+  ) |>
+  knitr::kable(caption = "Typical-value predictions at the covariate percentiles printed in Sun 2005 Results (1 mg/kg/wk; other covariates at their medians, non-obese).")
+
+stopifnot(
+  # Closed form of the published coefficients against the printed rounding.
+  all(abs(chk$pct_cl_model - chk$pct_cl_paper) < 0.15),
+  # Deterministic solve against the printed troughs (2-3 significant figures).
+  all(abs(chk$ctrough_model / chk$ctrough_paper - 1) < 0.01)
+)
+```
+
+All four troughs agree with the printed values to within 0.4%, which pins the
+structural model, the dose units (mg/kg x body weight into the depot), the
+weight-independent V/F and the reading of the scenarios as non-obese subjects
+at the median of every other covariate.
+
+The 2 mg/kg group's 24.0% lower CL/F is the factor `1 - 0.240`, applied on top
+of the doubled dose; the typical-subject troughs of both dose groups are in the
+PKNCA section below.
+
+# Virtual cohort
+
+Observed data are not public. The virtual cohort approximates the analysis
+population in Results: weight log-normal around the 91 kg median within 43-192
+kg, 66% men, obesity derived from weight and a sex-specific height (BMI >= 30),
+baseline PASI log-normal around 17.1 within 5.6-70.8, lymphocyte count
+log-normal around 1820 cells/uL within 500-5200, and age normal around 44
+within 18-74. Each value outside its published range is redrawn, not clipped.
+Two arms of 200 subjects are simulated: 1 mg/kg/wk (the arm of Figure 3) and
+2 mg/kg/wk.
+
+```{r cohort}
+set.seed(2005)
+
+draw_in_range <- function(n, gen, lo, hi) {
+  out <- gen(n)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- gen(sum(bad))
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+make_cohort <- function(n, mgkg, id_offset) {
+  male <- rbinom(n, 1, 720 / 1088)
+  ht <- ifelse(male == 1, rnorm(n, 177, 7), rnorm(n, 163, 7))
+  wt <- draw_in_range(n, function(k) 91 * exp(rnorm(k, 0, 0.22)), 43, 192)
+  tibble(
+    id = id_offset + seq_len(n),
+    arm = paste(mgkg, "mg/kg/wk"),
+    WT = wt,
+    DIS_OBESE = as.integer(wt / (ht / 100)^2 >= 30),
+    PASI_BL = draw_in_range(n, function(k) 17.1 * exp(rnorm(k, 0, 0.4)), 5.6, 70.8),
+    LYMPH_ABS = draw_in_range(n, function(k) 1820 * exp(rnorm(k, 0, 0.35)), 500, 5200),
+    AGE = draw_in_range(n, function(k) rnorm(k, 44, 12), 18, 74),
+    DOSE_HIGH = as.integer(mgkg == 2)
+  )
+}
+
+cohort <- bind_rows(
+  make_cohort(200, mgkg = 1, id_offset = 0L),
+  make_cohort(200, mgkg = 2, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(cohort$id))
+
+cohort |>
+  group_by(arm) |>
+  summarise(
+    n = n(),
+    `median WT (kg)` = median(WT),
+    `obese (%)` = 100 * mean(DIS_OBESE),
+    `median PASI` = median(PASI_BL),
+    `median lymphocytes (cells/uL)` = median(LYMPH_ABS),
+    `median age (y)` = median(AGE),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort summary (Sun 2005: 51% obese overall).")
+```
+
+# Simulation
+
+```{r simulate}
+obs_times <- sort(unique(c(seq(0, 112, by = 1), 84)))
+ev <- bind_rows(
+  make_events(filter(cohort, DOSE_HIGH == 0), mgkg = 1, obs_times = obs_times),
+  make_events(filter(cohort, DOSE_HIGH == 1), mgkg = 2, obs_times = obs_times)
+)
+
+sim <- rxode2::rxSolve(mod, events = ev, keep = "arm") |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 3: concentration-time percentiles at 1 mg/kg/wk
+
+Figure 3 of Sun 2005 shows the mean and the 10th, 25th, 75th and 90th
+percentiles of 500 simulated patients on 0.7 mg/kg then 1 mg/kg weekly, with a
+box plot of the day-84 concentrations; the text states that troughs reach
+steady state after about 4 doses at a mean of 9.0 ug/mL on day 84.
+
+```{r figure-3}
+pct <- sim |>
+  filter(arm == "1 mg/kg/wk", time <= 84) |>
+  group_by(time) |>
+  summarise(
+    mean = mean(Cc),
+    p10 = quantile(Cc, 0.10), p25 = quantile(Cc, 0.25),
+    p75 = quantile(Cc, 0.75), p90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(pct, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.2) +
+  geom_ribbon(aes(ymin = p25, ymax = p75), alpha = 0.3) +
+  geom_line(aes(y = mean)) +
+  labs(
+    x = "Time (day)", y = "Efalizumab concentration (ug/mL)",
+    title = "0.7 mg/kg then 1 mg/kg SC weekly",
+    caption = "Replicates Figure 3 of Sun 2005: mean (line), 25th-75th and 10th-90th percentiles (bands)."
+  )
+```
+
+```{r figure-3-trough}
+tr84 <- sim |>
+  filter(time == 84) |>
+  group_by(arm) |>
+  summarise(
+    mean = mean(Cc), median = median(Cc),
+    p10 = quantile(Cc, 0.10), p90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+knitr::kable(tr84, digits = 2, caption = "Simulated day-84 trough (ug/mL) by arm; Sun 2005 reports a mean of 9.0 ug/mL at 1 mg/kg/wk.")
+
+mean_1 <- tr84$mean[tr84$arm == "1 mg/kg/wk"]
+stopifnot(
+  # The cohort mean depends on the drawn covariates and etas; a transcription
+  # error in CL/F, the dose or the units moves it by far more than 20%.
+  abs(mean_1 / 9.0 - 1) < 0.20
+)
+```
+
+## Figure 5: day-84 trough by body-weight quartile
+
+Figure 5 plots the empirical Bayes day-84 troughs of the 367 subjects on
+1 mg/kg/wk by weight band (50-77, 77-89, 89-100, 100-140 kg) and shows similar
+exposure across the bands, which is the paper's argument for mg/kg dosing.
+
+```{r figure-5}
+sim |>
+  filter(time == 84, arm == "1 mg/kg/wk") |>
+  mutate(band = cut(WT, c(0, 77, 89, 100, Inf),
+    labels = c("< 77 kg", "77-89 kg", "89-100 kg", "> 100 kg")
+  )) |>
+  ggplot(aes(band, Cc)) +
+  geom_boxplot() +
+  labs(
+    x = "Body weight", y = "Day-84 trough (ug/mL)",
+    caption = "Replicates Figure 5 of Sun 2005 (simulated rather than empirical Bayes troughs)."
+  )
+```
+
+# PKNCA validation
+
+Sun 2005 reports no NCA table. The comparison uses the quantities the paper
+does report for a typical subject (91 kg, non-obese, other covariates at their
+medians): the half-life of 4.9 days that follows from V/F and CL/F
+(Discussion), and the steady-state trough after 1 mg/kg/wk. PKNCA is run on the
+typical-value profile, extended to day 250 so that the terminal phase is
+dominated by elimination rather than by the slightly faster absorption
+(ka 0.191 vs kel 0.141 1/day).
+
+```{r pknca}
+typ_cov <- tibble(
+  id = 1:2, arm = c("1 mg/kg/wk", "2 mg/kg/wk"), WT = 91, DIS_OBESE = 0,
+  PASI_BL = 17.1, LYMPH_ABS = 1820, AGE = 44, DOSE_HIGH = c(0L, 1L)
+)
+ev_typ <- bind_rows(
+  make_events(typ_cov[1, ], mgkg = 1, obs_times = c(seq(0, 77, by = 1), seq(77.25, 250, by = 0.25))),
+  make_events(typ_cov[2, ], mgkg = 2, obs_times = c(seq(0, 77, by = 1), seq(77.25, 250, by = 0.25)))
+)
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, keep = "arm") |>
+  as.data.frame()
+
+sim_nca <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, arm) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, arm, time, .keep_all = TRUE) |>
+  arrange(id, arm, time)
+
+dose_df <- ev_typ |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = 77, end = 250,
+  cmax = TRUE, tmax = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+trough_typ <- sim_typ |>
+  filter(time == 84) |>
+  select(arm, ctrough_day84 = Cc)
+knitr::kable(trough_typ, digits = 2, caption = "Typical-subject day-84 trough (ug/mL).")
+
+published <- tibble::tribble(
+  ~arm, ~half.life,
+  "1 mg/kg/wk", 4.9
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published values (1 mg/kg/wk typical subject). * differs from reference by >20%.")
+
+hl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "half.life", arm == "1 mg/kg/wk") |>
+  pull(PPORRES)
+stopifnot(
+  abs(hl / 4.9 - 1) < 0.10,
+  abs(trough_typ$ctrough_day84[trough_typ$arm == "1 mg/kg/wk"] / 9.0 - 1) < 0.05
+)
+```
+
+The PKNCA terminal half-life of the typical subject reproduces the 4.9 days the
+paper derives from its V/F and CL/F. The typical-subject day-84 trough at
+1 mg/kg/wk (`r signif(trough_typ$ctrough_day84[1], 3)` ug/mL) matches the 9.0
+ug/mL the paper reports for Figure 3. The arithmetic mean of the stochastic
+cohort above (`r signif(mean_1, 3)` ug/mL) is higher than its median because
+the log-normal IIV on CL/F skews the trough distribution to the right, which
+suggests that the "population mean" line of Figure 3 is the typical-value
+prediction rather than the arithmetic mean of the 500 simulated profiles.
+
+# Assumptions and deviations
+
+- **IIV scale.** Table I lists the random effects as "omega, %" (48.2% on CL/F,
+  28.6% on V/F). The Methods define omega^2 as the variance of eta and state
+  that the residual rows are reported as the square root of the variance x
+  100%; the maintainers read the omega rows by the same convention, as omega
+  x 100, so the variances are 0.482^2 = 0.232 and 0.286^2 = 0.0818. Reading
+  them instead as CV% of a log-normal parameter would give log(1 + CV^2) =
+  0.209 and 0.0787. Nothing printed in the paper discriminates the two
+  readings; only the spread of a stochastic simulation depends on it.
+- **IIV on ka** was fixed to 0 by the authors (Table I footnote b) and is kept
+  as `etalka ~ fixed(0)`.
+- **Lymphocyte unit.** The paper prints the lymphocyte count as "K/cm2", which
+  is not a concentration. The median of 1.8 and range 0.5-5.2 are the usual
+  adult values in 10^3 cells/uL, so the column is read as K/uL and carried as
+  `LYMPH_ABS` in cells/uL with reference 1820.
+- **Baseline PASI** is carried in the new column `PASI_BL`, a member of the
+  baseline-score family of `SPGA_BL` and `SOFA_BL`.
+- **Dose-group effect.** `DOSE_HIGH` is the subject's maintenance dose group
+  (1 = 2 mg/kg/wk) and applies to every record, including the 0.7 mg/kg
+  conditioning dose, as in the paper's per-subject DOSE covariate. It is an
+  empirical stand-in for nonlinear clearance and should not be used to
+  extrapolate to other doses.
+- **Bioavailability** is not estimated; CL/F and V/F are apparent values. The
+  Discussion's absolute bioavailability of about 50% is "data on file" and is
+  not part of the model.
+- **Virtual cohort.** The covariate distributions (log-normal weight, PASI and
+  lymphocyte count; normal age; sex-specific heights to derive obesity) are
+  maintainers' assumptions matched to the medians and ranges in Results; the
+  paper's simulations resampled the observed covariate vectors, which are not
+  public.
+- **Errata.** No correction notice was found for this article on PubMed or
+  Europe PMC (checked 2026-12-23).

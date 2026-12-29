@@ -1,0 +1,12 @@
+names:
+- vp_lung
+role: Vascular concentration in the lung organ.
+source_aliases:
+- alias: vp_lu
+  note: '`vp_lu` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK lung vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

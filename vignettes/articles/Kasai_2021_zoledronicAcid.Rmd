@@ -300,20 +300,20 @@ fig4_events <- make_events(tibble(
   id = 1L, ON_TREATMENT = 1L, TRACP5B_BL = 400, BMD_BL = 0.677,
   VERTEBRAL_FRACTURE_COUNT_BL = 1L, arm = "Zoledronic acid"
 ))
-solve_lekd50 <- function(lekd50) {
+solve_lekd50 <- function(ledk50) {
   typical_tr |>
-    rxode2::ini(lekd50 = lekd50) |>
+    rxode2::ini(ledk50 = ledk50) |>
     rxode2::rxSolve(events = fig4_events, useLinCmt = FALSE) |>
     as.data.frame()
 }
-tracp_m3 <- function(lekd50) {
-  s <- solve_lekd50(lekd50)
+tracp_m3 <- function(ledk50) {
+  s <- solve_lekd50(ledk50)
   s$TRACP5b[s$time == 91][1]
 }
 fig4 <- bind_rows(lapply(c(100, 200, 300), function(drop) {
   root <- uniroot(function(x) tracp_m3(x) - (400 - drop), c(log(1e-5), log(10)), tol = 1e-8)$root
   solve_lekd50(root) |>
-    mutate(decrease = factor(drop), ekd50 = exp(root), risk = 1 - sur)
+    mutate(decrease = factor(drop), edk50 = exp(root), risk = 1 - sur)
 }))
 
 fig4 |>

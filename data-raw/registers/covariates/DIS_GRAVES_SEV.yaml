@@ -1,0 +1,15 @@
+names:
+- DIS_GRAVES_SEV
+type: binary
+scope: general
+units: (binary)
+description: 1 = severe Graves' disease at diagnosis (free thyroxine (FT4) at diagnosis
+  > 70 pmol/L, per the Leger et al. paediatric grading); 0 = mild or moderate. Time-fixed
+  per subject.
+reference_category: '0. Paired with `DIS_GRAVES_MOD`: both 0 = mild Graves'' disease,
+  the reference group.'
+example_models: Steffens_2023_carbimazole.R
+notes: Sibling of `DIS_GRAVES_MOD`; see its Notes for the band definitions and the
+  grading of patients without an FT4 at diagnosis.
+gloss: canonical for severe Graves' disease at diagnosis indicator
+section: Coagulation / hemostasis biomarkers

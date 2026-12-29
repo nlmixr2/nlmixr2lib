@@ -1,0 +1,17 @@
+names:
+- sigma_leaky
+- sigma_tight
+type: paper-named-param
+role: Reflection coefficient (0..1) of the vascular endothelium of leaky (for example
+  liver and gut) and tight (for example muscle and skin) tissues in a minimal PBPK
+  antibody model.
+source_aliases:
+- alias: sigma_2
+  note: '`sigma_2` (leaky).'
+  from: header
+example_models:
+- Cao_2013_mab7E3.R
+- Ayyar_2022_ixekizumab_mpbpk.R
+- ChandralayamAyyappaMenon_2026_isb2001_qsp.R
+gloss: canonical vascular reflection coefficients of leaky and tight tissues
+section: Paper-named mechanistic parameters

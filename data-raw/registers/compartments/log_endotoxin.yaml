@@ -1,0 +1,13 @@
+names:
+- log_endotoxin
+role: Log-transformed endotoxin (lipopolysaccharide) concentration output, in endotoxin
+  units (EU) per mL from a Limulus amebocyte lysate assay. The endotoxin companion
+  of `log_cfu` in bacterial time-kill models that link antibiotic killing to endotoxin
+  release.
+example_models: Thorsted_2020_cefuroxime_endotoxin.R
+notes: 'Transform base follows the `log_cfu` convention: documented per model (log10
+  in the founding model). The analyte token is spelled out (`endotoxin`, not `etx`).
+  Distinct from a linear-scale endotoxin concentration such as the `Cc` of `Thorsted_2019_endotoxin.R`,
+  where endotoxin is the administered drug rather than a bacterial product.'
+gloss: canonical log endotoxin PD output
+section: Standard clinical PD-output biomarkers

@@ -95,7 +95,7 @@ The same metadata is available programmatically via
 | `lq` (Qpop, L/day)                | log(0.315) | Papachristos 2020 Table 3, Qpop                          |
 | `lvp` (V2, L)                     | log(8.81)  | Papachristos 2020 Table 3, V2(L)                         |
 | `le0` (E0, ng/L)                  | log(684)   | Papachristos 2020 Table 3, E0pop                         |
-| `imaxv` (Imax, fraction)          | 0.951      | Papachristos 2020 Table 3, Imaxpop                       |
+| `imax_vegf` (Imax, fraction)          | 0.951      | Papachristos 2020 Table 3, Imaxpop                       |
 | `lic50` (IC50, mg/L)              | log(29.1)  | Papachristos 2020 Table 3, IC50pop                       |
 | `e_wt_cl` (allometric exponent)   | 0.78       | Papachristos 2020 Table 3, "log(weight/70) on CL"        |
 | `e_icam1_rs1799969_cl`            | -0.423     | Papachristos 2020 Table 3, "ICAM-1 rs1799969 mutant on CL" |

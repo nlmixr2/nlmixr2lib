@@ -1,0 +1,26 @@
+names:
+- lreg_qm
+type: paper-named-param
+role: 'Log-transformed multiplicative modifier applied to EC50 when a static Emax-on-AUC
+  exposure-response model parameterised on an integrated-window AUC predictor (rather
+  than an instantaneous concentration) needs to distinguish between dosing regimens
+  whose AUCs encode different time-course profiles. Paired with the binary covariate
+  `REGI_QM`: applied as `ec50_eff = ec50 * reg_qm^REGI_QM`, i.e., `ec50_eff = ec50`
+  for Q2W (REGI_QM = 0) and `ec50_eff = ec50 * exp(lreg_qm)` for QM (REGI_QM = 1).
+  Captures the "lack of kinetics" gap in static Emax-on-AUC models where two regimens
+  that produce similar window-AUC values can still produce different effects because
+  of differences in target-saturation time courses. Inside `model` the bare name is
+  `reg_qm`.'
+source_aliases:
+- alias: REG
+  note: '`REG` -- Kuchimanchi 2018 notation for the linear-scale multiplier (paper
+    estimate 2.30, RSE 10.3%); the linear-scale form maps to `exp(lreg_qm)`.'
+  from: bullet
+example_models: Kuchimanchi_2018_evolocumab_ldlc.R
+notes: Paired with the canonical covariate `REGI_QM`. Use only in static Emax-on-AUC
+  exposure-response models that explicitly need a regimen-specific EC50; dynamic ODE-based
+  PD models that resolve the concentration time course naturally do not need this
+  parameter. Distinct from `lec50` (the half-maximal-effect concentration itself,
+  with which `lreg_qm` is multiplicatively composed).
+gloss: canonical log-transformed once-monthly regimen EC50 multiplier
+section: Paper-named mechanistic parameters

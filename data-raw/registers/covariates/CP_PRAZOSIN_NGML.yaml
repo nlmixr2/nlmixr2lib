@@ -1,0 +1,45 @@
+names:
+- CP_PRAZOSIN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of prazosin (a selective alpha-1 adrenoceptor
+  antagonist) supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in cardiovascular-systems (CVS) hemodynamic models
+  that take antihypertensive exposure as an external input to an inhibition of the
+  total-peripheral-resistance production rate.
+source_aliases:
+- alias: C
+  note: '`C` (Snelder 2013 Equation 6 and Snelder 2014 Equations 6 and 7; values in
+    ng/mL).'
+  from: bullet
+example_models:
+- Snelder_2013_cardiovascular_rat.R
+- Snelder_2014_cardiovascular_rat.R
+notes: 'Reference: in `Snelder_2013_cardiovascular_rat.R` it enters an Emax inhibition
+  of the TPR production term (`EFF = emax * CP_PRAZOSIN_NGML / (ic50 + CP_PRAZOSIN_NGML)`,
+  Equations 4 and 6). In `Snelder_2014_cardiovascular_rat.R` it instead enters a **power**
+  model (`EFF = -SL * CP_PRAZOSIN_NGML^POW`, Equation 7 with SL = 0.328 and POW =
+  0.0910), the only non-Emax concentration-effect form in that paper. Set to 0 outside
+  the exposure window. Reference values observed: IC50 = 0.133 ng/mL (Snelder 2013
+  Table 6), over doses of 0.04-5 mg/kg p.o. in both papers. Specific scope; prazosin-specific.
+  Follows the established `CP_<drug>_<units>` precedent. Both Snelder papers built
+  the prazosin profile from a one-compartment model whose CL and Vd were allometrically
+  scaled to the rat from the New Zealand white rabbit model of Hamilton et al. 1985
+  -- the only cross-species PK extrapolation in either analysis (Snelder 2014 Table
+  3 Assumption 3). Snelder 2013 estimated the absorption rate constant simultaneously
+  with the PD; Snelder 2014 found it very high and imprecise and FIXED it to 99 1/h,
+  a near-instantaneous-absorption idealisation adopted to remove correlations between
+  drug-specific parameters and shorten run times. Neither publishes PK parameter values
+  and no prazosin PK model exists in the nlmixr2lib registry, so downstream users
+  must supply this column externally. **Prazosin is the poorly-identified potency
+  in both papers, for different reasons:** in Snelder 2013 the IC50 has CV 110% (95%
+  CI -0.15 to 0.4 ng/mL) because Emax and IC50 were estimated jointly, and in Snelder
+  2014 the power exponent of 0.0910 means the maximum effect was never reached, so
+  the concentration-effect curve is nearly flat and the absolute scale of this column
+  matters less than for any other driver in the family. Note also that the Snelder
+  2014 power form is unbounded above, unlike an Emax form, and must not be extrapolated
+  far beyond the studied dose range.'
+gloss: canonical for instantaneous prazosin plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

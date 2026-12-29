@@ -1,0 +1,21 @@
+names:
+- DIS_COVID19_SEV
+type: binary
+scope: specific
+units: (binary)
+description: 'Severe COVID-19 (WHO ordinal scale 6-9: NIV / high-flow oxygen, mechanical
+  ventilation, vasopressors, dialysis or ECMO)'
+reference_category: 0 (mild, WHO 1-3, when DIS_COVID19_MOD is also 0)
+source_aliases:
+- alias: Severity
+  note: '`Severity` = `Severe` / `ICU` / `SeverityN` -- dataset columns of the Cao
+    2021 data archive (`All5_VL_noTRT.csv`); Table S2 ''Hospitalized: severe disease''.'
+  from: bullet
+example_models: Cao_2021_covid19_ivdm.R
+notes: 'Cao 2021 Table S2 / S3 consolidated severity ''Severe''. Mutually exclusive
+  with DIS_COVID19_MOD. See that entry for the naming ruling and the distinction from
+  `DIS_COVID19`. Distinct from `DIS_CRITILL` (ICU admission across any diagnosis)
+  and from `DIS_ARDS`: a severe grade here includes high-flow oxygen without ICU admission
+  or an ARDS diagnosis.'
+gloss: canonical for severe COVID-19
+section: Disease state (cross-population indicators)

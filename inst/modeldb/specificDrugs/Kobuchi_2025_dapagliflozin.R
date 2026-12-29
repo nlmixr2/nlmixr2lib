@@ -36,6 +36,7 @@ Kobuchi_2025_dapagliflozin <- function() {
   # turnover pool. Precedent: Baron_2016_empagliflozin.R declares the same
   # state as a paper-specific compartment.
   paper_specific_compartments <- c("hba1c")
+  paper_specific_parameters <- c("lthalfrec")
 
   units <- list(
     time = "day",

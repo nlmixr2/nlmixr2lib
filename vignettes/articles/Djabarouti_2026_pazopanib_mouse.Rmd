@@ -1,0 +1,294 @@
+---
+title: "Pazopanib sarcoma xenograft Gompertz tumour growth (Djabarouti 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pazopanib sarcoma xenograft Gompertz tumour growth (Djabarouti 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Djabarouti S, Laroche A, Perret R, Andrieu M, Verbeke S, Guyon J, Mora P, Giese A, Titier K, Ducint D, Bouchet S, Molimard M, Collin A, Italiano A. Quantification of pazopanib in sarcoma models: comparative exposure-response analysis and tumor growth modeling in two soft-tissue sarcoma subtypes. *Cancer Chemother Pharmacol.* 2026;96(1):140.
+* Article: <https://doi.org/10.1007/s00280-026-04996-5>
+
+The paper fits a population Gompertz tumour growth model (Monolix SAEM) separately to two soft-tissue sarcoma xenograft models in mice, so it contributes two model files:
+
+* `Djabarouti_2026_pazopanib_jr588_mouse`: JR588, a patient-derived xenograft of undifferentiated pleomorphic sarcoma (UPS). No covariate was retained.
+* `Djabarouti_2026_pazopanib_ib114_mouse`: IB114, a cell-line-derived xenograft of myxofibrosarcoma (MFS). The treatment group acts on the initial growth rate `alpha`, and the measured tumour-to-blood pazopanib concentration ratio acts on the growth-decay rate `beta`.
+
+Both models share the structure
+
+$$V(t) = V_0 \exp\left[\frac{\alpha}{\beta}\left(1 - e^{-\beta t}\right)\right], \qquad \frac{dV}{dt} = \alpha e^{-\beta t} V,$$
+
+with `t` in days since treatment initiation and `V0` the observed tumour volume at that time (`TUM_VOL`). Neither model has a pharmacokinetic layer. Pazopanib enters only through the IB114 group and tumour-to-blood-ratio covariates.
+
+# Population
+
+Female Rag-gamma2C-null mice, 4-5 weeks old, carried subcutaneous JR588 tumour fragments or IB114 cells in the right flank. When tumours reached approximately 100 mm^3, the mice were randomised to oral vehicle (0.9% NaCl) or pazopanib twice daily: 80 mg/kg BID for JR588, and 40 mg/kg BID (experiment 1) or 80 mg/kg BID (experiment 2) for IB114, each IB114 experiment having its own vehicle group. Tumours were measured with a caliper every 2-3 days (`(a^2 * b) / 2`) until the 2000 mm^3 endpoint. The modelling analysis (Table 2) included 8 control and 9 pazopanib-treated JR588 mice, and 16 pooled control, 11 40 mg/kg BID and 8 80 mg/kg BID IB114 mice.
+
+Steady-state blood pazopanib AUCtau was 425.87 +/- 117.8 mg/L*h in JR588 mice at 80 mg/kg BID, and 166 +/- 55.6 and 308.57 +/- 120.9 mg/L*h in IB114 mice at 40 and 80 mg/kg BID (Table 1).
+
+```{r population}
+str(readModelDb("Djabarouti_2026_pazopanib_jr588_mouse")()$population)
+str(readModelDb("Djabarouti_2026_pazopanib_ib114_mouse")()$population)
+```
+
+# Source trace
+
+All values are from the supplementary material (Table S5 and its footnotes). The Monolix `omega` column is the SD of the log-normal random effect, so the `ini()` variance is `omega^2`. The error-model parameter `b` is the SD of the proportional error, `V = V_hat * (1 + e)` (Methods).
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| both | Gompertz `V(t) = V0 exp[(alpha/beta)(1 - exp(-beta t))]` | n/a | Methods, 'Tumor growth modeling', Gompertz model equation |
+| both | `tumor_size(0) <- TUM_VOL` | n/a | Methods: initial volume 'included as a regressor'; `V0_hat_j = V0_j + e0` |
+| both | proportional residual error | n/a | Methods: `Vj = V_hat_j (1 + e)` |
+| JR588 | `lalpha` | `log(0.092)` | Table S5 JR588 alpha = 0.092 day^-1 (RSE 8.33%) |
+| JR588 | `lbeta` | `log(0.000026)` | Table S5 JR588 beta = 0.000026 day^-1 (RSE 42.9%) |
+| JR588 | `etalalpha` | `0.1089` (= 0.33^2) | Table S5 JR588 omega alpha = 0.33 |
+| JR588 | `etalbeta` | `14.44` (= 3.8^2) | Table S5 JR588 omega beta = 3.8 |
+| JR588 | `propSd` | `0.32` | Table S5 JR588 b = 0.32 (RSE 4.95%) |
+| IB114 | `lalpha` (control 1) | `log(0.28)` | Table S5 IB114 alpha = 0.28 day^-1 (RSE 5.95%) |
+| IB114 | `e_study_exp2_alpha` (control 2) | `-0.012` | Table S5 theta alpha, group control 2 (RSE 57.9%); footnote a |
+| IB114 | `e_dose40_alpha` | `-0.14` | Table S5 theta alpha, group pazopanib 40 mg/kg BID (RSE 40%); footnote a |
+| IB114 | `e_dose80_alpha` | `-0.029` | Table S5 theta alpha, group pazopanib 80 mg/kg BID (RSE 59.9%); footnote a |
+| IB114 | `lbeta` | `log(0.024)` | Table S5 IB114 beta = 0.024 day^-1 (RSE 16.8%) |
+| IB114 | `e_tbr_beta` | `1.06` | Table S5 theta beta, tumor-to-blood ratio (RSE 36.7%); footnote b `beta_pop = 0.024 exp(1.06 ratio)` |
+| IB114 | `etalalpha` | `0.009409` (= 0.097^2) | Table S5 IB114 omega alpha = 0.097 |
+| IB114 | `etalbeta` | `0.0625` (= 0.25^2) | Table S5 IB114 omega beta = 0.25 |
+| IB114 | `propSd` | `0.26` | Table S5 IB114 b = 0.26 (RSE 4.94%) |
+
+# Typical-value checks
+
+The checks below are deterministic: they use the typical values (`zeroRe()`) and need no random draws. The IB114 typical curves use the group's median tumour-to-blood ratio from Table 1 (0 for controls, 0.0624 at 40 mg/kg BID and 0.32 at 80 mg/kg BID).
+
+```{r typical-setup}
+mod_jr <- readModelDb("Djabarouti_2026_pazopanib_jr588_mouse")
+mod_ib <- readModelDb("Djabarouti_2026_pazopanib_ib114_mouse")
+typ_jr <- rxode2::zeroRe(rxode2::rxode(mod_jr))
+typ_ib <- rxode2::zeroRe(rxode2::rxode(mod_ib))
+
+groups <- tibble::tribble(
+  ~id, ~model,  ~group,               ~DOSE_PAZOPANIB_MGKG, ~STUDY_DJABAROUTI2026EXP2, ~TUMOR_TO_BLOOD_RATIO, ~t_last,
+  1L,  "JR588", "Control + pazopanib", NA,                  NA,                         NA,                    47,
+  2L,  "IB114", "Control 1",          0,                    0,                          0,                     21,
+  3L,  "IB114", "Control 2",          0,                    1,                          0,                     23,
+  4L,  "IB114", "Pazopanib 40 mg/kg BID", 40,               0,                          0.0624,                21,
+  5L,  "IB114", "Pazopanib 80 mg/kg BID", 80,               1,                          0.32,                  23
+)
+
+obs_times <- seq(0, 50, by = 0.5)
+make_obs <- function(g) {
+  tibble(id = g$id, time = obs_times, evid = 0L, cmt = "tumor_size", TUM_VOL = 100) |>
+    mutate(
+      DOSE_PAZOPANIB_MGKG = g$DOSE_PAZOPANIB_MGKG,
+      STUDY_DJABAROUTI2026EXP2 = g$STUDY_DJABAROUTI2026EXP2,
+      TUMOR_TO_BLOOD_RATIO = g$TUMOR_TO_BLOOD_RATIO
+    )
+}
+ev_jr <- make_obs(groups[1, ]) |> select(-DOSE_PAZOPANIB_MGKG, -STUDY_DJABAROUTI2026EXP2, -TUMOR_TO_BLOOD_RATIO)
+ev_ib <- bind_rows(lapply(2:5, function(i) make_obs(groups[i, ])))
+
+sim_typ <- bind_rows(
+  as.data.frame(rxode2::rxSolve(typ_jr, ev_jr, keep = "TUM_VOL")) |> mutate(id = 1L),
+  as.data.frame(rxode2::rxSolve(typ_ib, ev_ib, keep = "TUM_VOL"))
+) |>
+  left_join(groups |> select(id, model, group), by = "id")
+
+pars_typ <- sim_typ |>
+  group_by(id, model, group) |>
+  summarise(alpha = first(alpha), beta = first(beta), .groups = "drop")
+```
+
+## The ODE reproduces the closed-form Gompertz solution
+
+Both sides use the same parameters, so the difference is pure numerical error and a tight bound applies.
+
+```{r closed-form}
+cf <- sim_typ |>
+  left_join(pars_typ |> select(id, a = alpha, b = beta), by = "id") |>
+  mutate(
+    closed = TUM_VOL * exp(a / b * (1 - exp(-b * time))),
+    rel_err = abs(tumor_size - closed) / closed
+  )
+max(cf$rel_err)
+stopifnot(max(cf$rel_err) < 1e-4)
+```
+
+## Group-level alpha, beta and gamma against Table 2
+
+Table 2 reports the mean (and median) of the individual empirical Bayes estimates of `alpha`, `beta` and the composite `gamma = alpha / beta` per group. The typical-value parameters of the final models are compared with those group means. JR588 has a single parameter set for both arms, so it is compared with the pooled mean of the 8 control and 9 treated animals.
+
+```{r gamma-table}
+table2 <- tibble::tribble(
+  ~id, ~alpha_t2, ~beta_t2,  ~gamma_t2,
+  1L,  (8 * 0.1067 + 9 * 0.0839) / 17, 2.5e-5, (8 * 4341 + 9 * 3341) / 17,
+  2L,  0.284,     0.02588,   11.12,
+  3L,  0.284,     0.02588,   11.12,
+  4L,  0.250,     0.03036,   8.68,
+  5L,  0.274,     0.034,     8.156
+)
+cmp <- pars_typ |>
+  mutate(gamma = alpha / beta) |>
+  left_join(table2, by = "id") |>
+  mutate(
+    pct_alpha = 100 * (alpha / alpha_t2 - 1),
+    pct_gamma = 100 * (gamma / gamma_t2 - 1)
+  )
+cmp |>
+  mutate(across(c(alpha, alpha_t2, pct_alpha, gamma, gamma_t2, pct_gamma), ~ signif(.x, 4)),
+         across(c(beta, beta_t2), ~ signif(.x, 3))) |>
+  select(model, group, alpha, alpha_t2, pct_alpha, beta, beta_t2, gamma, gamma_t2, pct_gamma) |>
+  dplyr::rename(
+    "Model" = model, "Group" = group,
+    "alpha, model (1/day)" = alpha, "alpha, Table 2 mean" = alpha_t2, "alpha diff (%)" = pct_alpha,
+    "beta, model (1/day)" = beta, "beta, Table 2 mean" = beta_t2,
+    "gamma, model" = gamma, "gamma, Table 2 mean" = gamma_t2, "gamma diff (%)" = pct_gamma
+  ) |>
+  knitr::kable()
+```
+
+The population `alpha` shift of each IB114 group reproduces the ordering and size of the group means within a few percent. `gamma` is within 20% everywhere: the population typical value is not the mean of the individual estimates, and the IB114 pazopanib groups use the median, not each animal's, tumour-to-blood ratio.
+
+```{r gamma-assert}
+stopifnot(
+  all(abs(cmp$pct_alpha) < 15),
+  all(abs(cmp$pct_gamma) < 20),
+  # Pazopanib lowers gamma in IB114 (Figure 1B5) at both doses.
+  cmp$gamma[cmp$id == 4] < cmp$gamma[cmp$id == 2],
+  cmp$gamma[cmp$id == 5] < cmp$gamma[cmp$id == 2]
+)
+```
+
+## Volume doubling time against Table 2
+
+The paper's empirical tumour volume doubling time is `VDT = (t1 - t0) log(2) / (log(V1) - log(V0))`, from treatment start to the last observed volume. Under the Gompertz model the ratio `V1 / V0` does not depend on `V0`, so the typical-value VDT is a function of the parameters and the observation window alone. The windows (47 days for JR588, 21 days for the IB114 40 mg/kg experiment and 23 days for the 80 mg/kg experiment) are read from the last time point of Figure 1 A1, B1 and B3.
+
+```{r vdt}
+vdt <- sim_typ |>
+  left_join(groups |> select(id, t_last), by = "id") |>
+  filter(abs(time - t_last) < 1e-8) |>
+  mutate(vdt_model = time * log(2) / log(tumor_size / TUM_VOL)) |>
+  left_join(
+    tibble::tribble(
+      ~id, ~vdt_t2,
+      1L,  (8 * 6.56 + 9 * 7.84) / 17,
+      2L,  3.02,
+      3L,  3.02,
+      4L,  3.89,
+      5L,  3.68
+    ),
+    by = "id"
+  ) |>
+  mutate(pct_diff = 100 * (vdt_model / vdt_t2 - 1))
+vdt |>
+  mutate(across(c(vdt_model, vdt_t2, pct_diff), ~ signif(.x, 3))) |>
+  select(model, group, t_last, vdt_model, vdt_t2, pct_diff) |>
+  dplyr::rename(
+    "Model" = model, "Group" = group, "Window (day)" = t_last,
+    "VDT, model typical (day)" = vdt_model, "VDT, Table 2 mean (day)" = vdt_t2, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+stopifnot(all(abs(vdt$pct_diff) < 15))
+```
+
+# Simulated tumour growth against Figure 1
+
+Stochastic cohorts of 100 mice per group, with between-animal variability drawn from the published `omega` values. The starting volumes and the per-animal tumour-to-blood ratios are not reported per animal, so they are drawn as described under Assumptions. Figure 1 shows the observed mean +/- SD, which is computed only from animals still on study, so animals leave the summary as their tumours reach the 2000 mm^3 endpoint. The simulated animals are never censored, so the plot shows the simulated median and 10th-90th percentiles up to the last observation day of each panel of Figure 1. It is a visual comparison only.
+
+```{r vpc}
+rxode2::rxSetSeed(20261224)
+set.seed(20261224)
+n_per <- 100L
+times_vpc <- c(0, seq(2, 48, by = 2))
+
+cohort <- function(id0, n, v0_med, dose = NA, exp2 = NA, tbr_med = NA, tbr_sdlog = NA, label) {
+  tibble(
+    id = id0 + seq_len(n),
+    TUM_VOL = v0_med * exp(rnorm(n, 0, 0.3)),
+    DOSE_PAZOPANIB_MGKG = dose,
+    STUDY_DJABAROUTI2026EXP2 = exp2,
+    TUMOR_TO_BLOOD_RATIO = if (is.na(tbr_med)) 0 else tbr_med * exp(rnorm(n, 0, tbr_sdlog)),
+    group = label
+  ) |>
+    tidyr::crossing(time = times_vpc) |>
+    mutate(evid = 0L, cmt = "tumor_size")
+}
+
+ev_vpc_jr <- cohort(0L, n_per, 100, label = "JR588") |>
+  select(-DOSE_PAZOPANIB_MGKG, -STUDY_DJABAROUTI2026EXP2, -TUMOR_TO_BLOOD_RATIO)
+ev_vpc_ib <- bind_rows(
+  cohort(1000L, n_per, 30, dose = 0, exp2 = 0, label = "IB114 control 1"),
+  cohort(2000L, n_per, 30, dose = 40, exp2 = 0, tbr_med = 0.0624,
+         tbr_sdlog = (log(0.207) - log(0.0461)) / 1.349, label = "IB114 pazopanib 40 mg/kg BID"),
+  cohort(3000L, n_per, 30, dose = 0, exp2 = 1, label = "IB114 control 2"),
+  cohort(4000L, n_per, 30, dose = 80, exp2 = 1, tbr_med = 0.32,
+         tbr_sdlog = (log(0.57) - log(0.27)) / 1.349, label = "IB114 pazopanib 80 mg/kg BID")
+) |>
+  filter(time <= 30)
+
+sim_vpc <- bind_rows(
+  as.data.frame(rxode2::rxSolve(rxode2::rxode(mod_jr), ev_vpc_jr, keep = "group")),
+  as.data.frame(rxode2::rxSolve(rxode2::rxode(mod_ib), ev_vpc_ib, keep = "group"))
+)
+stopifnot(!anyNA(sim_vpc$tumor_size))
+
+t_window <- c(
+  "JR588" = 47, "IB114 control 1" = 21, "IB114 pazopanib 40 mg/kg BID" = 21,
+  "IB114 control 2" = 23, "IB114 pazopanib 80 mg/kg BID" = 23
+)
+sim_vpc |>
+  filter(time <= t_window[group]) |>
+  group_by(group, time) |>
+  summarise(
+    med = median(tumor_size),
+    lo = quantile(tumor_size, 0.1),
+    hi = quantile(tumor_size, 0.9),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~group, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 3000)) +
+  labs(x = "Days since treatment start", y = "Tumour volume (mm^3)",
+       caption = "Compare with Figure 1 A1, B1 and B3 of Djabarouti 2026 (simulated median and 10th-90th percentiles, no residual error).")
+```
+
+The JR588 panel pools the vehicle and pazopanib animals because the final model has no treatment effect. Figure 1 A1 shows that the treated JR588 mean stays below the control mean after day 30. That separation is small and the paper found it not significant (P = 0.20 for VDT), and no covariate improved the population fit (Table S4).
+
+```{r time-to-endpoint}
+tte <- sim_vpc |>
+  filter(!is.na(tumor_size)) |>
+  group_by(group, id) |>
+  summarise(t2000 = suppressWarnings(min(time[tumor_size >= 2000])), .groups = "drop") |>
+  group_by(group) |>
+  summarise(
+    "Median time to 2000 mm^3 (day)" = median(t2000),
+    "Reached 2000 mm^3 within the window (%)" = 100 * mean(is.finite(t2000)),
+    .groups = "drop"
+  )
+knitr::kable(tte, digits = 1)
+```
+
+For comparison, the median survival in JR588 mice (time to the 2000 mm^3 endpoint) was 40 days in controls and 40.5 days in treated mice (Results). The Kaplan-Meier curves of Figure 1 B2 and B4, read by eye, place the IB114 medians near 17-21 days for the controls and 21-26 days for the treated groups. The simulated times depend directly on the assumed starting volumes, so this comparison is qualitative.
+
+# Assumptions and deviations
+
+* **Initial-volume deviation not encoded.** The paper treats the initial volume as `V0_hat_j = V0_j + e0` with an estimated SD for `e0`, but Table S5 does not report it. The packaged models set `tumor_size(0)` to the observed volume `TUM_VOL` with no deviation.
+* **IB114 treatment group.** The four-level Monolix `group` covariate is carried by two columns: `DOSE_PAZOPANIB_MGKG` (0, 40 or 80 mg/kg per twice-daily administration) and `STUDY_DJABAROUTI2026EXP2` (1 for the 80 mg/kg experiment). The 'control 2' shift applies only when both the dose is 0 and the experiment indicator is 1. Any dose other than 40 or 80 mg/kg takes no group shift on `alpha`. The model is a per-group fit, not an exposure-response, and should not be used to interpolate between doses.
+* **Tumour-to-blood ratio.** It is set to 0 for vehicle animals, because no drug is present and the vehicle-group `beta` estimates in Table 2 match `beta_pop` at a ratio of 0. For treated animals, the paper measured it once per animal at the study endpoint, 3 h after dosing at steady state.
+* **Table S5 'omega' column on the covariate rows.** Table S5 prints values in the `omega` column next to the `theta alpha, group` levels (0.063, 0.03, 0.077) and next to `theta beta, tumor-to-blood ratio` (0.37). A Monolix covariate coefficient has no random effect, and these values do not match the reported RSEs as standard errors either, so they are not encoded.
+* **Very large JR588 `omega` for `beta` (3.8).** It is encoded as printed. The JR588 `beta_pop` is so small (2.6e-5 day^-1) that growth is close to exponential over the study. The individual `beta` estimates in Table 2 barely vary (2.45e-5 +/- 2.99e-6), which shows that the data hardly inform this random effect. Stochastic simulations of JR588 therefore include some animals whose growth plateaus early; typical-value use is unaffected.
+* **Parameter names.** `lalpha` / `lbeta` follow the Gompertz usage of `Schneider_2025_bevacizumab_nsclc_tgi`, whose `dV/dt = (alpha - beta log(V/V0)) V` is the same model.
+* **Virtual cohort.** Starting volumes are log-normal with a 30% spread around 100 mm^3 for JR588 and 30 mm^3 for IB114. The paper randomised at about 100 mm^3, but the day-0 means in Figure 1 B1/B3 are well below that for IB114. The per-animal tumour-to-blood ratios are log-normal with the Table 1 median and a log-scale SD derived from the Table 1 interquartile range. Neither choice enters the deterministic checks above.
+* **Observation windows for VDT.** The paper does not tabulate them; they were read from the last time point in Figure 1.

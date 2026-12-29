@@ -1,0 +1,29 @@
+names:
+- kinf_liver
+- keff_liver
+type: paper-named-param
+role: Bare first-order rate constants (1 / time) of the reversible exchange between
+  the hepatic blood space and the `liver` tissue state in a PET tissue-kinetics model
+  driven by a measured input function. `kinf_liver` multiplies the tracer AMOUNT in
+  the hepatic blood space (`fvasc_liver * ORGVOL_LIVER * C_in`), so `d/dt(liver) =
+  kinf_liver * xblood - (keff_liver + ...) * liver`; `keff_liver` returns tracer from
+  tissue to blood.
+source_aliases:
+- alias: k1
+  note: '`k1`, `k2` -- Hernandez Lozano 2019 Eqs. 4 and 15 and Tables I-IV (the conventional
+    PET K1 / k2 symbols; the registered `k1` is a binding association rate constant,
+    which is why the PET symbol is not reused).'
+  from: bullet
+example_models:
+- HernandezLozano_2019_erlotinib_3c_aif.R
+- HernandezLozano_2019_erlotinib_3c_dif.R
+- HernandezLozano_2019_erlotinib_4c_aif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+notes: Liver-pool members of the `kinf_<pool>` / `keff_<pool>` family (`kinf_rbc`,
+  `keff_rbc`, `keff_brain`). Because `kinf_liver` acts on the blood AMOUNT rather
+  than on a concentration, the hepatic uptake clearance is `kinf_liver * fvasc_liver
+  * ORGVOL_LIVER` (Hernandez Lozano 2019 Eq. 13 divides it by body weight); a model
+  whose influx acts on a concentration needs its own entry.
+gloss: canonical first-order blood-to-liver influx and liver-to-blood efflux rate
+  constants of a PET liver-tissue model
+section: Paper-named mechanistic parameters

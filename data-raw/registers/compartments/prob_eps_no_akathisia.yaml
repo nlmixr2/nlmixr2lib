@@ -1,0 +1,24 @@
+names:
+- prob_eps_no_akathisia
+role: Probability (0..1) that a patient reports an extrapyramidal symptom other than
+  akathisia or restlessness as a treatment-emergent adverse event (first occurrence)
+  over a treatment period, in a static landmark exposure-safety logistic model with
+  one observation per subject.
+source_aliases:
+- alias: PEPS
+  note: '`PEPS` -- Periclou 2020 Eqs. 1.11 and 2.6 (''EPS without akathisia or restlessness'');
+    `PROB` in the control streams.'
+  from: header
+- alias: PROB
+  note: '`PEPS` -- Periclou 2020 Eqs. 1.11 and 2.6 (''EPS without akathisia or restlessness'');
+    `PROB` in the control streams.'
+  from: header
+example_models:
+- Periclou_2020_cariprazine_schizophrenia_eps.R
+- Periclou_2020_cariprazine_bipolar_eps.R
+notes: 'Follows the `prob_<endpoint>` shape. The exclusion is part of the endpoint
+  definition: an all-EPS probability (akathisia included) would be a different, higher-rate
+  endpoint and must not share this name.'
+gloss: canonical extrapyramidal-symptoms-excluding-akathisia adverse-event probability
+  output
+section: Paper-specific PD-endpoint output states

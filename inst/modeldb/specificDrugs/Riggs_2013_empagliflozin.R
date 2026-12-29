@@ -245,7 +245,7 @@ Riggs_2013_empagliflozin <- function() {
     # Absorption lag time. FIXED, not estimated: "the absorption lag in the current
     # analysis was fixed at 0.5 hours" (Methods) and Table 2 footnote "An oral
     # absorption lag time (ALAG1) was included and fixed at 0.5 hours."
-    lalag <- fixed(log(0.5)); label("Absorption lag time ALAG1 (h)")  # Table 2 footnote; Methods
+    ltlag <- fixed(log(0.5)); label("Absorption lag time ALAG1 (h)")  # Table 2 footnote; Methods
 
     # ---- Imposed allometric body-weight exponents. All four are FIXED, not ----
     # ---- estimated: Methods equation 1 states theta_allo "is a fixed allometric ----
@@ -400,7 +400,7 @@ Riggs_2013_empagliflozin <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Lagged absorption; ALAG1 fixed at 0.5 h.
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     # ---- Observation ----
     # The central state holds mg; convert to the paper's nmol/L reporting unit.

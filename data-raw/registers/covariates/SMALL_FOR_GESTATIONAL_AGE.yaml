@@ -1,0 +1,26 @@
+names:
+- SMALL_FOR_GESTATIONAL_AGE
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator of being born small for gestational age (SGA); `1`
+  = birth weight below a percentile cutoff of a gestational-age-specific birth-weight
+  reference, `0` = appropriate for gestational age (AGA). Time-fixed per subject.
+  The growth reference and the percentile cutoff are the source paper''s own and must
+  be recorded per-model in `covariateData[[SMALL_FOR_GESTATIONAL_AGE]]$notes` (Engbers
+  2020: below the 10th percentile of the Dutch birth-weight charts of Hoftiezer 2019).'
+reference_category: 0 (appropriate for gestational age, AGA).
+source_aliases:
+- alias: SGA
+  note: '`SGA` -- Engbers 2020 source-paper label (same orientation, no transformation);
+    used in `Engbers_2020_ibuprofen.R`.'
+  from: bullet
+example_models: Engbers_2020_ibuprofen.R
+notes: 'Distinct from `TERM_BIRTH` (a cutoff on gestational age alone) and `WT_BIRTH`
+  (continuous birth weight): `SMALL_FOR_GESTATIONAL_AGE` classifies birth weight relative
+  to the weight expected for the gestational age, so a model can carry it alongside
+  continuous `GA` and `WT_BIRTH`. Do not derive it inside `model()` from `WT_BIRTH`
+  and `GA`; the growth reference belongs in data assembly. The name is spelled out
+  rather than abbreviated (`SGA`), following the rule for new covariate columns.'
+gloss: canonical for small-for-gestational-age birth indicator
+section: Pregnancy / hormonal status

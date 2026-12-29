@@ -94,7 +94,7 @@ Bulitta_2007_piperacillin <- function() {
     # published point estimate); retained for model-form traceability so the
     # encoded equations match the paper's Eq. CL_i / V_i exactly.
     fcyf_cl  <- 1.00;  label("CF / healthy ratio on CL (unitless)")                       # Bulitta 2007 Table 4 LBM-allometric: FCYF_CL = 1.00 (90% CI 0.92-1.09)
-    fcyf_vss <- 0.926; label("CF / healthy ratio on V1 and V2 (unitless)")                # Bulitta 2007 Table 4 LBM-allometric: FCYF_VSS = 0.926 (90% CI 0.82-1.02)
+    f_cystic_fibrosis_vss <- 0.926; label("CF / healthy ratio on V1 and V2 (unitless)")                # Bulitta 2007 Table 4 LBM-allometric: FCYF_VSS = 0.926 (90% CI 0.82-1.02)
 
     # Allometric exponents (Bulitta 2007 Materials and Methods 'Size models':
     # "The allometric exponent was fixed at 1.0 for all volume terms and at
@@ -135,8 +135,8 @@ Bulitta_2007_piperacillin <- function() {
 
     # ----- Individual PK parameters (Bulitta 2007 Eq. CL_i / V_i with FCYF) -----
     cl <- exp(lcl + etalcl) * size_cl * fcyf_cl^DIS_CF
-    vc <- exp(lvc + etalvc) * size_vc * fcyf_vss^DIS_CF
-    vp <- exp(lvp + etalvp) * size_vp * fcyf_vss^DIS_CF
+    vc <- exp(lvc + etalvc) * size_vc * f_cystic_fibrosis_vss^DIS_CF
+    vp <- exp(lvp + etalvp) * size_vp * f_cystic_fibrosis_vss^DIS_CF
     q  <- exp(lq) * size_q
 
     # ----- Micro-constants -----

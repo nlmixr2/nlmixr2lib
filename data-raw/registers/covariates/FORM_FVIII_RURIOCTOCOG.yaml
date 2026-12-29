@@ -1,0 +1,20 @@
+names:
+- FORM_FVIII_RURIOCTOCOG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the administered factor VIII (FVIII) concentrate is rurioctocog alfa
+  pegol (PEGylated full-length recombinant FVIII; Adynovi / Adynovate), an extended
+  half-life (EHL) product; 0 = the comparator FVIII product in the study (damoctocog
+  alfa pegol, Jivi / BAY 94-9027, in Solms 2020). Per-period (per-dose-record) binary
+  indicator in crossover designs.
+reference_category: 0 (damoctocog alfa pegol in `Solms_2020_damoctocog_rurioctocog.R`).
+example_models: Solms_2020_damoctocog_rurioctocog.R
+notes: Auto-approved sibling member of the `FORM_<drug>_<formulation>` family, registered
+  per the instruction in `FORM_FVIII_FC` to give each distinct extended half-life
+  FVIII product its own `FORM_FVIII_<product>` indicator. Time-varying within subject
+  across periods of a crossover design; hold constant across all records of a dosing
+  period (`covsInterpolation = "locf"`).
+gloss: canonical for rurioctocog alfa pegol (Adynovi/Adynovate) vs comparator factor
+  VIII product indicator
+section: Formulation / assay / study

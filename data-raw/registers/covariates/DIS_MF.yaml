@@ -1,0 +1,16 @@
+names:
+- DIS_MF
+type: binary
+scope: specific
+units: (binary)
+description: 'Myelofibrosis disease-state indicator: 1 if myelofibrosis (MF), 0 otherwise.'
+reference_category: 0 = non-MF subject (the analysis-dataset complement is solid tumors,
+  MDS, MM, ET/PV, or CLD).
+example_models: GonzalezSales_2024_imetelstat.R
+notes: Derived from the source NONMEM column MTYPE (0=solid tumors, 1=MF, 2=MDS, 3=MM,
+  4=ET/PV, 5=CLD) as DIS_MF = as.integer(MTYPE == 1) (Gonzalez-Sales 2024 supplement
+  S1, MTYPE definition). Categorical effect on CL and on Bmax (multiplicative, exp
+  scale). For Bmax, an additional power-form spleen-volume covariate is applied only
+  to MF subjects (gating via DIS_MF in the model).
+gloss: 'canonical for myelofibrosis disease-state indicator: 1 if myelofibrosis'
+section: Pregnancy / hormonal status

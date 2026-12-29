@@ -1,0 +1,6 @@
+names:
+- gut
+role: Bare gut compartment. Bare alias of the PBPK `a_gut` canonical.
+example_models: phenylalanine_charbonneau_2021.R
+gloss: canonical bare gut compartment
+section: PD output and regulatory states

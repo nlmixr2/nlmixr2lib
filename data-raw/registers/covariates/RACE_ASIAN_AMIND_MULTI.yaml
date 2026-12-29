@@ -1,0 +1,16 @@
+names:
+- RACE_ASIAN_AMIND_MULTI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Asian, American Indian / Alaskan Native, or Multiple races, 0 = other.
+reference_category: 0 = White, Black / African American, Native Hawaiian / Pacific
+  Islander, or Other (Clegg 2024 grouping).
+source_aliases:
+- alias: ASIAN_AMIND_MULTI
+  note: '`ASIAN_AMIND_MULTI` -- used in `Clegg_2024_nirsevimab.R`.'
+  from: header
+example_models: Clegg_2024_nirsevimab.R
+notes: Clegg 2024 applies this covariate to both CL and V2 with different coefficients.
+gloss: canonical for composite group
+section: Race / ethnicity

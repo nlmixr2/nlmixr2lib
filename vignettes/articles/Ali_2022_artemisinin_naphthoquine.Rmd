@@ -64,7 +64,7 @@ them in one place.
 | `lvp` (Vp/F, L) | n/a | log(19100) | Table 2 |
 | `lka` (1/h) | log(2.11) | log(0.108) | Table 2 |
 | `lmtt` (h) | log(0.987) | log(1.23) | Table 2 |
-| `lnn` (transit compartments) | log(7.53) | log(5.42) | Table 2 |
+| `lntr` (transit compartments) | log(7.53) | log(5.42) | Table 2 |
 | `lfdepot` | fixed(log(1)) | fixed(log(1)) | Table 2; Methods |
 | allometric exponents | `e_wt_cl` fixed 0.75, `e_wt_vc` fixed 1 | `e_ffm_cl` and `e_wt_q` fixed 0.75, `e_wt_vc` fixed 1 | Methods; Table 2 footnote a |
 | CL size descriptor | (WT/55)^0.75 | (FFM/45)^0.75 | Table 2 footnote a equations |

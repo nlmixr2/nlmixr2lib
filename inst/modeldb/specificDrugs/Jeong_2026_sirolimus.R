@@ -106,7 +106,7 @@ Jeong_2026_sirolimus <- function() {
     e_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc/F and Vp/F (unitless)") # Results equation and Figure S1: (Weight/70) on Vc and Vp
 
     # Sigmoid postmenstrual-age maturation of CL (fixed to literature values).
-    ltm50_cl <- fixed(log(62.9)); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 2 TM50 = 62.9 weeks, fixed
+    ltmat50 <- fixed(log(62.9)); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 2 TM50 = 62.9 weeks, fixed
     lhill_cl <- fixed(log(2.94)); label("Hill coefficient of the CL maturation function (unitless)") # Table 2 Hill = 2.94, fixed
 
     # Linear haemoglobin effect on CL: CL * (1 - 0.155 * (Hgb - 12.6)).
@@ -130,7 +130,7 @@ Jeong_2026_sirolimus <- function() {
     ref_hgb <- 12.6
 
     # Maturation function (Results equation): MF = PMA^Hill / (TM50^Hill + PMA^Hill)
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mf <- PAGE^hill_cl / (tm50_cl^hill_cl + PAGE^hill_cl)
 

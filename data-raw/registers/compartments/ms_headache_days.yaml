@@ -1,0 +1,8 @@
+names:
+- ms_headache_days
+role: Monthly headache-day count PD output.
+example_models:
+- FiedlerKelly_2020_fremanezumab_cm.R
+- FiedlerKelly_2020_fremanezumab_em.R
+gloss: canonical monthly headache-day count
+section: Paper-specific PD-endpoint output states

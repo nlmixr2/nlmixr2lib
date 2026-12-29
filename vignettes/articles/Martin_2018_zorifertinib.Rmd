@@ -64,7 +64,7 @@ Every `ini()` value carries an in-file comment naming its source. In summary:
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | SC: `d/dt(tumor_size) = kg*V - Emax*D^hill/(ED50^hill + D^hill)*V` | n/a | Equation 1 |
-| SC: `lkg` (lambda) | 0.0855 1/day, IIV 34.9% | Table 1 |
+| SC: `lkgrow` (lambda) | 0.0855 1/day, IIV 34.9% | Table 1 |
 | SC: `lemax` (Emax) | 0.519 1/day | Table 1 (unit printed as mm3/day; see Errata) |
 | SC: `led50` (ED50) | 21.5 mg/kg | Table 1 |
 | SC: `lhill` (Gamma) | 0.617 | Table 1 |
@@ -72,13 +72,13 @@ Every `ini()` value carries an in-file comment naming its source. In summary:
 | SC: `expSd` | 0.127 | Table 1, residual error 12.7% |
 | Brain: `d/dt(tumor_sensitive)`, `d/dt(tumor_resistant)`, `tumor_size` | n/a | Equations 2-4 |
 | Brain: initial conditions `p*Total(0)`, `(1-p)*Total(0)`, `p = exp(S)/(1+exp(S))` | n/a | Methods, 'Brain metastasis mouse models' |
-| H1: `lkg_sens` (lambda_S) | 0.108 1/day, IIV 48.2% | Table 2, Hypothesis 1 |
-| H1: `lkg_res` (lambda_R) | 0.0556 1/day | Table 2, Hypothesis 1 |
+| H1: `lkgrow_sens` (lambda_S) | 0.108 1/day, IIV 48.2% | Table 2, Hypothesis 1 |
+| H1: `lkgrow_res` (lambda_R) | 0.0556 1/day | Table 2, Hypothesis 1 |
 | H1: `lkkill` (kD) | 0.0139 1/day per mg/kg, IIV 11.0% | Table 2, Hypothesis 1 |
 | H1: `lrbase` (Baseline) | 137 x 10^6 p/s, IIV 245% | Table 2, Hypothesis 1 |
 | H1: `logitfsens` (S) | logit(0.987), IIV 48.4% | Table 2, Hypothesis 1 |
 | H1: `expSd` | 0.190 | Table 2, Hypothesis 1 |
-| H1+2: `lkg_sens`, `lkg_res`, `lkr`, `lkkill`, `lrbase`, `logitfsens`, `expSd` | 0.0992, 0.0708, 1.54e-6, 0.0132, 177, logit(0.996), 0.165 | Table 2, Hypothesis 1 + 2 |
+| H1+2: `lkgrow_sens`, `lkgrow_res`, `lkr`, `lkkill`, `lrbase`, `logitfsens`, `expSd` | 0.0992, 0.0708, 1.54e-6, 0.0132, 177, logit(0.996), 0.165 | Table 2, Hypothesis 1 + 2 |
 | H1+2 IIV on lambda_S, kD, Baseline, S | 48.9%, 9.08%, 248%, 135% | Table 2, Hypothesis 1 + 2 |
 
 # Typical-value checks against closed forms

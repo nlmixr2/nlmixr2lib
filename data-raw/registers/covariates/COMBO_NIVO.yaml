@@ -1,0 +1,19 @@
+names:
+- COMBO_NIVO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = ipilimumab co-administered with any nivolumab regimen, 0 = ipilimumab
+  monotherapy.
+reference_category: 0 (ipilimumab monotherapy).
+source_aliases:
+- alias: COMBO
+  note: '`COMBO` -- used in `Sanghavi_2020_ipilimumab.R`. Equivalently derivable from
+    `NIVO_REGIMEN` as `COMBO_NIVO = as.integer(NIVO_REGIMEN != "none")`.'
+  from: bullet
+example_models: Sanghavi_2020_ipilimumab.R
+notes: 'Distinct from the per-regimen `NIVO_1Q3W` / `NIVO_3Q2W` indicators on baseline
+  CL: `COMBO_NIVO` aggregates across all nivolumab regimens and acts on the time-varying-CL
+  Emax parameter, whereas the per-regimen indicators act on baseline (time-zero) CL.'
+gloss: canonical for any-regimen nivolumab combination-therapy indicator
+section: Oncology

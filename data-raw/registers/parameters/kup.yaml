@@ -1,0 +1,10 @@
+names:
+- kup
+type: bare-pk
+role: Bare counterpart of `lkup`. First-order approach-to-equilibrium rate of a breath
+  concentration under a maintained dermal exposure, `kup <- exp(lkup + etalkup)` (1
+  / time).
+example_models: Gordon_1998_chloroform_1cmt.R
+notes: See `lkup` above; distinct from `ka` (dosed-depot absorption).
+gloss: canonical bare dermal-uptake rate constant
+section: Bare structural PK parameters

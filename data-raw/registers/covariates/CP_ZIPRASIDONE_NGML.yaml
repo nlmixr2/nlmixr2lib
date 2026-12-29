@@ -1,0 +1,23 @@
+names:
+- CP_ZIPRASIDONE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous serum concentration of ziprasidone (parent) supplied directly
+  as a time-varying covariate column rather than computed from a coupled PK model.
+  Used in concentration-QTc exposure-response models fed by observed or externally
+  simulated concentrations.
+source_aliases:
+- alias: concentration
+  note: '`concentration` (FDA review of NDA 20-825 pediatric supplement, 2009, Table
+    8; time-matched observed serum concentrations, ug/L = ng/mL).'
+  from: bullet
+example_models: FDA_2009_ziprasidone_qtcf.R
+notes: 'Reference: enters linearly as `QTcF = e0 + slope * CP_ZIPRASIDONE_NGML`; 0
+  when no drug is on board. Specific scope; ziprasidone-specific. Follows the established
+  `CP_<drug>_<units>` precedent (`CP_PROPRANOLOL_NGML`, `CP_MORPH_NGML`). The packaged
+  ziprasidone PK models (`FDA_2009_ziprasidone_a1281132.R`, `FDA_2009_ziprasidone_pooled.R`)
+  return `Cc` in ng/mL and can supply this column directly.'
+gloss: canonical for instantaneous ziprasidone serum concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

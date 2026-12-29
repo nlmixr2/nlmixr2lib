@@ -1,0 +1,21 @@
+names:
+- kab_p
+- ke_ab
+- ke_m
+- lkab_l
+- lke_l
+- n_mem
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  kab_p: serum-to-peripheral antibody distribution rate constant.
+  ke_ab: serum antibody elimination rate constant.
+  ke_m: memory B-cell elimination rate constant.
+  lkab_l: log-transformed antibody production rate per long-lived plasma cell.
+  lke_l: log-transformed long-lived plasma-cell elimination rate constant.
+  n_mem: maximum memory B-cell count for logistic growth.
+example_models:
+- Dari_2023_ad26cov2s_selisa.R
+- Dari_2023b_ad26cov2s.R
+gloss: canonical parameters shared by the Dari 2023 and Dari 2023b models
+section: Parameters shared within one model lineage

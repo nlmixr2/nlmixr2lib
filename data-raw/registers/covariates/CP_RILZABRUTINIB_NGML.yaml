@@ -1,0 +1,26 @@
+names:
+- CP_RILZABRUTINIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Instantaneous total (bound plus unbound) plasma concentration of rilzabrutinib
+  (PRN1008; an oral reversible covalent Bruton''s tyrosine kinase [BTK] inhibitor),
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in BTK target-engagement models that convert it to the unbound
+  concentration driving reversible drug-BTK binding. Units: rilzabrutinib MW 665.77
+  g/mol, so 1 ng/mL = 1.502 nmol/L.'
+example_models: Yan_2026_rilzabrutinib_qsp.R
+notes: 'Reference: multiplied by the fraction unbound in plasma (`fup` 0.025) and
+  converted to nmol/L inside `model()` to drive the binding ODE `d/dt(complex) = koff/kd
+  * (btk0 - complex) * Cu - koff * complex` (Yan 2026 Eq. 1). Set to 0 for drug-free
+  records. Reference values (Yan 2026 Table 2, PK-Sim predicted day-10 means in healthy
+  men): Cmax 192 ng/mL and AUC216-240 466 ng*h/mL at 300 mg OD; Cmax 345 ng/mL and
+  AUC 1027 ng*h/mL at 600 mg OD. Specific scope; rilzabrutinib-specific. Follows the
+  `CP_<drug>_<units>` precedent (`CP_RIB_NGML`, `CP_IPTACOPAN_NGML`). The TOTAL concentration
+  is the column because it is what a PK model or a bioanalytical assay returns. In
+  the founding example, free plasma concentration under-drives the paper''s own published
+  BO by about 3.8-fold (see that model''s vignette), because the paper does not say
+  in which PK-Sim matrix the BTK pool sits.'
+gloss: canonical for instantaneous total rilzabrutinib plasma concentration as a time-varying
+  BTK-binding driver
+section: Drug exposure metrics

@@ -1,0 +1,6 @@
+names:
+- emb
+role: Ethambutol drug suffix in combination TB models.
+example_models: Chen_2017_TB_MTP_GPDI_mouse.R
+gloss: canonical ethambutol drug suffix
+section: TB-treatment drug suffixes (combination antibiotic)

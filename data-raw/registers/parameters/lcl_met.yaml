@@ -1,0 +1,21 @@
+names:
+- lcl_met
+type: log-transformed-pk
+role: Metabolite-formation component of an additive metabolic + non-metabolic clearance
+  decomposition `CL_parent_total = CL_met + CL_nonmet` in parent + metabolite popPK
+  models where the source paper estimates both elimination arms of the parent separately
+  (the formation flux into the metabolite compartment, and the non-formation loss
+  out of the system). Distinct from `lqm` (paper-specific NONMEM `Qm` formation-rate
+  symbol used by Kunarajah 2017) and from `lcl_<metab>` (which is the metabolite's
+  own elimination clearance, not the parent-to-metabolite formation rate). Used in
+  the parent's `d/dt(central)` total-loss term `-(cl_met + cl_nonmet)/vc * central`
+  and the metabolite's `d/dt(central_<metab>)` input term `+cl_met/vc * central`.
+  Parallel to `lcl_renal` / `lcl_nonrenal`.
+source_aliases:
+- alias: CL_met
+  note: '`CL_met` -- Lehr 2010 paper notation (the formation clearance of M1 from
+    tesofensine).'
+  from: bullet
+example_models: Lehr_2010_tesofensine.R
+gloss: canonical log-transformed metabolic-formation clearance arm
+section: Log-transformed structural PK parameters

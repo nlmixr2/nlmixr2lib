@@ -1,0 +1,25 @@
+names:
+- STUDY_B1831090
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study B1831090 (phase I bioequivalence study
+  of Refacto; n = 18, severe and moderately severe hemophilia A, rich sampling, CSA
+  assay) of the Abrantes 2017 pooled population PK analysis; 0 = any other study in
+  the 13-study pool (B1831003, B1831004, B1831015, B1831053, B1831054, B1831061, B1831066,
+  B1831067, B1831068, B1831070, B1831071, B1831077). Used to switch the typical CL
+  magnitude downward for the B1831090 cohort while keeping the rest of the pooled-population
+  PK parameters applicable to the remaining 12 studies.
+reference_category: 0 (any non-B1831090 study in the Abrantes 2017 pool).
+source_aliases:
+- alias: STUD
+  note: '`STUD` -- used in `Abrantes_2017_moroctocog.R` (Abrantes 2017 Table 2 footnote
+    b: study indicator on CL).'
+  from: bullet
+example_models: Abrantes_2017_moroctocog.R
+notes: Specific scope because the contrast is tied to the Abrantes 2017 pooled-analysis
+  design. Subject-level / time-fixed; set once from the trial identifier on each subject
+  record. Inclusion in the model allows the typical PK parameters to describe the
+  remaining 12 studies, with B1831090 captured by the indicator (Abrantes 2017 Discussion).
+gloss: canonical for Abrantes 2017 moroctocog study B1831090 cohort indicator
+section: Formulation / assay / study

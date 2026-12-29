@@ -16,6 +16,11 @@ ParraGuillen_2013_cyaaE7 <- function() {
   )
   vignette <- "ParraGuillen_2013_tumor_immunotherapy"
   paper_specific_compartments <- c("vac", "tran", "svac", "reg", "tumor_size")
+  paper_specific_parameters <- c(
+    "lk3",
+    "llam"
+  )
+
   units <- list(
     time = "day",
     dosing = "(arbitrary unit, set to 1 at vaccine injection)",

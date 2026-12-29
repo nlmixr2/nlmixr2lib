@@ -1,0 +1,7 @@
+names:
+- cb_o2
+role: Brain blood-gas O2 content state (Spencer units); driven by cerebral blood flow
+  times arterial-minus-venous O2 difference plus brain O2 metabolic consumption.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical brain-blood O2 content
+section: Mann 2022 respiratory / cerebrovascular physiology states

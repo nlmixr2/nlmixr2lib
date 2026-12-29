@@ -1,0 +1,6 @@
+names:
+- res_tis
+role: Lumped remainder tissue compartment in PBPK.
+example_models: Zhang_2011_nutlin3a.R
+gloss: canonical bare lumped-remainder tissue compartment
+section: Paper-specific PD-endpoint output states

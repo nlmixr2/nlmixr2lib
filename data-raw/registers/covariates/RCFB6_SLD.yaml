@@ -1,0 +1,34 @@
+names:
+- RCFB6_SLD
+type: continuous
+scope: general
+units: (fraction)
+description: 'Per-subject relative (fractional) change from baseline in tumor size
+  at week 6, i.e. at the end of treatment cycle 2, defined as `(SLD(week 6) - SLD(0))
+  / SLD(0)`. Negative values are tumor shrinkage. The canonical early-tumor-shrinkage
+  predictor of the drug-independent tumor-growth-inhibition-to-survival modeling framework
+  (Claret 2009 and successors), in which a longitudinal TGI model supplies this single
+  scalar per subject to a parametric survival or PFS model that contains no drug term
+  of its own. Almost always a MODEL-DERIVED quantity taken from the individual predictions
+  of a companion TGI model rather than a directly observed measurement. Units: fraction
+  of baseline.'
+example_models:
+- Bruno_2012_capecitabine_docetaxel_os.R
+- Bruno_2012_capecitabine_docetaxel_pfs.R
+- Bruno_2012_capecitabine_docetaxel_tgi.R
+notes: 'Reference: entered linearly and uncentred into the log-scale location of an
+  accelerated-failure-time model (or into a hazard exponent). Sign convention: a more
+  negative value (greater shrinkage) lengthens survival, so the fitted coefficient
+  on the AFT log-time scale is negative. Because the value is derived from a companion
+  model rather than measured, using a model that consumes it requires a two-stage
+  simulation: solve the TGI model, take the week-6 fractional change per subject,
+  then bind it as a covariate. Distinct from `RCFB1MAX` (Schindler 2016), which is
+  a week-1 across-lesion maximum relative change in `[18F]FDG-PET` SUVmax rather than
+  a week-6 change in the RECIST sum of longest diameters, and is scope: specific to
+  that joint model. Scope general because the same end-of-cycle-2 construct recurs
+  across the whole Claret / Bruno TGI-to-survival family. Papers in that family that
+  assess at the end of a longer cycle 2 (week 8) should register a sibling `RCFB8_SLD`
+  rather than overload this entry, exactly as the `MET_GE<n>` family handles a different
+  dichotomisation threshold.'
+gloss: canonical for the week-6 relative change from baseline in tumor sum-of-longest-diameters
+section: Oncology

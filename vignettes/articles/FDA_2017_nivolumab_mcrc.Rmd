@@ -1,0 +1,497 @@
+---
+title: "Nivolumab in metastatic colorectal cancer (FDA 2017, BLA 125554/S-034)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab in metastatic colorectal cancer (FDA 2017, BLA 125554/S-034)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20170731)
+set.seed(20170731)
+```
+
+# Model and source
+
+```{r model-meta}
+mod <- readModelDb("FDA_2017_nivolumab_mcrc")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA BLA 125554/S-034 (Opdivo, 2017)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/125554Orig1s034.pdf)
+
+The population PK model was fitted by the **sponsor (Bristol-Myers Squibb
+Company)**. The FDA Office of Clinical Pharmacology (Divisions of
+Pharmacometrics and Clinical Pharmacology V; Reference ID 4119384, signed
+July 6, 2017) reviewed it in the Pharmacometrics Review appendix (Section 4.2)
+of the supplement that added the MSI-H/dMMR metastatic colorectal cancer
+(mCRC) indication, approved July 31, 2017. The sponsor re-estimated its
+previously developed nivolumab model on seven pooled monotherapy studies and
+added tumor-type effects for mCRC and glioblastoma (GBM) on baseline
+clearance and on the time-varying change in clearance. The model supported
+replacing the trial dose of 3 mg/kg every 2 weeks (Q2W) with the labelled
+240 mg flat dose Q2W.
+
+The review also describes an FDA reviewer logistic regression of objective
+response on first-cycle AUC in 60 CA209142 subjects (Figure 2). Its
+coefficients are not printed, only the fitted curves, so it is not
+packaged. The reviewer's first-cycle clearance re-fit (Figure 1) is likewise
+shown only graphically.
+
+## Relation to other nivolumab models in nlmixr2lib
+
+* `Bajaj_2017_nivolumab` is the published parent model that the sponsor
+  re-estimated here. The structure (two compartments, exponential sigmoid
+  Emax on clearance in time since the first dose, additive random effect on
+  Emax) is the same; the data set, the estimates and the tumor-type
+  covariates differ.
+* `Zhang_2019b_nivolumab` is another re-estimation of the same parent model,
+  on a pooled data set with a Chinese cohort and an NSCLC / nasopharyngeal
+  carcinoma tumor-type split.
+* The BLA 125554/S-041 review (hepatocellular carcinoma, September 2017)
+  contains a further re-estimation with an HCC effect on T50; it is a
+  different data cut and is extracted separately.
+
+# Population
+
+The pooled data set holds 1084 subjects from seven nivolumab monotherapy
+studies (MDX-1106-01, MDX-1106-03, CA209017, CA209057, CA209063, CA209142 and
+CA209143). The review prints the cohort only through the Figure 3 forest
+plot counts: 654 NSCLC 2L+, 93 mCRC, 161 GBM and 176 other solid tumors;
+388 female and 696 male; 751 with ECOG PS > 0 and 333 with PS = 0;
+56 African American, 22 Asian and 984 white or other subjects. The 5th to
+95th percentiles of baseline body weight and eGFR are 50.7-110 kg and
+47.9-115 mL/min/1.73 m^2.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure: linear 2-compartment, zero-order IV input, time-varying CL | -- | Section 4.2 Results (PDF p. 196) |
+| `lcl` (CL) | 0.0113 L/h | Table 2, theta1 (PDF p. 197) |
+| `lvc` (VC) | 4.19 L | Table 2, theta2 |
+| `lq` (Q) | 0.0311 L/h | Table 2, theta3 |
+| `lvp` (VP) | 2.90 L | Table 2, theta4 |
+| `propSd` (PERR) | 0.233 | Table 2, theta6 |
+| `e_wt_cl` | 0.561 | Table 2, theta7 (CL_BBWT) |
+| `e_crcl_cl` | 0.157 | Table 2, theta9 (CL_BGFR) |
+| `e_sexf_cl` | -0.154 | Table 2, theta12 |
+| `e_ecog_ge1_cl` | 0.117 | Table 2, theta13 |
+| `e_wt_vc` | 0.758 | Table 2, theta14 |
+| `e_sexf_vc` | -0.129 | Table 2, theta15 |
+| `cl_time_max` (CL_EMAX) | -0.354 | Table 2, theta16 |
+| `lcl_t50` (CL_T50) | 1500 h | Table 2, theta17 |
+| `cl_time_hill` (CL_HILL) | 1.96 | Table 2, theta18 |
+| `e_race_black_cl` (CL_RAAA) | 0.00409 | Table 2, theta19 |
+| `e_race_asian_cl` (CL_RAAS) | -0.127 | Table 2, theta20 |
+| `e_tumtp_crc_cl` | 0.0342 | Table 2, theta22 |
+| `e_tumtp_glio_cl` | -0.598 | Table 2, theta23 |
+| `e_tumtp_other_cl` | 0.0669 | Table 2, theta24 |
+| `e_tumtp_crc_cl_time_max` | 0.164 | Table 2, theta27 |
+| `e_tumtp_glio_cl_time_max` | -1.39 | Table 2, theta28 |
+| `etalcl`, `etalvc` variances and covariance | 0.113, 0.103, 0.0543 | Table 2, omega(1,1), omega(2,2), omega(1,2) |
+| `etalvp` | 0.261 | Table 2, omega(3,3) |
+| `etacl_time_max` | 0.0988 | Table 2, omega(4,4) |
+| Reference covariates (80 kg, eGFR 90, male, PS 0, white/other, NSCLC 2L+) | -- | Figure 3 (PDF p. 196) |
+| Exponential (categorical) and power (continuous) covariate forms | -- | Figure 3 effect values equal exp(theta) and (P95/ref)^theta |
+| Maximal CL change = 1 - exp(CL_EMAX) | ~30% | Text under Table 2 (PDF p. 197) |
+| Emax tumor-type scaling exp(EMAX_CRC * CRC + EMAX_GBM * GBM) | -- | Figure 3 (CLEMAX rows), Figure 4 (PDF p. 198) |
+
+# Covariate effects (replicates Figure 3)
+
+The covariate effects are evaluated with the random effects set to zero, at
+the reference subject and at the 5th / 95th percentiles of weight and eGFR
+printed in Figure 3.
+
+```{r figure-3}
+mod_typ <- rxode2::zeroRe(mod)
+
+ref_cov <- tibble::tibble(
+  WT = 80, CRCL = 90, SEXF = 0L, ECOG_GE1 = 0L, RACE_BLACK = 0L,
+  RACE_ASIAN = 0L, TUMTP_CRC = 0L, TUMTP_GLIO = 0L, TUMTP_OTHER = 0L
+)
+
+scen <- tibble::tribble(
+  ~param, ~label, ~var, ~value, ~published,
+  "CL", "Tumor type CRC:NSCLC2L+", "TUMTP_CRC", 1, 103,
+  "CL", "Tumor type GBM:NSCLC2L+", "TUMTP_GLIO", 1, 55,
+  "CL", "Tumor type Other:NSCLC2L+", "TUMTP_OTHER", 1, 107,
+  "CL", "PS >0:=0", "ECOG_GE1", 1, 112,
+  "CL", "Sex Female:Male", "SEXF", 1, 85.7,
+  "CL", "Race AA:W/Other", "RACE_BLACK", 1, 100,
+  "CL", "Race Asian:W/Other", "RACE_ASIAN", 1, 88.1,
+  "CL", "eGFR 115 (P95)", "CRCL", 115, 104,
+  "CL", "eGFR 47.9 (P05)", "CRCL", 47.9, 90.6,
+  "CL", "Weight 110 kg (P95)", "WT", 110, 120,
+  "CL", "Weight 50.7 kg (P05)", "WT", 50.7, 77.4,
+  "VC", "Sex Female:Male", "SEXF", 1, 87.9,
+  "VC", "Weight 110 kg (P95)", "WT", 110, 127,
+  "VC", "Weight 50.7 kg (P05)", "WT", 50.7, 70.8
+)
+
+cov_rows <- dplyr::bind_rows(
+  ref_cov |> dplyr::mutate(label = "Reference", param = "REF"),
+  lapply(seq_len(nrow(scen)), function(i) {
+    r <- ref_cov
+    r[[scen$var[i]]] <- scen$value[i]
+    r |> dplyr::mutate(label = scen$label[i], param = scen$param[i])
+  })
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_cov <- dplyr::bind_rows(
+  cov_rows |> dplyr::mutate(time = 0, amt = 240, rate = 240, evid = 1L, cmt = "central"),
+  cov_rows |> dplyr::mutate(time = 0.5, amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_cov <- rxode2::rxSolve(mod_typ, events = ev_cov, keep = c("label", "param")) |>
+  as.data.frame()
+ref_val <- sim_cov[sim_cov$param == "REF", ]
+
+cov_tab <- sim_cov |>
+  dplyr::filter(param != "REF") |>
+  dplyr::mutate(simulated = ifelse(param == "CL", 100 * cl_base / ref_val$cl_base,
+                                   100 * vc / ref_val$vc)) |>
+  dplyr::select(param, label, simulated) |>
+  dplyr::left_join(scen |> dplyr::select(param, label, published), by = c("param", "label"))
+
+# Same parameters on both sides: the only difference is the rounding of the
+# printed Figure 3 values.
+stopifnot(all(abs(cov_tab$simulated - cov_tab$published) < 0.6))
+
+cov_tab |>
+  dplyr::mutate(simulated = round(simulated, 1)) |>
+  dplyr::rename(
+    "Parameter" = param, "Covariate" = label,
+    "Model (% of reference)" = simulated, "Figure 3 (% of reference)" = published
+  ) |>
+  knitr::kable()
+```
+
+# Time-varying clearance by tumor type (replicates Figure 4)
+
+The typical maximal change in clearance is `1 - exp(CL_EMAX)` for NSCLC 2L+
+and other tumors, and `1 - exp(CL_EMAX * exp(EMAX_CRC))` and
+`1 - exp(CL_EMAX * exp(EMAX_GBM))` for mCRC and GBM. Figure 4 of the review
+labels these as -29.7% / -29.8% (NSCLC 2L+ / others), -33.9% (CRC) and
+-8.39% (GBM). The review text quotes the mCRC geometric mean CL falling from
+11.7 to 7.71 mL/h and the GBM geometric mean from 6.21 to 5.69 mL/h.
+
+```{r figure-4, fig.width = 7, fig.height = 5}
+tumors <- tibble::tibble(
+  tumor = c("NSCLC 2L+", "Other", "CRC", "GBM"),
+  TUMTP_CRC = c(0L, 0L, 1L, 0L),
+  TUMTP_GLIO = c(0L, 0L, 0L, 1L),
+  TUMTP_OTHER = c(0L, 1L, 0L, 0L)
+)
+t_grid <- c(seq(0, 800, by = 10)) * 24
+
+make_cl_events <- function(n, id_offset) {
+  subj <- tumors |>
+    tidyr::crossing(rep = seq_len(n)) |>
+    dplyr::mutate(
+      id = id_offset + dplyr::row_number(),
+      WT = 80, CRCL = 90, SEXF = 0L, ECOG_GE1 = 0L, RACE_BLACK = 0L, RACE_ASIAN = 0L
+    )
+  dplyr::bind_rows(
+    subj |> dplyr::mutate(time = 0, amt = 240, rate = 240, evid = 1L, cmt = "central"),
+    subj |> tidyr::crossing(time = t_grid) |>
+      dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+sim_cl_typ <- rxode2::rxSolve(mod_typ, events = make_cl_events(1L, 0L), keep = "tumor") |>
+  as.data.frame() |>
+  dplyr::mutate(pct = 100 * (cl / cl_base - 1), day = time / 24)
+sim_cl_ind <- rxode2::rxSolve(mod, events = make_cl_events(50L, 1000L), keep = "tumor") |>
+  as.data.frame() |>
+  dplyr::mutate(pct = 100 * (cl / cl_base - 1), day = time / 24)
+
+final_typ <- sim_cl_typ |>
+  dplyr::filter(day == 800) |>
+  dplyr::select(tumor, pct)
+final_typ
+
+# Closed-form typical values against the Figure 4 labels; the solve and the
+# figure differ only by the rounding of the printed estimates.
+fig4 <- c("NSCLC 2L+" = -29.8, Other = -29.8, CRC = -33.9, GBM = -8.39)
+max_change <- c(
+  "NSCLC 2L+" = 100 * (exp(-0.354) - 1),
+  Other = 100 * (exp(-0.354) - 1),
+  CRC = 100 * (exp(-0.354 * exp(0.164)) - 1),
+  GBM = 100 * (exp(-0.354 * exp(-1.39)) - 1)
+)
+stopifnot(all(abs(max_change[names(fig4)] - fig4) < 0.3))
+# Review text: mCRC 11.7 -> 7.71 mL/h; GBM 6.21 -> 5.69 mL/h.
+stopifnot(
+  abs(1000 * 0.0113 * exp(0.0342) - 11.7) < 0.05,
+  abs(1000 * 0.0113 * exp(-0.598) - 6.21) < 0.05,
+  abs(11.7 * exp(-0.354 * exp(0.164)) - 7.71) < 0.02,
+  abs(6.21 * exp(-0.354 * exp(-1.39)) - 5.69) < 0.02
+)
+
+# Between-subject spread of the change at 800 days: the tumor-type factor
+# multiplies the Emax random effect, so the GBM spread is about one quarter of
+# the NSCLC 2L+ spread.
+spread <- sim_cl_ind |>
+  dplyr::filter(day == 800) |>
+  dplyr::group_by(tumor) |>
+  dplyr::summarise(
+    p05 = quantile(pct, 0.05), median = median(pct), p95 = quantile(pct, 0.95),
+    .groups = "drop"
+  )
+knitr::kable(spread, digits = 1)
+
+ggplot(sim_cl_ind, aes(day, pct, group = id)) +
+  geom_line(alpha = 0.25, colour = "grey40") +
+  geom_line(data = sim_cl_typ, aes(group = tumor), colour = "firebrick", linewidth = 1) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  facet_wrap(~tumor) +
+  coord_cartesian(ylim = c(-75, 100)) +
+  labs(
+    x = "Time after first dose (days)", y = "Change in CL from baseline (%)",
+    caption = "Replicates Figure 4 of the FDA BLA 125554/S-034 review. Grey: 50 reference-covariate subjects per tumor type; red: typical value."
+  ) +
+  theme_bw()
+```
+
+# Exposure in mCRC: 240 mg Q2W versus 3 mg/kg Q2W (replicates Table 1)
+
+Table 1 of the review compares first-dose and steady-state exposures of the
+mCRC subjects under the two regimens, each subject simulated under both. The
+virtual cohort below is 200 mCRC subjects, likewise given both regimens as a
+60-minute infusion Q2W. The same random-number seed is set before each
+regimen's solve, so each virtual subject keeps the same random effects in
+both arms.
+
+The review does not print the mCRC covariate distribution. Body weight is
+drawn log-normally with a geometric mean of 75.5 kg and a 20% coefficient of
+variation: with linear PK the ratio of the two regimens' geometric mean
+exposures is `80 / GM(WT)`, and Table 1's 5.9-6.3% difference gives a
+geometric mean weight of about 75.5 kg. eGFR, sex, performance status and
+race use the pooled proportions of Figure 3.
+
+```{r cohort}
+n_subj <- 200
+cohort <- tibble::tibble(
+  id = seq_len(n_subj),
+  WT = pmin(pmax(exp(rnorm(n_subj, log(75.5), 0.2)), 40), 150),
+  CRCL = pmin(pmax(exp(rnorm(n_subj, log(82), 0.25)), 30), 150),
+  SEXF = rbinom(n_subj, 1, 388 / 1084),
+  ECOG_GE1 = rbinom(n_subj, 1, 751 / 1084),
+  race_u = runif(n_subj),
+  TUMTP_CRC = 1L, TUMTP_GLIO = 0L, TUMTP_OTHER = 0L
+) |>
+  dplyr::mutate(
+    RACE_BLACK = as.integer(race_u < 56 / 1062),
+    RACE_ASIAN = as.integer(race_u >= 56 / 1062 & race_u < 78 / 1062)
+  ) |>
+  dplyr::select(-race_u)
+summary(cohort$WT)
+```
+
+Steady state is taken as the dosing interval after the 40th dose (week 78),
+when the typical time-varying change in clearance is 99% complete.
+
+```{r simulate-exposure}
+tau <- 336
+n_dose <- 41
+ss_start <- (n_dose - 1) * tau
+obs_times <- sort(unique(c(
+  seq(0, tau, by = 6), 1,
+  ss_start + c(seq(0, tau, by = 6), 1)
+)))
+
+make_regimen_events <- function(reg) {
+  subj <- cohort |>
+    dplyr::mutate(
+      regimen = reg,
+      dose = if (reg == "240 mg Q2W") 240 else 3 * WT
+    )
+  dose_rows <- subj |>
+    tidyr::crossing(dose_n = seq_len(n_dose)) |>
+    dplyr::mutate(time = (dose_n - 1) * tau, amt = dose, rate = dose, evid = 1L, cmt = "central") |>
+    dplyr::select(-dose_n)
+  obs_rows <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+regimens <- c("240 mg Q2W", "3 mg/kg Q2W")
+ev_list <- lapply(regimens, make_regimen_events)
+
+sim_exp <- dplyr::bind_rows(lapply(ev_list, function(ev) {
+  rxode2::rxSetSeed(2017)
+  rxode2::rxSolve(mod, events = ev, keep = "regimen", returnType = "data.frame")
+})) |>
+  dplyr::filter(!is.na(Cc))
+dose_rows <- dplyr::bind_rows(ev_list) |>
+  dplyr::filter(evid == 1L)
+```
+
+```{r figure-exposure, fig.width = 7, fig.height = 4}
+sim_exp |>
+  dplyr::filter(time <= tau) |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(
+    median = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, median, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(x = "Time after first dose (days)", y = "Nivolumab concentration (ug/mL)",
+       caption = "First dosing interval in mCRC; median and 5th-95th percentiles of 200 virtual subjects under each regimen.") +
+  theme_bw()
+```
+
+## NCA with PKNCA
+
+```{r pknca}
+# Each period is indexed by time after its own dose, so one 0-336 h interval
+# serves both the first and the steady-state dose.
+conc <- sim_exp |>
+  dplyr::filter(time <= tau | time >= ss_start) |>
+  dplyr::mutate(
+    period = ifelse(time <= tau, "First dose", "Steady state"),
+    tad = ifelse(period == "First dose", time, time - ss_start)
+  ) |>
+  dplyr::select(id, tad, Cc, regimen, period)
+dose_df <- dose_rows |>
+  dplyr::filter(time %in% c(0, ss_start)) |>
+  dplyr::mutate(
+    period = ifelse(time == 0, "First dose", "Steady state"),
+    tad = 0
+  ) |>
+  dplyr::select(id, tad, amt, regimen, period)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ tad | regimen + period + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | regimen + period + id)
+intervals <- data.frame(
+  start = 0, end = tau,
+  cmax = TRUE, ctrough = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_long <- as.data.frame(nca_res$result) |>
+  dplyr::select(regimen, period, PPTESTCD, PPORRES)
+```
+
+Table 1's Cmin is the concentration at the end of the dosing interval
+(trough), so it is compared with PKNCA's `ctrough`; within the first interval
+PKNCA's `cmin` would return the pre-dose zero. The comparison uses the Table 1
+medians (the comparison table aggregates the simulated subjects by median).
+
+```{r nca-compare}
+table1_median <- tibble::tribble(
+  ~regimen, ~period, ~ctrough, ~cmax, ~cav,
+  "240 mg Q2W", "First dose", 17.9, 61.9, 28.4,
+  "3 mg/kg Q2W", "First dose", 17.3, 59.5, 26.5,
+  "240 mg Q2W", "Steady state", 74.1, 136, 94.2,
+  "3 mg/kg Q2W", "Steady state", 71.3, 131, 90.8
+)
+cmp <- ncaComparisonTable(
+  nca_long, table1_median,
+  by = c("regimen", "period"),
+  units = c(ctrough = "ug/mL", cmax = "ug/mL", cav = "ug/mL")
+)
+knitr::kable(cmp)
+```
+
+```{r gm-compare}
+table1_gm <- tibble::tribble(
+  ~period, ~PPTESTCD, ~gm_240, ~gm_3mgkg,
+  "First dose", "ctrough", 17.8, 16.8,
+  "First dose", "cmax", 61.1, 57.7,
+  "First dose", "cav", 28.1, 26.5,
+  "Steady state", "ctrough", 72.8, 68.7,
+  "Steady state", "cmax", 136, 128,
+  "Steady state", "cav", 93.2, 87.9
+)
+gm_sim <- nca_long |>
+  dplyr::group_by(regimen, period, PPTESTCD) |>
+  dplyr::summarise(gm = exp(mean(log(PPORRES))), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = regimen, values_from = gm) |>
+  dplyr::rename(sim_240 = `240 mg Q2W`, sim_3mgkg = `3 mg/kg Q2W`)
+gm_tab <- table1_gm |>
+  dplyr::left_join(gm_sim, by = c("period", "PPTESTCD")) |>
+  dplyr::mutate(
+    pct_diff_240 = 100 * (sim_240 / gm_240 - 1),
+    pct_diff_3mgkg = 100 * (sim_3mgkg / gm_3mgkg - 1)
+  )
+
+# Centre and envelope checks on the cohort geometric means (one value per
+# exposure metric and regimen): a mis-transcribed clearance, volume or unit
+# moves every metric by tens of percent.
+pct_all <- c(gm_tab$pct_diff_240, gm_tab$pct_diff_3mgkg)
+stopifnot(
+  abs(median(pct_all)) < 10,
+  quantile(abs(pct_all), 0.9) < 15
+)
+
+gm_tab |>
+  dplyr::rename(
+    "Period" = period, "Metric" = PPTESTCD,
+    "Table 1 GM, 240 mg" = gm_240, "Table 1 GM, 3 mg/kg" = gm_3mgkg,
+    "Simulated GM, 240 mg" = sim_240, "Simulated GM, 3 mg/kg" = sim_3mgkg,
+    "% diff, 240 mg" = pct_diff_240, "% diff, 3 mg/kg" = pct_diff_3mgkg
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The Table 1 exposures were simulated by the sponsor from each mCRC subject's
+own empirical Bayes estimates and covariates; the virtual cohort here draws
+both from assumed distributions, so agreement within roughly 10-15% is the
+expected level. The flat 240 mg dose gives about 6% higher exposure than
+3 mg/kg in a cohort whose geometric mean weight is below 80 kg, as in the
+review.
+
+# Assumptions and deviations
+
+* **Placement of the Emax random effect.** The review does not print the
+  NONMEM code. The tumor-type factor `exp(EMAX_CRC * CRC + EMAX_GBM * GBM)`
+  is applied to the individual Emax, i.e. to `CL_EMAX + eta`, so a GBM
+  subject's between-subject spread in the clearance change is about one
+  quarter of the NSCLC 2L+ spread. This is the reading that reproduces the
+  narrow individual GBM trajectories of Figure 4; adding the random effect
+  after the tumor-type scaling would give the same typical curves but a
+  four-fold wider GBM spread. The typical values are the same either way.
+* **Covariate forms and reference values.** Table 2 does not print the
+  covariate equations or the reference subject. The exponential form for
+  categorical covariates, the power form for weight and eGFR, and the
+  reference values of 80 kg and 90 mL/min/1.73 m^2 are read from Figure 3,
+  whose effect values the model reproduces to the printed precision (table
+  above). eGFR is stored in the canonical `CRCL` column.
+* **Residual error.** Table 2 lists `PERR` as fixed-effect theta6, used here
+  as the proportional residual standard deviation, as in the parent model.
+* **Tumor-type pools.** "Other" tumors are the non-NSCLC, non-CRC, non-GBM
+  subjects of the Phase 1 studies; the review does not list their
+  histologies. For the time-varying Emax the "Other" pool shares the NSCLC
+  2L+ reference, so `TUMTP_OTHER` enters only baseline clearance.
+* **Virtual mCRC cohort.** Weight is centred on 75.5 kg, back-calculated
+  from the Table 1 geometric mean ratio of the two regimens; eGFR (median
+  82 mL/min/1.73 m^2, 25% CV), sex, performance status and race proportions
+  are the pooled values, because the review prints no mCRC-specific
+  demographics.
+* **Steady state** is the 41st dosing interval; the sponsor's steady-state
+  definition is not stated.
+* **Not packaged.** The FDA reviewer's logistic exposure-response model for
+  objective response (Figure 2) and first-cycle clearance re-fit (Figure 1)
+  are shown only graphically, without estimates.

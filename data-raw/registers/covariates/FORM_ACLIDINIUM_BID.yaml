@@ -1,0 +1,33 @@
+names:
+- FORM_ACLIDINIUM_BID
+- FORM_MOMETASONE_BID
+- FORM_OLODATEROL_BID
+- FORM_BATEFENTEROL_BID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the arm received the named agent on a twice-daily schedule, 0 = once
+  daily (the model reference). Selects between two separately parameterised versions
+  of one drug's effect. Members of the `FORM_<drug>_<variant>` family, alongside `FORM_FLV_BID_XR`
+  and `FORM_LOV_BID_XR`.
+reference_category: 0 (once-daily regimen).
+source_aliases:
+- alias: dosfreqNo1
+  note: '`dosfreqNo1` / `dosfreqNo2` / `dosfreqNo3` -- the Yang 2026 control streams
+    code 1 = q.d. and 2 = b.i.d. per treatment slot; the binary indicator is `dosfreqNoN
+    == 2` for the slot carrying that drug.'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: 'The regimen is not reducible to the total daily dose: the founding model gives
+  the b.i.d. arms their own potency parameters, not merely twice the dose, because
+  a split dose has a different trough-concentration profile and trough FEV1 is the
+  endpoint. Note the four members are used differently -- a separate Emax/ED50 pair,
+  a multiplicative ratio, and a switch from a dose-response to a flat effect -- so
+  always read the per-model `covariateData` entry rather than assuming a common form.
+  The founding control stream records that q.d. and b.i.d. were "never given in ambiguous
+  combination in dataset" for each of these drugs, which is what makes a single binary
+  sufficient. Umeclidinium deliberately has NO member of this family because the founding
+  model assigns its q.d. and b.i.d. regimens the same effect.'
+gloss: canonical for the twice-daily-regimen indicator of a named inhaled respiratory
+  agent
+section: COPD FEV1 meta-analysis columns

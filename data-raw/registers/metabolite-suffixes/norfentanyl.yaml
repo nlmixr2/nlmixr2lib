@@ -1,0 +1,22 @@
+names:
+- norfentanyl
+role: Norfentanyl, the pharmacologically inactive N-dealkylated metabolite of fentanyl
+  and its major metabolic product, formed by CYP3A4 in humans and by the CYP3A1/2
+  and CYP3A9/18 orthologs in rats. Used on `central_norfentanyl`, `lvmax_norfentanyl`
+  / `lkm_norfentanyl` (saturable formation), `lcl_norfentanyl` / `lvc_norfentanyl`,
+  `Cc_norfentanyl` and `propSd_norfentanyl`.
+source_aliases:
+- alias: Nor
+  note: '`Nor`, `NFent` -- the subscript and model description of Obert 2026 (`CLNor`,
+    `VNor`, Table 3; control-stream header ''FENT 2compCL to NFent 1compCL MM'').'
+  from: bullet
+- alias: METABOLITE
+  note: '`METABOLITE` / `NCL` / `V3` -- the compartment and parameter names of the
+    Obert 2026 control stream (Supplemental Material 1).'
+  from: bullet
+example_models: Obert_2026_fentanyl_rat.R
+notes: Spelled out rather than truncated (`norfent`), following the spelled-out form
+  for new canonicals; the older `norcloz` / `norfluox` / `noroxycod` / `norbup` suffixes
+  are truncated parent stems.
+gloss: canonical norfentanyl suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,18 @@
+names:
+- FORM_CLESACOSTAT_TABLETB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = clesacostat tablet formulation B (alone or with the ervogastat IR
+  tablet), 0 = tablet formulation A.
+reference_category: 0 (tablet formulation A).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Hughes 2025 Supplement Code S2 (6 = tablet A, 7 = tablet B, 8 =
+    tablet A + ervogastat IR tablet, 9 = tablet B + ervogastat IR tablet); derive
+    `FORM_CLESACOSTAT_TABLETB = as.integer(FORM %in% c(7, 9))`.'
+  from: bullet
+example_models: Hughes_2025_clesacostat.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family.
+gloss: canonical for the clesacostat tablet formulation B indicator
+section: Formulation / assay / study

@@ -34,6 +34,8 @@ Qin_2026_ropeginterferon <- function() {
     concentration = "ug/L total serum ropeg (Cc), numerically identical to the ng/mL Qin 2026 reports. Doses in ug with vc in L give ug/L directly"
   )
 
+  paper_specific_parameters <- c("lrtot0")
+
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(

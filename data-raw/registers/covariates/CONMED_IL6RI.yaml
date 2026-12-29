@@ -1,0 +1,49 @@
+names:
+- CONMED_IL6RI
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received a concomitant interleukin-6 receptor (IL-6R) inhibitor
+  -- tocilizumab, sarilumab, or satralizumab -- pooled as a class, 0 = no IL-6R inhibitor.
+  A class-level rather than per-INN indicator, because papers that test this covariate
+  are generally testing the *pharmacological consequence* of blocking IL-6R signalling
+  (reversal of IL-6-mediated suppression of CYP3A4 / CYP2C8 and downregulation of
+  acute-phase proteins such as alpha-1-acid glycoprotein and CRP), not the identity
+  of the antibody. Document which agents, at what doses, and whether the flag is baseline-only
+  or time-varying in each model's `covariateData[[CONMED_IL6RI]]$notes`.
+reference_category: 0 (no concomitant IL-6R inhibitor).
+source_aliases:
+- alias: TOCI
+  note: '`TOCI` -- Irby 2025 Supplemental Methods M1 / M2, ''tocilizumab/siltuximab
+    use'', switched on when `TIME > FTOCI`.'
+  from: bullet
+- alias: IL6INHIB
+  note: '`IL6INHIB` -- NONMEM control-stream column name used in `Said_2025_imatinib.R`
+    (Said 2025 Data S1 `$INPUT`; `KD = EXP(THETA(3) + THETA(7)*IL6INHIB + ETA(3))`
+    and `CLM = EXP(THETA(10) + IL6INHIB*THETA(13) + ETA(5))`).'
+  from: bullet
+example_models:
+- Irby_2025_elranatamab.R
+- Said_2025_imatinib.R
+notes: 'Class-level scope follows the established `CONMED_<CLASS>` precedents in this
+  family (`CONMED_AZOLE`, `CONMED_ABX`, `CONMED_AED`, `CONMED_SULFONYLUREA`, `CONMED_ERA`),
+  which likewise pool mechanism-equivalent agents. If a future paper estimates separate
+  tocilizumab and sarilumab effects, register per-INN siblings (`CONMED_TOCILIZUMAB`,
+  `CONMED_SARILUMAB`) and keep this canonical for the pooled-class case; do not use
+  both a per-INN indicator and this class indicator on the same parameter in one model.
+  The class may also pool the anti-IL-6 LIGAND antibody siltuximab when a source does
+  so for the same purpose (Irby 2025 pools tocilizumab and siltuximab given to manage
+  cytokine release syndrome); name the agents in the model''s notes. Distinct from
+  `IL6` (the measured serum interleukin-6 *concentration*, a continuous covariate)
+  -- note that IL-6R blockade typically *raises* measured total IL-6 because the antibody-receptor
+  complex slows IL-6 clearance, so the two covariates can move in opposite directions
+  and must not be treated as substitutes. Also distinct from `DIS_CRITILL` and `DIS_COVID19`,
+  with which it is frequently collinear in ICU cohorts: in Said 2025 every IL-6R-inhibitor
+  patient was a ventilated COVID-19 ICU patient, so the two effects are separable
+  only because the pooled dataset also contains ICU COVID-19 patients who received
+  no IL-6R inhibitor. General scope because IL-6R blockade is a mechanism-defined,
+  widely-used intervention whose disease-drug-drug-interaction effect on CYP substrates
+  and protein binding is expected to recur.'
+gloss: canonical for concomitant interleukin-6 receptor inhibitor (class) coadministration
+  indicator
+section: Concomitant / prior medication

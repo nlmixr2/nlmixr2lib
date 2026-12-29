@@ -1,0 +1,440 @@
+---
+title: "Moxidectin cure rate in strongyloidiasis (Hofmann 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Moxidectin cure rate in strongyloidiasis (Hofmann 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hofmann_2022_moxidectin"))$reference`
+* Description (final model): `r rxode2::rxode(readModelDb("Hofmann_2022_moxidectin"))$description`
+* Description (alternative model): `r rxode2::rxode(readModelDb("Hofmann_2022_moxidectin_cmax"))$description`
+* Article (open access): <https://doi.org/10.1111/cts.13189>
+* Supplementary Information (same landing page): Tables S1-S6 and Figures
+  S1-S4, including the parameters of the alternative Cmax model (Table S4)
+  and the numbers behind Figure 3 (Table S5).
+
+Hofmann 2022 links moxidectin exposure to the probability of parasitological
+cure 28 days after one oral dose in adults infected with *Strongyloides
+stercoralis*. The exposure-efficacy model is a logistic regression fitted by
+SAEM in Monolix 2019R2. Each subject's exposure was simulated from the
+population PK model of the same trial (Smit 2022, in this library as
+`Smit_2022_moxidectin`), so the packaged models carry that PK model unchanged
+and integrate the exposure metric inside the ODE system.
+
+The authors report two exposure-efficacy models that performed alike: the
+final model driven by the AUC over the first 24 h (Table 1) and an
+alternative final model driven by the peak concentration Cmax (Table S4).
+Both are packaged:
+
+* `Hofmann_2022_moxidectin` -- AUC0-24h driver (final model).
+* `Hofmann_2022_moxidectin_cmax` -- Cmax driver (alternative final model).
+
+No erratum or correction notice was found on Europe PMC (checked 2026-12-07).
+
+# Population
+
+The exposure-efficacy dataset holds 209 *S. stercoralis*-infected adults from
+four villages in Nambak District, northern Laos, who completed a phase IIa
+randomized, placebo-controlled dose-finding trial (NCT04056325; November 2019 -
+March 2020). They received one oral dose of placebo or 2, 4, 6, 8, 10 or 12 mg
+moxidectin (2 mg tablets) after an oily meat soup; 29-32 per arm (Table S1).
+Mean age 43.8 years (SD 11.8), mean weight 56.8 kg (SD 8.8), 34% female. By
+quantitative Baermann on sextuplicate stool samples, 15% had a light infection
+(0.4-1 larvae per gram of stool, LPG), 43% moderate (> 1-10 LPG) and 43% heavy
+(> 10 LPG). Cure, the endpoint, means larvae-positive at baseline and
+larvae-negative at day 28; observed cure rates were 14% on placebo and 73-97%
+on moxidectin (Table S2). The PK layer was fitted to 762 capillary whole-blood
+concentrations from the first 96 moxidectin-treated subjects (Smit 2022).
+
+The same information is available programmatically via
+`readModelDb("Hofmann_2022_moxidectin")()$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Logistic link `Pcured = exp(logit) / (1 + exp(logit))` | -- | Hofmann 2022 Eq. 1 |
+| `logit = BL + Emax * EM / (E50 + EM) - INT` | -- | Eq. 3; Table 1 and Table S4 equation rows |
+| INT applied only for moderate-to-high intensity (> 1 LPG) | -- | Table 1 and Table S4 footnote a; Results |
+| AUC0-24h model: `logit_ref` (BL) | -0.69 | Table 1 |
+| AUC0-24h model: `lemax` (Emax) | log(4.60) | Table 1 |
+| AUC0-24h model: `lauc50` (E50) | log(79.2 ng*h/mL) | Table 1 |
+| AUC0-24h model: INT | 1.42 | Table 1 |
+| Cmax model: `logit_ref` (BL) | -0.72 | Table S4 |
+| Cmax model: `lemax` (Emax) | log(4.54) | Table S4 |
+| Cmax model: `lec50` (E50) | log(7.09 ng/mL) | Table S4 |
+| Cmax model: INT | 1.39 | Table S4 |
+| PK structure, `tlag`, `ka`, `cl`, `vc`, `q`, `vp`, covariate effects, IIV, `propSd` | see `Smit_2022_moxidectin` | Smit 2022 Table 2 and MLXTRAN code, cited as the PK model by Hofmann 2022 Methods |
+| `auc_0_24`: integral of `Cc` from the dose to 24 h | -- | Methods ('AUC ... over the first 24 h') |
+| `cmax_central`: peak `Cc` after the dose | -- | Methods ('the peak concentration (Cmax)') |
+
+# Model structure
+
+```{r load-models}
+mod_auc <- readModelDb("Hofmann_2022_moxidectin")
+mod_cmax <- readModelDb("Hofmann_2022_moxidectin_cmax")
+mod_auc_typ <- rxode2::zeroRe(mod_auc)
+```
+
+The PK layer is the Smit 2022 two-compartment model with first-order
+absorption after a lag time. The final model adds the state `auc_0_24`, the
+integral of the whole-blood concentration `Cc` from the nominal dose time to
+24 h later, and computes
+
+`logit(Pcured) = -0.69 + 4.60 * auc_0_24 / (79.2 + auc_0_24) - 1.42 * STRONGYLOIDES_LARVAE_PER_GRAM_GT1`.
+
+The alternative model replaces `auc_0_24` by `cmax_central`, the running peak
+of `Cc` after the first dose. Both states stop changing within the first day,
+so the output `prob_parasitological_cure` is final from 24 h after the dose
+onward, which is when it should be read; the cure itself was assessed at day
+28.
+
+The covariate `STRONGYLOIDES_LARVAE_PER_GRAM_GT1` is 1 for a moderate or heavy
+baseline infection (> 1 LPG) and 0 for a light one. Body weight and age enter
+only through the PK layer.
+
+# Typical individuals: two 8 mg doses three weeks apart (Table S6)
+
+Table S6 simulates five typical adults of varying age and weight given 8 mg on
+day 0 and again on day 21 (504 h) and reports Cmax and AUC0-24h after each
+dose. The comparison below uses the typical-value model (random effects set to
+zero) and PKNCA over the two 24 h windows.
+
+```{r table-s6-sim}
+# This model declares two observation endpoints (Cc and
+# prob_parasitological_cure), so observation rows carry dvid = 1 to select Cc;
+# cmt names the ODE state.
+typ <- tibble::tribble(
+  ~individual,        ~AGE, ~WT,
+  "18 year, 45 kg",     18,  45,
+  "44 year, 35 kg",     44,  35,
+  "44 year, 45 kg",     44,  45,
+  "44 year, 80 kg",     44,  80,
+  "65 year, 45 kg",     65,  45
+) |>
+  mutate(id = row_number(), STRONGYLOIDES_LARVAE_PER_GRAM_GT1 = 1)
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.05), seq(25, 503, by = 1),
+                           seq(504, 528, by = 0.05), 600)))
+ev_typ <- bind_rows(
+  typ |> tidyr::crossing(time = c(0, 504)) |>
+    mutate(amt = 8, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  typ |> tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(mod_auc_typ, events = ev_typ,
+                           keep = "individual", returnType = "data.frame")
+```
+
+```{r table-s6-nca}
+conc_typ <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  select(id, individual, time, Cc)
+dose_typ <- ev_typ |>
+  filter(evid == 1) |>
+  select(id, individual, time, amt)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | individual + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | individual + id),
+  intervals = data.frame(start = c(0, 504), end = c(24, 528),
+                         cmax = TRUE, auclast = TRUE)
+))$result |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  mutate(group = paste(individual, ifelse(start == 0, "| first dose", "| second dose")))
+
+published_s6 <- tibble::tribble(
+  ~group,                          ~cmax, ~auclast,
+  "18 year, 45 kg | first dose",    56.8,    674.5,
+  "18 year, 45 kg | second dose",   58.3,    701.5,
+  "44 year, 35 kg | first dose",   102.7,    938.9,
+  "44 year, 35 kg | second dose",  104.8,    948.1,
+  "44 year, 45 kg | first dose",    80.3,    763.1,
+  "44 year, 45 kg | second dose",   82.1,    774.2,
+  "44 year, 80 kg | first dose",    45.6,    473.0,
+  "44 year, 80 kg | second dose",   46.8,    484.8,
+  "65 year, 45 kg | first dose",    93.4,    792.6,
+  "65 year, 45 kg | second dose",   95.1,    795.3
+)
+cmp_s6 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ |> select(group, PPTESTCD, PPORRES),
+  reference = published_s6,
+  by = "group",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_s6,
+  caption = paste(
+    "Typical-value PKNCA Cmax and AUC0-24h after each of two 8 mg doses",
+    "(0 h and 504 h) vs. Hofmann 2022 Table S6. * differs by >20%."
+  )
+)
+```
+
+```{r table-s6-check}
+pct_s6 <- nca_typ |>
+  select(group, PPTESTCD, PPORRES) |>
+  inner_join(tidyr::pivot_longer(published_s6, -group, names_to = "PPTESTCD",
+                                 values_to = "reference"),
+             by = c("group", "PPTESTCD")) |>
+  mutate(pct = 100 * (PPORRES - reference) / reference) |>
+  pull(pct)
+stopifnot(length(pct_s6) == 20)
+summary(pct_s6)
+# Deterministic typical-value solve on both sides, so a bound on every row is
+# reproducible. Realised differences are within 2% (first-dose AUC0-24h
+# 1.1-1.5% below, second-dose AUC0-24h up to 1.7% above, Cmax within 1%), the
+# size expected from the 3-significant-figure
+# rounding of Smit 2022 Table 2 and the sampling grid of the published
+# simulation. A transcription error in CL/F, V1/F or the dose moves these by
+# tens of percent.
+stopifnot(all(abs(pct_s6) < 5))
+```
+
+The exposure metric that drives the final model is the state `auc_0_24`. It
+must equal the PKNCA AUC over the first 24 h of the same solve; the only
+difference is trapezoid error on the 0.05 h grid. Likewise `cmax_central` in
+the alternative model must equal the PKNCA Cmax after the first dose.
+
+```{r state-identity}
+auc_state <- sim_typ |> filter(time == 600) |> select(id, auc_0_24)
+cmax_state <- rxode2::rxSolve(rxode2::zeroRe(mod_cmax), events = ev_typ,
+                              returnType = "data.frame") |>
+  filter(time == 600) |>
+  select(id, cmax_central)
+ident <- nca_typ |>
+  filter(start == 0) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(auc_state, by = "id") |>
+  left_join(cmax_state, by = "id") |>
+  mutate(pct_auc = 100 * (auc_0_24 - auclast) / auclast,
+         pct_cmax = 100 * (cmax_central - cmax) / cmax)
+ident |>
+  dplyr::rename("Subject" = id, "PKNCA AUC0-24h" = auclast, "auc_0_24 state" = auc_0_24,
+                "PKNCA Cmax" = cmax, "cmax_central state" = cmax_central,
+                "AUC % diff" = pct_auc, "Cmax % diff" = pct_cmax) |>
+  knitr::kable(digits = 3, caption = "Exposure states vs. PKNCA on the same solve.")
+# Same parameters on both sides: pure numerical error, so the bound is tight.
+# The second dose (504 h) must not enter either state, which this also checks.
+stopifnot(
+  all(abs(ident$pct_auc) < 0.5),
+  all(abs(ident$pct_cmax) < 0.5)
+)
+```
+
+# Dose-response by infection intensity (Figure 3 and Table S5)
+
+Figure 3 and Table S5 give the mean predicted probability of cure for single
+doses of 0-20 mg from a Monte Carlo simulation of 10,000 virtual subjects with
+the age, weight and infection-intensity distribution of the trial, including
+the PK variability of the Smit 2022 model and the parameter uncertainty of the
+exposure-efficacy model. Here 200 virtual subjects per dose level are
+simulated with the PK random effects only; each cohort is solved twice, once
+with a light and once with a moderate-to-high infection, using the same random
+draws so that the two strata differ only by the covariate. The combined
+column weights the strata by the trial's split (31 light of 209, Table S1).
+
+```{r mc-cohort}
+set.seed(20220303)
+n_per_dose <- 200
+doses <- 0:20
+# Weight and age are drawn from normal distributions with the Table S1 means
+# and SDs, redrawing values outside the ranges observed in the PK trial
+# (36-83 kg; 18-65 years, adults only).
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+mc_subj <- tidyr::crossing(dose = doses, k = seq_len(n_per_dose)) |>
+  mutate(id = row_number(),
+         WT = draw_trunc(n(), 56.8, 8.8, 36, 83),
+         AGE = draw_trunc(n(), 43.8, 11.8, 18, 65))
+make_mc_events <- function(intensity) {
+  bind_rows(
+    mc_subj |> filter(dose > 0) |>
+      transmute(id, time = 0, amt = dose, evid = 1L, cmt = "depot",
+                dvid = NA_integer_, WT, AGE),
+    mc_subj |>
+      transmute(id, time = 48, amt = NA_real_, evid = 0L, cmt = "central",
+                dvid = 1L, WT, AGE)
+  ) |>
+    mutate(STRONGYLOIDES_LARVAE_PER_GRAM_GT1 = intensity) |>
+    arrange(id, time, desc(evid))
+}
+sim_mc <- function(mod) {
+  bind_rows(lapply(c(0, 1), function(intensity) {
+    rxode2::rxSetSeed(20220304)
+    rxode2::rxSolve(mod, events = make_mc_events(intensity),
+                    returnType = "data.frame") |>
+      left_join(mc_subj |> select(id, dose), by = "id") |>
+      mutate(stratum = ifelse(intensity == 1, "high", "low"))
+  })) |>
+    group_by(dose, stratum) |>
+    summarise(p = 100 * mean(prob_parasitological_cure), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = stratum, values_from = p) |>
+    mutate(all = (31 * low + 178 * high) / 209)
+}
+mc_auc <- sim_mc(mod_auc)
+mc_cmax <- sim_mc(mod_cmax)
+```
+
+```{r table-s5}
+table_s5 <- tibble::tibble(
+  dose = 0:20,
+  all = c(13, 57, 74, 79, 83, 86, 87, 88, 88, 89, 89, 90, 90, 90, 90, 91, 91, 91, 91, 91, 91),
+  low = c(34, 81, 90, 93, 95, 95, 96, 96, 97, 96, 97, 97, 97, 97, 97, 97, 98, 97, 97, 97, 97),
+  high = c(10, 53, 70, 77, 81, 84, 85, 86, 87, 88, 88, 89, 89, 89, 89, 89, 90, 90, 90, 90, 90)
+)
+# Observed cure rate by dose arm, Table S2.
+observed_s2 <- tibble::tibble(dose = c(0, 2, 4, 6, 8, 10, 12),
+                              observed = c(13.8, 73.3, 89.7, 84.4, 82.8, 96.6, 87.1))
+cmp_s5 <- table_s5 |>
+  left_join(mc_auc, by = "dose", suffix = c("_pub", "_sim")) |>
+  left_join(observed_s2, by = "dose")
+cmp_s5 |>
+  select(dose, all_pub, all_sim, low_pub, low_sim, high_pub, high_sim, observed) |>
+  dplyr::rename(
+    "Dose (mg)" = dose,
+    "All, Table S5 (%)" = all_pub, "All, simulated (%)" = all_sim,
+    "Light, Table S5 (%)" = low_pub, "Light, simulated (%)" = low_sim,
+    "Moderate-to-high, Table S5 (%)" = high_pub,
+    "Moderate-to-high, simulated (%)" = high_sim,
+    "Observed, Table S2 (%)" = observed
+  ) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Mean probability of cure at day 28 by dose and infection intensity:",
+    "final (AUC0-24h) model vs. Hofmann 2022 Table S5, with the observed",
+    "cure rates of Table S2."
+  ))
+```
+
+```{r table-s5-check}
+d_s5 <- with(cmp_s5, c(all_sim - all_pub, low_sim - low_pub, high_sim - high_pub))
+summary(d_s5)
+# Table S5 is printed to whole percentage points and includes bootstrap
+# parameter uncertainty; the simulation here does not. Realised differences
+# are within 1.6 percentage points at every dose and stratum (median 0.3).
+# Assert on the
+# centre and a robust quantile only (the tail depends on the cohort draw):
+# dropping INT or flipping its sign moves the strata by 7-25 points, and
+# reading E50 in ug*h/mL instead of ng*h/mL would hold every dosed subject at
+# the placebo rate.
+stopifnot(
+  abs(median(d_s5)) < 1.5,
+  quantile(abs(d_s5), 0.9) < 3
+)
+```
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Hofmann 2022: mean probability of cure versus single moxidectin dose, overall and by baseline infection intensity. Lines: simulated mean with the final (AUC0-24h) model; points: Table S5. Dashed line: 90%."}
+fig3 <- bind_rows(
+  mc_auc |> tidyr::pivot_longer(c(all, low, high), names_to = "stratum", values_to = "p") |>
+    mutate(source = "Simulated (final model)"),
+  table_s5 |> tidyr::pivot_longer(c(all, low, high), names_to = "stratum", values_to = "p") |>
+    mutate(source = "Table S5")
+) |>
+  mutate(stratum = factor(stratum, levels = c("all", "low", "high"),
+                          labels = c("All subjects", "Light infection (0.4-1 LPG)",
+                                     "Moderate-to-high infection (> 1 LPG)")))
+ggplot(fig3, aes(dose, p / 100)) +
+  geom_line(data = filter(fig3, source != "Table S5")) +
+  geom_point(data = filter(fig3, source == "Table S5"), size = 1.5) +
+  geom_hline(yintercept = 0.9, linetype = "dashed") +
+  facet_wrap(~stratum) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Moxidectin dose (mg)", y = "Probability of cure at day 28")
+```
+
+# Alternative model driven by Cmax (Figure S4)
+
+Hofmann 2022 reports that simulations with the Cmax model give results similar
+to the final model (Results and Figure S4); Figure S4 is not tabulated, so the
+check is against the final model's predictions for the same virtual subjects.
+
+```{r figure-s4, fig.cap = "Replicates Figure S4 of Hofmann 2022: mean probability of cure versus dose with the alternative Cmax model (solid) and the final AUC0-24h model (dashed), same virtual subjects."}
+fig_s4 <- bind_rows(
+  mc_cmax |> mutate(model = "Cmax model"),
+  mc_auc |> mutate(model = "AUC0-24h model")
+) |>
+  tidyr::pivot_longer(c(all, low, high), names_to = "stratum", values_to = "p") |>
+  mutate(stratum = factor(stratum, levels = c("all", "low", "high"),
+                          labels = c("All subjects", "Light infection (0.4-1 LPG)",
+                                     "Moderate-to-high infection (> 1 LPG)")))
+ggplot(fig_s4, aes(dose, p / 100, linetype = model)) +
+  geom_line() +
+  geom_hline(yintercept = 0.9, linetype = "dotted") +
+  facet_wrap(~stratum) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Moxidectin dose (mg)", y = "Probability of cure at day 28", linetype = NULL)
+```
+
+```{r cmax-check}
+d_models <- with(left_join(mc_cmax, mc_auc, by = "dose", suffix = c("_cmax", "_auc")),
+                 c(all_cmax - all_auc, low_cmax - low_auc, high_cmax - high_auc))
+summary(d_models)
+# The two models were fitted to the same outcomes and differ most at 1-3 mg,
+# where Cmax rises faster with dose than the logit saturates. Realised
+# differences: median under 0.5 points, largest about 3.5 points at 1 mg.
+stopifnot(
+  abs(median(d_models)) < 1.5,
+  quantile(abs(d_models), 0.9) < 4
+)
+```
+
+# Assumptions and deviations
+
+* **PK layer taken from Smit 2022.** Hofmann 2022 does not print the PK model;
+  it cites the Smit 2022 population PK model of the same trial (reference 17)
+  and simulates each subject's exposure from it. The PK block of both packaged
+  models is identical to `Smit_2022_moxidectin`, with the same source trace.
+  Table S6, simulated by the authors from that PK model, is reproduced within
+  2%.
+* **Exposure metrics integrated in the model.** The authors simulated AUC0-24h
+  and Cmax outside the model for each subject's single study dose. Here they
+  are ODE states: `auc_0_24` integrates `Cc` from the nominal dose time to 24 h
+  after the first dose, and `cmax_central` integrates the positive part of
+  `dCc/dt` over the same window, which equals the peak for a single dose
+  because the curve rises once and then falls. rxode2's `tafd()` is measured
+  from the lag-shifted dose, so the window is `tafd() + tlag < 24`. Later doses
+  do not enter either state, so for repeated dosing the probability remains
+  that of the first dose; the paper does not define cure for repeated dosing.
+  Read `prob_parasitological_cure` at 24 h or later.
+* **No parameter uncertainty.** Figure 3 and Table S5 include bootstrap
+  uncertainty of the exposure-efficacy parameters (n = 100); the replication
+  here uses the point estimates and the PK random effects only. The authors
+  resampled five PK parameter sets per subject when estimating the model; that
+  affects estimation, not the packaged model.
+* **Bernoulli outcome.** The fitted likelihood is Bernoulli. The model returns
+  the probability, with a fixed placeholder additive error of 0.001 so that
+  rxode2 can emit it as an observation; draw cure outcomes downstream with
+  `rbinom(n, 1, prob_parasitological_cure)`.
+* **Infection-intensity covariate.** The paper's three strata (light,
+  moderate, heavy) are pooled into one indicator,
+  `STRONGYLOIDES_LARVAE_PER_GRAM_GT1` (1 = moderate or heavy, > 1 LPG), as in
+  the final model. Weight, age and gender were screened on the logit of cure
+  and not retained (Table S3).
+* **Table S4 bootstrap sign.** Table S4 prints the bootstrap estimate of the
+  Cmax model's baseline logit as 0.74 with a 95% CI of -1.56 to 0.01; the
+  point estimate -0.72 is used, and the bootstrap value has evidently lost its
+  minus sign.
+* **Virtual cohort.** Age and weight are normal with the Table S1 means and
+  SDs, redrawn outside 18-65 years and 36-83 kg (the paper states only that the
+  virtual subjects had the ranges and distributions of the original dataset).
+  Gender does not enter either model.

@@ -63,8 +63,8 @@ below collects them for review.
 | `lvc` (Vc, per-kg)   | `log(1.5714)` L/kg | Table 2: Vc mean = 1.5714 L/kg; Methods p3: Vc = 110 L for 70 kg |
 | `lknr` (Knr)         | `log(0.0288)` 1/hr | Table 2: Knr mean = 0.0288 (Methods p3: 39% of overall 0.0747 1/hr) |
 | `lkr` (Kr)           | `log(0.000451)` 1/hr per mL/min/1.73 m^2 | Table 2: Kr mean = 0.000451 (Methods p3: 0.0451 1/hr at CRCL = 100) |
-| `lkcp` (Kcp = k12)   | `log(0.56)` 1/hr | Table 2: Kcp mean = 0.56 (Methods p3, from Reuning 1973) |
-| `lkpc` (Kpc = k21)   | `log(0.15)` 1/hr | Table 2: Kpc mean = 0.15 (Methods p3, from Reuning 1973) |
+| `lk12` (Kcp = k12)   | `log(0.56)` 1/hr | Table 2: Kcp mean = 0.56 (Methods p3, from Reuning 1973) |
+| `lk21` (Kpc = k21)   | `log(0.15)` 1/hr | Table 2: Kpc mean = 0.15 (Methods p3, from Reuning 1973) |
 | `lfdepot` (F)        | `fixed(log(0.65))` | Methods p2: oral bioavailability assumed 0.65 |
 | IIV (each parameter) | `log(1 + 0.20^2)` | Methods p3: variability assumed 20% CV per parameter |
 | `propSd`             | `fixed(0.01)`     | Not in source -- placeholder so the observation has a residual model in nlmixr2 syntax (see Assumptions and deviations) |
@@ -359,7 +359,7 @@ knitr::kable(
   explicitly described as "a mathematical abstraction" with no associated
   volume of distribution -- the peripheral state is normalised by body weight
   in ug/kg rather than by Vp. The model file therefore uses log-transformed
-  rate-constant parameters `lknr`, `lkr`, `lkcp`, `lkpc` directly, in
+  rate-constant parameters `lknr`, `lkr`, `lk12`, `lk21` directly, in
   addition to the canonical `lka`, `lvc`, and `lfdepot`. The composite
   central elimination rate `kel = knr + kr * CRCL` is computed inside
   `model()`. This is a deviation from the canonical CL/V/Q parameterization
@@ -384,7 +384,7 @@ knitr::kable(
 - **20% per-parameter CV variability is the paper's stated assumption.**
   Jelliffe 2014 (Methods, p3) writes "the variability in the parameter
   distributions was assumed to be 20 percent." This is encoded as
-  `etalka, etalvc, etalknr, etalkr, etalkcp, etalkpc ~ log(1 + 0.20^2)`,
+  `etalka, etalvc, etalknr, etalkr, etalk12, etalk21 ~ log(1 + 0.20^2)`,
   i.e., independent log-normal IIV with CV = 20% on each rate constant
   and the central volume.
 - **Population fields with NA values.** `n_subjects`, `sex_female_pct`, and

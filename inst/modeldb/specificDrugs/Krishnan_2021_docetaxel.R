@@ -37,6 +37,7 @@ Krishnan_2021_docetaxel <- function() {
   # of a patient; see the model() comment for why this replaces the source
   # stream's one ODE per lesion slot.
   paper_specific_compartments <- c("auc_kpd_resist")
+  paper_specific_parameters <- c("lres")
 
   compartmentData <- list(
     depot_kpd = list(

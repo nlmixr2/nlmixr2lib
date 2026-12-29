@@ -1,0 +1,29 @@
+names:
+- DOSE_PERAMPANEL_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily dose of the AMPA-receptor antagonist perampanel (mg/day),
+  given once daily at bedtime. 0 mg/day for placebo and for observations before the
+  first perampanel dose. Per-record covariate that follows the titration.
+source_aliases:
+- alias: DOS
+  note: '`DOS` -- used in `FDA_2012_perampanel.R` (FDA NDA 202834 Clinical Pharmacology
+    Review, Section 4.2, p. 67 and Table 4).'
+  from: bullet
+example_models:
+- Majid_2016_carbamazepine.R
+- Majid_2016_lamotrigine.R
+- Majid_2016_valproic_acid.R
+- FDA_2012_perampanel.R
+notes: 'Reference: 0 mg/day (placebo / before perampanel). The functional form is
+  per-model: a linear relative term `(1 + theta * DOSE_PERAMPANEL_MGD)` on the apparent
+  clearance of carbamazepine and valproic acid, and `theta * ln(DOSE_PERAMPANEL_MGD)`
+  (0 at 0 mg) on the apparent clearance of lamotrigine. Studied doses 2-12 mg/day.
+  Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, spelled with the full
+  INN (as [[DOSE_ELAGOLIX_MGD]]) because perampanel has no established short code.
+  Perampanel is the PERPETRATOR here, not the modelled drug. Distinct from [[CONMED_PERAMPANEL]]
+  (yes/no) and [[CP_PERAMPANEL_NGML]] (plasma concentration), which the same paper
+  used for other victim drugs.'
+gloss: canonical for total daily perampanel dose
+section: Drug exposure metrics

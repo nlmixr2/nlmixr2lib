@@ -1,0 +1,59 @@
+names:
+- DAY2
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-subject landmark indicator: 1 = the record falls on study
+  day 2 or later, 0 = the record falls on study day 1, the first dosing day. Time-varying
+  within subject -- gates a step change in typical-value PK parameters between the
+  very first dose and every subsequent day of a repeated-dose regimen. The smallest-cutoff
+  member of the `DAY<n>` family: where `DAY4`, `DAY8`, `DAY14`, `DAY21` and `DAY28`
+  contrast two discrete sampling visits, `DAY2` contrasts the first dose against everything
+  after it.'
+reference_category: 0 (study day 1, the first dosing day).
+source_aliases:
+- alias: DAY
+  note: '`DAY` -- the `$INPUT` column in the Mulford 2026 Supporting Information Model
+    Code carries the integer study day; the three covariate branches are written `IF(DAY>1)
+    TVKA = TVKA * (1 + THETA(17)/100)`, `IF(DAY>1) TVCL = ...` and `IF(DAY>1) TVVC
+    = ...`, so the canonical 0/1 indicator is `DAY2 = as.integer(study_day >= 2)`.'
+  from: bullet
+- alias: Q1
+  note: '`Q1` -- Guidi 2019 Table 2 footnote defines the artesunate bioavailability
+    effect as `(1 + theta_day_F1 * Q1)` "with Q1 = 0 for the first treatment day;
+    1 for subsequent therapy days", which is the canonical indicator verbatim. The
+    Guidi 2019 Methods text indexes the treatment day from 0 (day 0 vs days 1 and
+    2) while its Table 3 indexes from 1 (`DAY = 1` vs `DAY > 1`); both spellings denote
+    the same first-day-vs-rest contrast and both map to `DAY2`.'
+  from: bullet
+example_models:
+- Mulford_2026_vonoprazan.R
+- Mulford_2026_vonoprazan_maturation.R
+- Guidi_2019_artesunate.R
+- Guidi_2019_mefloquine.R
+- Langenhorst_2020_busulfan_empirical.R
+- Shukla_2020_busulfan.R
+notes: 'Registered under the naming pattern the `DAY14` entry prescribes by name ("future
+  studies that test a similar within-subject step change with a different cutoff (day
+  7, day 28, etc.) should register a new canonical"), and a well-formed member of
+  the same `DAY<n>` landmark-indicator family as `DAY4`, `DAY8`, `DAY14`, `DAY21`
+  and `DAY28`. Specific scope because what the 1 level averages over is design-dependent:
+  in the founding paper the post-day-1 samples were drawn on day 7 (and day 14 in
+  the adolescent study VPED-102), and Mulford 2026 Results 3.1 states outright that
+  a continuous relationship could not be identified from that design ("Because plasma
+  concentrations were mainly observed on Day 1 and again on Day 7, we could not identify
+  a continuous relationship but instead used a binary change for day > 1"), so the
+  coefficient is the day-1-to-steady-state contrast and carries no information about
+  when within that window the change occurs. This is exactly the situation the `DAY28`
+  entry describes as the right use of the family -- a source that abandoned a continuous
+  time-on-treatment model for a per-visit step. Distinct from `MULTI_DOSE_PT`, which
+  flags a study PHASE (a multiple-dose period contrasted against a single-dose run-in
+  or a healthy-volunteer arm) and is often subject-level; `DAY2` is a per-record study-day
+  threshold within one continuous regimen. Distinct from `OCC` and `OOC<n>`, which
+  decompose multi-occasion sampling for inter-occasion variability and carry per-occasion
+  `eta` slots rather than a typical-value step. Distinct from `MONTH1`, whose polarity
+  is inverted (1 = the EARLY window). When simulating, set `DAY2 = 0` throughout a
+  single-dose study, and `0` over the first 24 h then `1` thereafter for a once-daily
+  regimen; a steady-state projection uses `DAY2 = 1`.'
+gloss: canonical for day-after-first-dose landmark indicator
+section: Occasion / period (IOV)

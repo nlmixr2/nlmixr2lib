@@ -1,0 +1,26 @@
+names:
+- CONMED_CYP2D6_INH_WEAKMOD
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject / dose-record with concomitant coadministration of a weak
+  OR moderate CYP2D6 inhibitor (FDA/EMA "weak": AUC increase 1.25- to <2-fold; "moderate":
+  2- to <5-fold for a sensitive CYP2D6 substrate), 0 = no weak/moderate CYP2D6 inhibitor
+  coadministration (whether no CYP2D6 inhibitor at all, or a strong inhibitor only).
+  Time-varying per record. The pooled weak+moderate member of the `CONMED_CYP2D6_INH_*`
+  strength family, registered because a source pooled the two tiers into one estimated
+  effect (too few moderate records to separate them); paired with `CONMED_CYP2D6_INH_STRONG`.
+  Reference = no inhibitor (both strength indicators 0).'
+reference_category: 0 (no weak or moderate CYP2D6 inhibitor coadministration).
+example_models:
+- Klima_2026_tamoxifen.R
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: The pooled weak+moderate member exists because a source estimated a single
+  coefficient across both tiers; a future model that separates them should use `CONMED_CYP2D6_INH_WEAK`
+  and `CONMED_CYP2D6_INH_MOD` instead (the `CONMED_CYP3A4_INH_*` pattern). Per-model
+  `notes` must document which agents and strength tiers the source pooled into the
+  `= 1` category.
+gloss: canonical for concomitant weak-or-moderate CYP2D6 inhibitor coadministration
+  indicator
+section: Concomitant / prior medication

@@ -1,0 +1,38 @@
+names:
+- slope_placebo
+- slope_drug
+type: paper-named-param
+role: 'The two coefficients of an additive linear effect model in which the response
+  decomposes as baseline plus placebo plus drug, `E = e0 + slope_placebo * <placebo
+  driver> + slope_drug * <drug concentration>`. `slope_drug` multiplies a real drug
+  concentration, so its units are effect per concentration unit; `slope_placebo` multiplies
+  the placebo kinetic-system driver `central_placebo`, so its units are effect per
+  unit dummy amount and are only interpretable together with the unit-dose convention
+  of that system. Both are kept on the bare, untransformed scale: published values
+  are typically negative (an improvement), which forbids a log transform, and the
+  accompanying IIV is additive.'
+source_aliases:
+- alias: PSLP
+  note: '`PSLP`, "placebo response parameter" -- Ravva 2015 Supplementary Table S1.'
+  from: bullet
+- alias: DSLP
+  note: '`DSLP`, "drug response parameter" -- Ravva 2015 Supplementary Table S1.'
+  from: bullet
+example_models:
+- Ravva_2015_varenicline.R
+- Hartmann_2026_nintedanib_fvcpp.R
+- Hartmann_2026_nintedanib_fvcz.R
+- vanEsdonk_2018_pregabalin_coldpressor.R
+- Gupta_1999_oxybutynin_uui.R
+notes: 'Ratified 2026-09-03 alongside the Ravva 2015 varenicline craving extraction
+  (PMC4832970; the maintainers chose `slope_drug`, with its partner spelled `slope_placebo`
+  to match the full-token placebo convention). The two are registered as a pair because
+  the naming only makes sense as a pair -- a model with a single linear drug slope
+  and no placebo arm should use the plain canonical `slope`. An additive eta is load-bearing
+  rather than incidental when the typical slope is negative but small relative to
+  its IIV: it lets a subject''s individual slope take either sign, which is what per-subject
+  IPRED panels of such papers show. When a paper fits several parallel linear models
+  of different endpoints, suffix by endpoint (`slope_drug_<endpoint>`) the same way
+  multi-output residual SDs are suffixed.'
+gloss: canonical linear placebo and drug effect slopes
+section: Paper-named mechanistic parameters

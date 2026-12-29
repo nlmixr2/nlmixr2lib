@@ -1,0 +1,19 @@
+names:
+- dusp6
+role: 'Tumour dual-specificity phosphatase 6 (DUSP6) mRNA, a transcriptional read-out
+  of RAS-MAPK pathway output, carried as an indirect-response pool whose zero-order
+  production the drug inhibits. Units follow the source: percent of vehicle control
+  in the founding example, with the baseline at 100.'
+source_aliases:
+- alias: E
+  note: '`E` -- Jiang 2024 Supplementary Methods, `dE/dt = Kin * (1 - Imax*Ct/(Ct
+    + IC50)) - Kout*E`.'
+  from: header
+example_models:
+- Jiang_2024_daraxonrasib_mouse.R
+- Jiang_2024_daraxonrasib_human.R
+notes: A member of the per-biomarker compartment family (`vegf`, `skit`, `inos`, `cysc`,
+  `leptin`), spelled as the lower-case gene symbol. Not the generic `bm`, which is
+  scoped to the delayed biomarker-signal role of Hansson 2013.
+gloss: canonical DUSP6 mRNA biomarker state
+section: RAS-MAPK pathway biomarkers

@@ -1,0 +1,407 @@
+---
+title: "Enoblituzumab (DeSantes 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enoblituzumab (DeSantes 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Enoblituzumab (MGA271) is a humanised, Fc-engineered IgG1 monoclonal antibody
+against B7-H3. DeSantes 2025 reports a phase I dose-escalation and
+cohort-expansion study in children and young adults with B7-H3-expressing
+relapsed or refractory solid tumours (NCT02982941). The serum concentrations
+were described by a linear two-compartment model with the central volume
+directly proportional to body surface area (BSA); the final estimates are in
+Supplementary Table S3.
+
+* Citation: `r rxode2::rxode(readModelDb("DeSantes_2025_enoblituzumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("DeSantes_2025_enoblituzumab"))$description`
+* Article: <https://doi.org/10.1158/2767-9764.CRC-25-0293> (open access, PMC12421222)
+
+# Population
+
+Twenty-five patients were enrolled at six U.S. academic hospitals and 24 were
+treated: median age 14.8 years (range 6-24), 18 male and 6 female, median
+weight 58.0 kg (range 19.2-181.6) and median height 155.3 cm (range
+120.2-188.5); 18 White, 3 Black or African American, 1 American Indian or
+Alaska Native, 1 Latino and 1 of unknown race (Table 2). The commonest
+diagnoses were neuroblastoma (n = 8) and osteosarcoma (n = 6), and every
+patient had metastatic disease at study entry (Table 3). Three patients
+received 10 mg/kg and 21 received 15 mg/kg as a 120-minute intravenous
+infusion once weekly, for a median of 6.5 doses (range 1-24; Table 4). The
+footnote of Supplementary Table S3 states that the PK parameters exclude one
+outlier subject; Figure 1 marks two outlier subjects.
+
+```{r population}
+str(readModelDb("DeSantes_2025_enoblituzumab")()$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | Linear two-compartment, IV infusion into central | Results, Pharmacokinetics, paragraph 1 |
+| `lcl` | CL = 1.85 mL/hr = 0.00185 L/h | Supplementary Table S3 |
+| `lvc` | V1 = 1.59 L/m^2 | Supplementary Table S3 |
+| V1 covariate | V1 = theta * BSA (directly proportional) | Results, Pharmacokinetics, paragraph 2; V1 units in Table S3 |
+| `lq` | Q = 24.3 mL/hr = 0.0243 L/h | Supplementary Table S3 |
+| `lvp` | V2 = 2.43 L | Supplementary Table S3 |
+| `etalcl` | IIV on CL = 169%, variance log(1 + 1.69^2) | Supplementary Table S3; scale checked against Figure 1 (below) |
+| `etalvc` | IIV on V1 = 29.6%, variance log(1 + 0.296^2) | Supplementary Table S3 |
+| `propSd` | Residual error = 22.0% | Supplementary Table S3 |
+| Infusion | 120 minutes | Methods, Study design |
+| Half-life | Geometric mean 67 days (range 7-900) | Results, Pharmacokinetics, paragraph 3 |
+
+# Virtual cohort
+
+The paper tabulates weight and height but not BSA, and does not name the BSA
+formula. The virtual cohort draws weight from a log-normal distribution with
+the Table 2 median (58 kg), truncated to the observed range, derives height
+from weight with a modest scatter, and computes BSA by Mosteller. Doses are
+mg/kg, so weight enters only through the dose.
+
+```{r cohort}
+make_cohort <- function(n, seed) {
+  set.seed(seed)
+  wt <- exp(rnorm(n, log(58), 0.45))
+  wt <- pmin(pmax(wt, 19.2), 181.6)
+  ht <- 155.3 * (wt / 58)^0.35 * exp(rnorm(n, 0, 0.04))
+  ht <- pmin(pmax(ht, 120.2), 188.5)
+  tibble::tibble(id = seq_len(n), WT = wt, HT = ht, BSA = sqrt(wt * ht / 3600))
+}
+n_arm <- 200
+cohort <- make_cohort(n_arm, 20250901)
+summary(cohort[, c("WT", "HT", "BSA")])
+```
+
+# Simulation
+
+Each arm receives eight weekly 2-h infusions (the protocol's first disease
+assessment follows the eighth infusion), with dense sampling after the first
+and eighth doses.
+
+```{r simulate}
+mod <- readModelDb("DeSantes_2025_enoblituzumab")
+tau <- 168
+n_dose <- 8
+obs_rel <- c(0, 1, 2, 2.5, 4, 8, 12, 24, 48, 72, 96, 120, 144, 168)
+obs_times <- sort(unique(c(obs_rel, (n_dose - 1) * tau + obs_rel, seq(0, n_dose * tau, by = 24))))
+
+make_events <- function(cohort, dose_mgkg, label, id_offset) {
+  doses <- tidyr::crossing(cohort, dose_n = seq_len(n_dose)) |>
+    mutate(time = (dose_n - 1) * tau, amt = dose_mgkg * WT, rate = amt / 2, evid = 1L) |>
+    select(-dose_n)
+  obs <- tidyr::crossing(cohort, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L)
+  bind_rows(doses, obs) |>
+    mutate(id = id + id_offset, cmt = "central", treatment = label, dose_mgkg = dose_mgkg) |>
+    arrange(id, time, desc(evid))
+}
+events <- bind_rows(
+  make_events(cohort, 10, "10 mg/kg weekly", 0L),
+  make_events(cohort, 15, "15 mg/kg weekly", n_arm)
+)
+
+rxSetSeed(20250901)
+sim <- rxSolve(mod, events, keep = c("treatment", "dose_mgkg", "BSA", "WT"),
+               returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r profile, fig.cap = "Simulated serum enoblituzumab over eight weekly infusions (median and 5th-95th percentiles, typical-value IIV and residual error included)."}
+sim |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(med = median(sim), lo = quantile(sim, 0.05), hi = quantile(sim, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(time / 24, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Enoblituzumab (mg/L)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+# Replicate Figure 1 (dose-normalised visual predictive check)
+
+Figure 1 plots dose-normalised concentrations against time after dose over one
+weekly interval. The model is linear, so the first-dose profile of the
+15 mg/kg arm divided by 15 is the concentration per mg/kg. The table below
+sets the simulated percentiles beside the simulated median and 90% interval
+read by the maintainers from Figure 1 (approximate, from the plotted lines).
+
+```{r figure1, fig.cap = "Replicates Figure 1 of DeSantes 2025: first-dose concentrations per mg/kg, simulated median and 5th-95th percentiles (lines) with the values read from Figure 1 (points)."}
+vpc <- sim |>
+  filter(treatment == "15 mg/kg weekly", time > 0, time <= tau) |>
+  mutate(cn = sim / dose_mgkg) |>
+  group_by(time) |>
+  summarise(p05 = quantile(cn, 0.05), p50 = median(cn), p95 = quantile(cn, 0.95), .groups = "drop")
+
+fig1 <- tibble::tribble(
+  ~time, ~p05, ~p50, ~p95,
+  72,    5.5,  11.0, 20.5,
+  168,   4.7,  11.2, 25.0
+)
+
+ggplot(vpc, aes(time)) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  geom_point(data = tidyr::pivot_longer(fig1, -time), aes(y = value), colour = "red") +
+  scale_y_log10(limits = c(1, 150)) +
+  scale_x_continuous(breaks = seq(0, 168, 24)) +
+  labs(x = "Time after dose (hours)", y = "Enoblituzumab per dose (mg/L per mg/kg)") +
+  theme_bw()
+
+cmp_fig1 <- vpc |>
+  filter(time %in% fig1$time) |>
+  left_join(fig1, by = "time", suffix = c("_sim", "_fig1"))
+cmp_fig1 |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "5th, simulated" = p05_sim, "Median, simulated" = p50_sim, "95th, simulated" = p95_sim,
+    "5th, Figure 1" = p05_fig1, "Median, Figure 1" = p50_fig1, "95th, Figure 1" = p95_fig1
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The typical subject (median weight 58 kg, BSA 1.6 m^2, all random effects at
+zero) gives a deterministic check of the plotted median that does not depend
+on which subjects a random cohort draws.
+
+```{r figure1-typical}
+typical_ev <- data.frame(
+  id = 1, time = c(0, 72, 168), amt = c(58, 0, 0), rate = c(29, 0, 0),
+  evid = c(1L, 0L, 0L), cmt = "central", BSA = 1.6
+)
+mod_typ <- rxode2::zeroRe(mod)
+typ <- rxSolve(mod_typ, typical_ev, returnType = "data.frame")
+typ[, c("time", "Cc")]
+# 1 mg/kg to a 58-kg subject, so Cc is already per mg/kg. The 168-h trough is
+# close to Dose / (V1 + V2) when little drug has been eliminated, so a unit
+# error on CL, Q or either volume moves it far more than 15%. At 72 h the
+# model is still in its slow distribution phase ((Q/V1 + Q/V2) is about
+# 0.02/h) while the figure's median has already levelled off; see the
+# Assumptions section.
+ratio <- typ$Cc / fig1$p50[match(typ$time, fig1$time)]
+ratio
+stopifnot(
+  abs(ratio[typ$time == 168] - 1) < 0.15,
+  abs(ratio[typ$time == 72] - 1) < 0.30
+)
+```
+
+## Scale of the 169% IIV on clearance
+
+Supplementary Table S3 reports the CL variability as a percentage without
+saying how it was derived from the NONMEM omega. The two usual readings are
+`omega^2 = log(1 + 1.69^2) = 1.35` and `omega^2 = 1.69^2 = 2.86`. Over the
+first week clearance removes only a small share of the dose, so the lower
+percentile at 168 h is where the readings separate: the larger variance gives
+the fastest-clearing subjects visibly lower troughs. Figure 1's simulated
+5th percentile at 168 h is about 4.7 mg/L per mg/kg.
+
+The check below holds every other random effect at zero and puts the typical
+subject's clearance at its 95th percentile, `exp(1.645 * omega)` times the
+typical value. In the full simulation the V1 variability and the residual error
+spread the lower tail further, so the 5th percentile of concentrations must lie
+*below* this clearance-only trough. A reading whose clearance-only trough is
+already under 4.7 cannot reproduce Figure 1.
+
+```{r iiv-scale}
+omega2 <- c(`log(1 + CV^2)` = log(1 + 1.69^2), `CV^2` = 1.69^2)
+trough_cl95 <- sapply(omega2, function(w) {
+  s <- rxSolve(mod_typ, typical_ev, params = data.frame(etalcl = 1.645 * sqrt(w)),
+               returnType = "data.frame")
+  s$Cc[s$time == 168]
+})
+round(trough_cl95, 2)
+stopifnot(trough_cl95[["log(1 + CV^2)"]] > 4.7, trough_cl95[["CV^2"]] < 4.7)
+```
+
+Only the `log(1 + CV^2)` reading is compatible with Figure 1, so it is the one
+packaged. The stochastic cohort above, which includes all variability, puts
+its 168-h 5th percentile somewhat below the figure's, as expected.
+
+# Elimination half-life
+
+The paper reports a geometric mean elimination half-life of 67 days (range
+7-900). The terminal half-life of each simulated subject follows from its own
+CL and V1 in closed form, and the PKNCA estimate from a single-dose profile
+sampled for 26 weeks must agree with it on the same draws.
+
+```{r half-life}
+half_life_days <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  log(2) / beta / 24
+}
+
+single <- tidyr::crossing(cohort, time = c(0, seq(168, 26 * 168, by = 168))) |>
+  mutate(amt = 0, rate = 0, evid = 0L) |>
+  bind_rows(cohort |> mutate(time = 0, amt = 15 * WT, rate = amt / 2, evid = 1L)) |>
+  mutate(cmt = "central", treatment = "15 mg/kg single dose") |>
+  arrange(id, time, desc(evid))
+rxSetSeed(20250903)
+sim_sd <- rxSolve(mod |> rxode2::zeroRe("sigma"), single, keep = "treatment",
+                  returnType = "data.frame")
+stopifnot(!anyNA(sim_sd$Cc))
+
+closed <- sim_sd |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  mutate(t_half_closed = half_life_days(cl, vc, q, vp)) |>
+  select(id, t_half_closed)
+summary(closed$t_half_closed)
+```
+
+# PKNCA validation
+
+```{r pknca}
+# Week 1 and week 8 intervals of the multiple-dose arms.
+nca_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+nca_dose <- events |>
+  filter(evid == 1) |>
+  mutate(duration = 2) |>
+  select(id, time, amt, duration, treatment)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, duration = "duration")
+intervals <- data.frame(
+  start = c(0, (n_dose - 1) * tau),
+  end = c(tau, n_dose * tau),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, cmin = c(FALSE, TRUE)
+)
+nca_md <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_md)
+
+# Single-dose terminal half-life over 26 weeks. The fastest clearers (half-life
+# under a week) fall dozens of half-lives by week 26, where the solver returns
+# values at the 1e-10 level that can be slightly negative; samples below
+# 1e-4 mg/L are treated as below the limit of quantification and dropped.
+# The time-zero sample (Cc = 0) is kept.
+sd_conc <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  filter(time == 0 | Cc >= 1e-4) |>
+  select(id, time, Cc, treatment)
+sd_dose <- single |>
+  filter(evid == 1) |>
+  mutate(duration = 2) |>
+  select(id, time, amt, duration, treatment)
+sd_data <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sd_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(sd_dose, amt ~ time | treatment + id, duration = "duration"),
+  intervals = data.frame(start = 0, end = Inf, half.life = TRUE)
+)
+nca_sd <- PKNCA::pk.nca(sd_data)
+hl <- as.data.frame(nca_sd) |>
+  filter(PPTESTCD == "half.life") |>
+  transmute(id, t_half_nca = PPORRES / 24) |>
+  left_join(closed, by = "id") |>
+  mutate(pct_diff = 100 * (t_half_nca - t_half_closed) / t_half_closed)
+# Same drawn parameters on both sides; residual error is off, so the only
+# difference is how far the terminal phase PKNCA selects is from pure beta.
+stopifnot(
+  abs(median(hl$pct_diff, na.rm = TRUE)) < 5,
+  quantile(abs(hl$pct_diff), 0.9, na.rm = TRUE) < 15
+)
+summary(hl$pct_diff)
+```
+
+## Comparison against published values
+
+The paper reports no non-compartmental exposure metrics; the one summary it
+gives is the geometric mean half-life. The simulated value below is the
+geometric mean of the PKNCA half-lives of the virtual cohort.
+
+```{r nca_compare}
+sim_hl <- tibble::tibble(treatment = "15 mg/kg single dose",
+                         half.life = exp(mean(log(hl$t_half_nca), na.rm = TRUE)))
+published <- tibble::tibble(treatment = "15 mg/kg single dose", half.life = 67)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_hl,
+  reference = published,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "day")
+)
+knitr::kable(cmp, caption = "Geometric mean terminal half-life of the virtual cohort versus DeSantes 2025 (Results, Pharmacokinetics).")
+attr(cmp, "footnote")
+range(hl$t_half_nca, na.rm = TRUE)
+
+# Typical-value half-life at BSA 1.6 m^2.
+typ_hl <- half_life_days(1.85 / 1000, 1.59 * 1.6, 24.3 / 1000, 2.43)
+typ_hl
+
+# Spread of the geometric mean over trials of 24 patients drawn from the
+# virtual cohort.
+set.seed(20250904)
+gm24 <- replicate(2000, exp(mean(log(sample(na.omit(hl$t_half_nca), 24, replace = TRUE)))))
+quantile(gm24, c(0.025, 0.5, 0.975))
+```
+
+The difference is flagged above and was investigated, not tuned. The
+typical-value half-life at 1.6 m^2 is about `r round(typ_hl)` days. With a
+169% CL variability the slow clearers' half-lives run to years, so the
+geometric mean over individuals sits above the typical value. The paper's
+67 days is a geometric mean over the individual estimates of about 24
+patients, and the spread of that statistic across trials of 24 is wide (the
+2.5th-97.5th percentiles above), so the published value is within what a trial
+of that size produces. The paper's range of 7-900 days also sits inside the
+virtual cohort's range.
+
+# Assumptions and deviations
+
+* **IIV scale.** Supplementary Table S3 gives the IIV as percentages without a
+  definition. Both are encoded as `omega^2 = log(1 + CV^2)`; for the 169% CL
+  variability this was checked against the lower percentile of Figure 1 (see
+  above), which the alternative `CV^2` reading misses by about half.
+* **Point estimates, not bootstrap medians.** The model uses the "Fitted
+  Parameters Mean" column of Supplementary Table S3, not the bootstrap
+  medians.
+* **Units.** CL and Q are reported in mL/hr and converted to L/h inline
+  (`log(1.85 / 1000)`, `log(24.3 / 1000)`). Concentrations are mg/L. The
+  Figure 1 axis is labelled ug/L per mg/kg, but the plotted plateau of about
+  11 per mg/kg matches mg/L per mg/kg (a 58-kg patient's 58 mg spread over
+  V1 + V2, about 5 L), so the axis unit is read as mg/L (ug/mL).
+* **BSA.** V1 is directly proportional to BSA. The paper does not state the
+  BSA formula or tabulate BSA; the virtual cohort uses Mosteller from a
+  simulated weight and height.
+* **Clearance.** CL of 1.85 mL/hr (0.044 L/day) is low for an IgG1; it is the
+  value the authors report and is consistent with their 67-day half-life.
+* **Figure 1 values** were read by eye from the plotted simulated percentiles
+  and are approximate; they are a check on the structure and units, not a
+  fitting target. The 168-h trough of the typical subject matches the plotted
+  median (about 11 mg/L per mg/kg). At 72 h the packaged model is about 25%
+  above the plotted median: with Q = 24.3 mL/hr the distribution phase
+  ((Q/V1 + Q/V2), about 0.02/h) is still running at 72 h, while the figure's
+  median has already levelled off. The tabulated Q and its stated unit are
+  kept as published.
+* **Outliers.** The final estimates exclude one outlier subject (Supplementary
+  Table S3 footnote). Figure 1 marks two outlier subjects, whose
+  concentrations lie far below the rest; the model does not describe them.
+* **Covariates.** Dose, age, weight, sex, lean weight, race and performance
+  status were screened on CL and V1 and none other than BSA on V1 was
+  retained. Weight fitted V1 nearly as well as BSA.
+* **Cytokines.** The IL-6, IL-10 and TNF-alpha changes after the first
+  infusion (Figure 2) were analysed with a repeated-measures linear mixed
+  model of change from baseline, not a PK/PD model, so there is no
+  pharmacodynamic model to extract.

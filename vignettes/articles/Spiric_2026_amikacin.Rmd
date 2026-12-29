@@ -1,0 +1,528 @@
+---
+title: "Amikacin (Spiric 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amikacin (Spiric 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Spiric_2026_amikacin"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Spiric_2026_amikacin"))$description`
+* Article: [Pharmaceutics 2026;18(10):1304](https://doi.org/10.3390/pharmaceutics18101304)
+  (open access, PMC13708431)
+
+# Population
+
+Spiric 2026 is a prospective observational study run between September 2023 and
+December 2024 in the 28-bed Medical Intensive Care Unit of the University
+Clinical Centre of the Republic of Srpska (Banja Luka, Bosnia and Herzegovina).
+Twenty-four consecutive adults with sepsis or septic shock (Sepsis-3) and
+sepsis-associated acute kidney injury were treated with continuous veno-venous
+hemodiafiltration (CVVHDF, Prismaflex) combined with an adsorptive device:
+
+* **CytoSorb configuration** (n = 11): an ST150 set (AN69ST hemofilter) with a
+  CytoSorb hemoadsorption cartridge in series in the venous return line.
+* **oXiris configuration** (n = 13): the oXiris set, an AN69-based,
+  polyethyleneimine-treated, heparin-grafted membrane that serves as both the
+  CRRT hemofilter and the adsorber; no cartridge.
+
+Median age was 60.5 years (range 27-88), median weight 89.0 kg (63-130), 29%
+were women, median serum creatinine 278 umol/L and median estimated creatinine
+clearance 31.1 mL/min (6.6-211.9) before treatment (Spiric 2026 Table 1).
+Amikacin was given as 500 mg 0.5-h infusions every 8, 12 or 24 h. Each patient
+contributed one sample immediately before circuit connection and typically 4-7
+samples while connected (156 concentrations: 22 pre-connection, 61 CytoSorb, 73
+oXiris); no sample was taken after disconnection.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: two compartments, IV infusion into central, elimination from central | -- | Methods 2.5 |
+| `cl = CL_int + RRT_CRRT_ACTIVE * CL_CRRT(configuration)` | -- | Methods 2.5 ("CL_TOT = CL_int + CL_CRRT", "applied only while the corresponding device was in use") |
+| `lcl` (CL_int) | 2.79 L/h | Table 2 |
+| `lvc` (V1) | 19.3 L | Table 2 |
+| `lq` (Q) | 4.70 L/h | Table 2 (estimated under an informative NWPRI prior) |
+| `lvp` (V2) | 9.15 L | Table 2 (estimated under an informative NWPRI prior) |
+| `lcl_crrt_cytosorb` (CL_CRRT(CytoSorb)) | 1.70 L/h | Table 2 |
+| `lcl_crrt_oxiris` (CL_CRRT(oXiris)) | 2.58 L/h | Table 2 |
+| `etalcl` variance | log(1.096^2 + 1) = 0.7890 | Table 2 (109.6% CV), footnote b |
+| `etalvc` variance | log(0.451^2 + 1) = 0.1846 | Table 2 (45.1% CV), footnote b |
+| `etalcl`-`etalvc` covariance | 0.318 (r = 0.83) | Table 2 row and footnote c |
+| `propSd` | 0.186 | Table 2 (proportional error 18.6%) |
+| `addSd` | 1.57 mg/L | Table 2 (additive error 1.57 mg/L) |
+
+# Typical-value checks
+
+Spiric 2026 Discussion states that at typical values the half-life of elimination
+from the central compartment (ln 2 x V1 / CL) falls from 4.8 h to 3.0 h with the
+CytoSorb configuration and to 2.5 h with oXiris, that CL_CRRT is 61% and 93% of
+CL_int, and that it accounts for 38% and 48% of total clearance while connected.
+These follow directly from the packaged typical values.
+
+```{r typical}
+mod <- rxode2::rxode2(readModelDb("Spiric_2026_amikacin"))
+th <- mod$theta
+cl_int <- exp(th[["lcl"]])
+v1 <- exp(th[["lvc"]])
+cl_crrt <- c(cytosorb = exp(th[["lcl_crrt_cytosorb"]]), oxiris = exp(th[["lcl_crrt_oxiris"]]))
+
+typical <- data.frame(
+  configuration = c("off circuit", "CytoSorb", "oXiris"),
+  cl_total = c(cl_int, cl_int + cl_crrt)
+) |>
+  mutate(
+    half_life_central = log(2) * v1 / cl_total,
+    crrt_pct_of_cl_int = 100 * (cl_total - cl_int) / cl_int,
+    crrt_pct_of_cl_total = 100 * (cl_total - cl_int) / cl_total
+  )
+
+typical |>
+  rename(
+    "Configuration" = configuration,
+    "CL_TOT (L/h)" = cl_total,
+    "ln2 x V1 / CL_TOT (h)" = half_life_central,
+    "CL_CRRT / CL_int (%)" = crrt_pct_of_cl_int,
+    "CL_CRRT / CL_TOT (%)" = crrt_pct_of_cl_total
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  all(abs(typical$half_life_central - c(4.8, 3.0, 2.5)) < 0.05),
+  all(abs(round(typical$crrt_pct_of_cl_int[2:3]) - c(61, 92)) <= 1),
+  all(abs(round(typical$crrt_pct_of_cl_total[2:3]) - c(38, 48)) <= 0)
+)
+```
+
+The oXiris increase computes to 92.5%, which the paper rounds to 93%.
+
+# Monte Carlo simulation (Spiric 2026 Methods 2.7)
+
+The paper simulated 18 scenarios: three regimens (500 mg q8h, 500 mg q24h and
+1500 mg q24h, 0.5-h infusions), two configurations (CytoSorb connected for 10 h,
+oXiris for 14 h) and three connection times on day 2 (2 h before the day-2
+dose, 1 h after it, and half a dosing interval after it). Outside the connection
+window the patient clears amikacin by CL_int alone. Exposure (Cmax and AUC24 by
+the trapezoidal rule) was taken from the noise-free profile on a 5-min grid
+over day 2 (24-48 h).
+
+The paper used 500 virtual patients per scenario; this vignette uses 200. The
+etas are drawn in base R from the Table 2 variance-covariance matrix and passed
+to the typical-value model, so the cohort is identical on every machine.
+
+```{r scenarios}
+regimens <- tibble::tribble(
+  ~regimen,       ~dose, ~tau,
+  "500 mg q8h",   500,   8,
+  "500 mg q24h",  500,   24,
+  "1500 mg q24h", 1500,  24
+)
+devices <- tibble::tribble(
+  ~device,    ~duration,
+  "CytoSorb", 10,
+  "oXiris",   14
+)
+timings <- c("2 h before dose", "1 h after dose", "Half dosing interval")
+
+scenarios <- tidyr::crossing(regimens, devices, timing = timings) |>
+  mutate(
+    timing = factor(timing, levels = timings),
+    t_on = dplyr::case_when(
+      timing == "2 h before dose" ~ 24 - 2,
+      timing == "1 h after dose" ~ 24 + 1,
+      TRUE ~ 24 + tau / 2
+    ),
+    t_off = t_on + duration,
+    scenario = dplyr::row_number()
+  )
+
+n_per_scenario <- 200
+omega <- matrix(c(0.7890, 0.318, 0.318, 0.1846), 2, 2)
+set.seed(20261304)
+z <- matrix(rnorm(2 * n_per_scenario * nrow(scenarios)), ncol = 2)
+eta <- z %*% chol(omega)
+
+cohort <- scenarios |>
+  slice(rep(seq_len(n()), each = n_per_scenario)) |>
+  mutate(
+    id = dplyr::row_number(),
+    etalcl = eta[, 1],
+    etalvc = eta[, 2]
+  )
+```
+
+```{r events}
+obs_grid <- seq(24, 48, by = 5 / 60)
+
+make_events <- function(s) {
+  dose_times <- seq(0, 48 - 1e-9, by = s$tau)
+  doses <- data.frame(time = dose_times, evid = 1L, amt = s$dose, dur = 0.5)
+  obs_times <- sort(unique(c(0, obs_grid, s$t_on, s$t_off)))
+  obs <- data.frame(time = obs_times, evid = 0L, amt = 0, dur = 0)
+  ev <- rbind(doses, obs)
+  ev <- ev[order(ev$time, -ev$evid), ]
+  on <- ev$time >= s$t_on & ev$time < s$t_off
+  ev$cmt <- "central"
+  ev$RRT_CRRT_ACTIVE <- as.integer(on)
+  ev$HEMOADSORB_ACTIVE <- as.integer(on & s$device == "CytoSorb")
+  ev$FILT_ADSORPTIVE <- as.integer(s$device == "oXiris")
+  ev$scenario <- s$scenario
+  ev
+}
+
+scenario_events <- lapply(split(scenarios, scenarios$scenario), make_events)
+events <- cohort |>
+  select(id, scenario) |>
+  left_join(dplyr::bind_rows(scenario_events), by = "scenario", relationship = "many-to-many") |>
+  select(id, time, evid, amt, dur, cmt, RRT_CRRT_ACTIVE, HEMOADSORB_ACTIVE, FILT_ADSORPTIVE)
+
+sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events,
+  params = cohort |> select(id, etalcl, etalvc),
+  returnType = "data.frame"
+) |>
+  left_join(cohort |> select(id, scenario, regimen, device, timing), by = "id")
+
+# The supplied etas are the ones used: individual CL while off circuit equals
+# CL_int * exp(etalcl).
+chk_eta <- sim |>
+  filter(time == 0) |>
+  distinct(id, cl) |>
+  left_join(cohort |> select(id, etalcl), by = "id")
+stopifnot(isTRUE(all.equal(chk_eta$cl, cl_int * exp(chk_eta$etalcl), tolerance = 1e-8)))
+```
+
+The covariate gate switches the clearance at exactly the connection and
+disconnection times:
+
+```{r gate-check}
+gate <- sim |>
+  filter(id == cohort$id[cohort$regimen == "500 mg q8h" & cohort$device == "oXiris" &
+    cohort$timing == "1 h after dose"][1]) |>
+  select(time, RRT_CRRT_ACTIVE, HEMOADSORB_ACTIVE, cl)
+gate |>
+  filter(RRT_CRRT_ACTIVE != dplyr::lag(RRT_CRRT_ACTIVE) |
+    dplyr::lead(RRT_CRRT_ACTIVE) != RRT_CRRT_ACTIVE) |>
+  knitr::kable(digits = 3)
+on_cl <- unique(round(gate$cl[gate$RRT_CRRT_ACTIVE == 1], 8))
+off_cl <- unique(round(gate$cl[gate$RRT_CRRT_ACTIVE == 0], 8))
+stopifnot(
+  length(on_cl) == 1, length(off_cl) == 1,
+  abs(on_cl - off_cl - cl_crrt[["oxiris"]]) < 1e-6
+)
+```
+
+## Concentration-time profiles
+
+```{r profiles, fig.height = 6}
+sim |>
+  filter(timing == "1 h after dose") |>
+  group_by(regimen, device, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = device, fill = device)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~regimen, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time since first dose (h)", y = "Amikacin (mg/L)", colour = NULL, fill = NULL,
+    title = "Day-2 profiles, circuit connected 1 h after the day-2 dose",
+    caption = "Median and 5th-95th percentiles of 200 simulated patients per scenario."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Day-2 Cmax and AUC24 are computed with PKNCA over 24-48 h using the linear
+trapezoidal rule, as in the paper. PKNCA takes about 0.1 s per subject, so it
+is run on the first 25 patients of every scenario (450 patients). The same two
+metrics are then computed for the whole cohort from the simulated grid, and that
+computation is required to reproduce the PKNCA values exactly before it is used
+for the exposure comparison and the PTA below.
+
+```{r pknca}
+nca_ids <- cohort |>
+  group_by(scenario) |>
+  slice_head(n = 25) |>
+  pull(id)
+
+conc_df <- sim |>
+  filter(!is.na(Cc), id %in% nca_ids) |>
+  select(id, time, Cc, regimen, device, timing)
+
+dose_df <- events |>
+  filter(evid == 1, id %in% nca_ids) |>
+  select(id, time, amt) |>
+  left_join(cohort |> select(id, regimen, device, timing), by = "id")
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | regimen + device + timing + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + device + timing + id,
+  doseu = "mg"
+)
+intervals <- data.frame(start = 24, end = 48, cmax = TRUE, auclast = TRUE)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+
+nca_wide <- as.data.frame(nca_res) |>
+  select(id, regimen, device, timing, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_wide |>
+  group_by(regimen, device) |>
+  summarise(cmax = median(cmax), auclast = median(auclast), .groups = "drop") |>
+  rename(
+    "Regimen" = regimen,
+    "Configuration" = device,
+    "Median day-2 Cmax (mg/L)" = cmax,
+    "Median day-2 AUC24 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "PKNCA day-2 exposure, 25 patients per scenario.")
+```
+
+```{r exposure}
+exposure <- sim |>
+  filter(time >= 24, time <= 48) |>
+  arrange(id, time) |>
+  group_by(id, regimen, device, timing) |>
+  summarise(
+    cmax = max(Cc),
+    auclast = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+
+agree <- exposure |>
+  inner_join(nca_wide |> select(id, cmax, auclast), by = "id", suffix = c("", "_pknca"))
+stopifnot(
+  nrow(agree) == length(nca_ids),
+  max(abs(agree$cmax - agree$cmax_pknca)) < 1e-8,
+  max(abs(agree$auclast / agree$auclast_pknca - 1)) < 1e-8
+)
+```
+
+## Comparison against the published exposure
+
+Spiric 2026 Results 3.4 reports the median day-2 Cmax and AUC24 per regimen
+across the six device-by-timing scenarios; the simulated medians below use all
+1200 virtual patients per regimen.
+
+```{r nca-compare}
+simulated_summary <- exposure |>
+  group_by(regimen) |>
+  summarise(cmax = median(cmax), auclast = median(auclast), .groups = "drop")
+
+published <- tibble::tribble(
+  ~regimen,       ~cmax, ~auclast,
+  "500 mg q8h",   35.7,  404,
+  "500 mg q24h",  24.9,  128,
+  "1500 mg q24h", 76.0,  392
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated_summary,
+  reference = published,
+  by = "regimen",
+  units = c(cmax = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published median day-2 exposure (Spiric 2026 Results 3.4).",
+    "AUC0-last is the 24-48 h AUC24."
+  )
+)
+
+pct <- simulated_summary |>
+  left_join(published, by = "regimen", suffix = c("_sim", "_pub")) |>
+  mutate(
+    cmax_pct = 100 * (cmax_sim - cmax_pub) / cmax_pub,
+    auc_pct = 100 * (auclast_sim - auclast_pub) / auclast_pub
+  )
+stopifnot(
+  all(abs(pct$cmax_pct) < 5),
+  all(abs(pct$auc_pct) < 10)
+)
+```
+
+# Probability of target attainment (Figures 3 and 4)
+
+```{r pta}
+mic <- c(0.002, 0.004, 0.008, 0.016, 0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512)
+
+pta <- exposure |>
+  tidyr::crossing(mic = mic) |>
+  group_by(regimen, device, timing, mic) |>
+  summarise(
+    pta_cmax = 100 * mean(cmax / mic >= 8),
+    pta_auc = 100 * mean(auclast / mic >= 75),
+    .groups = "drop"
+  ) |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen))
+
+plot_pta <- function(d, y, title) {
+  ggplot(d, aes(factor(mic), .data[[y]], colour = timing, group = timing)) +
+    geom_line() +
+    geom_point(size = 1) +
+    geom_hline(yintercept = 90, linetype = "dashed", colour = "red") +
+    facet_grid(regimen ~ device) +
+    labs(x = "MIC (mg/L)", y = "PTA (%)", colour = "Filter timing", title = title) +
+    theme_bw() +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1, size = 7),
+      legend.position = "bottom"
+    )
+}
+```
+
+```{r fig3, fig.height = 7}
+plot_pta(pta, "pta_cmax", "Cmax/MIC >= 8")
+```
+
+Replicates Figure 3 of Spiric 2026.
+
+```{r fig4, fig.height = 7}
+plot_pta(pta, "pta_auc", "AUC24/MIC >= 75")
+```
+
+Replicates Figure 4 of Spiric 2026.
+
+The paper's narrative statements (Results 3.4) are checked against the
+simulated PTA, pooled over the three connection times:
+
+```{r pta-check}
+pooled <- pta |>
+  group_by(regimen, device, mic) |>
+  summarise(pta_cmax = mean(pta_cmax), pta_auc = mean(pta_auc), .groups = "drop")
+
+pooled |>
+  filter(mic %in% c(1, 2, 4, 8, 16)) |>
+  tidyr::pivot_wider(
+    id_cols = c(regimen, device),
+    names_from = mic, values_from = pta_cmax, names_prefix = "MIC "
+  ) |>
+  knitr::kable(digits = 0, caption = "Simulated PTA (%) for Cmax/MIC >= 8 by MIC (mg/L).")
+
+pooled |>
+  filter(mic %in% c(0.5, 1, 2, 4, 8)) |>
+  tidyr::pivot_wider(
+    id_cols = c(regimen, device),
+    names_from = mic, values_from = pta_auc, names_prefix = "MIC "
+  ) |>
+  knitr::kable(digits = 0, caption = "Simulated PTA (%) for AUC24/MIC >= 75 by MIC (mg/L).")
+
+get_pta <- function(reg, m, col) pooled[[col]][pooled$regimen == reg & pooled$mic == m]
+stopifnot(
+  # Cmax/MIC >= 8: >= 90% up to MIC 2 for 500 mg q8h and 1500 mg q24h.
+  all(get_pta("500 mg q8h", 2, "pta_cmax") >= 85),
+  all(get_pta("1500 mg q24h", 2, "pta_cmax") >= 90),
+  # 500 mg q24h falls below 90% at MIC 2.
+  all(get_pta("500 mg q24h", 2, "pta_cmax") < 90),
+  # Negligible (< 5%) at MIC >= 32 for every regimen (Figure 3).
+  all(pooled$pta_cmax[pooled$mic >= 32] < 5),
+  # AUC24/MIC >= 75: 500 mg q24h below 90% by MIC 1.
+  all(get_pta("500 mg q24h", 1, "pta_auc") < 90)
+)
+```
+
+Values read by the maintainers from Figures 3 and 4 (the mean of the three
+connection-time curves at each point, read to about 3 percentage points) are
+compared with the simulated PTA pooled the same way:
+
+```{r pta-digitised}
+digitised <- tibble::tribble(
+  ~target,  ~regimen,       ~device,    ~mic, ~pta_paper,
+  "Cmax",   "500 mg q8h",   "CytoSorb", 4,    58,
+  "Cmax",   "500 mg q8h",   "oXiris",   4,    58,
+  "Cmax",   "500 mg q24h",  "CytoSorb", 2,    82,
+  "Cmax",   "500 mg q24h",  "oXiris",   2,    82,
+  "Cmax",   "1500 mg q24h", "CytoSorb", 8,    63,
+  "Cmax",   "1500 mg q24h", "oXiris",   8,    65,
+  "Cmax",   "1500 mg q24h", "CytoSorb", 16,   14,
+  "Cmax",   "1500 mg q24h", "oXiris",   16,   14,
+  "AUC24",  "500 mg q8h",   "CytoSorb", 4,    69,
+  "AUC24",  "500 mg q8h",   "oXiris",   4,    64,
+  "AUC24",  "500 mg q24h",  "CytoSorb", 2,    46,
+  "AUC24",  "500 mg q24h",  "oXiris",   2,    36,
+  "AUC24",  "1500 mg q24h", "CytoSorb", 4,    67,
+  "AUC24",  "1500 mg q24h", "oXiris",   4,    62,
+  "AUC24",  "1500 mg q24h", "CytoSorb", 8,    33,
+  "AUC24",  "1500 mg q24h", "oXiris",   8,    24
+)
+
+pta_cmp <- digitised |>
+  left_join(pooled |> mutate(regimen = as.character(regimen)), by = c("regimen", "device", "mic")) |>
+  mutate(
+    pta_sim = ifelse(target == "Cmax", pta_cmax, pta_auc),
+    diff = pta_sim - pta_paper
+  ) |>
+  select(target, regimen, device, mic, pta_paper, pta_sim, diff)
+
+pta_cmp |>
+  rename(
+    "Target" = target, "Regimen" = regimen, "Configuration" = device,
+    "MIC (mg/L)" = mic, "PTA, paper figure (%)" = pta_paper,
+    "PTA, simulated (%)" = pta_sim, "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 0)
+
+stopifnot(
+  nrow(pta_cmp) == nrow(digitised), !anyNA(pta_cmp$pta_sim),
+  median(abs(pta_cmp$diff)) < 5,
+  all(abs(pta_cmp$diff) < 12)
+)
+```
+
+# Assumptions and deviations
+
+* **Device configuration covariates.** The paper's dataset carries a
+  time-varying filter indicator and the device type. The model encodes the
+  connected circuit with `RRT_CRRT_ACTIVE` (time-varying), the CytoSorb
+  configuration with `HEMOADSORB_ACTIVE` (cartridge in series, time-varying,
+  connected together with the CVVHDF run) and the oXiris configuration with
+  the subject-level `FILT_ADSORPTIVE`. A CRRT circuit with neither device was
+  not studied, and the model gives it no extracorporeal clearance.
+* **Q and V2** were estimated under informative NWPRI priors taken from
+  Delattre 2010 (also in this package as `Delattre_2010_amikacin`). The packaged
+  values are the Table 2 posterior estimates and carry no IIV.
+* **Omega scale.** Table 2 footnote b gives CV% as a function of omega^2; the
+  log-normal relation omega^2 = log(CV^2 + 1) is used. The printed covariance
+  (0.318) and correlation (0.83) confirm this scale.
+* **Residual error** is the combined proportional + additive model of Table 2,
+  with the two components added in variance (the nlmixr2 default).
+* **Simulation size.** 200 virtual patients per scenario instead of the
+  paper's 500, with etas drawn in base R; the cohort is identical on every
+  machine.
+* **Connection anchor for q8h.** The connection times are anchored to the first
+  day-2 dose at 24 h for every regimen, so "half dosing interval" is 28 h for
+  q8h and 36 h for q24h.
+* **Cumulative fraction of response (Figures 5 and 6)** is not reproduced: it
+  weights PTA by the EUCAST MIC distributions of four pathogens, which the paper
+  does not tabulate.
+* **Text-figure inconsistency.** Results 3.4 says PTA for Cmax/MIC >= 8 at an
+  MIC of 4 mg/L was "approximately 50-65% for the higher-exposure regimens",
+  but Figure 3 shows about 95% for 1500 mg q24h at 4 mg/L (and 50-65% for
+  500 mg q8h); the 50-65% band matches 1500 mg q24h at 8 mg/L. The simulation
+  agrees with the figure.

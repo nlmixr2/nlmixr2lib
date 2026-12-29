@@ -254,7 +254,7 @@ Wu_2024_daptomycin <- function() {
     # ------------------------------------------------------------------
 
     # Non-renal clearance arm, non-CRRT subjects only.
-    lcl_nonren <- log(0.229)
+    lcl_nonrenal <- log(0.229)
     label("Non-renal clearance, subjects not on CRRT (L/h)")
     # Wu 2024 final covariate model equation, "others" branch, intercept;
     # identical to Table 2 row "NR (L/h)" = 0.229 (RSE 25.1%, bootstrap
@@ -341,7 +341,7 @@ Wu_2024_daptomycin <- function() {
     #    Non-CRRT subjects: additive non-renal + renal decomposition, with the
     #    renal arm scaled by the dimensionless ratio (CCR / 54 mL/min).
     #    CRRT subjects: a single estimated total clearance.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal) * (CRCL / 54)
     cl_crrt   <- exp(lcl_crrt)
 
@@ -350,7 +350,7 @@ Wu_2024_daptomycin <- function() {
     #    subject carries no separate non-renal term (Wu 2024 final covariate
     #    model equation, brace form).
     tvcl <- RRT_CRRT_STATUS * cl_crrt +
-      (1 - RRT_CRRT_STATUS) * (cl_nonren + cl_renal)
+      (1 - RRT_CRRT_STATUS) * (cl_nonrenal + cl_renal)
 
     # 3. Individual parameters. The single reported eta[CL] applies to total
     #    clearance in both branches, not to the individual arms.

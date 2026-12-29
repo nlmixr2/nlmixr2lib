@@ -1,0 +1,26 @@
+names:
+- kin_circ_famp1
+- kin_circ_famp2
+type: paper-named-param
+role: 'Dimensionless signed fractional amplitudes of the harmonics of a cosine diurnal
+  rhythm on the zero-order production rate `kin` of an indirect-response model: `d/dt(state)
+  <- kin * (1 + kin_circ_famp1 * cos((t - tacro1) * 2 * pi / P1) + kin_circ_famp2
+  * cos((t - tacro2) * 2 * pi / P2)) * (...) - kout * state`. Harmonic `<n>` pairs
+  with acrophase `tacro<n>`. The periods `P<n>` are structural constants chosen by
+  the source paper, not estimated, and are stated in the model comments.'
+source_aliases:
+- alias: AMP
+  note: '`AMP`, `AMP2` / `Amplitude1`, `Amplitude2` -- Carreno 2025 Supplementary
+    Equation 1 and Table 2 (0.268 for the 8-h harmonic, 0.0227 for the 12-h harmonic).'
+  from: bullet
+example_models: Carreno_2025_linerixibat.R
+notes: 'Extends the `<param>_circ_famp_<qualifier>` family of [[cl_circ_famp_day]]
+  to a production rate and to a numbered multi-harmonic rhythm: the `_<n>` suffix
+  numbers harmonics in the order the source lists them, not by period. Linear (never
+  log-transformed) because the amplitudes are fractions estimated on the natural scale
+  and may be signed. Distinct from `lamp` / `ltacro`, which carry an ABSOLUTE amplitude
+  in the state''s units on a single 24-h cosine. A single-harmonic rhythm on `kin`
+  drops the number (`kin_circ_famp`, `tacro`).'
+gloss: canonical fractional amplitudes of a multi-harmonic cosine rhythm on a synthesis
+  rate
+section: Paper-named mechanistic parameters

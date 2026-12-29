@@ -1,0 +1,15 @@
+names:
+- STUDY_KW115
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal belongs to the KW115 murine Mycobacterium tuberculosis H37Rv
+  efficacy experiment conducted at Research Center Borstel, Germany (once-daily oral
+  BTZ-043 50 to 1000 mg/kg, 5 days per week, lung CFU assessed at 4, 6, and 8 weeks);
+  0 = animal belongs to the Johns Hopkins University Tyagi 170922 experiment (2.5
+  to 250 mg/kg, 5 days per week, lung CFU assessed at 6 weeks). Time-fixed per animal.
+reference_category: 0 (Tyagi 170922, Ngara 2025 Table 1 'Kg for study 1' = 1.27 1/day).
+example_models: Ngara_2025_btz043_mouse.R
+notes: Auto-approved member of the `STUDY_<id>` family.
+gloss: canonical for the Research Center Borstel KW115 murine tuberculosis study indicator
+section: In-vitro signaling-network perturbation inputs

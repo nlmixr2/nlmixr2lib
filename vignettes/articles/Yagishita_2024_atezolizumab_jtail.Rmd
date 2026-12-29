@@ -1,0 +1,615 @@
+---
+title: "Atezolizumab real-world exposure-response in Japanese NSCLC (Yagishita 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atezolizumab real-world exposure-response in Japanese NSCLC (Yagishita 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Yagishita S, Goto Y, Nishio M, Akamatsu H, Hayashi H, Miura S,
+  Tamada K, Kagamu H, Hamada A, Ohuchi M, Gemma A, Yoshino I, Misumi T, Hata A,
+  Hara S, Kijima T, Masaki F, Iwasawa S, Nakagawa S, Tatsuno M, Mitsudomi T.
+  Real-World Pharmacokinetics, Effectiveness, and Safety of Atezolizumab in
+  Patients With Unresectable Advanced or Recurrent NSCLC: An Exploratory Study
+  of J-TAIL. JTO Clin Res Rep. 2024;5(7):100683.
+  doi:10.1016/j.jtocrr.2024.100683.
+* Article: <https://doi.org/10.1016/j.jtocrr.2024.100683> (open access,
+  PMC11293501; nine supplementary files holding Supplementary Figures 1-3 and
+  Tables 1-6)
+
+J-TAIL was a prospective observational study of atezolizumab monotherapy (1200
+mg IV every 3 weeks) in Japanese patients with previously treated unresectable
+advanced or recurrent non-small cell lung cancer (NSCLC). In its
+pharmacokinetic ancillary study, plasma atezolizumab was measured by LC-MS/MS
+before the first and third infusions. PK was **not** re-estimated: the authors
+applied the phase I population PK model of Stroh et al. (Clin Pharmacol Ther
+2017;102:305-312) with Bayesian post hoc estimation (`MAXEVAL = 0`), confirmed
+that it described the Japanese real-world concentrations (Figure 1), and
+derived Cycle-1 C~max~ and AUC for every patient. The paper adds three
+exposure-response models, each packaged as a separate file:
+
+```{r models}
+models <- tibble::tribble(
+  ~Model,                                   ~Endpoint,                          ~Exposure,                          ~Source,
+  "Yagishita_2024_atezolizumab_aesi_cmax",  "Any-grade AESI (logistic)",        "Cycle-1 Cmax (CMAX)",              "Figure 3B (digitised)",
+  "Yagishita_2024_atezolizumab_aesi_auc",   "Any-grade AESI (logistic)",        "Cycle-1 AUC (AUC_ATEZO)",          "Figure 3D (digitised)",
+  "Yagishita_2024_atezolizumab_os",         "Overall survival (Cox, relative)", "Pre-cycle-3 trough >= Q1 (CTROUGH)", "Table 3 multivariate"
+)
+knitr::kable(models)
+```
+
+AESI are adverse events of special interest: the investigator-reported
+immune-related events on a prespecified list (Methods, "End Points"). The
+logistic models return the probability `prob_aesi`. The survival model returns
+the relative hazard `hr` against a patient in every reference category; a Cox
+regression leaves the baseline hazard unspecified, so no survivor function is
+offered.
+
+# Population
+
+The 175 evaluable patients (of 262 who consented, from 73 institutions) were
+all Japanese. From Table 1: median age 71 years (41-90), 29.1% aged 75 or
+older; 33.7% female; median weight 58.6 kg (IQR 49.4-66.0); 77.1%
+non-squamous histology; ECOG PS 0/1/2/3 in 38.9/54.9/5.7/0.6%; atezolizumab as
+second, third, and fourth-or-later line in 44.6/14.9/40.6%; 72.6% with a
+smoking history; median albumin 3.9 g/dL (IQR 3.6-4.1); PD-L1 (22C3) TPS
+available in 138 patients (>= 50% in 21.0%, 1-49% in 34.1%, < 1% in 44.9%).
+Twenty-two patients (12.6%) had an any-grade AESI (Figure 3A; Supplementary
+Table 6).
+
+# Source trace
+
+| Item | Value | Source |
+|------|-------|--------|
+| AESI ~ C~max~ intercept `logit_ref` | -5.216 | Figure 3B fitted curve (digitised) |
+| AESI ~ C~max~ slope `e_cmax_logit` | 0.7466 per 100 ug/mL | Figure 3B fitted curve (digitised); P = 0.0260 |
+| AESI ~ AUC intercept `logit_ref` | -2.963 | Figure 3D fitted curve (digitised) |
+| AESI ~ AUC slope `e_auc_atezo_logit` | 0.3009 per 1000 ug\*day/mL | Figure 3D fitted curve (digitised); P = 0.3284 |
+| Linear logit in untransformed exposure | form | Curvature of Figures 3B and 3D (see below) |
+| C~max~ and AUC quartile limits | 313.19 / 377.15 / 410.52 / 472.89 / 641.46 ug/mL; 1960 / 2765 / 3310 / 3820 / 5540 ug\*day/mL | Figure 3B and 3D annotations |
+| AESI counts per quartile | 3/44, 4/43, 6/44, 9/44 (C~max~); 7/44, 2/43, 3/44, 10/44 (AUC) | Figure 3A and 3C |
+| OS: female vs male | HR 1.39 | Table 3, multivariate |
+| OS: age >= 75 vs < 75 years | HR 1.19 | Table 3, multivariate |
+| OS: ECOG PS >= 2 vs 0-1 | HR 4.15 | Table 3, multivariate |
+| OS: non-squamous/other vs squamous | HR 0.79 | Table 3, multivariate |
+| OS: PD-L1 TPS 1-49% / < 1% vs >= 50% | HR 1.00 / 0.84 | Table 3, multivariate |
+| OS: third-line or later vs second-line | HR 1.17 | Table 3, multivariate |
+| OS: trough quartiles 2-4 vs quartile 1 | HR 0.37 | Table 3, multivariate |
+| OS: smoking history vs none | HR 0.59 | Table 3, multivariate |
+| OS: albumin >= 3.9 g/dL vs below | HR 0.86 | Table 3, multivariate |
+| Trough quartile-1 cut point `ctrough_q1_upper` | 95.90 ug/mL | Supplementary Figure 2 summary |
+| Cycle-1 and cycle-2 exposure summaries | see comparison table | Supplementary Table 5 |
+| PK model used to derive exposures | Stroh 2017 | Methods, "PopPK Model"; packaged as the intravenous layer of `Chan_2025_atezolizumab` |
+
+The two logistic regressions are printed only as fitted curves. The maintainers
+traced the publisher's high-resolution Figure 3 (3417 x 1972 pixels) column by
+column, calibrated the axes from the tick marks and fitted the two logistic
+coefficients in probability space (residual SD 0.0007 for both panels). The
+Cox model is transcribed from printed hazard ratios, so each coefficient is
+`log(HR)`.
+
+# Exposure engine: the Stroh 2017 model in the J-TAIL cohort
+
+The exposures that the logistic models take as input come from the Stroh 2017
+model. `Chan_2025_atezolizumab` carries that model as its fixed intravenous
+layer: CL 0.200 L/day, Vc 3.28 L and Vp 3.63 L with albumin, weight, tumour
+size, ADA and sex effects. The J-TAIL cohort is rebuilt from the Table 1
+medians and interquartile ranges. The distributional shapes are assumptions:
+log-normal weight and tumour size, normal albumin. Immunogenicity was not
+available and the authors imputed it to the reference category, so `ADA_POS`
+is 0. Hemoglobin affects only subcutaneous bioavailability and is set to the
+model's reference value.
+
+```{r cohort}
+rxode2::rxSetSeed(20240516)
+nSub <- 175
+
+cohort <- data.frame(
+  id = seq_len(nSub),
+  # Table 1: weight median 58.6 kg, IQR 49.4-66.0; IQR / 1.349 = SD for a
+  # normal distribution, applied on the log scale.
+  WT = exp(stats::rnorm(nSub, log(58.6), log(66.0 / 49.4) / 1.349)),
+  # Table 1: albumin median 3.9 g/dL, IQR 3.6-4.1 -> g/L.
+  ALB = stats::rnorm(nSub, 39, (41 - 36) / 1.349),
+  # Table 1: 'tumor volume (mm)' median 43.9, IQR 33.0-61.4, the sum of
+  # longest diameters used by the Stroh model.
+  TUMSZ = exp(stats::rnorm(nSub, log(43.9), log(61.4 / 33.0) / 1.349)),
+  ADA_POS = 0L,
+  SEXF = stats::rbinom(nSub, 1, 0.337),
+  HGB = 123
+)
+summary(cohort[, c("WT", "ALB", "TUMSZ")])
+```
+
+Two 1200 mg doses are given by 60-minute IV infusion into `central` on days 0
+and 21. The cycle-1 and cycle-2 troughs are read just before days 21 and 42;
+the cycle-2 trough is the quantity J-TAIL measured as "C2trough".
+
+```{r simulate}
+obsTimes <- sort(unique(c(seq(0, 0.25, by = 1 / 96), seq(0.25, 2, by = 0.25),
+                          seq(2.5, 41.5, by = 0.5), 20.999, 41.999)))
+events <- bind_rows(
+  tidyr::expand_grid(id = cohort$id, time = c(0, 21)) |>
+    mutate(amt = 1200, rate = 1200 * 24, evid = 1L, cmt = "central"),
+  tidyr::expand_grid(id = cohort$id, time = obsTimes) |>
+    mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  left_join(cohort, by = "id")
+
+sim <- rxode2::rxSolve(rxode2::rxode(readModelDb("Chan_2025_atezolizumab")),
+                       events, returnType = "data.frame") |>
+  mutate(treatment = "1200 mg IV q3w")
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r profile_plot, fig.height = 4}
+sim |>
+  group_by(time) |>
+  summarise(median = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(time, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Atezolizumab concentration (ug/mL)",
+       title = "Simulated cycle 1-2 profiles, virtual J-TAIL cohort",
+       subtitle = "Median with 5th-95th percentile band (compare Figure 1A)") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+```{r pknca}
+# The filter is !is.na(Cc) alone so the time-zero row survives.
+concData <- sim |>
+  filter(!is.na(Cc), time <= 20.999) |>
+  select(id, time, Cc, treatment)
+doseData <- data.frame(id = cohort$id, time = 0, amt = 1200, treatment = "1200 mg IV q3w")
+stopifnot(all(tapply(concData$time, concData$id, min) == 0))
+
+concObj <- PKNCA::PKNCAconc(concData, Cc ~ time | treatment + id,
+                            concu = "ug/mL", timeu = "day")
+doseObj <- PKNCA::PKNCAdose(doseData, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 20.999, cmax = TRUE, auclast = TRUE)
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+
+ncaIndiv <- as.data.frame(ncaRes) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# The pre-dose troughs are read off the solve: PKNCA's cmin over an interval
+# starting at the first dose would return the pre-dose zero.
+troughAt <- function(t) {
+  sim |>
+    filter(abs(time - t) < 1e-9) |>
+    select(id, Cc)
+}
+exposure <- ncaIndiv |>
+  inner_join(dplyr::rename(troughAt(20.999), cmin_c1 = Cc), by = "id") |>
+  inner_join(dplyr::rename(troughAt(41.999), cmin_c2 = Cc), by = "id") |>
+  mutate(treatment = "1200 mg IV q3w")
+stopifnot(nrow(exposure) == nSub, !anyNA(exposure))
+
+geoMean <- function(x) exp(mean(log(x)))
+simulatedSummary <- exposure |>
+  group_by(treatment) |>
+  summarise(cmax = geoMean(cmax), auclast = geoMean(auclast),
+            cmin_c1 = geoMean(cmin_c1), cmin_c2 = geoMean(cmin_c2), .groups = "drop") |>
+  tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "PPORRES")
+```
+
+# Comparison against the published exposure metrics
+
+Supplementary Table 5 reports geometric means of the post hoc exposures in the
+175 patients.
+
+```{r comparison}
+published <- tibble::tribble(
+  ~treatment,       ~PPTESTCD,  ~PPORRES,
+  "1200 mg IV q3w", "cmax",     422,
+  "1200 mg IV q3w", "auclast",  3260,
+  "1200 mg IV q3w", "cmin_c1",  92.2,
+  "1200 mg IV q3w", "cmin_c2",  144
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulatedSummary,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "ug*day/mL", cmin_c1 = "ug/mL", cmin_c2 = "ug/mL"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename("Treatment" = treatment) |>
+  knitr::kable(caption = paste(
+    "Simulated geometric means versus Yagishita 2024 Supplementary Table 5",
+    "(cmax and auclast over cycle 1; cmin_c1 and cmin_c2 are the troughs before",
+    "the second and third infusions). * differs by more than 20%."
+  ))
+
+pctDiff <- inner_join(
+  dplyr::rename(published, reference = PPORRES),
+  dplyr::rename(simulatedSummary, simulated = PPORRES),
+  by = c("treatment", "PPTESTCD")
+) |>
+  mutate(pct = 100 * (simulated - reference) / reference)
+stopifnot(
+  nrow(pctDiff) == 4L,
+  # Cmax is dose / Vc to first order and depends only on the tightly
+  # distributed weight, albumin and sex covariates.
+  abs(pctDiff$pct[pctDiff$PPTESTCD == "cmax"]) < 10,
+  # Centre of the four metrics: a mis-transcribed clearance or dose moves AUC
+  # and the troughs by tens of percent.
+  abs(median(pctDiff$pct)) < 15
+)
+```
+
+The measured C2trough values (Supplementary Figure 2) give an independent check
+on the same engine: the observed quartiles were 95.90, 143.87 (median) and
+206.20 ug/mL.
+
+```{r observed_trough}
+obsTrough <- c(q25 = 95.90, median = 143.87, q75 = 206.20)
+simTrough <- stats::quantile(exposure$cmin_c2, c(0.25, 0.5, 0.75))
+knitr::kable(data.frame(
+  quantity = names(obsTrough),
+  `observed (Supplementary Figure 2)` = unname(obsTrough),
+  `simulated` = round(unname(simTrough), 1),
+  check.names = FALSE
+), caption = "Measured pre-cycle-3 trough versus the simulated cycle-2 trough.")
+# Robust centre only: the measured values carry assay error and sampling-time
+# scatter (samples up to 3 days before the third infusion were accepted).
+stopifnot(abs(simTrough[[2]] / obsTrough[["median"]] - 1) < 0.2)
+```
+
+# Exposure-safety: AESI versus Cycle-1 exposure
+
+## The digitised curves
+
+The traced curve end points are reproduced by the packaged models. The same
+traces rule out a logit linear in log-exposure: fitted through the same end
+points, that form misses the curve interior by several hundredths.
+
+```{r solve_static}
+# These models are purely algebraic: no ODE, no dose, no time dimension. A
+# covariate grid is swept along a dummy time axis for a single subject. They
+# carry no between-subject variability, and the prob_aesi / hr columns of the
+# solve are the typical values (the placeholder residual enters only the
+# simulated-observation column), so no zeroRe() is needed.
+solveStatic <- function(modelName, covs) {
+  n <- max(vapply(covs, length, integer(1)))
+  ev <- data.frame(id = 1L, time = seq_len(n), amt = 0, evid = 0L)
+  for (nm in names(covs)) ev[[nm]] <- rep_len(covs[[nm]], n)
+  s <- as.data.frame(rxode2::rxSolve(
+    rxode2::rxode(readModelDb(modelName)),
+    events = ev, returnType = "data.frame"
+  ))
+  stopifnot(nrow(s) == n)
+  s
+}
+
+traced <- tibble::tribble(
+  ~Model,                                  ~cov,        ~x,     ~digitised,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      314.4,  0.0533,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      411.9,  0.1066,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      490.2,  0.1746,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      639.9,  0.3923,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 1979.4, 0.0850,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 3350.7, 0.1236,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 4204.9, 0.1553,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 5516.3, 0.2143
+)
+predictAt <- function(m, cov, x) {
+  solveStatic(m, stats::setNames(list(x), cov))$prob_aesi
+}
+traced <- traced |>
+  group_by(Model) |>
+  mutate(
+    model = predictAt(first(Model), first(cov), x),
+    # Logit linear in log(exposure) through the same two end points.
+    logForm = {
+      lo <- which.min(x); hi <- which.max(x)
+      b <- (qlogis(digitised[hi]) - qlogis(digitised[lo])) / log(x[hi] / x[lo])
+      plogis(qlogis(digitised[lo]) + b * log(x / x[lo]))
+    }
+  ) |>
+  ungroup()
+knitr::kable(traced, digits = 4,
+             caption = "Points traced from Figures 3B and 3D versus the packaged models and the rejected log-exposure form.")
+stopifnot(
+  # Deterministic (no cohort, no RNG): the bound is the drawing resolution.
+  all(abs(traced$model - traced$digitised) < 0.005),
+  max(abs(traced$logForm - traced$digitised)) > 0.01
+)
+```
+
+## Agreement with the plotted quartile proportions
+
+Figures 3B and 3D also plot the observed proportion with an AESI in each
+exposure quartile. The counts are printed in Figures 3A and 3C; the plotting
+positions were digitised. For a fitted logistic regression with an intercept,
+the mean fitted probability equals the observed incidence (the
+maximum-likelihood score identity), here 22/175.
+
+```{r bins}
+bins <- tibble::tribble(
+  ~Model,                                  ~cov,        ~x,     ~events, ~n,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      355.6,  3,       44,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      393.6,  4,       43,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      437.4,  6,       44,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      520.0,  9,       44,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 2492.7, 7,       44,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 3024.7, 2,       43,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 3489.3, 3,       44,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 4306.1, 10,      44
+) |>
+  mutate(observed = events / n) |>
+  group_by(Model) |>
+  mutate(predicted = predictAt(first(Model), first(cov), x)) |>
+  ungroup()
+
+binSummary <- bins |>
+  group_by(Model) |>
+  summarise(`Observed incidence` = sum(events) / sum(n),
+            `Mean fitted probability at quartile positions` = sum(predicted * n) / sum(n),
+            .groups = "drop") |>
+  mutate(Difference = `Mean fitted probability at quartile positions` - `Observed incidence`)
+knitr::kable(binSummary, digits = 3,
+             caption = "Observed AESI incidence versus the packaged models at the plotted quartile positions.")
+stopifnot(
+  nrow(binSummary) == 2L,
+  all(abs(binSummary$`Observed incidence` - 22 / 175) < 1e-12),
+  # Deterministic. A sign or scale error in either coefficient moves the
+  # mean by far more than 0.01.
+  all(abs(binSummary$Difference) < 0.01)
+)
+```
+
+## The printed P values
+
+The paper prints the Wald P value of each exposure slope (0.0260 for C~max~,
+0.3284 for AUC). The P value implied by the digitised coefficients follows from
+the Fisher information of the logistic likelihood over the analysed exposures.
+The individual exposures are not published, so 175 values are placed at the
+quantiles of a log-normal distribution with the Supplementary Table 5
+geometric mean and geometric CV. These are the post hoc exposures the
+regressions were fitted to. They are narrower than the population simulation
+above, because each patient contributed one or two samples and the empirical
+Bayes estimates shrink towards the typical value; the simulated cohort would
+overstate the significance of the C~max~ slope.
+
+```{r pvalues}
+waldP <- function(m, cov, x) {
+  p <- predictAt(m, cov, x)
+  w <- p * (1 - p)
+  info <- matrix(c(sum(w), sum(w * x), sum(w * x), sum(w * x^2)), 2)
+  b <- stats::qlogis(predictAt(m, cov, 1)) - stats::qlogis(predictAt(m, cov, 0))
+  2 * stats::pnorm(-abs(b / sqrt(solve(info)[2, 2])))
+}
+# Deterministic quantile cohort (no RNG): geometric mean and geometric CV from
+# Supplementary Table 5.
+quantileCohort <- function(gm, gcv, n = 175) {
+  exp(stats::qnorm(stats::ppoints(n), log(gm), sqrt(log(gcv^2 + 1))))
+}
+cmaxPostHoc <- quantileCohort(422, 0.148)
+aucPostHoc <- quantileCohort(3260, 0.217)
+pv <- tibble::tibble(
+  Model = c("Yagishita_2024_atezolizumab_aesi_cmax", "Yagishita_2024_atezolizumab_aesi_auc"),
+  printed = c(0.0260, 0.3284),
+  implied = c(waldP(Model[1], "CMAX", cmaxPostHoc),
+              waldP(Model[2], "AUC_ATEZO", aucPostHoc)),
+  `mean predicted probability` = c(mean(predictAt(Model[1], "CMAX", cmaxPostHoc)),
+                                   mean(predictAt(Model[2], "AUC_ATEZO", aucPostHoc)))
+)
+knitr::kable(pv, digits = 4,
+             caption = "Printed versus implied Wald P values, and the mean predicted AESI probability over the post hoc exposure distribution (observed 22/175 = 0.126).")
+stopifnot(
+  # The implied P values sit close to the printed ones: about 0.03 against
+  # 0.026 and about 0.32 against 0.33. A slope error of 30% moves the C~max~ P
+  # value by a factor of several.
+  pv$implied[1] > 0.01, pv$implied[1] < 0.06,
+  abs(pv$implied[2] - 0.3284) < 0.08,
+  # Score identity: the mean fitted probability is the observed incidence.
+  all(abs(pv$`mean predicted probability` - 22 / 175) < 0.005)
+)
+```
+
+Over the wider population-simulated exposures of the PKNCA section, the mean
+predicted AESI probabilities are:
+
+```{r cohort_probabilities}
+knitr::kable(tibble::tibble(
+  Model = pv$Model,
+  `mean predicted probability (simulated cohort)` = c(
+    mean(predictAt(pv$Model[1], "CMAX", exposure$cmax)),
+    mean(predictAt(pv$Model[2], "AUC_ATEZO", exposure$auclast))
+  )
+), digits = 3)
+```
+
+The C~max~ model gives a higher mean here because the logit is convex in
+C~max~ and the simulated C~max~ spread (with the full between-subject
+variability of the Stroh model) exceeds the post hoc spread.
+
+## Replicating Figures 3B and 3D
+
+```{r er_curves, fig.height = 4, fig.width = 7}
+ranges <- tibble::tribble(
+  ~Model,                                  ~cov,        ~lo,   ~hi,
+  "Yagishita_2024_atezolizumab_aesi_cmax", "CMAX",      313.19, 641.46,
+  "Yagishita_2024_atezolizumab_aesi_auc",  "AUC_ATEZO", 1960,   5540
+)
+curves <- ranges |>
+  rowwise() |>
+  reframe(Model = Model, cov = cov, x = seq(lo, hi, length.out = 60)) |>
+  group_by(Model) |>
+  mutate(probability = predictAt(first(Model), first(cov), x)) |>
+  ungroup() |>
+  left_join(models, by = "Model")
+
+ggplot(curves, aes(x, probability)) +
+  geom_line() +
+  geom_point(data = left_join(bins, models, by = "Model"), aes(y = observed)) +
+  facet_wrap(~Exposure, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Cycle-1 exposure (Cmax in ug/mL; AUC in ug*day/mL)",
+       y = "Probability of an any-grade AESI",
+       title = "Packaged AESI models over the observed exposure ranges",
+       subtitle = "Replicates Figures 3B and 3D of Yagishita 2024; points are the quartile proportions") +
+  theme_bw()
+```
+
+# Overall survival: Cox model with the trough quartile
+
+Table 3 prints the multivariate hazard ratios. Each is reproduced exactly by
+comparing the packaged relative hazard of a patient with that one category
+changed against a patient in every reference category.
+
+```{r cox_ladder}
+reference <- data.frame(
+  SEXF = 0, AGE = 70, ECOG_GE2 = 0, TUMTP_NSCLC_SQUAM = 1, PDL1_TUM = 60,
+  LINE_3L = 0, LINE_4L_PLUS = 0, CTROUGH = 80, SMOKE_NEVER = 1, ALB = 35
+)
+changes <- list(
+  "Female"                    = list(SEXF = 1),
+  "Age >= 75 y"               = list(AGE = 80),
+  "ECOG PS >= 2"              = list(ECOG_GE2 = 1),
+  "Non-squamous/other"        = list(TUMTP_NSCLC_SQUAM = 0),
+  "PD-L1 TPS 1-49%"           = list(PDL1_TUM = 20),
+  "PD-L1 TPS < 1%"            = list(PDL1_TUM = 0),
+  "Third line"                = list(LINE_3L = 1),
+  "Fourth line or later"      = list(LINE_4L_PLUS = 1),
+  "Trough Q2-Q4 (>= 95.90)"   = list(CTROUGH = 95.90),
+  "Smoking history"           = list(SMOKE_NEVER = 0),
+  "Albumin >= 3.9 g/dL"       = list(ALB = 39)
+)
+grid <- bind_rows(reference, bind_rows(lapply(changes, function(ch) {
+  r <- reference
+  r[names(ch)] <- ch
+  r
+})))
+hrs <- solveStatic("Yagishita_2024_atezolizumab_os", as.list(grid))$hr
+ladder <- data.frame(
+  Category = names(changes),
+  packaged = hrs[-1] / hrs[1],
+  `Table 3` = c(1.39, 1.19, 4.15, 0.79, 1.00, 0.84, 1.17, 1.17, 0.37, 0.59, 0.86),
+  check.names = FALSE
+)
+knitr::kable(ladder, digits = 3,
+             caption = "Hazard ratio versus the all-reference patient: packaged model against Table 3 (multivariate).")
+# Deterministic: the ratio is exp(log(HR)), exact to rounding error.
+stopifnot(all(abs(ladder$packaged - ladder$`Table 3`) < 1e-8))
+```
+
+The trough-quartile boundary sits at 95.90 ug/mL (the Q1 limit of
+Supplementary Figure 2); the boundary value itself falls in quartile 2. The
+fraction of the simulated cohort below it is printed below for comparison with
+43/175 = 24.6% observed. The simulated fraction is smaller: the medians agree
+(see above), but the measured troughs carry assay error and sampling-time
+scatter and are more widely spread than the model's predicted troughs, so
+their lower quartile sits further down. The fraction is reported, not
+asserted.
+
+```{r cox_cohort, fig.height = 3.5}
+coxCohort <- exposure |>
+  select(id, CTROUGH = cmin_c2) |>
+  left_join(cohort[, c("id", "SEXF", "ALB")], by = "id") |>
+  mutate(
+    AGE = pmin(pmax(stats::rnorm(n(), 70, 9), 41), 90),
+    ECOG_GE2 = stats::rbinom(n(), 1, 0.063),
+    TUMTP_NSCLC_SQUAM = stats::rbinom(n(), 1, 0.211),
+    PDL1_TUM = sample(c(60, 20, 0), n(), replace = TRUE, prob = c(0.210, 0.341, 0.449)),
+    line = sample(2:4, n(), replace = TRUE, prob = c(0.446, 0.149, 0.406)),
+    LINE_3L = as.integer(line == 3),
+    LINE_4L_PLUS = as.integer(line == 4),
+    SMOKE_NEVER = stats::rbinom(n(), 1, 1 - 0.726)
+  )
+coxCohort$hr <- solveStatic("Yagishita_2024_atezolizumab_os",
+                            as.list(select(coxCohort, -id, -line)))$hr
+coxCohort$group <- ifelse(coxCohort$CTROUGH >= 95.90, "Q2-Q4", "Q1")
+fracQ1 <- mean(coxCohort$group == "Q1")
+cat(sprintf("Simulated fraction below 95.90 ug/mL: %.3f (observed 0.246)\n", fracQ1))
+stopifnot(length(unique(coxCohort$group)) == 2L, !anyNA(coxCohort$hr))
+
+ggplot(coxCohort, aes(group, hr)) +
+  geom_boxplot() +
+  scale_y_log10() +
+  labs(x = "Pre-cycle-3 trough group", y = "Relative hazard of death (log scale)",
+       title = "Packaged relative hazard in the virtual J-TAIL cohort",
+       subtitle = "Relative to a patient in every Table 3 reference category") +
+  theme_bw()
+```
+
+The observed survival by trough group (Figure 2B) is reproduced here only as
+published values, because the Cox model has no baseline hazard: median OS 10.3
+months (95% CI 8.0-18.9) in quartile 1 and not reached (19.1-NE) in quartiles
+2-4; univariate HR 0.44 (0.28-0.71).
+
+# Results not packaged
+
+* **Progression-free survival.** Only a two-group Kaplan-Meier comparison of
+  trough quartile 1 against quartiles 2-4 is reported (HR 1.05, 95% CI
+  0.72-1.53; log-rank P = 0.8088), with no multivariable model.
+* **Univariate rows of Table 3** and the per-quartile OS hazard ratios
+  (Supplementary Figure 3B). The multivariable model is the paper's final
+  survival model; the univariate hazard ratios are screening results.
+* **Grade >= 3 adverse events.** Figure 3A and 3C give per-quartile counts and
+  the P values of the quartile trend (0.9316 for C~max~, 0.2593 for AUC), but no
+  fitted curve or coefficient is shown.
+* **Multiple regression of the trough on patient characteristics** (Methods,
+  "Statistical Analyses"). No coefficient is reported; Table 1 gives only the
+  quartile-1 versus quartiles 2-4 comparison.
+* **Population PK.** No PK parameter was re-estimated; the exposure engine
+  above uses the packaged Stroh 2017 layer of `Chan_2025_atezolizumab`.
+
+# Assumptions and deviations
+
+* **No printed logistic coefficients.** Both AESI models were digitised from
+  Figure 3 as described in "Source trace". The digitised fits reproduce the
+  observed incidence (score identity) and the significance of each slope.
+* **Linear, uncentred exposure.** The traced curvature rejects a logit linear in
+  log-exposure. The rescaling (per 100 ug/mL for C~max~, per 1000 ug\*day/mL for
+  AUC) is a presentation choice matching the sibling
+  `Shemesh_2020_atezolizumab_*` and `Chan_2025_atezolizumab_*` models. The
+  intercepts are the logit at zero exposure, outside the observed range.
+* **Placeholder residual.** The logistic models declare
+  `addSd_prob_aesi <- fixed(0.001)` only so that rxode2 accepts an observation
+  statement. The source likelihood is Bernoulli, with no residual and no IIV.
+* **Categorical Cox terms derived in `model()`.** Table 3 dichotomises age at 75
+  years, albumin at its median of 3.9 g/dL (39 g/L) and the trough at its first
+  quartile, and groups PD-L1 TPS as >= 50 / 1-49 / < 1%. The model takes the
+  canonical continuous columns `AGE`, `ALB`, `CTROUGH` and `PDL1_TUM` and
+  applies those cut points itself. Histology and smoking history enter as the
+  complement of `TUMTP_NSCLC_SQUAM` and `SMOKE_NEVER`, because Table 3 uses
+  squamous histology and no smoking history as references. Third line or later
+  is `LINE_3L + LINE_4L_PLUS`.
+* **Observed, not predicted, trough in the Cox model.** The survival model uses
+  the MEASURED plasma trough before the third infusion, unlike the logistic
+  models, which use model-predicted Cycle-1 exposures.
+* **Complete-case Cox fit.** The paper used no imputation, so the multivariate
+  model was presumably fitted to the patients with a PD-L1 22C3 result (138 of
+  175). The number of patients in the fit is not printed.
+* **No baseline hazard.** The Cox model returns the relative hazard only.
+* **Plasma LC-MS/MS versus serum ELISA.** The Stroh model was fitted to serum
+  ELISA data; J-TAIL measured plasma by LC-MS/MS. The authors found the model
+  described the J-TAIL data without re-estimation.
+* **Virtual cohort.** The covariate shapes are assumed, and the categorical
+  covariates of the Cox cohort are drawn independently, although Table 1 shows
+  they are correlated with the trough (for example, more men and lower albumin in
+  quartile 1).
+* **Infusion duration.** Both doses are given as 60-minute infusions; the label
+  allows a 30-minute second infusion, which changes C~max~ of cycle 2 only.

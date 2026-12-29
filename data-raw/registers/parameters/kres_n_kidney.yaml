@@ -1,0 +1,22 @@
+names:
+- kres_n_kidney
+- kres_n_liver
+- kres_n_lung
+- kres_n_other
+- kres_n_spleen
+- kres_n_tumor
+type: paper-named-param
+role: Hill coefficient of the phagocytic or endocytic uptake rate, by tissue.
+name_notes:
+  kres_n_kidney: kidney phagocytic or endocytic uptake Hill coefficient.
+  kres_n_liver: liver phagocytic or endocytic uptake Hill coefficient.
+  kres_n_lung: lung phagocytic-cell uptake Hill coefficient.
+  kres_n_other: rest-of-body phagocytic-cell uptake Hill coefficient.
+  kres_n_spleen: spleen phagocytic-cell uptake Hill coefficient.
+  kres_n_tumor: tumour cellular uptake Hill coefficient.
+example_models:
+- Cheng_2020_goldNanoparticles_mouse_pbpk.R
+- Kutumova_2024_albuminNanoparticles_mouse_pbpk.R
+- Zhang_2019_rgdGoldNanorod_mouse_pbpk.R
+gloss: canonical Hill coefficient of the phagocytic or endocytic uptake rate, by tissue
+section: Paper-named mechanistic parameters

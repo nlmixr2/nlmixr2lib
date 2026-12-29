@@ -1,0 +1,13 @@
+names:
+- prob_serious_infection
+role: Probability (0..1) that a patient has at least one serious infection (an infection
+  adverse event meeting the regulatory 'serious' criteria) during the analysed treatment
+  period, in a static landmark exposure-safety logistic model.
+example_models: Muensterman_2022_upadacitinib_serious_infection.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation.
+  'Serious' is the regulatory seriousness criterion (hospitalisation, life-threatening,
+  etc.), not a CTCAE grade, so it is distinct from `prob_infection_grade3` (grade
+  >= 3) and from `prob_infection_anygrade`. The observation window is a per-paper
+  definition.
+gloss: canonical serious-infection adverse-event probability output
+section: MBMA placebo / drug arm output compartments

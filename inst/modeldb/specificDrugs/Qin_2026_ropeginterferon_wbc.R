@@ -28,6 +28,8 @@ Qin_2026_ropeginterferon_wbc <- function() {
     concentration = "ug/L total serum ropeg (Cc, = ng/mL); white blood cell count circ_wbc in 10^9/L"
   )
 
+  paper_specific_parameters <- c("lrtot0")
+
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(

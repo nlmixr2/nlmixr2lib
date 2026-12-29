@@ -1,0 +1,17 @@
+names:
+- apapg
+role: Paracetamol (APAP) phase-II glucuronide metabolite. Used across all paracetamol
+  PBPK / popPK models for the glucuronide species, regardless of source-paper notation.
+source_aliases:
+- alias: ag
+  note: '`ag` -- deprecated Zurlinden 2016 shorthand (collides with silver chemistry
+    symbol); migrated to `apapg` on 2026-06-19.'
+  from: bullet
+example_models:
+- Cook_2016_paracetamol.R
+- Zurlinden_2016_paracetamol.R
+notes: 'On 2026-06-19 the Zurlinden 2016 paracetamol PBPK model was migrated from
+  its prior `ag` shorthand to this canonical (chemistry-symbol collision fix: `Ag`
+  = silver).'
+gloss: canonical APAP-glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

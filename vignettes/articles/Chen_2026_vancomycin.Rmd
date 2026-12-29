@@ -61,7 +61,7 @@ female, 82.22% were in an ICU and 10.48% were after cardiothoracic surgery
 | `lcl` | log(7.84) | Table S4, theta_CL |
 | `lvc` | log(36.6) | Table S4, theta_V |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Results equations (constants, no RSE) |
-| `pma_tm50` | 37.1 weeks | Table S4, TM50 |
+| `tmat50` | 37.1 weeks | Table S4, TM50 |
 | `pma_hill` | -1.64 | Table S4, Hill |
 | `e_crcl_cl` | 1.02 | Table S4, theta_eGFR |
 | `e_cts_cl` | 0.783 | Table S4, theta_1 |
@@ -84,7 +84,7 @@ fixef_of <- function(name) {
 }
 p23 <- fixef_of("Chen_2023_vancomycin")
 p26 <- fixef_of("Chen_2026_vancomycin")
-show <- c(lcl = "theta_CL (L/h)", lvc = "theta_V (L)", pma_tm50 = "TM50 (weeks)",
+show <- c(lcl = "theta_CL (L/h)", lvc = "theta_V (L)", tmat50 = "TM50 (weeks)",
           pma_hill = "Hill", e_crcl_cl = "theta_eGFR", e_cts_cl = "theta_1 (CTS)",
           e_alb_vc = "theta_ALB", propSd = "Exponential/proportional", addSd = "Additive (mg/L)")
 back <- function(p) ifelse(names(p) %in% c("lcl", "lvc"), exp(p), p)

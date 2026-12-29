@@ -1,0 +1,403 @@
+---
+title: "Erlotinib tumor-size models in advanced NSCLC (Mishina 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Erlotinib tumor-size models in advanced NSCLC (Mishina 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mishina_2025_erlotinib_tgi"))$reference`
+* Article: <https://doi.org/10.1002/psp4.70095> (open access; PubMed Central
+  [PMC12706410](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12706410/))
+* Supporting information: Appendix S1 (S1 methods, S2 Table S1 and Figures
+  S1-S3, S3 final-model covariate results, S4 final-model diagnostics with the
+  parameter tables, S5 Monolix model code).
+
+Mishina 2025 compares five empirical tumor-size models on the sum of longest
+diameters (SLD) of target lesions from the erlotinib control arm of the phase III
+vandetanib-vs-erlotinib trial NCT00364351 (data from Project Data Sphere). The
+quadratic-exponential (QExp) and the bi-exponential-with-sensitive-fraction
+(BiExpS) structures were dropped because their base models were not
+reproducible or not identifiable; the remaining three were taken to final
+models with covariates and fitted to the full 381-subject dataset. Each final
+model was estimated on its own, so they are packaged as three files:
+
+| Model file | Paper name | SLD(t), t in months | Covariates |
+|---|---|---|---|
+| `Mishina_2025_erlotinib_biexp` | BiExp | `Base * (exp(kg t) + exp(-kd t) - 1)` | LDH on Base; NLR, smoking on kd; LDH on kg |
+| `Mishina_2025_erlotinib_lexp` | LExp | `Base * exp(-kd t) + kg t` | LDH, AST on Base; NLR, baseline SLD, smoking on kd; baseline SLD on kg |
+| `Mishina_2025_erlotinib_tgi` | TGI (simplified Claret) | `Base * exp(kg t - (kd / lambda) (1 - exp(-lambda t)))` | LDH on Base; NLR, smoking on kd |
+
+All individual parameters are log-normal. Continuous covariates enter as
+`log(COV / median)` on the log parameter (a power model), with the medians of
+Supplement Table S1. The dependent variable was `log(SLD + 1)` with an additive
+residual error (S5 model code `LN_DV = log(... + 1)`), which the package
+expresses as `tumor_size ~ add(addSd) + yeoJohnson(lambda_tumor_size)` with
+`lambda_tumor_size` fixed to 0: for non-negative SLD the Yeo-Johnson transform
+with lambda 0 is exactly `log(SLD + 1)`. The output `tumor_size` is in cm, the
+unit the model was fitted in (the `+ 1` is 1 cm).
+
+Package parameter names: `Base` is `rbase`. In BiExp, `kd` is `kse` and `kg` is
+`kge` (the Stein bi-exponential pair). In LExp, `kd` is `kse` and the linear
+growth rate `kg` (cm/month) is `p`. In TGI, `kd` is `kkill`, `kg` is `p` and
+`lambda` is `res`, as in the other Claret-type models in the package.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Mishina_2025_erlotinib_tgi"))$population
+tibble::tibble(
+  Field = c("N", "Disease", "Dose", "Baseline SLD", "Smoking", "WHO PS"),
+  Value = c(pop$n_subjects, pop$disease_state, pop$dose_range, pop$baseline_sld,
+            pop$smoking, pop$who_performance_status)
+) |>
+  knitr::kable()
+```
+
+Of 617 patients in the erlotinib arm, 416 had SLD measurements and 381 with at
+least one post-baseline SLD formed the modelling dataset (median 2 SLD
+measurements per patient, range 1-14). Supplement Table S1 lists smoking
+status, WHO performance status and the baseline laboratory values; age, sex
+and body weight are not reported. Erlotinib was given at a fixed 150 mg once
+daily, so the models carry no exposure term.
+
+# Source trace
+
+Every parameter value is from the Supplement S4 'Summary of fit' table of the
+corresponding model (final model, full dataset). Monolix reports the random
+effects as standard deviations (`omega_*`); the package variances are their
+squares and the covariances are `corr * omega_i * omega_j`.
+
+| Quantity | BiExp | LExp | TGI | Source |
+|---|---|---|---|---|
+| Structural equation | `Base*(exp(kg t)+exp(-kd t)-1)` | `Base*exp(-kd t)+kg t` | `Base*exp(kg t-(kd/la)(1-exp(-la t)))` | Table 1; S5 `*_LN_DV_fit.txt` |
+| Base (cm) | 6.79 | 6.79 | 6.9 | S4 `Base_pop` |
+| kd (1/month) | 0.0419 | 0.0497 | 0.164 | S4 `k_d_pop` |
+| kg | 0.0235 /month | 0.241 cm/month | 0.0247 /month | S4 `k_g_pop` |
+| lambda (1/month) | - | - | 0.9 | S4 `la_pop` |
+| LDH on Base | 0.456 | 0.641 | 0.454 | S4 `beta_Base_LDHb` |
+| AST on Base | - | -0.409 | - | S4 `beta_Base_ASTb` |
+| NLR on kd | -0.685 | -0.799 | -0.883 | S4 `beta_k_d_NLRb` |
+| Baseline SLD on kd | - | -1.06 | - | S4 `beta_k_d_SLDb` |
+| Smoker on kd | -1.54 | -1.7 | -1.51 | S4 `beta_k_d_SMKSTAT_2` |
+| LDH on kg | 0.945 | - | - | S4 `beta_k_g_LDHb` |
+| Baseline SLD on kg | - | 2.83 | - | S4 `beta_k_g_SLDb` |
+| omega Base | 0.66 | 0.64 | 0.65 | S4 `omega_Base` |
+| omega kd | 2.01 | 1.98 | 1.57 | S4 `omega_k_d` |
+| omega kg | 1.41 | 1.92 | 1.47 | S4 `omega_k_g` |
+| omega lambda | - | - | 2.03 | S4 `omega_la` |
+| Correlation | Base-kd -0.273 | Base-kg -0.676 | Base-kd -0.396 | S4 `corr_*` |
+| Additive SD on log(SLD+1) | 0.106 | 0.105 | 0.1 | S4 `a` |
+| Covariate medians | LDH 177 U/L, NLR 3.72, AST 19 U/L, SLDb 7.20 cm | | | Table S1, overall column |
+| Time unit | months | | | Figures 4-6 and S4 VPC axes |
+
+# Virtual cohort
+
+Individual covariates are not published, so a cohort of 200 virtual patients
+is drawn from the Supplement Table S1 summaries: log-normal distributions with
+the reported median and a log-scale SD chosen to reproduce the reported mean
+(`sdlog = sqrt(2 * log(mean / median))`), redrawn until inside the reported
+range, and 81.4% current smokers. The laboratory covariates are drawn
+independently.
+
+The observed baseline SLD (`TUM_SLD`, a covariate of the LExp model) is not
+drawn separately, because in the data it is each patient's own first
+measurement of the tumor whose true size is Base. It is generated inside the
+simulation below: each patient's random effects are drawn first, the
+baseline observation is simulated from that patient's Base with residual
+error, and that value is the patient's `TUM_SLD` for the rest of the solve.
+
+```{r cohort}
+set.seed(20251224)
+rlnorm_range <- function(n, median, mean, min, max) {
+  sdlog <- sqrt(2 * log(mean / median))
+  out <- rlnorm(n, log(median), sdlog)
+  bad <- out < min | out > max
+  while (any(bad)) {
+    out[bad] <- rlnorm(sum(bad), log(median), sdlog)
+    bad <- out < min | out > max
+  }
+  out
+}
+n_sub <- 200
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  LDH = rlnorm_range(n_sub, 177, 213, 61, 3600),
+  NLR = rlnorm_range(n_sub, 3.72, 5.26, 0.569, 64.8),
+  AST = rlnorm_range(n_sub, 19, 21.2, 5, 95),
+  SMOKE = rbinom(n_sub, 1, 0.814)
+)
+summary(cohort[, -1])
+obs_times <- seq(0, 16, by = 0.25)
+```
+
+# Typical-value profiles
+
+The typical patient has every continuous covariate at its median; the curves
+are shown for a current smoker (81.4% of the dataset) and a never smoker.
+
+```{r typical}
+models <- c(BiExp = "Mishina_2025_erlotinib_biexp",
+            LExp = "Mishina_2025_erlotinib_lexp",
+            TGI = "Mishina_2025_erlotinib_tgi")
+typ_cov <- tibble::tibble(id = 1:2, LDH = 177, NLR = 3.72, AST = 19,
+                          TUM_SLD = 72, SMOKE = c(1, 0))
+typ_ev <- tidyr::crossing(typ_cov, time = obs_times) |>
+  mutate(evid = 0L, amt = 0) |>
+  arrange(id, time)
+typ <- bind_rows(lapply(names(models), function(nm) {
+  mod <- rxode2::zeroRe(rxode2::rxode(readModelDb(models[[nm]])))
+  s <- rxode2::rxSolve(mod, typ_ev, returnType = "data.frame",
+                       keep = c("SMOKE"))
+  s$model <- nm
+  s
+}))
+ggplot(typ, aes(time, tumor_size, colour = model)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~ ifelse(SMOKE == 1, "Current smoker", "Never smoker")) +
+  labs(x = "Time (months)", y = "Typical SLD (cm)", colour = NULL) +
+  theme_bw()
+```
+
+The packaged equations are checked against the authors' Monolix model code
+(S5), evaluated at the typical parameters. Both sides use the same
+parameters, so the difference is numerical only.
+
+```{r closed-form}
+th <- function(nm) {
+  rxode2::rxode(readModelDb(models[[nm]]))$theta
+}
+t <- obs_times
+ln_dv <- list(
+  BiExp = with(as.list(th("BiExp")), {
+    Base <- exp(lrbase); k_d <- exp(lkse); k_g <- exp(lkge)
+    log(Base * (exp(k_g * t) + exp(-k_d * t) - 1) + 1)
+  }),
+  LExp = with(as.list(th("LExp")), {
+    Base <- exp(lrbase); k_d <- exp(lkse); k_g <- exp(lp)
+    log(Base * exp(-k_d * t) + k_g * t + 1)
+  }),
+  TGI = with(as.list(th("TGI")), {
+    Base <- exp(lrbase); k_d <- exp(lkkill); k_g <- exp(lp); la <- exp(lres)
+    log(Base * exp(k_g * t - (k_d / la) * (1 - exp(-la * t))) + 1)
+  })
+)
+# Never-smoker row of the typical solve: SMOKE = 0, all medians -> every
+# covariate term is exactly zero, so the Monolix population equation applies.
+chk <- bind_rows(lapply(names(ln_dv), function(nm) {
+  pkg <- typ |> filter(model == nm, SMOKE == 0) |> arrange(time)
+  tibble::tibble(model = nm,
+                 max_abs_diff = max(abs(log(pkg$tumor_size + 1) - ln_dv[[nm]])))
+}))
+knitr::kable(chk, digits = 12)
+stopifnot(all(chk$max_abs_diff < 1e-8))
+```
+
+Typical nadirs (never smoker, median covariates). For TGI the nadir is at
+`t = log(kd / kg) / lambda`.
+
+```{r nadir}
+nadir <- typ |>
+  filter(SMOKE == 0) |>
+  group_by(model) |>
+  summarise(`Base (cm)` = tumor_size[time == 0],
+            `Nadir (cm)` = min(tumor_size),
+            `Time of nadir (months)` = time[which.min(tumor_size)],
+            `SLD at 16 months (cm)` = tumor_size[time == 16])
+knitr::kable(nadir, digits = 2)
+th_tgi <- th("TGI")
+t_nadir_tgi <- log(exp(th_tgi[["lkkill"]]) / exp(th_tgi[["lp"]])) / exp(th_tgi[["lres"]])
+t_nadir_tgi
+stopifnot(
+  # Typical never smoker shrinks by less than 10% in every model.
+  all(1 - nadir$`Nadir (cm)` / nadir$`Base (cm)` < 0.10),
+  # TGI nadir on the 0.25-month grid matches the closed form.
+  abs(nadir$`Time of nadir (months)`[nadir$model == "TGI"] - t_nadir_tgi) <= 0.125
+)
+```
+
+# Stochastic simulation
+
+Each model is simulated in the virtual cohort with between-subject and
+residual variability. The random effects are drawn from each model's omega
+matrix and passed to `rxSolve()` per subject, so that the baseline
+observation that becomes `TUM_SLD` and the later profile share them. A
+patient whose simulated baseline falls below the smallest observed baseline
+SLD (1.0 cm, Table S1) has the random effects redrawn. The bands are the
+10th, 50th and 90th percentiles of the simulated SLD at each time.
+
+```{r simulate}
+draw_eta <- function(n, om) {
+  eta <- rxode2::rxRmvn(n, rep(0, ncol(om)), om)
+  colnames(eta) <- colnames(om)
+  eta
+}
+simulate_model <- function(model_name, cohort) {
+  mod <- rxode2::rxode(readModelDb(model_name))
+  om <- mod$omega
+  mod_fixed_eta <- rxode2::zeroRe(mod, which = "omega")
+  prm <- data.frame(id = cohort$id, draw_eta(nrow(cohort), om))
+  ev0 <- cohort |> mutate(time = 0, evid = 0L, amt = 0, TUM_SLD = 72)
+  repeat {
+    s0 <- rxode2::rxSolve(mod_fixed_eta, ev0, params = prm,
+                          returnType = "data.frame") |>
+      arrange(id)
+    bad <- s0$sim < 1.0
+    if (!any(bad)) break
+    prm[bad, colnames(om)] <- draw_eta(sum(bad), om)
+  }
+  # Observed baseline SLD in cm -> TUM_SLD in mm.
+  cohort_bl <- cohort |> mutate(TUM_SLD = 10 * s0$sim)
+  ev <- tidyr::crossing(cohort_bl, time = obs_times) |>
+    mutate(evid = 0L, amt = 0) |>
+    arrange(id, time)
+  rxode2::rxSolve(mod_fixed_eta, ev, params = prm, returnType = "data.frame",
+                  keep = "TUM_SLD")
+}
+set.seed(20251224)
+rxode2::rxSetSeed(20251224)
+sim <- bind_rows(lapply(names(models), function(nm) {
+  s <- simulate_model(models[[nm]], cohort)
+  s$model <- nm
+  s
+}))
+pct <- sim |>
+  group_by(model, time) |>
+  summarise(p10 = quantile(sim, 0.1), p50 = quantile(sim, 0.5),
+            p90 = quantile(sim, 0.9), .groups = "drop")
+obs_bl <- tibble::tibble(time = 0, value = c(2.8, 7.2, 16.55),
+                         percentile = c("10th", "50th", "90th"))
+ggplot(pct, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "plum", alpha = 0.4) +
+  geom_line(aes(y = p50), colour = "darkmagenta", linewidth = 0.9) +
+  geom_point(data = obs_bl, aes(y = value), colour = "darkgreen", shape = 15,
+             size = 2.5) +
+  facet_wrap(~ model) +
+  coord_cartesian(ylim = c(0, 25)) +
+  labs(x = "Time (months)", y = "SLD (cm)",
+       caption = "Green squares: observed baseline percentiles, Supplement S4 VPC.") +
+  theme_bw()
+```
+
+The paper's visual predictive checks (Figure 4A-C and the full-dataset VPCs in
+Supplement S4) are computed on the observed patients and their own assessment
+schedules. Patients left the trial when their disease progressed, so by month
+4 the remaining patients are mostly responders, and the percentiles in those
+figures fall far more than in an uncensored cohort that keeps every patient to
+month 16. The typical-value curves above shrink by under 10%; most of the
+response sits in the wide kd distribution (omega about 2 on the log scale),
+not in the typical patient. Only the baseline
+percentiles are comparable without the trial's dropout pattern: the S4 VPCs
+show observed 10th, 50th and 90th percentiles of about 2.8, 7.2 and 16.5 cm at
+month 0 (Table S1: median 7.20 cm). The simulated baseline distribution is
+compared with those values.
+
+```{r baseline-check}
+bl <- sim |>
+  filter(time == 0) |>
+  group_by(model) |>
+  summarise(p10 = quantile(sim, 0.1), p50 = median(sim),
+            p90 = quantile(sim, 0.9), .groups = "drop")
+knitr::kable(bl, digits = 2)
+p90_tol <- c(BiExp = 0.35, LExp = 0.6, TGI = 0.35)[bl$model]
+stopifnot(
+  # Centre: a wrong Base, unit or LDH reference moves the median by far more.
+  all(abs(bl$p50 / 7.2 - 1) < 0.15),
+  # Envelope: the spread is set by omega_Base and the covariate distributions.
+  all(abs(bl$p10 / 2.8 - 1) < 0.35),
+  all(abs(bl$p90 / 16.55 - 1) < p90_tol)
+)
+med_rise <- pct |>
+  group_by(model) |>
+  summarise(ratio_16_0 = p50[time == 16] / p50[time == 0])
+knitr::kable(med_rise, digits = 2)
+stopifnot(all(med_rise$ratio_16_0 > 1.2))
+```
+
+The simulated upper tail is wider than observed, most of all for LExp, which
+gets a looser bound. The virtual LDH spread comes from the Table S1 mean and
+median, and the mean is pulled up by a 3600 U/L outlier (SD 205 U/L), so the
+virtual cohort overstates the LDH spread. LExp has the largest LDH exponent
+on Base (0.641, against 0.456 and 0.454) plus an AST effect, so it inherits
+the most of that extra spread.
+
+The median simulated SLD rises over the 16 months while the never-smoker
+typical curves above stay nearly flat. Four in five patients are smokers,
+whose kd is about a fifth of a never smoker's (table below), so for most of
+the cohort growth outweighs shrinkage from the start.
+
+# Covariate effects
+
+The direction of each covariate effect agrees with the paper's discussion:
+higher LDH raises Base, while higher NLR and being a smoker lower the
+shrinkage rate kd. The typical never smoker and current smoker differ in kd by
+`exp(beta)`:
+
+```{r smoker}
+smoker <- tibble::tibble(
+  Model = names(models),
+  `kd ratio smoker / never` = c(exp(th("BiExp")[["e_smoke_kse"]]),
+                                exp(th("LExp")[["e_smoke_kse"]]),
+                                exp(th("TGI")[["e_smoke_kkill"]]))
+)
+knitr::kable(smoker, digits = 3)
+stopifnot(all(smoker$`kd ratio smoker / never` > 0.15 &
+                smoker$`kd ratio smoker / never` < 0.25))
+```
+
+# Assumptions and deviations
+
+* **Time unit.** The parameter tables do not print units for kd, kg and
+  lambda. Time is taken as months because every time axis in the paper and
+  supplement (Figures 4-6, the S4 VPCs) is in months and the analysis is framed
+  as 3- and 16-month windows. Base is in cm (Table S1 and the VPC axes give SLD
+  in cm), so the LExp growth rate kg is in cm/month.
+* **Residual error.** The S5 model code fits `LN_DV = log(SLD + 1)` with the
+  additive error `a`; this is encoded as a Yeo-Johnson transform with lambda
+  fixed at 0, which is identical for SLD >= 0. Simulated values (`sim`) are
+  back-transformed to SLD in cm.
+* **LExp equation.** Table 1 prints the LExp model as `Base * e^(-kd t) + kg t`
+  without parentheses; the S5 code `log(Base*exp(-k_d*t) + k_g*t + 1)` shows
+  that the growth term is not multiplied by Base, and that form is used.
+* **Covariate parameterisation.** Supplement S1 states that continuous
+  covariates were log-transformed and normalised to the median; the medians
+  are taken from the overall column of Table S1 (the 381-subject modelling
+  dataset). The baseline-SLD covariate is supplied in mm as `TUM_SLD` with
+  reference 72 mm (7.20 cm).
+* **Smoking.** The covariate is coded on Monolix category `SMKSTAT_2`. Table
+  S1 lists 71 never, no former and 310 current smokers, and the paper states
+  that being a smoker lowered kd, so category 2 is mapped to `SMOKE = 1`
+  (current smoker) with never smokers as the reference.
+* **Final covariate set.** Supplement S3 mentions further relationships that
+  appeared in fewer than half of the dataset splits but were selected on the
+  full dataset (WBC and ALT on Base for BiExp, ALT on Base and creatinine and
+  baseline SLD on kd for TGI). They are not in the final-model parameter tables
+  of Supplement S4 or in the covariate list of the Results, so they are not
+  included. Supplement S3 also says SLDb entered the LExp model on Base; the
+  S4 table and the Results place it on kd and kg (the Base-SLDb pair was
+  excluded from the search, Figure 3), and the table is followed.
+* **Excluded structures.** The QExp and BiExpS models were not taken to final
+  models (non-reproducible or non-identifiable base models); their base-model
+  estimates appear only as scatterplots (Figure S1) and are not packaged.
+* **Virtual cohort.** LDH, NLR and AST are drawn independently from
+  log-normal approximations of the Table S1 summaries, so any correlation
+  between them in the real data is lost. The observed baseline SLD
+  (`TUM_SLD`) is simulated from each patient's own Base plus residual error
+  rather than drawn from Table S1, so that it stays tied to Base as it is in
+  the data. The covariates are baseline values and stay constant within a
+  patient.
+* **No erratum** was found on EuropePMC or the journal page (checked
+  2026-12-24).

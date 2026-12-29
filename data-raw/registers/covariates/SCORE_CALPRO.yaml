@@ -1,0 +1,20 @@
+names:
+- SCORE_CALPRO
+type: continuous
+scope: general
+units: mg/kg stool
+description: 'Fecal calprotectin, a gut-inflammation biomarker (baseline or time-fixed
+  per subject unless a paper explicitly uses a time-varying value). Units: equivalent
+  to ug/g. Document per-model via `covariateData[[SCORE_CALPRO]]$units`.'
+source_aliases:
+- alias: CALPRO
+  note: '`CALPRO` -- prior canonical name (pre-2026-06-19 SCORE_ family standardization).'
+  from: bullet
+example_models: Rosario_2015_vedolizumab.R
+notes: 'Reference: used with power scaling `(SCORE_CALPRO / ref)^exponent`. Reference
+  700 mg/kg used in Rosario 2015 (overall population median). Common IBD severity
+  biomarker (inflammation of the gut epithelium). Assays typically report in ug/g
+  stool; 1 ug/g = 1 mg/kg. Document per-model whether baseline-only or time-varying
+  in `covariateData[[SCORE_CALPRO]]$notes`.'
+gloss: canonical for fecal calprotectin
+section: Inflammatory-bowel-disease disease-activity covariates

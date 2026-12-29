@@ -1,0 +1,592 @@
+---
+title: "S-warfarin PK/PD and INR during initiation (Gong 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{S-warfarin PK/PD and INR during initiation (Gong 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gong_2011_warfarin_s"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gong_2011_warfarin_s"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0027808>
+
+Gong 2011 (PLoS One 6(11):e27808) studied the determinants of warfarin response
+during the first nine days of therapy in 167 patients (95% Caucasian) initiated
+with the pharmacogenetics-guided WRAPID dosing protocol. S-warfarin plasma
+concentrations and the international normalized ratio (INR) were fit by
+**two-stage individual least-squares estimation**: an individual S-warfarin
+clearance and an individual maximal inhibitory factor `Imax` were estimated for
+each patient, and each was then regressed on clinical and genetic covariates.
+
+The structural model is:
+
+* **PK** -- a one-compartment model with first-order absorption for S-warfarin,
+  with the absorption rate constant (`ka` = 28.56 /day), the per-kilogram volume
+  of distribution (`V` = 0.14 L/kg) and bioavailability (`F` = 1) all fixed from
+  the literature. Only clearance varies, through the Table 1 regression.
+* **PD** -- an indirect-response model (Gong 2011 Eq 1) in which S-warfarin
+  inhibits the first-order loss of INR:
+  $$\frac{d\,\mathrm{INR}}{dt} = R - \mathrm{INR}\cdot k_{out}\cdot\left(1 - \frac{\mathrm{Imax}\cdot C_p}{\mathrm{IC50} + C_p}\right)$$
+  with the zero-order input `R`, the loss constant `kout` (both fixed at 1 /day)
+  and `IC50` (fixed at 1500 ng/mL = 1.5 mg/L) constant, so the drug-free
+  baseline INR is `R / kout` = 1. Only `Imax` varies, through the Table 2
+  regression.
+
+Because the integrated model was fit in two stages, Gong 2011 reports **no
+inter-individual or residual variability** for it: the covariates fully
+determine `CL(S)` and `Imax`, so the packaged model is deterministic. The two
+regressions each explain only part of the parameter variability (36.5% for
+clearance, 41.0% for `Imax`), which the authors emphasise makes the model
+suitable for population-level comparison of initiation protocols rather than
+precise individual prediction.
+
+The same population information is available programmatically via the model's
+`population` metadata
+(`rxode2::rxode(readModelDb("Gong_2011_warfarin_s"))$population`).
+
+# Population
+
+Gong 2011 enrolled 167 patients at two Canadian centres (London Health Sciences
+Centre and The Ottawa Hospital) starting new warfarin therapy with a target INR
+of 2.0-3.0. The cohort was 95% Caucasian with a mean age of 60 years (range
+19-88) and a mean weight of 84 kg (range 43-155). Indications were atrial
+fibrillation (n = 61), venous thromboembolism (n = 98) and other conditions
+(n = 8). Mean eGFR (CKD-EPI) was 91 mL/min/1.73 m^2 (SD 23, range 22-140) and
+mean baseline PIVKA-II was 7.1 ng/mL (SD 4.8, range 1.8-30.6), indicating most
+patients were vitamin-K replete.
+
+The pharmacogenetic allele frequencies were VKORC1 -1639A 38.0%, CYP4F2 variant
+31.7%, CYP2C9\*2 11.1% and CYP2C9\*3 4.8% (with no CYP2C9\*3 homozygote).
+Estimated S-warfarin clearance ranged more than 20-fold (mean 7.5 L/day, SD 3.4,
+range 0.8-20.8) and estimated `Imax` likewise (mean 2.7, SD 1.0, range 0.3-6.9).
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Gong_2011_warfarin_s.R`; they are collected
+here for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)`, `d/dt(central)` (1-cmt, first-order absorption) | n/a | Methods, PK-PD modeling |
+| `d/dt(inr)` (indirect response, inhibition of loss) | n/a | Eq 1 (equation image `pone.0027808.e001`) |
+| `lfdepot` (F) | `fixed(log(1))` | Methods: "Bioavailability was assumed to be complete" |
+| `lka` | `fixed(log(28.56))` /day | Methods: "ka were fixed (28.56 day-1)" |
+| `lvc` (V per kg) | `fixed(log(0.14))` L/kg | Methods: "a set volume of distribution (V; 0.14 L/kg)" |
+| `cl_sqrt_int` | `fixed(3.105)` | Table 1 intercept (95% CI 2.966, 3.248) |
+| `e_cyp2c9s3_clsqrt` | `fixed(-0.812)` | Table 1 (95% CI -1.093, -0.510) |
+| `e_crcl_clsqrt` | `fixed(-0.278)` | Table 1 (95% CI -0.417, -0.145) |
+| `e_sexf_clsqrt` | `fixed(-0.357)` | Table 1 (95% CI -0.511, -0.186) |
+| `e_cyp2c9s2_clsqrt` | `fixed(-0.274)` | Table 1 (95% CI -0.427, -0.113) |
+| CL(S) equation | `(3.105 - 0.812*CYP2C9*3 - 0.278*eGFRcat - 0.357*female - 0.274*CYP2C9*2)^2` | Table 1 (square-root scale) |
+| eGFR category coding | `>=90->0, 60-89->1, 30-59->2, 15-29->3, <15->4` | Table 1 footnote a |
+| `lkin` (R), `lkout` | `fixed(log(1))` each | Methods: "Rmax and kout values ... were both fixed at 1" |
+| `lic50` | `fixed(log(1.5))` mg/L | Methods: "IC50 ... fixed at 1500 ng/mL" |
+| `imax_sqrt_int` | `fixed(1.383)` | Table 2 intercept (95% CI 1.156, 1.570) |
+| `e_vkorc1a_imaxsqrt` | `fixed(0.211)` | Table 2 (95% CI 0.148, 0.267) |
+| `e_disvte_imaxsqrt` | `fixed(-0.281)` | Table 2 (95% CI -0.380, -0.190) |
+| `e_pivka_imaxsqrt` | `fixed(0.017)` | Table 2 (95% CI 0.005, 0.033) |
+| `e_cyp4f2_imaxsqrt` | `fixed(-0.072)` | Table 2 (95% CI -0.133, -0.009) |
+| `e_wt_imaxsqrt` | `fixed(0.002)` | Table 2 (95% CI 0.000, 0.004) |
+| Imax equation | `(1.383 + 0.211*(2-VKORC1G) - 0.281*VTE + 0.017*PIVKA + ... )^2` | Table 2 (square-root scale) |
+| `propSd`, `propSd_INR` | `fixed(0)` | Not reported (deterministic two-stage fit) |
+
+# Simulation set-up
+
+The model has no random effects, so a plain `rxSolve()` returns the typical
+(deterministic) prediction for a given covariate set. Both observables (`Cc`,
+`INR`) are returned on every solved row.
+
+```{r helpers}
+mod <- readModelDb("Gong_2011_warfarin_s")
+
+# Fixed structural constants, used throughout as gate targets (Gong 2011 Methods).
+KA_FIX   <- 28.56   # /day
+V_PER_KG <- 0.14    # L/kg
+IC50_REF <- 1.5     # mg/L  (= 1500 ng/mL)
+KIN      <- 1       # /day  (R)
+KOUT     <- 1       # /day
+INR0     <- KIN / KOUT
+
+# Table 1 / Table 2 regressions as closed forms, for cross-checking the model.
+egfrCategory <- function(crcl) (crcl < 90) + (crcl < 60) + (crcl < 30) + (crcl < 15)
+
+claim_cl <- function(cyp2c9s3 = 0, cyp2c9s2 = 0, egfrCat = 0, sexf = 0) {
+  (3.105 - 0.812 * cyp2c9s3 - 0.278 * egfrCat - 0.357 * sexf - 0.274 * cyp2c9s2)^2
+}
+claim_imax <- function(vkorc1aCount = 2, disvte = 0, pivka = 7.1,
+                       cyp4f2t = 0, wt = 84) {
+  (1.383 + 0.211 * vkorc1aCount - 0.281 * disvte + 0.017 * pivka -
+     0.072 * cyp4f2t + 0.002 * wt)^2
+}
+claim_inr_ss <- function(imax, cp) INR0 / (1 - imax * cp / (IC50_REF + cp))
+
+# Build an event table. `covariates` is one row per subject and must carry `id`
+# plus every covariate column the model needs. Doses are S-warfarin doses (half
+# the racemic dose; see "Assumptions and deviations").
+COV_COLS <- c("WT", "SEXF", "CRCL", "CYP2C9_S2_COUNT", "CYP2C9_S3_COUNT",
+              "VKORC1_1639G_COUNT", "SNP_CYP4F2_RS2108622_T_COUNT",
+              "PIVKA2_BASE", "DIS_VTE")
+
+makeEvents <- function(covariates, sDose, ii = 1, untilDay, obsTimes) {
+  dose <- covariates |>
+    dplyr::select(id) |>
+    tidyr::expand_grid(time = seq(0, untilDay - ii, by = ii)) |>
+    dplyr::transmute(id, time, amt = sDose, evid = 1L, cmt = "depot",
+                     dvid = NA_integer_)
+  obs <- covariates |>
+    dplyr::select(id) |>
+    tidyr::expand_grid(time = obsTimes) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::left_join(covariates, by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solveTypical <- function(events, keep = character()) {
+  rxode2::rxSolve(mod, events, keep = keep, returnType = "data.frame")
+}
+
+# A reference covariate row: 84 kg male, normal renal function, CYP2C9*1/*1,
+# VKORC1 -1639 G/G, CYP4F2*1/*1, mean PIVKA-II, atrial fibrillation.
+refCov <- data.frame(
+  id = 1L, WT = 84, SEXF = 0, CRCL = 91,
+  CYP2C9_S2_COUNT = 0, CYP2C9_S3_COUNT = 0,
+  VKORC1_1639G_COUNT = 2, SNP_CYP4F2_RS2108622_T_COUNT = 0,
+  PIVKA2_BASE = 7.1, DIS_VTE = 0
+)
+```
+
+# Structural gates
+
+These checks have closed-form answers from the paper's own equations, so they
+run as `stopifnot()` and the vignette cannot render if the packaged model drifts.
+
+## Gate 1 - drug-free baseline hold
+
+With no warfarin present the loss term is unopposed and INR must sit exactly at
+`R / kout` = `r INR0`.
+
+```{r gate-baseline}
+drugFree <- makeEvents(refCov, sDose = 0, untilDay = 1,
+                       obsTimes = seq(0, 30, by = 0.5)) |>
+  dplyr::filter(evid == 0L) |>
+  solveTypical()
+
+stopifnot(max(abs(drugFree$INR - INR0)) < 1e-10)
+
+data.frame(
+  Check = "INR held at baseline R/kout",
+  Target = INR0,
+  `Max absolute deviation over 30 days` = max(abs(drugFree$INR - INR0)),
+  check.names = FALSE
+) |>
+  knitr::kable(caption = "Gate 1. With no warfarin, INR is pinned at its drug-free baseline (R / kout = 1) to machine precision.")
+```
+
+## Gate 2 - CL(S) regression reproduces Gong 2011 Table 1 exactly
+
+The model's derived `cl` must equal the squared Table 1 square-root regression
+for every covariate pattern.
+
+```{r gate-cl}
+clGrid <- expand.grid(
+  CYP2C9_S3_COUNT = 0:2, CYP2C9_S2_COUNT = 0:2,
+  SEXF = 0:1, egfrCat = 0:2
+) |>
+  dplyr::filter(CYP2C9_S3_COUNT + CYP2C9_S2_COUNT <= 2) |>  # at most 2 CYP2C9 variant alleles
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    # Pick a CRCL that lands in the intended eGFR category.
+    CRCL = c(100, 75, 45)[egfrCat + 1],
+    WT = 84, VKORC1_1639G_COUNT = 2, SNP_CYP4F2_RS2108622_T_COUNT = 0,
+    PIVKA2_BASE = 7.1, DIS_VTE = 0
+  )
+
+clCheck <- makeEvents(clGrid, sDose = 0, untilDay = 1, obsTimes = 0) |>
+  dplyr::filter(evid == 0L) |>
+  solveTypical() |>
+  dplyr::left_join(clGrid, by = "id", suffix = c("", ".cov"))
+
+expectedCl <- claim_cl(clGrid$CYP2C9_S3_COUNT, clGrid$CYP2C9_S2_COUNT,
+                       clGrid$egfrCat, clGrid$SEXF)
+stopifnot(
+  all(egfrCategory(clGrid$CRCL) == clGrid$egfrCat),   # CRCL binning is correct
+  max(abs(clCheck$cl - expectedCl)) < 1e-10
+)
+
+# Typical CL by CYP2C9 genotype for a reference male, normal renal function
+# (reproduces the ordering of Gong 2011 Figure 2B).
+data.frame(
+  `CYP2C9 genotype` = c("*1/*1", "*1/*2", "*1/*3", "*2/*2", "*2/*3"),
+  `CYP2C9*2 alleles` = c(0, 1, 0, 2, 1),
+  `CYP2C9*3 alleles` = c(0, 0, 1, 0, 1),
+  `Typical CL(S) (L/day)` = c(
+    claim_cl(0, 0, 0, 0), claim_cl(0, 1, 0, 0), claim_cl(1, 0, 0, 0),
+    claim_cl(0, 2, 0, 0), claim_cl(1, 1, 0, 0)
+  ),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2, caption = "Gate 2. CL(S) from the Table 1 square-root regression (reference male, eGFR >= 90). The genotype ordering *1/*1 > *1/*2 > *2/*2 > *1/*3 > *2/*3 matches Gong 2011 Figure 2B; absolute values are typical-value predictions for the reference covariate set, higher than the confounded cohort means in the figure.")
+```
+
+## Gate 3 - Imax regression reproduces Gong 2011 Table 2 exactly
+
+```{r gate-imax}
+imaxGrid <- expand.grid(
+  VKORC1_1639G_COUNT = 0:2, DIS_VTE = 0:1,
+  SNP_CYP4F2_RS2108622_T_COUNT = 0:2
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(), WT = 84, PIVKA2_BASE = 7.1,
+    SEXF = 0, CRCL = 91, CYP2C9_S2_COUNT = 0, CYP2C9_S3_COUNT = 0
+  )
+
+imaxCheck <- makeEvents(imaxGrid, sDose = 0, untilDay = 1, obsTimes = 0) |>
+  dplyr::filter(evid == 0L) |>
+  solveTypical() |>
+  dplyr::left_join(imaxGrid, by = "id", suffix = c("", ".cov"))
+
+expectedImax <- claim_imax(
+  vkorc1aCount = 2 - imaxGrid$VKORC1_1639G_COUNT, disvte = imaxGrid$DIS_VTE,
+  pivka = imaxGrid$PIVKA2_BASE, cyp4f2t = imaxGrid$SNP_CYP4F2_RS2108622_T_COUNT,
+  wt = imaxGrid$WT
+)
+stopifnot(max(abs(imaxCheck$imax - expectedImax)) < 1e-10)
+
+# Reproduces the additive VKORC1-by-indication effect of Gong 2011 Figure 3E.
+tidyr::expand_grid(
+  vkorc1 = c("A/A", "G/A", "G/G"), indication = c("AF", "VTE")
+) |>
+  dplyr::mutate(
+    vkorc1aCount = c(`A/A` = 2, `G/A` = 1, `G/G` = 0)[vkorc1],
+    disvte = as.integer(indication == "VTE"),
+    `Typical Imax` = claim_imax(vkorc1aCount, disvte, pivka = 7.1, cyp4f2t = 0, wt = 84)
+  ) |>
+  dplyr::select(`VKORC1 -1639G>A` = vkorc1, Indication = indication, `Typical Imax`) |>
+  knitr::kable(digits = 2, caption = "Gate 3. Typical Imax by VKORC1 genotype and indication (CYP4F2*1/*1, PIVKA-II 7.1 ng/mL, 84 kg), reproducing the additive effect in Gong 2011 Figure 3E: Imax falls from A/A to G/G and is lower in VTE than AF at every genotype.")
+```
+
+## Gate 4 - closed-form steady-state INR identity
+
+Under a constant-rate infusion the whole model collapses to closed form:
+
+* PK: $C_p = R_{inf} / \mathrm{CL}$
+* PD, setting $d\,\mathrm{INR}/dt = 0$: $\mathrm{INR}_{ss} = (R/k_{out}) / \left(1 - \mathrm{Imax}\cdot C_p/(\mathrm{IC50}+C_p)\right)$
+
+```{r gate-identity}
+clOne   <- claim_cl(0, 0, egfrCategory(refCov$CRCL), 0)          # reference CL(S)
+imaxOne <- claim_imax(2 - refCov$VKORC1_1639G_COUNT, refCov$DIS_VTE,
+                      refCov$PIVKA2_BASE, refCov$SNP_CYP4F2_RS2108622_T_COUNT, refCov$WT)
+targetCp <- 0.30                                                 # mg/L
+infRate  <- targetCp * clOne                                     # mg/day
+infDur   <- 120                                                  # days >> drug & INR modes
+
+infEvents <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = infRate * infDur, rate = infRate,
+             evid = 1L, cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1L, time = seq(0, 110, by = 1), amt = NA_real_,
+             rate = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid)) |>
+  dplyr::left_join(refCov, by = "id")
+
+infSs <- solveTypical(infEvents) |> dplyr::slice_tail(n = 1)
+
+expCp  <- infRate / clOne
+expInr <- claim_inr_ss(imaxOne, expCp)
+stopifnot(
+  abs(infSs$Cc  / expCp  - 1) < 1e-6,
+  abs(infSs$INR / expInr - 1) < 1e-6
+)
+
+data.frame(
+  Layer = c("PK - Cp(S) (mg/L)", "PD - INR"),
+  `Closed form` = c(expCp, expInr),
+  Simulated = c(infSs$Cc, infSs$INR),
+  `Relative error` = sprintf("%.1e", c(abs(infSs$Cc / expCp - 1),
+                                       abs(infSs$INR / expInr - 1))),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 5, caption = "Gate 4. Under a constant infusion both layers of Gong 2011 Eq 1 match their closed-form steady states to solver precision.")
+```
+
+# Replicating Gong 2011 Figure 1B
+
+Figure 1B plots steady-state INR against S-warfarin concentration for the
+three VKORC1 -1639G>A genotypes (i.e. three `Imax` values), showing that a lower
+plasma concentration suffices for the therapeutic INR of 2.5 as sensitivity
+rises. Here each curve is the closed-form steady-state identity of Gate 4.
+
+```{r figure-1b}
+cpGrid <- seq(0, 1.2, by = 0.01)
+fig1b <- tidyr::expand_grid(
+  genotype = c("A/A (Imax high)", "G/A", "G/G (Imax low)"), cp = cpGrid
+) |>
+  dplyr::mutate(
+    vkorc1aCount = c("A/A (Imax high)" = 2, "G/A" = 1, "G/G (Imax low)" = 0)[genotype],
+    imax = claim_imax(vkorc1aCount, disvte = 0, pivka = 7.1, cyp4f2t = 0, wt = 84),
+    INR = claim_inr_ss(imax, cp)
+  ) |>
+  dplyr::filter(INR > 0, INR < 8)   # keep the physiological branch
+
+ggplot(fig1b, aes(cp, INR, colour = genotype)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 2.5, linetype = "dashed", colour = "grey40") +
+  coord_cartesian(ylim = c(1, 6)) +
+  labs(x = "S-warfarin concentration Cp (mg/L)", y = "Steady-state INR",
+       colour = "VKORC1 -1639G>A",
+       title = "Figure 1B - steady-state INR versus S-warfarin concentration",
+       subtitle = "AF patient, 84 kg, CYP4F2*1/*1, PIVKA-II 7.1 ng/mL",
+       caption = "Dashed line = therapeutic INR 2.5. More sensitive (A/A) patients reach it at lower Cp.")
+```
+
+# Replicating Gong 2011 Figure 3F
+
+Figure 3F shows a more rapid INR rise in AF than in VTE patients given a common
+dosing protocol, because VTE patients have a lower `Imax`. Here two typical
+patients (identical except for indication) receive a fixed S-warfarin dose.
+
+```{r figure-3f}
+afVte <- dplyr::bind_rows(
+  dplyr::mutate(refCov, id = 1L, DIS_VTE = 0L),   # AF
+  dplyr::mutate(refCov, id = 2L, DIS_VTE = 1L)    # VTE
+)
+
+S_DOSE <- 2.5   # mg/day S-warfarin (racemic 5 mg/day)
+fig3f <- makeEvents(afVte, sDose = S_DOSE, ii = 1, untilDay = 10,
+                    obsTimes = seq(0, 10, by = 0.25)) |>
+  solveTypical(keep = "DIS_VTE") |>
+  dplyr::mutate(Indication = ifelse(DIS_VTE == 1, "VTE", "AF"))
+
+ggplot(fig3f, aes(time, INR, colour = Indication)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = c(2, 3), linetype = "dotted", colour = "grey50") +
+  labs(x = "Time (days)", y = "INR",
+       title = "Figure 3F - INR time course, AF versus VTE",
+       subtitle = "Identical typical patients (84 kg, VKORC1 G/G, CYP4F2*1/*1), S-warfarin 2.5 mg/day",
+       caption = "Dotted lines = therapeutic range 2-3. AF (higher Imax) rises faster than VTE.")
+
+stopifnot(
+  # AF reaches a higher INR than VTE at every time after dosing starts.
+  with(fig3f, all(INR[Indication == "AF" & time > 0] >=
+                    INR[match(time[Indication == "AF" & time > 0],
+                              time[Indication == "VTE"])] - 1e-9))
+)
+```
+
+# PKNCA validation of the S-warfarin arm
+
+The PK layer is a one-compartment model with first-order absorption and no
+inter-individual variability, so its NCA parameters have exact closed forms.
+Comparing PKNCA output against those closed forms validates both the packaged
+model and the NCA set-up. With `F` = 1, clearance recovered as `Dose / AUCinf`
+must equal the Table 1 regression `CL(S)` exactly.
+
+```{r pknca-cohort}
+ncaScen <- dplyr::bind_rows(
+  data.frame(treatment = "CYP2C9*1/*1", CYP2C9_S3_COUNT = 0, CYP2C9_S2_COUNT = 0),
+  data.frame(treatment = "CYP2C9*1/*2", CYP2C9_S3_COUNT = 0, CYP2C9_S2_COUNT = 1),
+  data.frame(treatment = "CYP2C9*1/*3", CYP2C9_S3_COUNT = 1, CYP2C9_S2_COUNT = 0),
+  data.frame(treatment = "Female, eGFR 45", CYP2C9_S3_COUNT = 0, CYP2C9_S2_COUNT = 0)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(), WT = 84,
+    SEXF = c(0, 0, 0, 1), CRCL = c(91, 91, 91, 45),
+    VKORC1_1639G_COUNT = 2, SNP_CYP4F2_RS2108622_T_COUNT = 0,
+    PIVKA2_BASE = 7.1, DIS_VTE = 0
+  )
+
+ncaObs <- sort(unique(c(seq(0, 1, by = 0.02), seq(1, 20, by = 0.25))))
+ncaEvents <- makeEvents(ncaScen, sDose = 2.5, ii = 9999, untilDay = 9999,
+                        obsTimes = ncaObs)
+ncaSim <- solveTypical(ncaEvents, keep = "treatment")
+```
+
+```{r pknca}
+simNca <- ncaSim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time == 0 | time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time-zero record per subject (extravascular pre-dose Cc = 0).
+simNca <- dplyr::bind_rows(
+  simNca,
+  simNca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+concObj <- PKNCA::PKNCAconc(simNca, Cc ~ time | treatment + id)
+
+doseDf <- ncaEvents |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+doseObj <- PKNCA::PKNCAdose(doseDf, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+```
+
+```{r pknca-compare}
+closedForm <- ncaScen |>
+  dplyr::mutate(
+    cl   = claim_cl(CYP2C9_S3_COUNT, CYP2C9_S2_COUNT, egfrCategory(CRCL), SEXF),
+    vc   = V_PER_KG * WT,
+    ke   = cl / vc,
+    tmax = log(KA_FIX / ke) / (KA_FIX - ke),
+    cmax = (2.5 * KA_FIX / (vc * (KA_FIX - ke))) *
+      (exp(-ke * tmax) - exp(-KA_FIX * tmax)),
+    aucinf.obs = 2.5 / cl,
+    half.life  = log(2) / ke
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = ncaRes,
+  reference = closedForm,
+  by        = "treatment",
+  units     = c(cmax = "mg/L", tmax = "day", aucinf.obs = "mg*day/L", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated NCA versus the exact closed-form solution of the Gong 2011 PK model. * marks a >20% difference. The reference column is an analytic identity, not a published table - Gong 2011 reports no NCA parameters.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Cmax, AUC and half-life agree with the analytic solution to the displayed
+precision, confirming that the ODE encoding is faithful, that the Table 1
+covariate model reaches the integrator (clearance, and hence AUC and half-life,
+differ correctly across scenarios), and that the PKNCA set-up measures what it
+claims to. Tmax is the only row with a visible difference, from the
+observation-grid quantisation of the reported sample time, not a model
+discrepancy.
+
+# Covariate-driven spread across a virtual cohort
+
+Because the model is deterministic, a virtual cohort shows the spread the
+covariates alone produce. A 200-patient cohort is drawn from the Gong 2011
+demographic and genotype distributions and the implied `CL(S)` and `Imax`
+distributions are compared with the ranges the paper reports.
+
+```{r cohort}
+set.seed(27808)
+N <- 200
+cohort <- data.frame(
+  id = seq_len(N),
+  WT = pmax(43, pmin(155, round(rnorm(N, 84, 18)))),
+  SEXF = rbinom(N, 1, 0.45),
+  CRCL = pmax(22, pmin(140, round(rnorm(N, 91, 23)))),
+  # Allele counts from Hardy-Weinberg at the reported frequencies.
+  CYP2C9_S2_COUNT = rbinom(N, 2, 0.111),
+  CYP2C9_S3_COUNT = rbinom(N, 2, 0.048),
+  VKORC1_1639G_COUNT = 2 - rbinom(N, 2, 0.380),   # -1639A frequency 0.380
+  SNP_CYP4F2_RS2108622_T_COUNT = rbinom(N, 2, 0.317),
+  PIVKA2_BASE = pmax(1.8, pmin(30.6, rnorm(N, 7.1, 4.8))),
+  DIS_VTE = rbinom(N, 1, 98 / 167)
+)
+# No CYP2C9*3 homozygote was present in the cohort (Gong 2011 Results).
+cohort$CYP2C9_S3_COUNT[cohort$CYP2C9_S3_COUNT == 2] <- 1
+
+cohortDeriv <- makeEvents(cohort, sDose = 0, untilDay = 1, obsTimes = 0) |>
+  dplyr::filter(evid == 0L) |>
+  solveTypical()
+
+spread <- data.frame(
+  Parameter = c("CL(S) (L/day)", "Imax"),
+  `Simulated mean` = c(mean(cohortDeriv$cl), mean(cohortDeriv$imax)),
+  `Simulated range` = c(
+    sprintf("%.1f - %.1f", min(cohortDeriv$cl), max(cohortDeriv$cl)),
+    sprintf("%.1f - %.1f", min(cohortDeriv$imax), max(cohortDeriv$imax))
+  ),
+  `Gong 2011 reported` = c("mean 7.5, range 0.8-20.8", "mean 2.7, range 0.3-6.9"),
+  check.names = FALSE
+)
+knitr::kable(spread, digits = 2, caption = "Covariate-driven spread of CL(S) and Imax across a 200-patient virtual cohort versus the ranges reported by Gong 2011. The covariate regressions explain only 36.5% (CL) and 41.0% (Imax) of the observed variability, so the deterministic spread is narrower than the full reported range.")
+
+stopifnot(
+  # The deterministic (covariate-only) spread must be plausible and, being only
+  # the explained part of the variance, no wider than the full reported range.
+  mean(cohortDeriv$cl) > 5, mean(cohortDeriv$cl) < 11,
+  mean(cohortDeriv$imax) > 2, mean(cohortDeriv$imax) < 4,
+  min(cohortDeriv$cl) > 0, min(cohortDeriv$imax) > 0
+)
+```
+
+# Assumptions and deviations
+
+- **Dosing is expressed as the S-warfarin dose, i.e. half the racemic dose.**
+  Gong 2011 modelled S-warfarin and reports S-warfarin clearance (mean 7.5
+  L/day); at the reported maintenance doses this reproduces the paper's
+  therapeutic S-warfarin concentrations (~0.3-0.5 mg/L, Figure 3A) only when the
+  dose input is the S-enantiomer. This matches the convention used in the other
+  S-warfarin models in this package (`Ohara_2014_warfarin_s`,
+  `Hamberg_2007_warfarin_s`). Users supplying racemic doses will over-predict
+  exposure two-fold.
+- **The model is deterministic.** Gong 2011 fitted individual `CL(S)` and `Imax`
+  by two-stage least squares and reported no inter-individual or residual error
+  model for the integrated PK-PD model, so both endpoints carry `fixed(0)`
+  proportional error and the covariates fully determine the prediction. The
+  covariate regressions explain only 36.5% (clearance) and 41.0% (`Imax`) of the
+  observed parameter variability, so individual predictions should not be
+  expected to match individual patients; the model is for population-level
+  comparison of initiation protocols (Gong 2011 Discussion).
+- **The CL(S) and Imax regressions are on the square-root scale.** Gong 2011
+  square-root-transformed both parameters before regression to normalise their
+  skewed distributions, so the packaged coefficients act on `sqrt(CL)` and
+  `sqrt(Imax)` and `model()` squares the result. The regressions are valid only
+  where the square-root prediction is non-negative; an extreme combination
+  (multiple CYP2C9 variant alleles plus severe renal impairment plus female sex)
+  can drive the CL prediction below zero, outside the fitted domain, where the
+  squared value is no longer interpretable. The virtual-cohort draw above avoids
+  that corner.
+- **eGFR enters as a chronic-kidney-disease category, not a continuous value.**
+  The CL(S) regression uses the NKF CKD stage coded 0-4 from CKD-EPI eGFR
+  (Table 1 footnote a); `model()` derives the category from `CRCL`. The footnote
+  writes the lowest two bins as "15-29, 3" and "<=15, 4", which overlap at
+  exactly 15; the model follows the standard KDIGO G4/G5 boundary (`< 15` -> 4),
+  so an eGFR of exactly 15 is category 3.
+- **VKORC1 is counted by its -1639A (variant) allele.** Table 2 reports
+  "VKORC1, per allele" = +0.211 counting the -1639A allele (Imax rises A/A >
+  G/A > G/G). The register canonical `VKORC1_1639G_COUNT` counts the G allele, so
+  `model()` uses `2 - VKORC1_1639G_COUNT`.
+- **CYP4F2 c.1297G>A / 1297C>T labelling.** Gong 2011 writes the CYP4F2 SNP as
+  c.1297G>A in Methods and 1297C>T / 1297G>A in the text; these are
+  strand-opposite labels for rs2108622, whose variant allele is the CYP4F2*3
+  (T / p.433M) allele counted by `SNP_CYP4F2_RS2108622_T_COUNT`.
+- **Two new canonical covariates were ratified for this model.**
+  `PIVKA2_BASE` (baseline PIVKA-II, a vitamin-K-status biomarker) and `DIS_VTE`
+  (a venous-thromboembolism-*treatment* indication indicator, deliberately
+  distinct from the prevention-only `DIS_VTE_P`) are registered in
+  `inst/references/covariate-columns.md`.
+- **No dose titration is simulated.** The WRAPID protocol adjusts doses against
+  measured INR; the simulations here use fixed doses, so the INR curves show the
+  untitrated response. Reproducing the paper's Figure 5 nomogram comparisons
+  would require the WRAPID, Kovacs and warfarindosing.org dose algorithms, which
+  are not reprinted in the paper.
+- **Figures 1B, 2B, 3E and 3F are replicated by construction, not digitisation.**
+  The panels reproduce the paper's stated scenarios and directional claims using
+  the regression equations, whose coefficients are checked exactly against
+  Tables 1 and 2 in Gates 2 and 3. The figures' axis values were not digitised.
+```

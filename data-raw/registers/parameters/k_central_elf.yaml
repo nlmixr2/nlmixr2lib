@@ -1,0 +1,29 @@
+names:
+- k_central_elf
+- k_elf_central
+type: bare-pk
+role: First-order transfer rate constants between `central` and the canonical `elf`
+  compartment (1 / time). Deliberately a directional PAIR rather than a single inter-compartmental
+  clearance, because plasma-to-ELF distribution is typically asymmetric -- `k_central_elf
+  < k_elf_central` is what generates the sub-unity ELF penetration ratio that lung
+  PK/PD analyses turn on, and a symmetric `q` / `velf` parameterisation cannot express
+  it. The log-transformed `lk_central_elf` / `lk_elf_central` forms are used in `ini`.
+source_aliases:
+- alias: K12
+  note: '`K12` / `K21` -- Abouelhassan 2024 Results. The paper''s prose calls ELF
+    "the third compartment" while its printed subscripts number ELF second; the printed
+    subscripts are the ones that reproduce the paper''s own Table 4 PTA, so the ELF
+    pair is the printed `K12` / `K21`. See the source-trace note in `Abouelhassan_2024_sulbactam_human.R`.'
+  from: bullet
+example_models:
+- Abouelhassan_2024_sulbactam_human.R
+- Ganesan_2022_epetraborole.R
+notes: 'Member of the established `k_<from>_<to>` directional-transfer family already
+  used for `k_central_milk` / `k_milk_central` (`Wattanakul_2024_primaquine.R`, `Wattanakul_2024_primaquine_motherinfant.R`)
+  and `k_csf_plasma` / `k_csf_brain` / `k_brain_csf` (`Biliouris_2018_nusinersen.R`).
+  Use this family, not `k13` / `k31`, whenever a transfer connects `central` to a
+  named non-numbered compartment: `k13` / `k31` are reserved for `central` <-> `peripheral2`
+  and reusing them for a physiologic matrix hides which compartment the constant actually
+  feeds. Pairs with `lvelf`.'
+gloss: canonical bare central-to-ELF and ELF-to-central rate constants
+section: Bare structural PK parameters

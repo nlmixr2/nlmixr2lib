@@ -1,0 +1,8 @@
+names:
+- vegf
+role: Soluble VEGF biomarker.
+example_models:
+- Hansson_2013_sunitinib_myelosuppression.R
+- Diack_2024_faricimab_vegfa.R
+gloss: canonical VEGF biomarker compartment
+section: Hansson 2013 sunitinib soluble biomarkers

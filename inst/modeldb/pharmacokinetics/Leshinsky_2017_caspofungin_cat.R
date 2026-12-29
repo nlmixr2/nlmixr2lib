@@ -7,6 +7,8 @@ Leshinsky_2017_caspofungin_cat <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("scale_etalvc")
+
   compartmentData <- list(
     central = list(analyte = "caspofungin cat", units = "mg", specimen = "plasma", verified = FALSE)
   )

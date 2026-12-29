@@ -1,0 +1,36 @@
+names:
+- niclosamide_cmp11
+role: 'Compound #11 (5-chloro-2-hydroxy-N-(4-(trifluoromethyl)phenyl)benzamide), a
+  niclosamide analog and the cleaved active parent formed from the oral prodrug valine-compound
+  #11 in Hoelzen 2025. Names the compound #11 disposition system in the combined prodrug-parent
+  model: `depot_niclosamide_cmp11`, `central_niclosamide_cmp11`, `peripheral1_niclosamide_cmp11`,
+  `lka_niclosamide_cmp11`, `lcl_niclosamide_cmp11`, `lvc_niclosamide_cmp11`, `lvp_niclosamide_cmp11`,
+  `lq_niclosamide_cmp11`, `lfdepot_niclosamide_cmp11`, `Cc_niclosamide_cmp11`, `propSd_niclosamide_cmp11`.'
+source_aliases:
+- alias: Cmp11
+  note: '`Cmp11` -- the abbreviation used in the Figure S11B Theta table (`CLCmp11`,
+    `V4Cmp11`, `V5Cmp11`, `KACmp11`).'
+  from: header
+- alias: CLCmp11
+  note: '`Cmp11` -- the abbreviation used in the Figure S11B Theta table (`CLCmp11`,
+    `V4Cmp11`, `V5Cmp11`, `KACmp11`).'
+  from: header
+- alias: V4Cmp11
+  note: '`Cmp11` -- the abbreviation used in the Figure S11B Theta table (`CLCmp11`,
+    `V4Cmp11`, `V5Cmp11`, `KACmp11`).'
+  from: header
+- alias: V5Cmp11
+  note: '`Cmp11` -- the abbreviation used in the Figure S11B Theta table (`CLCmp11`,
+    `V4Cmp11`, `V5Cmp11`, `KACmp11`).'
+  from: header
+- alias: KACmp11
+  note: '`Cmp11` -- the abbreviation used in the Figure S11B Theta table (`CLCmp11`,
+    `V4Cmp11`, `V5Cmp11`, `KACmp11`).'
+  from: header
+example_models: Hoelzen_2025_valinecompound11.R
+notes: Scaffold-qualified (`niclosamide_cmp11`, not a bare `cmp11`) so the paper's
+  local compound number is tied to the niclosamide scaffold and the globally ambiguous
+  `cmp11` token stays unallocated. Ratified by the maintainers 2026-12-24 (PMC12346198,
+  sidecar q1 option A).
+gloss: 'canonical compound #11 active-parent suffix'
+section: Subcutaneous insulin product suffixes

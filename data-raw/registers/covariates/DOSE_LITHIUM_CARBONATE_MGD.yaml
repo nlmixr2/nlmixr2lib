@@ -1,0 +1,33 @@
+names:
+- DOSE_LITHIUM_CARBONATE_MGD
+type: continuous
+scope: specific
+units: mg/d
+description: 'The patient''s own total daily dose of oral lithium carbonate, in mg
+  of the SALT (Li2CO3) per day, summed over the daily administrations and NOT normalised
+  by body weight. A `DOSE_<DRUG>_MGD` sibling of `DOSE_VPA_MGD`. The salt is spelled
+  out in the name because lithium models dose in mmol of lithium ion while the clinical
+  record (and the covariate equation) uses mg of lithium carbonate: 1 mg Li2CO3 =
+  2 / 73.89 = 0.02707 mmol Li, so a 600 mg/day regimen is 16.24 mmol Li/day. The column
+  carries the salt mass; the event-table `amt` carries the converted lithium-ion amount,
+  and the two must describe the same regimen.'
+source_aliases:
+- alias: TDD
+  note: '`TDD` -- ''total daily dose'', Jin 2022 Methods 2.1, Table 1 and Equation
+    8.'
+  from: bullet
+- alias: DD
+  note: '`DD` -- ''DD on CL'', the row label of the supplementary Word copy of Jin
+    2022 Table 2 (the typeset Table 2 prints ''TDD on CL'').'
+  from: bullet
+example_models: Jin_2022_lithium.R
+notes: 'Reference: the functional form is per-paper. In `Jin_2022_lithium.R` it enters
+  CL/F as the median-centred power `(DOSE_LITHIUM_CARBONATE_MGD / 600)^0.354`. Must
+  be strictly positive. Do not reuse for a dose expressed in mmol of lithium or mEq
+  (1 mmol Li = 1 mEq): register a `DOSE_LITHIUM_MMOLD` sibling instead, since the
+  coefficient of a centred power is not affected by the unit but the centring value
+  is. Lithium citrate doses are also not interchangeable with this column. Never name
+  a dose covariate column bare `DOSE` (see `DOSE_DIGOXIN_MGD`). Promote to `general`
+  if a second paper ratifies.'
+gloss: canonical for total daily lithium carbonate dose
+section: Drug exposure metrics

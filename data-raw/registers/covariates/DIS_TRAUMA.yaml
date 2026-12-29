@@ -1,0 +1,30 @@
+names:
+- DIS_TRAUMA
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient has an acute trauma or head injury as a recorded comorbidity;
+  0 = otherwise. Subject-level, time-fixed. Used where an ICU popPK analysis carries
+  trauma (including isolated head injury) as a comorbidity category associated with
+  augmented renal clearance of hydrophilic drugs.
+reference_category: 0 (any other comorbidity category; paper-defined).
+source_aliases:
+- alias: condition
+  note: '`condition` (normal / trauma) -- Ruiz 2025, a two-group study design in which
+    the contrast is against normal control subjects rather than another comorbidity.'
+  from: bullet
+example_models:
+- WerumeusBuning_2021_ceftazidime.R
+- Ruiz_2025_thrombin_generation.R
+notes: Member of the `DIS_<CONDITION>` family; covariate-effect parameter form `e_trauma_<param>`.
+  Werumeus Buning 2021 merged trauma with head injury because both act through "the
+  hyperdynamic state with glomerular hyperfiltration", so a head-injury-only patient
+  is `DIS_TRAUMA = 1`. Distinct from `DIS_TBI`, which is a disease-COHORT indicator
+  contrasted against healthy volunteers in a pooled trofinetide analysis, and from
+  `ICU_ADM_POLYTRAUMA`, which is one of three mutually exclusive ICU admission etiologies
+  (a trauma comorbidity can coexist with a medical or surgical admission category,
+  as it does in Werumeus Buning 2021 Table 1). A paper that separates trauma from
+  head injury should use `DIS_TRAUMA` for trauma and document the head-injury column
+  separately.
+gloss: canonical for acute trauma or head injury comorbidity indicator
+section: Disease state (cross-population indicators)

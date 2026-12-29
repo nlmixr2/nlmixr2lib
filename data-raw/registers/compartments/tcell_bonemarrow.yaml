@@ -1,0 +1,16 @@
+names:
+- tcell_bonemarrow
+role: CD3+ T-cell concentration at the bone-marrow site of action (cells/uL). Exchanges
+  with `tcell_central`; egress can be inhibited by local cytokine and trimer levels,
+  which is how T-cell-engager models represent activation-driven retention of effector
+  cells at the tumour.
+source_aliases:
+- alias: Tc_BM
+  note: '`Tc_BM` -- Poels 2025 paper notation.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: 'Founding example Poels 2025 (Supplementary Eqs 28-29). Baseline marrow T cells
+  are not independent of `tcell_central`: the paper asserts steady state at t = 0,
+  which fixes the ratio at `(k_TC_c_BM * Vc) / (k_TC_BM_c * V_BM)`.'
+gloss: canonical bone-marrow CD3+ T-cell pool
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

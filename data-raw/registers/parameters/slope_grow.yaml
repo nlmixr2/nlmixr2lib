@@ -1,0 +1,17 @@
+names:
+- slope_grow
+- lslope_grow
+type: paper-named-param
+role: Zero-order (linear-in-time) tumour-growth rate of the Wang (2009) tumour-size
+  model `TS(t) = TS0 * exp(-kse * t) + slope_grow * t`, in tumour-size units per time
+  (mm/week). The term acts from `t = 0` alongside the exponential shrinkage of the
+  baseline tumour. Inside `model()` the bare name is `slope_grow`; `lslope_grow` is
+  used in `ini()` when the source estimates the rate with log-normal IIV.
+example_models: Sheng_2024_sugemalimab_tgi_wang.R
+notes: Distinct from `slope_regrow`, the regrowth arm of a piecewise-linear model
+  that starts only after the switch time `tregrow`; `slope_grow` has no switch time.
+  Distinct also from the first-order rate constants `kge` and `p` (1/time). `MilenkovicGrisic_2024_pembrolizumab_nsclc.R`
+  encodes the same linear term as `lp`, which predates this entry. Ratified by the
+  maintainers 2026-12-10.
+gloss: canonical linear tumour-progression slope acting from the start of treatment
+section: Paper-named mechanistic parameters

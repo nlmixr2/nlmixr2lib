@@ -1,0 +1,27 @@
+names:
+- FORM_LNP_MC3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the RNA-LNP was formulated with DLin-MC3-DMA (MC3) as its ionizable
+  lipid; 0 = the per-paper reference ionizable lipid (C12-200 in `Wang_2024_ionizableLipid_hela_qsp.R`).
+  Use this indicator when MC3 is a comparator rather than the reference; when MC3
+  is the reference, leave the sibling `FORM_LNP_*` indicators at 0 instead of adding
+  this column.
+reference_category: 0 (the per-paper reference ionizable lipid; C12-200 in Wang 2024's
+  cellular model, which is the formulation the shared trafficking rates were fitted
+  to). Pairs with `FORM_LNP_L319` to encode the three-level C12-200 / MC3 / L319 stratification.
+source_aliases:
+- alias: MC3
+  note: '`MC3` -- the column heading of the Wang 2024 Figure 9D parameter-comparison
+    table.'
+  from: bullet
+example_models: Wang_2024_ionizableLipid_hela_qsp.R
+notes: Sibling of `FORM_LNP_SM102` / `FORM_LNP_LIPID5` / `FORM_LNP_L319` under the
+  `FORM_<drug>_<formulation>` family. MC3 is the reference level in Wang 2024's in-vivo
+  models but a comparator in its cellular model, which is why it needs its own indicator;
+  the reference level of an `FORM_LNP_*` set is always documented per model rather
+  than assumed.
+gloss: canonical for DLin-MC3-DMA ionizable-lipid RNA-lipid-nanoparticle formulation
+  indicator
+section: Envenomation / venom source

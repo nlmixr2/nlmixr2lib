@@ -1,0 +1,44 @@
+names:
+- BUN
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Blood urea nitrogen concentration (baseline or time-varying). Reflects
+  the nitrogenous waste burden being cleared by the kidneys; rises with reduced glomerular
+  filtration, dehydration, increased protein catabolism, or GI bleeding. Distinct
+  from `CREAT` (the other commonly-reported renal-function marker) because urea reabsorption
+  is flow-dependent in the renal tubule, so BUN is sensitive to volume status as well
+  as GFR. Units: mg/dL or mmol/L -- document the unit used in each model via `covariateData[[BUN]]$units`
+  (1 mmol/L urea ~= 2.80 mg/dL BUN).'
+source_aliases:
+- alias: Urea
+  note: '`Urea` -- Li 2026 serum urea (mmol/L), no value transformation; used in `Li_2026_dabigatran.R`.'
+  from: bullet
+example_models:
+- Hall_2017_dapsone.R
+- Chen_2017_tacrolimus.R
+- Wang_2026_ciprofol.R
+- Li_2026_dabigatran.R
+notes: 'Reference: used either as a linear / hinge effect on a PK parameter, or with
+  power scaling `(BUN / ref)^exponent`. Reference values observed: 7 mg/dL (Hall 2017
+  MARS hinge knot for ka; not a population median); 4.2 mmol/L (Chen 2017 cohort median
+  for the tacrolimus power-of-ratio CL effect); 4.5 mmol/L (Li 2026 printed centring
+  value for the dabigatran CL/F power effect); 5 mmol/L (Wang 2026 cohort median for
+  the ciprofol power-of-ratio V1 effect -- not printed in that paper and recovered
+  algebraically, see below). Promoted to `general` scope on 2026-06-03 alongside the
+  Chen 2017 tacrolimus extraction, the second model registering BUN. Hall 2017 enters
+  BUN only through a piecewise-linear MARS hinge (`max(0, BUN - 7) * max(0, 63.7 -
+  WT)`), not as a power scaling -- the per-model `covariateData[[BUN]]$notes` documents
+  this is part of a machine-learning-driven hinge model, not a standard popPK covariate
+  transform. Chen 2017 uses the conventional centred power-of-ratio form `(BUN/ref)^exponent`
+  referenced to the cohort median; the positive exponent there is interpreted via
+  a urea-driven protein-carbamylation mechanism that reduces albumin binding of the
+  ~99%-protein-bound tacrolimus. Wang 2026 is the first model to enter BUN on a *distribution
+  volume* rather than a clearance, and the first with a negative exponent: higher
+  urea is interpreted there as a marker of reduced effective plasma volume, shrinking
+  the initial distribution space of a highly protein-bound anaesthetic. It is also
+  a worked example of recovering an unprinted normalising median -- that paper prints
+  only the cohort mean (5.2 mmol/L), but quotes V1 at two BUN values, and solving
+  `506 * (BUN/ref)^-0.821` against both quoted volumes returns ref = 5.00 twice over.'
+gloss: canonical for blood urea nitrogen
+section: Renal / hepatic function

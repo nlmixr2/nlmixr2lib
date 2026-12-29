@@ -1,0 +1,42 @@
+names:
+- LACT
+type: continuous
+scope: general
+units: mmol/L
+description: 'Serum (or plasma / arterial-blood) L-lactate concentration. Routine
+  acid-base / tissue-perfusion marker in critically ill patients; rising values reflect
+  tissue hypoperfusion, anaerobic glycolysis, hepatic dysfunction, or metabolic disturbance.
+  Distinct from `LDH` (lactate dehydrogenase enzyme activity), which is a related
+  but mechanistically different cell-turnover marker. Time-varying within an ICU stay
+  (often updated several times per day) although source papers may use it as a per-day
+  or per-subject summary -- document per-model in `covariateData[[LACT]]$notes`. Units:
+  SI; equivalent to mEq/L; commonly reported as mg/dL = mmol/L * 9.0.'
+source_aliases:
+- alias: Lactate
+  note: '`Lactate` -- the spelled-out column header in Taubert 2016 Table 1 and supplementary
+    Table S3; same biological quantity, no value transformation.'
+  from: bullet
+example_models:
+- Taubert_2016_linezolid.R
+- Morse_2012_ghb_rbc_invitro.R
+notes: 'Reference: used with power scaling `(LACT / ref)^exponent`. Reference values
+  observed: 1.91 mmol/L (Taubert 2016 patient-group-1 day-1 median; a critically-ill
+  ICU cohort spanning 0.53-10.7 mmol/L). Distinct from `LDH` (serum lactate dehydrogenase
+  enzyme activity in U/L); a popular point of confusion because both encode "lactate"
+  in the lab-marker abbreviation. Scope note added 2026-09-02: the column covers L-lactate
+  as a **competing transporter substrate deliberately added to an incubation medium**,
+  not only as a passively-observed critical-care perfusion marker, and it spans the
+  in vitro buffer and the in vivo plasma matrices. Morse 2012 is why one column must
+  do both -- that paper''s conclusion is precisely the comparison of an in vitro IC50
+  of 19.1 mM against the 2-5 mM plasma L-lactate its rats actually reached, so splitting
+  the buffer and plasma readings into separate canonicals would have made the paper''s
+  own argument inexpressible. Note the very different operating ranges: added in vitro
+  concentrations reach 150 mM, more than an order of magnitude above any physiologic
+  value, so a model reusing this column should state which regime it was characterised
+  in. Critically-ill PK models that include both should keep the two columns separate.
+  Taubert 2016 reports that lactate correlated significantly with the cardiovascular
+  SOFA sub-score (i.e., lactate acts here as a perfusion / cardiac-output proxy more
+  than as a direct biochemical driver of linezolid elimination). General scope because
+  serum lactate is a universally applicable critical-care covariate.'
+gloss: canonical for serum lactate concentration
+section: Critical-illness severity

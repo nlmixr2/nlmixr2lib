@@ -1,0 +1,15 @@
+names:
+- DOSE_CONTEZOLID_MG
+type: continuous
+scope: general
+units: mg
+description: Nominal oral contezolid dose level on the dose record, in milligrams.
+  Selects a dose-level-specific relative bioavailability, so it is a dose-record-level
+  covariate rather than only an event-table `amt`.
+example_models: Bulitta_2024_contezolid.R
+notes: 'Reference: 800 mg (the reference dose of Bulitta 2024 Table 2, relative bioavailability
+  fixed to 1 with food). Well-formed member of the auto-approved `DOSE_<drug>_<units>`
+  canonical family. Applies to oral contezolid only; IV contezolid acefosamil doses
+  do not read it, so an IV-only record may carry any value (800 is the neutral choice).'
+gloss: canonical for administered oral contezolid dose in mg
+section: Drug exposure metrics

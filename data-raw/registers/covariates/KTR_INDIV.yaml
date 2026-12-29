@@ -1,0 +1,23 @@
+names:
+- KTR_INDIV
+type: continuous
+scope: specific
+units: 1/day
+description: 'Individual point estimate of the modelled drug''s first-order transit
+  (absorption-delay) rate constant, supplied per-subject as a fixed data column. Companion
+  to `CL_INDIV`, `VC_INDIV`, `VP_INDIV` and `Q_INDIV` in sequential PK->PD encodings
+  whose upstream PK model has a transit-compartment absorption chain. Units: 1/day
+  in the founding models; document per-model via `covariateData[[KTR_INDIV]]$units`.'
+source_aliases:
+- alias: KTR
+  note: '`KTR` -- Monolix regressor in Cerou 2024 Data S1 (`KTR={use=regressor}`).'
+  from: header
+example_models:
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
+notes: 'Reference: used directly inside `model` as the transit rate in place of an
+  estimated `ktr <- exp(lktr + etalktr)`. See `CL_INDIV` notes for the broader convention.
+  Each model''s notes should name the upstream PK source and say how to populate the
+  column for new simulations.'
+gloss: canonical for per-subject empirical-Bayes transit / absorption rate constant
+section: Drug exposure metrics

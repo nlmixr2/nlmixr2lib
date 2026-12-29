@@ -1,0 +1,42 @@
+names:
+- CONMED_DHA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record falls inside a window during which coadministered dihydroartemisinin
+  (DHA, the artemisinin component of an artemisinin-based combination therapy) is
+  deemed to eliminate any blood-stage *Plasmodium* infection that would otherwise
+  become detectable; 0 = outside such a window. Time-varying at the record level,
+  not a subject-level attribute. The indicator exists because artemisinins kill roughly
+  10^4 parasites per 48 h asexual cycle, so a standard three-day course clears not
+  only the infections present when it starts but also those emerging from the liver
+  during the preceding several days, before they could reach the microscopy detection
+  limit. In a time-to-event model of malaria reinfection the window therefore sets
+  the hazard of a *detected* infection to zero. The window is anchored to the treatment
+  round's dose times and extends **backwards** in time from the first dose, so it
+  cannot be derived inside `model()` from `tad()` or any other causal time function
+  -- it must be supplied as a column in the event table, computed from the planned
+  round start times.
+reference_category: 0 (outside the dihydroartemisinin coverage window; the drug-free
+  state in which the baseline hazard and the partner drug's concentration-effect term
+  act alone).
+source_aliases:
+- alias: DHA_EFF
+  note: '`DHA_EFF` -- used in `Chotsiri_2019_piperaquine.R` with **reversed polarity**:
+    Chotsiri 2019 Eq. 4 defines `DHA_EFF = 0` inside the window and `1` outside, because
+    it is written as a multiplicative factor on the hazard. The canonical follows
+    the `CONMED_<INN>` convention that 1 means "the comedication is acting", so `CONMED_DHA
+    = 1 - DHA_EFF` and the model recovers the paper''s factor as `dhaeff = 1 - CONMED_DHA`.'
+  from: bullet
+example_models: Chotsiri_2019_piperaquine.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family. Record the paper''s own
+  window definition in `covariateData[[CONMED_DHA]]$notes` per model, because the
+  lead-in length is derived from an assumed parasite multiplication rate and liver-emergence
+  biomass and so varies between papers (Chotsiri 2019 assumes ~10-fold per 48 h from
+  ~10^5 parasites against a ~10^8 microscopy detection limit, giving 6 days). Distinct
+  from a plain "received an artemisinin combination therapy" subject-level flag: this
+  is an interval attached to each dosing round. Use a sibling `CONMED_<INN>` for the
+  other artemisinin derivatives (artesunate, artemether) rather than widening this
+  entry, since their elimination and parasite-reduction-ratio profiles differ.'
+gloss: canonical for the dihydroartemisinin parasite-clearance coverage window
+section: Concomitant / prior medication

@@ -1,0 +1,22 @@
+names:
+- CYP2C19_RM
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is a CYP2C19 rapid metabolizer (heterozygous carrier of
+  the gain-of-function `*17` allele with a normal-function allele: `*1/*17`); 0 =
+  any other CYP2C19 phenotype. Time-fixed per subject (germline genotype-derived phenotype).
+  Used with `CYP2C19_UM` restricted to `*17/*17`, following the CPIC 2017+ phenotype
+  naming, so that the four indicators `CYP2C19_PM` / `CYP2C19_IM` / `CYP2C19_RM` /
+  `CYP2C19_UM` (plus `CYP2C19_MISSING`) encode a five-level phenotype against the
+  `*1/*1` normal-metabolizer reference.'
+reference_category: 0. With `CYP2C19_PM`, `CYP2C19_IM`, `CYP2C19_UM` and `CYP2C19_MISSING`
+  also 0, the reference is the normal metabolizer (`*1/*1`).
+example_models:
+- Chang_2024_mavacamten.R
+- Li_2017_voriconazole.R
+notes: The companion that the `CYP2C19_UM` Notes reserved for papers that split `*1/*17`
+  from `*17/*17`. A paper that pools `*1/*17` with `*17/*17` should use `CYP2C19_UM`
+  alone and say so in the model's `covariateData` notes.
+gloss: canonical for CYP2C19 rapid-metabolizer phenotype indicator
+section: Pharmacogenomic SNPs

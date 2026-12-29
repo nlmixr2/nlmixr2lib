@@ -1,0 +1,16 @@
+names:
+- PREVENT_SECONDARY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the cohort enrolled a *secondary*-prevention population, i.e. participants
+  with a previous history of the clinical event the therapy is meant to prevent; 0
+  = it did not. Second member of the `PREVENT_*` indicator trio; see `PREVENT_PRIMARY`.
+reference_category: 0 (not a secondary-prevention cohort).
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: Sibling of `PREVENT_PRIMARY` and `PREVENT_MIXED`; mutually exclusive with both.
+  Secondary-prevention cohorts carry a higher baseline event rate, so a model that
+  uses this indicator for an effect-size contrast should not also be relied on for
+  the control-arm event rate unless the source models that separately.
+gloss: canonical for secondary-prevention cohort indicator
+section: Disease / treatment history

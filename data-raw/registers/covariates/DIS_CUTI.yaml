@@ -1,0 +1,30 @@
+names:
+- DIS_CUTI
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's index infection is a complicated urinary tract infection
+  (cUTI), 0 = otherwise. Member of the mutually exclusive `DIS_<infection>` cohort-indicator
+  set. Papers that enroll a combined "cUTI including acute pyelonephritis" cohort
+  but report separate model coefficients for the two should pair this column with
+  `DIS_AP`; papers that report a single pooled coefficient should use this column
+  alone and say so in the per-model notes.
+reference_category: 0 (no cUTI; shared all-zero reference documented per model).
+example_models:
+- Cammarata_2024_sulbactam_durlobactam.R
+- Xie_2025_aztreonam_avibactam.R
+- Chandorkar_2015_ceftolozane.R
+- Chandorkar_2015_tazobactam.R
+- Kawaguchi_2021_cefiderocol.R
+notes: 'Sibling to `DIS_CIAI` / `DIS_HABP` / `DIS_VABP` / `DIS_BACTEREMIA` / `DIS_AP`.
+  All three ratifying models are fixed-ratio beta-lactam / beta-lactamase-inhibitor
+  combinations in which the cUTI effect is carried by one analyte only, and in each
+  case the reason is the composition of the cUTI sub-cohort rather than an incomplete
+  table. Check the per-analyte subject counts before assuming a missing coefficient
+  is an omission -- and check the DOSING as well as the counts: in Chandorkar 2015
+  the asymmetry is absolute rather than merely lopsided, because the Phase 2 cUTI
+  study (Umeh 2010, NCT00921024) administered ceftolozane WITHOUT tazobactam, so the
+  tazobactam data set contains no cUTI subject at all and the paper says so explicitly
+  ("note there were no tazobactam data from cUTI patients").'
+gloss: canonical for complicated urinary tract infection infection-type indicator
+section: Disease state (cross-population indicators)

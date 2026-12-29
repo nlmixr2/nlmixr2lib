@@ -1,0 +1,38 @@
+names:
+- lcl_vagina
+- lcl_cervix
+- lcl_rectum
+- lcl_vagina_tfvdp
+- lcl_cervix_tfvdp
+- lcl_rectum_tfvdp
+- lcl_vagina_ftctp
+- lcl_cervix_ftctp
+- lcl_rectum_ftctp
+type: log-transformed-pk
+role: First-order clearance (volume / time) out of the `vagina`, `cervix` or `rectum`
+  mucosal-tissue compartment, applied as `cl_<tissue> / v_<tissue> * <tissue>`. For
+  the parent drug (`lcl_<tissue>`) it is the TOTAL loss from the tissue, which the
+  model may split into a fraction `fm_<tissue>` that forms the intracellular metabolite
+  and a remainder `1 - fm_<tissue>` lost in mucosal secretions. For the metabolite
+  (`lcl_<tissue>_<metab>`) it is the catabolic clearance of the phosphorylated anabolite
+  from the same tissue. The bare forms `cl_vagina` etc. are used inside `model()`.
+  Like `lcl_elf`, it is a clearance out of a named physiological space rather than
+  an arm of the central clearance.
+source_aliases:
+- alias: CLttvvtp
+  note: '`CLttvvtp`, `CLttve`, `CLttvr` -- Leung 2023 Table 1 (total clearance of
+    parent from vaginal, cervical, rectal tissue).'
+  from: bullet
+- alias: CLvvtp
+  note: '`CLvvtp`, `CLvetp`, `CLvrtp` -- Leung 2023 Table 1 (clearance of TFV-DP /
+    FTC-TP from vaginal, cervical, rectal tissue).'
+  from: bullet
+example_models:
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+notes: 'The metabolite members take the tissue AND the metabolite token. This is a
+  deliberate exception to the single-suffix advice in the `tfvdp` entry of `compartment-names.md`:
+  these names are registered explicitly, so they validate as canonical without `.isPkParam()`
+  having to strip two suffixes.'
+gloss: canonical log-transformed clearances out of a mucosal-tissue compartment
+section: Paper-named mechanistic parameters

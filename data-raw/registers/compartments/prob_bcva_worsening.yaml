@@ -1,0 +1,12 @@
+names:
+- prob_bcva_worsening
+role: Probability (0..1) that the best-corrected visual acuity of the better-seeing
+  eye worsens by at least 0.3 logMAR (about three Snellen lines) from baseline at
+  any time on treatment, in a static landmark exposure-safety logistic model.
+example_models: Papathanasiou_2026_belantamab_bcva_worsening.R
+notes: A probability output in `[0, 1]`; regex-validated (`prob_<endpoint>`), so this
+  entry is documentation rather than a gate. A change from baseline, unlike the absolute
+  20/50 thresholds of `prob_bcva_2050_one_eye` / `prob_bcva_2050_both_eyes`. A source
+  with a different logMAR threshold or the worse eye needs its own name.
+gloss: canonical best-corrected-visual-acuity-worsening probability output
+section: Paper-specific PD-endpoint output states

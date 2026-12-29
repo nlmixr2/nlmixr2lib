@@ -1,0 +1,18 @@
+names:
+- bmax
+type: bare-pk
+role: Maximum binding capacity of a saturable binding site or tissue, in the units
+  of the saturating state (amount or concentration). See `lbmax` for the log-transformed
+  primary form.
+source_aliases:
+- alias: BMAX
+  note: '`BMAX` / `Bmax` -- upper-case source-paper forms.'
+  from: bullet
+example_models:
+- Siebinga_2023_lu177psma617.R
+- GonzalezSales_2024_imetelstat.R
+- Nielsen_2011_cefuroxime.R
+- Svensson_2016_rifampicin.R
+- OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+gloss: canonical bare maximum binding capacity
+section: Bare structural PK parameters

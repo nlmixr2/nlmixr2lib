@@ -123,13 +123,13 @@ Amice_2021_nicotine_pbpk <- function() {
     fu <- fixed(0.95); label("Nicotine unbound fraction (unitless)") # Table S.3 'Unbound fraction' nicotine = 0.95
     bpr <- fixed(0.8); label("Nicotine blood:plasma concentration ratio (unitless)") # Table S.3 'Blood/plasma ratio' nicotine = 0.8
     fm <- fixed(0.8); label("Fraction of hepatic nicotine clearance forming cotinine (unitless)") # Supplementary DataSheet 1 Eq 20 term '0.8 fuN CLN Li CN Li/KN Li'; main text Methods 'approximately 80% of nicotine is metabolized into cotinine'
-    lkp_fat <- fixed(log(1)); label("Nicotine fat:blood partition coefficient (unitless)") # Table S.3 Fat/Blood nicotine = 1
-    lkp_slowly_perfused <- fixed(log(2.5)); label("Nicotine slowly perfused:blood partition coefficient (unitless)") # Table S.3 Slow/Blood nicotine = 2.5
-    lkp_rapidly_perfused <- fixed(log(3)); label("Nicotine rapidly perfused:blood partition coefficient (unitless)") # Table S.3 Rapid/Blood nicotine = 3
-    lkp_brain <- fixed(log(3)); label("Nicotine brain:blood partition coefficient (unitless)") # Table S.3 Brain/Blood nicotine = 3
-    lkp_kidney <- fixed(log(15)); label("Nicotine kidney:blood partition coefficient (unitless)") # Table S.3 Kidney/Blood nicotine = 15
-    lkp_liver <- fixed(log(9)); label("Nicotine liver:blood partition coefficient (unitless)") # Table S.3 Liver/Blood nicotine = 9
-    lkp_lung <- fixed(log(2)); label("Nicotine lung:blood partition coefficient (unitless)") # Table S.3 Lung/Blood nicotine = 2
+    lpc_fat <- fixed(log(1)); label("Nicotine fat:blood partition coefficient (unitless)") # Table S.3 Fat/Blood nicotine = 1
+    lpc_slowly_perfused <- fixed(log(2.5)); label("Nicotine slowly perfused:blood partition coefficient (unitless)") # Table S.3 Slow/Blood nicotine = 2.5
+    lpc_rapidly_perfused <- fixed(log(3)); label("Nicotine rapidly perfused:blood partition coefficient (unitless)") # Table S.3 Rapid/Blood nicotine = 3
+    lpc_brain <- fixed(log(3)); label("Nicotine brain:blood partition coefficient (unitless)") # Table S.3 Brain/Blood nicotine = 3
+    lpc_kidney <- fixed(log(15)); label("Nicotine kidney:blood partition coefficient (unitless)") # Table S.3 Kidney/Blood nicotine = 15
+    lpc_liver <- fixed(log(9)); label("Nicotine liver:blood partition coefficient (unitless)") # Table S.3 Liver/Blood nicotine = 9
+    lpc_lung <- fixed(log(2)); label("Nicotine lung:blood partition coefficient (unitless)") # Table S.3 Lung/Blood nicotine = 2
 
     # =====================================================================
     # COTININE -- Table 1 column 'Parameters for women' and Table S.3
@@ -138,13 +138,13 @@ Amice_2021_nicotine_pbpk <- function() {
     lcl_renal_cot <- fixed(log(0.2)); label("Cotinine renal clearance, applied to the unbound kidney-outflow concentration (mL/min/kg)") # Table 1 'Cotinine renal clearance', women = 0.2 ml/min/kg; Table S.3 Renal 0.2
     fu_cot <- fixed(0.974); label("Cotinine unbound fraction (unitless)") # Table S.3 'Unbound fraction' cotinine = 0.974
     bpr_cot <- fixed(0.88); label("Cotinine blood:plasma concentration ratio (unitless)") # Table S.3 'Blood/plasma ratio' cotinine = 0.88
-    lkp_fat_cot <- fixed(log(0.5)); label("Cotinine fat:blood partition coefficient (unitless)") # Table S.3 Fat/Blood cotinine = 0.5
-    lkp_slowly_perfused_cot <- fixed(log(0.85)); label("Cotinine slowly perfused:blood partition coefficient (unitless)") # Table S.3 Slow/Blood cotinine = 0.85
-    lkp_rapidly_perfused_cot <- fixed(log(1.5)); label("Cotinine rapidly perfused:blood partition coefficient (unitless)") # Table S.3 Rapid/Blood cotinine = 1.5
-    lkp_brain_cot <- fixed(log(1.5)); label("Cotinine brain:blood partition coefficient (unitless)") # Table S.3 Brain/Blood cotinine = 1.5
-    lkp_kidney_cot <- fixed(log(2)); label("Cotinine kidney:blood partition coefficient (unitless)") # Table S.3 Kidney/Blood cotinine = 2
-    lkp_liver_cot <- fixed(log(2)); label("Cotinine liver:blood partition coefficient (unitless)") # Table S.3 Liver/Blood cotinine = 2
-    lkp_lung_cot <- fixed(log(1)); label("Cotinine lung:blood partition coefficient (unitless)") # Table S.3 Lung/Blood cotinine = 1
+    lpc_fat_cot <- fixed(log(0.5)); label("Cotinine fat:blood partition coefficient (unitless)") # Table S.3 Fat/Blood cotinine = 0.5
+    lpc_slowly_perfused_cot <- fixed(log(0.85)); label("Cotinine slowly perfused:blood partition coefficient (unitless)") # Table S.3 Slow/Blood cotinine = 0.85
+    lpc_rapidly_perfused_cot <- fixed(log(1.5)); label("Cotinine rapidly perfused:blood partition coefficient (unitless)") # Table S.3 Rapid/Blood cotinine = 1.5
+    lpc_brain_cot <- fixed(log(1.5)); label("Cotinine brain:blood partition coefficient (unitless)") # Table S.3 Brain/Blood cotinine = 1.5
+    lpc_kidney_cot <- fixed(log(2)); label("Cotinine kidney:blood partition coefficient (unitless)") # Table S.3 Kidney/Blood cotinine = 2
+    lpc_liver_cot <- fixed(log(2)); label("Cotinine liver:blood partition coefficient (unitless)") # Table S.3 Liver/Blood cotinine = 2
+    lpc_lung_cot <- fixed(log(1)); label("Cotinine lung:blood partition coefficient (unitless)") # Table S.3 Lung/Blood cotinine = 1
   })
 
   model({
@@ -175,20 +175,20 @@ Amice_2021_nicotine_pbpk <- function() {
     clint_cot <- exp(lclint_cot) * WT * 0.06
     cl_renal_cot <- exp(lcl_renal_cot) * WT * 0.06
 
-    kp_fat <- exp(lkp_fat)
-    kp_slowly_perfused <- exp(lkp_slowly_perfused)
-    kp_rapidly_perfused <- exp(lkp_rapidly_perfused)
-    kp_brain <- exp(lkp_brain)
-    kp_kidney <- exp(lkp_kidney)
-    kp_liver <- exp(lkp_liver)
-    kp_lung <- exp(lkp_lung)
-    kp_fat_cot <- exp(lkp_fat_cot)
-    kp_slowly_perfused_cot <- exp(lkp_slowly_perfused_cot)
-    kp_rapidly_perfused_cot <- exp(lkp_rapidly_perfused_cot)
-    kp_brain_cot <- exp(lkp_brain_cot)
-    kp_kidney_cot <- exp(lkp_kidney_cot)
-    kp_liver_cot <- exp(lkp_liver_cot)
-    kp_lung_cot <- exp(lkp_lung_cot)
+    pc_fat <- exp(lpc_fat)
+    pc_slowly_perfused <- exp(lpc_slowly_perfused)
+    pc_rapidly_perfused <- exp(lpc_rapidly_perfused)
+    pc_brain <- exp(lpc_brain)
+    pc_kidney <- exp(lpc_kidney)
+    pc_liver <- exp(lpc_liver)
+    pc_lung <- exp(lpc_lung)
+    pc_fat_cot <- exp(lpc_fat_cot)
+    pc_slowly_perfused_cot <- exp(lpc_slowly_perfused_cot)
+    pc_rapidly_perfused_cot <- exp(lpc_rapidly_perfused_cot)
+    pc_brain_cot <- exp(lpc_brain_cot)
+    pc_kidney_cot <- exp(lpc_kidney_cot)
+    pc_liver_cot <- exp(lpc_liver_cot)
+    pc_lung_cot <- exp(lpc_lung_cot)
 
     # =====================================================================
     # 2. NICOTINE (Supplementary DataSheet 1 Eqs 1-5 and 8-11, written as
@@ -198,13 +198,13 @@ Amice_2021_nicotine_pbpk <- function() {
     # =====================================================================
     c_arterial <- a_arterial / v_arterial
     c_venous <- a_venous / v_venous
-    cv_fat <- a_fat / v_fat / kp_fat
-    cv_slowly_perfused <- a_slowly_perfused / v_slowly_perfused / kp_slowly_perfused
-    cv_rapidly_perfused <- a_rapidly_perfused / v_rapidly_perfused / kp_rapidly_perfused
-    cv_brain <- a_brain / v_brain / kp_brain
-    cv_kidney <- a_kidney / v_kidney / kp_kidney
-    cv_liver <- a_liver / v_liver / kp_liver
-    cv_lung <- a_lung / v_lung / kp_lung
+    cv_fat <- a_fat / v_fat / pc_fat
+    cv_slowly_perfused <- a_slowly_perfused / v_slowly_perfused / pc_slowly_perfused
+    cv_rapidly_perfused <- a_rapidly_perfused / v_rapidly_perfused / pc_rapidly_perfused
+    cv_brain <- a_brain / v_brain / pc_brain
+    cv_kidney <- a_kidney / v_kidney / pc_kidney
+    cv_liver <- a_liver / v_liver / pc_liver
+    cv_lung <- a_lung / v_lung / pc_lung
 
     r_renal <- fu * cl_renal * cv_kidney
     r_hepatic <- fu * clint * cv_liver
@@ -230,13 +230,13 @@ Amice_2021_nicotine_pbpk <- function() {
     # =====================================================================
     c_arterial_cot <- a_arterial_cot / v_arterial
     c_venous_cot <- a_venous_cot / v_venous
-    cv_fat_cot <- a_fat_cot / v_fat / kp_fat_cot
-    cv_slowly_perfused_cot <- a_slowly_perfused_cot / v_slowly_perfused / kp_slowly_perfused_cot
-    cv_rapidly_perfused_cot <- a_rapidly_perfused_cot / v_rapidly_perfused / kp_rapidly_perfused_cot
-    cv_brain_cot <- a_brain_cot / v_brain / kp_brain_cot
-    cv_kidney_cot <- a_kidney_cot / v_kidney / kp_kidney_cot
-    cv_liver_cot <- a_liver_cot / v_liver / kp_liver_cot
-    cv_lung_cot <- a_lung_cot / v_lung / kp_lung_cot
+    cv_fat_cot <- a_fat_cot / v_fat / pc_fat_cot
+    cv_slowly_perfused_cot <- a_slowly_perfused_cot / v_slowly_perfused / pc_slowly_perfused_cot
+    cv_rapidly_perfused_cot <- a_rapidly_perfused_cot / v_rapidly_perfused / pc_rapidly_perfused_cot
+    cv_brain_cot <- a_brain_cot / v_brain / pc_brain_cot
+    cv_kidney_cot <- a_kidney_cot / v_kidney / pc_kidney_cot
+    cv_liver_cot <- a_liver_cot / v_liver / pc_liver_cot
+    cv_lung_cot <- a_lung_cot / v_lung / pc_lung_cot
 
     r_renal_cot <- fu_cot * cl_renal_cot * cv_kidney_cot
     r_hepatic_cot <- fu_cot * clint_cot * cv_liver_cot

@@ -1,0 +1,20 @@
+names:
+- STUDY_CAVALLI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in CAVALLI (GO27878, NCT02055820; phase 1b/2 venetoclax
+  with R-CHOP or G-CHOP in non-Hodgkin lymphoma), 0 = subject from another study of
+  the pooled or legacy dataset.
+reference_category: 0 (the eight phase 1/2 studies of the legacy venetoclax population
+  PK model).
+source_aliases:
+- alias: GO27878
+  note: '`GO27878` (Samineni 2022 Table 2 rows ''CL/F, GO27878'' and ''V2/F, GO27878'').'
+  from: header
+example_models: Samineni_2022_venetoclax.R
+notes: Captures the lower venetoclax exposure seen in CAVALLI relative to the legacy
+  studies; the source attributes it to the lower-fat protocol meals and population
+  differences rather than to a specific covariate.
+gloss: canonical for the CAVALLI (GO27878) venetoclax plus R-CHOP study indicator
+section: Formulation / assay / study

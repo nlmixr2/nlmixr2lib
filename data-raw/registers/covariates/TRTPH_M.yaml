@@ -1,0 +1,16 @@
+names:
+- TRTPH_M
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within protocol M of the DCOG ALL-11 protocol (6-mercaptopurine
+  plus high-dose methotrexate, 5,000 mg/m^2/dose at days 8, 22, 36 and 50); 0 = any
+  other phase. Member of the `TRTPH_<phase>` family described above.
+reference_category: 0, with all other `TRTPH_` indicators 0 = protocol 1A induction.
+source_aliases:
+- alias: M
+  note: '`M` -- Kloos 2021 Table 2 / Table 3 treatment-phase row label.'
+  from: header
+example_models: Kloos_2021_pegasparaginase.R
+gloss: canonical for DCOG ALL-11 protocol M treatment-phase indicator
+section: Disease / treatment history

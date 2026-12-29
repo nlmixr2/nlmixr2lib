@@ -1,0 +1,17 @@
+names:
+- prob_neutropenia_grade4
+role: Probability (0..1) that a patient experiences a CTCAE grade >= 4 neutropenia
+  event during treatment, in a static landmark exposure-safety logistic model.
+example_models:
+- Suri_2019_brentuximab_neutropenia.R
+- Sathe_2025b_sacituzumab_neutropenia.R
+- FDA_1996_docetaxel_neutropenia.R
+- FernandezTeruel_2022_lurbinectedin_neutropenia_grade4.R
+- FernandezTeruel_2022_lurbinectedin_neutropenia_grade4_auctot.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  grade threshold is part of the endpoint: distinct from `prob_anc_decrease` (laboratory
+  grade >= 3) and from `prob_neutropenia` (any grade, investigator-reported). Subset
+  of `prob_teae_grade3` when the composite is also modelled; not a competing risk
+  against it.'
+gloss: canonical life-threatening-neutropenia probability output
+section: Paper-specific PD-endpoint output states

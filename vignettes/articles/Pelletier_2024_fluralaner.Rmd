@@ -1,0 +1,414 @@
+---
+title: "Fluralaner in Lyme disease reservoir mice (Pelletier 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluralaner in Lyme disease reservoir mice (Pelletier 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Pelletier et al. (2024) studied the isoxazoline acaricide fluralaner as a
+bait-delivered treatment for the rodent reservoirs of *Borrelia burgdorferi*,
+the agent of Lyme disease. Plasma pharmacokinetics after a single 50 mg/kg
+force-fed oral dose were characterised in laboratory CD-1 mice (*Mus musculus*,
+group CD1-1) and in white-footed mice (*Peromyscus leucopus*, group Pexx-1),
+and the efficacy of a 250 mg/kg bait against *Ixodes scapularis* larvae was
+measured in *P. leucopus*. Two-compartment models with first-order absorption
+were then used to simulate 3000 repeated-bait scenarios (10 to 1000 mg/kg, every
+7 to 210 days) over a 210-day tick season.
+
+The paper contributes two independent models, one per species, and both are
+packaged:
+
+| Model | Species | Source |
+|-------|---------|--------|
+| `Pelletier_2024_fluralaner_mouse` | *M. musculus* CD-1 | Methods ODEs; Table S5 column CD1-1 |
+| `Pelletier_2024_fluralaner_whitefootedmouse` | *P. leucopus* | Methods ODEs; Table S5 column Pexx-1 |
+
+* Citation: `r readModelDb("Pelletier_2024_fluralaner_mouse")()$reference`
+* Article: <https://doi.org/10.1038/s41598-024-63799-x> (open access, PMCID PMC11169648)
+
+```{r models}
+mod_cd1 <- readModelDb("Pelletier_2024_fluralaner_mouse")
+mod_pexx <- readModelDb("Pelletier_2024_fluralaner_whitefootedmouse")
+```
+
+# Population
+
+Eighty-four CD-1 mice (3 months old, 26.7 +/- 2.8 g) and 58 *P. leucopus*
+(6 to 12 months, 19.9 +/- 3.1 g) were used across all experiments, with equal
+numbers of males and females in every group (Methods, "Animals"; Table 1). The
+micro-constants come from the two force-fed groups: CD1-1 (n = 34) and Pexx-1
+(n = 37), each given 50 mg/kg fluralaner in peanut oil. Three mice were bled by
+terminal cardiac puncture at each early time point up to 72 h, and five mice
+were sampled from the saphenous vein in rotation every week for two months.
+
+The fits are naive-pooled: the mean concentration at each time point was fitted
+in PKsolver 2108 for Excel. No inter-individual variability or residual error
+is reported, so both models are deterministic.
+
+The *P. leucopus* profile could not be quantified past day 10. To obtain
+micro-constants for the simulations, the authors fitted the two-compartment
+model to the Pexx-1 data up to day 10 completed with the CD1-1 data from day 14
+on (Figure 1b, red points; Table S5 footnote a).
+
+```{r population}
+str(mod_pexx()$population[c("species", "n_subjects", "age_range", "dose_range")])
+```
+
+# Source trace
+
+| Equation / parameter | CD-1 value | *P. leucopus* value | Source location |
+|----------------------|-----------:|--------------------:|-----------------|
+| `d/dt(depot) = -ka * depot` | n/a | n/a | Methods, "Pharmacokinetic model", dG/dt |
+| `d/dt(central) = ka*depot - k12*central + k21*peripheral1 - kel*central` | n/a | n/a | Methods, dCp/dt |
+| `d/dt(peripheral1) = k12*central - k21*peripheral1` | n/a | n/a | Methods, dP/dt |
+| `ka` (1/day) | 2.61 | 21.06 | Table S5 |
+| `kel` (k10, 1/day) | 2.06 | 0.41 | Table S5 |
+| `k12` (1/day) | 0.44 | 0.02 | Table S5 |
+| `k21` (1/day) | 0.05 | 0.03 | Table S5 |
+| `vc` (L/kg) | 1 (fixed) | 1 (fixed) | Implicit in the volume-free ODEs; settled by Figure 3 and the Results scenario percentages (below) |
+| `Cc = 1000 * central / vc` (ng/mL) | n/a | n/a | Cp reported in ng/mL; dose in mg/kg |
+
+## The concentration scale
+
+The printed ODEs carry no volume. The dose "introduced in the model through
+parameter G" enters a gut state, and the central state *is* the plasma
+concentration Cp in ng/mL. Table S5 reports only the four micro-constants, so
+the dose-to-concentration scale has to be recovered from the paper's own
+simulations.
+
+Entering a dose of D mg/kg as 1000 x D ng/mL, which is an apparent volume of
+exactly 1 L/kg, reproduces every simulated quantity the paper prints:
+
+* the four scenario percentages in Results;
+* the 80 mg/kg minimum CD-1 dose and the 10 mg/kg weekly regimen for
+  *P. leucopus*;
+* scenarios A and B;
+* the Figure 3 step functions;
+* the Figure 4 peaks.
+
+This is checked below. The models therefore carry `vc` as a fixed 1 L/kg, and
+`Cc` is on the concentration scale of the published simulations.
+
+That scale is **not** the scale of the fitted curves in Figure 1 and Table 2,
+which describe the observed data. This is documented under
+[Assumptions and deviations](#assumptions-and-deviations).
+
+# Single 50 mg/kg dose: Figure 1 and Table 2
+
+```{r single-dose}
+obs_times <- sort(unique(c(seq(0, 2, by = 0.01), seq(2, 60, by = 0.1))))
+ev_single <- rxode2::et(amt = 50, cmt = "depot") |>
+  rxode2::et(obs_times, cmt = "central")
+
+sim_single <- bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_cd1, ev_single)) |> mutate(species = "CD-1 (CD1-1)"),
+  as.data.frame(rxode2::rxSolve(mod_pexx, ev_single)) |> mutate(species = "P. leucopus (Pexx-1)")
+)
+```
+
+```{r figure-1, fig.height = 5}
+# Replicates the model curves of Figure 1 (a: CD1-1, b: Pexx-1) on the
+# published simulation scale. Figure 1's own fitted lines peak near 7000 and
+# 10,000 ng/mL; see "The concentration scale".
+ggplot(sim_single |> filter(time > 0), aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~species, ncol = 1) +
+  scale_y_log10(limits = c(1, 1e5)) +
+  labs(
+    x = "Time (days)", y = "Fluralaner Cp (ng/mL)",
+    title = "Single 50 mg/kg oral dose, typical prediction",
+    caption = "Replicates the model curves of Figure 1 of Pelletier 2024 (simulation scale)."
+  )
+```
+
+## PKNCA
+
+```{r pknca}
+nca_conc <- sim_single |>
+  filter(!is.na(Cc)) |>
+  mutate(id = 1L) |>
+  select(id, time, Cc, species)
+nca_dose <- sim_single |>
+  distinct(species) |>
+  mutate(id = 1L, time = 0, amt = 50)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | species + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | species + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+Table 2 gives Tmax in hours and AUC in day x ng/mL. Tmax is converted to days
+below. Table 2 has no terminal half-life for Pexx-1, because its column comes
+from a one-compartment fit. That cell is left empty.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~species,               ~cmax,   ~tmax,     ~aucinf.obs, ~half.life,
+  "CD-1 (CD1-1)",         7357.0,  9.4 / 24,  9495.5,      17.6,
+  "P. leucopus (Pexx-1)", 10070.4, 4.5 / 24,  25470.6,     NA
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "species",
+  units = c(cmax = "ng/mL", tmax = "day", aucinf.obs = "day*ng/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (simulation scale) vs. Table 2. * differs by >20%.")
+```
+
+Two kinds of row are starred, for different reasons.
+
+* **Cmax and AUC are starred because of the concentration scale.** For CD-1,
+  the simulated Cmax and AUC are both about 2.5 times Table 2, while Tmax and
+  the terminal half-life agree.
+* **The *P. leucopus* column compares two different models.** Table 2's Pexx-1
+  column is the one-compartment fit (footnote b). The packaged model is the
+  two-compartment fit that included the CD-1 data past day 10.
+
+The scale-free CD-1 quantities are asserted below. All of them come from the
+same CD1-1 fit as Table S5:
+
+* Tmax;
+* the absorption, alpha and beta half-lives;
+* Cmax/AUC, the ratio in which the volume cancels.
+
+```{r single-dose-gates}
+nca_wide <- as.data.frame(nca_res) |>
+  select(species, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+cd1 <- nca_wide |> filter(species == "CD-1 (CD1-1)")
+pexx <- nca_wide |> filter(species == "P. leucopus (Pexx-1)")
+
+# Hybrid rate constants of the CD-1 two-compartment model
+k <- c(ka = 2.61, kel = 2.06, k12 = 0.44, k21 = 0.05)
+s <- k[["kel"]] + k[["k12"]] + k[["k21"]]
+alpha <- (s + sqrt(s^2 - 4 * k[["kel"]] * k[["k21"]])) / 2
+beta <- (s - sqrt(s^2 - 4 * k[["kel"]] * k[["k21"]])) / 2
+half_lives <- data.frame(
+  quantity = c("ka half-life (h)", "alpha half-life (h)", "beta half-life (day)", "Cmax / AUCinf (1/day)"),
+  model = c(log(2) / k[["ka"]] * 24, log(2) / alpha * 24, log(2) / beta, cd1$cmax / cd1$aucinf.obs),
+  table2 = c(6.4, 6.6, 17.6, 7357.0 / 9495.5)
+)
+knitr::kable(half_lives, digits = 3, caption = "Scale-free CD-1 quantities vs. Table 2 (CD1-1 column).")
+
+stopifnot(
+  abs(cd1$tmax * 24 - 9.4) < 0.3,
+  abs(pexx$tmax * 24 - 4.5) < 0.3,
+  abs(half_lives$model[1] / 6.4 - 1) < 0.02,
+  abs(half_lives$model[2] / 6.6 - 1) < 0.02,
+  # k21 is printed to one significant figure (0.05), which moves beta by ~4%.
+  abs(half_lives$model[3] / 17.6 - 1) < 0.06,
+  abs(half_lives$model[4] / (7357.0 / 9495.5) - 1) < 0.03,
+  # The simulation scale sits ~2.5-fold above the fitted CD-1 scale; a change
+  # of vc or of the 1000 factor in Cc would move this ratio.
+  abs(cd1$cmax / 7357.0 - 2.56) < 0.1
+)
+```
+
+# Treatment-scenario simulations: Figure 3 and the Results percentages
+
+The authors crossed 100 doses (10 to 1000 mg/kg in steps of 10) with 30 dosing
+intervals (7 to 210 days in steps of 7) over a 210-day season. A scenario
+"protects" when Cp stays above 196 ng/mL, the lowest concentration with 100%
+efficacy, or above 119 ng/mL, the lowest with 75% efficacy, for the whole
+season.
+
+The models are linear in dose. So each interval is solved once for a 1 mg/kg
+dose, and the season minimum of every dose level is that minimum times the
+dose. The minimum is taken from the first peak on, because Cp starts at zero
+before the first bait is absorbed.
+
+```{r scenarios}
+taus <- seq(7, 210, by = 7)
+doses <- seq(10, 1000, by = 10)
+season_times <- seq(0, 210, by = 0.01)
+
+season_min <- function(mod, tau) {
+  n_addl <- ceiling(210 / tau) - 1
+  ev <- if (n_addl > 0) {
+    rxode2::et(amt = 1, cmt = "depot", ii = tau, addl = n_addl)
+  } else {
+    rxode2::et(amt = 1, cmt = "depot")
+  }
+  ev <- rxode2::et(ev, season_times, cmt = "central")
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev))
+  sim <- sim[sim$time <= 210, ]
+  first_peak <- sim$time[which.max(sim$Cc[sim$time < min(tau, 7)])]
+  min(sim$Cc[sim$time >= first_peak])
+}
+
+unit_min <- bind_rows(
+  data.frame(species = "CD-1", tau = taus, cmin = vapply(taus, function(x) season_min(mod_cd1, x), 0)),
+  data.frame(species = "P. leucopus", tau = taus, cmin = vapply(taus, function(x) season_min(mod_pexx, x), 0))
+)
+
+grid <- tidyr::crossing(unit_min, dose = doses, threshold = c(196, 119)) |>
+  mutate(protected = dose * cmin > threshold)
+
+max_interval <- grid |>
+  group_by(species, threshold, dose) |>
+  summarise(max_tau = if (any(protected)) max(tau[protected]) else 0, .groups = "drop")
+```
+
+```{r figure-3}
+# Replicates Figure 3 (a: CD-1, b: P. leucopus).
+ggplot(max_interval, aes(dose, max_tau, linetype = factor(threshold, levels = c(196, 119)))) +
+  geom_step() +
+  facet_wrap(~species) +
+  scale_y_continuous(breaks = seq(0, 126, by = 14)) +
+  labs(
+    x = "Dose (mg/kg)", y = "Interval (days)", linetype = "Cp threshold (ng/mL)",
+    caption = "Replicates Figure 3 of Pelletier 2024."
+  )
+```
+
+The Results section reports the share of the 3000 scenarios that protect for
+the whole season. It gives 32% (*P. leucopus*) and 22% (CD-1) at 196 ng/mL, and
+40% and 27% at 119 ng/mL.
+
+```{r scenario-counts}
+counts <- grid |>
+  group_by(species, threshold) |>
+  summarise(n_protected = sum(protected), .groups = "drop") |>
+  mutate(
+    pct = 100 * n_protected / 3000,
+    published_pct = c(22, 27, 32, 40)[match(paste(species, threshold), c("CD-1 196", "CD-1 119", "P. leucopus 196", "P. leucopus 119"))]
+  )
+knitr::kable(counts, digits = 1, caption = "Protected scenarios out of 3000 vs. Results.")
+
+look_up <- function(sp, thr, d) {
+  max_interval$max_tau[max_interval$species == sp & max_interval$threshold == thr & max_interval$dose == d]
+}
+stopifnot(
+  # Results: 32% / 22% (196 ng/mL) and 40% / 27% (119 ng/mL), whole percent
+  all(round(counts$pct) == counts$published_pct),
+  # Discussion: no CD-1 dose below 80 mg/kg protects at 196 ng/mL
+  min(max_interval$dose[max_interval$species == "CD-1" & max_interval$threshold == 196 & max_interval$max_tau > 0]) == 80,
+  # Abstract: 10 mg/kg at least every 7 days protects P. leucopus
+  look_up("P. leucopus", 196, 10) == 7,
+  # Results: scenario A (250 mg/kg every 42 days) and B (50 mg/kg every 14 days)
+  look_up("P. leucopus", 196, 250) >= 42,
+  look_up("P. leucopus", 196, 50) >= 14,
+  # Figure 3 end points at 1000 mg/kg (a: 70 / 77 days; b: 98 / 119 days)
+  look_up("CD-1", 196, 1000) == 70, look_up("CD-1", 119, 1000) == 77,
+  look_up("P. leucopus", 196, 1000) == 98, look_up("P. leucopus", 119, 1000) == 119
+)
+```
+
+# Figure 4: example regimens in *P. leucopus*
+
+In Figure 4, Q is the number of doses in the 210-day season. Each scenario is
+listed below as the per-dose amount, Q and the dosing interval:
+
+| Scenario | Dose (mg/kg) | Q | Interval |
+|----------|-------------:|--:|----------|
+| A | 250 | 5 | every 42 days |
+| B | 50 | 15 | every 14 days |
+| C | 10 | 2 | every 105 days |
+| D | 5 | 210 | daily |
+| E | 10,000 | 2 | every 105 days |
+| F | 1000 | 30 | every 7 days |
+
+```{r figure-4, fig.height = 6}
+scen <- tibble::tribble(
+  ~scenario,               ~dose, ~n_doses,
+  "A - 250 mg/kg Q5",      250,   5,
+  "B - 50 mg/kg Q15",      50,    15,
+  "C - 10 mg/kg Q2",       10,    2,
+  "D - 5 mg/kg Q210",      5,     210,
+  "E - 10,000 mg/kg Q2",   10000, 2,
+  "F - 1000 mg/kg Q30",    1000,  30
+)
+fig4_times <- seq(0, 210, by = 0.05)
+sim_fig4 <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+  ev <- rxode2::et(amt = scen$dose[i], cmt = "depot", ii = 210 / scen$n_doses[i], addl = scen$n_doses[i] - 1) |>
+    rxode2::et(fig4_times, cmt = "central")
+  as.data.frame(rxode2::rxSolve(mod_pexx, ev)) |> mutate(scenario = scen$scenario[i])
+}))
+
+ggplot(sim_fig4 |> filter(time > 0), aes(time, Cc)) +
+  geom_line(linewidth = 0.3) +
+  geom_hline(yintercept = 196, linetype = "dashed", colour = "red") +
+  facet_wrap(~scenario, ncol = 2) +
+  scale_y_log10(limits = c(1, 1e8)) +
+  labs(
+    x = "Time (days)", y = "Cp (ng/mL)",
+    caption = "Replicates the right-hand panels of Figure 4 of Pelletier 2024; red line 196 ng/mL."
+  )
+
+peak_a <- max(sim_fig4$Cc[sim_fig4$scenario == "A - 250 mg/kg Q5"])
+peak_e <- max(sim_fig4$Cc[sim_fig4$scenario == "E - 10,000 mg/kg Q2"])
+# Figure 4 panels A and E peak near 10^5.4 and 10^7 ng/mL on the plotted axis.
+stopifnot(abs(log10(peak_a) - 5.37) < 0.1, abs(log10(peak_e) - 6.98) < 0.1)
+```
+
+# Assumptions and deviations
+
+* **Concentration scale (fixed `vc = 1 L/kg`).** The published ODEs have no
+  volume, and Table S5 prints only micro-constants. The maintainers recovered
+  the scale from the paper's own simulations. With a dose of D mg/kg entered as
+  1000 x D ng/mL, the models reproduce:
+  * all four Results percentages;
+  * the 80 mg/kg and 10 mg/kg statements;
+  * the Figure 3 end points;
+  * the Figure 4 peaks.
+
+  The packaged models therefore use the scale the paper's treatment
+  conclusions rest on.
+* **The simulation scale is not the scale of the fitted curves.** The CD1-1 fit
+  behind Table S5 gives Cmax 7357 ng/mL and AUC 9495.5 day x ng/mL (Table 2).
+  These imply an apparent V/F of about 2.5 L/kg (Cmax 2.56 L/kg, AUC 2.52 L/kg),
+  so the published simulation scale overstates CD-1 concentrations about
+  2.5-fold.
+
+  For *P. leucopus*, the Figure 1b fitted line peaks near 10,000 ng/mL against
+  about 46,000 ng/mL here, roughly 4.6-fold. That fit's own volume is not
+  reported.
+
+  Users who need concentrations on the scale of the observed data can change
+  `lvc`. For CD-1, for example, use
+  `mod_cd1 |> rxode2::ini(lvc = fixed(log(2.52)))`. The maintainers did not
+  ship that back-solved value as the default. It is not a reported parameter,
+  and no comparable value exists for *P. leucopus*.
+* **No variability.** The fits are naive-pooled fits to mean concentrations in
+  PKsolver. No IIV or residual error is reported, so neither model has random
+  effects or an error model.
+* **Rounded micro-constants.** Table S5 prints `k21` to one significant figure
+  for both species (0.05 and 0.03 1/day). The CD-1 beta half-life computed from
+  the printed constants is 16.9 days, against 17.6 days in Table 2.
+* **The *P. leucopus* model includes CD-1 data.** Its micro-constants come
+  from a fit of the Pexx-1 data up to day 10, completed with CD1-1 data past day
+  10, as the authors did. The authors note that this may underestimate the
+  terminal *P. leucopus* concentrations.
+* **Bait groups not packaged.** Two-compartment fits are reported for the bait
+  groups CD1-2 and CD1-3 (Figure 2; Table 2 half-lives, AUC and MRT). Neither
+  their micro-constants nor `ka` is printed, so they cannot be reconstructed.
+  Group Pexx-2 was analysed by NCA only.
+* **Efficacy is a threshold, not a model.** Efficacy against larvae was
+  summarised as Poisson rate ratios at six time points (Table S2), and the
+  simulations use the two concentration thresholds 196 and 119 ng/mL. No
+  exposure-response model was fitted, so there is no PD layer to package.
+* **Protection criterion.** The paper does not define how the initial rise from
+  Cp = 0 is treated. The maintainers take the season minimum from the first
+  peak on, which reproduces the published percentages.
+* No correction notice for this article was found on EuropePMC as of
+  2026-12-09.

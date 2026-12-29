@@ -1,0 +1,31 @@
+names:
+- CONMED_CYP3A4_INH_MOD
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject / dose-record with concomitant coadministration of a moderate
+  CYP3A4 inhibitor (FDA/EMA classification of "moderate": AUC increase >= 2-fold and
+  < 5-fold for a sensitive CYP3A4 substrate; representative agents include cyclosporine,
+  erythromycin, diltiazem, verapamil, fluconazole, and grapefruit juice), 0 = no moderate
+  CYP3A4 inhibitor coadministration during the observation window (whether no CYP3A4
+  inhibitor at all, or a weak or strong inhibitor only). Time-varying per record.
+  Strength-stratified companion to the broader `CONMED_CYP3A4_INH` and sibling to
+  `CONMED_CYP3A4_INH_STRONG`; distinct from `CONMED_CYP3A4_INH_HI` / `CONMED_CYP3A4_INH_LO`,
+  which stratify by cumulative exposure duration rather than by inhibitor-strength
+  tier.'
+reference_category: 0 (no moderate CYP3A4 inhibitor coadministration; a subject on
+  a weak or strong inhibitor, or on none, falls here when using this indicator alone).
+  When paired with `CONMED_CYP3A4_INH_STRONG`, both = 0 selects the pooled "no moderate
+  or strong inhibitor" reference.
+example_models:
+- Wada_2023_sparsentan.R
+- Jiang_2021_ivosidenib.R
+- Fudio_2023_lurbinectedin.R
+notes: Per-model `covariateData[[CONMED_CYP3A4_INH_MOD]]$notes` must document which
+  specific agents the source paper classified as moderate and what happens to the
+  weak stratum (pooled into the reference, or carried in a separate `CONMED_CYP3A4_INH_WEAK`
+  indicator). The remaining sibling `CONMED_CYP3A4_INH_WEAK` is registered below,
+  founded by `Willmann_2018a_rivaroxaban.R`, which estimates all three strengths simultaneously
+  as separate indicators.
+gloss: canonical for concomitant moderate CYP3A4 inhibitor coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,24 @@
+names:
+- STUDY_NIPOCALIMAB_PHASE1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in a Phase 1 study of the Valenzuela 2025 pooled
+  nipocalimab analysis (MOM-M281-001, MOM-M281-007, MOM-M281-010, EDI1001, EDI1002
+  -- healthy participants); 0 = Phase 2 study (MOM-M281-004 / Vivacity-MG -- participants
+  with gMG). Used to switch the proportional PK residual-error magnitude per study
+  phase.
+reference_category: 0 (Phase 2).
+source_aliases:
+- alias: PHASE1
+  note: '`PHASE1` -- prior canonical name (pre-2026-06-19 paper-specific-disambiguation
+    standardization). Generic single-token name collided with the parallel `PHASE2`
+    canonical from Farrell 2012 that picks the opposite reference category.'
+  from: bullet
+example_models: Valenzuela_2025_nipocalimab.R
+notes: Valenzuela 2025 Table 3 reports proportional PK residual 0.0834 (Phase 1) vs
+  0.367 (Phase 2). Distinct from Farrell 2012 `STUDY_FARLETUZUMAB_PHASE2` -- the reference
+  category is inverted (Valenzuela 2025 picks Phase 1 as the 1-level).
+gloss: canonical for Phase I study cohort indicator in the Valenzuela 2025 nipocalimab
+  pooled analysis
+section: Formulation / assay / study

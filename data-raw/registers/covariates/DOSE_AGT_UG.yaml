@@ -1,0 +1,23 @@
+names:
+- DOSE_AGT_UG
+type: continuous
+scope: specific
+units: ug
+description: 'Per-observation intravenous-bolus dose of exogenous angiotensin administered
+  as a pharmacologic probe during an angiotensin-challenge phase I protocol, expressed
+  as ug of angiotensin II equivalents. For an angiotensin II bolus this is the literal
+  injected mass; for an angiotensin I bolus, multiply by Q = 0.78 (molar-weight ratio
+  between angiotensin I and angiotensin II) before populating this column. Each row
+  in the event table carries the dose given immediately before the observed BP peak
+  was sampled. Units: Ang II equivalents.'
+example_models: BuchwalderCsajka_1999_angiotensin.R
+notes: 'Reference: none (continuous). Per-observation challenge-dose column for the
+  algebraic Emax angiotensin-challenge PD model. Differs from the standard rxode2
+  `AMT` / `EVID = 1` dosing column because the model is purely algebraic (no PK, no
+  ODEs); the dose enters the model() block as a covariate symbol rather than via a
+  dosing event. Specific scope because the column''s semantics (Q-corrected angiotensin
+  dose) are tied to angiotensin-challenge protocols; future angiotensin-challenge
+  extractions may reuse this canonical.'
+gloss: canonical for per-observation angiotensin challenge dose in ug of angiotensin
+  II equivalents
+section: Receptor-binding ligand selection and pharmacological-chain inputs

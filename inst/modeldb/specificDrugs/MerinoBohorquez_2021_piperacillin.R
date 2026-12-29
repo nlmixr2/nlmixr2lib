@@ -157,7 +157,7 @@ MerinoBohorquez_2021_piperacillin <- function() {
     # clearance-arm canonicals lcl_nonren (intercept: clearance at zero
     # creatinine clearance) and lcl_renal (slope arm), as in
     # Sime_2019_tazobactam.R.
-    lcl_nonren <- log(4.556)
+    lcl_nonrenal <- log(4.556)
     label("Clearance intercept, the arm independent of creatinine clearance (L/h)")
     # Table 2 'Intercept (L/h)': mean 4.556, SD 5.035, median 3.503
     lcl_renal <- log(1.353)
@@ -179,7 +179,7 @@ MerinoBohorquez_2021_piperacillin <- function() {
     #   Slope:     1.032 / 1.353 = 0.76275 -> log(0.76275^2 + 1) = 0.458556
     #   Vc:       23.349 / 30.68 = 0.76105 -> log(0.76105^2 + 1) = 0.456917
     # =====================================================================
-    etalcl_nonren ~ log(1 + 1.10514^2)  # Table 2 Intercept: SD 5.035 / mean 4.556
+    etalcl_nonrenal ~ log(1 + 1.10514^2)  # Table 2 Intercept: SD 5.035 / mean 4.556
     etalcl_renal ~ log(1 + 0.76275^2)  # Table 2 Slope: SD 1.032 / mean 1.353
     etalvc ~ log(1 + 0.76105^2)  # Table 2 Vc: SD 23.349 / mean 30.68
 
@@ -208,9 +208,9 @@ MerinoBohorquez_2021_piperacillin <- function() {
 
     # Individual parameters. Each clearance arm carries its own eta because
     # Table 2 reports a separate SD for the intercept and for the slope.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- exp(lcl_renal + etalcl_renal) * crcl_lh
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

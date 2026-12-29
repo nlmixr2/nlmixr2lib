@@ -1,0 +1,28 @@
+names:
+- pctofftime
+role: 'Percentage of a patient''s awake time spent in the OFF state (the state of
+  reduced levodopa benefit, with re-emergent motor symptoms) in Parkinson disease
+  with levodopa-related motor response complications. The standard primary efficacy
+  endpoint of adjunctive-therapy trials in that population, recorded from patient
+  diaries. **Sign convention: LOWER is better** -- a treatment effect drives the state
+  down, so an Emax term acting on this endpoint carries a negative Emax. The state
+  is a percentage on a 0-100 scale but is not bounded by the model, so it should not
+  be given a logit / probit transform unless the source paper declares one.'
+source_aliases:
+- alias: POFF
+  note: '`POFF` -- Knebel 2012 paper notation (the structural equations write `POFFi
+    = PDDPEi + IEi` and the observation `POFF = POFFi * exp(eps1) + eps2`).'
+  from: header
+example_models: Knebel_2012_istradefylline_offtime.R
+notes: Distinct from the covariate `OFFTIME_BL` in `covariate-columns.md`, which carries
+  the baseline daily OFF time in **hours per day** rather than as a percentage; the
+  two are related through each subject's awake-time denominator, which Knebel 2012
+  does not report, so neither can be derived from the other. Also distinct from the
+  endpoint's own structural baseline, which is the `e0` parameter rather than a separate
+  state. A future Parkinson model fitting the ABSOLUTE daily OFF time in hours should
+  register a companion `offtime`, and one fitting the change from baseline should
+  register `pctofftimecfb`, exactly as `das28` and `das28cfb` are separated. The ON-time
+  mirror of that anticipated companion is now registered as `ontime`, immediately
+  below; `offtime` itself is still unregistered and awaits a model that fits it.
+gloss: canonical percentage-OFF-time PD output
+section: Paper-specific PD-endpoint output states

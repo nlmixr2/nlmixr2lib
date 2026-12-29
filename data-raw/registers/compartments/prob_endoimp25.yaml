@@ -1,0 +1,19 @@
+names:
+- prob_endoimp25
+role: Probability (0..1) that a patient with inflammatory bowel disease achieves a
+  decrease of AT LEAST 25% from baseline in an endoscopic severity score (in the founding
+  model the Simple Endoscopic Score for Crohn's Disease), in an exposure-response
+  model.
+source_aliases:
+- alias: ER25
+  note: '`endoscopic response 25%`, `ER25`.'
+  from: header
+example_models: Mohamed_2020_upadacitinib_endoimp25.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  looser-threshold sibling of `prob_endoimp`: both are RELATIVE, within-patient changes
+  on the same instrument, and a patient meeting the 50% criterion also meets the 25%
+  one, so within a trial `prob_endoimp25 >= prob_endoimp`. Kept as its own canonical
+  because the two thresholds are fitted as separate endpoints with materially different
+  event rates (15% vs 3% on placebo in the founding paper).'
+gloss: canonical endoscopic-response-25% probability output
+section: Paper-specific PD-endpoint output states

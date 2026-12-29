@@ -1,0 +1,38 @@
+names:
+- SNP_ABCB1_RS3842_A_CARRIER
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs3842 single-nucleotide polymorphism
+  (c.4036A>G; 3' untranslated region of the ABCB1 / MDR1 / P-glycoprotein gene), pooled
+  in the **A-allele-carrier** direction. 1 = subject carries at least one A allele
+  (heterozygous G/A or homozygous A/A); 0 = homozygous G/G. Time-fixed per subject
+  (germline genotype). This is the mirror-image pooling of `SNP_ABCB1_RS3842`, which
+  is a G-allele-carrier indicator with A/A as its reference category; register both
+  because **neither column can be derived from the other** -- the heterozygote falls
+  in the `1` group under both poolings, so the mapping G/G, G/A, A/A -> 1, 1, 0 (`SNP_ABCB1_RS3842`)
+  and -> 0, 1, 1 (this column) is not a sign flip or a value inversion. Use whichever
+  column matches the contrast the source paper actually estimated.
+reference_category: 0 (homozygous G/G).
+source_aliases:
+- alias: ABRS3842
+  note: '`ABRS3842` -- Chala 2023 (paper Table 1 row `ABCB1c.4036A > G(rs3842)` with
+    levels `G/G` and `G/A or A/A`; Table 2 row ''Fold of typical CL for subjects with
+    ABCB1.rs3842 G/A or A/A genotype''; supplement Appendix S1 control stream `IF(ABRS3842.EQ.1)
+    ABCB1RS3842 = 1`).'
+  from: bullet
+example_models: Chala_2023_efavirenz.R
+notes: The two rs3842 columns are directionally consistent about the biology even
+  though they pool opposite ways. Mukonzo 2009 (Ugandan adults, `SNP_ABCB1_RS3842`)
+  found G-allele carriers had 25.7% higher relative bioavailability, i.e. higher efavirenz
+  exposure; Chala 2023 (Ethiopian children, this column) found G/G homozygotes had
+  the lower apparent clearance, i.e. also higher exposure. Both therefore associate
+  the G allele with higher exposure. The cohort genotype distributions differ markedly
+  between the two papers -- Mukonzo 2009 reports a 16.8% observed rs3842 SNP frequency,
+  while Chala 2023 Table 1 reports G/G in 17% and G/A-or-A/A in 80% of subjects --
+  so do not assume a shared reference allele when transcribing a third rs3842 paper;
+  read the paper's own genotype-level table and pick the column whose reference category
+  matches. Distinct from `SNP_ABCB1_RS1045642` (c.3435C>T in exon 26) and `ABCB1_HAP_TTT`
+  (multi-SNP haplotype).
+gloss: canonical for ABCB1 rs3842 (c.4036A>G, 3' UTR) A-allele carrier indicator
+section: Pharmacogenomic SNPs

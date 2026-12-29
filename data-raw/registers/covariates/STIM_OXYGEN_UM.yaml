@@ -1,0 +1,48 @@
+names:
+- STIM_OXYGEN_UM
+type: continuous
+scope: general
+units: uM
+description: Oxygen concentration in the medium, buffer or tissue immediately surrounding
+  the cells (uM). The applied environmental stimulus level that contacts the target
+  directly, on the same footing as the applied-drug members of the `STIM_` family
+  -- not a systemic blood-gas measurement and not a haemoglobin-saturation percentage.
+  Drives the oxygen inhibition of one-electron bioreductive activation in hypoxia-activated-prodrug
+  (HAP) models, where the activating nitro radical anion is back-oxidised by O2 so
+  that prodrug turnover is near-maximal under anoxia and effectively switched off
+  in well-oxygenated cells. Typically enters as the hyperbolic factor `ko2 / (ko2
+  + STIM_OXYGEN_UM)` multiplying a maximal (anoxic) metabolic rate constant, and may
+  reappear in an exposure-response term when cell kill is taken to be proportional
+  to the rate of reductive metabolism.
+source_aliases:
+- alias: O2
+  note: '`O2`, `pO2` -- notation variants; note that a value quoted in mmHg must be
+    converted, as this column is in uM (Hong 2019 prints both, 0.2 mmHg = 0.27 uM).'
+  from: bullet
+example_models:
+- Hong_2019_evofosfamide_cellular.R
+- Foehrenbacher_2013_PR104_cellular.R
+notes: 'Reference: enters a hyperbolic inhibition term as the concentration argument;
+  set to 0 for the anoxic arm. Reference values observed: 0 uM = anoxia (95% N2 /
+  5% CO2 gas phase); 180 uM = humidified 20% O2 in the gas phase at 37 degrees C (Hong
+  2019 Supplementary Methods, citing Wenger 2015); < 1 uM is the operational definition
+  of the tumor hypoxic fraction. The fitted half-inhibition constant is 0.27 uM (0.2
+  mmHg) for evofosfamide (Hong 2019) and 0.126 uM for PR-104A (Foehrenbacher 2013
+  Table S1). Promoted to general scope 2026-12-24 on the second HAP extraction (`Foehrenbacher_2013_PR104_cellular.R`,
+  the predecessor paper to Hong 2019); the concept generalises directly across tirapazamine,
+  PR-104A, SN30000 and other bioreductive prodrugs, which share this functional form.
+  Member of the applied-stimulus `STIM_<agent>_<units>` family, whose non-drug members
+  already include the bitter-taste stimulus `STIM_QUININE_MM` and the ligand input
+  nodes `STIM_EGF_NORM` / `STIM_IGF1_NORM` / `STIM_IL6_NORM` / `STIM_TNFA_NORM` /
+  `STIM_DHT_NORM`; oxygen is an applied environmental stimulus rather than an administered
+  drug, which is why it belongs here rather than in `CONC_<drug>_MGL` or the `CP_<drug>`
+  plasma-driver family. **Distinct from the three oxygen-adjacent columns already
+  registered, none of which is interchangeable with it:** `STO2` is a regional tissue
+  haemoglobin *saturation* in percent, `PACO2` is an arterial blood-gas *partial pressure*
+  of a different gas, and `OXYSUP_LOW` / `OXYSUP_HIGH` are binary indicators of supplemental-oxygen
+  *therapy*. A future model needing oxygen as a partial pressure rather than a concentration
+  should register a sibling (e.g. `STIM_OXYGEN_MMHG`) rather than aliasing onto this
+  one, because the conversion is temperature- and solubility-dependent.'
+gloss: canonical for applied oxygen concentration driving a hypoxia-activated-prodrug
+  model
+section: Drug exposure metrics

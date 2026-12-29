@@ -1,0 +1,18 @@
+names:
+- CYP2B6_MISSING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for a subject whose CYP2B6 genotype (or a composite
+  genotype led by CYP2B6) was not available. 1 = genotype missing; 0 = genotyped.
+  When 1, the model ignores the subject's CYP2B6 (and companion) SNP columns and applies
+  the source's missing-genotype coefficient instead.
+reference_category: 0 (genotyped).
+example_models: Duwal_2019_efavirenz.R
+notes: Follows the `<GENE>_MISSING` pattern of [[CYP2C9_MISSING]]. In the founding
+  model the missing level belongs to a composite of two CYP2B6 and two CYP2A6 SNPs;
+  ENCORE1 had 32 of 606 subjects with no genotyping sample, plus a few CYP2A6 amplification
+  failures. Use it only when the source fits a separate coefficient for missing genotype
+  rather than imputing the reference genotype.
+gloss: canonical for CYP2B6 genotype-missing indicator
+section: Pharmacogenomic SNPs

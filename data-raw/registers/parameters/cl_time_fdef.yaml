@@ -1,0 +1,27 @@
+names:
+- cl_time_fdef
+type: paper-named-param
+role: 'Dimensionless fraction by which a clearance falls short of its asymptotic value
+  at the start of therapy, the deficit recovering hyperbolically with time on treatment:
+  `cl(t) = cl * (1 - cl_time_fdef * cl_t50 / (t + cl_t50))`, so `cl(0) = cl * (1 -
+  cl_time_fdef)`, `cl(cl_t50) = cl * (1 - cl_time_fdef / 2)` and `cl(inf) = cl`. The
+  bare `cl` (and every covariate on it) is the ASYMPTOTIC clearance. The half-time
+  is the registered [[cl_t50]] (log scale `lcl_t50`).'
+source_aliases:
+- alias: alpha
+  note: '`alpha` -- Duwal 2019 Section 3.1.2 and Table 1, the ratio of mean day-1
+    to mean steady-state clearance (`alpha = 5.76/9.86 = 0.58`), so `cl_time_fdef
+    = 1 - alpha`; Eq. (4) writes the curve as `CL(t) = CL_t0 + (CL_SS - CL_t0) * (t
+    - t0) / ((t - t0) + T50)`, the empirical autoinduction model of Zhu et al. 2009.'
+  from: bullet
+example_models: Duwal_2019_efavirenz.R
+notes: 'Ratified by the maintainers 2026-11-25 as the hyperbolic member of the time-varying
+  clearance family, mirroring [[cl_exp_fdef]] (same deficit semantics, exponential
+  instead of hyperbolic recovery) and reusing [[cl_t50]]. Linear and not log-transformed:
+  positive for a clearance that rises toward its asymptote (autoinduction). `t` is
+  the time since the first dose, so a model should take it from `tafd()` rather than
+  from absolute time. Distinct from the sigmoidal `cl_time_max` form, whose amplitude
+  is a log-scale change of the t = 0 value rather than a fraction of the asymptote.'
+gloss: canonical fractional deficit of a time-varying clearance below its asymptote,
+  recovering hyperbolically
+section: Paper-named mechanistic parameters

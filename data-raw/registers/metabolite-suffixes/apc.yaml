@@ -1,0 +1,16 @@
+names:
+- apc
+role: 'APC, 7-ethyl-10-[4-N-(5-aminopentanoic acid)-1-piperidino]carbonyloxycamptothecin,
+  the other CYP3A4-mediated oxidative metabolite of irinotecan. APC is pharmacologically
+  inactive and is a terminal product: it is not hydrolysed onward to `sn38`.'
+source_aliases:
+- alias: APC
+  note: '`APC` -- Toshimoto 2017 throughout (Figure 1 metabolic scheme, Supplementary
+    Text, Supplementary Table 4E).'
+  from: bullet
+example_models: Toshimoto_2017_irinotecan_pbpk.R
+notes: Paired with `npc` (see that entry for why the two CYP3A4 oxidative metabolites
+  are separate tokens). Not to be confused with `apap` / `apapg`, the paracetamol
+  tokens.
+gloss: canonical irinotecan APC metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,21 @@
+names:
+- prob_clinical_benefit_6mo
+role: Probability (0..1) that a patient achieves clinical benefit lasting at least
+  6 months -- complete response, partial response or stable disease maintained for
+  >= 6 months by RECIST 1.1 (the source's CBR6) -- in a static landmark exposure-efficacy
+  logistic model.
+source_aliases:
+- alias: CBR6
+  note: '`CBR6` -- Biesdorf 2026.'
+  from: header
+example_models: Biesdorf_2026_cofetuzumabPelidotin_clinical_benefit_6mo.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Wider
+  than `prob_orr` because stable disease counts, and narrower than a plain clinical-benefit
+  or disease-control rate because of the 6-month duration requirement: in Biesdorf
+  2026 the plain clinical-benefit rate had no significant exposure relationship while
+  CBR6 did, so the duration is part of the endpoint and a future plain-CBR or disease-control
+  model takes a different name. Distinct from the multistate occupancy probability
+  `prob_stable_disease`, which is a time-resolved state probability rather than a
+  landmark endpoint.'
+gloss: canonical durable-clinical-benefit probability output
+section: Paper-specific PD-endpoint output states

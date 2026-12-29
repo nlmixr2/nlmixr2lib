@@ -1,0 +1,12 @@
+names:
+- brain_csf
+role: Brain cerebrospinal-fluid compartment for brain-PBPK and brain-distribution
+  PK models. Use this name for the single lumped CSF compartment when a model does
+  not need to resolve CSF anatomical subdivisions; use the `brain_csf_<location>`
+  family below when a model distinguishes CSF subregions (LV / TFV / CM / SAS) mechanistically.
+example_models:
+- Grimm_2023_gantenerumab.R
+- Grimm_2023_trontinemab.R
+- Syvanen_2012_quinidine_rat.R
+gloss: canonical brain CSF compartment
+section: Brain-region namespace

@@ -12,7 +12,8 @@ Morse_2022_acetaminophen <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Enters the Janmahasatian fat-free-mass prediction (Eq. 2), normal fat mass (Eqs. 3-4) for clearances, and directly (Ffat fixed to 1, so NFM = WT) for the volumes. Standard 70 kg.",
-      source_name = "TBM / TBW"
+      source_name = "TBM / TBW",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     HT = list(
       description = "Body height",
@@ -20,7 +21,8 @@ Morse_2022_acetaminophen <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Converted to metres inside model() for the Janmahasatian fat-free-mass equation (Morse 2022 Eq. 2 uses HT in m).",
-      source_name = "HT"
+      source_name = "HT",
+      no_reference = "Input to the fat-free mass computed inside model(); the reference belongs to the FFM size effect."
     ),
     SEXF = list(
       description = "Biological sex, 1 = female, 0 = male",
@@ -88,7 +90,7 @@ Morse_2022_acetaminophen <- function() {
     lq <- log(43.5); label("Intercompartmental clearance Q2 for the standard individual; for a 70 kg reference (L/h)") # Table 2 Q2 = 43.5
     lvp <- log(29.7); label("Peripheral volume V2 for the standard individual; for a 70 kg reference (L)") # Table 2 V2 = 29.7
     lfdepot <- log(0.859); label("Oral bioavailability FPARA (fraction)") # Table 2 FPARA = 0.859
-    ltabs <- log(11.5); label("Absorption half-life for the fasted tablet (min)") # Table 2 T1/2ABS = 11.5 min
+    lthalf_abs <- log(11.5); label("Absorption half-life for the fasted tablet (min)") # Table 2 T1/2ABS = 11.5 min
     ltlag <- log(5.30); label("Absorption lag time for the fasted tablet (min)") # Table 2 TLAG = 5.30 min
 
     # Body-composition (normal fat mass) factors, Eqs. 3-5
@@ -124,7 +126,7 @@ Morse_2022_acetaminophen <- function() {
       0.0110447, -0.232225, 0.282291, 0.217156
     )
     etalfdepot ~ 0.021025 # Table 2 FPARA PPV 14.5% -> 0.145^2
-    etaltabs ~ 0.732736 # Table 2 T1/2ABS PPV 85.6% -> 0.856^2
+    etalthalf_abs ~ 0.732736 # Table 2 T1/2ABS PPV 85.6% -> 0.856^2
     etaltlag ~ 0.9216 # Table 2 TLAG PPV 96.0% -> 0.960^2
     etaRUV ~ 1.1025 # Table 2 RUV PPV 105% -> 1.05^2 (Eq. 8 eta on the residual SD)
 
@@ -161,7 +163,7 @@ Morse_2022_acetaminophen <- function() {
     f_tlag_fast <- form_tab + e_form_apapibu_susp_tlag * FORM_APAPIBU_SUSP + e_form_powder_tlag * FORM_POWDER
     f_tabs_fed <- e_fed_tabs_tablet * form_tab + e_fed_tabs_susp * FORM_APAPIBU_SUSP + e_fed_tabs_powder * FORM_POWDER
     f_tlag_fed <- e_fed_tlag_tablet * form_tab + e_fed_tlag_susp * FORM_APAPIBU_SUSP + e_fed_tlag_powder * FORM_POWDER
-    tabs <- exp(ltabs + etaltabs) * (f_tabs_fast * (1 - FED) + f_tabs_fed * FED)
+    tabs <- exp(lthalf_abs + etalthalf_abs) * (f_tabs_fast * (1 - FED) + f_tabs_fed * FED)
     tlag <- exp(ltlag + etaltlag) * (f_tlag_fast * (1 - FED) + f_tlag_fed * FED)
     ka <- log(2) / (tabs / 60)
 

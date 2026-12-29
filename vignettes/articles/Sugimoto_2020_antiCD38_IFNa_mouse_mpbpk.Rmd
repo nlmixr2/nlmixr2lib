@@ -1,0 +1,510 @@
+---
+title: "Anti-CD38 IgG4-interferon alpha fusion protein minimal PBPK in mice (Sugimoto 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-CD38 IgG4-interferon alpha fusion protein minimal PBPK in mice (Sugimoto 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk"))$description`
+* Article: [Molecules 2020;25(3):535](https://doi.org/10.3390/molecules25030535) ([PMC7037219](https://pmc.ncbi.nlm.nih.gov/articles/PMC7037219/))
+
+# Population
+
+Sugimoto et al. (2020) evaluated the plasma pharmacokinetics and tumor
+distribution of an investigational therapeutic fusion protein (TFP) comprising
+a human IgG4 anti-CD38 monoclonal antibody fused to a modified human interferon
+alpha (>150 kDa) in female immunodeficient SCID mice bearing subcutaneous
+flank xenografts of the human myeloma cell line LP-1 (5.0 x 10^6 cells/mouse,
+passage 8; Section 3.2). Animals received a single intravenous bolus dose of
+1 or 10 mg/kg when tumor volumes reached 300-800 mm^3. Plasma and resected
+tumor samples were collected via terminal destructive sampling at 5 min, 1, 6,
+24, 72, 168, 240, and 336 h post-dose (n = 3 mice per time point per dose
+level; 48 mice total).
+
+Concentrations were quantified using orthogonal bioanalytical assays: an intact
+ligand-binding assay (LBA) and immunocapture-LC/MS assays targeting either an
+interferon alpha signature peptide or a generic human IgG4 Fc signature peptide
+(Sections 2.1-2.4, Tables 1 and 2). The minimal PBPK model was fitted
+simultaneously to the mean LBA plasma and tumor concentration-time profiles at
+both dose levels in Phoenix WinNonlin version 7.0 (Sections 2.5 and 3.7,
+Table 3, Figure 4). Because sampling was destructive and the fit was performed
+on mean profiles, no inter-individual variability or residual-error parameters
+were reported.
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk"))$population`.
+
+# Source trace
+
+Every parameter value and differential equation in
+`inst/modeldb/specificDrugs/Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk.R` is
+annotated inline with its source location. The table below collects the full
+audit trail from Sugimoto et al. (2020).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CLp`) | `log(0.0181)` mL/h (%CV 3.0%) | Table 3, row `CLp` (Fitted data) |
+| `lvc` (`Vp`) | `log(1.74)` mL (%CV 6.5%) | Table 3, row `Vp` (Fitted data) |
+| `lkin_tumor` (`kpt`) | `log(0.00269)` 1/h (%CV 0.85%) | Table 3, row `kpt` (Fitted data) |
+| `lkout_tumor` (`ktp`) | `log(0.0602)` 1/h (%CV 2.6%) | Table 3, row `ktp` (Fitted data) |
+| `sigma_leaky` (`S2`) | `0.475` (%CV 9.9%) | Table 3, row `S2` (Fitted data) |
+| `llymphflow` (`L`) | `fixed(log(0.12))` mL/h | Table 3, row `L` (ref [12], Cao 2013) |
+| `lvisf` (`ISF`) | `fixed(log(4.35))` mL | Table 3, row `ISF` (ref [12], Cao 2013) |
+| `lvlymph` (`Vlymph`) | `fixed(log(1.7))` mL | Table 3, row `Vlymph` (ref [12], Cao 2013) |
+| `lvtumor` (`Vtumor`) | `fixed(log(0.5))` mL | Table 3, row `Vtumor` (Experimental data) |
+| `kp` (`Kp`) | `fixed(0.156)` | Table 3, row `Kp` (Experimental data) |
+| `sigma_tight` (`S1`) | `fixed(0.950)` | Table 3, row `S1` (ref [12], Cao 2013) |
+| `sigma_l` (`SL`) | `fixed(0.2)` | Table 3, row `SL` (ref [25], Garg and Balthasar 2007) |
+| `d/dt(plasma)` | `-cl*cp - l1*(1-sigma_tight)*cp - l2*(1-sigma_leaky)*cp + clymph*lymphflow - kin_tumor*plasma + kout_tumor*tumor` | Section 3.7, Equation FD1/FD2 |
+| `d/dt(tight)` | `l1*(1-sigma_tight)*cp - ctight*l1*(1-sigma_l)` | Section 3.7, Equation FD3 |
+| `d/dt(leaky)` | `l2*(1-sigma_leaky)*cp - cleaky*l2*(1-sigma_l)` | Section 3.7, Equation FD4 |
+| `d/dt(lymph)` | `ctight*l1*(1-sigma_l) + cleaky*l2*(1-sigma_l) - clymph*lymphflow` | Section 3.7, Equation FD5 |
+| `d/dt(tumor)` | `kin_tumor*plasma - kout_tumor*tumor` | Section 3.7, Equation FD6 |
+| `cp`, `ctight`, `cleaky`, `clymph`, `ct` | State amount divided by compartment volume | Section 3.7, Equation FD7 |
+| `vtight`, `vleaky` | `0.65 * visf * kp`, `0.35 * visf * kp` | Section 3.7, Equation FD8 |
+| `l1`, `l2` | `0.33 * lymphflow`, `0.67 * lymphflow` | Section 3.7, Equation FD9 |
+
+# Virtual cohort
+
+Original individual-mouse concentration records are not publicly available, and
+the published minimal PBPK model is deterministic (no inter-individual
+variability or covariates). The model is parameterized in absolute mouse units
+(`ug`, `mL`, `h`). Because the paper administers 1 and 10 mg/kg IV without
+stating the mouse body weight used to convert mg/kg into absolute dose in
+WinNonlin, the simulations below use a 30 g (`0.030 kg`) reference mouse
+weight, giving 30 ug for the 1 mg/kg dose and 300 ug for the 10 mg/kg dose.
+This reference weight is implied directly by Table 3 `CLp = 0.0181 mL/h`
+divided by Table 2 LBA clearance (`0.559-0.624 mL/h/kg`, giving `29.0-32.4 g`)
+and by `Vp * Cmax = 1.74 mL * 17.3 ug/mL = 30.1 ug` at 1 mg/kg, and aligns
+both plasma and tumor curves with Figure 4B.
+
+```{r cohort}
+bw_ref_kg <- 0.030 # 30 g reference mouse (implied by Table 2 CL/Cmax and Table 3 CLp/Vp)
+
+# Dense grid for reproducing Figure 4B smoothly across 0-336 h
+dense_times <- sort(unique(c(
+  0, 5 / 60, 0.25, 0.5, 1, 2, 4, 6, 12,
+  seq(24, 336, by = 12)
+)))
+
+# Exact study sampling times from Section 3.2 (plus time = 0 for PKNCA anchoring)
+study_times <- c(0, 5 / 60, 1, 6, 24, 72, 168, 240, 336)
+
+make_events <- function(times) {
+  doses <- tibble::tibble(
+    id = c(1L, 2L),
+    time = c(0, 0),
+    amt = c(1, 10) * bw_ref_kg * 1000, # ug per 30 g mouse
+    evid = c(1L, 1L),
+    cmt = c("plasma", "plasma"),
+    treatment = c("1 mg/kg IV", "10 mg/kg IV")
+  )
+  obs <- tidyr::crossing(
+    tibble::tibble(
+      id = c(1L, 2L),
+      treatment = c("1 mg/kg IV", "10 mg/kg IV")
+    ),
+    time = times
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "plasma"
+    )
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+
+events_dense <- make_events(dense_times)
+events_study <- make_events(study_times)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk")
+
+sim_dense <- rxode2::rxSolve(
+  mod,
+  events = events_dense,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_study <- rxode2::rxSolve(
+  mod,
+  events = events_study,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Sanity assertions: finite, non-negative concentrations across the horizon
+stopifnot(
+  all(is.finite(sim_dense$Cc)),
+  all(is.finite(sim_dense$Ctumor)),
+  all(sim_dense$Cc >= -1e-6 * max(sim_dense$Cc)),
+  all(sim_dense$Ctumor >= -1e-6 * max(sim_dense$Ctumor))
+)
+```
+
+## Mass-balance and analytical steady-ratio verification
+
+Summing all five ODEs in Section 3.7 yields
+`d/dt(plasma + tight + leaky + lymph + tumor) = -CLp * Cp`, because every
+inter-compartmental transfer cancels identically. Consequently, the exact
+plasma `AUC0-inf` equals `Dose / CLp`, and integrating the tumor ODE from `0`
+to `inf` yields an exact tumor-to-plasma `AUC0-inf` ratio of
+`(kpt / ktp) * (Vp / Vtumor) = (0.00269 / 0.0602) * (1.74 / 0.5) = 0.1555`,
+matching both the experimental `Kp = 0.156` in Table 3 and the LBA 1 mg/kg
+tumor-to-plasma AUC ratio (`229 / 1470 = 0.1558`) in Table 2.
+
+```{r mass-balance}
+# Long-horizon simulation (0 to 2000 h, >19 half-lives, 0.5 h step) to verify
+# exact mass balance and tumor-to-plasma AUC ratio via PKNCA
+long_times <- seq(0, 2000, by = 0.5)
+events_long <- make_events(long_times)
+sim_long <- rxode2::rxSolve(
+  mod,
+  events = events_long,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+dose_long <- events_long |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+dose_long_obj <- PKNCA::PKNCAdose(
+  dose_long,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "ug"
+)
+iv_long <- data.frame(start = 0, end = 2000, auclast = TRUE)
+
+auc_long_plasma <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_long, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+  dose_long_obj,
+  intervals = iv_long,
+  options = list(auc.method = "linear")
+))$result |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, treatment, auc_plasma_num = PPORRES)
+
+auc_long_tumor <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_long, Ctumor ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+  dose_long_obj,
+  intervals = iv_long,
+  options = list(auc.method = "linear")
+))$result |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, treatment, auc_tumor_num = PPORRES)
+
+mb_check <- auc_long_plasma |>
+  dplyr::inner_join(auc_long_tumor, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    dose_ug = ifelse(treatment == "1 mg/kg IV", 30, 300),
+    auc_plasma_exact = dose_ug / 0.0181,
+    ratio_num = auc_tumor_num / auc_plasma_num,
+    ratio_exact = (0.00269 / 0.0602) * (1.74 / 0.5),
+    plasma_rel_err = abs(auc_plasma_num / auc_plasma_exact - 1),
+    ratio_rel_err = abs(ratio_num / ratio_exact - 1)
+  )
+
+stopifnot(
+  all(mb_check$plasma_rel_err < 1e-4),
+  all(mb_check$ratio_rel_err < 1e-4)
+)
+
+mb_check |>
+  dplyr::select(treatment, dose_ug, auc_plasma_num, auc_plasma_exact, ratio_num, ratio_exact) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Dose (ug)" = dose_ug,
+    "Simulated plasma AUC0-2000h (h*ug/mL)" = auc_plasma_num,
+    "Exact Dose/CLp (h*ug/mL)" = auc_plasma_exact,
+    "Simulated tumor/plasma AUC ratio" = ratio_num,
+    "Exact (kpt/ktp)*(Vp/Vtumor)" = ratio_exact
+  ) |>
+  knitr::kable(digits = 4, caption = "Analytical mass-balance and tumor-to-plasma AUC ratio verification.")
+```
+
+# Replicate published figures
+
+```{r figure-4b, fig.width = 7.5, fig.height = 3.8}
+# Replicates Figure 4B of Sugimoto et al. (2020): fitted minimal PBPK
+# plasma (left) and tumor (right) concentration-time curves after single IV
+# bolus doses of 1 mg/kg (dotted line) and 10 mg/kg (solid line).
+fig4b_df <- sim_dense |>
+  dplyr::select(time, treatment, Cc, Ctumor) |>
+  tidyr::pivot_longer(
+    cols = c("Cc", "Ctumor"),
+    names_to = "matrix",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    matrix = factor(
+      matrix,
+      levels = c("Cc", "Ctumor"),
+      labels = c("Plasma conc. (ug/mL)", "Tumor conc. (ug/g)")
+    ),
+    treatment = factor(treatment, levels = c("10 mg/kg IV", "1 mg/kg IV"))
+  ) |>
+  dplyr::filter(conc > 0)
+
+ggplot(fig4b_df, aes(x = time, y = conc, linetype = treatment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~matrix, scales = "free_y") +
+  scale_y_log10(limits = c(0.01, 500), breaks = c(0.01, 0.1, 1, 10, 100)) +
+  scale_x_continuous(limits = c(0, 400), breaks = seq(0, 400, by = 100)) +
+  scale_linetype_manual(values = c("10 mg/kg IV" = "solid", "1 mg/kg IV" = "dotted")) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration",
+    linetype = "Dose",
+    title = "Figure 4B - Simulated plasma and tumor concentration-time profiles",
+    caption = "Replicates Figure 4B of Sugimoto et al. (2020) for 1 and 10 mg/kg IV in a 30 g mouse."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+PKNCA is run separately on the plasma (`Cc`) and tumor (`Ctumor`) profiles
+sampled at the exact study schedule of Section 3.2 (0, 5 min, 1, 6, 24, 72,
+168, 240, and 336 h) using the linear trapezoidal rule (`auc.method = "linear"`),
+matching Section 3.7 ("The AUC were calculated by non-compartmental analysis
+(NCA) using the linear trapezoidal rule").
+
+```{r pknca-plasma}
+sim_nca_plasma <- sim_study |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (for IV bolus, sim_study already includes time = 0)
+sim_nca_plasma <- dplyr::bind_rows(
+  sim_nca_plasma,
+  sim_nca_plasma |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_study |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_plasma <- PKNCA::PKNCAconc(
+  sim_nca_plasma,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "ug"
+)
+
+# Compute AUClast (0-336 h), AUCinf, Cmax (t=0 bolus peak 17.24 / 172.4 ug/mL,
+# within 0.3% of the 5 min sample 17.19 / 171.9 ug/mL), and terminal half-life.
+intervals_plasma <- data.frame(
+  start = 0,
+  end = 336,
+  cmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE
+)
+
+nca_plasma_data <- PKNCA::PKNCAdata(
+  conc_plasma,
+  dose_obj,
+  intervals = intervals_plasma,
+  options = list(auc.method = "linear")
+)
+nca_plasma_res <- PKNCA::pk.nca(nca_plasma_data)
+```
+
+```{r pknca-tumor}
+sim_nca_tumor <- sim_study |>
+  dplyr::filter(!is.na(Ctumor)) |>
+  dplyr::mutate(Ctumor = pmax(Ctumor, 0)) |>
+  dplyr::select(id, time, Ctumor, treatment)
+
+sim_nca_tumor <- dplyr::bind_rows(
+  sim_nca_tumor,
+  sim_nca_tumor |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Ctumor = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_tumor <- PKNCA::PKNCAconc(
+  sim_nca_tumor,
+  Ctumor ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+intervals_tumor <- data.frame(
+  start = 0,
+  end = 336,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_tumor_data <- PKNCA::PKNCAdata(
+  conc_tumor,
+  dose_obj,
+  intervals = intervals_tumor,
+  options = list(auc.method = "linear")
+)
+nca_tumor_res <- PKNCA::pk.nca(nca_tumor_data)
+```
+
+## Comparison against published NCA
+
+Table 2 of Sugimoto et al. (2020) reports mean LBA plasma and tumor NCA
+metrics after single 1 and 10 mg/kg IV doses (the LBA profiles are the exact
+dataset fitted by the minimal PBPK model in Section 2.5 and Figure 4B).
+
+```{r nca-compare-plasma}
+published_plasma <- tibble::tribble(
+  ~treatment,    ~cmax, ~auclast, ~half.life,
+  "1 mg/kg IV",  17.3,  1470,     98.1,
+  "10 mg/kg IV", 194,   16200,    90.8
+)
+
+cmp_plasma <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_plasma_res,
+  reference = published_plasma,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_plasma,
+  caption = "Plasma simulated vs. published LBA NCA (Sugimoto 2020 Table 2). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify all plasma NCA comparisons lie within 20% of published LBA Table 2 values
+stopifnot(nrow(cmp_plasma) == 6L, !any(grepl("\\*", cmp_plasma$`% diff`)))
+```
+
+```{r nca-compare-tumor}
+published_tumor <- tibble::tribble(
+  ~treatment,    ~cmax, ~auclast,
+  "1 mg/kg IV",  2.31,  229,
+  "10 mg/kg IV", 14.0,  2210
+)
+
+cmp_tumor <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tumor_res,
+  reference = published_tumor,
+  by = "treatment",
+  units = c(cmax = "ug/g", auclast = "h*ug/g"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tumor,
+  caption = "Tumor simulated vs. published LBA NCA (Sugimoto 2020 Table 2). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify tumor AUClast (both doses) and 10 mg/kg Cmax lie within 20%
+tumor_nondev <- cmp_tumor |>
+  dplyr::filter(!(treatment == "1 mg/kg IV" & grepl("^Cmax", `NCA parameter`)))
+stopifnot(nrow(tumor_nondev) == 3L, !any(grepl("\\*", tumor_nondev$`% diff`)))
+```
+
+Every plasma metric (`Cmax`, `AUC0-336h`, and `t1/2` at both 1 and 10 mg/kg)
+and the tumor `AUC0-336h` (both doses) and 10 mg/kg `Cmax` agree with Table 2
+within 0.3% to 15.0%. The sole starred row is 1 mg/kg tumor `Cmax` (Table 2
+prints `2.31 ug/mL`, whereas the linear model predicts `1.36 ug/g` at 24 h).
+Inspection of Figures 3B and 4B shows that the plotted mean LBA tumor data at
+1 mg/kg peak at approximately `1.1 ug/g` at 72 h (matching the dotted fitted
+curve in Figure 4B at `1.36 ug/g` rather than `2.31 ug/g`), indicating that the
+model faithfully reproduces Figure 4B and that the `2.31` entry in Table 2
+reflects an internal source discrepancy between Table 2 and Figures 3B/4B.
+
+# Assumptions and deviations
+
+- **Reference mouse body weight for mg/kg dosing in the vignette:** Sugimoto
+  et al. (2020) parameterize Table 3 in absolute mouse units (`mL`, `mL/h`) and
+  do not print the mouse body weight used in Phoenix WinNonlin to convert the
+  1 and 10 mg/kg doses into microgram amounts. The packaged model itself has no
+  body-weight assumption and accepts doses directly in `ug` into `plasma`. For
+  validation against Table 2 and Figure 4B, this article uses a 30 g
+  (`0.030 kg`) reference mouse (`30 ug` and `300 ug`), which is implied by
+  `CLp / CL_LBA = 0.0181 / (0.559 to 0.624) = 0.0290 to 0.0324 kg` and
+  `Vp * Cmax(1 mg/kg) = 1.74 * 17.3 = 30.1 ug`, and reproduces the vertical
+  positions of both plasma and tumor curves in Figure 4B.
+- **Tumor concentration units:** Section 3.7 defines `Ct = Xt / Vt` with
+  `Vtumor = 0.5 mL` (`ug/mL`), while Table 1, Figure 3B, and Figure 4B report
+  tumor concentrations in `ug/g` (Table 2 uses the header `ug/mL` for both
+  plasma and tumor). A unit tumor density of 1 g/mL is assumed, so `Ctumor` in
+  `ug/mL` is numerically identical to `ug/g`.
+- **Deterministic model (no IIV or residual error):** Because plasma and tumor
+  samples were harvested destructively (n = 3 mice per time point) and the
+  minimal PBPK model was fitted to mean profiles in Phoenix WinNonlin v7.0,
+  Sugimoto et al. (2020) report neither between-subject variability nor
+  residual-error parameters. Accordingly, the packaged model carries no `eta`
+  or residual-error terms.
+- **Literal `Kp = 0.156` in tight and leaky interstitial volumes:** In Cao et
+  al. (2013), `Kp = 0.8` represents the fraction of interstitial fluid
+  accessible to native IgG1. Sugimoto et al. (2020) instead set `Kp = 0.156`
+  (the experimental tumor-to-plasma ratio; Table 3) inside Equation FD8
+  (`Vtight = 0.65 * ISF * Kp`, `Vleaky = 0.35 * ISF * Kp`). The packaged model
+  follows Equation FD8 and Table 3 literally; using `Kp = 0.156` reproduces the
+  published plasma half-life (`104.5 h` vs `90.8-98.1 h`) and Figure 4B,
+  whereas `Kp = 0.8` shifts the terminal half-life to `137.5 h`.
+- **Table 2 vs. Figure 3B/4B at 1 mg/kg tumor `Cmax`:** Table 2 lists `2.31`
+  for 1 mg/kg LBA tumor `Cmax`, while Figures 3B and 4B plot the 1 mg/kg mean
+  LBA tumor peak near `1.1 ug/g` and the fitted curve peaks at `1.36 ug/g`.
+  This discrepancy is preserved as a documented deviation rather than tuning
+  any parameter.
+- **Canonical naming:** Source parameter symbols are mapped to nlmixr2lib
+  conventions: `CLp -> lcl`, `Vp -> lvc`, `kpt -> lkin_tumor`,
+  `ktp -> lkout_tumor`, `S1 -> sigma_tight`, `S2 -> sigma_leaky`,
+  `SL -> sigma_l`, `L -> llymphflow`, `ISF -> lvisf`, `Vlymph -> lvlymph`,
+  `Vtumor -> lvtumor`, and `Kp -> kp`. Compartments follow the Cao 2013 mPBPK
+  exception (`plasma`, `tight`, `leaky`, `lymph`) plus the canonical `tumor`
+  compartment, with outputs `Cc` (plasma) and `Ctumor` (tumor).
+- **Supplements and errata:** No supplementary files, errata, or corrigenda
+  were present in the PMC article record (PMC7037219, version 1) as of
+  2026-12-08.

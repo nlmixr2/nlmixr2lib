@@ -1,0 +1,9 @@
+names:
+- fd_total
+type: paper-named-param
+role: Sum of fractional distribution parameters.
+example_models:
+- Cheng_2026_levamisole_mpbpk.R
+- Jeong_2021_metformin_mpbpk.R
+gloss: canonical sum of fractional distribution parameters
+section: Paper-named mechanistic parameters

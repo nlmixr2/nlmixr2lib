@@ -89,7 +89,7 @@ Lee_2021_primaquine <- function() {
 
     # Liver plasma flow, fixed from 90 L/h liver blood flow and a
     # haematocrit of 45% (90 * 0.55).
-    lqh <- fixed(log(49.5)); label("Liver plasma flow QH (L/h)") # Section 2.5.2 'The liver plasma flow rate was fixed to 49.5 L/h'
+    lq_liver <- fixed(log(49.5)); label("Liver plasma flow QH (L/h)") # Section 2.5.2 'The liver plasma flow rate was fixed to 49.5 L/h'
 
     # Inter-individual variability. Table 2 reports each omega as 'CV%';
     # the %RSE column is on the SD scale (the V3 and KA RSEs of 13.4% and
@@ -126,7 +126,7 @@ Lee_2021_primaquine <- function() {
       e_cyp2d6_clint_cyp2d6 * (CYP2D6 - 1.5) + e_wt_clint_cyp2d6 * (WT - 77.45))
     cl_cpq <- exp(lcl_cpq + etalcl_cpq)
     vc_cpq <- exp(lvc_cpq)
-    qh <- exp(lqh)
+    q_liver <- exp(lq_liver)
 
     # 3. Well-stirred liver (Goncalves 2017, the model Lee 2021 builds
     #    on): E_H = CL_int / (QH + CL_int) with CL_int the sum of the two
@@ -139,9 +139,9 @@ Lee_2021_primaquine <- function() {
     #    intrinsic clearances drain the liver in addition to
     #    QH * (1 - E_H).
     clint <- clint_mao + clint_cyp2d6
-    eh <- clint / (qh + clint)
-    clh_mao <- qh * clint_mao / (qh + clint)
-    clh_cyp2d6 <- qh * clint_cyp2d6 / (qh + clint)
+    eh <- clint / (q_liver + clint)
+    clh_mao <- q_liver * clint_mao / (q_liver + clint)
+    clh_cyp2d6 <- q_liver * clint_cyp2d6 / (q_liver + clint)
 
     # 4. ODEs (Figure 2B). K12 = KA; K23 = QH * (1 - EH) / V2;
     #    K32 = QH / V3; K24 = CL_MAO / V2; K20 = CL_CYP / V2;
@@ -149,10 +149,10 @@ Lee_2021_primaquine <- function() {
     #    mass-for-mass because the authors did not convert to molar
     #    units (Section 2.5.2).
     d/dt(depot) <- -ka * depot
-    d/dt(liver) <- ka * depot + qh * central / vc -
-      qh * (1 - eh) * liver / vliver -
+    d/dt(liver) <- ka * depot + q_liver * central / vc -
+      q_liver * (1 - eh) * liver / vliver -
       (clh_mao + clh_cyp2d6) * liver / vliver
-    d/dt(central) <- qh * (1 - eh) * liver / vliver - qh * central / vc
+    d/dt(central) <- q_liver * (1 - eh) * liver / vliver - q_liver * central / vc
     d/dt(central_cpq) <- clh_mao * liver / vliver - cl_cpq * central_cpq / vc_cpq
 
     alag(depot) <- tlag

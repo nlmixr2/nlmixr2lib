@@ -1,0 +1,16 @@
+names:
+- hct
+type: paper-named-param
+role: 'Haematocrit: the volume fraction of blood that is blood cells. Splits both
+  blood volumes and blood flows into their blood-cell and plasma phases, and splits
+  a tissue''s residual blood volume into `<organ>_bc` and `<organ>_plasma`.'
+source_aliases:
+- alias: Haematocrit
+  note: '`Haematocrit`, `HCT`'
+  from: header
+- alias: HCT
+  note: '`Haematocrit`, `HCT`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical haematocrit
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

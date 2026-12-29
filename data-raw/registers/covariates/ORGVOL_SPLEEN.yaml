@@ -1,0 +1,26 @@
+names:
+- ORGVOL_SPLEEN
+type: continuous
+scope: general
+units: mL
+description: Measured total spleen volume, typically delineated on CT or the CT component
+  of a SPECT/CT or PET/CT acquisition.
+source_aliases:
+- alias: SPLV
+  note: '`SPLV` -- spelling in `GonzalezSales_2024_imetelstat.R`.'
+  from: bullet
+example_models:
+- Budiansah_2025_dotatate_pbpk.R
+- GonzalezSales_2024_imetelstat.R
+notes: 'Reference: used directly as a physiologic input that sets a compartment''s
+  sub-volumes, its perfusion and its permeability-surface-area product; not a covariate-effect
+  coefficient. Member of the `ORGVOL_<ORGAN>` family; see `ORGVOL_KIDNEY` for the
+  family rationale. In the founding model the measured volume is split into vascular
+  (12 %) and interstitial (20 %) sub-volumes and multiplies the fitted splenic sst2
+  binding-site density. The spleen is the highest-density normal-tissue somatostatin-receptor
+  organ, so its volume is a material determinant of whole-body peptide distribution.
+  Cohort range 110-320 mL. Splenectomised patients contribute no spleen observations;
+  set the volume to a small positive placeholder rather than zero so that the sub-volume
+  divisions in the ODEs stay finite, and exclude the spleen output from those subjects.'
+gloss: canonical for measured total spleen volume
+section: Oncology

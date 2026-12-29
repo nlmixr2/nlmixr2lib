@@ -1,0 +1,16 @@
+names:
+- lvp_ratio
+type: paper-named-param
+role: Log of the factor by which the individual central volume is multiplied to give
+  the first peripheral volume, `vp <- vc * exp(lvp_ratio)` (unitless). Used when the
+  source estimates V2 as a fraction or multiple of V1 rather than as a free volume,
+  so any IIV and covariate effects on `vc` carry through to `vp` unchanged.
+example_models:
+- vandenBerg_2021_finerenone.R
+- Admiraal_2019_alemtuzumab.R
+notes: Use `lvp` instead whenever the source estimates the peripheral volume as its
+  own parameter; re-expressing a ratio as an absolute `lvp` would drop the propagation
+  of the `vc` random effect and covariates to `vp`. Ratified 2026-10-02 with the Admiraal
+  2019 extraction.
+gloss: canonical log-transformed ratio of peripheral to central volume
+section: Log-transformed structural PK parameters

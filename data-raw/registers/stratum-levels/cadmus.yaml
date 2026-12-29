@@ -1,0 +1,15 @@
+names:
+- cadmus
+type_qualifier: study
+role: Study CNTO1275PSO3006 (CADMUS, adolescent plaque psoriasis assayed on the MSD
+  ECLIA platform), the complement of `STUDY_T08_T09` (adult Phase 3 studies C0743T08
+  and C0743T09 assayed on the BioVeris ECLIA platform).
+source_aliases:
+- alias: CADMUS
+  note: '`CADMUS`.'
+  from: header
+example_models:
+- FDA_2017_ustekinumab_fbw.R
+- FDA_2017_ustekinumab_ebw.R
+gloss: CADMUS adolescent psoriasis study stratum level
+section: Stratum-suffixed parameters

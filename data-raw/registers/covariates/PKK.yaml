@@ -1,0 +1,26 @@
+names:
+- PKK
+type: continuous
+scope: specific
+units: mg/L
+description: 'Plasma prekallikrein concentration used as a time-varying regressor
+  / exposure driver in downstream exposure-response models for hereditary-angioedema
+  (HAE) prophylactic therapies (e.g., prekallikrein-lowering antisense oligonucleotides
+  such as donidalorsen). Averaging convention is per-model (e.g., per-4-week average
+  `PKKavg,4W` in Singh 2025); the canonical column stores the appropriate exposure
+  summary at each observation row and is consumed with LOCF (piecewise-constant) or
+  `linear` interpolation semantics as documented per model. Units: document per-model
+  via `covariateData[[PKK]]$units`.'
+example_models: Singh_2025_donidalorsen.R
+notes: 'Reference: enters the sigmoidal Emax attack-rate model as `PKK^Hill / (EC50^Hill
+  + PKK^Hill)` (Singh 2025 page 3 equation). Set to `PKK_BL` at the pre-dose baseline
+  row and to model-predicted values thereafter (either from a companion popPK/PD model
+  in the library like `Diep_2026_donidalorsen` or from observed data for placebo arms).
+  Specific scope because `PKK` is meaningful only for HAE / kallikrein-kinin-pathway
+  PD models that consume prekallikrein as an exogenous exposure driver. Companion
+  baseline canonical `PKK_BL`. The companion popPK/PD backbone for donidalorsen simulations
+  is `Diep_2026_donidalorsen` (indirect-response model with donidalorsen-driven inhibition
+  of PKK production).'
+gloss: canonical for plasma prekallikrein concentration as a time-varying PD driver
+section: Kallikrein-kinin system biomarkers and hereditary-angioedema disease-activity
+  covariates

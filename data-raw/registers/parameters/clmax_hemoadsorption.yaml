@@ -1,0 +1,25 @@
+names:
+- clmax_hemoadsorption
+- amax_hemoadsorption
+type: bare-pk
+role: 'Bare counterparts of `lclmax_hemoadsorption` and `lamax_hemoadsorption`, derived
+  inside `model()`. `clmax_hemoadsorption` is the cartridge clearance at zero load
+  (L/h) and `amax_hemoadsorption` the cartridge adsorption capacity (mg). The time-varying
+  arm itself is named `cl_hemoadsorption` (without `max`) and is what gets added to
+  `cl`: `cl_hemoadsorption <- HEMOADSORB_ACTIVE * clmax_hemoadsorption * (1 - adsorbed
+  / amax_hemoadsorption)`.'
+source_aliases:
+- alias: CLmax
+  note: '`CLmax`, `Amax` (Leber 2023 Eq. 2).'
+  from: header
+- alias: Amax
+  note: '`CLmax`, `Amax` (Leber 2023 Eq. 2).'
+  from: header
+example_models:
+- Leber_2023_tacrolimus_sheep.R
+- Leber_2023_ciclosporin_sheep.R
+- Leber_2023_mycophenolateMofetil_sheep.R
+- Leber_2023_everolimus_sheep.R
+- Leber_2023_methylprednisolone_sheep.R
+gloss: canonical bare extracorporeal-hemoadsorption arm
+section: Bare structural PK parameters

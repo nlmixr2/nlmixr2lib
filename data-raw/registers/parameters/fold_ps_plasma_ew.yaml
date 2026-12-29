@@ -1,0 +1,15 @@
+names:
+- fold_ps_plasma_ew
+type: paper-named-param
+role: Passive permeability-surface area product between residual plasma and extracellular
+  water, expressed as a fold-multiple of the compartment's plasma flow (the vascular
+  membrane). Paired with `fold_ps_ew_iw`; when the two differ, the smaller one is
+  rate-limiting, which is what makes a distribution metric saturate as the other is
+  increased.
+source_aliases:
+- alias: FoldPlasmaEw
+  note: '`FoldPlasmaEw`, `PS/Q`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical vascular-membrane permeability fold multiplier
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

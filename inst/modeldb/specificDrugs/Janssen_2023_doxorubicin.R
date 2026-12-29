@@ -75,7 +75,7 @@ Janssen_2023_doxorubicin <- function() {
 
     # --- Drug-specific disposition constants --------------------------------
     fu_ref <- fixed(0.25); label("Unbound fraction in plasma at EGA = 0 (unitless)")               # Table 1: 75% protein binding (albumin; see vignette Errata)
-    f_renal <- fixed(0.05); label("Fraction of total clearance that is renal (unitless)")          # Table 1, doxorubicin column, CL_R = 5%
+    fe <- fixed(0.05); label("Fraction of total clearance that is renal (unitless)")          # Table 1, doxorubicin column, CL_R = 5%
 
     # --- IIV (Table 1 reports CV% for all four structural parameters) -------
     # omega^2 = log(CV^2 + 1)
@@ -121,7 +121,7 @@ Janssen_2023_doxorubicin <- function() {
     vp0 <- exp(lvp + etalvp)
 
     # ---- Clearance during pregnancy (Eqs 5-13) -----------------------------
-    clr0 <- cl0 * f_renal
+    clr0 <- cl0 * fe
     clh0 <- cl0 - clr0
     clint0 <- -(clh0 * qhp0) / (clh0 * fu_ref - qhp0 * fu_ref)             # Eq 11, well-stirred rearrangement
     clint <- clint0 * cyp3a4 / 100                                         # Eq 12 with Eq 13 (CYP3A4 only; doxorubicin Table 1)

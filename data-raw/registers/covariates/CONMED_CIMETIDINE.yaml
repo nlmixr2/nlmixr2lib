@@ -1,0 +1,27 @@
+names:
+- CONMED_CIMETIDINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered cimetidine during the observation interval
+  (typically 400 mg twice daily oral), 0 = no concomitant cimetidine. Cimetidine is
+  an FDA index **weak** CYP3A4 inhibitor and is additionally an H2-receptor antagonist
+  and an inhibitor of renal organic-cation transport, so a cimetidine arm can perturb
+  a victim drug through gastric pH and renal secretion as well as through CYP3A4;
+  per-model `notes` must record which mechanism the source attributes the effect to.
+  Distinct from the class-level [[CONMED_H2RA]] (any H2-receptor antagonist, used
+  when the source is interested in the gastric-pH effect) and from the reserved `CONMED_CYP3A4_INH_WEAK`.
+reference_category: 0 (no concomitant cimetidine).
+source_aliases:
+- alias: cimetidine
+  note: '`cimetidine` -- used in `Jaiswal_2025_dordaviprone.R` (Jaiswal 2025 Figure
+    3 forest plot arm, cimetidine 400 mg twice a day).'
+  from: bullet
+example_models: Jaiswal_2025_dordaviprone.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = cimetidine). When
+  a future source uses cimetidine as a probe for renal organic-cation-transport inhibition
+  rather than for CYP3A4, reuse this same column and disambiguate in per-model `notes`;
+  do not register a mechanism-specific variant.
+gloss: canonical for concomitant cimetidine (weak CYP3A4 inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

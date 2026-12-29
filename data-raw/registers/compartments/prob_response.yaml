@@ -1,0 +1,25 @@
+names:
+- prob_response
+role: Probability (0..1) that a patient is a RESPONDER, defined by the source as achieving
+  at least a 50% reduction in seizure frequency from baseline during the maintenance
+  phase of an adjunctive antiepileptic-drug trial. A static landmark logistic regression
+  of that dichotomised outcome on a scalar exposure metric plus baseline covariates.
+source_aliases:
+- alias: PR
+  note: '`PR` -- the abbreviation used in the Gidal 2018 figure legends for "probability
+    of response".'
+  from: header
+example_models: Gidal_2018_eslicarbazepine_response.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  `_response` token is the epilepsy literature''s standard "responder rate" endpoint
+  and is deliberately NOT a synonym for `prob_orr_central` / `prob_orr_investigator`,
+  which are oncology tumour-response endpoints adjudicated by imaging review: the
+  underlying measurement (a patient-kept seizure diary dichotomised at a 50% reduction)
+  and the therapeutic area are different. It is also distinct from the companion CONTINUOUS
+  seizure-frequency outputs `lnssf` and `seizweek`, which model the count itself rather
+  than the probability of crossing the 50% threshold; a paper may fit both, and Gidal
+  2018 does, reporting that the two agreed closely. Because the source likelihood
+  is Bernoulli and estimates no residual error, the founding model exposes a small
+  placeholder additive residual.'
+gloss: canonical seizure-responder probability output
+section: Paper-specific PD-endpoint output states

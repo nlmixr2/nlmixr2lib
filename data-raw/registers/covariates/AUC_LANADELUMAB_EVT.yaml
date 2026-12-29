@@ -1,0 +1,19 @@
+names:
+- AUC_LANADELUMAB_EVT
+type: continuous
+scope: specific
+units: ug*day/mL
+description: Per-subject cumulative lanadelumab plasma AUC from the first open-label
+  dose of the HELP extension until the subject's first hereditary-angioedema attack
+  (AUC0-HAE), derived from the individual population-PK predictions; it includes the
+  carry-over from the preceding HELP dosing. The window ends at the outcome, so the
+  value is not known before the event.
+example_models: Wang_2020_lanadelumab_attackfree.R
+notes: 'Reference: enters a sigmoid Emax (`e0 + emax * AUC^hill / (ec50^hill + AUC^hill)`);
+  EAUC50 = 562.1 `ug*day/mL` (Wang 2020 Supplementary Table S22). Observed maximum
+  1874 `ug*day/mL` (Figure 5). Member of the `AUC_<DRUG>` family; a cumulative AUC,
+  not a time-averaged one, unlike `AUC_BRIG_EVT` and `AUC_IPAT_EVT`. Distinct from
+  `AUC_LANADELUMAB_SS`.'
+gloss: canonical for lanadelumab plasma AUC from the first open-label dose to the
+  first HAE attack
+section: Drug exposure metrics

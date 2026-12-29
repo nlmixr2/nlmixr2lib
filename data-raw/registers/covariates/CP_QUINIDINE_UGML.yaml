@@ -1,0 +1,34 @@
+names:
+- CP_QUINIDINE_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of quinidine (a hERG potassium channel
+  blocker with additional calcium and sodium channel block; class Ia antiarrhythmic)
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in PD-only linear concentration-effect models that take quinidine
+  exposure as an external input to a concentration-DeltaDelta-ECG equation (QTcF,
+  J-Tpeakc, Tpeak-Tend, heart rate).
+example_models:
+- Johannesen_2014_quinidine_QTcF.R
+- Johannesen_2014_quinidine_JTpeakc.R
+- Johannesen_2014_quinidine_TpeakTend.R
+- Johannesen_2014_quinidine_HR.R
+notes: 'Reference: enters as a linear-slope term in the concentration-DeltaDelta-ECG
+  expression `output = e0 + slope * CP_QUINIDINE_UGML` (Johannesen 2014; the slopes
+  are reported in ms per ug/mL or beats/min per ug/mL, so no in-model unit rescaling
+  is needed). Set to 0 outside the drug-exposure window (the concentration-slope term
+  then collapses to 0). Reference values observed: mean Cmax 1.8 ug/mL (SD 0.4) at
+  Tmax 2.0 h (range 0.5-4.0 h), half-life 7.8 h, after a single 400 mg oral dose of
+  quinidine sulfate (Johannesen 2014 Results ''Pharmacokinetic analysis''; Figure
+  2b). Specific scope; quinidine-specific. The drug-specific naming follows the established
+  `CP_<drug>_<units>` precedent (`CP_RACSOTALOL_UGML`, `CP_TUVUSERTIB_NGML`, `CP_GLASDEGIB_NGML`).
+  Johannesen 2014 fit the concentration-effect models directly to observed, time-matched
+  plasma concentrations; the paper characterised PK by NCA only and fit no population
+  PK model, and no quinidine popPK model exists in the nlmixr2lib registry, so a downstream
+  user must supply the concentration trajectory. Native ug/mL units were adopted (operator
+  sidecar `manacq_Johannesen_2014_clpt_2014_155` request-001/response-001, q2 = A,
+  2026-12-24) so the printed per-ug/mL slopes need no in-model rescaling.'
+gloss: canonical for instantaneous quinidine plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

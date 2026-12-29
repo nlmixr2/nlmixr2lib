@@ -1,0 +1,30 @@
+names:
+- CONMED_QUINIDINE
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject coadministered quinidine during the observation interval,
+  0 = no concomitant quinidine. Quinidine is the classical probe **P-glycoprotein
+  inhibitor** used in dedicated DDI studies to isolate a P-gp contribution from a
+  CYP3A4 contribution; it is also a strong CYP2D6 inhibitor, so a paper using quinidine
+  as a CYP2D6 probe should document which mechanism its effect is attributed to in
+  the per-model `notes`. Distinct from the class-level [[CONMED_PGP_INH]] indicator:
+  use this canonical when a paper singles quinidine out by name. Per-subject time-varying
+  when a DDI study spans on / off quinidine periods; time-fixed on the on-treatment
+  day of a fixed-sequence DDI arm.'
+reference_category: 0 (no concomitant quinidine).
+source_aliases:
+- alias: Quinidine
+  note: '`Quinidine` -- used in `Schlachter_2026_atogepant.R` (Schlachter 2026 Table
+    1 cotreatment row, 25 of 1356 subjects; the dedicated phase 1 study 3101-103-002,
+    Table S1).'
+  from: bullet
+example_models: Schlachter_2026_atogepant.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = quinidine). Sibling
+  of [[CONMED_ITRACONAZOLE]] and [[CONMED_RIFAMPICIN]]. Do NOT confuse with [[FORM_QUIN_SR]],
+  which is a quinidine *formulation* indicator in a model where quinidine is the victim
+  drug rather than the perpetrator. Per-model `notes` should record the quinidine
+  regimen, since P-gp inhibition is concentration-dependent.
+gloss: canonical for concomitant quinidine (P-glycoprotein inhibitor) coadministration
+  indicator
+section: Molecule-level physicochemical / developability attributes

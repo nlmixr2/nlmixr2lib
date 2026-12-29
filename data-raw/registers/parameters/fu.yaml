@@ -1,0 +1,18 @@
+names:
+- fu
+type: paper-named-param
+role: Fraction unbound in plasma; fixed unitless multiplier (in [0, 1]) used in cerebral-microdialysis-style
+  CNS-distribution models where only free drug crosses the BBB, and in mechanistic
+  renal-filtration models where glomerular filtration clearance is `fu * GFR`.
+example_models:
+- Campagne_2019_cyclophosphamide_mouse.R
+- Chu_2024_paromomycin.R
+- Busse_2021_piperacillin.R
+notes: Usually held fixed at the in-vitro equilibrium-dialysis-derived value. The
+  BBB transfer term is `CLin * fu * Cp`. Distinct from `fe` (fraction excreted unchanged
+  in urine, a whole-body mass-balance fraction). When the source reports fu as a *function
+  of concentration* rather than a single number, use the saturable family `fumin`
+  / `fumax` / `cup50` below instead of a scalar `fu`; the derived `model`-block quantity
+  is still named `fu`.
+gloss: canonical fraction unbound in plasma
+section: Paper-named mechanistic parameters

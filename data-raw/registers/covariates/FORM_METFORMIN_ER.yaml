@@ -1,0 +1,22 @@
+names:
+- FORM_METFORMIN_ER
+type: binary
+scope: specific
+units: (binary)
+description: Metformin formulation indicator. 1 = the dose was given as an extended-release
+  (ER) tablet; 0 = an immediate-release (IR) tablet, the reference formulation. Per-dose
+  indicator.
+reference_category: 0 (immediate-release tablet).
+source_aliases:
+- alias: formulation
+  note: '`formulation` / `ER` / `IR` -- Turk 2023 ESM Fig 8 and ESM Table 7 (`Factor_F1_ER`).'
+  from: bullet
+example_models: Turk_2023_metformin.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. In Turk 2023
+  the ER tablets are the once-daily metformin ER tablet of the Timmins 2005 study
+  and the linagliptin- and empagliflozin-metformin ER fixed-dose combinations (and
+  their free-combination comparators), which share the bioavailability factor and
+  differ in release duration through `STUDY_TIMMINS2005`. Distinct from `FORM_UPA_ER`,
+  which selects a whole absorption sub-model for upadacitinib.
+gloss: canonical for the metformin extended-release tablet indicator
+section: Formulation / assay / study

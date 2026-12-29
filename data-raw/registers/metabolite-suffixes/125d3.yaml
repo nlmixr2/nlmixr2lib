@@ -1,0 +1,14 @@
+names:
+- 125d3
+role: 1,25-dihydroxyvitamin D3 (1,25(OH)2D3, calcitriol), the hormonally active vitamin
+  D metabolite, formed from 25D3 by renal CYP27B1.
+source_aliases:
+- alias: calcitriol
+  note: '`1,25D3`, `1,25(OH)2D3`, `1,25OH2D3`, `calcitriol`.'
+  from: header
+example_models: Tuey_2024_cholecalciferol.R
+notes: The comma of the published `1,25` is dropped because the token must be a plain
+  alphanumeric suffix; read `125d3` as "one-comma-twenty-five-D-three", not as the
+  number 125. Digit-leading, as for `25d3`.
+gloss: canonical 1,25-dihydroxyvitamin D3 suffix
+section: Metabolite / sibling-drug / payload suffixes

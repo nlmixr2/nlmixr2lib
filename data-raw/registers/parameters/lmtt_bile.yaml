@@ -1,0 +1,33 @@
+names:
+- lmtt_bile
+type: log-transformed-pk
+role: Residence time of **one** sub-compartment of a `bile_transit<n>` bile-duct delay
+  chain, physically bile volume divided by bile flow rate (time). The bare counterpart
+  inside `model` is `mtt_bile`, and the chain equations are `d/dt(bile_transit1) <-
+  ram - bile_transit1 / mtt_bile` and `d/dt(bile_transit_j) <- (bile_transit_(j-1)
+  - bile_transit_j) / mtt_bile`, delivering `bile_transit_n / mtt_bile` to `gut_lumen`.
+source_aliases:
+- alias: Rt
+  note: '`Rt` -- Law et al. (2017) Table 3 (rat) and Table 5 (human), Appendix eq
+    A5.'
+  from: bullet
+example_models:
+- Law_2017_egcg_rat_pbpk.R
+- Law_2017_ecg_rat_pbpk.R
+- Law_2017_ec_rat_pbpk.R
+- Law_2017_egcg_human_pbpk.R
+- Law_2017_egc_human_pbpk.R
+- Law_2017_ec_human_pbpk.R
+notes: Filed under the existing `lmtt_<context>` family by the maintainers' ruling
+  2026-09-21 (PMC5464336), in preference to a new `lrt_<context>` family. **Read the
+  quantity carefully:** unlike the plain `lmtt` and unlike `lmtt_rbc` / `lmtt_infant`,
+  which name a *total* mean transit time, `lmtt_bile` is the **per-sub-compartment**
+  residence time -- the chain's total delay is `n * mtt_bile`, where `n` is the chain
+  length. A model that reports only a total bile-duct delay should divide by its chain
+  length before populating this parameter, and a model that lumps the delay into a
+  single `bile_transit1` state has `n = 1` so the two readings coincide. The chain
+  length and `mtt_bile` are not separately identifiable from a plasma profile, so
+  both come from the source rather than from a fit. Pairs with `lkreab` (the reabsorption
+  leg the delayed flux feeds) and the `bile_transit<n>` compartment family in `compartment-names.md`.
+gloss: canonical log-transformed bile-duct sub-compartment residence time
+section: Paper-named mechanistic parameters

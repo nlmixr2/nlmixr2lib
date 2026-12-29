@@ -1,0 +1,35 @@
+names:
+- CONMED_GCSF
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received granulocyte colony-stimulating factor (G-CSF; filgrastim,
+  pegfilgrastim, lenograstim, or another G-CSF product) as concomitant medication
+  during the observation period; 0 = did not receive G-CSF. Used in chemotherapy-induced
+  myelosuppression popPK/PD analyses either (a) as an exclusion filter, or (b) as
+  a covariate on Friberg-style bone-marrow lifespan-model parameters (typically MTT,
+  kprol, Slope, and/or Gamma) to capture the effect of prophylactic or reactive G-CSF
+  support on neutrophil recovery kinetics.
+reference_category: 0 (no concomitant G-CSF treatment).
+source_aliases:
+- alias: GCSF
+  note: '`GCSF` -- common NONMEM column-name form used by Friberg-style myelosuppression
+    implementations.'
+  from: bullet
+example_models:
+- vanHasselt_2013_eribulin.R
+- Suri_2019_brentuximab_fn_adc.R
+- Suri_2019_brentuximab_fn_mmae.R
+- Suri_2019_brentuximab_neutropenia.R
+- Suri_2019_brentuximab_teae.R
+notes: Time-varying per subject in principle (G-CSF is given as a course over specific
+  days after chemotherapy), but van Hasselt 2013 treats it as a subject-level indicator
+  in the covariate model (subject received G-CSF at any point during the observation
+  period). Per-model `covariateData[[CONMED_GCSF]]$notes` should record whether the
+  paper's encoding is "ever received G-CSF" (subject-level, time-fixed) or per-cycle
+  time-varying. Distinct from `CSF1` (colony-stimulating factor 1 / M-CSF concentration,
+  a target-engagement biomarker in anti-CSF-1R mAb models) -- the two concepts share
+  the abbreviation "CSF" but are otherwise unrelated.
+gloss: canonical for concomitant granulocyte colony-stimulating factor (G-CSF) treatment
+  indicator
+section: Concomitant / prior medication

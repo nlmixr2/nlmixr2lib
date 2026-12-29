@@ -1,0 +1,22 @@
+names:
+- AUC_BUSULFAN_COURSE
+type: continuous
+scope: specific
+units: mg*h/L
+description: Per-subject cumulative busulfan plasma AUC over the whole conditioning
+  course (all doses, e.g. 12 doses for a 3-day or 16 doses for a 4-day q6h regimen),
+  computed as each dose divided by the individual (empirical-Bayes) clearance and
+  summed. Not dose-normalised. Supplied as a data column, typically from a population
+  PK model.
+example_models:
+- Huang_2026_busulfan_efs_bu3.R
+- Huang_2026_busulfan_efs_bu4.R
+- Huang_2026_busulfan_nrm_bu3.R
+- Huang_2026_busulfan_hc_bu3.R
+notes: 'Reference: enters through regimen-specific cut points. Huang 2026: 3-day courses
+  dichotomised at 54 mg*h/L (median 54.2, range 26.5-119.0); 4-day courses against
+  a 70-90 mg*h/L reference window (median 70.5, range 30.2-109.9). Member of the `AUC_<DRUG>`
+  family with a window qualifier, parallel to `AUC_INDO_COURSE`. Distinct from `AUC_BUSULFAN_FIRST`,
+  the single-dose exposure.'
+gloss: canonical for cumulative busulfan AUC over a conditioning course
+section: Drug exposure metrics

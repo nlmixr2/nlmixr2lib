@@ -1,0 +1,26 @@
+names:
+- MEAL_PREDOSE_4H
+type: binary
+scope: general
+units: (binary)
+description: '1 = the oral dose was taken at least about 4 hours after the subject''s
+  preceding meal (e.g. an evening dose taken >= 4 h after dinner); 0 = the reference
+  prandial state of the paper (typically an overnight fast of >= 10 h before a morning
+  dose) or a fed state carried by the meal-composition indicators. Sibling of `MEAL_PREDOSE_2H`
+  on the same meal-precedes-dose axis, for a longer meal-to-dose interval: the stomach
+  may still be emptying the earlier meal, so absorption rate and extent can fall short
+  of the overnight-fasted reference even though no food is eaten near the dose.'
+reference_category: 0 (overnight fast >= 10 h, or any fed state carried by `FED` /
+  `FED_HIGHFAT` / `FED_LOWFAT`). Document the per-protocol intervals in `covariateData[[MEAL_PREDOSE_4H]]$notes`.
+example_models: Guan_2021_yimitasvir.R
+notes: 'Encode the protocol, not the label: Guan 2021 calls level 1 "fasted at least
+  4 h", but the design contrast is a dose after an evening meal versus a dose after
+  an overnight fast, i.e. a meal-then-dose interval, which is this family. In Guan
+  2021 the level-1 subjects also dosed in the evening rather than the morning, so
+  the indicator absorbs any time-of-day effect as well; the paper attributes the difference
+  to slower gastric emptying after dinner. Distinct from `FASTED_STRICT` (how tightly
+  food is excluded on both sides of the dose) and from `DOSETIME_EVENING` (clock-time
+  of dosing in a chronopharmacokinetic model).'
+gloss: 'canonical for pre-dose-meal interval indicator: dose taken at least 4 h after
+  the start of the preceding meal'
+section: Formulation / assay / study

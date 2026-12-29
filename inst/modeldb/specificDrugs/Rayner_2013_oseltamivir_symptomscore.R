@@ -80,7 +80,6 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
       ),
       units = "nM",
       type = "continuous",
-      reference_category = "0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)",
       notes = paste(
         "Takes exactly two values in this dataset: 0.18 +/- 0.11 nM for influenza",
         "A/Texas/36/91 (H1N1) inoculated in study 1, and 16.76 +/- 4.10 nM for",
@@ -97,7 +96,8 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
         "expect a graded effect.",
         "The effect is retained in the final model despite being non-significant",
         "(P = 0.257) because of its collinearity with OC AUC0-24 (Results,",
-        "'Multivariable analyses')."
+        "'Multivariable analyses').",
+        "Reference: 0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)."
       ),
       source_name = "IC50"
     )

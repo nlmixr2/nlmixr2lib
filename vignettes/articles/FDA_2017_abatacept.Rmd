@@ -1,0 +1,811 @@
+---
+title: "Abatacept in pediatric JIA and adult RA (FDA 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Abatacept in pediatric JIA and adult RA (FDA 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates two pharmacometric models from the U.S.
+FDA Pediatric Clinical Pharmacology Review of **BLA 125118 SUPPL-211**
+(Orencia / abatacept subcutaneous injection for polyarticular juvenile
+idiopathic arthritis [pJIA]; Reference ID 4066547; signed 2017-03-08;
+decision date 2017-03-30):
+
+1. **`FDA_2017_abatacept`** -- A linear two-compartment population
+   pharmacokinetic (popPK) model with zero-order IV infusion support,
+   first-order SC absorption, logit-scale SC bioavailability, and covariate
+   effects on clearance (`CL`), central volume (`VC`), and peripheral volume
+   (`VP`) (Appendix 2, Section 2.1 / Table 17, pp. 35--37).
+2. **`FDA_2017_abatacept_jiaacr`** -- A landmark proportional-odds
+   exposure-response (E-R) model for the cumulative probabilities of achieving
+   ACR Pediatric 30, 50, 70, and 100 responses (`JIAACR30`, `JIAACR50`,
+   `JIAACR70`, `JIAACR100`) at Month 4 (Day 113) as a log-linear function of
+   individual steady-state trough serum concentration (`Cminss`, supplied as
+   `CTROUGH`) (Appendix 2, Section 2.2 / Table 19, pp. 40--42).
+
+Both fitted models were developed by the **sponsor** (Bristol-Myers Squibb,
+popPK-ER Study Report POH0428) and reviewed by the FDA Office of Clinical
+Pharmacology, Division of Pharmacometrics. The FDA reviewer additionally
+generated illustrative IV versus SC concentration-time simulations (Figure 5,
+p. 16) and observed trough summaries across age and weight groups.
+
+* Citation (`FDA_2017_abatacept`): `r rxode2::rxode(readModelDb("FDA_2017_abatacept"))$reference`
+* Description (`FDA_2017_abatacept`): `r rxode2::rxode(readModelDb("FDA_2017_abatacept"))$description`
+* Description (`FDA_2017_abatacept_jiaacr`): `r rxode2::rxode(readModelDb("FDA_2017_abatacept_jiaacr"))$description`
+* Source document: [FDA BLA 125118 SUPPL-211 Pediatric Clinical Pharmacology Review (PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/100_125118%20abatacept%20clinpharm%20bpca.pdf)
+
+## Related models in nlmixr2lib
+
+Several other abatacept models are packaged in `nlmixr2lib` on distinct data
+cuts or populations:
+
+* `Gandhi_2021_abatacept` -- A later Bristol-Myers Squibb pooled RA + pJIA
+  analysis (Gandhi et al., *J Clin Pharmacol* 2021;61:688--699) that added the
+  2--5 year pJIA cohort (N = 2616: 2213 RA + 403 pJIA; 12,759 samples), added
+  disease/weight/age covariates on logit-scale bioavailability, and used a
+  flip-flop-prevented absorption parameterization (`KA = KA_TV + CL/VC`).
+* `Li_2019_abatacept` -- Adult RA-only IV + SC popPK model (N = 2244).
+* `Takahashi_2023_abatacept` -- IV popPK model spanning allogeneic
+  hematopoietic cell transplantation plus RA/JIA cohorts.
+* `Zhong_2026_abatacept` -- Pooled psoriatic arthritis and adult RA popPK
+  model.
+* `Lon_2013_abatacept` -- Preclinical rat PK model.
+
+The 2017 FDA review captures the pre-2--5-year-cohort pJIA + RA popPK fit
+(ages 6--17 years in pJIA) together with the JIAACR Month-4 proportional-odds
+E-R model that supported approval of weight-tiered weekly SC abatacept in pJIA.
+
+# Population
+
+The **popPK analysis** (`FDA_2017_abatacept`, Appendix 2 Section 2.1.1, p. 35)
+pooled **12,097 serum abatacept concentrations** from **2,570 patients** across
+13 clinical studies:
+
+* **2,213 adults with rheumatoid arthritis (RA)** from 11 Phase 2/3 studies
+  (IV Phase 2: IM103002, IM101100, IM101101; SC Phase 2: IM101063; IV Phase 3:
+  IM101102, IM101029, IM101031; SC Phase 3: IM101167, IM101173, IM101174
+  including PK substudy, IM101185).
+* **357 pediatric patients aged 6--17 years with pJIA** from two Phase 3
+  studies: Study IM101033 (10 mg/kg IV every 4 weeks, n = 184) and Study
+  IM101301 (weekly weight-tiered SC: 50 mg for 10--<25 kg, 87.5 mg for
+  25--<50 kg, 125 mg for >=50 kg, n = 173). Data from the 2--5 year cohort of
+  Study IM101301 (n = 31 PK-evaluable) were not included in this popPK-ER
+  report.
+
+In Study IM101301's 6--17 year cohort (Table 12, p. 24; n = 173), mean (SD)
+age was 12.3 (3.1) years (median 13.0, range 6.0--17.0 years), mean (SD)
+weight was 46.5 (18.8) kg (median 45.0, range 16.0--146.3 kg; 10.4% <25 kg,
+42.8% 25--<50 kg, 46.8% >=50 kg), 78.6% were female, and race was 83.2% White,
+8.1% Black/African American, and 8.7% Other. Across the pooled RA + pJIA
+dataset displayed in Figure 10 (p. 33), 5th--95th percentiles were: body
+weight 36.5--108.0 kg (reference 70.0 kg), age 11.0--69.0 years (reference
+50.0 years), calculated GFR 58.5--177.6 mL/min/1.73 m^2 (reference 98.66
+mL/min/1.73 m^2), serum albumin 3.5--4.7 g/dL (reference 4.1 g/dL), and
+swollen joint count 3.0--37.0 (reference 15.0); 79.8% were female (2129/2668)
+and 29.0% received concomitant NSAIDs (776/2674).
+
+The **efficacy E-R analysis** (`FDA_2017_abatacept_jiaacr`, Appendix 2
+Section 2.2.1, p. 40) included the **357 pJIA patients aged 6--17 years** from
+Studies IM101033 (n = 184, 10 mg/kg IV monthly) and IM101301 (n = 173, weekly
+weight-tiered SC) with Month 4 (Day 113) JIAACR assessments and popPK
+exposure estimates.
+
+The same population summaries are stored programmatically in
+`rxode2::rxode(readModelDb("FDA_2017_abatacept"))$population` and
+`rxode2::rxode(readModelDb("FDA_2017_abatacept_jiaacr"))$population`.
+
+# Source trace
+
+Every `ini()` parameter and structural equation carries an inline source
+comment inside `inst/modeldb/specificDrugs/FDA_2017_abatacept.R` and
+`inst/modeldb/specificDrugs/FDA_2017_abatacept_jiaacr.R`. The tables below
+summarize provenance for audit.
+
+## Population PK model (`FDA_2017_abatacept`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural 2-cmt IV + first-order SC ODEs | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Appendix 2 Section 2.1.3 (p. 36) |
+| `lka` (`KA`) | `log(0.00789)` (1/h; %RSE 20.7) | Table 17 (p. 37; Sponsor Table 5.1.1.4-1) |
+| `lvc` (`VC` at reference) | `log(3.36)` (L; %RSE 1.52) | Table 17 (p. 37) |
+| `lcl` (`CL` at reference) | `log(0.0200)` (L/h; %RSE 1.82) | Table 17 (p. 37) |
+| `lvp` (`VP` at reference) | `log(4.02)` (L; %RSE 4.77) | Table 17 (p. 37) |
+| `lq` (`Q`) | `log(0.0265)` (L/h; %RSE 9.41) | Table 17 (p. 37) |
+| `logitfdepot` (`F1`) | `log(0.823 / (1 - 0.823))` (`F1 = 0.823`, %RSE 8.73) | Table 17 (p. 37) |
+| `e_wt_vc` (`VC: Power of BWT`) | `0.591` (%RSE 7.29) | Table 17 + footnote c (p. 37) |
+| `e_age_vc` (`VC: Power of Age`) | `0.119` (%RSE 22.0) | Table 17 + footnote c (p. 37) |
+| `e_wt_cl` (`CL: Power of BWT`) | `0.728` (%RSE 3.06) | Table 17 + footnote c (p. 37) |
+| `e_crcl_cl` (`CL: Power of CGFR`) | `0.270` (%RSE 6.84) | Table 17 + footnote c (p. 37) |
+| `e_alb_cl` (`CL: Power of ALB`) | `-0.755` (%RSE 9.50) | Table 17 + footnote c (p. 37) |
+| `e_swol_cl` (`CL: Power of BSJC`) | `0.0783` (%RSE 12.6) | Table 17 + footnote c (p. 37) |
+| `e_nsaid_cl` (`CL: Exponent of NSAID`) | `0.0844` (%RSE 15.7) | Table 17 + footnote c (p. 37) |
+| `e_sexf_cl` (`CL: Exponent of Female Gender`) | `-0.0721` (%RSE 20.5) | Table 17 + footnote c (p. 37); Figure 10 (p. 33) |
+| `e_wt_vp` (`VP: Power of BWT`) | `0.632` (%RSE 7.27) | Table 17 + footnote c (p. 37) |
+| `etalka` (IIV variance on `KA`) | `0.661` (%RSE 42.4; shrinkage 83.0%) | Table 17 + footnote a (p. 37) |
+| `etalvc` (IIV variance on `VC`) | `0.0505` (%RSE 13.7; shrinkage 60.3%) | Table 17 + footnote a (p. 37) |
+| `etalcl` (IIV variance on `CL`) | `0.0642` (%RSE 4.18; shrinkage 15.5%) | Table 17 + footnote a (p. 37) |
+| `etalvp` (IIV variance on `VP`) | `0.183` (%RSE 14.7; shrinkage 52.3%) | Table 17 + footnote a (p. 37) |
+| `etalogitfdepot` (IIV variance on logit `F1`) | `0.788` (%RSE 14.4; shrinkage 55.6%) | Table 17 + footnote a (p. 37) |
+| `propSd` (proportional residual SD) | `sqrt(0.0552) = 0.235` (var 0.0552, %RSE 3.35) | Table 17 + footnote a (p. 37) |
+| `addSd` (additive residual SD) | `sqrt(0.00165) = 0.0406` ug/mL (var 0.00165, %RSE 50.9) | Table 17 + footnote a (p. 37) |
+| Reference covariate values | 50 yr, male, 70 kg, CGFR 98.66 mL/min/1.73 m^2, ALB 4.1 g/dL, BSJC 15, no NSAID | Table 17 footnote b (p. 37) |
+
+## Exposure-response JIAACR model (`FDA_2017_abatacept_jiaacr`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `eff = e_ctrough_logit * (log(CTROUGH) - log(20.23))` | Centered at `20.23` ug/mL | Appendix 2 Section 2.2.3 (p. 42) |
+| Cumulative logits (`logit_jiaacr30..100`) | Cumulative increments `AL1`, `AL1 + AL2`, `AL1 + AL2 + AL3`, `AL1 + AL2 + AL3 + AL4` | Section 2.2.3 + Figure 13 (pp. 41--42) |
+| `logite0` (`AL1`: JIAACR30 intercept) | `1.13` (%SEM 11.2) | Table 19 (p. 42; Sponsor Table 5.2.1.3-1) |
+| `logitstep1` (`AL2`: JIAACR30 to 50 step) | `-0.598` (%SEM 14.3) | Table 19 (p. 42) |
+| `logitstep2` (`AL3`: JIAACR50 to 70 step) | `-0.794` (%SEM 11.6) | Table 19 (p. 42) |
+| `logitstep3` (`AL4`: JIAACR70 to 100 step) | `-2.03` (%SEM 8.78) | Table 19 (p. 42) |
+| `e_ctrough_logit` (`BCONC`: log-Cminss slope) | `0.678` (%SEM 16.4) | Table 19 (p. 42) |
+| `addSd_prob_jiaacr30..100` | `fixed(0.001)` (placeholder; multinomial likelihood) | Not from source; see Assumptions and deviations |
+
+# Virtual cohort
+
+Individual observed trial datasets are not public. Below we construct virtual
+cohorts of **150 subjects per arm** (within the 200-subject-per-arm cap) whose
+covariates approximate the reported distributions in Table 12 (p. 24) and
+Figure 10 (p. 33):
+
+* **RA 125 mg SC QW**: adults centered near 70 kg and 50 years (79.8% female,
+  29% NSAID, ALB ~41 g/L, CRCL ~98.66 mL/min/1.73 m^2, SWOL_28JOINT ~15).
+* **JIA weight-tiered SC QW** (ages 6--17 years):
+  * `JIA <25 kg (50 mg SC QW)`: WT 16--24.9 kg, AGE 6--9 yr
+  * `JIA 25-<50 kg (87.5 mg SC QW)`: WT 25--49.9 kg, AGE 7--15 yr
+  * `JIA >=50 kg (125 mg SC QW)`: WT 50--90 kg, AGE 11--17 yr
+* **JIA 10 mg/kg IV (0, 2, 4 wk, Q4W)**: pooled 6--17 year pJIA cohort
+  (median weight ~45 kg) receiving 10 mg/kg over 0.5 h IV infusion at Days 0,
+  14, 28, 56, 84, and 112 (hours 0, 336, 672, 1344, 2016, 2688).
+
+```{r cohort}
+set.seed(20170330L)
+
+make_sc_cohort <- function(n, treatment, dose_mg, wt_min, wt_max, wt_mean, wt_sd,
+                           age_min, age_max, age_mean, age_sd,
+                           crcl_mean = 135, crcl_sd = 25,
+                           female_pct = 0.786, nsaid_pct = 0.29,
+                           id_offset = 0L) {
+  wt <- pmin(pmax(rnorm(n, wt_mean, wt_sd), wt_min), wt_max)
+  age <- pmin(pmax(rnorm(n, age_mean, age_sd), age_min), age_max)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment,
+    WT = wt,
+    AGE = age,
+    CRCL = pmin(pmax(rnorm(n, crcl_mean, crcl_sd), 55), 185),
+    ALB = pmin(pmax(rnorm(n, 41.0, 3.0), 34), 48),
+    SWOL_28JOINT = pmin(pmax(round(rnorm(n, 15, 7)), 1), 37),
+    SEXF = stats::rbinom(n, 1L, female_pct),
+    CONMED_NSAID = stats::rbinom(n, 1L, nsaid_pct)
+  )
+
+  # 17 weekly SC doses: hours 0, 168, ..., 2688 (Days 0..112)
+  # Dense sampling across the Day 105-112 steady-state interval (2520..2688 h)
+  dose_times <- seq(0, 16 * 168, by = 168)
+  obs_times <- sort(unique(c(0, seq(2520, 2688, by = 6))))
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot", dur = 0)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dur = 0)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_iv_jia_cohort <- function(n, treatment, id_offset = 0L) {
+  wt <- pmin(pmax(rnorm(n, 46.5, 16.0), 18), 90)
+  age <- pmin(pmax(6 + (wt - 16) / 6 + rnorm(n, 0, 1.5), 6), 17)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment,
+    WT = wt,
+    AGE = age,
+    CRCL = pmin(pmax(rnorm(n, 135, 25), 75), 185),
+    ALB = pmin(pmax(rnorm(n, 41.0, 3.0), 34), 48),
+    SWOL_28JOINT = pmin(pmax(round(rnorm(n, 15, 7)), 1), 37),
+    SEXF = stats::rbinom(n, 1L, 0.786),
+    CONMED_NSAID = stats::rbinom(n, 1L, 0.29)
+  )
+
+  # 10 mg/kg IV (0.5 h infusion) at Weeks 0, 2, 4, then Q4W (0, 336, 672, 1344, 2016, 2688 h)
+  dose_times <- c(0, 336, 672, 1344, 2016, 2688)
+  obs_times <- sort(unique(c(0, 2016, 2016.5, seq(2028, 2688, by = 24))))
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = 10 * WT, evid = 1L, cmt = "central", dur = 0.5)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dur = 0)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events_ss <- dplyr::bind_rows(
+  make_sc_cohort(
+    n_per_arm, "RA 125 mg SC QW", 125,
+    wt_min = 42, wt_max = 115, wt_mean = 72, wt_sd = 16,
+    age_min = 25, age_max = 75, age_mean = 52, age_sd = 12,
+    crcl_mean = 95, crcl_sd = 22,
+    female_pct = 0.798, id_offset = 0L
+  ),
+  make_sc_cohort(
+    n_per_arm, "JIA <25 kg (50 mg SC QW)", 50,
+    wt_min = 16, wt_max = 24.9, wt_mean = 21, wt_sd = 2.5,
+    age_min = 6, age_max = 9, age_mean = 7.2, age_sd = 1.0,
+    id_offset = n_per_arm
+  ),
+  make_sc_cohort(
+    n_per_arm, "JIA 25-<50 kg (87.5 mg SC QW)", 87.5,
+    wt_min = 25, wt_max = 49.9, wt_mean = 37, wt_sd = 6.5,
+    age_min = 7, age_max = 15, age_mean = 11.2, age_sd = 2.0,
+    id_offset = 2L * n_per_arm
+  ),
+  make_sc_cohort(
+    n_per_arm, "JIA >=50 kg (125 mg SC QW)", 125,
+    wt_min = 50, wt_max = 90, wt_mean = 62, wt_sd = 10,
+    age_min = 11, age_max = 17, age_mean = 14.5, age_sd = 1.5,
+    id_offset = 3L * n_per_arm
+  ),
+  make_iv_jia_cohort(
+    n_per_arm, "JIA 10 mg/kg IV Q4W",
+    id_offset = 4L * n_per_arm
+  )
+)
+
+stopifnot(!anyDuplicated(events_ss[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pk <- rxode2::rxode(readModelDb("FDA_2017_abatacept"))
+mod_er <- rxode2::rxode(readModelDb("FDA_2017_abatacept_jiaacr"))
+
+sim_ss <- rxode2::rxSolve(
+  mod_pk,
+  events = events_ss,
+  keep = c("treatment", "WT", "AGE")
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_ss$Cc)))
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 5 -- Typical concentration-time profile: SC vs. IV regimens
+
+Figure 5 (p. 16, FDA reviewer analysis) compares predicted concentration-time
+profiles over 150 days (`0--3600 h`) for an adult reference subject receiving
+`125 mg SC QW` versus `750 mg IV` at Weeks 0, 2, 4, and every 4 weeks
+thereafter.
+
+```{r figure-5}
+# Replicates Figure 5 of FDA BLA 125118 SUPPL-211 (p. 16).
+ref_cov <- list(
+  WT = 70, AGE = 50, CRCL = 98.66, ALB = 41.0,
+  SWOL_28JOINT = 15, SEXF = 0, CONMED_NSAID = 0
+)
+
+grid_fig5 <- sort(unique(c(
+  seq(0, 3600, by = 6),
+  c(0, 336, 672, 1344, 2016, 2688) + 0.5
+)))
+
+ev_sc_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = seq(0, 21 * 168, by = 168), amt = 125,
+    evid = 1L, cmt = "depot", dur = 0, regimen = "125 mg SC QW"
+  ),
+  tibble::tibble(
+    id = 1L, time = grid_fig5, amt = 0,
+    evid = 0L, cmt = "central", dur = 0, regimen = "125 mg SC QW"
+  )
+)
+
+ev_iv_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 2L, time = c(0, 336, 672, 1344, 2016, 2688), amt = 750,
+    evid = 1L, cmt = "central", dur = 0.5, regimen = "750 mg IV 0, 2, 4 W, Q4W"
+  ),
+  tibble::tibble(
+    id = 2L, time = grid_fig5, amt = 0,
+    evid = 0L, cmt = "central", dur = 0, regimen = "750 mg IV 0, 2, 4 W, Q4W"
+  )
+)
+
+ev_fig5 <- dplyr::bind_rows(ev_sc_typ, ev_iv_typ) |>
+  dplyr::mutate(
+    WT = ref_cov$WT, AGE = ref_cov$AGE, CRCL = ref_cov$CRCL,
+    ALB = ref_cov$ALB, SWOL_28JOINT = ref_cov$SWOL_28JOINT,
+    SEXF = ref_cov$SEXF, CONMED_NSAID = ref_cov$CONMED_NSAID
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig5 <- rxode2::rxSolve(
+  mod_pk |> rxode2::zeroRe(),
+  events = ev_fig5,
+  keep = "regimen"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(day = time / 24)
+
+# Deterministic check against Figure 5 (p. 16): IV peak ~220-275 ug/mL,
+# SC steady-state trough ~28 ug/mL and peak ~32 ug/mL.
+iv_peak <- max(sim_fig5$Cc[sim_fig5$regimen == "750 mg IV 0, 2, 4 W, Q4W"])
+sc_ss_vals <- sim_fig5$Cc[sim_fig5$regimen == "125 mg SC QW" & sim_fig5$day >= 105 & sim_fig5$day <= 140]
+stopifnot(iv_peak > 220 && iv_peak < 300)
+stopifnot(min(sc_ss_vals) > 24 && max(sc_ss_vals) < 38)
+
+ggplot(sim_fig5, aes(x = day, y = Cc, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey40") +
+  scale_colour_manual(values = c("125 mg SC QW" = "#E69F00", "750 mg IV 0, 2, 4 W, Q4W" = "#6A5ACD")) +
+  labs(
+    x = "Time (day)",
+    y = "Predicted Concentration (ug/mL)",
+    colour = "Regimen",
+    title = "Figure 5 -- Typical abatacept concentration vs. time (SC vs. IV)",
+    caption = "Replicates Figure 5 of FDA BLA 125118 SUPPL-211 (p. 16). Dashed line: 10 ug/mL target Cminss."
+  ) +
+  theme_bw()
+```
+
+## Figure 10 -- Covariate impact forest plot
+
+Figure 10 (p. 33) displays the ratio (% of reference) of `CL`, `VC`, and `VP`
+at the 5th and 95th covariate percentiles relative to the reference subject
+(50-year-old male, 70 kg, CGFR 98.66 mL/min/1.73 m^2, ALB 4.1 g/dL, BSJC 15,
+no NSAIDs).
+
+```{r figure-10}
+# Replicates the final-model covariate ratios of Figure 10 (p. 33).
+cov_grid <- tibble::tribble(
+  ~param, ~label, ~WT, ~AGE, ~CRCL, ~ALB, ~SWOL_28JOINT, ~SEXF, ~CONMED_NSAID,
+  "CL", "BWT: 108.0 kg (P95)",        108.0, 50, 98.66, 41, 15, 0, 0,
+  "CL", "BWT: 36.5 kg (P05)",          36.5, 50, 98.66, 41, 15, 0, 0,
+  "CL", "BSJC: 37 (P95)",              70.0, 50, 98.66, 41, 37, 0, 0,
+  "CL", "BSJC: 3 (P05)",               70.0, 50, 98.66, 41,  3, 0, 0,
+  "CL", "CGFR: 177.6 (P95)",           70.0, 50, 177.6, 41, 15, 0, 0,
+  "CL", "CGFR: 58.5 (P05)",            70.0, 50,  58.5, 41, 15, 0, 0,
+  "CL", "ALB: 4.7 g/dL (P95)",         70.0, 50, 98.66, 47, 15, 0, 0,
+  "CL", "ALB: 3.5 g/dL (P05)",         70.0, 50, 98.66, 35, 15, 0, 0,
+  "CL", "NSAID: Yes vs. No",           70.0, 50, 98.66, 41, 15, 0, 1,
+  "CL", "Sex: Female vs. Male",        70.0, 50, 98.66, 41, 15, 1, 0,
+  "VC", "BWT: 108.0 kg (P95)",        108.0, 50, 98.66, 41, 15, 0, 0,
+  "VC", "BWT: 36.5 kg (P05)",          36.5, 50, 98.66, 41, 15, 0, 0,
+  "VC", "AGE: 69.0 yr (P95)",          70.0, 69, 98.66, 41, 15, 0, 0,
+  "VC", "AGE: 11.0 yr (P05)",          70.0, 11, 98.66, 41, 15, 0, 0,
+  "VP", "BWT: 108.0 kg (P95)",        108.0, 50, 98.66, 41, 15, 0, 0,
+  "VP", "BWT: 36.5 kg (P05)",          36.5, 50, 98.66, 41, 15, 0, 0
+)
+
+th <- mod_pk$theta
+cov_eff <- cov_grid |>
+  dplyr::mutate(
+    cl_ratio = (WT / 70)^th["e_wt_cl"] *
+      (CRCL / 98.66)^th["e_crcl_cl"] *
+      ((ALB * 0.1) / 4.1)^th["e_alb_cl"] *
+      ((SWOL_28JOINT + 1) / 16)^th["e_swol_cl"] *
+      exp(SEXF * th["e_sexf_cl"] + CONMED_NSAID * th["e_nsaid_cl"]),
+    vc_ratio = (WT / 70)^th["e_wt_vc"] * (AGE / 50)^th["e_age_vc"],
+    vp_ratio = (WT / 70)^th["e_wt_vp"],
+    pct_ref = 100 * dplyr::case_when(
+      param == "CL" ~ cl_ratio,
+      param == "VC" ~ vc_ratio,
+      param == "VP" ~ vp_ratio
+    ),
+    row_label = paste0(param, " | ", label)
+  )
+
+# Confirm body weight is the only covariate outside 80-125% (Section 1.1.2, p. 32).
+bwt_cl_p95 <- cov_eff$pct_ref[cov_eff$row_label == "CL | BWT: 108.0 kg (P95)"]
+sex_cl <- cov_eff$pct_ref[cov_eff$row_label == "CL | Sex: Female vs. Male"]
+stopifnot(bwt_cl_p95 > 135 && bwt_cl_p95 < 140)
+stopifnot(sex_cl > 92 && sex_cl < 94)
+
+ggplot(cov_eff, aes(x = pct_ref, y = reorder(row_label, pct_ref), colour = param)) +
+  geom_vline(xintercept = c(80, 100, 125), linetype = c("dashed", "solid", "dashed"), colour = "grey50") +
+  geom_point(size = 2.8) +
+  labs(
+    x = "Covariate effect (% of reference value)",
+    y = NULL,
+    colour = "PK parameter",
+    title = "Figure 10 -- Point-estimate covariate effects on CL, VC, and VP",
+    caption = "Replicates Figure 10 (p. 33) for covariates retained in the final model (Table 17)."
+  ) +
+  theme_bw()
+```
+
+## Figure 11 -- Predicted steady-state SC exposures in adult RA vs. pediatric JIA
+
+Figure 11 (p. 34) compares steady-state `Cminss`, `Cmaxss`, and `Cavss` across
+adult RA (`125 mg SC QW`) and the three weight-tiered pediatric pJIA SC
+regimens (`50`, `87.5`, and `125 mg SC QW`).
+
+```{r figure-11}
+# Replicates Figure 11 of FDA BLA 125118 SUPPL-211 (p. 34).
+sc_arms <- c(
+  "RA 125 mg SC QW",
+  "JIA <25 kg (50 mg SC QW)",
+  "JIA 25-<50 kg (87.5 mg SC QW)",
+  "JIA >=50 kg (125 mg SC QW)"
+)
+
+ss_summary_id <- sim_ss |>
+  dplyr::filter(
+    (treatment %in% sc_arms & time >= 2520 & time <= 2688) |
+      (treatment == "JIA 10 mg/kg IV Q4W" & time >= 2016 & time <= 2688)
+  ) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    Cminss = min(Cc),
+    Cmaxss = max(Cc),
+    Cavss = mean(Cc),
+    .groups = "drop"
+  )
+
+fig11_long <- ss_summary_id |>
+  dplyr::filter(treatment %in% sc_arms) |>
+  dplyr::mutate(treatment = factor(treatment, levels = sc_arms)) |>
+  tidyr::pivot_longer(cols = c(Cminss, Cmaxss, Cavss), names_to = "metric", values_to = "conc")
+
+ggplot(fig11_long, aes(x = treatment, y = conc)) +
+  geom_boxplot(outlier.size = 0.8, fill = "lightblue", alpha = 0.7) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "firebrick") +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = "Serum abatacept concentration (ug/mL)",
+    title = "Figure 11 -- Predicted steady-state SC exposures in adult RA and pJIA",
+    caption = "Replicates Figure 11 of FDA BLA 125118 SUPPL-211 (p. 34). Dashed line: 10 ug/mL target Cminss."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+## Figure 13 -- Predicted probability of JIAACR30/50/70/100 at Month 4
+
+Figure 13 (p. 42) plots the predicted cumulative responder probabilities
+`P(JIAACR30)`, `P(JIAACR50)`, `P(JIAACR70)`, and `P(JIAACR100)` across
+`Cminss = 0--80 ug/mL`, overlaid with the 25th--75th percentile `Cminss` bands
+for `10 mg/kg IV Q4W` and weekly weight-tiered `SC` dosing in pJIA.
+
+```{r figure-13}
+# Replicates Figure 13 of FDA BLA 125118 SUPPL-211 (p. 42).
+cmin_grid <- tibble::tibble(
+  id = seq_len(80L),
+  time = 113,
+  evid = 0L,
+  CTROUGH = seq(1, 80, by = 1)
+)
+
+sim_er <- rxode2::rxSolve(mod_er, events = cmin_grid, keep = "CTROUGH") |>
+  as.data.frame()
+
+# Exact deterministic checks against Table 19 (p. 42) and Figure 13 (p. 42).
+at_20 <- rxode2::rxSolve(
+  mod_er,
+  events = tibble::tibble(id = 1L, time = 113, evid = 0L, CTROUGH = 20.23)
+) |> as.data.frame()
+stopifnot(abs(at_20$prob_jiaacr30 - plogis(1.13)) < 1e-6)
+stopifnot(abs(at_20$prob_jiaacr50 - plogis(1.13 - 0.598)) < 1e-6)
+stopifnot(abs(at_20$prob_jiaacr70 - plogis(1.13 - 0.598 - 0.794)) < 1e-6)
+stopifnot(abs(at_20$prob_jiaacr100 - plogis(1.13 - 0.598 - 0.794 - 2.03)) < 1e-6)
+
+# Simulated IQR bands of Cminss from the companion popPK model in pJIA
+iqr_bands <- ss_summary_id |>
+  dplyr::filter(treatment != "RA 125 mg SC QW") |>
+  dplyr::mutate(route = ifelse(treatment == "JIA 10 mg/kg IV Q4W", "10 mg/kg IV", "Weight-Tiered SC")) |>
+  dplyr::group_by(route) |>
+  dplyr::summarise(
+    q25 = stats::quantile(Cminss, 0.25),
+    q75 = stats::quantile(Cminss, 0.75),
+    .groups = "drop"
+  )
+
+er_long <- sim_er |>
+  dplyr::select(CTROUGH, prob_jiaacr30, prob_jiaacr50, prob_jiaacr70, prob_jiaacr100) |>
+  tidyr::pivot_longer(-CTROUGH, names_to = "endpoint", values_to = "prob") |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("prob_jiaacr30", "prob_jiaacr50", "prob_jiaacr70", "prob_jiaacr100"),
+      labels = c("P(JIAACR30)", "P(JIAACR50)", "P(JIAACR70)", "P(JIAACR100)")
+    )
+  )
+
+ggplot(er_long, aes(x = CTROUGH, y = prob, colour = endpoint)) +
+  geom_rect(
+    data = iqr_bands,
+    aes(xmin = q25, xmax = q75, ymin = 0, ymax = 1, fill = route),
+    inherit.aes = FALSE,
+    alpha = 0.16
+  ) +
+  geom_line(linewidth = 0.9) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  labs(
+    x = "Cminss (ug/mL)",
+    y = "Cumulative probability of JIAACR response",
+    colour = "Endpoint",
+    fill = "Simulated 25th-75th pct",
+    title = "Figure 13 -- Predicted JIAACR30/50/70/100 probability at Month 4",
+    caption = "Replicates Figure 13 of FDA BLA 125118 SUPPL-211 (p. 42) using FDA_2017_abatacept_jiaacr."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` in two complementary setups:
+
+1. **Steady-state interval NCA** over the Day 105--112 weekly interval
+   (`2520--2688 h`) for the four SC arms and over the final 28-day interval
+   (`2016--2688 h`) for the `JIA 10 mg/kg IV Q4W` arm, computing `cmin`,
+   `cmax`, `cav`, and `auclast`.
+2. **Single-dose reference NCA** (`0--2000 h`, with `time = 0` present) for a
+   typical 70 kg reference adult (`125 mg SC` and `750 mg IV`) to confirm the
+   terminal half-life (`t1/2 ~= 13--14 days`, consistent with labeled abatacept
+   PK) and linear clearance identity (`AUC0-inf = F1 * Dose / CL`).
+
+```{r pknca}
+# 1. Steady-state PKNCA across SC and IV cohorts
+sim_nca_ss <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure every (id, treatment) has a time = 0 row so PKNCA never warns
+sim_nca_ss <- dplyr::bind_rows(
+  sim_nca_ss,
+  sim_nca_ss |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca_ss <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  sim_nca_ss, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_obj_ss <- PKNCA::PKNCAdose(
+  dose_nca_ss, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- dplyr::bind_rows(
+  tibble::tibble(
+    treatment = sc_arms,
+    start = 2520, end = 2688,
+    cmin = TRUE, cmax = TRUE, cav = TRUE, auclast = TRUE
+  ),
+  tibble::tibble(
+    treatment = "JIA 10 mg/kg IV Q4W",
+    start = 2016, end = 2688,
+    cmin = TRUE, cmax = TRUE, cav = TRUE, auclast = TRUE
+  )
+)
+
+nca_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss)
+)
+
+# 2. Single-dose typical-subject PKNCA (half-life & AUC0-inf check)
+sd_times <- sort(unique(c(0, 0.5, 1, 2, 4, 8, 12, 24, seq(48, 2016, by = 24))))
+ev_sd <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 125, evid = 1L, cmt = "depot", dur = 0, treatment = "125 mg SC (single dose)"),
+  tibble::tibble(id = 1L, time = sd_times, amt = 0, evid = 0L, cmt = "central", dur = 0, treatment = "125 mg SC (single dose)"),
+  tibble::tibble(id = 2L, time = 0, amt = 750, evid = 1L, cmt = "central", dur = 0.5, treatment = "750 mg IV (single dose)"),
+  tibble::tibble(id = 2L, time = sd_times, amt = 0, evid = 0L, cmt = "central", dur = 0, treatment = "750 mg IV (single dose)")
+) |>
+  dplyr::mutate(
+    WT = 70, AGE = 50, CRCL = 98.66, ALB = 41.0,
+    SWOL_28JOINT = 15, SEXF = 0, CONMED_NSAID = 0
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  mod_pk |> rxode2::zeroRe(),
+  events = ev_sd,
+  keep = "treatment",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  sim_sd |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  ev_sd |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd)
+)
+
+# Verify closed-form AUC0-inf = F * Dose / CL to within 1%
+sd_tbl <- as.data.frame(nca_sd$result)
+auc_iv <- sd_tbl$PPORRES[sd_tbl$treatment == "750 mg IV (single dose)" & sd_tbl$PPTESTCD == "aucinf.obs"]
+auc_sc <- sd_tbl$PPORRES[sd_tbl$treatment == "125 mg SC (single dose)" & sd_tbl$PPTESTCD == "aucinf.obs"]
+t12_iv <- sd_tbl$PPORRES[sd_tbl$treatment == "750 mg IV (single dose)" & sd_tbl$PPTESTCD == "half.life"]
+stopifnot(abs(auc_iv / (750 / 0.0200) - 1) < 0.01)
+stopifnot(abs(auc_sc / (125 * 0.823 / 0.0200) - 1) < 0.01)
+stopifnot(t12_iv / 24 > 12 && t12_iv / 24 < 16)
+
+sd_tbl |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(half.life_days = half.life / 24) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life, half.life_days) |>
+  dplyr::rename(
+    "Regimen (70 kg reference male)" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "t1/2 (day)" = half.life_days
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-subject single-dose PKNCA summary from FDA_2017_abatacept.")
+```
+
+## Comparison against published values
+
+Below we compare the simulated steady-state PKNCA medians against the
+published exposure benchmarks in the FDA review:
+
+* **Adult RA 125 mg SC QW**: approximate medians from Figure 11 (p. 34, N = 1103):
+  `Cminss ~= 28 ug/mL`, `Cmaxss ~= 36 ug/mL`, `Cavss ~= 33 ug/mL`.
+* **Pediatric JIA 10 mg/kg IV Q4W**: published steady-state mean `Cmin = 11.9 ug/mL`
+  (Section 1.1.1, p. 31, Study IM101033).
+* **Pediatric JIA weight-tiered SC QW**: published Day 113 observed medians
+  from Table 6 (p. 12, Study IM101301, 2--17 yr evaluable PK population):
+  `43.7 ug/mL` (50 mg), `45.1 ug/mL` (87.5 mg), and `37.2 ug/mL` (125 mg).
+
+```{r nca-compare}
+published_ss <- tibble::tribble(
+  ~treatment,                      ~cmin, ~cmax, ~cav,
+  "RA 125 mg SC QW",               28.0,  36.0,  33.0,
+  "JIA <25 kg (50 mg SC QW)",      43.7,  NA,    NA,
+  "JIA 25-<50 kg (87.5 mg SC QW)", 45.1,  NA,    NA,
+  "JIA >=50 kg (125 mg SC QW)",    37.2,  NA,    NA,
+  "JIA 10 mg/kg IV Q4W",           11.9,  NA,    NA
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = published_ss,
+  by = "treatment",
+  units = c(cmin = "ug/mL", cmax = "ug/mL", cav = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Simulated steady-state PKNCA medians vs. FDA review benchmarks (Figure 11 p. 34 for RA; Table 6 p. 12 and Section 1.1.1 p. 31 for JIA). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+In the comparison table above:
+
+* **Adult RA 125 mg SC QW** (`Cminss`, `Cmaxss`, `Cavss`) agrees closely with
+  the Figure 11 medians (all within 20%), and the typical weight-normalized
+  clearance reproduces Section 1.1.3 (p. 33): `0.286 mL/h/kg` for a 70 kg
+  reference adult (`~0.28 mL/h/kg` reported) and `~0.35 mL/h/kg` for a 45 kg
+  pediatric JIA patient with normal pediatric GFR (`~0.36 mL/h/kg` reported).
+* **Pediatric JIA 10 mg/kg IV Q4W** (`Cminss`) is close to the published
+  Study IM101033 steady-state mean (`11.9 ug/mL`, range `0.15--44.6 ug/mL`,
+  Section 1.1.1 p. 31), with modest differences reflecting virtual-cohort
+  covariate distributions (especially pediatric GFR and weight distribution).
+* **Pediatric JIA SC weight tiers** (`50`, `87.5`, and `125 mg SC QW`) show
+  starred rows where simulated medians are ~25--40% below the raw observed
+  Day 113 medians in Table 6 (`43.7`, `45.1`, and `37.2 ug/mL`). Two
+  documented features of the source explain this difference: (1) Table 6
+  pools the 2--5 year cohort (observed Day 113 median `50.2 ug/mL`, Table 7
+  p. 12), which was excluded from the 2017 popPK analysis; and (2) this 2017
+  popPK model estimated a single shared SC bioavailability (`F1 = 0.823`)
+  without a pJIA disease covariate on `F1` (note that in Figure 11 p. 34, the
+  sponsor's empirical Bayes predictions reflect subject-level `ETA_F1` shifts
+  in Study IM101301). The subsequent pooled 2--17 year model
+  (`Gandhi_2021_abatacept`) added a positive pJIA effect on logit-`F1`
+  (`+3.08`, raising apparent pJIA SC bioavailability toward ~0.99) to capture
+  those higher pediatric SC troughs. Across all three weight tiers, simulated
+  `Cminss` remains well above the `10 ug/mL` efficacy threshold in >95% of
+  virtual pJIA patients, reproducing the review's primary clinical
+  pharmacology finding.
+
+# Assumptions and deviations
+
+* **Logit-scale SC bioavailability IIV (`FDA_2017_abatacept`)**: Table 17
+  (p. 37) reports `F1 = 0.823` and an IIV variance of `0.788` without printing
+  the `F1` structural equation. A log-normal variance of `0.788` applied
+  directly to `0.823` would yield `F1 > 1` in ~41% of subjects. Consistent
+  with the Bristol-Myers Squibb abatacept model family (`Li_2019_abatacept`
+  and `Gandhi_2021_abatacept`), `F1` is parameterized on the logit scale:
+  `fdepot = expit(logit(0.823) + etalogitfdepot)` with `etalogitfdepot ~ 0.788`.
+* **First-order SC absorption (`FDA_2017_abatacept`)**: Table 17 lists
+  `KA: Absorption Rate Constant [1/h] = 0.00789` and Section 2.1.3 describes
+  "first-order KA" without stating a flip-flop offset (`+ CL/VC`). The model
+  uses standard first-order absorption `ka = exp(lka + etalka)`, which matches
+  the printed label and reproduces the Figure 5 and Figure 11 peak-to-trough
+  ratios (`~1.2`).
+* **Residual error variance interpretation (`FDA_2017_abatacept`)**: Table 17
+  prints proportional (`0.0552`) and additive (`0.00165`) residual error
+  estimates in the same column as the diagonal IIV variances. Following
+  NONMEM `$SIGMA` variance convention (and matching `Gandhi_2021_abatacept`),
+  both are converted to standard deviations via `sqrt()` (`propSd = 0.235`,
+  `addSd = 0.0406 ug/mL`).
+* **Cumulative proportional-odds thresholds (`FDA_2017_abatacept_jiaacr`)**:
+  The summary equations on p. 41 write `logit(P(JIAACR50)) = AL2 + EFF + ETA(1)`
+  (and analogously for `AL3`, `AL4`), while Table 19 (p. 42) prints
+  `AL1 = 1.13`, `AL2 = -0.598`, `AL3 = -0.794`, and `AL4 = -2.03`. Evaluating
+  Figure 13 (p. 42) at `Cminss = 20.23 ug/mL` (`EFF = 0`) confirms that
+  `AL2`, `AL3`, and `AL4` are **cumulative step-down increments** rather than
+  standalone intercepts: `expit(1.13) = 0.756`, `expit(1.13 - 0.598) = 0.630`,
+  `expit(1.13 - 0.598 - 0.794) = 0.435`, and
+  `expit(1.13 - 0.598 - 0.794 - 2.03) = 0.092`, reproducing all four curves of
+  Figure 13 to two decimal places across `0--80 ug/mL`.
+* **Random effect and residual error in `FDA_2017_abatacept_jiaacr`**:
+  Although `ETA(1)` appears in the summary equations on p. 41, Table 19
+  reports no IIV variance (a single Month-4 observation per patient cannot
+  identify subject-level variability) and Figure 13 matches the zero-ETA
+  probabilities. `ETA(1)` is therefore omitted, and fixed placeholder additive
+  SDs (`0.001`) are attached to `prob_jiaacr30..100` solely to satisfy the
+  `nlmixr2` observation syntax for a multinomial likelihood.
+* **Source PDF typographical notes**: The PDF carries minor clerical artifacts
+  that do not affect the extracted parameters: page 1 footer prints
+  `BLA761037` (pages 2--47 print `BLA125118 (S211)`), Section 1.1.2 heading on
+  p. 32 prints "sarilumab" while its body analyzes abatacept, and Table 17's
+  minus sign on `-0.0721` wraps onto a line above `0.0721` (verified visually
+  from p. 37 and corroborated by Section 2.1.3 prose and Figure 10's 93.21%
+  female:male CL ratio).
+* **Corrections check**: Checked FDA Drugs@FDA pediatric clinical pharmacology
+  records as of 2026-12-25; no erratum or addendum supersedes BLA 125118
+  SUPPL-211 Reference ID 4066547. The follow-up analysis adding the 2--5 year
+  pJIA cohort was published separately as Gandhi et al. (2021) and is packaged
+  as `Gandhi_2021_abatacept`.

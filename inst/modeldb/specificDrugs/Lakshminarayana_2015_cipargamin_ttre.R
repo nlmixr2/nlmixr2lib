@@ -44,6 +44,8 @@ Lakshminarayana_2015_cipargamin_ttre <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpmin")
+
   compartmentData <- list(
     parasites = list(
       analyte = "Plasmodium berghei GFP ANKA-infected erythrocytes",

@@ -1,0 +1,31 @@
+names:
+- lauc50_regrowth
+- auc50_regrowth
+- lauc50_regrowth_static
+- lauc50_regrowth_dynamic
+type: paper-named-param
+role: 'Log of the exposure (AUC) at which an inhibition term that reverses a drug
+  effect through bacterial regrowth halves the effect: `effect = AUC^hill / (auc50^hill
+  + AUC^hill) * 1 / (1 + AUC / auc50_regrowth)`. Inside `model()` the bare name is
+  `auc50_regrowth = exp(lauc50_regrowth)`. Units are those of the driving AUC and
+  must match it, as for `lauc50`. A qualified member of the `lauc50` family (half-maximal
+  inhibitory AUC of the regrowth process), in the same way as `lauc50_ep`. When the
+  source estimates it once per exposure pattern within one fit, the levels are `_static`
+  (constant concentration) and `_dynamic` (time-varying concentration profile), selected
+  by `EXPOSURE_DYNAMIC`, and the switched value in `model()` keeps the bare `auc50_regrowth`.'
+source_aliases:
+- alias: cumAUCreg
+  note: '`cumAUCreg`, `cumAUCreg,static`, `cumAUCreg,dynamic` -- Seeger 2021 Results
+    2.4 (''the cumAUC at which regrowth occurred''), Table 2 and Supplementary Table
+    S1.'
+  from: bullet
+example_models:
+- Seeger_2021_levofloxacin_ecoli_st58.R
+- Seeger_2021_levofloxacin_ecoli_st88.R
+- Seeger_2021_levofloxacin_ecoli_st167.R
+notes: The static / dynamic levels apply to this name only; they are not general stratum
+  levels. A large value makes the inhibition term negligible and reduces the model
+  to a sigmoidal Emax. Distinct from `lauc50`, the midpoint of the rising (killing)
+  term of the same model.
+gloss: canonical log-transformed cumulative AUC of a regrowth inhibition term
+section: Paper-named mechanistic parameters

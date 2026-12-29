@@ -1,0 +1,7 @@
+names:
+- probittumor_lin_growth
+type: paper-named-param
+role: Probit-transformed linear-phase tumour growth rate.
+example_models: Nasim_2022_expLinear_brca_mouse.R
+gloss: canonical probit-transformed linear-phase tumour growth rate
+section: Paper-named mechanistic parameters

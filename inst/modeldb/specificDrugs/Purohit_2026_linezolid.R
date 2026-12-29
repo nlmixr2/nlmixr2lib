@@ -58,11 +58,6 @@ Purohit_2026_linezolid <- function() {
       ),
       units = "mg",
       type = "continuous",
-      reference_category = paste(
-        "Daily rifampicin doses of 300, 450, 600 or 1200 mg (the reference",
-        "group; Results 'Participants receiving rifampicin at doses of 300,",
-        "450, 600, or 1200 mg were considered the reference group')."
-      ),
       notes = paste(
         "Weight-band dosing (Supplementary Table 1): standard-dose arms",
         "received 300 / 450 / 600 / 750 mg for 30-37 / 38-54 / 55-70 / >=71",
@@ -75,7 +70,8 @@ Purohit_2026_linezolid <- function() {
         "not observed (all participants weighed 34-69 kg) and are assigned",
         "to the reference and high categories respectively by the >= 1650 mg",
         "threshold, which is an extrapolation.",
-        "Units: per day."
+        "Units: per day.",
+        "Reference: Daily rifampicin doses of 300, 450, 600 or 1200 mg (the reference group; Results 'Participants receiving rifampicin at doses of 300, 450, 600, or 1200 mg were considered the reference group')."
       ),
       source_name = "absolute dose of rifampicin"
     )
@@ -127,7 +123,7 @@ Purohit_2026_linezolid <- function() {
 
     lke0 <- log(0.383)
     label("Log of the plasma-to-CSF transfer (equilibration) rate constant kp (1/h)") # Table 2 kp 0.383 (.282-.484) [RSE 13.5%]
-    lppc <- log(0.535)
+    lkp_csf <- log(0.535)
     label("Log of the CSF-to-plasma partition coefficient PC (unitless)") # Table 2 PC 0.535 (.458-.612) [RSE 7.4%]
 
     e_dose_rifampicin_cl <- 0.342
@@ -155,7 +151,7 @@ Purohit_2026_linezolid <- function() {
     cl <- exp(lcl + etalcl) * (1 + e_dose_rifampicin_cl * rif_high)
     vc <- exp(lvc)
     ke0 <- exp(lke0 + etalke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
 
     kel <- cl / vc
 
@@ -163,7 +159,7 @@ Purohit_2026_linezolid <- function() {
     d/dt(central) <- ka * depot - kel * central
     Cc <- central / vc
     # CSF effect compartment holding a concentration (Figure 1, Discussion).
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     f(depot) <- exp(lfdepot)
 

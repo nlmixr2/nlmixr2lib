@@ -1,0 +1,49 @@
+names:
+- DOSE_TPM_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily topiramate dose, in mg/day. Usually a per-record patient-level
+  covariate; constant within a dosing interval and updated when the prescriber alters
+  the daily dose. For a twice-daily regimen the value is the sum across the day (89.2
+  mg b.i.d. -> `DOSE_TPM_MGD` = 178.4), matching the [[DOSE_LOR_MGD]] convention.
+  Set to 0 mg/day during off-treatment periods (and in the placebo arms of a model-based
+  meta-analysis). In an MBMA the same column carries the dose ASSIGNED TO A STUDY
+  ARM rather than taken by an individual patient -- the quantity is identical, only
+  the aggregation grain differs; record the grain in the model file's `covariateData[[DOSE_TPM_MGD]]$notes`.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- used in `Lee_2024_topiramate.R` (Lee 2024 Results CL/F equation
+    and Table S1; cohort mean 178.4 +/- 117.9 mg/day).'
+  from: bullet
+- alias: dose
+  note: '`dose` -- used in `Boucher_2016_topiramate_mbma.R` (Boucher 2016 Supplementary
+    Materials Table 2 and the `$INPUT ID DOSE NTOT DV` line of its NONMEM control
+    stream; study-arm assigned doses of 0, 50, 100 and 200 mg/day).'
+  from: bullet
+example_models:
+- Lee_2024_topiramate.R
+- Boucher_2016_topiramate_mbma.R
+- Majid_2016_topiramate.R
+- Kalaria_2020_topiramate_bef.R
+- Kalaria_2020_topiramate_bdf.R
+notes: 'Reference: enters as a power effect `(DOSE_TPM_MGD / 100)^e_dose_tpm_cl` on
+  apparent clearance, normalized at 100 mg/day. Effect coefficient observed: `e_dose_tpm_cl`
+  = 0.193 in `Lee_2024_topiramate.R` (Lee 2024 Table S1 theta9); 200 mg/day raises
+  CL/F by 14.3% and 50 mg/day lowers it by 12.5% relative to the 100 mg/day reference.
+  Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_EMPA_MGD]]
+  for empagliflozin, [[DOSE_LOR_MGD]] for lorlatinib, [[DOSE_PHT_MGKGD]] for phenytoin).
+  Topiramate is dosed in flat mg/day for adults (no per-kg adjustment in the adult
+  label), matching the `DOSE_EMPA_MGD` / `DOSE_LOR_MGD` pattern rather than the per-kg
+  `DOSE_PHT_MGKGD` pattern; a future paediatric topiramate extraction dosing in mg/kg/day
+  should register a sibling `DOSE_TPM_MGKGD` rather than reuse this name. Distinct
+  from the rxode2 / nlmixr2 event column `amt`, which carries the amount of each individual
+  administration; `DOSE_TPM_MGD` is a per-record covariate carrying the current daily-dose
+  LEVEL used by the covariate model. Because the covariate is the daily dose while
+  `amt` is the per-administration amount, the two must be kept consistent when simulating:
+  for a b.i.d. regimen `amt` is half of `DOSE_TPM_MGD`. A dose-level covariate on
+  clearance encodes a mild PK nonlinearity as a covariate rather than as a saturable
+  elimination term, so simulations that vary the dose must update this column or the
+  nonlinearity will be silently lost.'
+gloss: canonical for daily topiramate dose
+section: Drug exposure metrics

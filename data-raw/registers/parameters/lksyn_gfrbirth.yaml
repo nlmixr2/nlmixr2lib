@@ -1,0 +1,15 @@
+names:
+- lksyn_gfrbirth
+- ksyn_gfrbirth
+type: log-transformed-pk
+role: 'Ratio of the zero-order creatinine synthesis rate to the glomerular filtration
+  rate at birth, in concentration units (mg/dL). It is the steady-state serum creatinine
+  a neonate would have with no tubular back-flow and birth-level GFR, and is the identifiable
+  combination when ksyn and GFR are not separately estimable from serum creatinine
+  alone: `Cc <- (1 + q_uf) * ksyn_gfrbirth / gfr_gfrbirth`.'
+example_models: Krzyzanski_2023_creatinine.R
+notes: Ratified 2026-12-10. Built from the registered tokens `ksyn` and `gfrbirth`
+  (the GFR-at-birth stem of `Wu_2024_gfr_maturation.R`; see [[cl_pna0]]). Distinct
+  from [[ksyn]] itself, which is an absolute rate.
+gloss: canonical log-transformed creatinine synthesis rate relative to GFR at birth
+section: Bare structural PK parameters

@@ -42,6 +42,8 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_vascular_tissue")
+
   compartmentData <- list(
     gut_lumen = list(analyte = "Deltamethrin", units = "umol", specimen = "not applicable", verified = TRUE),
     a_gut = list(analyte = "Deltamethrin", units = "umol", specimen = "tissue", verified = TRUE),
@@ -110,13 +112,13 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     hct <- fixed(0.441) ; label("Hematocrit, adult (unitless)") # Table 1S, HCT at 25Y
 
     # Tissue volumes as a fraction of body weight (adult 25Y).
-    fv_brain <- fixed(0.017) ; label("Brain volume, fraction of body weight; adult (fraction)") # Table 1S, VOLBRAINC at 25Y
-    fv_fat <- fixed(0.239) ; label("Fat volume, fraction of body weight; adult (fraction)") # Table 1S, VOLFATC at 25Y
-    fv_gut <- fixed(0.016) ; label("GI-tract volume, fraction of body weight; adult (fraction)") # Table 1S, VOLGIC at 25Y
-    fv_liver <- fixed(0.0197) ; label("Liver volume, fraction of body weight; adult (fraction)") # Table 1S, VOLLIVERC at 25Y
-    fv_rapidly_perfused <- fixed(0.0411) ; label("Rapidly-perfused volume, fraction of body weight; adult (fraction)") # Table 1S, VOLRPC at 25Y
-    fv_slowly_perfused <- fixed(0.4521) ; label("Slowly-perfused volume, fraction of body weight; adult (fraction)") # Table 1S, VOLSPC at 25Y
-    fv_blood <- fixed(0.0553) ; label("Blood volume, fraction of body weight; adult (fraction)") # Table 1S, VOLBLOODC at 25Y
+    fvol_brain <- fixed(0.017) ; label("Brain volume, fraction of body weight; adult (fraction)") # Table 1S, VOLBRAINC at 25Y
+    fvol_fat <- fixed(0.239) ; label("Fat volume, fraction of body weight; adult (fraction)") # Table 1S, VOLFATC at 25Y
+    fvol_gut <- fixed(0.016) ; label("GI-tract volume, fraction of body weight; adult (fraction)") # Table 1S, VOLGIC at 25Y
+    fvol_liver <- fixed(0.0197) ; label("Liver volume, fraction of body weight; adult (fraction)") # Table 1S, VOLLIVERC at 25Y
+    fvol_rapidly_perfused <- fixed(0.0411) ; label("Rapidly-perfused volume, fraction of body weight; adult (fraction)") # Table 1S, VOLRPC at 25Y
+    fvol_slowly_perfused <- fixed(0.4521) ; label("Slowly-perfused volume, fraction of body weight; adult (fraction)") # Table 1S, VOLSPC at 25Y
+    fvol_blood <- fixed(0.0553) ; label("Blood volume, fraction of body weight; adult (fraction)") # Table 1S, VOLBLOODC at 25Y
 
     # Tissue plasma flows as a fraction of cardiac output (adult 25Y). The
     # five perfused-tissue fractions sum to 1.0 at every tabulated age.
@@ -140,7 +142,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
 
     # --- Absorption, binding and restrictive-clearance parameters ---------
     k_uptake <- fixed(5) ; label("Oral uptake rate constant (1/h)") # Table 1S, KA
-    f_lymphatic <- fixed(0.086) ; label("Fraction of the oral dose absorbed via lymph, bypassing hepatic first pass (unitless)") # Table 1S, LYMPHSWTCH
+    flnode <- fixed(0.086) ; label("Fraction of the oral dose absorbed via lymph, bypassing hepatic first pass (unitless)") # Table 1S, LYMPHSWTCH
     fu_plasma <- fixed(0.1) ; label("Fraction unbound in plasma (unitless)") # Table 1S, FuPLS
     kmf <- fixed(5) ; label("Empirical free-concentration adjustment factor for restrictive clearance (unitless)") # Table 1S, KMF (fitted)
 
@@ -156,13 +158,13 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     #    taken as 1 kg/L so liver weight (kg) equals liver volume (L).
     # -------------------------------------------------------------------
     BW <- WT
-    VOLBRAIN <- fv_brain * BW
-    VOLFAT <- fv_fat * BW
-    VOLGI <- fv_gut * BW
-    VOLLIVER <- fv_liver * BW
-    VOLRP <- fv_rapidly_perfused * BW
-    VOLSP <- fv_slowly_perfused * BW
-    VOLBLOOD <- fv_blood * BW
+    VOLBRAIN <- fvol_brain * BW
+    VOLFAT <- fvol_fat * BW
+    VOLGI <- fvol_gut * BW
+    VOLLIVER <- fvol_liver * BW
+    VOLRP <- fvol_rapidly_perfused * BW
+    VOLSP <- fvol_slowly_perfused * BW
+    VOLBLOOD <- fvol_blood * BW
     VOLPLS <- VOLBLOOD * (1 - hct) # plasma volume = blood volume x (1 - hematocrit)
 
     QLIV <- fq_liver * cardiac_output
@@ -229,7 +231,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     # 4. Mass-balance ODE system (Supplementary 4, Model Equations).
     # -------------------------------------------------------------------
     d/dt(gut_lumen) <- -k_uptake * gut_lumen
-    d/dt(a_gut) <- QLIVGI * (CPLSf - CGIf) + (1 - f_lymphatic) * avlbl_dose
+    d/dt(a_gut) <- QLIVGI * (CPLSf - CGIf) + (1 - flnode) * avlbl_dose
     d/dt(a_liver) <- QLIVH * CPLSf + QLIVGI * CGIf - QLIV * CLf - LRAM
     d/dt(a_metabolized) <- LRAM
     d/dt(a_fat_plasma) <- QFAT * (CPLSf - CVFf) + PAF * (CFf - CVFf)
@@ -239,7 +241,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     d/dt(a_slowly_perfused) <- PASP * (CVSPf - CSPf)
     d/dt(a_brain_plasma) <- QBRN * (CPLSf - CVBf) + PAB * (CBf - CVBf)
     d/dt(a_brain) <- PAB * (CVBf - CBf)
-    d/dt(plasma) <- cardiac_output * (CV - CPLS) + f_lymphatic * avlbl_dose
+    d/dt(plasma) <- cardiac_output * (CV - CPLS) + flnode * avlbl_dose
 
     # -------------------------------------------------------------------
     # 5. Outputs (umol/L). Cc is plasma; Cbrain is the target-tissue

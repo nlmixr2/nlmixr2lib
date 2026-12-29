@@ -1,0 +1,20 @@
+names:
+- FORM_FENEBRUTINIB_TABLET
+type: binary
+scope: specific
+units: (binary)
+description: 1 = fenebrutinib tablet, 0 = fenebrutinib powder-in-capsule. Time-varying
+  across crossover periods.
+reference_category: 0 (powder-in-capsule).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Chan 2020 Model S1 column, `FORM = 2` = tablet; transform `FORM_FENEBRUTINIB_TABLET
+    = (FORM == 2)`.'
+  from: bullet
+example_models: Chan_2020_fenebrutinib.R
+notes: Member of the `FORM_<drug>_<formulation>` family. Distinct from the general
+  `FORM_TABLET`, whose comparator is a non-tablet oral LIQUID; here the comparator
+  is a powder-in-capsule. The capsule was given in phase 1 study GA29347 and one arm
+  of GP29832; all other arms and the phase 2 ANDES trial used the tablet.
+gloss: canonical for fenebrutinib tablet vs powder-in-capsule formulation indicator
+section: Formulation / assay / study

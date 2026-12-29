@@ -1,0 +1,555 @@
+---
+title: "mRNA-encoded antibody multiscale PBPK (Campanile 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{mRNA-encoded antibody multiscale PBPK (Campanile 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Campanile_2026_pembrolizumab_mouse_pbpk"))$reference`
+* Article: [Mol Ther Nucleic Acids. 2026;37(3):103002](https://doi.org/10.1016/j.omtn.2026.103002)
+* Author MATLAB SimBiology deposit: <https://github.com/cosbi-research/Campanile_et_al_PBPKmRNATherapeutics>
+
+Campanile et al. (2026) extend the Sepp et al. (2019) whole-body two-pore antibody
+physiologically based pharmacokinetic (PBPK) framework in mice (14 anatomical
+tissues, a central blood compartment, a 0.225 mL tumour compartment, and a
+vascular/interstitial/endosomal lymph-node compartment) with a phenomenological
+lipid-nanoparticle (LNP)-mRNA trafficking and hepatic translation layer. Following
+intravenous (IV) dosing of LNP-encapsulated mRNA into blood (`lnp_blood`), LNPs
+recirculate through a chain of `Nc - 1` peripheral transit states (`lnp_other2`
+through `lnp_other<Nc>`) at rate `kchain` and transfer irreversibly to liver
+hepatocytes at rate `ktransfer`. A fixed endosomal escape fraction
+(`fr_escape = 0.02`) enters hepatocyte cytosol (`mrna_liver`), where mRNA decays
+at `kdeg_mrna = 0.0693 1/h` and is translated and secreted into the liver
+interstitium (`is_liver`) at rate `ktranslate`.
+
+The paper independently calibrates and validates five mRNA-encoded oncology
+antibodies spanning 55--150 kDa with and without FcRn binding. Each antibody
+has its own transit-chain length (`Nc = 2, 4, or 6`), molecular weight, FcRn
+binding structure, and parameter estimates, so all five are packaged as
+independent models:
+
+```{r load-models}
+model_meta <- tibble::tribble(
+  ~stem,                                      ~drug,             ~study,            ~mw_kda, ~fcrn, ~nc, ~rec_dose_mgkg, ~rec_dose_ug, ~mrna_dose_mgkg, ~tmax_h,
+  "Campanile_2026_b7h3cd3_mouse_pbpk",        "B7H3 x CD3 BiTE", "Huang 2023",       55.0,   FALSE, 6L,  6.0,            168.05,       1.5,             180,
+  "Campanile_2026_ribomab021_mouse_pbpk",     "RiboMab02.1",     "Stadler 2024",    100.0,   FALSE, 2L,  2.5,             70.00,       1.25,            340,
+  "Campanile_2026_xa1_mouse_pbpk",            "XA-1",            "Wu 2021",         150.0,   FALSE, 4L, 10.0,            280.00,       2.0,             37 * 24,
+  "Campanile_2026_pembrolizumab_mouse_pbpk",  "Pembrolizumab",   "Wu 2022",         146.2,   TRUE,  4L, 10.0,            273.39,       2.0,             35 * 24,
+  "Campanile_2026_trastuzumab_mouse_pbpk",    "Trastuzumab",     "Rybakova 2019",   150.0,   TRUE,  6L,  8.0,            227.02,       2.0,             35 * 24
+)
+
+mods <- stats::setNames(
+  lapply(model_meta$stem, function(s) rxode2::rxode(readModelDb(s))),
+  model_meta$stem
+)
+
+model_meta <- model_meta |>
+  dplyr::mutate(
+    n_states = vapply(mods, function(m) length(m$state), integer(1))
+  )
+
+model_meta |>
+  dplyr::select(stem, drug, study, mw_kda, fcrn, nc, n_states) |>
+  dplyr::rename(
+    "Model" = stem,
+    "Antibody" = drug,
+    "Dataset" = study,
+    "MW (kDa)" = mw_kda,
+    "FcRn" = fcrn,
+    "Nc" = nc,
+    "ODE states" = n_states
+  ) |>
+  knitr::kable(caption = "Packaged Campanile (2026) mouse mRNA-antibody PBPK models")
+```
+
+Every model supports both administration routes via `dosing = c("lnp_blood", "plasma")`:
+dose `lnp_blood` (in ug mRNA) to simulate the mRNA-LNP formulation, or dose
+`plasma` (in ug antibody) to simulate the recombinant protein with all LNP/mRNA
+states remaining identically zero.
+
+## Units
+
+Doses are in **ug**, time is in **h**, and all antibody and LNP/mRNA states are
+amounts in **ug** (free endosomal FcRn states `fr_*` in the two IgG models are
+in **pmol**). Organ volumes are in **mL** and flows in **mL/h**, so dividing
+amounts by volumes directly yields concentrations in **ug/mL**. In the authors'
+SimBiology deposit, the active concentration observable `Plasma_g_L` equals
+`(bl_va.Drug * bl_va / bl) * MW`, which is the whole-blood antibody concentration
+(`plasma / v_bl`, where `v_bl = 0.37949 mL` and `v_bl_va = 0.20872 mL = 0.55 * v_bl`).
+`Cc` reproduces `Plasma_g_L` exactly in ug/mL.
+
+# Population
+
+```{r population}
+pop <- mods[["Campanile_2026_pembrolizumab_mouse_pbpk"]]$population
+str(pop, max.level = 1, give.attr = FALSE)
+```
+
+All five models use the 28 g standard mouse physiology of Sepp et al. (2019),
+with all experimental doses normalized to a 28 g mouse (`d_normalized = d * 28 g / w`,
+Materials and methods, "Data"). Each therapeutic was calibrated sequentially:
+Step 1 fitted antibody-specific PBPK parameters (`kup`, plus `kd` for FcRn-binding
+IgGs and `Iadj` on `[0.5, 1]` for larger constructs) to single-dose recombinant
+antibody profiles; Step 2 fixed those parameters and fitted `kchain`, `ktransfer`,
+and `ktranslate` together with the transit-chain length `Nc` (selected over
+`Nc = 1, ..., 15` by modified BIC `BICnew = BIC + Nc * ln(n)`) to single-dose
+mRNA-LNP profiles. Independent dose-escalation or multi-dose schedules served as
+validation datasets (Table 2 and Figure 4).
+
+# Source trace
+
+Every parameter carries an inline source comment in its model file under
+`inst/modeldb/specificDrugs/`. The table below consolidates the provenance
+across all five models (unrounded values from the authors' SimBiology deposit
+alongside the rounded values printed in Tables 1--3 and Table S1).
+
+| Parameter / equation | B7H3 x CD3 | RiboMab02.1 | XA-1 | Pembrolizumab | Trastuzumab | Source location |
+|---|---|---|---|---|---|---|
+| `lkup` (1/h) | 11.879 (11.88) | 10.455 (10.46) | 0.11067 (0.1107) | 0.21934 (0.2193) | 0.071035 (0.07104) | Table 3; deposit `Kup` |
+| `lkd` (mol/L) | -- | -- | -- | 6.9776e-6 (6.978e-6) | 4.771e-5 (4.771e-5) | Table 3; deposit `Kd_FcRn` |
+| `iadj` (unitless) | 1 (fixed) | 1 (fixed) | 0.5 | 1.0 | 0.5 | Table 3; deposit `I_adjust` |
+| `Nc` (compartments) | 6 | 2 | 4 | 4 | 6 | Table 3; deposit active chain |
+| `lkchain` (1/h) | 0.23047 (0.2305) | 0.039849 (0.03985) | 0.019371 (0.01937) | 0.028078 (0.02808) | 0.084455 (0.08446) | Table 3 & Table S1; deposit `kchain_LNP` |
+| `lktransfer` (1/h) | 0.12569 (0.1257) | 0.18763 (0.1876) | 0.013902 (0.01390) | 0.034214 (0.03421) | 0.094935 (0.09494) | Table 3 & Table S1; deposit `ktransfer_LNP` |
+| `lktranslate` (1/h) | 106.22 | 534.63 (534.6) | 61.30 | 52.381 (52.38) | 23.016 (23.02) | Table 3 & Table S1; deposit `keff_mRna` |
+| `fr_escape` (fraction) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | Table 1 `FRescape` (Liu et al.) |
+| `lkdeg_mrna` (1/h) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | Table 1 `kdegmRNA` (Yang et al.) |
+| `lkdeg` (1/h) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | Deposit `kdeg` (Sepp et al. 2019) |
+| `lkrec` (1/h) | -- | -- | -- | 11.7 (fixed) | 11.7 (fixed) | Deposit `krec_IgG` (Sepp et al. 2019) |
+| `lfcrn` (mol/L) | -- | -- | -- | 9e-6 (fixed) | 9e-6 (fixed) | Deposit `C_FcRn` (Sepp et al. 2019) |
+| `lkon` (1/M/h) | -- | -- | -- | 1e9 (fixed) | 1e9 (fixed) | Deposit `kon_FcRn` (Sepp et al. 2019) |
+| `mw_kda` (kDa) | 55 | 100 | 150 | 146.195918 (Table 2: 150) | 150 | Table 2; deposit `MWkDa_Drug` |
+| LNP-mRNA ODEs | Eq. 1--6 | Eq. 1--6 | Eq. 1--6 | Eq. 1--6 | Eq. 1--6 | Main text Equations 1--6 |
+| Two-pore PBPK ODEs | 16 organs | 16 organs | 16 organs | 16 organs + FcRn | 16 organs + FcRn | Deposit (`Sepp et al. 2019` platform) |
+
+# Simulation helpers
+
+All observation records point at the declared ODE state `plasma`, while `rxSolve()`
+returns the algebraic observable `Cc` automatically.
+
+```{r sim-helpers}
+dose_ug <- function(mg_per_kg) mg_per_kg * 28.0  # 28 g standard mouse (mg/kg -> ug)
+
+solve_single <- function(mod, cmt, amt_ug, times_h) {
+  ev <- rxode2::et(amt = amt_ug, cmt = cmt, time = 0) |>
+    rxode2::et(time = sort(unique(c(0, times_h))), cmt = "plasma")
+  out <- rxode2::rxSolve(
+    mod, ev,
+    returnType = "data.frame", useLinCmt = FALSE,
+    rtol = 1e-9, atol = 1e-11, maxsteps = 1e6
+  )
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+
+solve_mc_band <- function(mod, ev_single, n_rep = 50L, seed = 20261223L) {
+  set.seed(seed)
+  # Perturbed parameters per Materials and methods ('Calibration and validation methods'):
+  # kup, kd (if present), kdeg, kdeg_mrna, kchain, ktransfer, ktranslate ~ N(mu, (0.2*mu)^2).
+  all_candidates <- c("lkup", "lkd", "lkdeg", "lkdeg_mrna", "lkchain", "lktransfer", "lktranslate")
+  swept <- intersect(all_candidates, names(mod$theta))
+  vpop_log <- as.data.frame(vapply(swept, function(nm) {
+    mu <- exp(mod$theta[[nm]])
+    draws <- stats::rnorm(n_rep, mean = mu, sd = 0.2 * mu)
+    log(pmax(draws, 0.05 * mu))
+  }, numeric(n_rep)))
+
+  ev_mc <- rxode2::et(ev_single) |> rxode2::et(id = seq_len(n_rep))
+  sim <- rxode2::rxSolve(
+    mod, ev_mc, params = vpop_log,
+    returnType = "data.frame", useLinCmt = FALSE,
+    rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+  ) |>
+    dplyr::filter(!is.na(Cc))
+  stopifnot(dplyr::n_distinct(sim$id) == n_rep)
+  sim |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      q10 = stats::quantile(Cc, 0.10),
+      q25 = stats::quantile(Cc, 0.25),
+      q50 = stats::median(Cc),
+      q75 = stats::quantile(Cc, 0.75),
+      q90 = stats::quantile(Cc, 0.90),
+      .groups = "drop"
+    )
+}
+```
+
+# Replicating Figure 4 (left panels A, C, E, G, I) -- single-dose training
+
+For each therapeutic, dosing `plasma` reproduces the recombinant antibody curve
+(orange in Figure 4) and dosing `lnp_blood` reproduces the mRNA-encoded antibody
+curve (blue in Figure 4).
+
+```{r figure-4-left, fig.height = 8.5}
+train_list <- lapply(seq_len(nrow(model_meta)), function(i) {
+  row <- model_meta[i, ]
+  m <- mods[[row$stem]]
+  tgrid <- sort(unique(c(0, 0.25, 0.5, 1, 2, 4, 6, 12, 24,
+                         seq(0, row$tmax_h, length.out = 180))))
+  s_rec <- solve_single(m, "plasma", row$rec_dose_ug, tgrid) |>
+    dplyr::transmute(
+      drug = row$drug,
+      stem = row$stem,
+      arm = "Recombinant",
+      time = time,
+      Cc = Cc,
+      time_unit = ifelse(row$tmax_h > 400, "d", "h"),
+      time_plot = ifelse(row$tmax_h > 400, time / 24, time)
+    )
+  s_mrna <- solve_single(m, "lnp_blood", dose_ug(row$mrna_dose_mgkg), tgrid) |>
+    dplyr::transmute(
+      drug = row$drug,
+      stem = row$stem,
+      arm = "mRNA-encoded",
+      time = time,
+      Cc = Cc,
+      time_unit = ifelse(row$tmax_h > 400, "d", "h"),
+      time_plot = ifelse(row$tmax_h > 400, time / 24, time)
+    )
+  dplyr::bind_rows(s_rec, s_mrna)
+})
+
+train_df <- dplyr::bind_rows(train_list) |>
+  dplyr::mutate(
+    panel = factor(
+      drug,
+      levels = model_meta$drug,
+      labels = c(
+        "A: B7H3 x CD3 BiTE (h)",
+        "C: RiboMab02.1 (h)",
+        "E: XA-1 (d)",
+        "G: Pembrolizumab (d)",
+        "I: Trastuzumab (d)"
+      )
+    )
+  )
+
+# Clip y-axes to match Figure 4 panels (recombinant IV boluses start above panel top)
+train_plot <- train_df |>
+  dplyr::mutate(
+    Cc_plot = dplyr::case_when(
+      drug == "B7H3 x CD3 BiTE" ~ pmin(Cc, 8),
+      drug == "RiboMab02.1"     ~ pmin(Cc, 100),
+      drug == "XA-1"            ~ pmin(Cc, 105),
+      drug == "Pembrolizumab"   ~ pmin(Cc, 115),
+      drug == "Trastuzumab"     ~ pmin(Cc, 155)
+    )
+  )
+
+ggplot(train_plot, aes(time_plot, Cc_plot, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free", ncol = 2) +
+  scale_colour_manual(values = c("mRNA-encoded" = "#1f77b4", "Recombinant" = "#d95f02")) +
+  labs(
+    x = "Time (h for panels A, C; days for panels E, G, I)",
+    y = "Antibody concentration (ug/mL)",
+    colour = NULL,
+    title = "Figure 4 (A, C, E, G, I) -- Single-dose calibration profiles",
+    caption = "Replicates Figure 4 (left panels) of Campanile et al. (2026)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r assert-figure4-left}
+# Quantitative benchmark against Figure 4 (A, C, E, G, I) mRNA training curves
+mrna_summary <- train_df |>
+  dplyr::filter(arm == "mRNA-encoded") |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(
+    cmax = max(Cc),
+    tmax_h = time[which.max(Cc)],
+    cend = Cc[which.max(time)],
+    .groups = "drop"
+  )
+
+get_stat <- function(d, col) mrna_summary[[col]][mrna_summary$drug == d]
+
+# Exact deterministic assertions anchored to the published Figure 4 panels
+stopifnot(
+  # Panel A (B7H3 x CD3, 1.5 mg/kg): peak ~6.1 ug/mL near 11 h, ~0.39 ug/mL at 180 h
+  abs(get_stat("B7H3 x CD3 BiTE", "cmax") - 6.10) < 0.15,
+  get_stat("B7H3 x CD3 BiTE", "tmax_h") >= 9, get_stat("B7H3 x CD3 BiTE", "tmax_h") <= 13,
+  # Panel C (RiboMab02.1, 1.25 mg/kg): peak ~64 ug/mL near 14 h, ~0.001 ug/mL at 340 h
+  abs(get_stat("RiboMab02.1", "cmax") - 63.7) < 1.5,
+  get_stat("RiboMab02.1", "tmax_h") >= 11, get_stat("RiboMab02.1", "tmax_h") <= 16,
+  # Panel E (XA-1, 2 mg/kg): peak ~71 ug/mL near 3.5 d, ~15 ug/mL at 37 d
+  abs(get_stat("XA-1", "cmax") - 70.8) < 1.5,
+  abs(get_stat("XA-1", "cend") - 14.9) < 0.8,
+  # Panel G (Pembrolizumab, 2 mg/kg): peak ~63 ug/mL near 2.6 d, ~12 ug/mL at 35 d
+  abs(get_stat("Pembrolizumab", "cmax") - 63.1) < 1.5,
+  abs(get_stat("Pembrolizumab", "cend") - 11.8) < 0.8,
+  # Panel I (Trastuzumab, 2 mg/kg): peak ~55 ug/mL near 5.6 d, ~8.1 ug/mL at 35 d
+  abs(get_stat("Trastuzumab", "cmax") - 55.1) < 1.5,
+  abs(get_stat("Trastuzumab", "cend") - 8.1) < 0.6
+)
+```
+
+# Replicating Figure 4 (right panels B, D, F, H, J) -- validation schedules and Monte Carlo bands
+
+To reproduce the validation panels of Figure 4 while keeping vignette runtime
+modest, the Monte Carlo parameter-uncertainty bands below use `n_rep = 50`
+replicates per dose arm (the paper used 10,000 replicates with identical
+`N(mu, (0.2*mu)^2)` perturbations).
+
+```{r figure-4-right, fig.height = 8.5}
+# Panel B: B7H3 x CD3 single doses 0.5, 1, 2 mg/kg over 60 h
+val_b <- dplyr::bind_rows(lapply(c(0.5, 1, 2), function(d) {
+  ev <- rxode2::et(amt = dose_ug(d), cmt = "lnp_blood", time = 0) |>
+    rxode2::et(time = seq(0, 60, by = 1), cmt = "plasma")
+  solve_mc_band(mods[["Campanile_2026_b7h3cd3_mouse_pbpk"]], ev, n_rep = 50L, seed = 101L + round(d * 10)) |>
+    dplyr::mutate(panel = "B: B7H3 x CD3 (h)", dose = paste0(d, " mg/kg"), time_plot = time)
+}))
+
+# Panel D: RiboMab02.1 5 doses q7d (0.4 and 1.25 mg/kg) over 840 h
+val_d <- dplyr::bind_rows(lapply(c(0.4, 1.25), function(d) {
+  ev <- rxode2::et(amt = dose_ug(d), cmt = "lnp_blood", time = 0, ii = 168, addl = 4) |>
+    rxode2::et(time = sort(unique(c(seq(0, 840, by = 4), seq(0, 672, by = 168) + 14))), cmt = "plasma")
+  solve_mc_band(mods[["Campanile_2026_ribomab021_mouse_pbpk"]], ev, n_rep = 50L, seed = 201L + round(d * 100)) |>
+    dplyr::mutate(panel = "D: RiboMab02.1 q7d x5 (h)", dose = paste0(d, " mg/kg"), time_plot = time)
+}))
+
+# Panel F: XA-1 3 doses q28d (2 mg/kg) over 90 days
+ev_f <- rxode2::et(amt = dose_ug(2), cmt = "lnp_blood", time = 0, ii = 28 * 24, addl = 2) |>
+  rxode2::et(time = seq(0, 90 * 24, by = 12), cmt = "plasma")
+val_f <- solve_mc_band(mods[["Campanile_2026_xa1_mouse_pbpk"]], ev_f, n_rep = 50L, seed = 301L) |>
+  dplyr::mutate(panel = "F: XA-1 2 mg/kg q28d x3 (d)", dose = "2 mg/kg", time_plot = time / 24)
+
+# Panel H: Pembrolizumab 3 doses q30d (2 mg/kg) over 90 days
+ev_h <- rxode2::et(amt = dose_ug(2), cmt = "lnp_blood", time = 0, ii = 30 * 24, addl = 2) |>
+  rxode2::et(time = seq(0, 90 * 24, by = 12), cmt = "plasma")
+val_h <- solve_mc_band(mods[["Campanile_2026_pembrolizumab_mouse_pbpk"]], ev_h, n_rep = 50L, seed = 401L) |>
+  dplyr::mutate(panel = "H: Pembrolizumab 2 mg/kg q30d x3 (d)", dose = "2 mg/kg", time_plot = time / 24)
+
+# Panel J: Trastuzumab single doses 0.5, 1, 2 mg/kg over 3 days
+val_j <- dplyr::bind_rows(lapply(c(0.5, 1, 2), function(d) {
+  ev <- rxode2::et(amt = dose_ug(d), cmt = "lnp_blood", time = 0) |>
+    rxode2::et(time = seq(0, 72, by = 2), cmt = "plasma")
+  solve_mc_band(mods[["Campanile_2026_trastuzumab_mouse_pbpk"]], ev, n_rep = 50L, seed = 501L + round(d * 10)) |>
+    dplyr::mutate(panel = "J: Trastuzumab (d)", dose = paste0(d, " mg/kg"), time_plot = time / 24)
+}))
+
+val_all <- dplyr::bind_rows(val_b, val_d, val_f, val_h, val_j) |>
+  dplyr::mutate(
+    panel = factor(panel, levels = c(
+      "B: B7H3 x CD3 (h)",
+      "D: RiboMab02.1 q7d x5 (h)",
+      "F: XA-1 2 mg/kg q28d x3 (d)",
+      "H: Pembrolizumab 2 mg/kg q30d x3 (d)",
+      "J: Trastuzumab (d)"
+    ))
+  )
+
+ggplot(val_all, aes(time_plot, q50, colour = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), alpha = 0.20, colour = NA) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.35, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free", ncol = 2) +
+  labs(
+    x = "Time (h for panels B, D; days for panels F, H, J)",
+    y = "Antibody concentration (ug/mL)",
+    colour = "mRNA dose",
+    fill = "mRNA dose",
+    title = "Figure 4 (B, D, F, H, J) -- Validation schedules (10-90% and 25-75% bands)",
+    caption = "Replicates Figure 4 (right panels) of Campanile et al. (2026); 50 MC replicates/arm."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Structural verification checks
+
+Two exact structural properties of the mechanistic equations are verified below:
+
+1. **Exact dose linearity** in the FcRn-negative models (no saturable binding).
+2. **Exact total endosomal FcRn conservation** (`fr_<organ> + eb_<organ> * 1000 / mw_kda == fr_<organ>(0)`) in every organ of the FcRn-binding IgG models.
+
+```{r structural-checks}
+# 1. Dose linearity for B7H3 x CD3 across 0.5, 1, 2 mg/kg
+lin_c24 <- vapply(c(0.5, 1, 2), function(d) {
+  s <- solve_single(mods[["Campanile_2026_b7h3cd3_mouse_pbpk"]], "lnp_blood", dose_ug(d), c(0, 24))
+  s$Cc[s$time == 24]
+}, numeric(1))
+lin_ratio <- lin_c24 / c(0.5, 1, 2)
+stopifnot(max(abs(lin_ratio / lin_ratio[1] - 1)) < 1e-6)
+
+# 2. Endosomal FcRn conservation in pembrolizumab and trastuzumab
+check_fcrn_conservation <- function(mod, mw_kda) {
+  s <- solve_single(mod, "plasma", dose_ug(10), c(0, 1, 24, 168))
+  fcrn_init_li <- s$fr_liver[s$time == 0]
+  fcrn_tot_li <- s$fr_liver + s$eb_liver * 1000.0 / mw_kda
+  max(abs(fcrn_tot_li / fcrn_init_li - 1))
+}
+err_pembro <- check_fcrn_conservation(mods[["Campanile_2026_pembrolizumab_mouse_pbpk"]], 146.195918)
+err_trast <- check_fcrn_conservation(mods[["Campanile_2026_trastuzumab_mouse_pbpk"]], 150.0)
+stopifnot(err_pembro < 1e-8, err_trast < 1e-8)
+
+tibble::tibble(
+  Check = c(
+    "B7H3 x CD3 dose-normalized C24 relative spread",
+    "Pembrolizumab hepatic FcRn conservation max relative error",
+    "Trastuzumab hepatic FcRn conservation max relative error"
+  ),
+  Result = signif(c(max(abs(lin_ratio / lin_ratio[1] - 1)), err_pembro, err_trast), 3)
+) |>
+  knitr::kable(caption = "Deterministic structural verification checks")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis (PKNCA) of the ten single-dose training profiles
+(recombinant and mRNA-encoded arms for all five antibodies). Campanile et al.
+(2026) evaluate model accuracy by AAFE (Table S2) and concentration-time overlays
+(Figure 4) rather than tabulating NCA parameters; PKNCA confirms the key
+pharmacokinetic contrast highlighted in the paper: every mRNA-encoded antibody
+achieves a delayed `Tmax` and sustained exposure compared with the corresponding
+recombinant IV bolus.
+
+```{r pknca}
+nca_conc <- train_df |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    treatment = paste0(drug, " - ", arm),
+    id = as.integer(factor(treatment))
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guard non-negativity against tiny ODE integrator undershoot before PKNCA
+stopifnot(all(nca_conc$Cc >= -1e-6 * max(nca_conc$Cc)))
+nca_conc <- nca_conc |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Defensive time-zero guarantee per (id, treatment)
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- nca_conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::left_join(
+    dplyr::bind_rows(
+      model_meta |> dplyr::transmute(treatment = paste0(drug, " - Recombinant"), amt = rec_dose_ug),
+      model_meta |> dplyr::transmute(treatment = paste0(drug, " - mRNA-encoded"), amt = dose_ug(mrna_dose_mgkg))
+    ),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(time = 0)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id,
+                             concu = "ug/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             doseu = "ug")
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 4)))
+
+nca_wide |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Antibody / route" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ug*h/mL)" = auclast,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "PKNCA summary of simulated single-dose training profiles (28 g mouse)")
+```
+
+```{r assert-pknca}
+mrna_nca <- nca_wide |> dplyr::filter(grepl("mRNA-encoded$", treatment))
+rec_nca <- nca_wide |> dplyr::filter(grepl("Recombinant$", treatment))
+stopifnot(
+  nrow(mrna_nca) == 5L,
+  nrow(rec_nca) == 5L,
+  all(mrna_nca$tmax > 5),
+  all(rec_nca$tmax == 0),
+  all(is.finite(mrna_nca$cmax) & mrna_nca$cmax > 0),
+  all(is.finite(mrna_nca$auclast) & mrna_nca$auclast > 0)
+)
+```
+
+# Assumptions and deviations
+
+All physiological constants, two-pore equations, and parameter estimates were
+verified directly against the authors' deposited MATLAB SimBiology project
+(`Campanile_et_al_PBPKmRNATherapeutics.sbproj`) alongside the published article
+and Supplemental Information. No published errata or corrigenda were found in
+PubMed as of 2026-12-23.
+
+1. **Whole-blood vs. plasma concentration observable (`Cc`).** In the authors'
+   SimBiology deposit, the active output plotted in Figure 4 is
+   `Plasma_g_L = bl_Drug_nM * MW_Da_transf`, where
+   `bl_Drug_nM = (bl_va.Drug * bl_va) / bl` divides the vascular plasma amount
+   by the whole-blood volume `bl = 0.37949 mL` (`bl_va / bl = 0.55`). Thus `Cc`
+   represents whole-blood antibody concentration (`plasma / v_bl`), matching
+   every training and validation curve in Figure 4 exactly. Plasma concentration
+   in `bl_va` is `Cc / 0.55`.
+2. **Pembrolizumab molecular weight.** Table 2 lists a nominal molecular weight
+   of 150 kDa for pembrolizumab, whereas the authors' SimBiology deposit
+   (`mouse_Pembr22_chain4`) uses `MWkDa_Drug = 146.195918` kDa. The deposit
+   value is used so the two-pore radii and simulated profiles match Figure 4G--H
+   exactly.
+3. **Unrounded parameter precision.** Table 3 prints four significant digits
+   for fitted parameters; the authors' SimBiology deposit carries the same
+   estimates at five or more significant digits and is used in `ini()`, with
+   both values noted in each inline comment.
+4. **Tumour interstitial lymph drainage.** In the authors' SimBiology deposit,
+   `L_ta` is included in the total lymphatic return rate `L_to` out of `ln_in`,
+   while no `ta_in.Drug -> ln_in.Drug` transfer reaction is present. This
+   structure is reproduced verbatim from the deposit.
+5. **Global pore radii in `XpL` and `XpS`.** Following the Sepp et al. (2019)
+   SimBiology implementation deposited by Campanile et al., the dimensionless
+   permeability-area ratios `XpL` and `XpS` use the global radii `rL = 22.8 nm`
+   and `rS = 4.4 nm` in their denominators, while the solute-to-pore ratios `gL`
+   and `gS` use each organ's specific `rL_<org>` and `rS_<org>`.
+6. **Inactive LNP transit states omitted.** The SimBiology project files retain
+   disconnected placeholder species (`LNP5..LNP25` with zero inflow) left over
+   from the `Nc = 1, ..., 15` BIC scan. Only the active `Nc` states (`Nc = 2, 4,
+   or 6`) are carried in the packaged ODE systems.
+7. **Deterministic platform and uncertainty bands.** Neither between-subject
+   random effects nor residual-error magnitudes are estimated in the paper;
+   `propSd` is therefore encoded as `fixed(0)` and no `eta` terms appear in
+   `ini()`. The Figure 4 validation ribbons are reproduced explicitly via a
+   Monte Carlo parameter perturbation (`N(mu, (0.2*mu)^2)`), scaled to 50
+   replicates per arm here for vignette runtime.
+8. **Sensitivity/exploratory models excluded.** The authors' exploratory
+   recombinant-only size scan (`PBPK_NOmRNA_LS`, Figure S1) and no-chain
+   negative controls (`kchain = 0`, Figure S2) were diagnostic checks rather
+   than final models and are not packaged separately.

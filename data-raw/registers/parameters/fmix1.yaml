@@ -1,0 +1,15 @@
+names:
+- fmix1
+- fpers
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  fmix1: fraction of starting inocula in the all-growing subpopulation without resting
+    bacteria.
+  fpers: initial fraction of resting bacteria in the second-subpopulation starting
+    inoculum.
+example_models:
+- Nielsen_2007_semimechanistic_antibiotic_pd.R
+- Nielsen_2011_benzylpenicillin.R
+gloss: canonical parameters shared by the Nielsen 2007 and Nielsen 2011 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,24 @@
+names:
+- CONC_SULBACTAM_DURLOBACTAM_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) concentration of the fixed 1:1 sulbactam-durlobactam
+  combination applied to the growth medium of an in-vitro antibacterial experiment,
+  supplied as an exogenous covariate that drives the inhibitory sigmoid Emax concentration-effect.
+  The value is the concentration of each of the two components (given 1:1). Distinct
+  from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver
+  family: this is an applied experimental concentration in the in-vitro matrix.'
+example_models: Shrivastava_2025_sulbactam_durlobactam.R
+notes: 'Reference: enters the inhibitory sigmoid Emax function; set to 0 for drug-free
+  controls. In the beta-lactam + Sul/Dur combination models it is a fixed design constant
+  held at 4 mg/L while the beta-lactam concentration is the varying driver, so it
+  does not enter those models as a covariate. The value is the concentration of each
+  of the two components, given 1:1. Specific scope because the value is bound to the
+  fixed 1:1 sulbactam-durlobactam combination and to the in-vitro assay design. Member
+  of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_SULBACTAM_MGL`,
+  `CONC_IMIPENEM_MGL`, `CONC_MEROPENEM_MGL`). Distinct from `CONC_SULBACTAM_MGL` (sulbactam
+  alone).'
+gloss: canonical for static in-vitro sulbactam-durlobactam (1:1) combination concentration
+  driving an antibacterial PD model
+section: Drug exposure metrics

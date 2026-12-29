@@ -1,0 +1,36 @@
+names:
+- AXIAL_LENGTH
+type: continuous
+scope: general
+units: mm
+description: Axial length of the treated eye, from the anterior corneal surface to
+  the retina along the visual axis, as measured by optical biometry (partial-coherence
+  or swept-source interferometry) or ultrasound A-scan. Continuous; time-fixed per
+  eye in the absence of surgery or progressive myopia. In intravitreal pharmacokinetics
+  it sets the vitreous cavity volume and therefore the initial vitreous concentration
+  of a fixed injected dose.
+source_aliases:
+- alias: AL
+  note: '`AL` -- Borkenstein 2026 notation in the VIVEX vitreous-volume formula `V
+    = AL^3 (pi/6) [0.76 + 0.012 (AL - 24)]` (V in mm^3, AL in mm); used in `Borkenstein_2026_triamcinolone.R`
+    and `Borkenstein_2026_vancomycin.R`.'
+  from: bullet
+- alias: AXL
+  note: '`AXL` -- common biometry-report abbreviation; no transformation.'
+  from: bullet
+example_models:
+- Borkenstein_2026_triamcinolone.R
+- Borkenstein_2026_vancomycin.R
+notes: 'Reference: NULL. Reference values observed: Borkenstein 2026 archetype eyes
+  20 mm (small hyperopic), 23.5 mm (emmetropic) and 30 mm (large myopic), with a Monte
+  Carlo population AL ~ Normal(23.5, 2.5) mm. General scope -- axial length is part
+  of every pre-operative biometry and is the natural size covariate for any ocular-compartment
+  model (vitreous, aqueous, retina). Per-eye semantics: when a model has records for
+  both eyes, carry the axial length of the eye each record belongs to rather than
+  a subject-level mean. Spelled out per the naming ruling for new covariates; the
+  `EYE_` prefix was considered and not adopted, since the per-eye meaning is carried
+  here. Distinct from anterior-chamber depth, lens thickness and corneal diameter,
+  which would each need their own entry. Values outside roughly 18-35 mm are outside
+  the range of human eyes and indicate a unit error (e.g. cm or micrometres).'
+gloss: canonical for ocular axial length of the treated eye
+section: 'Ophthalmology: ocular biometry'

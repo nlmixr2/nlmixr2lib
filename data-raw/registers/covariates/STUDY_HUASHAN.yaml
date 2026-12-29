@@ -1,0 +1,29 @@
+names:
+- STUDY_HUASHAN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from the Huashan Hospital (Shanghai) cohort pooled in the
+  Chen 2021 adult kidney transplant tacrolimus analysis (52 patients, 620 trough concentrations,
+  May 2009-December 2013, EMIT assay converted to CMIA equivalents); 0 = subject from
+  the Changhai Hospital (Shanghai) cohort (90 patients, 758 troughs, 2016, CMIA assay).
+  Selects between the two centre-specific exponential residual errors.
+reference_category: 0 (Changhai Hospital).
+source_aliases:
+- alias: CH
+  note: '`CH` / `HS` -- Chen 2021 Table 2 rows ''CH exponential error'' and ''HS exponential
+    error''.'
+  from: header
+- alias: HS
+  note: '`CH` / `HS` -- Chen 2021 Table 2 rows ''CH exponential error'' and ''HS exponential
+    error''.'
+  from: header
+example_models: Chen_2021b_tacrolimus.R
+notes: Member of the auto-approved `STUDY_<id>` family, keyed on a recruiting centre
+  like [[STUDY_VANCO_CENTER2]]; the paper names the centres, so the indicator is anchored
+  to the hospital name. Subject-level (time-fixed). It carries no structural effect,
+  but in the source data it is confounded with Wuzhi capsule use (no Huashan patient
+  received it) and with the assay (EMIT converted to CMIA), so it must not be read
+  as a proxy for either.
+gloss: canonical for Chen 2021 tacrolimus Huashan Hospital cohort indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

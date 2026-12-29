@@ -1,0 +1,27 @@
+names:
+- DIS_IEAC_LEFT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's adjudicated final diagnosis is LEFT-sided infective
+  endocarditis (aortic or mitral valve involvement); 0 = otherwise. Left-sided IE
+  differs prognostically and haemodynamically from right-sided disease -- it is associated
+  with systemic embolisation and a substantially worse outcome -- which is why adjudication
+  committees in Gram-positive-infection antimicrobial trials separate the two rather
+  than recording a single "endocarditis" level. Time-fixed per subject.
+reference_category: 0 (all-zero across the adjudicated-diagnosis indicator set = no
+  adjudicated diagnosis on record; 337 of 459 subjects, 73%, in the founding source).
+example_models: Xu_2017_daptomycin.R
+notes: 'Head of the three-member infective-endocarditis indicator set `DIS_IEAC_LEFT`
+  / `DIS_IEAC_RIGHT_COMP` / `DIS_IEAC_RIGHT_UNCOMP`, which together with `DIS_BACTEREMIA_COMP`
+  / `DIS_BACTEREMIA_UNCOMP` decomposes a five-level adjudicated-diagnosis categorical.
+  Register a separate `DIS_IEAC_LEFT_COMP` / `DIS_IEAC_LEFT_UNCOMP` pair only if a
+  future source actually splits the left-sided stratum by severity; the founding source
+  does not, and an all-zero column would fail the structural-cleanliness check. Distinct
+  from `DIS_ENDOCARDITIS`-style lumped indicators (not currently registered) and from
+  `DIS_BACTEREMIA`. Names ratified by the maintainers'' ruling 2026-09-21 (PMC5306496,
+  with the spellings the maintainers specified): the endocarditis levels carry the
+  `DIS_IEAC_` prefix after the paper''s adjudication-committee label, and the severity
+  qualifiers are `_COMP` / `_UNCOMP` rather than `_COMPLICATED` / `_UNCOMPLICATED`.'
+gloss: canonical for left-sided infective endocarditis adjudicated-diagnosis indicator
+section: Disease state (cross-population indicators)

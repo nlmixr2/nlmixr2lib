@@ -1,0 +1,35 @@
+names:
+- DOSE_BALCINRENONE_MG
+type: continuous
+scope: specific
+units: mg
+description: Continuous per-dose-record covariate carrying the balcinrenone (AZD9977)
+  dose amount, in mg, associated with the current record. Used when a balcinrenone
+  popPK model makes a PK parameter an explicit function of the administered dose level
+  rather than treating dose only as an event amount -- in the founding model, a dose-dependent
+  power function on the first-order absorption rate constant capturing solubility-limited
+  absorption.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- NONMEM `$PK` symbol used in `Parkinson_2025_balcinrenone.R` (Parkinson
+    2025 Supplementary Materials ''Final NONMEM Model'': `KADOSE = (DOSE/150)**THETA(11)`;
+    Table 1 footnote `Dose KA = (dose/150)**KA~Dose`).'
+  from: bullet
+example_models: Parkinson_2025_balcinrenone.R
+notes: 'Reference: used with power scaling `(DOSE_BALCINRENONE_MG / ref)^exponent`.
+  Reference values observed: 150 mg (Parkinson 2025, the single dose used in the renal-impairment
+  study NCT04469907 and the normalisation anchor at which the reported `KA` = 0.381
+  1/h applies). A dedicated mg column is required for two independent reasons. First,
+  the general rxode2 constraint documented under `DOSE_NMV_MG`: a data column literally
+  named `DOSE` is consumed by rxode2''s event translation, so a model referencing
+  `DOSE` in `model()` fails to solve. Second, and specific to this model, `Parkinson_2025_balcinrenone.R`
+  supplies its `amt` in **nmol** (the amount unit the model''s nmol/L concentration
+  states demand) while the published absorption relationship is calibrated in **mg**;
+  carrying both in one column would silently mix units. Convert with the balcinrenone
+  molar mass 399.4 g/mol (C20H18FN3O5; PubChem CID 118599727, not reported in Parkinson
+  2025): `amt [nmol] = DOSE_BALCINRENONE_MG * 1e6 / 399.4`. Same shape as `DOSE_MTX_MGM2`,
+  which carries the identical molar-amt / mg-covariate split. Sibling of `DOSE_NMV_MG`,
+  `DOSE_EMPA_MGD`, `DOSE_SEMAGLUTIDE_MG` and the rest of the `DOSE_<drug>_<units>`
+  family; distinct from the `DOSE_<N>MG` binary dose-level indicators.'
+gloss: canonical for administered balcinrenone per-administration dose amount
+section: Formulation / assay / study

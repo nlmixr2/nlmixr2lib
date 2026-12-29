@@ -1,0 +1,26 @@
+names:
+- female
+- male
+type_qualifier: sex
+role: Subgroup of a parameter estimated separately for female (`SEXF` = 1) and male
+  (`SEXF` = 0) subjects.
+source_aliases:
+- alias: F
+  note: '`F` / `M` and `_f` / `_m` suffixes in source parameter tables.'
+  from: header
+- alias: M
+  note: '`F` / `M` and `_f` / `_m` suffixes in source parameter tables.'
+  from: header
+- alias: _f
+  note: '`F` / `M` and `_f` / `_m` suffixes in source parameter tables.'
+  from: header
+- alias: _m
+  note: '`F` / `M` and `_f` / `_m` suffixes in source parameter tables.'
+  from: header
+example_models:
+- Kim_2025_infliximab_aubourg.R
+- Kim_2025_infliximab_ternant.R
+notes: Spelled out rather than `f` / `m`, which collide with bioavailability and metabolite
+  tokens.
+gloss: sex stratum levels
+section: Stratum-suffixed parameters

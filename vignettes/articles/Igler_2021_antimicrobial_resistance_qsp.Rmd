@@ -1,0 +1,711 @@
+---
+title: "Antimicrobial multi-step resistance evolution QSP (Igler 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antimicrobial multi-step resistance evolution QSP (Igler 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Igler, Rolff, and Regoes (2021) developed a mechanistic pharmacokinetic/pharmacodynamic
+(QSP) model comparing single-step and multi-step chromosomal resistance evolution in
+bacterial populations across two antimicrobial classes -- conventional bactericidal
+antibiotics (AB) and bactericidal antimicrobial peptides (AMP) -- and three
+pharmacokinetic exposure profiles (Peak, Ramp, and Constant). Because the paper
+parameterises AB and AMP as two distinct antimicrobial classes with different mutation
+rates, Hill steepness exponents, and maximum killing rates, the library packages them as
+two companion QSP model files tied to this single article:
+
+* **Conventional bactericidal antibiotic (AB)**: `Igler_2021_antibiotic_resistance_qsp`
+  * Citation: `r rxode2::rxode(readModelDb("Igler_2021_antibiotic_resistance_qsp"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Igler_2021_antibiotic_resistance_qsp"))$description`
+* **Bactericidal antimicrobial peptide (AMP)**: `Igler_2021_antimicrobialPeptide_resistance_qsp`
+  * Citation: `r rxode2::rxode(readModelDb("Igler_2021_antimicrobialPeptide_resistance_qsp"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Igler_2021_antimicrobialPeptide_resistance_qsp"))$description`
+* Article: [eLife 10:e64116 (2021)](https://doi.org/10.7554/eLife.64116)
+* Supplementary file 1 (model parameters): [elife-64116-supp1-v2.docx](https://cdn.elifesciences.org/articles/64116/elife-64116-supp1-v2.docx)
+* Source code 1 (`multistep.resistance` R package): [elife-64116-code1-v2.resistance.zip](https://cdn.elifesciences.org/articles/64116/elife-64116-code1-v2.resistance.zip)
+
+# Population and biological context
+
+Igler et al. (2021) is an *in silico* evolutionary pharmacodynamic study rather than a
+clinical population-PK fit; no individual human or animal subject data were fitted, and
+the models contain no inter-individual variability (`eta`) or residual error terms.
+
+To ground the mutational benefit (fold increase in minimum inhibitory concentration,
+`xMIC`) and fitness cost (fractional reduction in drug-free replication rate) ranges,
+Table 1 of Igler et al. (2021) synthesises six experimental evolution studies (Spohn et
+al. 2019, Melnyk et al. 2015, Chevereau et al. 2015, Lofton et al. 2013,
+Kubicek-Sutherland et al. 2017, Makarova et al. 2018) across *Escherichia coli*,
+*Staphylococcus aureus*, *Salmonella typhimurium*, and the pathogenic bacterial species
+compiled by Melnyk et al. (2015). Across those studies, resistance mutations conferred a
+mean benefit of `28.0 (+/- 7.1) xMIC/mutation` (mean cost `0.10 +/- 0.07`) for ABs versus
+`4.5 (+/- 5.3) xMIC/mutation` (mean cost `0.04 +/- 0.03`) for AMPs, with a weak positive
+linear relation between fitness cost and `ln(benefit)` (`cost = 0.0087 * ln(benefit) +
+0.0565`, from `run.diff.pars.R` and Methods p. 16).
+
+Simulations start from a clonal susceptible bacterial population of `M0(0) = 1e6 CFU`
+growing logistically toward a carrying capacity `K = 1e9 CFU` over a `200 h` treatment
+window under drug doses spanning `0.5` to `100 xMIC`. The same population metadata are
+accessible programmatically via `readModelDb("Igler_2021_antibiotic_resistance_qsp")()$population`
+and `readModelDb("Igler_2021_antimicrobialPeptide_resistance_qsp")()$population`.
+
+# Source trace and dimensional analysis
+
+## Parameter and equation source trace
+
+Every parameter value and structural equation in both model files carries an inline source
+comment. The table below collects all provenance entries together.
+
+| Equation / parameter | AB value | AMP value | Units | Source location |
+|----------------------|----------|-----------|-------|-----------------|
+| `lkel` (`k` / `decay`) | `log(0.1)` (`0.1`) | `log(0.1)` (`0.1`) | `1/h` | Supplementary file 1 (`k = 0.1 h-1`); `extract.vars.R` (`decay = 0.1`) |
+| `lkgrow` (`r`) | `log(1)` (`1`) | `log(1)` (`1`) | `1/h` | Methods p. 15; Supplementary file 1; `multistep.evolution.R` (r = 1) |
+| `lkdeath` (`gamma`) | `log(0.01)` (`0.01`) | `log(0.01)` (`0.01`) | `1/h` | Supplementary file 1; `multistep.evolution.R` (`gamma = 0.01`) |
+| `lbmax` (`K`) | `log(1e9)` (`1e9`) | `log(1e9)` (`1e9`) | `CFU` | Supplementary file 1; `multistep.evolution.R` (`K = 10^9`) |
+| `lbact0` (`M0(0)`) | `log(1e6)` (`1e6`) | `log(1e6)` (`1e6`) | `CFU` | `multistep.evolution.R` line 84 (`R.init[1] = 10^6`) |
+| `u_mut` (`u`) | `3e-6` | `1e-6` | unitless (prob/division) | Methods p. 17; Supplementary file 1; `multistep.evolution.R` |
+| `mic` (`MIC`) | `1` | `1` | unitless (`xMIC`) | Methods p. 15; `multistep.evolution.R` (`MIC = 1`) |
+| `hill` (`kappa`) | `1.5` | `5` | unitless | Methods p. 17; Supplementary file 1; `multistep.evolution.R` |
+| `psi_min` | `-5` | `-50` | `1/h` | Methods p. 17; Supplementary file 1; `multistep.evolution.R` (`phimin`) |
+| `benefit_mut` (`b`) | `28` | `4.5` | unitless (`xMIC`) | Table 1 p. 5 class means (swept over `2-100 xMIC` in Supplementary file 1) |
+| `cost_slope` | `0.0087` | `0.0087` | unitless | Methods p. 16 (`slope = 0.0087`); `run.diff.pars.R` line 6 |
+| `cost_int` | `0.0565` | `0.0565` | unitless | `run.diff.pars.R` line 6 (`cost = log(benefit)*0.0087 + 0.0565`) |
+| `d/dt(central)` | `-kel * central` | `-kel * central` | `xMIC/h` | Methods p. 17 (Peak PK exponential decay); `multistep.evolution.R` |
+| `gamma_drug,i(a)` | Regoes Hill PD | Regoes Hill PD | `1/h` | Methods p. 16; `multistep.evolution.R` lines 76-78 (`MIC * c(1, b*(1:n))`) |
+| `d/dt(bact_m0..m5)` | Logistic + mutation | Logistic + mutation | `CFU/h` | Methods p. 15; `n.subpops = 5` default in `run.diff.pars.Rd` |
+
+## Dimensional analysis
+
+Each ODE state, derived quantity, and flux term is dimensionally consistent:
+
+| Expression | Component units | Resulting units | Matches LHS |
+|------------|-----------------|-----------------|-------------|
+| `d/dt(central) = -kel * central` | `(1/h) * xMIC` | `xMIC/h` | Yes (`[central]/[time]`) |
+| `cost_mut = cost_slope * log(benefit_mut) + cost_int` | `1 * 1 + 1` | unitless | Yes |
+| `psi_max,i = kgrow * (1 - cost_mut)^i - kdeath` | `(1/h) * 1 - (1/h)` | `1/h` | Yes |
+| `ratio_i = (Cc_pos / (mic * b_i))^hill` | `(xMIC / xMIC)^1` | unitless | Yes |
+| `gamma_drug,i = (psi_max,i - psi_min) * ratio_i / (ratio_i - psi_min / psi_max,i)` | `(1/h) * 1 / (1 - (1/h)/(1/h))` | `1/h` | Yes |
+| `cap = 1 - bact_total / bmax` | `1 - CFU / CFU` | unitless | Yes |
+| `d/dt(bact_mi)` growth & mutation terms | `(1/h) * 1 * CFU * 1` | `CFU/h` | Yes (`[bact_mi]/[time]`) |
+| `d/dt(bact_mi)` death term `-(kdeath + gamma_drug,i) * bact_mi` | `(1/h + 1/h) * CFU` | `CFU/h` | Yes (`[bact_mi]/[time]`) |
+
+# Mechanistic verification
+
+Before replicating published figures, we verify the packaged ODE implementations against
+four exact analytical properties of the system: (1) drug-free mutant-free steady-state
+hold, (2) perturbation recovery to the mutant-free equilibrium, (3) exact PD curve
+identities at `a = 0`, `a = MIC * b_i`, and `a -> Inf`, and (4) the mutant invasion
+eigenvalue criterion derived on page 18 of Igler et al. (2021).
+
+```{r mechanistic-checks}
+mod_ab  <- readModelDb("Igler_2021_antibiotic_resistance_qsp")
+mod_amp <- readModelDb("Igler_2021_antimicrobialPeptide_resistance_qsp")
+
+# 1. Drug-free mutant-free equilibrium M0* = K * (1 - gamma / (r * (1 - u)))
+# With u_mut = 0 and no drug, M0* = 1e9 * (1 - 0.01 / 1) = 9.9e8 CFU exactly.
+m0_star <- 1e9 * (1 - 0.01 / 1)
+ev_ss <- rxode2::et(seq(0, 100, by = 2))
+
+sim_ss_hold <- rxode2::rxSolve(
+  mod_ab,
+  events = ev_ss,
+  params = c(u_mut = 0, lbact0 = log(m0_star)),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+ss_rel_err <- max(abs(sim_ss_hold$bact_m0 / m0_star - 1))
+stopifnot(ss_rel_err < 1e-8)
+
+# 2. Perturbation recovery from 0.5 * M0* and 1.5 * M0* back to M0*
+sim_low <- rxode2::rxSolve(
+  mod_ab,
+  events = ev_ss,
+  params = c(u_mut = 0, lbact0 = log(0.5 * m0_star)),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+sim_high <- rxode2::rxSolve(
+  mod_ab,
+  events = ev_ss,
+  params = c(u_mut = 0, lbact0 = log(1.5 * m0_star)),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+low_end_err  <- abs(tail(sim_low$bact_m0, 1)  / m0_star - 1)
+high_end_err <- abs(tail(sim_high$bact_m0, 1) / m0_star - 1)
+stopifnot(
+  low_end_err < 1e-6,
+  high_end_err < 1e-6,
+  all(diff(sim_low$bact_m0) >= -1e-6 * m0_star),
+  all(diff(sim_high$bact_m0) <= 1e-6 * m0_star)
+)
+
+# 3. Exact PD curve identities: psi_i(MIC * b_i) == 0, psi_i(0) == psi_max,i,
+# and psi_i(1e6) -> psi_min for both AB and AMP models.
+check_pd_identities <- function(mod, b_val, psi_min_expected) {
+  c_val <- 0.0087 * log(b_val) + 0.0565
+  mic_vec <- c(1, b_val * (1:5))
+  # Evaluate instantaneously at t = 0 for each concentration via bolus into central
+  eval_at <- function(conc) {
+    ev <- rxode2::et(amt = conc, time = 0, cmt = "central") |> rxode2::et(0)
+    out <- rxode2::rxSolve(mod, events = ev, params = c(lkel = -100, benefit_mut = b_val),
+                           rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+    out[nrow(out), , drop = FALSE]
+  }
+  r0 <- eval_at(0)
+  psi_at_0 <- as.numeric(r0[, paste0("psi_", 0:5)])
+  psi_max_exact <- 1 * (1 - c_val)^(0:5) - 0.01
+  stopifnot(max(abs(psi_at_0 - psi_max_exact)) < 1e-10)
+
+  # At a = MIC * b_i, net growth psi_i must be exactly zero
+  zero_errs <- vapply(seq_along(mic_vec), function(idx) {
+    row_i <- eval_at(mic_vec[idx])
+    abs(row_i[[paste0("psi_", idx - 1L)]])
+  }, numeric(1))
+  stopifnot(max(zero_errs) < 1e-10)
+
+  # Asymptote at very high concentration approaches psi_min
+  r_hi <- eval_at(1e6)
+  stopifnot(abs(r_hi$psi_0 - psi_min_expected) / abs(psi_min_expected) < 1e-4)
+
+  list(max_zero_err = max(zero_errs), psi_at_1e6 = r_hi$psi_0)
+}
+
+id_ab  <- check_pd_identities(mod_ab,  b_val = 28,  psi_min_expected = -5)
+id_amp <- check_pd_identities(mod_amp, b_val = 4.5, psi_min_expected = -50)
+
+# 4. Mutant invasion criterion (Methods p. 18):
+# M_n can invade the M0* equilibrium iff (gamma + gamma_0) > (gamma + gamma_n) / (1 - c)^n.
+# Check across a = 0.01..5 xMIC for AB (b = 28): the sign of the invasion eigenvalue
+# lambda_1 = r*(1-c)*(1-u)*(1 - M0*/K) - (gamma + gamma_1) matches the inequality exactly.
+conc_inv <- c(0.05, 0.2, 0.5, 0.8, 1.0, 2.0)
+inv_check <- lapply(conc_inv, function(a_val) {
+  ev <- rxode2::et(amt = a_val, time = 0, cmt = "central") |> rxode2::et(0)
+  row <- rxode2::rxSolve(mod_ab, events = ev, params = c(lkel = -100),
+                         rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+  row <- row[nrow(row), , drop = FALSE]
+  c_ab <- 0.0087 * log(28) + 0.0565
+  u_ab <- 3e-6
+  g0 <- 0.01 + row$gamma_drug0
+  g1 <- 0.01 + row$gamma_drug1
+  m0_eq <- 1e9 * (1 - g0 / (1 * (1 - u_ab)))
+  lambda1 <- 1 * (1 - c_ab) * (1 - u_ab) * (1 - m0_eq / 1e9) - g1
+  lhs_gt_rhs <- g0 > g1 / (1 - c_ab)
+  tibble::tibble(
+    conc_xMIC = a_val,
+    lambda1 = lambda1,
+    invasion_criterion = lhs_gt_rhs,
+    sign_agrees = (lambda1 > 0) == lhs_gt_rhs
+  )
+}) |> dplyr::bind_rows()
+
+stopifnot(all(inv_check$sign_agrees))
+
+verif_tbl <- tibble::tibble(
+  Check = c(
+    "Drug-free steady-state hold (max rel. error over 100 h)",
+    "Perturbation recovery from 0.5x M0* (rel. error at 100 h)",
+    "Perturbation recovery from 1.5x M0* (rel. error at 100 h)",
+    "AB PD zero-crossing at MIC_i (max |psi_i|, i = 0..5)",
+    "AMP PD zero-crossing at MIC_i (max |psi_i|, i = 0..5)",
+    "Invasion eigenvalue criterion matches Methods p. 18 (all 6 concentrations)"
+  ),
+  Result = c(
+    sprintf("%.2e", ss_rel_err),
+    sprintf("%.2e", low_end_err),
+    sprintf("%.2e", high_end_err),
+    sprintf("%.2e", id_ab$max_zero_err),
+    sprintf("%.2e", id_amp$max_zero_err),
+    sprintf("%d / %d matched", sum(inv_check$sign_agrees), nrow(inv_check))
+  )
+)
+
+knitr::kable(verif_tbl, caption = "Analytical and mechanistic verification summary.")
+```
+
+```{r perturbation-plot, fig.width = 6.5, fig.height = 3.8}
+pert_df <- dplyr::bind_rows(
+  sim_low  |> dplyr::mutate(Init = "0.5 x M0*"),
+  sim_ss_hold |> dplyr::mutate(Init = "1.0 x M0* (steady state)"),
+  sim_high |> dplyr::mutate(Init = "1.5 x M0*")
+)
+
+ggplot(pert_df, aes(x = time, y = bact_m0 / 1e8, color = Init)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = m0_star / 1e8, linetype = "dashed", color = "grey40") +
+  labs(
+    x = "Time (h)",
+    y = "Susceptible population M0 (10^8 CFU)",
+    color = "Initial condition",
+    title = "Drug-free steady-state hold and perturbation recovery",
+    caption = "Dashed line: analytical mutant-free equilibrium M0* = K * (1 - gamma / r) = 9.9e8 CFU."
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Figure 1A -- Pharmacodynamic curves for single-step and multi-step resistance
+
+Figure 1A of Igler et al. (2021) compares net bacterial growth rate `psi(a)` across drug
+concentrations `a` (`0-50 xMIC`) for the susceptible wildtype (`M0`, black), a multi-step
+mutant sequence requiring three mutations to overcome a typical `10 xMIC` dose (blue,
+illustrated with `b = 3.5 xMIC` so `MIC_1 = 3.5`, `MIC_2 = 7.0`, `MIC_3 = 10.5 xMIC`),
+and a single-step mutant (`b = 25 xMIC`, orange) for both AB (solid, `kappa = 1.5`,
+`psi_min = -5 /h`) and AMP (dashed, `kappa = 5`, `psi_min = -50 /h`).
+
+```{r figure-1a, fig.width = 7, fig.height = 4.5}
+conc_grid <- c(seq(0, 5, by = 0.1), seq(5.5, 50, by = 0.5))
+
+eval_pd_curve <- function(mod, b_val, drug_label, regime_label, keep_steps) {
+  rows <- lapply(conc_grid, function(a_val) {
+    ev <- rxode2::et(amt = a_val, time = 0, cmt = "central") |> rxode2::et(0)
+    out <- rxode2::rxSolve(
+      mod,
+      events = ev,
+      params = c(lkel = -100, benefit_mut = b_val),
+      rtol = 1e-10, atol = 1e-12
+    ) |> as.data.frame()
+    out <- out[nrow(out), , drop = FALSE]
+    tibble::tibble(
+      conc = a_val,
+      step = keep_steps,
+      psi = as.numeric(out[, paste0("psi_", keep_steps)]),
+      drug = drug_label,
+      regime = regime_label
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+fig1a_df <- dplyr::bind_rows(
+  eval_pd_curve(mod_ab,  b_val = 3.5, drug_label = "AB",  regime_label = "Wildtype",    keep_steps = 0L),
+  eval_pd_curve(mod_amp, b_val = 3.5, drug_label = "AMP", regime_label = "Wildtype",    keep_steps = 0L),
+  eval_pd_curve(mod_ab,  b_val = 3.5, drug_label = "AB",  regime_label = "Multi-step (b = 3.5)",  keep_steps = 1:3),
+  eval_pd_curve(mod_ab,  b_val = 25,  drug_label = "AB",  regime_label = "Single-step (b = 25)",  keep_steps = 1L),
+  eval_pd_curve(mod_amp, b_val = 25,  drug_label = "AMP", regime_label = "Single-step (b = 25)",  keep_steps = 1L)
+) |>
+  dplyr::mutate(curve_id = paste(drug, regime, step, sep = "_"))
+
+# Verify steeper AMP drop vs AB around MIC (at a = 2 xMIC, AMP kills faster than AB)
+psi_ab_2  <- fig1a_df |> dplyr::filter(drug == "AB",  regime == "Wildtype", conc == 2) |> dplyr::pull(psi)
+psi_amp_2 <- fig1a_df |> dplyr::filter(drug == "AMP", regime == "Wildtype", conc == 2) |> dplyr::pull(psi)
+stopifnot(length(psi_ab_2) == 1L, length(psi_amp_2) == 1L, psi_amp_2 < psi_ab_2)
+
+# Plot zoomed to [-6, 1.2] /h for direct visual comparison of the transition region
+# (AMP asymptotes to -50 /h as shown by the lower y-axis break in Figure 1A).
+ggplot(fig1a_df, aes(x = conc, y = pmax(psi, -6), color = regime, linetype = drug, group = curve_id)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "grey40") +
+  geom_vline(xintercept = 10, linetype = "dotted", color = "grey40") +
+  geom_line(linewidth = 0.85) +
+  scale_color_manual(values = c(
+    "Wildtype" = "black",
+    "Multi-step (b = 3.5)" = "#1b7f79",
+    "Single-step (b = 25)" = "#d95f02"
+  )) +
+  labs(
+    x = "Drug concentration (xMIC)",
+    y = "Net bacterial growth rate psi (1/h, clipped at -6)",
+    color = "Subpopulation",
+    linetype = "Antimicrobial",
+    title = "Figure 1A -- PD net-growth curves for AB vs. AMP and multi-step vs. single-step mutants",
+    caption = "Replicates Figure 1A of Igler et al. (2021). Vertical line marks 10 xMIC clinical dose; AMP asymptotes to -50 /h."
+  ) +
+  theme_bw()
+```
+
+## Figure 3A -- Peak, Ramp, and Constant pharmacokinetic profiles
+
+All three PK profiles of Figure 3A are generated from the packaged `central` compartment
+by adjusting the dosing event table and decay parameter `lkel`:
+
+* **Peak PK**: repeated q24h bolus doses of `10 xMIC` with default `lkel = log(0.1)` (`k = 0.1 /h`).
+* **Ramp PK**: single `48 h` zero-order infusion (`dur = 48`) of `10 xMIC` with decay disabled (`lkel = -100`).
+* **Constant PK**: single bolus of `10 xMIC` at `t = 0` with decay disabled (`lkel = -100`).
+
+```{r figure-3a, fig.width = 7.5, fig.height = 3.2}
+time_grid <- seq(0, 200, by = 0.5)
+
+ev_peak <- rxode2::et(amt = 10, time = 0, ii = 24, addl = 8, cmt = "central") |>
+  rxode2::et(time_grid)
+ev_ramp <- rxode2::et(amt = 10, time = 0, dur = 48, cmt = "central") |>
+  rxode2::et(time_grid)
+ev_const <- rxode2::et(amt = 10, time = 0, cmt = "central") |>
+  rxode2::et(time_grid)
+
+sim_pk_peak <- rxode2::rxSolve(mod_ab, events = ev_peak, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |> dplyr::mutate(PK = "Peak PK")
+sim_pk_ramp <- rxode2::rxSolve(mod_ab, events = ev_ramp, params = c(lkel = -100), rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |> dplyr::mutate(PK = "Ramp PK")
+sim_pk_const <- rxode2::rxSolve(mod_ab, events = ev_const, params = c(lkel = -100), rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |> dplyr::mutate(PK = "Const PK")
+
+# Verify exact PK profile anchors:
+# Ramp reaches 10 xMIC at t = 48 h and stays at 10 xMIC at t = 200 h;
+# Const stays at 10 xMIC throughout; Peak decays with t1/2 = ln(2)/0.1 = 6.931 h.
+ramp_48  <- sim_pk_ramp$Cc[sim_pk_ramp$time == 48]
+ramp_200 <- sim_pk_ramp$Cc[sim_pk_ramp$time == 200]
+const_200 <- sim_pk_const$Cc[sim_pk_const$time == 200]
+peak_24_trough <- min(sim_pk_peak$Cc[sim_pk_peak$time == 23.5])
+stopifnot(
+  abs(ramp_48 - 10) < 1e-6,
+  abs(ramp_200 - 10) < 1e-6,
+  abs(const_200 - 10) < 1e-6,
+  abs(peak_24_trough - 10 * exp(-0.1 * 23.5)) < 1e-6
+)
+
+pk_all <- dplyr::bind_rows(sim_pk_peak, sim_pk_ramp, sim_pk_const) |>
+  dplyr::mutate(PK = factor(PK, levels = c("Peak PK", "Ramp PK", "Const PK")))
+
+ggplot(pk_all, aes(x = time, y = Cc)) +
+  geom_line(color = "#2c3e50", linewidth = 0.7) +
+  facet_wrap(~ PK, nrow = 1) +
+  labs(
+    x = "Time (h)",
+    y = "Drug concentration (xMIC)",
+    title = "Figure 3A -- Peak, Ramp, and Constant pharmacokinetic profiles (10 xMIC)",
+    caption = "Replicates Figure 3A of Igler et al. (2021)."
+  ) +
+  theme_bw()
+```
+
+## Deterministic multi-step bacterial trajectories and selection coefficients (Figures 2, 3, and Figure 3-figure supplement 5)
+
+Using the packaged deterministic ODEs, we simulate both drug classes under `10 xMIC` Peak
+PK at their Table 1 class-mean mutational benefits (`b = 28 xMIC` single-step for AB;
+`b = 4.5 xMIC` multi-step for AMP) and compute the pairwise selection coefficients
+`s_i(t) = psi_i(a(t)) - psi_{i-1}(a(t))` under Ramp PK (Figure 3-figure supplement 5).
+
+```{r trajectories-and-selection, fig.width = 7.5, fig.height = 4.2}
+sim_ab_peak <- rxode2::rxSolve(mod_ab, events = ev_peak, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |> dplyr::mutate(Class = "AB (b = 28 xMIC, single-step)")
+sim_amp_peak <- rxode2::rxSolve(mod_amp, events = ev_peak, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |> dplyr::mutate(Class = "AMP (b = 4.5 xMIC, multi-step)")
+
+# Verify biological ordering at t = 200 h:
+# Under 10 xMIC Peak PK, AB (b = 28, MIC_1 = 28 > 10) is dominated by M1,
+# whereas AMP (b = 4.5, MIC_1 = 4.5, MIC_2 = 9.0, MIC_3 = 13.5 > 10) requires M3.
+ab_end  <- sim_ab_peak[nrow(sim_ab_peak), ]
+amp_end <- sim_amp_peak[nrow(sim_amp_peak), ]
+stopifnot(
+  ab_end$bact_m1 > ab_end$bact_m0,
+  ab_end$bact_m1 > ab_end$bact_m2,
+  amp_end$bact_m3 > amp_end$bact_m2,
+  amp_end$bact_m3 > amp_end$bact_m1
+)
+
+traj_long <- dplyr::bind_rows(sim_ab_peak, sim_amp_peak) |>
+  dplyr::select(time, Class, bact_m0, bact_m1, bact_m2, bact_m3, bact_m4, bact_m5) |>
+  tidyr::pivot_longer(
+    cols = dplyr::starts_with("bact_m"),
+    names_to = "Subpopulation",
+    values_to = "CFU"
+  ) |>
+  dplyr::mutate(
+    Subpopulation = sub("bact_m", "M", Subpopulation),
+    log10_CFU = log10(pmax(CFU, 1e-2))
+  )
+
+ggplot(traj_long, aes(x = time, y = log10_CFU, color = Subpopulation)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
+  facet_wrap(~ Class) +
+  labs(
+    x = "Time (h)",
+    y = "Subpopulation size (log10 CFU, clipped at -2)",
+    title = "Deterministic multi-step bacterial trajectories under 10 xMIC Peak PK",
+    caption = "Dashed line: 1 CFU threshold (stochastic extinction floor in Igler et al. 2021)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3-supp5, fig.width = 7.5, fig.height = 3.8}
+# Selection coefficients s_i(t) = psi_i(a(t)) - psi_{i-1}(a(t)) under Ramp PK (dose = 15 xMIC, b = 3 xMIC)
+ev_ramp15 <- rxode2::et(amt = 15, time = 0, dur = 48, cmt = "central") |>
+  rxode2::et(seq(0, 60, by = 0.25))
+
+get_selcoeff <- function(mod, drug_label) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev_ramp15,
+    params = c(lkel = -100, benefit_mut = 3),
+    rtol = 1e-10, atol = 1e-12
+  ) |> as.data.frame()
+  tibble::tibble(
+    time = out$time,
+    Drug = drug_label,
+    s1 = out$psi_1 - out$psi_0,
+    s2 = out$psi_2 - out$psi_1,
+    s3 = out$psi_3 - out$psi_2,
+    s4 = out$psi_4 - out$psi_3
+  ) |>
+    tidyr::pivot_longer(cols = c(s1, s2, s3, s4), names_to = "Transition", values_to = "Selection")
+}
+
+sel_df <- dplyr::bind_rows(
+  get_selcoeff(mod_ab,  "AB (kappa = 1.5, psi_min = -5)"),
+  get_selcoeff(mod_amp, "AMP (kappa = 5, psi_min = -50)")
+)
+
+# AMP's steeper curve and larger killing rate yield much stronger sequential selection peaks during Ramp PK
+max_sel_ab  <- max(sel_df$Selection[grepl("^AB", sel_df$Drug)])
+max_sel_amp <- max(sel_df$Selection[grepl("^AMP", sel_df$Drug)])
+stopifnot(max_sel_amp > 5 * max_sel_ab)
+
+ggplot(sel_df, aes(x = time, y = Selection, color = Transition)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ Drug, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Selection coefficient s_i(t) (1/h)",
+    title = "Figure 3-figure supplement 5 -- Sequential selection pulses during Ramp PK",
+    caption = "Replicates the deterministic selection-coefficient analysis of Igler et al. (2021) (Methods p. 18; 15 xMIC 48-h ramp, b = 3 xMIC)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4A -- Analytical adaptive treatment threshold
+
+Materials and methods (p. 19) derives the initial resistant-cell threshold `M_m` above
+which adaptive treatment outperforms aggressive treatment by equating the competitive
+benefit of `(partially) sensitive` competitors (`P_max - M_m`) to the mutational supply
+from the risk subpopulation `M_{m-1}` one step below full resistance. With competition
+strength `delta = 1/K`, acceptable pathogen burden `P_max = 1e5 CFU`, and risk proportion
+`p_risk = M_{m-1} / (P_max - M_m)`:
+
+$$r(1-c)^m M_m \delta (P_{\max} - M_m) = u r (1-c)^{m-1} (1 - \delta P_{\max}) p_{\text{risk}} (P_{\max} - M_m)$$
+
+yielding `M_m = u * (1 - delta * P_max) * p_risk / ((1 - c) * delta)` (matching Figure 4A
+of Igler et al. 2021 for `u = 3e-6`, `K = 1e9`, `P_max = 1e5`, where single-step
+resistance fixes `p_risk = 1` and yields `M_1 ~= 3200` at `c = 0.06` or `~1000` at
+`u = 1e-6`, scaling linearly down to zero as `p_risk -> 0` under multi-step evolution).
+
+```{r figure-4a, fig.width = 6.5, fig.height = 4.2}
+benefits_fig4 <- c(2, 6, 15, 24, 50, 100)
+p_risk_grid <- seq(0, 1, by = 0.05)
+
+# Using AMP u = 1e-6 (giving ~1050-1250 cells at p_risk = 1, matching Figure 4A y-axis 0-1200)
+# and competition strength delta = 1 / K with K = 1e9 CFU, P_max = 1e5 CFU.
+delta_comp <- 1 / 1e9
+p_max <- 1e5
+u_amp <- 1e-6
+
+fig4a_df <- tidyr::crossing(benefit = benefits_fig4, p_risk = p_risk_grid) |>
+  dplyr::mutate(
+    cost = 0.0087 * log(benefit) + 0.0565,
+    Mm_threshold = u_amp * (1 - delta_comp * p_max) * p_risk / ((1 - cost) * delta_comp),
+    benefit_label = factor(paste0(benefit, " xMIC"), levels = paste0(benefits_fig4, " xMIC"))
+  )
+
+fig4a_ss <- fig4a_df |> dplyr::filter(p_risk == 1)
+
+# Verify exact Figure 4A range at p_risk = 1 (~1067 to ~1107 CFU for b = 2..100 xMIC)
+stopifnot(
+  all(fig4a_ss$Mm_threshold > 1000 & fig4a_ss$Mm_threshold < 1300),
+  all(fig4a_df$Mm_threshold[fig4a_df$p_risk == 0] == 0)
+)
+
+ggplot(fig4a_df, aes(x = p_risk, y = Mm_threshold, color = benefit_label)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(data = fig4a_ss, shape = 8, size = 2.6, color = "#d95f02") +
+  labs(
+    x = "Risk subpopulation proportion M_{m-1} / sum(M_0 .. M_{m-1})",
+    y = "Threshold number of resistant cells M_m (CFU)",
+    color = "Benefit (xMIC)",
+    title = "Figure 4A -- Adaptive treatment threshold for single-step vs. multi-step resistance",
+    caption = "Replicates Figure 4A of Igler et al. (2021) (Methods p. 19; orange stars mark single-step p_risk = 1)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation of drug exposure profiles
+
+Although Igler et al. (2021) does not report a clinical NCA table, we validate the drug
+pharmacokinetic layer (`central` -> `Cc`) with `PKNCA` across the three administration
+profiles (`10 xMIC` Peak single-dose decay, `10 xMIC` 48-h Ramp infusion, and `10 xMIC`
+Constant exposure) and compare simulated Peak single-dose metrics against the exact
+one-compartment analytical values (`Cmax = 10 xMIC`, `Tmax = 0 h`, `AUC0-inf = 10 / 0.1 =
+100 xMIC*h`, `t1/2 = ln(2) / 0.1 = 6.931 h`).
+
+```{r pknca}
+t_nca <- sort(unique(c(0, seq(0.25, 24, by = 0.25), seq(25, 96, by = 1))))
+
+ev_peak_sd <- rxode2::et(amt = 10, time = 0, cmt = "central") |> rxode2::et(t_nca)
+ev_ramp_sd <- rxode2::et(amt = 10, time = 0, dur = 48, cmt = "central") |> rxode2::et(t_nca)
+ev_const_sd <- rxode2::et(amt = 10, time = 0, cmt = "central") |> rxode2::et(t_nca)
+
+solve_arm <- function(ev, lkel_val, label, id_val) {
+  s <- rxode2::rxSolve(mod_ab, events = ev, params = c(lkel = lkel_val),
+                       rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+  if (is.null(s$id)) s$id <- id_val
+  s$id <- id_val
+  s$treatment <- label
+  s
+}
+
+sim_nca_all <- dplyr::bind_rows(
+  solve_arm(ev_peak_sd,  log(0.1), "Peak 10 xMIC SD",     1L),
+  solve_arm(ev_ramp_sd,  -100,     "Ramp 10 xMIC (48 h)", 2L),
+  solve_arm(ev_const_sd, -100,     "Const 10 xMIC",       3L)
+)
+
+# Guard against tiny numerical undershoot (Pattern 13) while preserving time = 0 rows
+stopifnot(all(sim_nca_all$Cc >= -1e-6 * max(sim_nca_all$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_df <- sim_nca_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- tibble::tibble(
+  id = c(1L, 2L, 3L),
+  time = c(0, 0, 0),
+  amt = c(10, 10, 10),
+  treatment = c("Peak 10 xMIC SD", "Ramp 10 xMIC (48 h)", "Const 10 xMIC")
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals_peak <- data.frame(
+  treatment = "Peak 10 xMIC SD",
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+intervals_exposure <- data.frame(
+  treatment = c("Ramp 10 xMIC (48 h)", "Const 10 xMIC"),
+  start = 0,
+  end = 96,
+  cmax = TRUE,
+  auclast = TRUE
+)
+
+nca_peak <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_peak))
+nca_exp  <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_exposure))
+
+# Compare Peak PK single-dose PKNCA against exact analytical solution
+published_ref <- tibble::tribble(
+  ~treatment,        ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Peak 10 xMIC SD", 10.0,  0.0,   100.0,       log(2) / 0.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_peak,
+  reference = published_ref,
+  by = "treatment",
+  units = c(cmax = "xMIC", tmax = "h", aucinf.obs = "xMIC*h", half.life = "h"),
+  tolerance_pct = 2
+)
+
+# Verify all Peak PK analytical identities within 1%
+res_peak <- as.data.frame(nca_peak)
+get_p <- function(code) res_peak$PPORRES[res_peak$PPTESTCD == code]
+stopifnot(
+  abs(get_p("cmax") / 10 - 1) < 1e-4,
+  abs(get_p("aucinf.obs") / 100 - 1) < 0.01,
+  abs(get_p("half.life") / (log(2) / 0.1) - 1) < 0.01
+)
+
+# Verify Ramp (trapezoid 0-48: 0.5*48*10 = 240, 48-96: 48*10 = 480 => 720) and Const (96*10 = 960)
+res_exp <- as.data.frame(nca_exp)
+auc_ramp  <- res_exp$PPORRES[res_exp$treatment == "Ramp 10 xMIC (48 h)" & res_exp$PPTESTCD == "auclast"]
+auc_const <- res_exp$PPORRES[res_exp$treatment == "Const 10 xMIC" & res_exp$PPTESTCD == "auclast"]
+stopifnot(
+  abs(auc_ramp  / 720 - 1) < 0.01,
+  abs(auc_const / 960 - 1) < 0.01
+)
+
+knitr::kable(
+  cmp,
+  caption = "PKNCA verification of Peak PK single-dose (10 xMIC) against exact analytical values.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pknca-ramp-const}
+res_exp |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    analytical_auclast = ifelse(grepl("^Ramp", treatment), 720, 960)
+  ) |>
+  dplyr::rename(
+    "PK regimen" = treatment,
+    "Cmax (xMIC)" = cmax,
+    "Simulated AUC0-96 (xMIC*h)" = auclast,
+    "Analytical AUC0-96 (xMIC*h)" = analytical_auclast
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA verification of Ramp (48 h linear rise) and Constant exposure over 0-96 h."
+  )
+```
+
+# Assumptions and deviations
+
+- **Deterministic ODE vs. stochastic Gillespie simulation.** Igler et al. (2021) present
+  the deterministic ODE system in Materials and methods (p. 15) and simulate it
+  stochastically via the Gillespie tau-leaping algorithm (`adaptivetau`) to evaluate
+  discrete-cell extinction and treatment-failure probabilities across 500 replicates
+  (Figures 2 and 3). Because `rxode2` integrates continuous ODEs, mutant subpopulations
+  can grow deterministically from sub-1-CFU fractional densities without going extinct.
+  Accordingly, this package encodes the exact deterministic ODE system and validates it
+  against the paper's deterministic PD curves (Figure 1A), PK profiles (Figure 3A),
+  mutant-free equilibrium and invasion criterion (Methods p. 18), deterministic selection
+  coefficients (Figure 3-figure supplement 5), and analytical adaptive-treatment threshold
+  (Figure 4A).
+- **Fixed chain length (`n = 5` mutational steps).** In Source code 1
+  (`multistep.evolution.R`), the number of mutant subpopulations `n.subpops` is a runtime
+  argument; the packaged ODEs carry six bacterial states (`bact_m0` through `bact_m5`),
+  matching the `n.subpops = 5` default in `run.diff.pars.Rd` and covering well beyond the
+  paper's finding that requiring three or more mutations drives survival probability near
+  zero.
+- **Default mutational benefit (`benefit_mut`).** Because the paper sweeps `b` across
+  `2-100 xMIC`, the maintainers set each class model's default `benefit_mut` to the
+  empirical class mean reported in Table 1 (`28 xMIC` for AB and `4.5 xMIC` for AMP), with
+  the correlated fitness cost computed via `cost_mut = cost_slope * log(benefit_mut) +
+  cost_int` (`0.0087 * ln(b) + 0.0565`, from `run.diff.pars.R` line 6). Users can override
+  `benefit_mut` (or set `cost_slope = 0` and `cost_int = c` for a fixed cost) in `rxSolve()`.
+- **Printed ODE vs. `multistep.evolution.R` mutation stoichiometry.** In Materials and
+  methods (p. 15), mutation during cell division leaves the parent cell in `M_i` and adds
+  one daughter to `M_{i+1}`, conserving total replication flux `(1 - u) + u = 1` and
+  matching the Jacobian eigenvalue equation on p. 18. In `multistep.evolution.R` line 90,
+  the Gillespie transition moves one cell from `R_i` (`-1`) to `R_{i+1}` (`+1`), which
+  yields a net mean-field replication factor of `(1 - 2*u)` rather than `(1 - u)` on
+  `M_0..M_{n-1}`. Because `u <= 3e-6`, the relative difference is at most `3e-6`
+  (0.0003%). The packaged ODEs follow the printed Materials and methods equation (p. 15)
+  so that total division flux is conserved and the p. 18 invasion condition holds exactly.
+- **Peak PK bolus vs. 1-h pulse in Source code 1.** Materials and methods (p. 17) writes
+  Peak PK as an instantaneous exponential-decay sum `a(t) = sum_n d * exp(-k*(t - (n-1)*tau))`,
+  whereas `multistep.evolution.R` delivers each dose as a 1-h zero-order pulse (`duration = 1`)
+  starting at `t = 1, 24, 48, ..., 192 h`. The packaged `d/dt(central) = -kel * central`
+  supports both via the event table (bolus vs. `dur = 1`).
+- **Auxiliary sensitivity extensions not packaged separately.** The paper also explores
+  three auxiliary extensions: (i) bacteriostatic drug action (Figure 3-figure supplement 6,
+  adding immune clearance `gamma_cl = 0.1 /h`, for which the exact reduced `psi_min` value
+  is not numerically reported in the text, Supplementary file 1, or Source code 1),
+  (ii) horizontal gene transfer via a resistance plasmid (`alpha = 3e-10 /h`,
+  `beta = 3e-8 /h`, Figure 2-figure supplements 3-4, which did not alter treatment failure
+  probability and is absent from Source code 1), and (iii) closed-loop state-dependent
+  adaptive dosing (`multistep.evolution.adaptive.R`, whose analytical threshold is
+  reproduced in Figure 4A above).
+- **Errata check.** Literature check on 2026-12-19 via PubMed (`PMID 34001313`) and
+  CrossRef (`doi:10.7554/eLife.64116`) found no published errata or corrigenda.

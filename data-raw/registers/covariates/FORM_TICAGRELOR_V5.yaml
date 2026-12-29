@@ -1,0 +1,14 @@
+names:
+- FORM_TICAGRELOR_V5
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the ticagrelor dose was the V5 slow-releasing sustained-release matrix
+  tablet of Song 2026 (10 mg ticagrelor; higher HPMC 2208 fraction than V1/V3), 0
+  = any other ticagrelor tablet. Per-dose-record indicator.
+reference_category: 0 (V3 medium-releasing tablet when both `FORM_TICAGRELOR_*` indicators
+  are 0).
+example_models: Song_2026_ticagrelor.R
+notes: Sibling of `FORM_TICAGRELOR_V1`, whose Notes apply here.
+gloss: canonical for the ticagrelor 'V5' slow-releasing sustained-release tablet indicator
+section: In-vitro signaling-network perturbation inputs

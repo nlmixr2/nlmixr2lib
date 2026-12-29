@@ -1,0 +1,26 @@
+names:
+- FVIII_BL
+type: continuous
+scope: specific
+units: IU/mL
+description: 'The lowest plasma factor VIII coagulant activity (FVIII:C) ever measured
+  in the patient, taken as the patient''s endogenous baseline. Added to the predicted
+  exogenous FVIII in the observation equation of an FVIII-concentrate model, and in
+  PK-PD models also to the FVIII activity that drives the pharmacodynamic response.
+  Time-fixed per subject. Units: 1 IU/mL = 100 IU/dL = 100% of pooled normal plasma
+  FVIII activity. A model working in IU/dL multiplies by 100 inside `model()`.'
+example_models:
+- deJager_2020_factorviii.R
+- Bukkems_2022_factorviii.R
+- Bukkems_2022_factorviii_thrombinPeak.R
+- Bukkems_2022_factorviii_thrombinPotential.R
+- Bukkems_2022_factorviii_plasminPeak.R
+notes: 'Reference: an additive offset with no reference value. Distinct from `FVIIIRECENT`,
+  the most recent untreated FVIII:C. The two differ in practice: in de Jager 2020
+  the pre-dose FVIII was often higher than the lowest-ever value (Methods 2.2), and
+  that model fits a virtual dose to carry the difference. Use `FVIIIRECENT` when the
+  paper''s baseline is the latest pre-treatment measurement, and this column when
+  it is the historical minimum. Hemophilia A severity bands (severe < 0.01, moderate
+  0.01-0.05, mild > 0.05-0.40 IU/mL) bound the plausible range; see `DIS_HEMOPHILIA_A_MILD`.'
+gloss: canonical for lowest-ever measured endogenous FVIII:C activity
+section: Coagulation / hemostasis biomarkers

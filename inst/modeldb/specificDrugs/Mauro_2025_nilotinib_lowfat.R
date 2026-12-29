@@ -219,6 +219,8 @@ Mauro_2025_nilotinib_lowfat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot2 = list(analyte = "nilotinib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "nilotinib", units = "mg", specimen = "plasma", verified = TRUE),

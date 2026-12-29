@@ -1,0 +1,31 @@
+names:
+- MIX_LARGE_RUV
+type: binary
+scope: specific
+units: (binary)
+description: 'Per-subject latent mixture-model class indicator from the Kappelhoff
+  2005 ritonavir popPK model. 1 = subject classified to the minority larger-additive-RUV
+  subpopulation P2 (additive residual SD = 0.199 mg/L; 35.2 % of the source cohort);
+  0 = subject classified to the majority smaller-additive-RUV subpopulation P1 (additive
+  residual SD = 0.0600 mg/L; 64.8 % of the source cohort). Both subpopulations share
+  the same 15.4 % proportional residual error component and the same structural PK;
+  only the additive RUV magnitude differs. Not a measured clinical covariate -- the
+  mixture assignment is the per-subject latent-class index from Kappelhoff 2005''s
+  NONMEM `$MIX` block (paper Methods, "Basic pharmacokinetic model" subsection: "Subpopulations
+  were estimated using the $MIX function in the control stream").'
+reference_category: 0 (smaller-additive-RUV subpopulation P1; majority class at 64.8
+  % of the source cohort).
+example_models: Kappelhoff_2005_ritonavir.R
+notes: 'Kappelhoff 2005 Discussion notes the mechanism behind the two-population residual
+  structure could not be identified; the mixture was retained for goodness-of-fit
+  (Delta-OFV = -48, P < 0.001 vs single-population RUV). For typical-value simulation
+  set `MIX_LARGE_RUV = 0` (dominant subpopulation). For population simulation, draw
+  `MIX_LARGE_RUV ~ Bernoulli(0.352)` per subject. Scope: specific because the binary
+  semantics are tied to Kappelhoff 2005''s two-class additive-RUV mixture; future
+  popPK models that share the same large-vs-small additive-RUV dichotomy may extend
+  this entry, while mixture indicators from unrelated dichotomies should register
+  a new canonical name (e.g., `MIX_LARGE_PROPRUV` for a mixture on the proportional
+  component instead).'
+gloss: 'canonical for binary mixture-model class indicator: larger-additive-RUV vs
+  smaller-additive-RUV subpopulation'
+section: Occasion / period (IOV)

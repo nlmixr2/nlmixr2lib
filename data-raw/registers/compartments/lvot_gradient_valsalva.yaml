@@ -1,0 +1,22 @@
+names:
+- lvot_gradient_valsalva
+role: 'Peak left ventricular outflow tract (LVOT) pressure gradient (mmHg) measured
+  by Doppler echocardiography during the Valsalva manoeuvre: the provoked measure
+  of outflow obstruction in obstructive hypertrophic cardiomyopathy and the efficacy
+  endpoint that cardiac myosin inhibitors are titrated against (target below 30 mmHg).'
+source_aliases:
+- alias: VLVOTg
+  note: '`VLVOTg` / `VLVOT` -- Merali 2024 Results equation and Table 2, and its Data
+    S2 nlme script.'
+  from: bullet
+example_models:
+- Merali_2024_mavacamten_lvot_gradient_valsalva.R
+- Wu_2025_mavacamten_lvot_gradient_valsalva.R
+- Lutz_2026_aficamten_lvot_gradient_valsalva.R
+notes: Holds a pressure difference, not a drug concentration. Spelled out per the
+  maintainers' output-naming rule, keeping LVOT as the established echocardiography
+  abbreviation (as in `lvef`); the provocation is a suffix qualifier (as in `ftoe_cerebral`),
+  leaving room for `lvot_gradient_rest` and `lvot_gradient_exercise`, which are different
+  measurements and must not share this name. Its observed-baseline covariate is `LVOT_GRADIENT_VALSALVA_BL`.
+gloss: canonical Valsalva left ventricular outflow tract peak gradient PD output
+section: Paper-specific PD-endpoint output states

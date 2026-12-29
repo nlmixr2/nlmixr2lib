@@ -1,0 +1,16 @@
+names:
+- hep
+role: Serum hepcidin biomarker PD output for hepcidin-driven iron-regulation turnover
+  models. The state carries the hepcidin concentration directly (nmol/L in Angeli
+  2016) and is paired with `iron` in the Angeli 2016 joint model via a multiplicative
+  coupling on hepcidin synthesis.
+source_aliases:
+- alias: He
+  note: '`He` -- Angeli 2016 paper notation; same orientation, no transformation.'
+  from: bullet
+example_models: Angeli_2016_iron_hepcidin.R
+notes: The short `hep` form was chosen to mirror the paper's `He` notation and to
+  follow the existing biomarker-state precedent of short lowercase names (`phe`, `pth`,
+  `thb`, `psa`).
+gloss: canonical serum hepcidin PD output
+section: Lab values and endogenous biomarker compartments

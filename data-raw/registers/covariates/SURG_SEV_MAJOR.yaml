@@ -1,0 +1,37 @@
+names:
+- SURG_SEV_MAJOR
+type: binary
+scope: general
+units: (binary)
+description: 1 = the surgical procedure is classified as major or high-risk according
+  to a paper-specific severity taxonomy (e.g., major orthopedic replacement, major
+  abdominal / thoracic / vascular surgery); 0 = the procedure is classified as minor
+  (e.g., central-line placement, small ENT / ophthalmic procedures, dental extraction,
+  biopsy). Time-fixed per surgical procedure (a subject undergoing multiple surgeries
+  in the study window may have different SURG_SEV_MAJOR values on each occasion).
+  Distinct from `INTRAOP` (a time-varying within-surgery window indicator) -- SURG_SEV_MAJOR
+  is a per-procedure severity classification that persists across the perioperative
+  period. Captures composite physiological differences between major and minor surgery
+  (larger blood loss / fluid resuscitation, longer duration, higher acute-phase response,
+  more consumption of coagulation factors) that can shift factor concentrate PK in
+  bleeding disorders.
+reference_category: 0 (minor surgical procedure).
+example_models: Hazendonk_2016_factor_viii.R
+notes: 'General scope because major-vs-minor surgery severity classification recurs
+  across perioperative popPK models for hemostatic factor concentrates and other drugs
+  where surgical stress affects clearance. The exact severity taxonomy is paper-specific
+  -- Hazendonk 2016 follows Koshy et al. 1995 (a hemophilia-specific major / minor
+  / high-risk classification, with major and high-risk collapsed into `SURG_SEV_MAJOR
+  = 1`), while other surgical popPK models may use ASA physical-status class, RACHS-1
+  (cardiac only), or ad-hoc paper-specific criteria. Record the source-paper severity
+  taxonomy in `covariateData[[SURG_SEV_MAJOR]]$notes`. Distinct from `INTRAOP` (time-varying
+  within-surgery window indicator, applicable to any procedure regardless of severity),
+  from `RACHS1` (ordinal cardiac-surgery-specific risk score, cardiac only), and from
+  `MAJORSURG_HISTORY` (would be a lifetime prior-major-surgery indicator, not yet
+  ratified). Sign of the effect on CL is paper-specific and physiologically ambiguous:
+  major surgery can plausibly increase FVIII clearance through blood loss and consumption
+  OR decrease it through VWF-mediated stabilization from the surgical stress response
+  (Hazendonk 2016 Discussion attributes the 7% decrease to confounding by age -- older
+  patients underwent more major procedures).'
+gloss: canonical for major (vs minor) surgical procedure severity indicator
+section: Surgical history / disease state

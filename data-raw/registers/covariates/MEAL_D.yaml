@@ -1,0 +1,18 @@
+names:
+- MEAL_D
+type: binary
+scope: specific
+units: (binary)
+description: 1 = oral dose administered 30 min after Zvada 2010 meal D (a low-fat
+  high-fluid chicken noodle soup breakfast); 0 = otherwise. Per Zvada 2010 Table 1
+  meal D consists of 2 cups reconstituted powdered chicken noodle soup (400 ml), 1
+  cup decaffeinated coffee (200 ml) with skim milk (50 ml) and 1 teaspoon sugar (5
+  g); 9 g protein, 4 g fat, 28 g carbohydrate, 774 kJ, 660 g total weight.
+reference_category: 0 (fasted dosing, equivalent to Zvada 2010 meal E).
+example_models: Zvada_2010_rifapentine.R
+notes: Specific scope; mutually exclusive with `MEAL_A`, `MEAL_B`, `MEAL_C`. Zvada
+  2010 Discussion notes that monosodium glutamate (MSG) in the chicken noodle soup
+  may contribute to the effect by accelerating gastric emptying (per Boutry et al.,
+  Am J Physiol Endocrinol Metab 2011, on MSG and gastric emptying).
+gloss: canonical for Zvada 2010 meal-D low-fat high-fluid chicken noodle soup indicator
+section: Formulation / assay / study

@@ -1,0 +1,25 @@
+names:
+- tumor
+role: Tumor / tumour-size compartment in oncology TGI models.
+example_models:
+- AitOudhia_2016_sunitinib.R
+- NA_NA_sunitinib.R
+- Schindler_2016_sunitinib.R
+- IrurzunArana_2020_interferon_alfa_2b_ldh_os.R
+- IrurzunArana_2020_interferon_alfa_2b_mia.R
+- IrurzunArana_2020_interferon_alfa_2b_s100b.R
+notes: A latent tumour burden normalised to 1 at a reference time (the source's 'tumour
+  activity') uses this same name, with `units = "(relative)"` in `compartmentData`;
+  do not mint a separate `tumor_activity` state. `tumor` is also a registered organ
+  of the `pbpkSubCompartmentRegex` header pattern, so a permeability-limited tumour
+  / target-tissue PBPK model carries drug in `is_tumor` (the vascular + interstitial,
+  i.e. extracellular, space) and `int_tumor` (the intracellular space) -- exactly
+  as `is_liver` / `int_liver` do for the liver. Source aliases for those two sub-compartments
+  include `C_tumourEx` / `C_tumourIC` (`Aoki_2024_intratarget_microdosing_pbpk.R`,
+  whose Table 1 calls the same two spaces "volume of target" and "volume of inner-cellular
+  space of the target"). Note the distinction from the bare `tumor` state above, which
+  holds a tumour *size* in a TGI model rather than a drug concentration, and from
+  `ecf`, the single lumped brain / tumour extracellular-fluid space used by microdialysis
+  models that do not resolve an intracellular compartment.
+gloss: canonical tumor compartment
+section: Tumor growth inhibition (TGI) states

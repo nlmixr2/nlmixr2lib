@@ -152,7 +152,7 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     label("Vegetable oil:water partition coefficient, log10, adipose only (unitless)")   # Table S6: LogPV 2.22 = 1.115*LogD - 1.35
     fu <- fixed(0.0535)
     label("Fraction unbound in plasma (fraction)")                                       # Table S6: Fu 5.35%
-    bp <- fixed(0.77)
+    bpr <- fixed(0.77)
     label("Blood-to-plasma concentration ratio (unitless)")                              # Table S6: bp 0.77 = 1 / plasma-to-blood 1.30
     kabc <- fixed(38.5)
     label("Association constant of basic compounds to acidic phospholipids (unitless)")  # Table S6: Ka_bc 38.5
@@ -164,7 +164,7 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     label("Oral bioavailability (fraction)")                                             # Table S6: F 70%
     lclint <- fixed(log(3.63 * 60))
     label("Hepatic intrinsic clearance, unbound (L/h)")                                  # Table S6: CL_int 3.63 L/min (Suppl Eq 16, from CL_H = 0.17 L/min = 86% of total)
-    lclr <- fixed(log(392e-5 * 60))
+    lcl_renal <- fixed(log(392e-5 * 60))
     label("Renal clearance (L/h)")                                                       # Table S6: CL_R 392e-5 L/min
 
     # ---- EGFR binding kinetics (main-text Table 1) ----
@@ -225,25 +225,25 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     # Only the EGFR-expressing tissues need an IW volume: it converts the
     # tissue EGFR concentration to the concentration in the water space
     # where binding happens (main-text Equation 1).
-    lviw_adipose <- fixed(log(0.18))
+    lv_adipose_intracellular <- fixed(log(0.18))
     label("Adipose intracellular-water volume (L)")                                      # Table S1: Adipose IW 0.18
-    lviw_gut <- fixed(log(0.71))
+    lv_gut_intracellular <- fixed(log(0.71))
     label("Gut intracellular-water volume (L)")                                          # Table S1: Gut IW 0.71
-    lviw_heart <- fixed(log(0.14))
+    lv_heart_intracellular <- fixed(log(0.14))
     label("Heart intracellular-water volume (L)")                                        # Table S1: Heart IW 0.14
-    lviw_kidney <- fixed(log(0.14))
+    lv_kidney_intracellular <- fixed(log(0.14))
     label("Kidney intracellular-water volume (L)")                                       # Table S1: Kidney IW 0.14
-    lviw_liver <- fixed(log(1.41))
+    lv_liver_intracellular <- fixed(log(1.41))
     label("Liver intracellular-water volume (L)")                                        # Table S1: Liver IW 1.41
-    lviw_lung <- fixed(log(0.38))
+    lv_lung_intracellular <- fixed(log(0.38))
     label("Lung intracellular-water volume (L)")                                         # Table S1: Lung IW 0.38
-    lviw_tumor <- fixed(log(0.02))
+    lv_tumor_intracellular <- fixed(log(0.02))
     label("Lung tumor intracellular-water volume (L)")                                   # Table S1: Lung-tumor IW 0.02
-    lviw_pancreas <- fixed(log(0.14))
+    lv_pancreas_intracellular <- fixed(log(0.14))
     label("Pancreas intracellular-water volume (L)")                                     # Table S1: Pancreas IW 0.14
-    lviw_muscle <- fixed(log(21.4))
+    lv_muscle_intracellular <- fixed(log(21.4))
     label("Muscle intracellular-water volume (L)")                                       # Table S1: Muscle IW 21.4
-    lviw_skin <- fixed(log(1.64))
+    lv_skin_intracellular <- fixed(log(1.64))
     label("Skin intracellular-water volume (L)")                                         # Table S1: Skin IW 1.64
 
     # ---- Organ blood flows, L/min -> L/h (Table S1) ----
@@ -317,7 +317,7 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     # =================================================================
     ka        <- exp(lka)
     clint     <- exp(lclint)
-    clr       <- exp(lclr)
+    cl_renal       <- exp(lcl_renal)
     kon       <- exp(lkon)
     koff      <- exp(lkoff)
     kon_t     <- exp(lkon_tumor)
@@ -339,16 +339,16 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     v_spleen   <- exp(lv_spleen)
     v_other    <- exp(lv_other)
 
-    viw_adipose  <- exp(lviw_adipose)
-    viw_gut      <- exp(lviw_gut)
-    viw_heart    <- exp(lviw_heart)
-    viw_kidney   <- exp(lviw_kidney)
-    viw_liver    <- exp(lviw_liver)
-    viw_lung     <- exp(lviw_lung)
-    viw_tumor    <- exp(lviw_tumor)
-    viw_pancreas <- exp(lviw_pancreas)
-    viw_muscle   <- exp(lviw_muscle)
-    viw_skin     <- exp(lviw_skin)
+    v_adipose_intracellular  <- exp(lv_adipose_intracellular)
+    v_gut_intracellular      <- exp(lv_gut_intracellular)
+    v_heart_intracellular    <- exp(lv_heart_intracellular)
+    v_kidney_intracellular   <- exp(lv_kidney_intracellular)
+    v_liver_intracellular    <- exp(lv_liver_intracellular)
+    v_lung_intracellular     <- exp(lv_lung_intracellular)
+    v_tumor_intracellular    <- exp(lv_tumor_intracellular)
+    v_pancreas_intracellular <- exp(lv_pancreas_intracellular)
+    v_muscle_intracellular   <- exp(lv_muscle_intracellular)
+    v_skin_intracellular     <- exp(lv_skin_intracellular)
 
     q_adipose  <- exp(lq_adipose)
     q_brain    <- exp(lq_brain)
@@ -587,19 +587,19 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
 
     # Suppl Eq 6: Kp = Kpu * Fu. The ODEs divide by Kp/BP throughout, so
     # the composite tissue-to-BLOOD partition coefficient is formed once.
-    kb_adipose  <- kpu_adipose  * fu / bp
-    kb_brain    <- kpu_brain    * fu / bp
-    kb_gut      <- kpu_gut      * fu / bp
-    kb_heart    <- kpu_heart    * fu / bp
-    kb_kidney   <- kpu_kidney   * fu / bp
-    kb_liver    <- kpu_liver    * fu / bp
-    kb_lung     <- kpu_lung     * fu / bp
-    kb_tumor    <- kpu_tumor    * fu / bp
-    kb_pancreas <- kpu_pancreas * fu / bp
-    kb_muscle   <- kpu_muscle   * fu / bp
-    kb_skin     <- kpu_skin     * fu / bp
-    kb_spleen   <- kpu_spleen   * fu / bp
-    kb_other    <- kpu_other    * fu / bp
+    kb_adipose  <- kpu_adipose  * fu / bpr
+    kb_brain    <- kpu_brain    * fu / bpr
+    kb_gut      <- kpu_gut      * fu / bpr
+    kb_heart    <- kpu_heart    * fu / bpr
+    kb_kidney   <- kpu_kidney   * fu / bpr
+    kb_liver    <- kpu_liver    * fu / bpr
+    kb_lung     <- kpu_lung     * fu / bpr
+    kb_tumor    <- kpu_tumor    * fu / bpr
+    kb_pancreas <- kpu_pancreas * fu / bpr
+    kb_muscle   <- kpu_muscle   * fu / bpr
+    kb_skin     <- kpu_skin     * fu / bpr
+    kb_spleen   <- kpu_spleen   * fu / bpr
+    kb_other    <- kpu_other    * fu / bpr
 
     # =================================================================
     # 4. Emergent blood concentrations
@@ -651,16 +651,16 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     tot_muscle   <- egfr_muscle   * v_muscle
     tot_skin     <- egfr_skin     * v_skin
 
-    bind_adipose  <- kon   * adipose  * (tot_adipose  / viw_adipose)  * (1 - adipose_complex  / tot_adipose)
-    bind_gut      <- kon   * gut      * (tot_gut      / viw_gut)      * (1 - gut_complex      / tot_gut)
-    bind_heart    <- kon   * heart    * (tot_heart    / viw_heart)    * (1 - heart_complex    / tot_heart)
-    bind_kidney   <- kon   * kidney   * (tot_kidney   / viw_kidney)   * (1 - kidney_complex   / tot_kidney)
-    bind_liver    <- kon   * liver    * (tot_liver    / viw_liver)    * (1 - liver_complex    / tot_liver)
-    bind_lung     <- kon   * lung     * (tot_lung     / viw_lung)     * (1 - lung_complex     / tot_lung)
-    bind_tumor    <- kon_t * tumor    * (tot_tumor    / viw_tumor)    * (1 - tumor_complex    / tot_tumor)
-    bind_pancreas <- kon   * pancreas * (tot_pancreas / viw_pancreas) * (1 - pancreas_complex / tot_pancreas)
-    bind_muscle   <- kon   * muscle   * (tot_muscle   / viw_muscle)   * (1 - muscle_complex   / tot_muscle)
-    bind_skin     <- kon   * skin     * (tot_skin     / viw_skin)     * (1 - skin_complex     / tot_skin)
+    bind_adipose  <- kon   * adipose  * (tot_adipose  / v_adipose_intracellular)  * (1 - adipose_complex  / tot_adipose)
+    bind_gut      <- kon   * gut      * (tot_gut      / v_gut_intracellular)      * (1 - gut_complex      / tot_gut)
+    bind_heart    <- kon   * heart    * (tot_heart    / v_heart_intracellular)    * (1 - heart_complex    / tot_heart)
+    bind_kidney   <- kon   * kidney   * (tot_kidney   / v_kidney_intracellular)   * (1 - kidney_complex   / tot_kidney)
+    bind_liver    <- kon   * liver    * (tot_liver    / v_liver_intracellular)    * (1 - liver_complex    / tot_liver)
+    bind_lung     <- kon   * lung     * (tot_lung     / v_lung_intracellular)     * (1 - lung_complex     / tot_lung)
+    bind_tumor    <- kon_t * tumor    * (tot_tumor    / v_tumor_intracellular)    * (1 - tumor_complex    / tot_tumor)
+    bind_pancreas <- kon   * pancreas * (tot_pancreas / v_pancreas_intracellular) * (1 - pancreas_complex / tot_pancreas)
+    bind_muscle   <- kon   * muscle   * (tot_muscle   / v_muscle_intracellular)   * (1 - muscle_complex   / tot_muscle)
+    bind_skin     <- kon   * skin     * (tot_skin     / v_skin_intracellular)     * (1 - skin_complex     / tot_skin)
 
     # =================================================================
     # 6. Differential equations (Appendix S5 Suppl Eq 7-20)
@@ -722,7 +722,7 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     d/dt(liver_complex) <- bind_liver - koff * liver_complex
 
     # Kidney (Suppl Eq 19-20): renal clearance of unbound drug.
-    d/dt(kidney) <- q_kidney * (cart - out_kidney) - clr * fu * out_kidney -
+    d/dt(kidney) <- q_kidney * (cart - out_kidney) - cl_renal * fu * out_kidney -
       bind_kidney + koff * kidney_complex
     d/dt(kidney_complex) <- bind_kidney - koff * kidney_complex
 
@@ -747,8 +747,8 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     # unit total tissue volume, matching what PET measures. occ_<tissue>
     # is fractional EGFR occupancy, the quantity plotted in Figure 4C.
     # =================================================================
-    Cc          <- cven / bp
-    Cc_arterial <- cart / bp
+    Cc          <- cven / bpr
+    Cc_arterial <- cart / bpr
     Cblood      <- cven
 
     Ct_adipose  <- (adipose  + adipose_complex)  / v_adipose

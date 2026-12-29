@@ -83,7 +83,7 @@ Berkeley Madonna code (Method S2). Key items:
 | Non-pregnant dam body weight | `BW = 0.197 + 0.002429*GD` kg | Equation 34 / Table S2 |
 | Fetal body weight | `5.092e-9*exp(0.6413*GD)` kg | Equation 35 / Table S2 |
 | Litter size `n_concepti` | 10 | Methods ("Physiological Parameters") |
-| Blood-to-serum ratio `rplasma` | 0.55 | Methods ("Kinetic Parameters") |
+| Blood-to-serum ratio `bpr` | 0.55 | Methods ("Kinetic Parameters") |
 | Blood-flow and tissue-volume fractions | see `ini()` | Table S2 / Method S2 code |
 | Linuron MW, partition coeffs, rate constants | see `ini()` | Table 1 (linuron row) / Method S2 |
 | DPMU (M1) and DPU (M2) parameters | see `ini()` | Table 1 (metabolite rows) / Method S2 |
@@ -92,8 +92,8 @@ Berkeley Madonna code (Method S2). Key items:
 ## Units and dimensional check
 
 ODE states are amounts in mg. Tissue volumes are in L (density 1 kg/L); blood
-flows in L/h; the blood-to-serum ratio `rplasma` and partition coefficients are
-unitless. A tissue ODE term `rplasma * Q_X * (C_plasma - CV_X)` has units
+flows in L/h; the blood-to-serum ratio `bpr` and partition coefficients are
+unitless. A tissue ODE term `bpr * Q_X * (C_plasma - CV_X)` has units
 `[unitless] * [L/h] * [mg/L] = mg/h`, matching `d/dt(amount) = mg/h`. The
 elimination terms `k * CV` carry `[L/h] * [mg/L] = mg/h`. Output concentrations
 are converted to micromolar (uM) as `1000 * C[mg/L] / MW[g/mol]`:

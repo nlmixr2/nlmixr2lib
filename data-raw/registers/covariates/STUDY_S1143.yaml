@@ -1,0 +1,23 @@
+names:
+- STUDY_S1143
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal enrolled in mouse study S1143 (2, 5, 10, 50 or 100 mg/kg olaparib
+  as a single oral dose in nude mice); 0 = the reference study S11448. Selects the
+  study-specific relative oral bioavailability of olaparib.
+reference_category: 0 (study S11448, the 20 mg/kg intravenous / 50 mg/kg oral study
+  in nude mice that anchors absolute bioavailability for the whole pooled analysis).
+source_aliases:
+- alias: STUDY
+  note: derived from the `STUDY` column of the olaparib NONMEM dataset (`STUDY ==
+    1143` -> 1).
+  from: header
+example_models: DeJongh_2025_olaparib_mouse.R
+notes: 'DeJongh 2025 Results: "Relative oral bioavailability was found to vary substantially
+  between some studies, even within the same mice strain, and was accounted for in
+  the final PK model by fitting a descriptive inter-study scaling factor on this parameter."
+  One binary per non-reference study, following the decomposed-binary-indicator convention
+  rather than a single integer study code.'
+gloss: canonical for DeJongh 2025 olaparib mouse study S1143 cohort indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

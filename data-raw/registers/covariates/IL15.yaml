@@ -1,0 +1,21 @@
+names:
+- IL15
+type: continuous
+scope: general
+units: pg/mL
+description: 'Serum (or plasma) interleukin-15 (IL-15) concentration. Homeostatic
+  common-gamma-chain cytokine that drives T-cell and NK-cell proliferation and survival;
+  it rises sharply after lymphodepleting chemotherapy (fludarabine / cyclophosphamide)
+  and is a recognised driver of CAR T-cell expansion. Both baseline and time-varying
+  usages are covered; document per-model in `covariateData[[IL15]]$notes` whether
+  the column is baseline-only or time-varying and when it was sampled relative to
+  lymphodepletion and infusion. Units: equivalent to ng/L.'
+example_models: Wu_2025_idecabtageneVicleucel_auc.R
+notes: 'Reference: used log-transformed and centred on a reference value. Reference
+  values observed: 43 pg/mL (Wu 2025 KarMMa-3 median, day of ide-cel infusion; natural
+  log). Sibling of `IL6` / `IL22` with the same short analyte form; a distinct cytokine,
+  not an alias. For cell therapies the baseline value is taken AFTER lymphodepletion
+  (Wu 2025 sampled on the day of infusion), so it partly reflects the conditioning
+  regimen rather than the patient''s untreated state.'
+gloss: canonical for serum interleukin-15 concentration
+section: Inflammation markers

@@ -1,0 +1,24 @@
+names:
+- DRINK_OGTT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the postprandial test drink is glucose-only (oral
+  glucose tolerance test, OGTT). 1 = the drink is glucose-only with no fat content
+  (e.g., 25 / 75 / 125 g OGTT); 0 = otherwise (water, or any drink containing fat).
+  Per-occasion (per-test-drink-administration) covariate -- a single subject in a
+  crossover challenge protocol receives different drink types across occasions, so
+  the indicator varies per dose-record rather than per subject.
+reference_category: 0 (water or fat-containing drink). Mutually exclusive with `DRINK_FAT`
+  -- both indicators cannot be 1 simultaneously.
+example_models:
+- Guiastrennec_2016_gastric_emptying.R
+- Guiastrennec_2018_bile_acids.R
+notes: 'Specific scope because the OGTT / fat-containing partition is tied to the
+  Guiastrennec 2016 postprandial-challenge design (Studies B and C OGTT arms). Set
+  to 1 for Study B''s 25 / 75 / 125 g OGTT drinks and the Study C 75 g OGTT arm; set
+  to 0 for Study A water and for all fat-containing drinks. Pairs with `DRINK_FAT`:
+  the two indicators jointly select the appropriate gastric-emptying-delay T50 parameter
+  (T50OGTT vs T50Fat) for the Hill onset function.'
+gloss: canonical for oral-glucose-tolerance-test-only drink indicator
+section: Nutritional status

@@ -1,0 +1,23 @@
+names:
+- DIS_PERIANAL_FISTULA_SEV
+type: binary
+scope: general
+units: (binary)
+description: 1 = severe, progressive perianal fistulizing Crohn's disease, TOpClass
+  category 2c-i, 2c-ii or 4 ("severe, progressive" in Mulders 2026 Table 1); 0 = no
+  perianal fistula (luminal Crohn's disease only) or perianal fistulizing disease
+  of TOpClass 1, 2a (simple, minimal or suitable for repair) or 2b (symptom control).
+  Time-fixed per subject.
+reference_category: 0 (no perianal fistulizing disease, or TOpClass 1-2b).
+example_models: Mulders_2026_infliximab.R
+notes: Follows the `DIS_<disease>_<stage>` pattern of `DIS_HEMOPHILIA_A_MILD` with
+  the `_SEV` severity suffix of `HEPIMP_SEV` / `RENALIMP_SEV`. The cut point groups
+  TOpClass 2b (symptom control) with the reference, so a patient with an active seton-drained
+  fistula can still have 0; a paper that separates TOpClass 2b from 1/2a, or contrasts
+  any perianal fistulizing disease against luminal disease, registers a sibling (e.g.
+  `DIS_PERIANAL_FISTULA` for any PFCD) rather than reusing this one. Distinct from
+  the haemodialysis vascular-access indicators `VASCACC_AVF1N` / `VASCACC_AVF2N`,
+  which describe an arteriovenous fistula, and from the disease-state indicators `DIS_CD`
+  / `IBD_CD`.
+gloss: canonical for severe, progressive perianal fistulizing Crohn's disease indicator
+section: Disease state (cross-population indicators)

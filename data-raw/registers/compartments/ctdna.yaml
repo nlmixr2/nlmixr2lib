@@ -1,0 +1,20 @@
+names:
+- ctdna
+role: Circulating-tumor-DNA observation variable for liquid-biopsy biomarker models,
+  analogous to `TS` for RECIST tumor size. In Stein bi-exponential ctDNA models it
+  is the algebraic combination `ctdna = growth_ctdna + shrink_ctdna - rbase_ctdna`.
+source_aliases:
+- alias: ctDNA
+  note: '`ctDNA` -- the source-paper mixed-case spelling; the canonical form is all-lower-case
+    for consistency with the rest of the compartment register.'
+  from: bullet
+example_models:
+- Ribba_2022_ctdna.R
+- Ribba_2022_ctdna_sld_joint.R
+notes: 'The scale on which `ctdna` is expressed is model-specific and must be recorded
+  in the model''s `units` metadata: Ribba 2022 works on log10(MMPM) because the source
+  paper log-transformed the data before fitting, so the residual-error parameter `addSd`
+  is in log10 units, not MMPM. The related baseline covariate column is `CTDNA` (untransformed
+  MMPM) in `covariate-columns.md`.'
+gloss: canonical ctDNA output state
+section: Tumor growth inhibition (TGI) states

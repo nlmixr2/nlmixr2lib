@@ -1,0 +1,578 @@
+---
+title: "S-1 (tegafur, gimeracil, 5-FU) and renal function (Booka 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{S-1 (tegafur, gimeracil, 5-FU) and renal function (Booka 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Booka et al. (2016) gave a single oral dose of S-1 (tegafur, gimeracil and
+oteracil potassium in a molar ratio of 1 : 0.4 : 1) to 16 Japanese cancer
+patients whose renal function ranged from normal to severely impaired, and
+fitted a separate one-compartment population PK model with first-order
+absorption to each of three analytes: 5-fluorouracil (5-FU), gimeracil
+(5-chloro-2,4-dihydroxypyridine, CDHP; the dihydropyrimidine dehydrogenase
+inhibitor that protects 5-FU from degradation) and tegafur (the 5-FU prodrug).
+The 5-FU apparent clearance was then rearranged into an S-1 dosage formula
+based on creatinine clearance and body surface area. The three models are
+packaged as three files:
+
+* `Booka_2016_fluorouracil` -- `r rxode2::rxode(readModelDb("Booka_2016_fluorouracil"))$description`
+* `Booka_2016_gimeracil` -- `r rxode2::rxode(readModelDb("Booka_2016_gimeracil"))$description`
+* `Booka_2016_tegafur` -- `r rxode2::rxode(readModelDb("Booka_2016_tegafur"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Booka_2016_fluorouracil"))$reference`
+* Article: <https://doi.org/10.1007/s10120-015-0536-6> (open access,
+  PMC4906077, with Supplementary Table S1 and Figure S1)
+
+```{r models}
+mod_fu <- readModelDb("Booka_2016_fluorouracil")
+mod_cdhp <- readModelDb("Booka_2016_gimeracil")
+mod_ft <- readModelDb("Booka_2016_tegafur")
+```
+
+# Population
+
+Sixteen adults with histologically confirmed solid tumours (11 gastric, 5
+other) were enrolled at three Japanese institutions between December 2013 and
+November 2014 (UMIN000011708). Cockcroft-Gault creatinine clearance (CLcr) was
+15.9-108.8 mL/min (mean 63.1): 4 patients had normal function (>= 80 mL/min),
+5 mild (60-79), 5 moderate (30-59) and 2 severe impairment (< 30). Age was
+45-78 years (median 65.5), body weight 30.2-87.0 kg (mean 57.3), body surface
+area (BSA) 1.180-2.020 m^2 (mean 1.626); 11 were men and 9 had had a
+gastrectomy (Table 1 of the paper). Each patient took a single dose of S-1 of
+about 40 mg/m^2 as tegafur after breakfast -- 40, 50 or 60 mg for BSA < 1.25,
+1.25-1.50 and >= 1.50 m^2 -- and plasma was sampled before and 1, 2, 4, 7, 12
+and 24 h after the dose.
+
+The same information is available programmatically as
+`readModelDb("Booka_2016_fluorouracil")()$population`.
+
+# Source trace
+
+Every value is from Table 2 of the paper and Supplementary Table S1 (final
+estimates, original data set). Table 2 prints between-subject variability as
+`sqrt(omega^2) x 100`; the packaged variances are the `omega^2` values of
+Table S1, which reproduce those percentages exactly (e.g. 5-FU CL/F:
+`sqrt(0.0759) = 27.5%`).
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| all | One-compartment, first-order absorption, no lag (ADVAN2 TRANS2) | n/a | Methods, 'PPK analysis' |
+| all | `theta_j = theta x exp(eta_j)` | n/a | Methods, 'PPK analysis' (first equation) |
+| all | `C = Cpred x exp(eps)` -> `Cc ~ lnorm(expSd)` | n/a | Methods, 'PPK analysis' (second equation) |
+| 5-FU | `cl = (21.9 + 0.375 x CRCL) x BSA` | n/a | Table 2; Eq. 1; Table S1 'CL/F (L/h/m2) = THETA(1) + THETA(2) x CLcr' |
+| 5-FU | `lka` | log(0.551) 1/h | Table 2 / Table S1 |
+| 5-FU | `lcl_nonren` | log(21.9) L/h/m^2 | Table S1 THETA(1) |
+| 5-FU | `e_crcl_cl_renal` | 0.375 L/h/m^2 per mL/min | Table S1 THETA(2) |
+| 5-FU | `lvc` (x BSA) | log(362) L/m^2 | Table 2 / Table S1 |
+| 5-FU | `etalka`, `etalcl`, `etalvc` | 4.09, 0.0759, 0.768 | Table S1 omega^2 |
+| 5-FU | `expSd` | 0.379 | Table 2 residual variability 37.9% |
+| CDHP | `cl = (3.77 + 0.403 x CRCL) x BSA` | n/a | Table 2; Table S1 |
+| CDHP | `lka` | log(1.04) 1/h | Table 2 / Table S1 |
+| CDHP | `lcl_nonren` | log(3.77) L/h/m^2 | Table S1 THETA(1) |
+| CDHP | `e_crcl_cl_renal` | 0.403 L/h/m^2 per mL/min | Table S1 THETA(2) |
+| CDHP | `lvc` (x BSA) | log(200) L/m^2 | Table 2 / Table S1 |
+| CDHP | `etalka`, `etalcl`, `etalvc` | 2.78, 0.249, 0.624 | Table S1 omega^2 |
+| CDHP | `expSd` | 0.333 | Table 2 residual variability 33.3% |
+| Tegafur | `lka` | log(1.46) 1/h | Table 2 / Table S1 |
+| Tegafur | `lcl` | log(2.89) L/h | Table S1 (units L/h) |
+| Tegafur | `lvc` | log(44.9) L | Table S1 (units L) |
+| Tegafur | `etalka`, `etalcl`, `etalvc` | 1.46, 0.175, 0.0558 | Table S1 omega^2 |
+| Tegafur | `expSd` | 0.127 | Table 2 residual variability 12.7% |
+
+# Dose input: the S-1 dose as tegafur
+
+All three models take the S-1 dose **expressed as tegafur (mg)** as their
+input, dosed into `depot`. For tegafur that is simply its own dose. For 5-FU
+the paper states it directly: the dosage formula (Eq. 3) is written as
+"Dose as FT = target AUC of 5-FU x CL/F", so CL/F of 5-FU is an apparent
+clearance per mg of tegafur. For CDHP the paper does not say which amount was
+entered in the analysis data set; the gimeracil content of a dose is
+`0.4 x 145.54 / 200.17 = 0.291` times the tegafur amount (molar ratio
+1 : 0.4 and molecular weights 145.54 and 200.17 g/mol). The magnitude of the
+published concentrations settles it. For the normal-renal-function group
+(Table 1 means: CLcr 97.3 mL/min, BSA 1.874 m^2, 32.1 mg/m^2, i.e. 60.2 mg
+tegafur), the typical CDHP peak with the tegafur dose as input is close to the
+observed mean peak in Figure 2b (about 130 ng/mL), while the gimeracil content
+as input under-predicts it more than three-fold:
+
+```{r dose-basis}
+typ_cdhp <- rxode2::zeroRe(mod_cdhp)
+dose_basis <- function(amt) {
+  ev <- data.frame(
+    id = 1L,
+    time = c(0, seq(0.05, 24, by = 0.05)),
+    evid = c(1L, rep(0L, 480)),
+    amt = c(amt, rep(0, 480)),
+    cmt = c("depot", rep("central", 480)),
+    CRCL = 97.3,
+    BSA = 1.874
+  )
+  max(as.data.frame(rxode2::rxSolve(typ_cdhp, events = ev))$Cc)
+}
+ft_mg <- 32.1 * 1.874
+cdhp_basis <- tibble(
+  `Dose entered` = c("S-1 dose as tegafur", "Gimeracil content of the dose"),
+  `Amount (mg)` = c(ft_mg, ft_mg * 0.4 * 145.54 / 200.17),
+  `Typical CDHP Cmax (ng/mL)` = c(dose_basis(ft_mg), dose_basis(ft_mg * 0.4 * 145.54 / 200.17))
+)
+knitr::kable(cdhp_basis, digits = 1, caption = "Typical CDHP peak, normal-renal-function group, against the Figure 2b mean peak of about 130 ng/mL.")
+stopifnot(
+  abs(log(cdhp_basis$`Typical CDHP Cmax (ng/mL)`[1] / 130)) <
+    abs(log(cdhp_basis$`Typical CDHP Cmax (ng/mL)`[2] / 130))
+)
+```
+
+The CDHP CL/F and V/F are therefore apparent values per mg of tegafur, like
+those of 5-FU. To simulate CDHP from a known gimeracil dose, enter the S-1
+dose as tegafur instead.
+
+# Typical-value profiles by renal-function group (Figure 2)
+
+Figure 2 of the paper shows the mean observed concentrations of each analyte
+in the four renal-function groups. Each group is represented here by a single
+typical patient carrying the group's Table 1 mean CLcr and mean BSA and the
+group's mean dose (Table 1 mean mg/m^2 x mean BSA). The Figure 2 means were
+digitised by the maintainers (accuracy about +/-5 ng/mL for 5-FU and CDHP and
++/-30 ng/mL for tegafur). A typical-patient curve is not expected to equal a
+mean of observed profiles exactly -- the groups have 2-5 patients each and
+between-subject variability on Ka and V/F is large (CV 79-202%) -- so the
+comparison is a check of level and shape.
+
+```{r groups}
+groups <- tibble(
+  group = factor(
+    c("Normal", "Mild", "Moderate", "Severe"),
+    levels = c("Normal", "Mild", "Moderate", "Severe")
+  ),
+  CRCL = c(97.3, 67.1, 48.0, 22.6),
+  BSA = c(1.874, 1.589, 1.596, 1.298),
+  dose_m2 = c(32.1, 35.4, 35.1, 34.6)
+) |>
+  mutate(id = seq_along(group), amt = dose_m2 * BSA)
+knitr::kable(groups |> select(group, CRCL, BSA, dose_m2, amt), digits = 2,
+             caption = "Typical patient per renal-function group (Table 1 means).")
+
+obs_times <- round(c(seq(0.1, 24, by = 0.1), seq(24.5, 240, by = 0.5)), 4)
+grp_events <- bind_rows(
+  groups |> mutate(time = 0, evid = 1L, cmt = "depot"),
+  groups |>
+    select(-amt) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  select(id, group, time, evid, amt, cmt, CRCL, BSA) |>
+  arrange(id, time, desc(evid))
+
+solve_typical <- function(mod, analyte) {
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = grp_events, keep = "group") |>
+    as.data.frame() |>
+    mutate(analyte = analyte)
+}
+typ <- bind_rows(
+  solve_typical(mod_fu, "5-FU"),
+  solve_typical(mod_cdhp, "CDHP"),
+  solve_typical(mod_ft, "Tegafur")
+) |>
+  mutate(analyte = factor(analyte, levels = c("5-FU", "CDHP", "Tegafur")))
+
+fig2 <- tibble::tribble(
+  ~analyte, ~group, ~time, ~Cc,
+  "5-FU", "Normal", 0, 0, "5-FU", "Normal", 1, 47, "5-FU", "Normal", 2, 69,
+  "5-FU", "Normal", 4, 65, "5-FU", "Normal", 7, 30, "5-FU", "Normal", 12, 10, "5-FU", "Normal", 24, 2,
+  "5-FU", "Mild", 0, 0, "5-FU", "Mild", 1, 45, "5-FU", "Mild", 2, 75,
+  "5-FU", "Mild", 4, 93, "5-FU", "Mild", 7, 60, "5-FU", "Mild", 12, 12, "5-FU", "Mild", 24, 2,
+  "5-FU", "Moderate", 0, 0, "5-FU", "Moderate", 1, 45, "5-FU", "Moderate", 2, 82,
+  "5-FU", "Moderate", 4, 82, "5-FU", "Moderate", 7, 57, "5-FU", "Moderate", 12, 20, "5-FU", "Moderate", 24, 3,
+  "5-FU", "Severe", 0, 0, "5-FU", "Severe", 1, 110, "5-FU", "Severe", 2, 142,
+  "5-FU", "Severe", 4, 159, "5-FU", "Severe", 7, 149, "5-FU", "Severe", 12, 65, "5-FU", "Severe", 24, 2,
+  "CDHP", "Normal", 0, 0, "CDHP", "Normal", 1, 113, "CDHP", "Normal", 2, 130,
+  "CDHP", "Normal", 4, 75, "CDHP", "Normal", 7, 50, "CDHP", "Normal", 12, 12, "CDHP", "Normal", 24, 2,
+  "CDHP", "Mild", 0, 0, "CDHP", "Mild", 1, 62, "CDHP", "Mild", 2, 117,
+  "CDHP", "Mild", 4, 110, "CDHP", "Mild", 7, 66, "CDHP", "Mild", 12, 18, "CDHP", "Mild", 24, 3,
+  "CDHP", "Moderate", 0, 0, "CDHP", "Moderate", 1, 150, "CDHP", "Moderate", 2, 155,
+  "CDHP", "Moderate", 4, 132, "CDHP", "Moderate", 7, 62, "CDHP", "Moderate", 12, 20, "CDHP", "Moderate", 24, 8,
+  "CDHP", "Severe", 0, 0, "CDHP", "Severe", 1, 380, "CDHP", "Severe", 2, 348,
+  "CDHP", "Severe", 4, 325, "CDHP", "Severe", 7, 245, "CDHP", "Severe", 12, 148, "CDHP", "Severe", 24, 36,
+  "Tegafur", "Normal", 0, 0, "Tegafur", "Normal", 1, 1030, "Tegafur", "Normal", 2, 1145,
+  "Tegafur", "Normal", 4, 1020, "Tegafur", "Normal", 7, 830, "Tegafur", "Normal", 12, 625, "Tegafur", "Normal", 24, 330,
+  "Tegafur", "Mild", 0, 0, "Tegafur", "Mild", 1, 625, "Tegafur", "Mild", 2, 900,
+  "Tegafur", "Mild", 4, 1070, "Tegafur", "Mild", 7, 805, "Tegafur", "Mild", 12, 550, "Tegafur", "Mild", 24, 270,
+  "Tegafur", "Moderate", 0, 0, "Tegafur", "Moderate", 1, 1095, "Tegafur", "Moderate", 2, 1110,
+  "Tegafur", "Moderate", 4, 970, "Tegafur", "Moderate", 7, 845, "Tegafur", "Moderate", 12, 600, "Tegafur", "Moderate", 24, 330,
+  "Tegafur", "Severe", 0, 0, "Tegafur", "Severe", 1, 1305, "Tegafur", "Severe", 2, 1120,
+  "Tegafur", "Severe", 4, 1050, "Tegafur", "Severe", 7, 820, "Tegafur", "Severe", 12, 580, "Tegafur", "Severe", 24, 320
+) |>
+  mutate(
+    analyte = factor(analyte, levels = levels(typ$analyte)),
+    group = factor(group, levels = levels(groups$group))
+  )
+```
+
+```{r figure-2, fig.height = 7}
+ggplot(typ |> filter(time <= 24), aes(time, Cc, colour = group)) +
+  geom_line() +
+  geom_point(data = fig2, shape = 1, size = 2) +
+  facet_wrap(~analyte, scales = "free_y", ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after dose (h)", y = "Plasma concentration (ng/mL)", colour = "Renal function",
+    caption = "Lines: typical patient per group. Circles: Figure 2 group means (digitised)."
+  ) +
+  theme_bw()
+```
+
+Replicates Figure 2 of Booka 2016.
+
+## NCA of the typical profiles against the Figure 2 means
+
+PKNCA computes Cmax, Tmax and AUC0-24 (linear trapezoid, as in the paper) for
+each typical profile at the paper's sampling times, and the same quantities
+from the digitised Figure 2 means.
+
+```{r pknca}
+sample_times <- c(0, 1, 2, 4, 7, 12, 24)
+sim_nca <- typ |>
+  filter(!is.na(Cc), time %in% sample_times) |>
+  select(id, group, analyte, time, Cc)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, group, analyte) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, group, analyte, time, .keep_all = TRUE) |>
+  arrange(analyte, id, time)
+
+nca_intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+
+conc_sim <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | analyte + group + id)
+dose_sim <- PKNCA::PKNCAdose(
+  groups |> select(id, group, amt) |> tidyr::crossing(analyte = levels(typ$analyte)) |> mutate(time = 0),
+  amt ~ time | analyte + group + id
+)
+nca_sim <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_sim, dose_sim,
+  intervals = nca_intervals, options = list(auc.method = "linear")
+))
+
+fig2_nca_in <- fig2 |> left_join(groups |> select(group, id), by = "group")
+conc_obs <- PKNCA::PKNCAconc(fig2_nca_in, Cc ~ time | analyte + group + id)
+nca_obs <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obs, dose_sim,
+  intervals = nca_intervals, options = list(auc.method = "linear")
+))
+reference <- as.data.frame(nca_obs$result) |>
+  select(analyte, group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sim,
+  reference = reference,
+  by = c("analyte", "group"),
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Typical-patient NCA (Simulated) against NCA of the digitised Figure 2 group means (Reference). * differs by > 20%.")
+```
+
+```{r pknca-check}
+auc_cmp <- as.data.frame(nca_sim$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(analyte, group, sim = PPORRES) |>
+  left_join(reference |> select(analyte, group, ref = auclast), by = c("analyte", "group")) |>
+  mutate(ratio = sim / ref)
+# Both sides are deterministic (a typical-value solve against fixed digitised
+# means), so these bounds do not depend on the simulation RNG. The three
+# groups with CLcr >= 30 mL/min hold 14 of the 16 patients: the typical
+# tegafur AUC0-24 sits within 25% of each group mean and the 5-FU and CDHP
+# AUC0-24 within a factor of 1.6. The two-patient severe group is reported,
+# not asserted; see the text below.
+non_severe <- auc_cmp$group != "Severe"
+stopifnot(
+  all(abs(log(auc_cmp$ratio[non_severe & auc_cmp$analyte == "Tegafur"])) < log(1.25)),
+  all(abs(log(auc_cmp$ratio[non_severe & auc_cmp$analyte != "Tegafur"])) < log(1.6))
+)
+knitr::kable(auc_cmp, digits = 2, caption = "Typical / Figure 2 AUC0-24 ratio.")
+```
+
+For tegafur, whose CL/F has no covariates, the typical patient reproduces
+the mean AUC0-24 of the normal, mild and moderate groups within 8%. For 5-FU
+and CDHP it reproduces the CLcr dependence of AUC0-24 across those three
+groups (within 5% for 5-FU and 23% for CDHP). The typical peaks are lower
+than the Figure 2 mean peaks, most visibly for 5-FU (by 21-33%): a mean of
+individual curves is not the curve of the typical patient when V/F varies
+this much between patients, because the mean of `1/V` under a log-normal
+V/F is `exp(omega^2 / 2)` times the typical `1/V` -- 1.47-fold for 5-FU
+(`omega^2 = 0.768`) and 1.37-fold for CDHP (`omega^2 = 0.624`).
+
+The two-patient severe group (CLcr 15.9 and 29.3 mL/min) is not reproduced
+by its typical patient: its mean AUC0-24 is about 1.9-fold the typical value
+for 5-FU and 2.0-fold for CDHP, and its tegafur AUC0-24 is 1.3-fold the
+typical value although its mean dose (44.9 mg) was the lowest. The two
+patients' individual 5-FU AUCs in Figure 4c of the paper (about 2150 and
+1580 ng*h/mL) also lie above the paper's own regression line of AUC0-24 on
+CLcr. Under the packaged model they need individual 5-FU CL/F values well
+below the typical value for their CLcr (between-subject SD 27.5% on the log
+scale); the paper does not give each patient's BSA, so the exact deviations
+cannot be computed. The published linear CLcr relationship, fitted to all 16
+patients, therefore under-predicts exposure in these two patients; with only
+two patients below 30 mL/min, whether this reflects chance or a steeper
+relationship at severe impairment cannot be told from the data.
+
+# Closed-form check: AUC = Dose / (CL/F)
+
+For a linear one-compartment model the area under the whole curve equals the
+dose divided by CL/F. PKNCA's AUC0-inf of each typical profile (sampled
+every 0.1 h for 24 h, then every 0.5 h to 240 h) is compared with that value
+computed directly from the paper's equations.
+
+```{r closed-form}
+intervals_inf <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+dense <- typ |>
+  filter(!is.na(Cc)) |>
+  select(id, group, analyte, time, Cc)
+dense <- bind_rows(dense, dense |> distinct(id, group, analyte) |> mutate(time = 0, Cc = 0)) |>
+  distinct(id, group, analyte, time, .keep_all = TRUE) |>
+  arrange(analyte, id, time)
+nca_inf <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(dense, Cc ~ time | analyte + group + id),
+  dose_sim,
+  intervals = intervals_inf
+))
+closed <- groups |>
+  tidyr::crossing(analyte = levels(typ$analyte)) |>
+  mutate(
+    cl = case_when(
+      analyte == "5-FU" ~ (21.9 + 0.375 * CRCL) * BSA,
+      analyte == "CDHP" ~ (3.77 + 0.403 * CRCL) * BSA,
+      analyte == "Tegafur" ~ 2.89
+    ),
+    auc_closed = amt / cl * 1000
+  ) |>
+  left_join(
+    as.data.frame(nca_inf$result) |>
+      filter(PPTESTCD == "aucinf.obs") |>
+      select(analyte, group, auc_nca = PPORRES),
+    by = c("analyte", "group")
+  ) |>
+  mutate(pct_diff = 100 * (auc_nca / auc_closed - 1))
+knitr::kable(
+  closed |> select(analyte, group, cl, auc_closed, auc_nca, pct_diff),
+  digits = c(0, 0, 2, 1, 1, 2),
+  caption = "AUC0-inf (ng*h/mL): Dose / CL/F from the paper's equations against PKNCA on the packaged models."
+)
+stopifnot(all(abs(closed$pct_diff) < 1))
+```
+
+# The S-1 dosage formula (Equations 1-3, Figure 5)
+
+Equation 1 is the 5-FU CL/F of Table 2, `CL/F = (21.9 + 0.375 x CLcr) x BSA`.
+Rearranged with `AUC = F x Dose / CL`, it gives the recommended dose as
+tegafur (Eq. 3): `Dose = target AUC of 5-FU x (21.9 + 0.375 x CLcr) x BSA`.
+The target single-dose 5-FU AUCs were 723.9 ng*h/mL for Asia (40 mg/m^2 twice
+daily) and 588.6 ng*h/mL for Europe (25 mg/m^2 twice daily). The packaged
+5-FU model's individual `cl` output, solved without random effects over a
+grid of CLcr and BSA, equals Eq. 1:
+
+```{r formula}
+grid <- tidyr::crossing(
+  CRCL = seq(15, 100, by = 1),
+  BSA = seq(1.0, 2.5, by = 0.025)
+) |>
+  mutate(id = seq_len(n()))
+grid_ev <- bind_rows(
+  grid |> mutate(time = 0, evid = 1L, amt = 50, cmt = "depot"),
+  grid |> mutate(time = 1, evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time)
+grid_sol <- rxode2::rxSolve(rxode2::zeroRe(mod_fu), events = grid_ev, keep = c("CRCL", "BSA")) |>
+  as.data.frame() |>
+  select(id, CRCL, BSA, cl)
+stopifnot(isTRUE(all.equal(grid_sol$cl, (21.9 + 0.375 * grid_sol$CRCL) * grid_sol$BSA, tolerance = 1e-8)))
+
+target_auc <- c(Asia = 723.9, Europe = 588.6)
+nomogram <- bind_rows(
+  grid_sol |> filter(BSA <= 2.0) |> mutate(region = "Asia (a)", daily = 2 * target_auc[["Asia"]] * cl / 1000),
+  grid_sol |> mutate(region = "Europe (b)", daily = 2 * target_auc[["Europe"]] * cl / 1000)
+)
+```
+
+```{r figure-5, fig.height = 5}
+dose_levels <- c(40, 50, 60, 70, 80, 90, 100, 110, 120, 140, 160)
+# Place each label on its contour at the first of these CLcr values at which
+# the contour lies inside the plotted BSA range.
+label_one <- function(level, target, bsa_max) {
+  k <- 2 * target / 1000
+  for (crcl in c(60, 30, 85, 97, 20)) {
+    bsa <- level / (k * (21.9 + 0.375 * crcl))
+    if (bsa >= 1.0 && bsa <= bsa_max) {
+      return(data.frame(BSA = bsa, CRCL = crcl))
+    }
+  }
+  data.frame(BSA = NA_real_, CRCL = NA_real_)
+}
+contour_labels <- bind_rows(
+  bind_rows(lapply(dose_levels, label_one, target = target_auc[["Asia"]], bsa_max = 2.0)) |>
+    mutate(region = "Asia (a)", level = dose_levels),
+  bind_rows(lapply(dose_levels, label_one, target = target_auc[["Europe"]], bsa_max = 2.5)) |>
+    mutate(region = "Europe (b)", level = dose_levels)
+) |>
+  filter(!is.na(BSA), BSA >= 1.0)
+ggplot(nomogram, aes(BSA, CRCL)) +
+  geom_contour(aes(z = daily), breaks = dose_levels, colour = "black") +
+  geom_label(data = contour_labels, aes(label = paste0(level, " mg")), size = 2.3, label.padding = grid::unit(0.1, "lines")) +
+  facet_wrap(~region, scales = "free_x") +
+  labs(x = "BSA (m^2)", y = "CLcr (mL/min)",
+       caption = "Contours: total daily dose as tegafur from Eq. 3 (2 x target AUC x CL/F).") +
+  theme_bw()
+```
+
+Replicates Figure 5 of Booka 2016. The published nomogram groups doses into
+the levels available from the 15, 20 and 25 mg tablets, so its curves are a
+rounded version of these exact contours.
+
+The formula returns the approved per-m^2 dose at a CLcr that differs between
+the two regions, because the two target AUCs come from different registration
+studies:
+
+```{r approved}
+knitr::kable(tibble(
+  Region = c("Asia", "Europe"),
+  `Approved single dose (mg/m^2)` = c(40, 25),
+  `Target 5-FU AUC (ng*h/mL)` = c(723.9, 588.6),
+  `CLcr at which Eq. 3 gives the approved dose (mL/min)` =
+    (c(40, 25) / (c(723.9, 588.6) / 1000) - 21.9) / 0.375
+), digits = 1)
+```
+
+# Visual predictive check (Figure S1)
+
+Supplementary Figure S1 shows the 5th, 50th and 95th percentiles of 1000
+simulated profiles per analyte after 40 mg/m^2. Here 200 virtual patients are
+drawn with CLcr uniform over the observed 15.9-108.8 mL/min and BSA normal
+with the Table 1 mean (1.626 m^2) and an assumed SD of 0.22 m^2, redrawn
+until within the observed 1.180-2.020 m^2; each takes the paper's BSA-banded
+dose (40, 50 or 60 mg). The percentiles are of the individual predictions
+(no residual error), as in the paper.
+
+```{r vpc-cohort}
+set.seed(4906077)
+rxode2::rxSetSeed(4906077)
+n_vpc <- 200L
+draw_bsa <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, 1.626, 0.22)
+    out <- c(out, x[x >= 1.18 & x <= 2.02])
+  }
+  out[seq_len(n)]
+}
+vpc_pts <- tibble(
+  id = seq_len(n_vpc),
+  CRCL = runif(n_vpc, 15.9, 108.8),
+  BSA = draw_bsa(n_vpc)
+) |>
+  mutate(amt = case_when(BSA < 1.25 ~ 40, BSA < 1.50 ~ 50, TRUE ~ 60))
+vpc_events <- bind_rows(
+  vpc_pts |> mutate(time = 0, evid = 1L, cmt = "depot"),
+  vpc_pts |>
+    select(-amt) |>
+    tidyr::crossing(time = seq(0.25, 24, by = 0.25)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+vpc <- bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_fu, events = vpc_events)) |> mutate(analyte = "5-FU"),
+  as.data.frame(rxode2::rxSolve(mod_cdhp, events = vpc_events)) |> mutate(analyte = "CDHP"),
+  as.data.frame(rxode2::rxSolve(mod_ft, events = vpc_events)) |> mutate(analyte = "Tegafur")
+) |>
+  group_by(analyte, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.50), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r figure-s1, fig.height = 6}
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y", ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6)) +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL)",
+       caption = "Median and 5th-95th percentile band of 200 virtual patients (individual predictions).") +
+  theme_bw()
+```
+
+Replicates Supplementary Figure S1 of Booka 2016. The peak of each simulated
+percentile line is compared below with the published one, read from
+Figure S1 by the maintainers (the 5-FU and CDHP 5th percentiles lie on the
+time axis in the published panels and are not read). The simulated values
+come from a 200-patient cohort and move by a few percent between machines.
+
+```{r figure-s1-peaks}
+s1_published <- tibble::tribble(
+  ~analyte, ~percentile, ~published,
+  "5-FU", "50th", 38, "5-FU", "95th", 195,
+  "CDHP", "50th", 85, "CDHP", "95th", 325,
+  "Tegafur", "5th", 480, "Tegafur", "50th", 930, "Tegafur", "95th", 1600
+)
+vpc_peaks <- vpc |>
+  group_by(analyte) |>
+  summarise(`5th` = max(Q05), `50th` = max(Q50), `95th` = max(Q95)) |>
+  tidyr::pivot_longer(-analyte, names_to = "percentile", values_to = "simulated")
+s1_published |>
+  left_join(vpc_peaks, by = c("analyte", "percentile")) |>
+  dplyr::rename(
+    Analyte = analyte, Percentile = percentile,
+    `Figure S1 peak (ng/mL)` = published, `Simulated peak (ng/mL)` = simulated
+  ) |>
+  knitr::kable(digits = 0)
+```
+
+# Assumptions and deviations
+
+- **Dose input.** All three models are dosed with the S-1 dose expressed as
+  tegafur (mg). For 5-FU this is stated by Eq. 3 of the paper; for CDHP it is
+  inferred from the magnitude of the published concentrations (section 'Dose
+  input' above), since the paper does not say which amount was entered.
+  CL/F and V/F of 5-FU and CDHP are therefore apparent values per mg of
+  tegafur, and the `central` amounts of those two models are in the same
+  tegafur-dose units.
+- **Tegafur units.** Table 2 heads the CL/F and V/F columns 'L/h/m2' and
+  'L/m2' for all three compounds, but tegafur has no BSA term and
+  Supplementary Table S1 gives its CL/F and V/F in L/h and L. The Table S1
+  units are used; with them the typical tegafur peak after 60 mg (about
+  1150 ng/mL) matches Figure 2c, whereas a per-m^2 reading would under-predict
+  it by about 40%.
+- **Residual error.** The paper specifies an exponential error,
+  `C = Cpred x exp(eps)`, and reports its magnitude as a percentage. The
+  percentage is read as the SD of `eps` (the same `sqrt(variance) x 100`
+  convention as Table 2's between-subject variability, which reproduces the
+  Table S1 variances exactly) and encoded as `Cc ~ lnorm(expSd)`.
+- **Covariates.** CLcr is the Cockcroft-Gault estimate in raw mL/min, not
+  normalised to 1.73 m^2; the paper does not state which body weight entered
+  the Cockcroft-Gault equation or which BSA formula was used. The models were
+  fitted over CLcr 15.9-108.8 mL/min and BSA 1.180-2.020 m^2.
+- **Virtual patients.** The Figure 2 comparison uses one typical patient per
+  renal-function group built from the Table 1 group means; the VPC cohort's
+  CLcr (uniform) and BSA distribution (SD 0.22 m^2) were chosen by the
+  maintainers because the paper does not give individual covariates.
+- **Digitised values.** The Figure 2 group means were digitised by the
+  maintainers and are used only as a visual and NCA reference; no model
+  parameter comes from a figure.
+- **Errata.** No correction notice for this article was found on the
+  publisher's page or in PubMed Central as of 2026-12-24.

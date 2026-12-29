@@ -1,0 +1,43 @@
+names:
+- SNP_CYP1A2_RS762551_C_CARRIER
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for carriage of the CYP1A2 rs762551 promoter-region
+  single-nucleotide polymorphism (also known as CYP1A2 c.-163C>A; the paper's "C163A"
+  shorthand). 1 = subject carries at least one C allele (heterozygous AC or homozygous
+  CC); 0 = homozygous AA (the CYP1A2*1F reference / ultra-inducible form, associated
+  with enhanced CYP1A2 substrate metabolism in smokers). Time-fixed per subject (germline
+  genotype). AC heterozygous and CC homozygous carriers are pooled in Hopkins 2015
+  because the CC homozygous frequency (9/105 = 8.6%) was too low for a separate phenotype
+  layer; future extractions distinguishing heterozygous vs homozygous C-allele effects
+  should register paired `SNP_CYP1A2_RS762551_C_HET` / `SNP_CYP1A2_RS762551_C_HOM`
+  indicators following the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` precedent.
+reference_category: 0 (homozygous AA, i.e., CYP1A2*1F/*1F).
+source_aliases:
+- alias: CYP1A2
+  note: '`CYP1A2` (values inverted: `cyp1a2_aa = 1 - SNP_CYP1A2_RS762551_C_CARRIER`)
+    -- Djordjevic 2025 Abstract and Results final-model equation ("CYP1A2 has a value
+    of 1 if -163A/A and 0 if -163C/C or C/A"); exact complement of this canonical,
+    so `1 - SNP_CYP1A2_RS762551_C_CARRIER` preserves the paper''s verbatim `+0.0176`
+    L/h additive shift and 0.175 L/h reference intercept.'
+  from: bullet
+example_models:
+- Hopkins_2015_leflunomide.R
+- Djordjevic_2025_carbamazepine.R
+notes: rs762551 lies in the CYP1A2 promoter region. The A allele defines the CYP1A2*1F
+  ultra-inducible haplotype associated with enhanced CYP1A2 substrate metabolism in
+  cigarette smokers (Sachse et al. 1999, cited in Hopkins 2015 Discussion). Downstream
+  mechanistic hypotheses for the observed leflunomide-toxicity association include
+  (a) altered relative contributions of CYP1A2 vs CYP2C19 / CYP3A4 in converting leflunomide
+  to its active metabolite teriflunomide, potentially producing higher concentrations
+  of alternate toxic metabolites in C-allele carriers, and (b) direct leflunomide
+  toxicity that is unmasked when the CYP1A2 clearance arm is slower (Hopkins 2015
+  Discussion). No association between smoking status and leflunomide cessation was
+  detected in the Hopkins 2015 cohort, but the smoking rate (37.1%) was modest. Distinct
+  from `S1A2` (a specific-scope categorical CYP1A2-modifying co-medication indicator
+  carried per subject in the DDMORE lidocaine bundle; not the same concept). The naming
+  pattern `SNP_<GENE>_<RSID>_<ALLELE>_CARRIER` follows the existing `SNP_ABCB1_RS1045642`
+  / `SNP_ABCB1_RS3842` precedent while making the binarised allele explicit.
+gloss: canonical for CYP1A2 rs762551 (C163A) C-allele carrier indicator
+section: Pharmacogenomic SNPs

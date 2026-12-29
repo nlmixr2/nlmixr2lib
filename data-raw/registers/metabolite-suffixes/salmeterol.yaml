@@ -1,0 +1,39 @@
+names:
+- salmeterol
+role: Salmeterol drug-name suffix for multi-drug regional-lung distribution models,
+  covering the systemic PK states (`central_salmeterol`, `peripheral1_salmeterol`),
+  the lung tissue states (`trachea_salmeterol`, `bronchi_salmeterol`, `alveolar_salmeterol`),
+  the drug-specific parameters (`lcl_salmeterol`, `lvc_salmeterol`, `lq_salmeterol`,
+  `lvp_salmeterol`, `fu_salmeterol`, `lkp_<tissue>_salmeterol`) and the tissue outputs
+  (`Cc_salmeterol`, `Ctrachea_salmeterol`, `Cbronchi_salmeterol`, `Calveolar_salmeterol`)
+  with their residual SDs. Also carries the salmeterol Emax layer (`lemax_salmeterol`,
+  `lec50_salmeterol`, output `bronchoprotection_salmeterol`).
+source_aliases:
+- alias: sal
+  note: '`sal`, `SAL`, `SM` -- Himstedt 2020 Supplementary Material 2 (`tvClsal`,
+    `Ff_sal`) and generic spellings.'
+  from: header
+- alias: SAL
+  note: '`sal`, `SAL`, `SM` -- Himstedt 2020 Supplementary Material 2 (`tvClsal`,
+    `Ff_sal`) and generic spellings.'
+  from: header
+- alias: SM
+  note: '`sal`, `SAL`, `SM` -- Himstedt 2020 Supplementary Material 2 (`tvClsal`,
+    `Ff_sal`) and generic spellings.'
+  from: header
+- alias: tvClsal
+  note: '`sal`, `SAL`, `SM` -- Himstedt 2020 Supplementary Material 2 (`tvClsal`,
+    `Ff_sal`) and generic spellings.'
+  from: header
+- alias: Ff_sal
+  note: '`sal`, `SAL`, `SM` -- Himstedt 2020 Supplementary Material 2 (`tvClsal`,
+    `Ff_sal`) and generic spellings.'
+  from: header
+example_models: Himstedt_2020_lung_retention_rat.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7284631). Full INN name (lowercase),
+  per the `rosuvastatin` / `mefloquine` precedent for a model in which several drugs
+  are carried symmetrically and none can claim the bare canonical names. Distinct
+  from `ohsal` (alpha-hydroxysalmeterol, a metabolite). Standalone models of this
+  drug use bare canonical names and must not be retrofitted.
+gloss: canonical salmeterol sibling-drug suffix
+section: K-PD virtual drug compartments

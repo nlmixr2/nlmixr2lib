@@ -1,0 +1,438 @@
+---
+title: "Tafenoquine concentration-QTcF (Green 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tafenoquine concentration-QTcF (Green 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20140490)
+set.seed(20140490)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Green_2014_tafenoquine_QTcF")()$reference`
+* Article: <https://doi.org/10.1002/jcph.302>
+
+Tafenoquine is a long-half-life 8-aminoquinoline antimalarial. Green et al.
+(2014) ran a thorough QT study (ICH E14) in healthy volunteers to show that
+tafenoquine at therapeutic exposures does not prolong the Fridericia-corrected
+QT interval (QTcF). Alongside the primary ANCOVA, they built a population
+pharmacokinetic/pharmacodynamic model in NONMEM relating the time-matched
+plasma concentrations of tafenoquine and of the positive control moxifloxacin
+to QTcF. The basic effect model (Supplementary Appendix S1) is
+
+$$
+\mathrm{QTcF} = \mathrm{baseline} + \mathrm{placebo} + \mathrm{drug\ effect} + \varepsilon ,
+$$
+
+where the baseline is the drug-free average QTcF (with sex and race effects),
+the placebo term captures circadian rhythmicity as a truncated Fourier series of
+two cosine functions (an 8-hour and a 24-hour cycle),
+
+$$
+\mathrm{placebo}(t) = \sum_{n \in \{8, 24\}} \mathrm{Amp}_n
+  \cos\!\left(\frac{2\pi}{n}\,(t - \mathrm{Tmax}_n)\right),
+$$
+
+and the drug effect is a direct (no-hysteresis) linear function of each drug's
+concentration with a drug-specific slope,
+
+$$
+\mathrm{drug\ effect} = S_{\mathrm{TQ}}\,C_{\mathrm{TQ}}
+  + S_{\mathrm{MOX}}\,C_{\mathrm{MOX}} .
+$$
+
+The slopes are reported in ms per ug/mL (Table 3). The central finding is that
+the tafenoquine slope is shallow (0.5 ms per ug/mL, bootstrap 95% CI crossing
+zero) while the moxifloxacin slope (3.1 ms per ug/mL) confirms assay
+sensitivity.
+
+This is a PD-only model: the paper reports only non-compartmental PK (Table 2),
+so no structural PK model is fitted. Tafenoquine and moxifloxacin plasma
+concentrations enter as time-varying covariate columns
+(`CP_TAFENOQUINE_NGML`, `CP_MOXIFLOXACIN_NGML`, both ng/mL; the model divides by
+1000 to match the published ms-per-ug/mL slopes). The model carries no ODE
+state. Later in this vignette it is driven by the registry's pooled tafenoquine
+population PK model, `Thakkar_2018_tafenoquine`.
+
+# Population
+
+The study enrolled healthy male and female volunteers aged 18-65 years (body
+weight >=50 kg for men and >=45 kg for women, BMI 18.5-31.0 kg/m^2). Subjects
+were randomized to parallel groups receiving placebo, tafenoquine 300, 600 or
+1200 mg, or moxifloxacin 400 mg (positive control). Tafenoquine 1200 mg was
+given 400 mg/day on Days 1-3; the 300 and 600 mg doses and moxifloxacin were
+given on Day 3; all doses were taken with food. QTcF was derived from 12-lead
+continuous Holter monitoring, with triplicate ECGs at 14 post-final-dose time
+points over 72 h. The PK/PD model was fitted to subjects with evaluable
+concentrations and time-matched ECGs; evaluable NCA N were 51/52/51 for
+tafenoquine 300/600/1200 mg and 52 for moxifloxacin (Table 2).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure | baseline + circadian (two cosines) + linear drug effect | Supplementary Appendix S1; Results 'PK/PD Model' |
+| `rbase` (baseline, male non-black) | 399 ms | Table 3 'Baseline male white+' |
+| `e_sexf_rbase` (additive female shift) | +11 ms (410 - 399) | Table 3 'Baseline female white+' 410 ms |
+| `e_race_black_rbase` (additive black-race shift) | -8 ms (391 - 399) | Table 3 'Baseline male black race' 391 ms |
+| `amp_8h` / `acrophase_8h` | 4.2 ms / -10.1 h | Table 3 'Amplitude 8 h' / 'tmax 8 h' |
+| `amp_24h` / `acrophase_24h` | 4.0 ms / -4.5 h | Table 3 'Amplitude 24 h' / 'tmax 24 h' |
+| `slope_tafenoquine` | 0.5 ms per ug/mL | Table 3 'Tafenoquine slope' (RSE 175%; 95% CI -1.0, 2.3) |
+| `slope_moxifloxacin` | 3.1 ms per ug/mL | Table 3 'Moxifloxacin slope' (RSE 17%; 95% CI 2.3, 4.0) |
+| IIV baseline (additive SD) | 13.9 ms | Table 3 '%CV (baseline)' (read as an omega scaling factor in ms; see Assumptions) |
+| IIV amplitude 8 h / 24 h | 0.9 / 1.6 ms | Table 3 '%CV (amplitude 8 h / 24 h)' |
+| IIV tmax 8 h / 24 h | 0.4 / 1.2 h | Table 3 '%CV (tmax 8 h / 24 h)' |
+| IIV moxifloxacin slope | 3.0 ms per ug/mL | Table 3 '%CV (moxifloxacin slope)' |
+| Residual error (additive) | 5.7 ms | Table 3 'Random residual variability (ms)' |
+| Observed tafenoquine Cmax | 186 / 422 / 724 ng/mL (300 / 600 / 1200 mg) | Table 2 |
+| Observed moxifloxacin Cmax | 1554 ng/mL (400 mg, fed) | Table 2 |
+| Assay-sensitivity doubling | lower 90% CI >=5 ms at 2730 ng/mL (3 h) and 2530 ng/mL (4 h) | Results; Table 4 |
+
+# Model
+
+```{r model}
+mod <- readModelDb("Green_2014_tafenoquine_QTcF")
+
+# Typical-value model: zero the random effects and pass omega = NA so rxSolve()
+# does not look for an omega matrix.
+mod_typ <- rxode2::zeroRe(mod)
+
+# Event table for the PD-only algebraic model: no dosing records, no ODE states,
+# every covariate a column. Rows share one id with increasing times.
+pd_events <- function(time, sexf = 0, race_black = 0, c_tq = 0, c_mox = 0) {
+  n <- length(time)
+  data.frame(
+    id = 1L, time = time, evid = 0L, amt = 0,
+    SEXF = rep_len(sexf, n),
+    RACE_BLACK = rep_len(race_black, n),
+    CP_TAFENOQUINE_NGML = rep_len(c_tq, n),
+    CP_MOXIFLOXACIN_NGML = rep_len(c_mox, n)
+  )
+}
+
+solve_typ <- function(model, ev) {
+  as.data.frame(rxode2::rxSolve(model, events = ev, omega = NA))
+}
+
+# Closed form of the typical QTcF, used as the known-answer reference.
+qtcf_closed <- function(time, sexf = 0, race_black = 0, c_tq = 0, c_mox = 0) {
+  399 + 11 * sexf - 8 * race_black +
+    4.2 * cos(2 * pi * (time - (-10.1)) / 8) +
+    4.0 * cos(2 * pi * (time - (-4.5)) / 24) +
+    0.5 * (c_tq / 1000) + 3.1 * (c_mox / 1000)
+}
+```
+
+# Structural checks (known-answer)
+
+The typical-value model is algebraic, so every prediction must equal the closed
+form above to machine precision. This exercises the baseline, both cosines and
+both drug limbs together.
+
+```{r structural}
+grid <- expand.grid(
+  time = seq(0, 72, by = 1),
+  sexf = c(0, 1), race_black = c(0, 1),
+  c_tq = c(0, 724), c_mox = c(0, 1554)
+)
+got <- vapply(seq_len(nrow(grid)), function(i) {
+  solve_typ(mod_typ, pd_events(
+    grid$time[i], grid$sexf[i], grid$race_black[i],
+    grid$c_tq[i], grid$c_mox[i]
+  ))$QTcF
+}, numeric(1))
+want <- qtcf_closed(grid$time, grid$sexf, grid$race_black, grid$c_tq, grid$c_mox)
+stopifnot(isTRUE(all.equal(got, want, tolerance = 1e-10)))
+```
+
+## Baseline covariate cells (Table 3)
+
+The four baseline cells of Table 3 are the pairwise differences of the typical
+prediction at a common time (the circadian and drug terms cancel). Three cells
+match exactly; the female-black cell is 402 ms from the additive structure
+versus the 401 ms printed, a 1 ms rounding difference in the paper's integer
+reporting.
+
+```{r baseline-cells}
+tref <- 6
+cells <- data.frame(
+  cell = c("male white+", "female white+", "male black", "female black"),
+  sexf = c(0, 1, 0, 1), race_black = c(0, 0, 1, 1),
+  published = c(399, 410, 391, 401)
+)
+cells$model_baseline <- vapply(seq_len(nrow(cells)), function(i) {
+  # Subtract the (identical) circadian term to recover the baseline.
+  solve_typ(mod_typ, pd_events(tref, cells$sexf[i], cells$race_black[i]))$QTcF -
+    (solve_typ(mod_typ, pd_events(tref))$QTcF - 399)
+}, numeric(1))
+
+stopifnot(
+  # The three single-covariate cells match the printed values exactly.
+  isTRUE(all.equal(cells$model_baseline[1:3], c(399, 410, 391), tolerance = 1e-9)),
+  # The additive female-black cell is 402; the paper prints 401 (rounding).
+  isTRUE(all.equal(cells$model_baseline[4], 402, tolerance = 1e-9)),
+  abs(cells$model_baseline[4] - cells$published[4]) <= 1
+)
+
+cells |>
+  dplyr::select(cell, published, model_baseline) |>
+  dplyr::rename(
+    "Baseline cell" = cell,
+    "Published (ms)" = published,
+    "Model baseline (ms)" = model_baseline
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates the four baseline cells of Green 2014 Table 3 (male non-black is the reference).")
+```
+
+# The paper's central finding: a shallow tafenoquine slope
+
+At the observed geometric-mean Cmax of each tafenoquine arm (Table 2), the
+typical placebo-corrected effect (DeltaDeltaQTcF = tafenoquine prediction minus
+the time-matched placebo prediction) is well below the 10 ms ICH E14 threshold,
+reproducing the study conclusion. The contrast is an exact linear identity,
+`slope_tafenoquine * C / 1000`.
+
+```{r tafenoquine-effect}
+ddqtcf_tq <- function(conc_ngml, time = 12) {
+  solve_typ(mod_typ, pd_events(time, c_tq = conc_ngml))$QTcF -
+    solve_typ(mod_typ, pd_events(time))$QTcF
+}
+tq <- data.frame(
+  arm = c("300 mg", "600 mg", "1200 mg"),
+  cmax_ngml = c(186, 422, 724)
+)
+tq$ddqtcf_ms <- vapply(tq$cmax_ngml, ddqtcf_tq, numeric(1))
+stopifnot(
+  # Exact linear identity: 0.5 ms per ug/mL.
+  isTRUE(all.equal(tq$ddqtcf_ms, 0.5 * tq$cmax_ngml / 1000, tolerance = 1e-10)),
+  # The paper's conclusion: no clinically relevant effect at any dose.
+  all(tq$ddqtcf_ms < 1)
+)
+tq |>
+  dplyr::rename(
+    "Tafenoquine arm" = arm,
+    "Observed Cmax (ng/mL)" = cmax_ngml,
+    "Typical DeltaDeltaQTcF (ms)" = ddqtcf_ms
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical placebo-corrected QTcF effect at the observed tafenoquine Cmax of each arm (Green 2014 Table 2). All < 1 ms.")
+```
+
+# Moxifloxacin assay sensitivity
+
+The moxifloxacin slope (3.1 ms per ug/mL) gives a DeltaDeltaQTcF of about 4.8 ms
+at the observed Cmax (1554 ng/mL). Because exposure was ~50% lower than fasted
+literature values, Green 2014 simulated doubled concentrations to confirm assay
+sensitivity: a lower 90% CI bound >=5 ms was reached at 2730 ng/mL (3 h) and
+2530 ng/mL (4 h). The typical effect at those concentrations is consistent with
+the >=5 ms threshold.
+
+```{r moxi-effect}
+ddqtcf_mox <- function(conc_ngml, time = 3) {
+  solve_typ(mod_typ, pd_events(time, c_mox = conc_ngml))$QTcF -
+    solve_typ(mod_typ, pd_events(time))$QTcF
+}
+mox <- data.frame(
+  scenario = c("Observed Cmax", "Doubling (3 h)", "Doubling (4 h)"),
+  conc_ngml = c(1554, 2730, 2530)
+)
+mox$ddqtcf_ms <- vapply(mox$conc_ngml, ddqtcf_mox, numeric(1))
+stopifnot(
+  isTRUE(all.equal(mox$ddqtcf_ms, 3.1 * mox$conc_ngml / 1000, tolerance = 1e-10)),
+  # Assay sensitivity: the doubled concentrations clear the 5 ms benchmark.
+  all(mox$ddqtcf_ms[2:3] > 5),
+  # The observed exposure sits below it (the study's reduced-exposure caveat).
+  mox$ddqtcf_ms[1] < 5
+)
+mox |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Concentration (ng/mL)" = conc_ngml,
+    "Typical DeltaDeltaQTcF (ms)" = ddqtcf_ms
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical moxifloxacin DeltaDeltaQTcF at the observed and doubled concentrations (Green 2014 Results and Table 4).")
+```
+
+# Circadian placebo profile
+
+With no drug, QTcF oscillates around the baseline through the two cosine cycles.
+This reproduces the drug-free trend line of the placebo panel of Figure 2.
+
+```{r fig-circadian, fig.cap = "Typical drug-free (placebo) QTcF over 72 h for a male non-black subject: the sum of the baseline and the 8-hour and 24-hour cosines. Compare the placebo panel trend of Figure 2 of Green 2014."}
+circ_df <- data.frame(time = seq(0, 72, by = 0.5))
+circ_df$QTcF <- solve_typ(mod_typ, pd_events(circ_df$time))$QTcF
+ggplot(circ_df, aes(time, QTcF)) +
+  geom_hline(yintercept = 399, colour = "grey60") +
+  geom_line() +
+  labs(x = "Time after final dose (h)", y = "Typical placebo QTcF (ms)") +
+  theme_bw()
+```
+
+# Between-subject variability and the VPC band width
+
+The Table 3 IIV column is headed "%CV", but the magnitudes are read here as
+omega scaling factors in each parameter's own units (additive variability), as
+in `Minocha_2019_placebo_QTcF`. A literal 13.9% CV on a ~399 ms baseline would
+be a ~55 ms between-subject SD and a ~180 ms-wide 90% prediction interval, which
+the Figure 2 VPC (band roughly 55 ms wide) rules out; a 13.9 ms additive SD
+reproduces it. The stochastic simulation below checks that the band width is in
+the right range (a robust check on the central spread, not an extreme).
+
+```{r vpc-band, fig.cap = "Simulated placebo QTcF over 72 h (n = 100): median and 90% prediction interval. The band width (~50 ms) matches the placebo panel of Figure 2 of Green 2014."}
+n_sub <- 100L
+obs_times <- c(1, 2, 3, 4, 5, 6, 9, 12, 15, 20, 24, 36, 48, 72)
+vpc_events <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+  d <- pd_events(obs_times)
+  d$id <- i
+  d
+}))
+vpc_sim <- as.data.frame(rxode2::rxSolve(mod, events = vpc_events))
+
+vpc_summary <- vpc_sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    med = stats::median(QTcF),
+    lo = stats::quantile(QTcF, 0.05),
+    hi = stats::quantile(QTcF, 0.95),
+    .groups = "drop"
+  )
+band_width <- stats::median(vpc_summary$hi - vpc_summary$lo)
+stopifnot(
+  # Additive-SD reading: ~50 ms band. A literal-%CV reading would give ~180 ms.
+  band_width > 35, band_width < 75,
+  # The median tracks the ~399 ms baseline envelope.
+  abs(stats::median(vpc_summary$med) - 399) < 10
+)
+
+ggplot(vpc_summary, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3) +
+  geom_line() +
+  labs(x = "Time after final dose (h)", y = "QTcF (ms)") +
+  theme_bw()
+```
+
+# Driving the model from a registry tafenoquine PK model
+
+The QTc model needs a tafenoquine concentration at each ECG time. Here the
+concentrations come from the registry's pooled tafenoquine population PK model
+`Thakkar_2018_tafenoquine`, simulated for a single 600 mg capsule dose in a
+healthy cohort at 70 kg (the Green 2014 formulation and population). Thakkar
+2018 is a different (pooled, multi-study) analysis, so this is a plausibility
+check of the driver against Green 2014 Table 2, not a refit.
+
+```{r pk-sim}
+pk_mod <- readModelDb("Thakkar_2018_tafenoquine")
+n_pk <- 100L
+
+pk_subj <- data.frame(
+  id = seq_len(n_pk),
+  WT = pmin(pmax(rnorm(n_pk, 70, 10), 45), 110),
+  FORM_CAPSULE = 1, # Green 2014 used 100 mg capsules
+  DIS_HEALTHY = 1 # healthy volunteers
+)
+pk_dose <- pk_subj |>
+  dplyr::mutate(time = 0, evid = 1L, amt = 600, cmt = "depot")
+pk_obs <- merge(pk_subj, data.frame(time = seq(0, 72, by = 1)), by = NULL) |>
+  dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+pk_events <- dplyr::bind_rows(pk_dose, pk_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+pk_sim <- as.data.frame(rxode2::rxSolve(pk_mod, events = pk_events)) |>
+  dplyr::filter(!is.na(Cc))
+```
+
+## PKNCA plausibility check of the driving concentrations
+
+```{r pknca}
+conc_obj <- PKNCA::PKNCAconc(
+  pk_sim |> dplyr::filter(!is.na(Cc)),
+  Cc ~ time | id
+)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = seq_len(n_pk), time = 0, amt = 600),
+  amt ~ time | id
+)
+intervals <- data.frame(start = 0, end = 72, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = data.frame(cmax = 422, auclast = 22986),
+  units = c(cmax = "ng/mL", auclast = "ng/mL*h"),
+  tolerance_pct = 30
+)
+knitr::kable(cmp, caption = "Simulated single 600 mg tafenoquine exposure (median) against the Green 2014 Table 2 600 mg geometric means. Thakkar 2018 is a different pooled analysis, so a 30% plausibility tolerance is used.")
+```
+
+## Placebo-corrected QTcF along the driven profile
+
+Feeding the simulated tafenoquine concentrations into the QTc model gives a
+placebo-corrected QTcF that stays a fraction of a millisecond above zero across
+the whole 72 h, because the tafenoquine slope is shallow.
+
+```{r driven-ddqtcf, fig.cap = "Typical placebo-corrected QTcF driven by a simulated 600 mg tafenoquine profile (median concentration at each time). The effect peaks well below 1 ms."}
+conc_by_time <- pk_sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(conc = stats::median(Cc), .groups = "drop")
+
+driven <- conc_by_time |>
+  dplyr::mutate(
+    ddqtcf = vapply(seq_along(time), function(i) {
+      solve_typ(mod_typ, pd_events(time[i], c_tq = conc[i]))$QTcF -
+        solve_typ(mod_typ, pd_events(time[i]))$QTcF
+    }, numeric(1))
+  )
+stopifnot(
+  isTRUE(all.equal(driven$ddqtcf, 0.5 * driven$conc / 1000, tolerance = 1e-10)),
+  max(driven$ddqtcf) < 1
+)
+ggplot(driven, aes(time, ddqtcf)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Typical DeltaDeltaQTcF (ms)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **IIV column read as additive SDs, not percentages.** Green 2014 Table 3
+  heads its interindividual-variability block "%CV", but the magnitudes are the
+  omega scaling factors in each parameter's own units (baseline 13.9 ms,
+  amplitudes 0.9 / 1.6 ms, acrophases 0.4 / 1.2 h, moxifloxacin slope 3.0 ms
+  per ug/mL), as in `Minocha_2019_placebo_QTcF`, which reports an identically
+  structured model. A literal 13.9% CV on the baseline would be a ~55 ms SD and
+  a ~180 ms-wide prediction interval, which the Figure 2 VPC (band ~55 ms)
+  refutes; the additive-SD reading reproduces it, and the VPC-band check above
+  confirms this. The residual error is additive (5.7 ms), matching the
+  "Random residual variability (ms)" label.
+* **Baseline covariate structure.** Table 3 reports the four sex x race baseline
+  cells directly. They are encoded as a male non-black reference (399 ms) plus
+  additive shifts for female (+11 ms) and black race (-8 ms). The female-black
+  cell is then 402 ms versus the 401 ms printed, a 1 ms rounding difference.
+  The paper describes only sex and race effects (no interaction), so no
+  interaction term is added.
+* **Circadian acrophases are negative.** The 8-hour and 24-hour cosine phase
+  shifts (-10.1 h and -4.5 h) are kept exactly as printed; because the cosines
+  are periodic these are equivalent to positive wrapped phases, and additive
+  IIV on them needs no sign constraint.
+* **Concentration units.** The published slopes are in ms per ug/mL while the
+  covariate concentrations are supplied in ng/mL, so the model divides each
+  concentration by 1000. Observed concentrations enter the fit directly (Table
+  2); no PK model was part of Green 2014.
+* **PK driver is from a different analysis.** The concentration-driving section
+  uses `Thakkar_2018_tafenoquine`, a pooled multi-study popPK model, simulated
+  at the Green 2014 formulation (capsule) and population (healthy, ~70 kg). It
+  is a plausibility check of the driver (30% tolerance against Table 2), not a
+  component of the Green 2014 model, which was fitted to observed
+  concentrations. No moxifloxacin popPK model exists in the registry, so the
+  moxifloxacin limb is exercised only from the reported concentrations.

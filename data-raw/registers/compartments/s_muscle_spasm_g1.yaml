@@ -1,0 +1,11 @@
+names:
+- s_muscle_spasm_g1
+role: Probability of muscle-spasm grade 1 in the three-state continuous-time Markov
+  model; dimensionless.
+source_aliases:
+- alias: PR1
+  note: '`PR1` / `A(6)` -- Lu 2020 Model S1; `P(AE=1)` in Eq. 9.'
+  from: header
+example_models: Lu_2020_vismodegib_spasm_ctmm.R
+gloss: 'canonical CTMM state: probability of grade 1 muscle spasm'
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

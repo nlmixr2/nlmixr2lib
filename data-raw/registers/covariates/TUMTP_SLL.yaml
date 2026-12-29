@@ -1,0 +1,17 @@
+names:
+- TUMTP_SLL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = small lymphocytic lymphoma (SLL), the nodal presentation of the CLL
+  disease entity, 0 = other histology. Time-fixed per subject.
+reference_category: 0 = all other histologies (paper-defined; in Jamois 2019 the CL_inf
+  reference is follicular lymphoma, pooled with MZL and DLBCL).
+example_models:
+- Jamois_2019_obinutuzumab.R
+- Gibiansky_2019_obinutuzumab.R
+notes: Follows the `TUMTP_<type>` decomposition pattern. Mutually exclusive with `TUMTP_CLL`
+  when a paper keeps the two as separate levels; see the `TUMTP_CLL` notes for the
+  pooled case.
+gloss: canonical for small lymphocytic lymphoma indicator
+section: Oncology

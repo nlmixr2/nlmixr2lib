@@ -1,0 +1,17 @@
+names:
+- d_ibdq
+role: Change from baseline in the Inflammatory Bowel Disease Questionnaire total score
+  (`d_ibdq = IBDQ(t) - IBDQ_baseline`), a signed quantity in points; POSITIVE values
+  are improvement (the opposite sign convention to `d_cdai`). In the founding model
+  it is the STUDY-ARM mean change from a model-based meta-analysis.
+source_aliases:
+- alias: ibdq
+  note: '`Delta IBDQ`, `change from baseline in IBDQ`, `ibdq` (Yu 2022 dataset column
+    of the ''IBDQ'' sheet).'
+  from: header
+example_models: Yu_2022_crohns_dibdq_mbma.R
+notes: Registered under the `d_<name>` family. The questionnaire's 32 items give a
+  total of 32-224, so a change is bounded by the baseline; the founding MBMA does
+  not enforce that bound.
+gloss: canonical change-from-baseline Inflammatory Bowel Disease Questionnaire output
+section: Paper-specific PD-endpoint output states

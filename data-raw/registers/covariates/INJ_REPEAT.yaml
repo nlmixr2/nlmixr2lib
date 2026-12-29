@@ -1,0 +1,18 @@
+names:
+- INJ_REPEAT
+type: binary
+scope: specific
+units: (binary)
+description: Repeat-handling indicator; 1 = the animal received a second handling/injection
+  event after the index dose, 0 = a single injection
+reference_category: 0 (single i.p. injection)
+example_models: Jiang_2016_harmaline_meodmt_mouse.R
+notes: 'Selects the harmaline heat-loss sensitivity constant: ks_harmaline_single
+  when 0, ks_harmaline_ddi when 1. Results p.497 and Discussion p.500: the second
+  handling/injection in the DDI studies reduced kS-H by more than 50% (0.0347 -> 0.0136
+  L/umol). The trigger is the handling event itself, not the identity of what was
+  injected - the paper reports the same reduction whether saline or 5-MeO-DMT was
+  given 15 min after harmaline. Distinct from CONMED_HARMALINE, which keys on whether
+  harmaline was present at all.'
+gloss: canonical for repeat-handling indicator
+section: Formulation / assay / study

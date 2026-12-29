@@ -1,0 +1,392 @@
+---
+title: "Sodium selenite (Jayachandran 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sodium selenite (Jayachandran 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Jayachandran_2021_selenite")()$reference`
+* Article (open access): <https://doi.org/10.1007/s40268-021-00340-9>
+  (EuropePMC `PMC8206290`)
+
+Sodium selenite is an inorganic selenium compound studied as a
+radiosensitiser and inhibitor of androgen-receptor signalling. In the phase I
+trial NCT02184533, patients with metastatic cancer took oral sodium selenite
+about 2 h before each palliative radiotherapy session. Jayachandran 2021
+described the plasma selenium concentrations after the first dose with a
+one-compartment model with first-order absorption (Fig. 2 of the paper). Two
+features set it apart from a plain oral one-compartment model:
+
+* **Endogenous baseline.** Every patient has dietary selenium in plasma
+  before the first dose (93-196 ng/mL). The model estimates this as a baseline
+  *amount* `BASE` (5270 ug) that is the initial condition of the central
+  compartment, so the predicted pre-dose concentration is `BASE / (V/F)`
+  (about 124 ng/mL). The baseline is eliminated with the same rate constant as
+  the absorbed selenite and is not replenished; the paper states this set-up
+  explicitly for its PopED model ("Initial conditions were set to zero for the
+  absorption compartment and the BASE parameter for the central compartment")
+  and its week-long simulations (Fig. 4) start from the baseline and carry it
+  away within a few days.
+* **Dose-dependent bioavailability.** Relative bioavailability falls with dose
+  according to the empirical line `F = -0.229 x ln(DOSE) + 3.02`, with DOSE in
+  ug (Table 1 footnote), which is close to 1 at the 5.5 mg reference dose.
+
+```{r model}
+mod <- readModelDb("Jayachandran_2021_selenite")
+mod_ui <- rxode2::rxode2(mod)
+mod_ui
+```
+
+# Population
+
+Fifteen adults (13 men, 2 women) aged 37-92 years with metastatic cancer,
+including castrate-resistant prostate cancer, were enrolled in five dose
+cohorts: 5.5 mg (n = 3), 11 mg (n = 3), 16.5 mg (n = 3), 33 mg (n = 5) and
+49.5 mg (n = 1) sodium selenite once daily (Methods 2.1; ESM Table 1). Cohort
+median body weights ranged from 68 to 93 kg and median ages from 56 to 79
+years. Doses were taken fasted, and patients received up to ten doses
+depending on their radiotherapy schedule. Only the intensive day-1 samples
+(pre-dose and 0.25, 1, 2, 4 and 24 h post-dose) were used for the model.
+Baseline plasma selenium was 93-196 ng/mL (Results 3.1).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption | -- | Methods 2.2; Results 3.2; Fig. 2 |
+| `central(0) <- rbase` (baseline amount as initial condition) | -- | Methods 2.2 ('BASE ... prior to dosing'); Methods 2.4 (PopED initial conditions) |
+| `lka` | 0.642 1/h | Table 1 'ka, h-1' (RSE 16%) |
+| `lcl` | 1.59 L/h | Table 1 'CL/F5.5, L/h' (RSE 6%) |
+| `lvc` | 42.5 L | Table 1 'V/F5.5, L' (RSE 10%) |
+| `lrbase` | 5270 ug | Table 1 'BASE, ug' (RSE 13%) |
+| `fdepot_int` | 3.02 | Table 1 footnote 'F = -0.229 x ln(DOSE) + 3.02' |
+| `e_logdose_fdepot` | -0.229 | Table 1 footnote |
+| `etalrbase` | 0.02849 (17% CV) | Table 1 BASE IIV 17 %CV (RSE 46%); `log(1 + 0.17^2)` |
+| `addSd` | 55.9 ng/mL | Table 1 'Additive error, ug/L' (RSE 10%) |
+| DOSE in ug | -- | Results 3.2 per-dose F values (checked below) |
+
+# Bioavailability by dose level
+
+Results 3.2 gives the relative bioavailability implied by the fitted line as
+1.0, 0.9, 0.8, 0.6 and 0.5 at 5.5, 11, 16.5, 33 and 49.5 mg. These values are
+reproduced only when DOSE is in ug, which fixes the unit of the covariate.
+
+```{r fdose}
+ff <- function(dose_ug) 3.02 - 0.229 * log(dose_ug)
+f_tab <- data.frame(
+  dose_mg = c(5.5, 11, 16.5, 33, 49.5),
+  F_paper = c(1.0, 0.9, 0.8, 0.6, 0.5)
+) |>
+  dplyr::mutate(F_model = ff(dose_mg * 1000))
+stopifnot(all(abs(round(f_tab$F_model, 1) - f_tab$F_paper) < 1e-9))
+f_tab |>
+  dplyr::rename(
+    "Dose (mg)" = dose_mg,
+    "F, Results 3.2" = F_paper,
+    "F, model" = F_model
+  ) |>
+  knitr::kable(digits = 3, caption = "Relative bioavailability per dose level.")
+```
+
+# Typical-value checks
+
+The baseline concentration and the elimination half-life follow directly from
+the parameters. The Discussion quotes a half-life of "approximately 19 h".
+
+```{r typical}
+pars <- c(ka = 0.642, cl = 1.59, vc = 42.5, base = 5270)
+thalf <- log(2) / (pars[["cl"]] / pars[["vc"]])
+c0 <- pars[["base"]] / pars[["vc"]]
+stopifnot(abs(thalf - 19) < 1, c0 > 93, c0 < 196)
+data.frame(
+  quantity = c("Elimination half-life (h)", "Typical baseline concentration (ng/mL)"),
+  value = c(thalf, c0)
+) |>
+  knitr::kable(digits = 1)
+```
+
+# Event tables
+
+Sodium selenite doses go into `depot`; observations are on `central`, whose
+algebraic output `Cc` is plasma selenium in ng/mL. The `DOSE_SELENITE_UG`
+column carries the amount of the current dose in ug on every record.
+
+```{r events}
+make_events <- function(id, dose_ug, ii, n_dose, t_end, dt = 0.25, fcov_ug = dose_ug) {
+  dose <- data.frame(
+    id = id, time = seq(0, by = ii, length.out = n_dose),
+    amt = dose_ug, evid = 1L, cmt = "depot"
+  )
+  obs <- data.frame(
+    id = id, time = seq(0, t_end, by = dt),
+    amt = 0, evid = 0L, cmt = "central"
+  )
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(DOSE_SELENITE_UG = fcov_ug)
+}
+```
+
+# Single-dose profiles by cohort (Fig. 1 and Fig. 3)
+
+A stochastic single-dose simulation of 100 virtual patients per cohort over
+24 h, the sampling window of the modelled data. IIV is on the baseline amount
+only, so the spread before the residual error is added is the spread of the
+baseline.
+
+```{r single-dose}
+cohorts <- data.frame(cohort = 1:5, dose_mg = c(5.5, 11, 16.5, 33, 49.5))
+n_per <- 100
+ev_sd <- dplyr::bind_rows(lapply(seq_len(nrow(cohorts)), function(i) {
+  ids <- (i - 1) * n_per + seq_len(n_per)
+  dplyr::bind_rows(lapply(ids, make_events,
+    dose_ug = cohorts$dose_mg[i] * 1000, ii = 24, n_dose = 1, t_end = 24
+  ))
+})) |>
+  dplyr::mutate(treatment = paste(cohorts$dose_mg[(id - 1) %/% n_per + 1], "mg"))
+
+rxode2::rxSetSeed(20210415)
+sim_sd <- rxode2::rxSolve(mod, ev_sd, keep = "treatment", returnType = "data.frame")
+
+sim_sd_sum <- sim_sd |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(sim, 0.025), hi = quantile(sim, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste(cohorts$dose_mg, "mg")))
+
+ggplot(sim_sd_sum, aes(time, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)", y = "Plasma selenium (ng/mL)",
+    colour = "Dose", fill = "Dose",
+    caption = "Median and 95% prediction interval (with residual error), 100 subjects per cohort."
+  ) +
+  theme_bw()
+```
+
+Replicates the single-dose time course of Fig. 1 (observed data) and Fig. 3
+(VPC) of Jayachandran 2021: concentrations rise from the ~124 ng/mL baseline
+to a peak about 4 h after the dose that increases less than proportionally with
+dose.
+
+```{r single-dose-check}
+pk_sd <- sim_sd |>
+  dplyr::filter(time == 0) |>
+  dplyr::summarise(med_c0 = median(Cc))
+# Typical pre-dose concentration is BASE / V = 124 ng/mL; the eta is centred,
+# so the median of 500 subjects sits close to it.
+stopifnot(abs(pk_sd$med_c0 / c0 - 1) < 0.05)
+```
+
+# Proposed dosing regimens (Fig. 4 and Table 2)
+
+The paper simulated four regimens for one week with the typical values. The
+regimens below use the model as published, with the continuous bioavailability
+line. A second set uses the per-dose bioavailability values rounded to one
+decimal as printed in Results 3.2 (1.0, 0.9, 0.8 and 0.6 for 5.5, 11, 16.5
+and 33 mg): Table 2 is reproduced to within 0.5% by the rounded values, which
+indicates the paper's dosing simulations used them. The rounded variant is
+obtained here by passing, as `DOSE_SELENITE_UG`, the dose at which the line
+gives the rounded F, while the dosed amount stays the actual dose.
+
+```{r regimens}
+reg <- data.frame(
+  treatment = c("5.5 mg TID", "11 mg BID", "16.5 mg BID", "33 mg daily"),
+  dose_mg = c(5.5, 11, 16.5, 33),
+  ii = c(8, 12, 12, 24),
+  F_round = c(1.0, 0.9, 0.8, 0.6)
+)
+dose_for_f <- function(f) exp((3.02 - f) / 0.229)
+
+make_regimen <- function(i, f_variant) {
+  r <- reg[i, ]
+  fcov <- if (f_variant == "Rounded F (Results 3.2)") dose_for_f(r$F_round) else r$dose_mg * 1000
+  make_events(
+    id = i, dose_ug = r$dose_mg * 1000, ii = r$ii, n_dose = 168 / r$ii,
+    t_end = 168, dt = 0.05, fcov_ug = fcov
+  ) |>
+    dplyr::mutate(treatment = r$treatment, variant = f_variant)
+}
+
+mod_typ <- rxode2::zeroRe(mod)
+sim_reg <- dplyr::bind_rows(lapply(
+  c("Continuous F (model)", "Rounded F (Results 3.2)"),
+  function(v) {
+    ev <- dplyr::bind_rows(lapply(seq_len(nrow(reg)), make_regimen, f_variant = v))
+    # Typical values for several regimens at once: rxode2 warns that a
+    # multi-subject solve has no omega, which is intended here.
+    withCallingHandlers(
+      rxode2::rxSolve(mod_typ, ev, keep = c("treatment", "variant"), returnType = "data.frame"),
+      warning = function(w) {
+        if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+          invokeRestart("muffleWarning")
+        }
+      }
+    )
+  }
+)) |>
+  dplyr::mutate(treatment = factor(treatment, levels = reg$treatment))
+
+ggplot(sim_reg, aes(time / 24, Cc, colour = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = c(395, 790), linetype = "dashed", colour = "grey40") +
+  facet_wrap(~variant) +
+  labs(
+    x = "Time (days)", y = "Plasma selenium (ng/mL)", colour = "Regimen",
+    caption = "Typical-value simulation; dashed lines: 5-10 uM in vitro target (395-790 ng/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Replicates Figure 4 of Jayachandran 2021.
+
+# NCA of the simulated regimens
+
+PKNCA computes the peak (`cmax`) and trough (`cmin`) over the last dosing
+interval of the week for each regimen and each bioavailability variant. The
+concentrations include the residual endogenous baseline, as in the paper;
+after a week it is below 1 ng/mL.
+
+```{r nca}
+conc_reg <- sim_reg |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, variant, time, Cc)
+dose_reg <- dplyr::bind_rows(lapply(
+  c("Continuous F (model)", "Rounded F (Results 3.2)"),
+  function(v) {
+    dplyr::bind_rows(lapply(seq_len(nrow(reg)), function(i) {
+      data.frame(
+        id = i, treatment = reg$treatment[i], variant = v,
+        time = seq(0, by = reg$ii[i], length.out = 168 / reg$ii[i]),
+        amt = reg$dose_mg[i] * 1000
+      )
+    }))
+  }
+)) |>
+  dplyr::mutate(treatment = factor(treatment, levels = reg$treatment))
+
+intervals <- reg |>
+  dplyr::transmute(
+    treatment = factor(treatment, levels = reg$treatment),
+    start = 168 - ii, end = 168, cmax = TRUE, cmin = TRUE
+  )
+
+conc_obj <- PKNCA::PKNCAconc(conc_reg, Cc ~ time | variant + treatment / id)
+dose_obj <- PKNCA::PKNCAdose(dose_reg, amt ~ time | variant + treatment + id)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+
+ref_tab2 <- data.frame(
+  treatment = reg$treatment,
+  cmin = c(391, 434, 579, 339),
+  cmax = c(455, 574, 766, 680)
+)
+```
+
+```{r nca-rounded}
+cmp_round <- nlmixr2lib::ncaComparisonTable(
+  nca_df |>
+    dplyr::filter(variant == "Rounded F (Results 3.2)") |>
+    dplyr::mutate(treatment = as.character(treatment)) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES),
+  ref_tab2,
+  by = "treatment",
+  units = c(cmax = "ng/mL", cmin = "ng/mL")
+)
+knitr::kable(cmp_round, caption = paste(
+  "Day-7 peak and trough with the rounded per-dose bioavailability vs",
+  "Jayachandran 2021 Table 2."
+))
+```
+
+```{r nca-continuous}
+cmp_cont <- nlmixr2lib::ncaComparisonTable(
+  nca_df |>
+    dplyr::filter(variant == "Continuous F (model)") |>
+    dplyr::mutate(treatment = as.character(treatment)) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES),
+  ref_tab2,
+  by = "treatment",
+  units = c(cmax = "ng/mL", cmin = "ng/mL")
+)
+knitr::kable(cmp_cont, caption = paste(
+  "Day-7 peak and trough with the continuous bioavailability line vs",
+  "Jayachandran 2021 Table 2."
+))
+```
+
+```{r nca-assert}
+pct <- function(variant_name) {
+  nca_df |>
+    dplyr::filter(variant == variant_name, PPTESTCD %in% c("cmax", "cmin")) |>
+    dplyr::mutate(treatment = as.character(treatment)) |>
+    dplyr::inner_join(
+      tidyr::pivot_longer(ref_tab2, c(cmin, cmax), names_to = "PPTESTCD", values_to = "ref"),
+      by = c("treatment", "PPTESTCD")
+    ) |>
+    dplyr::mutate(pct = 100 * (PPORRES / ref - 1)) |>
+    dplyr::pull(pct)
+}
+# Deterministic typical-value solves: the rounded-F variant reproduces the
+# paper's own calculation, so only rounding of the printed parameters remains.
+stopifnot(max(abs(pct("Rounded F (Results 3.2)"))) < 1)
+# The continuous line differs from the rounded F by up to 6% (33 mg: 0.637
+# vs 0.6), which moves the exogenous part of the concentration by the same.
+stopifnot(max(abs(pct("Continuous F (model)"))) < 8)
+```
+
+With the rounded per-dose F, every Table 2 value is reproduced to within 0.5%.
+With the continuous bioavailability line the model gives concentrations up to
+6% higher for 33 mg daily and 5% higher for 5.5 mg TID, where the line's F
+(0.637 and 1.048) differs most from the rounded values (0.6 and 1.0). The
+model file keeps the continuous line because that is the fitted model.
+
+# Assumptions and deviations
+
+* **Dose unit of the bioavailability line.** The Table 1 footnote does not
+  state the unit of DOSE. Only ug reproduces the per-dose F values printed in
+  Results 3.2 (checked above), so the covariate is `DOSE_SELENITE_UG` and
+  `amt` is in ug.
+* **Dose as sodium selenite.** The paper states doses as mg of sodium
+  selenite and does not convert them to elemental selenium, while the
+  observations are plasma selenium. CL/F and V/F are apparent parameters that
+  absorb any salt-to-selenium factor; give `amt` in the paper's unit, as here.
+* **Baseline is not replenished.** The endogenous selenium amount is the
+  central initial condition and is eliminated without a zero-order input, as
+  in the paper's PopED set-up and Fig. 4. The model therefore predicts that
+  plasma selenium falls towards zero in the absence of dosing, which is not
+  physiological; it is a faithful reproduction of a model fitted to 24-h data
+  after the first dose only. The paper notes the in vivo selenium dynamics are
+  not characterised.
+* **Bioavailability outside the studied range.** The line gives F > 1 below
+  about 6.8 mg and F <= 0 above about 533 mg; use the model only for doses
+  between 5.5 and 49.5 mg.
+* **Abstract vs Table 1.** The abstract rounds CL/F to 1.58 L/h and V/F to
+  42.3 L; Table 1 gives 1.59 L/h and 42.5 L, which are used here.
+* **IIV variance.** The 17% CV on BASE is converted with
+  `omega^2 = log(1 + CV^2)` = 0.02849 (exponential IIV, Methods 2.2). The
+  alternative reading `CV^2` = 0.0289 differs negligibly.
+* **Residual error.** Additive, 55.9 ng/mL, reported as a standard deviation
+  (Methods 2.4).
+* **Dosing simulations of the paper.** Table 2 and Fig. 4 are reproduced with
+  the per-dose F rounded to one decimal; the packaged model uses the
+  continuous line as fitted (see the NCA section).
+* No erratum was found for the article (EuropePMC search, December 2026).

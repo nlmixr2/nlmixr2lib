@@ -1,0 +1,17 @@
+names:
+- lv_bal
+type: log-transformed-pk
+role: Volume (volume) of the lavage fluid in which a bronchoalveolar lavage recovers
+  drug, converting a recovered amount into the measured BAL concentration, `Cbal <-
+  fbal * lung / v_bal`. A sampling-procedure volume rather than a physiological space,
+  so it is normally wrapped in `fixed()`. The bare form `v_bal` is used inside `model()`.
+source_aliases:
+- alias: VBAL
+  note: '`VBAL` -- Sou 2019 Equation 5 ("volume of fluid used to collect the BAL samples").'
+  from: header
+example_models: Sou_2019_SEN001_rat.R
+notes: Distinct from `lv_elf` / `v_elf`, the in-vivo epithelial-lining-fluid volume
+  that a urea-dilution correction estimates; `v_bal` is the instilled-and-recovered
+  lavage volume and is typically several hundred times larger.
+gloss: canonical log-transformed volume of bronchoalveolar-lavage fluid
+section: Paper-named mechanistic parameters

@@ -1,0 +1,18 @@
+names:
+- STUDY_NCT02743260_TEST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dosing period is the test period of Trial II (NCT02743260; Trueck
+  et al. 2019, Clin Pharmacol Ther 106:1158-1166), in which a single 0.5 mg oral dose
+  of digoxin was co-administered with the transporter phenotyping cocktail (adefovir
+  10 mg + metformin 500 mg + pitavastatin 2 mg + sitagliptin 100 mg); 0 = the reference
+  period of Trial II (0.5 mg digoxin alone) or either period of Trial I (NCT02515526).
+  Period-level (can vary across occasions within a subject).
+reference_category: 0 (Trial II reference period or Trial I).
+example_models: Hsin_2020_digoxin.R
+notes: Auto-approved member of the `STUDY_<id>` family (period-qualified study arm
+  following `STUDY_SAWYER_PART1` and `STUDY_TWUM1981_IV`).
+gloss: canonical for the Trueck 2019 / Hsin 2020 Trial II test-period transporter
+  cocktail indicator
+section: In-vitro signaling-network perturbation inputs

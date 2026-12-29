@@ -1,0 +1,19 @@
+names:
+- q2
+type: bare-pk
+role: Inter-compartmental clearance that feeds `peripheral2` (volume / time); from
+  `central` in the usual parallel layout, or from `peripheral1` in a series ("concatenated")
+  chain.
+source_aliases:
+- alias: Q3
+  note: '`Q3` -- used in `Tuffal_2023_avalglucosidase_alfa.R` (see `lq2` notes on
+    the paper''s compartment-indexed numbering).'
+  from: header
+- alias: lq2
+  note: '`Q3` -- used in `Tuffal_2023_avalglucosidase_alfa.R` (see `lq2` notes on
+    the paper''s compartment-indexed numbering).'
+  from: header
+notes: See `lq2` for the series-chain rule. Pairs with `qpc` when the chain returns
+  drug directly to `central`.
+gloss: canonical bare second inter-compartmental clearance
+section: Bare structural PK parameters

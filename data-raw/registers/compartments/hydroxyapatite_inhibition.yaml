@@ -1,0 +1,18 @@
+names:
+- hydroxyapatite_inhibition
+role: Percent (nominally 0-100) inhibition of calcium-phosphate (hydroxyapatite) crystallization
+  measured ex vivo in a plasma sample by a spectrophotometric crystallization assay,
+  used as the PD output of crystallization-inhibitor exposure-response models. The
+  assay has background noise below about 20%, and placebo samples can read negative.
+source_aliases:
+- alias: hydroxyapatite_inhibition
+  note: '`% PD inhibition`, `PD effect`, `inhibition of hydroxyapatite crystallization`
+    -- translate to `hydroxyapatite_inhibition`.'
+  from: header
+example_models: Perello_2024_hexasodiumFytate_hydroxyapatite.R
+notes: 'Spelled out rather than abbreviated, per the 2026-10-08 maintainer ruling
+  on output names (cf. `serum_phosphorus`). Distinct from any in vivo calcification
+  endpoint such as `lncacvolcfb`: this is a plasma-sample assay readout of the drug''s
+  crystallization-inhibiting capacity, not a measure of tissue calcification.'
+gloss: canonical ex vivo hydroxyapatite-crystallization inhibition PD output
+section: Paper-specific PD-endpoint output states

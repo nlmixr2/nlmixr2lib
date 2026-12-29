@@ -1,0 +1,20 @@
+names:
+- AGE_GT64
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is older than 64 years at baseline, 0 = subject is 64 years
+  old or younger. Time-fixed at study entry per subject. Used when the source paper
+  reports an age effect as a threshold indicator (> 64 y vs <= 64 y) rather than as
+  a continuous covariate on `AGE`.
+reference_category: 0 (<= 64 years).
+example_models: Li_2025_mosunetuzumab_crs_cov.R
+notes: 'Sibling to `AGE_GT60`, `AGE_GT65`, `AGE_GE60`, `AGE_GE65` and `AGE_GE70`,
+  registered under the standing instruction in those entries to register a separate
+  canonical for each threshold and inequality. The cut point is the study''s median
+  age (Li 2025 Table S11: median 63-64 years by cohort), not a physiological threshold,
+  so the effect size is not transportable to `AGE_GT65`. The `GT` spelling matches
+  the ''<=64'' / ''>64'' bands the source prints; a subject aged exactly 64 belongs
+  to the reference group.'
+gloss: canonical for age > 64 years indicator
+section: Demographics

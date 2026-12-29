@@ -329,18 +329,18 @@ recip <- function(x) ifelse(is.infinite(x), 0, 1 / x)
 perp_params <- function(nm) {
   d <- drugs[drugs$drug == nm, ]
   c(
-    fubPerp = d$fub, fuhPerp = d$fuh, fugPerp = d$fugw, rbpPerp = d$RBP,
-    kpRemPerp = d$KpRB, kpKidPerp = d$KpK, kpLunPerp = d$KpLungs,
-    permPerp = d$P, km2Perp = d$Km,
-    rkm1Perp = if (d$fm3A4 > 0) 1 / d$Km else 0,
-    cli3a4Perp = d$fm3A4 * d$CLintStar / V_H,
-    vmax2Perp = (1 - d$fm3A4) * d$CLintStar * d$Km / V_H,
-    vmax2gPerp = ((1 - 0.5703) * 0.12274 * 0.23) /
+    fub_perp = d$fub, fuh_perp = d$fuh, fug_perp = d$fugw, rbp_perp = d$RBP,
+    kp_remainder_perp = d$KpRB, kp_kidney_perp = d$KpK, kp_lung_perp = d$KpLungs,
+    perm_perp = d$P, km2_perp = d$Km,
+    rkm1_perp = if (d$fm3A4 > 0) 1 / d$Km else 0,
+    cli3a4perp = d$fm3A4 * d$CLintStar / V_H,
+    vmax2_perp = (1 - d$fm3A4) * d$CLintStar * d$Km / V_H,
+    vmax2gperp = ((1 - 0.5703) * 0.12274 * 0.23) /
       ((1 - 0.2791) * 33.06815 * V_H) * (1 - d$fm3A4) * d$CLintStar * d$Km / V_H,
-    rkiPerp = recip(d$Ki), kinactPerp = d$kinact, rkiiPerp = recip(d$KI),
-    fimaxPerp = d$FImax, rec50Perp = recip(d$EC50s),
-    faPerp = d$Fa, kaPerp = d$ka, qgPerp = d$Qg,
-    clintRPerp = (d$RBP / d$KpK) * Q_K * d$CLR / (Q_K - d$CLR)
+    rki_perp = recip(d$Ki), kinact_perp = d$kinact, rkii_perp = recip(d$KI),
+    fimax_perp = d$FImax, rec50_perp = recip(d$EC50s),
+    fa_perp = d$Fa, ka_perp = d$ka, q_enterocyte_portal_vein_perp = d$Qg,
+    clint_renal_perp = (d$RBP / d$KpK) * Q_K * d$CLR / (Q_K - d$CLR)
   )
 }
 ```
@@ -435,11 +435,11 @@ drug_states <- c(
 th <- ui$theta
 in_body <- rowSums(sol_mdz[, drug_states])
 elim_rate <- rowSums(sol_mdz[, paste0("rM", 1:K)]) +
-  sol_mdz$rgM + th[["clintRMdz"]] * sol_mdz$cKidM
+  sol_mdz$rgM + th[["clint_renal_mdz"]] * sol_mdz$cKidM
 cum_elim <- c(0, cumsum(
   diff(sol_mdz$time) * (head(elim_rate, -1) + tail(elim_rate, -1)) / 2
 ))
-absorbed <- 15 * 1000 / MW_MDZ * th[["faMdz"]]
+absorbed <- 15 * 1000 / MW_MDZ * th[["fa_mdz"]]
 balance <- (in_body + cum_elim) / absorbed
 
 c(

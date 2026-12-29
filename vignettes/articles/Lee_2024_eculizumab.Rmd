@@ -196,6 +196,14 @@ sim <- rxode2::rxSolve(
   useLinCmt = FALSE
 ) |>
   as.data.frame()
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$tca)),
+  all(is.finite(sim$ldh))
+)
 
 # Guard against silently dropped subjects (rxSolve does this quietly).
 stopifnot(dplyr::n_distinct(sim$id) == 2L * n_per_arm)
@@ -211,9 +219,9 @@ stopifnot(dplyr::n_distinct(sim$id) == 2L * n_per_arm)
 sim |>
   group_by(arm, time) |>
   summarise(
-    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
-    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
-    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time / 24, Q50)) +
@@ -237,9 +245,9 @@ sim |>
 sim |>
   group_by(arm, time) |>
   summarise(
-    Q05 = quantile(tca, 0.05, na.rm = TRUE),
-    Q50 = quantile(tca, 0.50, na.rm = TRUE),
-    Q95 = quantile(tca, 0.95, na.rm = TRUE),
+    Q05 = quantile(tca, 0.05),
+    Q50 = quantile(tca, 0.50),
+    Q95 = quantile(tca, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time / 24, Q50)) +
@@ -262,9 +270,9 @@ sim |>
   filter(DIS_PNH == 1) |>
   group_by(time) |>
   summarise(
-    Q05 = quantile(ldh, 0.05, na.rm = TRUE),
-    Q50 = quantile(ldh, 0.50, na.rm = TRUE),
-    Q95 = quantile(ldh, 0.95, na.rm = TRUE),
+    Q05 = quantile(ldh, 0.05),
+    Q50 = quantile(ldh, 0.50),
+    Q95 = quantile(ldh, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time / 24, Q50)) +
@@ -334,7 +342,6 @@ steady-state exposure instead.
 ```{r pknca}
 sim_nca <- sim |>
   filter(DIS_PNH == 0) |>
-  filter(!is.na(Cc)) |>
   select(id, time, Cc, arm)
 
 # Guarantee a time = 0 record per subject (IV bolus/infusion: pre-dose Cc = 0).
@@ -443,7 +450,7 @@ checked against directly.
 cmax_by_id <- sim |>
   filter(DIS_PNH == 0) |>
   group_by(id) |>
-  summarise(cmax = max(Cc, na.rm = TRUE), .groups = "drop")
+  summarise(cmax = max(Cc), .groups = "drop")
 
 # Claim 1 (Discussion): "In case of SB12 and ECU in single-dose phase I study
 # with healthy subjects, the Cmax value was more than 0.85 IC50 units."

@@ -17,6 +17,8 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lfsc")
+
   compartmentData <- list(
     depot1 = list(
       analyte = "benzathine benzylpenicillin g",

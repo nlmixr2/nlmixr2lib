@@ -1,0 +1,46 @@
+names:
+- T_SCAN_TO_DOSE
+type: continuous
+scope: general
+units: day
+description: 'Per-subject elapsed time between the baseline disease assessment that
+  defines the model''s time origin (a screening tumour scan, a baseline biomarker
+  draw) and the first administration of the modelled treatment. Time-fixed per subject
+  and non-negative. Used by disease-progression / tumour-growth models whose integration
+  axis is anchored at the baseline assessment rather than at the first dose, so that
+  the drug-driven arm of the model must be held inert over the untreated screening-to-dosing
+  interval -- typically via a `max(0, t - T_SCAN_TO_DOSE)` term or an equivalent `t
+  >= T_SCAN_TO_DOSE` gate on the treated sub-state. The untreated arm (natural disease
+  progression) runs from `t = 0` regardless. Units: or whatever time unit the model''s
+  `units$time` field declares; carry it in the model''s own time unit so the published
+  equation''s constants keep their units.'
+source_aliases:
+- alias: t1
+  note: '`t1` -- Zou 2020 Methods Eq 3 (time of the first leuprorelin dose on an axis
+    anchored at the baseline PSA draw).'
+  from: bullet
+- alias: delay
+  note: '`delay` -- Chatterjee 2016 main-article Methods, tumor size NLME model structure
+    ("''delay'' the delay between baseline and the first dose").'
+  from: bullet
+example_models:
+- Chatterjee_2016_pembrolizumab.R
+- Zou_2020_leuprorelin.R
+- Liu_2023_bintrafuspAlfa_tgi.R
+- Hughes_2025_ervogastat_clesacostat_liverfat.R
+notes: 'Reference: a per-subject time offset, not a covariate effect coefficient.
+  `T_SCAN_TO_DOSE = 0` recovers the no-delay case (dosing on the day of the baseline
+  assessment) and is the sensible default for a typical-value simulation when the
+  source paper does not report the distribution. Well-formed member of the auto-approved
+  `T_<event>` canonical family. Distinct from `T_FIRSTDOSE`, which is a time-VARYING
+  treatment-duration clock measured forward from the first dose; `T_SCAN_TO_DOSE`
+  is a time-FIXED scalar offset locating the first dose on an axis whose origin is
+  the baseline assessment. Also distinct from `T_ENTRY`, which locates a subject''s
+  study entry on a shared global disease-time axis. A source paper may report this
+  quantity as an estimated population parameter (a pharmacologic onset delay) rather
+  than as data; that is a different construct and belongs in `ini()`, not here --
+  Chatterjee 2016 tested exactly such an estimated onset delay, dropped it for high
+  shrinkage, and retained only the data-derived scan-to-dose offset that this column
+  carries.'
+gloss: canonical for the delay between the baseline assessment and the first dose
+section: Occasion / period (IOV)

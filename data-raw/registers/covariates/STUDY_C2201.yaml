@@ -1,0 +1,24 @@
+names:
+- STUDY_C2201
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study C2201 (NCT02477332; Novartis Phase 2b ligelizumab
+  dose-finding study in adult CSU patients) of the Bienczak 2025 pooled ligelizumab
+  PopPK analysis; 0 = any other study in the pool (A2103, C2101, C2202, C2302, or
+  C2303). Used to switch the typical CL/F magnitude in study C2201.
+reference_category: '0 (any non-C2201 cohort in the Bienczak 2025 pool: pooled adult
+  / adolescent CSU patients from C2202 / C2302 / C2303 and adult healthy volunteers
+  from A2103 / C2101).'
+source_aliases:
+- alias: C2201
+  note: derived per subject from the trial identifier (`C2201` -> 1, else -> 0).
+  from: header
+example_models: Bienczak_2025_ligelizumab.R
+notes: Specific scope because the contrast is tied to the Novartis ligelizumab CSU
+  development program. Subject-level / time-fixed; set once from the trial identifier
+  on each subject record. The C2201 effect was retained in the final model because
+  the residual unexplained CL/F differed between C2201 and the other studies after
+  accounting for body weight, IgE, ADA, and disease-state covariates.
+gloss: canonical for Bienczak 2025 ligelizumab study C2201 cohort indicator
+section: Formulation / assay / study

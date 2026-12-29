@@ -1,0 +1,20 @@
+names:
+- TUM_RES_MET_AMP
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, 1 = the resistant subclone (clone 0) carries an acquired
+  MET amplification; 0 = not a MET-amplified subclone. Time-fixed per subject. Member
+  of the mutually exclusive `TUM_RES_<MECHANISM>` one-hot set.
+reference_category: all four `TUM_RES_*` = 0 (no resistant subclone).
+source_aliases:
+- alias: treatmentInducedAlteration
+  note: '`treatmentInducedAlteration` (MET amplification level) -- L''Hostis 2023
+    deposited `EgfrPathway.ant`.'
+  from: bullet
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: An acquired MET amplification in the clone-0 subclone, distinct from a clonal
+  MET exon-14 driver mutation (`TUM_MET_MUT`) present in all clones. Member of the
+  `TUM_RES_<MECHANISM>` family; see `TUM_RES_T790M`.
+gloss: canonical for clone-0 acquired MET amplification resistance alteration indicator
+section: Oncology

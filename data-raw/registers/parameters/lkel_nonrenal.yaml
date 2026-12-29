@@ -1,0 +1,15 @@
+names:
+- lkel_nonrenal
+type: log-transformed-pk
+role: Non-renal (intercept) component of an additive renal + non-renal decomposition
+  of the first-order elimination rate constant (1 / time). The rate-constant-scale
+  analogue of `lcl_nonrenal`; pairs with `lkel_renal`.
+source_aliases:
+- alias: KeIntcpt
+  note: '`KeIntcpt` -- Liu 2020 Table 2 and ESM equation 4.'
+  from: bullet
+example_models: Liu_2020_cefepime.R
+notes: Ratified by the maintainers 2026-09-26 together with `lkel_renal`; see that
+  entry.
+gloss: canonical log-transformed non-renal elimination rate constant arm
+section: Log-transformed structural PK parameters

@@ -1,0 +1,24 @@
+names:
+- AUC_VOSORITIDE_60MIN
+type: continuous
+scope: specific
+units: pg*min/mL
+description: 'Per-subject or per-visit plasma vosoritide area under the concentration-time
+  curve from the dose to 60 min after it (AUC0-60min), from non-compartmental analysis
+  of an observed profile, supplied as a static exposure column to an exposure-response
+  model that carries no PK compartments. Units: Document per-model via `covariateData[[AUC_VOSORITIDE_60MIN]]$units`.
+  Must be on the same scale as the `ec50` the consuming model carries.'
+example_models: Chan_2022_vosoritide_cgmp_auc60_phase3.R
+notes: 'Reference: enters through an Emax term `emax * AUC / (AUC + ec50)`; set to
+  0 for an untreated patient. Chan 2022 Table 2 means at 15 ug/kg daily subcutaneous
+  vosoritide: 208,000 (day 1), 205,000 (week 26) and 212,000 (week 52) pg*min/mL.
+  Member of the `AUC_<DRUG>` family; fixed-window sibling of `AUC_VOSORITIDE_LAST`.
+  Vosoritide is absorbed and cleared within minutes (median Tmax 15 min, mean half-life
+  21-28 min, Chan 2022 Table 2), so the 60-min window captures most of the measurable
+  profile, but it remains a partial AUC and is not interchangeable with AUC0-t or
+  AUC0-inf. Can be computed from `modellib(''Qi_2024_vosoritide'')` by integrating
+  `Cc` over the first hour after a dose (convert ug/L x h to pg*min/mL by multiplying
+  by 60,000).'
+gloss: canonical for observed plasma vosoritide AUC from time zero to 60 min after
+  the dose
+section: Drug exposure metrics

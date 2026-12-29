@@ -1,0 +1,17 @@
+names:
+- apical_ratio
+- lumen_ratio
+- sf_kp
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  apical_ratio: enterocyte-to-lumen relative to basolateral passive diffusion clearance
+    or surface-area scaling ratio.
+  lumen_ratio: lumen-to-enterocyte relative to basolateral passive diffusion clearance
+    or surface-area scaling ratio.
+  sf_kp: global scaling factor applied to tissue-to-blood partition coefficients.
+example_models:
+- Tsuchitani_2024_telmisartan_pbpk.R
+- Yoshikado_2025_grazoprevir_pbpk.R
+gloss: canonical parameters shared by the Tsuchitani 2024 and Yoshikado 2025 models
+section: Parameters shared within one model lineage

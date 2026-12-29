@@ -1,0 +1,32 @@
+names:
+- DIS_CANCER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with an advanced or metastatic solid tumor (the oncology
+  cohort in a pooled multi-indication PK/PD analysis), 0 = non-oncology subject (healthy
+  volunteer or non-oncology disease cohort pooled in the source analysis). Time-fixed
+  per subject.
+reference_category: 0 (non-oncology subject; the complement group is paper-defined
+  -- typically the union of healthy volunteers and a non-oncology disease cohort such
+  as cGVHD pooled in the source analysis).
+example_models:
+- Bihorel_2026_aflibercept.R
+- Yang_2024_axatilimab.R
+- Bonate_2004_apomine.R
+- Silva_2024_apx3330.R
+- Kubota_2018_naldemedine.R
+- Kim_2026_bevacizumab.R
+notes: 'Used together with `DIS_HEALTHY` to decompose a three-level "participant population"
+  categorical (cGVHD reference, advanced solid tumor, healthy volunteer) into two
+  orthogonal binary indicators (Yang 2024 form), or as a single binary stratifier
+  between an oncology cohort and a healthy-volunteer reference (Bonate 2004 and Silva
+  2024 form). Scope: specific because the disease-pooling reference category is paper-defined
+  (Yang 2024 reference is patients with cGVHD; Bonate 2004 reference is healthy adult
+  males; Silva 2024 reference is healthy Japanese male volunteers). A "study source"
+  / "data source" categorical that separates an oncology cohort from a healthy-volunteer
+  cohort pooled in the same analysis maps to `DIS_CANCER` rather than to a new `STUDY_*`
+  indicator, because the modelled contrast is the disease cohort rather than a specific
+  trial protocol.'
+gloss: canonical for advanced-solid-tumor / oncology cohort indicator
+section: Disease state (cross-population indicators)

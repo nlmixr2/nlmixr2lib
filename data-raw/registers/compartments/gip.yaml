@@ -1,0 +1,6 @@
+names:
+- gip
+role: Glucose-dependent insulinotropic polypeptide PD output.
+example_models: NA_NA_paracetamol.R
+gloss: canonical glucose-dependent insulinotropic polypeptide output
+section: Hormonal PD output

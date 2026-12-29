@@ -1,0 +1,422 @@
+---
+title: "Org 25435 (Rigby-Jones 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Org 25435 (Rigby-Jones 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Rigby-Jones et al. (2010) report the first-in-human Phase 1 study of the
+water-soluble amino-acid-ester intravenous anaesthetic Org 25435 and fit three
+population models to the arterial plasma concentration and electroencephalogram
+(EEG) data. This paper contributes three model files to `nlmixr2lib`:
+
+* `RigbyJones_2010_org25435_interim` -- the **interim** three-compartment
+  weight-proportional popPK model (Table 2), fitted to the short (1 minute)
+  infusion arm only and used to drive the target-controlled infusion (TCI)
+  stage.
+* `RigbyJones_2010_org25435` -- the **final** four-compartment weight-proportional
+  popPK model (Table 3), fitted to the combined short-infusion and TCI data.
+* `RigbyJones_2010_org25435_pd` -- the sequential **PK/PD** model (Table 4): the
+  final PK drives a hypothetical effect compartment through the blood-brain
+  equilibration rate constant Ke0, and absolute EEG theta-band power is described
+  by a sigmoid Emax function of the effect-site concentration.
+
+* Article: <https://doi.org/10.1186/1471-2253-10-10>
+
+```{r load-models}
+mod_interim <- readModelDb("RigbyJones_2010_org25435_interim")
+mod_final <- readModelDb("RigbyJones_2010_org25435")
+mod_pd <- readModelDb("RigbyJones_2010_org25435_pd")
+```
+
+# Population
+
+The study enrolled 26 healthy male volunteers (age 27.7 +/- 4.8 years, weight
+75.2 +/- 7.6 kg, body-mass index 23.6 +/- 2.1 kg/m2, means +/- SD; Results). In
+the short-infusion dose-escalation study, subjects received 1-minute
+intravenous infusions of 0.25-4 mg/kg; a further 7 subjects received titrated
+30-minute TCIs (total 5.8-20 mg/kg). The interim PK model was fitted to 18
+short-infusion subjects, the final PK model to 18 short-infusion plus 7 TCI
+subjects, and the PD model to the 14 short-infusion volunteers given 1-4 mg/kg.
+All structural PK parameters scale in direct proportion to body weight.
+
+The population metadata is available programmatically, e.g.
+`readModelDb("RigbyJones_2010_org25435")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the three model files. The table below collects them for review.
+
+| Model | Parameter | Value | Source location |
+|-------|-----------|-------|-----------------|
+| interim | `lcl`,`lq`,`lq2` | 7.99, 68.7, 9.33 mL/kg/min | Table 2 (CL, Q2, Q3) |
+| interim | `lvc`,`lvp`,`lvp2` | 57.7, 335, 993 mL/kg | Table 2 (V1, V2, V3) |
+| interim | `propSd` | fixed(0) | not reported in Table 2 |
+| final | `lcl` | 8.31 mL/kg/min | Table 3 (CL) |
+| final | `lq`,`lq2`,`lq3` | 13.7, 62.8, 12.4 mL/kg/min | Table 3 (Q2, Q3, Q4) |
+| final | `lvc`,`lvp`,`lvp2`,`lvp3` | 38.7, 56.2, 642, 1380 mL/kg | Table 3 (V1, V2, V3, V4) |
+| final | `etalcl`,`etalq2`,`etalq3`,`etalvp2`,`etalvp3` | CV% 31.3, 61.4, 35.4, 68.5, 8.5 | Table 3 (CV% column) |
+| final | `propSd` | 0.203 | Table 3 (Residual variability 20.3%) |
+| pd | `lrbase` (E0) | 0.158 | Table 4 (E0) |
+| pd | `lemax` (Emax) | 17.8 | Table 4 (Emax) |
+| pd | `lec50` (EC50) | 7580 ng/mL | Table 4 (EC50) |
+| pd | `hill` (gamma) | 6.28 | Table 4 (Gamma) |
+| pd | `lke0` (Ke0) | 0.808 /min | Table 4 (Ke0) |
+| pd | `addSd_theta` | 1.98 | Table 4 (Residual error) |
+| pd | effect compartment | `d/dt(effect) = ke0*(Cc - effect)` | Pharmacodynamic modelling (Ke0 hysteresis) |
+| pd | `theta` | `E0 + (Emax-E0)*CE^g/(EC50^g+CE^g)` | equation after Pharmacodynamic modelling |
+
+# Event-table helpers
+
+```{r helpers}
+# One-minute intravenous infusion of `dose_mgkg` mg/kg into the central
+# compartment of a `wt` kg subject, with an observation grid out to `tend` min.
+make_iv <- function(dose_mgkg, wt, tend = 1440, grid = NULL,
+                    two_endpoint = FALSE, id = 1L) {
+  amt <- dose_mgkg * wt
+  if (is.null(grid)) {
+    grid <- sort(unique(c(
+      seq(0, 10, by = 0.1), seq(10, 60, by = 0.5),
+      seq(60, 240, by = 5), seq(240, tend, by = 20)
+    )))
+  }
+  dose_row <- data.frame(
+    time = 0, amt = amt, rate = amt / 1, evid = 1L,
+    cmt = "central", dvid = NA_integer_
+  )
+  # Two-endpoint (PK/PD) models need a dvid on observation rows so rxSolve can
+  # map them to an endpoint; it then returns BOTH observables as columns.
+  obs_row <- data.frame(
+    time = grid, amt = NA_real_, rate = NA_real_, evid = 0L,
+    cmt = "central", dvid = if (two_endpoint) 1L else NA_integer_
+  )
+  ev <- bind_rows(dose_row, obs_row)
+  ev$WT <- wt
+  ev$id <- id
+  ev$dose_mgkg <- dose_mgkg
+  ev
+}
+
+doses_short <- c(0.25, 0.5, 1.0, 2.0, 3.0, 4.0)
+wt_ref <- 75 # near the cohort mean of 75.2 kg
+```
+
+# Figure 4 -- dose-normalised arterial concentrations (linearity)
+
+Figure 4 of Rigby-Jones 2010 shows the short-infusion arterial concentrations
+normalised to a 1 mg/kg dose; the overlay of the dose groups demonstrates the
+absence of non-linear kinetics. Simulating the final model at the six
+short-infusion dose levels and normalising to dose reproduces this overlay --
+the dose-normalised typical-value curves are superimposable.
+
+```{r figure-4}
+sim_fig4 <- bind_rows(lapply(doses_short, function(d) {
+  ev <- make_iv(d, wt_ref, tend = 240)
+  as.data.frame(rxode2::rxSolve(zeroRe(mod_final), ev, returnType = "data.frame")) |>
+    mutate(dose_mgkg = d)
+}))
+
+sim_fig4 |>
+  filter(time > 0) |>
+  mutate(dn_Cc = Cc / dose_mgkg) |>
+  ggplot(aes(time, dn_Cc, colour = factor(dose_mgkg))) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 240)) +
+  labs(
+    x = "Time (min)", y = "Dose-normalised Cc (ng/mL per mg/kg)",
+    colour = "Dose (mg/kg)",
+    title = "Figure 4 -- dose-normalised arterial concentrations",
+    caption = "Replicates Figure 4 of Rigby-Jones 2010 (overlay shows linearity)."
+  )
+```
+
+```{r figure-4-linearity-check}
+# Dose-normalised AUC(0-240) should be identical across dose levels for a
+# linear, dose-proportional model (a structural known-answer check).
+dn_auc <- sim_fig4 |>
+  group_by(dose_mgkg) |>
+  summarise(
+    auc = PKNCA::pk.calc.auc(conc = Cc, time = time, interval = c(0, 240),
+                             method = "linear"),
+    .groups = "drop"
+  ) |>
+  mutate(dn_auc = auc / dose_mgkg)
+stopifnot(
+  # Perfect dose proportionality: coefficient of variation effectively zero.
+  sd(dn_auc$dn_auc) / mean(dn_auc$dn_auc) < 0.001
+)
+dn_auc
+```
+
+# PKNCA validation against the moment analysis (Additional file 1)
+
+The paper's Additional file 1 reports non-compartmental ("moment analysis")
+summaries per short-infusion dose group: weight-normalised clearance (wn-CL),
+weight-normalised steady-state volume (wn-Vss), mean residence time (MRT) and
+terminal half-life (t1/2). Running PKNCA on a typical-value simulation of the
+final model recovers the model's structural clearance and volume, which fall
+within the observed moment-analysis ranges.
+
+```{r pknca}
+sim_nca <- bind_rows(lapply(doses_short, function(d) {
+  ev <- make_iv(d, wt_ref, tend = 1440)
+  as.data.frame(rxode2::rxSolve(zeroRe(mod_final), ev, returnType = "data.frame")) |>
+    mutate(dose_mgkg = d, id = d) # one id per dose group
+}))
+
+conc_df <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, dose_mgkg)
+# Guarantee a time-zero row (IV bolus/infusion: pre-dose Cc = 0).
+conc_df <- bind_rows(
+  conc_df,
+  conc_df |> distinct(id, dose_mgkg) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, dose_mgkg, time, .keep_all = TRUE) |>
+  arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | dose_mgkg + id)
+
+dose_df <- data.frame(
+  id = doses_short, dose_mgkg = doses_short, time = 0,
+  amt = doses_short * wt_ref, duration = 1
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | dose_mgkg + id,
+                             route = "intravascular")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+  half.life = TRUE, mrt.obs = TRUE, cl.obs = TRUE, vss.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(dose_mgkg, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    # PKNCA divides dose (mg) by AUC (ng/mL*min), so cl.obs / vss.obs carry an
+    # implicit mg-per-ng factor; multiply by 1e6 (1 mg = 1e6 ng) to get mL, then
+    # divide by weight for the weight-normalised quantities the paper reports.
+    wn_cl = cl.obs * 1e6 / wt_ref, # -> mL/kg/min
+    wn_vss = vss.obs * 1e6 / wt_ref # -> mL/kg
+  )
+nca_wide
+```
+
+```{r nca-known-answer}
+# Known-answer: for a dose-proportional, weight-proportional model the NCA
+# clearance recovers the structural CL (8.31 mL/kg/min) and NCA Vss recovers
+# the structural sum V1+V2+V3+V4 (2116.9 mL/kg), identically at every dose.
+vss_struct <- 38.7 + 56.2 + 642 + 1380
+stopifnot(
+  all(abs(nca_wide$wn_cl - 8.31) < 0.1),
+  all(abs(nca_wide$wn_vss - vss_struct) < 0.05 * vss_struct)
+)
+```
+
+```{r nca-compare}
+# Moment analysis means per dose group (Additional file 1).
+published <- tibble::tribble(
+  ~dose_mgkg, ~obs_wn_cl, ~obs_wn_vss, ~obs_mrt, ~obs_thalf,
+  0.25, 6.16, 1368, 129, 160,
+  0.50, 8.50, 2645, 167, 211,
+  1.00, 8.33, 1425, 126, 119,
+  2.00, 8.51, 2101, 166, 177,
+  3.00, 10.1, 2879, 188, 206,
+  4.00, 7.93, 2292, 231, 205
+)
+
+cmp <- nca_wide |>
+  dplyr::transmute(
+    dose_mgkg,
+    model_wn_cl = round(wn_cl, 2),
+    model_wn_vss = round(wn_vss, 0),
+    model_mrt = round(mrt.obs, 0),
+    model_thalf = round(half.life, 0)
+  ) |>
+  dplyr::left_join(published, by = "dose_mgkg")
+
+cmp |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose_mgkg,
+    "Model wn-CL (mL/kg/min)" = model_wn_cl,
+    "Obs wn-CL" = obs_wn_cl,
+    "Model wn-Vss (mL/kg)" = model_wn_vss,
+    "Obs wn-Vss" = obs_wn_vss,
+    "Model MRT (min)" = model_mrt,
+    "Obs MRT" = obs_mrt,
+    "Model t1/2 (min)" = model_thalf,
+    "Obs t1/2" = obs_thalf
+  ) |>
+  knitr::kable(
+    caption = "Final-model NCA vs moment analysis (Additional file 1). The model is linear and weight-proportional, so its NCA values are identical across dose groups and sit centrally within the observed moment-analysis ranges."
+  )
+
+# The model's structural wn-CL (8.31) lies within the observed per-group range.
+stopifnot(
+  mean(nca_wide$wn_cl) >= min(published$obs_wn_cl),
+  mean(nca_wide$wn_cl) <= max(published$obs_wn_cl)
+)
+```
+
+# Interim model and the TCI stage
+
+The interim three-compartment model was used to control the 30-minute TCIs. Its
+weight-normalised clearance (7.99 mL/kg/min) and central volume (57.7 mL/kg) are
+close to the final-model values, but the interim model lacks the slowest
+distribution compartment, which is why the paper reports that it under-predicted
+the concentration decline during the longer infusions. A quick comparison of a
+simulated 30-minute constant-rate infusion targeting roughly 5000 ng/mL shows
+the two structures diverging over the infusion.
+
+```{r interim-vs-final}
+# 30-minute constant-rate infusion of 10 mg/kg, typical 75 kg subject.
+ev_tci <- {
+  amt <- 10 * wt_ref
+  grid <- sort(unique(c(seq(0, 60, by = 0.5), seq(60, 300, by = 5))))
+  bind_rows(
+    data.frame(time = 0, amt = amt, rate = amt / 30, evid = 1L, cmt = "central"),
+    data.frame(time = grid, amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+  ) |> mutate(WT = wt_ref, id = 1L)
+}
+sim_interim <- as.data.frame(rxode2::rxSolve(zeroRe(mod_interim), ev_tci, returnType = "data.frame")) |>
+  mutate(model = "interim (3-cmt)")
+sim_finaltci <- as.data.frame(rxode2::rxSolve(zeroRe(mod_final), ev_tci, returnType = "data.frame")) |>
+  mutate(model = "final (4-cmt)")
+bind_rows(sim_interim, sim_finaltci) |>
+  filter(time > 0) |>
+  ggplot(aes(time, Cc, colour = model)) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "Cc (ng/mL)", colour = NULL,
+    title = "Interim vs final model, 30-minute infusion of 10 mg/kg"
+  )
+```
+
+# Figure 6 -- EEG theta-band power and time to peak effect
+
+Figure 6 shows observed and model-predicted absolute theta-band power for the
+volunteers given 4 mg/kg. The PK/PD model reproduces the sharp rise in theta
+power to near its maximum, followed by a decline as the effect site empties. The
+paper reports a mean predicted time to peak effect of 1.42 minutes (SD 0.12) and
+a Ke0 half-life of 0.86 minutes; the typical-value simulation below peaks at the
+same early time.
+
+```{r figure-6}
+ev_pd <- make_iv(4.0, wt_ref, tend = 15, grid = seq(0, 15, by = 0.05),
+                 two_endpoint = TRUE)
+sim_pd <- as.data.frame(rxode2::rxSolve(zeroRe(mod_pd), ev_pd, returnType = "data.frame"))
+
+t_peak <- sim_pd$time[which.max(sim_pd$theta)]
+theta_base <- sim_pd$theta[sim_pd$time == 0]
+theta_peak <- max(sim_pd$theta)
+
+ggplot(sim_pd, aes(time, theta)) +
+  geom_line() +
+  geom_vline(xintercept = t_peak, linetype = "dashed") +
+  labs(
+    x = "Time (min)", y = "Absolute theta-band power",
+    title = "Figure 6 -- predicted theta power at 4 mg/kg",
+    caption = sprintf("Predicted time to peak effect %.2f min (paper: 1.42 min).", t_peak)
+  )
+```
+
+```{r figure-6-checks}
+# Baseline recovers E0; peak approaches Emax; time to peak near 1.42 min.
+stopifnot(
+  abs(theta_base - 0.158) < 1e-3, # E0
+  theta_peak > 0.9 * 17.8, # approaches Emax = 17.8
+  theta_peak <= 17.8 + 1e-6, # cannot exceed the asymptote
+  t_peak > 0.5 && t_peak < 2.5 # paper reports 1.42 min (SD 0.12)
+)
+```
+
+```{r pd-ke0-half-life}
+# Ke0 half-life = log(2)/Ke0; the paper reports 0.858 min (Table 4).
+ke0 <- 0.808
+stopifnot(abs(log(2) / ke0 - 0.858) < 0.01)
+```
+
+# Stochastic PK VPC at 4 mg/kg
+
+A modest between-subject simulation of the final model (cohort of 100,
+weight ~ N(75.2, 7.6)) illustrates the proportional residual variability and
+the IIV on CL and the distribution parameters.
+
+```{r vpc}
+set.seed(20261224)
+n <- 100
+cohort <- bind_rows(lapply(seq_len(n), function(i) {
+  wt_i <- max(50, rnorm(1, 75.2, 7.6))
+  make_iv(4.0, wt_i, tend = 240,
+          grid = sort(unique(c(seq(0, 10, 0.25), seq(10, 240, 5)))), id = i)
+}))
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod_final, cohort, returnType = "data.frame"))
+
+sim_vpc |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "Cc (ng/mL)",
+    title = "Final model -- 4 mg/kg VPC (median and 5th-95th percentiles)"
+  )
+```
+
+# Assumptions and deviations
+
+- **Concentration units.** The models carry amounts in mg and volumes in L, so
+  `central / vc` is mg/L; `Cc` multiplies by 1000 to give ng/mL, the units of the
+  assay (lower limit 5 ng/mL) and of EC50 (7580 ng/mL).
+- **Weight-proportional scaling.** All PK clearances and volumes scale in direct
+  proportion to body weight (the `ini()` values are the weight-normalised
+  quantities, e.g. mL/kg/min); `model()` multiplies by the subject's weight and
+  converts mL to L. No reference weight is involved because the scaling is strict
+  proportionality, as reported.
+- **Interim-model residual error.** Table 2 reports only typical values and
+  standard errors for the interim fit, with no inter-individual or residual-error
+  components. The maintainers therefore fixed the interim model's proportional
+  residual at zero rather than invent a variance; it is a typical-value model.
+- **PD inter-individual variability on gamma.** The Pharmacodynamic-modelling
+  text lists proportional IIV on E0, Emax, EC50 and Ke0, but Table 4 also reports
+  a CV% (35.6%) for the Hill coefficient gamma. The maintainers followed the
+  table and included IIV on gamma as well, since the tabulated CV% implies an
+  associated random effect.
+- **Theta-power units.** The paper reports absolute EEG theta-band power without
+  printing a unit (it is a spectral power measure, conventionally uV^2); the
+  baseline E0, Emax and additive residual labels are therefore marked "not
+  stated".
+- **PD residual error.** Table 4 reports a single "Residual error" value of 1.98
+  for the additive PD error model; the maintainers encoded it as the additive
+  residual standard deviation on theta power.
+- **Sequential PK/PD.** The authors fitted the PD sequentially on post-hoc
+  individual PK estimates. The packaged `..._pd` model reproduces the final PK
+  (with its IIV) and the PD layer together so it can be simulated directly;
+  users wanting the PK layer alone should use `RigbyJones_2010_org25435`.
+- **No correction notice** for this article was found on the BMC Anesthesiology
+  landing page as of 2026-12-24.

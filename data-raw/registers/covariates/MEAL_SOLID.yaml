@@ -1,0 +1,13 @@
+names:
+- MEAL_SOLID
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for solid meal (e.g., pancakes, eggs, chicken liver,
+  sandwich meals per Bonner 2015 supplementary Table 1).
+reference_category: 0 (not solid)
+example_models: Bonner_2015_gastric_emptying.R
+notes: Bonner 2015 Table 3 theta_Solid = 1.99. Mutually exclusive with the other MEAL_*
+  indicators.
+gloss: canonical for binary indicator for solid meal
+section: Formulation / assay / study

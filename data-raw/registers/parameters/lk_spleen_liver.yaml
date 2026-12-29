@@ -1,0 +1,9 @@
+names:
+- lk_spleen_liver
+type: paper-named-param
+role: Log-transformed spleen-to-liver transfer rate constant.
+example_models:
+- Elgrabli_2015_titaniumDioxideNanoparticle_rat.R
+- Morschhauser_2018_ibritumomabTiuxetan_fraction1.R
+gloss: canonical log-transformed spleen-to-liver transfer rate constant
+section: Paper-named mechanistic parameters

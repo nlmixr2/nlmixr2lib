@@ -429,7 +429,7 @@ Backing out the clearance implied by each published row makes the outlier
 unambiguous.
 
 ```{r inconsistency}
-cl_typ <- exp(ui$theta[["lcl_nonren"]]) + exp(ui$theta[["lcl_renal"]])
+cl_typ <- exp(ui$theta[["lcl_nonrenal"]]) + exp(ui$theta[["lcl_renal"]])
 
 published |>
   dplyr::mutate(

@@ -1,0 +1,31 @@
+names:
+- WBC_CAT_MID
+- WBC_CAT_HI
+- WBC_CAT_NR
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary indicators decomposing baseline total white
+  blood cell count into the immune-function strata used by Sun 2025: `WBC_CAT_MID`
+  = 1 for `>= 2.7 to < 7 x 10^9/L`, `WBC_CAT_HI` = 1 for `>= 7 x 10^9/L`, `WBC_CAT_NR`
+  = 1 when the baseline count was not reported. All three are 0 for the `< 2.7 x 10^9/L`
+  (leukopenic) reference stratum.'
+reference_category: 0 for all three indicators = `< 2.7 x 10^9/L`, i.e. the leukopenic
+  stratum, which carries the HIGHEST modelled neutropenia risk.
+example_models: Sun_2025_maribavir_neutropenia.R
+notes: 'Registered as a decomposed indicator set rather than derived inside `model()`
+  from the continuous general canonical `WBC`, for one reason that is not a matter
+  of taste: the `Not reported` stratum is a FITTED level with its own coefficient
+  (14 of 238 patients in Sun 2025) and cannot be expressed as a threshold on a numeric
+  `WBC` column. Once one level must be supplied as data the whole set is supplied
+  as data, so that the reference stratum is unambiguous. A downstream user holding
+  a continuous baseline `WBC` derives `WBC_CAT_MID = as.integer(WBC >= 2.7 & WBC <
+  7)` and `WBC_CAT_HI = as.integer(WBC >= 7)` with `WBC` in `10^9 cells/L`, and sets
+  `WBC_CAT_NR = 1` only where the count is genuinely absent. **Distinct from `WBC`**
+  (general scope, continuous, the underlying measurement) -- a model needing a smooth
+  exposure-response in leukocyte count should use `WBC`, not this set. Scope: specific;
+  the `2.7` and `7 x 10^9/L` cut-points are this analysis''s immune-function definition,
+  not a general clinical convention.'
+gloss: canonical for the categorised baseline total white-blood-cell immune-function
+  set
+section: Hematology

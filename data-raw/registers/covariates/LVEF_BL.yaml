@@ -1,0 +1,34 @@
+names:
+- LVEF_BL
+type: continuous
+scope: general
+units: '%'
+description: 'Pre-dose left ventricular ejection fraction (echocardiography or MUGA
+  scan), in percent, treated as a per-subject time-fixed covariate. Units: percentage
+  points of ejection fraction, e.g. 62; not a 0-1 fraction.'
+source_aliases:
+- alias: LVEF0
+  note: '`LVEF0` (in covariate rows) / `BL.LVEF` -- Merali 2024 Table 2 (''LVEF0 ~
+    log(LVEF0/74)'') and its Data S2 nlme script; no value transformation.'
+  from: bullet
+- alias: BASE
+  note: '`BASE` / ''Base'' -- Lutz 2026 Data S2 nlme script and Table 1 (''Base on
+    intercept''), in the LVEF model; no value transformation.'
+  from: bullet
+example_models:
+- Johnson_2024_osimertinib_lvef_osimertinib.R
+- Johnson_2024_osimertinib_lvef_az5104.R
+- Merali_2024_mavacamten_lvef.R
+- Wu_2025_mavacamten_lvef.R
+- Lutz_2026_aficamten_lvef.R
+notes: 'Reference: enters the founding models as an uncentred linear term on the logit,
+  `-0.087 * LVEF_BL` (per percentage point). Johnson 2024 does not tabulate the baseline
+  LVEF distribution of its analysis set. Merali 2024 centres it at 74% in power terms,
+  `(LVEF_BL / 74)^theta`. General scope. Member of the `_BL` cardiac anchor set with
+  `LVEDV_BL` / `LVESV_BL`; when both volumes are available, `LVEF_BL = 100 * (LVEDV_BL
+  - LVESV_BL) / LVEDV_BL`. Distinct from the `lvef` PD output, which carries the ejection
+  fraction through time. In Merali 2024 the model''s own baseline parameter LVEF0
+  is a separate, IIV-carrying quantity that the observed `LVEF_BL` only informs, so
+  the two are not interchangeable.'
+gloss: canonical for left ventricular ejection fraction at treatment baseline
+section: Vital signs

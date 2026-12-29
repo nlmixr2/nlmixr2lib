@@ -1,0 +1,26 @@
+names:
+- SUPINE_STAND_VEL_BL
+type: continuous
+scope: specific
+units: 1/s
+description: The subject's own rise-from-supine-to-stand (Gowers) timed-function-test
+  result at the baseline visit, converted from the time taken to a velocity in tasks
+  per second (1 / seconds), supplied as a time-fixed covariate column to a model whose
+  output is the same velocity (`supine_stand_vel`). A member of the `<MEASURE>_BL`
+  family.
+source_aliases:
+- alias: BSSTS
+  note: '`BSSTS`, `BSSTSYOUNG`, `BSSTSOLD` -- Park 2026 Supplement S2 Monolix column
+    naming.'
+  from: bullet
+example_models:
+- Park_2026_DMD_STS_FFSOL.R
+- Park_2026_DMD_STS_FFVL.R
+notes: 'Reference: entered as a power term `(SUPINE_STAND_VEL_BL / ref)^beta`. Reference
+  values: Park 2026 does not print them; 0.22 (boys younger than 7 years at baseline)
+  and 0.17 (older boys) were recovered from its Figure 4B. Units are tasks per second,
+  written `1/s`. A velocity, not the raw time (velocity = 1 / seconds). Missing values
+  from boys who can no longer rise are censored.'
+gloss: canonical for the subject's own baseline rise-from-supine-to-stand velocity
+  supplied as a covariate to a model whose output is that velocity
+section: Disease severity scores

@@ -1,0 +1,17 @@
+names:
+- CONC_DOXORUBICIN
+type: continuous
+scope: specific
+units: uM
+description: Nominal doxorubicin concentration applied to the well
+example_models:
+- Mody_2023_doxorubicin_dexrazoxane_static_jimt1.R
+- Mody_2023_doxorubicin_dexrazoxane_static_mdamb468.R
+notes: 'Reference: continuous; the reference is read from the model equations Experimentally
+  controlled assay input, constant over the 72 h exposure. Levels used: 0.005, 0.01,
+  0.05, 0.1, 0.5 and 1 uM (Figure 2A), crossed with the six DEX levels to give 36
+  combinations. In-vitro experimental input -- not in inst/references/covariate-columns.md,
+  whose canonical register covers human population-PK covariates and does not apply
+  to this in-vitro assay model (same treatment as Cnis / Cami in Landersdorfer_2013_nisin_amikacin.R).'
+gloss: canonical for nominal doxorubicin concentration applied to the well
+section: Drug exposure metrics

@@ -1,0 +1,17 @@
+names:
+- CONC_RBV_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Static ribavirin extracellular concentration in the in vitro time-kill
+  assay (ug/mL)
+example_models: PiresdeMello_2018_zika_FAV_IFN_RBV.R
+notes: 'Reference: continuous; the reference is read from the model equations Time-invariant.
+  RBV tested at 0, 1, 10, 100, and 1,000 ug/mL (Figure 1B). Set to 0 in regimens without
+  RBV. Drives three effects: the Hill-Imax inhibition of vi4 -> vi5 transit (Eq 11),
+  the FAV+RBV antagonism factor (Eq 13), and the first-order cytotoxicity rate k_cytotox
+  on uninfected and infected host cells and on the intracellular virus chain (Eq 12).
+  Paper-specific covariate.'
+gloss: canonical for static ribavirin extracellular concentration in the in vitro
+  time-kill assay
+section: Drug exposure metrics

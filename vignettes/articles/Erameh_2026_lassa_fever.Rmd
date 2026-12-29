@@ -1,0 +1,688 @@
+---
+title: "Favipiravir and ribavirin in Lassa fever (Erameh 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Favipiravir and ribavirin in Lassa fever (Erameh 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Erameh et al. (2026) report the SAFARI trial, an open-label randomised phase 2
+trial of high-dose oral favipiravir against intravenous ribavirin (the Irrua
+regimen, standard of care) in hospitalised Nigerian adults with Lassa fever.
+The paper fits four independent models, packaged here as four files that share
+this article:
+
+| Model file | What it describes | Source |
+|---|---|---|
+| `Erameh_2026_favipiravir` | One-compartment oral popPK of favipiravir with lag time, weight on CL/F, IIV on CL/F and lag time, IOV on ka and F | Extended Data Table 1 |
+| `Erameh_2026_ribavirin` | Three-compartment IV popPK of ribavirin with a female-sex effect on CL | Extended Data Table 1 |
+| `Erameh_2026_lassa_ct_gpc` | Linear mixed-effects model of the Lassa virus GPC-gene RT-PCR cycle threshold (Ct) over time, by treatment arm | Extended Data Table 4 |
+| `Erameh_2026_lassa_ct_l` | The same model for the L-gene Ct | Extended Data Table 4 |
+
+* Citation: `r rxode2::rxode(readModelDb("Erameh_2026_favipiravir"))$reference`
+* Article: <https://doi.org/10.1038/s41591-026-04402-w> (open access; PMC13375587)
+
+```{r load-models}
+fav_mod <- readModelDb("Erameh_2026_favipiravir")
+rib_mod <- readModelDb("Erameh_2026_ribavirin")
+gpc_mod <- readModelDb("Erameh_2026_lassa_ct_gpc")
+l_mod <- readModelDb("Erameh_2026_lassa_ct_l")
+fav_ui <- rxode2::rxode2(fav_mod)
+rib_ui <- rxode2::rxode2(rib_mod)
+gpc_ui <- rxode2::rxode2(gpc_mod)
+l_ui <- rxode2::rxode2(l_mod)
+```
+
+# Population
+
+Forty-one adults with mild-to-moderate, RT-PCR-confirmed Lassa fever were
+randomised at two Nigerian reference centres (Irrua Specialist Teaching
+Hospital, Edo, and Federal Medical Center Owo, Ondo) between August 2021 and
+October 2022: 20 to favipiravir and 21 to ribavirin. One ribavirin participant
+was a screening failure and was discontinued at once, so 40 participants (20
+per arm) form the per-protocol population used for all pharmacometric
+analyses. All were of Black/African descent; the favipiravir arm had a median
+age of 40 years (IQR 25-51), median weight 63 kg (IQR 56-72) and 55% women,
+and the ribavirin arm a median age of 36 years (IQR 27-46), median weight
+64 kg (IQR 59-69) and 38% women (Erameh 2026 Table 1).
+
+Favipiravir (200 mg tablets) was given as 2400 mg at 0 h, 2400 mg at 8 h and
+1200 mg at 16 h on day 1, then 1200 mg twice daily on days 2-10. Ribavirin was
+given intravenously at 100 mg/kg on day 1 (two thirds at once, one third 8 h
+later, at most 7 g), 25 mg/kg once daily on days 2-7 and 12.5 mg/kg once daily
+on days 8-10. Plasma concentrations were sampled before dosing and on days 1,
+2, 4, 6, 7, 8 and 10, with serial samples 0.5-12 h after the first dose and
+1 and 4 h after the day-7 dose; Lassa virus RT-PCR Ct values were measured
+before treatment and every other day. All models were fitted in NONMEM 7.5
+(FOCE-I), with a 1500-sample nonparametric bootstrap for parameter
+uncertainty.
+
+The same information is available programmatically, e.g.
+`readModelDb("Erameh_2026_favipiravir")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. They are
+collected here for review.
+
+| Model | Parameter | Value | Source location |
+|---|---|---|---|
+| favipiravir | `lcl` (CL/F at 62.5 kg) | log(2.42) L/h | Extended Data Table 1, 'Theta CL' |
+| favipiravir | `e_wt_cl` | 1.18 | Extended Data Table 1, 'COV WT'; CL = Theta_CL * (WT/62.5)^COV_WT |
+| favipiravir | `lvc` (V/F) | log(41.5) L | Extended Data Table 1, 'Theta V' |
+| favipiravir | `lka` | log(1.65) 1/h | Extended Data Table 1, 'Theta ka' |
+| favipiravir | `ltlag` | log(0.316) h | Extended Data Table 1, 'Theta ALAG' |
+| favipiravir | `lfdepot` | fixed(log(1)) | Extended Data Table 1, 'F = Theta F' (no estimate printed; only IOV) |
+| favipiravir | `etalcl` | log(1 + 0.408^2) | Extended Data Table 1, IIV CL 40.8 %CV |
+| favipiravir | `etaltlag` | log(1 + 0.383^2) | Extended Data Table 1, IIV ALAG 38.3 %CV |
+| favipiravir | `etaiov_lka_1..10` | log(1 + 2.077^2) | Extended Data Table 1, IOV ka 207.7 %CV |
+| favipiravir | `etaiov_lfdepot_1..10` | log(1 + 0.328^2) | Extended Data Table 1, IOV F 32.8 %CV |
+| favipiravir | `propSd` | 0.302 | Extended Data Table 1, sigma proportional 30.2 %CV |
+| ribavirin | `lcl` (males) | log(10.9) L/h | Extended Data Table 1, 'Theta CL' |
+| ribavirin | `e_sexf_cl` | -0.366 | Extended Data Table 1, 'COV SEX (if female)'; CL = Theta_CL * (1 + COV_SEX) |
+| ribavirin | `lvc` (V1) | log(34.4) L | Extended Data Table 1, 'Theta V1' |
+| ribavirin | `lvp` (V2) | log(929) L | Extended Data Table 1, 'Theta V2' |
+| ribavirin | `lvp2` (V3) | log(96.8) L | Extended Data Table 1, 'Theta V3' |
+| ribavirin | `lq` (Q2) | log(14.6) L/h | Extended Data Table 1, 'Theta Q2' |
+| ribavirin | `lq2` (Q3) | log(23.0) L/h | Extended Data Table 1, 'Theta Q3' |
+| ribavirin | `etalcl`, `etalvc`, `etalq` | log(1 + CV^2), CV 30.7 / 44.1 / 41.5% | Extended Data Table 1, IIV CL, V1, Q2 |
+| ribavirin | `propSd` | 0.264 | Extended Data Table 1, sigma proportional 26.4 %CV |
+| Ct GPC | `rbase` (Ct0) | 34.5 | Extended Data Table 4, 'Theta Ct0' |
+| Ct GPC | `slope` (alpha, ribavirin) | 0.0714 1/h | Extended Data Table 4, 'Theta alpha, ribavirin' |
+| Ct GPC | `e_trt_favipiravir_slope` | 0.0467 / 0.0714 - 1 | Extended Data Table 4, 'Theta alpha, favipiravir' = 0.0467 1/h |
+| Ct GPC | `etarbase + etaslope` | 0.084^2, 0.0134, 0.359^2 | Extended Data Table 4, IIV 8.4 / 35.9 %CV, covariance 0.0134 |
+| Ct GPC | `propSd_pcr_ct` | 0.090 | Extended Data Table 4, sigma proportional 9.0 %CV |
+| Ct L | `rbase` (Ct0) | 35.5 | Extended Data Table 4, 'Theta Ct0' |
+| Ct L | `slope` (alpha, ribavirin) | 0.0937 1/h | Extended Data Table 4, 'Theta alpha, ribavirin' |
+| Ct L | `e_trt_favipiravir_slope` | 0.0606 / 0.0937 - 1 | Extended Data Table 4, 'Theta alpha, favipiravir' = 0.0606 1/h |
+| Ct L | `etarbase + etaslope` | 0.097^2, 0.00748, 0.346^2 | Extended Data Table 4, IIV 9.7 / 34.6 %CV, covariance 0.00748 |
+| Ct L | `propSd_pcr_ct` | 0.106 | Extended Data Table 4, sigma proportional 10.6 %CV |
+| all | Structural equations | -- | Results 'Pharmacokinetics of favipiravir'; Methods 'Statistical analysis' (Ct = Ct0 + alpha * t) |
+
+# Virtual cohorts
+
+All between-subject and between-occasion random effects are drawn in base R
+from the packaged `omega` matrices with a fixed seed and passed to
+`rxSolve()` through `params`, with the model's own random effects zeroed. The
+cohorts are therefore identical on every machine and rxode2 version, which
+keeps the numerical checks below reproducible. Body weight is log-normal
+around the arm's median weight with a spread that reproduces its IQR, as the
+paper's own dosing simulations did ("body weight was sampled from the mean and
+variance of the study population assuming a log-normal distribution").
+
+```{r cohort-helpers}
+draw_etas <- function(omega, n, seed) {
+  set.seed(seed)
+  z <- matrix(stats::rnorm(n * nrow(omega)), n, nrow(omega))
+  out <- as.data.frame(z %*% chol(omega))
+  names(out) <- rownames(omega)
+  out
+}
+draw_wt <- function(n, med, q1, q3, seed) {
+  set.seed(seed)
+  exp(stats::rnorm(n, log(med), (log(q3) - log(q1)) / (2 * stats::qnorm(0.75))))
+}
+n_sub <- 200
+```
+
+# Favipiravir
+
+## Dosing regimens
+
+The study regimen (R0) and the regimen the authors propose for further
+development (R3: 2400 mg twice daily on day 1, then 1600 mg twice daily on
+days 2-10; Extended Data Table 5) are simulated. Each record carries the
+inter-occasion index of its treatment day (`OCC` = 1 on day 1, ..., 10 on
+day 10); doses fall at the start of their day's interval, so every record in a
+lag window carries its own dose's occasion.
+
+```{r fav-cohort}
+fav_regimens <- list(
+  R0 = data.frame(time = c(0, 8, 16, 24 + 12 * (0:17)), amt = c(2400, 2400, 1200, rep(1200, 18))),
+  R3 = data.frame(time = c(0, 12, 24 + 12 * (0:17)), amt = c(2400, 2400, rep(1600, 18)))
+)
+fav_obs_t <- seq(0, 240, by = 0.1)
+
+fav_etas <- draw_etas(fav_ui$omega, n_sub, seed = 20261224)
+fav_params <- data.frame(id = seq_len(n_sub), fav_etas)
+fav_wt <- data.frame(id = seq_len(n_sub), WT = draw_wt(n_sub, 63, 56, 72, seed = 1001))
+
+make_fav_events <- function(reg) {
+  one <- dplyr::bind_rows(
+    data.frame(time = reg$time, amt = reg$amt, evid = 1L, cmt = "depot"),
+    data.frame(time = fav_obs_t, amt = 0, evid = 0L, cmt = "central")
+  )
+  tidyr::crossing(id = seq_len(n_sub), one) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(OCC = pmin(floor(time / 24) + 1, 10)) |>
+    dplyr::left_join(fav_wt, by = "id")
+}
+
+# zeroRe() removes the model's own random effects; the drawn etas come in
+# through params. rxSolve warns that a multi-subject solve has no omega.
+fav_sim <- lapply(names(fav_regimens), function(rg) {
+  sim <- suppressWarnings(rxode2::rxSolve(
+    rxode2::zeroRe(fav_mod),
+    events = make_fav_events(fav_regimens[[rg]]),
+    params = fav_params,
+    addlKeepsCov = FALSE,
+    covsInterpolation = "locf",
+    returnType = "data.frame"
+  ))
+  dplyr::mutate(sim, regimen = rg)
+}) |>
+  dplyr::bind_rows()
+```
+
+## Concentration-time profiles (Extended Data Fig. 2)
+
+```{r fav-profile, fig.cap = "Favipiravir total and unbound (fu = 0.456) concentrations: median and 5th-95th / 25th-75th percentile bands of 200 virtual patients for the study regimen R0 and the proposed regimen R3. Replicates the upper panels of Extended Data Fig. 2 of Erameh 2026 (shown there for R3)."}
+fu <- 0.456
+ic <- c(IC50 = 4.60, IC90 = 6.79, IC99 = 10.93)
+fav_band <- fav_sim |>
+  dplyr::filter(time %in% seq(0, 240, by = 0.5)) |>
+  dplyr::mutate(total = Cc, unbound = fu * Cc) |>
+  tidyr::pivot_longer(c(total, unbound), names_to = "fraction", values_to = "conc") |>
+  dplyr::group_by(regimen, fraction, time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(conc, 0.05), p25 = stats::quantile(conc, 0.25),
+    p50 = stats::median(conc), p75 = stats::quantile(conc, 0.75),
+    p95 = stats::quantile(conc, 0.95), .groups = "drop"
+  )
+ggplot(fav_band, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, fill = "purple4") +
+  geom_ribbon(aes(ymin = p25, ymax = p75), alpha = 0.35, fill = "purple4") +
+  geom_line(aes(y = p50), colour = "purple4") +
+  # the inhibitory concentrations are unbound values
+  geom_hline(
+    data = data.frame(fraction = "unbound", target = names(ic), ic = unname(ic)),
+    aes(yintercept = ic, linetype = target)
+  ) +
+  facet_grid(fraction ~ regimen, scales = "free_y") +
+  labs(x = "Time (h)", y = "Favipiravir (mg/L)")
+```
+
+## NCA against Table 2
+
+Table 2 of the paper gives the median of the individual (post hoc) exposure
+metrics of the 20 favipiravir patients on the study regimen. The same metrics
+are computed with PKNCA on the R0 virtual cohort: AUC, Cmax and Tmax over the first
+24 h, Cmax over the day-7 morning dosing interval (144-156 h; the paper's
+steady-state Tmax of 145.3 h falls in it), and AUC over the whole 240-h
+course. The paper's steady-state Tmax is a time since the first dose with an
+IQR of 74.1-149.2 h, so the window it was taken over is not clear and it is
+not compared.
+
+```{r fav-nca}
+fav_r0 <- dplyr::filter(fav_sim, regimen == "R0")
+windows <- data.frame(
+  window = c("Day 1 (0-24 h)", "Day 7 (144-156 h)", "Course (0-240 h)"),
+  start = c(0, 144, 0), end = c(24, 156, 240)
+)
+# Each window gets only its own records: 0.1 h inside the short windows,
+# 0.5 h over the whole course.
+fav_conc <- fav_r0 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc) |>
+  tidyr::crossing(windows) |>
+  dplyr::filter(
+    time >= start, time <= end,
+    window != "Course (0-240 h)" | abs(time / 0.5 - round(time / 0.5)) < 1e-6
+  ) |>
+  dplyr::select(window, id, time, Cc)
+fav_dose <- tidyr::crossing(windows["window"], fav_regimens$R0, id = seq_len(n_sub))
+fav_int <- dplyr::bind_rows(
+  data.frame(window = windows$window[1], start = 0, end = 24, auclast = TRUE, cmax = TRUE, tmax = TRUE),
+  data.frame(window = windows$window[2], start = 144, end = 156, auclast = FALSE, cmax = TRUE, tmax = FALSE),
+  data.frame(window = windows$window[3], start = 0, end = 240, auclast = TRUE, cmax = FALSE, tmax = FALSE)
+)
+fav_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(fav_conc, Cc ~ time | window + id),
+  PKNCA::PKNCAdose(fav_dose, amt ~ time | window + id),
+  intervals = fav_int
+))
+fav_ref <- data.frame(
+  window = windows$window,
+  auclast = c(1472.7, NA, 9275.0),
+  cmax = c(87.3, 50.9, NA),
+  tmax = c(10.5, NA, NA)
+)
+fav_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = fav_nca,
+  reference = fav_ref,
+  by = "window",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", tmax = "h")
+)
+knitr::kable(fav_cmp, caption = "Favipiravir, study regimen: median PKNCA metrics of 200 virtual patients (Simulated) against the medians of Erameh 2026 Table 2 (Reference).")
+```
+
+```{r fav-nca-gate}
+fav_med <- as.data.frame(fav_nca$result) |>
+  dplyr::filter(!is.na(PPORRES)) |>
+  dplyr::group_by(window, PPTESTCD) |>
+  dplyr::summarise(sim = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(fav_ref, -window, names_to = "PPTESTCD", values_to = "ref") |> dplyr::filter(!is.na(ref)),
+    by = c("window", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct = 100 * (sim / ref - 1))
+# Cohort medians of a fixed, base-R-drawn cohort. A wrong CL, V, ka, lag or
+# dose moves these by tens of percent.
+stopifnot(nrow(fav_med) == 5L, all(abs(fav_med$pct) < 25))
+```
+
+The day-1 metrics, which depend on absorption and volume, reproduce the paper
+within a few percent. The course AUC sits above the paper's median, within its
+IQR (7139-15795 mg h/L); the individual CL/F values behind Table 2 have a
+median of 2.7 L/h (IQR 1.7-3.5), slightly above the typical 2.42 L/h at
+62.5 kg.
+
+The terminal half-life follows from the typical CL/F and V/F:
+
+```{r fav-half-life}
+fav_thalf <- log(2) * 41.5 / (2.42 * (63 / 62.5)^1.18)
+fav_thalf
+```
+
+`r round(fav_thalf, 1)` h at the arm's median weight of 63 kg, against a
+median individual half-life of 10.9 h (IQR 8.2-17.1) in Table 2.
+
+A single dose checks the mass balance of the implementation: with F = 1,
+AUC from zero to infinity must equal Dose / CL/F.
+
+```{r fav-mass-balance}
+mb_ev <- dplyr::bind_rows(
+  data.frame(id = 1, time = 0, amt = 1200, evid = 1L, cmt = "depot"),
+  data.frame(id = 1, time = seq(0, 400, by = 0.05), amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(WT = 62.5, OCC = 1)
+mb <- rxode2::rxSolve(rxode2::zeroRe(fav_mod), mb_ev, returnType = "data.frame")
+mb_auc <- sum(diff(mb$time) * (head(mb$Cc, -1) + tail(mb$Cc, -1)) / 2)
+mb_tail <- utils::tail(mb$Cc, 1) * 41.5 / 2.42
+c(auc_numeric = mb_auc + mb_tail, dose_over_cl = 1200 / 2.42)
+# Same parameters on both sides; only trapezoid error separates them.
+stopifnot(abs((mb_auc + mb_tail) / (1200 / 2.42) - 1) < 0.001)
+```
+
+## Time above the inhibitory concentrations (Extended Data Table 6)
+
+The authors simulated the time unbound favipiravir exceeds the in-vitro IC50
+(4.60 mg/L), IC90 (6.79 mg/L) and IC99 (10.93 mg/L) within each 24-h day,
+with fu = 0.456. The same summary is computed for R0 and R3: the median and
+5th percentile of the per-patient daily percentage, for day 1 and pooled over
+days 2-10.
+
+```{r fav-tat}
+fav_tat <- fav_sim |>
+  dplyr::filter(time < 240) |>
+  dplyr::mutate(day = floor(time / 24) + 1, cu = fu * Cc) |>
+  dplyr::group_by(regimen, id, day) |>
+  dplyr::summarise(
+    IC50 = 100 * mean(cu > ic[["IC50"]]),
+    IC90 = 100 * mean(cu > ic[["IC90"]]),
+    IC99 = 100 * mean(cu > ic[["IC99"]]),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(IC50, IC90, IC99), names_to = "target", values_to = "pct") |>
+  dplyr::mutate(period = ifelse(day == 1, "day1", "day2_10")) |>
+  dplyr::group_by(regimen, target, period) |>
+  dplyr::summarise(median = stats::median(pct), p05 = stats::quantile(pct, 0.05), .groups = "drop")
+
+tat_ref <- tibble::tribble(
+  ~regimen, ~target, ~period, ~median_ref, ~p05_ref,
+  "R0", "IC50", "day1", 98, 94, "R0", "IC50", "day2_10", 100, 93,
+  "R0", "IC90", "day1", 98, 91, "R0", "IC90", "day2_10", 100, 72,
+  "R0", "IC99", "day1", 97, 66, "R0", "IC99", "day2_10", 98, 33,
+  "R3", "IC50", "day1", 98, 93, "R3", "IC50", "day2_10", 100, 99,
+  "R3", "IC90", "day1", 98, 86, "R3", "IC90", "day2_10", 100, 90,
+  "R3", "IC99", "day1", 95, 50, "R3", "IC99", "day2_10", 100, 58
+)
+tat_cmp <- dplyr::left_join(fav_tat, tat_ref, by = c("regimen", "target", "period"))
+tat_cmp |>
+  dplyr::mutate(median = round(median, 1), p05 = round(p05, 1)) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Target" = target, "Period" = period,
+    "Median (sim)" = median, "Median (paper)" = median_ref,
+    "5th pct (sim)" = p05, "5th pct (paper)" = p05_ref
+  ) |>
+  knitr::kable(caption = "Percent of each day with unbound favipiravir above the target: 200 virtual patients (sim) against Extended Data Table 6 of Erameh 2026 (paper).")
+```
+
+```{r fav-tat-gate}
+# The day-1 median is set by the absorption lag and the loading dose, the
+# day 2-10 median by CL/F and the maintenance dose.
+stopifnot(
+  all(abs(tat_cmp$median[tat_cmp$period == "day1"] - tat_cmp$median_ref[tat_cmp$period == "day1"]) < 3),
+  all(tat_cmp$median[tat_cmp$period == "day2_10"] >= 97)
+)
+```
+
+The medians match the paper to within 2 percentage points for both regimens,
+including the roughly 2% of day 1 lost to the absorption lag. The 5th
+percentiles agree to within about 10 percentage points. They are set by
+the between-occasion variability on ka (207.7 %CV) and F, whose spread over
+occasions depends on how an occasion is defined, which the paper does not
+state (see Assumptions).
+
+# Ribavirin
+
+## Dosing and infusion duration
+
+The Irrua regimen is dosed by body weight. The paper does not state the
+infusion duration. Its Fig. 2 shows individual predictions peaking near
+50 mg/L after the 25 mg/kg maintenance doses, close to the bolus value
+(25 mg/kg x 64 kg / 34.4 L = 46.5 mg/L), so the doses are given here as IV
+boluses. The table shows that the duration changes only Cmax.
+
+```{r rib-events}
+rib_dose_times <- c(0, 8, 24 * (1:9))
+rib_dose_mgkg <- c(100 * 2 / 3, 100 / 3, rep(25, 6), rep(12.5, 3))
+rib_obs_t <- seq(0, 240, by = 0.1)
+make_rib_events <- function(ids, wt, sexf, dur = 0) {
+  doses <- tidyr::crossing(id = ids, data.frame(time = rib_dose_times, mgkg = rib_dose_mgkg)) |>
+    dplyr::left_join(data.frame(id = ids, WT = wt), by = "id") |>
+    dplyr::group_by(id) |>
+    # day-1 total capped at 7 g
+    dplyr::mutate(amt = ifelse(time < 24, mgkg * pmin(WT, 7000 / 100), mgkg * WT)) |>
+    dplyr::ungroup() |>
+    dplyr::transmute(id, time, amt, evid = 1L, cmt = "central")
+  if (dur > 0) doses$dur <- dur
+  obs <- tidyr::crossing(id = ids, time = rib_obs_t) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::left_join(data.frame(id = ids, SEXF = sexf), by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+auc_trap <- function(t, c, a, b) {
+  i <- t >= a & t <= b
+  sum(diff(t[i]) * (head(c[i], -1) + tail(c[i], -1)) / 2)
+}
+rib_dur <- tidyr::crossing(dur = c(0, 0.5, 1), SEXF = 0:1) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = list(rxode2::rxSolve(
+    rxode2::zeroRe(rib_mod), make_rib_events(1, 64, SEXF, dur),
+    returnType = "data.frame"
+  ))) |>
+  dplyr::mutate(
+    cmax = max(sim$Cc, na.rm = TRUE),
+    auc24 = auc_trap(sim$time, sim$Cc, 0, 24),
+    auc240 = auc_trap(sim$time, sim$Cc, 0, 240)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(-sim)
+rib_dur |>
+  dplyr::mutate(dplyr::across(c(cmax, auc24, auc240), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Infusion duration (h; 0 = bolus)" = dur, "SEXF" = SEXF, "Cmax (mg/L)" = cmax,
+    "AUC0-24 (mg*h/L)" = auc24, "AUC0-240 (mg*h/L)" = auc240
+  ) |>
+  knitr::kable(caption = "Typical-value ribavirin exposure at 64 kg by assumed infusion duration and sex.")
+```
+
+## Half-lives (Table 2)
+
+The three disposition half-lives follow from the eigenvalues of the typical
+three-compartment system.
+
+```{r rib-half-lives}
+rib_thalf <- function(cl) {
+  vc <- 34.4; vp <- 929; vp2 <- 96.8; q <- 14.6; q2 <- 23.0
+  k <- matrix(c(
+    -(cl + q + q2) / vc, q / vc, q2 / vc,
+    q / vp, -q / vp, 0,
+    q2 / vp2, 0, -q2 / vp2
+  ), 3, byrow = TRUE)
+  sort(log(2) / -Re(eigen(k)$values))
+}
+rib_hl <- data.frame(
+  phase = c("T1/2 1-CMT", "T1/2 2-CMT", "T1/2 3-CMT"),
+  male = rib_thalf(10.9),
+  female = rib_thalf(10.9 * (1 - 0.366)),
+  paper_median = c(0.5, 5.6, 117.3),
+  paper_iqr = c("0.4-0.6", "5.3-6.9", "99.3-147.6")
+)
+rib_hl |>
+  dplyr::mutate(male = round(male, 2), female = round(female, 2)) |>
+  dplyr::rename(
+    "Phase" = phase, "Typical male (h)" = male, "Typical female (h)" = female,
+    "Table 2 median (h)" = paper_median, "Table 2 IQR (h)" = paper_iqr
+  ) |>
+  knitr::kable(caption = "Ribavirin disposition half-lives: typical values of the packaged model against Erameh 2026 Table 2.")
+# Each typical half-life lies inside the paper's IQR for at least one sex.
+stopifnot(all(
+  (rib_hl$male >= c(0.4, 5.3, 99.3) & rib_hl$male <= c(0.6, 6.9, 147.6)) |
+    (rib_hl$female >= c(0.4, 5.3, 99.3) & rib_hl$female <= c(0.6, 6.9, 147.6))
+))
+```
+
+## Virtual cohort and NCA against Table 2
+
+```{r rib-cohort}
+rib_etas <- draw_etas(rib_ui$omega, n_sub, seed = 20261225)
+rib_params <- data.frame(id = seq_len(n_sub), rib_etas)
+rib_wt <- draw_wt(n_sub, 64, 59, 69, seed = 1002)
+set.seed(1003)
+rib_sexf <- stats::rbinom(n_sub, 1, 0.38)
+rib_sim <- suppressWarnings(rxode2::rxSolve(
+  rxode2::zeroRe(rib_mod),
+  events = make_rib_events(seq_len(n_sub), rib_wt, rib_sexf),
+  params = rib_params,
+  returnType = "data.frame"
+))
+```
+
+```{r rib-profile, fig.cap = "Ribavirin concentrations on the Irrua regimen: median and 5th-95th percentile band of 200 virtual patients (38% women), log scale. Compare the individual profiles in the lower panel of Erameh 2026 Fig. 2."}
+rib_sim |>
+  dplyr::filter(time %in% seq(0, 240, by = 0.5)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc), p95 = stats::quantile(Cc, 0.95)) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "firebrick") +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Ribavirin (mg/L)")
+```
+
+```{r rib-nca}
+rib_conc <- rib_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc) |>
+  tidyr::crossing(window = c("Day 1 (0-24 h)", "Course (0-240 h)")) |>
+  dplyr::filter(
+    (window == "Day 1 (0-24 h)" & time <= 24) |
+      (window == "Course (0-240 h)" & abs(time / 0.5 - round(time / 0.5)) < 1e-6)
+  )
+rib_dose_df <- make_rib_events(seq_len(n_sub), rib_wt, rib_sexf) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt)
+rib_dose_df <- tidyr::crossing(window = c("Day 1 (0-24 h)", "Course (0-240 h)"), rib_dose_df)
+rib_int <- data.frame(
+  window = c("Day 1 (0-24 h)", "Course (0-240 h)"),
+  start = c(0, 0), end = c(24, 240),
+  auclast = c(TRUE, TRUE), cmax = c(TRUE, FALSE)
+)
+rib_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(rib_conc, Cc ~ time | window + id),
+  PKNCA::PKNCAdose(rib_dose_df, amt ~ time | window + id),
+  intervals = rib_int
+))
+rib_ref <- data.frame(
+  window = c("Day 1 (0-24 h)", "Course (0-240 h)"),
+  auclast = c(263.4, 1397.4),
+  cmax = c(111.1, NA)
+)
+rib_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = rib_nca,
+  reference = rib_ref,
+  by = "window",
+  units = c(auclast = "mg*h/L", cmax = "mg/L")
+)
+knitr::kable(rib_cmp, caption = "Ribavirin: median PKNCA metrics of 200 virtual patients (Simulated) against the medians of Erameh 2026 Table 2 (Reference).")
+
+rib_med <- as.data.frame(rib_nca$result) |>
+  dplyr::filter(!is.na(PPORRES), PPTESTCD == "auclast") |>
+  dplyr::group_by(window) |>
+  dplyr::summarise(sim = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(rib_ref, by = "window") |>
+  dplyr::mutate(pct = 100 * (sim / auclast - 1))
+stopifnot(nrow(rib_med) == 2L, all(abs(rib_med$pct) < 20))
+```
+
+The cohort medians lie 8-16% above the paper's medians of the individual
+estimates: inside the paper's IQR for AUC0-24 (241.6-307.0 mg h/L) and just
+above its upper quartile for AUC0-240 (1593.8 mg h/L). Cmax depends on the
+assumed bolus administration (see above).
+
+# Lassa virus RT-PCR Ct
+
+Both Ct models are linear in time from the value at study inclusion,
+`pcr_ct = Ct0 * (1 + eta_Ct0) + alpha * (1 + eta_alpha) * t`, with the typical
+alpha 35% lower on favipiravir than on ribavirin for both target genes. A
+negative RT-PCR is reported as Ct above 45 and was handled as censored above
+45 cycles (M3) in the fit; the plots below cap predictions at 45 for display,
+as Extended Data Fig. 1 does.
+
+```{r ct-cohort}
+ct_sim <- function(ui, mod, seed) {
+  etas <- draw_etas(ui$omega, 2 * n_sub, seed)
+  ev <- tidyr::crossing(id = seq_len(2 * n_sub), time = seq(0, 240, by = 4)) |>
+    dplyr::mutate(evid = 0L, amt = 0, TRT_FAVIPIRAVIR = as.integer(id > n_sub))
+  suppressWarnings(rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = ev,
+    params = data.frame(id = seq_len(2 * n_sub), etas),
+    returnType = "data.frame"
+  )) |>
+    dplyr::mutate(arm = ifelse(TRT_FAVIPIRAVIR == 1, "Favipiravir", "Ribavirin"))
+}
+ct_all <- dplyr::bind_rows(
+  dplyr::mutate(ct_sim(gpc_ui, gpc_mod, 31), gene = "GPC gene"),
+  dplyr::mutate(ct_sim(l_ui, l_mod, 32), gene = "L gene")
+)
+```
+
+```{r ct-figure, fig.cap = "Lassa virus RT-PCR Ct over time for 20 virtual patients per arm (thin lines) and the typical patient (thick lines), capped at 45 for display. Compare Extended Data Fig. 1 of Erameh 2026."}
+ct_typ <- tidyr::crossing(gene = c("GPC gene", "L gene"), arm = c("Ribavirin", "Favipiravir"), time = seq(0, 240, by = 4)) |>
+  dplyr::mutate(
+    ct0 = ifelse(gene == "GPC gene", 34.5, 35.5),
+    alpha = dplyr::case_when(
+      gene == "GPC gene" & arm == "Ribavirin" ~ 0.0714,
+      gene == "GPC gene" ~ 0.0467,
+      arm == "Ribavirin" ~ 0.0937,
+      TRUE ~ 0.0606
+    ),
+    pcr_ct = pmin(ct0 + alpha * time, 45)
+  )
+ct_all |>
+  dplyr::filter((id <= 20) | (id > n_sub & id <= n_sub + 20)) |>
+  dplyr::mutate(pcr_ct = pmin(pcr_ct, 45)) |>
+  ggplot(aes(time, pcr_ct, colour = arm)) +
+  geom_line(aes(group = id), alpha = 0.3) +
+  geom_line(data = ct_typ, linewidth = 1.2) +
+  facet_wrap(~gene) +
+  scale_colour_manual(values = c(Favipiravir = "purple4", Ribavirin = "palevioletred")) +
+  labs(x = "Time since inclusion (h)", y = "Ct value", colour = "Drug")
+```
+
+Table 4 of the paper reports, per arm and gene, the median baseline Ct and
+the median rise from baseline to the last sample, with a negative RT-PCR set
+to Ct 46. The virtual cohort gives the same summary with the last sample on
+day 10 (216 h).
+
+```{r ct-table}
+ct_summary <- ct_all |>
+  dplyr::filter(time %in% c(0, 216)) |>
+  dplyr::group_by(gene, arm, id) |>
+  dplyr::summarise(
+    base = pcr_ct[time == 0],
+    rise = pmin(pcr_ct[time == 216], 46) - pcr_ct[time == 0],
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(gene, arm) |>
+  dplyr::summarise(base = stats::median(base), rise = stats::median(rise), .groups = "drop")
+ct_ref <- tibble::tribble(
+  ~gene, ~arm, ~base_ref, ~rise_ref,
+  "GPC gene", "Ribavirin", 34.4, 9.4,
+  "GPC gene", "Favipiravir", 34.9, 8.9,
+  "L gene", "Ribavirin", 35.4, 9.6,
+  "L gene", "Favipiravir", 36.0, 8.4
+)
+ct_cmp <- dplyr::left_join(ct_summary, ct_ref, by = c("gene", "arm"))
+ct_cmp |>
+  dplyr::mutate(base = round(base, 1), rise = round(rise, 1)) |>
+  dplyr::rename(
+    "Gene" = gene, "Arm" = arm, "Baseline Ct (sim)" = base, "Baseline Ct (Table 4)" = base_ref,
+    "Rise (sim)" = rise, "Rise (Table 4)" = rise_ref
+  ) |>
+  knitr::kable(caption = "Median baseline Ct and median rise over the study: 200 virtual patients per arm against the observed medians of Erameh 2026 Table 4.")
+# Baselines are set by Ct0, the rises by alpha and the 46-cycle cap.
+stopifnot(
+  nrow(ct_cmp) == 4L,
+  all(abs(ct_cmp$base - ct_cmp$base_ref) < 1.5),
+  all(abs(ct_cmp$rise - ct_cmp$rise_ref) < 2.5)
+)
+```
+
+The typical patient reaches the 45-cycle limit (negative RT-PCR) after
+`r round((45 - 34.5) / 0.0714)` h on ribavirin and
+`r round((45 - 34.5) / 0.0467)` h on favipiravir for the GPC gene, and after
+`r round((45 - 35.5) / 0.0937)` h and `r round((45 - 35.5) / 0.0606)` h for the
+L gene.
+
+# Assumptions and deviations
+
+* **Occasions for the favipiravir IOV.** The paper reports inter-occasion
+  variability on ka (207.7 %CV) and F (32.8 %CV) but does not define an
+  occasion. The model uses one occasion per treatment day (`OCC` = 1-10, all
+  occasions sharing one variance). With such large IOV on ka, the
+  distribution tails of simulated exposure, for example the 5th percentile of
+  the time above IC99, depend on this choice; medians do not.
+* **Typical bioavailability.** Extended Data Table 1 writes `F = Theta_F` but
+  prints no estimate, only its IOV; F is fixed at 1, so CL and V are apparent
+  (CL/F, V/F).
+* **Normal random effects of the Ct models.** The Extended Data Table 4
+  footnote says the IIV is normally distributed and reported as
+  omega = sqrt(omega^2) in %CV. The models therefore use proportional normal
+  etas, `Ct0_i = Ct0 * (1 + eta)`, with variance (CV/100)^2. The printed
+  covariances confirm this scale: 0.0134 / (0.084 x 0.359) = 0.44 and
+  0.00748 / (0.097 x 0.346) = 0.22, the correlations the table prints.
+* **One covariance for both arms.** The Results say that a significant
+  Ct0-alpha correlation was seen for favipiravir but not for ribavirin, while
+  Extended Data Table 4 prints a single covariance per gene. The models carry
+  that single covariance for both arms.
+* **Treatment effect on alpha.** The paper estimates alpha separately per arm.
+  The models keep the ribavirin value as `slope` and express favipiravir as a
+  fractional change, `e_trt_favipiravir_slope = 0.0467 / 0.0714 - 1` (GPC)
+  and `0.0606 / 0.0937 - 1` (L), which reproduces the printed favipiravir
+  value exactly. Its bootstrap CI is the paper's CI of the favipiravir alpha
+  (0.0346-0.0597 and 0.0401-0.0954), not a CI of the ratio.
+* **Censoring above 45 cycles.** The fit used the M3 method for Ct values
+  above 45 (negative RT-PCR). This is a property of the data, not the model:
+  when fitting these models, flag those records as censored above 45 (for
+  nlmixr2, `CENS = -1` with `DV = 45`). The models themselves do not cap Ct.
+* **Time origin of the Ct models.** `t` is hours since study inclusion, when
+  the baseline sample was drawn just before the first dose.
+* **Ribavirin infusion duration** is not reported; doses are simulated as IV
+  boluses (see the table above), which affects only Cmax.
+* **Ribavirin day-1 cap.** The 7 g limit on day 1 is applied to the day-1
+  total (two thirds and one third of `min(WT, 70 kg) x 100 mg/kg`).
+* **Virtual cohort weights** are log-normal around each arm's median weight
+  with the arm's IQR; the women in the ribavirin cohort are drawn at the
+  arm's 38%.
+* **Covariates screened but not retained** (body mass index, ideal body
+  weight, serum creatinine, bilirubin, uric acid and, for favipiravir, sex;
+  sex, study site and drug exposure for the Ct models) are listed under
+  `covariatesDataExcluded` in each model file.

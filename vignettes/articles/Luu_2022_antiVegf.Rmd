@@ -53,7 +53,7 @@ The same information is available programmatically via
 | `d/dt(bcva)` | `kin * (1 + Emax_ss * (1 + dEmax0 * exp(-kEmax * t)) * C / (EC50 + C)) - kout * bcva` | Luu 2022 Eq 1, p. 596 |
 | `kin` | `gss * kout` | Luu 2022 Methods, text below Eq 1 (`gss = kin/kout`) |
 | `d/dt(central)` | `-kel * central` | Luu 2022 Eq 2, p. 596 |
-| `lvvit` | log(0.004 L) | Methods: vitreous volume 4 mL |
+| `lv_vitreous` | log(0.004 L) | Methods: vitreous volume 4 mL |
 | `lgss` | log(35.4 letters) | Table 1 `g ss` |
 | `lthalf_kout` | log(21.6 week) | Table 1 `HL_kout` |
 | `lthalf_ranibizumab` | log(1.29 week), fixed | Table 1 `HL_Rani` |

@@ -1,0 +1,20 @@
+names:
+- TNM_M1C
+type: binary
+scope: specific
+units: (binary)
+description: Melanoma distant-metastasis category M1c at baseline (AJCC melanoma staging),
+  versus M0
+reference_category: 0 (M0 when TNM_M1AB is also 0)
+example_models:
+- Sanghavi_2021_nivolumab_dmfs_cmind14.R
+- Sanghavi_2021_nivolumab_dmfs_cmind28.R
+- Sanghavi_2021_nivolumab_rfs_cmind14.R
+- Sanghavi_2021_nivolumab_rfs_cmind28.R
+notes: 'Table S3 row ''M-stage (M1C:M0)''; 20 of 448 patients (Table 1). Melanoma
+  M1c = visceral metastasis other than lung, or any distant metastasis with raised
+  serum LDH. Mutually exclusive with TNM_M1AB. A staging edition that adds M1d (melanoma,
+  AJCC 8th edition: central nervous system metastasis) needs its own `TNM_M1D` column,
+  not this one.'
+gloss: canonical for melanoma distant-metastasis category M1c at baseline
+section: Oncology

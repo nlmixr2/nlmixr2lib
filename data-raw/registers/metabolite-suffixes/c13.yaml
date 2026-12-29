@@ -1,0 +1,15 @@
+names:
+- c13
+role: 'Stable-isotope carbon-13-labelled form of the parent drug, administered as
+  a separate (usually intravenous microdose) analyte alongside the unlabelled parent
+  so that absolute oral bioavailability can be estimated within a single joint fit.
+  Not a metabolite: the labelled species is chemically the parent and is given its
+  own compartments and its own residual error because it is measured as a distinct
+  analyte, in the same way `tab` (total antibody) is carried as a non-metabolite analyte
+  suffix. The labelled and unlabelled forms share every disposition parameter.'
+example_models: Willmann_2024_elinzanetant.R
+notes: Generic across drugs -- reuse this suffix for any `[13C]`-labelled tracer arm.
+  A future `d<n>` or `c14` sibling should be registered separately if a deuterium-
+  or carbon-14-labelled tracer appears.
+gloss: canonical stable-isotope [13C]-labelled parent-drug analyte suffix
+section: Metabolite / sibling-drug / payload suffixes

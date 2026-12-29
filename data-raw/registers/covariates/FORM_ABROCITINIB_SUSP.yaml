@@ -1,0 +1,18 @@
+names:
+- FORM_ABROCITINIB_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose given as the abrocitinib oral suspension (drug substance in
+  0.5% w/v methylcellulose), 0 = a tablet formulation. Per-dose-record indicator.
+reference_category: 0. With all three `FORM_ABROCITINIB_*` indicators at 0 the dose
+  is the phase II 100 mg tablet (D1400040).
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. Kept drug-specific
+  rather than reusing [[FORM_SUSPENSION]] (an extemporaneously prepared suspension
+  of a solid form) because here it is a manufactured development formulation contrasted
+  against three tablet generations.
+gloss: canonical for the abrocitinib oral suspension formulation indicator
+section: Molecule-level physicochemical / developability attributes

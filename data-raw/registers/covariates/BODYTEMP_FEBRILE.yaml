@@ -1,0 +1,26 @@
+names:
+- BODYTEMP_FEBRILE
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator that the subject is febrile: 1 when the body temperature
+  on the relevant axis is at or above the paper''s fever threshold, 0 otherwise. The
+  temperature axis (single measurement, daily maximum, admission value) and the threshold
+  (conventionally 37.5 or 38.0 degC) are paper-specific and must be stated in `covariateData[[BODYTEMP_FEBRILE]]$notes`.
+  Usually time-varying (one value per day or per assessment).'
+reference_category: 0 = afebrile (temperature below the threshold).
+source_aliases:
+- alias: BT38
+  note: '`BT38` -- Tanaka 2026 vancomycin; 1 when the DAILY MAXIMUM axillary temperature
+    is >= 38 degC. Same orientation, no value transformation.'
+  from: bullet
+example_models: Tanaka_2026_vancomycin.R
+notes: Reserved by name in the `BODYTEMP` entry's Notes before this first use, so
+  the name is not a fresh coinage. Use `BODYTEMP` for the continuous temperature and
+  this column for a dichotomised one; a model that thresholds a continuous temperature
+  inside `model()` should carry `BODYTEMP` instead. Distinct from a febrile-neutropenia
+  indicator, which also requires a neutrophil-count criterion. General scope because
+  fever is a universally recorded clinical state; only the threshold and the temperature
+  axis are paper-specific.
+gloss: canonical for febrile-state indicator (body temperature at or above a threshold)
+section: Vital signs

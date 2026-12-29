@@ -1,0 +1,19 @@
+names:
+- a_spleen
+role: 'Spleen organ compartment in mass-balance PBPK extractions. Drains into the
+  liver with the rest of the portal circulation rather than directly into venous blood,
+  so it is not interchangeable with a lumped `a_rapidly_perfused` pool: a model that
+  carries the spleen separately is almost always doing so because the splenic outflow
+  has to reach the hepatic compartment before the systemic circulation.'
+source_aliases:
+- alias: sp
+  note: '`sp` -- Boger 2018 (Appendix S1 Eq. S8 and the deposited `+phys/pbpk.csv`
+    compartment key).'
+  from: bullet
+example_models: Boger_2018_inhaled_pbpk.R
+notes: Routine spelled-out-organ extension of the `a_<organ>` namespace, added alongside
+  the already-registered `a_liver`, `a_kidney`, `a_heart`, `a_brain` and `a_gut`.
+  Pair with `kp_spleen` and `q_spleen`; the corresponding membrane-limited sub-compartment
+  prefix (`bc_spleen`, `is_spleen`, ...) already exists in `pbpkSubCompartmentRegex`.
+gloss: canonical PBPK spleen-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

@@ -1,0 +1,9 @@
+names:
+- lslope2_ttp
+type: paper-named-param
+role: Log-transformed second-phase linear rate of time-to-positivity rise.
+example_models:
+- Koele_2024_rifampicin_bacterialload.R
+- Koele_2025_btz043_bacterialload.R
+gloss: canonical log-transformed second-phase linear rate of time-to-positivity rise
+section: Paper-named mechanistic parameters

@@ -1,0 +1,21 @@
+names:
+- lq_joint_tissue
+type: log-transformed-pk
+role: 'Bidirectional distribution clearance (volume / time) between `synovial` and
+  `joint_tissue`: `q_joint_tissue / v_synovial` out of synovial fluid and `q_joint_tissue
+  / v_joint_tissue` back. The bare form `q_joint_tissue` is used inside `model()`.'
+source_aliases:
+- alias: PS3
+  note: '`PS3` -- Liu 2026 Table II (''theta PS3, L/h'' = 0.161) and Methods Eqs.
+    2-3.'
+  from: bullet
+example_models: Liu_2026_vancomycin.R
+notes: A member of the `lq_<destination>` family whose donor is `synovial` rather
+  than `central`. A single destination token suffices because `joint_tissue` exchanges
+  only with `synovial`, so the donor is unambiguous; contrast `lq_elf_lung`, where
+  `lung` could also exchange with `central`. Distinct from the `lps_synovial_influx`
+  / `lps_synovial_efflux` pair, which carries the asymmetric plasma-to-synovial-fluid
+  exchange. Ratified 2026-12-23 with the Liu 2026 extraction.
+gloss: canonical log-transformed synovial-fluid to intra-articular tissue distribution
+  clearance
+section: Paper-named mechanistic parameters

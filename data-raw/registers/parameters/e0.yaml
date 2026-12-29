@@ -1,0 +1,30 @@
+names:
+- e0
+type: paper-named-param
+role: Bare counterpart of `le0`; the baseline (drug-free) PD response value used inside
+  `model`.
+source_aliases:
+- alias: beta0
+  note: '`beta0`, `Intercept` -- the intercept of a binary logistic exposure-response
+    regression `logit(p) = beta0 + beta1 * x`. The intercept IS the baseline (zero-exposure)
+    response on the logit scale, so it takes the registered `logit` transform prefix:
+    `logite0`. When one paper fits several parallel univariate regressions of the
+    same endpoint against different exposure predictors, suffix by endpoint and predictor
+    -- `logite0_<endpoint>_<predictor>` -- in the same way multi-output residual SDs
+    are suffixed by output. The matching slope is a normal `e_<predictor>_<endpoint>`
+    covariate-effect parameter. Used in `Assmus_2025_benznidazole_mouse.R` (`logite0_cure_auc`
+    / `e_auc_cure` and `logite0_cure_tmic` / `e_tmic_cure`, Assmus 2025 Table 4).'
+  from: bullet
+- alias: beta_0
+  note: '`beta_0` -- the lowest cumulative threshold of a proportional-odds ordered-categorical
+    model, `logit P(Y <= 0)` without drug, is likewise `logite0`; the higher thresholds
+    are the increments `logitstep1`, `logitstep2`, ... (see that entry). Used in the
+    four `Tran_2026_pioglitazone_*_mbma.R` histology models.'
+  from: bullet
+example_models:
+- Kleijn_2011_sugammadex_rocuronium.R
+- Assmus_2025_benznidazole_mouse.R
+- Tran_2026_pioglitazone_steatosis_mbma.R
+- Lin_2024_alectinib.R
+gloss: canonical bare PD baseline parameter
+section: Paper-named mechanistic parameters

@@ -1,0 +1,21 @@
+names:
+- CPEPTIDE_K21
+type: continuous
+scope: specific
+units: 1/min
+description: Per-subject C-peptide transfer rate constant FROM the central TO the
+  peripheral compartment, in Cobelli notation (k_ij = from j to i), supplied as data
+  from the Van Cauter 1992 regression.
+source_aliases:
+- alias: K21
+  note: '`K21` -- Liu 2026 Source Data C-peptide model dataset (the paper''s Eq. 6-7
+    call it K12).'
+  from: bullet
+example_models:
+- Liu_2026_empagliflozin_cpeptide.R
+- Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
+- Liu_2026_dorzagliatin_cpeptide.R
+notes: See `CPEPTIDE_K12` for the notation; central -> peripheral.
+gloss: canonical for per-subject C-peptide central-to-peripheral transfer rate constant
+  (Cobelli notation)
+section: Drug exposure metrics

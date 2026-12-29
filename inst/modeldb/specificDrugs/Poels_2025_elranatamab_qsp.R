@@ -32,6 +32,7 @@ Poels_2025_elranatamab_qsp <- function() {
   # because the paper models a generic pro-inflammatory cytokine and IL-6 is
   # only the calibration data.
   paper_specific_compartments <- c("cauc")
+  paper_specific_parameters <- c("lkg0")
 
   compartmentData <- list(
     depot = list(analyte = "elranatamab", units = "pmol", specimen = "administration site", verified = TRUE),
@@ -173,9 +174,9 @@ Poels_2025_elranatamab_qsp <- function() {
 
     # --- Soluble BCMA turnover and transport ----------------------------
     kdeg_sbcma      <- fixed(0.01925); label("Degradation rate of soluble BCMA (1/h)")              # Suppl Table 3 Sect 1.1: kdeg_sBCMA, fixed internal nonclinical data
-    ktr_sbcma_bm_c  <- fixed(0.1);     label("Transport rate of soluble BCMA and its drug dimer, bone marrow to central (1/h)")  # Suppl Table 3 Sect 1.1: ktr_sBCMA_BM_c, assumed equal to ktr_c_BM
-    lktr_ab_c_bm    <- log(0.1);       label("Elranatamab transport rate, central to bone marrow (1/h)")   # Suppl Table 3 Sect 1.1: ktr_c_BM, estimated with clinical data
-    lktr_ab_bm_c    <- log(0.3);       label("Elranatamab transport rate, bone marrow to central (1/h)")   # Suppl Table 3 Sect 1.1: ktr_BM_c, estimated with clinical data
+    ktr_sbcma_bone_marrow_c  <- fixed(0.1);     label("Transport rate of soluble BCMA and its drug dimer, bone marrow to central (1/h)")  # Suppl Table 3 Sect 1.1: ktr_sBCMA_BM_c, assumed equal to ktr_c_BM
+    lktr_ab_c_bone_marrow    <- log(0.1);       label("Elranatamab transport rate, central to bone marrow (1/h)")   # Suppl Table 3 Sect 1.1: ktr_c_BM, estimated with clinical data
+    lktr_ab_bone_marrow_c    <- log(0.3);       label("Elranatamab transport rate, bone marrow to central (1/h)")   # Suppl Table 3 Sect 1.1: ktr_BM_c, estimated with clinical data
 
     # --- Elranatamab PK, carried unchanged from the preliminary popPK ----
     # Supplementary Table 3 reports CL in mL/h (13.9583) but Q in L/h
@@ -202,13 +203,13 @@ Poels_2025_elranatamab_qsp <- function() {
     kdeg_flc      <- fixed(0.1733); label("Degradation rate of serum free light chain (1/h)")       # Suppl Table 3 Sect 1.3: kdeg_FLC, fixed from literature [13] (Tosi 2013)
 
     # --- Bone marrow / tumour compartment --------------------------------
-    vbm         <- fixed(1.75);       label("Volume of the bone marrow compartment (L)")            # Suppl Table 3 Sect 2.2: V_BM, fixed from literature [11,10]
+    v_bone_marrow         <- fixed(1.75);       label("Volume of the bone marrow compartment (L)")            # Suppl Table 3 Sect 2.2: V_BM, fixed from literature [11,10]
     lkg0        <- log(3.32e-4);      label("Exponential-phase myeloma growth rate (1/h)")          # Suppl Table 3 Sect 2.2: kg0, calibrated with clinical data and literature
     lkg1        <- log(1500);         label("Linear-phase myeloma growth rate (cells/uL/h)")        # Suppl Table 3 Sect 2.2: kg1, calibrated with clinical data and literature
     psi_switch  <- fixed(20);         label("Exponential-to-linear growth switch exponent (unitless)")  # Suppl Table 3 Sect 2.2: psi, fixed from literature [9] (Simeoni 2004)
     lalpha_kill <- log(0.02);         label("Maximum trimer-driven myeloma kill rate (1/h)")        # Suppl Table 3 Sect 2.2: alpha_kill, calibrated with clinical data
     lkm_kill    <- log(4.25e-4);      label("Trimer:myeloma-cell ratio at half-maximum kill (pM/(cells/uL))")  # Suppl Table 3 Sect 2.2: km, estimated with clinical data and literature
-    ln_kill     <- log(0.8);          label("Hill coefficient of the trimer-driven kill term (unitless)")  # Suppl Table 3 Sect 2.2: n_kill, calibrated with clinical data
+    lhill_kill     <- log(0.8);          label("Hill coefficient of the trimer-driven kill term (unitless)")  # Suppl Table 3 Sect 2.2: n_kill, calibrated with clinical data
     ltau_mm     <- log(24);           label("Transit time through the myeloma-cell death chain (h)")  # Suppl Table 3 Sect 2.2: tau_M [tau TA], calibrated with clinical data and literature
     lmm_max     <- log(3e6);          label("Maximum myeloma-cell burden in bone marrow (cells/uL)")  # Suppl Table 3 Sect 2.2: MM_max, estimated with clinical data
     lalpha_resis <- log(0.5);         label("Maximum multiplicative increase in half-maximal kill from resistance (unitless)")  # Suppl Table 3 Sect 2.2: alpha_resis, calibrated with clinical data
@@ -233,8 +234,8 @@ Poels_2025_elranatamab_qsp <- function() {
     imax_tc          <- fixed(1);  label("Maximum inhibition of T-cell egress from bone marrow (fraction)")  # Suppl Table 3 Sect 2.3: Imax_TC, estimated (value at the bound)
     lksat_tc         <- log(150);  label("Cytokine concentration at 50% of maximum T-cell egress inhibition (pg/mL)")  # Suppl Table 3 Sect 2.3: K1, estimated
     lksat_trimer_tc  <- log(0.02); label("Trimer concentration at 50% of maximum T-cell egress inhibition (pM)")  # Suppl Table 3 Sect 2.3: K2, estimated
-    ln_cytokine_tc   <- log(2);    label("Hill coefficient of the cytokine arm of T-cell egress inhibition (unitless)")  # Suppl Table 3 Sect 2.3: n_cyt, estimated
-    ln_trimer_tc     <- log(1.5);  label("Hill coefficient of the trimer arm of T-cell egress inhibition (unitless)")  # Suppl Table 3 Sect 2.3: n_tri, estimated
+    lhill_cytokine_tc   <- log(2);    label("Hill coefficient of the cytokine arm of T-cell egress inhibition (unitless)")  # Suppl Table 3 Sect 2.3: n_cyt, estimated
+    lhill_trimer_tc     <- log(1.5);  label("Hill coefficient of the trimer arm of T-cell egress inhibition (unitless)")  # Suppl Table 3 Sect 2.3: n_tri, estimated
 
     # --- Numerical guards ------------------------------------------------
     # Supplementary Sect 1.2.2 introduces epsilon as "a small value introduced
@@ -287,8 +288,8 @@ Poels_2025_elranatamab_qsp <- function() {
     q      <- exp(lq)
     cl     <- exp(lcl)
 
-    ktr_ab_c_bm <- exp(lktr_ab_c_bm)
-    ktr_ab_bm_c <- exp(lktr_ab_bm_c)
+    ktr_ab_c_bone_marrow <- exp(lktr_ab_c_bone_marrow)
+    ktr_ab_bone_marrow_c <- exp(lktr_ab_bone_marrow_c)
     ktc_c_bm    <- exp(lktc_c_bm)
     ktc_bm_c    <- exp(lktc_bm_c)
     beta_prod   <- exp(lbeta_prod)
@@ -299,7 +300,7 @@ Poels_2025_elranatamab_qsp <- function() {
     kg1         <- exp(lkg1)
     alpha_kill  <- exp(lalpha_kill)
     km_kill     <- exp(lkm_kill)
-    n_kill      <- exp(ln_kill)
+    hill_kill      <- exp(lhill_kill)
     tau_mm      <- exp(ltau_mm)
     mm_max      <- exp(lmm_max)
     alpha_resis <- exp(lalpha_resis)
@@ -310,8 +311,8 @@ Poels_2025_elranatamab_qsp <- function() {
 
     ksat_tc        <- exp(lksat_tc)
     ksat_trimer_tc <- exp(lksat_trimer_tc)
-    n_cytokine_tc  <- exp(ln_cytokine_tc)
-    n_trimer_tc    <- exp(ln_trimer_tc)
+    hill_cytokine_tc  <- exp(lhill_cytokine_tc)
+    hill_trimer_tc    <- exp(lhill_trimer_tc)
 
     sbcma0_central <- exp(lsbcma0_central)
     tcell0_central <- exp(ltcell0_central)
@@ -338,8 +339,8 @@ Poels_2025_elranatamab_qsp <- function() {
     #    steady-state relations are used so an untreated simulation holds its
     #    baseline; see vignette Assumptions and deviations.
     # =================================================================
-    tcell0_bonemarrow <- ktc_c_bm * vc / (ktc_bm_c * vbm) * tcell0_central          # from Suppl Eq 28 at t = 0
-    sbcma0_bonemarrow <- kdeg_sbcma * vc / (ktr_sbcma_bm_c * vbm) * sbcma0_central  # from Suppl Eq 14 at t = 0
+    tcell0_bonemarrow <- ktc_c_bm * vc / (ktc_bm_c * v_bone_marrow) * tcell0_central          # from Suppl Eq 28 at t = 0
+    sbcma0_bonemarrow <- kdeg_sbcma * vc / (ktr_sbcma_bone_marrow_c * v_bone_marrow) * sbcma0_central  # from Suppl Eq 14 at t = 0
 
     # =================================================================
     # 5. Receptor pools (Suppl Eqs 8-9, 20-23)
@@ -370,8 +371,8 @@ Poels_2025_elranatamab_qsp <- function() {
 
     trimer_pos   <- max(trimer, 0)
     trimer_ratio <- trimer_pos / (eps_kill + cycling_cells)
-    kmkill_rate  <- alpha_kill * trimer_ratio^n_kill /
-      (km_kill_t^n_kill + trimer_ratio^n_kill)
+    kmkill_rate  <- alpha_kill * trimer_ratio^hill_kill /
+      (km_kill_t^hill_kill + trimer_ratio^hill_kill)
 
     # =================================================================
     # 7. Cytokine release and T-cell retention (Suppl Eqs 29, 38)
@@ -382,8 +383,8 @@ Poels_2025_elranatamab_qsp <- function() {
     cauc_pos    <- max(cauc, 0)
 
     t_inh <- imax_tc *
-      (cyt_bar_pos^n_cytokine_tc / (ksat_tc^n_cytokine_tc + cyt_bar_pos^n_cytokine_tc)) *
-      (trimer_pos^n_trimer_tc / (ksat_trimer_tc^n_trimer_tc + trimer_pos^n_trimer_tc))   # Suppl Eq 29
+      (cyt_bar_pos^hill_cytokine_tc / (ksat_tc^hill_cytokine_tc + cyt_bar_pos^hill_cytokine_tc)) *
+      (trimer_pos^hill_trimer_tc / (ksat_trimer_tc^hill_trimer_tc + trimer_pos^hill_trimer_tc))   # Suppl Eq 29
 
     # Imax * C^n / (IC50^n + C^n) divided through by C^n: cauc keeps growing
     # over repeated cycles, and C^n overflows to Inf (Inf / Inf = NaN) once
@@ -400,7 +401,7 @@ Poels_2025_elranatamab_qsp <- function() {
     d/dt(central) <- ka * depot / vc - k12 * central + k21 * vp / vc * peripheral1 -
       kon_bcma * central * target + koff_bcma * complex -
       kon_cd3 * central * cd3_free_central + koff_cd3 * drug_cd3_central -
-      ktr_ab_c_bm * central + ktr_ab_bm_c * vbm / vc * bonemarrow -
+      ktr_ab_c_bone_marrow * central + ktr_ab_bone_marrow_c * v_bone_marrow / vc * bonemarrow -
       kel * central                                                           # Suppl Eq 1
 
     d/dt(peripheral1) <- k12 * vc / vp * central - k21 * peripheral1          # implied by Suppl Eq 1 (not printed separately)
@@ -411,17 +412,17 @@ Poels_2025_elranatamab_qsp <- function() {
 
     d/dt(complex) <-
       kon_bcma * central * target - koff_bcma * complex +
-      ktr_sbcma_bm_c * vbm / vc * complex_bonemarrow - kel * complex # Suppl Eq 4
+      ktr_sbcma_bone_marrow_c * v_bone_marrow / vc * complex_bonemarrow - kel * complex # Suppl Eq 4
 
     d/dt(drug_cd3_central) <-
       kon_cd3 * central * cd3_free_central - koff_cd3 * drug_cd3_central      # Suppl Eq 5
 
     d/dt(tcell_central) <-
       kel_tc * tcell0_central - (kel_tc + ktc_c_bm) * tcell_central +
-      ktc_bm_c * tcell_bonemarrow * vbm / vc * (1 - t_inh)                         # Suppl Eq 6
+      ktc_bm_c * tcell_bonemarrow * v_bone_marrow / vc * (1 - t_inh)                         # Suppl Eq 6
 
     d/dt(cytokine_central) <-
-      beta_prod + ktr_cyt * cytokine_transit5 * vbm / vc -
+      beta_prod + ktr_cyt * cytokine_transit5 * v_bone_marrow / vc -
       kdeg_cyt * cytokine_central                                             # Suppl Eq 7
 
     # --- Paraproteins (Suppl Eqs 11-12) ------------------------------
@@ -433,11 +434,11 @@ Poels_2025_elranatamab_qsp <- function() {
       koff_bcma * complex_bonemarrow - kon_bcma * bonemarrow * target_bonemarrow +
       koff_cd3 * drug_cd3_bonemarrow - kon_cd3 * bonemarrow * cd3_free_bonemarrow +
       koff_bcma * drug_bcma_bonemarrow - kon_bcma * bonemarrow * bcma_free_bonemarrow -
-      ktr_ab_bm_c * bonemarrow + ktr_ab_c_bm * vc / vbm * central                  # Suppl Eq 13
+      ktr_ab_bone_marrow_c * bonemarrow + ktr_ab_c_bone_marrow * vc / v_bone_marrow * central                  # Suppl Eq 13
 
     d/dt(target_bonemarrow) <-
-      kdeg_sbcma * vc / vbm * (sbcma0_central / mm0) * mm_tot -
-      ktr_sbcma_bm_c * target_bonemarrow -
+      kdeg_sbcma * vc / v_bone_marrow * (sbcma0_central / mm0) * mm_tot -
+      ktr_sbcma_bone_marrow_c * target_bonemarrow -
       kon_bcma * bonemarrow * target_bonemarrow + koff_bcma * complex_bonemarrow           # Suppl Eq 14
 
     # --- Dimers and trimer in bone marrow (Suppl Eqs 15-19) ----------
@@ -452,7 +453,7 @@ Poels_2025_elranatamab_qsp <- function() {
     # the vignette Assumptions and deviations.
     d/dt(complex_bonemarrow) <-
       kon_bcma * bonemarrow * target_bonemarrow - koff_bcma * complex_bonemarrow -
-      ktr_sbcma_bm_c * vbm / vc * complex_bonemarrow                            # Suppl Eqs 16-17
+      ktr_sbcma_bone_marrow_c * v_bone_marrow / vc * complex_bonemarrow                            # Suppl Eqs 16-17
 
     d/dt(drug_cd3_bonemarrow) <-
       kon_cd3 * bonemarrow * cd3_free_bonemarrow - koff_cd3 * drug_cd3_bonemarrow -
@@ -472,7 +473,7 @@ Poels_2025_elranatamab_qsp <- function() {
 
     # --- T cells and cytokines in bone marrow (Suppl Eqs 28, 30-36) ---
     d/dt(tcell_bonemarrow) <-
-      ktc_c_bm * vc / vbm * tcell_central - ktc_bm_c * tcell_bonemarrow * (1 - t_inh)  # Suppl Eq 28
+      ktc_c_bm * vc / v_bone_marrow * tcell_central - ktc_bm_c * tcell_bonemarrow * (1 - t_inh)  # Suppl Eq 28
 
     d/dt(cytokine_bonemarrow)    <- r_syn * (1 - ih) - (ktr_cyt + kdeg_cyt) * cytokine_bonemarrow              # Suppl Eq 30
     d/dt(cytokine_transit1) <- ktr_cyt * cytokine_bonemarrow    - (ktr_cyt + kdeg_cyt) * cytokine_transit1  # Suppl Eq 31

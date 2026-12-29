@@ -1,0 +1,16 @@
+names:
+- FORM_BENZYLPENICILLIN_PROCAINE_BENZATHINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation follows intramuscular Duplocilline, a fixed combination
+  of procaine and benzathine benzylpenicillin; 0 = it follows intravenous benzylpenicillin
+  or another of the intramuscular products. Per-observation-record indicator.
+reference_category: 0 (intravenous soluble sodium or potassium benzylpenicillin, the
+  reference observation block).
+example_models: Lallemand_2023_benzylpenicillin_horse.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Mutually exclusive
+  with the other three `FORM_BENZYLPENICILLIN_*` indicators.
+gloss: canonical for the Duplocilline procaine plus benzathine benzylpenicillin observation-block
+  indicator
+section: Formulation / assay / study

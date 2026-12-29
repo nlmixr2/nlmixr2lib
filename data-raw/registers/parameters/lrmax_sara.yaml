@@ -1,0 +1,20 @@
+names:
+- lrmax_sara
+type: paper-named-param
+role: 'Log of the upper plateau of the Scale for the Assessment and Rating of Ataxia
+  (SARA) total score (0-40 points) that a disease-progression trajectory approaches
+  as the disease advances, in SARA points. A member of the `lrmax_<output>` family:
+  the source estimates the attained level, not the rise above the score at onset,
+  so the curve is written `sara = rmax_sara + (rbase - rmax_sara) * g(t)` with `g(0)
+  = 1` and `g(t) -> 0`. Inside `model()` the bare name is `rmax_sara`.'
+source_aliases:
+- alias: S_max
+  note: '`S_max`, `Smax`, `mu_Smax`, `s_max` -- Hendrickx 2024 Eq. 3, Table II and
+    Zenodo code `growth.log_param`.'
+  from: bullet
+example_models: Hendrickx_2024_arsacs_sara.R
+notes: 'Not `lemax`: reading 34.3 as an increment above the score at onset would put
+  the plateau at 42.4, beyond the 40-point ceiling of the scale. The progression span
+  is recovered as `rmax_sara - rbase` when needed.'
+gloss: canonical log-transformed maximum SARA score of a disease-progression model
+section: Paper-named mechanistic parameters

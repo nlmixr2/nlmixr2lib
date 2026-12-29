@@ -1,0 +1,529 @@
+---
+title: "Cinacalcet in secondary hyperparathyroidism: PTH, calcium and phosphorus MBMA (Wang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cinacalcet in secondary hyperparathyroidism: PTH, calcium and phosphorus MBMA (Wang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wang H, Qiu H, Liu Q, Chen X, Liu D, Li L. *Pharmacodynamic Modeling of
+Cinacalcet in Secondary Hyperparathyroidism: Efficacy and Influencing Factors
+Analysis.* J Endocr Soc. 2025;9(5):bvaf021.
+[doi:10.1210/jendso/bvaf021](https://doi.org/10.1210/jendso/bvaf021)
+(PMC11949687, open access). Supplement (NONMEM control streams, equations):
+[doi:10.5281/zenodo.14753993](https://doi.org/10.5281/zenodo.14753993).
+
+The authors performed a PRISMA systematic search (PubMed, EMBASE, Cochrane) for
+randomised controlled trials of cinacalcet in secondary hyperparathyroidism
+(SHPT) in chronic kidney disease, pooled 26 trials covering 4242 subjects, and
+fitted **three independent model-based meta-analysis (MBMA) time-course models**,
+one per biomarker: serum parathyroid hormone (PTH), serum calcium and serum
+phosphorus. Each endpoint is the **change from baseline** in the biomarker (a
+negative quantity: all three fall under cinacalcet).
+
+The PTH endpoint uses an Emax-in-time form (Wang 2025 Supplementary Method 5,
+Equation 1):
+
+$$E(t) = -\frac{E_{max} \cdot t}{ET_{50} + t}$$
+
+The calcium and phosphorus endpoints use a mono-exponential approach-to-plateau
+form (Equation 2):
+
+$$E(t) = -E_{max} \cdot \left(1 - e^{-k\,t}\right)$$
+
+Because the three biomarkers were fitted separately -- on different subsets of
+trials (PTH 20, calcium 20, phosphorus 17), each with its own structural
+parameters, covariate, inter-study variance, residual error and bootstrap --
+they are extracted as three model files that share this vignette:
+
+```{r load-models}
+mod_pth <- rxode2::rxode2(readModelDb("Wang_2025_cinacalcet_pth_mbma"))
+mod_ca  <- rxode2::rxode2(readModelDb("Wang_2025_cinacalcet_ca_mbma"))
+mod_p   <- rxode2::rxode2(readModelDb("Wang_2025_cinacalcet_p_mbma"))
+
+models <- list(PTH = mod_pth, Calcium = mod_ca, Phosphorus = mod_p)
+```
+
+In all three models the observation `Cc` follows the package's canonical
+observation name but is **not a drug concentration**: it is the study-arm mean
+**change from baseline** in the biomarker (pg/mL for PTH, mg/dL for calcium and
+phosphorus). The absolute biomarker level is `baseline + Cc`.
+
+**Time units.** Model time is in **months**; the onset parameters `ET50` and `k`
+are reported in months / per month. Wang 2025 Table 2 tabulates results at 3, 6,
+12 and 24 **weeks**, which this vignette converts at 4 weeks per month (so
+12 weeks = 3 months) -- the convention that reproduces the paper's own tabulated
+values, confirmed in the regression test below. Figure 2 is plotted on the
+paper's 0-13 month axis directly.
+
+# Population
+
+```{r population}
+pop <- mod_pth$meta$population
+knitr::kable(
+  data.frame(
+    Field = c("Species", "Pooled subjects", "Trials (PTH / Ca / P)",
+              "Mean age", "Female", "Disease state",
+              "Baseline medians (PTH / Ca / P)", "Modelled dose range"),
+    Value = c(
+      pop$species,
+      format(pop$n_subjects, big.mark = ","),
+      paste(mod_pth$meta$population$n_studies,
+            mod_ca$meta$population$n_studies,
+            mod_p$meta$population$n_studies, sep = " / "),
+      pop$age_range,
+      paste0(pop$sex_female_pct, "%"),
+      "Secondary hyperparathyroidism in chronic kidney disease (mostly dialysis)",
+      "636 pg/mL / 9.73 mg/dL / 5.75 mg/dL",
+      pop$dose_range
+    )
+  ),
+  caption = "Wang 2025 Results, Characteristics of the Selected Studies."
+)
+```
+
+Every modelled data point is one trial arm's mean biomarker value at one
+follow-up time. Variability is **between-study**, not between-subject; these
+models simulate study-arm mean trajectories and must not be used for
+individual-patient prediction.
+
+# Source trace
+
+Every value in `ini()` and every equation in `model()`, with its location in the
+source (Wang 2025 Table 1 for estimates; Supplementary Method 5 for the NONMEM
+structure).
+
+```{r source-trace, echo = FALSE}
+knitr::kable(
+  tibble::tribble(
+    ~Item, ~`Source location`, ~Value,
+    "PTH structural E = -Emax*t/(ET50+t)", "Suppl. Method 5, PTH $PRED; Eq 1", "Emax-in-time",
+    "emax (PTH)", "Table 1, Emax", "308 pg/mL (RSE 5.9%)",
+    "e_parathyroid_hormone_emax (PTH)", "Table 1, theta(baseline) on Emax", "0.503 per pg/mL, centered 636",
+    "let50 (PTH)", "Table 1, ET50", "log(0.46) month (RSE 18%)",
+    "eta_study_emax (PTH)", "Table 1, eta Emax = 19.3%", "variance 0.193^2 = 0.037249",
+    "eta_study_let50 (PTH)", "Table 1, eta ET50 = 67.7%", "variance 0.677^2 = 0.458329",
+    "propSd (PTH)", "Table 1, epsilon = 1.463 (variance)", "sqrt(1.463) = 1.2096",
+    "Ca structural E = -Emax*(1-exp(-k*t))", "Suppl. Method 5, CA $PRED; Eq 2", "exponential onset",
+    "emax (Ca)", "Table 1, Emax", "0.811 mg/dL (RSE 4.0%)",
+    "e_conmed_vitamin_d_pct_emax (Ca)", "Table 1, theta(VD) on Emax", "-0.00588 mg/dL/%, centered 66%",
+    "lkel (Ca)", "Table 1, K", "log(4.64) /month (RSE 13.9%)",
+    "eta_study_emax (Ca)", "Table 1, eta Emax = 12.1%", "variance 0.121^2 = 0.014641",
+    "addSd (Ca)", "Table 1, epsilon = 1.881 (variance)", "sqrt(1.881) = 1.3715",
+    "P structural E = -Emax*(1-exp(-k*t))", "Suppl. Method 5, P $PRED; Eq 2", "exponential onset",
+    "emax (P)", "Table 1, Emax", "0.524 mg/dL (RSE 14.1%)",
+    "lkel (P)", "Table 1, K", "log(2.4) /month (RSE 22.4%)",
+    "eta_study_emax (P)", "Table 1, eta Emax = 45.4%", "variance 0.454^2 = 0.206116",
+    "eta_study_kel (P)", "Table 1, eta K = 0.763 (additive variance)", "k = TVk + eta",
+    "addSd (P)", "Table 1, epsilon = 1.597 (variance)", "sqrt(1.597) = 1.2637",
+    "Weight W = 1/sqrt(NTRT)", "Suppl. Method 5, all three $PRED", "N = per-arm sample size (downstream)"
+  ),
+  caption = "Source trace for all three Wang 2025 endpoint models."
+)
+```
+
+Two notes on how Table 1 was read:
+
+* The `eta Emax` / `eta ET50` rows are printed as percentages and the Methods
+  state inter-study variability used an **exponential** model, so `eta = 19.3%`
+  means `omega = 0.193` on the exponential scale; `ini()` carries the variance
+  `omega^2`. The phosphorus `eta K = 0.763` is a plain NONMEM `$OMEGA` **variance**
+  applied **additively** to `k` (the P `$PRED` reads `k = TVk + ETA(2)`), not a
+  percentage, so it is carried as-is.
+* The `epsilon` rows are NONMEM `$SIGMA` **variances**, so `ini()` carries
+  `sqrt(value)` for the residual SD. The PTH residual is proportional
+  (`Y = EFT*(1 + W*ERR)`); calcium and phosphorus are additive
+  (`Y = EFT + W*ERR`).
+
+# Errata
+
+No erratum or corrigendum was located for Wang 2025 (checked PubMed and the
+journal landing page, 2026-12).
+
+**Sample-size weighting is not applied inside the model.** The `propSd` / `addSd`
+values are the unweighted Table 1 estimates. All three `$PRED` blocks weight each
+study-arm observation by `W = 1/sqrt(NTRT)` for per-arm size `NTRT`; downstream
+simulation code that wants per-arm realism must scale the residual SD by
+`1/sqrt(N_arm)`. This follows the `Boucher_2018_naproxen_mbma` and
+`Chen_2025_methotrexate_das28_mbma` precedent, and is why the between-study bands
+below are driven by the structural `eta` terms rather than the residual.
+
+**Additive random effect on the phosphorus onset rate.** The P model is the only
+one whose onset rate carries a random effect, and it is **additive**
+(`k = TVk + ETA(2)`, variance 0.763 on a typical `k` of 2.4 /month). A stochastic
+draw can therefore in principle produce a non-positive `k` (about 0.3% of arms),
+which would make the exponential grow rather than plateau. Typical-value
+replication is unaffected; the between-study figure below uses robust quantiles
+(5th-95th percentile) that are insensitive to the rare divergent arm, and the
+behaviour is flagged in Assumptions.
+
+**Dose-effect not modelled.** Cinacalcet is titrated to effect, so the paper
+could not build a dose-response model and instead pooled the 30-180 mg range
+(Results, Modelling Results). These models therefore carry no exposure driver;
+the 25-100 mg Asian / Western comparison of Figure 4 is an external-control
+exercise on the same time-course model, not a separate dose-response model, and
+is not encoded.
+
+# PKNCA not applicable
+
+These MBMA models have no drug-concentration output, no dose events and no
+absorption-distribution-elimination profile to integrate -- cinacalcet exposure
+does not enter the model at all. PKNCA-style NCA (Cmax / Tmax / AUC / half-life)
+is therefore not a meaningful validation target. The models are validated instead
+by (a) closed-form structural identities, (b) a regression test against the
+paper's published Table 2 typical-effect values, and (c) replication of the
+published time-course figure (Figure 2) -- the strategy used for
+`Chen_2025_methotrexate_das28_mbma` and `Boucher_2018_naproxen_mbma`.
+
+```{r helpers}
+# Typical-value (random-effects-zeroed) solve of one model at given months,
+# with optional covariate columns. Returns the Cc vector (change from baseline).
+wk2mo <- function(weeks) weeks / 4
+
+typ <- lapply(models, rxode2::zeroRe)
+
+solve_typ <- function(nm, months, cov = list()) {
+  ev <- as.data.frame(rxode2::et(months))
+  ev$id <- 1L
+  for (cn in names(cov)) ev[[cn]] <- cov[[cn]]
+  rxode2::rxSolve(typ[[nm]], events = ev, returnType = "data.frame")$Cc
+}
+```
+
+# Validation 1: closed-form structural identities
+
+Each model implies exact identities, checked against the typical-value solve.
+Both sides use the same fixed parameters, so the only difference is numerical and
+a tight bound is correct. PTH is evaluated at the covariate centering value
+(baseline PTH = 636 pg/mL, giving Emax = 308); calcium at its centering value
+(vitamin D use = 66%, giving Emax = 0.811).
+
+```{r structural-gates}
+# PTH: E(0)=0; E(ET50) = -Emax/2; E(large) -> -Emax
+emax_pth <- mod_pth$theta[["emax"]]
+et50_pth <- exp(mod_pth$theta[["let50"]])
+y_pth <- solve_typ("PTH", c(0, et50_pth, 1e6), list(PARATHYROID_HORMONE = 636))
+
+# Calcium: E(0)=0; E(ln2/k) = -Emax/2; E(large) -> -Emax
+emax_ca <- mod_ca$theta[["emax"]]
+k_ca    <- exp(mod_ca$theta[["lkel"]])
+y_ca <- solve_typ("Calcium", c(0, log(2) / k_ca, 1e6),
+                  list(CONMED_VITAMIN_D_PCT = 66))
+
+# Phosphorus: E(0)=0; E(ln2/k) = -Emax/2; E(large) -> -Emax
+emax_p <- mod_p$theta[["emax"]]
+k_p    <- exp(mod_p$theta[["lkel"]])
+y_p <- solve_typ("Phosphorus", c(0, log(2) / k_p, 1e6))
+
+gates <- tibble::tribble(
+  ~Endpoint,     ~`E(0)`, ~`E(t50)`, ~`-Emax/2`,   ~`E(large)`, ~`-Emax`,
+  "PTH",         y_pth[1], y_pth[2], -emax_pth / 2, y_pth[3],   -emax_pth,
+  "Calcium",     y_ca[1],  y_ca[2],  -emax_ca / 2,  y_ca[3],    -emax_ca,
+  "Phosphorus",  y_p[1],   y_p[2],   -emax_p / 2,   y_p[3],     -emax_p
+)
+knitr::kable(gates, digits = 4,
+             caption = "Closed-form identities of the three time-course models.")
+
+stopifnot(
+  all(abs(gates$`E(0)`) < 1e-8),
+  all(abs(gates$`E(t50)` - gates$`-Emax/2`) < 1e-6),
+  all(abs(gates$`E(large)` - gates$`-Emax`) < 1e-3 * abs(gates$`-Emax`))
+)
+```
+
+# Validation 2: regression test against the published typical effects
+
+Wang 2025 Table 2 tabulates the simulated typical biomarker levels at 3, 6, 12
+and 24 weeks for a grid of covariate values. Because the random effects enter
+monotonically, the paper's simulated medians coincide with the typical-value
+(eta = 0) solve, so Table 2 is directly comparable. This is the strongest check
+on the structural form: it confirms the Emax / ET50 / k values and units, the
+baseline-PTH and vitamin-D covariate slopes, and the week-to-month convention.
+
+```{r regression-table2}
+weeks <- c(3, 6, 12, 24)
+months <- wk2mo(weeks)
+
+# --- PTH: baseline 300/600/800/1200, absolute = baseline + change ---
+pth_tbl <- tibble::tribble(
+  ~Baseline, ~w3,    ~w6,    ~w12,   ~w24,
+  300,       213.9,  193.6,  179.4,  170.9,
+  600,       420.6,  378.3,  348.5,  330.7,
+  800,       557.9,  501.1,  461.3,  437.2,
+  1200,      833.1,  747.5,  687.1,  650.6
+)
+pth_long <- pth_tbl |>
+  tidyr::pivot_longer(-Baseline, names_to = "wk", values_to = "Published") |>
+  dplyr::mutate(
+    Endpoint = "PTH",
+    Week = as.integer(sub("w", "", wk)),
+    Level = paste0("Baseline ", Baseline, " pg/mL")
+  )
+pth_long$Model <- vapply(seq_len(nrow(pth_long)), function(i) {
+  pth_long$Baseline[i] +
+    solve_typ("PTH", wk2mo(pth_long$Week[i]),
+              list(PARATHYROID_HORMONE = pth_long$Baseline[i]))
+}, numeric(1))
+
+# --- Calcium: baseline 9.7, VD 0/50/100% ---
+ca_tbl <- tibble::tribble(
+  ~VD,  ~w3,  ~w6,  ~w12, ~w24,
+  0,    8.54, 8.50, 8.50, 8.50,
+  50,   8.83, 8.80, 8.80, 8.79,
+  100,  9.11, 9.09, 9.09, 9.09
+)
+ca_long <- ca_tbl |>
+  tidyr::pivot_longer(-VD, names_to = "wk", values_to = "Published") |>
+  dplyr::mutate(
+    Endpoint = "Calcium",
+    Week = as.integer(sub("w", "", wk)),
+    Level = paste0("VD use ", VD, "%")
+  )
+ca_long$Model <- vapply(seq_len(nrow(ca_long)), function(i) {
+  9.7 + solve_typ("Calcium", wk2mo(ca_long$Week[i]),
+                  list(CONMED_VITAMIN_D_PCT = ca_long$VD[i]))
+}, numeric(1))
+
+# --- Phosphorus: baseline 5.785, no covariate ---
+p_long <- tibble::tibble(
+  Endpoint = "Phosphorus",
+  Level = "Baseline 5.785 mg/dL",
+  Week = weeks,
+  Published = c(5.353, 5.280, 5.261, 5.261)
+)
+p_long$Model <- 5.785 + solve_typ("Phosphorus", months)
+
+reg <- dplyr::bind_rows(
+  pth_long[, c("Endpoint", "Level", "Week", "Published", "Model")],
+  ca_long[,  c("Endpoint", "Level", "Week", "Published", "Model")],
+  p_long[,   c("Endpoint", "Level", "Week", "Published", "Model")]
+) |>
+  dplyr::mutate(`Rel diff (%)` = 100 * (Model - Published) / Published)
+
+knitr::kable(
+  reg |> dplyr::rename("Published (Wang 2025 Table 2)" = Published,
+                       "Simulated (this package)" = Model),
+  digits = 3,
+  caption = "Wang 2025 Table 2 absolute biomarker levels vs the typical-value model (all values back to baseline + change)."
+)
+
+stopifnot(
+  # A mis-transcribed Emax, ET50, k, covariate slope or week-to-month
+  # convention moves these by >10%; the residual gap is the paper's
+  # rounding and Monte Carlo noise.
+  max(abs(reg$`Rel diff (%)`)) < 2.5,
+  # Every modelled level is below its own baseline (all biomarkers fall).
+  all(reg$Model < c(rep(c(300, 600, 800, 1200), each = 4),
+                    rep(9.7, 12), rep(5.785, 4)))
+)
+```
+
+Every published value is reproduced to better than 2.5% relative difference
+without tuning any parameter, including the covariate-driven spread (PTH across
+baseline, calcium across vitamin D use).
+
+# Replication: published time course (Wang 2025 Figure 2)
+
+Figure 2 plots the model-estimated typical effect and 95% CI for PTH (change
+from baseline), calcium (absolute, by vitamin D use) and phosphorus (absolute)
+over 0-13 months. The panels below reproduce the typical trajectories and the
+between-study band from the packaged models.
+
+```{r figure2, fig.height = 7.5, fig.cap = "Replication of Wang 2025 Figure 2. Lines = typical value (eta = 0); bands = 5th-95th percentile across 200 simulated study arms. (A) PTH change from baseline by baseline PTH. (B) absolute serum calcium (baseline 9.7 mg/dL) by vitamin D use. (C) absolute serum phosphorus (baseline 5.785 mg/dL)."}
+n_arms <- 200L
+tgrid  <- seq(0, 13, by = 0.25)
+rxode2::rxSetSeed(20250421)
+
+band_of <- function(nm, cov = list()) {
+  ev <- as.data.frame(rxode2::et(tgrid, id = seq_len(n_arms)))
+  for (cn in names(cov)) ev[[cn]] <- cov[[cn]]
+  s <- rxode2::rxSolve(models[[nm]], events = ev) |> as.data.frame()
+  s |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(lo = quantile(Cc, 0.05, names = FALSE),
+                     mid = median(Cc),
+                     hi = quantile(Cc, 0.95, names = FALSE),
+                     .groups = "drop")
+}
+typ_of <- function(nm, cov = list()) {
+  data.frame(time = tgrid, Cc = solve_typ(nm, tgrid, cov))
+}
+
+# Panel A: PTH change from baseline, by baseline PTH.
+pthA <- dplyr::bind_rows(lapply(c(300, 600, 800, 1200), function(b) {
+  bd <- band_of("PTH", list(PARATHYROID_HORMONE = b))
+  tp <- typ_of("PTH", list(PARATHYROID_HORMONE = b))
+  dplyr::mutate(dplyr::left_join(bd, tp, by = "time"),
+                Level = paste0("Baseline ", b))
+}))
+pthA$Level <- factor(pthA$Level,
+                     levels = paste0("Baseline ", c(300, 600, 800, 1200)))
+
+gA <- ggplot(pthA, aes(time, colour = Level, fill = Level)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(aes(y = Cc), linewidth = 0.8) +
+  labs(x = "Time (months)", y = "PTH change from baseline (pg/mL)",
+       title = "A. PTH (Wang 2025 Figure 2A)") +
+  theme_bw()
+
+# Panel B: absolute calcium (baseline 9.7), by vitamin D use.
+caB <- dplyr::bind_rows(lapply(c(0, 50, 100), function(vd) {
+  bd <- band_of("Calcium", list(CONMED_VITAMIN_D_PCT = vd))
+  tp <- typ_of("Calcium", list(CONMED_VITAMIN_D_PCT = vd))
+  j <- dplyr::left_join(bd, tp, by = "time")
+  dplyr::mutate(j, lo = 9.7 + lo, mid = 9.7 + mid, hi = 9.7 + hi,
+                Cc = 9.7 + Cc, Level = paste0("VD ", vd, "%"))
+}))
+caB$Level <- factor(caB$Level, levels = paste0("VD ", c(0, 50, 100), "%"))
+
+gB <- ggplot(caB, aes(time, colour = Level, fill = Level)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(aes(y = Cc), linewidth = 0.8) +
+  geom_hline(yintercept = c(8.4, 10), linetype = "dashed", colour = "grey50") +
+  labs(x = "Time (months)", y = "Serum calcium (mg/dL)",
+       title = "B. Calcium, baseline 9.7 mg/dL (Wang 2025 Figure 2B)") +
+  theme_bw()
+
+# Panel C: absolute phosphorus (baseline 5.785).
+pc <- band_of("Phosphorus")
+ptp <- typ_of("Phosphorus")
+pC <- dplyr::left_join(pc, ptp, by = "time") |>
+  dplyr::mutate(lo = 5.785 + lo, mid = 5.785 + mid, hi = 5.785 + hi,
+                Cc = 5.785 + Cc)
+
+gC <- ggplot(pC, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "steelblue") +
+  geom_line(aes(y = Cc), linewidth = 0.8, colour = "steelblue4") +
+  geom_hline(yintercept = c(3.5, 5.5), linetype = "dashed", colour = "grey50") +
+  labs(x = "Time (months)", y = "Serum phosphorus (mg/dL)",
+       title = "C. Phosphorus, baseline 5.785 mg/dL (Wang 2025 Figure 2C)") +
+  theme_bw()
+
+if (requireNamespace("patchwork", quietly = TRUE)) {
+  print(patchwork::wrap_plots(gA, gB, gC, ncol = 1))
+} else {
+  print(gA); print(gB); print(gC)
+}
+```
+
+The ordering of the between-study bands matches Table 1: phosphorus is widest
+(`eta Emax` 45.4%), PTH intermediate (19.3% on Emax plus 67.7% on ET50), calcium
+narrowest (12.1%).
+
+# Validation 3: cohort median tracks the typical value
+
+Because the random effects enter monotonically, the between-study cohort median
+must stay close to the typical-value curve. The comparison uses robust central
+statistics, not extremes, because the cohort draw is not reproducible across
+rxode2 versions.
+
+```{r median-vs-typical}
+chk <- dplyr::bind_rows(
+  dplyr::mutate(dplyr::left_join(band_of("PTH", list(PARATHYROID_HORMONE = 636)),
+                                 typ_of("PTH", list(PARATHYROID_HORMONE = 636)),
+                                 by = "time"), Endpoint = "PTH"),
+  dplyr::mutate(dplyr::left_join(band_of("Calcium", list(CONMED_VITAMIN_D_PCT = 66)),
+                                 typ_of("Calcium", list(CONMED_VITAMIN_D_PCT = 66)),
+                                 by = "time"), Endpoint = "Calcium"),
+  dplyr::mutate(dplyr::left_join(band_of("Phosphorus"),
+                                 typ_of("Phosphorus"),
+                                 by = "time"), Endpoint = "Phosphorus")
+) |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(pct_diff = 100 * (mid - Cc) / abs(Cc))
+
+med_summary <- chk |>
+  dplyr::group_by(Endpoint) |>
+  dplyr::summarise(`Median abs % diff` = median(abs(pct_diff)),
+                   `90th pctile abs % diff` = quantile(abs(pct_diff), 0.9,
+                                                       names = FALSE),
+                   .groups = "drop")
+knitr::kable(med_summary, digits = 3,
+             caption = "Cohort median vs typical value across the 0-13 month grid.")
+
+stopifnot(
+  all(med_summary$`Median abs % diff` < 5),
+  all(med_summary$`90th pctile abs % diff` < 15)
+)
+```
+
+# Clinical interpretation reproduced
+
+The paper's monitoring recommendation is that PTH reduction reaches about 30% of
+baseline at 3 weeks and plateaus by 12 weeks (Results; Discussion). The 3-week
+percentage reductions are checked here against the model.
+
+```{r clinical-claims}
+pct_3wk <- vapply(c(300, 600, 800, 1200), function(b) {
+  ch <- solve_typ("PTH", wk2mo(3), list(PARATHYROID_HORMONE = b))
+  100 * (-ch) / b
+}, numeric(1))
+
+claims <- data.frame(
+  `Baseline PTH (pg/mL)` = c(300, 600, 800, 1200),
+  `3-week reduction (%)` = round(pct_3wk, 1),
+  `Published (Wang 2025)` = c(28.7, 29.9, 30.3, 30.6),
+  check.names = FALSE
+)
+knitr::kable(claims,
+             caption = "Wang 2025 Results: 3-week PTH reduction nears the 30% target across baselines.")
+
+stopifnot(
+  # The paper states these reach or near 30% from baseline at 3 weeks.
+  all(abs(pct_3wk - c(28.7, 29.9, 30.3, 30.6)) < 1.0)
+)
+```
+
+# Assumptions and deviations
+
+* **Between-study, not between-subject.** Every `eta_study_*` is a study-arm-level
+  effect; simulated trajectories are study-arm means. Individual-patient
+  simulation is out of scope.
+* **Change from baseline, not absolute level.** The model output `Cc` is the
+  change from baseline (negative). Absolute biomarker levels in the tables and
+  figure above are reconstructed as `baseline + Cc` using the paper's own
+  baseline values; the model carries no baseline state.
+* **Week-to-month convention.** Table 2 is tabulated in weeks and the model is in
+  months; 4 weeks per month (12 weeks = 3 months) is the convention that
+  reproduces the paper's tabulated values and matches the Figure 2 month axis. A
+  calendar 4.345 weeks/month degrades the match, so 4 weeks/month is used.
+* **Additive random effect on the phosphorus onset rate `k`.** Faithful to the
+  P `$PRED` (`k = TVk + ETA(2)`, variance 0.763). The typical value is stored
+  log-transformed (`lkel`) for convention, and the additive effect is applied to
+  the back-transformed value in `model()` (`kelArm <- exp(lkel) + eta_study_kel`)
+  so `TVk = exp(lkel) = 2.4` exactly matches the paper. A small fraction of
+  stochastic arms can draw `k <= 0`; the figure uses 5th-95th percentile bands,
+  which are robust to such arms, and typical-value results are unaffected.
+* **Sample-size weighting left to downstream code.** `propSd` (PTH) and `addSd`
+  (calcium, phosphorus) are the unweighted Table 1 estimates; the `1/sqrt(N_arm)`
+  weight from each `$PRED` is applied downstream, per the MBMA convention.
+* **New canonical covariate `CONMED_VITAMIN_D_PCT`.** The calcium Emax covariate
+  is the study-arm percentage of patients using vitamin D compounds (the active
+  vitamin D / VDRA class in dialysis SHPT: calcitriol, paricalcitol, alfacalcidol
+  and derivatives), centered at the 66% median. It was registered as a new
+  canonical in `inst/references/covariate-columns.md` -- a member of both the
+  `CONMED_<INN>` and the MBMA `_PCT` arm-proportion families -- distinct from the
+  per-subject binary `CONMED_COLECALCIFEROL`, which is specific to nutritional
+  colecalciferol.
+* **No dose-effect term.** Cinacalcet is titrated, so no dose-response model
+  could be fitted; the models pool the 30-180 mg range and carry no exposure
+  driver. The 25-100 mg comparison (Figure 4) is an external-control exercise on
+  the same model and is not encoded.
+* **Subgroup analyses not encoded.** The subgroup trends of Figure 3 (dialysis
+  duration, baseline calcium / phosphorus, phosphate-binder use, sex, race,
+  blinding, age) are post-hoc single-arm meta-analyses on Bayesian post-hoc
+  parameters, not covariates in the final time-course models (only baseline PTH
+  on PTH Emax and vitamin D use on calcium Emax were retained). They are
+  therefore not part of these model files.

@@ -1,0 +1,49 @@
+names:
+- CMAX_APTM
+type: continuous
+scope: specific
+units: ug/mL
+description: 'APTM maximum (peak) plasma concentration after a single oral dose, used
+  as the numerator of the Cmax/MIC PK/PD index that drives an in vivo antibacterial
+  exposure-response model. Yang 2026 sampled plasma from *Mycoplasma gallisepticum*-infected
+  chickens by LC-MS/MS, read Cmax non-compartmentally in Phoenix WinNonlin, and regressed
+  it on dose so the index could be extrapolated to the eight doses of the efficacy
+  arm; because that source publishes no structural compartmental PK model, the PD
+  model consumes CMAX_APTM directly as a covariate rather than integrating a PK ODE.
+  The model forms the PK/PD index Cmax/MIC by dividing this covariate by the challenge
+  strain''s MIC. Units: equivalently `mg/L`. Note that Yang 2026 Table 2 tabulates
+  `ng/mL`, so divide the tabulated value by 1000; this keeps the Cmax/MIC ratio consistent
+  with a `mic` expressed in ug/mL. Document per-model via `covariateData[[CMAX_APTM]]$units`
+  if a different concentration unit is reported.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` / `C max` -- printed name in Yang 2026 Table 2 (1352.50, 4739.75 and
+    10882.50 ng/mL at 5, 15 and 40 mg/kg), Figure 3C, Materials and methods (''Pharmacokinetic,
+    pharmacodynamic, and statistical analysis'', defining the Cmax/MIC index) and
+    Table 3. Least-squares regression of the three tabulated values on dose returns
+    R^2 = 0.994059, reproducing the paper''s stated 0.9940 to the four decimal places
+    it prints (the computed value rounds to 0.9941, so the paper truncated rather
+    than rounded); inverting that regression at the Table 3 index targets reproduces
+    the paper''s own back-calculated daily doses of 14.13 and 23.38 mg/kg to within
+    0.3%.'
+  from: bullet
+example_models: Yang_2026_APTM_cmaxmic.R
+notes: 'Reference: set to 0 for untreated control records so the sigmoid term `Imax
+  * (CMAX_APTM/MIC)^gamma / (IC50^gamma + (CMAX_APTM/MIC)^gamma)` vanishes and the
+  predicted 72 h change in lung mycoplasma load reduces to the control value `E0`.
+  Specific scope -- APTM-specific. This is the first drug-specific member of a `CMAX_<DRUG>`
+  family and is the parallel canonical that the `AUC_AMPH` and `AUCMIC_TYLO` entries
+  direct a future Cmax/MIC-indexed antibacterial model to register rather than overloading
+  an `AUC_<DRUG>` name; it is the peak-concentration twin of `AUC_APTM`, and the two
+  drive the sibling models `Yang_2026_APTM_cmaxmic.R` and `Yang_2026_APTM_aucmic.R`
+  respectively. Distinct from `CMAX_M1` (an empirical-Bayes month-1 peak derived from
+  an upstream population PK model, not tied to a named drug) and from `PRED_CMAX_FREE`
+  (the peak of a *co-medication* rather than of the modelled drug). Distinct from
+  the `CONC_<DRUG>_<UNITS>` family, which carries an instantaneous concentration driving
+  a mechanism-based kill-rate model: a peak concentration is a summary exposure metric,
+  not a time course. A future APTM model using a different exposure metric (Ctrough,
+  T>MIC, or a per-interval steady-state AUC) should register a parallel canonical
+  rather than overload this name.'
+gloss: canonical for peak plasma concentration of APTM, the pleuromutilin derivative
+  14-O-[(4-amino-6-hydroxy-pyrimidine-2-yl) thioacetyl] mutilin
+section: Drug exposure metrics

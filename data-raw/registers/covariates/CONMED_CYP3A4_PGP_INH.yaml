@@ -1,0 +1,47 @@
+names:
+- CONMED_CYP3A4_PGP_INH
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered a concomitant medication that inhibits CYP3A4
+  **or** P-glycoprotein (P-gp / MDR1 / ABCB1), or both; 0 = neither. This is the **union**
+  of the two inhibition mechanisms carried in a single indicator, and it is deliberately
+  distinct from `CONMED_CYP3A4_INH` (CYP3A4 inhibition only) and `CONMED_PGP_INH`
+  (P-gp inhibition only). Use it when the source paper defines its comedication covariate
+  as an "or" of the two mechanisms rather than testing them separately -- a common
+  choice for the direct oral anticoagulants (rivaroxaban, apixaban, edoxaban, dabigatran),
+  whose product labelling frames the clinically actionable drug-drug interaction as
+  combined CYP3A4-and-P-gp inhibition and whose real-world cohorts are dominated by
+  agents (amiodarone, dronedarone, diltiazem, verapamil) that hit both pathways at
+  once. Supplying a value derived from only one of the two mechanisms silently misclassifies
+  any patient on a single-pathway inhibitor.
+reference_category: 0 (no concomitant CYP3A4 or P-gp inhibitor).
+example_models:
+- Lai_2026_rivaroxaban.R
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+notes: 'Per-model `covariateData[[CONMED_CYP3A4_PGP_INH]]$notes` must list the specific
+  agents the source paper pooled into the `1` category and, where the paper reports
+  it, the share of positive patients each agent accounts for -- the mechanism mix
+  determines whether the estimated effect size transfers to a different comedication
+  profile. Two boundaries are worth stating explicitly when using this canonical.
+  First, it does **not** subsume a separately-modelled BCRP-inhibitor indicator: Lai
+  2026 screened concomitant BCRP inhibitors (benzbromarone, febuxostat, sulfasalazine)
+  as their own covariate on CL/F and eliminated it, so those patients are not carried
+  here. Second, the complementary inducer arm follows the existing `CONMED_CYP3A4_IND`
+  pattern and is not part of this indicator. Register this union canonical rather
+  than overloading `CONMED_CYP3A4_INH`, for the same reason `CONMED_KETOCONAZOLE`
+  is kept distinct from `CONMED_CYP3A4_INH_STRONG`: an effect size estimated for combined
+  CYP3A4 + P-gp inhibition is not interchangeable with one estimated for CYP3A4 inhibition
+  alone. Promoted to `general` scope on the ratification by `Cirincione_2018_apixaban.R`,
+  per this entry''s own standing instruction: two independent analyses, two different
+  direct oral anticoagulants (rivaroxaban and apixaban), two different data sources
+  (a real-world Taiwanese cohort and a pooled twelve-study clinical development programme),
+  both defining the covariate as the union of the two inhibition mechanisms with the
+  same 1 = exposed orientation. The two estimated effect sizes differ by a factor
+  of two (31.6% versus 14.6% reduction in CL/F), which is the expected consequence
+  of different comedication mixes and is exactly why the per-model `notes` requirement
+  above is retained rather than relaxed.'
+gloss: canonical for concomitant CYP3A4-OR-P-glycoprotein inhibitor coadministration
+  indicator (pooled union of the two mechanisms)
+section: Concomitant / prior medication

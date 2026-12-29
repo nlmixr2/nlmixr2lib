@@ -1,0 +1,28 @@
+names:
+- precursor
+role: Chemical intermediate standing between a parent drug and a downstream metabolite,
+  which the source model carries as an AMOUNT with no volume and no measured concentration.
+  Used in metabolite-suffixed form `precursor_<metab>`, where `<metab>` is the registered
+  suffix of the species the pool converts INTO, not of the precursor itself -- such
+  a pool is identified in the source's own equations only by what it forms, and frequently
+  has no assay at all. The pool is fed by one or more formation fluxes (pre-systemic
+  first pass out of `depot`, and/or a systemic fraction of parent clearance out of
+  `central`) and drains by a first-order conversion into `central_<metab>`.
+example_models: Kim_2017_tegafur_rat.R
+notes: 'Distinct from the numbered `precursor<n>` chain accepted by `compartmentRegex`,
+  which is a maturation / delayed-feedback stage of an indirect-response or Friberg-style
+  cascade (see `circ`): that family is a TIME-DELAY device whose states have no chemical
+  identity, whereas `precursor_<metab>` is a named chemical species. Distinct from
+  `central_<metab>`: use `central_<metab>` whenever the source defines a metabolite
+  CONCENTRATION, fixing `vc_<metab>` to 1 where the volume is not identifiable (`Urien_2005_capecitabine.R`
+  does exactly this), and reach for `precursor_<metab>` only when the source''s equations
+  act on an amount and there is no volume to assert -- asserting one would invent
+  a concentration the paper never defines. The bare `precursor` is registered only
+  so the `<canonical>_<metab>` composition resolves; a chemical pool always carries
+  the metabolite suffix, and a paper that models the precursor''s own concentration
+  should register a metabolite suffix for the precursor species instead (compare `npc`
+  and `or1855`, both obligate precursors of an active metabolite that ARE assayed
+  and so carry `central_<suffix>`). Ratified by the maintainers 2026-09-21 (PMC6151713),
+  replacing a `paper_specific_compartments` whitelist entry.'
+gloss: canonical amount-only metabolite-precursor pool
+section: Standard drug-disposition compartments

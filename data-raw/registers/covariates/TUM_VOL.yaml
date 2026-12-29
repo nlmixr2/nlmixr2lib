@@ -1,0 +1,60 @@
+names:
+- TUM_VOL
+type: continuous
+scope: general
+units: mm^3
+description: 'Tumor burden expressed as a volume, pooling every measurement modality
+  that yields one. Two established sources: (a) baseline tumor volume measured by
+  handheld caliper in subcutaneous-xenograft preclinical studies and similar small-animal
+  models, computed from longest length and orthogonal width via `volume = (length
+  * width^2) / 2` (the standard ellipsoid-approximation formula used in xenograft
+  pharmacology); and (b) clinical total tumor volume delineated on a tomographic image
+  (CT, or the CT component of a SPECT/CT or PET/CT acquisition) and summed over all
+  lesions. Used both as a covariate stratifier (size at randomisation, or tumor burden
+  as a covariate on an uptake parameter) and as the per-subject initial-condition
+  input for TGI ODE models where the source paper sets the tumor-volume state at time
+  zero from the observed measurement rather than estimating a typical-value baseline.
+  Usually a per-subject baseline held constant, but may be time-varying when the source
+  re-measures it per treatment cycle.'
+source_aliases:
+- alias: P0
+  note: '`P0` (Ouerdani 2015 mouse model symbol for the observed initial tumour volume;
+    mm^3 in the CAKI-2 xenograft cohort; range 100-250 mm^3 at randomisation per the
+    paper''s preclinical Methods).'
+  from: bullet
+- alias: TS0
+  note: '`TS0` (Khera 2024 Monolix regressor for the observed initial 92.1 xenograft
+    tumour volume in mm^3; tumour volume = L * W^2 * pi / 6).'
+  from: bullet
+- alias: v0_err
+  note: '`v0_err` (Schneider 2025 deposited Monolix code; volume of the single modelled
+    lesion at time 0, derived from its observed longest diameter D0 in mm as a sphere,
+    `pi / 6 * D0^3`).'
+  from: bullet
+example_models:
+- Ouerdani_2015_pazopanib_mouse.R
+- Siebinga_2023_lu177psma617.R
+- Schneider_2025_bevacizumab_nsclc_tgi.R
+- Khera_2024_dyp688_mouse_tgi.R
+- Singh_2019_trastuzumab_vc_mmae_mouse_qsp.R
+- Hutchinson_2016_bevacizumab_vanucizumab_mouse.R
+- Djabarouti_2026_pazopanib_jr588_mouse.R
+- Djabarouti_2026_pazopanib_ib114_mouse.R
+notes: 'Reference: typically used directly as the ODE initial state (`tumorSize(0)
+  <- TUM_VOL`); not a covariate effect coefficient. General scope because tumor-volume
+  measurements have a shared meaning across papers regardless of drug, cell line,
+  or measurement modality. Carried in mm^3 regardless of the unit the source reports
+  (clinical papers usually report mL; 1 mL = 1000 mm^3), so convert on data ingestion
+  and scale any per-model reference accordingly to keep `(TUM_VOL / ref)^exp` numerically
+  invariant. Use `TUM_SLD` for clinical RECIST sum-of-longest-diameters (a length,
+  not a volume) and `TUMSZ` for the pooled "baseline tumor burden as a covariate on
+  PK" use case where the source does not resolve to a volume. The promotion follows
+  the `CRCL` precedent, where creatinine-based and tracer-measured GFR are pooled
+  onto one canonical because they play the same operational role. For clinical functional-imaging-segmented
+  tumor volumes where a paper reports BOTH the whole-body burden and the segmented
+  target-lesion subset separately, use the finer-grained siblings `TUM_VOL_TOTAL`
+  / `TUM_VOL_TARGET` below instead, so the two volumes stay distinguishable; `TUM_VOL`
+  remains correct when a paper reports a single volumetric tumor burden with no target-lesion
+  subset.'
+gloss: canonical for volumetric tumor burden
+section: Oncology

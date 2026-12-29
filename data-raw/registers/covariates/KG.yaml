@@ -1,0 +1,31 @@
+names:
+- KG
+type: continuous
+scope: specific
+units: 10^-3/day
+description: 'Empirical-Bayes posterior estimate of the subject-specific tumour-size
+  first-order growth rate constant carried over from an upstream tumour-size-dynamics
+  population model. Supplied per subject in the dataset and used directly inside a
+  downstream model (e.g., overall-survival hazard) that integrates the tumour-size
+  ODE inline conditional on each subject''s growth/death rates. Units: internal scaled
+  rate; the Zecchin 2016 OS model carries the source convention `KG / 1000 * tumorSize`
+  in the SLD ODE so the column units are `(1/day) * 1000` as published in the source
+  NONMEM run. Document per-model via `covariateData[[KG]]$units`.'
+source_aliases:
+- alias: KG
+  note: '`KG` (NONMEM `$INPUT` column in DDMODEL00000218; identical column shipped
+    in the bundle''s Simulated_OS.csv).'
+  from: bullet
+example_models:
+- Zecchin_2016_survival.R
+- Morrissey_2019_atezolizumab_os.R
+notes: 'Reference: used directly inside the SLD ODE (see `Zecchin_2016_survival.R`).
+  Specific scope because the column is the empirical-Bayes output of a particular
+  upstream fit (`modellib(''Zecchin_2016_tumorovarian'')` / DDMODEL00000217). When
+  this OS model is used standalone, the user must supply `KG` per subject -- typically
+  by first fitting the SLD model and extracting the per-subject empirical-Bayes posterior.
+  The internal `/1000` scaling is preserved verbatim from the source `$DES` block
+  to maintain numerical equivalence with the published estimates.'
+gloss: canonical for subject-specific tumour-growth rate constant from a prior IPP
+  fit
+section: Oncology

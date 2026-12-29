@@ -1,0 +1,23 @@
+names:
+- lamp_decline_egfr
+type: paper-named-param
+role: Log-transformed amplitude of a mono-exponential decline from a peak to the plateau
+  `rmin_<output>`, in the endpoint's units. In the Chapman-Richards growth with stabilizing
+  decay form `y(t) = (rmin + amp) * (1 - exp(-k_recovery * t)) + amp * (exp(-k_decline
+  * t) - 1)`, `rmin + amp` is the peak the recovery phase would reach without decline
+  and `amp` is how far the endpoint falls from it as `t` goes to infinity. Inside
+  `model()` the bare name is `amp_decline_<output>`.
+source_aliases:
+- alias: eGFRdelta
+  note: '`eGFRdelta` (printed as eGFR with a Delta subscript) -- Kosinski 2023 Table
+    1 Eq. 5 and Table 2.'
+  from: bullet
+example_models: Kosinski_2023_kidneyTransplant_egfr.R
+notes: The exponential sibling of the Weibull amplitude `lwamp_<output>`; do not reuse
+  `lwamp_` because there is no Weibull exponent. Parameterising the peak as `rmin
+  + amp` with both positive keeps the peak above the plateau, which is why the source
+  estimates the amplitude rather than the peak. For another endpoint, swap the output
+  suffix.
+gloss: canonical log-transformed amplitude of an exponential decline from a recovery
+  peak to a plateau
+section: Paper-named mechanistic parameters

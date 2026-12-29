@@ -1,0 +1,38 @@
+names:
+- CONMED_PEGIFN_RBV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the study drug is co-administered with the peginterferon-alfa plus
+  ribavirin (pegIFN/RBV) backbone; 0 = it is not. Encodes the legacy interferon-containing
+  hepatitis C regimen as a treatment-design covariate. The two agents are registered
+  as one indicator rather than two because pegIFN and RBV are given together as a
+  fixed backbone and are never separately identifiable in an HCV trial cohort.
+reference_category: 0 -- paper-defined complement. For Osawa 2018 the reference is
+  the all-oral DUAL regimen (daclatasvir + asunaprevir), stated there as `TXref` =
+  asunaprevir.
+source_aliases:
+- alias: TX
+  note: '`TX` (treatment description) -- Osawa 2018 source-column convention; the
+    Table 1 levels are "daclatasvir + PegIFN/RBV" (-> 1) and "daclatasvir + asunaprevir
+    (DUAL)" (-> 0).'
+  from: bullet
+example_models: Osawa_2018_daclatasvir.R
+notes: '**Check the reference level before reusing the coefficient''s sign.** This
+  indicator''s complement is not a no-treatment group but whatever comparator regimen
+  the paper ran, and in the direct-acting-antiviral era that comparator is itself
+  an active all-oral combination. Osawa 2018''s reference is the DUAL regimen, so
+  its coefficient is a pegIFN/RBV-versus-DUAL contrast, not a pegIFN/RBV-versus-nothing
+  one; a paper comparing pegIFN/RBV against monotherapy would produce a differently-signed
+  number for the same column. Put the comparator in `covariateData[[CONMED_PEGIFN_RBV]]$notes`.
+  Composite-regimen member of the `CONMED_` family, following `CONMED_AVD` (brentuximab
+  vedotin + AVD) and `CONMED_CHEMO` (anti-PD-(L)1 + platinum chemotherapy) in naming
+  a multi-agent backbone with a single indicator. Distinct from `CONMED_IFNALPHA`
+  (non-pegylated interferon alfa alone) and `CONMED_IFNB1A` (interferon beta-1a, a
+  multiple-sclerosis therapy); distinct also from `DOSE_RBV_MGD` and `T_PEGIFN`, which
+  quantify the ribavirin dose and the planned pegIFN course duration rather than flagging
+  coadministration. Specific scope because the comparator regimen is paper-defined;
+  promote to `general` once a second paper ratifies the column against a comparable
+  reference.'
+gloss: canonical for concomitant peginterferon-alfa plus ribavirin backbone indicator
+section: Concomitant / prior medication

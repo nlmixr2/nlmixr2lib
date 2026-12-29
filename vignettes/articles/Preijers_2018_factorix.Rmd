@@ -1,0 +1,444 @@
+---
+title: "Perioperative factor IX in hemophilia B (Preijers 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Perioperative factor IX in hemophilia B (Preijers 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Preijers T, Hazendonk HCAM, Liesner R, Chowdary P, Driessens MHE,
+  Hart D, Keeling D, Laros-van Gorkom BAP, van der Meer FJM, Meijer K,
+  Fijnvandraat K, Leebeek FWG, Collins PW, Cnossen MH, Mathot RAA; OPTI-CLOT
+  study group. Population pharmacokinetics of factor IX in hemophilia B
+  patients undergoing surgery. *J Thromb Haemost.* 2018;16(11):2196-2207.
+* Article: <https://doi.org/10.1111/jth.14292> (open access, CC BY-NC-ND)
+* Supplement: Data S1 (detailed modelling methods, Table S1 weight-imputation
+  estimates, Table S2 published prophylactic FIX models, Figures S1-S5), on
+  the article page. It could not be obtained for this extraction; see
+  Assumptions and deviations.
+* Description: three-compartment population PK model for factor IX (FIX)
+  activity after plasma-derived (pdFIX) or recombinant (rFIX) FIX concentrates
+  given around elective surgery to children and adults with moderate or severe
+  hemophilia B.
+
+The final model (equations printed below Table 2) is
+
+$$CL = 284 \left(\frac{BW}{70}\right)^{0.75}
+  \left(1 - 0.0089\,(\text{Age} - 34)\right)^{\text{Age} < 34}
+  0.888^{\text{pdFIX}} e^{\eta_{CL}}$$
+
+$$V_1 = 5450 \left(\frac{BW}{70}\right)^{1.0}
+  \left(1 - 0.0115\,(\text{Age} - 34)\right)^{\text{Age} < 34}
+  0.827^{\text{pdFIX}}\, 0.895^{\text{moderate}} e^{\eta_{V_1}}$$
+
+with CL in mL/h and V1 in mL. Q2, V2, Q3 and V3 are scaled to 70 kg with
+the same exponents (0.75 for clearances, 1 for volumes) and carry no IIV. The
+observed FIX level is the measured level minus the patient's historically
+lowest endogenous baseline, so the model predicts FIX from concentrate only,
+in IU/mL.
+
+Pre-surgery FIX above the endogenous baseline (0.01-0.67 IU/mL in 138 of 255
+procedures, with unknown prior dosing) was absorbed by a **virtual dose**:
+8250 IU given 120 h before the pre-dose sample, with an estimated
+bioavailability (0.998) that has IIV (94.5% CV) and IOV (93.4% CV). The
+packaged model gives this dose its own three states (`virtual`,
+`virtual_peripheral1`, `virtual_peripheral2`) with the same disposition as
+`central` / `peripheral1` / `peripheral2`, and `f(virtual)` carries the
+fitted bioavailability. Real doses go to `central` with F = 1.
+
+# Population
+
+The model was fitted to 1555 FIX levels from 118 patients with severe (72%,
+< 0.01 IU/mL) or moderate hemophilia B, undergoing 255 elective surgical
+procedures between 2000 and 2015 at five Dutch and five UK hemophilia
+treatment centres (Table 1). Median age was 40 years (0.2-90; 36 children
+with median 6 years, 82 adults with median 46 years) and median weight 79 kg
+(5.3-132). Recombinant FIX (BeneFix) was given in 201 procedures and
+plasma-derived FIX (AlphaNine SD, Replenine, Haemonine, Mononine, Nonafact) in
+54. Patients received a loading bolus of about 100 IU/kg, then intermittent
+boluses (78% of procedures) or a continuous infusion (22%), with a median of
+7 doses per occasion. 53% of procedures were minor and 47% major. Weight was
+missing in 38 procedures and was imputed from age (Figure 1).
+
+The same information is available programmatically via
+`readModelDb("Preijers_2018_factorix")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(284 mL/h) at 70 kg | Table 2, Final model, Clearance |
+| `lvc` | log(5450 mL) at 70 kg | Table 2, Final model, V1 |
+| `lq` | log(110 mL/h) at 70 kg | Table 2, Final model, Q2 |
+| `lvp` | log(4800 mL) at 70 kg | Table 2, Final model, V2 |
+| `lq2` | log(1610 mL/h) at 70 kg | Table 2, Final model, Q3 |
+| `lvp2` | log(2040 mL) at 70 kg | Table 2, Final model, V3 |
+| `lfvirtual` | log(0.998), fixed | Table 2, Structural model, Virtual dose (Final 'ND') |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods, Pharmacokinetic modeling; equations below Table 2; Table 2 units per 70 kg |
+| `e_age_cl` | -0.0089 per year below 34 | Table 2, Final model, CL % change with age; equation below Table 2 |
+| `e_age_vc` | -0.0115 per year below 34 | Table 2, Final model, V1 % change with age; equation below Table 2 |
+| `e_form_fix_pd_cl` | 0.888 | Table 2, Final model, CL plasma-derived product |
+| `e_form_fix_pd_vc` | 0.827 | Table 2, Final model, V1 plasma-derived product |
+| `e_dis_hemophilia_b_mod_vc` | 0.895 | Table 2, Final model, V1 if moderate hemophilia patient |
+| `etalcl`, `etalvc` | 18.5% CV, 18.7% CV, r = 0.894 | Table 2, Final model, IIV on CL, IIV on V1, correlation |
+| `etalfvirtual` | 94.5% CV, fixed | Table 2, Structural model, IIV on virtual dose; Results, Covariate analysis |
+| `etaiov_lfvirtual_1` | 93.4% CV, fixed | Table 2, Structural model, IOV on virtual dose; Results, Covariate analysis |
+| `propSd` | 0.219 | Table 2, Final model, proportional residual error |
+| three-compartment IV structure | n/a | Results, Pharmacokinetic modeling (dOFV 58.1 vs two compartments) |
+| baseline-subtracted observation `Cc = (central + virtual) / vc` | n/a | Methods, Pharmacokinetic modeling |
+| virtual dose 8250 IU at -120 h | n/a | Methods, Pharmacokinetic modeling; Results, Pharmacokinetic modeling |
+| weight imputation `WT = 6.3 + 3.6 AGE - 3.73 (AGE - 23.5) DAGE` | n/a | Figure 1 legend (used for the virtual cohort only) |
+
+Variances are `omega^2 = log(1 + CV^2)` and the CL-V1 covariance is
+`0.894 * sqrt(omega^2_CL * omega^2_V1)`.
+
+# Typical-value checks against the printed equations
+
+```{r typical-values}
+mod <- readModelDb("Preijers_2018_factorix")
+
+typ_cl <- function(wt, age, pd) {
+  284 * (wt / 70)^0.75 * ifelse(age < 34, 1 - 0.0089 * (age - 34), 1) * 0.888^pd
+}
+typ_v1 <- function(wt, age, pd, moderate) {
+  5450 * (wt / 70) * ifelse(age < 34, 1 - 0.0115 * (age - 34), 1) * 0.827^pd * 0.895^moderate
+}
+
+chk_cov <- data.frame(
+  id = 1:6,
+  WT = c(70, 70, 20, 12, 95, 50),
+  AGE = c(34, 60, 6, 1, 45, 16),
+  FORM_FIX_PD = c(0, 1, 0, 1, 0, 1),
+  DIS_HEMOPHILIA_B_MOD = c(0, 0, 1, 0, 1, 1)
+)
+ev_chk <- chk_cov |>
+  mutate(time = 0, evid = 0L, amt = 0, cmt = "central") |>
+  as.data.frame()
+sim_chk <- as.data.frame(rxSolve(zeroRe(mod), ev_chk, keep = c("WT", "AGE", "FORM_FIX_PD", "DIS_HEMOPHILIA_B_MOD")))
+
+# Same parameters on both sides: the packaged model must match the printed
+# equations to floating-point precision.
+stopifnot(
+  all(abs(sim_chk$cl / typ_cl(sim_chk$WT, sim_chk$AGE, sim_chk$FORM_FIX_PD) - 1) < 1e-10),
+  all(abs(sim_chk$vc / typ_v1(sim_chk$WT, sim_chk$AGE, sim_chk$FORM_FIX_PD, sim_chk$DIS_HEMOPHILIA_B_MOD) - 1) < 1e-10)
+)
+sim_chk |>
+  select(id, WT, AGE, FORM_FIX_PD, DIS_HEMOPHILIA_B_MOD, cl, vc) |>
+  dplyr::rename(
+    "Weight (kg)" = WT, "Age (y)" = AGE, "pdFIX" = FORM_FIX_PD,
+    "Moderate" = DIS_HEMOPHILIA_B_MOD, "CL (mL/h)" = cl, "V1 (mL)" = vc
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical CL and V1 from the packaged model at selected covariates.")
+```
+
+# Replicate Figure 2: clearance and central volume versus age
+
+Figure 2 plots the individual Bayesian CL and V1 against age, which combines
+the weight and age effects. The curves below are typical values for a severe
+patient on rFIX or pdFIX, with weight taken from the paper's Figure 1
+age-weight imputation model.
+
+```{r figure-2, fig.width = 7, fig.height = 3.5}
+wt_from_age <- function(age) 6.3 + 3.6 * age - 3.73 * (age - 23.5) * (age >= 23.5)
+fig2 <- tidyr::crossing(AGE = seq(0.2, 90, length.out = 120), FORM_FIX_PD = c(0, 1)) |>
+  mutate(
+    id = row_number(), WT = wt_from_age(AGE), DIS_HEMOPHILIA_B_MOD = 0,
+    product = ifelse(FORM_FIX_PD == 1, "pdFIX", "rFIX"),
+    time = 0, evid = 0L, amt = 0, cmt = "central"
+  ) |>
+  as.data.frame()
+sim_fig2 <- as.data.frame(rxSolve(zeroRe(mod), fig2, keep = c("AGE", "product")))
+
+sim_fig2 |>
+  select(AGE, product, `CL (mL/h)` = cl, `V1 (mL)` = vc) |>
+  tidyr::pivot_longer(c(`CL (mL/h)`, `V1 (mL)`)) |>
+  ggplot(aes(AGE, value, colour = product)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(
+    x = "Age (years)", y = NULL, colour = NULL,
+    caption = "Replicates the shape of Figure 2A-B of Preijers 2018 (typical values; weight from the Figure 1 model)."
+  ) +
+  theme_bw()
+```
+
+As in Figure 2, both parameters rise with weight through childhood and fall
+slightly in adults as the imputed weight declines after 23.5 years.
+
+# Terminal half-life against the paper
+
+The paper reports terminal half-lives of 49 h (rFIX) and 51 h (pdFIX) from the
+population parameters of the final model (Results, Comparison with
+non-surgical models). The typical patient (70 kg, 34 years, severe) is
+solved deterministically after a single 100 IU/kg bolus. The terminal phase
+is reached within a few days, and the half-life is estimated by PKNCA from
+the samples between 7 and 21 days.
+
+```{r pknca-typical}
+typ <- data.frame(
+  id = 1:2, WT = 70, AGE = 34, DIS_HEMOPHILIA_B_MOD = 0,
+  FORM_FIX_PD = c(0, 1), treatment = c("rFIX", "pdFIX")
+)
+obs_grid <- sort(unique(c(seq(0, 12, 0.5), seq(13, 72, 1), seq(74, 504, 4))))
+ev_typ <- bind_rows(
+  typ |> mutate(time = 0, evid = 1L, amt = 100 * WT, cmt = "central"),
+  typ |> tidyr::crossing(time = obs_grid) |> mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+sim_typ <- as.data.frame(rxSolve(zeroRe(mod), ev_typ, keep = c("treatment")))
+
+nca_in <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+dose_df <- ev_typ |>
+  filter(evid == 1) |>
+  select(id, treatment, time, amt)
+
+conc_obj <- PKNCAconc(nca_in, Cc ~ time | treatment + id, concu = "IU/mL", timeu = "h")
+dose_obj <- PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "IU", route = "intravascular")
+intervals <- data.frame(
+  start = c(0, 168), end = c(Inf, 504),
+  cmax = c(TRUE, FALSE), aucinf.obs = c(TRUE, FALSE), cl.obs = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+nca_typ <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "rFIX", 49,
+  "pdFIX", 51
+)
+ncaComparisonTable(
+  simulated = nca_typ,
+  reference = published,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+) |>
+  knitr::kable(caption = "Typical-patient terminal half-life versus Preijers 2018 (Results). * differs by more than 20%.")
+
+t12_typ <- as.data.frame(nca_typ$result) |>
+  filter(PPTESTCD == "half.life") |>
+  select(treatment, PPORRES) |>
+  inner_join(published, by = "treatment")
+cl_typ <- as.data.frame(nca_typ$result) |>
+  filter(PPTESTCD == "cl.obs") |>
+  select(treatment, cl_nca = PPORRES) |>
+  mutate(cl_model = typ_cl(70, 34, as.integer(treatment == "pdFIX")))
+
+stopifnot(
+  # Deterministic solve; the paper rounds to whole hours.
+  all(abs(t12_typ$PPORRES - t12_typ$half.life) < 1),
+  # NCA clearance (dose / AUCinf) recovers the typical CL in mL/h.
+  all(abs(cl_typ$cl_nca / cl_typ$cl_model - 1) < 0.01)
+)
+```
+
+Both half-lives agree with the paper to within the rounding of the printed
+values, and the NCA clearance recovers the typical CL of 284 and 252 mL/h.
+
+# Virtual cohort
+
+Observed data are not public. A virtual cohort of 200 patients follows
+Table 1: 36/118 children (age log-uniform 0.2-18 years) and 82/118 adults
+(age uniform 18-90 years). Weight comes from the Figure 1 age-weight model
+with 15% log-normal scatter, rejected and redrawn outside 5.3-132 kg. 28% of
+patients have moderate hemophilia and 21% receive pdFIX.
+
+```{r cohort}
+set.seed(2018)
+rxode2::rxSetSeed(2018)
+n_sub <- 200L
+child <- runif(n_sub) < 36 / 118
+age <- ifelse(child, exp(runif(n_sub, log(0.2), log(18))), runif(n_sub, 18, 90))
+draw_wt <- function(age) {
+  wt <- wt_from_age(age) * exp(rnorm(length(age), 0, 0.15))
+  bad <- wt < 5.3 | wt > 132
+  while (any(bad)) {
+    wt[bad] <- wt_from_age(age[bad]) * exp(rnorm(sum(bad), 0, 0.15))
+    bad <- wt < 5.3 | wt > 132
+  }
+  wt
+}
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  AGE = age,
+  WT = draw_wt(age),
+  DIS_HEMOPHILIA_B_MOD = as.integer(runif(n_sub) < 0.28),
+  FORM_FIX_PD = as.integer(runif(n_sub) < 54 / 255),
+  treatment = "perioperative"
+)
+
+cohort |>
+  summarise(
+    n = n(),
+    `children (%)` = round(100 * mean(AGE < 18)),
+    `median age (y)` = round(median(AGE), 1),
+    `median weight (kg)` = round(median(WT), 1),
+    `moderate (%)` = round(100 * mean(DIS_HEMOPHILIA_B_MOD)),
+    `pdFIX (%)` = round(100 * mean(FORM_FIX_PD))
+  ) |>
+  knitr::kable(caption = "Virtual cohort summary (Table 1 targets: 31% children, median age 40 y, median weight 79 kg, 28% moderate, 21% pdFIX).")
+```
+
+# Simulation: perioperative regimen with the virtual pre-surgery dose
+
+The paper does not give a single regimen. This illustrative one uses the
+reported loading bolus of 100 IU/kg at the start of surgery (time 0),
+followed by 50 IU/kg every 24 h for four days. Every patient also receives
+the 8250 IU virtual dose at -120 h, as the paper did for each procedure, so
+the simulated pre-surgery level shows the spread that the virtual dose was
+fitted to.
+
+```{r sim-periop, fig.width = 7, fig.height = 4}
+ev_periop <- bind_rows(
+  cohort |> mutate(time = -120, evid = 1L, amt = 8250, cmt = "virtual"),
+  cohort |> mutate(time = 0, evid = 1L, amt = 100 * WT, cmt = "central"),
+  cohort |> tidyr::crossing(time = seq(24, 96, 24)) |>
+    mutate(evid = 1L, amt = 50 * WT, cmt = "central"),
+  cohort |> tidyr::crossing(time = c(-0.01, seq(0, 168, 2))) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+sim_periop <- as.data.frame(rxSolve(mod, ev_periop, keep = c("treatment")))
+
+sim_periop |>
+  filter(time >= 0) |>
+  group_by(time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.025), hi = quantile(Cc, 0.975), .groups = "drop") |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time from start of surgery (h)", y = "FIX above endogenous baseline (IU/mL)",
+    title = "Illustrative regimen, median and 95% prediction interval",
+    caption = "Compare qualitatively with the prediction-corrected VPC in Figure 4 of Preijers 2018."
+  ) +
+  theme_bw()
+
+pre <- sim_periop |> filter(time == -0.01)
+pre |>
+  summarise(
+    `median pre-surgery FIX (IU/mL)` = signif(median(Cc), 3),
+    `2.5th percentile` = signif(quantile(Cc, 0.025), 3),
+    `97.5th percentile` = signif(quantile(Cc, 0.975), 3)
+  ) |>
+  knitr::kable(caption = "Simulated FIX just before surgery from the virtual dose alone (paper: observed 0.01-0.67 IU/mL in the 138 procedures with a level above baseline).")
+```
+
+The virtual dose is a fitting device, not a physiological input. Its
+bioavailability varies about 100-fold between procedures (the paper's
+implied virtual doses span 744-196 824 IU), so the simulated pre-surgery
+levels are wide. To simulate concentrate only, omit the `virtual` dose
+record.
+
+# Superposition of the virtual dose
+
+The virtual states use the same rate constants as the real-dose states, so a
+virtual dose of `A` must give exactly the same FIX profile as a real dose of
+`A * F` into `central`. Both sides of this check use the same parameters, so
+it is held to numerical precision.
+
+```{r superposition}
+sp <- data.frame(id = 1:2, WT = 70, AGE = 34, FORM_FIX_PD = 0, DIS_HEMOPHILIA_B_MOD = 0)
+ev_sp <- bind_rows(
+  sp |> filter(id == 1) |> mutate(time = 0, evid = 1L, amt = 8250, cmt = "virtual"),
+  sp |> filter(id == 2) |> mutate(time = 0, evid = 1L, amt = 8250 * 0.998, cmt = "central"),
+  sp |> tidyr::crossing(time = c(1, 24, 120, 240)) |> mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+sim_sp <- as.data.frame(rxSolve(zeroRe(mod), ev_sp))
+sp_wide <- sim_sp |>
+  select(id, time, Cc) |>
+  tidyr::pivot_wider(names_from = id, values_from = Cc, names_prefix = "id")
+sp_wide |>
+  dplyr::rename("Time (h)" = time, "Virtual dose 8250 IU (IU/mL)" = id1, "Real dose 8250 x 0.998 IU (IU/mL)" = id2) |>
+  knitr::kable(digits = 5, caption = "Typical FIX after the virtual dose versus the equivalent real dose (70 kg, 34 years, rFIX).")
+stopifnot(all(abs(sp_wide$id1 / sp_wide$id2 - 1) < 1e-6))
+```
+
+For the typical 70 kg patient, the typical virtual dose leaves
+`r signif(sp_wide$id1[sp_wide$time == 120], 2)` IU/mL at 120 h, within the
+0.01-0.67 IU/mL range of the observed pre-surgery levels.
+
+# Assumptions and deviations
+
+* **Virtual dose carried in the model (Table 2 'ND').** Table 2 prints the
+  virtual-dose bioavailability (0.998, RSE 22.0%), its IIV (94.5% CV) and its
+  IOV (93.4% CV) only in the structural-model column; the final-model and
+  bootstrap columns print 'ND', and the final-model equations omit it. The
+  Results state that the IIV and IOV 'were fixed to the values obtained for
+  the structural model' during the covariate analysis, and the prose rounds
+  them to 91% and 93%. The packaged model carries all three at their Table 2
+  structural values, wrapped in `fixed()`, so that pre-surgery FIX from
+  unrecorded prior dosing can be reproduced as the authors did. The rejected
+  alternative was to drop the virtual dose and package only the
+  three-compartment model of the Table 2 final column. That gives identical
+  predictions for every simulation without a `virtual` dose record, so a user
+  who does not want the device simply omits the record. Whether the typical
+  bioavailability was re-estimated in the final model is not reported (the
+  'ND' leaves it open), so 0.998 may not be the exact final value; only the
+  authors can settle this, and the question has been recorded for them.
+* **Virtual dose disposition.** The paper does not say which compartment
+  received the virtual dose. It is assumed to enter the central compartment
+  as an IV bolus, like the real doses, and so follows the same three-
+  compartment disposition. This is encoded as three parallel bookkeeping
+  states, which by linear superposition is identical to dosing `central`
+  with bioavailability F (checked above).
+* **Virtual-dose IOV as one eta.** One simulated subject stands for one
+  surgical occasion, so the IIV and IOV on the virtual-dose bioavailability
+  are both drawn once per subject and their variances add. Simulating several
+  surgeries of the same patient with fresh IOV is not supported by this
+  encoding.
+* **Variance scale.** Table 2 gives IIV and IOV as %CV without a formula.
+  The variances use `omega^2 = log(1 + CV^2)`, the definition the same group
+  printed for its perioperative factor VIII model (de Jager 2020). For the
+  CL and V1 IIV the alternative `omega^2 = CV^2` differs by less than 1%;
+  for the virtual-dose IIV and IOV it would give variances of 0.893 and 0.872
+  instead of 0.638 and 0.627.
+* **Allometry on Q2, V2, Q3 and V3.** The printed final-model equations scale
+  only CL and V1, but Table 2 reports Q2, V2, Q3 and V3 per 70 kg and the
+  Methods apply allometric scaling with the 3/4 rule to the estimated PK
+  parameters. The peripheral parameters are scaled with exponent 0.75
+  (clearances) and 1 (volumes).
+* **Age effect sign.** Table 2 prints '-0.89' and '-1.15' (% change with age
+  different from 34 years), and the equations print
+  `(1 - 0.0089 (Age - 34))^(AGE < 34)`. Both mean CL and V1 are higher in
+  younger patients and fall by 0.89% and 1.15% per year up to 34 years, as
+  the abstract states. The model uses `1 + e_age * (AGE - 34)` with
+  `e_age = -0.0089` / `-0.0115` below 34 years.
+* **Observations exclude endogenous FIX.** The authors subtracted each
+  patient's historically lowest endogenous FIX from every observation, so
+  `Cc` is FIX above that baseline. Add the patient's baseline to `Cc` to
+  compare with raw measured levels.
+* **Supplement not available.** Data S1 (detailed modelling methods) could
+  not be obtained. Every final estimate and model equation is printed in the
+  main article; the supplement's tables hold the weight-imputation estimates
+  (given in the Figure 1 legend) and other authors' prophylactic models. The
+  virtual-dose compartment and the %CV definition above are the details it
+  may settle.
+* **Virtual cohort.** Ages are drawn log-uniform in children and uniform in
+  adults to match the Table 1 split; weight is from the Figure 1 imputation
+  model with assumed 15% scatter. The perioperative regimen (100 IU/kg, then
+  50 IU/kg every 24 h) is illustrative, as the paper does not report one
+  regimen; continuous infusions are not simulated.
+* **Sex.** Not tabulated; hemophilia B is X-linked and the cohort is taken
+  as male.

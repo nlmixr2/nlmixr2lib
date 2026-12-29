@@ -1,0 +1,77 @@
+names:
+- DOSE
+type: continuous
+units: mg
+description: 'Continuous covariate carrying the administered dose level (in mg) as
+  a per-record data column. Two complementary use cases share this canonical: Units:
+  document per-model in `covariateData[[DOSE]]$units` if a different dose unit is
+  used.'
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- used in `Zheng_2016_sifalimumab.R` and `deCastroSuarez_2020_nimotuzumab.R`.'
+  from: bullet
+- alias: DOS
+  note: '`DOS` -- used in the Hansson 2013 sunitinib biomarker / TGI / fatigue PD-model
+    family (DDMODEL00000197 and siblings) as a per-record sunitinib dose column.'
+  from: bullet
+example_models:
+- Zheng_2016_sifalimumab.R
+- deCastroSuarez_2020_nimotuzumab.R
+- Hansson_2013a_sunitinib.R
+- Hansson_2013b_sunitinib.R
+- Schindler_2016_sunitinib.R
+- Schindler_2017_imatinib.R
+- Girard_2012_pimasertib.R
+- Wada_2023_sparsentan.R
+- Comisar_2025_rimegepant.R
+- FergusonSells_2022_tadalafil.R
+- Irie_2021_favipiravir.R
+- Kim_2020_CKD_519.R
+- Jiang_2021_ivosidenib.R
+- Li_2022_paroxetine.R
+- Krause_2023_daridorexant.R
+- Rambiritch_2016_glibenclamide_dose_fpg.R
+- Rambiritch_2016_glibenclamide_dose_meanglucose.R
+- Rambiritch_2016_glibenclamide_dose_glucoseprofile.R
+- Rambiritch_2016_glibenclamide_cpss_fpg.R
+- Rambiritch_2016_glibenclamide_cpss_meanglucose.R
+- Rambiritch_2016_glibenclamide_cpss_glucoseprofile.R
+- Mukherjee_2018_tofacitinib_clinrem_dose.R
+- Mukherjee_2018_tofacitinib_clinresp_dose.R
+- Mukherjee_2018_tofacitinib_endoimp_dose.R
+- Friedrich_2014_evacetrapib.R
+- Lakshminarayana_2015_cipargamin_doseresponse.R
+- Lakshminarayana_2015_spiroindolone1_doseresponse.R
+- Lakshminarayana_2015_spiroindolone2_doseresponse.R
+- Lakshminarayana_2015_spiroindolone3_doseresponse.R
+- Lakshminarayana_2015_spiroindolone4_doseresponse.R
+- Lakshminarayana_2015_spiroindolone5_doseresponse.R
+- Lakshminarayana_2015_spiroindolone6_doseresponse.R
+- AlHuniti_2016_naloxegol_sbm.R
+- AlHuniti_2016_naloxegol_ded.R
+- AlHuniti_2017_naloxegol.R
+- Mould_2026_infliximab_ada.R
+- Mould_2026_infliximab_ada_tte.R
+- Gupta_1999_oxybutynin_uui.R
+- Gupta_1999_oxybutynin_drymouth_study1.R
+- Gupta_1999_oxybutynin_drymouth_study2.R
+- Turk_2023_metformin.R
+notes: 'Reference: used with power scaling `(DOSE / ref)^exponent` for use case (a),
+  or directly inside derived-exposure expressions for use case (b). Reference values
+  observed: 600 mg in `Zheng_2016_sifalimumab.R` (middle of the 200/600/1200 mg phase
+  IIb dose range). Distinct from `DOSE_70MG` (binary indicator for a specific dose
+  group in a trinary-dose design) and from the rxode2/nlmixr2 event column `amt` (which
+  carries the administered dose at dose events). For use case (a), the values are
+  typically time-fixed per subject; for use case (b), the values are time-varying
+  with on/off cycling -- for sunitinib 4-weeks-on / 2-weeks-off cycling, set `DOSE
+  = nominal_daily_mg` (e.g., 50) during on-cycles and 0 during off-cycles or for the
+  placebo arm. Per-model `covariateData[[DOSE]]$notes` should state which use case
+  applies. **Event-table column order:** rxode2 matches event columns case-insensitively
+  and reads a `DOSE` column that comes BEFORE `amt` as the dose amount, consuming
+  the covariate, so `rxSolve()` stops with ''The following parameter(s) are required
+  for solving: DOSE'' although the column is present. Put the event columns first,
+  e.g. `dplyr::select(id, time, amt, evid, cmt, dplyr::everything())`; this bites
+  when the frame is built covariates-first (`expand_grid(DOSE = ...)`, a cohort table,
+  then `mutate(time, amt, ...)`).'
+gloss: canonical for current administered dose level supplied as a data column
+section: Formulation / assay / study

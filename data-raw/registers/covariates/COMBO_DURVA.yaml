@@ -1,0 +1,20 @@
+names:
+- COMBO_DURVA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed therapeutic mAb is co-administered with durvalumab (anti-PD-L1
+  IgG1), 0 = monotherapy.
+reference_category: 0 (monotherapy).
+source_aliases:
+- alias: COMB
+  note: '`COMB` -- used in `Hwang_2022_tremelimumab.R` ($INPUT NM-TRAN data item;
+    control-stream switch `IF(COMB.EQ.0)` selects monotherapy parameters and `IF(COMB.EQ.1)`
+    selects combination-therapy parameters).'
+  from: bullet
+example_models: Hwang_2022_tremelimumab.R
+notes: Parallels `COMBO_NIVO` but for durvalumab rather than nivolumab co-administration.
+  Acts on the time-varying-CL component (Tmax and lambda); baseline CL is shared between
+  monotherapy and combination groups in Hwang 2022.
+gloss: canonical for durvalumab combination-therapy indicator
+section: Oncology

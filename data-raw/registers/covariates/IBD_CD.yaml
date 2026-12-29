@@ -1,0 +1,19 @@
+names:
+- IBD_CD
+type: binary
+scope: general
+units: (binary)
+description: 1 = Crohn's disease (CD) diagnosis, 0 = ulcerative colitis (UC) diagnosis.
+  Used to gate pooled UC+CD population models where some parameters or covariate effects
+  differ by diagnosis.
+reference_category: 0 (ulcerative colitis).
+source_aliases:
+- alias: DIAGNOSIS
+  note: '`DIAGNOSIS`, `DX` (categorical `"UC"`/`"CD"`) -- derive `IBD_CD = as.integer(DX
+    == "CD")`.'
+  from: bullet
+example_models: Rosario_2015_vedolizumab.R
+notes: Rosario 2015 models separate typical CLL for UC vs CD and gates the partial-Mayo
+  (UC-only) and SCORE_CDAI (CD-only) disease-activity covariates via this indicator.
+gloss: canonical for Crohn's disease indicator
+section: Inflammatory-bowel-disease diagnosis

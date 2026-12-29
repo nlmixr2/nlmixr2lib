@@ -1,0 +1,25 @@
+names:
+- M3M3FBS_PRESENT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the isolated, perfused tail artery preparation was pretreated with
+  the phospholipase-C activator 2,4,6-trimethyl-N-[3-(trifluoromethyl)phenyl]benzenesulfonamide
+  (m-3M3FBS) at 1e-5 mol/L prior to the agonist concentration-response titration;
+  0 = no m-3M3FBS pretreatment (control arm). Time-fixed per artery / concentration-response
+  curve (each artery is allocated to exactly one of the control or +m-3M3FBS arms).
+  Captures the binary experimental flag distinguishing the two CRC sets of Grzesk
+  2016 Table I (control vs +m-3M3FBS) and selects the m-3M3FBS-shifted (EC50, Emax)
+  parameter pair inside `model`.
+reference_category: 0 (control artery without m-3M3FBS pretreatment).
+example_models: Grzesk_2016_m3M3FBS.R
+notes: Specific scope because the indicator's semantics are tied to m-3M3FBS pretreatment
+  in the Grzesk 2016 vascular-reactivity ex-vivo design. The Grzesk-group sibling
+  papers (Biomed Rep 2 / 2014 pertussis toxin; Mol Med Report 5 / 2012 calcium blockers;
+  etc.) test different pretreatments and would register their own pretreatment indicators
+  rather than reuse this name. Distinct from `CONMED_*` (clinical-trial-level concomitant
+  medication indicators) because m-3M3FBS is an experimental ex-vivo pretreatment,
+  not a clinically administered comedication.
+gloss: canonical for m-3M3FBS phospholipase-C-activator pretreatment indicator in
+  the Grzesk 2016 vascular-reactivity ex-vivo design
+section: Occasion / period (IOV)

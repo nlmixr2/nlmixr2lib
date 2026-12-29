@@ -1,0 +1,15 @@
+names:
+- kprec
+type: paper-named-param
+role: Coefficient `kpp` with which dissolved drug precipitates, applied as `kprec
+  * Md / Vdiss` (amount per time) to the dissolved amount `Md`; units volume per time.
+  Log form `lkprec`; formulation-suffixed log members `lkprec_<formulation>`.
+source_aliases:
+- alias: kpp
+  note: '`kpp` -- Coutinho 2025 Eqs. 3 and 9 and Table V (fast tablet only; printed
+    in ''mL/mg per h'', which Eq. 3 does not balance dimensionally).'
+  from: bullet
+example_models: Coutinho_2025_itraconazole_ivivc.R
+notes: Ratified by the maintainers 2026-12-24.
+gloss: canonical precipitation coefficient of dissolved drug
+section: Paper-named mechanistic parameters

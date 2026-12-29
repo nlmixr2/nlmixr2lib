@@ -1,0 +1,8 @@
+names:
+- lcl_nonrenal
+type: log-transformed-pk
+role: Non-renal (hepatic / metabolic / extra-renal) component of an additive renal
+  + non-renal clearance decomposition.
+example_models: Jonckheere_2019_cefepime.R
+gloss: canonical log-transformed non-renal clearance arm
+section: Log-transformed structural PK parameters

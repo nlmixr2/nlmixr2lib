@@ -1,0 +1,736 @@
+---
+title: "Artefenomel + piperaquine (Abd-Rahman 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Artefenomel + piperaquine (Abd-Rahman 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("AbdRahman_2024_artefenomel_piperaquine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("AbdRahman_2024_artefenomel_piperaquine"))$description`
+* Article: [BMC Med. 2024;22:563](https://doi.org/10.1186/s12916-024-03787-0)
+* Open-access full text and supplements: [PMC11603672](https://pmc.ncbi.nlm.nih.gov/articles/PMC11603672/)
+
+# Population
+
+The packaged model combines pharmacokinetic (PK) data from three induced
+blood-stage *Plasmodium falciparum* 3D7 malaria volunteer infection studies
+(VIS) conducted in healthy, malaria-naive adults at Q-Pharm (Brisbane,
+Australia; Additional file 2, Table S2):
+
+* **Artefenomel monotherapy VIS** (McCarthy et al., 2016; n = 24): single oral
+  doses of 100, 200, or 500 mg artefenomel (n = 8 per dose).
+* **Piperaquine monotherapy VIS** (Pasay et al., 2016; n = 24): single oral
+  doses of 480 mg (n = 12, of whom 9 received a second 960 mg dose), 640 mg
+  (n = 7), or 960 mg (n = 5) piperaquine phosphate.
+* **Artefenomel + piperaquine combination VIS** (Abd-Rahman et al., 2024;
+  n = 24; Table 1): three consecutive cohorts of 8 healthy adults inoculated
+  intravenously with approximately 2,800 viable *P. falciparum* 3D7-infected
+  erythrocytes on day 0 and randomized to one of seven single-dose oral
+  combinations on day 8 (artefenomel 200, 400, or 800 mg plus piperaquine
+  phosphate 320, 480, 640, or 960 mg, fasted 6 h pre- and post-dosing).
+
+Across all 72 PK participants (Additional file 5), age ranged from 18 to 53
+years (median 23, mean 24.5 years), baseline body weight ranged from 51.1 to
+99.8 kg (median 71.2, mean 71.4 kg), and 27/72 (37.5%) were female. In the
+24-participant combination cohort (Table 1), mean age was 25.0 years (SD 7.9),
+mean body weight was 72.8 kg (SD 9.7), mean BMI was 23.3 kg/m^2 (SD 2.4), 6/24
+(25.0%) were female, and self-reported race was 79.2% White (19/24), 16.7%
+Asian (4/24), and 4.2% multiple races (1/24).
+
+The same metadata is available programmatically via
+`rxode2::rxode(readModelDb("AbdRahman_2024_artefenomel_piperaquine"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment on
+every `ini()` line in
+`inst/modeldb/specificDrugs/AbdRahman_2024_artefenomel_piperaquine.R`. The
+table below collects every structural equation and parameter estimate from
+Additional file 2 (Tables S6 and S7), Additional file 5 (PK dataset),
+Additional file 8 (Monolix structural model text), and Additional file 9
+(MLXTRAN project file).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka_artefenomel` (`kax1`) | `log(0.216)` (1/h; RSE 4.05%) | Additional file 2, Table S6 |
+| `lcl_artefenomel` (`CLx1`) | `log(68)` (L/h; RSE 5.97%) | Additional file 2, Table S6 |
+| `lvc_artefenomel` (`Vcx1`) | `log(81.5)` (L; RSE 12.2%) | Additional file 2, Table S6 |
+| `lq_artefenomel` (`Q1x1`) | `log(10.6)` (L/h; RSE 4.32%) | Additional file 2, Table S6 |
+| `lvp_artefenomel` (`Vp1x1`) | `log(1070)` (L; RSE 7.61%) | Additional file 2, Table S6 |
+| `ltlag_artefenomel` (`Tlag1`) | `log(0.409)` (h; RSE 2.18%) | Additional file 2, Table S6 |
+| `e_dose_ka_artefenomel` (`beta_kax1(AUC1)`) | `-0.377` (RSE 11.6%) | Additional file 2, Table S6 |
+| `e_dose_cl_artefenomel` (`beta_CLx1(AUC1)`) | `-0.383` (RSE 16.7%) | Additional file 2, Table S6 |
+| `lka_piperaquine` (`kax2`) | `log(0.0794)` (1/h; RSE 9.32%) | Additional file 2, Table S6 |
+| `lcl_piperaquine` (`CLx2`) | `log(72.3)` (L/h; RSE 7.28%) | Additional file 2, Table S6 |
+| `lvc_piperaquine` (`Vcx2`) | `log(582)` (L; RSE 11.8%) | Additional file 2, Table S6 |
+| `lq_piperaquine` (`Q1x2`) | `log(334)` (L/h; RSE 7.38%) | Additional file 2, Table S6 |
+| `lvp_piperaquine` (`Vp1x2`) | `log(30800)` (L; RSE 8.11%) | Additional file 2, Table S6 |
+| `ltlag_piperaquine` (`Tlag2`) | `log(0.39)` (h; RSE 2.8%) | Additional file 2, Table S6 |
+| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Additional file 2, Table S6 (`WT0`, FIX) |
+| Reference `WT` / `AUC1` | `71.2 kg` / `7.37 mg/kg^0.75` | Medians in Additional file 5; verified against individual EBEs in Additional file 4 |
+| `lrbase` (`PLbase`) | `-3.64` (ln parasites/mL; RSE 19%) | Additional file 2, Table S7; Additional file 9 |
+| `lkgrow` (`kgrow` / `GR`) | `log(0.0709)` (1/h; RSE 6.22%) | Additional file 2, Table S7; Additional file 9 |
+| `lemax_artefenomel` (`EMAXx1`) | `fixed(log(0.194))` (1/h; RSE 10.3%) | Additional file 2, Table S7; Additional file 9 (`FIXED`) |
+| `lec50_artefenomel` (`EC50x1`) | `fixed(log(2.89))` (ng/mL; RSE 26.7%) | Additional file 2, Table S7; Additional file 9 (`0.00289 ug/mL FIXED`) |
+| `hill_artefenomel` (`hillx1`) | `fixed(3.09)` (RSE 6.35%) | Additional file 2, Table S7; Additional file 9 (`FIXED`) |
+| `lemax_piperaquine` (`EMAXx2`) | `fixed(log(0.262))` (1/h; RSE 3.82%) | Additional file 2, Table S7; Additional file 9 (`FIXED`) |
+| `lec50_piperaquine` (`EC50x2`) | `fixed(log(6.26))` (ng/mL; RSE 17.9%) | Additional file 2, Table S7; Additional file 9 (`0.00626 ug/mL FIXED`) |
+| `hill_piperaquine` (`hillx2`) | `fixed(5.24)` (RSE 5.32%) | Additional file 2, Table S7; Additional file 9 (`FIXED`) |
+| `int_ec50` (`INT_EC50` / `Alpha`) | `-0.117` (RSE 7.12%) | Additional file 2, Table S7; Additional file 9 |
+| `int_emax` (`INT_Emax` / `Beta`) | `-0.406` (RSE 8.19%) | Additional file 2, Table S7; Additional file 9 |
+| `ec50int_piperaquine` (`EC50ax12`, `EC50bx12`) | `fixed(6.26)` (ng/mL) | Additional file 2, Table S7; Additional file 9 (`0.00626 ug/mL FIXED`) |
+| `ec50int_artefenomel` (`EC50ax21`, `EC50bx21`) | `fixed(0.196)` (ng/mL) | Additional file 2, Table S7; Additional file 9 (`0.000196 ug/mL FIXED`) |
+| `hillint_piperaquine` (`hillax12`, `hillbx12`) | `fixed(5.24)` | Additional file 9 (`FIXED`; omitted from Table S7) |
+| `hillint_artefenomel` (`hillax21`, `hillbx21`) | `fixed(3.09)` | Additional file 9 (`FIXED`; omitted from Table S7) |
+| PK IIV variances (`omega^2`) and correlations | SD^2 and `corr * SD1 * SD2` | Additional file 2, Table S6 (omega reported as SD; `omega(Q1x1) = 0.05 FIX`) |
+| PD IIV variances (`etalrbase`, `etalkgrow`) | `6.25` (SD 2.5), `0.048841` (SD 0.221) | Additional file 2, Table S7; Additional file 9 |
+| `propSd_artefenomel`, `propSd_piperaquine` | `0.354` (RSE 2.67%), `0.366` (RSE 2.68%) | Additional file 2, Table S6 (`error_PROP1`, `error_PROP2`) |
+| `expSd_parasites` (`a` on `PL`) | `1.29` (RSE 3.4%) | Additional file 2, Table S7; Additional file 9 (`errorModel=constant(a)` on `PL`) |
+| PK ODEs (2-cmt linear with lag, no PK DDI) | `depot_*/central_*/peripheral1_*` | Additional file 8 (`VMAX = Q2 = 0`, `Ki = 1e100`) |
+| GPDI Bliss-independence kill & parasite ODE | `d/dt(parasites) = (kgrow - kkill) * parasites` | Additional file 8, `EQUATION` (`ddt_PL = GR - Kkill`, linear-scale equivalent) |
+
+# Virtual cohort
+
+We construct two virtual simulation sets covering the seven combination dose
+groups of the VIS (Table 1; 50 virtual participants per arm, 350 participants
+total, well within the 200-per-arm cap). Body weight is drawn from a truncated
+normal distribution matching the combination cohort (mean 72.8 kg, SD 9.7 kg,
+bounded to the 50-105 kg eligibility/observed range):
+
+1. **PK NCA cohort (`events_pk`)**: single oral doses at `t = 0 h` sampled on
+   the exact blood-sampling schedule of the VIS (0, 0.5, 1, 2, 3, 4, 5, 6, 8,
+   12, 16, 24, 48, 72, 96, 168, 240, 336, 504, 672, and 840 h post-dosing;
+   Methods).
+2. **PK/PD challenge cohort (`events_pd`)**: parasite growth integrated from
+   inoculation at `t = 0 h` (day 0), single oral combination dose administered
+   at `t = 192 h` (day 8), and follow-up to `t = 1032 h` (day 43, i.e., 35 days
+   post-dosing).
+
+```{r cohort}
+set.seed(20241128)
+
+dose_groups <- tibble::tribble(
+  ~treatment,              ~dose_art, ~dose_pip,
+  "ART 200 + PQP 320 mg",  200,       320,
+  "ART 200 + PQP 480 mg",  200,       480,
+  "ART 200 + PQP 640 mg",  200,       640,
+  "ART 400 + PQP 480 mg",  400,       480,
+  "ART 400 + PQP 640 mg",  400,       640,
+  "ART 800 + PQP 640 mg",  800,       640,
+  "ART 800 + PQP 960 mg",  800,       960
+)
+
+treatment_levels <- dose_groups$treatment
+
+make_cohort <- function(n, dose_art, dose_pip, treatment, dose_time, obs_times,
+                        id_offset = 0L, wt_fixed = NULL) {
+  wts <- if (is.null(wt_fixed)) {
+    pmin(pmax(rnorm(n, mean = 72.8, sd = 9.7), 50), 105)
+  } else {
+    rep(wt_fixed, n)
+  }
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wts,
+    DOSE_ARTEFENOMEL_MG = dose_art,
+    treatment = factor(treatment, levels = treatment_levels)
+  )
+  # Observation rows use the declared ODE state `parasites`; rxSolve returns
+  # Cc_artefenomel, Cc_piperaquine, parasites, and kkill at every time point.
+  d_art <- subj |>
+    mutate(time = dose_time, amt = dose_art, evid = 1L, cmt = "depot_artefenomel")
+  d_pip <- subj |>
+    mutate(time = dose_time, amt = dose_pip, evid = 1L, cmt = "depot_piperaquine")
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "parasites")
+
+  bind_rows(d_art, d_pip, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+n_per_arm <- 50L
+pk_times <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 48, 72, 96, 168, 240, 336, 504, 672, 840)
+pd_times <- sort(unique(c(seq(0, 192, by = 12), seq(192, 240, by = 2), seq(240, 1032, by = 12))))
+
+events_pk <- bind_rows(lapply(seq_len(nrow(dose_groups)), function(i) {
+  g <- dose_groups[i, ]
+  make_cohort(
+    n = n_per_arm,
+    dose_art = g$dose_art,
+    dose_pip = g$dose_pip,
+    treatment = g$treatment,
+    dose_time = 0,
+    obs_times = pk_times,
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid", "cmt")])))
+
+events_pd <- bind_rows(lapply(seq_len(nrow(dose_groups)), function(i) {
+  g <- dose_groups[i, ]
+  make_cohort(
+    n = n_per_arm,
+    dose_art = g$dose_art,
+    dose_pip = g$dose_pip,
+    treatment = g$treatment,
+    dose_time = 192,
+    obs_times = pd_times,
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_pd[, c("id", "time", "evid", "cmt")])))
+
+events_pd_typ <- bind_rows(lapply(seq_len(nrow(dose_groups)), function(i) {
+  g <- dose_groups[i, ]
+  make_cohort(
+    n = 1L,
+    dose_art = g$dose_art,
+    dose_pip = g$dose_pip,
+    treatment = g$treatment,
+    dose_time = 192,
+    obs_times = pd_times,
+    id_offset = i - 1L,
+    wt_fixed = 71.2
+  )
+}))
+```
+
+# Simulation
+
+We solve the stochastic PK and PK/PD cohorts with `rxode2::rxSolve()`, passing
+`addlKeepsCov = FALSE` explicitly because both depot compartments carry an
+absorption lag time (`alag()`), and carrying `treatment` through `keep =`. We
+also solve the typical-value PK/PD trajectories with `rxode2::zeroRe()` to
+verify closed-form GPDI kill-rate and baseline-growth identities.
+
+```{r simulate}
+mod <- readModelDb("AbdRahman_2024_artefenomel_piperaquine")
+mod_typ <- rxode2::zeroRe(mod)
+
+sim_pk <- rxode2::rxSolve(
+  mod,
+  events = events_pk,
+  keep = c("treatment", "WT", "DOSE_ARTEFENOMEL_MG"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_pd <- rxode2::rxSolve(
+  mod,
+  events = events_pd,
+  keep = c("treatment", "WT", "DOSE_ARTEFENOMEL_MG"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_pd_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_pd_typ,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pk$Cc_artefenomel),
+  !anyNA(sim_pk$Cc_piperaquine),
+  !anyNA(sim_pd$parasites),
+  !anyNA(sim_pd_typ$parasites)
+)
+
+# Deterministic sanity checks on typical-value simulation (WT = 71.2 kg):
+# 1. Pre-dose parasitaemia at day 8 (t = 192 h) equals exp(-3.64 + 0.0709 * 192).
+p_d8_expected <- exp(-3.64 + 0.0709 * 192)
+p_d8_sim <- sim_pd_typ |>
+  filter(time == 192) |>
+  pull(parasites)
+stopifnot(max(abs(p_d8_sim / p_d8_expected - 1)) < 1e-4)
+
+# 2. Maximum combined kill rate under GPDI antagonism stays below the closed-form
+#    asymptotic ceiling: Emax1*(1+Beta) + Emax2*(1+Beta) - prod/max(Emax1, Emax2).
+emax1_int <- 0.194 * (1 - 0.406)
+emax2_int <- 0.262 * (1 - 0.406)
+kkill_ceiling <- emax1_int + emax2_int - emax1_int * emax2_int / max(0.194, 0.262)
+stopifnot(max(sim_pd_typ$kkill) <= kkill_ceiling + 1e-6)
+stopifnot(max(sim_pd_typ$kkill) > 0.99 * kkill_ceiling)
+
+# 3. Concentrations are non-negative up to relative ODE tolerance.
+stopifnot(all(sim_pk$Cc_artefenomel >= -1e-6 * max(sim_pk$Cc_artefenomel), na.rm = TRUE))
+stopifnot(all(sim_pk$Cc_piperaquine >= -1e-6 * max(sim_pk$Cc_piperaquine), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 3 -- Plasma concentration-time profiles of artefenomel and piperaquine
+
+Figure 3 of Abd-Rahman et al. (2024) displays arithmetic-mean plasma
+concentration-time profiles across all seven combination dose groups over
+0-840 h post-dosing on a log10 concentration scale with a horizontal dotted
+line at the assay LLOQ (1 ng/mL).
+
+```{r figure-3, fig.height = 7}
+pk_summary <- sim_pk |>
+  group_by(treatment, time) |>
+  summarise(
+    mean_art = mean(pmax(Cc_artefenomel, 0), na.rm = TRUE),
+    mean_pip = mean(pmax(Cc_piperaquine, 0), na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  pivot_longer(
+    cols = c(mean_art, mean_pip),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  mutate(
+    analyte = ifelse(analyte == "mean_art", "A. Artefenomel", "B. Piperaquine")
+  ) |>
+  filter(conc >= 0.1)
+
+ggplot(pk_summary, aes(x = time, y = conc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey30") +
+  facet_wrap(~analyte, ncol = 1, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time from dosing (h)",
+    y = "Mean plasma concentration (ng/mL)",
+    colour = "Dose group",
+    title = "Figure 3 -- Simulated arithmetic-mean plasma concentration-time profiles",
+    caption = "Replicates Figure 3 of Abd-Rahman 2024 (dotted line: LLOQ = 1 ng/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+## Figure 2 -- Parasitaemia-time profiles by dose group
+
+Figure 2 of Abd-Rahman et al. (2024) plots individual blood-stage *P.
+falciparum* parasitaemia from inoculation (day 0) through combination dosing
+on day 8 (vertical dashed line) to day 43, substituting undetectable levels
+with 1 parasite/mL on a log10 scale. Below we overlay the simulated median and
+5th-95th percentile prediction band (capped below at 1 parasite/mL to match
+the paper's display convention) together with the typical-value trajectory.
+
+```{r figure-2, fig.height = 7}
+pd_vpc <- sim_pd |>
+  mutate(
+    day = time / 24,
+    p_disp = pmax(parasites, 1)
+  ) |>
+  group_by(treatment, day) |>
+  summarise(
+    q05 = quantile(p_disp, 0.05, na.rm = TRUE),
+    q50 = quantile(p_disp, 0.50, na.rm = TRUE),
+    q95 = quantile(p_disp, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pd_typ_plot <- sim_pd_typ |>
+  mutate(
+    day = time / 24,
+    p_disp = pmax(parasites, 1)
+  )
+
+ggplot(pd_vpc, aes(x = day)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = q50), colour = "steelblue4", linewidth = 0.8) +
+  geom_line(data = pd_typ_plot, aes(y = p_disp), linetype = "dashed", colour = "black", linewidth = 0.6) +
+  geom_vline(xintercept = 8, linetype = "dashed", colour = "grey40") +
+  facet_wrap(~treatment, ncol = 2) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1, 1e6)) +
+  labs(
+    x = "Days after inoculation",
+    y = "Parasitaemia (parasites/mL whole blood)",
+    title = "Figure 2 -- Simulated parasitaemia-time VPC by dose group",
+    caption = paste(
+      "Replicates Figure 2 of Abd-Rahman 2024. Shaded band: 5th-95th",
+      "percentile; solid line: simulated median; dashed black line: typical",
+      "subject (values < 1 displayed at 1 parasite/mL; vertical line: day 8 dose)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Additional file 3, Figure S9 -- GPDI interaction on parasite killing rate
+
+A central finding of Abd-Rahman et al. (2024) is the dual pharmacological
+interaction: mutual synergy on potency (`INT_EC50 = -0.117`, reducing each
+drug's EC50 by 11.7%) combined with mutual antagonism on maximum killing rate
+(`INT_Emax = -0.406`, reducing each drug's Emax by 40.6%). The panel below
+compares the GPDI combined killing rate against pure Bliss independence
+(`INT_EC50 = INT_Emax = 0`) across artefenomel concentrations at fixed
+piperaquine levels, illustrating the mechanism shown in Additional file 3,
+Figure S9.
+
+```{r figure-s9}
+calc_kkill <- function(c_art, c_pip, int_ec50, int_emax) {
+  ca <- c_art + 1e-6
+  cp <- c_pip + 1e-6
+  f_pip <- cp^5.24 / (6.26^5.24 + cp^5.24)
+  f_art <- ca^3.09 / (0.196^3.09 + ca^3.09)
+  ec50_a <- 2.89 * (1 + int_ec50 * f_pip)
+  ec50_p <- 6.26 * (1 + int_ec50 * f_art)
+  emax_a <- 0.194 * (1 + int_emax * f_pip)
+  emax_p <- 0.262 * (1 + int_emax * f_art)
+  ka <- emax_a * ca^3.09 / (ec50_a^3.09 + ca^3.09)
+  kp <- emax_p * cp^5.24 / (ec50_p^5.24 + cp^5.24)
+  ka + kp - ka * kp / max(0.194, 0.262)
+}
+
+grid_s9 <- tidyr::crossing(
+  c_art = 10^seq(-1, 3, length.out = 120),
+  c_pip = c(0, 5, 20, 100)
+) |>
+  mutate(
+    GPDI = calc_kkill(c_art, c_pip, -0.117, -0.406),
+    Bliss_no_interaction = calc_kkill(c_art, c_pip, 0, 0),
+    pip_label = factor(paste0("Piperaquine = ", c_pip, " ng/mL"),
+                       levels = paste0("Piperaquine = ", c(0, 5, 20, 100), " ng/mL"))
+  ) |>
+  pivot_longer(cols = c(GPDI, Bliss_no_interaction), names_to = "model", values_to = "kkill") |>
+  mutate(model = ifelse(model == "GPDI", "GPDI interaction (final model)", "Pure Bliss (no interaction)"))
+
+ggplot(grid_s9, aes(x = c_art, y = kkill, colour = model, linetype = model)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.0709, linetype = "dotted", colour = "grey40") +
+  facet_wrap(~pip_label) +
+  scale_x_log10() +
+  labs(
+    x = "Artefenomel plasma concentration (ng/mL)",
+    y = "Combined parasite killing rate (1/h)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Additional file 3, Figure S9 -- Combined parasite killing rate (GPDI vs pure Bliss)",
+    caption = "Illustrates Figure S9 of Abd-Rahman 2024 (dotted horizontal line: kgrow = 0.0709 /h)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is computed separately for artefenomel
+(`Cc_artefenomel`) and piperaquine (`Cc_piperaquine`) across all seven
+combination dose groups over the 0-840 h post-dosing window using `PKNCA`.
+
+```{r pknca}
+pk_intervals <- data.frame(
+  start      = 0,
+  end        = 840,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+# Artefenomel PKNCA (guaranteeing a time = 0 row per subject)
+art_conc <- sim_pk |>
+  filter(!is.na(Cc_artefenomel)) |>
+  mutate(Cc = pmax(Cc_artefenomel, 0)) |>
+  select(id, time, Cc, treatment)
+
+art_conc <- bind_rows(
+  art_conc,
+  art_conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+art_dose <- events_pk |>
+  filter(evid == 1L, cmt == "depot_artefenomel") |>
+  select(id, time, amt, treatment)
+
+nca_art <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(art_conc, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(art_dose, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = pk_intervals
+))
+
+# Piperaquine PKNCA (guaranteeing a time = 0 row per subject)
+pip_conc <- sim_pk |>
+  filter(!is.na(Cc_piperaquine)) |>
+  mutate(Cc = pmax(Cc_piperaquine, 0)) |>
+  select(id, time, Cc, treatment)
+
+pip_conc <- bind_rows(
+  pip_conc,
+  pip_conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+pip_dose <- events_pk |>
+  filter(evid == 1L, cmt == "depot_piperaquine") |>
+  select(id, time, amt, treatment)
+
+nca_pip <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(pip_conc, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(pip_dose, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = pk_intervals
+))
+```
+
+## Comparison against published NCA
+
+Additional file 2, Table S4 reports geometric means (median for `tmax`) of the
+combination VIS NCA parameters. As documented in Assumptions and deviations,
+Table S4 prints concentration units as `ng/L` and `h*ng/L`, which is a source
+header typo for `ug/mL` (= `mg/L`) and `h*ug/mL` (= `h*mg/L`), confirmed by
+Figure 3 (`ng/mL`), Additional file 5 (`ug/mL`), and the Table S4 `CL/F` ratio
+(`800 mg / 23.84 h*mg/L = 33.56 L/h`, matching reported `33.55 L/h`). Below,
+Table S4 values are converted from `ug/mL` to `ng/mL` (x 1000) to match the
+model's `ng/mL` output scale.
+
+```{r nca-compare-artefenomel}
+pub_art <- tibble::tribble(
+  ~treatment,             ~cmax,   ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "ART 200 + PQP 320 mg",  320.8,  2.0,    1582,     NA_real_,    NA_real_,
+  "ART 200 + PQP 480 mg",  414.5,  2.5,    2861,     NA_real_,    NA_real_,
+  "ART 200 + PQP 640 mg",  258.2,  2.5,    1763,     NA_real_,    NA_real_,
+  "ART 400 + PQP 480 mg",  882.9,  3.0,    8734,     9056,        146.4,
+  "ART 400 + PQP 640 mg",  683.5,  2.5,    6245,     6702,        147.1,
+  "ART 800 + PQP 640 mg", 1910.0,  3.0,   19390,    19780,        168.4,
+  "ART 800 + PQP 960 mg", 2135.0,  2.5,   20290,    23840,        161.5
+)
+
+cmp_art <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_art,
+  reference = pub_art,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_art,
+  caption = paste(
+    "Artefenomel simulated vs. published NCA (Additional file 2, Table S4,",
+    "converted from ug/mL to ng/mL). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-piperaquine}
+pub_pip <- tibble::tribble(
+  ~treatment,             ~cmax,   ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "ART 200 + PQP 320 mg",  46.09,  4.0,    2386,     3803,        267.2,
+  "ART 200 + PQP 480 mg",  54.41,  4.0,    3778,     4257,        262.3,
+  "ART 200 + PQP 640 mg", 116.80,  5.0,    8760,     NA_real_,    NA_real_,
+  "ART 400 + PQP 480 mg",  64.58,  3.5,    3575,     NA_real_,    NA_real_,
+  "ART 400 + PQP 640 mg", 104.80,  4.0,    5794,     8169,        393.6,
+  "ART 800 + PQP 640 mg", 186.00,  4.5,   10490,    16700,        253.2,
+  "ART 800 + PQP 960 mg", 410.40,  3.0,   16140,    20250,        395.9
+)
+
+cmp_pip <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pip,
+  reference = pub_pip,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pip,
+  caption = paste(
+    "Piperaquine simulated vs. published NCA (Additional file 2, Table S4,",
+    "converted from ug/mL to ng/mL). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For **artefenomel**, simulated `AUC0-inf` and `AUClast` at the 400 and 800 mg
+doses closely reproduce Table S4 (within 1-12% for `ART 400 + PQP 640 mg`,
+`ART 800 + PQP 640 mg`, and `ART 800 + PQP 960 mg`), confirming the
+dose-per-kg^0.75 clearance scaling (`CLx1 = 68 L/h`, exponent `-0.383`). Starred
+rows occur on artefenomel `Cmax` (particularly at 800 mg) and terminal `t1/2`
+(~80-100 h simulated vs 146-168 h observed in Table S4). Cross-checking the
+authors' own individual Bayes estimates (Additional file 4) across the pooled
+PK studies shows why: the popPK model was fitted jointly to the artefenomel
+monotherapy VIS (McCarthy 2016, full-cream milk suspension, n = 24, where
+geometric-mean individual `Vcx1` was 1.58x the pooled typical value and `Vp1x1`
+was 0.75x) and the combination VIS (TPGS water suspension, n = 24, where
+geometric-mean individual `Vcx1` was 0.71x typical -- 0.55x at 800 mg -- and
+`Vp1x1` was 1.23x typical -- 1.60x at 800 mg), without a study/formulation
+covariate. Thus the pooled typical model has larger `Vcx1` (lower `Cmax`) and
+smaller `Vp1x1` (shorter beta half-life) than the combination cohort alone,
+while matching the overall 48-subject artefenomel dataset (`kax1` ratio 1.00).
+
+For **piperaquine**, the largest combination arm (`ART 400 + PQP 640 mg`,
+n = 6) agrees closely across every metric (`Cmax`, `Tmax`, `AUC0-inf`, and
+`t1/2` all within ~10%), as does `ART 200 + PQP 320 mg` for `Cmax`, `Tmax`, and
+`AUC0-inf`. Starred rows in the remaining small arms (n = 2-4 per arm, with
+`AUC0-inf` and `t1/2` calculated on n = 1-2 subjects in Table S4) reflect both
+small-sample sampling noise under piperaquine's ~46-50% IIV and the wide
+arm-to-arm scatter in observed 640 mg exposures (Table S4 geometric-mean `Cmax`
+ranges from 104.8 to 186.0 ng/mL across the three 640 mg piperaquine arms,
+while the linear popPK model predicts a single exposure distribution for a
+given piperaquine dose because no PK drug-drug interaction improved BIC).
+
+## Comparison against published parasite clearance and regrowth (Table 2)
+
+Table 2 of Abd-Rahman et al. (2024) summarizes the log10 parasite reduction
+ratio over 48 h (`log10 PRR48`), parasite clearance half-life (`PCt1/2`), and
+observed parasite regrowth incidence (defined as >= 5,000 parasites/mL with a
+twofold increase within 48 h before day 42). Below we compare the simulated
+0-48 h clearance metrics and regrowth rates (threshold >= 5,000 parasites/mL
+after day 10) against Table 2.
+
+```{r pd-compare-table2}
+pub_pd <- tibble::tribble(
+  ~treatment,              ~obs_prr48, ~obs_pct12, ~obs_regrowth_pct,
+  "ART 200 + PQP 320 mg",  1.89,       7.63,       100,
+  "ART 200 + PQP 480 mg",  2.18,       6.63,       100,
+  "ART 200 + PQP 640 mg",  2.34,       6.18,         0,
+  "ART 400 + PQP 480 mg",  3.58,       4.04,        50,
+  "ART 400 + PQP 640 mg",  3.70,       3.90,         0,
+  "ART 800 + PQP 640 mg",  3.56,       4.06,         0,
+  "ART 800 + PQP 960 mg",  3.98,       3.63,         0
+)
+
+pd_sim_summary <- sim_pd |>
+  group_by(treatment, id) |>
+  summarise(
+    p_d8 = parasites[time == 192],
+    p_d10 = parasites[time == 240],
+    prr48 = log10(p_d8 / p_d10),
+    pct12 = 48 * log10(2) / prr48,
+    regrew = any(parasites[time >= 240] >= 5000),
+    .groups = "drop"
+  ) |>
+  group_by(treatment) |>
+  summarise(
+    sim_prr48 = round(median(prr48, na.rm = TRUE), 2),
+    sim_pct12 = round(median(pct12, na.rm = TRUE), 2),
+    sim_regrowth_pct = round(100 * mean(regrew, na.rm = TRUE), 1),
+    .groups = "drop"
+  )
+
+pd_cmp <- pub_pd |>
+  left_join(pd_sim_summary, by = "treatment")
+
+# Trend check: highest dose clears faster and regrows less than lowest dose.
+stopifnot(
+  pd_cmp$sim_regrowth_pct[pd_cmp$treatment == "ART 800 + PQP 960 mg"] <
+    pd_cmp$sim_regrowth_pct[pd_cmp$treatment == "ART 200 + PQP 320 mg"]
+)
+
+pd_cmp |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Obs log10 PRR48" = obs_prr48,
+    "Sim log10 PRR48" = sim_prr48,
+    "Obs PCt1/2 (h)" = obs_pct12,
+    "Sim PCt1/2 (h)" = sim_pct12,
+    "Obs regrowth (%)" = obs_regrowth_pct,
+    "Sim regrowth (%)" = sim_regrowth_pct
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated (median of n = 50/arm) vs. published (Table 2) parasite",
+      "clearance kinetics (0-48 h post-dose) and regrowth incidence."
+    ),
+    align = c("l", "r", "r", "r", "r", "r", "r")
+  )
+```
+
+The simulated regrowth gradient mirrors Table 2 closely (highest regrowth at
+`ART 200 + PQP 320 mg`, intermediate at `ART 200 + PQP 480 mg` and
+`ART 400 + PQP 480 mg`, and near-zero regrowth at `400/640` and `800/640-960`).
+At high doses, simulated 0-48 h `log10 PRR48` plateaus near 2.7 (`PCt1/2` near
+5.3 h) compared with 3.6-4.0 (`PCt1/2` 3.6-4.1 h) in Table 2 because the GPDI
+antagonism parameter (`INT_Emax = -0.406`) caps the maximum combined typical
+kill rate at `0.2024 /h` (`0.2024 - 0.0709 = 0.1315 /h` net decay, or
+`log10 PRR48 = 2.74` over 48 h), whereas the Table 2 slopes were estimated from
+observed qPCR points before LLOQ censoring (32 parasites/mL) while the GPDI
+model was fitted across the full 42-day clearance and regrowth trajectory.
+
+# Assumptions and deviations
+
+* **Unprinted covariate reference values recovered from the published datasets**:
+  Additional file 2, Table S6 lists allometric `WT0` and power `AUC1`
+  (`= DOSELEVEL1 / WT0^0.75`) covariate exponents without printing the centering
+  values. Because IQRtools centres log-transformed continuous covariates on the
+  dataset median, the medians across all 72 subjects of Additional file 5
+  (`WT = 71.2 kg` and `AUC1 = 7.37 mg/kg^0.75`) were recovered and verified
+  against the authors' published individual PK parameter estimates in
+  Additional file 4 (reproducing individual `Q1x1` and `kax1` to within 0.2%
+  and 1.0%, respectively).
+* **Sentinel for zero artefenomel dose**: In Additional file 5, piperaquine
+  monotherapy subjects carry `DOSELEVEL1 = 0.1` and `AUC1 = 0.1` so that
+  `log(AUC1 / 7.37)` remains finite. The model mirrors this convention via
+  `ifelse(DOSE_ARTEFENOMEL_MG > 0, DOSE_ARTEFENOMEL_MG / WT^0.75, 0.1)` so that
+  piperaquine-only simulations (`DOSE_ARTEFENOMEL_MG = 0`) do not encounter
+  `0^-0.377`.
+* **Authors' published MLXTRAN code used where Table S7 omits parameters**:
+  Table S7 does not print the interaction Hill coefficients (`hillax12`,
+  `hillbx12`, `hillax21`, `hillbx21`). Additional file 9 fixes them to `5.24`
+  (piperaquine-mediated interaction on artefenomel, equal to `hillx2`) and
+  `3.09` (artefenomel-mediated interaction on piperaquine, equal to `hillx1`);
+  those code values are encoded in `ini()`.
+* **Linear-scale parasite ODE equivalent to log-scale source ODE**:
+  Additional file 8 integrates `ddt_PL = GR - Kkill` on natural-log
+  parasitaemia `PL = ln(parasites/mL)` with additive residual error
+  `errorModel = constant(a)` (`a = 1.29`, labelled "Proportional error" in
+  Table S7). The packaged model writes the mathematically identical ODE on the
+  linear `parasites` scale (`d/dt(parasites) = (kgrow - kkill) * parasites`,
+  `parasites(0) = exp(lrbase + etalrbase)`) with `parasites ~ lnorm(expSd_parasites)`.
+* **Published NCA unit typo in Additional file 2, Table S4**: Table S4 labels
+  `Cmax` as `(ng/L)` and `AUC` as `(h*ng/L)`. Cross-checking against Figure 3
+  (`ng/mL`), Additional file 5 (`ug/mL`), and the Table S4 `Dose / AUC0-inf =
+  CL/F` identity confirms the actual Table S4 units are `ug/mL` (= `mg/L`) and
+  `h*ug/mL` (= `h*mg/L`).
+* **Sibling-drug suffix naming**: Because artefenomel and piperaquine enter the
+  GPDI model symmetrically against one shared `parasites` state, the
+  maintainers ratified the full lowercase INN suffixes `artefenomel` and
+  `piperaquine` in `inst/references/compartment-names.md` (matching the
+  `rosuvastatin`/`ezetimibe` and `mefloquine`/`artesunate` precedent). The
+  standalone `McCarthy_2016_artefenomel.R` and piperaquine popPK models retain
+  bare canonical names and are unchanged.
+* **Lagged doses and covariate interpolation**: Both depot compartments carry
+  an absorption lag time (`alag()`). Covariates (`WT`, `DOSE_ARTEFENOMEL_MG`)
+  are time-fixed per subject and replicated on every dose and observation row;
+  every `rxSolve()` call explicitly sets `addlKeepsCov = FALSE` under the
+  default `covsInterpolation = "locf"`.
+* **Corrections check**: The PMC JATS XML record (`PMC11603672`, version 1)
+  carried no erratum, corrigendum, or retraction notice as of 2026-12-20.

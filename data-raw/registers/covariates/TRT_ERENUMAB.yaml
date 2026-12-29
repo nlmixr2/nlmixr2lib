@@ -1,0 +1,34 @@
+names:
+- TRT_ERENUMAB
+- TRT_FREMANEZUMAB
+- TRT_GALCANEZUMAB
+- TRT_EPTINEZUMAB
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary study-arm treatment indicators naming which
+  anti-calcitonin gene-related peptide (CGRP) monoclonal antibody a migraine-prevention
+  trial arm received: `TRT_ERENUMAB` (anti-CGRP-receptor, subcutaneous 70 or 140 mg
+  monthly), `TRT_FREMANEZUMAB` (anti-CGRP-ligand, subcutaneous 225 mg monthly or 675
+  mg every 3 months), `TRT_GALCANEZUMAB` (anti-CGRP-ligand, subcutaneous 120 or 240
+  mg monthly) and `TRT_EPTINEZUMAB` (anti-CGRP-ligand, intravenous 100 or 300 mg every
+  3 months). All four are 0 on a placebo arm. A property of the trial arm in a model-based
+  meta-analysis (MBMA), not of an individual patient.'
+reference_category: 0 (the arm received placebo or a different anti-CGRP antibody).
+source_aliases:
+- alias: DRUG
+  note: '`DRUG` -- Nakamura 2026 Data S1 / Dataset S1 integer column, 1 = placebo,
+    2 = erenumab, 3 = fremanezumab, 4 = galcanezumab, 5 = eptinezumab; `TRT_ERENUMAB
+    = (DRUG == 2)`, and so on. The control stream builds the same indicators as `ERE`,
+    `FRE`, `GAL`, `EPT`.'
+  from: bullet
+example_models: Nakamura_2026_migraine_mbma.R
+notes: '`TRT_<INN>` MBMA arm indicators per the maintainers'' ruling of 2026-09-12
+  (see the `TRT_BENRALIZUMAB` entry Notes). Registered as one block because the four
+  are a mutually exclusive set fitted together. Each carries the drug effect directly
+  (time-invariant over 6 months in the founding model), not through a concentration,
+  which is why an explicit indicator is needed. Route is confounded with `TRT_EPTINEZUMAB`
+  (the only intravenous antibody), so a separate route covariate adds nothing in a
+  dataset of these four drugs.'
+gloss: canonical for anti-CGRP monoclonal antibody treatment-arm indicators
+section: Formulation / assay / study

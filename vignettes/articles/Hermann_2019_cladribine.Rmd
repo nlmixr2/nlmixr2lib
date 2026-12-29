@@ -1,0 +1,642 @@
+---
+title: "Cladribine QTcF (Hermann 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cladribine QTcF (Hermann 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Hermann_2019_cladribine"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Br J Clin Pharmacol 2019;85(7):1484-1494](https://doi.org/10.1111/bcp.13919) ([PMC6595470](https://pmc.ncbi.nlm.nih.gov/articles/PMC6595470/))
+* Upstream cladribine population PK model used to simulate exposure in CLARITY: `modellib("Savic_2017_cladribine")` ([Clin Pharmacokinet 2017;56(10):1245-1253](https://doi.org/10.1007/s40262-017-0516-6))
+
+# Population
+
+The CLARITY trial was a 96-week, double-blind, placebo-controlled, multicentre
+Phase III study of oral cladribine tablets (10 mg; cumulative doses of 3.5 or
+5.25 mg/kg over 2 years) in adults with relapsing-remitting multiple sclerosis
+(RRMS). Because cladribine induces durable lymphocyte depletion, a conventional
+thorough-QT study in healthy volunteers was not feasible; instead, an intensive
+ECG substudy was embedded across 23 qualified centres in nine countries, with
+centralized manual reading of 12-lead ECGs (triplicate pre-dose ECGs 15 min
+apart and duplicate post-dose ECGs within 0.5-3 h after dosing on Day 1 and
+Weeks 5, 9, 13, 48, and 52, plus screening, up to 31 ECGs per patient).
+
+Baseline demographics from Table 1 of Hermann et al. (2019) cover N = 143
+patients overall: 46 on placebo, 49 on cladribine 3.5 mg/kg, and 48 on
+cladribine 5.25 mg/kg (the Abstract and Methods cite n = 135 patients in the
+ECG substudy, a subset of the n = 173 CLARITY PK subpopulation, contributing
+1,534 post-dose ECGs of which 1,210 had complete timing: 821 cladribine and
+389 placebo). Overall mean (SD) age was 41.6 (11.0) years, body weight was
+72.6 (15.5) kg, and RRMS duration was 10.2 (8.2) years; 98.6% of patients were
+White (1 Asian, 1 Other) and 65.7% were female. Randomization produced a higher
+proportion of women and longer disease duration in the active arms than in
+placebo (female: 50.0% placebo, 71.4% cladribine 3.5 mg/kg, 75.0% cladribine
+5.25 mg/kg; mean disease duration: 8.7, 10.2, and 11.7 years).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("Hermann_2019_cladribine"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as in-file comments inside
+`inst/modeldb/specificDrugs/Hermann_2019_cladribine.R` and consolidated below.
+All model parameters originate from Results Section "Population PK/PD modelling
+and simulation analysis" (Section 3.8) of Hermann et al. (2019), estimated in
+NONMEM Version VI, level 2.
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `lrbase` (`exp(lrbase)`) | `log(385)` (`385`) | ms | Results Section 3.8: "The pre-dose QTcF was estimated to be 405 ms for women and 385 ms for men." |
+| `e_sexf_rbase` | `20` | ms | Results Section 3.8: female vs male baseline difference (`405 - 385 = 20 ms`). |
+| `e_t_lastdose_rbase` | `2.0` | ms | Results Section 3.8: "mean post-dose increase of 2.0 ms in QTcF 0.5-4 hours after treatment administration that was similar for placebo- and cladribine-treated patients." |
+| `e_dose_high_sexf_rbase` | `4.3` | ms | Results Section 3.8: "4.3 ms QTcF increase that was only observed in female patients of the 5.25 mg cladribine group, starting at Week 13 and remaining essentially unchanged throughout the following visits." |
+| `etalrbase` | `0.00122425` (`3.5%` CV) | variance | Results Section 3.8: IIV in baseline QTcF = 3.5% CV (`omega^2 = log(0.035^2 + 1)`). |
+| `etaiov_lrbase_1..6` | `0.000288958` (`1.7%` CV) | variance | Results Section 3.8: IOV in baseline QTcF = 1.7% CV across the 6 study visits (`omega^2 = log(0.017^2 + 1)`; occasions 2-6 fixed equal to occasion 1). |
+| `addSd` | `8.7` | ms | Results Section 3.8: "and the additive residual error variability was 8.7 ms." |
+| Drug concentration / dose slope | `0` (not retained) | ms/(ng/mL) | Results Section 3.8: "no other significant increase with time or a relationship between QTcF and concentration of cladribine, concentration of 2-chloroadenine (M1) or cladribine dose." |
+| `rbase_i <- (exp(lrbase) + e_sexf_rbase * SEXF) * exp(etalrbase + iov_lrbase)` | n/a | ms | Results Section 3.8: sex-specific pre-dose QTcF with log-normal IIV and 6-occasion IOV. |
+| `QTcF <- rbase_i + e_t_lastdose_rbase * is_postdose + e_dose_high_sexf_rbase * SEXF * DOSE_HIGH * is_wk13_plus` | n/a | ms | Results Section 3.8: additive post-dose (0.5-4 h) and female 5.25 mg/kg Week 13+ shifts; `QTcF ~ add(addSd)`. |
+
+# Deterministic structural verification
+
+Because `Hermann_2019_cladribine` is a standalone population pharmacodynamic
+QTcF model without drug-concentration ODEs, PKNCA non-compartmental analysis is
+not applicable. Instead, validation first checks deterministic typical-value
+predictions (`rxode2::zeroRe()`) against every structural statement in
+Section 3.8, and then evaluates a virtual CLARITY trial cohort against the
+published visit-baseline ANOVA (Table 2, Figure 3), study-baseline ANOVA
+(Table 3), variance components (Section 3.8), and concentration-QTcF flatness
+(Figures 2 and 4).
+
+```{r deterministic-check}
+mod_typ <- ui |> rxode2::zeroRe()
+
+visits_df <- tibble::tibble(
+  visit = factor(
+    c("Day 1", "Week 5", "Week 9", "Week 13", "Week 48", "Week 52"),
+    levels = c("Day 1", "Week 5", "Week 9", "Week 13", "Week 48", "Week 52")
+  ),
+  OCC = 1:6,
+  T_FIRSTDOSE = c(0, 672, 1344, 2016, 7896, 8568)
+)
+
+grid_typ <- tidyr::crossing(
+  arm = c("Placebo", "Cladribine 3.5 mg/kg", "Cladribine 5.25 mg/kg"),
+  SEXF = c(0L, 1L),
+  T_LASTDOSE = c(0, 1.5, 5.0)
+) |>
+  tidyr::crossing(visits_df) |>
+  dplyr::mutate(
+    DOSE_HIGH = as.integer(arm == "Cladribine 5.25 mg/kg"),
+    id = dplyr::dense_rank(paste(arm, SEXF)),
+    time = T_FIRSTDOSE + T_LASTDOSE,
+    evid = 0L
+  ) |>
+  dplyr::arrange(id, time)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = grid_typ,
+  keep = c("arm", "visit", "SEXF", "DOSE_HIGH", "T_LASTDOSE", "T_FIRSTDOSE", "OCC")
+) |>
+  as.data.frame()
+
+# Exact deterministic identities from Section 3.8
+male_pre <- sim_typ |> dplyr::filter(SEXF == 0, T_LASTDOSE == 0)
+fem_pre_early <- sim_typ |>
+  dplyr::filter(SEXF == 1, T_LASTDOSE == 0, !(DOSE_HIGH == 1 & T_FIRSTDOSE >= 2016))
+fem_pre_wk13_hi <- sim_typ |>
+  dplyr::filter(SEXF == 1, T_LASTDOSE == 0, DOSE_HIGH == 1, T_FIRSTDOSE >= 2016)
+post_shift <- sim_typ |>
+  dplyr::filter(T_LASTDOSE %in% c(0, 1.5)) |>
+  dplyr::select(arm, SEXF, visit, T_LASTDOSE, QTcF) |>
+  tidyr::pivot_wider(names_from = T_LASTDOSE, values_from = QTcF, names_prefix = "t_") |>
+  dplyr::mutate(delta_post = t_1.5 - t_0)
+outside_win <- sim_typ |>
+  dplyr::filter(T_LASTDOSE %in% c(0, 5)) |>
+  dplyr::select(arm, SEXF, visit, T_LASTDOSE, QTcF) |>
+  tidyr::pivot_wider(names_from = T_LASTDOSE, values_from = QTcF, names_prefix = "t_") |>
+  dplyr::mutate(delta_out = t_5 - t_0)
+
+stopifnot(
+  nrow(male_pre) > 0L,
+  nrow(fem_pre_early) > 0L,
+  nrow(fem_pre_wk13_hi) > 0L,
+  max(abs(male_pre$QTcF - 385.0)) < 1e-10,
+  max(abs(fem_pre_early$QTcF - 405.0)) < 1e-10,
+  max(abs(fem_pre_wk13_hi$QTcF - 409.3)) < 1e-10,
+  max(abs(post_shift$delta_post - 2.0)) < 1e-10,
+  max(abs(outside_win$delta_out)) < 1e-10
+)
+
+typ_table <- sim_typ |>
+  dplyr::filter(T_LASTDOSE %in% c(0, 1.5), visit %in% c("Day 1", "Week 9", "Week 13", "Week 52")) |>
+  dplyr::mutate(
+    Sex = ifelse(SEXF == 1, "Female", "Male"),
+    Timing = ifelse(T_LASTDOSE == 0, "Pre-dose (0 h)", "Post-dose (1.5 h)")
+  ) |>
+  dplyr::select(arm, Sex, visit, Timing, QTcF) |>
+  tidyr::pivot_wider(names_from = Timing, values_from = QTcF) |>
+  dplyr::rename(
+    "Treatment arm" = arm,
+    "Visit" = visit
+  )
+
+knitr::kable(
+  typ_table,
+  digits = 1,
+  caption = "Typical-value (zeroRe) QTcF predictions (ms) across sex, treatment arm, and representative CLARITY visits."
+)
+```
+
+# Virtual cohort and simulation
+
+A virtual CLARITY ECG substudy cohort is simulated with 150 patients per arm
+(within the 200-per-arm cap) matching the arm-specific sex proportions in
+Table 1 of Hermann et al. (2019): 50.0% female in placebo, 71.4% in cladribine
+3.5 mg/kg, and 75.0% in cladribine 5.25 mg/kg. Following Methods ("ECG data
+collection" and "Statistical analysis"), each virtual subject contributes
+triplicate pre-dose ECGs (15 min apart: `T_LASTDOSE = -0.5, -0.25, 0 h`) and
+duplicate post-dose ECGs (`T_LASTDOSE = 1.0, 1.08 h`, inside the 0.5-4 h
+window) at each of the six study visits (`OCC = 1..6`). Subject-level visit
+baselines are the arithmetic mean of the three pre-dose ECGs, study baseline is
+the Day 1 pre-dose triplicate mean, and post-dose QTcF is the arithmetic mean
+of the two post-dose ECGs.
+
+```{r cohort-and-sim}
+set.seed(20190701)
+
+make_arm <- function(n, arm_label, female_pct, dose_high, id_offset = 0L) {
+  n_fem <- as.integer(round(n * female_pct / 100))
+  sexf_vec <- c(rep(1L, n_fem), rep(0L, n - n_fem))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    arm = arm_label,
+    SEXF = sexf_vec,
+    DOSE_HIGH = as.integer(dose_high)
+  )
+
+  ecg_times <- tibble::tibble(
+    phase = c("pre", "pre", "pre", "post", "post"),
+    T_LASTDOSE = c(-0.5, -0.25, 0.0, 1.0, 1.08)
+  )
+
+  subj |>
+    tidyr::crossing(visits_df) |>
+    tidyr::crossing(ecg_times) |>
+    dplyr::mutate(
+      time = T_FIRSTDOSE + T_LASTDOSE + 1.0,
+      evid = 0L
+    ) |>
+    dplyr::arrange(id, time)
+}
+
+n_per_arm <- 150L
+events <- dplyr::bind_rows(
+  make_arm(n_per_arm, "Placebo", 50.0, 0L, id_offset = 0L),
+  make_arm(n_per_arm, "Cladribine 3.5 mg/kg", 71.4, 0L, id_offset = n_per_arm),
+  make_arm(n_per_arm, "Cladribine 5.25 mg/kg", 75.0, 1L, id_offset = 2L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(
+  ui,
+  events = events,
+  keep = c("arm", "visit", "phase", "SEXF", "DOSE_HIGH", "T_LASTDOSE", "T_FIRSTDOSE", "OCC")
+) |>
+  as.data.frame()
+
+stopifnot(
+  nrow(sim) == nrow(events),
+  !anyNA(sim$QTcF),
+  !anyNA(sim$sim)
+)
+```
+
+# Replicate published figures and ANOVA comparisons
+
+## Visit-baseline placebo-adjusted QTcF (Figure 3 and Table 2)
+
+Hermann et al. (2019) analysed post-dose changes from visit baseline and study
+baseline using per-visit ANOVA models with fixed effects for treatment and sex,
+computing two-sided 90% confidence intervals for each cladribine arm minus
+placebo. Applying the exact same sex-adjusted ANOVA to the simulated virtual
+cohort replicates Figure 3 and Table 2.
+
+```{r anova-summary}
+visit_means <- sim |>
+  dplyr::group_by(id, arm, SEXF, visit, OCC, phase) |>
+  dplyr::summarise(
+    qtc_obs = mean(sim),
+    qtc_ipred = mean(QTcF),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(
+    names_from = phase,
+    values_from = c(qtc_obs, qtc_ipred)
+  )
+
+study_bl <- visit_means |>
+  dplyr::filter(visit == "Day 1") |>
+  dplyr::select(id, qtc_study_bl = qtc_obs_pre)
+
+visit_deltas <- visit_means |>
+  dplyr::left_join(study_bl, by = "id") |>
+  dplyr::mutate(
+    arm = factor(arm, levels = c("Placebo", "Cladribine 3.5 mg/kg", "Cladribine 5.25 mg/kg")),
+    d_visit = qtc_obs_post - qtc_obs_pre,
+    d_study = qtc_obs_post - qtc_study_bl
+  )
+
+run_visit_anova <- function(df, outcome_col) {
+  df |>
+    dplyr::group_by(visit) |>
+    dplyr::group_modify(\(d, key) {
+      fit <- stats::lm(stats::as.formula(paste(outcome_col, "~ arm + SEXF")), data = d)
+      sm <- summary(fit)$coefficients
+      ci <- stats::confint(fit, level = 0.90)
+      arms <- c("Cladribine 3.5 mg/kg", "Cladribine 5.25 mg/kg")
+      tibble::tibble(
+        arm = arms,
+        diff_sim = sm[paste0("arm", arms), "Estimate"],
+        se_sim = sm[paste0("arm", arms), "Std. Error"],
+        lo90_sim = ci[paste0("arm", arms), 1],
+        hi90_sim = ci[paste0("arm", arms), 2]
+      )
+    }) |>
+    dplyr::ungroup()
+}
+
+sim_tab2 <- run_visit_anova(visit_deltas, "d_visit")
+sim_tab3 <- run_visit_anova(visit_deltas, "d_study")
+
+# Published Table 2 (visit baseline, placebo-adjusted)
+pub_tab2 <- tibble::tribble(
+  ~arm, ~visit, ~diff_pub, ~se_pub, ~lo90_pub, ~hi90_pub,
+  "Cladribine 3.5 mg/kg", "Day 1", 0.42, 2.43, -3.61, 4.44,
+  "Cladribine 3.5 mg/kg", "Week 5", -2.01, 1.98, -5.28, 1.26,
+  "Cladribine 3.5 mg/kg", "Week 9", -0.27, 1.88, -3.38, 2.84,
+  "Cladribine 3.5 mg/kg", "Week 13", 0.13, 1.75, -2.77, 3.02,
+  "Cladribine 3.5 mg/kg", "Week 48", -1.23, 1.99, -4.53, 2.06,
+  "Cladribine 3.5 mg/kg", "Week 52", -1.77, 2.07, -5.20, 1.66,
+  "Cladribine 5.25 mg/kg", "Day 1", 2.65, 2.44, -1.40, 6.69,
+  "Cladribine 5.25 mg/kg", "Week 5", -1.95, 1.97, -5.20, 1.31,
+  "Cladribine 5.25 mg/kg", "Week 9", 3.20, 1.88, 0.08, 6.33,
+  "Cladribine 5.25 mg/kg", "Week 13", 2.58, 1.75, -0.32, 5.49,
+  "Cladribine 5.25 mg/kg", "Week 48", 0.42, 2.04, -2.95, 3.80,
+  "Cladribine 5.25 mg/kg", "Week 52", -0.85, 2.11, -4.35, 2.65
+) |>
+  dplyr::mutate(visit = factor(visit, levels = levels(visits_df$visit)))
+
+# Published Table 3 (study baseline, placebo-adjusted)
+pub_tab3 <- tibble::tribble(
+  ~arm, ~visit, ~diff_pub, ~se_pub, ~lo90_pub, ~hi90_pub,
+  "Cladribine 3.5 mg/kg", "Day 1", 0.42, 2.43, -3.61, 4.44,
+  "Cladribine 3.5 mg/kg", "Week 5", 2.24, 2.87, -2.51, 6.99,
+  "Cladribine 3.5 mg/kg", "Week 9", 3.16, 3.02, -1.85, 8.17,
+  "Cladribine 3.5 mg/kg", "Week 13", 1.47, 2.84, -3.24, 6.17,
+  "Cladribine 3.5 mg/kg", "Week 48", 5.99, 3.29, 0.53, 11.44,
+  "Cladribine 3.5 mg/kg", "Week 52", -0.79, 3.88, -7.23, 5.65,
+  "Cladribine 5.25 mg/kg", "Day 1", 2.65, 2.44, -1.40, 6.69,
+  "Cladribine 5.25 mg/kg", "Week 5", 3.96, 2.86, -0.78, 8.71,
+  "Cladribine 5.25 mg/kg", "Week 9", 7.27, 3.03, 2.24, 12.29,
+  "Cladribine 5.25 mg/kg", "Week 13", 8.52, 2.85, 3.80, 13.24,
+  "Cladribine 5.25 mg/kg", "Week 48", 8.74, 3.35, 3.18, 14.31,
+  "Cladribine 5.25 mg/kg", "Week 52", 6.10, 3.93, -0.44, 12.64
+) |>
+  dplyr::mutate(visit = factor(visit, levels = levels(visits_df$visit)))
+
+cmp_tab2 <- dplyr::left_join(pub_tab2, sim_tab2, by = c("arm", "visit"))
+cmp_tab3 <- dplyr::left_join(pub_tab3, sim_tab3, by = c("arm", "visit"))
+
+# All simulated visit-baseline upper 90% CIs remain well below the 10 ms ICH E14 threshold
+# (true model difference is 0 ms; SE ~ 0.9 ms with n = 150/arm, so hi90_sim is typically 0.5-3.5 ms).
+stopifnot(
+  all(cmp_tab2$hi90_sim < 10),
+  all(abs(cmp_tab2$diff_sim) < 5)
+)
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Hermann 2019: placebo-adjusted QTcF changes from visit baseline
+fig3_df <- dplyr::bind_rows(
+  pub_tab2 |>
+    dplyr::transmute(
+      arm, visit, source = "Published (Table 2 / Fig. 3)",
+      est = diff_pub, lo = lo90_pub, hi = hi90_pub
+    ),
+  sim_tab2 |>
+    dplyr::transmute(
+      arm, visit, source = "Simulated (Hermann 2019 model)",
+      est = diff_sim, lo = lo90_sim, hi = hi90_sim
+    )
+)
+
+ggplot(fig3_df, aes(x = visit, y = est, color = arm, linetype = arm, group = arm)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "grey45") +
+  geom_hline(yintercept = 10, linetype = "dashed", color = "firebrick") +
+  geom_line(position = position_dodge(width = 0.25), linewidth = 0.7) +
+  geom_point(position = position_dodge(width = 0.25), size = 2) +
+  geom_errorbar(
+    aes(ymin = lo, ymax = hi),
+    position = position_dodge(width = 0.25),
+    width = 0.18
+  ) +
+  facet_wrap(~source) +
+  coord_cartesian(ylim = c(-10, 20)) +
+  labs(
+    x = "Visit",
+    y = "Placebo-adjusted change from visit baseline QTcF (ms)",
+    color = "Treatment arm",
+    linetype = "Treatment arm",
+    title = "Figure 3 -- Visit-baseline placebo-adjusted QTcF (point estimates and 90% CIs)",
+    caption = "Replicates Figure 3 and Table 2 of Hermann et al. (2019). Dashed red line: 10 ms ICH E14 threshold."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+```{r table-2-compare}
+cmp_tab2 |>
+  dplyr::mutate(
+    pub_ci = sprintf("%.2f (%.2f, %.2f)", diff_pub, lo90_pub, hi90_pub),
+    sim_ci = sprintf("%.2f (%.2f, %.2f)", diff_sim, lo90_sim, hi90_sim)
+  ) |>
+  dplyr::select(arm, visit, pub_ci, sim_ci) |>
+  dplyr::rename(
+    "Treatment arm" = arm,
+    "Visit" = visit,
+    "Published diff (90% CI), ms" = pub_ci,
+    "Simulated diff (90% CI), ms" = sim_ci
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated vs published (Table 2) placebo-adjusted QTcF changes from visit baseline."
+  )
+```
+
+## Study-baseline placebo-adjusted QTcF (Table 3)
+
+Relative to study baseline (Day 1 pre-dose), the model predicts no shift in the
+cladribine 3.5 mg/kg arm at any visit and a persistent `+4.3 ms` step from
+Week 13 onward restricted to female patients in the 5.25 mg/kg arm (~`+3.2 ms`
+arm-averaged at 75% female). In the empirical CLARITY Table 3 ANOVA, the
+5.25 mg/kg point estimates at Weeks 9-52 sit slightly higher (`+6.10` to
+`+8.74 ms`), which Hermann et al. attribute to residual randomization
+imbalances in disease duration (11.7 vs 8.7 years) and MS-related autonomic
+progression rather than cumulative drug toxicity.
+
+```{r figure-table3}
+fig_t3_df <- dplyr::bind_rows(
+  pub_tab3 |>
+    dplyr::transmute(
+      arm, visit, source = "Published (Table 3)",
+      est = diff_pub, lo = lo90_pub, hi = hi90_pub
+    ),
+  sim_tab3 |>
+    dplyr::transmute(
+      arm, visit, source = "Simulated (Hermann 2019 model)",
+      est = diff_sim, lo = lo90_sim, hi = hi90_sim
+    )
+)
+
+ggplot(fig_t3_df, aes(x = visit, y = est, color = arm, linetype = arm, group = arm)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "grey45") +
+  geom_hline(yintercept = 10, linetype = "dashed", color = "firebrick") +
+  geom_line(position = position_dodge(width = 0.25), linewidth = 0.7) +
+  geom_point(position = position_dodge(width = 0.25), size = 2) +
+  geom_errorbar(
+    aes(ymin = lo, ymax = hi),
+    position = position_dodge(width = 0.25),
+    width = 0.18
+  ) +
+  facet_wrap(~source) +
+  coord_cartesian(ylim = c(-10, 20)) +
+  labs(
+    x = "Visit",
+    y = "Placebo-adjusted change from study baseline QTcF (ms)",
+    color = "Treatment arm",
+    linetype = "Treatment arm",
+    title = "Study-baseline placebo-adjusted QTcF across CLARITY visits (Table 3 comparison)",
+    caption = "Compares simulated study-baseline ANOVA against Table 3 of Hermann et al. (2019)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+## Concentration-QTcF relationship (Figures 2 and 4 context)
+
+To illustrate the absence of a cladribine concentration-QTcF relationship
+(Figure 4 of Hermann et al., 2019), cladribine plasma concentrations over
+0.5-3 h following a typical Day 1 CLARITY oral dose (20 mg for patients
+>= 60 kg) are simulated from the upstream population PK model
+`Savic_2017_cladribine` (`CRCL = 105.2 mL/min`, `FED = 0`, `CONMED_IFNB1A = 0`)
+and paired at random post-dose ECG times (0.5-3 h) with Day 1 simulated
+placebo-adjusted $\Delta\Delta$QTcF from `Hermann_2019_cladribine`.
+
+```{r figure-4}
+# Replicates Figures 2A and 4 context: cladribine exposure vs ddQTcF (flat slope)
+pk_ui <- rxode2::rxode(readModelDb("Savic_2017_cladribine"))
+
+set.seed(20190704)
+n_pk <- 120L
+sample_times <- stats::runif(n_pk, min = 0.5, max = 3.0)
+
+pk_doses <- tibble::tibble(
+  id = seq_len(n_pk),
+  time = 0,
+  evid = 1L,
+  amt = 20,
+  cmt = "depot",
+  CRCL = 105.2,
+  FED = 0L,
+  CONMED_IFNB1A = 0L
+)
+pk_obs <- tibble::tibble(
+  id = seq_len(n_pk),
+  time = sample_times,
+  evid = 0L,
+  amt = NA_real_,
+  cmt = "central",
+  CRCL = 105.2,
+  FED = 0L,
+  CONMED_IFNB1A = 0L
+)
+pk_ev <- dplyr::bind_rows(pk_doses, pk_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+pk_sim <- rxode2::rxSolve(
+  pk_ui,
+  events = pk_ev,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  dplyr::filter(time > 0)
+
+# Pair active-arm Day 1 post-dose delta-QTcF minus simulated placebo Day 1 mean delta-QTcF
+pbo_d1_mean <- visit_deltas |>
+  dplyr::filter(visit == "Day 1", arm == "Placebo") |>
+  dplyr::summarise(m = mean(d_visit)) |>
+  dplyr::pull(m)
+
+act_d1 <- visit_deltas |>
+  dplyr::filter(visit == "Day 1", arm != "Placebo") |>
+  dplyr::slice_head(n = n_pk) |>
+  dplyr::mutate(
+    Cc = pk_sim$Cc,
+    ddQTcF = d_visit - pbo_d1_mean
+  )
+
+reg_fit <- stats::lm(ddQTcF ~ Cc, data = act_d1)
+slope_est <- unname(stats::coef(reg_fit)[["Cc"]])
+
+# True concentration-QTcF slope is 0 ms/(ng/mL); observed slope across 0-100 ng/mL stays near 0.
+# Bound +/- 0.25 ms/(ng/mL) gives wide headroom over Monte Carlo noise (typical SE ~ 0.05 ms/(ng/mL))
+# while catching any spurious concentration-effect term.
+stopifnot(abs(slope_est) < 0.25)
+
+ggplot(act_d1, aes(x = Cc, y = ddQTcF)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "grey50") +
+  geom_point(alpha = 0.6, size = 1.6) +
+  geom_smooth(method = "lm", se = TRUE, linetype = "dashed", color = "black", fill = "grey80") +
+  labs(
+    x = "Cladribine plasma concentration (ng/mL, Savic 2017 PopPK)",
+    y = "Simulated placebo-adjusted delta-QTcF (ms)",
+    title = sprintf("Figure 4 context -- Cladribine concentration vs ddQTcF (slope = %.4f ms/(ng/mL))", slope_est),
+    caption = "Pairs Day 1 cladribine concentrations (Savic 2017) with Hermann 2019 QTcF predictions."
+  ) +
+  theme_bw()
+```
+
+## Variance component verification
+
+Confirm that the simulated cohort reproduces the published baseline QTcF
+typical values (385 ms men, 405 ms women), between-subject variability
+(3.5% CV), inter-occasion variability (1.7% CV), and additive residual error
+(8.7 ms) from Section 3.8.
+
+```{r variance-check}
+# Empirical pre-dose Day 1 baseline means and CVs (from individual predictions without RUV)
+bl_d1 <- sim |>
+  dplyr::filter(visit == "Day 1", T_LASTDOSE == 0) |>
+  dplyr::mutate(
+    base_no_iov = rbase_i / exp(iov_lrbase),
+    resid_ms = sim - QTcF
+  )
+
+sex_bl <- bl_d1 |>
+  dplyr::group_by(SEXF) |>
+  dplyr::summarise(
+    mean_base = mean(base_no_iov),
+    cv_iiv_pct = 100 * stats::sd(base_no_iov) / mean(base_no_iov),
+    .groups = "drop"
+  )
+
+# Empirical IOV CV% across all 6 visits and additive residual SD across all ECG replicates
+iov_cv_pct <- 100 * sqrt(exp(stats::var(sim$iov_lrbase)) - 1)
+ruv_sd_ms <- stats::sd(sim$sim - sim$QTcF)
+
+vc_table <- tibble::tibble(
+  Component = c(
+    "Male pre-dose baseline QTcF (ms)",
+    "Female pre-dose baseline QTcF (ms)",
+    "Baseline QTcF IIV (%CV, males)",
+    "Baseline QTcF IIV (%CV, females)",
+    "Baseline QTcF IOV (%CV, across 6 visits)",
+    "Additive residual error SD (ms)"
+  ),
+  Published = c(385.0, 405.0, 3.5, 3.5, 1.7, 8.7),
+  Simulated = c(
+    sex_bl$mean_base[sex_bl$SEXF == 0],
+    sex_bl$mean_base[sex_bl$SEXF == 1],
+    sex_bl$cv_iiv_pct[sex_bl$SEXF == 0],
+    sex_bl$cv_iiv_pct[sex_bl$SEXF == 1],
+    iov_cv_pct,
+    ruv_sd_ms
+  )
+)
+
+# Multi-thread-safe Monte Carlo bounds around the exact published parameters
+# (n = 450 subjects, 6 visits, 5 replicate ECGs/visit = 13,500 simulated ECGs):
+# SE(mean_base) ~ 1.1 ms, SE(IIV CV%) ~ 0.25%, SE(IOV CV%) ~ 0.08%, SE(RUV SD) ~ 0.05 ms.
+stopifnot(
+  abs(vc_table$Simulated[1] - 385.0) < 5.0,
+  abs(vc_table$Simulated[2] - 405.0) < 5.0,
+  abs(vc_table$Simulated[3] - 3.5) < 1.0,
+  abs(vc_table$Simulated[4] - 3.5) < 1.0,
+  abs(vc_table$Simulated[5] - 1.7) < 0.5,
+  abs(vc_table$Simulated[6] - 8.7) < 0.5
+)
+
+knitr::kable(
+  vc_table,
+  digits = 2,
+  caption = "Published (Section 3.8) vs simulated baseline QTcF and variability components."
+)
+```
+
+# Assumptions and deviations
+
+- **Log-normal baseline IIV and IOV encoding.** Hermann et al. (2019) report
+  inter-individual variability (3.5% CV) and inter-occasion variability
+  (1.7% CV) on baseline QTcF as coefficients of variation without printing the
+  NONMEM control stream. Following standard NONMEM QTc modeling convention,
+  both are encoded as log-normal random effects multiplying the sex-specific
+  typical baseline (`omega^2 = log(CV^2 + 1)`), with six shared-variance
+  occasion slots (`OCC = 1..6`) corresponding to the six CLARITY ECG visits.
+  At 3.5% and 1.7% CV, exponential and proportional (`1 + eta`) formulations
+  differ by less than 0.06% (< 0.25 ms).
+- **Onset week of the +4.3 ms shift in females on cladribine 5.25 mg/kg.**
+  Results Section "Analyses of central QTcF tendencies" (Section 3.5) refers to
+  "the additional QTcF increment starting at Week 9" before explicitly
+  deferring to Section 3.8 ("for details, see Section 3.8 below"). Results
+  Section "Population PK/PD modelling and simulation analysis" (Section 3.8)
+  states "starting at Week 13 and remaining essentially unchanged throughout
+  the following visits, despite continued cladribine treatment at Weeks 48 and
+  52." The packaged model follows Section 3.8 (`T_FIRSTDOSE >= 2016 h`,
+  corresponding to 12 elapsed weeks = start of Study Week 13).
+- **No drug-concentration slope retained.** The authors evaluated cladribine
+  plasma concentration, 2-chloroadenine (M1) concentration, cladribine dose,
+  and an individual heart-rate correction exponent `alpha` (Friberg et al.,
+  2006) in NONMEM and retained none of them. Accordingly, the model carries no
+  PK compartments or concentration covariate; users who also need cladribine
+  plasma concentration-time profiles can simulate them with
+  `modellib("Savic_2017_cladribine")`.
+- **Garnett linear regression omitted.** Figure 4 plots cladribine plasma
+  concentration against study-baseline $\Delta\Delta$QTcF with a flat dashed
+  regression line, but neither the text, tables, nor Figure 4 panel prints the
+  numerical intercept, slope, or standard error; only the NONMEM population
+  model (Section 3.8) has a complete published parameter set.
+- **Sample-size discrepancy in source.** Table 1 sums to N = 143 patients
+  (46 placebo, 49 cladribine 3.5 mg/kg, 48 cladribine 5.25 mg/kg), whereas the
+  Abstract and Methods state n = 135 patients in the ECG substudy. Both counts
+  are recorded in `population$notes`, with `population$n_subjects = 143L`
+  matching Table 1.
+- **Correction and supplement check.** No erratum, corrigendum, or
+  supplementary file was listed for DOI `10.1111/bcp.13919` / PMCID
+  `PMC6595470` on Crossref or Europe PMC as of 2026-12-25.

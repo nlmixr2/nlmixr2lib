@@ -1,0 +1,26 @@
+names:
+- SPUTUM_BACT_ML
+type: continuous
+scope: general
+scope_qualifier: a linear per-mL total mycobacterial concentration is the natural
+  initial condition of any liquid-culture time-to-positivity sub-model.
+units: 1/mL
+description: Total mycobacterial load per mL of sputum on the LINEAR (untransformed)
+  scale, supplied as a per-sample covariate. Its founding use is the Multistate Tuberculosis
+  Pharmacometric (MTP) total bacterial load (fast- plus slow- plus non-multiplying
+  sub-states, `F + S + N`) transferred into a mycobacterial growth indicator tube
+  (MGIT) liquid culture at inoculation, where it is the initial condition of the liquid-culture
+  bacterial compartment, `blc(0) = SPUTUM_BACT_ML`.
+example_models: AyounAlsoud_2023_rifampicin_ttp.R
+notes: 'Reference: enters on its natural linear scale as the initial condition of
+  the liquid-culture bacterial state. In the founding example the typical pre-treatment
+  value is about 4.9e4 /mL and it declines during treatment. LINEAR per-mL count,
+  not a log scale, and it counts the WHOLE population including the non-culturable
+  non-multiplying sub-state transferred into liquid culture. Distinct from `SPUTUM_BL_LOG10CFU`
+  (baseline-only, log10 CFU/mL, counting only culturable bacteria) and from `INOC_LOG10CFU`
+  (the log10 starting inoculum of an in-vitro time-kill experiment, an experimental
+  quantity). A model consuming a log10 value should register a `_LOG10` name rather
+  than fold a different scale into this one; a model needing a baseline-only culturable
+  count should use `SPUTUM_BL_LOG10CFU`.'
+gloss: canonical for total sputum mycobacterial load on the linear 1/mL scale
+section: Infectious disease

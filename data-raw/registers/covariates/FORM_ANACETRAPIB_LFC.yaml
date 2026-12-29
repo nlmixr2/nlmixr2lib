@@ -1,0 +1,30 @@
+names:
+- FORM_ANACETRAPIB_LFC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose was given as the Imwitor/Tween liquid-filled capsule (LFC)
+  used through phase I and phase IIb; 0 = the dose was given as the hot-melt-extruded
+  (HME) tablet that became the intended commercial and phase III formulation.
+reference_category: 0 (hot-melt-extruded tablet). Six of the eight studies pooled
+  in Krishna 2011 and 474 of the 576 subjects used the LFC; two trials used the HME
+  tablet -- a 78-subject bridging study and a 24-subject food-effect study.
+example_models: Krishna_2011_anacetrapib.R
+notes: 'The formulation effect in this model **is** the dosage-unit-count effect,
+  and the indicator carries no coefficient of its own. Krishna 2011 Table I contains
+  no formulation theta, even though the text reports that adding the phase IIb data
+  brought in "formulation effects, capsule effects"; the two are the same thing, because
+  unit count is only defined for the LFC. The gating is not printed in Krishna 2011
+  Eqs. 4-7 but is fixed by two independent pieces of the paper: the Methods state
+  the model assessed "number of capsules per dose (**for LFC only**)", and the arithmetic
+  agrees -- the paper reports F1 = 0.35 for a fasted 100 mg TABLET, and only a collapsed
+  count term reproduces it (1 - 100/155 = 0.3548), whereas carrying the Eq. 7 term
+  for the tablet gives 0.21 at one unit and 0.32 at the 5.5-unit fasted median. The
+  same gating then reproduces the paper''s three printed relative bioavailabilities
+  (0.85 low-fat, 1.17 patient-selected, 2.07 high-fat) to the printed precision. Krishna
+  2011''s Discussion reports the two formulations were "generally similar" in AUC
+  with the HME running about 25% higher exposure at 200 mg with a high-fat meal and
+  about 40% lower Cmax fasted; those differences are what the count terms absorb.'
+gloss: canonical for the anacetrapib Imwitor/Tween liquid-filled-capsule formulation
+  indicator
+section: Formulation / assay / study

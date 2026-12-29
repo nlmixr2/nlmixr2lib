@@ -1,0 +1,19 @@
+names:
+- STUDY_CHF6001_FIH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the tanimilast (CHF6001) first-in-human study CCD-1006-PR-0048
+  (healthy male volunteers; single doses via Aerolizer and 0.1-1.6 mg once daily for
+  7 days), 0 = record from the Extension study CCD-06001AA1-08. Subject-level (time-fixed).
+reference_category: 0 (Extension study CCD-06001AA1-08).
+source_aliases:
+- alias: STU
+  note: '`STU` (Jolling 2019 Code S1 `$INPUT` column; `STU = 48` is the first-in-human
+    study, `STU = 8` the Extension study). `STUDY_CHF6001_FIH = (STU == 48)`.'
+  from: bullet
+example_models: Jolling_2019_tanimilast_dQTcF.R
+notes: Member of the `STUDY_<id>` auto-approve family. Selects the residual SD only;
+  it does not change the typical prediction.
+gloss: canonical for the tanimilast (CHF6001) first-in-human study indicator
+section: In-vitro signaling-network perturbation inputs

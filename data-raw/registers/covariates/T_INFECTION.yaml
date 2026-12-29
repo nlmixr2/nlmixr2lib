@@ -1,0 +1,28 @@
+names:
+- T_INFECTION
+type: continuous
+scope: general
+units: day
+description: Time of an intercurrent (breakthrough) infection relative to model time
+  zero, time-fixed per subject. Used inside `model()` to switch an immune-response
+  model into its post-infection phase as `t > T_INFECTION`. Member of the auto-approved
+  `T_<event>` family.
+source_aliases:
+- alias: DoI
+  note: '`DoI` / `tau_i` -- Ponce 2025 Monolix regressor and Eq. 1.'
+  from: bullet
+example_models:
+- Ponce_2025_covid19Vaccine_wtIgG.R
+- Ponce_2025_covid19Vaccine_wtIgA.R
+- Ponce_2025_covid19Vaccine_ba1IgG.R
+- Ponce_2025_covid19Vaccine_ba1IgA.R
+notes: 'Reference: In the founding study, the time from the booster dose to a breakthrough
+  SARS-CoV-2 infection: no infection before day 28, median 181 days (IQR 120-251)
+  among the 59 infected subjects (Ponce 2025 Table 1); the model''s population curves
+  set it to the group means, day 112 (early) and day 264 (late). General scope: any
+  infection-boosted response model can use it. For a subject with no infection, the
+  founding models carry a separate indicator (`SARS_UNINFECTED`) and ignore this value;
+  a model without such an indicator should take a time beyond the simulation horizon,
+  as for `T_SURG_START`.'
+gloss: canonical for time from model time zero to an intercurrent infection
+section: Surgical history / disease state

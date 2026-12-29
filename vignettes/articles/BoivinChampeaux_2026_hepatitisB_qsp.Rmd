@@ -68,7 +68,7 @@ solve_hbv <- function(hbv0 = 0.333, times = seq(0, 450, by = 1), ...) {
   rxode2::rxSolve(
     ui,
     rxode2::et(times),
-    params     = c(HBV0 = hbv0, ...),
+    params     = c(hbv0 = hbv0, ...),
     returnType = "data.frame",
     atol       = 1e-10,
     rtol       = 1e-8
@@ -133,12 +133,12 @@ IL-10 balances against plasma IL-10 only if the influx term carries
 # Symbolic check of the liver/plasma IL-10 pair (Eq. S25 and Eq. S53) at the
 # uninfected baseline, where the only IL-10 source is naive mDC in the liver.
 th <- setNames(ui$theta, names(ui$theta))
-prod_IL10 <- th[["kprod_IL10_mDCnaive"]] * 1.92e4              # pg/mL/day
-# Eq. S53 steady state: IL10_PL = kLV_PL_IL10 * (V_LV/V_PL) / kPL_LV_IL10 * IL10_LV
-ratio_PL_LV <- th[["kLV_PL_IL10"]] * (th[["V_LV"]] / th[["V_PL"]]) / th[["kPL_LV_IL10"]]
+prod_IL10 <- th[["kprod_il10_mdcnaive"]] * 1.92e4              # pg/mL/day
+# Eq. S53 steady state: IL10_PL = klv_pl_il10 * (V_LV/V_PL) / kpl_lv_il10 * IL10_LV
+ratio_PL_LV <- th[["klv_pl_il10"]] * (th[["v_liver"]] / th[["v_plasma"]]) / th[["kpl_lv_il10"]]
 # Eq. S25 steady state, substituting IL10_PL:
-loss  <- th[["kdeg_IL10"]] + th[["kLV_PL_IL10"]] + th[["kdrain_IL10"]]
-recyc <- th[["kPL_LV_IL10"]] * ratio_PL_LV * (th[["V_PL"]] / th[["V_LV"]])
+loss  <- th[["kdeg_IL10"]] + th[["klv_pl_il10"]] + th[["kdrain_il10"]]
+recyc <- th[["kpl_lv_il10"]] * ratio_PL_LV * (th[["v_plasma"]] / th[["v_liver"]])
 IL10_LV_ss <- prod_IL10 / (loss - recyc)
 c(IL10_LV_predicted = IL10_LV_ss,
   IL10_LV_tableS2   = 4.824,
@@ -154,7 +154,7 @@ stopifnot(
 ```
 
 Both reproduce SM1 Table S2 to four significant figures, which pins the volume
-convention, `kdrain_IL10`, `kPL_LV_IL10` and `kprod_IL10_mDCnaive` simultaneously.
+convention, `kdrain_il10`, `kpl_lv_il10` and `kprod_il10_mdcnaive` simultaneously.
 
 ## Units
 
@@ -165,9 +165,9 @@ so each right-hand-side term must carry `[state units] / day`.
 |---|---|---|---|
 | Cell states | cell/mL | `kdeath_Hep * Hep_LV` | (1/day)(cell/mL) = cell/mL/day |
 | Virion / particle states | virion/mL, item/mL | `ksyn_HBV_cccDNA * iHep1_LV` | (virion/cell/day)(cell/mL) = virion/mL/day |
-| Cytokine states | pg/mL | `kprod_IL6_KCnaive * KCn_LV` | (pg/cell/day)(cell/mL) = pg/mL/day |
-| Antigen / antibody states | IU/mL, molecule/mL | `kon_antiHBc * HBcAg_PL * antiHBc_PL` | (mL/molecule/day)(molecule/mL)(molecule/mL) = molecule/mL/day |
-| Inter-compartment transfer | 1/day, times a volume ratio | `kPL_LV_NK * NKn_PL * (V_PL / V_LV)` | (1/day)(cell/mL)(1) = cell/mL/day |
+| Cytokine states | pg/mL | `kprod_il6_kcnaive * KCn_LV` | (pg/cell/day)(cell/mL) = pg/mL/day |
+| Antigen / antibody states | IU/mL, molecule/mL | `kon_anti_hbc * HBcAg_PL * antiHBc_PL` | (mL/molecule/day)(molecule/mL)(molecule/mL) = molecule/mL/day |
+| Inter-compartment transfer | 1/day, times a volume ratio | `kpl_lv_nk * NKn_PL * (V_PL / V_LV)` | (1/day)(cell/mL)(1) = cell/mL/day |
 | Lysis rates | cell/day (absolute) | `NK_lysis_rate_Hep / V_LV` | (cell/day)/(mL) = cell/mL/day |
 | Hill / Emax / Imax factors | dimensionless | `1 + Emax_IL12_Th1act * IL12_LV / (EC50 + IL12_LV)` | dimensionless |
 | Slope factors | mL/pg | `1 + SLP_IFNg_TNFa * IFNg_LV` | 1 + (mL/pg)(pg/mL) = dimensionless |
@@ -193,20 +193,20 @@ local sensitivity analysis (Figure 5) ranked as most influential.
 
 ```{r param-table}
 lsa_params <- c(
-  "k_cccDNA_inc", "k_HBV_intern", "NTCP", "KD_HBV", "f_cccDNA",
-  "kdeg_HBV_LV", "kdeg_HBV_PL", "kLV_PL_HBV", "f_liver_vasc", "kdeath_iHep",
-  "kprol_PB", "kdeath_plasmablasts", "Emax_IL4_PBprol", "Emax_IL21_PBdiff",
-  "kdeath_Bnaive_LN", "EC50_IL4_PBprol", "kprod_Ab_HBs", "n_PB", "MTT_PB",
-  "kdiff_CD8_LN", "kdeath_eCD8", "n_HBV_mDC", "MAX_Hep_LV"
+  "k_cccdna_inc", "k_hbv_intern", "ntcp", "kd_hbv", "f_cccdna",
+  "kdeg_HBV_LV", "kdeg_HBV_PL", "klv_pl_hbv", "fvasc_liver", "kdeath_iHep",
+  "kprol_pb", "kdeath_plasmablasts", "emax_il4_pbprol", "emax_il21_pbdiff",
+  "kdeath_Bnaive_LN", "ec50_il4_pbprol", "kprod_ab_hbs", "n_pb", "mtt_pb",
+  "kdiff_cd8_ln", "kdeath_eCD8", "n_hbv_mdc", "max_hep_lv"
 )
 published <- c(
-  k_cccDNA_inc = 0.0024, k_HBV_intern = 7.33, NTCP = 225, KD_HBV = 450,
-  f_cccDNA = 0.99, kdeg_HBV_LV = 0.67, kdeg_HBV_PL = 0.67, kLV_PL_HBV = 1,
-  f_liver_vasc = 0.15, kdeath_iHep = 0.062, kprol_PB = 0.3333,
-  kdeath_plasmablasts = 0.2518, Emax_IL4_PBprol = 1.8, Emax_IL21_PBdiff = 1.5,
-  kdeath_Bnaive_LN = 0.2, EC50_IL4_PBprol = 20, kprod_Ab_HBs = 1.5e6,
-  n_PB = 2, MTT_PB = 9.5, kdiff_CD8_LN = 0.0012, kdeath_eCD8 = 0.03,
-  n_HBV_mDC = 1.2, MAX_Hep_LV = 1.6e8
+  k_cccdna_inc = 0.0024, k_hbv_intern = 7.33, ntcp = 225, kd_hbv = 450,
+  f_cccdna = 0.99, kdeg_HBV_LV = 0.67, kdeg_HBV_PL = 0.67, klv_pl_hbv = 1,
+  fvasc_liver = 0.15, kdeath_iHep = 0.062, kprol_pb = 0.3333,
+  kdeath_plasmablasts = 0.2518, emax_il4_pbprol = 1.8, emax_il21_pbdiff = 1.5,
+  kdeath_Bnaive_LN = 0.2, ec50_il4_pbprol = 20, kprod_ab_hbs = 1.5e6,
+  n_pb = 2, mtt_pb = 9.5, kdiff_cd8_ln = 0.0012, kdeath_eCD8 = 0.03,
+  n_hbv_mdc = 1.2, max_hep_lv = 1.6e8
 )
 ptab <- tibble::tibble(
   Parameter          = lsa_params,
@@ -294,13 +294,13 @@ c(`max initial-condition relative error` = max(ic_rel),
 
 `KCn_LV`, `IL6_LV` and `IL6_LN` all drift by the same +8.0 %. The cause is
 arithmetic, not a transcription error: SM3 Table S4 gives the naive Kupffer
-cell baseline as 3.7e7 cell/mL, but the tabulated `kprol_KC`,
+cell baseline as 3.7e7 cell/mL, but the tabulated `kprol_kc`,
 `kdeath_KCnaive` and `MAX_KC_LV` put the logistic fixed point of Eq. S6
 elsewhere. Liver IL-6 is produced by naive Kupffer cells (Eq. S26) and lymph
 IL-6 is fed by liver drainage (Eq. S87), so both inherit the same offset.
 
 ```{r kc-fixed-point}
-kc_fixed_point <- th[["MAX_KC_LV"]] * (1 - th[["kdeath_KCnaive"]] / th[["kprol_KC"]])
+kc_fixed_point <- th[["max_kc_lv"]] * (1 - th[["kdeath_KCnaive"]] / th[["kprol_kc"]])
 c(`Table S4 baseline`   = 3.70e7,
   `Eq. S6 fixed point`  = kc_fixed_point,
   `simulated t = 450`   = ss$KCn_LV[nrow(ss)],
@@ -341,7 +341,7 @@ horizon <- 3500
 recover <- function(state, factor) {
   ic <- setNames(ss[[state]][1] * factor, state)
   s  <- rxode2::rxSolve(
-    ui, rxode2::et(seq(0, horizon, by = 10)), params = c(HBV0 = 0),
+    ui, rxode2::et(seq(0, horizon, by = 10)), params = c(hbv0 = 0),
     inits = ic, returnType = "data.frame", atol = 1e-10, rtol = 1e-8
   )
   tibble::tibble(time = s$time, value = s[[state]], state = state,
@@ -371,9 +371,9 @@ rate that matches the analytic relaxation constant of its own balance equation.
 baselines <- c(TGFb_LV = 45, IL10_PL = 1.5, NKn_PL = 3.0e5, CD4n_LN = 9.0e7)
 # Analytic relaxation rate of each pool at the uninfected baseline.
 rate <- c(
-  TGFb_LV = th[["kdeg_TGFb"]] + th[["kdrain_TGFb"]],           # Eq. S24
-  IL10_PL = th[["kPL_LV_IL10"]],                               # Eq. S53
-  NKn_PL  = th[["kPL_LV_NK"]] + th[["kdeath_NKnaive"]],        # Eq. S35
+  TGFb_LV = th[["kdeg_TGFb"]] + th[["kdrain_tgfb"]],           # Eq. S24
+  IL10_PL = th[["kpl_lv_il10"]],                               # Eq. S53
+  NKn_PL  = th[["kpl_lv_nk"]] + th[["kdeath_NKnaive"]],        # Eq. S35
   CD4n_LN = th[["kdeath_CD4naive_LN"]]                         # Eq. S57
 )
 final <- rec |>
@@ -407,23 +407,23 @@ that the tabulated rate constants are the ones that make them so.
 p <- function(x) th[[x]]
 flux <- tibble::tribble(
   ~equation, ~species, ~predicted, ~tableS2,
-  "S35", "NKn_PL",  p("ksyn_NK") / (p("kPL_LV_NK") + p("kdeath_NKnaive")),                 3.00e5,
+  "S35", "NKn_PL",  p("ksyn_NK") / (p("kpl_lv_nk") + p("kdeath_NKnaive")),                 3.00e5,
   "S36", "pDCn_PL", p("ksyn_pDC") / p("kdeath_pDCnaive"),                                  1.32e4,
-  "S38", "mDCn_PL", p("ksyn_mDC") / (p("kPL_LV_DC") + p("kdeath_mDCnaive")),               2.40e4,
-  "S11", "mDCn_LV", p("kPL_LV_DC") * 2.4e4 * (p("V_PL") / p("V_LV")) / p("kdeath_mDCnaive"), 1.92e4,
-  "S8",  "NKn_LV",  p("kPL_LV_NK") * 3.0e5 * (p("V_PL") / p("V_LV")) /
+  "S38", "mDCn_PL", p("ksyn_mDC") / (p("kpl_lv_dc") + p("kdeath_mDCnaive")),               2.40e4,
+  "S11", "mDCn_LV", p("kpl_lv_dc") * 2.4e4 * (p("v_plasma") / p("v_liver")) / p("kdeath_mDCnaive"), 1.92e4,
+  "S8",  "NKn_LV",  p("kpl_lv_nk") * 3.0e5 * (p("v_plasma") / p("v_liver")) /
                       (p("kdeath_NKnaive") + p("kact_eff0")),                              1.46e5,
-  "S9",  "NKbr_LV", p("kact_eff0") * 1.4591e5 / (p("kdeath_NKact") + p("kmature_NK_LV")),   3.88e4,
-  "S10", "NKdim_LV", p("kmature_NK_LV") * 3.88e4 / p("kdeath_NKact"),                      8.74e4,
+  "S9",  "NKbr_LV", p("kact_eff0") * 1.4591e5 / (p("kdeath_NKact") + p("kmature_nk_lv")),   3.88e4,
+  "S10", "NKdim_LV", p("kmature_nk_lv") * 3.88e4 / p("kdeath_NKact"),                      8.74e4,
   "S55", "CD8n_LN", p("ksyn_CD8") / p("kdeath_CD8naive_LN"),                               5.00e7,
   "S57", "CD4n_LN", p("ksyn_CD4") / p("kdeath_CD4naive_LN"),                               9.00e7,
   "S62", "BnHBs_LN", p("ksyn_Bcell") / p("kdeath_Bnaive_LN"),                              1.50e4,
-  "S24", "TGFb_LV", p("kprod_TGFb_mDCnaive") * 1.92e4 / (p("kdeg_TGFb") + p("kdrain_TGFb")), 45.000,
-  "S85", "TGFb_LN", p("kdrain_TGFb") * 45 * (p("V_LV") / p("V_LN")) / p("kdeg_TGFb"),      10.000,
-  "S26", "IL6_LV",  p("kprod_IL6_KCnaive") * 3.7e7 / (p("kdeg_IL6") + p("kdrain_IL6")),     5.000,
-  "S87", "IL6_LN",  p("kdrain_IL6") * 5 * (p("V_LV") / p("V_LN")) / p("kdeg_IL6"),         15.420,
-  "S89", "IL10_LN", p("kdrain_IL10") * 4.824 * (p("V_LV") / p("V_LN")) / p("kdeg_IL10"),    0.420,
-  "S1",  "Hep_LV",  1.6e8 * (1 - p("kdeath_Hep") / p("kprol_Hep")),                        1.60e8
+  "S24", "TGFb_LV", p("kprod_tgfb_mdcnaive") * 1.92e4 / (p("kdeg_TGFb") + p("kdrain_tgfb")), 45.000,
+  "S85", "TGFb_LN", p("kdrain_tgfb") * 45 * (p("v_liver") / p("v_lnode")) / p("kdeg_TGFb"),      10.000,
+  "S26", "IL6_LV",  p("kprod_il6_kcnaive") * 3.7e7 / (p("kdeg_IL6") + p("kdrain_il6")),     5.000,
+  "S87", "IL6_LN",  p("kdrain_il6") * 5 * (p("v_liver") / p("v_lnode")) / p("kdeg_IL6"),         15.420,
+  "S89", "IL10_LN", p("kdrain_il10") * 4.824 * (p("v_liver") / p("v_lnode")) / p("kdeg_IL10"),    0.420,
+  "S1",  "Hep_LV",  1.6e8 * (1 - p("kdeath_Hep") / p("kprol_hep")),                        1.60e8
 ) |>
   mutate(`rel. error` = abs(predicted - tableS2) / tableS2)
 knitr::kable(flux, digits = c(0, 0, 5, 5, 6))
@@ -450,8 +450,8 @@ stopifnot(
 )
 ```
 
-Three of the four residuals vanish, recovering `kact_eff0`, `kdrain_IL10` and
-`kdrain_TGFb` from other tabulated constants. The fourth does not, and is
+Three of the four residuals vanish, recovering `kact_eff0`, `kdrain_il10` and
+`kdrain_tgfb` from other tabulated constants. The fourth does not, and is
 discussed under *Errata*.
 
 # Validation 4: the reference acute infection (Figure 2)
@@ -641,13 +641,13 @@ than the homeostatic terms that the steady-state checks already cover.
 ```{r perturbations}
 scenarios <- list(
   "Reference"      = c(),
-  "CD8 diff KO"    = c(kdiff_CD8_LN = 0),
+  "CD8 diff KO"    = c(kdiff_cd8_ln = 0),
   "mDC act KO"     = c(kact_mDC_LV  = 0),
   "B cell act KO"  = c(kact_Bcell   = 0),
-  "TFH diff KO"    = c(kdiff_TFH_LN = 0),
-  "Th1 diff KO"    = c(kdiff_Th1_LN = 0),
-  "Th2 diff KO"    = c(kdiff_Th2_LN = 0),
-  "Treg diff up"   = c(kdiff_Treg_LN = 0.7),
+  "TFH diff KO"    = c(kdiff_tfh_ln = 0),
+  "Th1 diff KO"    = c(kdiff_th1_ln = 0),
+  "Th2 diff KO"    = c(kdiff_th2_ln = 0),
+  "Treg diff up"   = c(kdiff_treg_ln = 0.7),
   "NK act KO"      = c(kact_NK_LV   = 0),
   "KC act KO"      = c(kact_KC      = 0),
   "pDC act KO"     = c(kact_pDC_PL  = 0)
@@ -789,7 +789,7 @@ informative because they cannot be satisfied by a globally mis-scaled model.
 
 3. **The Kupffer-cell baseline is not the fixed point of its own equation.**
    SM3 Table S4 gives naive Kupffer cells as 3.7e7 cell/mL and SM1 Table S2
-   reports that value as unchanged at 450 days, but the tabulated `kprol_KC`,
+   reports that value as unchanged at 450 days, but the tabulated `kprol_kc`,
    `kdeath_KCnaive` and `MAX_KC_LV` place the logistic fixed point of Eq. S6
    about 8 % higher. The model file uses the tabulated values unchanged, so
    Kupffer cells and the IL-6 pools they feed drift to that fixed point. This
@@ -799,7 +799,7 @@ informative because they cannot be satisfied by a globally mis-scaled model.
 4. **Three parameter names in the equations are not the tabulated ones.**
    Eq. S11 writes `kdeath_DCnaive` (Table S3 has `kdeath_mDCnaive` and
    `kdeath_pDCnaive`, both 0.23/day; this state is myeloid); Eq. S56 writes
-   `kprol_CD8` (Table S3 has `kprol_CD8_LN` and `kprol_CD8_LV`; this state is
+   `kprol_CD8` (Table S3 has `kprol_cd8_ln` and `kprol_cd8_lv`; this state is
    in lymph); and the IL-21 modulator of TFH appears under three spellings
    (`Emax_IL21_TFHdiff`/`EC50_IL21_TFHdiff` in the rules table,
    `EC50_IL21_TFH` in Eq. S61, `Emax_IL21_TFHprol`/`EC50_IL21_TFHprol` in
@@ -818,12 +818,12 @@ informative because they cannot be satisfied by a globally mis-scaled model.
    exposed at 0 so the branch can be re-enabled.
 
 6. **Eq. S22 uses one rate constant for both directions.** Liver IFN-alpha
-   exchanges with plasma using `kLV_PL_IFNa` in both terms where the sibling
+   exchanges with plasma using `klv_pl_ifna` in both terms where the sibling
    equations use the directional pair. Both constants are 1/day, so the two
    readings coincide numerically. Transcribed as printed.
 
 7. **Reported constants that no equation consumes.** Seven Table S3 constants
-   (`f_SVP_HBV`, `ratio_IL10_LyL`, `ratio_TGFb_LyL`, `KD_HBV`, `NTCP`,
+   (`f_svp_hbv`, `ratio_il10_lyl`, `ratio_tgfb_lyl`, `KD_HBV`, `NTCP`,
    `kact_eff0`, `Cyt_NKact`) appear in no equation. They are retained in the
    model file so it carries every tabulated value, and are exposed as named
    residuals against the identities they satisfy (`chk_*` above). Three of

@@ -1,0 +1,21 @@
+names:
+- k2
+type: paper-named-param
+role: First-order dissociation (reverse / off) rate constant for reversible drug-target
+  or drug-drug complex formation (1 / time). Paired with `k1` (association) and `kd
+  = k2 / k1` (equilibrium dissociation). Inside `model` the bare name `k2` is the
+  rate constant; the log-transformed `lk2` form is used in `ini` whenever the source
+  paper reports `log_e(k2)` directly.
+source_aliases:
+- alias: k_off
+  note: '`k_off`, `koff` -- general kinetics notation.'
+  from: bullet
+example_models:
+- Kleijn_2011_sugammadex_rocuronium.R
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+notes: Pairs with `k1` (association). The paper-numerical convention `k_d = k_2 /
+  k_1` should be encoded explicitly in `model` so the dimensionally-correct relationship
+  is visible at the call site.
+gloss: canonical dissociation rate constant in reversible binding
+section: Paper-named mechanistic parameters

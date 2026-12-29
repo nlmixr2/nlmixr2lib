@@ -1,0 +1,19 @@
+names:
+- pagn
+role: 'Phenylacetylglutamine (PAGN), the glutamine conjugate of phenylacetic acid
+  (PAA) formed in the liver and excreted in urine. It is the ammonia-removing product
+  of the nitrogen-scavenger drugs (L-ornithine phenylacetate, sodium phenylbutyrate,
+  glycerol phenylbutyrate): one mole of PAGN carries two moles of waste nitrogen.
+  Carries `central_pagn`, `lcl_pagn`, `lvc_pagn`, the `Cc_pagn` observation and `propSd_pagn`
+  / `addSd_pagn`.'
+source_aliases:
+- alias: PAGN
+  note: '`PAGN`, `A3`, `CLPAGN`, `VPAGN` -- Wang 2022 Section 3.1 and the ESM control
+    streams.'
+  from: bullet
+example_models: Wang_2022_ornithinePhenylacetate.R
+notes: The literature abbreviation is used because it is universal across the phenylbutyrate
+  / phenylacetate labels and publications. PAA itself carries the bare canonical names
+  in a model where it is the primary active moiety.
+gloss: canonical phenylacetylglutamine metabolite suffix
+section: Miscellaneous metabolite suffixes

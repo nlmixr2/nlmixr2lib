@@ -1,0 +1,17 @@
+names:
+- lec50
+type: paper-named-param
+role: Log-transformed concentration producing half-maximal effect in sigmoid Emax
+  / Imax PD models (concentration units). Inside `model` the bare name is `ec50`.
+source_aliases:
+- alias: lEC50
+  note: '`lEC50`, `lec_50` -- equivalent paper notation.'
+  from: bullet
+example_models:
+- deVriesSchultink_2018_trastuzumab_LVEF.R
+- Kleijn_2011_sugammadex_rocuronium.R
+- Zhang_2022_ormutivimab.R
+notes: Pairs with `lhill` (Hill exponent). The bare name `ec50` is for use in `model`
+  derivations.
+gloss: canonical log-transformed effect-compartment EC50
+section: Paper-named mechanistic parameters

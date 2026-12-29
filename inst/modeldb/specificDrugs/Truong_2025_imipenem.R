@@ -24,6 +24,11 @@ Truong_2025_imipenem <- function() {
     "populations for individualized dosing: a systematic review.",
     "Front Pharmacol. 2025;16:1738055. doi:10.3389/fphar.2025.1738055",
     "(Tables 1-3, Supplementary Table S1).",
+    "Also presented as Truong AQ, Smeets TJL, Terrier J, Li L, Dao XC, Strojil",
+    "J, Preijers T, Koch BCP, Huttner A, Sassen S. Underdosing imipenem in",
+    "patients with renal insufficiency: global clinical data-driven",
+    "pharmacokinetic/pharmacodynamic study. PAGE 32 (2024) Abstr 11176",
+    "[www.page-meeting.org/?abstract=11176].",
     sep = " "
   )
   vignette <- "Zhang_2025_imipenem_model_review"

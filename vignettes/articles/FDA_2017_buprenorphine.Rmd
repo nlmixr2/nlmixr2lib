@@ -1,0 +1,663 @@
+---
+title: "Buprenorphine transdermal system (FDA 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Buprenorphine transdermal system (FDA 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2017_buprenorphine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2017_buprenorphine"))$description`
+* Regulatory review: [FDA NDA 021306 SUPPL-27 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/194_21306S27%20buprenorphine%20clinpharm%20prea.pdf)
+
+This population pharmacokinetic (PopPK) model was **fitted by the sponsor**
+(Purdue Pharma; modeling and simulation report PRD0101F) using pediatric data
+from open-label study BUP3031 and reviewed by the U.S. FDA Office of Clinical
+Pharmacology (OCP; NDA 021306 SUPPL-27, Reference ID 4150833, signed
+September 11, 2017; decision date October 13, 2017). The FDA review team
+evaluated the sponsor's model diagnostics and predictions without refitting a
+separate model.
+
+Other buprenorphine PK models in `nlmixr2lib` describe different formulations,
+routes, or species: intravenous, sublingual, and subcutaneous CAM2038 depot
+(`Bjornsson_2023_buprenorphine`), sublingual buprenorphine/naloxone
+(`Gu_2023_buprenorphine`, `Santiago_2020_buprenorphine`), monthly subcutaneous
+BUP-XR (`Jones_2021_buprenorphine`), allometric IV buprenorphine
+(`Kovar_2020_buprenorphine`), IV buprenorphine coupled to intramuscular naloxone
+(`Yang_2024_naloxone_buprenorphine`), and feline veterinary PK-PD
+(`Doodnaught_2017_buprenorphine_cat`). `FDA_2017_buprenorphine` is the first
+pediatric transdermal buprenorphine (Butrans, BTDS) model in the library.
+
+# Population
+
+Study BUP3031 was an open-label, multicenter Pediatric Research Equity Act
+(PREA) post-marketing requirement (PMR) trial evaluating the safety,
+pharmacokinetics, and efficacy of the buprenorphine transdermal system (BTDS,
+Butrans) in pediatric patients aged 7 through 16 years with moderate-to-severe
+chronic pain requiring continuous, around-the-clock opioid treatment (Section
+2.1, pp. 3-4; Section 3.2, p. 5).
+
+* **Sample size:** 41 treated patients (6 aged 7-11 years; 35 aged 12-16 years).
+  Three patients had non-quantifiable plasma buprenorphine concentrations,
+  leaving **38 evaluable PK subjects** (5 aged 7-11 years, 33 aged 12-16 years;
+  Table 4, p. 11) contributing **151 plasma concentrations** (Section 3.2, p. 5).
+* **Dosing and sampling:** Patients received weekly (7-day, 168 h) transdermal
+  patches for up to 24 weeks, initiated at 2.5 mcg/h (ages 7-11 years) or
+  5 mcg/h (ages 12-16 years) and titrated between 2.5 and 20 mcg/h (2.5, 5,
+  7.5, 10, 15, and 20 mg total buprenorphine content per patch). Up to 5 sparse
+  PK blood samples per subject were collected during the first 4 weeks:
+  (1) 18-24 h after the first patch application, (2) end of Week 1,
+  (3) 2-3 days after the end of Week 1, (4) end of Week 2, and (5) end of
+  Week 4 or discontinuation.
+* **Bioanalytical assay:** Validated LC-MS/MS with a linear range of
+  25-2,500 pg/mL (0.025-2.5 ng/mL), QC precision 4.38-8.14% CV, and accuracy
+  98.6-100% (Section 3.1, p. 5).
+* **Prior information:** Because sampling was sparse and sample size small,
+  informative priors from a previously developed adult BTDS PopPK model were
+  used for all parameters except `CL/F`, which was estimated from the pediatric
+  PK data (Section 3.2, p. 5; Reviewer's Comments, p. 11).
+* **Demographics:** Individual baseline demographics are not tabulated in the
+  FDA review. Table 3 (p. 10) lists age-stratified median ideal body weight
+  (IBW) from 24.2 kg (age 7) to 61.5 kg (age 16), with cohort medians 34.4 kg
+  (7-11 years) and 56.6 kg (12-16 years).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("FDA_2017_buprenorphine"))$population`).
+
+# Source trace
+
+Every parameter value and structural equation in
+`inst/modeldb/specificDrugs/FDA_2017_buprenorphine.R` is traced to the FDA
+review (NDA 021306 SUPPL-27, Reference ID 4150833) below.
+
+| Equation / parameter | Value (95% CI or note) | Source location |
+|---|---|---|
+| `lcl` (`CL/F_70kg`) | `log(293)` L/h (264, 326) | Table 1 (p. 6), `exp(theta_1)` |
+| `lvc` (`Vc/F_70kg`) | `log(2350)` L (1950, 2820) | Table 1 (p. 6), `exp(theta_2)` |
+| `ld1` (`D1`) | `log(28.2)` h (24.0, 33.2) | Table 1 (p. 6), `exp(theta_3)` |
+| `lka` (`ka`) | `log(0.00751)` 1/h (0.00672, 0.00840) | Table 1 (p. 6), `exp(theta_4)` |
+| `lvp` (`Vp/F_70kg`) | `log(5520)` L (4670, 6530) | Table 1 (p. 6), `exp(theta_5)` |
+| `lq` (`Q/F_70kg`) | `log(299)` L/h (203, 440) | Table 1 (p. 6), `exp(theta_6)` |
+| `lfdepot` (`F`) | `fixed(log(1))` | Table 1 footnote (p. 6): "F was fixed at 1" |
+| `e_ibw_cl_q` | `fixed(0.75)` | Section 3.2 (p. 5); Table 1 footnote (p. 6) |
+| `e_ibw_vc_vp` | `fixed(1)` | Section 3.2 (p. 5); Table 1 footnote (p. 6) |
+| `etalcl` (`IIVvar CL/F`) | `0.0488` (22.4% CV; 0.00970, 0.0880; shrinkage 25.5%) | Table 1 (p. 6) & Table 2 (p. 7), `Omega_1,1 (eta_1)` |
+| `cov(etalcl, etalvc)` | `0.0704` (-0.0366, 0.178; corr = 0.536) | Table 1 (p. 6), `Omega_2,1` |
+| `etalvc` (`IIVvar Vc/F`) | `0.353` (65.0% CV; 0.0249, 0.681; shrinkage 61.8%) | Table 1 (p. 6) & Table 2 (p. 7), `Omega_2,2 (eta_2)` |
+| `etaiov_fdepot_1..4` (`IOVvar F`) | `0.0959` (31.7% CV; 0.0744, 0.117; shrinkage 56.1%) | Table 1 (p. 6) & Table 2 (p. 7), `Omega_3,3 (eta_3)` |
+| `etaiov_d1_1..4` (`IOVvar D1`) | `0.505` (81.1% CV; 0.315, 0.695; shrinkage 69.3%) | Table 1 (p. 6) & Table 2 (p. 7), `Omega_7,7 (eta_7)` |
+| `etaiov_ka_1..4` (`IOVvar ka`) | `0.260` (54.4% CV; 0.200, 0.319; shrinkage 59.6%) | Table 1 (p. 6) & Table 2 (p. 7), `Omega_11,11 (eta_11)` |
+| `propSd` (`Res_prop`) | `sqrt(0.0475) = 0.2179` (`sigma^2 = 0.0475`, 22.0% CV; 0.0213, 0.0737) | Table 1 (p. 6), `Sigma_1,1,prop (eps_1)` |
+| 2-cmt sequential zero/first-order ODE | `dur(depot) <- d1`, `d/dt(depot) <- -ka * depot`, `d/dt(central)`, `d/dt(peripheral1)` | Section 3.2 (p. 5), Table 1 & Table 2 definitions (pp. 6-7) |
+| Allometric IBW scaling | `(IBW / 70)^0.75` on `CL/F, Q/F`; `(IBW / 70)^1` on `Vc/F, Vp/F` | Section 3.2 (p. 5), Table 1 (p. 6), Table 3 footnote (p. 10) |
+| Dose scaling (`mg` total patch content) | `10 mg / 293 L/h * 1000 = 34.13 ng*h/mL` matching adult 10 mcg/h `AUCss = 34.1 ng*h/mL` | Table 3 text & footnote (p. 10) |
+
+# Virtual cohort
+
+Original observed data from study BUP3031 are not publicly available. Below we
+construct two event sets:
+
+1. **Typical-value reference cohorts (Table 3, p. 10):** Single typical subjects
+   at each age-specific median IBW from Table 3 (ages 7-16 years, IBW
+   24.2-61.5 kg; cohort medians 34.4 kg and 56.6 kg; adult reference 70 kg),
+   dosed weekly (every 168 h) with 10 mg (BTDS 10 mcg/h) patches for 4 weeks
+   (matching the BUP3031 PK sampling window) and 10 weeks (true asymptotic
+   steady state), plus 70 kg steady-state reference curves at 5 and 20 mcg/h
+   (Figure 1, p. 4).
+2. **Stochastic pediatric virtual cohorts (Figure 5, p. 9; Table 4, p. 11):**
+   100 virtual patients per age cohort -- younger cohort (7-11 years, median IBW
+   34.4 kg, log-normal SD 0.15 spanning ~24-46 kg, dosed at BTDS 2.5 mcg/h =
+   2.5 mg weekly) and older cohort (12-16 years, median IBW 56.6 kg, log-normal
+   SD 0.10 spanning ~46-68 kg, dosed at BTDS 5 mcg/h = 5 mg weekly) -- followed
+   across 4 weekly patch applications (`OCC = 1, 2, 3, 4`, 0-672 h).
+
+Every dose record into `depot` carries `rate = -2` so `rxode2` applies the
+modeled zero-order input duration `dur(depot) <- d1`. Every observation record
+carries `cmt = "central"` (the ODE state) and inherits the `OCC` value of the
+weekly patch interval that opened it (built for `covsInterpolation = "locf"`).
+
+```{r cohort}
+set.seed(20171013)
+
+# Helper: build a weekly (Q168h) BTDS event table with disjoint subject IDs.
+# Dose records carry rate = -2 into depot; observation records carry cmt = "central"
+# and inherit the weekly OCC value via locf fill-down.
+make_btds_cohort <- function(n, ibw_vec, patch_mg, n_weeks, obs_times,
+                             treatment_label, id_offset = 0L,
+                             cycle_occ = TRUE) {
+  stopifnot(length(ibw_vec) == n)
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    IBW       = ibw_vec,
+    treatment = treatment_label
+  )
+
+  dose_times <- seq(0, by = 168, length.out = n_weeks)
+  doses <- tidyr::crossing(subj, tibble::tibble(
+    week = seq_len(n_weeks),
+    time = dose_times
+  )) |>
+    dplyr::mutate(
+      OCC  = if (cycle_occ) ((week - 1L) %% 4L) + 1L else 0L,
+      amt  = patch_mg,
+      evid = 1L,
+      cmt  = "depot",
+      rate = -2
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, rate, IBW, OCC, treatment)
+
+  obs <- tidyr::crossing(subj, tibble::tibble(time = obs_times)) |>
+    dplyr::mutate(
+      OCC  = NA_integer_,
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central",
+      rate = NA_real_
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, rate, IBW, OCC, treatment)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    dplyr::ungroup()
+}
+
+# Table 3 (p. 10) published median IBW, optimal BTDS dose, and AUCss at 10 mcg/h
+table3_ref <- tibble::tribble(
+  ~stratum,      ~age_label, ~IBW, ~opt_dose_ref, ~auc10_ref,
+  "Age 7",       "7",        24.2, 4.56,          74.7,
+  "Age 8",       "8",        28.4, 5.14,          66.4,
+  "Age 9",       "9",        34.2, 5.90,          57.8,
+  "Age 10",      "10",       40.5, 6.70,          50.9,
+  "Age 11",      "11",       45.6, 7.32,          46.6,
+  "Age 12",      "12",       50.5, 7.91,          43.1,
+  "Age 13",      "13",       56.7, 8.63,          39.5,
+  "Age 14",      "14",       57.2, 8.68,          39.3,
+  "Age 15",      "15",       60.6, 9.07,          37.6,
+  "Age 16",      "16",       61.5, 9.17,          37.2,
+  "Ages 7-11",   "7-11",     34.4, 5.94,          57.4,
+  "Ages 12-16",  "12-16",    56.6, 8.61,          39.6,
+  "Adult 70 kg", "Adult",    70.0, 10.00,         34.1
+)
+
+# Typical-value events across all 13 IBW strata (10 mg = BTDS 10 mcg/h Q168h, 10 weeks)
+obs_typ <- sort(unique(c(
+  0,
+  seq(504, 672, by = 2),
+  seq(1512, 1680, by = 2)
+)))
+events_typ <- dplyr::bind_rows(lapply(seq_len(nrow(table3_ref)), function(i) {
+  make_btds_cohort(
+    n               = 1L,
+    ibw_vec         = table3_ref$IBW[i],
+    patch_mg        = 10,
+    n_weeks         = 10L,
+    obs_times       = obs_typ,
+    treatment_label = table3_ref$stratum[i],
+    id_offset       = i - 1L,
+    cycle_occ       = FALSE
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+
+# Adult 70 kg reference curves at 5 and 20 mcg/h (Figure 1, p. 4)
+obs_fig1 <- seq(1512, 1680, by = 2)
+events_adult_fig1 <- dplyr::bind_rows(
+  make_btds_cohort(1L, 70, 5,  10L, obs_fig1, "Adult 5 mcg/h",  id_offset = 1000L, cycle_occ = FALSE),
+  make_btds_cohort(1L, 70, 20, 10L, obs_fig1, "Adult 20 mcg/h", id_offset = 1001L, cycle_occ = FALSE)
+)
+stopifnot(!anyDuplicated(unique(events_adult_fig1[, c("id", "time", "evid")])))
+
+# Stochastic virtual pediatric cohorts (100/arm, 4 weekly patches = 672 h)
+n_per_arm <- 100L
+ibw_young <- pmin(pmax(34.4 * exp(rnorm(n_per_arm, 0, 0.15)), 22), 48)
+ibw_old   <- pmin(pmax(56.6 * exp(rnorm(n_per_arm, 0, 0.10)), 44), 72)
+
+obs_stoch <- sort(unique(c(seq(0, 672, by = 6), 504, 672)))
+events_stoch <- dplyr::bind_rows(
+  make_btds_cohort(
+    n               = n_per_arm,
+    ibw_vec         = ibw_young,
+    patch_mg        = 2.5,
+    n_weeks         = 4L,
+    obs_times       = obs_stoch,
+    treatment_label = "7-11 years (BTDS 2.5 mcg/h)",
+    id_offset       = 0L,
+    cycle_occ       = TRUE
+  ),
+  make_btds_cohort(
+    n               = n_per_arm,
+    ibw_vec         = ibw_old,
+    patch_mg        = 5.0,
+    n_weeks         = 4L,
+    obs_times       = obs_stoch,
+    treatment_label = "12-16 years (BTDS 5 mcg/h)",
+    id_offset       = n_per_arm,
+    cycle_occ       = TRUE
+  )
+)
+stopifnot(!anyDuplicated(unique(events_stoch[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("FDA_2017_buprenorphine")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# 1. Deterministic typical-value solves (Table 3 and Figure 1 adult reference)
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events            = events_typ,
+  keep              = c("treatment", "IBW"),
+  covsInterpolation = "locf",
+  rtol              = 1e-8,
+  atol              = 1e-10
+) |>
+  as.data.frame()
+
+sim_adult_fig1 <- rxode2::rxSolve(
+  mod_typical,
+  events            = events_adult_fig1,
+  keep              = c("treatment", "IBW"),
+  covsInterpolation = "locf",
+  rtol              = 1e-8,
+  atol              = 1e-10
+) |>
+  as.data.frame()
+
+# 2. Stochastic pediatric cohort solve (IIV + 4-week IOV + proportional residual)
+sim_stoch <- rxode2::rxSolve(
+  mod,
+  events            = events_stoch,
+  keep              = c("treatment", "IBW", "OCC"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+# Verify non-negativity within numeric ODE solver floor
+stopifnot(
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_stoch$Cc >= -1e-6 * max(sim_stoch$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Simulated pediatric exposures vs. adult 5-20 mcg/h range
+
+Figure 1 of the FDA review (p. 4) overlays sparse observed pediatric plasma
+buprenorphine concentrations (in pg/mL) over a 7-day (0-168 h) dosing interval
+against the expected steady-state adult curves at 5 mcg/h (lower) and 20 mcg/h
+(upper). Below we plot the model-predicted 70 kg steady-state 7-day profiles at
+5 and 20 mcg/h together with the Week-4 simulated pediatric 5th-95th percentile
+band for the 7-11 y (2.5 mcg/h) and 12-16 y (5 mcg/h) cohorts.
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of FDA NDA 021306 S027 Review (p. 4)
+adult_curve <- sim_adult_fig1 |>
+  dplyr::mutate(
+    time_rel = time - 1512,
+    Cc_pgml  = Cc * 1000
+  )
+
+ped_wk4 <- sim_stoch |>
+  dplyr::filter(time >= 504, time <= 672) |>
+  dplyr::mutate(
+    time_rel = time - 504,
+    Cc_pgml  = Cc * 1000
+  ) |>
+  dplyr::group_by(treatment, time_rel) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_pgml, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc_pgml, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc_pgml, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_ribbon(
+    data = ped_wk4,
+    aes(x = time_rel, ymin = Q05, ymax = Q95, fill = treatment),
+    alpha = 0.20
+  ) +
+  geom_line(
+    data = ped_wk4,
+    aes(x = time_rel, y = Q50, color = treatment),
+    linewidth = 0.9
+  ) +
+  geom_line(
+    data = adult_curve,
+    aes(x = time_rel, y = Cc_pgml, linetype = treatment),
+    color = "firebrick",
+    linewidth = 1.0
+  ) +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  labs(
+    x        = "Time after patch application (h)",
+    y        = "Plasma buprenorphine concentration (pg/mL)",
+    title    = "Figure 1 -- Simulated pediatric Week-4 PK vs. 70 kg 5-20 mcg/h reference",
+    caption  = "Replicates Figure 1 of FDA NDA 021306 S027 Review (p. 4). Shaded bands: simulated 5th-95th percentiles.",
+    color    = "Pediatric cohort",
+    fill     = "Pediatric cohort",
+    linetype = "70 kg reference"
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Four-week stochastic VPC across patch occasions
+
+Figure 5 of the FDA review (p. 9) presents the prediction-corrected visual
+predictive check (PCVPC) over the 4-week (0-672 h) sampling window of study
+BUP3031, showing accumulation from Week 1 through Week 4 and wide 5th-95th
+prediction intervals driven by large IIV on `Vc/F` (65.0% CV) and IOV on `F`,
+`D1`, and `ka` (31.7%, 81.1%, and 54.4% CV).
+
+```{r figure-5, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 5 of FDA NDA 021306 S027 Review (p. 9): 0-672 h stochastic VPC
+vpc_df <- sim_stoch |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "salmon", alpha = 0.30) +
+  geom_line(color = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 672, by = 168)) +
+  labs(
+    x       = "Time after first dose (h)",
+    y       = "Plasma buprenorphine concentration (ng/mL)",
+    title   = "Figure 5 -- Four-week stochastic VPC (Weeks 1-4, OCC = 1..4)",
+    caption = "Replicates the 0-672 h profile structure of Figure 5 in FDA NDA 021306 S027 Review (p. 9). Shaded ribbon: 5th-95th percentiles."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` on both the deterministic Table 3 age/IBW strata (10 mg weekly
+patch, comparing Week-4 `AUC504-672` and asymptotic steady-state `AUC1512-1680`)
+and the stochastic pediatric virtual cohorts (comparing Week-4 `AUC504-672`
+against Table 4, p. 11).
+
+```{r pknca}
+# 1. PKNCA on typical-value Table 3 strata (Week 4: 504-672 h; SS Week 10: 1512-1680 h)
+sim_typ_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (pknca-recipes.md)
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ_df <- events_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Week 4 interval (504-672 h) matching the 4-week study BUP3031 horizon
+intervals_wk4 <- data.frame(
+  start   = 504,
+  end     = 672,
+  auclast = TRUE,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  cav     = TRUE
+)
+nca_typ_wk4 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_wk4)
+)
+
+# Asymptotic steady-state interval (Week 10: 1512-1680 h)
+intervals_ss <- data.frame(
+  start   = 1512,
+  end     = 1680,
+  auclast = TRUE,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  cav     = TRUE
+)
+nca_typ_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_ss)
+)
+
+# 2. PKNCA on stochastic pediatric virtual cohorts (Week 4: 504-672 h)
+sim_stoch_nca <- sim_stoch |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_stoch_nca <- dplyr::bind_rows(
+  sim_stoch_nca,
+  sim_stoch_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_stoch_df <- events_stoch |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_stoch_obj <- PKNCA::PKNCAconc(
+  sim_stoch_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_stoch_obj <- PKNCA::PKNCAdose(
+  dose_stoch_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_stoch_wk4 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_stoch_obj, dose_stoch_obj, intervals = intervals_wk4)
+)
+```
+
+## Comparison against published NCA
+
+### Table 3 -- Typical pediatric and adult AUCss at BTDS 10 mcg/h
+
+Table 3 (p. 10) tabulates model-predicted `AUCss` (ng*h/mL) for typical patients
+across ages 7-16 years (median IBW 24.2-61.5 kg) and the 70 kg adult reference
+(`34.1 ng*h/mL`). Comparing our PKNCA Week-4 `AUClast` (504-672 h) against
+Table 3 reproduces all 13 rows within 1% (0.1%-0.9%); asymptotic Week-10
+steady-state `AUClast` (`10 / CL * 1000`) likewise agrees within 1.5% across all
+rows.
+
+```{r nca-compare-table3}
+ref_table3_nca <- table3_ref |>
+  dplyr::transmute(
+    treatment = stratum,
+    auclast   = auc10_ref
+  )
+
+cmp_table3 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ_wk4,
+  reference     = ref_table3_nca,
+  by            = "treatment",
+  params        = "auclast",
+  units         = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table3,
+  caption = "Simulated (Week-4 PKNCA AUClast) vs. published Table 3 AUCss at BTDS 10 mcg/h (10 mg patch). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic verification gate: Week-4 PKNCA AUClast reproduces Table 3
+# within 2% across every age/IBW stratum (measured <= 0.9%).
+wk4_res <- as.data.frame(nca_typ_wk4$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(ref_table3_nca, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - auclast) / auclast)
+stopifnot(
+  nrow(wk4_res) == nrow(table3_ref),
+  max(abs(wk4_res$pct_diff)) < 2
+)
+
+# Verify asymptotic Week-10 steady-state AUC matches Dose / CL within 0.5%
+ss_res <- as.data.frame(nca_typ_ss$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(table3_ref |> dplyr::select(treatment = stratum, IBW), by = "treatment") |>
+  dplyr::mutate(
+    cl_analytic  = 293 * (IBW / 70)^0.75,
+    auc_analytic = 10 / cl_analytic * 1000,
+    pct_diff     = 100 * (PPORRES - auc_analytic) / auc_analytic
+  )
+stopifnot(
+  nrow(ss_res) == nrow(table3_ref),
+  max(abs(ss_res$pct_diff)) < 0.5
+)
+```
+
+### Table 4 -- Pediatric age-cohort steady-state AUC at starting doses
+
+Table 4 (p. 11) reports median (range) simulated steady-state `AUCss` from the
+study BUP3031 subjects at their cohort starting doses: `15.7 (12.3, 23.2)`
+ng*h/mL for ages 7-11 years (`n = 5`, BTDS 2.5 mcg/h) and `18.9 (13.3, 30.3)`
+ng*h/mL for ages 12-16 years (`n = 33`, BTDS 5 mcg/h).
+
+```{r nca-compare-table4}
+ref_table4_nca <- tibble::tribble(
+  ~treatment,                    ~auclast,
+  "7-11 years (BTDS 2.5 mcg/h)", 15.7,
+  "12-16 years (BTDS 5 mcg/h)",  18.9
+)
+
+cmp_table4 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_stoch_wk4,
+  reference     = ref_table4_nca,
+  by            = "treatment",
+  params        = "auclast",
+  units         = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table4,
+  caption = "Simulated virtual-cohort median Week-4 PKNCA AUClast vs. published Table 4 study-cohort median AUCss. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Cohort-level summary table with additional steady-state metrics (Cmax, Cmin, Cavg)
+stoch_summary <- as.data.frame(nca_stoch_wk4$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = round(stats::median(PPORRES, na.rm = TRUE), 3),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::select(treatment, auclast, cmax, cmin, cav)
+
+stoch_summary |>
+  dplyr::rename(
+    "Cohort and starting dose" = treatment,
+    "Week-4 AUClast (ng*h/mL)" = auclast,
+    "Week-4 Cmax (ng/mL)"      = cmax,
+    "Week-4 Cmin (ng/mL)"      = cmin,
+    "Week-4 Cavg (ng/mL)"      = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated pediatric Week-4 steady-state PK metrics (cohort medians, n = 100/arm)."
+  )
+
+# Cohort-level gate: median AUClast sits well within 25% of Table 4 across
+# random draws and thread counts (note Table 4's 7-11 y median of 15.7 ng*h/mL
+# comes from only n = 5 real study subjects vs. Table 3's typical 14.4 ng*h/mL).
+stoch_auc_chk <- as.data.frame(nca_stoch_wk4$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim_med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(ref_table4_nca, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (sim_med - auclast) / auclast)
+stopifnot(
+  nrow(stoch_auc_chk) == 2L,
+  all(abs(stoch_auc_chk$pct_diff) < 25)
+)
+```
+
+# Assumptions and deviations
+
+- **Total patch drug content as `amt` (mg):** The FDA review reports BTDS
+  dosage strengths by nominal 7-day delivery rate (`2.5, 5, 7.5, 10, 15, 20`
+  mcg/h) and fixes bioavailability `F = 1`, reporting apparent `CL/F = 293 L/h`
+  at `IBW = 70 kg` and adult steady-state `AUCss = 34.1 ng*h/mL` at `10 mcg/h`
+  (Table 1, p. 6; Table 3, p. 10). Dimensional analysis confirms
+  `Dose = AUCss * CL/F = 34.13 ng*h/mL * 293 L/h = 10,000 ug = 10 mg`, which is
+  the total buprenorphine content in a 10 mcg/h Butrans patch (each `X` mcg/h
+  patch holds `X` mg total buprenorphine). The packaged model therefore uses
+  `dosing = "mg"` with `Cc <- central / vc * 1000` (`ng/mL`), and users enter
+  `2.5, 5, 7.5, 10, 15, or 20` mg into `depot` with `rate = -2`.
+- **Four-occasion IOV structure (`OCC = 1..4`):** Tables 1 and 2 (pp. 6-7)
+  report NONMEM eta indices `eta_1` (`CL/F`), `eta_2` (`Vc/F`), `eta_3`
+  (`IOV F`), `eta_7` (`IOV D1`), and `eta_11` (`IOV ka`). The 4-slot spacing
+  between `eta_3`, `eta_7`, and `eta_11` identifies four weekly patch occasions
+  across the 4-week PK sampling window of study BUP3031 (Section 3.2, p. 5).
+  Occasions 2-4 are encoded with `fixed()` equal to occasion 1 (NONMEM
+  `$OMEGA BLOCK(1) SAME` equivalent). Event tables in this vignette assign `OCC`
+  per weekly dosing interval (sorting doses ahead of same-time observations and
+  filling down) and solve explicitly with `covsInterpolation = "locf"`.
+- **IBW covariate distribution and formula:** The FDA review does not print the
+  IBW equation or individual baseline demographics; the virtual pediatric
+  cohorts approximate the Table 3 cohort medians (`34.4 kg` for 7-11 years and
+  `56.6 kg` for 12-16 years) with log-normal dispersion spanning the Table 3
+  age-specific medians (`24.2-61.5 kg`).
+- **Residual error scale:** Table 1 prints `Res_prop (sigma^2) = 0.0475
+  (%CV = 22.0)` for `Sigma_1,1,prop (eps_1)`, where `22.0%` reflects the
+  log-normal formula `100 * sqrt(exp(0.0475) - 1) = 22.06%`. The model encodes
+  proportional residual error on the linear `ng/mL` scale with
+  `propSd <- sqrt(0.0475)` (`0.2179`).
+- **Figure 1 adult comparator curve:** Figure 1 of the FDA review (p. 4) shows
+  the reference adult Butrans curves (5 and 20 mcg/h, peak ~110 and ~435 pg/mL
+  around 72 h), whereas the sponsor's pediatric model (`CL/F_70kg = 293 L/h`,
+  `D1 = 28.2 h`, `ka = 0.00751 /h`) predicts slightly higher 70 kg peaks
+  (~127 and ~507 pg/mL around 44 h) because `CL/F_70kg` was estimated from the
+  pediatric BUP3031 data rather than fixed to the adult value.
+- **Literature and errata check:** Because this source is an FDA regulatory
+  review (NDA 021306 SUPPL-27, Reference ID 4150833) rather than a journal
+  article, there is no journal DOI or publisher erratum; every parameter was
+  verified directly against the rendered PDF pages of Tables 1-4.

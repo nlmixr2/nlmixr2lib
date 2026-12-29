@@ -1,0 +1,18 @@
+names:
+- cl_ref
+type: bare-pk
+role: 'Total clearance in the model''s reference condition (reference genotype, no
+  perpetrator, reference covariate values), used inside `model()` as the denominator
+  that turns an absolute clearance into a relative one. Its principal use is a well-stirred
+  hepatic-extraction term: writing `eh_current = eh * cl / cl_ref` lets the reference
+  extraction ratio be the only `ini()` entry and cancels the unpublished hepatic blood
+  flow out of the arithmetic entirely.'
+example_models:
+- Huth_2019_siponimod.R
+- Falkenhagen_2023_warfarin_qsp.R
+notes: 'Registered 2026-09-24 with the Huth 2019 siponimod extraction. Distinct from
+  `cl_ss` (a steady-state arm of a time-varying clearance) and from `clr` (renal clearance):
+  `cl_ref` is the same quantity as `cl` evaluated at the reference condition, carried
+  separately only so relative terms can be written without repeating the expression.'
+gloss: canonical bare reference-condition total clearance
+section: Bare structural PK parameters

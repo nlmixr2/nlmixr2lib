@@ -65,7 +65,7 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
     e_wt_vc <- fixed(1);    label("Body-weight allometric exponent on V (unitless)")     # Ezzati 2014 Methods: PWR = 1 for distribution volumes; fixed.
 
     # Temperature effect on CL (linear-deviation, reference 37 degC). Effect_TEMP = 1 + Ftemp * (TEMP - 37) per Ezzati 2014 PDF page 736.
-    Ftemp <- 0.0934; label("Linear-deviation temperature coefficient on CL (1/degC)")  # Ezzati 2014 Table 2: Ftemp = 0.0934 (95% CI 0.0127-0.244); 32.7% CL reduction at 33.5 degC (= 0.0934 * 3.5).
+    ftemp <- 0.0934; label("Linear-deviation temperature coefficient on CL (1/degC)")  # Ezzati 2014 Table 2: Ftemp = 0.0934 (95% CI 0.0127-0.244); 32.7% CL reduction at 33.5 degC (= 0.0934 * 3.5).
 
     # Post hypoxic-ischemic clearance factor (paper-specific name FAED) - multiplicative on CL when HIE_POST = 1.
     # Encoded log-transformed so the eta IIV is well-defined on the positive scale; the paper's NONMEM
@@ -98,7 +98,7 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
     # Temperature: Effect_TEMP = 1 + Ftemp * (TEMP - 37) -- linear deviation centered at 37 degC.
     # Post-HI: FAED applies only when HIE_POST = 1; the (1 + (faed - 1) * HIE_POST) form gives
     # factor = 1 when HIE_POST = 0 and factor = faed when HIE_POST = 1.
-    effect_temp <- 1 + Ftemp * (BODYTEMP - 37)
+    effect_temp <- 1 + ftemp * (BODYTEMP - 37)
     faed        <- exp(lfaed + etalfaed)
     faed_effect <- 1 + (faed - 1) * HIE_POST
 

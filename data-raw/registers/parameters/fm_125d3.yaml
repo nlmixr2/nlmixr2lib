@@ -1,0 +1,123 @@
+names:
+- fm_125d3
+- fm_1ohm
+- fm_25d3
+- fm_9oh
+- fm_9oh_em
+- fm_9oh_im
+- fm_9oh_pm
+- fm_aca
+- fm_acmpag
+- fm_afhpa
+- fm_ap32914
+- fm_ap32960
+- fm_az5104
+- fm_cervix
+- fm_cyp1a2
+- fm_cyp2b6
+- fm_cyp2c8
+- fm_cyp2c9
+- fm_cyp3a4
+- fm_cyp3a5
+- fm_cysmer
+- fm_deconjugation
+- fm_desacetylrif
+- fm_dhnk
+- fm_fenbendazole
+- fm_gluc
+- fm_gx
+- fm_h4
+- fm_hnk
+- fm_ko516_frac
+- fm_luaa34443
+- fm_m1
+- fm_m2
+- fm_m27
+- fm_m3
+- fm_m3034
+- fm_m3g
+- fm_m5
+- fm_m6
+- fm_m6g
+- fm_megx
+- fm_mmae
+- fm_morphine
+- fm_morphine_raw
+- fm_mpag
+- fm_norbup
+- fm_norflox
+- fm_noxpeflox
+- fm_oatv
+- fm_odv
+- fm_other
+- fm_oxfsfn
+- fm_proteolysis
+- fm_rectum
+- fm_shnk
+- fm_sn38
+- fm_snk
+- fm_su12662
+- fm_sulf
+- fm_tam
+- fm_tfv
+- fm_ugt
+- fm_ugt1a1
+- fm_vagina
+type: paper-named-param
+role: Fraction of a parent drug's clearance routed to one named elimination pathway,
+  used when a paper splits the metabolic flux across two or more identified routes
+  instead of estimating the single `fm` above. Unitless, bounded in (0, 1]; the members
+  of one model's split are expected to sum to 1, either explicitly or with the residual
+  route written inline as `1 - fm_a - fm_b`. The family shape is `fm_<pathway>`, where
+  `<pathway>` is a lowercase token naming the route -- an enzyme (`fm_cyp3a4`, `fm_cyp3a5`)
+  or the metabolite that route forms, reusing the metabolite suffix registered in
+  `compartment-names.md` (`fm_h4`, `fm_m3g`, `fm_m6g`).
+source_aliases:
+- alias: fmCYP3A4
+  note: '`fmCYP3A4` -- Pei 2023 Table 1 notation for the CYP3A4 fraction (`fmCYP3A`
+    is the Discussion''s name for the CYP3A4 + CYP3A5 sum, from which `fm_other` is
+    the complement).'
+  from: bullet
+- alias: fmCYP3A5
+  note: '`fmCYP3A5` -- Pei 2023 Table 1 notation for the CYP3A5 fraction.'
+  from: bullet
+- alias: fmH4
+  note: '`fmH4` -- Jung 2024 Table 3 notation for the clopidogrel H4 fraction.'
+  from: bullet
+- alias: fmcarbo
+  note: '`fmcarbo` -- Jung 2024 Table 3 notation for the clopidogrel carboxylic acid
+    fraction; see the `cloca` metabolite suffix in `compartment-names.md`.'
+  from: bullet
+- alias: fmothers
+  note: '`fmothers` -- Jung 2024 Table 3 notation for the residual route, and the
+    reason the canonical is fixed as the singular `fm_other` below.'
+  from: bullet
+example_models:
+- Pei_2023_tacrolimus_pbpk.R
+- Franken_2015_morphine.R
+- Pejcic_2024_clopidogrel.R
+- Kumar_2025_upifitamabRilsodotin.R
+- Mitra_2026_ziftomenib.R
+- Jaiswal_2025_dordaviprone.R
+- Johnson_2025_osimertinib.R
+- Brown_2017_osimertinib.R
+- Asaumi_2019_repaglinide_rifampicin_pbpk.R
+- Asaumi_2019_pioglitazone_rifampicin_pbpk.R
+- Asaumi_2019_glibenclamide_rifampicin_pbpk.R
+- Padavia_2024_paracetamol.R
+- Ashraf_2018_s_ketamine_ticlopidine.R
+- Suri_2019_brentuximab.R
+- Simons_2022_s_ketamine.R
+- Gupta_2022_mobocertinib.R
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+- Henrich_2021_selatogrel.R
+- Feng_2008_risperidone.R
+- Sherwin_2012_risperidone.R
+- Frederiksen_2021_vortioxetine.R
+- Hsin_2023_selatogrel.R
+notes: 'A new pathway may be added to the heading without a fresh naming ruling so
+  long as `<pathway>` is lowercase and matches the enzyme or the canonical metabolite
+  suffix it names. Three conventions the family fixes, each of which had already drifted:'
+gloss: canonical fraction metabolised by a named pathway
+section: Paper-named mechanistic parameters
