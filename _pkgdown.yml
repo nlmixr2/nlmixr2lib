@@ -3740,6 +3740,8 @@ navbar:
         href: articles/Krzyzanski_2021_corticosteroids_biomarkers.html
       - text: "Corticosteroids thelper (Krzyzanski 2021)"
         href: articles/Krzyzanski_2021_corticosteroids_biomarkers.html
+      - text: "Cosibelimab (Plock 2023)"
+        href: articles/Plock_2023_cosibelimab.html
       - text: "Cotadutide (Yu 2024)"
         href: articles/Yu_2024_cotadutide.html
       - text: "Cotadutide qsp (Bosch 2024)"
@@ -20966,7 +20968,7 @@ articles:
   - articles/Plan_2012_pain
   - articles/Plock_2014_ferumoxytol
   - articles/Plock_2017_TAK648_mouse
-  - articles/Poels_2021_dacomitinib_osimertinib
+  - articles/Plock_2023_cosibelimab
   - articles/Poels_2025_elranatamab
   - articles/Pohl_2022_linzagolix
   - articles/Pokorna_2024_meropenem

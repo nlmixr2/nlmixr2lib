@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Le Louedec 2023 busulfan ([PAGE 31 Abstr 10294](https://www.page-meeting.org/?abstract=10294)) -- Thai pediatric patients undergoing hematopoietic stem cell transplantation.
+- Add Plock 2023 cosibelimab ([PAGE 31 Abstr 10300](https://www.page-meeting.org/?abstract=10300)) -- adults with advanced cancers (Phase 1 NCT03212404).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
