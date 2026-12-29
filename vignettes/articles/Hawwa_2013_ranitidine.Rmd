@@ -375,7 +375,8 @@ cohort mean weight.
 # name (IV / extravascular flag) and collides if used as a grouping label.
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
-  dplyr::transmute(id, time, Cc, regimen = route)
+  # Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
+  dplyr::transmute(id, time, Cc = pmax(Cc, 0), regimen = route)
 
 # Time-zero guarantee: every (id, regimen) pair must include t = 0 with
 # Cc = 0 so PKNCA's AUC0-* calculation has a starting anchor (this is

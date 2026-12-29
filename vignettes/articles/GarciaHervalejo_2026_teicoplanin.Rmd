@@ -120,8 +120,13 @@ grid <- tidyr::crossing(
 ) |>
   dplyr::mutate(id = dplyr::row_number())
 
-gate_ev <- grid |>
-  dplyr::mutate(time = 0, amt = 600, evid = 1, cmt = "central", dur = 0.5)
+gate_ev <- dplyr::bind_rows(
+  grid |>
+    dplyr::mutate(time = 0, amt = 600, evid = 1L, cmt = "central", dur = 0.5),
+  grid |>
+    dplyr::mutate(time = 1, amt = NA_real_, evid = 0L, cmt = "central", dur = NA_real_)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
 
 gate <- rxode2::rxSolve(
   rxode2::zeroRe(mod), gate_ev,

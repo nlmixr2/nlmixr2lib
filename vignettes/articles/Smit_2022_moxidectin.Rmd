@@ -275,6 +275,8 @@ stopifnot(blq_overall$pct > 10, blq_overall$pct < 35)
 nca_one <- function(sim, grp) {
   conc <- sim |>
     filter(group == grp, !is.na(Cc)) |>
+    # Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
+    mutate(Cc = pmax(Cc, 0)) |>
     select(id, time, Cc, group)
   dose <- strategy_events |>
     filter(group == grp, evid == 1) |>
@@ -317,6 +319,7 @@ ggplot(nca_strat, aes(band, cmax, fill = regimen)) +
 nca_arm <- function(trt) {
   conc <- sim_trial |>
     filter(treatment == trt, !is.na(Cc)) |>
+    mutate(Cc = pmax(Cc, 0)) |>
     select(id, time, Cc, treatment)
   dose <- trial_events |>
     filter(treatment == trt, evid == 1) |>

@@ -280,10 +280,11 @@ stopifnot(
 
 ```{r simulate}
 mod <- readModelDb("Trang_2019_plazomicin")
+mod_typ <- rxode2::zeroRe(mod)
 
 # Typical-value solve: deterministic, and the basis for every assertion.
 sim <- rxode2::rxSolve(
-  rxode2::zeroRe(mod),
+  mod_typ,
   events = events,
   keep = c("treatment", "WT", "HT", "AGE", "CRCL", "BSA")
 )
@@ -320,7 +321,7 @@ probe <- function(crcl, wt = 75, bsa = 1.73, ht = 170, age = 39,
     RRT_CRRT_EFFLUENT_FLOW = effluent, RRT_CRRT_ACTIVE = crrt,
     STUDY_PHASE2 = phase2, STUDY_PHASE3 = phase3, OCC = 1
   )
-  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = ev))
+  out <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev))
   out[nrow(out), ]
 }
 
@@ -610,36 +611,45 @@ It is **not** tuned away. Three differences between the simulated arm and study
 002 account for part of the gap, and each is measured rather than asserted:
 
 ```{r cmin-decomposition}
-trough_at <- function(ev) {
-  s <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev, keep = "treatment")
-  if (is.null(s$id)) s$id <- 1L
-  s |>
-    dplyr::group_by(id) |>
-    dplyr::summarise(c120 = Cc[which.min(abs(time - 120))], .groups = "drop") |>
-    dplyr::summarise(g = exp(mean(log(c120)))) |>
-    dplyr::pull(g)
-}
-
 ev_multi <- events |> dplyr::filter(treatment == multi_arm)
+id_stride <- max(ev_multi$id)
 
-trough_parts <- c(
+# Combine the four decomposition scenarios plus the height control into one
+# deterministic typical-value solve so the model is solved once instead of
+# repeating multi-subject solves per scenario.
+ev_scenarios <- dplyr::bind_rows(
   # As simulated: every subject cUTI, every dose 15 mg/kg.
-  as_simulated = trough_at(ev_multi),
+  ev_multi |> dplyr::mutate(scenario = "as_simulated", id = id + 0L * id_stride),
   # Study 002 gave "10 or 15 mg/kg" (Table 4); the low dose alone.
-  dose_10_mg_kg = trough_at(
-    ev_multi |> dplyr::mutate(amt = amt * 10 / 15, rate = rate * 10 / 15)
+  ev_multi |> dplyr::mutate(
+    scenario = "dose_10_mg_kg", id = id + 1L * id_stride,
+    amt = amt * 10 / 15, rate = rate * 10 / 15
   ),
   # Study 002 was 56.5% AP, and AP raises CL by 13.0%, lowering the trough.
-  all_ap = trough_at(
-    ev_multi |> dplyr::mutate(DIS_CUTI = 0, DIS_AP = 1)
+  ev_multi |> dplyr::mutate(
+    scenario = "all_ap", id = id + 2L * id_stride,
+    DIS_CUTI = 0, DIS_AP = 1
   ),
   # Both together.
-  ap_and_10_mg_kg = trough_at(
-    ev_multi |> dplyr::mutate(
-      DIS_CUTI = 0, DIS_AP = 1, amt = amt * 10 / 15, rate = rate * 10 / 15
-    )
+  ev_multi |> dplyr::mutate(
+    scenario = "ap_and_10_mg_kg", id = id + 3L * id_stride,
+    DIS_CUTI = 0, DIS_AP = 1, amt = amt * 10 / 15, rate = rate * 10 / 15
+  ),
+  # Reference-height control (HT = 170 cm).
+  ev_multi |> dplyr::mutate(
+    scenario = "ht_ref", id = id + 4L * id_stride,
+    HT = 170
   )
 )
+
+trough_all <- rxode2::rxSolve(mod_typ, events = ev_scenarios, keep = "scenario") |>
+  dplyr::group_by(scenario, id) |>
+  dplyr::summarise(c120 = Cc[which.min(abs(time - 120))], .groups = "drop") |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(g = exp(mean(log(c120))), .groups = "drop")
+
+trough_vec <- stats::setNames(trough_all$g, trough_all$scenario)
+trough_parts <- trough_vec[c("as_simulated", "dose_10_mg_kg", "all_ap", "ap_and_10_mg_kg")]
 round(trough_parts, 3)
 
 stopifnot(
@@ -660,10 +670,11 @@ every height set to the 170 cm reference (so the `CLd2` height factor is exactly
 height power is not what drives the discrepancy:
 
 ```{r cmin-height-control}
-trough_ht_ref <- trough_at(ev_multi |> dplyr::mutate(HT = 170))
-c(at_cohort_heights = trough_at(ev_multi), at_reference_height = trough_ht_ref)
+trough_ht_ref <- trough_vec[["ht_ref"]]
+c(at_cohort_heights = trough_parts[["as_simulated"]],
+  at_reference_height = trough_ht_ref)
 
-stopifnot(abs(trough_ht_ref / trough_at(ev_multi) - 1) < 0.15)
+stopifnot(abs(trough_ht_ref / trough_parts[["as_simulated"]] - 1) < 0.15)
 ```
 
 What remains is a genuine over-prediction of the 24-h trough in the phase 2

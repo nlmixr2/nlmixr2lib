@@ -200,16 +200,23 @@ superimposed, split into two panels -- (A) placebo + nedocromil pooled and
 (B) budesonide. The paper-reported behaviour is a steady rise of FEV1 with
 age, with the budesonide arm sitting ~0.10 L above the placebo arm at every
 age. We reproduce the typical-value backbone of that VPC (the deterministic
-expectation across the median height-for-age curve of the cohort) below.
+expectation across the interpolated height-for-age curve of the cohort) below.
+Because `approxfun()` is defined only within the cohort's realised age span
+(`r sprintf("%.2f to %.2f years", min(cohort$AGE), max(cohort$AGE))`), `age_grid`
+is clipped to `range(cohort$AGE)` (5.1 to 12.9 years) rather than clamped with
+`rule = 2`: height in the virtual cohort is drawn with individual scatter, so
+clipping avoids extrapolating a noisy endpoint subject's height past the ages
+the cohort actually covers.
 
-```{r figure-2-typical, fig.cap = "Typical-value FEV1 vs age for the budesonide arm and the pooled placebo + nedocromil arm (median-height-for-age curve)."}
-# Build a smooth age sweep at the cohort-median height for each arm. The
-# paper's Figure 2 is a function of age alone (height co-varies with age in
-# children), so we approximate the median-height-for-age relationship by
-# linearly interpolating cohort height over the 5 to 13 year range.
-ht_smoother <- with(cohort, approxfun(AGE, HT, ties = list("ordered", mean)))
+```{r figure-2-typical, fig.cap = "Typical-value FEV1 vs age for the budesonide arm and the pooled placebo + nedocromil arm (cohort height-for-age curve, clipped to the cohort's realised age range)."}
+# Build an age sweep over the cohort's realised age range. Use `ties = mean`
+# (not `ties = list("ordered", mean)`, because cohort$AGE is randomly drawn
+# and unsorted) and clip age_grid to range(cohort$AGE) so every grid point
+# lies inside the cohort's support without endpoint clamping.
+ht_smoother <- with(cohort, approxfun(AGE, HT, ties = mean))
 
 age_grid <- seq(5, 13, by = 0.1)
+age_grid <- age_grid[age_grid >= min(cohort$AGE) & age_grid <= max(cohort$AGE)]
 trajectory <- tidyr::expand_grid(
   AGE = age_grid,
   arm = c("placebo+nedocromil", "budesonide")

@@ -324,8 +324,10 @@ These thresholds are cohort statistics derived from the joint fit and are
 compared below against typical-value NCA on the simulated cohorts.
 
 ```{r pknca-serum}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca_serum <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 # Time-zero guarantee: pre-dose Cc = 0 (extravascular route).
 sim_nca_serum <- dplyr::bind_rows(
@@ -365,7 +367,8 @@ nca_res_serum  <- PKNCA::pk.nca(nca_data_serum)
 sim_nca_ip <- sim |>
   dplyr::filter(!is.na(Cip)) |>
   dplyr::select(id, time, Cip, treatment) |>
-  dplyr::rename(Cc = Cip)  # PKNCA expects the concentration column to be
+  dplyr::rename(Cc = Cip) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))  # PKNCA expects the concentration column to be
                            # generic; we rename Cip -> Cc for the PKNCA call
                            # only, and note the identity in the caption.
 # Time-zero guarantee: pre-dose Cip = 0.

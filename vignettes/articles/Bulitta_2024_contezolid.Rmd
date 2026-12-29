@@ -292,6 +292,7 @@ oral_sim <- rxode2::rxSolve(
 
 oral_conc <- oral_sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 oral_dose <- oral_ev |>
   dplyr::filter(evid == 1) |>
@@ -402,7 +403,9 @@ analyte and compared against the Table 3 medians.
 nca_one <- function(sim, conc_col, analyte) {
   conc <- sim |>
     dplyr::select(id, time, treatment, Cc = dplyr::all_of(conc_col)) |>
-    dplyr::filter(!is.na(Cc))
+    dplyr::filter(!is.na(Cc)) |>
+    # Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
+    dplyr::mutate(Cc = pmax(Cc, 0))
   dose <- mc_events |>
     dplyr::filter(evid == 1) |>
     dplyr::select(id, time, amt, treatment)

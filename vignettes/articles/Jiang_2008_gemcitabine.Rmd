@@ -436,8 +436,10 @@ dFdU metabolite `Cc_dfdu`. Each carries the `treatment` grouping so the
 NCA summaries can be compared per regimen.
 
 ```{r pknca-gem}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 gem_conc <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 
 gem_conc <- dplyr::bind_rows(
@@ -478,7 +480,8 @@ gem_nca <- PKNCA::pk.nca(
 dfdu_conc <- sim |>
   dplyr::filter(!is.na(Cc_dfdu)) |>
   dplyr::select(id, time, Cc_dfdu, treatment) |>
-  dplyr::rename(Cc = Cc_dfdu)
+  dplyr::rename(Cc = Cc_dfdu) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
 
 dfdu_conc <- dplyr::bind_rows(
   dfdu_conc,

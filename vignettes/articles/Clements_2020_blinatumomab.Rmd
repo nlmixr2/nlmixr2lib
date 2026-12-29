@@ -218,8 +218,10 @@ Steady-state average concentration is taken over the last 24 h of infusion
 concentrations are individual predictions (`Cc`, no residual error).
 
 ```{r pknca}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 conc <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, arm, time, Cc)
 dose_df <- dose_rows |>
   dplyr::mutate(duration = inf_h) |>

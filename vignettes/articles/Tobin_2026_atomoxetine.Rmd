@@ -418,8 +418,10 @@ stopifnot(
 # PKNCA validation
 
 ```{r pknca}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, phenotype)
 
 # Guarantee a time = 0 row per subject; pre-dose Cc = 0 for extravascular input.

@@ -244,7 +244,7 @@ intervals <- ss_windows |>
   mutate(start = start_ss, end = end_ss,
          cmax = TRUE, tmax = TRUE, cmin = TRUE,
          auclast = TRUE, cav = TRUE) |>
-  select(start, end, cmax, tmax, cmin, auclast, cav)
+  select(cohort, start, end, cmax, tmax, cmin, auclast, cav)
 
 nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = as.data.frame(intervals))
 nca_res  <- PKNCA::pk.nca(nca_data)
