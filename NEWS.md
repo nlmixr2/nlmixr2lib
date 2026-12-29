@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tratensek 2025 ustekinumab two-compartment quasi-equilibrium TMDD population PK model (`Tratensek_2025_ustekinumab`; PAGE 33 (2025) Abstr 11707) -- adults with ulcerative colitis receiving weight-based IV induction and 90 mg SC Q8W maintenance.
+- Add van Dyk 2025 ritonavir-boosted atazanavir pediatric population PK model (PAGE 33 Abstr 11722 and poster, <https://www.page-meeting.org/?abstract=11722>) -- interim fat-free-mass-scaled CHAPAS-4 and VirTUAL model (`vanDyk_2025_atazanavir`) with rifampicin simulation assumptions.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
