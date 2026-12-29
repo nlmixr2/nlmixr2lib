@@ -154,8 +154,12 @@ from the central compartment, AUC over a steady-state interval equals Dose/CL,
 which checks dose, units and the clearance encoding together.
 
 ```{r pknca-typical}
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
 nca_conc <- sim_typ |>
-  filter(!is.na(Cc), time >= t_last) |>
+  filter(time >= t_last) |>
   mutate(time_rel = time - t_last) |>
   select(id, treatment, time = time_rel, Cc)
 nca_dose <- ev_typ |>
@@ -299,8 +303,12 @@ on 15 mg/kg, 32 (82%) were in the high-exposure group, and of 42 patients on
 7.5 mg/kg, 9 (21%) were.
 
 ```{r pknca-cohort}
+stopifnot(
+  !anyNA(sim_cohort$Cc),
+  all(sim_cohort$Cc >= -1e-6 * max(sim_cohort$Cc))
+)
 cohort_conc <- sim_cohort |>
-  filter(!is.na(Cc), time >= t_last) |>
+  filter(time >= t_last) |>
   mutate(time = time - t_last) |>
   select(id, treatment, time, Cc)
 cohort_dose <- ev_cohort |>
@@ -383,13 +391,19 @@ no benefit was seen in MET-negative patients.
 # Assumptions and deviations
 
 - **Form of the body-weight effect.** Table 2 gives the weight effects on CL
-  and V1 as 9.50 and 9.22 %/10 kg, centred on 70 kg, but prints no equation.
-  The model encodes a constant percentage change per 10 kg,
-  `(1 + 0.095)^((WT - 70) / 10)`. A linear form,
-  `1 + 0.095 * (WT - 70) / 10`, fits the text equally well; the two agree at
-  70 kg and differ by at most about 7% over 40-120 kg. The earlier analysis
-  the paper cites for its methods (Zhu 2014, J Pharm Sci) was not available
-  to check which form the authors used.
+  and V1 as 9.50 and 9.22 %/10 kg, centred on 70 kg, but prints no covariate
+  equation and the article has no supplementary material. The model encodes
+  the compound reading -- a constant percentage change per 10 kg,
+  `(1 + 0.095)^((WT - 70) / 10)` on CL and `(1 + 0.0922)^((WT - 70) / 10)` on
+  V1 -- matching the Results text ("increased by approximately 9-10% per each
+  10 kg increase in body weight") and the Table 2 unit `%/10 kg`. The linear
+  alternative, `1 + 0.095 * (WT - 70) / 10` (and `0.0922` for V1), agrees at
+  70 kg and differs by up to about 7% across 40-120 kg, so users simulating
+  outside the 70 kg centre should be aware which form is encoded. The earlier
+  methods paper cited by the authors (Zhu 2014, *J Pharm Sci*,
+  doi:10.1002/jps.23763) would settle which form was used, but it is
+  closed-access and not available to the maintainers, and its abstract does
+  not report the covariate equation.
 - **IIV scale.** Table 2 reports IIV as %CV; variances use
   `omega^2 = log(1 + CV^2)`. The two 'Coviariance' rows (labelled rho) are
   taken as covariances on the variance scale; read that way they imply
