@@ -24,7 +24,7 @@ Tachet_2025_ruxolitinib <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no strong CYP3A4 inhibitor; includes weak or moderate inhibitors and no inhibitors)",
-      notes = "Multiplicative fractional effect on CL/F: CLi = TVCL * (1 + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) * exp(etalcl), with theta = -0.419 (42% reduction; Poster Table 1 and equation). The poster describes the reference group as 'patients on weak or without inhibitors' and the abstract describes it as 'patients on moderate and no inhibitors'.",
+      notes = "Multiplicative fractional effect on CL/F: CLi = TVCL * (1 + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) * exp(etalcl), with theta = -0.419 (42% reduction; Poster Table 1 and equation). The poster describes the reference group as 'patients on weak or without inhibitors' and the abstract describes it as 'patients on moderate and no inhibitors'.",
       source_name = "Potent CYP3A4 inhibitor"
     )
   )
@@ -76,8 +76,8 @@ Tachet_2025_ruxolitinib <- function() {
     lvc <- log(71); label("Apparent volume of distribution V/F at 70 kg (L)") # Poster Table 1, 'TVV [L]' = 71 (RSE 6.1%, bootstrap median 71 [63-78])
     lcl <- log(16); label("Apparent clearance CL/F without a potent CYP3A4 inhibitor (L/h)") # Poster Table 1, 'TVCL [L/h]' = 16 (RSE 5.9%, bootstrap median 16 [14-17])
 
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Poster equation under Table 1: 'Vi = TVV * (BWi / 70)'; Abstract Methods: power 1 on V
-    e_conmed_cyp3a4_inh_strong_cl <- -0.419; label("Fractional effect of a potent CYP3A4 inhibitor on CL/F (unitless)") # Poster Table 1, 'theta Potent CYP3A4 inhibitor' = -0.419 (RSE 24%, bootstrap median -0.418 [-0.660 to -0.174])
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Poster equation under Table 1: 'Vi = TVV * (BWi / 70)'; Abstract Methods: power 1 on V
+    cov_conmed_cyp3a4_inh_strong_cl <- -0.419; label("Fractional effect of a potent CYP3A4 inhibitor on CL/F (unitless)") # Poster Table 1, 'theta Potent CYP3A4 inhibitor' = -0.419 (RSE 24%, bootstrap median -0.418 [-0.660 to -0.174])
 
     etalcl ~ 0.12825 # Poster Table 1, 'omega CL [CV, %]' = 37 (RSE 16%, bootstrap median 35 [20-47]); omega^2 = log(1 + 0.37^2) = 0.12825
 
@@ -87,9 +87,9 @@ Tachet_2025_ruxolitinib <- function() {
   model({
     ka <- exp(lka)
     # Poster equation under Table 1: Vi = TVV * (BWi / 70); no omega_V reported in Table 1
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     # Poster equation under Table 1: CLi = TVCL * (1 + theta_Potent_CYP3A4_inhibitors) * exp(eta_i)
-    cl <- exp(lcl + etalcl) * (1 + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)
+    cl <- exp(lcl + etalcl) * (1 + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)
 
     kel <- cl / vc
 

@@ -99,11 +99,11 @@ DeCarlo_2026_cambritaxestat <- function() {
     lk21 <- log(0.062);   label("Peripheral-to-central distribution rate constant k21 in healthy volunteers (1/h)") # De Carlo 2026 PAGE 34 Abstr 12042 Results: k21 = 0.062 h-1 (HV)
 
     # ---- PK covariate effects (cancer patients vs healthy volunteers; cycle 1 vs cycle 0) ----
-    e_cancer_vc  <- log(421.96 / 1352.88); label("Log-shift in V1/F for pancreatic cancer patients at cycle 0 vs healthy volunteers (unitless)") # De Carlo 2026 PAGE 34 Abstr 12042 Results: V1 421.96 L (cancer) vs 1352.88 L (HV)
-    e_cancer_d1  <- log(1.02 / 0.52);      label("Log-shift in Tk0 for pancreatic cancer patients vs healthy volunteers (unitless)")             # De Carlo 2026 PAGE 34 Abstr 12042 Results: Tk0 1.02 h (cancer) vs 0.52 h (HV)
-    e_cancer_k12 <- log(0.42 / 0.32);      label("Log-shift in k12 for pancreatic cancer patients vs healthy volunteers (unitless)")             # De Carlo 2026 PAGE 34 Abstr 12042 Results: k12 0.42 h-1 (cancer) vs 0.32 h-1 (HV)
-    e_cancer_k21 <- log(0.16 / 0.062);     label("Log-shift in k21 for pancreatic cancer patients vs healthy volunteers (unitless)")             # De Carlo 2026 PAGE 34 Abstr 12042 Results: k21 0.16 h-1 (cancer) vs 0.062 h-1 (HV)
-    e_cycle_vc   <- 0.44;                  label("Fractional linear increase in V1/F from cycle 0 to cycle 1 in cancer patients (fraction)")     # De Carlo 2026 PAGE 34 Abstr 12042 Results: V1 linearly increased by 44% between cycle 0 and cycle 1
+    cov_cancer_vc  <- log(421.96 / 1352.88); label("Log-shift in V1/F for pancreatic cancer patients at cycle 0 vs healthy volunteers (unitless)") # De Carlo 2026 PAGE 34 Abstr 12042 Results: V1 421.96 L (cancer) vs 1352.88 L (HV)
+    cov_cancer_d1  <- log(1.02 / 0.52);      label("Log-shift in Tk0 for pancreatic cancer patients vs healthy volunteers (unitless)")             # De Carlo 2026 PAGE 34 Abstr 12042 Results: Tk0 1.02 h (cancer) vs 0.52 h (HV)
+    cov_cancer_k12 <- log(0.42 / 0.32);      label("Log-shift in k12 for pancreatic cancer patients vs healthy volunteers (unitless)")             # De Carlo 2026 PAGE 34 Abstr 12042 Results: k12 0.42 h-1 (cancer) vs 0.32 h-1 (HV)
+    cov_cancer_k21 <- log(0.16 / 0.062);     label("Log-shift in k21 for pancreatic cancer patients vs healthy volunteers (unitless)")             # De Carlo 2026 PAGE 34 Abstr 12042 Results: k21 0.16 h-1 (cancer) vs 0.062 h-1 (HV)
+    cov_cycle_vc   <- 0.44;                  label("Fractional linear increase in V1/F from cycle 0 to cycle 1 in cancer patients (fraction)")     # De Carlo 2026 PAGE 34 Abstr 12042 Results: V1 linearly increased by 44% between cycle 0 and cycle 1
 
     # ---- Structural PD parameters (effect compartment + Imax inhibition of LPA C18:2) ----
     lrbase    <- log(27.7);                label("Baseline plasma LPA C18:2 concentration LPA0, shared across populations (ng/mL)")              # De Carlo 2026 PAGE 34 Abstr 12042 Results: LPA0 = 27.7 ng/mL
@@ -112,9 +112,9 @@ DeCarlo_2026_cambritaxestat <- function() {
     lic50     <- log(7.4);                 label("Effect-site concentration at half-maximal LPA inhibition IC50 in healthy volunteers (ng/mL)")  # De Carlo 2026 PAGE 34 Abstr 12042 Results: IC50 = 7.4 ng/mL (HV)
 
     # ---- PD covariate effects (cancer patients vs healthy volunteers; cycle 1 vs cycle 0) ----
-    e_cancer_imax <- log(0.92 / (1 - 0.92)) - log(0.83 / (1 - 0.83)); label("Logit-shift in Imax for pancreatic cancer patients vs healthy volunteers (unitless)") # De Carlo 2026 PAGE 34 Abstr 12042 Results: Imax 0.92 (cancer) vs 0.83 (HV)
-    e_cancer_ic50 <- log(16.76 / 7.4);                                label("Log-shift in IC50 for pancreatic cancer patients vs healthy volunteers (unitless)")   # De Carlo 2026 PAGE 34 Abstr 12042 Results: IC50 16.76 ng/mL (cancer) vs 7.4 ng/mL (HV)
-    e_cycle_ke0   <- -0.86;                                           label("Fractional linear decrease in ke0 from cycle 0 to cycle 1 in cancer patients (fraction)") # De Carlo 2026 PAGE 34 Abstr 12042 Results: linear decrease of 86% in ke0 between cycle 0 and cycle 1
+    cov_cancer_imax <- log(0.92 / (1 - 0.92)) - log(0.83 / (1 - 0.83)); label("Logit-shift in Imax for pancreatic cancer patients vs healthy volunteers (unitless)") # De Carlo 2026 PAGE 34 Abstr 12042 Results: Imax 0.92 (cancer) vs 0.83 (HV)
+    cov_cancer_ic50 <- log(16.76 / 7.4);                                label("Log-shift in IC50 for pancreatic cancer patients vs healthy volunteers (unitless)")   # De Carlo 2026 PAGE 34 Abstr 12042 Results: IC50 16.76 ng/mL (cancer) vs 7.4 ng/mL (HV)
+    cov_cycle_ke0   <- -0.86;                                           label("Fractional linear decrease in ke0 from cycle 0 to cycle 1 in cancer patients (fraction)") # De Carlo 2026 PAGE 34 Abstr 12042 Results: linear decrease of 86% in ke0 between cycle 0 and cycle 1
 
     # ---- Inter-individual and inter-occasion variability (unreported in abstract; fixed at 0) ----
     etalkel      ~ fixed(0) # De Carlo 2026 PAGE 34 Abstr 12042 Results: moderate IIV on k in cancer patients only; value not reported
@@ -137,16 +137,16 @@ DeCarlo_2026_cambritaxestat <- function() {
 
     # 2. Individual PK parameters
     kel <- exp(lkel + etalkel * DIS_CANCER)
-    vc  <- exp(lvc + e_cancer_vc * DIS_CANCER) * (1 + e_cycle_vc * oc1)
-    d1  <- exp(ld1 + e_cancer_d1 * DIS_CANCER + iov_d1)
-    k12 <- exp(lk12 + e_cancer_k12 * DIS_CANCER + iov_k12)
-    k21 <- exp(lk21 + e_cancer_k21 * DIS_CANCER)
+    vc  <- exp(lvc + cov_cancer_vc * DIS_CANCER) * (1 + cov_cycle_vc * oc1)
+    d1  <- exp(ld1 + cov_cancer_d1 * DIS_CANCER + iov_d1)
+    k12 <- exp(lk12 + cov_cancer_k12 * DIS_CANCER + iov_k12)
+    k21 <- exp(lk21 + cov_cancer_k21 * DIS_CANCER)
 
     # 3. Individual PD parameters
     rbase <- exp(lrbase)
-    ke0   <- exp(lke0) * (1 + e_cycle_ke0 * oc1)
-    imax  <- expit(logitimax + e_cancer_imax * DIS_CANCER)
-    ic50  <- exp(lic50 + e_cancer_ic50 * DIS_CANCER)
+    ke0   <- exp(lke0) * (1 + cov_cycle_ke0 * oc1)
+    imax  <- expit(logitimax + cov_cancer_imax * DIS_CANCER)
+    ic50  <- exp(lic50 + cov_cancer_ic50 * DIS_CANCER)
 
     # 4. Two-compartment PK ODEs with zero-order absorption into central
     # Oral dose records must carry rate = -2 so rxode2 applies dur(central) = d1.

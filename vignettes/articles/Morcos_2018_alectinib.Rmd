@@ -72,8 +72,8 @@ covariate range and against the Figure 2 Schoenfeld residual plots.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `e_tumsz_haz` | `0.5354` (per log unit) | Back-solved from Figure 4: P95 (4.98 vs 3.78) HR 1.90 (95% CI 1.38-2.61) gives `0.5349`; P05 (2.56 vs 3.78) HR 0.520 (0.376-0.719) gives `0.5360`; span `log(1.90 / 0.520) / (4.98 - 2.56) = 0.5354` |
-| `e_t_prior_crizotinib_haz` | `-0.001209` (1/day) | Back-solved from Figure 4: P95 (999 vs 366 days) HR 0.465 (95% CI 0.293-0.740) gives `-0.001210`; P05 (63.8 vs 366 days) HR 1.44 (1.15-1.80) gives `-0.001207`; span `log(0.465 / 1.44) / (999 - 63.8) = -0.001209` |
+| `cov_tumsz_haz` | `0.5354` (per log unit) | Back-solved from Figure 4: P95 (4.98 vs 3.78) HR 1.90 (95% CI 1.38-2.61) gives `0.5349`; P05 (2.56 vs 3.78) HR 0.520 (0.376-0.719) gives `0.5360`; span `log(1.90 / 0.520) / (4.98 - 2.56) = 0.5354` |
+| `cov_t_prior_crizotinib_haz` | `-0.001209` (1/day) | Back-solved from Figure 4: P95 (999 vs 366 days) HR 0.465 (95% CI 0.293-0.740) gives `-0.001210`; P05 (63.8 vs 366 days) HR 1.44 (1.15-1.80) gives `-0.001207`; span `log(0.465 / 1.44) / (999 - 63.8) = -0.001209` |
 | Reference `log(TUMSZ)` | `3.78` (`43.8 mm`) | Figure 4 (`Log(Tumor Size)`: `3.78 (2.56-4.98)`); Table 1 reports `Baseline tumor size (mm)` mean 56.2 (SD 45.0) |
 | Reference `T_PRIOR_CRIZOTINIB` | `366` days | Figure 4 (`Prior Crizotinib (Days)`: `366 (63.8-999)`) |
 | `lhr`, `hr` | `hr = exp(lhr)` | Methods, Exposure-efficacy analysis (`h_i(t) = h0(t) * exp(beta_1 * x_i1 + ... + beta_k * x_ik)`); no baseline hazard `h0(t)` is encoded |
@@ -487,7 +487,7 @@ ggplot(cohort_er, aes(x = CTROUGH_nM, y = hr, colour = tumor_band)) +
 * **Coefficients back-solved from Figure 4.** Morcos 2018 did not publish a
   parameter table for the final Cox model; both coefficients were back-solved
   by the maintainers from the P05 and P95 hazard ratios printed on Figure 4
-  (`e_tumsz_haz = 0.5354`, `e_t_prior_crizotinib_haz = -0.001209`). The P05
+  (`cov_tumsz_haz = 0.5354`, `cov_t_prior_crizotinib_haz = -0.001209`). The P05
   and P95 estimates agree within 0.25% (`0.5360` vs `0.5349` for log tumor
   size; `-0.001207` vs `-0.001210` for prior crizotinib duration), are
   consistent with the smoothed `Beta(t)` trajectories in Figure 2's Schoenfeld

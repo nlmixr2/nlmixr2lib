@@ -70,10 +70,10 @@ Li_2023_toripalimab_pfs <- function() {
   ini({
     # Li 2023 Figure 4C: Cox proportional hazards forest plot for PFS with
     # Cave quartiles vs Placebo + Chemotherapy (N = 142) as reference.
-    e_cav_q1_haz <- log(0.23); label("Log hazard ratio for PFS in CAV quartile 1 (25.2-40.5 ug/mL) vs placebo + chemotherapy (unitless)") # Figure 4C 'Q1 (25.2;40.5) (N=23)': HR = 0.23 (95% CI 0.072-0.72), p = 0.012
-    e_cav_q2_haz <- log(0.31); label("Log hazard ratio for PFS in CAV quartile 2 (40.5-49.9 ug/mL) vs placebo + chemotherapy (unitless)") # Figure 4C 'Q2 (40.5;49.9) (N=23)': HR = 0.31 (95% CI 0.135-0.71), p = 0.006
-    e_cav_q3_haz <- log(0.20); label("Log hazard ratio for PFS in CAV quartile 3 (49.9-60.3 ug/mL) vs placebo + chemotherapy (unitless)") # Figure 4C 'Q3 (49.9;60.3) (N=23)': HR = 0.20 (95% CI 0.081-0.50), p < 0.001
-    e_cav_q4_haz <- log(0.24); label("Log hazard ratio for PFS in CAV quartile 4 (60.3-94.9 ug/mL) vs placebo + chemotherapy (unitless)") # Figure 4C 'Q4 (60.3;94.9) (N=23)': HR = 0.24 (95% CI 0.104-0.55), p < 0.001
+    cov_cav_q1_haz <- log(0.23); label("Log hazard ratio for PFS in CAV quartile 1 (25.2-40.5 ug/mL) vs placebo + chemotherapy (unitless)") # Figure 4C 'Q1 (25.2;40.5) (N=23)': HR = 0.23 (95% CI 0.072-0.72), p = 0.012
+    cov_cav_q2_haz <- log(0.31); label("Log hazard ratio for PFS in CAV quartile 2 (40.5-49.9 ug/mL) vs placebo + chemotherapy (unitless)") # Figure 4C 'Q2 (40.5;49.9) (N=23)': HR = 0.31 (95% CI 0.135-0.71), p = 0.006
+    cov_cav_q3_haz <- log(0.20); label("Log hazard ratio for PFS in CAV quartile 3 (49.9-60.3 ug/mL) vs placebo + chemotherapy (unitless)") # Figure 4C 'Q3 (49.9;60.3) (N=23)': HR = 0.20 (95% CI 0.081-0.50), p < 0.001
+    cov_cav_q4_haz <- log(0.24); label("Log hazard ratio for PFS in CAV quartile 4 (60.3-94.9 ug/mL) vs placebo + chemotherapy (unitless)") # Figure 4C 'Q4 (60.3;94.9) (N=23)': HR = 0.24 (95% CI 0.104-0.55), p < 0.001
   })
 
   model({
@@ -84,10 +84,10 @@ Li_2023_toripalimab_pfs <- function() {
     cav_q3 <- (CAV > 49.9) * (CAV <= 60.3)
     cav_q4 <- (CAV > 60.3)
 
-    lhr <- e_cav_q1_haz * cav_q1 +
-      e_cav_q2_haz * cav_q2 +
-      e_cav_q3_haz * cav_q3 +
-      e_cav_q4_haz * cav_q4
+    lhr <- cov_cav_q1_haz * cav_q1 +
+      cov_cav_q2_haz * cav_q2 +
+      cov_cav_q3_haz * cav_q3 +
+      cov_cav_q4_haz * cav_q4
     hr <- exp(lhr)
   })
 }

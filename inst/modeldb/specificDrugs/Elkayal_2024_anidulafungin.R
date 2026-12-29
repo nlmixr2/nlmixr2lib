@@ -15,7 +15,7 @@ Elkayal_2024_anidulafungin <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline bodyweight at ICU admission (median 66 kg, range 50-134 kg; Poster Table 1). Enters CL via power model (WT / 66)^e_wt_cl; typical 66 kg patient stated in Abstract Results and verified against Poster Figure 2.",
+      notes = "Baseline bodyweight at ICU admission (median 66 kg, range 50-134 kg; Poster Table 1). Enters CL via power model (WT / 66)^cov_wt_cl; typical 66 kg patient stated in Abstract Results and verified against Poster Figure 2.",
       source_name = "Bodyweight"
     ),
     ALB = list(
@@ -23,7 +23,7 @@ Elkayal_2024_anidulafungin <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Evaluated as a time-varying covariate in stepwise covariate modelling (Abstract Methods); baseline cohort median 29.3 g/L (range 20.2-39.1 g/L; Poster Table 1). Enters Vc via power model (ALB / 29.3)^e_alb_vc; reference centering at 29.3 g/L is not printed explicitly in Poster Table 3 but equals the cohort median and reproduces Poster Figure 2 PTA contours.",
+      notes = "Evaluated as a time-varying covariate in stepwise covariate modelling (Abstract Methods); baseline cohort median 29.3 g/L (range 20.2-39.1 g/L; Poster Table 1). Enters Vc via power model (ALB / 29.3)^cov_alb_vc; reference centering at 29.3 g/L is not printed explicitly in Poster Table 3 but equals the cohort median and reproduces Poster Figure 2 PTA contours.",
       source_name = "Serum albumin"
     )
   )
@@ -64,8 +64,8 @@ Elkayal_2024_anidulafungin <- function() {
     lvp <- log(27.60); label("Peripheral volume of distribution (L)")                                      # Poster Table 3 Final model: Vp = 27.60 L (12.5% RSE; bootstrap 26.67 [14.93-34.51]; abstract: 27.9 L)
 
     # Covariate effects (Poster Table 3, Final model estimates)
-    e_wt_cl  <-  1.34; label("Power exponent of baseline bodyweight on CL (unitless)")                     # Poster Table 3 Final model: Bodyweight on CL = 1.34 (26.6% RSE; bootstrap 1.33 [0.06-1.95])
-    e_alb_vc <- -5.32; label("Power exponent of serum albumin on Vc (unitless)")                           # Poster Table 3 Final model: Serum albumin on Vc = -5.32 (21.8% RSE; bootstrap -5.09 [-7.78 to -1.50])
+    cov_wt_cl  <-  1.34; label("Power exponent of baseline bodyweight on CL (unitless)")                     # Poster Table 3 Final model: Bodyweight on CL = 1.34 (26.6% RSE; bootstrap 1.33 [0.06-1.95])
+    cov_alb_vc <- -5.32; label("Power exponent of serum albumin on Vc (unitless)")                           # Poster Table 3 Final model: Serum albumin on Vc = -5.32 (21.8% RSE; bootstrap -5.09 [-7.78 to -1.50])
 
     # Inter-individual variability (Poster Table 3, Final model estimates; omega^2 = log(1 + CV^2))
     # IIV on Q was not included in Table 3; IOV is not reported in Abstract Results or Poster Table 3.
@@ -79,8 +79,8 @@ Elkayal_2024_anidulafungin <- function() {
 
   model({
     # Individual PK parameters
-    cl <- exp(lcl + etalcl) * (WT / 66)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (ALB / 29.3)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (WT / 66)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (ALB / 29.3)^cov_alb_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 

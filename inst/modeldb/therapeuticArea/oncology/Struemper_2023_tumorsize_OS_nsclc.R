@@ -65,7 +65,7 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
       type = "continuous",
       reference_category = NULL,
       source_name = "number of target lesions",
-      notes = "Time-fixed per subject. Linear fractional effect on TSb: TSb multiplied by (1 + e_ntarget_rbase * (NTARGET - 2)). The poster reports the linear slope 0.195 /lesion (Table 2) without printing the centering value; NTARGET = 2 is used as a typical adult NSCLC population median (consistent with exp(4.30) = 73.7 mm baseline TS). Valid for RECIST 1.1 counts >= 1 (factor is 0.805 at NTARGET = 1). See vignette Assumptions and deviations."
+      notes = "Time-fixed per subject. Linear fractional effect on TSb: TSb multiplied by (1 + cov_ntarget_rbase * (NTARGET - 2)). The poster reports the linear slope 0.195 /lesion (Table 2) without printing the centering value; NTARGET = 2 is used as a typical adult NSCLC population median (consistent with exp(4.30) = 73.7 mm baseline TS). Valid for RECIST 1.1 counts >= 1 (factor is 0.805 at NTARGET = 1). See vignette Assumptions and deviations."
     ),
     HGB = list(
       description = "Baseline blood hemoglobin concentration.",
@@ -73,7 +73,7 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
       type = "continuous",
       reference_category = NULL,
       source_name = "hemoglobin",
-      notes = "Time-fixed per subject. Power scaling on TSb: (HGB / 120)^e_hgb_rbase. The poster reports the power exponent -0.645 (Table 2) without printing the reference value or unit; 120 g/L (12.0 g/dL, SI units matching ALB in g/L) is used as a typical >=2L NSCLC median. Because the term is a dimensionless ratio, any consistent hemoglobin unit yields the same multiplier if the reference is scaled correspondingly. See vignette Assumptions and deviations."
+      notes = "Time-fixed per subject. Power scaling on TSb: (HGB / 120)^cov_hgb_rbase. The poster reports the power exponent -0.645 (Table 2) without printing the reference value or unit; 120 g/L (12.0 g/dL, SI units matching ALB in g/L) is used as a typical >=2L NSCLC median. Because the term is a dimensionless ratio, any consistent hemoglobin unit yields the same multiplier if the reference is scaled correspondingly. See vignette Assumptions and deviations."
     ),
     ALP = list(
       description = "Baseline serum alkaline phosphatase activity.",
@@ -81,7 +81,7 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
       type = "continuous",
       reference_category = NULL,
       source_name = "alkaline phosphatase",
-      notes = "Time-fixed per subject. Power scaling on kge: (ALP / 100)^e_alp_kge. The poster reports the power exponent 0.576 (Table 2) without printing the reference value or unit; 100 U/L is used as a typical >=2L NSCLC median. Because the term is a dimensionless ratio, IU/L and U/L are interchangeable. See vignette Assumptions and deviations."
+      notes = "Time-fixed per subject. Power scaling on kge: (ALP / 100)^cov_alp_kge. The poster reports the power exponent 0.576 (Table 2) without printing the reference value or unit; 100 U/L is used as a typical >=2L NSCLC median. Because the term is a dimensionless ratio, IU/L and U/L are interchangeable. See vignette Assumptions and deviations."
     ),
     ALB = list(
       description = "Baseline serum albumin concentration.",
@@ -105,7 +105,7 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
       type = "binary",
       reference_category = "0 (2L+, second-line or higher)",
       source_name = "second or higher line of therapy",
-      notes = "Time-fixed per subject. Enters OS as e_line_1l_mu_os * (1 - LINE_1L) so the poster's fixed coefficient -0.109 (Table 2, no RSE/CI reported) reduces log(OS) for >=2L patients (LINE_1L = 0) relative to 1L patients (LINE_1L = 1), preserving the sign and magnitude reported in Table 2. All 254 patients in the PAGE 2023 training dataset were >=2L (LINE_1L = 0); set LINE_1L = 1 when extrapolating to first-line NSCLC (e.g., PERLA)."
+      notes = "Time-fixed per subject. Enters OS as cov_line_1l_mu_os * (1 - LINE_1L) so the poster's fixed coefficient -0.109 (Table 2, no RSE/CI reported) reduces log(OS) for >=2L patients (LINE_1L = 0) relative to 1L patients (LINE_1L = 1), preserving the sign and magnitude reported in Table 2. All 254 patients in the PAGE 2023 training dataset were >=2L (LINE_1L = 0); set LINE_1L = 1 when extrapolating to first-line NSCLC (e.g., PERLA)."
     ),
     AGE = list(
       description = "Baseline subject age.",
@@ -156,20 +156,20 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
     lkse_iocombo    <- -5.21 ; label("Log typical tumor shrinkage rate kse for IO-COMBO; TRT = 5 (1/week)")    # Poster Table 2: Log(ks) IO-COMBO = -5.21 (RSE 12.3%, 95% CI -6.48 - -3.95)
 
     # ----- TS covariate effects (poster Table 2) -----
-    e_ntarget_rbase <-  0.195 ; label("Linear fractional slope of NTARGET on TSb; centred at NTARGET = 2 (unitless)") # Poster Table 2: Effect number of target lesions on TSb [/lesion]* = 0.195 (RSE 12.7%, 95% CI 0.147 - 0.243); centering at 2 not printed
-    e_hgb_rbase     <- -0.645 ; label("Power exponent of (HGB / 120 g/L) on TSb (unitless)")                          # Poster Table 2: Effect hemoglobin on TSb = -0.645 (RSE 41.3%, 95% CI -1.17 - -0.123); reference 120 g/L not printed
-    e_alp_kge       <-  0.576 ; label("Power exponent of (ALP / 100 U/L) on kge (unitless)")                          # Poster Table 2: Effect alkaline phosphatase on kg = 0.576 (RSE 30.2%, 95% CI 0.235 - 0.917); reference 100 U/L not printed
+    cov_ntarget_rbase <-  0.195 ; label("Linear fractional slope of NTARGET on TSb; centred at NTARGET = 2 (unitless)") # Poster Table 2: Effect number of target lesions on TSb [/lesion]* = 0.195 (RSE 12.7%, 95% CI 0.147 - 0.243); centering at 2 not printed
+    cov_hgb_rbase     <- -0.645 ; label("Power exponent of (HGB / 120 g/L) on TSb (unitless)")                          # Poster Table 2: Effect hemoglobin on TSb = -0.645 (RSE 41.3%, 95% CI -1.17 - -0.123); reference 120 g/L not printed
+    cov_alp_kge       <-  0.576 ; label("Power exponent of (ALP / 100 U/L) on kge (unitless)")                          # Poster Table 2: Effect alkaline phosphatase on kg = 0.576 (RSE 30.2%, 95% CI 0.235 - 0.917); reference 100 U/L not printed
 
     # ----- OS AFT log-normal sub-model parameters (poster Table 2; log-day scale) -----
     mu_os_int_logdays <-  5.65     ; label("Scale (intercept) parameter of log-normal survival distribution; log scale (day)")      # Poster Table 2: Scale parameter of log-normal survival distribution = 5.65 (RSE 25.3%, 95% CI 2.85 - 8.46)
     sigma_os_log      <- -0.479    ; label("Log shape (SD) parameter of log-normal survival distribution (unitless)")               # Poster Table 2: Shape parameter of log-normal survival distribution = -0.479 (RSE 20.6%, 95% CI -0.672 - -0.286)
-    e_kge_mu_os       <- -0.800    ; label("Linear slope of log(kge) on mu_OS (unitless)")                                          # Poster Table 2: Effect log(kg) on log(OS)* = -0.800 (RSE 7.84%, 95% CI -0.923 - -0.677)
-    e_tsb_mu_os       <- -0.00303  ; label("Linear slope of TSb on mu_OS (1/mm)")                                                   # Poster Table 2: Effect TSb on log(OS) [/mm]* = -0.00303 (RSE 43.8%, 95% CI -0.00563 - -0.000430)
-    e_kse_mu_os       <-  0.0858   ; label("Linear slope of log(kse) on mu_OS (unitless)")                                          # Poster Table 2: Effect log(ks) on log(OS)* = 0.0858 (RSE 43.5%, 95% CI 0.0126 - 0.159)
-    e_alb_mu_os       <-  0.0315   ; label("Linear slope of ALB on mu_OS (1/(g/L))")                                                # Poster Table 2: Effect Albumin on log(OS) [L/g]* = 0.0315 (RSE 28.0%, 95% CI 0.0143 - 0.0488)
-    e_nlr_mu_os       <- -0.00936  ; label("Linear slope of NLR on mu_OS (unitless)")                                               # Poster Table 2: Effect Neutrophil-to-Lymphocyte ratio on log(OS)* = -0.00936 (RSE 44.3%, 95% CI -0.0175 - -0.00124)
-    e_line_1l_mu_os   <- fixed(-0.109) ; label("Shift on mu_OS for >=2L therapy (1 - LINE_1L); no RSE/CI in Table 2 (unitless)")    # Poster Table 2: Effect second or higher line of therapy on log(OS)* = -0.109 (RSE '-', 95% CI '-'; held constant because all 254 patients were >=2L)
-    e_age_mu_os       <- -0.942    ; label("Linear slope of log(AGE) on mu_OS (unitless)")                                          # Poster Table 2: Effect log(age) on log(OS)* = -0.942 (RSE 35.4%, 95% CI -1.60 - -0.289)
+    cov_kge_mu_os       <- -0.800    ; label("Linear slope of log(kge) on mu_OS (unitless)")                                          # Poster Table 2: Effect log(kg) on log(OS)* = -0.800 (RSE 7.84%, 95% CI -0.923 - -0.677)
+    cov_tsb_mu_os       <- -0.00303  ; label("Linear slope of TSb on mu_OS (1/mm)")                                                   # Poster Table 2: Effect TSb on log(OS) [/mm]* = -0.00303 (RSE 43.8%, 95% CI -0.00563 - -0.000430)
+    cov_kse_mu_os       <-  0.0858   ; label("Linear slope of log(kse) on mu_OS (unitless)")                                          # Poster Table 2: Effect log(ks) on log(OS)* = 0.0858 (RSE 43.5%, 95% CI 0.0126 - 0.159)
+    cov_alb_mu_os       <-  0.0315   ; label("Linear slope of ALB on mu_OS (1/(g/L))")                                                # Poster Table 2: Effect Albumin on log(OS) [L/g]* = 0.0315 (RSE 28.0%, 95% CI 0.0143 - 0.0488)
+    cov_nlr_mu_os       <- -0.00936  ; label("Linear slope of NLR on mu_OS (unitless)")                                               # Poster Table 2: Effect Neutrophil-to-Lymphocyte ratio on log(OS)* = -0.00936 (RSE 44.3%, 95% CI -0.0175 - -0.00124)
+    cov_line_1l_mu_os   <- fixed(-0.109) ; label("Shift on mu_OS for >=2L therapy (1 - LINE_1L); no RSE/CI in Table 2 (unitless)")    # Poster Table 2: Effect second or higher line of therapy on log(OS)* = -0.109 (RSE '-', 95% CI '-'; held constant because all 254 patients were >=2L)
+    cov_age_mu_os       <- -0.942    ; label("Linear slope of log(AGE) on mu_OS (unitless)")                                          # Poster Table 2: Effect log(age) on log(OS)* = -0.942 (RSE 35.4%, 95% CI -1.60 - -0.289)
 
     # ----- Inter-individual variability TS model (poster Table 2; correlated 3x3 omega^2 block) -----
     # Lower-triangular packing:
@@ -205,8 +205,8 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
                 (TRT == 5) * lkse_iocombo
 
     # 2. Individual TS parameters (centering medians not printed in source: NTARGET = 2, HGB = 120 g/L, ALP = 100 U/L)
-    TSb <- exp(lrbase + etalrbase) * (1 + e_ntarget_rbase * (NTARGET - 2)) * (HGB / 120)^e_hgb_rbase
-    kge <- exp(lkge_arm + etalkge) * (ALP / 100)^e_alp_kge
+    TSb <- exp(lrbase + etalrbase) * (1 + cov_ntarget_rbase * (NTARGET - 2)) * (HGB / 120)^cov_hgb_rbase
+    kge <- exp(lkge_arm + etalkge) * (ALP / 100)^cov_alp_kge
     kse <- exp(lkse_arm + etalkse)
 
     # 3. TS sub-model: Stein bi-exponential, TS(t) = TSb * (exp(kge*t) + exp(-kse*t) - 1)
@@ -220,13 +220,13 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
     # 4. OS sub-model: AFT log-normal on log-day scale (uncentered covariates verified vs poster Figure 2)
     is_2l_plus    <- 1 - LINE_1L
     mu_os_logdays <- mu_os_int_logdays +
-                     e_kge_mu_os     * log(kge) +
-                     e_tsb_mu_os     * TSb +
-                     e_kse_mu_os     * log(kse) +
-                     e_alb_mu_os     * ALB +
-                     e_nlr_mu_os     * NLR +
-                     e_line_1l_mu_os * is_2l_plus +
-                     e_age_mu_os     * log(AGE)
+                     cov_kge_mu_os     * log(kge) +
+                     cov_tsb_mu_os     * TSb +
+                     cov_kse_mu_os     * log(kse) +
+                     cov_alb_mu_os     * ALB +
+                     cov_nlr_mu_os     * NLR +
+                     cov_line_1l_mu_os * is_2l_plus +
+                     cov_age_mu_os     * log(AGE)
 
     # Convert log-days to log-weeks so both sub-models share the week time axis.
     mu_os_logwks <- mu_os_logdays - log(7)

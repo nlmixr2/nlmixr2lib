@@ -44,10 +44,10 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lq` (`Q/F`) | `log(0.00232)` (0.00232 L/h/kg, RSE 18.9%) | Online Resource Supplementary Table S3 |
 | `lvp` (`Vp/F`) | `log(0.077)` (0.077 L/kg, RSE 4%) | Online Resource Supplementary Table S3 |
 | `lfdepot` (`F`, thigh reference) | `fixed(log(1))` (1, fixed) | Methods ("Pharmacokinetic Modelling"); Supplementary Table S3 (footnote c) |
-| `e_injsite_abdomen_fdepot` | `1.02` (95% CI 0.952-1.09, RSE 3.4%) | Online Resource Supplementary Table S3 ("Relative F, abdomen vs. thigh") |
-| `e_injsite_arm_fdepot` | `1.04` (95% CI 0.986-1.1, RSE 2.84%) | Online Resource Supplementary Table S3 ("Relative F, upper arm vs. thigh") |
-| `e_injsite_abdomen_ka` | `1.33` (95% CI 1.17-1.5, RSE 6.29%) | Online Resource Supplementary Table S3 ("Relative kA, abdomen vs. thigh") |
-| `e_injsite_arm_ka` | `1.53` (95% CI 1.37-1.69, RSE 5.27%) | Online Resource Supplementary Table S3 ("Relative kA, upper arm vs. thigh") |
+| `cov_injsite_abdomen_fdepot` | `1.02` (95% CI 0.952-1.09, RSE 3.4%) | Online Resource Supplementary Table S3 ("Relative F, abdomen vs. thigh") |
+| `cov_injsite_arm_fdepot` | `1.04` (95% CI 0.986-1.1, RSE 2.84%) | Online Resource Supplementary Table S3 ("Relative F, upper arm vs. thigh") |
+| `cov_injsite_abdomen_ka` | `1.33` (95% CI 1.17-1.5, RSE 6.29%) | Online Resource Supplementary Table S3 ("Relative kA, abdomen vs. thigh") |
+| `cov_injsite_arm_ka` | `1.53` (95% CI 1.37-1.69, RSE 5.27%) | Online Resource Supplementary Table S3 ("Relative kA, upper arm vs. thigh") |
 | `etalcl` (IIV on `CL/F`) | `0.027833` (16.8% CV, shrinkage 3.45%) | Supplementary Table S3 (`log(1 + 0.168^2)`); Methods prose |
 | `etalvc` (IIV on `Vc/F`) | `0.022841` (15.2% CV, shrinkage 20.3%) | Supplementary Table S3 (`log(1 + 0.152^2)`); Methods prose |
 | `etalq` (IIV on `Q/F`) | `0.089510` (30.6% CV, shrinkage 4.28%) | Supplementary Table S3 (`log(1 + 0.306^2)`); Methods prose |

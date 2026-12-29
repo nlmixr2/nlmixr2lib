@@ -144,9 +144,9 @@ Khalil_2025_GRT6018 <- function() {
     lvp <- log(0.765); label("Peripheral volume of distribution at 1 kg body weight (L)")       # Poster Table 2: Vp = 0.765 L (RSE 11.3%, 95% CI 0.6-0.94)
 
     # Allometric exponents on body weight: TVPAR * WT^exponent (Poster Table 2 and footnote)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)")           # Poster Table 2 footnote and Results: exponent for CL/Q is 0.75 FIXED
-    e_wt_vc <- fixed(1);    label("Allometric exponent of WT on Vc and Vp (unitless)")          # Poster Table 2 footnote and Results: exponent for V2/V3 (Vc/Vp) is 1 FIXED
-    e_wt_ka <- -0.183;      label("Allometric exponent of WT on KA (unitless)")                 # Poster Table 2: expKA = -0.183 (RSE 53.3%, 95% CI -0.37 to 0.008)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)")           # Poster Table 2 footnote and Results: exponent for CL/Q is 0.75 FIXED
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of WT on Vc and Vp (unitless)")          # Poster Table 2 footnote and Results: exponent for V2/V3 (Vc/Vp) is 1 FIXED
+    cov_wt_ka <- -0.183;      label("Allometric exponent of WT on KA (unitless)")                 # Poster Table 2: expKA = -0.183 (RSE 53.3%, 95% CI -0.37 to 0.008)
 
     # Species-specific oral bioavailability (Poster Table 2 and Methods)
     lfdepot         <- fixed(log(0.35));  label("Oral bioavailability, human; assumed pre-trial FIH value (fraction)") # Abstract/Poster Methods: assumed human oral F = 35% (interim adjusted to 45%)
@@ -181,11 +181,11 @@ Khalil_2025_GRT6018 <- function() {
       isHuman   * exp(lfdepot)
 
     # 2. Individual PK parameters with allometric scaling: TVPAR * WT^exponent
-    cl     <- exp(lcl + etalcl) * WT^e_wt_cl
-    vc     <- exp(lvc + etalvc) * WT^e_wt_vc
-    q      <- exp(lq)           * WT^e_wt_cl
-    vp     <- exp(lvp)          * WT^e_wt_vc
-    ka     <- exp(lka + etalka) * WT^e_wt_ka
+    cl     <- exp(lcl + etalcl) * WT^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * WT^cov_wt_vc
+    q      <- exp(lq)           * WT^cov_wt_cl
+    vp     <- exp(lvp)          * WT^cov_wt_vc
+    ka     <- exp(lka + etalka) * WT^cov_wt_ka
     fdepot <- fdepot_typ * exp(etalfdepot)
 
     # 3. Micro-constants

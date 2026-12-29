@@ -44,7 +44,7 @@ Schmulenson_2023_fluorouracil_fatigue_grade2 <- function() {
   )
 
   ini({
-    # Figure 2 (left panel): logit(p) = logit_ref + e_ct_psoas_muscle_index_logit * CT_PSOAS_MUSCLE_INDEX.
+    # Figure 2 (left panel): logit(p) = logit_ref + cov_ct_psoas_muscle_index_logit * CT_PSOAS_MUSCLE_INDEX.
     # The maintainers digitised the fitted (black) curve: axis ticks
     # calibrated, the curve tracked column by column over 0.46-3.78 cm^2/m^2.
     # A free two-parameter fit of logit(p) on the index gives a slope of
@@ -52,7 +52,7 @@ Schmulenson_2023_fluorouracil_fatigue_grade2 <- function() {
     # confirms the linear-uncentred form; the intercept is the median over
     # the curve of logit(p) - log(0.155) * x.
     logit_ref <- -0.223; label("Logit of the probability of grade >= 2 fatigue at a psoas SMI of zero (unitless)") # figure-derived: Figure 2 left panel fitted curve with the slope fixed at log(0.155); not printed
-    e_ct_psoas_muscle_index_logit <- log(0.155); label("Log-odds of grade >= 2 fatigue per 1 cm^2/m^2 increase in psoas SMI (m^2/cm^2)") # Supplement S4 Table S4-2 'Psoas major / Fatigue' OR 0.155 (95% CI 0.033-0.595); Results '85%' lower probability per 1 cm^2/m^2
+    cov_ct_psoas_muscle_index_logit <- log(0.155); label("Log-odds of grade >= 2 fatigue per 1 cm^2/m^2 increase in psoas SMI (m^2/cm^2)") # Supplement S4 Table S4-2 'Psoas major / Fatigue' OR 0.155 (95% CI 0.033-0.595); Results '85%' lower probability per 1 cm^2/m^2
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -63,7 +63,7 @@ Schmulenson_2023_fluorouracil_fatigue_grade2 <- function() {
   model({
     # Index enters linearly and uncentred (Methods, Equation 2), so logit_ref
     # is the logit at an index of zero, below the observed range.
-    logit_fatigue_grade2 <- logit_ref + e_ct_psoas_muscle_index_logit * CT_PSOAS_MUSCLE_INDEX
+    logit_fatigue_grade2 <- logit_ref + cov_ct_psoas_muscle_index_logit * CT_PSOAS_MUSCLE_INDEX
 
     prob_fatigue_grade2 <- expit(logit_fatigue_grade2)
 

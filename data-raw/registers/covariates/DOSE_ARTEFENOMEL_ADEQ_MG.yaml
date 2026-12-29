@@ -18,7 +18,7 @@ source_aliases:
     equivalent dose (mg)'', distinct from `ODOS` = actual administered dose.'
   from: bullet
 example_models: Macintyre_2017_artefenomel.R
-notes: 'Reference: enters as `(DOSE_ARTEFENOMEL_ADEQ_MG / 800)^e_doseadeq_cl` with
+notes: 'Reference: enters as `(DOSE_ARTEFENOMEL_ADEQ_MG / 800)^cov_doseadeq_cl` with
   reference 800 mg. In the founding pooled analysis it equals the administered dose
   in the adult monotherapy studies (100-1200 mg) and is 800 mg for every patient of
   the weight-banded combination study, where children under 35 kg received 200-600

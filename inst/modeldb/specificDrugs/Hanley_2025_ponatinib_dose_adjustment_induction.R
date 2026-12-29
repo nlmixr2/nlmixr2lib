@@ -101,7 +101,7 @@ Hanley_2025_ponatinib_dose_adjustment_induction <- function() {
     # h0(t) unspecified and the paper prints none. No between-subject
     # variability, no residual error, and no observation endpoint.
     # ==================================================================
-    e_cav_haz <- log(0.992); label("Log hazard ratio for first AE-related dose reduction or interruption during induction per 1 ng/mL increase in ponatinib NCE; log scale; HR 0.992 (1/(ng/mL))") # Table 2 induction row: HR 0.992 (95% CI 0.975-1.01), p = 0.321 per 1 ng/mL NCE
+    cov_cav_haz <- log(0.992); label("Log hazard ratio for first AE-related dose reduction or interruption during induction per 1 ng/mL increase in ponatinib NCE; log scale; HR 0.992 (1/(ng/mL))") # Table 2 induction row: HR 0.992 (95% CI 0.975-1.01), p = 0.321 per 1 ng/mL NCE
   })
 
   model({
@@ -109,7 +109,7 @@ Hanley_2025_ponatinib_dose_adjustment_induction <- function() {
     # zero-exposure patient (CAV = 0). Under proportional hazards,
     # h(t) = h0(t) * hr for any baseline hazard h0(t); only ratios of hr
     # between two exposure levels are meaningful.
-    lhr <- e_cav_haz * CAV
+    lhr <- cov_cav_haz * CAV
     hr <- exp(lhr)
   })
 }

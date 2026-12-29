@@ -142,10 +142,10 @@ Algharably_2025_busulfan <- function() {
     lvp <- log(6.96); label("Peripheral volume of distribution at 17.1 kg reference weight (L)")            # Poster Table 'Pop PK Model Parameters': V2 = 6.96 L (RSE 35.3%)
 
     # Fixed theory-based allometric exponents on (WT / 17.1).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)")                             # Poster 'Pop PK Summary Results' and Abstract Results: 0.75 on CL
-    e_wt_vc <- fixed(1);    label("Allometric exponent of WT on Vc (unitless)")                             # Poster 'Pop PK Summary Results' and Abstract Results: 1 on V
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)")                              # Poster 'Pop PK Summary Results' and Abstract Results: 0.75 on CL2
-    e_wt_vp <- fixed(1);    label("Allometric exponent of WT on Vp (unitless)")                             # Poster 'Pop PK Summary Results' and Abstract Results: 1 on V2
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)")                             # Poster 'Pop PK Summary Results' and Abstract Results: 0.75 on CL
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of WT on Vc (unitless)")                             # Poster 'Pop PK Summary Results' and Abstract Results: 1 on V
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)")                              # Poster 'Pop PK Summary Results' and Abstract Results: 0.75 on CL2
+    cov_wt_vp <- fixed(1);    label("Allometric exponent of WT on Vp (unitless)")                             # Poster 'Pop PK Summary Results' and Abstract Results: 1 on V2
 
     # Sigmoidal Hill maturation of CL on postmenstrual age in years.
     ltmat50 <- log(0.93); label("Postmenstrual age at 50% of mature CL, PMA50 (year)")                      # Poster Table 'Pop PK Model Parameters': PMA50 = 0.93 (RSE 12%); years confirmed by 0.93^2.64 = 0.8256 vs 0.82 in CL equation
@@ -185,10 +185,10 @@ Algharably_2025_busulfan <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 + oc4 * etaiov_cl_4
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc)          * wt_ratio^e_wt_vc
-    q  <- exp(lq  + etalq)           * wt_ratio^e_wt_q
-    vp <- exp(lvp + etalvp)          * wt_ratio^e_wt_vp
+    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc)          * wt_ratio^cov_wt_vc
+    q  <- exp(lq  + etalq)           * wt_ratio^cov_wt_q
+    vp <- exp(lvp + etalvp)          * wt_ratio^cov_wt_vp
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -223,14 +223,14 @@ Polepally_2014_lamotrigine <- function() {
   ini({
     # Structural PK parameters -- Polepally 2014 Table 3 and Table 4
     lcl <- log(2.16); label("Baseline preconception apparent oral clearance CLBL (L/h)") # Table 4 'CLBL (L/h)' = 2.16 (6.4% RSE; bootstrap median 2.14 [1.90, 2.47])
-    e_ega_cl_mix1 <- 0.118; label("Gestational-age slope of CL/F in Population I majority subpopulation (L/h/week)") # Table 4 'Slope1 (L/h per week)' = 0.118 (11.4% RSE; bootstrap median 0.117 [0.067, 0.155])
-    e_ega_cl_mix2 <- 0.0115; label("Gestational-age slope of CL/F in Population II minority subpopulation (L/h/week)") # Table 4 'Slope2 (L/h per week)' = 0.0115 (53.0% RSE; bootstrap median 0.0115 [0.0012, 0.0872])
+    cov_ega_cl_mix1 <- 0.118; label("Gestational-age slope of CL/F in Population I majority subpopulation (L/h/week)") # Table 4 'Slope1 (L/h per week)' = 0.118 (11.4% RSE; bootstrap median 0.117 [0.067, 0.155])
+    cov_ega_cl_mix2 <- 0.0115; label("Gestational-age slope of CL/F in Population II minority subpopulation (L/h/week)") # Table 4 'Slope2 (L/h per week)' = 0.0115 (53.0% RSE; bootstrap median 0.0115 [0.0012, 0.0872])
     lcl_tpp_kdes <- log(1.27); label("First-order postpartum CL/F decay rate constant k (1/week)") # Table 4 'k (1/week)' = 1.27 (10.5% RSE; bootstrap median 1.29 [1.09, 4.54]; t1/2 = 0.55 weeks)
 
     # Inter-individual variability -- Polepally 2014 Table 4 and Supplement Eq. 1
     # Exponential IIV: theta_i = TVtheta * exp(eta_i); omega^2 = log(1 + CV^2)
     etalcl ~ log(1 + 0.406^2) # Table 4 'BSV in CLBL (% CV)' = 40.6 (bootstrap median 39.6); omega^2 = 0.1526
-    etae_ega_cl ~ log(1 + 0.430^2) # Table 4 'BSV in slope (% CV)' = 43.0 (bootstrap median 40.0); shared across subpopulations, omega^2 = 0.1697
+    etacov_ega_cl ~ log(1 + 0.430^2) # Table 4 'BSV in slope (% CV)' = 43.0 (bootstrap median 40.0); shared across subpopulations, omega^2 = 0.1697
 
     # Residual unexplained variability -- Polepally 2014 Table 4 and Supplement Eq. 2
     propSd <- 0.457; label("Proportional residual unexplained variability (fraction)") # Table 4 'RUV (% CV)' = 45.7 (bootstrap median 45.5); Supplement Eq. 2 proportional error model
@@ -243,8 +243,8 @@ Polepally_2014_lamotrigine <- function() {
     # 2. Subpopulation gestational-age CL/F slope (L/h/week) with shared exponential BSV
     #    Population I (77%, MIX_LOW_CL_SLOPE = 0): 0.118 L/h/week
     #    Population II (23%, MIX_LOW_CL_SLOPE = 1): 0.0115 L/h/week
-    slope_pop <- ifelse(MIX_LOW_CL_SLOPE == 1, e_ega_cl_mix2, e_ega_cl_mix1)
-    slope_i <- slope_pop * exp(etae_ega_cl)
+    slope_pop <- ifelse(MIX_LOW_CL_SLOPE == 1, cov_ega_cl_mix2, cov_ega_cl_mix1)
+    slope_i <- slope_pop * exp(etacov_ega_cl)
 
     # 3. Postpartum first-order CL/F decay rate constant (1/week)
     cl_tpp_kdes <- exp(lcl_tpp_kdes)

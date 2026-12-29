@@ -227,9 +227,9 @@ Wang_2025_serplulimab_os_ctrough <- function() {
     # leaves h_0(t) unspecified and Wang 2025 does not print one. No
     # between-subject random effect and no residual error are estimated.
     # ==================================================================
-    e_ctrough_haz <- -0.5384; label("Log hazard ratio for death per natural-log unit of first-dose Cmin1; HR 0.5837, not significant (unitless)") # Table S4 Run19 'log(Cmin1)': beta -0.5384 (95% CI -1.1690 to 0.0922), exp(beta) 0.5837, Wald p = 0.0943
-    e_ldh_haz <- 1.0558; label("Log hazard ratio for death per natural-log unit of baseline LDH; HR 2.8744 (unitless)") # Table S4 Run19 'log(LDH)': beta 1.0558 (95% CI 0.7296 to 1.3821), exp(beta) 2.8744, Wald p < 0.0010
-    e_tumsz_haz <- 0.4554; label("Log hazard ratio for death per natural-log unit of baseline tumour burden; HR 1.5768 (unitless)") # Table S4 Run19 'log(TUMBUR)': beta 0.4554 (95% CI 0.0888 to 0.8219), exp(beta) 1.5768, Wald p = 0.0149
+    cov_ctrough_haz <- -0.5384; label("Log hazard ratio for death per natural-log unit of first-dose Cmin1; HR 0.5837, not significant (unitless)") # Table S4 Run19 'log(Cmin1)': beta -0.5384 (95% CI -1.1690 to 0.0922), exp(beta) 0.5837, Wald p = 0.0943
+    cov_ldh_haz <- 1.0558; label("Log hazard ratio for death per natural-log unit of baseline LDH; HR 2.8744 (unitless)") # Table S4 Run19 'log(LDH)': beta 1.0558 (95% CI 0.7296 to 1.3821), exp(beta) 2.8744, Wald p < 0.0010
+    cov_tumsz_haz <- 0.4554; label("Log hazard ratio for death per natural-log unit of baseline tumour burden; HR 1.5768 (unitless)") # Table S4 Run19 'log(TUMBUR)': beta 0.4554 (95% CI 0.0888 to 0.8219), exp(beta) 1.5768, Wald p = 0.0149
   })
 
   model({
@@ -237,9 +237,9 @@ Wang_2025_serplulimab_os_ctrough <- function() {
     # patient: Cmin1 = 21.3 ug/mL, LDH = 248.4 U/L, TUMBUR = 117.7 mm.
     # Under proportional hazards hr is constant in time: h(t) = h0(t) * hr
     # for the unspecified baseline hazard h0(t) of the reference patient.
-    lhr <- e_ctrough_haz * log(CTROUGH / 21.3) +
-      e_ldh_haz * log(LDH / 248.4) +
-      e_tumsz_haz * log(TUMSZ / 117.7)
+    lhr <- cov_ctrough_haz * log(CTROUGH / 21.3) +
+      cov_ldh_haz * log(LDH / 248.4) +
+      cov_tumsz_haz * log(TUMSZ / 117.7)
     hr <- exp(lhr)
   })
 }

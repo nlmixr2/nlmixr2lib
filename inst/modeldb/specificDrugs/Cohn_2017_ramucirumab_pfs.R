@@ -142,7 +142,7 @@ Cohn_2017_ramucirumab_pfs <- function() {
     # NO BASELINE HAZARD IS ENCODED (semiparametric Cox regression).
     # No IIV and no residual error.
     # ==================================================================
-    e_ctrough_haz <- log(0.681); label("Log hazard ratio for progression or death per doubling of steady-state ramucirumab Cmin,ss; multivariate-adjusted HR 0.681 (unitless)") # Supplemental Table 3 PFS multivariate HR 0.681 (95% CI 0.569, 0.814), p < 0.0001
+    cov_ctrough_haz <- log(0.681); label("Log hazard ratio for progression or death per doubling of steady-state ramucirumab Cmin,ss; multivariate-adjusted HR 0.681 (unitless)") # Supplemental Table 3 PFS multivariate HR 0.681 (95% CI 0.569, 0.814), p < 0.0001
   })
 
   model({
@@ -150,7 +150,7 @@ Cohn_2017_ramucirumab_pfs <- function() {
     # Cmin,ss of 62.6 ug/mL (Figure 2b 50th percentile). Under
     # proportional hazards hr = 1 at 62.6 ug/mL and scales by 0.681 for
     # every doubling of CTROUGH.
-    lhr <- e_ctrough_haz * log2(CTROUGH / 62.6)
+    lhr <- cov_ctrough_haz * log2(CTROUGH / 62.6)
     hr <- exp(lhr)
   })
 }

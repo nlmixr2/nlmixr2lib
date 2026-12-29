@@ -184,11 +184,11 @@ Tahtsidou_2025_letermovir <- function() {
     #   beta_F,CsA  = 0.849/0.346 - 1 = +1.45
     # The acute GI GvHD fractional shift on F_rel was estimated.
     # ------------------------------------------------------------------
-    e_csa_cl <- fixed(-0.302)
+    cov_csa_cl <- fixed(-0.302)
     label("Fractional shift in CL with concomitant CsA, from Prohn 2021 (unitless)")  # Poster Table 1 'beta_CL CsA' -0.302* and Eq. 1
-    e_csa_fdepot <- fixed(1.45)
+    cov_csa_fdepot <- fixed(1.45)
     label("Fractional shift in Frel with concomitant CsA, from Prohn 2021 (unitless)")  # Poster Table 1 'beta_F CsA' 1.45* and Eq. 2
-    e_agvhd_intestine_fdepot <- -0.765
+    cov_agvhd_intestine_fdepot <- -0.765
     label("Fractional shift in Frel with acute GI GvHD (unitless)")  # Poster Table 1 'beta_F GI GvHD' -0.765 (7.18% RSE) and Eq. 2
 
     # ------------------------------------------------------------------
@@ -242,13 +242,13 @@ Tahtsidou_2025_letermovir <- function() {
     # 2. Individual PK parameters (Poster Table 1, Equations 1 and 2)
     tlag <- exp(ltlag)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (1 + e_csa_cl * CONMED_CSA)
+    cl <- exp(lcl + etalcl) * (1 + cov_csa_cl * CONMED_CSA)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) *
-      (1 + e_csa_fdepot * CONMED_CSA) *
-      (1 + e_agvhd_intestine_fdepot * AGVHD_INTESTINE)
+      (1 + cov_csa_fdepot * CONMED_CSA) *
+      (1 + cov_agvhd_intestine_fdepot * AGVHD_INTESTINE)
 
     # 3. Micro-constants
     kel <- cl / vc

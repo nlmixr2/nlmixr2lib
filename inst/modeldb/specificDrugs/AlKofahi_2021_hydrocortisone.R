@@ -89,9 +89,9 @@ AlKofahi_2021_hydrocortisone <- function() {
     lcl <- log(22.9); label("Apparent clearance of cortisol at 70 kg (L/h)") # Table 2 'CL/F (L h-1)' = 22.9 (WT/70)^0.75
     lvc <- log(41.1); label("Apparent volume of distribution at 70 kg (L)") # Table 2 'V/F (L)' = 41.1 (WT/70)^1.0
     lktr <- log(10.4); label("Transit (Erlang absorption) rate constant (1/h)") # Table 2 'KATR (h-1)' = 10.4
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL/F (unitless)") # Table 2 '(WT/70)0.75' on CL/F
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on V/F (unitless)") # Table 2 '(WT/70)1.0' on V/F
-    e_wt_kin <- fixed(0.75); label("Allometric exponent of weight on each zero-order production rate (unitless)") # Table 2/3/4 '(WT/70)0.75' on RINM
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL/F (unitless)") # Table 2 '(WT/70)0.75' on CL/F
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on V/F (unitless)") # Table 2 '(WT/70)1.0' on V/F
+    cov_wt_kin <- fixed(0.75); label("Allometric exponent of weight on each zero-order production rate (unitless)") # Table 2/3/4 '(WT/70)0.75' on RINM
 
     # ---- Endogenous cortisol (Table 2) ----
     lkin <- log(0.336); label("Endogenous cortisol production rate, simple-virilizing CAH, at 70 kg (mg/h)") # Table 2 RINMCORT 'Simple-virilizing group' = 0.336 (WT/70)^0.75
@@ -142,15 +142,15 @@ AlKofahi_2021_hydrocortisone <- function() {
 
   model({
     # ---- Exogenous hydrocortisone PK ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ktr <- exp(lktr + etalktr)
     kel <- cl / vc
 
     # ---- Zero-order production scales (salt-wasting vs simple-virilizing) ----
-    kin_cort <- exp(lkin * (1 - DIS_CAH_SALT_WASTING) + lkin_salt_wasting * DIS_CAH_SALT_WASTING + etalkin) * (WT / 70)^e_wt_kin
-    kin_ohp17 <- exp(lkin_ohp17 * (1 - DIS_CAH_SALT_WASTING) + lkin_ohp17_salt_wasting * DIS_CAH_SALT_WASTING + etalkin_ohp17) * (WT / 70)^e_wt_kin
-    kin_andro <- exp(lkin_androstenedione * (1 - DIS_CAH_SALT_WASTING) + lkin_androstenedione_salt_wasting * DIS_CAH_SALT_WASTING + etalkin_androstenedione) * (WT / 70)^e_wt_kin
+    kin_cort <- exp(lkin * (1 - DIS_CAH_SALT_WASTING) + lkin_salt_wasting * DIS_CAH_SALT_WASTING + etalkin) * (WT / 70)^cov_wt_kin
+    kin_ohp17 <- exp(lkin_ohp17 * (1 - DIS_CAH_SALT_WASTING) + lkin_ohp17_salt_wasting * DIS_CAH_SALT_WASTING + etalkin_ohp17) * (WT / 70)^cov_wt_kin
+    kin_andro <- exp(lkin_androstenedione * (1 - DIS_CAH_SALT_WASTING) + lkin_androstenedione_salt_wasting * DIS_CAH_SALT_WASTING + etalkin_androstenedione) * (WT / 70)^cov_wt_kin
 
     kout_ohp17 <- exp(lkout_ohp17 + etalkout_ohp17)
     kpre_ohp17 <- exp(lkpre_ohp17)

@@ -86,7 +86,7 @@ Li_2023_toripalimab_orr <- function() {
     # raster (204 paired points over Cave 0-94.2 ug/mL; shared-slope linear
     # logit regression R^2 = 0.99985, max |residual| = 0.056 logit).
     logit_ref   <- 1.182;   label("Logit of ORR probability at CAV = 0 for typical patient without liver disease and ECOG 0 (unitless)") # Figure 4A fitted curve, digitised; intercept 1.18242 (not printed)
-    e_cav_logit <- 0.02337; label("Log-odds of ORR per 1 ug/mL increase in toripalimab CAV (1/(ug/mL))") # Figure 4A fitted curve, digitised; slope 0.023370 per ug/mL (not printed)
+    cov_cav_logit <- 0.02337; label("Log-odds of ORR per 1 ug/mL increase in toripalimab CAV (1/(ug/mL))") # Figure 4A fitted curve, digitised; slope 0.023370 per ug/mL (not printed)
 
     # Bernoulli likelihood in the source; placeholder residual so rxode2 has an
     # error model attached to the probability output.
@@ -94,7 +94,7 @@ Li_2023_toripalimab_orr <- function() {
   })
 
   model({
-    logit_orr <- logit_ref + e_cav_logit * CAV
+    logit_orr <- logit_ref + cov_cav_logit * CAV
     prob_orr_central <- expit(logit_orr)
     prob_orr_central ~ add(addSd_prob_orr_central)
   })

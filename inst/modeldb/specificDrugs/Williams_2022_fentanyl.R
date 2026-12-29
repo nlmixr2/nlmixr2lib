@@ -28,7 +28,7 @@ Williams_2022_fentanyl <- function() {
       units              = "months",
       type               = "continuous",
       reference_category = NULL,
-      notes              = "Postnatal age at enrollment in months (median 9.0 months, IQR 3.8-58.5 months, range 0.1-270.9 months; Williams 2022 Table 1). Standardized by dividing by 9 months in (PNA / 9)^e_pna_cl.",
+      notes              = "Postnatal age at enrollment in months (median 9.0 months, IQR 3.8-58.5 months, range 0.1-270.9 months; Williams 2022 Table 1). Standardized by dividing by 9 months in (PNA / 9)^cov_pna_cl.",
       source_name        = "age"
     ),
     SCORE_STAT = list(
@@ -36,7 +36,7 @@ Williams_2022_fentanyl <- function() {
       units              = "(score)",
       type               = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed integer surgical severity category (1-5; O'Brien et al. 2009) from Williams 2022 Table 1 (1: 37.8%, 2: 28.6%, 3: 12.9%, 4: 17.1%, 5: 3.7%). Entered as (SCORE_STAT)^e_score_stat_cl with category 1 as low-risk reference.",
+      notes              = "Time-fixed integer surgical severity category (1-5; O'Brien et al. 2009) from Williams 2022 Table 1 (1: 37.8%, 2: 28.6%, 3: 12.9%, 4: 17.1%, 5: 3.7%). Entered as (SCORE_STAT)^cov_score_stat_cl with category 1 as low-risk reference.",
       source_name        = "STAT"
     ),
     CYP3A5_STAR1_HET = list(
@@ -124,15 +124,15 @@ Williams_2022_fentanyl <- function() {
     lvp <- log(528.8); label("Peripheral volume of distribution at 70 kg (L)")                         # Table 2 Final Model: theta7 = 528.8 (SE 37.3, 95% CI [455.7, 601.9]) L
 
     # Allometric scaling exponents (Williams 2022 Methods & Table 2 Final Model, per Holford et al. 2013)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")               # Methods & Table 2 Final Model: (wt/70)^0.75
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")                # Methods & Table 2 Final Model: (wt/70)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc (unitless)")               # Methods & Table 2 Final Model: (wt/70)^1
-    e_wt_vp <- fixed(1);    label("Allometric exponent of body weight on Vp (unitless)")               # Methods & Table 2 Final Model: (wt/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")               # Methods & Table 2 Final Model: (wt/70)^0.75
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")                # Methods & Table 2 Final Model: (wt/70)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc (unitless)")               # Methods & Table 2 Final Model: (wt/70)^1
+    cov_wt_vp <- fixed(1);    label("Allometric exponent of body weight on Vp (unitless)")               # Methods & Table 2 Final Model: (wt/70)^1
 
     # Covariate effect exponents on CL (Williams 2022 Table 2, Final Model)
-    e_pna_cl        <-  0.04; label("Power exponent of postnatal age (months/9) on CL (unitless)")     # Table 2 Final Model: theta2 = 0.04 (SE 0.01, 95% CI [0.02, 0.06])
-    e_score_stat_cl <- -0.06; label("Power exponent of STAT surgical severity category on CL (unitless)") # Table 2 Final Model: theta3 = -0.06 (SE 0.05, 95% CI [-0.16, 0.04])
-    e_cyp3a5_cl     <- -0.25; label("Power exponent of CYP3A5 metabolizer status on CL (unitless)")    # Table 2 Final Model: theta4 = -0.25 (SE 0.12, 95% CI [-0.49, -0.01])
+    cov_pna_cl        <-  0.04; label("Power exponent of postnatal age (months/9) on CL (unitless)")     # Table 2 Final Model: theta2 = 0.04 (SE 0.01, 95% CI [0.02, 0.06])
+    cov_score_stat_cl <- -0.06; label("Power exponent of STAT surgical severity category on CL (unitless)") # Table 2 Final Model: theta3 = -0.06 (SE 0.05, 95% CI [-0.16, 0.04])
+    cov_cyp3a5_cl     <- -0.25; label("Power exponent of CYP3A5 metabolizer status on CL (unitless)")    # Table 2 Final Model: theta4 = -0.25 (SE 0.12, 95% CI [-0.49, -0.01])
 
     # Inter-individual variability (diagonal lognormal variance = log(1 + CV^2); Table 2 Final Model)
     etalcl ~ log(1 + 0.479^2)  # Table 2 Final Model: 'omega_CL (%CV)' = 47.9% (SE 2.1%, 95% CI [43.8, 52.0]); variance = 0.2066
@@ -152,13 +152,13 @@ Williams_2022_fentanyl <- function() {
 
     # 2. Individual PK parameters (Williams 2022 Results equations & Table 2 Final Model)
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (PNA / 9)^e_pna_cl *
-      (SCORE_STAT)^e_score_stat_cl *
-      (cyp3a5_status)^e_cyp3a5_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+      (WT / 70)^cov_wt_cl *
+      (PNA / 9)^cov_pna_cl *
+      (SCORE_STAT)^cov_score_stat_cl *
+      (cyp3a5_status)^cov_cyp3a5_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -113,8 +113,8 @@ Goulenok_2022_clindamycin <- function() {
     # Rifampin co-administration covariate effects (poster Table 2 & Statistical
     # Model box: log(theta_pik) = log(mu_p) + eta_pi + eta_pik + beta_p * I_RIFAM).
     # exp(2.7) = 14.88 (~factor 15 on CL); exp(1.1) = 3.00 (~factor 3 on Q).
-    e_conmed_rifampicin_q  <- 1.1; label("Rifampin co-administration log-scale effect on Q/F (unitless)")  # Poster Table 2, 'beta_Q_RIFAM' = 1.1 (RSE 36%)
-    e_conmed_rifampicin_cl <- 2.7; label("Rifampin co-administration log-scale effect on CL/F (unitless)") # Poster Table 2, 'beta_CL_RIFAM' = 2.7 (RSE 5%)
+    cov_conmed_rifampicin_q  <- 1.1; label("Rifampin co-administration log-scale effect on Q/F (unitless)")  # Poster Table 2, 'beta_Q_RIFAM' = 1.1 (RSE 36%)
+    cov_conmed_rifampicin_cl <- 2.7; label("Rifampin co-administration log-scale effect on CL/F (unitless)") # Poster Table 2, 'beta_CL_RIFAM' = 2.7 (RSE 5%)
 
     # Between-subject variability (poster Table 2; reported in % CV, converted
     # to log-scale variances via omega^2 = log(1 + CV^2)).
@@ -154,9 +154,9 @@ Goulenok_2022_clindamycin <- function() {
     # 2. Individual PK parameters (poster Statistical Model box)
     ka <- exp(lka + etalka)
     vc <- exp(lvc + iov_vc)
-    q  <- exp(lq  + iov_q  + e_conmed_rifampicin_q  * CONMED_RIFAMPICIN)
+    q  <- exp(lq  + iov_q  + cov_conmed_rifampicin_q  * CONMED_RIFAMPICIN)
     vp <- exp(lvp + etalvp)
-    cl <- exp(lcl + etalcl + iov_cl + e_conmed_rifampicin_cl * CONMED_RIFAMPICIN)
+    cl <- exp(lcl + etalcl + iov_cl + cov_conmed_rifampicin_cl * CONMED_RIFAMPICIN)
 
     # 3. Micro-constants
     kel <- cl / vc

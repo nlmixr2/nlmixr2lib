@@ -148,10 +148,10 @@ Cohn_2017_ramucirumab_os_quartile <- function() {
     # NO BASELINE HAZARD IS ENCODED (semiparametric Cox regression).
     # No IIV and no residual error.
     # ==================================================================
-    e_ctrough_q1_haz <- log(1.311); label("Log hazard ratio for death in Cmin,ss Q1 (< 49.7 ug/mL) versus placebo + FOLFIRI; HR 1.311 (unitless)") # Table 2 OS 'RAM + FOLFIRI Q1': HR 1.311 (95% CI 1.024, 1.678), p = 0.0314
-    e_ctrough_q2_haz <- log(0.954); label("Log hazard ratio for death in Cmin,ss Q2 (49.7 to < 62.6 ug/mL) versus placebo + FOLFIRI; HR 0.954 (unitless)") # Table 2 OS 'RAM + FOLFIRI Q2': HR 0.954 (95% CI 0.736, 1.238), p = 0.7249
-    e_ctrough_q3_haz <- log(0.604); label("Log hazard ratio for death in Cmin,ss Q3 (62.6 to < 81.1 ug/mL) versus placebo + FOLFIRI; HR 0.604 (unitless)") # Table 2 OS 'RAM + FOLFIRI Q3': HR 0.604 (95% CI 0.459, 0.795), p = 0.0003
-    e_ctrough_q4_haz <- log(0.657); label("Log hazard ratio for death in Cmin,ss Q4 (>= 81.1 ug/mL) versus placebo + FOLFIRI; HR 0.657 (unitless)") # Table 2 OS 'RAM + FOLFIRI Q4': HR 0.657 (95% CI 0.500, 0.865), p = 0.0027
+    cov_ctrough_q1_haz <- log(1.311); label("Log hazard ratio for death in Cmin,ss Q1 (< 49.7 ug/mL) versus placebo + FOLFIRI; HR 1.311 (unitless)") # Table 2 OS 'RAM + FOLFIRI Q1': HR 1.311 (95% CI 1.024, 1.678), p = 0.0314
+    cov_ctrough_q2_haz <- log(0.954); label("Log hazard ratio for death in Cmin,ss Q2 (49.7 to < 62.6 ug/mL) versus placebo + FOLFIRI; HR 0.954 (unitless)") # Table 2 OS 'RAM + FOLFIRI Q2': HR 0.954 (95% CI 0.736, 1.238), p = 0.7249
+    cov_ctrough_q3_haz <- log(0.604); label("Log hazard ratio for death in Cmin,ss Q3 (62.6 to < 81.1 ug/mL) versus placebo + FOLFIRI; HR 0.604 (unitless)") # Table 2 OS 'RAM + FOLFIRI Q3': HR 0.604 (95% CI 0.459, 0.795), p = 0.0003
+    cov_ctrough_q4_haz <- log(0.657); label("Log hazard ratio for death in Cmin,ss Q4 (>= 81.1 ug/mL) versus placebo + FOLFIRI; HR 0.657 (unitless)") # Table 2 OS 'RAM + FOLFIRI Q4': HR 0.657 (95% CI 0.500, 0.865), p = 0.0027
   })
 
   model({
@@ -162,10 +162,10 @@ Cohn_2017_ramucirumab_os_quartile <- function() {
     ctrough_q3 <- (CTROUGH >= ctrough_q2_cut) * (CTROUGH < ctrough_q3_cut)
     ctrough_q4 <- (CTROUGH >= ctrough_q3_cut)
 
-    lhr <- e_ctrough_q1_haz * ctrough_q1 +
-      e_ctrough_q2_haz * ctrough_q2 +
-      e_ctrough_q3_haz * ctrough_q3 +
-      e_ctrough_q4_haz * ctrough_q4
+    lhr <- cov_ctrough_q1_haz * ctrough_q1 +
+      cov_ctrough_q2_haz * ctrough_q2 +
+      cov_ctrough_q3_haz * ctrough_q3 +
+      cov_ctrough_q4_haz * ctrough_q4
     hr <- exp(lhr)
   })
 }

@@ -66,10 +66,10 @@ Hennion_2024_ircpi <- function() {
     lvp <- log(178.0); label("Peripheral volume of distribution V2 (L)")      # Poster Table 1 'V2 (L)' = 178.0 (RSE 7.19%; abstract 6.57%)
 
     # Allometric body-weight exponents (Poster Table 1; Poster Results: 'allometric scaling with fixed exponents')
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Poster Table 1 'WT ~ CL' = 0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V1 (unitless)")  # Poster Table 1 'WT ~ V1' = 1
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")   # Poster Table 1 'WT ~ Q' = 0.75
-    e_wt_vp <- fixed(1);    label("Allometric exponent of body weight on V2 (unitless)")  # Poster Table 1 'WT ~ V2' = 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Poster Table 1 'WT ~ CL' = 0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V1 (unitless)")  # Poster Table 1 'WT ~ V1' = 1
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")   # Poster Table 1 'WT ~ Q' = 0.75
+    cov_wt_vp <- fixed(1);    label("Allometric exponent of body weight on V2 (unitless)")  # Poster Table 1 'WT ~ V2' = 1
 
     # Inter-individual variability (exponential model; omega^2 = log(CV^2 + 1), Poster Table 1)
     etalcl ~ 0.022545  # Poster Table 1 'Cl (L/h)' IIV-CV 15.1%, omega^2 = log(0.151^2 + 1)
@@ -83,10 +83,10 @@ Hennion_2024_ircpi <- function() {
 
   model({
     # Individual PK parameters with body-weight allometric scaling (70 kg assumed reference)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # Micro-constants (Poster Figure 2)
     kel <- cl / vc

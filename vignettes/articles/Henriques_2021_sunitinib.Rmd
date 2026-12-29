@@ -57,10 +57,10 @@ audit.
 | `lvc` (`V/F`) | `log(1542.43)` (1542.43 L) | Abstract Results (`1542.43 L (11.6%)`) and poster Table 3 `V/F (L)` = `1542.43` (SE `98.21`, RSE `6.4%`, 90% CI `1389.06-1712.73`) |
 | `lcl` (`CL/F`) | `log(41.30)` (41.30 L/h) | Abstract Results (`41.30 L/h (14.7%)`) and poster Table 3 `Cl/F (L/h)` = `41.30` (SE `3.01`, RSE `7.3%`, 90% CI `36.63-46.57`) |
 | `lfcentral` (`F`) | `fixed(log(1))` (1.00) | Poster Table 3 `F` = `1.00` (footnote 1: parameter was fixed) |
-| `e_wt_vc` (`beta_V/F, Weight`) | `0.812` | Poster Table 3 `beta_V/F, Weight` = `0.812` (SE `0.197`, RSE `24.3%`, 90% CI `0.488-1.136`) |
-| `e_sexf_cl` (`beta_Cl/F, Female`) | `-0.223` | Poster Table 3 `beta_Cl/F, Female` = `-0.223` (SE `0.073`, RSE `32.6%`, 90% CI `-0.342` to `-0.103`) |
-| `e_sexf_fcentral` (`beta_F, Female w/o Contraceptive`) | `0.163` | Poster Table 3 `beta_F, Female w/o Contraceptive` = `0.163` (SE `0.103`, RSE `62.7%`, 90% CI `-0.005` to `0.332`) |
-| `e_conmed_birthcontrol_fcentral` (`beta_F, Female w/ Contraceptive`) | `0.341` | Poster Table 3 `beta_F, Female w/ Contraceptive` = `0.341` (SE `0.108`, RSE `31.7%`, 90% CI `0.163-0.518`) |
+| `cov_wt_vc` (`beta_V/F, Weight`) | `0.812` | Poster Table 3 `beta_V/F, Weight` = `0.812` (SE `0.197`, RSE `24.3%`, 90% CI `0.488-1.136`) |
+| `cov_sexf_cl` (`beta_Cl/F, Female`) | `-0.223` | Poster Table 3 `beta_Cl/F, Female` = `-0.223` (SE `0.073`, RSE `32.6%`, 90% CI `-0.342` to `-0.103`) |
+| `cov_sexf_fcentral` (`beta_F, Female w/o Contraceptive`) | `0.163` | Poster Table 3 `beta_F, Female w/o Contraceptive` = `0.163` (SE `0.103`, RSE `62.7%`, 90% CI `-0.005` to `0.332`) |
+| `cov_conmed_birthcontrol_fcentral` (`beta_F, Female w/ Contraceptive`) | `0.341` | Poster Table 3 `beta_F, Female w/ Contraceptive` = `0.341` (SE `0.108`, RSE `31.7%`, 90% CI `0.163-0.518`) |
 | `etald1` (IIV `Tk0`) | `0.170^2` (`0.0289`) | Poster Table 3 `Standard Deviation of the Random Effects`: `0.170` (SE `0.042`, RSE `24.9%`, 90% CI `0.113-0.257`) |
 | `etalcl` (IIV `CL/F`) | `0.109^2` (`0.011881`) | Poster Table 3 `Standard Deviation of the Random Effects`: `0.109` (SE `0.027`, RSE `25.3%`, 90% CI `0.072-0.164`) |
 | `etalfcentral` (IIV `F`) | `0.303^2` (`0.091809`) | Poster Table 3 `Standard Deviation of the Random Effects`: `0.303` (SE `0.049`, RSE `16.1%`; printed 90% CI `0.133-0.229`, see Errata) |
@@ -70,9 +70,9 @@ audit.
 | `etaiov_fcentral_1`, `etaiov_fcentral_2` (IOV `F`) | `0.038^2` (`0.001444`) | Poster Table 3 `Standard Deviation of the Random Effects`: `0.038` (SE `0.011`, RSE `29.4%`, 90% CI `0.021-0.058`) |
 | `expSd` (residual error) | `0.122` | Poster Table 3 `Error Model Parameter`: `0.122` (SE `0.004`, RSE `3.0%`, 90% CI `0.116-0.127`; log-scale additive SD, see Errata) |
 | `d/dt(central) <- -kel * central`, `dur(central) <- d1`, `alag(central) <- tlag`, `f(central) <- fcentral` | n/a | Abstract Results and poster Results bullets: one-compartment disposition with zero-order absorption (`Tk0`), lag time (`tlag`), and relative bioavailability (`F`) |
-| `vc <- exp(lvc) * (WT / 70)^e_wt_vc` | n/a | Poster Table 3 (`beta_V/F, Weight`) and Results bullets; 70 kg reference weight (see Assumptions and deviations) |
-| `cl <- exp(lcl + e_sexf_cl * SEXF + etalcl + iov_cl)` | n/a | Poster Table 3 (`beta_Cl/F, Female`) and Results bullets |
-| `fcentral <- exp(lfcentral + e_sexf_fcentral * SEXF * (1 - CONMED_BIRTHCONTROL) + e_conmed_birthcontrol_fcentral * SEXF * CONMED_BIRTHCONTROL + etalfcentral + iov_fcentral)` | n/a | Poster Table 3 (`F`, `beta_F, Female w/o Contraceptive`, `beta_F, Female w/ Contraceptive`) and Results bullets |
+| `vc <- exp(lvc) * (WT / 70)^cov_wt_vc` | n/a | Poster Table 3 (`beta_V/F, Weight`) and Results bullets; 70 kg reference weight (see Assumptions and deviations) |
+| `cl <- exp(lcl + cov_sexf_cl * SEXF + etalcl + iov_cl)` | n/a | Poster Table 3 (`beta_Cl/F, Female`) and Results bullets |
+| `fcentral <- exp(lfcentral + cov_sexf_fcentral * SEXF * (1 - CONMED_BIRTHCONTROL) + cov_conmed_birthcontrol_fcentral * SEXF * CONMED_BIRTHCONTROL + etalfcentral + iov_fcentral)` | n/a | Poster Table 3 (`F`, `beta_F, Female w/o Contraceptive`, `beta_F, Female w/ Contraceptive`) and Results bullets |
 | `Cc <- 1000 * central / vc` | n/a | Dose in mg, `V/F` in L, concentration in ug/L (1 mg/L = 1000 ug/L; abstract Results, poster Table 2, Figures 1-2 y-axis) |
 
 # Virtual cohort

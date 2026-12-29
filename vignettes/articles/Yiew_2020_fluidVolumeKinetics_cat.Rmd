@@ -81,7 +81,7 @@ str(mod_grp()$population)
 | Urine output `k10 (v - V)` | -- | Equation 5 |
 | `Cc = central / vc` (plasma dilution) | -- | Equation 1 |
 | Group `lvc`, `lkel`, `lk12`, `lk21` | log(139 mL), log(0.007), log(0.326), log(0.190) /min | Table 1, 2-VOFS rows |
-| Group `e_trt_hs_vc`, `e_trt_hes_vc` | -1.840, -1.298 | Results, 'Group fluid analysis' (`Vc individual = Vc population x e^covariance`) |
+| Group `cov_trt_hs_vc`, `cov_trt_hes_vc` | -1.840, -1.298 | Results, 'Group fluid analysis' (`Vc individual = Vc population x e^covariance`) |
 | Group `cov_mean_arterial_pressure_k12` | 0.053 | Results, 'Group fluid analysis' (`k12 individual = k12 population x (MAP / mean MAP)^covariance`) |
 | PLA `lvc`, `lk12`, `lk21` | log(74.25 mL), log(0.753), log(0.161) /min | Table 2, PLA column |
 | PLA `lkel` | log(ln 2 / 49) = log(0.01415 /min) | Results, t1/2 = 49 min; Equation 6; Table 2 prints 0.014 |

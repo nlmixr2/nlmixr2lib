@@ -62,8 +62,8 @@ Assmus_2022_dndi6148_mouse <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters as an uncentered exponential function on both apparent clearance",
-        "and relative bioavailability: exp(e_dose_cl * DOSE_DNDI6148_MGKG) and",
-        "exp(e_dose_fdepot * DOSE_DNDI6148_MGKG) (Poster Table 1 footnote d).",
+        "and relative bioavailability: exp(cov_dose_cl * DOSE_DNDI6148_MGKG) and",
+        "exp(cov_dose_fdepot * DOSE_DNDI6148_MGKG) (Poster Table 1 footnote d).",
         "Poster does not print the exact algebraic form, centering dose, or",
         "dose units; per-occasion dose in mg/kg is confirmed against Poster",
         "Figures 3 and 4. Required as a data column because rxode2 model code",
@@ -143,10 +143,10 @@ Assmus_2022_dndi6148_mouse <- function() {
     # theory-based 0.75 (clearances) and 1 (volumes) are assumed and held
     # constant here (see vignette Assumptions and deviations).
     # -----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F and Q/F; assumed theory-based (unitless)")  # Poster Table 1 footnote c; exponent not printed, 0.75 assumed
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F and Vp/F; assumed theory-based (unitless)")  # Poster Table 1 footnote c; exponent not printed, 1 assumed
 
     # -----------------------------------------------------------------------
@@ -155,10 +155,10 @@ Assmus_2022_dndi6148_mouse <- function() {
     # increases from 6.25 to 50 mg/kg. Units are kg/mg because the covariate
     # is dose per occasion in mg/kg.
     # -----------------------------------------------------------------------
-    e_dose_cl <- -0.0184
+    cov_dose_cl <- -0.0184
     label("Exponential effect of weight-normalised dose on CL/F (kg/mg)")  # Poster Table 1: 'Dose effect on CL/F' = -0.0184 (RSE 11.0%), footnote d
 
-    e_dose_fdepot <- -0.0108
+    cov_dose_fdepot <- -0.0108
     label("Exponential effect of weight-normalised dose on relative bioavailability F (kg/mg)")  # Poster Table 1: 'Dose effect on F' = -0.0108 (RSE 19.4%), footnote d
 
     # -----------------------------------------------------------------------
@@ -203,16 +203,16 @@ Assmus_2022_dndi6148_mouse <- function() {
     # 1. Derived covariate terms. Reference weight 0.020 kg (20 g) from
     #    Poster Fig 3; uncentered exponential dose terms on CL/F and F.
     wtRatio          <- WT / 0.020
-    doseEffectCl     <- exp(e_dose_cl     * DOSE_DNDI6148_MGKG)
-    doseEffectFdepot <- exp(e_dose_fdepot * DOSE_DNDI6148_MGKG)
+    doseEffectCl     <- exp(cov_dose_cl     * DOSE_DNDI6148_MGKG)
+    doseEffectFdepot <- exp(cov_dose_fdepot * DOSE_DNDI6148_MGKG)
 
     # 2. Individual PK parameters
     fdepot <- exp(lfdepot)       * doseEffectFdepot
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl)  * wtRatio^e_wt_cl * doseEffectCl
-    vc     <- exp(lvc)           * wtRatio^e_wt_vc
-    q      <- exp(lq)            * wtRatio^e_wt_cl
-    vp     <- exp(lvp)           * wtRatio^e_wt_vc
+    cl     <- exp(lcl + etalcl)  * wtRatio^cov_wt_cl * doseEffectCl
+    vc     <- exp(lvc)           * wtRatio^cov_wt_vc
+    q      <- exp(lq)            * wtRatio^cov_wt_cl
+    vp     <- exp(lvp)           * wtRatio^cov_wt_vc
 
     # 3. Micro-constants (Poster Fig 2 schematic)
     kel <- cl / vc

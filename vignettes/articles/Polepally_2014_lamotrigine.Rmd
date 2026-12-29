@@ -39,12 +39,12 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (`CLBL`) | `log(2.16)` L/h (6.4% RSE; bootstrap median 2.14 [1.90, 2.47]) | Table 4, row `CLBL (L/h)` |
-| `e_ega_cl_mix1` (`Slope1`) | `0.118` L/h/week (11.4% RSE; bootstrap median 0.117 [0.067, 0.155]) | Table 4, row `Slope1 (L/h per week)` |
-| `e_ega_cl_mix2` (`Slope2`) | `0.0115` L/h/week (53.0% RSE; bootstrap median 0.0115 [0.0012, 0.0872]) | Table 4, row `Slope2 (L/h per week)` |
+| `cov_ega_cl_mix1` (`Slope1`) | `0.118` L/h/week (11.4% RSE; bootstrap median 0.117 [0.067, 0.155]) | Table 4, row `Slope1 (L/h per week)` |
+| `cov_ega_cl_mix2` (`Slope2`) | `0.0115` L/h/week (53.0% RSE; bootstrap median 0.0115 [0.0012, 0.0872]) | Table 4, row `Slope2 (L/h per week)` |
 | `MIX_LOW_CL_SLOPE` (`Mixing fraction (population II)`) | `0.23` (34.1% RSE; bootstrap median 0.25 [0.09, 0.617]) | Table 4, row `Mixing fraction (population II)`; Figure 1 |
 | `lcl_tpp_kdes` (`k`) | `log(1.27)` 1/week (10.5% RSE; bootstrap median 1.29 [1.09, 4.54]; t1/2 = 0.55 weeks) | Table 4, row `k (1/week)`; Results p. 102 |
 | `etalcl` (`BSV in CLBL`) | `log(1 + 0.406^2) = 0.1526` (40.6% CV; bootstrap median 39.6%) | Table 4, row `BSV in CLBL (% CV)`; Supplement S1 Eq. 1 |
-| `etae_ega_cl` (`BSV in slope`) | `log(1 + 0.430^2) = 0.1697` (43.0% CV; bootstrap median 40.0%) | Table 4, row `BSV in slope (% CV)`; Supplement S1 Eq. 1 |
+| `etacov_ega_cl` (`BSV in slope`) | `log(1 + 0.430^2) = 0.1697` (43.0% CV; bootstrap median 40.0%) | Table 4, row `BSV in slope (% CV)`; Supplement S1 Eq. 1 |
 | `propSd` (`RUV`) | `0.457` (45.7% CV; bootstrap median 45.5%) | Table 4, row `RUV (% CV)`; Supplement S1 Eq. 2 |
 | Steady-state concentration `Cc` | `(DOSE_LTG_MGD / 24) / cl` | Methods, Eq. 1 (`C_obs = DoseRate / (CL/F)`) |
 | Preconception `CL/F` (`EGA <= 0`, `TPP == 0`) | `CLBL` | Table 3, row `Preconception` |

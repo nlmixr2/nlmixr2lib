@@ -123,12 +123,12 @@ printed hazard ratio being below 1.
 | Equation / parameter | PFS | OS | Source location |
 |----------------------|-----|----|-----------------|
 | Model form: `lhr` = sum of coefficient x covariate, `hr = exp(lhr)`, no baseline hazard | n/a | n/a | Methods "PK/PD Modeling"; Table 5 footnote a |
-| `e_sexf_haz` (female vs male) | 0.542 | not retained | Table 5 "Gender" |
-| `e_refractory_sorafenib_haz` (sorafenib- vs cytokine-refractory) | 0.472 | 0.751 | Table 5 "Prior therapy" |
-| `e_ecog_ge1_haz` (ECOG PS 1 vs 0) | 0.598 | 0.861 | Table 5 "ECOG PS" |
-| `e_hgb_high_haz` (haemoglobin above vs at or below the threshold) | -0.509 | -1.06 | Table 5 "Hemoglobin, g/dL" |
-| `e_auc_axitinib_haz` (per 100 h\*ng/mL of AUC) | -0.0956 | -0.145 | Table 5 "AUC, hxng/mL", footnote d |
-| `e_dbp_haz` (per 10 mmHg of maximum post-baseline dBP) | -0.416 | -0.303 | Table 5 "dBP, mm Hg", footnote f |
+| `cov_sexf_haz` (female vs male) | 0.542 | not retained | Table 5 "Gender" |
+| `cov_refractory_sorafenib_haz` (sorafenib- vs cytokine-refractory) | 0.472 | 0.751 | Table 5 "Prior therapy" |
+| `cov_ecog_ge1_haz` (ECOG PS 1 vs 0) | 0.598 | 0.861 | Table 5 "ECOG PS" |
+| `cov_hgb_high_haz` (haemoglobin above vs at or below the threshold) | -0.509 | -1.06 | Table 5 "Hemoglobin, g/dL" |
+| `cov_auc_axitinib_haz` (per 100 h\*ng/mL of AUC) | -0.0956 | -0.145 | Table 5 "AUC, hxng/mL", footnote d |
+| `cov_dbp_haz` (per 10 mmHg of maximum post-baseline dBP) | -0.416 | -0.303 | Table 5 "dBP, mm Hg", footnote f |
 | `hemoglobin_threshold_male`, `hemoglobin_threshold_female` (fixed) | 13, 11.5 g/dL | 13, 11.5 g/dL | Methods "PK/PD Modeling"; Tables 3 and 4 |
 | Centring of AUC and dBP | 375 h\*ng/mL, 90 mmHg | 375 h\*ng/mL, 90 mmHg | Table 3 medians |
 

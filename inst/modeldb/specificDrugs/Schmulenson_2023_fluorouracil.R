@@ -52,8 +52,8 @@ Schmulenson_2023_fluorouracil <- function() {
     # code of the final model), which agree.
     lcl <- log(223); label("5-FU clearance at BSA 1.97 m^2 and back-muscle SMI 3.78 cm^2/m^2 (L/h)") # Table 5 'CL5FU [L/h]' 223 (RSE 2.4%); S3 $THETA(1) 223
     lvc <- fixed(log(46.1)); label("5-FU volume of distribution (L)") # Table 5 'V5FU [L]' 46.1 (fixed estimate); S3 '46.1 FIX'
-    e_bsa_cl <- 0.794; label("Linear BSA effect on CL: fractional change per m^2 from 1.97 m^2 (1/m^2)") # Table 5 'BSA effect on CL5FU' 0.794 (RSE 14.5%); S3 $THETA(4) 0.794
-    e_ct_dorsal_muscle_index_cl <- 0.0570; label("Exponential back-muscle SMI effect on CL per cm^2/m^2 from 3.78 cm^2/m^2 (m^2/cm^2)") # Table 5 'SMIBack effect on CL5FU' 0.0570 (RSE 29.8%); S3 $THETA(5) 0.057
+    cov_bsa_cl <- 0.794; label("Linear BSA effect on CL: fractional change per m^2 from 1.97 m^2 (1/m^2)") # Table 5 'BSA effect on CL5FU' 0.794 (RSE 14.5%); S3 $THETA(4) 0.794
+    cov_ct_dorsal_muscle_index_cl <- 0.0570; label("Exponential back-muscle SMI effect on CL per cm^2/m^2 from 3.78 cm^2/m^2 (m^2/cm^2)") # Table 5 'SMIBack effect on CL5FU' 0.0570 (RSE 29.8%); S3 $THETA(5) 0.057
 
     # IIV: S3 $OMEGA variances; Table 5 %CV = sqrt(omega^2) * 100
     etalcl ~ 0.0437 # S3 $OMEGA 'IIV CL' 0.0437; Table 5 IIV 'CL5FU' 20.9 %CV
@@ -65,8 +65,8 @@ Schmulenson_2023_fluorouracil <- function() {
   model({
     # Equation 5 / Supplement S3: linear BSA and exponential SMI effects,
     # both centred on the cohort medians
-    cl <- exp(lcl + etalcl) * (1 + e_bsa_cl * (BSA - 1.97)) *
-      exp(e_ct_dorsal_muscle_index_cl * (CT_DORSAL_MUSCLE_INDEX - 3.78))
+    cl <- exp(lcl + etalcl) * (1 + cov_bsa_cl * (BSA - 1.97)) *
+      exp(cov_ct_dorsal_muscle_index_cl * (CT_DORSAL_MUSCLE_INDEX - 3.78))
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

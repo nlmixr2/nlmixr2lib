@@ -243,11 +243,11 @@ Bevers_2025_dolutegravir <- function() {
 
     # Fixed allometric exponents on total body weight referenced to 19.8 kg
     # (poster Methods).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric weight exponent on CL and Q (unitless)") # Poster Methods: exponent 0.75 for clearance, ref 19.8 kg
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric weight exponent on V1 and V2 (unitless)") # Poster Methods: exponent 1 for volume, ref 19.8 kg
-    e_wt_ktr <- fixed(-0.25)
+    cov_wt_ktr <- fixed(-0.25)
     label("Allometric weight exponent on KTR (unitless)") # Poster Methods: exponent -0.25 for absorption rate constants, ref 19.8 kg
 
     # Broken-stick postnatal-age maturation of CL (poster Table 1).
@@ -257,20 +257,20 @@ Bevers_2025_dolutegravir <- function() {
     label("Postnatal age at full clearance maturation (year)") # Poster Table 1: Age at full maturation (y) = 2.67 (2.66-2.68); abstract: 2.67 years
 
     # Covariate effects on CL, KTR and BIO (poster Table 1).
-    e_rifampicin_cl <- 1.6
+    cov_rifampicin_cl <- 1.6
     label("Multiplicative effect of rifampicin coadministration on CL (unitless)") # Poster Table 1: Rifampicin on CL = 1.6 (1.4-1.8); abstract: +61% (47% to 76%)
-    e_fed_ktr <- 0.466
+    cov_fed_ktr <- 0.466
     label("Multiplicative effect of food on KTR vs fasted (unitless)") # Poster Table 1: Food on KTR (vs. fasted) = 0.466 (0.41-0.52)
-    e_fed_fdepot <- 1.22
+    cov_fed_fdepot <- 1.22
     label("Relative bioavailability of FCT with food vs FCT fasted (unitless)") # Poster Table 1: Food on BIO (FCT with food) = 1.22 (1.05-1.37); abstract: +22% (7% to 40%)
-    e_form_dtg_dt_fdepot <- 1.47
+    cov_form_dtg_dt_fdepot <- 1.47
     label("Relative bioavailability of DT fasted vs FCT fasted (unitless)") # Poster Table 1: Form on BIO (DT fasted) = 1.47 (1.32-1.61)
-    e_fed_form_dtg_dt_fdepot <- fixed(1)
+    cov_fed_form_dtg_dt_fdepot <- fixed(1)
     label("Relative bioavailability of DT with food vs FCT fasted (unitless)") # Poster Table 1: Food and form on BIO (DT with food) = 1 FIX
 
     # Extra IIV scaling factor on BIO for unobserved pre-dose occasions
     # (poster Table 1, under IIV directly beneath BIO).
-    e_selfadmin_iiv_fdepot <- 1.57
+    cov_selfadmin_iiv_fdepot <- 1.57
     label("Fold scaling of BIO IIV SD on unobserved pre-dose occasions (unitless)") # Poster Table 1: Extra IIV on unobserved concentrations (pre-dose) = 1.57 (1.36-1.75)
 
     # Inter-individual variability (poster Table 1; log-normal variance
@@ -316,22 +316,22 @@ Bevers_2025_dolutegravir <- function() {
     # 3. Formulation-by-food bioavailability table (poster Table 1):
     #    FCT fasted = 1, FCT fed = 1.22, DT fasted = 1.47, DT fed = 1.
     f_cov <- (1 - FORM_DTG_DT) * (1 - FED) +
-      e_fed_fdepot * (1 - FORM_DTG_DT) * FED +
-      e_form_dtg_dt_fdepot * FORM_DTG_DT * (1 - FED) +
-      e_fed_form_dtg_dt_fdepot * FORM_DTG_DT * FED
+      cov_fed_fdepot * (1 - FORM_DTG_DT) * FED +
+      cov_form_dtg_dt_fdepot * FORM_DTG_DT * (1 - FED) +
+      cov_fed_form_dtg_dt_fdepot * FORM_DTG_DT * FED
 
     # Unobserved pre-dose occasions inflate the BIO IIV SD by 1.57-fold.
-    iiv_scale_f <- 1 + (e_selfadmin_iiv_fdepot - 1) * SELFADMIN
+    iiv_scale_f <- 1 + (cov_selfadmin_iiv_fdepot - 1) * SELFADMIN
 
     # 4. Individual PK parameters (allometric reference weight 19.8 kg).
     wt_ratio <- WT / 19.8
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl * fmat *
-      (1 + (e_rifampicin_cl - 1) * CONMED_RIFAMPICIN)
-    vc <- exp(lvc) * wt_ratio^e_wt_vc
-    vp <- exp(lvp) * wt_ratio^e_wt_vc
-    q <- exp(lq) * wt_ratio^e_wt_cl
-    ktr <- exp(lktr + etalktr + iov_ktr) * wt_ratio^e_wt_ktr *
-      (1 + (e_fed_ktr - 1) * FED)
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl * fmat *
+      (1 + (cov_rifampicin_cl - 1) * CONMED_RIFAMPICIN)
+    vc <- exp(lvc) * wt_ratio^cov_wt_vc
+    vp <- exp(lvp) * wt_ratio^cov_wt_vc
+    q <- exp(lq) * wt_ratio^cov_wt_cl
+    ktr <- exp(lktr + etalktr + iov_ktr) * wt_ratio^cov_wt_ktr *
+      (1 + (cov_fed_ktr - 1) * FED)
     fdepot <- exp(lfdepot + etalfdepot * iiv_scale_f + iov_fdepot) * f_cov
 
     # 5. Micro-constants.

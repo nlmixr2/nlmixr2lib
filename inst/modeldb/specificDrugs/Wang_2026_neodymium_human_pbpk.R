@@ -130,7 +130,7 @@ Wang_2026_neodymium_human_pbpk <- function() {
     lcl_renal    <- fixed(log(0.15)); label("Mouse reference renal clearance per kg body weight (L/h/kg)")   # Table 1 / Table S10 experimental mean 0.15 +/- 0.05 (Table S4 MC Uniform 0.08-0.25); scaled to human by BW^0.75
     lcl_hepatic  <- fixed(log(0.10)); label("Mouse reference hepatic clearance per kg body weight (L/h/kg)") # Table S4 midpoint of assumed MC Uniform 0.05-0.15 L/h/kg; scaled to human by BW^0.75
     bw_mouse_ref <- fixed(0.025);     label("Mouse reference body weight for allometric clearance scaling (kg)") # Table S13 mouse body weight; basis for BW^0.75 scaling
-    e_wt_cl      <- fixed(0.75);      label("Allometric exponent for clearance scaling (unitless)")          # S1.7: 'body weight^0.75 for clearances'
+    cov_wt_cl      <- fixed(0.75);      label("Allometric exponent for clearance scaling (unitless)")          # S1.7: 'body weight^0.75 for clearances'
 
     # ---- oral absorption fraction -- Table S4
     lfdepot <- fixed(log(0.8)); label("Oral absorbed fraction (fraction)") # Table S4 F_abs Triangular min 0.6 / mode 0.8 / max 1.0 (mode used)
@@ -144,8 +144,8 @@ Wang_2026_neodymium_human_pbpk <- function() {
   model({
     # ---- allometrically scaled human clearances (L/h) ------------------
     # S1.7: CL_human = (CL_mouse_per_kg * BW_mouse) * (BW_human / BW_mouse)^0.75
-    cl_renal   <- exp(lcl_renal)   * bw_mouse_ref * (bw / bw_mouse_ref)^e_wt_cl
-    cl_hepatic <- exp(lcl_hepatic) * bw_mouse_ref * (bw / bw_mouse_ref)^e_wt_cl
+    cl_renal   <- exp(lcl_renal)   * bw_mouse_ref * (bw / bw_mouse_ref)^cov_wt_cl
+    cl_hepatic <- exp(lcl_hepatic) * bw_mouse_ref * (bw / bw_mouse_ref)^cov_wt_cl
     fdepot     <- exp(lfdepot)
 
     # ---- rest-of-body volume and blood flow by mass balance (S1.7) -----

@@ -71,15 +71,15 @@ PAGE 31 (2023) abstract.
 | `lq` (`Q`) | `log(9.40)` (9.40 L/h, RSE 31.4%) | PAGE 31 Abstr 10666, Results |
 | `lvc` (`Vc`) | `log(42.5)` (42.5 L, RSE 7.5%) | PAGE 31 Abstr 10666, Results and Eq. 1 |
 | `lvp` (`Vp`) | `log(7.4)` (7.4 L, RSE 38.1%) | PAGE 31 Abstr 10666, Results |
-| `e_lbm_vc` | `1.26` | PAGE 31 Abstr 10666, Eq. 1: `(FFM/58.05 kg)^1.26` |
-| `e_crcl_cl_crrt_off` | `0.696` | PAGE 31 Abstr 10666, Eq. 2: `(eGFR_CKD-EPI/91.55)^0.696` |
+| `cov_lbm_vc` | `1.26` | PAGE 31 Abstr 10666, Eq. 1: `(FFM/58.05 kg)^1.26` |
+| `cov_crcl_cl_crrt_off` | `0.696` | PAGE 31 Abstr 10666, Eq. 2: `(eGFR_CKD-EPI/91.55)^0.696` |
 | `etalcl_crrt_on` | `log(1 + 0.456^2)` (0.1889; 45.6% CV) | PAGE 31 Abstr 10666, Results |
 | `etalcl_crrt_off` | `0.216` (49.1% CV) | PAGE 31 Abstr 10666, Eq. 2 (`N(0, 0.216)`) and Results |
 | `etalvc` | `0.265` (55.1% CV) | PAGE 31 Abstr 10666, Eq. 1 (`N(0, 0.265)`) and Results |
 | `addSd` | `0.796` mg/L | PAGE 31 Abstr 10666, Results (`+/-0.796 mg/L`) |
 | `propSd` | `0.139` (13.9% CV) | PAGE 31 Abstr 10666, Results (`13.9% CV`) |
 | `cl` piecewise CRRT switch | `cl_crrt_on * RRT_CRRT_ACTIVE + cl_crrt_off * (1 - RRT_CRRT_ACTIVE)` | PAGE 31 Abstr 10666, Results and Eq. 2 |
-| `vc` covariate model | `exp(lvc + etalvc) * (LBM / 58.05)^e_lbm_vc` | PAGE 31 Abstr 10666, Eq. 1 |
+| `vc` covariate model | `exp(lvc + etalvc) * (LBM / 58.05)^cov_lbm_vc` | PAGE 31 Abstr 10666, Eq. 1 |
 | `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment IV model | PAGE 31 Abstr 10666, Results |
 | `Cc` and combined RUV | `central / vc`, `add(addSd) + prop(propSd)` | PAGE 31 Abstr 10666, Results |
 

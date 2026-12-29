@@ -10,7 +10,7 @@ Hu_2015_peginterferon_beta_1a <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Hu 2015 Eq. 1 (Cockcroft-Gault). Enters non-ESRD clearance as the linear centred term (1 + e_crcl_cl * (CRCL - 31)); 31 mL/min is the PsN scm reference, 'close to the median CrCl'. Not used for ESRD subjects (RENALIMP_ESRD = 1), for whom Table 1 states CrCl could not be estimated; supply any finite value for them (it is multiplied by zero), never NA.",
+      notes = "Hu 2015 Eq. 1 (Cockcroft-Gault). Enters non-ESRD clearance as the linear centred term (1 + cov_crcl_cl * (CRCL - 31)); 31 mL/min is the PsN scm reference, 'close to the median CrCl'. Not used for ESRD subjects (RENALIMP_ESRD = 1), for whom Table 1 states CrCl could not be estimated; supply any finite value for them (it is multiplied by zero), never NA.",
       source_name = "CrCl"
     ),
     RENALIMP_ESRD = list(
@@ -67,7 +67,7 @@ Hu_2015_peginterferon_beta_1a <- function() {
     lfdepot <- fixed(log(1))
     label("Subcutaneous bioavailability; CL and V are apparent (fraction)") # Hu 2015 Methods: 'F was not identifiable and was fixed as 1'
 
-    e_crcl_cl <- 0.00500
+    cov_crcl_cl <- 0.00500
     label("Linear CrCl coefficient on non-ESRD clearance, centred at 31 mL/min (1/(mL/min))") # Hu 2015 Table 3: CL_CrCl_COV = 0.00500 (RSE 45%); Eq. 6
 
     etalcl_nonesrd + etalvc_nonesrd ~ c(0.106, 0.123, 0.194) # Hu 2015 Table 3: omega2 CL 0.106, covV_CL 0.123, omega2 V 0.194
@@ -84,7 +84,7 @@ Hu_2015_peginterferon_beta_1a <- function() {
     # for every subject (its value is multiplied by zero for ESRD).
     cl_esrd <- exp(lcl_esrd + etalcl_esrd)
     vc_esrd <- exp(lvc_esrd + etalvc_esrd)
-    cl_nonesrd <- exp(lcl_nonesrd + etalcl_nonesrd) * (1 + e_crcl_cl * (CRCL - 31))
+    cl_nonesrd <- exp(lcl_nonesrd + etalcl_nonesrd) * (1 + cov_crcl_cl * (CRCL - 31))
     vc_nonesrd <- exp(lvc_nonesrd + etalvc_nonesrd)
     cl_body <- RENALIMP_ESRD * cl_esrd + (1 - RENALIMP_ESRD) * cl_nonesrd
     vc <- RENALIMP_ESRD * vc_esrd + (1 - RENALIMP_ESRD) * vc_nonesrd

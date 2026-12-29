@@ -192,8 +192,8 @@ Kim_2025_enavogliflozin <- function() {
     lvp2  <- fixed(log(44.4));  label("Apparent peripheral 2 volume of distribution V3/F (L)")     # Poster Table 2: V3/F = 44.4 L FIX
 
     # Covariate effects (Kim 2025 poster Table 2 and footnotes * and **).
-    e_fed_d1 <- fixed(10.3); label("Multiplicative food effect on zero-order absorption duration D1 (unitless)") # Poster Table 2: Food status on D1 = 10.3 FIX; D1 = 0.939 * (1 + 10.3 * FOOD)
-    e_age_cl <- -0.0053;     label("Power exponent of age normalized to 46.89 years on CL/F (unitless)")         # Poster Table 2: Age on CL/F = -0.0053 (RSE 4%); CL/F = 7.11 * (AGE / 46.89)^(-0.0053)
+    cov_fed_d1 <- fixed(10.3); label("Multiplicative food effect on zero-order absorption duration D1 (unitless)") # Poster Table 2: Food status on D1 = 10.3 FIX; D1 = 0.939 * (1 + 10.3 * FOOD)
+    cov_age_cl <- -0.0053;     label("Power exponent of age normalized to 46.89 years on CL/F (unitless)")         # Poster Table 2: Age on CL/F = -0.0053 (RSE 4%); CL/F = 7.11 * (AGE / 46.89)^(-0.0053)
 
     # Inter-individual variability (Kim 2025 poster Table 2).
     # Table 2 reports exponential IIV as CV%; converted to log-normal variance
@@ -217,9 +217,9 @@ Kim_2025_enavogliflozin <- function() {
 
   model({
     # 1. Individual PK parameters
-    d1   <- exp(ld1) * (1 + e_fed_d1 * FED)
+    d1   <- exp(ld1) * (1 + cov_fed_d1 * FED)
     tlag <- exp(ltlag + etaltlag)
-    cl   <- exp(lcl + etalcl) * (AGE / 46.89)^e_age_cl
+    cl   <- exp(lcl + etalcl) * (AGE / 46.89)^cov_age_cl
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq)
     vp   <- exp(lvp + etalvp)

@@ -8,8 +8,8 @@ description: Per-subject latent mixture-model class indicator from a NONMEM `$MI
   gestational-age slope of apparent oral clearance (`1`) versus the majority subpopulation
   with a steeper gestational-age clearance slope (`0`, reference). Baseline nonpregnant
   clearance (`CLBL`) and the postpartum decay rate (`cl_tpp_kdes`) are shared across
-  both classes; the indicator selects between the steeper majority slope (`e_ega_cl_mix1`)
-  and the flatter minority slope (`e_ega_cl_mix2`). Time-fixed per subject and conserved
+  both classes; the indicator selects between the steeper majority slope (`cov_ega_cl_mix1`)
+  and the flatter minority slope (`cov_ega_cl_mix2`). Time-fixed per subject and conserved
   across repeat pregnancies in the same woman.
 reference_category: 0 (Population I majority subpopulation with steeper gestational-age
   CL/F slope; 77% in Polepally 2014).

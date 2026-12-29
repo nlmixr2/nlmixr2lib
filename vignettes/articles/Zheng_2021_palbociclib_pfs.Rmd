@@ -98,26 +98,26 @@ from Zheng 2021 in one place for audit.
 | `Cavg,t,i = (Daily dose intensity up to t) / (CLi / F)` | Data column `CAV` (ng/mL) | Methods, Pharmacokinetic Assessments and the Exposure Variable, equation 1 |
 | `log(lambda) = log(lambda0) + beta1*Cavg,t + beta2*Cov1 + ... + betan*Covn` | Uncentred Cox linear predictor `lhr`, `hr = exp(lhr)` | Discussion, equation 2; stratified by metastatic site (Methods) |
 | `alb_gdL <- ALB * 0.1` | SI g/L to g/dL conversion | Canonical `ALB` unit (g/L); Tables 1-3 misprint `g/dL` as `mg/dL` (Table 1 median 4.10, range 2.80-5.20) |
-| `e_cav_haz` | `-0.00224` (mL/ng) | Table 3, `Cavg,t, ng/mL`: HR 0.998 (95% CI 0.992-1.003), p = 0.440 |
-| `e_ki67_haz` | `0.00889` (1/%) | Table 3, `Ki67 expression, %`: HR 1.009 (95% CI 1.002-1.016), p = 0.013 |
-| `e_age_haz` | `-0.01334` (1/year) | Table 3, `Age, years`: HR 0.987 (95% CI 0.971-1.002), p = 0.097 |
-| `e_ast_haz` | `0.01102` (L/U) | Table 3, `Baseline AST, U/L`: HR 1.011 (95% CI 1.002-1.02), p = 0.016 |
-| `e_tumsz_haz` | `0.00369` (1/mm) | Table 3, `Baseline tumor size, mm`: HR 1.004 (95% CI 0.999-1.008), p = 0.111 |
-| `e_alb_haz` | `-0.17757` (dL/g) | Table 3, `Baseline albumin, mg/dL` (typo for g/dL): HR 0.837 (95% CI 0.532-1.318), p = 0.443 |
-| `e_alp_haz` | `0.00048` (L/U) | Table 3, `Baseline alkaline phosphatase, U/L`: HR 1.000 (95% CI 0.999-1.002), p = 0.490 |
+| `cov_cav_haz` | `-0.00224` (mL/ng) | Table 3, `Cavg,t, ng/mL`: HR 0.998 (95% CI 0.992-1.003), p = 0.440 |
+| `cov_ki67_haz` | `0.00889` (1/%) | Table 3, `Ki67 expression, %`: HR 1.009 (95% CI 1.002-1.016), p = 0.013 |
+| `cov_age_haz` | `-0.01334` (1/year) | Table 3, `Age, years`: HR 0.987 (95% CI 0.971-1.002), p = 0.097 |
+| `cov_ast_haz` | `0.01102` (L/U) | Table 3, `Baseline AST, U/L`: HR 1.011 (95% CI 1.002-1.02), p = 0.016 |
+| `cov_tumsz_haz` | `0.00369` (1/mm) | Table 3, `Baseline tumor size, mm`: HR 1.004 (95% CI 0.999-1.008), p = 0.111 |
+| `cov_alb_haz` | `-0.17757` (dL/g) | Table 3, `Baseline albumin, mg/dL` (typo for g/dL): HR 0.837 (95% CI 0.532-1.318), p = 0.443 |
+| `cov_alp_haz` | `0.00048` (L/U) | Table 3, `Baseline alkaline phosphatase, U/L`: HR 1.000 (95% CI 0.999-1.002), p = 0.490 |
 
 The chunk below checks every parameter in `mod$theta` against the printed
 Table 3 coefficients.
 
 ```{r check-ini}
 published_beta <- c(
-  e_cav_haz   = -0.00224,
-  e_ki67_haz  =  0.00889,
-  e_age_haz   = -0.01334,
-  e_ast_haz   =  0.01102,
-  e_tumsz_haz =  0.00369,
-  e_alb_haz   = -0.17757,
-  e_alp_haz   =  0.00048
+  cov_cav_haz   = -0.00224,
+  cov_ki67_haz  =  0.00889,
+  cov_age_haz   = -0.01334,
+  cov_ast_haz   =  0.01102,
+  cov_tumsz_haz =  0.00369,
+  cov_alb_haz   = -0.17757,
+  cov_alp_haz   =  0.00048
 )
 
 theta <- mod$theta
@@ -334,8 +334,8 @@ sim_grid <- solve_profiles(grid_df)
 sim_grid$CAV <- cav_grid
 sim_grid$hr_vs_ref <- sim_grid$hr / hr_base
 
-hr_asian_vs_nonasian <- exp(published_beta[["e_cav_haz"]] * (102.4 - 82.8))
-hr_red_vs_full       <- exp(published_beta[["e_cav_haz"]] * (62.8 - 82.8))
+hr_asian_vs_nonasian <- exp(published_beta[["cov_cav_haz"]] * (102.4 - 82.8))
+hr_red_vs_full       <- exp(published_beta[["cov_cav_haz"]] * (62.8 - 82.8))
 
 stopifnot(
   abs(hr_asian_vs_nonasian - 0.9570458) < 1e-6,
@@ -470,7 +470,7 @@ sim_summary |>
   unmistakably in **g/dL** (standard adult serum albumin 3.5-5.0 g/dL =
   35-50 g/L). Canonical `ALB` in `nlmixr2lib` is in SI units (`g/L`), so
   `model()` converts `ALB` inline via `alb_gdL <- ALB * 0.1` before multiplying
-  by `e_alb_haz = -0.17757` per g/dL (`exp(-0.17757) = 0.837`).
+  by `cov_alb_haz = -0.17757` per g/dL (`exp(-0.17757) = 0.837`).
 * **Ki-67 canonical covariate (`KI67_PCT`).** The baseline tumour Ki-67
   immunohistochemistry proliferation index (0-100%) is registered as `KI67_PCT`
   (general scope, units `%`), joining the `<QUANTITY>_PCT` family in the

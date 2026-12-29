@@ -53,12 +53,12 @@ collects them in one place for review.
 | `lvc` (`V1`) | `log(3.58)` (3.58 L, RSE 2.40%) | Poster Table 1; Abstract Results |
 | `lq` (`Q`) | `log(0.456)` (0.456 L/day, RSE 7.90%) | Poster Table 1 |
 | `lvp` (`V2`) | `log(2.31)` (2.31 L, RSE 6.10%) | Poster Table 1; Abstract Results |
-| `e_wt_cl_q` | `0.722` (RSE 19.70%) | Poster Table 1 ('WT on Clearance'); Poster Results text (all CL parameters) |
-| `e_wt_vc_vp` | `0.395` (RSE 11.60%) | Poster Table 1 ('WT on Volume'); Poster Results text (all volume parameters) |
-| `e_alb_cl` | `-1.04` (RSE 18.20%) | Poster Table 1 ('Albumin effect Clearance'; footnote: time-varying ALB) |
-| `e_tum_sld_cl` | `0.172` (RSE 15.30%) | Poster Table 1 ('DIAM effect Clearance'; footnote: time-varying target lesion diameter) |
-| `e_race_asian_cl` | `0.384` (RSE 11%) | Poster Table 1 ('Clearance difference Asians'); Abstract Results (27% lower AUC in Asians) |
-| `e_sexf_vc` | `-0.178` (RSE 17.90%) | Poster Table 1 ('V1 difference females') |
+| `cov_wt_cl_q` | `0.722` (RSE 19.70%) | Poster Table 1 ('WT on Clearance'); Poster Results text (all CL parameters) |
+| `cov_wt_vc_vp` | `0.395` (RSE 11.60%) | Poster Table 1 ('WT on Volume'); Poster Results text (all volume parameters) |
+| `cov_alb_cl` | `-1.04` (RSE 18.20%) | Poster Table 1 ('Albumin effect Clearance'; footnote: time-varying ALB) |
+| `cov_tum_sld_cl` | `0.172` (RSE 15.30%) | Poster Table 1 ('DIAM effect Clearance'; footnote: time-varying target lesion diameter) |
+| `cov_race_asian_cl` | `0.384` (RSE 11%) | Poster Table 1 ('Clearance difference Asians'); Abstract Results (27% lower AUC in Asians) |
+| `cov_sexf_vc` | `-0.178` (RSE 17.90%) | Poster Table 1 ('V1 difference females') |
 | `etalcl` variance | `0.0905` (30.8% CV, RSE 14.90%) | Poster Table 1 ('IIV on CL'; CV% = sqrt(exp(omega^2) - 1) * 100) |
 | `cov(etalcl, etalvc)` | `0.0135` (RSE 46.50%) | Poster Table 1 ('Covariance CL-V1') |
 | `etalvc` variance | `0.0277` (16.8% CV, RSE 23.80%) | Poster Table 1 ('IIV on V1') |
@@ -520,7 +520,7 @@ gmr_cmp |>
   estimates without printing explicit covariate equations. Power functions
   `(COV / ref)^theta` were implemented for the continuous covariates `WT`,
   `ALB`, and `TUM_SLD` (standard in oncology mAb popPK and the only physically
-  consistent form for `e_alb_cl = -1.04` and `e_tum_sld_cl = 0.172`). Fractional
+  consistent form for `cov_alb_cl = -1.04` and `cov_tum_sld_cl = 0.172`). Fractional
   shifts `(1 + theta * indicator)` were implemented for the binary indicators
   `RACE_ASIAN` on CL (`+0.384`) and `SEXF` on V1 (`-0.178`); for `RACE_ASIAN`,
   `1 / (1 + 0.384) = 0.7225` (-27.7% AUC), closely matching the abstract's
@@ -529,7 +529,7 @@ gmr_cmp |>
   baseline body weight was incorporated on all clearance and volume parameters
   with estimated allometric exponents, and Table 1 lists `WT on Clearance = 0.722`
   and `WT on Volume = 0.395`. Accordingly, `0.722` is applied to both `CL` and
-  `Q` (`e_wt_cl_q`) and `0.395` to both `V1` and `V2` (`e_wt_vc_vp`).
+  `Q` (`cov_wt_cl_q`) and `0.395` to both `V1` and `V2` (`cov_wt_vc_vp`).
 - **Residual error scale:** The poster states that the model was fitted to
   log-transformed concentrations and lists `Additive res. error = 0.104`
   (RSE 9.70%) in the Random effects section of Table 1, whose footnote notes

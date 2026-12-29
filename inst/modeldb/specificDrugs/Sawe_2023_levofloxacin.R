@@ -197,8 +197,8 @@ Sawe_2023_levofloxacin <- function() {
     # Allometric exponents on fat-free mass, fixed to their theory-based
     # values (abstract Methods: 'fixed exponent of 0.75' on CL and 'fixed
     # exponent of 1' on V; poster Results equations with TVFFM = 43.6 kg).
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent on (FFM / 43.6) for CL (unitless)")              # Sawe 2023 poster Results equations and abstract Methods: (FFM / 43.6)^0.75
-    e_ffm_vc <- fixed(1);    label("Allometric exponent on (FFM / 43.6) for V (unitless)")               # Sawe 2023 poster Results equations and abstract Methods: (FFM / 43.6)^1
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent on (FFM / 43.6) for CL (unitless)")              # Sawe 2023 poster Results equations and abstract Methods: (FFM / 43.6)^0.75
+    cov_ffm_vc <- fixed(1);    label("Allometric exponent on (FFM / 43.6) for V (unitless)")               # Sawe 2023 poster Results equations and abstract Methods: (FFM / 43.6)^1
 
     # Between-subject variability (BSV). Retained on CL only (poster Table 1
     # leaves Variability blank for V).
@@ -248,8 +248,8 @@ Sawe_2023_levofloxacin <- function() {
 
     # 3. Individual structural PK parameters. Allometric scaling on
     # fat-free mass with reference 43.6 kg; BSV on CL only.
-    cl   <- exp(lcl + etalcl) * (FFM / 43.6)^e_ffm_cl
-    vc   <- exp(lvc)          * (FFM / 43.6)^e_ffm_vc
+    cl   <- exp(lcl + etalcl) * (FFM / 43.6)^cov_ffm_cl
+    vc   <- exp(lvc)          * (FFM / 43.6)^cov_ffm_vc
     ka   <- exp(lka   + iov_ka)
     tlag <- exp(ltlag + iov_tlag)
     fbio <- exp(lfdepot + iov_fdepot)

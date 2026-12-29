@@ -65,7 +65,7 @@ and Poster II-019.
 | `lrbase_patient` (Ebase, MF) | `log(39749)` (39,749 ng/L, RSE 36.3%) | Poster Table 1, 'Baseline hepcidin concentration in patients with MF, ng/L' |
 | `lamp` (Amplitude) | `log(0.275)` (0.275, RSE 10.4%) | Poster Table 1, 'Amplitude'; Eq. 2 |
 | `ltacro` (Acrophase) | `log(7.327)` (7.327 h, RSE 8.5%) | Poster Table 1, 'Acrophase, hr'; Eq. 2 |
-| `e_ferritin_bl_rbase` | `0.385` (RSE 35.2%) | Poster Table 1, 'Ferritin effect on Ebase' |
+| `cov_ferritin_bl_rbase` | `0.385` (RSE 35.2%) | Poster Table 1, 'Ferritin effect on Ebase' |
 | `lke0` (Ke) | `log(0.010)` (0.010 1/h, RSE 23.6%) | Poster Table 1, 'Equilibrium rate constant for effect compartment, 1/hr' |
 | `lslope_hv` (Slope, healthy) | `log(0.019)` (0.019, RSE 57.9%) | Poster Table 1, 'Slope, healthy individuals'; Eq. 3 |
 | `lslope_patient` (Slope, MF) | `log(0.018)` (0.018, RSE 90.1%) | Poster Table 1, 'Slope, patients with MF'; Eq. 3 |
@@ -693,7 +693,7 @@ pop_nca_sum |>
 - **Baseline ferritin covariate form and reference:** Poster Table 1 lists
   `Ferritin effect on Ebase = 0.385` (RSE 35.2%) without specifying the
   functional form, units, or reference value. The maintainers encoded a power
-  model `(FERRITIN_BL / 100)^e_ferritin_bl_rbase` centered at a rounded adult
+  model `(FERRITIN_BL / 100)^cov_ferritin_bl_rbase` centered at a rounded adult
   clinical reference of `100 ug/L` (`100 ng/mL`). A power form is the only
   standard pharmacometric parameterization consistent with `0.385` and the
   0-200,000 ng/L population-predicted hepcidin range in Poster Figure 2 (linear

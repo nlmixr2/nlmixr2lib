@@ -28,8 +28,8 @@ LeLouedec_2023_busulfan <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed at baseline over the 4-5 day busulfan conditioning course.",
-        "Enters CL and V via power scaling (WT / 25)^e_wt_cl and",
-        "(WT / 25)^e_wt_vc with estimated constant exponents (0.834 and 0.927).",
+        "Enters CL and V via power scaling (WT / 25)^cov_wt_cl and",
+        "(WT / 25)^cov_wt_vc with estimated constant exponents (0.834 and 0.927).",
         "The reference weight is not printed in Section 1 of the poster; 25 kg",
         "is used because it is the cohort median in both the full cohort",
         "(N = 135: median 25 kg, IQR 15-40 kg) and genetics sub-cohort",
@@ -47,7 +47,7 @@ LeLouedec_2023_busulfan <- function() {
         "Time-varying within subject. Encodes the poster's DAY234_CLV factor",
         "(0.942, RSE 1.51%), described in Section 1 as 'Systematic decrease of",
         "CL and V at Day 2-3-4 (- 6%)'. Enters both CL and V as",
-        "e_day2_cl_vc^DAY2. For the 4-day conditioning regimen (86% of",
+        "cov_day2_cl_vc^DAY2. For the 4-day conditioning regimen (86% of",
         "patients, days 1-4), set DAY2 = 0 on day 1 (t < 24 h) and DAY2 = 1 on",
         "days 2-4 (t >= 24 h). For the 5-day regimen (14% of patients, days",
         "0-4), set DAY2 = 0 on days 0-1 and DAY2 = 1 on days 2-4."
@@ -218,12 +218,12 @@ LeLouedec_2023_busulfan <- function() {
     # Actual body-weight power exponents on CL and V (estimated constant exponents).
     # Reference body weight (25 kg) is the cohort median and the centring weight
     # printed in Poster Sec. 2.
-    e_wt_cl <- 0.834; label("Body-weight power exponent on CL (unitless)")             # Poster Sec. 1 table 'Body weight on CL' = 0.834 (RSE 5.45%)
-    e_wt_vc <- 0.927; label("Body-weight power exponent on V (unitless)")              # Poster Sec. 1 table 'Body weight on V' = 0.927 (RSE 3.58%)
+    cov_wt_cl <- 0.834; label("Body-weight power exponent on CL (unitless)")             # Poster Sec. 1 table 'Body weight on CL' = 0.834 (RSE 5.45%)
+    cov_wt_vc <- 0.927; label("Body-weight power exponent on V (unitless)")              # Poster Sec. 1 table 'Body weight on V' = 0.927 (RSE 3.58%)
 
     # Shared multiplicative day effect on CL and V for conditioning days 2-4.
     # Poster Sec. 1 bullet: 'Systematic decrease of CL and V at Day 2-3-4 (- 6%)'.
-    e_day2_cl_vc <- 0.942; label("Multiplicative factor on CL and V for conditioning days 2-4 vs days 0-1 (unitless)")  # Poster Sec. 1 table 'DAY234_CLV' = 0.942 (RSE 1.51%)
+    cov_day2_cl_vc <- 0.942; label("Multiplicative factor on CL and V for conditioning days 2-4 vs days 0-1 (unitless)")  # Poster Sec. 1 table 'DAY234_CLV' = 0.942 (RSE 1.51%)
 
     # Correlated inter-individual variability (IIV) on CL and V.
     # Poster Sec. 1 table reports %CV and correlation:
@@ -272,7 +272,7 @@ LeLouedec_2023_busulfan <- function() {
   model({
     # 1. Derived covariate and occasion terms
     wt_ratio <- WT / 25
-    day_factor <- e_day2_cl_vc^DAY2
+    day_factor <- cov_day2_cl_vc^DAY2
 
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
@@ -285,8 +285,8 @@ LeLouedec_2023_busulfan <- function() {
       oc4 * etaiov_lvc_4 + oc5 * etaiov_lvc_5
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^e_wt_cl * day_factor
-    vc <- exp(lvc + etalvc + iov_vc) * wt_ratio^e_wt_vc * day_factor
+    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^cov_wt_cl * day_factor
+    vc <- exp(lvc + etalvc + iov_vc) * wt_ratio^cov_wt_vc * day_factor
 
     # 3. Micro-constant
     kel <- cl / vc

@@ -65,7 +65,7 @@ Peng_2025_polymyxinB_mortality <- function() {
       notes = paste(
         "Table 2 and Figure 2 row 'Gender (male vs. female)' estimates male",
         "against female (adjusted HR 0.503, 95% CI 0.292-0.865, p = 0.013), so",
-        "the model applies it as e_sexm_haz * (1 - SEXF) without inverting the",
+        "the model applies it as cov_sexm_haz * (1 - SEXF) without inverting the",
         "printed coefficient. Direction verified from Table S1: 28-day mortality",
         "was 44/119 (37.0%) in males versus 19/27 (70.4%) in females."
       ),
@@ -270,11 +270,11 @@ Peng_2025_polymyxinB_mortality <- function() {
     # leaves h0(t) unspecified and Peng 2025 does not print it. No IIV
     # and no residual error are estimated.
     # ==================================================================
-    e_auc_polymyxinb_haz <- log(0.993); label("Log hazard ratio for 28-day mortality per 1 ug*h/mL increase in steady-state polymyxin B AUC0-24; HR 0.993 (1/(ug*h/mL))") # Table 2 & Fig. 2 'AUCss, 24 h': Adjusted HR 0.993 (95% CI 0.987-0.999), p = 0.023
-    e_sexm_haz <- log(0.503); label("Log hazard ratio for 28-day mortality, male versus female; log scale; HR 0.503 (unitless)") # Table 2 & Fig. 2 'Gender (male vs. female)': Adjusted HR 0.503 (95% CI 0.292-0.865), p = 0.013
-    e_comorbidity_haz <- log(2.556); label("Log hazard ratio for 28-day mortality, presence versus absence of baseline comorbidities; log scale; HR 2.556 (unitless)") # Table 2 & Fig. 2 'Comorbidity diseases': Adjusted HR 2.556 (95% CI 1.155-5.654), p = 0.021
-    e_sofa_haz <- log(1.097); label("Log hazard ratio for 28-day mortality per 1-point increase in baseline day-1 SOFA score; HR 1.097 (unitless)") # Table 2 & Fig. 2 'SOFA at day 1': Adjusted HR 1.097 (95% CI 1.035-1.161), p = 0.002
-    e_t_trt_haz <- log(0.896); label("Log hazard ratio for 28-day mortality per 1-day increase in polymyxin B treatment duration; HR 0.896 (1/day)") # Table 2 & Fig. 2 'PMB treatment duration': Adjusted HR 0.896 (95% CI 0.850-0.945), p < 0.001
+    cov_auc_polymyxinb_haz <- log(0.993); label("Log hazard ratio for 28-day mortality per 1 ug*h/mL increase in steady-state polymyxin B AUC0-24; HR 0.993 (1/(ug*h/mL))") # Table 2 & Fig. 2 'AUCss, 24 h': Adjusted HR 0.993 (95% CI 0.987-0.999), p = 0.023
+    cov_sexm_haz <- log(0.503); label("Log hazard ratio for 28-day mortality, male versus female; log scale; HR 0.503 (unitless)") # Table 2 & Fig. 2 'Gender (male vs. female)': Adjusted HR 0.503 (95% CI 0.292-0.865), p = 0.013
+    cov_comorbidity_haz <- log(2.556); label("Log hazard ratio for 28-day mortality, presence versus absence of baseline comorbidities; log scale; HR 2.556 (unitless)") # Table 2 & Fig. 2 'Comorbidity diseases': Adjusted HR 2.556 (95% CI 1.155-5.654), p = 0.021
+    cov_sofa_haz <- log(1.097); label("Log hazard ratio for 28-day mortality per 1-point increase in baseline day-1 SOFA score; HR 1.097 (unitless)") # Table 2 & Fig. 2 'SOFA at day 1': Adjusted HR 1.097 (95% CI 1.035-1.161), p = 0.002
+    cov_t_trt_haz <- log(0.896); label("Log hazard ratio for 28-day mortality per 1-day increase in polymyxin B treatment duration; HR 0.896 (1/day)") # Table 2 & Fig. 2 'PMB treatment duration': Adjusted HR 0.896 (95% CI 0.850-0.945), p < 0.001
   })
 
   model({
@@ -288,11 +288,11 @@ Peng_2025_polymyxinB_mortality <- function() {
     # Sex is reported as male vs female (female = reference), so the
     # canonical SEXF (1 = female, 0 = male) enters as (1 - SEXF).
     # ------------------------------------------------------------------
-    lhr <- e_auc_polymyxinb_haz * AUC_POLYMYXINB +
-      e_sexm_haz * (1 - SEXF) +
-      e_comorbidity_haz * DIS_COMORBIDITY +
-      e_sofa_haz * SOFA +
-      e_t_trt_haz * T_TRT
+    lhr <- cov_auc_polymyxinb_haz * AUC_POLYMYXINB +
+      cov_sexm_haz * (1 - SEXF) +
+      cov_comorbidity_haz * DIS_COMORBIDITY +
+      cov_sofa_haz * SOFA +
+      cov_t_trt_haz * T_TRT
 
     hr <- exp(lhr)
   })

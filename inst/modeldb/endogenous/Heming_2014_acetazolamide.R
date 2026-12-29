@@ -144,19 +144,19 @@ Heming_2014_acetazolamide <- function() {
     label("Furosemide daily dose halving kout Furosemide50 (mg/day)") # Table 1 'Furosemide50' = 204 (%rse not printed; re-estimated from 187 in Heming 2011)
 
     # Covariate effects on bicarbonate baseline Bicar0 (Heming 2014 Table 1).
-    e_saps_ii_rbase <- -0.11
+    cov_saps_ii_rbase <- -0.11
     label("Power exponent of (SAPS_II/50) on Bicar0 (unitless)") # Table 1 'x by SAPS effect, [SAPS II/50]^-0.11' = -0.11 (41% rse)
-    e_steroid_rbase <- 1.10
+    cov_steroid_rbase <- 1.10
     label("Multiplicative factor on Bicar0 if systemic corticosteroid present (unitless)") # Table 1 'x by corticosteroid effect, if present' = 1.10 (40% rse)
-    e_chloride_rbase <- -1.17
+    cov_chloride_rbase <- -1.17
     label("Power exponent of (CHLORIDE/100) on Bicar0 (unitless)") # Table 1 'x by serum chloride effect, [Chloride/100]^-1.17' = -1.17 (18% rse)
 
     # Minute ventilation and PaCO2 structural and covariate parameters (Heming 2014 Table 1).
     lrbase_mv <- log(11.1)
     label("Typical minute ventilation baseline MV0 (L/min)") # Table 1 'MV0, l min-1' = 11.1 (5% rse)
-    e_ventilation_volume_assist_rbase_mv <- 0.92
+    cov_ventilation_volume_assist_rbase_mv <- 0.92
     label("Multiplicative factor on MV0 during volume-assist ventilation (unitless)") # Table 1 'x by volume-assist ventilation effect, if present' = 0.92 (2% rse)
-    e_sexf_rbase_mv <- 0.82
+    cov_sexf_rbase_mv <- 0.82
     label("Multiplicative factor on MV0 for female sex (unitless)") # Table 1 'x by 0.82 if gender = female' = 0.82 (30% rse)
     bicar_mv <- 0.67
     label("Power exponent of [37.5/Bicar(t)] on minute ventilation BICAR.MV (unitless)") # Table 1 'x by serum bicarbonate effect, [37.5/Bicar(t)]^0.67' = 0.67 (14% rse)
@@ -192,9 +192,9 @@ Heming_2014_acetazolamide <- function() {
     # Covariate-adjusted individual bicarbonate baseline (mmol/L):
     # Bicar0 = 35.4 * (SAPS_II/50)^-0.11 * (CHLORIDE/100)^-1.17 * (1.10 if corticosteroid)
     rbase <- exp(lrbase + etalrbase) *
-      (SAPS_II / 50)^e_saps_ii_rbase *
-      (CHLORIDE / 100)^e_chloride_rbase *
-      e_steroid_rbase^CONMED_STEROID
+      (SAPS_II / 50)^cov_saps_ii_rbase *
+      (CHLORIDE / 100)^cov_chloride_rbase *
+      cov_steroid_rbase^CONMED_STEROID
 
     # Individual bicarbonate turnover-loss rate reduced by concomitant furosemide:
     # EFUR = 1 - DOSE_FUROSEMIDE_MGD / (DOSE_FUROSEMIDE_MGD + Furosemide50)
@@ -217,8 +217,8 @@ Heming_2014_acetazolamide <- function() {
     # Minute ventilation (L/min) linked to serum bicarbonate (Heming 2014 Eq. 1 and Eq. 2).
     rbase_mv <- exp(lrbase_mv + etalrbase_mv)
     mv <- rbase_mv *
-      e_ventilation_volume_assist_rbase_mv^VENTILATION_VOLUME_ASSIST *
-      e_sexf_rbase_mv^SEXF *
+      cov_ventilation_volume_assist_rbase_mv^VENTILATION_VOLUME_ASSIST *
+      cov_sexf_rbase_mv^SEXF *
       (37.5 / bicarbonate)^bicar_mv
 
     # Arterial PaCO2 (mmHg) linked to minute ventilation (Heming 2014 Eq. 1 and Eq. 2).

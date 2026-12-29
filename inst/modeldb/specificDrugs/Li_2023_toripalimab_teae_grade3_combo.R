@@ -58,13 +58,13 @@ Li_2023_toripalimab_teae_grade3_combo <- function() {
     # Cave 0.5-136.0 ug/mL; linear logit regression R^2 = 0.99993,
     # max |residual| = 0.055 logit).
     logit_ref   <- 3.576;    label("Logit of grade >= 3 AE probability at CAV = 0 in combination therapy (unitless)") # Figure 3A fitted curve, digitised; intercept 3.57603 (not printed)
-    e_cav_logit <- -0.03770; label("Log-odds of grade >= 3 AE per 1 ug/mL increase in toripalimab CAV (1/(ug/mL))") # Figure 3A fitted curve, digitised; slope -0.037695 per ug/mL (not printed)
+    cov_cav_logit <- -0.03770; label("Log-odds of grade >= 3 AE per 1 ug/mL increase in toripalimab CAV (1/(ug/mL))") # Figure 3A fitted curve, digitised; slope -0.037695 per ug/mL (not printed)
 
     addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on typical-value event probability; source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_teae_grade3 <- logit_ref + e_cav_logit * CAV
+    logit_teae_grade3 <- logit_ref + cov_cav_logit * CAV
     prob_teae_grade3 <- expit(logit_teae_grade3)
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)
   })

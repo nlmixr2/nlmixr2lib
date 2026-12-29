@@ -81,12 +81,12 @@ collects all equations and parameters in one place.
 | `lka` | `fixed(log(3.8))` (3.8 1/h) | Poster Table 1 ('ka [h-1]' = 3.8 FIX); Poster Methods ('fixed at 3.8 h-1 based on the initial model results') |
 | `lvc` | `log(71)` (71 L at 70 kg) | Poster Table 1 ('TVV [L]' = 71, RSE 6.1%, bootstrap median 71 [63-78]) |
 | `lcl` | `log(16)` (16 L/h without inhibitor) | Poster Table 1 ('TVCL [L/h]' = 16, RSE 5.9%, bootstrap median 16 [14-17]) |
-| `e_wt_vc` | `fixed(1)` (unitless) | Poster equation under Table 1: `Vi = TVV * (BWi / 70)`; Abstract Methods (power 1 on V) |
-| `e_conmed_cyp3a4_inh_strong_cl` | `-0.419` (unitless) | Poster Table 1 ('theta Potent CYP3A4 inhibitor' = -0.419, RSE 24%, bootstrap median -0.418 [-0.660 to -0.174]) |
+| `cov_wt_vc` | `fixed(1)` (unitless) | Poster equation under Table 1: `Vi = TVV * (BWi / 70)`; Abstract Methods (power 1 on V) |
+| `cov_conmed_cyp3a4_inh_strong_cl` | `-0.419` (unitless) | Poster Table 1 ('theta Potent CYP3A4 inhibitor' = -0.419, RSE 24%, bootstrap median -0.418 [-0.660 to -0.174]) |
 | `etalcl` | `0.12825` (`log(1 + 0.37^2)`) | Poster Table 1 ('omega CL [CV, %]' = 37, RSE 16%, bootstrap median 35 [20-47]) |
 | `propSd` | `0.34` (fraction) | Poster Table 1 ('sigma prop [CV, %]' = 34, RSE 8.3%, bootstrap median 34 [29-41]) |
-| `vc` equation | `exp(lvc) * (WT / 70)^e_wt_vc` | Poster equation under Table 1 (no `omega_V` in Table 1) |
-| `cl` equation | `exp(lcl + etalcl) * (1 + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)` | Poster equation under Table 1 (`CLi = TVCL * (1 + theta) * exp(eta_i)`) |
+| `vc` equation | `exp(lvc) * (WT / 70)^cov_wt_vc` | Poster equation under Table 1 (no `omega_V` in Table 1) |
+| `cl` equation | `exp(lcl + etalcl) * (1 + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)` | Poster equation under Table 1 (`CLi = TVCL * (1 + theta) * exp(eta_i)`) |
 | `Cc` scaling | `1000 * central / vc` | `central` in mg, `vc` in L -> mg/L; x 1000 -> ng/mL (matches Poster Figure 1 Cmin units) |
 | Validation targets | Median Cmin (PI95) and % > 21 ng/mL at 10 mg BID steady state | Poster Figure 1 (With inhibitor: 38.0 [5.0-124.0] ng/mL, 76%; Without: 12.0 [0.4-52.0] ng/mL, 30%) |
 

@@ -98,18 +98,18 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `lkse_iocombo` (`Log(ks) IO-COMBO`, 1/week) | -5.21 | 12.3 | -6.48 - -3.95 | Poster Table 2 |
 | `lkge_chemo` (`Log(kg) CHEMO`, 1/week) | -4.06 | 5.81 | -4.52 - -3.60 | Poster Table 2 |
 | `lkse_chemo` (`Log(ks) CHEMO`, 1/week) | -3.62 | 10.4 | -4.36 - -2.88 | Poster Table 2 |
-| `e_ntarget_rbase` (`NTARGET` on `TSb`, /lesion, linear) | 0.195 | 12.7 | 0.147 - 0.243 | Poster Table 2 |
-| `e_hgb_rbase` (`HGB` on `TSb`, power) | -0.645 | 41.3 | -1.17 - -0.123 | Poster Table 2 |
-| `e_alp_kge` (`ALP` on `kge`, power) | 0.576 | 30.2 | 0.235 - 0.917 | Poster Table 2 |
-| `e_kge_mu_os` (`log(kge)` on `log(OS)`, linear) | -0.800 | 7.84 | -0.923 - -0.677 | Poster Table 2 |
-| `e_tsb_mu_os` (`TSb` on `log(OS)`, /mm, linear) | -0.00303 | 43.8 | -0.00563 - -0.000430 | Poster Table 2 |
-| `e_kse_mu_os` (`log(kse)` on `log(OS)`, linear) | 0.0858 | 43.5 | 0.0126 - 0.159 | Poster Table 2 |
+| `cov_ntarget_rbase` (`NTARGET` on `TSb`, /lesion, linear) | 0.195 | 12.7 | 0.147 - 0.243 | Poster Table 2 |
+| `cov_hgb_rbase` (`HGB` on `TSb`, power) | -0.645 | 41.3 | -1.17 - -0.123 | Poster Table 2 |
+| `cov_alp_kge` (`ALP` on `kge`, power) | 0.576 | 30.2 | 0.235 - 0.917 | Poster Table 2 |
+| `cov_kge_mu_os` (`log(kge)` on `log(OS)`, linear) | -0.800 | 7.84 | -0.923 - -0.677 | Poster Table 2 |
+| `cov_tsb_mu_os` (`TSb` on `log(OS)`, /mm, linear) | -0.00303 | 43.8 | -0.00563 - -0.000430 | Poster Table 2 |
+| `cov_kse_mu_os` (`log(kse)` on `log(OS)`, linear) | 0.0858 | 43.5 | 0.0126 - 0.159 | Poster Table 2 |
 | `mu_os_int_logdays` (log-normal scale parameter, log-days) | 5.65 | 25.3 | 2.85 - 8.46 | Poster Table 2 |
 | `sigma_os_log` (log-normal shape parameter, log SD) | -0.479 | 20.6 | -0.672 - -0.286 | Poster Table 2 |
-| `e_alb_mu_os` (`ALB` on `log(OS)`, L/g, linear) | 0.0315 | 28.0 | 0.0143 - 0.0488 | Poster Table 2 |
-| `e_nlr_mu_os` (`NLR` on `log(OS)`, linear) | -0.00936 | 44.3 | -0.0175 - -0.00124 | Poster Table 2 |
-| `e_line_1l_mu_os` (`>=2L` line on `log(OS)`, fixed) | -0.109 | - | - | Poster Table 2 |
-| `e_age_mu_os` (`log(AGE)` on `log(OS)`, linear) | -0.942 | 35.4 | -1.60 - -0.289 | Poster Table 2 |
+| `cov_alb_mu_os` (`ALB` on `log(OS)`, L/g, linear) | 0.0315 | 28.0 | 0.0143 - 0.0488 | Poster Table 2 |
+| `cov_nlr_mu_os` (`NLR` on `log(OS)`, linear) | -0.00936 | 44.3 | -0.0175 - -0.00124 | Poster Table 2 |
+| `cov_line_1l_mu_os` (`>=2L` line on `log(OS)`, fixed) | -0.109 | - | - | Poster Table 2 |
+| `cov_age_mu_os` (`log(AGE)` on `log(OS)`, linear) | -0.942 | 35.4 | -1.60 - -0.289 | Poster Table 2 |
 | `omega^2 TSb` (`etalrbase` variance) | 0.337 | 9.50 | 0.274 - 0.400 | Poster Table 2 |
 | `cov(TSb, kg)` (`etalrbase`, `etalkge`) | -0.0144 | 376 | -0.120 - 0.0916 | Poster Table 2 |
 | `omega^2 kg` (`etalkge` variance) | 1.14 | 15.2 | 0.798 - 1.48 | Poster Table 2 |
@@ -144,11 +144,11 @@ share the week time axis).
 |------|-------|
 | `kge * growth` | `(1/week) * mm = mm/week` |
 | `kse * shrink` | `(1/week) * mm = mm/week` |
-| `1 + e_ntarget_rbase * (NTARGET - 2)` | unitless |
-| `(HGB / 120)^e_hgb_rbase` | unitless |
-| `(ALP / 100)^e_alp_kge` | unitless |
-| `e_tsb_mu_os * TSb` | `(1/mm) * mm = unitless` (on log-time) |
-| `e_alb_mu_os * ALB` | `(1/(g/L)) * (g/L) = unitless` (on log-time) |
+| `1 + cov_ntarget_rbase * (NTARGET - 2)` | unitless |
+| `(HGB / 120)^cov_hgb_rbase` | unitless |
+| `(ALP / 100)^cov_alp_kge` | unitless |
+| `cov_tsb_mu_os * TSb` | `(1/mm) * mm = unitless` (on log-time) |
+| `cov_alb_mu_os * ALB` | `(1/(g/L)) * (g/L) = unitless` (on log-time) |
 | `mu_os_logdays - log(7)` | `log(week)` |
 | `(log(t_pos) - mu_os_logwks) / sigma_os` | unitless (standard normal argument) |
 | `pdf_lt / sur` | `1/week` (hazard rate on week axis) |
@@ -458,7 +458,7 @@ km_summary |>
 
 The poster notes that the framework was applied to predict first-line
 NSCLC survival (PERLA study) despite being fitted to 254 `>=2L`
-patients. Including the fixed shift `e_line_1l_mu_os = -0.109` on
+patients. Including the fixed shift `cov_line_1l_mu_os = -0.109` on
 `(1 - LINE_1L)` increases predicted median OS by a constant factor of
 `exp(0.109) = 1.115` (+11.5%) when switching from `LINE_1L = 0` (`>=2L`)
 to `LINE_1L = 1` (`1L`).
@@ -547,7 +547,7 @@ from `r round(exp(sim_line$mu_os_logdays[sim_line$LINE_1L == 0L]) / 365.25, 2)` 
   254 training patients were `>=2L`. It is therefore encoded as
   `fixed(-0.109)`. To align with the canonical binary column `LINE_1L`
   (`1 = 1L`, `0 = >=2L`), `model()` derives `is_2l_plus <- 1 - LINE_1L`
-  and applies `e_line_1l_mu_os * is_2l_plus`, preserving the exact
+  and applies `cov_line_1l_mu_os * is_2l_plus`, preserving the exact
   reported value and sign (`-0.109` reduces survival in `>=2L` relative
   to `1L`).
 - **Log-normal shape parameter and residual error variances.** Poster

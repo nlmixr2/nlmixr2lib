@@ -44,14 +44,14 @@ The per-parameter provenance is recorded as an inline comment on every `ini()` e
 | `lvc` (`Vc`) | `log(5.81)` (5.81 L) | Poster Table 3 Final model (23.1% RSE; bootstrap 6.72 [3.02-19.29]); Abstract Results: 5.85 L [23.1%] |
 | `lq` (`Q`) | `log(20.90)` (20.90 L/h) | Poster Table 3 Final model (19.9% RSE; bootstrap 19.76 [7.87-29.88]); Abstract Results: 20.9 L/h [20.4%] |
 | `lvp` (`Vp`) | `log(27.60)` (27.60 L) | Poster Table 3 Final model (12.5% RSE; bootstrap 26.67 [14.93-34.51]); Abstract Results: 27.9 L [16.5%] |
-| `e_wt_cl` | `1.34` | Poster Table 3 Final model: Bodyweight on CL = 1.34 (26.6% RSE; bootstrap 1.33 [0.06-1.95]) |
-| `e_alb_vc` | `-5.32` | Poster Table 3 Final model: Serum albumin on Vc = -5.32 (21.8% RSE; bootstrap -5.09 [-7.78 to -1.50]) |
+| `cov_wt_cl` | `1.34` | Poster Table 3 Final model: Bodyweight on CL = 1.34 (26.6% RSE; bootstrap 1.33 [0.06-1.95]) |
+| `cov_alb_vc` | `-5.32` | Poster Table 3 Final model: Serum albumin on Vc = -5.32 (21.8% RSE; bootstrap -5.09 [-7.78 to -1.50]) |
 | `etalcl` | `log(1 + 0.354^2)` = 0.1181 (35.4% CV) | Poster Table 3 Final model: IIV on CL = 35.4% CV (11.6% RSE, 7% shrinkage) |
 | `etalvc` | `log(1 + 2.207^2)` = 1.7700 (220.7% CV) | Poster Table 3 Final model: IIV on Vc = 220.7% CV (32.2% RSE, 22% shrinkage; Abstract Results: 223.4% CV) |
 | `etalvp` | `log(1 + 0.534^2)` = 0.2509 (53.4% CV) | Poster Table 3 Final model: IIV on Vp = 53.4% CV (23.5% RSE, 16% shrinkage; Abstract Results: 54.7% CV) |
 | `propSd` | `0.198` (19.8% CV) | Poster Table 3 Final model: Proportional error = 19.8% CV (10.7% RSE, 11% shrinkage; Abstract Results: 19.7% CV) |
-| `cl <- exp(lcl + etalcl) * (WT / 66)^e_wt_cl` | n/a | Abstract Results ("For a typical 66-kg patient", "CL increased with bodyweight"), Poster Table 1 (median WT 66 kg), Poster Table 3, verified against Poster Figure 2 |
-| `vc <- exp(lvc + etalvc) * (ALB / 29.3)^e_alb_vc` | n/a | Abstract Results ("Vc increased with lower levels of serum albumin"), Poster Table 1 (median ALB 29.3 g/L), Poster Table 3, verified against Poster Figure 2 |
+| `cl <- exp(lcl + etalcl) * (WT / 66)^cov_wt_cl` | n/a | Abstract Results ("For a typical 66-kg patient", "CL increased with bodyweight"), Poster Table 1 (median WT 66 kg), Poster Table 3, verified against Poster Figure 2 |
+| `vc <- exp(lvc + etalvc) * (ALB / 29.3)^cov_alb_vc` | n/a | Abstract Results ("Vc increased with lower levels of serum albumin"), Poster Table 1 (median ALB 29.3 g/L), Poster Table 3, verified against Poster Figure 2 |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Abstract Results ("two-compartment model with linear elimination") and IV dosing regimen |
 
 # Virtual cohort
@@ -206,8 +206,8 @@ cl_tv    <- exp(th[["lcl"]])
 vc_tv    <- exp(th[["lvc"]])
 q_tv     <- exp(th[["lq"]])
 vp_tv    <- exp(th[["lvp"]])
-e_wt_cl  <- th[["e_wt_cl"]]
-e_alb_vc <- th[["e_alb_vc"]]
+cov_wt_cl  <- th[["cov_wt_cl"]]
+cov_alb_vc <- th[["cov_alb_vc"]]
 sd_cl    <- sqrt(th[["etalcl"]])
 sd_vc    <- sqrt(th[["etalvc"]])
 sd_vp    <- sqrt(th[["etalvp"]])
@@ -242,8 +242,8 @@ pta_grid <- tidyr::crossing(
 )
 
 calc_cell_pta <- function(wt, alb) {
-  cl <- cl_tv * (wt / 66)^e_wt_cl * exp(eta_cl_base)
-  vc <- vc_tv * (alb / 29.3)^e_alb_vc * exp(eta_vc_base)
+  cl <- cl_tv * (wt / 66)^cov_wt_cl * exp(eta_cl_base)
+  vc <- vc_tv * (alb / 29.3)^cov_alb_vc * exp(eta_vc_base)
   vp <- vp_tv * exp(eta_vp_base)
   k10 <- cl / vc; k12 <- q_tv / vc; k21 <- q_tv / vp
   ksum <- k10 + k12 + k21

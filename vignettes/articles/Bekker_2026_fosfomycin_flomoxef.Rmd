@@ -90,8 +90,8 @@ every parameter and structural equation in one place for review.
 | `lvc` | `log(14.8)` L per 70 kg | Supplementary Table S5 (`Vc (L/70 kg)` = 14.8, RSE 33.2%) |
 | `lq` | `log(29.4)` L/h per 70 kg | Supplementary Table S5 (`Q (L/hr/70 kg)` = 29.4, RSE 23.3%) |
 | `lvp` | `log(22.0)` L per 70 kg | Supplementary Table S5 (`Vp (L/70 kg)` = 22.0, RSE 17.0%) |
-| `e_wt_cl_q` | `fixed(0.75)` | Methods; Supplementary Table S5 (`WT` = 0.75 FIX) and final Q equation |
-| `e_wt_vc_vp` | `fixed(1)` | Methods; Supplementary Table S5 (`WT` = 1.0 FIX) and final Vp equation |
+| `cov_wt_cl_q` | `fixed(0.75)` | Methods; Supplementary Table S5 (`WT` = 0.75 FIX) and final Q equation |
+| `cov_wt_vc_vp` | `fixed(1)` | Methods; Supplementary Table S5 (`WT` = 1.0 FIX) and final Vp equation |
 | `tmat50` | `fixed(47.7)` weeks | Methods Eq. 1; Supplementary Table S5 final CL equation (Rhodin 2009) |
 | `hill_mat` | `fixed(3.4)` | Methods Eq. 1; Supplementary Table S5 final CL equation (Rhodin 2009) |
 | `cl_pna_famp` | `0.542 - 1` (`-0.458`) | Methods Eq. 2; Supplementary Table S5 (`theta_M` = 0.542, RSE 20.3%) |
@@ -109,8 +109,8 @@ every parameter and structural equation in one place for review.
 |---|---|---|
 | `lcl` | `log(12.6)` L/h per 70 kg | Supplementary Table S6 (`CL (L/hr/70 kg)` = 12.6, RSE 5.6%) |
 | `lvc` | `log(23.9)` L per 70 kg | Supplementary Table S6 (`Vd (L/70 kg)` = 23.9, RSE 8.4%) |
-| `e_wt_cl` | `fixed(0.75)` | Methods; Supplementary Table S6 (`WT` = 0.75 FIX) |
-| `e_wt_vc` | `fixed(1)` | Methods; Supplementary Table S6 (`WT` = 1.0 FIX) |
+| `cov_wt_cl` | `fixed(0.75)` | Methods; Supplementary Table S6 (`WT` = 0.75 FIX) |
+| `cov_wt_vc` | `fixed(1)` | Methods; Supplementary Table S6 (`WT` = 1.0 FIX) |
 | `tmat50` | `fixed(47.7)` weeks | Methods Eq. 1; Supplementary Table S6 final CL equation (Rhodin 2009) |
 | `hill_mat` | `fixed(3.4)` | Methods Eq. 1; Supplementary Table S6 final CL equation (Rhodin 2009) |
 | `cl_pna_famp` | `fixed(0.449 - 1)` (`-0.551`) | Results; Supplementary Table S6 (`theta_M` = 0.449 fixed from Kane 2021) |

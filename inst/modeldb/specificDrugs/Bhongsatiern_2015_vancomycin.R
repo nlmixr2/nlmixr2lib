@@ -170,8 +170,8 @@ Bhongsatiern_2015_vancomycin <- function() {
     lvc <- log(0.905); label("Typical central volume of distribution at WT=1.5 kg (L)")                         # Table 3: theta2 - V = 0.905 L (RSE 3.16%, 95% CI 0.85-0.96)
 
     # Estimated covariate power exponents on clearance
-    e_wt_cl   <- 0.585; label("Power exponent on (WT/1.5) for CL (unitless)")    # Table 3: theta3 = 0.585 (RSE 10.9%, 95% CI 0.46-0.71)
-    e_crcl_cl <- 0.720; label("Power exponent on (CRCL/36) for CL (unitless)")   # Table 3: theta4 = 0.720 (RSE 9.32%, 95% CI 0.59-0.85)
+    cov_wt_cl   <- 0.585; label("Power exponent on (WT/1.5) for CL (unitless)")    # Table 3: theta3 = 0.585 (RSE 10.9%, 95% CI 0.46-0.71)
+    cov_crcl_cl <- 0.720; label("Power exponent on (CRCL/36) for CL (unitless)")   # Table 3: theta4 = 0.720 (RSE 9.32%, 95% CI 0.59-0.85)
 
     # Inter-individual variability (exponential error model with CL-V covariance block)
     # Table 3: BSV (omega11) - CL = 0.037 (RSE 28.5%, 19.2% CV), BSV (omega21) - CL ~ V = 0.029 (RSE 34.2%), BSV (omega22) - V = 0.055 (RSE 35.1%, 23.5% CV)
@@ -187,7 +187,7 @@ Bhongsatiern_2015_vancomycin <- function() {
     #    TVCL = theta1 * (CWT/1.5)^theta3 * (CrCL/36)^theta4 * (PMA/33)
     #    TVV  = theta2 * (CWT/1.5)
     #    (PMA/33) on CL and (CWT/1.5) on V carry no exponent in the final equations.
-    cl <- exp(lcl + etalcl) * (WT / 1.5)^e_wt_cl * (CRCL / 36)^e_crcl_cl * (PAGE / 33)
+    cl <- exp(lcl + etalcl) * (WT / 1.5)^cov_wt_cl * (CRCL / 36)^cov_crcl_cl * (PAGE / 33)
     vc <- exp(lvc + etalvc) * (WT / 1.5)
 
     # 2. Micro-constants

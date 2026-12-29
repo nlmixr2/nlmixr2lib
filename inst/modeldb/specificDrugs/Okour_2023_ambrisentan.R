@@ -80,8 +80,8 @@ Okour_2023_ambrisentan <- function() {
     # Exponents 0.75 (clearances) and 1 (volumes) are confirmed for CL/F and Vc/F
     # by the reported 20-77 kg ranges (CL/F 0.457-1.26 L/h; Vc/F 3.51-13.5 L)
     # and extended to Q/F and Vp/F per standard theoretical allometry.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight (/70 kg) on CL/F and Q/F; theoretical value (unitless)") # Results: weight effect on CL/F held at theoretical allometric value (0.75); applied to Q/F as well
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight (/70 kg) on Vc/F and Vp/F; theoretical value (unitless)") # Results: weight effect on V/F held at theoretical allometric value (1; linear in weight); applied to Vp/F as well
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight (/70 kg) on CL/F and Q/F; theoretical value (unitless)") # Results: weight effect on CL/F held at theoretical allometric value (0.75); applied to Q/F as well
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight (/70 kg) on Vc/F and Vp/F; theoretical value (unitless)") # Results: weight effect on V/F held at theoretical allometric value (1; linear in weight); applied to Vp/F as well
 
     # Inter-individual variability was not reported in the PAGE 31 abstract.
     # Encoded as fixed(0) rather than class-typical placeholders; see vignette
@@ -100,8 +100,8 @@ Okour_2023_ambrisentan <- function() {
 
   model({
     # 1. Theoretical allometric weight scaling (reference weight 70 kg)
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v  <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Individual PK parameters
     cl   <- exp(lcl + etalcl) * wt_cl

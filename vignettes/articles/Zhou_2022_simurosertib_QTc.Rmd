@@ -77,7 +77,7 @@ str(rxode2::rxode(readModelDb("Zhou_2022_simurosertib_QTcF"))$population)
 | Item | Source | Model element |
 |---|---|---|
 | QTcF / HR structure | Equation 1 | `QTcF` / `hr <- e0 + etae0 + time_effect + slope * conc` |
-| QTcP structure | Equations 2-3 | `qt <- (e0 + etae0) * (RR / 1000)^e_rr_e0 + time_effect + slope * conc` |
+| QTcP structure | Equations 2-3 | `qt <- (e0 + etae0) * (RR / 1000)^cov_rr_e0 + time_effect + slope * conc` |
 | COVTIME reference (day 1, 0 h) | Methods, "Concentration-ECG Simulations" | `STUDY_DAY = 1`, `NTIME = 0` |
 | QTcF BASE, SLP, 15 D:H effects, OMEGA, SIGMA | Table 2 | `Zhou_2022_simurosertib_QTcF` `ini()` |
 | HR BASE, SLP, 15 D:H effects, OMEGA, SIGMA | Table S3 | `Zhou_2022_simurosertib_HR` `ini()` |

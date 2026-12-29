@@ -109,15 +109,15 @@ and the cited bicarbonate/furosemide turnover submodel in Heming 2011.
 | `lkel` (K-PD elimination rate) | `fixed(log(log(2)/0.25))` 1/day | Table 1 'Half life, day' = 0.25 (fixed); Methods (6 h) |
 | `lemax` (maximal effect) | `fixed(log(1))` | Table 1 'Emax' = 1 (fixed); Results |
 | `lrbase` (`Bicar0`) | `log(35.4)` mmol/L | Table 1 'Bicar0, mmol l-1' = 35.4 (2% rse) |
-| `e_saps_ii_rbase` | `-0.11` | Table 1 'x by SAPS effect, [SAPS II/50]^-0.11' (41% rse) |
-| `e_steroid_rbase` | `1.10` | Table 1 'x by corticosteroid effect, if present' (40% rse) |
-| `e_chloride_rbase` | `-1.17` | Table 1 'x by serum chloride effect, [Chloride/100]^-1.17' (18% rse) |
+| `cov_saps_ii_rbase` | `-0.11` | Table 1 'x by SAPS effect, [SAPS II/50]^-0.11' (41% rse) |
+| `cov_steroid_rbase` | `1.10` | Table 1 'x by corticosteroid effect, if present' (40% rse) |
+| `cov_chloride_rbase` | `-1.17` | Table 1 'x by serum chloride effect, [Chloride/100]^-1.17' (18% rse) |
 | `lkout` (bicarbonate loss rate) | `log(0.314)` 1/day | Table 1 'kout, day-1' = 0.314 (20% rse) |
 | `lea50` (`A50`) | `log(163)` mg | Table 1 'A50' = 163 (27% rse) |
 | `led50_furosemide` (`Furosemide50`) | `log(204)` mg/day | Table 1 'Furosemide50' = 204 (%rse not reported) |
 | `lrbase_mv` (`MV0`) | `log(11.1)` L/min | Table 1 'MV0, l min-1' = 11.1 (5% rse) |
-| `e_ventilation_volume_assist_rbase_mv` | `0.92` | Table 1 'x by volume-assist ventilation effect, if present' (2% rse) |
-| `e_sexf_rbase_mv` | `0.82` | Table 1 'x by 0.82 if gender = female' (30% rse) |
+| `cov_ventilation_volume_assist_rbase_mv` | `0.92` | Table 1 'x by volume-assist ventilation effect, if present' (2% rse) |
+| `cov_sexf_rbase_mv` | `0.82` | Table 1 'x by 0.82 if gender = female' (30% rse) |
 | `bicar_mv` (`BICAR.MV`) | `0.67` | Table 1 'x by serum bicarbonate effect, [37.5/Bicar(t)]^0.67' (14% rse) |
 | `lrbase_paco2` (`PaCO20`) | `log(54.4)` mmHg | Table 1 'PaCO20, mmHg' = 54.4 (2% rse) |
 | `lmv_paco2` (`MV.PaCO2`) | `log(0.71)` | Table 1 'x by minute ventilation effect, [MV0/MV]^0.71' (21% rse) |

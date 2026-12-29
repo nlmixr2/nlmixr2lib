@@ -187,12 +187,12 @@ Chasseloup_2024_bedaquiline <- function() {
     lvp_m2 <- log(862);  label("Apparent M2 peripheral volume Vp1,MET/Fm (L)")                                   # Poster Table 1: Vp1,MET/Fm = 862 L (6.7% RSE, 95% CI 748-970)
 
     # Covariate effects (Poster Table 1 and footnotes a-d)
-    e_race_black_cl            <-  0.711; label("Fractional change in CL_PAR/F and CL_MET/Fm for Black race (fraction)") # Poster Table 1: Effect_Black,CL_PAR/F = 71.1% (13.4% RSE); Effect_Black,CL_MET/Fm fixed to Effect_Black,CL_PAR/F
-    e_dis_healthy_cl           <-  0.450; label("Fractional change in CL_PAR/F for HVs or study C202 (fraction)")        # Poster Table 1: Effect_HV,202,CL_PAR/F = 45.0% (28.6% RSE, 95% CI 23.9-72.6)
-    e_sexf_vc                  <- -0.258; label("Fractional change in Vc,PAR/F for female sex (fraction)")               # Poster Table 1: Effect_Sex,Vc,PAR/F = -25.8% (35.9% RSE, 95% CI -42.7 to -6.2)
-    e_study_cde102_c104_fdepot <-  1.49;  label("Relative bioavailability for HV multiple-dose studies 102 and C104 (unitless)") # Poster Table 1: F_HV-MD = 1.49 (9.7% RSE, 95% CI 1.23-1.82)
-    e_study_hvsd_c202_fdepot   <-  1.93;  label("Relative bioavailability for studies C109, C110, C111, C202, and TBC1003 (unitless)") # Poster Table 1: F_HV-SD,DS-TB = 1.93 (5.3% RSE, 95% CI 1.74-2.14)
-    e_dis_healthy_fm           <-  0.481; label("Fractional reduction in FM for healthy volunteers (fraction)")          # Poster Table 1: Effect_HV,FM = 48.1% (10.2% RSE, 95% CI 38.1-57.4); footnote d: FM_MDR-TB * (1 - 0.481)
+    cov_race_black_cl            <-  0.711; label("Fractional change in CL_PAR/F and CL_MET/Fm for Black race (fraction)") # Poster Table 1: Effect_Black,CL_PAR/F = 71.1% (13.4% RSE); Effect_Black,CL_MET/Fm fixed to Effect_Black,CL_PAR/F
+    cov_dis_healthy_cl           <-  0.450; label("Fractional change in CL_PAR/F for HVs or study C202 (fraction)")        # Poster Table 1: Effect_HV,202,CL_PAR/F = 45.0% (28.6% RSE, 95% CI 23.9-72.6)
+    cov_sexf_vc                  <- -0.258; label("Fractional change in Vc,PAR/F for female sex (fraction)")               # Poster Table 1: Effect_Sex,Vc,PAR/F = -25.8% (35.9% RSE, 95% CI -42.7 to -6.2)
+    cov_study_cde102_c104_fdepot <-  1.49;  label("Relative bioavailability for HV multiple-dose studies 102 and C104 (unitless)") # Poster Table 1: F_HV-MD = 1.49 (9.7% RSE, 95% CI 1.23-1.82)
+    cov_study_hvsd_c202_fdepot   <-  1.93;  label("Relative bioavailability for studies C109, C110, C111, C202, and TBC1003 (unitless)") # Poster Table 1: F_HV-SD,DS-TB = 1.93 (5.3% RSE, 95% CI 1.74-2.14)
+    cov_dis_healthy_fm           <-  0.481; label("Fractional reduction in FM for healthy volunteers (fraction)")          # Poster Table 1: Effect_HV,FM = 48.1% (10.2% RSE, 95% CI 38.1-57.4); footnote d: FM_MDR-TB * (1 - 0.481)
 
     # Inter-individual variability (BSV, Poster Table 1; converted from %CV via omega^2 = log(1 + CV^2))
     etalcl + etalcl_m2 ~ c(
@@ -220,11 +220,11 @@ Chasseloup_2024_bedaquiline <- function() {
     is_hv_or_c202    <- DIS_HEALTHY + STUDY_C202 * (1 - DIS_HEALTHY)
     is_hv_sd_or_c202 <- DIS_HEALTHY * (1 - STUDY_CDE102_C104) + STUDY_C202 * (1 - DIS_HEALTHY)
 
-    cl_black <- 1 + e_race_black_cl * RACE_BLACK
-    cl_pop   <- 1 + e_dis_healthy_cl * is_hv_or_c202
-    vc_sex   <- 1 + e_sexf_vc * SEXF
-    f_study  <- 1 + (e_study_cde102_c104_fdepot - 1) * STUDY_CDE102_C104 +
-      (e_study_hvsd_c202_fdepot - 1) * is_hv_sd_or_c202
+    cl_black <- 1 + cov_race_black_cl * RACE_BLACK
+    cl_pop   <- 1 + cov_dis_healthy_cl * is_hv_or_c202
+    vc_sex   <- 1 + cov_sexf_vc * SEXF
+    f_study  <- 1 + (cov_study_cde102_c104_fdepot - 1) * STUDY_CDE102_C104 +
+      (cov_study_hvsd_c202_fdepot - 1) * is_hv_sd_or_c202
 
     # 2. Individual PK parameters
     cl  <- exp(lcl + etalcl) * cl_black * cl_pop
@@ -248,7 +248,7 @@ Chasseloup_2024_bedaquiline <- function() {
     f_bio         <- exp(lfdepot + etalfdepot) * f_study
 
     # Fraction metabolized and M2 metabolite parameters
-    fm_m2 <- fm * (1 - e_dis_healthy_fm * DIS_HEALTHY) * exp(etafm)
+    fm_m2 <- fm * (1 - cov_dis_healthy_fm * DIS_HEALTHY) * exp(etafm)
     cl_m2 <- exp(lcl_m2 + etalcl_m2) * cl_black
     vc_m2 <- vc
     q_m2  <- exp(lq_m2 + etalq_m2)

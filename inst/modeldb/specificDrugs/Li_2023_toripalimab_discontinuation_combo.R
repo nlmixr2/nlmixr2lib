@@ -55,13 +55,13 @@ Li_2023_toripalimab_discontinuation_combo <- function() {
     # 0.0-135.5 ug/mL; linear logit regression R^2 = 0.99990,
     # max |residual| = 0.049 logit).
     logit_ref   <- 1.929;    label("Logit of AE-discontinuation probability at CAV = 0 in combination therapy (unitless)") # Figure 3C fitted curve, digitised; intercept 1.92903 (not printed)
-    e_cav_logit <- -0.04135; label("Log-odds of AE discontinuation per 1 ug/mL increase in toripalimab CAV (1/(ug/mL))") # Figure 3C fitted curve, digitised; slope -0.041345 per ug/mL (not printed)
+    cov_cav_logit <- -0.04135; label("Log-odds of AE discontinuation per 1 ug/mL increase in toripalimab CAV (1/(ug/mL))") # Figure 3C fitted curve, digitised; slope -0.041345 per ug/mL (not printed)
 
     addSd_prob_treatment_discontinuation <- fixed(0.001); label("Placeholder additive residual SD on typical-value event probability; source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_discontinuation <- logit_ref + e_cav_logit * CAV
+    logit_discontinuation <- logit_ref + cov_cav_logit * CAV
     prob_treatment_discontinuation <- expit(logit_discontinuation)
     prob_treatment_discontinuation ~ add(addSd_prob_treatment_discontinuation)
   })

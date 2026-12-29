@@ -146,19 +146,19 @@ Lammers_2018_midazolam <- function() {
     label("1-OH-midazolam-O-glucuronide apparent central volume of distribution V/(f_1ohm*f_hmg) (L)") # Table 2: 1-OH-MDZ-Glc V1 = 5.60 L (95% CI 4.84-6.36)
 
     # Covariate effects -- 36-h short-term fasting (Eq. 4, Table 2)
-    e_fasted_36h_cl <- 1.12
+    cov_fasted_36h_cl <- 1.12
     label("Multiplicative effect of 36-h fasting on midazolam CL (unitless)") # Table 2: Midazolam 'theta_Cl 36 h fasting' = 1.12 (95% CI 1.05-1.19, p < 0.01)
-    e_fasted_36h_cl_1ohm <- 0.87
+    cov_fasted_36h_cl_1ohm <- 0.87
     label("Multiplicative effect of 36-h fasting on 1-OH-midazolam apparent CL (unitless)") # Table 2: 1-OH-MDZ 'theta_Cl 36 h fasting' = 0.87 (95% CI 0.80-0.95, p < 0.01)
-    e_fasted_36h_cl_hmg <- 0.80
+    cov_fasted_36h_cl_hmg <- 0.80
     label("Multiplicative effect of 36-h fasting on 1-OH-midazolam-O-glucuronide apparent CL (unitless)") # Table 2: 1-OH-MDZ-Glc 'theta_Cl 36 h fasting' = 0.80 (95% CI 0.68-0.93, p < 0.01)
 
     # Covariate effects -- 3-day hypercaloric high-fat diet (Eq. 4, Table 2; retained in final model despite p > 0.05)
-    e_fed_highfat_3d_cl <- 1.05
+    cov_fed_highfat_3d_cl <- 1.05
     label("Multiplicative effect of 3-day high-fat diet on midazolam CL (unitless)") # Table 2: Midazolam 'theta_Cl high fat diet' = 1.05 (95% CI 0.93-1.17, p > 0.05)
-    e_fed_highfat_3d_cl_1ohm <- 1.04
+    cov_fed_highfat_3d_cl_1ohm <- 1.04
     label("Multiplicative effect of 3-day high-fat diet on 1-OH-midazolam apparent CL (unitless)") # Table 2: 1-OH-MDZ 'theta_Cl high fat diet' = 1.04 (95% CI 0.92-1.16, p > 0.05)
-    e_fed_highfat_3d_cl_hmg <- 0.97
+    cov_fed_highfat_3d_cl_hmg <- 0.97
     label("Multiplicative effect of 3-day high-fat diet on 1-OH-midazolam-O-glucuronide apparent CL (unitless)") # Table 2: 1-OH-MDZ-Glc 'theta_Cl high fat diet' = 0.97 (95% CI 0.85-1.10, p > 0.05)
 
     # Inter-individual variability -- independent log-normal IIV on CL (omega^2 = log(1 + CV^2); Table 2)
@@ -178,8 +178,8 @@ Lammers_2018_midazolam <- function() {
   model({
     # 1. Individual PK parameters (Eq. 4, Table 2)
     cl <- exp(lcl + etalcl) *
-      e_fasted_36h_cl^FASTED_36H *
-      e_fed_highfat_3d_cl^FED_HIGHFAT_3D
+      cov_fasted_36h_cl^FASTED_36H *
+      cov_fed_highfat_3d_cl^FED_HIGHFAT_3D
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
@@ -187,13 +187,13 @@ Lammers_2018_midazolam <- function() {
     vp2 <- vp # Results: first and second peripheral volumes equalized (V3 = V2)
 
     cl_1ohm <- exp(lcl_1ohm + etalcl_1ohm) *
-      e_fasted_36h_cl_1ohm^FASTED_36H *
-      e_fed_highfat_3d_cl_1ohm^FED_HIGHFAT_3D
+      cov_fasted_36h_cl_1ohm^FASTED_36H *
+      cov_fed_highfat_3d_cl_1ohm^FED_HIGHFAT_3D
     vc_1ohm <- exp(lvc_1ohm)
 
     cl_hmg <- exp(lcl_hmg + etalcl_hmg) *
-      e_fasted_36h_cl_hmg^FASTED_36H *
-      e_fed_highfat_3d_cl_hmg^FED_HIGHFAT_3D
+      cov_fasted_36h_cl_hmg^FASTED_36H *
+      cov_fed_highfat_3d_cl_hmg^FED_HIGHFAT_3D
     vc_hmg <- exp(lvc_hmg)
 
     # 2. Micro-rate constants (Fig. 1)

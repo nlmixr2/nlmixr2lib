@@ -73,14 +73,14 @@ Every parameter estimate and structural equation in
 | `lmtt` (MTT) | `log(0.696)` h (95% CI 0.586, 0.826) | Poster Table 2; Abstract Results |
 | `lka` (KA) | `log(3.75)` 1/h (95% CI 2.76, 5.11) | Poster Table 2 |
 | `ntr` (transit compartments) | `fixed(5)` | Abstract Results; Poster Model Development |
-| `e_wt_cl_q` (allometry CL/Q) | `fixed(0.75)` (ref 40 kg) | Abstract Results; Poster Table 2 footnote; Figure 1 |
-| `e_wt_vc_vp` (allometry Vc/Vp) | `fixed(1)` (ref 40 kg) | Abstract Results; Poster Table 2 footnote; Figure 1 |
-| `e_trt_bftaf_cl` (CL/F ~ B/F/TAF) | `1.14` (95% CI 1.07, 1.22) | Poster Table 2 |
-| `e_trt_ecftdf_cl` (CL/F ~ E/C/F/TDF) | `0.934` (95% CI 0.859, 1.01) | Poster Table 2 |
-| `e_trt_boosted_atv_ftaf_cl` (CL/F ~ boosted ATV + F/TAF) | `0.945` (95% CI 0.865, 1.03) | Poster Table 2 |
-| `e_trt_boosted_drv_ftaf_cl` (CL/F ~ boosted DRV + F/TAF) | `0.879` (95% CI 0.787, 0.982) | Poster Table 2 |
-| `e_trt_lpvr_ftaf_cl` (CL/F ~ LPV/r + F/TAF) | `1.28` (95% CI 1.15, 1.42) | Poster Table 2 |
-| `e_trt_other_ftaf_cl` (CL/F ~ other + F/TAF) | `1.12` (95% CI 0.958, 1.32) | Poster Table 2 |
+| `cov_wt_cl_q` (allometry CL/Q) | `fixed(0.75)` (ref 40 kg) | Abstract Results; Poster Table 2 footnote; Figure 1 |
+| `cov_wt_vc_vp` (allometry Vc/Vp) | `fixed(1)` (ref 40 kg) | Abstract Results; Poster Table 2 footnote; Figure 1 |
+| `cov_trt_bftaf_cl` (CL/F ~ B/F/TAF) | `1.14` (95% CI 1.07, 1.22) | Poster Table 2 |
+| `cov_trt_ecftdf_cl` (CL/F ~ E/C/F/TDF) | `0.934` (95% CI 0.859, 1.01) | Poster Table 2 |
+| `cov_trt_boosted_atv_ftaf_cl` (CL/F ~ boosted ATV + F/TAF) | `0.945` (95% CI 0.865, 1.03) | Poster Table 2 |
+| `cov_trt_boosted_drv_ftaf_cl` (CL/F ~ boosted DRV + F/TAF) | `0.879` (95% CI 0.787, 0.982) | Poster Table 2 |
+| `cov_trt_lpvr_ftaf_cl` (CL/F ~ LPV/r + F/TAF) | `1.28` (95% CI 1.15, 1.42) | Poster Table 2 |
+| `cov_trt_other_ftaf_cl` (CL/F ~ other + F/TAF) | `1.12` (95% CI 0.958, 1.32) | Poster Table 2 |
 | `etalcl` (IIV CL/F variance) | `0.0464` (CV 21.8%, 95% CI 0.0367-0.0561, shrinkage 9.25%) | Poster Table 2 |
 | `etalvc` (IIV Vc/F variance) | `0.0496` (CV 22.5%, 95% CI 0.0222-0.0770, shrinkage 37.4%) | Poster Table 2 |
 | `etalmtt` (IIV MTT variance) | `1.36` (CV 170%, 95% CI 1.07-1.64, shrinkage 16.1%) | Poster Table 2 |

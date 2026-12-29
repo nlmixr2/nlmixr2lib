@@ -151,18 +151,18 @@ Bei_2020_nivolumab_os_mel <- function() {
     # no baseline hazard is encoded; see the vignette.
     # No IIV, no residual error and no observation endpoint.
     # ==================================================================
-    e_ecog_ge1_haz <- 0.326; label("Log hazard ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S4, ECOG PS (>0:0): 0.326 (SE 0.214; HR 1.39)
-    e_sex_male_haz <- -0.056; label("Log hazard ratio for male versus female (unitless)") # Table S4, Sex (male:female): -0.056 (SE 0.228; HR 0.95)
-    e_prior_ipi_haz <- -0.093; label("Log hazard ratio for prior anti-CTLA-4 treatment (unitless)") # Table S4, Prior anti-CTLA-4 treatment (yes:no): -0.093 (SE 0.291; HR 0.91)
-    e_prior_systemic_haz <- 0.081; label("Log hazard ratio for prior systemic treatment (unitless)") # Table S4, Prior treatment (yes:no): 0.081 (SE 0.289; HR 1.08)
-    e_ldhr_haz <- 0.755; label("Log hazard ratio per unit natural-log LDH/ULN (unitless)") # Table S4, log(LDH/LDH_ULN): 0.755 (SE 0.174; HR 2.13)
-    e_age_haz <- -0.006; label("Log hazard ratio per year of age (1/year)") # Table S4, Age (year): -0.006 (SE 0.007; HR 0.99)
-    e_cav_haz <- 0.492; label("Log hazard ratio per unit natural-log Cavgd28 (unitless)") # Table S4, log(Cavgd28) (ug/mL): 0.492 (SE 0.168; HR 1.64)
-    e_cli_haz <- 0.169; label("Log hazard ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S4, Baseline clearance (mL/h): 0.169 (SE 0.022; HR 1.18)
-    e_wt_haz <- -0.034; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S4, Body weight (kg): -0.034 (SE 0.007; HR 0.97)
-    e_tumsz_haz <- -0.003; label("Log hazard ratio per cm of baseline tumour size (1/cm)") # Table S4, Baseline tumor size (cm): -0.003 (SE 0.013; HR 1.00)
-    e_tnm_m1c_haz <- 0.121; label("Log hazard ratio for M-stage M1c versus M0/M1a/M1b (unitless)") # Table S4, M-stage (M1C:M0/M1A/M1B): 0.121 (SE 0.240; HR 1.13)
-    e_race_japanese_haz <- 0.097; label("Log hazard ratio for Japanese versus non-Japanese (unitless)") # Table S4, Ethnicity (Japanese:non-Japanese): 0.097 (SE 0.385; HR 1.10)
+    cov_ecog_ge1_haz <- 0.326; label("Log hazard ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S4, ECOG PS (>0:0): 0.326 (SE 0.214; HR 1.39)
+    cov_sex_male_haz <- -0.056; label("Log hazard ratio for male versus female (unitless)") # Table S4, Sex (male:female): -0.056 (SE 0.228; HR 0.95)
+    cov_prior_ipi_haz <- -0.093; label("Log hazard ratio for prior anti-CTLA-4 treatment (unitless)") # Table S4, Prior anti-CTLA-4 treatment (yes:no): -0.093 (SE 0.291; HR 0.91)
+    cov_prior_systemic_haz <- 0.081; label("Log hazard ratio for prior systemic treatment (unitless)") # Table S4, Prior treatment (yes:no): 0.081 (SE 0.289; HR 1.08)
+    cov_ldhr_haz <- 0.755; label("Log hazard ratio per unit natural-log LDH/ULN (unitless)") # Table S4, log(LDH/LDH_ULN): 0.755 (SE 0.174; HR 2.13)
+    cov_age_haz <- -0.006; label("Log hazard ratio per year of age (1/year)") # Table S4, Age (year): -0.006 (SE 0.007; HR 0.99)
+    cov_cav_haz <- 0.492; label("Log hazard ratio per unit natural-log Cavgd28 (unitless)") # Table S4, log(Cavgd28) (ug/mL): 0.492 (SE 0.168; HR 1.64)
+    cov_cli_haz <- 0.169; label("Log hazard ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S4, Baseline clearance (mL/h): 0.169 (SE 0.022; HR 1.18)
+    cov_wt_haz <- -0.034; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S4, Body weight (kg): -0.034 (SE 0.007; HR 0.97)
+    cov_tumsz_haz <- -0.003; label("Log hazard ratio per cm of baseline tumour size (1/cm)") # Table S4, Baseline tumor size (cm): -0.003 (SE 0.013; HR 1.00)
+    cov_tnm_m1c_haz <- 0.121; label("Log hazard ratio for M-stage M1c versus M0/M1a/M1b (unitless)") # Table S4, M-stage (M1C:M0/M1A/M1B): 0.121 (SE 0.240; HR 1.13)
+    cov_race_japanese_haz <- 0.097; label("Log hazard ratio for Japanese versus non-Japanese (unitless)") # Table S4, Ethnicity (Japanese:non-Japanese): 0.097 (SE 0.385; HR 1.10)
   })
 
   model({
@@ -173,18 +173,18 @@ Bei_2020_nivolumab_os_mel <- function() {
 
     # Linear predictor against the all-zero reference patient. Only
     # differences in lhr between two covariate settings are meaningful.
-    lhr <- e_ecog_ge1_haz * ECOG_GE1 +
-      e_sex_male_haz * (1 - SEXF) +
-      e_prior_ipi_haz * PRIOR_IPI +
-      e_prior_systemic_haz * PRIOR_SYSTEMIC +
-      e_ldhr_haz * log(LDHR) +
-      e_age_haz * AGE +
-      e_cav_haz * log(CAV) +
-      e_cli_haz * cli_mlh +
-      e_wt_haz * WT +
-      e_tumsz_haz * tumsz_cm +
-      e_tnm_m1c_haz * TNM_M1C +
-      e_race_japanese_haz * RACE_JAPANESE
+    lhr <- cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_sex_male_haz * (1 - SEXF) +
+      cov_prior_ipi_haz * PRIOR_IPI +
+      cov_prior_systemic_haz * PRIOR_SYSTEMIC +
+      cov_ldhr_haz * log(LDHR) +
+      cov_age_haz * AGE +
+      cov_cav_haz * log(CAV) +
+      cov_cli_haz * cli_mlh +
+      cov_wt_haz * WT +
+      cov_tumsz_haz * tumsz_cm +
+      cov_tnm_m1c_haz * TNM_M1C +
+      cov_race_japanese_haz * RACE_JAPANESE
 
     hr <- exp(lhr)
   })

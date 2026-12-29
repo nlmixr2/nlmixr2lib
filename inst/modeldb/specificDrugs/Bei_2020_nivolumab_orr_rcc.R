@@ -137,16 +137,16 @@ Bei_2020_nivolumab_orr_rcc <- function() {
     # equation) is printed, so none is encoded; see the vignette.
     # No IIV, no residual error and no observation endpoint.
     # ==================================================================
-    e_cav_logit <- -0.25; label("Log odds ratio per unit natural-log Cavgd28 (unitless)") # Table S5, log(Cavgd28) (ug/mL): -0.250 (SE 0.373; OR 0.78)
-    e_sexf_logit <- -0.852; label("Log odds ratio for female versus male (unitless)") # Table S5, Sex (female:male): -0.852 (SE 0.324; OR 0.43)
-    e_mskcc_intermediate_logit <- -0.04; label("Log odds ratio for MSKCC intermediate versus favourable risk (unitless)") # Table S5, MSKCC risk group (intermediate:favorable): -0.040 (SE 0.266; OR 0.96)
-    e_mskcc_poor_logit <- 0.349; label("Log odds ratio for MSKCC poor versus favourable risk (unitless)") # Table S5, MSKCC risk group (poor:favorable): 0.349 (SE 0.357; OR 1.42)
-    e_age_logit <- 0.016; label("Log odds ratio per year of age (1/year)") # Table S5, Age (years): 0.016 (SE 0.011; OR 1.02)
-    e_wt_logit <- 0.006; label("Log odds ratio per kg of baseline body weight (1/kg)") # Table S5, Body weight (kg): 0.006 (SE 0.007; OR 1.01)
-    e_plt_logit <- 0.001; label("Log odds ratio per 10^9/L of baseline platelet count (L/10^9)") # Table S5, Baseline platelets (x10^3/uL): 0.001 (SE 0.001; OR 1.00)
-    e_neut_logit <- 0.038; label("Log odds ratio per 10^9/L of baseline neutrophil count (L/10^9)") # Table S5, Baseline ANC (x10^3/uL): 0.038 (SE 0.065; OR 1.04)
-    e_n_prior_lines_logit <- -0.007; label("Log odds ratio for two versus fewer than two prior cancer therapies (unitless)") # Table S5, Number of prior cancer therapies (2:<2): -0.007 (SE 0.248; OR 0.99)
-    e_cli_logit <- -0.128; label("Log odds ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S5, Baseline clearance (mL/hr): -0.128 (SE 0.042; OR 0.88)
+    cov_cav_logit <- -0.25; label("Log odds ratio per unit natural-log Cavgd28 (unitless)") # Table S5, log(Cavgd28) (ug/mL): -0.250 (SE 0.373; OR 0.78)
+    cov_sexf_logit <- -0.852; label("Log odds ratio for female versus male (unitless)") # Table S5, Sex (female:male): -0.852 (SE 0.324; OR 0.43)
+    cov_mskcc_intermediate_logit <- -0.04; label("Log odds ratio for MSKCC intermediate versus favourable risk (unitless)") # Table S5, MSKCC risk group (intermediate:favorable): -0.040 (SE 0.266; OR 0.96)
+    cov_mskcc_poor_logit <- 0.349; label("Log odds ratio for MSKCC poor versus favourable risk (unitless)") # Table S5, MSKCC risk group (poor:favorable): 0.349 (SE 0.357; OR 1.42)
+    cov_age_logit <- 0.016; label("Log odds ratio per year of age (1/year)") # Table S5, Age (years): 0.016 (SE 0.011; OR 1.02)
+    cov_wt_logit <- 0.006; label("Log odds ratio per kg of baseline body weight (1/kg)") # Table S5, Body weight (kg): 0.006 (SE 0.007; OR 1.01)
+    cov_plt_logit <- 0.001; label("Log odds ratio per 10^9/L of baseline platelet count (L/10^9)") # Table S5, Baseline platelets (x10^3/uL): 0.001 (SE 0.001; OR 1.00)
+    cov_neut_logit <- 0.038; label("Log odds ratio per 10^9/L of baseline neutrophil count (L/10^9)") # Table S5, Baseline ANC (x10^3/uL): 0.038 (SE 0.065; OR 1.04)
+    cov_n_prior_lines_logit <- -0.007; label("Log odds ratio for two versus fewer than two prior cancer therapies (unitless)") # Table S5, Number of prior cancer therapies (2:<2): -0.007 (SE 0.248; OR 0.99)
+    cov_cli_logit <- -0.128; label("Log odds ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S5, Baseline clearance (mL/hr): -0.128 (SE 0.042; OR 0.88)
   })
 
   model({
@@ -159,16 +159,16 @@ Bei_2020_nivolumab_orr_rcc <- function() {
 
     # Linear predictor against the all-zero reference patient. Only
     # differences in lor between two covariate settings are meaningful.
-    lor <- e_cav_logit * log(CAV) +
-      e_sexf_logit * SEXF +
-      e_mskcc_intermediate_logit * MSKCC_INTERMEDIATE +
-      e_mskcc_poor_logit * MSKCC_POOR +
-      e_age_logit * AGE +
-      e_wt_logit * WT +
-      e_plt_logit * PLT +
-      e_neut_logit * neut_e3 +
-      e_n_prior_lines_logit * prior_ge2 +
-      e_cli_logit * cli_mlh
+    lor <- cov_cav_logit * log(CAV) +
+      cov_sexf_logit * SEXF +
+      cov_mskcc_intermediate_logit * MSKCC_INTERMEDIATE +
+      cov_mskcc_poor_logit * MSKCC_POOR +
+      cov_age_logit * AGE +
+      cov_wt_logit * WT +
+      cov_plt_logit * PLT +
+      cov_neut_logit * neut_e3 +
+      cov_n_prior_lines_logit * prior_ge2 +
+      cov_cli_logit * cli_mlh
 
     odds_ratio <- exp(lor)
   })

@@ -88,9 +88,9 @@ come from the conference poster PDF (Tables 1 and 2, Figures 2-5).
 | Mouse | `lvc` | `log(16.8)` | Poster Table 1, Balb/c mice: `VC/F (mL)` = `16.8` (4.97% RSE) |
 | Mouse | `lq` | `log(0.0359)` | Poster Table 1, Balb/c mice: `Q/F (mL/h)` = `0.0359` (19.5% RSE) |
 | Mouse | `lvp` | `log(0.389)` | Poster Table 1, Balb/c mice: `VP/F (mL)` = `0.389` (11.8% RSE) |
-| Mouse | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Poster Table 1 footnote c (`allometric scaling on clearance & volume parameters`; exponents not printed, theory-based 0.75/1 assumed; reference 20 g from Fig 3) |
-| Mouse | `e_dose_cl` | `-0.0184` | Poster Table 1, Balb/c mice: `Dose effect on CL/F` = `-0.0184` (11.0% RSE), footnote d (`exponential function`) |
-| Mouse | `e_dose_fdepot` | `-0.0108` | Poster Table 1, Balb/c mice: `Dose effect on F` = `-0.0108` (19.4% RSE), footnote d (`exponential function`) |
+| Mouse | `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Poster Table 1 footnote c (`allometric scaling on clearance & volume parameters`; exponents not printed, theory-based 0.75/1 assumed; reference 20 g from Fig 3) |
+| Mouse | `cov_dose_cl` | `-0.0184` | Poster Table 1, Balb/c mice: `Dose effect on CL/F` = `-0.0184` (11.0% RSE), footnote d (`exponential function`) |
+| Mouse | `cov_dose_fdepot` | `-0.0108` | Poster Table 1, Balb/c mice: `Dose effect on F` = `-0.0108` (19.4% RSE), footnote d (`exponential function`) |
 | Mouse | `etalcl` | `log(1 + 0.162^2)` | Poster Table 1, Balb/c mice IIV on `CL/F` = `16.2 %CV` (9.64% RSE); all other PK IIVs reported as `-` and omitted |
 | Mouse | `expSd` | `sqrt(0.16)` (= `0.40`) | Poster Table 1, Balb/c mice: `Residual unexplained variabiliy, sigma` = `0.16` (5.89% RSE); NONMEM `$SIGMA` log-scale variance verified against Fig 2 VPC |
 | Mouse | `emax`, `hill`, `lauc50` | `fixed(100)`, `fixed(1)`, `log(66.0)` | Poster Fig 4 caption (`E0=0%, EMAX=100%`) and Table 2, Balb/c mice Liver: `Hill slope = 1 (fixed)`, `AUC50 = 66.0 ug*h/mL` (footnote c: no strain difference) |
@@ -100,8 +100,8 @@ come from the conference poster PDF (Tables 1 and 2, Figures 2-5).
 | Hamster | `lvc` | `log(345)` | Poster Table 1, Syrian hamster: `VC/F (mL)` = `345` (10.9% RSE) |
 | Hamster | `lq` | `log(7.45)` | Poster Table 1, Syrian hamster: `Q/F (mL/h)` = `7.45` (12.2% RSE) |
 | Hamster | `lvp` | `log(411)` | Poster Table 1, Syrian hamster: `VP/F (mL)` = `411` (31.2% RSE) |
-| Hamster | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Poster Table 1 footnote c (theory-based 0.75/1 assumed; reference 100 g from Fig 3) |
-| Hamster | `e_dose_cl` | `-0.0082` | Poster Table 1, Syrian hamster: `Dose effect on CL/F` = `-0.0082` (24.9% RSE), footnote d; no dose effect on F (`-`) |
+| Hamster | `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Poster Table 1 footnote c (theory-based 0.75/1 assumed; reference 100 g from Fig 3) |
+| Hamster | `cov_dose_cl` | `-0.0082` | Poster Table 1, Syrian hamster: `Dose effect on CL/F` = `-0.0082` (24.9% RSE), footnote d; no dose effect on F (`-`) |
 | Hamster | `etalfdepot`, `etalka` | `log(1 + 0.164^2)`, `log(1 + 0.444^2)` | Poster Table 1, Syrian hamster IIV: `F` = `16.4 %CV` (17.8% RSE), `KA` = `44.4 %CV` (25.6% RSE); CL/Vc/Q/Vp IIVs `-` and omitted |
 | Hamster | `expSd` | `sqrt(0.16)` (= `0.40`) | Poster Table 1, Syrian hamster: `Residual unexplained variabiliy, sigma` = `0.16` (6.51% RSE); NONMEM `$SIGMA` log-scale variance verified against Fig 2 VPC |
 | Hamster | `emax` | `fixed(100)` | Poster Fig 4 caption (`E0=0%, EMAX=100%`) |
@@ -781,7 +781,7 @@ stopifnot(
 - **Allometric scaling exponents and reference weights.** Poster Table 1
   footnote `c` specifies `"allometric scaling on clearance & volume parameters"`
   without printing the exponents or centering weights. Theory-based exponents
-  (`e_wt_cl = fixed(0.75)` on `CL/F` and `Q/F`; `e_wt_vc = fixed(1)` on `Vc/F`
+  (`cov_wt_cl = fixed(0.75)` on `CL/F` and `Q/F`; `cov_wt_vc = fixed(1)` on `Vc/F`
   and `Vp/F`) and the Poster Figure 3 typical simulation body weights (`20 g =
   0.020 kg` for Balb/c mice; `100 g = 0.100 kg` for Golden Syrian hamsters) are
   assumed.
@@ -789,8 +789,8 @@ stopifnot(
   footnote `d` states `"exponential function"` without printing the algebraic
   equation, dose units, or a centering value. Both models implement uncentered
   exponential terms on per-occasion weight-normalised dose (`DOSE_DNDI6148_MGKG`
-  in `mg/kg`): `CL/F = TVCL * exp(e_dose_cl * DOSE_DNDI6148_MGKG)` in both
-  species and `F = 1 * exp(e_dose_fdepot * DOSE_DNDI6148_MGKG)` in mice.
+  in `mg/kg`): `CL/F = TVCL * exp(cov_dose_cl * DOSE_DNDI6148_MGKG)` in both
+  species and `F = 1 * exp(cov_dose_fdepot * DOSE_DNDI6148_MGKG)` in mice.
   Simulated exposures across all 13 Poster Figure 3 treatment arms match visual
   readings of Figures 3, 4, and 5 within ~4-10%. The small residual offset (~7-9%
   lower `Cmax` and ~4-10% higher `AUCinf` than the printed curves) is consistent

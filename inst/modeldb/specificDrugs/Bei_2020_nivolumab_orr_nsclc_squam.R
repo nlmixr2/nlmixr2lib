@@ -185,22 +185,22 @@ Bei_2020_nivolumab_orr_nsclc_squam <- function() {
     # equation) is printed, so none is encoded; see the vignette.
     # No IIV, no residual error and no observation endpoint.
     # ==================================================================
-    e_cav_logit <- 0.412; label("Log odds ratio per unit natural-log Cavgd28 (unitless)") # Table S5, log(Cavgd28) (ug/mL): 0.412 (SE 0.406; OR 1.51)
-    e_sex_male_logit <- 0.676; label("Log odds ratio for male versus female (unitless)") # Table S5, Sex (male:female): 0.676 (SE 0.442; OR 1.96)
-    e_line_2l_logit <- 0.15; label("Log odds ratio for second line versus later lines (unitless)") # Table S5, Line of therapy (2nd:>2nd): 0.150 (SE 0.412; OR 1.16)
-    e_ecog_ge1_logit <- -0.522; label("Log odds ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S5, ECOG (>0:0): -0.522 (SE 0.340; OR 0.59)
-    e_tum_stage_iv_logit <- 0.395; label("Log odds ratio for disease stage IV versus II/III/IIIB (unitless)") # Table S5, Disease stage (IV:II/III/IIIB): 0.395 (SE 0.424; OR 1.48)
-    e_pdl1_tum_pos_logit <- 0.499; label("Log odds ratio for PD-L1 positive versus negative (unitless)") # Table S5, PD-L1 expression level (positive:negative): 0.499 (SE 0.361; OR 1.65)
-    e_pdl1_tum_missing_logit <- 0.493; label("Log odds ratio for PD-L1 unknown versus negative (unitless)") # Table S5, PD-L1 expression level (unknown:negative): 0.493 (SE 0.455; OR 1.64)
-    e_smoke_unknown_logit <- 0.415; label("Log odds ratio for unknown smoking status versus never smoker (unitless)") # Table S5, row printed 'Smoking (unknown:current/former)': 0.415 (SE 0.514; OR 1.51); reference read as never smoker, see vignette
-    e_smoke_ever_logit <- 0.563; label("Log odds ratio for current or former smoker versus never smoker (unitless)") # Table S5, row printed 'Smoking (yes:never/unknown)': 0.563 (SE 0.476; OR 1.76); reference read as never smoker, see vignette
-    e_age_logit <- -0.005; label("Log odds ratio per year of age (1/year)") # Table S5, Age (yrs): -0.005 (SE 0.019; OR 0.99)
-    e_cli_logit <- -0.148; label("Log odds ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S5, Baseline clearance (mL/hr): -0.148 (SE 0.062; OR 0.86)
-    e_wt_logit <- 0.017; label("Log odds ratio per kg of baseline body weight (1/kg)") # Table S5, Body weight (kg): 0.017 (SE 0.012; OR 1.02)
-    e_alb_logit <- -0.219; label("Log odds ratio per g/dL of baseline albumin (dL/g)") # Table S5, Baseline albumin (g/dL): -0.219 (SE 0.341; OR 0.80)
-    e_tumsz_logit <- 0.001; label("Log odds ratio per mm of baseline tumour burden (1/mm)") # Table S5, Baseline tumor burden (mm): 0.001 (SE 0.003; OR 1.00)
-    e_ldhr_logit <- -0.726; label("Log odds ratio per unit natural-log LDH/ULN (unitless)") # Table S5, Log-transformed baseline LDH: -0.726 (SE 0.464; OR 0.48)
-    e_race_japanese_logit <- 0.251; label("Log odds ratio for Japanese versus non-Japanese (unitless)") # Table S5, Ethnicity (Japanese:non-Japanese): 0.251 (SE 0.511; OR 1.29)
+    cov_cav_logit <- 0.412; label("Log odds ratio per unit natural-log Cavgd28 (unitless)") # Table S5, log(Cavgd28) (ug/mL): 0.412 (SE 0.406; OR 1.51)
+    cov_sex_male_logit <- 0.676; label("Log odds ratio for male versus female (unitless)") # Table S5, Sex (male:female): 0.676 (SE 0.442; OR 1.96)
+    cov_line_2l_logit <- 0.15; label("Log odds ratio for second line versus later lines (unitless)") # Table S5, Line of therapy (2nd:>2nd): 0.150 (SE 0.412; OR 1.16)
+    cov_ecog_ge1_logit <- -0.522; label("Log odds ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S5, ECOG (>0:0): -0.522 (SE 0.340; OR 0.59)
+    cov_tum_stage_iv_logit <- 0.395; label("Log odds ratio for disease stage IV versus II/III/IIIB (unitless)") # Table S5, Disease stage (IV:II/III/IIIB): 0.395 (SE 0.424; OR 1.48)
+    cov_pdl1_tum_pos_logit <- 0.499; label("Log odds ratio for PD-L1 positive versus negative (unitless)") # Table S5, PD-L1 expression level (positive:negative): 0.499 (SE 0.361; OR 1.65)
+    cov_pdl1_tum_missing_logit <- 0.493; label("Log odds ratio for PD-L1 unknown versus negative (unitless)") # Table S5, PD-L1 expression level (unknown:negative): 0.493 (SE 0.455; OR 1.64)
+    cov_smoke_unknown_logit <- 0.415; label("Log odds ratio for unknown smoking status versus never smoker (unitless)") # Table S5, row printed 'Smoking (unknown:current/former)': 0.415 (SE 0.514; OR 1.51); reference read as never smoker, see vignette
+    cov_smoke_ever_logit <- 0.563; label("Log odds ratio for current or former smoker versus never smoker (unitless)") # Table S5, row printed 'Smoking (yes:never/unknown)': 0.563 (SE 0.476; OR 1.76); reference read as never smoker, see vignette
+    cov_age_logit <- -0.005; label("Log odds ratio per year of age (1/year)") # Table S5, Age (yrs): -0.005 (SE 0.019; OR 0.99)
+    cov_cli_logit <- -0.148; label("Log odds ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S5, Baseline clearance (mL/hr): -0.148 (SE 0.062; OR 0.86)
+    cov_wt_logit <- 0.017; label("Log odds ratio per kg of baseline body weight (1/kg)") # Table S5, Body weight (kg): 0.017 (SE 0.012; OR 1.02)
+    cov_alb_logit <- -0.219; label("Log odds ratio per g/dL of baseline albumin (dL/g)") # Table S5, Baseline albumin (g/dL): -0.219 (SE 0.341; OR 0.80)
+    cov_tumsz_logit <- 0.001; label("Log odds ratio per mm of baseline tumour burden (1/mm)") # Table S5, Baseline tumor burden (mm): 0.001 (SE 0.003; OR 1.00)
+    cov_ldhr_logit <- -0.726; label("Log odds ratio per unit natural-log LDH/ULN (unitless)") # Table S5, Log-transformed baseline LDH: -0.726 (SE 0.464; OR 0.48)
+    cov_race_japanese_logit <- 0.251; label("Log odds ratio for Japanese versus non-Japanese (unitless)") # Table S5, Ethnicity (Japanese:non-Japanese): 0.251 (SE 0.511; OR 1.29)
   })
 
   model({
@@ -212,22 +212,22 @@ Bei_2020_nivolumab_orr_nsclc_squam <- function() {
 
     # Linear predictor against the all-zero reference patient. Only
     # differences in lor between two covariate settings are meaningful.
-    lor <- e_cav_logit * log(CAV) +
-      e_sex_male_logit * (1 - SEXF) +
-      e_line_2l_logit * LINE_2L +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_tum_stage_iv_logit * TUM_STAGE_IV +
-      e_pdl1_tum_pos_logit * PDL1_TUM_POS +
-      e_pdl1_tum_missing_logit * PDL1_TUM_MISSING +
-      e_smoke_unknown_logit * SMOKE_UNKNOWN +
-      e_smoke_ever_logit * smoke_ever +
-      e_age_logit * AGE +
-      e_cli_logit * cli_mlh +
-      e_wt_logit * WT +
-      e_alb_logit * alb_gdl +
-      e_tumsz_logit * TUMSZ +
-      e_ldhr_logit * log(LDHR) +
-      e_race_japanese_logit * RACE_JAPANESE
+    lor <- cov_cav_logit * log(CAV) +
+      cov_sex_male_logit * (1 - SEXF) +
+      cov_line_2l_logit * LINE_2L +
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_tum_stage_iv_logit * TUM_STAGE_IV +
+      cov_pdl1_tum_pos_logit * PDL1_TUM_POS +
+      cov_pdl1_tum_missing_logit * PDL1_TUM_MISSING +
+      cov_smoke_unknown_logit * SMOKE_UNKNOWN +
+      cov_smoke_ever_logit * smoke_ever +
+      cov_age_logit * AGE +
+      cov_cli_logit * cli_mlh +
+      cov_wt_logit * WT +
+      cov_alb_logit * alb_gdl +
+      cov_tumsz_logit * TUMSZ +
+      cov_ldhr_logit * log(LDHR) +
+      cov_race_japanese_logit * RACE_JAPANESE
 
     odds_ratio <- exp(lor)
   })

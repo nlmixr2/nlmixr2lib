@@ -119,8 +119,8 @@ Happ_2024_amoxicillin_mouse <- function() {
     # superinfection states (CL/F: 35.7 vs 23.8 mL/h; Vc/F: 14.8 vs 30.1 mL);
     # Abstract Results states CL in infected = 66.7% and Vc = 204% of naive
     # (p < 0.01). Exact log ratios reproduce the printed Figure 1 estimates.
-    e_dis_infect_active_cl <- log(23.8 / 35.7); label("Log-scale effect of superinfection on CL/F (unitless)") # Poster Figure 1: CL/F superinfection 23.8 vs naive 35.7 mL/h (66.7%, Abstract Results)
-    e_dis_infect_active_vc <- log(30.1 / 14.8); label("Log-scale effect of superinfection on Vc/F (unitless)") # Poster Figure 1: Vc/F superinfection 30.1 vs naive 14.8 mL (203.4%; 204% in Abstract Results)
+    cov_dis_infect_active_cl <- log(23.8 / 35.7); label("Log-scale effect of superinfection on CL/F (unitless)") # Poster Figure 1: CL/F superinfection 23.8 vs naive 35.7 mL/h (66.7%, Abstract Results)
+    cov_dis_infect_active_vc <- log(30.1 / 14.8); label("Log-scale effect of superinfection on Vc/F (unitless)") # Poster Figure 1: Vc/F superinfection 30.1 vs naive 14.8 mL (203.4%; 204% in Abstract Results)
 
     # Inter-individual variability -- NOT reported in the Happ 2024 abstract
     # or poster (76 serum samples from 76 mice, 1 sample per mouse, so IIV
@@ -140,8 +140,8 @@ Happ_2024_amoxicillin_mouse <- function() {
     # 1. Individual PK parameters (naive reference when DIS_INFECT_ACTIVE = 0;
     #    superinfected when DIS_INFECT_ACTIVE = 1).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + e_dis_infect_active_cl * DIS_INFECT_ACTIVE + etalcl)
-    vc <- exp(lvc + e_dis_infect_active_vc * DIS_INFECT_ACTIVE + etalvc)
+    cl <- exp(lcl + cov_dis_infect_active_cl * DIS_INFECT_ACTIVE + etalcl)
+    vc <- exp(lvc + cov_dis_infect_active_vc * DIS_INFECT_ACTIVE + etalvc)
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

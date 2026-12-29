@@ -124,9 +124,9 @@ comment naming its source location. They are collected here for review.
 | Covariate reference values 39 g/L, 85.66 mL/min, 247 U/L, 69.4 kg | n/a | Printed inside the `CL_cont.cov` and `Vc` equations, page 3 |
 | `CL_cat.cov`, `CL_cont.cov`, `CL_T,i`, `Vc,i` equations | n/a | Page 3, unnumbered equation block following "Model equations for CL and V1 are shown below" |
 | Two-compartment ODE structure | n/a | Results, "The final durvalumab PopPK model was a 2-compartment model with linear CL and an additional time-dependent CL component" |
-| `_os`: `e_log_nlr_haz` | 0.6782577 | Table 3, "logNLR" (SE 0.1291445, HR 1.9704416, 95% CI [0.425; 0.931], Wald p < 0.001) |
-| `_os`: `e_log_alb_haz` | -2.2582823 | Table 3, "logALB" (SE 0.5472329, HR 0.1045299, 95% CI [-3.33; -1.19], Wald p < 0.001) |
-| `_os`: `e_dis_recurrent_haz` | -0.9000316 | Table 3, "Disease status" (SE 0.2456981, HR 0.4065568, 95% CI [-1.38; -0.418], Wald p < 0.001) |
+| `_os`: `cov_log_nlr_haz` | 0.6782577 | Table 3, "logNLR" (SE 0.1291445, HR 1.9704416, 95% CI [0.425; 0.931], Wald p < 0.001) |
+| `_os`: `cov_log_alb_haz` | -2.2582823 | Table 3, "logALB" (SE 0.5472329, HR 0.1045299, 95% CI [-3.33; -1.19], Wald p < 0.001) |
+| `_os`: `cov_dis_recurrent_haz` | -0.9000316 | Table 3, "Disease status" (SE 0.2456981, HR 0.4065568, 95% CI [-1.38; -0.418], Wald p < 0.001) |
 | `_os`: TOPAZ-1 reference medians 3.42 (NLR), 39.0 g/L (ALB) | n/a | Table 2, TOPAZ-1 (N = 314) column; Methods page 4 Cox equation `theta_phi * (phi_i - phi_med)` |
 | `_os`: `lhr` (linear predictor), `hr <- exp(lhr)` | n/a | Methods, page 4 Cox proportional-hazards equation (no baseline hazard encoded) |
 

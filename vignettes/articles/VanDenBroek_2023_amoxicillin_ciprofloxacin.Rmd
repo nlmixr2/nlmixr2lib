@@ -101,7 +101,7 @@ Supplementary Results, and Supplementary Tables 2-3).
 | `ltlag` (`Tlag`, h) | `log(0.92)` (RSE 5.5%) | Supplementary Table 2, final model row `Tlag (h)` |
 | `lvc` (`V/F`, L) | `log(53.8)` (RSE 11.2%) | Supplementary Table 2, final model row `V (L)` |
 | `lcl` (`CL/F`, L/h) | `log(15.0)` (RSE 11.7%) | Supplementary Table 2, final model row `CL (L/h)` |
-| `e_crcl_cl` | `1.28` (RSE 33.9%) | Supplementary Table 2, row `eGFR (CKD-EPI) (ml/min/1.73m2) on CL` |
+| `cov_crcl_cl` | `1.28` (RSE 33.9%) | Supplementary Table 2, row `eGFR (CKD-EPI) (ml/min/1.73m2) on CL` |
 | `etalcl` (IIV variance on `CL`) | `0.071` (27.1% CV, RSE 36.8%) | Supplementary Table 2 footnote (`variance 0.071`) and row `Between-subject variability CL` |
 | `etaiov_vmax_1`, `etaiov_vmax_2` (IOV variance on `Vmax`) | `1.11` (143% CV, RSE 20.4%; occ 2 fixed equal) | Supplementary Table 2 footnote (`variance 1.11`, occasions 1 and 2) and row `Interoccasion variability Vmax` |
 | `expSd` (`Cc ~ lnorm(expSd)`) | `0.38` (RSE 13.2%) | Supplementary Results & Table 2, row `Additive error` on natural-log-transformed total concentrations |
@@ -118,8 +118,8 @@ Supplementary Results, and Supplementary Tables 2-3).
 | `ltlag` (`Tlag`, h) | `log(0.39)` (RSE 1.6%) | Supplementary Table 3, final model row `Tlag (h)` |
 | `lvc` (`V/F`, L) | `log(245)` (RSE 7.4%) | Supplementary Table 3, final model row `V (L)` |
 | `lcl` (`CL/F`, L/h) | `log(36.0)` (RSE 7.8%) | Supplementary Table 3, final model row `CL (L/h)` |
-| `e_crcl_cl` | `0.93` (RSE 24.1%) | Supplementary Table 3, row `eGFR (CKD-EPI) (ml/min/1.73m2) on CL` |
-| `e_bodytemp_vc` | `-6.41` (RSE 40.9%) | Supplementary Table 3, row `Temp on V` |
+| `cov_crcl_cl` | `0.93` (RSE 24.1%) | Supplementary Table 3, row `eGFR (CKD-EPI) (ml/min/1.73m2) on CL` |
+| `cov_bodytemp_vc` | `-6.41` (RSE 40.9%) | Supplementary Table 3, row `Temp on V` |
 | `etalcl` (IIV variance on `CL`) | `0.15` (table 39.6% CV, RSE 14.2%) | Supplementary Table 3 footnote (`variance 0.15`) and row `Between-subject variability CL` |
 | `etalvc` (IIV variance on `V`) | `0.076` (28.1% CV, RSE 19%) | Supplementary Table 3 footnote (`variance 0.076`) and row `Between-subject variability V` |
 | `propSd` (`Cc ~ prop(propSd)`) | `0.37` (37%, RSE 9.7%) | Supplementary Table 3, row `Proportional error (%)` on untransformed total concentrations |

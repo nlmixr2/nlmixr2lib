@@ -101,8 +101,8 @@ Ajayi_2024_ivermectin <- function() {
     lcl <- log(7.82);   label("Apparent clearance CL/F at 50 kg (L/h)")                     # Poster Table 1 row 'Cl/F (Lh-1)' = 7.82 (4.9% RSE) x (WT/50)^0.75; Abstract Results: 7.82 L/h
 
     # Allometric scaling exponents (theory-based, reported without %RSE in Poster Table 1)
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")   # Poster Table 1: V/F ... x (WT/50), exponent 1
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Poster Table 1: Cl/F ... x (WT/50)^0.75, exponent 0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")   # Poster Table 1: V/F ... x (WT/50), exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Poster Table 1: Cl/F ... x (WT/50)^0.75, exponent 0.75
 
     # Inter-individual variability (Poster Table 1 'Inter-individual variability (IIV, %)').
     # Converted from %CV to log-normal variance via omega^2 = log((CV/100)^2 + 1).
@@ -120,8 +120,8 @@ Ajayi_2024_ivermectin <- function() {
   model({
     # 1. Individual PK parameters (allometric scaling centered at 50 kg)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 50)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 50)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 50)^cov_wt_cl
 
     # 2. Micro-constant
     kel <- cl / vc

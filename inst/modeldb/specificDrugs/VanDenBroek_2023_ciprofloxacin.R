@@ -184,9 +184,9 @@ VanDenBroek_2023_ciprofloxacin <- function() {
     label("Apparent clearance at CKD-EPI eGFR 70 mL/min/1.73 m^2, CL/F (L/h)") # Supp Table 3, row 'CL (L/h)' final = 36.0 (RSE 7.8%)
 
     # Covariate effects (Supplementary Table 3 & footnote equations).
-    e_crcl_cl <- 0.93
+    cov_crcl_cl <- 0.93
     label("Power exponent of CKD-EPI eGFR (normalized to 70 mL/min/1.73 m^2) on CL (unitless)") # Supp Table 3, row 'eGFR (CKD-EPI) (ml/min/1.73m2) on CL' final = 0.93 (RSE 24.1%)
-    e_bodytemp_vc <- -6.41
+    cov_bodytemp_vc <- -6.41
     label("Power exponent of body temperature (normalized to 37 degC) on V (unitless)") # Supp Table 3, row 'Temp on V' final = -6.41 (RSE 40.9%)
 
     # Interindividual variability (Supplementary Table 3 footnote & table).
@@ -204,8 +204,8 @@ VanDenBroek_2023_ciprofloxacin <- function() {
     # 1. Individual PK parameters (Supplementary Table 3 footnote equations)
     ka <- exp(lka)
     tlag <- exp(ltlag)
-    vc <- exp(lvc + etalvc) * (BODYTEMP / 37)^e_bodytemp_vc
-    cl <- exp(lcl + etalcl) * (CRCL / 70)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (BODYTEMP / 37)^cov_bodytemp_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 70)^cov_crcl_cl
 
     # 2. Micro-constants
     kel <- cl / vc

@@ -113,9 +113,9 @@ Lorenzutti_2021_marbofloxacin_invitro_tkc <- function() {
     # =====================================================================
     # Covariate effects -- Lorenzutti 2021 Table 4
     # =====================================================================
-    e_mic_rbase        <- -0.129; label("Exponential effect of isolate MIC on initial bacterial count N0 (L/mg)")          # Table 4: beta_N0_MIC = -0.129 (RSE 28.7%)
-    e_medium_milk_ec50 <- 0.453;  label("Log-scale shift in EC50 in goat milk relative to CAMHB (unitless)")               # Table 4: beta_EC50_MILK = 0.453 (RSE 11.1%)
-    e_mic_ec50         <- 2.13;   label("Exponential effect of isolate MIC on EC50 (L/mg)")                                # Table 4: beta_EC50_MIC = 2.13 (RSE 8.12%)
+    cov_mic_rbase        <- -0.129; label("Exponential effect of isolate MIC on initial bacterial count N0 (L/mg)")          # Table 4: beta_N0_MIC = -0.129 (RSE 28.7%)
+    cov_medium_milk_ec50 <- 0.453;  label("Log-scale shift in EC50 in goat milk relative to CAMHB (unitless)")               # Table 4: beta_EC50_MILK = 0.453 (RSE 11.1%)
+    cov_mic_ec50         <- 2.13;   label("Exponential effect of isolate MIC on EC50 (L/mg)")                                # Table 4: beta_EC50_MIC = 2.13 (RSE 8.12%)
 
     # =====================================================================
     # Inter-individual (between-strain/curve) variability -- Table 4
@@ -142,10 +142,10 @@ Lorenzutti_2021_marbofloxacin_invitro_tkc <- function() {
     # 1. Individual PD parameters
     bmax   <- exp(lbmax + etalbmax)
     kgrow  <- exp(lkgrow + etalkgrow)
-    rbase  <- exp(lrbase + e_mic_rbase * MIC + etalrbase)
+    rbase  <- exp(lrbase + cov_mic_rbase * MIC + etalrbase)
     hill_i <- hill * exp(etahill)
     emax   <- exp(lemax + etalemax)
-    ec50   <- exp(lec50 + e_medium_milk_ec50 * MEDIUM_MILK + e_mic_ec50 * MIC + etalec50)
+    ec50   <- exp(lec50 + cov_medium_milk_ec50 * MEDIUM_MILK + cov_mic_ec50 * MIC + etalec50)
 
     # 2. Unbound drug concentration (floored at 0 to protect non-integer power)
     conc_u <- max(CONC_MARBOFLOXACIN_MGL, 0)

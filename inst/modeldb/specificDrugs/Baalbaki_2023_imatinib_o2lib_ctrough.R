@@ -60,13 +60,13 @@ Baalbaki_2023_imatinib_o2lib_ctrough <- function() {
   )
 
   ini({
-    e_ctrough_haz <- log(0.73); label("Log hazard ratio for O2lib per 1 mg/L of day-3 total imatinib trough concentration (L/mg)") # Baalbaki 2023 Table 3A 'Cttrough (mg/L)' crude HR 0.73 (95% CI 0.60-0.88), p = 0.0014
+    cov_ctrough_haz <- log(0.73); label("Log hazard ratio for O2lib per 1 mg/L of day-3 total imatinib trough concentration (L/mg)") # Baalbaki 2023 Table 3A 'Cttrough (mg/L)' crude HR 0.73 (95% CI 0.60-0.88), p = 0.0014
   })
 
   model({
     # Linear predictor of the crude Cox model. Under proportional hazards hr is
     # constant in time: h(t) = h0(t) * hr for the unreported baseline h0(t).
-    lhr <- e_ctrough_haz * CTROUGH
+    lhr <- cov_ctrough_haz * CTROUGH
     hr <- exp(lhr)
   })
 }

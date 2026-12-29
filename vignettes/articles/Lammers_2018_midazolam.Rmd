@@ -79,12 +79,12 @@ al. (2018).
 | `lvc_1ohm` (1-OH-MDZ `V1/fm`) | `log(87.1)` L (95% CI 69.9-104) | Table 2, 1-OH-Midazolam V1 |
 | `lcl_hmg` (1-OH-MDZ-Glc `CL/(f1*f2)`) | `log(38.9)` L/h (95% CI 31.8-46.0) | Table 2, 1-OH-Midazolam-O-Glucuronide CL |
 | `lvc_hmg` (1-OH-MDZ-Glc `V1/(f1*f2)`) | `log(5.60)` L (95% CI 4.84-6.36) | Table 2, 1-OH-Midazolam-O-Glucuronide V1 |
-| `e_fasted_36h_cl` | `1.12` (95% CI 1.05-1.19, p < 0.01) | Table 2, Eq. 4, Midazolam theta_Cl 36 h fasting |
-| `e_fasted_36h_cl_1ohm` | `0.87` (95% CI 0.80-0.95, p < 0.01) | Table 2, Eq. 4, 1-OH-MDZ theta_Cl 36 h fasting |
-| `e_fasted_36h_cl_hmg` | `0.80` (95% CI 0.68-0.93, p < 0.01) | Table 2, Eq. 4, 1-OH-MDZ-Glc theta_Cl 36 h fasting |
-| `e_fed_highfat_3d_cl` | `1.05` (95% CI 0.93-1.17, p > 0.05) | Table 2, Eq. 4, Midazolam theta_Cl high fat diet |
-| `e_fed_highfat_3d_cl_1ohm` | `1.04` (95% CI 0.92-1.16, p > 0.05) | Table 2, Eq. 4, 1-OH-MDZ theta_Cl high fat diet |
-| `e_fed_highfat_3d_cl_hmg` | `0.97` (95% CI 0.85-1.10, p > 0.05) | Table 2, Eq. 4, 1-OH-MDZ-Glc theta_Cl high fat diet |
+| `cov_fasted_36h_cl` | `1.12` (95% CI 1.05-1.19, p < 0.01) | Table 2, Eq. 4, Midazolam theta_Cl 36 h fasting |
+| `cov_fasted_36h_cl_1ohm` | `0.87` (95% CI 0.80-0.95, p < 0.01) | Table 2, Eq. 4, 1-OH-MDZ theta_Cl 36 h fasting |
+| `cov_fasted_36h_cl_hmg` | `0.80` (95% CI 0.68-0.93, p < 0.01) | Table 2, Eq. 4, 1-OH-MDZ-Glc theta_Cl 36 h fasting |
+| `cov_fed_highfat_3d_cl` | `1.05` (95% CI 0.93-1.17, p > 0.05) | Table 2, Eq. 4, Midazolam theta_Cl high fat diet |
+| `cov_fed_highfat_3d_cl_1ohm` | `1.04` (95% CI 0.92-1.16, p > 0.05) | Table 2, Eq. 4, 1-OH-MDZ theta_Cl high fat diet |
+| `cov_fed_highfat_3d_cl_hmg` | `0.97` (95% CI 0.85-1.10, p > 0.05) | Table 2, Eq. 4, 1-OH-MDZ-Glc theta_Cl high fat diet |
 | `etalcl` | `0.021958` (`log(1 + 0.149^2)`) | Table 2, Midazolam IIV CL = 14.9% (95% CI 11.9-17.9%) |
 | `etalcl_1ohm` | `0.032587` (`log(1 + 0.182^2)`) | Table 2, 1-OH-MDZ IIV CL = 18.2% (95% CI 16.0-20.4%) |
 | `etalcl_hmg` | `0.053309` (`log(1 + 0.234^2)`) | Table 2, 1-OH-MDZ-Glc IIV CL = 23.4% (95% CI 20.6-26.2%) |

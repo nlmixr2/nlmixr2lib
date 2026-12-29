@@ -75,16 +75,16 @@ collects every parameter and structural equation in one place.
 | `lka` | `log(2.69)` (`ka = 2.69 1/h`, RSE 10.5%, 95% CI 2.14-3.24) | Abstract Results; Poster Table 1 and footnote ("ka absorption rate constant or transfer rate constant") |
 | `lcl` | `log(0.908)` (`CL_70kg = 0.908 L/h`, RSE 3.0%, 95% CI 0.855-0.961) | Abstract Results; Poster Table 1 |
 | `lvc` | `log(38.5)` (`V_70kg = 38.5 L` for 70 kg female, RSE 2.5%, 95% CI 36.6-40.4) | Abstract Results; Poster Table 1 |
-| `e_wt_cl` | `0.390` (RSE 20.4%, 95% CI 0.234-0.546) | Abstract Results (`0.390`); Poster Table 1 (`theta_TBW,CL = 0.39`) |
-| `e_wt_vc` | `0.567` (RSE 10.6%, 95% CI 0.449-0.685) | Abstract Results; Poster Table 1 (`theta_TBW,V = 0.567`) |
-| `e_sexf_vc` | `0.269` (RSE 21.0%, 95% CI 15.8%-38.0% higher in males) | Abstract Results; Poster Table 1 (`theta_sex = 0.269`, applied via `1 - SEXF`) |
+| `cov_wt_cl` | `0.390` (RSE 20.4%, 95% CI 0.234-0.546) | Abstract Results (`0.390`); Poster Table 1 (`theta_TBW,CL = 0.39`) |
+| `cov_wt_vc` | `0.567` (RSE 10.6%, 95% CI 0.449-0.685) | Abstract Results; Poster Table 1 (`theta_TBW,V = 0.567`) |
+| `cov_sexf_vc` | `0.269` (RSE 21.0%, 95% CI 15.8%-38.0% higher in males) | Abstract Results; Poster Table 1 (`theta_sex = 0.269`, applied via `1 - SEXF`) |
 | `etalogitfdepot` | `1.25` (logit-scale variance; RSE 51.3%, shrinkage 22.9%; 95% DI 43.9%-98.4%) | Poster Table 1; Abstract Results (95% DI verified: `plogis(qlogis(0.875) +/- 1.96*sqrt(1.25)) = 43.9%-98.4%`) |
 | `etalka` | `0.192` (log-scale variance; RSE 14.0%, shrinkage 1.1%; CV 46.0%) | Poster Table 1; Abstract Results (`sqrt(exp(0.192) - 1) = 46.0%`) |
 | `etalcl` | `fixed(0)` (not reported) | Omitted from Abstract Results and Poster Table 1; see Assumptions and deviations |
 | `etalvc` | `0.0053` (log-scale variance; RSE 47.5%, shrinkage 24.1%; CV 7.30%) | Poster Table 1; Abstract Results (`sqrt(exp(0.0053) - 1) = 7.29%`) |
 | `propSd` | `fixed(0)` (not reported) | Omitted from Abstract Results and Poster Table 1; see Assumptions and deviations |
-| `CL` equation | `CL_70kg * (WT / 70)^e_wt_cl` | Poster Table 1; Abstract Results |
-| `V` equation | `V_70kg * (WT / 70)^e_wt_vc * (1 + e_sexf_vc * (1 - SEXF))` | Poster Table 1 (`V_female` and `V_male`); Abstract Results |
+| `CL` equation | `CL_70kg * (WT / 70)^cov_wt_cl` | Poster Table 1; Abstract Results |
+| `V` equation | `V_70kg * (WT / 70)^cov_wt_vc * (1 + cov_sexf_vc * (1 - SEXF))` | Poster Table 1 (`V_female` and `V_male`); Abstract Results |
 | Absorption ODE chain | `depot -> transit1 -> transit2 -> central`, all transfers at rate `ka`; `f(depot) = expit(logitfdepot + etalogitfdepot)` | Poster Figure 3 (`Dose, F -> Transit 1 -ka-> Transit 2 -ka-> Transit 3 -ka-> V -> CL`); Abstract Results |
 | Central ODE | `d/dt(central) = ka * transit2 - (cl / vc) * central`; `Cc = central / vc` | Poster Figure 3; units mg / L = mg/L matching Poster Figure 2 y-axis |
 
@@ -666,7 +666,7 @@ fig5_summary |>
   theta_sex)` with `V_70kg = 38.5 L` and `theta_sex = 0.269`). To keep the
   canonical `SEXF` coding (`1 = female, 0 = male`) while preserving the
   published `V_70kg` and `theta_sex` values verbatim, the sex factor is applied
-  as `1 + e_sexf_vc * (1 - SEXF)`.
+  as `1 + cov_sexf_vc * (1 - SEXF)`.
 * **Sample-size discrepancy in Poster Methods**: The Methods bullet on the
   poster prints `Obese (n=16)`, whereas the Abstract Methods, Poster Figure 2
   caption (`n=17` obese, `n=8` non-obese), Poster Figure 4 (25 numbered

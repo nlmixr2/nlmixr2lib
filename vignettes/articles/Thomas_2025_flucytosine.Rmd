@@ -82,8 +82,8 @@ entries are converted to log-normal variances via `omega^2 = log(CV^2 + 1)`.
 | `lvc` (`V`) | `log(133)` (L) | Poster Table 1: `133 (126, 140)`, %RSE `0.559`; Abstract Results |
 | `lq_csf` (`Q/F`) | `log(0.344)` (L/h) | Poster Table 1: `0.344 (0.283, 0.419)`, %RSE `9.37`; Abstract Results |
 | `lv_csf` (`V2`) | `log(5.13)` (L) | Poster Table 1: `5.13 (4.17, 6.13)`, %RSE `6.46`; Abstract Results |
-| `e_wt_cl` (`coeff_weight on CL`) | `fixed(0.750)` | Poster Table 1: `0.750 (fix)` |
-| `e_wt_vc` (`coeff_weight on V`) | `fixed(1.00)` | Poster Table 1: `1.00 (fix)` |
+| `cov_wt_cl` (`coeff_weight on CL`) | `fixed(0.750)` | Poster Table 1: `0.750 (fix)` |
+| `cov_wt_vc` (`coeff_weight on V`) | `fixed(1.00)` | Poster Table 1: `1.00 (fix)` |
 | `etalka` | `0.499578` | Poster Table 1: `Ka` BSV(CV%) `80.5` -> `log(0.805^2 + 1)` |
 | `etalcl` | `0.174767` | Poster Table 1: `CL/F` BSV(CV%) `43.7` -> `log(0.437^2 + 1)` |
 | `etalvc` | `0.499578` | Poster Table 1: `V` BSV(CV%) `80.5` -> `log(0.805^2 + 1)` |

@@ -141,9 +141,9 @@ Zahr_2021b_hydroxychloroquine_blood <- function() {
     lka <- fixed(log(0.75)); label("First-order absorption rate constant (1/h)") # Table 4 'ka, h-1' = 0.75 fixed; Methods: fixed as previously reported
     lcl <- log(14.7); label("Apparent whole-blood clearance CL/F for a 70 kg patient (L/h)") # Table 4 'CL/F' = 14.7 (RSE 13.5%)
     lvc <- log(1990); label("Apparent whole-blood volume of distribution V/F for a 70 kg patient with 300 x 10^9/L platelets (L)") # Table 4 'V/F, L' printed 1.990 (RSE 15.9%) = 1990 L per Table 1 'Blood COVID-19 V/F, L' = 1990
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 4 'beta, CL/F*(BW/70)^beta' = 0.75 fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 4 'beta, V/F*(BW/70)^beta' = 1 fixed
-    e_plt_vc <- -0.726; label("Power exponent of platelet count on V/F (unitless)") # Table 4 'beta, V/F*(PLAT/300,000)^beta' = -0.726 (RSE 37%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 4 'beta, CL/F*(BW/70)^beta' = 0.75 fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 4 'beta, V/F*(BW/70)^beta' = 1 fixed
+    cov_plt_vc <- -0.726; label("Power exponent of platelet count on V/F (unitless)") # Table 4 'beta, V/F*(PLAT/300,000)^beta' = -0.726 (RSE 37%)
 
     # Methods: between-subject variability estimated on CL/F and V/F, but the
     # Table 4 eta cells are blank; fixed to zero (vignette Errata).
@@ -155,8 +155,8 @@ Zahr_2021b_hydroxychloroquine_blood <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (PLT / 300)^e_plt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (PLT / 300)^cov_plt_vc
 
     kel <- cl / vc
 

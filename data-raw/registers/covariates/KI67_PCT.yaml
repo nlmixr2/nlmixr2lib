@@ -22,7 +22,7 @@ source_aliases:
   from: bullet
 example_models:
 - Zheng_2021_palbociclib_pfs.R
-notes: 'Reference: enters linearly on the log-hazard scale (`e_ki67_haz * KI67_PCT`,
+notes: 'Reference: enters linearly on the log-hazard scale (`cov_ki67_haz * KI67_PCT`,
   uncentred in Zheng 2021) or centred / power-scaled depending on the source model.
   Values observed in Zheng 2021 (PALOMA-2 HR+/HER2- advanced breast cancer, n = 351):
   mean 24.98% (SD 23.12%), median 20.00%, range 0.00-95.00%. Joins the

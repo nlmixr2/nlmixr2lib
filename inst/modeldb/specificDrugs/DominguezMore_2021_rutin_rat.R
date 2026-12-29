@@ -113,8 +113,8 @@ DominguezMore_2021_rutin_rat <- function() {
     # Extract-matrix covariate effects -- Table 4 and Eqs. 5-6.
     # beta_V acts additively on logit(V); beta_k acts additively on log(k).
     # ----------------------------------------------------------------------
-    e_form_rutin_extract_vc  <- 0.478; label("Extract-matrix shift on logit(V) (unitless)")  # Table 4: beta_VGEXT = 0.478 (SE 0.128, RSE 26.8%); Eq. 5
-    e_form_rutin_extract_kel <- 0.395; label("Extract-matrix shift on log(k) (unitless)")    # Table 4: beta_kGEXT = 0.395 (SE 0.0622, RSE 15.8%); Eq. 6
+    cov_form_rutin_extract_vc  <- 0.478; label("Extract-matrix shift on logit(V) (unitless)")  # Table 4: beta_VGEXT = 0.478 (SE 0.128, RSE 26.8%); Eq. 5
+    cov_form_rutin_extract_kel <- 0.395; label("Extract-matrix shift on log(k) (unitless)")    # Table 4: beta_kGEXT = 0.395 (SE 0.0622, RSE 15.8%); Eq. 6
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Table 4 'Standard Deviation of the
@@ -139,9 +139,9 @@ DominguezMore_2021_rutin_rat <- function() {
 
   model({
     # 1. Individual parameters (Eqs. 5-8)
-    logitvc_ind <- logitvc + e_form_rutin_extract_vc * FORM_RUTIN_EXTRACT + etalogitvc
+    logitvc_ind <- logitvc + cov_form_rutin_extract_vc * FORM_RUTIN_EXTRACT + etalogitvc
     vc  <- expit(logitvc_ind)
-    kel <- exp(lkel + e_form_rutin_extract_kel * FORM_RUTIN_EXTRACT + etalkel)
+    kel <- exp(lkel + cov_form_rutin_extract_kel * FORM_RUTIN_EXTRACT + etalkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 

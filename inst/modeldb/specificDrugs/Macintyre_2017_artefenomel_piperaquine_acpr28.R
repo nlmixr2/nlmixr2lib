@@ -113,15 +113,15 @@ Macintyre_2017_artefenomel_piperaquine_acpr28 <- function() {
   ini({
     logit_ref <- 3.23
     label("Log-odds of ACPR28 in an African patient at zero day 7 concentrations and a baseline parasitaemia of 1 parasite/uL (unitless)") # Results equation and S4 Table 2 'Intercept' 3.23 (RSE 40%; 95% CI 0.77-5.80)
-    e_conc_piperaquine_logit <- 0.22
+    cov_conc_piperaquine_logit <- 0.22
     label("Log-odds of ACPR28 per ng/mL of piperaquine day 7 concentration (1/(ng/mL))") # Results equation and S4 Table 2 'Slope Cday7 piperaquine (ng/ml)' 0.22 (RSE 27%; 95% CI 0.10-0.35)
-    e_conc_artefenomel_logit <- 0.73
+    cov_conc_artefenomel_logit <- 0.73
     label("Log-odds of ACPR28 per ng/mL of artefenomel day 7 concentration in African patients (1/(ng/mL))") # Results equation and S4 Table 2 'Slope Cday7 artefenomel (ng/ml)' 0.73 (RSE 25%; 95% CI 0.42-1.11)
-    e_para_logit <- -1.27
+    cov_para_logit <- -1.27
     label("Log-odds of ACPR28 per log10 unit of baseline parasitaemia in parasites/uL (unitless)") # Results equation and S4 Table 2 'Slope log10(baseline parasitemia (par/ul))' -1.27 (RSE 24%; 95% CI -1.87 to -0.70)
-    e_region_asia_logit <- 0.46
+    cov_region_asia_logit <- 0.46
     label("Additional log-odds of ACPR28 in Asian patients (unitless)") # Results equation and S4 Table 2 'Additional intercept Asia' 0.46 (RSE 135%; 95% CI -0.79 to 1.66)
-    e_region_asia_conc_artefenomel_logit <- -0.59
+    cov_region_asia_conc_artefenomel_logit <- -0.59
     label("Additional slope of artefenomel day 7 concentration on the log-odds of ACPR28 in Asian patients (1/(ng/mL))") # Results equation and S4 Table 2 'Additional slope Cday7 artefenomel Asia' -0.59 (RSE 32%; 95% CI -0.99 to -0.23)
 
     # The source is a Bernoulli-likelihood logistic regression with no
@@ -132,13 +132,13 @@ Macintyre_2017_artefenomel_piperaquine_acpr28 <- function() {
   })
 
   model({
-    slope_artefenomel <- e_conc_artefenomel_logit +
-      e_region_asia_conc_artefenomel_logit * REGION_ASIA
+    slope_artefenomel <- cov_conc_artefenomel_logit +
+      cov_region_asia_conc_artefenomel_logit * REGION_ASIA
     logit_acpr28 <- logit_ref +
-      e_conc_piperaquine_logit * CONC_PIPERAQUINE_168H +
+      cov_conc_piperaquine_logit * CONC_PIPERAQUINE_168H +
       slope_artefenomel * CONC_ARTEFENOMEL_168H +
-      e_para_logit * log10(PARA) +
-      e_region_asia_logit * REGION_ASIA
+      cov_para_logit * log10(PARA) +
+      cov_region_asia_logit * REGION_ASIA
     prob_acpr28 <- expit(logit_acpr28)
     prob_acpr28 ~ add(addSd_prob_acpr28)
   })

@@ -76,10 +76,10 @@ in `inst/modeldb/specificDrugs/Kim_2025_enavogliflozin.R` and collected below.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `ld1` (`D1`, fasted) | `0.939 h` (FIX) | Poster Table 2, row 'Duration of zero-order absorption (D1)' |
-| `e_fed_d1` (food on `D1`) | `10.3` (FIX) | Poster Table 2, row 'Food status on D1' and footnote `*`: `D1 (h) = 0.939 * (1 + 10.3 * FOOD)` |
+| `cov_fed_d1` (food on `D1`) | `10.3` (FIX) | Poster Table 2, row 'Food status on D1' and footnote `*`: `D1 (h) = 0.939 * (1 + 10.3 * FOOD)` |
 | `ltlag` (`ALAG1`) | `0.206 h` (FIX) | Poster Table 2, row 'Absorption lag-time (ALAG1)' |
 | `lcl` (`CL/F`) | `7.11 L/h` (RSE 2%) | Poster Table 2, row 'Apparent clearance (CL/F)' |
-| `e_age_cl` (age on `CL/F`) | `-0.0053` (RSE 4%) | Poster Table 2, row 'Age on CL/F' and footnote `**`: `CL/F (L/h) = 7.11 * (AGE / 46.89)^(-0.0053)` |
+| `cov_age_cl` (age on `CL/F`) | `-0.0053` (RSE 4%) | Poster Table 2, row 'Age on CL/F' and footnote `**`: `CL/F (L/h) = 7.11 * (AGE / 46.89)^(-0.0053)` |
 | `lvc` (`V1/F`) | `46.4 L` (RSE 23%) | Poster Table 2, row 'Apparent central volume of distribution (V1/F)' |
 | `lq` (`Q2/F`) | `1.3 L/h` (FIX) | Poster Table 2, row 'Apparent inter-compartmental clearance ... (Q2/F)' |
 | `lvp` (`V2/F`) | `41.4 L` (RSE 22%) | Poster Table 2, row 'Apparent peripheral 1 volume of distribution (V2/F)' |

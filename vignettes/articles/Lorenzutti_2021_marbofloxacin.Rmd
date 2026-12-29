@@ -96,12 +96,12 @@ collect all three models' provenance in one place.
 | `lv_milk_healthy` | `log(0.0436)` (L/kg; RSE 32%) | Table 2 (`VMHpop`) |
 | `lq_milk_infected` | `log(0.0211)` (L/h/kg; RSE 19.8%; Table 2 prints `mL*kg^-1*h^-1`) | Table 2 (`QMIpop`) |
 | `lv_milk_infected` | `log(0.05)` (L/kg; RSE 17%) | Table 2 (`VMIpop`) |
-| `e_occ2_ka` .. `e_occ5_ka` | `1.45`, `-0.224`, `-1.21`, `-0.44` | Table 2 (`beta_ka_DAY_2..5`) |
-| `e_occ2_cl` .. `e_occ5_cl` | `-0.117`, `0.0702`, `0.166`, `0.29` | Table 2 (`beta_Cl_DAY_2..5`) |
-| `e_milk_production_rate_healthy_vc` | `0.543` (day/L; RSE 36.9%) | Table 2 (`beta_V1_VOL_HEALTHY`) |
-| `e_occ2_q` .. `e_occ5_q` | `-0.976`, `-1.01`, `-0.561`, `-0.467` | Table 2 (`beta_Q_DAY_2..5`) |
-| `e_occ2_q_milk_healthy` .. `e_occ5_q_milk_healthy` | `0.306`, `-0.409`, `0.781`, `0.864` | Table 2 (`beta_QMH_DAY_2..5`) |
-| `e_occ2_v_milk_healthy` .. `e_occ5_v_milk_healthy` | `0.102`, `0.311`, `0.84`, `1.15` | Table 2 (`beta_VMH_DAY_2..5`) |
+| `cov_occ2_ka` .. `cov_occ5_ka` | `1.45`, `-0.224`, `-1.21`, `-0.44` | Table 2 (`beta_ka_DAY_2..5`) |
+| `cov_occ2_cl` .. `cov_occ5_cl` | `-0.117`, `0.0702`, `0.166`, `0.29` | Table 2 (`beta_Cl_DAY_2..5`) |
+| `cov_milk_production_rate_healthy_vc` | `0.543` (day/L; RSE 36.9%) | Table 2 (`beta_V1_VOL_HEALTHY`) |
+| `cov_occ2_q` .. `cov_occ5_q` | `-0.976`, `-1.01`, `-0.561`, `-0.467` | Table 2 (`beta_Q_DAY_2..5`) |
+| `cov_occ2_q_milk_healthy` .. `cov_occ5_q_milk_healthy` | `0.306`, `-0.409`, `0.781`, `0.864` | Table 2 (`beta_QMH_DAY_2..5`) |
+| `cov_occ2_v_milk_healthy` .. `cov_occ5_v_milk_healthy` | `0.102`, `0.311`, `0.84`, `1.15` | Table 2 (`beta_VMH_DAY_2..5`) |
 | IIV variances (`etalka` .. `etalv_milk_infected`) | `0.253^2`, `0.235^2`, `0.547^2`, `0.1^2`, `0.526^2`, `0.498^2`, `0.569^2`, `0.494^2`, `0.437^2` | Table 2 (`IIV` SDs squared) |
 | IOV variances (`etaiov_*_1..5`) | `0.24^2`, `0.0758^2`, `0.071^2`, `0.182^2`, `0.151^2`, `0.33^2`, `0.0256^2`, `0.318^2`, `0.0215^2` | Table 2 (`IOV` SDs squared; shared across 5 daily occasions) |
 | `propSd`, `propSd_Cmilk_healthy`, `propSd_Cmilk_infected` | `0.253`, `0.233`, `0.201` | Section 2.3 and Table 2 (`b2`, `b3`, `b4`) |
@@ -113,7 +113,7 @@ collect all three models' provenance in one place.
 | Bacterial ODE `d/dt(bacteria)` | `kg*(1 - N/Nmax)*N - Kmax*C^gamma/(C^gamma + EC50^gamma)*N` on log10 CFU/mL scale | Section 2.5 and Figure 2 |
 | `lbmax`, `lkgrow`, `lrbase` | `log(7.51)`, `log(0.351)`, `log(6)` | Table 4 (`Nmaxpop`, `kgpop`, `N0pop`) |
 | `hill`, `lemax`, `lec50` | `3.78`, `log(0.283)`, `log(0.165)` | Table 4 (`gammapop`, `Kmaxpop`, `EC50pop`) |
-| `e_mic_rbase`, `e_medium_milk_ec50`, `e_mic_ec50` | `-0.129`, `0.453`, `2.13` | Table 4 (`beta_N0_MIC`, `beta_EC50_MILK`, `beta_EC50_MIC`) |
+| `cov_mic_rbase`, `cov_medium_milk_ec50`, `cov_mic_ec50` | `-0.129`, `0.453`, `2.13` | Table 4 (`beta_N0_MIC`, `beta_EC50_MILK`, `beta_EC50_MIC`) |
 | IIV variances and `kg`-`Kmax` correlation | SDs `0.0297`, `0.533`, `0.0201`, `0.715`, `0.515`, `0.0842`; `r(kg, Kmax) = 0.988` | Table 4 (`IIV` and `Corr_kg_Kmax`) |
 | `addSd` | `0.512` (log10 CFU/mL) | Section 2.5 and Table 4 (`a`) |
 
@@ -123,7 +123,7 @@ collect all three models' provenance in one place.
 |---|---|---|
 | Sigmoid Imax equation `delta_log_cfu` | `E0 - Imax * (fAUC/MIC)^gamma / ((fAUC/MIC)^gamma + IC50^gamma)` | Section 2.6 |
 | `le0`, `hill`, `limax`, `lic50` | `log(1.46)`, `4.59`, `log(5.59)`, `log(19.4)` | Supplementary Table S1 (`E0pop`, `gammapop`, `Imaxpop`, `IC50pop`) |
-| `e_mic_e0`, `e_medium_milk_ic50`, `e_mic_ic50` | `0.391`, `0.451`, `0.386` | Supplementary Table S1 (`beta_E0_MIC`, `beta_IC50_MILK`, `beta_IC50_MIC`) |
+| `cov_mic_e0`, `cov_medium_milk_ic50`, `cov_mic_ic50` | `0.391`, `0.451`, `0.386` | Supplementary Table S1 (`beta_E0_MIC`, `beta_IC50_MILK`, `beta_IC50_MIC`) |
 | 4x4 correlated IIV block | SDs `0.16`, `0.087`, `0.0988`, `0.756`; pairwise correlations `0.163`, `0.401`, `0.0905`, `0.0807`, `0.255`, `-0.186` | Supplementary Table S1 |
 | `propSd` | `0.0147` (fraction) | Section 2.6 and Supplementary Table S1 (`b`) |
 

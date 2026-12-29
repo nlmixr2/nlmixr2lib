@@ -121,27 +121,27 @@ Bei_2020_nivolumab_imae_grade2 <- function() {
     # equation) is printed, so none is encoded; see the vignette.
     # No IIV, no residual error and no observation endpoint.
     # ==================================================================
-    e_cav_logit <- 0.006; label("Log odds ratio per ug/mL of Cavgd28, linear scale (1/(ug/mL))") # Table S3, row printed 'log(Cavgd28) (ug/mL)': 0.006 (SE 0.002; OR 1.01); applied linearly, see covariateData$CAV
-    e_tumtp_nsclc_squam_logit <- -0.188; label("Log odds ratio for squamous NSCLC versus melanoma (unitless)") # Table S3, Tumor type (SQ-NSCLC vs. MEL): -0.188 (SE 0.17; OR 0.83)
-    e_tumtp_nsclc_nonsquam_logit <- -0.16; label("Log odds ratio for non-squamous NSCLC versus melanoma (unitless)") # Table S3, Tumor type (NSQ-NSCLC vs. MEL): -0.16 (SE 0.16; OR 0.85)
-    e_tumtp_rcc_logit <- 0.533; label("Log odds ratio for renal cell carcinoma versus melanoma (unitless)") # Table S3, Tumor type (RCC vs MEL): 0.533 (SE 0.141; OR 1.7)
-    e_tumtp_scchn_logit <- -0.622; label("Log odds ratio for SCCHN versus melanoma (unitless)") # Table S3, Tumor type (SCCHN vs. MEL): -0.622 (SE 0.228; OR 0.54)
-    e_tumtp_bladder_logit <- 0.205; label("Log odds ratio for urothelial carcinoma versus melanoma (unitless)") # Table S3, Tumor type (UC vs. MEL): 0.205 (SE 0.159; OR 1.23)
-    e_tumtp_hodgkin_classical_logit <- 0.104; label("Log odds ratio for classical Hodgkin lymphoma versus melanoma (unitless)") # Table S3, Tumor type (cHL vs. MEL): 0.104 (SE 0.17; OR 1.11)
-    e_tumtp_other_logit <- -0.149; label("Log odds ratio for other tumour types versus melanoma (unitless)") # Table S3, Tumor type (other vs. MEL): -0.149 (SE 0.259; OR 0.86)
+    cov_cav_logit <- 0.006; label("Log odds ratio per ug/mL of Cavgd28, linear scale (1/(ug/mL))") # Table S3, row printed 'log(Cavgd28) (ug/mL)': 0.006 (SE 0.002; OR 1.01); applied linearly, see covariateData$CAV
+    cov_tumtp_nsclc_squam_logit <- -0.188; label("Log odds ratio for squamous NSCLC versus melanoma (unitless)") # Table S3, Tumor type (SQ-NSCLC vs. MEL): -0.188 (SE 0.17; OR 0.83)
+    cov_tumtp_nsclc_nonsquam_logit <- -0.16; label("Log odds ratio for non-squamous NSCLC versus melanoma (unitless)") # Table S3, Tumor type (NSQ-NSCLC vs. MEL): -0.16 (SE 0.16; OR 0.85)
+    cov_tumtp_rcc_logit <- 0.533; label("Log odds ratio for renal cell carcinoma versus melanoma (unitless)") # Table S3, Tumor type (RCC vs MEL): 0.533 (SE 0.141; OR 1.7)
+    cov_tumtp_scchn_logit <- -0.622; label("Log odds ratio for SCCHN versus melanoma (unitless)") # Table S3, Tumor type (SCCHN vs. MEL): -0.622 (SE 0.228; OR 0.54)
+    cov_tumtp_bladder_logit <- 0.205; label("Log odds ratio for urothelial carcinoma versus melanoma (unitless)") # Table S3, Tumor type (UC vs. MEL): 0.205 (SE 0.159; OR 1.23)
+    cov_tumtp_hodgkin_classical_logit <- 0.104; label("Log odds ratio for classical Hodgkin lymphoma versus melanoma (unitless)") # Table S3, Tumor type (cHL vs. MEL): 0.104 (SE 0.17; OR 1.11)
+    cov_tumtp_other_logit <- -0.149; label("Log odds ratio for other tumour types versus melanoma (unitless)") # Table S3, Tumor type (other vs. MEL): -0.149 (SE 0.259; OR 0.86)
   })
 
   model({
     # Linear predictor against the all-zero reference patient. Only
     # differences in lor between two covariate settings are meaningful.
-    lor <- e_cav_logit * CAV +
-      e_tumtp_nsclc_squam_logit * TUMTP_NSCLC_SQUAM +
-      e_tumtp_nsclc_nonsquam_logit * TUMTP_NSCLC_NONSQUAM +
-      e_tumtp_rcc_logit * TUMTP_RCC +
-      e_tumtp_scchn_logit * TUMTP_SCCHN +
-      e_tumtp_bladder_logit * TUMTP_BLADDER +
-      e_tumtp_hodgkin_classical_logit * TUMTP_HODGKIN_CLASSICAL +
-      e_tumtp_other_logit * TUMTP_OTHER
+    lor <- cov_cav_logit * CAV +
+      cov_tumtp_nsclc_squam_logit * TUMTP_NSCLC_SQUAM +
+      cov_tumtp_nsclc_nonsquam_logit * TUMTP_NSCLC_NONSQUAM +
+      cov_tumtp_rcc_logit * TUMTP_RCC +
+      cov_tumtp_scchn_logit * TUMTP_SCCHN +
+      cov_tumtp_bladder_logit * TUMTP_BLADDER +
+      cov_tumtp_hodgkin_classical_logit * TUMTP_HODGKIN_CLASSICAL +
+      cov_tumtp_other_logit * TUMTP_OTHER
 
     odds_ratio <- exp(lor)
   })

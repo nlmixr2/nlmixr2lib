@@ -159,19 +159,19 @@ Bei_2020_nivolumab_os_rcc <- function() {
     # no baseline hazard is encoded; see the vignette.
     # No IIV, no residual error and no observation endpoint.
     # ==================================================================
-    e_sex_male_haz <- -0.491; label("Log hazard ratio for male versus female (unitless)") # Table S4, Sex (male:female): -0.491 (SE 0.197; HR 0.61)
-    e_region_row_haz <- 0.036; label("Log hazard ratio for rest of world versus USA/Canada (unitless)") # Table S4, Region (rest of world:USA/Canada): 0.036 (SE 0.223; HR 1.04)
-    e_region_westerneurope_haz <- 0.51; label("Log hazard ratio for Western Europe versus USA/Canada (unitless)") # Table S4, Region (Western Europe:USA/Canada): 0.510 (SE 0.177; HR 1.67)
-    e_mskcc_intermediate_haz <- 0.635; label("Log hazard ratio for MSKCC intermediate versus favourable risk (unitless)") # Table S4, MSKCC risk group (intermediate:favorable): 0.635 (SE 0.193; HR 1.89)
-    e_mskcc_poor_haz <- 0.461; label("Log hazard ratio for MSKCC poor versus favourable risk (unitless)") # Table S4, MSKCC risk group (poor:favorable): 0.461 (SE 0.249; HR 1.59)
-    e_neut_haz <- 0.009; label("Log hazard ratio per 10^9/L of baseline neutrophil count (L/10^9)") # Table S4, Baseline ANC (x 10^3/uL): 0.009 (SE 0.042; HR 1.01)
-    e_age_haz <- 0.001; label("Log hazard ratio per year of age (1/year)") # Table S4, Age (year): 0.001 (SE 0.007; HR 1.00)
-    e_cav_haz <- -0.005; label("Log hazard ratio per unit natural-log Cavgd28 (unitless)") # Table S4, log(Cavgd28) (ug/mL): -0.005 (SE 0.208; HR 0.99)
-    e_cli_haz <- 0.146; label("Log hazard ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S4, Baseline clearance (mL/h): 0.146 (SE 0.016; HR 1.16)
-    e_wt_haz <- -0.022; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S4, Body weight (kg): -0.022 (SE 0.005; HR 0.98)
-    e_tumsz_haz <- 0.001; label("Log hazard ratio per cm of baseline tumour size (1/cm)") # Table S4, Baseline tumor size (cm): 0.001 (SE 0.001; HR 1.00)
-    e_plt_haz <- 0.000714; label("Log hazard ratio per 10^9/L of baseline platelet count (L/10^9)") # Table S4, Baseline platelets (x 10^3/uL): printed '<0.001' (SE 0.001; RSE 140.0%; HR 1.00); value = SE / RSE = 0.001 / 1.400, see vignette
-    e_n_prior_lines_haz <- 0.162; label("Log hazard ratio for two versus fewer than two prior cancer therapies (unitless)") # Table S4, Number of prior cancer therapies (2:<2): 0.162 (SE 0.164; HR 1.18)
+    cov_sex_male_haz <- -0.491; label("Log hazard ratio for male versus female (unitless)") # Table S4, Sex (male:female): -0.491 (SE 0.197; HR 0.61)
+    cov_region_row_haz <- 0.036; label("Log hazard ratio for rest of world versus USA/Canada (unitless)") # Table S4, Region (rest of world:USA/Canada): 0.036 (SE 0.223; HR 1.04)
+    cov_region_westerneurope_haz <- 0.51; label("Log hazard ratio for Western Europe versus USA/Canada (unitless)") # Table S4, Region (Western Europe:USA/Canada): 0.510 (SE 0.177; HR 1.67)
+    cov_mskcc_intermediate_haz <- 0.635; label("Log hazard ratio for MSKCC intermediate versus favourable risk (unitless)") # Table S4, MSKCC risk group (intermediate:favorable): 0.635 (SE 0.193; HR 1.89)
+    cov_mskcc_poor_haz <- 0.461; label("Log hazard ratio for MSKCC poor versus favourable risk (unitless)") # Table S4, MSKCC risk group (poor:favorable): 0.461 (SE 0.249; HR 1.59)
+    cov_neut_haz <- 0.009; label("Log hazard ratio per 10^9/L of baseline neutrophil count (L/10^9)") # Table S4, Baseline ANC (x 10^3/uL): 0.009 (SE 0.042; HR 1.01)
+    cov_age_haz <- 0.001; label("Log hazard ratio per year of age (1/year)") # Table S4, Age (year): 0.001 (SE 0.007; HR 1.00)
+    cov_cav_haz <- -0.005; label("Log hazard ratio per unit natural-log Cavgd28 (unitless)") # Table S4, log(Cavgd28) (ug/mL): -0.005 (SE 0.208; HR 0.99)
+    cov_cli_haz <- 0.146; label("Log hazard ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S4, Baseline clearance (mL/h): 0.146 (SE 0.016; HR 1.16)
+    cov_wt_haz <- -0.022; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S4, Body weight (kg): -0.022 (SE 0.005; HR 0.98)
+    cov_tumsz_haz <- 0.001; label("Log hazard ratio per cm of baseline tumour size (1/cm)") # Table S4, Baseline tumor size (cm): 0.001 (SE 0.001; HR 1.00)
+    cov_plt_haz <- 0.000714; label("Log hazard ratio per 10^9/L of baseline platelet count (L/10^9)") # Table S4, Baseline platelets (x 10^3/uL): printed '<0.001' (SE 0.001; RSE 140.0%; HR 1.00); value = SE / RSE = 0.001 / 1.400, see vignette
+    cov_n_prior_lines_haz <- 0.162; label("Log hazard ratio for two versus fewer than two prior cancer therapies (unitless)") # Table S4, Number of prior cancer therapies (2:<2): 0.162 (SE 0.164; HR 1.18)
   })
 
   model({
@@ -185,19 +185,19 @@ Bei_2020_nivolumab_os_rcc <- function() {
 
     # Linear predictor against the all-zero reference patient. Only
     # differences in lhr between two covariate settings are meaningful.
-    lhr <- e_sex_male_haz * (1 - SEXF) +
-      e_region_row_haz * REGION_ROW +
-      e_region_westerneurope_haz * REGION_WESTERNEUROPE +
-      e_mskcc_intermediate_haz * MSKCC_INTERMEDIATE +
-      e_mskcc_poor_haz * MSKCC_POOR +
-      e_neut_haz * neut_e3 +
-      e_age_haz * AGE +
-      e_cav_haz * log(CAV) +
-      e_cli_haz * cli_mlh +
-      e_wt_haz * WT +
-      e_tumsz_haz * tumsz_cm +
-      e_plt_haz * PLT +
-      e_n_prior_lines_haz * prior_ge2
+    lhr <- cov_sex_male_haz * (1 - SEXF) +
+      cov_region_row_haz * REGION_ROW +
+      cov_region_westerneurope_haz * REGION_WESTERNEUROPE +
+      cov_mskcc_intermediate_haz * MSKCC_INTERMEDIATE +
+      cov_mskcc_poor_haz * MSKCC_POOR +
+      cov_neut_haz * neut_e3 +
+      cov_age_haz * AGE +
+      cov_cav_haz * log(CAV) +
+      cov_cli_haz * cli_mlh +
+      cov_wt_haz * WT +
+      cov_tumsz_haz * tumsz_cm +
+      cov_plt_haz * PLT +
+      cov_n_prior_lines_haz * prior_ge2
 
     hr <- exp(lhr)
   })

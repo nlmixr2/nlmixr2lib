@@ -68,8 +68,8 @@ Oma_2026_pembrolizumab <- function() {
 
     # Allometric exponents: not printed in the abstract; theory-based values
     # assumed and fixed (see covariateData$WT and the vignette Errata).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)") # assumed theory-based value; abstract states allometric scaling on CL without printing the exponent
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume (unitless)") # assumed theory-based value; abstract states allometric scaling on V without printing the exponent
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)") # assumed theory-based value; abstract states allometric scaling on CL without printing the exponent
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume (unitless)") # assumed theory-based value; abstract states allometric scaling on V without printing the exponent
 
     # IIV. Log-normal on V: omega^2 = log(1 + CV^2). Additive (normal) eta on
     # the natural-scale Imax, as in Li 2017; the reported 29.9% CV is
@@ -82,8 +82,8 @@ Oma_2026_pembrolizumab <- function() {
 
   model({
     # Allometric body-weight scaling (reference 70 kg).
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_vc <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_vc <- (WT / 70)^cov_wt_vc
 
     # Time-dependent clearance; t is time since the first dose (day). The
     # multiplier is 1 at t = 0 and tends to exp(Imax_i) for t >> TI50.

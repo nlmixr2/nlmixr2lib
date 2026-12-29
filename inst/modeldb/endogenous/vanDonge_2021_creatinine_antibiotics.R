@@ -170,7 +170,7 @@ vanDonge_2021_creatinine_antibiotics <- function() {
     # gestational age (GA) was set at 26.56 weeks'.
     lrbase <- log(0.631)
     label("Serum creatinine at birth for GA 26.56 weeks, Creabirth (mg/dL)") # Table 4 'Creabirth (mg/dL)' = 0.631 (RSE 1.95%)
-    e_ga_rbase <- 1.35
+    cov_ga_rbase <- 1.35
     label("Power exponent of GA/26.56 on Scr at birth (unitless)") # Table 4 'GA effect on Creabirth' = 1.35 (RSE 21.1%)
 
     lksyn <- log(4.11)
@@ -181,20 +181,20 @@ vanDonge_2021_creatinine_antibiotics <- function() {
     # with ibuprofen.
     lcl_pna0 <- log(0.0798)
     label("Baseline creatinine clearance before its ibuprofen factor, CLBL_pop (L/day)") # Table 4 'CLBL (L/day)' = 0.0798 (RSE 2.98%)
-    e_noibu_cl_pna0 <- 3.3
+    cov_noibu_cl_pna0 <- 3.3
     label("Factor term on CLBL without ibuprofen, CLBL * (1 + 3.3) (unitless)") # Table 4 'IBU effect on CLBL (no/yes)' = 3.3 (RSE 1.36%)
-    e_conmed_ibuprofen_cl_pna0 <- 3.23
+    cov_conmed_ibuprofen_cl_pna0 <- 3.23
     label("Factor term on CLBL with ibuprofen, CLBL * (1 + 3.23) (unitless)") # Table 4 'IBU effect on CLBL (no/yes)' = 3.23 (RSE 1.85%)
 
     lcl_matspan <- log(0.995)
     label("Maximum additional creatinine clearance gained after birth, Emax (L/day)") # Table 4 'Emax (day-1)' = 0.995 (RSE 3.87%); Eq. 1 and Results give the unit as L/day ('day-1' label is a typo)
     lpna50 <- log(22.8)
     label("Postnatal age at half of Emax for GA 26.56 weeks, vaginal delivery, no antibiotic, t50 (day)") # Table 4 't50 (days)' = 22.8 (RSE 7.76%)
-    e_ga_pna50 <- -3.09
+    cov_ga_pna50 <- -3.09
     label("Power exponent of GA/26.56 on t50 (unitless)") # Table 4 'GA effect on t50' = -3.09 (RSE 19%)
-    e_delivery_caesarean_pna50 <- -0.271
+    cov_delivery_caesarean_pna50 <- -0.271
     label("Fractional change in t50 with caesarean delivery (unitless)") # Table 4 'MOD effect on t50' = -0.271 (RSE 30.3%)
-    e_ab_pna50 <- 0.305
+    cov_ab_pna50 <- 0.305
     label("Fractional change in t50 under amikacin or vancomycin exposure (unitless)") # Table 4 'AB effect on t50 (yes)' = 0.305 (RSE 0.91%)
     hill <- 1.31
     label("Hill coefficient of the postnatal clearance increase (unitless)") # Table 4 'Hill' = 1.31 (RSE 4.76%)
@@ -214,12 +214,12 @@ vanDonge_2021_creatinine_antibiotics <- function() {
     # Model time is postnatal age in days (Eq. 1, 't reflects postnatal age').
     pna_d <- t
 
-    rbase <- exp(lrbase + etalrbase) * (GA / 26.56)^e_ga_rbase
+    rbase <- exp(lrbase + etalrbase) * (GA / 26.56)^cov_ga_rbase
     ksyn <- exp(lksyn)
 
     cl_pna0 <- exp(lcl_pna0 + etalcl_pna0) *
-      (1 + e_noibu_cl_pna0 * (1 - CONMED_IBUPROFEN) +
-        e_conmed_ibuprofen_cl_pna0 * CONMED_IBUPROFEN)
+      (1 + cov_noibu_cl_pna0 * (1 - CONMED_IBUPROFEN) +
+        cov_conmed_ibuprofen_cl_pna0 * CONMED_IBUPROFEN)
     cl_matspan <- exp(lcl_matspan)
 
     # Antibiotic exposure flag AB: receiving either amikacin or vancomycin on
@@ -228,9 +228,9 @@ vanDonge_2021_creatinine_antibiotics <- function() {
 
     # t50 with its GA, caesarean-delivery and antibiotic covariate effects
     # (Table 4): t50_i = t50_pop * (GA/GAm)^-3.09 * (1 - 0.271*MOD) * (1 + 0.305*AB).
-    pna50 <- exp(lpna50 + etalpna50) * (GA / 26.56)^e_ga_pna50 *
-      (1 + e_delivery_caesarean_pna50 * DELIVERY_CAESAREAN) *
-      (1 + e_ab_pna50 * ab)
+    pna50 <- exp(lpna50 + etalpna50) * (GA / 26.56)^cov_ga_pna50 *
+      (1 + cov_delivery_caesarean_pna50 * DELIVERY_CAESAREAN) *
+      (1 + cov_ab_pna50 * ab)
     hill_i <- hill * exp(etahill)
 
     # Eq. 1: CL(t) in L/day, Vd = 0.7 L/kg x current weight.

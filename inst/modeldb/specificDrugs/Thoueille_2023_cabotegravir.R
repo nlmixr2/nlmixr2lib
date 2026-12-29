@@ -172,7 +172,7 @@ Thoueille_2023_cabotegravir <- function() {
     # Female sex reduces intramuscular k12 by 43% compared to men, i.e.
     # ka_im(women) = 0.57 * ka_im(men).
     # =====================================================================
-    e_sexf_ka_im <- -0.43; label("Fractional change in intramuscular k12 in women versus men (unitless)")        # Results: '43% slower k12 in women compared to men'
+    cov_sexf_ka_im <- -0.43; label("Fractional change in intramuscular k12 in women versus men (unitless)")        # Results: '43% slower k12 in women compared to men'
 
     # =====================================================================
     # Inter-individual variability (log-normal: omega^2 = log(1 + CV^2)).
@@ -199,7 +199,7 @@ Thoueille_2023_cabotegravir <- function() {
   model({
     # 1. Individual PK parameters
     ka_oral <- exp(lka_oral + etalka_oral)
-    ka_im   <- exp(lka_im + etalka_im) * (1 + e_sexf_ka_im * SEXF)
+    ka_im   <- exp(lka_im + etalka_im) * (1 + cov_sexf_ka_im * SEXF)
     vc_oral <- exp(lvc_oral + etalvc_oral)
     vc_im   <- exp(lvc_im + etalvc_im)
     vc      <- ROUTE_ORAL * vc_oral + (1 - ROUTE_ORAL) * vc_im

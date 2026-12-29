@@ -86,7 +86,7 @@ Tewes_2020_colistin_rat <- function() {
     lv_elf <- fixed(log(30e-6)); label("ELF compartment volume VELF (L/kg)") # Table A1: VELF = 30e-6 L/kg (fixed)
     lvmax_elf_central <- log(0.98); label("Maximum ELF-to-central saturable influx rate Vmax,in (mg/h/kg)") # Table A1: Vmax,in = 0.98 mg/h/kg (RSE 2%)
     lkm_elf_central <- log(236); label("ELF concentration at half-maximal influx km, solution (mg/L)") # Table A1: km (solutions) = 236 ug/mL (RSE 1%)
-    e_form_colistin_dpi_km_elf_central <- log(38 / 236); label("Dry-powder effect on influx km (unitless)") # Table A1: km (dry powder) = 38 ug/mL (RSE 5%)
+    cov_form_colistin_dpi_km_elf_central <- log(38 / 236); label("Dry-powder effect on influx km (unitless)") # Table A1: km (dry powder) = 38 ug/mL (RSE 5%)
     hill <- 4.0; label("Hill slope factor gamma of the saturable influx (unitless)") # Table A1: gamma = 4.0 (RSE 1%)
     fu <- fixed(0.45); label("Unbound fraction in plasma (fraction)") # Methods 2.4.5: fu fixed at 45% (ref. [20])
 
@@ -108,7 +108,7 @@ Tewes_2020_colistin_rat <- function() {
     q_elf <- exp(lq_elf)
     v_elf <- exp(lv_elf)
     vmax_elf_central <- exp(lvmax_elf_central)
-    km_elf_central <- exp(lkm_elf_central + e_form_colistin_dpi_km_elf_central * FORM_COLISTIN_DPI)
+    km_elf_central <- exp(lkm_elf_central + cov_form_colistin_dpi_km_elf_central * FORM_COLISTIN_DPI)
 
     Cc <- central / vc
     Cp <- peripheral1 / vp

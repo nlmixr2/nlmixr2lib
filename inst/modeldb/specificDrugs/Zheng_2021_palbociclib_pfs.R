@@ -106,7 +106,7 @@ Zheng_2021_palbociclib_pfs <- function() {
         "a typographical error for g/dL: Table 1 (n = 421) reports mean 4.07",
         "(SD 0.41), median 4.10, range 2.80-5.20 (normal adult serum albumin",
         "in g/dL; 28.0-52.0 g/L). Canonical ALB is in g/L, so model() applies",
-        "alb_gdL <- ALB * 0.1 before multiplying by e_alb_haz (-0.17757 per",
+        "alb_gdL <- ALB * 0.1 before multiplying by cov_alb_haz (-0.17757 per",
         "g/dL, HR 0.837). Enters linearly and uncentred."
       ),
       source_name = "Baseline albumin"
@@ -190,13 +190,13 @@ Zheng_2021_palbociclib_pfs <- function() {
     # relative hazard hr and log relative hazard lhr only. No IIV, no
     # residual error, and no observation endpoint.
     # ==================================================================
-    e_cav_haz   <- -0.00224; label("Log hazard ratio for progression or death per 1 ng/mL of palbociclib Cavg,t (mL/ng)") # Zheng 2021 Table 3 'Cavg,t, ng/mL': coef -0.00224, HR 0.998 (95% CI 0.992-1.003), p = 0.440
-    e_ki67_haz  <-  0.00889; label("Log hazard ratio for progression or death per 1 percentage point of baseline Ki-67 expression (1/%)") # Zheng 2021 Table 3 'Ki67 expression, %': coef 0.00889, HR 1.009 (95% CI 1.002-1.016), p = 0.013
-    e_age_haz   <- -0.01334; label("Log hazard ratio for progression or death per 1 year of baseline age (1/year)") # Zheng 2021 Table 3 'Age, years': coef -0.01334, HR 0.987 (95% CI 0.971-1.002), p = 0.097
-    e_ast_haz   <-  0.01102; label("Log hazard ratio for progression or death per 1 U/L of baseline AST (L/U)") # Zheng 2021 Table 3 'Baseline AST, U/L': coef 0.01102, HR 1.011 (95% CI 1.002-1.02), p = 0.016
-    e_tumsz_haz <-  0.00369; label("Log hazard ratio for progression or death per 1 mm of baseline tumour size (1/mm)") # Zheng 2021 Table 3 'Baseline tumor size, mm': coef 0.00369, HR 1.004 (95% CI 0.999-1.008), p = 0.111
-    e_alb_haz   <- -0.17757; label("Log hazard ratio for progression or death per 1 g/dL of baseline serum albumin (dL/g)") # Zheng 2021 Table 3 'Baseline albumin, mg/dL' (typo for g/dL): coef -0.17757, HR 0.837 (95% CI 0.532-1.318), p = 0.443
-    e_alp_haz   <-  0.00048; label("Log hazard ratio for progression or death per 1 U/L of baseline alkaline phosphatase (L/U)") # Zheng 2021 Table 3 'Baseline alkaline phosphatase, U/L': coef 0.00048, HR 1.000 (95% CI 0.999-1.002), p = 0.490
+    cov_cav_haz   <- -0.00224; label("Log hazard ratio for progression or death per 1 ng/mL of palbociclib Cavg,t (mL/ng)") # Zheng 2021 Table 3 'Cavg,t, ng/mL': coef -0.00224, HR 0.998 (95% CI 0.992-1.003), p = 0.440
+    cov_ki67_haz  <-  0.00889; label("Log hazard ratio for progression or death per 1 percentage point of baseline Ki-67 expression (1/%)") # Zheng 2021 Table 3 'Ki67 expression, %': coef 0.00889, HR 1.009 (95% CI 1.002-1.016), p = 0.013
+    cov_age_haz   <- -0.01334; label("Log hazard ratio for progression or death per 1 year of baseline age (1/year)") # Zheng 2021 Table 3 'Age, years': coef -0.01334, HR 0.987 (95% CI 0.971-1.002), p = 0.097
+    cov_ast_haz   <-  0.01102; label("Log hazard ratio for progression or death per 1 U/L of baseline AST (L/U)") # Zheng 2021 Table 3 'Baseline AST, U/L': coef 0.01102, HR 1.011 (95% CI 1.002-1.02), p = 0.016
+    cov_tumsz_haz <-  0.00369; label("Log hazard ratio for progression or death per 1 mm of baseline tumour size (1/mm)") # Zheng 2021 Table 3 'Baseline tumor size, mm': coef 0.00369, HR 1.004 (95% CI 0.999-1.008), p = 0.111
+    cov_alb_haz   <- -0.17757; label("Log hazard ratio for progression or death per 1 g/dL of baseline serum albumin (dL/g)") # Zheng 2021 Table 3 'Baseline albumin, mg/dL' (typo for g/dL): coef -0.17757, HR 0.837 (95% CI 0.532-1.318), p = 0.443
+    cov_alp_haz   <-  0.00048; label("Log hazard ratio for progression or death per 1 U/L of baseline alkaline phosphatase (L/U)") # Zheng 2021 Table 3 'Baseline alkaline phosphatase, U/L': coef 0.00048, HR 1.000 (95% CI 0.999-1.002), p = 0.490
   })
 
   model({
@@ -209,13 +209,13 @@ Zheng_2021_palbociclib_pfs <- function() {
     #   log(lambda) = log(lambda0) + beta_1 * Cavg,t + beta_2 * Cov_1 + ...
     # Under proportional hazards, h_s(t) = h0_s(t) * hr within metastatic-site
     # stratum s; only ratios of hr between two covariate profiles are meaningful.
-    lhr <- e_cav_haz * CAV +
-      e_ki67_haz * KI67_PCT +
-      e_age_haz * AGE +
-      e_ast_haz * AST +
-      e_tumsz_haz * TUMSZ +
-      e_alb_haz * alb_gdL +
-      e_alp_haz * ALP
+    lhr <- cov_cav_haz * CAV +
+      cov_ki67_haz * KI67_PCT +
+      cov_age_haz * AGE +
+      cov_ast_haz * AST +
+      cov_tumsz_haz * TUMSZ +
+      cov_alb_haz * alb_gdL +
+      cov_alp_haz * ALP
 
     hr <- exp(lhr)
   })

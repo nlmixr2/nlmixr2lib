@@ -78,8 +78,8 @@ data.frame(
 | `lvc` (Vc, fixed) | 23.2 L | Poster table, row "V1 (L)" "23.2 fixed"; abstract Results "V1 was fixed to an existing literature value (23.2 L)" |
 | `lq` (Q at 27.5 kg) | 30.6 L/h (RSE 19.5%) | Poster table, row "Q (L/h)" |
 | `lvp` (Vp at 27.5 kg) | 133 L (RSE 26.8%) | Poster table, row "V2 (L)" |
-| `e_wt_cl_q` | 0.75 fixed | Poster table, row "WT effect on CL Q"; abstract Results |
-| `e_wt_vc_vp` | 1 fixed | Poster table, row "WT effect on V1 V2"; abstract Results |
+| `cov_wt_cl_q` | 0.75 fixed | Poster table, row "WT effect on CL Q"; abstract Results |
+| `cov_wt_vc_vp` | 1 fixed | Poster table, row "WT effect on V1 V2"; abstract Results |
 | Reference weight 27.5 kg | n/a | Abstract Results "scaled to the population median body weight of 27.5 kg" |
 | `etalcl` variance | 0.2176 = log(0.493^2 + 1) | Poster table, row "IIV CL" 49.3% CV (shrinkage 16.45%, RSE 31.3%) |
 | `etalvp` variance | 1.1322 = log(1.45^2 + 1) | Poster table, row "IIV V2" 145% CV (shrinkage 30.95%, RSE 53.1%) |

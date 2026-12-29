@@ -160,20 +160,20 @@ vanderTogt_2022_tofacitinib <- function() {
 
     # A priori theory-based allometric scaling to 70 kg (Anderson & Holford
     # 2008, ref 22; Methods 'Pharmacokinetic analysis').
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric body-weight exponent on apparent clearance (unitless)") # Methods 'Pharmacokinetic analysis': allometrically scaled to 70 kg (Anderson & Holford 2008, ref 22)
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric body-weight exponent on apparent volume of distribution (unitless)") # Methods 'Pharmacokinetic analysis': allometrically scaled to 70 kg (Anderson & Holford 2008, ref 22)
 
     # Covariate effects on clearance and relative bioavailability.
-    e_crcl_cl_renal <- 0.0531
+    cov_crcl_cl_renal <- 0.0531
     label("Linear increase in apparent clearance per unit baseline eGFR (L/h/(mL/min))") # Results 'Pharmacokinetic parameters': increased by 0.0531 L/h per mL/min increase in eGFR (RSE 54%)
 
-    e_conmed_cobicistat_cl_nonrenal <- -0.391
+    cov_conmed_cobicistat_cl_nonrenal <- -0.391
     label("Fractional change in baseline non-renal clearance with cobicistat boosting (unitless)") # Results 'Pharmacokinetic parameters': Baseline clearance decreased with 39.1% (RSE 10%) as a result of boosting
 
-    e_conmed_cobicistat_fcentral <- 0.23
+    cov_conmed_cobicistat_fcentral <- 0.23
     label("Fractional increase in relative oral bioavailability with cobicistat boosting (unitless)") # Results 'Pharmacokinetic parameters': Relative oral bioavailability increased by 23% (RSE 6%) as a result of boosting
 
     # Inter-individual variability (log-normal variance omega^2 = log(1 + CV^2)).
@@ -193,14 +193,14 @@ vanderTogt_2022_tofacitinib <- function() {
 
   model({
     # 1. Allometric scaling factors referenced to 70 kg (Anderson & Holford 2008).
-    allom_cl <- (WT / 70)^e_wt_cl
-    allom_vc <- (WT / 70)^e_wt_vc
+    allom_cl <- (WT / 70)^cov_wt_cl
+    allom_vc <- (WT / 70)^cov_wt_vc
 
     # 2. Individual PK parameters.
     # Cobicistat inhibits CYP3A-mediated non-renal baseline clearance by 39.1%
     # while leaving the renal eGFR clearance arm unchanged.
-    cl_nonrenal <- exp(lcl_nonrenal) * (1 + e_conmed_cobicistat_cl_nonrenal * CONMED_COBICISTAT)
-    cl_renal <- e_crcl_cl_renal * CRCL
+    cl_nonrenal <- exp(lcl_nonrenal) * (1 + cov_conmed_cobicistat_cl_nonrenal * CONMED_COBICISTAT)
+    cl_renal <- cov_crcl_cl_renal * CRCL
     cl <- (cl_nonrenal + cl_renal) * allom_cl * exp(etalcl)
 
     vc <- exp(lvc) * allom_vc
@@ -219,7 +219,7 @@ vanderTogt_2022_tofacitinib <- function() {
     # regimen-specific log-normal IIV.
     eta_f <- (1 - CONMED_COBICISTAT) * etalfcentral_nocobicistat +
       CONMED_COBICISTAT * etalfcentral_cobicistat
-    f(central) <- exp(lfcentral) * (1 + e_conmed_cobicistat_fcentral * CONMED_COBICISTAT) * exp(eta_f)
+    f(central) <- exp(lfcentral) * (1 + cov_conmed_cobicistat_fcentral * CONMED_COBICISTAT) * exp(eta_f)
 
     # 6. Observation: dose in mg and vc in L give mg/L; multiply by 1000 for
     # ng/mL (units of reported Cavg,ss in Results).

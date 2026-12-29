@@ -66,15 +66,15 @@ collects them.
 | Structure: one compartment, linear elimination, IV infusion | -- | Results, 'A one-compartment model with linear elimination'; Supplement S3 `ADVAN1 TRANS2` |
 | `lcl` (CL at BSA 1.97 m^2^, SMI 3.78 cm^2^/m^2^) | log(223) L/h | Table 5; S3 `$THETA(1)` |
 | `lvc` (V) | fixed(log(46.1)) L | Table 5 (fixed estimate); S3 `46.1 FIX` |
-| `e_bsa_cl` | 0.794 per m^2^ | Table 5; S3 `$THETA(4)` |
-| `e_ct_dorsal_muscle_index_cl` | 0.0570 per cm^2^/m^2^ | Table 5; S3 `$THETA(5)` |
-| CL equation | `CL = TVCL * (1 + e_bsa_cl * (BSA - 1.97)) * exp(e_smi * (SMI_back - 3.78)) * exp(eta)` | Equation 5; S3 `CLCOV` |
+| `cov_bsa_cl` | 0.794 per m^2^ | Table 5; S3 `$THETA(4)` |
+| `cov_ct_dorsal_muscle_index_cl` | 0.0570 per cm^2^/m^2^ | Table 5; S3 `$THETA(5)` |
+| CL equation | `CL = TVCL * (1 + cov_bsa_cl * (BSA - 1.97)) * exp(e_smi * (SMI_back - 3.78)) * exp(eta)` | Equation 5; S3 `CLCOV` |
 | `etalcl` | 0.0437 (20.9 %CV) | S3 `$OMEGA`; Table 5 |
 | `etalvc` | fixed(0.261) (51.1 %CV) | S3 `$OMEGA ... FIX`; Table 5 |
 | `propSd` | 0.214 | Table 5 (21.4%); S3 `W = SQRT((THETA(3)*IPRED)**2)`, `$SIGMA 1 FIX` |
-| Fatigue: `e_ct_psoas_muscle_index_logit` | log(0.155) | Table S4-2 'Psoas major / Fatigue' OR 0.155 |
+| Fatigue: `cov_ct_psoas_muscle_index_logit` | log(0.155) | Table S4-2 'Psoas major / Fatigue' OR 0.155 |
 | Fatigue: `logit_ref` | -0.223 | Figure 2 left panel, digitised (not printed) |
-| Polyneuropathy: `e_ct_dorsal_muscle_index_logit` | log(0.524) | Table S4-2 'Back muscle / Polyneuropathy' OR 0.524 |
+| Polyneuropathy: `cov_ct_dorsal_muscle_index_logit` | log(0.524) | Table S4-2 'Back muscle / Polyneuropathy' OR 0.524 |
 | Polyneuropathy: `logit_ref` | -0.778 | Figure 2 right panel, digitised (not printed) |
 | Logistic form | `P = 1 / (1 + exp(-z))`, `z = b0 + b1 * SMI` | Methods, Equations 1-2 |
 

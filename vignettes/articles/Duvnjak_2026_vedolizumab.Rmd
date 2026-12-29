@@ -89,33 +89,33 @@ control streams (`alb_preg.mod` and `vdz_preg.mod`).
 | `lq` (`Q`) | `log(0.12)` L/day | Fixed (Rosario 2015) | Table 2, row `Q Intercompartmental clearance`; `vdz_preg.mod` `THETA(5)` |
 | `lvmax` (`Vmax`) | `log(0.265)` mg/day | Fixed (Rosario 2015) | Table 2, row `Vmax Maximum elimination rate`; `vdz_preg.mod` `THETA(3)` |
 | `lkm` (`Km`) | `log(0.964)` mg/L | Fixed (Rosario 2015) | Table 2, row `Km`; `vdz_preg.mod` `THETA(6)` |
-| `e_dalb_cl` (`DALBCL`) | `-1.44` | Estimated (RSE 22%) | Table 2, row `DALBCL`; `vdz_preg.mod` `THETA(25)` |
-| `e_dalb_vc` (`DALBVC`) | `-1.96` | Estimated (RSE 35%) | Table 2, row `DALBVC`; `vdz_preg.mod` `THETA(26)` |
-| `e_ega_cl` (`T3GACL`) | `0.151` | Estimated (RSE 27%) | Table 2, row `T3GACL`; `vdz_preg.mod` `THETA(27)` |
-| `e_wt_cl` (`WTCL`) | `0.362` | Fixed (Rosario 2015) | Table 2, row `WTCL`; `vdz_preg.mod` `THETA(8)` |
-| `e_alb_cl` (`ALBCL`) | `-1.18` | Fixed (Rosario 2015) | Table 2, row `ALBCL`; `vdz_preg.mod` `THETA(9)` |
-| `e_calpro_cl` (`FCALCL`) | `0.0310` | Fixed (Rosario 2015) | Table 2, row `FCALCL`; `vdz_preg.mod` `THETA(10)` |
-| `e_cdai_cl` (`CDAICL`) | `-0.0515` | Fixed (Rosario 2015) | Table 2, row `CDAICL`; `vdz_preg.mod` `THETA(12)` |
-| `e_pmayo_cl` (`MAYCL`) | `0.0408` | Fixed (Rosario 2015) | Table 2, row `MAYCL`; `vdz_preg.mod` `THETA(11)` |
-| `e_age_cl` (`AGECL`) | `-0.0346` | Fixed (Rosario 2015) | Table 2, row `AGECL`; `vdz_preg.mod` `THETA(13)` |
-| `e_wt_vc` (`WTVC`) | `0.467` | Fixed (Rosario 2015) | Table 2, row `WTVC`; `vdz_preg.mod` `THETA(20)` |
-| `e_wt_vp` (`WTVP`) | `1` | Fixed (Rosario 2015) | Table 2, row `WTVP`; `vdz_preg.mod` `THETA(23)` |
-| `e_wt_vmax` (`WTVMAX`) | `0.75` | Fixed (Rosario 2015) | Table 2, row `WTVMAX`; `vdz_preg.mod` `THETA(22)` |
-| `e_wt_q` (`WTQ`) | `0.75` | Fixed (Rosario 2015) | Table 2, row `WTQ`; `vdz_preg.mod` `THETA(24)` |
-| `e_priortnf_cl` (`TNFCL`) | `1.04` | Fixed (Rosario 2015) | Table 2, row `TNFCL`; `vdz_preg.mod` `THETA(14)` |
-| `e_ada_cl` (`ADACL`) | `1.12` | Fixed (Rosario 2015) | Table 2, row `ADACL`; `vdz_preg.mod` `THETA(15)` |
-| `e_conmed_aza_cl` (`AZACL`) | `0.998` | Fixed (Rosario 2015) | Table 2, row `AZACL`; `vdz_preg.mod` `THETA(16)` |
-| `e_conmed_mp_cl` (`MPCL`) | `1.04` | Fixed (Rosario 2015) | Table 2, row `MPCL`; `vdz_preg.mod` `THETA(17)` |
-| `e_conmed_mtx_cl` (`MTXCL`) | `0.983` | Fixed (Rosario 2015) | Table 2, row `MTXCL`; `vdz_preg.mod` `THETA(18)` |
-| `e_conmed_amino_cl` (`AMINOCL`) | `1.02` | Fixed (Rosario 2015) | Table 2, row `AMINOCL`; `vdz_preg.mod` `THETA(19)` |
-| `e_ibd_cd_vc` (`CDVC`) | `1.01` | Fixed (Rosario 2015) | Table 2, row `CDVC`; `vdz_preg.mod` `THETA(21)` |
+| `cov_dalb_cl` (`DALBCL`) | `-1.44` | Estimated (RSE 22%) | Table 2, row `DALBCL`; `vdz_preg.mod` `THETA(25)` |
+| `cov_dalb_vc` (`DALBVC`) | `-1.96` | Estimated (RSE 35%) | Table 2, row `DALBVC`; `vdz_preg.mod` `THETA(26)` |
+| `cov_ega_cl` (`T3GACL`) | `0.151` | Estimated (RSE 27%) | Table 2, row `T3GACL`; `vdz_preg.mod` `THETA(27)` |
+| `cov_wt_cl` (`WTCL`) | `0.362` | Fixed (Rosario 2015) | Table 2, row `WTCL`; `vdz_preg.mod` `THETA(8)` |
+| `cov_alb_cl` (`ALBCL`) | `-1.18` | Fixed (Rosario 2015) | Table 2, row `ALBCL`; `vdz_preg.mod` `THETA(9)` |
+| `cov_calpro_cl` (`FCALCL`) | `0.0310` | Fixed (Rosario 2015) | Table 2, row `FCALCL`; `vdz_preg.mod` `THETA(10)` |
+| `cov_cdai_cl` (`CDAICL`) | `-0.0515` | Fixed (Rosario 2015) | Table 2, row `CDAICL`; `vdz_preg.mod` `THETA(12)` |
+| `cov_pmayo_cl` (`MAYCL`) | `0.0408` | Fixed (Rosario 2015) | Table 2, row `MAYCL`; `vdz_preg.mod` `THETA(11)` |
+| `cov_age_cl` (`AGECL`) | `-0.0346` | Fixed (Rosario 2015) | Table 2, row `AGECL`; `vdz_preg.mod` `THETA(13)` |
+| `cov_wt_vc` (`WTVC`) | `0.467` | Fixed (Rosario 2015) | Table 2, row `WTVC`; `vdz_preg.mod` `THETA(20)` |
+| `cov_wt_vp` (`WTVP`) | `1` | Fixed (Rosario 2015) | Table 2, row `WTVP`; `vdz_preg.mod` `THETA(23)` |
+| `cov_wt_vmax` (`WTVMAX`) | `0.75` | Fixed (Rosario 2015) | Table 2, row `WTVMAX`; `vdz_preg.mod` `THETA(22)` |
+| `cov_wt_q` (`WTQ`) | `0.75` | Fixed (Rosario 2015) | Table 2, row `WTQ`; `vdz_preg.mod` `THETA(24)` |
+| `cov_priortnf_cl` (`TNFCL`) | `1.04` | Fixed (Rosario 2015) | Table 2, row `TNFCL`; `vdz_preg.mod` `THETA(14)` |
+| `cov_ada_cl` (`ADACL`) | `1.12` | Fixed (Rosario 2015) | Table 2, row `ADACL`; `vdz_preg.mod` `THETA(15)` |
+| `cov_conmed_aza_cl` (`AZACL`) | `0.998` | Fixed (Rosario 2015) | Table 2, row `AZACL`; `vdz_preg.mod` `THETA(16)` |
+| `cov_conmed_mp_cl` (`MPCL`) | `1.04` | Fixed (Rosario 2015) | Table 2, row `MPCL`; `vdz_preg.mod` `THETA(17)` |
+| `cov_conmed_mtx_cl` (`MTXCL`) | `0.983` | Fixed (Rosario 2015) | Table 2, row `MTXCL`; `vdz_preg.mod` `THETA(18)` |
+| `cov_conmed_amino_cl` (`AMINOCL`) | `1.02` | Fixed (Rosario 2015) | Table 2, row `AMINOCL`; `vdz_preg.mod` `THETA(19)` |
+| `cov_ibd_cd_vc` (`CDVC`) | `1.01` | Fixed (Rosario 2015) | Table 2, row `CDVC`; `vdz_preg.mod` `THETA(21)` |
 | `etalcl` (`IIV_CL`) | `log(1 + 0.19^2)` (19.0% CV) | Estimated (RSE 23%, log-normal) | Table 2, row `IIV_CL` and footnote h |
 | `propSd` (`RUV_PRO`) | `0.171` (17.1% CV) | Estimated (RSE 18%) | Table 2, row `RUV_PRO`; `vdz_preg.mod` `$ERROR` |
 | `addSd` (`RUV_ADD`) | `1.11` mg/L | Estimated (RSE 43%) | Table 2, row `RUV_ADD` (vedolizumab); `vdz_preg.mod` `$ERROR` |
 | `alb(FA)` | `A*FA^2 + B*FA + C` (`FA = EGA - 2 >= 0.02`) | Structural equation | Results ("Albumin-trend model"); Figure 1; `alb_preg.mod`; `vdz_preg.mod` |
 | `dalb` | `(alb - alb_c) / alb_c` | Structural equation | `vdz_preg.mod` (`DALBIPRED`); see Assumptions and deviations |
-| `preg_cl_eff` | `(1 + dalb * e_dalb_cl) * exp((EGA/28) * e_ega_cl * (EGA >= 28))` | Structural equation | Table 2 footnotes e-f; `vdz_preg.mod` `$PK` |
-| `preg_vc_eff` | `1 + dalb * e_dalb_vc` | Structural equation | Table 2 footnote e; `vdz_preg.mod` `$PK` |
+| `preg_cl_eff` | `(1 + dalb * cov_dalb_cl) * exp((EGA/28) * cov_ega_cl * (EGA >= 28))` | Structural equation | Table 2 footnotes e-f; `vdz_preg.mod` `$PK` |
+| `preg_vc_eff` | `1 + dalb * cov_dalb_vc` | Structural equation | Table 2 footnote e; `vdz_preg.mod` `$PK` |
 | `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IV + linear + MM elimination | Structural ODE | Methods ("Step 2"); Figure 1; `vdz_preg.mod` `$DES` |
 
 # Virtual cohort
@@ -373,8 +373,8 @@ ev_f3 <- tidyr::crossing(
 
 # Model variants for univariate/multivariate decomposition
 mod_full <- mod_ui
-mod_alb_only <- mod_ui |> rxode2::ini(e_ega_cl = 0)
-mod_t3_only  <- mod_ui |> rxode2::ini(e_dalb_cl = 0, e_dalb_vc = 0)
+mod_alb_only <- mod_ui |> rxode2::ini(cov_ega_cl = 0)
+mod_t3_only  <- mod_ui |> rxode2::ini(cov_dalb_cl = 0, cov_dalb_vc = 0)
 
 # Typical-value trajectories (using alb_base = 40.7 g/L; note for the pure pregnancy
 # multiplier check we evaluate preg_cl_eff and preg_vc_eff directly from the solved
@@ -618,8 +618,8 @@ print(p_fig4a)
 # Sweep first pregnancy dose timing across 16 offsets (every 0.5 wk in [0, 7.5])
 # to construct a smooth Cmin(EGA) curve for the Table S1 representative individual.
 mod_rep_full <- rxode2::zeroRe(mod_ui |> rxode2::ini(alb_base = 40))
-mod_rep_alb  <- rxode2::zeroRe(mod_ui |> rxode2::ini(alb_base = 40, e_ega_cl = 0))
-mod_rep_none <- rxode2::zeroRe(mod_ui |> rxode2::ini(alb_base = 40, e_dalb_cl = 0, e_dalb_vc = 0, e_ega_cl = 0))
+mod_rep_alb  <- rxode2::zeroRe(mod_ui |> rxode2::ini(alb_base = 40, cov_ega_cl = 0))
+mod_rep_none <- rxode2::zeroRe(mod_ui |> rxode2::ini(alb_base = 40, cov_dalb_cl = 0, cov_dalb_vc = 0, cov_ega_cl = 0))
 
 offsets_wk <- seq(0, 7.5, by = 0.5)
 extract_troughs <- function(model_obj, model_label) {

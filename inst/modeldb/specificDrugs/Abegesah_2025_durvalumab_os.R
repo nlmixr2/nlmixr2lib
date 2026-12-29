@@ -188,9 +188,9 @@ Abegesah_2025_durvalumab_os <- function() {
     # TOPAZ-1 reference patient (NLR 3.42, ALB 39.0 g/L, initially
     # unresectable BTC). No BSV and no residual error are estimated.
     # ==================================================================
-    e_log_nlr_haz <- 0.6782577; label("Log hazard ratio for death per unit of natural-log baseline NLR; HR 1.9704 (unitless)") # Table 3 'logNLR': beta 0.6782577, SE 0.1291445, exp(beta) 1.9704416, 95% CI [0.425; 0.931], Wald p < 0.001
-    e_log_alb_haz <- -2.2582823; label("Log hazard ratio for death per unit of natural-log baseline serum albumin; HR 0.1045 (unitless)") # Table 3 'logALB': beta -2.2582823, SE 0.5472329, exp(beta) 0.1045299, 95% CI [-3.33; -1.19], Wald p < 0.001
-    e_dis_recurrent_haz <- -0.9000316; label("Log hazard ratio for death for recurrent versus initially unresectable BTC; HR 0.4066 (unitless)") # Table 3 'Disease status': beta -0.9000316, SE 0.2456981, exp(beta) 0.4065568, 95% CI [-1.38; -0.418], Wald p < 0.001
+    cov_log_nlr_haz <- 0.6782577; label("Log hazard ratio for death per unit of natural-log baseline NLR; HR 1.9704 (unitless)") # Table 3 'logNLR': beta 0.6782577, SE 0.1291445, exp(beta) 1.9704416, 95% CI [0.425; 0.931], Wald p < 0.001
+    cov_log_alb_haz <- -2.2582823; label("Log hazard ratio for death per unit of natural-log baseline serum albumin; HR 0.1045 (unitless)") # Table 3 'logALB': beta -2.2582823, SE 0.5472329, exp(beta) 0.1045299, 95% CI [-3.33; -1.19], Wald p < 0.001
+    cov_dis_recurrent_haz <- -0.9000316; label("Log hazard ratio for death for recurrent versus initially unresectable BTC; HR 0.4066 (unitless)") # Table 3 'Disease status': beta -0.9000316, SE 0.2456981, exp(beta) 0.4065568, 95% CI [-1.38; -0.418], Wald p < 0.001
   })
 
   model({
@@ -200,9 +200,9 @@ Abegesah_2025_durvalumab_os <- function() {
     # constant absorbed into the unspecified baseline hazard h0(t) and
     # leaves every pairwise hazard ratio and per-unit exp(beta) unchanged.
     # Under proportional hazards hr is constant in time: h(t) = h0(t) * hr.
-    lhr <- e_log_nlr_haz * (log(NLR) - log(3.42)) +
-      e_log_alb_haz * (log(ALB) - log(39.0)) +
-      e_dis_recurrent_haz * DIS_RECURRENT
+    lhr <- cov_log_nlr_haz * (log(NLR) - log(3.42)) +
+      cov_log_alb_haz * (log(ALB) - log(39.0)) +
+      cov_dis_recurrent_haz * DIS_RECURRENT
     hr <- exp(lhr)
   })
 }

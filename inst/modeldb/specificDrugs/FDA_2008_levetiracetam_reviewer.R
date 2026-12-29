@@ -51,7 +51,7 @@ FDA_2008_levetiracetam_reviewer <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference weight 25 kg on CL/F and V/F (Equations 3-4, PDF p. 32). CL/F exponent is 0.75 times the estimated multiplier e_wt_cl.",
+      notes = "Reference weight 25 kg on CL/F and V/F (Equations 3-4, PDF p. 32). CL/F exponent is 0.75 times the estimated multiplier cov_wt_cl.",
       source_name = "BW"
     ),
     AGE = list(
@@ -59,7 +59,7 @@ FDA_2008_levetiracetam_reviewer <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters CL/F as AGE / (age50_cl + AGE) and V/F as (AGE / 8)^e_age_vc. Age is in years: Figure 11A plots AGE / (AGE + 0.295) rising from about 0.2 at 1 month to above 0.9 after 3 years, and the review states the age effect on clearance diminishes after 3-4 years (PDF p. 31).",
+      notes = "Enters CL/F as AGE / (age50_cl + AGE) and V/F as (AGE / 8)^cov_age_vc. Age is in years: Figure 11A plots AGE / (AGE + 0.295) rising from about 0.2 at 1 month to above 0.9 after 3 years, and the review states the age effect on clearance diminishes after 3-4 years (PDF p. 31).",
       source_name = "AGE"
     ),
     CONMED_EIAED = list(
@@ -91,12 +91,12 @@ FDA_2008_levetiracetam_reviewer <- function() {
   ini({
     lka <- log(4.67); label("Absorption rate constant (1/h)") # Table 17: Ka = 4.67
     lcl <- log(1.89); label("Apparent clearance CL/F scale for a 25 kg child without inducing AED, before the age factor (L/h)") # Table 17: theta1 = 1.89; Equation 3 coefficient 1.89
-    e_wt_cl <- 0.873; label("Multiplier of the fixed 0.75 allometric exponent of body weight on CL/F (unitless)") # Equation 3: exponent 0.75 x 0.873 (Table 17 theta2 = 0.87; Equation 5 exponent 0.655 = 0.75 x 0.873)
+    cov_wt_cl <- 0.873; label("Multiplier of the fixed 0.75 allometric exponent of body weight on CL/F (unitless)") # Equation 3: exponent 0.75 x 0.873 (Table 17 theta2 = 0.87; Equation 5 exponent 0.655 = 0.75 x 0.873)
     lage50_cl <- log(0.295); label("Age at half of the hyperbolic age factor on CL/F (year)") # Table 17: theta3 = 0.295; Equation 3 AGE / (0.295 + AGE)
-    e_eiaed_cl <- 1.21; label("Multiplicative factor on CL/F with a concomitant inducing AED (unitless)") # Table 17: theta4 = 1.21; Equation 3 1.21^(AEDC)
+    cov_eiaed_cl <- 1.21; label("Multiplicative factor on CL/F with a concomitant inducing AED (unitless)") # Table 17: theta4 = 1.21; Equation 3 1.21^(AEDC)
     lvc <- log(17.8); label("Apparent volume V/F for a 25 kg, 8-year-old child (L)") # Table 17: theta5 = 17.8; Equation 4
-    e_wt_vc <- 0.678; label("Power exponent of body weight on V/F (unitless)") # Table 17: theta6 = 0.678; Equation 4
-    e_age_vc <- 0.199; label("Power exponent of age on V/F (unitless)") # Table 17: theta7 = 0.199; Equation 4
+    cov_wt_vc <- 0.678; label("Power exponent of body weight on V/F (unitless)") # Table 17: theta6 = 0.678; Equation 4
+    cov_age_vc <- 0.199; label("Power exponent of age on V/F (unitless)") # Table 17: theta7 = 0.199; Equation 4
 
     # Percent CVs read as sqrt(omega^2) x 100, the convention the same review
     # states for the sponsor's tables (Table 23 footnote b).
@@ -111,10 +111,10 @@ FDA_2008_levetiracetam_reviewer <- function() {
     ka <- exp(lka + etalka)
 
     cl <- exp(lcl + etalcl) *
-      (WT / 25)^(0.75 * e_wt_cl) *
-      e_eiaed_cl^CONMED_EIAED *
+      (WT / 25)^(0.75 * cov_wt_cl) *
+      cov_eiaed_cl^CONMED_EIAED *
       AGE / (exp(lage50_cl) + AGE)
-    vc <- exp(lvc + etalvc) * (WT / 25)^e_wt_vc * (AGE / 8)^e_age_vc
+    vc <- exp(lvc + etalvc) * (WT / 25)^cov_wt_vc * (AGE / 8)^cov_age_vc
 
     kel <- cl / vc
 

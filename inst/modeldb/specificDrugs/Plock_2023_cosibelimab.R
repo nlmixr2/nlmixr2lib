@@ -77,12 +77,12 @@ Plock_2023_cosibelimab <- function() {
     lvp <- log(2.31);  label("Peripheral volume of distribution V2 at reference weight (L)") # Poster Table 1: Peripheral Volume = 2.31 L (RSE 6.10%)
 
     # Covariate effects (Poster Table 1)
-    e_wt_cl_q       <- 0.722;  label("Allometric body weight exponent on CL and Q (unitless)") # Poster Table 1: WT on Clearance = 0.722 (RSE 19.70%)
-    e_wt_vc_vp      <- 0.395;  label("Allometric body weight exponent on V1 and V2 (unitless)") # Poster Table 1: WT on Volume = 0.395 (RSE 11.60%)
-    e_alb_cl        <- -1.04;  label("Power exponent of time-varying albumin on CL (unitless)") # Poster Table 1: Albumin effect Clearance = -1.04 (RSE 18.20%)
-    e_tum_sld_cl    <- 0.172;  label("Power exponent of time-varying target lesion diameter on CL (unitless)") # Poster Table 1: DIAM effect Clearance = 0.172 (RSE 15.30%)
-    e_race_asian_cl <- 0.384;  label("Fractional change in CL for Asian vs non-Asian subjects (unitless)") # Poster Table 1: Clearance difference Asians = 0.384 (RSE 11%)
-    e_sexf_vc       <- -0.178; label("Fractional change in V1 for female vs male subjects (unitless)") # Poster Table 1: V1 difference females = -0.178 (RSE 17.90%)
+    cov_wt_cl_q       <- 0.722;  label("Allometric body weight exponent on CL and Q (unitless)") # Poster Table 1: WT on Clearance = 0.722 (RSE 19.70%)
+    cov_wt_vc_vp      <- 0.395;  label("Allometric body weight exponent on V1 and V2 (unitless)") # Poster Table 1: WT on Volume = 0.395 (RSE 11.60%)
+    cov_alb_cl        <- -1.04;  label("Power exponent of time-varying albumin on CL (unitless)") # Poster Table 1: Albumin effect Clearance = -1.04 (RSE 18.20%)
+    cov_tum_sld_cl    <- 0.172;  label("Power exponent of time-varying target lesion diameter on CL (unitless)") # Poster Table 1: DIAM effect Clearance = 0.172 (RSE 15.30%)
+    cov_race_asian_cl <- 0.384;  label("Fractional change in CL for Asian vs non-Asian subjects (unitless)") # Poster Table 1: Clearance difference Asians = 0.384 (RSE 11%)
+    cov_sexf_vc       <- -0.178; label("Fractional change in V1 for female vs male subjects (unitless)") # Poster Table 1: V1 difference females = -0.178 (RSE 17.90%)
 
     # Inter-individual variability (Poster Table 1, variance scale; CV% = sqrt(exp(omega^2) - 1) * 100)
     etalcl + etalvc ~ c(0.0905, 0.0135, 0.0277) # Poster Table 1: IIV on CL = 0.0905 (30.8% CV, RSE 14.90%), Covariance CL-V1 = 0.0135 (RSE 46.50%), IIV on V1 = 0.0277 (16.8% CV, RSE 23.80%)
@@ -103,15 +103,15 @@ Plock_2023_cosibelimab <- function() {
 
     # Individual PK parameters
     cl <- exp(lcl + etalcl) *
-      (WT / wt_ref)^e_wt_cl_q *
-      (ALB / alb_ref)^e_alb_cl *
-      (TUM_SLD / tum_sld_ref)^e_tum_sld_cl *
-      (1 + e_race_asian_cl * RACE_ASIAN)
+      (WT / wt_ref)^cov_wt_cl_q *
+      (ALB / alb_ref)^cov_alb_cl *
+      (TUM_SLD / tum_sld_ref)^cov_tum_sld_cl *
+      (1 + cov_race_asian_cl * RACE_ASIAN)
     vc <- exp(lvc + etalvc) *
-      (WT / wt_ref)^e_wt_vc_vp *
-      (1 + e_sexf_vc * SEXF)
-    q  <- exp(lq) * (WT / wt_ref)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / wt_ref)^e_wt_vc_vp
+      (WT / wt_ref)^cov_wt_vc_vp *
+      (1 + cov_sexf_vc * SEXF)
+    q  <- exp(lq) * (WT / wt_ref)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / wt_ref)^cov_wt_vc_vp
 
     # Micro-constants (1/day)
     kel <- cl / vc

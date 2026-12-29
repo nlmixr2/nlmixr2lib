@@ -139,8 +139,8 @@ Zahr_2021b_hydroxychloroquine_plasma <- function() {
     lka <- fixed(log(1.15)); label("First-order absorption rate constant (1/h)") # Table 3 'ka, h-1' = 1.15 Fixed; Methods: fixed as previously reported
     lcl <- log(45.9); label("Apparent clearance CL/F for a 70 kg patient (L/h)") # Table 3 'CL/F' = 45.9 (RSE 21.2%)
     lvc <- log(6690); label("Apparent volume of distribution V/F for a 70 kg patient (L)") # Table 3 'V/F, L' = 6690 (RSE 16.1%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 3 'beta, CL/F*(BW/70)^beta' = 0.75 Fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 3 'beta, V/F*(BW/70)^beta' = 1 Fixed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 3 'beta, CL/F*(BW/70)^beta' = 0.75 Fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 3 'beta, V/F*(BW/70)^beta' = 1 Fixed
 
     # Monolix reports omega as the SD of the log-normal random effect; the
     # variances below are the squares. The SD reading reproduces the paper's
@@ -155,8 +155,8 @@ Zahr_2021b_hydroxychloroquine_plasma <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

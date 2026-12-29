@@ -42,7 +42,7 @@ Duvnjak_2026_vedolizumab <- function() {
         "(including non-pregnant anchor EGA = 0 and up to conception at EGA = 2),",
         "predicted albumin equals pre-pregnancy baseline and pregnancy effects",
         "collapse to 1. Third-trimester gestational-age effect on CL switches on",
-        "at EGA >= 28 weeks as exp((EGA / 28) * e_ega_cl). Study PK samples",
+        "at EGA >= 28 weeks as exp((EGA / 28) * cov_ega_cl). Study PK samples",
         "spanned EGA 7-42 weeks."
       ),
       source_name = "GA"
@@ -244,30 +244,30 @@ Duvnjak_2026_vedolizumab <- function() {
     lkm    <- fixed(log(0.964)); label("Michaelis-Menten constant from Rosario 2015 (mg/L)")                        # Table 2, row 'Km Concentration at half-maximum elimination rate' = 0.964 (fixed)
 
     # Pregnancy covariate effects (estimated; Table 2 and vdz_preg.mod)
-    e_dalb_cl <- -1.44; label("Linear slope of fractional maternal albumin change on CL (unitless)")   # Table 2, row 'DALBCL' = -1.44 (RSE 22%)
-    e_dalb_vc <- -1.96; label("Linear slope of fractional maternal albumin change on Vc (unitless)")   # Table 2, row 'DALBVC' = -1.96 (RSE 35%)
-    e_ega_cl  <- 0.151; label("Exponential third-trimester gestational-age effect on CL (unitless)")   # Table 2, row 'T3GACL' = 0.151 (RSE 27%), applied for EGA >= 28 wk as exp((EGA/28)*e_ega_cl)
+    cov_dalb_cl <- -1.44; label("Linear slope of fractional maternal albumin change on CL (unitless)")   # Table 2, row 'DALBCL' = -1.44 (RSE 22%)
+    cov_dalb_vc <- -1.96; label("Linear slope of fractional maternal albumin change on Vc (unitless)")   # Table 2, row 'DALBVC' = -1.96 (RSE 35%)
+    cov_ega_cl  <- 0.151; label("Exponential third-trimester gestational-age effect on CL (unitless)")   # Table 2, row 'T3GACL' = 0.151 (RSE 27%), applied for EGA >= 28 wk as exp((EGA/28)*cov_ega_cl)
 
     # Baseline continuous covariate effects (from Rosario 2015; Table 2)
-    e_wt_cl     <- fixed(0.362);   label("Baseline body-weight exponent on CL from Rosario 2015 (unitless)")        # Table 2, row 'WTCL' = 0.362 (fixed)
-    e_alb_cl    <- fixed(-1.18);   label("Baseline albumin exponent on CL from Rosario 2015 (unitless)")            # Table 2, row 'ALBCL' = -1.18 (fixed)
-    e_calpro_cl <- fixed(0.0310);  label("Baseline fecal calprotectin exponent on CL from Rosario 2015 (unitless)") # Table 2, row 'FCALCL' = 0.0310 (fixed)
-    e_cdai_cl   <- fixed(-0.0515); label("Baseline CDAI score exponent on CL for CD from Rosario 2015 (unitless)")  # Table 2, row 'CDAICL' = -0.0515 (fixed)
-    e_pmayo_cl  <- fixed(0.0408);  label("Baseline partial Mayo exponent on CL for UC from Rosario 2015 (unitless)") # Table 2, row 'MAYCL' = 0.0408 (fixed)
-    e_age_cl    <- fixed(-0.0346); label("Baseline age exponent on CL from Rosario 2015 (unitless)")                # Table 2, row 'AGECL' = -0.0346 (fixed)
-    e_wt_vc     <- fixed(0.467);   label("Baseline body-weight exponent on Vc from Rosario 2015 (unitless)")        # Table 2, row 'WTVC' = 0.467 (fixed)
-    e_wt_vp     <- fixed(1);       label("Allometric body-weight exponent on Vp from Rosario 2015 (unitless)")      # Table 2, row 'WTVP' = 1 (fixed)
-    e_wt_vmax   <- fixed(0.75);    label("Allometric body-weight exponent on Vmax from Rosario 2015 (unitless)")    # Table 2, row 'WTVMAX' = 0.75 (fixed)
-    e_wt_q      <- fixed(0.75);    label("Allometric body-weight exponent on Q from Rosario 2015 (unitless)")       # Table 2, row 'WTQ' = 0.75 (fixed)
+    cov_wt_cl     <- fixed(0.362);   label("Baseline body-weight exponent on CL from Rosario 2015 (unitless)")        # Table 2, row 'WTCL' = 0.362 (fixed)
+    cov_alb_cl    <- fixed(-1.18);   label("Baseline albumin exponent on CL from Rosario 2015 (unitless)")            # Table 2, row 'ALBCL' = -1.18 (fixed)
+    cov_calpro_cl <- fixed(0.0310);  label("Baseline fecal calprotectin exponent on CL from Rosario 2015 (unitless)") # Table 2, row 'FCALCL' = 0.0310 (fixed)
+    cov_cdai_cl   <- fixed(-0.0515); label("Baseline CDAI score exponent on CL for CD from Rosario 2015 (unitless)")  # Table 2, row 'CDAICL' = -0.0515 (fixed)
+    cov_pmayo_cl  <- fixed(0.0408);  label("Baseline partial Mayo exponent on CL for UC from Rosario 2015 (unitless)") # Table 2, row 'MAYCL' = 0.0408 (fixed)
+    cov_age_cl    <- fixed(-0.0346); label("Baseline age exponent on CL from Rosario 2015 (unitless)")                # Table 2, row 'AGECL' = -0.0346 (fixed)
+    cov_wt_vc     <- fixed(0.467);   label("Baseline body-weight exponent on Vc from Rosario 2015 (unitless)")        # Table 2, row 'WTVC' = 0.467 (fixed)
+    cov_wt_vp     <- fixed(1);       label("Allometric body-weight exponent on Vp from Rosario 2015 (unitless)")      # Table 2, row 'WTVP' = 1 (fixed)
+    cov_wt_vmax   <- fixed(0.75);    label("Allometric body-weight exponent on Vmax from Rosario 2015 (unitless)")    # Table 2, row 'WTVMAX' = 0.75 (fixed)
+    cov_wt_q      <- fixed(0.75);    label("Allometric body-weight exponent on Q from Rosario 2015 (unitless)")       # Table 2, row 'WTQ' = 0.75 (fixed)
 
     # Baseline categorical covariate multipliers (from Rosario 2015; Table 2)
-    e_priortnf_cl     <- fixed(1.04);  label("Prior anti-TNF-alpha multiplier on CL from Rosario 2015 (unitless)")   # Table 2, row 'TNFCL' = 1.04 (fixed)
-    e_ada_cl          <- fixed(1.12);  label("ADA-positive multiplier on CL from Rosario 2015 (unitless)")           # Table 2, row 'ADACL' = 1.12 (fixed)
-    e_conmed_aza_cl   <- fixed(0.998); label("Azathioprine multiplier on CL from Rosario 2015 (unitless)")           # Table 2, row 'AZACL' = 0.998 (fixed)
-    e_conmed_mp_cl    <- fixed(1.04);  label("6-mercaptopurine multiplier on CL from Rosario 2015 (unitless)")       # Table 2, row 'MPCL' = 1.04 (fixed)
-    e_conmed_mtx_cl   <- fixed(0.983); label("Methotrexate multiplier on CL from Rosario 2015 (unitless)")           # Table 2, row 'MTXCL' = 0.983 (fixed)
-    e_conmed_amino_cl <- fixed(1.02);  label("Aminosalicylate multiplier on CL from Rosario 2015 (unitless)")        # Table 2, row 'AMINOCL' = 1.02 (fixed)
-    e_ibd_cd_vc       <- fixed(1.01);  label("Crohn's disease vs UC multiplier on Vc from Rosario 2015 (unitless)")  # Table 2, row 'CDVC' = 1.01 (fixed)
+    cov_priortnf_cl     <- fixed(1.04);  label("Prior anti-TNF-alpha multiplier on CL from Rosario 2015 (unitless)")   # Table 2, row 'TNFCL' = 1.04 (fixed)
+    cov_ada_cl          <- fixed(1.12);  label("ADA-positive multiplier on CL from Rosario 2015 (unitless)")           # Table 2, row 'ADACL' = 1.12 (fixed)
+    cov_conmed_aza_cl   <- fixed(0.998); label("Azathioprine multiplier on CL from Rosario 2015 (unitless)")           # Table 2, row 'AZACL' = 0.998 (fixed)
+    cov_conmed_mp_cl    <- fixed(1.04);  label("6-mercaptopurine multiplier on CL from Rosario 2015 (unitless)")       # Table 2, row 'MPCL' = 1.04 (fixed)
+    cov_conmed_mtx_cl   <- fixed(0.983); label("Methotrexate multiplier on CL from Rosario 2015 (unitless)")           # Table 2, row 'MTXCL' = 0.983 (fixed)
+    cov_conmed_amino_cl <- fixed(1.02);  label("Aminosalicylate multiplier on CL from Rosario 2015 (unitless)")        # Table 2, row 'AMINOCL' = 1.02 (fixed)
+    cov_ibd_cd_vc       <- fixed(1.01);  label("Crohn's disease vs UC multiplier on Vc from Rosario 2015 (unitless)")  # Table 2, row 'CDVC' = 1.01 (fixed)
 
     # Vedolizumab IIV on CL (log-normal; Table 2 IIV_CL = 19.0% CV -> omega^2 = log(1 + 0.19^2))
     etalcl ~ log(1 + 0.19^2)  # Table 2, row 'IIV_CL' = 19.0% CV (RSE 23%, log-normal distribution)
@@ -292,31 +292,31 @@ Duvnjak_2026_vedolizumab <- function() {
     dalb <- (alb - alb_c) / alb_c
 
     # Pregnancy multipliers on CL and Vc (vdz_preg.mod)
-    t3_cl_eff <- ifelse(EGA >= 28, exp((EGA / 28) * e_ega_cl), 1)
-    preg_cl_eff <- (1 + dalb * e_dalb_cl) * t3_cl_eff
-    preg_vc_eff <- 1 + dalb * e_dalb_vc
+    t3_cl_eff <- ifelse(EGA >= 28, exp((EGA / 28) * cov_ega_cl), 1)
+    preg_cl_eff <- (1 + dalb * cov_dalb_cl) * t3_cl_eff
+    preg_vc_eff <- 1 + dalb * cov_dalb_vc
 
     # 2. Individual PK parameters (vdz_preg.mod)
     cl_typ <- exp(lcl) * (1 - IBD_CD) + exp(lcl_cd) * IBD_CD
     cl <- cl_typ * exp(etalcl) *
-      (WT_BASE / 70)^e_wt_cl *
-      (alb_c / 40)^e_alb_cl *
-      (SCORE_CALPRO / 700)^e_calpro_cl *
-      (SCORE_CDAI / 300)^(e_cdai_cl * IBD_CD) *
-      (SCORE_PMAYO / 6)^(e_pmayo_cl * (1 - IBD_CD)) *
-      (AGE / 40)^e_age_cl *
-      e_priortnf_cl^PRIOR_TNF *
-      e_ada_cl^ADA_POS *
-      e_conmed_aza_cl^CONMED_AZA *
-      e_conmed_mp_cl^CONMED_MP *
-      e_conmed_mtx_cl^CONMED_MTX *
-      e_conmed_amino_cl^CONMED_AMINO *
+      (WT_BASE / 70)^cov_wt_cl *
+      (alb_c / 40)^cov_alb_cl *
+      (SCORE_CALPRO / 700)^cov_calpro_cl *
+      (SCORE_CDAI / 300)^(cov_cdai_cl * IBD_CD) *
+      (SCORE_PMAYO / 6)^(cov_pmayo_cl * (1 - IBD_CD)) *
+      (AGE / 40)^cov_age_cl *
+      cov_priortnf_cl^PRIOR_TNF *
+      cov_ada_cl^ADA_POS *
+      cov_conmed_aza_cl^CONMED_AZA *
+      cov_conmed_mp_cl^CONMED_MP *
+      cov_conmed_mtx_cl^CONMED_MTX *
+      cov_conmed_amino_cl^CONMED_AMINO *
       preg_cl_eff
 
-    vc   <- exp(lvc) * (WT_BASE / 70)^e_wt_vc * e_ibd_cd_vc^IBD_CD * preg_vc_eff
-    vp   <- exp(lvp) * (WT_BASE / 70)^e_wt_vp
-    q    <- exp(lq) * (WT_BASE / 70)^e_wt_q
-    vmax <- exp(lvmax) * (WT_BASE / 70)^e_wt_vmax
+    vc   <- exp(lvc) * (WT_BASE / 70)^cov_wt_vc * cov_ibd_cd_vc^IBD_CD * preg_vc_eff
+    vp   <- exp(lvp) * (WT_BASE / 70)^cov_wt_vp
+    q    <- exp(lq) * (WT_BASE / 70)^cov_wt_q
+    vmax <- exp(lvmax) * (WT_BASE / 70)^cov_wt_vmax
     km   <- exp(lkm)
 
     # 3. Micro-constants

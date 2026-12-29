@@ -78,7 +78,7 @@ Chen_2021_fluconazole <- function() {
         "26.9% higher V than females of the same TBW). To preserve the canonical",
         "SEXF coding (1 = female, 0 = male) alongside the verbatim published",
         "V_70kg and theta_sex values, the multiplier is applied as",
-        "(1 + e_sexf_vc * (1 - SEXF)). Study cohort: 48% female (12 of 25)."
+        "(1 + cov_sexf_vc * (1 - SEXF)). Study cohort: 48% female (12 of 25)."
       ),
       source_name = "Sex"
     )
@@ -130,9 +130,9 @@ Chen_2021_fluconazole <- function() {
     lvc         <- log(38.5);                label("Typical volume of distribution for a 70 kg female (L)") # Abstract Results 'V_d 38.5 (CI 36.6-40.4) L for a 70 kg female subject'; Poster Table 1 'V_70kg (L) 38.5 (2.5)'
 
     # Covariate effects -- Abstract Results and Poster Table 1.
-    e_wt_cl   <- 0.390; label("Allometric power exponent of TBW on CL (unitless)")                                       # Abstract Results 'exponent of 0.390 (CI 0.234-0.546)'; Poster Table 1 'theta_TBW,CL 0.39 (20.4)'
-    e_wt_vc   <- 0.567; label("Allometric power exponent of TBW on V (unitless)")                                        # Abstract Results 'exponent of 0.567 (CI 0.449-0.685)'; Poster Table 1 'theta_TBW,V 0.567 (10.6)'
-    e_sexf_vc <- 0.269; label("Fractional increase in V for males relative to females, applied to 1 - SEXF (unitless)")  # Abstract Results 'male subjects were found to have 26.9% (CI 15.8%-38.0%) higher V_d'; Poster Table 1 'theta_sex 0.269 (21.0)'
+    cov_wt_cl   <- 0.390; label("Allometric power exponent of TBW on CL (unitless)")                                       # Abstract Results 'exponent of 0.390 (CI 0.234-0.546)'; Poster Table 1 'theta_TBW,CL 0.39 (20.4)'
+    cov_wt_vc   <- 0.567; label("Allometric power exponent of TBW on V (unitless)")                                        # Abstract Results 'exponent of 0.567 (CI 0.449-0.685)'; Poster Table 1 'theta_TBW,V 0.567 (10.6)'
+    cov_sexf_vc <- 0.269; label("Fractional increase in V for males relative to females, applied to 1 - SEXF (unitless)")  # Abstract Results 'male subjects were found to have 26.9% (CI 15.8%-38.0%) higher V_d'; Poster Table 1 'theta_sex 0.269 (21.0)'
 
     # Inter-individual variability (IIV) -- Poster Table 1 'Inter-individual
     # variability in variance (RSE%) [shrinkage]' and Abstract Results.
@@ -155,11 +155,11 @@ Chen_2021_fluconazole <- function() {
   model({
     # 1. Individual parameters (Poster Table 1 equations; logit-normal F,
     # log-normal ka, CL, V). Female (SEXF = 1) is the reference for V; male
-    # subjects (SEXF = 0) carry (1 + e_sexf_vc) via (1 - SEXF).
+    # subjects (SEXF = 0) carry (1 + cov_sexf_vc) via (1 - SEXF).
     fdepot <- expit(logitfdepot + etalogitfdepot)
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (1 + e_sexf_vc * (1 - SEXF))
+    cl     <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (1 + cov_sexf_vc * (1 - SEXF))
 
     # 2. Micro-constant
     kel <- cl / vc

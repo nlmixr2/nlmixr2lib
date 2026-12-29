@@ -95,7 +95,7 @@ Macintyre_2017_piperaquine <- function() {
     # table's embedded equation objects, RSE % in parentheses in the source).
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability in non-vomiters (fraction)") # S3 Table 4 row F: 1 (fixed; S3 text 'F was fixed to 1 for non-vomiters')
-    e_ae_emesis_fdepot <- 0.68
+    cov_ae_emesis_fdepot <- 0.68
     label("Relative oral bioavailability of vomiters as a fraction of non-vomiters (fraction)") # S3 Table 4 row Fvom: 0.68 (RSE 11%)
     lmtt <- log(1.76)
     label("Mean transit time of the absorption chain with three transit compartments (h)") # S3 Table 4 row MTT: 1.76 h (RSE 0.001%); footnote c 'Ktr=4/MTT; ka=Ktr'
@@ -111,9 +111,9 @@ Macintyre_2017_piperaquine <- function() {
     label("Apparent intercompartmental clearance Q2/F to the second peripheral compartment at WT = 70 kg (L/h)") # S3 Table 4 row Q2: '172 (6) * (BW/70)^0.71(11)'
     lvp2 <- log(51300)
     label("Apparent second peripheral volume V3/F at WT = 70 kg (L)") # S3 Table 4 row V3: '51300 (11) * (BW/70)^0.64(14)'
-    e_wt_cl <- 0.71
+    cov_wt_cl <- 0.71
     label("Allometric exponent of body weight on CL/F, Q/F and Q2/F (unitless)") # S3 Table 4 rows Cl/F, Q/F, Q2: exponent 0.71 (RSE 11%)
-    e_wt_vc <- 0.64
+    cov_wt_vc <- 0.64
     label("Allometric exponent of body weight on V1/F, V2/F and V3/F (unitless)") # S3 Table 4 rows V1/F, V2/F, V3: exponent 0.64 (RSE 14%)
 
     # Between-subject variability, NONMEM; S3 Table 4 'BSV (%)' read as the
@@ -136,12 +136,12 @@ Macintyre_2017_piperaquine <- function() {
     # transitions: ktr = 4 / MTT and ka = ktr (S3 Table 4 footnote c).
     ktr <- 4 / mtt
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q2 <- exp(lq2) * (WT / 70)^e_wt_cl
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_cl
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc
@@ -158,7 +158,7 @@ Macintyre_2017_piperaquine <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
 
-    f(depot) <- exp(lfdepot + etalfdepot) * e_ae_emesis_fdepot^AE_EMESIS
+    f(depot) <- exp(lfdepot + etalfdepot) * cov_ae_emesis_fdepot^AE_EMESIS
 
     # Dose in mg of piperaquine phosphate and volume in L give mg/L;
     # x 1000 gives ng/mL.

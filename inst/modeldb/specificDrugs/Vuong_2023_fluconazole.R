@@ -167,8 +167,8 @@ Vuong_2023_fluconazole <- function() {
     lvp          <- log(7.4);  label("Peripheral volume of distribution Vp (L)")                         # Results: Vp = 7.4 L [RSE 38.1%]
 
     # Covariate effects estimated via two-way stepwise covariate modelling (Eqs. 1-2).
-    e_lbm_vc           <- 1.26;  label("Power exponent of Boer LBM on central volume (unitless)")        # Eq. 1: (FFM / 58.05 kg)^1.26
-    e_crcl_cl_crrt_off <- 0.696; label("Power exponent of CKD-EPI eGFR on non-CRRT clearance (unitless)") # Eq. 2: (eGFR_CKD-EPI / 91.55)^0.696
+    cov_lbm_vc           <- 1.26;  label("Power exponent of Boer LBM on central volume (unitless)")        # Eq. 1: (FFM / 58.05 kg)^1.26
+    cov_crcl_cl_crrt_off <- 0.696; label("Power exponent of CKD-EPI eGFR on non-CRRT clearance (unitless)") # Eq. 2: (eGFR_CKD-EPI / 91.55)^0.696
 
     # Inter-individual variability (Results and Eqs. 1-2).
     # Eqs. 1-2 print eta ~ N(0, 0.265) and N(0, 0.216) as variances (omega^2),
@@ -188,10 +188,10 @@ Vuong_2023_fluconazole <- function() {
     # Individual PK parameters (Eqs. 1-2 and Results).
     # Clearance switches on time-varying CRRT state (RRT_CRRT_ACTIVE = 1 on CRRT, 0 off CRRT).
     cl_crrt_on  <- exp(lcl_crrt_on + etalcl_crrt_on)
-    cl_crrt_off <- exp(lcl_crrt_off + etalcl_crrt_off) * (CRCL / 91.55)^e_crcl_cl_crrt_off
+    cl_crrt_off <- exp(lcl_crrt_off + etalcl_crrt_off) * (CRCL / 91.55)^cov_crcl_cl_crrt_off
     cl          <- cl_crrt_on * RRT_CRRT_ACTIVE + cl_crrt_off * (1 - RRT_CRRT_ACTIVE)
     q           <- exp(lq)
-    vc          <- exp(lvc + etalvc) * (LBM / 58.05)^e_lbm_vc
+    vc          <- exp(lvc + etalvc) * (LBM / 58.05)^cov_lbm_vc
     vp          <- exp(lvp)
 
     # Micro-constants (1/h).

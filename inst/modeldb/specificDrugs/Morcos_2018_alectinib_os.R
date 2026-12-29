@@ -228,8 +228,8 @@ Morcos_2018_alectinib_os <- function() {
     # hazard hr only. No IIV, no residual error and no observation
     # endpoint.
     # ==================================================================
-    e_tumsz_haz <- 0.5354; label("Log hazard ratio for death per unit natural-log baseline tumor size; back-solved from Figure 4 (unitless)") # Back-solved from Figure 4: P95 (4.98 vs 3.78) HR 1.90 (1.38-2.61) -> 0.5349; P05 (2.56 vs 3.78) HR 0.520 (0.376-0.719) -> 0.5360; span -> 0.5354
-    e_t_prior_crizotinib_haz <- -0.001209; label("Log hazard ratio for death per day of prior crizotinib treatment; back-solved from Figure 4 (1/day)") # Back-solved from Figure 4: P95 (999 vs 366 d) HR 0.465 (0.293-0.740) -> -0.001210; P05 (63.8 vs 366 d) HR 1.44 (1.15-1.80) -> -0.001207; span -> -0.001209
+    cov_tumsz_haz <- 0.5354; label("Log hazard ratio for death per unit natural-log baseline tumor size; back-solved from Figure 4 (unitless)") # Back-solved from Figure 4: P95 (4.98 vs 3.78) HR 1.90 (1.38-2.61) -> 0.5349; P05 (2.56 vs 3.78) HR 0.520 (0.376-0.719) -> 0.5360; span -> 0.5354
+    cov_t_prior_crizotinib_haz <- -0.001209; label("Log hazard ratio for death per day of prior crizotinib treatment; back-solved from Figure 4 (1/day)") # Back-solved from Figure 4: P95 (999 vs 366 d) HR 0.465 (0.293-0.740) -> -0.001210; P05 (63.8 vs 366 d) HR 1.44 (1.15-1.80) -> -0.001207; span -> -0.001209
   })
 
   model({
@@ -238,8 +238,8 @@ Morcos_2018_alectinib_os <- function() {
     # (TUMSZ = exp(3.78) = 43.8 mm) and T_PRIOR_CRIZOTINIB = 366 days.
     # Under proportional hazards h(t) = h0(t) * hr for the unreported
     # nonparametric baseline hazard h0(t) of the reference patient.
-    lhr <- e_tumsz_haz * (log(TUMSZ) - 3.78) +
-      e_t_prior_crizotinib_haz * (T_PRIOR_CRIZOTINIB - 366)
+    lhr <- cov_tumsz_haz * (log(TUMSZ) - 3.78) +
+      cov_t_prior_crizotinib_haz * (T_PRIOR_CRIZOTINIB - 366)
     hr <- exp(lhr)
   })
 }

@@ -147,11 +147,11 @@ Bekker_2026_flomoxef <- function() {
     # Supplement Table S6 'Vd (L/70 kg)' = 23.9 (RSE 8.4%, SIR 23.8 [20.3-28.1])
 
     # Allometric exponents, fixed a priori (Methods; Supplementary Table S6)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)")
     # Methods; Supplement Table S6 'WT' on CL = 0.75 FIX
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vd (unitless)")
     # Methods; Supplement Table S6 'WT' on Vd = 1.0 FIX
 
@@ -197,8 +197,8 @@ Bekker_2026_flomoxef <- function() {
     f_pna <- 1 + cl_pna_famp * exp(-cl_pna_kdes * pna_days)
 
     # 2. Individual PK parameters (Supplementary Table S6)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * f_pma * f_pna
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * f_pma * f_pna
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 3. Micro-constant
     kel <- cl / vc

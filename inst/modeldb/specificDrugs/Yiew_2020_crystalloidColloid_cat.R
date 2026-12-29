@@ -80,8 +80,8 @@ Yiew_2020_crystalloidColloid_cat <- function() {
     lk21 <- log(0.190); label("Peripheral-to-central rate constant k21 (1/min)") # Table 1, 2-VOFS 'k21' = 0.190 /min (0.128-0.252)
 
     # Covariate effects: Results, 'Group fluid analysis'
-    e_trt_hs_vc <- -1.840; label("Log-scale shift of Vc for 5% hypertonic saline vs Plasma-Lyte A (unitless)") # Results: HS covariance -1.840 (95% CI -2.089 to -1.590)
-    e_trt_hes_vc <- -1.298; label("Log-scale shift of Vc for 6% tetrastarch 130/0.4 vs Plasma-Lyte A (unitless)") # Results: HES covariance -1.298 (95% CI -1.621 to -0.975)
+    cov_trt_hs_vc <- -1.840; label("Log-scale shift of Vc for 5% hypertonic saline vs Plasma-Lyte A (unitless)") # Results: HS covariance -1.840 (95% CI -2.089 to -1.590)
+    cov_trt_hes_vc <- -1.298; label("Log-scale shift of Vc for 6% tetrastarch 130/0.4 vs Plasma-Lyte A (unitless)") # Results: HES covariance -1.298 (95% CI -1.621 to -0.975)
     cov_mean_arterial_pressure_k12 <- 0.053; label("Power exponent of MAP / 84 mmHg on k12 (unitless)") # Results: MAP-k12 covariance 0.053 (95% CI 0.029-0.077)
 
     # Residual error: the paper reports neither the residual-error model nor
@@ -93,7 +93,7 @@ Yiew_2020_crystalloidColloid_cat <- function() {
   model({
     # Fluid-type effect on Vc: Vc individual = Vc population x e^covariance
     # (Results, 'Group fluid analysis'), PLA reference
-    vc <- exp(lvc + e_trt_hs_vc * (TRT == 1) + e_trt_hes_vc * (TRT == 2))
+    vc <- exp(lvc + cov_trt_hs_vc * (TRT == 1) + cov_trt_hes_vc * (TRT == 2))
     kel <- exp(lkel)
     # MAP effect on k12: k12 individual = k12 population x (MAP / mean MAP)^covariance
     k12 <- exp(lk12) * (MEAN_ARTERIAL_PRESSURE / 84)^cov_mean_arterial_pressure_k12

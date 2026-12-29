@@ -44,7 +44,7 @@ Jamois_2019_obinutuzumab_pfs <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (CHOP or CVP chemotherapy backbone, n = 189; Figure 5 'Bendamustine Yes : No', n = 212 : 189)",
-      notes = "Because the exposure slope acts only in CHOP/CVP through (1 - CONMED_BENDAMUSTINE) * CAV with uncentred CAV, exp(e_conmed_bendamustine_haz) = 0.18 is the G-Benda versus G-CHOP/CVP hazard ratio at CAV = 0; at the Figure 5 CHOP/CVP reference CAV = 425 ug/mL, the implied G-Benda versus G-CHOP/CVP hazard ratio is 0.18 / exp(-0.00325 * 425) = 0.72, consistent with Figure 3B vs 3C and the wide Figure 5 SE (0.525).",
+      notes = "Because the exposure slope acts only in CHOP/CVP through (1 - CONMED_BENDAMUSTINE) * CAV with uncentred CAV, exp(cov_conmed_bendamustine_haz) = 0.18 is the G-Benda versus G-CHOP/CVP hazard ratio at CAV = 0; at the Figure 5 CHOP/CVP reference CAV = 425 ug/mL, the implied G-Benda versus G-CHOP/CVP hazard ratio is 0.18 / exp(-0.00325 * 425) = 0.72, consistent with Figure 3B vs 3C and the wide Figure 5 SE (0.525).",
       source_name = "Bendamustine"
     ),
     CAV = list(
@@ -135,20 +135,20 @@ Jamois_2019_obinutuzumab_pfs <- function() {
     # reference (hr = 1) is G-CHOP/CVP at CAV = 0, TUMSZ = 0 and non-I232T
     # FCGR2B. The two continuous slopes are back-solved from the printed
     # Figure 5 P05/P95 hazard ratios.
-    e_conmed_bendamustine_haz <- log(0.18); label("Log hazard ratio for progression or death with bendamustine versus CHOP/CVP at CmeanIND = 0; log scale; HR 0.18 (unitless)") # Figure 5 'Bendamustine Yes : No (n=212 : 189)': HR 0.18 (95% CI 0.0644-0.504)
-    e_cav_haz <- -0.00325; label("Log hazard ratio for progression or death per 1 ug/mL of induction-period CmeanIND in CHOP/CVP; back-solved from Figure 5 (1/(ug/mL))") # Back-solved from Figure 5 'CmeanIND [ug/mL] (only for CHOP/CVP), 425 (250-720)': P95 HR 0.384 (0.188-0.784) gives log(0.384)/295 = -0.003244, P05 HR 1.77 (1.16-2.71) gives log(1.77)/(-175) = -0.003263; least-squares slope -0.003249
-    e_tumsz_haz <- 3.16e-5; label("Log hazard ratio for progression or death per 1 mm^2 of baseline tumour burden; back-solved from Figure 5 (1/mm^2)") # Back-solved from Figure 5 'Tumour burden at baseline [mm^2], 0 (1340-18600)': P95 HR 1.8 (1.21-2.68) gives log(1.8)/18600 = 3.160e-5 (predicts P05 HR exp(3.16e-5 * 1340) = 1.043 vs printed 1.04 [1.01-1.07])
-    e_snp_fcgr2b_rs1050501_het_haz <- log(0.39); label("Log hazard ratio for progression or death with FCGR2B rs1050501 I232T heterozygote versus non-I232T; log scale; HR 0.39 (unitless)") # Figure 5 'FcgRIIB 232IT polymorphism Yes : No (n=65 : 336)': HR 0.39 (95% CI 0.169-0.9)
+    cov_conmed_bendamustine_haz <- log(0.18); label("Log hazard ratio for progression or death with bendamustine versus CHOP/CVP at CmeanIND = 0; log scale; HR 0.18 (unitless)") # Figure 5 'Bendamustine Yes : No (n=212 : 189)': HR 0.18 (95% CI 0.0644-0.504)
+    cov_cav_haz <- -0.00325; label("Log hazard ratio for progression or death per 1 ug/mL of induction-period CmeanIND in CHOP/CVP; back-solved from Figure 5 (1/(ug/mL))") # Back-solved from Figure 5 'CmeanIND [ug/mL] (only for CHOP/CVP), 425 (250-720)': P95 HR 0.384 (0.188-0.784) gives log(0.384)/295 = -0.003244, P05 HR 1.77 (1.16-2.71) gives log(1.77)/(-175) = -0.003263; least-squares slope -0.003249
+    cov_tumsz_haz <- 3.16e-5; label("Log hazard ratio for progression or death per 1 mm^2 of baseline tumour burden; back-solved from Figure 5 (1/mm^2)") # Back-solved from Figure 5 'Tumour burden at baseline [mm^2], 0 (1340-18600)': P95 HR 1.8 (1.21-2.68) gives log(1.8)/18600 = 3.160e-5 (predicts P05 HR exp(3.16e-5 * 1340) = 1.043 vs printed 1.04 [1.01-1.07])
+    cov_snp_fcgr2b_rs1050501_het_haz <- log(0.39); label("Log hazard ratio for progression or death with FCGR2B rs1050501 I232T heterozygote versus non-I232T; log scale; HR 0.39 (unitless)") # Figure 5 'FcgRIIB 232IT polymorphism Yes : No (n=65 : 336)': HR 0.39 (95% CI 0.169-0.9)
   })
 
   model({
     # Linear predictor of the Cox model. Under proportional hazards hr is
     # constant in time: h(t) = h0(t) * hr for the unreported baseline h0(t).
     # Exposure (CAV) acts only in the CHOP/CVP arm (Figure 5).
-    lhr <- e_conmed_bendamustine_haz * CONMED_BENDAMUSTINE +
-      e_cav_haz * (1 - CONMED_BENDAMUSTINE) * CAV +
-      e_tumsz_haz * TUMSZ +
-      e_snp_fcgr2b_rs1050501_het_haz * SNP_FCGR2B_RS1050501_HET
+    lhr <- cov_conmed_bendamustine_haz * CONMED_BENDAMUSTINE +
+      cov_cav_haz * (1 - CONMED_BENDAMUSTINE) * CAV +
+      cov_tumsz_haz * TUMSZ +
+      cov_snp_fcgr2b_rs1050501_het_haz * SNP_FCGR2B_RS1050501_HET
     hr <- exp(lhr)
   })
 }

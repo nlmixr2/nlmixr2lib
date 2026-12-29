@@ -104,9 +104,9 @@ Lorenzutti_2021_marbofloxacin_pkpd_index <- function() {
     # =====================================================================
     # Covariate effects -- Lorenzutti 2021 Supplementary Table S1
     # =====================================================================
-    e_mic_e0           <- 0.391; label("Exponential effect of isolate MIC on zero-exposure 0-24 h bacterial growth E0 (L/mg)")  # Table S1: beta_E0_MIC = 0.391 (RSE 13%)
-    e_medium_milk_ic50 <- 0.451; label("Log-scale shift in IC50 in goat milk relative to CAMHB (unitless)")                     # Table S1: beta_IC50_MILK = 0.451 (RSE 2.62%)
-    e_mic_ic50         <- 0.386; label("Exponential effect of isolate MIC on IC50 (L/mg)")                                      # Table S1: beta_IC50_MIC = 0.386 (RSE 7.7%)
+    cov_mic_e0           <- 0.391; label("Exponential effect of isolate MIC on zero-exposure 0-24 h bacterial growth E0 (L/mg)")  # Table S1: beta_E0_MIC = 0.391 (RSE 13%)
+    cov_medium_milk_ic50 <- 0.451; label("Log-scale shift in IC50 in goat milk relative to CAMHB (unitless)")                     # Table S1: beta_IC50_MILK = 0.451 (RSE 2.62%)
+    cov_mic_ic50         <- 0.386; label("Exponential effect of isolate MIC on IC50 (L/mg)")                                      # Table S1: beta_IC50_MIC = 0.386 (RSE 7.7%)
 
     # =====================================================================
     # 4x4 Correlated IIV block -- Lorenzutti 2021 Supplementary Table S1
@@ -131,8 +131,8 @@ Lorenzutti_2021_marbofloxacin_pkpd_index <- function() {
 
   model({
     # 1. Individual Imax parameters
-    e0     <- exp(le0 + e_mic_e0 * MIC + etale0)
-    ic50   <- exp(lic50 + e_medium_milk_ic50 * MEDIUM_MILK + e_mic_ic50 * MIC + etalic50)
+    e0     <- exp(le0 + cov_mic_e0 * MIC + etale0)
+    ic50   <- exp(lic50 + cov_medium_milk_ic50 * MEDIUM_MILK + cov_mic_ic50 * MIC + etalic50)
     imax   <- exp(limax + etalimax)
     hill_i <- hill * exp(etahill)
 

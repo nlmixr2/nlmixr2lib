@@ -93,8 +93,8 @@ Resampling).
 | `lka` | `log(1.10)` 1/h | Poster Table 1 "Absorption rate constant (1/h)" 1.10 (95% CI 0.783-1.54) |
 | `ltlag` | `log(1.09)` h | Poster Table 1 "Lag time (h)" 1.09 (95% CI 0.847-1.36) |
 | `lfdepot` (F) | `fixed(log(1))` | Poster Table 1 "Bioavailability, F" 1 (fixed) |
-| `e_ffm_cl` | `fixed(0.75)` | Abstract Methods ("fixed exponent of 0.75"); poster Results equation `CL = TVCL * (FFM/TVFFM)^0.75` |
-| `e_ffm_vc` | `fixed(1)` | Abstract Methods ("fixed exponent of 1"); poster Results equation `V = TVV * (FFM/TVFFM)` |
+| `cov_ffm_cl` | `fixed(0.75)` | Abstract Methods ("fixed exponent of 0.75"); poster Results equation `CL = TVCL * (FFM/TVFFM)^0.75` |
+| `cov_ffm_vc` | `fixed(1)` | Abstract Methods ("fixed exponent of 1"); poster Results equation `V = TVV * (FFM/TVFFM)` |
 | `etalcl` | `0.039601` | Poster Table 1 "BSV: 19.9% (15.6-24.9)" on CL; footnote c `%CV = sqrt(omega^2) * 100` -> `0.199^2` |
 | `etaiov_ka_1`, `_2` | `0.487204` | Poster Table 1 "BOV: 69.8% (53.3-89.7)" on ka; `0.698^2` shared across occasions 1 and 2 |
 | `etaiov_tlag_1`, `_2` | `0.156816` | Poster Table 1 "BOV: 39.6% (26.7-51.3)" on lag time; `0.396^2` shared across occasions 1 and 2 |
@@ -609,7 +609,7 @@ stopifnot(
   20-compartment Savic transit chain), covariate model (FFM only vs FFM +
   third-trimester pregnancy + serum creatinine), reference FFM (43.6 vs 39.4 kg),
   and typical parameter values. Shared parameter and covariate names (`lcl`,
-  `lvc`, `lka`, `e_ffm_cl`, `e_ffm_vc`, `etaiov_fdepot_*`, `etaiov_ka_*`,
+  `lvc`, `lka`, `cov_ffm_cl`, `cov_ffm_vc`, `etaiov_fdepot_*`, `etaiov_ka_*`,
   `addSd`, `propSd`, `FFM`, `OCC`) align between the two files.
 * **No unreported variability or residual-error placeholders required.** All
   variability terms retained in the final model (BSV on CL; BOV on ka, lag
@@ -618,7 +618,7 @@ stopifnot(
   `fixed(0)` placeholders were needed for unreported variability or residual
   error. BSV on V was not retained in the final model (left blank in poster
   Table 1, matching `Sawe_2025_levofloxacin`). Structurally fixed parameters
-  (`lfdepot = fixed(log(1))`, `e_ffm_cl = fixed(0.75)`, `e_ffm_vc = fixed(1)`)
+  (`lfdepot = fixed(log(1))`, `cov_ffm_cl = fixed(0.75)`, `cov_ffm_vc = fixed(1)`)
   and tied/scaled occasion variances carry `fixed()`.
 * **Variance scale (`%CV = sqrt(omega^2) * 100`).** Poster Table 1 footnote *c*
   explicitly defines `%CV = sqrt(omega^2) * 100`, so each encoded variance is

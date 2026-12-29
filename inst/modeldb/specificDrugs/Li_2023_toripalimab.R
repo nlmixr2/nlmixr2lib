@@ -99,7 +99,7 @@ Li_2023_toripalimab <- function() {
       type = "binary",
       reference_category = "0 (male; 62% of the analysis set; females N = 389, 38%, Figure 1A)",
       notes = paste(
-        "Proportional multiplicative effect (1 + e_sexf_cl * SEXF) on CL",
+        "Proportional multiplicative effect (1 + cov_sexf_cl * SEXF) on CL",
         "per Li 2023 Methods categorical covariate equation and confirmed",
         "by Figure 1A (Female effect 0.81 [0.77-0.85] = 1 - 0.19)."
       ),
@@ -111,7 +111,7 @@ Li_2023_toripalimab <- function() {
       type = "binary",
       reference_category = "0 (ADA-negative; ADA-positive N = 111, 11%, Figure 1A)",
       notes = paste(
-        "Proportional multiplicative effect (1 + e_ada_pos_cl * ADA_POS)",
+        "Proportional multiplicative effect (1 + cov_ada_pos_cl * ADA_POS)",
         "on CL per Li 2023 Methods categorical covariate equation and",
         "confirmed by Figure 1A (ADA Positive effect 1.19 [1.10-1.28] =",
         "1 + 0.191)."
@@ -124,7 +124,7 @@ Li_2023_toripalimab <- function() {
       type = "binary",
       reference_category = "0 (Asian reference when both RACE_WHITE = 0 and RACE_OTHER = 0; White N = 106, 11%, Figure 1C)",
       notes = paste(
-        "Proportional multiplicative effect (1 + e_race_white_vc * RACE_WHITE)",
+        "Proportional multiplicative effect (1 + cov_race_white_vc * RACE_WHITE)",
         "on V1 per Li 2023 Methods categorical covariate equation and",
         "confirmed by Figure 1C (White effect 0.77 [0.71-0.83] = 1 - 0.23).",
         "Mutually exclusive with RACE_OTHER; reference race is Asian (~88%)."
@@ -137,7 +137,7 @@ Li_2023_toripalimab <- function() {
       type = "binary",
       reference_category = "0 (Asian reference when both RACE_WHITE = 0 and RACE_OTHER = 0; Others N = 17, 1%, Figure 1C)",
       notes = paste(
-        "Proportional multiplicative effect (1 + e_race_other_vc * RACE_OTHER)",
+        "Proportional multiplicative effect (1 + cov_race_other_vc * RACE_OTHER)",
         "on V1 per Li 2023 Methods categorical covariate equation and",
         "confirmed by Figure 1C (Others effect 0.67 [0.61-0.74] = 1 - 0.327).",
         "Mutually exclusive with RACE_WHITE; reference race is Asian (~88%)."
@@ -250,18 +250,18 @@ Li_2023_toripalimab <- function() {
     # Covariate effects on CL (Table 1 and Table 1 footnote equations).
     # Continuous covariates enter as (cov / ref)^theta; categorical covariates
     # enter as (1 + theta * indicator), verified against Figure 1A.
-    e_ada_pos_cl <- 0.191;  label("ADA-positive fractional change on CL vs ADA-negative reference (fraction)") # Table 1 'CLADA' = 0.191 (%RSE 24)
-    e_ldh_cl     <- 0.161;  label("Baseline LDH power exponent on CL, LDH/199 scaling (unitless)") # Table 1 'CLLDH' = 0.161 (%RSE 13)
-    e_sexf_cl    <- -0.19;  label("Female fractional change on CL vs male reference (fraction)") # Table 1 'CLFemale' = -0.19 (%RSE 11)
-    e_alb_cl     <- -0.676; label("Baseline albumin power exponent on CL, ALB/43.7 scaling (unitless)") # Table 1 'CLAlbumin' = -0.676 (%RSE 15)
-    e_wt_cl      <- 0.097;  label("Baseline body weight power exponent on CL, WT/64 scaling (unitless)") # Table 1 'CLWeight' = 0.097 (%RSE 65)
-    e_crcl_cl    <- 0.226;  label("Baseline creatinine clearance power exponent on CL, CRCL/94.31 scaling (unitless)") # Table 1 'CLCRCL' = 0.226 (%RSE 17)
+    cov_ada_pos_cl <- 0.191;  label("ADA-positive fractional change on CL vs ADA-negative reference (fraction)") # Table 1 'CLADA' = 0.191 (%RSE 24)
+    cov_ldh_cl     <- 0.161;  label("Baseline LDH power exponent on CL, LDH/199 scaling (unitless)") # Table 1 'CLLDH' = 0.161 (%RSE 13)
+    cov_sexf_cl    <- -0.19;  label("Female fractional change on CL vs male reference (fraction)") # Table 1 'CLFemale' = -0.19 (%RSE 11)
+    cov_alb_cl     <- -0.676; label("Baseline albumin power exponent on CL, ALB/43.7 scaling (unitless)") # Table 1 'CLAlbumin' = -0.676 (%RSE 15)
+    cov_wt_cl      <- 0.097;  label("Baseline body weight power exponent on CL, WT/64 scaling (unitless)") # Table 1 'CLWeight' = 0.097 (%RSE 65)
+    cov_crcl_cl    <- 0.226;  label("Baseline creatinine clearance power exponent on CL, CRCL/94.31 scaling (unitless)") # Table 1 'CLCRCL' = 0.226 (%RSE 17)
 
     # Covariate effects on V1 (Table 1 and Table 1 footnote equations).
     # Verified against Figure 1C (White 0.77, Others 0.67, Weight 0.86-1.18).
-    e_race_white_vc <- -0.23;  label("White race fractional change on V1 vs Asian reference (fraction)") # Table 1 'V1White Race' = -0.23 (%RSE 13)
-    e_race_other_vc <- -0.327; label("Other race fractional change on V1 vs Asian reference (fraction)") # Table 1 'V1Other Race' = -0.327 (%RSE 10)
-    e_wt_vc         <- 0.488;  label("Baseline body weight power exponent on V1, WT/64 scaling (unitless)") # Table 1 'V1Weight' = 0.488 (%RSE 18)
+    cov_race_white_vc <- -0.23;  label("White race fractional change on V1 vs Asian reference (fraction)") # Table 1 'V1White Race' = -0.23 (%RSE 13)
+    cov_race_other_vc <- -0.327; label("Other race fractional change on V1 vs Asian reference (fraction)") # Table 1 'V1Other Race' = -0.327 (%RSE 10)
+    cov_wt_vc         <- 0.488;  label("Baseline body weight power exponent on V1, WT/64 scaling (unitless)") # Table 1 'V1Weight' = 0.488 (%RSE 18)
 
     # Inter-individual variability (Table 1 Random Effects).
     # Table 1 reports %CV for CL (31%), V1 (27%), Emax (39%) and correlation
@@ -287,17 +287,17 @@ Li_2023_toripalimab <- function() {
 
     # 2. Individual PK parameters (Table 1 footnote equations).
     cl <- exp(lcl + etalcl) * td_cl *
-      (1 + e_ada_pos_cl * ADA_POS) *
-      (LDH / 199)^e_ldh_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (ALB / 43.7)^e_alb_cl *
-      (WT / 64)^e_wt_cl *
-      (CRCL / 94.31)^e_crcl_cl
+      (1 + cov_ada_pos_cl * ADA_POS) *
+      (LDH / 199)^cov_ldh_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (ALB / 43.7)^cov_alb_cl *
+      (WT / 64)^cov_wt_cl *
+      (CRCL / 94.31)^cov_crcl_cl
 
     vc <- exp(lvc + etalvc) *
-      (1 + e_race_white_vc * RACE_WHITE) *
-      (1 + e_race_other_vc * RACE_OTHER) *
-      (WT / 64)^e_wt_vc
+      (1 + cov_race_white_vc * RACE_WHITE) *
+      (1 + cov_race_other_vc * RACE_OTHER) *
+      (WT / 64)^cov_wt_vc
 
     q <- exp(lq)
     vp <- exp(lvp)

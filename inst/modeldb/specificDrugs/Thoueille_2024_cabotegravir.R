@@ -26,7 +26,7 @@ Thoueille_2024_cabotegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Linear multiplicative effect on long-acting intramuscular absorption rate constant ka_im: (1 + e_sexf_ka_im * SEXF) with e_sexf_ka_im = -0.405 (40.5% slower ka_im in females; Thoueille 2024 Results and Table 2). Cohort: 48 females (20%) and 190 males (80%) (Table 1).",
+      notes = "Linear multiplicative effect on long-acting intramuscular absorption rate constant ka_im: (1 + cov_sexf_ka_im * SEXF) with cov_sexf_ka_im = -0.405 (40.5% slower ka_im in females; Thoueille 2024 Results and Table 2). Cohort: 48 females (20%) and 190 males (80%) (Table 1).",
       source_name = "Female"
     ),
     BMI = list(
@@ -34,7 +34,7 @@ Thoueille_2024_cabotegravir <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear fractional effect on long-acting intramuscular absorption rate constant ka_im: (1 + e_bmi_ka_im * (BMI - 25.2) / 25.2) with e_bmi_ka_im = -0.999. The centering reference 25.2 kg/m^2 is explicitly stated in Thoueille 2024 Results and Table 2 footnote ('BMI_M = 25.2 kg/m^2, median body mass index value in the study population'), whereas Table 1 reports a last-recorded-value median of 25.4 kg/m^2 (range 18.2-43.3 kg/m^2). Because the covariate form is linear with slope -0.999 / 25.2, the multiplier becomes non-positive above BMI = 50.43 kg/m^2 (well above the observed cohort maximum of 43.3 kg/m^2).",
+      notes = "Linear fractional effect on long-acting intramuscular absorption rate constant ka_im: (1 + cov_bmi_ka_im * (BMI - 25.2) / 25.2) with cov_bmi_ka_im = -0.999. The centering reference 25.2 kg/m^2 is explicitly stated in Thoueille 2024 Results and Table 2 footnote ('BMI_M = 25.2 kg/m^2, median body mass index value in the study population'), whereas Table 1 reports a last-recorded-value median of 25.4 kg/m^2 (range 18.2-43.3 kg/m^2). Because the covariate form is linear with slope -0.999 / 25.2, the multiplier becomes non-positive above BMI = 50.43 kg/m^2 (well above the observed cohort maximum of 43.3 kg/m^2).",
       source_name = "BMI"
     ),
     WT = list(
@@ -42,7 +42,7 @@ Thoueille_2024_cabotegravir <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Allometric power scaling on apparent clearance CL: (WT / 78)^e_wt_cl with e_wt_cl = 0.460 and reference body weight BW_M = 78 kg (cohort median 78 kg, range 50-126 kg; Thoueille 2024 Table 1, Results, and Table 2).",
+      notes = "Allometric power scaling on apparent clearance CL: (WT / 78)^cov_wt_cl with cov_wt_cl = 0.460 and reference body weight BW_M = 78 kg (cohort median 78 kg, range 50-126 kg; Thoueille 2024 Table 1, Results, and Table 2).",
       source_name = "BW"
     ),
     OCC = list(
@@ -139,9 +139,9 @@ Thoueille_2024_cabotegravir <- function() {
     lcl      <- log(0.201);       label("Apparent clearance at body weight 78 kg (L/h)") # Table 2 'CL (L/h) 0.201 (RSE 2%)', bootstrap median 0.200 [0.192-0.209]
 
     # --- Covariate effects -----------------------------------------------
-    e_sexf_ka_im <- -0.405; label("Fractional change in intramuscular absorption rate constant for females (unitless)") # Table 2 'theta Female -0.405 (RSE 13%)', bootstrap median -0.405 [-0.541 to -0.254]
-    e_bmi_ka_im  <- -0.999; label("Linear fractional slope of BMI on intramuscular absorption rate constant, reference 25.2 kg/m^2 (unitless)") # Table 2 'theta BMI -0.999 (RSE 20%)', bootstrap median -0.999 [-1.410 to -0.455]
-    e_wt_cl      <-  0.460; label("Allometric power exponent of body weight on clearance, reference 78 kg (unitless)") # Table 2 'theta Bodyweight 0.460 (RSE 27%)', bootstrap median 0.460 [0.198-0.717]
+    cov_sexf_ka_im <- -0.405; label("Fractional change in intramuscular absorption rate constant for females (unitless)") # Table 2 'theta Female -0.405 (RSE 13%)', bootstrap median -0.405 [-0.541 to -0.254]
+    cov_bmi_ka_im  <- -0.999; label("Linear fractional slope of BMI on intramuscular absorption rate constant, reference 25.2 kg/m^2 (unitless)") # Table 2 'theta BMI -0.999 (RSE 20%)', bootstrap median -0.999 [-1.410 to -0.455]
+    cov_wt_cl      <-  0.460; label("Allometric power exponent of body weight on clearance, reference 78 kg (unitless)") # Table 2 'theta Bodyweight 0.460 (RSE 27%)', bootstrap median 0.460 [0.198-0.717]
 
     # --- Between-subject variability -------------------------------------
     # Table 2 footnote a: CV% = sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2).
@@ -184,10 +184,10 @@ Thoueille_2024_cabotegravir <- function() {
     # 2. Individual PK parameters (Thoueille 2024 Results p. 4 and Table 2)
     ka_oral <- exp(lka_oral)
     ka_im <- exp(lka_im + etalka_im) *
-      (1 + e_sexf_ka_im * SEXF) *
-      (1 + e_bmi_ka_im * (BMI - 25.2) / 25.2)
+      (1 + cov_sexf_ka_im * SEXF) *
+      (1 + cov_bmi_ka_im * (BMI - 25.2) / 25.2)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 78)^e_wt_cl
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 78)^cov_wt_cl
 
     # 3. Micro-constant
     kel <- cl / vc

@@ -105,8 +105,8 @@ Wu_2026_etoposide <- function() {
     lvp <- log(4.84); label("Peripheral volume of distribution V2 for a 70 kg adult (L)") # Results: V2 4.84 L (RSE 7.50%)
 
     # Fixed theory-based allometric exponents normalized to 70 kg (Results).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric body-weight exponent shared across CL and Q (unitless)") # Results: fixed allometric exponent 0.75 for clearances
-    e_wt_vc_vp <- fixed(1);    label("Allometric body-weight exponent shared across Vc and Vp (unitless)") # Results: fixed allometric exponent 1.00 for volumes
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric body-weight exponent shared across CL and Q (unitless)") # Results: fixed allometric exponent 0.75 for clearances
+    cov_wt_vc_vp <- fixed(1);    label("Allometric body-weight exponent shared across Vc and Vp (unitless)") # Results: fixed allometric exponent 1.00 for volumes
 
     # Postnatal maturation function on Vc inferred from Results prose:
     # Vc is 2.66-fold higher (RSE 30.4%) in neonates at birth compared with
@@ -137,10 +137,10 @@ Wu_2026_etoposide <- function() {
     maturation_vc <- 1 + vc_pna_famp * exp(-vc_pna_kdes * pna_years)
 
     # 2. Individual PK parameters with fixed allometric scaling to 70 kg.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * maturation_vc
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * maturation_vc
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 3. Micro-rate constants.
     kel <- cl / vc

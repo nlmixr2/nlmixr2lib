@@ -165,32 +165,32 @@ Lorenzutti_2021_marbofloxacin_goat_pk <- function() {
     # Covariate effects -- Lorenzutti 2021 Table 2
     # General form (Section 2.3): theta_i = theta_pop * exp(beta * COV) * exp(eta)
     # =====================================================================
-    e_occ2_ka <- 1.45;   label("Log-scale shift in ka on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_ka_DAY_2 = 1.45 (RSE 12.1%)
-    e_occ3_ka <- -0.224; label("Log-scale shift in ka on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_ka_DAY_3 = -0.224 (RSE 69.4%)
-    e_occ4_ka <- -1.21;  label("Log-scale shift in ka on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_ka_DAY_4 = -1.21 (RSE 13.1%)
-    e_occ5_ka <- -0.44;  label("Log-scale shift in ka on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_ka_DAY_5 = -0.44 (RSE 34.5%)
+    cov_occ2_ka <- 1.45;   label("Log-scale shift in ka on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_ka_DAY_2 = 1.45 (RSE 12.1%)
+    cov_occ3_ka <- -0.224; label("Log-scale shift in ka on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_ka_DAY_3 = -0.224 (RSE 69.4%)
+    cov_occ4_ka <- -1.21;  label("Log-scale shift in ka on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_ka_DAY_4 = -1.21 (RSE 13.1%)
+    cov_occ5_ka <- -0.44;  label("Log-scale shift in ka on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_ka_DAY_5 = -0.44 (RSE 34.5%)
 
-    e_occ2_cl <- -0.117; label("Log-scale shift in cl on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_Cl_DAY_2 = -0.117 (RSE 58.6%)
-    e_occ3_cl <- 0.0702; label("Log-scale shift in cl on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_Cl_DAY_3 = 0.0702 (RSE 91.7%)
-    e_occ4_cl <- 0.166;  label("Log-scale shift in cl on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_Cl_DAY_4 = 0.166 (RSE 37.6%)
-    e_occ5_cl <- 0.29;   label("Log-scale shift in cl on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_Cl_DAY_5 = 0.29 (RSE 20.4%)
+    cov_occ2_cl <- -0.117; label("Log-scale shift in cl on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_Cl_DAY_2 = -0.117 (RSE 58.6%)
+    cov_occ3_cl <- 0.0702; label("Log-scale shift in cl on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_Cl_DAY_3 = 0.0702 (RSE 91.7%)
+    cov_occ4_cl <- 0.166;  label("Log-scale shift in cl on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_Cl_DAY_4 = 0.166 (RSE 37.6%)
+    cov_occ5_cl <- 0.29;   label("Log-scale shift in cl on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_Cl_DAY_5 = 0.29 (RSE 20.4%)
 
-    e_milk_production_rate_healthy_vc <- 0.543; label("Exponential effect of healthy mammary gland daily milk production rate on vc (day/L)")  # Table 2: beta_V1_VOL_HEALTHY = 0.543 (RSE 36.9%)
+    cov_milk_production_rate_healthy_vc <- 0.543; label("Exponential effect of healthy mammary gland daily milk production rate on vc (day/L)")  # Table 2: beta_V1_VOL_HEALTHY = 0.543 (RSE 36.9%)
 
-    e_occ2_q <- -0.976; label("Log-scale shift in q on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_Q_DAY_2 = -0.976 (RSE 32%)
-    e_occ3_q <- -1.01;  label("Log-scale shift in q on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_Q_DAY_3 = -1.01 (RSE 31.3%)
-    e_occ4_q <- -0.561; label("Log-scale shift in q on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_Q_DAY_4 = -0.561 (RSE 54.3%)
-    e_occ5_q <- -0.467; label("Log-scale shift in q on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_Q_DAY_5 = -0.467 (RSE 63.8%)
+    cov_occ2_q <- -0.976; label("Log-scale shift in q on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_Q_DAY_2 = -0.976 (RSE 32%)
+    cov_occ3_q <- -1.01;  label("Log-scale shift in q on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_Q_DAY_3 = -1.01 (RSE 31.3%)
+    cov_occ4_q <- -0.561; label("Log-scale shift in q on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_Q_DAY_4 = -0.561 (RSE 54.3%)
+    cov_occ5_q <- -0.467; label("Log-scale shift in q on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_Q_DAY_5 = -0.467 (RSE 63.8%)
 
-    e_occ2_q_milk_healthy <- 0.306;  label("Log-scale shift in q_milk_healthy on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_QMH_DAY_2 = 0.306 (RSE 104%)
-    e_occ3_q_milk_healthy <- -0.409; label("Log-scale shift in q_milk_healthy on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_QMH_DAY_3 = -0.409 (RSE 70.8%)
-    e_occ4_q_milk_healthy <- 0.781;  label("Log-scale shift in q_milk_healthy on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_QMH_DAY_4 = 0.781 (RSE 39.1%)
-    e_occ5_q_milk_healthy <- 0.864;  label("Log-scale shift in q_milk_healthy on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_QMH_DAY_5 = 0.864 (RSE 33.7%)
+    cov_occ2_q_milk_healthy <- 0.306;  label("Log-scale shift in q_milk_healthy on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_QMH_DAY_2 = 0.306 (RSE 104%)
+    cov_occ3_q_milk_healthy <- -0.409; label("Log-scale shift in q_milk_healthy on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_QMH_DAY_3 = -0.409 (RSE 70.8%)
+    cov_occ4_q_milk_healthy <- 0.781;  label("Log-scale shift in q_milk_healthy on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_QMH_DAY_4 = 0.781 (RSE 39.1%)
+    cov_occ5_q_milk_healthy <- 0.864;  label("Log-scale shift in q_milk_healthy on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_QMH_DAY_5 = 0.864 (RSE 33.7%)
 
-    e_occ2_v_milk_healthy <- 0.102; label("Log-scale shift in v_milk_healthy on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_VMH_DAY_2 = 0.102 (RSE 283%)
-    e_occ3_v_milk_healthy <- 0.311; label("Log-scale shift in v_milk_healthy on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_VMH_DAY_3 = 0.311 (RSE 79.1%)
-    e_occ4_v_milk_healthy <- 0.84;  label("Log-scale shift in v_milk_healthy on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_VMH_DAY_4 = 0.84 (RSE 29.8%)
-    e_occ5_v_milk_healthy <- 1.15;  label("Log-scale shift in v_milk_healthy on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_VMH_DAY_5 = 1.15 (RSE 21.3%)
+    cov_occ2_v_milk_healthy <- 0.102; label("Log-scale shift in v_milk_healthy on treatment day 2 vs day 1 (unitless)")  # Table 2: beta_VMH_DAY_2 = 0.102 (RSE 283%)
+    cov_occ3_v_milk_healthy <- 0.311; label("Log-scale shift in v_milk_healthy on treatment day 3 vs day 1 (unitless)")  # Table 2: beta_VMH_DAY_3 = 0.311 (RSE 79.1%)
+    cov_occ4_v_milk_healthy <- 0.84;  label("Log-scale shift in v_milk_healthy on treatment day 4 vs day 1 (unitless)")  # Table 2: beta_VMH_DAY_4 = 0.84 (RSE 29.8%)
+    cov_occ5_v_milk_healthy <- 1.15;  label("Log-scale shift in v_milk_healthy on treatment day 5 vs day 1 (unitless)")  # Table 2: beta_VMH_DAY_5 = 1.15 (RSE 21.3%)
 
     # =====================================================================
     # Inter-individual variability -- Lorenzutti 2021 Table 2
@@ -296,35 +296,35 @@ Lorenzutti_2021_marbofloxacin_goat_pk <- function() {
     # 2. Individual PK parameters (Section 2.3 covariate equation)
     ka <- exp(
       lka +
-        oc2 * e_occ2_ka + oc3 * e_occ3_ka + oc4 * e_occ4_ka + oc5 * e_occ5_ka +
+        oc2 * cov_occ2_ka + oc3 * cov_occ3_ka + oc4 * cov_occ4_ka + oc5 * cov_occ5_ka +
         etalka + iov_ka
     )
     cl <- exp(
       lcl +
-        oc2 * e_occ2_cl + oc3 * e_occ3_cl + oc4 * e_occ4_cl + oc5 * e_occ5_cl +
+        oc2 * cov_occ2_cl + oc3 * cov_occ3_cl + oc4 * cov_occ4_cl + oc5 * cov_occ5_cl +
         etalcl + iov_cl
     )
     vc <- exp(
       lvc +
-        e_milk_production_rate_healthy_vc * MILK_PRODUCTION_RATE_HEALTHY +
+        cov_milk_production_rate_healthy_vc * MILK_PRODUCTION_RATE_HEALTHY +
         etalvc + iov_vc
     )
     q <- exp(
       lq +
-        oc2 * e_occ2_q + oc3 * e_occ3_q + oc4 * e_occ4_q + oc5 * e_occ5_q +
+        oc2 * cov_occ2_q + oc3 * cov_occ3_q + oc4 * cov_occ4_q + oc5 * cov_occ5_q +
         etalq + iov_q
     )
     vp <- exp(lvp + etalvp + iov_vp)
     q_milk_healthy <- exp(
       lq_milk_healthy +
-        oc2 * e_occ2_q_milk_healthy + oc3 * e_occ3_q_milk_healthy +
-        oc4 * e_occ4_q_milk_healthy + oc5 * e_occ5_q_milk_healthy +
+        oc2 * cov_occ2_q_milk_healthy + oc3 * cov_occ3_q_milk_healthy +
+        oc4 * cov_occ4_q_milk_healthy + oc5 * cov_occ5_q_milk_healthy +
         etalq_milk_healthy + iov_q_milk_healthy
     )
     v_milk_healthy <- exp(
       lv_milk_healthy +
-        oc2 * e_occ2_v_milk_healthy + oc3 * e_occ3_v_milk_healthy +
-        oc4 * e_occ4_v_milk_healthy + oc5 * e_occ5_v_milk_healthy +
+        oc2 * cov_occ2_v_milk_healthy + oc3 * cov_occ3_v_milk_healthy +
+        oc4 * cov_occ4_v_milk_healthy + oc5 * cov_occ5_v_milk_healthy +
         etalv_milk_healthy + iov_v_milk_healthy
     )
     q_milk_infected <- exp(lq_milk_infected + etalq_milk_infected + iov_q_milk_infected)

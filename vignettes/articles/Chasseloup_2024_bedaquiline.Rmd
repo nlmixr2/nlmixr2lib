@@ -85,12 +85,12 @@ The per-parameter provenance is recorded inline in
 | `vc_m2` (`Vc,MET/Fm`) | Equal to `vc` (`Vc,PAR/F`) | Poster Table 1 (`Fixed to Vc,PAR/F`); Figure 4 caption |
 | `lq_m2` (`CLp1,MET/Fm`) | `log(104)` (104 L/h; 15.7% RSE) | Poster Table 1, Final BDQ-M2 PK Model |
 | `lvp_m2` (`Vp1,MET/Fm`) | `log(862)` (862 L; 6.7% RSE) | Poster Table 1, Final BDQ-M2 PK Model; Abstract Results |
-| `e_race_black_cl` | `0.711` (+71.1% on `CL_PAR/F` and `CL_MET/Fm`) | Poster Table 1 & footnote a |
-| `e_dis_healthy_cl` | `0.450` (+45.0% on `CL_PAR/F` for HVs or study C202) | Poster Table 1 & footnote b |
-| `e_sexf_vc` | `-0.258` (-25.8% on `Vc,PAR/F` for females) | Poster Table 1 (`Effect_Sex,Vc,PAR/F`) |
-| `e_study_cde102_c104_fdepot` | `1.49` (relative F for studies 102 and C104) | Poster Table 1 (`F_HV-MD`) |
-| `e_study_hvsd_c202_fdepot` | `1.93` (relative F for C109, C110, C111, C202, TBC1003) | Poster Table 1 (`F_HV-SD,DS-TB`) |
-| `e_dis_healthy_fm` | `0.481` (`FM_HV = FM_TB * (1 - 0.481)`) | Poster Table 1 & footnote d |
+| `cov_race_black_cl` | `0.711` (+71.1% on `CL_PAR/F` and `CL_MET/Fm`) | Poster Table 1 & footnote a |
+| `cov_dis_healthy_cl` | `0.450` (+45.0% on `CL_PAR/F` for HVs or study C202) | Poster Table 1 & footnote b |
+| `cov_sexf_vc` | `-0.258` (-25.8% on `Vc,PAR/F` for females) | Poster Table 1 (`Effect_Sex,Vc,PAR/F`) |
+| `cov_study_cde102_c104_fdepot` | `1.49` (relative F for studies 102 and C104) | Poster Table 1 (`F_HV-MD`) |
+| `cov_study_hvsd_c202_fdepot` | `1.93` (relative F for C109, C110, C111, C202, TBC1003) | Poster Table 1 (`F_HV-SD,DS-TB`) |
+| `cov_dis_healthy_fm` | `0.481` (`FM_HV = FM_TB * (1 - 0.481)`) | Poster Table 1 & footnote d |
 | `etalcl`, `etalcl_m2`, corr | 44% CV, 45.3% CV, corr 0.908 (`omega^2 = log(1 + CV^2)`) | Poster Table 1 (BSV block) |
 | `etalvc` | 71.1% CV (`log(1 + 0.711^2)`) | Poster Table 1 (`BSV_Vc,PAR/F`) |
 | `etalogitfrel` | 97% CV (`log(1 + 0.97^2)`) | Poster Table 1 (`BSV_FR1`) |

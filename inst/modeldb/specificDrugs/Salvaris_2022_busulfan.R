@@ -128,9 +128,9 @@ Salvaris_2022_busulfan <- function() {
     # under 1 mg/kg ABW40 dosing, an exponent of 1 on CL/F would cancel ABW40
     # and yield flat AUC across BMI 15-40, contradicting the monotonic rise in
     # Figure 2 and Table S3.
-    e_abw_cl <- fixed(0.75)
+    cov_abw_cl <- fixed(0.75)
     label("Allometric exponent of ABW40 on CL/F (unitless)") # Supplement p. 1 a priori allometric scaling; confirmed by Figure 2 and Table S3
-    e_abw_vc <- fixed(1)
+    cov_abw_vc <- fixed(1)
     label("Allometric exponent of ABW40 on V/F (unitless)") # Supplement p. 1 a priori allometric scaling; confirmed by Figure 2 and Table S3
 
     # Between-subject variability (Supplement Table S2).
@@ -164,8 +164,8 @@ Salvaris_2022_busulfan <- function() {
 
     # 2. Individual PK parameters
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * abw_ratio^e_abw_cl
-    vc <- exp(lvc) * abw_ratio^e_abw_vc
+    cl <- exp(lcl + etalcl) * abw_ratio^cov_abw_cl
+    vc <- exp(lvc) * abw_ratio^cov_abw_vc
     fdepot <- exp(lfdepot + iov_fdepot)
 
     # 3. Micro-constant

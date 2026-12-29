@@ -188,7 +188,7 @@ VanDenBroek_2023_amoxicillin <- function() {
     label("Apparent clearance at CKD-EPI eGFR 72 mL/min/1.73 m^2, CL/F (L/h)") # Supp Table 2, row 'CL (L/h)' final = 15.0 (RSE 11.7%)
 
     # Covariate effect (Supplementary Table 2 & footnote equation).
-    e_crcl_cl <- 1.28
+    cov_crcl_cl <- 1.28
     label("Power exponent of CKD-EPI eGFR (normalized to 72 mL/min/1.73 m^2) on CL (unitless)") # Supp Table 2, row 'eGFR (CKD-EPI) (ml/min/1.73m2) on CL' final = 1.28 (RSE 33.9%)
 
     # Interindividual variability (Supplementary Table 2 footnote & table).
@@ -220,7 +220,7 @@ VanDenBroek_2023_amoxicillin <- function() {
     km <- exp(lkm)
     tlag <- exp(ltlag)
     vc <- exp(lvc)
-    cl <- exp(lcl + etalcl) * (CRCL / 72)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 72)^cov_crcl_cl
 
     # 3. Micro-constants and saturable absorption rate
     kel <- cl / vc

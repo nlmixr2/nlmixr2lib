@@ -70,16 +70,16 @@ legend).
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lrbase` (Creabirth) | log(0.631) mg/dL | Table 4, Creabirth |
-| `e_ga_rbase` (GA on Creabirth) | 1.35 | Table 4, GA effect on Creabirth |
+| `cov_ga_rbase` (GA on Creabirth) | 1.35 | Table 4, GA effect on Creabirth |
 | `lksyn` (Kinproduction) | log(4.11) mg/day | Table 4, Kinproduction |
 | `lcl_pna0` (CLBL) | log(0.0798) L/day | Table 4, CLBL |
-| `e_noibu_cl_pna0` | 3.3 | Table 4, IBU effect on CLBL (no) |
-| `e_conmed_ibuprofen_cl_pna0` | 3.23 | Table 4, IBU effect on CLBL (yes) |
+| `cov_noibu_cl_pna0` | 3.3 | Table 4, IBU effect on CLBL (no) |
+| `cov_conmed_ibuprofen_cl_pna0` | 3.23 | Table 4, IBU effect on CLBL (yes) |
 | `lcl_matspan` (Emax) | log(0.995) L/day | Table 4, Emax |
 | `lpna50` (t50) | log(22.8) day | Table 4, t50 |
-| `e_ga_pna50` (GA on t50) | -3.09 | Table 4, GA effect on t50 |
-| `e_delivery_caesarean_pna50` (MOD on t50) | -0.271 | Table 4, MOD effect on t50 |
-| `e_ab_pna50` (AB on t50) | 0.305 | Table 4, AB effect on t50 |
+| `cov_ga_pna50` (GA on t50) | -3.09 | Table 4, GA effect on t50 |
+| `cov_delivery_caesarean_pna50` (MOD on t50) | -0.271 | Table 4, MOD effect on t50 |
+| `cov_ab_pna50` (AB on t50) | 0.305 | Table 4, AB effect on t50 |
 | `hill` | 1.31 | Table 4, Hill |
 | `etalrbase` | 0.256^2 | Table 4 IIV, Creabirth |
 | `etalcl_pna0` | 0.274^2 | Table 4 IIV, CLBL |

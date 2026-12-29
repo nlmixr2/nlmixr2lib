@@ -157,7 +157,7 @@ Klitgaard_2006_eptacogAlfa <- function() {
     lvp <- log(31); label("Peripheral volume of distribution (mL/kg)") # Table 2 'Peripheral compartment volume' 31 (13-74) ml/kg
     lrbase <- log(0.29); label("Endogenous baseline FVII coagulant activity (U/mL)") # Table 2 'Baseline concentration' 0.29 (0.27-0.31) U/ml
 
-    e_transf_rbc_postdose_cl <- 1.014; label("Multiplicative change in clearance per post-dose RBC unit (unitless)") # Table 2 'Delta Clearance/RBC' 1.014; Results equation base 1.014
+    cov_transf_rbc_postdose_cl <- 1.014; label("Multiplicative change in clearance per post-dose RBC unit (unitless)") # Table 2 'Delta Clearance/RBC' 1.014; Results equation base 1.014
 
     # Between-patient CV from Table 2, converted to log-scale variance
     # omega^2 = log(1 + CV^2) for the log-normal random effects (Statistical
@@ -170,7 +170,7 @@ Klitgaard_2006_eptacogAlfa <- function() {
   })
   model({
     cl <- exp(lcl + etalcl) *
-      e_transf_rbc_postdose_cl^(TRANSF_RBC_POSTDOSE - 8.7)
+      cov_transf_rbc_postdose_cl^(TRANSF_RBC_POSTDOSE - 8.7)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

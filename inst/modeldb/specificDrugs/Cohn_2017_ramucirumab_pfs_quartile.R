@@ -144,10 +144,10 @@ Cohn_2017_ramucirumab_pfs_quartile <- function() {
     # NO BASELINE HAZARD IS ENCODED (semiparametric Cox regression).
     # No IIV and no residual error.
     # ==================================================================
-    e_ctrough_q1_haz <- log(0.932); label("Log hazard ratio for progression or death in Cmin,ss Q1 (< 49.7 ug/mL) versus placebo + FOLFIRI; HR 0.932 (unitless)") # Table 2 PFS 'RAM + FOLFIRI Q1': HR 0.932 (95% CI 0.739, 1.175), p = 0.5516
-    e_ctrough_q2_haz <- log(0.957); label("Log hazard ratio for progression or death in Cmin,ss Q2 (49.7 to < 62.6 ug/mL) versus placebo + FOLFIRI; HR 0.957 (unitless)") # Table 2 PFS 'RAM + FOLFIRI Q2': HR 0.957 (95% CI 0.763, 1.200), p = 0.7013
-    e_ctrough_q3_haz <- log(0.684); label("Log hazard ratio for progression or death in Cmin,ss Q3 (62.6 to < 81.1 ug/mL) versus placebo + FOLFIRI; HR 0.684 (unitless)") # Table 2 PFS 'RAM + FOLFIRI Q3': HR 0.684 (95% CI 0.542, 0.864), p = 0.0014
-    e_ctrough_q4_haz <- log(0.546); label("Log hazard ratio for progression or death in Cmin,ss Q4 (>= 81.1 ug/mL) versus placebo + FOLFIRI; HR 0.546 (unitless)") # Table 2 PFS 'RAM + FOLFIRI Q4': HR 0.546 (95% CI 0.434, 0.688), p < 0.0001
+    cov_ctrough_q1_haz <- log(0.932); label("Log hazard ratio for progression or death in Cmin,ss Q1 (< 49.7 ug/mL) versus placebo + FOLFIRI; HR 0.932 (unitless)") # Table 2 PFS 'RAM + FOLFIRI Q1': HR 0.932 (95% CI 0.739, 1.175), p = 0.5516
+    cov_ctrough_q2_haz <- log(0.957); label("Log hazard ratio for progression or death in Cmin,ss Q2 (49.7 to < 62.6 ug/mL) versus placebo + FOLFIRI; HR 0.957 (unitless)") # Table 2 PFS 'RAM + FOLFIRI Q2': HR 0.957 (95% CI 0.763, 1.200), p = 0.7013
+    cov_ctrough_q3_haz <- log(0.684); label("Log hazard ratio for progression or death in Cmin,ss Q3 (62.6 to < 81.1 ug/mL) versus placebo + FOLFIRI; HR 0.684 (unitless)") # Table 2 PFS 'RAM + FOLFIRI Q3': HR 0.684 (95% CI 0.542, 0.864), p = 0.0014
+    cov_ctrough_q4_haz <- log(0.546); label("Log hazard ratio for progression or death in Cmin,ss Q4 (>= 81.1 ug/mL) versus placebo + FOLFIRI; HR 0.546 (unitless)") # Table 2 PFS 'RAM + FOLFIRI Q4': HR 0.546 (95% CI 0.434, 0.688), p < 0.0001
   })
 
   model({
@@ -158,10 +158,10 @@ Cohn_2017_ramucirumab_pfs_quartile <- function() {
     ctrough_q3 <- (CTROUGH >= ctrough_q2_cut) * (CTROUGH < ctrough_q3_cut)
     ctrough_q4 <- (CTROUGH >= ctrough_q3_cut)
 
-    lhr <- e_ctrough_q1_haz * ctrough_q1 +
-      e_ctrough_q2_haz * ctrough_q2 +
-      e_ctrough_q3_haz * ctrough_q3 +
-      e_ctrough_q4_haz * ctrough_q4
+    lhr <- cov_ctrough_q1_haz * ctrough_q1 +
+      cov_ctrough_q2_haz * ctrough_q2 +
+      cov_ctrough_q3_haz * ctrough_q3 +
+      cov_ctrough_q4_haz * ctrough_q4
     hr <- exp(lhr)
   })
 }

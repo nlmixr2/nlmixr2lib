@@ -161,19 +161,19 @@ Bei_2020_nivolumab_orr_mel <- function() {
     # equation) is printed, so none is encoded; see the vignette.
     # No IIV, no residual error and no observation endpoint.
     # ==================================================================
-    e_cav_logit <- -0.304; label("Log odds ratio per unit natural-log Cavgd28 (unitless)") # Table S5, log(Cavgd28) (ug/mL): -0.304 (SE 0.301; OR 0.74)
-    e_sex_male_logit <- -0.026; label("Log odds ratio for male versus female (unitless)") # Table S5, Sex (male:female): -0.026 (SE 0.274; OR 0.97)
-    e_ecog_ge1_logit <- 0.02; label("Log odds ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S5, ECOG (>0 : 0): 0.020 (SE 0.279; OR 1.02)
-    e_prior_ipi_logit <- -0.249; label("Log odds ratio for prior anti-CTLA-4 treatment (unitless)") # Table S5, Prior anti-CTLA-4 Ttreatment (yes:no): -0.249 (SE 0.292; OR 0.78)
-    e_tum_braf_mut_missing_logit <- -0.761; label("Log odds ratio for BRAF status unknown versus BRAF mutant (unitless)") # Table S5, BRAF mutant status (unknown:mutant): -0.761 (SE 0.613; OR 0.47)
-    e_tum_braf_wildtype_logit <- -0.348; label("Log odds ratio for BRAF wild type versus BRAF mutant (unitless)") # Table S5, BRAF mutant status (wild-type:mutant): -0.348 (SE 0.484; OR 0.71)
-    e_tumsz_logit <- -0.015; label("Log odds ratio per cm of baseline tumour size (1/cm)") # Table S5, Baseline tumor size (cm): -0.015 (SE 0.022; OR 0.98)
-    e_age_logit <- 0.006; label("Log odds ratio per year of age (1/year)") # Table S5, Age (years): 0.006 (SE 0.009; OR 1.01)
-    e_wt_logit <- 0.029; label("Log odds ratio per kg of baseline body weight (1/kg)") # Table S5, Body weight (kg): 0.029 (SE 0.009; OR 1.03)
-    e_ldhr_logit <- -0.4; label("Log odds ratio per unit natural-log LDH/ULN (unitless)") # Table S5, log(LDH/LDH_ULN): -0.400 (SE 0.281; OR 0.67)
-    e_cli_logit <- -0.176; label("Log odds ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S5, Baseline clearance (mL/hr): -0.176 (SE 0.047; OR 0.84)
-    e_tnm_m1c_logit <- -0.181; label("Log odds ratio for M-stage M1c versus M0/M1a/M1b (unitless)") # Table S5, M-stage (M1C:M0/M1A/M1B): -0.181 (SE 0.260; OR 0.83)
-    e_race_japanese_logit <- -0.494; label("Log odds ratio for Japanese versus non-Japanese (unitless)") # Table S5, Ethnicity (Japanese:non-Japanese): -0.494 (SE 0.514; OR 0.61)
+    cov_cav_logit <- -0.304; label("Log odds ratio per unit natural-log Cavgd28 (unitless)") # Table S5, log(Cavgd28) (ug/mL): -0.304 (SE 0.301; OR 0.74)
+    cov_sex_male_logit <- -0.026; label("Log odds ratio for male versus female (unitless)") # Table S5, Sex (male:female): -0.026 (SE 0.274; OR 0.97)
+    cov_ecog_ge1_logit <- 0.02; label("Log odds ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S5, ECOG (>0 : 0): 0.020 (SE 0.279; OR 1.02)
+    cov_prior_ipi_logit <- -0.249; label("Log odds ratio for prior anti-CTLA-4 treatment (unitless)") # Table S5, Prior anti-CTLA-4 Ttreatment (yes:no): -0.249 (SE 0.292; OR 0.78)
+    cov_tum_braf_mut_missing_logit <- -0.761; label("Log odds ratio for BRAF status unknown versus BRAF mutant (unitless)") # Table S5, BRAF mutant status (unknown:mutant): -0.761 (SE 0.613; OR 0.47)
+    cov_tum_braf_wildtype_logit <- -0.348; label("Log odds ratio for BRAF wild type versus BRAF mutant (unitless)") # Table S5, BRAF mutant status (wild-type:mutant): -0.348 (SE 0.484; OR 0.71)
+    cov_tumsz_logit <- -0.015; label("Log odds ratio per cm of baseline tumour size (1/cm)") # Table S5, Baseline tumor size (cm): -0.015 (SE 0.022; OR 0.98)
+    cov_age_logit <- 0.006; label("Log odds ratio per year of age (1/year)") # Table S5, Age (years): 0.006 (SE 0.009; OR 1.01)
+    cov_wt_logit <- 0.029; label("Log odds ratio per kg of baseline body weight (1/kg)") # Table S5, Body weight (kg): 0.029 (SE 0.009; OR 1.03)
+    cov_ldhr_logit <- -0.4; label("Log odds ratio per unit natural-log LDH/ULN (unitless)") # Table S5, log(LDH/LDH_ULN): -0.400 (SE 0.281; OR 0.67)
+    cov_cli_logit <- -0.176; label("Log odds ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S5, Baseline clearance (mL/hr): -0.176 (SE 0.047; OR 0.84)
+    cov_tnm_m1c_logit <- -0.181; label("Log odds ratio for M-stage M1c versus M0/M1a/M1b (unitless)") # Table S5, M-stage (M1C:M0/M1A/M1B): -0.181 (SE 0.260; OR 0.83)
+    cov_race_japanese_logit <- -0.494; label("Log odds ratio for Japanese versus non-Japanese (unitless)") # Table S5, Ethnicity (Japanese:non-Japanese): -0.494 (SE 0.514; OR 0.61)
   })
 
   model({
@@ -185,19 +185,19 @@ Bei_2020_nivolumab_orr_mel <- function() {
 
     # Linear predictor against the all-zero reference patient. Only
     # differences in lor between two covariate settings are meaningful.
-    lor <- e_cav_logit * log(CAV) +
-      e_sex_male_logit * (1 - SEXF) +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_prior_ipi_logit * PRIOR_IPI +
-      e_tum_braf_mut_missing_logit * TUM_BRAF_MUT_MISSING +
-      e_tum_braf_wildtype_logit * braf_wildtype +
-      e_tumsz_logit * tumsz_cm +
-      e_age_logit * AGE +
-      e_wt_logit * WT +
-      e_ldhr_logit * log(LDHR) +
-      e_cli_logit * cli_mlh +
-      e_tnm_m1c_logit * TNM_M1C +
-      e_race_japanese_logit * RACE_JAPANESE
+    lor <- cov_cav_logit * log(CAV) +
+      cov_sex_male_logit * (1 - SEXF) +
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_prior_ipi_logit * PRIOR_IPI +
+      cov_tum_braf_mut_missing_logit * TUM_BRAF_MUT_MISSING +
+      cov_tum_braf_wildtype_logit * braf_wildtype +
+      cov_tumsz_logit * tumsz_cm +
+      cov_age_logit * AGE +
+      cov_wt_logit * WT +
+      cov_ldhr_logit * log(LDHR) +
+      cov_cli_logit * cli_mlh +
+      cov_tnm_m1c_logit * TNM_M1C +
+      cov_race_japanese_logit * RACE_JAPANESE
 
     odds_ratio <- exp(lor)
   })

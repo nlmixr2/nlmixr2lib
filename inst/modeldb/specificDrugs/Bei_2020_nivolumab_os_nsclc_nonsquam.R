@@ -183,22 +183,22 @@ Bei_2020_nivolumab_os_nsclc_nonsquam <- function() {
     # no baseline hazard is encoded; see the vignette.
     # No IIV, no residual error and no observation endpoint.
     # ==================================================================
-    e_ecog_ge1_haz <- 0.203; label("Log hazard ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S4, ECOG PS (>0:0): 0.203 (SE 0.150; HR 1.23)
-    e_sex_male_haz <- -0.044; label("Log hazard ratio for male versus female (unitless)") # Table S4, sex (male:female): -0.044 (SE 0.144; HR 0.96)
-    e_tum_egfr_mut_missing_haz <- -0.173; label("Log hazard ratio for EGFR status unknown versus EGFR mutant (unitless)") # Table S4, EGFR mutation status (unknown:mutant): -0.173 (SE 0.215; HR 0.84)
-    e_tum_egfr_wildtype_haz <- -0.199; label("Log hazard ratio for EGFR wild type versus EGFR mutant (unitless)") # Table S4, EGFR mutation status (wild type:mutant): -0.199 (SE 0.204; HR 0.82)
-    e_line_2l_haz <- -0.495; label("Log hazard ratio for second line versus later lines (unitless)") # Table S4, Line of therapy (2nd:>2nd): -0.495 (SE 0.150; HR 0.61)
-    e_pdl1_tum_pos_haz <- -0.424; label("Log hazard ratio for PD-L1 positive versus negative (unitless)") # Table S4, PD-L1 expression level (positive:negative): -0.424 (SE 0.146; HR 0.65)
-    e_pdl1_tum_missing_haz <- 0.165; label("Log hazard ratio for PD-L1 unknown versus negative (unitless)") # Table S4, PD-L1 expression level (unknown:negative): 0.165 (SE 0.165; HR 1.18)
-    e_smoke_never_haz <- 0.08; label("Log hazard ratio for never smoker versus current or former smoker (unitless)") # Table S4, Smoking (never:current/former): 0.080 (SE 0.164; HR 1.08)
-    e_ldhr_haz <- 0.931; label("Log hazard ratio per unit natural-log LDH/ULN (unitless)") # Table S4, log(LDH/LDH_ULN): 0.931 (SE 0.144; HR 2.54)
-    e_age_haz <- 0.006; label("Log hazard ratio per year of age (1/year)") # Table S4, Age (year): 0.006 (SE 0.007; HR 1.01)
-    e_cav_haz <- -0.006; label("Log hazard ratio per unit natural-log Cavgd28 (unitless)") # Table S4, log(Cavgd28) (ug/mL): -0.006 (SE 0.160; HR 0.99)
-    e_cli_haz <- 0.165; label("Log hazard ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S4, Baseline clearance (mL/h): 0.165 (SE 0.023; HR 1.18)
-    e_wt_haz <- -0.024; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S4, Body weight (kg): -0.024 (SE 0.005; HR 0.98)
-    e_alb_haz <- -0.399; label("Log hazard ratio per g/dL of baseline albumin (dL/g)") # Table S4, Baseline albumin (g/dL): -0.399 (SE 0.148; HR 0.67)
-    e_tumsz_haz <- -0.003; label("Log hazard ratio per mm of baseline tumour burden (1/mm)") # Table S4, Baseline tumor burden (mm): -0.003 (SE 0.001; HR 1.00)
-    e_race_japanese_haz <- -0.452; label("Log hazard ratio for Japanese versus non-Japanese (unitless)") # Table S4, Ethnicity (Japanese:non-Japanese): -0.452 (SE 0.215; HR 0.64)
+    cov_ecog_ge1_haz <- 0.203; label("Log hazard ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S4, ECOG PS (>0:0): 0.203 (SE 0.150; HR 1.23)
+    cov_sex_male_haz <- -0.044; label("Log hazard ratio for male versus female (unitless)") # Table S4, sex (male:female): -0.044 (SE 0.144; HR 0.96)
+    cov_tum_egfr_mut_missing_haz <- -0.173; label("Log hazard ratio for EGFR status unknown versus EGFR mutant (unitless)") # Table S4, EGFR mutation status (unknown:mutant): -0.173 (SE 0.215; HR 0.84)
+    cov_tum_egfr_wildtype_haz <- -0.199; label("Log hazard ratio for EGFR wild type versus EGFR mutant (unitless)") # Table S4, EGFR mutation status (wild type:mutant): -0.199 (SE 0.204; HR 0.82)
+    cov_line_2l_haz <- -0.495; label("Log hazard ratio for second line versus later lines (unitless)") # Table S4, Line of therapy (2nd:>2nd): -0.495 (SE 0.150; HR 0.61)
+    cov_pdl1_tum_pos_haz <- -0.424; label("Log hazard ratio for PD-L1 positive versus negative (unitless)") # Table S4, PD-L1 expression level (positive:negative): -0.424 (SE 0.146; HR 0.65)
+    cov_pdl1_tum_missing_haz <- 0.165; label("Log hazard ratio for PD-L1 unknown versus negative (unitless)") # Table S4, PD-L1 expression level (unknown:negative): 0.165 (SE 0.165; HR 1.18)
+    cov_smoke_never_haz <- 0.08; label("Log hazard ratio for never smoker versus current or former smoker (unitless)") # Table S4, Smoking (never:current/former): 0.080 (SE 0.164; HR 1.08)
+    cov_ldhr_haz <- 0.931; label("Log hazard ratio per unit natural-log LDH/ULN (unitless)") # Table S4, log(LDH/LDH_ULN): 0.931 (SE 0.144; HR 2.54)
+    cov_age_haz <- 0.006; label("Log hazard ratio per year of age (1/year)") # Table S4, Age (year): 0.006 (SE 0.007; HR 1.01)
+    cov_cav_haz <- -0.006; label("Log hazard ratio per unit natural-log Cavgd28 (unitless)") # Table S4, log(Cavgd28) (ug/mL): -0.006 (SE 0.160; HR 0.99)
+    cov_cli_haz <- 0.165; label("Log hazard ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S4, Baseline clearance (mL/h): 0.165 (SE 0.023; HR 1.18)
+    cov_wt_haz <- -0.024; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S4, Body weight (kg): -0.024 (SE 0.005; HR 0.98)
+    cov_alb_haz <- -0.399; label("Log hazard ratio per g/dL of baseline albumin (dL/g)") # Table S4, Baseline albumin (g/dL): -0.399 (SE 0.148; HR 0.67)
+    cov_tumsz_haz <- -0.003; label("Log hazard ratio per mm of baseline tumour burden (1/mm)") # Table S4, Baseline tumor burden (mm): -0.003 (SE 0.001; HR 1.00)
+    cov_race_japanese_haz <- -0.452; label("Log hazard ratio for Japanese versus non-Japanese (unitless)") # Table S4, Ethnicity (Japanese:non-Japanese): -0.452 (SE 0.215; HR 0.64)
   })
 
   model({
@@ -210,22 +210,22 @@ Bei_2020_nivolumab_os_nsclc_nonsquam <- function() {
 
     # Linear predictor against the all-zero reference patient. Only
     # differences in lhr between two covariate settings are meaningful.
-    lhr <- e_ecog_ge1_haz * ECOG_GE1 +
-      e_sex_male_haz * (1 - SEXF) +
-      e_tum_egfr_mut_missing_haz * TUM_EGFR_MUT_MISSING +
-      e_tum_egfr_wildtype_haz * egfr_wildtype +
-      e_line_2l_haz * LINE_2L +
-      e_pdl1_tum_pos_haz * PDL1_TUM_POS +
-      e_pdl1_tum_missing_haz * PDL1_TUM_MISSING +
-      e_smoke_never_haz * SMOKE_NEVER +
-      e_ldhr_haz * log(LDHR) +
-      e_age_haz * AGE +
-      e_cav_haz * log(CAV) +
-      e_cli_haz * cli_mlh +
-      e_wt_haz * WT +
-      e_alb_haz * alb_gdl +
-      e_tumsz_haz * TUMSZ +
-      e_race_japanese_haz * RACE_JAPANESE
+    lhr <- cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_sex_male_haz * (1 - SEXF) +
+      cov_tum_egfr_mut_missing_haz * TUM_EGFR_MUT_MISSING +
+      cov_tum_egfr_wildtype_haz * egfr_wildtype +
+      cov_line_2l_haz * LINE_2L +
+      cov_pdl1_tum_pos_haz * PDL1_TUM_POS +
+      cov_pdl1_tum_missing_haz * PDL1_TUM_MISSING +
+      cov_smoke_never_haz * SMOKE_NEVER +
+      cov_ldhr_haz * log(LDHR) +
+      cov_age_haz * AGE +
+      cov_cav_haz * log(CAV) +
+      cov_cli_haz * cli_mlh +
+      cov_wt_haz * WT +
+      cov_alb_haz * alb_gdl +
+      cov_tumsz_haz * TUMSZ +
+      cov_race_japanese_haz * RACE_JAPANESE
 
     hr <- exp(lhr)
   })

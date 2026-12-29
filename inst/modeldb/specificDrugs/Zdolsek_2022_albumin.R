@@ -76,7 +76,7 @@ Zdolsek_2022_albumin <- function() {
     label("Capillary-leakage elimination rate constant, kb (1/min)") # Table 2 No. 4 tvkb = 7.12 x 10^-4 min^-1 (95% CI 6.04-8.21); T1/2 16.2 h
     lkel_bleed <- log(5.81e-4)
     label("Hemorrhage and blood-sampling elimination rate constant, kbleed (1/min)") # Table 2 No. 4 tvkbleed = 5.81 x 10^-4 min^-1 (95% CI 4.82-6.79)
-    e_surg_major_hemorrhage_kel_leak <- 1.38
+    cov_surg_major_hemorrhage_kel_leak <- 1.38
     label("Exponential effect of ongoing surgery with major hemorrhage on kb (unitless)") # Table 2 No. 4 'Surgery with major hemorrhage, covariate (0/1)' = 1.38 (95% CI 1.06-1.70)
 
     # Phoenix additive within-subject error (Methods, 'Kinetic analysis'); its
@@ -88,7 +88,7 @@ Zdolsek_2022_albumin <- function() {
   model({
     vc <- exp(lvc)
     # Methods equation: kb(specific group) = kb(all groups) * 2.718^covariate.
-    kel_leak <- exp(lkel_leak + e_surg_major_hemorrhage_kel_leak * SURG_MAJOR_HEMORRHAGE)
+    kel_leak <- exp(lkel_leak + cov_surg_major_hemorrhage_kel_leak * SURG_MAJOR_HEMORRHAGE)
     kel_bleed <- exp(lkel_bleed)
     kel <- kel_leak + kel_bleed
 

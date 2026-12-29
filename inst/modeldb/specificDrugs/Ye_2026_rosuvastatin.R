@@ -57,7 +57,7 @@ Ye_2026_rosuvastatin <- function() {
         "scored 0-5: 0 robust, 1-2 prefrail, 3-5 frail; Supplementary Table",
         "S1). Coded 1 = frail (frail_level code 2) and 0 = non-frail",
         "(frail_level codes 0-1). Multiplicative factor on CL/F via",
-        "e_dis_frail_cl^DIS_FRAIL (Eq. 1).",
+        "cov_dis_frail_cl^DIS_FRAIL (Eq. 1).",
         sep = " "
       ),
       source_name = "FRAIL"
@@ -116,8 +116,8 @@ Ye_2026_rosuvastatin <- function() {
     lcl <- log(77.2); label("Apparent oral clearance for non-frail patient at 0.607 ng/mL CPI (L/h)") # Table 2, CL/F = 77.2 L/h (RSE 21%)
     lvc <- log(795); label("Apparent central volume of distribution (L)") # Table 2, V/F = 795 L (RSE 33.7%)
 
-    e_dis_frail_cl <- 0.472; label("Multiplicative frailty factor on CL/F (unitless)") # Table 2, Frailty factor on CL/F = 0.472 (RSE 24.6%); Eq. 1
-    e_coproporphyrin_i_cl <- -0.566; label("Power exponent of coproporphyrin I on CL/F (unitless)") # Table 2, CPI exponent on CL/F = -0.566 (RSE 40.6%); Eq. 1
+    cov_dis_frail_cl <- 0.472; label("Multiplicative frailty factor on CL/F (unitless)") # Table 2, Frailty factor on CL/F = 0.472 (RSE 24.6%); Eq. 1
+    cov_coproporphyrin_i_cl <- -0.566; label("Power exponent of coproporphyrin I on CL/F (unitless)") # Table 2, CPI exponent on CL/F = -0.566 (RSE 40.6%); Eq. 1
 
     etalcl ~ 0.721 # Table 2, 'Between-subject variance on log CL/F' = 0.721 (RSE 14.0%, shrinkage 2.24%)
 
@@ -126,7 +126,7 @@ Ye_2026_rosuvastatin <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (e_dis_frail_cl^DIS_FRAIL) * (COPROPORPHYRIN_I / 0.607)^e_coproporphyrin_i_cl
+    cl <- exp(lcl + etalcl) * (cov_dis_frail_cl^DIS_FRAIL) * (COPROPORPHYRIN_I / 0.607)^cov_coproporphyrin_i_cl
     vc <- exp(lvc)
 
     kel <- cl / vc

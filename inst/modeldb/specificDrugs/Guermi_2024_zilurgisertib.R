@@ -112,7 +112,7 @@ Guermi_2024_zilurgisertib <- function() {
         "Time-fixed per subject. Poster Table 1 reports 'Ferritin effect on",
         "Ebase' = 0.385 (RSE 35.2%) without stating functional form, units, or",
         "reference value. Encoded as a power relationship",
-        "(FERRITIN_BL / 100)^e_ferritin_bl_rbase anchored at a rounded adult",
+        "(FERRITIN_BL / 100)^cov_ferritin_bl_rbase anchored at a rounded adult",
         "clinical reference of 100 ug/L (100 ng/mL); see vignette Assumptions",
         "and deviations."
       ),
@@ -173,7 +173,7 @@ Guermi_2024_zilurgisertib <- function() {
     lrbase_patient <- log(39749); label("Baseline hepcidin concentration in patients with myelofibrosis, Ebase (ng/L)") # Poster Table 1: 'Baseline hepcidin concentration in patients with MF, ng/L' = 39,749 (RSE 36.3%)
     lamp <- log(0.275); label("Log-scale circadian cosine amplitude on hepcidin (unitless)") # Poster Table 1: 'Amplitude' = 0.275 (RSE 10.4%); Equation 2
     ltacro <- log(7.327); label("Circadian acrophase of hepcidin cosine rhythm (h)") # Poster Table 1: 'Acrophase, hr' = 7.327 (RSE 8.5%); Equation 2
-    e_ferritin_bl_rbase <- 0.385; label("Power exponent of baseline plasma ferritin on baseline hepcidin Ebase (unitless)") # Poster Table 1: 'Ferritin effect on Ebase' = 0.385 (RSE 35.2%)
+    cov_ferritin_bl_rbase <- 0.385; label("Power exponent of baseline plasma ferritin on baseline hepcidin Ebase (unitless)") # Poster Table 1: 'Ferritin effect on Ebase' = 0.385 (RSE 35.2%)
     lke0 <- log(0.010); label("Equilibrium rate constant for effect compartment, Ke (1/h)") # Poster Table 1: 'Equilibrium rate constant for effect compartment, 1/hr' = 0.010 (RSE 23.6%)
     lslope_hv <- log(0.019); label("Drug-effect power-function slope in healthy individuals (not stated)") # Poster Table 1: 'Slope, healthy individuals' = 0.019 (RSE 57.9%); Equation 3
     lslope_patient <- log(0.018); label("Drug-effect power-function slope in patients with myelofibrosis (not stated)") # Poster Table 1: 'Slope, patients with MF' = 0.018 (RSE 90.1%); Equation 3
@@ -202,7 +202,7 @@ Guermi_2024_zilurgisertib <- function() {
     k_fdepot_dose <- exp(lk_fdepot_dose)
     fdepot <- fdepot0 + (1 - fdepot0) * (1 - exp(-k_fdepot_dose * DOSE))
 
-    ferritin_eff <- (FERRITIN_BL / 100)^e_ferritin_bl_rbase
+    ferritin_eff <- (FERRITIN_BL / 100)^cov_ferritin_bl_rbase
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl)

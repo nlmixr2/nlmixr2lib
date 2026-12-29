@@ -157,19 +157,19 @@ Macintyre_2017_artefenomel <- function() {
     # objects, RSE % in parentheses in the source).
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability in non-vomiters at AGE = 20 years (fraction)") # S3 Table 2 row F: '1 * (AGE/20)^0.19(12)' (reference, no RSE)
-    e_ae_emesis_fdepot <- 0.51
+    cov_ae_emesis_fdepot <- 0.51
     label("Relative oral bioavailability of vomiters as a fraction of non-vomiters (fraction)") # S3 Table 2 row Fvom: '0.51 (9) * (AGE/20)^0.19(12)'
-    e_age_fdepot <- 0.19
+    cov_age_fdepot <- 0.19
     label("Power exponent of age (reference 20 years) on relative bioavailability (unitless)") # S3 Table 2 rows F and Fvom: exponent 0.19 (RSE 12%)
     ltlag <- log(0.41)
     label("Absorption lag time (h)") # S3 Table 2 row tlag: 0.41 h (RSE 1%)
     lka <- log(0.17)
     label("Absorption rate constant at an administered dose of 800 mg (1/h)") # S3 Table 2 row ka: '0.17 (2) * (ODOS/800)^-0.34(8)'
-    e_dose_ka <- -0.34
+    cov_dose_ka <- -0.34
     label("Power exponent of the administered dose (reference 800 mg) on ka (unitless)") # S3 Table 2 row ka: exponent -0.34 (RSE 8%)
     lcl <- log(49.2)
     label("Apparent clearance CL/F at WT = 50 kg and an adult-equivalent dose of 800 mg (L/h)") # S3 Table 2 row Cl/F: '49.2 (2) * (BW/50)^0.75 * (ODGP/800)^-0.37(11)'
-    e_doseadeq_cl <- -0.37
+    cov_doseadeq_cl <- -0.37
     label("Power exponent of the adult-equivalent dose group (reference 800 mg) on CL/F (unitless)") # S3 Table 2 row Cl/F: exponent -0.37 (RSE 11%)
     lvc <- log(135)
     label("Apparent central volume V1/F at WT = 50 kg (L)") # S3 Table 2 row V1/F: '135 (5) * (BW/50)^1'
@@ -181,9 +181,9 @@ Macintyre_2017_artefenomel <- function() {
     label("Apparent intercompartmental clearance Q2/F to the second peripheral compartment at WT = 50 kg (L/h)") # S3 Table 2 row Q2: '7.0 (3) * (BW/50)^0.75'
     lvp2 <- log(1130)
     label("Apparent second peripheral volume V3/F at WT = 50 kg (L)") # S3 Table 2 row V3: '1130 (4) * (BW/50)^1'
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, Q/F and Q2/F (unitless)") # S3 Table 2 equations; S3 text 'theoretical exponents (0.75 for clearances and 1 for volumes)'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V1/F, V2/F and V3/F (unitless)") # S3 Table 2 equations; S3 text 'theoretical exponents (0.75 for clearances and 1 for volumes)'
 
     # Between-subject variability. Monolix reports omega, the SD of the
@@ -207,18 +207,18 @@ Macintyre_2017_artefenomel <- function() {
     # vomiters and non-vomiters (S3 Table 2 rows F and Fvom), both scaled
     # by the same power of age.
     eta_f <- etalfdepot * (1 - AE_EMESIS) + etalfdepot_vomit * AE_EMESIS
-    fdepot <- exp(lfdepot + eta_f) * e_ae_emesis_fdepot^AE_EMESIS *
-      (AGE / 20)^e_age_fdepot
+    fdepot <- exp(lfdepot + eta_f) * cov_ae_emesis_fdepot^AE_EMESIS *
+      (AGE / 20)^cov_age_fdepot
 
     tlag <- exp(ltlag + etaltlag)
-    ka <- exp(lka + etalka) * (DOSE_ARTEFENOMEL_MG / 800)^e_dose_ka
-    cl <- exp(lcl + etalcl) * (WT / 50)^e_wt_cl *
-      (DOSE_ARTEFENOMEL_ADEQ_MG / 800)^e_doseadeq_cl
-    vc <- exp(lvc + etalvc) * (WT / 50)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 50)^e_wt_cl
-    vp <- exp(lvp) * (WT / 50)^e_wt_vc
-    q2 <- exp(lq2) * (WT / 50)^e_wt_cl
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 50)^e_wt_vc
+    ka <- exp(lka + etalka) * (DOSE_ARTEFENOMEL_MG / 800)^cov_dose_ka
+    cl <- exp(lcl + etalcl) * (WT / 50)^cov_wt_cl *
+      (DOSE_ARTEFENOMEL_ADEQ_MG / 800)^cov_doseadeq_cl
+    vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 50)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 50)^cov_wt_vc
+    q2 <- exp(lq2) * (WT / 50)^cov_wt_cl
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 50)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

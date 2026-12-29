@@ -102,10 +102,10 @@ Every coefficient and equation is traced directly to Hanley 2025 (Sections
 ```{r source-trace, echo = FALSE}
 tibble::tribble(
   ~`Model / element`, ~Value, ~`Source location`,
-  "Induction: e_cav_haz", "log(0.992) = -0.008032 / (ng/mL)", "Table 2, row 'Dose reduction or interruption from Day 1 of Cycle 1 to the end of induction': HR 0.992 (95% CI 0.975-1.01), p = 0.321 per 1 ng/mL NCE",
-  "Post-induction: e_cav_haz", "log(1.06) = 0.05827 / (ng/mL)", "Table 2, row 'Dose reduction or interruption after Day 1 of Cycle 4': HR 1.06 (95% CI 1.00-1.12), p = 0.0454 per 1 ng/mL NCE",
+  "Induction: cov_cav_haz", "log(0.992) = -0.008032 / (ng/mL)", "Table 2, row 'Dose reduction or interruption from Day 1 of Cycle 1 to the end of induction': HR 0.992 (95% CI 0.975-1.01), p = 0.321 per 1 ng/mL NCE",
+  "Post-induction: cov_cav_haz", "log(1.06) = 0.05827 / (ng/mL)", "Table 2, row 'Dose reduction or interruption after Day 1 of Cycle 4': HR 1.06 (95% CI 1.00-1.12), p = 0.0454 per 1 ng/mL NCE",
   "Exposure driver CAV (source: NCE)", "integral_0^t C(tau) dtau / t (ng/mL)", "Section 2.2 (p. 3), normalized cumulative exposure; Table 2 footnote a (1 ng/mL unit)",
-  "Cox hazard structure", "h(t) = h0(t) * exp(e_cav_haz * CAV)", "Section 2.5 (p. 4), S(t) = exp(-integral h(tau) dtau) and h(t) = h0(t) * f(NCE, beta_X) * exp(beta' X)",
+  "Cox hazard structure", "h(t) = h0(t) * exp(cov_cav_haz * CAV)", "Section 2.5 (p. 4), S(t) = exp(-integral h(tau) dtau) and h(t) = h0(t) * f(NCE, beta_X) * exp(beta' X)",
   "Post-induction covariate screen", "None retained (covariatesDataExcluded)", "Section 2.2 (forward p < 0.01, backward p < 0.001), Section 3.4, and Supporting Information Table S1 (sex, race, ECOG, prior prephase/chemo, age, body weight)",
   "Baseline hazard h0(t)", "Not encoded", "Section 2.5: nonparametric baseline hazard; not printed in article or supplements"
 ) |>

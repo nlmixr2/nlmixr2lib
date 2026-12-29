@@ -180,8 +180,8 @@ Pai_2024_treosulfan_tfs <- function() {
     # is the reciprocal (>= 1,660 vs < 1,660: 1/0.32 = 3.13); the
     # multivariate row encodes < 1,660 vs >= 1,660 (HR 3.23), matching the
     # Abstract, Results text, and Figure 4.
-    e_auc_treosulfan_low_haz <- log(3.23); label("Log hazard ratio for 1-year TFS event, Day-1 treosulfan AUC < 1,660 vs >= 1,660 mg*h/L (unitless)") # Table 3 multivariate 'Treosulfan AUC <1,660 mg*hour/L': HR 3.23 (95% CI 1.12-9.34), P = 0.03
-    e_gsta1_pm_haz <- log(3.75); label("Log hazard ratio for 1-year TFS event, GSTA1*B variant (*A/*B or *B/*B) vs wild-type (*A/*A) (unitless)") # Table 3 multivariate 'GSTA*B variant genotype': HR 3.75 (95% CI 1.04-13.47), P = 0.04
+    cov_auc_treosulfan_low_haz <- log(3.23); label("Log hazard ratio for 1-year TFS event, Day-1 treosulfan AUC < 1,660 vs >= 1,660 mg*h/L (unitless)") # Table 3 multivariate 'Treosulfan AUC <1,660 mg*hour/L': HR 3.23 (95% CI 1.12-9.34), P = 0.03
+    cov_gsta1_pm_haz <- log(3.75); label("Log hazard ratio for 1-year TFS event, GSTA1*B variant (*A/*B or *B/*B) vs wild-type (*A/*A) (unitless)") # Table 3 multivariate 'GSTA*B variant genotype': HR 3.75 (95% CI 1.04-13.47), P = 0.04
   })
 
   model({
@@ -191,7 +191,7 @@ Pai_2024_treosulfan_tfs <- function() {
     # h0(t).
     aucLow <- (AUC_TREOSULFAN_FIRST < auc_cut)
 
-    lhr <- e_auc_treosulfan_low_haz * aucLow + e_gsta1_pm_haz * GSTA1_PM
+    lhr <- cov_auc_treosulfan_low_haz * aucLow + cov_gsta1_pm_haz * GSTA1_PM
     hr <- exp(lhr)
   })
 }

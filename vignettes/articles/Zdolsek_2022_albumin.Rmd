@@ -77,7 +77,7 @@ only covariate is ongoing surgery with major hemorrhage.
 | `lvc` | log(5.17) L | Table 2, No. 4, tvVc |
 | `lkel_leak` | log(7.12e-4) 1/min | Table 2, No. 4, tvkb (T1/2 16.2 h) |
 | `lkel_bleed` | log(5.81e-4) 1/min | Table 2, No. 4, tvkbleed |
-| `e_surg_major_hemorrhage_kel_leak` | 1.38 | Table 2, No. 4, "Surgery with major hemorrhage, covariate (0/1)" |
+| `cov_surg_major_hemorrhage_kel_leak` | 1.38 | Table 2, No. 4, "Surgery with major hemorrhage, covariate (0/1)" |
 | `addSd` | fixed(0) g/L | Methods "Kinetic analysis" (additive error); magnitude not reported |
 | Dose | 3 mL/kg of 20% albumin = 0.6 g/kg over 30 min | Methods "Subjects" |
 
@@ -88,7 +88,7 @@ p <- setNames(ui$iniDf$est, ui$iniDf$name)
 vc <- exp(p[["lvc"]])
 kb <- exp(p[["lkel_leak"]])
 kbleed <- exp(p[["lkel_bleed"]])
-theta_major <- p[["e_surg_major_hemorrhage_kel_leak"]]
+theta_major <- p[["cov_surg_major_hemorrhage_kel_leak"]]
 kb_major <- kb * exp(theta_major)
 ```
 

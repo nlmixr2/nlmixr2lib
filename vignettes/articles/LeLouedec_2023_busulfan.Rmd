@@ -55,9 +55,9 @@ The per-parameter provenance is recorded as an in-file comment next to each `ini
 |---|---|---|---|
 | `lcl` | `log(5.85)` | 5.85 L/h (2.52%) | Poster Section 1 table, row `Clearance (L/h)` |
 | `lvc` | `log(18.8)` | 18.8 L (1.80%) | Poster Section 1 table, row `Volume (L)` |
-| `e_wt_cl` | `0.834` | 0.834 (5.45%) | Poster Section 1 table, row `Body weight on CL` |
-| `e_wt_vc` | `0.927` | 0.927 (3.58%) | Poster Section 1 table, row `Body weight on V` |
-| `e_day2_cl_vc` | `0.942` | 0.942 (1.51%) | Poster Section 1 table, row `DAY234_CLV`, and bullet `- 6%` at Day 2-3-4 |
+| `cov_wt_cl` | `0.834` | 0.834 (5.45%) | Poster Section 1 table, row `Body weight on CL` |
+| `cov_wt_vc` | `0.927` | 0.927 (3.58%) | Poster Section 1 table, row `Body weight on V` |
+| `cov_day2_cl_vc` | `0.942` | 0.942 (1.51%) | Poster Section 1 table, row `DAY234_CLV`, and bullet `- 6%` at Day 2-3-4 |
 | `etalcl` (IIV CL) | `0.065413` | 26.0% CV (8.05%) | Poster Section 1 table & Abstract Results; `log(1 + 0.260^2)` |
 | `etalvc` (IIV V) | `0.026222` | 16.3% CV (8.41%) | Poster Section 1 table & Abstract Results; `log(1 + 0.163^2)` |
 | `cov(etalcl, etalvc)` | `0.034955` | r = 84.4% (4.83%) | Poster Section 1 table, row `Correlation CL~V` (IIV); `0.844 * sqrt(0.065413 * 0.026222)` |
@@ -66,8 +66,8 @@ The per-parameter provenance is recorded as an in-file comment next to each `ini
 | `cov(etaiov_lcl, etaiov_lvc)` | `0.013085` | r = 67.9% (13.80%) | Poster Section 1 table, row `Correlation CL~V` (IOV); `0.679 * sqrt(0.019686 * 0.018865)` |
 | `propSd` | `0.061` | 6.1% (RSE not reported) | Poster Section 1 bullet `Small residual variability (6.1%)` (proportional assumed) |
 | Reference body weight (`WT / 25`) | `25 kg` | 25 kg | Cohort median in Poster demographics table and explicit `(BW/25)` in Poster Section 2 |
-| `cl` | `exp(lcl + etalcl + iov_cl) * (WT/25)^e_wt_cl * e_day2_cl_vc^DAY2` | n/a | Poster Section 1 bullets & table |
-| `vc` | `exp(lvc + etalvc + iov_vc) * (WT/25)^e_wt_vc * e_day2_cl_vc^DAY2` | n/a | Poster Section 1 bullets & table |
+| `cl` | `exp(lcl + etalcl + iov_cl) * (WT/25)^cov_wt_cl * cov_day2_cl_vc^DAY2` | n/a | Poster Section 1 bullets & table |
+| `vc` | `exp(lvc + etalvc + iov_vc) * (WT/25)^cov_wt_vc * cov_day2_cl_vc^DAY2` | n/a | Poster Section 1 bullets & table |
 | `d/dt(central)` | `-kel * central` | n/a | Poster Section 1 bullet `One-compartment model` & Abstract Results |
 | `Cc` | `central / vc`, `Cc ~ prop(propSd)` | n/a | Poster Section 1 (`mg/L` from `mg` dose and `L` volume) |
 
@@ -613,7 +613,7 @@ Across the simulated cohorts, the median Day-4 to Day-1 `AUClast` ratio is `r sp
 
 - **Conference abstract and poster provenance:** This extraction is based solely on PAGE 31 (2023) Abstr 10294 and its accompanying poster PDF (`10294-abstract.pdf`). Conference abstracts do not carry DOIs or journal errata/corrigenda (checked 2026-12-29). A subsequent full-length paper on this cohort was published as Puangpetch et al., *Ther Drug Monit* 2024;46(6):778-785 (doi:10.1097/FTD.0000000000001225), which was not used for this extraction.
 - **Reference body weight (`25 kg`):** Section 1 of the poster reports power-model exponents on CL (`0.834`) and V (`0.927`) without printing the reference weight inside the Section 1 table. `25 kg` is used because it is the cohort median body weight in both the full cohort (N = 135: 25 [15, 40] kg) and the genetics sub-cohort (N = 114: 25 [18, 39] kg), and is printed explicitly as `(BW / 25)` in Poster Section 2.
-- **Shared `DAY234_CLV` multiplier on CL and V:** Poster Section 1 states "Systematic decrease of CL and V at Day 2-3-4 (- 6%)" and tabulates a single parameter `DAY234_CLV = 0.942 (RSE 1.51%)`. This factor is applied identically to both `cl` and `vc` via `e_day2_cl_vc^DAY2`, where `DAY2 = 0` on Days 0-1 and `DAY2 = 1` on Days 2-4. Because both CL and V scale by 0.942, the elimination rate constant `kel = cl / vc` and half-life remain unchanged between Day 1 and Days 2-4, while Day 2-4 concentrations and AUCs increase by `1 / 0.942 = 6.2%` at a fixed daily dose.
+- **Shared `DAY234_CLV` multiplier on CL and V:** Poster Section 1 states "Systematic decrease of CL and V at Day 2-3-4 (- 6%)" and tabulates a single parameter `DAY234_CLV = 0.942 (RSE 1.51%)`. This factor is applied identically to both `cl` and `vc` via `cov_day2_cl_vc^DAY2`, where `DAY2 = 0` on Days 0-1 and `DAY2 = 1` on Days 2-4. Because both CL and V scale by 0.942, the elimination rate constant `kel = cl / vc` and half-life remain unchanged between Day 1 and Days 2-4, while Day 2-4 concentrations and AUCs increase by `1 / 0.942 = 6.2%` at a fixed daily dose.
 - **Residual variability type:** Poster Section 1 states "Small residual variability (6.1%)" without specifying the residual error model or RSE. It is encoded as proportional error (`propSd = 0.061`), with no additive component. All IIV, IOV, and residual variability parameters were reported on the poster, so no `fixed(0)` unreported-variability placeholders were required.
 - **IIV and IOV log-normal variance conversion:** Reported %CV values for IIV (CL 26.0%, V 16.3%) and IOV (CL 14.1%, V 13.8%) are converted to internal log-scale variances using `omega^2 = log(CV^2 + 1)`, and the reported correlations (IIV 84.4%, IOV 67.9%) are converted to covariances via `corr * sqrt(omega1^2 * omega2^2)`.
 - **Occasion count (`OCC = 1..5`):** Five identical correlated 2x2 IOV blocks (occasions 2-5 fixed to occasion 1, matching NONMEM `$OMEGA BLOCK(2) SAME`) are encoded to support both 4-day (86%) and 5-day (14%) busulfan conditioning regimens.

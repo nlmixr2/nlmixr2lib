@@ -80,9 +80,9 @@ collects them in one place for review.
 | `lvp` | `log(9.66)` (L) | PAGE 33 (2025) Abstr 11504, Results: `Vp/F (L) = 9.66 * exp(etaVp/F)` |
 | `lq` | `log(1.83)` (L/h) | PAGE 33 (2025) Abstr 11504, Results: `Q/F (L/h) = 1.83 * exp(etaQ/F)` |
 | `lfu` | `log(0.611)` (fraction) | PAGE 33 (2025) Abstr 11504, Results: `Fu (%) = 61.1` |
-| `e_crcl_cl` | `0.0174` (1/(mL/min)) | PAGE 33 (2025) Abstr 11504, Results: `[1+0.0174 * (CRCL-37.2)]` |
-| `e_bsa_cl` | `fixed(0.75)` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `(BSA/1.64)^0.75`, fixed exponent |
-| `e_bsa_vc` | `fixed(1)` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `(BSA/1.64)^1`, fixed exponent |
+| `cov_crcl_cl` | `0.0174` (1/(mL/min)) | PAGE 33 (2025) Abstr 11504, Results: `[1+0.0174 * (CRCL-37.2)]` |
+| `cov_bsa_cl` | `fixed(0.75)` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `(BSA/1.64)^0.75`, fixed exponent |
+| `cov_bsa_vc` | `fixed(1)` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `(BSA/1.64)^1`, fixed exponent |
 | `etalcl`, `etalvc`, `etalvp`, `etalq` | `fixed(0)` | PAGE 33 (2025) Abstr 11504, Results: `exp(eta)` written in equations; values not reported |
 | `propSd`, `propSd_Cu`, `addSd_Cu` | `fixed(0)` | PAGE 33 (2025) Abstr 11504, Results: error forms named; magnitudes not reported |
 | `ka(t) = ka_max * t^ka_time_hill / (ka_t50^ka_time_hill + t^ka_time_hill)` | n/a | PAGE 33 (2025) Abstr 11504, Results: sigmoidal Emax time-dependent `ka` (see Assumptions and deviations) |
@@ -106,9 +106,9 @@ stopifnot(
   abs(exp(th[["lvp"]]) - 9.66) < 1e-10,
   abs(exp(th[["lq"]]) - 1.83) < 1e-10,
   abs(exp(th[["lfu"]]) - 0.611) < 1e-10,
-  abs(th[["e_crcl_cl"]] - 0.0174) < 1e-10,
-  abs(th[["e_bsa_cl"]] - 0.75) < 1e-10,
-  abs(th[["e_bsa_vc"]] - 1) < 1e-10
+  abs(th[["cov_crcl_cl"]] - 0.0174) < 1e-10,
+  abs(th[["cov_bsa_cl"]] - 0.75) < 1e-10,
+  abs(th[["cov_bsa_vc"]] - 1) < 1e-10
 )
 ```
 

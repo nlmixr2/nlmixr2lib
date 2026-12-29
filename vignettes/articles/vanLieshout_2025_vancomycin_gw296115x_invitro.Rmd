@@ -85,7 +85,7 @@ poster. The table below summarizes the full source mapping.
 | `lkgrow_intracellular` (`k_g^i`) | `0.5 1/h` (95% CI `0.485-0.515`) | Poster Figure 6B; Abstract |
 | `log10_carrying_capacity` (`K`) | `7.73 log10(CFU)` (fixed) | Poster Figure 6B |
 | `ltdelay` (`t_delay`) | `2.92 h` (95% CI `2.827-3.013`) | Poster Figure 6B |
-| `lbact_extracellular0` (`B^e_{t=0}`) | `2e5 CFU` (fixed) | Poster Figure 6B; Figure 1 (MOI 10) |
+| `lbact_extracellular0` (`B^cov_{t=0}`) | `2e5 CFU` (fixed) | Poster Figure 6B; Figure 1 (MOI 10) |
 | `ltarget0` (`T_{t=0}`) | `2e4 cells` (fixed) | Poster Figure 6B |
 | `lbeta` (`beta`) | `1.5e-6 1/(CFU*h)` (fixed) | Poster Figure 6B (printed as `h^-1`) |
 | `ldelta` (`delta`) | `10^0.942 = 8.75 1/h` (`0.942 log10(h^-1)`, 95% CI `0.258-1.626`) | Poster Figure 6B |
@@ -490,7 +490,7 @@ sim_stoch |>
   `etalemax_antibiotic` are encoded as `fixed(0)` rather than substituting
   class-typical placeholders.
 - **Unreported CFU-to-RLU luminescence scaling factor**: All structural
-  bacterial parameters in Poster Figure 6B (`B^e_{t=0} = 2e5 CFU`,
+  bacterial parameters in Poster Figure 6B (`B^cov_{t=0} = 2e5 CFU`,
   `N_0 = 2.745 CFU`, `N = 98.4 CFU`, `K = 7.73 log10(CFU)`) are on the CFU
   scale, whereas Poster Figure 6C plots total bacterial burden in relative light
   units (RLU) with an LLOQ of 14.4 RLU. Because neither the abstract nor the

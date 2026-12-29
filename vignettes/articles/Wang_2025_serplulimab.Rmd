@@ -810,13 +810,13 @@ are packaged alongside the PopPK model as algebraic relative-hazard models
 ```{r cox-source-trace}
 cox_trace <- tibble::tribble(
   ~Model,   ~Quantity,          ~Value,      ~`Source location`,
-  "Run17",  "e_cav_haz",        "-0.5117",   "Table S4 Run17 'log(Cavg1)': beta -0.5117 (95% CI -1.3681, 0.3448), exp(beta) 0.5995, Wald p = 0.2416",
-  "Run17",  "e_ldh_haz",        "1.0772",    "Table S4 Run17 'log(LDH)': beta 1.0772 (95% CI 0.7503, 1.4041), exp(beta) 2.9365, Wald p < 0.0010",
-  "Run17",  "e_tumsz_haz",      "0.4632",    "Table S4 Run17 'log(TUMBUR)': beta 0.4632 (95% CI 0.0959, 0.8306), exp(beta) 1.5892, Wald p = 0.0135",
+  "Run17",  "cov_cav_haz",        "-0.5117",   "Table S4 Run17 'log(Cavg1)': beta -0.5117 (95% CI -1.3681, 0.3448), exp(beta) 0.5995, Wald p = 0.2416",
+  "Run17",  "cov_ldh_haz",        "1.0772",    "Table S4 Run17 'log(LDH)': beta 1.0772 (95% CI 0.7503, 1.4041), exp(beta) 2.9365, Wald p < 0.0010",
+  "Run17",  "cov_tumsz_haz",      "0.4632",    "Table S4 Run17 'log(TUMBUR)': beta 0.4632 (95% CI 0.0959, 0.8306), exp(beta) 1.5892, Wald p = 0.0135",
   "Run17",  "Reference patient","36.6 / 248.4 / 117.7", "Figure S7: Cavg1 36.6 ug/mL (P05-P95 27.3-52.9), LDH 248.4 U/L (158.3-695.6), TUMBUR 117.7 mm (40.8-212.2)",
-  "Run19",  "e_ctrough_haz",    "-0.5384",   "Table S4 Run19 'log(Cmin1)': beta -0.5384 (95% CI -1.1690, 0.0922), exp(beta) 0.5837, Wald p = 0.0943",
-  "Run19",  "e_ldh_haz",        "1.0558",    "Table S4 Run19 'log(LDH)': beta 1.0558 (95% CI 0.7296, 1.3821), exp(beta) 2.8744, Wald p < 0.0010",
-  "Run19",  "e_tumsz_haz",      "0.4554",    "Table S4 Run19 'log(TUMBUR)': beta 0.4554 (95% CI 0.0888, 0.8219), exp(beta) 1.5768, Wald p = 0.0149",
+  "Run19",  "cov_ctrough_haz",    "-0.5384",   "Table S4 Run19 'log(Cmin1)': beta -0.5384 (95% CI -1.1690, 0.0922), exp(beta) 0.5837, Wald p = 0.0943",
+  "Run19",  "cov_ldh_haz",        "1.0558",    "Table S4 Run19 'log(LDH)': beta 1.0558 (95% CI 0.7296, 1.3821), exp(beta) 2.8744, Wald p < 0.0010",
+  "Run19",  "cov_tumsz_haz",      "0.4554",    "Table S4 Run19 'log(TUMBUR)': beta 0.4554 (95% CI 0.0888, 0.8219), exp(beta) 1.5768, Wald p = 0.0149",
   "Run19",  "Reference patient","21.3 / 248.4 / 117.7", "Figure 4: Cmin1 21.3 ug/mL (P05-P95 13.4-32.6), LDH 248.4 U/L (158.3-695.6), TUMBUR 117.7 mm (40.8-212.2)",
   "Both",   "Hazard equation",  "`h_i(t) = h_0(t) * exp(b1*log(X_i) + b2*log(LDH) + b3*log(TUMBUR))`", "Section 3.4 and Supporting Information Section 2; model building in Tables S2-S3"
 )

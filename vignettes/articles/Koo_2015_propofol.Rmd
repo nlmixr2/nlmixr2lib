@@ -110,7 +110,7 @@ traced to Koo 2015 in the model file comments and collected below.
 | Airway | `lec50_ge2` (`C50(2)`) | log(1.53 ug/mL) (3.59%) | 0.016 (12.61%) | 1.54 (1.38-1.68) | Table 3, Airway obstruction |
 | Airway | `lec50_ge3` (`C50(3)`) | log(1.64 ug/mL) (3.09%) | 0.016 (12.61%) | 1.63 (1.56-1.72) | Table 3, Airway obstruction |
 | Airway | `lec50_ge4` (`theta1` in `C50(4)`) | log(1.98 ug/mL) (6.52%) | 0.065 (25.46%) | 2.05 (1.64-2.32) | Table 3, Airway obstruction (`C50(4) = theta1 - theta2*(AHI - 46)`) |
-| Airway | `e_ahi_ec50_ge4` (`-theta2`) | -0.012 ug*h/mL/event (48.39%) | -- | 0.012 (0.0008-0.02) | Table 3; OFV 507.0 -> 501.4 (`P = 0.018`, Results) |
+| Airway | `cov_ahi_ec50_ge4` (`-theta2`) | -0.012 ug*h/mL/event (48.39%) | -- | 0.012 (0.0008-0.02) | Table 3; OFV 507.0 -> 501.4 (`P = 0.018`, Results) |
 | Airway | `hill_ge2` (`lambda(2)`) | 26.3 (26.08%) | fixed 0 | 25.1 (15.04-37.56) | Table 3, Airway obstruction |
 | Airway | `hill_ge3` (`lambda(3)`) | 14.4 (33.96%) | fixed 0 | 16.5 (1.19-27.61) | Table 3, Airway obstruction |
 | Airway | `hill_ge4` (`lambda(4)`) | 7.68 (32.55%) | fixed 0 | 7.79 (2.20-13.16) | Table 3, Airway obstruction |

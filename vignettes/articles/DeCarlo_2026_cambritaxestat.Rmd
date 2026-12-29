@@ -76,18 +76,18 @@ below collects every parameter and model equation in one place.
 | `ld1` (`Tk0`, HV) | `log(0.52)` (0.52 h) | Results: "Tk0: 1.02 h vs 0.52 h" (cancer vs HV) |
 | `lk12` (`k12`, HV) | `log(0.32)` (0.32 1/h) | Results: "k12: 0.42 h-1 vs 0.32 h-1" (cancer vs HV) |
 | `lk21` (`k21`, HV) | `log(0.062)` (0.062 1/h) | Results: "k21: 0.16 h-1 vs 0.062 h-1" (cancer vs HV) |
-| `e_cancer_vc` | `log(421.96 / 1352.88)` (-1.165) | Results: cancer `V1 = 421.96 L` vs HV `1352.88 L` |
-| `e_cancer_d1` | `log(1.02 / 0.52)` (0.6737) | Results: cancer `Tk0 = 1.02 h` vs HV `0.52 h` |
-| `e_cancer_k12` | `log(0.42 / 0.32)` (0.2719) | Results: cancer `k12 = 0.42 h-1` vs HV `0.32 h-1` |
-| `e_cancer_k21` | `log(0.16 / 0.062)` (0.9480) | Results: cancer `k21 = 0.16 h-1` vs HV `0.062 h-1` |
-| `e_cycle_vc` | `0.44` (+44% in cycle 1) | Results: "V1 linearly increased by 44% between cycle 0 and cycle 1 in cancer patients" |
+| `cov_cancer_vc` | `log(421.96 / 1352.88)` (-1.165) | Results: cancer `V1 = 421.96 L` vs HV `1352.88 L` |
+| `cov_cancer_d1` | `log(1.02 / 0.52)` (0.6737) | Results: cancer `Tk0 = 1.02 h` vs HV `0.52 h` |
+| `cov_cancer_k12` | `log(0.42 / 0.32)` (0.2719) | Results: cancer `k12 = 0.42 h-1` vs HV `0.32 h-1` |
+| `cov_cancer_k21` | `log(0.16 / 0.062)` (0.9480) | Results: cancer `k21 = 0.16 h-1` vs HV `0.062 h-1` |
+| `cov_cycle_vc` | `0.44` (+44% in cycle 1) | Results: "V1 linearly increased by 44% between cycle 0 and cycle 1 in cancer patients" |
 | `lrbase` (`LPA0`, shared) | `log(27.7)` (27.7 ng/mL) | Results: "baseline LPA (LPA0=27.7 ng/mL) ... completely shared across the two populations" |
 | `lke0` (`ke0`, shared at cycle 0) | `log(5.75)` (5.75 1/h) | Results: "plasma-effect-compartment equilibrium constant (ke0=5.75 h-1) are completely shared" |
 | `logitimax` (`Imax`, HV) | `log(0.83 / 0.17)` (0.83) | Results: "Imax (0.92 vs 0.83)" (cancer vs HV) |
 | `lic50` (`IC50`, HV) | `log(7.4)` (7.4 ng/mL) | Results: "IC50 (16.76 ng/mL vs 7.4 ng/mL)" (cancer vs HV) |
-| `e_cancer_imax` | `logit(0.92) - logit(0.83)` (0.8565) | Results: cancer `Imax = 0.92` vs HV `0.83` |
-| `e_cancer_ic50` | `log(16.76 / 7.4)` (0.8175) | Results: cancer `IC50 = 16.76 ng/mL` vs HV `7.4 ng/mL` |
-| `e_cycle_ke0` | `-0.86` (-86% in cycle 1) | Results: "Only in pancreatic cancer patients, a linear decrease of 86% in ke0 between treatment cycle 0 and cycle 1 was estimated" |
+| `cov_cancer_imax` | `logit(0.92) - logit(0.83)` (0.8565) | Results: cancer `Imax = 0.92` vs HV `0.83` |
+| `cov_cancer_ic50` | `log(16.76 / 7.4)` (0.8175) | Results: cancer `IC50 = 16.76 ng/mL` vs HV `7.4 ng/mL` |
+| `cov_cycle_ke0` | `-0.86` (-86% in cycle 1) | Results: "Only in pancreatic cancer patients, a linear decrease of 86% in ke0 between treatment cycle 0 and cycle 1 was estimated" |
 | `etalkel` | `fixed(0)` | Results: "moderate IIV only in cancer patients"; numeric variance not reported |
 | `etaiov_d1_1`, `etaiov_d1_2` | `fixed(0)` | Results: "Tk0 and k12 showed significant variability between the two treatment cycles ... IOV term was included"; values not reported |
 | `etaiov_k12_1`, `etaiov_k12_2` | `fixed(0)` | Results: between-cycle IOV on `k12`; values not reported |

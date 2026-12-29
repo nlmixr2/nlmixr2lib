@@ -231,18 +231,18 @@ Kengo_2024_ritonavir <- function() {
     # --- Regimen covariate effects (Poster Table 2). Ritonavir carries one
     # clearance fold-change covering both ATV/r frequencies and two
     # bioavailability levels; Table 2 leaves BD CL and ka rows blank.
-    e_rif_cl <- 2.12
+    cov_rif_cl <- 2.12
     label("Fold-change in CL on rifampicin, both once- and twice-daily ATV/r (unitless)")            # Poster Table 2 fold-increase in CL due to RIF (OD ATV/r) 2.12 (1.95-2.31); same regardless of frequency
-    e_rif_qd_fdepot <- -0.688
+    cov_rif_qd_fdepot <- -0.688
     label("Change in bioavailability when rifampicin is added to once-daily ATV/r (fraction)")       # Poster Table 2 change in F due to RIF (OD ATV/r) -68.8% (-75.2 to -58.5)
-    e_rif_bid_fdepot <- -0.333
+    cov_rif_bid_fdepot <- -0.333
     label("Change in bioavailability when rifampicin is given with twice-daily ATV/r (fraction)")    # Poster Table 2 change in F due to RIF (BD ATV/r) -33.3% (-46.6 to -10.9)
 
     # --- Allometric exponents (theory-based, assumed; poster Table 2 footnote
     # a states allometric scaling by FFM without printing the exponents).
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL and Q, assumed (unitless)")                    # Poster Table 2 footnote a: allometrically scaled by FFM; theory-based 0.75 assumed
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc and Vp, assumed (unitless)")                   # Poster Table 2 footnote a: allometrically scaled by FFM; theory-based 1 assumed
 
     # --- Random effects (Poster Table 2). Footnote d defines tabulated %CV as
@@ -319,14 +319,14 @@ Kengo_2024_ritonavir <- function() {
     rif_qd <- CONMED_RIF * (1 - REGI_BID)
     rif_bid <- CONMED_RIF * REGI_BID
 
-    cl_rif <- 1 + (e_rif_cl - 1) * CONMED_RIF
-    fdepot_rif <- 1 + e_rif_qd_fdepot * rif_qd + e_rif_bid_fdepot * rif_bid
+    cl_rif <- 1 + (cov_rif_cl - 1) * CONMED_RIF
+    fdepot_rif <- 1 + cov_rif_qd_fdepot * rif_qd + cov_rif_bid_fdepot * rif_bid
 
     # 3. Individual parameters (allometrically scaled on FFM, 42 kg reference).
-    cl <- exp(lcl + etalcl) * (FFM / 42)^e_ffm_cl * cl_rif
-    vc <- exp(lvc) * (FFM / 42)^e_ffm_vc
-    q <- exp(lq) * (FFM / 42)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 42)^cov_ffm_cl * cl_rif
+    vc <- exp(lvc) * (FFM / 42)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 42)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 42)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

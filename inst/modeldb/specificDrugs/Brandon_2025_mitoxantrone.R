@@ -46,8 +46,8 @@ Brandon_2025_mitoxantrone <- function() {
 
     # Allometric exponents, fixed; each is shared by a clearance pair and a
     # volume pair, hence the shared-exponent names.
-    e_wt_cl_q <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")   # Poster table: 'WT effect on CL Q' = 0.75 fixed
-    e_wt_vc_vp <- fixed(1); label("Shared allometric exponent on Vc and Vp (unitless)")    # Poster table: 'WT effect on V1 V2' = 1 fixed
+    cov_wt_cl_q <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")   # Poster table: 'WT effect on CL Q' = 0.75 fixed
+    cov_wt_vc_vp <- fixed(1); label("Shared allometric exponent on Vc and Vp (unitless)")    # Poster table: 'WT effect on V1 V2' = 1 fixed
 
     # Interindividual variability, printed as CV% only and without a
     # covariance term, so a diagonal omega. Converted to log-normal variances
@@ -63,10 +63,10 @@ Brandon_2025_mitoxantrone <- function() {
   model({
     # Fixed allometric scaling to the 27.5 kg population median; IIV on CL
     # and Vp only.
-    cl <- exp(lcl + etalcl) * (WT / 27.5)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 27.5)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 27.5)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 27.5)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 27.5)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 27.5)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 27.5)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 27.5)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

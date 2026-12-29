@@ -78,9 +78,9 @@ equations from the PAGE 2025 poster (**Table 1, "Covariate model" column**, and
 | `lvc` | `log(8.36)` L | Poster Table 1, `V1/F (L)` Covariate model = `8.36 (22.0% RSE)` (base model `7.81`, `23.0% RSE`) |
 | `lq` (fixed) | `log(1.54)` L/h | Poster Table 1, `Q/F (L/h)` = `1.54*` (fixed from Prohn et al. 2021) |
 | `lvp` (fixed) | `log(25.8)` L | Poster Table 1, `V2/F (L)` = `25.8*` (fixed from Prohn et al. 2021) |
-| `e_csa_cl` (fixed) | `-0.302` | Poster Table 1, `beta_CL CsA` = `-0.302*` (Prohn `3.38/4.84 - 1`), Eq. 1 |
-| `e_csa_fdepot` (fixed) | `1.45` | Poster Table 1, `beta_F CsA` = `1.45*` (Prohn `0.849/0.346 - 1`), Eq. 2 |
-| `e_agvhd_intestine_fdepot` | `-0.765` | Poster Table 1, `beta_F GI GvHD` = `-0.765 (7.18% RSE)` (95% CI `-87.2%` to `-65.7%`, Wald `p < 0.001`), Eq. 2 |
+| `cov_csa_cl` (fixed) | `-0.302` | Poster Table 1, `beta_CL CsA` = `-0.302*` (Prohn `3.38/4.84 - 1`), Eq. 1 |
+| `cov_csa_fdepot` (fixed) | `1.45` | Poster Table 1, `beta_F CsA` = `1.45*` (Prohn `0.849/0.346 - 1`), Eq. 2 |
+| `cov_agvhd_intestine_fdepot` | `-0.765` | Poster Table 1, `beta_F GI GvHD` = `-0.765 (7.18% RSE)` (95% CI `-87.2%` to `-65.7%`, Wald `p < 0.001`), Eq. 2 |
 | `etalfdepot` (fixed) | `0.370^2` (`0.1369`) | Poster Table 1, `IIV on F(rel)` SD = `0.370*` (`sqrt(0.137)` from Prohn) |
 | `etalka` (fixed) | `0.848^2` (`0.7191`) | Poster Table 1, `IIV on ka` SD = `0.848*` (`sqrt(0.719)` from Prohn) |
 | `etalcl` (fixed) | `0.246^2` (`0.06052`) | Poster Table 1, `IIV on CL` SD = `0.246*` (`sqrt(0.0605)` from Prohn) |

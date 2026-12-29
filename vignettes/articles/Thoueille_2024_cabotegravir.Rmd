@@ -78,8 +78,8 @@ intramuscular delivery:
   `ka_oral` fixed to 1.12 1/h (per Han et al. 2022 and preliminary runs).
 * **Long-acting i.m. absorption (`depot_im`)**: first-order absorption with
   typical rate constant `ka_im` = 0.00102 1/h (male, BMI 25.2 kg/m^2), reduced
-  by 40.5% in females (`e_sexf_ka_im = -0.405`) and linearly reduced with
-  higher BMI (`e_bmi_ka_im = -0.999` centered at `BMI_M = 25.2 kg/m^2`), with
+  by 40.5% in females (`cov_sexf_ka_im = -0.405`) and linearly reduced with
+  higher BMI (`cov_bmi_ka_im = -0.999` centered at `BMI_M = 25.2 kg/m^2`), with
   37.7% CV between-subject variability (BSV).
 * **Shared central disposition (`central`)**: apparent volume `vc` = 7.44 L
   (107.2% CV BSV) and apparent clearance `cl` = 0.201 L/h at 78 kg scaled
@@ -108,9 +108,9 @@ cabotegravir with their bootstrap evaluations", p. 1455).
 | `lka_im` (ka-LA) | 0.00102 1/h | Table 2 row `ka-LA (h-1) 0.00102 (RSE 3%)`, bootstrap 0.00102 [0.000939-0.00111] |
 | `lvc` (V) | 7.44 L | Table 2 row `V (L) 7.44 (RSE 12%)`, bootstrap 7.43 [6.04-9.29] |
 | `lcl` (CL) | 0.201 L/h | Table 2 row `CL (L/h) 0.201 (RSE 2%)`, bootstrap 0.200 [0.192-0.209] |
-| `e_sexf_ka_im` (theta_Female) | -0.405 | Table 2 row `theta_Female -0.405 (RSE 13%)`, bootstrap -0.405 [-0.541 to -0.254] |
-| `e_bmi_ka_im` (theta_BMI) | -0.999 (ref 25.2 kg/m^2) | Table 2 row `theta_BMI -0.999 (RSE 20%)`, bootstrap -0.999 [-1.410 to -0.455]; Table 2 footnote `BMI_M = 25.2 kg/m^2` |
-| `e_wt_cl` (theta_Bodyweight) | 0.460 (ref 78 kg) | Table 2 row `theta_Bodyweight 0.460 (RSE 27%)`, bootstrap 0.460 [0.198-0.717]; Table 2 footnote `BW_M = 78 kg` |
+| `cov_sexf_ka_im` (theta_Female) | -0.405 | Table 2 row `theta_Female -0.405 (RSE 13%)`, bootstrap -0.405 [-0.541 to -0.254] |
+| `cov_bmi_ka_im` (theta_BMI) | -0.999 (ref 25.2 kg/m^2) | Table 2 row `theta_BMI -0.999 (RSE 20%)`, bootstrap -0.999 [-1.410 to -0.455]; Table 2 footnote `BMI_M = 25.2 kg/m^2` |
+| `cov_wt_cl` (theta_Bodyweight) | 0.460 (ref 78 kg) | Table 2 row `theta_Bodyweight 0.460 (RSE 27%)`, bootstrap 0.460 [0.198-0.717]; Table 2 footnote `BW_M = 78 kg` |
 | `etalka_im` (omega_ka-LA) | 0.132894 (37.7% CV) | Table 2 row `omega_ka-LA (CV%) 37.7 (RSE 10%)`; footnote a `CV = sqrt(exp(omega^2) - 1)` |
 | `etalvc` (omega_V) | 0.765088 (107.2% CV) | Table 2 row `omega_V (CV%) 107.2 (RSE 14%)`; Methods log-normal BSV |
 | `etalcl` (omega_CL) | 0.063478 (25.6% CV) | Table 2 row `omega_CL (CV%) 25.6 (RSE 7%)`; footnote a |
@@ -118,8 +118,8 @@ cabotegravir with their bootstrap evaluations", p. 1455).
 | `propSd_Cc_oral` | 0.114 (11.4% CV) | Table 2 row `sigma_prop-oral (CV%) 11.4 (RSE 23%)` |
 | `propSd_Cc_im` | 0.204 (20.4% CV) | Table 2 row `sigma_prop-LA (CV%) 20.4 (RSE 10%)` |
 | `addSd_Cc_im` | 194 ng/mL | Table 2 row `sigma_add-LA (ng/mL) 194 (RSE 13%)` |
-| `ka_im` covariate equation | `ka_im * (1 + e_sexf_ka_im * SEXF) * (1 + e_bmi_ka_im * (BMI - 25.2) / 25.2)` | Results p. 1453 and Table 2 footnote equations |
-| `cl` covariate equation | `cl * (WT / 78)^e_wt_cl * exp(eta_cl + iov_cl)` | Results p. 1453 and Table 2 footnote equations |
+| `ka_im` covariate equation | `ka_im * (1 + cov_sexf_ka_im * SEXF) * (1 + cov_bmi_ka_im * (BMI - 25.2) / 25.2)` | Results p. 1453 and Table 2 footnote equations |
+| `cl` covariate equation | `cl * (WT / 78)^cov_wt_cl * exp(eta_cl + iov_cl)` | Results p. 1453 and Table 2 footnote equations |
 | ODE system | `depot_oral`, `depot_im` -> `central` -> elimination | Figure 1 (p. 1453); Methods ADVAN13 |
 | Concentration scaling | `Cc = 1000 * central / vc` | Dose in mg, V in L, concentration in ng/mL (Table 2, Figures 2-4) |
 
@@ -156,16 +156,16 @@ ka_im   <- exp(get_est("lka_im"))
 vc      <- exp(get_est("lvc"))
 cl      <- exp(get_est("lcl"))
 kel     <- cl / vc
-e_sexf  <- get_est("e_sexf_ka_im")
-e_bmi   <- get_est("e_bmi_ka_im")
-e_wt    <- get_est("e_wt_cl")
+cov_sexf  <- get_est("cov_sexf_ka_im")
+e_bmi   <- get_est("cov_bmi_ka_im")
+cov_wt    <- get_est("cov_wt_cl")
 
 ka_im_bmi35 <- ka_im * (1 + e_bmi * (35 - 25.2) / 25.2)
-cl_wt100    <- cl * (100 / 78)^e_wt
+cl_wt100    <- cl * (100 / 78)^cov_wt
 tmax_oral   <- log(ka_oral / kel) / (ka_oral - kel)
 thalf_oral  <- log(2) / kel
 thalf_im_m  <- log(2) / ka_im / 168
-thalf_im_f  <- log(2) / (ka_im * (1 + e_sexf)) / 168
+thalf_im_f  <- log(2) / (ka_im * (1 + cov_sexf)) / 168
 
 derived <- tibble::tibble(
   Quantity = c(
@@ -179,7 +179,7 @@ derived <- tibble::tibble(
     "Long-acting apparent t1/2, female BMI 25.2 (weeks)"
   ),
   Model = c(
-    -100 * e_sexf,
+    -100 * cov_sexf,
     ka_im_bmi35,
     cl_wt100,
     tmax_oral,

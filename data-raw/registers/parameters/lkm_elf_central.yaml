@@ -13,7 +13,7 @@ source_aliases:
   note: '`km` -- Tewes 2020 Appendix D, Table A1 (`ELF concentration for which the
     rate of transfer from ELF compartment towards the central compartment is Vmax/2`);
     236 ug/mL for solutions, 38 ug/mL for the dry powder (the formulation shift is
-    carried by `e_form_colistin_dpi_km_elf_central`).'
+    carried by `cov_form_colistin_dpi_km_elf_central`).'
   from: header
 example_models: Tewes_2020_colistin_rat.R
 notes: Deliberately distinct from `lkm_elf` (Dimelow 2018 ceftazidime), which is the

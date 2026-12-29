@@ -50,7 +50,7 @@ FDA_2008_levetiracetam_n01288 <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference weight 25 kg (close to the 25.2 kg cohort median) on both CL/F and V/F. CL/F exponent is 0.75 times the estimated multiplier e_wt_cl (Section 5.1.1 CL/F equation, PDF p. 47).",
+      notes = "Reference weight 25 kg (close to the 25.2 kg cohort median) on both CL/F and V/F. CL/F exponent is 0.75 times the estimated multiplier cov_wt_cl (Section 5.1.1 CL/F equation, PDF p. 47).",
       source_name = "BW"
     ),
     AGE = list(
@@ -58,7 +58,7 @@ FDA_2008_levetiracetam_n01288 <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters CL/F through the renal-maturation factor of AGE * 12 + 9 (postmenstrual age in months, assuming a 9-month gestation) and V/F as (AGE / 8)^e_age_vc. Cohort median 7.77 years (range 0.19-16.95).",
+      notes = "Enters CL/F through the renal-maturation factor of AGE * 12 + 9 (postmenstrual age in months, assuming a 9-month gestation) and V/F as (AGE / 8)^cov_age_vc. Cohort median 7.77 years (range 0.19-16.95).",
       source_name = "AGE"
     ),
     CONMED_EIAED = list(
@@ -90,13 +90,13 @@ FDA_2008_levetiracetam_n01288 <- function() {
   ini({
     lka <- log(4.24); label("Absorption rate constant (1/h)") # Table 23: Theta_ka = 4.24 1/h [2.93-5.55], RSE 15.8%
     lcl <- log(1.86); label("Apparent clearance CL/F for a mature 25 kg child without inducing AED (L/h)") # Table 23: Theta_CL = 1.86 L/h [1.76-1.96], RSE 2.84%
-    e_wt_cl <- 0.904; label("Multiplier of the fixed 0.75 allometric exponent of body weight on CL/F (unitless)") # Table 23: Theta_BW,CL = 0.904 [0.795-1.01], RSE 6.13%
-    e_eiaed_cl <- 1.19; label("Multiplicative factor on CL/F with a concomitant inducing AED (unitless)") # Table 23: Theta_AEDC,CL = 1.19 [1.09-1.29], RSE 4.42%
+    cov_wt_cl <- 0.904; label("Multiplier of the fixed 0.75 allometric exponent of body weight on CL/F (unitless)") # Table 23: Theta_BW,CL = 0.904 [0.795-1.01], RSE 6.13%
+    cov_eiaed_cl <- 1.19; label("Multiplicative factor on CL/F with a concomitant inducing AED (unitless)") # Table 23: Theta_AEDC,CL = 1.19 [1.09-1.29], RSE 4.42%
     ltmat50 <- log(12.3); label("Postmenstrual age at 50% renal maturation of CL/F (month)") # Table 23: Theta_MF,CL = 12.3 [9.67-14.9], RSE 10.9%
     hill_mat <- fixed(2.5); label("Hill exponent of the renal-maturation factor (unitless)") # Section 5.1.1 CL/F equation (PDF p. 47): exponent 2.5 printed as a constant
     lvc <- log(17.8); label("Apparent volume V/F for a 25 kg, 8-year-old child (L)") # Table 23: Theta_V = 17.8 L [16.5-19.1], RSE 3.58%
-    e_wt_vc <- 0.684; label("Power exponent of body weight on V/F (unitless)") # Table 23: Theta_BW,V = 0.684 [0.482-0.886], RSE 15.1%
-    e_age_vc <- 0.198; label("Power exponent of age on V/F (unitless)") # Table 23: Theta_AGE,V = 0.198 [0.0851-0.311], RSE 29.1%
+    cov_wt_vc <- 0.684; label("Power exponent of body weight on V/F (unitless)") # Table 23: Theta_BW,V = 0.684 [0.482-0.886], RSE 15.1%
+    cov_age_vc <- 0.198; label("Power exponent of age on V/F (unitless)") # Table 23: Theta_AGE,V = 0.198 [0.0851-0.311], RSE 29.1%
 
     # Table 23 footnote (b): '%CV ... is an approximation taken as the square
     # root of the variance x 100', so omega^2 = (CV/100)^2.
@@ -116,10 +116,10 @@ FDA_2008_levetiracetam_n01288 <- function() {
     mat_cl <- pma_month^hill_mat / (exp(ltmat50)^hill_mat + pma_month^hill_mat)
 
     cl <- exp(lcl + etalcl) *
-      (WT / 25)^(0.75 * e_wt_cl) *
-      e_eiaed_cl^CONMED_EIAED *
+      (WT / 25)^(0.75 * cov_wt_cl) *
+      cov_eiaed_cl^CONMED_EIAED *
       mat_cl
-    vc <- exp(lvc + etalvc) * (WT / 25)^e_wt_vc * (AGE / 8)^e_age_vc
+    vc <- exp(lvc + etalvc) * (WT / 25)^cov_wt_vc * (AGE / 8)^cov_age_vc
 
     kel <- cl / vc
 

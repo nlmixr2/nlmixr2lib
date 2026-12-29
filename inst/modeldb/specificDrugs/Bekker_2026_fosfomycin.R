@@ -152,11 +152,11 @@ Bekker_2026_fosfomycin <- function() {
     # Supplement Table S5 'Vp (L/70 kg)' = 22.0 (RSE 17.0%, SIR 22.2 [17.9-25.7])
 
     # Allometric exponents, fixed a priori (Methods; Supplementary Table S5)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)")
     # Methods; Supplement Table S5 'WT' on CL = 0.75 FIX; Table S5 final Q equation exponent 0.75
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on Vc and Vp (unitless)")
     # Methods; Supplement Table S5 'WT' on Vc = 1.0 FIX; Table S5 final Vp equation exponent 1
 
@@ -202,10 +202,10 @@ Bekker_2026_fosfomycin <- function() {
     f_pna <- 1 + cl_pna_famp * exp(-cl_pna_kdes * pna_days)
 
     # 2. Individual PK parameters (Supplementary Table S5)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * f_pma * f_pna
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * f_pma * f_pna
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -126,8 +126,8 @@ Ji_2023_sugammadex <- function() {
     lq2  <- log(0.0227); label("Inter-compartmental clearance to slow-equilibrating peripheral compartment (L/min)")  # Table 3 Final model: Q2 = 0.0227 L/min (RSE 13.0%, bootstrap median 0.0229, 95% CI 0.0169-0.0290)
 
     # Allometric scaling exponents (Methods Eq. 1 and Table 3, Final model)
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")                    # Methods Eq. 1 and Table 3 Final model: CL = theta4 * (WT/30)^0.75
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight shared on V1, V2, and V3 (unitless)") # Table 3 Final model: V1, V2, V3 = theta * (WT/30)
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")                    # Methods Eq. 1 and Table 3 Final model: CL = theta4 * (WT/30)^0.75
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight shared on V1, V2, and V3 (unitless)") # Table 3 Final model: V1, V2, V3 = theta * (WT/30)
 
     # Inter-individual variability (Table 3, Final model).
     # Table 3 prints final-model IIV rows as 'omega^2 for ... (%)' with values
@@ -146,8 +146,8 @@ Ji_2023_sugammadex <- function() {
 
   model({
     # 1. Allometric scaling factors (reference WT = 30 kg, Table 3)
-    allom_v  <- (WT / 30)^e_wt_vc_vp
-    allom_cl <- (WT / 30)^e_wt_cl
+    allom_v  <- (WT / 30)^cov_wt_vc_vp
+    allom_cl <- (WT / 30)^cov_wt_cl
 
     # 2. Individual PK parameters
     vc  <- exp(lvc  + etalvc)  * allom_v

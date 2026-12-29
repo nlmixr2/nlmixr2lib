@@ -64,13 +64,13 @@ Baalbaki_2023_imatinib_o2lib_auc <- function() {
   )
 
   ini({
-    e_auc_imatinib_ave_haz <- log(0.93); label("Log hazard ratio for O2lib per 1 mg*h/L of average daily total imatinib AUC (L/(mg*h))") # Baalbaki 2023 Table 3A 'AUCtave(mg*h/L)' crude HR 0.93 (95% CI 0.86-1.01), p = 0.087
+    cov_auc_imatinib_ave_haz <- log(0.93); label("Log hazard ratio for O2lib per 1 mg*h/L of average daily total imatinib AUC (L/(mg*h))") # Baalbaki 2023 Table 3A 'AUCtave(mg*h/L)' crude HR 0.93 (95% CI 0.86-1.01), p = 0.087
   })
 
   model({
     # Linear predictor of the crude Cox model. Under proportional hazards hr is
     # constant in time: h(t) = h0(t) * hr for the unreported baseline h0(t).
-    lhr <- e_auc_imatinib_ave_haz * AUC_IMATINIB_AVE
+    lhr <- cov_auc_imatinib_ave_haz * AUC_IMATINIB_AVE
     hr <- exp(lhr)
   })
 }

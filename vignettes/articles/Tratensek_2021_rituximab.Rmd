@@ -68,7 +68,7 @@ collects all equations and parameters in one place.
 | `lkdeg` (`kdeg`) | `log(5736)` (5736 1/day, as printed) | PAGE 29 (2021) Abstr 9852 Results |
 | `lkss` (`Kss`) | `log(3.81e-4)` (3.81e-4 nmol/L) | PAGE 29 (2021) Abstr 9852 Results |
 | `lkint` (`kint`) | `log(1.682e-2)` (1.682e-2 1/day) | PAGE 29 (2021) Abstr 9852 Results |
-| `e_pfs_event_ksyn` | `0.637` (+63.7% on `ksyn`, `p = 0.026`) | PAGE 29 (2021) Abstr 9852 Results |
+| `cov_pfs_event_ksyn` | `0.637` (+63.7% on `ksyn`, `p = 0.026`) | PAGE 29 (2021) Abstr 9852 Results |
 | `etalcl`, `etalvc`, `etalksyn` | `fixed(0)` | PAGE 29 (2021) Abstr 9852 Results (IIV on CL, V1, ksyn included; variances not reported) |
 | `addSd`, `propSd` | `fixed(0)` | PAGE 29 (2021) Abstr 9852 Results (combined additive + proportional error; magnitudes not reported) |
 | QSS algebra (`cfree`, `cplx`) | n/a | Gibiansky et al. (2008) J Pharmacokinet Pharmacodyn 35(5):573-591, Eq. 7 (Ref. 5) |

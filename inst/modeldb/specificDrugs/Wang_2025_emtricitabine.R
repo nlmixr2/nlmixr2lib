@@ -170,18 +170,18 @@ Wang_2025_emtricitabine <- function() {
 
     # Allometric body-weight scaling exponents (fixed at theoretical values,
     # centered at 40 kg; abstract Results and poster Table 2 footnote).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Abstract Results and poster Table 2 footnote: 'fixed exponents (0.75 for clearances and 1 for volumes)'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Abstract Results and poster Table 2 footnote: 'fixed exponents (0.75 for clearances and 1 for volumes)'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Abstract Results and poster Table 2 footnote: 'fixed exponents (0.75 for clearances and 1 for volumes)'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Abstract Results and poster Table 2 footnote: 'fixed exponents (0.75 for clearances and 1 for volumes)'
 
     # Proportional categorical treatment-regimen multipliers on CL/F relative to
     # E/C/F/TAF (poster Table 2: 'Categorical covariate effects were modeled as
     # proportional'; estimated in the log-domain and reported back-transformed).
-    e_trt_bftaf_cl <- 1.14; label("Proportional multiplier on CL/F for B/F/TAF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ B/F/TAF' = 1.14 (95% CI 1.07, 1.22)
-    e_trt_ecftdf_cl <- 0.934; label("Proportional multiplier on CL/F for E/C/F/TDF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ E/C/F/TDF' = 0.934 (95% CI 0.859, 1.01)
-    e_trt_boosted_atv_ftaf_cl <- 0.945; label("Proportional multiplier on CL/F for boosted ATV + F/TAF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ boosted ATV + F/TAF' = 0.945 (95% CI 0.865, 1.03)
-    e_trt_boosted_drv_ftaf_cl <- 0.879; label("Proportional multiplier on CL/F for boosted DRV + F/TAF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ boosted DRV + F/TAF' = 0.879 (95% CI 0.787, 0.982)
-    e_trt_lpvr_ftaf_cl <- 1.28; label("Proportional multiplier on CL/F for LPV/r + F/TAF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ LPV/r + F/TAF' = 1.28 (95% CI 1.15, 1.42)
-    e_trt_other_ftaf_cl <- 1.12; label("Proportional multiplier on CL/F for F/TAF with other unboosted treatment vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ other treatment + F/TAF' = 1.12 (95% CI 0.958, 1.32)
+    cov_trt_bftaf_cl <- 1.14; label("Proportional multiplier on CL/F for B/F/TAF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ B/F/TAF' = 1.14 (95% CI 1.07, 1.22)
+    cov_trt_ecftdf_cl <- 0.934; label("Proportional multiplier on CL/F for E/C/F/TDF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ E/C/F/TDF' = 0.934 (95% CI 0.859, 1.01)
+    cov_trt_boosted_atv_ftaf_cl <- 0.945; label("Proportional multiplier on CL/F for boosted ATV + F/TAF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ boosted ATV + F/TAF' = 0.945 (95% CI 0.865, 1.03)
+    cov_trt_boosted_drv_ftaf_cl <- 0.879; label("Proportional multiplier on CL/F for boosted DRV + F/TAF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ boosted DRV + F/TAF' = 0.879 (95% CI 0.787, 0.982)
+    cov_trt_lpvr_ftaf_cl <- 1.28; label("Proportional multiplier on CL/F for LPV/r + F/TAF vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ LPV/r + F/TAF' = 1.28 (95% CI 1.15, 1.42)
+    cov_trt_other_ftaf_cl <- 1.12; label("Proportional multiplier on CL/F for F/TAF with other unboosted treatment vs E/C/F/TAF (unitless)") # Poster Table 2 'CL/F ~ other treatment + F/TAF' = 1.12 (95% CI 0.958, 1.32)
 
     # Inter-individual variability (poster Table 2). The Random Effect column
     # header prints 'SD' but the numerical entries are log-normal OMEGA
@@ -201,15 +201,15 @@ Wang_2025_emtricitabine <- function() {
     # 1. Proportional categorical regimen multiplier on CL/F (reference:
     #    E/C/F/TAF when all six indicators equal 0) and allometric weight
     #    scaling (reference weight 40 kg).
-    trt_cl <- e_trt_bftaf_cl^TRT_BFTAF *
-      e_trt_ecftdf_cl^TRT_ECFTDF *
-      e_trt_boosted_atv_ftaf_cl^TRT_BOOSTED_ATV_FTAF *
-      e_trt_boosted_drv_ftaf_cl^TRT_BOOSTED_DRV_FTAF *
-      e_trt_lpvr_ftaf_cl^TRT_LPVR_FTAF *
-      e_trt_other_ftaf_cl^TRT_OTHER_FTAF
+    trt_cl <- cov_trt_bftaf_cl^TRT_BFTAF *
+      cov_trt_ecftdf_cl^TRT_ECFTDF *
+      cov_trt_boosted_atv_ftaf_cl^TRT_BOOSTED_ATV_FTAF *
+      cov_trt_boosted_drv_ftaf_cl^TRT_BOOSTED_DRV_FTAF *
+      cov_trt_lpvr_ftaf_cl^TRT_LPVR_FTAF *
+      cov_trt_other_ftaf_cl^TRT_OTHER_FTAF
 
-    allom_cl <- (WT / 40)^e_wt_cl_q
-    allom_v <- (WT / 40)^e_wt_vc_vp
+    allom_cl <- (WT / 40)^cov_wt_cl_q
+    allom_v <- (WT / 40)^cov_wt_vc_vp
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl) * allom_cl * trt_cl

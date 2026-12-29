@@ -102,10 +102,10 @@ is traced directly to Pai 2024:
 tibble::tribble(
   ~`Parameter / equation`, ~Value, ~`Source location`,
   "auc_cut (fixed)", "1660 mg*h/L", "Results 'PD modeling and optimal exposure prediction'; Figure 4; Table 3",
-  "e_auc_treosulfan_low_haz", "log(3.23) = 1.1725", "Table 3 multivariate 'Treosulfan AUC <1,660 mg*hour/L': HR 3.23 (95% CI 1.12-9.34), P = 0.03",
-  "e_gsta1_pm_haz", "log(3.75) = 1.3218", "Table 3 multivariate 'GSTA*B variant genotype': HR 3.75 (95% CI 1.04-13.47), P = 0.04",
+  "cov_auc_treosulfan_low_haz", "log(3.23) = 1.1725", "Table 3 multivariate 'Treosulfan AUC <1,660 mg*hour/L': HR 3.23 (95% CI 1.12-9.34), P = 0.03",
+  "cov_gsta1_pm_haz", "log(3.75) = 1.3218", "Table 3 multivariate 'GSTA*B variant genotype': HR 3.75 (95% CI 1.04-13.47), P = 0.04",
   "aucLow = (AUC_TREOSULFAN_FIRST < auc_cut)", "0 or 1", "Table 3 and Figure 4 dichotomy (<1,660 vs >=1,660 mg*h/L)",
-  "lhr = e_auc_treosulfan_low_haz * aucLow + e_gsta1_pm_haz * GSTA1_PM", "linear predictor", "Standard Cox proportional-hazards form; Table 3 stepwise multivariate fit",
+  "lhr = cov_auc_treosulfan_low_haz * aucLow + cov_gsta1_pm_haz * GSTA1_PM", "linear predictor", "Standard Cox proportional-hazards form; Table 3 stepwise multivariate fit",
   "hr = exp(lhr)", "relative hazard", "Proportional-hazards multiplier h(t) / h0(t)",
   "Baseline hazard h0(t)", "not encoded", "Semiparametric Cox model; nonparametric and unreported in Pai 2024",
   "Excluded covariates (6 terms)", "in covariatesDataExcluded", "Table 3 univariate rows not retained in multivariate model (age, Vellore risk, CD34+ dose, donor source, ferritin, NQO1 rs10517)"

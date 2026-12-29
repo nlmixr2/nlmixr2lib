@@ -35,7 +35,7 @@ Kim_2025_lenalidomide <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (baseline). Enters apparent unbound CL/F as the",
-        "linear factor (1 + e_crcl_cl * (CRCL - 37.2)) (PAGE 33 Abstr 11504",
+        "linear factor (1 + cov_crcl_cl * (CRCL - 37.2)) (PAGE 33 Abstr 11504",
         "Results final equation). Cockcroft-Gault estimation is confirmed in",
         "the companion PAGE 2025 poster Methods. The linear factor remains",
         "strictly positive for all CRCL >= 0 (value 0.353 at CRCL = 0 mL/min)."
@@ -187,9 +187,9 @@ Kim_2025_lenalidomide <- function() {
     # Covariate effects: PAGE 33 (2025) Abstr 11504, Results final equations.
     # BSA allometric exponents were held constant ('allometrically scaled using
     # a fixed exponent based on estimated body surface area (BSA)').
-    e_crcl_cl <- 0.0174; label("Linear slope of Cockcroft-Gault CRCL on CL/F (1/(mL/min))") # PAGE 33 (2025) Abstr 11504 Results: '[1+0.0174 * (CRCL-37.2)]'
-    e_bsa_cl <- fixed(0.75); label("Allometric exponent of BSA on CL/F (unitless)") # PAGE 33 (2025) Abstr 11504 Results: '(BSA/1.64)^0.75'; prose states 'fixed exponent'
-    e_bsa_vc <- fixed(1); label("Allometric exponent of BSA on Vc/F (unitless)") # PAGE 33 (2025) Abstr 11504 Results: '(BSA/1.64)^1'; prose states 'fixed exponent'
+    cov_crcl_cl <- 0.0174; label("Linear slope of Cockcroft-Gault CRCL on CL/F (1/(mL/min))") # PAGE 33 (2025) Abstr 11504 Results: '[1+0.0174 * (CRCL-37.2)]'
+    cov_bsa_cl <- fixed(0.75); label("Allometric exponent of BSA on CL/F (unitless)") # PAGE 33 (2025) Abstr 11504 Results: '(BSA/1.64)^0.75'; prose states 'fixed exponent'
+    cov_bsa_vc <- fixed(1); label("Allometric exponent of BSA on Vc/F (unitless)") # PAGE 33 (2025) Abstr 11504 Results: '(BSA/1.64)^1'; prose states 'fixed exponent'
 
     # IIV: log-normal etas appear on CL/F, Vc/F, Vp/F, and Q/F in the abstract's
     # final equations (prose mentions IIV estimated for CL/F and Vd/F), but no
@@ -219,8 +219,8 @@ Kim_2025_lenalidomide <- function() {
     }
 
     # 2. Individual structural parameters (apparent unbound PK parameters).
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 37.2)) * (BSA / 1.64)^e_bsa_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.64)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 37.2)) * (BSA / 1.64)^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.64)^cov_bsa_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     fu <- exp(lfu)

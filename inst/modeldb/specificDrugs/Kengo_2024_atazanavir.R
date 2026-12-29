@@ -251,22 +251,22 @@ Kengo_2024_atazanavir <- function() {
     label("Plasma-to-PBMC pseudo-partition coefficient (fraction)")                                  # Poster Table 2 PBMC max pseudo-partition coefficient 0.533 (0.386-0.767); abstract prints 54%
 
     # --- Regimen and adherence covariate effects (Poster Table 2).
-    e_rif_qd_cl <- 3.12
+    cov_rif_qd_cl <- 3.12
     label("Fold-change in CL when rifampicin is added to once-daily ATV/r (unitless)")               # Poster Table 2 fold-increase in CL due to RIF (OD ATV/r) 3.12 (2.71-3.61)
-    e_rif_bid_cl <- 2.04
+    cov_rif_bid_cl <- 2.04
     label("Fold-change in CL when rifampicin is given with twice-daily ATV/r (unitless)")            # Poster Table 2 fold-increase in CL due to RIF (BD ATV/r) 2.04 (1.82-2.28)
-    e_rif_qd_fdepot <- -0.530
+    cov_rif_qd_fdepot <- -0.530
     label("Change in bioavailability when rifampicin is added to once-daily ATV/r (fraction)")       # Poster Table 2 change in F due to RIF (OD ATV/r) -53.0% (-62.1 to -40.2)
-    e_rif_ka <- -0.710
+    cov_rif_ka <- -0.710
     label("Change in ka on rifampicin, both once- and twice-daily ATV/r (fraction)")                 # Poster Table 2 change in ka due to RIF -71.0% (-78.0 to -56.3)
-    e_selfadmin_iov <- 1.7
+    cov_selfadmin_iov <- 1.7
     label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (unitless)")  # Poster Table 2 scaling factor on BOV for unobserved dose 1.7 (1.30-2.17)
 
     # --- Allometric exponents (theory-based, assumed; poster Table 2 footnote
     # a states allometric scaling by FFM without printing the exponents).
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL and Q, assumed (unitless)")                    # Poster Table 2 footnote a: allometrically scaled by FFM; theory-based 0.75 assumed
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc and Vp, assumed (unitless)")                   # Poster Table 2 footnote a: allometrically scaled by FFM; theory-based 1 assumed
 
     # --- Random effects (Poster Table 2). Footnote d defines tabulated %CV as
@@ -346,7 +346,7 @@ Kengo_2024_atazanavir <- function() {
       oc5 * etaiov_fdepot_5 + oc6 * etaiov_fdepot_6 +
       oc7 * etaiov_fdepot_7 + oc8 * etaiov_fdepot_8
 
-    iov_scale <- 1 + (e_selfadmin_iov - 1) * SELFADMIN
+    iov_scale <- 1 + (cov_selfadmin_iov - 1) * SELFADMIN
 
     bvv_cl <- (oc1 + oc2) * etabvv_cl_1 + (oc3 + oc4) * etabvv_cl_2 +
       (oc5 + oc6) * etabvv_cl_3 + (oc7 + oc8) * etabvv_cl_4
@@ -355,15 +355,15 @@ Kengo_2024_atazanavir <- function() {
     rif_qd <- CONMED_RIF * (1 - REGI_BID)
     rif_bid <- CONMED_RIF * REGI_BID
 
-    cl_rif <- 1 + (e_rif_qd_cl - 1) * rif_qd + (e_rif_bid_cl - 1) * rif_bid
-    fdepot_rif <- 1 + e_rif_qd_fdepot * rif_qd
-    ka_rif <- 1 + e_rif_ka * CONMED_RIF
+    cl_rif <- 1 + (cov_rif_qd_cl - 1) * rif_qd + (cov_rif_bid_cl - 1) * rif_bid
+    fdepot_rif <- 1 + cov_rif_qd_fdepot * rif_qd
+    ka_rif <- 1 + cov_rif_ka * CONMED_RIF
 
     # 3. Individual parameters (allometrically scaled on FFM, 42 kg reference).
-    cl <- exp(lcl + etalcl + bvv_cl) * (FFM / 42)^e_ffm_cl * cl_rif
-    vc <- exp(lvc) * (FFM / 42)^e_ffm_vc
-    q <- exp(lq) * (FFM / 42)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
+    cl <- exp(lcl + etalcl + bvv_cl) * (FFM / 42)^cov_ffm_cl * cl_rif
+    vc <- exp(lvc) * (FFM / 42)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 42)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 42)^cov_ffm_vc
     ka <- exp(lka + iov_ka * iov_scale) * ka_rif
     mtt <- exp(lmtt + iov_mtt * iov_scale)
     ntr <- exp(lntr)

@@ -80,10 +80,10 @@ on 100-800 mg once daily.
 | `lcl` | log(307.4) | Table 2, `CL/Fu` 307.4 L/h |
 | `lvc` | log(7785.3) | Table 2, `Vd/Fu` 7785.3 L |
 | `lkd` | log(290) | Table 2, `KD` 290 ug/L |
-| `e_wt_cl` | log(1.38) | Table 2, `Bodyweight` 1.38 (= exp(theta)) |
-| `e_age_cl` | log(0.594) | Table 2, `Age` 0.594 (= exp(theta)) |
-| `e_alb_cl` | log(1.174) | Table 2, `Albumin` 1.174 (= exp(theta)) |
-| `e_route_ngt_fdepot` | log(0.656) | Table 2, `Fnasogastric tube` 0.656 |
+| `cov_wt_cl` | log(1.38) | Table 2, `Bodyweight` 1.38 (= exp(theta)) |
+| `cov_age_cl` | log(0.594) | Table 2, `Age` 0.594 (= exp(theta)) |
+| `cov_alb_cl` | log(1.174) | Table 2, `Albumin` 1.174 (= exp(theta)) |
+| `cov_route_ngt_fdepot` | log(0.656) | Table 2, `Fnasogastric tube` 0.656 |
 | `boxcox_lcl` | 0.1755 | Table 2, `Box dis` 0.1755; target (CL) from Bartelink 2021 Supplement S3 |
 | `etalcl`, `etalvc` block | 0.083445, 0.054637, 0.118694 | Table 2, IIV CL 29.5%, IIV V 35.5%, correlation 0.549 |
 | `etalka` | 0.984706 | Table 2, IIV Ka 129.5% |
@@ -93,8 +93,8 @@ on 100-800 mg once daily.
 | Covariate form `exp(theta + theta_cov * log(cov / ref))` | -- | Bartelink 2021 Supplement S1 Eq 2; Baalbaki 2023 Methods |
 | Box-Cox form `(exp(eta)^lambda - 1) / lambda` on CL | -- | Bartelink 2021 Supplement S3 `$PK` |
 | ODE, `Cu = A(2) / (V / 1000)`, `Ctot` equation, `L = 11700` | -- | Bartelink 2021 Supplement S2 `$PK`/`$DES`/`$ERROR`; Baalbaki 2023 Table 2 footnote |
-| `e_ctrough_haz` | log(0.73) | Baalbaki 2023 Table 3A, `Cttrough` crude HR 0.73 (0.60-0.88) |
-| `e_auc_imatinib_ave_haz` | log(0.93) | Table 3A, `AUCtave` crude HR 0.93 (0.86-1.01) |
+| `cov_ctrough_haz` | log(0.73) | Baalbaki 2023 Table 3A, `Cttrough` crude HR 0.73 (0.60-0.88) |
+| `cov_auc_imatinib_ave_haz` | log(0.93) | Table 3A, `AUCtave` crude HR 0.93 (0.86-1.01) |
 
 # Simulation helpers
 

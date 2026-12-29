@@ -90,9 +90,9 @@ refer to the document pagination in Section 4.3 (PDF pages 50-64).
 | `ldk31` (`DK31`, increment `K31 - K41`) | `log(0.0143)` 1/h (RSE 14.1%) | Table 4, p. 76; Base Model text, p. 72 |
 | `lk12` (`K12`, central -> peripheral1) | `log(0.0643)` 1/h (RSE 36.5%) | Table 4, p. 76 |
 | `ldk21` (`DK21`, increment `K21 - K31`) | `log(0.189)` 1/h (RSE 20.5%) | Table 4, p. 76; Base Model text, p. 72 |
-| `e_wt_cl` (`CL~WT`) | `0.340` (RSE 38.5%) | Table 4, p. 76; footnote c |
-| `e_wt_vc` (`V~WT`) | `0.325` (RSE 40.6%) | Table 4, p. 76; footnote d |
-| `e_form_terbinafine_minitab_d1` (`D1~TAB`) | `0.366` h (RSE 23.2%) | Table 4, p. 76; footnote e (`1.63 + 0.366 = 1.996` h) |
+| `cov_wt_cl` (`CL~WT`) | `0.340` (RSE 38.5%) | Table 4, p. 76; footnote c |
+| `cov_wt_vc` (`V~WT`) | `0.325` (RSE 40.6%) | Table 4, p. 76; footnote d |
+| `cov_form_terbinafine_minitab_d1` (`D1~TAB`) | `0.366` h (RSE 23.2%) | Table 4, p. 76; footnote e (`1.63 + 0.366 = 1.996` h) |
 | `etalcl` (IIV on `CL/F`) | `0.338724` (58.2% CV, RSE 18.0%) | Table 4, p. 76; footnote `**`: `%CV = 100 * sqrt(omega^2)` |
 | `etalvc` (IIV on `V/F`) | `0.254016` (50.4% CV, RSE 16.5%) | Table 4, p. 76; footnote `**`: `%CV = 100 * sqrt(omega^2)` |
 | `cov(etalcl, etalvc)` (`rho_CL,V`) | `0.200930` (`rho = 0.685`, RSE 18.6%) | Table 4, p. 76: `0.685 * 0.582 * 0.504` |
@@ -101,9 +101,9 @@ refer to the document pagination in Section 4.3 (PDF pages 50-64).
 | `etalk12` (IIV on `K12`) | `0.958441` (97.9% CV, RSE 46.6%) | Table 4, p. 76; footnote `**` |
 | `propSd` (proportional residual SD) | `sqrt(0.108)` = `0.3286` (32.9%, RSE 1.99%) | Table 4, p. 76 (`sigma^2_prop = 0.108`) |
 | `addSd` (additive residual SD) | `sqrt(9.49)` = `3.081` ng/mL (RSE 9.91%) | Table 4, p. 76 (`sigma^2_add = 9.49`) |
-| `cl <- exp(lcl + etalcl) * (WT / 42.81)^e_wt_cl` | n/a | Table 4 footnote c, p. 76; Discussion, p. 78 |
-| `vc <- exp(lvc + etalvc) * (WT / 42.81)^e_wt_vc` | n/a | Table 4 footnote d, p. 76; Discussion, p. 78 |
-| `d1 <- exp(ld1) + e_form_terbinafine_minitab_d1 * FORM_TERBINAFINE_MINITAB` | n/a | Table 4 footnote e, p. 76 |
+| `cl <- exp(lcl + etalcl) * (WT / 42.81)^cov_wt_cl` | n/a | Table 4 footnote c, p. 76; Discussion, p. 78 |
+| `vc <- exp(lvc + etalvc) * (WT / 42.81)^cov_wt_vc` | n/a | Table 4 footnote d, p. 76; Discussion, p. 78 |
+| `d1 <- exp(ld1) + cov_form_terbinafine_minitab_d1 * FORM_TERBINAFINE_MINITAB` | n/a | Table 4 footnote e, p. 76 |
 | `k31 <- k41 + dk31`; `k21 <- k31 + dk21` | n/a | Base Model text, p. 72; Table 4 footnote, p. 76 |
 | Four-compartment ODEs + `dur(central) <- d1` | n/a | NONMEM ADVAN5 schematic, Figure 3, p. 72 |
 | `Cc <- (central / vc) * 1000` | mg/L to ng/mL | Units conversion matching Figures 1-2 and `sigma_add = 3.08 ng/mL` |

@@ -70,11 +70,11 @@ collects every structural equation and parameter provenance in one place.
 | `lka` (`Ka`) | `fixed(log(0.318))` (0.318 1/h, FIX) | Table 2; Methods (fixed from Zhao et al. 2025, ref. 18) |
 | `lcl` (`CL/F`) | `log(77.2)` (77.2 L/h; RSE 21%; bootstrap 75.79 [50.91, 112.74]) | Table 2; Results |
 | `lvc` (`V/F`) | `log(795)` (795 L; RSE 33.7%; bootstrap 826.35 [435.45, 2107.49]) | Table 2; Results |
-| `e_dis_frail_cl` (`theta_2`) | `0.472` (unitless; RSE 24.6%; bootstrap 0.478 [0.284, 0.751]) | Table 2; Equation 1; Results (52.8% lower CL/F when frail) |
-| `e_coproporphyrin_i_cl` (`theta_3`) | `-0.566` (unitless; RSE 40.6%; bootstrap -0.601 [-0.937, -0.108]) | Table 2; Equation 1; Results (CPI centered at 0.607 ng/mL) |
+| `cov_dis_frail_cl` (`theta_2`) | `0.472` (unitless; RSE 24.6%; bootstrap 0.478 [0.284, 0.751]) | Table 2; Equation 1; Results (52.8% lower CL/F when frail) |
+| `cov_coproporphyrin_i_cl` (`theta_3`) | `-0.566` (unitless; RSE 40.6%; bootstrap -0.601 [-0.937, -0.108]) | Table 2; Equation 1; Results (CPI centered at 0.607 ng/mL) |
 | `etalcl` (omega^2 on log CL/F) | `0.721` (variance; RSE 14.0%; shrinkage 2.24%; bootstrap 0.661 [0.435, 0.867]) | Table 2 and footnote (variance on log CL/F) |
 | `propSd` | `fixed(0.2)` (SD; unitless, FIX) | Table 2; Methods |
-| `cl` equation | `exp(lcl + etalcl) * (e_dis_frail_cl^DIS_FRAIL) * (COPROPORPHYRIN_I / 0.607)^e_coproporphyrin_i_cl` | Equation 1 (Results) |
+| `cl` equation | `exp(lcl + etalcl) * (cov_dis_frail_cl^DIS_FRAIL) * (COPROPORPHYRIN_I / 0.607)^cov_coproporphyrin_i_cl` | Equation 1 (Results) |
 | `d/dt(depot)` | `-ka * depot` | Methods (1-compartment first-order absorption; Supplementary Table S2) |
 | `d/dt(central)` | `ka * depot - kel * central`, `kel = cl / vc` | Methods (1-compartment first-order elimination) |
 | `Cc` | `(central / vc) * 1000` (mg/L to ng/mL) | Methods (dose in mg, V/F in L, serum rosuvastatin in ng/mL) |

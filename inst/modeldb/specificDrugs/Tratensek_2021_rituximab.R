@@ -56,7 +56,7 @@ Tratensek_2021_rituximab <- function() {
         "Associated with CD20 target synthesis rate ksyn (p = 0.026): ksyn was",
         "63.7% higher in patients with disease progression compared to patients",
         "without progression, encoded as ksyn = exp(lksyn + etalksyn) *",
-        "(1 + e_pfs_event_ksyn * PFS_EVENT). Because progression status is",
+        "(1 + cov_pfs_event_ksyn * PFS_EVENT). Because progression status is",
         "observed post-hoc over follow-up, prospective simulations should set",
         "PFS_EVENT = 0 (reference stratum) or sample from the observed 21% rate."
       ),
@@ -107,7 +107,7 @@ Tratensek_2021_rituximab <- function() {
     lkint <- log(1.682e-2); label("Drug-target complex internalization rate constant kint (1/day)")                      # PAGE 29 Abstr 9852 Results: kint 1.682e-2 1/day
 
     # Covariate effect: disease progression during follow-up on ksyn (p = 0.026)
-    e_pfs_event_ksyn <- 0.637; label("Proportional increase in ksyn for patients with disease progression during follow-up (fraction)") # PAGE 29 Abstr 9852 Results: ksyn 63.7% higher with disease progression (p=0.026)
+    cov_pfs_event_ksyn <- 0.637; label("Proportional increase in ksyn for patients with disease progression during follow-up (fraction)") # PAGE 29 Abstr 9852 Results: ksyn 63.7% higher with disease progression (p=0.026)
 
     # Inter-individual variability: abstract reports IIV on CL, V1, and ksyn
     # without numeric variances; encoded as fixed(0) rather than placeholder values.
@@ -127,7 +127,7 @@ Tratensek_2021_rituximab <- function() {
     vc   <- exp(lvc + etalvc)
     vp   <- exp(lvp)
     q    <- exp(lq)
-    ksyn <- exp(lksyn + etalksyn) * (1 + e_pfs_event_ksyn * PFS_EVENT)
+    ksyn <- exp(lksyn + etalksyn) * (1 + cov_pfs_event_ksyn * PFS_EVENT)
     kdeg <- exp(lkdeg)
     kss  <- exp(lkss)
     kint <- exp(lkint)

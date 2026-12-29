@@ -56,8 +56,8 @@ says otherwise.
 | `cl_time_max` (Imax) | -0.614 | Results: 'Estimated Imax ... -0.614 (12%)' |
 | `lcl_t50` (TI50) | log(61.7) day | Results: 'TI50 ... 61.7 days (12%)' |
 | `cl_time_hill` (Hill coefficient) | 3.07, fixed | Results: 'the Hill coefficient was fixed to 3.07', citing Li 2017 |
-| `e_wt_cl` | 0.75, fixed | Not printed; theory-based allometric exponent assumed (Assumptions) |
-| `e_wt_vc` | 1, fixed | Not printed; theory-based allometric exponent assumed (Assumptions) |
+| `cov_wt_cl` | 0.75, fixed | Not printed; theory-based allometric exponent assumed (Assumptions) |
+| `cov_wt_vc` | 1, fixed | Not printed; theory-based allometric exponent assumed (Assumptions) |
 | `etalvc` | 0.04156 = log(1 + 0.206^2) | Results: '20.6% (coefficient of variation; CV) on volume of distribution' |
 | `etacl_time_max` | 0.08563 = log(1 + 0.299^2) | Results: '29.9% on Imax' |
 | `propSd` | 0.106 | Results: 'A proportional error model (10.6%)' |

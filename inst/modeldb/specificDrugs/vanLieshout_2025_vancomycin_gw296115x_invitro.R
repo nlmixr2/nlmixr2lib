@@ -241,7 +241,7 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     label("Delay from infection onset before intracellular bacterial growth begins, tdelay (h)") # Poster Fig 6B: t_delay = 2.92 h (95% CI 2.827-3.013)
 
     lbact_extracellular0 <- fixed(log(2e5))
-    label("Initial extracellular bacterial inoculum at infection, Be(t=0) (CFU)") # Poster Fig 6B: B^e_{t=0} = 2*10^5 CFU (Fixed); Fig 1 MOI 10
+    label("Initial extracellular bacterial inoculum at infection, Be(t=0) (CFU)") # Poster Fig 6B: B^cov_{t=0} = 2*10^5 CFU (Fixed); Fig 1 MOI 10
 
     ltarget0 <- fixed(log(2e4))
     label("Initial uninfected HeLa host cell count at infection, T(t=0) (cells)") # Poster Fig 6B: T_{t=0} = 2*10^4 cells (Fixed)

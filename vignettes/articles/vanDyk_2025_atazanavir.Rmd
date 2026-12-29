@@ -85,12 +85,12 @@ The per-parameter provenance is recorded in inline comments inside
 | `ld1` zero-order input duration D1 | 0.925 h (95% CI 0.745-1.11) | Poster Table 4 |
 | `lka` first-order absorption rate constant | 2.91 1/h (95% CI 2.09-3.08) | Poster Table 4 |
 | `lfdepot` bioavailability (FDC reference) | 1 (fixed) | Poster Table 4 |
-| `e_fdc0_fdepot` non-FDC change in F | -22.2% (95% CI -16.0 to -33.7) | Poster Table 4, footnote b |
-| `e_rif_qd_cl` CL fold-change, rifampicin + OD ATV/r | 3.12 (fixed) | Poster Methods; Table 4, footnote c |
-| `e_rif_bid_cl` CL fold-change, rifampicin + BD ATV/r | 2.04 (fixed) | Poster Methods; Table 4, footnote c |
-| `e_rif_qd_fdepot` F change, rifampicin + OD ATV/r | -53.0% (fixed) | Poster Methods; Table 4, footnote c |
-| `e_selfadmin_iov` BOV scaling for unobserved dose | 1.43 (fixed) | Poster Table 4 |
-| `e_ffm_cl`, `e_ffm_vc` FFM allometric exponents (21 kg ref) | 0.75, 1 (fixed, assumed) | Abstract Results (21 kg FFM); standard exponents unstated |
+| `cov_fdc0_fdepot` non-FDC change in F | -22.2% (95% CI -16.0 to -33.7) | Poster Table 4, footnote b |
+| `cov_rif_qd_cl` CL fold-change, rifampicin + OD ATV/r | 3.12 (fixed) | Poster Methods; Table 4, footnote c |
+| `cov_rif_bid_cl` CL fold-change, rifampicin + BD ATV/r | 2.04 (fixed) | Poster Methods; Table 4, footnote c |
+| `cov_rif_qd_fdepot` F change, rifampicin + OD ATV/r | -53.0% (fixed) | Poster Methods; Table 4, footnote c |
+| `cov_selfadmin_iov` BOV scaling for unobserved dose | 1.43 (fixed) | Poster Table 4 |
+| `cov_ffm_cl`, `cov_ffm_vc` FFM allometric exponents (21 kg ref) | 0.75, 1 (fixed, assumed) | Abstract Results (21 kg FFM); standard exponents unstated |
 | `etalcl` BSV CL | 18.1% CV -> omega^2 0.03224 | Poster Table 4 (95% CI 15.9-23.4) |
 | `etaiov_tlag_*` BOV lag | 65.2% CV -> omega^2 0.3542 | Poster Table 4 (95% CI 55.9-77.2) |
 | `etaiov_ka_*` BOV ka | 149% CV -> omega^2 1.1694 | Poster Table 4 (95% CI 123-191) |

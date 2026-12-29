@@ -162,19 +162,19 @@ Bei_2020_nivolumab_ae_dcd <- function() {
     # equation) is printed, so none is encoded; see the vignette.
     # No IIV, no residual error and no observation endpoint.
     # ==================================================================
-    e_cav_logit <- 0.211; label("Log odds ratio per unit natural-log Cavgd28 (unitless)") # Table S3, log(Cavgd28) (ug/mL): 0.211 (SE 0.133; OR 1.23)
-    e_wt_logit <- -0.024; label("Log odds ratio per kg of baseline body weight (1/kg)") # Table S3, Body weight (kg): -0.024 (SE 0.003; OR 0.98)
-    e_age_logit <- 0.01; label("Log odds ratio per year of age (1/year)") # Table S3, Age (year): 0.010 (SE 0.004; OR 1.01)
-    e_ecog_ge1_logit <- 0.55; label("Log odds ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S3, Performance score (>0:0): 0.550 (SE 0.109; OR 1.73)
-    e_line_2l_plus_logit <- 0.495; label("Log odds ratio for second-or-later line versus first line (unitless)") # Table S3, Line of therapy (>1:1): 0.495 (SE 0.245; OR 1.64)
-    e_tumtp_nsclc_squam_logit <- 0.289; label("Log odds ratio for squamous NSCLC versus melanoma (unitless)") # Table S3, Tumor type (SQ-NSCLC vs. MEL): 0.289 (SE 0.188; OR 1.33)
-    e_tumtp_nsclc_nonsquam_logit <- 0.213; label("Log odds ratio for non-squamous NSCLC versus melanoma (unitless)") # Table S3, Tumor type (NSQ-NSCLC vs. MEL): 0.213 (SE 0.183; OR 1.24)
-    e_tumtp_rcc_logit <- -0.302; label("Log odds ratio for renal cell carcinoma versus melanoma (unitless)") # Table S3, Tumor type (RCC vs MEL): -0.302 (SE 0.179; OR 0.74)
-    e_tumtp_scchn_logit <- 0.107; label("Log odds ratio for SCCHN versus melanoma (unitless)") # Table S3, Tumor type (SCCHN vs. MEL): 0.107 (SE 0.218; OR 1.11)
-    e_tumtp_bladder_logit <- 0.636; label("Log odds ratio for urothelial carcinoma versus melanoma (unitless)") # Table S3, Tumor type (UC vs. MEL): 0.636 (SE 0.183; OR 1.89)
-    e_tumtp_hodgkin_classical_logit <- -1.369; label("Log odds ratio for classical Hodgkin lymphoma versus melanoma (unitless)") # Table S3, Tumor type (cHL vs. MEL): -1.369 (SE 0.328; OR 0.25)
-    e_tumtp_other_logit <- 0.485; label("Log odds ratio for other tumour types versus melanoma (unitless)") # Table S3, Tumor type (other vs. MEL): 0.485 (SE 0.264; OR 1.62)
-    e_cli_logit <- 0.157; label("Log odds ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S3, Clearance (mL/h): 0.157 (SE 0.016; OR 1.17)
+    cov_cav_logit <- 0.211; label("Log odds ratio per unit natural-log Cavgd28 (unitless)") # Table S3, log(Cavgd28) (ug/mL): 0.211 (SE 0.133; OR 1.23)
+    cov_wt_logit <- -0.024; label("Log odds ratio per kg of baseline body weight (1/kg)") # Table S3, Body weight (kg): -0.024 (SE 0.003; OR 0.98)
+    cov_age_logit <- 0.01; label("Log odds ratio per year of age (1/year)") # Table S3, Age (year): 0.010 (SE 0.004; OR 1.01)
+    cov_ecog_ge1_logit <- 0.55; label("Log odds ratio for ECOG performance status >= 1 versus 0 (unitless)") # Table S3, Performance score (>0:0): 0.550 (SE 0.109; OR 1.73)
+    cov_line_2l_plus_logit <- 0.495; label("Log odds ratio for second-or-later line versus first line (unitless)") # Table S3, Line of therapy (>1:1): 0.495 (SE 0.245; OR 1.64)
+    cov_tumtp_nsclc_squam_logit <- 0.289; label("Log odds ratio for squamous NSCLC versus melanoma (unitless)") # Table S3, Tumor type (SQ-NSCLC vs. MEL): 0.289 (SE 0.188; OR 1.33)
+    cov_tumtp_nsclc_nonsquam_logit <- 0.213; label("Log odds ratio for non-squamous NSCLC versus melanoma (unitless)") # Table S3, Tumor type (NSQ-NSCLC vs. MEL): 0.213 (SE 0.183; OR 1.24)
+    cov_tumtp_rcc_logit <- -0.302; label("Log odds ratio for renal cell carcinoma versus melanoma (unitless)") # Table S3, Tumor type (RCC vs MEL): -0.302 (SE 0.179; OR 0.74)
+    cov_tumtp_scchn_logit <- 0.107; label("Log odds ratio for SCCHN versus melanoma (unitless)") # Table S3, Tumor type (SCCHN vs. MEL): 0.107 (SE 0.218; OR 1.11)
+    cov_tumtp_bladder_logit <- 0.636; label("Log odds ratio for urothelial carcinoma versus melanoma (unitless)") # Table S3, Tumor type (UC vs. MEL): 0.636 (SE 0.183; OR 1.89)
+    cov_tumtp_hodgkin_classical_logit <- -1.369; label("Log odds ratio for classical Hodgkin lymphoma versus melanoma (unitless)") # Table S3, Tumor type (cHL vs. MEL): -1.369 (SE 0.328; OR 0.25)
+    cov_tumtp_other_logit <- 0.485; label("Log odds ratio for other tumour types versus melanoma (unitless)") # Table S3, Tumor type (other vs. MEL): 0.485 (SE 0.264; OR 1.62)
+    cov_cli_logit <- 0.157; label("Log odds ratio per mL/h of baseline nivolumab clearance (1/(mL/h))") # Table S3, Clearance (mL/h): 0.157 (SE 0.016; OR 1.17)
   })
 
   model({
@@ -184,19 +184,19 @@ Bei_2020_nivolumab_ae_dcd <- function() {
 
     # Linear predictor against the all-zero reference patient. Only
     # differences in lor between two covariate settings are meaningful.
-    lor <- e_cav_logit * log(CAV) +
-      e_wt_logit * WT +
-      e_age_logit * AGE +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_line_2l_plus_logit * (1 - LINE_1L) +
-      e_tumtp_nsclc_squam_logit * TUMTP_NSCLC_SQUAM +
-      e_tumtp_nsclc_nonsquam_logit * TUMTP_NSCLC_NONSQUAM +
-      e_tumtp_rcc_logit * TUMTP_RCC +
-      e_tumtp_scchn_logit * TUMTP_SCCHN +
-      e_tumtp_bladder_logit * TUMTP_BLADDER +
-      e_tumtp_hodgkin_classical_logit * TUMTP_HODGKIN_CLASSICAL +
-      e_tumtp_other_logit * TUMTP_OTHER +
-      e_cli_logit * cli_mlh
+    lor <- cov_cav_logit * log(CAV) +
+      cov_wt_logit * WT +
+      cov_age_logit * AGE +
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_line_2l_plus_logit * (1 - LINE_1L) +
+      cov_tumtp_nsclc_squam_logit * TUMTP_NSCLC_SQUAM +
+      cov_tumtp_nsclc_nonsquam_logit * TUMTP_NSCLC_NONSQUAM +
+      cov_tumtp_rcc_logit * TUMTP_RCC +
+      cov_tumtp_scchn_logit * TUMTP_SCCHN +
+      cov_tumtp_bladder_logit * TUMTP_BLADDER +
+      cov_tumtp_hodgkin_classical_logit * TUMTP_HODGKIN_CLASSICAL +
+      cov_tumtp_other_logit * TUMTP_OTHER +
+      cov_cli_logit * cli_mlh
 
     odds_ratio <- exp(lor)
   })

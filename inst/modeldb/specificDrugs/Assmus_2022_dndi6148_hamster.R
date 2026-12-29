@@ -78,7 +78,7 @@ Assmus_2022_dndi6148_hamster <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters as an uncentered exponential function on apparent clearance:",
-        "exp(e_dose_cl * DOSE_DNDI6148_MGKG) (Poster Table 1 footnote d). Unlike",
+        "exp(cov_dose_cl * DOSE_DNDI6148_MGKG) (Poster Table 1 footnote d). Unlike",
         "the mouse model, no dose effect on F was retained in hamsters.",
         "Poster does not print the exact algebraic form, centering dose, or",
         "dose units; per-occasion dose in mg/kg is confirmed against Poster",
@@ -163,17 +163,17 @@ Assmus_2022_dndi6148_hamster <- function() {
     # theory-based 0.75 (clearances) and 1 (volumes) are assumed and held
     # constant here (see vignette Assumptions and deviations).
     # -----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F and Q/F; assumed theory-based (unitless)")  # Poster Table 1 footnote c; exponent not printed, 0.75 assumed
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F and Vp/F; assumed theory-based (unitless)")  # Poster Table 1 footnote c; exponent not printed, 1 assumed
 
     # -----------------------------------------------------------------------
     # Dose effect on CL/F (Poster Table 1 footnote d: 'exponential function').
     # No dose effect on F was retained for Syrian hamsters ('-' in Table 1).
     # -----------------------------------------------------------------------
-    e_dose_cl <- -0.0082
+    cov_dose_cl <- -0.0082
     label("Exponential effect of weight-normalised dose on CL/F (kg/mg)")  # Poster Table 1: 'Dose effect on CL/F' = -0.0082 (RSE 24.9%), footnote d
 
     # -----------------------------------------------------------------------
@@ -231,15 +231,15 @@ Assmus_2022_dndi6148_hamster <- function() {
     # 1. Derived covariate terms. Reference weight 0.100 kg (100 g) from
     #    Poster Fig 3; uncentered exponential dose term on CL/F.
     wtRatio      <- WT / 0.100
-    doseEffectCl <- exp(e_dose_cl * DOSE_DNDI6148_MGKG)
+    doseEffectCl <- exp(cov_dose_cl * DOSE_DNDI6148_MGKG)
 
     # 2. Individual PK parameters
     fdepot <- exp(lfdepot + etalfdepot)
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl) * wtRatio^e_wt_cl * doseEffectCl
-    vc     <- exp(lvc) * wtRatio^e_wt_vc
-    q      <- exp(lq)  * wtRatio^e_wt_cl
-    vp     <- exp(lvp) * wtRatio^e_wt_vc
+    cl     <- exp(lcl) * wtRatio^cov_wt_cl * doseEffectCl
+    vc     <- exp(lvc) * wtRatio^cov_wt_vc
+    q      <- exp(lq)  * wtRatio^cov_wt_cl
+    vp     <- exp(lvp) * wtRatio^cov_wt_vc
 
     # 3. Micro-constants (Poster Fig 2 schematic)
     kel <- cl / vc

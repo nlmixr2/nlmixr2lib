@@ -93,21 +93,21 @@ Schmith_2015_alitretinoin_triglyceride <- function() {
     label("First-order rate constant of the approach to the maximal increase; AL2, THETA(3) (1/day)") # Table S6 AL2 = 0.131 (RSE 65%)
     p_fasted <- 0.574
     label("Mixture probability that a sample of unknown fed status is fasted; $MIX P(1), THETA(4) (fraction)") # Table S6 'PROB (Fed or Fasted)' = 0.574 (RSE 38%)
-    e_fed_rbase <- 0.111
+    cov_fed_rbase <- 0.111
     label("Additive fed-state shift of the baseline coefficient; THETA(5) (mmol/L)") # Table S6 'Effect of Food on BAS' = 0.111 (RSE 16%)
-    e_fed_emax <- fixed(0)
+    cov_fed_emax <- fixed(0)
     label("Additive fed-state shift of the maximal-increase coefficient; THETA(6), not in the final model (mmol/L)") # Figure S6 A1 = A0 + THETA(6); THETA(6) has no row in Table S6
-    e_dose_alitretinoin_mg_emax <- 1.17
+    cov_dose_alitretinoin_mg_emax <- 1.17
     label("Power exponent of the daily dose on the maximal increase; THETA(7) (unitless)") # Table S6 'Effect of Dose on AL1' = 1.17 (RSE 16%)
-    e_bmi_rbase <- 0.0227
+    cov_bmi_rbase <- 0.0227
     label("Exponential BMI coefficient on the baseline; THETA(8) (1/(kg/m^2))") # Table S6 'Effect of BMI on BAS' = 0.0227 (RSE 11%)
-    e_bmi_emax <- 0.0378
+    cov_bmi_emax <- 0.0378
     label("Exponential BMI coefficient on the maximal increase; THETA(9) (1/(kg/m^2))") # Table S6 'Effect of BMI on AL1' = 0.0378 (RSE 27%)
-    e_age_rbase <- 0.00493
+    cov_age_rbase <- 0.00493
     label("Exponential age coefficient on the baseline; THETA(10) (1/year)") # Table S6 'Effect of Age on BAS' = 0.00493 (RSE 21%)
-    e_age_emax <- 0.0214
+    cov_age_emax <- 0.0214
     label("Exponential age coefficient on the maximal increase; THETA(11) (1/year)") # Table S6 'Effect of Age on AL1' = 0.0214 (RSE 26%)
-    e_sexf_rbase <- -0.251
+    cov_sexf_rbase <- -0.251
     label("Additive female shift of the baseline; THETA(12) (mmol/L)") # Table S6 'Effect of Gender on BAS' = -0.251 (RSE 16%)
 
     # Table S6 'Magnitude of intersubject variability' 41.4% (BAS) and 85.1%
@@ -128,16 +128,16 @@ Schmith_2015_alitretinoin_triglyceride <- function() {
     fed <- FED * (1 - FED_MISSING) + fed_mix * FED_MISSING
 
     # Figure S6: B1 = B0 + THETA(5)*fed, A1 = A0 + THETA(6)*fed
-    b1 <- exp(lrbase) + e_fed_rbase * fed
-    a1 <- exp(lemax) + e_fed_emax * fed
+    b1 <- exp(lrbase) + cov_fed_rbase * fed
+    a1 <- exp(lemax) + cov_fed_emax * fed
     # AA1 = A1 * DSGP**THETA(7); zero on placebo
-    aa1 <- a1 * DOSE_ALITRETINOIN_MG^e_dose_alitretinoin_mg_emax
+    aa1 <- a1 * DOSE_ALITRETINOIN_MG^cov_dose_alitretinoin_mg_emax
     # BB2 = B1 * EXP(THETA(8)*BMI) * EXP(THETA(10)*AGE)
-    bb2 <- b1 * exp(e_bmi_rbase * BMI) * exp(e_age_rbase * AGE)
+    bb2 <- b1 * exp(cov_bmi_rbase * BMI) * exp(cov_age_rbase * AGE)
     # AA2 = AA1 * EXP(THETA(9)*BMI) * EXP(THETA(11)*AGE)
-    aa2 <- aa1 * exp(e_bmi_emax * BMI) * exp(e_age_emax * AGE)
+    aa2 <- aa1 * exp(cov_bmi_emax * BMI) * exp(cov_age_emax * AGE)
     # IF (SEX.EQ.1) BB3 = BB2 + THETA(12)
-    bb3 <- bb2 + e_sexf_rbase * SEXF
+    bb3 <- bb2 + cov_sexf_rbase * SEXF
 
     rbase <- bb3 * exp(etalrbase)
     emax <- aa2 * exp(etalemax)

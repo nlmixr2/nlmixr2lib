@@ -127,8 +127,8 @@ Thomas_2025_flucytosine <- function() {
     # and 'coeff_weight on V', both marked '(fix)'). Reference weight is not stated
     # in the abstract or poster; 70 kg is used in model(). No weight scaling is
     # tabulated for Q/F or V2.
-    e_wt_cl <- fixed(0.750); label("Allometric body-weight exponent on CL/F (unitless)")     # Poster Table 1: coeff weight on CL 0.750 (fix)
-    e_wt_vc <- fixed(1.00);  label("Allometric body-weight exponent on V/F (unitless)")      # Poster Table 1: coeff weight on V 1.00 (fix)
+    cov_wt_cl <- fixed(0.750); label("Allometric body-weight exponent on CL/F (unitless)")     # Poster Table 1: coeff weight on CL 0.750 (fix)
+    cov_wt_vc <- fixed(1.00);  label("Allometric body-weight exponent on V/F (unitless)")      # Poster Table 1: coeff weight on V 1.00 (fix)
 
     # Inter-individual variability -- Poster Table 1 BSV(CV%) column converted via
     # omega^2 = log(CV^2 + 1). Note that Ka, V, and Q/F all report an identical
@@ -154,8 +154,8 @@ Thomas_2025_flucytosine <- function() {
     # Individual parameters. Weight scaling uses reference 70 kg (unstated in source)
     # on CL/F and V/F per Poster Table 1; Q/F and V2/F are unscaled per Table 1.
     ka    <- exp(lka    + etalka)
-    cl    <- exp(lcl    + etalcl) * (WT / 70)^e_wt_cl
-    vc    <- exp(lvc    + etalvc) * (WT / 70)^e_wt_vc
+    cl    <- exp(lcl    + etalcl) * (WT / 70)^cov_wt_cl
+    vc    <- exp(lvc    + etalvc) * (WT / 70)^cov_wt_vc
     q_csf <- exp(lq_csf + etalq_csf)
     v_csf <- exp(lv_csf + etalv_csf)
 

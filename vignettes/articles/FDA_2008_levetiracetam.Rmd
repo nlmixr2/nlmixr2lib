@@ -92,20 +92,20 @@ str(readModelDb("FDA_2008_levetiracetam_n01288")()$population)
 |---|---|---|---|
 | n01288 | `lka` | log(4.24) 1/h | Table 23 (PDF p. 48) |
 | n01288 | `lcl` | log(1.86) L/h | Table 23 |
-| n01288 | `e_wt_cl` | 0.904 (exponent 0.75 x 0.904) | Table 23; CL/F equation, PDF p. 47 |
-| n01288 | `e_eiaed_cl` | 1.19 | Table 23; PDF p. 47 text |
+| n01288 | `cov_wt_cl` | 0.904 (exponent 0.75 x 0.904) | Table 23; CL/F equation, PDF p. 47 |
+| n01288 | `cov_eiaed_cl` | 1.19 | Table 23; PDF p. 47 text |
 | n01288 | `ltmat50` | log(12.3) months | Table 23 (Theta_MF,CL) |
 | n01288 | `hill_mat` | 2.5, fixed | CL/F equation, PDF p. 47 |
-| n01288 | `lvc`, `e_wt_vc`, `e_age_vc` | log(17.8) L, 0.684, 0.198 | Table 23; V/F equation, PDF p. 47 |
+| n01288 | `lvc`, `cov_wt_vc`, `cov_age_vc` | log(17.8) L, 0.684, 0.198 | Table 23; V/F equation, PDF p. 47 |
 | n01288 | `etalka`, `etalcl`, `etalvc` | 0.643^2, 0.195^2, 0.125^2 | Table 23 and footnote (b) |
 | n01288 | `propSd` | 0.307 | Table 23 |
 | n01288 | maturation `(AGE*12+9)^2.5 / (12.3^2.5 + (AGE*12+9)^2.5)` | n/a | PDF p. 47 |
 | reviewer | `lka` | log(4.67) 1/h | Table 17 (PDF p. 32) |
 | reviewer | `lcl` | log(1.89) L/h | Table 17 theta1; Equation 3 |
-| reviewer | `e_wt_cl` | 0.873 (exponent 0.75 x 0.873) | Equation 3 (Table 17 theta2 = 0.87) |
+| reviewer | `cov_wt_cl` | 0.873 (exponent 0.75 x 0.873) | Equation 3 (Table 17 theta2 = 0.87) |
 | reviewer | `lage50_cl` | log(0.295) years | Table 17 theta3; Equation 3 |
-| reviewer | `e_eiaed_cl` | 1.21 | Table 17 theta4; Equation 3 |
-| reviewer | `lvc`, `e_wt_vc`, `e_age_vc` | log(17.8) L, 0.678, 0.199 | Table 17 theta5-7; Equation 4 |
+| reviewer | `cov_eiaed_cl` | 1.21 | Table 17 theta4; Equation 3 |
+| reviewer | `lvc`, `cov_wt_vc`, `cov_age_vc` | log(17.8) L, 0.678, 0.199 | Table 17 theta5-7; Equation 4 |
 | reviewer | `etalka`, `etalcl`, `etalvc` | 0.370^2, 0.233^2, 0.117^2 | Table 17 |
 | reviewer | `propSd` | 0.309 | Table 17 (residual 30.9%, PDF p. 33) |
 | both PK | one compartment, first-order absorption | n/a | Section 5.1.1 Results, PDF p. 45 |

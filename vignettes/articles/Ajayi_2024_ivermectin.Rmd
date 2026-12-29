@@ -70,16 +70,16 @@ collects every parameter and model equation in one place.
 | `lka` | `log(0.26)` (0.26 1/h, 11.7% RSE) | Poster Table 1 (`Ka (h-1)`); Abstract Results |
 | `lvc` | `log(162.43)` (162.43 L at 50 kg, 9.7% RSE) | Poster Table 1 (`V/F (L)`); Abstract Results |
 | `lcl` | `log(7.82)` (7.82 L/h at 50 kg, 4.9% RSE) | Poster Table 1 (`Cl/F (Lh-1)`); Abstract Results |
-| `e_wt_vc` | `fixed(1)` | Poster Table 1 (`162.43 (9.7) x (WT/50)`, theory-based exponent without RSE) |
-| `e_wt_cl` | `fixed(0.75)` | Poster Table 1 (`7.82 (4.9) x (WT/50)^0.75`, theory-based exponent without RSE) |
+| `cov_wt_vc` | `fixed(1)` | Poster Table 1 (`162.43 (9.7) x (WT/50)`, theory-based exponent without RSE) |
+| `cov_wt_cl` | `fixed(0.75)` | Poster Table 1 (`7.82 (4.9) x (WT/50)^0.75`, theory-based exponent without RSE) |
 | `etalka` | `fixed(0.009950)` (10.0% CV, fixed) | Poster Table 1 (`IIV ka = 10.0 (fixed)`); `log(0.10^2 + 1)` |
 | `etalvc` | `0.08075` (29.0% CV, 23.7% RSE) | Poster Table 1 (`IIV V/F = 29.0 (23.7)`); `log(0.29^2 + 1)` |
 | `etalcl` | `0.02783` (16.8% CV, 42.0% RSE) | Poster Table 1 (`IIV Cl/F = 16.8 (42.0)`); `log(0.168^2 + 1)` |
 | `addSd` | `3.21` ug/L (42.6% RSE) | Poster Table 1 (`Additive error = 3.21 (42.6)`); units inferred from Figures 1-3 |
 | `propSd` | `0.18` (fraction, 32.2% RSE) | Poster Table 1 (`Proportional error = 0.18 (32.2)`) |
 | `ka <- exp(lka + etalka)` | n/a | Poster Table 1; Monolix log-normal IIV |
-| `vc <- exp(lvc + etalvc) * (WT / 50)^e_wt_vc` | n/a | Poster Table 1 (`V/F ... x (WT/50)`); Abstract Results (weight centered at 50 kg) |
-| `cl <- exp(lcl + etalcl) * (WT / 50)^e_wt_cl` | n/a | Poster Table 1 (`Cl/F ... x (WT/50)^0.75`); Abstract Results (weight centered at 50 kg) |
+| `vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc` | n/a | Poster Table 1 (`V/F ... x (WT/50)`); Abstract Results (weight centered at 50 kg) |
+| `cl <- exp(lcl + etalcl) * (WT / 50)^cov_wt_cl` | n/a | Poster Table 1 (`Cl/F ... x (WT/50)^0.75`); Abstract Results (weight centered at 50 kg) |
 | `d/dt(depot) <- -ka * depot` | n/a | Abstract Results & Conclusions (1-cmt, first-order absorption, no lag) |
 | `d/dt(central) <- ka * depot - kel * central` | n/a | Abstract Results & Conclusions (1-cmt, first-order elimination) |
 | `Cc <- central / vc` | n/a | Dose in ug divided by volume in L gives ug/L (= ng/mL), matching Figures 1-3 |

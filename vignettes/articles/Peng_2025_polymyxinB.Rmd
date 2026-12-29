@@ -89,13 +89,13 @@ complete verification trail.
 
 | Element | Value | Source location |
 |---|---|---|
-| Linear predictor `lhr` | `e_auc_polymyxinb_haz * AUC_POLYMYXINB + e_sexm_haz * (1 - SEXF) + e_comorbidity_haz * DIS_COMORBIDITY + e_sofa_haz * SOFA + e_t_trt_haz * T_TRT` | Peng 2025 Table 2 (Multivariate column), Figure 2, Results ("Risk Factors for 28-day Mortality") |
+| Linear predictor `lhr` | `cov_auc_polymyxinb_haz * AUC_POLYMYXINB + cov_sexm_haz * (1 - SEXF) + cov_comorbidity_haz * DIS_COMORBIDITY + cov_sofa_haz * SOFA + cov_t_trt_haz * T_TRT` | Peng 2025 Table 2 (Multivariate column), Figure 2, Results ("Risk Factors for 28-day Mortality") |
 | Relative hazard `hr` | `exp(lhr)` (no baseline hazard) | Semiparametric Cox proportional-hazards model (Methods, "Statistical Analysis") |
-| `e_auc_polymyxinb_haz` | `log(0.993)` per ug*h/mL (= mg*h/L) | Table 2 & Fig. 2 `AUCss, 24 h`: Adjusted HR 0.993 (95% CI 0.987-0.999), p = 0.023 |
-| `e_sexm_haz` | `log(0.503)` (male vs female) | Table 2 & Fig. 2 `Gender (male vs. female)`: Adjusted HR 0.503 (95% CI 0.292-0.865), p = 0.013 |
-| `e_comorbidity_haz` | `log(2.556)` (presence vs absence) | Table 2 & Fig. 2 `Comorbidity diseases`: Adjusted HR 2.556 (95% CI 1.155-5.654), p = 0.021 |
-| `e_sofa_haz` | `log(1.097)` per 1-point increase | Table 2 & Fig. 2 `SOFA at day 1`: Adjusted HR 1.097 (95% CI 1.035-1.161), p = 0.002 |
-| `e_t_trt_haz` | `log(0.896)` per 1-day increase | Table 2 & Fig. 2 `PMB treatment duration`: Adjusted HR 0.896 (95% CI 0.850-0.945), p < 0.001 |
+| `cov_auc_polymyxinb_haz` | `log(0.993)` per ug*h/mL (= mg*h/L) | Table 2 & Fig. 2 `AUCss, 24 h`: Adjusted HR 0.993 (95% CI 0.987-0.999), p = 0.023 |
+| `cov_sexm_haz` | `log(0.503)` (male vs female) | Table 2 & Fig. 2 `Gender (male vs. female)`: Adjusted HR 0.503 (95% CI 0.292-0.865), p = 0.013 |
+| `cov_comorbidity_haz` | `log(2.556)` (presence vs absence) | Table 2 & Fig. 2 `Comorbidity diseases`: Adjusted HR 2.556 (95% CI 1.155-5.654), p = 0.021 |
+| `cov_sofa_haz` | `log(1.097)` per 1-point increase | Table 2 & Fig. 2 `SOFA at day 1`: Adjusted HR 1.097 (95% CI 1.035-1.161), p = 0.002 |
+| `cov_t_trt_haz` | `log(0.896)` per 1-day increase | Table 2 & Fig. 2 `PMB treatment duration`: Adjusted HR 0.896 (95% CI 0.850-0.945), p < 0.001 |
 | Screened non-retained terms (15 covariates) | Documented in `covariatesDataExcluded` | Table 2 Univariate column (Multivariate cells blank) |
 | Cohort TDM medians (IQR) | AUCss,24h 78.3 (52.0-110.0) mg*h/L; Cmax 6.6 (4.9-9.9), C6h 2.7 (1.4-4.0), Cmin 1.4 (0.7-2.4) ug/mL | Table S1 (Total, n = 146) |
 | ROC mortality cut-offs | AUCss,24h 81.6 mg*h/L (AUROC 0.651), Cmin 1.4, Cmax 7.7, C6h 2.5 ug/mL | Table S3, Figure 3 |
@@ -535,8 +535,8 @@ ggplot(plot_df, aes(AUC_POLYMYXINB, fill = treatment)) +
 * **Sex coding (`1 - SEXF`).** Table 2 reports `Gender (male vs. female)` with
   adjusted HR 0.503 (verified by Table S1 mortality: 37.0% in males vs 70.4% in
   females). To retain the canonical `SEXF` column (1 = female, 0 = male) without
-  inverting the published coefficient, `model()` applies `e_sexm_haz * (1 - SEXF)`
-  with `e_sexm_haz = log(0.503)`.
+  inverting the published coefficient, `model()` applies `cov_sexm_haz * (1 - SEXF)`
+  with `cov_sexm_haz = log(0.503)`.
 * **Comorbidity indicator.** Table 2 lists `Comorbidity diseases` and the
   Results prose calls it "presence of comorbidities" (HR 2.556), so
   `DIS_COMORBIDITY` is encoded as a binary indicator (1 = any baseline

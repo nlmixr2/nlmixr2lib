@@ -45,7 +45,7 @@ Schmulenson_2023_fluorouracil_neuropathy_grade2 <- function() {
   )
 
   ini({
-    # Figure 2 (right panel): logit(p) = logit_ref + e_ct_dorsal_muscle_index_logit * CT_DORSAL_MUSCLE_INDEX.
+    # Figure 2 (right panel): logit(p) = logit_ref + cov_ct_dorsal_muscle_index_logit * CT_DORSAL_MUSCLE_INDEX.
     # The maintainers digitised the fitted (black) curve: axis ticks
     # calibrated, the curve tracked column by column over 0.94-6.68 cm^2/m^2.
     # A free two-parameter fit of logit(p) on the index gives a slope of
@@ -53,7 +53,7 @@ Schmulenson_2023_fluorouracil_neuropathy_grade2 <- function() {
     # confirms the linear-uncentred form; the intercept is the median over
     # the curve of logit(p) - log(0.524) * x.
     logit_ref <- -0.778; label("Logit of the probability of grade >= 2 polyneuropathy at a back-muscle SMI of zero (unitless)") # figure-derived: Figure 2 right panel fitted curve with the slope fixed at log(0.524); not printed
-    e_ct_dorsal_muscle_index_logit <- log(0.524); label("Log-odds of grade >= 2 polyneuropathy per 1 cm^2/m^2 increase in back-muscle SMI (m^2/cm^2)") # Supplement S4 Table S4-2 'Back muscle / Polyneuropathy' OR 0.524 (95% CI 0.287-0.900); Results '48%' lower probability per 1 cm^2/m^2
+    cov_ct_dorsal_muscle_index_logit <- log(0.524); label("Log-odds of grade >= 2 polyneuropathy per 1 cm^2/m^2 increase in back-muscle SMI (m^2/cm^2)") # Supplement S4 Table S4-2 'Back muscle / Polyneuropathy' OR 0.524 (95% CI 0.287-0.900); Results '48%' lower probability per 1 cm^2/m^2
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -64,7 +64,7 @@ Schmulenson_2023_fluorouracil_neuropathy_grade2 <- function() {
   model({
     # Index enters linearly and uncentred (Methods, Equation 2), so logit_ref
     # is the logit at an index of zero, below the observed range.
-    logit_peripheral_neuropathy_grade2 <- logit_ref + e_ct_dorsal_muscle_index_logit * CT_DORSAL_MUSCLE_INDEX
+    logit_peripheral_neuropathy_grade2 <- logit_ref + cov_ct_dorsal_muscle_index_logit * CT_DORSAL_MUSCLE_INDEX
 
     prob_peripheral_neuropathy_grade2 <- expit(logit_peripheral_neuropathy_grade2)
 

@@ -70,9 +70,9 @@ abstract and poster.
 | `lka` (`KA`) | `log(4.33)` 1/h (RSE 30.7%, 95% CI 1.72-6.94) | Poster Table 2, Fixed Effects |
 | `lq` (`Q`) | `log(0.175)` L/h (RSE 16.4%, 95% CI 0.12-0.23) | Poster Table 2, Fixed Effects |
 | `lvp` (`Vp` / `V3`) | `log(0.765)` L (RSE 11.3%, 95% CI 0.6-0.94) | Poster Table 2, Fixed Effects; Figure 1 |
-| `e_wt_cl` | `fixed(0.75)` (applies to `CL` and `Q`) | Poster Results, Figure 1, Table 2 footnote |
-| `e_wt_vc` | `fixed(1)` (applies to `Vc` and `Vp`) | Poster Results, Figure 1, Table 2 footnote |
-| `e_wt_ka` (`expKA`) | `-0.183` (RSE 53.3%, 95% CI -0.37 to 0.008) | Poster Table 2, Fixed Effects |
+| `cov_wt_cl` | `fixed(0.75)` (applies to `CL` and `Q`) | Poster Results, Figure 1, Table 2 footnote |
+| `cov_wt_vc` | `fixed(1)` (applies to `Vc` and `Vp`) | Poster Results, Figure 1, Table 2 footnote |
+| `cov_wt_ka` (`expKA`) | `-0.183` (RSE 53.3%, 95% CI -0.37 to 0.008) | Poster Table 2, Fixed Effects |
 | `lfdepot` (human `F`) | `fixed(log(0.35))` (pre-trial assumption; interim adjusted to `0.45`) | Abstract/Poster Methods, Results, Table 3 footnote |
 | `lfdepot_dog` (`F Dog`) | `log(0.104)` (RSE 16.3%, 95% CI 0.07-0.14) | Poster Table 2, Fixed Effects |
 | `lfdepot_macaque` (`F NHP`) | `log(0.0267)` (RSE 30.3%, 95% CI 0.01-0.04) | Poster Table 2, Fixed Effects |

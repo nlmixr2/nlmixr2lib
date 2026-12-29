@@ -170,7 +170,7 @@ Koo_2015_propofol_airway <- function() {
     lec50_ge4 <- log(1.98)
     label("Propofol effect-site Ce at 50% probability of severe airway obstruction at AHI = 46 events/h (ug/mL)") # Table 3 Airway obstruction C50(4) = theta1 - theta2*(AHI - 46): theta1 = 1.98 ug/mL (6.52% RSE); bootstrap median 2.05 (1.64-2.32)
 
-    e_ahi_ec50_ge4 <- -0.012
+    cov_ahi_ec50_ge4 <- -0.012
     label("Additive linear AHI slope on C50(4), centred at AHI = 46 events/h (ug*h/mL/event)") # Table 3 Airway obstruction C50(4) = theta1 - theta2*(AHI - 46): -theta2 = -0.012 (48.39% RSE); bootstrap median 0.012 (0.0008-0.02); OFV drop 507.0 -> 501.4 (P = 0.018)
 
     hill_ge2 <- 26.3
@@ -200,7 +200,7 @@ Koo_2015_propofol_airway <- function() {
     ec50_ge2 <- exp(lec50_ge2 + etalec50_ge2)
     ec50_ge3 <- exp(lec50_ge3 + etalec50_ge3)
     ec50_ge4 <- (exp(lec50_ge4) +
-      e_ahi_ec50_ge4 * (APNEA_HYPOPNEA_INDEX - 46)) *
+      cov_ahi_ec50_ge4 * (APNEA_HYPOPNEA_INDEX - 46)) *
       exp(etalec50_ge4)
 
     # 3. Cumulative probabilities of reaching at least airway-obstruction

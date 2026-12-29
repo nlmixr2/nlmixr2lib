@@ -144,13 +144,13 @@ Francke_2022_tacrolimus <- function() {
     lq <- fixed(log(11.6)); label("Apparent inter-compartmental clearance Q/F (L/h)") # Table 2 Q/F = 11.6 L/h (f); Data S1 THETA(7) 11.6 FIX
     lvp <- fixed(log(5340)); label("Apparent peripheral volume V2/F (L)") # Table 2 V2/F = 5340 L (f); Data S1 THETA(6) 5340 FIX
 
-    e_cyp3a5_expr_cl <- fixed(1.63); label("CYP3A5 expresser multiplier on CL/F (unitless)") # Table 2 CYP3A5*1 = 1.63 (f); Data S1 THETA(13) 1.63 FIX; the Results equation prints 1.631
-    e_cyp3a4_22_cl <- fixed(0.8); label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Table 2 CYP3A4*22 = 0.8 (f); Data S1 THETA(14) 0.8 FIX
-    e_age_cl <- fixed(-0.43); label("Age power exponent on CL/F, centred at 56 years (unitless)") # Table 2 Age = -0.43 (f); Data S1 THETA(9) -0.43 FIX
-    e_alb_cl <- fixed(0.43); label("Albumin power exponent on CL/F, centred at 42 g/L (unitless)") # Table 2 Albumin = 0.43 (f); Data S1 THETA(10) 0.43 FIX
-    e_creat_cl <- fixed(-0.14); label("Creatinine power exponent on CL/F, centred at 135 umol/L (unitless)") # Table 2 Creatinine = -0.14 (f); Data S1 THETA(11) -0.14 FIX
-    e_hct_cl <- fixed(-0.76); label("Haematocrit power exponent on CL/F, centred at 34 percent (unitless)") # Table 2 Hematocrit = -0.76 (f); Data S1 THETA(12) -0.76 FIX
-    e_phase_angle_cl <- 1.22; label("Phase angle power exponent on CL/F, centred at 4.8 degrees (unitless)") # Table 2 final model Phase angle = 1.22 (bootstrap 1.18, 0.45-2.15); Table 3 dOFV -13.406
+    cov_cyp3a5_expr_cl <- fixed(1.63); label("CYP3A5 expresser multiplier on CL/F (unitless)") # Table 2 CYP3A5*1 = 1.63 (f); Data S1 THETA(13) 1.63 FIX; the Results equation prints 1.631
+    cov_cyp3a4_22_cl <- fixed(0.8); label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Table 2 CYP3A4*22 = 0.8 (f); Data S1 THETA(14) 0.8 FIX
+    cov_age_cl <- fixed(-0.43); label("Age power exponent on CL/F, centred at 56 years (unitless)") # Table 2 Age = -0.43 (f); Data S1 THETA(9) -0.43 FIX
+    cov_alb_cl <- fixed(0.43); label("Albumin power exponent on CL/F, centred at 42 g/L (unitless)") # Table 2 Albumin = 0.43 (f); Data S1 THETA(10) 0.43 FIX
+    cov_creat_cl <- fixed(-0.14); label("Creatinine power exponent on CL/F, centred at 135 umol/L (unitless)") # Table 2 Creatinine = -0.14 (f); Data S1 THETA(11) -0.14 FIX
+    cov_hct_cl <- fixed(-0.76); label("Haematocrit power exponent on CL/F, centred at 34 percent (unitless)") # Table 2 Hematocrit = -0.76 (f); Data S1 THETA(12) -0.76 FIX
+    cov_phase_angle_cl <- 1.22; label("Phase angle power exponent on CL/F, centred at 4.8 degrees (unitless)") # Table 2 final model Phase angle = 1.22 (bootstrap 1.18, 0.45-2.15); Table 3 dOFV -13.406
 
     # IIV and IOV. This research group reports IIV % as 100 * sqrt(omega^2):
     # Data S1 fixes the V1/F, V2/F and Q/F variances at 0.242, 0.281 and 0.619
@@ -173,16 +173,16 @@ Francke_2022_tacrolimus <- function() {
   model({
     # CYP3A5 and CYP3A4*22 multipliers: Data S1 sets CLNEXP = THETA(13) and
     # CLAVIER = THETA(14) for carriers and 1 otherwise (including unknown, 999).
-    f_cyp3a5 <- 1 + (e_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
-    f_cyp3a4 <- 1 + (e_cyp3a4_22_cl - 1) * SNP_CYP3A4_RS35599367
+    f_cyp3a5 <- 1 + (cov_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
+    f_cyp3a4 <- 1 + (cov_cyp3a4_22_cl - 1) * SNP_CYP3A4_RS35599367
 
     # Continuous covariate power terms, centred as in the Results CL/F
     # equation and Data S1. HCT is in percent, so its centre is 0.34 L/L * 100.
-    f_age <- (AGE / 56)^e_age_cl
-    f_alb <- (ALB / 42)^e_alb_cl
-    f_creat <- (CREAT / 135)^e_creat_cl
-    f_hct <- (HCT / 34)^e_hct_cl
-    f_phase_angle <- (PHASE_ANGLE / 4.8)^e_phase_angle_cl
+    f_age <- (AGE / 56)^cov_age_cl
+    f_alb <- (ALB / 42)^cov_alb_cl
+    f_creat <- (CREAT / 135)^cov_creat_cl
+    f_hct <- (HCT / 34)^cov_hct_cl
+    f_phase_angle <- (PHASE_ANGLE / 4.8)^cov_phase_angle_cl
 
     tlag <- exp(ltlag)
     ka <- exp(lka)

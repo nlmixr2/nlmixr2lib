@@ -75,7 +75,7 @@ Zhou_2022_simurosertib_QTcP <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters as (RR / 1000)^e_rr_e0, so the baseline e0 is the QTcP at RR = 1000 ms (heart rate 60 beats/min).",
+        "Enters as (RR / 1000)^cov_rr_e0, so the baseline e0 is the QTcP at RR = 1000 ms (heart rate 60 beats/min).",
         "Zhou 2022 Figure S1 plots RR in ms (600-1000 ms range); the power term needs RR in seconds, hence the division by 1000."
       ),
       source_name = "RR"
@@ -109,7 +109,7 @@ Zhou_2022_simurosertib_QTcP <- function() {
     label("Typical baseline QTcP at RR = 1000 ms on day 1 before dosing (ms)")
     # Table S4 'BASE' (THETA1) = 414 (RSE 1%, bootstrap 95% CI 406 to 422)
 
-    e_rr_e0 <- 0.406
+    cov_rr_e0 <- 0.406
     label("Population QT-RR correction factor CF: exponent of RR (s) on the baseline (unitless)")
     # Table S4 'CF' (THETA2) = 0.406 (RSE 7%, bootstrap 95% CI 0.356 to 0.462)
 
@@ -119,63 +119,63 @@ Zhou_2022_simurosertib_QTcP <- function() {
 
     # Unstructured day-by-time fixed effects COVTIME (Equation 1), relative
     # to day 1, 0 h.
-    e_study_day1_ntime1_e0 <- 1.16
+    cov_study_day1_ntime1_e0 <- 1.16
     label("Day 1, nominal 1 h time effect on the intercept (ms)")
     # Table S4 'D1H1' (THETA4) = 1.16 (RSE 142%, bootstrap 95% CI -2.34 to 4.52)
 
-    e_study_day1_ntime2_e0 <- 0.344
+    cov_study_day1_ntime2_e0 <- 0.344
     label("Day 1, nominal 2 h time effect on the intercept (ms)")
     # Table S4 'D1H2' (THETA5) = 0.344 (RSE 514%, bootstrap 95% CI -3.49 to 3.86)
 
-    e_study_day1_ntime4_e0 <- 3.58
+    cov_study_day1_ntime4_e0 <- 3.58
     label("Day 1, nominal 4 h time effect on the intercept (ms)")
     # Table S4 'D1H4' (THETA6) = 3.58 (RSE 45%, bootstrap 95% CI 0.335 to 7.05)
 
-    e_study_day1_ntime6_e0 <- 2.38
+    cov_study_day1_ntime6_e0 <- 2.38
     label("Day 1, nominal 6 h time effect on the intercept (ms)")
     # Table S4 'D1H6' (THETA7) = 2.38 (RSE 100%, bootstrap 95% CI -2.72 to 7.09)
 
-    e_study_day1_ntime8_e0 <- -0.891
+    cov_study_day1_ntime8_e0 <- -0.891
     label("Day 1, nominal 8 h time effect on the intercept (ms)")
     # Table S4 'D1H8' (THETA8) = -0.891 (RSE 195%, bootstrap 95% CI -4.13 to 2.94)
 
-    e_study_day3_ntime1_e0 <- 1.92
+    cov_study_day3_ntime1_e0 <- 1.92
     label("Day 3, nominal 1 h time effect on the intercept (ms)")
     # Table S4 'D3H1' (THETA9) = 1.92 (RSE 140%, bootstrap 95% CI -3.84 to 7.38)
 
-    e_study_day3_ntime2_e0 <- 0.691
+    cov_study_day3_ntime2_e0 <- 0.691
     label("Day 3, nominal 2 h time effect on the intercept (ms)")
     # Table S4 'D3H2' (THETA10) = 0.691 (RSE 346%, bootstrap 95% CI -4.38 to 5.16)
 
-    e_study_day3_ntime4_e0 <- 5.22
+    cov_study_day3_ntime4_e0 <- 5.22
     label("Day 3, nominal 4 h time effect on the intercept (ms)")
     # Table S4 'D3H4' (THETA11) = 5.22 (RSE 55%, bootstrap 95% CI -0.576 to 10.9)
 
-    e_study_day3_ntime8_e0 <- -0.297
+    cov_study_day3_ntime8_e0 <- -0.297
     label("Day 3, nominal 8 h time effect on the intercept (ms)")
     # Table S4 'D3H8' (THETA12) = -0.297 (RSE 1027%, bootstrap 95% CI -6.13 to 6.08)
 
-    e_study_day8_ntime1_e0 <- 0.562
+    cov_study_day8_ntime1_e0 <- 0.562
     label("Day 8, nominal 1 h time effect on the intercept (ms)")
     # Table S4 'D8H1' (THETA13) = 0.562 (RSE 438%, bootstrap 95% CI -3.89 to 6.14)
 
-    e_study_day8_ntime2_e0 <- -0.512
+    cov_study_day8_ntime2_e0 <- -0.512
     label("Day 8, nominal 2 h time effect on the intercept (ms)")
     # Table S4 'D8H2' (THETA14) = -0.512 (RSE 516%, bootstrap 95% CI -5.33 to 5.01)
 
-    e_study_day8_ntime4_e0 <- 0.475
+    cov_study_day8_ntime4_e0 <- 0.475
     label("Day 8, nominal 4 h time effect on the intercept (ms)")
     # Table S4 'D8H4' (THETA15) = 0.475 (RSE 613%, bootstrap 95% CI -5.27 to 6.20)
 
-    e_study_day8_ntime6_e0 <- -2.66
+    cov_study_day8_ntime6_e0 <- -2.66
     label("Day 8, nominal 6 h time effect on the intercept (ms)")
     # Table S4 'D8H6' (THETA16) = -2.66 (RSE 118%, bootstrap 95% CI -8.71 to 3.51)
 
-    e_study_day8_ntime8_e0 <- -1.89
+    cov_study_day8_ntime8_e0 <- -1.89
     label("Day 8, nominal 8 h time effect on the intercept (ms)")
     # Table S4 'D8H8' (THETA17) = -1.89 (RSE 144%, bootstrap 95% CI -6.98 to 4.27)
 
-    e_study_day8_ntime24_e0 <- -1.73
+    cov_study_day8_ntime24_e0 <- -1.73
     label("Day 8, nominal 24 h time effect on the intercept (ms)")
     # Table S4 'D8H24' (THETA18) = -1.73 (RSE 144%, bootstrap 95% CI -6.38 to 3.24)
 
@@ -195,26 +195,26 @@ Zhou_2022_simurosertib_QTcP <- function() {
   model({
     # COVTIME: one fixed effect per study-day x nominal-time cell.
     time_effect <-
-      e_study_day1_ntime1_e0 * (STUDY_DAY == 1) * (NTIME == 1) +
-      e_study_day1_ntime2_e0 * (STUDY_DAY == 1) * (NTIME == 2) +
-      e_study_day1_ntime4_e0 * (STUDY_DAY == 1) * (NTIME == 4) +
-      e_study_day1_ntime6_e0 * (STUDY_DAY == 1) * (NTIME == 6) +
-      e_study_day1_ntime8_e0 * (STUDY_DAY == 1) * (NTIME == 8) +
-      e_study_day3_ntime1_e0 * (STUDY_DAY == 3) * (NTIME == 1) +
-      e_study_day3_ntime2_e0 * (STUDY_DAY == 3) * (NTIME == 2) +
-      e_study_day3_ntime4_e0 * (STUDY_DAY == 3) * (NTIME == 4) +
-      e_study_day3_ntime8_e0 * (STUDY_DAY == 3) * (NTIME == 8) +
-      e_study_day8_ntime1_e0 * (STUDY_DAY == 8) * (NTIME == 1) +
-      e_study_day8_ntime2_e0 * (STUDY_DAY == 8) * (NTIME == 2) +
-      e_study_day8_ntime4_e0 * (STUDY_DAY == 8) * (NTIME == 4) +
-      e_study_day8_ntime6_e0 * (STUDY_DAY == 8) * (NTIME == 6) +
-      e_study_day8_ntime8_e0 * (STUDY_DAY == 8) * (NTIME == 8) +
-      e_study_day8_ntime24_e0 * (STUDY_DAY == 8) * (NTIME == 24)
+      cov_study_day1_ntime1_e0 * (STUDY_DAY == 1) * (NTIME == 1) +
+      cov_study_day1_ntime2_e0 * (STUDY_DAY == 1) * (NTIME == 2) +
+      cov_study_day1_ntime4_e0 * (STUDY_DAY == 1) * (NTIME == 4) +
+      cov_study_day1_ntime6_e0 * (STUDY_DAY == 1) * (NTIME == 6) +
+      cov_study_day1_ntime8_e0 * (STUDY_DAY == 1) * (NTIME == 8) +
+      cov_study_day3_ntime1_e0 * (STUDY_DAY == 3) * (NTIME == 1) +
+      cov_study_day3_ntime2_e0 * (STUDY_DAY == 3) * (NTIME == 2) +
+      cov_study_day3_ntime4_e0 * (STUDY_DAY == 3) * (NTIME == 4) +
+      cov_study_day3_ntime8_e0 * (STUDY_DAY == 3) * (NTIME == 8) +
+      cov_study_day8_ntime1_e0 * (STUDY_DAY == 8) * (NTIME == 1) +
+      cov_study_day8_ntime2_e0 * (STUDY_DAY == 8) * (NTIME == 2) +
+      cov_study_day8_ntime4_e0 * (STUDY_DAY == 8) * (NTIME == 4) +
+      cov_study_day8_ntime6_e0 * (STUDY_DAY == 8) * (NTIME == 6) +
+      cov_study_day8_ntime8_e0 * (STUDY_DAY == 8) * (NTIME == 8) +
+      cov_study_day8_ntime24_e0 * (STUDY_DAY == 8) * (NTIME == 24)
 
     conc <- CP_SIMUROSERTIB_NGML
     # Equation 3: QT = (BQTcP + eta) * RR^CF + COVTIME + SLP * C, RR in s.
     rr_s <- RR / 1000
-    qt <- (e0 + etae0) * rr_s^e_rr_e0 + time_effect + slope * conc
+    qt <- (e0 + etae0) * rr_s^cov_rr_e0 + time_effect + slope * conc
     qt ~ add(addSd)
   })
 }

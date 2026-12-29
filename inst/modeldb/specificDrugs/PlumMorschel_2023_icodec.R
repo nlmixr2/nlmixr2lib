@@ -158,10 +158,10 @@ PlumMorschel_2023_icodec <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability for thigh reference injection F (fraction)") # Table S3: F = 1 (footnote c: Fixed; RSE NA)
 
     # Injection-region covariate effects relative to thigh (Table S3).
-    e_injsite_abdomen_fdepot <- 1.02; label("Relative bioavailability multiplier for abdomen vs thigh injection (unitless)") # Table S3: Relative F, abdomen vs. thigh = 1.02 [0.952; 1.09], RSE 3.4%
-    e_injsite_arm_fdepot <- 1.04; label("Relative bioavailability multiplier for upper arm vs thigh injection (unitless)") # Table S3: Relative F, upper arm vs. thigh = 1.04 [0.986; 1.1], RSE 2.84%
-    e_injsite_abdomen_ka <- 1.33; label("Relative absorption rate multiplier for abdomen vs thigh injection (unitless)") # Table S3: Relative kA, abdomen vs. thigh = 1.33 [1.17; 1.5], RSE 6.29%
-    e_injsite_arm_ka <- 1.53; label("Relative absorption rate multiplier for upper arm vs thigh injection (unitless)") # Table S3: Relative kA, upper arm vs. thigh = 1.53 [1.37; 1.69], RSE 5.27%
+    cov_injsite_abdomen_fdepot <- 1.02; label("Relative bioavailability multiplier for abdomen vs thigh injection (unitless)") # Table S3: Relative F, abdomen vs. thigh = 1.02 [0.952; 1.09], RSE 3.4%
+    cov_injsite_arm_fdepot <- 1.04; label("Relative bioavailability multiplier for upper arm vs thigh injection (unitless)") # Table S3: Relative F, upper arm vs. thigh = 1.04 [0.986; 1.1], RSE 2.84%
+    cov_injsite_abdomen_ka <- 1.33; label("Relative absorption rate multiplier for abdomen vs thigh injection (unitless)") # Table S3: Relative kA, abdomen vs. thigh = 1.33 [1.17; 1.5], RSE 6.29%
+    cov_injsite_arm_ka <- 1.53; label("Relative absorption rate multiplier for upper arm vs thigh injection (unitless)") # Table S3: Relative kA, upper arm vs. thigh = 1.53 [1.37; 1.69], RSE 5.27%
 
     # Inter-individual variability on disposition parameters (Methods prose:
     # 'Between-individual variability was included on CL/F, Q/F, Vc/F and Vp/F,
@@ -204,11 +204,11 @@ PlumMorschel_2023_icodec <- function() {
 
     # 2. Individual PK parameters
     ka <- exp(lka + iov_ka) *
-      e_injsite_abdomen_ka^injsite_abdomen *
-      e_injsite_arm_ka^INJSITE_ARM
+      cov_injsite_abdomen_ka^injsite_abdomen *
+      cov_injsite_arm_ka^INJSITE_ARM
     fdepot <- exp(lfdepot + iov_fdepot) *
-      e_injsite_abdomen_fdepot^injsite_abdomen *
-      e_injsite_arm_fdepot^INJSITE_ARM
+      cov_injsite_abdomen_fdepot^injsite_abdomen *
+      cov_injsite_arm_fdepot^INJSITE_ARM
 
     # Disposition parameters scaled linearly by body weight (L/h and L)
     cl <- exp(lcl + etalcl) * WT

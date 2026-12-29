@@ -182,9 +182,9 @@ FDA_2007_terbinafine <- function() {
     ldk21 <- log(0.189)   ; label("Rate-constant increment DK21 for K21 = K31 + DK21 (1/h)")                       # Table 4 (p. 76) DK21 = 0.189 hr^-1 (RSE 20.5%)
 
     # Covariate effects -- Table 4 (p. 76) and footnotes c, d, e.
-    e_wt_cl                       <- 0.340 ; label("Power exponent of body weight on CL/F (unitless)")             # Table 4 (p. 76) CL~WT = 0.340 (RSE 38.5%)
-    e_wt_vc                       <- 0.325 ; label("Power exponent of body weight on V/F (unitless)")              # Table 4 (p. 76) V~WT = 0.325 (RSE 40.6%)
-    e_form_terbinafine_minitab_d1 <- 0.366 ; label("Additive mini-tablet effect on zero-order duration D1 (h)")    # Table 4 (p. 76) D1~TAB = 0.366 (RSE 23.2%), footnote e
+    cov_wt_cl                       <- 0.340 ; label("Power exponent of body weight on CL/F (unitless)")             # Table 4 (p. 76) CL~WT = 0.340 (RSE 38.5%)
+    cov_wt_vc                       <- 0.325 ; label("Power exponent of body weight on V/F (unitless)")              # Table 4 (p. 76) V~WT = 0.325 (RSE 40.6%)
+    cov_form_terbinafine_minitab_d1 <- 0.366 ; label("Additive mini-tablet effect on zero-order duration D1 (h)")    # Table 4 (p. 76) D1~TAB = 0.366 (RSE 23.2%), footnote e
 
     # Inter-individual variability -- Table 4 (p. 76).
     # Footnote ** explicitly defines %CV = 100 * sqrt(omega^2), so omega^2 =
@@ -213,9 +213,9 @@ FDA_2007_terbinafine <- function() {
     ref_wt <- 42.81
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
-    d1 <- exp(ld1) + e_form_terbinafine_minitab_d1 * FORM_TERBINAFINE_MINITAB
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
+    d1 <- exp(ld1) + cov_form_terbinafine_minitab_d1 * FORM_TERBINAFINE_MINITAB
     k14 <- exp(lk14 + etalk14)
     k41 <- exp(lk41)
     k13 <- exp(lk13 + etalk13)

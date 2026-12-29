@@ -79,7 +79,7 @@ Appendix D, Table A1 unless noted). Collected here:
 | `lv_elf` (VELF) | 30e-6 L/kg, fixed | Table A1 |
 | `lvmax_elf_central` (Vmax,in) | 0.98 mg/h/kg (RSE 2%) | Table A1 |
 | `lkm_elf_central` (km, solution) | 236 mg/L (RSE 1%) | Table A1 |
-| `e_form_colistin_dpi_km_elf_central` | log(38/236) | Table A1 (km dry powder = 38 mg/L, RSE 5%) |
+| `cov_form_colistin_dpi_km_elf_central` | log(38/236) | Table A1 (km dry powder = 38 mg/L, RSE 5%) |
 | `hill` (gamma) | 4.0 (RSE 1%) | Table A1 |
 | `fu` | 0.45, fixed | Methods 2.4.5 (ref. [20]) |
 | `etalcl`, `etalvc`, `etalogitfdepot` | 22%, 25%, 26% CV | Table A1 (IIV) |

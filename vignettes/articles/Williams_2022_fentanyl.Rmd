@@ -63,11 +63,11 @@ Results section of Williams et al. (2022).
 | `lvc` (`theta5`, V1 at 70 kg) | `log(277.5)` (277.5 L, SE 19.4) | Table 2 Final Model, Results eq. 2 |
 | `lq` (`theta6`, Q at 70 kg) | `log(20.7)` (20.7 L/h, SE 1.5) | Table 2 Final Model, Results eq. 3 |
 | `lvp` (`theta7`, V2 at 70 kg) | `log(528.8)` (528.8 L, SE 37.3) | Table 2 Final Model, Results eq. 4 |
-| `e_wt_cl`, `e_wt_q` (allometric exponent on CL, Q) | `fixed(0.75)` | Methods (Holford et al. 2013), Table 2 Final Model |
-| `e_wt_vc`, `e_wt_vp` (allometric exponent on V1, V2) | `fixed(1)` | Methods (Holford et al. 2013), Table 2 Final Model |
-| `e_pna_cl` (`theta2`, exponent on `age / 9`) | `0.04` (SE 0.01) | Table 2 Final Model, Results eq. 1 |
-| `e_score_stat_cl` (`theta3`, exponent on `STAT`) | `-0.06` (SE 0.05) | Table 2 Final Model, Results eq. 1 |
-| `e_cyp3a5_cl` (`theta4`, exponent on `CYP3A5` 1/2/3) | `-0.25` (SE 0.12) | Table 2 Final Model, Results eq. 1 |
+| `cov_wt_cl`, `cov_wt_q` (allometric exponent on CL, Q) | `fixed(0.75)` | Methods (Holford et al. 2013), Table 2 Final Model |
+| `cov_wt_vc`, `cov_wt_vp` (allometric exponent on V1, V2) | `fixed(1)` | Methods (Holford et al. 2013), Table 2 Final Model |
+| `cov_pna_cl` (`theta2`, exponent on `age / 9`) | `0.04` (SE 0.01) | Table 2 Final Model, Results eq. 1 |
+| `cov_score_stat_cl` (`theta3`, exponent on `STAT`) | `-0.06` (SE 0.05) | Table 2 Final Model, Results eq. 1 |
+| `cov_cyp3a5_cl` (`theta4`, exponent on `CYP3A5` 1/2/3) | `-0.25` (SE 0.12) | Table 2 Final Model, Results eq. 1 |
 | `etalcl` (IIV on CL) | `log(1 + 0.479^2)` = 0.2066 (47.9% CV) | Table 2 Final Model (`omega_CL`), diagonal lognormal |
 | `etalvc` (IIV on V1) | `log(1 + 0.593^2)` = 0.3013 (59.3% CV) | Table 2 Final Model (`omega_V1`), diagonal lognormal |
 | `etalq` (IIV on Q) | `log(1 + 0.700^2)` = 0.3988 (70.0% CV) | Table 2 Final Model (`omega_Q`), diagonal lognormal |
@@ -536,7 +536,7 @@ nca_tbl |>
 # Assumptions and deviations
 
 * **Omitted Figure 3 simulation:** The continuous-infusion and therapeutic-range scenario simulations in Figure 3 of Williams et al. (2022) are omitted from this article. Validation focuses on parameter and source-trace verification, typical-value benchmark checks, PKNCA exposure-clearance consistency, and clearance comparison across CYP3A5 metabolizer groups (Figure 1).
-* **CYP3A5 genotype encoding:** Williams et al. (2022) coded `CYP3A5` continuously as 1 (normal, *1/*1), 2 (intermediate, *1/*3 or *1/*6), and 3 (poor, *3/*3, *3/*6, or *6/*6). In `nlmixr2lib`, the model accepts the canonical paired binary genotype indicators `CYP3A5_STAR1_HET` and `CYP3A5_STAR1_HOM` and reconstructs the exact 1/2/3 status inside `model()` as `cyp3a5_status <- 3 - CYP3A5_STAR1_HET - 2 * CYP3A5_STAR1_HOM`, preserving the published exponent `e_cyp3a5_cl = -0.25`.
+* **CYP3A5 genotype encoding:** Williams et al. (2022) coded `CYP3A5` continuously as 1 (normal, *1/*1), 2 (intermediate, *1/*3 or *1/*6), and 3 (poor, *3/*3, *3/*6, or *6/*6). In `nlmixr2lib`, the model accepts the canonical paired binary genotype indicators `CYP3A5_STAR1_HET` and `CYP3A5_STAR1_HOM` and reconstructs the exact 1/2/3 status inside `model()` as `cyp3a5_status <- 3 - CYP3A5_STAR1_HET - 2 * CYP3A5_STAR1_HOM`, preserving the published exponent `cov_cyp3a5_cl = -0.25`.
 * **STAT surgical severity covariate:** The STS-EACTS (STAT) Congenital Heart Surgery Mortality Category (integer 1-5) is registered as the canonical covariate `SCORE_STAT` in `data-raw/registers/covariates/SCORE_STAT.yaml`.
 * **IIV conversion:** Table 2 reports between-individual variability as %CV for lognormal random effects in Monolix 2021R with a diagonal covariance matrix. Variances in `ini()` use the exact lognormal relation `omega^2 = log(1 + CV^2)`.
 * **Residual error:** Table 2 reports combined proportional (44.9% CV) and additive (0.02 ng/mL) residual error; this is encoded with `Cc ~ prop(propSd) + add(addSd)` (standard combined2 form in Monolix and nlmixr2).

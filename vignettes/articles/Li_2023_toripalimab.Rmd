@@ -66,15 +66,15 @@ Every parameter and equation carries an inline source-trace comment in its model
 | `cl_time_max` (EmaxTV) | `-0.444` | Table 1, row `EmaxTV` = -0.444 (%RSE 11) |
 | `lcl_t50` (T50) | `log(1580)` h | Table 1, row `T50 (h)` = 1,580 (%RSE 17) |
 | `cl_time_hill` (Gamma) | `1.32` | Table 1, row `Gamma` = 1.32 (%RSE 14) |
-| `e_ada_pos_cl` (CLADA) | `0.191` | Table 1, row `CLADA` = 0.191 (%RSE 24); Figure 1A (1.19) |
-| `e_ldh_cl` (CLLDH) | `0.161` | Table 1, row `CLLDH` = 0.161 (%RSE 13); ref 199 U/L (Table 1 eq.) |
-| `e_sexf_cl` (CLFemale) | `-0.19` | Table 1, row `CLFemale` = -0.19 (%RSE 11); Figure 1A (0.81) |
-| `e_alb_cl` (CLAlbumin) | `-0.676` | Table 1, row `CLAlbumin` = -0.676 (%RSE 15); ref 43.7 g/L (Table 1 eq.) |
-| `e_wt_cl` (CLWeight) | `0.097` | Table 1, row `CLWeight` = 0.097 (%RSE 65); ref 64 kg (Table 1 eq.) |
-| `e_crcl_cl` (CLCRCL) | `0.226` | Table 1, row `CLCRCL` = 0.226 (%RSE 17); ref 94.31 mL/min (Table 1 eq.) |
-| `e_race_white_vc` | `-0.23` | Table 1, row `V1White Race` = -0.23 (%RSE 13); Figure 1C (0.77) |
-| `e_race_other_vc` | `-0.327` | Table 1, row `V1Other Race` = -0.327 (%RSE 10); Figure 1C (0.67) |
-| `e_wt_vc` (V1Weight) | `0.488` | Table 1, row `V1Weight` = 0.488 (%RSE 18); ref 64 kg (Table 1 eq.) |
+| `cov_ada_pos_cl` (CLADA) | `0.191` | Table 1, row `CLADA` = 0.191 (%RSE 24); Figure 1A (1.19) |
+| `cov_ldh_cl` (CLLDH) | `0.161` | Table 1, row `CLLDH` = 0.161 (%RSE 13); ref 199 U/L (Table 1 eq.) |
+| `cov_sexf_cl` (CLFemale) | `-0.19` | Table 1, row `CLFemale` = -0.19 (%RSE 11); Figure 1A (0.81) |
+| `cov_alb_cl` (CLAlbumin) | `-0.676` | Table 1, row `CLAlbumin` = -0.676 (%RSE 15); ref 43.7 g/L (Table 1 eq.) |
+| `cov_wt_cl` (CLWeight) | `0.097` | Table 1, row `CLWeight` = 0.097 (%RSE 65); ref 64 kg (Table 1 eq.) |
+| `cov_crcl_cl` (CLCRCL) | `0.226` | Table 1, row `CLCRCL` = 0.226 (%RSE 17); ref 94.31 mL/min (Table 1 eq.) |
+| `cov_race_white_vc` | `-0.23` | Table 1, row `V1White Race` = -0.23 (%RSE 13); Figure 1C (0.77) |
+| `cov_race_other_vc` | `-0.327` | Table 1, row `V1Other Race` = -0.327 (%RSE 10); Figure 1C (0.67) |
+| `cov_wt_vc` (V1Weight) | `0.488` | Table 1, row `V1Weight` = 0.488 (%RSE 18); ref 64 kg (Table 1 eq.) |
 | `etalcl` variance | `0.09176` | Table 1 `IIV on CL` 31% CV (`log(0.31^2 + 1)`); 95% CI (0.075, 0.111) |
 | `etalvc` variance | `0.07036` | Table 1 `IIV on V1` 27% CV (`log(0.27^2 + 1)`); 95% CI (0.031, 0.118) |
 | `cov(etalcl, etalvc)` | `0.03134` | Table 1 `Correlation CL and V1` 39%; 95% CI (0.018, 0.047) |
@@ -87,14 +87,14 @@ Every parameter and equation carries an inline source-trace comment in its model
 
 | Model | Parameters | Source location |
 |---|---|---|
-| `Li_2023_toripalimab_pfs` | `e_cav_q1_haz = log(0.23)`, `e_cav_q2_haz = log(0.31)`, `e_cav_q3_haz = log(0.20)`, `e_cav_q4_haz = log(0.24)` | Figure 4B (quartile cutoffs 25.2, 40.5, 49.9, 60.3, 94.9 ug/mL) and Figure 4C (HRs vs placebo + chemotherapy) |
-| `Li_2023_toripalimab_orr` | `logit_ref = 1.182`, `e_cav_logit = 0.02337` | Digitised by maintainers from Figure 4A typical-patient curve (204 paired points, R^2 = 0.99985) |
-| `Li_2023_toripalimab_teae_grade3_combo` | `logit_ref = 3.576`, `e_cav_logit = -0.03770` | Table 3 (118/152); digitised by maintainers from Figure 3A (291 points, R^2 = 0.99993) |
-| `Li_2023_toripalimab_trae_grade3_combo` | `logit_ref = 3.725`, `e_cav_logit = -0.05748` | Table 3 (103/152); digitised by maintainers from Figure 3B (201 points, R^2 = 0.99985) |
-| `Li_2023_toripalimab_discontinuation_combo` | `logit_ref = 1.929`, `e_cav_logit = -0.04135` | Table 3 (81/152); digitised by maintainers from Figure 3C (291 points, R^2 = 0.99990) |
-| `Li_2023_toripalimab_teae_grade3_mono` | `logit_ref = -0.3992`, `e_cav_logit = -0.005389` | Table S2 (334/862); digitised by maintainers from Figure S2 left (240 points, R^2 = 0.99997) |
-| `Li_2023_toripalimab_trae_grade3_mono` | `logit_ref = -0.8527`, `e_cav_logit = -0.002549` | Table S2 (217/862); digitised by maintainers from Figure S2 middle (240 points, R^2 = 0.99997) |
-| `Li_2023_toripalimab_discontinuation_mono` | `logit_ref = -2.131`, `e_cav_logit = -0.009784` | Table S2 (95/862); digitised by maintainers from Figure S2 right (76 points, R^2 = 0.99974) |
+| `Li_2023_toripalimab_pfs` | `cov_cav_q1_haz = log(0.23)`, `cov_cav_q2_haz = log(0.31)`, `cov_cav_q3_haz = log(0.20)`, `cov_cav_q4_haz = log(0.24)` | Figure 4B (quartile cutoffs 25.2, 40.5, 49.9, 60.3, 94.9 ug/mL) and Figure 4C (HRs vs placebo + chemotherapy) |
+| `Li_2023_toripalimab_orr` | `logit_ref = 1.182`, `cov_cav_logit = 0.02337` | Digitised by maintainers from Figure 4A typical-patient curve (204 paired points, R^2 = 0.99985) |
+| `Li_2023_toripalimab_teae_grade3_combo` | `logit_ref = 3.576`, `cov_cav_logit = -0.03770` | Table 3 (118/152); digitised by maintainers from Figure 3A (291 points, R^2 = 0.99993) |
+| `Li_2023_toripalimab_trae_grade3_combo` | `logit_ref = 3.725`, `cov_cav_logit = -0.05748` | Table 3 (103/152); digitised by maintainers from Figure 3B (201 points, R^2 = 0.99985) |
+| `Li_2023_toripalimab_discontinuation_combo` | `logit_ref = 1.929`, `cov_cav_logit = -0.04135` | Table 3 (81/152); digitised by maintainers from Figure 3C (291 points, R^2 = 0.99990) |
+| `Li_2023_toripalimab_teae_grade3_mono` | `logit_ref = -0.3992`, `cov_cav_logit = -0.005389` | Table S2 (334/862); digitised by maintainers from Figure S2 left (240 points, R^2 = 0.99997) |
+| `Li_2023_toripalimab_trae_grade3_mono` | `logit_ref = -0.8527`, `cov_cav_logit = -0.002549` | Table S2 (217/862); digitised by maintainers from Figure S2 middle (240 points, R^2 = 0.99997) |
+| `Li_2023_toripalimab_discontinuation_mono` | `logit_ref = -2.131`, `cov_cav_logit = -0.009784` | Table S2 (95/862); digitised by maintainers from Figure S2 right (76 points, R^2 = 0.99974) |
 
 # Virtual cohort
 

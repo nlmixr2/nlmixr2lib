@@ -46,7 +46,7 @@ Scharf_2022_vancomycin <- function() {
   ini({
     lcl <- log(2.29); label("Typical clearance at 2000 mL/h effluent flow, without CytoSorb (L/h)") # Table 2, CL [L/h] = 2.29 (90% CI 1.97-2.64)
     lvc <- fixed(log(98.1)); label("Volume of distribution (L)") # Table 2, V [L] = 98.1, footnote a: fixed to previously estimated value
-    e_rrt_crrt_effluent_flow_cl <- fixed(0.0003); label("Linear effect of effluent flow rate on CL, per mL/h above 2000 mL/h (1/(mL/h))") # Table 2, COV effluent flow rate on CL = 0.0003, footnote a: fixed
+    cov_rrt_crrt_effluent_flow_cl <- fixed(0.0003); label("Linear effect of effluent flow rate on CL, per mL/h above 2000 mL/h (1/(mL/h))") # Table 2, COV effluent flow rate on CL = 0.0003, footnote a: fixed
 
     # CytoSorb saturable adsorption sub-model, linear-decrease form (Eq. 1):
     #   CL_Cytosorb(t) = V1 * kmax * (1 - A_Cytosorb(t) / Amax)
@@ -64,7 +64,7 @@ Scharf_2022_vancomycin <- function() {
     amax_hemoadsorption <- exp(lamax_hemoadsorption)
 
     # Table 2 footnote a: individual CL = CL_typical * (1 + COV * (effluent - 2000))
-    cl <- exp(lcl + etalcl) * (1 + e_rrt_crrt_effluent_flow_cl * (RRT_CRRT_EFFLUENT_FLOW - 2000))
+    cl <- exp(lcl + etalcl) * (1 + cov_rrt_crrt_effluent_flow_cl * (RRT_CRRT_EFFLUENT_FLOW - 2000))
 
     # Eq. 1 (linear decrease of the adsorption clearance with cartridge load),
     # gated by the cartridge being in circuit. The arm is self-limiting: as

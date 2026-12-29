@@ -203,9 +203,9 @@ Krzyzanski_2023_indomethacin <- function() {
     lvc <- log(0.438); label("Volume of distribution (L)") # Table 2 final 'Vp, L' = 0.438 (RSE 6.8%); Appendix S1 .ctl THETA(1)
     lcl_renal <- log(0.0000274); label("Renal clearance at PNA 29.9 h for CYP2C9 variant carriers (L/h)") # Table 2 final 'CLR1, L/h' (CYP2C9 = 0) = 0.0000274 (RSE 49.6%); Appendix S1 .ctl THETA(6)
     lcl_nonrenal <- log(0.000624); label("Non-renal (hepatic) clearance at PNA 29.9 h (L/h)") # Table 2 final 'CLH, L/h' = 0.000624 (RSE 53.2%); Appendix S1 .ctl THETA(3)
-    e_cyp2c9_em_cl_renal <- log(0.0000133 / 0.0000274); label("Log-scale effect of CYP2C9 normal-function genotype on renal clearance (unitless)") # Table 2 final 'CLR0' (CYP2C9 = 1) = 0.0000133 (RSE 19.5%) vs 'CLR1' (CYP2C9 = 0) = 0.0000274; Appendix S1 .ctl THETA(2) vs THETA(6)
-    e_pna_cl_renal <- -0.172; label("Power exponent of PNA on renal clearance (unitless)") # Table 2 final 'CLR_PNA' = -0.172 (RSE 22.8%); Appendix S1 .ctl THETA(5)
-    e_pna_cl_nonrenal <- 0.906; label("Power exponent of PNA on non-renal clearance (unitless)") # Table 2 final 'CLH_PNA' = 0.906 (RSE 10.4%); Appendix S1 .ctl THETA(4)
+    cov_cyp2c9_em_cl_renal <- log(0.0000133 / 0.0000274); label("Log-scale effect of CYP2C9 normal-function genotype on renal clearance (unitless)") # Table 2 final 'CLR0' (CYP2C9 = 1) = 0.0000133 (RSE 19.5%) vs 'CLR1' (CYP2C9 = 0) = 0.0000274; Appendix S1 .ctl THETA(2) vs THETA(6)
+    cov_pna_cl_renal <- -0.172; label("Power exponent of PNA on renal clearance (unitless)") # Table 2 final 'CLR_PNA' = -0.172 (RSE 22.8%); Appendix S1 .ctl THETA(5)
+    cov_pna_cl_nonrenal <- 0.906; label("Power exponent of PNA on non-renal clearance (unitless)") # Table 2 final 'CLH_PNA' = 0.906 (RSE 10.4%); Appendix S1 .ctl THETA(4)
 
     etalvc ~ 0.140 # Appendix S1 .ctl $OMEGA(1) = 0.140; Table 2 final 'IIV Vp' = 38.8% (RSE 34.0%)
     etalcl_renal ~ 0.320 # Appendix S1 .ctl $OMEGA(2) = 0.320; Table 2 final 'IIV CLR' = 61.4% (RSE 36.6%)
@@ -222,8 +222,8 @@ Krzyzanski_2023_indomethacin <- function() {
     pna_h <- PNA * 30.4375 * 24
 
     vc <- exp(lvc + etalvc)
-    cl_renal <- exp(lcl_renal + e_cyp2c9_em_cl_renal * CYP2C9_EM + etalcl_renal) * (pna_h / 29.9)^e_pna_cl_renal
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (pna_h / 29.9)^e_pna_cl_nonrenal
+    cl_renal <- exp(lcl_renal + cov_cyp2c9_em_cl_renal * CYP2C9_EM + etalcl_renal) * (pna_h / 29.9)^cov_pna_cl_renal
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (pna_h / 29.9)^cov_pna_cl_nonrenal
 
     # Equations 1-3 and Appendix S1 .ctl $DES: IV bolus into central (mg);
     # renal outflow accumulates in urine (mg).

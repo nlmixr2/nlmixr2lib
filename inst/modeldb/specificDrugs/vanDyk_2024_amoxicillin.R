@@ -160,13 +160,13 @@ vanDyk_2024_amoxicillin <- function() {
     # Allometric exponents: Poster Table 3 marks CL/F, Vc/F, Vp/F, Q/F as
     # allometrically scaled for an 8 kg individual without printing exponents;
     # theory-based exponents 0.75 (clearances) and 1 (volumes) are assumed.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of WT on CL/F; assumed theory-based value (unitless)") # Poster Table 3 footnote: allometrically scaled to 8 kg; exponent assumed 0.75
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of WT on Q/F; assumed theory-based value (unitless)") # Poster Table 3 footnote: allometrically scaled to 8 kg; exponent assumed 0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of WT on Vc/F; assumed theory-based value (unitless)") # Poster Table 3 footnote: allometrically scaled to 8 kg; exponent assumed 1
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of WT on Vp/F; assumed theory-based value (unitless)") # Poster Table 3 footnote: allometrically scaled to 8 kg; exponent assumed 1
 
     # Sigmoidal Hill maturation function on CL/F (Poster Figure 1 & Table 3).
@@ -191,10 +191,10 @@ vanDyk_2024_amoxicillin <- function() {
 
   model({
     # 1. Derived size and maturation factors (Poster Figure 1 & Table 3).
-    fsize_cl <- (WT / 8)^e_wt_cl
-    fsize_q <- (WT / 8)^e_wt_q
-    fsize_vc <- (WT / 8)^e_wt_vc
-    fsize_vp <- (WT / 8)^e_wt_vp
+    fsize_cl <- (WT / 8)^cov_wt_cl
+    fsize_q <- (WT / 8)^cov_wt_q
+    fsize_vc <- (WT / 8)^cov_wt_vc
+    fsize_vp <- (WT / 8)^cov_wt_vp
 
     tmat50 <- exp(ltmat50)
     fmat <- PAGE^hill / (tmat50^hill + PAGE^hill)

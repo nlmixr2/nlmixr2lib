@@ -40,7 +40,7 @@ Henriques_2021_sunitinib <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power effect on V/F as (WT / 70)^e_wt_vc. Reference weight was not",
+        "Power effect on V/F as (WT / 70)^cov_wt_vc. Reference weight was not",
         "printed in the PAGE 29 abstract or poster; 70 kg is used as the",
         "standard adult reference (cohort median 72.9 kg, range 53.5-96.6 kg;",
         "poster Table 1)."
@@ -53,7 +53,7 @@ Henriques_2021_sunitinib <- function() {
       type = "binary",
       reference_category = "0 (male)",
       notes = paste(
-        "Reduces CL/F in females via exp(e_sexf_cl * SEXF) and, paired with",
+        "Reduces CL/F in females via exp(cov_sexf_cl * SEXF) and, paired with",
         "CONMED_BIRTHCONTROL, encodes the two female relative bioavailability",
         "strata (female without hormonal contraception and female with",
         "continuous hormonal contraception) relative to males (F = 1)."
@@ -154,13 +154,13 @@ Henriques_2021_sunitinib <- function() {
     # Covariate effects (poster Table 3 'Fixed Parameters'; Monolix log-scale
     # beta exponents, footnote: 'beta: Exponent that quantifies the effect of
     # the covariate on the average PK parameter estimate').
-    e_wt_vc <- 0.812
+    cov_wt_vc <- 0.812
     label("Power exponent of body weight on V/F (unitless)") # Poster Table 3 'beta_V/F, Weight' = 0.812 (SE 0.197, RSE 24.3%, 90% CI 0.488-1.136)
-    e_sexf_cl <- -0.223
+    cov_sexf_cl <- -0.223
     label("Log-scale effect of female sex on CL/F (unitless)") # Poster Table 3 'beta_Cl/F, Female' = -0.223 (SE 0.073, RSE 32.6%, 90% CI -0.342 to -0.103)
-    e_sexf_fcentral <- 0.163
+    cov_sexf_fcentral <- 0.163
     label("Log-scale effect of female sex without hormonal contraception on F (unitless)") # Poster Table 3 'beta_F, Female w/o Contraceptive' = 0.163 (SE 0.103, RSE 62.7%, 90% CI -0.005 to 0.332)
-    e_conmed_birthcontrol_fcentral <- 0.341
+    cov_conmed_birthcontrol_fcentral <- 0.341
     label("Log-scale effect of female sex with continuous hormonal contraception on F (unitless)") # Poster Table 3 'beta_F, Female w/ Contraceptive' = 0.341 (SE 0.108, RSE 31.7%, 90% CI 0.163-0.518)
 
     # Inter-individual variability (poster Table 3 section 'Standard Deviation
@@ -208,12 +208,12 @@ Henriques_2021_sunitinib <- function() {
     # 2. Individual PK parameters
     tlag <- exp(ltlag + iov_tlag)
     d1 <- exp(ld1 + etald1 + iov_d1)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl + e_sexf_cl * SEXF + etalcl + iov_cl)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl + cov_sexf_cl * SEXF + etalcl + iov_cl)
     fcentral <- exp(
       lfcentral +
-        e_sexf_fcentral * female_no_bc +
-        e_conmed_birthcontrol_fcentral * female_bc +
+        cov_sexf_fcentral * female_no_bc +
+        cov_conmed_birthcontrol_fcentral * female_bc +
         etalfcentral +
         iov_fcentral
     )

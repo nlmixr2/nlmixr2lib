@@ -78,10 +78,10 @@ The table below collects every model equation and parameter in one place.
 |---|---|---|
 | `lvc` (`Vp`) | `log(0.438)` (0.438 L, RSE 6.8%) | Table 2 final `Vp, L`; Appendix S1 `.ctl` `THETA(1)` |
 | `lcl_renal` (`CLR`, `CYP2C9 = 0`) | `log(0.0000274)` (0.0000274 L/h, RSE 49.6%) | Table 2 final `CLR1, L/h` (`CYP2C9 = 0`); Appendix S1 `.ctl` `THETA(6)` |
-| `e_cyp2c9_em_cl_renal` | `log(0.0000133 / 0.0000274)` (`-0.7228`) | Table 2 final `CLR0` (`CYP2C9 = 1`, 0.0000133 L/h, RSE 19.5%) vs `CLR1` (`CYP2C9 = 0`, 0.0000274 L/h); Appendix S1 `.ctl` `THETA(2)` vs `THETA(6)` |
+| `cov_cyp2c9_em_cl_renal` | `log(0.0000133 / 0.0000274)` (`-0.7228`) | Table 2 final `CLR0` (`CYP2C9 = 1`, 0.0000133 L/h, RSE 19.5%) vs `CLR1` (`CYP2C9 = 0`, 0.0000274 L/h); Appendix S1 `.ctl` `THETA(2)` vs `THETA(6)` |
 | `lcl_nonrenal` (`CLH`) | `log(0.000624)` (0.000624 L/h, RSE 53.2%) | Table 2 final `CLH, L/h`; Appendix S1 `.ctl` `THETA(3)` |
-| `e_pna_cl_renal` (`CLR_PNA`) | `-0.172` (RSE 22.8%) | Table 2 final `CLR_PNA`; Appendix S1 `.ctl` `THETA(5)` |
-| `e_pna_cl_nonrenal` (`CLH_PNA`) | `0.906` (RSE 10.4%) | Table 2 final `CLH_PNA`; Appendix S1 `.ctl` `THETA(4)` |
+| `cov_pna_cl_renal` (`CLR_PNA`) | `-0.172` (RSE 22.8%) | Table 2 final `CLR_PNA`; Appendix S1 `.ctl` `THETA(5)` |
+| `cov_pna_cl_nonrenal` (`CLH_PNA`) | `0.906` (RSE 10.4%) | Table 2 final `CLH_PNA`; Appendix S1 `.ctl` `THETA(4)` |
 | `PNAmean` (centering constant) | `29.9 h` (`1.246 days`, rounded to `1.25 days` in Results) | Appendix S1 `.ctl` `PNAmean=29.9`; Results prose |
 | `etalvc` | `0.140` (CV 38.8%, RSE 34.0%) | Appendix S1 `.ctl` `$OMEGA(1)`; Table 2 final `IIV Vp` |
 | `etalcl_renal` | `0.320` (CV 61.4%, RSE 36.6%) | Appendix S1 `.ctl` `$OMEGA(2)`; Table 2 final `IIV CLR` |
@@ -722,7 +722,7 @@ diag_out |>
     `THETA(2)**CYP2C9 * THETA(6)**(1-CYP2C9)` with `THETA(2) = 0.0000133` and
     `THETA(6) = 0.0000274`, matching Figure 3. The packaged model implements
     this exact assignment via `lcl_renal = log(0.0000274)` for the reference
-    `CYP2C9_EM = 0` stratum and `e_cyp2c9_em_cl_renal = log(0.0000133 / 0.0000274)`
+    `CYP2C9_EM = 0` stratum and `cov_cyp2c9_em_cl_renal = log(0.0000133 / 0.0000274)`
     for `CYP2C9_EM = 1`.
   * **Printed Figure 5 simulation**: As demonstrated in the PKNCA diagnostic
     section above, printed Figure 5 and its Results paragraph combined `PNA0`

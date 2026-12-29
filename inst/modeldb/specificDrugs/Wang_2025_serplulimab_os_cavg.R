@@ -229,9 +229,9 @@ Wang_2025_serplulimab_os_cavg <- function() {
     # leaves h_0(t) unspecified and Wang 2025 does not print one. No
     # between-subject random effect and no residual error are estimated.
     # ==================================================================
-    e_cav_haz <- -0.5117; label("Log hazard ratio for death per natural-log unit of first-dose Cavg1; HR 0.5995, not significant (unitless)") # Table S4 Run17 'log(Cavg1)': beta -0.5117 (95% CI -1.3681 to 0.3448), exp(beta) 0.5995, Wald p = 0.2416
-    e_ldh_haz <- 1.0772; label("Log hazard ratio for death per natural-log unit of baseline LDH; HR 2.9365 (unitless)") # Table S4 Run17 'log(LDH)': beta 1.0772 (95% CI 0.7503 to 1.4041), exp(beta) 2.9365, Wald p < 0.0010
-    e_tumsz_haz <- 0.4632; label("Log hazard ratio for death per natural-log unit of baseline tumour burden; HR 1.5892 (unitless)") # Table S4 Run17 'log(TUMBUR)': beta 0.4632 (95% CI 0.0959 to 0.8306), exp(beta) 1.5892, Wald p = 0.0135
+    cov_cav_haz <- -0.5117; label("Log hazard ratio for death per natural-log unit of first-dose Cavg1; HR 0.5995, not significant (unitless)") # Table S4 Run17 'log(Cavg1)': beta -0.5117 (95% CI -1.3681 to 0.3448), exp(beta) 0.5995, Wald p = 0.2416
+    cov_ldh_haz <- 1.0772; label("Log hazard ratio for death per natural-log unit of baseline LDH; HR 2.9365 (unitless)") # Table S4 Run17 'log(LDH)': beta 1.0772 (95% CI 0.7503 to 1.4041), exp(beta) 2.9365, Wald p < 0.0010
+    cov_tumsz_haz <- 0.4632; label("Log hazard ratio for death per natural-log unit of baseline tumour burden; HR 1.5892 (unitless)") # Table S4 Run17 'log(TUMBUR)': beta 0.4632 (95% CI 0.0959 to 0.8306), exp(beta) 1.5892, Wald p = 0.0135
   })
 
   model({
@@ -239,9 +239,9 @@ Wang_2025_serplulimab_os_cavg <- function() {
     # patient: Cavg1 = 36.6 ug/mL, LDH = 248.4 U/L, TUMBUR = 117.7 mm.
     # Under proportional hazards hr is constant in time: h(t) = h0(t) * hr
     # for the unspecified baseline hazard h0(t) of the reference patient.
-    lhr <- e_cav_haz * log(CAV / 36.6) +
-      e_ldh_haz * log(LDH / 248.4) +
-      e_tumsz_haz * log(TUMSZ / 117.7)
+    lhr <- cov_cav_haz * log(CAV / 36.6) +
+      cov_ldh_haz * log(LDH / 248.4) +
+      cov_tumsz_haz * log(TUMSZ / 117.7)
     hr <- exp(lhr)
   })
 }

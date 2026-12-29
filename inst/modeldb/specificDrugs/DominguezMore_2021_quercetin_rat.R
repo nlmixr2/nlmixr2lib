@@ -155,28 +155,28 @@ DominguezMore_2021_quercetin_rat <- function() {
     # rutin 100 mg/kg.
     # ----------------------------------------------------------------------
     # Effects on log(ka1) -- Eq. 11
-    e_trt_rutin_75mgkg_ka    <- 0.281;   label("Pure rutin 75 mg/kg shift on log(ka1) (unitless)")    # Table 5: beta_ka1D75 = 0.281 (SE 0.167, RSE 59.6%)
-    e_trt_extract_500mgkg_ka <- 1.94;    label("Extract 500 mg/kg shift on log(ka1) (unitless)")      # Table 5: beta_ka1D500 = 1.94 (SE 0.166, RSE 8.54%)
-    e_trt_extract_750mgkg_ka <- 3.15;    label("Extract 750 mg/kg shift on log(ka1) (unitless)")      # Table 5: beta_ka1D750 = 3.15 (SE 0.176, RSE 5.59%)
-    e_trt_extract_1000mgkg_ka <- 3.77;   label("Extract 1000 mg/kg shift on log(ka1) (unitless)")     # Table 5: beta_ka1D1000 = 3.77 (SE 0.175, RSE 4.64%)
+    cov_trt_rutin_75mgkg_ka    <- 0.281;   label("Pure rutin 75 mg/kg shift on log(ka1) (unitless)")    # Table 5: beta_ka1D75 = 0.281 (SE 0.167, RSE 59.6%)
+    cov_trt_extract_500mgkg_ka <- 1.94;    label("Extract 500 mg/kg shift on log(ka1) (unitless)")      # Table 5: beta_ka1D500 = 1.94 (SE 0.166, RSE 8.54%)
+    cov_trt_extract_750mgkg_ka <- 3.15;    label("Extract 750 mg/kg shift on log(ka1) (unitless)")      # Table 5: beta_ka1D750 = 3.15 (SE 0.176, RSE 5.59%)
+    cov_trt_extract_1000mgkg_ka <- 3.77;   label("Extract 1000 mg/kg shift on log(ka1) (unitless)")     # Table 5: beta_ka1D1000 = 3.77 (SE 0.175, RSE 4.64%)
 
     # Effects on log(Tlag2) -- Eq. 14
-    e_trt_rutin_75mgkg_tlag    <- -0.0177; label("Pure rutin 75 mg/kg shift on log(Tlag2) (unitless)")  # Table 5: beta_Tlag2D75 = -0.0177 (SE 0.00556, RSE 31.3%)
-    e_trt_extract_500mgkg_tlag <-  0.149;  label("Extract 500 mg/kg shift on log(Tlag2) (unitless)")    # Table 5: beta_Tlag2D500 = 0.149 (SE 0.0936, RSE 63%)
-    e_trt_extract_750mgkg_tlag <- -0.695;  label("Extract 750 mg/kg shift on log(Tlag2) (unitless)")    # Table 5: beta_Tlag2D750 = -0.695 (SE 0.0595, RSE 8.56%)
-    e_trt_extract_1000mgkg_tlag <- -1.17;  label("Extract 1000 mg/kg shift on log(Tlag2) (unitless)")   # Table 5: beta_Tlag2D1000 = -1.17 (SE 0.254, RSE 21.7%)
+    cov_trt_rutin_75mgkg_tlag    <- -0.0177; label("Pure rutin 75 mg/kg shift on log(Tlag2) (unitless)")  # Table 5: beta_Tlag2D75 = -0.0177 (SE 0.00556, RSE 31.3%)
+    cov_trt_extract_500mgkg_tlag <-  0.149;  label("Extract 500 mg/kg shift on log(Tlag2) (unitless)")    # Table 5: beta_Tlag2D500 = 0.149 (SE 0.0936, RSE 63%)
+    cov_trt_extract_750mgkg_tlag <- -0.695;  label("Extract 750 mg/kg shift on log(Tlag2) (unitless)")    # Table 5: beta_Tlag2D750 = -0.695 (SE 0.0595, RSE 8.56%)
+    cov_trt_extract_1000mgkg_tlag <- -1.17;  label("Extract 1000 mg/kg shift on log(Tlag2) (unitless)")   # Table 5: beta_Tlag2D1000 = -1.17 (SE 0.254, RSE 21.7%)
 
     # Effects on log(V) -- Eq. 15
-    e_trt_rutin_75mgkg_vc    <-  0.251; label("Pure rutin 75 mg/kg shift on log(V) (unitless)")       # Table 5: beta_VD75 = 0.251 (SE 0.0951, RSE 37.8%)
-    e_trt_extract_500mgkg_vc <- -0.645; label("Extract 500 mg/kg shift on log(V) (unitless)")         # Table 5: beta_VD500 = -0.645 (SE 0.105, RSE 16.4%)
-    e_trt_extract_750mgkg_vc <-  0.245; label("Extract 750 mg/kg shift on log(V) (unitless)")         # Table 5: beta_VD750 = 0.245 (SE 0.118, RSE 48.2%)
-    e_trt_extract_1000mgkg_vc <- 1.09;  label("Extract 1000 mg/kg shift on log(V) (unitless)")        # Table 5: beta_VD1000 = 1.09 (SE 0.101, RSE 9.25%)
+    cov_trt_rutin_75mgkg_vc    <-  0.251; label("Pure rutin 75 mg/kg shift on log(V) (unitless)")       # Table 5: beta_VD75 = 0.251 (SE 0.0951, RSE 37.8%)
+    cov_trt_extract_500mgkg_vc <- -0.645; label("Extract 500 mg/kg shift on log(V) (unitless)")         # Table 5: beta_VD500 = -0.645 (SE 0.105, RSE 16.4%)
+    cov_trt_extract_750mgkg_vc <-  0.245; label("Extract 750 mg/kg shift on log(V) (unitless)")         # Table 5: beta_VD750 = 0.245 (SE 0.118, RSE 48.2%)
+    cov_trt_extract_1000mgkg_vc <- 1.09;  label("Extract 1000 mg/kg shift on log(V) (unitless)")        # Table 5: beta_VD1000 = 1.09 (SE 0.101, RSE 9.25%)
 
     # Effects on log(k) -- Eq. 16
-    e_trt_rutin_75mgkg_kel    <- -0.225; label("Pure rutin 75 mg/kg shift on log(k) (unitless)")      # Table 5: beta_kD75 = -0.225 (SE 0.0824, RSE 36.6%)
-    e_trt_extract_500mgkg_kel <- -1.3;   label("Extract 500 mg/kg shift on log(k) (unitless)")        # Table 5: beta_kD500 = -1.3 (SE 0.144, RSE 11.2%)
-    e_trt_extract_750mgkg_kel <- -2.13;  label("Extract 750 mg/kg shift on log(k) (unitless)")        # Table 5: beta_kD750 = -2.13 (SE 0.181, RSE 8.49%)
-    e_trt_extract_1000mgkg_kel <- -3.57; label("Extract 1000 mg/kg shift on log(k) (unitless)")       # Table 5: beta_kD1000 = -3.57 (SE 0.231, RSE 6.47%)
+    cov_trt_rutin_75mgkg_kel    <- -0.225; label("Pure rutin 75 mg/kg shift on log(k) (unitless)")      # Table 5: beta_kD75 = -0.225 (SE 0.0824, RSE 36.6%)
+    cov_trt_extract_500mgkg_kel <- -1.3;   label("Extract 500 mg/kg shift on log(k) (unitless)")        # Table 5: beta_kD500 = -1.3 (SE 0.144, RSE 11.2%)
+    cov_trt_extract_750mgkg_kel <- -2.13;  label("Extract 750 mg/kg shift on log(k) (unitless)")        # Table 5: beta_kD750 = -2.13 (SE 0.181, RSE 8.49%)
+    cov_trt_extract_1000mgkg_kel <- -3.57; label("Extract 1000 mg/kg shift on log(k) (unitless)")       # Table 5: beta_kD1000 = -3.57 (SE 0.231, RSE 6.47%)
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Table 5 'Standard Deviation of the
@@ -203,10 +203,10 @@ DominguezMore_2021_quercetin_rat <- function() {
     # 1. Individual parameters (Eqs. 11-18, with final random effects per Table 5)
     ka <- exp(
       lka +
-        e_trt_rutin_75mgkg_ka    * TRT_RUTIN_75MGKG +
-        e_trt_extract_500mgkg_ka * TRT_EXTRACT_500MGKG +
-        e_trt_extract_750mgkg_ka * TRT_EXTRACT_750MGKG +
-        e_trt_extract_1000mgkg_ka * TRT_EXTRACT_1000MGKG +
+        cov_trt_rutin_75mgkg_ka    * TRT_RUTIN_75MGKG +
+        cov_trt_extract_500mgkg_ka * TRT_EXTRACT_500MGKG +
+        cov_trt_extract_750mgkg_ka * TRT_EXTRACT_750MGKG +
+        cov_trt_extract_1000mgkg_ka * TRT_EXTRACT_1000MGKG +
         etalka
     )
     ka_depot2 <- exp(lka_depot2 + etalka_depot2)
@@ -216,27 +216,27 @@ DominguezMore_2021_quercetin_rat <- function() {
 
     tlag <- exp(
       ltlag +
-        e_trt_rutin_75mgkg_tlag    * TRT_RUTIN_75MGKG +
-        e_trt_extract_500mgkg_tlag * TRT_EXTRACT_500MGKG +
-        e_trt_extract_750mgkg_tlag * TRT_EXTRACT_750MGKG +
-        e_trt_extract_1000mgkg_tlag * TRT_EXTRACT_1000MGKG
+        cov_trt_rutin_75mgkg_tlag    * TRT_RUTIN_75MGKG +
+        cov_trt_extract_500mgkg_tlag * TRT_EXTRACT_500MGKG +
+        cov_trt_extract_750mgkg_tlag * TRT_EXTRACT_750MGKG +
+        cov_trt_extract_1000mgkg_tlag * TRT_EXTRACT_1000MGKG
     )
 
     vc <- exp(
       lvc +
-        e_trt_rutin_75mgkg_vc    * TRT_RUTIN_75MGKG +
-        e_trt_extract_500mgkg_vc * TRT_EXTRACT_500MGKG +
-        e_trt_extract_750mgkg_vc * TRT_EXTRACT_750MGKG +
-        e_trt_extract_1000mgkg_vc * TRT_EXTRACT_1000MGKG +
+        cov_trt_rutin_75mgkg_vc    * TRT_RUTIN_75MGKG +
+        cov_trt_extract_500mgkg_vc * TRT_EXTRACT_500MGKG +
+        cov_trt_extract_750mgkg_vc * TRT_EXTRACT_750MGKG +
+        cov_trt_extract_1000mgkg_vc * TRT_EXTRACT_1000MGKG +
         etalvc
     )
 
     kel <- exp(
       lkel +
-        e_trt_rutin_75mgkg_kel    * TRT_RUTIN_75MGKG +
-        e_trt_extract_500mgkg_kel * TRT_EXTRACT_500MGKG +
-        e_trt_extract_750mgkg_kel * TRT_EXTRACT_750MGKG +
-        e_trt_extract_1000mgkg_kel * TRT_EXTRACT_1000MGKG
+        cov_trt_rutin_75mgkg_kel    * TRT_RUTIN_75MGKG +
+        cov_trt_extract_500mgkg_kel * TRT_EXTRACT_500MGKG +
+        cov_trt_extract_750mgkg_kel * TRT_EXTRACT_750MGKG +
+        cov_trt_extract_1000mgkg_kel * TRT_EXTRACT_1000MGKG
     )
 
     k12 <- exp(lk12)

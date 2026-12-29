@@ -81,7 +81,7 @@ values come from Table S1; the reference covariate values (75 kg, female, 65
 years, albumin 40 g/L, tumour size 3000 mm^2, FL, no chemotherapy, no
 anti-drug antibodies) and the assignment of each effect to `CL_T` or `CL_inf`
 come from Table S2. PFS Cox values come from Figure 5; the two continuous
-slopes (`e_cav_haz`, `e_tumsz_haz`) are back-solved from the printed P05/P95
+slopes (`cov_cav_haz`, `cov_tumsz_haz`) are back-solved from the printed P05/P95
 hazard ratios.
 
 | Equation / parameter | Value | Source location |
@@ -113,10 +113,10 @@ hazard ratios.
 | `cl <- cl_exp_component * exp(-cl_exp_kdes * time) + cl_exp_inf` | n/a | Results and Discussion (time-dependent and time-independent clearance); Gibiansky 2014 structure |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Two-compartment model of Gibiansky 2014, which this model updates |
 | `w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)`; `Cc ~ lnorm(w)` | n/a | Not printed in Jamois 2019; see Assumptions and deviations |
-| `_pfs`: `e_conmed_bendamustine_haz` | log(0.18) | Figure 5, Bendamustine Yes:No HR 0.18 (0.0644-0.504); read at `CmeanIND = 0` |
-| `_pfs`: `e_cav_haz` | -0.00325 1/(ug/mL) | Back-solved from Figure 5, `CmeanIND` (only for CHOP/CVP) P05 HR 1.77 (250 ug/mL) and P95 HR 0.384 (720 ug/mL) vs 425 ug/mL |
-| `_pfs`: `e_tumsz_haz` | 3.16e-5 1/mm^2 | Back-solved from Figure 5, baseline tumour burden P95 HR 1.8 (18600 mm^2) vs 0 mm^2; reproduces P05 HR 1.04 (1340 mm^2) |
-| `_pfs`: `e_snp_fcgr2b_rs1050501_het_haz` | log(0.39) | Figure 5, FcgRIIB 232IT polymorphism Yes:No HR 0.39 (0.169-0.9) |
+| `_pfs`: `cov_conmed_bendamustine_haz` | log(0.18) | Figure 5, Bendamustine Yes:No HR 0.18 (0.0644-0.504); read at `CmeanIND = 0` |
+| `_pfs`: `cov_cav_haz` | -0.00325 1/(ug/mL) | Back-solved from Figure 5, `CmeanIND` (only for CHOP/CVP) P05 HR 1.77 (250 ug/mL) and P95 HR 0.384 (720 ug/mL) vs 425 ug/mL |
+| `_pfs`: `cov_tumsz_haz` | 3.16e-5 1/mm^2 | Back-solved from Figure 5, baseline tumour burden P95 HR 1.8 (18600 mm^2) vs 0 mm^2; reproduces P05 HR 1.04 (1340 mm^2) |
+| `_pfs`: `cov_snp_fcgr2b_rs1050501_het_haz` | log(0.39) | Figure 5, FcgRIIB 232IT polymorphism Yes:No HR 0.39 (0.169-0.9) |
 | `_pfs`: `lhr`, `hr <- exp(lhr)` | n/a | Methods Equation 1, `lambda(t) = lambda0(t) exp(beta^T X)`; exposure acts only in G-CHOP/CVP |
 
 # Deterministic checks of the model file
@@ -802,7 +802,7 @@ remaining flat across the entire exposure range in G-Benda.
   `(log(0.504) - log(0.0644)) / (2 * 1.96) = 0.525` -- more than twice the
   ~0.21-0.25 expected for a balanced 212-vs-189 treatment contrast at the
   CHOP/CVP median -- and matches the extrapolation uncertainty
-  `425 * SE(e_cav_haz) = 425 * 0.001236 = 0.525` produced when `CAV` enters
+  `425 * SE(cov_cav_haz) = 425 * 0.001236 = 0.525` produced when `CAV` enters
   uncentred at 0 (the same uncentred convention used in Figure 5 for tumour
   burden and in `Gibiansky_2019_obinutuzumab_pfs`). Second, under the
   `CmeanIND = 0` reading the implied G-Benda versus G-CHOP/CVP HR at

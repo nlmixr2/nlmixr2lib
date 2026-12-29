@@ -128,11 +128,11 @@ Rini_2013_axitinib_os <- function() {
     # the printed HR: the 95% CI (0.773, 0.968) is centred on -0.1450 on
     # the log scale, with half-width 1.96 * 0.0574, whereas log(0.866) =
     # -0.1439.
-    e_refractory_sorafenib_haz <- 0.751; label("Log hazard ratio for death, sorafenib- vs cytokine-refractory (unitless)") # Table 5 'Prior therapy': 0.751 (SE 0.232), HR 2.12 (1.35, 3.34)
-    e_ecog_ge1_haz <- 0.861; label("Log hazard ratio for death, ECOG PS 1 vs 0 (unitless)") # Table 5 'ECOG PS': 0.861 (SE 0.231), HR 2.37 (1.50, 3.72)
-    e_hgb_high_haz <- -1.06; label("Log hazard ratio for death, haemoglobin above vs at or below the sex-specific threshold (unitless)") # Table 5 'Hemoglobin, g/dL': -1.06 (SE 0.249), HR 0.348 (0.213, 0.567)
-    e_auc_axitinib_haz <- -0.145; label("Log hazard ratio for death per 100 h*ng/mL of mean daily axitinib AUC (1/(100 h*ng/mL))") # Table 5 'AUC, hxng/mL' (footnote d, per 100): -0.145 (SE 0.0574), HR 0.866 (0.773, 0.968)
-    e_dbp_haz <- -0.303; label("Log hazard ratio for death per 10 mmHg of maximum post-baseline diastolic blood pressure (1/(10 mmHg))") # Table 5 'dBP, mm Hg' (footnote f, per 10): -0.303 (SE 0.118), HR 0.739 (0.586, 0.931)
+    cov_refractory_sorafenib_haz <- 0.751; label("Log hazard ratio for death, sorafenib- vs cytokine-refractory (unitless)") # Table 5 'Prior therapy': 0.751 (SE 0.232), HR 2.12 (1.35, 3.34)
+    cov_ecog_ge1_haz <- 0.861; label("Log hazard ratio for death, ECOG PS 1 vs 0 (unitless)") # Table 5 'ECOG PS': 0.861 (SE 0.231), HR 2.37 (1.50, 3.72)
+    cov_hgb_high_haz <- -1.06; label("Log hazard ratio for death, haemoglobin above vs at or below the sex-specific threshold (unitless)") # Table 5 'Hemoglobin, g/dL': -1.06 (SE 0.249), HR 0.348 (0.213, 0.567)
+    cov_auc_axitinib_haz <- -0.145; label("Log hazard ratio for death per 100 h*ng/mL of mean daily axitinib AUC (1/(100 h*ng/mL))") # Table 5 'AUC, hxng/mL' (footnote d, per 100): -0.145 (SE 0.0574), HR 0.866 (0.773, 0.968)
+    cov_dbp_haz <- -0.303; label("Log hazard ratio for death per 10 mmHg of maximum post-baseline diastolic blood pressure (1/(10 mmHg))") # Table 5 'dBP, mm Hg' (footnote f, per 10): -0.303 (SE 0.118), HR 0.739 (0.586, 0.931)
 
     # Prognostic haemoglobin thresholds, fixed by design (Methods 'PK/PD
     # Modeling', taken from the second-line mRCC prognostic model the paper
@@ -150,11 +150,11 @@ Rini_2013_axitinib_os <- function() {
     hemoglobin_threshold <- hemoglobin_threshold_male * (1 - SEXF) + hemoglobin_threshold_female * SEXF
     hgb_high <- (HGB > hemoglobin_threshold)
 
-    lhr <- e_refractory_sorafenib_haz * REFRACTORY_SORAFENIB +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_hgb_high_haz * hgb_high +
-      e_auc_axitinib_haz * (AUC_AXITINIB - 375) / 100 +
-      e_dbp_haz * (DBP - 90) / 10
+    lhr <- cov_refractory_sorafenib_haz * REFRACTORY_SORAFENIB +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_hgb_high_haz * hgb_high +
+      cov_auc_axitinib_haz * (AUC_AXITINIB - 375) / 100 +
+      cov_dbp_haz * (DBP - 90) / 10
     hr <- exp(lhr)
   })
 }

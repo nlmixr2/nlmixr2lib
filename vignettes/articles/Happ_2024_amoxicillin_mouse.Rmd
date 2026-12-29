@@ -107,8 +107,8 @@ abstract and poster.
 | `lvc` | `log(14.8)` (mL) | Poster Figure 1: Central distribution volume/F naive = 14.8 mL (RSE < 36%) |
 | `lq` | `log(5.65)` (mL/h) | Poster Figure 1: Distributional clearance = 5.65 mL/h (RSE < 36%) |
 | `lvp` | `fixed(log(36))` (mL) | Poster Figure 1: Peripheral distribution volume/F = 36 mL* (fixed during model development) |
-| `e_dis_infect_active_cl` | `log(23.8 / 35.7)` (unitless) | Poster Figure 1: CL/F superinfection = 23.8 vs naive 35.7 mL/h (66.7%, Abstract Results, p < 0.01) |
-| `e_dis_infect_active_vc` | `log(30.1 / 14.8)` (unitless) | Poster Figure 1: Vc/F superinfection = 30.1 vs naive 14.8 mL (203.4%; 204% in Abstract Results, p < 0.01) |
+| `cov_dis_infect_active_cl` | `log(23.8 / 35.7)` (unitless) | Poster Figure 1: CL/F superinfection = 23.8 vs naive 35.7 mL/h (66.7%, Abstract Results, p < 0.01) |
+| `cov_dis_infect_active_vc` | `log(30.1 / 14.8)` (unitless) | Poster Figure 1: Vc/F superinfection = 30.1 vs naive 14.8 mL (203.4%; 204% in Abstract Results, p < 0.01) |
 | `etalka`, `etalcl`, `etalvc`, `etalq`, `etalvp` | `fixed(0)` | Not reported in abstract or poster (76 serum samples from 76 mice) |
 | `expSd` | `0.433` (unitless) | Poster Figure 1: SD additive residual error, log scale = 0.433 |
 | `Cc ~ lnorm(expSd)` | Log-additive residual error | Poster Figure 1: SD additive residual error, log scale |
@@ -574,8 +574,8 @@ Notice the distinction between the two half-life columns:
   typical values for naive and superinfected mice (`CL/F`: 35.7 vs 23.8 mL/h;
   `Vc/F`: 14.8 vs 30.1 mL), while the abstract text quotes infected `CL` as
   66.7% and `Vc` as 204% of naive estimates. Encoding
-  `e_dis_infect_active_cl = log(23.8 / 35.7)` (`66.67%`) and
-  `e_dis_infect_active_vc = log(30.1 / 14.8)` (`203.38%`, consistent with 204%
+  `cov_dis_infect_active_cl = log(23.8 / 35.7)` (`66.67%`) and
+  `cov_dis_infect_active_vc = log(30.1 / 14.8)` (`203.38%`, consistent with 204%
   within three-significant-figure rounding of 14.8 and 30.1) reproduces the
   printed Figure 1 point estimates exactly.
 * **Fixed peripheral volume.** `Vp/F = 36 mL` is wrapped in `fixed(log(36))`

@@ -104,21 +104,21 @@ across all four models.
 ```{r source-trace, echo = FALSE}
 tibble::tribble(
   ~Model, ~`Parameter / equation`, ~Value, ~`Source location`,
-  "Cohn_2017_ramucirumab_os", "e_ctrough_haz (per log2 doubling)", "log(0.605) = -0.5025", "Supplemental Table 3, OS multivariate HR 0.605 (95% CI 0.494, 0.741), p < 0.0001",
-  "Cohn_2017_ramucirumab_os", "lhr = e_ctrough_haz * log2(CTROUGH / 62.6)", "centred at 62.6 ug/mL", "Supplemental Table 3 footnote (1) (log2 transform); Figure 2a 50th percentile (62.6 ug/mL)",
-  "Cohn_2017_ramucirumab_pfs", "e_ctrough_haz (per log2 doubling)", "log(0.681) = -0.3842", "Supplemental Table 3, PFS multivariate HR 0.681 (95% CI 0.569, 0.814), p < 0.0001",
-  "Cohn_2017_ramucirumab_pfs", "lhr = e_ctrough_haz * log2(CTROUGH / 62.6)", "centred at 62.6 ug/mL", "Supplemental Table 3 footnote (1) (log2 transform); Figure 2b 50th percentile (62.6 ug/mL)",
+  "Cohn_2017_ramucirumab_os", "cov_ctrough_haz (per log2 doubling)", "log(0.605) = -0.5025", "Supplemental Table 3, OS multivariate HR 0.605 (95% CI 0.494, 0.741), p < 0.0001",
+  "Cohn_2017_ramucirumab_os", "lhr = cov_ctrough_haz * log2(CTROUGH / 62.6)", "centred at 62.6 ug/mL", "Supplemental Table 3 footnote (1) (log2 transform); Figure 2a 50th percentile (62.6 ug/mL)",
+  "Cohn_2017_ramucirumab_pfs", "cov_ctrough_haz (per log2 doubling)", "log(0.681) = -0.3842", "Supplemental Table 3, PFS multivariate HR 0.681 (95% CI 0.569, 0.814), p < 0.0001",
+  "Cohn_2017_ramucirumab_pfs", "lhr = cov_ctrough_haz * log2(CTROUGH / 62.6)", "centred at 62.6 ug/mL", "Supplemental Table 3 footnote (1) (log2 transform); Figure 2b 50th percentile (62.6 ug/mL)",
   "Both quartile models", "ctrough_q1_cut (fixed)", "49.7 ug/mL", "Figure 2a/2b caption: Q1 (<25%) < 49.7 ug/mL",
   "Both quartile models", "ctrough_q2_cut (fixed)", "62.6 ug/mL", "Figure 2a/2b caption: Q2 (25% to <50%) 49.7 to < 62.6 ug/mL",
   "Both quartile models", "ctrough_q3_cut (fixed)", "81.1 ug/mL", "Figure 2a/2b caption: Q3 (50% to <75%) 62.6 to < 81.1 ug/mL; Q4 >= 81.1 ug/mL",
-  "Cohn_2017_ramucirumab_os_quartile", "e_ctrough_q1_haz", "log(1.311) = 0.2708", "Table 2, OS RAM + FOLFIRI Q1 vs PBO: HR 1.311 (1.024, 1.678), p = 0.0314",
-  "Cohn_2017_ramucirumab_os_quartile", "e_ctrough_q2_haz", "log(0.954) = -0.0471", "Table 2, OS RAM + FOLFIRI Q2 vs PBO: HR 0.954 (0.736, 1.238), p = 0.7249",
-  "Cohn_2017_ramucirumab_os_quartile", "e_ctrough_q3_haz", "log(0.604) = -0.5042", "Table 2, OS RAM + FOLFIRI Q3 vs PBO: HR 0.604 (0.459, 0.795), p = 0.0003",
-  "Cohn_2017_ramucirumab_os_quartile", "e_ctrough_q4_haz", "log(0.657) = -0.4201", "Table 2, OS RAM + FOLFIRI Q4 vs PBO: HR 0.657 (0.500, 0.865), p = 0.0027",
-  "Cohn_2017_ramucirumab_pfs_quartile", "e_ctrough_q1_haz", "log(0.932) = -0.0704", "Table 2, PFS RAM + FOLFIRI Q1 vs PBO: HR 0.932 (0.739, 1.175), p = 0.5516",
-  "Cohn_2017_ramucirumab_pfs_quartile", "e_ctrough_q2_haz", "log(0.957) = -0.0440", "Table 2, PFS RAM + FOLFIRI Q2 vs PBO: HR 0.957 (0.763, 1.200), p = 0.7013",
-  "Cohn_2017_ramucirumab_pfs_quartile", "e_ctrough_q3_haz", "log(0.684) = -0.3798", "Table 2, PFS RAM + FOLFIRI Q3 vs PBO: HR 0.684 (0.542, 0.864), p = 0.0014",
-  "Cohn_2017_ramucirumab_pfs_quartile", "e_ctrough_q4_haz", "log(0.546) = -0.6051", "Table 2, PFS RAM + FOLFIRI Q4 vs PBO: HR 0.546 (0.434, 0.688), p < 0.0001",
+  "Cohn_2017_ramucirumab_os_quartile", "cov_ctrough_q1_haz", "log(1.311) = 0.2708", "Table 2, OS RAM + FOLFIRI Q1 vs PBO: HR 1.311 (1.024, 1.678), p = 0.0314",
+  "Cohn_2017_ramucirumab_os_quartile", "cov_ctrough_q2_haz", "log(0.954) = -0.0471", "Table 2, OS RAM + FOLFIRI Q2 vs PBO: HR 0.954 (0.736, 1.238), p = 0.7249",
+  "Cohn_2017_ramucirumab_os_quartile", "cov_ctrough_q3_haz", "log(0.604) = -0.5042", "Table 2, OS RAM + FOLFIRI Q3 vs PBO: HR 0.604 (0.459, 0.795), p = 0.0003",
+  "Cohn_2017_ramucirumab_os_quartile", "cov_ctrough_q4_haz", "log(0.657) = -0.4201", "Table 2, OS RAM + FOLFIRI Q4 vs PBO: HR 0.657 (0.500, 0.865), p = 0.0027",
+  "Cohn_2017_ramucirumab_pfs_quartile", "cov_ctrough_q1_haz", "log(0.932) = -0.0704", "Table 2, PFS RAM + FOLFIRI Q1 vs PBO: HR 0.932 (0.739, 1.175), p = 0.5516",
+  "Cohn_2017_ramucirumab_pfs_quartile", "cov_ctrough_q2_haz", "log(0.957) = -0.0440", "Table 2, PFS RAM + FOLFIRI Q2 vs PBO: HR 0.957 (0.763, 1.200), p = 0.7013",
+  "Cohn_2017_ramucirumab_pfs_quartile", "cov_ctrough_q3_haz", "log(0.684) = -0.3798", "Table 2, PFS RAM + FOLFIRI Q3 vs PBO: HR 0.684 (0.542, 0.864), p = 0.0014",
+  "Cohn_2017_ramucirumab_pfs_quartile", "cov_ctrough_q4_haz", "log(0.546) = -0.6051", "Table 2, PFS RAM + FOLFIRI Q4 vs PBO: HR 0.546 (0.434, 0.688), p < 0.0001",
   "All four models", "hr = exp(lhr); baseline hazard h0(t)", "not encoded", "Semiparametric Cox proportional-hazards model (SAS PROC PHREG)"
 ) |>
   knitr::kable()

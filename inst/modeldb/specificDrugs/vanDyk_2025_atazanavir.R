@@ -233,25 +233,25 @@ vanDyk_2025_atazanavir <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability of the fixed-dose combination (fraction)") # Poster Table 4 F 1 FIX
 
-    e_fdc0_fdepot <- -0.222
+    cov_fdc0_fdepot <- -0.222
     label("Change in F with separate (non-FDC) ATV and RTV tablets (fraction)") # Poster Table 4 non-FDC change in F -22.2% (-16.0 to -33.7)
 
     # Rifampicin induction, adult-derived simulation assumptions from Kengo
     # et al. (poster Methods and Table 4 footnote c); not estimated here.
-    e_rif_qd_cl <- fixed(3.12)
+    cov_rif_qd_cl <- fixed(3.12)
     label("Fold-change in CL with rifampicin and once-daily ATV/r (unitless)") # Poster Table 4 CL change due to rifampicin (OD) 3.12 FIX
-    e_rif_bid_cl <- fixed(2.04)
+    cov_rif_bid_cl <- fixed(2.04)
     label("Fold-change in CL with rifampicin and twice-daily ATV/r (unitless)") # Poster Table 4 CL change due to rifampicin (BD) 2.04 FIX
-    e_rif_qd_fdepot <- fixed(-0.53)
+    cov_rif_qd_fdepot <- fixed(-0.53)
     label("Change in F with rifampicin and once-daily ATV/r (fraction)") # Poster Table 4 F change due to rifampicin (OD) -53.0% FIX
 
-    e_selfadmin_iov <- fixed(1.43)
+    cov_selfadmin_iov <- fixed(1.43)
     label("Multiplier on the between-occasion eta of F after an unobserved dose (unitless)") # Poster Table 4 scaling factor on BOV for unobserved dose 1.43 FIX
 
     # Standard allometric exponents; not printed in abstract or poster.
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL and Q; assumed (unitless)") # Standard allometric exponent, unstated in abstract/poster
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc and Vp; assumed (unitless)") # Standard allometric exponent, unstated in abstract/poster
 
     # Log-normal variance conversion: omega^2 = log((CV/100)^2 + 1).
@@ -304,21 +304,21 @@ vanDyk_2025_atazanavir <- function() {
       oc5 * etaiov_fdepot_5 + oc6 * etaiov_fdepot_6
 
     # An unobserved dose inflates the bioavailability occasion eta.
-    iov_scale_f <- 1 + (e_selfadmin_iov - 1) * SELFADMIN
+    iov_scale_f <- 1 + (cov_selfadmin_iov - 1) * SELFADMIN
 
     # Rifampicin regimen factors; all collapse to 1 when CONMED_RIF = 0.
     rif_qd <- CONMED_RIF * (1 - REGI_BID)
     rif_bid <- CONMED_RIF * REGI_BID
-    cl_rif <- 1 + (e_rif_qd_cl - 1) * rif_qd + (e_rif_bid_cl - 1) * rif_bid
-    fdepot_rif <- 1 + e_rif_qd_fdepot * rif_qd
+    cl_rif <- 1 + (cov_rif_qd_cl - 1) * rif_qd + (cov_rif_bid_cl - 1) * rif_bid
+    fdepot_rif <- 1 + cov_rif_qd_fdepot * rif_qd
 
     # Separate tablets lower bioavailability relative to the FDC reference.
-    fdepot_form <- 1 + e_fdc0_fdepot * (1 - FORM_FDC)
+    fdepot_form <- 1 + cov_fdc0_fdepot * (1 - FORM_FDC)
 
-    cl <- exp(lcl + etalcl) * (FFM / 21)^e_ffm_cl * cl_rif
-    vc <- exp(lvc) * (FFM / 21)^e_ffm_vc
-    q <- exp(lq) * (FFM / 21)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 21)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 21)^cov_ffm_cl * cl_rif
+    vc <- exp(lvc) * (FFM / 21)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 21)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 21)^cov_ffm_vc
     tlag <- exp(ltlag + iov_tlag)
     d1 <- exp(ld1)
     ka <- exp(lka + iov_ka)

@@ -62,14 +62,14 @@ collects them.
 | `lka_excess` | `log(0.0448)` 1/h | Table 3, DKa; Eq. 4 |
 | `lkel_hemodialysis` | `log(0.0454)` 1/h | Table 3, Kdialysis; Eq. 3 |
 | `lfdepot` | `fixed(log(1))` | Methods, "F was not identifiable and was fixed as 1" |
-| `e_crcl_cl` | `0.00500` per mL/min | Table 3, CL_CrCl_COV; Eq. 6 |
+| `cov_crcl_cl` | `0.00500` per mL/min | Table 3, CL_CrCl_COV; Eq. 6 |
 | `etalcl_nonesrd`, `etalvc_nonesrd` | 0.106, 0.123 (cov), 0.194 | Table 3, omega2 CL, covV_CL, omega2 V |
 | `etalcl_esrd`, `etalvc_esrd` | 0.182, 0.245 (cov), 0.561 | Table 3, omega2 CL_ESRD, covV_CL_ESRD, omega2 V_ESRD |
 | `etalka` | 0.166 | Table 3, omega2 Ka |
 | `expSd` | 0.234 | Table 3, SD with sigma2 fixed to 1; Eq. 5 |
 | `kel = cl/vc + RRT_HEMODIAL_ACTIVE * kel_hemodialysis` | -- | Eq. 3 |
 | `ka = (ka_excess + cl/vc) * exp(etalka)` | -- | Eq. 4 |
-| `cl = TVCL * (1 + e_crcl_cl * (CRCL - 31))` | -- | Eq. 6 (printed `3100`, see Assumptions) and Eq. 9 |
+| `cl = TVCL * (1 + cov_crcl_cl * (CRCL - 31))` | -- | Eq. 6 (printed `3100`, see Assumptions) and Eq. 9 |
 | `Cc ~ lnorm(expSd)` | -- | Eq. 5 |
 
 ```{r model}

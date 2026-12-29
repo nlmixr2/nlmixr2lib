@@ -151,12 +151,12 @@ Baalbaki_2023_imatinib <- function() {
 
     # Covariate effects on CL/Fu: exp(theta) printed, so the power exponent
     # on (covariate / reference) is log(<Table 2 value>).
-    e_wt_cl <- log(1.38); label("Power exponent of (WT/75) on unbound apparent clearance (unitless)") # Baalbaki 2023 Table 2 'Bodyweight (kg)' = 1.38 (RSE 3.7%) = exp(theta)
-    e_age_cl <- log(0.594); label("Power exponent of (AGE/50) on unbound apparent clearance (unitless)") # Baalbaki 2023 Table 2 'Age (years)' = 0.594 (RSE 1.9%) = exp(theta)
-    e_alb_cl <- log(1.174); label("Power exponent of (ALB/34) on unbound apparent clearance (unitless)") # Baalbaki 2023 Table 2 'Albumin' = 1.174 (RSE 3.2%) = exp(theta)
+    cov_wt_cl <- log(1.38); label("Power exponent of (WT/75) on unbound apparent clearance (unitless)") # Baalbaki 2023 Table 2 'Bodyweight (kg)' = 1.38 (RSE 3.7%) = exp(theta)
+    cov_age_cl <- log(0.594); label("Power exponent of (AGE/50) on unbound apparent clearance (unitless)") # Baalbaki 2023 Table 2 'Age (years)' = 0.594 (RSE 1.9%) = exp(theta)
+    cov_alb_cl <- log(1.174); label("Power exponent of (ALB/34) on unbound apparent clearance (unitless)") # Baalbaki 2023 Table 2 'Albumin' = 1.174 (RSE 3.2%) = exp(theta)
 
     # Relative bioavailability of a dose given through a nasogastric tube.
-    e_route_ngt_fdepot <- log(0.656); label("Log relative bioavailability of a nasogastric-tube dose vs an oral tablet (unitless)") # Baalbaki 2023 Table 2 'Fnasogastric tube' = 0.656 (RSE 8.7%)
+    cov_route_ngt_fdepot <- log(0.656); label("Log relative bioavailability of a nasogastric-tube dose vs an oral tablet (unitless)") # Baalbaki 2023 Table 2 'Fnasogastric tube' = 0.656 (RSE 8.7%)
 
     # Box-Cox shape of the clearance random effect (Petersson form). The
     # predecessor control stream applies it to ETA(1) on CL (Bartelink 2021
@@ -188,8 +188,8 @@ Baalbaki_2023_imatinib <- function() {
     # (Bartelink 2021 Supplement S1 Eq 2), i.e. as power functions. Reference
     # values are the predecessor control stream's MEANBW = 75, MEANAG = 50,
     # MEANALB = 34 (Bartelink 2021 Supplement S3).
-    cl <- exp(lcl + e_wt_cl * log(WT / 75) + e_age_cl * log(AGE / 50) +
-      e_alb_cl * log(ALB / 34) + phi_lcl)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 75) + cov_age_cl * log(AGE / 50) +
+      cov_alb_cl * log(ALB / 34) + phi_lcl)
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
     kd <- exp(lkd)
@@ -202,7 +202,7 @@ Baalbaki_2023_imatinib <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    f(depot) <- exp(e_route_ngt_fdepot * ROUTE_NGT)
+    f(depot) <- exp(cov_route_ngt_fdepot * ROUTE_NGT)
 
     # Unbound concentration in ug/L (dose in mg, volume in L).
     Cu <- 1000 * central / vc
