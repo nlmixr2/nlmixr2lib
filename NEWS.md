@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chen 2017 S-atenolol rat brain microdialysis model ([doi:10.1186/s12987-017-0078-x](https://doi.org/10.1186/s12987-017-0078-x)) -- integrated arterial-venous-brain microdialysis popPK in male Sprague-Dawley rats, estimating blood-brain barrier influx/efflux clearances (Kp,uu,brain = 0.040).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
