@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Thoueille 2024 cabotegravir oral and long-acting intramuscular population PK model ([doi:10.1002/cpt.3240](https://doi.org/10.1002/cpt.3240)) -- real-world people with HIV in the Swiss HIV Cohort Study.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
