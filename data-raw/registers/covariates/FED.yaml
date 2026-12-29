@@ -30,5 +30,6 @@ example_models:
 - Comisar_2025b_rimegepant.R
 - Marshall_2021_ertugliflozin_auc.R
 - Marshall_2021_ertugliflozin_cmax.R
+- Schmith_2015_alitretinoin_triglyceride.R
 gloss: canonical for fed-vs-fasted dose-record indicator
 section: Formulation / assay / study
