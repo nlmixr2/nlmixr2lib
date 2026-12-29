@@ -964,12 +964,16 @@ navbar:
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Artefenomel (Andrews 2021)"
         href: articles/Andrews_2021_artefenomel.html
+      - text: "Artefenomel (Macintyre 2017)"
+        href: articles/Macintyre_2017_artefenomel_piperaquine.html
       - text: "Artefenomel (McCarthy 2016)"
         href: articles/McCarthy_2016_artefenomel.html
       - text: "Artefenomel fullstudy (Andrews 2021)"
         href: articles/Andrews_2021_artefenomel.html
       - text: "Artefenomel piperaquine (AbdRahman 2024)"
         href: articles/AbdRahman_2024_artefenomel_piperaquine.html
+      - text: "Artefenomel piperaquine acpr28 (Macintyre 2017)"
+        href: articles/Macintyre_2017_artefenomel_piperaquine.html
       - text: "Artemether (Ding 2026)"
         href: articles/Ding_2026_artemether_lumefantrine_amodiaquine.html
       - text: "Artemether (Hietala 2010)"
@@ -11834,6 +11838,8 @@ navbar:
         href: articles/Hoglund_2012_piperaquine.html
       - text: "Piperaquine (Hoglund 2017)"
         href: articles/Hoglund_2017_piperaquine.html
+      - text: "Piperaquine (Macintyre 2017)"
+        href: articles/Macintyre_2017_artefenomel_piperaquine.html
       - text: "Piperaquine (Sambol 2015)"
         href: articles/Sambol_2015_piperaquine.html
       - text: "Piperaquine (Smit 2019)"
@@ -19692,6 +19698,7 @@ articles:
   - articles/Machacek_2024_huntington_nfl
   - articles/Machavaram_2013_interleukin6_cyp3a_pbpk
   - articles/Maciel_2024_quinine
+  - articles/Macintyre_2017_artefenomel_piperaquine
   - articles/Mackova_2026_fluconazole
   - articles/Macpherson_2015_rosuvastatin
   - articles/Madrasi_2014_tenofovir_qsp

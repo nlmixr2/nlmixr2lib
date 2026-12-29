@@ -14,7 +14,16 @@ source_aliases:
     name (`Emesis on F1`, theta26) for the sponsor''s desvenlafaxine pediatric popPK
     model.'
   from: bullet
-example_models: FDA_2018_desvenlafaxine.R
+- alias: Vomiters
+  note: '`Vomiters` / `Fvom` -- Macintyre 2017 Additional file 3 Tables 1-4 (rows
+    ''Vomiters'' and ''Fvom: Relative Oral Bioavailability in Vomiters''); a per-subject
+    flag for vomiting after the single dose that was not followed by a successful
+    re-dose within 5 minutes.'
+  from: bullet
+example_models:
+- FDA_2018_desvenlafaxine.R
+- Macintyre_2017_artefenomel.R
+- Macintyre_2017_piperaquine.R
 notes: Member of the `AE_<EVENT>` family founded by `AE_DIARRHEA`; the same per-dose-record
   versus per-subject guidance applies, and a model should say in its `notes` which
   one the source used (the FDA 2018 desvenlafaxine review does not say). Distinct

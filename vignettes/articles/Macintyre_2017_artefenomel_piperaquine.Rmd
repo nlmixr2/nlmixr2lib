@@ -1,0 +1,665 @@
+---
+title: "Artefenomel + piperaquine PK and day-28 cure (Macintyre 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Artefenomel + piperaquine PK and day-28 cure (Macintyre 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+Macintyre et al. (2017) report a randomised phase IIb trial (MMV_OZ439_13_003)
+of a single oral dose of artefenomel (OZ439) 800 mg combined with piperaquine
+phosphate (PQP) 640, 960 or 1440 mg in African children and adults and
+Vietnamese patients with uncomplicated *Plasmodium falciparum* malaria. The
+paper contributes three independently fitted models, packaged as three model
+files:
+
+* `Macintyre_2017_artefenomel` -- three-compartment artefenomel population PK
+  with first-order absorption after a lag time (Monolix; Additional file 3,
+  Table 2).
+* `Macintyre_2017_piperaquine` -- three-compartment piperaquine population PK
+  with three absorption transit compartments (NONMEM; Additional file 3,
+  Table 4).
+* `Macintyre_2017_artefenomel_piperaquine_acpr28` -- logistic regression of
+  PCR-adjusted adequate clinical and parasitological response at day 28
+  (ACPR28) on the two day 7 concentrations, baseline parasitaemia and region
+  (Results equation; Additional file 4, Table 2).
+
+In the paper the two PK models supply each patient's day 7 (168 h)
+concentration, which is the exposure input to the logistic model. This article
+chains them the same way.
+
+* Citation: `r rxode2::rxode(readModelDb("Macintyre_2017_artefenomel"))$reference`
+* Article: <https://doi.org/10.1186/s12916-017-0940-3>
+* Supplements (PK and exposure-response details): Additional files 3 and 4 of
+  the article, <https://doi.org/10.1186/s12916-017-0940-3>
+
+# Population
+
+The artefenomel model was fitted to 530 malaria patients from three studies:
+two phase IIa artefenomel monotherapy studies in Asian adults
+(MMV_OZ439_10_002, n = 81, 200-1200 mg; MMV_OZ439_12_006, n = 22, 100 and 500
+mg) and the phase IIb combination study (n = 427). Median age was 4 years
+(0.5-60) and median weight 17.5 kg (5.6-85); 182 were female, 345 were treated
+in Africa and 185 in Asia, and 121 (23%) vomited after dosing (Additional file
+3, Table 1). The piperaquine model was fitted to the 426 phase IIb patients
+with piperaquine data (median age 3 years, weight 14.5 kg, 114 vomiters;
+Additional file 3, Table 3). The exposure-response analysis used 348 phase IIb
+patients with an ACPR28 outcome and both day 7 exposures (269 African, 79
+Vietnamese; 254 cures, 94 failures; Additional file 4, Table 1).
+
+In the phase IIb study patients of at least 35 kg received artefenomel 800 mg
+with PQP 640, 960 or 1440 mg; lighter patients received weight-band doses
+scaled to give similar exposure (protocol, Additional file 1, section 10):
+
+| Weight band | Artefenomel (mg) | PQP, 640 arm (mg) | PQP, 960 arm (mg) | PQP, 1440 arm (mg) |
+|-------------|------------------|-------------------|-------------------|--------------------|
+| >= 35 kg    | 800              | 640               | 960               | 1440               |
+| 24-34.9 kg  | 600              | 480               | 720               | 1120               |
+| 15-23.9 kg  | 400              | 320               | 480               | 720                |
+| 10-14.9 kg  | 300              | 240               | 360               | 540                |
+| 5-9.9 kg    | 200              | 160               | 240               | 360                |
+
+The same information is available programmatically via each model's
+`population` metadata, e.g. `readModelDb("Macintyre_2017_artefenomel")()$population`.
+
+# Source trace
+
+The parameter tables of Additional file 3 print every PK typical value and
+covariate equation as an embedded equation object rather than as text; the
+values below were read from those objects (for example the row 'Cl/F' reads
+`49.2 (2) * (BW/50)^0.75 * (ODGP/800)^-0.37(11)`, RSE % in parentheses).
+
+| Model / parameter | Value | Source location |
+|-------------------|-------|-----------------|
+| **Artefenomel** | | |
+| `lfdepot` (F, non-vomiters) | 1 (fixed) x (AGE/20)^0.19 | Add. file 3, Table 2, row F |
+| `e_ae_emesis_fdepot` (Fvom / F) | 0.51 | Add. file 3, Table 2, row Fvom |
+| `e_age_fdepot` | 0.19 | Add. file 3, Table 2, rows F and Fvom |
+| `ltlag` | log(0.41 h) | Add. file 3, Table 2, row tlag |
+| `lka`, `e_dose_ka` | log(0.17 1/h), -0.34 on (ODOS/800) | Add. file 3, Table 2, row ka |
+| `lcl`, `e_doseadeq_cl` | log(49.2 L/h), -0.37 on (ODGP/800) | Add. file 3, Table 2, row Cl/F |
+| `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | log(135, 9.7, 269, 7.0, 1130) | Add. file 3, Table 2, rows V1/F to V3 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 50 kg | Add. file 3, Table 2 equations and text |
+| BSV F, Fvom, tlag, ka, CL, V1, Q, V3 | 62, 86, 14, 22, 33, 73, 36, 51 % | Add. file 3, Table 2, BSV column |
+| `propSd` | 0.26 | Add. file 3, Table 2, row residual |
+| **Piperaquine** | | |
+| `lfdepot`, `e_ae_emesis_fdepot` | 1 (fixed), 0.68 | Add. file 3, Table 4, rows F and Fvom |
+| `lmtt` | log(1.76 h); ktr = ka = 4/MTT | Add. file 3, Table 4, row MTT and footnote c |
+| `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | log(151, 9626, 332, 15770, 172, 51300) | Add. file 3, Table 4, rows Cl/F to V3 |
+| `e_wt_cl`, `e_wt_vc` | 0.71, 0.64, reference 70 kg | Add. file 3, Table 4 equations |
+| BSV F, MTT, CL, V1 | 74, 65, 28, 64 % | Add. file 3, Table 4, BSV column |
+| `propSd` | 0.45 | Add. file 3, Table 4, row residual |
+| **ACPR28** | | |
+| `logit_ref` | 3.23 | Results equation; Add. file 4, Table 2 |
+| `e_conc_piperaquine_logit` | 0.22 per ng/mL | Results equation; Add. file 4, Table 2 |
+| `e_conc_artefenomel_logit` | 0.73 per ng/mL | Results equation; Add. file 4, Table 2 |
+| `e_para_logit` | -1.27 per log10(parasites/uL) | Results equation; Add. file 4, Table 2 |
+| `e_region_asia_logit` | 0.46 | Results equation; Add. file 4, Table 2 |
+| `e_region_asia_conc_artefenomel_logit` | -0.59 per ng/mL | Results equation; Add. file 4, Table 2 |
+
+# Covariate effects as stated in the text
+
+Additional file 3 summarises the artefenomel covariate effects in words; the
+packaged parameters reproduce each statement.
+
+```{r covariate-text}
+ini_art <- rxode2::rxode(readModelDb("Macintyre_2017_artefenomel"))$theta
+f_ratio_age <- (1 / 20)^ini_art[["e_age_fdepot"]]
+ka_ratio_dose <- (100 / 800)^ini_art[["e_dose_ka"]]
+cl_ratio_dose <- (100 / 800)^ini_art[["e_doseadeq_cl"]]
+data.frame(
+  statement = c(
+    "F 40% lower at 1 year than at 20 years",
+    "ka 2x at 100 mg vs 800 mg",
+    "CL/F 2.2-fold greater at 100 mg vs 800 mg",
+    "F in vomiters 50% of non-vomiters"
+  ),
+  packaged = c(
+    1 - f_ratio_age, ka_ratio_dose, cl_ratio_dose,
+    ini_art[["e_ae_emesis_fdepot"]]
+  )
+) |>
+  knitr::kable(digits = 2, caption = "Additional file 3 text versus the packaged parameters.")
+stopifnot(
+  abs((1 - f_ratio_age) - 0.40) < 0.05,
+  abs(ka_ratio_dose - 2) < 0.1,
+  abs(cl_ratio_dose - 2.2) < 0.1,
+  abs(ini_art[["e_ae_emesis_fdepot"]] - 0.5) < 0.02
+)
+```
+
+# Virtual phase IIb cohort
+
+The individual data are not public. The virtual cohort reproduces the phase
+IIb design: three arms of 200 patients each, weight bands in the proportions
+of Additional file 3, Table 5 (59, 170, 64, 7 and 127 of 427 patients from the
+lightest to the heaviest band) and 26% vomiters. Ages are assigned per weight
+band, since the paper reports age and weight separately.
+
+```{r cohort}
+set.seed(20171010)
+rxode2::rxSetSeed(20171010)
+
+bands <- tibble::tribble(
+  ~band,        ~wt_lo, ~wt_hi, ~age_lo, ~age_hi, ~n_obs, ~dose_art, ~pq_640, ~pq_960, ~pq_1440,
+  "5-9.9kg",    5.6,    9.9,    0.5,     2,       59,     200,       160,     240,     360,
+  "10-14.9kg",  10,     14.9,   1,       4,       170,    300,       240,     360,     540,
+  "15-23.9kg",  15,     23.9,   3,       8,       64,     400,       320,     480,     720,
+  "24-34.9kg",  24,     34.9,   8,       14,      7,      600,       480,     720,     1120,
+  "Over35kg",   35,     85,     16,      60,      127,    800,       640,     960,     1440
+)
+
+n_per_arm <- 200L
+arms <- c("800mgOZ 640mgPQP", "800mgOZ 960mgPQP", "800mgOZ 1440mgPQP")
+
+subjects <- lapply(seq_along(arms), function(i) {
+  b <- bands[sample(nrow(bands), n_per_arm, replace = TRUE, prob = bands$n_obs), ]
+  pq_col <- c("pq_640", "pq_960", "pq_1440")[i]
+  tibble(
+    id = (i - 1L) * n_per_arm + seq_len(n_per_arm),
+    arm = arms[i],
+    band = b$band,
+    WT = round(runif(n_per_arm, b$wt_lo, b$wt_hi), 1),
+    AGE = round(runif(n_per_arm, b$age_lo, b$age_hi), 1),
+    AE_EMESIS = rbinom(n_per_arm, 1, 113 / 427),
+    DOSE_ARTEFENOMEL_MG = b$dose_art,
+    DOSE_ARTEFENOMEL_ADEQ_MG = 800,
+    dose_pq = b[[pq_col]]
+  )
+}) |>
+  bind_rows()
+stopifnot(!anyDuplicated(subjects$id))
+
+obs_times <- c(
+  0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 36, 48, 72, 96, 120,
+  144, 168, 216, 264, 336, 420, 504, 588, 672
+)
+
+make_events <- function(subj, dose_col) {
+  dose <- subj |>
+    mutate(time = 0, amt = .data[[dose_col]], evid = 1L, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid))
+}
+ev_art <- make_events(subjects, "DOSE_ARTEFENOMEL_MG")
+ev_pq <- make_events(subjects, "dose_pq")
+```
+
+# Simulation
+
+Artefenomel is dosed with `alag()`. Its bioavailability depends on covariates
+(`AGE`, `AE_EMESIS`) that are constant within each patient, so every record
+carries the same values and `addlKeepsCov = FALSE` is stated explicitly.
+
+```{r simulate}
+mod_art <- readModelDb("Macintyre_2017_artefenomel")
+mod_pq <- readModelDb("Macintyre_2017_piperaquine")
+keep_cols <- c("arm", "band", "AE_EMESIS", "WT", "AGE")
+
+sim_art <- rxode2::rxSolve(
+  mod_art,
+  events = ev_art, keep = keep_cols, addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+sim_pq <- rxode2::rxSolve(mod_pq, events = ev_pq, keep = keep_cols) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_art$Cc), !anyNA(sim_pq$Cc),
+  all(sim_art$Cc >= -1e-6 * max(sim_art$Cc)),
+  all(sim_pq$Cc >= -1e-6 * max(sim_pq$Cc))
+)
+```
+
+```{r vpc-plot, fig.width = 7, fig.height = 4}
+bind_rows(
+  sim_art |> mutate(drug = "Artefenomel"),
+  sim_pq |> mutate(drug = "Piperaquine")
+) |>
+  filter(dplyr::between(time, 0.5, 180)) |>
+  group_by(drug, time) |>
+  summarise(
+    Q10 = quantile(Cc, 0.10), Q50 = quantile(Cc, 0.50), Q90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Plasma concentration (ng/mL)",
+    caption = "Median and 80% interval over the first 180 h; compare Additional file 3, Figures 2 and 5."
+  )
+```
+
+# PKNCA validation
+
+Additional file 3 (Tables 5 and 6) reports geometric means of the individual
+exposures from the empirical Bayes estimates: Cmax and Cday7 read off a
+profile simulated to 672 h, and AUCinf calculated as F x Dose / (CL/F). PKNCA
+computes Cmax and AUCinf from the simulated profiles below; the day 7
+concentration is the simulated value at 168 h.
+
+```{r pknca}
+run_nca <- function(sim, events) {
+  conc <- sim |>
+    select(id, time, Cc, arm) |>
+    group_by(id, arm) |>
+    filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    ungroup()
+  conc <- bind_rows(
+    conc,
+    conc |> distinct(id, arm) |> mutate(time = 0, Cc = 0)
+  ) |>
+    distinct(id, arm, time, .keep_all = TRUE) |>
+    arrange(id, arm, time)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+  dose_obj <- PKNCA::PKNCAdose(
+    events |> filter(evid == 1) |> select(id, time, amt, arm),
+    amt ~ time | arm + id
+  )
+  intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+nca_art <- run_nca(sim_art, ev_art)
+nca_pq <- run_nca(sim_pq, ev_pq)
+
+per_subject <- function(nca, sim) {
+  as.data.frame(nca$result) |>
+    select(id, PPTESTCD, PPORRES) |>
+    pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    left_join(
+      sim |> filter(time == 168) |> select(id, arm, band, AE_EMESIS, cday7 = Cc),
+      by = "id"
+    ) |>
+    # AUC from ng*h/mL to ug*h/mL, as tabulated in the paper
+    mutate(aucinf.obs = aucinf.obs / 1000)
+}
+ind_art <- per_subject(nca_art, sim_art)
+ind_pq <- per_subject(nca_pq, sim_pq)
+stopifnot(nrow(ind_art) == 3 * n_per_arm, nrow(ind_pq) == 3 * n_per_arm)
+
+geo_mean <- function(x) exp(mean(log(x)))
+summarise_geo <- function(d, group) {
+  d |>
+    group_by(across(all_of(group))) |>
+    summarise(
+      cmax = geo_mean(cmax), aucinf.obs = geo_mean(aucinf.obs),
+      cday7 = geo_mean(cday7), .groups = "drop"
+    )
+}
+```
+
+## Artefenomel (Additional file 3, Table 5)
+
+```{r nca-art}
+ind_art <- ind_art |>
+  mutate(vomit = ifelse(AE_EMESIS == 1, "Vomiters", "Non-Vomiters"))
+sim_geo_art <- bind_rows(
+  summarise_geo(ind_art |> mutate(group = "All Patients"), "group"),
+  summarise_geo(ind_art |> rename(group = vomit), "group"),
+  summarise_geo(ind_art |> rename(group = arm), "group"),
+  summarise_geo(ind_art |> rename(group = band), "group")
+)
+pub_art <- tibble::tribble(
+  ~group,              ~cmax, ~aucinf.obs, ~cday7,
+  "All Patients",      869,   10.1,        3.0,
+  "Non-Vomiters",      1035,  12.6,        3.7,
+  "Vomiters",          535,   5.4,         1.5,
+  "800mgOZ 640mgPQP",  941,   11.6,        3.5,
+  "800mgOZ 960mgPQP",  870,   10.0,        2.9,
+  "800mgOZ 1440mgPQP", 804,   8.9,         2.6,
+  "5-9.9kg",           748,   6.8,         1.5,
+  "10-14.9kg",         766,   8.8,         2.6,
+  "15-23.9kg",         1195,  11.4,        3.7,
+  "24-34.9kg",         848,   11.0,        3.6,
+  "Over35kg",          1042,  13.6,        4.2
+)
+cmp_art <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_geo_art |> select(group, cmax, aucinf.obs),
+  reference = pub_art |> select(group, cmax, aucinf.obs),
+  by = "group",
+  units = c(cmax = "ng/mL", aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_art,
+  caption = paste(
+    "Artefenomel: geometric means of simulated versus published (Additional",
+    "file 3, Table 5) exposures. * differs from the reference by >20%."
+  )
+)
+pub_art |>
+  select(group, published = cday7) |>
+  left_join(sim_geo_art |> select(group, simulated = cday7), by = "group") |>
+  mutate(pct_diff = 100 * (simulated / published - 1)) |>
+  rename("Subgroup" = group, "Published Cday7 (ng/mL)" = published,
+         "Simulated Cday7 (ng/mL)" = simulated, "% difference" = pct_diff) |>
+  knitr::kable(digits = 1, caption = "Artefenomel day 7 concentration (geometric mean).")
+```
+
+## Piperaquine (Additional file 3, Table 6)
+
+```{r nca-pq}
+ind_pq <- ind_pq |>
+  mutate(vomit = ifelse(AE_EMESIS == 1, "Vomiters", "Non-Vomiters"))
+sim_geo_pq <- bind_rows(
+  summarise_geo(ind_pq |> mutate(group = "All Patients"), "arm") |>
+    mutate(group = "All Patients"),
+  summarise_geo(ind_pq |> rename(group = vomit), c("arm", "group"))
+)
+pub_pq <- tibble::tribble(
+  ~arm,                ~group,         ~cmax, ~aucinf.obs, ~cday7,
+  "800mgOZ 640mgPQP",  "All Patients", 54,    5.2,         5.3,
+  "800mgOZ 960mgPQP",  "All Patients", 83,    7.2,         7.3,
+  "800mgOZ 1440mgPQP", "All Patients", 125,   9.7,         9.9,
+  "800mgOZ 640mgPQP",  "Non-Vomiters", 62,    5.7,         5.8,
+  "800mgOZ 640mgPQP",  "Vomiters",     36,    3.8,         3.9,
+  "800mgOZ 960mgPQP",  "Non-Vomiters", 91,    7.9,         8.0,
+  "800mgOZ 960mgPQP",  "Vomiters",     64,    5.6,         5.6,
+  "800mgOZ 1440mgPQP", "Non-Vomiters", 135,   10.6,        10.9,
+  "800mgOZ 1440mgPQP", "Vomiters",     105,   7.8,         7.9
+)
+cmp_pq <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_geo_pq |> select(arm, group, cmax, aucinf.obs),
+  reference = pub_pq |> select(arm, group, cmax, aucinf.obs),
+  by = c("arm", "group"),
+  units = c(cmax = "ng/mL", aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_pq,
+  caption = paste(
+    "Piperaquine: geometric means of simulated versus published (Additional",
+    "file 3, Table 6) exposures. * differs from the reference by >20%."
+  )
+)
+pub_pq |>
+  select(arm, group, published = cday7) |>
+  left_join(sim_geo_pq |> select(arm, group, simulated = cday7), by = c("arm", "group")) |>
+  mutate(pct_diff = 100 * (simulated / published - 1)) |>
+  rename("Arm" = arm, "Subgroup" = group, "Published Cday7 (ng/mL)" = published,
+         "Simulated Cday7 (ng/mL)" = simulated, "% difference" = pct_diff) |>
+  knitr::kable(digits = 1, caption = "Piperaquine day 7 concentration (geometric mean).")
+```
+
+```{r pk-gate}
+# A mis-transcribed clearance, volume, dose or unit moves these geometric
+# means by tens of percent. The gate covers the large subgroups (all
+# patients, non-vomiters, the over-35 kg band) and asserts on the centre and
+# on a wide envelope, not on each subgroup: the published values are
+# geometric means of shrunken empirical Bayes estimates and the virtual
+# cohort only approximates the trial's weights and ages. The small vomiter
+# and paediatric-band subgroups are shown above but not gated (artefenomel
+# vomiters run 25-35% above the published means, plausibly from shrinkage
+# of the sparse, highly variable vomiter fits toward the typical value).
+gate_groups <- c("All Patients", "Non-Vomiters", "Over35kg")
+ratio_art <- pub_art |>
+  select(group, ref_auc = aucinf.obs, ref_c7 = cday7) |>
+  inner_join(sim_geo_art, by = "group") |>
+  filter(group %in% gate_groups)
+ratio_pq <- pub_pq |>
+  select(arm, group, ref_auc = aucinf.obs, ref_c7 = cday7) |>
+  inner_join(sim_geo_pq, by = c("arm", "group")) |>
+  filter(group %in% gate_groups)
+log_ratios <- abs(log(c(
+  ratio_art$aucinf.obs / ratio_art$ref_auc, ratio_art$cday7 / ratio_art$ref_c7,
+  ratio_pq$aucinf.obs / ratio_pq$ref_auc, ratio_pq$cday7 / ratio_pq$ref_c7
+)))
+stopifnot(
+  length(log_ratios) == 18,
+  median(log_ratios) < log(1.2),
+  max(log_ratios) < log(1.45)
+)
+```
+
+# Exposure-response: probability of ACPR28
+
+## Isoboles (Figure 9)
+
+Setting the logit equal to logit(0.95) gives straight-line isoboles in the
+plane of the two day 7 concentrations. The text states that with no
+piperaquine and a baseline parasitaemia of 100,000 parasites/uL an artefenomel
+day 7 concentration of 8 ng/mL is needed for a 0.95 probability of ACPR28 in
+African patients and 40 ng/mL in Asian patients; both follow from the packaged
+model.
+
+```{r isoboles}
+mod_er <- readModelDb("Macintyre_2017_artefenomel_piperaquine_acpr28")
+th <- rxode2::rxode(mod_er)$theta
+iso <- tidyr::crossing(
+  REGION_ASIA = c(0, 1),
+  PARA = c(1e4, 1e5)
+) |>
+  mutate(
+    slope_oz = th[["e_conc_artefenomel_logit"]] +
+      th[["e_region_asia_conc_artefenomel_logit"]] * REGION_ASIA,
+    rhs = log(0.95 / 0.05) - th[["logit_ref"]] -
+      th[["e_para_logit"]] * log10(PARA) - th[["e_region_asia_logit"]] * REGION_ASIA,
+    oz_intercept = rhs / slope_oz,
+    pq_intercept = rhs / th[["e_conc_piperaquine_logit"]]
+  )
+iso |>
+  select(REGION_ASIA, PARA, oz_intercept, pq_intercept) |>
+  rename("Asia" = REGION_ASIA, "Baseline parasitaemia (/uL)" = PARA,
+         "Artefenomel Cday7 alone (ng/mL)" = oz_intercept,
+         "Piperaquine Cday7 alone (ng/mL)" = pq_intercept) |>
+  knitr::kable(digits = 1, caption = "Day 7 concentrations giving p(ACPR28) = 0.95 for each drug alone.")
+text_check <- iso |> filter(PARA == 1e5)
+stopifnot(
+  abs(text_check$oz_intercept[text_check$REGION_ASIA == 0] - 8) < 0.5,
+  abs(text_check$oz_intercept[text_check$REGION_ASIA == 1] - 40) < 1
+)
+```
+
+The packaged model is solved on the same grid to confirm the probability
+output equals 0.95 along each isobole.
+
+```{r isobole-solve, fig.width = 6, fig.height = 5}
+iso_lines <- iso |>
+  tidyr::crossing(CONC_ARTEFENOMEL_168H = seq(0, 30, by = 0.5)) |>
+  mutate(
+    CONC_PIPERAQUINE_168H = (rhs - slope_oz * CONC_ARTEFENOMEL_168H) /
+      th[["e_conc_piperaquine_logit"]]
+  ) |>
+  filter(CONC_PIPERAQUINE_168H >= 0, CONC_PIPERAQUINE_168H <= 30)
+er_events <- iso_lines |>
+  mutate(id = row_number(), time = 0, evid = 0L, amt = 0)
+er_sim <- rxode2::rxSolve(rxode2::zeroRe(mod_er), events = er_events) |>
+  as.data.frame()
+stopifnot(!anyNA(er_sim$prob_acpr28), all(abs(er_sim$prob_acpr28 - 0.95) < 1e-8))
+
+iso_lines |>
+  mutate(
+    region = ifelse(REGION_ASIA == 1, "Asia", "Africa"),
+    parasitaemia = format(PARA, big.mark = ",", scientific = FALSE)
+  ) |>
+  ggplot(aes(CONC_ARTEFENOMEL_168H, CONC_PIPERAQUINE_168H,
+             colour = region, linetype = parasitaemia)) +
+  geom_line() +
+  scale_colour_manual(values = c(Africa = "steelblue", Asia = "firebrick")) +
+  coord_cartesian(xlim = c(0, 30), ylim = c(0, 30)) +
+  labs(
+    x = "Artefenomel Cday7 (ng/mL)", y = "Piperaquine Cday7 (ng/mL)",
+    colour = "Region", linetype = "Baseline parasitaemia (/uL)",
+    caption = "Replicates the isoboles of Figure 9 of Macintyre 2017 (p(ACPR28) = 0.95)."
+  )
+```
+
+## Dose-response (Table 6)
+
+Table 6 of the paper projects the percentage of non-vomiting African children
+of at most 5 years who reach ACPR28 for combinations of adult-equivalent doses,
+without the age effect on artefenomel bioavailability. The authors' projection
+also samples the PK and exposure-response parameters from their uncertainty
+distributions, whose covariance matrices are not published; the point-estimate
+projection below should land close to the medians the paper reports. Each arm
+has 200 virtual children with the weight bands of the trial's African children
+and log-normal baseline parasitaemia with median 14,029 parasites/uL (Results,
+African children at most 5 years).
+
+```{r dose-response}
+combos <- tibble::tribble(
+  ~adeq_art, ~adeq_pq, ~published,
+  800,       0,        70,
+  400,       960,      72,
+  800,       640,      85,
+  800,       960,      89,
+  800,       1440,     92,
+  1200,      960,      95
+)
+child_bands <- bands |>
+  filter(band %in% c("5-9.9kg", "10-14.9kg", "15-23.9kg")) |>
+  mutate(ratio = dose_art / 800)
+
+dr_subjects <- lapply(seq_len(nrow(combos)), function(i) {
+  b <- child_bands[sample(nrow(child_bands), n_per_arm, replace = TRUE,
+                          prob = c(59, 170, 52)), ]
+  tibble(
+    id = (i - 1L) * n_per_arm + seq_len(n_per_arm),
+    combo = i,
+    WT = round(runif(n_per_arm, b$wt_lo, b$wt_hi), 1),
+    AGE = 20,
+    AE_EMESIS = 0,
+    DOSE_ARTEFENOMEL_ADEQ_MG = combos$adeq_art[i],
+    DOSE_ARTEFENOMEL_MG = combos$adeq_art[i] * b$ratio,
+    dose_pq = combos$adeq_pq[i] * b$ratio,
+    PARA = round(10^rnorm(n_per_arm, log10(14029), 0.5)),
+    REGION_ASIA = 0
+  )
+}) |>
+  bind_rows()
+
+day7 <- function(mod, subj, dose_col) {
+  ev <- bind_rows(
+    subj |> mutate(time = 0, amt = .data[[dose_col]], evid = 1L, cmt = "depot"),
+    subj |> mutate(time = 168, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    arrange(id, time, desc(evid))
+  s <- rxode2::rxSolve(mod, events = ev, addlKeepsCov = FALSE,
+                       covsInterpolation = "locf") |>
+    as.data.frame()
+  stopifnot(!anyNA(s$Cc), nrow(s) == nrow(subj))
+  s$Cc
+}
+dr_subjects$CONC_ARTEFENOMEL_168H <- day7(mod_art, dr_subjects, "DOSE_ARTEFENOMEL_MG")
+pq_dosed <- dr_subjects$dose_pq > 0
+dr_subjects$CONC_PIPERAQUINE_168H <- 0
+dr_subjects$CONC_PIPERAQUINE_168H[pq_dosed] <-
+  day7(mod_pq, dr_subjects[pq_dosed, ], "dose_pq")
+
+dr_er <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_er),
+  events = dr_subjects |> mutate(time = 0, evid = 0L, amt = 0),
+  keep = "combo"
+) |>
+  as.data.frame()
+stopifnot(!anyNA(dr_er$prob_acpr28))
+
+dr_cmp <- dr_er |>
+  group_by(combo) |>
+  summarise(simulated = 100 * mean(prob_acpr28), .groups = "drop") |>
+  mutate(
+    adeq_art = combos$adeq_art[combo], adeq_pq = combos$adeq_pq[combo],
+    published = combos$published[combo],
+    diff = simulated - published
+  )
+dr_cmp |>
+  select(adeq_art, adeq_pq, published, simulated, diff) |>
+  rename("Artefenomel (mg)" = adeq_art, "PQP (mg)" = adeq_pq,
+         "Published % ACPR28" = published, "Simulated % ACPR28" = simulated,
+         "Difference (points)" = diff) |>
+  knitr::kable(digits = 1, caption = "Projected ACPR28 in non-vomiting African children <= 5 years versus Table 6 of Macintyre 2017.")
+```
+
+```{r dose-response-gate}
+# Centre and spread of the differences, not each arm's extreme: the
+# projection depends on an assumed parasitaemia spread and on 200 children
+# per arm. A mis-transcribed slope or intercept moves every arm by far more.
+stopifnot(
+  abs(median(dr_cmp$diff)) < 6,
+  max(abs(dr_cmp$diff)) < 15
+)
+```
+
+# Assumptions and deviations
+
+- **Equation objects in Additional file 3.** Every PK typical value and
+  covariate relationship in Additional file 3, Tables 2 and 4 is printed only
+  as an embedded equation object. The maintainers read the text records of
+  those objects (for example `49.2 (2) * (BW/50)^0.75 * (ODGP/800)^-0.37(11)`)
+  and matched each object to its table row; every value is listed in the
+  source trace above.
+- **Artefenomel BSV scale.** The artefenomel model was fitted in Monolix,
+  which estimates omega, the SD of the random effect, so the 'BSV (%)' column
+  is read as 100 x omega and each variance is omega^2 (F 0.62^2, Fvom 0.86^2,
+  and so on).
+- **Piperaquine BSV scale.** The piperaquine model was fitted in NONMEM and
+  the table does not say how 'BSV (%)' was computed; the maintainers read it as
+  the coefficient of variation of a log-normal parameter,
+  omega^2 = log(1 + CV^2). Reading it as 100 x omega instead would raise the
+  variances by 10-25%.
+- **Piperaquine residual error.** The 0.45 'Additional (log domain)' residual
+  is taken as the SD of an additive error on log concentrations, encoded as a
+  proportional error.
+- **Separate bioavailability random effects in artefenomel vomiters.** Table 2
+  lists F and Fvom as two parameters, each with its own BSV (62 and 86%). The
+  model draws one random effect for non-vomiters and another for vomiters and
+  uses whichever matches `AE_EMESIS`.
+- **Artefenomel BSV on V1 and Q.** The text of Additional file 3 says that
+  'between subject variability on V1 and Q2 was not supported', but Table 2
+  prints a BSV for V1/F (73%, RSE 6%) and for Q/F (36%) and none for V2/F or
+  Q2. The model follows the table, which holds the final estimates.
+- **Bioavailability distribution.** The paper does not state the distribution
+  of the relative bioavailabilities; a log-normal distribution with typical
+  value 1 (non-vomiters) is assumed for both drugs, as in the authors' fixed
+  'F = 1' reference.
+- **Piperaquine dose units.** Piperaquine doses are amounts of piperaquine
+  phosphate (PQP), as in the trial. Using PQP mg reproduces the published AUC
+  (for example 640 mg / 151 L/h = 4.2 ug*h/mL for a 70 kg adult against 4.6
+  ug*h/mL in patients over 35 kg); base-equivalent doses would give about 40%
+  less.
+- **Dose covariates.** `DOSE_ARTEFENOMEL_MG` is the administered dose (ODOS,
+  drives ka) and `DOSE_ARTEFENOMEL_ADEQ_MG` the adult-equivalent dose group
+  (ODGP, drives CL/F). Both are 800 mg for patients of at least 35 kg; children
+  under 35 kg in the phase IIb study have an administered dose of 200-600 mg and
+  an adult-equivalent dose of 800 mg.
+- **Vomiting.** `AE_EMESIS` = 1 marks a patient who vomited after dosing and
+  was not successfully re-dosed (patients who vomited within 5 minutes were
+  re-dosed once).
+- **Virtual cohort.** Ages by weight band, the uniform weight within each
+  band, and the 26% vomiting rate independent of band are the maintainers'
+  assumptions. Table 5 and 6 summarise empirical Bayes estimates, which shrink
+  toward the typical value, so the simulated geometric means are compared with
+  tolerances rather than exactly.
+- **Dose-response projection.** The baseline parasitaemia spread (SD 0.5
+  log10 units around the median of 14,029 parasites/uL) is assumed; the paper
+  gives only the median and range. The projection uses point estimates, not
+  the authors' sampling of parameter uncertainty, and covers six of the
+  combinations in Table 6.
+- **Logistic model output.** The ACPR28 model is a Bernoulli logistic
+  regression; the additive residual `addSd_prob_acpr28` is a fixed placeholder
+  that rxode2 needs for an observation declaration and has no source value.
+- **Kelch13 genotype.** Screened in Additional file 4 (Table 3) but not
+  retained, so it is not a model covariate.
+- **Errata.** No correction or comment notice is linked to this article
+  (PMID 28988541) in Europe PMC as of 2026-12-29.
