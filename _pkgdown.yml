@@ -11740,6 +11740,8 @@ navbar:
         href: articles/Tran_2026_pioglitazone_mash.html
       - text: "Pipamperone (Kloosterboer 2020)"
         href: articles/Kloosterboer_2020_pipamperone.html
+      - text: "Piperacillin (AlarciaLacalle 2023)"
+        href: articles/AlarciaLacalle_2023_piperacillin.html
       - text: "Piperacillin (BoerPerez 2026)"
         href: articles/BoerPerez_2026_piperacillin.html
       - text: "Piperacillin (Bulitta 2007)"
@@ -17013,6 +17015,7 @@ articles:
   - articles/AlZubaydi_2024_gabapentin
   - articles/AlZubi_2020_doxorubicin_implant
   - articles/Alabdulkarim_2026_amikacin
+  - articles/AlarciaLacalle_2023_piperacillin
   - articles/Albitar_2021_clozapine
   - articles/Alexandre_2025_delafloxacin_ciprofloxacin
   - articles/AlfoseaCuadrado_2024_reserpine_rat

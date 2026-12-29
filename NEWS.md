@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Alarcia Lacalle 2023 piperacillin ([PAGE 31 (2023) Abstr 10496](https://www.page-meeting.org/?abstract=10496)) -- critically ill adults receiving piperacillin/tazobactam 4/0.5 g q6h as a 4-hour extended IV infusion (interim analysis, n = 10; unreported CL-V IIV covariance and combined residual error encoded as `fixed(0)`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
