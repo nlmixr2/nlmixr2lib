@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van Lieshout 2025 vancomycin and GW296115X host-directed therapy intracellular *Staphylococcus aureus* pharmacodynamic model ([PAGE 33 (2025) Abstr 11723](https://www.page-meeting.org/?abstract=11723)) -- in vitro HeLa cells infected with luminescent MRSA USA300 LAC JE2 across an 8x8 static concentration checkerboard (`vanLieshout_2025_vancomycin_gw296115x_invitro`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
