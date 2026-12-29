@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Peng 2025 polymyxin B 28-day mortality multivariable Cox proportional-hazards exposure-response model (`Peng_2025_polymyxinB_mortality`, [Peng et al., 2025](https://doi.org/10.1007/s40121-025-01213-3)) -- critically ill Chinese ICU adults with carbapenem-resistant Gram-negative infections (relative-hazard model driven by `AUC_POLYMYXINB`, `SEXF`, `DIS_COMORBIDITY`, `SOFA`, and `T_TRT`; no baseline hazard encoded).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
