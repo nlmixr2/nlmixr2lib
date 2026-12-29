@@ -1,0 +1,37 @@
+names:
+- ivivc_inhibition
+- ivivc_inhibition_c0
+- ivivc_inhibition_c1
+- ivivc_inhibition_c2
+type: paper-named-param
+role: 'In vitro-in vivo inhibitory factor of a rate-inhibition IVIVC, in which the
+  in vivo release keeps the in vitro release function but every release rate constant
+  is divided by `1 + ivivc_inhibition` (`krel_vivo = krel / (1 + ivivc_inhibition)`),
+  so 0 means the in vivo release equals the in vitro release. `ivivc_inhibition` is
+  the derived, unitless factor; `ivivc_inhibition_c0`, `ivivc_inhibition_c1` and `ivivc_inhibition_c2`
+  are the coefficients of its quadratic dependence on the drug load, `ivivc_inhibition
+  = c0 + c1 * DOSE + c2 * DOSE^2` (units unitless, 1/dose and 1/dose^2). Its between-subject
+  variability is log-normal on the whole factor, written `etaivivc_inhibition` and
+  declared in `paper_specific_etas` because it has no one-to-one log-scale fixed effect.'
+source_aliases:
+- alias: gamma
+  note: '`gamma`, `c0`, `c1`, `c2` -- Tosca 2021 Eq. 4-8, Section 3.1.2 and Table 4
+    (''in vitro-in vivo inhibitory factor''), attributed to saturation of the finite
+    vaginal-fluid volume.'
+  from: bullet
+example_models: Tosca_2021_progesterone.R
+notes: >-
+  Ratified by the maintainers 2026-12-29 with the Tosca 2021 extraction, as a
+  member of the `ivivc_` family (`ivivc_int`, `ivivc_slope`, `ivivc_tshift`, `ivivc_tscale`,
+  `ivivc_tshape`). It is a different correlation form from the rest of that family,
+  which rescales the clock of the in vitro release (Levy time scaling); this one leaves
+  the clock alone and slows the release rate constants. The two coincide only for a
+  single first-order release, where dividing the rate by `1 + ivivc_inhibition` equals
+  the time scaling `ivivc_tscale = 1 / (1 + ivivc_inhibition)` with `ivivc_tshape = 1`.
+  The qualifier is spelled out (`inhibition`, as `viral_inhibition` and the other inhibition
+  entries); the paper's symbol `gamma` is not used because in this library it reads
+  as a Hill exponent. The `_c0` / `_c1` / `_c2` polynomial-coefficient suffix follows
+  `p0_c1` / `p0_c2`. The coefficients are untransformed because a polynomial coefficient
+  can be signed.
+gloss: canonical rate-inhibition IVIVC factor and its dose-polynomial coefficients
+section: Paper-named mechanistic parameters

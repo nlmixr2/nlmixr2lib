@@ -35,7 +35,7 @@ Tosca_2021_progesterone <- function() {
   # which is computed from the time since that dose.
   dosing <- "depot2"
 
-  paper_specific_etas <- c("etaivivc_inhib")
+  paper_specific_etas <- c("etaivivc_inhibition")
 
   compartmentData <- list(
     depot2 = list(analyte = "progesterone", units = "mg", specimen = "administration site", verified = TRUE),
@@ -109,12 +109,12 @@ Tosca_2021_progesterone <- function() {
     lkrel_fast_375 <- fixed(log(0.0846)); label("375 mg ring (batch B): fast in vitro release rate constant alpha (1/h)") # Table 5, 375 mg: alpha = 0.0846 [1]
     lkrel_slow_375 <- fixed(log(0.0059)); label("375 mg ring (batch B): slow in vitro release rate constant beta (1/h)") # Table 5, 375 mg: beta = 0.0059 [<1]
 
-    lamt_burst_750 <- fixed(log(9.45)); label("750 mg ring (batch C): immediate in vitro burst release P0, fixed to the 375 mg value (mg)") # Section 3.1.1 / Table 5, 750 mg: P0 = 9.5 [fix] (9.45, the 375 mg estimate)
+    lamt_burst_750 <- fixed(log(9.45)); label("750 mg ring (batch C): immediate in vitro burst release P0, set to the 375 mg estimate (mg)") # Section 3.1.1 / Table 5, 750 mg: P0 = 9.5 [fix] (9.45, the 375 mg estimate)
     lamt_fast_750 <- fixed(log(130)); label("750 mg ring (batch C): amount in the fast in vitro release phase A (mg)") # Table 5, 750 mg: A = 130 [1]
     lkrel_fast_750 <- fixed(log(0.0721)); label("750 mg ring (batch C): fast in vitro release rate constant alpha (1/h)") # Table 5, 750 mg: alpha = 0.0721 [1]
     lkrel_slow_750 <- fixed(log(0.00361)); label("750 mg ring (batch C): slow in vitro release rate constant beta (1/h)") # Table 5, 750 mg: beta = 0.00361 [1]
 
-    lamt_burst_1500 <- fixed(log(9.45)); label("1500 mg ring (batch D): immediate in vitro burst release P0, fixed to the 375 mg value (mg)") # Section 3.1.1 / Table 5, 1500 mg: P0 = 9.5 [fix] (9.45, the 375 mg estimate)
+    lamt_burst_1500 <- fixed(log(9.45)); label("1500 mg ring (batch D): immediate in vitro burst release P0, set to the 375 mg estimate (mg)") # Section 3.1.1 / Table 5, 1500 mg: P0 = 9.5 [fix] (9.45, the 375 mg estimate)
     lamt_fast_1500 <- fixed(log(318)); label("1500 mg ring (batch D): amount in the fast in vitro release phase A (mg)") # Table 5, 1500 mg: A = 318 [1]
     lkrel_fast_1500 <- fixed(log(0.0656)); label("1500 mg ring (batch D): fast in vitro release rate constant alpha (1/h)") # Table 5, 1500 mg: alpha = 0.0656 [3]
     lkrel_slow_1500 <- fixed(log(0.0033)); label("1500 mg ring (batch D): slow in vitro release rate constant beta (1/h)") # Table 5, 1500 mg: beta = 0.0033 [<1]
@@ -122,9 +122,9 @@ Tosca_2021_progesterone <- function() {
     # In vitro-in vivo inhibitory factor, Eq. 7-8: gamma = (c0 + c1 DOSE + c2 DOSE^2) exp(eta),
     # coefficients fitted by OLS to the per-dose gamma of Table 6 and fixed in
     # the population fit.
-    ivivc_inhib_c0 <- fixed(2.116); label("Intercept c0 of the dose polynomial of the in vitro-in vivo inhibitory factor gamma (unitless)") # Section 3.1.2: c0 = 2.116
-    ivivc_inhib_c1 <- fixed(0.020); label("Linear coefficient c1 of the gamma dose polynomial (1/mg)") # Section 3.1.2: c1 = 0.020
-    ivivc_inhib_c2 <- fixed(2e-5); label("Quadratic coefficient c2 of the gamma dose polynomial (1/mg^2)") # Section 3.1.2: c2 = 2 x 10^-5
+    ivivc_inhibition_c0 <- fixed(2.116); label("Intercept c0 of the dose polynomial of the in vitro-in vivo inhibitory factor gamma (unitless)") # Section 3.1.2: c0 = 2.116
+    ivivc_inhibition_c1 <- fixed(0.020); label("Linear coefficient c1 of the gamma dose polynomial (1/mg)") # Section 3.1.2: c1 = 0.020
+    ivivc_inhibition_c2 <- fixed(2e-5); label("Quadratic coefficient c2 of the gamma dose polynomial (1/mg^2)") # Section 3.1.2: c2 = 2 x 10^-5
 
     # Absorption and disposition (Table 7)
     lka_depot2 <- log(0.7180); label("Absorption rate constant of the immediately released amount Kabs,P0 (1/h)") # Table 7: Kabs,P0 = 0.7180 (16)
@@ -136,7 +136,7 @@ Tosca_2021_progesterone <- function() {
 
     # IIV: log-normal, variances from Table 7 (no covariances reported).
     # Kabs carries no IIV in the final model (Section 3.1.3).
-    etaivivc_inhib ~ 0.0579 # Table 7: gamma inter-individual variance 0.0579 (12)
+    etaivivc_inhibition ~ 0.0579 # Table 7: gamma inter-individual variance 0.0579 (12)
     etalka_depot2 ~ 0.2770 # Table 7: Kabs,P0 inter-individual variance 0.2770 (17)
     etalkel ~ 0.0092 # Table 7: Kel inter-individual variance 0.0092 (64)
     etalvc ~ 0.0596 # Table 7: V/F inter-individual variance 0.0596 (22)
@@ -173,12 +173,12 @@ Tosca_2021_progesterone <- function() {
     amt_slow <- DOSE_PROGESTERONE_MG - amt_burst - amt_fast
 
     # Eq. 8: individual in vitro-in vivo inhibitory factor.
-    ivivc_inhib <- (ivivc_inhib_c0 + ivivc_inhib_c1 * DOSE_PROGESTERONE_MG +
-      ivivc_inhib_c2 * DOSE_PROGESTERONE_MG^2) * exp(etaivivc_inhib)
+    ivivc_inhibition <- (ivivc_inhibition_c0 + ivivc_inhibition_c1 * DOSE_PROGESTERONE_MG +
+      ivivc_inhibition_c2 * DOSE_PROGESTERONE_MG^2) * exp(etaivivc_inhibition)
 
     # Eq. 4: in vivo release rates.
-    krel_fast_vivo <- krel_fast / (1 + ivivc_inhib)
-    krel_slow_vivo <- krel_slow / (1 + ivivc_inhib)
+    krel_fast_vivo <- krel_fast / (1 + ivivc_inhibition)
+    krel_slow_vivo <- krel_slow / (1 + ivivc_inhibition)
 
     ka_depot2 <- exp(lka_depot2 + etalka_depot2)
     ka <- exp(lka)

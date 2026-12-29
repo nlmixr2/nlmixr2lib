@@ -12214,6 +12214,8 @@ navbar:
         href: articles/Mohamed_2013_procainamide.html
       - text: "Procainamide rat pbpk (Balla 2021)"
         href: articles/Balla_2021_procainamide_rat_pbpk.html
+      - text: "Progesterone (Tosca 2021)"
+        href: articles/Tosca_2021_progesterone.html
       - text: "Progesterone (Wang 2026)"
         href: articles/Wang_2026_progesterone.html
       - text: "Proguanil (Khwarg 2024)"
@@ -21187,6 +21189,7 @@ articles:
   - articles/Tong_2026b_vancomycin
   - articles/Tornoe_2006_HPG_axis
   - articles/Tortorici_2017_a1pi
+  - articles/Tosca_2021_progesterone
   - articles/Tosca_2023_men1611_trastuzumab
   - articles/Tosca_2024_givinostat
   - articles/Toshimoto_2017_irinotecan_pbpk
