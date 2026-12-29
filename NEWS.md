@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Abegesah 2025 durvalumab TOPAZ-1 overall-survival Cox proportional-hazards relative-hazard model (`Abegesah_2025_durvalumab_os`, [doi:10.1007/s00280-024-04743-8](https://doi.org/10.1007/s00280-024-04743-8)) -- companion to `Abegesah_2025_durvalumab` for adults with advanced biliary tract cancer treated with durvalumab plus gemcitabine/cisplatin.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

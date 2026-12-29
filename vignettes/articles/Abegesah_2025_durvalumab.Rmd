@@ -31,13 +31,23 @@ structure is two-compartment with linear clearance and a sigmoidal
 time-dependent clearance component; the analysis added tumor type on clearance
 as its only new covariate.
 
-The paper's exposure-response analyses are **not** represented by a packaged
-model, and deliberately so: the overall-survival analysis is a Cox proportional
-hazards model whose baseline hazard `h0(t)` is never reported (Table 3 gives
-only the three covariate coefficients), and the safety analyses found no
-exposure-response relationship and therefore report no fitted logistic
-coefficients at all. Neither is simulatable from what is on the page. See
-*Assumptions and deviations* below.
+The paper reports two fitted models that are packaged here:
+
+| Model | Role | Endpoint / outputs |
+|---|---|---|
+| `Abegesah_2025_durvalumab` | Population PK | Two-compartment IV serum durvalumab (`Cc`) with sigmoidal time-dependent clearance |
+| `Abegesah_2025_durvalumab_os` | Cox PH (TOPAZ-1) | Overall-survival relative hazard (`lhr`, `hr`); **no baseline hazard encoded** |
+
+In the TOPAZ-1 exposure-efficacy analysis, none of the model-predicted
+durvalumab exposure metrics (`Cmax`, `Cmax,ss`, `Cmin1`, `Cmin,ss`,
+`AUC0-21d`, `AUCss`) was significant for overall survival after adjusting for
+baseline prognostic factors; Table 3 prints the final multivariable Cox
+proportional-hazards model retaining baseline `logNLR`, `logALB`, and disease
+status (recurrent versus initially unresectable BTC). Progression-free survival
+showed no exposure-response trend (Supplementary Fig. S3, no Cox fit reported),
+and the safety analyses found no exposure-response relationship and report no
+fitted logistic-regression coefficients (Fig. 3), so neither PFS nor safety is
+packaged. See *Assumptions and deviations* below.
 
 # Population
 
@@ -57,10 +67,15 @@ chemotherapy in 28.2% (which includes all 314 TOPAZ-1 patients) and durvalumab
 3.53%, and exposure was comparable between ADA-positive and ADA-negative
 patients.
 
-The TOPAZ-1 subgroup that drives the validation below is younger-weighted and
+The TOPAZ-1 subgroup that drives the validation and the companion overall-survival
+model (`Abegesah_2025_durvalumab_os`) is younger-weighted and
 more Asian than the pool: median age 64 years (20-84), median weight 63.0 kg
-(36.5-127), 50.6% female, Asian 53.1% / White 40.9%, median albumin 39.0 g/L,
-creatinine clearance 87.9 mL/min and LDH 217 U/L.
+(36.5-127), 50.6% female, Asian 53.1% / White 40.9%, median albumin 39.0 g/L
+(21.8-52.0), creatinine clearance 87.9 mL/min, LDH 217 U/L, and median
+neutrophil-to-lymphocyte ratio (NLR) 3.42 (0.189-23.6). In Supplementary
+Table S1, 254 of 314 TOPAZ-1 durvalumab-arm patients (80.9%) had initially
+unresectable disease and 60 (19.1%) had recurrent disease; 312 patients had
+non-missing baseline albumin and NLR (Supplementary Fig. S2b-c).
 
 **A reference-value trap worth flagging.** The covariate normalizers printed
 inside the model equations (weight 69.4 kg, LDH 247 U/L, creatinine clearance
@@ -69,13 +84,15 @@ reference patient inherited from the POSEIDON model -- not the pooled 6-study
 medians of this analysis (69.0 kg, 242 U/L, 85.9 mL/min). The two columns sit
 side by side in Table 2 and are easy to swap.
 
-The same information is available programmatically via the model's `population`
-metadata (`readModelDb("Abegesah_2025_durvalumab")()$population`).
+The same information is available programmatically via the models' `population`
+metadata (`readModelDb("Abegesah_2025_durvalumab")()$population` and
+`readModelDb("Abegesah_2025_durvalumab_os")()$population`).
 
 # Source trace
 
 Every `ini()` entry in
-`inst/modeldb/specificDrugs/Abegesah_2025_durvalumab.R` carries an in-file
+`inst/modeldb/specificDrugs/Abegesah_2025_durvalumab.R` and
+`inst/modeldb/specificDrugs/Abegesah_2025_durvalumab_os.R` carries an in-file
 comment naming its source location. They are collected here for review.
 
 | Equation / parameter | Value | Source location |
@@ -107,6 +124,11 @@ comment naming its source location. They are collected here for review.
 | Covariate reference values 39 g/L, 85.66 mL/min, 247 U/L, 69.4 kg | n/a | Printed inside the `CL_cont.cov` and `Vc` equations, page 3 |
 | `CL_cat.cov`, `CL_cont.cov`, `CL_T,i`, `Vc,i` equations | n/a | Page 3, unnumbered equation block following "Model equations for CL and V1 are shown below" |
 | Two-compartment ODE structure | n/a | Results, "The final durvalumab PopPK model was a 2-compartment model with linear CL and an additional time-dependent CL component" |
+| `_os`: `e_log_nlr_haz` | 0.6782577 | Table 3, "logNLR" (SE 0.1291445, HR 1.9704416, 95% CI [0.425; 0.931], Wald p < 0.001) |
+| `_os`: `e_log_alb_haz` | -2.2582823 | Table 3, "logALB" (SE 0.5472329, HR 0.1045299, 95% CI [-3.33; -1.19], Wald p < 0.001) |
+| `_os`: `e_dis_recurrent_haz` | -0.9000316 | Table 3, "Disease status" (SE 0.2456981, HR 0.4065568, 95% CI [-1.38; -0.418], Wald p < 0.001) |
+| `_os`: TOPAZ-1 reference medians 3.42 (NLR), 39.0 g/L (ALB) | n/a | Table 2, TOPAZ-1 (N = 314) column; Methods page 4 Cox equation `theta_phi * (phi_i - phi_med)` |
+| `_os`: `lhr` (linear predictor), `hr <- exp(lhr)` | n/a | Methods, page 4 Cox proportional-hazards equation (no baseline hazard encoded) |
 
 # Deterministic checks
 
@@ -607,6 +629,261 @@ accumulation
 stopifnot(accumulation > 1.5, accumulation < 4)
 ```
 
+# Overall survival: Cox proportional-hazards model (Table 3)
+
+Abegesah 2025 evaluated overall survival in the 314 durvalumab-arm patients of
+TOPAZ-1 using a multivariable Cox proportional-hazards model (Methods, page 4;
+Results, Table 3). None of the individual empirical-Bayes exposure metrics
+(`Cmax`, `Cmax,ss`, `Cmin1`, `Cmin,ss`, `AUC0-21d`, `AUCss`) remained
+significant after covariate testing; only baseline `logNLR`, `logALB`, and
+disease status (`DIS_RECURRENT`: 1 = recurrent, 0 = initially unresectable BTC)
+were retained. Because a semiparametric Cox regression leaves the baseline
+hazard `h0(t)` unspecified and the paper does not report it, the packaged model
+`Abegesah_2025_durvalumab_os` returns the relative hazard `hr = exp(lhr)`
+against the TOPAZ-1 median reference patient (`NLR = 3.42`, `ALB = 39.0 g/L`,
+initially unresectable disease).
+
+```{r os-model-setup}
+mod_os <- readModelDb("Abegesah_2025_durvalumab_os")
+
+# Algebraic relative-hazard model (no ODE, no dose): supply one observation row
+# per covariate profile and read back lhr and hr.
+os_eval <- function(covs) {
+  ev <- data.frame(
+    id   = seq_len(nrow(covs)),
+    time = 0,
+    amt  = 0,
+    evid = 0L,
+    covs
+  )
+  out <- rxode2::rxSolve(mod_os, events = ev, returnType = "data.frame")
+  stopifnot(nrow(out) == nrow(covs), all(is.finite(out$lhr)), all(is.finite(out$hr)))
+  out
+}
+```
+
+## Hazard ratios of Table 3
+
+Each printed hazard ratio `exp(beta)` in Table 3 corresponds to a one-unit
+increase in its predictor (`+1` natural-log unit of `NLR` or `ALB`, or
+switching `DIS_RECURRENT` from 0 to 1) with the other predictors held at the
+reference. Evaluating `Abegesah_2025_durvalumab_os` at those contrasts
+reproduces every printed coefficient and hazard ratio to full table precision.
+
+```{r os-table3}
+ref_os <- os_eval(data.frame(NLR = 3.42, ALB = 39.0, DIS_RECURRENT = 0))
+
+t3_contrasts <- data.frame(
+  NLR           = c(3.42 * exp(1), 3.42, 3.42),
+  ALB           = c(39.0, 39.0 * exp(1), 39.0),
+  DIS_RECURRENT = c(0, 0, 1)
+)
+t3_sol <- os_eval(t3_contrasts)
+
+t3_cmp <- tibble::tibble(
+  Predictor        = c("logNLR (+1 log unit)", "logALB (+1 log unit)", "Disease status (recurrent vs initially unresectable)"),
+  `Published beta` = c(0.6782577, -2.2582823, -0.9000316),
+  `Packaged lhr`   = t3_sol$lhr,
+  `Published HR`   = c(1.9704416, 0.1045299, 0.4065568),
+  `Packaged HR`    = t3_sol$hr,
+  `HR diff (%)`    = 100 * (t3_sol$hr / c(1.9704416, 0.1045299, 0.4065568) - 1)
+)
+
+knitr::kable(
+  t3_cmp,
+  digits  = 7,
+  caption = "Table 3 of Abegesah 2025 reproduced from the packaged Abegesah_2025_durvalumab_os model."
+)
+
+# Deterministic: every Table 3 beta and exp(beta) must match to printed precision.
+stopifnot(
+  abs(ref_os$hr[1] - 1) < 1e-12,
+  max(abs(t3_cmp$`Packaged lhr` - t3_cmp$`Published beta`)) < 1e-12,
+  max(abs(t3_cmp$`Packaged HR` - t3_cmp$`Published HR`)) < 1e-6
+)
+```
+
+## Confounding across exposure quartiles (Supplementary Table S1 and Fig. 2)
+
+Although durvalumab exposure has no direct term in the final Cox model, Fig. 2A
+shows longer observed median OS in higher `Cmin, dose 1` quartiles (264, 418,
+421, and 499 days across Q1 to Q4). Abegesah 2025 attributes that gradient to
+unbalanced baseline prognostic factors tabulated in Supplementary Table S1:
+from Q1 to Q4, median albumin rises (35.0 to 40.0 g/L), median NLR falls (4.56
+to 2.90), and recurrent disease becomes six times more common (5.06% to 30.4%).
+Evaluating `Abegesah_2025_durvalumab_os` at the Table S1 quartile-median
+albumin and NLR (averaged across each quartile's initially unresectable and
+recurrent shares) reproduces that monotonic fall in relative hazard from Q1 to
+Q4 without any direct drug-exposure term.
+
+```{r os-table-s1-confounding}
+s1_quartiles <- tibble::tibble(
+  Quartile                  = c("Cmin1D Q1", "Cmin1D Q2", "Cmin1D Q3", "Cmin1D Q4"),
+  `Cmin1D median (ug/mL)`   = c(66.8, 86.2, 104, 135),
+  `ALB median (g/L)`        = c(35.0, 39.0, 40.2, 40.0),
+  `NLR median`              = c(4.56, 4.01, 3.45, 2.90),
+  `Recurrent (%)`           = c(5.06, 12.8, 28.2, 30.4),
+  `Published median OS (d)` = c(264, 418, 421, 499)
+)
+
+hr_unresect <- os_eval(data.frame(
+  NLR           = s1_quartiles$`NLR median`,
+  ALB           = s1_quartiles$`ALB median (g/L)`,
+  DIS_RECURRENT = 0
+))$hr
+hr_recur <- os_eval(data.frame(
+  NLR           = s1_quartiles$`NLR median`,
+  ALB           = s1_quartiles$`ALB median (g/L)`,
+  DIS_RECURRENT = 1
+))$hr
+
+p_rec <- s1_quartiles$`Recurrent (%)` / 100
+s1_quartiles <- s1_quartiles |>
+  mutate(
+    `Model HR (unresectable)` = hr_unresect,
+    `Model HR (mixture)`      = (1 - p_rec) * hr_unresect + p_rec * hr_recur
+  )
+
+knitr::kable(
+  s1_quartiles,
+  digits  = 2,
+  caption = "Relative OS hazard predicted by Abegesah_2025_durvalumab_os at the Supplementary Table S1 Cmin1D quartile summaries, alongside the Fig. 2A Kaplan-Meier median OS."
+)
+
+# Deterministic check on the Table S1 summary profiles: baseline prognostic
+# imbalance alone produces a strictly decreasing relative hazard from Q1 to Q4.
+stopifnot(all(diff(s1_quartiles$`Model HR (mixture)`) < 0))
+```
+
+## Relative hazard against companion-model exposure in the virtual TOPAZ-1 cohort
+
+To link the two packaged models in a single workflow, the cycle-1 exposure
+drivers (`ctrough` = `Cmin1` at day 21, and `auclast` = `AUC0-21d`) regenerated
+above by PKNCA from the companion population PK model
+`Abegesah_2025_durvalumab` are joined to the 200 virtual TOPAZ-1 subjects and
+passed alongside their baseline `ALB` (shared by both models) and TOPAZ-1 `NLR`
+and `DIS_RECURRENT` draws into `Abegesah_2025_durvalumab_os`. Because baseline
+`ALB` lowers durvalumab clearance in the PK model (`(ALB / 39)^-0.589`) and
+simultaneously lowers mortality hazard in the OS model (`-2.258 * log(ALB /
+39)`), the virtual cohort exhibits a flat direct exposure-hazard relationship
+at fixed covariates alongside an apparent downward hazard gradient with
+simulated `Cmin1` mediated by shared albumin.
+
+```{r os-virtual-cohort, fig.cap = "OS relative hazard from Abegesah_2025_durvalumab_os versus cycle-1 trough Cmin1 regenerated from Abegesah_2025_durvalumab in the 200 virtual TOPAZ-1 patients. Points are individual virtual patients coloured by disease status; the dashed horizontal line is the flat direct exposure relationship at fixed reference covariates (hr = 1), while the solid smooth shows the apparent albumin-confounded gradient across simulated Cmin1."}
+# Separate seed after all earlier PK/PKNCA chunks so every preceding result is
+# completely unchanged.
+set.seed(20250108)
+
+topaz_nca <- as.data.frame(nca_res) |>
+  filter(regimen == "TOPAZ-1 1500 mg Q3W + gem/cis", PPTESTCD %in% c("ctrough", "auclast")) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+os_cohort <- topaz |>
+  select(id, WT, ALB, CRCL, LDH, SEXF, ECOG_GE1) |>
+  left_join(topaz_nca, by = "id") |>
+  mutate(
+    # Table 2 TOPAZ-1 NLR median 3.42 (range 0.189-23.6); Table S1 recurrent
+    # share 60/314 = 19.1%.
+    NLR           = rlnorm_med(n(), 3.42, 0.70, 0.189, 23.6),
+    DIS_RECURRENT = stats::rbinom(n(), 1, 60 / 314)
+  )
+
+os_cohort_sol <- os_eval(os_cohort |> select(NLR, ALB, DIS_RECURRENT))
+os_cohort$lhr <- os_cohort_sol$lhr
+os_cohort$hr  <- os_cohort_sol$hr
+
+# At fixed reference covariates, relative hazard is identically 1 across all
+# simulated exposures because no exposure term enters the final Cox model.
+hr_fixed_cov <- os_eval(data.frame(
+  NLR           = rep(3.42, nrow(os_cohort)),
+  ALB           = rep(39.0, nrow(os_cohort)),
+  DIS_RECURRENT = rep(0, nrow(os_cohort))
+))$hr
+
+stopifnot(
+  nrow(os_cohort) == n_arm,
+  all(is.finite(os_cohort$ctrough)),
+  all(is.finite(os_cohort$auclast)),
+  all(is.finite(os_cohort$hr)),
+  all(os_cohort$hr > 0),
+  all(abs(hr_fixed_cov - 1) < 1e-12)
+)
+
+os_cohort |>
+  mutate(
+    cmin_q = cut(
+      ctrough,
+      breaks = stats::quantile(ctrough, probs = c(0, 0.25, 0.5, 0.75, 1)),
+      include.lowest = TRUE,
+      labels = c("Q1", "Q2", "Q3", "Q4")
+    )
+  ) |>
+  group_by(cmin_q) |>
+  summarise(
+    n                           = n(),
+    `Median Cmin1 (ug/mL)`      = stats::median(ctrough),
+    `Median AUC0-21d (ug*d/mL)` = stats::median(auclast),
+    `Median ALB (g/L)`          = stats::median(ALB),
+    `Median OS HR`              = stats::median(hr),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Simulated Cmin1 quartile" = cmin_q) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Virtual TOPAZ-1 cohort (n = 200): companion-model cycle-1 exposures and packaged OS relative hazard by simulated Cmin1 quartile."
+  )
+
+ggplot(
+  os_cohort |> mutate(disease = ifelse(DIS_RECURRENT == 1, "Recurrent", "Initially unresectable")),
+  aes(ctrough, hr, colour = disease)
+) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(aes(group = 1), method = "loess", se = FALSE, colour = "black", linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  labs(
+    x = "Simulated cycle-1 trough Cmin1 (ug/mL)",
+    y = "OS relative hazard (hr, log scale)",
+    colour = "Disease status",
+    title = "OS relative hazard versus companion-model durvalumab Cmin1",
+    caption = "Points: 200 virtual TOPAZ-1 patients. Solid curve: loess smooth (albumin-mediated confounding). Dashed: flat direct exposure effect at reference covariates."
+  )
+```
+
+```{r os-covariate-curves, fig.cap = "OS relative hazard from Abegesah_2025_durvalumab_os across the published TOPAZ-1 ranges of baseline albumin (left, at median NLR 3.42) and baseline NLR (right, at median albumin 39.0 g/L), stratified by disease status."}
+alb_grid <- tidyr::crossing(
+  ALB           = seq(22, 52, by = 0.5),
+  DIS_RECURRENT = c(0, 1)
+) |>
+  mutate(NLR = 3.42)
+alb_grid$hr <- os_eval(alb_grid |> select(NLR, ALB, DIS_RECURRENT))$hr
+
+nlr_grid <- tidyr::crossing(
+  NLR           = seq(0.5, 15, by = 0.25),
+  DIS_RECURRENT = c(0, 1)
+) |>
+  mutate(ALB = 39.0)
+nlr_grid$hr <- os_eval(nlr_grid |> select(NLR, ALB, DIS_RECURRENT))$hr
+
+curve_df <- bind_rows(
+  alb_grid |> transmute(panel = "Baseline albumin (g/L) at NLR = 3.42", x = ALB, hr, DIS_RECURRENT),
+  nlr_grid |> transmute(panel = "Baseline NLR at ALB = 39.0 g/L", x = NLR, hr, DIS_RECURRENT)
+) |>
+  mutate(disease = ifelse(DIS_RECURRENT == 1, "Recurrent", "Initially unresectable"))
+
+ggplot(curve_df, aes(x, hr, colour = disease)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "OS relative hazard (hr, log scale)", colour = "Disease status",
+    title = "Prognostic covariate curves in Abegesah_2025_durvalumab_os",
+    caption = "Relative to TOPAZ-1 reference patient (NLR 3.42, ALB 39.0 g/L, initially unresectable). Compare Supplementary Fig. S2b-c."
+  )
+```
+
 # Assumptions and deviations
 
 - **IIV on the time-varying-clearance asymptote is additive, not log-normal.**
@@ -656,22 +933,36 @@ stopifnot(accumulation > 1.5, accumulation < 4)
   age and race was not significant", and no coefficient is reported for either,
   so neither appears in `model()`. Both are recorded in
   `covariatesDataExcluded` for provenance.
-- **The exposure-response models are not packaged.** The overall-survival
-  analysis is a Cox proportional hazards model (Table 3: logNLR 0.678, logALB
-  -2.258, disease status -0.900) whose baseline hazard `h0(t)` is not reported,
-  so it cannot be simulated. The safety analyses found no exposure-response
-  relationship and consequently report no fitted logistic-regression
-  coefficients -- Fig. 3 shows the exploratory plots only. Neither analysis
-  yields a parameterized, simulatable sub-model.
+- **OS Cox model: relative hazard only, no baseline hazard.** The Table 3
+  overall-survival Cox proportional-hazards model is packaged as
+  `Abegesah_2025_durvalumab_os` returning `lhr` and `hr = exp(lhr)` only,
+  because a semiparametric Cox regression leaves `h0(t)` unspecified and
+  Abegesah 2025 does not print it. Continuous predictors (`NLR` and `ALB`) use
+  the natural logarithm (R's `survival::coxph` `log()` convention, corroborated
+  by the quartile survival separation in Supplementary Fig. S2b-c) and are
+  centred at the Table 2 TOPAZ-1 medians (`3.42` and `39.0 g/L`) following the
+  Methods equation `theta_phi * (phi_i - phi_med)`. Centring shifts `lhr` by a
+  constant absorbed into `h0(t)` and leaves every pairwise hazard ratio
+  unchanged. `DIS_RECURRENT = 1` codes recurrent disease against `0` for
+  initially unresectable BTC, pinned by Supplementary Table S1 and Fig. 2
+  (recurrent share rises from 5.06% in Q1 to 30.4% in Q4 alongside longer OS,
+  so `beta = -0.9000316`, HR 0.4066, confers lower hazard for recurrent
+  disease). No durvalumab exposure term was significant; all tested exposure
+  metrics and unretained baseline covariates are recorded in
+  `covariatesDataExcluded`.
+- **PFS and safety exposure-response analyses are not packaged.** PFS showed no
+  meaningful exposure-response trend (Supplementary Fig. S3) and no Cox fit is
+  reported; the safety analyses found no exposure-response relationship and
+  report no fitted logistic-regression coefficients (Fig. 3).
 - **No time-varying covariates.** All covariates are treated as baseline values
   held constant over the simulation, as the paper's "baseline" covariate
   definitions imply.
 
 # Errata and internal inconsistencies in the source
 
-Three places where Abegesah 2025 contradicts itself. In each case the resolution
-and its justification are recorded here and in the model file's
-`covariateData` notes.
+Four places where Abegesah 2025 contradicts itself or contains a typesetting
+slip. In each case the resolution and its justification are recorded here and
+in the model files' `covariateData` notes.
 
 1. **The Table 4 legend mislabels COMB1.** The legend glosses "Comb1" as
    "durvalumab and tremelimumab without chemotherapy". Two of the paper's own
@@ -710,3 +1001,8 @@ and its justification are recorded here and in the model file's
    `1 / (1 - 0.0501) - 1` = +5.27%, consistent with that one bar having been
    plotted as the inverse ratio. This is why the ECOG bar is checked separately
    from the Fig. 1 tornado table above.
+
+4. **Typesetting typo in the Methods Cox and logistic equations (pages 4 and 6).**
+   Both equations print the binary-covariate term as `theta_X + X_i` (or
+   `theta_X + X_j`) rather than the product `theta_X * X_i`. The standard
+   multiplicative product is used in `Abegesah_2025_durvalumab_os`.
