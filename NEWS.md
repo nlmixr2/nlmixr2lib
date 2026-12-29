@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Morcos 2018 alectinib overall-survival Cox proportional-hazards model (`Morcos_2018_alectinib_os`, doi:10.1007/s00280-018-3597-5) -- relative-hazard model (no baseline hazard, no exposure term) driven by natural-log baseline tumor size and prior crizotinib treatment duration in crizotinib-resistant ALK-positive NSCLC patients (NP28673 and NP28761, n = 207); registers `T_PRIOR_CRIZOTINIB`.
+- Add Jamois 2019 obinutuzumab progression-free survival Cox proportional-hazards exposure-response model (`Jamois_2019_obinutuzumab_pfs`, [doi:10.1111/bcp.13920](https://doi.org/10.1111/bcp.13920)) -- companion relative-hazard model to `Jamois_2019_obinutuzumab` from GALLIUM first-line follicular lymphoma (Figure 5; registers `SNP_FCGR2B_RS1050501_HET`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
