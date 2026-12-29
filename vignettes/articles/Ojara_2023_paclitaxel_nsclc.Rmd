@@ -250,7 +250,7 @@ also settles a units question: the Results text says a threshold AUCcycle of
 4.49 umol*h/L is needed to start shrinkage, which equals `Kg / beta02_pac`
 without the tumor size factor that Equation 2 requires. With the tumor size
 included the threshold is `Kg / (beta02_pac * 83 mm)` =
-`r signif(kgl / (kkill * 83), 3)` umol*h/L. A Kg 8.3-fold larger, which would
+`r signif(tumor_lin_growth / (kkill * 83), 3)` umol*h/L. A Kg 8.3-fold larger, which would
 make the 4.49 statement exact, would have the typical tumor regrowing to
 about 9 cm by week 30, which Figure 3a does not show. The Table 1 value is
 used.
