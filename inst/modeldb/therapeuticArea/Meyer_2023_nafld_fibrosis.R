@@ -37,6 +37,11 @@ Meyer_2023_nafld_fibrosis <- function() {
     "fib_f4"
   )
 
+  # The progressor fraction splits only an F0 start between the progressor
+  # and the absorbing non-progressor state; it is not a mix() cohort weight
+  # (`p_cohort1`), since stage-F1-F4 starters are all progressors.
+  paper_specific_parameters <- c("fprog")
+
   units <- list(
     time = "month",
     dosing = "no dosing (the baseline fibrosis stage sets the initial state; the pioglitazone effect is an arm indicator with no dose or exposure input)",

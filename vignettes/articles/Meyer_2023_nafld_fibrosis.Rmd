@@ -577,10 +577,13 @@ stochastic-algorithm and published-figure checks.
   final distribution with penalties on the average change (target -0.5) and on
   its SD, so a poor distribution fit is possible, but it does not explain why
   the table does not reproduce the figure. The function that converts the
-  fitted betas into the Table 3 column is not in the published code.
+  fitted betas into the Table 3 column is not in the published code. The
+  printed table is the source of record, so it is not tuned towards the
+  figure; the final beta values have been queued as a question to the
+  authors.
 * **Placebo and pioglitazone effects of Belfort 2006 and Aithal 2008** are not
   packaged: the authors fitted a separate alpha set to each of those trials but
-  did not report it. `TRT_PIOGLITAZONE = 1` with `STUDY_CUSI2016 = 0` applies
+  did not report them (queued as a question to the authors). `TRT_PIOGLITAZONE = 1` with `STUDY_CUSI2016 = 0` applies
   the Cusi 2016 betas to the natural-history rates, a combination the paper
   never fitted.
 * **Natural-history values.** The packaged values are the rounded Table 3
