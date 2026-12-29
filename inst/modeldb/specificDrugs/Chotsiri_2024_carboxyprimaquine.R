@@ -48,11 +48,11 @@ Chotsiri_2024_carboxyprimaquine <- function() {
       type = "categorical",
       notes = "Screened, not retained. 16 A- and 12 wild-type (Table 1). Documentation only: not in the covariate register because no shipped model uses it."
     ),
-    G6PD_DEF = list(
+    DIS_G6PD_DEFICIENCY = list(
       description = "G6PD-deficient phenotype by semi-quantitative test (0-6.5 U/g haemoglobin)",
       units = "(binary)",
       type = "categorical",
-      notes = "Screened, not retained. 17 deficient and 10 normal (Table 1). Documentation only: not in the covariate register because no shipped model uses it."
+      notes = "Screened, not retained. 17 deficient and 10 normal (Table 1). Kept in covariatesDataExcluded because this model does not use it; the canonical DIS_G6PD_DEFICIENCY covariate was registered with, and is shipped by, vanBeek_2021_primaquine.R."
     ),
     CYP2D6_PM = list(
       description = "CYP2D6 poor-metabolizer phenotype",

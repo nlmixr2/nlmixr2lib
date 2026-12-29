@@ -12202,6 +12202,8 @@ navbar:
         href: articles/Sridharan_2019_primaquine.html
       - text: "Primaquine (Wattanakul 2024)"
         href: articles/Wattanakul_2024_primaquine_lactation.html
+      - text: "Primaquine (vanBeek 2021)"
+        href: articles/vanBeek_2021_primaquine.html
       - text: "Primaquine motherinfant (Wattanakul 2024)"
         href: articles/Wattanakul_2024_primaquine_lactation.html
       - text: "PrimaquineCarbamoylGlucuronide (Chotsiri 2024)"
@@ -22067,6 +22069,7 @@ articles:
   - articles/oncology_xenograft_simeoni_2004
   - articles/phenylalanine_charbonneau_2021
   - articles/vanBeek_2021_isoniazid
+  - articles/vanBeek_2021_primaquine
   - articles/vanDijkman_2019_dexmedetomidine
   - articles/vanDyk_2026_atazanavir
   - articles/vanEijk_2022_paclitaxel

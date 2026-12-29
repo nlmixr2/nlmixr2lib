@@ -1,0 +1,33 @@
+names:
+- DIS_G6PD_DEFICIENCY
+type: binary
+scope: general
+units: (binary)
+description: 1 = glucose-6-phosphate dehydrogenase (G6PD) deficient; 0 = G6PD normal.
+  Time-fixed per subject (germline). In van Beek 2021 deficiency is the African A-
+  variant, determined by Beutler's fluorescence spot test (adult study) or the BinaxNOW
+  rapid test (pediatric study) and, in the simulation cohort, by the hemizygous or
+  homozygous G202A/A376G genotype; heterozygous females were grouped with 0 in the
+  primary analysis. The enzyme symbol `G6PD` is kept as written (standard gene/enzyme
+  symbol), not spelled out.
+reference_category: 0 (G6PD normal)
+source_aliases:
+- alias: G6PD
+  note: '`G6PD` -- raw NONMEM data column in van Beek 2021 Additional file 5
+    (`IF(G6PD.EQ.1) SLOPE = THETA(2) * THETA(3)`).'
+  from: bullet
+- alias: G6PD_DEF
+  note: '`G6PD_DEF` -- the documentation-only name used inside `covariatesDataExcluded`
+    in the Chotsiri 2024 primaquine models before this canonical existed.'
+  from: bullet
+example_models: vanBeek_2021_primaquine.R
+notes: 'Member of the `DIS_<CONDITION>_DEFICIENCY` family (cf. `DIS_PROTEIN_C_DEFICIENCY_CONGENITAL`),
+  spelled out rather than the raw `G6PD` / `G6PD_DEF` source columns while keeping
+  the standard enzyme symbol `G6PD`. Covariate-effect parameter form
+  `e_dis_g6pd_deficiency_<param>` (e.g. `e_dis_g6pd_deficiency_slope`, the
+  fold-increase in the primaquine-induced hemolysis slope for deficient subjects)
+  under the current `e_<cov>_<param>` convention on `main`; it migrates to the
+  `cov_` prefix with every other covariate effect when the covariate-effect-prefix
+  rename lands.'
+gloss: canonical G6PD-deficiency indicator
+section: Disease state (cross-population indicators)
