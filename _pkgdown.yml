@@ -15468,6 +15468,8 @@ navbar:
         href: articles/Danielak_2020_treosulfan_rat.html
       - text: "Treosulfan success (Chiesa 2020)"
         href: articles/Chiesa_2020_treosulfan.html
+      - text: "Treosulfan tfs (Pai 2024)"
+        href: articles/Pai_2024_treosulfan.html
       - text: "Treprostinil (Wu 2022)"
         href: articles/Wu_2022_treprostinil.html
       - text: "Triamcinolone (Borkenstein 2026)"
@@ -20196,6 +20198,7 @@ articles:
   - articles/Padilha_2023_zevaquenabant
   - articles/Padoin_1998_cephalexin_rat
   - articles/Pai_2023_aminoglycosides
+  - articles/Pai_2024_treosulfan
   - articles/Pai_2025_ceftolozane_tazobactam
   - articles/Paiboonvong_2025_sitafloxacin
   - articles/Paioni_2021_gentamicin

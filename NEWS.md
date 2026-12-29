@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Pai 2024 treosulfan 1-year thalassemia-free survival Cox proportional-hazards exposure-response model (`Pai_2024_treosulfan_tfs`, [doi:10.1002/cpt.3078](https://doi.org/10.1002/cpt.3078)) -- patients with beta-thalassemia major undergoing allogeneic peripheral blood stem cell transplantation after treosulfan/fludarabine/thiotepa conditioning (Day-1 treosulfan AUC < 1,660 mg*h/L and GSTA1*B variant genotype; relative hazard only, no baseline hazard encoded).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
