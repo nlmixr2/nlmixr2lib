@@ -13172,6 +13172,8 @@ navbar:
         href: articles/Ngo_2024_rifampicin.html
       - text: "Rifampicin (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
+      - text: "Rifampicin (Petermann 2025)"
+        href: articles/Petermann_2025_rifampicin.html
       - text: "Rifampicin (Petermann 2026)"
         href: articles/Petermann_2026_rifampicin.html
       - text: "Rifampicin (Rockwood 2016)"
@@ -21001,7 +21003,7 @@ articles:
   - articles/Perrottet_2009_ganciclovir
   - articles/Personne_2021_permethrin_rat_pbpk
   - articles/Pertinez_2021_favipiravir
-  - articles/Petermann_2024_encorafenib_binimetinib
+  - articles/Petermann_2025_rifampicin
   - articles/Petermann_2026_encorafenib_binimetinib
   - articles/Petermann_2026_imatinib
   - articles/Petermann_2026_rifampicin

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2025 oral enavogliflozin three-compartment population PK model (`Kim_2025_enavogliflozin`, PAGE 33 Abstr 11506) -- Korean healthy volunteers, T2DM patients, and patients with renal or hepatic impairment.
+- Add Petermann 2025 rifampicin (PAGE 33 (2025) Abstr 11625, [www.page-meeting.org/?abstract=11625](https://www.page-meeting.org/?abstract=11625)) -- Tanzanian (TuberXpert / KIDH) and South African (HIGHRIF1 / HR1) adults with tuberculosis (one-compartment lag-time model with saturable Michaelis-Menten elimination, time-dependent Emax autoinduction, and cohort-specific Vmax and Emax).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
