@@ -77,7 +77,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     "t3p_eu",
     "k_deg_t3_brain",
     "k_lag_hypo",
-    "k_lag",
+    "km_lag_brain_t3",
     "k_t4_dissolve",
     "k_t4_excrete",
     "k_t3_dissolve",
@@ -416,7 +416,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     t3p_eu         <- fixed(0.006)      ; label("Reference euthyroid plasma T3 scaling factor T3P-EU (unitless)")        # thyrosim_odes.jl p[39]
     k_deg_t3_brain <- fixed(0.037)      ; label("Brain T3 degradation rate constant KdegT3B (1/h)")                      # thyrosim_odes.jl p[40]
     k_lag_hypo     <- fixed(0.0034)     ; label("Basal hypothyroid brain T3 lag rate constant KLAG-HYPO (1/h)")          # thyrosim_odes.jl p[41]
-    k_lag          <- fixed(5)          ; label("Half-saturation brain T3 for lag rate Hill function KLAG (umol)")       # thyrosim_odes.jl p[42]
+    km_lag_brain_t3          <- fixed(5)          ; label("Half-saturation brain T3 for lag rate Hill function KLAG (umol)")       # thyrosim_odes.jl p[42]
     k_t4_dissolve  <- fixed(1.3)        ; label("Oral LT4 tablet dissolution rate constant k4dissolve (1/h)")            # thyrosim_odes.jl p[43]
     k_t4_excrete   <- fixed(0.12)       ; label("Unabsorbed gut T4 fecal excretion rate constant k4excrete (1/h)")       # thyrosim_odes.jl p[44]
     k_t3_dissolve  <- fixed(1.78)       ; label("Oral LT3 tablet dissolution rate constant k3dissolve (1/h)")            # thyrosim_odes.jl p[45]
@@ -508,7 +508,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     sr_tsh    <- (b0 + a0 * f_circ * sin(pi / 12 * time - phi_circ)) *
       (k_sr_tsh^hill_sr_tsh / (k_sr_tsh^hill_sr_tsh + t3b_lag_pos^hill_sr_tsh))
     f_deg_tsh <- k_deg_tsh_hypo + vmax_tsh / (k50_tsh + q7)
-    f_lag     <- k_lag_hypo + 2 * t3b_pos^11 / (k_lag^11 + t3b_pos^11)
+    f_lag     <- k_lag_hypo + 2 * t3b_pos^11 / (km_lag_brain_t3^11 + t3b_pos^11)
     f4_brain  <- k3_brain * (1 + 5 * k_f4^hill_f4 / (k_f4^hill_f4 + t3b_pos^hill_f4))
     nl_d1_fast <- vmax_d1_fast / (km_d1_fast + q2)
     k_delay    <- 5 / tau_delay

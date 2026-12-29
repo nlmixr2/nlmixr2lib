@@ -12,7 +12,7 @@ Kleideiter_2017_cebranopadol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lklag")
+  paper_specific_parameters <- c("lk_transit2_central")
 
   compartmentData <- list(
     depot = list(analyte = "cebranopadol", units = "ug", specimen = "administration site", verified = FALSE),
@@ -83,8 +83,8 @@ Kleideiter_2017_cebranopadol <- function() {
       description = "Film-coated tablet formulation indicator",
       units = "(binary)",
       type = "binary",
-      reference_category = "1 (tablet is the typical-value reference for ka, klag, and bioavailability)",
-      notes = "Kleideiter 2017 has three formulation strata: tablet (reference), oral solution, and liquid-filled capsules. FORM_TABLET = 1 for tablet, FORM_CAPSULE = 1 for capsule, both = 0 indicates oral solution. Tablet is the reference category; absorption-rate, klag, and bioavailability covariate effects are zero at FORM_TABLET = 1, FORM_CAPSULE = 0.",
+      reference_category = "1 (tablet is the typical-value reference for ka, k_transit2_central, and bioavailability)",
+      notes = "Kleideiter 2017 has three formulation strata: tablet (reference), oral solution, and liquid-filled capsules. FORM_TABLET = 1 for tablet, FORM_CAPSULE = 1 for capsule, both = 0 indicates oral solution. Tablet is the reference category; absorption-rate, k_transit2_central, and bioavailability covariate effects are zero at FORM_TABLET = 1, FORM_CAPSULE = 0.",
       source_name = "FORMULATION"
     ),
     FORM_CAPSULE = list(
@@ -140,7 +140,7 @@ Kleideiter_2017_cebranopadol <- function() {
   ini({
     # Structural parameters (typical-value tablet reference; Table 13)
     lka       <- log(0.864) ; label("Absorption rate constant ka_ref - depot -> transit chain; tablet reference (1/h)")  # Table 13 row "Absorption rate constant - Reference value"
-    lklag     <- log(0.087) ; label("Transition compartment rate constant klag_ref - transit2 -> central; tablet reference (1/h)")  # Table 13 row "k_lag - Reference value"
+    lk_transit2_central     <- log(0.087) ; label("Transition compartment rate constant klag_ref - transit2 -> central; tablet reference (1/h)")  # Table 13 row "k_lag - Reference value"
     lcl       <- log(74.3)  ; label("Apparent clearance CL/F at the typical female / unknown-CYP2C9 / LBP-OA reference subject (L/h)")  # Table 13 row "Clearance - Reference value"
     lvc       <- log(225)   ; label("Apparent central volume of distribution Vc/F at reference age 55 y (L)")  # Table 13 row "Volume central compartment - Reference value"
     lvp       <- log(6750)  ; label("Apparent peripheral volume of distribution Vp/F at reference body weight 82 kg (L)")  # Table 13 row "Volume peripheral compartment - Reference value"
@@ -165,8 +165,8 @@ Kleideiter_2017_cebranopadol <- function() {
     # Tablet is the reference (effect = 0 when FORM_TABLET = 1, FORM_CAPSULE = 0).
     cov_form_sol_lka    <- 1.0341 ; label("Oral-solution effect on log(ka) - additive log shift = log(2.43 / 0.864) (unitless)")   # Table 13 "Oral solution 2.43 h^-1" (absorption rate)
     cov_form_cap_lka    <- 0.8829 ; label("Capsule effect on log(ka) - additive log shift = log(2.09 / 0.864) (unitless)")          # Table 13 "Capsules 2.09 h^-1"
-    cov_form_sol_lklag  <- -0.1221; label("Oral-solution effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)") # Table 13 "Oral solution 0.077 h^-1" (klag)
-    cov_form_cap_lklag  <- -0.1221; label("Capsule effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)")       # Table 13 "Capsules 0.077 h^-1"
+    cov_form_sol_lk_transit2_central  <- -0.1221; label("Oral-solution effect on log(k_transit2_central) - additive log shift = log(0.077 / 0.087) (unitless)") # Table 13 "Oral solution 0.077 h^-1" (k_transit2_central)
+    cov_form_cap_lk_transit2_central  <- -0.1221; label("Capsule effect on log(k_transit2_central) - additive log shift = log(0.077 / 0.087) (unitless)")       # Table 13 "Capsules 0.077 h^-1"
 
     # Bioavailability multipliers (categorical; multiplicative on F).
     # Reference is tablet + LBP/OA patient (F = 1.0).
@@ -180,7 +180,7 @@ Kleideiter_2017_cebranopadol <- function() {
     etalcl   ~ 0.412   # Table 13 IIV for Clearance (variance on log CL, RSE 10.1%)
     etalvc   ~ 0.559   # Table 13 IIV for Volume central compartment (RSE 20.6%)
     etalka   ~ 0.519   # Table 13 IIV for Absorption rate constant (RSE 11.2%)
-    etalklag ~ 0.0626  # Table 13 IIV for k_lag (RSE 18.8%)
+    etalk_transit2_central ~ 0.0626  # Table 13 IIV for k_lag (RSE 18.8%)
 
     # Residual error placeholder.
     # NOT reported in Kleideiter 2017: the paper states (Eq. 2) that the residual error
@@ -213,7 +213,7 @@ Kleideiter_2017_cebranopadol <- function() {
 
     # 2. Individual PK parameters
     ka   <- exp(lka + cov_form_sol_lka * is_solution + cov_form_cap_lka * FORM_CAPSULE + etalka)
-    klag <- exp(lklag + cov_form_sol_lklag * is_solution + cov_form_cap_lklag * FORM_CAPSULE + etalklag)
+    k_transit2_central <- exp(lk_transit2_central + cov_form_sol_lk_transit2_central * is_solution + cov_form_cap_lk_transit2_central * FORM_CAPSULE + etalk_transit2_central)
     cl   <- exp(lcl + cov_male_lcl * male_indicator +
                  cov_cyp2c9em_lcl * CYP2C9_EM + cov_cyp2c9pmim_lcl * CYP2C9_PM_IM +
                  etalcl) *
@@ -232,13 +232,13 @@ Kleideiter_2017_cebranopadol <- function() {
     # Section 3.2.7 prose: "A two-compartment disposition model with two lagged transition
     # compartments and a first-order elimination process best describes cebranopadol data."
     # The paper does not write out the ODEs; the implemented arrangement places ka on the
-    # depot -> transit1 -> transit2 chain (Erlang-style transit) and klag on the final
+    # depot -> transit1 -> transit2 chain (Erlang-style transit) and k_transit2_central on the final
     # transit2 -> central step. See vignette "Assumptions and deviations" for the
     # rationale and an enumeration of alternative interpretations.
     d/dt(depot)       <- -ka * depot
     d/dt(transit1)    <-  ka * depot   - ka   * transit1
-    d/dt(transit2)    <-  ka * transit1 - klag * transit2
-    d/dt(central)     <-  klag * transit2 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(transit2)    <-  ka * transit1 - k_transit2_central * transit2
+    d/dt(central)     <-  k_transit2_central * transit2 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # 5. Bioavailability (paper bioavailability multipliers apply to the dose via depot F)

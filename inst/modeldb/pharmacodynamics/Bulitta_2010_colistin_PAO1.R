@@ -1,5 +1,5 @@
 Bulitta_2010_colistin_PAO1 <- function() {
-  description <- "In vitro (Pseudomonas aeruginosa PAO1; NONMEM VI primary fit). Mechanism-based population pharmacodynamic model for colistin static time-kill experiments across initial inocula of 10^4-10^9 CFU/mL. The bacterial system has three pre-existing subpopulations (susceptible / intermediate / least-susceptible) with different second-order killing rate constants by colistin, plus a lag compartment that initially holds the susceptible cells (no growth or natural death, but subject to colistin killing and signal-molecule inhibition). A first-order rate constant klag transfers cells from the lag compartment into the replicating susceptible compartment. Each replicating subpopulation grows via a saturable Michaelis-Menten-style function parameterised by POPmax (would-be plateau without signal-molecule inhibition) and a per-subpopulation low-density growth half-life t1/2(kg,low CFU); cells die first-order at kd = 0.3 /h. A receptor-occupancy submodel encodes competitive displacement of Mg2+/Ca2+ from outer-membrane LPS sites by colistin (Eq. 1) followed by a steep Hill function (Hill = 10 fixed) that maps the fraction of receptors not occupied by cations into the effective colistin concentration at the target site (Eq. 2). Signal molecules tracking CFUALL with first-order kinetics (kdeg) inhibit both bacterial replication (ImaxRep) and colistin killing (ImaxKill) via a Hill-1 function with the same IC50 (Eqs. 4, 5). Drug concentration Ccolistin (mg/L) and cation concentration Ccations (umol/L) are external time-varying covariates supplied from the data; the model has no human PK. Random effects (eta) are NOT included: the paper reports CV 24% IIV on the three growth half-lives only (jointly via difference-in-VGmax), reflecting between-experiment replicate variability; the packaged model is intended for typical-value simulation."
+  description <- "In vitro (Pseudomonas aeruginosa PAO1; NONMEM VI primary fit). Mechanism-based population pharmacodynamic model for colistin static time-kill experiments across initial inocula of 10^4-10^9 CFU/mL. The bacterial system has three pre-existing subpopulations (susceptible / intermediate / least-susceptible) with different second-order killing rate constants by colistin, plus a lag compartment that initially holds the susceptible cells (no growth or natural death, but subject to colistin killing and signal-molecule inhibition). A first-order rate constant kgrow_lag transfers cells from the lag compartment into the replicating susceptible compartment. Each replicating subpopulation grows via a saturable Michaelis-Menten-style function parameterised by POPmax (would-be plateau without signal-molecule inhibition) and a per-subpopulation low-density growth half-life t1/2(kg,low CFU); cells die first-order at kd = 0.3 /h. A receptor-occupancy submodel encodes competitive displacement of Mg2+/Ca2+ from outer-membrane LPS sites by colistin (Eq. 1) followed by a steep Hill function (Hill = 10 fixed) that maps the fraction of receptors not occupied by cations into the effective colistin concentration at the target site (Eq. 2). Signal molecules tracking CFUALL with first-order kinetics (kdeg) inhibit both bacterial replication (ImaxRep) and colistin killing (ImaxKill) via a Hill-1 function with the same IC50 (Eqs. 4, 5). Drug concentration Ccolistin (mg/L) and cation concentration Ccations (umol/L) are external time-varying covariates supplied from the data; the model has no human PK. Random effects (eta) are NOT included: the paper reports CV 24% IIV on the three growth half-lives only (jointly via difference-in-VGmax), reflecting between-experiment replicate variability; the packaged model is intended for typical-value simulation."
   reference <- paste(
     "Bulitta JB, Yang JC, Yohonn L, Ly NS, Brown SV, D'Hondt RE, Jusko WJ, Forrest A, Tsuji BT. (2010).",
     "Attenuation of colistin bactericidal activity by high inoculum of Pseudomonas aeruginosa",
@@ -125,9 +125,9 @@ Bulitta_2010_colistin_PAO1 <- function() {
     label("First-order natural death rate constant; kd; Meagher 2004 ref 45 (1/h)")  # Bulitta 2010 Table 1 footnote (a)
 
     # Growth-lag half-life: cells start in bact_slag (no growth, no
-    # natural death) and transit to bact_s at rate klag = ln(2)/t12.
-    t12_klag <- 1.31
-    label("Growth-lag half-life; t1/2(klag); klag = ln(2)/t12_klag (h)")  # Bulitta 2010 Table 1, NONMEM column
+    # natural death) and transit to bact_s at rate kgrow_lag = ln(2)/t12.
+    thalf_grow_lag <- 1.31
+    label("Growth-lag half-life; t1/2(kgrow_lag); kgrow_lag = ln(2)/thalf_grow_lag (h)")  # Bulitta 2010 Table 1, NONMEM column
 
     # Maximum population size (would-be plateau without signal-mol
     # inhibition); footnote (c): the observed plateau is approximately
@@ -227,7 +227,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
     kg_low_s <- log(2) * 60 / t12_kg_low_s
     kg_low_i <- log(2) * 60 / t12_kg_low_i
     kg_low_r <- log(2) * 60 / t12_kg_low_r
-    klag <- log(2) / t12_klag
+    kgrow_lag <- log(2) / thalf_grow_lag
     kdeg <- log(2) / t12_kdeg
 
     # ---- linear-scale population parameters ----
@@ -286,13 +286,13 @@ Bulitta_2010_colistin_PAO1 <- function() {
 
     # ---- ODE system (Eqs. 6-10) ----
     # Eq. 6: susceptible cells in lag compartment -- no growth, no
-    # natural death, subject only to klag transfer and colistin
+    # natural death, subject only to kgrow_lag transfer and colistin
     # killing under signal-molecule inhibition.
-    d/dt(bact_slag) <- (-klag - kill_s) * bact_slag
+    d/dt(bact_slag) <- (-kgrow_lag - kill_s) * bact_slag
 
     # Eq. 7: replicating susceptible cells -- growth, natural death,
     # killing; gain from lag compartment.
-    d/dt(bact_s)    <- (growth_s - kd_nat - kill_s) * bact_s + klag * bact_slag
+    d/dt(bact_s)    <- (growth_s - kd_nat - kill_s) * bact_s + kgrow_lag * bact_slag
 
     # Eq. 8: intermediate-susceptibility cells.
     d/dt(bact_i)    <- (growth_i - kd_nat - kill_i) * bact_i

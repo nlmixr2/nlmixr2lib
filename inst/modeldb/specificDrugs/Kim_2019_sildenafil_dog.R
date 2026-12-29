@@ -12,7 +12,7 @@ Kim_2019_sildenafil_dog <- function() {
     "the colon (after the intestinal transit time TITT) and falling again",
     "after the colon transit time TCTT. The resulting second absorption window",
     "produces the secondary plasma peaks and the reduced bioavailability of",
-    "the slower SR tablets. Dissolved drug passes lumen -> gut (klag) -> central",
+    "the slower SR tablets. Dissolved drug passes lumen -> gut (k_gut_lumen_gut) -> central",
     "(ka) into a two-compartment disposition model. The printed Table 4 rows",
     "for the systemic and distribution clearances are transposed; the model",
     "uses CL = 9.97 L/h and CLD = 49.2 L/h, the only assignment that reproduces",
@@ -65,7 +65,7 @@ Kim_2019_sildenafil_dog <- function() {
 
   paper_specific_parameters <- c(
     "lam50",
-    "lklag",
+    "lk_gut_lumen_gut",
     "ltget"
   )
 
@@ -130,7 +130,7 @@ Kim_2019_sildenafil_dog <- function() {
     lvp <- log(31); label("Peripheral volume of distribution V2 (L)") # Table 4 V2 = 31 L
 
     # ---- Post-dissolution transfer and absorption (Table 4) ---------------
-    lklag <- log(3.13); label("Transfer rate constant of dissolved drug from lumen to gut klag (1/h)") # Table 4 klag = 3.13 1/h
+    lk_gut_lumen_gut <- log(3.13); label("Transfer rate constant of dissolved drug from lumen to gut k_gut_lumen_gut (1/h)") # Table 4 k_gut_lumen_gut = 3.13 1/h
     lka <- log(4.37); label("Absorption rate constant from gut to central ka (1/h)") # Table 4 ka = 4.37 1/h
 
     # ---- Time-varying dissolved fraction FDiss,total (Eqs 3-7, Table 4) --
@@ -160,7 +160,7 @@ Kim_2019_sildenafil_dog <- function() {
     etalq ~ 0.143641 # Table 4 BSV 0.379 (printed on the CL row; rows transposed) -> 0.379^2
     etalvc ~ 0.024649 # Table 4 V1 BSV 0.157 -> 0.157^2
     etalvp ~ 0.564001 # Table 4 V2 BSV 0.751 -> 0.751^2
-    etalklag ~ 0.247009 # Table 4 klag BSV 0.497 -> 0.497^2
+    etalk_gut_lumen_gut ~ 0.247009 # Table 4 k_gut_lumen_gut BSV 0.497 -> 0.497^2
     etalka ~ 0.906304 # Table 4 ka BSV 0.952 -> 0.952^2
     etaltget ~ 0.148225 # Table 4 TGET BSV 0.385 -> 0.385^2
     etalimax ~ 0.00000729 # Table 4 Imax BSV 0.0027 -> 0.0027^2
@@ -185,7 +185,7 @@ Kim_2019_sildenafil_dog <- function() {
     q <- exp(lq + etalq)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
-    klag <- exp(lklag + etalklag)
+    k_gut_lumen_gut <- exp(lk_gut_lumen_gut + etalk_gut_lumen_gut)
     ka <- exp(lka + etalka)
 
     # Dissolved-fraction parameters
@@ -233,8 +233,8 @@ Kim_2019_sildenafil_dog <- function() {
     k21 <- q / vp
 
     d/dt(depot) <- -rdiss
-    d/dt(gut_lumen) <- rdiss - klag * gut_lumen
-    d/dt(gut) <- klag * gut_lumen - ka * gut
+    d/dt(gut_lumen) <- rdiss - k_gut_lumen_gut * gut_lumen
+    d/dt(gut) <- k_gut_lumen_gut * gut_lumen - ka * gut
     d/dt(central) <- ka * gut - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 

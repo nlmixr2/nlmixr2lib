@@ -104,10 +104,12 @@ derivedPairs <- function(from, to, symbols) {
       }
     }
   }
-  bare <- stems[[length(stems)]]
-  effects <- grep(paste0("^(eta)?l?cov_.+_", bare[[1L]], "$"), symbols, value = TRUE)
-  for (e in effects) {
-    pairs <- c(pairs, list(c(e, paste0(substring(e, 1L, nchar(e) - nchar(bare[[1L]])), bare[[2L]]))))
+  # A covariate effect is written on the back-transformed name (`cov_wt_vd`) or,
+  # for an additive shift of the log, on the `ini()` spelling (`cov_form_sol_lvd`).
+  for (st in stems) {
+    for (e in grep(paste0("^(eta)?l?cov_.+_", st[[1L]], "$"), symbols, value = TRUE)) {
+      pairs <- c(pairs, list(c(e, paste0(substring(e, 1L, nchar(e) - nchar(st[[1L]])), st[[2L]]))))
+    }
   }
   out <- unique(do.call(rbind, pairs))
   if (is.null(out)) {
@@ -226,16 +228,90 @@ planModel <- function(file, rows) {
   )
 }
 
-# Articles and tests that belong to a model: its own article and test file,
-# and any other article or test that loads it by name.
-companionFiles <- function(model, candidates) {
-  own <- candidates[sub("[.](R|Rmd)$", "", sub("^test-", "", basename(candidates))) == model]
-  loads <- candidates[vapply(
-    candidates,
-    function(f) grepl(tokenRegex(model), readText(f), perl = TRUE),
+# The article each model is documented in, from the model registry, which is
+# the only record of an article shared by several models. A model the registry
+# does not know (or a tree without one) has the article that carries its name.
+modelArticles <- function(root) {
+  rda <- file.path(root, "data", "modeldb.rda")
+  if (!file.exists(rda)) {
+    return(character())
+  }
+  env <- new.env()
+  load(rda, envir = env)
+  db <- env$modeldb
+  stats::setNames(db$vignette, db$name)[!is.na(db$vignette)]
+}
+
+ownArticle <- function(model, articleOf) {
+  if (model %in% names(articleOf)) articleOf[[model]] else model
+}
+
+# Rewrite the files that belong to the planned models and to nothing else.
+#
+# An article is rewritten only when it is the planned model's own, and, where
+# several models share it, only when every one of them that uses a renamed name
+# is renamed the same way: otherwise a name in the article would mean two
+# things. An article that merely mentions a planned model is never rewritten,
+# because a name in its text belongs to its own model; such files are returned
+# so that a person can look.
+renameCompanions <- function(plans, root, write) {
+  articleOf <- modelArticles(root)
+  files <- modelFiles(file.path(root, "inst", "modeldb"))
+  articles <- list.files(file.path(root, "vignettes"), pattern = "[.]Rmd$", recursive = TRUE, full.names = TRUE)
+  names(articles) <- sub("[.]Rmd$", "", basename(articles))
+  tests <- file.path(root, "tests", "testthat", paste0("test-", names(plans), ".R"))
+  names(tests) <- names(plans)
+  changed <- character()
+  skipped <- character()
+  apply <- function(file, pairs) {
+    old <- readText(file)
+    new <- renameText(old, pairs)
+    if (identical(old, new)) {
+      return(FALSE)
+    }
+    if (write) {
+      writeText(new, file)
+    }
+    TRUE
+  }
+  planned <- vapply(names(plans), ownArticle, "", articleOf = articleOf)
+  for (a in intersect(unique(planned), names(articles))) {
+    owners <- union(names(planned)[planned == a], names(articleOf)[articleOf == a])
+    pairs <- unique(do.call(rbind, lapply(plans[intersect(owners, names(plans))], `[[`, "pairs")))
+    # Besides the models the registry files under this article, any model the
+    # article names in quotes (`readModelDb("Other_2020_drug")`) may be solved
+    # in it, and a name of that model in the article's code must not change.
+    text <- readText(articles[[a]])
+    quoted <- unique(unlist(regmatches(text, gregexpr("(?<=[\"'])[A-Za-z][A-Za-z0-9_.]*(?=[\"'])", text, perl = TRUE))))
+    others <- setdiff(intersect(union(owners, quoted), names(files)), names(plans))
+    shared <- vapply(
+      others,
+      function(m) any(pairs$old %in% allSymbols(parse(files[[m]], keep.source = FALSE))),
+      NA
+    )
+    if (anyDuplicated(pairs$old) || any(shared)) {
+      skipped <- c(skipped, articles[[a]])
+    } else if (apply(articles[[a]], pairs)) {
+      changed <- c(changed, articles[[a]])
+    }
+  }
+  for (m in names(plans)[file.exists(tests)]) {
+    if (apply(tests[[m]], plans[[m]]$pairs)) {
+      changed <- c(changed, tests[[m]])
+    }
+  }
+  old <- unique(unlist(lapply(plans, function(p) p$pairs$old)))
+  mentions <- setdiff(articles, c(changed, skipped))
+  mentions <- mentions[vapply(
+    mentions,
+    function(f) {
+      text <- readText(f)
+      any(vapply(names(plans), function(m) grepl(tokenRegex(m), text, perl = TRUE), NA)) &&
+        any(vapply(old, function(o) grepl(tokenRegex(o), text, perl = TRUE), NA))
+    },
     NA
   )]
-  unique(c(own, loads))
+  list(changed = changed, skipped = skipped, mentions = unname(mentions))
 }
 
 renameNames <- function(map, write = TRUE, root = ".") {
@@ -263,26 +339,10 @@ renameNames <- function(map, write = TRUE, root = ".") {
   if (length(failed)) {
     stop(length(failed), " model(s) cannot be renamed as mapped; nothing was written")
   }
-  candidates <- c(
-    list.files(file.path(root, "vignettes"), pattern = "[.]Rmd$", recursive = TRUE, full.names = TRUE),
-    list.files(file.path(root, "tests", "testthat"), pattern = "^test-.*[.]R$", full.names = TRUE)
-  )
-  changed <- character()
   for (m in names(plans)) {
     p <- plans[[m]]
     if (write) {
       writeText(p$text, p$file)
-    }
-    changed <- c(changed, p$file)
-    for (f in companionFiles(m, candidates)) {
-      old <- readText(f)
-      new <- renameText(old, p$pairs)
-      if (!identical(old, new)) {
-        if (write) {
-          writeText(new, f)
-        }
-        changed <- c(changed, f)
-      }
     }
     message(
       m,
@@ -292,7 +352,17 @@ renameNames <- function(map, write = TRUE, root = ".") {
       if (p$linCmt) " | calls linCmt(): solve before and after"
     )
   }
-  invisible(list(plans = plans, changed = unique(changed)))
+  companions <- renameCompanions(plans, root, write)
+  for (f in companions$skipped) {
+    message("not rewritten, shared with a model that keeps the name: ", f)
+  }
+  for (f in companions$mentions) {
+    message("mentions a renamed model and an old name, left alone: ", f)
+  }
+  invisible(c(
+    list(plans = plans, changed = unique(c(vapply(plans, `[[`, "", "file"), companions$changed))),
+    companions[c("skipped", "mentions")]
+  ))
 }
 
 if (sys.nframe() == 0L) {

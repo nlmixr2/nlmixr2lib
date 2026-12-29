@@ -1,5 +1,5 @@
 Caballero_2023_isavuconazole_anidulafungin <- function() {
-  description <- "In vitro (six Candida auris blood isolates). Semimechanistic PK/PD model of static-concentration time-kill by isavuconazole plus anidulafungin, alone and in combination, in RPMI medium over 48 h. The log10 fungal count grows logistically toward a maximum density, with growth delayed by (1 - exp(-klag * t)) at the start of the experiment; each drug kills through a sigmoid Emax term and the two kill rates combine through the empirical interaction function of Mohamed et al. 2016 (exponent `inter` > 0 = synergy). Drug concentrations are static bath states (mg/L). No between-isolate or between-occasion variability was retained. One of three combination-specific files from this paper (companions: Caballero_2023_isavuconazole_caspofungin, Caballero_2023_isavuconazole_micafungin)"
+  description <- "In vitro (six Candida auris blood isolates). Semimechanistic PK/PD model of static-concentration time-kill by isavuconazole plus anidulafungin, alone and in combination, in RPMI medium over 48 h. The log10 fungal count grows logistically toward a maximum density, with growth delayed by (1 - exp(-kgrow_lag * t)) at the start of the experiment; each drug kills through a sigmoid Emax term and the two kill rates combine through the empirical interaction function of Mohamed et al. 2016 (exponent `inter` > 0 = synergy). Drug concentrations are static bath states (mg/L). No between-isolate or between-occasion variability was retained. One of three combination-specific files from this paper (companions: Caballero_2023_isavuconazole_caspofungin, Caballero_2023_isavuconazole_micafungin)"
   reference <- "Caballero U, Eraso E, Quindos G, Vozmediano V, Schmidt S, Jauregizar N. PK/PD modeling and simulation of the in vitro activity of the combinations of isavuconazole with echinocandins against Candida auris. CPT Pharmacometrics Syst Pharmacol. 2023;12(6):770-782. doi:10.1002/psp4.12949. PMCID: PMC10272309. Structural model: Materials and Methods, Equations 1-3 and the NONMEM control stream in Data S1. Parameter estimates: Table 1, column ISV + ANF"
   vignette <- "Caballero_2023_isavuconazole_echinocandins"
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
@@ -13,8 +13,7 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
   # `ctob`); they are not registered canonicals, so they are declared here.
   paper_specific_compartments <- c("cisv", "canf")
   paper_specific_parameters <- c(
-    "inter",
-    "lklag"
+    "inter"
   )
 
   compartmentData <- list(
@@ -53,7 +52,7 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
   ini({
     # ---- Fungal growth (Table 1, column ISV + ANF) --------------------------
     lkgrow <- fixed(log(0.158)); label("Fungal growth rate constant (1/h)") # Table 1: k growth = 0.158 h-1 (fixed); Data S1 $THETA (0.158) FIX
-    lklag <- log(0.162); label("Rate constant of the delay in fungal growth, alpha (1/h)") # Table 1: alpha = 0.162 (RSE 4%, 95% CI 0.152-0.174)
+    lkgrow_lag <- log(0.162); label("Rate constant of the delay in fungal growth, alpha (1/h)") # Table 1: alpha = 0.162 (RSE 4%, 95% CI 0.152-0.174)
     log10_cfumax <- fixed(8); label("Maximum fungal density Nmax (log10 CFU/mL)") # Table 1: N max = 8 log CFU/mL (fixed); Data S1 $THETA (8.00) FIX
     log10_cfu0 <- fixed(5.35); label("Starting inoculum (log10 CFU/mL)") # Methods: starting inoculum 1-5 x 10^5 CFU/mL; log10 of the geometric midpoint sqrt(1 x 5) x 10^5 = 5.35, not a model estimate (Data S1 enters it per well through AMT)
 
@@ -77,7 +76,7 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
   model({
     # ---- 1. Back-transforms --------------------------------------------------
     kgrow <- exp(lkgrow)
-    klag <- exp(lklag)
+    kgrow_lag <- exp(lkgrow_lag)
     emax_isv <- exp(lemax_isv)
     ec50_isv <- exp(lec50_isv)
     emax_anf <- exp(lemax_anf)
@@ -108,7 +107,7 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
     # Data S1 prediction IPRED = A(1) is compared directly with log CFU/mL).
     # t is the time since the start of the experiment.
     log_cfu(0) <- log10_cfu0
-    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10_cfumax) * (1 - exp(-klag * t)) - ekill) * log_cfu
+    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10_cfumax) * (1 - exp(-kgrow_lag * t)) - ekill) * log_cfu
 
     log_cfu ~ add(addSd)
   })

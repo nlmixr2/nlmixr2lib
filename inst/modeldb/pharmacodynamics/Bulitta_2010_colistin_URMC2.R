@@ -98,8 +98,8 @@ Bulitta_2010_colistin_URMC2 <- function() {
     kd_nat <- fixed(0.3)
     label("First-order natural death rate constant; kd; Meagher 2004 ref 45 (1/h)")  # Bulitta 2010 Table 1 footnote (a)
 
-    t12_klag <- 0.967
-    label("Growth-lag half-life; t1/2(klag); klag = ln(2)/t12_klag (h)")  # Bulitta 2010 Table 1, URMC2
+    thalf_grow_lag <- 0.967
+    label("Growth-lag half-life; t1/2(kgrow_lag); kgrow_lag = ln(2)/thalf_grow_lag (h)")  # Bulitta 2010 Table 1, URMC2
 
     log10_popmax <- 9.16
     label("log10 maximum population size; POPmax without signal inhibition (log10 CFU/mL)")  # Bulitta 2010 Table 1, URMC2
@@ -167,7 +167,7 @@ Bulitta_2010_colistin_URMC2 <- function() {
     kg_low_s <- log(2) * 60 / t12_kg_low_s
     kg_low_i <- log(2) * 60 / t12_kg_low_i
     kg_low_r <- log(2) * 60 / t12_kg_low_r
-    klag <- log(2) / t12_klag
+    kgrow_lag <- log(2) / thalf_grow_lag
     kdeg <- log(2) / t12_kdeg
 
     # ---- linear-scale population parameters ----
@@ -213,8 +213,8 @@ Bulitta_2010_colistin_URMC2 <- function() {
     kill_r <- inh_kill * k2r * ccolistin_eff
 
     # ---- ODE system (Eqs. 6-10) ----
-    d/dt(bact_slag) <- (-klag - kill_s) * bact_slag
-    d/dt(bact_s)    <- (growth_s - kd_nat - kill_s) * bact_s + klag * bact_slag
+    d/dt(bact_slag) <- (-kgrow_lag - kill_s) * bact_slag
+    d/dt(bact_s)    <- (growth_s - kd_nat - kill_s) * bact_s + kgrow_lag * bact_slag
     d/dt(bact_i)    <- (growth_i - kd_nat - kill_i) * bact_i
     d/dt(bact_r)    <- (growth_r - kd_nat - kill_r) * bact_r
     d/dt(signal)    <- kdeg * (cfu_all - signal)

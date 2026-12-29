@@ -7,7 +7,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     "submodel with the MPLA x dose clearance interaction, fixed at its typical",
     "values. Separate first-order effect compartments link serum amoxicillin to",
     "lung and spleen. Lung bacteria grow with a delayed onset",
-    "(kg * (1 - exp(-klag * t))), are removed by treatment-unrelated killing",
+    "(kg * (1 - exp(-kgrow_lag * t))), are removed by treatment-unrelated killing",
     "and natural death (kkill, multiplied by 1.40 under MPLA) and by a steep",
     "sigmoidal amoxicillin Emax kill (Hill 20). Bacteria reach the spleen by a",
     "Savic gamma-kernel transit (n = 23, MTT = 40.8 h) scaled by the current",
@@ -90,8 +90,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     "t_above_mic"
   )
   paper_specific_parameters <- c(
-    "lgam_haz",
-    "lklag"
+    "lgam_haz"
   )
 
   population <- list(
@@ -157,8 +156,8 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     label("Initial lung bacterial burden at infection; per lung (log10 CFU)") # Table 1: N_bacteria,t=0 = 6.12 log10(CFU/lung) ** (fixed; 'at -12 h', i.e. at infection)
     lkgrow <- log(0.477)
     label("First-order bacterial growth rate constant in lung kg (1/h)") # Table 1: kg = 0.477 1/h (RSE 7.00%)
-    lklag <- log(0.0595)
-    label("First-order rate constant for the delayed onset of lung growth klag (1/h)") # Table 1: klag = 0.0595 1/h (RSE 46.2%)
+    lkgrow_lag <- log(0.0595)
+    label("First-order rate constant for the delayed onset of lung growth kgrow_lag (1/h)") # Table 1: kgrow_lag = 0.0595 1/h (RSE 46.2%)
     lkdeath_lung <- log(0.274)
     label("Treatment-unrelated killing and natural death rate constant in lung kkill,lung (1/h)") # Table 1: kkill,lung = 0.274 1/h (RSE 20.3%)
     lntr <- log(23.0)
@@ -234,12 +233,12 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     # 3. Lung bacteria (Supplementary Eq. 2 plus the treatment terms of
     #    Figure 1). `t` is the time since infection.
     kgrow <- exp(lkgrow)
-    klag <- exp(lklag)
+    kgrow_lag <- exp(lkgrow_lag)
     kdeath_lung <- exp(lkdeath_lung) * cov_conmed_mpla_kdeath_lung^CONMED_MPLA
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     kill_amx_lung <- emax * effect_lung^hill_lung / (ec50^hill_lung + effect_lung^hill_lung)
-    d/dt(bacteria_lung) <- kgrow * (1 - exp(-klag * t)) * bacteria_lung -
+    d/dt(bacteria_lung) <- kgrow * (1 - exp(-kgrow_lag * t)) * bacteria_lung -
       kdeath_lung * bacteria_lung - kill_amx_lung * bacteria_lung
     bacteria_lung(0) <- 10^bl_log_cfu_lung
 

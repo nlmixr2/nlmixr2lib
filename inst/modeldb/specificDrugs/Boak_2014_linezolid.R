@@ -193,9 +193,9 @@ Boak_2014_linezolid <- function() {
   ini({
     # ---- PK structural parameters (Boak 2014 Table 2) ----
     # Absorption chain: dose -> lat1 -> lat2 -> lat3 -> depot -> central.
-    # k_lag = 3 / T_lag (per-compartment rate for the lat chain, so total mean
+    # ktr_lat = 3 / T_lag (per-compartment rate for the lat chain, so total mean
     # transit through the three lat compartments equals T_lag).
-    ltlag       <- log(69.2)   ; label("Mean absorption lag time; k_lag = 3/T_lag applied per lat compartment (min)")   # Boak 2014 Table 2 (T_lag)
+    ltlag       <- log(69.2)   ; label("Mean absorption lag time; ktr_lat = 3/T_lag applied per lat compartment (min)")   # Boak 2014 Table 2 (T_lag)
     lthalf_abs       <- log(10.3)   ; label("Absorption half-life; ka = ln(2)/Tabs applied to depot -> central (min)")       # Boak 2014 Table 2 (T_abs1/2)
 
     # Composite total clearance CL = F_Size_CL * (CL_NR + CL_R * RF); CL_NR
@@ -278,7 +278,7 @@ Boak_2014_linezolid <- function() {
     # ---- Absorption rate constants (per hour) ----
     tlag_min <- exp(ltlag + etaltlag)                # minutes; total mean transit through 3 lat compartments
     tabs_min <- exp(lthalf_abs + etalthalf_abs)                # minutes; absorption half-life
-    k_lag    <- 3 * 60 / tlag_min                    # per-hour rate for each lat compartment
+    ktr_lat    <- 3 * 60 / tlag_min                    # per-hour rate for each lat compartment
     ka       <- log(2) * 60 / tabs_min               # per-hour depot -> central rate
 
     # ---- PD individual parameters ----
@@ -322,10 +322,10 @@ Boak_2014_linezolid <- function() {
     # ---- PK ODEs ----
     # Oral dose enters lat1; IV dose enters central via the event table
     # (cmt = "central", rate = ...) as an infusion.
-    d/dt(lat1)    <- -k_lag * lat1
-    d/dt(lat2)    <-  k_lag * lat1 - k_lag * lat2
-    d/dt(lat3)    <-  k_lag * lat2 - k_lag * lat3
-    d/dt(depot)   <-  k_lag * lat3 - ka * depot
+    d/dt(lat1)    <- -ktr_lat * lat1
+    d/dt(lat2)    <-  ktr_lat * lat1 - ktr_lat * lat2
+    d/dt(lat3)    <-  ktr_lat * lat2 - ktr_lat * lat3
+    d/dt(depot)   <-  ktr_lat * lat3 - ka * depot
     d/dt(central) <-  ka * depot - (cl / vc) * central
 
     # ---- PD ODEs: 15 platelet precursor compartments (Boak 2014 Eq 6 + precursor chain) ----

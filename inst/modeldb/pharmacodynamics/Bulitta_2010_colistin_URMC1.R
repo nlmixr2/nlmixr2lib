@@ -1,5 +1,5 @@
 Bulitta_2010_colistin_URMC1 <- function() {
-  description <- "In vitro (Pseudomonas aeruginosa URMC1; S-ADAPT fit). Mechanism-based population pharmacodynamic model for colistin static time-kill experiments against the clinical P. aeruginosa isolate URMC1, used in Bulitta 2010 alongside PAO1 and URMC2 to test whether the structural model generalises beyond the reference strain. Identical structure to Bulitta_2010_colistin_PAO1: three pre-existing bacterial subpopulations (S / I / R) with different second-order colistin killing rate constants; a lag compartment that holds susceptible cells at t = 0 and transfers them into the replicating susceptible compartment at rate klag; a saturable Michaelis-Menten-style growth function parameterised by POPmax and per-subpopulation low-density growth half-lives; first-order natural death at kd = 0.3 /h; receptor-occupancy submodel for Mg2+/Ca2+ competition followed by a Hill-10 mapping into effective colistin at the target site; and a signal-molecule compartment tracking CFUALL whose Hill-1 inhibition of replication and killing produces the observed inoculum effect. Drug concentration Ccolistin (mg/L) and cation concentration Ccations (umol/L) are external time-varying covariates from the data. Random effects (eta) are NOT included -- URMC1 is reported in the S-ADAPT column of Table 1 without IIV."
+  description <- "In vitro (Pseudomonas aeruginosa URMC1; S-ADAPT fit). Mechanism-based population pharmacodynamic model for colistin static time-kill experiments against the clinical P. aeruginosa isolate URMC1, used in Bulitta 2010 alongside PAO1 and URMC2 to test whether the structural model generalises beyond the reference strain. Identical structure to Bulitta_2010_colistin_PAO1: three pre-existing bacterial subpopulations (S / I / R) with different second-order colistin killing rate constants; a lag compartment that holds susceptible cells at t = 0 and transfers them into the replicating susceptible compartment at rate kgrow_lag; a saturable Michaelis-Menten-style growth function parameterised by POPmax and per-subpopulation low-density growth half-lives; first-order natural death at kd = 0.3 /h; receptor-occupancy submodel for Mg2+/Ca2+ competition followed by a Hill-10 mapping into effective colistin at the target site; and a signal-molecule compartment tracking CFUALL whose Hill-1 inhibition of replication and killing produces the observed inoculum effect. Drug concentration Ccolistin (mg/L) and cation concentration Ccations (umol/L) are external time-varying covariates from the data. Random effects (eta) are NOT included -- URMC1 is reported in the S-ADAPT column of Table 1 without IIV."
   reference <- paste(
     "Bulitta JB, Yang JC, Yohonn L, Ly NS, Brown SV, D'Hondt RE, Jusko WJ, Forrest A, Tsuji BT. (2010).",
     "Attenuation of colistin bactericidal activity by high inoculum of Pseudomonas aeruginosa",
@@ -103,8 +103,8 @@ Bulitta_2010_colistin_URMC1 <- function() {
     kd_nat <- fixed(0.3)
     label("First-order natural death rate constant; kd; Meagher 2004 ref 45 (1/h)")  # Bulitta 2010 Table 1 footnote (a)
 
-    t12_klag <- 1.36
-    label("Growth-lag half-life; t1/2(klag); klag = ln(2)/t12_klag (h)")  # Bulitta 2010 Table 1, URMC1
+    thalf_grow_lag <- 1.36
+    label("Growth-lag half-life; t1/2(kgrow_lag); kgrow_lag = ln(2)/thalf_grow_lag (h)")  # Bulitta 2010 Table 1, URMC1
 
     log10_popmax <- 9.68
     label("log10 maximum population size; POPmax without signal inhibition (log10 CFU/mL)")  # Bulitta 2010 Table 1, URMC1
@@ -176,7 +176,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
     kg_low_s <- log(2) * 60 / t12_kg_low_s
     kg_low_i <- log(2) * 60 / t12_kg_low_i
     kg_low_r <- log(2) * 60 / t12_kg_low_r
-    klag <- log(2) / t12_klag
+    kgrow_lag <- log(2) / thalf_grow_lag
     kdeg <- log(2) / t12_kdeg
 
     # ---- linear-scale population parameters ----
@@ -222,8 +222,8 @@ Bulitta_2010_colistin_URMC1 <- function() {
     kill_r <- inh_kill * k2r * ccolistin_eff
 
     # ---- ODE system (Eqs. 6-10) ----
-    d/dt(bact_slag) <- (-klag - kill_s) * bact_slag
-    d/dt(bact_s)    <- (growth_s - kd_nat - kill_s) * bact_s + klag * bact_slag
+    d/dt(bact_slag) <- (-kgrow_lag - kill_s) * bact_slag
+    d/dt(bact_s)    <- (growth_s - kd_nat - kill_s) * bact_s + kgrow_lag * bact_slag
     d/dt(bact_i)    <- (growth_i - kd_nat - kill_i) * bact_i
     d/dt(bact_r)    <- (growth_r - kd_nat - kill_r) * bact_r
     d/dt(signal)    <- kdeg * (cfu_all - signal)

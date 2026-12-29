@@ -179,7 +179,7 @@ Garonzik_2016_daptomycin <- function() {
     cfu_m   <- 10 ^ cfum_log10
     ic50_k12 <- 10 ^ ic50_k12_log10
 
-    klag    <- 1 / exp(lmtt_lag)
+    kgrow_lag    <- 1 / exp(lmtt_lag)
     k12_s   <- 1 / exp(lmtt_k12)
     k12_i   <- fr_k12i * k12_s
     k12_r   <- fr_k12r * k12_s
@@ -214,7 +214,7 @@ Garonzik_2016_daptomycin <- function() {
     plateau   <- 1 - cfu_total / (cfu_total + cfu_m)        # Eq 5
     rep_term  <- 2 * plateau                                 # Eq 6
 
-    lag_term  <- 1 - exp(-(klag * t) ^ beta_lag)             # Eq 3
+    lag_term  <- 1 - exp(-(kgrow_lag * t) ^ beta_lag)             # Eq 3
     inhib_growth <- 1 - imax_k12 * cfu_total / (cfu_total + ic50_k12)
     k12es_s   <- lag_term * k12_s * inhib_growth             # Eq 7 (susceptible)
     k12es_i   <- lag_term * k12_i * inhib_growth             # Eq 7 (intermediate)

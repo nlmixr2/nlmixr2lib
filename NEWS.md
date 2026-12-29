@@ -2,6 +2,10 @@
 
 # development version
 
+- Give each meaning of `klag` / `lklag` its own name, so that one parameter name means one thing. The onset rate of bacterial or fungal growth after a lag phase is `kgrow_lag` / `lkgrow_lag`, registered beside `kgrow` (`Thorsted_2023_neutrophil_invitro`, `Wicha_2017_linezolid_meropenem_vancomycin`, `Franck_2021_amoxicillin_mpla_mouse`, `Garonzik_2016_daptomycin`, the three `Caballero_2023_isavuconazole_*` and the three `Bulitta_2010_colistin_*` models, whose `t12_klag` is now `thalf_grow_lag`). The other uses are named for what they are: `lk_gut_lumen_gut` (`Kim_2019_sildenafil_dog*`), `lk_transit2_central` (`Kleideiter_2017_cebranopadol`, `Kleideiter_2018_cebranopadol`), `lkkill_lag` (`McCarthy_2016_mefloquine_mouse`), `lk_lag_central_mmae` (`Suri_2018_brentuximab`, `Suri_2019_brentuximab`, `Zhou_2025_brentuximab`), `ktr_lat` (`Boak_2014_linezolid`) and `km_lag_brain_t3` (`CruzLoya_2022_levothyroxine_liothyronine_qsp`). Values and equations are unchanged.
+
+- Add `data-raw/rename-names.R`, which renames parameters, states and covariates model by model and refuses unless each rewritten model file is the old one with the names substituted.
+
 - Add a qualifier-word register (`data-raw/registers/qualifiers/`, compiled to `qualifierRegister`): the 70 process, direction, pathway, binding-state and sub-place words that follow a quantity or a place in a parameter or state name, each with the slot it fills. Add the 32 shared place words the compartment register lacked (`bone_marrow`, `lymph_node`, `rapidly_perfused`, `bile`, `rbc` and others). A name built from registered words, such as `lcl_liver_influx`, is then read from its words. A test keeps these lists in step with the spelling table `checkModelConventions()` uses.
 
 - `checkNamingRegisters()` no longer asks for a `type` in a register whose schema defines only `type_qualifier`.

@@ -60,7 +60,7 @@ Garonzik 2016 Equations 1-12 (pages 3-6). The load-bearing forms are:
 ```
 Eq 2:  DAP_EF = factive(%HS) * Total Daptomycin
 
-Eq 3:  Lag = 1 - exp(-(klag * t)^beta)
+Eq 3:  Lag = 1 - exp(-(kgrow_lag * t)^beta)
 
 Eq 7:  Growth(k12es) = Lag * k12 * (1 - Imax_k12 * CFU_total / (CFU_total + IC50_k12))
 

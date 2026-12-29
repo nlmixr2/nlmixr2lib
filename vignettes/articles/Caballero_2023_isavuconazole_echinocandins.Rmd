@@ -48,9 +48,9 @@ The state `log_cfu` is the log10 viable count N itself (the paper's Nmax is in
 log CFU/mL and the control streams compare the prediction `A(1)` with the
 log CFU/mL observations directly):
 
-dN/dt = [kgrow (1 - N / Nmax) (1 - exp(-klag t)) - E] N
+dN/dt = [kgrow (1 - N / Nmax) (1 - exp(-kgrow_lag t)) - E] N
 
-The factor (1 - exp(-klag t)) (the paper's alpha) delays growth at the start
+The factor (1 - exp(-kgrow_lag t)) (the paper's alpha) delays growth at the start
 of the experiment. Each drug kills through a sigmoid Emax term,
 E_d = Emax_d C_d^h_d / (EC50_d^h_d + C_d^h_d), and the two kill rates combine
 through the empirical interaction function of Mohamed et al. 2016 (Equation 3):
@@ -90,7 +90,7 @@ between-occasion variability improved the fit, so the final models have none
 | ODE for N (`log_cfu`) | | | | Equations 1-2; Data S1-S3 `$DES` |
 | Combined effect | | | | Equation 3; Data S1-S3 `kanf`/`kcsp` + `kisv` |
 | `lkgrow` (kgrowth, 1/h) | 0.158 (fixed) | 0.140 (fixed) | 0.145 (fixed) | Table 1 |
-| `lklag` (alpha, 1/h) | 0.162 | 0.161 | 0.158 | Table 1 |
+| `lkgrow_lag` (alpha, 1/h) | 0.162 | 0.161 | 0.158 | Table 1 |
 | `log10_cfumax` (Nmax, log CFU/mL) | 8 (fixed) | 8 (fixed) | 8 (fixed) | Table 1 |
 | `log10_cfu0` (log CFU/mL) | 5.35 (fixed) | 5.35 (fixed) | 5.35 (fixed) | Methods (1-5 x 10^5 CFU/mL); see Assumptions |
 | `lemax_isv` (1/h) | 0.0198 | 0.0168 | 0.0176 | Table 1 |

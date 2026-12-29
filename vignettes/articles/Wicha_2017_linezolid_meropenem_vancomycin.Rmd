@@ -81,7 +81,7 @@ Table 1.
 |-------------------------|-----------|------:|-------|--------|
 | CFU0                    | `cfu0`         | 6.06  | log10 CFU/mL | Table 1 |
 | CFUmax                  | `log10_cfumax`       | 9.43  | log10 CFU/mL | Table 1 |
-| klag                    | `lklag`        | 0.88  | 1/h          | Table 1 |
+| kgrow_lag                    | `lkgrow_lag`        | 0.88  | 1/h          | Table 1 |
 | krep                    | `lkrep`        | 1.56  | 1/h          | Table 1 |
 | kdoub (FIXED)           | `lkdoub`       | 100   | 1/h          | Table 1 |
 | kdeath,per              | `lkdeath_per`  | 0.23  | 1/h          | Table 1 |

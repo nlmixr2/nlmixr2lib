@@ -8036,7 +8036,6 @@ t12_kdeg
 t12_kg_low_i
 t12_kg_low_r
 t12_kg_low_s
-t12_klag
 t3_bl_srm
 t3_bl_thy
 t4_bl_srm

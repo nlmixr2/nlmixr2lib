@@ -44,7 +44,10 @@
     c("mod <- readModelDb(\"Fixture_2020_drug\")", "sim$vd; ini(mod, lvd = 3)", "Other text with lvdx and vdose."),
     file.path(root, "vignettes", "articles", "Fixture_2020_drug.Rmd")
   )
-  writeLines("x <- lvd", file.path(root, "vignettes", "articles", "Unrelated_2021_other.Rmd"))
+  writeLines(
+    c("Compare `Fixture_2020_drug`.", "Here lvd is this model's own volume."),
+    file.path(root, "vignettes", "articles", "Unrelated_2021_other.Rmd")
+  )
   root
 }
 
@@ -64,6 +67,15 @@ test_that("a mapped name takes its derived spellings with it and nothing else", 
   # `lvd_female` contains the renamed name and is reported, not guessed at;
   # `lvdx` merely starts with the same letters and is neither.
   expect_identical(tool$relatedSymbols(pairs, symbols), "lvd_female")
+})
+
+test_that("a covariate effect on the log spelling follows it too", {
+  tool <- .renameTool()
+  pairs <- tool$derivedPairs("lklag", "lk_transit2_central", c("lklag", "klag", "cov_form_sol_lklag", "cov_wt_klag"))
+  expect_setequal(
+    pairs$new,
+    c("lk_transit2_central", "k_transit2_central", "cov_form_sol_lk_transit2_central", "cov_wt_k_transit2_central")
+  )
 })
 
 test_that("a residual error follows the output it is named for", {
@@ -88,10 +100,55 @@ test_that("the rewritten model is the old one with the names substituted", {
   article <- readLines(file.path(root, "vignettes", "articles", "Fixture_2020_drug.Rmd"))
   expect_identical(article[[2]], "sim$vc; ini(mod, lvc = 3)")
   expect_identical(article[[3]], "Other text with lvdx and vdose.")
-  expect_identical(readLines(file.path(root, "vignettes", "articles", "Unrelated_2021_other.Rmd")), "x <- lvd")
+  other <- file.path(root, "vignettes", "articles", "Unrelated_2021_other.Rmd")
+  expect_identical(readLines(other)[[2]], "Here lvd is this model's own volume.")
+  expect_identical(basename(res$mentions), "Unrelated_2021_other.Rmd")
+  expect_identical(res$skipped, character(0))
   expect_length(res$changed, 2L)
   expect_identical(res$plans$Fixture_2020_drug$related, "lvd_female")
   expect_false(res$plans$Fixture_2020_drug$linCmt)
+})
+
+test_that("an article shared with a model that keeps the name is not rewritten", {
+  tool <- .renameTool()
+  root <- .renameFixture()
+  db <- file.path(root, "inst", "modeldb", "specificDrugs")
+  writeLines(
+    sub("Fixture_2020_drug", "Fixture_2020_metabolite", .renameFixtureModel),
+    file.path(db, "Fixture_2020_metabolite.R")
+  )
+  dir.create(file.path(root, "data"))
+  modeldb <- data.frame(
+    name = c("Fixture_2020_drug", "Fixture_2020_metabolite"),
+    vignette = "Fixture_2020_drug",
+    stringsAsFactors = FALSE
+  )
+  save(modeldb, file = file.path(root, "data", "modeldb.rda"))
+  article <- file.path(root, "vignettes", "articles", "Fixture_2020_drug.Rmd")
+  before <- readLines(article)
+  one <- data.frame(model = "Fixture_2020_drug", from = "lvd", to = "lvc", stringsAsFactors = FALSE)
+  res <- tool$renameNames(one, write = FALSE, root = root)
+  expect_identical(basename(res$skipped), "Fixture_2020_drug.Rmd")
+  # Renamed alike in both models, the shared article follows them.
+  both <- data.frame(model = "*", from = "lvd", to = "lvc", stringsAsFactors = FALSE)
+  res <- tool$renameNames(both, write = TRUE, root = root)
+  expect_identical(res$skipped, character(0))
+  expect_identical(readLines(article)[[2]], "sim$vc; ini(mod, lvc = 3)")
+  expect_identical(readLines(article)[-2], before[-2])
+})
+
+test_that("an article that also loads a model keeping the name is not rewritten", {
+  tool <- .renameTool()
+  root <- .renameFixture()
+  db <- file.path(root, "inst", "modeldb", "specificDrugs")
+  writeLines(sub("Fixture_2020_drug", "Other_2021_drug", .renameFixtureModel), file.path(db, "Other_2021_drug.R"))
+  article <- file.path(root, "vignettes", "articles", "Fixture_2020_drug.Rmd")
+  cat("ref <- readModelDb(\"Other_2021_drug\")\n", file = article, append = TRUE)
+  before <- readLines(article)
+  one <- data.frame(model = "Fixture_2020_drug", from = "lvd", to = "lvc", stringsAsFactors = FALSE)
+  res <- tool$renameNames(one, write = TRUE, root = root)
+  expect_identical(basename(res$skipped), "Fixture_2020_drug.Rmd")
+  expect_identical(readLines(article), before)
 })
 
 test_that("--check writes nothing", {
