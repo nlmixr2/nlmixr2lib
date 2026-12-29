@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mody 2022 cisplatin + cimetidine ([doi:10.3390/cells12010057](https://doi.org/10.3390/cells12010057)) -- in vitro cell-viability PD models (static concentration-response and time-course) in OCT2-negative Huh7 and OCT2-positive MDA-MB-468 human cancer cell lines.
+- Add Karlsson et al. (2023) gadoxetate DCE-MRI hepatic disposition and chemokine-antagonist (CKA) dose-response models (`Karlsson_2023_gadoxetate_rat` and `Karlsson_2023_gadoxetate_human`, [PLoS One 2023;18(1):e0279168](https://doi.org/10.1371/journal.pone.0279168)) -- extended Patlak model of gadoxetate hepatic uptake and biliary excretion inhibited by CKA in male Han Wistar rats (n = 30) and its translational projection to chronic liver disease patients (n = 35).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

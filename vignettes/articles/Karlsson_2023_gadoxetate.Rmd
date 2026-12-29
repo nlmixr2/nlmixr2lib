@@ -1,0 +1,585 @@
+---
+title: "Gadoxetate hepatic disposition and CKA-induced DILI (Karlsson 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gadoxetate hepatic disposition and CKA-induced DILI (Karlsson 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Karlsson et al. (2023) compared three dynamic contrast-enhanced magnetic resonance imaging (DCE-MRI) pharmacokinetic models of the hepatobiliary contrast agent gadoxetate (Patlak, Perfusion, and Whole-Body) in 35 human chronic liver disease patients and 30 rats using profile likelihood identifiability analysis. Selecting the Patlak model as having the tightest parameter confidence intervals across both species, they developed a nonlinear mixed-effects (NLME) sigmoidal Hill dose-response extension in rats describing inhibition of gadoxetate hepatic uptake (`ki`) and biliary excretion (`kef`) by a hepatotoxic chemokine antagonist (CKA, `1-(4-chloro-3-trifluoromethyl-benzyl)-5-hydroxy-1-H-indole-2-carboxylic acid`), and illustrated a translational projection to human patients for drug-induced liver injury (DILI) dose selection.
+
+Two self-contained models are packaged in `nlmixr2lib`:
+
+* Rat CKA dose-response + Patlak model (`Karlsson_2023_gadoxetate_rat`):
+  * Citation: `r rxode2::rxode(readModelDb("Karlsson_2023_gadoxetate_rat"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Karlsson_2023_gadoxetate_rat"))$description`
+* Human translational projection (`Karlsson_2023_gadoxetate_human`):
+  * Citation: `r rxode2::rxode(readModelDb("Karlsson_2023_gadoxetate_human"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Karlsson_2023_gadoxetate_human"))$description`
+* Article: [PLoS One 2023;18(1):e0279168](https://doi.org/10.1371/journal.pone.0279168) ([PMC9821424](https://pmc.ncbi.nlm.nih.gov/articles/PMC9821424/))
+* Published MATLAB code and minimal dataset: [Zenodo 10.5281/zenodo.6671138](https://doi.org/10.5281/zenodo.6671138)
+
+# Population
+
+* **Preclinical rat cohort (`Karlsson_2023_gadoxetate_rat`)**: 30 male Han Wistar rats previously described by Ulloa et al. (2013) were administered a single dose of the hepatotoxic chemokine antagonist CKA (0, 20, 50, 200, or 2000 mg/kg; n = 6 rats per group) 30 min prior to 4.7 T DCE-MRI. Coronal IntraGate FLASH images were acquired every 1 min for 60 min, and changes in R1 relaxation rate in whole-liver and spleen regions of interest (ROIs) were converted to gadoxetate concentrations using a relaxivity of 5.9 s^-1 mM^-1. Body weight and age are not tabulated in Karlsson et al. (2023).
+* **Human chronic liver disease cohort (`Karlsson_2023_gadoxetate_human`)**: 35 patients from a prospective biopsy cohort with suspected chronic liver disease (Forsgren et al. 2014; Linkoping University Hospital, Sweden, Dnr M72-07) underwent 1.5 T breath-hold two-point Dixon 3D DCE-MRI following a clinical bolus injection of gadoxetate (25 umol/kg), with arterial, portal venous, 3 min equilibrium, and late acquisitions every 2-3 min up to 30 min. Signal intensities from liver and spleen ROIs were converted to gadoxetate concentrations assuming relaxivities of 6.9 s^-1 mM^-1 in blood and spleen and 10.7 s^-1 mM^-1 in liver. Baseline demographics (age, weight, sex) are not tabulated in Karlsson et al. (2023).
+
+The same metadata is available programmatically via `rxode2::rxode(readModelDb("Karlsson_2023_gadoxetate_rat"))$population` and `rxode2::rxode(readModelDb("Karlsson_2023_gadoxetate_human"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Karlsson_2023_gadoxetate_rat.R` and `inst/modeldb/specificDrugs/Karlsson_2023_gadoxetate_human.R`. The tables below collect all parameters, structural equations, and dimensional checks in one place.
+
+## Parameters and structural equations
+
+| Model | Parameter / equation | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| Rat & Human | `lkin_liver_max` (`max_i`) | `log(3.2e-2)` (`3.2e-2 1/s`) | Table 1A, row `ki`, column `Max` (Zenodo `DRki[1] = 0.03242`) |
+| Rat & Human | `lkin_liver_min` (`min_i`) | `log(1.4e-3)` (`1.4e-3 1/s`) | Table 1A, row `ki`, column `Min` (Zenodo `DRki[2] = 0.001398`) |
+| Rat & Human | `lic50_uptake` (`IC50_i`) | `log(33.7)` (`33.7 mg/kg`) | Table 1A, row `ki`, column `IC50` (Zenodo `DRki[3] = 33.72`) |
+| Rat & Human | `hill_uptake` (`Hill_i`) | `-3.9` (unitless) | Table 1A, row `ki`, column `Hill-Coefficient` (Zenodo `DRki[4] = -3.999`) |
+| Rat & Human | `lkbile_max` (`max_ef`) | `log(3.5e-3)` (`3.5e-3 1/s`) | Table 1A, row `kef`, column `Max` (Zenodo `DRkef[1] = 0.003549`) |
+| Rat & Human | `lkbile_min` (`min_ef`) | `log(6.1e-5)` (`6.1e-5 1/s`) | Table 1A, row `kef`, column `Min` (Zenodo `DRkef[2] = 6.102e-5`) |
+| Rat & Human | `lic50_bile` (`IC50_ef`) | `log(32.4)` (`32.4 mg/kg`) | Table 1A, row `kef`, column `IC50` (Zenodo `DRkef[3] = 32.45`) |
+| Rat & Human | `hill_bile` (`Hill_ef`) | `-3.9` (unitless) | Table 1A, row `kef`, column `Hill-Coefficient` (Zenodo `DRkef[4] = -3.957`) |
+| Rat & Human | `f_extracellular_liver` (`Vel`) | `fixed(0.23)` (fraction) | Zenodo `CODE/Ulloa/sim and cost/ratConvRat.m` and `ratConv.m` |
+| Human | `f_extracellular_spleen` (`Ves`) | `fixed(0.30)` (fraction) | Zenodo `CODE/Ulloa/sim and cost/ratConv.m` |
+| Human | `lkin_liver_base` (`ki,human`, P1) | `log(4.1e-3)` (`4.1e-3 1/s`) | Table 1B, row `P1` (`4.1 ms^-1`); Zenodo `Pat15 = 4.045e-3 1/s` |
+| Human | `lkbile_base` (`kef,human`, P1) | `log(3.266e-4)` (`3.266e-4 1/s`) | Zenodo `Results/NILB/Rat Spleen Gd 4/Pat15/param_cost.mat` (`runDrugPrediction.m`) |
+| Rat | Dose-response `ki`, `kef` | `min + (max - min) / (1 + (DOSE / IC50)^(-Hill))` | Equation 1 (algebraically equal to `1 + (IC50 / DOSE)^Hill` for `Hill < 0`) |
+| Human | Translational scaling | `max_h = k_h`, `min_h = max_h * (min_r / max_r)` | Equations 2-3; `CODE/PLOT/Figure 6/runDrugPrediction.m` |
+| Rat & Human | `d/dt(int_liver)` | `kin_liver * c_es - kbile * int_liver` | Differential equivalent of `Chep = ki * expConvolution(kef, time, Ces)` (`ratConvRat.m`, `ratConv.m`) |
+| Rat & Human | `C_liver` | `f_extracellular_liver * c_es + (1 - f_extracellular_liver) * int_liver` | `ratConvRat.m` and `ratConv.m`, `'Liver'` output |
+
+## Dimensional analysis
+
+| Quantity / term | Expression | Units | Consistency check |
+|-----------------|------------|-------|-------------------|
+| `c_es` (rat) | `CONC_GADOXETATE_SPLEEN_ECF_MM` | `mmol/L` | Spleen extracellular concentration |
+| `c_es` (human) | `CONC_GADOXETATE_SPLEEN_MM / f_extracellular_spleen` | `mmol/L / fraction = mmol/L` | Total spleen conc. converted to extracellular conc. |
+| Dose ratio | `(DOSE_CKA_MGKG / ic50)^(-hill)` | `(mg/kg) / (mg/kg) = unitless` | Dimensionless Hill argument |
+| Uptake flux | `kin_liver * c_es` | `(1/s) * (mmol/L) = mmol/(L*s)` | Matches `d/dt(int_liver)` |
+| Biliary efflux | `kbile * int_liver` | `(1/s) * (mmol/L) = mmol/(L*s)` | Matches `d/dt(int_liver)` |
+| `d/dt(int_liver)` | `kin_liver * c_es - kbile * int_liver` | `mmol/(L*s)` | State `int_liver` (`mmol/L`) over time (`s`) |
+| `C_liver` | `Vel * c_es + (1 - Vel) * int_liver` | `fraction * (mmol/L) = mmol/L` | Volume-weighted whole-liver concentration |
+
+# Mathematical verification
+
+Because the Patlak model is a linear time-invariant forcing-function system, we verify three exact properties before replicating the figures:
+
+1. **ODE vs. published piecewise-linear exponential convolution (`expConvolution.m`)**: With `linear()` interpolation of the forcing input, the `rxode2` ODE solution must match the authors' closed-form MATLAB convolution (`ratConvRat.m` / `ratConv.m`) to solver tolerance.
+2. **Steady-state and limiting behavior**: Under a constant spleen extracellular concentration `c_es0 = 0.1 mmol/L`, hepatocyte concentration must converge to `int_liver_ss = (kin_liver / kbile) * c_es0` and hold steady once initialized there.
+3. **Dose-response boundary identities**: At `DOSE_CKA_MGKG = 0`, `kin_liver = max_i` and `kbile = max_ef`; at `DOSE_CKA_MGKG = IC50`, each rate equals `(max + min) / 2`.
+
+```{r math-verify}
+# Exact R translation of CODE/Common Code/expConvolution.m
+exp_convolution <- function(k, time, conc) {
+  n <- length(time)
+  y <- numeric(n)
+  dt <- diff(time)
+  dc <- diff(conc)
+  z <- k * dt
+  e <- exp(-z)
+  e0 <- 1 - e
+  e1 <- z - e0
+  i1 <- (conc[-n] * e0 + dc * e1 / z) / k
+  for (i in seq_len(n - 1L)) {
+    y[i + 1L] <- e[i] * y[i] + i1[i]
+  }
+  y
+}
+
+# Representative rat spleen extracellular curve (vehicle group mean from
+# Zenodo AZData.mat, anchored at t = 0 s; bolus starts at t = 300 s = 5 min)
+rat_input <- tibble::tibble(
+  time = c(
+    0, 60, 240, 300, 360, 420, 480, 540, 600, 660, 780, 900,
+    1080, 1200, 1500, 1800, 2100, 2400, 2700, 3000, 3300, 3600
+  ),
+  CONC_GADOXETATE_SPLEEN_ECF_MM = c(
+    0.0, 0.0, 0.0, 0.07139, 0.16165, 0.09887, 0.06355, 0.04404, 0.03264,
+    0.02569, 0.01835, 0.01495, 0.01249, 0.01153, 0.00990, 0.00868, 0.00767,
+    0.00681, 0.00608, 0.00545, 0.00492, 0.00446
+  )
+)
+
+mod_rat <- readModelDb("Karlsson_2023_gadoxetate_rat")
+mod_hum <- readModelDb("Karlsson_2023_gadoxetate_human")
+
+# 1. Exact convolution equivalence at dose = 0 and dose = 50 mg/kg
+doses_check <- c(0, 50)
+ev_check <- tidyr::crossing(
+  tibble::tibble(id = seq_along(doses_check), DOSE_CKA_MGKG = doses_check),
+  rat_input
+) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "int_liver")
+
+sim_check <- rxode2::rxSolve(
+  mod_rat,
+  events = ev_check,
+  keep = c("DOSE_CKA_MGKG", "CONC_GADOXETATE_SPLEEN_ECF_MM"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_check$C_liver))
+stopifnot(all(sim_check$C_liver >= -1e-6 * max(sim_check$C_liver)))
+
+max_conv_err <- 0
+for (d in doses_check) {
+  sub <- dplyr::filter(sim_check, DOSE_CKA_MGKG == d)
+  ki_d <- 1.4e-3 + (3.2e-2 - 1.4e-3) / (1 + (d / 33.7)^3.9)
+  kef_d <- 6.1e-5 + (3.5e-3 - 6.1e-5) / (1 + (d / 32.4)^3.9)
+  chep_exact <- ki_d * exp_convolution(kef_d, sub$time, sub$CONC_GADOXETATE_SPLEEN_ECF_MM)
+  cliv_exact <- 0.23 * sub$CONC_GADOXETATE_SPLEEN_ECF_MM + 0.77 * chep_exact
+  err <- max(abs(sub$C_liver - cliv_exact))
+  max_conv_err <- max(max_conv_err, err)
+}
+# Observed max absolute difference ~1e-8 mmol/L under LSODA rtol=1e-10, atol=1e-12
+stopifnot(max_conv_err < 1e-6)
+
+# 2. Steady-state equilibrium check under constant spleen input c_es0 = 0.1 mmol/L
+c_es0 <- 0.1
+ki_0 <- 3.2e-2
+kef_0 <- 3.5e-3
+chep_ss <- (ki_0 / kef_0) * c_es0
+ev_ss <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 7200, by = 120),
+  evid = 0L,
+  amt = 0,
+  cmt = "int_liver",
+  DOSE_CKA_MGKG = 0,
+  CONC_GADOXETATE_SPLEEN_ECF_MM = c_es0
+)
+sim_ss <- rxode2::rxSolve(
+  mod_rat,
+  events = ev_ss,
+  inits = c(int_liver = chep_ss),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_ss$int_liver))
+ss_drift <- max(abs(sim_ss$int_liver - chep_ss))
+stopifnot(ss_drift < 1e-6)
+
+# 3. Dose-response boundary identities (dose = 0 and dose = IC50)
+ev_bnd <- tibble::tibble(
+  id = 1:3,
+  time = 0,
+  evid = 0L,
+  amt = 0,
+  cmt = "int_liver",
+  DOSE_CKA_MGKG = c(0, 33.7, 32.4),
+  CONC_GADOXETATE_SPLEEN_ECF_MM = 0
+)
+sim_bnd <- rxode2::rxSolve(mod_rat, events = ev_bnd, keep = "DOSE_CKA_MGKG") |>
+  as.data.frame()
+stopifnot(
+  abs(sim_bnd$kin_liver[sim_bnd$DOSE_CKA_MGKG == 0] - 3.2e-2) < 1e-12,
+  abs(sim_bnd$kbile[sim_bnd$DOSE_CKA_MGKG == 0] - 3.5e-3) < 1e-12,
+  abs(sim_bnd$kin_liver[sim_bnd$DOSE_CKA_MGKG == 33.7] - 0.5 * (3.2e-2 + 1.4e-3)) < 1e-12,
+  abs(sim_bnd$kbile[sim_bnd$DOSE_CKA_MGKG == 32.4] - 0.5 * (3.5e-3 + 6.1e-5)) < 1e-12
+)
+
+verify_tbl <- tibble::tibble(
+  Check = c(
+    "ODE vs. expConvolution.m max abs error (dose = 0 & 50 mg/kg)",
+    "Constant-input steady-state drift over 7200 s",
+    "Dose = 0 mg/kg uptake rate ki (1/s)",
+    "Dose = IC50 (33.7 mg/kg) uptake rate ki (1/s)",
+    "Dose = IC50 (32.4 mg/kg) excretion rate kef (1/s)"
+  ),
+  Simulated = signif(c(
+    max_conv_err,
+    ss_drift,
+    sim_bnd$kin_liver[sim_bnd$DOSE_CKA_MGKG == 0],
+    sim_bnd$kin_liver[sim_bnd$DOSE_CKA_MGKG == 33.7],
+    sim_bnd$kbile[sim_bnd$DOSE_CKA_MGKG == 32.4]
+  ), 4),
+  Reference = c(
+    "< 1e-6 mmol/L",
+    "< 1e-6 mmol/L",
+    "0.032",
+    as.character(signif(0.5 * (3.2e-2 + 1.4e-3), 4)),
+    as.character(signif(0.5 * (3.5e-3 + 6.1e-5), 4))
+  )
+)
+knitr::kable(verify_tbl, caption = "Exact mathematical verification checks.")
+```
+
+# Replicate published figures
+
+## Figure 5 -- Rat CKA dose-response for hepatic uptake (`ki`) and biliary excretion (`kef`)
+
+Replicates Figure 5B and 5E of Karlsson et al. (2023) using `Karlsson_2023_gadoxetate_rat` across CKA doses from 0 to 2000 mg/kg (plotted on a log10 dose axis with the vehicle 0 mg/kg control anchored at 1 mg/kg, matching `figure5_runDR.m`).
+
+```{r figure-5, fig.width = 7, fig.height = 4}
+doses_dr <- c(0, 10^seq(0.5, 3.4, length.out = 120))
+ev_dr <- tibble::tibble(
+  id = seq_along(doses_dr),
+  time = 0,
+  evid = 0L,
+  amt = 0,
+  cmt = "int_liver",
+  DOSE_CKA_MGKG = doses_dr,
+  CONC_GADOXETATE_SPLEEN_ECF_MM = 0
+)
+
+sim_dr <- rxode2::rxSolve(mod_rat, events = ev_dr, keep = "DOSE_CKA_MGKG") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_dr$kin_liver), !anyNA(sim_dr$kbile))
+
+dr_long <- sim_dr |>
+  dplyr::mutate(plot_dose = ifelse(DOSE_CKA_MGKG == 0, 1, DOSE_CKA_MGKG)) |>
+  tidyr::pivot_longer(
+    cols = c(kin_liver, kbile),
+    names_to = "parameter",
+    values_to = "rate"
+  ) |>
+  dplyr::mutate(
+    panel = ifelse(
+      parameter == "kin_liver",
+      "Uptake rate ki (Fig. 5B)",
+      "Excretion rate kef (Fig. 5E)"
+    )
+  )
+
+ic50_df <- tibble::tibble(
+  panel = c("Uptake rate ki (Fig. 5B)", "Excretion rate kef (Fig. 5E)"),
+  ic50 = c(33.7, 32.4),
+  half_y = c(0.5 * (3.2e-2 + 1.4e-3), 0.5 * (3.5e-3 + 6.1e-5))
+)
+
+ggplot(dr_long, aes(x = plot_dose, y = rate)) +
+  geom_line(linewidth = 0.9) +
+  geom_segment(
+    data = ic50_df,
+    aes(x = ic50, xend = ic50, y = 0, yend = half_y),
+    color = "grey50", linetype = "dashed"
+  ) +
+  geom_segment(
+    data = ic50_df,
+    aes(x = 1, xend = ic50, y = half_y, yend = half_y),
+    color = "grey50", linetype = "dashed"
+  ) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_x_log10(
+    breaks = c(1, 10, 100, 1000),
+    labels = c("0", "10", "100", "1000")
+  ) +
+  labs(
+    x = "CKA dose (mg/kg)",
+    y = "Rate constant (1/s)",
+    title = "Figure 5B & 5E -- Rat CKA dose-response curves",
+    caption = "Replicates Figure 5B and 5E of Karlsson et al. (2023). Dashed lines mark IC50."
+  ) +
+  theme_bw()
+```
+
+## Rat hepatic gadoxetate profiles and PKNCA exposure summary across CKA doses
+
+Using the representative rat spleen extracellular forcing function (`rat_input`, bolus onset at 5 min) from the vehicle cohort, we simulate whole-liver gadoxetate concentration `C_liver(t)` over 60 min across the five studied CKA doses (0, 20, 50, 200, and 2000 mg/kg) and compute hepatic exposure metrics (`Cmax`, `Tmax`, `AUC0-60min`) with `PKNCA`.
+
+```{r figure-rat-profiles, fig.width = 7, fig.height = 4}
+rat_doses <- c(0, 20, 50, 200, 2000)
+ev_rat <- tidyr::crossing(
+  tibble::tibble(
+    id = seq_along(rat_doses),
+    DOSE_CKA_MGKG = rat_doses,
+    treatment = factor(
+      paste0(rat_doses, " mg/kg"),
+      levels = paste0(rat_doses, " mg/kg")
+    )
+  ),
+  rat_input
+) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "int_liver")
+
+stopifnot(!anyDuplicated(unique(ev_rat[, c("id", "time", "evid")])))
+
+sim_rat <- rxode2::rxSolve(
+  mod_rat,
+  events = ev_rat,
+  keep = c("DOSE_CKA_MGKG", "treatment")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_rat$C_liver),
+  all(sim_rat$C_liver >= -1e-6 * max(sim_rat$C_liver))
+)
+
+ggplot(sim_rat, aes(x = time / 60, y = C_liver, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (min)",
+    y = "Liver gadoxetate concentration (mmol/L)",
+    color = "CKA dose",
+    title = "Rat liver gadoxetate concentration across studied CKA doses",
+    caption = "Simulated with Karlsson_2023_gadoxetate_rat driven by the vehicle mean spleen input (cf. Figure 3A)."
+  ) +
+  theme_bw()
+```
+
+```{r pknca-rat}
+sim_nca <- sim_rat |>
+  dplyr::mutate(
+    time_min = time / 60,
+    C_liver = pmax(C_liver, 0)
+  ) |>
+  dplyr::select(id, time_min, C_liver, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, C_liver ~ time_min | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = 60,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_tbl <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    cmax = round(cmax, 4),
+    tmax = round(tmax, 1),
+    auclast = round(auclast, 3)
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast)
+
+# Hepatic gadoxetate peak and AUC must drop markedly between 0 and 2000 mg/kg CKA
+stopifnot(
+  nca_tbl$cmax[nca_tbl$treatment == "2000 mg/kg"] < 0.25 * nca_tbl$cmax[nca_tbl$treatment == "0 mg/kg"],
+  nca_tbl$auclast[nca_tbl$treatment == "2000 mg/kg"] < 0.50 * nca_tbl$auclast[nca_tbl$treatment == "0 mg/kg"]
+)
+
+nca_tbl |>
+  dplyr::rename(
+    "CKA dose group" = treatment,
+    "Liver Cmax (mmol/L)" = cmax,
+    "Liver Tmax (min)" = tmax,
+    "Liver AUC0-60min (mmol*min/L)" = auclast
+  ) |>
+  knitr::kable(caption = "PKNCA summary of simulated rat hepatic gadoxetate exposure by CKA dose.")
+```
+
+## Figure 6C & 6E and Table 1B -- Human translational dose-response and maximal allowed dose
+
+Replicates Figure 6C, Figure 6E, and Table 1B of Karlsson et al. (2023) using `Karlsson_2023_gadoxetate_human` for illustrative chronic liver disease Patients P1 (`4.1e-3 1/s`), P2 (`2.5e-3 1/s`), and P3 (`1.4e-3 1/s`), compared against the lower limit of normal liver function (`1.2e-3 1/s` from patients without fibrosis in Forsgren et al. 2014) and the hypothetical minimal required efficacy dose (`28 mg/kg`).
+
+```{r figure-6c, fig.width = 7, fig.height = 4}
+patients <- tibble::tibble(
+  patient = c("P1", "P2", "P3"),
+  ki_base = c(4.1e-3, 2.5e-3, 1.4e-3),
+  pub_mad = c(44, 35, 21),
+  min_req = c(28, 28, 28),
+  pub_decision = c("OK to use", "OK to use", "Need another drug")
+)
+
+dose_grid_h <- 0:100
+normal_limit <- 1.2e-3
+
+hum_dr_list <- lapply(seq_len(nrow(patients)), function(i) {
+  p_row <- patients[i, ]
+  mod_p <- mod_hum |> rxode2::ini(lkin_liver_base = log(p_row$ki_base))
+  ev_p <- tibble::tibble(
+    id = seq_along(dose_grid_h),
+    time = 0,
+    evid = 0L,
+    amt = 0,
+    cmt = "int_liver",
+    DOSE_CKA_MGKG = dose_grid_h,
+    CONC_GADOXETATE_SPLEEN_MM = 0
+  )
+  rxode2::rxSolve(mod_p, events = ev_p, keep = "DOSE_CKA_MGKG") |>
+    as.data.frame() |>
+    dplyr::mutate(patient = p_row$patient)
+})
+
+hum_dr <- dplyr::bind_rows(hum_dr_list)
+stopifnot(!anyNA(hum_dr$kin_liver))
+
+mad_tbl <- hum_dr |>
+  dplyr::group_by(patient) |>
+  dplyr::summarise(
+    sim_mad = DOSE_CKA_MGKG[which.min(abs(kin_liver - normal_limit))],
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(patients, by = "patient") |>
+  dplyr::mutate(
+    sim_decision = ifelse(sim_mad >= min_req, "OK to use", "Need another drug")
+  )
+
+# P1 and P2 match Table 1B identically (44 and 35 mg/kg); P3 gives 22 mg/kg
+# with rounded Table 1A/1B inputs (vs. 21 mg/kg with Zenodo full precision)
+stopifnot(
+  mad_tbl$sim_mad[mad_tbl$patient == "P1"] == 44,
+  mad_tbl$sim_mad[mad_tbl$patient == "P2"] == 35,
+  abs(mad_tbl$sim_mad[mad_tbl$patient == "P3"] - 21) <= 1,
+  all(mad_tbl$sim_decision == mad_tbl$pub_decision)
+)
+
+hum_dr |>
+  dplyr::filter(DOSE_CKA_MGKG >= 10) |>
+  ggplot(aes(x = DOSE_CKA_MGKG, y = kin_liver * 1e3, color = patient)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = normal_limit * 1e3, linetype = "dashed") +
+  geom_vline(
+    data = mad_tbl,
+    aes(xintercept = sim_mad, color = patient),
+    linetype = "dotted", linewidth = 0.8
+  ) +
+  scale_x_log10() +
+  labs(
+    x = "Translational CKA dose (mg/kg)",
+    y = "Predicted human uptake rate ki (10^-3 s^-1)",
+    color = "Patient",
+    title = "Figure 6C & 6E -- Human translational ki dose-response",
+    caption = "Replicates Figure 6C and 6E of Karlsson et al. (2023). Dashed line: normal liver function limit (1.2e-3 s^-1)."
+  ) +
+  theme_bw()
+
+mad_tbl |>
+  dplyr::select(patient, ki_base, sim_mad, pub_mad, min_req, sim_decision) |>
+  dplyr::mutate(ki_base_ms = ki_base * 1e3) |>
+  dplyr::select(patient, ki_base_ms, sim_mad, pub_mad, min_req, sim_decision) |>
+  dplyr::rename(
+    "Patient" = patient,
+    "Baseline ki (10^-3 s^-1)" = ki_base_ms,
+    "Simulated max allowed dose (mg/kg)" = sim_mad,
+    "Published Table 1B max allowed dose (mg/kg)" = pub_mad,
+    "Minimal required dose (mg/kg)" = min_req,
+    "Decision" = sim_decision
+  ) |>
+  knitr::kable(caption = "Comparison of simulated and published Table 1B translational dosing decisions.")
+```
+
+## Figure 6B -- Patient P1 liver gadoxetate time course across CKA doses
+
+Replicates Figure 6B of Karlsson et al. (2023) using `Karlsson_2023_gadoxetate_human` (default Patient P1 / `Pat15`) driven by Patient P1's 17-point observed total spleen gadoxetate curve from the authors' Zenodo dataset (`Data/Forsgren et al/Pat15`), overlaid with Patient P1's observed drug-free liver gadoxetate measurements (+/- SE).
+
+```{r figure-6b, fig.width = 7, fig.height = 4}
+# Observed 1.5 T DCE-MRI time series for Patient P1 (Pat15) from Zenodo
+# 10.5281/zenodo.6671138 (Results/NILB/Rat Spleen Gd 4/Pat15/param_cost.mat)
+p1_data <- tibble::tibble(
+  time = c(
+    0, 30, 38, 46, 60, 180, 300, 480, 600, 780, 900,
+    1080, 1200, 1380, 1500, 1680, 1800
+  ),
+  CONC_GADOXETATE_SPLEEN_MM = c(
+    0.0, 0.14310, 0.16907, 0.14749, 0.09804, 0.06559, 0.04753, 0.03379,
+    0.03345, 0.02573, 0.02442, 0.02309, 0.02070, 0.01687, 0.01541, 0.01315,
+    0.01312
+  ),
+  obs_liver = c(
+    0.0, 0.03219, 0.03227, 0.05442, 0.20104, 0.25186, 0.29680, 0.33399,
+    0.34087, 0.36397, 0.37248, 0.39524, 0.39144, 0.40596, 0.48679, 0.42559,
+    0.42983
+  ),
+  obs_liver_se = c(
+    0.01682, 0.01872, 0.01682, 0.02133, 0.02486, 0.03210, 0.03946, 0.03727,
+    0.04224, 0.04098, 0.05151, 0.05458, 0.04466, 0.05241, 0.11434, 0.06320,
+    0.06485
+  )
+)
+
+p1_doses <- seq(0, 100, by = 20)
+ev_p1 <- tidyr::crossing(
+  tibble::tibble(
+    id = seq_along(p1_doses),
+    DOSE_CKA_MGKG = p1_doses,
+    dose_label = factor(
+      paste0(p1_doses, " mg/kg"),
+      levels = paste0(p1_doses, " mg/kg")
+    )
+  ),
+  p1_data |> dplyr::select(time, CONC_GADOXETATE_SPLEEN_MM)
+) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "int_liver")
+
+stopifnot(!anyDuplicated(unique(ev_p1[, c("id", "time", "evid")])))
+
+sim_p1 <- rxode2::rxSolve(
+  mod_hum,
+  events = ev_p1,
+  keep = c("DOSE_CKA_MGKG", "dose_label")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_p1$C_liver),
+  all(sim_p1$C_liver >= -1e-6 * max(sim_p1$C_liver))
+)
+
+# Confirm 0 mg/kg prediction at 30 min (1800 s) matches Patient P1's observed
+# 30-min liver gadoxetate concentration (0.430 +/- 0.065 mmol/L) within 1 SE
+c30_pred <- sim_p1$C_liver[sim_p1$DOSE_CKA_MGKG == 0 & sim_p1$time == 1800]
+c30_obs <- p1_data$obs_liver[p1_data$time == 1800]
+c30_se <- p1_data$obs_liver_se[p1_data$time == 1800]
+stopifnot(abs(c30_pred - c30_obs) < c30_se)
+
+# Exclude early arterial/venous phase points (30, 38, 46 s) for plotting
+# observed data, matching ratPlotFitDR.m in Zenodo
+p1_obs_plot <- dplyr::filter(p1_data, !time %in% c(30, 38, 46))
+
+ggplot(sim_p1, aes(x = time / 60, y = C_liver, color = dose_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_errorbar(
+    data = p1_obs_plot,
+    aes(
+      x = time / 60,
+      ymin = obs_liver - obs_liver_se,
+      ymax = obs_liver + obs_liver_se
+    ),
+    inherit.aes = FALSE,
+    width = 0.4,
+    color = "black"
+  ) +
+  geom_point(
+    data = p1_obs_plot,
+    aes(x = time / 60, y = obs_liver),
+    inherit.aes = FALSE,
+    color = "black",
+    size = 1.8
+  ) +
+  labs(
+    x = "Time (min)",
+    y = "Liver gadoxetate concentration (mmol/L)",
+    color = "CKA dose",
+    title = "Figure 6B -- Predicted gadoxetate liver uptake for Patient P1",
+    caption = "Replicates Figure 6B of Karlsson et al. (2023). Points (+/- SE) are Patient P1 drug-free MRI observations."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Unreported random-effect variances and residual error**: Equation 1 of Karlsson et al. (2023) includes additive inter-animal random effects (`p_i,j` and `p_ef,j`) fitted in MATLAB (`nlmefitsa`), and Figure 5C/5F displays the 30 individual empirical Bayes deviations. Neither the article nor the Zenodo archive (`Results/AZ Rat/ulloa/NLME-IC50/param_cost.mat`) reports the estimated random-effect covariance matrix (`PSI`) or residual error SD (for reference, the empirical sample SDs of the 30 individual deviations in `uncorrecteParam` are `5.49e-3 1/s` for `p_i` and `4.58e-4 1/s` for `p_ef`, and they narrow markedly with increasing CKA dose). Both packaged models are therefore deterministic typical-value predictors.
+* **Published code vs. missing PLOS ONE supplemental text**: Materials and Methods refers to "supplemental material (section 1 and 2)" for the model equations, but the PLOS ONE publication includes only S1 Fig and S2 Fig. All structural equations and fixed literature volume fractions (`Vel = 0.23` in rats and humans; `Ves = 0.30` in humans) were obtained directly from the authors' published MATLAB code deposited on Zenodo (`10.5281/zenodo.6671138`: `ratConvRat.m`, `ratConv.m`, `expConvolution.m`, `figure5_runDR.m`, `runDrugPrediction.m`, `makeFigure6DR.m`).
+* **Table 1A rounded values vs. Zenodo full-precision values**: Both models use the final point estimates printed in Table 1A (`max_i = 3.2e-2`, `min_i = 1.4e-3`, `IC50_i = 33.7`, `Hill_i = -3.9`, `max_ef = 3.5e-3`, `min_ef = 6.1e-5`, `IC50_ef = 32.4`, `Hill_ef = -3.9`). In Zenodo `param_cost.mat`, the unrounded values are `DRki = [0.03242, 0.001398, 33.72, -3.999]` and `DRkef = [0.003549, 6.102e-5, 32.45, -3.957]`. Using Table 1A/1B rounded values reproduces Table 1B's maximal allowed doses identically for P1 (`44 mg/kg`) and P2 (`35 mg/kg`) and gives `22 mg/kg` (vs. `21 mg/kg` printed using unrounded values) for P3.
+* **Non-paper-derived baseline `kef` in `Karlsson_2023_gadoxetate_human`**: Table 1B reports only `ki` (`4.1 ms^-1`) for Patient P1. The paired biliary excretion rate `lkbile_base = log(3.266e-4)` (`3.266e-4 1/s`) was taken from the authors' published Zenodo deposit (`Results/NILB/Rat Spleen Gd 4/Pat15/param_cost.mat`), which `runDrugPrediction.m` loads to generate Figure 6B.
+* **Typographical errors in the source publication** (checked PubMed and PLOS ONE as of 2026-12-28; no published correction notice found):
+  1. Table 1B prints P1's Maximal Allowed Dose as `44 mg/g`; the units are `mg/kg` (matching P2, P3, and Figure 6E).
+  2. Table 1B prints baseline uptake rates as `4.1 ms^-1`, `2.5 ms^-1`, and `1.4 ms^-1`; Figure 6C (`10^-3 s^-1`) and `makeFigure6DR.m` confirm these denote milli-reciprocal-seconds (`10^-3 s^-1`), not `10^3 s^-1`.
+  3. Materials and Methods ("Rats") states "six different doses (0, 20, 50, 200, or 2000 mg/kg)", listing the five actual dose groups (n = 6 rats per group, 30 rats total).
+* **Translational assumption**: As the authors explicitly emphasize, `Karlsson_2023_gadoxetate_human` assumes identical CKA dose-response potency (`IC50`, `Hill`, and fractional min/max reduction) in humans and rats as an illustrative proof-of-concept rather than a validated clinical prediction.
+* **Forcing-function interpolation**: Both models declare `linear()` on the spleen gadoxetate input covariate so `rxode2` performs piecewise-linear interpolation between MRI acquisition times, matching MATLAB `expConvolution.m` exactly.
