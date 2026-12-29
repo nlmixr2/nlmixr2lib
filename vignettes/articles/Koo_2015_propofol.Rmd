@@ -1,0 +1,634 @@
+---
+title: "Propofol sedation and airway obstruction in OSAHS (Koo 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol sedation and airway obstruction in OSAHS (Koo 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Koo BN, Shin S, Kim SY, Kang YR, Jeong KH, Han DW. (2015). Pharmacodynamic Estimate of Propofol-Induced Sedation and Airway Obstruction Effects in Obstructive Sleep Apnea-Hypopnea Syndrome. *Yonsei Medical Journal* 56(5):1408-1414.
+* Article: <https://doi.org/10.3349/ymj.2015.56.5.1408> (open access, PMC4541675; PMID 26256988)
+
+Koo 2015 titrated 2% propofol by effect-site target-controlled infusion (TCI)
+in 25 adult patients with obstructive sleep apnea-hypopnea syndrome (OSAHS)
+undergoing drug-induced sleep endoscopy, and modelled the cumulative
+probabilities of reaching each level of sedation and airway obstruction as
+ascending Hill sigmoids in the propofol effect-site concentration (`Ce`,
+ug/mL). The paper reports two response studies, packaged here as two model
+files matching the authors' structure:
+
+* `Koo_2015_propofol_sedation`: four independent cumulative sigmoid Emax models
+  for the Observer's Assessment of Alertness/Sedation (OAA/S) thresholds
+  `m >= 2, 3, 4, 5` (numbered ascending from `1` = awake/alert to `5` =
+  unresponsive; Table 1 and Table 3).
+* `Koo_2015_propofol_airway`: three independent cumulative sigmoid Emax models
+  for the four-category airway-obstruction scale (`m >= 2` deep breathing,
+  `m >= 3` snoring, `m >= 4` severe airway obstruction), with baseline
+  polysomnographic apnea-hypopnea index (`APNEA_HYPOPNEA_INDEX`, events/h)
+  entering linearly on `Ce50(4)` for severe airway obstruction (Table 3).
+
+Neither model includes a pharmacokinetic (PK) layer. In the source study,
+propofol blood concentrations were not sampled; effect-site concentration was
+predicted by the TCI pump (Orchestra Base Primea) running the Schnider et al.
+(1998/1999) PK/effect-site model. The effect-site concentration is therefore
+supplied as the time-varying covariate `CEFFECT` (ug/mL). Each threshold model
+includes log-normal inter-individual variability on `Ce50(m)` (with IIV on the
+Hill steepness `lambda(m)` fixed at zero) and Bernoulli observations fitted in
+NONMEM VII (`LIKELIHOOD LAPLACE METHOD=conditional`).
+
+# Population
+
+```{r population}
+ui_sed <- rxode2::rxode(readModelDb("Koo_2015_propofol_sedation"))
+ui_air <- rxode2::rxode(readModelDb("Koo_2015_propofol_airway"))
+str(ui_sed$population)
+```
+
+Baseline demographics from Koo 2015 Table 2 (25 ASA physical status I-II
+adults, age > 20 years, with OSAHS defined by polysomnographic AHI > 5
+events/h, scheduled for drug-induced sleep endoscopy at Yonsei University
+Health System, Seoul, Korea):
+
+* Sex: 21 male / 4 female (16.0% female).
+* Age: mean +/- SD 47.8 +/- 10.1 years.
+* Height: mean +/- SD 168.1 +/- 7.3 cm.
+* Weight: mean +/- SD 75.3 +/- 12.0 kg.
+* Body mass index (BMI): mean +/- SD 26.5 +/- 2.9 kg/m^2 (only 2 patients had
+  BMI > 30 kg/m^2; Discussion).
+* Apnea-hypopnea index (AHI): mean +/- SD 42.4 +/- 21.5 events/h (mild 5-15,
+  moderate 15-30, severe > 30 events/h; Methods and Table 2).
+* Dosing protocol: 0.1 mg IV glycopyrrolate antisialagogue, oxygen 5 L/min,
+  Hartmann's solution 4 mL/kg/h; 2% propofol effect-site TCI started at
+  `Ce = 0.5 ug/mL` and increased by `0.1 ug/mL` every 5 min until OAA/S score 5
+  was reached, with blinded clinical scoring immediately before each step.
+
+## Clinical scoring scales (Table 1)
+
+Note that Koo 2015 numbers the five-level OAA/S scale in **ascending** order of
+sedation depth (`1` = alert baseline to `5` = unresponsive), the reverse of the
+traditional descending 5-to-1 OAA/S numbering (`Jun_2019_propofol`). Score 1 is
+the drug-free baseline on both scales and is not modelled separately.
+
+| Score (`m`) | OAA/S sedation description | Airway obstruction description |
+|---|---|---|
+| 1 | Responds readily to name spoken in normal tone (baseline) | Normal breathing (baseline) |
+| 2 | Lethargic response to name spoken in normal tone | Deep breathing |
+| 3 | Responds only after name is spoken loudly and/or repeatedly | Snoring |
+| 4 | Responds only after mild prodding or shaking | Severe airway obstruction |
+| 5 | Does not respond to mild prodding or shaking | -- |
+
+# Source trace
+
+Every parameter estimate, IIV variance (`omega^2`), and model equation is
+traced to Koo 2015 in the model file comments and collected below.
+
+| Model | Parameter / equation | Value (RSE%) | IIV omega^2 (%CV) | Bootstrap median (2.5-97.5%) | Source location |
+|---|---|---|---|---|---|
+| Sedation | `lec50_ge2` (`C50(2)`) | log(1.61 ug/mL) (3.40%) | 0.016 (12.65%) | 1.61 (1.46-1.71) | Table 3, Sedation |
+| Sedation | `lec50_ge3` (`C50(3)`) | log(1.78 ug/mL) (3.78%) | 0.025 (15.65%) | 1.80 (1.57-1.91) | Table 3, Sedation |
+| Sedation | `lec50_ge4` (`C50(4)`) | log(1.91 ug/mL) (4.42%) | 0.038 (19.42%) | 1.94 (1.69-2.07) | Table 3, Sedation |
+| Sedation | `lec50_ge5` (`C50(5)`) | log(2.17 ug/mL) (5.85%) | 0.066 (25.75%) | 2.17 (1.98-2.58) | Table 3, Sedation |
+| Sedation | `hill_ge2` (`lambda(2)`) | 12.8 (22.11%) | fixed 0 | 12.5 (9.39-19.07) | Table 3, Sedation |
+| Sedation | `hill_ge3` (`lambda(3)`) | 13.2 (26.44%) | fixed 0 | 13.1 (9.12-25.51) | Table 3, Sedation |
+| Sedation | `hill_ge4` (`lambda(4)`) | 14.7 (26.46%) | fixed 0 | 15.0 (9.21-25.85) | Table 3, Sedation |
+| Sedation | `hill_ge5` (`lambda(5)`) | 22.8 (38.33%) | fixed 0 | 23.4 (9.51-55.99) | Table 3, Sedation |
+| Airway | `lec50_ge2` (`C50(2)`) | log(1.53 ug/mL) (3.59%) | 0.016 (12.61%) | 1.54 (1.38-1.68) | Table 3, Airway obstruction |
+| Airway | `lec50_ge3` (`C50(3)`) | log(1.64 ug/mL) (3.09%) | 0.016 (12.61%) | 1.63 (1.56-1.72) | Table 3, Airway obstruction |
+| Airway | `lec50_ge4` (`theta1` in `C50(4)`) | log(1.98 ug/mL) (6.52%) | 0.065 (25.46%) | 2.05 (1.64-2.32) | Table 3, Airway obstruction (`C50(4) = theta1 - theta2*(AHI - 46)`) |
+| Airway | `e_ahi_ec50_ge4` (`-theta2`) | -0.012 ug*h/mL/event (48.39%) | -- | 0.012 (0.0008-0.02) | Table 3; OFV 507.0 -> 501.4 (`P = 0.018`, Results) |
+| Airway | `hill_ge2` (`lambda(2)`) | 26.3 (26.08%) | fixed 0 | 25.1 (15.04-37.56) | Table 3, Airway obstruction |
+| Airway | `hill_ge3` (`lambda(3)`) | 14.4 (33.96%) | fixed 0 | 16.5 (1.19-27.61) | Table 3, Airway obstruction |
+| Airway | `hill_ge4` (`lambda(4)`) | 7.68 (32.55%) | fixed 0 | 7.79 (2.20-13.16) | Table 3, Airway obstruction |
+| Both | Cumulative sigmoid equation | `P_ij(effect >= m) = Ce^lambda / (Ce^lambda + Ce50(m)^lambda)` | -- | -- | Materials and Methods equation |
+| Both | Likelihood | Bernoulli (`LIKELIHOOD LAPLACE METHOD=conditional`) | -- | -- | Materials and Methods |
+
+# Virtual cohort and simulation
+
+Both models are algebraic in `CEFFECT` (and baseline `APNEA_HYPOPNEA_INDEX` for
+severe airway obstruction). We build:
+
+1. A deterministic grid over `CEFFECT = 0` to `6.0 ug/mL` with random effects
+   zeroed (`rxode2::zeroRe()`) to reproduce the typical-value curves of
+   Figures 4 and 5.
+2. A stochastic virtual cohort of 150 OSAHS patients (below the 200/arm cap)
+   with baseline AHI sampled from the Table 2 distribution (`42.4 +/- 21.5`,
+   truncated to `[5, 95]` events/h matching the eligibility criterion and
+   Figure 3 range) to illustrate inter-individual variability across the
+   population.
+
+```{r simulate}
+set.seed(20261229)
+
+ce_grid <- seq(0, 6.0, by = 0.02)
+
+# 1. Deterministic typical-value grids
+ev_sed_typ <- data.frame(
+  id = 1L,
+  time = seq_along(ce_grid) - 1,
+  evid = 0L,
+  amt = 0,
+  CEFFECT = ce_grid
+)
+sim_sed_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_sed),
+  ev_sed_typ,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(ce = ce_grid)
+
+ahi_levels <- c(10, 40, 46, 70)
+ev_air_typ <- tidyr::crossing(
+  APNEA_HYPOPNEA_INDEX = ahi_levels,
+  idx = seq_along(ce_grid)
+) |>
+  dplyr::arrange(APNEA_HYPOPNEA_INDEX, idx) |>
+  dplyr::mutate(
+    id = match(APNEA_HYPOPNEA_INDEX, ahi_levels),
+    time = idx - 1,
+    evid = 0L,
+    amt = 0,
+    CEFFECT = ce_grid[idx]
+  ) |>
+  dplyr::select(id, time, evid, amt, CEFFECT, APNEA_HYPOPNEA_INDEX)
+
+sim_air_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_air),
+  ev_air_typ,
+  keep = c("CEFFECT", "APNEA_HYPOPNEA_INDEX"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  nrow(sim_sed_typ) == length(ce_grid),
+  nrow(sim_air_typ) == nrow(ev_air_typ),
+  !anyNA(sim_sed_typ$prob_oaas_ge2),
+  !anyNA(sim_sed_typ$prob_oaas_ge5),
+  !anyNA(sim_air_typ$prob_airway_obstruction_ge2),
+  !anyNA(sim_air_typ$prob_airway_obstruction_ge4),
+  all(sim_sed_typ$prob_oaas_ge2 >= 0 & sim_sed_typ$prob_oaas_ge2 <= 1),
+  all(sim_air_typ$prob_airway_obstruction_ge4 >= 0 &
+        sim_air_typ$prob_airway_obstruction_ge4 <= 1)
+)
+
+# 2. Stochastic virtual OSAHS cohort (n = 150 subjects) for IIV spread
+n_subj <- 150L
+ce_vpc <- seq(0.5, 4.0, by = 0.05)
+
+draw_trunc_ahi <- function(n, mean = 42.4, sd = 21.5, low = 5, high = 95) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, cand[cand > low & cand <= high])
+  }
+  out[seq_len(n)]
+}
+
+subj_ahi <- draw_trunc_ahi(n_subj)
+ev_vpc <- tidyr::crossing(
+  id = seq_len(n_subj),
+  idx = seq_along(ce_vpc)
+) |>
+  dplyr::mutate(
+    time = idx - 1,
+    evid = 0L,
+    amt = 0,
+    CEFFECT = ce_vpc[idx],
+    APNEA_HYPOPNEA_INDEX = subj_ahi[id]
+  ) |>
+  dplyr::select(id, time, evid, amt, CEFFECT, APNEA_HYPOPNEA_INDEX)
+
+sim_sed_iiv <- rxode2::rxSolve(
+  ui_sed,
+  ev_vpc |> dplyr::select(-APNEA_HYPOPNEA_INDEX),
+  keep = c("CEFFECT"),
+  returnType = "data.frame"
+)
+sim_air_iiv <- rxode2::rxSolve(
+  ui_air,
+  ev_vpc,
+  keep = c("CEFFECT", "APNEA_HYPOPNEA_INDEX"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_sed_iiv$prob_oaas_ge2),
+  !anyNA(sim_sed_iiv$prob_oaas_ge5),
+  !anyNA(sim_air_iiv$prob_airway_obstruction_ge2),
+  !anyNA(sim_air_iiv$prob_airway_obstruction_ge4)
+)
+```
+
+# Replicate published figures
+
+## Figure 4A -- Probability of sedation vs propofol Ce
+
+```{r figure-4a, fig.cap = "Replicates Figure 4A of Koo 2015: typical-value cumulative probability of OAA/S sedation scores m >= 2, 3, 4, and 5 versus propofol effect-site concentration."}
+sim_sed_typ |>
+  dplyr::filter(ce <= 3.5) |>
+  dplyr::select(ce, prob_oaas_ge2, prob_oaas_ge3, prob_oaas_ge4, prob_oaas_ge5) |>
+  tidyr::pivot_longer(-ce, names_to = "threshold", values_to = "prob") |>
+  dplyr::mutate(
+    threshold = factor(
+      threshold,
+      levels = c("prob_oaas_ge2", "prob_oaas_ge3", "prob_oaas_ge4", "prob_oaas_ge5"),
+      labels = c("m >= 2", "m >= 3", "m >= 4", "m >= 5")
+    )
+  ) |>
+  ggplot(aes(ce, prob, linetype = threshold, colour = threshold)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "grey50") +
+  scale_x_continuous(limits = c(0, 3.5), breaks = 0:3) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Propofol effect-site concentration (ug/mL)",
+    y = "Probability of sedation",
+    colour = "OAA/S score",
+    linetype = "OAA/S score",
+    title = "Figure 4A -- Sedation probability curves (typical value)",
+    caption = "Replicates Figure 4A of Koo 2015 (Ce50 = 1.61, 1.78, 1.91, 2.17 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4B -- Probability of airway obstruction vs propofol Ce
+
+Koo 2015 Results report population `Ce50(m)` values of 1.53, 1.64, and 2.09
+ug/mL for airway-obstruction scores `m >= 2, 3, 4` (where 2.09 ug/mL is the
+base-model `Ce50(4)` plotted in Figure 4B, before adding the AHI covariate),
+while Table 3 reports the final covariate model `Ce50(4) = 1.98 - 0.012 *
+(AHI - 46)` (`1.98 ug/mL` at reference `AHI = 46` events/h). Both the final
+model at `AHI = 46` and the base-model `m >= 4` reference curve are shown below.
+
+```{r figure-4b, fig.cap = "Replicates Figure 4B of Koo 2015: typical-value cumulative probability of airway obstruction scores m >= 2, 3, and 4 (final model at reference AHI = 46 events/h; grey reference curve shows the base-model Ce50(4) = 2.09 ug/mL from Results and Figure 4B)."}
+air_fig4b <- sim_air_typ |>
+  dplyr::filter(APNEA_HYPOPNEA_INDEX == 46, CEFFECT <= 4.0) |>
+  dplyr::select(
+    CEFFECT,
+    prob_airway_obstruction_ge2,
+    prob_airway_obstruction_ge3,
+    prob_airway_obstruction_ge4
+  ) |>
+  tidyr::pivot_longer(-CEFFECT, names_to = "threshold", values_to = "prob") |>
+  dplyr::mutate(
+    threshold = factor(
+      threshold,
+      levels = c(
+        "prob_airway_obstruction_ge2",
+        "prob_airway_obstruction_ge3",
+        "prob_airway_obstruction_ge4"
+      ),
+      labels = c("m >= 2", "m >= 3", "m >= 4 (final, AHI = 46)")
+    )
+  )
+
+base_m4 <- tibble::tibble(
+  CEFFECT = ce_grid[ce_grid <= 4.0],
+  prob = CEFFECT^7.68 / (CEFFECT^7.68 + 2.09^7.68)
+)
+
+ggplot(air_fig4b, aes(CEFFECT, prob, colour = threshold, linetype = threshold)) +
+  geom_line(linewidth = 0.9) +
+  geom_line(
+    data = base_m4,
+    aes(CEFFECT, prob),
+    inherit.aes = FALSE,
+    colour = "grey45",
+    linetype = "dotdash",
+    linewidth = 0.8
+  ) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "grey50") +
+  scale_x_continuous(limits = c(0, 4.0), breaks = 0:4) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Propofol effect-site concentration (ug/mL)",
+    y = "Probability of airway obstruction",
+    colour = "Airway score",
+    linetype = "Airway score",
+    title = "Figure 4B -- Airway obstruction probability curves (typical value)",
+    caption = "Replicates Figure 4B of Koo 2015. Grey dot-dash line: base-model m >= 4 (Ce50 = 2.09 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Effect of AHI on severe airway obstruction (`m >= 4`)
+
+```{r figure-5, fig.cap = "Replicates Figure 5 of Koo 2015: typical-value probability of severe airway obstruction (score 4) versus propofol Ce for AHI = 10, 40, and 70 events/h from the packaged Table 3 model."}
+sim_air_typ |>
+  dplyr::filter(APNEA_HYPOPNEA_INDEX %in% c(10, 40, 70)) |>
+  dplyr::mutate(
+    ahi_label = factor(
+      APNEA_HYPOPNEA_INDEX,
+      levels = c(70, 40, 10),
+      labels = c("AHI = 70", "AHI = 40", "AHI = 10")
+    )
+  ) |>
+  ggplot(aes(CEFFECT, prob_airway_obstruction_ge4, colour = ahi_label, linetype = ahi_label)) +
+  geom_line(linewidth = 0.95) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "grey50") +
+  scale_x_continuous(limits = c(0, 6.0), breaks = 0:6) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Propofol effect-site concentration (ug/mL)",
+    y = "Probability of severe airway obstruction",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 5 -- Severe airway obstruction probability by AHI (Table 3 model)",
+    caption = "Replicates Figure 5 of Koo 2015 (Table 3 Ce50(4) = 2.412, 2.052, and 1.692 ug/mL at AHI = 10, 40, and 70)."
+  ) +
+  theme_bw()
+```
+
+## Population spread (IIV + cohort AHI distribution)
+
+```{r population-spread, fig.cap = "Virtual OSAHS cohort (n = 150) 5th-95th percentile ribbons and medians for moderate sedation (OAA/S >= 3), deep sedation (OAA/S >= 5), snoring (airway >= 3), and severe airway obstruction (airway >= 4)."}
+vpc_df <- dplyr::bind_rows(
+  sim_sed_iiv |>
+    dplyr::group_by(CEFFECT) |>
+    dplyr::summarise(
+      Q05 = quantile(prob_oaas_ge3, 0.05),
+      Q50 = quantile(prob_oaas_ge3, 0.50),
+      Q95 = quantile(prob_oaas_ge3, 0.95),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(endpoint = "Sedation: OAA/S >= 3"),
+  sim_sed_iiv |>
+    dplyr::group_by(CEFFECT) |>
+    dplyr::summarise(
+      Q05 = quantile(prob_oaas_ge5, 0.05),
+      Q50 = quantile(prob_oaas_ge5, 0.50),
+      Q95 = quantile(prob_oaas_ge5, 0.95),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(endpoint = "Sedation: OAA/S >= 5"),
+  sim_air_iiv |>
+    dplyr::group_by(CEFFECT) |>
+    dplyr::summarise(
+      Q05 = quantile(prob_airway_obstruction_ge3, 0.05),
+      Q50 = quantile(prob_airway_obstruction_ge3, 0.50),
+      Q95 = quantile(prob_airway_obstruction_ge3, 0.95),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(endpoint = "Airway: Snoring (>= 3)"),
+  sim_air_iiv |>
+    dplyr::group_by(CEFFECT) |>
+    dplyr::summarise(
+      Q05 = quantile(prob_airway_obstruction_ge4, 0.05),
+      Q50 = quantile(prob_airway_obstruction_ge4, 0.50),
+      Q95 = quantile(prob_airway_obstruction_ge4, 0.95),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(endpoint = "Airway: Severe obstruction (>= 4)")
+)
+
+ggplot(vpc_df, aes(CEFFECT, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "grey50") +
+  facet_wrap(~endpoint, ncol = 2) +
+  labs(
+    x = "Propofol effect-site concentration (ug/mL)",
+    y = "Cumulative probability (median and 5th-95th pct)",
+    title = "Population variability across virtual OSAHS cohort (n = 150)"
+  ) +
+  theme_bw()
+```
+
+## Illustrative TCI titration protocol
+
+Replaying the study's stepwise TCI titration (`Ce` starting at `0.5 ug/mL`,
+increasing by `0.1 ug/mL` every 5 min) illustrates the authors' clinical
+conclusion: in a patient with severe OSAHS (`AHI = 70` events/h), the
+probability of severe airway obstruction rises alongside -- and even ahead of
+-- moderate sedation (`OAA/S >= 3`), whereas in mild OSAHS (`AHI = 10`) severe
+airway obstruction stays low until well past deep sedation.
+
+```{r tci-titration, fig.cap = "Illustrative stepwise propofol TCI titration (0.5 ug/mL + 0.1 ug/mL every 5 min): typical-value probability of moderate sedation (OAA/S >= 3) versus severe airway obstruction at AHI = 10 and AHI = 70 events/h."}
+titration_time <- seq(0, 120, by = 1)
+titration_ce <- 0.5 + 0.1 * floor(titration_time / 5)
+
+tc_sed <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_sed),
+  data.frame(id = 1L, time = titration_time, evid = 0L, amt = 0, CEFFECT = titration_ce),
+  keep = c("CEFFECT"),
+  returnType = "data.frame"
+)
+tc_air <- rxode2::rxSolve(
+  rxode2::zeroRe(ui_air),
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = titration_time, evid = 0L, amt = 0,
+               CEFFECT = titration_ce, APNEA_HYPOPNEA_INDEX = 10),
+    data.frame(id = 2L, time = titration_time, evid = 0L, amt = 0,
+               CEFFECT = titration_ce, APNEA_HYPOPNEA_INDEX = 70)
+  ),
+  keep = c("CEFFECT", "APNEA_HYPOPNEA_INDEX"),
+  returnType = "data.frame"
+)
+
+stopifnot(!anyNA(tc_sed$prob_oaas_ge3), !anyNA(tc_air$prob_airway_obstruction_ge4))
+
+dplyr::bind_rows(
+  tibble::tibble(
+    time = tc_sed$time,
+    value = tc_sed$CEFFECT,
+    panel = "Propofol Ce (ug/mL)",
+    curve = "Target Ce"
+  ),
+  tibble::tibble(
+    time = tc_sed$time,
+    value = tc_sed$prob_oaas_ge3,
+    panel = "Cumulative probability",
+    curve = "Moderate sedation (OAA/S >= 3)"
+  ),
+  tibble::tibble(
+    time = tc_air$time[tc_air$APNEA_HYPOPNEA_INDEX == 10],
+    value = tc_air$prob_airway_obstruction_ge4[tc_air$APNEA_HYPOPNEA_INDEX == 10],
+    panel = "Cumulative probability",
+    curve = "Severe airway obstruction (AHI = 10)"
+  ),
+  tibble::tibble(
+    time = tc_air$time[tc_air$APNEA_HYPOPNEA_INDEX == 70],
+    value = tc_air$prob_airway_obstruction_ge4[tc_air$APNEA_HYPOPNEA_INDEX == 70],
+    panel = "Cumulative probability",
+    curve = "Severe airway obstruction (AHI = 70)"
+  )
+) |>
+  ggplot(aes(time, value, colour = curve)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Titration time (min)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+# Comparison against published values
+
+## Exact Ce50 identity check
+
+At `CEFFECT = Ce50(m)` with random effects zeroed, every threshold must yield
+`P(effect >= m) = 0.5` identically.
+
+```{r ce50-check}
+ce50_sed_ev <- data.frame(
+  id = 1:4, time = 0, evid = 0L, amt = 0,
+  CEFFECT = c(1.61, 1.78, 1.91, 2.17)
+)
+s_sed_50 <- rxode2::rxSolve(rxode2::zeroRe(ui_sed), ce50_sed_ev, returnType = "data.frame")
+
+ce50_air_ev <- data.frame(
+  id = 1:3, time = 0, evid = 0L, amt = 0,
+  CEFFECT = c(1.53, 1.64, 1.98),
+  APNEA_HYPOPNEA_INDEX = c(46, 46, 46)
+)
+s_air_50 <- rxode2::rxSolve(rxode2::zeroRe(ui_air), ce50_air_ev, returnType = "data.frame")
+
+ce50_tab <- tibble::tibble(
+  Model = c(rep("Sedation", 4), rep("Airway obstruction", 3)),
+  Output = c(
+    "prob_oaas_ge2", "prob_oaas_ge3", "prob_oaas_ge4", "prob_oaas_ge5",
+    "prob_airway_obstruction_ge2", "prob_airway_obstruction_ge3",
+    "prob_airway_obstruction_ge4 (AHI = 46)"
+  ),
+  ce50_published = c(1.61, 1.78, 1.91, 2.17, 1.53, 1.64, 1.98),
+  prob_simulated = c(
+    s_sed_50$prob_oaas_ge2[1],
+    s_sed_50$prob_oaas_ge3[2],
+    s_sed_50$prob_oaas_ge4[3],
+    s_sed_50$prob_oaas_ge5[4],
+    s_air_50$prob_airway_obstruction_ge2[1],
+    s_air_50$prob_airway_obstruction_ge3[2],
+    s_air_50$prob_airway_obstruction_ge4[3]
+  )
+)
+
+ce50_tab |>
+  dplyr::rename(
+    "Table 3 Ce50 (ug/mL)" = ce50_published,
+    "Simulated P at Ce50" = prob_simulated
+  ) |>
+  knitr::kable(digits = 4, caption = "Exact reproduction of Table 3 Ce50 values (target probability = 0.5000).")
+
+stopifnot(all(abs(ce50_tab$prob_simulated - 0.5) < 1e-8))
+```
+
+## Severe airway obstruction Ce50(4) across AHI levels
+
+Koo 2015 Table 3 specifies `C50(4) = 1.98 - 0.012 * (AHI - 46)`. The Results
+text reports predicted `Ce50(4)` values of 2.41, 2.05, and 1.81 ug/mL for AHI
+scores of 10, 40, and 70, respectively.
+
+```{r ahi-anchor-check}
+ahi_ev <- data.frame(
+  id = 1:3, time = 0, evid = 0L, amt = 0,
+  CEFFECT = c(2.412, 2.052, 1.692),
+  APNEA_HYPOPNEA_INDEX = c(10, 40, 70)
+)
+s_ahi <- rxode2::rxSolve(rxode2::zeroRe(ui_air), ahi_ev, returnType = "data.frame")
+
+ahi_tab <- tibble::tibble(
+  ahi = c(10, 40, 70),
+  published_text = c(2.41, 2.05, 1.81),
+  model_ce50 = s_ahi$ec50_ge4,
+  diff_pct = 100 * (model_ce50 - published_text) / published_text
+)
+
+ahi_tab |>
+  dplyr::rename(
+    "AHI (events/h)" = ahi,
+    "Published Results Ce50(4) (ug/mL)" = published_text,
+    "Packaged Table 3 Ce50(4) (ug/mL)" = model_ce50,
+    "Difference (%)" = diff_pct
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Comparison of Table 3 C50(4) = 1.98 - 0.012*(AHI - 46) against the three AHI predictions reported in Koo 2015 Results."
+  )
+
+# Exact match within 0.2% at AHI = 10 and 40; see Assumptions and deviations for AHI = 70
+stopifnot(
+  abs(ahi_tab$diff_pct[1]) < 0.2,
+  abs(ahi_tab$diff_pct[2]) < 0.2,
+  all(abs(s_ahi$prob_airway_obstruction_ge4 - 0.5) < 1e-8)
+)
+```
+
+At `AHI = 10` and `AHI = 40`, the Table 3 equation reproduces the published
+predictions (`2.412` vs `2.41` ug/mL and `2.052` vs `2.05` ug/mL) to rounding
+precision. At `AHI = 70`, the Table 3 equation gives `1.98 - 0.012 * (70 - 46)
+= 1.692` ug/mL, which is 6.5% lower than the `1.81` ug/mL printed in Results
+and Figure 5 (note that `1.98 - 0.012 * (60 - 46) = 1.812` ug/mL, and Figure 5's
+caption describes its curves as post-simulation fits). The packaged model
+retains Table 3's exact printed equation and final parameter estimates without
+tuning.
+
+# NCA
+
+Not applicable: neither model contains a dose, ODE compartment, or plasma
+concentration output, and Koo 2015 reports no measured drug concentrations or
+non-compartmental PK parameters. The `Ce50(m)` identity check, AHI-effect
+verification, and Figures 4-5 replications replace PKNCA validation.
+
+# Assumptions and deviations
+
+* **Two-file structure mirroring the two response studies.** Koo 2015 fitted
+  separate threshold models for sedation (4 models, `m >= 2..5`) and airway
+  obstruction (3 models, `m >= 2..4`). The package groups the four sedation
+  thresholds into `Koo_2015_propofol_sedation` and the three airway-obstruction
+  thresholds into `Koo_2015_propofol_airway`. Because each threshold has its own
+  Hill steepness `lambda(m)` and independent log-normal IIV on `Ce50(m)`,
+  adjacent cumulative curves are not algebraically constrained to remain
+  non-crossing at extreme `Ce` values or random `eta` draws; accordingly, exact
+  per-category probabilities (`prob(m) - prob(m+1)`) are not derived.
+* **Ascending OAA/S numbering.** Koo 2015 Table 1 numbers OAA/S from `1`
+  (responds readily to name in normal tone) to `5` (does not respond to mild
+  prodding or shaking), opposite to the traditional 5-to-1 numbering in
+  `Jun_2019_propofol`. The output names use `_ge2` .. `_ge5` to distinguish
+  these ascending cumulative probabilities from `_le` outputs.
+* **No PK layer.** Effect-site propofol concentration is an exogenous covariate
+  (`CEFFECT`, ug/mL). Users requiring a full dose-to-PD workflow can generate
+  `CEFFECT` from a Schnider 1998/1999 TCI simulation or from a propofol PK
+  model in `nlmixr2lib` coupled to an effect-site equilibration compartment.
+* **Bernoulli observation model and convention warnings.** Both models encode
+  each threshold as a Bernoulli observation (`dbinom(1, prob_...)`) matching
+  Koo 2015's NONMEM VII `LIKELIHOOD LAPLACE METHOD=conditional` fit, without
+  introducing a synthetic placeholder additive residual error. `rxode2` creates
+  internal `rx.<endpoint>.binom` residual entries for `dbinom()` endpoints,
+  which `checkModelConventions()` flags as warnings (zero errors); this matches
+  the `Chon_2024_remimazolam_moaas` and `Chon_2024_remimazolam_emergence`
+  precedents.
+* **Table 3 `Ce50(4)` at AHI = 70 vs Results/Figure 5.** As verified in the
+  comparison table above, Table 3's final equation `1.98 - 0.012 * (AHI - 46)`
+  yields `2.412`, `2.052`, and `1.692` ug/mL at AHI = 10, 40, and 70, matching
+  Results at AHI = 10 (`2.41`) and 40 (`2.05`) but differing from `1.81` ug/mL
+  at AHI = 70. The Table 3 printed equation and parameter estimates are kept
+  verbatim without adjustment. Similarly, Figure 4B in the paper plots the
+  base-model `Ce50(4) = 2.09` ug/mL (reported in Results before adding AHI),
+  whereas the packaged `Koo_2015_propofol_airway` implements the final AHI
+  covariate model of Table 3 (`theta1 = 1.98` ug/mL at AHI = 46).
+* **Linear AHI covariate extrapolation.** The linear-additive form `1.98 - 0.012
+  * (APNEA_HYPOPNEA_INDEX - 46)` reaches zero at `AHI = 211` events/h, well
+  above the cohort range (inclusion > 5, max ~ 94 events/h in Figure 3). No
+  artificial clamp is added; users should restrict simulations to realistic AHI
+  values.
+* **Covariate naming and screened exclusions.** The maintainers ratified the
+  spelled-out canonical covariate name `APNEA_HYPOPNEA_INDEX` (alias `AHI`,
+  units `events/h`, scope `specific`). Covariates screened by forward inclusion
+  and backward elimination (`AGE`, `SEXF`, `HT`, `WT`, `BMI`, and
+  `APNEA_HYPOPNEA_INDEX` for sedation) but not retained are recorded in
+  `covariatesDataExcluded`.
+* **Supplements and errata.** No supplementary material accompanies the
+  open-access PMC record (PMC4541675), and no correction notice or erratum is
+  attached to the article record.

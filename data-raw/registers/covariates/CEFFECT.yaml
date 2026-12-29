@@ -35,6 +35,11 @@ source_aliases:
     predicted by the Asan pump TCI software running the Schuttler 2020 model with
     ke0 = 0.27 /min, ug/mL).'
   from: bullet
+- alias: Ce
+  note: '`Ce` (Koo 2015 Methods, Table 3, Figures 1-5; the propofol effect-site concentration
+    predicted by the Orchestra Base Primea TCI pump running the Schnider 1998/1999
+    model, ug/mL).'
+  from: bullet
 - alias: Drug
   note: '`Drug` (Pin 2026 Eqs 5-6 and E7-E14; the free drug concentration in the cells
     the kill function acts on, umol/L: the measured culture-medium concentration in
@@ -53,6 +58,8 @@ example_models:
 - Huber_2024_tgi_hcc1954_mouse.R
 - Huber_2024_tgi_kpl4_mouse.R
 - Koo_2012_propofol.R
+- Koo_2015_propofol_sedation.R
+- Koo_2015_propofol_airway.R
 - Crass_2025_pegcetacoplan_ga_exposureresponse.R
 - Sang_2021_doxorubicin_human_qsp.R
 - Zhao_2025b_paracetamol_painrelief.R
