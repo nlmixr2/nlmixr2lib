@@ -2310,6 +2310,8 @@ navbar:
         href: articles/Huang_2026_busulfan.html
       - text: "Busulfan nrm bu3 (Huang 2026)"
         href: articles/Huang_2026_busulfan.html
+      - text: "Busulfan qsp (ApselWinger 2026)"
+        href: articles/ApselWinger_2026_busulfan_qsp.html
       - text: "Butadiene mouse pbpk (Evelo 1993)"
         href: articles/Evelo_1993_butadiene.html
       - text: "Butadiene rat pbpk (Evelo 1993)"
@@ -17081,6 +17083,7 @@ articles:
   - articles/Aoyama_2012_sepantronium
   - articles/Aoyama_2017_meloxicam
   - articles/Apgar_2018_ALXN1540
+  - articles/ApselWinger_2026_busulfan_qsp
   - articles/ArabAlameddine_2012_raltegravir
   - articles/Araki_2022_TAS114
   - articles/AranzanaCliment_2024_colistin_meropenem

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Apsel Winger 2026 busulfan QSP ([doi:10.1002/bcp.70251](https://doi.org/10.1002/bcp.70251)) -- paediatric and young adult haematopoietic cell transplantation patients receiving busulfan conditioning.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
