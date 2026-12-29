@@ -1,0 +1,27 @@
+names:
+- MIX_NONRESPONDER
+type: binary
+scope: general
+units: (binary)
+description: 'Per-subject latent mixture-model class indicator for a two-class mixture
+  that separates patients whose endpoint responds to the drug from patients on whom
+  the drug has no effect. 1 = subject classified to the nonresponder subpopulation
+  (drug effect set to zero; the time course is the baseline and disease-progression
+  terms alone); 0 = subject classified to the responder subpopulation. Not a measured
+  clinical covariate -- the assignment is a posterior latent-class index from a NONMEM
+  mixture block. One assignment per subject, time-fixed.'
+reference_category: 0 (responder subpopulation).
+example_models: Frey_2003_gliclazide.R
+notes: 'Population probability of `MIX_NONRESPONDER = 1` is recorded per model in `covariateData[[MIX_NONRESPONDER]]$notes`;
+  in Frey 2003 it depends on the previous antidiabetic treatment (12 %, 24 % and 50
+  % after diet alone, one and two classes of oral hypoglycaemic agent; Table 2). For
+  population simulation draw `MIX_NONRESPONDER ~ Bernoulli(p)` per subject; for typical-value
+  simulation set it to the class of interest. The class may also carry its own residual
+  error (Frey 2003: additive SD 0.8 mmol/L in responders, 1.7 mmol/L in nonresponders).
+  Scope: general because an all-or-none treatment response is a recurring PD mixture.
+  Distinct from `MIX_LOW_EC50`, which splits the potency of a drug that acts in both
+  classes, and from `MIX_PRIM_RESIST`, the tumour-kill resistance class of an oncology
+  growth model.'
+gloss: 'canonical for binary mixture-model class indicator: nonresponder (no drug effect)
+  vs responder subpopulation'
+section: Occasion / period (IOV)

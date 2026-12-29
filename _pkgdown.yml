@@ -6878,6 +6878,8 @@ navbar:
         href: articles/Hof_2021_transit_equidosing.html
       - text: "Glibenclamide tlag (Hof 2021)"
         href: articles/Hof_2021_transit_equidosing.html
+      - text: "Gliclazide (Frey 2003)"
+        href: articles/Frey_2003_gliclazide.html
       - text: "Glimepiride pbpk (Elias 2025)"
         href: articles/Elias_2025_glimepiride_pbpk.html
       - text: "Glp1ra bodyweight (Bosch 2024)"
@@ -18247,6 +18249,7 @@ articles:
   - articles/Frederiksen_2021_vortioxetine
   - articles/Frederiksen_2023_brexpiprazole
   - articles/Freriksen_2020_dolutegravir_pregnancy_pbpk
+  - articles/Frey_2003_gliclazide
   - articles/Frey_2010_tocilizumab
   - articles/Frey_2013_tocilizumab
   - articles/Freyer_2000_AVI_regimen

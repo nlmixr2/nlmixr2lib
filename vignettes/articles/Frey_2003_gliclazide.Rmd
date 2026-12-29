@@ -1,0 +1,584 @@
+---
+title: "Gliclazide (Frey 2003)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gliclazide (Frey 2003)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Frey_2003_gliclazide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Frey_2003_gliclazide"))$description`
+* Article: <https://doi.org/10.1046/j.1365-2125.2003.01751.x>
+
+Frey et al. modelled one year of fasting plasma glucose (FPG) in 634 patients
+with type 2 diabetes treated with once-daily modified-release (MR) gliclazide.
+The model has three parts:
+
+* a baseline FPG that depends on the previous antidiabetic treatment;
+* a linear disease-progression term, `S(t) = a * t`;
+* in responders only, an Emax drug effect driven through an effect compartment
+  by the daily gliclazide AUC (daily dose divided by the individual apparent
+  clearance from the authors' unpublished population PK model).
+
+A two-class mixture separates responders from nonresponders. The probability of
+non-response, and the residual error, differ between the classes.
+
+# Population
+
+The PKPD database pooled two 8-week phase II studies (a parallel dose-ranging
+study, n = 176, and a dose-escalation study, n = 50) and two 1-year phase III
+studies comparing gliclazide MR with the conventional formulation (study A,
+n = 242; study B, n = 166), with 5258 FPG samples in total (Methods; Table 1).
+Patients were 61 (SD 10) years old and weighed 80 (SD 12) kg; 269 were women
+(42%) and 610 were Caucasian (96%). Baseline HbA1c was 8.1 (SD 1.3)%, baseline
+FPG 11.0 (SD 2.3) mmol/L and known diabetes duration 6.3 (SD 6.2) years. Before
+entry, 125 patients had been treated with diet alone, 420 with one class of oral
+hypoglycaemic agent (OHA) and 89 with two classes. Doses ranged from 15 to
+135 mg once daily in phase II; in phase III patients started on 30 mg and were
+titrated every 4 weeks in 30 mg steps (maximum 120 mg) until FPG was controlled.
+
+The same information is available programmatically via
+`readModelDb("Frey_2003_gliclazide")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment with its source in
+`inst/modeldb/specificDrugs/Frey_2003_gliclazide.R`. The table below collects
+them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `E(t) = Emax * AUC * (1 - exp(-keq t)) / (AUC * (1 - exp(-keq t)) + AUC50)` | effect-compartment Emax | Methods, 'Drug effect model' equation |
+| `S(t) = a * t` | linear disease progression | Methods, 'Disease-progression model' |
+| `FPG = Base + S(t)` (nonresponders); `FPG = Base + S(t) - E(t)` (responders) | mixture | Methods, 'Mixture model' |
+| `Emax = 0.29 * Base` | Emax as a fraction of baseline | Results, 'Drug effect model'; Table 2 |
+| `AUC = daily dose / (CL/F)` | exposure covariate | Methods, 'PKPD modelling' |
+| `lrbase_prior_oha_0` | log(9.6) mmol/L | Table 2, Baseline FPG: Diet alone |
+| `lrbase_prior_oha_1` | log(10.9) mmol/L | Table 2, Baseline FPG: 1 OHA class |
+| `lrbase_prior_oha_2` | log(12.2) mmol/L | Table 2, Baseline FPG: 2 OHA classes |
+| `lemax` | log(0.29) | Table 2, Emax (% of baseline FPG) = 29 |
+| `lauc50` | log(20) ug*h/mL | Table 2, Gliclazide AUC50 |
+| `lke0` | log(0.033) 1/day | Table 2, keq (half-life 21 days) |
+| `slope_progression` | 0.84 mmol/L/year | Table 2, constant rate of disease progression |
+| `etalrbase` | 0.17^2 | Table 2, IIV 17% |
+| `etalemax` | 0.30^2 | Table 2, IIV 30% |
+| `etalauc50` | 0.60^2 | Table 2, IIV 60% |
+| `etalke0` | 0.84^2 | Table 2, IIV 84% |
+| `etaslope_progression` | 1.43^2 | Table 2, IIV 143% |
+| `addSd_fpg_mix1` | 0.8 mmol/L | Table 2, additive residual error, responders |
+| `addSd_fpg_mix2` | 1.7 mmol/L | Table 2, additive residual error, nonresponders |
+| P(nonresponder) | 0.12 / 0.24 / 0.50 | Table 2, percentage of nonresponders (`covariateData$MIX_NONRESPONDER$notes`) |
+
+# Typical-value checks
+
+```{r model}
+mod <- readModelDb("Frey_2003_gliclazide")
+ui <- rxode2::rxode2(mod)
+mod_typ <- rxode2::zeroRe(ui)
+p <- ui$theta
+
+# Solve the model with the random effects supplied as event-data columns.
+# 'omega = NA' tells rxode2 not to draw its own; the residual error is added
+# afterwards in base R because the class-specific SD is computed in model().
+solve_frey <- function(events) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events = events, omega = NA, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'|No sigma parameters", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+eta_names <- c("etalrbase", "etalemax", "etalauc50", "etalke0", "etaslope_progression")
+cl_typ <- 0.90 # L/h, typical CL/F for an 80 kg patient (Results, 'Pharmacokinetic results')
+```
+
+## The effect compartment reproduces the printed equation
+
+For a constant AUC from time zero, the effect-compartment state equals
+`AUC * (1 - exp(-keq t))`, so the packaged ODE must match the printed closed form
+exactly. The check uses a typical responder previously treated with diet alone,
+with the disease-progression slope set to zero by its eta (`1 + eta = 0`).
+
+```{r closed-form}
+grid <- c(0, 1, 7, 14, 21, 28, 42, 56, 84, 112, 168, 252, 365)
+cf_events <- expand.grid(dose = c(15, 30, 60, 120), time = grid) |>
+  arrange(dose, time) |>
+  mutate(
+    id = as.integer(factor(dose)), evid = 0, cmt = "effect",
+    AUC_GLICLAZIDE = dose / cl_typ,
+    PRIOR_OHA_1 = 0, PRIOR_OHA_2 = 0, MIX_NONRESPONDER = 0,
+    etalrbase = 0, etalemax = 0, etalauc50 = 0, etalke0 = 0,
+    etaslope_progression = -1
+  )
+cf <- solve_frey(cf_events) |>
+  mutate(dose = cf_events$dose)
+stopifnot(nrow(cf) == nrow(cf_events), !anyNA(cf$fpg))
+
+base0 <- exp(p[["lrbase_prior_oha_0"]])
+emax0 <- exp(p[["lemax"]]) * base0
+auc50 <- exp(p[["lauc50"]])
+keq <- exp(p[["lke0"]])
+cf <- cf |>
+  mutate(
+    auc_t = AUC_GLICLAZIDE * (1 - exp(-keq * time)),
+    fpg_printed = base0 - emax0 * auc_t / (auc_t + auc50)
+  )
+stopifnot(max(abs(cf$fpg - cf$fpg_printed)) < 1e-4)
+```
+
+The largest absolute difference between the ODE and the printed equation is
+`r format(max(abs(cf$fpg - cf$fpg_printed)), digits = 2, scientific = TRUE)` mmol/L.
+
+## Statements in the paper
+
+```{r statements}
+frac120 <- (120 / cl_typ) / (120 / cl_typ + auc50)
+t_half <- log(2) / keq
+checks <- tibble::tibble(
+  Statement = c(
+    "120 mg gives 87% of the maximum effect (Discussion)",
+    "Equilibration half-life 21 days (Table 2)",
+    "AUC50 just below the AUC of the 30 mg dose (Discussion)",
+    "Emax at a baseline of 10 mmol/L (Figure 3 regression line, about 3 mmol/L)"
+  ),
+  Model = c(
+    sprintf("%.1f%%", 100 * frac120),
+    sprintf("%.1f days", t_half),
+    sprintf("AUC50 %.0f vs AUC(30 mg) %.1f ug*h/mL", auc50, 30 / cl_typ),
+    sprintf("%.1f mmol/L", exp(p[["lemax"]]) * 10)
+  )
+)
+knitr::kable(checks)
+stopifnot(
+  abs(100 * frac120 - 87) < 0.5,
+  abs(t_half - 21) < 0.5,
+  auc50 < 30 / cl_typ
+)
+```
+
+The AUC computed with the typical CL/F of 0.90 L/h reproduces the Discussion's
+87% exactly. This confirms that `AUC_GLICLAZIDE` is the daily dose divided by
+CL/F, in ug*h/mL.
+
+## Typical-value time course
+
+```{r typical-course, fig.width = 7, fig.height = 4}
+tc_grid <- seq(0, 365, by = 7)
+tc_events <- expand.grid(
+  dose = c(0, 15, 30, 60, 120), prior = c("diet", "1 OHA", "2 OHA"),
+  time = tc_grid, stringsAsFactors = FALSE
+) |>
+  arrange(prior, dose, time) |>
+  mutate(
+    id = as.integer(factor(paste(prior, dose))), evid = 0, cmt = "effect",
+    AUC_GLICLAZIDE = dose / cl_typ,
+    PRIOR_OHA_1 = as.integer(prior == "1 OHA"),
+    PRIOR_OHA_2 = as.integer(prior == "2 OHA"),
+    MIX_NONRESPONDER = 0,
+    etalrbase = 0, etalemax = 0, etalauc50 = 0, etalke0 = 0,
+    etaslope_progression = 0
+  )
+tc <- solve_frey(tc_events) |>
+  mutate(dose = tc_events$dose, prior = tc_events$prior)
+stopifnot(!anyNA(tc$fpg))
+ggplot(tc, aes(time / (365.25 / 12), fpg, colour = factor(dose))) +
+  geom_line() +
+  facet_wrap(~ factor(prior, levels = c("diet", "1 OHA", "2 OHA"))) +
+  labs(
+    x = "Time (months)", y = "FPG (mmol/L)", colour = "Dose (mg/day)",
+    caption = "Typical responders; 0 mg shows baseline plus disease progression."
+  )
+```
+
+# Replication of Figure 6: phase III study A with titration
+
+Figure 6 of the paper is the only simulation that draws parameters from the
+population distributions: the authors simulated study A of phase III 100 times,
+including its dose-titration rule, and plotted the minimum and maximum over
+the 100 replicates of the mean, 5th and 95th percentile FPG. Here one replicate of
+200 patients is simulated. The etas, mixture classes and residual errors are drawn in base
+R with a fixed seed, so the cohort is the same on every machine.
+
+The design follows Methods 'Phase III studies': start at 30 mg (MR equivalent of
+80 mg of the conventional formulation) and add 30 mg every 4 weeks for 4 months
+while FPG is above the target (6.6 mmol/L below 65 years, 7.7 mmol/L from
+65 years), to at most 120 mg; then keep the dose for the rest of the year.
+
+```{r fig6-design}
+set.seed(20030201)
+n_sub <- 200L
+prior_draw <- sample(c("diet", "1 OHA", "2 OHA"), n_sub, replace = TRUE, prob = c(51, 158, 23))
+p_nonresp <- c(diet = 0.12, "1 OHA" = 0.24, "2 OHA" = 0.50)
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  prior = prior_draw,
+  PRIOR_OHA_1 = as.integer(prior == "1 OHA"),
+  PRIOR_OHA_2 = as.integer(prior == "2 OHA"),
+  MIX_NONRESPONDER = as.integer(runif(n_sub) < p_nonresp[prior]),
+  age = rnorm(n_sub, 62, 10),
+  cl = cl_typ * exp(0.41 * rnorm(n_sub)),
+  z_rbase = rnorm(n_sub), z_emax = rnorm(n_sub), z_auc50 = rnorm(n_sub),
+  z_ke0 = rnorm(n_sub), z_slope = rnorm(n_sub)
+)
+omega <- diag(ui$omega)
+cohort <- cohort |>
+  mutate(
+    etalrbase = sqrt(omega[["etalrbase"]]) * z_rbase,
+    etalemax = sqrt(omega[["etalemax"]]) * z_emax,
+    etalauc50 = sqrt(omega[["etalauc50"]]) * z_auc50,
+    etalke0 = sqrt(omega[["etalke0"]]) * z_ke0,
+    etaslope_progression = sqrt(omega[["etaslope_progression"]]) * z_slope,
+    fpg_target = ifelse(age < 65, 6.6, 7.7),
+    add_sd = ifelse(MIX_NONRESPONDER == 1, p[["addSd_fpg_mix2"]], p[["addSd_fpg_mix1"]])
+  )
+
+visit_days <- sort(unique(c(round((0:12) * 365.25 / 12), c(28, 56, 84, 112))))
+titration_days <- c(28, 56, 84, 112)
+eps <- matrix(rnorm(n_sub * length(visit_days)), n_sub, length(visit_days))
+
+build_events <- function(dose_mat) {
+  tidyr::expand_grid(id = cohort$id, time = visit_days) |>
+    left_join(cohort, by = "id") |>
+    mutate(
+      evid = 0, cmt = "effect",
+      dose = dose_mat[cbind(id, match(time, visit_days))],
+      AUC_GLICLAZIDE = dose / cl
+    )
+}
+dose_mat <- matrix(30, n_sub, length(visit_days))
+for (td in titration_days) {
+  sim <- solve_frey(build_events(dose_mat))
+  j <- match(td, visit_days)
+  obs <- sim$fpg[sim$time == td] + cohort$add_sd * eps[, j]
+  step_up <- obs > cohort$fpg_target & dose_mat[, j] < 120
+  dose_mat[step_up, j:length(visit_days)] <- dose_mat[step_up, j] + 30
+}
+fig6_ev <- build_events(dose_mat)
+fig6 <- solve_frey(fig6_ev) |>
+  mutate(
+    month = round(time / (365.25 / 12), 1),
+    dv = fpg + fig6_ev$add_sd * eps[cbind(fig6_ev$id, match(fig6_ev$time, visit_days))]
+  )
+stopifnot(!anyNA(fig6$dv), sd(cohort$etalke0) > 0.5, sd(cohort$etaslope_progression) > 1)
+table(`Final dose (mg)` = dose_mat[, length(visit_days)])
+```
+
+The dotted lines of Figure 6 (minimum and maximum over the authors' 100
+replicates), digitised by the maintainers. They start exactly at the observed
+study A percentiles: the authors kept each patient's observed baseline FPG and
+drew only the other parameters. This replicate draws the baseline from the
+model, so its spread at month 0 is wider. The comparison is therefore made on
+the change from month 0 of each statistic.
+
+```{r fig6-reference}
+fig6_ref <- tibble::tribble(
+  ~month, ~stat, ~lo, ~hi,
+  0, "p05", 8.0, 8.0, 2, "p05", 6.0, 6.4, 4, "p05", 5.8, 6.3, 6, "p05", 5.8, 6.3,
+  8, "p05", 5.6, 6.3, 10, "p05", 5.6, 6.3, 12, "p05", 5.6, 6.3,
+  0, "mean", 10.8, 10.8, 2, "mean", 8.9, 9.6, 4, "mean", 8.7, 9.6, 6, "mean", 8.9, 9.8,
+  8, "mean", 9.1, 10.0, 10, "mean", 9.2, 10.1, 12, "mean", 9.3, 10.1,
+  0, "p95", 14.1, 14.1, 2, "p95", 13.2, 14.4, 4, "p95", 13.0, 14.4, 6, "p95", 13.2, 14.5,
+  8, "p95", 13.3, 14.6, 10, "p95", 13.3, 14.7, 12, "p95", 13.3, 14.8
+)
+summarise_fig6 <- function(sim_df) {
+  sim_df |>
+    mutate(month = round(time / (365.25 / 12), 1)) |>
+    filter(month %in% c(0, 2, 4, 6, 8, 10, 12)) |>
+    group_by(month) |>
+    summarise(p05 = quantile(dv, 0.05), mean = mean(dv), p95 = quantile(dv, 0.95), .groups = "drop") |>
+    pivot_longer(-month, names_to = "stat", values_to = "sim")
+}
+fig6_cmp <- left_join(fig6_ref, summarise_fig6(fig6), by = c("month", "stat")) |>
+  group_by(stat) |>
+  mutate(
+    lo_change = lo - lo[month == 0], hi_change = hi - hi[month == 0],
+    sim_change = sim - sim[month == 0]
+  ) |>
+  ungroup()
+fig6_cmp |>
+  transmute(
+    month, stat, lo, hi, sim = round(sim, 2),
+    lo_change = round(lo_change, 1), hi_change = round(hi_change, 1),
+    sim_change = round(sim_change, 2)
+  ) |>
+  dplyr::rename(
+    "Month" = month, "Statistic" = stat, "Figure 6 min" = lo,
+    "Figure 6 max" = hi, "Simulated" = sim,
+    "Figure 6 min change" = lo_change, "Figure 6 max change" = hi_change,
+    "Simulated change" = sim_change
+  ) |>
+  knitr::kable()
+```
+
+```{r fig6-plot, fig.width = 7, fig.height = 4.5}
+ggplot(fig6_cmp, aes(month)) +
+  geom_ribbon(aes(ymin = lo_change, ymax = hi_change, group = stat), fill = "grey80") +
+  geom_line(aes(y = sim_change, colour = stat)) +
+  geom_point(aes(y = sim_change, colour = stat)) +
+  labs(
+    x = "Time (months)", y = "Change in FPG statistic from month 0 (mmol/L)", colour = NULL,
+    caption = "Replicates Figure 6 of Frey 2003: grey bands are the published range over 100 replicates; lines are one simulated replicate of 200 patients."
+  )
+```
+
+```{r fig6-assert}
+after <- filter(fig6_cmp, month >= 4)
+mean_after <- filter(after, stat == "mean")
+p95_12 <- filter(after, stat == "p95", month == 12)
+stopifnot(
+  # The mean is set by the typical values: a mis-transcribed baseline, Emax,
+  # AUC50 or slope moves it out of the published band.
+  all(mean_after$sim > mean_after$lo - 0.3),
+  all(mean_after$sim < mean_after$hi + 0.3),
+  # The upper tail at one year is set mostly by the spread of the
+  # disease-progression slope (next section).
+  p95_12$sim_change > p95_12$lo_change - 0.5,
+  p95_12$sim_change < p95_12$hi_change + 0.5
+)
+```
+
+The simulated mean stays inside the published band from month 4 to month 12.
+The 95th percentile changes by `r round(p95_12$sim_change, 2)` mmol/L over the
+year, against a published range of `r p95_12$lo_change` to
+`r p95_12$hi_change` mmol/L. The 5th percentile falls by about
+`r round(-mean(after$sim_change[after$stat == "p05"]), 1)` mmol/L, less than the
+1.7 to 2.4 mmol/L of Figure 6; with drawn rather than observed baselines its
+month-0 value already starts
+`r round(8.0 - fig6_cmp$sim[fig6_cmp$stat == "p05" & fig6_cmp$month == 0], 1)` mmol/L
+lower than in the study.
+
+## Why the slope IIV is proportional-normal
+
+The Methods describe every intersubject variability as estimated 'using a
+proportional error model' and report it as a CV. For the disease-progression
+slope (CV 143%) the reading matters: a log-normal slope with the same CV has a
+long right tail and a mean far above the typical 0.84 mmol/L/year.
+
+The mean slope under each reading follows directly from the CV. After the
+titration period ends at month 4, the doses stay fixed, so the mean FPG rises
+by about the mean slope times 8/12 of a year up to month 12. The effect
+compartment is still filling slightly after the last dose step, which pulls
+the rise down a little. In Figure 6 the mean rises by 0.5 to 0.6 mmol/L
+between months 4 and 12.
+
+```{r slope-readings}
+cv_slope <- 1.43
+slope_typ <- p[["slope_progression"]]
+readings <- tibble::tibble(
+  Reading = c(
+    "proportional normal, omega = CV (packaged)",
+    "log-normal, omega = CV",
+    "log-normal, omega^2 = log(1 + CV^2)"
+  ),
+  mean_slope = slope_typ * c(1, exp(cv_slope^2 / 2), sqrt(1 + cv_slope^2)),
+  eta_of_z = list(
+    function(z) cv_slope * z,
+    function(z) exp(cv_slope * z) - 1,
+    function(z) exp(sqrt(log(1 + cv_slope^2)) * z) - 1
+  )
+)
+readings$cohort <- lapply(readings$eta_of_z, function(f) {
+  ev <- mutate(fig6_ev, etaslope_progression = f(z_slope))
+  s <- solve_frey(ev) |>
+    mutate(dv = fpg + ev$add_sd * eps[cbind(ev$id, match(ev$time, visit_days))])
+  summarise_fig6(s)
+})
+reading_tab <- readings |>
+  mutate(
+    rise_4_12 = mean_slope * 8 / 12,
+    sim_mean_rise = vapply(cohort, function(x) {
+      x$sim[x$stat == "mean" & x$month == 12] - x$sim[x$stat == "mean" & x$month == 4]
+    }, numeric(1)),
+    sim_p95_change = vapply(cohort, function(x) {
+      x$sim[x$stat == "p95" & x$month == 12] - x$sim[x$stat == "p95" & x$month == 0]
+    }, numeric(1))
+  )
+reading_tab |>
+  transmute(
+    Reading,
+    mean_slope = round(mean_slope, 2), rise_4_12 = round(rise_4_12, 2),
+    sim_mean_rise = round(sim_mean_rise, 2), sim_p95_change = round(sim_p95_change, 2)
+  ) |>
+  dplyr::rename(
+    "Mean slope (mmol/L/year)" = mean_slope,
+    "Expected mean rise, months 4-12 (mmol/L)" = rise_4_12,
+    "Simulated mean rise, months 4-12" = sim_mean_rise,
+    "Simulated 95th percentile change, months 0-12" = sim_p95_change
+  ) |>
+  knitr::kable()
+stopifnot(
+  # Deterministic: the expected rise of the packaged reading lies in the
+  # published 0.5-0.6 mmol/L band; the log-normal omega = CV reading does not.
+  abs(reading_tab$rise_4_12[1] - 0.55) < 0.2,
+  reading_tab$rise_4_12[2] > 0.55 + 0.5
+)
+```
+
+With omega = CV, the log-normal reading gives a mean slope of 2.3 mmol/L/year;
+with omega^2 = log(1 + CV^2) it gives 1.5. Either puts the rise from month 4 to
+month 12 well above Figure 6, and both also widen the upper tail far beyond the
+published band. The packaged slope therefore keeps the literal proportional
+form `slope * (1 + eta)`, whose mean is the typical 0.84 mmol/L/year and which
+lets individual slopes take either sign. The other four parameters must stay
+positive, so they keep log-normal etas with omega = CV. Under the first-order
+(FO) estimation the authors used, this form is equivalent to the proportional
+form.
+
+# Figure 7: percentage of patients with a clinically significant improvement
+
+Figure 7 shows the percentage of patients whose FPG fell more than 10% below
+baseline in a simulated 1-year parallel study of 15-120 mg once daily without
+titration. The authors simulated the 634 patients of the PKPD database with
+their own post hoc (empirical Bayes) parameters, which are shrunk towards the
+typical values. The simulation below draws new patients from the population
+distributions (200 per prior-treatment group and dose). Its dose-response is
+therefore flatter: lower than Figure 7 at the high doses and, after a year,
+higher at the lowest dose. It reproduces the qualitative statements of the
+Results but not the exact percentages.
+
+```{r fig7}
+set.seed(20030202)
+n_cell <- 200L
+fig7_months <- c(2, 6, 12)
+fig7_days <- c(0, round(fig7_months * 365.25 / 12))
+fig7_cohort <- tidyr::expand_grid(
+  prior = c("diet", "1 OHA", "2 OHA"), dose = c(15, 30, 60, 90, 120), k = seq_len(n_cell)
+) |>
+  mutate(
+    id = row_number(),
+    PRIOR_OHA_1 = as.integer(prior == "1 OHA"),
+    PRIOR_OHA_2 = as.integer(prior == "2 OHA"),
+    MIX_NONRESPONDER = as.integer(runif(n()) < p_nonresp[prior]),
+    cl = cl_typ * exp(0.41 * rnorm(n())),
+    etalrbase = sqrt(omega[["etalrbase"]]) * rnorm(n()),
+    etalemax = sqrt(omega[["etalemax"]]) * rnorm(n()),
+    etalauc50 = sqrt(omega[["etalauc50"]]) * rnorm(n()),
+    etalke0 = sqrt(omega[["etalke0"]]) * rnorm(n()),
+    etaslope_progression = sqrt(omega[["etaslope_progression"]]) * rnorm(n()),
+    add_sd = ifelse(MIX_NONRESPONDER == 1, p[["addSd_fpg_mix2"]], p[["addSd_fpg_mix1"]])
+  )
+fig7_ev <- tidyr::expand_grid(id = fig7_cohort$id, time = fig7_days) |>
+  left_join(fig7_cohort, by = "id") |>
+  mutate(evid = 0, cmt = "effect", AUC_GLICLAZIDE = dose / cl)
+fig7_sim <- solve_frey(fig7_ev) |>
+  mutate(
+    prior = fig7_ev$prior, dose = fig7_ev$dose,
+    dv = fpg + fig7_ev$add_sd * rnorm(n())
+  )
+stopifnot(!anyNA(fig7_sim$dv))
+fig7_pct <- fig7_sim |>
+  group_by(id, prior, dose) |>
+  mutate(dv0 = dv[time == 0]) |>
+  ungroup() |>
+  filter(time > 0) |>
+  mutate(month = round(time / (365.25 / 12))) |>
+  group_by(prior, dose, month) |>
+  summarise(pct = 100 * mean(dv < 0.9 * dv0), .groups = "drop")
+
+fig7_ref <- tibble::tribble(
+  ~prior, ~month, ~d15, ~d30, ~d60, ~d90, ~d120,
+  "diet", 2, 61, 85, 89, 89, 90,
+  "diet", 6, 44, 70, 83, 84, 84,
+  "diet", 12, 26, 44, 61, 69, 74,
+  "1 OHA", 2, 47, 71, 78, 79, 80,
+  "1 OHA", 6, 37, 61, 74, 75, 76,
+  "1 OHA", 12, 25, 41, 57, 63, 65,
+  "2 OHA", 2, 27, 45, 52, 55, 55,
+  "2 OHA", 6, 19, 40, 51, 52, 52,
+  "2 OHA", 12, 12, 26, 35, 40, 48
+) |>
+  pivot_longer(starts_with("d"), names_to = "dose", values_to = "pct_paper") |>
+  mutate(dose = as.numeric(sub("d", "", dose)))
+fig7_cmp <- left_join(fig7_ref, fig7_pct, by = c("prior", "dose", "month"))
+fig7_cmp |>
+  mutate(pct = round(pct)) |>
+  pivot_wider(names_from = dose, values_from = c(pct_paper, pct), names_sep = " mg ") |>
+  dplyr::rename("Previous treatment" = prior, "Month" = month) |>
+  knitr::kable()
+```
+
+Columns `pct_paper` are read from Figure 7; columns `pct` are this simulation.
+
+```{r fig7-plot, fig.width = 7, fig.height = 4}
+fig7_long <- fig7_cmp |>
+  pivot_longer(c(pct_paper, pct), names_to = "source", values_to = "percent") |>
+  mutate(source = ifelse(source == "pct", "Simulated (population draws)", "Figure 7 (digitised)"))
+ggplot(fig7_long, aes(dose, percent, colour = factor(month), linetype = source)) +
+  geom_line() +
+  facet_wrap(~ factor(prior, levels = c("diet", "1 OHA", "2 OHA"))) +
+  labs(
+    x = "Dose (mg/day)", y = "Patients with FPG > 10% below baseline (%)",
+    colour = "Month", linetype = NULL,
+    caption = "Replicates Figure 7 of Frey 2003."
+  ) +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+```{r fig7-assert}
+pct_of <- function(pr, d, m) fig7_pct$pct[fig7_pct$prior == pr & fig7_pct$dose == d & fig7_pct$month == m]
+stopifnot(
+  # The percentage increases with dose ...
+  all(sapply(c("diet", "1 OHA", "2 OHA"), function(pr) pct_of(pr, 120, 2) > pct_of(pr, 15, 2) + 10)),
+  # ... decreases with the number of previous OHA classes ...
+  pct_of("diet", 60, 2) > pct_of("2 OHA", 60, 2) + 10,
+  # ... and falls between 2 and 12 months as the disease progresses.
+  all(sapply(c("diet", "1 OHA", "2 OHA"), function(pr) pct_of(pr, 60, 2) > pct_of(pr, 60, 12)))
+)
+```
+
+PKNCA is not used in this article: the model has no drug concentrations. The
+drug enters only through the daily AUC covariate, so the checks above replace
+the NCA comparison.
+
+# Assumptions and deviations
+
+* **The PK model is not part of this package entry.** The authors' population
+  PK model was to be published separately (Methods, 'PK modelling'), and the
+  paper prints only its typical CL/F (0.90 L/h for an 80 kg patient), volume
+  (19 L) and CL/F variability (41%). The packaged model therefore takes the
+  daily AUC as the covariate `AUC_GLICLAZIDE` (daily dose / individual CL/F, in
+  ug*h/mL), as in the original analysis. The simulations here compute it from
+  a typical CL/F of 0.90 L/h with a log-normal 41% IIV and no weight effect.
+* **Effect compartment as an ODE.** The paper prints the Emax equation in its
+  closed form for a constant AUC, which the packaged ODE
+  `d/dt(effect) = keq * (AUC - effect)` reproduces exactly (first check above). When the dose
+  changes, the ODE carries the effect-site exposure across the change instead of
+  restarting the exponential. The paper does not show how its NONMEM code
+  handled dose changes in the titrated phase III studies.
+* **IIV forms.** Table 2 gives each intersubject variability as a CV. The four
+  strictly positive parameters (baseline, Emax, AUC50, keq) use log-normal etas
+  with omega = CV. The disease-progression slope uses `slope * (1 + eta)` with
+  omega = CV, the literal proportional form, which reproduces the paper's
+  Figure 6 (see 'Why the slope IIV is proportional-normal'). No covariances were
+  estimated (Methods, 'Simulations').
+* **Time unit.** The model runs in days; the disease-progression slope keeps
+  its published unit (mmol/L/year) and is divided by 365.25 inside `model()`.
+  `time = 0` is the first gliclazide dose (or randomisation for placebo).
+* **Mixture.** The responder / nonresponder class is a covariate
+  (`MIX_NONRESPONDER`). Its population probabilities by previous treatment
+  (12%, 24%, 50%) are recorded in the covariate notes and used to draw the
+  class in the simulations.
+* **Figure 6 design.** One replicate of 200 patients (the study had 232) with
+  MR-equivalent doses. A dose step is triggered when the noisy FPG at a
+  4-weekly titration visit exceeds the upper target. The rule 'the lowest dose
+  having led to the best glycaemic control' for the maintenance period is
+  simplified to keeping the last titrated dose.
+* **Figure 7** was simulated by the authors from post hoc parameter estimates,
+  which cannot be reproduced from the published population values; only its
+  qualitative pattern is checked.
+* **Figures digitised by the maintainers** (Figures 6 and 7) are read to about
+  0.2 mmol/L and 2 percentage points.

@@ -1,0 +1,19 @@
+names:
+- prior_oha_0
+- prior_oha_1
+- prior_oha_2
+type_qualifier: prior oral hypoglycaemic agent classes
+role: Subgroup of a parameter estimated separately by the number of classes of oral
+  hypoglycaemic agent (OHA) a patient with type 2 diabetes received before study entry,
+  selected by `PRIOR_OHA_1` and `PRIOR_OHA_2` (`prior_oha_0` = both 0, diet alone
+  / OHA-naive).
+source_aliases:
+- alias: Diet alone / 1 OHA class / 2 OHA classes
+  note: Frey 2003 Table 2 row labels.
+  from: header
+example_models: Frey_2003_gliclazide.R
+notes: The level reads with the indicator that selects it (`lrbase_prior_oha_1` with
+  `PRIOR_OHA_1`). Every group carries its level, the OHA-naive one included (the symmetric
+  rule).
+gloss: prior oral-hypoglycaemic-agent-class stratum levels
+section: Stratum-suffixed parameters

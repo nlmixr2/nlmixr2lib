@@ -1,0 +1,25 @@
+names:
+- PRIOR_OHA_1
+type: binary
+scope: general
+units: (binary)
+description: 1 = before study entry the patient's type 2 diabetes was treated with
+  oral hypoglycaemic agents (OHA) of exactly one pharmacological class (for example
+  a sulfonylurea alone, or metformin alone), 0 = otherwise. Time-fixed per subject.
+  Paired with `PRIOR_OHA_2` (two OHA classes); a patient treated with diet alone (OHA-naive)
+  has both indicators 0.
+reference_category: 0 (diet alone / OHA-naive at study entry, when `PRIOR_OHA_2` is
+  also 0).
+source_aliases:
+- alias: 1 OHA class
+  note: '''Previous treatment: 1 OHA class'' -- Frey 2003 Table 1 and Table 2.'
+  from: bullet
+example_models: Frey_2003_gliclazide.R
+notes: The number of previous OHA classes (0, 1 or 2) is decomposed into the two indicators
+  `PRIOR_OHA_1` and `PRIOR_OHA_2` rather than carried as one count column, because
+  the source estimates a separate value per category (baseline FPG and the probability
+  of non-response in Frey 2003) instead of a trend in the count. At most one of the
+  two indicators is 1. Counts the classes of oral hypoglycaemic agents only; insulin
+  is not an OHA.
+gloss: canonical for prior treatment with one class of oral hypoglycaemic agent
+section: Concomitant / prior medication
