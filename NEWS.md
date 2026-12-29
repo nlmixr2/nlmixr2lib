@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sawe 2023 (PAGE 31 Abstr 10538) one-compartment oral levofloxacin population PK model (`Sawe_2023_levofloxacin`) -- South African adults treated for rifampicin-resistant tuberculosis in the BEAT Tuberculosis trial (lag-time absorption, fat-free mass allometry, BOV on absorption and bioavailability with unobserved-dose scaling).
+- Add Vuong 2023 (PAGE 31 Abstr 10666) two-compartment IV fluconazole population PK model in critically ill adult ICU patients (`Vuong_2023_fluconazole`) with time-varying CRRT clearance switch (`RRT_CRRT_ACTIVE`, `lcl_crrt_on` / `lcl_crrt_off`), CKD-EPI eGFR scaling on non-CRRT clearance, and Boer LBM scaling on central volume.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
