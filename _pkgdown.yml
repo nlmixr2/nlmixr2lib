@@ -12336,6 +12336,10 @@ navbar:
         href: articles/Li_2017_pomalidomide.html
       - text: "Ponatinib (Galimberti 2024)"
         href: articles/Galimberti_2024_ponatinib.html
+      - text: "Ponatinib dose adjustment induction (Hanley 2025)"
+        href: articles/Hanley_2025_ponatinib.html
+      - text: "Ponatinib dose adjustment postinduction (Hanley 2025)"
+        href: articles/Hanley_2025_ponatinib.html
       - text: "Ponatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Ponezumab (Nicholas 2009)"
@@ -19101,6 +19105,7 @@ articles:
   - articles/Hanke_2026_iclepertin
   - articles/Hanley_2017_bortezomib
   - articles/Hanley_2024_brigatinib
+  - articles/Hanley_2025_ponatinib
   - articles/Hansen_2017_LY3015014
   - articles/Hansen_2024_cannabinoids
   - articles/Hansson_2013_sunitinib_dbp
