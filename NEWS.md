@@ -2,6 +2,8 @@
 
 # development version
 
+- Add cambritaxestat (IOA-289) population PK/PD (LPA C18:2) model ([De Carlo et al. 2026, PAGE 34 Abstr 12042](https://www.page-meeting.org/?abstract=12042)) -- healthy volunteers and metastatic pancreatic cancer patients.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
