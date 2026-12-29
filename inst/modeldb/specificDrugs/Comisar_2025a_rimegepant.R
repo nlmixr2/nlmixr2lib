@@ -188,8 +188,10 @@ Comisar_2025a_rimegepant <- function() {
       description = "Administered rimegepant dose level per dose record, in mg.",
       units = "mg",
       type = "continuous",
-      reference_category = "10 mg is the normalising reference for the relative-bioavailability power term ((DOSE/10)^0.191); 75 mg is the reference level for the categorical low-dose effect on ktr (control-stream `IF(DOSE.EQ.75) KTRDOSE = 1 ; Most common`).",
       notes = paste(
+        "Reference levels: 10 mg normalises the relative-bioavailability power term",
+        "((DOSE/10)^0.191); 75 mg is the reference level of the categorical low-dose",
+        "effect on ktr (control-stream `IF(DOSE.EQ.75) KTRDOSE = 1 ; Most common`).",
         "Use case (a) of the DOSE canonical (per-record assigned dose level",
         "driving a dose-dependent PK parameter), with BOTH a continuous and a",
         "categorical use in the same model.",
