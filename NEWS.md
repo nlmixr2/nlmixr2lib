@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tratensek 2021 rituximab two-compartment QSS TMDD population PK model (`Tratensek_2021_rituximab`, PAGE 29 (2021) Abstr 9852, [www.page-meeting.org/?abstract=9852](https://www.page-meeting.org/?abstract=9852)) -- newly diagnosed diffuse large B-cell lymphoma (DLBCL) patients receiving R-CHOP (re-analysis of the 29-patient Rozman 2017 dataset with `PFS_EVENT` on `ksyn`; unreported IIV and residual error encoded as `fixed(0)`).
+- Add Ribera Armengol and Chappell (2022) five-compartment oral controlled-release mirabegron population PK model (`RiberaArmengol_2022_mirabegron`, [PAGE 30 Abstr 10012](https://www.page-meeting.org/?abstract=10012)) -- three-compartment sequential absorption chain, plasma compartment, and unobserved bladder detrusor peripheral compartment fitted in Monolix to pooled published 50 mg plasma PK datasets.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
