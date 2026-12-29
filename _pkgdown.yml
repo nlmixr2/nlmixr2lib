@@ -778,6 +778,8 @@ navbar:
         href: articles/Makino_2026_amrubicin.html
       - text: "Amyloid (vanMaanen 2025)"
         href: articles/vanMaanen_2025_amyloid.html
+      - text: "Amyloid page11724 (vanMaanen 2025)"
+        href: articles/vanMaanen_2025_amyloid_page11724.html
       - text: "Anacetrapib (Krishna 2011)"
         href: articles/Krishna_2011_anacetrapib.html
       - text: "Anacetrapib hdlc (Krishna 2011)"
@@ -22084,6 +22086,7 @@ articles:
   - articles/vanIersel_2018_posaconazole
   - articles/vanLieshout_2026_bedaquiline
   - articles/vanMaanen_2025_amyloid
+  - articles/vanMaanen_2025_amyloid_page11724
   - articles/vanMoort_2021_factorviii
   - articles/vanOs_2024_ceftaroline_lefamulin
   - articles/vanOs_2024_temocillin
