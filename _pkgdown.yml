@@ -12396,6 +12396,8 @@ navbar:
         href: articles/Yaghini_2021_quantumDot.html
       - text: "Quercetin rabbit (DominguezMore 2024)"
         href: articles/DominguezMore_2024_rutin_physalis.html
+      - text: "Quercetin rat (DominguezMore 2021)"
+        href: articles/DominguezMore_2021_rutin_physalis.html
       - text: "Quetiapine (Chen 2024)"
         href: articles/Chen_2024_quetiapine.html
       - text: "Quetiapine (Li 2026)"
@@ -13310,6 +13312,8 @@ navbar:
         href: articles/DominguezMore_2024_rutin_physalis.html
       - text: "Rutin rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
+      - text: "Rutin rat (DominguezMore 2021)"
+        href: articles/DominguezMore_2021_rutin_physalis.html
       - text: "Ruxolitinib (Tachet 2026)"
         href: articles/Tachet_2026_ruxolitinib.html
       - text: "Ruxolitinib ae auc24 (Tachet 2026)"
@@ -17945,6 +17949,7 @@ articles:
   - articles/DoldanMartelli_2013_EGF_IFN_chimera
   - articles/Dolder_2017_amphetamine
   - articles/Dolder_2017_lysergide
+  - articles/DominguezMore_2021_rutin_physalis
   - articles/DominguezMore_2024_rutin_physalis
   - articles/Donadello_2014_vancomycin
   - articles/Dong_2014_mycophenolic_acid
