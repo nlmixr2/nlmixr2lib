@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Janssen 2022 factor VIII ([doi:10.1002/psp4.12828](https://doi.org/10.1002/psp4.12828)) -- patients with moderate or severe hemophilia A undergoing surgery (covariate-free base model).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

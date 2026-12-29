@@ -1,0 +1,651 @@
+---
+title: "Factor VIII (Janssen 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Factor VIII (Janssen 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model, include = FALSE}
+mod_fn <- readModelDb("Janssen_2022_factorviii")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2022;11(8):1100-1110](https://doi.org/10.1002/psp4.12828) ([PMC9381890](https://pmc.ncbi.nlm.nih.gov/articles/PMC9381890/))
+* Authors' ML/SHAP code repository: [github.com/Janssena/pkSHAP](https://github.com/Janssena/pkSHAP)
+
+**Model scope.** This file encodes the **covariate-free base two-compartment
+intravenous nonlinear mixed-effects (NLME) model** that Janssen et al. (2022)
+fitted in NONMEM to obtain empirical Bayes estimates (EBEs) of clearance
+(`CL`) and central volume (`V1`) for their downstream random-forest, XGBoost,
+and SHapley Additive exPlanations (SHAP) covariate-form analysis. The paper
+presents **no final covariate NLME model**; its tree-based machine-learning
+models are not parametric ODE models and are not packaged here. Users looking
+for the full covariate perioperative factor VIII population PK model developed
+on this same 119-patient Netherlands OPTI-CLOT cohort should refer to
+`modellib("Hazendonk_2016_factor_viii")`.
+
+# Population
+
+The retrospective dataset comprises **119 patients** with moderate or severe
+hemophilia A undergoing **197 surgical procedures** across five hemophilia
+treatment centers in the Netherlands, contributing **3,350 factor VIII (FVIII)
+activity measurements** assayed by the one-stage clotting method (Janssen 2022,
+Methods and Table 1). Patients received clotting FVIII concentrate by IV bolus
+or continuous infusion at physician discretion to achieve Dutch National
+Hemophilia Consensus perioperative target peak levels: 0.80-1.00 IU/mL during
+0-24 h, 0.50-0.80 IU/mL during 24-120 h, and 0.30-0.50 IU/mL beyond 120 h
+post-surgery.
+
+Key baseline characteristics from Table 1 (reported across procedures as
+count (%) or median [minimum-maximum]):
+
+* Body weight: 75.0 [5-111] kg (0% missing)
+* Age: 39.8 [0.24-77.7] years (0% missing)
+* Body mass index (BMI): 24.1 [13.6-32.8] kg/m^2 (10.7% missing)
+* Severe hemophilia A: 147 procedures (74.6%); baseline FVIII level 0.0
+  [0.0-0.05] IU/mL
+* Blood group: non-O 41.6%, O 40.6%, missing 13.2%
+* FVIII concentrate: non-BDD-rFVIII 84.3%, B-domain-deleted recombinant FVIII
+  (BDD-rFVIII, moroctocog alfa / Refacto AF) 14.2%, missing 1.5%
+* Pre-assessed high surgical risk: 49.2%; bleeding complication: 15.2%;
+  surgical blood loss: median 0 [0-6700] mL
+* Von Willebrand factor antigen (VWF:Ag): 120 [25-250]% (40.1% missing);
+  VWF activity (VWF:Act): 130 [24-270]% (50.3% missing)
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Janssen_2022_factorviii"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in-file next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Janssen_2022_factorviii.R` and summarized below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(163)` (`163 mL/h`) | Table 1, 'NLME model parameters': `CL, ml/h = 163 [29.5-387]` |
+| `lvc` (`V1`) | `log(3030)` (`3030 mL`) | Table 1, 'NLME model parameters': `V1, ml = 3030 [260-9710]` |
+| `lq` (`Q`) | `log(56.9)` (`56.9 mL/h`) | Table 1, 'NLME model parameters': `Q, ml/h = 56.9` |
+| `lvp` (`V2`) | `log(1270)` (`1270 mL`) | Table 1, 'NLME model parameters': `V2, ml = 1270` |
+| `etalcl` (`omega_CL^2`) | `0.354245` (`65.2% CV`) | Table 1, 'NLME model parameters': `omega_CL (%CV) = 65.2`; `log(0.652^2 + 1)` |
+| `etalvc` (`omega_V1^2`) | `0.528997` (`83.5% CV`) | Table 1, 'NLME model parameters': `omega_V1 (%CV) = 83.5`; `log(0.835^2 + 1)` |
+| `addSd` (`sigma1`) | `fixed(0.08)` (`IU/mL`) | Methods, 'Prediction of PK parameters using machine learning': fixed `sigma1 = 0.08` |
+| `propSd` (`sigma2`) | `fixed(0.17)` (`fraction`) | Methods, 'Prediction of PK parameters using machine learning': fixed `sigma2 = 0.17` |
+| Two-compartment IV ODEs (`central`, `peripheral1`) | `d/dt(central)`, `d/dt(peripheral1)` | Methods: base two-compartment NONMEM model; bolus or continuous IV infusion |
+| `Cc = central / vc` | `IU/mL` | Methods: dose in IU, volume in mL gives IU/mL directly; combined additive + proportional error |
+
+# Virtual cohort and simulation
+
+Original patient observations are not publicly available. Because the base
+model carries no covariates, between-subject variability enters solely through
+the log-normal random effects `etalcl` and `etalvc`.
+
+We simulate three regimes (200 virtual subjects per arm, at the 200/arm cap,
+with disjoint subject IDs across arms):
+
+1. **Single IV bolus 1,875 IU** (25 IU/kg at the 75 kg cohort median), observed
+   densely from 0 to 168 h (~6.4 terminal half-lives).
+2. **Single IV bolus 3,750 IU** (50 IU/kg at the 75 kg cohort median), observed
+   densely from 0 to 168 h, to verify exact dose proportionality and compute
+   single-dose NCA metrics.
+3. **Perioperative staged continuous infusion** targeting the Dutch National
+   Hemophilia Consensus windows quoted in Methods (0.80-1.00 IU/mL for 0-24 h,
+   0.50-0.80 IU/mL for 24-120 h, and 0.30-0.50 IU/mL for >120 h): an initial
+   2,700 IU IV loading bolus (`2700 / 3030 = 0.89 IU/mL` typical initial peak)
+   followed by continuous infusions of 147 IU/h (0-24 h; typical
+   `Css = 0.90 IU/mL`), 106 IU/h (24-120 h; typical `Css = 0.65 IU/mL`), and
+   65 IU/h (120-168 h; typical `Css = 0.40 IU/mL`).
+
+```{r cohort}
+set.seed(202208)
+
+n_arm <- 200L
+obs_times_bolus <- c(
+  0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24,
+  30, 36, 48, 60, 72, 84, 96, 108, 120, 144, 168
+)
+obs_times_periop <- sort(unique(c(
+  0, 0.5, 1, 2, 4, 8, 12, 18, 24,
+  30, 36, 48, 60, 72, 84, 96, 108, 120,
+  126, 132, 144, 156, 168
+)))
+
+make_bolus_arm <- function(n, dose_iu, regimen_label, id_offset) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_iu,
+    rate = 0,
+    evid = 1L,
+    cmt = "central",
+    regimen = regimen_label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times_bolus) |>
+    dplyr::mutate(
+      amt = 0,
+      rate = 0,
+      evid = 0L,
+      cmt = "central",
+      regimen = regimen_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_periop_arm <- function(n, id_offset) {
+  ids <- id_offset + seq_len(n)
+  doses <- dplyr::bind_rows(
+    tibble::tibble(id = ids, time = 0, amt = 2700, rate = 0),
+    tibble::tibble(id = ids, time = 0, amt = 147 * 24, rate = 147),
+    tibble::tibble(id = ids, time = 24, amt = 106 * 96, rate = 106),
+    tibble::tibble(id = ids, time = 120, amt = 65 * 48, rate = 65)
+  ) |>
+    dplyr::mutate(
+      evid = 1L,
+      cmt = "central",
+      regimen = "Perioperative staged CI"
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times_periop) |>
+    dplyr::mutate(
+      amt = 0,
+      rate = 0,
+      evid = 0L,
+      cmt = "central",
+      regimen = "Perioperative staged CI"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_bolus <- dplyr::bind_rows(
+  make_bolus_arm(n_arm, 1875, "1875 IU IV bolus (25 IU/kg)", id_offset = 0L),
+  make_bolus_arm(n_arm, 3750, "3750 IU IV bolus (50 IU/kg)", id_offset = n_arm)
+)
+stopifnot(!anyDuplicated(unique(events_bolus[, c("id", "time", "evid")])))
+
+events_periop <- make_periop_arm(n_arm, id_offset = 2L * n_arm)
+```
+
+```{r simulate}
+# Typical-value (zeroRe) deterministic simulations with tight tolerances
+mod_typ <- mod_fn |> rxode2::zeroRe()
+
+ev_typ_bolus <- dplyr::bind_rows(
+  make_bolus_arm(1L, 1875, "1875 IU IV bolus (25 IU/kg)", id_offset = 0L),
+  make_bolus_arm(1L, 3750, "3750 IU IV bolus (50 IU/kg)", id_offset = 1L)
+)
+sim_typ_bolus <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ_bolus,
+  keep = c("regimen"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_typ_bolus$Cc))
+
+ev_typ_periop <- make_periop_arm(1L, id_offset = 10L)
+sim_typ_periop <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ_periop,
+  keep = c("regimen"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typ_periop$id)) {
+  sim_typ_periop$id <- 11L
+}
+stopifnot(!anyNA(sim_typ_periop$Cc))
+
+# Stochastic cohort simulations (IIV active; Cc is individual prediction)
+sim_bolus <- rxode2::rxSolve(
+  mod_fn,
+  events = events_bolus,
+  keep = c("regimen")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_bolus$Cc))
+
+sim_periop <- rxode2::rxSolve(
+  mod_fn,
+  events = events_periop,
+  keep = c("regimen")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_periop$Cc))
+```
+
+# Analytic two-compartment verification
+
+For a two-compartment IV bolus model with parameters `CL = 163 mL/h`,
+`V1 = 3030 mL`, `Q = 56.9 mL/h`, and `V2 = 1270 mL`, the closed-form
+biexponential concentration-time curve is
+`C(t) = A * exp(-alpha * t) + B * exp(-beta * t)`, where `alpha` and `beta` are
+the hybrid rate constants and `AUC0-inf = Dose / CL`.
+
+```{r analytic-check}
+CL <- 163
+V1 <- 3030
+Q <- 56.9
+V2 <- 1270
+kel <- CL / V1
+k12 <- Q / V1
+k21 <- Q / V2
+
+s_rate <- kel + k12 + k21
+p_rate <- kel * k21
+alpha <- (s_rate + sqrt(s_rate^2 - 4 * p_rate)) / 2
+beta <- (s_rate - sqrt(s_rate^2 - 4 * p_rate)) / 2
+
+t_half_alpha <- log(2) / alpha
+t_half_beta <- log(2) / beta
+
+# Compare typical 3750 IU bolus ODE output against closed form
+D_ref <- 3750
+A_coef <- (D_ref / V1) * (alpha - k21) / (alpha - beta)
+B_coef <- (D_ref / V1) * (k21 - beta) / (alpha - beta)
+
+typ_3750 <- sim_typ_bolus |>
+  dplyr::filter(regimen == "3750 IU IV bolus (50 IU/kg)") |>
+  dplyr::mutate(
+    Cc_analytic = A_coef * exp(-alpha * time) + B_coef * exp(-beta * time),
+    rel_err = abs(Cc - Cc_analytic) / Cc_analytic
+  )
+
+max_rel_err <- max(typ_3750$rel_err)
+# Measured < 1e-8 on LSODA with rtol = 1e-10, atol = 1e-12
+stopifnot(max_rel_err < 1e-6)
+
+tibble::tibble(
+  metric = c(
+    "Distribution half-life (t1/2,alpha)",
+    "Terminal half-life (t1/2,beta)",
+    "Steady-state volume (Vss = V1 + V2)",
+    "Typical C0 after 3750 IU IV bolus (Dose / V1)",
+    "Typical AUC0-inf after 3750 IU IV bolus (Dose / CL)",
+    "Max relative ODE vs closed-form error (0-168 h)"
+  ),
+  value = c(
+    sprintf("%.2f h", t_half_alpha),
+    sprintf("%.2f h", t_half_beta),
+    sprintf("%.0f mL", V1 + V2),
+    sprintf("%.3f IU/mL", D_ref / V1),
+    sprintf("%.2f IU*h/mL", D_ref / CL),
+    sprintf("%.2e", max_rel_err)
+  )
+) |>
+  dplyr::rename("Analytic PK metric" = metric, "Value" = value) |>
+  knitr::kable(
+    caption = "Closed-form two-compartment PK properties and ODE verification."
+  )
+```
+
+# Simulated profiles and comparison with Table 1
+
+Figures 1-4 and S1-S2 of Janssen et al. (2022) present SHAP importance plots,
+single-patient SHAP waterfall charts, LOESS-smoothed SHAP-versus-covariate
+curves, and individual EBE-versus-covariate scatterplots from the downstream
+random-forest and XGBoost models rather than concentration-time VPCs. We
+therefore compare (1) the simulated individual `CL` and `V1` distributions
+against Table 1's reported NLME parameter summary and (2) simulated IV bolus
+and perioperative continuous-infusion FVIII trajectories against the Dutch
+National Hemophilia Consensus target windows cited in Methods.
+
+```{r param-distribution}
+ind_params <- sim_bolus |>
+  dplyr::filter(regimen == "3750 IU IV bolus (50 IU/kg)", time == 0) |>
+  dplyr::distinct(id, .keep_all = TRUE)
+
+# Thread-count-safe cohort checks: with n = 200, SE of log-median is ~5.3%
+# on CL (omega = 0.595) and ~6.4% on V1 (omega = 0.727). Bounds of 25% and
+# 30% (>4.5 SE) hold across any solver thread count while still catching any
+# mis-transcribed parameter or unit error.
+stopifnot(
+  nrow(ind_params) == n_arm,
+  abs(median(ind_params$cl) / CL - 1) < 0.25,
+  abs(median(ind_params$vc) / V1 - 1) < 0.30
+)
+
+tibble::tibble(
+  parameter = c("CL (mL/h)", "V1 (mL)", "Q (mL/h)", "V2 (mL)"),
+  published_table1 = c(
+    "163 [29.5-387] (omega 65.2% CV)",
+    "3030 [260-9710] (omega 83.5% CV)",
+    "56.9 (no IIV)",
+    "1270 (no IIV)"
+  ),
+  simulated_median = c(
+    sprintf("%.1f", median(ind_params$cl)),
+    sprintf("%.0f", median(ind_params$vc)),
+    sprintf("%.1f", median(ind_params$q)),
+    sprintf("%.0f", median(ind_params$vp))
+  ),
+  simulated_p05_p95 = c(
+    sprintf(
+      "[%.1f, %.1f]",
+      quantile(ind_params$cl, 0.05),
+      quantile(ind_params$cl, 0.95)
+    ),
+    sprintf(
+      "[%.0f, %.0f]",
+      quantile(ind_params$vc, 0.05),
+      quantile(ind_params$vc, 0.95)
+    ),
+    "fixed",
+    "fixed"
+  )
+) |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Janssen 2022 Table 1" = published_table1,
+    "Simulated median (n = 200)" = simulated_median,
+    "Simulated 5th-95th pct" = simulated_p05_p95
+  ) |>
+  knitr::kable(
+    caption = "Simulated individual PK parameter distribution versus Janssen 2022 Table 1."
+  )
+```
+
+```{r figure-bolus-vpc, fig.width = 7, fig.height = 4.5}
+bolus_summary <- sim_bolus |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(bolus_summary, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#2b6cb0", alpha = 0.22) +
+  geom_line(color = "#1a365d", linewidth = 0.9) +
+  geom_line(
+    data = sim_typ_bolus,
+    aes(x = time, y = Cc),
+    color = "#c53030",
+    linetype = "dashed",
+    linewidth = 0.7
+  ) +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  labs(
+    x = "Time post-dose (h)",
+    y = "FVIII plasma activity (IU/mL)",
+    title = "Single IV bolus FVIII profiles (base covariate-free model)",
+    subtitle = "Solid line & shaded band: median and 5th-95th percentiles (n = 200/arm); dashed red: typical value",
+    caption = "Simulated from Janssen 2022 Table 1 base two-compartment NONMEM model."
+  ) +
+  theme_bw()
+```
+
+```{r figure-periop-targets, fig.width = 7, fig.height = 4.5}
+periop_summary <- sim_periop |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+target_windows <- tibble::tibble(
+  xmin = c(0, 24, 120),
+  xmax = c(24, 120, 168),
+  ymin = c(0.80, 0.50, 0.30),
+  ymax = c(1.00, 0.80, 0.50)
+)
+
+ggplot(periop_summary, aes(x = time, y = Q50)) +
+  geom_rect(
+    data = target_windows,
+    aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+    inherit.aes = FALSE,
+    fill = "#38a169",
+    alpha = 0.20
+  ) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#2b6cb0", alpha = 0.20) +
+  geom_line(color = "#1a365d", linewidth = 0.9) +
+  geom_line(
+    data = sim_typ_periop,
+    aes(x = time, y = Cc),
+    color = "#c53030",
+    linetype = "dashed",
+    linewidth = 0.7
+  ) +
+  coord_cartesian(ylim = c(0, 2.5)) +
+  labs(
+    x = "Time post-surgery (h)",
+    y = "FVIII plasma activity (IU/mL)",
+    title = "Perioperative staged continuous infusion vs. consensus targets",
+    subtitle = "Green bands: Dutch National Hemophilia Consensus targets (Methods); blue: median & 5th-95th pct (n = 200)",
+    caption = "Wide 5th-95th percentile spread reflects large unexplained IIV (65.2% CL, 83.5% V1) before covariate scaling."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on both the deterministic typical-value single-bolus profiles (to
+verify `Cmax`, `AUC0-inf`, `CL`, and terminal half-life against closed-form
+identities) and the 200-subject-per-arm stochastic bolus cohort.
+
+```{r pknca}
+# Assert no solver failures or negative undershoot beyond numerical noise
+stopifnot(
+  !anyNA(sim_typ_bolus$Cc),
+  all(sim_typ_bolus$Cc >= -1e-6 * max(sim_typ_bolus$Cc)),
+  !anyNA(sim_bolus$Cc),
+  all(sim_bolus$Cc >= -1e-6 * max(sim_bolus$Cc))
+)
+
+# Typical-value PKNCA (dose-stratified)
+typ_conc_df <- sim_typ_bolus |>
+  dplyr::select(id, time, Cc, regimen) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, regimen) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+typ_dose_df <- ev_typ_bolus |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen)
+
+typ_conc_obj <- PKNCA::PKNCAconc(
+  typ_conc_df,
+  Cc ~ time | regimen + id,
+  concu = "IU/mL",
+  timeu = "h"
+)
+typ_dose_obj <- PKNCA::PKNCAdose(
+  typ_dose_df,
+  amt ~ time | regimen + id,
+  doseu = "IU",
+  route = "intravascular"
+)
+typ_intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  cl.obs = TRUE,
+  half.life = TRUE
+)
+typ_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(typ_conc_obj, typ_dose_obj, intervals = typ_intervals)
+)
+
+# Deterministic PKNCA identity gates
+typ_res <- as.data.frame(typ_nca$result)
+get_typ <- function(reg, param) {
+  v <- typ_res$PPORRES[typ_res$regimen == reg & typ_res$PPTESTCD == param]
+  stopifnot(length(v) == 1L, is.finite(v))
+  v
+}
+
+reg_low <- "1875 IU IV bolus (25 IU/kg)"
+reg_high <- "3750 IU IV bolus (50 IU/kg)"
+
+stopifnot(
+  abs(get_typ(reg_high, "cmax") / (3750 / V1) - 1) < 1e-3,
+  abs(get_typ(reg_high, "aucinf.obs") / (3750 / CL) - 1) < 5e-3,
+  abs(get_typ(reg_high, "cl.obs") / CL - 1) < 5e-3,
+  abs(get_typ(reg_high, "half.life") / t_half_beta - 1) < 1e-2,
+  abs((get_typ(reg_high, "cmax") / get_typ(reg_low, "cmax")) - 2) < 1e-3,
+  abs((get_typ(reg_high, "aucinf.obs") / get_typ(reg_low, "aucinf.obs")) - 2) < 1e-3
+)
+
+# Stochastic cohort PKNCA (200 subjects per bolus regimen)
+coh_conc_df <- sim_bolus |>
+  dplyr::select(id, time, Cc, regimen) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, regimen) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+coh_dose_df <- events_bolus |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen)
+
+coh_conc_obj <- PKNCA::PKNCAconc(
+  coh_conc_df,
+  Cc ~ time | regimen + id,
+  concu = "IU/mL",
+  timeu = "h"
+)
+coh_dose_obj <- PKNCA::PKNCAdose(
+  coh_dose_df,
+  amt ~ time | regimen + id,
+  doseu = "IU",
+  route = "intravascular"
+)
+coh_intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+coh_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(coh_conc_obj, coh_dose_obj, intervals = coh_intervals)
+)
+
+# Summarize typical-value PKNCA metrics
+typ_wide <- typ_res |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "cl.obs", "half.life")) |>
+  dplyr::select(regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(regimen, cmax, auclast, aucinf.obs, cl.obs, half.life)
+
+typ_wide |>
+  dplyr::mutate(
+    cmax = sprintf("%.3f", cmax),
+    auclast = sprintf("%.2f", auclast),
+    aucinf.obs = sprintf("%.2f", aucinf.obs),
+    cl.obs = sprintf("%.1f", cl.obs),
+    half.life = sprintf("%.2f", half.life)
+  ) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Cmax (IU/mL)" = cmax,
+    "AUClast (IU*h/mL)" = auclast,
+    "AUC0-inf (IU*h/mL)" = aucinf.obs,
+    "CL (mL/h)" = cl.obs,
+    "t1/2,beta (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Typical-value PKNCA summary (analytic targets for 3750 IU: Cmax = 1.238 IU/mL, AUC0-inf = 23.01 IU*h/mL, CL = 163.0 mL/h, t1/2,beta = 26.13 h)."
+  )
+```
+
+```{r pknca-cohort-table}
+coh_summary <- as.data.frame(coh_nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(
+    summary = sprintf(
+      "%.2f [%.2f, %.2f]",
+      median(PPORRES),
+      quantile(PPORRES, 0.05),
+      quantile(PPORRES, 0.95)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(regimen, cmax, auclast, aucinf.obs, half.life)
+
+coh_summary |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Cmax (IU/mL)" = cmax,
+    "AUClast (IU*h/mL)" = auclast,
+    "AUC0-inf (IU*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Stochastic cohort PKNCA summary (median [5th, 95th percentile], n = 200 subjects per arm)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Covariate-free base model scope.** Janssen et al. (2022) fitted this
+  two-compartment NONMEM model without covariates solely to produce empirical
+  Bayes estimates of `CL` and `V1` for their random-forest, XGBoost, and SHAP
+  covariate-form analysis, and did not report a final covariate NLME model.
+  Because body weight (range 5-111 kg), age (0.24-77.7 years), blood group,
+  VWF:Ag, and BDD-rFVIII concentrate effects are omitted, the estimated IIV on
+  `CL` (65.2% CV) and `V1` (83.5% CV) is substantially larger than in
+  covariate-adjusted perioperative FVIII models (for example,
+  `Hazendonk_2016_factor_viii`, which reports 37% CV on `CL` and 27% CV on `V1`
+  on the same 119-patient Netherlands cohort).
+* **Table 1 point estimates (`CL = 163`, `V1 = 3030`).** Table 1 places the
+  `NLME model parameters` block under the shared column header
+  "No. of procedures (%) or median [minimum-maximum]" and prints
+  `CL = 163 [29.5-387] mL/h` and `V1 = 3030 [260-9710] mL` alongside single
+  values for `Q = 56.9 mL/h` and `V2 = 1270 mL`, while the Results text refers
+  to Table 1 as reporting "the base model parameter estimates". For a
+  covariate-free log-normal parameter `theta * exp(eta)`, the typical value
+  equals the population median; `163 mL/h` and `3030 mL` are therefore encoded
+  directly as `exp(lcl)` and `exp(lvc)`.
+* **Diagonal OMEGA structure.** No off-diagonal `CL-V1` covariance or
+  correlation was reported in Janssen et al. (2022); `etalcl` and `etalvc` are
+  encoded as independent diagonal exponential random effects with
+  `omega^2 = log(CV^2 + 1)`.
+* **Fixed residual-error units.** Methods fixes the combined residual-error
+  parameters to `sigma1 = 0.08` (additive) and `sigma2 = 0.17` (proportional)
+  without printing units next to `0.08`; `addSd` is encoded in `IU/mL` to match
+  the model's concentration units and the cited standard half-life FVIII
+  literature.
+* **Endogenous baseline FVIII and BDD-rFVIII assay correction.** Neither
+  endogenous baseline FVIII (`0.0 [0.0-0.05] IU/mL`) nor a one-stage clotting
+  assay correction for BDD-rFVIII (`14.2%` of procedures) was built into this
+  base model (Discussion notes that one-stage assay underestimation of
+  BDD-rFVIII leaked into the base EBEs for `CL` and `V1`).
+* **No published NCA table or VPC.** Because Janssen et al. (2022) report no
+  NCA table or concentration-time VPC (only an overall base-model concentration
+  RMSE of `0.23 +/- 0.27 IU/mL` and ML/SHAP plots), validation relies on
+  exact two-compartment closed-form identities, PKNCA verification of `Cmax`,
+  `AUC0-inf`, `CL`, and terminal half-life, Table 1 EBE distribution checks,
+  and perioperative consensus target simulations.
+* **Errata check.** No correction or erratum notice was found for
+  `doi:10.1002/psp4.12828` on Crossref or EuropePMC as of 2026-12-27.
