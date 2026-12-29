@@ -11,7 +11,6 @@ source_aliases:
     7-10 and Tables 2-4.'
   from: bullet
 example_models:
-- Rubinson_2017_anthrax_pa.R
 - Rubinson_2017_anthrax_protective_antigen.R
 notes: Spelled out because the two-letter `PA` does not identify the analyte. An endogenous
   toxin, so it is not named `Cc`. Spelled out as `protective_antigen` rather than

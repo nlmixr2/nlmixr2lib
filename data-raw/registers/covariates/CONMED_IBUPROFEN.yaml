@@ -8,10 +8,11 @@ description: 1 = subject is treated with ibuprofen at the time of the record (pe
 reference_category: 0 (no ibuprofen).
 source_aliases:
 - alias: IBU
-  note: '`IBU` -- used in `vanDonge_2021_creatinine.R` (time-varying, ibuprofen yes/no
-    per day).'
+  note: '`IBU` -- ibuprofen yes/no per day.'
   from: bullet
-example_models: vanDonge_2021_creatinine.R
+example_models:
+- vanderVeer_2025_amikacin.R
+- Li_2025_amikacin.R
 notes: Agent-specific indicator, distinct from the class-level [[CONMED_NSAID]].
 gloss: canonical for concomitant ibuprofen treatment indicator
 section: Concomitant / prior medication
