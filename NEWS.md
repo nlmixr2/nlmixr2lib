@@ -2,6 +2,8 @@
 
 # development version
 
+- Add El Hassani 2026 oral ciprofloxacin ([PAGE 34 (2026) Abstr 12009](https://www.page-meeting.org/?abstract=12009)) -- hospitalized older adults aged >=75 years.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
