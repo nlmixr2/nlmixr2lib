@@ -1378,6 +1378,8 @@ navbar:
         href: articles/Mo_2014_lifespan_tgi.html
       - text: "Azd1208 mouse (Mo 2014)"
         href: articles/Mo_2014_lifespan_tgi.html
+      - text: "Azd4604 (Larsson 2024)"
+        href: articles/Larsson_2024_azd4604.html
       - text: "Azd5153 rat stable (Fornari 2020)"
         href: articles/Fornari_2020_azd5153_stability.html
       - text: "Azd5153 rat unstable (Fornari 2020)"
@@ -19350,6 +19352,7 @@ articles:
   - articles/LarrosaGarcia_2025_rituximab
   - articles/Larsen_2018_haemophilia_animal_popPK
   - articles/Larson_2026_sulbactam_durlobactam_pediatric
+  - articles/Larsson_2024_azd4604
   - articles/Lau_2026_paracetamol
   - articles/Launay_2024_ceftazidime
   - articles/Law_2017_teacatechins_pbpk

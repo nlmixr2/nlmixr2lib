@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Larsson 2024 AZD4604 ([PAGE 32 Abstr 11032](https://www.page-meeting.org/?abstract=11032)) -- healthy participants and patients with asthma.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
