@@ -4553,6 +4553,41 @@ test_that("a log-scale residual SD is accepted in lnorm() and propT()", {
   expect_equal(nrow(.logScaleResidualIssues(mod)), 0L)
 })
 
+test_that("the log-scale residual check copes with a sum of thousands of terms", {
+  sum5000 <- str2lang(paste(c("total <- 0", rep("x", 5000)), collapse = " + "))
+  ui <- list(
+    iniDf = data.frame(name = "propSd", label = "Residual SD on the log scale (unitless)"),
+    lstExpr = list(sum5000, quote(total ~ prop(propSd)))
+  )
+  iss <- nlmixr2lib:::.checkLogScaleResidual(ui, nlmixr2lib:::.nlmixr2libConventions())
+  expect_equal(iss$name, "propSd")
+  expect_equal(iss$category, "log_scale_residual")
+})
+
+test_that("a model with a sum of hundreds of terms is checked at a low nesting limit", {
+  mod <- function() {
+    ini({
+      lcl <- 1; label("Clearance (L/hr)")
+      lvc <- 3; label("Central volume (L)")
+      propSd <- 0.3; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl); vc <- exp(lvc)
+      total <- TERMS
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  terms <- str2lang(paste(rep("vc", 600), collapse = " + "))
+  body(mod) <- do.call(substitute, list(body(mod), list(TERMS = terms)))
+  ui <- suppressMessages(nlmixr2est::nlmixr(mod))
+  old <- options(expressions = 1000)
+  on.exit(options(old))
+  expect_s3_class(suppressWarnings(checkModelConventions(ui, verbose = FALSE)), "data.frame")
+  expect_equal(getOption("expressions"), 1000L)
+})
+
 test_that("prop() beside lnorm() is part of the log-scale SD", {
   mod <- function() {
     ini({
