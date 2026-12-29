@@ -2,9 +2,9 @@ Shinohara_2017_nickelOxide_dissolution <- function() {
   description <- paste(
     "In vitro. Reversible first-order dissolution model for nickel oxide",
     "(NiO) nanomaterials suspended in artificial biological fluids. Solid",
-    "NiO dissolves to Ni ion at rate k_dis and re-precipitates at rate",
+    "NiO dissolves to Ni ion at rate kdissolution and re-precipitates at rate",
     "k_sol, so the dissolved fraction approaches the equilibrium",
-    "k_dis / (k_dis + k_sol). States are fractions of the total Ni with",
+    "kdissolution / (kdissolution + k_sol). States are fractions of the total Ni with",
     "solid(0) = 1. Default parameters are the NiO B (wire) in artificial",
     "lysosomal solution fit; all four particle types in six solutions",
     "(saline, pure water, hydrogen peroxide 10 and 200 umol/L, artificial",
@@ -71,10 +71,10 @@ Shinohara_2017_nickelOxide_dissolution <- function() {
   })
 
   model({
-    # Equation 1: Solid <=> ion, forward (dissolution) rate kdissolution, reverse
+    # Equation 1: Solid <=> ion, forward (dissolution) rate k_dis, reverse
     # (solidification) rate k_sol. The dissolved fraction `fdis` is the
     # quantity reported as "% dissolved" (Figure 2); at equilibrium it
-    # equals kdissolution / (kdissolution + k_sol).
+    # equals k_dis / (k_dis + k_sol).
     d/dt(solid) <- -kdissolution * solid + k_sol * ion
     d/dt(ion) <- kdissolution * solid - k_sol * ion
 

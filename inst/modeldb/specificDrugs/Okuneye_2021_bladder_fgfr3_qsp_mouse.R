@@ -180,7 +180,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # --- PD-1 / PD-L1 checkpoint (Table 2, "T cell related") ---
     rhoP    <- fixed(1.258e-8); label("PD-1 molar expression per T cell (nM/cell)")        # Table 2 rhoP = 1.258e-8, baseline of 1e-9 to 1e-7, ref [18]
     rhoL    <- fixed(2.51e-8) ; label("PD-L1 molar expression per cell (nM/cell)")         # Table 2 rhoL = 2.51e-8, baseline of 1e-9 to 2e-7, ref [18]
-    ratio_pdl1_upregulation <- fixed(50)      ; label("Tumor-to-immune PD-L1 upregulation ratio (unitless)")  # Table 2 ratio_pdl1_upregulation = 50, baseline of 1-100, refs [18,20,24]
+    ratio_pdl1_upregulation <- fixed(50)      ; label("Tumor-to-immune PD-L1 upregulation ratio (unitless)")  # Table 2 epsilon = 50, baseline of 1-100, refs [18,20,24]
     kyq     <- fixed(1.296e-3); label("Immune checkpoint inhibition constant (nM^2)")      # Table 2 KYQ = 1.296e-3 nM^2, baseline of 1e-4 to 1e-2, ref [18]
 
     # --- Anti-PD-L1 antibody (Table 3) ---

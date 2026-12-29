@@ -129,7 +129,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
 
     # --- Host innate immune response (Table 2) ---
     kkill_immune <- fixed(8.2e-8)
-    label("Immune killing rate parameter epsilon (g/(h*cell))") # Table 2 'kkill_immune' = 8.2e-8 g/(h*cell); simRPS_WT.m p.ep = 8.2e-8
+    label("Immune killing rate parameter epsilon (g/(h*cell))") # Table 2 'epsilon' = 8.2e-8 g/(h*cell); simRPS_WT.m p.ep = 8.2e-8
     kd_imm <- fixed(4.1e7)
     label("Bacterial density at half-maximal immune killing efficiency KD (CFU/g)") # Table 2 'KD' = 4.1e7 CFU/g; simRPS_WT.m p.Kd = 4.1e7
     alpha <- fixed(0.97)

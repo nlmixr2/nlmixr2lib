@@ -199,9 +199,9 @@ Svoronos_2021_pHLIP_qsp <- function() {
     EPRRetentionFactor <- fixed(1.2) ; label("Tumor tissue retention relative to normal tissue, EPR (unitless)") # Table S1 EPRRetentionFactor = 1.2, fit to ref 12
 
     # --- Volumes and tissue fractions (Table S1, 'Volumes') -------------
-    v_blood <- fixed(2) ; label("Total blood volume (mL)") # Table S1 v_blood = 2 mL
+    v_blood <- fixed(2) ; label("Total blood volume (mL)") # Table S1 VBlood = 2 mL
     Hematocrit <- fixed(45) ; label("Hematocrit (%)") # Table S1 Hematocrit = 45%
-    v_tumor <- fixed(1) ; label("Total tumor volume (mL)") # Table S1 v_tumor = 1 mL
+    v_tumor <- fixed(1) ; label("Total tumor volume (mL)") # Table S1 VTumor = 1 mL
     TumorIFFraction <- fixed(0.3) ; label("Fraction of tumor that is interstitial fluid (fraction)") # Table S1 TumorIFFraction = 0.3, refs 13,14
     TumorBloodFraction <- fixed(0.05) ; label("Fraction of tumor that is blood (fraction)") # Table S1 TumorBloodFraction = 0.05, ref 13
     VNormalIF <- fixed(4) ; label("Normal tissue interstitial fluid volume (mL)") # Table S1 VNormalIF = 4 mL
@@ -218,9 +218,9 @@ Svoronos_2021_pHLIP_qsp <- function() {
     kEBF <- fixed(0.2086) ; label("Free pHLIP elimination rate from blood (1/h)") # Table S1 kEBF = 0.2086, derived from kEBP and ref 7
     kEBP <- fixed(0.0945) ; label("Protein-bound pHLIP elimination rate from blood (1/h)") # Table S1 kEBP = 0.0945, derived from ref 12
     kel_phlip_bound <- fixed(0.006) ; label("Elimination rate of cell-bound pHLIP, endolysosomal (1/h)") # Table S1 kE = 0.006, ref 15
-    kFBN <- fixed(1.777) ; label("Free pHLIP permeation, blood into normal tissue (1/h)") # Table S1 kFBN = 1.777, derived from k_phlip_bound_blood_normal and ref 7
+    kFBN <- fixed(1.777) ; label("Free pHLIP permeation, blood into normal tissue (1/h)") # Table S1 kFBN = 1.777, derived from kPBN and ref 7
     kFNB <- fixed(0.2221) ; label("Free pHLIP permeation, normal tissue into blood (1/h)") # Table S1 kFNB = 0.2221, derived from kPNB and ref 7
-    k_phlip_bound_blood_normal <- fixed(0.5575) ; label("Protein-bound pHLIP permeation, blood into normal tissue (1/h)") # Table S1 k_phlip_bound_blood_normal = 0.5575, derived from ref 12
+    k_phlip_bound_blood_normal <- fixed(0.5575) ; label("Protein-bound pHLIP permeation, blood into normal tissue (1/h)") # Table S1 kPBN = 0.5575, derived from ref 12
     kPNB <- fixed(0.8331) ; label("Protein-bound pHLIP permeation, normal tissue into blood (1/h)") # Table S1 kPNB = 0.8331, derived from ref 12
   })
 
@@ -247,7 +247,7 @@ Svoronos_2021_pHLIP_qsp <- function() {
     # ===================================================================
     # 3. Blood <-> tumor transfer rates (SI section 3.2). Blood flow is taken
     #    proportional to compartment volume, so the blood<->tumor rate is the
-    #    blood<->normal rate times v_tumor / VNormal; the 0.98 removes the 2%
+    #    blood<->normal rate times VTumor / VNormal; the 0.98 removes the 2%
     #    tumor blood fraction not in IF+cell. The EPR effect enters the
     #    protein-bound transfer only.
     # ===================================================================

@@ -14,8 +14,8 @@ ParraGuillen_2021_V937_invivo <- function() {
     "iTC converted at 1e6 cells/mm3. Serum/tumour viral load and tumour size are",
     "fitted; baseline tumour size and infected-cell death rate carry exponential",
     "between-animal variability (each mean profile treated as one animal). Defaults",
-    "reproduce the primary lesion; override lambda/tc0 for the secondary lesion",
-    "(lambda 0.129 1/day, tc0 148 mm3). alpha and beta are fixed from",
+    "reproduce the primary lesion; override kgrow_net_tumour/tc0 for the secondary lesion",
+    "(kgrow_net_tumour 0.129 1/day, tc0 148 mm3). alpha and beta are fixed from",
     "modellib('ParraGuillen_2021_V937_invitro').",
     sep = " "
   )

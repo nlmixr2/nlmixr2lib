@@ -332,7 +332,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     fvol_liver <- fixed(0.037)
     label("Liver tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VLc
     fvol_lung <- fixed(0.005)
-    label("Lung tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, fvol_lung
+    label("Lung tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VLuc
     VABc <- fixed(0.0257)
     label("Arterial blood volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VABc
     VVBc <- fixed(0.0514)
@@ -347,7 +347,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     fq_liver <- fixed(0.183)
     label("Fraction of cardiac output to liver tissue (unitless)") # Table 1 and Supp 1, QLc
     fq_lung <- fixed(1)
-    label("Fraction of cardiac output to lung tissue (unitless)") # Table 1 and Supp 1, fq_lung
+    label("Fraction of cardiac output to lung tissue (unitless)") # Table 1 and Supp 1, QLuc
     fq_rapidly_perfused <- fixed(0.4)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # Table 1 and Supp 1, QRc
     fq_slowly_perfused <- fixed(0.347)
