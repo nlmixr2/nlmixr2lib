@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Algharably 2025 busulfan ([PAGE 33 Abstr 11319](https://www.page-meeting.org/?abstract=11319)) -- pediatric patients undergoing hematopoietic stem cell transplantation.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
