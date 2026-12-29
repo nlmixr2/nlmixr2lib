@@ -5736,6 +5736,8 @@ navbar:
         href: articles/Reif_2013_ethinylestradiol_drospirenone.html
       - text: "Ethinylestradiol (Stanczyk 2022)"
         href: articles/Stanczyk_2022_levonorgestrel_ethinylestradiol.html
+      - text: "Ethinylestradiol (TrujillodeSantiago 2014)"
+        href: articles/TrujillodeSantiago_2014_norelgestromin_ethinylestradiol.html
       - text: "EtirinotecanPegol (Sy 2018)"
         href: articles/Sy_2018_etirinotecanPegol.html
       - text: "EtirinotecanPegol h460 mouse (Hoch 2014)"
@@ -10622,6 +10624,8 @@ navbar:
         href: articles/Cody_2023_nogapendekinAlfaInbakicept_monkey.html
       - text: "Nonane pbtk (Lin 2025)"
         href: articles/Lin_2025_voc_feminine_hygiene_products.html
+      - text: "Norelgestromin (TrujillodeSantiago 2014)"
+        href: articles/TrujillodeSantiago_2014_norelgestromin_ethinylestradiol.html
       - text: "Norepinephrine (Li 2024)"
         href: articles/Li_2024_norepinephrine.html
       - text: "Norepinephrine (Oualha 2014)"
@@ -21207,6 +21211,7 @@ articles:
   - articles/Troisi_2024_meropenem
   - articles/Troy_2020_arylsulfataseA
   - articles/Trujillo_2025_proinsulin_qsp
+  - articles/TrujillodeSantiago_2014_norelgestromin_ethinylestradiol
   - articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor
   - articles/Tsai_2022_cart_local_delivery
   - articles/Tsai_2023_ceftriaxone

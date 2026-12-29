@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Trujillo-de Santiago 2014 norelgestromin and ethinylestradiol ([PMC3985262](https://pmc.ncbi.nlm.nih.gov/articles/PMC3985262/)) -- healthy adult women using the Ortho Evra transdermal contraceptive patch.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
