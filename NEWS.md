@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Guermi 2024 zilurgisertib ([PAGE 32 (2024) Abstr 11088](https://www.page-meeting.org/?abstract=11088)) -- healthy individuals and patients with myelofibrosis.
+- Add Liu 2024 nirmatrelvir in vitro SARS-CoV-2 target-cell-limited viral dynamic model (`Liu_2024_nirmatrelvir_invitro`, [PAGE 32 (2024) Abstr 11227](https://www.page-meeting.org/?abstract=11227)) -- ACE2-A549 cell monolayers under static nirmatrelvir exposure.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

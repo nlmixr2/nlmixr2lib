@@ -10748,6 +10748,8 @@ navbar:
         href: articles/Esmaeili_2024_nirmatrelvir_covid19.html
       - text: "Nirmatrelvir covid19 platcov (Esmaeili 2024)"
         href: articles/Esmaeili_2024_nirmatrelvir_covid19.html
+      - text: "Nirmatrelvir invitro (Liu 2024)"
+        href: articles/Liu_2024_nirmatrelvir_invitro.html
       - text: "Nirmatrelvir qsp (Phan 2025)"
         href: articles/Phan_2025_nirmatrelvir_qsp.html
       - text: "Nirmatrelvir rat (Avedissian 2024)"
@@ -20217,6 +20219,7 @@ articles:
   - articles/Liu_2024_cetirizine
   - articles/Liu_2024_ciprofol
   - articles/Liu_2024_deutenzalutamide
+  - articles/Liu_2024_nirmatrelvir_invitro
   - articles/Liu_2024_saf189s
   - articles/Liu_2024_spatholobiCaulis
   - articles/Liu_2025_avatrombopag
