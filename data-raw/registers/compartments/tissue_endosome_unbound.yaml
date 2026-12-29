@@ -1,11 +1,11 @@
 names:
-- tissue_endo_unbound
+- tissue_endosome_unbound
 role: Unbound antibody in the peripheral-tissue endosomal space (volume `v_tissue_e`);
   taken up by pinocytosis (`clup_t`), then either binds FcRn (-> `tissue_endo_b`)
   or is degraded (`kdeg_endo`).
 source_aliases:
 - alias: tissue_endo_u
-  note: Earlier spelling of `tissue_endo_unbound`.
+  note: Earlier spelling of `tissue_endosome_unbound`.
 example_models:
 - Muliaditan_2025_mab_mpbpk_human.R
 - Muliaditan_2025_mab_mpbpk_nhp.R

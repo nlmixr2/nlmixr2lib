@@ -428,19 +428,19 @@ qc <- rxode2::rxSolve(
   omega = NA, sigma = NA, returnType = "data.frame", atol = 1e-14, rtol = 1e-12
 ) |>
   distinct(time, .keep_all = TRUE) |>
-  mutate(RtotA = RA + complexA + trimerAB, RtotB = RB + complexB + trimerAB)
+  mutate(target_a_total = RA + complexA + trimerAB, target_b_total = RB + complexB + trimerAB)
 
 tibble::tibble(
   Pool = c("R_totA", "R_totB"),
   `Eq 23 value (nM)` = c(10, 100),
-  `Simulated min` = c(min(qc$RtotA), min(qc$RtotB)),
-  `Simulated max` = c(max(qc$RtotA), max(qc$RtotB))
+  `Simulated min` = c(min(qc$target_a_total), min(qc$target_b_total)),
+  `Simulated max` = c(max(qc$target_a_total), max(qc$target_b_total))
 ) |>
   knitr::kable(digits = 10)
 
 stopifnot(
-  max(abs(qc$RtotA - 10)) < 1e-8,
-  max(abs(qc$RtotB - 100)) < 1e-8
+  max(abs(qc$target_a_total - 10)) < 1e-8,
+  max(abs(qc$target_b_total - 100)) < 1e-8
 )
 ```
 

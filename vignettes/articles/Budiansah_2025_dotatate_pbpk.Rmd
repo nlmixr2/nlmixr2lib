@@ -246,7 +246,7 @@ Total peptide is conserved: whatever is not in a body compartment must be in the
 cumulative urinary-excretion or degradation bookkeeping states.
 
 ```{r mass-balance}
-tot_states <- grep("_tot$", names(sim), value = TRUE)
+tot_states <- grep("_total$", names(sim), value = TRUE)
 body_states <- setdiff(tot_states, c("urine_total", "cleared_total"))
 
 balance <- rowSums(sim[, body_states]) + sim$urine_total + sim$cleared_total

@@ -112,7 +112,7 @@ supplement (S1-S20). Antibody species are **amounts** in mg.
 | Bulk flows (`Q_*`) | L/h | `Q_BIF_CSF`, `Q_CSF_PL` |
 | IM, `l_prob`, switches, Emax, Hill | dimensionless | `IM_BIF`, `aggr_coef_IM` |
 | Antibody states | mg | `central`, `peripheral1`, `isf` |
-| Antibody concentrations | nM | `Cc`, `Ig_nM_ISFtot` |
+| Antibody concentrations | nM | `Cc`, `Ig_nM_ISF_total` |
 
 A dimensional check that constrains the whole model: `Dose_PFFstr` (the nM bolus
 the export adds to striatal ISF) must equal the injected mass divided by the
@@ -403,15 +403,15 @@ win <- te$time >= T_AB & te$time <= T_AB + 168
 te_tbl <- tibble::tibble(
   Quantity = c("Plasma antibody (nM)", "Brain-ISF antibody (nM)",
                "Aggregate target engagement (%)"),
-  Peak   = c(max(te$Cc[win]), max(te$Ig_nM_ISFtot[win]), max(100 * (1 - te$fu_asyn[win]))),
-  Trough = c(min(te$Cc[win]), min(te$Ig_nM_ISFtot[win]), min(100 * (1 - te$fu_asyn[win])))
+  Peak   = c(max(te$Cc[win]), max(te$Ig_nM_ISF_total[win]), max(100 * (1 - te$fu_asyn[win]))),
+  Trough = c(min(te$Cc[win]), min(te$Ig_nM_ISF_total[win]), min(100 * (1 - te$fu_asyn[win])))
 )
 knitr::kable(te_tbl, digits = 2,
              caption = "Antibody exposure and aSyn target engagement over one weekly dosing interval (10 mg/kg).")
 ```
 
 Brain-ISF antibody is
-`r sprintf("%.2f%%", 100 * te$Ig_nM_ISFtot[which(win)[1]] / te$Cc[which(win)[1]])`
+`r sprintf("%.2f%%", 100 * te$Ig_nM_ISF_total[which(win)[1]] / te$Cc[which(win)[1]])`
 of the plasma concentration, within the usual range for an IgG in CNS. Peak
 aggregate target engagement is
 `r sprintf("%.0f%%", max(100 * (1 - te$fu_asyn[win])))`. The paper's headline

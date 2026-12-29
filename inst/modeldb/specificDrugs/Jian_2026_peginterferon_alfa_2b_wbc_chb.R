@@ -148,11 +148,11 @@ Jian_2026_peginterferon_alfa_2b_wbc_chb <- function() {
     Cc_total <- central / vc
     qecore <- Cc_total - target_total - kd
     Cc_unbound <- 0.5 * (qecore + sqrt(qecore * qecore + 4 * kd * Cc_total))
-    bound <- Cc_total - Cc_unbound
+    Cc_bound <- Cc_total - Cc_unbound
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * Cc_unbound - kint * bound * vc
-    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * bound
+    d/dt(central) <- ka * depot - cl * Cc_unbound - kint * Cc_bound * vc
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * Cc_bound
     target_total(0) <- rbase_target
 
     # Total plasma Pegbing (the ELISA-measured quantity of Jian 2025), ug/L.

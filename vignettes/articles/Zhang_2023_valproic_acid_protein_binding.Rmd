@@ -46,7 +46,7 @@ papers. One of them
 `Williams_2012_valproic_acid_pediatric`.
 
 **Two families of strategy.** Models I, II and IV are mechanistic: they write an
-explicit binding isotherm relating the bound concentration `Cb` to the unbound
+explicit binding isotherm relating the bound concentration `Cc_bound` to the unbound
 concentration `Cc_unbound`, carry the disposition on `Cc_unbound`, and reconstruct the measured
 *total* concentration as `Cc = Cu + Cb`. Models III and V are empirical: they
 keep the model on total concentration and absorb the non-linearity into a
@@ -334,7 +334,7 @@ stopifnot(max(abs(unbound_auc$pct_err)) < 1)
 ## The binding isotherms are exactly Equations 3, 4 and 6
 
 Re-implementing each isotherm independently in R and evaluating it at the
-simulated unbound concentration must reproduce the model's `Cb` -- and hence
+simulated unbound concentration must reproduce the model's `Cc_bound` -- and hence
 `Cc` -- to machine precision. This checks the published constants, the
 functional form, and the `Cc = Cu + Cb` coupling in one step.
 
@@ -350,8 +350,8 @@ iso <- typ |>
     model == "Model II (Langmuir)"             ~ cb_eq4(Cc_unbound),
     model == "Model IV (linear non-saturable)" ~ cb_eq6(Cc_unbound)
   )) |>
-  mutate(err_cb = abs(Cb - cb_ref),
-         err_cc = abs(Cc - (Cc_unbound + Cb)))
+  mutate(err_cb = abs(Cc_bound - cb_ref),
+         err_cc = abs(Cc - (Cc_unbound + Cc_bound)))
 
 iso |>
   group_by(model) |>
@@ -534,11 +534,11 @@ of 22.6-118.5 mg/L (shaded).
 cu_grid <- seq(0.001, 12, length.out = 600)
 
 iso_curves <- bind_rows(
-  tibble(model = "Model I (one binding site)", Cc_unbound = cu_grid, Cb = cb_eq3(cu_grid, 42.10)),
-  tibble(model = "Model II (Langmuir)",        Cc_unbound = cu_grid, Cb = cb_eq4(cu_grid)),
-  tibble(model = "Model IV (linear non-saturable)", Cc_unbound = cu_grid, Cb = cb_eq6(cu_grid))
+  tibble(model = "Model I (one binding site)", Cc_unbound = cu_grid, Cc_bound = cb_eq3(cu_grid, 42.10)),
+  tibble(model = "Model II (Langmuir)",        Cc_unbound = cu_grid, Cc_bound = cb_eq4(cu_grid)),
+  tibble(model = "Model IV (linear non-saturable)", Cc_unbound = cu_grid, Cc_bound = cb_eq6(cu_grid))
 ) |>
-  mutate(Cc = Cc_unbound + Cb, fu = 100 * Cc_unbound / Cc) |>
+  mutate(Cc = Cc_unbound + Cc_bound, fu = 100 * Cc_unbound / Cc) |>
   filter(Cc <= 200)
 
 ggplot(iso_curves, aes(Cc, fu, colour = model)) +
@@ -806,7 +806,7 @@ in the structural-checks section above are what pin that.
   the absorption and distribution stages could not be obtained precisely."
   The parameter is reproduced as published and not adjusted.
 * **Models I, II and IV are carried on the unbound concentration.** The paper
-  prints Equations 3, 4 and 6 as bare `Cb`-versus-`Cc_unbound` isotherms and never says
+  prints Equations 3, 4 and 6 as bare `Cc_bound`-versus-`Cc_unbound` isotherms and never says
   how they couple to the PK. The coupling used here -- `Cu = central / (V/F)`,
   elimination `CL * Cu`, observation `Cc = Cu + Cb` -- is not a guess: it is
   confirmed three times over per model by the `fu` reconciliation table above,

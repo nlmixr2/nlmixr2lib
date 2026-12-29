@@ -281,11 +281,11 @@ Yu_2022_ofatumumab <- function() {
     # QSS quadratic for free drug Lc (Eq.: Lc = 0.5*(Ltot - Rtot - Ks +
     # sqrt((Ltot - Rtot - Ks)^2 + 4 Ltot Ks))).
     qsscore  <- Cc_total - target_total - ks
-    lc       <- 0.5 * (qsscore + sqrt(qsscore * qsscore + 4 * Cc_total * ks))
+    Cc_unbound       <- 0.5 * (qsscore + sqrt(qsscore * qsscore + 4 * Cc_total * ks))
 
     # Bound concentration (drug-equivalent mg/L), needed for the central ODE
     # internalisation term and for the receptor ODE.
-    bound    <- Cc_total - lc
+    Cc_bound    <- Cc_total - Cc_unbound
 
     # ---- ODE system --------------------------------------------------------
     # Standard mass-conserving 2-compartment QSS-TMDD form. Yu 2022's printed
@@ -301,10 +301,10 @@ Yu_2022_ofatumumab <- function() {
     #   - q  * (lc - lp)                     : 2-compartment free-drug exchange
     #   - kep * vc * bound                   : TMDD complex internalisation
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * lc - q * (lc - lp) - kep * vc * bound
-    d/dt(peripheral1)  <-  q  * (lc - lp)
+    d/dt(central)      <-  ka * depot - cl * Cc_unbound - q * (Cc_unbound - lp) - kep * vc * Cc_bound
+    d/dt(peripheral1)  <-  q  * (Cc_unbound - lp)
     # Total receptor (drug-equivalent mg/L) per Yu 2022 Eq. 'dRtot/dt = ...'
-    d/dt(target_total) <-  ksyn_t - kdeg_t * target_total - (kep - kdeg_t) * bound
+    d/dt(target_total) <-  ksyn_t - kdeg_t * target_total - (kep - kdeg_t) * Cc_bound
 
     # ---- B cell indirect-response model (Yu 2022 Eq. 'dB/dt = ...') --------
     # kin is fixed by the steady-state baseline B0:
@@ -315,8 +315,8 @@ Yu_2022_ofatumumab <- function() {
     # max(lc, 0): near zero free drug (low doses, washout) the quadratic's
     # cancellation and integration noise can make lc slightly negative,
     # where the non-integer Hill power is NaN.
-    lc_pos   <- max(lc, 0)
-    stim     <- emax * lc_pos^hill / (ec50^hill + lc_pos^hill)
+    Cc_pos_unbound   <- max(Cc_unbound, 0)
+    stim     <- emax * Cc_pos_unbound^hill / (ec50^hill + Cc_pos_unbound^hill)
     d/dt(bcell)         <- kin - kout * (1 + stim) * bcell - (q_b_cell / vc) * bcell + (q_b_cell / v_bcell_periph) * bcell_periph
     d/dt(bcell_periph)  <-                                    (q_b_cell / vc) * bcell - (q_b_cell / v_bcell_periph) * bcell_periph
 

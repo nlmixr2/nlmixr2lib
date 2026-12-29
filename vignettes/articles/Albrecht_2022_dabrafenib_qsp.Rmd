@@ -60,7 +60,7 @@ The packaged model reproduces the exact ODE system and unrounded final parameter
 | `lvc` | `log(70.3)` | `70.3` | `L` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.VcF` (Ouellet 2013) |
 | `lvp` | `log(174.0)` | `174.0` | `L` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.VpF` |
 | `lq` | `log(3.3)` | `3.3` | `L/h` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.QF` (Ouellet 2013) |
-| `etot0` | `1` | `1` | `mg/L` | Fixed | Appendix A (`Etot = 1`); `Supplementary_Code_2.m` `p.EC = 1` |
+| `cyp3a4_0_total` | `1` | `1` | `mg/L` | Fixed | Appendix A (`Etot = 1`); `Supplementary_Code_2.m` `p.EC = 1` |
 | `lkst` | `log(1)` | `1` | `1/h` | Fixed | Appendix A (`kst = 1 1/h`); implicit unity in `Supplementary_Code_2.m` |
 | `lka_sol` | `log(4.5544)` | `4.55` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kD`; Table A1 `kD (sol)` |
 | `lvc_sol` | `log(40.096)` | `40.1` | `L` | Estimated | `Supplementary_Code_2.m` `p.VcFS`; Table A1 `VcFS` |
@@ -154,12 +154,12 @@ ev_pert <- data.frame(
 )
 sim_depleted <- rxode2::rxSolve(
   ui, ev_pert,
-  params = c(etot0 = 0.5),
+  params = c(cyp3a4_0_total = 0.5),
   addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
 )
 sim_elevated <- rxode2::rxSolve(
   ui, ev_pert,
-  params = c(etot0 = 1.5),
+  params = c(cyp3a4_0_total = 1.5),
   addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
 )
 ev_bolus_ef <- dplyr::bind_rows(

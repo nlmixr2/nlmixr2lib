@@ -19,8 +19,8 @@ Sharan_2014_sunitinib_human_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "fuMet",
-    "fuSun",
+    "fu_su12662",
+    "fu_sunitinib",
     "lalpha50",
     "lclSun",
     "lemaxVegf",
@@ -184,8 +184,8 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     cov_wt_vcMet <- fixed(0.510); label("Power exponent of WT/77.2 on SU12662 Vcm/F (unitless)") # Clinical code: Vdm ~ (weight/77.2)^0.510
 
     # ---- Unbound active fractions (Methods) --------------------------------
-    fuSun <- fixed(0.05); label("Unbound fraction of sunitinib (fraction)") # Methods: plasma protein binding of sunitinib assumed 95% -> fu 0.05
-    fuMet <- fixed(0.10); label("Unbound fraction of SU12662 (fraction)") # Methods: plasma protein binding of metabolite assumed 90% -> fu 0.10
+    fu_sunitinib <- fixed(0.05); label("Unbound fraction of sunitinib (fraction)") # Methods: plasma protein binding of sunitinib assumed 95% -> fu 0.05
+    fu_su12662 <- fixed(0.10); label("Unbound fraction of SU12662 (fraction)") # Methods: plasma protein binding of metabolite assumed 90% -> fu 0.10
 
     # ---- Ligand-receptor interaction and anti-VEGF signal (Table 1) --------
     lemaxVegf <- fixed(log(445.6)); label("Maximum VEGFR activation capacity Emax_VEGF (unitless)") # Table 1: Emax_VEGF = 445.6
@@ -260,7 +260,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     cmet <- central_su12662 / vcMet * 1000
 
     # Unbound active concentration (ng/mL) driving VEGFR-signal inhibition.
-    cactive <- fuSun * csun + fuMet * cmet
+    cactive <- fu_sunitinib * csun + fu_su12662 * cmet
     inhib <- cactive^hill_inhibition / (ic50^hill_inhibition + cactive^hill_inhibition)
     sv <- emaxVegf * vegf / (kdVegf + vegf) * (1 - inhib)
     sv0 <- emaxVegf * vegfBl_total / (kdVegf + vegfBl_total)

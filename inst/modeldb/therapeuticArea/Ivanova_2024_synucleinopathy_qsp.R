@@ -392,8 +392,8 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     q  <- exp(lq)
 
     Ig_nM        <- nm_mg * central / vc / mr_bp        # Record!Ig_nM; plasma antibody (nM)
-    Ig_nM_ISFtot <- nm_mg * isf / BIF / mr_bp           # Record!Ig_nM_ISFtot; total brain-ISF antibody (nM)
-    mAb_total      <- Ig_nM_ISFtot                        # Record!mAb_tot; site-of-action concentration assumed equal to BIF
+    Ig_nM_ISF_total <- nm_mg * isf / BIF / mr_bp           # Record!Ig_nM_ISFtot; total brain-ISF antibody (nM)
+    mAb_total      <- Ig_nM_ISF_total                        # Record!mAb_tot; site-of-action concentration assumed equal to BIF
 
     AB_complex_Asyn <- -0.5 * (-kd_medi - asyn_o - mAb_total +
       sqrt(kd_medi^2 + 2 * kd_medi * (mAb_total + asyn_o) + (mAb_total - asyn_o)^2))       # Record!AB_complex_Asyn
@@ -634,7 +634,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # 9. Reported outputs (Heta Record sheet).
     # =================================================================
     Cc <- Ig_nM                                        # plasma antibody (nM)
-    Ig_nM_ISF <- Ig_nM_ISFtot - AB_complex_Asyn        # Record!Ig_nM_ISF; free brain-ISF antibody (nM)
+    Ig_nM_ISF <- Ig_nM_ISF_total - AB_complex_Asyn        # Record!Ig_nM_ISF; free brain-ISF antibody (nM)
     Ig_nM_BR  <- nm_mg * isf / BR / mr_bp              # Record!Ig_nM_BR
     Dose_Ig   <- dose_ig0 * bw                         # Record!Dose_Ig; mg per administration
 

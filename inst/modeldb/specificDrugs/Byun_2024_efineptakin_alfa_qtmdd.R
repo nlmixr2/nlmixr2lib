@@ -164,10 +164,10 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
     # S1 Text (g) $DES, total QSSA (concentrations). Endosomal space:
     # Atot = A(5)/VD; DF = Atot-FcRn-KSS1; Afree = 0.5*(DF+SQRT(DF^2+4*KSS1*Atot));
     # Acpx = FcRn*Afree/(KSS1+Afree).
-    c_endo_total <- endosome / v_endosome
-    dfe <- c_endo_total - c_fcrn_t - kss1
-    c_endo_unbound <- 0.5 * (dfe + sqrt(dfe * dfe + 4 * kss1 * c_endo_total))
-    c_fcrn_d <- c_fcrn_t * c_endo_unbound / (kss1 + c_endo_unbound)
+    c_endosome_total <- endosome / v_endosome
+    dfe <- c_endosome_total - c_fcrn_t - kss1
+    c_endosome_unbound <- 0.5 * (dfe + sqrt(dfe * dfe + 4 * kss1 * c_endosome_total))
+    c_fcrn_d <- c_fcrn_t * c_endosome_unbound / (kss1 + c_endosome_unbound)
     # Central: Ctot = A(3)/VC; D = Ctot-Rtot-KSS2; Cfree = 0.5*(D+SQRT(D^2+4*KSS2*Ctot));
     # Ccpx = Rtot*Cfree/(KSS2+Cfree).
     Cc_total <- central / vc
@@ -184,7 +184,7 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
     d/dt(isf) <- ka_im * depot + ka_sc * depot2 - kup * isf + k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
       k43 * isf + k34 * Cc_unbound * vc
     d/dt(endosome) <- kup * isf - k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome - k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
-      kdeg * c_endo_unbound * v_endosome
+      kdeg * c_endosome_unbound * v_endosome
 
     f(depot) <- 2
     f(depot2) <- 2

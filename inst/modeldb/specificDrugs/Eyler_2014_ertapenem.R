@@ -107,7 +107,7 @@ Eyler_2014_ertapenem <- function() {
     # else in the paper; fixed at a typical 20% as an extraction
     # assumption (see vignette Assumptions and deviations).
     propSd          <- fixed(0.20); label("Proportional residual error on total Cc; ASSUMED, see vignette Errata (fraction)")        # Eyler 2014: magnitude not reported; fixed at 20% as extraction assumption
-    propSd_Cunbound <- fixed(0.20); label("Proportional residual error on unbound Cunbound; ASSUMED, see vignette Errata (fraction)") # Eyler 2014: magnitude not reported; fixed at 20% as extraction assumption
+    propSd_Cc_unbound <- fixed(0.20); label("Proportional residual error on unbound Cunbound; ASSUMED, see vignette Errata (fraction)") # Eyler 2014: magnitude not reported; fixed at 20% as extraction assumption
   })
 
   model({
@@ -159,18 +159,18 @@ Eyler_2014_ertapenem <- function() {
     d/dt(peripheral1) <-                  k12 * central - k21 * peripheral1
 
     # Unbound serum concentration (mg/L = ug/mL).
-    Cunbound <- central / vc
+    Cc_unbound <- central / vc
 
     # Total serum concentration via the single-site saturable albumin-
     # binding equation (Eyler 2014 Methods, Pharmacokinetic analysis;
     # see Fig 3 of the paper for the empirical unbound-fraction vs total
     # relationship). Cb = Bmax * Cu / (KD + Cu); Ct = Cu + Cb.
-    Cc <- Cunbound + bmax * Cunbound / (kd + Cunbound)
+    Cc <- Cc_unbound + bmax * Cc_unbound / (kd + Cc_unbound)
 
     # Two-output residual error (proportional on each scale; both
     # magnitudes fixed at 20% as extraction assumptions because the
     # paper does not report the residual-error SDs).
     Cc       ~ prop(propSd)
-    Cunbound ~ prop(propSd_Cunbound)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

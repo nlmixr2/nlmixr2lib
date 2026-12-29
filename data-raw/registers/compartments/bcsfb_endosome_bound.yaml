@@ -1,10 +1,10 @@
 names:
-- bcsfb_endo_bound
+- bcsfb_endosome_bound
 role: FcRn-bound antibody in the BCSFB epithelial endosome; recycled to `brain_vascular`
   (fraction `fr_brain`) and `csf` (`1 - fr_brain`) by `clup_bcsfb`.
 source_aliases:
 - alias: bcsfb_endo_b
-  note: Earlier spelling of `bcsfb_endo_bound`.
+  note: Earlier spelling of `bcsfb_endosome_bound`.
 example_models:
 - Muliaditan_2025_mab_mpbpk_human.R
 - Muliaditan_2025_mab_mpbpk_nhp.R

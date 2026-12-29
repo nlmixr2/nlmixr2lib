@@ -42,15 +42,25 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
   compartmentData <- list(
     central = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
     tissue_vasc = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
-    tissue_endo_unbound = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    tissue_endo_bound = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
+    tissue_endosome_unbound = list(
+      analyte = "mAb (FcRn-unbound)",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    tissue_endosome_bound = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
     tissue_isf = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = TRUE),
     brain_vascular = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
-    bbb_endo_unbound = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    bbb_endo_bound = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
+    bbb_endosome_unbound = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
+    bbb_endosome_bound = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
     brain_isf = list(analyte = "mAb", units = "nmol", specimen = "brain ISF", verified = TRUE),
-    bcsfb_endo_unbound = list(analyte = "mAb (FcRn-unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
-    bcsfb_endo_bound = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
+    bcsfb_endosome_unbound = list(
+      analyte = "mAb (FcRn-unbound)",
+      units = "nmol",
+      specimen = "endosome",
+      verified = TRUE
+    ),
+    bcsfb_endosome_bound = list(analyte = "mAb-FcRn complex", units = "nmol", specimen = "endosome", verified = TRUE),
     csf = list(analyte = "mAb", units = "nmol", specimen = "CSF", verified = TRUE),
     lymph = list(analyte = "mAb", units = "nmol", specimen = "lymph", verified = TRUE),
     tissue_fcrn = list(analyte = "FcRn (unbound)", units = "nmol", specimen = "endosome", verified = TRUE),
@@ -142,15 +152,15 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
     # 3. Compartment concentrations (nmol/L = nM)
     c_plasma      <- central / v_plasma
     c_tissue_vasc <- tissue_vasc / v_tissue_v
-    c_tissue_endo_unbound   <- tissue_endo_unbound / v_tissue_e
-    c_tissue_endo_bound   <- tissue_endo_bound / v_tissue_e
+    c_tissue_endosome_unbound   <- tissue_endosome_unbound / v_tissue_e
+    c_tissue_endosome_bound   <- tissue_endosome_bound / v_tissue_e
     c_tissue_isf  <- tissue_isf / v_tissue_i
     c_brain_vasc  <- brain_vascular / v_brain_vascular
-    c_bbb_endo_unbound      <- bbb_endo_unbound / v_bbb_e
-    c_bbb_endo_bound      <- bbb_endo_bound / v_bbb_e
+    c_bbb_endosome_unbound      <- bbb_endosome_unbound / v_bbb_e
+    c_bbb_endosome_bound      <- bbb_endosome_bound / v_bbb_e
     c_brain_isf   <- brain_isf / v_brain_interstitial
-    c_bcsfb_endo_unbound    <- bcsfb_endo_unbound / v_bcsfb_e
-    c_bcsfb_endo_bound    <- bcsfb_endo_bound / v_bcsfb_e
+    c_bcsfb_endosome_unbound    <- bcsfb_endosome_unbound / v_bcsfb_e
+    c_bcsfb_endosome_bound    <- bcsfb_endosome_bound / v_bcsfb_e
     c_csf         <- csf / v_csf
     c_lymph       <- lymph / v_lymph
     c_tissue_fcrn <- tissue_fcrn / v_tissue_e
@@ -175,21 +185,21 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
       (q_tissue - lt) * c_tissue_vasc -
       (1 - sigma_tv) * lt * c_tissue_vasc -
       clup_t * c_tissue_vasc +
-      clup_t * fr_tissue * c_tissue_endo_bound
+      clup_t * fr_tissue * c_tissue_endosome_bound
 
     # 3. Tissue endosomal (unbound mAb)
-    d/dt(tissue_endo_unbound) <- clup_t * (c_tissue_vasc + c_tissue_isf) -
-      (kon_fcrn * c_tissue_endo_unbound * c_tissue_fcrn - koff_fcrn * c_tissue_endo_bound) * v_tissue_e -
-      kdeg * tissue_endo_unbound
+    d/dt(tissue_endosome_unbound) <- clup_t * (c_tissue_vasc + c_tissue_isf) -
+      (kon_fcrn * c_tissue_endosome_unbound * c_tissue_fcrn - koff_fcrn * c_tissue_endosome_bound) * v_tissue_e -
+      kdeg * tissue_endosome_unbound
 
     # 4. Tissue endosomal (FcRn-bound mAb)
-    d/dt(tissue_endo_bound) <- (kon_fcrn * c_tissue_endo_unbound * c_tissue_fcrn - koff_fcrn * c_tissue_endo_bound) * v_tissue_e -
-      clup_t * c_tissue_endo_bound
+    d/dt(tissue_endosome_bound) <- (kon_fcrn * c_tissue_endosome_unbound * c_tissue_fcrn - koff_fcrn * c_tissue_endosome_bound) * v_tissue_e -
+      clup_t * c_tissue_endosome_bound
 
     # 5. Tissue interstitial
     d/dt(tissue_isf) <- (1 - sigma_tv) * lt * c_tissue_vasc -
       (1 - sigma_tl) * lt * c_tissue_isf +
-      clup_t * (1 - fr_tissue) * c_tissue_endo_bound -
+      clup_t * (1 - fr_tissue) * c_tissue_endosome_bound -
       clup_t * c_tissue_isf
 
     # 6. Brain vascular
@@ -198,39 +208,39 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
       (1 - sigma_bbb) * q_brain_extracellular * c_brain_vasc -
       (1 - sigma_bcsfb) * q_brain_csf * c_brain_vasc -
       clup_b * c_brain_vasc +
-      clup_bbb * fr_brain * c_bbb_endo_bound +
-      clup_bcsfb * fr_brain * c_bcsfb_endo_bound
+      clup_bbb * fr_brain * c_bbb_endosome_bound +
+      clup_bcsfb * fr_brain * c_bcsfb_endosome_bound
 
     # 7. BBB endosomal (unbound mAb)
-    d/dt(bbb_endo_unbound) <- clup_bbb * (c_brain_vasc + c_brain_isf) -
-      (kon_fcrn * c_bbb_endo_unbound * c_bbb_fcrn - koff_fcrn * c_bbb_endo_bound) * v_bbb_e -
-      kdeg * bbb_endo_unbound
+    d/dt(bbb_endosome_unbound) <- clup_bbb * (c_brain_vasc + c_brain_isf) -
+      (kon_fcrn * c_bbb_endosome_unbound * c_bbb_fcrn - koff_fcrn * c_bbb_endosome_bound) * v_bbb_e -
+      kdeg * bbb_endosome_unbound
 
     # 8. BBB endosomal (FcRn-bound mAb)
-    d/dt(bbb_endo_bound) <- (kon_fcrn * c_bbb_endo_unbound * c_bbb_fcrn - koff_fcrn * c_bbb_endo_bound) * v_bbb_e -
-      clup_bbb * c_bbb_endo_bound
+    d/dt(bbb_endosome_bound) <- (kon_fcrn * c_bbb_endosome_unbound * c_bbb_fcrn - koff_fcrn * c_bbb_endosome_bound) * v_bbb_e -
+      clup_bbb * c_bbb_endosome_bound
 
     # 9. Brain interstitial fluid (ISF)
     d/dt(brain_isf) <- (1 - sigma_bbb) * q_brain_extracellular * c_brain_vasc -
       (1 - sigma_isf) * q_brain_extracellular * c_brain_isf +
-      clup_bbb * (1 - fr_brain) * c_bbb_endo_bound -
+      clup_bbb * (1 - fr_brain) * c_bbb_endosome_bound -
       clup_bbb * c_brain_isf -
       q_brain_extracellular * c_brain_isf +
       q_brain_extracellular * c_csf
 
     # 10. BCSFB endosomal (unbound mAb)
-    d/dt(bcsfb_endo_unbound) <- clup_bcsfb * (c_brain_vasc + c_csf) -
-      (kon_fcrn * c_bcsfb_endo_unbound * c_bcsfb_fcrn - koff_fcrn * c_bcsfb_endo_bound) * v_bcsfb_e -
-      kdeg * bcsfb_endo_unbound
+    d/dt(bcsfb_endosome_unbound) <- clup_bcsfb * (c_brain_vasc + c_csf) -
+      (kon_fcrn * c_bcsfb_endosome_unbound * c_bcsfb_fcrn - koff_fcrn * c_bcsfb_endosome_bound) * v_bcsfb_e -
+      kdeg * bcsfb_endosome_unbound
 
     # 11. BCSFB endosomal (FcRn-bound mAb)
-    d/dt(bcsfb_endo_bound) <- (kon_fcrn * c_bcsfb_endo_unbound * c_bcsfb_fcrn - koff_fcrn * c_bcsfb_endo_bound) * v_bcsfb_e -
-      clup_bcsfb * c_bcsfb_endo_bound
+    d/dt(bcsfb_endosome_bound) <- (kon_fcrn * c_bcsfb_endosome_unbound * c_bcsfb_fcrn - koff_fcrn * c_bcsfb_endosome_bound) * v_bcsfb_e -
+      clup_bcsfb * c_bcsfb_endosome_bound
 
     # 12. Brain CSF
     d/dt(csf) <- (1 - sigma_bcsfb) * q_brain_csf * c_brain_vasc -
       clup_bcsfb * c_csf +
-      clup_bcsfb * (1 - fr_brain) * c_bcsfb_endo_bound +
+      clup_bcsfb * (1 - fr_brain) * c_bcsfb_endosome_bound +
       q_brain_extracellular * c_brain_isf -
       (1 - sigma_csf) * q_brain_csf * c_csf -
       q_brain_extracellular * c_csf
@@ -242,22 +252,22 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
       (lt + lb) * c_lymph
 
     # 14. Tissue endosomal unbound FcRn
-    d/dt(tissue_fcrn) <- -(kon_fcrn * c_tissue_endo_unbound * c_tissue_fcrn - koff_fcrn * c_tissue_endo_bound) * v_tissue_e +
-      clup_t * c_tissue_endo_bound
+    d/dt(tissue_fcrn) <- -(kon_fcrn * c_tissue_endosome_unbound * c_tissue_fcrn - koff_fcrn * c_tissue_endosome_bound) * v_tissue_e +
+      clup_t * c_tissue_endosome_bound
 
     # 15. BBB endosomal unbound FcRn
-    d/dt(bbb_fcrn) <- -(kon_fcrn * c_bbb_endo_unbound * c_bbb_fcrn - koff_fcrn * c_bbb_endo_bound) * v_bbb_e +
-      clup_bbb * c_bbb_endo_bound
+    d/dt(bbb_fcrn) <- -(kon_fcrn * c_bbb_endosome_unbound * c_bbb_fcrn - koff_fcrn * c_bbb_endosome_bound) * v_bbb_e +
+      clup_bbb * c_bbb_endosome_bound
 
     # 16. BCSFB endosomal unbound FcRn
-    d/dt(bcsfb_fcrn) <- -(kon_fcrn * c_bcsfb_endo_unbound * c_bcsfb_fcrn - koff_fcrn * c_bcsfb_endo_bound) * v_bcsfb_e +
-      clup_bcsfb * c_bcsfb_endo_bound
+    d/dt(bcsfb_fcrn) <- -(kon_fcrn * c_bcsfb_endosome_unbound * c_bcsfb_fcrn - koff_fcrn * c_bcsfb_endosome_bound) * v_bcsfb_e +
+      clup_bcsfb * c_bcsfb_endosome_bound
 
     # 6. Observations (nmol/L = nM; MOESM1 mPBPKv2.m Conc struct)
     Cc     <- c_plasma
     Cisf   <- c_brain_isf
     Ccsf   <- c_csf
-    Cbrain <- (bbb_endo_unbound + bbb_endo_bound + brain_isf + bcsfb_endo_unbound + bcsfb_endo_bound +
+    Cbrain <- (bbb_endosome_unbound + bbb_endosome_bound + brain_isf + bcsfb_endosome_unbound + bcsfb_endosome_bound +
       c_csf * (v_lateral_ventricle + v_csf_tfv)) / (v_brain_whole + v_lateral_ventricle + v_csf_tfv)
   })
 }

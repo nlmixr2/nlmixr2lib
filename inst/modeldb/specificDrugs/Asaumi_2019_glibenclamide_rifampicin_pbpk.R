@@ -84,8 +84,8 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     "oatp1b_liver5"
   )
   paper_specific_parameters <- c(
-    "fb",
-    "fh"
+    "fu_blood",
+    "fu_hepatocyte"
   )
 
   # Rifampicin: doses in umol (MW 822.94 g/mol, 600 mg = 729 umol), states
@@ -351,11 +351,11 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     label("Rifampicin fraction absorbed from gut lumen Fa (unitless)") # Table 1 footnote: Fa (1); code FaRif = 1
     fg_rif <- fixed(0.943)
     label("Rifampicin intestinal availability Fg (unitless)") # Table 1 footnote: Fg (0.943); Table 1 FaFg 0.943
-    fb_rif <- fixed(0.0778)
+    fu_blood_rifampicin <- fixed(0.0778)
     label("Rifampicin unbound fraction in blood (unitless)") # Table 1 Rifampicin fB 0.0778
-    fh_rif <- fixed(0.0814)
+    fu_hepatocyte_rifampicin <- fixed(0.0814)
     label("Rifampicin unbound fraction in hepatocytes (unitless)") # Table 1 Rifampicin fH 0.0814
-    fent_rif <- fixed(0.115)
+    fu_enterocyte_rifampicin <- fixed(0.115)
     label("Rifampicin unbound fraction in enterocytes fE (unitless)") # Table 1 footnote: fE (0.115)
     sfkp_rif <- fixed(6.65)
     label("Rifampicin common scaling factor on in silico Kp values (unitless)") # Table 1 Rifampicin SF Kp 6.65
@@ -426,9 +426,9 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     label("Glibenclamide adipose-to-blood partition coefficient (unitless)") # Table 1 Glibenclamide Kp,adipose 0.0795
     fbclint_all <- fixed(0.123)
     label("Glibenclamide unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Glibenclamide fB CLint,all 0.123
-    fb <- fixed(0.000774)
+    fu_blood <- fixed(0.000774)
     label("Glibenclamide unbound fraction in blood (unitless)") # Table 1 Glibenclamide fB 0.000774
-    fh <- fixed(0.0221)
+    fu_hepatocyte <- fixed(0.0221)
     label("Glibenclamide unbound fraction in hepatocytes (unitless)") # Table 1 Glibenclamide fH 0.0221
     rdif <- fixed(0.246)
     label("Glibenclamide Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Glibenclamide Rdif 0.246
@@ -484,34 +484,34 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     #    metabolism.
     # ------------------------------------------------------------------
     kin_rif <- exp(lkin_rif)
-    cl_int_all_rif <- fbclint_all_rif * WT / fb_rif
+    cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
     vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / beta_rif * km_oatp_rif
     ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif
     ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / gamma_rif
     cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / gamma_rif
     ps_ent_rif <- ps_dif_ent_rif * WT
-    q_gut_rif <- fent_rif * ps_ent_rif * qvilli / (qvilli + fb_rif * ps_ent_rif)
-    cl_met_ent_rif <- (q_gut_rif * (1 / fg_rif - 1) - (1 - fa_rif) * fent_rif * ps_ent_rif) / fent_rif
+    q_gut_rif <- fu_enterocyte_rifampicin * ps_ent_rif * qvilli / (qvilli + fu_blood_rifampicin * ps_ent_rif)
+    cl_met_ent_rif <- (q_gut_rif * (1 / fg_rif - 1) - (1 - fa_rif) * fu_enterocyte_rifampicin * ps_ent_rif) / fu_enterocyte_rifampicin
     clr_rif <- exp(lcl_renal_rif) * WT
     pc_muscle_rif <- exp(lpc_muscle_rif)
     pc_skin_rif <- exp(lpc_skin_rif)
     pc_adipose_rif <- exp(lpc_adipose_rif)
     pc_serosa_rif <- exp(lpc_serosa_rif)
-    upt1_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * is_liver1_rif) + ps_dif_inf_rif) * is_liver1_rif
-    eff1_rif <- fh_rif * ps_dif_eff_rif * int_liver1_rif
-    met1_rif <- fh_rif * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver1 - 1)) * int_liver1_rif
-    upt2_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * is_liver2_rif) + ps_dif_inf_rif) * is_liver2_rif
-    eff2_rif <- fh_rif * ps_dif_eff_rif * int_liver2_rif
-    met2_rif <- fh_rif * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver2 - 1)) * int_liver2_rif
-    upt3_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * is_liver3_rif) + ps_dif_inf_rif) * is_liver3_rif
-    eff3_rif <- fh_rif * ps_dif_eff_rif * int_liver3_rif
-    met3_rif <- fh_rif * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver3 - 1)) * int_liver3_rif
-    upt4_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * is_liver4_rif) + ps_dif_inf_rif) * is_liver4_rif
-    eff4_rif <- fh_rif * ps_dif_eff_rif * int_liver4_rif
-    met4_rif <- fh_rif * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver4 - 1)) * int_liver4_rif
-    upt5_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * is_liver5_rif) + ps_dif_inf_rif) * is_liver5_rif
-    eff5_rif <- fh_rif * ps_dif_eff_rif * int_liver5_rif
-    met5_rif <- fh_rif * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver5 - 1)) * int_liver5_rif
+    upt1_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * is_liver1_rif) + ps_dif_inf_rif) * is_liver1_rif
+    eff1_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif * int_liver1_rif
+    met1_rif <- fu_hepatocyte_rifampicin * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver1 - 1)) * int_liver1_rif
+    upt2_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * is_liver2_rif) + ps_dif_inf_rif) * is_liver2_rif
+    eff2_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif * int_liver2_rif
+    met2_rif <- fu_hepatocyte_rifampicin * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver2 - 1)) * int_liver2_rif
+    upt3_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * is_liver3_rif) + ps_dif_inf_rif) * is_liver3_rif
+    eff3_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif * int_liver3_rif
+    met3_rif <- fu_hepatocyte_rifampicin * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver3 - 1)) * int_liver3_rif
+    upt4_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * is_liver4_rif) + ps_dif_inf_rif) * is_liver4_rif
+    eff4_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif * int_liver4_rif
+    met4_rif <- fu_hepatocyte_rifampicin * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver4 - 1)) * int_liver4_rif
+    upt5_rif <- fu_blood_rifampicin * (vmax_oatp_rif / (km_oatp_rif + fu_blood_rifampicin * is_liver5_rif) + ps_dif_inf_rif) * is_liver5_rif
+    eff5_rif <- fu_hepatocyte_rifampicin * ps_dif_eff_rif * int_liver5_rif
+    met5_rif <- fu_hepatocyte_rifampicin * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver5 - 1)) * int_liver5_rif
 
     d/dt(central_rif) <- (qh * is_liver5_rif +
       qm * (muscle_rif / (sfkp_rif * pc_muscle_rif) - central_rif) +
@@ -536,11 +536,11 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     d/dt(adipose_rif) <- qa * (central_rif - adipose_rif / (sfkp_rif * pc_adipose_rif)) / va # code y65
     # Segregated-flow intestine: lumen amount (umol), enterocyte and
     # mucosal-blood concentrations (umol/L).
-    d/dt(gut_lumen_rif) <- -kin_rif / fa_rif * gut_lumen_rif + fent_rif * ps_ent_rif * intestine_ent_rif # code y66
-    d/dt(intestine_ent_rif) <- (kin_rif * gut_lumen_rif + fb_rif * ps_ent_rif * intestine_muc_rif -
-      fent_rif * (2 * ps_ent_rif + cl_met_ent_rif * (1 + fm_ugt * (enzyme_ugt_gut - 1))) * intestine_ent_rif) / vent # code y67
-    d/dt(intestine_muc_rif) <- (qvilli * (central_rif - intestine_muc_rif) + fent_rif * ps_ent_rif * intestine_ent_rif -
-      fb_rif * ps_ent_rif * intestine_muc_rif) / vmucb # code y68
+    d/dt(gut_lumen_rif) <- -kin_rif / fa_rif * gut_lumen_rif + fu_enterocyte_rifampicin * ps_ent_rif * intestine_ent_rif # code y66
+    d/dt(intestine_ent_rif) <- (kin_rif * gut_lumen_rif + fu_blood_rifampicin * ps_ent_rif * intestine_muc_rif -
+      fu_enterocyte_rifampicin * (2 * ps_ent_rif + cl_met_ent_rif * (1 + fm_ugt * (enzyme_ugt_gut - 1))) * intestine_ent_rif) / vent # code y67
+    d/dt(intestine_muc_rif) <- (qvilli * (central_rif - intestine_muc_rif) + fu_enterocyte_rifampicin * ps_ent_rif * intestine_ent_rif -
+      fu_blood_rifampicin * ps_ent_rif * intestine_muc_rif) / vmucb # code y68
 
     # ------------------------------------------------------------------
     # 3. Induction turnover (Supplementary Text Eq. 2): each relative
@@ -548,28 +548,28 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     #    unbound rifampicin concentration in its own hepatocyte unit (or in
     #    the enterocyte for the gut isoforms).
     # ------------------------------------------------------------------
-    d/dt(enzyme_ugt_liver1) <- kdeg_ugt_liver * (1 + emax_ugt * fh_rif * int_liver1_rif / (fh_rif * int_liver1_rif + ec50u_rif) - enzyme_ugt_liver1) # code y81
-    d/dt(enzyme_ugt_liver2) <- kdeg_ugt_liver * (1 + emax_ugt * fh_rif * int_liver2_rif / (fh_rif * int_liver2_rif + ec50u_rif) - enzyme_ugt_liver2) # code y82
-    d/dt(enzyme_ugt_liver3) <- kdeg_ugt_liver * (1 + emax_ugt * fh_rif * int_liver3_rif / (fh_rif * int_liver3_rif + ec50u_rif) - enzyme_ugt_liver3) # code y83
-    d/dt(enzyme_ugt_liver4) <- kdeg_ugt_liver * (1 + emax_ugt * fh_rif * int_liver4_rif / (fh_rif * int_liver4_rif + ec50u_rif) - enzyme_ugt_liver4) # code y84
-    d/dt(enzyme_ugt_liver5) <- kdeg_ugt_liver * (1 + emax_ugt * fh_rif * int_liver5_rif / (fh_rif * int_liver5_rif + ec50u_rif) - enzyme_ugt_liver5) # code y85
-    d/dt(enzyme_ugt_gut) <- kdeg_ugt_gut * (1 + emax_ugt * fent_rif * intestine_ent_rif / (fent_rif * intestine_ent_rif + ec50u_rif) - enzyme_ugt_gut) # code y86
-    d/dt(enzyme_3a4_liver1) <- kdeg_3a4_liver * (1 + emax_3a4 * fh_rif * int_liver1_rif / (fh_rif * int_liver1_rif + ec50u_rif) - enzyme_3a4_liver1) # code y101
-    d/dt(enzyme_3a4_liver2) <- kdeg_3a4_liver * (1 + emax_3a4 * fh_rif * int_liver2_rif / (fh_rif * int_liver2_rif + ec50u_rif) - enzyme_3a4_liver2) # code y102
-    d/dt(enzyme_3a4_liver3) <- kdeg_3a4_liver * (1 + emax_3a4 * fh_rif * int_liver3_rif / (fh_rif * int_liver3_rif + ec50u_rif) - enzyme_3a4_liver3) # code y103
-    d/dt(enzyme_3a4_liver4) <- kdeg_3a4_liver * (1 + emax_3a4 * fh_rif * int_liver4_rif / (fh_rif * int_liver4_rif + ec50u_rif) - enzyme_3a4_liver4) # code y104
-    d/dt(enzyme_3a4_liver5) <- kdeg_3a4_liver * (1 + emax_3a4 * fh_rif * int_liver5_rif / (fh_rif * int_liver5_rif + ec50u_rif) - enzyme_3a4_liver5) # code y105
-    d/dt(enzyme_3a4_gut) <- kdeg_3a4_gut * (1 + emax_3a4 * fent_rif * intestine_ent_rif / (fent_rif * intestine_ent_rif + ec50u_rif) - enzyme_3a4_gut) # code y106
-    d/dt(enzyme_2c9_liver1) <- kdeg_2c9_liver * (1 + emax_2c9 * fh_rif * int_liver1_rif / (fh_rif * int_liver1_rif + ec50u_rif) - enzyme_2c9_liver1) # code y111
-    d/dt(enzyme_2c9_liver2) <- kdeg_2c9_liver * (1 + emax_2c9 * fh_rif * int_liver2_rif / (fh_rif * int_liver2_rif + ec50u_rif) - enzyme_2c9_liver2) # code y112
-    d/dt(enzyme_2c9_liver3) <- kdeg_2c9_liver * (1 + emax_2c9 * fh_rif * int_liver3_rif / (fh_rif * int_liver3_rif + ec50u_rif) - enzyme_2c9_liver3) # code y113
-    d/dt(enzyme_2c9_liver4) <- kdeg_2c9_liver * (1 + emax_2c9 * fh_rif * int_liver4_rif / (fh_rif * int_liver4_rif + ec50u_rif) - enzyme_2c9_liver4) # code y114
-    d/dt(enzyme_2c9_liver5) <- kdeg_2c9_liver * (1 + emax_2c9 * fh_rif * int_liver5_rif / (fh_rif * int_liver5_rif + ec50u_rif) - enzyme_2c9_liver5) # code y115
-    d/dt(oatp1b_liver1) <- kdeg_oatp_liver * (1 + emax_oatp * fh_rif * int_liver1_rif / (fh_rif * int_liver1_rif + ec50u_rif) - oatp1b_liver1) # code y141
-    d/dt(oatp1b_liver2) <- kdeg_oatp_liver * (1 + emax_oatp * fh_rif * int_liver2_rif / (fh_rif * int_liver2_rif + ec50u_rif) - oatp1b_liver2) # code y142
-    d/dt(oatp1b_liver3) <- kdeg_oatp_liver * (1 + emax_oatp * fh_rif * int_liver3_rif / (fh_rif * int_liver3_rif + ec50u_rif) - oatp1b_liver3) # code y143
-    d/dt(oatp1b_liver4) <- kdeg_oatp_liver * (1 + emax_oatp * fh_rif * int_liver4_rif / (fh_rif * int_liver4_rif + ec50u_rif) - oatp1b_liver4) # code y144
-    d/dt(oatp1b_liver5) <- kdeg_oatp_liver * (1 + emax_oatp * fh_rif * int_liver5_rif / (fh_rif * int_liver5_rif + ec50u_rif) - oatp1b_liver5) # code y145
+    d/dt(enzyme_ugt_liver1) <- kdeg_ugt_liver * (1 + emax_ugt * fu_hepatocyte_rifampicin * int_liver1_rif / (fu_hepatocyte_rifampicin * int_liver1_rif + ec50u_rif) - enzyme_ugt_liver1) # code y81
+    d/dt(enzyme_ugt_liver2) <- kdeg_ugt_liver * (1 + emax_ugt * fu_hepatocyte_rifampicin * int_liver2_rif / (fu_hepatocyte_rifampicin * int_liver2_rif + ec50u_rif) - enzyme_ugt_liver2) # code y82
+    d/dt(enzyme_ugt_liver3) <- kdeg_ugt_liver * (1 + emax_ugt * fu_hepatocyte_rifampicin * int_liver3_rif / (fu_hepatocyte_rifampicin * int_liver3_rif + ec50u_rif) - enzyme_ugt_liver3) # code y83
+    d/dt(enzyme_ugt_liver4) <- kdeg_ugt_liver * (1 + emax_ugt * fu_hepatocyte_rifampicin * int_liver4_rif / (fu_hepatocyte_rifampicin * int_liver4_rif + ec50u_rif) - enzyme_ugt_liver4) # code y84
+    d/dt(enzyme_ugt_liver5) <- kdeg_ugt_liver * (1 + emax_ugt * fu_hepatocyte_rifampicin * int_liver5_rif / (fu_hepatocyte_rifampicin * int_liver5_rif + ec50u_rif) - enzyme_ugt_liver5) # code y85
+    d/dt(enzyme_ugt_gut) <- kdeg_ugt_gut * (1 + emax_ugt * fu_enterocyte_rifampicin * intestine_ent_rif / (fu_enterocyte_rifampicin * intestine_ent_rif + ec50u_rif) - enzyme_ugt_gut) # code y86
+    d/dt(enzyme_3a4_liver1) <- kdeg_3a4_liver * (1 + emax_3a4 * fu_hepatocyte_rifampicin * int_liver1_rif / (fu_hepatocyte_rifampicin * int_liver1_rif + ec50u_rif) - enzyme_3a4_liver1) # code y101
+    d/dt(enzyme_3a4_liver2) <- kdeg_3a4_liver * (1 + emax_3a4 * fu_hepatocyte_rifampicin * int_liver2_rif / (fu_hepatocyte_rifampicin * int_liver2_rif + ec50u_rif) - enzyme_3a4_liver2) # code y102
+    d/dt(enzyme_3a4_liver3) <- kdeg_3a4_liver * (1 + emax_3a4 * fu_hepatocyte_rifampicin * int_liver3_rif / (fu_hepatocyte_rifampicin * int_liver3_rif + ec50u_rif) - enzyme_3a4_liver3) # code y103
+    d/dt(enzyme_3a4_liver4) <- kdeg_3a4_liver * (1 + emax_3a4 * fu_hepatocyte_rifampicin * int_liver4_rif / (fu_hepatocyte_rifampicin * int_liver4_rif + ec50u_rif) - enzyme_3a4_liver4) # code y104
+    d/dt(enzyme_3a4_liver5) <- kdeg_3a4_liver * (1 + emax_3a4 * fu_hepatocyte_rifampicin * int_liver5_rif / (fu_hepatocyte_rifampicin * int_liver5_rif + ec50u_rif) - enzyme_3a4_liver5) # code y105
+    d/dt(enzyme_3a4_gut) <- kdeg_3a4_gut * (1 + emax_3a4 * fu_enterocyte_rifampicin * intestine_ent_rif / (fu_enterocyte_rifampicin * intestine_ent_rif + ec50u_rif) - enzyme_3a4_gut) # code y106
+    d/dt(enzyme_2c9_liver1) <- kdeg_2c9_liver * (1 + emax_2c9 * fu_hepatocyte_rifampicin * int_liver1_rif / (fu_hepatocyte_rifampicin * int_liver1_rif + ec50u_rif) - enzyme_2c9_liver1) # code y111
+    d/dt(enzyme_2c9_liver2) <- kdeg_2c9_liver * (1 + emax_2c9 * fu_hepatocyte_rifampicin * int_liver2_rif / (fu_hepatocyte_rifampicin * int_liver2_rif + ec50u_rif) - enzyme_2c9_liver2) # code y112
+    d/dt(enzyme_2c9_liver3) <- kdeg_2c9_liver * (1 + emax_2c9 * fu_hepatocyte_rifampicin * int_liver3_rif / (fu_hepatocyte_rifampicin * int_liver3_rif + ec50u_rif) - enzyme_2c9_liver3) # code y113
+    d/dt(enzyme_2c9_liver4) <- kdeg_2c9_liver * (1 + emax_2c9 * fu_hepatocyte_rifampicin * int_liver4_rif / (fu_hepatocyte_rifampicin * int_liver4_rif + ec50u_rif) - enzyme_2c9_liver4) # code y114
+    d/dt(enzyme_2c9_liver5) <- kdeg_2c9_liver * (1 + emax_2c9 * fu_hepatocyte_rifampicin * int_liver5_rif / (fu_hepatocyte_rifampicin * int_liver5_rif + ec50u_rif) - enzyme_2c9_liver5) # code y115
+    d/dt(oatp1b_liver1) <- kdeg_oatp_liver * (1 + emax_oatp * fu_hepatocyte_rifampicin * int_liver1_rif / (fu_hepatocyte_rifampicin * int_liver1_rif + ec50u_rif) - oatp1b_liver1) # code y141
+    d/dt(oatp1b_liver2) <- kdeg_oatp_liver * (1 + emax_oatp * fu_hepatocyte_rifampicin * int_liver2_rif / (fu_hepatocyte_rifampicin * int_liver2_rif + ec50u_rif) - oatp1b_liver2) # code y142
+    d/dt(oatp1b_liver3) <- kdeg_oatp_liver * (1 + emax_oatp * fu_hepatocyte_rifampicin * int_liver3_rif / (fu_hepatocyte_rifampicin * int_liver3_rif + ec50u_rif) - oatp1b_liver3) # code y143
+    d/dt(oatp1b_liver4) <- kdeg_oatp_liver * (1 + emax_oatp * fu_hepatocyte_rifampicin * int_liver4_rif / (fu_hepatocyte_rifampicin * int_liver4_rif + ec50u_rif) - oatp1b_liver4) # code y144
+    d/dt(oatp1b_liver5) <- kdeg_oatp_liver * (1 + emax_oatp * fu_hepatocyte_rifampicin * int_liver5_rif / (fu_hepatocyte_rifampicin * int_liver5_rif + ec50u_rif) - oatp1b_liver5) # code y145
 
     enzyme_ugt_liver1(0) <- 1
     enzyme_ugt_liver2(0) <- 1
@@ -609,26 +609,26 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     cl_perm <- cl_perm_ent * WT
     q_gut <- qvilli * cl_perm / (qvilli + cl_perm)
     fecl_ent <- fecl_int_ent * WT
-    cl_int_all <- fbclint_all * WT / fb
+    cl_int_all <- fbclint_all * WT / fu_blood
     ps_act_inf <- 1 / (1 + rdif) * cl_int_all / beta
     ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta
     ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta / gamma
     cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta) / gamma
-    upt1 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fb_rif * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1
-    eff1 <- fh * ps_dif_eff * int_liver1
-    elim1 <- fh * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver1 - 1) + fm_cyp2c9 * (enzyme_2c9_liver1 - 1)) * int_liver1
-    upt2 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver2 - 1)) / (1 + fb_rif * is_liver2_rif / ki_oatp_rif) + ps_dif_inf) * is_liver2
-    eff2 <- fh * ps_dif_eff * int_liver2
-    elim2 <- fh * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver2 - 1) + fm_cyp2c9 * (enzyme_2c9_liver2 - 1)) * int_liver2
-    upt3 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver3 - 1)) / (1 + fb_rif * is_liver3_rif / ki_oatp_rif) + ps_dif_inf) * is_liver3
-    eff3 <- fh * ps_dif_eff * int_liver3
-    elim3 <- fh * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver3 - 1) + fm_cyp2c9 * (enzyme_2c9_liver3 - 1)) * int_liver3
-    upt4 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver4 - 1)) / (1 + fb_rif * is_liver4_rif / ki_oatp_rif) + ps_dif_inf) * is_liver4
-    eff4 <- fh * ps_dif_eff * int_liver4
-    elim4 <- fh * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver4 - 1) + fm_cyp2c9 * (enzyme_2c9_liver4 - 1)) * int_liver4
-    upt5 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver5 - 1)) / (1 + fb_rif * is_liver5_rif / ki_oatp_rif) + ps_dif_inf) * is_liver5
-    eff5 <- fh * ps_dif_eff * int_liver5
-    elim5 <- fh * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver5 - 1) + fm_cyp2c9 * (enzyme_2c9_liver5 - 1)) * int_liver5
+    upt1 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fu_blood_rifampicin * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1
+    eff1 <- fu_hepatocyte * ps_dif_eff * int_liver1
+    elim1 <- fu_hepatocyte * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver1 - 1) + fm_cyp2c9 * (enzyme_2c9_liver1 - 1)) * int_liver1
+    upt2 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver2 - 1)) / (1 + fu_blood_rifampicin * is_liver2_rif / ki_oatp_rif) + ps_dif_inf) * is_liver2
+    eff2 <- fu_hepatocyte * ps_dif_eff * int_liver2
+    elim2 <- fu_hepatocyte * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver2 - 1) + fm_cyp2c9 * (enzyme_2c9_liver2 - 1)) * int_liver2
+    upt3 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver3 - 1)) / (1 + fu_blood_rifampicin * is_liver3_rif / ki_oatp_rif) + ps_dif_inf) * is_liver3
+    eff3 <- fu_hepatocyte * ps_dif_eff * int_liver3
+    elim3 <- fu_hepatocyte * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver3 - 1) + fm_cyp2c9 * (enzyme_2c9_liver3 - 1)) * int_liver3
+    upt4 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver4 - 1)) / (1 + fu_blood_rifampicin * is_liver4_rif / ki_oatp_rif) + ps_dif_inf) * is_liver4
+    eff4 <- fu_hepatocyte * ps_dif_eff * int_liver4
+    elim4 <- fu_hepatocyte * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver4 - 1) + fm_cyp2c9 * (enzyme_2c9_liver4 - 1)) * int_liver4
+    upt5 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver5 - 1)) / (1 + fu_blood_rifampicin * is_liver5_rif / ki_oatp_rif) + ps_dif_inf) * is_liver5
+    eff5 <- fu_hepatocyte * ps_dif_eff * int_liver5
+    elim5 <- fu_hepatocyte * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver5 - 1) + fm_cyp2c9 * (enzyme_2c9_liver5 - 1)) * int_liver5
 
     d/dt(central) <- (qh * is_liver5 - (qh - qpv) * central - qpv * central +
       qm * (muscle / (sfkp * pc_muscle) - central) +

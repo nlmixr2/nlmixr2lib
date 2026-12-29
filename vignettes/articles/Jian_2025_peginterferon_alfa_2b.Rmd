@@ -85,7 +85,7 @@ reported variability percentages. Each is flagged below and detailed under
 | `d/dt(depot)` | n/a | Eq. 5: `dXa/dt = -ka * Xa`, `Xa(0) = Dose` |
 | `d/dt(central)` | n/a | Eq. 6 with Eq. 8 (`Drugfree = Cfree * V`) substituted |
 | `Cc_unbound` (QE quadratic) | n/a | Eq. 7 |
-| `bound` | n/a | Eq. 7 mass balance (`Ctol - Cfree`), identical to `Rtol*Cfree/(KD+Cfree)` under quasi-equilibrium |
+| `Cc_bound` | n/a | Eq. 7 mass balance (`Ctol - Cfree`), identical to `Rtol*Cfree/(KD+Cfree)` under quasi-equilibrium |
 | `d/dt(total_target)` | n/a | Eq. 9, with `Rtol(0) = R0` |
 | `ksyn` | n/a | Eqs. 10 and 11; **sign taken from Data S2** `KSYN = REC0*KDEG*EXP(-THETA(9)*TIME)` (Eq. 11 is misprinted without the minus) |
 | `lcl` (CL/F) | 0.136 L/h | Table 2, RSE 5.3%, bootstrap 95% CI 0.124-0.148 |
@@ -468,8 +468,8 @@ frac_tmdd <- simz_multi |>
   filter(!is.na(Cc), arm == "CHB, CrCL 110") |>
   mutate(week = cut(time, breaks = c(-1, 168, 8 * 168, 48 * 168),
                     labels = c("Week 1", "Week 8", "Week 48")),
-         bound = Cc - Cc_unbound,
-         rate_tmdd = kint_t * bound * vc_t,
+         Cc_bound = Cc - Cc_unbound,
+         rate_tmdd = kint_t * Cc_bound * vc_t,
          rate_lin  = cl_typ * Cc_unbound) |>
   filter(!is.na(week)) |>
   group_by(week) |>

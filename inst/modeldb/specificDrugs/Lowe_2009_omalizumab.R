@@ -150,8 +150,8 @@ Lowe_2009_omalizumab <- function() {
     X_C <- 0.5 * (S - sqrt(S * S - 4 * central * target_total))
 
     # Free / complex concentrations in nmol/L (= nM).
-    C_fX <- (central       - X_C) / vc
-    C_fE <- (target_total  - X_C) / v_ige
+    C_X_unbound <- (central       - X_C) / vc
+    C_E_unbound <- (target_total  - X_C) / v_ige
     C_C  <-  X_C                  / vc_complex
 
     # ------------------------------------------------------------------
@@ -162,8 +162,8 @@ Lowe_2009_omalizumab <- function() {
     # = nmol/day.
     # ------------------------------------------------------------------
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot * (1000 / MWX) - cl     * C_fX - cl_complex * C_C
-    d/dt(target_total) <-  p_ige                     - cl_ige * C_fE - cl_complex * C_C
+    d/dt(central)      <-  ka * depot * (1000 / MWX) - cl     * C_X_unbound - cl_complex * C_C
+    d/dt(target_total) <-  p_ige                     - cl_ige * C_E_unbound - cl_complex * C_C
 
     # Initial total IgE amount at t = 0 (no drug, so total IgE = free IgE):
     #   total_target(0) = (IMMUNOGLOBULIN_E [ng/mL] / MWE [kDa]) * V_E [L] = nmol.
@@ -175,9 +175,9 @@ Lowe_2009_omalizumab <- function() {
     # omalizumab and IgE concentrations'). 1 nmol/L * MW_kDa = MW_kDa
     # ng/mL.
     # ------------------------------------------------------------------
-    Cc        <- (C_fX + C_C) * MWX
-    IgE_total  <- (C_fE + C_C) * MWE
-    IgE_unbound   <-  C_fE        * MWE
+    Cc        <- (C_X_unbound + C_C) * MWX
+    IgE_total  <- (C_E_unbound + C_C) * MWE
+    IgE_unbound   <-  C_E_unbound        * MWE
 
     Cc        ~ lnorm(expSd)
     IgE_total  ~ lnorm(expSd_IgE_total)

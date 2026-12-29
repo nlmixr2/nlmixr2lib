@@ -182,9 +182,9 @@ fcrn_check <- sim_no_deg |>
   filter(time %in% c(0, 24, 100, 200)) |>
   transmute(
     time_h            = time,
-    fr_heart          = round(fr_heart, 6),
-    eb_heart          = round(eb_heart, 6),
-    sum_fr_eb_heart   = round(fr_heart + eb_heart, 6),
+    heart_fcrn_unbound          = round(heart_fcrn_unbound, 6),
+    heart_endosome_bound          = round(heart_endosome_bound, 6),
+    sum_fr_eb_heart   = round(heart_fcrn_unbound + heart_endosome_bound, 6),
     expected          = round(fcrn_init_heart, 6)
   )
 knitr::kable(fcrn_check,

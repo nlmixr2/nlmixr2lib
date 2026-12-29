@@ -265,19 +265,19 @@ Li_2017_naproxen_rat <- function() {
     #    it is corroborated by the paper's own LC-MS/MS transition,
     #    m/z 229.2 for the [M-H]- ion (Methods, Drug Analysis).
     # ------------------------------------------------------------------
-    cpTotUM <- (central / vc) * 1000 / 230.26
-    ctTotUM <- (peripheral1 / vp) * 1000 / 230.26
+    cPlasma_total_uM <- (central / vc) * 1000 / 230.26
+    ct_total_uM <- (peripheral1 / vp) * 1000 / 230.26
 
     aPlasma <- kaff * (1 + knsPlasma)
-    bPlasma <- bmaxPlasma * kaff + knsPlasma - cpTotUM * kaff + 1
-    cuPlasmaUM <- (-bPlasma + sqrt(bPlasma * bPlasma + 4 * aPlasma * cpTotUM)) / (2 * aPlasma)
+    bPlasma <- bmaxPlasma * kaff + knsPlasma - cPlasma_total_uM * kaff + 1
+    cPlasma_unbound_uM <- (-bPlasma + sqrt(bPlasma * bPlasma + 4 * aPlasma * cPlasma_total_uM)) / (2 * aPlasma)
 
     aIsf <- kaff * (1 + knsIsf)
-    bIsf <- bmaxIsf * kaff + knsIsf - ctTotUM * kaff + 1
-    cuIsfUM <- (-bIsf + sqrt(bIsf * bIsf + 4 * aIsf * ctTotUM)) / (2 * aIsf)
+    bIsf <- bmaxIsf * kaff + knsIsf - ct_total_uM * kaff + 1
+    cIsf_unbound_uM <- (-bIsf + sqrt(bIsf * bIsf + 4 * aIsf * ct_total_uM)) / (2 * aIsf)
 
-    cuPlasma <- cuPlasmaUM * 230.26 / 1000
-    cuIsf    <- cuIsfUM * 230.26 / 1000
+    cPlasma_unbound <- cPlasma_unbound_uM * 230.26 / 1000
+    cIsf_unbound    <- cIsf_unbound_uM * 230.26 / 1000
 
     # ------------------------------------------------------------------
     # 4. ODE system, eqs. 5-7. The compartments hold TOTAL drug while
@@ -285,8 +285,8 @@ Li_2017_naproxen_rat <- function() {
     #    "free hormone hypothesis" structure the paper builds on.
     # ------------------------------------------------------------------
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot + q * (cuIsf - cuPlasma) - cl * cuPlasma
-    d/dt(peripheral1) <-  q * (cuPlasma - cuIsf)
+    d/dt(central)     <-  ka * depot + q * (cIsf_unbound - cPlasma_unbound) - cl * cPlasma_unbound
+    d/dt(peripheral1) <-  q * (cPlasma_unbound - cIsf_unbound)
 
     f(depot) <- fdepot
 
@@ -297,7 +297,7 @@ Li_2017_naproxen_rat <- function() {
     #    that the Results quote as peak unbound concentrations.
     # ------------------------------------------------------------------
     Cc <- central / vc
-    Cc_unbound <- cuPlasma
+    Cc_unbound <- cPlasma_unbound
 
     Cc ~ add(addSd) + prop(propSd)
   })

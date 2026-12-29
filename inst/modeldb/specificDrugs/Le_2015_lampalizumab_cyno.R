@@ -150,7 +150,7 @@ Le_2015_lampalizumab_cyno <- function() {
     # Rearranged from the equilibrium C_free + drug-target complex = C_total.
     # C_free = 0.5 * [(C - R - Kss) + sqrt((C - R - Kss)^2 + 4*Kss*C)].
     CVITR_unbound <- 0.5 * ((CVITR - RVITR - Kss) + sqrt((CVITR - RVITR - Kss)^2 + 4 * Kss * CVITR))   # Le 2015 Eq. 7
-    Csu <- 0.5 * ((CSER  - RSER  - Kss) + sqrt((CSER  - RSER  - Kss)^2 + 4 * Kss * CSER))    # Le 2015 Eq. 8
+    CSER_unbound <- 0.5 * ((CSER  - RSER  - Kss) + sqrt((CSER  - RSER  - Kss)^2 + 4 * Kss * CSER))    # Le 2015 Eq. 8
 
     # ---- Baseline (pre-dose) steady states for CFD compartments ----------
     # Serum CFD steady state (drug = 0):
@@ -173,7 +173,7 @@ Le_2015_lampalizumab_cyno <- function() {
     d/dt(depot) <-
       -kout  * CVITR_unbound * VVITR -
        koutC * (RVITR * CVITR_unbound * VVITR) / (Kss + CVITR_unbound) +
-       kinc  * (RSER  * Csu * Vser)  / (Kss + Csu)
+       kinc  * (RSER  * CSER_unbound * Vser)  / (Kss + CSER_unbound)
 
     # Eq. 2: total vitreous CFD concentration (nmol/mL/day). The k_SV
     # serum-to-vitreous term carries free serum CFD, RSER * K_ss /
@@ -182,10 +182,10 @@ Le_2015_lampalizumab_cyno <- function() {
     # does not balance the Eq. 4 serum gain; it is omitted here (vignette
     # Assumptions and deviations).
     d/dt(target_total) <-
-       kSV   * (RSER  * Kss * Vser) / ((Kss + Csu) * VVITR) -
+       kSV   * (RSER  * Kss * Vser) / ((Kss + CSER_unbound) * VVITR) -
        koutT * (RVITR * Kss)        / (Kss + CVITR_unbound) -
        koutC * (RVITR * CVITR_unbound)        / (Kss + CVITR_unbound) +
-       kinc  * (RSER  * Csu * Vser) / ((Kss + Csu) * VVITR)
+       kinc  * (RSER  * CSER_unbound * Vser) / ((Kss + CSER_unbound) * VVITR)
 
     # Eq. 3: total serum lampalizumab amount (nmol/day). The factor of 2 on
     # the vitreous-to-serum flow terms represents bilateral ITV dosing --
@@ -193,21 +193,21 @@ Le_2015_lampalizumab_cyno <- function() {
     d/dt(central) <-
        2 * ( kout  * CVITR_unbound * VVITR +
              koutC * (RVITR * CVITR_unbound * VVITR) / (Kss + CVITR_unbound) ) -
-       kel    * Csu * Vser -
-       kint * (RSER * Csu / (Kss + Csu)) * Vser -
-       2 * kinc * (RSER * Csu * Vser) / (Kss + Csu) -
+       kel    * CSER_unbound * Vser -
+       kint * (RSER * CSER_unbound / (Kss + CSER_unbound)) * Vser -
+       2 * kinc * (RSER * CSER_unbound * Vser) / (Kss + CSER_unbound) -
        k12  * central + k21 * peripheral1
 
     # Eq. 4: total serum CFD concentration (nmol/mL/day). Same bilateral
     # factor of 2 on the vitreous-derived source terms.
     d/dt(target_central_total) <-
        ksyn -
-       kdeg * (RSER * Kss / (Kss + Csu)) -
-       kint * (RSER * Csu / (Kss + Csu)) -
-       2 * kSV * (RSER * Kss) / (Kss + Csu) +
+       kdeg * (RSER * Kss / (Kss + CSER_unbound)) -
+       kint * (RSER * CSER_unbound / (Kss + CSER_unbound)) -
+       2 * kSV * (RSER * Kss) / (Kss + CSER_unbound) +
        2 * koutC * (RVITR * CVITR_unbound * VVITR) / ((Kss + CVITR_unbound) * Vser) +
        2 * koutT * (RVITR * Kss * VVITR) / ((Kss + CVITR_unbound) * Vser) -
-       2 * kinc * (RSER * Csu / (Kss + Csu)) -
+       2 * kinc * (RSER * CSER_unbound / (Kss + CSER_unbound)) -
        kt12 * RSER + kt21 * RPER
 
     # Eq. 5: peripheral lampalizumab (nmol/day).

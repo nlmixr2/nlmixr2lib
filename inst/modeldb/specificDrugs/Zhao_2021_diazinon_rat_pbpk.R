@@ -335,17 +335,17 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     cvs_dzo <- cs_dzo / pc_slow_dzo
 
     # free venous liver concentrations and free blood DZO drive metabolism
-    cvlf_dzn <- cvl_dzn * fu_dzn
-    cvlf_dzo <- cvl_dzo * fu_dzo
-    cbf_dzo <- cb_dzo * fu_dzo
+    cvl_dzn_unbound <- cvl_dzn * fu_dzn
+    cvl_dzo_unbound <- cvl_dzo * fu_dzo
+    cb_dzo_unbound <- cb_dzo * fu_dzo
 
     # -------------------------------------------------------------------
     # 4. Michaelis-Menten rates (umol/h). Supplementary data II.
     # -------------------------------------------------------------------
-    r_dzn_dzo <- vmax1 * cvlf_dzn / (km_liver_diazinon_diazoxon + cvlf_dzn) # DZN -> DZO (liver)
-    r_dzn_imhp <- vmax2 * cvlf_dzn / (km_liver_diazinon_imhp + cvlf_dzn) # DZN -> IMHP + DETP (liver)
-    r_dzo_imhp_liv <- vmax3 * cvlf_dzo / (km3 + cvlf_dzo) # DZO -> IMHP + DEP (liver)
-    r_dzo_imhp_bld <- vmax4 * cbf_dzo / (km4 + cbf_dzo) # DZO -> IMHP + DEP (blood PON1)
+    r_dzn_dzo <- vmax1 * cvl_dzn_unbound / (km_liver_diazinon_diazoxon + cvl_dzn_unbound) # DZN -> DZO (liver)
+    r_dzn_imhp <- vmax2 * cvl_dzn_unbound / (km_liver_diazinon_imhp + cvl_dzn_unbound) # DZN -> IMHP + DETP (liver)
+    r_dzo_imhp_liv <- vmax3 * cvl_dzo_unbound / (km3 + cvl_dzo_unbound) # DZO -> IMHP + DEP (liver)
+    r_dzo_imhp_bld <- vmax4 * cb_dzo_unbound / (km4 + cb_dzo_unbound) # DZO -> IMHP + DEP (blood PON1)
 
     # -------------------------------------------------------------------
     # 5. Mass-balance ODEs (umol), Supplementary data II. Oral dose enters

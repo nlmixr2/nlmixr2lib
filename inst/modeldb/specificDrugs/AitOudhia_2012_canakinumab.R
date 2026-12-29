@@ -198,12 +198,12 @@ AitOudhia_2012_canakinumab <- function() {
 
     # Baseline free IL-1beta (steady-state with no drug): at t=0 there
     # is no complex, so free IL-1beta = total IL-1beta = ksyn / CLL.
-    cfl_baseline <- ksyn / cll                       # nmol/L baseline free IL-1beta
+    il1b_baseline_unbound <- ksyn / cll                       # nmol/L baseline free IL-1beta
 
     # Convert free IL-1beta concentrations to pg/mL for the PD driver
     # (EC50 is reported in pg/mL).
     il1b_unbound_pgmL    <- il1b_unbound_nmol   * MWE * 1000
-    cfl_baseline_pgmL <- cfl_baseline * MWE * 1000
+    il1b_baseline_unbound_pgmL <- il1b_baseline_unbound * MWE * 1000
 
     # ------------------------------------------------------------------
     # 3. ODE system.
@@ -226,7 +226,7 @@ AitOudhia_2012_canakinumab <- function() {
     # by free IL-1beta is the normalized power form (Methods page 8):
     # S(t) = (Cf,L / Cf,L(0))^beta.
     kin <- (crp0 * kout^gamma)^(1 / gamma)
-    s_t <- (il1b_unbound_nmol / cfl_baseline)^beta
+    s_t <- (il1b_unbound_nmol / il1b_baseline_unbound)^beta
 
     d/dt(crp1) <- kin * s_t - kout * crp1
     d/dt(crp2) <- kout * (crp1 - crp2)
@@ -235,8 +235,8 @@ AitOudhia_2012_canakinumab <- function() {
     # ACR latent variable (Ait-Oudhia 2012 Eq. 9-11). PROD is the
     # production input shaped by the drug-driven drop in free IL-1beta
     # (Ef_L) and the first-order placebo build-up (Eplb).
-    delta_il1b <- cfl_baseline_pgmL - il1b_unbound_pgmL
-    ef_l       <- emax * delta_il1b / ((cfl_baseline_pgmL - ec50) + delta_il1b)
+    delta_il1b <- il1b_baseline_unbound_pgmL - il1b_unbound_pgmL
+    ef_l       <- emax * delta_il1b / ((il1b_baseline_unbound_pgmL - ec50) + delta_il1b)
     eplb       <- pmax * (1 - exp(-kplacebo * t))
     prod       <- 1 - ef_l - eplb
     d/dt(acrl) <- (prod - acrl) / mtt_acrl

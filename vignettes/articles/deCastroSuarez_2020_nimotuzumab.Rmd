@@ -400,7 +400,7 @@ typ100 <- sim_typ_one |> filter(DOSE == 100)
 hours_above_S50_100 <- typ100 |>
   arrange(time) |>
   mutate(width = c(diff(time), 0)) |>
-  filter(c1f > 8.57) |>
+  filter(Cc_unbound > 8.57) |>
   summarise(hours = sum(width)) |>
   pull(hours)
 

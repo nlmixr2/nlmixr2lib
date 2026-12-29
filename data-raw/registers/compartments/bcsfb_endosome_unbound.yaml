@@ -1,11 +1,11 @@
 names:
-- bcsfb_endo_unbound
+- bcsfb_endosome_unbound
 role: Unbound antibody in the blood-CSF-barrier (BCSFB, choroid-plexus) epithelial
   endosome (volume `v_bcsfb_e`); taken up from `brain_vascular` and `csf` (`clup_bcsfb`),
   then binds FcRn or is degraded.
 source_aliases:
 - alias: bcsfb_endo_u
-  note: Earlier spelling of `bcsfb_endo_unbound`.
+  note: Earlier spelling of `bcsfb_endosome_unbound`.
 example_models:
 - Muliaditan_2025_mab_mpbpk_human.R
 - Muliaditan_2025_mab_mpbpk_nhp.R

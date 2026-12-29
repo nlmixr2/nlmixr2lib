@@ -141,7 +141,7 @@ solve_scenario <- function(mod, ev, params = NULL, label) {
 free_long <- function(s) {
   free <- cbind(
     s$Cmucus_bc,
-    as.matrix(s[, paste0("mucus_free_slab", 2:20)]),
+    as.matrix(s[, paste0("mucus_slab", 2:20, "_unbound")]),
     s$mucus_slab20_unbound
   )
   data.frame(

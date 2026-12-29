@@ -303,12 +303,12 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     bmax_drg_t <- bmax_drg * (1 + emax_bmax * auc_cum^hill / (auc50^hill + auc_cum^hill))
     bmax_brain_t <- bmax_brain * (1 + emax_bmax * auc_cum^hill / (auc50^hill + auc_cum^hill))
     bmax_pn_t <- bmax_pn * exp(slp_bmax_pn * auc_cum)
-    cb_icf_drg <- bmax_drg_t * c_icf_drg_unbound / (kd + c_icf_drg_unbound)
-    cb_icf_pn <- bmax_pn_t * c_icf_pn_unbound / (kd + c_icf_pn_unbound)
-    cb_icf_brain <- bmax_brain_t * c_icf_brain_unbound / (kd_br + c_icf_brain_unbound)
-    drg_bound <- cb_icf_drg * vicf_drg # mg tubulin-bound paclitaxel
-    pn_bound <- cb_icf_pn * vicf_pn
-    brain_bound <- cb_icf_brain * vicf_brain
+    c_icf_drg_bound <- bmax_drg_t * c_icf_drg_unbound / (kd + c_icf_drg_unbound)
+    c_icf_pn_bound <- bmax_pn_t * c_icf_pn_unbound / (kd + c_icf_pn_unbound)
+    c_icf_brain_bound <- bmax_brain_t * c_icf_brain_unbound / (kd_br + c_icf_brain_unbound)
+    drg_bound <- c_icf_drg_bound * vicf_drg # mg tubulin-bound paclitaxel
+    pn_bound <- c_icf_pn_bound * vicf_pn
+    brain_bound <- c_icf_brain_bound * vicf_brain
 
     # ---- NfL kinetics (Eqs. 9-12) ----
     nfl_leak_brain <- slp_nfl * brain_bound # pg/h
@@ -323,9 +323,9 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     nfl_pns(0) <- amt_bl_pns
 
     # ---- Outputs ----
-    drg_total <- ecf_drg + (c_icf_drg_unbound + cb_icf_drg) * vicf_drg # mg
-    pn_total <- ecf_pn + (c_icf_pn_unbound + cb_icf_pn) * vicf_pn # mg
-    brain_total <- brain_ecf + brain_ecf2 + (c_icf_brain_unbound + cb_icf_brain) * vicf_brain # mg
+    drg_total <- ecf_drg + (c_icf_drg_unbound + c_icf_drg_bound) * vicf_drg # mg
+    pn_total <- ecf_pn + (c_icf_pn_unbound + c_icf_pn_bound) * vicf_pn # mg
+    brain_total <- brain_ecf + brain_ecf2 + (c_icf_brain_unbound + c_icf_brain_bound) * vicf_brain # mg
 
     Cc <- Cc_ptx_total * 1000 # ng/mL total plasma paclitaxel
     Cdrg <- drg_total / wtl_drg * 1000 # ng/mL (ng/g) total DRG paclitaxel

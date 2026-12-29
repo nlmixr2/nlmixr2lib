@@ -167,8 +167,8 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     #    albumin-bound concentration from the one-binding-site isotherm
     #    (Zhang 2023 Eq. 3); the measured quantity is their sum.
     Cc_unbound <- central / vc
-    Cb <- nsite_pb * kassoc_pb * Cc_unbound * ALB / (1 + kassoc_pb * Cc_unbound)
-    Cc <- Cc_unbound + Cb
+    Cc_bound <- nsite_pb * kassoc_pb * Cc_unbound * ALB / (1 + kassoc_pb * Cc_unbound)
+    Cc <- Cc_unbound + Cc_bound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

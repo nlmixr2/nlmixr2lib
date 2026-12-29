@@ -110,17 +110,17 @@ solve_one <- function(mod, tmax = 120, n = 1000, ...) {
 
 cons <- function(mod, label, ...) {
   s <- solve_one(mod, ...)
-  m_dev <- max(abs(s$mtotCheck - s$mtotCheck[1])) / s$mtotCheck[1]
-  v_dev <- if (s$vtotCheck[1] > 0) {
-    max(abs(s$vtotCheck - s$vtotCheck[1])) / s$vtotCheck[1]
+  m_dev <- max(abs(s$monomer_total_check - s$monomer_total_check[1])) / s$monomer_total_check[1]
+  v_dev <- if (s$ves_total_check[1] > 0) {
+    max(abs(s$ves_total_check - s$ves_total_check[1])) / s$ves_total_check[1]
   } else {
-    max(abs(s$vtotCheck))
+    max(abs(s$ves_total_check))
   }
   data.frame(
     scenario = label,
-    m_tot0 = round(s$mtotCheck[1], 4),
+    m_tot0 = round(s$monomer_total_check[1], 4),
     m_rel_drift = signif(m_dev, 3),
-    v_tot0 = signif(s$vtotCheck[1], 4),
+    v_tot0 = signif(s$ves_total_check[1], 4),
     v_rel_drift = signif(v_dev, 3)
   )
 }
@@ -155,7 +155,7 @@ agit <- rxSolve(mod_agit, ev,
 ) |>
   mutate(monomer0 = m0_grid[id])
 
-ggplot(agit, aes(time, oligMassTot, colour = factor(monomer0))) +
+ggplot(agit, aes(time, olig_mass_total, colour = factor(monomer0))) +
   geom_line(linewidth = 1) +
   labs(
     x = "Time (h)", y = "Total oligomer mass MO,TOT (uM)",
@@ -250,7 +250,7 @@ scan_one <- function(mod) {
     group_by(R) |>
     summarise(
       lipidic = (massLip - massNew)[which.max(time)],
-      total = massFibTot[which.max(time)],
+      total = mass_fib_total[which.max(time)],
       .groups = "drop"
     )
 }
@@ -307,8 +307,8 @@ ggplot(phys, aes(time, pureFibMass / 100, colour = seed_pct)) +
 # Short-lived oligomers reach a far higher relative abundance than the
 # long-lived (agitation) calibration: a structural signature of the Xu 2025
 # recalibration (45-65 fold higher oligomer abundance per the paper).
-phys_olig_peak <- max(phys$oligMassTot) / 100
-agit_olig_peak <- max(solve_one(mod_agit, monomer0 = 50)$oligMassTot) / 50
+phys_olig_peak <- max(phys$olig_mass_total) / 100
+agit_olig_peak <- max(solve_one(mod_agit, monomer0 = 50)$olig_mass_total) / 50
 stopifnot(phys_olig_peak > 10 * agit_olig_peak)
 ```
 

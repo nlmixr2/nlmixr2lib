@@ -165,8 +165,8 @@ Brekkan_2018_omalizumab <- function() {
 
     # Free and complex concentrations in nM (Supplement equations 6-8).
     C_COMP <- COMP / vc_complex
-    C_OMA_F <- (central - COMP) / vc
-    C_IGE_F <- (target_total - COMP) / v_ige
+    C_OMA_unbound <- (central - COMP) / vc
+    C_IGE_unbound <- (target_total - COMP) / v_ige
 
     # ------------------------------------------------------------------
     # 4. ODE system (Supplement Appendix 1, equations 1-3).
@@ -176,8 +176,8 @@ Brekkan_2018_omalizumab <- function() {
     #    already in nmol.
     # ------------------------------------------------------------------
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot * (1000 / MWX) - cl * C_OMA_F - cl_complex * C_COMP
-    d/dt(target_total) <- ksyn - cl_ige * C_IGE_F - cl_complex * C_COMP
+    d/dt(central) <- ka * depot * (1000 / MWX) - cl * C_OMA_unbound - cl_complex * C_COMP
+    d/dt(target_total) <- ksyn - cl_ige * C_IGE_unbound - cl_complex * C_COMP
 
     # Pretreatment total IgE is the steady state of the zero-order synthesis
     # and first-order loss balance, since no drug is present at t = 0:
@@ -190,9 +190,9 @@ Brekkan_2018_omalizumab <- function() {
     #    Total IgE in ng/mL        = (C_IGE_F + C_COMP) [nM] * MWE.
     #    Free IgE in ng/mL         = C_IGE_F [nM] * MWE.
     # ------------------------------------------------------------------
-    Cc <- (C_OMA_F + C_COMP) * MWX / 1000
-    IgE_total <- (C_IGE_F + C_COMP) * MWE
-    IgE_unbound <- C_IGE_F * MWE
+    Cc <- (C_OMA_unbound + C_COMP) * MWX / 1000
+    IgE_total <- (C_IGE_unbound + C_COMP) * MWE
+    IgE_unbound <- C_IGE_unbound * MWE
 
     Cc ~ lnorm(expSd)
     IgE_total ~ lnorm(expSd_IgE_total)

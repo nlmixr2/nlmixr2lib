@@ -256,7 +256,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # the complex concentration Ctol - Cfree, which is what Eq. 7 solves for
     # and what Eq. 9 uses. The mass-balance form below is algebraically
     # identical and better conditioned numerically.
-    bound  <- Cc_total - Cc_unbound
+    Cc_bound  <- Cc_total - Cc_unbound
 
     # ---- 4. ODE system (Jian 2025 Eqs. 5, 6, 9) -----------------------------
     # Eq. 5: dXa/dt = -ka * Xa, Xa(0) = Dose
@@ -265,8 +265,8 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     #        and the TMDD term = kint * bound * V.
     # Eq. 9: dRtol/dt = ksyn - kdeg*Rtol - (kint - kdeg)*(Ctol - Cfree)
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * Cc_unbound - kint * bound * vc
-    d/dt(target_total) <-  ksyn - kdeg * target_total - (kint - kdeg) * bound
+    d/dt(central)      <-  ka * depot - cl * Cc_unbound - kint * Cc_bound * vc
+    d/dt(target_total) <-  ksyn - kdeg * target_total - (kint - kdeg) * Cc_bound
 
     # Jian 2025 Eq. 9 initial condition: Rtol(0) = R0.
     target_total(0) <- rbase_target

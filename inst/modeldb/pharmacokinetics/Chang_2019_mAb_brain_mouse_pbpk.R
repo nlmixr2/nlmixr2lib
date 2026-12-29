@@ -47,28 +47,28 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
     bc_brain = list(analyte = "mAb", units = "nmol", specimen = "blood cell", verified = TRUE),
     heart_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     heart_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_heart = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    heart_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     lung_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     lung_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_lung = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    lung_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     muscle_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     muscle_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_muscle = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    muscle_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     skin_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     skin_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_skin = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    skin_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     adipose_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     adipose_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_adipose = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    adipose_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     bone_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     bone_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_bone = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    bone_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     kidney_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     kidney_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_kidney = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    kidney_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     liver_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     liver_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_liver = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    liver_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     small_intestine_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     small_intestine_endosome_bound = list(
       analyte = "FcRn-bound mAb",
@@ -76,7 +76,7 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
       specimen = "endosome",
       verified = TRUE
     ),
-    fr_small_intestine = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    small_intestine_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     large_intestine_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     large_intestine_endosome_bound = list(
       analyte = "FcRn-bound mAb",
@@ -84,24 +84,24 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
       specimen = "endosome",
       verified = TRUE
     ),
-    fr_large_intestine = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    large_intestine_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     pancreas_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     pancreas_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_pancreas = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    pancreas_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     thymus_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     thymus_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_thymus = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    thymus_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     spleen_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     spleen_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_spleen = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    spleen_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     other_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     other_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    fr_other = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
-    bbb_endo_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    bbb_endo_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
+    other_fcrn_unbound = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
+    bbb_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
+    bbb_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     bbb_fcrn = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
-    bcsfb_endo_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
-    bcsfb_endo_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
+    bcsfb_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "endosome", verified = TRUE),
+    bcsfb_endosome_bound = list(analyte = "FcRn-bound mAb", units = "nmol", specimen = "endosome", verified = TRUE),
     bcsfb_fcrn = list(analyte = "FcRn", units = "nmol", specimen = "endosome", verified = TRUE),
     is_heart = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = TRUE),
     is_lung = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = TRUE),
@@ -261,63 +261,63 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
     cv_bcc <- bcc    / v_bcc
     cv_ln  <- lnode  / v_lnode
 
-    cv_ht <- vp_heart / v_ht_vp; cb_ht <- bc_heart / v_ht_bc; c_ht_endo_unbound <- heart_endosome_unbound / v_ht_e
-    c_ht_endo_bound <- heart_endosome_bound / v_ht_e; c_ht_fcrn_unbound <- fr_heart / v_ht_e; cis_ht <- is_heart / v_ht_is
-    cv_lu <- vp_lung / v_lu_vp; cb_lu <- bc_lung / v_lu_bc; c_lu_endo_unbound <- lung_endosome_unbound / v_lu_e
-    c_lu_endo_bound <- lung_endosome_bound / v_lu_e; c_lu_fcrn_unbound <- fr_lung / v_lu_e; cis_lu <- is_lung / v_lu_is
-    cv_mu <- vp_muscle / v_mu_vp; cb_mu <- bc_muscle / v_mu_bc; c_mu_endo_unbound <- muscle_endosome_unbound / v_mu_e
-    c_mu_endo_bound <- muscle_endosome_bound / v_mu_e; c_mu_fcrn_unbound <- fr_muscle / v_mu_e; cis_mu <- is_muscle / v_mu_is
-    cv_sk <- vp_skin / v_sk_vp; cb_sk <- bc_skin / v_sk_bc; c_sk_endo_unbound <- skin_endosome_unbound / v_sk_e
-    c_sk_endo_bound <- skin_endosome_bound / v_sk_e; c_sk_fcrn_unbound <- fr_skin / v_sk_e; cis_sk <- is_skin / v_sk_is
-    cv_ad <- vp_adipose / v_ad_vp; cb_ad <- bc_adipose / v_ad_bc; c_ad_endo_unbound <- adipose_endosome_unbound / v_ad_e
-    c_ad_endo_bound <- adipose_endosome_bound / v_ad_e; c_ad_fcrn_unbound <- fr_adipose / v_ad_e; cis_ad <- is_adipose / v_ad_is
-    cv_bo <- vp_bone / v_bo_vp; cb_bo <- bc_bone / v_bo_bc; c_bo_endo_unbound <- bone_endosome_unbound / v_bo_e
-    c_bo_endo_bound <- bone_endosome_bound / v_bo_e; c_bo_fcrn_unbound <- fr_bone / v_bo_e; cis_bo <- is_bone / v_bo_is
-    cv_ki <- vp_kidney / v_ki_vp; cb_ki <- bc_kidney / v_ki_bc; c_ki_endo_unbound <- kidney_endosome_unbound / v_ki_e
-    c_ki_endo_bound <- kidney_endosome_bound / v_ki_e; c_ki_fcrn_unbound <- fr_kidney / v_ki_e; cis_ki <- is_kidney / v_ki_is
-    cv_li <- vp_liver / v_li_vp; cb_li <- bc_liver / v_li_bc; c_li_endo_unbound <- liver_endosome_unbound / v_li_e
-    c_li_endo_bound <- liver_endosome_bound / v_li_e; c_li_fcrn_unbound <- fr_liver / v_li_e; cis_li <- is_liver / v_li_is
-    cv_si <- vp_small_intestine / v_si_vp; cb_si <- bc_small_intestine / v_si_bc; c_si_endo_unbound <- small_intestine_endosome_unbound / v_si_e
-    c_si_endo_bound <- small_intestine_endosome_bound / v_si_e; c_si_fcrn_unbound <- fr_small_intestine / v_si_e; cis_si <- is_small_intestine / v_si_is
-    cv_lr <- vp_large_intestine / v_lr_vp; cb_lr <- bc_large_intestine / v_lr_bc; c_lr_endo_unbound <- large_intestine_endosome_unbound / v_lr_e
-    c_lr_endo_bound <- large_intestine_endosome_bound / v_lr_e; c_lr_fcrn_unbound <- fr_large_intestine / v_lr_e; cis_lr <- is_large_intestine / v_lr_is
-    cv_pa <- vp_pancreas / v_pa_vp; cb_pa <- bc_pancreas / v_pa_bc; c_pa_endo_unbound <- pancreas_endosome_unbound / v_pa_e
-    c_pa_endo_bound <- pancreas_endosome_bound / v_pa_e; c_pa_fcrn_unbound <- fr_pancreas / v_pa_e; cis_pa <- is_pancreas / v_pa_is
-    cv_th <- vp_thymus / v_th_vp; cb_th <- bc_thymus / v_th_bc; c_th_endo_unbound <- thymus_endosome_unbound / v_th_e
-    c_th_endo_bound <- thymus_endosome_bound / v_th_e; c_th_fcrn_unbound <- fr_thymus / v_th_e; cis_th <- is_thymus / v_th_is
-    cv_sp <- vp_spleen / v_sp_vp; cb_sp <- bc_spleen / v_sp_bc; c_sp_endo_unbound <- spleen_endosome_unbound / v_sp_e
-    c_sp_endo_bound <- spleen_endosome_bound / v_sp_e; c_sp_fcrn_unbound <- fr_spleen / v_sp_e; cis_sp <- is_spleen / v_sp_is
-    cv_ot <- vp_other / v_ot_vp; cb_ot <- bc_other / v_ot_bc; c_ot_endo_unbound <- other_endosome_unbound / v_ot_e
-    c_ot_endo_bound <- other_endosome_bound / v_ot_e; c_ot_fcrn_unbound <- fr_other / v_ot_e; cis_ot <- is_other / v_ot_is
+    cv_ht <- vp_heart / v_ht_vp; cb_ht <- bc_heart / v_ht_bc; c_ht_endosome_unbound <- heart_endosome_unbound / v_ht_e
+    c_ht_endosome_bound <- heart_endosome_bound / v_ht_e; c_ht_fcrn_unbound <- heart_fcrn_unbound / v_ht_e; cis_ht <- is_heart / v_ht_is
+    cv_lu <- vp_lung / v_lu_vp; cb_lu <- bc_lung / v_lu_bc; c_lu_endosome_unbound <- lung_endosome_unbound / v_lu_e
+    c_lu_endosome_bound <- lung_endosome_bound / v_lu_e; c_lu_fcrn_unbound <- lung_fcrn_unbound / v_lu_e; cis_lu <- is_lung / v_lu_is
+    cv_mu <- vp_muscle / v_mu_vp; cb_mu <- bc_muscle / v_mu_bc; c_mu_endosome_unbound <- muscle_endosome_unbound / v_mu_e
+    c_mu_endosome_bound <- muscle_endosome_bound / v_mu_e; c_mu_fcrn_unbound <- muscle_fcrn_unbound / v_mu_e; cis_mu <- is_muscle / v_mu_is
+    cv_sk <- vp_skin / v_sk_vp; cb_sk <- bc_skin / v_sk_bc; c_sk_endosome_unbound <- skin_endosome_unbound / v_sk_e
+    c_sk_endosome_bound <- skin_endosome_bound / v_sk_e; c_sk_fcrn_unbound <- skin_fcrn_unbound / v_sk_e; cis_sk <- is_skin / v_sk_is
+    cv_ad <- vp_adipose / v_ad_vp; cb_ad <- bc_adipose / v_ad_bc; c_ad_endosome_unbound <- adipose_endosome_unbound / v_ad_e
+    c_ad_endosome_bound <- adipose_endosome_bound / v_ad_e; c_ad_fcrn_unbound <- adipose_fcrn_unbound / v_ad_e; cis_ad <- is_adipose / v_ad_is
+    cv_bo <- vp_bone / v_bo_vp; cb_bo <- bc_bone / v_bo_bc; c_bo_endosome_unbound <- bone_endosome_unbound / v_bo_e
+    c_bo_endosome_bound <- bone_endosome_bound / v_bo_e; c_bo_fcrn_unbound <- bone_fcrn_unbound / v_bo_e; cis_bo <- is_bone / v_bo_is
+    cv_ki <- vp_kidney / v_ki_vp; cb_ki <- bc_kidney / v_ki_bc; c_ki_endosome_unbound <- kidney_endosome_unbound / v_ki_e
+    c_ki_endosome_bound <- kidney_endosome_bound / v_ki_e; c_ki_fcrn_unbound <- kidney_fcrn_unbound / v_ki_e; cis_ki <- is_kidney / v_ki_is
+    cv_li <- vp_liver / v_li_vp; cb_li <- bc_liver / v_li_bc; c_li_endosome_unbound <- liver_endosome_unbound / v_li_e
+    c_li_endosome_bound <- liver_endosome_bound / v_li_e; c_li_fcrn_unbound <- liver_fcrn_unbound / v_li_e; cis_li <- is_liver / v_li_is
+    cv_si <- vp_small_intestine / v_si_vp; cb_si <- bc_small_intestine / v_si_bc; c_si_endosome_unbound <- small_intestine_endosome_unbound / v_si_e
+    c_si_endosome_bound <- small_intestine_endosome_bound / v_si_e; c_si_fcrn_unbound <- small_intestine_fcrn_unbound / v_si_e; cis_si <- is_small_intestine / v_si_is
+    cv_lr <- vp_large_intestine / v_lr_vp; cb_lr <- bc_large_intestine / v_lr_bc; c_lr_endosome_unbound <- large_intestine_endosome_unbound / v_lr_e
+    c_lr_endosome_bound <- large_intestine_endosome_bound / v_lr_e; c_lr_fcrn_unbound <- large_intestine_fcrn_unbound / v_lr_e; cis_lr <- is_large_intestine / v_lr_is
+    cv_pa <- vp_pancreas / v_pa_vp; cb_pa <- bc_pancreas / v_pa_bc; c_pa_endosome_unbound <- pancreas_endosome_unbound / v_pa_e
+    c_pa_endosome_bound <- pancreas_endosome_bound / v_pa_e; c_pa_fcrn_unbound <- pancreas_fcrn_unbound / v_pa_e; cis_pa <- is_pancreas / v_pa_is
+    cv_th <- vp_thymus / v_th_vp; cb_th <- bc_thymus / v_th_bc; c_th_endosome_unbound <- thymus_endosome_unbound / v_th_e
+    c_th_endosome_bound <- thymus_endosome_bound / v_th_e; c_th_fcrn_unbound <- thymus_fcrn_unbound / v_th_e; cis_th <- is_thymus / v_th_is
+    cv_sp <- vp_spleen / v_sp_vp; cb_sp <- bc_spleen / v_sp_bc; c_sp_endosome_unbound <- spleen_endosome_unbound / v_sp_e
+    c_sp_endosome_bound <- spleen_endosome_bound / v_sp_e; c_sp_fcrn_unbound <- spleen_fcrn_unbound / v_sp_e; cis_sp <- is_spleen / v_sp_is
+    cv_ot <- vp_other / v_ot_vp; cb_ot <- bc_other / v_ot_bc; c_ot_endosome_unbound <- other_endosome_unbound / v_ot_e
+    c_ot_endosome_bound <- other_endosome_bound / v_ot_e; c_ot_fcrn_unbound <- other_fcrn_unbound / v_ot_e; cis_ot <- is_other / v_ot_is
 
     cv_br     <- vp_brain / v_br_vp; cb_br <- bc_brain / v_br_bc; cis_br <- is_brain / v_br_is
-    c_bbb_unbound   <- bbb_endo_unbound / v_bbb;   c_bbb_bound   <- bbb_endo_bound / v_bbb;   c_bbb_fr   <- bbb_fcrn / v_bbb
-    c_bcsfb_unbound <- bcsfb_endo_unbound / v_bcsfb; c_bcsfb_bound <- bcsfb_endo_bound / v_bcsfb; c_bcsfb_fr <- bcsfb_fcrn / v_bcsfb
+    c_bbb_unbound   <- bbb_endosome_unbound / v_bbb;   c_bbb_bound   <- bbb_endosome_bound / v_bbb;   c_bbb_fr   <- bbb_fcrn / v_bbb
+    c_bcsfb_unbound <- bcsfb_endosome_unbound / v_bcsfb; c_bcsfb_bound <- bcsfb_endosome_bound / v_bcsfb; c_bcsfb_fr <- bcsfb_fcrn / v_bcsfb
     c_lv  <- brain_csf_lv  / v_lv
     c_tfv <- brain_csf_tfv / v_tfv
     c_cm  <- brain_csf_cm  / v_cm
     c_sas <- brain_csf_sas / v_sas
 
     # === Vascular plasma ODEs (Eq 16, Eq 21, and brain Eq 4) ===
-    d/dt(vp_heart) <- q_ht * cv_lu - (q_ht - l_ht) * cv_ht - (1 - sv_ht) * l_ht * cv_ht - cl_uptake_ht * cv_ht + cl_uptake_ht * fr * c_ht_endo_bound
-    d/dt(vp_lung) <- (q_lu + l_lu) * cv_p - q_lu * cv_lu - (1 - sv_lu) * l_lu * cv_lu - cl_uptake_lu * cv_lu + cl_uptake_lu * fr * c_lu_endo_bound
-    d/dt(vp_muscle) <- q_mu * cv_lu - (q_mu - l_mu) * cv_mu - (1 - sv_mu) * l_mu * cv_mu - cl_uptake_mu * cv_mu + cl_uptake_mu * fr * c_mu_endo_bound
-    d/dt(vp_skin) <- q_sk * cv_lu - (q_sk - l_sk) * cv_sk - (1 - sv_sk) * l_sk * cv_sk - cl_uptake_sk * cv_sk + cl_uptake_sk * fr * c_sk_endo_bound
-    d/dt(vp_adipose) <- q_ad * cv_lu - (q_ad - l_ad) * cv_ad - (1 - sv_ad) * l_ad * cv_ad - cl_uptake_ad * cv_ad + cl_uptake_ad * fr * c_ad_endo_bound
-    d/dt(vp_bone) <- q_bo * cv_lu - (q_bo - l_bo) * cv_bo - (1 - sv_bo) * l_bo * cv_bo - cl_uptake_bo * cv_bo + cl_uptake_bo * fr * c_bo_endo_bound
-    d/dt(vp_kidney) <- q_ki * cv_lu - (q_ki - l_ki) * cv_ki - (1 - sv_ki) * l_ki * cv_ki - cl_uptake_ki * cv_ki + cl_uptake_ki * fr * c_ki_endo_bound
-    d/dt(vp_small_intestine) <- q_si * cv_lu - (q_si - l_si) * cv_si - (1 - sv_si) * l_si * cv_si - cl_uptake_si * cv_si + cl_uptake_si * fr * c_si_endo_bound
-    d/dt(vp_large_intestine) <- q_lr * cv_lu - (q_lr - l_lr) * cv_lr - (1 - sv_lr) * l_lr * cv_lr - cl_uptake_lr * cv_lr + cl_uptake_lr * fr * c_lr_endo_bound
-    d/dt(vp_pancreas) <- q_pa * cv_lu - (q_pa - l_pa) * cv_pa - (1 - sv_pa) * l_pa * cv_pa - cl_uptake_pa * cv_pa + cl_uptake_pa * fr * c_pa_endo_bound
-    d/dt(vp_thymus) <- q_th * cv_lu - (q_th - l_th) * cv_th - (1 - sv_th) * l_th * cv_th - cl_uptake_th * cv_th + cl_uptake_th * fr * c_th_endo_bound
-    d/dt(vp_spleen) <- q_sp * cv_lu - (q_sp - l_sp) * cv_sp - (1 - sv_sp) * l_sp * cv_sp - cl_uptake_sp * cv_sp + cl_uptake_sp * fr * c_sp_endo_bound
-    d/dt(vp_other) <- q_ot * cv_lu - (q_ot - l_ot) * cv_ot - (1 - sv_ot) * l_ot * cv_ot - cl_uptake_ot * cv_ot + cl_uptake_ot * fr * c_ot_endo_bound
+    d/dt(vp_heart) <- q_ht * cv_lu - (q_ht - l_ht) * cv_ht - (1 - sv_ht) * l_ht * cv_ht - cl_uptake_ht * cv_ht + cl_uptake_ht * fr * c_ht_endosome_bound
+    d/dt(vp_lung) <- (q_lu + l_lu) * cv_p - q_lu * cv_lu - (1 - sv_lu) * l_lu * cv_lu - cl_uptake_lu * cv_lu + cl_uptake_lu * fr * c_lu_endosome_bound
+    d/dt(vp_muscle) <- q_mu * cv_lu - (q_mu - l_mu) * cv_mu - (1 - sv_mu) * l_mu * cv_mu - cl_uptake_mu * cv_mu + cl_uptake_mu * fr * c_mu_endosome_bound
+    d/dt(vp_skin) <- q_sk * cv_lu - (q_sk - l_sk) * cv_sk - (1 - sv_sk) * l_sk * cv_sk - cl_uptake_sk * cv_sk + cl_uptake_sk * fr * c_sk_endosome_bound
+    d/dt(vp_adipose) <- q_ad * cv_lu - (q_ad - l_ad) * cv_ad - (1 - sv_ad) * l_ad * cv_ad - cl_uptake_ad * cv_ad + cl_uptake_ad * fr * c_ad_endosome_bound
+    d/dt(vp_bone) <- q_bo * cv_lu - (q_bo - l_bo) * cv_bo - (1 - sv_bo) * l_bo * cv_bo - cl_uptake_bo * cv_bo + cl_uptake_bo * fr * c_bo_endosome_bound
+    d/dt(vp_kidney) <- q_ki * cv_lu - (q_ki - l_ki) * cv_ki - (1 - sv_ki) * l_ki * cv_ki - cl_uptake_ki * cv_ki + cl_uptake_ki * fr * c_ki_endosome_bound
+    d/dt(vp_small_intestine) <- q_si * cv_lu - (q_si - l_si) * cv_si - (1 - sv_si) * l_si * cv_si - cl_uptake_si * cv_si + cl_uptake_si * fr * c_si_endosome_bound
+    d/dt(vp_large_intestine) <- q_lr * cv_lu - (q_lr - l_lr) * cv_lr - (1 - sv_lr) * l_lr * cv_lr - cl_uptake_lr * cv_lr + cl_uptake_lr * fr * c_lr_endosome_bound
+    d/dt(vp_pancreas) <- q_pa * cv_lu - (q_pa - l_pa) * cv_pa - (1 - sv_pa) * l_pa * cv_pa - cl_uptake_pa * cv_pa + cl_uptake_pa * fr * c_pa_endosome_bound
+    d/dt(vp_thymus) <- q_th * cv_lu - (q_th - l_th) * cv_th - (1 - sv_th) * l_th * cv_th - cl_uptake_th * cv_th + cl_uptake_th * fr * c_th_endosome_bound
+    d/dt(vp_spleen) <- q_sp * cv_lu - (q_sp - l_sp) * cv_sp - (1 - sv_sp) * l_sp * cv_sp - cl_uptake_sp * cv_sp + cl_uptake_sp * fr * c_sp_endosome_bound
+    d/dt(vp_other) <- q_ot * cv_lu - (q_ot - l_ot) * cv_ot - (1 - sv_ot) * l_ot * cv_ot - cl_uptake_ot * cv_ot + cl_uptake_ot * fr * c_ot_endosome_bound
     qsum_li <- (q_li - l_li) + (q_sp - l_sp) + (q_pa - l_pa) + (q_si - l_si) + (q_lr - l_lr)
     d/dt(vp_liver) <- q_li * cv_lu +
                       (q_sp - l_sp) * cv_sp + (q_pa - l_pa) * cv_pa +
                       (q_si - l_si) * cv_si + (q_lr - l_lr) * cv_lr -
                       qsum_li * cv_li - (1 - sv_li) * l_li * cv_li -
-                      cl_uptake_li * cv_li + cl_uptake_li * fr * c_li_endo_bound
+                      cl_uptake_li * cv_li + cl_uptake_li * fr * c_li_endosome_bound
     d/dt(vp_brain) <- q_br * cv_lu - (q_br - l_br) * cv_br -
                       (1 - sig_v_bbb) * q_isf * cv_br -
                       (1 - sig_v_bcsfb) * q_csf * cv_br -
@@ -344,92 +344,92 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
                       bcq_si * cb_si + bcq_lr * cb_lr - bcqsum_li * cb_li
 
     # === Peripheral tissue endosomal ODEs (Eqs 17, 18, 20) ===
-    bind_ht <- kon * c_ht_endo_unbound * c_ht_fcrn_unbound * v_ht_e; unbinding_ht <- koff * heart_endosome_bound
+    bind_ht <- kon * c_ht_endosome_unbound * c_ht_fcrn_unbound * v_ht_e; unbinding_ht <- koff * heart_endosome_bound
     d/dt(heart_endosome_unbound) <- cl_uptake_ht * (cv_ht + cis_ht) - bind_ht + unbinding_ht - kdeg * heart_endosome_unbound
-    d/dt(heart_endosome_bound) <- bind_ht - unbinding_ht - cl_uptake_ht * c_ht_endo_bound
-    d/dt(fr_heart) <- unbinding_ht - bind_ht + cl_uptake_ht * c_ht_endo_bound
-    bind_lu <- kon * c_lu_endo_unbound * c_lu_fcrn_unbound * v_lu_e; unbinding_lu <- koff * lung_endosome_bound
+    d/dt(heart_endosome_bound) <- bind_ht - unbinding_ht - cl_uptake_ht * c_ht_endosome_bound
+    d/dt(heart_fcrn_unbound) <- unbinding_ht - bind_ht + cl_uptake_ht * c_ht_endosome_bound
+    bind_lu <- kon * c_lu_endosome_unbound * c_lu_fcrn_unbound * v_lu_e; unbinding_lu <- koff * lung_endosome_bound
     d/dt(lung_endosome_unbound) <- cl_uptake_lu * (cv_lu + cis_lu) - bind_lu + unbinding_lu - kdeg * lung_endosome_unbound
-    d/dt(lung_endosome_bound) <- bind_lu - unbinding_lu - cl_uptake_lu * c_lu_endo_bound
-    d/dt(fr_lung) <- unbinding_lu - bind_lu + cl_uptake_lu * c_lu_endo_bound
-    bind_mu <- kon * c_mu_endo_unbound * c_mu_fcrn_unbound * v_mu_e; unbinding_mu <- koff * muscle_endosome_bound
+    d/dt(lung_endosome_bound) <- bind_lu - unbinding_lu - cl_uptake_lu * c_lu_endosome_bound
+    d/dt(lung_fcrn_unbound) <- unbinding_lu - bind_lu + cl_uptake_lu * c_lu_endosome_bound
+    bind_mu <- kon * c_mu_endosome_unbound * c_mu_fcrn_unbound * v_mu_e; unbinding_mu <- koff * muscle_endosome_bound
     d/dt(muscle_endosome_unbound) <- cl_uptake_mu * (cv_mu + cis_mu) - bind_mu + unbinding_mu - kdeg * muscle_endosome_unbound
-    d/dt(muscle_endosome_bound) <- bind_mu - unbinding_mu - cl_uptake_mu * c_mu_endo_bound
-    d/dt(fr_muscle) <- unbinding_mu - bind_mu + cl_uptake_mu * c_mu_endo_bound
-    bind_sk <- kon * c_sk_endo_unbound * c_sk_fcrn_unbound * v_sk_e; unbinding_sk <- koff * skin_endosome_bound
+    d/dt(muscle_endosome_bound) <- bind_mu - unbinding_mu - cl_uptake_mu * c_mu_endosome_bound
+    d/dt(muscle_fcrn_unbound) <- unbinding_mu - bind_mu + cl_uptake_mu * c_mu_endosome_bound
+    bind_sk <- kon * c_sk_endosome_unbound * c_sk_fcrn_unbound * v_sk_e; unbinding_sk <- koff * skin_endosome_bound
     d/dt(skin_endosome_unbound) <- cl_uptake_sk * (cv_sk + cis_sk) - bind_sk + unbinding_sk - kdeg * skin_endosome_unbound
-    d/dt(skin_endosome_bound) <- bind_sk - unbinding_sk - cl_uptake_sk * c_sk_endo_bound
-    d/dt(fr_skin) <- unbinding_sk - bind_sk + cl_uptake_sk * c_sk_endo_bound
-    bind_ad <- kon * c_ad_endo_unbound * c_ad_fcrn_unbound * v_ad_e; unbinding_ad <- koff * adipose_endosome_bound
+    d/dt(skin_endosome_bound) <- bind_sk - unbinding_sk - cl_uptake_sk * c_sk_endosome_bound
+    d/dt(skin_fcrn_unbound) <- unbinding_sk - bind_sk + cl_uptake_sk * c_sk_endosome_bound
+    bind_ad <- kon * c_ad_endosome_unbound * c_ad_fcrn_unbound * v_ad_e; unbinding_ad <- koff * adipose_endosome_bound
     d/dt(adipose_endosome_unbound) <- cl_uptake_ad * (cv_ad + cis_ad) - bind_ad + unbinding_ad - kdeg * adipose_endosome_unbound
-    d/dt(adipose_endosome_bound) <- bind_ad - unbinding_ad - cl_uptake_ad * c_ad_endo_bound
-    d/dt(fr_adipose) <- unbinding_ad - bind_ad + cl_uptake_ad * c_ad_endo_bound
-    bind_bo <- kon * c_bo_endo_unbound * c_bo_fcrn_unbound * v_bo_e; unbinding_bo <- koff * bone_endosome_bound
+    d/dt(adipose_endosome_bound) <- bind_ad - unbinding_ad - cl_uptake_ad * c_ad_endosome_bound
+    d/dt(adipose_fcrn_unbound) <- unbinding_ad - bind_ad + cl_uptake_ad * c_ad_endosome_bound
+    bind_bo <- kon * c_bo_endosome_unbound * c_bo_fcrn_unbound * v_bo_e; unbinding_bo <- koff * bone_endosome_bound
     d/dt(bone_endosome_unbound) <- cl_uptake_bo * (cv_bo + cis_bo) - bind_bo + unbinding_bo - kdeg * bone_endosome_unbound
-    d/dt(bone_endosome_bound) <- bind_bo - unbinding_bo - cl_uptake_bo * c_bo_endo_bound
-    d/dt(fr_bone) <- unbinding_bo - bind_bo + cl_uptake_bo * c_bo_endo_bound
-    bind_ki <- kon * c_ki_endo_unbound * c_ki_fcrn_unbound * v_ki_e; unbinding_ki <- koff * kidney_endosome_bound
+    d/dt(bone_endosome_bound) <- bind_bo - unbinding_bo - cl_uptake_bo * c_bo_endosome_bound
+    d/dt(bone_fcrn_unbound) <- unbinding_bo - bind_bo + cl_uptake_bo * c_bo_endosome_bound
+    bind_ki <- kon * c_ki_endosome_unbound * c_ki_fcrn_unbound * v_ki_e; unbinding_ki <- koff * kidney_endosome_bound
     d/dt(kidney_endosome_unbound) <- cl_uptake_ki * (cv_ki + cis_ki) - bind_ki + unbinding_ki - kdeg * kidney_endosome_unbound
-    d/dt(kidney_endosome_bound) <- bind_ki - unbinding_ki - cl_uptake_ki * c_ki_endo_bound
-    d/dt(fr_kidney) <- unbinding_ki - bind_ki + cl_uptake_ki * c_ki_endo_bound
-    bind_li <- kon * c_li_endo_unbound * c_li_fcrn_unbound * v_li_e; unbinding_li <- koff * liver_endosome_bound
+    d/dt(kidney_endosome_bound) <- bind_ki - unbinding_ki - cl_uptake_ki * c_ki_endosome_bound
+    d/dt(kidney_fcrn_unbound) <- unbinding_ki - bind_ki + cl_uptake_ki * c_ki_endosome_bound
+    bind_li <- kon * c_li_endosome_unbound * c_li_fcrn_unbound * v_li_e; unbinding_li <- koff * liver_endosome_bound
     d/dt(liver_endosome_unbound) <- cl_uptake_li * (cv_li + cis_li) - bind_li + unbinding_li - kdeg * liver_endosome_unbound
-    d/dt(liver_endosome_bound) <- bind_li - unbinding_li - cl_uptake_li * c_li_endo_bound
-    d/dt(fr_liver) <- unbinding_li - bind_li + cl_uptake_li * c_li_endo_bound
-    bind_si <- kon * c_si_endo_unbound * c_si_fcrn_unbound * v_si_e; unbinding_si <- koff * small_intestine_endosome_bound
+    d/dt(liver_endosome_bound) <- bind_li - unbinding_li - cl_uptake_li * c_li_endosome_bound
+    d/dt(liver_fcrn_unbound) <- unbinding_li - bind_li + cl_uptake_li * c_li_endosome_bound
+    bind_si <- kon * c_si_endosome_unbound * c_si_fcrn_unbound * v_si_e; unbinding_si <- koff * small_intestine_endosome_bound
     d/dt(small_intestine_endosome_unbound) <- cl_uptake_si * (cv_si + cis_si) - bind_si + unbinding_si - kdeg * small_intestine_endosome_unbound
-    d/dt(small_intestine_endosome_bound) <- bind_si - unbinding_si - cl_uptake_si * c_si_endo_bound
-    d/dt(fr_small_intestine) <- unbinding_si - bind_si + cl_uptake_si * c_si_endo_bound
-    bind_lr <- kon * c_lr_endo_unbound * c_lr_fcrn_unbound * v_lr_e; unbinding_lr <- koff * large_intestine_endosome_bound
+    d/dt(small_intestine_endosome_bound) <- bind_si - unbinding_si - cl_uptake_si * c_si_endosome_bound
+    d/dt(small_intestine_fcrn_unbound) <- unbinding_si - bind_si + cl_uptake_si * c_si_endosome_bound
+    bind_lr <- kon * c_lr_endosome_unbound * c_lr_fcrn_unbound * v_lr_e; unbinding_lr <- koff * large_intestine_endosome_bound
     d/dt(large_intestine_endosome_unbound) <- cl_uptake_lr * (cv_lr + cis_lr) - bind_lr + unbinding_lr - kdeg * large_intestine_endosome_unbound
-    d/dt(large_intestine_endosome_bound) <- bind_lr - unbinding_lr - cl_uptake_lr * c_lr_endo_bound
-    d/dt(fr_large_intestine) <- unbinding_lr - bind_lr + cl_uptake_lr * c_lr_endo_bound
-    bind_pa <- kon * c_pa_endo_unbound * c_pa_fcrn_unbound * v_pa_e; unbinding_pa <- koff * pancreas_endosome_bound
+    d/dt(large_intestine_endosome_bound) <- bind_lr - unbinding_lr - cl_uptake_lr * c_lr_endosome_bound
+    d/dt(large_intestine_fcrn_unbound) <- unbinding_lr - bind_lr + cl_uptake_lr * c_lr_endosome_bound
+    bind_pa <- kon * c_pa_endosome_unbound * c_pa_fcrn_unbound * v_pa_e; unbinding_pa <- koff * pancreas_endosome_bound
     d/dt(pancreas_endosome_unbound) <- cl_uptake_pa * (cv_pa + cis_pa) - bind_pa + unbinding_pa - kdeg * pancreas_endosome_unbound
-    d/dt(pancreas_endosome_bound) <- bind_pa - unbinding_pa - cl_uptake_pa * c_pa_endo_bound
-    d/dt(fr_pancreas) <- unbinding_pa - bind_pa + cl_uptake_pa * c_pa_endo_bound
-    bind_th <- kon * c_th_endo_unbound * c_th_fcrn_unbound * v_th_e; unbinding_th <- koff * thymus_endosome_bound
+    d/dt(pancreas_endosome_bound) <- bind_pa - unbinding_pa - cl_uptake_pa * c_pa_endosome_bound
+    d/dt(pancreas_fcrn_unbound) <- unbinding_pa - bind_pa + cl_uptake_pa * c_pa_endosome_bound
+    bind_th <- kon * c_th_endosome_unbound * c_th_fcrn_unbound * v_th_e; unbinding_th <- koff * thymus_endosome_bound
     d/dt(thymus_endosome_unbound) <- cl_uptake_th * (cv_th + cis_th) - bind_th + unbinding_th - kdeg * thymus_endosome_unbound
-    d/dt(thymus_endosome_bound) <- bind_th - unbinding_th - cl_uptake_th * c_th_endo_bound
-    d/dt(fr_thymus) <- unbinding_th - bind_th + cl_uptake_th * c_th_endo_bound
-    bind_sp <- kon * c_sp_endo_unbound * c_sp_fcrn_unbound * v_sp_e; unbinding_sp <- koff * spleen_endosome_bound
+    d/dt(thymus_endosome_bound) <- bind_th - unbinding_th - cl_uptake_th * c_th_endosome_bound
+    d/dt(thymus_fcrn_unbound) <- unbinding_th - bind_th + cl_uptake_th * c_th_endosome_bound
+    bind_sp <- kon * c_sp_endosome_unbound * c_sp_fcrn_unbound * v_sp_e; unbinding_sp <- koff * spleen_endosome_bound
     d/dt(spleen_endosome_unbound) <- cl_uptake_sp * (cv_sp + cis_sp) - bind_sp + unbinding_sp - kdeg * spleen_endosome_unbound
-    d/dt(spleen_endosome_bound) <- bind_sp - unbinding_sp - cl_uptake_sp * c_sp_endo_bound
-    d/dt(fr_spleen) <- unbinding_sp - bind_sp + cl_uptake_sp * c_sp_endo_bound
-    bind_ot <- kon * c_ot_endo_unbound * c_ot_fcrn_unbound * v_ot_e; unbinding_ot <- koff * other_endosome_bound
+    d/dt(spleen_endosome_bound) <- bind_sp - unbinding_sp - cl_uptake_sp * c_sp_endosome_bound
+    d/dt(spleen_fcrn_unbound) <- unbinding_sp - bind_sp + cl_uptake_sp * c_sp_endosome_bound
+    bind_ot <- kon * c_ot_endosome_unbound * c_ot_fcrn_unbound * v_ot_e; unbinding_ot <- koff * other_endosome_bound
     d/dt(other_endosome_unbound) <- cl_uptake_ot * (cv_ot + cis_ot) - bind_ot + unbinding_ot - kdeg * other_endosome_unbound
-    d/dt(other_endosome_bound) <- bind_ot - unbinding_ot - cl_uptake_ot * c_ot_endo_bound
-    d/dt(fr_other) <- unbinding_ot - bind_ot + cl_uptake_ot * c_ot_endo_bound
+    d/dt(other_endosome_bound) <- bind_ot - unbinding_ot - cl_uptake_ot * c_ot_endosome_bound
+    d/dt(other_fcrn_unbound) <- unbinding_ot - bind_ot + cl_uptake_ot * c_ot_endosome_bound
 
     # === Brain BBB endosomal ODEs (Eqs 5, 6, 20) ===
-    bind_bbb <- kon * c_bbb_unbound * c_bbb_fr * v_bbb; unbinding_bbb <- koff * bbb_endo_bound
-    d/dt(bbb_endo_unbound) <- cl_uptake_bbb * (cv_br + cis_br) - bind_bbb + unbinding_bbb - kdeg * bbb_endo_unbound
-    d/dt(bbb_endo_bound) <- bind_bbb - unbinding_bbb - cl_uptake_bbb * c_bbb_bound
+    bind_bbb <- kon * c_bbb_unbound * c_bbb_fr * v_bbb; unbinding_bbb <- koff * bbb_endosome_bound
+    d/dt(bbb_endosome_unbound) <- cl_uptake_bbb * (cv_br + cis_br) - bind_bbb + unbinding_bbb - kdeg * bbb_endosome_unbound
+    d/dt(bbb_endosome_bound) <- bind_bbb - unbinding_bbb - cl_uptake_bbb * c_bbb_bound
     d/dt(bbb_fcrn)   <- unbinding_bbb - bind_bbb + cl_uptake_bbb * c_bbb_bound
 
     # === Brain BCSFB endosomal ODEs (Eqs 9, 10, 20) ===
-    bind_bcsfb <- kon * c_bcsfb_unbound * c_bcsfb_fr * v_bcsfb; unbinding_bcsfb <- koff * bcsfb_endo_bound
-    d/dt(bcsfb_endo_unbound) <- cl_uptake_bcsfb * cv_br + f_lv * cl_uptake_bcsfb * c_lv +
+    bind_bcsfb <- kon * c_bcsfb_unbound * c_bcsfb_fr * v_bcsfb; unbinding_bcsfb <- koff * bcsfb_endosome_bound
+    d/dt(bcsfb_endosome_unbound) <- cl_uptake_bcsfb * cv_br + f_lv * cl_uptake_bcsfb * c_lv +
                           (1 - f_lv) * cl_uptake_bcsfb * c_tfv -
-                          bind_bcsfb + unbinding_bcsfb - kdeg * bcsfb_endo_unbound
-    d/dt(bcsfb_endo_bound) <- bind_bcsfb - unbinding_bcsfb - cl_uptake_bcsfb * c_bcsfb_bound
+                          bind_bcsfb + unbinding_bcsfb - kdeg * bcsfb_endosome_unbound
+    d/dt(bcsfb_endosome_bound) <- bind_bcsfb - unbinding_bcsfb - cl_uptake_bcsfb * c_bcsfb_bound
     d/dt(bcsfb_fcrn)   <- unbinding_bcsfb - bind_bcsfb + cl_uptake_bcsfb * c_bcsfb_bound
 
     # === Interstitial ODEs (Eq 19 and brain ISF Eq 7) ===
-    d/dt(is_heart) <- (1 - sv_ht) * l_ht * cv_ht - (1 - sig_l) * l_ht * cis_ht - cl_uptake_ht * cis_ht + cl_uptake_ht * (1 - fr) * c_ht_endo_bound
-    d/dt(is_lung) <- (1 - sv_lu) * l_lu * cv_lu - (1 - sig_l) * l_lu * cis_lu - cl_uptake_lu * cis_lu + cl_uptake_lu * (1 - fr) * c_lu_endo_bound
-    d/dt(is_muscle) <- (1 - sv_mu) * l_mu * cv_mu - (1 - sig_l) * l_mu * cis_mu - cl_uptake_mu * cis_mu + cl_uptake_mu * (1 - fr) * c_mu_endo_bound
-    d/dt(is_skin) <- (1 - sv_sk) * l_sk * cv_sk - (1 - sig_l) * l_sk * cis_sk - cl_uptake_sk * cis_sk + cl_uptake_sk * (1 - fr) * c_sk_endo_bound
-    d/dt(is_adipose) <- (1 - sv_ad) * l_ad * cv_ad - (1 - sig_l) * l_ad * cis_ad - cl_uptake_ad * cis_ad + cl_uptake_ad * (1 - fr) * c_ad_endo_bound
-    d/dt(is_bone) <- (1 - sv_bo) * l_bo * cv_bo - (1 - sig_l) * l_bo * cis_bo - cl_uptake_bo * cis_bo + cl_uptake_bo * (1 - fr) * c_bo_endo_bound
-    d/dt(is_kidney) <- (1 - sv_ki) * l_ki * cv_ki - (1 - sig_l) * l_ki * cis_ki - cl_uptake_ki * cis_ki + cl_uptake_ki * (1 - fr) * c_ki_endo_bound
-    d/dt(is_liver) <- (1 - sv_li) * l_li * cv_li - (1 - sig_l) * l_li * cis_li - cl_uptake_li * cis_li + cl_uptake_li * (1 - fr) * c_li_endo_bound
-    d/dt(is_small_intestine) <- (1 - sv_si) * l_si * cv_si - (1 - sig_l) * l_si * cis_si - cl_uptake_si * cis_si + cl_uptake_si * (1 - fr) * c_si_endo_bound
-    d/dt(is_large_intestine) <- (1 - sv_lr) * l_lr * cv_lr - (1 - sig_l) * l_lr * cis_lr - cl_uptake_lr * cis_lr + cl_uptake_lr * (1 - fr) * c_lr_endo_bound
-    d/dt(is_pancreas) <- (1 - sv_pa) * l_pa * cv_pa - (1 - sig_l) * l_pa * cis_pa - cl_uptake_pa * cis_pa + cl_uptake_pa * (1 - fr) * c_pa_endo_bound
-    d/dt(is_thymus) <- (1 - sv_th) * l_th * cv_th - (1 - sig_l) * l_th * cis_th - cl_uptake_th * cis_th + cl_uptake_th * (1 - fr) * c_th_endo_bound
-    d/dt(is_spleen) <- (1 - sv_sp) * l_sp * cv_sp - (1 - sig_l) * l_sp * cis_sp - cl_uptake_sp * cis_sp + cl_uptake_sp * (1 - fr) * c_sp_endo_bound
-    d/dt(is_other) <- (1 - sv_ot) * l_ot * cv_ot - (1 - sig_l) * l_ot * cis_ot - cl_uptake_ot * cis_ot + cl_uptake_ot * (1 - fr) * c_ot_endo_bound
+    d/dt(is_heart) <- (1 - sv_ht) * l_ht * cv_ht - (1 - sig_l) * l_ht * cis_ht - cl_uptake_ht * cis_ht + cl_uptake_ht * (1 - fr) * c_ht_endosome_bound
+    d/dt(is_lung) <- (1 - sv_lu) * l_lu * cv_lu - (1 - sig_l) * l_lu * cis_lu - cl_uptake_lu * cis_lu + cl_uptake_lu * (1 - fr) * c_lu_endosome_bound
+    d/dt(is_muscle) <- (1 - sv_mu) * l_mu * cv_mu - (1 - sig_l) * l_mu * cis_mu - cl_uptake_mu * cis_mu + cl_uptake_mu * (1 - fr) * c_mu_endosome_bound
+    d/dt(is_skin) <- (1 - sv_sk) * l_sk * cv_sk - (1 - sig_l) * l_sk * cis_sk - cl_uptake_sk * cis_sk + cl_uptake_sk * (1 - fr) * c_sk_endosome_bound
+    d/dt(is_adipose) <- (1 - sv_ad) * l_ad * cv_ad - (1 - sig_l) * l_ad * cis_ad - cl_uptake_ad * cis_ad + cl_uptake_ad * (1 - fr) * c_ad_endosome_bound
+    d/dt(is_bone) <- (1 - sv_bo) * l_bo * cv_bo - (1 - sig_l) * l_bo * cis_bo - cl_uptake_bo * cis_bo + cl_uptake_bo * (1 - fr) * c_bo_endosome_bound
+    d/dt(is_kidney) <- (1 - sv_ki) * l_ki * cv_ki - (1 - sig_l) * l_ki * cis_ki - cl_uptake_ki * cis_ki + cl_uptake_ki * (1 - fr) * c_ki_endosome_bound
+    d/dt(is_liver) <- (1 - sv_li) * l_li * cv_li - (1 - sig_l) * l_li * cis_li - cl_uptake_li * cis_li + cl_uptake_li * (1 - fr) * c_li_endosome_bound
+    d/dt(is_small_intestine) <- (1 - sv_si) * l_si * cv_si - (1 - sig_l) * l_si * cis_si - cl_uptake_si * cis_si + cl_uptake_si * (1 - fr) * c_si_endosome_bound
+    d/dt(is_large_intestine) <- (1 - sv_lr) * l_lr * cv_lr - (1 - sig_l) * l_lr * cis_lr - cl_uptake_lr * cis_lr + cl_uptake_lr * (1 - fr) * c_lr_endosome_bound
+    d/dt(is_pancreas) <- (1 - sv_pa) * l_pa * cv_pa - (1 - sig_l) * l_pa * cis_pa - cl_uptake_pa * cis_pa + cl_uptake_pa * (1 - fr) * c_pa_endosome_bound
+    d/dt(is_thymus) <- (1 - sv_th) * l_th * cv_th - (1 - sig_l) * l_th * cis_th - cl_uptake_th * cis_th + cl_uptake_th * (1 - fr) * c_th_endosome_bound
+    d/dt(is_spleen) <- (1 - sv_sp) * l_sp * cv_sp - (1 - sig_l) * l_sp * cis_sp - cl_uptake_sp * cis_sp + cl_uptake_sp * (1 - fr) * c_sp_endosome_bound
+    d/dt(is_other) <- (1 - sv_ot) * l_ot * cv_ot - (1 - sig_l) * l_ot * cis_ot - cl_uptake_ot * cis_ot + cl_uptake_ot * (1 - fr) * c_ot_endosome_bound
     d/dt(is_brain) <- (1 - sig_v_bbb) * q_isf * cv_br -
                       (1 - sig_l) * q_isf * cis_br -
                       q_isf * cis_br + q_isf * c_sas +
@@ -474,20 +474,20 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
 
     # === Initial conditions ===
     # All mAb states start at zero; endosomal free FcRn starts at 4.982e-5 M (49820 nM).
-    fr_heart(0) <- fcrn * v_ht_e
-    fr_lung(0) <- fcrn * v_lu_e
-    fr_muscle(0) <- fcrn * v_mu_e
-    fr_skin(0) <- fcrn * v_sk_e
-    fr_adipose(0) <- fcrn * v_ad_e
-    fr_bone(0) <- fcrn * v_bo_e
-    fr_kidney(0) <- fcrn * v_ki_e
-    fr_liver(0) <- fcrn * v_li_e
-    fr_small_intestine(0) <- fcrn * v_si_e
-    fr_large_intestine(0) <- fcrn * v_lr_e
-    fr_pancreas(0) <- fcrn * v_pa_e
-    fr_thymus(0) <- fcrn * v_th_e
-    fr_spleen(0) <- fcrn * v_sp_e
-    fr_other(0) <- fcrn * v_ot_e
+    heart_fcrn_unbound(0) <- fcrn * v_ht_e
+    lung_fcrn_unbound(0) <- fcrn * v_lu_e
+    muscle_fcrn_unbound(0) <- fcrn * v_mu_e
+    skin_fcrn_unbound(0) <- fcrn * v_sk_e
+    adipose_fcrn_unbound(0) <- fcrn * v_ad_e
+    bone_fcrn_unbound(0) <- fcrn * v_bo_e
+    kidney_fcrn_unbound(0) <- fcrn * v_ki_e
+    liver_fcrn_unbound(0) <- fcrn * v_li_e
+    small_intestine_fcrn_unbound(0) <- fcrn * v_si_e
+    large_intestine_fcrn_unbound(0) <- fcrn * v_lr_e
+    pancreas_fcrn_unbound(0) <- fcrn * v_pa_e
+    thymus_fcrn_unbound(0) <- fcrn * v_th_e
+    spleen_fcrn_unbound(0) <- fcrn * v_sp_e
+    other_fcrn_unbound(0) <- fcrn * v_ot_e
     bbb_fcrn(0) <- fcrn * v_bbb
     bcsfb_fcrn(0) <- fcrn * v_bcsfb
 
@@ -498,6 +498,6 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
     Ccsf_tfv   <- c_tfv
     Ccsf_cm    <- c_cm
     Ccsf_sas   <- c_sas
-    Cbrain     <- (is_brain + bbb_endo_unbound + bbb_endo_bound + bcsfb_endo_unbound + bcsfb_endo_bound) / v_br_total
+    Cbrain     <- (is_brain + bbb_endosome_unbound + bbb_endosome_bound + bcsfb_endosome_unbound + bcsfb_endosome_bound) / v_br_total
   })
 }

@@ -160,18 +160,18 @@ Wei_2018_etrolizumab <- function() {
     # cf:   free central etrolizumab concentration Cf (nmol/L)
     Cc_total <- central / vc
     qss_disc <- Cc_total - target_total - kss
-    cf <- 0.5 * (qss_disc + sqrt(qss_disc * qss_disc + 4 * kss * Cc_total))
+    Cc_unbound_nM <- 0.5 * (qss_disc + sqrt(qss_disc * qss_disc + 4 * kss * Cc_total))
 
     # ---- ODE system (Equation 1) ----
     d/dt(depot)        <- -ka * depot
     d/dt(central)      <-  ka * depot -
-                           (cl + q) * cf +
+                           (cl + q) * Cc_unbound_nM +
                            (q / vp) * peripheral1 -
-                           (target_total * kint * cf / (kss + cf)) * vc
-    d/dt(peripheral1)  <-  q * cf - (q / vp) * peripheral1
+                           (target_total * kint * Cc_unbound_nM / (kss + Cc_unbound_nM)) * vc
+    d/dt(peripheral1)  <-  q * Cc_unbound_nM - (q / vp) * peripheral1
     d/dt(target_total) <-  ksyn -
                            kdeg * target_total -
-                           (kint - kdeg) * target_total * cf / (kss + cf)
+                           (kint - kdeg) * target_total * Cc_unbound_nM / (kss + Cc_unbound_nM)
 
     # Initial condition: baseline total beta7 receptor pool at steady state
     target_total(0) <- rbase_target
@@ -184,8 +184,8 @@ Wei_2018_etrolizumab <- function() {
     # Cc:        free serum etrolizumab concentration (ug/mL = mg/L = nM * MW / 1e6)
     # freeBeta7: free circulating beta7 receptors expressed as % of predose baseline
     #            Rf (%BL) = 100 * (Rtot * Kss / (Kss + Cf)) / R0
-    Cc        <- cf * mw_etrolizumab / 1e6
-    beta7_unbound <- 100 * (target_total * kss / (kss + cf)) / rbase_target
+    Cc        <- Cc_unbound_nM * mw_etrolizumab / 1e6
+    beta7_unbound <- 100 * (target_total * kss / (kss + Cc_unbound_nM)) / rbase_target
 
     Cc        ~ prop(propSd)
     beta7_unbound ~ add(addSd_beta7_unbound) + prop(propSd_beta7_unbound)

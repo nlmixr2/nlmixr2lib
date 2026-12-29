@@ -144,7 +144,7 @@ Le_2015_lampalizumab <- function() {
     # total_target holds the total (free + bound to drug) CFD CONCENTRATION in vitreous (mg/L).
     CVITR    <- depot / VVITR
     qss_disc <- (CVITR - target_total - Kss)^2 + 4 * Kss * CVITR
-    Cunbound <- 0.5 * ((CVITR - target_total - Kss) + sqrt(qss_disc))
+    CVITR_unbound <- 0.5 * ((CVITR - target_total - Kss) + sqrt(qss_disc))
 
     # ---- Pre-dose steady-state baseline of target (set kinT - koutT * Rss = 0) ----
     target_total(0) <- kinT / koutT
@@ -152,19 +152,19 @@ Le_2015_lampalizumab <- function() {
     # ---- ODE system (Le 2015 Eq. 1-3) ----
     # Eq. 1: drug in vitreous (depot) loses unbound drug at rate kout * Cunbound * VVITR
     #        and complex at rate koutC * (R * Cunbound / (Kss + Cunbound)) * VVITR.
-    d/dt(depot)        <- -kout  * Cunbound * VVITR -
-                           koutC * (target_total * Cunbound * VVITR) / (Kss + Cunbound)
+    d/dt(depot)        <- -kout  * CVITR_unbound * VVITR -
+                           koutC * (target_total * CVITR_unbound * VVITR) / (Kss + CVITR_unbound)
 
     # Eq. 2: total target in vitreous: zero-order influx kinT minus linear degradation of free
     #        target (koutT) minus net additional loss of bound target via complex elimination.
     d/dt(target_total) <-  kinT -
                            koutT * target_total -
-                           (koutC - koutT) * (target_total * Cunbound) / (Kss + Cunbound)
+                           (koutC - koutT) * (target_total * CVITR_unbound) / (Kss + CVITR_unbound)
 
     # Eq. 3: serum drug gains the egressing unbound drug and complex from vitreous and is
     #        eliminated linearly at rate k.
-    d/dt(central)      <-  kout  * Cunbound * VVITR +
-                           koutC * (target_total * Cunbound * VVITR) / (Kss + Cunbound) -
+    d/dt(central)      <-  kout  * CVITR_unbound * VVITR +
+                           koutC * (target_total * CVITR_unbound * VVITR) / (Kss + CVITR_unbound) -
                            kel * central
 
     # ---- Observations (Le 2015 Eq. 5 and 6 plus serum concentration) ----

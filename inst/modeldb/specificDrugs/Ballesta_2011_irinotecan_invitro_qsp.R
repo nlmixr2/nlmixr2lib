@@ -218,7 +218,7 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     # --- DNA TOP1-binding-site capacity (Text S1 section 3.1):
     # entry site every kentry bp; 3.2e9 bp/cell / (Avogadro * kentry * Vcell),
     # Vcell = 8e-12 L, converted to uM ---
-    DNAtot <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6
+    DNA_total <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6
 
     # --- Circadian enzyme/transporter activities: closed-form steady solution
     # of Eq. 12  d[P]/dt = Mprot + amp*cos(2*pi/Tper*(t - phi)) - kdprot*P.
@@ -242,7 +242,7 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     efflux_sng <- VeffSN * ABCsn * sn38g_in / (KeffSN + sn38g_in)
 
     # --- Available DNA binding sites (Text S1) ---
-    DNA_unbound <- DNAtot - dnatop1 - compl - icompl
+    DNA_unbound <- DNA_total - dnatop1 - compl - icompl
 
     # --- ODE system (Eqs. 1-11) ---
     d/dt(cpt11_out) <- vratio * (-kupCPT * cpt11_out + efflux_cpt)
@@ -261,7 +261,7 @@ Ballesta_2011_irinotecan_invitro_qsp <- function() {
     # --- Drug-free steady-state baseline (pre-exposure): TOP1 at kftop/kdtop,
     # about one third bound to DNA (Text S1) ---
     top1(0) <- kftop / kdtop
-    dnatop1(0) <- kon_dna_top1 * (kftop / kdtop) * DNAtot / (koff_dna_top1 + kon_dna_top1 * (kftop / kdtop))
+    dnatop1(0) <- kon_dna_top1 * (kftop / kdtop) * DNA_total / (koff_dna_top1 + kon_dna_top1 * (kftop / kdtop))
 
     # --- Observables ---
     Ccpt11_out <- cpt11_out

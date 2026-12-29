@@ -84,7 +84,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     "k_maturation_nk",
     "at_apc",
     "atm_apc",
-    "au",
+    "ka_adalimumab",
     "ax",
     "b_m",
     "b_n",
@@ -96,7 +96,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     "convx",
     "d_ada",
     "d_tnfa",
-    "du",
+    "kel_adalimumab",
     "dx",
     "kkill_nk1_methotrexate",
     "emax_apoptosis_tcell_methotrexate",
@@ -206,8 +206,8 @@ Sottile_2026_adalimumab_qsp <- function() {
 
   ini({
     # ---- adalimumab pharmacokinetics (Table H; code MTX_results_analysis.m) ----
-    au <- fixed(0.28); label("Adalimumab subcutaneous absorption rate (1/day)")  # Table H (aU = 0.28 (day)^-1)
-    du <- fixed(0.03); label("Adalimumab removal rate from blood (1/day)")  # Table H (delta_U = 0.03 (day)^-1); Table B fit 0.0319-0.0394
+    ka_adalimumab <- fixed(0.28); label("Adalimumab subcutaneous absorption rate (1/day)")  # Table H (aU = 0.28 (day)^-1)
+    kel_adalimumab <- fixed(0.03); label("Adalimumab removal rate from blood (1/day)")  # Table H (delta_U = 0.03 (day)^-1); Table B fit 0.0319-0.0394
     v_adalimumab <- fixed(10); label("Adalimumab depot-to-central dilution coefficient (unitless)")  # Table B (VU = 10.0 x 10^3 for both ADA-negative cohorts); varied +/-15% in the Latin hypercube
 
     # ---- methotrexate pharmacokinetics (Table H; Section C.3) ----
@@ -316,8 +316,8 @@ Sottile_2026_adalimumab_qsp <- function() {
     Bsum <- B0 + Ba + Bm + Bma
 
     # --- adalimumab PK (depot + central), impulse DU dosed into depotAda q2w ---
-    d/dt(depotAda) <- -au * depotAda
-    d/dt(central) <- au * depotAda / v_adalimumab - k101 * ADA * central - du * central
+    d/dt(depotAda) <- -ka_adalimumab * depotAda
+    d/dt(central) <- ka_adalimumab * depotAda / v_adalimumab - k101 * ADA * central - kel_adalimumab * central
 
     # --- methotrexate PK (depot + central), impulse DX dosed into depotMtx weekly ---
     d/dt(depotMtx) <- -ax * depotMtx

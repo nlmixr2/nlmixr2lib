@@ -54,13 +54,13 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
   compartmentData <- list(
     central = list(analyte = "EGFRvIII-TCB", units = "nmol", specimen = "serum", verified = TRUE),
     tissue_vasc = list(analyte = "EGFRvIII-TCB", units = "nmol", specimen = "tissue", verified = TRUE),
-    tissue_endo_unbound = list(
+    tissue_endosome_unbound = list(
       analyte = "EGFRvIII-TCB (unbound)",
       units = "nmol",
       specimen = "endosome",
       verified = TRUE
     ),
-    tissue_endo_bound = list(
+    tissue_endosome_bound = list(
       analyte = "EGFRvIII-TCB-FcRn complex",
       units = "nmol",
       specimen = "endosome",
@@ -177,8 +177,8 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     # 3. Compartment concentrations (nM = nmol / L)
     c_p <- central / v_plasma
     c_tv <- tissue_vasc / v_tissue_v
-    c_teu <- tissue_endo_unbound / v_tissue_e
-    c_teb <- tissue_endo_bound / v_tissue_e
+    c_tissue_endosome_unbound <- tissue_endosome_unbound / v_tissue_e
+    c_tissue_endosome_bound <- tissue_endosome_bound / v_tissue_e
     c_fcrn <- tissue_fcrn / v_tissue_e
     c_ti <- tissue_isf / v_tissue_i
     c_l <- lymph / v_lymph
@@ -196,15 +196,15 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     d/dt(central) <- (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv + (q_brain - q_brain_lymph) * c_bv + (q_peripheral_tissue_lymph + q_brain_lymph) * c_l -
       q_peripheral_tissue * c_p - q_brain * c_p
     d/dt(tissue_vasc) <- q_peripheral_tissue * c_p - (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv - (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv -
-      clup_t * c_tv + clup_t * f_recycling_vascular * c_teb
-    d/dt(tissue_endo_unbound) <- clup_t * (c_tv + c_ti) +
-      v_tissue_e * (-kon_fcrn * c_teu * c_fcrn + koff_fcrn * c_teb - kdeg * c_teu)
-    d/dt(tissue_endo_bound) <- v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) -
-      clup_t * c_teb
-    d/dt(tissue_fcrn) <- -v_tissue_e * (kon_fcrn * c_teu * c_fcrn - koff_fcrn * c_teb) +
-      clup_t * c_teb
+      clup_t * c_tv + clup_t * f_recycling_vascular * c_tissue_endosome_bound
+    d/dt(tissue_endosome_unbound) <- clup_t * (c_tv + c_ti) +
+      v_tissue_e * (-kon_fcrn * c_tissue_endosome_unbound * c_fcrn + koff_fcrn * c_tissue_endosome_bound - kdeg * c_tissue_endosome_unbound)
+    d/dt(tissue_endosome_bound) <- v_tissue_e * (kon_fcrn * c_tissue_endosome_unbound * c_fcrn - koff_fcrn * c_tissue_endosome_bound) -
+      clup_t * c_tissue_endosome_bound
+    d/dt(tissue_fcrn) <- -v_tissue_e * (kon_fcrn * c_tissue_endosome_unbound * c_fcrn - koff_fcrn * c_tissue_endosome_bound) +
+      clup_t * c_tissue_endosome_bound
     d/dt(tissue_isf) <- (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv - (1 - sigma_tl) * q_peripheral_tissue_lymph * c_ti +
-      clup_t * (1 - f_recycling_vascular) * c_teb - clup_t * c_ti
+      clup_t * (1 - f_recycling_vascular) * c_tissue_endosome_bound - clup_t * c_ti
     d/dt(lymph) <- (1 - sigma_tl) * q_peripheral_tissue_lymph * c_ti + (1 - sigma_csf) * qb_csf * c_sas +
       (1 - sigma_bisf) * qb_isf * c_bi - (q_peripheral_tissue_lymph + q_brain_lymph) * c_l
 

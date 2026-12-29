@@ -86,7 +86,7 @@ every parameter and structural equation in one place.
 | `sigma_tv`, `sigma_tl`, `sigma_bisf`, `sigma_csf` | 0.9212, 0.2, 0.2, 0.2 | Table 1 (`sigma_TV`, `sigma_TL`, `sigma_BISF`, `sigma_CSF`) |
 | `f_lv` | `v_lateral_ventricle / (v_lateral_ventricle + v_tfv)` = 0.5 | Chang (2019) Eq. 9 note; Methods Section 2.5.2 |
 | `clup_t` | `k_clupt * v_tissue_e` | Bloomingdale (2021) Eq. 6 |
-| Systemic / tissue ODEs (7 states) | `central`, `tissue_vasc`, `tissue_endo_unbound`, `tissue_endo_bound`, `tissue_fcrn`, `tissue_isf`, `lymph` | Figure 3; Bloomingdale (2021) Fig. 2 Eqs. 1-5, 13-14 |
+| Systemic / tissue ODEs (7 states) | `central`, `tissue_vasc`, `tissue_endosome_unbound`, `tissue_endosome_bound`, `tissue_fcrn`, `tissue_isf`, `lymph` | Figure 3; Bloomingdale (2021) Fig. 2 Eqs. 1-5, 13-14 |
 | Brain / CSF ODEs (6 states) | `brain_vascular`, `brain_isf`, `brain_csf_lv`, `brain_csf_tfv`, `brain_csf_cm`, `brain_csf_sas` | Figure 3; Chang (2019) Eqs. 4, 7, 11-14 with brain endosomes removed and `1 - sigma_csf_isf` applied to CSF-ISF transfer |
 | `propSd`, `addSd_Ccsf`, `addSd_Cisf` | `fixed(0)` | Methods Section 2.5.3 names proportional (serum) and constant (CSF, ISF) error models without publishing numerical magnitudes |
 
@@ -179,7 +179,7 @@ stopifnot(
   all(sim_all$Cisf >= -1e-6 * max(sim_all$Cisf))
 )
 
-fcrn_total <- sim_all$tissue_fcrn + sim_all$tissue_endo_bound
+fcrn_total <- sim_all$tissue_fcrn + sim_all$tissue_endosome_bound
 fcrn_expected <- 49800 * 0.0013
 stopifnot(max(abs(fcrn_total / fcrn_expected - 1)) < 1e-6)
 ```

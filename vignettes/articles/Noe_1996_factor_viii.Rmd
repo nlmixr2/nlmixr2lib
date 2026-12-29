@@ -57,8 +57,8 @@ place.
 
 | Symbol / equation | Value | Source location |
 |-------------------|-------|-----------------|
-| `kfviii` (rate constant of elimination of free fVIII) | `1.12 /h` | Discussion p. 300 |
-| `kbviii` (rate constant of elimination of vWF-bound fVIII; equal to `kvWF`) | `0.028 /h` | Discussion p. 300 |
+| `k_viii_unbound` (rate constant of elimination of free fVIII) | `1.12 /h` | Discussion p. 300 |
+| `k_viii_bound` (rate constant of elimination of vWF-bound fVIII; equal to `kvWF`) | `0.028 /h` | Discussion p. 300 |
 | `kd` = `kequi` (dissociation constant of fVIII-vWF complex) | `0.2 U/mL` | Simulations p. 292 + Discussion p. 300 |
 | `N` (proportionality: fVIII binding-site capacity per U of multimeric vWF) | `4.67 U fVIII / U vWF` | Discussion p. 300 |
 | `Svm/kfviii` (plasma fVIII in the absence of vWF; type 3 vWD asymptote) | `0.075 U/mL` | Discussion p. 300 |
@@ -76,7 +76,7 @@ Both factor VIII and vWF are reported in `U/mL`. The `U` unit is defined so that
 1 U/mL of factor VIII corresponds to the average concentration of factor VIII in
 pooled normal human plasma; the vWF `U/mL` is calibrated on the same scale via
 its factor-VIII binding capacity (Simulations p. 292). Time is in hours. Rate
-constants (`kfviii`, `kbviii`) are in `1/h`. The stoichiometry `N` is
+constants (`k_viii_unbound`, `k_viii_bound`) are in `1/h`. The stoichiometry `N` is
 dimensionless when the two `U/mL` scales are used, but the paper reports it as
 `U factor VIII / U vWF` to make its role explicit.
 
@@ -200,12 +200,12 @@ Substituting the reported free/bound distribution (`fviii_ss = 0.051`,
 `bviii_ss = 0.949`) and the rate constants:
 
 ```{r mass_balance}
-kfviii <- 1.12
-kbviii <- 0.028
-svmkfviii <- 0.075
+k_viii_unbound <- 1.12
+k_viii_bound <- 0.028
+svmk_viii_unbound <- 0.075
 
-svm_derived <- svmkfviii * kfviii
-elim_ss     <- kfviii * 0.051 + kbviii * 0.949
+svm_derived <- svmk_viii_unbound * k_viii_unbound
+elim_ss     <- k_viii_unbound * 0.051 + k_viii_bound * 0.949
 
 data.frame(
   quantity  = c("svm (endogenous synthesis rate)",
@@ -266,7 +266,7 @@ of vWF (per the 1.25-fold enrichment of vWF vs factor VIII in cryoprecipitate,
 Simulations p. 297, Cattaneo et al. reference) is given at `t = 0`.
 
 ```{r hemo_cryo, fig.cap = "Hemophilia + cryoprecipitate. Factor VIII declines monoexponentially with a half-life close to half that of vWF (24.5 h), as predicted by the paper (Figure 5)."}
-mod_hemo <- mod |> rxode2::ini(bl_vwf = 1, bl_viii = 0, lsvmkfviii = log(0.001))
+mod_hemo <- mod |> rxode2::ini(bl_vwf = 1, bl_viii = 0, lsvmk_viii_unbound = log(0.001))
 
 ev_hemo <- rxode2::et(amt = 0.5,   cmt = "viii", time = 0) |>
   rxode2::et(amt = 0.625, cmt = "vwf",  time = 0) |>
@@ -314,7 +314,7 @@ stabilises subsequently-synthesised endogenous factor VIII, total factor VIII
 should *rise* over the first ~10 h before slowly declining with vWF.
 
 ```{r vwd_cryo, fig.cap = "Type 3 vWD + cryoprecipitate. Factor VIII rises for the first ~10 h post-infusion, peaking near 0.6 U/mL, then declines with the same half-life as vWF (Figure 7A)."}
-mod_vwd  <- mod |> rxode2::ini(bl_vwf = 0, bl_viii = 0.075, lsvmkfviii = log(0.075))
+mod_vwd  <- mod |> rxode2::ini(bl_vwf = 0, bl_viii = 0.075, lsvmk_viii_unbound = log(0.075))
 
 ev_vwd_cryo <- rxode2::et(amt = 0.5,   cmt = "viii", time = 0) |>
   rxode2::et(amt = 0.625, cmt = "vwf",  time = 0) |>
@@ -431,7 +431,7 @@ of curves at the paper's chosen value.
   and `vwf(0) = bl_vwf = 1.0 U/mL` are defaults for a normal healthy adult.
   For alternative populations, override via `rxode2::ini(bl_vwf = ...,
   bl_viii = ...)` and, where the population implies a different endogenous
-  synthesis rate, also override `lsvmkfviii` (severe hemophilia: near 0;
+  synthesis rate, also override `lsvmk_viii_unbound` (severe hemophilia: near 0;
   hemophilia carrier: about half normal; acute-phase / pregnancy: unchanged
   but `bl_vwf` elevated). See the scenario sections above.
 * **Slight steady-state drift (~0.3 %).** The paper's rounded `N = 4.67`
@@ -440,7 +440,7 @@ of curves at the paper's chosen value.
   about 0.3 %. This matches the paper's own numeric precision.
 * **Compartment / parameter names.** `viii` and `vwf` (paper-specific
   compartments), `bl_vwf` / `bl_viii` (baseline anchors), and
-  `lsvmkfviii` (Svm/kfviii) follow the endogenous-model naming
+  `lsvmk_viii_unbound` (Svm/kfviii) follow the endogenous-model naming
   guidance (paper-native lower-case snake-case for mechanistic parameters).
 * **Dose units.** Bolus events use the state's native units (`U/mL`);
   users with a mass dose must divide by the plasma volume (typically

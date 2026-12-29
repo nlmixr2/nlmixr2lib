@@ -931,18 +931,18 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     "bind_dusp_perk_dg",
     "bind_dusp_perk_kf",
     "bind_dusp_perk_phi",
-    "bind_mek_uerk_dg",
-    "bind_mek_uerk_kf",
-    "bind_mek_uerk_phi",
+    "bind_mek_unphosphorylated_erk_dg",
+    "bind_mek_unphosphorylated_erk_kf",
+    "bind_mek_unphosphorylated_erk_phi",
     "bind_meki_mek_dg",
     "bind_meki_mek_kf",
     "bind_meki_mek_phi",
     "bind_raf_raf_dg",
     "bind_raf_raf_kf",
     "bind_raf_raf_phi",
-    "bind_raf_umek_dg",
-    "bind_raf_umek_kf",
-    "bind_raf_umek_phi",
+    "bind_raf_unphosphorylated_mek_dg",
+    "bind_raf_unphosphorylated_mek_kf",
+    "bind_raf_unphosphorylated_mek_phi",
     "bind_rafi_raf_dg",
     "bind_rafi_raf_kf",
     "bind_rafi_raf_phi",
@@ -1041,18 +1041,18 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     catalyze_phosphatase_craf_us642_kcatr <- fixed(0.02023316826); label("CRAF S642 dephosphorylation rate relative to its phosphorylation rate constant (unitless)") # parameter table row 13 'catalyze_phosphatase_CRAF_uS642_kcatr'
     ep_raf_ras_mod_praf_ddg <- fixed(7.314890171); label("Change in RAS-RAF binding free energy when CRAF is S642-phosphorylated (pRAF feedback) (unitless)") # parameter table row 13 'ep_RAF_RAS_mod_pRAF_ddG'
     ep_raf_raf_mod_praf_ddg <- fixed(9.137382107); label("Change in RAF dimer free energy when CRAF is S642-phosphorylated (pRAF feedback) (unitless)") # parameter table row 13 'ep_RAF_RAF_mod_pRAF_ddG'
-    bind_raf_umek_kf <- fixed(1252.74336); label("Association rate constant of RAF binding unphosphorylated MEK (1/(uM*h))") # parameter table row 13 'bind_RAF_uMEK_kf'
-    bind_raf_umek_dg <- fixed(-4.113899336); label("RAF-MEK binding free energy, ln of the dissociation constant in uM (unitless)") # parameter table row 13 'bind_RAF_uMEK_dG'
-    bind_raf_umek_phi <- fixed(0); label("Rate-equilibrium coupling of RAF-MEK binding (unitless)") # parameter table row 13 'bind_RAF_uMEK_phi'
+    bind_raf_unphosphorylated_mek_kf <- fixed(1252.74336); label("Association rate constant of RAF binding unphosphorylated MEK (1/(uM*h))") # parameter table row 13 'bind_RAF_uMEK_kf'
+    bind_raf_unphosphorylated_mek_dg <- fixed(-4.113899336); label("RAF-MEK binding free energy, ln of the dissociation constant in uM (unitless)") # parameter table row 13 'bind_RAF_uMEK_dG'
+    bind_raf_unphosphorylated_mek_phi <- fixed(0); label("Rate-equilibrium coupling of RAF-MEK binding (unitless)") # parameter table row 13 'bind_RAF_uMEK_phi'
     catalyze_raf_rafrafinone_mek_p_kcat <- fixed(5165.539256); label("Rate constant of MEK phosphorylation by an inhibitor-free RAF protomer in a RAS-bound dimer (1/h)") # parameter table row 13 'catalyze_RAF_RAFrafiNone_MEK_p_kcat'
     catalyze_pp2a_mek_unphosphorylated_kcatr <- fixed(0.001040141806); label("MEK dephosphorylation rate relative to the RAF-dimer MEK phosphorylation rate constant (unitless)") # parameter table row 13 'catalyze_PP2A_MEK_u_kcatr'
     bind_meki_mek_kf <- fixed(449.947717); label("Association rate constant of cobimetinib binding to MEK (1/(uM*h))") # parameter table row 13 'bind_Cobimetinib_MEK_kf'
     bind_meki_mek_dg <- fixed(-5.068816444); label("Cobimetinib-MEK binding free energy, ln of the dissociation constant in uM (unitless)") # parameter table row 13 'bind_Cobimetinib_MEK_dG'
     bind_meki_mek_phi <- fixed(0); label("Rate-equilibrium coupling of cobimetinib-MEK binding (unitless)") # parameter table row 13 'bind_Cobimetinib_MEK_phi'
     ep_pmek_meki_ddg <- fixed(1.416646962); label("Change in cobimetinib-MEK binding free energy when MEK is phosphorylated (unitless)") # parameter table row 13 'ep_pMEK_Cobimetinib_ddG'
-    bind_mek_uerk_kf <- fixed(444384.1782); label("Association rate constant of MEK binding unphosphorylated ERK (1/(uM*h))") # parameter table row 13 'bind_MEK_uERK_kf'
-    bind_mek_uerk_dg <- fixed(-7.971163311); label("MEK-ERK binding free energy, ln of the dissociation constant in uM (unitless)") # parameter table row 13 'bind_MEK_uERK_dG'
-    bind_mek_uerk_phi <- fixed(0); label("Rate-equilibrium coupling of MEK-ERK binding (unitless)") # parameter table row 13 'bind_MEK_uERK_phi'
+    bind_mek_unphosphorylated_erk_kf <- fixed(444384.1782); label("Association rate constant of MEK binding unphosphorylated ERK (1/(uM*h))") # parameter table row 13 'bind_MEK_uERK_kf'
+    bind_mek_unphosphorylated_erk_dg <- fixed(-7.971163311); label("MEK-ERK binding free energy, ln of the dissociation constant in uM (unitless)") # parameter table row 13 'bind_MEK_uERK_dG'
+    bind_mek_unphosphorylated_erk_phi <- fixed(0); label("Rate-equilibrium coupling of MEK-ERK binding (unitless)") # parameter table row 13 'bind_MEK_uERK_phi'
     catalyze_mekmekinone_phosphop_erk_p_kcat <- fixed(329.403874); label("Rate constant of ERK phosphorylation by inhibitor-free pMEK (1/h)") # parameter table row 13 'catalyze_MEKmekiNone_phosphop_ERK_p_kcat'
     catalyze_perk_sos1_ps1134_kbase <- fixed(2.836285348); label("Basal SOS1 S1134 phosphorylation rate constant (1/h)") # parameter table row 13 'catalyze_pERK_SOS1_pS1134_kbase'
     catalyze_perk_sos1_ps1134_kcat <- fixed(1404.569548); label("Rate constant of SOS1 S1134 phosphorylation by pERK (1/(uM*h))") # parameter table row 13 'catalyze_pERK_SOS1_pS1134_kcat'
@@ -1079,9 +1079,9 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     Ea0_bind_RAF_RAF <- -bind_raf_raf_dg*bind_raf_raf_phi - log(bind_raf_raf_kf)
     Ea0_bind_RAFi_RAF <- -bind_rafi_raf_dg*bind_rafi_raf_phi - log(bind_rafi_raf_kf)
     ep_RAF_RAF_mod_RAFi_double_Gf <- ep_raf_raf_mod_rafi_double_ddg - ep_raf_raf_mod_rafi_single_ddg
-    Ea0_bind_CRAF_uMEK <- -bind_raf_umek_dg*bind_raf_umek_phi - log(bind_raf_umek_kf)
+    Ea0_bind_CRAF_uMEK <- -bind_raf_unphosphorylated_mek_dg*bind_raf_unphosphorylated_mek_phi - log(bind_raf_unphosphorylated_mek_kf)
     Ea0_bind_MEKi_MEK <- -bind_meki_mek_dg*bind_meki_mek_phi - log(bind_meki_mek_kf)
-    Ea0_bind_MEK_uERK <- -bind_mek_uerk_dg*bind_mek_uerk_phi - log(bind_mek_uerk_kf)
+    Ea0_bind_MEK_uERK <- -bind_mek_unphosphorylated_erk_dg*bind_mek_unphosphorylated_erk_phi - log(bind_mek_unphosphorylated_erk_kf)
     Ea0_bind_DUSP_pERK <- -bind_dusp_perk_dg*bind_dusp_perk_phi - log(bind_dusp_perk_kf)
     msynthesize_pERK_DUSP_kbase <- mdusp_eq*psynthesize_perk_dusp_kdeg
     psynthesize_pERK_DUSP_kbase <- 1000000*dusp_eq*psynthesize_perk_dusp_kdeg/(avogadro*mdusp_eq*volume)
@@ -1099,17 +1099,17 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     initSOS1 <- 1000000*sos1_0/(avogadro*volume)
     kf1 <- exp(-Ea0_bind_RAF_RAF - bind_raf_raf_dg*bind_raf_raf_phi) # forward rate constant of rule CRAF_and_CRAF_bind_and_dissociate, energy-pattern case 1
     kf2 <- exp(-Ea0_bind_RAFi_RAF - bind_rafi_raf_dg*bind_rafi_raf_phi) # forward rate constant of rule RAFi_and_CRAF_bind_and_dissociate, energy-pattern case 1
-    kf3 <- exp(-Ea0_bind_CRAF_uMEK - bind_raf_umek_dg*bind_raf_umek_phi) # forward rate constant of rule CRAF_and_uMEK_bind_and_dissociate, energy-pattern case 1
+    kf3 <- exp(-Ea0_bind_CRAF_uMEK - bind_raf_unphosphorylated_mek_dg*bind_raf_unphosphorylated_mek_phi) # forward rate constant of rule CRAF_and_uMEK_bind_and_dissociate, energy-pattern case 1
     kf4 <- exp(-Ea0_bind_MEKi_MEK - bind_meki_mek_dg*bind_meki_mek_phi) # forward rate constant of rule MEKi_and_MEK_bind_and_dissociate, energy-pattern case 1
-    kf5 <- exp(-Ea0_bind_MEK_uERK - bind_mek_uerk_dg*bind_mek_uerk_phi) # forward rate constant of rule bind_MEK_uERK, energy-pattern case 1
+    kf5 <- exp(-Ea0_bind_MEK_uERK - bind_mek_unphosphorylated_erk_dg*bind_mek_unphosphorylated_erk_phi) # forward rate constant of rule bind_MEK_uERK, energy-pattern case 1
     kf6 <- exp(-Ea0_bind_RAF_RAF - bind_raf_raf_phi*(bind_raf_raf_dg + ep_raf_raf_mod_rafi_single_ddg)) # forward rate constant of rule CRAF_and_CRAF_bind_and_dissociate, energy-pattern case 2
     kf7 <- exp(-Ea0_bind_RAF_RAF - bind_raf_raf_phi*(ep_RAF_RAF_mod_RAFi_double_Gf + bind_raf_raf_dg + 2*ep_raf_raf_mod_rafi_single_ddg)) # forward rate constant of rule CRAF_and_CRAF_bind_and_dissociate, energy-pattern case 3
     kr1 <- exp(-Ea0_bind_RAF_RAF + bind_raf_raf_dg*(1 - bind_raf_raf_phi)) # reverse rate constant of rule CRAF_and_CRAF_bind_and_dissociate, energy-pattern case 1
     kf8 <- exp(-Ea0_bind_RAFi_RAF - bind_rafi_raf_phi*(bind_rafi_raf_dg + ep_raf_raf_mod_rafi_single_ddg)) # forward rate constant of rule RAFi_and_CRAF_bind_and_dissociate, energy-pattern case 2
     kr2 <- exp(-Ea0_bind_RAFi_RAF + bind_rafi_raf_dg*(1 - bind_rafi_raf_phi)) # reverse rate constant of rule RAFi_and_CRAF_bind_and_dissociate, energy-pattern case 1
-    kr3 <- exp(-Ea0_bind_CRAF_uMEK + bind_raf_umek_dg*(1 - bind_raf_umek_phi)) # reverse rate constant of rule CRAF_and_uMEK_bind_and_dissociate, energy-pattern case 1
+    kr3 <- exp(-Ea0_bind_CRAF_uMEK + bind_raf_unphosphorylated_mek_dg*(1 - bind_raf_unphosphorylated_mek_phi)) # reverse rate constant of rule CRAF_and_uMEK_bind_and_dissociate, energy-pattern case 1
     kr4 <- exp(-Ea0_bind_MEKi_MEK + bind_meki_mek_dg*(1 - bind_meki_mek_phi)) # reverse rate constant of rule MEKi_and_MEK_bind_and_dissociate, energy-pattern case 1
-    kr5 <- exp(-Ea0_bind_MEK_uERK + bind_mek_uerk_dg*(1 - bind_mek_uerk_phi)) # reverse rate constant of rule bind_MEK_uERK, energy-pattern case 1
+    kr5 <- exp(-Ea0_bind_MEK_uERK + bind_mek_unphosphorylated_erk_dg*(1 - bind_mek_unphosphorylated_erk_phi)) # reverse rate constant of rule bind_MEK_uERK, energy-pattern case 1
     kf9 <- exp(-Ea0_bind_RASgtp_CRAF - bind_rasgtp_raf_dg*bind_rasgtp_raf_phi) # forward rate constant of rule RASgtp_and_CRAF_bind_and_dissociate, energy-pattern case 1
     kr6 <- exp(-Ea0_bind_RAF_RAF - (1 - bind_raf_raf_phi)*(-bind_raf_raf_dg - ep_raf_raf_mod_rafi_single_ddg)) # reverse rate constant of rule CRAF_and_CRAF_bind_and_dissociate, energy-pattern case 2
     kr7 <- exp(-Ea0_bind_RAF_RAF - (1 - bind_raf_raf_phi)*(-ep_RAF_RAF_mod_RAFi_double_Gf - bind_raf_raf_dg - 2*ep_raf_raf_mod_rafi_single_ddg)) # reverse rate constant of rule CRAF_and_CRAF_bind_and_dissociate, energy-pattern case 3

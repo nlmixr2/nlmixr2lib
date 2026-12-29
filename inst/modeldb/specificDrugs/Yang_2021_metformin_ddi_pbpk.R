@@ -200,7 +200,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
   drugLibrary <- data.frame(
     parameter = c(
       "p_tr",
-      "p_fub",
+      "p_fu_blood",
       "p_rbp",
       "p_clmet",
       "p_ka_duodenum",
@@ -556,7 +556,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # (cimetidine); tr = 0 selects well-stirred liver and kidney (the five
     # other perpetrators). Load another drug from the drugLibrary metadata.
     p_tr <- fixed(1); label("Perpetrator structure switch: 1 = transporter, 0 = well-stirred (unitless)") # cimetidine uses transporter
-    p_fub <- fixed(0.82); label("Perpetrator unbound fraction in blood (fraction)") # Table 1 Cim fub
+    p_fu_blood <- fixed(0.82); label("Perpetrator unbound fraction in blood (fraction)") # Table 1 Cim fub
     p_rbp <- fixed(0.97); label("Perpetrator blood-to-plasma ratio Rb (unitless)")  # Table 1 Cim Rb
     p_clmet <- fixed(188.3); label("Perpetrator hepatic metabolic clearance (mL/min)") # Table 1 Cim CLint,met,h
     # Perpetrator segmental absorption rate constants (1/min). Cimetidine:
@@ -652,26 +652,26 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # ================= Perpetrator liver: transporter arm (tr = 1) ======
     p_chb <- liver_blood_perpetrator / v_liver_vascular
     p_chc <- hepatocyte_perpetrator / v_hc / pc_liver_p
-    p_up1 <- clint_hepatic_oct1_uptake_p * p_fub * p_chb
-    p_pd  <- p_fub * p_clint_pd * (p_chc - p_chb)
+    p_up1 <- clint_hepatic_oct1_uptake_p * p_fu_blood * p_chb
+    p_pd  <- p_fu_blood * p_clint_pd * (p_chc - p_chb)
     d/dt(liver_blood_perpetrator) <- p_tr * (q_hepatic_artery * p_cart + p_portal - q_liver_out * p_chb - p_up1 + p_pd)
-    d/dt(hepatocyte_perpetrator)  <- p_tr * (p_up1 - p_pd - p_fub * p_clmet * p_chc)
+    d/dt(hepatocyte_perpetrator)  <- p_tr * (p_up1 - p_pd - p_fu_blood * p_clmet * p_chc)
 
     # ================= Perpetrator liver: well-stirred arm (tr = 0) ======
     p_ch <- liver_perpetrator / v_liver / pc_liver_p
-    d/dt(liver_perpetrator) <- (1 - p_tr) * (q_hepatic_artery * p_cart + p_portal - q_liver_out * p_ch - p_fub * p_clmet * p_ch)
+    d/dt(liver_perpetrator) <- (1 - p_tr) * (q_hepatic_artery * p_cart + p_portal - q_liver_out * p_ch - p_fu_blood * p_clmet * p_ch)
 
     # ================= Perpetrator kidney: transporter arm (tr = 1) =====
     p_crb <- kidney_blood_perpetrator / v_kidney_vascular
     p_cre <- tubule_perpetrator / v_kidney_tubule / pc_kidney_p
     d/dt(kidney_blood_perpetrator) <- p_tr * (q_kidney * (p_cart - p_crb) -
-      raf * clint_renal_oct2_uptake_p * p_fub * p_crb + clint_renal_oct2_uptake_p * p_fub * p_cre - p_fub * gfr * p_crb)
-    d/dt(tubule_perpetrator) <- p_tr * (raf * clint_renal_oct2_uptake_p * p_fub * p_crb -
-      clint_renal_oct2_uptake_p * p_fub * p_cre - raf * clint_renal_mate_efflux_p * p_fub * p_cre)
+      raf * clint_renal_oct2_uptake_p * p_fu_blood * p_crb + clint_renal_oct2_uptake_p * p_fu_blood * p_cre - p_fu_blood * gfr * p_crb)
+    d/dt(tubule_perpetrator) <- p_tr * (raf * clint_renal_oct2_uptake_p * p_fu_blood * p_crb -
+      clint_renal_oct2_uptake_p * p_fu_blood * p_cre - raf * clint_renal_mate_efflux_p * p_fu_blood * p_cre)
 
     # ================= Perpetrator kidney: well-stirred arm (tr = 0) =====
     p_ck <- kidney_perpetrator / v_kidney / pc_kidney_p
-    d/dt(kidney_perpetrator) <- (1 - p_tr) * (q_kidney * (p_cart - p_ck) - p_fub * clint_renal_p * p_ck)
+    d/dt(kidney_perpetrator) <- (1 - p_tr) * (q_kidney * (p_cart - p_ck) - p_fu_blood * clint_renal_p * p_ck)
 
     # ================= Perpetrator blood and tissues ====================
     p_cven <- venous_perpetrator / v_venous
@@ -743,7 +743,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # OCT1 uptake competitively inhibited by the perpetrator (p_fub*ci_h).
     chb <- liver_blood / v_liver_vascular
     chc <- hepatocyte / v_hc / pc_liver_met
-    up1 <- clint_hepatic_oct1_uptake / (1 + p_fub * ci_h / ki_oct1) * fu_blood_met * chb
+    up1 <- clint_hepatic_oct1_uptake / (1 + p_fu_blood * ci_h / ki_oct1) * fu_blood_met * chb
     pd  <- fu_blood_met * clint_pd * (chc - chb)
     d/dt(liver_blood) <- q_hepatic_artery * cart +
       q_stomach_wall * gw_stomach / v_stomach_wall / pc_stomach_wall_met +
@@ -761,14 +761,14 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     crb <- kidney_blood / v_kidney_vascular
     cre <- tubule / v_kidney_tubule / pc_kidney_met
     d/dt(kidney_blood) <- q_kidney * (cart - crb) -
-      raf * clint_renal_oct2_uptake / (1 + p_fub * ci_rb / ki_oct2) * fu_blood_met * crb +
-      clint_renal_oct2_uptake / (1 + p_fub * ci_re / ki_oct2) * fu_blood_met * cre -
+      raf * clint_renal_oct2_uptake / (1 + p_fu_blood * ci_rb / ki_oct2) * fu_blood_met * crb +
+      clint_renal_oct2_uptake / (1 + p_fu_blood * ci_re / ki_oct2) * fu_blood_met * cre -
       fu_blood_met * gfr * crb
-    d/dt(tubule) <- raf * clint_renal_oct2_uptake / (1 + p_fub * ci_rb / ki_oct2) * fu_blood_met * crb -
-      clint_renal_oct2_uptake / (1 + p_fub * ci_re / ki_oct2) * fu_blood_met * cre -
-      raf * clint_renal_mate_efflux / (1 + p_fub * ci_re / ki_mate) * fu_blood_met * cre
+    d/dt(tubule) <- raf * clint_renal_oct2_uptake / (1 + p_fu_blood * ci_rb / ki_oct2) * fu_blood_met * crb -
+      clint_renal_oct2_uptake / (1 + p_fu_blood * ci_re / ki_oct2) * fu_blood_met * cre -
+      raf * clint_renal_mate_efflux / (1 + p_fu_blood * ci_re / ki_mate) * fu_blood_met * cre
     d/dt(a_urine) <- fu_blood_met * gfr * crb +
-      raf * clint_renal_mate_efflux / (1 + p_fub * ci_re / ki_mate) * fu_blood_met * cre
+      raf * clint_renal_mate_efflux / (1 + p_fu_blood * ci_re / ki_mate) * fu_blood_met * cre
 
     # ================= Metformin blood and tissues (Eqs 16-17) ==========
     cven <- venous / v_venous

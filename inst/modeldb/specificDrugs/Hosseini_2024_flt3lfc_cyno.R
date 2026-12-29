@@ -182,6 +182,6 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     RO      <- ro
     ROsb    <- ro_sb
     ROdb    <- ro_db
-    Rtot    <- target_total
+    Ctarget_total    <- target_total
   })
 }

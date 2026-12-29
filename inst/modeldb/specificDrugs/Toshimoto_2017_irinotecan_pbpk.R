@@ -156,8 +156,8 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "ar",
-    "fb",
-    "fh"
+    "fu_blood",
+    "fu_hepatocyte"
   )
 
   # Time in hours. Every volume, flow and clearance in Supplementary Tables 1
@@ -760,11 +760,11 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    fraction exceeds 1 because Rb 0.55 is below unity -- fb = fp/Rb =
     #    0.691/0.55 = 1.26 as tabulated.
     # ---------------------------------------------------------------
-    fb <- fixed(0.307)
+    fu_blood <- fixed(0.307)
     label("irinotecan unbound fraction in blood (unitless)") # Suppl Table 1B: fb 0.307
-    fh <- fixed(0.0356)
+    fu_hepatocyte <- fixed(0.0356)
     label("irinotecan unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 0.0356
-    fgut <- fixed(0.0563)
+    fu_enterocyte <- fixed(0.0563)
     label("irinotecan unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 0.0563
     lpc_muscle <- fixed(log(3.953))
     label("irinotecan muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 3.953
@@ -776,11 +776,11 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("irinotecan gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 6.291
     lcl_renal <- fixed(log(0.0977))
     label("irinotecan renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0.0977
-    fb_sn38 <- fixed(0.022)
+    fu_blood_sn38 <- fixed(0.022)
     label("SN-38 unbound fraction in blood (unitless)") # Suppl Table 1B: fb 0.022
-    fh_sn38 <- fixed(0.227)
+    fu_hepatocyte_sn38 <- fixed(0.227)
     label("SN-38 unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 0.227
-    fgut_sn38 <- fixed(0.123)
+    fu_enterocyte_sn38 <- fixed(0.123)
     label("SN-38 unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 0.123
     lpc_muscle_sn38 <- fixed(log(0.0799))
     label("SN-38 muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 0.0799
@@ -792,11 +792,11 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38 gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 0.19
     lcl_renal_sn38 <- fixed(log(0.0475))
     label("SN-38 renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0.0475
-    fb_sn38g <- fixed(1.26)
+    fu_blood_sn38g <- fixed(1.26)
     label("SN-38G unbound fraction in blood (unitless)") # Suppl Table 1B: fb 1.26
-    fh_sn38g <- fixed(1)
+    fu_hepatocyte_sn38g <- fixed(1)
     label("SN-38G unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 1
-    fgut_sn38g <- fixed(1)
+    fu_enterocyte_sn38g <- fixed(1)
     label("SN-38G unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 1
     lpc_muscle_sn38g <- fixed(log(0.488))
     label("SN-38G muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 0.488
@@ -808,11 +808,11 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38G gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 0.671
     lcl_renal_sn38g <- fixed(log(0.129))
     label("SN-38G renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0.129
-    fb_npc <- fixed(0.4)
+    fu_blood_npc <- fixed(0.4)
     label("NPC unbound fraction in blood (unitless)") # Suppl Table 1B: fb 0.4
-    fh_npc <- fixed(0.0352)
+    fu_hepatocyte_npc <- fixed(0.0352)
     label("NPC unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 0.0352
-    fgut_npc <- fixed(0.0614)
+    fu_enterocyte_npc <- fixed(0.0614)
     label("NPC unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 0.0614
     lpc_muscle_npc <- fixed(log(5.08))
     label("NPC muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 5.08
@@ -824,11 +824,11 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("NPC gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 7.54
     cl_renal_npc <- fixed(0)
     label("NPC renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0 (tabulated as 0, footnote 'Assumption (No information)')
-    fb_apc <- fixed(0.331)
+    fu_blood_apc <- fixed(0.331)
     label("APC unbound fraction in blood (unitless)") # Suppl Table 1B: fb 0.331
-    fh_apc <- fixed(0.042)
+    fu_hepatocyte_apc <- fixed(0.042)
     label("APC unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 0.042
-    fgut_apc <- fixed(0.072)
+    fu_enterocyte_apc <- fixed(0.072)
     label("APC unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 0.072
     lpc_muscle_apc <- fixed(log(1.48))
     label("APC muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 1.48
@@ -1371,37 +1371,37 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     d/dt(is_liver1) <- ((q_liver - q_serosa - q_mucosa) * central +
       q_serosa * serosa / pc_gut + q_mucosa * intestine_muc -
       q_liver * is_liver1 -
-      fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver1 +
-      fh * fdisp * ps_dif_eff_h_i * int_liver1) / (v_liver_ex * fdisp)
+      fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver1 +
+      fu_hepatocyte * fdisp * ps_dif_eff_h_i * int_liver1) / (v_liver_ex * fdisp)
     d/dt(is_liver2) <- (q_liver * (is_liver1 - is_liver2) -
-      fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver2 +
-      fh * fdisp * ps_dif_eff_h_i * int_liver2) / (v_liver_ex * fdisp)
+      fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver2 +
+      fu_hepatocyte * fdisp * ps_dif_eff_h_i * int_liver2) / (v_liver_ex * fdisp)
     d/dt(is_liver3) <- (q_liver * (is_liver2 - is_liver3) -
-      fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver3 +
-      fh * fdisp * ps_dif_eff_h_i * int_liver3) / (v_liver_ex * fdisp)
+      fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver3 +
+      fu_hepatocyte * fdisp * ps_dif_eff_h_i * int_liver3) / (v_liver_ex * fdisp)
     d/dt(is_liver4) <- (q_liver * (is_liver3 - is_liver4) -
-      fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver4 +
-      fh * fdisp * ps_dif_eff_h_i * int_liver4) / (v_liver_ex * fdisp)
+      fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver4 +
+      fu_hepatocyte * fdisp * ps_dif_eff_h_i * int_liver4) / (v_liver_ex * fdisp)
     d/dt(is_liver5) <- (q_liver * (is_liver4 - is_liver5) -
-      fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver5 +
-      fh * fdisp * ps_dif_eff_h_i * int_liver5) / (v_liver_ex * fdisp)
+      fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver5 +
+      fu_hepatocyte * fdisp * ps_dif_eff_h_i * int_liver5) / (v_liver_ex * fdisp)
 
     #    Hepatocyte chain: uptake in, passive efflux plus metabolism
     #    plus biliary excretion out, formation from the precursor in.
-    d/dt(int_liver1) <- (fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver1 -
-      fh * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver1) / (v_liver_cell * fdisp)
-    d/dt(int_liver2) <- (fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver2 -
-      fh * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver2) / (v_liver_cell * fdisp)
-    d/dt(int_liver3) <- (fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver3 -
-      fh * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver3) / (v_liver_cell * fdisp)
-    d/dt(int_liver4) <- (fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver4 -
-      fh * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver4) / (v_liver_cell * fdisp)
-    d/dt(int_liver5) <- (fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver5 -
-      fh * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver5) / (v_liver_cell * fdisp)
+    d/dt(int_liver1) <- (fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver1 -
+      fu_hepatocyte * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver1) / (v_liver_cell * fdisp)
+    d/dt(int_liver2) <- (fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver2 -
+      fu_hepatocyte * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver2) / (v_liver_cell * fdisp)
+    d/dt(int_liver3) <- (fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver3 -
+      fu_hepatocyte * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver3) / (v_liver_cell * fdisp)
+    d/dt(int_liver4) <- (fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver4 -
+      fu_hepatocyte * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver4) / (v_liver_cell * fdisp)
+    d/dt(int_liver5) <- (fu_blood * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver5 -
+      fu_hepatocyte * fdisp * (ps_dif_eff_h_i + cl_met_h_iri + cl_bile_i) * int_liver5) / (v_liver_cell * fdisp)
 
     #    Biliary transit chain (amounts). ehc1 collects the biliary
     #    efflux of all five hepatocyte units.
-    d/dt(ehc1) <- fh * fdisp * cl_bile_i * (int_liver1 + int_liver2 +
+    d/dt(ehc1) <- fu_hepatocyte * fdisp * cl_bile_i * (int_liver1 + int_liver2 +
       int_liver3 + int_liver4 + int_liver5) - kbile_i * ehc1
     d/dt(ehc2) <- kbile_i * (ehc1 - ehc2)
     d/dt(ehc3) <- kbile_i * (ehc2 - ehc3)
@@ -1409,17 +1409,17 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Intestinal lumen (amount): bile in, apical efflux from the
     #    enterocyte in, absorption and faecal transit out.
     d/dt(gut_lumen) <- kbile_i * ehc3 +
-      fgut * (ar * ps_dif_eff_ent_i + ps_act_eff_ent_i) * intestine_ent -
+      fu_enterocyte * (ar * ps_dif_eff_ent_i + ps_act_eff_ent_i) * intestine_ent -
       (ka_i + kfeces_i) * gut_lumen
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent) <- (ka_i * gut_lumen +
-      fb * ps_dif_eff_ent_i * intestine_muc -
-      fgut * ((ar + 1) * ps_dif_eff_ent_i + cl_met_ent_iri + ps_act_eff_ent_i) *
+      fu_blood * ps_dif_eff_ent_i * intestine_muc -
+      fu_enterocyte * ((ar + 1) * ps_dif_eff_ent_i + cl_met_ent_iri + ps_act_eff_ent_i) *
       intestine_ent) / v_ent
     d/dt(intestine_muc) <- (q_mucosa * central +
-      fgut * ps_dif_eff_ent_i * intestine_ent - q_mucosa * intestine_muc -
-      fb * ps_dif_eff_ent_i * intestine_muc) / v_muc
+      fu_enterocyte * ps_dif_eff_ent_i * intestine_ent - q_mucosa * intestine_muc -
+      fu_blood * ps_dif_eff_ent_i * intestine_muc) / v_muc
 
     #    Excretion sinks (amounts).
     d/dt(a_feces) <- kfeces_i * gut_lumen
@@ -1442,47 +1442,47 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     d/dt(is_liver1_sn38) <- ((q_liver - q_serosa - q_mucosa) * central_sn38 +
       q_serosa * serosa_sn38 / pc_gut_sn38 + q_mucosa * intestine_muc_sn38 -
       q_liver * is_liver1_sn38 -
-      fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver1_sn38 +
-      fh_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver1_sn38) / (v_liver_ex * fdisp)
+      fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver1_sn38 +
+      fu_hepatocyte_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver1_sn38) / (v_liver_ex * fdisp)
     d/dt(is_liver2_sn38) <- (q_liver * (is_liver1_sn38 - is_liver2_sn38) -
-      fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver2_sn38 +
-      fh_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver2_sn38) / (v_liver_ex * fdisp)
+      fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver2_sn38 +
+      fu_hepatocyte_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver2_sn38) / (v_liver_ex * fdisp)
     d/dt(is_liver3_sn38) <- (q_liver * (is_liver2_sn38 - is_liver3_sn38) -
-      fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver3_sn38 +
-      fh_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver3_sn38) / (v_liver_ex * fdisp)
+      fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver3_sn38 +
+      fu_hepatocyte_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver3_sn38) / (v_liver_ex * fdisp)
     d/dt(is_liver4_sn38) <- (q_liver * (is_liver3_sn38 - is_liver4_sn38) -
-      fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver4_sn38 +
-      fh_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver4_sn38) / (v_liver_ex * fdisp)
+      fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver4_sn38 +
+      fu_hepatocyte_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver4_sn38) / (v_liver_ex * fdisp)
     d/dt(is_liver5_sn38) <- (q_liver * (is_liver4_sn38 - is_liver5_sn38) -
-      fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver5_sn38 +
-      fh_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver5_sn38) / (v_liver_ex * fdisp)
+      fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver5_sn38 +
+      fu_hepatocyte_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver5_sn38) / (v_liver_ex * fdisp)
 
     #    Hepatocyte chain: uptake in, passive efflux plus metabolism
     #    plus biliary excretion out, formation from the precursor in.
-    d/dt(int_liver1_sn38) <- (fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver1_sn38 -
-      fh_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver1_sn38 +
-      fh * fdisp * cl_sn38_h_i * int_liver1 +
-      fh_npc * fdisp * cl_sn38_h_npc * int_liver1_npc) / (v_liver_cell * fdisp)
-    d/dt(int_liver2_sn38) <- (fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver2_sn38 -
-      fh_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver2_sn38 +
-      fh * fdisp * cl_sn38_h_i * int_liver2 +
-      fh_npc * fdisp * cl_sn38_h_npc * int_liver2_npc) / (v_liver_cell * fdisp)
-    d/dt(int_liver3_sn38) <- (fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver3_sn38 -
-      fh_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver3_sn38 +
-      fh * fdisp * cl_sn38_h_i * int_liver3 +
-      fh_npc * fdisp * cl_sn38_h_npc * int_liver3_npc) / (v_liver_cell * fdisp)
-    d/dt(int_liver4_sn38) <- (fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver4_sn38 -
-      fh_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver4_sn38 +
-      fh * fdisp * cl_sn38_h_i * int_liver4 +
-      fh_npc * fdisp * cl_sn38_h_npc * int_liver4_npc) / (v_liver_cell * fdisp)
-    d/dt(int_liver5_sn38) <- (fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver5_sn38 -
-      fh_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver5_sn38 +
-      fh * fdisp * cl_sn38_h_i * int_liver5 +
-      fh_npc * fdisp * cl_sn38_h_npc * int_liver5_npc) / (v_liver_cell * fdisp)
+    d/dt(int_liver1_sn38) <- (fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver1_sn38 -
+      fu_hepatocyte_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver1_sn38 +
+      fu_hepatocyte * fdisp * cl_sn38_h_i * int_liver1 +
+      fu_hepatocyte_npc * fdisp * cl_sn38_h_npc * int_liver1_npc) / (v_liver_cell * fdisp)
+    d/dt(int_liver2_sn38) <- (fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver2_sn38 -
+      fu_hepatocyte_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver2_sn38 +
+      fu_hepatocyte * fdisp * cl_sn38_h_i * int_liver2 +
+      fu_hepatocyte_npc * fdisp * cl_sn38_h_npc * int_liver2_npc) / (v_liver_cell * fdisp)
+    d/dt(int_liver3_sn38) <- (fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver3_sn38 -
+      fu_hepatocyte_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver3_sn38 +
+      fu_hepatocyte * fdisp * cl_sn38_h_i * int_liver3 +
+      fu_hepatocyte_npc * fdisp * cl_sn38_h_npc * int_liver3_npc) / (v_liver_cell * fdisp)
+    d/dt(int_liver4_sn38) <- (fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver4_sn38 -
+      fu_hepatocyte_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver4_sn38 +
+      fu_hepatocyte * fdisp * cl_sn38_h_i * int_liver4 +
+      fu_hepatocyte_npc * fdisp * cl_sn38_h_npc * int_liver4_npc) / (v_liver_cell * fdisp)
+    d/dt(int_liver5_sn38) <- (fu_blood_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver5_sn38 -
+      fu_hepatocyte_sn38 * fdisp * (ps_dif_eff_h_sn38 + cl_glu_h + cl_bile_sn38_i) * int_liver5_sn38 +
+      fu_hepatocyte * fdisp * cl_sn38_h_i * int_liver5 +
+      fu_hepatocyte_npc * fdisp * cl_sn38_h_npc * int_liver5_npc) / (v_liver_cell * fdisp)
 
     #    Biliary transit chain (amounts). ehc1 collects the biliary
     #    efflux of all five hepatocyte units.
-    d/dt(ehc1_sn38) <- fh_sn38 * fdisp * cl_bile_sn38_i * (int_liver1_sn38 + int_liver2_sn38 +
+    d/dt(ehc1_sn38) <- fu_hepatocyte_sn38 * fdisp * cl_bile_sn38_i * (int_liver1_sn38 + int_liver2_sn38 +
       int_liver3_sn38 + int_liver4_sn38 + int_liver5_sn38) - kbile_sn38_i * ehc1_sn38
     d/dt(ehc2_sn38) <- kbile_sn38_i * (ehc1_sn38 - ehc2_sn38)
     d/dt(ehc3_sn38) <- kbile_sn38_i * (ehc2_sn38 - ehc3_sn38)
@@ -1491,20 +1491,20 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    enterocyte in, absorption and faecal transit out.
     #    SN-38 additionally gains the luminal deconjugation of SN-38G.
     d/dt(gut_lumen_sn38) <- kbile_sn38_i * ehc3_sn38 +
-      fgut_sn38 * (ar * ps_dif_eff_ent_sn38 + ps_act_eff_ent_sn38) * intestine_ent_sn38 -
+      fu_enterocyte_sn38 * (ar * ps_dif_eff_ent_sn38 + ps_act_eff_ent_sn38) * intestine_ent_sn38 -
       (ka_sn38_i + kfeces_sn38_i) * gut_lumen_sn38 +
       kdec * gut_lumen_sn38g
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent_sn38) <- (ka_sn38_i * gut_lumen_sn38 +
-      fb_sn38 * ps_dif_eff_ent_sn38 * intestine_muc_sn38 -
-      fgut_sn38 * ((ar + 1) * ps_dif_eff_ent_sn38 + cl_glu_ent + ps_act_eff_ent_sn38) *
+      fu_blood_sn38 * ps_dif_eff_ent_sn38 * intestine_muc_sn38 -
+      fu_enterocyte_sn38 * ((ar + 1) * ps_dif_eff_ent_sn38 + cl_glu_ent + ps_act_eff_ent_sn38) *
       intestine_ent_sn38 +
-      fgut * cl_sn38_ent_i * intestine_ent +
-      fgut_npc * cl_sn38_ent_npc * intestine_ent_npc) / v_ent
+      fu_enterocyte * cl_sn38_ent_i * intestine_ent +
+      fu_enterocyte_npc * cl_sn38_ent_npc * intestine_ent_npc) / v_ent
     d/dt(intestine_muc_sn38) <- (q_mucosa * central_sn38 +
-      fgut_sn38 * ps_dif_eff_ent_sn38 * intestine_ent_sn38 - q_mucosa * intestine_muc_sn38 -
-      fb_sn38 * ps_dif_eff_ent_sn38 * intestine_muc_sn38) / v_muc
+      fu_enterocyte_sn38 * ps_dif_eff_ent_sn38 * intestine_ent_sn38 - q_mucosa * intestine_muc_sn38 -
+      fu_blood_sn38 * ps_dif_eff_ent_sn38 * intestine_muc_sn38) / v_muc
 
     #    Excretion sinks (amounts).
     d/dt(a_feces_sn38) <- kfeces_sn38_i * gut_lumen_sn38
@@ -1527,42 +1527,42 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     d/dt(is_liver1_sn38g) <- ((q_liver - q_serosa - q_mucosa) * central_sn38g +
       q_serosa * serosa_sn38g / pc_gut_sn38g + q_mucosa * intestine_muc_sn38g -
       q_liver * is_liver1_sn38g -
-      fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver1_sn38g +
-      fh_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver1_sn38g) / (v_liver_ex * fdisp)
+      fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver1_sn38g +
+      fu_hepatocyte_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver1_sn38g) / (v_liver_ex * fdisp)
     d/dt(is_liver2_sn38g) <- (q_liver * (is_liver1_sn38g - is_liver2_sn38g) -
-      fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver2_sn38g +
-      fh_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver2_sn38g) / (v_liver_ex * fdisp)
+      fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver2_sn38g +
+      fu_hepatocyte_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver2_sn38g) / (v_liver_ex * fdisp)
     d/dt(is_liver3_sn38g) <- (q_liver * (is_liver2_sn38g - is_liver3_sn38g) -
-      fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver3_sn38g +
-      fh_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver3_sn38g) / (v_liver_ex * fdisp)
+      fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver3_sn38g +
+      fu_hepatocyte_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver3_sn38g) / (v_liver_ex * fdisp)
     d/dt(is_liver4_sn38g) <- (q_liver * (is_liver3_sn38g - is_liver4_sn38g) -
-      fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver4_sn38g +
-      fh_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver4_sn38g) / (v_liver_ex * fdisp)
+      fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver4_sn38g +
+      fu_hepatocyte_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver4_sn38g) / (v_liver_ex * fdisp)
     d/dt(is_liver5_sn38g) <- (q_liver * (is_liver4_sn38g - is_liver5_sn38g) -
-      fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver5_sn38g +
-      fh_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver5_sn38g) / (v_liver_ex * fdisp)
+      fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver5_sn38g +
+      fu_hepatocyte_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver5_sn38g) / (v_liver_ex * fdisp)
 
     #    Hepatocyte chain: uptake in, passive efflux plus metabolism
     #    plus biliary excretion out, formation from the precursor in.
-    d/dt(int_liver1_sn38g) <- (fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver1_sn38g -
-      fh_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver1_sn38g +
-      fh_sn38 * fdisp * cl_glu_h * int_liver1_sn38) / (v_liver_cell * fdisp)
-    d/dt(int_liver2_sn38g) <- (fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver2_sn38g -
-      fh_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver2_sn38g +
-      fh_sn38 * fdisp * cl_glu_h * int_liver2_sn38) / (v_liver_cell * fdisp)
-    d/dt(int_liver3_sn38g) <- (fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver3_sn38g -
-      fh_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver3_sn38g +
-      fh_sn38 * fdisp * cl_glu_h * int_liver3_sn38) / (v_liver_cell * fdisp)
-    d/dt(int_liver4_sn38g) <- (fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver4_sn38g -
-      fh_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver4_sn38g +
-      fh_sn38 * fdisp * cl_glu_h * int_liver4_sn38) / (v_liver_cell * fdisp)
-    d/dt(int_liver5_sn38g) <- (fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver5_sn38g -
-      fh_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver5_sn38g +
-      fh_sn38 * fdisp * cl_glu_h * int_liver5_sn38) / (v_liver_cell * fdisp)
+    d/dt(int_liver1_sn38g) <- (fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver1_sn38g -
+      fu_hepatocyte_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver1_sn38g +
+      fu_hepatocyte_sn38 * fdisp * cl_glu_h * int_liver1_sn38) / (v_liver_cell * fdisp)
+    d/dt(int_liver2_sn38g) <- (fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver2_sn38g -
+      fu_hepatocyte_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver2_sn38g +
+      fu_hepatocyte_sn38 * fdisp * cl_glu_h * int_liver2_sn38) / (v_liver_cell * fdisp)
+    d/dt(int_liver3_sn38g) <- (fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver3_sn38g -
+      fu_hepatocyte_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver3_sn38g +
+      fu_hepatocyte_sn38 * fdisp * cl_glu_h * int_liver3_sn38) / (v_liver_cell * fdisp)
+    d/dt(int_liver4_sn38g) <- (fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver4_sn38g -
+      fu_hepatocyte_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver4_sn38g +
+      fu_hepatocyte_sn38 * fdisp * cl_glu_h * int_liver4_sn38) / (v_liver_cell * fdisp)
+    d/dt(int_liver5_sn38g) <- (fu_blood_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver5_sn38g -
+      fu_hepatocyte_sn38g * fdisp * (ps_dif_eff_h_sn38g + 0 + cl_bile_sn38g_i) * int_liver5_sn38g +
+      fu_hepatocyte_sn38 * fdisp * cl_glu_h * int_liver5_sn38) / (v_liver_cell * fdisp)
 
     #    Biliary transit chain (amounts). ehc1 collects the biliary
     #    efflux of all five hepatocyte units.
-    d/dt(ehc1_sn38g) <- fh_sn38g * fdisp * cl_bile_sn38g_i * (int_liver1_sn38g + int_liver2_sn38g +
+    d/dt(ehc1_sn38g) <- fu_hepatocyte_sn38g * fdisp * cl_bile_sn38g_i * (int_liver1_sn38g + int_liver2_sn38g +
       int_liver3_sn38g + int_liver4_sn38g + int_liver5_sn38g) - kbile_sn38g_i * ehc1_sn38g
     d/dt(ehc2_sn38g) <- kbile_sn38g_i * (ehc1_sn38g - ehc2_sn38g)
     d/dt(ehc3_sn38g) <- kbile_sn38g_i * (ehc2_sn38g - ehc3_sn38g)
@@ -1571,19 +1571,19 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    enterocyte in, absorption and faecal transit out.
     #    SN-38G loses that same deconjugation flux.
     d/dt(gut_lumen_sn38g) <- kbile_sn38g_i * ehc3_sn38g +
-      fgut_sn38g * (ar * ps_dif_eff_ent_sn38g + ps_act_eff_ent_sn38g) * intestine_ent_sn38g -
+      fu_enterocyte_sn38g * (ar * ps_dif_eff_ent_sn38g + ps_act_eff_ent_sn38g) * intestine_ent_sn38g -
       (ka_sn38g_i + kfeces_sn38g_i) * gut_lumen_sn38g -
       kdec * gut_lumen_sn38g
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent_sn38g) <- (ka_sn38g_i * gut_lumen_sn38g +
-      fb_sn38g * ps_dif_eff_ent_sn38g * intestine_muc_sn38g -
-      fgut_sn38g * ((ar + 1) * ps_dif_eff_ent_sn38g + 0 + ps_act_eff_ent_sn38g) *
+      fu_blood_sn38g * ps_dif_eff_ent_sn38g * intestine_muc_sn38g -
+      fu_enterocyte_sn38g * ((ar + 1) * ps_dif_eff_ent_sn38g + 0 + ps_act_eff_ent_sn38g) *
       intestine_ent_sn38g +
-      fgut_sn38 * cl_glu_ent * intestine_ent_sn38) / v_ent
+      fu_enterocyte_sn38 * cl_glu_ent * intestine_ent_sn38) / v_ent
     d/dt(intestine_muc_sn38g) <- (q_mucosa * central_sn38g +
-      fgut_sn38g * ps_dif_eff_ent_sn38g * intestine_ent_sn38g - q_mucosa * intestine_muc_sn38g -
-      fb_sn38g * ps_dif_eff_ent_sn38g * intestine_muc_sn38g) / v_muc
+      fu_enterocyte_sn38g * ps_dif_eff_ent_sn38g * intestine_ent_sn38g - q_mucosa * intestine_muc_sn38g -
+      fu_blood_sn38g * ps_dif_eff_ent_sn38g * intestine_muc_sn38g) / v_muc
 
     #    Excretion sinks (amounts).
     d/dt(a_feces_sn38g) <- kfeces_sn38g_i * gut_lumen_sn38g
@@ -1606,42 +1606,42 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     d/dt(is_liver1_npc) <- ((q_liver - q_serosa - q_mucosa) * central_npc +
       q_serosa * serosa_npc / pc_gut_npc + q_mucosa * intestine_muc_npc -
       q_liver * is_liver1_npc -
-      fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver1_npc +
-      fh_npc * fdisp * ps_dif_eff_h_npc * int_liver1_npc) / (v_liver_ex * fdisp)
+      fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver1_npc +
+      fu_hepatocyte_npc * fdisp * ps_dif_eff_h_npc * int_liver1_npc) / (v_liver_ex * fdisp)
     d/dt(is_liver2_npc) <- (q_liver * (is_liver1_npc - is_liver2_npc) -
-      fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver2_npc +
-      fh_npc * fdisp * ps_dif_eff_h_npc * int_liver2_npc) / (v_liver_ex * fdisp)
+      fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver2_npc +
+      fu_hepatocyte_npc * fdisp * ps_dif_eff_h_npc * int_liver2_npc) / (v_liver_ex * fdisp)
     d/dt(is_liver3_npc) <- (q_liver * (is_liver2_npc - is_liver3_npc) -
-      fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver3_npc +
-      fh_npc * fdisp * ps_dif_eff_h_npc * int_liver3_npc) / (v_liver_ex * fdisp)
+      fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver3_npc +
+      fu_hepatocyte_npc * fdisp * ps_dif_eff_h_npc * int_liver3_npc) / (v_liver_ex * fdisp)
     d/dt(is_liver4_npc) <- (q_liver * (is_liver3_npc - is_liver4_npc) -
-      fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver4_npc +
-      fh_npc * fdisp * ps_dif_eff_h_npc * int_liver4_npc) / (v_liver_ex * fdisp)
+      fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver4_npc +
+      fu_hepatocyte_npc * fdisp * ps_dif_eff_h_npc * int_liver4_npc) / (v_liver_ex * fdisp)
     d/dt(is_liver5_npc) <- (q_liver * (is_liver4_npc - is_liver5_npc) -
-      fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver5_npc +
-      fh_npc * fdisp * ps_dif_eff_h_npc * int_liver5_npc) / (v_liver_ex * fdisp)
+      fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver5_npc +
+      fu_hepatocyte_npc * fdisp * ps_dif_eff_h_npc * int_liver5_npc) / (v_liver_ex * fdisp)
 
     #    Hepatocyte chain: uptake in, passive efflux plus metabolism
     #    plus biliary excretion out, formation from the precursor in.
-    d/dt(int_liver1_npc) <- (fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver1_npc -
-      fh_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver1_npc +
-      fh * fdisp * cl_npc_h_i * int_liver1) / (v_liver_cell * fdisp)
-    d/dt(int_liver2_npc) <- (fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver2_npc -
-      fh_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver2_npc +
-      fh * fdisp * cl_npc_h_i * int_liver2) / (v_liver_cell * fdisp)
-    d/dt(int_liver3_npc) <- (fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver3_npc -
-      fh_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver3_npc +
-      fh * fdisp * cl_npc_h_i * int_liver3) / (v_liver_cell * fdisp)
-    d/dt(int_liver4_npc) <- (fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver4_npc -
-      fh_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver4_npc +
-      fh * fdisp * cl_npc_h_i * int_liver4) / (v_liver_cell * fdisp)
-    d/dt(int_liver5_npc) <- (fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver5_npc -
-      fh_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver5_npc +
-      fh * fdisp * cl_npc_h_i * int_liver5) / (v_liver_cell * fdisp)
+    d/dt(int_liver1_npc) <- (fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver1_npc -
+      fu_hepatocyte_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver1_npc +
+      fu_hepatocyte * fdisp * cl_npc_h_i * int_liver1) / (v_liver_cell * fdisp)
+    d/dt(int_liver2_npc) <- (fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver2_npc -
+      fu_hepatocyte_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver2_npc +
+      fu_hepatocyte * fdisp * cl_npc_h_i * int_liver2) / (v_liver_cell * fdisp)
+    d/dt(int_liver3_npc) <- (fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver3_npc -
+      fu_hepatocyte_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver3_npc +
+      fu_hepatocyte * fdisp * cl_npc_h_i * int_liver3) / (v_liver_cell * fdisp)
+    d/dt(int_liver4_npc) <- (fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver4_npc -
+      fu_hepatocyte_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver4_npc +
+      fu_hepatocyte * fdisp * cl_npc_h_i * int_liver4) / (v_liver_cell * fdisp)
+    d/dt(int_liver5_npc) <- (fu_blood_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver5_npc -
+      fu_hepatocyte_npc * fdisp * (ps_dif_eff_h_npc + cl_sn38_h_npc + cl_bile_npc_i) * int_liver5_npc +
+      fu_hepatocyte * fdisp * cl_npc_h_i * int_liver5) / (v_liver_cell * fdisp)
 
     #    Biliary transit chain (amounts). ehc1 collects the biliary
     #    efflux of all five hepatocyte units.
-    d/dt(ehc1_npc) <- fh_npc * fdisp * cl_bile_npc_i * (int_liver1_npc + int_liver2_npc +
+    d/dt(ehc1_npc) <- fu_hepatocyte_npc * fdisp * cl_bile_npc_i * (int_liver1_npc + int_liver2_npc +
       int_liver3_npc + int_liver4_npc + int_liver5_npc) - kbile_npc_i * ehc1_npc
     d/dt(ehc2_npc) <- kbile_npc_i * (ehc1_npc - ehc2_npc)
     d/dt(ehc3_npc) <- kbile_npc_i * (ehc2_npc - ehc3_npc)
@@ -1649,18 +1649,18 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Intestinal lumen (amount): bile in, apical efflux from the
     #    enterocyte in, absorption and faecal transit out.
     d/dt(gut_lumen_npc) <- kbile_npc_i * ehc3_npc +
-      fgut_npc * (ar * ps_dif_eff_ent_npc + 0) * intestine_ent_npc -
+      fu_enterocyte_npc * (ar * ps_dif_eff_ent_npc + 0) * intestine_ent_npc -
       (ka_npc_i + kfeces_npc_i) * gut_lumen_npc
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent_npc) <- (ka_npc_i * gut_lumen_npc +
-      fb_npc * ps_dif_eff_ent_npc * intestine_muc_npc -
-      fgut_npc * ((ar + 1) * ps_dif_eff_ent_npc + cl_sn38_ent_npc + 0) *
+      fu_blood_npc * ps_dif_eff_ent_npc * intestine_muc_npc -
+      fu_enterocyte_npc * ((ar + 1) * ps_dif_eff_ent_npc + cl_sn38_ent_npc + 0) *
       intestine_ent_npc +
-      fgut * cl_npc_ent_i * intestine_ent) / v_ent
+      fu_enterocyte * cl_npc_ent_i * intestine_ent) / v_ent
     d/dt(intestine_muc_npc) <- (q_mucosa * central_npc +
-      fgut_npc * ps_dif_eff_ent_npc * intestine_ent_npc - q_mucosa * intestine_muc_npc -
-      fb_npc * ps_dif_eff_ent_npc * intestine_muc_npc) / v_muc
+      fu_enterocyte_npc * ps_dif_eff_ent_npc * intestine_ent_npc - q_mucosa * intestine_muc_npc -
+      fu_blood_npc * ps_dif_eff_ent_npc * intestine_muc_npc) / v_muc
 
     #    Excretion sinks (amounts).
     d/dt(a_feces_npc) <- kfeces_npc_i * gut_lumen_npc
@@ -1683,42 +1683,42 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     d/dt(is_liver1_apc) <- ((q_liver - q_serosa - q_mucosa) * central_apc +
       q_serosa * serosa_apc / pc_gut_apc + q_mucosa * intestine_muc_apc -
       q_liver * is_liver1_apc -
-      fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver1_apc +
-      fh_apc * fdisp * ps_dif_eff_h_apc * int_liver1_apc) / (v_liver_ex * fdisp)
+      fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver1_apc +
+      fu_hepatocyte_apc * fdisp * ps_dif_eff_h_apc * int_liver1_apc) / (v_liver_ex * fdisp)
     d/dt(is_liver2_apc) <- (q_liver * (is_liver1_apc - is_liver2_apc) -
-      fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver2_apc +
-      fh_apc * fdisp * ps_dif_eff_h_apc * int_liver2_apc) / (v_liver_ex * fdisp)
+      fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver2_apc +
+      fu_hepatocyte_apc * fdisp * ps_dif_eff_h_apc * int_liver2_apc) / (v_liver_ex * fdisp)
     d/dt(is_liver3_apc) <- (q_liver * (is_liver2_apc - is_liver3_apc) -
-      fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver3_apc +
-      fh_apc * fdisp * ps_dif_eff_h_apc * int_liver3_apc) / (v_liver_ex * fdisp)
+      fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver3_apc +
+      fu_hepatocyte_apc * fdisp * ps_dif_eff_h_apc * int_liver3_apc) / (v_liver_ex * fdisp)
     d/dt(is_liver4_apc) <- (q_liver * (is_liver3_apc - is_liver4_apc) -
-      fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver4_apc +
-      fh_apc * fdisp * ps_dif_eff_h_apc * int_liver4_apc) / (v_liver_ex * fdisp)
+      fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver4_apc +
+      fu_hepatocyte_apc * fdisp * ps_dif_eff_h_apc * int_liver4_apc) / (v_liver_ex * fdisp)
     d/dt(is_liver5_apc) <- (q_liver * (is_liver4_apc - is_liver5_apc) -
-      fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver5_apc +
-      fh_apc * fdisp * ps_dif_eff_h_apc * int_liver5_apc) / (v_liver_ex * fdisp)
+      fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver5_apc +
+      fu_hepatocyte_apc * fdisp * ps_dif_eff_h_apc * int_liver5_apc) / (v_liver_ex * fdisp)
 
     #    Hepatocyte chain: uptake in, passive efflux plus metabolism
     #    plus biliary excretion out, formation from the precursor in.
-    d/dt(int_liver1_apc) <- (fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver1_apc -
-      fh_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver1_apc +
-      fh * fdisp * cl_apc_h_i * int_liver1) / (v_liver_cell * fdisp)
-    d/dt(int_liver2_apc) <- (fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver2_apc -
-      fh_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver2_apc +
-      fh * fdisp * cl_apc_h_i * int_liver2) / (v_liver_cell * fdisp)
-    d/dt(int_liver3_apc) <- (fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver3_apc -
-      fh_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver3_apc +
-      fh * fdisp * cl_apc_h_i * int_liver3) / (v_liver_cell * fdisp)
-    d/dt(int_liver4_apc) <- (fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver4_apc -
-      fh_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver4_apc +
-      fh * fdisp * cl_apc_h_i * int_liver4) / (v_liver_cell * fdisp)
-    d/dt(int_liver5_apc) <- (fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver5_apc -
-      fh_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver5_apc +
-      fh * fdisp * cl_apc_h_i * int_liver5) / (v_liver_cell * fdisp)
+    d/dt(int_liver1_apc) <- (fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver1_apc -
+      fu_hepatocyte_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver1_apc +
+      fu_hepatocyte * fdisp * cl_apc_h_i * int_liver1) / (v_liver_cell * fdisp)
+    d/dt(int_liver2_apc) <- (fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver2_apc -
+      fu_hepatocyte_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver2_apc +
+      fu_hepatocyte * fdisp * cl_apc_h_i * int_liver2) / (v_liver_cell * fdisp)
+    d/dt(int_liver3_apc) <- (fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver3_apc -
+      fu_hepatocyte_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver3_apc +
+      fu_hepatocyte * fdisp * cl_apc_h_i * int_liver3) / (v_liver_cell * fdisp)
+    d/dt(int_liver4_apc) <- (fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver4_apc -
+      fu_hepatocyte_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver4_apc +
+      fu_hepatocyte * fdisp * cl_apc_h_i * int_liver4) / (v_liver_cell * fdisp)
+    d/dt(int_liver5_apc) <- (fu_blood_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver5_apc -
+      fu_hepatocyte_apc * fdisp * (ps_dif_eff_h_apc + 0 + cl_bile_apc_i) * int_liver5_apc +
+      fu_hepatocyte * fdisp * cl_apc_h_i * int_liver5) / (v_liver_cell * fdisp)
 
     #    Biliary transit chain (amounts). ehc1 collects the biliary
     #    efflux of all five hepatocyte units.
-    d/dt(ehc1_apc) <- fh_apc * fdisp * cl_bile_apc_i * (int_liver1_apc + int_liver2_apc +
+    d/dt(ehc1_apc) <- fu_hepatocyte_apc * fdisp * cl_bile_apc_i * (int_liver1_apc + int_liver2_apc +
       int_liver3_apc + int_liver4_apc + int_liver5_apc) - kbile_apc_i * ehc1_apc
     d/dt(ehc2_apc) <- kbile_apc_i * (ehc1_apc - ehc2_apc)
     d/dt(ehc3_apc) <- kbile_apc_i * (ehc2_apc - ehc3_apc)
@@ -1726,18 +1726,18 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Intestinal lumen (amount): bile in, apical efflux from the
     #    enterocyte in, absorption and faecal transit out.
     d/dt(gut_lumen_apc) <- kbile_apc_i * ehc3_apc +
-      fgut_apc * (ar * ps_dif_eff_ent_apc + 0) * intestine_ent_apc -
+      fu_enterocyte_apc * (ar * ps_dif_eff_ent_apc + 0) * intestine_ent_apc -
       (ka_apc_i + kfeces_apc_i) * gut_lumen_apc
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent_apc) <- (ka_apc_i * gut_lumen_apc +
-      fb_apc * ps_dif_eff_ent_apc * intestine_muc_apc -
-      fgut_apc * ((ar + 1) * ps_dif_eff_ent_apc + 0 + 0) *
+      fu_blood_apc * ps_dif_eff_ent_apc * intestine_muc_apc -
+      fu_enterocyte_apc * ((ar + 1) * ps_dif_eff_ent_apc + 0 + 0) *
       intestine_ent_apc +
-      fgut * cl_apc_ent_i * intestine_ent) / v_ent
+      fu_enterocyte * cl_apc_ent_i * intestine_ent) / v_ent
     d/dt(intestine_muc_apc) <- (q_mucosa * central_apc +
-      fgut_apc * ps_dif_eff_ent_apc * intestine_ent_apc - q_mucosa * intestine_muc_apc -
-      fb_apc * ps_dif_eff_ent_apc * intestine_muc_apc) / v_muc
+      fu_enterocyte_apc * ps_dif_eff_ent_apc * intestine_ent_apc - q_mucosa * intestine_muc_apc -
+      fu_blood_apc * ps_dif_eff_ent_apc * intestine_muc_apc) / v_muc
 
     #    Excretion sinks (amounts).
     d/dt(a_feces_apc) <- kfeces_apc_i * gut_lumen_apc
@@ -1748,8 +1748,8 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    and delayed diarrhoea off the unbound SN-38 AUC in the intestinal
     #    epithelium (Methods, Performing VCSs; Discussion, Perspective of
     #    VCS, where the ID 2 thresholds are 26.35 and 53.60 nM*h).
-    d/dt(auc_sn38_unbound) <- fb_sn38 * central_sn38
-    d/dt(auc_ent_sn38_unbound) <- fgut_sn38 * intestine_ent_sn38
+    d/dt(auc_sn38_unbound) <- fu_blood_sn38 * central_sn38
+    d/dt(auc_ent_sn38_unbound) <- fu_enterocyte_sn38 * intestine_ent_sn38
 
     # ===============================================================
     # 7. Dosing. `central` is a CONCENTRATION state, so an amount dose in

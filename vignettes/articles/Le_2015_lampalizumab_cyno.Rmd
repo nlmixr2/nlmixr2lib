@@ -378,7 +378,7 @@ sim_to <- rxode2::rxSolve(mod_typ, events = ev_to, keep = "dose_mg") |>
   mutate(
     Kss = 1.17e-5,
     vitreous_TO = CVITR_unbound / (Kss + CVITR_unbound),
-    serum_TO    = Csu / (Kss + Csu),
+    serum_TO    = CSER_unbound / (Kss + CSER_unbound),
     dose_label = sprintf("Dose/eye = %d mg", dose_mg)
   )
 

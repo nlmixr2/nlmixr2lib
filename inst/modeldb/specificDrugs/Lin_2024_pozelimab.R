@@ -112,7 +112,7 @@ Lin_2024_pozelimab <- function() {
     # Assumptions and deviations.
     # ---------------------------------------------------------------------------
     expSd     <- 0.3722; label("Residual SD on the log scale, total pozelimab in adults (unitless)")  # Lin 2024 Table 2 ("RV for pozelimab in adults" = 37.22 %CV)
-    propSd_Rtot  <- 0.1072; label("Proportional residual error for total C5 in adults (fraction)")          # Lin 2024 Table 2 ("RV for C5 in adults"        = 10.72 %CV)
+    propSd_Ctarget_total  <- 0.1072; label("Proportional residual error for total C5 in adults (fraction)")          # Lin 2024 Table 2 ("RV for C5 in adults"        = 10.72 %CV)
   })
 
   model({
@@ -190,7 +190,7 @@ Lin_2024_pozelimab <- function() {
     # for simulation use (they are not observation-fit endpoints).
     # ---------------------------------------------------------------------------
     Cc           <- Ctot           * MW_drug_kDa
-    Rtot         <- target_total   * MW_target_kDa
+    Ctarget_total         <- target_total   * MW_target_kDa
     Cc_unbound    <- c_unbound             * MW_drug_kDa
     target_unbound  <- R              * MW_target_kDa
 
@@ -198,6 +198,6 @@ Lin_2024_pozelimab <- function() {
     # Residual-error models
     # ---------------------------------------------------------------------------
     Cc   ~ lnorm(expSd)
-    Rtot ~ prop(propSd_Rtot)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

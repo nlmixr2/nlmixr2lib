@@ -340,8 +340,8 @@ Clements_2026_belantamab <- function() {
     # 5. Observation model (control stream $ERROR). Free and complexed
     # drug and sBCMA are recomputed from the states; free drug is not
     # floored here, matching the control stream.
-    cf_obs <- 0.5 * (bt + sqrt(bt^2 + 4 * kd * Cc_total))
-    sbcma_cplx_true <- target_total * cf_obs / (kd + cf_obs)
+    Cc_obs_unbound <- 0.5 * (bt + sqrt(bt^2 + 4 * kd * Cc_total))
+    sbcma_cplx_true <- target_total * Cc_obs_unbound / (kd + Cc_obs_unbound)
     sbcma_true_unbound <- target_total - sbcma_cplx_true
 
     # Assay-dilution correction: on dilution by a factor DIL the complex
@@ -351,9 +351,9 @@ Clements_2026_belantamab <- function() {
       alpha10 <- 0
       alpha20 <- 0
     } else {
-      bq10 <- sbcma_true_unbound + cf_obs + 10 * kd
+      bq10 <- sbcma_true_unbound + Cc_obs_unbound + 10 * kd
       alpha10 <- (-bq10 + sqrt(bq10^2 + 4 * sbcma_cplx_true * (10 - 1) * kd)) / (2 * sbcma_cplx_true)
-      bq20 <- sbcma_true_unbound + cf_obs + 20 * kd
+      bq20 <- sbcma_true_unbound + Cc_obs_unbound + 20 * kd
       alpha20 <- (-bq20 + sqrt(bq20^2 + 4 * sbcma_cplx_true * (20 - 1) * kd)) / (2 * sbcma_cplx_true)
     }
     sbcma_complex_dil <- sbcma_cplx_true * (1 - alpha10)

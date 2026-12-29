@@ -259,15 +259,17 @@ PKNCA section below reads the curves with the labels corrected.
 ## Spatial profiles (Figures 6, 7b and 8)
 
 ```{r profiles}
-prof_at <- function(scenarios, t, prefix) {
+# A shell column is `<prefix><k><suffix>`: `slab3_unbound`, `intracell_slab3`.
+prof_at <- function(scenarios, t, prefix, suffix = "") {
+  shell_name <- paste0("^", prefix, "[0-9]+", suffix, "$")
   sim_wide |>
     dplyr::filter(scenario %in% scenarios, time == t) |>
-    dplyr::select(tumour, treatment, dplyr::starts_with(prefix)) |>
-    tidyr::pivot_longer(dplyr::starts_with(prefix), names_to = "shell", values_to = "value") |>
-    dplyr::mutate(k = as.integer(sub(prefix, "", shell)), r = r_mid[k])
+    dplyr::select(tumour, treatment, dplyr::matches(shell_name)) |>
+    tidyr::pivot_longer(dplyr::matches(shell_name), names_to = "shell", values_to = "value") |>
+    dplyr::mutate(k = as.integer(gsub("[^0-9]", "", sub(prefix, "", shell))), r = r_mid[k])
 }
 # Figure 6: free doxorubicin at 96 h; ks = 25e-6 1/s
-p6 <- prof_at(7:9, 96, "free_slab")
+p6 <- prof_at(7:9, 96, "slab", "_unbound")
 ggplot(p6, aes(r - 1.5, value, linetype = tumour)) +
   geom_line() +
   coord_cartesian(xlim = c(0, 13.5), ylim = c(0, 0.01)) +

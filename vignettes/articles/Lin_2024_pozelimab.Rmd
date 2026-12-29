@@ -129,7 +129,7 @@ QE binding distribution $RC = C_{tot}\cdot 2 k_D R / (k_D+R)^2$ and $R2C = C_{to
 TMDD-QE derivation.
 
 The model file works in molar (µM) units internally to match Supplemental
-Text 1's equations; observation outputs `Cc` (total pozelimab) and `Rtot`
+Text 1's equations; observation outputs `Cc` (total pozelimab) and `Ctarget_total`
 (total C5) are converted to mg/L using the published molecular weights
 (150 kDa pozelimab IgG4, 190 kDa C5; the 190 kDa C5 MW reproduces the
 paper's own footnote conversions ksyn = 0.04922 µM/day = 9.352 mg/L/day
@@ -281,9 +281,9 @@ dose.
 
 ```{r figures-2-3}
 hv_pnh_chaple <- bind_rows(
-  sim_hv     |> transmute(time, Cc, Rtot, scenario = "HV adult, 800 mg SC QW"),
-  sim_pnh    |> transmute(time, Cc, Rtot, scenario = "PNH adult, 800 mg SC QW"),
-  sim_chaple |> transmute(time, Cc, Rtot, scenario = "CHAPLE child (25 kg), 350 mg SC QW")
+  sim_hv     |> transmute(time, Cc, Ctarget_total, scenario = "HV adult, 800 mg SC QW"),
+  sim_pnh    |> transmute(time, Cc, Ctarget_total, scenario = "PNH adult, 800 mg SC QW"),
+  sim_chaple |> transmute(time, Cc, Ctarget_total, scenario = "CHAPLE child (25 kg), 350 mg SC QW")
 ) |>
   mutate(scenario = factor(scenario,
                            levels = c("HV adult, 800 mg SC QW",
@@ -302,7 +302,7 @@ ggplot(hv_pnh_chaple, aes(time, Cc, colour = scenario)) +
   ) +
   theme(legend.position = "bottom")
 
-ggplot(hv_pnh_chaple, aes(time, Rtot, colour = scenario)) +
+ggplot(hv_pnh_chaple, aes(time, Ctarget_total, colour = scenario)) +
   geom_line(linewidth = 0.7) +
   labs(
     x       = "Time (days)",

@@ -233,11 +233,11 @@ mkSs <- solveMn(mkUi, list(diet_mn_mgd = mkDiet), seq(0, 1500 * 24, by = 24))
 mkLast <- mkSs[nrow(mkSs), ]
 # 1. Steady state: no drift over the final 100 days of the burn-in.
 tailRows <- mkSs$time >= (1400 * 24)
-drift <- diff(range(mkSs$Ctot_globus_pallidus[tailRows])) /
-  mean(mkSs$Ctot_globus_pallidus[tailRows])
+drift <- diff(range(mkSs$Cglobus_pallidus_total[tailRows])) /
+  mean(mkSs$Cglobus_pallidus_total[tailRows])
 # 2. Mass balance: everything absorbed is either in the body or in faeces.
 # 3. The printed-value pituitary amplification, checked against the solve.
-ampSolved <- mkLast$Ctot_pituitary / (mkLast$Cc / 1000)
+ampSolved <- mkLast$Cpituitary_total / (mkLast$Cc / 1000)
 c(relative_drift = signif(drift, 3),
   mass_balance = signif(mkLast$Mn_balance, 8),
   amp_solved = signif(ampSolved, 4),
@@ -262,14 +262,14 @@ stopifnot(
 ```{r monkey-baseline}
 fig3Baseline <- tibble::tribble(
   ~output,                 ~tissue,             ~digitised,
-  "Ctot_liver",            "Liver",             2.40,
-  "Ctot_lung",             "Lung",              0.17,
-  "Ctot_bone",             "Bone",              0.13,
-  "Ctot_other",            "Rest of body",      0.16,
-  "Ctot_globus_pallidus",  "Globus pallidus",   0.55,
-  "Ctot_pituitary",        "Pituitary",         1.00,
-  "Ctot_cerebellum",       "Cerebellum",        0.43,
-  "Ctot_olfactory_bulb",   "Olfactory bulb",    0.33
+  "Cliver_total",            "Liver",             2.40,
+  "Clung_total",             "Lung",              0.17,
+  "Cbone_total",             "Bone",              0.13,
+  "Cother_total",            "Rest of body",      0.16,
+  "Cglobus_pallidus_total",  "Globus pallidus",   0.55,
+  "Cpituitary_total",        "Pituitary",         1.00,
+  "Ccerebellum_total",       "Cerebellum",        0.43,
+  "Colfactory_bulb_total",   "Olfactory bulb",    0.33
 )
 baseCmp <- fig3Baseline |>
   mutate(model = as.numeric(mkLast[output]),
@@ -303,9 +303,9 @@ lastExposure <- max(which(mkInh$expo_on == 1))
 mkPeak <- mkInh[lastExposure, ]
 mkInh$day <- mkInh$time / 24
 mkInh |>
-  select(day, Liver = Ctot_liver, `Globus pallidus` = Ctot_globus_pallidus,
-         Pituitary = Ctot_pituitary, Cerebellum = Ctot_cerebellum,
-         `Olfactory bulb` = Ctot_olfactory_bulb, Bone = Ctot_bone) |>
+  select(day, Liver = Cliver_total, `Globus pallidus` = Cglobus_pallidus_total,
+         Pituitary = Cpituitary_total, Cerebellum = Ccerebellum_total,
+         `Olfactory bulb` = Colfactory_bulb_total, Bone = Cbone_total) |>
   pivot_longer(-day, names_to = "Tissue", values_to = "conc") |>
   ggplot(aes(day, conc)) +
   geom_line(linewidth = 0.3) +
@@ -327,14 +327,14 @@ against theirs, so a transcription or structural error shows up directly.
 ```{r monkey-fig3-peak}
 fig3Curve <- tibble::tribble(
   ~output,                 ~tissue,            ~digitised,
-  "Ctot_liver",            "Liver",             4.30,
-  "Ctot_lung",             "Lung",              0.78,
-  "Ctot_bone",             "Bone",              0.30,
-  "Ctot_other",            "Rest of body",      0.47,
-  "Ctot_globus_pallidus",  "Globus pallidus",   3.10,
-  "Ctot_pituitary",        "Pituitary",         6.20,
-  "Ctot_cerebellum",       "Cerebellum",        1.15,
-  "Ctot_olfactory_bulb",   "Olfactory bulb",    3.00
+  "Cliver_total",            "Liver",             4.30,
+  "Clung_total",             "Lung",              0.78,
+  "Cbone_total",             "Bone",              0.30,
+  "Cother_total",            "Rest of body",      0.47,
+  "Cglobus_pallidus_total",  "Globus pallidus",   3.10,
+  "Cpituitary_total",        "Pituitary",         6.20,
+  "Ccerebellum_total",       "Cerebellum",        1.15,
+  "Colfactory_bulb_total",   "Olfactory bulb",    3.00
 )
 peakCmp <- fig3Curve |>
   mutate(model = as.numeric(mkPeak[output]),
@@ -368,9 +368,9 @@ drRows <- lapply(doseLevels, function(cAir) {
                seq(0, 90 * 24, by = 2), inits = mkInit)
   i <- if (cAir == 0) nrow(r) else max(which(r$expo_on == 1))
   data.frame(conc_air = cAir,
-             globus_pallidus = r$Ctot_globus_pallidus[i],
-             pituitary = r$Ctot_pituitary[i],
-             liver = r$Ctot_liver[i],
+             globus_pallidus = r$Cglobus_pallidus_total[i],
+             pituitary = r$Cpituitary_total[i],
+             liver = r$Cliver_total[i],
              blood = r$Cc[i] / 1000,
              pct_sites_free_gp = r$P_globus_pallidus_unbound[i],
              pct_sites_free_liver = r$P_liver_unbound[i])

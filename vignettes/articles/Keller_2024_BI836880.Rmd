@@ -220,8 +220,8 @@ cyc1 <- sim |>
     .groups = "drop"
   )
 
-ggplot(cyc1, aes(time, Ctotal_target_med, colour = dose_lab, fill = dose_lab)) +
-  geom_ribbon(aes(ymin = Ctotal_target_lo, ymax = Ctotal_target_hi), alpha = 0.15, colour = NA) +
+ggplot(cyc1, aes(time, Ctarget_total_med, colour = dose_lab, fill = dose_lab)) +
+  geom_ribbon(aes(ymin = Ctarget_total_lo, ymax = Ctarget_total_hi), alpha = 0.15, colour = NA) +
   geom_line() +
   labs(x = "Time (h)", y = "Total Ang-2 (ug/L)", colour = "Dose", fill = "Dose",
        title = "Simulated total Ang-2, cycle 1 (median, 10th-90th percentile)",

@@ -51,7 +51,7 @@ Per-parameter origins are recorded as in-file comments in the two model files; t
 | `naag` (LPV binding sites on AAG, fixed) | 1 | Table 2 footnote c; Results paragraph 'The N_AAG value was fixed to 1 in the final model' |
 | `etalcl` variance | 0.228^2 = 0.052 | Table 2 row omega_Cl (SD form) |
 | `propSd` (total LPV) | 0.450 | Table 2 row sigma_total |
-| `propSd_Cunbound` | 0.282 | Table 2 row sigma_unbound |
+| `propSd_Cc_unbound` | 0.282 | Table 2 row sigma_unbound |
 | Linear HSA + saturable AAG binding equation | n/a | Appendix equation 2 |
 
 **MFLA submodel (Table 4).** Ka was fixed because the data did not support estimation; Fauchet 2015 used the value reported in Bouillon-Pichault et al. 2011 (reference 37 in the source paper).
@@ -122,7 +122,7 @@ sims_unbound <- lapply(seq_len(nrow(cohorts_unbound)), function(i) {
 ss_unbound <- sims_unbound |>
   dplyr::filter(time >= 156, time <= 168) |>
   dplyr::mutate(t_in_tau = time - 156,
-                fu = Cunbound / Cc)
+                fu = Cc_unbound / Cc)
 
 ggplot(ss_unbound, aes(t_in_tau, Cc, colour = cohort)) +
   geom_line() +
@@ -140,8 +140,8 @@ fu_summary <- ss_unbound |>
     Cmax_total_mgL = max(Cc),
     Cmin_total_mgL = min(Cc),
     Cavg_total_mgL = mean(Cc),
-    Cmax_unbound_mgL = max(Cunbound),
-    Cmin_unbound_mgL = min(Cunbound),
+    Cmax_unbound_mgL = max(Cc_unbound),
+    Cmin_unbound_mgL = min(Cc_unbound),
     median_fu_pct = 100 * median(fu),
     .groups = "drop"
   )

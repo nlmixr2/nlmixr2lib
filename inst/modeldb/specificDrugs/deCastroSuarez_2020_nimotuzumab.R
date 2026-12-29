@@ -126,14 +126,14 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # which is the standard QSS-TMDD algebraic free-drug solution (Gibiansky et al. 2008).
     Cc_total <- central / vc
     disc1 <- Cc_total - target_total - kss
-    c1f   <- 0.5 * (disc1 + sqrt(disc1 * disc1 + 4 * kss * Cc_total))
+    Cc_unbound   <- 0.5 * (disc1 + sqrt(disc1 * disc1 + 4 * kss * Cc_total))
 
     peripheral1_total <- peripheral1 / vp
     disc2 <- peripheral1_total - peripheral1_receptor_total - kss
-    c2f   <- 0.5 * (disc2 + sqrt(disc2 * disc2 + 4 * kss * peripheral1_total))
+    peripheral1_unbound   <- 0.5 * (disc2 + sqrt(disc2 * disc2 + 4 * kss * peripheral1_total))
 
     # Internalized (bound) drug amount in central compartment, used by the kint elimination term.
-    central_bound <- vc * target_total * c1f / (kss + c1f)
+    central_bound <- vc * target_total * Cc_unbound / (kss + Cc_unbound)
 
     # ---- ODEs (Castro-Suarez 2020 equations (1)-(3)) ----
     # central tracks the TOTAL nimotuzumab amount in central compartment (mg); the dose enters here.
@@ -141,12 +141,12 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # Distribution between central <-> peripheral is on FREE drug only.
     # kint elimination is on the bound complex amount in central; no kint elimination from peripheral
     # (paper §2.3: "No elimination process of the complex was assumed from the peripheral compartment").
-    d/dt(central)     <- -cl * effect * c1f - q * c1f + q * c2f - kint * central_bound
-    d/dt(peripheral1) <-  q * c1f - q * c2f
+    d/dt(central)     <- -cl * effect * Cc_unbound - q * Cc_unbound + q * peripheral1_unbound - kint * central_bound
+    d/dt(peripheral1) <-  q * Cc_unbound - q * peripheral1_unbound
 
     # Mediator (effect): zero-order synthesis kin stimulated by a sigmoid Emax of free central drug
     # (gamma fixed at 1 -> hyperbolic Emax), and first-order degradation by kout.
-    d/dt(effect)      <-  kin * (1 + smax * c1f / (s50 + c1f)) - kout * effect
+    d/dt(effect)      <-  kin * (1 + smax * Cc_unbound / (s50 + Cc_unbound)) - kout * effect
 
     # Observation: total nimotuzumab concentration in serum (free + EGFR-bound), measured by the
     # receptor-binding ELISA. Total = ctot1 by construction of the QSS solution.

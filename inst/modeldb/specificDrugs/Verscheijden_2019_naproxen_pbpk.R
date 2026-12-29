@@ -190,7 +190,7 @@ Verscheijden_2019_naproxen_pbpk <- function() {
     # mean of the ten tissue partition coefficients (not printed for this
     # drug; chosen to reproduce Fig 3; see the vignette).
     fu <- fixed(0.01); label("Naproxen fraction unbound in plasma (fraction)") # S2 Table, Fupl = 0.01
-    fu_bm <- fixed(0.497); label("Naproxen fraction unbound in brain mass (fraction)") # S2 Table, Fubm = 0.497
+    fu_brain <- fixed(0.497); label("Naproxen fraction unbound in brain mass (fraction)") # S2 Table, Fubm = 0.497
 
     # ---- Brain-barrier permeability-surface-area products (S2 Table). The
     # PS product is scaled to brain weight (adult brain assumed 1.36 kg).
@@ -554,10 +554,10 @@ Verscheijden_2019_naproxen_pbpk <- function() {
     d/dt(liver) <- q_ha * c_art + q_gut * c_gu / kp_gut * bp + q_spleen * c_sp / kp_spleen * bp -
       q_liver * c_li / kp_liver * bp
     # Brain model (Eqs 2-5): passive BBB, BCSFB and brain-mass-to-CSF transfer.
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_bm * c_bm - fu_brain_blood * c_bb) +
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_brain * c_bm - fu_brain_blood * c_bb) +
       psc * (c_ccsf - fu_brain_blood * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
-    d/dt(brain) <- psb * (fu_brain_blood * c_bb - fu_bm * c_bm) + pse * (c_ccsf - fu_bm * c_bm) - q_bulk * c_bm
-    d/dt(brain_csf_sas_cranial) <- pse * (fu_bm * c_bm - c_ccsf) + psc * (fu_brain_blood * c_bb - c_ccsf) +
+    d/dt(brain) <- psb * (fu_brain_blood * c_bb - fu_brain * c_bm) + pse * (c_ccsf - fu_brain * c_bm) - q_bulk * c_bm
+    d/dt(brain_csf_sas_cranial) <- pse * (fu_brain * c_bm - c_ccsf) + psc * (fu_brain_blood * c_bb - c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 

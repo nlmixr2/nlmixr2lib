@@ -317,10 +317,10 @@ Melillo_2023_gadoxetate_rat_pbpk <- function() {
     # ug/mL as printed and converted to umol/L. The coefficient
     # (1 - Hct) * fu + Hct is transcribed as printed in Eq S11.
     bmax_ciclosporin <- exp(lbmax_ciclosporin)
-    cb_csa_ugml <- Cc_ciclosporin * mw_ciclosporin / 1000
+    c_csa_blood_ugml <- Cc_ciclosporin * mw_ciclosporin / 1000
     a_csa <- (1 - hct) * fu_ciclosporin + hct
-    b_csa <- cb_csa_ugml - a_csa * kd_ciclosporin - hct * bmax_ciclosporin
-    c_csa_unbound_ugml <- 0.5 * (b_csa + sqrt(b_csa^2 + 4 * a_csa * kd_ciclosporin * cb_csa_ugml)) / a_csa
+    b_csa <- c_csa_blood_ugml - a_csa * kd_ciclosporin - hct * bmax_ciclosporin
+    c_csa_unbound_ugml <- 0.5 * (b_csa + sqrt(b_csa^2 + 4 * a_csa * kd_ciclosporin * c_csa_blood_ugml)) / a_csa
     Cc_ciclosporin_unbound <- c_csa_unbound_ugml / mw_ciclosporin * 1000
 
     # ------------------------------------------------------------------

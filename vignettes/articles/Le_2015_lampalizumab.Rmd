@@ -79,7 +79,7 @@ collects the equations and parameters in one place for reviewers.
 | `d/dt(depot)` (lampalizumab in vitreous, mg)                       | n/a                | Le 2015 Eq. 1, p.596 |
 | `d/dt(total_target)` (total CFD in vitreous, mg/L = ug/mL)         | n/a                | Le 2015 Eq. 2, p.596 |
 | `d/dt(central)` (lampalizumab in serum, mg)                        | n/a                | Le 2015 Eq. 3, p.596 |
-| `Cunbound` (QSS algebra)                                            | n/a                | Le 2015 Eq. 4, p.596 |
+| `CVITR_unbound` (QSS algebra)                                            | n/a                | Le 2015 Eq. 4, p.596 |
 | `CAQ = CVITR / kAQ` (aqueous humor lampalizumab, mg/L)             | n/a                | Le 2015 Eq. 5, p.596 |
 | `RAQ = total_target / kTAQ` (aqueous humor total CFD, mg/L)        | n/a                | Le 2015 Eq. 6, p.596 |
 | `kTAQ = kAQ * kA`                                                   | 29.0               | Le 2015 Eq. 7, p.596; Results p.598 |
@@ -295,7 +295,7 @@ algebra,
 > FTR = free CFD / baseline target = (R_total * Kss / (Kss + Cunbound)) / (kinT / koutT)
 
 is derived directly from the model's internal `target_total` and
-`Cunbound` states (both available in `sim`).
+`CVITR_unbound` states (both available in `sim`).
 
 ```{r figure-6, fig.width = 7.5, fig.height = 4.5}
 ftr_typ_events <- events |>
@@ -313,7 +313,7 @@ R_baseline <- kinT_val / koutT_val
 sim_ftr <- sim_typ |>
   dplyr::filter(CMT == 5) |>                        # any output row is fine; pick CAQ rows
   dplyr::mutate(
-    free_target = target_total * Kss_val / (Kss_val + Cunbound),
+    free_target = target_total * Kss_val / (Kss_val + CVITR_unbound),
     FTR         = free_target / R_baseline
   )
 

@@ -290,14 +290,14 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
 
     # Derived outputs. Fibril totals subtract the double-counted newly
     # generated fibrils (Methods: MF,TOT = MF,p + MF,l - MF*).
-    massFibTot <- massPure + massLip - massNew # MF,TOT total fibril mass (uM)
-    fibNumTot <- fibPure + fibLip - fibNew # F,TOT total fibril number (uM)
-    oligMassTot <- n * (oligA + oligB) # MO,TOT total oligomer mass (uM)
+    mass_fib_total <- massPure + massLip - massNew # MF,TOT total fibril mass (uM)
+    fib_num_total <- fibPure + fibLip - fibNew # F,TOT total fibril number (uM)
+    olig_mass_total <- n * (oligA + oligB) # MO,TOT total oligomer mass (uM)
     pureFibMass <- massPure # MF,p pure fibril mass (uM)
     mb <- ms / gamma * vesCoat # vesicle-bound monomer (uM)
     mFb <- ms / gamma * ves_bound # fibril-bound vesicle-coating monomer (uM)
     # Conservation laws (should hold constant): monomer and vesicle totals.
-    mtotCheck <- monomer + mb + mFb + n * (oligA + oligB) + massFibTot
-    vtotCheck <- ves_unbound + vesCoat + ves_bound
+    monomer_total_check <- monomer + mb + mFb + n * (oligA + oligB) + mass_fib_total
+    ves_total_check <- ves_unbound + vesCoat + ves_bound
   })
 }

@@ -112,7 +112,7 @@ convention (`x_per_day = x_per_h * 24`, `V_L = V_mL / 1000`).
 | Total IgE ODE | `d/dt(total_target)` | equation 3 | Appendix 1 |
 | Ratio-dependent Kd | `kd` | equation 4 | Appendix 1 |
 | Equilibrium complex amount | `COMP` | equation 5 | Appendix 1 |
-| Complex / free concentrations | `C_COMP`, `C_OMA_F`, `C_IGE_F` | equations 6-8 | Appendix 1 |
+| Complex / free concentrations | `C_COMP`, `C_OMA_unbound`, `C_IGE_unbound` | equations 6-8 | Appendix 1 |
 | Observed total OMA / total IgE | `Cc`, `IgE_total` | equations 9-10 | Appendix 1 |
 
 The IIV variances are the log-normal transforms of the tabulated coefficients of

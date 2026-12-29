@@ -102,7 +102,7 @@ Fauchet_2015_lopinavir_unbound <- function() {
     # propSd applies to the total-LPV output Cc; propSd_Cunbound applies to the unbound
     # output Cunbound.
     propSd          <- 0.450; label("Proportional residual error on total LPV (fraction)")       # Table 2 row 'sigma_total' = 0.450
-    propSd_Cunbound <- 0.282; label("Proportional residual error on unbound LPV (fraction)")     # Table 2 row 'sigma_unbound' = 0.282
+    propSd_Cc_unbound <- 0.282; label("Proportional residual error on unbound LPV (fraction)")     # Table 2 row 'sigma_unbound' = 0.282
   })
 
   model({
@@ -139,20 +139,20 @@ Fauchet_2015_lopinavir_unbound <- function() {
     d/dt(central) <-  ka * depot - kel * central
 
     # Unbound concentration (mg/L = ug/mL) and its molar value.
-    Cunbound    <- central / vc
-    Cunbound_uM <- Cunbound * 1000 / MW_LPV
+    Cc_unbound    <- central / vc
+    Cc_unbound_uM <- Cc_unbound * 1000 / MW_LPV
 
     # Protein-binding equation (Fauchet 2015 Appendix equation 2). HSA term is linear;
     # AAG term is single-site saturable (N_AAG fixed to 1).
-    alb_bound_uM <- khsa * ALB_uM * Cunbound_uM
-    aag_bound_uM <- naag * AAG_uM * Cunbound_uM / (kaag + Cunbound_uM)
-    Cc_total_uM    <- Cunbound_uM + alb_bound_uM + aag_bound_uM
+    alb_bound_uM <- khsa * ALB_uM * Cc_unbound_uM
+    aag_bound_uM <- naag * AAG_uM * Cc_unbound_uM / (kaag + Cc_unbound_uM)
+    Cc_total_uM    <- Cc_unbound_uM + alb_bound_uM + aag_bound_uM
 
     # Total LPV output (mg/L = ug/mL).
     Cc <- Cc_total_uM * MW_LPV / 1000
 
     # Two-output residual error (proportional on each scale).
     Cc       ~ prop(propSd)
-    Cunbound ~ prop(propSd_Cunbound)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

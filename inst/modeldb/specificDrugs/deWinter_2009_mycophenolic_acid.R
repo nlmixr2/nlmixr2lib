@@ -222,9 +222,9 @@ deWinter_2009_mycophenolic_acid <- function() {
     # SDs on the log scale (unitless); the printed unit does not apply to a
     # log-scale SD.
     expSd          <- 0.520;     label("Residual SD on the log scale, tMPA (unitless)")                                    # Table 2 Additive error tMPA  = 0.52 (printed units mmol/l)
-    expSd_fMPA     <- 0.993;     label("Residual SD on the log scale, fMPA (unitless)")                                    # Table 2 Additive error fMPA  = 0.993
+    expSd_Cc_unbound     <- 0.993;     label("Residual SD on the log scale, fMPA (unitless)")                                    # Table 2 Additive error fMPA  = 0.993
     expSd_mpag     <- 0.186;     label("Residual SD on the log scale, tMPAG (unitless)")                                   # Table 2 Additive error tMPAG = 0.186
-    expSd_fMPAG    <- 0.551;     label("Residual SD on the log scale, fMPAG (unitless)")                                   # Table 2 Additive error fMPAG = 0.551
+    expSd_Cc_mpag_unbound    <- 0.551;     label("Residual SD on the log scale, fMPAG (unitless)")                                   # Table 2 Additive error fMPAG = 0.551
   })
 
   model({
@@ -276,8 +276,8 @@ deWinter_2009_mycophenolic_acid <- function() {
     # Free-species plasma concentrations (umol/L). Used for the binding
     # kinetics and for the unbound-concentration observations.
     # ------------------------------------------------------------------
-    fMPA_conc    <- central / vc
-    fMPAG_conc   <- central_mpag / vc_mpag
+    c_mpa_unbound    <- central / vc
+    c_mpag_unbound   <- central_mpag / vc_mpag
 
     # ------------------------------------------------------------------
     # Competitive protein binding. Both species bind to the same
@@ -289,9 +289,9 @@ deWinter_2009_mycophenolic_acid <- function() {
     #   d(bMPAG)/dt = k56 * [fMPAG] * (BMAX - bMPA - bMPAG) - k65 * bMPAG
     # ------------------------------------------------------------------
     sites_unbound          <- bmax - complex - complex_mpag
-    rate_mpa_bind       <- kon * fMPA_conc  * sites_unbound
+    rate_mpa_bind       <- kon * c_mpa_unbound  * sites_unbound
     rate_mpa_release    <- koff * complex
-    rate_mpag_bind      <- kon_mpag * fMPAG_conc * sites_unbound
+    rate_mpag_bind      <- kon_mpag * c_mpag_unbound * sites_unbound
     rate_mpag_release   <- koff_mpag * complex_mpag
 
     # ------------------------------------------------------------------
@@ -342,14 +342,14 @@ deWinter_2009_mycophenolic_acid <- function() {
     # concentrations of tMPA and tMPAG were modeled as the sum of the
     # unbound and bound concentrations').
     # ------------------------------------------------------------------
-    Cc        <- fMPA_conc  + complex            # tMPA  (total MPA  in umol/L)
-    fMPA      <- fMPA_conc                       # fMPA  (free  MPA  in umol/L)
-    Cc_mpag   <- fMPAG_conc + complex_mpag       # tMPAG (total MPAG in umol/L)
-    fMPAG     <- fMPAG_conc                      # fMPAG (free  MPAG in umol/L)
+    Cc        <- c_mpa_unbound  + complex            # tMPA  (total MPA  in umol/L)
+    Cc_unbound      <- c_mpa_unbound                       # fMPA  (free  MPA  in umol/L)
+    Cc_mpag   <- c_mpag_unbound + complex_mpag       # tMPAG (total MPAG in umol/L)
+    Cc_mpag_unbound     <- c_mpag_unbound                      # fMPAG (free  MPAG in umol/L)
 
     Cc        ~ lnorm(expSd)
-    fMPA      ~ lnorm(expSd_fMPA)
+    Cc_unbound      ~ lnorm(expSd_Cc_unbound)
     Cc_mpag   ~ lnorm(expSd_mpag)
-    fMPAG     ~ lnorm(expSd_fMPAG)
+    Cc_mpag_unbound     ~ lnorm(expSd_Cc_mpag_unbound)
   })
 }

@@ -94,11 +94,11 @@ Tiwari_2020_domagrozumab_qss <- function() {
 
     # Total domagrozumab in the central compartment (nmol/L); central (mg)
     # holds free plus myostatin-bound drug
-    Dtot_nM <- central / vc * 1e9 / mw_drug
+    Cc_total_nM <- central / vc * 1e9 / mw_drug
 
     # Eq. 5: free domagrozumab from the QSS binding equilibrium
-    bterm <- Dtot_nM - target_total - kss
-    Cc_nM <- 0.5 * (bterm + sqrt(bterm^2 + 4 * kss * Dtot_nM))
+    bterm <- Cc_total_nM - target_total - kss
+    Cc_nM <- 0.5 * (bterm + sqrt(bterm^2 + 4 * kss * Cc_total_nM))
 
     # Complex internalization (Eq. 1 last term) as an amount rate in mg/h:
     # nmol/L times vc (mL) times 1e-3 gives nmol; times mw_drug * 1e-6 gives mg

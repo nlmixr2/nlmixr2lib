@@ -280,16 +280,16 @@ kdtop <- 1
 kon_dna_top1 <- 0.75
 koff_dna_top1 <- 118.33
 kentry <- 10.42
-DNAtot <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6 # uM
+DNA_total <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6 # uM
 top1_ss <- kftop / kdtop
-dnatop1_ss <- kon_dna_top1 * top1_ss * DNAtot / (koff_dna_top1 + kon_dna_top1 * top1_ss)
-DNAfree_ss <- DNAtot - dnatop1_ss
+dnatop1_ss <- kon_dna_top1 * top1_ss * DNA_total / (koff_dna_top1 + kon_dna_top1 * top1_ss)
+DNAfree_ss <- DNA_total - dnatop1_ss
 
 d_top1 <- kftop - kdtop * top1_ss - kon_dna_top1 * top1_ss * DNAfree_ss + koff_dna_top1 * dnatop1_ss
 d_dnatop1 <- kon_dna_top1 * top1_ss * DNAfree_ss - koff_dna_top1 * dnatop1_ss
 
 c(
-  DNAtot_uM = round(DNAtot, 2),
+  DNAtot_uM = round(DNA_total, 2),
   top1_total_uM = round(top1_ss + dnatop1_ss, 4),
   frac_bound = round(dnatop1_ss / (top1_ss + dnatop1_ss), 3),
   d_top1 = signif(d_top1, 3),

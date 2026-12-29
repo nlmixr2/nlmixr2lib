@@ -164,8 +164,8 @@ Zhang_2023_valproic_acid_nonsaturable <- function() {
     #    linear non-saturable component to the saturable Langmuir term
     #    (Zhang 2023 Eq. 6); the measured quantity is their sum.
     Cc_unbound <- central / vc
-    Cb <- bmax_pb * Cc_unbound / (kd_pb + Cc_unbound) + ns_pb * Cc_unbound
-    Cc <- Cc_unbound + Cb
+    Cc_bound <- bmax_pb * Cc_unbound / (kd_pb + Cc_unbound) + ns_pb * Cc_unbound
+    Cc <- Cc_unbound + Cc_bound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

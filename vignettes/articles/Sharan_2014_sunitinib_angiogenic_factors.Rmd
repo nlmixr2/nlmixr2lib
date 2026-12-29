@@ -87,7 +87,7 @@ between-subject variability.
 | Mouse ka / ke / V/F | `lka` / `lkel` / `lvf` | 7.58 / 2.11 1/day / 7.49 L/kg | Suppl. Table S2 (rat) |
 | Human sunitinib CL/F, Vc/F, Q/F, Vp/F, ka | `lclSun` ... `lkaSun` | 51.8 L/h, 2030 L, 7.22 L/h, 583 L, 0.195 1/h | Houk 2009 (clinical code) |
 | Human SU12662 CLm/F, Vcm/F, Qm/F, Vpm/F, kam | `lclMet` ... `lkaMet` | 29.6 L/h, 3080 L, 23.3 L/h, 289 L, 0.290 1/h | Houk 2009 (clinical code) |
-| Unbound fractions | `fuSun` / `fuMet` | 0.05 / 0.10 | Methods (95% / 90% binding) |
+| Unbound fractions | `fu_sunitinib` / `fu_su12662` | 0.05 / 0.10 | Methods (95% / 90% binding) |
 
 ## Units check
 

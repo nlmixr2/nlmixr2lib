@@ -463,7 +463,7 @@ LHostis_2023_gefitinib_qsp <- function() {
 
     # tumour-tissue total gefitinib concentration (ug/mL), driven by plasma
     d/dt(cetis) <- k1e * Cp * vg / vtis - k0e * cetis
-    uCe <- cetis * fu_tumor_tissue / mw # unbound tumour-tissue gefitinib (micromole/mL)
+    Ce_unbound <- cetis * fu_tumor_tissue / mw # unbound tumour-tissue gefitinib (micromole/mL)
 
     # ================= EGFR isoform Ki / Km selection =================
     isEGFRmut <- (TUM_EGFR_DEL19 + TUM_EGFR_L858R + TUM_EGFR_EX20_SENS + TUM_EGFR_EX20_RES) > 0.5
@@ -483,8 +483,8 @@ LHostis_2023_gefitinib_qsp <- function() {
     atp <- exp(latp)
     # EgfrPathway.ant competitive-inhibition form; (uCe/Ki)*0.001 converts the
     # unbound tumour-tissue concentration from micromole/mL to mol/L to match Ki.
-    inh_s <- atp / (atp + km_s * (1 + (uCe / ki_s) * 0.001))
-    inh_r <- atp / (atp + km_r * (1 + (uCe / ki_r) * 0.001))
+    inh_s <- atp / (atp + km_s * (1 + (Ce_unbound / ki_s) * 0.001))
+    inh_r <- atp / (atp + km_r * (1 + (Ce_unbound / ki_r) * 0.001))
 
     # ================= Signalling proliferating equilibrium =================
     egfr_total <- exp(legfr_total)

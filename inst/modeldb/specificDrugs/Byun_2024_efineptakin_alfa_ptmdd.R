@@ -164,9 +164,9 @@ Byun_2024_efineptakin_alfa_ptmdd <- function() {
 
     # S1 Text (h) $DES, first-order approximation (Byun 2024 Table 1, pTMDD).
     # Endosomal space: Atot = A(5)/VD; Acpx = FcRn*Atot/(KSS1+Atot+FcRn); Afree = Atot-Acpx.
-    c_endo_total <- endosome / v_endosome
-    c_fcrn_d <- c_fcrn_t * c_endo_total / (kss1 + c_endo_total + c_fcrn_t)
-    c_endo_unbound <- c_endo_total - c_fcrn_d
+    c_endosome_total <- endosome / v_endosome
+    c_fcrn_d <- c_fcrn_t * c_endosome_total / (kss1 + c_endosome_total + c_fcrn_t)
+    c_endosome_unbound <- c_endosome_total - c_fcrn_d
     # Central: Ctot = A(3)/VC; Ccpx = Rtot*Ctot/(KSS2+Ctot+Rtot); Cfree = Ctot-Ccpx.
     Cc_total <- central / vc
     c_cpx <- c_il7r_t * Cc_total / (kss2 + Cc_total + c_il7r_t)
@@ -181,7 +181,7 @@ Byun_2024_efineptakin_alfa_ptmdd <- function() {
     d/dt(isf) <- ka_im * depot + ka_sc * depot2 - kup * isf + k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
       k43 * isf + k34 * Cc_unbound * vc
     d/dt(endosome) <- kup * isf - k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome - k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
-      kdeg * c_endo_unbound * v_endosome
+      kdeg * c_endosome_unbound * v_endosome
 
     f(depot) <- 2
     f(depot2) <- 2

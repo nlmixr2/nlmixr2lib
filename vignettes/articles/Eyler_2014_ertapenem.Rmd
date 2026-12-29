@@ -84,7 +84,7 @@ The table below collects them in one place for review.
 | `etalcl_dialysis` variance                                 | `log(0.32^2 + 1)`    | Table 2: 32% CV |
 | `etalbmax` variance                                        | `log(0.17^2 + 1)`    | Table 2: 17% CV |
 | `propSd` (proportional residual on total Cc)               | 0.20 (ASSUMED)       | Methods reports proportional error (equation 9) with separate terms for unbound, total, effluent; magnitudes NOT reported in Table 2 or anywhere else in the paper -- fixed at typical popPK value for the packaged model |
-| `propSd_Cunbound` (proportional residual on unbound)       | 0.20 (ASSUMED)       | As above |
+| `propSd_Cc_unbound` (proportional residual on unbound)       | 0.20 (ASSUMED)       | As above |
 | RRT_HEMODIAL_ACTIVE time-varying gate on `cl_dialysis`     | n/a                  | Methods: "An indicator variable, DIAL, with a value of 1 or 0, was used to turn the effluent compartment on and off" |
 
 # Virtual cohort
@@ -188,21 +188,21 @@ VPC cohort and overlay the deterministic typical-80-kg-patient profile.
 ```{r figure-1}
 vpc_long <- sim_fig1 |>
   dplyr::filter(time <= 24) |>
-  dplyr::select(id, time, Cunbound, Cc) |>
-  tidyr::pivot_longer(c(Cunbound, Cc), names_to = "matrix", values_to = "conc") |>
+  dplyr::select(id, time, Cc_unbound, Cc) |>
+  tidyr::pivot_longer(c(Cc_unbound, Cc), names_to = "matrix", values_to = "conc") |>
   dplyr::mutate(
     matrix = dplyr::recode(matrix,
-                           Cunbound = "Unbound serum",
+                           Cc_unbound = "Unbound serum",
                            Cc       = "Total serum")
   )
 
 typ_long <- sim_typical |>
   dplyr::filter(time <= 24) |>
-  dplyr::select(time, Cunbound, Cc) |>
-  tidyr::pivot_longer(c(Cunbound, Cc), names_to = "matrix", values_to = "typical") |>
+  dplyr::select(time, Cc_unbound, Cc) |>
+  tidyr::pivot_longer(c(Cc_unbound, Cc), names_to = "matrix", values_to = "typical") |>
   dplyr::mutate(
     matrix = dplyr::recode(matrix,
-                           Cunbound = "Unbound serum",
+                           Cc_unbound = "Unbound serum",
                            Cc       = "Total serum")
   )
 
@@ -297,10 +297,10 @@ sim_fig4 <- rxode2::rxSolve(mod, events = fig4_events,
   as.data.frame()
 
 sim_fig4_summary <- sim_fig4 |>
-  dplyr::select(treatment, id, time, Cunbound, Cc) |>
-  tidyr::pivot_longer(c(Cunbound, Cc), names_to = "matrix", values_to = "conc") |>
+  dplyr::select(treatment, id, time, Cc_unbound, Cc) |>
+  tidyr::pivot_longer(c(Cc_unbound, Cc), names_to = "matrix", values_to = "conc") |>
   dplyr::mutate(matrix = dplyr::recode(matrix,
-                                       Cunbound = "Unbound serum",
+                                       Cc_unbound = "Unbound serum",
                                        Cc       = "Total serum")) |>
   dplyr::group_by(treatment, matrix, time) |>
   dplyr::summarise(
@@ -361,7 +361,7 @@ attainment <- sim_fig4 |>
     }
     dt_total <- diff(range(first_int$time))
     # trapezoidal time above threshold
-    above <- first_int$Cunbound >= 2
+    above <- first_int$Cc_unbound >= 2
     midpoint_above <- (head(above, -1) | tail(above, -1))
     dt <- diff(first_int$time)
     pct <- 100 * sum(dt * midpoint_above) / dt_total
@@ -442,7 +442,7 @@ median_c24 <- function(d) {
   d |>
     dplyr::filter(time == 24) |>
     dplyr::group_by(treatment) |>
-    dplyr::summarise(Cu = stats::median(Cunbound), .groups = "drop")
+    dplyr::summarise(Cu = stats::median(Cc_unbound), .groups = "drop")
 }
 
 gate_compare <- median_c24(sim_fig4) |>
@@ -495,8 +495,8 @@ simulation.
 
 ```{r pknca}
 nca_unbound <- sim_fig1 |>
-  dplyr::filter(!is.na(Cunbound), time <= 24) |>
-  dplyr::transmute(id, time, conc = Cunbound, treatment = "1 g q24h (unbound)")
+  dplyr::filter(!is.na(Cc_unbound), time <= 24) |>
+  dplyr::transmute(id, time, conc = Cc_unbound, treatment = "1 g q24h (unbound)")
 
 # Guarantee a time = 0 row per (id, treatment); for IV infusion the pre-dose
 # Cu is 0 (drug not yet in the system).
@@ -574,7 +574,7 @@ on-CRRT total clearance reproduces the paper's analytic balance.
   (equation 9), but Table 2 lists only the structural typical-value
   estimates and IIVs; the proportional-error SDs are not reported
   anywhere in the paper. The packaged model fixes both
-  `propSd` (total) and `propSd_Cunbound` (unbound) at 0.20 (20%) as a
+  `propSd` (total) and `propSd_Cc_unbound` (unbound) at 0.20 (20%) as a
   typical popPK value -- both are wrapped in `fixed()` to flag them as
   extraction assumptions, not estimated point estimates. Stochastic
   simulations (VPC envelopes, target-attainment percentages) inherit

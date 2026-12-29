@@ -195,7 +195,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     # Unbound liver concentration (mg/L); this is the quantity (Eq. 22) that
     # drives both the auto-induction of Vmax and, in the companion induction
     # model, CYP3A4 induction. Exposed so the vignette can couple the models.
-    cuh <- fu_plasma * ch / kp_h
+    c_liver_unbound <- fu_plasma * ch / kp_h
 
     # First-order oral absorption from gut into the liver (Eq. 16 absorption
     # term, written here as ka * depot with the dose placed in depot). The
@@ -211,13 +211,13 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     # (Michaelis-Menten) hepatic elimination on the unbound liver
     # concentration, and first-order absorption of oral drug.
     d/dt(liver) <- q_liver * cb - q_liver * ch * bpr / kp_h -
-      vmax_hep * cuh / (km + cuh) + ka * depot
+      vmax_hep * c_liver_unbound / (km + c_liver_unbound) + ka * depot
 
     # Auto-induction of hepatic elimination capacity (Eq. 17): a turnover of
     # Vmax driven by the unbound liver concentration. Baseline (Ch = 0)
     # steady state is Vmax(0) = kin / kout.
     vmax_hep(0) <- kin / kout
-    d/dt(vmax_hep) <- kin * (1 + f_ind * cuh) - kout * vmax_hep
+    d/dt(vmax_hep) <- kin * (1 + f_ind * c_liver_unbound) - kout * vmax_hep
 
     Cc <- cb
     Cc ~ prop(propSd)

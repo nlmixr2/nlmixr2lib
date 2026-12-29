@@ -1024,20 +1024,20 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # Freeland-Graves comparison (Figure 10): "Simulated plasma Mn
     # concentrations were calculated as 20% of simulated blood Mn."
     Cplasma <- c_art * 0.20
-    Ctot_liver <- (liver + liver_vas + liver_bound) / (v_liver * 1000)
-    Ctot_lung <- (lung + lung_vas + lung_bound + depot_lung) / (v_lung * 1000)
-    Ctot_bone <- (bone + bone_vas + bone_bound) / (v_bone * 1000)
-    Ctot_other <- (other + other_vas + other_bound) / (v_other * 1000)
-    Ctot_nose <- (nasal_respiratory + depot_nasal + depot_brain) / (v_nose * 1000)
+    Cliver_total <- (liver + liver_vas + liver_bound) / (v_liver * 1000)
+    Clung_total <- (lung + lung_vas + lung_bound + depot_lung) / (v_lung * 1000)
+    Cbone_total <- (bone + bone_vas + bone_bound) / (v_bone * 1000)
+    Cother_total <- (other + other_vas + other_bound) / (v_other * 1000)
+    Cnose_total <- (nasal_respiratory + depot_nasal + depot_brain) / (v_nose * 1000)
     # Brain regions carry a share of the brain vascular pool, apportioned
     # by region volume fraction (supplement: ast = ABRST + BMNST + ABRBD*VSTMC).
-    Ctot_globus_pallidus <- (brain_globus_pallidus + brain_globus_pallidus_bound +
+    Cglobus_pallidus_total <- (brain_globus_pallidus + brain_globus_pallidus_bound +
       brain_vascular * f_globus_pallidus) / v_gp / 1000
-    Ctot_olfactory_bulb <- (brain_olfactory_bulb + brain_olfactory_bulb_bound +
+    Colfactory_bulb_total <- (brain_olfactory_bulb + brain_olfactory_bulb_bound +
       brain_vascular * f_olfactory_bulb) / v_ob / 1000
-    Ctot_cerebellum <- (brain_cerebellum + brain_cerebellum_bound +
+    Ccerebellum_total <- (brain_cerebellum + brain_cerebellum_bound +
       brain_vascular * f_cerebellum) / v_cb / 1000
-    Ctot_pituitary <- (pituitary + pituitary_bound +
+    Cpituitary_total <- (pituitary + pituitary_bound +
       brain_vascular * f_pituitary) / v_pit / 1000
     # Percent of maximal binding capacity still free, per tissue -- the
     # saturation diagnostic the paper's mechanism turns on.

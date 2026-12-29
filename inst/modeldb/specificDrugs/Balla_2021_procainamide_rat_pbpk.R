@@ -160,7 +160,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
   paper_specific_parameters <- c(
     "clintl",
     "form",
-    "nfup",
+    "fu_napa",
     "nmw",
     "pp",
     "psin_napa",
@@ -283,7 +283,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # ---- Plasma free fractions and molecular weights ----
     fu <- fixed(0.87)
     label("PA plasma free fraction (unitless)")
-    nfup <- fixed(0.688)
+    fu_napa <- fixed(0.688)
     label("NAPA plasma free fraction (unitless)")
     mw <- fixed(235.325)
     label("PA molecular weight (g/mol)")
@@ -465,10 +465,10 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     d/dt(liver_napa) <- form * clintl * fu / kp_liver * Cliv * nmw / mw +
       QL * (Nart -
         (QS * (Nart - Nsp / kp_spleen_napa) + QI * (Nart - Ngu / kp_gut_napa)) / QL -
-        Nliv / kp_liver_napa) - clint_hepatic_napa * nfup / kp_liver_napa * Nliv
+        Nliv / kp_liver_napa) - clint_hepatic_napa * fu_napa / kp_liver_napa * Nliv
     d/dt(brain_napa) <- QB * (Nart - Nbr / kp_brain_napa)
-    d/dt(ptc_napa) <- nfup * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) +
-      NCLrabs * Ns23 - NCLintK * nfup / kp_kidney_passive_napa * Nptc
+    d/dt(ptc_napa) <- fu_napa * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) +
+      NCLrabs * Ns23 - NCLintK * fu_napa / kp_kidney_passive_napa * Nptc
     d/dt(heart_napa) <- QH * (Nart - Nhe / kp_heart_napa)
     d/dt(spleen_napa) <- QS * (Nart - Nsp / kp_spleen_napa)
     d/dt(gut_napa) <- QI * (Nart - Ngu / kp_gut_napa)
@@ -477,13 +477,13 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     d/dt(skin_napa) <- QSk * (Nart - Nsk / kp_skin_napa)
     d/dt(bone_napa) <- QBo * (Nart - Nbo / kp_bone_napa)
     d/dt(glom_napa) <- QK * (Nart - Ngl)
-    d/dt(s1a_napa) <- nfup * GFR * Ngl - QS2 * Ns1a
+    d/dt(s1a_napa) <- fu_napa * GFR * Ngl - QS2 * Ns1a
     d/dt(s1b_napa) <- QS2 * Ns1a - QS3 * Ns1b
     d/dt(s1c_napa) <- QS3 * Ns1b - QS4 * Ns1c
     d/dt(s23_napa) <- QS4 * Ns1c - Qloh * Ns23 +
-      NCLintK * nfup / kp_kidney_passive_napa * Nptc - NCLrabs * Ns23
-    d/dt(renalblood_napa) <- (QK - nfup * GFR) * Ngl -
-      nfup * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) - (QK - q_urine) * Nrbl
+      NCLintK * fu_napa / kp_kidney_passive_napa * Nptc - NCLrabs * Ns23
+    d/dt(renalblood_napa) <- (QK - fu_napa * GFR) * Ngl -
+      fu_napa * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) - (QK - q_urine) * Nrbl
     d/dt(loh_napa) <- Qloh * Ns23 - QCD * Nloh
     d/dt(cd_napa) <- QCD * Nloh - q_urine * Ncd
     d/dt(urine_napa) <- q_urine * (Ncd - c_urine_napa)

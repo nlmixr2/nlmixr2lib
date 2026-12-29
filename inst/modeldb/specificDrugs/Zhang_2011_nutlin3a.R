@@ -298,10 +298,10 @@ Zhang_2011_nutlin3a <- function() {
     # units; convert plasma concentration mg/L -> uM via mw (g/mol).
     # ------------------------------------------------------------------
     Cc_uM   <- (c_ven / bpr) * 1000 / mw
-    cpu_uM  <- (-(1 + bmax - ka_bind * Cc_uM) +
+    Cc_unbound_uM  <- (-(1 + bmax - ka_bind * Cc_uM) +
                   sqrt((1 + bmax - ka_bind * Cc_uM) ^ 2 + 4 * ka_bind * Cc_uM)) /
                  (2 * ka_bind)
-    fu_plasma     <- cpu_uM / (Cc_uM + 1e-12)
+    fu_plasma     <- Cc_unbound_uM / (Cc_uM + 1e-12)
     Cc_unbound <- (c_ven / bpr) * fu_plasma
 
     # ------------------------------------------------------------------

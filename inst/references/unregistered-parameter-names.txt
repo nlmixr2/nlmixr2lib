@@ -1875,18 +1875,10 @@ fgp
 fgp_perpetrator
 fgp_perpetrator2
 fgut
-fgut_apc
 fgut_endox
 fgut_ndmtam
-fgut_npc
 fgut_ohtam
 fgut_ohtamg
-fgut_sn38
-fgut_sn38g
-fh_apc
-fh_npc
-fh_sn38
-fh_sn38g
 fhealthy
 fi_bc
 fi_ew
@@ -4851,7 +4843,6 @@ lkbl2lv
 lkbnp
 lkbt_dtx
 lkbtn
-lkbviii
 lkcarry
 lkcas
 lkcas3
@@ -5028,7 +5019,6 @@ lkflow_brain
 lkflux
 lkfp
 lkfs
-lkfviii
 lkg
 lkg1
 lkg1batcc
@@ -6066,7 +6056,6 @@ lstim
 lsurge_sw
 lsv_nor
 lsvap1c
-lsvmkfviii
 lsvsvr0
 lsvsvrmax
 lsw12
@@ -6329,8 +6318,6 @@ lvt_coef
 lvt_dimer
 lvtight
 lvua
-lvubr1
-lvubr2
 lvv7dm
 lvvalmt
 lvvit
@@ -7163,8 +7150,6 @@ qh_per_kg075
 qka
 qmilk_int
 qmilk_slp
-qu_dt_cd
-qu_pt_dt
 qurinec
 quterus_pp_c0
 quterus_pp_c1
@@ -8214,9 +8199,6 @@ vol_v_endo
 vol_well
 volscale
 volt_h
-volt_ucd
-volt_udt
-volt_upt
 volt_vcd
 volt_vdt
 volt_vpt

@@ -33,7 +33,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
   )
   vignette <- "Albrecht_2022_dabrafenib_qsp"
   paper_specific_parameters <- c(
-    "etot0",
+    "cyp3a4_0_total",
     "koff_cyp3a4_dabrafenib",
     "kcat_dabrafenib_hydroxydabrafenib",
     "kon_cyp3a4_hydroxydabrafenib",
@@ -279,7 +279,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # ---------------------------------------------------------------
     # Structural normalisation constants for CYP3A4 regulation
     # ---------------------------------------------------------------
-    etot0 <- fixed(1); label("Initial total CYP3A4 enzyme concentration, Etot (mg/L)") # Appendix A Etot = 1 and Supplementary_Code_2.m p.EC = 1
+    cyp3a4_0_total <- fixed(1); label("Initial total CYP3A4 enzyme concentration, Etot (mg/L)") # Appendix A Etot = 1 and Supplementary_Code_2.m p.EC = 1
     lkst <- fixed(log(1)); label("CYP3A4 mRNA synthesis rate constant per baseline deficit, kst (1/h)") # Appendix A kst = 1 1/h; implicit unity multiplier in Supplementary_Code_2.m
 
     # ---------------------------------------------------------------
@@ -429,9 +429,9 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     d/dt(cyp3a4_translation) <- ktranslation_cyp3a4 * cyp3a4_mrna - cyp3a4_translation
 
     # Analytic pre-dose equilibrium initial conditions for CYP3A4 (Appendix A)
-    ef0 <- (k6r / kon_cyp3a4_baseline * etot0) / (1 + k6r / kon_cyp3a4_baseline)
-    cyp3a4_unbound(0) <- ef0
-    cyp3a4_baseline(0) <- etot0 - ef0
+    cyp3a4_0_unbound <- (k6r / kon_cyp3a4_baseline * cyp3a4_0_total) / (1 + k6r / kon_cyp3a4_baseline)
+    cyp3a4_unbound(0) <- cyp3a4_0_unbound
+    cyp3a4_baseline(0) <- cyp3a4_0_total - cyp3a4_0_unbound
 
     # Absorption lag time applies only to HPMC capsules (FORM_SOLUTION = 0)
     alag(depot) <- tlag_dab

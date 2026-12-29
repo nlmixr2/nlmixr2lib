@@ -138,7 +138,10 @@ Nishiyama_2019_metformin_pbpk <- function() {
     "qgfr",
     "sa_urine_cd",
     "sa_urine_dt",
-    "sa_urine_pt"
+    "sa_urine_pt",
+    "volt_urine_pt",
+    "volt_urine_dt",
+    "volt_urine_cd"
   )
 
   compartmentData <- list(
@@ -326,15 +329,15 @@ Nishiyama_2019_metformin_pbpk <- function() {
     label("Collecting-duct luminal surface area (m^2)") # Table S3: collecting duct lumen 0.045 m^2
     volt_vpt <- fixed(-70)
     label("Proximal-tubule basolateral membrane potential (mV)") # Table S3: proximal tubule vessel -70 mV
-    volt_upt <- fixed(-60)
+    volt_urine_pt <- fixed(-60)
     label("Proximal-tubule luminal membrane potential (mV)") # Table S3: proximal tubule lumen -60 mV
     volt_vdt <- fixed(-60)
     label("Distal-tubule basolateral membrane potential (mV)") # Table S3: distal tubule vessel -60 mV
-    volt_udt <- fixed(-50)
+    volt_urine_dt <- fixed(-50)
     label("Distal-tubule luminal membrane potential (mV)") # Table S3: distal tubule lumen -50 mV
     volt_vcd <- fixed(-70)
     label("Collecting-duct basolateral membrane potential (mV)") # Table S3: collecting duct vessel -70 mV
-    volt_ucd <- fixed(-30)
+    volt_urine_cd <- fixed(-30)
     label("Collecting-duct luminal membrane potential (mV)") # Table S3: collecting duct lumen -30 mV
 
     # ---------------------------------------------------------------
@@ -370,16 +373,16 @@ Nishiyama_2019_metformin_pbpk <- function() {
     gamma_h <- 1 / enh
     nvpt <- zval * volt_vpt / 1000 * fara / (rgas * tabs)
     envpt <- exp(nvpt)
-    nupt <- zval * volt_upt / 1000 * fara / (rgas * tabs)
-    enupt <- exp(nupt)
+    nu_urine_pt <- zval * volt_urine_pt / 1000 * fara / (rgas * tabs)
+    enu_urine_pt <- exp(nu_urine_pt)
     nvdt <- zval * volt_vdt / 1000 * fara / (rgas * tabs)
     envdt <- exp(nvdt)
-    nudt <- zval * volt_udt / 1000 * fara / (rgas * tabs)
-    enudt <- exp(nudt)
+    nu_urine_dt <- zval * volt_urine_dt / 1000 * fara / (rgas * tabs)
+    enu_urine_dt <- exp(nu_urine_dt)
     nvcd <- zval * volt_vcd / 1000 * fara / (rgas * tabs)
     envcd <- exp(nvcd)
-    nucd <- zval * volt_ucd / 1000 * fara / (rgas * tabs)
-    enucd <- exp(nucd)
+    nu_urine_cd <- zval * volt_urine_cd / 1000 * fara / (rgas * tabs)
+    enu_urine_cd <- exp(nu_urine_cd)
 
     # --- Liver: hybrid CLint,all / Rdif / beta / gamma to elementary PS ---
     # Suppl. Text eqs. (1)-(5) and Suppl. S2 'Other equations'.
@@ -398,16 +401,16 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # --- Kidney passive diffusion: Goldman flux with a constant potential ---
     ps_r_pt_difinf <- pd * sa_r_pt * 1000 * nvpt / (envpt - 1)
     ps_r_pt_difeff <- ps_r_pt_difinf * envpt
-    ps_urine_pt_difinf <- pd * sa_urine_pt * 1000 * nupt / (enupt - 1)
-    ps_urine_pt_difeff <- ps_urine_pt_difinf * enupt
+    ps_urine_pt_difinf <- pd * sa_urine_pt * 1000 * nu_urine_pt / (enu_urine_pt - 1)
+    ps_urine_pt_difeff <- ps_urine_pt_difinf * enu_urine_pt
     ps_r_dt_difinf <- pd * sa_r_dt * 1000 * nvdt / (envdt - 1)
     ps_r_dt_difeff <- ps_r_dt_difinf * envdt
-    ps_urine_dt_difinf <- pd * sa_urine_dt * 1000 * nudt / (enudt - 1)
-    ps_urine_dt_difeff <- ps_urine_dt_difinf * enudt
+    ps_urine_dt_difinf <- pd * sa_urine_dt * 1000 * nu_urine_dt / (enu_urine_dt - 1)
+    ps_urine_dt_difeff <- ps_urine_dt_difinf * enu_urine_dt
     ps_r_cd_difinf <- pd * sa_r_cd * 1000 * nvcd / (envcd - 1)
     ps_r_cd_difeff <- ps_r_cd_difinf * envcd
-    ps_urine_cd_difinf <- pd * sa_urine_cd * 1000 * nucd / (enucd - 1)
-    ps_urine_cd_difeff <- ps_urine_cd_difinf * enucd
+    ps_urine_cd_difinf <- pd * sa_urine_cd * 1000 * nu_urine_cd / (enu_urine_cd - 1)
+    ps_urine_cd_difeff <- ps_urine_cd_difinf * enu_urine_cd
 
     # --- Renal transporters, back-solved from RMATE/dif and beta,kidney ---
     ps_mate <- ps_urine_pt_difeff * r_mate_dif
@@ -421,19 +424,19 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # --- Flows. Tubular water is reabsorbed in five equal steps between
     #     the glomerular filtrate and the final urine, and the reabsorbed
     #     water returns to the peritubular vasculature.
-    qu1 <- qgfr
+    q_urine1 <- qgfr
     dqu <- (qgfr - q_urine) / 5
-    qu2 <- qu1 - dqu
-    qu3 <- qu2 - dqu
-    qu4 <- qu3 - dqu
-    qu5 <- qu4 - dqu
-    qu6 <- q_urine
+    q_urine2 <- q_urine1 - dqu
+    q_urine3 <- q_urine2 - dqu
+    q_urine4 <- q_urine3 - dqu
+    q_urine5 <- q_urine4 - dqu
+    q_urine6 <- q_urine
     qr1 <- q_kidney - qgfr
     qr2 <- qr1 + dqu
     qr3 <- qr2 + dqu
     qr4 <- qr3 + dqu
     qr5 <- qr4 + dqu
-    qr6 <- q_kidney - qu6
+    qr6 <- q_kidney - q_urine6
     qh_p <- q_liver * (1 - hct)
     qh_e <- q_liver * hct
     qmuscle_p <- q_muscle * (1 - hct)
@@ -626,7 +629,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
 
     # --- Kidney: glomerulus ---
     d/dt(glom_p) <- qr_p * c_plasma + kout_rbc * glom_e - qr1_p * c_glom_p -
-      qu1 * c_glom_p - kin_rbc * glom_p
+      q_urine1 * c_glom_p - kin_rbc * glom_p
     d/dt(glom_e) <- qr_e * c_rbc + kin_rbc * glom_p - qr1_e * c_glom_e - kout_rbc * glom_e
     d/dt(glom_urine) <- qgfr * (c_glom_p - c_glom_urine)
 
@@ -646,12 +649,12 @@ Nishiyama_2019_metformin_pbpk <- function() {
       ps_r_pt_difeff / 3 * c_pt2_c - jmate_2 - ps_urine_pt_difeff / 3 * c_pt2_c
     d/dt(pt3_c) <- jo2_3 + ps_r_pt_difinf / 3 * c_pt3_p + ps_urine_pt_difinf / 3 * c_pt3_urine -
       ps_r_pt_difeff / 3 * c_pt3_c - jmate_3 - ps_urine_pt_difeff / 3 * c_pt3_c
-    d/dt(pt1_urine) <- qu1 * c_glom_urine + jmate_1 + ps_urine_pt_difeff / 3 * c_pt1_c -
-      ps_urine_pt_difinf / 3 * c_pt1_urine - qu2 * c_pt1_urine
-    d/dt(pt2_urine) <- qu2 * c_pt1_urine + jmate_2 + ps_urine_pt_difeff / 3 * c_pt2_c -
-      ps_urine_pt_difinf / 3 * c_pt2_urine - qu3 * c_pt2_urine
-    d/dt(pt3_urine) <- qu3 * c_pt2_urine + jmate_3 + ps_urine_pt_difeff / 3 * c_pt3_c -
-      ps_urine_pt_difinf / 3 * c_pt3_urine - qu4 * c_pt3_urine
+    d/dt(pt1_urine) <- q_urine1 * c_glom_urine + jmate_1 + ps_urine_pt_difeff / 3 * c_pt1_c -
+      ps_urine_pt_difinf / 3 * c_pt1_urine - q_urine2 * c_pt1_urine
+    d/dt(pt2_urine) <- q_urine2 * c_pt1_urine + jmate_2 + ps_urine_pt_difeff / 3 * c_pt2_c -
+      ps_urine_pt_difinf / 3 * c_pt2_urine - q_urine3 * c_pt2_urine
+    d/dt(pt3_urine) <- q_urine3 * c_pt2_urine + jmate_3 + ps_urine_pt_difeff / 3 * c_pt3_c -
+      ps_urine_pt_difinf / 3 * c_pt3_urine - q_urine4 * c_pt3_urine
 
     # --- Kidney: distal tubule (passive reabsorption only) ---
     d/dt(dt_p) <- qr4_p * c_pt3_p + ps_r_dt_difeff * c_dt_c + kout_rbc * dt_e -
@@ -659,7 +662,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     d/dt(dt_e) <- qr4_e * c_pt3_e + kin_rbc * dt_p - qr5_e * c_dt_e - kout_rbc * dt_e
     d/dt(dt_c) <- ps_r_dt_difinf * c_dt_p + ps_urine_dt_difinf * c_dt_urine -
       ps_r_dt_difeff * c_dt_c - ps_urine_dt_difeff * c_dt_c
-    d/dt(dt_urine) <- qu4 * c_pt3_urine + ps_urine_dt_difeff * c_dt_c - ps_urine_dt_difinf * c_dt_urine - qu5 * c_dt_urine
+    d/dt(dt_urine) <- q_urine4 * c_pt3_urine + ps_urine_dt_difeff * c_dt_c - ps_urine_dt_difinf * c_dt_urine - q_urine5 * c_dt_urine
 
     # --- Kidney: collecting duct (passive reabsorption only) ---
     d/dt(cd_p) <- qr5_p * c_dt_p + ps_r_cd_difeff * c_cd_c + kout_rbc * cd_e -
@@ -667,8 +670,8 @@ Nishiyama_2019_metformin_pbpk <- function() {
     d/dt(cd_e) <- qr5_e * c_dt_e + kin_rbc * cd_p - qr6_e * c_cd_e - kout_rbc * cd_e
     d/dt(cd_c) <- ps_r_cd_difinf * c_cd_p + ps_urine_cd_difinf * c_cd_urine -
       ps_r_cd_difeff * c_cd_c - ps_urine_cd_difeff * c_cd_c
-    d/dt(cd_urine) <- qu5 * c_dt_urine + ps_urine_cd_difeff * c_cd_c - ps_urine_cd_difinf * c_cd_urine - qu6 * c_cd_urine
-    d/dt(urine) <- qu6 * c_cd_urine
+    d/dt(cd_urine) <- q_urine5 * c_dt_urine + ps_urine_cd_difeff * c_cd_c - ps_urine_cd_difinf * c_cd_urine - q_urine6 * c_cd_urine
+    d/dt(urine) <- q_urine6 * c_cd_urine
 
     # --- Observations. Cc is the plasma concentration the paper plots in
     #     Figure 2; Cb is the whole-blood concentration whose rise

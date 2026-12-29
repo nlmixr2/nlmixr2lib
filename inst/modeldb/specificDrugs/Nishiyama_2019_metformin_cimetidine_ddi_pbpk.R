@@ -154,7 +154,10 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     "sa_urine_pt",
     "ph_urine_pt_cim",
     "ph_urine_dt_cim",
-    "ph_urine_cd_cim"
+    "ph_urine_cd_cim",
+    "volt_urine_pt",
+    "volt_urine_dt",
+    "volt_urine_cd"
   )
 
   compartmentData <- list(
@@ -371,15 +374,15 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     label("Collecting-duct luminal surface area (m^2)") # Table S3: collecting duct lumen 0.045 m^2
     volt_vpt <- fixed(-70)
     label("Proximal-tubule basolateral membrane potential (mV)") # Table S3: proximal tubule vessel -70 mV
-    volt_upt <- fixed(-60)
+    volt_urine_pt <- fixed(-60)
     label("Proximal-tubule luminal membrane potential (mV)") # Table S3: proximal tubule lumen -60 mV
     volt_vdt <- fixed(-60)
     label("Distal-tubule basolateral membrane potential (mV)") # Table S3: distal tubule vessel -60 mV
-    volt_udt <- fixed(-50)
+    volt_urine_dt <- fixed(-50)
     label("Distal-tubule luminal membrane potential (mV)") # Table S3: distal tubule lumen -50 mV
     volt_vcd <- fixed(-70)
     label("Collecting-duct basolateral membrane potential (mV)") # Table S3: collecting duct vessel -70 mV
-    volt_ucd <- fixed(-30)
+    volt_urine_cd <- fixed(-30)
     label("Collecting-duct luminal membrane potential (mV)") # Table S3: collecting duct lumen -30 mV
 
     # ---------------------------------------------------------------
@@ -496,29 +499,29 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     enh <- exp(nh)
     nvpt <- zval * volt_vpt / 1000 * fara / (rgas * tabs)
     envpt <- exp(nvpt)
-    nupt <- zval * volt_upt / 1000 * fara / (rgas * tabs)
-    enupt <- exp(nupt)
+    nu_urine_pt <- zval * volt_urine_pt / 1000 * fara / (rgas * tabs)
+    enu_urine_pt <- exp(nu_urine_pt)
     nvdt <- zval * volt_vdt / 1000 * fara / (rgas * tabs)
     envdt <- exp(nvdt)
-    nudt <- zval * volt_udt / 1000 * fara / (rgas * tabs)
-    enudt <- exp(nudt)
+    nu_urine_dt <- zval * volt_urine_dt / 1000 * fara / (rgas * tabs)
+    enu_urine_dt <- exp(nu_urine_dt)
     nvcd <- zval * volt_vcd / 1000 * fara / (rgas * tabs)
     envcd <- exp(nvcd)
-    nucd <- zval * volt_ucd / 1000 * fara / (rgas * tabs)
-    enucd <- exp(nucd)
-    qu1 <- qgfr
+    nu_urine_cd <- zval * volt_urine_cd / 1000 * fara / (rgas * tabs)
+    enu_urine_cd <- exp(nu_urine_cd)
+    q_urine1 <- qgfr
     dqu <- (qgfr - q_urine) / 5
-    qu2 <- qu1 - dqu
-    qu3 <- qu2 - dqu
-    qu4 <- qu3 - dqu
-    qu5 <- qu4 - dqu
-    qu6 <- q_urine
+    q_urine2 <- q_urine1 - dqu
+    q_urine3 <- q_urine2 - dqu
+    q_urine4 <- q_urine3 - dqu
+    q_urine5 <- q_urine4 - dqu
+    q_urine6 <- q_urine
     qr1 <- q_kidney - qgfr
     qr2 <- qr1 + dqu
     qr3 <- qr2 + dqu
     qr4 <- qr3 + dqu
     qr5 <- qr4 + dqu
-    qr6 <- q_kidney - qu6
+    qr6 <- q_kidney - q_urine6
 
     # ============ CIMETIDINE (perpetrator) ============
 
@@ -550,24 +553,24 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     gamma_r_pt_cim <- (lam_cim * fr_ion_cim + fr_union_cim) / (envpt * lam_cim * fc_ion_cim + fc_union_cim)
     ps_r_pt_difeff_cim <- ps_r_pt_difinf_cim / gamma_r_pt_cim
     ps_urine_pt_difinf_cim <- pd_union_cim * sa_urine_pt * 1000 * f_urine_union_pt_cim +
-      pd_ion_cim * sa_urine_pt * 1000 * nupt / (enupt - 1) * f_urine_ion_pt_cim
-    gamma_urine_pt_cim <- (lam_cim * f_urine_ion_pt_cim + f_urine_union_pt_cim) / (enupt * lam_cim * fc_ion_cim + fc_union_cim)
+      pd_ion_cim * sa_urine_pt * 1000 * nu_urine_pt / (enu_urine_pt - 1) * f_urine_ion_pt_cim
+    gamma_urine_pt_cim <- (lam_cim * f_urine_ion_pt_cim + f_urine_union_pt_cim) / (enu_urine_pt * lam_cim * fc_ion_cim + fc_union_cim)
     ps_urine_pt_difeff_cim <- ps_urine_pt_difinf_cim / gamma_urine_pt_cim
     ps_r_dt_difinf_cim <- pd_union_cim * sa_r_dt * 1000 * fr_union_cim +
       pd_ion_cim * sa_r_dt * 1000 * nvdt / (envdt - 1) * fr_ion_cim
     gamma_r_dt_cim <- (lam_cim * fr_ion_cim + fr_union_cim) / (envdt * lam_cim * fc_ion_cim + fc_union_cim)
     ps_r_dt_difeff_cim <- ps_r_dt_difinf_cim / gamma_r_dt_cim
     ps_urine_dt_difinf_cim <- pd_union_cim * sa_urine_dt * 1000 * f_urine_union_dt_cim +
-      pd_ion_cim * sa_urine_dt * 1000 * nudt / (enudt - 1) * f_urine_ion_dt_cim
-    gamma_urine_dt_cim <- (lam_cim * f_urine_ion_dt_cim + f_urine_union_dt_cim) / (enudt * lam_cim * fc_ion_cim + fc_union_cim)
+      pd_ion_cim * sa_urine_dt * 1000 * nu_urine_dt / (enu_urine_dt - 1) * f_urine_ion_dt_cim
+    gamma_urine_dt_cim <- (lam_cim * f_urine_ion_dt_cim + f_urine_union_dt_cim) / (enu_urine_dt * lam_cim * fc_ion_cim + fc_union_cim)
     ps_urine_dt_difeff_cim <- ps_urine_dt_difinf_cim / gamma_urine_dt_cim
     ps_r_cd_difinf_cim <- pd_union_cim * sa_r_cd * 1000 * fr_union_cim +
       pd_ion_cim * sa_r_cd * 1000 * nvcd / (envcd - 1) * fr_ion_cim
     gamma_r_cd_cim <- (lam_cim * fr_ion_cim + fr_union_cim) / (envcd * lam_cim * fc_ion_cim + fc_union_cim)
     ps_r_cd_difeff_cim <- ps_r_cd_difinf_cim / gamma_r_cd_cim
     ps_urine_cd_difinf_cim <- pd_union_cim * sa_urine_cd * 1000 * f_urine_union_cd_cim +
-      pd_ion_cim * sa_urine_cd * 1000 * nucd / (enucd - 1) * f_urine_ion_cd_cim
-    gamma_urine_cd_cim <- (lam_cim * f_urine_ion_cd_cim + f_urine_union_cd_cim) / (enucd * lam_cim * fc_ion_cim + fc_union_cim)
+      pd_ion_cim * sa_urine_cd * 1000 * nu_urine_cd / (enu_urine_cd - 1) * f_urine_ion_cd_cim
+    gamma_urine_cd_cim <- (lam_cim * f_urine_ion_cd_cim + f_urine_union_cd_cim) / (enu_urine_cd * lam_cim * fc_ion_cim + fc_union_cim)
     ps_urine_cd_difeff_cim <- ps_urine_cd_difinf_cim / gamma_urine_cd_cim
 
     km_oct2_cim <- km_oct2_um_cim * mw_cim
@@ -617,21 +620,21 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     c_cd_c_cim <- cd_c_cim / v_cd_c_cim
     c_cd_urine_cim <- cd_urine_cim / v_cd_urine_cim
 
-    cub1_cim <- fu_cim * fr_ion_cim * c_pt1_b_cim / rb_cim
-    cub2_cim <- fu_cim * fr_ion_cim * c_pt2_b_cim / rb_cim
-    cub3_cim <- fu_cim * fr_ion_cim * c_pt3_b_cim / rb_cim
-    cuc1_cim <- fc_ion_cim * c_pt1_c_cim
-    cuc2_cim <- fc_ion_cim * c_pt2_c_cim
-    cuc3_cim <- fc_ion_cim * c_pt3_c_cim
-    jo2_1_cim <- vmax_oct2_cim / 3 * (cub1_cim / (km_oct2_cim + cub1_cim) - cuc1_cim * envpt / r_oct2_cim / (km_oct2_cim + cuc1_cim))
-    jo2_2_cim <- vmax_oct2_cim / 3 * (cub2_cim / (km_oct2_cim + cub2_cim) - cuc2_cim * envpt / r_oct2_cim / (km_oct2_cim + cuc2_cim))
-    jo2_3_cim <- vmax_oct2_cim / 3 * (cub3_cim / (km_oct2_cim + cub3_cim) - cuc3_cim * envpt / r_oct2_cim / (km_oct2_cim + cuc3_cim))
-    joat_1_cim <- vmax_oat3_cim / 3 * cub1_cim / (km_oat3_cim + cub1_cim)
-    joat_2_cim <- vmax_oat3_cim / 3 * cub2_cim / (km_oat3_cim + cub2_cim)
-    joat_3_cim <- vmax_oat3_cim / 3 * cub3_cim / (km_oat3_cim + cub3_cim)
-    jmate_1_cim <- vmax_mate_cim / 3 * cuc1_cim / (km_mate_cim + cuc1_cim)
-    jmate_2_cim <- vmax_mate_cim / 3 * cuc2_cim / (km_mate_cim + cuc2_cim)
-    jmate_3_cim <- vmax_mate_cim / 3 * cuc3_cim / (km_mate_cim + cuc3_cim)
+    c_pt1_b_cim_ionized_unbound <- fu_cim * fr_ion_cim * c_pt1_b_cim / rb_cim
+    c_pt2_b_cim_ionized_unbound <- fu_cim * fr_ion_cim * c_pt2_b_cim / rb_cim
+    c_pt3_b_cim_ionized_unbound <- fu_cim * fr_ion_cim * c_pt3_b_cim / rb_cim
+    c_pt1_c_cim_ionized_unbound <- fc_ion_cim * c_pt1_c_cim
+    c_pt2_c_cim_ionized_unbound <- fc_ion_cim * c_pt2_c_cim
+    c_pt3_c_cim_ionized_unbound <- fc_ion_cim * c_pt3_c_cim
+    jo2_1_cim <- vmax_oct2_cim / 3 * (c_pt1_b_cim_ionized_unbound / (km_oct2_cim + c_pt1_b_cim_ionized_unbound) - c_pt1_c_cim_ionized_unbound * envpt / r_oct2_cim / (km_oct2_cim + c_pt1_c_cim_ionized_unbound))
+    jo2_2_cim <- vmax_oct2_cim / 3 * (c_pt2_b_cim_ionized_unbound / (km_oct2_cim + c_pt2_b_cim_ionized_unbound) - c_pt2_c_cim_ionized_unbound * envpt / r_oct2_cim / (km_oct2_cim + c_pt2_c_cim_ionized_unbound))
+    jo2_3_cim <- vmax_oct2_cim / 3 * (c_pt3_b_cim_ionized_unbound / (km_oct2_cim + c_pt3_b_cim_ionized_unbound) - c_pt3_c_cim_ionized_unbound * envpt / r_oct2_cim / (km_oct2_cim + c_pt3_c_cim_ionized_unbound))
+    joat_1_cim <- vmax_oat3_cim / 3 * c_pt1_b_cim_ionized_unbound / (km_oat3_cim + c_pt1_b_cim_ionized_unbound)
+    joat_2_cim <- vmax_oat3_cim / 3 * c_pt2_b_cim_ionized_unbound / (km_oat3_cim + c_pt2_b_cim_ionized_unbound)
+    joat_3_cim <- vmax_oat3_cim / 3 * c_pt3_b_cim_ionized_unbound / (km_oat3_cim + c_pt3_b_cim_ionized_unbound)
+    jmate_1_cim <- vmax_mate_cim / 3 * c_pt1_c_cim_ionized_unbound / (km_mate_cim + c_pt1_c_cim_ionized_unbound)
+    jmate_2_cim <- vmax_mate_cim / 3 * c_pt2_c_cim_ionized_unbound / (km_mate_cim + c_pt2_c_cim_ionized_unbound)
+    jmate_3_cim <- vmax_mate_cim / 3 * c_pt3_c_cim_ionized_unbound / (km_mate_cim + c_pt3_c_cim_ionized_unbound)
 
     d/dt(intestine_cim) <- -ka_cim / fafg_cim * intestine_cim
     alag(intestine_cim) <- tlag_cim
@@ -651,7 +654,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
       ps_h_difeff_cim * c_hc_cim - cl_met_h_cim * c_hc_cim
     d/dt(a_metab_cim) <- cl_met_h_cim * c_hc_cim
 
-    d/dt(glom_b_cim) <- q_kidney * c_blood_cim - qr1 * c_glom_b_cim - fu_cim * qu1 * c_glom_b_cim / rb_cim
+    d/dt(glom_b_cim) <- q_kidney * c_blood_cim - qr1 * c_glom_b_cim - fu_cim * q_urine1 * c_glom_b_cim / rb_cim
     d/dt(glom_urine_cim) <- qgfr * (fu_cim * c_glom_b_cim / rb_cim - c_glom_urine_cim)
 
     d/dt(pt1_b_cim) <- qr1 * c_glom_b_cim + ps_r_pt_difeff_cim / 3 * c_pt1_c_cim - jo2_1_cim - joat_1_cim -
@@ -669,25 +672,25 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     d/dt(pt3_c_cim) <- jo2_3_cim + joat_3_cim + ps_r_pt_difinf_cim / 3 * fu_cim * c_pt3_b_cim / rb_cim +
       ps_urine_pt_difinf_cim / 3 * c_pt3_urine_cim - ps_r_pt_difeff_cim / 3 * c_pt3_c_cim -
       jmate_3_cim - ps_urine_pt_difeff_cim / 3 * c_pt3_c_cim
-    d/dt(pt1_urine_cim) <- qu1 * c_glom_urine_cim + jmate_1_cim + ps_urine_pt_difeff_cim / 3 * c_pt1_c_cim -
-      ps_urine_pt_difinf_cim / 3 * c_pt1_urine_cim - qu2 * c_pt1_urine_cim
-    d/dt(pt2_urine_cim) <- qu2 * c_pt1_urine_cim + jmate_2_cim + ps_urine_pt_difeff_cim / 3 * c_pt2_c_cim -
-      ps_urine_pt_difinf_cim / 3 * c_pt2_urine_cim - qu3 * c_pt2_urine_cim
-    d/dt(pt3_urine_cim) <- qu3 * c_pt2_urine_cim + jmate_3_cim + ps_urine_pt_difeff_cim / 3 * c_pt3_c_cim -
-      ps_urine_pt_difinf_cim / 3 * c_pt3_urine_cim - qu4 * c_pt3_urine_cim
+    d/dt(pt1_urine_cim) <- q_urine1 * c_glom_urine_cim + jmate_1_cim + ps_urine_pt_difeff_cim / 3 * c_pt1_c_cim -
+      ps_urine_pt_difinf_cim / 3 * c_pt1_urine_cim - q_urine2 * c_pt1_urine_cim
+    d/dt(pt2_urine_cim) <- q_urine2 * c_pt1_urine_cim + jmate_2_cim + ps_urine_pt_difeff_cim / 3 * c_pt2_c_cim -
+      ps_urine_pt_difinf_cim / 3 * c_pt2_urine_cim - q_urine3 * c_pt2_urine_cim
+    d/dt(pt3_urine_cim) <- q_urine3 * c_pt2_urine_cim + jmate_3_cim + ps_urine_pt_difeff_cim / 3 * c_pt3_c_cim -
+      ps_urine_pt_difinf_cim / 3 * c_pt3_urine_cim - q_urine4 * c_pt3_urine_cim
 
     d/dt(dt_b_cim) <- qr4 * c_pt3_b_cim + ps_r_dt_difeff_cim * c_dt_c_cim -
       ps_r_dt_difinf_cim * fu_cim * c_dt_b_cim / rb_cim - qr5 * c_dt_b_cim
     d/dt(dt_c_cim) <- ps_r_dt_difinf_cim * fu_cim * c_dt_b_cim / rb_cim + ps_urine_dt_difinf_cim * c_dt_urine_cim -
       ps_r_dt_difeff_cim * c_dt_c_cim - ps_urine_dt_difeff_cim * c_dt_c_cim
-    d/dt(dt_urine_cim) <- qu4 * c_pt3_urine_cim + ps_urine_dt_difeff_cim * c_dt_c_cim - ps_urine_dt_difinf_cim * c_dt_urine_cim - qu5 * c_dt_urine_cim
+    d/dt(dt_urine_cim) <- q_urine4 * c_pt3_urine_cim + ps_urine_dt_difeff_cim * c_dt_c_cim - ps_urine_dt_difinf_cim * c_dt_urine_cim - q_urine5 * c_dt_urine_cim
 
     d/dt(cd_b_cim) <- qr5 * c_dt_b_cim + ps_r_cd_difeff_cim * c_cd_c_cim -
       ps_r_cd_difinf_cim * fu_cim * c_cd_b_cim / rb_cim - qr6 * c_cd_b_cim
     d/dt(cd_c_cim) <- ps_r_cd_difinf_cim * fu_cim * c_cd_b_cim / rb_cim + ps_urine_cd_difinf_cim * c_cd_urine_cim -
       ps_r_cd_difeff_cim * c_cd_c_cim - ps_urine_cd_difeff_cim * c_cd_c_cim
-    d/dt(cd_urine_cim) <- qu5 * c_dt_urine_cim + ps_urine_cd_difeff_cim * c_cd_c_cim - ps_urine_cd_difinf_cim * c_cd_urine_cim - qu6 * c_cd_urine_cim
-    d/dt(urine_cim) <- qu6 * c_cd_urine_cim
+    d/dt(cd_urine_cim) <- q_urine5 * c_dt_urine_cim + ps_urine_cd_difeff_cim * c_cd_c_cim - ps_urine_cd_difinf_cim * c_cd_urine_cim - q_urine6 * c_cd_urine_cim
+    d/dt(urine_cim) <- q_urine6 * c_cd_urine_cim
 
 
 
@@ -736,16 +739,16 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
 
     ps_r_pt_difinf_met <- pd_met * sa_r_pt * 1000 * nvpt / (envpt - 1)
     ps_r_pt_difeff_met <- ps_r_pt_difinf_met * envpt
-    ps_urine_pt_difinf_met <- pd_met * sa_urine_pt * 1000 * nupt / (enupt - 1)
-    ps_urine_pt_difeff_met <- ps_urine_pt_difinf_met * enupt
+    ps_urine_pt_difinf_met <- pd_met * sa_urine_pt * 1000 * nu_urine_pt / (enu_urine_pt - 1)
+    ps_urine_pt_difeff_met <- ps_urine_pt_difinf_met * enu_urine_pt
     ps_r_dt_difinf_met <- pd_met * sa_r_dt * 1000 * nvdt / (envdt - 1)
     ps_r_dt_difeff_met <- ps_r_dt_difinf_met * envdt
-    ps_urine_dt_difinf_met <- pd_met * sa_urine_dt * 1000 * nudt / (enudt - 1)
-    ps_urine_dt_difeff_met <- ps_urine_dt_difinf_met * enudt
+    ps_urine_dt_difinf_met <- pd_met * sa_urine_dt * 1000 * nu_urine_dt / (enu_urine_dt - 1)
+    ps_urine_dt_difeff_met <- ps_urine_dt_difinf_met * enu_urine_dt
     ps_r_cd_difinf_met <- pd_met * sa_r_cd * 1000 * nvcd / (envcd - 1)
     ps_r_cd_difeff_met <- ps_r_cd_difinf_met * envcd
-    ps_urine_cd_difinf_met <- pd_met * sa_urine_cd * 1000 * nucd / (enucd - 1)
-    ps_urine_cd_difeff_met <- ps_urine_cd_difinf_met * enucd
+    ps_urine_cd_difinf_met <- pd_met * sa_urine_cd * 1000 * nu_urine_cd / (enu_urine_cd - 1)
+    ps_urine_cd_difeff_met <- ps_urine_cd_difinf_met * enu_urine_cd
 
     ps_mate_met <- ps_urine_pt_difeff_met * r_mate_dif_met
     km_mate_met <- km_mate_um_met * mw_met
@@ -924,7 +927,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     d/dt(a_metab_met) <- cl_met_met / 5 * (c_hc1_met + c_hc2_met + c_hc3_met + c_hc4_met + c_hc5_met)
 
     d/dt(glom_p_met) <- qr_p_met * c_plasma_met + kout_rbc_met * glom_e_met - qr1_p_met * c_glom_p_met -
-      qu1 * c_glom_p_met - kin_rbc_met * glom_p_met
+      q_urine1 * c_glom_p_met - kin_rbc_met * glom_p_met
     d/dt(glom_e_met) <- qr_e_met * c_rbc_met + kin_rbc_met * glom_p_met - qr1_e_met * c_glom_e_met - kout_rbc_met * glom_e_met
     d/dt(glom_urine_met) <- qgfr * (c_glom_p_met - c_glom_urine_met)
 
@@ -943,27 +946,27 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
       ps_r_pt_difeff_met / 3 * c_pt2_c_met - jmate_2_met - ps_urine_pt_difeff_met / 3 * c_pt2_c_met
     d/dt(pt3_c_met) <- jo2_3_met + ps_r_pt_difinf_met / 3 * c_pt3_p_met + ps_urine_pt_difinf_met / 3 * c_pt3_urine_met -
       ps_r_pt_difeff_met / 3 * c_pt3_c_met - jmate_3_met - ps_urine_pt_difeff_met / 3 * c_pt3_c_met
-    d/dt(pt1_urine_met) <- qu1 * c_glom_urine_met + jmate_1_met + ps_urine_pt_difeff_met / 3 * c_pt1_c_met -
-      ps_urine_pt_difinf_met / 3 * c_pt1_urine_met - qu2 * c_pt1_urine_met
-    d/dt(pt2_urine_met) <- qu2 * c_pt1_urine_met + jmate_2_met + ps_urine_pt_difeff_met / 3 * c_pt2_c_met -
-      ps_urine_pt_difinf_met / 3 * c_pt2_urine_met - qu3 * c_pt2_urine_met
-    d/dt(pt3_urine_met) <- qu3 * c_pt2_urine_met + jmate_3_met + ps_urine_pt_difeff_met / 3 * c_pt3_c_met -
-      ps_urine_pt_difinf_met / 3 * c_pt3_urine_met - qu4 * c_pt3_urine_met
+    d/dt(pt1_urine_met) <- q_urine1 * c_glom_urine_met + jmate_1_met + ps_urine_pt_difeff_met / 3 * c_pt1_c_met -
+      ps_urine_pt_difinf_met / 3 * c_pt1_urine_met - q_urine2 * c_pt1_urine_met
+    d/dt(pt2_urine_met) <- q_urine2 * c_pt1_urine_met + jmate_2_met + ps_urine_pt_difeff_met / 3 * c_pt2_c_met -
+      ps_urine_pt_difinf_met / 3 * c_pt2_urine_met - q_urine3 * c_pt2_urine_met
+    d/dt(pt3_urine_met) <- q_urine3 * c_pt2_urine_met + jmate_3_met + ps_urine_pt_difeff_met / 3 * c_pt3_c_met -
+      ps_urine_pt_difinf_met / 3 * c_pt3_urine_met - q_urine4 * c_pt3_urine_met
 
     d/dt(dt_p_met) <- qr4_p_met * c_pt3_p_met + ps_r_dt_difeff_met * c_dt_c_met + kout_rbc_met * dt_e_met -
       ps_r_dt_difinf_met * c_dt_p_met - qr5_p_met * c_dt_p_met - kin_rbc_met * dt_p_met
     d/dt(dt_e_met) <- qr4_e_met * c_pt3_e_met + kin_rbc_met * dt_p_met - qr5_e_met * c_dt_e_met - kout_rbc_met * dt_e_met
     d/dt(dt_c_met) <- ps_r_dt_difinf_met * c_dt_p_met + ps_urine_dt_difinf_met * c_dt_urine_met -
       ps_r_dt_difeff_met * c_dt_c_met - ps_urine_dt_difeff_met * c_dt_c_met
-    d/dt(dt_urine_met) <- qu4 * c_pt3_urine_met + ps_urine_dt_difeff_met * c_dt_c_met - ps_urine_dt_difinf_met * c_dt_urine_met - qu5 * c_dt_urine_met
+    d/dt(dt_urine_met) <- q_urine4 * c_pt3_urine_met + ps_urine_dt_difeff_met * c_dt_c_met - ps_urine_dt_difinf_met * c_dt_urine_met - q_urine5 * c_dt_urine_met
 
     d/dt(cd_p_met) <- qr5_p_met * c_dt_p_met + ps_r_cd_difeff_met * c_cd_c_met + kout_rbc_met * cd_e_met -
       ps_r_cd_difinf_met * c_cd_p_met - qr6_p_met * c_cd_p_met - kin_rbc_met * cd_p_met
     d/dt(cd_e_met) <- qr5_e_met * c_dt_e_met + kin_rbc_met * cd_p_met - qr6_e_met * c_cd_e_met - kout_rbc_met * cd_e_met
     d/dt(cd_c_met) <- ps_r_cd_difinf_met * c_cd_p_met + ps_urine_cd_difinf_met * c_cd_urine_met -
       ps_r_cd_difeff_met * c_cd_c_met - ps_urine_cd_difeff_met * c_cd_c_met
-    d/dt(cd_urine_met) <- qu5 * c_dt_urine_met + ps_urine_cd_difeff_met * c_cd_c_met - ps_urine_cd_difinf_met * c_cd_urine_met - qu6 * c_cd_urine_met
-    d/dt(urine_met) <- qu6 * c_cd_urine_met
+    d/dt(cd_urine_met) <- q_urine5 * c_dt_urine_met + ps_urine_cd_difeff_met * c_cd_c_met - ps_urine_cd_difinf_met * c_cd_urine_met - q_urine6 * c_cd_urine_met
+    d/dt(urine_met) <- q_urine6 * c_cd_urine_met
 
 
 

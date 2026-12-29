@@ -150,7 +150,7 @@ layer E -- the binding-site barrier. Co-administration of 1HE shifts
 distribution outward, raising the distal-layer (E) exposure.
 
 ```{r figure-4}
-bound_cols <- paste0("tdm1bound_", c("a", "b", "c", "d", "e"))
+bound_cols <- paste0("tdm1_", c("a", "b", "c", "d", "e"), "_bound")
 layer_lab <- c(a = "A (perivascular)", b = "B", c = "C", d = "D", e = "E (distal)")
 
 gather_bound <- function(sim, arm) {
@@ -158,7 +158,7 @@ gather_bound <- function(sim, arm) {
     dplyr::select(time, dplyr::all_of(bound_cols)) |>
     tidyr::pivot_longer(-time, names_to = "layer", values_to = "bound") |>
     dplyr::mutate(
-      layer = layer_lab[sub("tdm1bound_", "", layer)],
+      layer = layer_lab[sub("^tdm1_(.)_bound$", "\\1", layer)],
       arm = arm
     )
 }

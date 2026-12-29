@@ -56,21 +56,21 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     vp_thymus = list(analyte = "BiTE", units = "ug", specimen = "plasma", verified = TRUE),
     vp_spleen = list(analyte = "BiTE", units = "ug", specimen = "plasma", verified = TRUE),
     vp_other = list(analyte = "BiTE", units = "ug", specimen = "plasma", verified = TRUE),
-    eu_heart = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_lung = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_muscle = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_skin = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_adipose = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_bone = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_brain = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_kidney = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_liver = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_small_intestine = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_large_intestine = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_pancreas = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_thymus = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_spleen = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_other = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    heart_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    lung_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    muscle_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    skin_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    adipose_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    bone_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    brain_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    kidney_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    liver_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    small_intestine_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    large_intestine_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    pancreas_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    thymus_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    spleen_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    other_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
     is_heart = list(analyte = "BiTE", units = "ug", specimen = "tissue", verified = TRUE),
     is_lung = list(analyte = "BiTE", units = "ug", specimen = "tissue", verified = TRUE),
     is_muscle = list(analyte = "BiTE", units = "ug", specimen = "tissue", verified = TRUE),
@@ -89,7 +89,7 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     plasma = list(analyte = "BiTE", units = "ug", specimen = "plasma", verified = TRUE),
     lnode = list(analyte = "BiTE", units = "ug", specimen = "lymph", verified = TRUE),
     vp_tumor = list(analyte = "BiTE", units = "ug", specimen = "plasma", verified = TRUE),
-    eu_tumor = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    tumor_endosome_unbound = list(analyte = "BiTE", units = "ug", specimen = "endosome", verified = TRUE),
     is_tumor = list(analyte = "BiTE", units = "ug", specimen = "tissue", verified = TRUE),
     mrna_plasma = list(analyte = "mRNA", units = "ug", specimen = "plasma", verified = TRUE),
     mrna_liver1 = list(analyte = "mRNA", units = "ug", specimen = "tissue", verified = TRUE),
@@ -383,21 +383,21 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
     # Fluid-phase pinocytosis from both the vascular and interstitial side,
     # then lysosomal degradation. No FcRn: the BiTE carries no Fc sequence,
     # so there is no recycling arm and the endosome is a pure sink.
-    d/dt(eu_heart) <- cl_uptake_ht * (cv_ht + cis_ht) - kdeg * eu_heart
-    d/dt(eu_lung) <- cl_uptake_lu * (cv_lu + cis_lu) - kdeg * eu_lung
-    d/dt(eu_muscle) <- cl_uptake_mu * (cv_mu + cis_mu) - kdeg * eu_muscle
-    d/dt(eu_skin) <- cl_uptake_sk * (cv_sk + cis_sk) - kdeg * eu_skin
-    d/dt(eu_adipose) <- cl_uptake_ad * (cv_ad + cis_ad) - kdeg * eu_adipose
-    d/dt(eu_bone) <- cl_uptake_bo * (cv_bo + cis_bo) - kdeg * eu_bone
-    d/dt(eu_brain) <- cl_uptake_br * (cv_br + cis_br) - kdeg * eu_brain
-    d/dt(eu_kidney) <- cl_uptake_ki * (cv_ki + cis_ki) - kdeg * eu_kidney
-    d/dt(eu_liver) <- cl_uptake_li * (cv_li + cis_li) - kdeg * eu_liver
-    d/dt(eu_small_intestine) <- cl_uptake_si * (cv_si + cis_si) - kdeg * eu_small_intestine
-    d/dt(eu_large_intestine) <- cl_uptake_lr * (cv_lr + cis_lr) - kdeg * eu_large_intestine
-    d/dt(eu_pancreas) <- cl_uptake_pa * (cv_pa + cis_pa) - kdeg * eu_pancreas
-    d/dt(eu_thymus) <- cl_uptake_th * (cv_th + cis_th) - kdeg * eu_thymus
-    d/dt(eu_spleen) <- cl_uptake_sp * (cv_sp + cis_sp) - kdeg * eu_spleen
-    d/dt(eu_other) <- cl_uptake_ot * (cv_ot + cis_ot) - kdeg * eu_other
+    d/dt(heart_endosome_unbound) <- cl_uptake_ht * (cv_ht + cis_ht) - kdeg * heart_endosome_unbound
+    d/dt(lung_endosome_unbound) <- cl_uptake_lu * (cv_lu + cis_lu) - kdeg * lung_endosome_unbound
+    d/dt(muscle_endosome_unbound) <- cl_uptake_mu * (cv_mu + cis_mu) - kdeg * muscle_endosome_unbound
+    d/dt(skin_endosome_unbound) <- cl_uptake_sk * (cv_sk + cis_sk) - kdeg * skin_endosome_unbound
+    d/dt(adipose_endosome_unbound) <- cl_uptake_ad * (cv_ad + cis_ad) - kdeg * adipose_endosome_unbound
+    d/dt(bone_endosome_unbound) <- cl_uptake_bo * (cv_bo + cis_bo) - kdeg * bone_endosome_unbound
+    d/dt(brain_endosome_unbound) <- cl_uptake_br * (cv_br + cis_br) - kdeg * brain_endosome_unbound
+    d/dt(kidney_endosome_unbound) <- cl_uptake_ki * (cv_ki + cis_ki) - kdeg * kidney_endosome_unbound
+    d/dt(liver_endosome_unbound) <- cl_uptake_li * (cv_li + cis_li) - kdeg * liver_endosome_unbound
+    d/dt(small_intestine_endosome_unbound) <- cl_uptake_si * (cv_si + cis_si) - kdeg * small_intestine_endosome_unbound
+    d/dt(large_intestine_endosome_unbound) <- cl_uptake_lr * (cv_lr + cis_lr) - kdeg * large_intestine_endosome_unbound
+    d/dt(pancreas_endosome_unbound) <- cl_uptake_pa * (cv_pa + cis_pa) - kdeg * pancreas_endosome_unbound
+    d/dt(thymus_endosome_unbound) <- cl_uptake_th * (cv_th + cis_th) - kdeg * thymus_endosome_unbound
+    d/dt(spleen_endosome_unbound) <- cl_uptake_sp * (cv_sp + cis_sp) - kdeg * spleen_endosome_unbound
+    d/dt(other_endosome_unbound) <- cl_uptake_ot * (cv_ot + cis_ot) - kdeg * other_endosome_unbound
 
     # === Tissue interstitial spaces (deposit dydt(31:45), Eq 5) ============
     d/dt(is_heart) <- cltp_ht - (1 - sig_is) * l_ht * cis_ht - cl_uptake_ht * cis_ht
@@ -439,7 +439,7 @@ Fiandaca_2025_mRNABiTE_lcm <- function() {
 
     # === Tumour (deposit dydt(48:50)) ======================================
     d/dt(vp_tumor) <- q_tu * cv_lu - (q_tu - l_tu) * cv_tu - cltp_tu - cl_uptake_tu * cv_tu
-    d/dt(eu_tumor) <- cl_uptake_tu * (cv_tu + cis_tu) - kdeg * eu_tumor
+    d/dt(tumor_endosome_unbound) <- cl_uptake_tu * (cv_tu + cis_tu) - kdeg * tumor_endosome_unbound
     d/dt(is_tumor) <- cltp_tu - (1 - sig_is) * l_tu * cis_tu - cl_uptake_tu * cis_tu
 
     # === mRNA-transport module (Equations 5-8, deposit dydt(51:54)) ================
