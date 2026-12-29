@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bhongsatiern 2015 vancomycin one-compartment intravenous infusion population PK model (`Bhongsatiern_2015_vancomycin`, [doi:10.1097/FTD.0000000000000216](https://doi.org/10.1097/FTD.0000000000000216)) -- preterm and term neonates with late-onset staphylococcal sepsis, with body weight, modified Schwartz creatinine clearance, and postmenstrual age on clearance, body weight on volume, correlated CL-V between-subject variability, and additive residual error.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
