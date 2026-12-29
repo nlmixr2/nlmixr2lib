@@ -2,6 +2,8 @@
 
 # development version
 
+- The model-building piping functions (`addDepot()`, `addTransit()`, `addPeriph()`, `addEta()`, `addResErr()`, `addIndirect()`, `convertEmax()`, `pkTrans()`, `defaultCombine()` and the rest) moved to rxode2 and are re-exported from there, so existing code keeps working.  `addEta()` now also reads the `rxode2.etaCombineType` and `rxode2.priorEta` options, falling back to the `nlmixr2lib.*` ones.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
