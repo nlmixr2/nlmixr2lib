@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tahtsidou 2025 oral letermovir ([PAGE 33 Abstr 11693](https://www.page-meeting.org/?abstract=11693)) -- real-world adult allogeneic hematopoietic cell transplantation recipients, adapted from Prohn 2021 with an acute GI GvHD effect on relative bioavailability (`AGVHD_INTESTINE` promoted to general scope).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
