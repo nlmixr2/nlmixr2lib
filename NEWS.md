@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jamois 2019 obinutuzumab progression-free survival Cox proportional-hazards exposure-response model (`Jamois_2019_obinutuzumab_pfs`, [doi:10.1111/bcp.13920](https://doi.org/10.1111/bcp.13920)) -- companion relative-hazard model to `Jamois_2019_obinutuzumab` from GALLIUM first-line follicular lymphoma (Figure 5; registers `SNP_FCGR2B_RS1050501_HET`).
+- Add Pai 2024 treosulfan 1-year thalassemia-free survival Cox proportional-hazards exposure-response model (`Pai_2024_treosulfan_tfs`, [doi:10.1002/cpt.3078](https://doi.org/10.1002/cpt.3078)) -- patients with beta-thalassemia major undergoing allogeneic peripheral blood stem cell transplantation after treosulfan/fludarabine/thiotepa conditioning (Day-1 treosulfan AUC < 1,660 mg*h/L and GSTA1*B variant genotype; relative hazard only, no baseline hazard encoded).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

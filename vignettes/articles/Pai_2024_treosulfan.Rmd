@@ -1,0 +1,496 @@
+---
+title: "Treosulfan thalassemia-free survival (Pai 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Treosulfan thalassemia-free survival (Pai 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pai_2024_treosulfan_tfs"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Pai_2024_treosulfan_tfs"))$description`
+* Article: <https://doi.org/10.1002/cpt.3078> (open access at <https://pmc.ncbi.nlm.nih.gov/articles/PMC7615782/>)
+
+Pai 2024 studied the pharmacokinetics, pharmacogenetics, and pharmacodynamics of
+treosulfan and its active monoepoxide metabolite S,S-EBDM in 77 patients with
+beta-thalassemia major undergoing allogeneic peripheral blood stem cell
+transplantation (HCT) with a treosulfan/fludarabine/thiotepa conditioning
+regimen. The packaged model (`Pai_2024_treosulfan_tfs`) implements the final
+multivariable Cox proportional-hazards model for 1-year thalassemia-free
+survival (TFS; composite of primary graft rejection/failure or death within
+1 year post-HCT) reported in Table 3.
+
+```{r load-model}
+tfs_mod <- rxode2::rxode(readModelDb("Pai_2024_treosulfan_tfs"))
+```
+
+The model returns the **relative hazard** `hr` (and its natural logarithm
+`lhr`) against a reference patient with Day-1 treosulfan AUC(0-inf) of at
+least 1,660 mg*h/L and *GSTA1\*B* wild-type (`*A/*A`) genotype. Because a Cox
+proportional-hazards regression leaves the baseline hazard `h0(t)`
+nonparametric and Pai 2024 does not print it, no baseline hazard is encoded and
+the packaged model does not generate absolute survival probabilities.
+
+Pai 2024 also developed a one-compartment parent / one-compartment metabolite
+population PK model in nlmixr2 with allometric weight scaling, but reported
+only one final structural estimate (treosulfan clearance 14.02 L/h/70 kg in
+Supplementary Table S4) while leaving volumes, metabolite clearance, IIV, and
+residual error unreported. That popPK model is therefore not packaged; in the
+virtual-cohort section below, Day-1 treosulfan exposure (`AUC_TREOSULFAN_FIRST`)
+is regenerated with the shipped pediatric treosulfan popPK model
+`Danielak_2017_treosulfan` (CL = 14.7 L/h/70 kg with allometric weight
+scaling).
+
+# Population
+
+Seventy-seven patients with beta-thalassemia major underwent allogeneic HCT at
+Christian Medical College, Vellore, India between March 2017 and April 2021 and
+were followed for at least 1 year (Table 1). Median age was 8 years (range
+2-21), median body weight was 21 kg (range 11-67), and 35 patients (45.5%) were
+female (42 male, 54.5%). Most patients were Lucarelli class III (60 [78%];
+class I: 2 [3%]; class II: 15 [19%]), stratified under the Vellore risk
+classification into class III high risk (19 [25%]) and class III low risk
+(41 [53%]). All patients received peripheral blood stem cell grafts (median
+CD34+ cell dose 10 x 10^6/kg, range 3-19), mostly from matched sibling donors
+(68 [88%]; matched unrelated donors: 9 [12%]) with full HLA match (75 [97%]).
+Baseline median serum ferritin was 2,654 ng/mL (range 100-9,812) and median
+serum creatinine was 0.26 mg/dL (range 0.13-0.74).
+
+Conditioning consisted of intravenous treosulfan 14 g/m^2/day infused at
+5 g/h on Days -5 to -3 (42 g/m^2 total; generic formulation in 45 [58%],
+innovator in 32 [42%]), fludarabine 40 mg/m^2/day as a 1-hour infusion on
+Days -5 to -2, and a single dose of thiotepa on Day -6. Observed Day-1
+treosulfan plasma AUC(0-inf) had a median of 1,993 mg*h/L (range
+1,286-3,886 mg*h/L; Results and Table S4). For the *GSTA1\*B* promoter
+haplotype (rs3957356 and rs3957357; Table 2), 36 patients (47%) were homozygous
+reference wild-type (`*A/*A`), 35 (45%) were heterozygous (`*A/*B`), and 6 (8%)
+were homozygous variant (`*B/*B`), giving 41 variant carriers (53.2%).
+
+The same metadata is available programmatically:
+
+```{r population}
+str(tfs_mod$population)
+```
+
+# Source trace
+
+Every parameter and equation in `inst/modeldb/specificDrugs/Pai_2024_treosulfan_tfs.R`
+is traced directly to Pai 2024:
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~`Parameter / equation`, ~Value, ~`Source location`,
+  "auc_cut (fixed)", "1660 mg*h/L", "Results 'PD modeling and optimal exposure prediction'; Figure 4; Table 3",
+  "e_auc_treosulfan_low_haz", "log(3.23) = 1.1725", "Table 3 multivariate 'Treosulfan AUC <1,660 mg*hour/L': HR 3.23 (95% CI 1.12-9.34), P = 0.03",
+  "e_gsta1_pm_haz", "log(3.75) = 1.3218", "Table 3 multivariate 'GSTA*B variant genotype': HR 3.75 (95% CI 1.04-13.47), P = 0.04",
+  "aucLow = (AUC_TREOSULFAN_FIRST < auc_cut)", "0 or 1", "Table 3 and Figure 4 dichotomy (<1,660 vs >=1,660 mg*h/L)",
+  "lhr = e_auc_treosulfan_low_haz * aucLow + e_gsta1_pm_haz * GSTA1_PM", "linear predictor", "Standard Cox proportional-hazards form; Table 3 stepwise multivariate fit",
+  "hr = exp(lhr)", "relative hazard", "Proportional-hazards multiplier h(t) / h0(t)",
+  "Baseline hazard h0(t)", "not encoded", "Semiparametric Cox model; nonparametric and unreported in Pai 2024",
+  "Excluded covariates (6 terms)", "in covariatesDataExcluded", "Table 3 univariate rows not retained in multivariate model (age, Vellore risk, CD34+ dose, donor source, ferritin, NQO1 rs10517)"
+) |>
+  knitr::kable()
+```
+
+# Validation 1: Reproduction of Table 3 hazard ratios
+
+Because `Pai_2024_treosulfan_tfs` is algebraic and deterministic, evaluating it
+across all four exposure-by-genotype strata checks both printed Table 3
+multivariate hazard ratios, the exact cut-point boundary (`1,660 mg*h/L`
+belongs to the reference group), and the multiplicative proportional-hazards
+combination of both risk factors.
+
+```{r table3-check}
+hr_eval <- function(covs) {
+  ev <- cbind(
+    data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L),
+    covs
+  )
+  s <- as.data.frame(rxode2::rxSolve(tfs_mod, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs), !anyNA(s$hr), !anyNA(s$lhr))
+  s
+}
+
+grid_check <- tibble::tribble(
+  ~Scenario, ~AUC_TREOSULFAN_FIRST, ~GSTA1_PM, ~Expected_HR,
+  "Reference (AUC >= 1,660, wild-type)", 2000, 0, 1.00,
+  "Reference boundary (AUC = 1,660, wild-type)", 1660, 0, 1.00,
+  "Low exposure only (AUC = 1,659.9, wild-type)", 1659.9, 0, 3.23,
+  "GSTA1*B variant only (AUC >= 1,660)", 2000, 1, 3.75,
+  "Both risk factors (AUC < 1,660 and GSTA1*B variant)", 1500, 1, 3.23 * 3.75
+)
+
+sol_check <- hr_eval(grid_check[, c("AUC_TREOSULFAN_FIRST", "GSTA1_PM")])
+grid_check$Model_lhr <- sol_check$lhr
+grid_check$Model_HR <- sol_check$hr
+
+grid_check |>
+  dplyr::select(Scenario, AUC_TREOSULFAN_FIRST, GSTA1_PM, Expected_HR, Model_HR, Model_lhr) |>
+  dplyr::rename(
+    "Day-1 AUC (mg*h/L)" = AUC_TREOSULFAN_FIRST,
+    "GSTA1*B variant" = GSTA1_PM,
+    "Published / implied HR" = Expected_HR,
+    "Model HR" = Model_HR,
+    "Model lhr" = Model_lhr
+  ) |>
+  knitr::kable(digits = 4, caption = "Exact reproduction of Pai 2024 Table 3 multivariate hazard ratios from the packaged model.")
+
+stopifnot(
+  all(abs(grid_check$Model_HR - grid_check$Expected_HR) < 1e-9),
+  all(abs(exp(grid_check$Model_lhr) - grid_check$Model_HR) < 1e-12)
+)
+```
+
+Both Table 3 multivariate confidence intervals are also internally symmetric on
+the log-hazard scale, confirming that the printed HRs match `exp(beta)`:
+
+```{r ci-symmetry}
+ci_check <- tibble::tribble(
+  ~Term, ~HR, ~CI_low, ~CI_high,
+  "Treosulfan AUC < 1,660 mg*h/L", 3.23, 1.12, 9.34,
+  "GSTA1*B variant genotype", 3.75, 1.04, 13.47
+) |>
+  dplyr::mutate(
+    log_HR = log(HR),
+    log_CI_mid = (log(CI_low) + log(CI_high)) / 2,
+    HR_from_CI_mid = exp(log_CI_mid),
+    abs_diff = abs(HR_from_CI_mid - HR)
+  )
+
+ci_check |>
+  dplyr::rename(
+    "Printed HR" = HR,
+    "95% CI low" = CI_low,
+    "95% CI high" = CI_high,
+    "log(HR)" = log_HR,
+    "Log-CI midpoint" = log_CI_mid,
+    "exp(midpoint)" = HR_from_CI_mid,
+    "|Diff|" = abs_diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Log-scale symmetry check of Pai 2024 Table 3 multivariate 95% confidence intervals.")
+
+stopifnot(all(ci_check$abs_diff < 0.02))
+```
+
+# Validation 2: Relative hazard versus treosulfan exposure
+
+Evaluating the packaged model across Pai 2024's observed Day-1 treosulfan AUC
+range (1,286-3,886 mg*h/L) illustrates the step-function exposure-response
+relationship and the 3.75-fold vertical multiplier carried by the *GSTA1\*B*
+variant genotype.
+
+```{r hr-curve, fig.cap = "Relative hazard of a 1-year TFS event versus Day-1 treosulfan plasma AUC(0-inf), stratified by GSTA1*B genotype. Dashed vertical line marks the 1,660 mg*h/L cut point (Pai 2024 Table 3 and Figure 4); shaded band spans the cohort's observed AUC range (1,286-3,886 mg*h/L)."}
+auc_grid <- sort(unique(c(seq(1200, 4000, by = 20), 1659.99, 1660)))
+curve_df <- tidyr::crossing(
+  AUC_TREOSULFAN_FIRST = auc_grid,
+  GSTA1_PM = c(0L, 1L)
+)
+curve_df$hr <- hr_eval(curve_df)$hr
+curve_df$genotype <- ifelse(
+  curve_df$GSTA1_PM == 1L,
+  "GSTA1*B variant (*A/*B or *B/*B)",
+  "GSTA1*B wild-type (*A/*A)"
+)
+
+ggplot(curve_df, aes(AUC_TREOSULFAN_FIRST, hr, colour = genotype)) +
+  annotate("rect", xmin = 1286, xmax = 3886, ymin = -Inf, ymax = Inf,
+           fill = "grey92", alpha = 0.6) +
+  geom_vline(xintercept = 1660, linetype = "dashed", colour = "grey30") +
+  geom_step(linewidth = 1) +
+  scale_y_continuous(breaks = c(1, 3.23, 3.75, 12.11), limits = c(0, 13.5)) +
+  labs(
+    x = "Day-1 treosulfan plasma AUC(0-inf) (mg*h/L)",
+    y = "Relative hazard of 1-year TFS event (hr)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort: regenerating Day-1 exposure from a companion popPK model
+
+Because Pai 2024 did not report the full parameter set of its own popPK fit,
+this section illustrates end-to-end use of `Pai_2024_treosulfan_tfs` by
+regenerating Day-1 treosulfan exposures (`AUC_TREOSULFAN_FIRST`) in a virtual
+cohort of 150 patients with beta-thalassemia major using the shipped pediatric
+treosulfan popPK model `Danielak_2017_treosulfan`. `Danielak_2017_treosulfan`
+scales clearance allometrically on body weight (`CL = 14.7 * (WT / 70)^0.75`
+L/h, IIV CV 25.5%), closely matching Pai 2024's reported typical clearance of
+14.02 L/h/70 kg (Table S4) and absence of age or creatinine covariates.
+
+Virtual demographics approximate Pai 2024 Table 1 (age 2-21 years, median ~8
+years; body weight 11-67 kg, median ~21 kg; *GSTA1\*B* variant prevalence
+41/77 = 53.2%). Each virtual patient receives Pai 2024's Day-1 treosulfan
+regimen: 14 g/m^2 IV infused at 5 g/h (Mosteller BSA derived from age-matched
+pediatric weight and height).
+
+```{r virtual-cohort}
+set.seed(20240115)
+n_subj <- 150L
+
+# Approximate Pai 2024 Table 1 age (median 8, range 2-21 y) and weight
+# (median 21, range 11-67 kg) via log-normal age clamped to [2, 21] and a
+# realistic pediatric/adolescent weight-for-age curve with scatter.
+age_raw <- exp(rnorm(n_subj, mean = log(8.0), sd = 0.55))
+age <- pmin(pmax(age_raw, 2.0), 21.0)
+wt_med_for_age <- 9.0 + 1.8 * age + 0.04 * age^2
+wt <- pmin(pmax(wt_med_for_age * exp(rnorm(n_subj, 0, 0.16)), 11.0), 67.0)
+# Height-for-age approximation (cm) for Mosteller BSA = sqrt(ht * wt / 3600).
+ht <- pmin(pmax((75.0 + 6.2 * age - 0.10 * age^2) * exp(rnorm(n_subj, 0, 0.04)), 82.0), 178.0)
+bsa <- sqrt(ht * wt / 3600)
+
+# Day-1 treosulfan dose: 14 g/m^2 (= 14,000 mg/m^2) infused at 5 g/h (= 5,000 mg/h).
+dose_mg <- 14000 * bsa
+inf_rate_mg_h <- 5000
+inf_dur_h <- dose_mg / inf_rate_mg_h
+
+gsta1_pm <- rbinom(n_subj, size = 1L, prob = 41 / 77)
+
+cohort <- tibble::tibble(
+  id = seq_len(n_subj),
+  AGE = age,
+  WT = wt,
+  BSA = bsa,
+  dose_mg = dose_mg,
+  inf_dur_h = inf_dur_h,
+  GSTA1_PM = gsta1_pm,
+  genotype = ifelse(gsta1_pm == 1L, "GSTA1*B variant", "GSTA1*B wild-type")
+)
+
+# Dense single-dose sampling grid over 24 h (including exact EOI for each subject).
+base_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24)
+doses_pk <- cohort |>
+  dplyr::transmute(
+    id = id, time = 0, amt = dose_mg, rate = inf_rate_mg_h,
+    evid = 1L, cmt = "central", WT = WT, genotype = genotype
+  )
+
+obs_pk <- cohort |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    id = id,
+    time = sort(unique(c(base_times, round(inf_dur_h, 4)))),
+    amt = NA_real_,
+    rate = 0,
+    evid = 0L,
+    cmt = "central",
+    WT = WT,
+    genotype = genotype
+  )
+
+events_pk <- dplyr::bind_rows(doses_pk, obs_pk) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "evid")]))
+```
+
+```{r pk-simulate}
+pk_mod <- rxode2::rxode(readModelDb("Danielak_2017_treosulfan"))
+sim_pk <- rxode2::rxSolve(
+  pk_mod,
+  events = events_pk,
+  keep = c("WT", "genotype"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+```
+
+Day-1 `AUC(0-inf)` is computed with `PKNCA` (grouped by genotype and subject)
+and cross-checked against the exact closed-form `Dose / CL` from each virtual
+subject's individual clearance:
+
+```{r pknca-auc}
+# Floor numerical undershoot and trim the far post-peak tail below 1e-6 * Cmax
+# while preserving the time = 0 anchor row required by PKNCA.
+sim_nca <- sim_pk |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, genotype) |>
+  dplyr::group_by(id, genotype) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, genotype) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, genotype, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, genotype, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | genotype + id)
+dose_df <- doses_pk |>
+  dplyr::select(id, time, amt, genotype)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | genotype + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(id, genotype, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cl_indiv <- sim_pk |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cl = dplyr::first(cl), .groups = "drop")
+
+cohort_er <- cohort |>
+  dplyr::left_join(cl_indiv, by = "id") |>
+  dplyr::left_join(nca_wide, by = c("id", "genotype")) |>
+  dplyr::mutate(
+    auc_closed = dose_mg / cl,
+    AUC_TREOSULFAN_FIRST = aucinf.obs
+  )
+
+# PKNCA AUC(0-inf) agrees closely with exact Dose / CL across all virtual subjects.
+stopifnot(
+  !anyNA(cohort_er$AUC_TREOSULFAN_FIRST),
+  max(abs(cohort_er$AUC_TREOSULFAN_FIRST / cohort_er$auc_closed - 1)) < 0.03
+)
+
+# Evaluate the Pai 2024 Cox model on the regenerated individual exposures.
+cohort_er$hr <- hr_eval(cohort_er[, c("AUC_TREOSULFAN_FIRST", "GSTA1_PM")])$hr
+cohort_er$exposure_group <- ifelse(
+  cohort_er$AUC_TREOSULFAN_FIRST < 1660,
+  "AUC < 1,660 mg*h/L",
+  "AUC >= 1,660 mg*h/L"
+)
+```
+
+```{r cohort-summary}
+summary_tbl <- tibble::tribble(
+  ~Metric, ~`Simulated (Danielak 2017 PK, n = 150)`, ~`Published (Pai 2024, n = 77)`,
+  "Day-1 treosulfan AUC median (mg*h/L)",
+    sprintf("%.0f", median(cohort_er$AUC_TREOSULFAN_FIRST)),
+    "1,993",
+  "Day-1 treosulfan AUC range (mg*h/L)",
+    sprintf("%.0f-%.0f", min(cohort_er$AUC_TREOSULFAN_FIRST), max(cohort_er$AUC_TREOSULFAN_FIRST)),
+    "1,286-3,886",
+  "Day-1 treosulfan Cmax median (mg/L)",
+    sprintf("%.0f", median(cohort_er$cmax)),
+    "560 (range 188-1,665)",
+  "Share with AUC < 1,660 mg*h/L (%)",
+    sprintf("%.1f%%", 100 * mean(cohort_er$AUC_TREOSULFAN_FIRST < 1660)),
+    "20.8% (16/77)"
+)
+knitr::kable(summary_tbl, caption = "Regenerated Day-1 treosulfan exposure in the virtual cohort (Danielak 2017 popPK) compared with Pai 2024 observed summaries.")
+
+# Thread-robust sanity bounds: median AUC within 25% of Pai 2024's 1,993 mg*h/L
+# and both sides of the 1,660 mg*h/L cutoff well populated.
+stopifnot(
+  median(cohort_er$AUC_TREOSULFAN_FIRST) > 1500,
+  median(cohort_er$AUC_TREOSULFAN_FIRST) < 2500,
+  mean(cohort_er$AUC_TREOSULFAN_FIRST < 1660) > 0.05,
+  mean(cohort_er$AUC_TREOSULFAN_FIRST < 1660) < 0.60
+)
+```
+
+```{r cohort-hr-plot, fig.cap = "Individual 1-year TFS relative hazards evaluated by Pai_2024_treosulfan_tfs across the 150 virtual beta-thalassemia major patients whose Day-1 treosulfan exposures were regenerated with Danielak_2017_treosulfan. Dashed vertical line marks the 1,660 mg*h/L cut point."}
+ggplot(cohort_er, aes(AUC_TREOSULFAN_FIRST, hr, colour = genotype)) +
+  geom_vline(xintercept = 1660, linetype = "dashed", colour = "grey30") +
+  geom_jitter(width = 0, height = 0.18, alpha = 0.7, size = 2) +
+  scale_y_continuous(breaks = c(1, 3.23, 3.75, 12.11), limits = c(0, 13.5)) +
+  labs(
+    x = "Regenerated Day-1 treosulfan AUC(0-inf) (mg*h/L)",
+    y = "Relative hazard of 1-year TFS event (hr)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Published Kaplan-Meier benchmarks
+
+The 1-year TFS and overall survival probabilities below are transcribed from
+Pai 2024 Results, Figure 4, and Supplementary Figures S3A-S3B for reference.
+They are **published Kaplan-Meier estimates, not predictions of the packaged
+Cox model**, because no baseline hazard is encoded.
+
+| Stratification | Group (n) | 1-year TFS | 1-year OS | Source |
+|---|---|---|---|---|
+| Overall cohort | All patients (n = 77) | 82% | 83% | Results 'HCT outcomes' |
+| Day-1 treosulfan AUC | >= 1,660 mg*h/L (n = 61) | 88.5% | 90.2% | Results 'PD modeling'; Figure 4 |
+| Day-1 treosulfan AUC | < 1,660 mg*h/L (n = 16) | 62.5% (P = 0.029) | 68.8% (P = 0.072) | Results 'PD modeling'; Figure 4 |
+| *GSTA1\*B* haplotype | Wild-type `*A/*A` (n = 36) | 91.7% | 94.4% | Results; Figure S3B |
+| *GSTA1\*B* haplotype | Variant `*A/*B` or `*B/*B` (n = 41) | 73.2% (P = 0.04) | 75.6% (P = 0.02) | Results; Figure S3B |
+| *NQO1* rs10517 | Wild-type (n = 51) | 88.2% | 92.2% | Results; Figure S3A |
+| *NQO1* rs10517 | Heterozygous variant (n = 26) | 69.2% (P = 0.04) | 69.2% (P = 0.008) | Results; Figure S3A |
+
+# Assumptions and deviations
+
+* **No baseline hazard.** The packaged model implements a semiparametric Cox
+  proportional-hazards regression whose baseline hazard `h0(t)` is left
+  unspecified by the fit and unreported in Pai 2024. Only the linear predictor
+  `lhr` and relative hazard `hr = exp(lhr)` are returned; absolute 1-year TFS
+  probabilities cannot be simulated without an external baseline hazard.
+* **Companion popPK model for exposure regeneration.** Pai 2024's supplement
+  provides nlmixr2 code for a one-compartment parent / one-compartment
+  metabolite model with allometric weight scaling, but lists only initial
+  estimates (`tcl = log(6)`, `tv = log(20)`, `tclm = log(30)`, `tvm = log(100)`)
+  and prints only one final parameter (treosulfan CL = 14.02 L/h/70 kg in
+  Table S4). Because the remaining structural, IIV, and residual-error
+  parameters are unreported, that popPK model is not packaged. The virtual
+  cohort above instead regenerates Day-1 treosulfan AUC with the shipped
+  pediatric treosulfan model `Danielak_2017_treosulfan` (CL = 14.7 L/h/70 kg,
+  allometric weight exponent 0.75).
+* **Single-dose (Day-1) versus cumulative AUC.** `AUC_TREOSULFAN_FIRST` is the
+  Day-1 single-dose plasma AUC(0-inf) after 14 g/m^2 IV treosulfan (`DOSEMG / cl`,
+  median 1,993 mg*h/L, cutoff 1,660 mg*h/L), not the 3-day cumulative course AUC
+  (`AUC_TREOSULFAN_COURSE`, ~4,800 mg*h/L target in `Chiesa_2020_treosulfan`).
+* ***GSTA1\*B* genotype encoding.** Pai 2024 genotyped the two-SNP promoter
+  haplotype (`rs3957356` and `rs3957357`) and pooled `*A/*B` (n = 35) and
+  `*B/*B` (n = 6) against `*A/*A` wild-type (n = 36). Following the
+  `GSTA1_PM` register convention and `Yuan_2021_busulfan`, this binary carrier
+  indicator is encoded as `GSTA1_PM` (1 = variant carrier, 0 = wild-type).
+* **Other PD analyses in Pai 2024 not packaged.** Supplementary Table S3 lists
+  univariate Cox hazard ratios for 1-year mortality and graft rejection without
+  multivariable models, and Supplementary Figure S4 plots a binomial GLM curve
+  for probability of rejection against treosulfan AUC without printing its
+  coefficients. Neither yields a complete final model to package.
+* **Source reporting discrepancies noted in Pai 2024.**
+  1. The Abstract states 1-year TFS for treosulfan exposure >= 1,660 vs < 1,660
+     mg*h/L as `97% vs. 81%, P = 0.02`, whereas the Results text and Figure 4
+     report `88.5% vs. 62.5%, P = 0.029` (consistent with the cohort's overall
+     82% 1-year TFS).
+  2. In Table 3, the univariate row for `Treosulfan AUC <1,660 mg*hour/L` prints
+     HR = `0.32 (0.11-0.92), P = 0.04`, which is the reciprocal contrast
+     (>= 1,660 vs < 1,660: `1 / 0.32 = 3.13`), whereas the multivariate row
+     encodes `< 1,660` vs `>= 1,660` (HR = `3.23`, 95% CI `1.12-9.34`,
+     P = 0.03), matching the Abstract, Results text, and Figure 4.
+  3. Table 3 prints `GSTA*B variant genotype` (typographical omission of `1`);
+     the Abstract, Results text, Table 2, and Figure S3B read `GSTA1*B`.
+  4. The Results text under *Influence of GSTA1\*B and NQO1* prints the wild-type
+     treosulfan AUC range as `1,286-388 mg*h/L` (typographical omission of the
+     trailing `6` in `3,886 mg*h/L`).
+* **Erratum check.** EuropePMC listed no correction or erratum for DOI
+  `10.1002/cpt.3078` as of 2026-12-01.
