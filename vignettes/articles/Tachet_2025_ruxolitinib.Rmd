@@ -1,0 +1,457 @@
+---
+title: "Ruxolitinib (Tachet 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ruxolitinib (Tachet 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tachet_2025_ruxolitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tachet_2025_ruxolitinib"))$description`
+* Abstract: [PAGE 33 (2025) Abstr 11691](https://www.page-meeting.org/?abstract=11691)
+* Poster: [PAGE 2025 poster PDF](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11691.pdf)
+
+Tachet et al. (PAGE 2025) developed a one-compartment population PK model in
+NONMEM for oral ruxolitinib from a prospective real-world observational study
+in Swiss adults (50 patients, 160 plasma concentrations). Absorption is
+first-order (`ka` fixed at 3.8 1/h), elimination is linear with
+between-subject variability on apparent clearance only (`omega_CL` = 37% CV),
+and residual unexplained variability is proportional (34% CV). Body weight
+scales apparent volume of distribution linearly around 70 kg, and concomitant
+potent/strong CYP3A4 inhibitors (such as posaconazole) reduce apparent
+clearance by 41.9% (`CLi = TVCL * (1 - 0.419 * INH) * exp(eta)`).
+
+This PAGE 2025 abstract and poster present the earlier 50-patient (160-sample,
+NONMEM) interim analysis of the same cohort later published in full on 77
+patients (221 samples, Monolix) and packaged as `Tachet_2026_ruxolitinib`.
+Although both share the same one-compartment structure and covariate set,
+`Tachet_2025_ruxolitinib` has distinct final parameter estimates (`ka` 3.8 vs.
+3.24 1/h, `V/F` 71 vs. 69 L, `CL/F` 16 vs. 14 L/h, proportional residual error
+34% vs. 42%, reference body weight 70 vs. 73 kg) and encodes the CYP3A4
+inhibitor covariate as a multiplicative fractional change (`1 - 0.419`, -42%)
+rather than an exponential log-scale shift (`exp(-0.50)`, -39%).
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- rxode2::rxode(readModelDb("Tachet_2025_ruxolitinib"))$population
+tibble::tibble(
+  Field = c("Subjects", "Observations", "Age", "Body weight", "Disease",
+            "Dosing", "Co-medication", "Region"),
+  Value = c(pop$n_subjects, pop$n_observations, pop$age_range, pop$weight_range,
+            pop$disease_state, pop$dose_range, pop$co_medication, pop$regions)
+) |>
+  knitr::kable(caption = "Study population (Tachet 2025 PAGE 33 Abstr 11691 and poster Results).")
+```
+
+The study enrolled 50 adult patients (aged >= 18 years) receiving oral
+ruxolitinib in routine care across Swiss centres: 28 with graft-versus-host
+disease (GvHD, 56%), 13 with myelofibrosis (MF, 26%), 4 with polycythaemia
+vera (PV, 8%), and 5 with other off-label indications (10%). Eleven patients
+participated in a detailed PK sub-study contributing 88 serial samples over
+8 h (8 samples per patient), alongside sparse routine follow-up samples from
+the remaining patients (160 plasma samples in total). Baseline demographic
+distributions (age, weight, sex) were not tabulated in the abstract or poster.
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Tachet_2025_ruxolitinib"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an inline comment on each `ini()` line
+in `inst/modeldb/specificDrugs/Tachet_2025_ruxolitinib.R`. The table below
+collects all equations and parameters in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 1-compartment, first-order absorption, linear elimination | -- | Abstract Results; Poster Methods ('Stepwise procedure') |
+| `lka` | `fixed(log(3.8))` (3.8 1/h) | Poster Table 1 ('ka [h-1]' = 3.8 FIX); Poster Methods ('fixed at 3.8 h-1 based on the initial model results') |
+| `lvc` | `log(71)` (71 L at 70 kg) | Poster Table 1 ('TVV [L]' = 71, RSE 6.1%, bootstrap median 71 [63-78]) |
+| `lcl` | `log(16)` (16 L/h without inhibitor) | Poster Table 1 ('TVCL [L/h]' = 16, RSE 5.9%, bootstrap median 16 [14-17]) |
+| `e_wt_vc` | `fixed(1)` (unitless) | Poster equation under Table 1: `Vi = TVV * (BWi / 70)`; Abstract Methods (power 1 on V) |
+| `e_conmed_cyp3a4_inh_strong_cl` | `-0.419` (unitless) | Poster Table 1 ('theta Potent CYP3A4 inhibitor' = -0.419, RSE 24%, bootstrap median -0.418 [-0.660 to -0.174]) |
+| `etalcl` | `0.12825` (`log(1 + 0.37^2)`) | Poster Table 1 ('omega CL [CV, %]' = 37, RSE 16%, bootstrap median 35 [20-47]) |
+| `propSd` | `0.34` (fraction) | Poster Table 1 ('sigma prop [CV, %]' = 34, RSE 8.3%, bootstrap median 34 [29-41]) |
+| `vc` equation | `exp(lvc) * (WT / 70)^e_wt_vc` | Poster equation under Table 1 (no `omega_V` in Table 1) |
+| `cl` equation | `exp(lcl + etalcl) * (1 + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)` | Poster equation under Table 1 (`CLi = TVCL * (1 + theta) * exp(eta_i)`) |
+| `Cc` scaling | `1000 * central / vc` | `central` in mg, `vc` in L -> mg/L; x 1000 -> ng/mL (matches Poster Figure 1 Cmin units) |
+| Validation targets | Median Cmin (PI95) and % > 21 ng/mL at 10 mg BID steady state | Poster Figure 1 (With inhibitor: 38.0 [5.0-124.0] ng/mL, 76%; Without: 12.0 [0.4-52.0] ng/mL, 30%) |
+
+# Typical-value checks
+
+For a typical 70 kg adult without a potent CYP3A4 inhibitor, the final model
+implies `kel = 16 / 71 = 0.2254 1/h`, a half-life of `log(2) / kel = 3.08 h`,
+and a single-dose `Tmax = log(ka / kel) / (ka - kel) = 0.79 h` (compared with
+`3.72 h` and `0.77 h` reported in the abstract for the unadjusted base model
+with `ka = 4.25 1/h`, `CL = 14.5 L/h`, and `V = 78 L`). Concomitant potent
+CYP3A4 inhibition reduces typical `CL/F` to `16 * (1 - 0.419) = 9.30 L/h`
+(`t1/2 = 5.29 h`). The chunk below verifies that the ODE system reproduces the
+exact one-compartment steady-state analytical profile at 10 mg twice daily
+with and without inhibitor.
+
+```{r typical}
+mod <- readModelDb("Tachet_2025_ruxolitinib")
+ka <- 3.8
+cl0 <- 16
+vc0 <- 71
+theta_inh <- -0.419
+tau <- 12
+dose <- 10
+
+kel0 <- cl0 / vc0
+tmax0 <- log(ka / kel0) / (ka - kel0)
+thalf0 <- log(2) / kel0
+
+closed_ss <- function(t, cl_val, vc_val) {
+  kel <- cl_val / vc_val
+  1000 * dose * ka / (vc_val * (ka - kel)) *
+    (exp(-kel * t) / (1 - exp(-kel * tau)) - exp(-ka * t) / (1 - exp(-ka * tau)))
+}
+
+obs_typ <- seq(0, tau, by = 0.25)
+ev_typ <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = dose, ii = tau, ss = 1L,
+             cmt = "depot", WT = 70, CONMED_CYP3A4_INH_STRONG = 0),
+  data.frame(id = 1L, time = obs_typ, evid = 0L, amt = 0, ii = 0, ss = 0L,
+             cmt = "central", WT = 70, CONMED_CYP3A4_INH_STRONG = 0),
+  data.frame(id = 2L, time = 0, evid = 1L, amt = dose, ii = tau, ss = 1L,
+             cmt = "depot", WT = 70, CONMED_CYP3A4_INH_STRONG = 1),
+  data.frame(id = 2L, time = obs_typ, evid = 0L, amt = 0, ii = 0, ss = 0L,
+             cmt = "central", WT = 70, CONMED_CYP3A4_INH_STRONG = 1)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_typ,
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6, returnType = "data.frame"
+)
+
+sim_typ$closed <- ifelse(
+  sim_typ$id == 1L,
+  closed_ss(sim_typ$time, cl0, vc0),
+  closed_ss(sim_typ$time, cl0 * (1 + theta_inh), vc0)
+)
+max_rel_err <- max(abs(sim_typ$Cc / sim_typ$closed - 1))
+stopifnot(!anyNA(sim_typ$Cc), max_rel_err < 1e-8)
+
+tibble::tibble(
+  Quantity = c(
+    "Single-dose Tmax, typical 70 kg without inhibitor (h)",
+    "Elimination half-life, typical 70 kg without inhibitor (h)",
+    "Elimination half-life, typical 70 kg with potent CYP3A4 inhibitor (h)",
+    "Steady-state Cmin at 10 mg BID without inhibitor (ng/mL)",
+    "Steady-state Cmin at 10 mg BID with potent CYP3A4 inhibitor (ng/mL)",
+    "Max relative error, ODE vs. closed form"
+  ),
+  Value = c(
+    sprintf("%.2f", tmax0),
+    sprintf("%.2f", thalf0),
+    sprintf("%.2f", log(2) / (cl0 * (1 + theta_inh) / vc0)),
+    sprintf("%.1f", closed_ss(tau, cl0, vc0)),
+    sprintf("%.1f", closed_ss(tau, cl0 * (1 + theta_inh), vc0)),
+    format(signif(max_rel_err, 2))
+  )
+) |>
+  knitr::kable(caption = "Typical-value properties and analytical ODE check for Tachet_2025_ruxolitinib.")
+```
+
+# Virtual cohort and simulation
+
+Original observed data are not publicly available. The poster simulated 1,000
+virtual patients at steady state under the recommended 10 mg twice-daily
+regimen with and without potent CYP3A4 inhibitors. Because the abstract and
+poster do not report the observed weight distribution, the virtual cohort
+below draws adult body weights around the 70 kg reference (normal with mean
+70 kg and SD 15 kg, bounded to 45-115 kg) for 200 virtual patients per arm.
+
+```{r simulate}
+set.seed(202511691)
+rxode2::rxSetSeed(202511691)
+
+n_per_arm <- 200L
+obs_times <- sort(unique(c(seq(0, 2, by = 0.1), seq(2, tau, by = 0.25))))
+
+make_cohort <- function(n, inh, label, id_offset = 0L) {
+  wt <- pmin(pmax(rnorm(n, mean = 70, sd = 15), 45), 115)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    CONMED_CYP3A4_INH_STRONG = inh,
+    treatment = label
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, amt = dose, ii = tau, ss = 1L, cmt = "depot")
+  obs <- subj[rep(seq_len(n), each = length(obs_times)), ] |>
+    dplyr::mutate(
+      time = rep(obs_times, n),
+      evid = 0L, amt = 0, ii = 0, ss = 0L, cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs)
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, inh = 0, label = "10 mg BID without inhibitor", id_offset = 0L),
+  make_cohort(n_per_arm, inh = 1, label = "10 mg BID + potent CYP3A4 inhibitor", id_offset = n_per_arm)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(
+  mod, events = events,
+  keep = c("treatment", "WT", "CONMED_CYP3A4_INH_STRONG"),
+  maxsteps = 1e6, returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  length(unique(sim$id)) == 2L * n_per_arm
+)
+```
+
+# Replicate published figures
+
+```{r figure-1}
+# Replicates Figure 1 of Tachet 2025: simulated steady-state Cmin at 10 mg BID
+# with or without potent CYP3A4 inhibitors.
+cmin_df <- sim |>
+  dplyr::filter(time == tau) |>
+  dplyr::mutate(
+    arm_short = factor(
+      ifelse(CONMED_CYP3A4_INH_STRONG == 1, "With", "Without"),
+      levels = c("With", "Without")
+    )
+  )
+
+ggplot(cmin_df, aes(arm_short, Cc)) +
+  geom_boxplot(fill = "#D9A89C", colour = "grey25") +
+  geom_hline(yintercept = 21, linetype = "dashed", colour = "grey45") +
+  coord_cartesian(ylim = c(0, 260)) +
+  labs(
+    x = "Potent CYP3A4 inhibitors",
+    y = "Ruxolitinib Cmin (ng/mL)",
+    title = "Figure 1 -- Simulated steady-state Cmin (10 mg BID)",
+    caption = "Replicates Figure 1 of Tachet 2025 (200 virtual patients per arm); dashed line: 21 ng/mL threshold."
+  )
+```
+
+```{r figure-1-table}
+published_f1 <- tibble::tribble(
+  ~treatment,                            ~pub_med, ~pub_lo, ~pub_hi, ~pub_pct21,
+  "10 mg BID + potent CYP3A4 inhibitor", 38.0,     5.0,     124.0,   76,
+  "10 mg BID without inhibitor",         12.0,     0.4,     52.0,    30
+)
+
+sim_f1 <- cmin_df |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_med = median(Cc),
+    sim_lo = unname(quantile(Cc, 0.025)),
+    sim_hi = unname(quantile(Cc, 0.975)),
+    sim_pct21 = 100 * mean(Cc > 21),
+    .groups = "drop"
+  )
+
+cmp_f1 <- dplyr::left_join(published_f1, sim_f1, by = "treatment") |>
+  dplyr::mutate(
+    med_pct_diff = 100 * (sim_med / pub_med - 1),
+    pct21_diff = sim_pct21 - pub_pct21
+  )
+
+cmp_f1 |>
+  dplyr::transmute(
+    Arm = treatment,
+    `Cmin median, poster (ng/mL)` = sprintf("%.1f", pub_med),
+    `Cmin median, model (ng/mL)` = sprintf("%.1f", sim_med),
+    `PI95, poster (ng/mL)` = sprintf("%.1f-%.1f", pub_lo, pub_hi),
+    `PI95, model (ng/mL)` = sprintf("%.1f-%.1f", sim_lo, sim_hi),
+    `> 21 ng/mL, poster (%)` = sprintf("%.0f", pub_pct21),
+    `> 21 ng/mL, model (%)` = sprintf("%.0f", sim_pct21)
+  ) |>
+  knitr::kable(caption = "Comparison against Poster Figure 1 simulated steady-state Cmin at 10 mg BID.")
+
+# Verify simulated medians, fold-increase (>3x), and >21 ng/mL proportions
+# against Poster Figure 1. Bounds account for Monte Carlo noise at 200 subjects
+# per arm across thread counts (and for the unprinted body-weight distribution).
+cmin_ratio <- cmp_f1$sim_med[cmp_f1$treatment == "10 mg BID + potent CYP3A4 inhibitor"] /
+  cmp_f1$sim_med[cmp_f1$treatment == "10 mg BID without inhibitor"]
+stopifnot(
+  nrow(cmp_f1) == 2L,
+  all(abs(cmp_f1$med_pct_diff) < 25),
+  all(abs(cmp_f1$pct21_diff) < 15),
+  cmin_ratio > 2.5
+)
+```
+
+# PKNCA validation
+
+Steady-state non-compartmental analysis over one 12 h dosing interval at 10 mg
+twice daily using `PKNCA`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start = 0,
+  end = tau,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_nca <- tibble::tribble(
+  ~treatment,                            ~cmin,
+  "10 mg BID without inhibitor",         12.0,
+  "10 mg BID + potent CYP3A4 inhibitor", 38.0
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = "Simulated steady-state median Cmin vs. Poster Figure 1 reference. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pknca-summary}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q05 = unname(quantile(PPORRES, 0.05)),
+    q95 = unname(quantile(PPORRES, 0.95)),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = ifelse(
+      PPTESTCD == "tmax",
+      sprintf("%.2f (%.2f-%.2f)", med, q05, q95),
+      sprintf("%.1f (%.1f-%.1f)", med, q05, q95)
+    )
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav)
+
+nca_wide |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin,
+    "AUC0-12 (ng*h/mL)" = auclast,
+    "Cavg (ng/mL)" = cav
+  ) |>
+  knitr::kable(caption = "Simulated steady-state NCA medians (5th-95th percentiles) at 10 mg BID.")
+
+# Verify steady-state AUC0-12 equals Dose / CL/F per subject within 2%
+# (discretisation error of the trapezoidal grid over 0-12 h).
+auc_check <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(
+    sim |>
+      dplyr::filter(time == tau) |>
+      dplyr::select(id, cl),
+    by = "id"
+  ) |>
+  dplyr::mutate(
+    expected_auc = 1000 * dose / cl,
+    rel_err = abs(PPORRES / expected_auc - 1)
+  )
+stopifnot(!anyNA(auc_check$rel_err), max(auc_check$rel_err) < 0.02)
+```
+
+# Assumptions and deviations
+
+* **Poster final model vs. abstract base model**: The PAGE 33 abstract Results
+  print the unadjusted base-model estimates (`ka = 4.25 1/h`, `CL = 14.5 L/h`
+  with IIV 48% CV, `V = 78 L`, `Tmax = 0.77 h`, `t1/2 = 3.72 h`), whereas the
+  accompanying poster (Table 1) reports the final covariate model with
+  bootstrap validation (`ka = 3.8 1/h` fixed, `TVV = 71 L`, `TVCL = 16 L/h`,
+  `omega_CL = 37% CV`, potent CYP3A4 inhibitor effect `-0.419`, proportional
+  residual error `34% CV`). The final model from Poster Table 1 is packaged
+  here.
+* **Body weight scaling omitted on `CL/F`**: The abstract Methods state that
+  body weight was tested a priori on clearance (allometric power 0.75) and
+  volume (power 1), while the poster's final equations retain body weight on
+  `V/F` only (`Vi = TVV * (BWi / 70)`) and omit it from `CL/F`. The poster's
+  final equation is implemented here and reproduces the Figure 1 prediction
+  intervals.
+* **Random-effect notation on `Vi` in the poster**: The equation beneath
+  Poster Table 1 prints `exp(eta_i)` on both `Vi` and `CLi` using the same
+  unsubscripted symbol, whereas Table 1 and its footnote report and define
+  only `omega_CL` (37% CV) with no `omega_V` or `omega_ka`. Between-subject
+  variability is therefore encoded on `CL/F` only, consistent with the
+  abstract's base model and with `Tachet_2026_ruxolitinib`.
+* **Log-normal variance conversion**: `omega_CL` (37% CV) is converted to a
+  log-normal variance via `log(1 + 0.37^2) = 0.12825`.
+* **Swapped `Cmin` values in the abstract text**: The abstract Results state
+  that median `Cmin` was more than three times higher with strong CYP3A4
+  inhibitors, then inadvertently transpose the two bracketed summaries
+  (`12.0 [0.4-52.0] ng/mL` with vs. `38.0 [5.0-124.0] ng/mL` without). Poster
+  Figure 1 gives the consistent assignment (`38.0 [5.0-124.0] ng/mL` with
+  potent CYP3A4 inhibitors, `12.0 [0.4-52.0] ng/mL` without), which is used
+  as the validation reference.
+* **CYP3A4 inhibitor reference category**: The abstract describes the
+  reference group as patients on moderate or no inhibitors, whereas the poster
+  describes it as patients on weak or no inhibitors. In the packaged model,
+  `CONMED_CYP3A4_INH_STRONG = 1` represents concomitant potent/strong CYP3A4
+  inhibitors (e.g., posaconazole) and `0` represents the reference group.
+* **Virtual cohort body weight distribution and size**: Neither the abstract
+  nor the poster reports the cohort's body weight distribution (only the 70 kg
+  reference in the `V/F` equation). The virtual cohort therefore draws adult
+  body weights from a normal distribution (mean 70 kg, SD 15 kg, bounded to
+  45-115 kg) and simulates 200 subjects per arm rather than the poster's
+  1,000, so prediction-interval tails carry slightly more Monte Carlo noise.
+* **Exploratory PK/PD analysis**: Logistic regression of adverse event
+  occurrence against individual predicted `Cmin` was not statistically
+  significant (`p > 0.05`) and no regression coefficients were printed, so
+  only the population PK model is packaged.
+* **Relation to `Tachet_2026_ruxolitinib` and errata**: This model captures
+  the 50-patient PAGE 2025 conference abstract and poster, distinct from the
+  expanded 77-patient full publication packaged as `Tachet_2026_ruxolitinib`.
+  No correction notice appears on the PAGE 33 (2025) Abstr 11691 page
+  (checked 2026-12-29).
