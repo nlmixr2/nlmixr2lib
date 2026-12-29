@@ -957,6 +957,7 @@
   also covers the spatial and age-structured extractions still to come. **This
   floor names an unreleased rxode2**, so a CRAN submission is gated on the
   release that carries PDE support.
+- Add Wang 2026 neodymium nitrate whole-body PBPK ([doi:10.1021/acs.chemrestox.6c00103](https://doi.org/10.1021/acs.chemrestox.6c00103)) -- C57BL/6J mice and allometrically scaled 70 kg adult human projection.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
