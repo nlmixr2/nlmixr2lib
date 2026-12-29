@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Dosne 2022 daratumumab ([PAGE 30 Abstr 9969](https://www.page-meeting.org/?abstract=9969)) -- adults with relapsed or refractory multiple myeloma receiving SC or IV daratumumab with pomalidomide and dexamethasone.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
