@@ -1,0 +1,27 @@
+names:
+- TUM_PROLIFERATION_SATURATION_INDEX_BL
+type: continuous
+scope: general
+units: (ratio)
+description: 'Proliferation saturation index (PSI) of a tumour at the start of
+  treatment: the ratio of tumour volume to the host-influenced carrying capacity
+  of a logistic growth law, V / K. Dimensionless, between 0 and 1; a value near 1
+  means the tumour is close to its carrying capacity, proliferates little and
+  responds poorly to radiotherapy, a value near 0 means it proliferates nearly
+  exponentially. Per-subject, time-fixed, measured before the modelled treatment.
+  Derived from two pre-treatment tumour volumes under logistic growth with a known
+  growth rate lambda, PSI = (V_dx * exp(lambda * dt) - V_sim) / (V_dx * (exp(lambda
+  * dt) - 1)), or estimated per subject in the fit.'
+source_aliases:
+- alias: PSI
+  note: '`PSI` -- Prokopiou 2015 notation (Eqs. 1-2, Table 1).'
+  from: bullet
+example_models:
+- Prokopiou_2015_radiation_nsclc.R
+notes: 'Spelled out because `PSI` also reads as pounds per square inch and as the
+  Greek letter that names the Simeoni growth-switch parameter `psi`. In the founding
+  model it enters with `TUM_VOL` to set the carrying capacity, `K = TUM_VOL / PSI`,
+  rather than as a covariate effect. The `_BL` suffix marks the value at the start
+  of radiotherapy; the model''s time-varying index is the algebraic output `psi`.'
+gloss: canonical for pretreatment tumour proliferation saturation index
+section: Oncology

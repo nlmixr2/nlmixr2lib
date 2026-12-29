@@ -23,6 +23,7 @@ example_models:
 - Glazar_2025_glioma_tgi.R
 - Nasim_2022_irinotecan_diffusionLimited_sw620_mouse.R
 - Almquist_2020_azd8601_wound_mouse.R
+- Prokopiou_2015_radiation_nsclc.R
 notes: '`p` is the TGI-family *generic*: use it whenever a paper''s growth constant
   is not one of the mechanistically-specific alternatives. Distinct from `kgrow` (life-cycle-anchored
   multiplication rate constrained by a known cycle time and per-cycle amplification
