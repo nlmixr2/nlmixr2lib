@@ -10394,6 +10394,10 @@ navbar:
         href: articles/Kemal_2026_nemtabrutinib.html
       - text: "Nemtabrutinib hypertension (Kemal 2026)"
         href: articles/Kemal_2026_nemtabrutinib.html
+      - text: "Neodymium human pbpk (Wang 2026)"
+        href: articles/Wang_2026_neodymium.html
+      - text: "Neodymium mouse pbpk (Wang 2026)"
+        href: articles/Wang_2026_neodymium.html
       - text: "Neonatal acidosis (Dings 2026)"
         href: articles/Dings_2026_cafedrine_theodrenaline_ephedrine.html
       - text: "NeonatalHypothermia (Favie 2020)"
@@ -21447,6 +21451,7 @@ articles:
   - articles/Wang_2025_somatrogon
   - articles/Wang_2025_voriconazole
   - articles/Wang_2026_ciprofol
+  - articles/Wang_2026_neodymium
   - articles/Wang_2026_oseltamivir
   - articles/Wang_2026_polymyxinB
   - articles/Wang_2026_progesterone
