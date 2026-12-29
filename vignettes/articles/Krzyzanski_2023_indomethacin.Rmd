@@ -1,0 +1,758 @@
+---
+title: "Indomethacin (Krzyzanski 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Indomethacin (Krzyzanski 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Krzyzanski_2023_indomethacin"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2023;12(1):110-121](https://doi.org/10.1002/psp4.12881)
+* Corrigendum: [CPT Pharmacometrics Syst Pharmacol 2024;13(12):2210](https://doi.org/10.1002/psp4.13289)
+* Full text (open access): [PMC9835126](https://pmc.ncbi.nlm.nih.gov/articles/PMC9835126/)
+
+# Population
+
+Krzyzanski et al. (2023) conducted a prospective cohort study at Children's Mercy
+Hospital (Kansas City, MO) in preterm neonates (<34 weeks gestational age at
+birth) receiving intravenous indomethacin per routine clinical care for either
+intraventricular hemorrhage (IVH) prophylaxis (0.1 mg/kg IV every 24 h for three
+doses starting within the first 72 h of life) or patent ductus arteriosus (PDA)
+closure (0.1 mg/kg IV every 12 h for three doses starting from day of life 3
+onward, with a second course if the PDA failed to close). Two enrolled infants
+were excluded (one missing genotype data and one with cumulative urine
+indomethacin >10-fold above average), leaving 53 analyzed preterm neonates:
+38 in the model development cohort (502 plasma/dried blood spot [DBS]
+observations including 25 below the limit of quantification [BLQ]; 584
+cumulative 12-h pooled urine observations) and 15 in the external validation
+cohort (127 plasma/DBS observations including 24 BLQ; 209 cumulative urine
+observations).
+
+Baseline demographics from Table 1 of Krzyzanski et al. (2023):
+
+* **Development cohort (N = 38)**: median postnatal age (PNA) at first dose
+  0.26 days (IQR 0.19-0.42 days; cohort mean at first dose 29.9 h = 1.25 days);
+  median body weight 779 g (IQR 680-908 g; mean 822.4 g); median gestational
+  age at birth 26.1 weeks (IQR 25.0-27.1 weeks); 16 female / 22 male (42.1%
+  female); 22 African American / 16 Caucasian (57.9% / 42.1%); *CYP2C9*
+  genotype Category 1 (two normal-function alleles, *1/*1) / Category 0 (one or
+  two variant alleles): 24 / 14 (63.2% / 36.8%).
+* **Validation cohort (N = 15)**: median PNA at first dose 0.25 days (IQR
+  0.20-3.6 days); median body weight 790 g (IQR 695-925 g); median gestational
+  age 25.4 weeks (IQR 25.1-26.7 weeks); 6 female / 9 male (40.0% female);
+  5 African American / 10 Caucasian; *CYP2C9* Category 1 / Category 0: 8 / 7.
+* Additional pharmacogenes screened in Table 1 and Table S1 (not retained in
+  the final model): *CYP2C8*, *UGT1A1*, *UGT1A9* (all 53 infants Category 1,
+  excluded from testing), and *UGT2B7*. Demographic covariates *WT*, *GA*,
+  *SEX*, and *RACE* were also screened in Table S1 and not retained after PNA
+  and *CYP2C9* entered at alpha = 0.005.
+
+The same population summary is available programmatically via
+`rxode2::rxode(readModelDb("Krzyzanski_2023_indomethacin"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` line in `inst/modeldb/specificDrugs/Krzyzanski_2023_indomethacin.R`.
+The table below collects every model equation and parameter in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`Vp`) | `log(0.438)` (0.438 L, RSE 6.8%) | Table 2 final `Vp, L`; Appendix S1 `.ctl` `THETA(1)` |
+| `lcl_renal` (`CLR`, `CYP2C9 = 0`) | `log(0.0000274)` (0.0000274 L/h, RSE 49.6%) | Table 2 final `CLR1, L/h` (`CYP2C9 = 0`); Appendix S1 `.ctl` `THETA(6)` |
+| `e_cyp2c9_em_cl_renal` | `log(0.0000133 / 0.0000274)` (`-0.7228`) | Table 2 final `CLR0` (`CYP2C9 = 1`, 0.0000133 L/h, RSE 19.5%) vs `CLR1` (`CYP2C9 = 0`, 0.0000274 L/h); Appendix S1 `.ctl` `THETA(2)` vs `THETA(6)` |
+| `lcl_nonrenal` (`CLH`) | `log(0.000624)` (0.000624 L/h, RSE 53.2%) | Table 2 final `CLH, L/h`; Appendix S1 `.ctl` `THETA(3)` |
+| `e_pna_cl_renal` (`CLR_PNA`) | `-0.172` (RSE 22.8%) | Table 2 final `CLR_PNA`; Appendix S1 `.ctl` `THETA(5)` |
+| `e_pna_cl_nonrenal` (`CLH_PNA`) | `0.906` (RSE 10.4%) | Table 2 final `CLH_PNA`; Appendix S1 `.ctl` `THETA(4)` |
+| `PNAmean` (centering constant) | `29.9 h` (`1.246 days`, rounded to `1.25 days` in Results) | Appendix S1 `.ctl` `PNAmean=29.9`; Results prose |
+| `etalvc` | `0.140` (CV 38.8%, RSE 34.0%) | Appendix S1 `.ctl` `$OMEGA(1)`; Table 2 final `IIV Vp` |
+| `etalcl_renal` | `0.320` (CV 61.4%, RSE 36.6%) | Appendix S1 `.ctl` `$OMEGA(2)`; Table 2 final `IIV CLR` |
+| `etalcl_nonrenal` | `1.67` (CV 207%, RSE 119%) | Appendix S1 `.ctl` `$OMEGA(3)`; Table 2 final `IIV CLH` |
+| `expSd` (`sigma_Cp`) | `sqrt(0.1)` = `0.3162` (variance 0.1, RSE 12.4%) | Table 2 final `sigma_Cp^2`; Appendix S1 `.ctl` `$SIGMA(1)` |
+| `expSd_Cc_dbs` (`sigma_DBS`) | `sqrt(0.272)` = `0.5215` (variance 0.272, RSE 9.5%) | Table 2 final `sigma_DBS^2`; Appendix S1 `.ctl` `$SIGMA(2)` |
+| `expSd_Aurine` (`sigma_Au`) | `sqrt(0.0977)` = `0.3126` (variance 0.0977, RSE 6.5%) | Table 2 final `sigma_Au^2`; Appendix S1 `.ctl` `$SIGMA(3)` |
+| `d/dt(central)` | `-(cl_renal + cl_nonrenal) / vc * central` | Equation 1; Appendix S1 `.ctl` `$DES DADT(1)` |
+| `d/dt(urine)` | `cl_renal / vc * central` | Equation 2; Appendix S1 `.ctl` `$DES DADT(2)` |
+| `Cc` (ng/mL) | `central / vc * 1000` | Equation 3; Appendix S1 `.ctl` `$ERROR` (`1000*A(1)/VP`) |
+| `Aurine` (ng) | `urine * 1e6` | Appendix S1 `.ctl` `$ERROR` (`1000000*A(2)`) |
+| Residual error (`Cc`, `Aurine`) | `Cc ~ lnorm(expSdCc)`; `Aurine ~ lnorm(expSd_Aurine)` | Equations 7-8; Appendix S1 `.ctl` `$ERROR` |
+
+# Virtual cohort
+
+Original individual patient datasets (beyond the single illustrative subject in
+Appendix S1) are not publicly available. Two virtual cohorts are constructed
+below:
+
+1. **Development-cohort VPC (N = 200)**: preterm neonates sampled around Table 1
+   development medians and IQRs (baseline PNA log-normal around median 0.26 days
+   [IQR 0.19-0.42 days], capped at 0.05-5 days; baseline weight log-normal
+   around median 0.779 kg [IQR 0.680-0.908 kg], capped at 0.45-1.5 kg;
+   *CYP2C9* normal-function frequency 24/38 = 63.2%), receiving the IVH
+   prophylaxis regimen of 0.1 mg/kg IV bolus at 0, 24, and 48 h.
+2. **Covariate sensitivity cohort (Figure 5 design; 4 arms x 150 subjects)**:
+   all combinations of PNA at first dose (1 day vs 14 days) and `CYP2C9_EM`
+   (1 = two normal-function alleles vs 0 = variant carrier), receiving 0.1 mg
+   IV bolus at 0, 24, and 48 h, observed densely from 0 to 120 h.
+
+```{r cohort}
+set.seed(202301)
+
+# Helper: build a self-contained event table with time-varying PNA (months).
+# Both dose and observation rows carry cmt = "central"; observation rows carry
+# dvid = 1L because the model declares two endpoints (Cc and Aurine).
+make_arm <- function(n, wt_kg, pna0_days, cyp2c9_em, dose_mg, dose_times,
+                     obs_times, treatment, id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    wt_kg = rep_len(wt_kg, n),
+    pna0_h = rep_len(pna0_days, n) * 24,
+    CYP2C9_EM = rep_len(cyp2c9_em, n),
+    dose_mg = rep_len(dose_mg, n),
+    treatment = treatment
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(evid = 1L, amt = dose_mg, cmt = "central", dvid = NA_integer_)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+
+  bind_rows(doses, obs) |>
+    mutate(
+      PNA = (pna0_h + time) / (30.4375 * 24),
+      SAMPLE_DBS = 0L
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+# 1. Development-cohort VPC (N = 200; Table 1 medians & IQRs)
+n_vpc <- 200L
+sdlog_pna <- (log(0.42) - log(0.19)) / (2 * qnorm(0.75))
+sdlog_wt <- (log(0.908) - log(0.680)) / (2 * qnorm(0.75))
+pna0_vpc <- pmin(pmax(rlnorm(n_vpc, log(0.26), sdlog_pna), 0.05), 5.0)
+wt_vpc <- pmin(pmax(rlnorm(n_vpc, log(0.779), sdlog_wt), 0.45), 1.50)
+cyp_vpc <- rbinom(n_vpc, 1L, 24 / 38)
+
+obs_vpc <- sort(unique(c(seq(0, 72, by = 1), seq(72, 300, by = 4))))
+events_vpc <- make_arm(
+  n = n_vpc,
+  wt_kg = wt_vpc,
+  pna0_days = pna0_vpc,
+  cyp2c9_em = cyp_vpc,
+  dose_mg = 0.1 * wt_vpc,
+  dose_times = c(0, 24, 48),
+  obs_times = obs_vpc,
+  treatment = "Development cohort (0.1 mg/kg q24h x3)",
+  id_offset = 0L
+)
+
+# 2. Figure 5 factorial arms (4 x 150 subjects; disjoint IDs)
+n_arm <- 150L
+obs_fig5 <- sort(unique(c(seq(0, 72, by = 0.5), seq(72, 120, by = 1))))
+arm_specs <- tibble::tribble(
+  ~treatment,                ~pna0_days, ~cyp2c9_em, ~id_offset,
+  "PNA = 1 day, CYP2C9 = 1",  1,          1L,         1000L,
+  "PNA = 1 day, CYP2C9 = 0",  1,          0L,         1150L,
+  "PNA = 14 day, CYP2C9 = 1", 14,         1L,         1300L,
+  "PNA = 14 day, CYP2C9 = 0", 14,         0L,         1450L
+)
+
+events_fig5 <- bind_rows(lapply(seq_len(nrow(arm_specs)), function(i) {
+  make_arm(
+    n = n_arm,
+    wt_kg = 0.779,
+    pna0_days = arm_specs$pna0_days[i],
+    cyp2c9_em = arm_specs$cyp2c9_em[i],
+    dose_mg = 0.1,
+    dose_times = c(0, 24, 48),
+    obs_times = obs_fig5,
+    treatment = arm_specs$treatment[i],
+    id_offset = arm_specs$id_offset[i]
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_fig5[, c("id", "time", "evid")])))
+
+# Typical-value 4-subject event table (one subject per Figure 5 arm)
+events_fig5_tv <- bind_rows(lapply(seq_len(nrow(arm_specs)), function(i) {
+  make_arm(
+    n = 1L,
+    wt_kg = 0.779,
+    pna0_days = arm_specs$pna0_days[i],
+    cyp2c9_em = arm_specs$cyp2c9_em[i],
+    dose_mg = 0.1,
+    dose_times = c(0, 24, 48),
+    obs_times = obs_fig5,
+    treatment = arm_specs$treatment[i],
+    id_offset = i - 1L
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_fig5_tv[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Time-varying `PNA` is supplied on every observation row (`0.5 h` to `4 h`
+steps) and solved with `covsInterpolation = "locf"`. As verified below, the
+dense observation grid makes `locf` and `linear` covariate interpolation agree
+to within 0.5% on predicted plasma concentrations.
+
+```{r simulate}
+mod <- readModelDb("Krzyzanski_2023_indomethacin")
+mod_tv <- rxode2::zeroRe(mod)
+
+rxode2::rxSetSeed(202302)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("treatment", "CYP2C9_EM"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_vpc$Cc),
+  !anyNA(sim_vpc$Aurine),
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc)),
+  all(sim_vpc$Aurine >= -1e-6 * max(sim_vpc$Aurine))
+)
+
+rxode2::rxSetSeed(202303)
+sim_fig5 <- rxode2::rxSolve(
+  mod,
+  events = events_fig5,
+  keep = c("treatment", "CYP2C9_EM"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_fig5$Cc),
+  !anyNA(sim_fig5$Aurine),
+  all(sim_fig5$Cc >= -1e-6 * max(sim_fig5$Cc)),
+  all(sim_fig5$Aurine >= -1e-6 * max(sim_fig5$Aurine))
+)
+
+sim_fig5_tv <- rxode2::rxSolve(
+  mod_tv,
+  events = events_fig5_tv,
+  keep = c("treatment", "CYP2C9_EM"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_fig5_tv$Cc),
+  !anyNA(sim_fig5_tv$Aurine)
+)
+
+# Verify covariate interpolation insensitivity (locf vs linear on dense grid)
+sim_fig5_tv_lin <- rxode2::rxSolve(
+  mod_tv,
+  events = events_fig5_tv,
+  keep = c("treatment"),
+  covsInterpolation = "linear",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+rel_diff_interp <- max(abs(sim_fig5_tv$Cc - sim_fig5_tv_lin$Cc)) / max(sim_fig5_tv$Cc)
+stopifnot(rel_diff_interp < 0.005)
+```
+
+# Replicate published figures
+
+## Figure 4: Visual predictive check (development cohort)
+
+Figure 4 of Krzyzanski et al. (2023) displays the visual predictive check for
+indomethacin plasma concentrations over 0-100 h (top) and cumulative urine
+amounts over 0-300 h (bottom) in the development cohort. In the simulated
+virtual cohort receiving 0.1 mg/kg IV q24h for three doses, median plasma
+concentrations start near 180 ng/mL, accumulate across the three doses to
+~450-500 ng/mL around 48-60 h (near the 400 ng/mL PDA-closure reference line of
+Figure 1), and decline slowly thereafter, while cumulative urine excretion rises
+into the hundreds-to-low-thousands of nanograms over 300 h, matching Figure 4.
+
+```{r figure-4, fig.width = 7, fig.height = 6}
+vpc_cp <- sim_vpc |>
+  filter(time <= 100) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(panel = "Plasma concentration (ng/mL)")
+
+vpc_au <- sim_vpc |>
+  filter(time >= 1, time <= 300) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Aurine, 0.05),
+    Q50 = quantile(Aurine, 0.50),
+    Q95 = quantile(Aurine, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(panel = "Cumulative amount in urine (ng)")
+
+vpc_plot_df <- bind_rows(vpc_cp, vpc_au) |>
+  mutate(panel = factor(
+    panel,
+    levels = c("Plasma concentration (ng/mL)", "Cumulative amount in urine (ng)")
+  ))
+
+ggplot(vpc_plot_df, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#4682B4", alpha = 0.25) +
+  geom_line(color = "#1B365D", linewidth = 0.8) +
+  geom_line(aes(y = Q05), linetype = "dashed", color = "#1B365D", linewidth = 0.5) +
+  geom_line(aes(y = Q95), linetype = "dashed", color = "#1B365D", linewidth = 0.5) +
+  facet_wrap(~panel, ncol = 1, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Predicted value (log scale)",
+    title = "Figure 4 -- Simulated VPC for plasma concentration and cumulative urine amount",
+    subtitle = "Median (solid) and 5th-95th percentile interval (dashed / shaded), N = 200 virtual preterm neonates",
+    caption = "Replicates Figure 4 of Krzyzanski et al. (2023)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Impact of postnatal age and CYP2C9 genotype
+
+Figure 5 of Krzyzanski et al. (2023) simulates 0.1 mg IV bolus doses at 0, 24,
+and 48 h for neonates starting therapy at PNA = 1 day versus PNA = 14 days
+across both *CYP2C9* genotype categories (`CYP2C9_EM = 1` vs `0`).
+
+Using the published NONMEM control-stream equations (Appendix S1
+`PSP4_12881_PSP-2022-0107-s04.ctl`) with time-varying PNA advancing in hours
+(`PNA(t) = PNA_0 + t`):
+
+* Plasma exposure is substantially higher when dosing starts at PNA = 1 day
+  than at PNA = 14 days because hepatic clearance (`CLH`) increases nearly
+  proportionally with postnatal age (`(PNA / 29.9 h)^0.906`), whereas *CYP2C9*
+  genotype has a negligible effect on plasma concentration because renal
+  clearance accounts for only a few percent of total clearance.
+* Cumulative urinary excretion (`Aurine`) is 2.06-fold higher in *CYP2C9*
+  variant carriers (`CYP2C9_EM = 0`, `CLR = 0.0000274 L/h`) than in
+  normal-function homozygotes (`CYP2C9_EM = 1`, `CLR = 0.0000133 L/h`), in
+  accordance with Appendix S1 `.ctl`, Table 2 definitions, Figure 3, and the
+  Results and Discussion text ("Infants with CYP2C9*1/*1 genotypes (no
+  variants) showed decreased CLR").
+
+Note that the printed Figure 5 panel and its accompanying Results paragraph in
+Krzyzanski et al. (2023) show faster plasma elimination and inverted *CYP2C9*
+urine curves relative to the fitted NONMEM model; the exact discrepancy is
+analyzed quantitatively in the PKNCA comparison and Assumptions and deviations
+sections below.
+
+```{r figure-5, fig.width = 7.5, fig.height = 6.5}
+fig5_pi <- sim_fig5 |>
+  group_by(treatment, time) |>
+  summarise(
+    Cc_q05 = quantile(Cc, 0.05),
+    Cc_q50 = quantile(Cc, 0.50),
+    Cc_q95 = quantile(Cc, 0.95),
+    Au_q05 = quantile(Aurine, 0.05),
+    Au_q50 = quantile(Aurine, 0.50),
+    Au_q95 = quantile(Aurine, 0.95),
+    .groups = "drop"
+  )
+
+fig5_tv_long <- bind_rows(
+  sim_fig5_tv |>
+    transmute(treatment, time, typ = Cc, panel = "Indomethacin plasma concentration (ng/mL)"),
+  sim_fig5_tv |>
+    transmute(treatment, time, typ = Aurine, panel = "Cumulative amount in urine (ng)")
+)
+
+fig5_pi_long <- bind_rows(
+  fig5_pi |>
+    transmute(treatment, time, lo = Cc_q05, hi = Cc_q95,
+              panel = "Indomethacin plasma concentration (ng/mL)"),
+  fig5_pi |>
+    transmute(treatment, time, lo = Au_q05, hi = Au_q95,
+              panel = "Cumulative amount in urine (ng)")
+)
+
+fig5_plot_df <- left_join(fig5_tv_long, fig5_pi_long, by = c("treatment", "time", "panel")) |>
+  mutate(panel = factor(
+    panel,
+    levels = c("Indomethacin plasma concentration (ng/mL)", "Cumulative amount in urine (ng)")
+  ))
+
+ggplot(fig5_plot_df, aes(time, typ, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Predicted value",
+    color = "Covariate stratum",
+    fill = "Covariate stratum",
+    title = "Figure 5 -- Covariate sensitivity (0.1 mg IV at 0, 24, and 48 h)",
+    subtitle = "Typical-value curves (solid) with 90% prediction intervals (shaded, N = 150/arm)",
+    caption = "Replicates Figure 5 of Krzyzanski et al. (2023) using the Appendix S1 NONMEM equations."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(color = guide_legend(nrow = 2), fill = guide_legend(nrow = 2))
+```
+
+# PKNCA validation
+
+Noncompartmental exposure metrics (`AUC0-120` via `auclast`, `Cmax`, and
+`Tmax`) are computed with `PKNCA` for the four covariate strata of Figure 5
+(0.1 mg IV bolus at 0, 24, and 48 h) on both the typical-value profiles and the
+stochastic virtual cohort (N = 150 per arm). Because `Cc` is observed right
+after the `t = 0` bolus (`Cc(0) = 100,000 ng / 438 mL = 228.3 ng/mL`), every
+subject carries an exact `time = 0` record for PKNCA.
+
+```{r pknca}
+# Typical-value NCA over 0-120 h
+stopifnot(
+  !anyNA(sim_fig5_tv$Cc),
+  all(sim_fig5_tv$Cc >= -1e-6 * max(sim_fig5_tv$Cc))
+)
+sim_tv_nca <- sim_fig5_tv |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+dose_tv_df <- events_fig5_tv |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+conc_tv_obj <- PKNCA::PKNCAconc(
+  sim_tv_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_tv_obj <- PKNCA::PKNCAdose(
+  dose_tv_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_120 <- data.frame(
+  start = 0,
+  end = 120,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_tv_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_tv_obj, dose_tv_obj, intervals = intervals_120)
+)
+
+# Stochastic cohort NCA over 0-120 h (N = 150/arm)
+stopifnot(
+  !anyNA(sim_fig5$Cc),
+  all(sim_fig5$Cc >= -1e-6 * max(sim_fig5$Cc))
+)
+sim_pop_nca <- sim_fig5 |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+dose_pop_df <- events_fig5 |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+conc_pop_obj <- PKNCA::PKNCAconc(
+  sim_pop_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_pop_obj <- PKNCA::PKNCAdose(
+  dose_pop_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_pop_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pop_obj, dose_pop_obj, intervals = intervals_120)
+)
+
+# Summary of typical-value plasma NCA and cumulative urine excretion at 120 h
+tv_urine_120 <- sim_fig5_tv |>
+  filter(time == 120) |>
+  select(treatment, Aurine_120 = Aurine)
+
+tv_summary <- as.data.frame(nca_tv_res$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(tv_urine_120, by = "treatment") |>
+  mutate(
+    auclast = round(auclast, 1),
+    cmax = round(cmax, 1),
+    tmax = round(tmax, 1),
+    Aurine_120 = round(Aurine_120, 1),
+    fe_pct = round(100 * Aurine_120 / 3e5, 3)
+  )
+
+# Deterministic structural checks:
+# 1. Exact first-dose C(0) = 0.1 mg / 0.438 L * 1000 = 228.31 ng/mL
+c0_tv <- sim_fig5_tv |> filter(time == 0) |> pull(Cc)
+stopifnot(max(abs(c0_tv / (0.1 / 0.438 * 1000) - 1)) < 1e-6)
+
+# 2. Exact CYP2C9 renal clearance ratio on cumulative urine at 120 h
+#    (within ~0.2% because CLR << CLH so plasma AUC is nearly identical)
+au_d1_em1 <- tv_summary$Aurine_120[tv_summary$treatment == "PNA = 1 day, CYP2C9 = 1"]
+au_d1_em0 <- tv_summary$Aurine_120[tv_summary$treatment == "PNA = 1 day, CYP2C9 = 0"]
+au_d14_em1 <- tv_summary$Aurine_120[tv_summary$treatment == "PNA = 14 day, CYP2C9 = 1"]
+au_d14_em0 <- tv_summary$Aurine_120[tv_summary$treatment == "PNA = 14 day, CYP2C9 = 0"]
+expected_ratio <- 0.0000133 / 0.0000274
+stopifnot(
+  abs((au_d1_em1 / au_d1_em0) / expected_ratio - 1) < 0.01,
+  abs((au_d14_em1 / au_d14_em0) / expected_ratio - 1) < 0.01
+)
+
+tv_summary |>
+  select(treatment, cmax, tmax, auclast, Aurine_120, fe_pct) |>
+  dplyr::rename(
+    "Covariate stratum" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-120 (ng*h/mL)" = auclast,
+    "Aurine(120 h) (ng)" = Aurine_120,
+    "Renal recovery (% of 0.3 mg)" = fe_pct
+  ) |>
+  knitr::kable(
+    caption = "Typical-value PKNCA exposure and 120-h cumulative urinary recovery (0.1 mg IV at 0, 24, and 48 h)."
+  )
+```
+
+```{r pknca-pop-summary}
+pop_summary <- as.data.frame(nca_pop_res$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(val = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)) |>
+  select(treatment, PPTESTCD, val) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val)
+
+pop_summary |>
+  select(treatment, cmax, tmax, auclast) |>
+  dplyr::rename(
+    "Covariate stratum" = treatment,
+    "Cmax median (5th-95th) (ng/mL)" = cmax,
+    "Tmax median (5th-95th) (h)" = tmax,
+    "AUC0-120 median (5th-95th) (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Stochastic cohort PKNCA summary across Figure 5 strata (N = 150 per arm)."
+  )
+```
+
+## Comparison against published NCA
+
+In the Results text accompanying Figure 5, Krzyzanski et al. (2023) report
+typical-subject `AUC0-120` values of `20,188 ng*h/mL` for dosing initiated on
+Day 1 and `16,357 ng*h/mL` for dosing initiated on Day 14 (0.1 mg IV q24h for
+3 days). The table below compares the packaged model's typical-value PKNCA
+estimates directly against those published numbers.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                ~auclast,
+  "PNA = 1 day, CYP2C9 = 1",  20188,
+  "PNA = 1 day, CYP2C9 = 0",  20188,
+  "PNA = 14 day, CYP2C9 = 1", 16357,
+  "PNA = 14 day, CYP2C9 = 0", 16357
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tv_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value vs. printed Figure 5 AUC0-120. * differs from printed Figure 5 by >20% (see unit-mismatch explanation below).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All four rows exceed the 20% tolerance (`~56,180` vs `20,188 ng*h/mL` at PNA =
+1 day and `~35,140` vs `16,357 ng*h/mL` at PNA = 14 days). Investigation of the
+published NONMEM control stream (Appendix S1 `PSP4_12881_PSP-2022-0107-s04.ctl`)
+and dataset (`-s03.csv`) reveals the exact cause:
+
+* In the **fitted NONMEM model**, `TIME` and `PNA` are both in **hours**
+  (`PNAmean = 29.9 h`, e.g., Subject 15 starts at `PNA = 5.88 h` at `TIME = 0`
+  and reaches `PNA = 229.83 h` at `TIME = 223.95 h`). Thus over a 120-h window
+  starting at Day 1 (`24 h`), `PNA` advances from `24 h` to `144 h` (1 to 6
+  days), giving `CLH` rising from `0.51 mL/h` to `2.59 mL/h`, slow elimination,
+  and `AUC0-120 = 56,183 ng*h/mL`. This matches both the observed development
+  cohort VPC (Figure 4) and the illustrative patient's observations in
+  Appendix S1.
+* In the **post-hoc Figure 5 simulation script** only, the authors added
+  simulation time `t` (in hours, `0..120`) directly to initial `PNA` (in days,
+  `1` or `14`) without dividing `t` by 24, and divided the sum by
+  `PNAmean = 1.25 days` (so Day 1 jumped to "121 days" by `t = 120 h`), while
+  also swapping `CYP2C9 = 1` and `CYP2C9 = 0` via the swapped `CLR0`/`CLR1`
+  subscripts in Table 2. As verified by the diagnostic check below, that exact
+  script formula reproduces all six printed Figure 5 numbers (`AUC0-120` =
+  `20,164` vs `20,188` and `16,328` vs `16,357 ng*h/mL`; `Au(120)` = `318.5` vs
+  `318`, `154.6` vs `155`, `240.4` vs `240`, and `116.7` vs `117 ng`) to within
+  0.2%. The packaged model faithfully implements the fitted Appendix S1 NONMEM
+  equations rather than the Figure 5 post-hoc script bug.
+
+```{r fig5-diagnostic}
+# Diagnostic reproduction of the paper's Figure 5 post-hoc script bug:
+# PNA(t) entered as (PNA0_days + t_hours) / 1.25 (missing /24) and swapped CLR.
+mod_fig5_diag <- rxode2::rxode2({
+  pna_mixed <- pna0_d + t
+  clr <- clr_val * (pna_mixed / 1.25)^(-0.172)
+  clh <- 0.000624 * (pna_mixed / 1.25)^(0.906)
+  d/dt(central) <- -(clr + clh) / 0.438 * central
+  d/dt(urine) <- clr / 0.438 * central
+  Cp <- central / 0.438 * 1000
+  Au <- urine * 1e6
+  d/dt(auc) <- Cp
+})
+
+diag_grid <- tibble::tribble(
+  ~Scenario,                   ~pna0_d, ~clr_val,  ~paper_auc, ~paper_au,
+  "Day 1, printed CYP2C9 = 1",  1,       0.0000274, 20188,      318,
+  "Day 1, printed CYP2C9 = 0",  1,       0.0000133, 20188,      155,
+  "Day 14, printed CYP2C9 = 1", 14,      0.0000274, 16357,      240,
+  "Day 14, printed CYP2C9 = 0", 14,      0.0000133, 16357,      117
+)
+
+diag_out <- bind_rows(lapply(seq_len(nrow(diag_grid)), function(i) {
+  ev <- rxode2::et(amt = 0.1, time = c(0, 24, 48)) |> rxode2::et(seq(0, 120, by = 0.5))
+  s <- rxode2::rxSolve(
+    mod_fig5_diag,
+    events = ev,
+    params = c(pna0_d = diag_grid$pna0_d[i], clr_val = diag_grid$clr_val[i]),
+    rtol = 1e-10,
+    atol = 1e-12
+  )
+  last_row <- tail(s, 1)
+  tibble(
+    Scenario = diag_grid$Scenario[i],
+    printed_auc = diag_grid$paper_auc[i],
+    diag_auc = round(last_row$auc, 1),
+    printed_au = diag_grid$paper_au[i],
+    diag_au = round(last_row$Au, 1)
+  )
+}))
+
+stopifnot(
+  max(abs(diag_out$diag_auc / diag_out$printed_auc - 1)) < 0.005,
+  max(abs(diag_out$diag_au / diag_out$printed_au - 1)) < 0.01
+)
+
+diag_out |>
+  dplyr::rename(
+    "Printed Figure 5 AUC0-120 (ng*h/mL)" = printed_auc,
+    "Diagnostic AUC0-120 (ng*h/mL)" = diag_auc,
+    "Printed Figure 5 Au(120) (ng)" = printed_au,
+    "Diagnostic Au(120) (ng)" = diag_au
+  ) |>
+  knitr::kable(
+    caption = "Diagnostic confirmation that the printed Figure 5 numbers arise from adding t (h) to PNA0 (days) without /24 and swapping CLR0/CLR1."
+  )
+```
+
+# Assumptions and deviations
+
+* **Published Corrigendum (checked 2026-12-28)**: A published corrigendum
+  (*CPT Pharmacometrics Syst Pharmacol* 2024;13(12):2210;
+  [doi:10.1002/psp4.13289](https://doi.org/10.1002/psp4.13289), PMC11646941)
+  corrected the pre-modeling DBS-to-plasma conversion formula reported in
+  Bioanalytical methods from `plasma[IND] = DBS[IND] / (1 - hematocrit) * 1.608`
+  to `C(plasma) = 1.837 * (C(DBS) / (1 - Hct/100)) - 236.6` (32 paired samples,
+  Pearson r = 0.98, Bland-Altman bias -8.4%, 95% CI -76% to +59%). The
+  corrigendum explicitly confirms that the correct equation was used in the
+  data analysis and that no PK model parameter estimates or results were
+  affected.
+* **Differences between the paper text and the authors' published NONMEM code
+  (Appendix S1 `PSP4_12881_PSP-2022-0107-s04.ctl`)**: The packaged model follows
+  the published control stream in every case where printed text contains
+  rounding or typographical discrepancies:
+  * **PNA centering constant**: Appendix S1 `.ctl` uses `PNAmean = 29.9` hours
+    (`1.2458 days`); the Results text rounds this to `1.25 days`. The model
+    uses `29.9 h` (with canonical `PNA` in months converted via
+    `PNA * 30.4375 * 24`).
+  * **Final volume of distribution (`Vp`)**: Table 2, Appendix S1 `.ctl`
+    (`THETA(1) = 0.438`), and the Discussion (`438 mL`) all agree on `0.438 L`;
+    one sentence in Results prints `468 ml` (typographical error). The model
+    uses `0.438 L`.
+  * **Table 2 `CLR0` / `CLR1` subscript labels**: Table 2 labels the
+    `CYP2C9 = 1` row `CLR0` (`0.0000133 L/h`) and the `CYP2C9 = 0` row `CLR1`
+    (`0.0000274 L/h`), whereas the preceding Results sentence reverses the
+    subscript names while confirming the same numeric assignment ("CYP2C9
+    Category 1 versus Category 0 genotype were 0.0133 and 0.0274 ml/h";
+    Discussion: "Infants with CYP2C9*1/*1 genotypes (no variants) showed
+    decreased CLR"). Appendix S1 `.ctl` directly implements
+    `THETA(2)**CYP2C9 * THETA(6)**(1-CYP2C9)` with `THETA(2) = 0.0000133` and
+    `THETA(6) = 0.0000274`, matching Figure 3. The packaged model implements
+    this exact assignment via `lcl_renal = log(0.0000274)` for the reference
+    `CYP2C9_EM = 0` stratum and `e_cyp2c9_em_cl_renal = log(0.0000133 / 0.0000274)`
+    for `CYP2C9_EM = 1`.
+  * **Printed Figure 5 simulation**: As demonstrated in the PKNCA diagnostic
+    section above, printed Figure 5 and its Results paragraph combined `PNA0`
+    in days with `t` in hours without dividing `t` by 24 and swapped the
+    `CYP2C9` 0/1 urine curves. The packaged model reproduces the fitted NONMEM
+    model (Appendix S1 `.ctl`) rather than those post-hoc script bugs.
+  * **Discussion `CLH` at PNA = 14 days**: The Discussion states `CLH = 8.9 mL/h`
+    at `PNA = 14 days`, whereas Equation 5 yields
+    `0.624 * (14 / 1.25)^0.906 = 5.57 mL/h` (`5.59 mL/h` with `PNAmean = 29.9 h`);
+    `8.93` is the dimensionless maturation factor `(14 / 1.25)^0.906` prior to
+    multiplying by `0.624 mL/h`.
+  * **IIV variances**: Appendix S1 `.ctl` `$OMEGA` values (`0.140`, `0.320`,
+    `1.67`) are used directly; these correspond to `38.8%`, `61.4%`, and
+    `207.7%` CV via `100 * sqrt(exp(omega^2) - 1)`, matching Table 2 (`38.8%`,
+    `61.4%`, `207%`) to three significant figures.
+  * **Urine `LOG(0)` guard**: Appendix S1 `.ctl` writes
+    `LOG(1000000*A(2) + 0.0001)` solely to avoid `LOG(0)` at `t = 0`. In
+    `nlmixr2`, `Aurine <- urine * 1e6` with `Aurine ~ lnorm(expSd_Aurine)`
+    operates on the linear scale and does not require the `0.0001 ng` offset.
+* **Table 1 vs Table S2 *CYP2C9* tally**: Table 1 lists 24 + 8 = 32 Category 1
+  subjects across development and validation cohorts (N = 53), whereas Table S2
+  lists 30 `*1/*1` and 1 `*1/*9` normal metabolizers (31 subjects) and 22
+  intermediate/poor metabolizers. The virtual VPC cohort uses the development
+  cohort proportion from Table 1 (24/38 = 63.2%).
+* **Virtual cohort assumptions**: Because individual covariate records are not
+  published, the VPC virtual cohort draws baseline `PNA` and `WT` from
+  truncated log-normal distributions matching Table 1 development medians and
+  IQRs, administers the IVH prophylaxis regimen (0.1 mg/kg IV q24h for 3 doses),
+  and simulates venous plasma observations (`SAMPLE_DBS = 0`).
+* **Covariate interpolation**: Event tables are constructed for
+  `covsInterpolation = "locf"` (the default in `nlmixr2`) on a dense `0.5-4 h`
+  observation grid, where `locf` and `linear` interpolation agree within 0.5%
+  on predicted plasma concentrations.

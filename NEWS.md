@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van der Hoek 2022 oral telmisartan ([doi:10.1002/cpt.2744](https://doi.org/10.1002/cpt.2744)) -- adult patients with type 2 diabetes and albuminuria (ROTATE-2 PK substudy).
+- Add Krzyzanski 2023 indomethacin ([doi:10.1002/psp4.12881](https://doi.org/10.1002/psp4.12881)) -- preterm neonates (<34 weeks gestational age).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
