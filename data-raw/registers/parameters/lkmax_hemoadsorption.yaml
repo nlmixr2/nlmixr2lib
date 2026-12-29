@@ -13,7 +13,7 @@ role: 'Log-scale MAXIMUM first-order rate constant (1/time) of an extracorporeal
   converting to `CLmax = V * kmax` preserves what was estimated, and keeps the arm
   scaling with the individual volume if a model carries IIV or covariates on `vc`.'
 source_aliases:
-- alias: kmax
+- alias: k_max
   note: '`kmax`, `k_max` -- Scharf 2022 Eq. 1 and Table 2 notation (`kmax [h-1]`, "maximum
     adsorption rate constant").'
   from: bullet
