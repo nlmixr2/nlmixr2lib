@@ -6480,6 +6480,8 @@ navbar:
         href: articles/Swierczek_2020_pde_inhibitors_endotoxemia.html
       - text: "GRMS55 mouse (Swierczek 2021)"
         href: articles/Swierczek_2021_GRMS55_mouse.html
+      - text: "GRT6018 (Khalil 2025)"
+        href: articles/Khalil_2025_GRT6018.html
       - text: "GSK3532795 (Hwang 2017)"
         href: articles/Hwang_2017_GSK3532795.html
       - text: "Ga68hadotatate (Siebinga 2023)"
@@ -19081,6 +19083,7 @@ articles:
   - articles/Keutzer_2020_rifampicin
   - articles/Keutzer_2023_linezolid
   - articles/Khalil_2020_tapentadol
+  - articles/Khalil_2025_GRT6018
   - articles/Khamwan_2016_fdg
   - articles/KhanAsa_2020_voriconazole
   - articles/Khan_2015_ciprofloxacin
