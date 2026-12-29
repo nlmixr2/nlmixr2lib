@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zheng 2021 palbociclib PFS Cox model ([doi:10.1007/s11523-020-00771-5](https://doi.org/10.1007/s11523-020-00771-5)) -- postmenopausal women with HR-positive, HER2-negative advanced breast cancer (PALOMA-2).
+- Add van Donge 2021 serum creatinine with amikacin or vancomycin exposure ([doi:10.3390/ijerph18020662](https://doi.org/10.3390/ijerph18020662)) -- extremely low birth weight neonates.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
