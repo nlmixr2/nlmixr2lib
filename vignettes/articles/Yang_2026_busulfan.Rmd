@@ -72,10 +72,10 @@ The same information is available programmatically via
 | Combined proportional + additive residual error | structure | Results; Table 2; `run201.cpp` `$TABLE` |
 | `lcl` (`theta_CL`) | 5.5 L/h | Table 2 (RSE 4.7%) |
 | `lvc` (`theta_V`) | 17.5 L | Table 2 (RSE 4.4%) |
-| `e_wt_cl` (`theta_WT-CL`) | 0.83 | Table 2 (RSE 8.2%) |
-| `e_wt_vc` (`theta_WT-V`) | 0.898 | Table 2 (RSE 7%) |
-| `e_cycle2_cl` (`theta_infu2-CL`) | -0.104 | Table 2 (RSE 16.2%) |
-| `e_cycle3_cl` (`theta_infu3-CL`) | -0.13 | Table 2 (RSE 25.8%) |
+| `cov_wt_cl` (`theta_WT-CL`) | 0.83 | Table 2 (RSE 8.2%) |
+| `cov_wt_vc` (`theta_WT-V`) | 0.898 | Table 2 (RSE 7%) |
+| `cov_cycle2_cl` (`theta_infu2-CL`) | -0.104 | Table 2 (RSE 16.2%) |
+| `cov_cycle3_cl` (`theta_infu3-CL`) | -0.13 | Table 2 (RSE 25.8%) |
 | `etalcl` variance | 0.119 | Table 2 (CV 35.5%) |
 | `etalcl`-`etalvc` covariance | 0.0923 | Table 2 (`omega2_CL-V`) |
 | `etalvc` variance | 0.0961 | Table 2 (CV 31.8%) |

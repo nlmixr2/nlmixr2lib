@@ -49,9 +49,9 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Structure: two-compartment, IV bolus into central | n/a | Results, 'Population PK model' |
-| `cl = exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl` | n/a | Methods covariate equation; Table 2 row 'CL (L/h) = theta1 x (CrCL/80)^theta2' |
+| `cl = exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl` | n/a | Methods covariate equation; Table 2 row 'CL (L/h) = theta1 x (CrCL/80)^theta2' |
 | `lcl` | log(2.86) L/h | Table 2, Model 2, theta1 (RSE 3.26%) |
-| `e_crcl_cl` | 0.79 | Table 2, Model 2, theta2 (RSE 10.6%) |
+| `cov_crcl_cl` | 0.79 | Table 2, Model 2, theta2 (RSE 10.6%) |
 | `lvc` | log(5.2) L | Table 2, Model 2, Vc (RSE 6.89%) |
 | `lq` | log(10.9) L/h | Table 2, Model 2, Q (RSE 11.9%) |
 | `lvp` | log(4.56) L | Table 2, Model 2, Vp (RSE 3.07%) |
@@ -220,7 +220,7 @@ closed_form <- function(t, dose, cl, vc, q, vp) {
 }
 typ <- typ |>
   dplyr::mutate(
-    cl_typ = exp(th[["lcl"]]) * (CRCL / 80)^th[["e_crcl_cl"]],
+    cl_typ = exp(th[["lcl"]]) * (CRCL / 80)^th[["cov_crcl_cl"]],
     Cc_cf = closed_form(time, 2000, cl_typ, exp(th[["lvc"]]), exp(th[["lq"]]), exp(th[["lvp"]]))
   )
 rel_err <- max(abs(typ$Cc / typ$Cc_cf - 1))

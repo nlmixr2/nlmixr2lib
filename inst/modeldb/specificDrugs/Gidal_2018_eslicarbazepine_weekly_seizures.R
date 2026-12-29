@@ -184,10 +184,10 @@ Gidal_2018_eslicarbazepine_weekly_seizures <- function() {
 
     # ----- Baseline weekly seizure count (additive covariate shifts) ---
     lrbase <- log(2.17) ; label("Mean baseline seizure frequency for a 37-year-old Rest-of-World patient (seizures/week)")  # Table S-9, 'Mean baseline seizure frequency (per week)' 2.17, 3.6% SEM; Eqs. E-11 and E-12
-    e_region_westerneurope_rbase <- 0.751 ; label("Additive shift in the baseline weekly seizure count for a Western European versus a Rest-of-World study site (seizures/week)")  # Table S-9, 'Additive shift for Western Europe on baseline seizure frequency' 0.751, 26.5% SEM
-    e_region_latinamerica_rbase <- 0.958 ; label("Additive shift in the baseline weekly seizure count for a Latin American versus a Rest-of-World study site (seizures/week)")  # Table S-9, 'Additive shift for Latin America on baseline seizure frequency' 0.958, 18.8% SEM
-    e_region_northamerica_rbase <- 1.12 ; label("Additive shift in the baseline weekly seizure count for a North American versus a Rest-of-World study site (seizures/week)")  # Table S-9, 'Additive shift for North America on baseline seizure frequency' 1.12, 18.1% SEM
-    e_age_rbase <- -0.0243 ; label("Change in the baseline weekly seizure count per year of age above 37 years (seizures/week/year)")  # Table S-9, 'Slope for age on baseline seizure frequency (seizures per week per year of age)' -0.0243, 20.6% SEM
+    cov_region_westerneurope_rbase <- 0.751 ; label("Additive shift in the baseline weekly seizure count for a Western European versus a Rest-of-World study site (seizures/week)")  # Table S-9, 'Additive shift for Western Europe on baseline seizure frequency' 0.751, 26.5% SEM
+    cov_region_latinamerica_rbase <- 0.958 ; label("Additive shift in the baseline weekly seizure count for a Latin American versus a Rest-of-World study site (seizures/week)")  # Table S-9, 'Additive shift for Latin America on baseline seizure frequency' 0.958, 18.8% SEM
+    cov_region_northamerica_rbase <- 1.12 ; label("Additive shift in the baseline weekly seizure count for a North American versus a Rest-of-World study site (seizures/week)")  # Table S-9, 'Additive shift for North America on baseline seizure frequency' 1.12, 18.1% SEM
+    cov_age_rbase <- -0.0243 ; label("Change in the baseline weekly seizure count per year of age above 37 years (seizures/week/year)")  # Table S-9, 'Slope for age on baseline seizure frequency (seizures per week per year of age)' -0.0243, 20.6% SEM
 
     # ----- Maximum effect and its time / exposure split -----
     emax <- 0.560 ; label("Maximum fractional reduction in the weekly seizure count attributable to time and eslicarbazepine exposure combined (fraction)")  # Table S-9, 'Emax due to time and Cav-ss (maximum fractional reduction in weekly seizure frequency)' 0.560, 8.9% SEM. Matches the main text's 'maximum reduction from baseline of 56% during treatment with ESL'
@@ -223,10 +223,10 @@ Gidal_2018_eslicarbazepine_weekly_seizures <- function() {
     # The covariate shifts are absolute seizures per week added to the
     # 2.17 typical value; the exponential IIV then scales the sum.
     seizweek_base <- (exp(lrbase) +
-      e_region_westerneurope_rbase * REGION_WESTERNEUROPE +
-      e_region_latinamerica_rbase * REGION_LATINAMERICA +
-      e_region_northamerica_rbase * REGION_NORTHAMERICA +
-      e_age_rbase * (AGE - 37)) *
+      cov_region_westerneurope_rbase * REGION_WESTERNEUROPE +
+      cov_region_latinamerica_rbase * REGION_LATINAMERICA +
+      cov_region_northamerica_rbase * REGION_NORTHAMERICA +
+      cov_age_rbase * (AGE - 37)) *
       exp(etalrbase)
 
     # ----- Drug component (Eq. E-13) -----

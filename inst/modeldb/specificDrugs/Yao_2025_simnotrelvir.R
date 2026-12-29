@@ -152,11 +152,11 @@ Yao_2025_simnotrelvir <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability, fasted, ritonavir given with the dose (unitless)") # Table S5: F1 = 1, RSE 0 (reference)
     ltlag <- log(0.447); label("Absorption lag time (h)") # Table S5: ALAG = 0.447 h (RSE 3.4%)
 
-    e_crcl_cl <- 0.39; label("Power exponent of (CRCL/113) on CL (unitless)") # Table S5: CRCL-CL = 0.39 (RSE 26.7%)
-    e_dose_ka <- -0.229; label("Power exponent of DOSE (mg) on Ka (unitless)") # Table S5: DOSE-Ka = -0.229 (RSE 16.2%)
-    e_fed_ka <- 1.51; label("Multiplicative factor on Ka, fed vs fasted (unitless)") # Table S5: FOOD-Ka = 1.51 (RSE 3.6%)
-    e_fed_fdepot <- 1.36; label("Multiplicative factor on F, fed vs fasted (unitless)") # Table S5: FOOD-F1 = 1.36 (RSE 3.0%)
-    e_conmed_rtv_pre12h_fdepot <- 1.15; label("Multiplicative factor on F, ritonavir dosed 12 h before vs with the dose (unitless)") # Table S5: Ritonavir-F1 = 1.15 (RSE 3.9%)
+    cov_crcl_cl <- 0.39; label("Power exponent of (CRCL/113) on CL (unitless)") # Table S5: CRCL-CL = 0.39 (RSE 26.7%)
+    cov_dose_ka <- -0.229; label("Power exponent of DOSE (mg) on Ka (unitless)") # Table S5: DOSE-Ka = -0.229 (RSE 16.2%)
+    cov_fed_ka <- 1.51; label("Multiplicative factor on Ka, fed vs fasted (unitless)") # Table S5: FOOD-Ka = 1.51 (RSE 3.6%)
+    cov_fed_fdepot <- 1.36; label("Multiplicative factor on F, fed vs fasted (unitless)") # Table S5: FOOD-F1 = 1.36 (RSE 3.0%)
+    cov_conmed_rtv_pre12h_fdepot <- 1.15; label("Multiplicative factor on F, ritonavir dosed 12 h before vs with the dose (unitless)") # Table S5: Ritonavir-F1 = 1.15 (RSE 3.9%)
 
     etalcl ~ 0.07037 # Table S5: IIV CL 27.0% CV; omega^2 = log(1 + 0.270^2)
     etalvc ~ 0.51034 # Table S5: IIV V2 81.6% CV; omega^2 = log(1 + 0.816^2)
@@ -175,13 +175,13 @@ Yao_2025_simnotrelvir <- function() {
     oc2 <- (OCC == 2)
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
 
-    ka <- exp(lka + etalka) * DOSE^e_dose_ka * e_fed_ka^FED
-    cl <- exp(lcl + etalcl) * (CRCL / 113)^e_crcl_cl
+    ka <- exp(lka + etalka) * DOSE^cov_dose_ka * cov_fed_ka^FED
+    cl <- exp(lcl + etalcl) * (CRCL / 113)^cov_crcl_cl
     vc <- exp(lvc + etalvc + iov_vc)
     vp <- exp(lvp)
     q <- exp(lq)
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot) * e_fed_fdepot^FED * e_conmed_rtv_pre12h_fdepot^CONMED_RTV_PRE12H
+    fdepot <- exp(lfdepot) * cov_fed_fdepot^FED * cov_conmed_rtv_pre12h_fdepot^CONMED_RTV_PRE12H
 
     kel <- cl / vc
     k12 <- q / vc

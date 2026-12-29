@@ -93,9 +93,9 @@ Johnson_2024_osimertinib_ild_az5104 <- function() {
     # functional form as the osimertinib model of Table 1, with C_i the
     # natural log of the AZ5104 AUCss in nM*h.
     logit_ref           <- -7.46;  label("Logit of the ILD probability for a non-Asian patient at AUC_AZ5104 = 1 nmol*h/L (unitless)")    # Johnson 2024 Table S7, Model 3: Intercept -7.46 (95% CI -10.6, -4.33)
-    e_auc_ild           <- 0.559;  label("Log-odds of ILD per e-fold increase in AZ5104 AUCss (unitless)")                                 # Johnson 2024 Table S7, Model 3: Exposure 0.559 (95% CI 0.135, 0.969)
-    e_race_japanese_ild <- 1.17;   label("Log-odds of ILD for Japanese vs non-Asian patients (unitless)")                                  # Johnson 2024 Table S7, Model 3: Japanese 1.17 (95% CI 0.541, 1.83)
-    e_race_asian_ild    <- -0.551; label("Log-odds of ILD for Asian non-Japanese vs non-Asian patients (unitless)")                        # Johnson 2024 Table S7, Model 3: Asian (non-Japanese) -0.551 (95% CI -1.37, 0.223)
+    cov_auc_ild           <- 0.559;  label("Log-odds of ILD per e-fold increase in AZ5104 AUCss (unitless)")                                 # Johnson 2024 Table S7, Model 3: Exposure 0.559 (95% CI 0.135, 0.969)
+    cov_race_japanese_ild <- 1.17;   label("Log-odds of ILD for Japanese vs non-Asian patients (unitless)")                                  # Johnson 2024 Table S7, Model 3: Japanese 1.17 (95% CI 0.541, 1.83)
+    cov_race_asian_ild    <- -0.551; label("Log-odds of ILD for Asian non-Japanese vs non-Asian patients (unitless)")                        # Johnson 2024 Table S7, Model 3: Asian (non-Japanese) -0.551 (95% CI -1.37, 0.223)
 
     # Binary landmark endpoint with a penalized Bernoulli likelihood and no
     # random effect. The placeholder additive residual exists only so that
@@ -107,8 +107,8 @@ Johnson_2024_osimertinib_ild_az5104 <- function() {
     # Natural-log AUCss, uncentred: logit_ref is the logit at 1 nM*h, far
     # below the observed range. Johnson 2024 quotes expit(logit_ref) =
     # 0.06% as its 'AUCss = 0' placebo extrapolation.
-    logit_ild <- logit_ref + e_auc_ild * log(AUC_AZ5104) +
-      e_race_japanese_ild * RACE_JAPANESE + e_race_asian_ild * RACE_ASIAN
+    logit_ild <- logit_ref + cov_auc_ild * log(AUC_AZ5104) +
+      cov_race_japanese_ild * RACE_JAPANESE + cov_race_asian_ild * RACE_ASIAN
     prob_ild <- expit(logit_ild)
 
     prob_ild ~ add(addSd_prob_ild)

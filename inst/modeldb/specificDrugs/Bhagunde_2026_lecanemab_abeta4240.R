@@ -219,14 +219,14 @@ Bhagunde_2026_lecanemab_abeta4240 <- function() {
     lvp <- fixed(log(2.00));   label("Lecanemab peripheral volume at the reference subject (L)")     # Majid 2024 Table 1: V2 = 2.00 L (RSE 4.09%)
     lq  <- fixed(log(0.00718)); label("Lecanemab intercompartmental clearance (L/h)")                 # Majid 2024 Table 1: Q = 0.00718 L/h (RSE 4.23%)
 
-    e_wt_cl            <- fixed(0.353);  label("Power exponent for body weight on CL, (WT/72)^e (unitless)")            # Majid 2024 Table 1: Weight ~ CL exponent 0.353
-    e_alb_cl           <- fixed(-0.374); label("Power exponent for serum albumin on CL, (ALB/43)^e (unitless)")         # Majid 2024 Table 1: Albumin ~ CL exponent -0.374
-    e_sexf_cl          <- fixed(0.791);  label("Ratio of CL in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1: Females ~ CL ratio to males 0.791
-    e_ada_pos_cl       <- fixed(1.13);   label("Ratio of CL in ADA-positive to ADA-negative subjects, applied as e^ADA_POS (unitless)")  # Majid 2024 Table 1: ADA positive ~ CL ratio 1.13
-    e_wt_vc            <- fixed(0.513);  label("Power exponent for body weight on V1, (WT/72)^e (unitless)")            # Majid 2024 Table 1: Weight ~ V1 exponent 0.513
-    e_sexf_vc          <- fixed(0.868);  label("Ratio of V1 in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1: Females ~ V1 ratio to males 0.868
-    e_race_japanese_vc <- fixed(0.920);  label("Ratio of V1 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1: Japanese ethnicity ~ V1 ratio 0.920
-    e_race_japanese_vp <- fixed(0.671);  label("Ratio of V2 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1: Japanese ethnicity ~ V2 ratio 0.671
+    cov_wt_cl            <- fixed(0.353);  label("Power exponent for body weight on CL, (WT/72)^e (unitless)")            # Majid 2024 Table 1: Weight ~ CL exponent 0.353
+    cov_alb_cl           <- fixed(-0.374); label("Power exponent for serum albumin on CL, (ALB/43)^e (unitless)")         # Majid 2024 Table 1: Albumin ~ CL exponent -0.374
+    cov_sexf_cl          <- fixed(0.791);  label("Ratio of CL in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1: Females ~ CL ratio to males 0.791
+    cov_ada_pos_cl       <- fixed(1.13);   label("Ratio of CL in ADA-positive to ADA-negative subjects, applied as e^ADA_POS (unitless)")  # Majid 2024 Table 1: ADA positive ~ CL ratio 1.13
+    cov_wt_vc            <- fixed(0.513);  label("Power exponent for body weight on V1, (WT/72)^e (unitless)")            # Majid 2024 Table 1: Weight ~ V1 exponent 0.513
+    cov_sexf_vc          <- fixed(0.868);  label("Ratio of V1 in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1: Females ~ V1 ratio to males 0.868
+    cov_race_japanese_vc <- fixed(0.920);  label("Ratio of V1 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1: Japanese ethnicity ~ V1 ratio 0.920
+    cov_race_japanese_vp <- fixed(0.671);  label("Ratio of V2 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1: Japanese ethnicity ~ V2 ratio 0.671
 
     # ---------------------------------------------------------------- #
     # Plasma Abeta42/40 indirect-response PD model                      #
@@ -236,12 +236,12 @@ Bhagunde_2026_lecanemab_abeta4240 <- function() {
     lkout  <- log(1.51);      label("First-order degradation rate constant of the plasma Abeta42/40 pool (1/year)")  # Bhagunde 2026 Table 1: Kout = 1.51 /year (RSE 9.63%), t1/2 = ln(2)/1.51 = 0.46 year, matching the paper approximately 0.5 years
     lslope <- log(0.000704);  label("Linear slope of the lecanemab-concentration effect on Abeta42/40 production (1/(ug/mL))")  # Bhagunde 2026 Table 1: Slope for lecanemab exposure effect = 0.000704 per ug/mL (RSE 3.89%)
 
-    e_age_rbase            <- -0.00181; label("Log-linear coefficient for age on baseline Abeta42/40, exp(e * (AGE - 72)) (1/year)")            # Bhagunde 2026 Table 1: Age on baseline (exponential) = -0.00181 (RSE 15.4%)
-    e_apoe4_carrier_rbase  <- 0.0138;   label("Log-linear coefficient for APOE4-carrier status on baseline Abeta42/40, exp(e * APOE4_CARRIER) (unitless)")  # Bhagunde 2026 Table 1: APOE4 carrier on baseline = 0.0138 (RSE 26.9%)
-    e_race_japanese_rbase  <- 0.0346;   label("Log-linear coefficient for Japanese race on baseline Abeta42/40, exp(e * RACE_JAPANESE) (unitless)")  # Bhagunde 2026 Table 1: Japanese (vs others) on baseline = 0.0346 (RSE 14.4%)
-    e_sexf_rbase           <- -0.00888; label("Log-linear coefficient for female sex on baseline Abeta42/40, exp(e * SEXF) (unitless)")            # Bhagunde 2026 Table 1: Females (vs males) on baseline = -0.00888 (RSE 38.3%)
-    e_age_slope            <- 0.0193;   label("Log-linear coefficient for age on SLOPE, exp(e * (AGE - 72)) (1/year)")                          # Bhagunde 2026 Table 1: Age on slope (exponential) = 0.0193 (RSE 19.4%)
-    e_wt_slope             <- -0.00602; label("Log-linear coefficient for body weight on SLOPE, exp(e * (WT - 72)) (1/kg)")                     # Bhagunde 2026 Table 1: Weight on slope (exponential) = -0.00602 (RSE 25.4%)
+    cov_age_rbase            <- -0.00181; label("Log-linear coefficient for age on baseline Abeta42/40, exp(e * (AGE - 72)) (1/year)")            # Bhagunde 2026 Table 1: Age on baseline (exponential) = -0.00181 (RSE 15.4%)
+    cov_apoe4_carrier_rbase  <- 0.0138;   label("Log-linear coefficient for APOE4-carrier status on baseline Abeta42/40, exp(e * APOE4_CARRIER) (unitless)")  # Bhagunde 2026 Table 1: APOE4 carrier on baseline = 0.0138 (RSE 26.9%)
+    cov_race_japanese_rbase  <- 0.0346;   label("Log-linear coefficient for Japanese race on baseline Abeta42/40, exp(e * RACE_JAPANESE) (unitless)")  # Bhagunde 2026 Table 1: Japanese (vs others) on baseline = 0.0346 (RSE 14.4%)
+    cov_sexf_rbase           <- -0.00888; label("Log-linear coefficient for female sex on baseline Abeta42/40, exp(e * SEXF) (unitless)")            # Bhagunde 2026 Table 1: Females (vs males) on baseline = -0.00888 (RSE 38.3%)
+    cov_age_slope            <- 0.0193;   label("Log-linear coefficient for age on SLOPE, exp(e * (AGE - 72)) (1/year)")                          # Bhagunde 2026 Table 1: Age on slope (exponential) = 0.0193 (RSE 19.4%)
+    cov_wt_slope             <- -0.00602; label("Log-linear coefficient for body weight on SLOPE, exp(e * (WT - 72)) (1/kg)")                     # Bhagunde 2026 Table 1: Weight on slope (exponential) = -0.00602 (RSE 25.4%)
 
     # Lecanemab PK interindividual variability, fixed from Majid 2024. Majid
     # 2024 Table 1 defines "CV%, square root of variance x 100", so each PK
@@ -267,11 +267,11 @@ Bhagunde_2026_lecanemab_abeta4240 <- function() {
     age_ref      <- 72     # years; Bhagunde 2026 Section 3.2.1 reference subject
 
     # Individual lecanemab PK parameters (Majid 2024 Table 1 equations)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl * (ALB / alb_ref)^e_alb_cl *
-      e_sexf_cl^SEXF * e_ada_pos_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc * e_sexf_vc^SEXF *
-      e_race_japanese_vc^RACE_JAPANESE
-    vp <- exp(lvp + etalvp) * e_race_japanese_vp^RACE_JAPANESE
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl * (ALB / alb_ref)^cov_alb_cl *
+      cov_sexf_cl^SEXF * cov_ada_pos_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc * cov_sexf_vc^SEXF *
+      cov_race_japanese_vc^RACE_JAPANESE
+    vp <- exp(lvp + etalvp) * cov_race_japanese_vp^RACE_JAPANESE
     q  <- exp(lq)
 
     kel <- cl / vc
@@ -280,12 +280,12 @@ Bhagunde_2026_lecanemab_abeta4240 <- function() {
 
     # Individual plasma Abeta42/40 PD parameters
     rbase <- exp(lrbase + etalrbase) *
-      exp(e_age_rbase * (AGE - age_ref) +
-            e_apoe4_carrier_rbase * APOE4_CARRIER +
-            e_race_japanese_rbase * RACE_JAPANESE +
-            e_sexf_rbase * SEXF)
+      exp(cov_age_rbase * (AGE - age_ref) +
+            cov_apoe4_carrier_rbase * APOE4_CARRIER +
+            cov_race_japanese_rbase * RACE_JAPANESE +
+            cov_sexf_rbase * SEXF)
     slope <- exp(lslope + etalslope) *
-      exp(e_age_slope * (AGE - age_ref) + e_wt_slope * (WT - wt_ref))
+      exp(cov_age_slope * (AGE - age_ref) + cov_wt_slope * (WT - wt_ref))
     kout  <- exp(lkout) / hrs_per_year
     kin   <- rbase * kout    # Bhagunde 2026: Kin is set so the untreated pool sits at baseline
 

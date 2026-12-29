@@ -80,9 +80,9 @@ Moes_2014_tacrolimus <- function() {
 
     # Covariate effects: Table 4 Final model; functional forms from the
     # control stream $PK block (supplementary model 3).
-    e_cyp3a5_expr_cl <- 0.52; label("Fractional increase in CL for CYP3A5*1 carriers (fraction)") # Table 4 'CYP3A5*3 on CL/F' = 0.52 (RSE 26%); $PK TVVCL = THETA(3)*(1+COV1), COV1 = THETA(8) if CYP3A53 > 1
-    e_hct_cl <- -0.587; label("Power exponent of hematocrit / 34.1% on CL (unitless)") # Table 4 'HTC on CL/F + IOV F' = -0.587 (RSE 35%); $PK TVCL = TVVCL*((HT/0.341)**THETA(10))
-    e_pred_dose_low_fdepot <- 0.314; label("Fractional increase in bioavailability at prednisolone <= 25 mg/day (fraction)") # Table 4 'DDPR <= 25 mg (IOV F)' = 0.314 (RSE 27%); $PK F1 = THETA(4)*EXP(ETA(3)+IOV)*(1+COV2), COV2 = THETA(9) if PREDGROUP > 1
+    cov_cyp3a5_expr_cl <- 0.52; label("Fractional increase in CL for CYP3A5*1 carriers (fraction)") # Table 4 'CYP3A5*3 on CL/F' = 0.52 (RSE 26%); $PK TVVCL = THETA(3)*(1+COV1), COV1 = THETA(8) if CYP3A53 > 1
+    cov_hct_cl <- -0.587; label("Power exponent of hematocrit / 34.1% on CL (unitless)") # Table 4 'HTC on CL/F + IOV F' = -0.587 (RSE 35%); $PK TVCL = TVVCL*((HT/0.341)**THETA(10))
+    cov_pred_dose_low_fdepot <- 0.314; label("Fractional increase in bioavailability at prednisolone <= 25 mg/day (fraction)") # Table 4 'DDPR <= 25 mg (IOV F)' = 0.314 (RSE 27%); $PK F1 = THETA(4)*EXP(ETA(3)+IOV)*(1+COV2), COV2 = THETA(9) if PREDGROUP > 1
 
     # IIV: Table 4 Final model, reported as CV%; omega^2 = log(1 + CV^2).
     # The control stream estimates a CL-Vc-F covariance block ($OMEGA
@@ -110,12 +110,12 @@ Moes_2014_tacrolimus <- function() {
     iov_fdepot <- (OCC == 1) * etaiov_lfdepot_1 + (OCC == 2) * etaiov_lfdepot_2
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 + e_cyp3a5_expr_cl * CYP3A5_EXPR) * (HCT / 34.1)^e_hct_cl
+    cl <- exp(lcl + etalcl) * (1 + cov_cyp3a5_expr_cl * CYP3A5_EXPR) * (HCT / 34.1)^cov_hct_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * (1 + e_pred_dose_low_fdepot * pred_low)
+    fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * (1 + cov_pred_dose_low_fdepot * pred_low)
 
     kel <- cl / vc
     k12 <- q / vc

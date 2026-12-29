@@ -153,11 +153,11 @@ Paioni_2021_gentamicin <- function() {
     # ----- Covariate effects (Paioni 2021 Table 3) -----
     # Each enters as (ln(cov) - ln(ref)) on the log parameter, i.e. a power
     # of (cov / ref).
-    e_wt_cl <- 1.219; label("Power exponent of (WT / 4 kg) on CL (unitless)") # Paioni 2021 Table 3 'q5, D ln(body weight, kg)' = 1.219
-    e_creat_cl <- -0.964; label("Power exponent of (CREAT / 27 umol/L) on CL (unitless)") # Paioni 2021 Table 3 'q6, D ln(serum creatinine, uM)' = -0.964
-    e_bun_cl <- -0.168; label("Power exponent of (BUN / 3 mmol/L) on CL (unitless)") # Paioni 2021 Table 3 'q7, D ln(serum urea, mM)' = -0.168
-    e_wt_vparea <- 0.974; label("Power exponent of (WT / 4 kg) on V2' (unitless)") # Paioni 2021 Table 3 'q8, D ln(body weight, kg)' = 0.974
-    e_wt_vc <- 0.688; label("Power exponent of (WT / 4 kg) on V1 (unitless)") # Paioni 2021 Table 3 'q9, D ln(body weight, kg)' = 0.688
+    cov_wt_cl <- 1.219; label("Power exponent of (WT / 4 kg) on CL (unitless)") # Paioni 2021 Table 3 'q5, D ln(body weight, kg)' = 1.219
+    cov_creat_cl <- -0.964; label("Power exponent of (CREAT / 27 umol/L) on CL (unitless)") # Paioni 2021 Table 3 'q6, D ln(serum creatinine, uM)' = -0.964
+    cov_bun_cl <- -0.168; label("Power exponent of (BUN / 3 mmol/L) on CL (unitless)") # Paioni 2021 Table 3 'q7, D ln(serum urea, mM)' = -0.168
+    cov_wt_vparea <- 0.974; label("Power exponent of (WT / 4 kg) on V2' (unitless)") # Paioni 2021 Table 3 'q8, D ln(body weight, kg)' = 0.974
+    cov_wt_vc <- 0.688; label("Power exponent of (WT / 4 kg) on V1 (unitless)") # Paioni 2021 Table 3 'q9, D ln(body weight, kg)' = 0.688
 
     # ----- Inter-individual variability (Paioni 2021 Table 3) -----
     # Table 3 heading 'Variance of the random effects (inter-individual
@@ -184,9 +184,9 @@ Paioni_2021_gentamicin <- function() {
   model({
     # Individual parameters in the source's parameterisation (Table 3
     # equations), converted from per-day to per-hour.
-    cl <- exp(lcl + etalcl + e_wt_cl * log(WT / 4) + e_creat_cl * log(CREAT / 27) + e_bun_cl * log(BUN / 3)) / 24
-    vc <- exp(lvc + etalvc + e_wt_vc * log(WT / 4))
-    vparea <- exp(lvparea + etalvparea + e_wt_vparea * log(WT / 4))
+    cl <- exp(lcl + etalcl + cov_wt_cl * log(WT / 4) + cov_creat_cl * log(CREAT / 27) + cov_bun_cl * log(BUN / 3)) / 24
+    vc <- exp(lvc + etalvc + cov_wt_vc * log(WT / 4))
+    vparea <- exp(lvparea + etalvparea + cov_wt_vparea * log(WT / 4))
     alpha <- exp(lalpha) / 24
 
     # Terminal rate constant (Section 2.3: lambda_z = CL / (V1 + V2')) and

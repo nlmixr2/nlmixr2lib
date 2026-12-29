@@ -27,7 +27,7 @@ Choi_2018_metformin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (single-agent metformin tablet; the typical-value reference for the structural Ka and the implicit relative bioavailability F = 1.0 in Choi 2018 Table 3)",
-      notes = "Per-subject (per-occasion) binary covariate. 1 = subject received the metformin-containing fixed-dose-combination (FDC) tablet during this occasion; 0 = subject received the single-agent metformin tablet. The paper does not name the specific co-formulant drug; typical Korean metformin FDC products co-formulate metformin with sitagliptin, glimepiride, vildagliptin, or dapagliflozin. The 2-way crossover design assigns each of the 36 subjects to both formulation arms across two periods with a 1-week wash-out, so FORM_FDC is per-occasion (not per-subject). Formulation effects enter the model multiplicatively as power-style coefficients (Choi 2018 Methods Eq. 2: theta_test = theta_ref * X^formulation): ka = exp(lka + etalka) * (e_form_fdc_ka^FORM_FDC) shrinks Ka to 83.0% of its single-agent value when FORM_FDC = 1; f_rel = (e_form_fdc_f^FORM_FDC) shrinks the relative bioavailability to 94.0% of 1 when FORM_FDC = 1. Reference category orientation here (single-agent = 0 = ref) is the opposite of the Wilkins 2008 antitubercular precedent (where FDC = 1 = ref); the canonical column value semantics (1 = FDC, 0 = single-drug tablet) are preserved across both papers.",
+      notes = "Per-subject (per-occasion) binary covariate. 1 = subject received the metformin-containing fixed-dose-combination (FDC) tablet during this occasion; 0 = subject received the single-agent metformin tablet. The paper does not name the specific co-formulant drug; typical Korean metformin FDC products co-formulate metformin with sitagliptin, glimepiride, vildagliptin, or dapagliflozin. The 2-way crossover design assigns each of the 36 subjects to both formulation arms across two periods with a 1-week wash-out, so FORM_FDC is per-occasion (not per-subject). Formulation effects enter the model multiplicatively as power-style coefficients (Choi 2018 Methods Eq. 2: theta_test = theta_ref * X^formulation): ka = exp(lka + etalka) * (cov_form_fdc_ka^FORM_FDC) shrinks Ka to 83.0% of its single-agent value when FORM_FDC = 1; f_rel = (cov_form_fdc_f^FORM_FDC) shrinks the relative bioavailability to 94.0% of 1 when FORM_FDC = 1. Reference category orientation here (single-agent = 0 = ref) is the opposite of the Wilkins 2008 antitubercular precedent (where FDC = 1 = ref); the canonical column value semantics (1 = FDC, 0 = single-drug tablet) are preserved across both papers.",
       source_name = "formulation"
     )
   )
@@ -76,8 +76,8 @@ Choi_2018_metformin <- function() {
     # multiplicative shift X is applied to FORM_FDC = 1 (FDC arm) and the
     # single-agent reference (FORM_FDC = 0) sees no perturbation
     # (X^0 = 1).
-    e_form_fdc_ka <- 0.830 ; label("Multiplicative formulation effect on Ka: ka_FDC = ka_ref * e_form_fdc_ka (unitless)")             # Choi 2018 Table 3: Influence of formulation on Ka = 0.830, RSE 13.1%
-    e_form_fdc_f  <- 0.940 ; label("Multiplicative formulation effect on relative bioavailability F: F_FDC = e_form_fdc_f (unitless)") # Choi 2018 Table 3: Influence of formulation on F = 0.940, RSE 2.02%
+    cov_form_fdc_ka <- 0.830 ; label("Multiplicative formulation effect on Ka: ka_FDC = ka_ref * cov_form_fdc_ka (unitless)")             # Choi 2018 Table 3: Influence of formulation on Ka = 0.830, RSE 13.1%
+    cov_form_fdc_f  <- 0.940 ; label("Multiplicative formulation effect on relative bioavailability F: F_FDC = cov_form_fdc_f (unitless)") # Choi 2018 Table 3: Influence of formulation on F = 0.940, RSE 2.02%
 
     # ====================================================================
     # IIV (Choi 2018 Table 3). CV% on the log-normal scale; the internal
@@ -109,8 +109,8 @@ Choi_2018_metformin <- function() {
     # covariate per Choi 2018 Methods Eq. 2 (theta_test = theta_ref *
     # X^formulation); the single-agent reference (FORM_FDC = 0) recovers
     # the bare typical Ka via X^0 = 1, and the FDC arm (FORM_FDC = 1)
-    # multiplies it by e_form_fdc_ka = 0.83.
-    ka <- exp(lka + etalka) * (e_form_fdc_ka ^ FORM_FDC)
+    # multiplies it by cov_form_fdc_ka = 0.83.
+    ka <- exp(lka + etalka) * (cov_form_fdc_ka ^ FORM_FDC)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
@@ -125,7 +125,7 @@ Choi_2018_metformin <- function() {
     # 2.02%) applied as theta_test = theta_ref * X^formulation, with the
     # single-agent F implicitly = 1. f_rel = X^FORM_FDC is therefore 1.0
     # at FORM_FDC = 0 and 0.94 at FORM_FDC = 1.
-    f_rel <- e_form_fdc_f ^ FORM_FDC
+    f_rel <- cov_form_fdc_f ^ FORM_FDC
 
     # Micro-constants for the 2-compartment disposition
     kel <- cl / vc

@@ -237,16 +237,16 @@ Gafar_2026_rifampicin <- function() {
     # Methods 'Covariate Model': "with power exponents fixed at 0.75 for
     # clearance and 1 for volume parameters". Hardcoded in the control
     # stream's $PK block rather than estimated as THETAs.
-    e_ffm_clint_max <- fixed(0.75) ; label("Allometric exponent of fat-free mass on CLint,max (unitless)")                                       # control stream ALLMCL = (FFM/41)**0.75
-    e_ffm_vc        <- fixed(1)    ; label("Allometric exponent of fat-free mass on V (unitless)")                                               # control stream ALLMV  = (FFM/41)**1
-    e_ffm_q_liver        <- fixed(0.75) ; label("Allometric exponent of fat-free mass on QH (unitless)")                                              # control stream QH = THETA(7)*(FFM/56)**0.75
-    e_ffm_v_liver        <- fixed(1)    ; label("Allometric exponent of fat-free mass on VH (unitless)")                                              # control stream VH = THETA(9)*(FFM/56)
+    cov_ffm_clint_max <- fixed(0.75) ; label("Allometric exponent of fat-free mass on CLint,max (unitless)")                                       # control stream ALLMCL = (FFM/41)**0.75
+    cov_ffm_vc        <- fixed(1)    ; label("Allometric exponent of fat-free mass on V (unitless)")                                               # control stream ALLMV  = (FFM/41)**1
+    cov_ffm_q_liver        <- fixed(0.75) ; label("Allometric exponent of fat-free mass on QH (unitless)")                                              # control stream QH = THETA(7)*(FFM/56)**0.75
+    cov_ffm_v_liver        <- fixed(1)    ; label("Allometric exponent of fat-free mass on VH (unitless)")                                              # control stream VH = THETA(9)*(FFM/56)
 
     # ----- Country / formulation effects on prehepatic bioavailability ----
     # Reported in Table 2 as percentage changes; the control stream carries
     # them as multiplicative factors raised to the country indicator.
-    e_region_canada_fdepot  <- 0.782 ; label("Multiplicative effect of Canadian enrolment (Rofact capsules) on prehepatic bioavailability (unitless)")                    # Table 2 -21.8% (RSE 3.3%, 90% CI -27.9 to -18.0); 1 - 0.782 = 0.218; control stream $THETA (0, 0.782) ;[BIOFRM1]
-    e_region_vietnam_fdepot <- 0.877 ; label("Multiplicative effect of Vietnamese enrolment (Svizera / Mekophar capsules) on prehepatic bioavailability (unitless)")      # Table 2 -12.3% (RSE 3.6%, 90% CI -17.7 to -7.9); 1 - 0.877 = 0.123; control stream $THETA (0, 0.877) ;[BIOFRM2]
+    cov_region_canada_fdepot  <- 0.782 ; label("Multiplicative effect of Canadian enrolment (Rofact capsules) on prehepatic bioavailability (unitless)")                    # Table 2 -21.8% (RSE 3.3%, 90% CI -27.9 to -18.0); 1 - 0.782 = 0.218; control stream $THETA (0, 0.782) ;[BIOFRM1]
+    cov_region_vietnam_fdepot <- 0.877 ; label("Multiplicative effect of Vietnamese enrolment (Svizera / Mekophar capsules) on prehepatic bioavailability (unitless)")      # Table 2 -12.3% (RSE 3.6%, 90% CI -17.7 to -7.9); 1 - 0.877 = 0.123; control stream $THETA (0, 0.877) ;[BIOFRM2]
 
     # =======================================================================
     # Between-subject variability. Table 2 reports CV%, computed with the
@@ -312,15 +312,15 @@ Gafar_2026_rifampicin <- function() {
     #     in play: 41 kg (the cohort median) for the estimated disposition
     #     parameters and 56 kg (the fat-free mass of a 70 kg reference adult)
     #     for the fixed hepatic physiology, per Table 2 footnotes b and c.
-    allm_cl <- (FFM / 41)^e_ffm_clint_max
-    allm_v  <- (FFM / 41)^e_ffm_vc
-    allm_qh <- (FFM / 56)^e_ffm_q_liver
-    allm_vh <- (FFM / 56)^e_ffm_v_liver
+    allm_cl <- (FFM / 41)^cov_ffm_clint_max
+    allm_v  <- (FFM / 41)^cov_ffm_vc
+    allm_qh <- (FFM / 56)^cov_ffm_q_liver
+    allm_vh <- (FFM / 56)^cov_ffm_v_liver
 
     # --- 3. Country / formulation effect on prehepatic bioavailability. ----
     #     control stream: BIOFRM = (THETA(11)**FRM1) * (THETA(12)**FRM2)
-    bio_form <- e_region_canada_fdepot^REGION_CANADA *
-                e_region_vietnam_fdepot^REGION_VIETNAM
+    bio_form <- cov_region_canada_fdepot^REGION_CANADA *
+                cov_region_vietnam_fdepot^REGION_VIETNAM
 
     # --- 4. Individual parameters. ----------------------------------------
     clint_max <- exp(lclint_max + etalclint_max) * allm_cl

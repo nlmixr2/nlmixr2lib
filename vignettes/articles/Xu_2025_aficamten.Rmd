@@ -75,16 +75,16 @@ naming its source location. They are collected here for review.
 | `ltlag_tab` | 0.229 h | Table 1 "Tlag of tablets"; Figure S3 |
 | `ltlag_cap` | 0.248 h | Table 1 "Tlag of capsule"; Figure S3 |
 | `lfdepot` (F1 reference) | 1 (fixed) | Data S1 control stream, `TVF1 = 1 * (...)` |
-| `e_wt_cl_q` | 0.586 | Table 1 "WT on CL/F and Q/F"; Figure S3 |
-| `e_wt_vc_vp` | 0.882 | Table 1 "WT on Vc/F and Vp/F"; Figure S3 |
-| `e_dis_healthy_cl` | 0.356 | Table 1 "Healthy participants on CL/F"; Figure S3 |
-| `e_sexf_cl` | -0.128 | Table 1 "Sex female on CL/F"; Figure S3 |
-| `e_dis_healthy_vp` | 0.266 | Table 1 "Healthy participants on Vp/F"; Figure S3 |
-| `e_sexf_vp` | -0.193 | Table 1 "Sex female on Vp/F"; Figure S3 |
-| `e_fed_ka` | 0.170 | Table 1 "Fasted on Ka"; Figure S3 |
-| `e_fed_highfat_ka` | -0.365 | Table 1 "High fat meal on Ka"; Figure S3 |
-| `e_fed_highfat_tlag` | 0.115 | Table 1 "High fat meal on Tlag"; Figure S3 |
-| `e_fed_highfat_fdepot` | 0.0687 | Table 1 "High fat meal on F1" (Figure S3 prints 0.0686) |
+| `cov_wt_cl_q` | 0.586 | Table 1 "WT on CL/F and Q/F"; Figure S3 |
+| `cov_wt_vc_vp` | 0.882 | Table 1 "WT on Vc/F and Vp/F"; Figure S3 |
+| `cov_dis_healthy_cl` | 0.356 | Table 1 "Healthy participants on CL/F"; Figure S3 |
+| `cov_sexf_cl` | -0.128 | Table 1 "Sex female on CL/F"; Figure S3 |
+| `cov_dis_healthy_vp` | 0.266 | Table 1 "Healthy participants on Vp/F"; Figure S3 |
+| `cov_sexf_vp` | -0.193 | Table 1 "Sex female on Vp/F"; Figure S3 |
+| `cov_fed_ka` | 0.170 | Table 1 "Fasted on Ka"; Figure S3 |
+| `cov_fed_highfat_ka` | -0.365 | Table 1 "High fat meal on Ka"; Figure S3 |
+| `cov_fed_highfat_tlag` | 0.115 | Table 1 "High fat meal on Tlag"; Figure S3 |
+| `cov_fed_highfat_fdepot` | 0.0687 | Table 1 "High fat meal on F1" (Figure S3 prints 0.0686) |
 | `etalcl` | 0.0793 (28.7% CV) | Table 1 |
 | `etalvc` | 2.35 (308% CV) | Table 1 |
 | `etalvp` | 0.041 (20.5% CV) | Table 1 |
@@ -613,7 +613,7 @@ that are worth gating differently.
 healthy/oHCM AUCtau ratio must be exactly `1 / (1 + 0.356)`, since `DIS_HEALTHY`
 enters CL/F proportionally and AUCtau at steady state is `Dose / (CL/F)`. This
 is deterministic, so it is asserted to four decimal places and would catch any
-error in `e_dis_healthy_cl` or in how it is applied.
+error in `cov_dis_healthy_cl` or in how it is applied.
 
 ```{r assert-dis-healthy}
 matched <- dplyr::bind_rows(

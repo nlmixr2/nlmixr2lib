@@ -95,12 +95,12 @@ below collects every equation and parameter across all three models.
 | `lrbase` (`S0`, baseline) | `log(4.3)` (CI 4.0-4.7) | `log(5.5)` (CI 5.0-5.9) | `log(20.5)` (CI 19.6-21.5) | `points` | Table 1 (p. 1228) |
 | `ltsmax_updrs_part*` (`theta`, plateau) | `log(16.2)` (CI 14.3-18.2) | `log(21.3)` (CI 19.2-23.6) | `log(43.3)` (CI 40.7-46.2) | `points` | Table 1 (p. 1228) |
 | `ltprog` (`Tprog`, scale) | `log(69)` (CI 53-91) | `log(84)` (CI 68-104) | `log(122)` (CI 99-151) | `points * year` | Table 1 (p. 1228) |
-| `e_dose_levodopa_equivalent_updrs_part*` (`alpha`) | `+0.2` (CI 0 to +0.4) | `-0.5` (CI -0.7 to -0.3) | `-0.6` (CI -1.13 to -0.1) | `points / norm LEDD` | Table 1 (p. 1228) |
+| `cov_dose_levodopa_equivalent_updrs_part*` (`alpha`) | `+0.2` (CI 0 to +0.4) | `-0.5` (CI -0.7 to -0.3) | `-0.6` (CI -1.13 to -0.1) | `points / norm LEDD` | Table 1 (p. 1228) |
 | `dose_levodopa_equivalent_ref` | `fixed(200)` | `fixed(200)` | `fixed(200)` | `mg/day` | Results (p. 1229): "approximately 200 mg" |
 | `etalrbase` (log-normal IIV) | `log(0.75^2 + 1)` (75% CV) | `log(0.69^2 + 1)` (69% CV) | `log(0.41^2 + 1)` (41% CV) | variance | Table 1 (p. 1228), Supplement (p. 5) |
 | `etaltsmax_updrs_part*` (log-normal IIV) | `log(0.25^2 + 1)` (25% CV) | `log(0.21^2 + 1)` (21% CV) | `log(0.23^2 + 1)` (23% CV) | variance | Table 1 (p. 1228), Supplement (p. 5) |
 | `etaltprog` (log-normal IIV) | `log(0.91^2 + 1)` (91% CV) | `log(0.81^2 + 1)` (81% CV) | `log(0.87^2 + 1)` (87% CV) | variance | Table 1 (p. 1228), Supplement (p. 5) |
-| `etae_dose_levodopa_equivalent_updrs_part*` (normal IIV) | `2.8^2 = 7.84` (SD 2.8) | `2.8^2 = 7.84` (SD 2.8) | `2.8^2 = 7.84` (SD 2.8) | `points^2` | Table 1 (p. 1228), Supplement (p. 5) |
+| `etacov_dose_levodopa_equivalent_updrs_part*` (normal IIV) | `2.8^2 = 7.84` (SD 2.8) | `2.8^2 = 7.84` (SD 2.8) | `2.8^2 = 7.84` (SD 2.8) | `points^2` | Table 1 (p. 1228), Supplement (p. 5) |
 | `addSd_updrs_part1` (`a`, combined1) | `1.8` | n/a | n/a | `points` | Supplement (p. 5); Results (p. 1228) rounds to ~2 |
 | `propSd_updrs_part*` (`b`) | `0.3` (30%, combined1) | `0.4` (40%, prop) | `0.2` (20%, prop) | fraction | Supplement (p. 5), Results (p. 1228) |
 

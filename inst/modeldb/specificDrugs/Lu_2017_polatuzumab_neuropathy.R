@@ -46,7 +46,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value. Two distinct reference values: (1) Lu 2019 PK side uses 75 kg as the allometric reference (power effects on acMMAE CL_SS exponent 0.73 and on Vc/Vp/Q shared exponent 0.50); (2) Lu 2017 TTE side uses 80 kg as the centering reference (linear effect on log-hazard via `e_wt_haz * (WT - 80)`). Same physical column, two independent normalizations.",
+      notes = "Time-fixed baseline value. Two distinct reference values: (1) Lu 2019 PK side uses 75 kg as the allometric reference (power effects on acMMAE CL_SS exponent 0.73 and on Vc/Vp/Q shared exponent 0.50); (2) Lu 2017 TTE side uses 80 kg as the centering reference (linear effect on log-hazard via `cov_wt_haz * (WT - 80)`). Same physical column, two independent normalizations.",
       source_name = "BWT"
     ),
     SEXF = list(
@@ -54,7 +54,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Used on both PK side (Lu 2019 effects on Vc and CL_SS, with value-coding flip from the source NONMEM `SEX = SEXN - 1` male-indicator convention -- see Lu_2019_polatuzumab.R covariateData[[SEXF]]$notes) and TTE PD side (Lu 2017 paper's `female` indicator equals SEXF directly, log-hazard effect `e_sexf_haz * SEXF`).",
+      notes = "Time-fixed. Used on both PK side (Lu 2019 effects on Vc and CL_SS, with value-coding flip from the source NONMEM `SEX = SEXN - 1` male-indicator convention -- see Lu_2019_polatuzumab.R covariateData[[SEXF]]$notes) and TTE PD side (Lu 2017 paper's `female` indicator equals SEXF directly, log-hazard effect `cov_sexf_haz * SEXF`).",
       source_name = "SEXN"
     ),
     ALB = list(
@@ -62,7 +62,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value (SI units). Two distinct reference values: (1) Lu 2019 PK side uses 35 g/L (power effects on CL_SS exponent -0.247); (2) Lu 2017 TTE side uses 39 g/L as the centering reference (linear effect on log-hazard via `e_alb_haz * (ALB - 39)`). Same physical column, two independent normalizations.",
+      notes = "Time-fixed baseline value (SI units). Two distinct reference values: (1) Lu 2019 PK side uses 35 g/L (power effects on CL_SS exponent -0.247); (2) Lu 2017 TTE side uses 39 g/L as the centering reference (linear effect on log-hazard via `cov_alb_haz * (ALB - 39)`). Same physical column, two independent normalizations.",
       source_name = "BALBUM"
     ),
     TUMSZ = list(
@@ -70,7 +70,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "mm^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value. Two distinct reference values: (1) Lu 2019 PK side uses 5000 mm^2 for the linear effect on CL_SS and as the half-maximal Michaelis-Menten anchor for the effect on CL_TIME (`TUMSZ / (1150 + TUMSZ)`); (2) Lu 2017 TTE side uses 3000 mm^2 as the log-normalization reference (linear effect on log-hazard via `e_tumsz_haz * log(TUMSZ / 3000)`). Same physical column, two independent normalizations.",
+      notes = "Time-fixed baseline value. Two distinct reference values: (1) Lu 2019 PK side uses 5000 mm^2 for the linear effect on CL_SS and as the half-maximal Michaelis-Menten anchor for the effect on CL_TIME (`TUMSZ / (1150 + TUMSZ)`); (2) Lu 2017 TTE side uses 3000 mm^2 as the log-normalization reference (linear effect on log-hazard via `cov_tumsz_haz * log(TUMSZ / 3000)`). Same physical column, two independent normalizations.",
       source_name = "BTMBD"
     ),
     CONMED_RITUX = list(
@@ -78,7 +78,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed in the Lu 2017 cohort. Used on both PK side (interpreted as the COMBO_RG anti-CD20-combination indicator; this is exact for the Lu 2017 sub-cohort because no Lu 2017 patient received obinutuzumab combination -- the dataset predates the Pola+G GO29365 / GO29044 studies that motivated the Lu 2019 obinutuzumab branch) and TTE PD side (Lu 2017 paper's `rituximab` indicator equals CONMED_RITUX directly, log-hazard effect `e_conmed_ritux_haz * CONMED_RITUX`).",
+      notes = "Time-fixed in the Lu 2017 cohort. Used on both PK side (interpreted as the COMBO_RG anti-CD20-combination indicator; this is exact for the Lu 2017 sub-cohort because no Lu 2017 patient received obinutuzumab combination -- the dataset predates the Pola+G GO29365 / GO29044 studies that motivated the Lu 2019 obinutuzumab branch) and TTE PD side (Lu 2017 paper's `rituximab` indicator equals CONMED_RITUX directly, log-hazard effect `cov_conmed_ritux_haz * CONMED_RITUX`).",
       source_name = "COMBO"
     ),
     # ----- PK-side-only covariates (Lu 2019) -----
@@ -112,7 +112,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at baseline. Centered at 65 years for the Lu 2017 TTE log-hazard effect `e_age_haz * (AGE - 65)`. Not used by the Lu 2019 PK side (Lu 2019 did not retain age as a covariate).",
+      notes = "Time-fixed at baseline. Centered at 65 years for the Lu 2017 TTE log-hazard effect `cov_age_haz * (AGE - 65)`. Not used by the Lu 2019 PK side (Lu 2019 did not retain age as a covariate).",
       source_name = "AGE"
     ),
     BL_PN_GR1 = list(
@@ -120,7 +120,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed baseline AE status. The Lu 2017 protocol allowed enrollment of patients with grade 1 PN at study entry; this indicator captures that subset. Log-hazard effect `e_bl_pn_gr1_haz * BL_PN_GR1`. Distinct from a Markov-state AE-grade covariate (see `PREV_AE_SCORE` in the canonical register) -- this is time-fixed at baseline and does not update during the analysis window. The Lu 2017 paper reports a sensitivity analysis in which this indicator was replaced by a broader 'history of prior PN' indicator with similar (inconclusive) results.",
+      notes = "Time-fixed baseline AE status. The Lu 2017 protocol allowed enrollment of patients with grade 1 PN at study entry; this indicator captures that subset. Log-hazard effect `cov_bl_pn_gr1_haz * BL_PN_GR1`. Distinct from a Markov-state AE-grade covariate (see `PREV_AE_SCORE` in the canonical register) -- this is time-fixed at baseline and does not update during the analysis window. The Lu 2017 paper reports a sensitivity analysis in which this indicator was replaced by a broader 'history of prior PN' indicator with similar (inconclusive) results.",
       source_name = "BLPN"
     ),
     PRIOR_RADIATION = list(
@@ -128,7 +128,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed at baseline. Log-hazard effect `e_prior_radiation_haz * PRIOR_RADIATION`.",
+      notes = "Time-fixed at baseline. Log-hazard effect `cov_prior_radiation_haz * PRIOR_RADIATION`.",
       source_name = "PRRADIOTX"
     ),
     PRIOR_VINCA = list(
@@ -136,7 +136,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed at baseline. The Lu 2017 hypothesis is that prior antimicrotubule exposure could sensitize patients to subsequent vc-MMAE-induced PN. Log-hazard effect `e_prior_vinca_haz * PRIOR_VINCA`.",
+      notes = "Time-fixed at baseline. The Lu 2017 hypothesis is that prior antimicrotubule exposure could sensitize patients to subsequent vc-MMAE-induced PN. Log-hazard effect `cov_prior_vinca_haz * PRIOR_VINCA`.",
       source_name = "PRVINCA"
     ),
     PRIOR_PLATIN = list(
@@ -144,7 +144,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed at baseline. The Lu 2017 hypothesis is that platinum-induced sensory PN history could compound subsequent antimicrotubule-induced PN. Log-hazard effect `e_prior_platin_haz * PRIOR_PLATIN`.",
+      notes = "Time-fixed at baseline. The Lu 2017 hypothesis is that platinum-induced sensory PN history could compound subsequent antimicrotubule-induced PN. Log-hazard effect `cov_prior_platin_haz * PRIOR_PLATIN`.",
       source_name = "PRPLATIN"
     ),
     TUMTP_DLBCL = list(
@@ -152,7 +152,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Part of the Lu 2017 three-level tumor-histology decomposition (FL reference, DLBCL, otherNonFL). FL is the implicit reference when both TUMTP_DLBCL = 0 and TUMTP_OTHER_NHL = 0. Log-hazard effect `e_tumtp_dlbcl_haz * TUMTP_DLBCL`.",
+      notes = "Time-fixed. Part of the Lu 2017 three-level tumor-histology decomposition (FL reference, DLBCL, otherNonFL). FL is the implicit reference when both TUMTP_DLBCL = 0 and TUMTP_OTHER_NHL = 0. Log-hazard effect `cov_tumtp_dlbcl_haz * TUMTP_DLBCL`.",
       source_name = "DLBCL"
     ),
     TUMTP_OTHER_NHL = list(
@@ -160,7 +160,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Captures the 'others' bucket in Lu 2017's three-level tumor-histology decomposition. Log-hazard effect `e_tumtp_other_nhl_haz * TUMTP_OTHER_NHL`. The Lu 2017 paper does not enumerate the specific histologies in this residual bucket; in the source phase I/II datasets these include marginal-zone lymphoma, small lymphocytic lymphoma, mantle cell lymphoma, and chronic lymphocytic leukemia (CLL).",
+      notes = "Time-fixed. Captures the 'others' bucket in Lu 2017's three-level tumor-histology decomposition. Log-hazard effect `cov_tumtp_other_nhl_haz * TUMTP_OTHER_NHL`. The Lu 2017 paper does not enumerate the specific histologies in this residual bucket; in the source phase I/II datasets these include marginal-zone lymphoma, small lymphocytic lymphoma, mantle cell lymphoma, and chronic lymphocytic leukemia (CLL).",
       source_name = "OTHERNONFL"
     )
   )
@@ -217,22 +217,22 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     gamma_ns   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
 
     # ----- Covariate effects on acMMAE PK parameters (Lu 2019 Table 2, theta22-theta37) -----
-    e_wt_cl              <-  0.73;     label("Power exponent of WT on CL_SS (unitless)")                                                     # Lu 2019 Table 2, theta22
-    e_wt_vc              <-  0.50;     label("Shared power exponent of WT on Vc, Vp, Q (unitless)")                                          # Lu 2019 Table 2, theta23. # Issue #479: exactly on a convention value; source paper was not obtainable (not open access / table not on hand), so provenance is UNVERIFIED -- left estimable rather than asserting fixed().
-    e_sexf_vc            <-  1 / 1.20; label("Multiplicative effect of female sex on Vc; ratio female:male (unitless)")                      # Lu 2019 Table 2, theta24 inverted
-    e_asian_vc           <-  0.929;    label("Multiplicative effect of Asian race on Vc; 7.1% lower V1 in Asian patients (unitless)")        # Lu 2019 Table 2, theta25
-    e_line1l_vc          <-  1.20;     label("Multiplicative effect of treatment-naive (first-line) status on Vc (unitless)")                # Lu 2019 Table 2, theta26
-    e_sexf_cl            <-  1 / 1.10; label("Multiplicative effect of female sex on CL_SS; ratio female:male (unitless)")                   # Lu 2019 Table 2, theta27 inverted
-    e_alb_cl             <- -0.247;    label("Power exponent of ALB on CL_SS; reference 35 g/L for the PK side (unitless)")                  # Lu 2019 Table 2, theta28
-    e_conmed_ritux_cl    <-  0.844;    label("Multiplicative effect of rituximab combination (interpreted as the COMBO_RG indicator for the polatuzumab-only Lu 2017 cohort) on CL_SS (unitless)") # Lu 2019 Table 2, theta29
-    e_blbcell_cl         <-  0.0212;   label("Power exponent of max(1, BLBCELL) on CL_SS; B-cell count in cells/uL floored at 1 (unitless)") # Lu 2019 Table 2, theta30
-    e_tumsz_cl           <-  0.0521;   label("Linear coefficient of (TUMSZ/5000 - 1) on CL_SS; PK-side reference 5000 mm^2 SPD (unitless)")  # Lu 2019 Table 2, theta31
-    e_line1l_kdes        <-  3.38;     label("Multiplicative effect of treatment-naive status on cl_exp_kdes (unitless)")                           # Lu 2019 Table 2, theta32
-    e_conmed_ritux_kdes  <-  0.932;    label("Multiplicative effect of rituximab combination on cl_exp_kdes (unitless)")                            # Lu 2019 Table 2, theta33
-    e_line1l_cl_time     <-  3.53;     label("Multiplicative effect of treatment-naive status on CL_TIME (unitless)")                        # Lu 2019 Table 2, theta34
+    cov_wt_cl              <-  0.73;     label("Power exponent of WT on CL_SS (unitless)")                                                     # Lu 2019 Table 2, theta22
+    cov_wt_vc              <-  0.50;     label("Shared power exponent of WT on Vc, Vp, Q (unitless)")                                          # Lu 2019 Table 2, theta23. # Issue #479: exactly on a convention value; source paper was not obtainable (not open access / table not on hand), so provenance is UNVERIFIED -- left estimable rather than asserting fixed().
+    cov_sexf_vc            <-  1 / 1.20; label("Multiplicative effect of female sex on Vc; ratio female:male (unitless)")                      # Lu 2019 Table 2, theta24 inverted
+    cov_asian_vc           <-  0.929;    label("Multiplicative effect of Asian race on Vc; 7.1% lower V1 in Asian patients (unitless)")        # Lu 2019 Table 2, theta25
+    cov_line1l_vc          <-  1.20;     label("Multiplicative effect of treatment-naive (first-line) status on Vc (unitless)")                # Lu 2019 Table 2, theta26
+    cov_sexf_cl            <-  1 / 1.10; label("Multiplicative effect of female sex on CL_SS; ratio female:male (unitless)")                   # Lu 2019 Table 2, theta27 inverted
+    cov_alb_cl             <- -0.247;    label("Power exponent of ALB on CL_SS; reference 35 g/L for the PK side (unitless)")                  # Lu 2019 Table 2, theta28
+    cov_conmed_ritux_cl    <-  0.844;    label("Multiplicative effect of rituximab combination (interpreted as the COMBO_RG indicator for the polatuzumab-only Lu 2017 cohort) on CL_SS (unitless)") # Lu 2019 Table 2, theta29
+    cov_blbcell_cl         <-  0.0212;   label("Power exponent of max(1, BLBCELL) on CL_SS; B-cell count in cells/uL floored at 1 (unitless)") # Lu 2019 Table 2, theta30
+    cov_tumsz_cl           <-  0.0521;   label("Linear coefficient of (TUMSZ/5000 - 1) on CL_SS; PK-side reference 5000 mm^2 SPD (unitless)")  # Lu 2019 Table 2, theta31
+    cov_line1l_kdes        <-  3.38;     label("Multiplicative effect of treatment-naive status on cl_exp_kdes (unitless)")                           # Lu 2019 Table 2, theta32
+    cov_conmed_ritux_kdes  <-  0.932;    label("Multiplicative effect of rituximab combination on cl_exp_kdes (unitless)")                            # Lu 2019 Table 2, theta33
+    cov_line1l_cl_time     <-  3.53;     label("Multiplicative effect of treatment-naive status on CL_TIME (unitless)")                        # Lu 2019 Table 2, theta34
     tmbd50_cl_time       <-  1150;     label("Half-maximal-effect TUMSZ on CL_TIME as sum of products of diameters; effect = TUMSZ / (tmbd50_cl_time + TUMSZ) (mm^2)")   # Lu 2019 Table 2, theta35
     bcell_thr_cl_time    <-  121;      label("B-cell threshold below which BLBCELL has no effect on CL_TIME (cells/uL)")                     # Lu 2019 Table 2, theta36
-    e_blbcell_cl_time    <-  0.578;    label("Power exponent of max(1, BLBCELL/threshold) on CL_TIME (unitless)")                            # Lu 2019 Table 2, theta37
+    cov_blbcell_cl_time    <-  0.578;    label("Power exponent of max(1, BLBCELL/threshold) on CL_TIME (unitless)")                            # Lu 2019 Table 2, theta37
 
     # ----- Inter-individual variability on acMMAE PK parameters (Lu 2019 Table S3) -----
     etalcl_exp_component ~ 1.89                       # Lu 2019 Table S3, Omega11 (CV 138%)
@@ -275,18 +275,18 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     # printed SE-with-sign point estimates, not log-transformed; they
     # multiply the centered / log-normalized covariate inside model() via
     # `exp(sum_i e_i * X_i)`.
-    e_age_haz             <- -2.55e-3;  label("Effect of (AGE - 65 years) on log-hazard (1/year)")                                 # Lu 2017 Table 1: THETA(4) = -2.55e-3 (SE 0.0120)
-    e_wt_haz              <-  0.0219;   label("Effect of (WT - 80 kg) on log-hazard (1/kg)")                                       # Lu 2017 Table 1: THETA(5) = 0.0219 (SE 0.0111)
-    e_sexf_haz            <-  0.296;    label("Effect of SEXF (female sex indicator) on log-hazard (unitless)")                    # Lu 2017 Table 1: THETA(6) = 0.296 (SE 0.373)
-    e_bl_pn_gr1_haz       <- -0.222;    label("Effect of BL_PN_GR1 (active grade 1 PN at baseline) on log-hazard (unitless)")      # Lu 2017 Table 1: THETA(7) = -0.222 (SE 0.324)
-    e_prior_radiation_haz <- -7.94e-3;  label("Effect of PRIOR_RADIATION on log-hazard (unitless)")                                # Lu 2017 Table 1: THETA(8) = -7.94e-3 (SE 0.319)
-    e_prior_vinca_haz     <- -0.102;    label("Effect of PRIOR_VINCA (prior vinca alkaloid) on log-hazard (unitless)")             # Lu 2017 Table 1: THETA(9) = -0.102 (SE 0.469)
-    e_prior_platin_haz    <-  0.159;    label("Effect of PRIOR_PLATIN (prior platinum-based treatment) on log-hazard (unitless)")  # Lu 2017 Table 1: THETA(10) = 0.159 (SE 0.345)
-    e_conmed_ritux_haz    <- -0.577;    label("Effect of CONMED_RITUX (rituximab combination) on log-hazard (unitless)")           # Lu 2017 Table 1: THETA(11) = -0.577 (SE 0.325)
-    e_tumtp_dlbcl_haz     <- -0.0697;   label("Effect of TUMTP_DLBCL on log-hazard relative to FL reference (unitless)")           # Lu 2017 Table 1: THETA(12) = -0.0697 (SE 0.365)
-    e_tumtp_other_nhl_haz <-  0.688;    label("Effect of TUMTP_OTHER_NHL on log-hazard relative to FL reference (unitless)")       # Lu 2017 Table 1: THETA(13) = 0.688 (SE 0.758)
-    e_tumsz_haz           <-  0.169;    label("Effect of log(TUMSZ / 3000) on log-hazard; TTE-side reference 3000 mm^2 SPD (unitless)") # Lu 2017 Table 1: THETA(14) = 0.169 (SE 0.178)
-    e_alb_haz             <-  0.0582;   label("Effect of (ALB - 39 g/L) on log-hazard; TTE-side reference 39 g/L (1/(g/L))")       # Lu 2017 Table 1: THETA(15) = 0.0582 (SE 0.0362)
+    cov_age_haz             <- -2.55e-3;  label("Effect of (AGE - 65 years) on log-hazard (1/year)")                                 # Lu 2017 Table 1: THETA(4) = -2.55e-3 (SE 0.0120)
+    cov_wt_haz              <-  0.0219;   label("Effect of (WT - 80 kg) on log-hazard (1/kg)")                                       # Lu 2017 Table 1: THETA(5) = 0.0219 (SE 0.0111)
+    cov_sexf_haz            <-  0.296;    label("Effect of SEXF (female sex indicator) on log-hazard (unitless)")                    # Lu 2017 Table 1: THETA(6) = 0.296 (SE 0.373)
+    cov_bl_pn_gr1_haz       <- -0.222;    label("Effect of BL_PN_GR1 (active grade 1 PN at baseline) on log-hazard (unitless)")      # Lu 2017 Table 1: THETA(7) = -0.222 (SE 0.324)
+    cov_prior_radiation_haz <- -7.94e-3;  label("Effect of PRIOR_RADIATION on log-hazard (unitless)")                                # Lu 2017 Table 1: THETA(8) = -7.94e-3 (SE 0.319)
+    cov_prior_vinca_haz     <- -0.102;    label("Effect of PRIOR_VINCA (prior vinca alkaloid) on log-hazard (unitless)")             # Lu 2017 Table 1: THETA(9) = -0.102 (SE 0.469)
+    cov_prior_platin_haz    <-  0.159;    label("Effect of PRIOR_PLATIN (prior platinum-based treatment) on log-hazard (unitless)")  # Lu 2017 Table 1: THETA(10) = 0.159 (SE 0.345)
+    cov_conmed_ritux_haz    <- -0.577;    label("Effect of CONMED_RITUX (rituximab combination) on log-hazard (unitless)")           # Lu 2017 Table 1: THETA(11) = -0.577 (SE 0.325)
+    cov_tumtp_dlbcl_haz     <- -0.0697;   label("Effect of TUMTP_DLBCL on log-hazard relative to FL reference (unitless)")           # Lu 2017 Table 1: THETA(12) = -0.0697 (SE 0.365)
+    cov_tumtp_other_nhl_haz <-  0.688;    label("Effect of TUMTP_OTHER_NHL on log-hazard relative to FL reference (unitless)")       # Lu 2017 Table 1: THETA(13) = 0.688 (SE 0.758)
+    cov_tumsz_haz           <-  0.169;    label("Effect of log(TUMSZ / 3000) on log-hazard; TTE-side reference 3000 mm^2 SPD (unitless)") # Lu 2017 Table 1: THETA(14) = 0.169 (SE 0.178)
+    cov_alb_haz             <-  0.0582;   label("Effect of (ALB - 39 g/L) on log-hazard; TTE-side reference 39 g/L (1/(g/L))")       # Lu 2017 Table 1: THETA(15) = 0.0582 (SE 0.0362)
 
     # No residual error on the TTE side. The Lu 2017 NONMEM run uses
     # F_FLAG / LIKE estimation in which the likelihood IS the survival /
@@ -302,32 +302,32 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     bcel_cl      <- max(1, BLBCELL)                      # BCEL1 for CL_SS  (Lu 2019)
 
     # Aggregate covariate multipliers on acMMAE PK parameters (Lu 2019 supplement).
-    cov_vc <- (WT / 75)^e_wt_vc *
-              e_sexf_vc^SEXF *
-              e_asian_vc^RACE_ASIAN *
-              e_line1l_vc^LINE_1L
+    cov_vc <- (WT / 75)^cov_wt_vc *
+              cov_sexf_vc^SEXF *
+              cov_asian_vc^RACE_ASIAN *
+              cov_line1l_vc^LINE_1L
 
-    cov_cl <- (WT / 75)^e_wt_cl *
-              e_sexf_cl^SEXF *
-              (ALB / 35)^e_alb_cl *
-              e_conmed_ritux_cl^CONMED_RITUX *
-              bcel_cl^e_blbcell_cl *
-              (1 + e_tumsz_cl * (TUMSZ / 5000 - 1))
+    cov_cl <- (WT / 75)^cov_wt_cl *
+              cov_sexf_cl^SEXF *
+              (ALB / 35)^cov_alb_cl *
+              cov_conmed_ritux_cl^CONMED_RITUX *
+              bcel_cl^cov_blbcell_cl *
+              (1 + cov_tumsz_cl * (TUMSZ / 5000 - 1))
 
-    cov_cl_exp_kdes <- e_line1l_kdes^LINE_1L *
-                e_conmed_ritux_kdes^CONMED_RITUX
+    cov_cl_exp_kdes <- cov_line1l_kdes^LINE_1L *
+                cov_conmed_ritux_kdes^CONMED_RITUX
 
-    cov_cl_exp_component <- e_line1l_cl_time^LINE_1L *
+    cov_cl_exp_component <- cov_line1l_cl_time^LINE_1L *
                    (TUMSZ / (tmbd50_cl_time + TUMSZ)) *
-                   bcel_cl_time^e_blbcell_cl_time
+                   bcel_cl_time^cov_blbcell_cl_time
 
     # ===== 2. Individual PK parameters (Lu 2019 acMMAE side) =====
     cl_exp_kdes         <- exp(lcl_exp_kdes) * cov_cl_exp_kdes                      # 1/h
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) * cov_cl_exp_component  # CL_TIME initial value at t = 0 (L/h)
     cl_inf       <- exp(lcl + etalcl) * cov_cl                 # CL_SS, L/h
     vc           <- exp(lvc + etalvc) * cov_vc                 # L
-    vp           <- exp(lvp + etalvp) * (WT / 75)^e_wt_vc      # L
-    q            <- exp(lq + etalq) * (WT / 75)^e_wt_vc        # L/h
+    vp           <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vc      # L
+    q            <- exp(lq + etalq) * (WT / 75)^cov_wt_vc        # L/h
     vmax         <- exp(lvmax + etalvmax)                      # ng/mL/h
     km_ac        <- exp(lkm_ac)                                # ng/mL
     t50_hr       <- exp(lt50_mo) * 24 * 30                     # T50 in hours (paper reports months)
@@ -384,18 +384,18 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     # hcov = exp(sum_i theta_i * x_i) with covariates centered or
     # log-normalized at the Lu 2017 references (age 65 y, WT 80 kg,
     # ALB 39 g/L, TUMSZ 3000 mm^2; binary indicators enter unscaled).
-    haz_cov <- exp(e_age_haz             * (AGE - 65) +
-                   e_wt_haz              * (WT - 80) +
-                   e_sexf_haz            * SEXF +
-                   e_bl_pn_gr1_haz       * BL_PN_GR1 +
-                   e_prior_radiation_haz * PRIOR_RADIATION +
-                   e_prior_vinca_haz     * PRIOR_VINCA +
-                   e_prior_platin_haz    * PRIOR_PLATIN +
-                   e_conmed_ritux_haz    * CONMED_RITUX +
-                   e_tumtp_dlbcl_haz     * TUMTP_DLBCL +
-                   e_tumtp_other_nhl_haz * TUMTP_OTHER_NHL +
-                   e_tumsz_haz           * log(TUMSZ / 3000) +
-                   e_alb_haz             * (ALB - 39))
+    haz_cov <- exp(cov_age_haz             * (AGE - 65) +
+                   cov_wt_haz              * (WT - 80) +
+                   cov_sexf_haz            * SEXF +
+                   cov_bl_pn_gr1_haz       * BL_PN_GR1 +
+                   cov_prior_radiation_haz * PRIOR_RADIATION +
+                   cov_prior_vinca_haz     * PRIOR_VINCA +
+                   cov_prior_platin_haz    * PRIOR_PLATIN +
+                   cov_conmed_ritux_haz    * CONMED_RITUX +
+                   cov_tumtp_dlbcl_haz     * TUMTP_DLBCL +
+                   cov_tumtp_other_nhl_haz * TUMTP_OTHER_NHL +
+                   cov_tumsz_haz           * log(TUMSZ / 3000) +
+                   cov_alb_haz             * (ALB - 39))
 
     hazard <- haz_base * haz_cov
 

@@ -135,7 +135,7 @@ Demetri_2009_imatinib <- function() {
     ld1 <- log(1.69); label("Zero-order absorption duration D1 (h)")  # Yang 2025 Table 1: D1 = 1.69
 
     # ----- Occasion shift on Vc/F (ADDITIVE, in litres) -----
-    e_occ_vc <- 58.5; label("Additive shift in Vc/F on the day-29-or-later occasion (L)")  # Yang 2025 Table 1: (168 + 58.5 x OCC)
+    cov_occ_vc <- 58.5; label("Additive shift in Vc/F on the day-29-or-later occasion (L)")  # Yang 2025 Table 1: (168 + 58.5 x OCC)
 
     # ----- Covariate exponents -----
     # See the covariateData notes: the same two exponents are printed on
@@ -143,10 +143,10 @@ Demetri_2009_imatinib <- function() {
     # separate parameters (rather than two shared ones) so that a future
     # correction against the primary can change the Vc/F pair without
     # touching the CL/F pair.
-    e_alb_cl <- 1.66; label("Power exponent of (ALB / 38.3) on CL/F (unitless)")  # Yang 2025 Table 1
-    e_wbc_cl <- -0.418; label("Power exponent of (WBC / 7) on CL/F (unitless)")  # Yang 2025 Table 1
-    e_alb_vc <- 1.66; label("Power exponent of (ALB / 38.3) on Vc/F (unitless)")  # Yang 2025 Table 1
-    e_wbc_vc <- -0.418; label("Power exponent of (WBC / 7) on Vc/F (unitless)")  # Yang 2025 Table 1
+    cov_alb_cl <- 1.66; label("Power exponent of (ALB / 38.3) on CL/F (unitless)")  # Yang 2025 Table 1
+    cov_wbc_cl <- -0.418; label("Power exponent of (WBC / 7) on CL/F (unitless)")  # Yang 2025 Table 1
+    cov_alb_vc <- 1.66; label("Power exponent of (ALB / 38.3) on Vc/F (unitless)")  # Yang 2025 Table 1
+    cov_wbc_vc <- -0.418; label("Power exponent of (WBC / 7) on Vc/F (unitless)")  # Yang 2025 Table 1
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports 'CV%(CL): 34.6%', 'CV%(Vc): 35.7%' and
@@ -178,9 +178,9 @@ Demetri_2009_imatinib <- function() {
     # The occasion shift on Vc/F is additive on the typical value and is
     # applied BEFORE the multiplicative covariate factors and the
     # exponential eta, exactly as the published equation is bracketed.
-    cl <- exp(lcl + etalcl) * (ALB / 38.3)^e_alb_cl * (WBC / 7)^e_wbc_cl
-    vc <- (exp(lvc) + e_occ_vc * occ_late) *
-      (ALB / 38.3)^e_alb_vc * (WBC / 7)^e_wbc_vc * exp(etalvc)
+    cl <- exp(lcl + etalcl) * (ALB / 38.3)^cov_alb_cl * (WBC / 7)^cov_wbc_cl
+    vc <- (exp(lvc) + cov_occ_vc * occ_late) *
+      (ALB / 38.3)^cov_alb_vc * (WBC / 7)^cov_wbc_vc * exp(etalvc)
     d1 <- exp(ld1)
 
     # ----- 3. Micro-constants -----

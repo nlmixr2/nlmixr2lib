@@ -75,8 +75,8 @@ IDMS-traceable enzymatic equivalents with Eq. 1.
 | `lk_backflow` | 0.709 1/day (fixed) | Table II; Krzyzanski 2021 Table 1 |
 | `lpnap` | 2.42 day (fixed) | Table II; Krzyzanski 2021 Table 1 |
 | `lqmax_uf` | 0.575 (fixed) | Table II; Krzyzanski 2021 Table 1 |
-| `e_ga_pnap` | -0.0747 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
-| `e_ga_qmax_uf` | 0.0178 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| `cov_ga_pnap` | -0.0747 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
+| `cov_ga_qmax_uf` | 0.0178 1/week (fixed) | Table II; Krzyzanski 2021 Table 1 |
 | IIV variances | PNA50 0.220, GFRss/GFR0 0.0955, ksyn/GFR0 0.0180, gamma 0.168, K 0.207, PNAp 0.11, Qmax/UF 0.153 | Table II |
 | `expSd` | sqrt(0.0227) | Table II, sigma^2 |
 
@@ -325,7 +325,7 @@ weeks without AKI who survived.
 ```{r qmax-slope}
 ev_one <- data.frame(id = 1L, time = pna_grid, evid = 0L, GA = 39, DIS_ARF = 0, DEATH_NEONATAL = 0)
 s_print <- rxode2::rxSolve(mod_typ, ev_one) |> as.data.frame()
-mod_alt <- rxode2::ini(mod_typ, e_ga_qmax_uf = fixed(-0.0101))
+mod_alt <- rxode2::ini(mod_typ, cov_ga_qmax_uf = fixed(-0.0101))
 s_alt <- rxode2::rxSolve(mod_alt, ev_one) |> as.data.frame()
 pct <- 100 * (s_print$Cc / s_alt$Cc - 1)
 stopifnot(all(is.finite(pct)))

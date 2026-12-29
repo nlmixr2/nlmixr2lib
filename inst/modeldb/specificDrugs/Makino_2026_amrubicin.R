@@ -98,16 +98,16 @@ Makino_2026_amrubicin <- function() {
     lcl_amroh <- log(140.3); label("CLm: clearance of amrubicinol at BSA 1.688 m^2 (L/h)") # Table 1A 'tvCLm, L/h' = 140.3 (bootstrap CV 4.3%)
     lvc_amroh <- log(1224.2); label("Vm: central volume of distribution of amrubicinol at BSA 1.688 m^2 (L)") # Table 1A 'tvVm, L' = 1224.2 (bootstrap CV 4.2%)
     # Power effects (BSA / 1.688)^e; centring and power form per Makino 2019 Section 2.5
-    e_bsa_cl <- 1.0; label("Exponent of the (BSA / 1.688 m^2) power effect on CLp (unitless)") # Table 1A 'CovBSA (CLp)' = 1.0 (bootstrap CV 20.4%)
-    e_bsa_cl_amroh <- 1.9; label("Exponent of the (BSA / 1.688 m^2) power effect on CLm (unitless)") # Table 1A 'CovBSA (CLm)' = 1.9 (bootstrap CV 27.7%)
-    e_bsa_vc_amroh <- 1.6; label("Exponent of the (BSA / 1.688 m^2) power effect on Vm (unitless)") # Table 1A 'CovBSA (Vm)' = 1.6 (bootstrap CV 30.3%)
+    cov_bsa_cl <- 1.0; label("Exponent of the (BSA / 1.688 m^2) power effect on CLp (unitless)") # Table 1A 'CovBSA (CLp)' = 1.0 (bootstrap CV 20.4%)
+    cov_bsa_cl_amroh <- 1.9; label("Exponent of the (BSA / 1.688 m^2) power effect on CLm (unitless)") # Table 1A 'CovBSA (CLm)' = 1.9 (bootstrap CV 27.7%)
+    cov_bsa_vc_amroh <- 1.6; label("Exponent of the (BSA / 1.688 m^2) power effect on Vm (unitless)") # Table 1A 'CovBSA (Vm)' = 1.6 (bootstrap CV 30.3%)
     # ---- Neutrophil PD: Makino 2026 Table 1B ----
     lcirc0 <- log(3.7); label("Circ0: baseline absolute neutrophil count (10^9/L)") # Table 1B 'tvCirc0' = 3.7 (bootstrap CV 5.9%)
     lmtt <- log(180.5); label("MMT: mean maturation time at ECOG PS 0 (h)") # Table 1B 'tvMMT' = 180.5 (bootstrap CV 4.6%)
     lgamma <- log(0.4); label("gamma: feedback exponent of (Circ0 / Circ) on proliferation (unitless)") # Table 1B 'tvGamma, gamma' = 0.4 (bootstrap CV 17.9%)
     lgamma_mtt <- log(0.2); label("gamma_m: feedback exponent of (Circ0 / Circ) on the maturation rate 1 / MMT (unitless)") # Table 1B 'tvGamma-m, gamma_m' = 0.2 (bootstrap CV 28.2%)
     lslope <- log(45.9); label("Slope: linear amrubicinol effect on proliferation (L/umol)") # Table 1B 'tvSlope' = 45.9 (bootstrap CV 13.1%)
-    e_ecog_ge1_mtt <- -0.2; label("Exponential effect of ECOG PS >= 1 on MMT; log-scale shift (unitless)") # Table 1B 'CovPS (MMT)' = -0.2 (bootstrap CV 42.0%)
+    cov_ecog_ge1_mtt <- -0.2; label("Exponential effect of ECOG PS >= 1 on MMT; log-scale shift (unitless)") # Table 1B 'CovPS (MMT)' = -0.2 (bootstrap CV 42.0%)
     # ---- Inter-individual variability ----
     # Log-normal IIV; Table 1C gives CV% = 100 * sqrt(exp(omega^2) - 1), so
     # omega^2 = log(CV^2 + 1). No covariances are reported for the 2026 model.
@@ -137,14 +137,14 @@ Makino_2026_amrubicin <- function() {
   model({
     # ---- 1. Individual PK parameters ----
     bsa_ratio <- BSA / 1.688
-    cl <- exp(lcl + etalcl) * bsa_ratio^e_bsa_cl
+    cl <- exp(lcl + etalcl) * bsa_ratio^cov_bsa_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     q2 <- exp(lq2 + etalq2)
     vp2 <- exp(lvp2 + etalvp2)
-    cl_amroh <- exp(lcl_amroh + etalcl_amroh) * bsa_ratio^e_bsa_cl_amroh
-    vc_amroh <- exp(lvc_amroh + etalvc_amroh) * bsa_ratio^e_bsa_vc_amroh
+    cl_amroh <- exp(lcl_amroh + etalcl_amroh) * bsa_ratio^cov_bsa_cl_amroh
+    vc_amroh <- exp(lvc_amroh + etalvc_amroh) * bsa_ratio^cov_bsa_vc_amroh
 
     kel <- cl / vc
     k12 <- q / vc
@@ -166,7 +166,7 @@ Makino_2026_amrubicin <- function() {
 
     # ---- 3. Individual PD parameters ----
     circ0 <- exp(lcirc0 + etalcirc0)
-    mtt <- exp(lmtt + etalmtt + e_ecog_ge1_mtt * ECOG_GE1)
+    mtt <- exp(lmtt + etalmtt + cov_ecog_ge1_mtt * ECOG_GE1)
     gamma <- exp(lgamma)
     gamma_mtt <- exp(lgamma_mtt)
     slope <- exp(lslope + etalslope)

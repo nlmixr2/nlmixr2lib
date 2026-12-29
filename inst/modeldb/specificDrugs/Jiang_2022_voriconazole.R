@@ -18,7 +18,7 @@ Jiang_2022_voriconazole <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters CL as an exponential effect scaled by 43.6 mg/L (Jiang 2022 Eq. 6):",
-        "exp(e_crp_cl * CRP / 43.6). This is a SCALED but not CENTERED form, so the",
+        "exp(cov_crp_cl * CRP / 43.6). This is a SCALED but not CENTERED form, so the",
         "tabulated typical CL of 4.34 L/h is the value at CRP = 0; at CRP = 43.6 mg/L the",
         "typical CL is 4.34 * exp(-0.135) = 3.79 L/h. The paper does not say what 43.6 mg/L is",
         "(Table 1 gives only per-site medians of 70.5 and 59.1 mg/L; the Methods say covariates",
@@ -158,7 +158,7 @@ Jiang_2022_voriconazole <- function() {
 
     lfdepot <- log(0.951); label("Oral bioavailability (fraction)")  # Jiang 2022 Table 2 final model: F1 = 95.1% (RSE 20.5%, bootstrap median 93.7, 95% CI 46.4-134); Eq. 9
 
-    e_crp_cl <- -0.135; label("Exponential CRP coefficient on CL, per unit of CRP/43.6 (unitless)")  # Jiang 2022 Table 2 final model: 'CRP on CL' = -0.135 (RSE 65.1%, bootstrap median -0.151, 95% CI -0.367 to 0.098); Eq. 6
+    cov_crp_cl <- -0.135; label("Exponential CRP coefficient on CL, per unit of CRP/43.6 (unitless)")  # Jiang 2022 Table 2 final model: 'CRP on CL' = -0.135 (RSE 65.1%, bootstrap median -0.151, 95% CI -0.367 to 0.098); Eq. 6
 
     # IIV. Eqs. 6-7 print the omega^2 values in the exponent (e^1.01 and
     # e^0.0973) and Table 2 reports sqrt(omega^2) * 100: sqrt(1.01) = 100.5%,
@@ -178,7 +178,7 @@ Jiang_2022_voriconazole <- function() {
     #   V (L)    = 97.4 * exp(eta_V)
     #   Ka       = 1.1 /h (fixed);  F = 95.1%
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * exp(e_crp_cl * CRP / 43.6)
+    cl <- exp(lcl + etalcl) * exp(cov_crp_cl * CRP / 43.6)
     vc <- exp(lvc + etalvc)
 
     # One-compartment disposition with first-order oral absorption.

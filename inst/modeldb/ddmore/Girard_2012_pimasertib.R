@@ -160,15 +160,15 @@ Girard_2012_pimasertib <- function() {
     # but THETA(12) is fixed at 0 (.lst TH12 = 0 FIX), so the CL_IND term collapses to 1
     # and ED50 reduces to exp(led50).
 
-    e_hypert_logit <- 0.539
+    cov_hypert_logit <- 0.539
     label("Additive shift on the AE-score cumulative logit when DIS_HYPERT = 1 (unitless)")
     # .lst TH13 = 5.39E-01 (Cov11_MHHY). Source: ALL2 += COV11 * TCOV11 with COV11 = MHHY.
 
-    e_regi_bid_logit <- -0.399
+    cov_regi_bid_logit <- -0.399
     label("Additive shift on the AE-score cumulative logit when REGI_BID = 1 (unitless)")
     # .lst TH14 = -3.99E-01 (Cov13_BID). Source: ALL2 += COV13 * TCOV13 with COV13 = BID.
 
-    e_cmax_m1_logit <- 0.000902
+    cov_cmax_m1_logit <- 0.000902
     label("Additive shift on the AE-score cumulative logit per ng/mL of CMAX_M1 (1/(ng/mL))")
     # .lst TH15 = 9.02E-04 (COV17_CMAXM1). Source: ALL1 = (COV17 - MED17) * TCOV17 with COV17 = CMAXM1, MED17 = 0.
 
@@ -180,7 +180,7 @@ Girard_2012_pimasertib <- function() {
     label("Log of Weibull baseline-hazard shape parameter (unitless)")
     # .lst TH17 = 2.32E-01 (LNALPHA). Source: ALPHA = EXP(THETA(17)).
 
-    e_dose_haz <- 0.00416
+    cov_dose_haz <- 0.00416
     label("Linear coefficient on DOSE in the dropout hazard log-rate (1/mg)")
     # .lst TH18 = 4.16E-03 (BETA1). Source: HAZARD = LAMBDA * ALPHA * TIME^(ALPHA-1) * EXP(BETA1 * DOSE).
 
@@ -222,7 +222,7 @@ Girard_2012_pimasertib <- function() {
 
     # 6. Continuous-covariate logit shift (centred at 0 ng/mL for CMAX_M1 per
     #    source MED17 = 0).
-    cov_logit <- e_hypert_logit * DIS_HYPERT + e_regi_bid_logit * REGI_BID + e_cmax_m1_logit * CMAX_M1
+    cov_logit <- cov_hypert_logit * DIS_HYPERT + cov_regi_bid_logit * REGI_BID + cov_cmax_m1_logit * CMAX_M1
 
     # 7. Cumulative-logit linear predictors (with shared eta on both thresholds).
     aa1 <- a1 + etalogit + eff + cov_logit
@@ -243,7 +243,7 @@ Girard_2012_pimasertib <- function() {
     #    Y = exp(-cumhaz)*hazard / Y = exp(-cumhaz) consume cumhaz).
     lambda <- exp(llambda)
     alpha  <- exp(lalpha)
-    hazard <- lambda * alpha * (time + 1e-12)^(alpha - 1) * exp(e_dose_haz * DOSE)
+    hazard <- lambda * alpha * (time + 1e-12)^(alpha - 1) * exp(cov_dose_haz * DOSE)
     d/dt(cumhaz) <- hazard
     survival <- exp(-cumhaz)
 

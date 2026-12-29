@@ -16,12 +16,12 @@ example_models:
 - Lee_2025_everolimus.R
 - Lee_2025_everolimus_retrospective.R
 notes: 'Reference: centered at the population median 4.11 ng/mL in the founding models
-  (`1 + e_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML - 4.11)`). Member of the `CP_<DRUG>_<UNITS>`
+  (`1 + cov_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML - 4.11)`). Member of the `CP_<DRUG>_<UNITS>`
   perpetrator-concentration family (sibling [[CP_PERAMPANEL_NGML]]), using the `CP_`
   prefix for a perpetrator concentration column even though tacrolimus is routinely
   assayed in whole blood rather than plasma; the whole-blood matrix and trough (C0)
   timing are documented here and in each model''s `covariateData`. Effect parameter
-  on clearance: `e_cp_tacrolimus_cl`. Distinct from [[DOSE_TAC_MGD]] (daily tacrolimus
+  on clearance: `cov_cp_tacrolimus_cl`. Distinct from [[DOSE_TAC_MGD]] (daily tacrolimus
   dose), [[TAC_DOSE_TROUGH_RATIO_BL]] (baseline dose-per-trough ratio), and [[CONC_TACROLIMUS_PGMC]]
   (intracellular PBMC tacrolimus concentration).'
 gloss: canonical for tacrolimus whole-blood concentration as a perpetrator covariate

@@ -82,7 +82,7 @@ Panetta_2024_palbociclib <- function() {
     # which reports CL/F falling from 48.2 to 24.1 L/h/m^2 between AST = 10
     # and AST = 100 U/L:
     #   36.5 * (10 / 25)^-0.3 = 48.05  and  36.5 * (100 / 25)^-0.3 = 24.08.
-    e_ast_cl <- -0.3; label("Exponent of the (AST / 25 U/L) power effect on CL/F (unitless)")  # Table 2, AST column: AST on CL/F = -0.3 (RSE 39.3%); bootstrap mean -0.24 [-0.12, -0.36]; p = 0.0066
+    cov_ast_cl <- -0.3; label("Exponent of the (AST / 25 U/L) power effect on CL/F (unitless)")  # Table 2, AST column: AST on CL/F = -0.3 (RSE 39.3%); bootstrap mean -0.24 [-0.12, -0.36]; p = 0.0066
 
     # =========================================================================
     # Inter-individual variability. The Table 2 footnote states "IIV and IOV
@@ -120,7 +120,7 @@ Panetta_2024_palbociclib <- function() {
     tlag <- exp(ltlag + etaltlag)
     ka   <- exp(lka + etalka)
     vc   <- exp(lvc + etalvc)
-    cl   <- exp(lcl + etalcl + iov_cl) * (AST / 25)^e_ast_cl
+    cl   <- exp(lcl + etalcl + iov_cl) * (AST / 25)^cov_ast_cl
 
     # ---- 3. Micro-constants ----
     kel <- cl / vc

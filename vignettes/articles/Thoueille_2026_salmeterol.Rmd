@@ -114,8 +114,8 @@ digits than the rounded Table 2 column.
 | `lkurine` (k14) | 0.000943 1/h | Data S1 `$THETA` 7; Table 2 `k14` 0.00094 (RSE 22%) |
 | `lkurine_ohsal` (k35) | 0.0147 1/h | Data S1 `$THETA` 8; Table 2 `k35` 0.015 (RSE 22%) |
 | `lurprod` (UR_PROD) | 0.079 L/h | Data S1 `$THETA` 9; Table 2 `UR_PROD` 0.079 (RSE 18%) |
-| `e_athlete_cl` | 1.63 | Data S1 `$THETA` 10; Table 2 theta Athletes on CL_S (RSE 21%) |
-| `e_athlete_kurine` | 2.91 | Data S1 `$THETA` 11; Table 2 theta Athletes on k14 (RSE 15%) |
+| `cov_athlete_cl` | 1.63 | Data S1 `$THETA` 10; Table 2 theta Athletes on CL_S (RSE 21%) |
+| `cov_athlete_kurine` | 2.91 | Data S1 `$THETA` 11; Table 2 theta Athletes on k14 (RSE 15%) |
 | `etalvc` | 0.0262 | Data S1 `$OMEGA` 1; Table 2 omega V1 16% CV |
 | `etalq` | 0.554 | Data S1 `$OMEGA` 2; Table 2 omega Q 86% CV |
 | `etalvp` | 0.171 | Data S1 `$OMEGA` 3; Table 2 omega V2 43% CV |

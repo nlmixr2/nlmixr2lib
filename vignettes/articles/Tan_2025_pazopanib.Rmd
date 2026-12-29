@@ -71,15 +71,15 @@ structures and the final values.
 | `lcl` | log(0.497) L/h | Table 2 'CL/F' |
 | `lvc` | log(46.1) L | Table 2 'V/F' |
 | `lfdepot` | log(1), fixed | Table 2 'TVF1' 1 FIX |
-| `e_dose_fdepot` | 0.42 | Table 2 'EXP' |
-| `f(depot) = exp(lfdepot + etalfdepot) * (200 / DOSE)^e_dose_fdepot` | n/a | Table 2 equation row; control stream `F1 = THETA(6)*EXP(ETA(2))*FCOV` |
+| `cov_dose_fdepot` | 0.42 | Table 2 'EXP' |
+| `f(depot) = exp(lfdepot + etalfdepot) * (200 / DOSE)^cov_dose_fdepot` | n/a | Table 2 equation row; control stream `F1 = THETA(6)*EXP(ETA(2))*FCOV` |
 | `etalvc` | 0.765^2 | Table 2 'IIV_V/F' 76.5% (control stream `$OMEGA` 0.58) |
 | `etalfdepot` | 0.342^2 | Table 2 'IIV_F1' 34.2% (control stream `$OMEGA` 0.12) |
 | `propSd`, `addSd` | 0.24, 4.71 mg/L | Table 2 residual-error rows; control stream `W = SQRT(THETA(4)**2*IPRED**2 + THETA(5)**2)` |
 | Toxicity: Gompertz hazard `lam * RF * exp(shape * t)` | n/a | Methods Eqs. 2-3, 6; supplement TTE control stream `$DES` |
 | `lhaz_base` | log(0.0021) 1/day | Table 3 'Lamda' |
 | `shape_haz` | -0.012 1/day | Table 3 'SHAPE' |
-| `e_ctrough_haz` | 1.21 | Table 3 'Cmin,ss coefficient' (exp(1.21) = 3.35) |
+| `cov_ctrough_haz` | 1.21 | Table 3 'Cmin,ss coefficient' (exp(1.21) = 3.35) |
 | `ctrough_cut` | 34 mg/L, fixed | Table 3 footnote; control stream `IF(trough.GT.34)`; Supplementary Table S1 |
 | Tumor: `dSLD/dt = p * SLD - kkill * exp(-res * t) * SLD` | n/a | Fig. 2, Eqs. 7-8; supplement tumor control streams `$DES` |
 | `tumor_size(0) = TUM_SLD` | n/a | Methods; control stream `A_0(3) = BASE` |

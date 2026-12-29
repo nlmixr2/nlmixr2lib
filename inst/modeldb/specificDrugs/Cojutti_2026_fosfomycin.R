@@ -146,8 +146,8 @@ Cojutti_2026_fosfomycin <- function() {
     # with Weight on V'). CL and V are apparent (oral data only; F = 1).
     lka <- fixed(log(0.92)); label("Absorption rate constant ka (1/h)") # Table 1 ka = 0.92 1/h, fixed (Methods 2.2: value from healthy volunteers, ref 23)
     lcl <- log(14.68); label("Apparent clearance CL/F (L/h)") # Table 1 CL = 14.68 L/h (RSE 14.4%)
-    lvc <- log(60.86); label("Apparent volume V/F at 0 kg body weight; see e_wt_vc (L)") # Table 1 V = 60.86 L (RSE 44.1%); Results equation V = 60.86 x e^(0.02 x BW)
-    e_wt_vc <- 0.02; label("Exponential effect of absolute body weight on V/F (1/kg)") # Table 1 beta_V_weight = 0.02 (RSE 26.9%)
+    lvc <- log(60.86); label("Apparent volume V/F at 0 kg body weight; see cov_wt_vc (L)") # Table 1 V = 60.86 L (RSE 44.1%); Results equation V = 60.86 x e^(0.02 x BW)
+    cov_wt_vc <- 0.02; label("Exponential effect of absolute body weight on V/F (1/kg)") # Table 1 beta_V_weight = 0.02 (RSE 26.9%)
 
     # Plasma-to-prostate power link -- Table 1; Methods 2.2 model (2)
     # Cpr(t) = PR x Cpl(t)^POW; Results equation Cp = 0.26 x Cc^1.57.
@@ -175,7 +175,7 @@ Cojutti_2026_fosfomycin <- function() {
     # Individual parameters (exponential random effects, Methods 2.2)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * exp(e_wt_vc * WT)
+    vc <- exp(lvc + etalvc) * exp(cov_wt_vc * WT)
     rprostate <- exp(lrprostate + etalrprostate)
     pow_prostate <- exp(lpow_prostate + etalpow_prostate)
 

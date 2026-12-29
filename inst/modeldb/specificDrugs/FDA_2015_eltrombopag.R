@@ -140,11 +140,11 @@ FDA_2015_eltrombopag <- function() {
     lfdepot <- fixed(log(1)); label("Reference oral bioavailability F1 for tablet formulation (fraction)") # Table 10, p. 20: tablet reference F1 = 1 anchor
 
     # Covariate effects (Table 10, p. 20)
-    e_wt_cl_q               <- 0.691; label("Body-weight power exponent on CL/F and Q/F (unitless)")                           # Table 10, p. 20: Theta6 (BWT~CL/F,Q/F) = 0.691 (11.3% RSE)
-    e_wt_vc_vp              <- 0.791; label("Body-weight power exponent on V2/F and V3/F (unitless)")                          # Table 10, p. 20: Theta7 (BWT~V2/F,V3/F) = 0.791 (12.5% RSE)
-    e_sexf_cl               <- 0.796; label("Multiplicative factor on CL/F for female sex (unitless)")                         # Table 10, p. 20: Theta8 (FEM~CL/F) = 0.796 (6.54% RSE)
-    e_race_asian_east_se_cl <- 0.696; label("Multiplicative factor on CL/F for East/Southeast Asian ancestry (unitless)")      # Table 10, p. 20: Theta9 (RACE~CL/F) = 0.696 (8.22% RSE)
-    e_form_powder_fdepot    <- 0.707; label("Relative bioavailability multiplier on F1 for PfOS oral suspension vs tablet (fraction)") # Table 10, p. 20: Theta10 (PfOS~F1) = 0.707 (9.68% RSE)
+    cov_wt_cl_q               <- 0.691; label("Body-weight power exponent on CL/F and Q/F (unitless)")                           # Table 10, p. 20: Theta6 (BWT~CL/F,Q/F) = 0.691 (11.3% RSE)
+    cov_wt_vc_vp              <- 0.791; label("Body-weight power exponent on V2/F and V3/F (unitless)")                          # Table 10, p. 20: Theta7 (BWT~V2/F,V3/F) = 0.791 (12.5% RSE)
+    cov_sexf_cl               <- 0.796; label("Multiplicative factor on CL/F for female sex (unitless)")                         # Table 10, p. 20: Theta8 (FEM~CL/F) = 0.796 (6.54% RSE)
+    cov_race_asian_east_se_cl <- 0.696; label("Multiplicative factor on CL/F for East/Southeast Asian ancestry (unitless)")      # Table 10, p. 20: Theta9 (RACE~CL/F) = 0.696 (8.22% RSE)
+    cov_form_powder_fdepot    <- 0.707; label("Relative bioavailability multiplier on F1 for PfOS oral suspension vs tablet (fraction)") # Table 10, p. 20: Theta10 (PfOS~F1) = 0.707 (9.68% RSE)
 
     # Inter-individual variability (Table 10, p. 20; diagonal omega^2 variances)
     etalcl ~ 0.0920  # Table 10, p. 20: omega^2_CL/F (Omega1) = 0.0920 (30.3% CV, 17.5% RSE)
@@ -170,12 +170,12 @@ FDA_2015_eltrombopag <- function() {
 
     # 2. Individual PK parameters (Table 10, p. 20)
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl + iov_lcl) * (WT / 70)^e_wt_cl_q *
-              (e_sexf_cl^SEXF) * (e_race_asian_east_se_cl^RACE_ASIAN_EAST_SE)
-    vc     <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q      <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp     <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
-    fdepot <- exp(lfdepot) * (e_form_powder_fdepot^FORM_POWDER)
+    cl     <- exp(lcl + etalcl + iov_lcl) * (WT / 70)^cov_wt_cl_q *
+              (cov_sexf_cl^SEXF) * (cov_race_asian_east_se_cl^RACE_ASIAN_EAST_SE)
+    vc     <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q      <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp     <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
+    fdepot <- exp(lfdepot) * (cov_form_powder_fdepot^FORM_POWDER)
 
     # 3. Micro-constants for two-compartment disposition
     kel <- cl / vc

@@ -9,7 +9,7 @@ Baaz_2023_panitumumab_folfox <- function() {
     "DOSE_PANITUMUMAB_MGKG) * exp(-lambda * t), where the doses are the total",
     "dose per 14-day cycle and lambda is a resistance rate shared by both",
     "drugs. There is no PK model. The NTP hazard is linked to the tumor's",
-    "rate of change, h = max(e_dsld_haz * d(tumor_size)/dt + base_haz, 0), and",
+    "rate of change, h = max(cov_dsld_haz * d(tumor_size)/dt + base_haz, 0), and",
     "its cumulative hazard gives the NTP survivor function sur. Time is in",
     "months from the start of treatment. The separately calibrated Weibull",
     "dropout model is modellib('Baaz_2023_panitumumab_folfox_dropout').",
@@ -183,7 +183,7 @@ Baaz_2023_panitumumab_folfox <- function() {
     label("Resistance rate gamma shared by FOLFOX and panitumumab (1/month)") # Table 1: gamma = 0.18 1/month (RSE 10%)
 
     # NTP time-to-event parameters.
-    e_dsld_haz <- 0.0041
+    cov_dsld_haz <- 0.0041
     label("Slope linking the NTP hazard to d(tumor_size)/dt, alpha (1/mm)") # Table 1: alpha = 0.0041 1/mm (RSE 22%)
 
     lbase_haz <- log(0.035)
@@ -230,7 +230,7 @@ Baaz_2023_panitumumab_folfox <- function() {
 
     # NTP hazard linked to the SLD rate of change: h1 = max(alpha*dSLD/dt +
     # beta, 0) (Methods; Data S1). The survivor function of NTP is sur.
-    haz_ntp <- max(e_dsld_haz * dsld + base_haz, 0)
+    haz_ntp <- max(cov_dsld_haz * dsld + base_haz, 0)
     d/dt(cumhaz) <- haz_ntp
     sur <- exp(-cumhaz)
 

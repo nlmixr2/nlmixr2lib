@@ -69,8 +69,8 @@ Panjasawatwong_2020_ethambutol <- function() {
     ltmat50 <- log(3.99); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 5 MAT50 = 3.99 months (RSE 36.0%)
     lhill_cl <- fixed(log(1)); label("Hill coefficient of the clearance maturation function (unitless)") # Table 5 HILL = 1 (fixed); Results: estimate 76.1 was implausible
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods: 'exponent fixed to 0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Methods: 'exponent fixed to 1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods: 'exponent fixed to 0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Methods: 'exponent fixed to 1'
 
     # IIV: Table 5 reports %CV; omega^2 = log(1 + CV^2)
     etalfdepot ~ log(1 + 0.201^2)  # Table 5 IIV F = 20.1% CV
@@ -94,10 +94,10 @@ Panjasawatwong_2020_ethambutol <- function() {
     mf_ref <- 45.33^hill_cl / (45.33^hill_cl + tm50_cl^hill_cl)
 
     # 2. Individual parameters
-    cl <- exp(lcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref)
-    vc <- exp(lvc + etalvc) * (WT / 10.9)^e_wt_vc
-    q <- exp(lq) * (WT / 10.9)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 10.9)^e_wt_vc
+    cl <- exp(lcl) * (WT / 10.9)^cov_wt_cl * (mf / mf_ref)
+    vc <- exp(lvc + etalvc) * (WT / 10.9)^cov_wt_vc
+    q <- exp(lq) * (WT / 10.9)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 10.9)^cov_wt_vc
     mtt <- exp(lmtt + etalmtt)
     # Depot plus two transit compartments, ka = ktr
     ktr <- 3 / mtt

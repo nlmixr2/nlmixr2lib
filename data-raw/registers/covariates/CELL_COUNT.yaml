@@ -5,7 +5,7 @@ scope: general
 units: (count)
 description: Total number of cells seeded into an in-vitro culture vessel (well, insert,
   chamber). An experimental-design input held constant per run, used to scale a per-cell
-  metabolic clearance, typically through a fractional-power term `cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT))`
+  metabolic clearance, typically through a fractional-power term `cl = exp(lcl + cov_cell_count_cl*log(CELL_COUNT))`
   that captures a non-proportional relationship between cell number and metabolic
   capacity.
 source_aliases:
@@ -23,8 +23,8 @@ notes: 'Reference: enters a per-cell clearance as a log-power term, not as a cen
   register''s own baseline-vs-time-varying convention, as for `SCORE_BCVA`, `SCORE_EASI`).
   Park 2025 found per-cell clearance was NOT proportional to cell number (1.56-fold
   higher at 2e5 and 2.81-fold at 5e5 versus 1e5), attributed to density-dependent
-  proliferation, which the fractional power `e_cell_count_cl` (0.589-0.643) captures.
-  The paired effect parameter follows the derived `e_<cov>_<param>` form (`e_cell_count_cl`)
+  proliferation, which the fractional power `cov_cell_count_cl` (0.589-0.643) captures.
+  The paired effect parameter follows the derived `cov_<cov>_<param>` form (`cov_cell_count_cl`)
   and is not itself a register entry.'
 gloss: canonical for the number of cells seeded in an in-vitro assay
 section: Formulation / assay / study

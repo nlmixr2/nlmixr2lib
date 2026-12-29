@@ -26,7 +26,7 @@ Berends_2019_infliximab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL using median-normalization (ALB/38)^e_alb_cl per Berends 2019 covariate equation P = P_TV * (COV/COV_median)^theta. Reference is the cohort-median albumin of 38 g/L (Table 1).",
+      notes = "Power effect on CL using median-normalization (ALB/38)^cov_alb_cl per Berends 2019 covariate equation P = P_TV * (COV/COV_median)^theta. Reference is the cohort-median albumin of 38 g/L (Table 1).",
       source_name = "ALB"
     ),
     ADA_POS = list(
@@ -65,11 +65,11 @@ Berends_2019_infliximab <- function() {
 
     # ---- Covariate effects (Table 2 final-model estimates) -------------------
     # ADA on CL: categorical, P = P_TV * theta^ADA (Methods "Categorical
-    # covariates"); CL is multiplied by e_ada_cl when ADA = 1.
-    # Albumin on CL: continuous, P = P_TV * (ALB/38)^e_alb_cl (Methods
+    # covariates"); CL is multiplied by cov_ada_cl when ADA = 1.
+    # Albumin on CL: continuous, P = P_TV * (ALB/38)^cov_alb_cl (Methods
     # "Continuous covariates"); 38 g/L is the cohort median (Table 1).
-    e_ada_cl <-  2.15;  label("Multiplicative factor on CL for ADA-positive subjects (unitless)") # Berends 2019 Table 2 (ADA-CL)
-    e_alb_cl <- -1.13;  label("Power exponent on (ALB/38) for CL (unitless)")                     # Berends 2019 Table 2 (Alb-CL)
+    cov_ada_cl <-  2.15;  label("Multiplicative factor on CL for ADA-positive subjects (unitless)") # Berends 2019 Table 2 (ADA-CL)
+    cov_alb_cl <- -1.13;  label("Power exponent on (ALB/38) for CL (unitless)")                     # Berends 2019 Table 2 (Alb-CL)
 
     # ---- TMDD-QSS target parameters (Table 2 / Eq. 8-13) ---------------------
     # Paper reports Kss in nM and Bmax in pM. Converted here to IFX-mass-
@@ -126,9 +126,9 @@ Berends_2019_infliximab <- function() {
 
     # ---- Individual PK parameters ------------------------------------------
     # Covariate forms per Berends 2019 Methods:
-    #   ADA on CL: CL = CL_TV * e_ada_cl^ADA (categorical)
-    #   ALB on CL: CL = CL_TV * (ALB / 38)^e_alb_cl (median-normalized power)
-    cl <- exp(lcl + etalcl) * (e_ada_cl^ADA_POS) * (ALB / 38)^e_alb_cl
+    #   ADA on CL: CL = CL_TV * cov_ada_cl^ADA (categorical)
+    #   ALB on CL: CL = CL_TV * (ALB / 38)^cov_alb_cl (median-normalized power)
+    cl <- exp(lcl + etalcl) * (cov_ada_cl^ADA_POS) * (ALB / 38)^cov_alb_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)

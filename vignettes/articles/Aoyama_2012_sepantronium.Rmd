@@ -79,13 +79,13 @@ Table 3 final-model "Estimate" column unless otherwise noted.
 |-------------------------------------------------------------------|------------|-----------------|
 | `lcl` (Clearance)                                                 | log(42.1)  | Table 3 row "CL (L/h)" final model |
 | `lvc` (Central volume of distribution)                            | log(319)   | Table 3 row "V (L)" final model |
-| `e_crcl_cl` (CLCR power exponent on CL)                           | 0.425      | Table 3 row "CL CR (power)" final model |
-| `e_alt_cl`  (ALT power exponent on CL)                            | 0.124      | Table 3 row "ALT (power)" final model |
-| `e_hrpc_cl` (HRPC proportional effect on CL)                      | -0.045     | Table 3 row "HRPC (ratio)" = 0.955; proportional form (0.955 - 1) |
-| `e_mel_cl`  (Melanoma proportional effect on CL)                  | +0.24      | Table 3 row "MM (ratio)" = 1.24; proportional form (1.24 - 1) |
+| `cov_crcl_cl` (CLCR power exponent on CL)                           | 0.425      | Table 3 row "CL CR (power)" final model |
+| `cov_alt_cl`  (ALT power exponent on CL)                            | 0.124      | Table 3 row "ALT (power)" final model |
+| `cov_hrpc_cl` (HRPC proportional effect on CL)                      | -0.045     | Table 3 row "HRPC (ratio)" = 0.955; proportional form (0.955 - 1) |
+| `cov_mel_cl`  (Melanoma proportional effect on CL)                  | +0.24      | Table 3 row "MM (ratio)" = 1.24; proportional form (1.24 - 1) |
 | `etalcl ~ 0.0385`                                                 | 0.0385     | Table 3 row "Random effect on CL" final model |
 | `propSd <- sqrt(0.0934)`                                          | 0.306      | Table 3 row "Random effect on Cp (Residual error) w/o outliers" final model; sqrt of reported sigma^2 |
-| `cl <- exp(lcl + etalcl) * (CRCL/79)^0.425 * (ALT/20)^0.124 * (1 + e_hrpc_cl * TUMTP_HRPC) * (1 + e_mel_cl * TUMTP_MEL)` | n/a | Methods Eqs. (1), (3), (4) and final-model expression Eq. shown after Table 2 |
+| `cl <- exp(lcl + etalcl) * (CRCL/79)^0.425 * (ALT/20)^0.124 * (1 + cov_hrpc_cl * TUMTP_HRPC) * (1 + cov_mel_cl * TUMTP_MEL)` | n/a | Methods Eqs. (1), (3), (4) and final-model expression Eq. shown after Table 2 |
 | `d/dt(central)` (one-compartment elimination)                     | n/a        | Methods page 444 ("A one-compartment model was applied ... ADVAN1 and TRANS2"); Eq. (1) |
 | `Cc ~ prop(propSd)`                                               | n/a        | Methods Eq. (2) proportional residual error |
 
@@ -446,12 +446,12 @@ knitr::kable(
   paper writes the cancer-type effect as `THETA_HRPC^I_HRPC *
   THETA_MM^I_MM` with `THETA_HRPC = 0.955` and `THETA_MM = 1.24` (Table
   3, "ratio" rows). Because the indicators are binary 0/1, this is
-  exactly equivalent to the proportional form `(1 + e_hrpc_cl *
-  I_HRPC) * (1 + e_mel_cl * I_MEL)` with `e_hrpc_cl = -0.045` and
-  `e_mel_cl = +0.24` used in the model file -- both give factor 1.0 at
+  exactly equivalent to the proportional form `(1 + cov_hrpc_cl *
+  I_HRPC) * (1 + cov_mel_cl * I_MEL)` with `cov_hrpc_cl = -0.045` and
+  `cov_mel_cl = +0.24` used in the model file -- both give factor 1.0 at
   `I = 0` and factor `THETA` at `I = 1`. The proportional form is used
   to match the existing Ahamadi 2017 pembrolizumab convention for
-  categorical CL effects (`(1 + e_nsclc_cl * TUMTP_NSCLC)`).
+  categorical CL effects (`(1 + cov_nsclc_cl * TUMTP_NSCLC)`).
 
 - **NSCLC is the implicit reference category for cancer type.** When
   both `TUMTP_HRPC = 0` and `TUMTP_MEL = 0`, the model collapses to the
@@ -480,7 +480,7 @@ knitr::kable(
   the raw / non-BSA-normalized status documented in the per-model
   `covariateData[[CRCL]]$units` and `notes` fields. Reference value
   79 mL/min is paper-derived (Table 2 median); do not compare the
-  magnitude of `e_crcl_cl = 0.425` directly against the BSA-normalized
+  magnitude of `cov_crcl_cl = 0.425` directly against the BSA-normalized
   reference values listed in the canonical entry (80, 90, or 100
   mL/min/1.73 m^2).
 

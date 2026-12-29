@@ -102,8 +102,8 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
 
     # Covariate effects -- Table 2 'Covariates' rows, Eqs. 8-11
     frax_slco1b1 <- 0.486; label("Surrogate FRAX of the SLCO1B1 521CC effect; COVGEN = 1/(1 + FRAX) (unitless)") # Table 2 'FRAX' = 0.486 (13); COVGEN = 0.673 (Table 2 footnote d)
-    e_race_indian_ps_act <- 0.323; label("Fractional decrease in CLactive,u in Asian-Indian relative to Caucasian subjects COVRACE (fraction)") # Table 2 'COVRACE' = 0.323 (16)
-    e_sexf_ksyn <- 0.26; label("Fractional decrease in ksyn in women relative to men COVSEX (fraction)") # Table 2 'COVSEX' = 0.26 (21)
+    cov_race_indian_ps_act <- 0.323; label("Fractional decrease in CLactive,u in Asian-Indian relative to Caucasian subjects COVRACE (fraction)") # Table 2 'COVRACE' = 0.323 (16)
+    cov_sexf_ksyn <- 0.26; label("Fractional decrease in ksyn in women relative to men COVSEX (fraction)") # Table 2 'COVSEX' = 0.26 (21)
 
     # Fixed system and CPI-specific parameters -- deposited control stream
     # $PK block (as-run values), cross-checked against Table S4.
@@ -145,12 +145,12 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
     gen <- 0.5 * SNP_SLCO1B1_RS4149056_HET + SNP_SLCO1B1_RS4149056_HOM
     cov_gen <- 1 / (1 + frax_slco1b1)
 
-    ksyn <- exp(lksyn + etalksyn) * (1 - SEXF * e_sexf_ksyn)
+    ksyn <- exp(lksyn + etalksyn) * (1 - SEXF * cov_sexf_ksyn)
     cl_bile <- exp(lcl_bile + etalcl_bile + iov_cl_bile)
     cl_renal <- exp(lcl_renal + etalcl_renal)
     vc <- exp(lvc + etalvc)
     ki <- exp(lki)
-    ps_act_inf <- exp(lps_act_inf) * (1 - RACE_INDIAN * e_race_indian_ps_act) * (1 - gen * cov_gen)
+    ps_act_inf <- exp(lps_act_inf) * (1 - RACE_INDIAN * cov_race_indian_ps_act) * (1 - gen * cov_gen)
 
     # Liver volumes and in-vitro-to-in-vivo scaling of passive clearance:
     # uL/min/10^6 cells x 10^6 cells/g x g liver tissue (1 g/mL) x 60e-6 -> L/h

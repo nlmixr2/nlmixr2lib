@@ -98,13 +98,13 @@ footnotes b, c and d.
 | Model quantity | Parameter | Value | Source |
 |---|---|---|---|
 | Body clearance intercept | `lcl_body` | 1.6 L/h | Table 2, `theta_CL` (RSE 20%) |
-| eGFR effect on body clearance | `e_crcl_cl_body` | 0.869 | Table 2, `theta_KF` (RSE 25%) |
+| eGFR effect on body clearance | `cov_crcl_cl_body` | 0.869 | Table 2, `theta_KF` (RSE 25%) |
 | Central volume | `lvc` | 23.1 L | Table 2, `theta_VC` (RSE 10%) |
 | Peripheral volume at first dose | `lvp` | 15.4 L | Table 2, `theta_VP` (RSE 18%) |
-| Time effect on peripheral volume | `e_tsfd_vp` | 0.0007 min^-1 | Table 2, `theta_T` (RSE 28%) |
+| Time effect on peripheral volume | `cov_tsfd_vp` | 0.0007 min^-1 | Table 2, `theta_T` (RSE 28%) |
 | Intercompartmental clearance | `lq` | 12.0 L/h | Table 2, `theta_Q` (RSE 17%) |
 | Dialysis clearance intercept | `lcl_hemodialysis` | 2.0 L/h | Table 2, `theta_KRT` (RSE 15%) |
-| Dialysate-flow effect | `e_dfr_cl_hemodialysis` | 0.587 | Table 2, `theta_QD` (RSE 16%) |
+| Dialysate-flow effect | `cov_dfr_cl_hemodialysis` | 0.587 | Table 2, `theta_QD` (RSE 16%) |
 | IIV on body clearance | `etalcl_body` | 84.6 %CV | Table 2, `eta_CL` (RSE 14%) |
 | IIV on central volume | `etalvc` | 74.8 %CV | Table 2, `eta_VC` (RSE 12%) |
 | IIV on peripheral volume | `etalvp` | 71.1 %CV | Table 2, `eta_VP` (RSE 32%) |
@@ -118,7 +118,7 @@ footnotes b, c and d.
 Two of those rows needed work to recover, and both are recorded in the Errata
 below: the **IIV scale** (footnote e's radical sign and superscript survive only
 in the publisher's equation artwork) and the **anuria restriction on
-`e_tsfd_vp`** (stated in Results but absent from footnote c).
+`cov_tsfd_vp`** (stated in Results but absent from footnote c).
 
 # Covariate relationships reproduce Figures 3B-3D
 
@@ -528,7 +528,7 @@ stopifnot(all(abs(ss$pct_diff) < 10))
    *same* number, because the quantity inside `exp()` is the variance either
    way; only the perverse `exp(variance^2)` reading differs, and it is excluded
    both by the standard NONMEM convention and by the omega read-back above.
-2. **The anuria restriction on `e_tsfd_vp` is taken from Results, against a
+2. **The anuria restriction on `cov_tsfd_vp` is taken from Results, against a
    table footnote that omits it.** Results states plainly that "the increasing
    V_P was restricted to patients experiencing anuria", but Table 2 footnote c
    prints `V_peripheral = theta_VP (1 + TSFD x theta_T) exp(eta_VP)` with no

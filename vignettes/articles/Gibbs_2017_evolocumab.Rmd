@@ -104,7 +104,7 @@ collects them in one place for review.
 | `lrbase_target` | 5.27 nM | Table 2; Results ("5.27 nM (or 379 ng/mL)") |
 | `lkss` | 0.253 nM | Table 2 |
 | `lkint` | 0.0529 1/day | Table 2 |
-| `e_dis_healthy_rbase_target` | 0.637 | Table 2 (theta 1); Results ("3.36 nM (or 242 ng/mL) in healthy subjects") |
+| `cov_dis_healthy_rbase_target` | 0.637 | Table 2 (theta 1); Results ("3.36 nM (or 242 ng/mL) in healthy subjects") |
 | `lkout` | 0.305 1/day | Table 3 |
 | `lrbase_ldl` | 116 mg/dL | Table 3 |
 | `limax` | 1.00 (fixed) | Table 3; Results ("near the boundary of 1.00, so its value was fixed") |

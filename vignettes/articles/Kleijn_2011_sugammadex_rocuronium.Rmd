@@ -81,8 +81,8 @@ below consolidates these for review. All values come from Kleijn 2011 Table 4
 | IIV keo / EC50 rocuronium (with r = 0.37)         | 41.7 / 24.9% CV             | Table 4 rocuronium PD, IIV keo / EC50; r = 0.37        |
 | IIV Hill / E0 rocuronium                          | 41.1 / 11.1% CV             | Table 4 rocuronium PD, IIV Hill / E0                   |
 | IIV ks sugammadex                                 | 114% CV                     | Table 4 sugammadex PD, IIV ks                          |
-| Proportional residual on sugammadex Cc            | 36.3%                       | Table 4 sugammadex, residual error (log-additive)      |
-| Proportional residual on rocuronium Cc            | 20.0%                       | Table 4 rocuronium, residual error (log-additive)      |
+| Log-scale residual SD on sugammadex Cc            | 36.3%                       | Table 4 sugammadex, residual error (log-additive)      |
+| Log-scale residual SD on rocuronium Cc            | 20.0%                       | Table 4 rocuronium, residual error (log-additive)      |
 | Additive residual on NMB (T4/T1 x 100)            | 3.24                        | Table 4 sugammadex PD, residual error (T4/T1 x 100)    |
 | Allometric exponents on V, CL, rate constants     | 1, 0.75, -0.25 (FIXED)      | Methods, "Size effects"                                |
 | Sugammadex CL NOT allometrically scaled           | n/a                         | Methods, "Renal function"                              |

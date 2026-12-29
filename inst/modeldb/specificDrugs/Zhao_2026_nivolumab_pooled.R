@@ -77,19 +77,19 @@ Zhao_2026_nivolumab_pooled <- function() {
 
     # Covariate effects on CL0: power on WT and eGFR; exponential on female
     # sex and PS >= 1.
-    e_wt_cl       <-  0.607; label("Power exponent of WT on CL (unitless)")                                  # Table S4: CL_WTB = 0.607
-    e_crcl_cl     <-  0.166; label("Power exponent of CRCL (eGFR) on CL (unitless)")                         # Table S4: CL_GFR = 0.166
-    e_sex_cl      <- -0.169; label("Exponential coefficient of female sex on CL (unitless)")                 # Table S4: CL_SEX = -0.169
-    e_ecog_ge1_cl <-  0.169; label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                   # Table S4: CL_PS = 0.169
+    cov_wt_cl       <-  0.607; label("Power exponent of WT on CL (unitless)")                                  # Table S4: CL_WTB = 0.607
+    cov_crcl_cl     <-  0.166; label("Power exponent of CRCL (eGFR) on CL (unitless)")                         # Table S4: CL_GFR = 0.166
+    cov_sex_cl      <- -0.169; label("Exponential coefficient of female sex on CL (unitless)")                 # Table S4: CL_SEX = -0.169
+    cov_ecog_ge1_cl <-  0.169; label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                   # Table S4: CL_PS = 0.169
 
     # Covariate effects on Vc: power on WT; exponential on female sex.
-    e_wt_vc  <-  0.621; label("Power exponent of WT on Vc (unitless)")                                       # Table S4: VC_WTB = 0.621
-    e_sex_vc <- -0.136; label("Exponential coefficient of female sex on Vc (unitless)")                      # Table S4: VC_SEX = -0.136
+    cov_wt_vc  <-  0.621; label("Power exponent of WT on Vc (unitless)")                                       # Table S4: VC_WTB = 0.621
+    cov_sex_vc <- -0.136; label("Exponential coefficient of female sex on Vc (unitless)")                      # Table S4: VC_SEX = -0.136
 
     # Covariate effects on the typical subcutaneous bioavailability,
     # multiplicative on the fraction scale before the logit transform.
-    e_sex_fdepot      <- 0.895;    label("Multiplicative factor of female sex on subcutaneous bioavailability (unitless)")  # Table S4: F1_SEX = 0.895
-    e_ecog_ge1_fdepot <- fixed(1); label("Multiplicative factor of ECOG_GE1 on subcutaneous bioavailability (unitless)")    # Table S4: F1_PS = 1.00, held constant by the authors (superscript f)
+    cov_sex_fdepot      <- 0.895;    label("Multiplicative factor of female sex on subcutaneous bioavailability (unitless)")  # Table S4: F1_SEX = 0.895
+    cov_ecog_ge1_fdepot <- fixed(1); label("Multiplicative factor of ECOG_GE1 on subcutaneous bioavailability (unitless)")    # Table S4: F1_PS = 1.00, held constant by the authors (superscript f)
 
     # Time-varying clearance, sigmoid Emax in time since first dose. CL
     # approaches CL0 x exp(-0.263) = 0.769 x baseline.
@@ -113,14 +113,14 @@ Zhao_2026_nivolumab_pooled <- function() {
   })
   model({
     cl_base <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      exp(e_sex_cl * SEXF) *
-      exp(e_ecog_ge1_cl * ECOG_GE1)
+      (WT / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      exp(cov_sex_cl * SEXF) *
+      exp(cov_ecog_ge1_cl * ECOG_GE1)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sex_vc * SEXF)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sex_vc * SEXF)
 
     # Time-varying CL with additive IIV on EMAX; t is time since first dose.
     cl_t50 <- exp(lcl_t50)
@@ -132,8 +132,8 @@ Zhao_2026_nivolumab_pooled <- function() {
     ka <- exp(lka + etalka)
 
     fdepot_tv <- expit(logitfdepot) *
-      e_sex_fdepot^SEXF *
-      e_ecog_ge1_fdepot^ECOG_GE1
+      cov_sex_fdepot^SEXF *
+      cov_ecog_ge1_fdepot^ECOG_GE1
     fdepot <- expit(logit(fdepot_tv) + etalogitfdepot)
 
     kel <- cl / vc

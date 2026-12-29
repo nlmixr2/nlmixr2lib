@@ -125,8 +125,8 @@ Thoueille_2023_tenofovir_reduced <- function() {
     #   TVCL_TFV = CL_TFV * (1 + theta_CLCR * (CLCR - CLCR_ref) / CLCR_ref),
     #     with CLCR_ref = 100 mL/min
     #   TVF      = 1 + theta_Cobicistat
-    e_crcl_cl <- 0.827; label("Fractional CLCR effect on CL/F per unit relative deviation from 100 mL/min (unitless)")  # Table S2 (theta_CLCR = 0.827)
-    e_cobi_fdepot <- 1.11; label("Fractional increase in F with cobicistat coadministration (unitless)")                # Table S2 (theta_Cobicistat = 1.11)
+    cov_crcl_cl <- 0.827; label("Fractional CLCR effect on CL/F per unit relative deviation from 100 mL/min (unitless)")  # Table S2 (theta_CLCR = 0.827)
+    cov_cobi_fdepot <- 1.11; label("Fractional increase in F with cobicistat coadministration (unitless)")                # Table S2 (theta_Cobicistat = 1.11)
 
     # BSV was supported only on F; adding BSV on ka, CL or V gave dOFV > -1
     # (Results, "Structural, statistical and covariate models"). Table S2
@@ -143,7 +143,7 @@ Thoueille_2023_tenofovir_reduced <- function() {
   model({
     ka <- exp(lka)
     # Linear centered CLCR effect on apparent clearance; reference 100 mL/min.
-    cl <- exp(lcl) * (1 + e_crcl_cl * (CRCL - 100) / 100)
+    cl <- exp(lcl) * (1 + cov_crcl_cl * (CRCL - 100) / 100)
     vc <- exp(lvc)
     kel <- cl / vc
 
@@ -152,7 +152,7 @@ Thoueille_2023_tenofovir_reduced <- function() {
 
     # Relative bioavailability carries the only between-subject random effect
     # and the cobicistat / dose-normalization effect.
-    f(depot) <- exp(lfdepot + etalfdepot) * (1 + e_cobi_fdepot * CONMED_COBICISTAT)
+    f(depot) <- exp(lfdepot + etalfdepot) * (1 + cov_cobi_fdepot * CONMED_COBICISTAT)
 
     # `central` is in nmol and `vc` in L, so `central / vc` is nmol/L; the
     # extra factor of 1000 converts to the nmol/mL scale the authors used for

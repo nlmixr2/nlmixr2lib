@@ -84,18 +84,18 @@ paper. Numeric constants that the streams write as literals in `$PK`
 | Amoxicillin | CL/F = CL * CLcr / 102; V/F = 0.33 * WT | n/a | Appendix A $PK; Methods 4.2 |
 | Amoxicillin | F(depot) = F1; F(central) = (1 - F1) * DF, duration D2 | n/a | Appendix A $PK (ADVAN2, dose records to CMT 1 and CMT 2) |
 | Levofloxacin | `lcl` | log(5.94) L/h | Appendix B THETA(2) |
-| Levofloxacin | `e_crcl_cl`, `e_age_cl` | 0.07, -0.032 (fixed) | Appendix B TVCL = THETA(2) - 1.486 + 0.07*CLcr - 0.032*SIMAGE |
+| Levofloxacin | `cov_crcl_cl`, `cov_age_cl` | 0.07, -0.032 (fixed) | Appendix B TVCL = THETA(2) - 1.486 + 0.07*CLcr - 0.032*SIMAGE |
 | Levofloxacin | `lvc` | log(72.096) L | Appendix B THETA(3) |
-| Levofloxacin | `e_age_vc` | -0.332 (fixed) | Appendix B TVV2 = THETA(3) - 0.332*SIMAGE + 16.51 |
+| Levofloxacin | `cov_age_vc` | -0.332 (fixed) | Appendix B TVV2 = THETA(3) - 0.332*SIMAGE + 16.51 |
 | Levofloxacin | `lk12` | log(0.308) 1/h | Appendix B THETA(4); TVK23 = THETA(4) + 0.083 |
 | Levofloxacin | `lk21` | log(0.430) 1/h | Appendix B THETA(5) |
-| Levofloxacin | `e_age_k21` | 0.005 (fixed) | Appendix B TVK32 = THETA(5) + SIMAGE*0.005 - 0.066 |
+| Levofloxacin | `cov_age_k21` | 0.005 (fixed) | Appendix B TVK32 = THETA(5) + SIMAGE*0.005 - 0.066 |
 | Levofloxacin | `lka` | log(2.38) 1/h | Appendix B THETA(6) |
 | Levofloxacin | `etalcl`, `etalvc`, `etalk12`, `etalk21` | 0.001, 0.04, 0.04, 0.04 | Appendix B $OMEGA ETA(3)-ETA(6) |
 | Levofloxacin | `propSd` | sqrt(0.029) | Appendix B $SIGMA 0.029; Y = F + F*EPS(1) |
 | Levofloxacin | CLcr = (140 - AGE) * IBW / (72 * CREAT) | n/a | Appendix B $PK (printed with CREAT = 0.9) |
 | Moxifloxacin | `lcl`, `lvc`, `lvp`, `lq`, `lka` | log(10), log(131), log(44.2), log(4.91), log(5.97) | Appendix C THETA(1)-THETA(5) |
-| Moxifloxacin | `e_lbm_cl_q`, `e_lbm_vc_vp` | 0.75, 1 (fixed) | Appendix C TVCL/F = THETA(1)*((SIMLBM/60)**0.75); TV2/F = THETA(2)*(SIMLBM/60) |
+| Moxifloxacin | `cov_lbm_cl_q`, `cov_lbm_vc_vp` | 0.75, 1 (fixed) | Appendix C TVCL/F = THETA(1)*((SIMLBM/60)**0.75); TV2/F = THETA(2)*(SIMLBM/60) |
 | Moxifloxacin | `etalcl`, `etalvc`, `etalq` | 0.045, 0.021, 0.25 | Appendix C $OMEGA ETA(2)-ETA(4) |
 | Moxifloxacin | `propSd` | sqrt(0.029) | Appendix C $SIGMA 0.029 |
 | All | fu 0.82 / 0.69 / 0.52; MIC 0.064, 1, 0.25 mg/L | n/a | Methods 4.2 and 4.3 (used in this vignette, not in the models) |

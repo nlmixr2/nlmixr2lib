@@ -225,11 +225,11 @@ Prohn_2021_letermovir_hsct <- function() {
     # Covariate effects. Both cyclosporine terms are log-ratios of two
     # independently estimated Table 3 values (see covariateData$CONMED_CSA).
     # ------------------------------------------------------------------
-    e_csa_cl <- log(3.38 / 4.84)
+    cov_csa_cl <- log(3.38 / 4.84)
     label("Log-effect of concomitant cyclosporine on CL (unitless)")  # Table 3 'CL CSA treatment' 3.38 / 'CL non-CSA treatment' 4.84; = -0.3591, exp = 0.698, the "approximately 30% lower CL with CSA" of the Results
-    e_csa_fdepot <- log(0.849 / 0.346)
+    cov_csa_fdepot <- log(0.849 / 0.346)
     label("Log-effect of concomitant cyclosporine on oral bioavailability (unitless)")  # Table 3 'Bioavailability with CSA' 0.849 / 'Bioavailability without CSA' 0.346; = 0.8977, exp = 2.454
-    e_asian_vp <- log(0.609)
+    cov_asian_vp <- log(0.609)
     label("Log-effect of Asian race on peripheral volume (unitless)")  # Table 3 'Asian effect peripheral volume' 0.609 (95% CI 0.53-0.7), i.e. 39.1% lower Vp
 
     # ------------------------------------------------------------------
@@ -332,9 +332,9 @@ Prohn_2021_letermovir_hsct <- function() {
       oc7 * etaiov_fdepot_7 + oc8 * etaiov_fdepot_8
 
     # --- Individual parameters (Prohn 2021 Table 3, Figure 1b) -----------
-    cl <- exp(lcl + e_csa_cl * CONMED_CSA + etalcl)
+    cl <- exp(lcl + cov_csa_cl * CONMED_CSA + etalcl)
     vc <- exp(lvc)
-    vp <- exp(lvp + e_asian_vp * RACE_ASIAN + etalvp)
+    vp <- exp(lvp + cov_asian_vp * RACE_ASIAN + etalvp)
     q  <- exp(lq)
 
     # Absorption rate and bioavailability both switch on transplant status.
@@ -343,7 +343,7 @@ Prohn_2021_letermovir_hsct <- function() {
     # multiplexes a two-THETA parameter carrying one ETA.
     ka <- exp(lka * TX_HCT + lka_hp * (1 - TX_HCT) + etalka)
     fdepot <- exp(
-      (lfdepot + e_csa_fdepot * CONMED_CSA) * TX_HCT +
+      (lfdepot + cov_csa_fdepot * CONMED_CSA) * TX_HCT +
         lfdepot_hp * (1 - TX_HCT) +
         etalfdepot + iov_fdepot
     )

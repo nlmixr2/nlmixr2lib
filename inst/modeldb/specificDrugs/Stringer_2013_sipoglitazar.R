@@ -143,7 +143,7 @@ Stringer_2013_sipoglitazar <- function() {
     # Fat-free mass on the central volume, linear and centered on the cohort
     # median per Stringer 2013 equation 4. The paper does not report the
     # median FFM; see covariateData$FFM$notes and the vignette Errata.
-    e_ffm_vc <- 0.00349; label("Linear effect of (FFM - 50 kg) on the central volume (1/kg)") # Table 2: theta(f) = 0.00349 (RSE 27.2%)
+    cov_ffm_vc <- 0.00349; label("Linear effect of (FFM - 50 kg) on the central volume (1/kg)") # Table 2: theta(f) = 0.00349 (RSE 27.2%)
 
     # IIV, log-normal (equation 1). omega^2 = log(CV^2 + 1) from the CV%
     # reported in the Table 2 "IIV (%, CV%)" column.
@@ -168,7 +168,7 @@ Stringer_2013_sipoglitazar <- function() {
       lcl_s2s2 * UGT2B15_STAR2_HOM
     #    Equation 4: P(mean) = theta(i) * (1 + theta(f) * (COV - COV(median))).
     #    50 kg is the assumed cohort-median FFM (not reported by the paper).
-    ffmVc <- 1 + e_ffm_vc * (FFM - 50)
+    ffmVc <- 1 + cov_ffm_vc * (FFM - 50)
 
     # 2. Individual parameters.
     cl <- exp(lclGeno + etalcl)

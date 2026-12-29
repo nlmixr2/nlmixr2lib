@@ -84,18 +84,18 @@ effects.
 | V4 (`lvp`) | 571 L | Table 2 |
 | CL~CYP2D6~ (`lcl_met`) | 13.1 L/h | Table 2 |
 | CL~other~, CYP2C19 NM (`lcl_nonmet`) | 12.5 L/h, fixed | Table 2; Results ("fixed to 12.5 L/h") |
-| CL~other~, CYP2C19 IM (`e_cyp2c19_im_cl_nonmet`) | 8.58 L/h, ratio 0.6864 | Table 2 |
-| CL~other~, CYP2C19 PM (`e_cyp2c19_pm_cl_nonmet`) | 7.70 L/h, ratio 0.616 | Table 2 |
-| Age on CL~other~ (`e_age_cl_nonmet`) | 0.157 | Table 2; form: this vignette |
-| LBM on CL~other~ (`e_lbm_cl_nonmet`) | 1.36 | Table 2; form: this vignette |
-| Height on V3 (`e_ht_vc`) | 1.48 | Table 2; form: this vignette |
-| Weight on V4 (`e_wt_vp`) | 0.918 | Table 2; form: this vignette |
+| CL~other~, CYP2C19 IM (`cov_cyp2c19_im_cl_nonmet`) | 8.58 L/h, ratio 0.6864 | Table 2 |
+| CL~other~, CYP2C19 PM (`cov_cyp2c19_pm_cl_nonmet`) | 7.70 L/h, ratio 0.616 | Table 2 |
+| Age on CL~other~ (`cov_age_cl_nonmet`) | 0.157 | Table 2; form: this vignette |
+| LBM on CL~other~ (`cov_lbm_cl_nonmet`) | 1.36 | Table 2; form: this vignette |
+| Height on V3 (`cov_ht_vc`) | 1.48 | Table 2; form: this vignette |
+| Weight on V4 (`cov_wt_vp`) | 0.918 | Table 2; form: this vignette |
 | Q~met~ (`lq_luaa34443`) | 7.69 L/h | Table 2 |
 | V5 (`lvc_luaa34443`) | 155 L | Table 2 |
 | CL~met~ (`lcl_luaa34443`) | 22.5 L/h | Table 2 |
 | V6 (`lvp_luaa34443`) | 211 L | Table 2 |
-| Creatinine clearance on CL~met~ (`e_crcl_cl_luaa34443`) | 0.0668 | Table 2 (row labelled CL~other~); Results text (CL~met~) |
-| Weight on V5 (`e_wt_vc_luaa34443`) | 0.455 | Table 2; form: this vignette |
+| Creatinine clearance on CL~met~ (`cov_crcl_cl_luaa34443`) | 0.0668 | Table 2 (row labelled CL~other~); Results text (CL~met~) |
+| Weight on V5 (`cov_wt_vc_luaa34443`) | 0.455 | Table 2; form: this vignette |
 | IIV (13 parameters, %CV) | see model file | Table 2, footnote: %CV = sqrt(omega^2) x 100 |
 | Correlations F~met~-V3, F~met~-CL~CYP2D6~, CL~CYP2D6~-V3, CL~met~-V5 | -0.36, 0.80, 0.22, 0.99 | Table 2, footnote a |
 | Proportional residual error, both analytes | 22.1% | Table 2, footnote b |

@@ -360,7 +360,7 @@ source_aliases:
   note: '`CLCR` (Cockcroft-Gault, raw mL/min, linear centred) -- not BSA-normalized;
     the body-weight convention is not stated. Used in `Busse_2021_levofloxacin_integral.R`
     and `Busse_2021_levofloxacin_midpoint.R` (pooled microdialysis cohort, intravenous
-    levofloxacin) as `(1 + e_crcl_cl * (CRCL - 82.1))` on CL, 82.1 mL/min being the
+    levofloxacin) as `(1 + cov_crcl_cl * (CRCL - 82.1))` on CL, 82.1 mL/min being the
     cohort median.'
   from: bullet
 - alias: CLcr

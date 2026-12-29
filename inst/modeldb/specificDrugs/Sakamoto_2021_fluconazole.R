@@ -45,7 +45,7 @@ Sakamoto_2021_fluconazole <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Scales V/F as (WT/57.6)^e_wt_vc; 57.6 kg is the cohort median (Table 1; Results 3.3",
+        "Scales V/F as (WT/57.6)^cov_wt_vc; 57.6 kg is the cohort median (Table 1; Results 3.3",
         "'body weight (normalized to 57.6 kg)'). Range 39.8-99.1 kg. Recorded on the first day",
         "of fluconazole administration.",
         sep = " "
@@ -134,8 +134,8 @@ Sakamoto_2021_fluconazole <- function() {
     # Table 2 prints the unit '(L/h)' against theta2 and '(L)' against theta4, but both are
     # power exponents (CL/F = theta1 x (CLcr/5.2)^theta2; Vd/F = theta3 x (BW/57.6)^theta4) and
     # are therefore unitless.
-    e_crcl_cl <- 1.05; label("Power exponent of (CLcr [L/h] / 5.2) on CL/F (unitless)") # Table 2, theta2 = 1.05 (SE 0.14, CV 13.7%)
-    e_wt_vc <- 1.06; label("Power exponent of (WT / 57.6) on V/F (unitless)") # Table 2, theta4 = 1.06 (SE 0.36, CV 34.4%)
+    cov_crcl_cl <- 1.05; label("Power exponent of (CLcr [L/h] / 5.2) on CL/F (unitless)") # Table 2, theta2 = 1.05 (SE 0.14, CV 13.7%)
+    cov_wt_vc <- 1.06; label("Power exponent of (WT / 57.6) on V/F (unitless)") # Table 2, theta4 = 1.06 (SE 0.36, CV 34.4%)
 
     # IIV on CL/F only; Table 2 carries no variability term on V/F or ka.
     # Not printed as a variance: back-solved by the maintainers from the paper's own Monte
@@ -159,9 +159,9 @@ Sakamoto_2021_fluconazole <- function() {
     # verbatim: it reproduces the Results 3.3 'median ... CL/F = 1.2 L/h' (1.03 x exp(0.16) =
     # 1.21) and the median clearance implied by the paper's own PTA simulations (Figures 3-4,
     # Table 3).
-    cl <- exp(lcl + etalcl) * exp(0.16) * (CRCL * 0.06 / 5.2)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * exp(0.16) * (CRCL * 0.06 / 5.2)^cov_crcl_cl
     # Table 2: Vd/F (L) = theta3 x (BW/57.6)^theta4
-    vc <- exp(lvc) * (WT / 57.6)^e_wt_vc
+    vc <- exp(lvc) * (WT / 57.6)^cov_wt_vc
     ka <- exp(lka)
 
     kel <- cl / vc

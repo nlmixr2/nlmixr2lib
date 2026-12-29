@@ -138,27 +138,27 @@ Zhang_2019_nivolumab <- function() {
 
     # Continuous covariate effects on CL and Vc (power form on log-transformed covariates,
     # equivalent to (cov/ref)^exponent in linear space; Zhang 2019 final-model equation).
-    e_wt_cl    <-  0.530; label("Power exponent of body weight on CL (unitless)")  # Zhang 2019 Table 2: CL BBWT = 0.530
-    e_egfr_cl  <-  0.202; label("Power exponent of eGFR on CL (unitless)")         # Zhang 2019 Table 2: CL eGFR = 0.202
-    e_wt_vc    <-  0.534; label("Power exponent of body weight on Vc (unitless)")  # Zhang 2019 Table 2: VC BBWT = 0.534
+    cov_wt_cl    <-  0.530; label("Power exponent of body weight on CL (unitless)")  # Zhang 2019 Table 2: CL BBWT = 0.530
+    cov_egfr_cl  <-  0.202; label("Power exponent of eGFR on CL (unitless)")         # Zhang 2019 Table 2: CL eGFR = 0.202
+    cov_wt_vc    <-  0.534; label("Power exponent of body weight on Vc (unitless)")  # Zhang 2019 Table 2: VC BBWT = 0.534
 
     # Categorical covariate effects on CL (exponential form: exp(theta * indicator);
     # indicators are 0 / 1).
-    e_sexf_cl       <- -0.181; label("Exponential coefficient of female sex on CL (unitless)")                # Zhang 2019 Table 2: CL SEX = -0.181
-    e_ecog_cl       <-  0.181; label("Exponential coefficient of ECOG PS > 0 on CL (unitless)")               # Zhang 2019 Table 2: CL PS = 0.181
-    e_black_cl      <-  0.0374; label("Exponential coefficient of African American race on CL (unitless)")    # Zhang 2019 Table 2: CL RAAA = 0.0374 (not statistically significant)
-    e_asian_cl      <- -0.0354; label("Exponential coefficient of Asian race on CL (unitless)")               # Zhang 2019 Table 2: CL RAAS = -0.0354
-    e_ipi3q3w_cl    <-  0.227; label("Exponential coefficient of ipilimumab 3 mg/kg q3w coadministration on CL (unitless)") # Zhang 2019 Table 2: CL IPI3Q3W = 0.227
-    e_ipi1q6w_cl    <-  0.159; label("Exponential coefficient of ipilimumab 1 mg/kg q6w coadministration on CL (unitless)") # Zhang 2019 Table 2: CL IPI1Q6W = 0.159
-    e_chemo_cl      <- -0.104; label("Exponential coefficient of chemotherapy coadministration on CL (unitless)")           # Zhang 2019 Table 2: CL CHEMO = -0.104
+    cov_sexf_cl       <- -0.181; label("Exponential coefficient of female sex on CL (unitless)")                # Zhang 2019 Table 2: CL SEX = -0.181
+    cov_ecog_cl       <-  0.181; label("Exponential coefficient of ECOG PS > 0 on CL (unitless)")               # Zhang 2019 Table 2: CL PS = 0.181
+    cov_black_cl      <-  0.0374; label("Exponential coefficient of African American race on CL (unitless)")    # Zhang 2019 Table 2: CL RAAA = 0.0374 (not statistically significant)
+    cov_asian_cl      <- -0.0354; label("Exponential coefficient of Asian race on CL (unitless)")               # Zhang 2019 Table 2: CL RAAS = -0.0354
+    cov_ipi3q3w_cl    <-  0.227; label("Exponential coefficient of ipilimumab 3 mg/kg q3w coadministration on CL (unitless)") # Zhang 2019 Table 2: CL IPI3Q3W = 0.227
+    cov_ipi1q6w_cl    <-  0.159; label("Exponential coefficient of ipilimumab 1 mg/kg q6w coadministration on CL (unitless)") # Zhang 2019 Table 2: CL IPI1Q6W = 0.159
+    cov_chemo_cl      <- -0.104; label("Exponential coefficient of chemotherapy coadministration on CL (unitless)")           # Zhang 2019 Table 2: CL CHEMO = -0.104
 
     # Categorical covariate effects on Vc (exponential form).
-    e_sexf_vc <- -0.161; label("Exponential coefficient of female sex on Vc (unitless)") # Zhang 2019 Table 2: VC SEX = -0.161
+    cov_sexf_vc <- -0.161; label("Exponential coefficient of female sex on Vc (unitless)") # Zhang 2019 Table 2: VC SEX = -0.161
 
     # Additive covariate effects on cl_time_max (Zhang 2019 cl_time_max equation:
     #   cl_time_max_i = Emax_REF + Emax_PS * I[PS>0] + Emax_IPICO * I[IPICO=1] + eta_Emax_i).
-    e_ecog_cl_time_max  <- -0.138;  label("Additive effect of ECOG PS > 0 on cl_time_max (unitless)")          # Zhang 2019 Table 2: cl_time_max PS = -0.138
-    e_ipico_cl_time_max <- -0.0668; label("Additive effect of any ipilimumab coadministration on cl_time_max (unitless)") # Zhang 2019 Table 2: cl_time_max IPICO = -0.0668
+    cov_ecog_cl_time_max  <- -0.138;  label("Additive effect of ECOG PS > 0 on cl_time_max (unitless)")          # Zhang 2019 Table 2: cl_time_max PS = -0.138
+    cov_ipico_cl_time_max <- -0.0668; label("Additive effect of any ipilimumab coadministration on cl_time_max (unitless)") # Zhang 2019 Table 2: cl_time_max IPICO = -0.0668
 
     # IIV. CL and Vc form a 2x2 log-normal block; Q and Vp are independent etas
     # constrained to share the variance of CL and Vc respectively per the
@@ -185,29 +185,29 @@ Zhang_2019_nivolumab <- function() {
     # male (SEXF=0), PS 0 (ECOG_GE1=0), white/other race (RACE_BLACK=0 and
     # RACE_ASIAN=0), monotherapy (all CONMED_*=0).
     cl0 <- exp(lcl + etalcl) *
-      (WT   / 80)^e_wt_cl *
-      (CRCL / 90)^e_egfr_cl *
-      exp(e_sexf_cl    * SEXF) *
-      exp(e_ecog_cl    * ECOG_GE1) *
-      exp(e_black_cl   * RACE_BLACK) *
-      exp(e_asian_cl   * RACE_ASIAN) *
-      exp(e_ipi3q3w_cl * CONMED_IPI_3Q3W) *
-      exp(e_ipi1q6w_cl * CONMED_IPI_1Q6W) *
-      exp(e_chemo_cl   * CONMED_CHEMO)
+      (WT   / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_egfr_cl *
+      exp(cov_sexf_cl    * SEXF) *
+      exp(cov_ecog_cl    * ECOG_GE1) *
+      exp(cov_black_cl   * RACE_BLACK) *
+      exp(cov_asian_cl   * RACE_ASIAN) *
+      exp(cov_ipi3q3w_cl * CONMED_IPI_3Q3W) *
+      exp(cov_ipi1q6w_cl * CONMED_IPI_1Q6W) *
+      exp(cov_chemo_cl   * CONMED_CHEMO)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sexf_vc * SEXF)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sexf_vc * SEXF)
 
     # Q and Vp inherit the body-weight scaling of CL and Vc respectively
     # (Zhang 2019 Methods: "the effect of BBWT was added on Q and VP, and their
     # estimates were fixed to be similar to those of CL and VC").
-    q  <- exp(lq  + etalq)  * (WT / 80)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 80)^e_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 80)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 80)^cov_wt_vc
 
     # Time-varying CL: Hill-cl_time_max function of time since first dose.
     cl_t50  <- exp(lcl_t50)
-    cl_time_max_i <- cl_time_max + e_ecog_cl_time_max * ECOG_GE1 + e_ipico_cl_time_max * CONMED_IPI_ANY + etacl_time_max
+    cl_time_max_i <- cl_time_max + cov_ecog_cl_time_max * ECOG_GE1 + cov_ipico_cl_time_max * CONMED_IPI_ANY + etacl_time_max
     cl <- cl0 * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     # Two-compartment micro-constants.

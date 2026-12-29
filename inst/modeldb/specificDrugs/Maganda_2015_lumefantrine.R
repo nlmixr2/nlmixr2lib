@@ -140,17 +140,17 @@ Maganda_2015_lumefantrine <- function() {
     # Allometric exponents, Methods 'Pharmacokinetic analysis': 'n is
     # exponent of value 3/4 for clearances and 1 for volumes'. Fixed, not
     # estimated.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods: exponent 3/4 for clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Methods: exponent 1 for volumes
 
     # Concomitant antiretroviral therapy on relative bioavailability. Table 2
     # reports each as the relative bioavailability of the arm (control = 1),
     # so it enters as a multiplicative factor raised to the 0/1 indicator.
-    e_efv_fdepot <- 0.42
+    cov_efv_fdepot <- 0.42
     label("Relative bioavailability on efavirenz-based ART vs control (unitless)") # Table 2 'F1 EFV' = 0.42 (0.34-0.5)
-    e_nvp_fdepot <- 1.32
+    cov_nvp_fdepot <- 1.32
     label("Relative bioavailability on nevirapine-based ART vs control (unitless)") # Table 2 'F1 NEV' = 1.32 (1.08-1.52)
 
     # Between-subject variability. Table 2 reports BSV as a percentage and
@@ -198,16 +198,16 @@ Maganda_2015_lumefantrine <- function() {
     # volumes only (Methods: 'All the parameter values, except Ka and tlag
     # were standardized for total body weight').
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
     tlag <- exp(ltlag)
 
     # Relative bioavailability with the antiretroviral-arm factors and
     # exponential between-subject variability.
     fdepot <- exp(lfdepot + etalfdepot) *
-      e_efv_fdepot^CONMED_EFV * e_nvp_fdepot^CONMED_NVP
+      cov_efv_fdepot^CONMED_EFV * cov_nvp_fdepot^CONMED_NVP
 
     kel <- cl / vc
     k12 <- q / vc

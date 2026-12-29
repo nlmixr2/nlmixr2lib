@@ -103,10 +103,10 @@ Simpson_2013_mefloquine <- function() {
     # pfmdr1 genotype covariate effects on EC50 (Methods Eq. 2 modified;
     # values from Table 3 "Percent change" row, converted to fractions).
     # ---------------------------------------------------------------------
-    e_pfmdr1_86y_ec50     <- -0.59;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Mefloquine Genotype 2 percent change -59 (-72, -46)
-    e_pfmdr1_1042d_ec50   <- -0.42;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Mefloquine Genotype 3 percent change -42 (-67, -17)
-    e_pfmdr1_cn2_ec50     <-  1.39;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Mefloquine Genotype 4 percent change 139 (102, 175)
-    e_pfmdr1_cn3plus_ec50 <-  1.88;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Mefloquine Genotype 5 percent change 188 (126, 250)
+    cov_pfmdr1_86y_ec50     <- -0.59;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Mefloquine Genotype 2 percent change -59 (-72, -46)
+    cov_pfmdr1_1042d_ec50   <- -0.42;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Mefloquine Genotype 3 percent change -42 (-67, -17)
+    cov_pfmdr1_cn2_ec50     <-  1.39;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Mefloquine Genotype 4 percent change 139 (102, 175)
+    cov_pfmdr1_cn3plus_ec50 <-  1.88;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Mefloquine Genotype 5 percent change 188 (126, 250)
 
     # ---------------------------------------------------------------------
     # Between-isolate variances. EC50 variance from Table 3 footnote (the
@@ -140,10 +140,10 @@ Simpson_2013_mefloquine <- function() {
     # Mutually-exclusive indicator setup reduces to a per-genotype constant
     # per isolate.
     # ---------------------------------------------------------------------
-    ec50_geno <- 1 + e_pfmdr1_86y_ec50     * PFMDR1_86Y +
-                     e_pfmdr1_1042d_ec50   * PFMDR1_1042D +
-                     e_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
-                     e_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
+    ec50_geno <- 1 + cov_pfmdr1_86y_ec50     * PFMDR1_86Y +
+                     cov_pfmdr1_1042d_ec50   * PFMDR1_1042D +
+                     cov_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
+                     cov_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
 
     # ---------------------------------------------------------------------
     # Individual structural parameters (multiplicative log-normal IIV).

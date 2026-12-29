@@ -55,7 +55,7 @@ Chen_2023_teicoplanin <- function() {
     #   CL (L/h) = 1.03 * (GFR / 71.88)^0.437 * e^0.29
     # so the centering constant 71.88 mL/min/1.73 m^2 comes from the equation
     # (Table 1 reports the same median rounded to 71.9).
-    e_crcl_cl <- 0.437; label("Power exponent on (CRCL / 71.88) for CL (unitless)") # Chen 2023 Table 2: theta_CL_GFR = 0.437 (RSE 23.8%); Eq. 6
+    cov_crcl_cl <- 0.437; label("Power exponent on (CRCL / 71.88) for CL (unitless)") # Chen 2023 Table 2: theta_CL_GFR = 0.437 (RSE 23.8%); Eq. 6
 
     # Between-subject variability. Chen 2023 Table 2 reports interindividual
     # variability as a percentage, and Eqs. 6-9 print the corresponding exponential
@@ -78,7 +78,7 @@ Chen_2023_teicoplanin <- function() {
   model({
     # Individual PK parameters. GFR enters as a power term on CL only; V1, Q and V2
     # carry log-normal IIV with no covariate effects (Chen 2023 Eqs. 6-9).
-    cl <- exp(lcl + etalcl) * (CRCL / 71.88)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 71.88)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

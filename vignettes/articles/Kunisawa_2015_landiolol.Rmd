@@ -69,7 +69,7 @@ below collects them in one place for review.
 | `lq` (Q at 70 kg)    | `log(202.86 L/h)` | Table 2 (PAD column): TVQ = 48.3 mL/min/kg; converted (48.3 * 70 * 60 / 1000) |
 | `lvp` (Vp at 70 kg)  | `log(3.808 L)`    | Table 2 (PAD column): TVV2 = 54.4 mL/kg; converted (54.4 * 70 / 1000) |
 | `llag` (lag time)    | `log(0.01055 h)`  | Table 2 (PAD column): TVALAG = 0.633 min; converted (0.633 / 60) |
-| `e_wt_*` (allometric on CL/Vc/Q/Vp) | `fixed(1)` | Table 2 reports parameters per-kg (linear normalization) |
+| `cov_wt_*` (allometric on CL/Vc/Q/Vp) | `fixed(1)` | Table 2 reports parameters per-kg (linear normalization) |
 | `etalcl` (IIV on CL) | `0.0183`          | Table 2 (PAD column): omega_CL^2 = 0.0183; reported %CV = 13.5 |
 | `expSd` (residual)   | `0.278`           | Table 2 (PAD column): sigma^2 = 0.0773; expSd = sqrt(0.0773); reported %CV = 27.8 |
 | 2-cmt IV ODE         | n/a               | Methods (PK and PD analysis): "two-compartment model with ALAG" |

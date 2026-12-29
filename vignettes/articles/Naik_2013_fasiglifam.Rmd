@@ -55,7 +55,7 @@ Per-parameter origin is recorded in the in-file comments of `inst/modeldb/specif
 | Exponential BFPG-on-Emax coefficient              | 0.00746 / (mg/dL)| Table 2 row "BFPG on Emax"; s06 TH5                                |
 | Exponential AST-on-Emax coefficient               | 0.00731 / (U/L)  | Table 2 row "AST on Emax"; s06 TH6                                 |
 | omega^2 BL / omega^2 Emax                         | 0.0610 / 0.0854  | Table 2 rows omega^2 on BL / Emax; s06 OMEGA1 / OMEGA2             |
-| Proportional residual (FPG, log-additive)         | sqrt(0.0187)     | Table 2 row sigma^2 (additive-on-log); s06 SIGMA1                  |
+| Log-scale residual SD (FPG)                       | sqrt(0.0187)     | Table 2 row sigma^2 (additive-on-log); s06 SIGMA1                  |
 | HbA1c model dHbA1c / dt = KIG * LIFE * FPG - KA1C * HbA1c | n / a    | Methods equation block, s05 $DES                                   |
 | KIG steady-state anchor: KIG = BLA1 * KA1C / BFPG | derived          | s05 $PK "KIG=BLA1*KA1C/BLI"                                        |
 | Placebo factor LIFE(t) = 1 - MPL * (1 - exp(-ln 2 * t / HL)) | n / a  | s05 $PK "LIFE=1-(LF)*(1-(EXP((-LOG(2)/(SLF))*TIME)))"              |
@@ -67,7 +67,7 @@ Per-parameter origin is recorded in the in-file comments of `inst/modeldb/specif
 | DD-on-BLA1 (linear, additive)                     | 0.0133 % / year  | Table 2 row "DD on BLA1"; s05 TH6                                  |
 | BFPG-on-BLA1 (exponential, per s05 CS)            | 0.00181 / (mg/dL)| Table 2 row "BFPG on BLA1"; s05 TH7                                |
 | omega^2 BLA1 / KA1C / MPL / cov(MPL, KA1C)        | 0.0057 / 0.95 / 0.305 / 0.506 | Table 2 rows omega^2 BLA1 / KA1C / MPL / COV_MPL-KA1C; s05 OMEGA + OMEGA BLOCK(2) |
-| Proportional residual (HbA1c, log-additive)       | sqrt(0.00164)    | Table 2 row sigma^2 (additive-on-log); s05 SIGMA1                  |
+| Log-scale residual SD (HbA1c)                     | sqrt(0.00164)    | Table 2 row sigma^2 (additive-on-log); s05 SIGMA1                  |
 
 # Virtual cohort
 

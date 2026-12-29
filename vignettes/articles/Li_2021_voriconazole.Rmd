@@ -66,8 +66,8 @@ extraction of the PDF).
 | `lic50` (IC50) | `fixed(log(14.6))` mg/L | Table 2 'IC50 14.6 Fix' |
 | `lvc_noxvori` (V2) | `log(10.01)` L | Table 2 |
 | `lcl_noxvori` (CL2) | `log(4.65)` L/h | Table 2 |
-| `e_cyp2c19_im_vmax` | `-0.31` | Table 2 'theta IM'; footnote a `Vmax = 18.80 * exp(theta_CYP2C19)`, theta_NM = 0 FIX |
-| `e_cyp2c19_pm_vmax` | `-0.61` | Table 2 'theta PM' |
+| `cov_cyp2c19_im_vmax` | `-0.31` | Table 2 'theta IM'; footnote a `Vmax = 18.80 * exp(theta_CYP2C19)`, theta_NM = 0 FIX |
+| `cov_cyp2c19_pm_vmax` | `-0.61` | Table 2 'theta PM' |
 | `etalvc` | `2.4077^2 = 5.797` | Table 2 'omega V1 (%) 240.77' (omega = SD of eta; see below) |
 | `etalcl` | `0.0602^2` | Table 2 'omega CL1 (%) 6.02' |
 | `etalcl_noxvori` | `0.2557^2` | Table 2 'omega CL2 (%) 25.57' |
@@ -98,7 +98,7 @@ two Table 2 coefficients:
 
 ```{r vmax-reduction}
 th <- ui$theta
-red <- 100 * (1 - exp(th[c("e_cyp2c19_im_vmax", "e_cyp2c19_pm_vmax")]))
+red <- 100 * (1 - exp(th[c("cov_cyp2c19_im_vmax", "cov_cyp2c19_pm_vmax")]))
 red
 stopifnot(abs(red - c(26.7, 45.7)) < 0.05)
 ```

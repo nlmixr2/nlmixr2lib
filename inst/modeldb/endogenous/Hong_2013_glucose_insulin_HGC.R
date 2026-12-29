@@ -154,13 +154,10 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # ---------------------------------------------------------------------
     # Residual error (Table I "Residual proportional error" column).
     # Hong 2013 fits an additive error on log-transformed observations,
-    # which the paper notes "approximately corresponds to a proportional
-    # error model on nontransformed data". We implement it as proportional
-    # in linear space, matching the paper's interpretation. Separate
-    # parameters per output.
+    # i.e. a lognormal residual. Separate parameters per output.
     # ---------------------------------------------------------------------
-    propSd_Gc <- 0.103                  ; label("Proportional residual SD on HGC glucose concentration (fraction)")  # Hong 2013 Table I: sigma_G_HGC = 10.3%
-    propSd_Ic <- 0.257                  ; label("Proportional residual SD on HGC insulin concentration (fraction)")  # Hong 2013 Table I: sigma_I_HGC = 25.7%
+    expSd_Gc <- 0.103                  ; label("Residual SD on the log scale, HGC glucose concentration (unitless)")  # Hong 2013 Table I: sigma_G_HGC = 10.3%
+    expSd_Ic <- 0.257                  ; label("Residual SD on the log scale, HGC insulin concentration (unitless)")  # Hong 2013 Table I: sigma_I_HGC = 25.7%
   })
 
   model({
@@ -243,7 +240,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     Gc <- glucose_conc
     Ic <- insulin / vi
 
-    Gc ~ prop(propSd_Gc)
-    Ic ~ prop(propSd_Ic)
+    Gc ~ lnorm(expSd_Gc)
+    Ic ~ lnorm(expSd_Ic)
   })
 }

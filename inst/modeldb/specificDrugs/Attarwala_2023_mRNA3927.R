@@ -72,8 +72,8 @@ Attarwala_2023_mRNA3927 <- function() {
     # cla (clalpha) applies to plasma -> tissue clearances (CL12 and CL32);
     # clb (clbeta)  applies to tissue -> plasma + tissue-elimination (CL23 and CL20).
     # Volume exponents are fixed at 1 per Supp Table S1.
-    e_wt_cla <- 0.631;             label("Allometric exponent on CL12 and CL32 (unitless)")    # Table 1, RSE 9.2%
-    e_wt_clb <- 1.10;              label("Allometric exponent on CL23 and CL20 (unitless)")     # Table 1, RSE 7.55%
+    cov_wt_cla <- 0.631;             label("Allometric exponent on CL12 and CL32 (unitless)")    # Table 1, RSE 9.2%
+    cov_wt_clb <- 1.10;              label("Allometric exponent on CL23 and CL20 (unitless)")     # Table 1, RSE 7.55%
 
     # IIV: only CL32 has IIV in the published PK model (Table 1).
     # omega^2 = log(1 + CV^2) ; CV% = 52.7 -> log(1 + 0.527^2) = 0.24508.
@@ -147,8 +147,8 @@ Attarwala_2023_mRNA3927 <- function() {
     #    Reference body weight = 0.025 kg (mouse).
     # ----------------------------------------------------------------------
     wt_ratio <- WT / 0.025
-    sf_cla   <- wt_ratio^e_wt_cla   # CL12, CL32
-    sf_clb   <- wt_ratio^e_wt_clb   # CL23, CL20
+    sf_cla   <- wt_ratio^cov_wt_cla   # CL12, CL32
+    sf_clb   <- wt_ratio^cov_wt_clb   # CL23, CL20
     sf_v     <- wt_ratio            # V, V2 (exponent fixed at 1)
 
     # ----------------------------------------------------------------------

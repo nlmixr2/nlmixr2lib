@@ -63,8 +63,8 @@ The per-parameter origin is also recorded as an in-file comment in
 | `V/F = 1700 L` | `lvc <- log(1700)` | Table 2 final-model column |
 | `Ka = 0.502 /h` (FIX) | `lka <- fixed(log(0.502))` | Table 2 final-model column (asterisk = fixed from supplementary healthy-volunteer dataset; rationale in Discussion paragraph 1) |
 | `Tlag = 0.346 h` (FIX) | `ltlag <- fixed(log(0.346))` | Table 2 final-model column |
-| `theta_HCT = 4.31` (power exponent on (HCT/38.4)) | `e_hct_cl <- 4.31` | Table 2 final-model HCT_CL = 4.31; cohort median 38.4% from Table 1 |
-| `theta_BUN = 1.42` (power exponent on (BUN/4.2)) | `e_bun_cl <- 1.42` | Table 2 final-model BUN_CL = 1.42; cohort median 4.2 mmol/L from Table 1 |
+| `theta_HCT = 4.31` (power exponent on (HCT/38.4)) | `cov_hct_cl <- 4.31` | Table 2 final-model HCT_CL = 4.31; cohort median 38.4% from Table 1 |
+| `theta_BUN = 1.42` (power exponent on (BUN/4.2)) | `cov_bun_cl <- 1.42` | Table 2 final-model BUN_CL = 1.42; cohort median 4.2 mmol/L from Table 1 |
 | Eq. 3: `CL/F_i = theta_CL * (HCT/HCT_median)^theta_HCT * (BUN/BUN_median)^theta_BUN * exp(eta_i)` | identity-mapped in `model()` | Results "Population pharmacokinetic model" Eq. 3 (also Eq. 1 power-model template in Methods) |
 | `IIV-CL = 141.6% CV` | `etalcl ~ 1.100296` (= log(1 + 1.416^2)) | Table 2 final-model column (Methods: exponential IIV) |
 | `IIV-V = 72.4% CV`   | `etalvc ~ 0.421454` (= log(1 + 0.724^2)) | Table 2 final-model column |

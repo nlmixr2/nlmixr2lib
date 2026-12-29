@@ -108,18 +108,18 @@ Steffens_2023_carbimazole <- function() {
     limax <- fixed(log(0.9)); label("Maximal inhibition of endogenous T4 production by methimazole Imax (fraction)") # Table 3 'Imax' = 0.9 fix
     lic50 <- log(0.024); label("Methimazole concentration for half-maximal inhibition IC50 (mg/L)") # Table 3 'IC50' = 0.024 (RSE 18%)
     lv_t4_serum <- log(20.3); label("T4 volume of distribution at the 42.7 kg reference weight fVT4 (L)") # Table 3 'fVT4' = 20.3 (RSE 9%)
-    e_wt_v_t4_serum <- 0.7; label("Power exponent beta of body weight on the T4 volume (unitless)") # Table 3 'beta' = 0.7 (RSE 18%)
+    cov_wt_v_t4_serum <- 0.7; label("Power exponent beta of body weight on the T4 volume (unitless)") # Table 3 'beta' = 0.7 (RSE 18%)
 
     # Covariate effects on log(kendoT4) (Results, final covariate equation; Table 3)
-    e_age_diagnosis_kin_t4_serum <- 0.464; label("Power exponent of age at diagnosis (AGE_DIAGNOSIS / 8.98 years) on kendoT4 (unitless)") # Table 3 'betakendoT4AGE' = 0.464 (RSE 13%)
-    e_graves_sev_kin_t4_serum <- 0.52; label("Severe vs mild Graves' disease effect on log(kendoT4) (unitless)") # Table 3 'betakendoT4Cat1' = 0.52 (RSE 14%)
-    e_graves_mod_kin_t4_serum <- 0.16; label("Moderate vs mild Graves' disease effect on log(kendoT4) (unitless)") # Table 3 'betakendoT4Cat2' = 0.16 (RSE 49%)
+    cov_age_diagnosis_kin_t4_serum <- 0.464; label("Power exponent of age at diagnosis (AGE_DIAGNOSIS / 8.98 years) on kendoT4 (unitless)") # Table 3 'betakendoT4AGE' = 0.464 (RSE 13%)
+    cov_graves_sev_kin_t4_serum <- 0.52; label("Severe vs mild Graves' disease effect on log(kendoT4) (unitless)") # Table 3 'betakendoT4Cat1' = 0.52 (RSE 14%)
+    cov_graves_mod_kin_t4_serum <- 0.16; label("Moderate vs mild Graves' disease effect on log(kendoT4) (unitless)") # Table 3 'betakendoT4Cat2' = 0.16 (RSE 49%)
 
     # IIV: Table 3 reports log-normal SDs; variance = SD^2
     etalkin_t4_serum ~ 0.0016 # Table 3 'omega kendoT4' SD 0.04 (RSE 58%)
     etalic50 ~ 0.5929 # Table 3 'omega IC50' SD 0.77 (RSE 15%)
     etalv_t4_serum ~ fixed(0.01) # Table 3 'omega fVT4' SD 0.1 fix
-    etae_wt_v_t4_serum ~ fixed(0.0625) # Table 3 'omega beta' SD 0.25 fix (log-normal on beta)
+    etacov_wt_v_t4_serum ~ fixed(0.0625) # Table 3 'omega beta' SD 0.25 fix (log-normal on beta)
 
     # Residual error on FT4
     propSd <- 0.344; label("Proportional residual error on FT4 (fraction)") # Table 3 'Prop. res. error' = 0.344 (RSE 4%)
@@ -138,15 +138,15 @@ Steffens_2023_carbimazole <- function() {
     ka_lt4 <- exp(lka_lt4)
     kin_t4_serum <- exp(
       lkin_t4_serum +
-        e_age_diagnosis_kin_t4_serum * log(AGE_DIAGNOSIS / 8.98) +
-        e_graves_sev_kin_t4_serum * DIS_GRAVES_SEV +
-        e_graves_mod_kin_t4_serum * DIS_GRAVES_MOD +
+        cov_age_diagnosis_kin_t4_serum * log(AGE_DIAGNOSIS / 8.98) +
+        cov_graves_sev_kin_t4_serum * DIS_GRAVES_SEV +
+        cov_graves_mod_kin_t4_serum * DIS_GRAVES_MOD +
         etalkin_t4_serum
     )
     kout_t4_serum <- exp(lkout_t4_serum)
     imax <- exp(limax)
     ic50 <- exp(lic50 + etalic50)
-    wt_exp_v_t4_serum <- e_wt_v_t4_serum * exp(etae_wt_v_t4_serum)
+    wt_exp_v_t4_serum <- cov_wt_v_t4_serum * exp(etacov_wt_v_t4_serum)
     v_t4_serum <- exp(lv_t4_serum + etalv_t4_serum) * (WT / 42.7)^wt_exp_v_t4_serum
 
     # Levothyroxine dose in ug enters as nmol T4: 1 ug / 776.9 g/mol = 1.29 nmol

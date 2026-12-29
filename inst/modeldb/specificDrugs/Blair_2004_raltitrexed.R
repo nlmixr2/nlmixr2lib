@@ -81,9 +81,9 @@ Blair_2004_raltitrexed <- function() {
     # added in linear (un-transformed) space inside model() to reproduce the
     # paper's regression equations CL = q1 + q2 * CRCL and
     # V = q3 + q4 * WT + q5 * ALB.
-    e_crcl_cl <- 0.02;  label("CRCL slope on CL (L/h/(mL/min))")             # Blair 2004 Table 3 q2 = 0.02 +/- 0.003
-    e_wt_vc   <- 0.08;  label("WT slope on Vc (L/kg)")                     # Blair 2004 Table 3 q4 = 0.08 +/- 0.02
-    e_alb_vc  <- -0.16; label("ALB slope on Vc (L/(g/L))")                   # Blair 2004 Table 3 q5 = -0.16 +/- 0.03
+    cov_crcl_cl <- 0.02;  label("CRCL slope on CL (L/h/(mL/min))")             # Blair 2004 Table 3 q2 = 0.02 +/- 0.003
+    cov_wt_vc   <- 0.08;  label("WT slope on Vc (L/kg)")                     # Blair 2004 Table 3 q4 = 0.08 +/- 0.02
+    cov_alb_vc  <- -0.16; label("ALB slope on Vc (L/(g/L))")                   # Blair 2004 Table 3 q5 = -0.16 +/- 0.03
 
     # Inter-individual variability. Blair 2004 reports IIV as %CV on a
     # normal-distribution scale (P-Pharm software; paper Methods: "normal
@@ -115,8 +115,8 @@ Blair_2004_raltitrexed <- function() {
     # term exp(etalcl) / exp(etalvc) represents the IIV translated to the
     # nlmixr2lib canonical form (the paper used additive normal IIV - see
     # ini() comments).
-    cl  <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)
-    vc  <- (exp(lvc) + e_wt_vc * WT + e_alb_vc * ALB) * exp(etalvc)
+    cl  <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)
+    vc  <- (exp(lvc) + cov_wt_vc * WT + cov_alb_vc * ALB) * exp(etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     k13 <- exp(lk13 + etalk13)

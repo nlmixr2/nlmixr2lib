@@ -58,12 +58,12 @@ The same information is available programmatically via
 | `lvc` | log(29.1) L | Table 3, TVV 29.1 L/70 kg |
 | `lq` | log(6.10) L/h | Table 3, TVCL2 6.10 L/hour/70 kg |
 | `lvp` | log(31.9) L | Table 3, TVV2 31.9 L/70 kg |
-| `e_wt_cl_q` | 1.20 | Table 3, dCLdWT |
-| `e_wt_vc_vp` | 0.97 | Table 3, dVdWT |
+| `cov_wt_cl_q` | 1.20 | Table 3, dCLdWT |
+| `cov_wt_vc_vp` | 0.97 | Table 3, dVdWT |
 | `lpna50` | log(0.39) years | Table 3, Age 50 (unit 'y') |
 | `lhill` | log(0.27) | Table 3, gamma |
-| `e_creat_cl` | -0.25 | Table 3, dCLdSCR |
-| `e_ga_cl` | 0.84 | Table 3, dCLdGA |
+| `cov_creat_cl` | -0.25 | Table 3, dCLdSCR |
+| `cov_ga_cl` | 0.84 | Table 3, dCLdGA |
 | `etalcl` | 0.315 | Table 3, intersubject variability CL |
 | `etalvc` | 0.186 | Table 3, intersubject variability V |
 | `etalq` | 1.14 | Table 3, intersubject variability CL2 |

@@ -40,8 +40,8 @@ vanRongen_2018_midazolam <- function() {
         "Source column 'TBW' (total body weight in kg) maps to the canonical WT.",
         "Time-fixed at baseline. Power-form covariate with two distinct reference",
         "weights, applied conditionally on the ADOLESCENT indicator: in adolescents",
-        "(ADOLESCENT == 1) WT enters CL as `(WT/104.7)^e_wt_cl`; in adults",
-        "(ADOLESCENT == 0) WT enters peripheral volume as `(WT/141.8)^e_wt_vp`.",
+        "(ADOLESCENT == 1) WT enters CL as `(WT/104.7)^cov_wt_cl`; in adults",
+        "(ADOLESCENT == 0) WT enters peripheral volume as `(WT/141.8)^cov_wt_vp`.",
         "The 104.7 kg and 141.8 kg reference values come from the .mod source",
         "(Executable_FinalModelCode.mod) and are close to but not identical to",
         "the published cohort medians (102.7 kg adolescents, 144 kg adults; van Rongen",
@@ -108,11 +108,11 @@ vanRongen_2018_midazolam <- function() {
     # Sub-population shift on log-CL: adolescent typical CL at WT = 104.7 kg
     # is THETA(7) = 0.793 L/min vs. adult typical CL THETA(1) = 0.540 L/min; the
     # log-ratio log(0.793 / 0.540) is the additive shift on log(CL) when ADOLESCENT == 1.
-    e_adolescent_cl <- log(0.793 / 0.540) ; label("Log-additive ADOLESCENT effect on CL: log(THETA(7) / THETA(1)) at WT = 104.7 kg (unitless)") # derived from FINAL THETA TH 7 / TH 1
+    cov_adolescent_cl <- log(0.793 / 0.540) ; label("Log-additive ADOLESCENT effect on CL: log(THETA(7) / THETA(1)) at WT = 104.7 kg (unitless)") # derived from FINAL THETA TH 7 / TH 1
 
     # Power-form weight covariate effects, applied conditionally
-    e_wt_cl <- 1.05        ; label("Power exponent of (WT / 104.7) on CL in obese adolescents only (unitless)")        # FINAL THETA TH 8
-    e_wt_vp <- 3.36        ; label("Power exponent of (WT / 141.8) on peripheral volume in morbidly obese adults only (unitless)") # FINAL THETA TH 9
+    cov_wt_cl <- 1.05        ; label("Power exponent of (WT / 104.7) on CL in obese adolescents only (unitless)")        # FINAL THETA TH 8
+    cov_wt_vp <- 3.36        ; label("Power exponent of (WT / 141.8) on peripheral volume in morbidly obese adults only (unitless)") # FINAL THETA TH 9
 
     # IIV (variances on the log-normal eta scale; OMEGA diagonal in the .lst).
     # OMEGA(1,1) = 4.33e-06 is at the lower boundary in the bundle's re-fit
@@ -139,10 +139,10 @@ vanRongen_2018_midazolam <- function() {
 
     # Individual PK parameters with sub-group-conditional weight covariate effects
     # (.mod $PK lines 26-35: TVCL by group, TVV3 by group, KA = absorption = transit).
-    cl <- exp(lcl + etalcl + e_adolescent_cl * ADOLESCENT) *
-          (WT / 104.7)^(e_wt_cl * ADOLESCENT)
+    cl <- exp(lcl + etalcl + cov_adolescent_cl * ADOLESCENT) *
+          (WT / 104.7)^(cov_wt_cl * ADOLESCENT)
     vp <- exp(lvp + etalvp) *
-          (WT / 141.8)^(e_wt_vp * (1 - ADOLESCENT))
+          (WT / 141.8)^(cov_wt_vp * (1 - ADOLESCENT))
     vc  <- exp(lvc + etalvc)
     q   <- exp(lq  + etalq)
     ka  <- exp(lka + etalka)

@@ -43,7 +43,7 @@ FDA_2017_sofosbuvir_adolescent <- function() {
         "review names the estimating equation. Reference 106 mL/min is the",
         "typical value of the adult model (2014 review Table 2: 'Typical CL/F",
         "(CLCR=106 mL/min, HCV-infected)'). Enters CL/F as",
-        "exp(e_crcl_cl * log10(CRCL / 106)); the log10 form is the one that",
+        "exp(cov_crcl_cl * log10(CRCL / 106)); the log10 form is the one that",
         "reproduces the 2014 review's 5th/95th-percentile CL/F values with the",
         "adult coefficient printed in the 2017 review (see the vignette)."
       ),
@@ -54,7 +54,7 @@ FDA_2017_sofosbuvir_adolescent <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Ka = ka_fasted * exp(e_fed_ka * FED) (2017 Table 1 'Influence of Food on Ka').",
+      notes = "Ka = ka_fasted * exp(cov_fed_ka * FED) (2017 Table 1 'Influence of Food on Ka').",
       source_name = "Food"
     )
   )
@@ -89,8 +89,8 @@ FDA_2017_sofosbuvir_adolescent <- function() {
     lka <- log(1.94); label("Absorption rate constant Ka, fasted (1/h)") # 2017 Table 1 exp(theta3) current study = 1.94 1/hr (fasted)
     ltlag <- log(0.15); label("Absorption lag time (h)") # 2017 Table 1 exp(theta4) current study = 0.15 hr
 
-    e_crcl_cl <- 0.73; label("Coefficient of log10(CRCL/106) in the exponent of CL/F (unitless)") # 2017 Table 1 'Influence of creatinine clearance on CL/F' current study = 0.73
-    e_fed_ka <- -0.64; label("Exponential effect of fed state on Ka (unitless)") # 2017 Table 1 'Influence of Food on Ka' current study = -0.64
+    cov_crcl_cl <- 0.73; label("Coefficient of log10(CRCL/106) in the exponent of CL/F (unitless)") # 2017 Table 1 'Influence of creatinine clearance on CL/F' current study = 0.73
+    cov_fed_ka <- -0.64; label("Exponential effect of fed state on Ka (unitless)") # 2017 Table 1 'Influence of Food on Ka' current study = -0.64
 
     # IIV: %CV printed; omega^2 = (CV/100)^2 (see vignette). CL and V share
     # one eta; Vc/F carries vc_eta_scale * etalcl.
@@ -102,9 +102,9 @@ FDA_2017_sofosbuvir_adolescent <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * log10(CRCL / 106))
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * log10(CRCL / 106))
     vc <- exp(lvc + vc_eta_scale * etalcl)
-    ka <- exp(lka + etalka) * exp(e_fed_ka * FED)
+    ka <- exp(lka + etalka) * exp(cov_fed_ka * FED)
     tlag <- exp(ltlag)
     kel <- cl / vc
 

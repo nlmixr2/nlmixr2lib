@@ -51,9 +51,9 @@ CL/F.
 | `lka` | 0.485 1/h (fixed) | Table 2; Methods (Wang 2020) |
 | `lcl` | 8.59 L/h | Table 2; Results Eq. 8 |
 | `lvc` | 294 L | Table 2; Results Eq. 9 |
-| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 5; Results Eq. 8 |
-| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 5; Results Eq. 9 |
-| `e_oxc_cl` | 1.16, power form `1.16^OXC` | Table 2 (theta OXC); Methods Eq. 7; Results Eq. 8 |
+| `cov_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 5; Results Eq. 8 |
+| `cov_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 5; Results Eq. 9 |
+| `cov_oxc_cl` | 1.16, power form `1.16^OXC` | Table 2 (theta OXC); Methods Eq. 7; Results Eq. 8 |
 | `etalcl` | 0.175^2 = 0.030625 | Table 2 (omega CL/F = 0.175, read as SD; see below) |
 | Exponential IIV `P = TV * exp(eta)`, none on V/F | -- | Methods Eq. 1; Results, Evaluation |
 | `addSd` | 1.913 ng/mL | Table 2 (sigma 1, additive); Methods Eq. 2 |

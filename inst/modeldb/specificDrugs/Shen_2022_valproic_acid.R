@@ -75,11 +75,11 @@ Shen_2022_valproic_acid <- function() {
     label("Apparent volume of distribution V/F (L)") # Table 4: theta V = 3.63 L (RSE 23.8%); equation 2
 
     # Covariate effects on CL/F (Table 4; equation 1).
-    e_age_cl <- 0.357
+    cov_age_cl <- 0.357
     label("Power exponent of AGE/5 on CL/F (unitless)") # Table 4: theta Age = 0.357 (RSE 9.6%)
-    e_snp_abcb1_rs3789243_ag_cl <- 0.953
+    cov_snp_abcb1_rs3789243_ag_cl <- 0.953
     label("Multiplicative factor on CL/F for ABCB1 rs3789243 AG vs AA (unitless)") # Table 4: theta ABCB1 AG = 0.953 (RSE 4.7%)
-    e_snp_abcb1_rs3789243_gg_cl <- 1.08
+    cov_snp_abcb1_rs3789243_gg_cl <- 1.08
     label("Multiplicative factor on CL/F for ABCB1 rs3789243 GG vs AA (unitless)") # Table 4: theta ABCB1 GG = 1.08 (RSE 5.5%)
 
     # IIV on CL/F only (IIV on V/F was dropped for poor precision, Section 3.2).
@@ -97,9 +97,9 @@ Shen_2022_valproic_acid <- function() {
 
     # Equation 1: CL/F = 0.214 * (Age/5)^0.357 * 0.953^ABCB1AG * 1.08^ABCB1GG
     cl <- exp(lcl + etalcl) *
-      (AGE / 5)^e_age_cl *
-      e_snp_abcb1_rs3789243_ag_cl^SNP_ABCB1_RS3789243_AG *
-      e_snp_abcb1_rs3789243_gg_cl^SNP_ABCB1_RS3789243_GG
+      (AGE / 5)^cov_age_cl *
+      cov_snp_abcb1_rs3789243_ag_cl^SNP_ABCB1_RS3789243_AG *
+      cov_snp_abcb1_rs3789243_gg_cl^SNP_ABCB1_RS3789243_GG
 
     # Equation 2: V/F = 3.63
     vc <- exp(lvc)

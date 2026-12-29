@@ -57,10 +57,10 @@ Park_2026_DMD_TMW_FFVL <- function() {
   )
 
   paper_specific_parameters <- c(
-    "e_ff_vl_bl_old_hill_ff_vl",
-    "e_ff_vl_bl_young_e0_ff_vl",
-    "e_walk_run_vel_bl_old_rmax_walk_run_vel",
-    "e_walk_run_vel_bl_young_rmax_walk_run_vel"
+    "cov_ff_vl_bl_old_hill_ff_vl",
+    "cov_ff_vl_bl_young_e0_ff_vl",
+    "cov_walk_run_vel_bl_old_rmax_walk_run_vel",
+    "cov_walk_run_vel_bl_young_rmax_walk_run_vel"
   )
 
   population <- list(
@@ -96,10 +96,10 @@ Park_2026_DMD_TMW_FFVL <- function() {
 
     # Covariate effects (Supplement S1 Equation S1.4): power terms of the
     # baseline scores centred on the age-group medians, exp(beta) for steroid use.
-    e_walk_run_vel_bl_old_rmax_walk_run_vel <- 0.85; label("Power exponent of baseline TMW velocity (old group) on Gmax,TFT (unitless)") # Table 2 'TMW-VL' column, row 'beta_Gmax,TFT_logtBSTFTOLD' = 0.85 (RSE 6.26%)
-    e_walk_run_vel_bl_young_rmax_walk_run_vel <- 0.9; label("Power exponent of baseline TMW velocity (young group) on Gmax,TFT (unitless)") # Table 2 'TMW-VL' column, row 'beta_Gmax,TFT_logtBSTFTYOUNG' = 0.9 (RSE 10.9%)
-    e_ff_vl_bl_old_hill_ff_vl <- -0.25; label("Power exponent of baseline FF-VL (old group) on gammaFF (unitless)") # Table 2 'TMW-VL' column, row 'beta_gammaFF_logtBSFFOLD' = -0.25 (RSE 22.0%)
-    e_ff_vl_bl_young_e0_ff_vl <- 0.93; label("Power exponent of baseline FF-VL (young group) on S0FF (unitless)") # Table 2 'TMW-VL' column, row 'beta_S0FF_logtBSFFYOUNG' = 0.93 (RSE 7.32%)
+    cov_walk_run_vel_bl_old_rmax_walk_run_vel <- 0.85; label("Power exponent of baseline TMW velocity (old group) on Gmax,TFT (unitless)") # Table 2 'TMW-VL' column, row 'beta_Gmax,TFT_logtBSTFTOLD' = 0.85 (RSE 6.26%)
+    cov_walk_run_vel_bl_young_rmax_walk_run_vel <- 0.9; label("Power exponent of baseline TMW velocity (young group) on Gmax,TFT (unitless)") # Table 2 'TMW-VL' column, row 'beta_Gmax,TFT_logtBSTFTYOUNG' = 0.9 (RSE 10.9%)
+    cov_ff_vl_bl_old_hill_ff_vl <- -0.25; label("Power exponent of baseline FF-VL (old group) on gammaFF (unitless)") # Table 2 'TMW-VL' column, row 'beta_gammaFF_logtBSFFOLD' = -0.25 (RSE 22.0%)
+    cov_ff_vl_bl_young_e0_ff_vl <- 0.93; label("Power exponent of baseline FF-VL (young group) on S0FF (unitless)") # Table 2 'TMW-VL' column, row 'beta_S0FF_logtBSFFYOUNG' = 0.93 (RSE 7.32%)
 
     # Between-subject variability: Table 2 prints omega as the SD of the
     # log-normal random effect; variances are omega^2. Correlated etas are one block.
@@ -136,18 +136,18 @@ Park_2026_DMD_TMW_FFVL <- function() {
     old <- 1 - young
 
     rmax_walk_run_vel <- exp(lrmax_walk_run_vel + etalrmax_walk_run_vel) *
-      (WALK_RUN_VEL_BL / 1.724)^(e_walk_run_vel_bl_old_rmax_walk_run_vel * old) *
-      (WALK_RUN_VEL_BL / 1.818)^(e_walk_run_vel_bl_young_rmax_walk_run_vel * young)
+      (WALK_RUN_VEL_BL / 1.724)^(cov_walk_run_vel_bl_old_rmax_walk_run_vel * old) *
+      (WALK_RUN_VEL_BL / 1.818)^(cov_walk_run_vel_bl_young_rmax_walk_run_vel * young)
     k_growth_walk_run_vel <- exp(lk_growth_walk_run_vel)
     imax_walk_run_vel <- exp(limax_walk_run_vel)
     t50max_walk_run_vel <- exp(lt50max_walk_run_vel + etalt50max_walk_run_vel)
     hill_walk_run_vel <- exp(lhill_walk_run_vel + etalhill_walk_run_vel)
     e0_ff_vl <- exp(le0_ff_vl + etale0_ff_vl) *
-      (FF_VL_BL / 0.04)^(e_ff_vl_bl_young_e0_ff_vl * young)
+      (FF_VL_BL / 0.04)^(cov_ff_vl_bl_young_e0_ff_vl * young)
     emax_ff_vl <- exp(lemax_ff_vl + etalemax_ff_vl)
     t50max_ff_vl <- exp(lt50max_ff_vl + etalt50max_ff_vl)
     hill_ff_vl <- exp(lhill_ff_vl + etalhill_ff_vl) *
-      (FF_VL_BL / 0.17)^(e_ff_vl_bl_old_hill_ff_vl * old)
+      (FF_VL_BL / 0.17)^(cov_ff_vl_bl_old_hill_ff_vl * old)
 
     # Park 2026 Equation 1: Gmax * (1 - exp(-g * Age)) * (1 - DPmax * Age^gamma /
     # (DPT50^gamma + Age^gamma)). The age fraction is written 1 / (1 + (DPT50 /

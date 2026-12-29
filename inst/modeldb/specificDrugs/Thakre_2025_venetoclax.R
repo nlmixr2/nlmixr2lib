@@ -390,18 +390,18 @@ Thakre_2025_venetoclax <- function() {
     ltlag <- log(0.0533); label("Absorption lag time (day)") # Table S1 'Lag time in absorption' = 0.0533
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 at the reference condition: low-fat meal, 400 mg (unitless)") # reference level; control stream 'F1 = 1'
 
-    e_fasted_fdepot <- 0.334; label("Multiplicative factor on F1 when fasting vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Fasting vs Low Fat Meal)' = 0.334
-    e_medfat_fdepot <- 1.32; label("Multiplicative factor on F1 with a moderate-fat meal vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Moderate Fat Meal vs Low Fat Meal)' = 1.32
-    e_highfat_fdepot <- 1.43; label("Multiplicative factor on F1 with a high-fat meal vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (High Fat Meal vs Low Fat Meal)' = 1.43
-    e_fed_fdepot <- 1.22; label("Multiplicative factor on F1 with any meal (type unrecorded) vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Any Meal vs Low Fat Meal)' = 1.22
-    e_dose_fdepot <- -0.183; label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table S1 'Nonlinearity with Dose' = -0.183
+    cov_fasted_fdepot <- 0.334; label("Multiplicative factor on F1 when fasting vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Fasting vs Low Fat Meal)' = 0.334
+    cov_medfat_fdepot <- 1.32; label("Multiplicative factor on F1 with a moderate-fat meal vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Moderate Fat Meal vs Low Fat Meal)' = 1.32
+    cov_highfat_fdepot <- 1.43; label("Multiplicative factor on F1 with a high-fat meal vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (High Fat Meal vs Low Fat Meal)' = 1.43
+    cov_fed_fdepot <- 1.22; label("Multiplicative factor on F1 with any meal (type unrecorded) vs a low-fat meal (unitless)") # Table S1 'Food effect on F1 (Any Meal vs Low Fat Meal)' = 1.22
+    cov_dose_fdepot <- -0.183; label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table S1 'Nonlinearity with Dose' = -0.183
 
-    e_conmed_cyp3a4_inh_mod_cl <- 0.819; label("Multiplicative factor on CL/F with a moderate CYP3A inhibitor (unitless)") # Table S1 'Moderate CYP3A Inhibitors on CL/F' = 0.819
-    e_conmed_cyp3a4_inh_strong_cl <- 0.175; label("Multiplicative factor on CL/F with a strong CYP3A inhibitor (unitless)") # Table S1 'Strong CYP3A Inhibitors on CL/F' = 0.175
-    e_conmed_oatp1b_inh_cl <- 0.853; label("Multiplicative factor on CL/F with an OATP1B3 inhibitor (unitless)") # supplementary control stream 'IF(OATP_HIB.GE.1) CL = CL*0.853'; not in Table S1
-    e_conmed_ritux_cl <- 1.22; label("Multiplicative factor on CL/F with rituximab coadministration (unitless)") # Table S1 'Rituximab Coadministration on CL/F' = 1.22
-    e_sexf_vc <- 0.689; label("Multiplicative factor on V2/F for women (unitless)") # Table S1 'Sex on V2/F' = 0.689
-    e_dis_patient_vc <- 1.70; label("Multiplicative factor on V2/F for patients vs healthy volunteers (unitless)") # Table S1 'Healthy vs Diseased on V2/F' = 1.70
+    cov_conmed_cyp3a4_inh_mod_cl <- 0.819; label("Multiplicative factor on CL/F with a moderate CYP3A inhibitor (unitless)") # Table S1 'Moderate CYP3A Inhibitors on CL/F' = 0.819
+    cov_conmed_cyp3a4_inh_strong_cl <- 0.175; label("Multiplicative factor on CL/F with a strong CYP3A inhibitor (unitless)") # Table S1 'Strong CYP3A Inhibitors on CL/F' = 0.175
+    cov_conmed_oatp1b_inh_cl <- 0.853; label("Multiplicative factor on CL/F with an OATP1B3 inhibitor (unitless)") # supplementary control stream 'IF(OATP_HIB.GE.1) CL = CL*0.853'; not in Table S1
+    cov_conmed_ritux_cl <- 1.22; label("Multiplicative factor on CL/F with rituximab coadministration (unitless)") # Table S1 'Rituximab Coadministration on CL/F' = 1.22
+    cov_sexf_vc <- 0.689; label("Multiplicative factor on V2/F for women (unitless)") # Table S1 'Sex on V2/F' = 0.689
+    cov_dis_patient_vc <- 1.70; label("Multiplicative factor on V2/F for patients vs healthy volunteers (unitless)") # Table S1 'Healthy vs Diseased on V2/F' = 1.70
 
     # ---- Hematopoiesis PD (Table 2; final estimates) ----
     # The source parameterises every PD parameter as 10^(THETA + ETA). The
@@ -486,11 +486,11 @@ Thakre_2025_venetoclax <- function() {
   model({
     # ---- Venetoclax PK ----
     cl <- exp(lcl + etalcl) *
-      e_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
-      e_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
-      e_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH *
-      e_conmed_ritux_cl^CONMED_RITUX
-    vc <- exp(lvc + etalvc) * e_dis_patient_vc^(1 - DIS_HEALTHY) * e_sexf_vc^SEXF
+      cov_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
+      cov_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
+      cov_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH *
+      cov_conmed_ritux_cl^CONMED_RITUX
+    vc <- exp(lvc + etalvc) * cov_dis_patient_vc^(1 - DIS_HEALTHY) * cov_sexf_vc^SEXF
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)
@@ -498,10 +498,10 @@ Thakre_2025_venetoclax <- function() {
 
     # Food factor on F1: fasting 0.334; low fat 1 (reference); moderate fat
     # 1.32; high fat 1.43; fed with no meal type recorded ('any meal') 1.22.
-    f_meal <- FED_LOWFAT + FED_MEDFAT * e_medfat_fdepot + FED_HIGHFAT * e_highfat_fdepot +
-      (1 - FED_LOWFAT - FED_MEDFAT - FED_HIGHFAT) * e_fed_fdepot
-    f_food <- (1 - FED) * e_fasted_fdepot + FED * f_meal
-    fdepot <- exp(lfdepot + etalfdepot) * f_food * (DOSE / 400)^e_dose_fdepot
+    f_meal <- FED_LOWFAT + FED_MEDFAT * cov_medfat_fdepot + FED_HIGHFAT * cov_highfat_fdepot +
+      (1 - FED_LOWFAT - FED_MEDFAT - FED_HIGHFAT) * cov_fed_fdepot
+    f_food <- (1 - FED) * cov_fasted_fdepot + FED * f_meal
+    fdepot <- exp(lfdepot + etalfdepot) * f_food * (DOSE / 400)^cov_dose_fdepot
 
     kel <- cl / vc
     k12 <- q / vc

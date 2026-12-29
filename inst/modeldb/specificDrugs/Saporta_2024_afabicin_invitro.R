@@ -111,7 +111,7 @@ Saporta_2024_afabicin_invitro <- function() {
     # of 1 mg/L, carried as the canonical lec50; gamma is the power of the
     # MIC effect on EC50.
     lec50 <- fixed(log(1)); label("Log EC50 scaling slope beta, the EC50 at an MIC of 1 mg/L (mg/L)") # Table 1: beta vitro = 1 (Fixed)
-    e_mic_ec50 <- 0.160; label("Power of the MIC effect on EC50, gamma (unitless)")                # Table 1: gamma = 0.160 (RSE 36%)
+    cov_mic_ec50 <- 0.160; label("Power of the MIC effect on EC50, gamma (unitless)")                # Table 1: gamma = 0.160 (RSE 36%)
     lhill <- log(0.360); label("Log sigmoidicity (Hill) factor of the Emax model (unitless)")       # Table 1: Hill = 0.360 (RSE 6.4%)
 
     # ---- Adaptation (Table 1, in vitro column; Eqs 3-5) -----------------
@@ -135,7 +135,7 @@ Saporta_2024_afabicin_invitro <- function() {
     ar50 <- exp(lar50)
 
     # Eq 6, one-parameter MIC implementation (beta fixed to 1).
-    ec50 <- exp(lec50) * mic^e_mic_ec50
+    ec50 <- exp(lec50) * mic^cov_mic_ec50
 
     # ---- 2. Drug effect ---------------------------------------------------
     # Static bath concentration in protein-free broth: the state is the

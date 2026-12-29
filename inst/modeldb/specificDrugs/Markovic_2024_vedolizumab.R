@@ -117,7 +117,7 @@ Markovic_2024_vedolizumab <- function() {
     label("Peripheral volume of distribution (L)") # Table 2, row 'Vp (L)' = 1.66 (RSE 1.8%; bootstrap median 1.66, 95% CI 1.65-1.66; informative $PRIOR from Rosario 2015)
 
     # Covariate effect on CL -- Equation (1) and Table 2.
-    e_prior_tnf_cl <- 0.264
+    cov_prior_tnf_cl <- 0.264
     label("Fractional increase in clearance for prior anti-TNF-alpha therapy (unitless)") # Table 2, row 'ATNF' = 0.264 (RSE 28.3%; bootstrap median 0.263, 95% CI 0.105-0.453); Equation (1)
 
     # Interindividual variability -- Table 2 (%CV converted via omega^2 = log(CV^2 + 1)).
@@ -131,7 +131,7 @@ Markovic_2024_vedolizumab <- function() {
 
   model({
     # Individual PK parameters (Equation 1: TVCL = 0.159 * (1 + 0.264 * ATNF)).
-    cl <- exp(lcl + etalcl) * (1 + e_prior_tnf_cl * PRIOR_TNF)
+    cl <- exp(lcl + etalcl) * (1 + cov_prior_tnf_cl * PRIOR_TNF)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

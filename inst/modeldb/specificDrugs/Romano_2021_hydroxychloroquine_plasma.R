@@ -86,9 +86,9 @@ Romano_2021_hydroxychloroquine_plasma <- function() {
     ltlag <- log(0.389)
     label("Absorption lag time tlag (h)") # Table S13 $THETA(6) 0.389 (ALAG1); Table S3 tlag 0.389
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)") # Table S13 $PK (WT/70)**0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc and Vp (unitless)") # Table S13 $PK (WT/70)
 
     etalcl ~ 0.161 # Table S13 $OMEGA 'IIV CL' 0.161; Table S3 omega2 CL 0.161
@@ -103,10 +103,10 @@ Romano_2021_hydroxychloroquine_plasma <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

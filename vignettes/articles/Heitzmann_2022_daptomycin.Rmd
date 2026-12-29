@@ -76,7 +76,7 @@ mg/kg every 24 h. Race was not reported.
 | `lkel_nonrenal` | log(0.052) 1/h | Table 2 Ki median |
 | `lk12` | log(0.287) 1/h | Table 2 Kcp median |
 | `lk21` | log(0.449) 1/h | Table 2 Kpc median |
-| `e_wt_vc` | 1, fixed | Table 2 ('L per 70 kg') |
+| `cov_wt_vc` | 1, fixed | Table 2 ('L per 70 kg') |
 | `etalvc` | log(0.394^2 + 1) = 0.1443 | Table 2 V1 CV 39.4% |
 | `etalkel_renal` | log(0.896^2 + 1) = 0.5894 | Table 2 Ks CV 89.6% |
 | `etalkel_nonrenal` | log(0.832^2 + 1) = 0.5260 | Table 2 Ki CV 83.2% |

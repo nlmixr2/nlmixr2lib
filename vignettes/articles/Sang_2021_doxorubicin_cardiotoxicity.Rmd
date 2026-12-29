@@ -94,7 +94,7 @@ str(readModelDb("Sang_2021_doxorubicin_human_qsp")()$population)
 | `lkout_edv` | 0.126 1/h | 0.0308 1/h | Mlxtran; Table 1 |
 | `lkout_sv` | 0.126 1/h | 0.0308 1/h | Table S5; Table 1 |
 | `lfb0` | 0.0029 1/mmHg | 0.0029 1/mmHg | Mlxtran; Table 1 FB_MAP_0 |
-| `e_mean_arterial_pressure_bl_fb` | -1.98 | -1.98 | Methods (Snelder 2014) |
+| `cov_mean_arterial_pressure_bl_fb` | -1.98 | -1.98 | Methods (Snelder 2014) |
 | `lfb_lvesv` | 1.43 1/mL | 2.532e-3 1/mL | Table S5; Table 1 |
 | `lktr` | 0.021 1/h | -- | Table S5 kt |
 | `lauc50_ep` | 1390 ug*h/mL | 1390 ug*h/mL | Table S5; Table 1 |

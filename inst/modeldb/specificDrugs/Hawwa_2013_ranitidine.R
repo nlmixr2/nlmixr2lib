@@ -127,16 +127,16 @@ Hawwa_2013_ranitidine <- function() {
     # but included as additional thetas (q s), did not result in any
     # significant improvement in model fit." -> the published model
     # keeps 0.75 and 1.0 as fixed structural exponents.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods/Results page 5: fixed at 0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V (unitless)")   # Methods/Results page 5: fixed at 1.0
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods/Results page 5: fixed at 0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V (unitless)")   # Methods/Results page 5: fixed at 1.0
 
     # Covariate effect of cardiac failure / cardiac surgery on CL.
     # Hawwa 2013 Methods page 5 final equation:
     #   TVCL = 32.1 * (WT/70)^0.75 * 0.463^HEART
     # i.e., CL is multiplied by 0.463 when HEART = 1. Encoded on the
-    # log scale as e_dis_hf_or_cardsurg_cl = log(0.463); applied as
-    # exp(e_dis_hf_or_cardsurg_cl * DIS_HF_OR_CARDSURG).
-    e_dis_hf_or_cardsurg_cl <- log(0.463); label("Log-scale effect of cardiac failure or cardiac surgery on CL (unitless)")  # Table 2 FINAL: theta(HEART,CL) = 0.463 (RSE 23.5%); OFV decrease 12.618, P < 0.001
+    # log scale as cov_dis_hf_or_cardsurg_cl = log(0.463); applied as
+    # exp(cov_dis_hf_or_cardsurg_cl * DIS_HF_OR_CARDSURG).
+    cov_dis_hf_or_cardsurg_cl <- log(0.463); label("Log-scale effect of cardiac failure or cardiac surgery on CL (unitless)")  # Table 2 FINAL: theta(HEART,CL) = 0.463 (RSE 23.5%); OFV decrease 12.618, P < 0.001
 
     # Interindividual variability: exponential (log-normal) on CL and V
     # only. Paper Methods page 4: "the IIVs on both bioavailability and
@@ -167,9 +167,9 @@ Hawwa_2013_ranitidine <- function() {
     # cardiac-surgery indicator multiplies CL by 0.463 (1 -> 0.463;
     # 0 -> 1).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-          exp(e_dis_hf_or_cardsurg_cl * DIS_HF_OR_CARDSURG)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+          exp(cov_dis_hf_or_cardsurg_cl * DIS_HF_OR_CARDSURG)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # Micro-constant
     kel <- cl / vc

@@ -80,11 +80,11 @@ the PDF layout.
 | Categorical covariate `exp(theta)` | -- | Methods 4.2 equation |
 | Modality on VCentral, any-CRRT on VPeripheral and Q, no-CRRT reference | -- | Results 2.2; Simulx covariate definitions `tCRRT_NaRef_CVVHD_CVVHDF`, `tCRRT_NaRef_CRRT` |
 | `lcl` (Cl) | 11.23 L/h | Table 2, Final Model |
-| `e_crcl_cl` | 0.68 | Table 2 |
+| `cov_crcl_cl` | 0.68 | Table 2 |
 | `lvc` (VCentral) | 20.04 L | Table 2 |
-| `e_cvvhd_vc`, `e_cvvhdf_vc` | 0.47, -0.42 | Table 2 |
-| `lq` (Q), `e_crrt_q` | 8.80 L/h, 0.99 | Table 2 |
-| `lvp` (VPeripheral), `e_crrt_vp` | 16.85 L, 0.99 | Table 2 |
+| `cov_cvvhd_vc`, `cov_cvvhdf_vc` | 0.47, -0.42 | Table 2 |
+| `lq` (Q), `cov_crrt_q` | 8.80 L/h, 0.99 | Table 2 |
+| `lvp` (VPeripheral), `cov_crrt_vp` | 16.85 L, 0.99 | Table 2 |
 | `lv_filter` (VCRRT) | 2.69 L | Table 2 |
 | `lv_postfilter` (VPost-filter) | 1.15 L | Table 2 |
 | `lv_dialysate` (VEffluent) | 0.60 L | Table 2 |
@@ -154,14 +154,14 @@ The Results and Discussion quote several derived quantities. Each is recomputed
 from the packaged parameters.
 
 ```{r anchors}
-cl_at <- function(crcl) exp(th[["lcl"]]) * (crcl / 159)^th[["e_crcl_cl"]]
+cl_at <- function(crcl) exp(th[["lcl"]]) * (crcl / 159)^th[["cov_crcl_cl"]]
 anchors <- tibble::tribble(
   ~quantity, ~paper, ~model,
   "Cl, non-CRRT median patient (L/h), Discussion", 11.2, cl_at(159),
   "Cl, CRRT simulation patient CrCL 58 (L/h), Discussion", 5.66, cl_at(58),
   "Cl at CrCL 309 vs 159 (ratio), Results: +57%", 1.57, cl_at(309) / cl_at(159),
-  "VCentral on CVVHD vs no CRRT (ratio), Results: +60%", 1.60, exp(th[["e_cvvhd_vc"]]),
-  "VPeripheral and Q on CRRT vs no CRRT (ratio)", 2.69, exp(th[["e_crrt_vp"]])
+  "VCentral on CVVHD vs no CRRT (ratio), Results: +60%", 1.60, exp(th[["cov_cvvhd_vc"]]),
+  "VPeripheral and Q on CRRT vs no CRRT (ratio)", 2.69, exp(th[["cov_crrt_vp"]])
 )
 anchors |>
   mutate(model = signif(model, 4), pct_diff = round(100 * (model / paper - 1), 2)) |>
@@ -413,7 +413,7 @@ dep_params <- data.frame(
   id = seq_len(n_dep),
   lcl = log(deposit_indiv$cl), lvc = log(deposit_indiv$vc),
   lvp = log(deposit_indiv$vp), lq = log(deposit_indiv$q),
-  e_crcl_cl = 0, e_cvvhd_vc = 0, e_cvvhdf_vc = 0, e_crrt_vp = 0, e_crrt_q = 0,
+  cov_crcl_cl = 0, cov_cvvhd_vc = 0, cov_cvvhdf_vc = 0, cov_crrt_vp = 0, cov_crrt_q = 0,
   lv_filter = log(3.16963895935259), lv_postfilter = log(1.47519683424012),
   lv_dialysate = log(0.6657024155795507),
   etaiov_cl_1 = 0, etaiov_cl_2 = 0, etalvc = 0, etalq = 0, etalvp = 0
@@ -498,11 +498,11 @@ deposit_pta <- tibble::tribble(
 
 ```{r deposit-pta}
 deposit_theta <- c(
-  lcl = log(11.1542415458086), e_crcl_cl = 0.6601751687579716,
-  lvc = log(19.6835954243472), e_cvvhd_vc = 0.3611754610067365,
-  e_cvvhdf_vc = -0.9366628084220988, lvp = log(16.3441671451621),
-  e_crrt_vp = 0.88390106619693, lq = log(8.1596747033188),
-  e_crrt_q = 1.2836794972224, lv_filter = log(3.16963895935259),
+  lcl = log(11.1542415458086), cov_crcl_cl = 0.6601751687579716,
+  lvc = log(19.6835954243472), cov_cvvhd_vc = 0.3611754610067365,
+  cov_cvvhdf_vc = -0.9366628084220988, lvp = log(16.3441671451621),
+  cov_crrt_vp = 0.88390106619693, lq = log(8.1596747033188),
+  cov_crrt_q = 1.2836794972224, lv_filter = log(3.16963895935259),
   lv_postfilter = log(1.47519683424012), lv_dialysate = log(0.6657024155795507)
 )
 deposit_omega <- lotri::lotri(

@@ -89,10 +89,10 @@ str(readModelDb("FDA_2009_gadobenate_reviewer")()$population)
 | `lvc` (V1, age > 5 years, at reference weight) | log(42.1) L | Table 7; Table 6 Model 3 (alpha) |
 | `lq` (Q) | log(47.9) L/h | Table 7 |
 | `lvp` (V2) | log(15) L | Table 7 |
-| `e_wt_cl` | 0.75, fixed | Table 7 'CL-WT exponent' (no RSE) |
-| `e_wt_vc` | 1, fixed | Table 7 'V1-WT exponent' (no RSE); Section 5.4.3 (linear in WT) |
-| `e_age_le5_cl` | 0.79 | Table 7; Table 5 Model 3 (chi), 'Age 2 to <= 5 years' |
-| `e_age_le5_vc` | 0.79 | Table 7; Table 6 Model 3 (chi) |
+| `cov_wt_cl` | 0.75, fixed | Table 7 'CL-WT exponent' (no RSE) |
+| `cov_wt_vc` | 1, fixed | Table 7 'V1-WT exponent' (no RSE); Section 5.4.3 (linear in WT) |
+| `cov_age_le5_cl` | 0.79 | Table 7; Table 5 Model 3 (chi), 'Age 2 to <= 5 years' |
+| `cov_age_le5_vc` | 0.79 | Table 7; Table 6 Model 3 (chi) |
 | `etalcl`, `etalvc`, `etalq` | 0.166^2, 0.17^2, 0.872^2 | Table 7 IIV (CV%) 16.6, 17, 87.2 |
 | `propSd` | 0.151 | Table 7 'Proportional Residual error' 15.1 CV% |
 | Reference weight 23.5 kg | 23.5 kg | Not printed; read from Figures 6 and 10 (below) |

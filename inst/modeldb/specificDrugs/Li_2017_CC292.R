@@ -139,12 +139,12 @@ Li_2017_CC292 <- function() {
     # CL/F: CL/F = 134 * (1 - 0.26 * SEXF). Coefficient sign is negative to
     # encode the reduction; the paper's Table 2 entry "Effect of sex on
     # CL/F = 0.26" reports the magnitude.
-    e_sexf_cl <- -0.26;  label("Linear-deviation effect of female sex on CL/F (fraction)")           # Li 2017 Table 2 (Effect of sex on CL/F = 0.26 magnitude; females -26%)
+    cov_sexf_cl <- -0.26;  label("Linear-deviation effect of female sex on CL/F (fraction)")           # Li 2017 Table 2 (Effect of sex on CL/F = 0.26 magnitude; females -26%)
 
     # Age effect on V2/F: power form (preferred over linear by OFV decrease
     # -2758 -> -2722 in stepwise covariate selection). Reference age 62
     # years (cohort median). V2/F = 158 * (AGE / 62)^0.946.
-    e_age_vc  <-  0.946; label("Power exponent of (AGE / 62) on V2/F (unitless)")                      # Li 2017 Table 2 (Effect of age on V2/F = 0.946)
+    cov_age_vc  <-  0.946; label("Power exponent of (AGE / 62) on V2/F (unitless)")                      # Li 2017 Table 2 (Effect of age on V2/F = 0.946)
 
     # IIV (Li 2017 Table 2: variance/covariance reported on log-eta scale).
     #   omega^2 V2/F           = 0.755                    -> CV = sqrt(exp(0.755) - 1) = 87%
@@ -157,12 +157,11 @@ Li_2017_CC292 <- function() {
     etalcl + etalvc ~ c(0.317, 0.328, 0.755)                                                          # Li 2017 Table 2 (IIV block: omega^2 CL/F, covariance, omega^2 V2/F)
 
     # Residual error. The source data were ln-transformed and the residual
-    # was modelled as additive on the log scale with variance sigma^2; this
-    # is equivalent to a proportional residual model on the linear scale
-    # where propSd = sqrt(sigma^2). Variance is stratified by study
+    # was modelled as additive on the log scale with variance sigma^2; the
+    # log-scale SD is sqrt(sigma^2). Variance is stratified by study
     # population (Li 2017 Methods, Population Pharmacokinetic Model Building).
-    propSd_Cc_hv <- sqrt(0.234); label("Proportional residual SD for healthy participants (fraction)")    # Li 2017 Table 2 (HNP sigma^2 = 0.234)
-    propSd_Cc_patient <- sqrt(0.659); label("Proportional residual SD for patients (fraction)")                # Li 2017 Table 2 (Patients sigma^2 = 0.659)
+    expSd_Cc_hv <- sqrt(0.234); label("Residual SD on the log scale, healthy participants (unitless)")    # Li 2017 Table 2 (HNP sigma^2 = 0.234)
+    expSd_Cc_patient <- sqrt(0.659); label("Residual SD on the log scale, patients (unitless)")                # Li 2017 Table 2 (Patients sigma^2 = 0.659)
   })
 
   model({
@@ -173,8 +172,8 @@ Li_2017_CC292 <- function() {
     # CC-292 CL/F and V2/F for male subjects with a median age of 62 years
     # were 134 L/h and 158 L").
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF)
-    vc     <- exp(lvc + etalvc) * (AGE / 62)^e_age_vc
+    cl     <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF)
+    vc     <- exp(lvc + etalvc) * (AGE / 62)^cov_age_vc
     q      <- exp(lq)
     vp     <- exp(lvp)
     alag_d <- exp(ltlag)
@@ -198,10 +197,10 @@ Li_2017_CC292 <- function() {
     # bioanalytical LLOQ).
     Cc <- 1000 * central / vc
 
-    # Population-stratified proportional residual error. HNP cohort uses
-    # propSd_Cc_hv (sigma^2 = 0.234) and patient cohort uses propSd_Cc_patient
+    # Population-stratified log-scale residual error. HNP cohort uses
+    # expSd_Cc_hv (sigma^2 = 0.234) and patient cohort uses expSd_Cc_patient
     # (sigma^2 = 0.659) per Li 2017 Table 2 (Residual variability rows).
-    propSdEff <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
-    Cc ~ prop(propSdEff)
+    expSdEff <- expSd_Cc_hv * DIS_HEALTHY + expSd_Cc_patient * (1 - DIS_HEALTHY)
+    Cc ~ lnorm(expSdEff)
   })
 }

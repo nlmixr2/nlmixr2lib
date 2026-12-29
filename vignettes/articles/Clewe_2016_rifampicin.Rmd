@@ -54,7 +54,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `lf0`             | `THETA(8)` F0             | 4.109880                             | TH 8 = 4.10E+00     | F0 = 4.10 CFU/mL       |
 | `ls0`             | `THETA(9)` S0             | 9770.730                             | TH 9 = 9.77E+03     | S0 = 9770 CFU/mL       |
 | `etalf0`          | `$OMEGA(1,1)` on ETA(1)   | 22.37250                             | OMEGA ETA1 = 2.24E+01 | variance on log F0   |
-| `propSd`          | `$SIGMA(1,1)` on EPS(1)   | 0.400262 (initial)                   | SIGMA EPS1 = 1.60E-01 | sqrt(0.160) = 0.400  |
+| `expSd`           | `$SIGMA(1,1)` on EPS(1)   | 0.400262 (initial)                   | SIGMA EPS1 = 1.60E-01 | sqrt(0.160) = 0.400  |
 | ODE F             | .mod `$DES` line 14 (`DADT(1) = A(1)*GROWTHFUNC + KSF*A(2) - KFS*A(1) - KFN*A(1)`) |  |  |  |
 | ODE S             | .mod `$DES` line 15 (`DADT(2) = KFS*A(1) + KNS*A(3) - KSN*A(2) - KSF*A(2)`)        |  |  |  |
 | ODE N             | .mod `$DES` line 16 (`DADT(3) = KSN*A(2) + KFN*A(1) - KNS*A(3)`)                    |  |  |  |
@@ -62,7 +62,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | Time-varying F->S  | .mod `$DES` line 12 (`KFS = KFSLIN * T`)                          |  |  |  |
 | Initial conditions| .mod `$PK` lines 31-33 (`A_0(1) = F0`, `A_0(2) = S0`, `A_0(3) = 1e-5`) |  |  |  |
 | Observation       | .mod `$ERROR` line 18 (`IPRED = LOG(A(1)+A(2))`; culturable CFU = F+S; non-multiplying N excluded) |  |  |  |
-| Residual error    | .mod `$ERROR` line 22 (`Y = IPRED + EPS(1)`; "additive on log-scale" == proportional in linear space per package convention) |  |  |  |
+| Residual error    | .mod `$ERROR` line 22 (`Y = IPRED + EPS(1)`; additive on the log scale, `cfu ~ lnorm(expSd)`) |  |  |  |
 
 The minimization in `Output_real_MTP.lst` succeeded (`#TERM: 0MINIMIZATION SUCCESSFUL`, line 322; OFV = -92.456, line 375). ETA shrinkage on F0 was 40.7 % (line 335), reflecting that ETA(1) is identifiable only from the early-time CFU spread across the 12 replicate cultures.
 
@@ -92,7 +92,7 @@ $$
 
 Initial conditions: `F(0) = F0 * exp(eta_F0)`, `S(0) = S0`, `N(0) = 1e-5` (paper-specified small positive offset for numerical stability).
 
-The observable is the culturable colony-forming-unit count `CFU = F + S`. Non-multiplying bacteria (N) do not form colonies on agar plates and are therefore excluded from the observation, even though they are tracked dynamically. The residual error in `.mod` `$ERROR` writes `Y = LOG(F+S) + EPS(1)`, which maps to a proportional error on the linear-space CFU in nlmixr2.
+The observable is the culturable colony-forming-unit count `CFU = F + S`. Non-multiplying bacteria (N) do not form colonies on agar plates and are therefore excluded from the observation, even though they are tracked dynamically. The residual error in `.mod` `$ERROR` writes `Y = LOG(F+S) + EPS(1)`, which is a log-normal error on CFU: `cfu ~ lnorm(expSd)`.
 
 # Virtual cohort
 

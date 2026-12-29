@@ -74,19 +74,19 @@ rounds to its Table 1 value.
 | `cl_time_max` (IMAX, additive eta) | -0.327 | Table 1 -0.33; THETA(5) |
 | `lcl_t50` (TI50) | log(53.9) day | Table 1; THETA(6) |
 | `cl_time_hill` (GAMMA) | 4.30 | Table 1; THETA(7) |
-| `e_wt_cl`, `e_wt_vc` | 0.507, 0.500 | Table 1; THETA(17), THETA(10) |
-| `e_alb_cl`, `e_alb_vc` | -0.972, -0.471 | Table 1; THETA(12), THETA(13) |
-| `e_sexm_vc` | 1.14 | Table 1; THETA(14), applied as `THETA**SEX` with SEX = 1 for males |
-| `e_sbcma_cl`, `e_igg_cl` | 0.126, 0.127 | Table 1; THETA(15), THETA(16) |
-| `e_dose_low_vp`, `e_dose_low_cl` | 0.129, 0.623 | Table 1; THETA(20), THETA(21) |
-| `e_study_dreamm1_vc`, `e_study_dreamm1_cl` | 0.66, 0.608 | Table 1; THETA(22), THETA(23) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.507, 0.500 | Table 1; THETA(17), THETA(10) |
+| `cov_alb_cl`, `cov_alb_vc` | -0.972, -0.471 | Table 1; THETA(12), THETA(13) |
+| `cov_sexm_vc` | 1.14 | Table 1; THETA(14), applied as `THETA**SEX` with SEX = 1 for males |
+| `cov_sbcma_cl`, `cov_igg_cl` | 0.126, 0.127 | Table 1; THETA(15), THETA(16) |
+| `cov_dose_low_vp`, `cov_dose_low_cl` | 0.129, 0.623 | Table 1; THETA(20), THETA(21) |
+| `cov_study_dreamm1_vc`, `cov_study_dreamm1_cl` | 0.66, 0.608 | Table 1; THETA(22), THETA(23) |
 | ADC IIV (CL, V1, Q, V2, IMAX, TI50) | 35.0, 14.6, 37.8, 46.8, 123, 30.1 percent CV | Table 1 |
 | `expSd` | sqrt(0.019) | Table 1 'additive SIGMA on log scale' |
 | naked antibody ODE: ADC loses CL/V1, kdec of it to naked antibody, which is eliminated at CL/V1 - kdec | n/a | Supplementary Methods total-mAb `$DES` |
-| `lkdec`, `e_dose_low_kdec` | log(0.0590) /day, 0.0001 (held constant) | Table S3 |
+| `lkdec`, `cov_dose_low_kdec` | log(0.0590) /day, 0.0001 (held constant) | Table S3 |
 | total antibody = (ADC + naked) x CORR | n/a | Table S3 residual-error equation; Results |
 | `lcal_slope_tab` (CORR) | log(1.14) | Table S3 |
-| `e_study_dreamm1_cal_slope_tab`, `e_dose_low_cal_slope_tab` | 0.848, 0.846 | Table S3 |
+| `cov_study_dreamm1_cal_slope_tab`, `cov_dose_low_cal_slope_tab` | 0.848, 0.846 | Table S3 |
 | total-antibody IIV (Kdec, CORR) | 38.8, 7.58 percent CV | Table S3 |
 | `expSd_tab` | sqrt(0.0516) | Table S3 |
 | cys-mcMMAF input `(CL/V1) x A_ADC x DAR(t)` | n/a | Supplementary Methods cys-mcMMAF `$DES` |
@@ -95,8 +95,8 @@ rounds to its Table 1 value.
 | `mdar` (DAR0) | 3.93 (held constant) | back-solved from the Results cys-mcMMAF Cavg (see Assumptions) |
 | `lcl_mcmmaf`, `lvc_mcmmaf` | log(648) L/day, log(30.4) L | Table S4 |
 | `lk12_mcmmaf` (K34), `lk21_mcmmaf` (K43) | log(74.9), log(5.62) /day | Table S4 |
-| `e_sbcma_vc_mcmmaf`, `e_igg_vc_mcmmaf` | 0.131, 0.154 | Table S4 |
-| `e_study_dreamm1_vc_mcmmaf` | 0.507, as (1 + theta) | Table S4; control stream `VSTUDY` |
+| `cov_sbcma_vc_mcmmaf`, `cov_igg_vc_mcmmaf` | 0.131, 0.154 | Table S4 |
+| `cov_study_dreamm1_vc_mcmmaf` | 0.507, as (1 + theta) | Table S4; control stream `VSTUDY` |
 | cys-mcMMAF IIV block (CL, V3, K43) | 0.100; 0.112, 0.260; 0, 0.257, 0.956 | Table S4 |
 | cys-mcMMAF IOV (CL, V3), OCC 1, 2, 3, > 3 | 0.100, 0.185 | Table S4; control stream `IOV`, `IOV2` |
 | DREAMM-1 VALA recalibration `1.486 x C - 8.360 pg/mL` | `cal_slope_vala` 1.486, `cal_int_vala` -0.008 nM | Methods equation; control stream `SLP`, `INT` |
@@ -246,7 +246,7 @@ beta_hl <- function(cl, vc) {
 cl0 <- exp(p[["lcl"]])
 cl_inf <- cl0 * exp(p[["cl_time_max"]])
 vc_ref <- exp(p[["lvc"]])
-vc_male <- vc_ref * p[["e_sexm_vc"]]
+vc_male <- vc_ref * p[["cov_sexm_vc"]]
 hl <- rbind(
   `typical values (V1 = 4.47 L)` = c(initial = beta_hl(cl0, vc_ref), late = beta_hl(cl_inf, vc_ref)),
   `typical man (V1 x 1.14)` = c(initial = beta_hl(cl0, vc_male), late = beta_hl(cl_inf, vc_male))

@@ -229,19 +229,19 @@ PonceBobadilla_2023_upadacitinib <- function() {
     label("Absorption lag time of the immediate-release capsule (h)") # OSM Table 6 'Immediate-Release Absorption Lag Time (h)' = 0.237 (95% CI 0.233-0.240)
 
     # ---------------- Covariate effects -------------------------------------
-    e_crcl_cl <- 0.213
+    cov_crcl_cl <- 0.213
     label("Power exponent of creatinine clearance on CL/F (unitless)") # OSM Table 6 'Covariate Exponent of Creatinine Clearance on CL/F' = 0.213 (95% CI 0.158-0.268)
-    e_ast_cl <- -0.0810
+    cov_ast_cl <- -0.0810
     label("Power exponent of aspartate aminotransferase on CL/F (unitless)") # OSM Table 6 'Covariate Exponent of Aspartate Amino Transferase on CL/F' = -0.0810 (95% CI -0.122 to -0.0402)
-    e_sexf_cl <- log(0.874)
+    cov_sexf_cl <- log(0.874)
     label("Log ratio of CL/F in females relative to males (unitless)") # OSM Table 6 'CL/F Ratio of Females Compared to Males' = 0.874 (95% CI 0.837-0.913)
-    e_dis_healthy_cl <- log(1.22)
+    cov_dis_healthy_cl <- log(1.22)
     label("Log ratio of CL/F in healthy volunteers relative to AD/UC/CD patients (unitless)") # OSM Table 6 'CL/F Ratio of Healthy Patients Compared to Patients with AD, UC, or CD' = 1.22 (95% CI 1.13-1.32)
-    e_dis_ra_cl <- log(0.929)
+    cov_dis_ra_cl <- log(0.929)
     label("Log ratio of CL/F in rheumatoid arthritis patients relative to AD/UC/CD patients (unitless)") # OSM Table 6 'CL/F Ratio of RA Patients Compared to Patients with AD, UC, or CD' = 0.929 (95% CI 0.888-0.972)
-    e_wt_vc <- 0.493
+    cov_wt_vc <- 0.493
     label("Power exponent of body weight on Vc/F (unitless)") # OSM Table 6 'Covariate Exponent of Body Weight on Vc/F' = 0.493 (95% CI 0.379-0.607)
-    e_sexf_vc <- log(0.811)
+    cov_sexf_vc <- log(0.811)
     label("Log ratio of Vc/F in females relative to males (unitless)") # OSM Table 6 'Vc/F Ratio of Females Compared to Males' = 0.811 (95% CI 0.766-0.858)
 
     # ---------------- Inter-subject variability -----------------------------
@@ -292,13 +292,13 @@ PonceBobadilla_2023_upadacitinib <- function() {
     # continuous covariates and exp(cov * theta) for binary covariates).
     cl <- exp(
       lcl + etalcl +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_ast_cl * log(AST / ref_ast) +
-        e_sexf_cl * SEXF +
-        e_dis_healthy_cl * DIS_HEALTHY +
-        e_dis_ra_cl * DIS_RA
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_ast_cl * log(AST / ref_ast) +
+        cov_sexf_cl * SEXF +
+        cov_dis_healthy_cl * DIS_HEALTHY +
+        cov_dis_ra_cl * DIS_RA
     )
-    vc <- exp(lvc + etalvc + e_wt_vc * log(WT / ref_wt) + e_sexf_vc * SEXF)
+    vc <- exp(lvc + etalvc + cov_wt_vc * log(WT / ref_wt) + cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp)
     d2 <- exp(ld2)

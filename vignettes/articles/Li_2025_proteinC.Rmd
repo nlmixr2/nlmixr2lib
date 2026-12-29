@@ -56,11 +56,11 @@ imputed as described in the Supplementary Methods (for example, an age of
 | `lcl` (CL, 70 kg, SAPCD) | 7.14 dL/h (fixed) | Table 3 |
 | `lvc` (V, 70 kg, 4.1 years) | 60.7 dL (fixed) | Table 3 |
 | `lksyn` (endogenous production, 4.1 years, SAPCD) | 203 IU/h (fixed) | Table 3 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Table 3 footnote |
-| `e_age_vc` | -0.112 (fixed), power model, reference 4.1 years | Table 3 and footnote |
-| `e_age_ksyn` | 0.589 (fixed), power model, reference 4.1 years | Table 3 and footnote |
-| `e_dis_protein_c_congenital_cl` | -0.575 (fixed), fractional change vs SAPCD | Table 3 and footnote |
-| `e_dis_protein_c_congenital_ksyn` | -0.967 (fixed), fractional change vs SAPCD | Table 3 and footnote |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Table 3 footnote |
+| `cov_age_vc` | -0.112 (fixed), power model, reference 4.1 years | Table 3 and footnote |
+| `cov_age_ksyn` | 0.589 (fixed), power model, reference 4.1 years | Table 3 and footnote |
+| `cov_dis_protein_c_congenital_cl` | -0.575 (fixed), fractional change vs SAPCD | Table 3 and footnote |
+| `cov_dis_protein_c_congenital_ksyn` | -0.967 (fixed), fractional change vs SAPCD | Table 3 and footnote |
 | `lka` | 0.0379 1/h | Table 3 |
 | `lfdepot` | 0.79 | Table 3 |
 | `ld1` | 4.49 h | Table 3 |

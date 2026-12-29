@@ -50,7 +50,7 @@ Zaloumis_2014_artesunate <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Source column SEX is coded 1 = male, 0 = female; SEXF = 1 - SEX. Male volume is V * (1 + e_male_vc), so the typical values exp(lcl) and exp(lvc) are for a female patient (Table 3 footnote a).",
+      notes = "Source column SEX is coded 1 = male, 0 = female; SEXF = 1 - SEX. Male volume is V * (1 + cov_male_vc), so the typical values exp(lcl) and exp(lvc) are for a female patient (Table 3 footnote a).",
       source_name = "SEX"
     ),
     STUDY_KRISHNA2001 = list(
@@ -126,16 +126,16 @@ Zaloumis_2014_artesunate <- function() {
     # Fixed allometric exponents and maturation constants (Supplementary
     # NONMEM code: CL = (TVCL/3.1)*(WGT/15)**0.75*EXP(-0.082*AGEmth) +
     # TVCL*(WGT/15)**0.75*(1 - EXP(-0.082*AGEmth)); V = TVV*(WGT/15)).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Supplementary NONMEM code: (WGT/WGTmed)**0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Supplementary NONMEM code: TVV*(WGT/WGTmed)
     cl_pna_famp <- fixed(1 / 3.1 - 1)
     label("Fractional difference of CL at age 0 from mature CL (unitless)") # Supplementary NONMEM code: TVCL/3.1 at age 0 -> 1/3.1 - 1 = -0.677
     lcl_pna_kdes <- fixed(log(0.082))
     label("Rate of CL maturation with age (1/month)") # Supplementary NONMEM code: EXP(-0.082*AGEmth), AGEmth = AGE*12
 
-    e_male_vc <- -0.14
+    cov_male_vc <- -0.14
     label("Fractional change in V for males vs females (unitless)") # Table 3 'All severe malaria patients': beta V,MALE = -0.14 (%RSE 39.1)
 
     # Table 3 reports SDs and the correlation: var = SD^2, cov = cor*SD_CL*SD_V
@@ -164,8 +164,8 @@ Zaloumis_2014_artesunate <- function() {
     age_mo <- AGE * 12
     mat_cl <- 1 + cl_pna_famp * exp(-exp(lcl_pna_kdes) * age_mo)
 
-    cl <- exp(lcl + etalcl) * (WT / 15)^e_wt_cl * mat_cl
-    vc <- exp(lvc + etalvc) * (WT / 15)^e_wt_vc * (1 + e_male_vc * (1 - SEXF))
+    cl <- exp(lcl + etalcl) * (WT / 15)^cov_wt_cl * mat_cl
+    vc <- exp(lvc + etalvc) * (WT / 15)^cov_wt_vc * (1 + cov_male_vc * (1 - SEXF))
 
     kel <- cl / vc
 

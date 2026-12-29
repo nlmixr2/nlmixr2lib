@@ -202,15 +202,15 @@ Koolen_2010_docetaxel <- function() {
 
     # Gut bioavailability of docetaxel. The canonical lfdepot is the
     # log-scale F when CONMED_RTV = 0; the additive log-scale
-    # covariate effect e_rtv_fdepot shifts lfdepot to the with-RTV
+    # covariate effect cov_rtv_fdepot shifts lfdepot to the with-RTV
     # value when CONMED_RTV = 1. The reported typical values give
     #   F_doc          = exp(lfdepot)                  = 0.19
-    #   F_RTV          = exp(lfdepot + e_rtv_fdepot)   = 0.39
-    # so e_rtv_fdepot = log(0.39 / 0.19) ~= 0.719. The shared 72%
+    #   F_RTV          = exp(lfdepot + cov_rtv_fdepot)   = 0.39
+    # so cov_rtv_fdepot = log(0.39 / 0.19) ~= 0.719. The shared 72%
     # CV on F (Koolen 2010 Table 2 reports the same 72% for the
     # F1 and F_RTV rows) is carried by a single eta on lfdepot.
     lfdepot      <- log(0.19)          ; label("Gut bioavailability of docetaxel, no ritonavir (fraction)") # Table 2: F1 = 19%, CV 21%
-    e_rtv_fdepot <- log(0.39 / 0.19)   ; label("Additive log-scale shift in F_gut for concomitant ritonavir (unitless)") # Table 2: F_RTV = 39%, CV 13% (paired with F1 = 19%)
+    cov_rtv_fdepot <- log(0.39 / 0.19)   ; label("Additive log-scale shift in F_gut for concomitant ritonavir (unitless)") # Table 2: F_RTV = 39%, CV 13% (paired with F1 = 19%)
 
     # Ritonavir-driven competitive inhibition of CLi:
     #   CLi(t) = CLi,0 / (1 + [RTV](t) / Ki)   (Methods Equation 3)
@@ -324,7 +324,7 @@ Koolen_2010_docetaxel <- function() {
     # the log scale so that subjects with high F_doc also have high
     # F_RTV (Koolen 2010 Table 2 reports a single 72% CV that the
     # paper attributes to both F1 and F_RTV).
-    lfdepot_eff <- lfdepot + e_rtv_fdepot * CONMED_RTV
+    lfdepot_eff <- lfdepot + cov_rtv_fdepot * CONMED_RTV
     fdepot      <- exp(lfdepot_eff + etalfdepot)
 
     # ------------------------------------------------------------

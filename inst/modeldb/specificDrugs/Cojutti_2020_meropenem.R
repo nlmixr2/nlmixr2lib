@@ -96,7 +96,7 @@ Cojutti_2020_meropenem <- function() {
     # CLCR (0.27 + 0.12 * 107.3 = 13.15 L/h; the median column gives 14.15).
     lcl <- log(0.27)
     label("Clearance intercept theta1 at CRCL = 0 (L/h)") # Table 2: theta1 mean 0.27, SD 0.13, CV 48.53%, median 0.20
-    e_crcl_cl <- 0.12
+    cov_crcl_cl <- 0.12
     label("Additive slope theta2 of CL on CRCL (L/h/(mL/min/1.73 m^2))") # Table 2: theta2 mean 0.12, SD 0.03, CV 27.44%, median 0.13
     lvc <- log(21.88)
     label("Volume of distribution V (L)") # Table 2: V mean 21.88, SD 5.85, CV 26.71%, median 20.00
@@ -111,7 +111,7 @@ Cojutti_2020_meropenem <- function() {
     #   theta2 : 27.44% CV -> log(0.2744^2 + 1) = 0.072595
     #   V      : 26.71% CV -> log(0.2671^2 + 1) = 0.068912
     etalcl ~ log(1 + 0.4853^2)  # Table 2 theta1, CV 48.53%
-    etae_crcl_cl ~ log(1 + 0.2744^2)  # Table 2 theta2, CV 27.44%
+    etacov_crcl_cl ~ log(1 + 0.2744^2)  # Table 2 theta2, CV 27.44%
     etalvc ~ log(1 + 0.2671^2)  # Table 2 V, CV 26.71%
 
     # Residual error. Methods 2.2: 'A first-order polynomial relationship
@@ -131,7 +131,7 @@ Cojutti_2020_meropenem <- function() {
   model({
     # Cojutti 2020 Results 3.2, Equation 1: CLi = theta1 + theta2 * CLCRi,
     # with each term drawn from its own NPAG marginal (Table 2).
-    crcl_cl_i <- e_crcl_cl * exp(etae_crcl_cl)
+    crcl_cl_i <- cov_crcl_cl * exp(etacov_crcl_cl)
     cl <- exp(lcl + etalcl) + crcl_cl_i * CRCL
     vc <- exp(lvc + etalvc)
     kel <- cl / vc

@@ -338,17 +338,17 @@ Patel_2022_imipenem <- function() {
     # control stream (CL_IPINFC2 = 1 + THETA(10) for INFC2 = 3; V1_IPINFC2 =
     # 1 + THETA(13); V1_IPVENT2 = 1 + THETA(16) for VENT2 = 1).
     # =========================================================================
-    e_crcl_cl <- 0.48
+    cov_crcl_cl <- 0.48
     label("Power exponent of (CRCL / 105.5) on CL (unitless)") # Table 3 'Covariates on CL / CrCl (power)' 0.48 (RSE 4.0), 95% CI 0.44-0.52
-    e_wt_cl <- 0.29
+    cov_wt_cl <- 0.29
     label("Power exponent of (WT / 75) on CL (unitless)") # Table 3 'Covariates on CL / WT (power)' 0.29 (RSE 17.7), 95% CI 0.19-0.39
-    e_habp_vabp_cl <- -0.38
+    cov_habp_vabp_cl <- -0.38
     label("Proportional shift in CL for pneumonia, HABP or VABP (fraction)") # Table 3 'Covariates on CL / Pneumonia' -0.38 (RSE 7.7), 95% CI -0.44 to -0.32
-    e_wt_vc <- 1.03
+    cov_wt_vc <- 1.03
     label("Power exponent of (WT / 75) on V1 (unitless)") # Table 3 'Covariates on V1 / WT (power)' 1.03 (RSE 9.7), 95% CI 0.83-1.23
-    e_habp_vabp_vc <- -0.39
+    cov_habp_vabp_vc <- -0.39
     label("Proportional shift in V1 for pneumonia, HABP or VABP (fraction)") # Table 3 'Covariates on V1 / Pneumonia' -0.39 (RSE 15.5), 95% CI -0.52 to -0.27
-    e_mech_vent_vc <- 0.23
+    cov_mech_vent_vc <- 0.23
     label("Proportional shift in V1 for ventilated versus nonventilated pneumonia (fraction)") # Table 3 'Covariates on V1 / Ventilation' 0.23 (RSE 46.2), 95% CI 0.02-0.45; bootstrap 0.24; sign per table and control stream, see vignette
 
     # =========================================================================
@@ -401,10 +401,10 @@ Patel_2022_imipenem <- function() {
     #    all give a positive ventilation effect, which is what is encoded.
     #    Supply CRCL in raw Cockcroft-Gault mL/min and WT in kg.
     # -----------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (CRCL / 105.5)^e_crcl_cl * (WT / 75)^e_wt_cl *
-      (1 + e_habp_vabp_cl * pneumonia)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc *
-      (1 + e_habp_vabp_vc * pneumonia) * (1 + e_mech_vent_vc * vent_pneumonia)
+    cl <- exp(lcl + etalcl) * (CRCL / 105.5)^cov_crcl_cl * (WT / 75)^cov_wt_cl *
+      (1 + cov_habp_vabp_cl * pneumonia)
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc *
+      (1 + cov_habp_vabp_vc * pneumonia) * (1 + cov_mech_vent_vc * vent_pneumonia)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 

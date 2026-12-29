@@ -15,7 +15,7 @@ description: 1 = subject is coadministered furosemide during the study window (o
   the sign of the underlying disease rather than of the diuretic's own pharmacology;
   state which interpretation the source paper supports in `covariateData[[CONMED_FUROSEMIDE]]$notes`.
 reference_category: 0 (no concomitant furosemide). Effect is encoded either as a fractional-change
-  term `1 + e_conmed_furosemide_<param> * CONMED_FUROSEMIDE` (Deng 2024 form) or multiplicatively
+  term `1 + cov_conmed_furosemide_<param> * CONMED_FUROSEMIDE` (Deng 2024 form) or multiplicatively
   as `Theta^CONMED_FUROSEMIDE`.
 source_aliases:
 - alias: furosemide

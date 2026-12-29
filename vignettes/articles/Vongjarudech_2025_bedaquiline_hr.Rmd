@@ -80,11 +80,11 @@ reference values and constants come from Supplement S3.
 | `boxcox_lamp1` | -0.77 | Table 2, 'Box-Cox shape for IIV amplitudes'; S3 `ETAB3` |
 | `lemax` | log(0.179) | Table 2, 'Emax (fraction)' |
 | `lec50` | log(2600) ng/mL | Table 2, 'E50 (ng/mL)' |
-| `e_ttp_rbase` | -0.05 | Table 2; S2 Eq. F; S3 `COVMGIT = (MGIT/230.5)**THETA(10)` |
-| `e_age_rmin_hr` | 0.08 | Table 2; S2 Eq. G; S3 `COVAGE = (AGE/33)**THETA(11)` |
-| `e_wt_hr` | -0.2 | Table 2; S2 Eq. E; S3 `COVWT = (DBDWT/56)**THETA(12)` |
-| `e_alb_hr` | -0.22 | Table 2; S2 Eq. E; S3 `COVALB = (ALBB/35)**THETA(13)` |
-| `e_study_c209_hr` | 0.047 | Table 2; S3 `IF(STUDYNM.EQ.209) COVSTUDY = THETA(15)`; Figure 1 |
+| `cov_ttp_rbase` | -0.05 | Table 2; S2 Eq. F; S3 `COVMGIT = (MGIT/230.5)**THETA(10)` |
+| `cov_age_rmin_hr` | 0.08 | Table 2; S2 Eq. G; S3 `COVAGE = (AGE/33)**THETA(11)` |
+| `cov_wt_hr` | -0.2 | Table 2; S2 Eq. E; S3 `COVWT = (DBDWT/56)**THETA(12)` |
+| `cov_alb_hr` | -0.22 | Table 2; S2 Eq. E; S3 `COVALB = (ALBB/35)**THETA(13)` |
+| `cov_study_c209_hr` | 0.047 | Table 2; S3 `IF(STUDYNM.EQ.209) COVSTUDY = THETA(15)`; Figure 1 |
 | `etalrbase`, `etalrmin_hr`, `etalamp1` | 15%, 15.4%, 95.3% CV; r = 0.41, -0.26, -0.421 | Table 2 IIV column and footnote |
 | `etalec50` | 883.4% CV | Table 2 IIV column |
 | `propSd`, `addSd` | 0.084, 2.7 beats/min | Table 2 residual error; S3 `$SIGMA` |

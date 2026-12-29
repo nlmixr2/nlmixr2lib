@@ -71,24 +71,24 @@ population medians, per the Table 2 footnote.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 11.8 L/h | Table 2, "Central clearance" |
-| `e_wt_cl` | 0.443 | Table 2, "Exponent of (WTKG/58) for CL" |
-| `e_crcl_cl` | 0.273 | Table 2, "Exponent of (GFR/124) for CL" |
-| `e_rett_cl` | -0.169 | Table 2, "Proportional shift in CL for Rett = 1" |
-| `e_tbi_cl` | 0.235 | Table 2, "Proportional shift in CL for TBI = 1" |
+| `cov_wt_cl` | 0.443 | Table 2, "Exponent of (WTKG/58) for CL" |
+| `cov_crcl_cl` | 0.273 | Table 2, "Exponent of (GFR/124) for CL" |
+| `cov_rett_cl` | -0.169 | Table 2, "Proportional shift in CL for Rett = 1" |
+| `cov_tbi_cl` | 0.235 | Table 2, "Proportional shift in CL for TBI = 1" |
 | `lvc` (Vc) | 24.9 L | Table 2, "Central volume of distribution" |
-| `e_age_vc` | 0.549 | Table 2, "Exponent of (AGE/22.4) for Vc" |
-| `e_fxs_vc` | 1.15 | Table 2, "Proportional shift in Vc for FXS = 1" |
+| `cov_age_vc` | 0.549 | Table 2, "Exponent of (AGE/22.4) for Vc" |
+| `cov_fxs_vc` | 1.15 | Table 2, "Proportional shift in Vc for FXS = 1" |
 | `lq` (Q) | 1.44 L/h | Table 2, "Intercompartmental clearance" |
 | `lvp` (Vp) | 35.3 L | Table 2, "Peripheral volume of distribution" |
-| `e_rett_vp` | 0.616 | Table 2, "Proportional shift in Vp for Rett = 1" |
-| `e_tbi_vp` | -0.752 | Table 2, "Proportional shift in Vp for TBI = 1" |
+| `cov_rett_vp` | 0.616 | Table 2, "Proportional shift in Vp for Rett = 1" |
+| `cov_tbi_vp` | -0.752 | Table 2, "Proportional shift in Vp for TBI = 1" |
 | `lka` (ka) | 0.391 1/h | Table 2, "First-order absorption rate constant" |
-| `e_fed_ka` | -0.0949 | Table 2, "Shift in ka for FED" |
+| `cov_fed_ka` | -0.0949 | Table 2, "Shift in ka for FED" |
 | `lfdepot` (F1) | 0.828 | Table 2, "Oral bioavailability" |
-| `e_fed_f` | -0.133 | Table 2, "Shift in F1 for FED" |
-| `e_dose18g_f` | -0.132 | Table 2, "Shift in F1 for 18-g dose" |
-| `e_dose24g_f` | -0.284 | Table 2, "Shift in F1 for 24-g dose" |
-| `e_diarrhea_f` | -0.148 | Table 2, "Shift in F1 for Diarrhea" |
+| `cov_fed_f` | -0.133 | Table 2, "Shift in F1 for FED" |
+| `cov_dose18g_f` | -0.132 | Table 2, "Shift in F1 for 18-g dose" |
+| `cov_dose24g_f` | -0.284 | Table 2, "Shift in F1 for 24-g dose" |
+| `cov_diarrhea_f` | -0.148 | Table 2, "Shift in F1 for Diarrhea" |
 | `etalcl` | 13.6 %CV | Table 2, IIV column for CL; `omega^2 = log(1 + CV^2)` per Methods Eq. (1) |
 | `etalvc` | 30.8 %CV | Table 2, IIV column for Vc |
 | `etalq` | 64.4 %CV | Table 2, IIV column for Q |
@@ -349,8 +349,8 @@ numerically integrated PKNCA result.
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 
 cl_typical <- function(WT, CRCL, DIS_RETT = 1, DIS_TBI = 0) {
-  exp(th[["lcl"]]) * (WT / 58)^th[["e_wt_cl"]] * (CRCL / 124)^th[["e_crcl_cl"]] *
-    (1 + th[["e_tbi_cl"]] * DIS_TBI) * (1 + th[["e_rett_cl"]] * DIS_RETT)
+  exp(th[["lcl"]]) * (WT / 58)^th[["cov_wt_cl"]] * (CRCL / 124)^th[["cov_crcl_cl"]] *
+    (1 + th[["cov_tbi_cl"]] * DIS_TBI) * (1 + th[["cov_rett_cl"]] * DIS_RETT)
 }
 
 per_subject <- sim |>
@@ -434,13 +434,13 @@ bioequivalence window, reproducing the paper's conclusion.
 ```{r figure-5}
 gmr <- tibble::tribble(
   ~Covariate,                            ~`GMR (AUC0-12)`,
-  "Rett syndrome vs. healthy",           1 / (1 + th[["e_rett_cl"]]),
-  "TBI vs. healthy",                     1 / (1 + th[["e_tbi_cl"]]),
+  "Rett syndrome vs. healthy",           1 / (1 + th[["cov_rett_cl"]]),
+  "TBI vs. healthy",                     1 / (1 + th[["cov_tbi_cl"]]),
   "Fragile X syndrome vs. healthy",      1,
-  "Diarrhea vs. none",                   1 + th[["e_diarrhea_f"]],
-  "Fed vs. fasted",                      1 + th[["e_fed_f"]],
-  "GFR 80 vs. 124 mL/min/1.73 m^2",      (80 / 124)^-th[["e_crcl_cl"]],
-  "GFR 160 vs. 124 mL/min/1.73 m^2",     (160 / 124)^-th[["e_crcl_cl"]]
+  "Diarrhea vs. none",                   1 + th[["cov_diarrhea_f"]],
+  "Fed vs. fasted",                      1 + th[["cov_fed_f"]],
+  "GFR 80 vs. 124 mL/min/1.73 m^2",      (80 / 124)^-th[["cov_crcl_cl"]],
+  "GFR 160 vs. 124 mL/min/1.73 m^2",     (160 / 124)^-th[["cov_crcl_cl"]]
 ) |>
   dplyr::mutate(`Within 0.8-1.25` = ifelse(
     `GMR (AUC0-12)` >= 0.8 & `GMR (AUC0-12)` <= 1.25, "yes", "NO"))

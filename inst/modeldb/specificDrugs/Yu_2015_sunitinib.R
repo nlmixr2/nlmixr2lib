@@ -99,8 +99,8 @@ Yu_2015_sunitinib <- function() {
     # Allometric scaling -- Methods Eqs 3-4. Fixed exponents (no SE / CI
     # reported in the paper); reference WT = 70 kg.
     # ----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL, Qh, CL_SU12662, Qi_SU12662; Methods Eq 3 (unitless)")  # Methods Eq 3
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc, Vc_SU12662, Vp_SU12662; Methods Eq 4 (unitless)")       # Methods Eq 4
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL, Qh, CL_SU12662, Qi_SU12662; Methods Eq 3 (unitless)")  # Methods Eq 3
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc, Vc_SU12662, Vp_SU12662; Methods Eq 4 (unitless)")       # Methods Eq 4
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Table 2 + $OMEGA BLOCK(4) in the
@@ -144,8 +144,8 @@ Yu_2015_sunitinib <- function() {
     # ------------------------------------------------------------------
     # Allometric size factors (Methods Eqs 3-4; WT/70 baseline).
     # ------------------------------------------------------------------
-    ascl <- (WT / 70)^e_wt_cl
-    asv  <- (WT / 70)^e_wt_vc
+    ascl <- (WT / 70)^cov_wt_cl
+    asv  <- (WT / 70)^cov_wt_vc
 
     # ------------------------------------------------------------------
     # Individual PK parameters (typical * exp(eta) * allometric).

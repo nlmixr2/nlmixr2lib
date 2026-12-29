@@ -56,7 +56,7 @@ Friedrich_2014_evacetrapib_hdl <- function() {
       reference_category = NULL,
       notes = paste0(
         "Time-fixed baseline value. Enters the log EAUC50 multiplicatively, ",
-        "log(EAUC50) = lauc50 * exp(e_hdlc_lauc50 * (HDLC - 52.2)), ",
+        "log(EAUC50) = lauc50 * exp(cov_hdlc_lauc50 * (HDLC - 52.2)), ",
         "52.2 mg/dL being the median baseline HDL-C (Table 2 footnote f; ",
         "NONMEM $PRED). Lower baseline HDL-C gives a lower EAUC50 and so a ",
         "larger percent rise at the same AUC."
@@ -71,7 +71,7 @@ Friedrich_2014_evacetrapib_hdl <- function() {
       notes = paste0(
         "1 for every patient in a statin arm, with or without evacetrapib ",
         "(the NONMEM $PRED sets I1 = 1 for treatment groups above 4). It ",
-        "multiplies the statin effect e_conmed_statin_hdl, which the final ",
+        "multiplies the statin effect cov_conmed_statin_hdl, which the final ",
         "model holds at 0, so the column has no effect on predictions; it is ",
         "kept so that the model reproduces the authors' code."
       ),
@@ -164,10 +164,10 @@ Friedrich_2014_evacetrapib_hdl <- function() {
     # 52.2))); only the code's form reproduces Figure 2 and the Discussion's
     # 110% -> 127% example (see the vignette).
     lauc50 <- 8.59; label("Log of the steady-state AUC giving half the maximal effect at baseline HDL-C 52.2 mg/dL (ng*h/mL)") # NONMEM THETA(2) 8.59 (exp = 5,379); Table 2 'EAUC50' = 5,380 h*ng/ml (%SEE 1.54)
-    e_hdlc_lauc50 <- 0.00317; label("Exponential effect of baseline HDL-C on log EAUC50 (1/(mg/dL))") # Table 2 'Effect of baseline HDL on EAUC50' = 0.00317 (%SEE 9.97); NONMEM THETA(7)
+    cov_hdlc_lauc50 <- 0.00317; label("Exponential effect of baseline HDL-C on log EAUC50 (1/(mg/dL))") # Table 2 'Effect of baseline HDL on EAUC50' = 0.00317 (%SEE 9.97); NONMEM THETA(7)
     lhill <- fixed(log(1)); label("Hill coefficient of the AUC Emax function (unitless)") # NONMEM THETA(3) GAMMA = 1 (held constant); Results: including GAM did not improve the fit
     plac <- fixed(0); label("Typical placebo percent change from baseline in HDL-C (%)") # Table 2 'Placebo effect' = 0 (Fixed); NONMEM THETA(4) 0
-    e_conmed_statin_hdl <- fixed(0); label("Statin percent change from baseline in HDL-C (%)") # NONMEM THETA(6) STAT = 0 (held constant); Results: a preliminary estimate of 2.28 (%SEE 83.3) did not improve the fit
+    cov_conmed_statin_hdl <- fixed(0); label("Statin percent change from baseline in HDL-C (%)") # NONMEM THETA(6) STAT = 0 (held constant); Results: a preliminary estimate of 2.28 (%SEE 83.3) did not improve the fit
     lkhdl <- log(0.00684); label("First-order rate constant of the approach to the HDL-C plateau (1/h)") # Table 2 'Time course constant (K)' = 0.00684 hour-1 (%SEE 7.43); NONMEM THETA(5)
 
     etaemax ~ 3680 # NONMEM OMEGA(1) 3680, additive on Emax; Table 2 IIV 34.3% = 100*sqrt(3680)/177
@@ -182,11 +182,11 @@ Friedrich_2014_evacetrapib_hdl <- function() {
     khdl <- exp(lkhdl + etalkhdl)
     hill <- exp(lhill)
 
-    lauc50_i <- lauc50 * exp(e_hdlc_lauc50 * (HDLC - 52.2))
+    lauc50_i <- lauc50 * exp(cov_hdlc_lauc50 * (HDLC - 52.2))
     auc50 <- exp(lauc50_i)
 
     drug <- emax_i * AUC_EVACETRAPIB^hill / (auc50^hill + AUC_EVACETRAPIB^hill)
-    hdlss <- plac_i + e_conmed_statin_hdl * CONMED_STATIN + drug
+    hdlss <- plac_i + cov_conmed_statin_hdl * CONMED_STATIN + drug
 
     # time is measured from the first dose of study treatment.
     hdlcfb <- hdlss * (1 - exp(-khdl * time))

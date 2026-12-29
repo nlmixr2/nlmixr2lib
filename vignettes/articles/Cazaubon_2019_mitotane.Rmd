@@ -45,9 +45,9 @@ Monolix 2019R1 (SAEM).
 | `lfdepot` | log(0.35), fixed | Table 2 'F (%) 35 FIX'; Methods 2.4 |
 | `lvc` | log(8900 L) | Table 2 'V (L) 8900 (18.2)' |
 | `lcl` | log(70 L/day) | Table 2 'Cl (L day-1) 70 (6.64)' |
-| `e_trig_cl` | -0.526 | Table 2 'beta Tg' |
-| `e_hdlc_cl` | -0.344 | Table 2 'beta HDL' |
-| `e_mix_fast_elim_cl` | 1.12 | Table 2 'beta lcat2' |
+| `cov_trig_cl` | -0.526 | Table 2 'beta Tg' |
+| `cov_hdlc_cl` | -0.344 | Table 2 'beta HDL' |
+| `cov_mix_fast_elim_cl` | 1.12 | Table 2 'beta lcat2' |
 | CL equation | `Cl = Clpop (Tg/1.56)^bTg (HDL/0.65)^bHDL exp(b_lcat2 [lcat = 2])` | Table 2 footnote; Methods eq. 1 and 3 |
 | Latent class probabilities | plcat_1 = 0.885, plcat_2 = 0.115 | Table 2 |
 | `etalvc` | 0.904^2 = 0.817 | Table 2 'omega V (%) 90.4' |

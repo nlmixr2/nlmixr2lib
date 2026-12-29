@@ -105,22 +105,22 @@ trace_tbl <- tibble::tribble(
   ~Model, ~`Equation / parameter`, ~Value, ~`Source location`,
   "ORR", "logit(ORR) = Intercept + Covariates + eta", "Equation 1", "Methods 'Overall response rate model'; Table 1 ORR block",
   "ORR", "logite0 (chemotherapy 1L intercept)", "-1.048 (SE 0.091)", "Table 1 ORR row 'Chemotherapy intercept'",
-  "ORR", "e_line2_logite0 (>=2L vs 1L)", "-0.597 (SE 0.112)", "Table 1 ORR row '>=2L' (OR 0.55)",
-  "ORR", "e_squam_logite0 (% squamous / 100)", "+0.154 (SE 0.146)", "Table 1 ORR row '% Squamous histology' (OR 1.02 per 10%)",
-  "ORR", "e_pdl1_logite0 (PD-L1 TPS / 100 on PD-1)", "+1.813 (SE 0.140)", "Table 1 ORR row 'PD-L1 expression w/PD-1 inhibitor treatment' (OR 1.20 per 10%)",
-  "ORR", "e_combo_logite0 (PD-1 combination)", "+1.036 (SE 0.111)", "Table 1 ORR row 'PD-1 inhibitor combination therapy'",
-  "ORR", "e_antipd1_logite0 (PD-1 inhibitor)", "-0.596 (SE 0.102)", "Table 1 ORR row 'PD-1 inhibitor'",
+  "ORR", "cov_line2_logite0 (>=2L vs 1L)", "-0.597 (SE 0.112)", "Table 1 ORR row '>=2L' (OR 0.55)",
+  "ORR", "cov_squam_logite0 (% squamous / 100)", "+0.154 (SE 0.146)", "Table 1 ORR row '% Squamous histology' (OR 1.02 per 10%)",
+  "ORR", "cov_pdl1_logite0 (PD-L1 TPS / 100 on PD-1)", "+1.813 (SE 0.140)", "Table 1 ORR row 'PD-L1 expression w/PD-1 inhibitor treatment' (OR 1.20 per 10%)",
+  "ORR", "cov_combo_logite0 (PD-1 combination)", "+1.036 (SE 0.111)", "Table 1 ORR row 'PD-1 inhibitor combination therapy'",
+  "ORR", "cov_antipd1_logite0 (PD-1 inhibitor)", "-0.596 (SE 0.102)", "Table 1 ORR row 'PD-1 inhibitor'",
   "ORR", "eta_study_logite0 (between-trial variance)", "0.026896 (SD 0.164)", "Table 1 ORR row 'Random effect': N(0, 0.164^2)",
   "ORR", "addSd_prob_orr (placeholder residual)", "fixed(0.001)", "Not published; nominal placeholder (source uses weighted binomial likelihood)",
   "OS", "S(t) = S0(t)^exp(logHR)", "Proportional hazards", "Methods 'Overall survival model'; Table 1 OS block",
   "OS", "lgtsurv_01 (logit S0 at 1 month)", "2.753 (SE 0.171)", "Table 1 OS block and Table S5 'logit (Pr at 1-mo)'",
   "OS", "dlgtsurv_02 .. dlgtsurv_36 (27 decrements)", "0.831 .. 0.009", "Supporting Information Table S5 (Model 120f, months 1-24, 27, 30, 33, 36)",
-  "OS", "e_orr_chemo_lhr (ORR % x chemo alone)", "-0.0231 (SE 0.0068)", "Table 1 OS block and Table S5 'ORR x chemo alone' (CV 30%)",
-  "OS", "e_orr_io_lhr (ORR % x any IO)", "-0.0123 (SE 0.0026)", "Table 1 OS block and Table S5 'ORR x any IO' (CV 21%)",
-  "OS", "e_io_alone_lhr (IO alone shift)", "-0.410 (SE 0.084)", "Table 1 OS block and Table S5 'IO alone' (CV 20%)",
-  "OS", "e_io_chemo_lhr (IO + chemo shift)", "-0.33128 (SE 0.20172)", "Table S5 'IO chemo' (CV 61%); Table 1 rounds to -0.331 (SE 0.202)",
-  "OS", "e_line2_lhr (>=2L vs 1L)", "+0.223 (SE 0.101)", "Table 1 '>=2L' and Table S5 'line factor' (CV 45%)",
-  "OS", "e_squam_lhr (% squamous)", "+0.00426 (SE 0.00097)", "Table 1 '% Squamous histology' and Table S5 'squamous factor' (CV 23%)",
+  "OS", "cov_orr_chemo_lhr (ORR % x chemo alone)", "-0.0231 (SE 0.0068)", "Table 1 OS block and Table S5 'ORR x chemo alone' (CV 30%)",
+  "OS", "cov_orr_io_lhr (ORR % x any IO)", "-0.0123 (SE 0.0026)", "Table 1 OS block and Table S5 'ORR x any IO' (CV 21%)",
+  "OS", "cov_io_alone_lhr (IO alone shift)", "-0.410 (SE 0.084)", "Table 1 OS block and Table S5 'IO alone' (CV 20%)",
+  "OS", "cov_io_chemo_lhr (IO + chemo shift)", "-0.33128 (SE 0.20172)", "Table S5 'IO chemo' (CV 61%); Table 1 rounds to -0.331 (SE 0.202)",
+  "OS", "cov_line2_lhr (>=2L vs 1L)", "+0.223 (SE 0.101)", "Table 1 '>=2L' and Table S5 'line factor' (CV 45%)",
+  "OS", "cov_squam_lhr (% squamous)", "+0.00426 (SE 0.00097)", "Table 1 '% Squamous histology' and Table S5 'squamous factor' (CV 23%)",
   "OS", "eta_study (between-trial variance)", "0.015129 (SD 0.123)", "Table 1 OS 'Random effect' and Table S5 'trial sd' = 0.123 (SE 0.032, CV 26%)"
 )
 knitr::kable(trace_tbl, caption = "Source trace for both packaged models (Turner 2023 Table 1 and Table S5).")
@@ -152,11 +152,11 @@ or_tab <- tibble::tibble(
     "Between-trial random effect (+1 SD)"
   ),
   Model_OR = round(c(
-    exp(est_orr("e_line2_logite0")),
-    exp(est_orr("e_squam_logite0") * 0.10),
-    exp(est_orr("e_pdl1_logite0") * 0.10),
-    exp(est_orr("e_antipd1_logite0")),
-    exp(est_orr("e_combo_logite0") + est_orr("e_antipd1_logite0")),
+    exp(est_orr("cov_line2_logite0")),
+    exp(est_orr("cov_squam_logite0") * 0.10),
+    exp(est_orr("cov_pdl1_logite0") * 0.10),
+    exp(est_orr("cov_antipd1_logite0")),
+    exp(est_orr("cov_combo_logite0") + est_orr("cov_antipd1_logite0")),
     exp(-sqrt(ui_orr$omega[["eta_study_logite0", "eta_study_logite0"]])),
     exp( sqrt(ui_orr$omega[["eta_study_logite0", "eta_study_logite0"]]))
   ), 2),
@@ -504,7 +504,7 @@ sim_t2_orr <- rxode2::rxSolve(
   keep = "Scenario", returnType = "data.frame"
 )
 
-slope_io <- est_os("e_orr_io_lhr")
+slope_io <- est_os("cov_orr_io_lhr")
 
 # Verify Table 2 OS HR identity using Table 2's comparator ORR, and also show
 # the HR obtained directly from the exact Table 1 ORR equation.

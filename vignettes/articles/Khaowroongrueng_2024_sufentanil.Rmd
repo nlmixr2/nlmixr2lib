@@ -72,8 +72,8 @@ Estimate" column.
 | `lvc` (V1) | 72.5 L (RSE 12.1%) | Table 2 |
 | `lq` (Q) | 55.2 L/h (RSE 17.2%) | Table 2 |
 | `lvp` (V2) | 390 L (RSE 43.8%) | Table 2 |
-| `e_cpb_cl` | 2.80 (RSE 14.4%) | Table 2, row "CL CPB&warming" |
-| `e_cpb_vc` | 2.74 (RSE 18.5%) | Table 2, row "V1 CPB" |
+| `cov_cpb_cl` | 2.80 (RSE 14.4%) | Table 2, row "CL CPB&warming" |
+| `cov_cpb_vc` | 2.74 (RSE 18.5%) | Table 2, row "V1 CPB" |
 | `etalcl` | 24.2 %CV -> omega^2 = log(CV^2 + 1) = 0.056921 | Table 2, row "IIV CL (CV, %)"; log-normal IIV per Methods, "Structural model" |
 | (no IIV on V1 / Q / V2) | 0 FIX | Table 2, rows "IIV V1 / Q / V2 (CV, %)" |
 | `propSd` | 0.253 | Table 2, row "RSV sigma_prop (%)" = 25.3% |
@@ -93,8 +93,8 @@ post-CPB:  P_i,j = P_pop,j * exp(eta_i,j) * COV_post-CPB
 
 that is, a plain multiplicative fold-change on the typical value within each
 phase. Because the phase indicators are binary and mutually exclusive, the
-model encodes this as `e_cpb_cl^(CPB_ON + CPB_REWARM)` on clearance and
-`e_cpb_vc^CPB_ON` on the central volume, which reproduces the equations above
+model encodes this as `cov_cpb_cl^(CPB_ON + CPB_REWARM)` on clearance and
+`cov_cpb_vc^CPB_ON` on the central volume, which reproduces the equations above
 exactly. Note that the central volume returns to its baseline at the **start of
 rewarming**, while clearance stays elevated until **separation from CPB**.
 

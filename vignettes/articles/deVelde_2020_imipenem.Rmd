@@ -81,11 +81,11 @@ The per-parameter origin is also recorded as an in-file comment next to each
 | `lk12` (Kcp) | log(0.166) | log(0.374) | Table 2 |
 | `lk21` (Kpc) | log(0.195) | log(0.495) | Table 2 |
 | `lvc` (Vc) | log(29.6) | log(31.1) | Table 2 |
-| `e_crcl_kel` (Ke(cov)) | 0.655 | 0.658 | Table 2; Eq. 9 / Eq. 10 |
+| `cov_crcl_kel` (Ke(cov)) | 0.655 | 0.658 | Table 2; Eq. 9 / Eq. 10 |
 | `kel = Ke x (CRCL/119)^Ke(cov) x e^eta` | yes | yes (exponent also random) | Eq. 9 / Eq. 10; 119 = median CKD-EPI-abs (Table 1) |
 | `etalkel` | 0.0354 | log(0.340^2 + 1) | Sect. 3.3 (omega^2 = 0.0354); Table 2 CV 34.0% |
 | `etalk12`, `etalk21`, `etalvc` | none | log(CV^2 + 1) from 81.2%, 72.0%, 42.6% | Sect. 3.3 (no BSV on Vc, Kcp, Kpc); Table 2 |
-| `etae_crcl_kel` | none | log(0.552^2 + 1) | Table 2 (Ke(cov) CV 55.2%) |
+| `etacov_crcl_kel` | none | log(0.552^2 + 1) | Table 2 (Ke(cov) CV 55.2%) |
 | Residual error | `lnorm(expSd)`, `expSd` = 0.348 | `add(0.17) + prop(0.17) + combined1()` | Eq. 1 and Table 2; Eqs. 3 and 5, gamma 3.40 (Table 2), C0 = C1 = 0.05 (Sect. 3.4) |
 | `d/dt(central)`, `d/dt(peripheral1)` | yes | yes | standard two-compartment micro-constant ODEs |
 
@@ -122,7 +122,7 @@ checks <- tibble::tribble(
   "Pmetrics Kcp CV (Table 2)", 0.812, omega_cv(mod_np, "etalk12"),
   "Pmetrics Kpc CV (Table 2)", 0.720, omega_cv(mod_np, "etalk21"),
   "Pmetrics Vc CV (Table 2)", 0.426, omega_cv(mod_np, "etalvc"),
-  "Pmetrics Ke(cov) CV (Table 2)", 0.552, omega_cv(mod_np, "etae_crcl_kel")
+  "Pmetrics Ke(cov) CV (Table 2)", 0.552, omega_cv(mod_np, "etacov_crcl_kel")
 ) |>
   mutate(`Rel. diff` = signif(Model / Published - 1, 2), Model = signif(Model, 4))
 knitr::kable(checks, caption = "Between-subject variability reproduced from the packaged omegas.")
@@ -414,7 +414,7 @@ stopifnot(all(abs(auc_par$auc_med / auc_par$auc_pred - 1) < 0.08))
   0.586 1/h) are a different summary and were not used.
 - **Pmetrics covariate exponent is random.** Eq. 10 writes the individual Ke as
   `Ke_i,med x (CKD-EPI-abs_i / 119)^Ke(cov)_i,med`: each subject has their own
-  exponent. The model therefore gives `e_crcl_kel` its own log-normal eta (CV
+  exponent. The model therefore gives `cov_crcl_kel` its own log-normal eta (CV
   55.2%, Table 2), in the same way as `Downes_2023_vancomycin_full`.
 - **Pmetrics residual error evaluated at the prediction.** The assay-error
   polynomial (Eq. 5) is evaluated at the observation in Pmetrics and at the

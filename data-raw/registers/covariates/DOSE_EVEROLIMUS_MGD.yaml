@@ -23,7 +23,7 @@ example_models:
 - Itohara_2022_everolimus_prior_tacrolimus.R
 - Moes_2014_everolimus.R
 notes: 'Reference: enters as a power term on a normalised daily dose, `(DOSE_EVEROLIMUS_MGD
-  / 1.0)^e_dose_everolimus_cl`, on apparent oral clearance. Reference value observed:
+  / 1.0)^cov_dose_everolimus_cl`, on apparent oral clearance. Reference value observed:
   1.0 mg/day (Itohara 2022, the adult cohort median). Exponents observed: 0.310 (Itohara
   2022 Table 2 final model) and 0.338 (Itohara 2022 model with the prior tacrolimus
   D/C ratio). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_TAC_MGD]],

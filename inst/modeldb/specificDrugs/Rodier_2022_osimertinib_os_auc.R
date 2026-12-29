@@ -90,8 +90,8 @@ Rodier_2022_osimertinib_os_auc <- function() {
     # carries its two-decimal rounding.
     #
     # NO BASELINE HAZARD IS ENCODED; see the description.
-    e_auc_haz <- log(11.61); label("Log hazard ratio for death per natural-log unit of the mean steady-state osimertinib AUC; HR 11.61 (unitless)") # Table 6, multivariate, risk of death: 'Log AUC' HR 11.61 (1.98-68.13), p = 0.007
-    e_crp_haz <- log(1.03); label("Log hazard ratio for death per mg/L of baseline C-reactive protein; HR 1.03 (1/(mg/L))") # Table 6, multivariate, risk of death (AUC model): 'CRP' HR 1.03 (1.01-1.06), p = 0.008
+    cov_auc_haz <- log(11.61); label("Log hazard ratio for death per natural-log unit of the mean steady-state osimertinib AUC; HR 11.61 (unitless)") # Table 6, multivariate, risk of death: 'Log AUC' HR 11.61 (1.98-68.13), p = 0.007
+    cov_crp_haz <- log(1.03); label("Log hazard ratio for death per mg/L of baseline C-reactive protein; HR 1.03 (1/(mg/L))") # Table 6, multivariate, risk of death (AUC model): 'CRP' HR 1.03 (1.01-1.06), p = 0.008
   })
 
   model({
@@ -100,8 +100,8 @@ Rodier_2022_osimertinib_os_auc <- function() {
     # ng*h/mL, CRP 3.5 mg/L); h(t) = h0(t) * hr for an unspecified h0(t).
     auc_ngml <- AUC_OSIMERTINIB * 499.62 / 1000
 
-    lhr <- e_auc_haz * log(auc_ngml / 5266) +
-      e_crp_haz * (CRP - 3.5)
+    lhr <- cov_auc_haz * log(auc_ngml / 5266) +
+      cov_crp_haz * (CRP - 3.5)
 
     hr <- exp(lhr)
   })

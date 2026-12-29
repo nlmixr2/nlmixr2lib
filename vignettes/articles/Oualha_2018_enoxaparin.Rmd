@@ -59,8 +59,8 @@ collects the source locations in one place.
 | `lka` (= log(1)) FIXED | ka = 1 /h | Table 3: `ka (h^-1)` "1 (fixed)" |
 | `lcl` | CL_TYP = 1.23 L/h for 70 kg BWPREOP | Table 3: `CL_TYP (l h^-1) for 70 kg BW_PREOP` = 1.23 (RSE 15%) |
 | `lvc` | V_TYP = 14.6 L for 70 kg BWPREOP and fbw=0 | Table 3: `V_TYP (l) for 70 kg BW_PREOP and f_BW = 0` = 14.6 (RSE 27%) |
-| `e_wt_cl` FIXED 0.75 | theta_BW(CL) = 3/4 | Table 3: `theta_BW (CL_i = CL_TYP * (BW_PREOP/70)^(3/4))` = 0.75 (fixed) |
-| `e_wt_vc` FIXED 1 | theta_BW(V) = 1 | Table 3: `theta_BW (V_i = V_TYP * (BW(t)/70)^1)` = 1 (fixed) |
+| `cov_wt_cl` FIXED 0.75 | theta_BW(CL) = 3/4 | Table 3: `theta_BW (CL_i = CL_TYP * (BW_PREOP/70)^(3/4))` = 0.75 (fixed) |
+| `cov_wt_vc` FIXED 1 | theta_BW(V) = 1 | Table 3: `theta_BW (V_i = V_TYP * (BW(t)/70)^1)` = 1 (fixed) |
 | `lfbw` | theta_fBW = 0.89 | Table 3: `theta_fBW` = 0.89 (RSE 1%) |
 | `lhill_bw` | theta_Hill = 4.43 | Table 3: `theta_Hill` = 4.43 (RSE 7%) |
 | `ltbw50` | theta_tBW50 = 61.3 h | Table 3: `theta_tBW50` = 61.3 (RSE 18%) |

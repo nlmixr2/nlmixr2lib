@@ -64,7 +64,7 @@ values are cited to their tables/figures within it.
 | `flipadipose`, `flipliver`, `flipother` | 0.8, 0.069, 0.022 | page 745, lipid fractions of adipose / liver / other |
 | `ladj0`              | 7 ppt | page 745/749, initial serum level fixed to 7 ppt |
 | `etakf` (BSV on kf)  | 2.9e-5 (variance) | Table 4 footnote, additive on kf (Eq 18) |
-| `propSd`             | 0.259 | Table 4 footnote, sigma2_eps = 0.0671 on log scale; sqrt = 0.259 (25.9% CV) |
+| `expSd`              | 0.259 | Table 4 footnote, sigma2_eps = 0.0671 on log scale; sqrt = 0.259 (25.9% CV) |
 | `d/dt(tcdd)`         | n/a | Equation 1 |
 | `tcdd(0)`            | n/a | Equation 2 |
 | `ladj = tcdd/TLV`    | n/a | Equation 3 |
@@ -276,8 +276,8 @@ hundreds-of-ppt range reported for exposed NIOSH workers.
   positive well beyond the plausible range; the model does not enforce
   positivity, matching the source.
 - The residual error is additive on the log-transformed concentration
-  (Equation 19, `sigma2_eps = 0.0671`), encoded as proportional error
-  (`propSd = sqrt(0.0671) = 0.259`) in linear space.
+  (Equation 19, `sigma2_eps = 0.0671`), encoded as `lnorm(expSd)` with
+  `expSd = sqrt(0.0671) = 0.259`.
 - `exposure` (occupational intake) defaults to 0 so the shipped model is a
   background individual. The fitted NIOSH occupational value (232.7 pg/kg/day,
   Table 6) and its paired background (0.293 pg/kg/day, re-fit to hold a 7 ppt

@@ -124,9 +124,9 @@ FDA_2008_triamcinoloneAcetonide <- function() {
   ini({
     lka <- fixed(log(4.83)); label("Absorption rate constant (1/h)") # NOT PRINTED in the review; back-solved so the adult typical tmax = ln(ka/ke)/(ka-ke) = 0.62 h, the mean of the four adult NCA Tmax means in review Table 1 (p. 7; 0.63, 0.70, 0.54, 0.61 h), with ke = 141/488 1/h from Table 1 (p. 28)
     lcl <- log(141); label("Apparent clearance CL/F, adults (L/h)") # Table 1 (p. 28), CL Adults 141 L/hr (%RSE 4.61)
-    e_child_cl <- log(69.8 / 141); label("Log-ratio of pediatric to adult CL/F (unitless)") # Table 1 (p. 28), CL Pediatrics 69.8 L/hr (%RSE 5.96); entered as log(69.8/141)
+    cov_child_cl <- log(69.8 / 141); label("Log-ratio of pediatric to adult CL/F (unitless)") # Table 1 (p. 28), CL Pediatrics 69.8 L/hr (%RSE 5.96); entered as log(69.8/141)
     lvc <- log(488); label("Apparent volume of distribution V/F, adults (L)") # Table 1 (p. 28), V Adults 488 L (%RSE 4.36)
-    e_child_vc <- log(275 / 488); label("Log-ratio of pediatric to adult V/F (unitless)") # Table 1 (p. 28), V Pediatrics 275 L (%RSE 9.05); entered as log(275/488)
+    cov_child_vc <- log(275 / 488); label("Log-ratio of pediatric to adult V/F (unitless)") # Table 1 (p. 28), V Pediatrics 275 L (%RSE 9.05); entered as log(275/488)
 
     etalcl ~ 0.254016 # Table 1 (p. 28), IIV CL 50.4 CV% (%RSE 12.2); omega^2 = 0.504^2
     etalvc ~ 0.329476 # Table 1 (p. 28), IIV V 57.4 CV% (%RSE 12.2); omega^2 = 0.574^2
@@ -135,8 +135,8 @@ FDA_2008_triamcinoloneAcetonide <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + e_child_cl * CHILD + etalcl)
-    vc <- exp(lvc + e_child_vc * CHILD + etalvc)
+    cl <- exp(lcl + cov_child_cl * CHILD + etalcl)
+    vc <- exp(lvc + cov_child_vc * CHILD + etalvc)
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

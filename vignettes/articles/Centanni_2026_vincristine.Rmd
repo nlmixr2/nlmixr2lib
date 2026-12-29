@@ -99,8 +99,8 @@ The table below collects them.
 | `lvc` | log(14.5) L | Table 2 Vc |
 | `lq` | log(71.6) L/h | Table 2 Q |
 | `lvp` | log(541.5) L | Table 2 Vp |
-| `e_region_kenya_cl_vp` | -0.786 (shared on CL and Vp) | Table 2; Equation 4; S2 `THETA(7)` |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), 70 kg | Methods 'Pharmacokinetic Model'; Table 2 footnote a |
+| `cov_region_kenya_cl_vp` | -0.786 (shared on CL and Vp) | Table 2; Equation 4; S2 `THETA(7)` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed), 70 kg | Methods 'Pharmacokinetic Model'; Table 2 footnote a |
 | `ltlag` | log(0.02) h, fixed (infusions only) | S2 `THETA(6)` 0.02 FIX; Table 2 prints 2 min |
 | `lvmax_bind` | log(7.17) mg/h | Table 2 Bmax |
 | `lkm_bind` | log(5.03) ug | Table 2 Kb |
@@ -114,7 +114,7 @@ The table below collects them.
 | `b_prev_vipn` | 2.989 | Table 2 B1\|0, if Grade > 0 |
 | `b2b1_nm_vipn`, `b2b1_cs_vipn` | -1.102, -3.583 | Table 2 B2\|0 |
 | `emax_nm_vipn`, `emax_cs_vipn` | 8.697, 9.149 | Table 2 Emax |
-| `e_region_kenya_emax_vipn` | 20, fixed | Table 2 Kenyan Emax parameter |
+| `cov_region_kenya_emax_vipn` | 20, fixed | Table 2 Kenyan Emax parameter |
 | `auc50_vipn` | 2.587 ng\*h/mL | Table 2 AUC50 |
 | `b_cens_vipn` | -144.7 | Table 2 PX0 B3 \| Baseline |
 | `b_cens_occ1_vipn`, `_occ2_`, `_occ3_` | 136.9, 5.764, 1.502 | Table 2 Censoring \| OCC > 0, > 1, > 2 |
@@ -278,7 +278,7 @@ mod_s2 <- rxode2::ini(
   mod,
   lcl = log(39.99), lvc = log(13.17), lq = log(70.18), lvp = log(555.7),
   lvmax_bind = log(7.5), lk31 = log(28.5), lkm_bind = log(5.56),
-  e_region_kenya_cl_vp = 0,
+  cov_region_kenya_cl_vp = 0,
   etalcl ~ 1.04906, etalvc ~ 1.82504,
   b2b1_nm_vipn = -1.101, emax_nm_vipn = 8.688, emax_cs_vipn = 9.138,
   auc50_vipn = 2.541
@@ -288,7 +288,7 @@ mod_s3 <- rxode2::ini(
   mod,
   lcl = log(39.99), lvc = log(13.17), lq = log(70.18), lvp = log(555.7),
   lvmax_bind = log(7.504), lk31 = log(28.47), lkm_bind = log(5.561),
-  e_region_kenya_cl_vp = 0,
+  cov_region_kenya_cl_vp = 0,
   etalcl ~ 1.04906, etalvc ~ 1.82504
 )
 mod_s3_high <- rxode2::ini(mod_s3, lcl = log(39.99 * 1.87), b1_vipn = -10.71)

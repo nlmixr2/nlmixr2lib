@@ -24,7 +24,7 @@ Liu_2025_voriconazole <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Median-normalized power effect on apparent clearance, (PROCALCITONIN / 0.19)^e_procalcitonin_cl,",
+        "Median-normalized power effect on apparent clearance, (PROCALCITONIN / 0.19)^cov_procalcitonin_cl,",
         "per the published",
         "final-model equation on Liu 2025 p. 4024. The divisor 0.19 ug/L is the training-group median of",
         "Liu 2025 Table 1 (IQR 0.13-0.28 ug/L; testing group median also 0.19, IQR 0.12-0.29), so the",
@@ -53,7 +53,7 @@ Liu_2025_voriconazole <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Median-normalized power effect on apparent clearance, (TBA / 3.95)^e_tba_cl, per the published",
+        "Median-normalized power effect on apparent clearance, (TBA / 3.95)^cov_tba_cl, per the published",
         "final-model equation on Liu 2025 p. 4024. The divisor 3.95 umol/L is the training-group median of",
         "Liu 2025 Table 1 (IQR 2.50-7.45 umol/L; the testing group median is lower, 3.59, IQR 2.40-4.32).",
         "The negative exponent means that a cholestatic rise in bile acids lowers voriconazole clearance.",
@@ -71,7 +71,7 @@ Liu_2025_voriconazole <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Exponential effect on apparent clearance centred at 72 years, exp(e_age_cl * (AGE - 72.0)), per",
+        "Exponential effect on apparent clearance centred at 72 years, exp(cov_age_cl * (AGE - 72.0)), per",
         "the published final-model equation on Liu 2025 p. 4024. The centring constant 72.0 is the",
         "training-group median age of Liu 2025 Table 1 (IQR 67-78 years; testing group median 73, IQR",
         "68-83). Note the functional form differs from the two laboratory covariates: age enters as an",
@@ -168,9 +168,9 @@ Liu_2025_voriconazole <- function() {
     # powers of a median-normalized ratio while age enters as an exponential
     # of the deviation from the median -- this asymmetry is exactly as
     # printed in the paper's own equation and is not a transcription slip.
-    e_procalcitonin_cl <- -0.209; label("Power exponent for procalcitonin on CL/F (unitless)")  # Liu 2025 Table 2 final model, "PCT on CL/F" = -0.209 (RSE 20.1%, bootstrap median -0.210, 95% CI -0.305 to -0.124); appears as the exponent of (PCT/0.19) in the published equation, p. 4024
-    e_tba_cl <- -0.158; label("Power exponent for TBA on CL/F (unitless)")  # Liu 2025 Table 2 final model, "TBA on CL/F" = -0.158 (RSE 27.9%, bootstrap median -0.155, 95% CI -0.255 to -0.070); appears as the exponent of (TBA/3.95) in the published equation, p. 4024
-    e_age_cl <- -0.017; label("Exponential coefficient for AGE on CL/F, per year above 72 (1/year)")  # Liu 2025 Table 2 final model, "Age on CL/F" = -0.017 (RSE 24.9%, bootstrap median -0.017, 95% CI -0.026 to -0.009); appears as exp[-0.017 * (AGE - 72.0)] in the published equation, p. 4024
+    cov_procalcitonin_cl <- -0.209; label("Power exponent for procalcitonin on CL/F (unitless)")  # Liu 2025 Table 2 final model, "PCT on CL/F" = -0.209 (RSE 20.1%, bootstrap median -0.210, 95% CI -0.305 to -0.124); appears as the exponent of (PCT/0.19) in the published equation, p. 4024
+    cov_tba_cl <- -0.158; label("Power exponent for TBA on CL/F (unitless)")  # Liu 2025 Table 2 final model, "TBA on CL/F" = -0.158 (RSE 27.9%, bootstrap median -0.155, 95% CI -0.255 to -0.070); appears as the exponent of (TBA/3.95) in the published equation, p. 4024
+    cov_age_cl <- -0.017; label("Exponential coefficient for AGE on CL/F, per year above 72 (1/year)")  # Liu 2025 Table 2 final model, "Age on CL/F" = -0.017 (RSE 24.9%, bootstrap median -0.017, 95% CI -0.026 to -0.009); appears as exp[-0.017 * (AGE - 72.0)] in the published equation, p. 4024
 
     # IIV. Liu 2025 Methods: "An exponential model was applied to explain the
     # inter-individual variability (IIV) of the parameters", and the published
@@ -230,9 +230,9 @@ Liu_2025_voriconazole <- function() {
     # the library. Nothing about the equation changes.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (PROCALCITONIN / 0.19)^e_procalcitonin_cl *
-      (TBA / 3.95)^e_tba_cl *
-      exp(e_age_cl * (AGE - 72.0))
+      (PROCALCITONIN / 0.19)^cov_procalcitonin_cl *
+      (TBA / 3.95)^cov_tba_cl *
+      exp(cov_age_cl * (AGE - 72.0))
 
     # Apparent volume of distribution: no covariate was retained, and no IIV
     # was estimated on V/F. Liu 2025 states IIV "was successfully estimated

@@ -55,10 +55,10 @@ antibodies. The same information is available programmatically via
 | `lvp` (Vp) | 2.05 L | Table 2; Results text |
 | `lvmax` (Vmax) | 1.70 ug/day = 0.0017 mg/day | Table 2; Results text (see "Units of Vmax") |
 | `lkm` (Km) | 4.58 ug/mL | Table 2; Results text |
-| `e_wt_cl` | 0.601 | Table 2; Equation 3 (theta7), reference 61 kg |
-| `e_alb_cl` | -0.776 | Table 2; Equation 3 (theta9), reference 3.7 g/dL |
-| `e_wt_vc` | 0.303 | Table 2; Equation 4 (theta8), reference 61 kg |
-| `e_sexf_vc` | -0.191 | Table 2; Equation 4 (theta10 * female) |
+| `cov_wt_cl` | 0.601 | Table 2; Equation 3 (theta7), reference 61 kg |
+| `cov_alb_cl` | -0.776 | Table 2; Equation 3 (theta9), reference 3.7 g/dL |
+| `cov_wt_vc` | 0.303 | Table 2; Equation 4 (theta8), reference 61 kg |
+| `cov_sexf_vc` | -0.191 | Table 2; Equation 4 (theta10 * female) |
 | `etalcl`, `etalvc` variances | 0.271^2, 0.173^2 | Table 2, 27.1 and 17.3 |
 | CL-Vc covariance | 0.0141 | Table 2 |
 | `etalvp` variance | 0.600^2 | Table 2, 60.0 |

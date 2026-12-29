@@ -156,9 +156,9 @@ Robarge_2017_efavirenz <- function() {
     # the exponent resulted in a small improvement in overall model fit (Delta
     # OFV = -4.686, P < 0.05) and was not strongly supported by bootstrap
     # estimation (mean of 100 bootstrap simulations = 1.13, 95% CI 0.79-1.46)."
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of (FFM/56) on CL/F (unitless)")  # Robarge 2017 Table 2 / Results 'Covariate model development' para 1
-    e_fm_vp  <- fixed(1.0)
+    cov_fm_vp  <- fixed(1.0)
     label("Allometric exponent of (FM/19) on V_p/F (unitless)")  # Robarge 2017 Table 2 / Results 'Covariate model development' para 2
 
     # --- CYP2B6 metaboliser-status effects on CL/F (estimated). ---
@@ -166,9 +166,9 @@ Robarge_2017_efavirenz <- function() {
     # bootstrap median 0.740) and 0.490 (slow / poor; %RSE 7.22, bootstrap
     # median 0.494). Encoded as multiplicative log-ratios so the etalcl IIV
     # applies uniformly on the log-CL scale across all three metaboliser groups.
-    e_cyp2b6_im_cl <- log(0.752)
+    cov_cyp2b6_im_cl <- log(0.752)
     label("Log-ratio of CL/F for CYP2B6 intermediate vs normal metabolizer (unitless)")  # Robarge 2017 Table 2: factor 0.752 (-25% vs normal)
-    e_cyp2b6_sm_cl <- log(0.490)
+    cov_cyp2b6_sm_cl <- log(0.490)
     label("Log-ratio of CL/F for CYP2B6 slow / poor vs normal metabolizer (unitless)")  # Robarge 2017 Table 2: factor 0.490 (-51% vs normal)
 
     # ============================================================================
@@ -235,11 +235,11 @@ Robarge_2017_efavirenz <- function() {
   model({
     # ---- 1. Derived covariate / typical-value terms ---------------------------
     # CYP2B6 metabolizer factor: reference (normal) has both indicators = 0.
-    # The exponent (e_cyp2b6_im_cl * CYP2B6_IM + e_cyp2b6_sm_cl * CYP2B6_SM) is
+    # The exponent (cov_cyp2b6_im_cl * CYP2B6_IM + cov_cyp2b6_sm_cl * CYP2B6_SM) is
     # 0 for normal subjects, log(0.752) for intermediate, log(0.490) for slow.
     ltvcl <- lcl +
-      e_cyp2b6_im_cl * CYP2B6_IM +
-      e_cyp2b6_sm_cl * CYP2B6_SM
+      cov_cyp2b6_im_cl * CYP2B6_IM +
+      cov_cyp2b6_sm_cl * CYP2B6_SM
 
     # ---- 2. Individual PK parameters ------------------------------------------
     # Robarge 2017 final-model equations (Table 2 footnote a):
@@ -251,9 +251,9 @@ Robarge_2017_efavirenz <- function() {
     tlag2  <- exp(ltlag2  + etaltlag2)
     d2   <- exp(ld2   + etald2)
 
-    cl <- exp(ltvcl + etalcl) * (FFM / 56)^e_ffm_cl
+    cl <- exp(ltvcl + etalcl) * (FFM / 56)^cov_ffm_cl
     vc <- exp(lvc   + etalvc)
-    vp <- exp(lvp   + etalvp) * (FM  / 19)^e_fm_vp
+    vp <- exp(lvp   + etalvp) * (FM  / 19)^cov_fm_vp
     q  <- exp(lq    + etalq)
 
     # ---- 3. Micro-constants ---------------------------------------------------

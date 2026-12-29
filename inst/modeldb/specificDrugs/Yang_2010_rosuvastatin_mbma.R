@@ -34,7 +34,7 @@ Yang_2010_rosuvastatin_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = Western (predominantly White / Caucasian) -- the reference category in the source paper (RACE=0 in Yang 2010 covariate-modeling equation).",
-      notes = "MBMA study-arm-level indicator (a property of the trial cohort, not of an individual subject). Yang 2010 defines RACE=0 for Westerners (predominantly Whites / Caucasians) and RACE=1 for Asians (Chinese, Japanese, and South Asian subjects). The covariate enters as a multiplicative factor on ED50: ED50_arm = ED50_Western * e_asian_ed50^RACE_ASIAN, so RACE_ASIAN=1 multiplies ED50 by 0.564 (twofold-lower ED50, i.e. greater LDL-C sensitivity per mg of rosuvastatin) and RACE_ASIAN=0 leaves ED50 at the Western reference. This mirrors the canonical RACE_ASIAN entry in inst/references/covariate-columns.md; the MBMA application aggregates per arm rather than per subject.",
+      notes = "MBMA study-arm-level indicator (a property of the trial cohort, not of an individual subject). Yang 2010 defines RACE=0 for Westerners (predominantly Whites / Caucasians) and RACE=1 for Asians (Chinese, Japanese, and South Asian subjects). The covariate enters as a multiplicative factor on ED50: ED50_arm = ED50_Western * cov_asian_ed50^RACE_ASIAN, so RACE_ASIAN=1 multiplies ED50 by 0.564 (twofold-lower ED50, i.e. greater LDL-C sensitivity per mg of rosuvastatin) and RACE_ASIAN=0 leaves ED50 at the Western reference. This mirrors the canonical RACE_ASIAN entry in inst/references/covariate-columns.md; the MBMA application aggregates per arm rather than per subject.",
       source_name = "RACE (Yang 2010 Eq for P = TVP * theta_RACE^RACE)"
     )
   )
@@ -105,10 +105,10 @@ Yang_2010_rosuvastatin_mbma <- function() {
     label("Hill sigmoidicity exponent; canonical lhill; per paper Results, reducing the sigmoidal Emax to a simple Emax (unitless)")  # Yang 2010 Table 4 "gamma" = 1 (FIXED)
 
     # ----- Asian race multiplicative effect on ED50 (Yang 2010 Table 4) -----
-    # ED50_arm = exp(led50) * e_asian_ed50^RACE_ASIAN.
+    # ED50_arm = exp(led50) * cov_asian_ed50^RACE_ASIAN.
     # Value 0.564 means ED50 in Asians is about half that in Westerners.
     # RSE 28.55 percent so the estimate has appreciable uncertainty.
-    e_asian_ed50 <- 0.564
+    cov_asian_ed50 <- 0.564
     label("Asian-race multiplicative effect on ED50; ED50_Asian / ED50_Western (unitless)")  # Yang 2010 Table 4 theta (race on ED50) TVP=0.564 (RSE 28.55%)
 
     # ============================================================
@@ -144,10 +144,10 @@ Yang_2010_rosuvastatin_mbma <- function() {
 
     # ED50 per arm with Asian-race multiplier. RACE_ASIAN is binary
     # (0 = Western reference, 1 = Asian) so the power form collapses to
-    # exp(led50) when RACE_ASIAN = 0 and exp(led50) * e_asian_ed50 when
+    # exp(led50) when RACE_ASIAN = 0 and exp(led50) * cov_asian_ed50 when
     # RACE_ASIAN = 1, matching the paper covariate equation
     # P = TVP * theta_RACE^RACE.
-    ed50 <- exp(led50) * e_asian_ed50^RACE_ASIAN
+    ed50 <- exp(led50) * cov_asian_ed50^RACE_ASIAN
 
     # ----- Predicted study-arm mean percent LDL-C reduction -----
     # Sigmoidal Emax form retained explicitly (hill is fixed at 1) so

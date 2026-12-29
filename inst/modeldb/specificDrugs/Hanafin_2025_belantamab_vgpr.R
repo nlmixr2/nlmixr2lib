@@ -96,7 +96,7 @@ Hanafin_2025_belantamab_vgpr <- function() {
     # 11.7 ug/mL, residual SD 0.006 logit units), rounded to four
     # significant figures. Implied OR 2.45 per 2.0 ug/mL.
     logit_ref <- -2.358; label("Logit of the >= VGPR probability at zero cycle 1 Cavg28 (unitless)") # Figure 2 >= VGPR univariate curve, digitised; intercept not printed
-    e_cav_logit <- 0.4484; label("Log-odds of >= VGPR per 1 ug/mL increase in cycle 1 Cavg28 (1/(ug/mL))") # Figure 2 >= VGPR univariate curve, digitised; slope not printed (p = 0.0004 printed in the panel)
+    cov_cav_logit <- 0.4484; label("Log-odds of >= VGPR per 1 ug/mL increase in cycle 1 Cavg28 (1/(ug/mL))") # Figure 2 >= VGPR univariate curve, digitised; slope not printed (p = 0.0004 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -104,7 +104,7 @@ Hanafin_2025_belantamab_vgpr <- function() {
   })
 
   model({
-    logit_vgpr <- logit_ref + e_cav_logit * CAV
+    logit_vgpr <- logit_ref + cov_cav_logit * CAV
     prob_vgpr <- expit(logit_vgpr)
     prob_vgpr ~ add(addSd_prob_vgpr)
   })

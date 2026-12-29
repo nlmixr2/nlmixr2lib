@@ -68,8 +68,8 @@ below collects them in one place.
 | `lvc` (V1) | 18.83 L | Bardhi 2026 Table 2, `V1 pop`, rse-sa 11.21%, 95% CI 15.15-23.41 |
 | `lq` (Q) | 16.79 L/h | Bardhi 2026 Table 2, `Q pop`, rse-sa 32.31%, 95% CI 9.30-30.34 |
 | `lvp` (V2) | 22.12 L, held constant | Bardhi 2026 Table 2, `V2 pop` printed "22.12 (Fixed)"; Results, "The new value of V2 was then fixed at 22.12 L" |
-| `e_pna_cl` | 0.40 | Bardhi 2026 Table 2, `beta_Cl_logAge`, Wald P = 2.56e-2 |
-| `e_pna_vp` | 1.38 | Bardhi 2026 Table 2, `beta_V2_logAge`, Wald P = 1.07e-2 |
+| `cov_pna_cl` | 0.40 | Bardhi 2026 Table 2, `beta_Cl_logAge`, Wald P = 2.56e-2 |
+| `cov_pna_vp` | 1.38 | Bardhi 2026 Table 2, `beta_V2_logAge`, Wald P = 1.07e-2 |
 | Age centring value | 61.8 h | Bardhi 2026 Table 2 legend, "the weighted mean of age in the population" |
 | `etalcl` | variance 0.3025 (omega 0.55) | Bardhi 2026 Table 2, `omega Cl`, rse-sa 25.18% |
 | `etalvc` | variance 0.1024 (omega 0.32) | Bardhi 2026 Table 2, `omega V1`, rse-sa 32.50% |

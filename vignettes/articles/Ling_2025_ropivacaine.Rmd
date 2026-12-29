@@ -123,7 +123,7 @@ entry in `inst/modeldb/specificDrugs/Ling_2025_ropivacaine.R`.
 | `logitfrel` | F1 = 72.6 % (RSE 8.0 %) | Table 3, "F1"; Abstract gives the complement, 27.4 % zero-order |
 | `ld2` | D2 = 0.015 h (RSE 12.5 %) | Table 3, "D2" |
 | `ltlag` | ALAG2 = 0.49 h (RSE 0.4 %) | Table 3, "ALAG2" |
-| `e_plt_vc` | theta(PLT-Vc/F) = -0.438 (RSE 29.7 %) | Table 3; **functional form not printed anywhere in the paper** - see Errata |
+| `cov_plt_vc` | theta(PLT-Vc/F) = -0.438 (RSE 29.7 %) | Table 3; **functional form not printed anywhere in the paper** - see Errata |
 | `etalogitfrel` | omega(F1) = 21.1 % (RSE 33.4 %) | Table 3; rescaled to the logit scale - see Errata |
 | `etalka` | omega(ka) = 58.2 % (RSE 36.0 %) | Table 3 |
 | `etalkel` | omega(k) = 68.3 % (RSE 23.3 %) | Table 3 |
@@ -521,7 +521,7 @@ own centre is 194 x 10^9/L (the n-weighted mean of the three per-arm medians).
 Under a power form the choice is nearly inconsequential - moving the reference
 from 195 to 200 rescales Vc/F by 1.1 %. This is the single largest interpretive
 assumption in the extraction; a reader who prefers a different reading should
-change `e_plt_vc` and the divisor in `model()` together.
+change `cov_plt_vc` and the divisor in `model()` together.
 
 **2. Table 3 reports omega, not %CV.** The Methods define the IIV as
 `P_j = P_hat * exp(eta_j)` with "eta_j ... a random variable distributed with a

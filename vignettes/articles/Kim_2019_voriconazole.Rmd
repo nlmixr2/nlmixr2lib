@@ -74,14 +74,14 @@ here for review.
 | `lfcl_noinh` | 0.162 | Table 2, `RCLF` (RSE 9.7%) |
 | `lic50` | 0.01 mg/L, fixed | Table 2, `IC50` = "0.01 FIX" |
 | `lke0` | 0.002 1/h | Table 2, `KIC` (RSE 14.9%) |
-| `e_wt_cl` | 0.595 | Table 3, body weight exponent for CL (RSE 31.8%) |
-| `e_wt_vp` | 2.2 | Table 3, body weight exponent for V3 (RSE 20.0%) |
-| `e_wt_q` | 2.56 | Table 3, body weight exponent for Q2 (RSE 18.1%) |
-| `e_cyp2c19_im_cl` | -0.186 | Table 3, "Effect on CL", intermediate metabolizer (RSE 29.5%) |
-| `e_cyp2c19_pm_cl` | -0.746 | Table 3, "Effect on CL", poor metabolizer (RSE 10.9%) |
-| `e_hepimp_sev_cl` | -0.75 | Table 3, "Effect on CL", liver function grade >= 3 (RSE 49.3%) |
-| `e_cyp2c19_im_fcl_noinh` | -0.51 | Table 3, "Effect on RCLF", intermediate metabolizer (RSE 27.5%) |
-| `e_cyp2c19_pm_fcl_noinh` | -0.44 | Table 3, "Effect on RCLF", poor metabolizer (RSE 42.3%) |
+| `cov_wt_cl` | 0.595 | Table 3, body weight exponent for CL (RSE 31.8%) |
+| `cov_wt_vp` | 2.2 | Table 3, body weight exponent for V3 (RSE 20.0%) |
+| `cov_wt_q` | 2.56 | Table 3, body weight exponent for Q2 (RSE 18.1%) |
+| `cov_cyp2c19_im_cl` | -0.186 | Table 3, "Effect on CL", intermediate metabolizer (RSE 29.5%) |
+| `cov_cyp2c19_pm_cl` | -0.746 | Table 3, "Effect on CL", poor metabolizer (RSE 10.9%) |
+| `cov_hepimp_sev_cl` | -0.75 | Table 3, "Effect on CL", liver function grade >= 3 (RSE 49.3%) |
+| `cov_cyp2c19_im_fcl_noinh` | -0.51 | Table 3, "Effect on RCLF", intermediate metabolizer (RSE 27.5%) |
+| `cov_cyp2c19_pm_fcl_noinh` | -0.44 | Table 3, "Effect on RCLF", poor metabolizer (RSE 42.3%) |
 | IIV (V2, CL, V3, Q2, Ka, F1, RCLF) | 40.2 / 21.4 / 20.6 / 28.8 / 87.8 / 84.4 / 54.4 %CV | Table 2, "Inter-individual variability"; converted with `omega^2 = log(CV^2 + 1)` |
 | OMEGA off-diagonals | 0.0116 / -0.0117 / -0.0734 / -0.0119 / 0.008 / 0.0345 | Table 2, "Correlation between ..." rows; footnote b identifies them as covariance estimates |
 | `addSd_Cc_hv` / `addSd_Cc_patient` | 0.208 / 0.799 mg/L | Table 2, "Residual variability" (RSE 8.4% / 6.7%) |
@@ -266,7 +266,7 @@ cl_at <- function(sol, times) approx(sol$time, sol$cl, times)$y
 # Variant B: the assignment implied by the Discussion sentence, i.e. the two
 # RCLF coefficients swapped relative to Table 3.
 mod_swapped <- mod_typ |>
-  rxode2::ini(e_cyp2c19_im_fcl_noinh = -0.44, e_cyp2c19_pm_fcl_noinh = -0.51)
+  rxode2::ini(cov_cyp2c19_im_fcl_noinh = -0.44, cov_cyp2c19_pm_fcl_noinh = -0.51)
 
 solve_swapped <- function(ph) {
   rxode2::rxSolve(

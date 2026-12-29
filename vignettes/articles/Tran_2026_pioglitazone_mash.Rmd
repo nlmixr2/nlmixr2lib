@@ -94,18 +94,18 @@ the equations are from Methods 2.2.1 and 2.2.2 and the Table 2 footnote.
 | all four histology models | `logit P(Y <= m) = sum_{L=0}^{m} beta_L + f(dose, time) + eta` | -- | Methods 2.2.1 |
 | steatosis | `logite0` (beta_0) | -3.07 | Table 1 |
 | steatosis | `logitstep1`, `logitstep2` (beta_1, beta_2) | 2.12, 1.31 | Table 1 |
-| steatosis | `e_dose_pio_mgd_steatosis` (alpha, on log(dose)) | 0.49 | Table 1; Results 3.2.1 |
+| steatosis | `cov_dose_pio_mgd_steatosis` (alpha, on log(dose)) | 0.49 | Table 1; Results 3.2.1 |
 | steatosis | ET50 (`let50`) | 0.584 month | Table 1 ('EC50 (month)') |
-| steatosis | `etalogite0`, `etae_dose_pio_mgd_steatosis` | 0.0298, 0.244 | Table 1 OMEGA |
+| steatosis | `etalogite0`, `etacov_dose_pio_mgd_steatosis` | 0.0298, 0.244 | Table 1 OMEGA |
 | inflammation | `logite0`, `logitstep1`, `logitstep2` | -2.44, 2.58, 3.06 | Table 1 |
-| inflammation | `e_dose_pio_mgd_inflammation` (alpha, on log(dose)) | 0.413 | Table 1 |
-| inflammation | `etalogite0`, `etae_dose_pio_mgd_inflammation` | 0.35, 0.329 | Table 1 OMEGA |
+| inflammation | `cov_dose_pio_mgd_inflammation` (alpha, on log(dose)) | 0.413 | Table 1 |
+| inflammation | `etalogite0`, `etacov_dose_pio_mgd_inflammation` | 0.35, 0.329 | Table 1 OMEGA |
 | ballooning | `logite0`, `logitstep1` | -1.12, 1.7 | Table 1 |
-| ballooning | `e_dose_pio_mgd_ballooning` (alpha, on dose) | 0.0835 per mg/day | Table 1; Results 3.2.1 (dOFV = 56) |
+| ballooning | `cov_dose_pio_mgd_ballooning` (alpha, on dose) | 0.0835 per mg/day | Table 1; Results 3.2.1 (dOFV = 56) |
 | ballooning | ET50 (`let50`) | 17.4 month | Table 1 ('EC50 (month)') |
 | ballooning | `etalogite0` | 0.232 | Table 1 OMEGA |
 | fibrosis | `logite0`, `logitstep1` to `logitstep3` | -0.946, 1.36, 0.946, 1.28 | Table 1 |
-| fibrosis | `e_dose_pio_mgd_fibrosis` (alpha, on log(dose)) | 0.168 | Table 1 |
+| fibrosis | `cov_dose_pio_mgd_fibrosis` (alpha, on log(dose)) | 0.168 | Table 1 |
 | fibrosis | `etalogite0` | 0.086 | Table 1 OMEGA |
 | ALT, AST | `Effect = Baseline + A * exp(-lambda * time^gamma)` | -- | Methods 2.2.2; Table 2 footnote |
 | ALT | `rmin_alt` (Baseline), `wamp_alt` (A) | 33.9, 39.1 U/L | Table 2 |

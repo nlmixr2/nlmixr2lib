@@ -162,7 +162,7 @@ Ma_2026_colistinSulfate <- function() {
     # Covariate effect: creatinine clearance on CL as a power function of the
     # covariate divided by 94.76 mL/min (p. 7 equation
     # CL (L/h) = 1.66 * (CrCl/94.76)^0.232 * e^ETA1).
-    e_crcl_cl <- 0.232; label("Power exponent of CrCl on CL (unitless)")  # Table 3, "CL_CCR" 0.232 (RSE 11.1%; bootstrap median 0.23, 95% CI 0.10-0.35)
+    cov_crcl_cl <- 0.232; label("Power exponent of CrCl on CL (unitless)")  # Table 3, "CL_CCR" 0.232 (RSE 11.1%; bootstrap median 0.23, 95% CI 0.10-0.35)
 
     # Inter-individual variability, exponential on CL only (Methods: "Inter-
     # individual variability was assessed employing the exponential model";
@@ -204,7 +204,7 @@ Ma_2026_colistinSulfate <- function() {
     # Individual PK parameters. The covariate enters as a power function
     # centred on 94.76 mL/min (Ma 2026 p. 7 final-model equation). V carries
     # no covariate and no inter-individual variability.
-    cl <- exp(lcl + etalcl) * (CRCL / 94.76)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 94.76)^cov_crcl_cl
     vc <- exp(lvc)
 
     # Colistin sulfate is given intravenously; dose records target `central`

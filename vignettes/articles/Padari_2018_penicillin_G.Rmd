@@ -86,8 +86,8 @@ Table 3 final-model column unless noted otherwise.
 | `lvc` (V1 / 70 kg)                            | log(10.3)            | Table 3 row "V1 (L/70 kg)",   Mean = 10.3                      |
 | `lq`  (Q / 70 kg)                             | log(55.6)            | Table 3 row "Q (L/h/70 kg)",  Mean = 55.6                      |
 | `lvp` (V2 / 70 kg)                            | log(29.8)            | Table 3 row "V2 (L/70 kg)",   Mean = 29.8                      |
-| `e_wt_cl_q` (allometric on CL and Q)          | fixed(0.75)          | Materials and Methods "PK analyses" (Germovsek 2017 recommended)|
-| `e_wt_vc_vp` (allometric on Vc and Vp)        | fixed(1.00)          | Materials and Methods "PK analyses" (Germovsek 2017 recommended)|
+| `cov_wt_cl_q` (allometric on CL and Q)          | fixed(0.75)          | Materials and Methods "PK analyses" (Germovsek 2017 recommended)|
+| `cov_wt_vc_vp` (allometric on Vc and Vp)        | fixed(1.00)          | Materials and Methods "PK analyses" (Germovsek 2017 recommended)|
 | `tmat50` (PMA at 50% renal maturation)        | fixed(47.7)          | Materials and Methods reference 48 (Rhodin et al. 2009)        |
 | `hill_mat` (Hill coefficient for renal mat.)  | fixed(3.4)           | Materials and Methods reference 48 (Rhodin et al. 2009)        |
 | `etalcl` (IIV on CL)                          | 0.14159              | Table 3 CL CV = 39% -> omega^2 = log(1 + 0.39^2)               |

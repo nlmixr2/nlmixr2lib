@@ -78,11 +78,11 @@ Table 3 "Covariate model mean estimate (RSE, %)" column.
 | `lvc`  (V1 at BW = 70 kg)                     | log(9.73)      | Table 3 row "V1 (liters)" |
 | `lvp`  (V2)                                   | log(17.6)      | Table 3 row "V2 (liters)" |
 | `lq`   (Q)                                    | log(20.1)      | Table 3 row "Q (liters/h)" |
-| `e_crcl_cl` (theta_CLCR_CL)                   | 0.57           | Table 3 row "theta_CLCR_CL" |
+| `cov_crcl_cl` (theta_CLCR_CL)                   | 0.57           | Table 3 row "theta_CLCR_CL" |
 | `etalcl ~ 0.13026`                            | log(0.373^2+1) | Table 3 row "omega CL (% CV)" = 37.3% |
 | `propSd <- 0.37`                              | 0.37           | Table 3 row "Proportional error (%)" = 37 |
 | `addSd  <- 0.08`                              | 0.08 mg/L      | Table 3 row "Additive error (mg/liter)" = 0.08 |
-| `cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL/110 - 1))` | n/a | Table 3 footnote: `TV CL = CL * [1 + theta_CLCR_CL * (CL_CR - 110)]` (interpreted as divisively-centered; see Assumptions) |
+| `cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL/110 - 1))` | n/a | Table 3 footnote: `TV CL = CL * [1 + theta_CLCR_CL * (CL_CR - 110)]` (interpreted as divisively-centered; see Assumptions) |
 | `vc <- exp(lvc) * (WT / 70)`                  | n/a            | Table 3 footnote: `TVV1 = V1 * (BW/70)` |
 | `d/dt(central) ... d/dt(peripheral1)`         | n/a            | Results "Population PK model" paragraph 1 ("two-compartment model") |
 | `Cc ~ add(addSd) + prop(propSd)`              | n/a            | Results "Population PK model" paragraph 2 ("combined additive and proportional residual error model") |
@@ -408,7 +408,7 @@ make clear are not what was used.
   mL/min and the Discussion's clinically-sensible CL ratios across the
   augmented-CRCL and renal-impairment strata. The model file uses the
   divisively-centered (median-normalized) interpretation
-  `TV_CL = exp(lcl) * (1 + e_crcl_cl * (CRCL/110 - 1))`, which is
+  `TV_CL = exp(lcl) * (1 + cov_crcl_cl * (CRCL/110 - 1))`, which is
   positive everywhere in the simulated 15-200 mL/min CRCL range and
   matches the discussion-level CL pattern (~50% lower at CRCL = 30,
   ~50% higher at CRCL = 200). Both forms agree exactly at CRCL = 110
@@ -437,7 +437,7 @@ make clear are not what was used.
   Cockcroft-Gault (Methods, "Data collection"). The model documents the
   raw / non-BSA-normalized status in `covariateData[[CRCL]]$units` and
   `notes`. Reference value 110 mL/min (population average) is paper-
-  derived; do not compare the magnitude of `e_crcl_cl = 0.57` against
+  derived; do not compare the magnitude of `cov_crcl_cl = 0.57` against
   BSA-normalized reference values listed in the canonical entry -- the
   units differ.
 

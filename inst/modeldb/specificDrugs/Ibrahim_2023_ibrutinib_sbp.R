@@ -62,7 +62,7 @@ Ibrahim_2023_ibrutinib_sbp <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (baseline value). Enters the mean transit time in power form",
-        "mtt = exp(lmtt_sbp + etalmtt_sbp + e_age_mtt_sbp * log(AGE / 63)), equivalently",
+        "mtt = exp(lmtt_sbp + etalmtt_sbp + cov_age_mtt_sbp * log(AGE / 63)), equivalently",
         "MTT_sBP = 79.9 * (AGE / 63)^-5.04, with reference age 63 years (Ibrahim 2023 Table 2 footnote c:",
         "MTTsBP = e^(LN(79.9) - 5.04 * LN(Age/63))). The population mean baseline age was 62.4 (SD 9.9) years",
         "(Supplementary Table S1). The exponent is large, so MTT_sBP is strongly age-sensitive: older patients reach",
@@ -134,7 +134,7 @@ Ibrahim_2023_ibrutinib_sbp <- function() {
     lauc50_sbp <- 4.51798998
     label("Log daily AUC(0-24) giving 50% of the maximum sBP stimulation (h*ng/mL)")  # S4 run200 tec50 = 4.51798998 -> 91.7; Table 2 AUC50,sBP = 91.7 (95% CI 42.1-200)
 
-    e_age_mtt_sbp <- -5.03804114
+    cov_age_mtt_sbp <- -5.03804114
     label("Power coefficient of baseline age (referenced to 63 years) on the sBP mean transit time (unitless)")  # S4 run200 eff_age_mtt = -5.03804114; Table 2 'Coefficient of baseline age effect on MTTsBP' = -5.04 (95% CI -6.07 to -4)
 
     ntransit_sbp <- fixed(2)
@@ -165,7 +165,7 @@ Ibrahim_2023_ibrutinib_sbp <- function() {
     #    (Ibrahim 2023 Table 2 footnote c; reference age 63 years).
     # ------------------------------------------------------------------
     sbpbase   <- exp(lrbase_sbp + etalrbase_sbp)
-    mtt_sbp   <- exp(lmtt_sbp + etalmtt_sbp + e_age_mtt_sbp * log(AGE / 63))
+    mtt_sbp   <- exp(lmtt_sbp + etalmtt_sbp + cov_age_mtt_sbp * log(AGE / 63))
     emax_sbp  <- exp(lemax_sbp + etalemax_sbp)
     auc50_sbp <- exp(lauc50_sbp)
 

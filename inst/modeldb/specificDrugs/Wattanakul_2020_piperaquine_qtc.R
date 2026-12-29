@@ -62,7 +62,7 @@ Wattanakul_2020_piperaquine_qtc <- function() {
       notes = paste(
         "Two roles. (1) Embedded PK: sigmoid enzyme maturation on",
         "elimination clearance (Equation 3; MF50 = 0.575 years, Hill = 5.51).",
-        "(2) PD: linear effect on EC50, EC50_i = EC50 * (1 + e_age_ec50 *",
+        "(2) PD: linear effect on EC50, EC50_i = EC50 * (1 + cov_age_ec50 *",
         "(AGE - 7.5)) * exp(eta). The paper reports the effect only as",
         "'Effect of age on EC50 (%)' per year without printing the",
         "equation; the linear form centred on the study-median age of 7.5",
@@ -175,7 +175,7 @@ Wattanakul_2020_piperaquine_qtc <- function() {
     label("Relative bioavailability F at the first dose occasion (unitless)")
     # Table 2: F = '1 fixed'
 
-    e_doseocc_f <- fixed(0.237)
+    cov_doseocc_f <- fixed(0.237)
     label("Increment in relative bioavailability per consecutive dose occasion (fraction)")
     # Table 2: 'Dose occasion effect on F' = 0.237, held at the prior value
     mat_mf50 <- fixed(0.575)
@@ -185,10 +185,10 @@ Wattanakul_2020_piperaquine_qtc <- function() {
     label("Hill coefficient of the clearance maturation function (unitless)")
     # Table 2: Hill = 5.51, held at the prior value
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, Q1/F and Q2/F (unitless)")
     # Methods: 'allometric function on all clearance (exponent of 0.75)'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F, Vp1/F and Vp2/F (unitless)")
     # Methods: 'and volume of distribution (exponent of 1) parameters'
 
@@ -239,7 +239,7 @@ Wattanakul_2020_piperaquine_qtc <- function() {
     lhill <- log(1.69)
     label("Hill coefficient of the concentration-QTcSSB Emax function (unitless)")
     # Table 4: gamma = 1.69 (%RSE 11.6; 95% CI 1.36-2.17)
-    e_age_ec50 <- 0.0410
+    cov_age_ec50 <- 0.0410
     label("Fractional change in EC50 per year of age above 7.5 y (1/year)")
     # Table 4: 'Effect of age on EC50 (%)' = 4.10 (%RSE 19.5; 95% CI 2.68-5.88); linear form centred on the Table 1 median age is the maintainers' reading
 
@@ -270,8 +270,8 @@ Wattanakul_2020_piperaquine_qtc <- function() {
     # Equation 3: sigmoid maturation of elimination clearance.
     maturation_cl <- AGE^mat_hill / (mat_mf50^mat_hill + AGE^mat_hill)
 
-    allom_cl <- (WT / 54)^e_wt_cl
-    allom_v <- (WT / 54)^e_wt_vc
+    allom_cl <- (WT / 54)^cov_wt_cl
+    allom_v <- (WT / 54)^cov_wt_vc
 
     cl <- exp(lcl) * allom_cl * maturation_cl
     vc <- exp(lvc + etalvc) * allom_v
@@ -302,7 +302,7 @@ Wattanakul_2020_piperaquine_qtc <- function() {
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
 
     # Relative bioavailability with the fixed dose-occasion increment.
-    f_occ <- 1 + e_doseocc_f * (OCC - 1)
+    f_occ <- 1 + cov_doseocc_f * (OCC - 1)
     f(depot) <- f_occ * exp(lfdepot + etalfdepot + iov_fdepot)
 
     # Plasma piperaquine in ng/mL (dose mg base, volume L), the latent
@@ -310,7 +310,7 @@ Wattanakul_2020_piperaquine_qtc <- function() {
     Cc <- 1000 * central / vc
 
     # ---- sigmoid Emax concentration-QTcSSB relationship (Equation 9) ----
-    ec50 <- exp(lec50 + etalec50) * (1 + e_age_ec50 * (AGE - 7.5))
+    ec50 <- exp(lec50 + etalec50) * (1 + cov_age_ec50 * (AGE - 7.5))
     emax <- exp(lemax + etalemax)
     hill <- exp(lhill)
     cp <- max(Cc, 0)

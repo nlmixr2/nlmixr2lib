@@ -277,10 +277,10 @@ Riggs_2014_empagliflozin <- function() {
     # where every row is flagged FIXED (non-paper provenance: the companion
     # population PK publication, which was available when this model was
     # built).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless)")   # Riggs 2013 Table 3 row 'CL/F (WT/70)^theta_20' = 0.75 FIXED
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F (unitless)")    # Riggs 2013 Table 3 row 'Q/F (WT/70)^theta_22' = 0.75 FIXED
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; vc (unitless)")  # Riggs 2013 Table 3 row 'V2/F (WT/70)^theta_21' = 1 FIXED
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V3/F; vp (unitless)")  # Riggs 2013 Table 3 row 'V3/F (WT/70)^theta_23' = 1 FIXED
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless)")   # Riggs 2013 Table 3 row 'CL/F (WT/70)^theta_20' = 0.75 FIXED
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F (unitless)")    # Riggs 2013 Table 3 row 'Q/F (WT/70)^theta_22' = 0.75 FIXED
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; vc (unitless)")  # Riggs 2013 Table 3 row 'V2/F (WT/70)^theta_21' = 1 FIXED
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V3/F; vp (unitless)")  # Riggs 2013 Table 3 row 'V3/F (WT/70)^theta_23' = 1 FIXED
 
     # PK IIV, back-transformed from the CV% Riggs 2014 reports in Results
     # via omega^2 = log(1 + CV^2). No IIV was reported on V2/F or Q/F, and
@@ -389,10 +389,10 @@ Riggs_2014_empagliflozin <- function() {
     ref_fpg <- 8    # mmol/L (144 mg/dL); the FPG normalisation constant in Equations 1 and 2
 
     # ---- Individual PK parameters (allometric weight effect only) ----
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc)          * (WT / ref_wt)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / ref_wt)^e_wt_vp
-    q  <- exp(lq)           * (WT / ref_wt)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / ref_wt)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / ref_wt)^cov_wt_vp
+    q  <- exp(lq)           * (WT / ref_wt)^cov_wt_q
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

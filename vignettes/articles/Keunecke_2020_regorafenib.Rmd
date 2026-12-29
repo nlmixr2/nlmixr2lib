@@ -129,10 +129,10 @@ source row. Collected here:
 | `dge` | 0.5 h, Fixed | 0.5 h, Fixed | Table 2 / 3 row "DGE, h"; section 2.3.1 "approximately 30 min" |
 | `lcl_m2` | 2.45 L/h (RSE 4.98%) | 1.99 L/h (RSE 0.255%) | Table 2 / 3 row "CL M-2" |
 | `lcl_m5` | 0.746 L/h (RSE 28.8%) | 1.42 L/h (RSE 3.76%) | Table 2 / 3 row "CL M-5" |
-| `e_sexf_cl` | n/a | 0.169, Fixed | Table 3 row "Sex on regorafenib clearance"; Appendix Section 3.1 |
-| `e_bmi_cl` | n/a | -0.363, Fixed | Table 3 row "BMI on regorafenib clearance"; Appendix Section 3.1 |
-| `e_sexf_cl_m2` | n/a | 0.380 (RSE 5.06%) | Table 3 row "Sex on M-2 clearance" |
-| `e_sexf_cl_m5` | n/a | 0.761 (RSE 5.08%) | Table 3 row "Sex on M-5 clearance" |
+| `cov_sexf_cl` | n/a | 0.169, Fixed | Table 3 row "Sex on regorafenib clearance"; Appendix Section 3.1 |
+| `cov_bmi_cl` | n/a | -0.363, Fixed | Table 3 row "BMI on regorafenib clearance"; Appendix Section 3.1 |
+| `cov_sexf_cl_m2` | n/a | 0.380 (RSE 5.06%) | Table 3 row "Sex on M-2 clearance" |
+| `cov_sexf_cl_m5` | n/a | 0.761 (RSE 5.08%) | Table 3 row "Sex on M-5 clearance" |
 | `sd_ratio_cl_m5` | n/a | 2.21 (RSE 3.41%) | Table 3 row "Factor IIV CL M-5"; Appendix Section 3.3 |
 | `etalka` | 0.127, Fixed | 0.127, Fixed | Table 2 / 3 row "omega^2 k a" |
 | `etalcl` | 0.117 | 0.189 | Table 2 / 3 row "omega^2 CL P" |

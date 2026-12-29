@@ -70,8 +70,8 @@ table below collects the same provenance in one place for review.
 | `Vc/F` (`lvc`) | 277 L at CRCL = 108 mL/min | Baheti 2011 Table 2 Final-model column, `Vc/F (liters)` row (95% CI 183-370) |
 | `Q/F` (`lq`) | 182 L/h | Baheti 2011 Table 2 Final-model column, `Q/F (liters/h)` row (95% CI 150-213) |
 | `Vp/F` (`lvp`) | 436 L | Baheti 2011 Table 2 Final-model column, `Vp/F (liters)` row (95% CI 348-523) |
-| CRCL power on CL/F (`e_crcl_cl`) | 0.489 | Baheti 2011 Table 2 Final-model column, `CrCL ~ CL/F` row (95% CI 0.273-0.704) |
-| CRCL power on Vc/F (`e_crcl_vc`) | 1.01 | Baheti 2011 Table 2 Final-model column, `CrCL ~ Vc/F` row (95% CI 0.58-1.43) |
+| CRCL power on CL/F (`cov_crcl_cl`) | 0.489 | Baheti 2011 Table 2 Final-model column, `CrCL ~ CL/F` row (95% CI 0.273-0.704) |
+| CRCL power on Vc/F (`cov_crcl_vc`) | 1.01 | Baheti 2011 Table 2 Final-model column, `CrCL ~ Vc/F` row (95% CI 0.58-1.43) |
 | CRCL reference (centering) | 108 mL/min | Baheti 2011 Table 1 Overall median CrCL; Methods 'centered-around-median or a power function approach' |
 | IIV CL/F (33.5% CV) | var 0.112 on log scale | Baheti 2011 Table 2 Final-model column, `IIV CL/F` row (95% CI 27.5-38.5%) |
 | IIV Vc/F (64.8% CV) | var 0.420 on log scale | Baheti 2011 Table 2 Final-model column, `IIV Vc/F` row (95% CI 41.1-81.9%) |

@@ -69,8 +69,8 @@ The table below collects them in one place for review.
 | `ld2` (zero-order duration D2) | log(4.49 h) | Choi 2018 Table 3 (D2) |
 | `lalag2` (zero-order lag ALAG2) | log(0.250 h) | Choi 2018 Table 3 (ALAG2) |
 | `logitf1` (fraction first-order) | qlogis(0.289) | Choi 2018 Table 3 (F1) |
-| `e_form_fdc_ka` (Ka shift for FDC) | 0.830 | Choi 2018 Table 3 (Influence of formulation on Ka) |
-| `e_form_fdc_f` (F shift for FDC) | 0.940 | Choi 2018 Table 3 (Influence of formulation on F) |
+| `cov_form_fdc_ka` (Ka shift for FDC) | 0.830 | Choi 2018 Table 3 (Influence of formulation on Ka) |
+| `cov_form_fdc_f` (F shift for FDC) | 0.940 | Choi 2018 Table 3 (Influence of formulation on F) |
 | `etalcl` (omega^2) | log(1 + 0.198^2) = 0.03845 | Choi 2018 Table 3: CV% CL/F = 19.8 |
 | `etalvc` (omega^2) | log(1 + 0.328^2) = 0.10215 | Choi 2018 Table 3: CV% Vc/F = 32.8 |
 | `etalka` (omega^2) | log(1 + 0.636^2) = 0.33968 | Choi 2018 Table 3: CV% Ka = 63.6 |

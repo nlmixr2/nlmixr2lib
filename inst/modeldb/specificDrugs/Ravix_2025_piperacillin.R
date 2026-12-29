@@ -95,13 +95,13 @@ Ravix_2025_piperacillin <- function() {
 
     # Allometric exponents, all fixed (Methods 'allometric exponent fixed at
     # 0.75 for clearances and 1 for volumes'; File S1 $THETA 5-8 FIX).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # File S1 $THETA '0.75 FIX ; BW sur CL'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V1 (unitless)") # File S1 $THETA '1 FIX ; BW sur V1'
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q (unitless)") # File S1 $THETA '0.75 FIX ; BW sur Q'
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of body weight on V2 (unitless)") # File S1 $THETA '1 FIX ; BW sur V2'
 
     # IIV on CL only (IIV on V1 was significant but dropped for stability).
@@ -127,10 +127,10 @@ Ravix_2025_piperacillin <- function() {
     f_crcl <- CRCL^hill / (crcl50^hill + CRCL^hill)
 
     # Individual parameters.
-    cl <- exp(lclmax + etalclmax) * wt_ratio^e_wt_cl * f_crcl
-    vc <- exp(lvc) * wt_ratio^e_wt_vc
-    q <- exp(lq) * wt_ratio^e_wt_q
-    vp <- exp(lvp) * wt_ratio^e_wt_vp
+    cl <- exp(lclmax + etalclmax) * wt_ratio^cov_wt_cl * f_crcl
+    vc <- exp(lvc) * wt_ratio^cov_wt_vc
+    q <- exp(lq) * wt_ratio^cov_wt_q
+    vp <- exp(lvp) * wt_ratio^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

@@ -73,7 +73,7 @@ str(readModelDb("Pertinez_2021_favipiravir_mdck")()$population)
 | `lfdepot` | log(1), fixed | Pertinez Table 1; Wang 2020 `$THETA(1)` '1 FIX' |
 | `cl_time_slope` | 0.0614 per day | Pertinez Table 1 '6.14 % per day' |
 | `lkmet_favipiravirtp` | log(0.088) 1/h | Figure 3 'Intercept (at 1uM) = 0.088' |
-| `e_logc_kmet_favipiravirtp` | -0.012 1/h | Figure 3 'Slope = -0.012' |
+| `cov_logc_kmet_favipiravirtp` | -0.012 1/h | Figure 3 'Slope = -0.012' |
 | `lkel_favipiravirtp` | log(0.108) 1/h | Results, mean of the four Table 2 kout values |
 | `fu` | 0.46 | Methods, 'Fuplasma set at 0.46' |
 | `etalfdepot` | 0.0921 | Pertinez Table 1 |
@@ -107,7 +107,7 @@ vitro_events <- function(conc) {
 fit_curves <- bind_rows(lapply(seq_len(nrow(table2)), function(i) {
   r <- table2[i, ]
   m <- mod_vitro |>
-    ini(lkmet_favipiravirtp = log(r$kin), e_logc_kmet_favipiravirtp = 0,
+    ini(lkmet_favipiravirtp = log(r$kin), cov_logc_kmet_favipiravirtp = 0,
         lkel_favipiravirtp = log(r$kout))
   s <- rxSolve(m, vitro_events(r$conc), covsInterpolation = "locf",
                returnType = "data.frame")

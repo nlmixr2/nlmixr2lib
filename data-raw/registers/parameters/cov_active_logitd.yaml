@@ -1,5 +1,5 @@
 names:
-- e_active_logitd
+- cov_active_logitd
 type: paper-named-param
 role: Additive shift on `logitd_low` applied when the subject receives any active
   dose (`DOSE > 0`), with no further dependence on dose level.

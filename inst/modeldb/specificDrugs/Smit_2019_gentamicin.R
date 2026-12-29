@@ -79,8 +79,8 @@ Smit_2019_gentamicin <- function() {
     lvp <- log(7.29); label("Peripheral volume (L)") # Table 2 Vp 7.29 L (RSE 5.7%)
 
     # Covariate exponents on (WT/70)
-    e_wt_cl <- 0.729; label("Power exponent on (WT/70) for CL (unitless)") # Table 2 Z 0.729 (RSE 9.6%)
-    e_wt_vc <- 1.25; label("Power exponent on (WT/70) for Vc (unitless)") # Table 2 X 1.25 (RSE 10.8%)
+    cov_wt_cl <- 0.729; label("Power exponent on (WT/70) for CL (unitless)") # Table 2 Z 0.729 (RSE 9.6%)
+    cov_wt_vc <- 1.25; label("Power exponent on (WT/70) for Vc (unitless)") # Table 2 X 1.25 (RSE 10.8%)
 
     # Between-subject variability. Table 2 prints IIV as % (CL 18.1%, Vc 19.2%);
     # ESM Eq. 1 defines log-normal etas, so omega^2 = log(1 + CV^2). The
@@ -98,8 +98,8 @@ Smit_2019_gentamicin <- function() {
   model({
     # Individual PK parameters (Table 2; Eqs. 4-5). Clearances x 60 converts
     # L/min to L/h so that time is in hours.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * 60
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * 60
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq) * 60
     vp <- exp(lvp)
 

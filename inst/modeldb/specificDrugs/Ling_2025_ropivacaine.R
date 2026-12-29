@@ -312,7 +312,7 @@ Ling_2025_ropivacaine <- function() {
     # impossible (it drives Vc/F negative 2.3 x 10^9/L above the
     # reference). See the vignette Errata.
     # ====================================================================
-    e_plt_vc <- -0.438; label("Power exponent on (PLT / 200) for the apparent central volume Vc/F (unitless)")  # Ling 2025 Table 3: theta(PLT-Vc/F) = -0.438, RSE 29.7%
+    cov_plt_vc <- -0.438; label("Power exponent on (PLT / 200) for the apparent central volume Vc/F (unitless)")  # Ling 2025 Table 3: theta(PLT-Vc/F) = -0.438, RSE 29.7%
 
     # ====================================================================
     # Inter-individual variability. Ling 2025 Methods define the IIV as
@@ -360,7 +360,7 @@ Ling_2025_ropivacaine <- function() {
     ka <- exp(lka_ind)
 
     kel  <- exp(lkel + etalkel)
-    vc   <- exp(lvc  + etalvc) * (PLT / 200)^e_plt_vc
+    vc   <- exp(lvc  + etalvc) * (PLT / 200)^cov_plt_vc
     q    <- exp(lq)
     vp   <- exp(lvp  + etalvp)
     d2   <- exp(ld2)

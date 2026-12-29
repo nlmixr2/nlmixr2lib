@@ -18,7 +18,7 @@ Fang_2010_etanercept <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female; Fang 2010 reports CL/F = 0.168 L/h as the female-typical value)",
-      notes = "Fang 2010 encodes sex as a male-indicator (Gender = 1 male, 0 female) in the final-model equation CL/F * theta_Gender^Gender. The canonical SEXF (1 = female, 0 = male) inverts the encoding: the model applies e_sexf_cl^(1 - SEXF) so SEXF = 1 (female) yields the reference factor 1 and SEXF = 0 (male) yields the paper's male-vs-female ratio 0.655.",
+      notes = "Fang 2010 encodes sex as a male-indicator (Gender = 1 male, 0 female) in the final-model equation CL/F * theta_Gender^Gender. The canonical SEXF (1 = female, 0 = male) inverts the encoding: the model applies cov_sexf_cl^(1 - SEXF) so SEXF = 1 (female) yields the reference factor 1 and SEXF = 0 (male) yields the paper's male-vs-female ratio 0.655.",
       source_name = "Gender"
     ),
     MULTI_DOSE_PT = list(
@@ -54,17 +54,17 @@ Fang_2010_etanercept <- function() {
     # The paper reports CL/F = 0.168 L/h as the female-typical value
     # (Discussion: "CL/F was 0.110 L/h for Chinese males and 0.168 L/h
     # for Chinese females"). Male CL/F = 0.168 * 0.655 = 0.110 L/h is
-    # recovered via the e_sexf_cl^(1 - SEXF) covariate term in model().
+    # recovered via the cov_sexf_cl^(1 - SEXF) covariate term in model().
     # ----------------------------------------------------------------------
     lka   <- log(0.0605); label("First-order SC absorption rate ka (1/h)")                    # Fang 2010 Table 3: Ka = 0.0605 1/h
     lcl   <- log(0.168);  label("Apparent clearance CL/F at SEXF = 1, MULTI_DOSE_PT = 0 (L/h)") # Fang 2010 Table 3: CL/F = 0.168 L/h (female-typical, single-dose reference)
     lvc   <- log(15.5);   label("Apparent central volume V/F (L)")                            # Fang 2010 Table 3: V/F = 15.5 L
     ltlag <- log(1.03);   label("Absorption lag time Tlag (h)")                               # Fang 2010 Table 3: Tlag = 1.03 h
-    lfdepot <- fixed(log(1)); label("Bioavailability F at MULTI_DOSE_PT = 0; 1 as SC reference (fraction)") # SC route - apparent CL/F and V/F absorb the unidentifiable absolute F; the multi-dose effect on F is captured by e_multi_dose_pt_f below.
+    lfdepot <- fixed(log(1)); label("Bioavailability F at MULTI_DOSE_PT = 0; 1 as SC reference (fraction)") # SC route - apparent CL/F and V/F absorb the unidentifiable absolute F; the multi-dose effect on F is captured by cov_multi_dose_pt_f below.
 
     # Covariate effects (Fang 2010 Table 3 final-model thetas).
-    e_sexf_cl       <- 0.655; label("Multiplicative male-vs-female CL/F ratio; applied as ratio^(1 - SEXF) (unitless)")             # Fang 2010 Table 3: theta_Gender for CL/F = 0.655 (paper Gender = 1 - SEXF)
-    e_multi_dose_pt_f <- 0.674; label("Multiplicative multi-dose-phase F ratio; applied as ratio^MULTI_DOSE_PT (unitless)")           # Fang 2010 Table 3: theta_M for F = 0.674
+    cov_sexf_cl       <- 0.655; label("Multiplicative male-vs-female CL/F ratio; applied as ratio^(1 - SEXF) (unitless)")             # Fang 2010 Table 3: theta_Gender for CL/F = 0.655 (paper Gender = 1 - SEXF)
+    cov_multi_dose_pt_f <- 0.674; label("Multiplicative multi-dose-phase F ratio; applied as ratio^MULTI_DOSE_PT (unitless)")           # Fang 2010 Table 3: theta_M for F = 0.674
 
     # ----------------------------------------------------------------------
     # Inter-individual variability - Fang 2010 Table 3 reports IIV as %CV.
@@ -91,13 +91,13 @@ Fang_2010_etanercept <- function() {
     # Individual PK parameters - Fang 2010 final-model exponential
     # covariate form. The paper writes CL/F * theta_Gender^Gender; we use
     # the canonical SEXF (1 = female) storage convention with the effect
-    # applied as e_sexf_cl^(1 - SEXF) so SEXF = 1 yields factor 1 and
+    # applied as cov_sexf_cl^(1 - SEXF) so SEXF = 1 yields factor 1 and
     # SEXF = 0 yields the paper's male-vs-female ratio 0.655.
     ka  <- exp(lka  + etalka)
-    cl  <- exp(lcl  + etalcl) * e_sexf_cl^(1 - SEXF)
+    cl  <- exp(lcl  + etalcl) * cov_sexf_cl^(1 - SEXF)
     vc  <- exp(lvc  + etalvc)
     tlag <- exp(ltlag + etaltlag)
-    fdepot <- exp(lfdepot) * e_multi_dose_pt_f^MULTI_DOSE_PT
+    fdepot <- exp(lfdepot) * cov_multi_dose_pt_f^MULTI_DOSE_PT
 
     # Elimination rate constant for the one-compartment system.
     kel <- cl / vc

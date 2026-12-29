@@ -207,18 +207,18 @@ Taneja_2019_glpg1690 <- function() {
     lcprel <- -1.20; label("Weighting of effect-site relative to plasma concentration in the effective concentration; CPREL (unitless)") # Table 3 CPREL: exp(-1.20) = 0.301 (paper prints 0.303)
 
     # -- Covariate effects (Table 3) --
-    e_dose_glpg1690_mgd_cl <- 0.000415; label("Fractional decrease in apparent clearance per mg of total daily dose (1/mg)") # Table 3 CL(DOSE): -0.0415% change/mg, i.e. -4.15% per 100 mg
-    e_dis_ipf_vc <- 5.59; label("Fractional increase in apparent central volume in patients with IPF (unitless)") # Table 3 'VP2 in IPF patients': 559% change
-    e_form_capsule_ka <- 0.162; label("Fractional increase in absorption rate for the capsule vs the oral suspension (unitless)") # Table 3 'KA (capsule)': 16.2% change
-    e_conmed_rifampicin_ka <- 1.17; label("Fractional increase in absorption rate with concomitant rifampicin (unitless)") # Table 3 'KA with DDI': 117% change
-    e_conmed_rifampicin_fdepot <- -2.31; label("Log relative bioavailability with concomitant rifampicin (unitless)") # Table 3 'Relative bioavailability F1 with DDI', footnote a: exp(-2.31) = 0.0993
-    e_lpac182_bl_ic50 <- -0.473; label("Power exponent of baseline LPA C18:2 on IC50 (unitless)") # Table 3 'IC50 (LPA C18:2 BL)', footnote c: 1.1^-0.473 - 1 = -4.41% per +10%
-    e_lpac182_bl_imax <- 0.5805; label("Linear effect of baseline LPA C18:2 on Imax, probit scale; per unit peak-area ratio (unitless)") # Table 3 'Imax (LPA C18:2 BL)', footnote d: pnorm(1.33 + 0.5805*0.1) = 91.7% at baseline +0.1
-    e_occ2_imax <- -0.36; label("Shift in Imax on the second single-ascending-dose occasion, probit scale (unitless)") # Table 3 'Imax at occasion 2 of the FIH study, SAD part': pnorm(1.33 - 0.36) = 83.3%
-    e_occ3_imax <- -0.4504; label("Shift in Imax on the third single-ascending-dose occasion, probit scale (unitless)") # Table 3 'Imax at occasion 3 of the FIH study, SAD part': pnorm(1.33 - 0.4504) = 81.0%
-    e_day14_imax <- 0.2043; label("Shift in Imax from day 14 of the multiple-ascending-dose study part, probit scale (unitless)") # Table 3 'Imax at day 14 and later of the FIH study, MAD part': pnorm(1.33 + 0.2043) = 93.7%
-    e_dis_ipf_ruv <- 0.209; label("Log variance ratio of the GLPG1690 residual error in patients with IPF (unitless)") # Table 3 'GLPG1690 RUV in patients with IPF': exp(0.209) = 1.233, i.e. 23.3% change
-    e_dis_ipf_ruv_lpaC182 <- 0.500; label("Log variance ratio of the LPA C18:2 residual error in patients with IPF (unitless)") # Table 3 'Plasma LPA C18:2 RUV in patients with IPF': exp(0.500) = 1.649, i.e. 64.9% change
+    cov_dose_glpg1690_mgd_cl <- 0.000415; label("Fractional decrease in apparent clearance per mg of total daily dose (1/mg)") # Table 3 CL(DOSE): -0.0415% change/mg, i.e. -4.15% per 100 mg
+    cov_dis_ipf_vc <- 5.59; label("Fractional increase in apparent central volume in patients with IPF (unitless)") # Table 3 'VP2 in IPF patients': 559% change
+    cov_form_capsule_ka <- 0.162; label("Fractional increase in absorption rate for the capsule vs the oral suspension (unitless)") # Table 3 'KA (capsule)': 16.2% change
+    cov_conmed_rifampicin_ka <- 1.17; label("Fractional increase in absorption rate with concomitant rifampicin (unitless)") # Table 3 'KA with DDI': 117% change
+    cov_conmed_rifampicin_fdepot <- -2.31; label("Log relative bioavailability with concomitant rifampicin (unitless)") # Table 3 'Relative bioavailability F1 with DDI', footnote a: exp(-2.31) = 0.0993
+    cov_lpac182_bl_ic50 <- -0.473; label("Power exponent of baseline LPA C18:2 on IC50 (unitless)") # Table 3 'IC50 (LPA C18:2 BL)', footnote c: 1.1^-0.473 - 1 = -4.41% per +10%
+    cov_lpac182_bl_imax <- 0.5805; label("Linear effect of baseline LPA C18:2 on Imax, probit scale; per unit peak-area ratio (unitless)") # Table 3 'Imax (LPA C18:2 BL)', footnote d: pnorm(1.33 + 0.5805*0.1) = 91.7% at baseline +0.1
+    cov_occ2_imax <- -0.36; label("Shift in Imax on the second single-ascending-dose occasion, probit scale (unitless)") # Table 3 'Imax at occasion 2 of the FIH study, SAD part': pnorm(1.33 - 0.36) = 83.3%
+    cov_occ3_imax <- -0.4504; label("Shift in Imax on the third single-ascending-dose occasion, probit scale (unitless)") # Table 3 'Imax at occasion 3 of the FIH study, SAD part': pnorm(1.33 - 0.4504) = 81.0%
+    cov_day14_imax <- 0.2043; label("Shift in Imax from day 14 of the multiple-ascending-dose study part, probit scale (unitless)") # Table 3 'Imax at day 14 and later of the FIH study, MAD part': pnorm(1.33 + 0.2043) = 93.7%
+    cov_dis_ipf_ruv <- 0.209; label("Log variance ratio of the GLPG1690 residual error in patients with IPF (unitless)") # Table 3 'GLPG1690 RUV in patients with IPF': exp(0.209) = 1.233, i.e. 23.3% change
+    cov_dis_ipf_ruv_lpaC182 <- 0.500; label("Log variance ratio of the LPA C18:2 residual error in patients with IPF (unitless)") # Table 3 'Plasma LPA C18:2 RUV in patients with IPF': exp(0.500) = 1.649, i.e. 64.9% change
 
     # -- Between-subject variability (Table 3, 'BSV variance (%RSE)' column) --
     # Correlation 0.357 / sqrt(0.294 * 0.877) = 0.703, matching the printed 70.3%.
@@ -239,11 +239,11 @@ Taneja_2019_glpg1690 <- function() {
     #    CL_i(DOSE) = TVCL_i * (1 - CLSLP * DOSE)). Verified against Table 4:
     #    at 600 mg/day, 23.3 * (1 - 0.000415 * 600) = 17.5 L/h and
     #    600 / 17.5 = 34.3 ug*h/mL, the printed steady-state AUC.
-    cl <- exp(lcl + etalcl) * (1 - e_dose_glpg1690_mgd_cl * DOSE_GLPG1690_MGD)
-    vc <- exp(lvc + etalvc) * (1 + e_dis_ipf_vc * DIS_IPF)
+    cl <- exp(lcl + etalcl) * (1 - cov_dose_glpg1690_mgd_cl * DOSE_GLPG1690_MGD)
+    vc <- exp(lvc + etalvc) * (1 + cov_dis_ipf_vc * DIS_IPF)
     ka <- exp(lka + etalka) *
-      (1 + e_form_capsule_ka * FORM_CAPSULE) *
-      (1 + e_conmed_rifampicin_ka * CONMED_RIFAMPICIN)
+      (1 + cov_form_capsule_ka * FORM_CAPSULE) *
+      (1 + cov_conmed_rifampicin_ka * CONMED_RIFAMPICIN)
     q <- exp(lq)
     vp <- exp(lvp)
     ke0 <- exp(lke0)
@@ -254,13 +254,13 @@ Taneja_2019_glpg1690 <- function() {
     #    simulations, which reproduces the paper's own statements: at
     #    LPAC182_BL = 0.36, Imax = pnorm(1.33) = 90.8% ("91%", Sect. 3.3), and a
     #    +10% baseline gives 1.1^-0.473 = -4.41% on IC50 (Table 3 footnote c).
-    ic50 <- exp(lic50 + etalic50) * (LPAC182_BL / 0.36)^e_lpac182_bl_ic50
+    ic50 <- exp(lic50 + etalic50) * (LPAC182_BL / 0.36)^cov_lpac182_bl_ic50
     imax <- pnorm(
       probitimax + etaprobitimax +
-        e_lpac182_bl_imax * (LPAC182_BL - 0.36) +
-        e_occ2_imax * (OCC == 2) +
-        e_occ3_imax * (OCC == 3) +
-        e_day14_imax * STUDY_FIH_MAD * DAY14
+        cov_lpac182_bl_imax * (LPAC182_BL - 0.36) +
+        cov_occ2_imax * (OCC == 2) +
+        cov_occ3_imax * (OCC == 3) +
+        cov_day14_imax * STUDY_FIH_MAD * DAY14
     )
 
     # 3. Micro-constants.
@@ -284,7 +284,7 @@ Taneja_2019_glpg1690 <- function() {
 
     # 5. Bioavailability. F1 is anchored at 1 without rifampicin; rifampicin
     #    coadministration drops it to exp(-2.31) = 9.94% (Sect. 3.3).
-    f(depot) <- exp(e_conmed_rifampicin_fdepot * CONMED_RIFAMPICIN)
+    f(depot) <- exp(cov_conmed_rifampicin_fdepot * CONMED_RIFAMPICIN)
 
     # 6. Observations.
     #    Effective concentration: CEFF = Cplasma + CPREL * Cpe (Sect. 3.2). This
@@ -299,8 +299,8 @@ Taneja_2019_glpg1690 <- function() {
     # error (Sect. 3.2), i.e. log-normal on the linear scale. A study effect
     # multiplies each residual VARIANCE by exp(theta) in patients with IPF, so
     # the SD carries exp(theta / 2).
-    sdCc <- expSd * exp(0.5 * e_dis_ipf_ruv * DIS_IPF)
-    sdLpaC182 <- expSd_lpaC182 * exp(0.5 * e_dis_ipf_ruv_lpaC182 * DIS_IPF)
+    sdCc <- expSd * exp(0.5 * cov_dis_ipf_ruv * DIS_IPF)
+    sdLpaC182 <- expSd_lpaC182 * exp(0.5 * cov_dis_ipf_ruv_lpaC182 * DIS_IPF)
 
     Cc ~ lnorm(sdCc)
     lpaC182 ~ lnorm(sdLpaC182)

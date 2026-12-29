@@ -177,16 +177,16 @@ Rockwood_2016_rifampicin <- function() {
     label("Oral bioavailability F, the reference (fraction)") # Table 2 'Bioavailability (F)' = 1 (fixed)
 
     # Allometric exponents (Methods: 'as suggested by Anderson and Holford').
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of FFM on CL/F (unitless)") # Anderson and Holford, Methods ref. 29
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of FFM on V/F (unitless)") # Anderson and Holford, Methods ref. 29
 
     # Covariate effects, expressed as fractional changes that reproduce the
     # three Table 2 typical CL/F values: 19.9 / 25.1 - 1 and 10.8 / 19.9 - 1.
-    e_hiv_pos_cl <- -0.2071713
+    cov_hiv_pos_cl <- -0.2071713
     label("Fractional change in CL/F in HIV-1-infected patients (unitless)") # Table 2 CL/F 19.9 vs 25.1 L/h ('21% decrease')
-    e_lopinavir_cl <- -0.4572864
+    cov_lopinavir_cl <- -0.4572864
     label("Further fractional change in CL/F on lopinavir/ritonavir (unitless)") # Table 2 CL/F 10.8 vs 19.9 L/h ('further 46%')
 
     # Monolix reports omega, the SD of the log-normal eta; Table 2 prints it
@@ -216,9 +216,9 @@ Rockwood_2016_rifampicin <- function() {
     tlag <- exp(ltlag + iov_tlag)
     ka <- exp(lka + iov_ka)
     fdepot <- exp(lfdepot + iov_fdepot)
-    cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl *
-      (1 + e_hiv_pos_cl * HIV_POS) * (1 + e_lopinavir_cl * CONMED_LOPINAVIR)
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl *
+      (1 + cov_hiv_pos_cl * HIV_POS) * (1 + cov_lopinavir_cl * CONMED_LOPINAVIR)
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
 
     kel <- cl / vc
 

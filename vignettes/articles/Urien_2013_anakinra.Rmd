@@ -54,8 +54,8 @@ table below collects them in one place for review.
 | `lka` (Ka)           | 0.38 1/h | Urien 2013 Table 1 (RSE 19 %) |
 | `lcl` (CL/F at 70 kg) | 6.24 L/h | Urien 2013 Table 1 (RSE 8 %) |
 | `lvc` (V/F at 70 kg) | 65.2 L | Urien 2013 Table 1 (RSE 12 %) |
-| `e_wt_cl` (beta_CL)  | 0.47 | Urien 2013 Table 1 (RSE 14 %) |
-| `e_wt_vc` (beta_V)   | 0.76 | Urien 2013 Table 1 (RSE 16 %) |
+| `cov_wt_cl` (beta_CL)  | 0.47 | Urien 2013 Table 1 (RSE 14 %) |
+| `cov_wt_vc` (beta_V)   | 0.76 | Urien 2013 Table 1 (RSE 16 %) |
 | `etalcl` (omega_CL)  | 0.28 (SD) -> 0.0784 (variance) | Urien 2013 Table 1 (RSE 15 %) |
 | `etalvc` (gamma_V)   | 0.47 (SD) -> 0.2209 (variance) | Urien 2013 Table 1 (RSE 17 %); encoded as BSV (see Assumptions and deviations) |
 | `addSd` (epsilon)    | 0.072 mg/L | Urien 2013 Table 1 (RSE 10 %) |

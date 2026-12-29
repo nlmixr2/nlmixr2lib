@@ -246,9 +246,9 @@ Galileya_2023_pyrazinamide <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (unitless)") # Table 3 'Bioavailability-F' 1 FIXED; control stream THETA(6) = 1 FIX
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance (unitless)") # Methods; control stream ALLMCL_FFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume (unitless)") # Methods; control stream ALLMV_FFM = (FFM/TVFFM)
 
     ltmat50 <- log(11.5)
@@ -256,17 +256,17 @@ Galileya_2023_pyrazinamide <- function() {
     lhill_cl <- log(3.42)
     label("Shape (Hill) coefficient of the clearance maturation function (unitless)") # Table 3 'Gamma' 3.42 (2.29-5.11); control stream THETA(2) = 1.23651 (exp = 3.44), used as EXP(GAMMA)
 
-    e_lopinavir_cl <- 0.485
+    cov_lopinavir_cl <- 0.485
     label("Fractional change in clearance with lopinavir/ritonavir (unitless)") # Table 3 'Lopinavir/ritonavir on CL' +48.5% (+39.4 to +57.7); control stream THETA(13) = 1.47945
-    e_form_crushed_or_dispersed_ka <- 0.980
+    cov_form_crushed_or_dispersed_ka <- 0.980
     label("Fractional change in ka when tablets were crushed (unitless)") # Table 3 'Crushing tablets on Ka' +98.0% (+64.0 to +137); control stream THETA(11) = 1.99281
-    e_study_dndi_fdepot <- -0.272
+    cov_study_dndi_fdepot <- -0.272
     label("Fractional change in bioavailability in the DNDi study (unitless)") # Table 3 'Study on F' -27.2% (-20.9 to -34.1), footnote 5; control stream THETA(12) = 0.722167
-    e_study_datic_prepk_fdepot <- -0.366
+    cov_study_datic_prepk_fdepot <- -0.366
     label("Fractional change in bioavailability of the DATiC doses before the pharmacokinetic day (unitless)") # Table 3 'Yesterday's F' -36.6% (-29.3 to -42); control stream THETA(15) = 0.641779
-    e_study_dndi_tygerberg_iov_fdepot <- 2.74
+    cov_study_dndi_tygerberg_iov_fdepot <- 2.74
     label("Fold scaling of the occasion deviate on bioavailability at the DNDi Tygerberg site (unitless)") # Table 3 'Study or site on BOV on F' 2.74 (2.18-3.32); control stream THETA(14) = 2.67136
-    e_assay_lab_india_cc <- 1.34
+    cov_assay_lab_india_cc <- 1.34
     label("Fold scaling of concentrations assayed in the India laboratory (unitless)") # Table 3 'Lab_Scaling' 1.34 (1.28-1.42), footnote 7; control stream THETA(10) = 1.34752
 
     # Random effects: Table 3 percentages are omega standard deviations on
@@ -293,7 +293,7 @@ Galileya_2023_pyrazinamide <- function() {
     label("Proportional residual error (fraction)") # Table 3 proportional error 7.21% (7.15-8.03); control stream THETA(7) = 0.0756404
     addSd <- fixed(0.0400)
     label("Additive residual error, post-dose samples (mg/L)") # Table 3 additive error 0.0400 FIXED (= 0.2 x 0.200 mg/L LLOQ)
-    e_sample_predose_addsd <- 1.10
+    cov_sample_predose_addsd <- 1.10
     label("Extra additive residual error on pre-dose samples (mg/L)") # Table 3 'Pre-dose additive error' 1.10 mg/L (0.885-1.25), footnote 8
   })
   model({
@@ -316,15 +316,15 @@ Galileya_2023_pyrazinamide <- function() {
     # Bioavailability: DNDi study factor, DATiC pre-PK-day factor (doses
     # with OCC <= 1), and the Tygerberg-site scaling of the occasion deviate.
     prepk_datic <- STUDY_DATIC * (OCC <= 1)
-    f_cov <- (1 + e_study_dndi_fdepot * STUDY_DNDI) *
-      (1 + e_study_datic_prepk_fdepot * prepk_datic)
-    iov_fdepot_scaled <- iov_fdepot * e_study_dndi_tygerberg_iov_fdepot^STUDY_DNDI_TYGERBERG
+    f_cov <- (1 + cov_study_dndi_fdepot * STUDY_DNDI) *
+      (1 + cov_study_datic_prepk_fdepot * prepk_datic)
+    iov_fdepot_scaled <- iov_fdepot * cov_study_dndi_tygerberg_iov_fdepot^STUDY_DNDI_TYGERBERG
     fdepot <- exp(lfdepot + iov_fdepot_scaled) * f_cov
 
-    cl <- exp(lcl + etalcl) * (FFM / 10)^e_ffm_cl * mat_cl *
-      (1 + e_lopinavir_cl * CONMED_LOPINAVIR)
-    vc <- exp(lvc) * (FFM / 10)^e_ffm_vc
-    ka <- exp(lka + iov_ka) * (1 + e_form_crushed_or_dispersed_ka * FORM_CRUSHED_OR_DISPERSED)
+    cl <- exp(lcl + etalcl) * (FFM / 10)^cov_ffm_cl * mat_cl *
+      (1 + cov_lopinavir_cl * CONMED_LOPINAVIR)
+    vc <- exp(lvc) * (FFM / 10)^cov_ffm_vc
+    ka <- exp(lka + iov_ka) * (1 + cov_form_crushed_or_dispersed_ka * FORM_CRUSHED_OR_DISPERSED)
     tlag <- exp(ltlag + iov_tlag)
     kel <- cl / vc
 
@@ -334,8 +334,8 @@ Galileya_2023_pyrazinamide <- function() {
     f(depot) <- fdepot
     alag(depot) <- tlag
 
-    Cc <- central / vc * e_assay_lab_india_cc^ASSAY_LAB_INDIA
-    addSd_tot <- addSd + e_sample_predose_addsd * SAMPLE_PREDOSE
+    Cc <- central / vc * cov_assay_lab_india_cc^ASSAY_LAB_INDIA
+    addSd_tot <- addSd + cov_sample_predose_addsd * SAMPLE_PREDOSE
     Cc ~ add(addSd_tot) + prop(propSd)
   })
 }

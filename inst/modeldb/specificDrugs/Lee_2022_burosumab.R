@@ -135,9 +135,9 @@ Lee_2022_burosumab <- function() {
     label("Apparent volume of distribution V/F at 70 kg (L)") # Table 3: V/F = 9.02 L (RSE 13.9%)
 
     # ---- Allometric exponents (estimated, not fixed) ----
-    e_wt_cl <- 0.912
+    cov_wt_cl <- 0.912
     label("Power exponent of (WT/70) on CL/F (unitless)") # Table 3: covariate effect of WT on CL/F, (WT/70) exponent = 0.912 (RSE 6.39%)
-    e_wt_vc <- 1.05
+    cov_wt_vc <- 1.05
     label("Power exponent of (WT/70) on V/F (unitless)") # Table 3: covariate effect of WT on V/F, (WT/70) exponent = 1.05 (RSE 11.8%)
 
     # ---- PK between-subject variability ----
@@ -168,9 +168,9 @@ Lee_2022_burosumab <- function() {
     label("Maximal increase in serum phosphorus, Emax, at 70 kg (mg/dL)") # Table 4: Emax = 1.59 mg/dL (RSE 5.49%)
     lhill <- fixed(log(1))
     label("Hill coefficient gamma (unitless)") # Table 4: Gamma = 1 (FIX), BSV 0 (FIX); estimate was 0.936 before fixing (Results 'Population PK-PD Modeling')
-    e_wt_e0 <- -0.143
+    cov_wt_e0 <- -0.143
     label("Power exponent of (WT/70) on E0 (unitless)") # Table 4: covariate effect of WT on E0, (WT/70) exponent = -0.143 (RSE 8.83%)
-    e_wt_emax <- 0.168
+    cov_wt_emax <- 0.168
     label("Power exponent of (WT/70) on Emax (unitless)") # Table 4: covariate effect of WT on Emax, (WT/70) exponent = 0.168 (RSE 29.1%)
 
     # ---- PK-PD between-subject variability ----
@@ -189,8 +189,8 @@ Lee_2022_burosumab <- function() {
   model({
     # ---- 1. Individual PK parameters (Supplemental Information 3 PK code) ----
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 
@@ -213,9 +213,9 @@ Lee_2022_burosumab <- function() {
     # individual PK predictions (Methods 'Population PK-PD Modeling'); here
     # the PD is driven by the model's own Cc. No effect compartment or
     # turnover delay: no hysteresis was observed (Discussion).
-    e0 <- exp(le0 + etale0) * (WT / 70)^e_wt_e0
+    e0 <- exp(le0 + etale0) * (WT / 70)^cov_wt_e0
     ec50 <- exp(lec50 + etalec50)
-    emax <- exp(lemax + etalemax) * (WT / 70)^e_wt_emax
+    emax <- exp(lemax + etalemax) * (WT / 70)^cov_wt_emax
     hill <- exp(lhill)
 
     serum_phosphorus <- e0 + emax * Cc^hill / (ec50^hill + Cc^hill)

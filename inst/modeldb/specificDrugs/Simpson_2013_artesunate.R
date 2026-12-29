@@ -103,10 +103,10 @@ Simpson_2013_artesunate <- function() {
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50.
     # ---------------------------------------------------------------------
-    e_pfmdr1_86y_ec50     <- -0.17;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Artesunate Genotype 2 percent change -17 (-39, 6)
-    e_pfmdr1_1042d_ec50   <-  0.38;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Artesunate Genotype 3 percent change 38 (-27, 102)
-    e_pfmdr1_cn2_ec50     <-  0.63;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Artesunate Genotype 4 percent change 63 (35, 92)
-    e_pfmdr1_cn3plus_ec50 <-  1.27;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Artesunate Genotype 5 percent change 127 (74, 169)
+    cov_pfmdr1_86y_ec50     <- -0.17;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Artesunate Genotype 2 percent change -17 (-39, 6)
+    cov_pfmdr1_1042d_ec50   <-  0.38;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Artesunate Genotype 3 percent change 38 (-27, 102)
+    cov_pfmdr1_cn2_ec50     <-  0.63;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Artesunate Genotype 4 percent change 63 (35, 92)
+    cov_pfmdr1_cn3plus_ec50 <-  1.27;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Artesunate Genotype 5 percent change 127 (74, 169)
 
     # ---------------------------------------------------------------------
     # Between-isolate variances. Artesunate is the only drug where the
@@ -134,10 +134,10 @@ Simpson_2013_artesunate <- function() {
     # ---------------------------------------------------------------------
     # Genotype multiplier on EC50.
     # ---------------------------------------------------------------------
-    ec50_geno <- 1 + e_pfmdr1_86y_ec50     * PFMDR1_86Y +
-                     e_pfmdr1_1042d_ec50   * PFMDR1_1042D +
-                     e_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
-                     e_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
+    ec50_geno <- 1 + cov_pfmdr1_86y_ec50     * PFMDR1_86Y +
+                     cov_pfmdr1_1042d_ec50   * PFMDR1_1042D +
+                     cov_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
+                     cov_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
 
     # ---------------------------------------------------------------------
     # Individual structural parameters.

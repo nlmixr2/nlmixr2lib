@@ -77,7 +77,7 @@ risperidone 2-6 mg/day, a 7-day washout, then TV-46000:
 | V/F = 374 L | `lvc = log(374)` | Table 2 |
 | k23 = 1.48 1/week | `lk12 = log(1.48)` | Table 2 |
 | k32 = 2.34 1/week | `lk21 = log(2.34)` | Table 2 |
-| Allometry `(WT/70)^0.75` on CL, `(WT/70)^1` on V | `e_wt_cl = fixed(0.75)`, `e_wt_vc = fixed(1)` | Methods Eq. 5 |
+| Allometry `(WT/70)^0.75` on CL, `(WT/70)^1` on V | `cov_wt_cl = fixed(0.75)`, `cov_wt_vc = fixed(1)` | Methods Eq. 5 |
 | IIV variances td 0.163, td1 0.733, ss 0.0247, ss1 0.185, ff 0.115, CL/F 0.117, V/F 0.147, k23 1.41, k32 1.9 | `etalra` ... `etalk21` | Table 2 Random effect |
 | Proportional 0.152, additive 1.58 ng/mL | `propSd`, `addSd` | Table 2 Residual effect |
 | D2RO = ROmax * Cp / (Kd + Cp), ROmax 100%, Kd 10.1 ng/mL | `emax = fixed(100)`, `lec50 = fixed(log(10.1))` | Methods Eq. 7 |

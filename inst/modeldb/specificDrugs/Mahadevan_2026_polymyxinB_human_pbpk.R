@@ -157,12 +157,12 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
   ini({
     # ================================================================
     # Allometric scaling of plasma clearance from the rabbit base model.
-    # CLp = clp_rabbit * (WT / wt_ref)^e_wt_clp. 0.184 L/h at 3.2 kg gives
+    # CLp = clp_rabbit * (WT / wt_ref)^cov_wt_clp. 0.184 L/h at 3.2 kg gives
     # 1.97 L/h at 75.7 kg (Results 'PBPK Model Translation to Humans').
     # ================================================================
     cl_plasma_rabbit <- fixed(0.184); label("Rabbit reference plasma clearance for allometric scaling (L/h)")   # rabbit PBPK CLp = 0.184 L/h
     wt_ref <- fixed(3.2); label("Rabbit reference body weight for allometric scaling (kg)")                # rabbit reference weight 3.2 kg
-    e_wt_clp <- fixed(0.75); label("Allometric exponent on plasma clearance (unitless)")                  # standard 3/4-power allometry; Results: CLp allometrically scaled
+    cov_wt_clp <- fixed(0.75); label("Allometric exponent on plasma clearance (unitless)")                  # standard 3/4-power allometry; Results: CLp allometrically scaled
     fe <- fixed(0.04); label("Fraction of dose excreted unchanged in urine (unitless)")                   # Table S2 fe = 0.04
 
     # ================================================================
@@ -302,7 +302,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     psdiff <- papp_kid * sa_kid * 3.6
 
     # Allometrically scaled plasma clearance and derived hepatic / renal arms.
-    clp <- cl_plasma_rabbit * (WT / wt_ref)^e_wt_clp
+    clp <- cl_plasma_rabbit * (WT / wt_ref)^cov_wt_clp
     clh <- clp * (1 - fe)
     if (clh >= q_liver) {
       clint <- (0.99 * q_liver) * q_liver / ((q_liver - 0.99 * q_liver) * FU)

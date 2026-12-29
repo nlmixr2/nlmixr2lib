@@ -61,19 +61,19 @@ fixes the equation forms but carries initial estimates only.
 | `lq` (Q/F) | log(13.9) L/h | Table 1 'Distribution clearance (Q/F)' |
 | `lvp` (Vp/F) | log(175.9) L | Table 1 'Peripheral volume (Vp/F)' |
 | `lka` (fasted, no PPI) | log(2.63) 1/h | Table 1 'Ka, PPI=0, Fasted' |
-| `e_fed_ka` | log(0.297 / 2.63) = -2.181 | Table 1 'Ka, PPI=0, Fed' / 'Ka, PPI=0, Fasted' |
-| `e_conmed_ppi_ka` | log(1.361 / 2.63) = -0.659 | Table 1 'Ka, PPI=1, Fasted' / 'Ka, PPI=0, Fasted' |
+| `cov_fed_ka` | log(0.297 / 2.63) = -2.181 | Table 1 'Ka, PPI=0, Fed' / 'Ka, PPI=0, Fasted' |
+| `cov_conmed_ppi_ka` | log(1.361 / 2.63) = -0.659 | Table 1 'Ka, PPI=1, Fasted' / 'Ka, PPI=0, Fasted' |
 | `ltlag` | log(0.47) h | Table 1 'Absorption lag time (Tlag)' |
 | `lfdepot` | fixed(log(1)) | Table 1 'F, PPI=0, Fasted' = 100%; control stream THETA(8) '1 FIX' |
-| `e_conmed_ppi_f` | -0.571 | Table 1 'F, PPI=1, Fasted' = 42.9% |
-| `e_fed_f` | 0.184 | Table 1 'F, PPI=0, Fed' = 118.4% |
+| `cov_conmed_ppi_f` | -0.571 | Table 1 'F, PPI=1, Fasted' = 42.9% |
+| `cov_fed_f` | 0.184 | Table 1 'F, PPI=0, Fed' = 118.4% |
 | `etalcl`, `etalvc` | 0.230^2, 0.377^2 | Table 1 BSV 23.0%, 37.7% |
 | `etalka` | 0.519^2 | Table 1 BSV 51.9% (shared by all four states) |
 | `etaltlag` | 0.030^2 | Table 1 BSV 3.00% |
 | `etalfdepot_fasted` / `_fastedppi` / `_fed` / `_fedppi` | 0.27^2 / 0.64^2 / 0.089^2 / 0.32^2 | Table 1 F BSV 27% / 64% / 8.9% / 32%; Results text |
 | `expSd` | 0.561 | Table 1 'Residual error (proportional)' 56.1% |
-| `ka = exp(lka + e_fed_ka*FED + e_conmed_ppi_ka*CONMED_PPI + etalka)` | n/a | control stream `KA=EXP(THETA(5)+THETA(7)*FOOD+THETA(9)*PPI+ETA(6))` |
-| `fdepot = (1 + e_conmed_ppi_f*CONMED_PPI + e_fed_f*FED) * exp(eta_f)` | n/a | control stream `F1 = (THETA(8)+THETA(10)*PPI+THETA(11)*FOOD)*EXP(FETA)` |
+| `ka = exp(lka + cov_fed_ka*FED + cov_conmed_ppi_ka*CONMED_PPI + etalka)` | n/a | control stream `KA=EXP(THETA(5)+THETA(7)*FOOD+THETA(9)*PPI+ETA(6))` |
+| `fdepot = (1 + cov_conmed_ppi_f*CONMED_PPI + cov_fed_f*FED) * exp(eta_f)` | n/a | control stream `F1 = (THETA(8)+THETA(10)*PPI+THETA(11)*FOOD)*EXP(FETA)` |
 | `eta_f` selects one of four etas by state | n/a | control stream `FETA=ETA(7)*OCC1+ETA(8)*OCC2+ETA(9)*OCC3+ETA(10)*OCC4` |
 | Two-compartment disposition, lag on depot | n/a | Results 'two-compartment model with first-order absorption with lag time'; control stream `ADVAN4 TRANS4`, `ALAG1` |
 | `Cc = 1000 * central / vc` (ng/mL) | n/a | control stream `S2=V2/1000`, `;CONC IN NG/ML`, `;AMT IN mg` |
@@ -93,8 +93,8 @@ states <- tibble::tibble(
   f_table1 = c(1.000, 0.429, 1.184, 0.613)
 ) |>
   mutate(
-    ka_model = exp(p[["lka"]] + p[["e_fed_ka"]] * FED + p[["e_conmed_ppi_ka"]] * CONMED_PPI),
-    f_model = exp(p[["lfdepot"]]) + p[["e_conmed_ppi_f"]] * CONMED_PPI + p[["e_fed_f"]] * FED
+    ka_model = exp(p[["lka"]] + p[["cov_fed_ka"]] * FED + p[["cov_conmed_ppi_ka"]] * CONMED_PPI),
+    f_model = exp(p[["lfdepot"]]) + p[["cov_conmed_ppi_f"]] * CONMED_PPI + p[["cov_fed_f"]] * FED
   )
 # Ka for fed with PPI is the one value not used to derive a coefficient, so
 # it is an independent check of the log-additive form; F for fed with PPI

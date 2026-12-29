@@ -67,21 +67,21 @@ The 70 patients with at least one active fracture or pseudofracture at baseline
 | `lka` (Ka) | 0.016 1/h | Table 2 |
 | `lcl` (CL/F at 70 kg) | 0.012 L/h | Table 2 |
 | `lvc` (V/F at 70 kg) | 7.45 L | Table 2 |
-| `e_wt_cl`, `e_wt_vc` | 0.87, 0.96 | Table 2 'CLWT', 'VcWT' |
+| `cov_wt_cl`, `cov_wt_vc` | 0.87, 0.96 | Table 2 'CLWT', 'VcWT' |
 | `etalcl`, `etalvc` | CV 32.1%, 30.3%; correlation 0.46 | Table 2 |
 | `addSd` | 39.32 ng/mL | Table 2 (unit printed 'ng/L') |
 | `propSd` | 23.3% | Table 2 |
 | `le0` (BSL) | 2.14 mg/dL | Table 2 |
 | `lec50` | 8270 ng/mL | Table 2 |
 | `lemax` | 1.55 mg/dL | Table 2 |
-| `e_e0_ec50` (dEC50dBPHOS) | -0.64 | Table 2; form from Supplement Figure S1.1 (below) |
+| `cov_e0_ec50` (dEC50dBPHOS) | -0.64 | Table 2; form from Supplement Figure S1.1 (below) |
 | `etale0`, `etalemax` | CV 14.0%, 32.6% | Table 2 |
 | `propSd_serum_phosphorus` | 13.3% | Table 2 |
 | Emax equation | `Phosphate = Phosphate(0) + Emax * C / (EC50 + C)` | Supplement S1 equation |
 | `lbase` (tvbase) | 1.87 counts | Table 4 |
-| `e_time_base` (tv-alpha) | -0.0058 per week | Table 4 |
-| `e_trt_time_base` (tv-beta) | -0.0058 per week | Table 4 |
-| `e_cavphos_base` (tvdPhos) | -0.26 per mg/dL | Table 4 |
+| `cov_time_base` (tv-alpha) | -0.0058 per week | Table 4 |
+| `cov_trt_time_base` (tv-beta) | -0.0058 per week | Table 4 |
+| `cov_cavphos_base` (tvdPhos) | -0.26 per mg/dL | Table 4 |
 | `etalbase` (IIV-base) | CV 45.15% | Table 4 |
 | Poisson model | `Y ~ Poisson(lambda)`, `lambda = base * e^time * e^covariate` | Equations 1-2 |
 | Centre of the serum phosphorus effect | 2.5 mg/dL (lower limit of normal) | Abstract; Discussion |
@@ -106,10 +106,10 @@ text_chk <- tibble::tibble(
     "Typical elimination half-life at 70 kg (day)"
   ),
   model = c(
-    100 * (exp(th[["e_time_base"]]) - 1),
-    100 * (exp(th[["e_trt_time_base"]]) - 1),
-    100 * (exp(th[["e_cavphos_base"]]) - 1),
-    exp(th[["lec50"]]) * exp(th[["le0"]])^th[["e_e0_ec50"]],
+    100 * (exp(th[["cov_time_base"]]) - 1),
+    100 * (exp(th[["cov_trt_time_base"]]) - 1),
+    100 * (exp(th[["cov_cavphos_base"]]) - 1),
+    exp(th[["lec50"]]) * exp(th[["le0"]])^th[["cov_e0_ec50"]],
     log(2) * exp(th[["lvc"]]) / exp(th[["lcl"]]) / 24
   ),
   paper = c("-1% (Abstract)", "-1% (Abstract)", "-23% (Abstract)", "not printed", "not printed")
@@ -118,7 +118,7 @@ text_chk |>
   dplyr::rename("Quantity" = quantity, "Model" = model, "Paper" = paper) |>
   knitr::kable(digits = 2, caption = "Model quantities against the paper's text.")
 
-stopifnot(abs(100 * (exp(th[["e_cavphos_base"]]) - 1) - (-23)) < 0.5)
+stopifnot(abs(100 * (exp(th[["cov_cavphos_base"]]) - 1) - (-23)) < 0.5)
 ```
 
 The serum phosphorus effect gives the 23% reduction per mg/dL that the Abstract
@@ -147,7 +147,7 @@ set.seed(2025)
 n_mc <- 20000
 e0_i <- exp(th[["le0"]] + rnorm(n_mc, 0, sqrt(log(0.14^2 + 1))))
 obs_bl <- e0_i * (1 + th[["propSd_serum_phosphorus"]] * rnorm(n_mc))
-ec50_i <- exp(th[["lec50"]]) * e0_i^th[["e_e0_ec50"]]
+ec50_i <- exp(th[["lec50"]]) * e0_i^th[["cov_e0_ec50"]]
 
 # Smoother of Supplement Figure S1.1, digitised by the maintainers.
 s11 <- data.frame(
@@ -159,7 +159,7 @@ s11$ec50_model <- vapply(
   function(x) mean(ec50_i[abs(obs_bl - x) < 0.1]),
   numeric(1)
 )
-s11$ec50_power_observed_bl <- exp(th[["lec50"]]) * s11$bl^th[["e_e0_ec50"]]
+s11$ec50_power_observed_bl <- exp(th[["lec50"]]) * s11$bl^th[["cov_e0_ec50"]]
 
 s11 |>
   dplyr::rename(
@@ -514,12 +514,12 @@ bl_cav <- exp(th[["le0"]])
 scen <- data.frame(cav = c(2.5, 3.5)) |>
   dplyr::mutate(
     from_bsl = 100 * (1 - exp(
-      (th[["e_time_base"]] + th[["e_trt_time_base"]]) * 24 +
-        th[["e_cavphos_base"]] * (cav - bl_cav)
+      (th[["cov_time_base"]] + th[["cov_trt_time_base"]]) * 24 +
+        th[["cov_cavphos_base"]] * (cav - bl_cav)
     )),
     from_llnorm = 100 * (1 - exp(
-      (th[["e_time_base"]] + th[["e_trt_time_base"]]) * 24 +
-        th[["e_cavphos_base"]] * (cav - 2.5)
+      (th[["cov_time_base"]] + th[["cov_trt_time_base"]]) * 24 +
+        th[["cov_cavphos_base"]] * (cav - 2.5)
     )),
     paper = c(48, 74)
   )

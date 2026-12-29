@@ -75,17 +75,17 @@ collects them in one place for review. All values come from the
 | `lk_gx_form`                 | `log(1.93)`       | `.res` FINAL TH 2 = 1.93E+00                                                               |
 | `lk_xyl_form` (FIX)          | `log(0.007)`      | `.res` FINAL TH 3 = 7.00E-03 (FIX in `.ctl` `$THETA`)                                      |
 | `lkel_gx`                    | `log(1.44)`       | `.res` FINAL TH 4 = 1.44E+00 (DLVL <= 2)                                                   |
-| `e_dlvl_high_kel_gx`         | `log(2.07/1.44)`  | `.res` FINAL TH 5 / TH 4 = 2.07E+00 / 1.44E+00 (DLVL > 2)                                  |
-| `e_bil_kel_gx`               | -0.529            | `.res` FINAL TH 6                                                                          |
-| `e_crcl_kel_gx`              | -0.319            | `.res` FINAL TH 7                                                                          |
-| `e_s1a2_kel_gx`              | +0.853            | `.res` FINAL TH 8                                                                          |
-| `e_bmi_kel_gx`               | +0.939            | `.res` FINAL TH 9                                                                          |
-| `e_sgpt_kel_gx`              | -0.492            | `.res` FINAL TH 10                                                                         |
+| `cov_dlvl_high_kel_gx`         | `log(2.07/1.44)`  | `.res` FINAL TH 5 / TH 4 = 2.07E+00 / 1.44E+00 (DLVL > 2)                                  |
+| `cov_bil_kel_gx`               | -0.529            | `.res` FINAL TH 6                                                                          |
+| `cov_crcl_kel_gx`              | -0.319            | `.res` FINAL TH 7                                                                          |
+| `cov_s1a2_kel_gx`              | +0.853            | `.res` FINAL TH 8                                                                          |
+| `cov_bmi_kel_gx`               | +0.939            | `.res` FINAL TH 9                                                                          |
+| `cov_sgpt_kel_gx`              | -0.492            | `.res` FINAL TH 10                                                                         |
 | `lkel_xyl`                   | `log(0.667)`      | `.res` FINAL TH 11 = 6.67E-01 (LDH <= 195)                                                 |
-| `e_ldh_high_kel_xyl`         | `log(0.410/0.667)`| `.res` FINAL TH 12 / TH 11 = 4.10E-01 / 6.67E-01 (LDH > 195)                               |
-| `e_sgpt_kel_xyl`             | +0.229            | `.res` FINAL TH 13                                                                         |
+| `cov_ldh_high_kel_xyl`         | `log(0.410/0.667)`| `.res` FINAL TH 12 / TH 11 = 4.10E-01 / 6.67E-01 (LDH > 195)                               |
+| `cov_sgpt_kel_xyl`             | +0.229            | `.res` FINAL TH 13                                                                         |
 | `lvc`                        | `log(1320)`       | `.res` FINAL TH 14 = 1.32E+03 (DLVL <= 2)                                                  |
-| `e_dlvl_high_vc`             | `log(1810/1320)`  | `.res` FINAL TH 15 / TH 14 = 1.81E+03 / 1.32E+03 (DLVL > 2)                                |
+| `cov_dlvl_high_vc`             | `log(1810/1320)`  | `.res` FINAL TH 15 / TH 14 = 1.81E+03 / 1.32E+03 (DLVL > 2)                                |
 | `lvc_megx` / `lvc_gx` / `lvc_xyl` (all FIX) | `log(100)` | `.res` FINAL TH 16 = 1.00E+02 (FIX in `.ctl` `$THETA`)                                     |
 | `etalkel_gx`                 | 0.391             | `.res` FINAL OMEGA ETA1 (diagonal) - linear-scale exp(ETA) form                            |
 | `etalkel_xyl`                | 0.200             | `.res` FINAL OMEGA ETA2 (diagonal)                                                         |

@@ -94,7 +94,7 @@ Valade_2015_emtricitabine <- function() {
 
     # Covariate effect: power-scaling of CL/F on CRCL with reference 113 mL/min
     # (Valade 2015 final covariate submodel for BP PK).
-    e_crcl_cl <- 0.178; label("Power-scaling exponent of CRCL on CL/F (unitless)") # Valade 2015 Table 2: beta_CLCR on CL/F = 0.178 (RSE 35%); CL/F = 14.8 * (CRCL/113)^0.178
+    cov_crcl_cl <- 0.178; label("Power-scaling exponent of CRCL on CL/F (unitless)") # Valade 2015 Table 2: beta_CLCR on CL/F = 0.178 (RSE 35%); CL/F = 14.8 * (CRCL/113)^0.178
 
     # Inter-individual variability (Valade 2015 Table 2; exponential IIV in
     # Monolix 4.1.4 with reported omega = SD on the log scale). The text
@@ -117,7 +117,7 @@ Valade_2015_emtricitabine <- function() {
   model({
     # Individual PK parameters
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (CRCL / 113)^e_crcl_cl
+    cl  <- exp(lcl + etalcl) * (CRCL / 113)^cov_crcl_cl
     vc  <- exp(lvc)
     q   <- exp(lq)
     vp  <- exp(lvp)

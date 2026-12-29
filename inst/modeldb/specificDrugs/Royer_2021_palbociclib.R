@@ -83,7 +83,7 @@ Royer_2021_palbociclib <- function() {
 
     # Covariate effect, Section 4.3 power model normalized by the population
     # mean: CLi = CLpop * (CRCL / 78.9)^theta_CRCL (Table 1 mean CRCL 78.9 mL/min).
-    e_crcl_cl <- 0.419; label("Exponent of the (CRCL / 78.9 mL/min) power effect on CL/F (unitless)") # Table 2: CRCL on CL/F = 0.419 (RSE 13.9%); bootstrap 0.287-0.560
+    cov_crcl_cl <- 0.419; label("Exponent of the (CRCL / 78.9 mL/min) power effect on CL/F (unitless)") # Table 2: CRCL on CL/F = 0.419 (RSE 13.9%); bootstrap 0.287-0.560
 
     # Inter-individual variability (exponential, Section 4.3). Table 2 prints
     # IIV as a percentage; converted to log-scale variance with
@@ -103,7 +103,7 @@ Royer_2021_palbociclib <- function() {
   model({
     # ---- 1. Individual parameters ----
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CRCL / 78.9)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 78.9)^cov_crcl_cl
     vc <- exp(lvc)
     tlag <- exp(ltlag)
 

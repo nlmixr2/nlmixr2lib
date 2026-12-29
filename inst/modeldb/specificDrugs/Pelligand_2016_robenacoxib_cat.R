@@ -233,7 +233,7 @@ Pelligand_2016_robenacoxib_cat <- function() {
     # which is not the published ka of 0.68.
 
     # ---- Covariate effect ---------------------------------------------------
-    e_anesth_ga_vc <- log(0.33 / 0.166)
+    cov_anesth_ga_vc <- log(0.33 / 0.166)
     label("Effect of general anaesthesia on the log central volume of distribution (unitless)")
     # Table 2 carries two V1 rows, 0.16 L/kg at ANEST = 0 and 0.33 L/kg at
     # ANEST = 1 (RSE 14%); Results 'Effects of demographics and anaesthesia on
@@ -294,7 +294,7 @@ Pelligand_2016_robenacoxib_cat <- function() {
     # Monolix enters a categorical covariate additively on the log scale, so the
     # anaesthetised cats carry exp(0.6869) = 1.99 times the conscious central
     # volume: 0.166 -> 0.330 L/kg.
-    vc <- exp(lvc + e_anesth_ga_vc * ANESTH_GA + etalvc)
+    vc <- exp(lvc + cov_anesth_ga_vc * ANESTH_GA + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     ka <- exp(lka + etalka)

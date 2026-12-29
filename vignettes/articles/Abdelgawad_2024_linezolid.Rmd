@@ -76,8 +76,8 @@ it disambiguates the structure or the reporting scale.
 | `lke0` | log(0.198 1/h) | Table 2 k plasma-CSF 0.198 (.0849-.340), RSE 33.7% |
 | `lkp_csf` | log(0.365) | Table 2 PPCmax 0.365 (.238-.566), RSE 23.2% |
 | `csf_total_protein_breakpoint` | 1.18 g/L | Table 2 CSF protein max 1.18 (.730-1.90), RSE 24.4% |
-| `e_ffm_vmax` | fixed(0.75) | Results, PK Modeling; control file `$PK` `ALLMCL_FFM = (FFM/45)**0.75` |
-| `e_ffm_vc` | fixed(1) | Results, PK Modeling; control file `$PK` `ALLMV_FFM = (FFM/45)` |
+| `cov_ffm_vmax` | fixed(0.75) | Results, PK Modeling; control file `$PK` `ALLMCL_FFM = (FFM/45)**0.75` |
+| `cov_ffm_vc` | fixed(1) | Results, PK Modeling; control file `$PK` `ALLMV_FFM = (FFM/45)` |
 | `etalvmax` | 0.009216 = 0.0960^2 | Table 2 BSV in CLmax 9.60% (3.44-13.9) |
 | `etabvv_vmax_1`, `_2` | 0.041209 = 0.203^2 | Table 2 BVV in CLmax 20.3% (15.3-26.9); control file `$OMEGA BLOCK(1)` 0.0411842 + `SAME` |
 | `etaiov_ka_1` .. `_5` | 0.772641 = 0.879^2 | Table 2 BOV in ka 87.9% (66.4-110); control file `$OMEGA BLOCK(1)` 0.772478 + 4x `SAME` |

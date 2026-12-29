@@ -97,7 +97,7 @@ Gupta_2022_brigatinib_iorr <- function() {
 
   ini({
     # ==================================================================
-    # Gupta 2022 Figure 2c: logit(p) = logit_ref + e_auc_logit *
+    # Gupta 2022 Figure 2c: logit(p) = logit_ref + cov_auc_logit *
     # AUC_BRIG_SCAN.
     #
     # Recovered from Figure 2c, whose fitted curve (annotated 'Exposure
@@ -110,7 +110,7 @@ Gupta_2022_brigatinib_iorr <- function() {
     logit_ref <- -0.913; label("Logit of the probability of a BIRC-confirmed intracranial objective response at zero brigatinib exposure (unitless)") # figure-derived: Figure 2c fitted curve, intercept recovered with the slope held at the printed odds ratio; predicts 31.3 of 31 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- log(1.13); label("Log-odds of a BIRC-confirmed intracranial objective response per 1 ug*h/mL/day increase in AUC_BRIG_SCAN (unitless)") # odds ratio 1.13 (95% CI 1.01-1.28), p = 0.049 (Gupta 2022 Results, Exposure-efficacy analysis); Figure 2c panel annotates P = 0.0486
+    cov_auc_logit <- log(1.13); label("Log-odds of a BIRC-confirmed intracranial objective response per 1 ug*h/mL/day increase in AUC_BRIG_SCAN (unitless)") # odds ratio 1.13 (95% CI 1.01-1.28), p = 0.049 (Gupta 2022 Results, Exposure-efficacy analysis); Figure 2c panel annotates P = 0.0486
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,
@@ -123,7 +123,7 @@ Gupta_2022_brigatinib_iorr <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_icorr <- logit_ref + e_auc_logit * AUC_BRIG_SCAN
+    logit_icorr <- logit_ref + cov_auc_logit * AUC_BRIG_SCAN
 
     prob_icorr <- expit(logit_icorr)
 

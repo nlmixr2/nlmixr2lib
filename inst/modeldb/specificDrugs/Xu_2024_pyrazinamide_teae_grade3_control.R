@@ -74,13 +74,13 @@ Xu_2024_pyrazinamide_teae_grade3_control <- function() {
   )
 
   ini({
-    # logit(P) = logit_ref + e_auc_logit * (AUCss - 355) / 100.
+    # logit(P) = logit_ref + cov_auc_logit * (AUCss - 355) / 100.
     # Anchor: Results 'pyrazinamide AUCss at 355 mg*h/L (95% CI, 303-414
     # mg*h/L) was associated with 18% probability of grade 3 or higher
     # adverse events'; with the printed odds ratio the curve matches the
     # digitised Figure 5A red line (0.086 at 100 and 0.48 at 790 mg*h/L).
     logit_ref <- -1.516347; label("Logit of the probability of a grade >= 3 adverse event at AUCss = 355 mg*h/L (unitless)") # Results / Figure 5A: AUCss 355 mg*h/L associated with 18% probability, logit(0.18) = -1.516347; intercept not printed
-    e_auc_logit <- log(1.39); label("Log odds ratio of a grade >= 3 adverse event per 100 mg*h/L increase in AUCss (unitless)") # Table E6: adjusted OR = 1.39 (95% CI 1.16-1.67) per 100 mg*h/L, P < 0.001
+    cov_auc_logit <- log(1.39); label("Log odds ratio of a grade >= 3 adverse event per 100 mg*h/L increase in AUCss (unitless)") # Table E6: adjusted OR = 1.39 (95% CI 1.16-1.67) per 100 mg*h/L, P < 0.001
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
@@ -88,7 +88,7 @@ Xu_2024_pyrazinamide_teae_grade3_control <- function() {
   })
 
   model({
-    logit_teae_grade3 <- logit_ref + e_auc_logit * (AUC_PYRAZINAMIDE - 355) / 100
+    logit_teae_grade3 <- logit_ref + cov_auc_logit * (AUC_PYRAZINAMIDE - 355) / 100
     prob_teae_grade3 <- expit(logit_teae_grade3)
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)
   })

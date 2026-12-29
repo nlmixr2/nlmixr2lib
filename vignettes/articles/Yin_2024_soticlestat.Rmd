@@ -95,22 +95,22 @@ Every `ini()` entry carries an in-file comment naming its source location in
 | `lvp` | 7.8 L | Table 1a, Peripheral volume (Vp), TV |
 | `ltlag` | 0.133 h | Table 1a, Lag time of the first compartment (ALAG1), TV |
 | `lfdepot` | 0.0216 (fixed) | Table 1a, Bioavailability (F1), TV, Fixed |
-| `e_form_tablet_tlag` | +23.8% | Table 1a, ALAG1 Non-OS formulation effect |
-| `e_form_tablet_ka` | -43.7% | Table 1a, ka Non-OS formulation effect |
-| `e_dose_ka` | -0.753 (fixed) | Table 1a, ka Dose effect, exponent |
-| `e_bmi_ka` | 2.24 | Table 1a, ka BMI effect, exponent |
-| `e_conmed_eiaed_ka` | -66.2% | Table 1a, ka Strong CYP3A enzyme inducer effect |
-| `e_race_chinese_ka` | -63.7% | Table 1a, ka Chinese descent effect |
-| `e_dis_healthy_cl` | -22.8% | Table 1a, CL Patient effect |
-| `e_dose_q` | -0.218 (fixed) | Table 1a, Q Dose effect, exponent |
-| `e_race_japanese_q` | -42.7% | Table 1a, Q Japanese descent effect |
-| `e_race_chinese_q` | -75.7% | Table 1a, Q Chinese descent effect |
-| `e_dose_vp` | -0.214 (fixed) | Table 1a, Vp Dose effect, exponent |
-| `e_crcl_vp` | -0.406 | Table 1a, Vp eGFR effect, exponent |
-| `e_dose_fdepot` | 0.204 (fixed) | Table 1a, F1 Dose effect, exponent |
-| `e_wt_fdepot` | -0.593 | Table 1a, F1 Body weight effect, exponent |
-| `e_aag_fdepot` | 0.544 | Table 1a, F1 AGP effect, exponent |
-| `e_aag_missing_fdepot` | 0.42 | Table 1a, F1 "BSV explained by AGP" |
+| `cov_form_tablet_tlag` | +23.8% | Table 1a, ALAG1 Non-OS formulation effect |
+| `cov_form_tablet_ka` | -43.7% | Table 1a, ka Non-OS formulation effect |
+| `cov_dose_ka` | -0.753 (fixed) | Table 1a, ka Dose effect, exponent |
+| `cov_bmi_ka` | 2.24 | Table 1a, ka BMI effect, exponent |
+| `cov_conmed_eiaed_ka` | -66.2% | Table 1a, ka Strong CYP3A enzyme inducer effect |
+| `cov_race_chinese_ka` | -63.7% | Table 1a, ka Chinese descent effect |
+| `cov_dis_healthy_cl` | -22.8% | Table 1a, CL Patient effect |
+| `cov_dose_q` | -0.218 (fixed) | Table 1a, Q Dose effect, exponent |
+| `cov_race_japanese_q` | -42.7% | Table 1a, Q Japanese descent effect |
+| `cov_race_chinese_q` | -75.7% | Table 1a, Q Chinese descent effect |
+| `cov_dose_vp` | -0.214 (fixed) | Table 1a, Vp Dose effect, exponent |
+| `cov_crcl_vp` | -0.406 | Table 1a, Vp eGFR effect, exponent |
+| `cov_dose_fdepot` | 0.204 (fixed) | Table 1a, F1 Dose effect, exponent |
+| `cov_wt_fdepot` | -0.593 | Table 1a, F1 Body weight effect, exponent |
+| `cov_aag_fdepot` | 0.544 | Table 1a, F1 AGP effect, exponent |
+| `cov_aag_missing_fdepot` | 0.42 | Table 1a, F1 "BSV explained by AGP" |
 | `etalka`, `etalq`, `etalvp`, `etalfdepot` | 1.02, 0.436, 0.625, 0.527 | Table 1a, BSV rows -- see Errata on the reported scale |
 | `propSd` | 48.3% | Table 1a, Residual variability, Proportional |
 | `addSd` | 0.001 ng/mL (fixed) | Table 1a, Residual variability, Additive |
@@ -127,10 +127,10 @@ Reference (centering) values come from Appendix S1 `$PK`: DOSE 300 mg, BMI
 | `lec50` (EC50) | 5.86 ng/mL (fixed) | Appendix S1 PK/EO/PD `$THETA` 5, `FIX` (from Yin 2023) |
 | `lhill_eo` (EGAM) | 0.769 (fixed) | Appendix S1 PK/EO/PD `$THETA` 6, `FIX` (from Yin 2023) |
 | `lrbase` | 50.5 ng/mL | Table 1b, Baseline 24HC (BL24HC), TV |
-| `e_age_bp_rbase` | 17.5 years | Table 1b, Age effect cutoff |
-| `e_age_rbase` | -0.511 | Table 1b, Age effect, exponent |
-| `e_aag_rbase` | 0.215 | Table 1b, AGP effect, exponent |
-| `e_wt_rbase` | -0.256 | Table 1b, Body weight effect, exponent |
+| `cov_age_bp_rbase` | 17.5 years | Table 1b, Age effect cutoff |
+| `cov_age_rbase` | -0.511 | Table 1b, Age effect, exponent |
+| `cov_aag_rbase` | 0.215 | Table 1b, AGP effect, exponent |
+| `cov_wt_rbase` | -0.256 | Table 1b, Body weight effect, exponent |
 | `lkout` | 0.0199 1/h | Table 1b, 24HC degradation rate (kout), TV |
 | `limax` | 92% | Table 1b, Maximum inhibition of 24HC production (Imax), TV |
 | `lic50` | 9.85 ng/mL | Table 1b, Effect-site concentration for 50% maximum effect (IC50), TV |
@@ -807,7 +807,7 @@ The file therefore stores `etalka = 1.02^2`, `etalq = 0.436^2`,
 - **`DIS_HEALTHY` carries the patient effect on its complement.** The source
   column is `PATIENT` (1 = patient). The published typical CL of 4.2 L/h is the
   healthy-volunteer value, so the model writes
-  `(1 + e_dis_healthy_cl/100 * (1 - DIS_HEALTHY))` to preserve that anchor.
+  `(1 + cov_dis_healthy_cl/100 * (1 - DIS_HEALTHY))` to preserve that anchor.
 - **`etalfdepot` is not mu-referenced.** Because the AGP-missing flag scales the
   eta itself (`exp((1 + theta * AAG_MISSING) * eta)`), rxode2 warns that the eta
   defaults to non-mu-referenced. This reproduces the published structure and is

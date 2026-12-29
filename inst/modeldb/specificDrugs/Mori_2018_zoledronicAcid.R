@@ -174,10 +174,10 @@ Mori_2018_zoledronicAcid <- function() {
     # Centred on TRACP5B_BL_REF = 400 mU/dL (cohort reference; see Errata).
     # Scale covariate is significant ONLY in the active arm (ON_TREATMENT = 1).
     # ---------------------------------------------------------------
-    e_tracp5b_bl_edk50 <- -1.534; label("Power exponent for TRACP5B_BL on EKD50 (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on EKD50 = -1.534 (SE 1.699e-2)
-    e_tracp5b_bl_slope <- -1.350; label("Power exponent for TRACP5B_BL on Slope (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Slope = -1.350 (SE 2.093e-2)
-    e_tracp5b_bl_t50   <- -1.319; label("Power exponent for TRACP5B_BL on T50 (unitless)")    # Mori 2018 Table 2: TRACP-5b baseline effect on T50 = -1.319 (SE 2.974e-2)
-    e_tracp5b_bl_scale <- -1.112; label("Power exponent for TRACP5B_BL on Scale; active arm only, gated by ON_TREATMENT (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Scale (ZOL arm only) = -1.112 (SE 2.635e-1)
+    cov_tracp5b_bl_edk50 <- -1.534; label("Power exponent for TRACP5B_BL on EKD50 (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on EKD50 = -1.534 (SE 1.699e-2)
+    cov_tracp5b_bl_slope <- -1.350; label("Power exponent for TRACP5B_BL on Slope (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Slope = -1.350 (SE 2.093e-2)
+    cov_tracp5b_bl_t50   <- -1.319; label("Power exponent for TRACP5B_BL on T50 (unitless)")    # Mori 2018 Table 2: TRACP-5b baseline effect on T50 = -1.319 (SE 2.974e-2)
+    cov_tracp5b_bl_scale <- -1.112; label("Power exponent for TRACP5B_BL on Scale; active arm only, gated by ON_TREATMENT (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Scale (ZOL arm only) = -1.112 (SE 2.635e-1)
 
     # ---------------------------------------------------------------
     # Inter-individual variability (Mori 2018 Table 2, variance scale).
@@ -247,14 +247,14 @@ Mori_2018_zoledronicAcid <- function() {
 
     kd    <- exp(lkel)
     hill  <- exp(lhill)
-    edk50 <- exp(ledk50 + etaledk50 + e_tracp5b_bl_edk50 * log_cov_ratio)
+    edk50 <- exp(ledk50 + etaledk50 + cov_tracp5b_bl_edk50 * log_cov_ratio)
     kout  <- exp(lkout)
-    slope_dp  <- exp(lslope_dp + etalslope_dp + e_tracp5b_bl_slope * log_cov_ratio)
+    slope_dp  <- exp(lslope_dp + etalslope_dp + cov_tracp5b_bl_slope * log_cov_ratio)
     emax_dp_i <- emax_dp + etaemax_dp
-    t50       <- exp(lt50 + etalt50 + e_tracp5b_bl_t50 * log_cov_ratio)
+    t50       <- exp(lt50 + etalt50 + cov_tracp5b_bl_t50 * log_cov_ratio)
     ke0       <- exp(lke0 + etalke0)
     scale_bmd_i <- (scale_bmd + etascale_bmd) *
-                   exp(ON_TREATMENT * e_tracp5b_bl_scale * log_cov_ratio)
+                   exp(ON_TREATMENT * cov_tracp5b_bl_scale * log_cov_ratio)
 
     # ---------------------------------------------------------------
     # Indirect-response steady-state: Kin = Marker0 * Kout so that the

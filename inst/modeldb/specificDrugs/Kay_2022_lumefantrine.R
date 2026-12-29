@@ -104,9 +104,9 @@ Kay_2022_lumefantrine <- function() {
         "Efavirenz is a CYP3A4 inducer; the indicator enters as a",
         "linear-deviation multiplier on apparent oral lumefantrine CL/F",
         "and on the first-order absorption rate constant ka:",
-        "CL/F = TVCL * (1 + e_efv_cl * CONMED_EFV) and",
-        "ka  = TVKA * (1 + e_efv_ka * CONMED_EFV) with e_efv_cl =",
-        "+0.982 and e_efv_ka = +0.484 (Table 2 theta_7 EFV_CL/F and",
+        "CL/F = TVCL * (1 + cov_efv_cl * CONMED_EFV) and",
+        "ka  = TVKA * (1 + cov_efv_ka * CONMED_EFV) with cov_efv_cl =",
+        "+0.982 and cov_efv_ka = +0.484 (Table 2 theta_7 EFV_CL/F and",
         "theta_10 EFV_KA; Discussion: 'Patients receiving EFV had CL/F",
         "and KA estimates ~198.2% and 148% those estimated in",
         "HIV-uninfected patients, respectively'). Mutually exclusive",
@@ -129,9 +129,9 @@ Kay_2022_lumefantrine <- function() {
         "principal perpetrator); the indicator enters as a",
         "linear-deviation multiplier on apparent oral lumefantrine CL/F",
         "and on the first-order absorption rate constant ka:",
-        "CL/F = TVCL * (1 + e_lpv_cl * CONMED_LPV) and",
-        "ka  = TVKA * (1 + e_lpv_ka * CONMED_LPV) with e_lpv_cl =",
-        "-0.514 and e_lpv_ka = -0.212 (Table 2 theta_8 LPV/r_CL/F and",
+        "CL/F = TVCL * (1 + cov_lpv_cl * CONMED_LPV) and",
+        "ka  = TVKA * (1 + cov_lpv_ka * CONMED_LPV) with cov_lpv_cl =",
+        "-0.514 and cov_lpv_ka = -0.212 (Table 2 theta_8 LPV/r_CL/F and",
         "theta_11 LPV/r_KA; Discussion: 'Patients receiving LPV/r had",
         "CL/F and KA estimates ~48.6% and 78.8% that of HIV-uninfected",
         "patients, respectively'). Mutually exclusive with CONMED_EFV",
@@ -153,9 +153,9 @@ Kay_2022_lumefantrine <- function() {
         "inducer than efavirenz; the Kay 2022 model retains an effect",
         "on apparent oral lumefantrine CL/F and ka but neither effect",
         "is statistically significant (both 95% CIs cross zero):",
-        "CL/F = TVCL * (1 + e_nvp_cl * CONMED_NVP) and",
-        "ka  = TVKA * (1 + e_nvp_ka * CONMED_NVP) with e_nvp_cl =",
-        "+0.0191 (95% CI -0.324, 0.362) and e_nvp_ka = -0.0589 (95% CI",
+        "CL/F = TVCL * (1 + cov_nvp_cl * CONMED_NVP) and",
+        "ka  = TVKA * (1 + cov_nvp_ka * CONMED_NVP) with cov_nvp_cl =",
+        "+0.0191 (95% CI -0.324, 0.362) and cov_nvp_ka = -0.0589 (95% CI",
         "-0.207, 0.0891) (Table 2 theta_9 NVP_CL/F and theta_12",
         "NVP_KA). The text reports the practical interpretation 'no",
         "statistically significant effect of NVP treatment on",
@@ -252,14 +252,14 @@ Kay_2022_lumefantrine <- function() {
     # Kay 2022 Methods: structural anchor for apparent-PK parameterisation.
 
     # Power-form age effect on relative bioavailability:
-    # F = (AGE_months / 50_months)^e_age_f with reference age 50 months
+    # F = (AGE_months / 50_months)^cov_age_f with reference age 50 months
     # (Table 2 footnote: 'reference subject ... 50-month-old HIV-uninfected
     # child'). Discussion ('estimated exponent of the age effect on
     # bioavailability was 0.204') makes the power-form parameterisation
     # explicit. The Discussion's verbal anchor 'compared with 5-year-old
     # children' uses a different reference (60 months) than the model's
     # 50-month reference; the model's parameter applies relative to 50 months.
-    e_age_f <- 0.204
+    cov_age_f <- 0.204
     label("Power-form age exponent on relative bioavailability F (unitless)")
     # Kay 2022 Table 2 theta_6: AGE_F = 0.204 (95% CI -0.0586, 0.467)
 
@@ -268,30 +268,30 @@ Kay_2022_lumefantrine <- function() {
     # * CONMED), which exactly reproduces the Discussion's reported
     # multipliers: EFV ~198.2% (= 1 + 0.982), LPV/r ~48.6% (= 1 - 0.514),
     # NVP ~102% (= 1 + 0.019; statistically not significant).
-    e_efv_cl <- 0.982
+    cov_efv_cl <- 0.982
     label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fraction)")
     # Kay 2022 Table 2 theta_7: EFV_CL/F = 0.982 (95% CI 0.163, 1.80)
 
-    e_lpv_cl <- -0.514
+    cov_lpv_cl <- -0.514
     label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fraction)")
     # Kay 2022 Table 2 theta_8: LPV/r_CL/F = -0.514 (95% CI -0.696, -0.332)
 
-    e_nvp_cl <- 0.0191
+    cov_nvp_cl <- 0.0191
     label("Linear-deviation effect of nevirapine on lumefantrine CL/F; ns (fraction)")
     # Kay 2022 Table 2 theta_9: NVP_CL/F = 0.0191 (95% CI -0.324, 0.362; not significant)
 
     # ART effects on first-order absorption rate constant ka. Same
     # linear-deviation form. Discussion: EFV ~148% (= 1 + 0.484), LPV/r
     # ~78.8% (= 1 - 0.212), NVP ~94% (= 1 - 0.059; not significant).
-    e_efv_ka <- 0.484
+    cov_efv_ka <- 0.484
     label("Linear-deviation effect of efavirenz on absorption rate ka (fraction)")
     # Kay 2022 Table 2 theta_10: EFV_KA = 0.484 (95% CI 0.282, 0.685)
 
-    e_lpv_ka <- -0.212
+    cov_lpv_ka <- -0.212
     label("Linear-deviation effect of lopinavir/ritonavir on absorption rate ka (fraction)")
     # Kay 2022 Table 2 theta_11: LPV/r_KA = -0.212 (95% CI -0.305, -0.120)
 
-    e_nvp_ka <- -0.0589
+    cov_nvp_ka <- -0.0589
     label("Linear-deviation effect of nevirapine on absorption rate ka; ns (fraction)")
     # Kay 2022 Table 2 theta_12: NVP_KA = -0.0589 (95% CI -0.207, 0.0891; not significant)
 
@@ -348,7 +348,7 @@ Kay_2022_lumefantrine <- function() {
     # used an exponent of 0.75, 0.9, 1.0, or 1.2 for children age > 60
     # months, > 24 to 60 months, > 3 to 24 months, and <= 3 months,
     # respectively."
-    e_wt_cl <- 1.2  * (agemo <= 3)                +
+    cov_wt_cl <- 1.2  * (agemo <= 3)                +
                1.0  * (agemo >  3 & agemo <= 24)  +
                0.9  * (agemo > 24 & agemo <= 60)  +
                0.75 * (agemo > 60)
@@ -359,22 +359,22 @@ Kay_2022_lumefantrine <- function() {
     # exponent, V2/F and V3/F use exponent 1. CL/F and ka additionally
     # carry the three mutually-exclusive ART indicator effects. IIV is
     # log-normal multiplicative.
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl *
-            (1 + e_efv_cl * CONMED_EFV) *
-            (1 + e_lpv_cl * CONMED_LPV) *
-            (1 + e_nvp_cl * CONMED_NVP)
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl *
+            (1 + cov_efv_cl * CONMED_EFV) *
+            (1 + cov_lpv_cl * CONMED_LPV) *
+            (1 + cov_nvp_cl * CONMED_NVP)
     vc <- exp(lvc + etalvc) * (WT / ref_wt)
-    q  <- exp(lq  + etalq ) * (WT / ref_wt)^e_wt_cl
+    q  <- exp(lq  + etalq ) * (WT / ref_wt)^cov_wt_cl
     vp <- exp(lvp + etalvp) * (WT / ref_wt)
     ka <- exp(lka + etalka) *
-            (1 + e_efv_ka * CONMED_EFV) *
-            (1 + e_lpv_ka * CONMED_LPV) *
-            (1 + e_nvp_ka * CONMED_NVP)
+            (1 + cov_efv_ka * CONMED_EFV) *
+            (1 + cov_lpv_ka * CONMED_LPV) *
+            (1 + cov_nvp_ka * CONMED_NVP)
 
     # Power-form age effect on relative bioavailability.
-    # F = exp(lfdepot) * (agemo / ref_agemo)^e_age_f with lfdepot = log(1)
+    # F = exp(lfdepot) * (agemo / ref_agemo)^cov_age_f with lfdepot = log(1)
     # the structural anchor.
-    fdepot <- exp(lfdepot) * (agemo / ref_agemo)^e_age_f
+    fdepot <- exp(lfdepot) * (agemo / ref_agemo)^cov_age_f
 
     # Disposition micro-constants.
     kel <- cl / vc

@@ -73,8 +73,8 @@ collects them in one place for review.
 | `fm` (metabolic fraction of remdesivir CL) | 0.9, fixed | Methods 2.3 ("renal clearance of remdesivir was fixed to 10% of the total remdesivir clearance"); Supplementary MLXTRAN listing `CLr = 0.1*CL`, `CLtr = 0.9*CL` |
 | `lcl_gs441524` (GS-441524 CL/fm) | 15.9 L/h | Table 2, "GS-441524 CL/fm"; reference eGFR 80 from the Results 3.2 equation |
 | `lvc_gs441524` (GS-441524 V/fm) | 429 L | Table 2, "GS-441524 V/fm"; reference age 68.5 y from the Results 3.2 equation |
-| `e_crcl_cl_gs441524` | 1.12 | Table 2, "eGFR effect on CL"; Results 3.2 equation `(Cl/fm)_i = 15.9 * (eGFR_i/80)^1.12` |
-| `e_age_vc_gs441524` | -1.15 | Table 2, "Age effect on V"; Results 3.2 equation `(V/fm)_i = 429 * (Age_i/68.5)^-1.15` |
+| `cov_crcl_cl_gs441524` | 1.12 | Table 2, "eGFR effect on CL"; Results 3.2 equation `(Cl/fm)_i = 15.9 * (eGFR_i/80)^1.12` |
+| `cov_age_vc_gs441524` | -1.15 | Table 2, "Age effect on V"; Results 3.2 equation `(V/fm)_i = 429 * (Age_i/68.5)^-1.15` |
 | `etalcl` | 53.1% CV -> 0.24839 | Table 2, "Between subject variability (%) / Remdesivir CL" |
 | `etalvc` | 61.4% CV -> 0.31990 | Table 2, "Between subject variability (%) / Remdesivir V" |
 | `etalcl_gs441524` | 36.8% CV -> 0.12701 | Table 2, "Between subject variability (%) / GS-441524 CL/fm" |

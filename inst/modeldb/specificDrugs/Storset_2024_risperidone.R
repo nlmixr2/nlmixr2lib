@@ -23,7 +23,7 @@ Storset_2024_risperidone <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Piecewise-linear (hinge) effect on both clearances: factor 1 + e_age_cl * max(AGE - age_hinge, 0) with age_hinge = 34 years for risperidone and 39 years for 9-hydroxyrisperidone (Storset 2024 Table 2 footnote). Factor is 1 at or below the breakpoint. Cohort median 37 years (range 18-89; Table 1).",
+      notes = "Piecewise-linear (hinge) effect on both clearances: factor 1 + cov_age_cl * max(AGE - age_hinge, 0) with age_hinge = 34 years for risperidone and 39 years for 9-hydroxyrisperidone (Storset 2024 Table 2 footnote). Factor is 1 at or below the breakpoint. Cohort median 37 years (range 18-89; Table 1).",
       source_name = "Age"
     ),
     SNP_NFIB_RS28379954 = list(
@@ -203,15 +203,15 @@ Storset_2024_risperidone <- function() {
     f_cyp2d6_star10 <- 0.32; label("Partial clearance of CYP2D6*10 relative to *1 (fraction)") # Table 2: *10 = 0.32 (95% CI 0.15, 0.56)
     f_cyp2d6_star41 <- 0.15; label("Partial clearance of CYP2D6*41 relative to *1 (fraction)") # Table 2: *41 = 0.15 (95% CI 0.08, 0.26)
 
-    e_snp_nfib_rs28379954_cl <- 1.41; label("Multiplier on CYP2D6-mediated clearance for NFIB-C carriers (unitless)") # Table 2: NFIB-C (fraction of NFIB-T) = 1.41 (95% CI 1.15, 1.73)
+    cov_snp_nfib_rs28379954_cl <- 1.41; label("Multiplier on CYP2D6-mediated clearance for NFIB-C carriers (unitless)") # Table 2: NFIB-C (fraction of NFIB-T) = 1.41 (95% CI 1.15, 1.73)
 
     lage_hinge <- log(34); label("Age breakpoint for risperidone clearance decline (year)") # Table 2: Age breaking point = 34 years (95% CI 28, 38)
-    e_age_cl <- -0.009; label("Fractional change in risperidone CL/F per year above the age breakpoint (1/year)") # Table 2: Reduction per year = -0.9% (95% CI -1.2%, -0.5%)
+    cov_age_cl <- -0.009; label("Fractional change in risperidone CL/F per year above the age breakpoint (1/year)") # Table 2: Reduction per year = -0.9% (95% CI -1.2%, -0.5%)
 
     lvc_9oh <- log(96); label("Apparent volume of distribution of 9-hydroxyrisperidone Vmet/(F x fmet) (L)") # Table 2: Vmet/F x fmet = 96 (95% CI 77, 127)
     lcl_9oh <- log(8.0); label("Apparent clearance of 9-hydroxyrisperidone CLmet/(F x fmet) (L/h)") # Table 2: CLmet/F x fmet = 8.0 (95% CI 7.5, 8.6)
     lage_hinge_9oh <- log(39); label("Age breakpoint for 9-hydroxyrisperidone clearance decline (year)") # Table 2: Age breaking point = 39 years (95% CI 30, 48)
-    e_age_cl_9oh <- -0.013; label("Fractional change in 9-hydroxyrisperidone CL per year above the age breakpoint (1/year)") # Table 2: Reduction per year = -1.3% (95% CI -1.6%, -1.0%)
+    cov_age_cl_9oh <- -0.013; label("Fractional change in 9-hydroxyrisperidone CL per year above the age breakpoint (1/year)") # Table 2: Reduction per year = -1.3% (95% CI -1.6%, -1.0%)
 
     # omega^2 = log(1 + CV^2): 86% CV -> 0.5536; 49% CV -> 0.2152;
     # covariance = 0.43 * sqrt(0.5536 * 0.2152) = 0.1484
@@ -244,11 +244,11 @@ Storset_2024_risperidone <- function() {
     # Table 2 footnote: CL = (CLbase + [CL_allele1 + CL_allele2] x CL_NFIB)
     # x (1 - CLage x [Age - AgeBP]) for Age >= AgeBP
     cl_cyp2d6 <- exp(lcl_cyp2d6_star1) * cyp2d6_act *
-      e_snp_nfib_rs28379954_cl^SNP_NFIB_RS28379954
+      cov_snp_nfib_rs28379954_cl^SNP_NFIB_RS28379954
     age_hinge <- exp(lage_hinge)
     age_hinge_9oh <- exp(lage_hinge_9oh)
-    age_cl <- 1 + e_age_cl * max(AGE - age_hinge, 0)
-    age_cl_9oh <- 1 + e_age_cl_9oh * max(AGE - age_hinge_9oh, 0)
+    age_cl <- 1 + cov_age_cl * max(AGE - age_hinge, 0)
+    age_cl_9oh <- 1 + cov_age_cl_9oh * max(AGE - age_hinge_9oh, 0)
 
     ka <- exp(lka)
     cl <- (exp(lcl_base) + cl_cyp2d6) * age_cl * exp(etalcl)

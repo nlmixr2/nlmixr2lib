@@ -111,19 +111,19 @@ Rodier_2022_erlotinib_os <- function() {
     # two-decimal rounding.
     #
     # NO BASELINE HAZARD IS ENCODED; see the description.
-    e_ctrough_haz <- log(1.17); label("Log hazard ratio for death per 100 ng/mL of the mean steady-state erlotinib trough; HR 1.17 (1/(100 ng/mL))") # Table 7, multivariate, risk of death: 'Cmin,ss/100' HR 1.17 (1.08-1.28), p < 0.001
-    e_ecog_ge2_haz <- log(2.84); label("Log hazard ratio for death with ECOG performance status >= 2 versus 0-1; HR 2.84 (unitless)") # Table 7, multivariate, risk of death: 'ECOG PS >= 2' HR 2.84 (1.29-6.24), p = 0.009
-    e_age_haz <- log(0.97); label("Log hazard ratio for death per year of age; HR 0.97 (1/year)") # Table 7, multivariate, risk of death: 'Age' HR 0.97 (0.95-1.00), p = 0.041
-    e_smoke_ever_haz <- log(2.20); label("Log hazard ratio for death in ex- or current smokers versus non-smokers; HR 2.20 (unitless)") # Table 7, multivariate, risk of death: 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.20 (1.09-4.46), p = 0.028
+    cov_ctrough_haz <- log(1.17); label("Log hazard ratio for death per 100 ng/mL of the mean steady-state erlotinib trough; HR 1.17 (1/(100 ng/mL))") # Table 7, multivariate, risk of death: 'Cmin,ss/100' HR 1.17 (1.08-1.28), p < 0.001
+    cov_ecog_ge2_haz <- log(2.84); label("Log hazard ratio for death with ECOG performance status >= 2 versus 0-1; HR 2.84 (unitless)") # Table 7, multivariate, risk of death: 'ECOG PS >= 2' HR 2.84 (1.29-6.24), p = 0.009
+    cov_age_haz <- log(0.97); label("Log hazard ratio for death per year of age; HR 0.97 (1/year)") # Table 7, multivariate, risk of death: 'Age' HR 0.97 (0.95-1.00), p = 0.041
+    cov_smoke_ever_haz <- log(2.20); label("Log hazard ratio for death in ex- or current smokers versus non-smokers; HR 2.20 (unitless)") # Table 7, multivariate, risk of death: 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.20 (1.09-4.46), p = 0.028
   })
 
   model({
     # Linear predictor against the reference patient (trough 1387 ng/mL (the cohort median), ECOG 0-1, age 73.3 years (the cohort median), non-smoker);
     # h(t) = h0(t) * hr for an unspecified baseline h0(t).
-    lhr <- e_ctrough_haz * (CTROUGH - 1387) / 100 +
-      e_ecog_ge2_haz * ECOG_GE2 +
-      e_age_haz * (AGE - 73.3) +
-      e_smoke_ever_haz * (1 - SMOKE_NEVER)
+    lhr <- cov_ctrough_haz * (CTROUGH - 1387) / 100 +
+      cov_ecog_ge2_haz * ECOG_GE2 +
+      cov_age_haz * (AGE - 73.3) +
+      cov_smoke_ever_haz * (1 - SMOKE_NEVER)
 
     hr <- exp(lhr)
   })

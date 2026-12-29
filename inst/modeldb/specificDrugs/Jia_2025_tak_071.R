@@ -125,17 +125,17 @@ Jia_2025_tak_071 <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability at the 5 mg reference dose (fraction)")  # Supplemental Code $THETA(1): 100 FIX (FREL, %); F1 = FREL/100
 
     # ---- Covariate effects -----------------------------------------------
-    e_dose_ka_slow        <- -0.885;    label("Power exponent on (DOSE/5) for the slow absorption rate (unitless)")  # Table 1 Absorption rate dose-effect (power) -0.885 (RSE 5.7%, 95% CI -0.984 to -0.787)
-    e_form_tablet_ka_slow <- log(27.0); label("Log ratio of tablet to drug-in-capsule slow absorption rate (unitless)")  # Table 1 Absorption rate tablet-effect (ratio) 27.0 (RSE 7.6%, 95% CI 23.0-31.0); control stream IF(FORM == 2) TVKA = TVKA * THETA(13)
+    cov_dose_ka_slow        <- -0.885;    label("Power exponent on (DOSE/5) for the slow absorption rate (unitless)")  # Table 1 Absorption rate dose-effect (power) -0.885 (RSE 5.7%, 95% CI -0.984 to -0.787)
+    cov_form_tablet_ka_slow <- log(27.0); label("Log ratio of tablet to drug-in-capsule slow absorption rate (unitless)")  # Table 1 Absorption rate tablet-effect (ratio) 27.0 (RSE 7.6%, 95% CI 23.0-31.0); control stream IF(FORM == 2) TVKA = TVKA * THETA(13)
     # NOTE: the tablet effect on the slow-absorption fraction multiplies the
     # LOGIT of the fraction, not the fraction itself -- IF(FORM == 2)
     # TVFRAC_ = TVFRAC_ * THETA(15) where TVFRAC_ = logit(TVFRAC). It is a
     # ratio on the logit scale, so a tablet fraction of
     # expit(logit(0.804) * 0.419) = 64.4% is slow-absorbed, not 0.804 * 0.419.
-    e_form_tablet_fslow   <- 0.419;     label("Ratio applied to the logit slow-absorption fraction for tablets (unitless)")  # Table 1 Fraction absorbed slowly tablet-effect (ratio) 0.419 (RSE 5.8%, 95% CI 0.372-0.467); control stream IF(FORM == 2) TVFRAC_ = TVFRAC_ * THETA(15)
-    e_age_cl              <- -0.171;    label("Power exponent on (AGE/70) for clearance (unitless)")  # Table 1 Clearance age-effect (power) -0.171 (RSE 37.9%, 95% CI -0.298 to -0.0439)
-    e_wt_vc               <- 0.913;     label("Power exponent on (WT/80) for central volume (unitless)")  # Table 1 Volume body weight-effect (power) 0.913 (RSE 13.8%, 95% CI 0.666-1.16)
-    e_dose_fdepot         <- -0.0965;   label("Power exponent on (DOSE/5) for relative bioavailability (unitless)")  # Table 1 Relative bioavailability dose-effect (power) -0.0965 (RSE 13.8%, 95% CI -0.123 to -0.0705)
+    cov_form_tablet_fslow   <- 0.419;     label("Ratio applied to the logit slow-absorption fraction for tablets (unitless)")  # Table 1 Fraction absorbed slowly tablet-effect (ratio) 0.419 (RSE 5.8%, 95% CI 0.372-0.467); control stream IF(FORM == 2) TVFRAC_ = TVFRAC_ * THETA(15)
+    cov_age_cl              <- -0.171;    label("Power exponent on (AGE/70) for clearance (unitless)")  # Table 1 Clearance age-effect (power) -0.171 (RSE 37.9%, 95% CI -0.298 to -0.0439)
+    cov_wt_vc               <- 0.913;     label("Power exponent on (WT/80) for central volume (unitless)")  # Table 1 Volume body weight-effect (power) 0.913 (RSE 13.8%, 95% CI 0.666-1.16)
+    cov_dose_fdepot         <- -0.0965;   label("Power exponent on (DOSE/5) for relative bioavailability (unitless)")  # Table 1 Relative bioavailability dose-effect (power) -0.0965 (RSE 13.8%, 95% CI -0.123 to -0.0705)
 
     # ---- Between-subject variability -------------------------------------
     # Table 1 footnote a: "Results for random-effect parameters are shown as
@@ -178,7 +178,7 @@ Jia_2025_tak_071 <- function() {
     # between-subject random effect is additive on the logit and is switched
     # off for the sparsely-sampled subset (control stream:
     # IF(SAMPLING == 2) FRAC_ = TVFRAC_).
-    logitfslowTv <- logitfslow * ((1 - FORM_TABLET) + e_form_tablet_fslow * FORM_TABLET)
+    logitfslowTv <- logitfslow * ((1 - FORM_TABLET) + cov_form_tablet_fslow * FORM_TABLET)
     fslow        <- expit(logitfslowTv + etalogitfslow * SAMPLE_INTENSIVE)
 
     # Parallel absorption rates. Both carry the dose power effect and the
@@ -186,13 +186,13 @@ Jia_2025_tak_071 <- function() {
     # which is switched off for the sparsely-sampled subset (control stream:
     # IF(SAMPLING == 2) KA = TVKA). The quick rate is the slow rate times the
     # estimated quick/slow ratio, which is folded into lka_quick.
-    kaCov    <- e_dose_ka_slow * log(DOSE_TAK071_MG / 5) + e_form_tablet_ka_slow * FORM_TABLET +
+    kaCov    <- cov_dose_ka_slow * log(DOSE_TAK071_MG / 5) + cov_form_tablet_ka_slow * FORM_TABLET +
       etalka_slow * SAMPLE_INTENSIVE
     ka_slow  <- exp(lka_slow  + kaCov)
     ka_quick <- exp(lka_quick + kaCov)
 
-    cl <- exp(lcl + etalcl) * (AGE / 70)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (AGE / 70)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
 
     # ---- 2. Micro-constants ----------------------------------------------
     kel <- cl / vc
@@ -214,7 +214,7 @@ Jia_2025_tak_071 <- function() {
 
     # ---- 4. Lag time and relative bioavailability -------------------------
     alag(depot) <- tlag
-    f(depot)    <- exp(lfdepot) * (DOSE_TAK071_MG / 5)^e_dose_fdepot
+    f(depot)    <- exp(lfdepot) * (DOSE_TAK071_MG / 5)^cov_dose_fdepot
 
     # ---- 5. Observation and residual error --------------------------------
     # Amounts are in mg and vc is in L, so central/vc is mg/L = ug/mL; the

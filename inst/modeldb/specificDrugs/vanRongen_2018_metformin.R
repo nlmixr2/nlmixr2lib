@@ -66,7 +66,7 @@ vanRongen_2018_metformin <- function() {
     # model is parameterized as:
     #   CL/F = CL/F_{75.8 kg} * (1 + V_slope * (TBW - 75.8))
     # where V_slope = 0.0138 per kg (Table 2 final V = 0.0138, RSE 44%).
-    e_wt_cl <- 0.0138 ; label("Linear TBW slope on CL/F; per kg above 75.8 kg (1/kg)") # Table 2 final V = 0.0138 (RSE 44%)
+    cov_wt_cl <- 0.0138 ; label("Linear TBW slope on CL/F; per kg above 75.8 kg (1/kg)") # Table 2 final V = 0.0138 (RSE 44%)
 
     # Inter-individual variability. Table 2 reports IIV as CV% on the
     # log-normal scale; the internal variance is omega^2 = log(1 + CV^2).
@@ -90,7 +90,7 @@ vanRongen_2018_metformin <- function() {
     # significant covariate for any of the pharmacokinetic parameters").
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - 75.8))
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - 75.8))
 
     kel <- cl / vc
 

@@ -137,16 +137,16 @@ Lohmer_2026_buprenorphine_opioidUse <- function() {
     # Intercepts on the logit of P(no opioid use), one per study (stratum suffix)
     logite0_study1 <- -4.28; label("Intercept alpha on the logit of abstinence, Study 1 (unitless)") # Table 2 'alpha Study 1' = -4.28 (RSE 9.7%)
     logite0_study2 <- -6.83; label("Intercept alpha on the logit of abstinence, Study 2 (unitless)") # Table 2 'alpha Study 2' = -6.83 (RSE 7.6%)
-    e_regimen_maint_100mg_logite0 <- 0.764; label("Multiplicative factor on alpha for the 300/100-mg arm in Study 1 (unitless)") # Table 2 'theta alpha, 100 mg, Study 1' = 0.764 (RSE 8.5%)
-    e_employed_logite0 <- 0.796; label("Multiplicative factor on alpha for employment at baseline (unitless)") # Table 2 'theta alpha, employment' = 0.796 (RSE 6.8%)
+    cov_regimen_maint_100mg_logite0 <- 0.764; label("Multiplicative factor on alpha for the 300/100-mg arm in Study 1 (unitless)") # Table 2 'theta alpha, 100 mg, Study 1' = 0.764 (RSE 8.5%)
+    cov_employed_logite0 <- 0.796; label("Multiplicative factor on alpha for employment at baseline (unitless)") # Table 2 'theta alpha, employment' = 0.796 (RSE 6.8%)
 
     # Emax relationship on the logit scale
     lemax_study1 <- log(6.68); label("Emax on the logit of abstinence, Study 1 (unitless)") # Table 2 'Emax, Study 1' = 6.68 (RSE 6.7%)
     lemax_study2 <- log(10.0); label("Emax on the logit of abstinence, Study 2 (unitless)") # Table 2 'Emax, Study 2' = 10.0 (RSE 3.8%)
-    e_race_black_emax <- 0.843; label("Multiplicative factor on Emax for Black/African American participants (unitless)") # Table 2 'theta Emax, race' = 0.843 (RSE 4.8%)
+    cov_race_black_emax <- 0.843; label("Multiplicative factor on Emax for Black/African American participants (unitless)") # Table 2 'theta Emax, race' = 0.843 (RSE 4.8%)
     lec50 <- log(0.999); label("Buprenorphine concentration giving half of Emax (ng/mL)") # Table 2 'EC50' = 0.999 ng/mL (RSE 22.1%)
-    e_opioid_route_injection_ec50 <- 1.74; label("Multiplicative factor on EC50 for injection as the main route of opioid use (unitless)") # Table 2 'theta EC50, injection' = 1.74 (RSE 35.7%)
-    e_fentanyl_daily_amphetamine_use_ec50 <- 8.25; label("Multiplicative factor on EC50 for daily fentanyl plus amphetamine/methamphetamine co-use (unitless)") # Table 2 'theta EC50, fentanyl/amph' = 8.25 (RSE 18.5%)
+    cov_opioid_route_injection_ec50 <- 1.74; label("Multiplicative factor on EC50 for injection as the main route of opioid use (unitless)") # Table 2 'theta EC50, injection' = 1.74 (RSE 35.7%)
+    cov_fentanyl_daily_amphetamine_use_ec50 <- 8.25; label("Multiplicative factor on EC50 for daily fentanyl plus amphetamine/methamphetamine co-use (unitless)") # Table 2 'theta EC50, fentanyl/amph' = 8.25 (RSE 18.5%)
 
     # Study 2 effect compartment
     lke0 <- log(0.000856); label("Effect-compartment equilibration rate constant, Study 2 (1/h)") # Table 2 'ke0, Study 2' = 0.000856 1/h (RSE 13.3%)
@@ -167,14 +167,14 @@ Lohmer_2026_buprenorphine_opioidUse <- function() {
     # (Table 2 'coefficient on alpha'), plus the additive normal eta
     # (Supplementary Material: logit = alpha + fC + eta).
     alpha <- (logite0_study1 * (1 - study2) + logite0_study2 * study2) *
-      e_regimen_maint_100mg_logite0^arm100_study1 *
-      e_employed_logite0^EMPLOYED
+      cov_regimen_maint_100mg_logite0^arm100_study1 *
+      cov_employed_logite0^EMPLOYED
 
     emax <- (exp(lemax_study1) * (1 - study2) + exp(lemax_study2) * study2) *
-      e_race_black_emax^RACE_BLACK
+      cov_race_black_emax^RACE_BLACK
     ec50 <- exp(lec50 + etalec50) *
-      e_opioid_route_injection_ec50^OPIOID_ROUTE_INJECTION *
-      e_fentanyl_daily_amphetamine_use_ec50^(FENTANYL_DAILY * AMPHETAMINE_USE)
+      cov_opioid_route_injection_ec50^OPIOID_ROUTE_INJECTION *
+      cov_fentanyl_daily_amphetamine_use_ec50^(FENTANYL_DAILY * AMPHETAMINE_USE)
     ke0 <- exp(lke0 + etalke0)
 
     # Effect compartment (Study 2 only; integrated in all subjects but read

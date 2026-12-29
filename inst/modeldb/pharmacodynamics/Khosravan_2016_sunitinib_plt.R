@@ -118,13 +118,13 @@ Khosravan_2016_sunitinib_plt <- function() {
     lvc <- fixed(log(2700)); label("Sunitinib apparent central volume Vc/F, upstream PK (L)") # Table 2 sunitinib 'Vc/F, L' = 2700 (2543-2857); Eq. 2
     lvp <- fixed(log(774)); label("Sunitinib apparent peripheral volume Vp/F, upstream PK (L)") # Table 2 sunitinib 'Vp/F, L' = 774 (713-835)
     lq <- fixed(log(0.688)); label("Sunitinib apparent intercompartmental clearance Q/F, upstream PK (L/h)") # Table 2 sunitinib 'Q/F, L/h' = 0.688 (0.651-0.725)
-    e_age_cl <- fixed(-0.00702); label("Linear coefficient of (AGE - 58) on sunitinib CL/F, upstream PK (1/year)") # Table 2 'AGE on CL/F' = -0.00702; Eq. 1
-    e_race_asian_cl <- fixed(-0.152); label("Fractional change in sunitinib CL/F for Asian race, upstream PK (unitless)") # Table 2 'RAC on CL/F' = -0.152; Eq. 1
-    e_sexf_cl <- fixed(-0.193); label("Fractional change in sunitinib CL/F for females, upstream PK (unitless)") # Table 2 'SEX on CL/F' = -0.193; Eq. 1
-    e_tumtp_gist_cl <- fixed(0.293); label("Fractional change in sunitinib CL/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on CL/F' = 0.293; Eq. 1
-    e_wt_vc <- fixed(0.281); label("Power exponent of WT/77.4 on sunitinib Vc/F, upstream PK (unitless)") # Table 2 'BWT on Vc/F' = 0.281; Eq. 2
-    e_sexf_vc <- fixed(-0.213); label("Fractional change in sunitinib Vc/F for females, upstream PK (unitless)") # Table 2 'SEX on Vc/F' = -0.213; Eq. 2
-    e_tumtp_gist_vc <- fixed(0.420); label("Fractional change in sunitinib Vc/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on Vc/F' = 0.420; Eq. 2
+    cov_age_cl <- fixed(-0.00702); label("Linear coefficient of (AGE - 58) on sunitinib CL/F, upstream PK (1/year)") # Table 2 'AGE on CL/F' = -0.00702; Eq. 1
+    cov_race_asian_cl <- fixed(-0.152); label("Fractional change in sunitinib CL/F for Asian race, upstream PK (unitless)") # Table 2 'RAC on CL/F' = -0.152; Eq. 1
+    cov_sexf_cl <- fixed(-0.193); label("Fractional change in sunitinib CL/F for females, upstream PK (unitless)") # Table 2 'SEX on CL/F' = -0.193; Eq. 1
+    cov_tumtp_gist_cl <- fixed(0.293); label("Fractional change in sunitinib CL/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on CL/F' = 0.293; Eq. 1
+    cov_wt_vc <- fixed(0.281); label("Power exponent of WT/77.4 on sunitinib Vc/F, upstream PK (unitless)") # Table 2 'BWT on Vc/F' = 0.281; Eq. 2
+    cov_sexf_vc <- fixed(-0.213); label("Fractional change in sunitinib Vc/F for females, upstream PK (unitless)") # Table 2 'SEX on Vc/F' = -0.213; Eq. 2
+    cov_tumtp_gist_vc <- fixed(0.420); label("Fractional change in sunitinib Vc/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on Vc/F' = 0.420; Eq. 2
 
     etalcl ~ fixed(0.058756) # Table 2 sunitinib interpatient variability 'CL/F' = 24.6%
     etalvc ~ fixed(0.051548) # Table 2 sunitinib interpatient variability 'Vc/F' = 23.0%
@@ -138,12 +138,12 @@ Khosravan_2016_sunitinib_plt <- function() {
     lgamma <- log(0.0895); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 Platelets 'POW' = 0.0895 (0.0861-0.0929)
     hill <- 3.09; label("Sigmoidicity LAM of the Emax function (unitless)") # Table 3 Platelets 'LAM' = 3.09 (2.82-3.36); natural scale (symmetric 95% CI, no log transform stated)
 
-    e_wt_rbase <- -0.00327; label("Linear coefficient of (WT - 77.3) on baseline platelets (1/kg)") # Table 3 Platelets 'BWT on BASE' = -0.00327 (-0.00473 to -0.00181); Eq. 17
-    e_race_asian_rbase <- -0.255; label("Fractional change in baseline platelets for Asian race (unitless)") # Table 3 Platelets 'RAC on BASE' = -0.255 (-0.321 to -0.189); Eq. 17
-    e_ecog_ge1_mtt <- 0.118; label("Fractional change in platelet MTT for ECOG PS >= 1 (unitless)") # Table 3 Platelets 'BEC on MTT' = 0.118 (0.0474-0.189); Eq. 18
-    e_race_asian_mtt <- -0.195; label("Fractional change in platelet MTT for Asian race (unitless)") # Table 3 Platelets 'RAC on MTT' = -0.195 (-0.249 to -0.141); Eq. 18
-    e_wt_emax <- -0.00742; label("Linear coefficient of (WT - 77.3) on platelet Emax (1/kg)") # Table 3 Platelets 'BWT on Emax' = -0.00742 (-0.00935 to -0.00549); Eq. 19
-    e_tumtp_gist_ec50 <- -0.108; label("Fractional change in platelet EC50 for GIST vs RCC (unitless)") # Table 3 Platelets 'TUMR on EC50' = -0.108 (-0.155 to -0.0606); Eq. 20
+    cov_wt_rbase <- -0.00327; label("Linear coefficient of (WT - 77.3) on baseline platelets (1/kg)") # Table 3 Platelets 'BWT on BASE' = -0.00327 (-0.00473 to -0.00181); Eq. 17
+    cov_race_asian_rbase <- -0.255; label("Fractional change in baseline platelets for Asian race (unitless)") # Table 3 Platelets 'RAC on BASE' = -0.255 (-0.321 to -0.189); Eq. 17
+    cov_ecog_ge1_mtt <- 0.118; label("Fractional change in platelet MTT for ECOG PS >= 1 (unitless)") # Table 3 Platelets 'BEC on MTT' = 0.118 (0.0474-0.189); Eq. 18
+    cov_race_asian_mtt <- -0.195; label("Fractional change in platelet MTT for Asian race (unitless)") # Table 3 Platelets 'RAC on MTT' = -0.195 (-0.249 to -0.141); Eq. 18
+    cov_wt_emax <- -0.00742; label("Linear coefficient of (WT - 77.3) on platelet Emax (1/kg)") # Table 3 Platelets 'BWT on Emax' = -0.00742 (-0.00935 to -0.00549); Eq. 19
+    cov_tumtp_gist_ec50 <- -0.108; label("Fractional change in platelet EC50 for GIST vs RCC (unitless)") # Table 3 Platelets 'TUMR on EC50' = -0.108 (-0.155 to -0.0606); Eq. 20
 
     # PD IIV: Table 3 intersubject variability %CV; omega^2 = log(1 + CV^2)
     etalrbase ~ 0.11184 # Table 3 Platelets 'BASE' intersubject variability = 34.4% (32.1-36.4%)
@@ -160,14 +160,14 @@ Khosravan_2016_sunitinib_plt <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 58)) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tumtp_gist_cl * TUMTP_GIST)
+      (1 + cov_age_cl * (AGE - 58)) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tumtp_gist_cl * TUMTP_GIST)
     vc <- exp(lvc + etalvc) *
-      (WT / 77.4)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_tumtp_gist_vc * TUMTP_GIST)
+      (WT / 77.4)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_tumtp_gist_vc * TUMTP_GIST)
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc
@@ -184,15 +184,15 @@ Khosravan_2016_sunitinib_plt <- function() {
 
     # ---- PD: transit compartments in series with feedback loop (Fig. 5A; Eqs. 17-20) ----
     rbase <- exp(lrbase + etalrbase) *
-      (1 + e_wt_rbase * (WT - 77.3)) *
-      (1 + e_race_asian_rbase * RACE_ASIAN)
+      (1 + cov_wt_rbase * (WT - 77.3)) *
+      (1 + cov_race_asian_rbase * RACE_ASIAN)
     mtt <- exp(lmtt + etalmtt) *
-      (1 + e_ecog_ge1_mtt * ECOG_GE1) *
-      (1 + e_race_asian_mtt * RACE_ASIAN)
+      (1 + cov_ecog_ge1_mtt * ECOG_GE1) *
+      (1 + cov_race_asian_mtt * RACE_ASIAN)
     gamma <- exp(lgamma)
     ktr <- 4 / mtt
-    emax <- exp(lemax + etalemax) * (1 + e_wt_emax * (WT - 77.3))
-    ec50 <- exp(lec50 + etalec50) * (1 + e_tumtp_gist_ec50 * TUMTP_GIST)
+    emax <- exp(lemax + etalemax) * (1 + cov_wt_emax * (WT - 77.3))
+    ec50 <- exp(lec50 + etalec50) * (1 + cov_tumtp_gist_ec50 * TUMTP_GIST)
 
     # max(Cc, 0) guards non-integer Hill power against negative solver noise
     cc_pos <- max(Cc, 0)

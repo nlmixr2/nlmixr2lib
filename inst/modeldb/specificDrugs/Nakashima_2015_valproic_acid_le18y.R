@@ -307,14 +307,14 @@ Nakashima_2015_valproic_acid_le18y <- function() {
     lcl   <- fixed(log(0.559))  ; label("Apparent oral clearance at a 1000 mg/day dose in a male on no other AED, from Ogusu 2014 (L/h)")  # Ogusu 2014 Eq 7 and Table 2 (CL/F 0.559 L/h)
     ltlag <- fixed(log(3.00))   ; label("Absorption lag time, from Ogusu 2014 (h)")                                     # Ogusu 2014 Eq 8 and Table 2 ("3.00 (Fixed)")
 
-    e_dose_vc <- fixed(1.52)    ; label("Power exponent on (DOSE_VPA_MGD/1000) for apparent volume, from Ogusu 2014 (unitless)")    # Ogusu 2014 Eq 6 and Table 2 "Dose on Vd/F"
-    e_dose_cl <- fixed(0.596)   ; label("Power exponent on (DOSE_VPA_MGD/1000) for apparent clearance, from Ogusu 2014 (unitless)") # Ogusu 2014 Eq 7 and Table 2 "Dose on CL/F"
+    cov_dose_vc <- fixed(1.52)    ; label("Power exponent on (DOSE_VPA_MGD/1000) for apparent volume, from Ogusu 2014 (unitless)")    # Ogusu 2014 Eq 6 and Table 2 "Dose on Vd/F"
+    cov_dose_cl <- fixed(0.596)   ; label("Power exponent on (DOSE_VPA_MGD/1000) for apparent clearance, from Ogusu 2014 (unitless)") # Ogusu 2014 Eq 7 and Table 2 "Dose on CL/F"
 
-    e_sexf_cl <- fixed(0.917)   ; label("Fold-change in apparent clearance for female vs male, from Ogusu 2014 (unitless)")               # Ogusu 2014 Eq 7 and Table 2 "Gender on CL/F"
-    e_cbz_cl  <- fixed(1.19)    ; label("Fold-change in apparent clearance with concomitant carbamazepine, from Ogusu 2014 (unitless)")   # Ogusu 2014 Eq 7 and Table 2 "CBZ on CL/F"
-    e_pb_cl   <- fixed(1.12)    ; label("Fold-change in apparent clearance with concomitant phenobarbital, from Ogusu 2014 (unitless)")   # Ogusu 2014 Eq 7 and Table 2 "PB on CL/F"
-    e_pht_cl  <- fixed(1.43)    ; label("Fold-change in apparent clearance with concomitant phenytoin, from Ogusu 2014 (unitless)")       # Ogusu 2014 Eq 7 and Table 2 "PHT on CL/F"
-    e_clb_cl  <- fixed(0.906)   ; label("Fold-change in apparent clearance with concomitant clobazam, from Ogusu 2014 (unitless)")        # Ogusu 2014 Eq 7 and Table 2 "CLB on CL/F"
+    cov_sexf_cl <- fixed(0.917)   ; label("Fold-change in apparent clearance for female vs male, from Ogusu 2014 (unitless)")               # Ogusu 2014 Eq 7 and Table 2 "Gender on CL/F"
+    cov_cbz_cl  <- fixed(1.19)    ; label("Fold-change in apparent clearance with concomitant carbamazepine, from Ogusu 2014 (unitless)")   # Ogusu 2014 Eq 7 and Table 2 "CBZ on CL/F"
+    cov_pb_cl   <- fixed(1.12)    ; label("Fold-change in apparent clearance with concomitant phenobarbital, from Ogusu 2014 (unitless)")   # Ogusu 2014 Eq 7 and Table 2 "PB on CL/F"
+    cov_pht_cl  <- fixed(1.43)    ; label("Fold-change in apparent clearance with concomitant phenytoin, from Ogusu 2014 (unitless)")       # Ogusu 2014 Eq 7 and Table 2 "PHT on CL/F"
+    cov_clb_cl  <- fixed(0.906)   ; label("Fold-change in apparent clearance with concomitant clobazam, from Ogusu 2014 (unitless)")        # Ogusu 2014 Eq 7 and Table 2 "CLB on CL/F"
 
     etalka   ~ fixed(7.77e-7)   # Ogusu 2014 Table 2 'omega^2 on Ka'
     etalvc   ~ fixed(1.83e-7)   # Ogusu 2014 Table 2 'omega^2 on Vd/F'
@@ -350,16 +350,16 @@ Nakashima_2015_valproic_acid_le18y <- function() {
     # ==================================================================
 
     logit_ref     <- 7.73       ; label("Logit of the probability of an over-50% seizure-frequency reduction at zero trough, for a patient aged 18 y or younger with SCN1A G/G and no concomitant AED (unitless)")  # Nakashima 2015 Eq 7, intercept 7.73
-    e_cbz_logit   <- -4.88      ; label("Log-odds shift on the logit intercept with concomitant carbamazepine (unitless)")   # Nakashima 2015 Eq 7, intercept block, CBZ term -4.88
-    e_pb_logit    <- -1.93      ; label("Log-odds shift on the logit intercept with concomitant phenobarbital (unitless)")   # Nakashima 2015 Eq 7, intercept block, PB term -1.93
-    e_snp_scn1a_rs3812718_ga_logit <- -4.75 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless)")  # Nakashima 2015 Eq 7, intercept block, SCN1A G/A term -4.75
-    e_snp_scn1a_rs3812718_aa_logit <- -4.30 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 A/A vs G/G (unitless)")  # Nakashima 2015 Eq 7, intercept block, SCN1A A/A term -4.30
+    cov_cbz_logit   <- -4.88      ; label("Log-odds shift on the logit intercept with concomitant carbamazepine (unitless)")   # Nakashima 2015 Eq 7, intercept block, CBZ term -4.88
+    cov_pb_logit    <- -1.93      ; label("Log-odds shift on the logit intercept with concomitant phenobarbital (unitless)")   # Nakashima 2015 Eq 7, intercept block, PB term -1.93
+    cov_snp_scn1a_rs3812718_ga_logit <- -4.75 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless)")  # Nakashima 2015 Eq 7, intercept block, SCN1A G/A term -4.75
+    cov_snp_scn1a_rs3812718_aa_logit <- -4.30 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 A/A vs G/G (unitless)")  # Nakashima 2015 Eq 7, intercept block, SCN1A A/A term -4.30
 
-    e_ctrough_logit <- -10.9    ; label("Log-odds of an over-50% seizure-frequency reduction per 100 ug/mL of predicted steady-state trough VPA, in the reference patient (unitless)")  # Nakashima 2015 Eq 7, slope group base term 10.9 (negated by the leading minus)
-    e_cbz_slope     <- 4.73     ; label("Shift in the trough exposure slope with concomitant carbamazepine; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 4.73^CBZ" inside a group preceded by a minus, hence +4.73
-    e_pht_slope     <- -3.86    ; label("Shift in the trough exposure slope with concomitant phenytoin; logit scale (1/(100 ug/mL))")      # Nakashima 2015 Eq 7, slope group "+ 3.86^PHT" inside a group preceded by a minus, hence -3.86
-    e_snp_scn1a_rs3812718_ga_slope <- 7.62 ; label("Shift in the trough exposure slope for SCN1A rs3812718 G/A vs G/G; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 7.62^{SCN1A GA}", hence +7.62
-    e_snp_scn1a_rs3812718_aa_slope <- 7.60 ; label("Shift in the trough exposure slope for SCN1A rs3812718 A/A vs G/G; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 7.60^{SCN1A AA}", hence +7.60
+    cov_ctrough_logit <- -10.9    ; label("Log-odds of an over-50% seizure-frequency reduction per 100 ug/mL of predicted steady-state trough VPA, in the reference patient (unitless)")  # Nakashima 2015 Eq 7, slope group base term 10.9 (negated by the leading minus)
+    cov_cbz_slope     <- 4.73     ; label("Shift in the trough exposure slope with concomitant carbamazepine; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 4.73^CBZ" inside a group preceded by a minus, hence +4.73
+    cov_pht_slope     <- -3.86    ; label("Shift in the trough exposure slope with concomitant phenytoin; logit scale (1/(100 ug/mL))")      # Nakashima 2015 Eq 7, slope group "+ 3.86^PHT" inside a group preceded by a minus, hence -3.86
+    cov_snp_scn1a_rs3812718_ga_slope <- 7.62 ; label("Shift in the trough exposure slope for SCN1A rs3812718 G/A vs G/G; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 7.62^{SCN1A GA}", hence +7.62
+    cov_snp_scn1a_rs3812718_aa_slope <- 7.60 ; label("Shift in the trough exposure slope for SCN1A rs3812718 A/A vs G/G; logit scale (1/(100 ug/mL))")  # Nakashima 2015 Eq 7, slope group "- 7.60^{SCN1A AA}", hence +7.60
 
     # Between-subject variability on the logit, read as a variance on the
     # logit scale, consistent with the all-age model (see
@@ -379,13 +379,13 @@ Nakashima_2015_valproic_acid_le18y <- function() {
     dosescale <- DOSE_VPA_MGD / 1000
 
     ka   <- exp(lka + etalka)
-    vc   <- exp(lvc + etalvc) * dosescale^e_dose_vc
-    cl   <- exp(lcl + etalcl) * dosescale^e_dose_cl *
-      e_sexf_cl^SEXF *
-      e_cbz_cl^CONMED_CBZ *
-      e_pb_cl^CONMED_PB *
-      e_pht_cl^CONMED_PHT *
-      e_clb_cl^CONMED_CLB
+    vc   <- exp(lvc + etalvc) * dosescale^cov_dose_vc
+    cl   <- exp(lcl + etalcl) * dosescale^cov_dose_cl *
+      cov_sexf_cl^SEXF *
+      cov_cbz_cl^CONMED_CBZ *
+      cov_pb_cl^CONMED_PB *
+      cov_pht_cl^CONMED_PHT *
+      cov_clb_cl^CONMED_CLB
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc
@@ -399,16 +399,16 @@ Nakashima_2015_valproic_acid_le18y <- function() {
 
     # ---- PD layer: Nakashima 2015 Eq 7 ----
     logit_int <- logit_ref + etalogit_ref +
-      e_cbz_logit * CONMED_CBZ +
-      e_pb_logit  * CONMED_PB +
-      e_snp_scn1a_rs3812718_ga_logit * SNP_SCN1A_RS3812718_GA +
-      e_snp_scn1a_rs3812718_aa_logit * SNP_SCN1A_RS3812718_AA
+      cov_cbz_logit * CONMED_CBZ +
+      cov_pb_logit  * CONMED_PB +
+      cov_snp_scn1a_rs3812718_ga_logit * SNP_SCN1A_RS3812718_GA +
+      cov_snp_scn1a_rs3812718_aa_logit * SNP_SCN1A_RS3812718_AA
 
-    logit_slope <- e_ctrough_logit +
-      e_cbz_slope * CONMED_CBZ +
-      e_pht_slope * CONMED_PHT +
-      e_snp_scn1a_rs3812718_ga_slope * SNP_SCN1A_RS3812718_GA +
-      e_snp_scn1a_rs3812718_aa_slope * SNP_SCN1A_RS3812718_AA
+    logit_slope <- cov_ctrough_logit +
+      cov_cbz_slope * CONMED_CBZ +
+      cov_pht_slope * CONMED_PHT +
+      cov_snp_scn1a_rs3812718_ga_slope * SNP_SCN1A_RS3812718_GA +
+      cov_snp_scn1a_rs3812718_aa_slope * SNP_SCN1A_RS3812718_AA
 
     logit_seizure50 <- logit_int + logit_slope * (Cc / 100)
 

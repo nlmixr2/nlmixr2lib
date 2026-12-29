@@ -108,7 +108,7 @@ Yu_2026_emtricitabine <- function() {
     # CL/F increases by 18% in the second and third trimesters, from Valade 2014,
     # and returns to the non-pregnant value after delivery. Held constant, not
     # estimated in Yu 2026.
-    e_preg_cl <- fixed(0.18); label("Fractional increase in FTC CL/F in the second and third trimesters (unitless)") # Methods: 'FTC apparent clearance increases by 18% during the second and the third trimester'
+    cov_preg_cl <- fixed(0.18); label("Fractional increase in FTC CL/F in the second and third trimesters (unitless)") # Methods: 'FTC apparent clearance increases by 18% during the second and the third trimester'
 
     # Between-subject variability. Table S1 reports BSV as %CV of an
     # exponential model; omega^2 = log(CV^2 + 1).
@@ -130,7 +130,7 @@ Yu_2026_emtricitabine <- function() {
     if (EGA >= 14) preg23 <- 1
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * (1 + e_preg_cl * preg23)
+    cl <- exp(lcl + etalcl) * (1 + cov_preg_cl * preg23)
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
     q <- exp(lq)

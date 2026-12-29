@@ -69,8 +69,8 @@ Dumas_2026_immunoglobulin_allometryFixed <- function() {
     lq  <- log(0.4872); label("Intercompartmental clearance for a 70 kg subject (L/day)")   # Table 2: Q = 0.4872 L/day (RSE 14.9%)
 
     # Allometric exponents, fixed to the standard values.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")   # Table 2: 'Allometric clearance (fixed)' = 0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vc (unitless)")   # Table 2: 'Allometric volume (fixed)' = 1.0
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")   # Table 2: 'Allometric clearance (fixed)' = 0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on Vc (unitless)")   # Table 2: 'Allometric volume (fixed)' = 1.0
 
     # IIV. Table 2 reports %CV; omega^2 = log(1 + CV^2), the conversion that
     # reproduces the Listing S1 $OMEGA values for the estimated-exponent
@@ -85,8 +85,8 @@ Dumas_2026_immunoglobulin_allometryFixed <- function() {
     propSd_lb <- 0.0820; label("Proportional residual error, routine central-laboratory samples (fraction)") # Table 2: Proportional error (SDTM.LB) = 0.0820
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 

@@ -134,11 +134,11 @@ Wang_2022_venlafaxine <- function() {
     fm_odv <- 0.048
     label("Fraction of the absorbed VEN dose converted to ODV pre-systemically, FP (fraction)") # Table 2 'FP' = 0.048 (RSE 18.3%)
 
-    e_patient_cl <- 0.617
+    cov_patient_cl <- 0.617
     label("Fractional decrease in VEN CL/F in patients vs healthy volunteers (fraction)") # Table 2 'theta morbid state on CL/F' = 0.617 (RSE 5.9%)
-    e_conmed_amisulpride_cl <- 0.392
+    cov_conmed_amisulpride_cl <- 0.392
     label("Fractional decrease in VEN CL/F with concomitant amisulpride (fraction)") # Table 2 'theta amisulpride on CL/F' = 0.392 (RSE 17.8%)
-    e_conmed_amisulpride_cl_odv <- 0.593
+    cov_conmed_amisulpride_cl_odv <- 0.593
     label("Fractional increase in ODV CL/F with concomitant amisulpride (fraction)") # Table 2 'theta amisulpride on CLM/F' = 0.593 (RSE 28.7%)
 
     # Table 2 heads the IIV block 'Interindividual variability, %CV' but prints
@@ -160,11 +160,11 @@ Wang_2022_venlafaxine <- function() {
   model({
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 - e_patient_cl * (1 - DIS_HEALTHY)) *
-      (1 - e_conmed_amisulpride_cl * CONMED_AMISULPRIDE)
+      (1 - cov_patient_cl * (1 - DIS_HEALTHY)) *
+      (1 - cov_conmed_amisulpride_cl * CONMED_AMISULPRIDE)
     vc <- exp(lvc + etalvc)
     cl_odv <- exp(lcl_odv + etalcl_odv) *
-      (1 + e_conmed_amisulpride_cl_odv * CONMED_AMISULPRIDE)
+      (1 + cov_conmed_amisulpride_cl_odv * CONMED_AMISULPRIDE)
     vc_odv <- exp(lvc_odv + etalvc_odv)
 
     # Figure 1: K23 = CL/V carries all systemic VEN elimination into ODV;

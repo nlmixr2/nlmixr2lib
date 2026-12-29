@@ -88,15 +88,15 @@ Oualha_2014_epinephrine <- function() {
     # "Epinephrine pharmacokinetics").
     lcl <- log(2)            ; label("Typical unit clearance (L/h/kg^0.75)")            # Table 2: theta_CL = 2 L/h/kg (per the table; algebraic units L/h/kg^0.75)
     lq0 <- log(0.15)         ; label("Typical unit endogenous Ep production rate (ug/h/kg^0.75)") # Table 2: theta_q0 = 0.15 ug/h/kg
-    e_wt_cl <- fixed(0.75)   ; label("Body weight allometric exponent on CL (unitless)") # Table 2: theta_BW(CL) = 0.75 FIX
-    e_wt_q0 <- fixed(0.75)   ; label("Body weight allometric exponent on q0 (unitless)") # Table 2: theta_BW(q0) = 0.75 FIX
+    cov_wt_cl <- fixed(0.75)   ; label("Body weight allometric exponent on CL (unitless)") # Table 2: theta_BW(CL) = 0.75 FIX
+    cov_wt_q0 <- fixed(0.75)   ; label("Body weight allometric exponent on q0 (unitless)") # Table 2: theta_BW(q0) = 0.75 FIX
 
     # Vc was not separately estimated; ascribed to the circulating volume
     # via Eq. 5 (Linderkamp 1977): V_circ = 0.08 * BW (L). Encoded as a
     # FIXED log(Vc/kg) with a FIXED linear weight exponent so the
     # parameter is provenance-traceable.
     lvc <- fixed(log(0.08))  ; label("Central volume per kg; Vc / WT, circulating volume (L/kg)") # Eq. 5: V_circ = 0.08 * BW
-    e_wt_vc <- fixed(1)      ; label("Body weight allometric exponent on Vc (unitless)")      # Eq. 5
+    cov_wt_vc <- fixed(1)      ; label("Body weight allometric exponent on Vc (unitless)")      # Eq. 5
 
     # IIV on log(CL) and log(q0) with correlation 0.88 (Table 2). Variances
     # are SD^2 where the source reports sqrt(omega^2). Off-diagonal:
@@ -117,14 +117,14 @@ Oualha_2014_epinephrine <- function() {
     #   HR0_i      = HR0     * age_i ^ (-0.061)
     #   SV*SVR0_i  = SV*SVR0 * age_i ^ ( 0.094)
     # with age in months (paper convention, not years).
-    e_age_hr0    <- -0.061   ; label("Age (months) power exponent on basal HR0 (unitless)")          # Table 3 / Results: theta_age (HR0) = -0.061
-    e_age_svsvr0 <-  0.094   ; label("Age (months) power exponent on basal SV*SVR0 (unitless)")      # Table 3 / Results: theta_age (SV*SVR0) = 0.094
+    cov_age_hr0    <- -0.061   ; label("Age (months) power exponent on basal HR0 (unitless)")          # Table 3 / Results: theta_age (HR0) = -0.061
+    cov_age_svsvr0 <-  0.094   ; label("Age (months) power exponent on basal SV*SVR0 (unitless)")      # Table 3 / Results: theta_age (SV*SVR0) = 0.094
 
     # RACHS-1 categorical effect on SV*SVR_max: SV*SVR_max = 0.44 when
     # RACHS-1 = 2 (reference) and 0.26 when RACHS-1 in {3, 4}. Encoded as
     # an additive shift on log(SV*SVR_max): e = log(0.26 / 0.44) =
     # -0.5263, applied only when rachs1_high = (RACHS1 >= 3).
-    e_rachs1_high_svsvrmax <- log(0.26 / 0.44) ; label("Additive log-shift on SV*SVR_max for RACHS-1 in {3,4} (unitless)") # Table 3: SV*SVR_max = 0.44 (RACHS-1=2) -> 0.26 (RACHS-1=3,4)
+    cov_rachs1_high_svsvrmax <- log(0.26 / 0.44) ; label("Additive log-shift on SV*SVR_max for RACHS-1 in {3,4} (unitless)") # Table 3: SV*SVR_max = 0.44 (RACHS-1=2) -> 0.26 (RACHS-1=3,4)
 
     # IIV on log(HR0), log(C50_HR), log(SV*SVR0), log(SV*SVR_max).
     etalhr0       ~ 0.0196     # SD = 0.14   ; Table 3 eta_HR0
@@ -168,17 +168,17 @@ Oualha_2014_epinephrine <- function() {
 
     # ---- Individual PK parameters ----------------------------------------
     # Paper parameters are per L/h/kg^0.75 etc. with WT in kg and time in
-    # hours. e_wt_cl and e_wt_q0 are FIXED to 3/4 in ini().
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl
-    q0 <- exp(lq0 + etalq0) * WT^e_wt_q0
-    vc <- exp(lvc) * WT^e_wt_vc            # Vc = 0.08 * WT (L), per Eq. 5
+    # hours. cov_wt_cl and cov_wt_q0 are FIXED to 3/4 in ini().
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl
+    q0 <- exp(lq0 + etalq0) * WT^cov_wt_q0
+    vc <- exp(lvc) * WT^cov_wt_vc            # Vc = 0.08 * WT (L), per Eq. 5
 
     # ---- Individual hemodynamic parameters -------------------------------
-    hr0      <- exp(lhr0      + etalhr0     ) * age_mo^e_age_hr0
+    hr0      <- exp(lhr0      + etalhr0     ) * age_mo^cov_age_hr0
     hrmax    <- exp(lhrmax)
     c50hr    <- exp(lc50hr    + etalc50hr)
-    svsvr0   <- exp(lsvsvr0   + etalsvsvr0  ) * age_mo^e_age_svsvr0
-    svsvrmax <- exp(lsvsvrmax + etalsvsvrmax + e_rachs1_high_svsvrmax * rachs1_high)
+    svsvr0   <- exp(lsvsvr0   + etalsvsvr0  ) * age_mo^cov_age_svsvr0
+    svsvrmax <- exp(lsvsvrmax + etalsvsvrmax + cov_rachs1_high_svsvrmax * rachs1_high)
     c50svsvr <- exp(lc50svsvr)
 
     # ---- Individual metabolic parameters ---------------------------------

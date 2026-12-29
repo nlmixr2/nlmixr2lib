@@ -109,21 +109,21 @@ Sun_2023_maribavir <- function() {
     # Allometric body-weight exponents, all FIXED rather than estimated: the model
     # with estimated exponents gave imprecise CL/F~weight and Vp/F~weight estimates
     # and was rejected for the adolescent simulations.
-    e_wt_cl <- fixed(0.75); label("Allometric (WT) exponent on CL/F (unitless)") # supplement s005.txt run 171 THETA(7) '(0.75 FIX)'; Table S2 'CL/F~weight 0.75 fixed'
-    e_wt_vc <- fixed(1);    label("Allometric (WT) exponent on Vc/F (unitless)") # supplement s005.txt run 171 THETA(8) '(1 FIX)'; Table S2 'Vc/F~weight 1 fixed'
-    e_wt_q  <- fixed(0.75); label("Allometric (WT) exponent on Q/F (unitless)")  # supplement s005.txt run 171 THETA(9) '(0.75 FIX)'; Table S2 'Q/F~weight 0.75 fixed'
-    e_wt_vp <- fixed(1);    label("Allometric (WT) exponent on Vp/F (unitless)") # supplement s005.txt run 171 THETA(10) '(1 FIX)'; Table S2 'Vp/F~weight 1 fixed'
+    cov_wt_cl <- fixed(0.75); label("Allometric (WT) exponent on CL/F (unitless)") # supplement s005.txt run 171 THETA(7) '(0.75 FIX)'; Table S2 'CL/F~weight 0.75 fixed'
+    cov_wt_vc <- fixed(1);    label("Allometric (WT) exponent on Vc/F (unitless)") # supplement s005.txt run 171 THETA(8) '(1 FIX)'; Table S2 'Vc/F~weight 1 fixed'
+    cov_wt_q  <- fixed(0.75); label("Allometric (WT) exponent on Q/F (unitless)")  # supplement s005.txt run 171 THETA(9) '(0.75 FIX)'; Table S2 'Q/F~weight 0.75 fixed'
+    cov_wt_vp <- fixed(1);    label("Allometric (WT) exponent on Vp/F (unitless)") # supplement s005.txt run 171 THETA(10) '(1 FIX)'; Table S2 'Vp/F~weight 1 fixed'
 
     # Covariate effects
-    e_dis_cmv_cl <- -0.280346; label("Log-effect of transplant-recipient-with-CMV status on CL/F (unitless)")  # supplement s005.txt run 171 THETA(17) [CL~CMV]; exp = 0.756 (Table S2 'CL/F~transplant patients with CMV' 0.756, 95% CI 0.690-0.827)
-    e_dose_ka    <- -1.9439;   label("Power exponent of maribavir dose on Ka, normalised at 800 mg (unitless)") # supplement s005.txt run 171 THETA(16) [KA~dose]; Table S2 'Ka~dose' -1.94 (95% CI -2.19 to -1.70)
+    cov_dis_cmv_cl <- -0.280346; label("Log-effect of transplant-recipient-with-CMV status on CL/F (unitless)")  # supplement s005.txt run 171 THETA(17) [CL~CMV]; exp = 0.756 (Table S2 'CL/F~transplant patients with CMV' 0.756, 95% CI 0.690-0.827)
+    cov_dose_ka    <- -1.9439;   label("Power exponent of maribavir dose on Ka, normalised at 800 mg (unitless)") # supplement s005.txt run 171 THETA(16) [KA~dose]; Table S2 'Ka~dose' -1.94 (95% CI -2.19 to -1.70)
 
     # CYP3A4 perpetrator co-medication effects on CL/F. Stored as logs of the
     # multiplicative factors so they enter the same log-scale sum as lcl; the
     # source writes them in power form as THETA(11)^CYP3AINH * THETA(12)^CYP3AIND.
     # Not tabulated in Table S2 (see covariateData notes), so no RSE/CI available.
-    e_cyp3a4_inh_cl <- log(0.700292); label("Log-effect of concomitant CYP3A4 inhibitor on CL/F (unitless)") # supplement s005.txt run 171 THETA(11) [CL~CYP3AINH] = 0.700292
-    e_cyp3a4_ind_cl <- log(2.24181);  label("Log-effect of concomitant CYP3A4 inducer on CL/F (unitless)")   # supplement s005.txt run 171 THETA(12) [CL~CYP3AIND] = 2.24181
+    cov_cyp3a4_inh_cl <- log(0.700292); label("Log-effect of concomitant CYP3A4 inhibitor on CL/F (unitless)") # supplement s005.txt run 171 THETA(11) [CL~CYP3AINH] = 0.700292
+    cov_cyp3a4_ind_cl <- log(2.24181);  label("Log-effect of concomitant CYP3A4 inducer on CL/F (unitless)")   # supplement s005.txt run 171 THETA(12) [CL~CYP3AIND] = 2.24181
 
     # Inter-individual variability: NONMEM $OMEGA BLOCK(6) over
     # ETA(1..6) = CL, Vc, Q, Vp, Ka, ALAG1 (supplement s005.txt run 171).
@@ -169,13 +169,13 @@ Sun_2023_maribavir <- function() {
     # exponent as LOG(WTBL/70)*THETA(n), which is identical to (WT/70)^THETA(n).
     # CYP3A4 perpetrator effects on CL/F: source form is
     # CL * THETA(11)^CYP3AINH * THETA(12)^CYP3AIND.
-    cyp3a4_cl <- exp(e_cyp3a4_inh_cl * CONMED_CYP3A4_INH + e_cyp3a4_ind_cl * CONMED_CYP3A4_IND)
+    cyp3a4_cl <- exp(cov_cyp3a4_inh_cl * CONMED_CYP3A4_INH + cov_cyp3a4_ind_cl * CONMED_CYP3A4_IND)
 
-    cl   <- exp(lcl + e_dis_cmv_cl * DIS_CMV + etalcl) * (WT / 70)^e_wt_cl * cyp3a4_cl
-    vc   <- exp(lvc + etalvc)                          * (WT / 70)^e_wt_vc
-    q    <- exp(lq  + etalq)                           * (WT / 70)^e_wt_q
-    vp   <- exp(lvp + etalvp)                          * (WT / 70)^e_wt_vp
-    ka   <- exp(lka + etalka) * (DOSE / 800)^e_dose_ka
+    cl   <- exp(lcl + cov_dis_cmv_cl * DIS_CMV + etalcl) * (WT / 70)^cov_wt_cl * cyp3a4_cl
+    vc   <- exp(lvc + etalvc)                          * (WT / 70)^cov_wt_vc
+    q    <- exp(lq  + etalq)                           * (WT / 70)^cov_wt_q
+    vp   <- exp(lvp + etalvp)                          * (WT / 70)^cov_wt_vp
+    ka   <- exp(lka + etalka) * (DOSE / 800)^cov_dose_ka
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

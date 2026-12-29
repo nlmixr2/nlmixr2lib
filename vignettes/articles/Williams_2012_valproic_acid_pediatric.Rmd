@@ -76,9 +76,9 @@ The table below collects those provenance lines for one-place review.
 | `lka` (sprinkle) | log(1.2), FIXED | Table I, THETA3, fixed |
 | `ltlag` (sprinkle) | log(1), FIXED | Table I, THETA4, fixed |
 | `lfdepot` | log(1), FIXED | Discussion: "approximately 100% bioavailability" |
-| `e_wt_cl_q`  | 0.75, FIXED | Table I, "WT power CL" and "WT power Q" |
-| `e_wt_vc_vp` | 1.0,  FIXED | Table I, "WT power Vc" and "WT power Vp" |
-| `e_age_vc`   | -0.267 | Table I, THETA11 = "AGE power Vc" (18.2% RSE; 95% bootstrap CI -0.378 to 0.211) |
+| `cov_wt_cl_q`  | 0.75, FIXED | Table I, "WT power CL" and "WT power Q" |
+| `cov_wt_vc_vp` | 1.0,  FIXED | Table I, "WT power Vc" and "WT power Vp" |
+| `cov_age_vc`   | -0.267 | Table I, THETA11 = "AGE power Vc" (18.2% RSE; 95% bootstrap CI -0.378 to 0.211) |
 | OMEGA(CL,Vc,Vp) block | 0.129 / 0.0397 / 0.0384 / 0.0777 / 0.144 / 1.02 | Table I, Final Model (omega^2_11, omega_21, omega^2_22, omega_31, omega_32, omega^2_33) |
 | `propSd` (default = TDM subset) | sqrt(0.121) = 0.348 | Table I, sigma^2_prop[TDM] = 0.121 (CV 34.8%) |
 | `propSd` (clinical-trial subset, documented) | sqrt(0.00214) = 0.0463 | Table I, sigma^2_prop[TRIAL] = 0.00214 (CV 4.6%) |

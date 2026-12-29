@@ -408,8 +408,8 @@ Sexton_2024_lanadelumab_qsp <- function() {
     lka <- fixed(log(0.0179)); label("Absorption rate constant after SC dosing (1/h)")            # MOESM7 line 42 (PK.ka mean 0.0179)
     lcl <- fixed(log(0.0249)); label("Apparent clearance at 70 kg (L/h)")                       # MOESM7 line 41 (PK.CL_F mean 0.0249)
     lvc <- fixed(log(12.8));   label("Apparent central volume at 70 kg (L)")                     # MOESM7 line 40 (PK.V_F mean 12.8)
-    e_wt_cl <- fixed(0.891);   label("Power exponent on (WT/70) for CL/F (unitless)")                 # MOESM7 line 41 (WT_exponent)
-    e_wt_vc <- fixed(0.717);   label("Power exponent on (WT/70) for V/F (unitless)")                  # MOESM7 line 40 (WT_exponent)
+    cov_wt_cl <- fixed(0.891);   label("Power exponent on (WT/70) for CL/F (unitless)")                 # MOESM7 line 41 (WT_exponent)
+    cov_wt_vc <- fixed(0.717);   label("Power exponent on (WT/70) for V/F (unitless)")                  # MOESM7 line 40 (WT_exponent)
     mw_lana <- fixed(150000);  label("Lanadelumab molecular weight (g/mol)")                          # MOESM7 line 17 (PK_MW)
 
     # ==================================================================
@@ -580,8 +580,8 @@ Sexton_2024_lanadelumab_qsp <- function() {
     # Lanadelumab PK (one-compartment, first-order SC absorption)
     # ------------------------------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     Cc <- central / vc                 # ug/mL (= mg/L)
     lana_nm <- central / vc / mw_lana * 1e6   # nM

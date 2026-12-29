@@ -113,9 +113,9 @@ Bae_2026_MIT001 <- function() {
     lfdepot <- log(0.82);  label("Subcutaneous bioavailability (fraction)")                          # Table 2, F
 
     # Covariate effects (Bae 2026 Table 2 footnotes a, b, c).
-    e_alt_cl <- -0.176;      label("Power exponent on (ALT / 16) for CL (unitless)")                    # Table 2, theta2, footnote a
-    e_wt_vp  <- fixed(1);    label("Power exponent on (WT / 68.4) for V2 (unitless)")                   # Footnote b prints no exponent: V2 = theta3 * (WT/68.4), i.e. linear in weight, not estimated
-    e_wt_vp2 <- 0.742;       label("Power exponent on (WT / 68.4) for V3 (unitless)")                   # Table 2, theta5, footnote c
+    cov_alt_cl <- -0.176;      label("Power exponent on (ALT / 16) for CL (unitless)")                    # Table 2, theta2, footnote a
+    cov_wt_vp  <- fixed(1);    label("Power exponent on (WT / 68.4) for V2 (unitless)")                   # Footnote b prints no exponent: V2 = theta3 * (WT/68.4), i.e. linear in weight, not estimated
+    cov_wt_vp2 <- 0.742;       label("Power exponent on (WT / 68.4) for V3 (unitless)")                   # Table 2, theta5, footnote c
 
     # Inter-individual variability. Table 2 reports each IIV as a percent CV,
     # converted here with omega^2 = log(CV^2 + 1). The report scale is pinned
@@ -139,10 +139,10 @@ Bae_2026_MIT001 <- function() {
   model({
     # Individual parameters. Covariate forms are exactly Bae 2026 Table 2
     # footnotes a-c; no covariate was retained on V1, Q12, Q13, Ka or F.
-    cl  <- exp(lcl  + etalcl)  * (ALT / 16)^e_alt_cl
+    cl  <- exp(lcl  + etalcl)  * (ALT / 16)^cov_alt_cl
     vc  <- exp(lvc  + etalvc)
-    vp  <- exp(lvp  + etalvp)  * (WT / 68.4)^e_wt_vp
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 68.4)^e_wt_vp2
+    vp  <- exp(lvp  + etalvp)  * (WT / 68.4)^cov_wt_vp
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 68.4)^cov_wt_vp2
     q   <- exp(lq   + etalq)
     q2  <- exp(lq2  + etalq2)
     ka  <- exp(lka)

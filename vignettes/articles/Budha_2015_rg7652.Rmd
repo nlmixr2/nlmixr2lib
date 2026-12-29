@@ -78,17 +78,17 @@ collects them in one place for review.
 | `lvc` (V/F)                 | 8.38 L    | Budha 2015 Table I (population PK final-model V/F)         |
 | `lvmax` (Vmax)              | 1.91 mg/d | Budha 2015 Table I (population PK final-model Vmax)        |
 | `lkm` (Km)                  | 4.29 ug/mL| Budha 2015 Table I (population PK final-model Km)          |
-| `e_age_ka`                  | -0.886    | Budha 2015 Table I footnote (Age ~ Ka)                     |
-| `e_wt_cl`                   |  0.813    | Budha 2015 Table I footnote (BW ~ CL/F)                    |
-| `e_wt_vc`                   |  0.288    | Budha 2015 Table I footnote (BW ~ V/F)                     |
+| `cov_age_ka`                  | -0.886    | Budha 2015 Table I footnote (Age ~ Ka)                     |
+| `cov_wt_cl`                   |  0.813    | Budha 2015 Table I footnote (BW ~ CL/F)                    |
+| `cov_wt_vc`                   |  0.288    | Budha 2015 Table I footnote (BW ~ V/F)                     |
 | BSV(Ka), BSV(CL), BSV(V)    | 0.257, 0.143, 0.0311 | Budha 2015 Table I BSV column (variances)      |
 | Proportional PK error       | 17.8%     | Budha 2015 Table I (proportional error)                    |
 | `lkdeg` (Kdeg)              | 0.0476/day| Budha 2015 Table II (Kdeg)                                 |
 | `lemax` (Emax)              | 1.95      | Budha 2015 Table II (Emax)                                 |
 | `lec50` (EC50)              | 13.8 ug/mL| Budha 2015 Table II (EC50)                                 |
 | `lldlc` (reference LDL-C)   | 145 mg/dL | Budha 2015 Results (median pre-dose baseline LDL-C)        |
-| `e_conmed_statin_mono_ldlc` | -0.648    | Budha 2015 Table II (Statin on screening LDLc)             |
-| `e_ldlc_emax`               | -1.49     | Budha 2015 Table II (Baseline ~ Emax)                      |
+| `cov_conmed_statin_mono_ldlc` | -0.648    | Budha 2015 Table II (Statin on screening LDLc)             |
+| `cov_ldlc_emax`               | -1.49     | Budha 2015 Table II (Baseline ~ Emax)                      |
 | omega^2 Kdeg, Emax, baseline| 0.162, 0.159, 0.0209 | Budha 2015 Table II OMEGA block (variances)     |
 | Proportional PD error       | 13.1%     | Budha 2015 Table II (proportional residual error)          |
 | PK ODE (1-cmt + MM elim)    | n/a       | Budha 2015 Methods, "Population PK and PD Models" equations|

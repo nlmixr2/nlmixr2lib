@@ -104,8 +104,8 @@ table below collects them in one place for review.
 | `addSd_PI`               | 7.82              | Table 3, sigma_PI = 7.82 mm |
 | `llambda_haz`            | log(0.00999)      | Table 3, lambda = 0.00999 |
 | `lalpha_haz`             | log(0.729)        | Table 3, alpha = 0.729 |
-| `e_pi_haz`               | 0.0782            | Table 3, q_PI = 0.0782 |
-| `e_pibase_haz`           | -0.00261          | Table 3, q_baseline = -0.00261 |
+| `cov_pi_haz`               | 0.0782            | Table 3, q_PI = 0.0782 |
+| `cov_pibase_haz`           | -0.00261          | Table 3, q_baseline = -0.00261 |
 | Saturable binding `Ctot = Cu + Bmax * Cu / (Km + Cu)` | (equation) | Methods, "Pharmacokinetic model" |
 | Sigmoid Emax drug effect | (equation) | Methods, "Model for PI" |
 | Multiplicative PI combination | (equation, image-encoded) | Methods, "Model for PI" |

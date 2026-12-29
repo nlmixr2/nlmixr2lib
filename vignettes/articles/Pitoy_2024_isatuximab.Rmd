@@ -104,19 +104,19 @@ The per-parameter provenance is also recorded as in-file comments in
 | `lkel_dexamethasone` (`KDEd`), virtual volume 76.3 L | `7.7/76.3*24` /day (fixed) | Supplement IV `mlxtran`; Methods (0.10 /h, Spoorenberg 2014) |
 | `lkel_pomalidomide` (`KDEp`), virtual volume `58.3*0.73` L | `8.52/58.3*24` /day (fixed) | Supplement IV `mlxtran`; Methods (0.15 /h, Li 2015) |
 | `lrbase` (`M0`) | 25.6 g/L (RSE 4%) | Table 3 |
-| `e_alb_rbase` (`beta_M0,ALBN`) | -1.8 (RSE 10%) | Table 3; centered on 35 g/L (overlapping Thai 2023 Table 2) |
-| `e_alpr_rbase` (`beta_M0,ALKN`) | -0.28 (RSE 27%) | Table 3; centered on ULN (1.0) |
-| `e_astr_rbase` (`beta_M0,ASTN`) | 0.16 (RSE 41%) | Table 3; centered on ULN (1.0) |
-| `e_bmpc_rbase` (`beta_M0,BMPC`) | 0.045 (RSE 45%) | Table 3; Table 2 median 30.0% |
-| `e_lines_rbase` (`beta_M0,LINE`) | 0.21 (RSE 33%) | Table 3; Table 2 median 4 |
-| `e_nigg_rbase` (`beta_M0,IGGTYPE_nonIgG`) | -0.26 (RSE 25%) | Table 3; Figure S5H |
-| `e_study_ted10893_rbase` (`beta_M0,STUD_TED10893`) | -0.36 (RSE 25%) | Table 3; Figure S5G |
+| `cov_alb_rbase` (`beta_M0,ALBN`) | -1.8 (RSE 10%) | Table 3; centered on 35 g/L (overlapping Thai 2023 Table 2) |
+| `cov_alpr_rbase` (`beta_M0,ALKN`) | -0.28 (RSE 27%) | Table 3; centered on ULN (1.0) |
+| `cov_astr_rbase` (`beta_M0,ASTN`) | 0.16 (RSE 41%) | Table 3; centered on ULN (1.0) |
+| `cov_bmpc_rbase` (`beta_M0,BMPC`) | 0.045 (RSE 45%) | Table 3; Table 2 median 30.0% |
+| `cov_lines_rbase` (`beta_M0,LINE`) | 0.21 (RSE 33%) | Table 3; Table 2 median 4 |
+| `cov_nigg_rbase` (`beta_M0,IGGTYPE_nonIgG`) | -0.26 (RSE 25%) | Table 3; Figure S5H |
+| `cov_study_ted10893_rbase` (`beta_M0,STUD_TED10893`) | -0.36 (RSE 25%) | Table 3; Figure S5G |
 | `lp` (`kg`) | 0.003 /day (RSE 12%) | Table 3 |
-| `e_nigg_p` (`beta_kg,IGGTYPE_nonIgG`) | 0.58 (RSE 33%) | Table 3 |
+| `cov_nigg_p` (`beta_kg,IGGTYPE_nonIgG`) | 0.58 (RSE 33%) | Table 3 |
 | `lkkill` (`ks`) | 0.017 /day (RSE 11%) | Table 3 |
-| `e_nigg_kkill` (`beta_ks,IGGTYPE_nonIgG`) | 0.634 (RSE 29%) | Table 3 |
+| `cov_nigg_kkill` (`beta_ks,IGGTYPE_nonIgG`) | 0.634 (RSE 29%) | Table 3 |
 | `llambda` (`R`) | 0.015 /day (RSE 12%) | Table 3 |
-| `e_cyto_high_risk_lambda` (`beta_R,CYTO_HighRisk`) | 1.23 (RSE 24%) | Table 3; Figure S5I |
+| `cov_cyto_high_risk_lambda` (`beta_R,CYTO_HighRisk`) | 1.23 (RSE 24%) | Table 3; Figure S5I |
 | `lec50` (`EC50`) | 0.516 umol/L (RSE 41%) | Table 3; Supplement IV `mlxtran` (`CiM` in umol/L) |
 | `lslope_dexamethasone` (`kDex`) | 9.35 L/umol (RSE 14%) | Table 3 |
 | `lslope_pomalidomide` (`kPom`) | 5.52 L/umol (RSE 23%) | Table 3 |
@@ -124,9 +124,9 @@ The per-parameter provenance is also recorded as in-file comments in
 | `addSd`, `propSd` | 0.46 g/L, 0.08 | Table 3 |
 | `lgamma_pfs` (`alpha`) | 1.86 (RSE 10%) | Table 3 |
 | `llambda_pfs` (`lambda`) | 293.3 days (RSE 27%) | Table 3 |
-| `e_mprotein_slope_pfs` (`beta_M`) | 14 day*L/g (RSE 9%) | Table 3 |
-| `e_b2m_pfs` (`beta_B2MBL`) | 0.52 (RSE 20%) | Table 3; Table 2 median 4.38 mg/L |
-| `e_dexamethasone_pfs` (`beta_DEX`) | -0.59 (RSE 20%) | Table 3; Figure S5J |
+| `cov_mprotein_slope_pfs` (`beta_M`) | 14 day*L/g (RSE 9%) | Table 3 |
+| `cov_b2m_pfs` (`beta_B2MBL`) | 0.52 (RSE 20%) | Table 3; Table 2 median 4.38 mg/L |
+| `cov_dexamethasone_pfs` (`beta_DEX`) | -0.59 (RSE 20%) | Table 3; Figure S5J |
 
 # Simulation set-up
 

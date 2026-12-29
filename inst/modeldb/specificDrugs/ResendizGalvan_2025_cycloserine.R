@@ -50,7 +50,7 @@ ResendizGalvan_2025_cycloserine <- function() {
         "Results: 'For a typical male with an FFM of 38.6 kg'), which is",
         "the value the model normalises by. Applied to the summed renal +",
         "non-renal clearance (exponent 0.75) and to central volume",
-        "(exponent 1); see e_ffm_cl / e_ffm_vc in ini() for the",
+        "(exponent 1); see cov_ffm_cl / cov_ffm_vc in ini() for the",
         "exponent-provenance note.",
         sep = " "
       ),
@@ -197,15 +197,15 @@ ResendizGalvan_2025_cycloserine <- function() {
     # exponents and Table 2 contains no exponent row (i.e. they were not
     # estimated). They are therefore the standard theory-based allometric
     # values, fixed here as such and flagged in the vignette Errata.
-    e_ffm_cl <- fixed(0.75); label("FFM allometric exponent on total clearance (unitless)")   # Methods: 'Allometric scaling ... on disposition parameters'; standard theory-based value, not printed in the source
-    e_ffm_vc <- fixed(1.0);  label("FFM allometric exponent on central volume (unitless)")    # Methods: 'Allometric scaling ... on disposition parameters'; standard theory-based value, not printed in the source
+    cov_ffm_cl <- fixed(0.75); label("FFM allometric exponent on total clearance (unitless)")   # Methods: 'Allometric scaling ... on disposition parameters'; standard theory-based value, not printed in the source
+    cov_ffm_vc <- fixed(1.0);  label("FFM allometric exponent on central volume (unitless)")    # Methods: 'Allometric scaling ... on disposition parameters'; standard theory-based value, not printed in the source
 
     # ---- Effect of an unobserved dose on the BOV magnitude ---------------
     # Multiplies the BOV standard deviation (not the variance) of every
     # absorption parameter on occasions that follow a self-reported dose
     # taken at home. Same construction as the covariate-on-variability
     # thetas in Wojciechowski_2023_ritlecitinib_*.R.
-    e_occunobs_iov <- 2.26; label("Fold change in the BOV SD of the absorption parameters on unobserved-dose occasions (unitless)") # Table 2: variability factor for unobserved doses = 2.26 (95% CI 1.97-2.54); footnote d: 'applies to the BOV of absorption rate constant, mean transit time, and bioavailability for self-reported doses taken at home on days prior to blood sampling'
+    cov_occunobs_iov <- 2.26; label("Fold change in the BOV SD of the absorption parameters on unobserved-dose occasions (unitless)") # Table 2: variability factor for unobserved doses = 2.26 (95% CI 1.97-2.54); footnote d: 'applies to the BOV of absorption rate constant, mean transit time, and bioavailability for self-reported doses taken at home on days prior to blood sampling'
 
     # ---- Between-subject variability ------------------------------------
     # Table 2 footnote f states the reported %CV is computed as
@@ -253,9 +253,9 @@ ResendizGalvan_2025_cycloserine <- function() {
     # 2. Per-occasion BOV etas on the absorption parameters. The
     #    unobserved-dose occasion carries the 2.26-fold inflated SD; the
     #    observed-dose occasion carries the Table 2 SD unmodified.
-    iov_ka  <- oc1 * e_occunobs_iov * etaiov_ka_1  + oc2 * etaiov_ka_2
-    iov_mtt <- oc1 * e_occunobs_iov * etaiov_mtt_1 + oc2 * etaiov_mtt_2
-    iov_fdepot <- oc1 * e_occunobs_iov * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
+    iov_ka  <- oc1 * cov_occunobs_iov * etaiov_ka_1  + oc2 * etaiov_ka_2
+    iov_mtt <- oc1 * cov_occunobs_iov * etaiov_mtt_1 + oc2 * etaiov_mtt_2
+    iov_fdepot <- oc1 * cov_occunobs_iov * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
 
     # 3. Renal function. The Cockcroft-Gault creatinine clearance is
     #    recomputed with the cohort median weight (56 kg) and the male
@@ -269,8 +269,8 @@ ResendizGalvan_2025_cycloserine <- function() {
 
     # 4. Body-size scaling on the disposition parameters, referenced to the
     #    typical FFM of 38.6 kg.
-    fsize_cl <- (FFM / 38.6)^e_ffm_cl
-    fsize_vc <- (FFM / 38.6)^e_ffm_vc
+    fsize_cl <- (FFM / 38.6)^cov_ffm_cl
+    fsize_vc <- (FFM / 38.6)^cov_ffm_vc
 
     # 5. Individual disposition parameters. Total clearance is the renal arm
     #    (scaled by RF) plus the non-renal arm, with the allometric size

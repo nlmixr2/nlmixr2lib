@@ -84,11 +84,11 @@ reproduced here (Table 3).
 | `vc` at 1 kg (mL)         | 40.1 (fixed) | 58.4 (fixed) | Table 3 (Tables S1/S2) |
 | `vp` at 1 kg (mL)         | 45.6 (fixed) | --   | Table 3 (Table S1) |
 | `q` at 1 kg (mL/h)        | 1.02  | --     | Table 3 |
-| exponent `e_wt_kel_mrna`  | -0.14 | -0.042 | Table 3 |
-| exponent `e_wt_ksyn`      | -0.43 | -0.59  | Table 3 |
-| exponent `e_wt_cl`        | 0.79  | 0.80   | Table 3 |
-| exponent `e_wt_vc`/`e_wt_vp` | 1 (fixed) | 1 (fixed) | Table 3 |
-| exponent `e_wt_q`         | 1.03  | --     | Table 3 |
+| exponent `cov_wt_kel_mrna`  | -0.14 | -0.042 | Table 3 |
+| exponent `cov_wt_ksyn`      | -0.43 | -0.59  | Table 3 |
+| exponent `cov_wt_cl`        | 0.79  | 0.80   | Table 3 |
+| exponent `cov_wt_vc`/`cov_wt_vp` | 1 (fixed) | 1 (fixed) | Table 3 |
+| exponent `cov_wt_q`         | 1.03  | --     | Table 3 |
 | `d/dt(lnp_mrna)`, `d/dt(central)`, `d/dt(peripheral1)` | eqs 2-4 | eqs 2-3 | Table 2 |
 
 Single-species estimates (Tables S3-S5) are traced in the respective files.

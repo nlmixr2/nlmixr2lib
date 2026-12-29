@@ -107,9 +107,9 @@ The same information is available programmatically via
 | `lvp` | log(560) L | Table 2, V3/F |
 | `ltlag` | log(0.408) h | Table 2, Tlag |
 | `lfdepot` | fixed(log(0.95)) | Table 2, 'F 0.95 FIX'; Methods |
-| `e_conmed_ppi_f` | 0.724 | Table 2, theta PPI-F; footnote `F = TVF x theta^PPI` |
-| `e_crcl_cl` | 0.00791 per mL/min/1.73 m^2 | Table 2, theta eGFR-CL; footnote and Equation 4, centred at 57 |
-| `e_alb_vc` | -7.31 | Table 2, theta ALB-V2; footnote and Equation 3, centred at 40 g/L |
+| `cov_conmed_ppi_f` | 0.724 | Table 2, theta PPI-F; footnote `F = TVF x theta^PPI` |
+| `cov_crcl_cl` | 0.00791 per mL/min/1.73 m^2 | Table 2, theta eGFR-CL; footnote and Equation 4, centred at 57 |
+| `cov_alb_vc` | -7.31 | Table 2, theta ALB-V2; footnote and Equation 3, centred at 40 g/L |
 | `etalka` | 0.158904 | Table 2, IIV of Ka 41.5%; `log(1 + 0.415^2)` |
 | `etalcl` | 0.156785 | Table 2, IIV of CL/F 41.2% |
 | `etalvc` | 1.499227 | Table 2, IIV of V2/F 186.5% |

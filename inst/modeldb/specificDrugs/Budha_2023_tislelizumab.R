@@ -112,17 +112,17 @@ Budha_2023_tislelizumab <- function() {
     lvp2 <- log(2.10);  label("Peripheral2 volume of distribution (L)")              # Budha 2023 Table 3, exp(theta6) = 2.10 L
 
     # Covariate effects on CL (Budha 2023 Equation 5)
-    e_wt_cl        <-  0.565;  label("Power exponent of WT on CL (unitless)")                            # Budha 2023 Table 3, theta7
-    e_alb_cl       <- -0.457;  label("Power exponent of ALB on CL (unitless)")                           # Budha 2023 Table 3, theta10
-    e_tumsz_cl     <-  0.0735; label("Power exponent of TUMSZ on CL (unitless)")                         # Budha 2023 Table 3, theta11
-    e_ada_cl       <-  0.111;  label("Exponential coefficient of ADA-positive on CL (unitless)")         # Budha 2023 Table 3, theta13
-    e_tumtp_gc_cl  <-  0.069;  label("Exponential coefficient of gastric cancer tumor type on CL (unitless)") # Budha 2023 Table 3, theta14
-    e_tumtp_chl_cl <- -0.216;  label("Exponential coefficient of cHL tumor type on CL (unitless)")       # Budha 2023 Table 3, theta15
+    cov_wt_cl        <-  0.565;  label("Power exponent of WT on CL (unitless)")                            # Budha 2023 Table 3, theta7
+    cov_alb_cl       <- -0.457;  label("Power exponent of ALB on CL (unitless)")                           # Budha 2023 Table 3, theta10
+    cov_tumsz_cl     <-  0.0735; label("Power exponent of TUMSZ on CL (unitless)")                         # Budha 2023 Table 3, theta11
+    cov_ada_cl       <-  0.111;  label("Exponential coefficient of ADA-positive on CL (unitless)")         # Budha 2023 Table 3, theta13
+    cov_tumtp_gc_cl  <-  0.069;  label("Exponential coefficient of gastric cancer tumor type on CL (unitless)") # Budha 2023 Table 3, theta14
+    cov_tumtp_chl_cl <- -0.216;  label("Exponential coefficient of cHL tumor type on CL (unitless)")       # Budha 2023 Table 3, theta15
 
     # Covariate effects on Vc (Budha 2023 Equation 6)
-    e_wt_vc   <-  0.397;  label("Power exponent of WT on Vc (unitless)")                          # Budha 2023 Table 3, theta8
-    e_sexf_vc <- -0.116;  label("Exponential coefficient of female sex on Vc (unitless)")         # Budha 2023 Table 3, theta9
-    e_age_vc  <-  0.0966; label("Power exponent of AGE on Vc (unitless)")                         # Budha 2023 Table 3, theta12
+    cov_wt_vc   <-  0.397;  label("Power exponent of WT on Vc (unitless)")                          # Budha 2023 Table 3, theta8
+    cov_sexf_vc <- -0.116;  label("Exponential coefficient of female sex on Vc (unitless)")         # Budha 2023 Table 3, theta9
+    cov_age_vc  <-  0.0966; label("Power exponent of AGE on Vc (unitless)")                         # Budha 2023 Table 3, theta12
 
     # IIV: omega^2 = log(CV^2 + 1). CL-Vc block is correlated (covariance 0.020 on log-scale).
     # V2 and V3 IIV are retained per the paper despite high shrinkage (55.8% and 44.4%).
@@ -141,17 +141,17 @@ Budha_2023_tislelizumab <- function() {
     # non-cHL / non-GC tumor. Power effects act on log-transformed continuous covariates in NONMEM,
     # which translate to (COV / ref)^exponent in linear space. Categorical effects act exponentially.
     cl <- exp(lcl + etalcl) *
-      (WT    / 65)^e_wt_cl *
-      (ALB   / 41)^e_alb_cl *
-      (TUMSZ / 63)^e_tumsz_cl *
-      exp(e_ada_cl       * ADA_POS) *
-      exp(e_tumtp_gc_cl  * TUMTP_GASTRIC) *
-      exp(e_tumtp_chl_cl * TUMTP_HODGKIN_CLASSICAL)
+      (WT    / 65)^cov_wt_cl *
+      (ALB   / 41)^cov_alb_cl *
+      (TUMSZ / 63)^cov_tumsz_cl *
+      exp(cov_ada_cl       * ADA_POS) *
+      exp(cov_tumtp_gc_cl  * TUMTP_GASTRIC) *
+      exp(cov_tumtp_chl_cl * TUMTP_HODGKIN_CLASSICAL)
 
     vc <- exp(lvc + etalvc) *
-      (WT  / 65)^e_wt_vc *
-      (AGE / 60)^e_age_vc *
-      exp(e_sexf_vc * SEXF)
+      (WT  / 65)^cov_wt_vc *
+      (AGE / 60)^cov_age_vc *
+      exp(cov_sexf_vc * SEXF)
 
     q   <- exp(lq)
     vp  <- exp(lvp + etalvp)

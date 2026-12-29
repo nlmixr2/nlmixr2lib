@@ -73,23 +73,23 @@ str(mod_pd()$population)
 |----------------------|-------|-----------------|
 | Two-compartment disposition, separate oral and IV states | -- | Figure 2; Appendix S1 `$MODEL` (PODEPO, IVCENTR, IVPER1, POCENTR, POPER1) |
 | `lcl` | 6.72 L/h | Table 2 'CL' |
-| `e_psoriasis_cl` | 0.773 | Table 2 'Multiplier for patients on CL' |
+| `cov_psoriasis_cl` | 0.773 | Table 2 'Multiplier for patients on CL' |
 | `lvc`, `lq`, `lvp` | 19.5 L, 23.1 L/h, 169 L | Table 2 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Table 2, footnote b (70 kg) |
-| `e_crp_cl`, `e_ast_cl` | -0.120, -0.232 | Table 2; centring 0.305 mg/L and 13 U/L from Appendix S1 `CLBCRP` / `CLBAST` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Table 2, footnote b (70 kg) |
+| `cov_crp_cl`, `cov_ast_cl` | -0.120, -0.232 | Table 2; centring 0.305 mg/L and 13 U/L from Appendix S1 `CLBCRP` / `CLBAST` |
 | `logitfdepot_study0030/0002/0032/0033` | 0.553, 0.652, 0.429, 0.487 | Table 2 'F for study ...'; Appendix S1 THETA(9), THETA(29)-THETA(31) |
-| `e_fed_fdepot`, `e_icf_fdepot`, `e_bid_fdepot` | 0.586, 0.287, -0.448 | Table 2 (logit scale) |
-| `e_dose_fdepot_hvfasted/hvfed/pso` | -0.00618, -0.00514, -0.00517 /mg | Table 2; slope x (dose - 50 mg), Appendix S1 `TVDEFF` |
+| `cov_fed_fdepot`, `cov_icf_fdepot`, `cov_bid_fdepot` | 0.586, 0.287, -0.448 | Table 2 (logit scale) |
+| `cov_dose_fdepot_hvfasted/hvfed/pso` | -0.00618, -0.00514, -0.00517 /mg | Table 2; slope x (dose - 50 mg), Appendix S1 `TVDEFF` |
 | `ltlag` | 0.167 h (fixed) | Table 2 't lagmain' |
-| `ld1`, `e_fed_d1`, `e_dose_d1` | 0.538 h, 3.52, -0.591 | Table 2; dose power on fed doses only, Appendix S1 `TVD1` |
-| `lka`, `e_fed_ka`, `e_icf_ka`, `e_study0032_ka` | 0.203 /h, 1.25, 0.391, 0.575 | Table 2; Appendix S1 `KAFORM`, `KASTUD` |
-| `logitffo`, `e_study0033_ffo` | 1 - 0.218, +0.850 | Table 2 'F slow' 0.218 and its study 1407-0033 shift -0.850, written for the complement |
+| `ld1`, `cov_fed_d1`, `cov_dose_d1` | 0.538 h, 3.52, -0.591 | Table 2; dose power on fed doses only, Appendix S1 `TVD1` |
+| `lka`, `cov_fed_ka`, `cov_icf_ka`, `cov_study0032_ka` | 0.203 /h, 1.25, 0.391, 0.575 | Table 2; Appendix S1 `KAFORM`, `KASTUD` |
+| `logitffo`, `cov_study0033_ffo` | 1 - 0.218, +0.850 | Table 2 'F slow' 0.218 and its study 1407-0033 shift -0.850, written for the complement |
 | `ltlag2`, `ld2` | 11.5 h, 17.9 h | Table 2 't lagslow', 'D 0slow' |
 | IIV CL, Vc, ka, F, D1, Fslow | SD 0.417, 0.739, 0.285, 0.420, 0.760, 0.774 | Table 2; Appendix S1 `$OMEGA` |
 | `etaRUV` | SD 0.408 | Table 2; on the proportional residual only (Appendix S1 `IIVRUV`) |
 | Residual strata (prop / add): fasted healthy, patients, fed, IV microtracer | 0.134 / 2.03, 0.203 / 5.34, 0.173 / 2.84, 0.377 / 0.0316 (fixed) | Table 2; additive SDs in multiples of LLOQ (Appendix S1 `ADD = EPS*(LOQ/1)`) |
 | Observation: IV states only when `ROUTE_ORAL = 0`, else oral + IV | -- | Appendix S1 `$ERROR` `IPRED` |
-| `e_predose_ruv` | 1.27 | Table 2 'Multiplier for Ctrough on residual unexplained variability' |
+| `cov_predose_ruv` | 1.27 | Table 2 'Multiplier for Ctrough on residual unexplained variability' |
 | mg to nmol | 1877.5 nmol/mg | Appendix S1 dataset: AMT 93875.56 nmol for DOSE 50 mg |
 
 ## PASI model (`Ooi_2023_bevurogant_pasi`)
@@ -102,7 +102,7 @@ str(mod_pd()$population)
 | `addSd_pasiprobit` (scaling g) | 0.0981 | Table 3 'Scaling parameter' |
 | `logitrbase` | -0.780 | Table 3 'Baseline' |
 | `boxcox_rbase` | 3.03 | Table 3 'Box-Cox coefficient for baseline' |
-| `e_spga_rbase` | 0.154 | Table 3 'Baseline sPGA effect on baseline' |
+| `cov_spga_rbase` | 0.154 | Table 3 'Baseline sPGA effect on baseline' |
 | `pmax` | 0 (fixed) | Table 3 'Maximum placebo response' |
 | `logitimax_bionaive/nonil17/il17` | 0.411, 0.284, 0.186 | Table 3 'I max for ...' |
 | `lic50` | 490 nmol/L | Table 3 'IC50' |
@@ -162,7 +162,7 @@ CAV = 199.84 nmol/L next to an individual apparent clearance of 19.573 L/h on
 50 mg once daily, which is exactly the dose in nmol divided by CL/F x 24 h.
 
 ```{r arithmetic-checks}
-cl_pat <- exp(ui_pk$theta[["lcl"]]) * ui_pk$theta[["e_psoriasis_cl"]]
+cl_pat <- exp(ui_pk$theta[["lcl"]]) * ui_pk$theta[["cov_psoriasis_cl"]]
 cav_mock <- 50 * 93875.56 / 50 / (19.57283 * 24)
 c(cl_patient = cl_pat, cav_mock = cav_mock)
 stopifnot(abs(cl_pat - 5.19) < 0.01, abs(cav_mock - 199.84) < 0.01)
@@ -354,9 +354,9 @@ typ <- expand.grid(icf = c(0, 1), arm = c("200 mg QD fed", "400 mg QD fed", "200
   dplyr::left_join(arms |> dplyr::mutate(arm = as.character(arm)), by = "arm")
 th <- ui_pk$theta
 typ$cav_typ <- with(typ, {
-  lf <- th[["logitfdepot_study0030"]] + th[["e_fed_fdepot"]] + th[["e_icf_fdepot"]] * icf +
-    th[["e_bid_fdepot"]] * (tau == 12) + th[["e_dose_fdepot_pso"]] * (dose - 50)
-  cl <- exp(th[["lcl"]]) * th[["e_psoriasis_cl"]] * (2.27 / 0.305)^th[["e_crp_cl"]]
+  lf <- th[["logitfdepot_study0030"]] + th[["cov_fed_fdepot"]] + th[["cov_icf_fdepot"]] * icf +
+    th[["cov_bid_fdepot"]] * (tau == 12) + th[["cov_dose_fdepot_pso"]] * (dose - 50)
+  cl <- exp(th[["lcl"]]) * th[["cov_psoriasis_cl"]] * (2.27 / 0.305)^th[["cov_crp_cl"]]
   plogis(lf) * dose * 93875.56 / 50 / (cl * tau)
 })
 typ <- typ |>

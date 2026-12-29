@@ -74,8 +74,8 @@ Simeoli_2024_budesonide <- function() {
     logitffo_mix2 <- qlogis(1 - 0.94); label("Logit of the first-order fraction F1 = 1 - F2, prevalent zero-order class (unitless)") # Table S1: F2 (group with prevalent zero-order absorption) = theta7 = 0.94 (1.2%)
 
     # Allometric exponents fixed in the Table S1 equations
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/73) on CL/F and Q/F (unitless)") # Table S1 equations: (Weight/73)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/73) on V2/F and V3/F (unitless)") # Table S1 equations: (Weight/73)^1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/73) on CL/F and Q/F (unitless)") # Table S1 equations: (Weight/73)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/73) on V2/F and V3/F (unitless)") # Table S1 equations: (Weight/73)^1
 
     # IIV: omega^2 values from Table S1 (CV% in brackets = sqrt(exp(omega^2) - 1))
     etalcl ~ 0.878 # Table S1: IIV CL/F omega^2 = 0.878 (17.1%) [118.6%]
@@ -90,10 +90,10 @@ Simeoli_2024_budesonide <- function() {
 
   model({
     # Individual parameters; allometric scaling to 73 kg (Table S1 equations)
-    cl <- exp(lcl + etalcl) * (WT / 73)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 73)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 73)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 73)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 73)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 73)^cov_wt_vc_vp
     ka <- exp(lka)
     d2 <- exp(ld2)
     tlag <- exp(ltlag)

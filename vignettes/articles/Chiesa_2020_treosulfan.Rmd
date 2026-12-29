@@ -78,10 +78,10 @@ identifies the block as final rather than initial estimates.
 | `lvc` (V1, 70 kg) | 35.5482 L | Suppl. 5 `$THETA (0,35.5482)`; Table 2 35.55 |
 | `lq` (Q, 70 kg) | 9.36276 L/h | Suppl. 5 `$THETA (0,9.36276)`; Table 2 9.36 |
 | `lvp` (V2, 70 kg) | 9.89182 L | Suppl. 5 `$THETA (0,9.89182)`; Table 2 9.89 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'PK model building'; Suppl. 5 `WTCL`, `WTV` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods 'PK model building'; Suppl. 5 `WTCL`, `WTV` |
 | `tmat50` | 38.0144 weeks | Suppl. 5 `$THETA (20,38.0144,80)`; Table 2 theta_a 38.01 |
 | `pma_hill` | 2.11914 | Suppl. 5 `$THETA (0.5,2.11914,10)`; Table 2 theta_gamma 2.12 |
-| `e_creat_cl` | -0.30042 | Suppl. 5 `$THETA -0.30042`; Table 2 theta_c -0.3 |
+| `cov_creat_cl` | -0.30042 | Suppl. 5 `$THETA -0.30042`; Table 2 theta_c -0.3 |
 | `etalcl + etalvc` | 0.09057, 0.108607, 0.144922 | Suppl. 5 `$OMEGA BLOCK(2)`; Table 2 30% / 38% / 0.95 |
 | `etalq` | 0 (held) | Suppl. 5 `$OMEGA 0 FIX` |
 | `etalvp` | 0.18708 | Suppl. 5 `$OMEGA 0.18708`; Table 2 43% |
@@ -90,17 +90,17 @@ identifies the block as final rather than initial estimates.
 | `addSd` | 0.959618 mg/L | Suppl. 5 `$SIGMA 0.920867` (sqrt); Table 2 prints the variance 0.92 |
 | `fmat = 1/(1 + (tmat50/PAGE)^pma_hill)` | n/a | Methods maturation equation; Suppl. 5 `AGEF` |
 | `creat_ref` (Ceriotti + adolescent lines) | n/a | Methods; Suppl. 5 `MSCR` |
-| `f_creat = (CREAT/creat_ref)^e_creat_cl` | n/a | Methods covariate equation; Suppl. 5 `SCOV` |
+| `f_creat = (CREAT/creat_ref)^cov_creat_cl` | n/a | Methods covariate equation; Suppl. 5 `SCOV` |
 | `cl`, `vc`, `q`, `vp` | n/a | Suppl. 5 `$PK` (Q carries `WTCL` but not `AGEF`) |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Suppl. 5 `ADVAN3 TRANS1` |
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | Suppl. 5 `$ERROR Y = IPRED*(1+EPS(1)) + EPS(2)` |
 | `cloglog_ref` | -138.16 | Table 2 b0 -138; refined from the Results probabilities (below) |
-| `e_logauc_cloglog` | 32.7 | Table 2 b1 32.7 |
-| `e_logauc_cloglog_quad` | -1.92752 | Table 2 b2 -1.9; refined so the maximum is at 4,829 mg*h/L (below) |
+| `cov_logauc_cloglog` | 32.7 | Table 2 b1 32.7 |
+| `cov_logauc_cloglog_quad` | -1.92752 | Table 2 b2 -1.9; refined so the maximum is at 4,829 mg*h/L (below) |
 | `prob = 1 - exp(-exp(b0 + b1 logAUC + b2 logAUC^2))` | n/a | Methods 'Statistical analysis of PDs'; Results (complementary log-log link) |
-| mortality `e_auc_haz` | log(1.32) | Table 3 multivariable, per g*h/L |
-| mortality `e_hsct_hla_mismatch_haz` | log(3.35) | Table 3 multivariable 'Donor - MMFD/MMUD' |
-| engraftment `e_auc_haz` | log(0.61) | Table 3 univariable, engraftment column, per g*h/L |
+| mortality `cov_auc_haz` | log(1.32) | Table 3 multivariable, per g*h/L |
+| mortality `cov_hsct_hla_mismatch_haz` | log(3.35) | Table 3 multivariable 'Donor - MMFD/MMUD' |
+| engraftment `cov_auc_haz` | log(0.61) | Table 3 univariable, engraftment column, per g*h/L |
 
 The variance components reproduce Table 2 as `sqrt(variance)`:
 

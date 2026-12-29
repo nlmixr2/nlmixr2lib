@@ -84,11 +84,11 @@ pointing at its origin. They are collected here for review.
 | `lvc` (Vc/F) | 10.38 L | Table 3, "Vc/F (L)", RSE 2.07% |
 | `lq` (Q/F) | 1.93 L/h | Table 3, "Q/F (L.h-1)", RSE 4.25% |
 | `lvp` (Vp/F) | 10.22 L | Table 3, "Vp/F (L)", RSE 3.21% |
-| `e_fed_highfat_ka` | -2.04 | Table 3, "Food_ka1", RSE 8% |
-| `e_fed_highfat_ka2` | -1.08 | Table 3, "Food_ka2", RSE 19.9% |
-| `e_fed_highfat_tlag` | 0.73 | Table 3, "Food_Tlag1", RSE 18.2% |
-| `e_wt_vc` | 0.58 | Table 3, "WT_Vc/F", RSE 27.9% |
-| `e_wt_vp` | 1.15 | Table 3, "WT_Vp/F", RSE 22.5% |
+| `cov_fed_highfat_ka` | -2.04 | Table 3, "Food_ka1", RSE 8% |
+| `cov_fed_highfat_ka2` | -1.08 | Table 3, "Food_ka2", RSE 19.9% |
+| `cov_fed_highfat_tlag` | 0.73 | Table 3, "Food_Tlag1", RSE 18.2% |
+| `cov_wt_vc` | 0.58 | Table 3, "WT_Vc/F", RSE 27.9% |
+| `cov_wt_vp` | 1.15 | Table 3, "WT_Vp/F", RSE 22.5% |
 | `addSd` | 2.14 ng/mL | Table 3, "Add. (ng/mL)", RSE 5.82% |
 | `propSd` | 0.12 | Table 3, "Prop.", RSE 2.27% |
 | All nine `eta*` variances | CV% column | Table 3, "IIV (CV%) (RSE%)"; converted as omega^2 = log(CV^2 + 1) |

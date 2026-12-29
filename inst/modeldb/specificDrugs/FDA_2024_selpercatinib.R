@@ -234,18 +234,18 @@ FDA_2024_selpercatinib <- function() {
     # Conclusions name weight as a covariate). Fixed values and the 70 kg
     # reference carried from the sponsor's adult model, Liu 2025 Methods
     # 'Population PK Analysis' and Table 2 covariate functions.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F, reference 70 kg (unitless)")  # carried from Liu 2025 Methods / Table 2
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F and Vp/F, reference 70 kg (unitless)") # carried from Liu 2025 Methods / Table 2
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F, reference 70 kg (unitless)")  # carried from Liu 2025 Methods / Table 2
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F and Vp/F, reference 70 kg (unitless)") # carried from Liu 2025 Methods / Table 2
 
     # Covariate effects, printed as percentages and entered as fractions.
     # Table 19.5 footnote b: CL = CL_pop x (1 + effect) for the MTC and
     # 'other' tumor types against the NSCLC+TC reference. The dose effect
     # is per mg around 160 mg (centring carried from Liu 2025 Table S2
     # footnote b).
-    e_dose_cl           <- -0.0025 ; label("Linear effect of dose on CL/F per mg above 160 mg (1/mg)")     # Table 19.5 'Effect of dose on CL/F (%/mg)' = -0.25 (RSE 184%), /100
-    e_tumtp_mtc_cl      <- 0.18    ; label("Fractional change in CL/F for medullary thyroid cancer (fraction)") # Table 19.5 'Effect of MTC tumor type on CL/F (%)' = 18 (RSE 23%), /100
-    e_tumtp_other_cl    <- 0.11    ; label("Fractional change in CL/F for other tumor types (fraction)")   # Table 19.5 'Effect of other tumor types on CL/F (%)' = 11 (RSE 49%), /100
-    e_race_asian_fdepot <- 0.16    ; label("Fractional change in Frel for Asian race (fraction)")          # Table 19.5 'Effect of Asian race on Frel (%)' = 16 (RSE 20%), /100
+    cov_dose_cl           <- -0.0025 ; label("Linear effect of dose on CL/F per mg above 160 mg (1/mg)")     # Table 19.5 'Effect of dose on CL/F (%/mg)' = -0.25 (RSE 184%), /100
+    cov_tumtp_mtc_cl      <- 0.18    ; label("Fractional change in CL/F for medullary thyroid cancer (fraction)") # Table 19.5 'Effect of MTC tumor type on CL/F (%)' = 18 (RSE 23%), /100
+    cov_tumtp_other_cl    <- 0.11    ; label("Fractional change in CL/F for other tumor types (fraction)")   # Table 19.5 'Effect of other tumor types on CL/F (%)' = 11 (RSE 49%), /100
+    cov_race_asian_fdepot <- 0.16    ; label("Fractional change in Frel for Asian race (fraction)")          # Table 19.5 'Effect of Asian race on Frel (%)' = 16 (RSE 20%), /100
 
     # IIV printed as CV%; entered as log-normal variances omega^2 =
     # log(CV^2 + 1), the convention used for the same sponsor's model in
@@ -265,14 +265,14 @@ FDA_2024_selpercatinib <- function() {
     # Individual parameters. Tumor-type multiplier per Table 19.5 footnote b;
     # allometry, dose centring and Frel anchor per the sponsor's adult model
     # (Liu 2025 Table 2 covariate functions).
-    tumor_cl <- 1 + e_tumtp_mtc_cl * TUMTP_MTC + e_tumtp_other_cl * TUMTP_OTHER
-    cl <- exp(lcl + etalcl) * (1 + e_dose_cl * (DOSE - 160)) * tumor_cl * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
+    tumor_cl <- 1 + cov_tumtp_mtc_cl * TUMTP_MTC + cov_tumtp_other_cl * TUMTP_OTHER
+    cl <- exp(lcl + etalcl) * (1 + cov_dose_cl * (DOSE - 160)) * tumor_cl * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
-    fdepot <- exp(lfdepot) * (1 + e_race_asian_fdepot * RACE_ASIAN)
+    fdepot <- exp(lfdepot) * (1 + cov_race_asian_fdepot * RACE_ASIAN)
 
     kel <- cl / vc
     k12 <- q / vc

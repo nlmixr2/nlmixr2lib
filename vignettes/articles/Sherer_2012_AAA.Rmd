@@ -75,14 +75,14 @@ parameter values from Sherer 2012 Table 3:
 
 | Equation / parameter | Value (95% CrI) | Source location |
 |----------------------|----------------:|-----------------|
-| `e_aaadiam_b0` (slope of beta0 on Y(0)/median Y(0)) | 32.6 mm (32.5, 32.7) | Table 3 row 1 |
+| `cov_aaadiam_b0` (slope of beta0 on Y(0)/median Y(0)) | 32.6 mm (32.5, 32.7) | Table 3 row 1 |
 | `b1_int` (beta1 offset from covariate effects) | -1.61 mm/year (-3.08, -0.30) | Table 3 row 2 |
-| `e_aaadiam_b1` (beta1 effect of Y(0)/median Y(0)) | 2.03 mm/year (0.87, 3.40) | Table 3 row 3 |
-| `e_ddimer_b1` (beta1 effect of log10 D-dimer / median log10 D-dimer) | 0.90 mm/year (0.11, 1.64) | Table 3 row 4 |
+| `cov_aaadiam_b1` (beta1 effect of Y(0)/median Y(0)) | 2.03 mm/year (0.87, 3.40) | Table 3 row 3 |
+| `cov_ddimer_b1` (beta1 effect of log10 D-dimer / median log10 D-dimer) | 0.90 mm/year (0.11, 1.64) | Table 3 row 4 |
 | `b2_int` (beta2 offset from covariate effects) | -1.05 /year (-1.52, -0.53) | Table 3 row 5 |
-| `e_aaadiam_b2` (beta2 effect of Y(0)/median Y(0)) | 0.59 /year (0.11, 1.03) | Table 3 row 6 |
-| `e_ddimer_b2` (beta2 effect of log10 D-dimer / median log10 D-dimer) | 0.37 /year (0.13, 0.62) | Table 3 row 7 |
-| `e_diab_b2` (beta2 effect for diabetes = 1) | -0.32 /year (-0.45, -0.18) | Table 3 row 8 |
+| `cov_aaadiam_b2` (beta2 effect of Y(0)/median Y(0)) | 0.59 /year (0.11, 1.03) | Table 3 row 6 |
+| `cov_ddimer_b2` (beta2 effect of log10 D-dimer / median log10 D-dimer) | 0.37 /year (0.13, 0.62) | Table 3 row 7 |
+| `cov_diab_b2` (beta2 effect for diabetes = 1) | -0.32 /year (-0.45, -0.18) | Table 3 row 8 |
 | Var(beta0) (mm^2) | 0.19 (0.13, 0.28) | Table 3 Parameter covariance matrix row 1 |
 | Var(beta1) (mm^2/year^2) | 1.11 (0.86, 1.42) | Table 3 row 2 |
 | Var(beta2) (1/year^2) | 0.10 (0.07, 0.13) | Table 3 row 3 |
@@ -96,13 +96,13 @@ parameter values from Sherer 2012 Table 3:
 | Additive normal residual error on AAA diameter | n/a | Methods page 6 ("epsilon ~ N(0, sigma_eps^2) is the amount of deviation") |
 
 A direct sanity check confirms the typical-value baseline growth rate
-at median covariates: `b1_int + e_aaadiam_b1 + e_ddimer_b1 = -1.61 +
+at median covariates: `b1_int + cov_aaadiam_b1 + cov_ddimer_b1 = -1.61 +
 2.03 + 0.90 = 1.32 mm/year`, which matches the value quoted in Sherer
 2012 Discussion (page 4: "we found a relatively low baseline growth
 rate to the measurement variability ratio (1.32 mm/year vs. 0.97
 mm)"). Similarly, an AAA of 43 mm at baseline (the UK Small Aneurysm
 Trial cohort median) predicts an initial growth rate of `b1_int +
-e_aaadiam_b1 * (43 / 32.7) + e_ddimer_b1 = -1.61 + 2.67 + 0.90 = 1.96
+cov_aaadiam_b1 * (43 / 32.7) + cov_ddimer_b1 = -1.61 + 2.67 + 0.90 = 1.96
 mm/year`, matching Sherer 2012 Discussion (page 4: "the predicted
 initial growth rate of an AAA that was 43 mm at baseline is 1.98
 mm/year"; rounding-only difference).
@@ -164,10 +164,10 @@ cat(sprintf(
 We first reproduce the typical-value AAA-growth trajectory (no IIV, no
 residual error, all covariates at the cohort median: AAA_DIAM = 32.7
 mm, DDIMER = 326 ng/mL, DIS_DIAB = 0). At t = 0 the typical AAA diameter
-equals `e_aaadiam_b0 = 32.6 mm` (the regression-typical value when
+equals `cov_aaadiam_b0 = 32.6 mm` (the regression-typical value when
 Y(0) sits exactly at the cohort median). The typical baseline growth
 rate is 1.32 mm/year and the typical first-derivative-with-size
-parameter is `b2_int + e_aaadiam_b2 + e_ddimer_b2 = -0.09/year`
+parameter is `b2_int + cov_aaadiam_b2 + cov_ddimer_b2 = -0.09/year`
 (slightly negative, so the growth rate decelerates modestly as the
 AAA enlarges).
 
@@ -298,14 +298,14 @@ ggplot(sim_scen, aes(x = time, y = aaa_size,
 
 The qualitative behaviour matches Sherer 2012 Discussion (page 4):
 
-* Larger baseline AAAs grow faster (positive `e_aaadiam_b1`) and
-  decelerate less / accelerate more (positive `e_aaadiam_b2`), so the
+* Larger baseline AAAs grow faster (positive `cov_aaadiam_b1`) and
+  decelerate less / accelerate more (positive `cov_aaadiam_b2`), so the
   45-mm-baseline trajectory crosses 50 mm well before the 32.7-mm
   trajectory.
 * Higher D-dimer increases both baseline growth rate (positive
-  `e_ddimer_b1`) and the first-derivative-with-size term (positive
-  `e_ddimer_b2`).
-* Diabetes selectively reduces beta2 (`e_diab_b2 = -0.32/year`),
+  `cov_ddimer_b1`) and the first-derivative-with-size term (positive
+  `cov_ddimer_b2`).
+* Diabetes selectively reduces beta2 (`cov_diab_b2 = -0.32/year`),
   making the growth rate decelerate more strongly as size increases.
   In the cohort-median scenario this slows the predicted trajectory
   compared to the reference (the deceleration outweighs the
@@ -401,7 +401,7 @@ $Y(t) = \beta_{0} + (\beta_{1}/\beta_{2})(\exp(\beta_{2} t) - 1)$:
 
 ```{r sanity-checks}
 # Sanity 1: initial condition.  At t = 0 the typical-value aaa_size
-# must equal beta0 = e_aaadiam_b0 * (AAA_DIAM / 32.7).
+# must equal beta0 = cov_aaadiam_b0 * (AAA_DIAM / 32.7).
 init_check <- approx(sim_typical$time, sim_typical$aaa_size,
                      xout = 0, rule = 2)$y
 stopifnot(abs(init_check - 32.6) < 0.01)

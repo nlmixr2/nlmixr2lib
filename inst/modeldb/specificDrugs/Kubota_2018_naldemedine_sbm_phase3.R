@@ -110,7 +110,7 @@ Kubota_2018_naldemedine_sbm_phase3 <- function() {
     # ==================================================================
 
     logit_ref <- -0.537; label("Logit of the spontaneous bowel movement (SBM) responder probability at zero naldemedine exposure, i.e. the placebo arm (unitless)")  # Table V(a), row '1314V9231 and 1315V9232 (Phase 3)', parameter a = -0.537 (95% CI -0.700 to -0.375)
-    e_auc_logit <- 0.0194; label("Log-odds of a spontaneous bowel movement (SBM) responder per 1 ng*h/mL increase in naldemedine steady-state daily AUC (unitless)")  # Table V(a), row '1314V9231 and 1315V9232 (Phase 3)', parameter b = 0.0194 (95% CI 0.0114 to 0.0274)
+    cov_auc_logit <- 0.0194; label("Log-odds of a spontaneous bowel movement (SBM) responder per 1 ng*h/mL increase in naldemedine steady-state daily AUC (unitless)")  # Table V(a), row '1314V9231 and 1315V9232 (Phase 3)', parameter b = 0.0194 (95% CI 0.0114 to 0.0274)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression fitted in SAS 9.2; a
@@ -124,7 +124,7 @@ Kubota_2018_naldemedine_sbm_phase3 <- function() {
 
   model({
     # Linear predictor in the untransformed steady-state daily AUC.
-    logit_sbm_responder <- logit_ref + e_auc_logit * AUC_NALD
+    logit_sbm_responder <- logit_ref + cov_auc_logit * AUC_NALD
 
     prob_sbm_responder <- expit(logit_sbm_responder)
 

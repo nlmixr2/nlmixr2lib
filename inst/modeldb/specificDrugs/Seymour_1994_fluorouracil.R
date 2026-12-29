@@ -27,7 +27,7 @@ Seymour_1994_fluorouracil <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = no concomitant IFN-alpha (FUra/LV control arm)",
-      notes = "Recombinant interferon alpha-2a 6 MU s.c. on alternate evenings throughout the 14-day cycle, started at least 2 weeks before the PK study, last injection 12-16 h before it (Seymour 1994 Treatment). The paper reports per-arm means of the individual estimates (Table II) and found no statistically significant difference (P = 0.58, 0.09, 0.15 for Vd, Vmax, k10). The e_ifna_* effects are the log ratios of the two printed arm means, so CONMED_IFNALPHA = 1 reproduces the IFN-arm means exactly.",
+      notes = "Recombinant interferon alpha-2a 6 MU s.c. on alternate evenings throughout the 14-day cycle, started at least 2 weeks before the PK study, last injection 12-16 h before it (Seymour 1994 Treatment). The paper reports per-arm means of the individual estimates (Table II) and found no statistically significant difference (P = 0.58, 0.09, 0.15 for Vd, Vmax, k10). The cov_ifna_* effects are the log ratios of the two printed arm means, so CONMED_IFNALPHA = 1 reproduces the IFN-arm means exactly.",
       source_name = "FUra/LV/IFN arm"
     )
   )
@@ -57,9 +57,9 @@ Seymour_1994_fluorouracil <- function() {
     lkel <- log(4.352); label("First-order (linear) elimination rate constant, k10 (1/h)") # Table II 'k_linear (h-1)' FUra/LV control mean = 4.352 (s.d. 0.575)
 
     # Interferon alpha arm: log ratio of the FUra/LV/IFN-alpha arm mean to the control mean (Table II)
-    e_ifna_lvc <- log(10.00 / 10.39); label("Log ratio of the interferon-arm Vd to the control-arm Vd (unitless)") # Table II Vd IFN-alpha mean 10.00 vs control 10.39 (P = 0.58)
-    e_ifna_lvmax <- log(141.3 / 181.8); label("Log ratio of the interferon-arm Vmax to the control-arm Vmax (unitless)") # Table II Vmax IFN-alpha mean 141.3 vs control 181.8 (P = 0.09)
-    e_ifna_lkel <- log(3.961 / 4.352); label("Log ratio of the interferon-arm k10 to the control-arm k10 (unitless)") # Table II k_linear IFN-alpha mean 3.961 vs control 4.352 (P = 0.15)
+    cov_ifna_lvc <- log(10.00 / 10.39); label("Log ratio of the interferon-arm Vd to the control-arm Vd (unitless)") # Table II Vd IFN-alpha mean 10.00 vs control 10.39 (P = 0.58)
+    cov_ifna_lvmax <- log(141.3 / 181.8); label("Log ratio of the interferon-arm Vmax to the control-arm Vmax (unitless)") # Table II Vmax IFN-alpha mean 141.3 vs control 181.8 (P = 0.09)
+    cov_ifna_lkel <- log(3.961 / 4.352); label("Log ratio of the interferon-arm k10 to the control-arm k10 (unitless)") # Table II k_linear IFN-alpha mean 3.961 vs control 4.352 (P = 0.15)
 
     # Between-subject variability: log-normal variance log(1 + CV^2) from the control-arm
     # mean and s.d. of the individual estimates (Table II)
@@ -75,10 +75,10 @@ Seymour_1994_fluorouracil <- function() {
     # 5-fluorouracil molecular weight (C4H3FN2O2), g/mol = mg/mmol
     mw <- 130.08
 
-    vc <- exp(lvc + etalvc + e_ifna_lvc * CONMED_IFNALPHA) * BSA
-    vmax <- exp(lvmax + etalvmax + e_ifna_lvmax * CONMED_IFNALPHA)
+    vc <- exp(lvc + etalvc + cov_ifna_lvc * CONMED_IFNALPHA) * BSA
+    vmax <- exp(lvmax + etalvmax + cov_ifna_lvmax * CONMED_IFNALPHA)
     km <- exp(lkm)
-    kel <- exp(lkel + etalkel + e_ifna_lkel * CONMED_IFNALPHA)
+    kel <- exp(lkel + etalkel + cov_ifna_lkel * CONMED_IFNALPHA)
 
     # Figure 1 legend, model (c): dC/dt = -k10*C - Vmax*C/(Km + C) + k0 with C in uM.
     # The state is carried in mg, so the concentration-rate Vmax is multiplied by

@@ -106,8 +106,8 @@ Smit_2020_vancomycin <- function() {
     lvp2 <- log(19.5); label("Second peripheral volume V3 (L)") # Table 2: V3 = 19.5 L (RSE 13%)
 
     # Covariate effects
-    e_wt_cl <- 0.535; label("Power exponent of (WT/70) on CL (unitless)") # Table 2: theta1 = 0.535 (RSE 20%)
-    e_age_vc_vp <- 0.0136; label("Linear slope of (AGE - 36.5) on V1 and V2 (1/year)") # Table 2: theta2 = 0.0136 (RSE 31%), shared by V1 and V2
+    cov_wt_cl <- 0.535; label("Power exponent of (WT/70) on CL (unitless)") # Table 2: theta1 = 0.535 (RSE 20%)
+    cov_age_vc_vp <- 0.0136; label("Linear slope of (AGE - 36.5) on V1 and V2 (1/year)") # Table 2: theta2 = 0.0136 (RSE 31%), shared by V1 and V2
 
     # IIV (Table 2 footnote b: CV% = sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2)).
     # Separate CL variances per cohort; multiplexed by DIS_OBESE_MORBID in model().
@@ -125,10 +125,10 @@ Smit_2020_vancomycin <- function() {
     etacl_cohort <- etalcl * (1 - DIS_OBESE_MORBID) + etalcl_obese * DIS_OBESE_MORBID
 
     # Individual parameters (Table 2 final-model equations)
-    cl <- exp(lcl + etacl_cohort) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (1 + e_age_vc_vp * (AGE - 36.5))
+    cl <- exp(lcl + etacl_cohort) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_age_vc_vp * (AGE - 36.5))
     q <- exp(lq)
-    vp <- exp(lvp) * (WT / 70) * (1 + e_age_vc_vp * (AGE - 36.5))
+    vp <- exp(lvp) * (WT / 70) * (1 + cov_age_vc_vp * (AGE - 36.5))
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
 

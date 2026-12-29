@@ -1,5 +1,5 @@
 Lu_2019_polatuzumab <- function() {
-  description <- "Integrated two-analyte population PK model of polatuzumab vedotin (anti-CD79b vc-MMAE antibody-drug conjugate) in adults with non-Hodgkin lymphoma (Lu 2019). The antibody-conjugated MMAE (acMMAE) is described by a two-compartment model with three parallel elimination pathways from the central compartment: a slowly-time-decaying nonspecific linear clearance (CL_NS, sigmoidal Hill decline with cycle), a rapidly-decaying linear clearance (CL_t, mono-exponential decline), and a saturable Michaelis-Menten clearance (CL_MM). All three acMMAE pathways feed unconjugated MMAE formation in the central MMAE compartment with relative conversion fractions FRAC_NS, FRAC_NS x FRAC_CLT, and FRAC_NS x FRAC_MM, modulated by a time-dependent multiplier (1 + FRAC_T x exp(-alpha x t)) on FRAC_NS that captures the cycle-over-cycle decline in MMAE formation. Unconjugated MMAE is described by an apparent two-compartment model with parallel linear (CL_MMAE) and Michaelis-Menten (Vmax_MMAE / KSS) elimination from its central compartment. Modeled in MMAE-equivalent micrograms (pola dose in ug/kg x weight in kg x 3.65 x 718 / 145001 -> MMAE-equivalent ug administered to the acMMAE central compartment), with concentrations in ng/mL = ug/L. The Asian-race indicator on acMMAE Vc (e_asian_vc = 0.929, i.e., 7.1% lower V1 in Asian patients) is retained from the Lu 2019 final model and was subsequently re-quoted and assessed as not clinically meaningful in the Shi 2020 ethnicity-sensitivity analysis (PMID 32770353) of the same upstream popPK model."
+  description <- "Integrated two-analyte population PK model of polatuzumab vedotin (anti-CD79b vc-MMAE antibody-drug conjugate) in adults with non-Hodgkin lymphoma (Lu 2019). The antibody-conjugated MMAE (acMMAE) is described by a two-compartment model with three parallel elimination pathways from the central compartment: a slowly-time-decaying nonspecific linear clearance (CL_NS, sigmoidal Hill decline with cycle), a rapidly-decaying linear clearance (CL_t, mono-exponential decline), and a saturable Michaelis-Menten clearance (CL_MM). All three acMMAE pathways feed unconjugated MMAE formation in the central MMAE compartment with relative conversion fractions FRAC_NS, FRAC_NS x FRAC_CLT, and FRAC_NS x FRAC_MM, modulated by a time-dependent multiplier (1 + FRAC_T x exp(-alpha x t)) on FRAC_NS that captures the cycle-over-cycle decline in MMAE formation. Unconjugated MMAE is described by an apparent two-compartment model with parallel linear (CL_MMAE) and Michaelis-Menten (Vmax_MMAE / KSS) elimination from its central compartment. Modeled in MMAE-equivalent micrograms (pola dose in ug/kg x weight in kg x 3.65 x 718 / 145001 -> MMAE-equivalent ug administered to the acMMAE central compartment), with concentrations in ng/mL = ug/L. The Asian-race indicator on acMMAE Vc (cov_asian_vc = 0.929, i.e., 7.1% lower V1 in Asian patients) is retained from the Lu 2019 final model and was subsequently re-quoted and assessed as not clinically meaningful in the Shi 2020 ethnicity-sensitivity analysis (PMID 32770353) of the same upstream popPK model."
   reference <- "Lu D, Lu T, Gibiansky L, Li X, Li C, Agarwal P, Shemesh CS, Shi R, Dere RC, Hirata J, Miles D, Chanu P, Girish S, Jin JY. Integrated Two-Analyte Population Pharmacokinetic Model of Polatuzumab Vedotin in Patients With Non-Hodgkin Lymphoma. CPT Pharmacometrics Syst Pharmacol. 2020;9(1):48-59. doi:10.1002/psp4.12482. PMID 31749251. Asian-race effect on acMMAE V1 (-7.1%) re-quoted and assessed as not clinically meaningful in: Shi R, Lu T, Ku G, Ding H, Saito T, Gibiansky L, Agarwal P, Li X, Jin JY, Girish S, Miles D, Li C, Lu D. Asian race and origin have no clinically meaningful effects on polatuzumab vedotin pharmacokinetics in patients with relapsed/refractory B-cell non-Hodgkin lymphoma. Cancer Chemother Pharmacol. 2020;86(3):347-359. doi:10.1007/s00280-020-04119-8. PMID 32770353."
   vignette <- "Lu_2019_polatuzumab"
   units <- list(
@@ -39,7 +39,7 @@ Lu_2019_polatuzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Lu 2019 NONMEM defines SEX = SEXN - 1 (SEXN = 1 female, 2 male) so the source 'SEX' indicator equals 1 for males. The canonical SEXF reverses the value coding (SEXF = 1 - source_SEX); effect-coefficient ratios therefore invert (e.g., paper reports V1_male/V1_female = 1.20, stored as e_sexf_vc = 1/1.20 = 0.8333 applied as e_sexf_vc^SEXF). See Assumptions section of the validation vignette for the full sign-and-reference-category derivation.",
+      notes = "Time-fixed. Lu 2019 NONMEM defines SEX = SEXN - 1 (SEXN = 1 female, 2 male) so the source 'SEX' indicator equals 1 for males. The canonical SEXF reverses the value coding (SEXF = 1 - source_SEX); effect-coefficient ratios therefore invert (e.g., paper reports V1_male/V1_female = 1.20, stored as cov_sexf_vc = 1/1.20 = 0.8333 applied as cov_sexf_vc^SEXF). See Assumptions section of the validation vignette for the full sign-and-reference-category derivation.",
       source_name = "SEXN"
     ),
     LINE_1L = list(
@@ -55,7 +55,7 @@ Lu_2019_polatuzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Lu 2019 NONMEM defines ASIAN = 1 if RACEN == 1; the canonical RACE_ASIAN matches this coding (no value flip). Multiplicative effect on Vc only (e_asian_vc = 0.929, applied as e_asian_vc^RACE_ASIAN). Shi 2020 (PMID 32770353), an ethnicity-sensitivity assessment that re-ran the Lu 2019 popPK model on 18 Asian / 442 non-Asian B-NHL patients, re-quotes this same effect verbatim: 'In the popPK model, race (Asian vs. non-Asian) was identified as a statistically significant covariate for central volume (V1) of acMMAE, with 7.1% lower V1 in Asian patients than in non-Asian patients' and concludes the difference is not clinically meaningful (no pola dose adjustment warranted for Asian DLBCL patients).",
+      notes = "Time-fixed. Lu 2019 NONMEM defines ASIAN = 1 if RACEN == 1; the canonical RACE_ASIAN matches this coding (no value flip). Multiplicative effect on Vc only (cov_asian_vc = 0.929, applied as cov_asian_vc^RACE_ASIAN). Shi 2020 (PMID 32770353), an ethnicity-sensitivity assessment that re-ran the Lu 2019 popPK model on 18 Asian / 442 non-Asian B-NHL patients, re-quotes this same effect verbatim: 'In the popPK model, race (Asian vs. non-Asian) was identified as a statistically significant covariate for central volume (V1) of acMMAE, with 7.1% lower V1 in Asian patients than in non-Asian patients' and concludes the difference is not clinically meaningful (no pola dose adjustment warranted for Asian DLBCL patients).",
       source_name = "RACEN"
     ),
     ALB = list(
@@ -87,7 +87,7 @@ Lu_2019_polatuzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Lu 2019 NONMEM defines ECOG0 = 1 if BECOG == 0; the canonical ECOG_GE1 reverses the value coding (ECOG_GE1 = 1 - source_ECOG0) and the effect-coefficient ratio therefore inverts (paper reports FRAC_NS_ECOG=0 / FRAC_NS_ECOG>=1 = 0.905, stored as e_ecog_ge1_frac_mmae = 1/0.905 = 1.1050 applied as e_ecog_ge1_frac_mmae^ECOG_GE1). Effect on FRAC_NS only.",
+      notes = "Time-fixed. Lu 2019 NONMEM defines ECOG0 = 1 if BECOG == 0; the canonical ECOG_GE1 reverses the value coding (ECOG_GE1 = 1 - source_ECOG0) and the effect-coefficient ratio therefore inverts (paper reports FRAC_NS_ECOG=0 / FRAC_NS_ECOG>=1 = 0.905, stored as cov_ecog_ge1_frac_mmae = 1/0.905 = 1.1050 applied as cov_ecog_ge1_frac_mmae^ECOG_GE1). Effect on FRAC_NS only.",
       source_name = "BECOG"
     ),
     HEPIMP = list(
@@ -95,7 +95,7 @@ Lu_2019_polatuzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Lu 2019 NONMEM defines HEPA = 1 if BHPTGRPN > 1.5 (i.e., NCI ODWG group >= 2 = mild or worse) AND BHPTGRPN != 9999 (the missing-value sentinel). Multiplicative effect on FRAC_NS only (e_hepimp_frac_mmae = 1.19 applied as e_hepimp_frac_mmae^HEPIMP). NCI ODWG group 1 = normal (reference); group 2 = mild; group 3 = moderate; group 4 = severe (Ramalingam et al., J Clin Oncol 2010;28:4507).",
+      notes = "Time-fixed. Lu 2019 NONMEM defines HEPA = 1 if BHPTGRPN > 1.5 (i.e., NCI ODWG group >= 2 = mild or worse) AND BHPTGRPN != 9999 (the missing-value sentinel). Multiplicative effect on FRAC_NS only (cov_hepimp_frac_mmae = 1.19 applied as cov_hepimp_frac_mmae^HEPIMP). NCI ODWG group 1 = normal (reference); group 2 = mild; group 3 = moderate; group 4 = severe (Ramalingam et al., J Clin Oncol 2010;28:4507).",
       source_name = "BHPTGRPN"
     ),
     COMBO_RG = list(
@@ -103,7 +103,7 @@ Lu_2019_polatuzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Lu 2019 NONMEM defines RTX = 1 if COMBO == 1, GA101 = 1 if COMBO == 2, and applies effects as theta^(RTX+GA101); since RTX and GA101 are mutually exclusive, RTX+GA101 takes values 0 or 1 and the effect collapses to a single anti-CD20-combination indicator. Multiplicative effects on CL_SS (e_combo_rg_cl = 0.844, lower CL_SS on combo), cl_exp_kdes (e_combo_rg_kdes = 0.932), and FRAC_NS (e_combo_rg_frac_mmae = 0.709). The paper distinguishes rituximab and obinutuzumab combos in Table S1 but the final model fits a single combined effect (i.e., does not detect a meaningful difference between the two).",
+      notes = "Time-fixed. Lu 2019 NONMEM defines RTX = 1 if COMBO == 1, GA101 = 1 if COMBO == 2, and applies effects as theta^(RTX+GA101); since RTX and GA101 are mutually exclusive, RTX+GA101 takes values 0 or 1 and the effect collapses to a single anti-CD20-combination indicator. Multiplicative effects on CL_SS (cov_combo_rg_cl = 0.844, lower CL_SS on combo), cl_exp_kdes (cov_combo_rg_kdes = 0.932), and FRAC_NS (cov_combo_rg_frac_mmae = 0.709). The paper distinguishes rituximab and obinutuzumab combos in Table S1 but the final model fits a single combined effect (i.e., does not detect a meaningful difference between the two).",
       source_name = "COMBO"
     )
   )
@@ -115,7 +115,7 @@ Lu_2019_polatuzumab <- function() {
     age_range = "Adults with NHL (Lu 2019 does not tabulate age in the main paper; the four constituent studies enrolled adult patients with NHL or CLL).",
     weight_range = "5th-95th percentile 48.7-118 kg per Lu 2019 Figure 3 sensitivity-analysis annotation; reference 75 kg used for all weight-based covariate normalizations.",
     sex_female_pct = NA_real_,
-    race_ethnicity = "Tested as Asian vs non-Asian indicator only in the final model (RACE_ASIAN); a multiplicative effect on Vc (e_asian_vc = 0.929) was retained based on diagnostic-plot evidence per Lu 2019 Methods step 4 narrative.",
+    race_ethnicity = "Tested as Asian vs non-Asian indicator only in the final model (RACE_ASIAN); a multiplicative effect on Vc (cov_asian_vc = 0.929) was retained based on diagnostic-plot evidence per Lu 2019 Methods step 4 narrative.",
     disease_state = "Relapsed/refractory or previously untreated B-cell non-Hodgkin lymphoma (NHL): diffuse large B-cell lymphoma (DLBCL) and follicular lymphoma (FL); a small CLL sub-cohort from study DCS4968g is also included.",
     dose_range = "Pola 0.1-2.4 mg/kg IV every 3 weeks (Q3W) as monotherapy or in combination with rituximab, obinutuzumab, bendamustine, cyclophosphamide, and/or doxorubicin; Q4W in the FL DLBCL+R-bendamustine cohort (study GO29365). Therapeutic dose 1.8 mg/kg Q3W. Dose was administered as a 1.5- to 4-hour infusion.",
     regions = "Multi-regional (the four constituent studies were global Phase I/Ib/II trials NCT01290549, NCT01691898, NCT02257567, NCT01992653).",
@@ -158,27 +158,27 @@ Lu_2019_polatuzumab <- function() {
     # ----- Covariate effects on acMMAE parameters (Lu 2019 Table 2, theta22-theta37) -----
     # WT enters all acMMAE clearance and volume parameters as power effects
     # normalized to 75 kg.
-    e_wt_cl      <-  0.73;   label("Power exponent of WT on CL_SS (unitless)")                      # Lu 2019 Table 2, theta22
-    e_wt_vc         <-  0.50;   label("Shared power exponent of WT on Vc, Vp, Q (unitless)")           # Lu 2019 Table 2, theta23. # Issue #479: exactly on a convention value; source paper was not obtainable (not open access / table not on hand), so provenance is UNVERIFIED -- left estimable rather than asserting fixed().
+    cov_wt_cl      <-  0.73;   label("Power exponent of WT on CL_SS (unitless)")                      # Lu 2019 Table 2, theta22
+    cov_wt_vc         <-  0.50;   label("Shared power exponent of WT on Vc, Vp, Q (unitless)")           # Lu 2019 Table 2, theta23. # Issue #479: exactly on a convention value; source paper was not obtainable (not open access / table not on hand), so provenance is UNVERIFIED -- left estimable rather than asserting fixed().
 
     # SEXF coding inverts vs. the source's male-indicator: paper theta24 = 1.20
     # is V1_male / V1_female; with SEXF the multiplicative ratio is V1_female /
     # V1_male = 1 / 1.20 = 0.8333. theta27 = 1.10 -> 1/1.10 = 0.9091. theta39 =
     # 0.911 -> 1/0.911 = 1.0977. (See Errata / Assumptions section in vignette.)
-    e_sexf_vc       <-  1 / 1.20;  label("Multiplicative effect of female sex on Vc; ratio female:male (unitless)")     # Lu 2019 Table 2, theta24 inverted (paper reports 1.20 as male:female; SEXF stores 1/1.20)
-    e_asian_vc      <-  0.929;     label("Multiplicative effect of Asian race on Vc; 7.1% lower V1 in Asian patients; re-quoted in Shi 2020 PMID 32770353 (unitless)") # Lu 2019 Table 2, theta25
-    e_line1l_vc     <-  1.20;      label("Multiplicative effect of treatment-naive (first-line) status on Vc (unitless)") # Lu 2019 Table 2, theta26
-    e_sexf_cl    <-  1 / 1.10;  label("Multiplicative effect of female sex on CL_SS; ratio female:male (unitless)")  # Lu 2019 Table 2, theta27 inverted
-    e_alb_cl     <- -0.247;     label("Power exponent of ALB on CL_SS; reference 35 g/L (unitless)")                 # Lu 2019 Table 2, theta28
-    e_combo_rg_cl <- 0.844;     label("Multiplicative effect of anti-CD20 (rituximab or obinutuzumab) combination on CL_SS (unitless)") # Lu 2019 Table 2, theta29
-    e_blbcell_cl <-  0.0212;    label("Power exponent of max(1, BLBCELL) on CL_SS; B-cell count in cells/uL floored at 1 (unitless)") # Lu 2019 Table 2, theta30
-    e_tumsz_cl   <-  0.0521;    label("Linear coefficient of (TUMSZ/5000 - 1) on CL_SS; effect = 1 + theta * (TUMSZ/5000 - 1), reference 5000 mm^2 SPD (unitless)") # Lu 2019 Table 2, theta31
-    e_line1l_kdes   <-  3.38;      label("Multiplicative effect of treatment-naive status on cl_exp_kdes (unitless)")          # Lu 2019 Table 2, theta32
-    e_combo_rg_kdes <-  0.932;     label("Multiplicative effect of anti-CD20 combination on cl_exp_kdes (unitless)")           # Lu 2019 Table 2, theta33
-    e_line1l_cl_time <- 3.53;      label("Multiplicative effect of treatment-naive status on CL_TIME (unitless)")        # Lu 2019 Table 2, theta34
+    cov_sexf_vc       <-  1 / 1.20;  label("Multiplicative effect of female sex on Vc; ratio female:male (unitless)")     # Lu 2019 Table 2, theta24 inverted (paper reports 1.20 as male:female; SEXF stores 1/1.20)
+    cov_asian_vc      <-  0.929;     label("Multiplicative effect of Asian race on Vc; 7.1% lower V1 in Asian patients; re-quoted in Shi 2020 PMID 32770353 (unitless)") # Lu 2019 Table 2, theta25
+    cov_line1l_vc     <-  1.20;      label("Multiplicative effect of treatment-naive (first-line) status on Vc (unitless)") # Lu 2019 Table 2, theta26
+    cov_sexf_cl    <-  1 / 1.10;  label("Multiplicative effect of female sex on CL_SS; ratio female:male (unitless)")  # Lu 2019 Table 2, theta27 inverted
+    cov_alb_cl     <- -0.247;     label("Power exponent of ALB on CL_SS; reference 35 g/L (unitless)")                 # Lu 2019 Table 2, theta28
+    cov_combo_rg_cl <- 0.844;     label("Multiplicative effect of anti-CD20 (rituximab or obinutuzumab) combination on CL_SS (unitless)") # Lu 2019 Table 2, theta29
+    cov_blbcell_cl <-  0.0212;    label("Power exponent of max(1, BLBCELL) on CL_SS; B-cell count in cells/uL floored at 1 (unitless)") # Lu 2019 Table 2, theta30
+    cov_tumsz_cl   <-  0.0521;    label("Linear coefficient of (TUMSZ/5000 - 1) on CL_SS; effect = 1 + theta * (TUMSZ/5000 - 1), reference 5000 mm^2 SPD (unitless)") # Lu 2019 Table 2, theta31
+    cov_line1l_kdes   <-  3.38;      label("Multiplicative effect of treatment-naive status on cl_exp_kdes (unitless)")          # Lu 2019 Table 2, theta32
+    cov_combo_rg_kdes <-  0.932;     label("Multiplicative effect of anti-CD20 combination on cl_exp_kdes (unitless)")           # Lu 2019 Table 2, theta33
+    cov_line1l_cl_time <- 3.53;      label("Multiplicative effect of treatment-naive status on CL_TIME (unitless)")        # Lu 2019 Table 2, theta34
     tmbd50_cl_time  <-  1150;      label("Half-maximal-effect TUMSZ on CL_TIME as sum of products of diameters, Michaelis-Menten-style scaling; effect = TUMSZ / (tmbd50_cl_time + TUMSZ) (mm^2)") # Lu 2019 Table 2, theta35
     bcell_thr_cl_time <- 121;      label("B-cell threshold below which BLBCELL has no effect on CL_TIME; effect = max(1, BLBCELL/threshold)^exponent (cells/uL)") # Lu 2019 Table 2, theta36
-    e_blbcell_cl_time <- 0.578;    label("Power exponent of max(1, BLBCELL/threshold) on CL_TIME (unitless)")           # Lu 2019 Table 2, theta37
+    cov_blbcell_cl_time <- 0.578;    label("Power exponent of max(1, BLBCELL/threshold) on CL_TIME (unitless)")           # Lu 2019 Table 2, theta37
 
     # ----- Reference (covariate-free) value of FRAC_NS -----
     # FRAC_NS (the acMMAE -> MMAE conversion fraction) has no estimated typical
@@ -190,13 +190,13 @@ Lu_2019_polatuzumab <- function() {
     lfrac_mmae <- fixed(log(1)); label("Reference (covariate-free) FRAC_NS on log scale (unitless)")
 
     # ----- Covariate effects on FRAC_NS (acMMAE -> MMAE conversion fraction; Lu 2019 Table 2, theta38-theta44) -----
-    e_wt_frac_mmae        <- -0.467;    label("Power exponent of WT on FRAC_NS; reference 75 kg (unitless)")                  # Lu 2019 Table 2, theta38
-    e_sexf_frac_mmae      <-  1 / 0.911; label("Multiplicative effect of female sex on FRAC_NS; ratio female:male (unitless)") # Lu 2019 Table 2, theta39 inverted
-    e_line1l_frac_mmae    <-  0.756;    label("Multiplicative effect of treatment-naive status on FRAC_NS (unitless)")        # Lu 2019 Table 2, theta40
-    e_combo_rg_frac_mmae  <-  0.709;    label("Multiplicative effect of anti-CD20 combination on FRAC_NS (unitless)")         # Lu 2019 Table 2, theta41
-    e_hepimp_frac_mmae    <-  1.19;     label("Multiplicative effect of NCI ODWG hepatic impairment on FRAC_NS (unitless)")   # Lu 2019 Table 2, theta42
-    e_ecog_ge1_frac_mmae  <-  1 / 0.905; label("Multiplicative effect of ECOG_GE1 (ECOG >= 1) on FRAC_NS; ratio ECOG>=1:ECOG=0 (unitless)") # Lu 2019 Table 2, theta43 inverted
-    e_alb_frac_mmae       <- -0.613;    label("Power exponent of ALB on FRAC_NS; reference 35 g/L (unitless)")                # Lu 2019 Table 2, theta44
+    cov_wt_frac_mmae        <- -0.467;    label("Power exponent of WT on FRAC_NS; reference 75 kg (unitless)")                  # Lu 2019 Table 2, theta38
+    cov_sexf_frac_mmae      <-  1 / 0.911; label("Multiplicative effect of female sex on FRAC_NS; ratio female:male (unitless)") # Lu 2019 Table 2, theta39 inverted
+    cov_line1l_frac_mmae    <-  0.756;    label("Multiplicative effect of treatment-naive status on FRAC_NS (unitless)")        # Lu 2019 Table 2, theta40
+    cov_combo_rg_frac_mmae  <-  0.709;    label("Multiplicative effect of anti-CD20 combination on FRAC_NS (unitless)")         # Lu 2019 Table 2, theta41
+    cov_hepimp_frac_mmae    <-  1.19;     label("Multiplicative effect of NCI ODWG hepatic impairment on FRAC_NS (unitless)")   # Lu 2019 Table 2, theta42
+    cov_ecog_ge1_frac_mmae  <-  1 / 0.905; label("Multiplicative effect of ECOG_GE1 (ECOG >= 1) on FRAC_NS; ratio ECOG>=1:ECOG=0 (unitless)") # Lu 2019 Table 2, theta43 inverted
+    cov_alb_frac_mmae       <- -0.613;    label("Power exponent of ALB on FRAC_NS; reference 35 g/L (unitless)")                # Lu 2019 Table 2, theta44
 
     # ----- Inter-individual variability (Lu 2019 Table S3, omega^2 values) -----
     # Stored as variances on the log scale exactly as the paper reports them
@@ -235,32 +235,32 @@ Lu_2019_polatuzumab <- function() {
     # COVKDES, COVCLT, COVMMAE expressions), with reference categories at 75 kg
     # / 35 g/L / 5000 mm^2 SPD / 1 cell/uL / male / R/R / non-Asian / ECOG>=1 /
     # normal hepatic function / single agent.
-    cov_vc <- (WT / 75)^e_wt_vc *
-              e_sexf_vc^SEXF *
-              e_asian_vc^RACE_ASIAN *
-              e_line1l_vc^LINE_1L
+    cov_vc <- (WT / 75)^cov_wt_vc *
+              cov_sexf_vc^SEXF *
+              cov_asian_vc^RACE_ASIAN *
+              cov_line1l_vc^LINE_1L
 
-    cov_cl <- (WT / 75)^e_wt_cl *
-                 e_sexf_cl^SEXF *
-                 (ALB / 35)^e_alb_cl *
-                 e_combo_rg_cl^COMBO_RG *
-                 bcel_cl^e_blbcell_cl *
-                 (1 + e_tumsz_cl * (TUMSZ / 5000 - 1))
+    cov_cl <- (WT / 75)^cov_wt_cl *
+                 cov_sexf_cl^SEXF *
+                 (ALB / 35)^cov_alb_cl *
+                 cov_combo_rg_cl^COMBO_RG *
+                 bcel_cl^cov_blbcell_cl *
+                 (1 + cov_tumsz_cl * (TUMSZ / 5000 - 1))
 
-    cov_cl_exp_kdes <- e_line1l_kdes^LINE_1L *
-                e_combo_rg_kdes^COMBO_RG
+    cov_cl_exp_kdes <- cov_line1l_kdes^LINE_1L *
+                cov_combo_rg_kdes^COMBO_RG
 
-    cov_cl_exp_component <- e_line1l_cl_time^LINE_1L *
+    cov_cl_exp_component <- cov_line1l_cl_time^LINE_1L *
                    (TUMSZ / (tmbd50_cl_time + TUMSZ)) *
-                   bcel_cl_time^e_blbcell_cl_time
+                   bcel_cl_time^cov_blbcell_cl_time
 
-    cov_mmae <- (WT / 75)^e_wt_frac_mmae *
-                e_sexf_frac_mmae^SEXF *
-                e_line1l_frac_mmae^LINE_1L *
-                e_combo_rg_frac_mmae^COMBO_RG *
-                e_hepimp_frac_mmae^HEPIMP *
-                e_ecog_ge1_frac_mmae^ECOG_GE1 *
-                (ALB / 35)^e_alb_frac_mmae
+    cov_mmae <- (WT / 75)^cov_wt_frac_mmae *
+                cov_sexf_frac_mmae^SEXF *
+                cov_line1l_frac_mmae^LINE_1L *
+                cov_combo_rg_frac_mmae^COMBO_RG *
+                cov_hepimp_frac_mmae^HEPIMP *
+                cov_ecog_ge1_frac_mmae^ECOG_GE1 *
+                (ALB / 35)^cov_alb_frac_mmae
 
     # ===== 2. Individual PK parameters (Lu 2019 supplement, Random Effects Model block) =====
     # acMMAE side
@@ -268,8 +268,8 @@ Lu_2019_polatuzumab <- function() {
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) * cov_cl_exp_component # CL_TIME initial value at t = 0 (L/h)
     cl       <- exp(lcl + etalcl) * cov_cl        # L/h
     vc          <- exp(lvc + etalvc) * cov_vc                 # L
-    vp          <- exp(lvp + etalvp) * (WT / 75)^e_wt_vc      # L
-    q           <- exp(lq + etalq) * (WT / 75)^e_wt_vc        # L/h
+    vp          <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vc      # L
+    q           <- exp(lq + etalq) * (WT / 75)^cov_wt_vc        # L/h
     vmax        <- exp(lvmax + etalvmax)                      # ng/mL/h
     km_ac       <- exp(lkm_ac)                                # ng/mL
     t50         <- exp(lt50_mo) * 24 * 30                     # T50 in hours (paper reports months)

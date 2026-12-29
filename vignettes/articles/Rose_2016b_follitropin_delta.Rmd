@@ -68,9 +68,9 @@ The same information is available programmatically via
 | `lktr` (dosing site -> transit) | 0.329 1/h | Table 2, row ktr |
 | `lka` (transit -> central) | 0.148 1/h | Table 2, row ka |
 | `lrbase` (FSHbl at progesterone 1 ug/L) | 0.162 ug/L | Table 2, row FSHbl; reference 1 ug/L from the Figure 2 curve |
-| `e_prog_base_rbase` | -0.246 | Table 2, row Progblef |
+| `cov_prog_base_rbase` | -0.246 | Table 2, row Progblef |
 | `lec50_inhibinb` | 100 pg/mL | Table 2, row InhBef; Section 3 ('inhibin B concentration giving 50 % inhibition') |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (held constant) | Section 3 and Abstract |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (held constant) | Section 3 and Abstract |
 | `etalcl` | 15.6% CV -> 0.024045 | Table 2, IIV CV% column |
 | `etalvc` | 18.4% CV -> 0.033296 | Table 2, IIV CV% column |
 | `etalktr` | 83.4% CV -> 0.52801 | Table 2, IIV CV% column |

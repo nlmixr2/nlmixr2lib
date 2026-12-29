@@ -82,7 +82,7 @@ Kovalenko_2016_dupilumab <- function() {
     lfdepot <- log(0.607);  label("subcutaneous bioavailability (fraction)")          # Table 2: F = 0.607
 
     # Covariate effect - allometric power of weight on central volume (Eq. 1: V2 = theta1 * (WT/75)^theta2)
-    e_wt_vc <- 0.705; label("weight exponent on central volume (unitless)")           # Table 2: V2 ~ weight = 0.705
+    cov_wt_vc <- 0.705; label("weight exponent on central volume (unitless)")           # Table 2: V2 ~ weight = 0.705
 
     # Inter-individual variability - Table 2 reports omega^2 directly
     etalvc ~ 0.0225  # Table 2: omega^2(V2) = 0.0225
@@ -97,7 +97,7 @@ Kovalenko_2016_dupilumab <- function() {
   })
   model({
     # Individual PK parameters; weight-adjusted central volume per Eq. 1
-    vc  <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    vc  <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
     kel  <- exp(lkel + etalkel)
     k23 <- exp(lk23)
     k32 <- exp(lk32)

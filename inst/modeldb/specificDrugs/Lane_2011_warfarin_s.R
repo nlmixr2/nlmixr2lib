@@ -46,7 +46,7 @@ Lane_2011_warfarin_s <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female -- the reference category in the Lane 2011 final S-warfarin model; CL multiplier is 1.00 for women and 1.12 for men)",
-      notes = "Lane 2011 source coding was inverse (sex = 1 for man, 0 for woman; Methods 'Covariate selection and models'). Converted to canonical SEXF (1 = female, 0 = male). The CL multiplier for the non-reference (male) category is encoded as e_male_cl = 1.12 in ini() and applied as 1 + (e_male_cl - 1) * (1 - SEXF) in model(). Cohort sex distribution (Table 1): 58% male, 42% female.",
+      notes = "Lane 2011 source coding was inverse (sex = 1 for man, 0 for woman; Methods 'Covariate selection and models'). Converted to canonical SEXF (1 = female, 0 = male). The CL multiplier for the non-reference (male) category is encoded as cov_male_cl = 1.12 in ini() and applied as 1 + (cov_male_cl - 1) * (1 - SEXF) in model(). Cohort sex distribution (Table 1): 58% male, 42% female.",
       source_name = "SEX"
     ),
     CYP2C9_S1_COUNT = list(
@@ -134,17 +134,17 @@ Lane_2011_warfarin_s <- function() {
     lka <- fixed(log(1.66)); label("Absorption rate constant Ka (1/h)")                                    # Lane 2011 Table 3 (fixed; sensitivity tested across 1-5 1/h; Methods 'Base models', value from prior literature ref [23])
 
     # ---- Covariate effects on CL ----
-    e_wt_cl  <- 0.321    ; label("Power exponent of body weight on CL; reference 70 kg (unitless)")                 # Lane 2011 Table 3 (estimated, SE 0.145, 95% CI 0.037-0.605)
-    e_age_cl <- -0.00816 ; label("Fractional linear effect of age on CL; reference 69.8 y (1/year)")    # Lane 2011 Table 3 (estimated, SE 0.00206, 95% CI -0.0122 to -0.00412)
-    e_male_cl <- 1.12    ; label("CL multiplier for males vs the female reference (unitless)")             # Lane 2011 Table 3 (estimated, SE 0.0705, 95% CI 0.982-1.26)
+    cov_wt_cl  <- 0.321    ; label("Power exponent of body weight on CL; reference 70 kg (unitless)")                 # Lane 2011 Table 3 (estimated, SE 0.145, 95% CI 0.037-0.605)
+    cov_age_cl <- -0.00816 ; label("Fractional linear effect of age on CL; reference 69.8 y (1/year)")    # Lane 2011 Table 3 (estimated, SE 0.00206, 95% CI -0.0122 to -0.00412)
+    cov_male_cl <- 1.12    ; label("CL multiplier for males vs the female reference (unitless)")             # Lane 2011 Table 3 (estimated, SE 0.0705, 95% CI 0.982-1.26)
 
     # CYP2C9 diplotype CL multipliers (the *1/*1 wild-type reference carries no parameter; multiplier = 1)
-    e_cyp2c9_12_cl      <- 0.855 ; label("CL multiplier for CYP2C9 *1/*2 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0629, 95% CI 0.732-0.978)
-    e_cyp2c9_22_cl      <- 0.672 ; label("CL multiplier for CYP2C9 *2/*2 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0568, 95% CI 0.561-0.783)
-    e_cyp2c9_13_cl      <- 0.454 ; label("CL multiplier for CYP2C9 *1/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0505, 95% CI 0.355-0.553)
-    e_cyp2c9_23_cl      <- 0.496 ; label("CL multiplier for CYP2C9 *2/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.121,  95% CI 0.259-0.733)
-    e_cyp2c9_33_cl      <- 0.286 ; label("CL multiplier for CYP2C9 *3/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0324, 95% CI 0.222-0.350)
-    e_cyp2c9_missing_cl <- 0.782 ; label("CL multiplier for missing CYP2C9 genotype vs *1/*1 reference (unitless)")  # Lane 2011 Table 3 (estimated, SE 0.0899, 95% CI 0.606-0.958)
+    cov_cyp2c9_12_cl      <- 0.855 ; label("CL multiplier for CYP2C9 *1/*2 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0629, 95% CI 0.732-0.978)
+    cov_cyp2c9_22_cl      <- 0.672 ; label("CL multiplier for CYP2C9 *2/*2 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0568, 95% CI 0.561-0.783)
+    cov_cyp2c9_13_cl      <- 0.454 ; label("CL multiplier for CYP2C9 *1/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0505, 95% CI 0.355-0.553)
+    cov_cyp2c9_23_cl      <- 0.496 ; label("CL multiplier for CYP2C9 *2/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.121,  95% CI 0.259-0.733)
+    cov_cyp2c9_33_cl      <- 0.286 ; label("CL multiplier for CYP2C9 *3/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0324, 95% CI 0.222-0.350)
+    cov_cyp2c9_missing_cl <- 0.782 ; label("CL multiplier for missing CYP2C9 genotype vs *1/*1 reference (unitless)")  # Lane 2011 Table 3 (estimated, SE 0.0899, 95% CI 0.606-0.958)
 
     # ============================================================
     # IIV: block correlation between random effects on log(CL) and log(V)
@@ -186,19 +186,19 @@ Lane_2011_warfarin_s <- function() {
     is_cyp2c9_missing <- CYP2C9_MISSING
 
     cyp2c9_mult <- is_cyp2c9_11 +
-                   e_cyp2c9_12_cl      * is_cyp2c9_12 +
-                   e_cyp2c9_13_cl      * is_cyp2c9_13 +
-                   e_cyp2c9_22_cl      * is_cyp2c9_22 +
-                   e_cyp2c9_23_cl      * is_cyp2c9_23 +
-                   e_cyp2c9_33_cl      * is_cyp2c9_33 +
-                   e_cyp2c9_missing_cl * is_cyp2c9_missing
+                   cov_cyp2c9_12_cl      * is_cyp2c9_12 +
+                   cov_cyp2c9_13_cl      * is_cyp2c9_13 +
+                   cov_cyp2c9_22_cl      * is_cyp2c9_22 +
+                   cov_cyp2c9_23_cl      * is_cyp2c9_23 +
+                   cov_cyp2c9_33_cl      * is_cyp2c9_33 +
+                   cov_cyp2c9_missing_cl * is_cyp2c9_missing
 
-    # ---- Sex multiplier (female reference = 1, male = e_male_cl) ----
-    gender_mult <- SEXF + e_male_cl * (1 - SEXF)
+    # ---- Sex multiplier (female reference = 1, male = cov_male_cl) ----
+    gender_mult <- SEXF + cov_male_cl * (1 - SEXF)
 
     # ---- Individual structural parameters ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-          (1 + e_age_cl * (AGE - 69.8)) *
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+          (1 + cov_age_cl * (AGE - 69.8)) *
           cyp2c9_mult * gender_mult
     vc <- exp(lvc + etalvc)
     ka <- exp(lka)

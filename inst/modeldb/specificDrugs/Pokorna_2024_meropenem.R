@@ -173,7 +173,7 @@ Pokorna_2024_meropenem <- function() {
     label("Clearance CL at 7.88 kg (L/h)") # Table 2: CLp = 1.09 L/h (RSE 8%; bootstrap 1.09, 0.98-1.21)
     lvc <- log(3.98)
     label("Volume of distribution V at 7.88 kg off CRRT (L)") # Table 2: Vp = 3.98 L (RSE 14%; bootstrap 4.01, 2.22-7.30)
-    e_crrt_vc <- 1.04
+    cov_crrt_vc <- 1.04
     label("Fractional increase in V while CRRT is running (unitless)") # Table 2: thetaCRRT = 1.04 (RSE 76%; bootstrap 1.06, 0.14-2.20)
 
     # Table 2 prints the IIV rows as 'CL (%)' 0.0887 and 'Vd (%)' 0.916 and
@@ -192,7 +192,7 @@ Pokorna_2024_meropenem <- function() {
     # Table 2: CL = CLp x (BW/7.88); Vd = Vp x (BW/7.88) x (1 + thetaCRRT)^CRRT_on.
     # With a 0/1 indicator (1 + theta)^CRRT_on equals 1 + theta x CRRT_on.
     cl <- exp(lcl + etalcl) * (WT / 7.88)
-    vc <- exp(lvc + etalvc) * (WT / 7.88) * (1 + e_crrt_vc * RRT_CRRT_ACTIVE)
+    vc <- exp(lvc + etalvc) * (WT / 7.88) * (1 + cov_crrt_vc * RRT_CRRT_ACTIVE)
     kel <- cl / vc
 
     d/dt(central) <- -kel * central

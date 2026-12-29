@@ -152,11 +152,11 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     label("Reference adult total body weight (kg)")                         # Chakravartula 2024 Methods: adult W = 70 kg
     ffm_ref <- fixed(56.1)
     label("Reference adult fat-free mass (kg)")                             # Chakravartula 2024 Methods: adult FFM = 56.1 kg (Okada et al.)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Body-weight allometric exponent on CL and Q (unitless)")         # Chakravartula 2024 Methods: CL = CL * (W_i/70)^0.75
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Body-weight allometric exponent on peripheral volumes (unitless)") # Inherited from Mann 2022 for V2, V3 (paper specifies only central V)
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Fat-free-mass allometric exponent on central volume (unitless)")  # Chakravartula 2024 Methods: Vc = Vc * (FFM_i/56.1)
 
     # IIV inherited from Mann 2022 / Algera 2021 (log-scale omega^2).
@@ -183,12 +183,12 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     # clearances scale on body weight (0.75); the central volume scales on
     # fat-free mass (Okada); peripheral volumes retain the adult body-weight
     # allometry.
-    cl  <- exp(lcl  + etalcl)  * wt_ratio^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * ffm_ratio^e_ffm_vc
-    vp  <- exp(lvp  + etalvp)  * wt_ratio^e_wt_vp
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vp
-    q   <- exp(lq   + etalq)   * wt_ratio^e_wt_cl
-    q2  <- exp(lq2  + etalq2)  * wt_ratio^e_wt_cl
+    cl  <- exp(lcl  + etalcl)  * wt_ratio^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * ffm_ratio^cov_ffm_vc
+    vp  <- exp(lvp  + etalvp)  * wt_ratio^cov_wt_vp
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vp
+    q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
+    q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
     k1  <- exp(lk1)
 
     # Fentanyl free base 336.4 g/mol (matches FDA delaymymod.c Mmass).

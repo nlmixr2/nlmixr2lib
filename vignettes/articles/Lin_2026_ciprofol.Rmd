@@ -80,9 +80,9 @@ str(mod$meta$population)
 | Parameter | Value | Source |
 |---|---|---|
 | `probite0` | -7.3461 | Figure 3 legend, 45-64 intercept; Table S6A model 1 |
-| `e_ceffect_probit` | 7.4108 mL/ug | Figure 3 legend, 45-64 slope (Table S6A prints 7.4107) |
-| `e_age_ge65_probite0` | -25.1115 | -32.4576 - (-7.3461); Figure 3 legend, Table S6A model 7 |
-| `e_age_ge65_ceffect_probit` | 21.7703 mL/ug | 29.1811 - 7.4108; Figure 3 legend, Table S6A model 7 |
+| `cov_ceffect_probit` | 7.4108 mL/ug | Figure 3 legend, 45-64 slope (Table S6A prints 7.4107) |
+| `cov_age_ge65_probite0` | -25.1115 | -32.4576 - (-7.3461); Figure 3 legend, Table S6A model 7 |
+| `cov_age_ge65_ceffect_probit` | 21.7703 mL/ug | 29.1811 - 7.4108; Figure 3 legend, Table S6A model 7 |
 | `addSd_prob_no_cvresp_intubation` | 0.001, fixed | not from source (placeholder) |
 | Probit link `pnorm()` | | Methods, Statistical Analysis: pi = Phi(alpha + beta Ce) |
 | Cohort indicator | middle-aged 0, older 1 | Methods; Table S2B note |
@@ -153,9 +153,9 @@ p <- mod$theta
 ce50 <- data.frame(
   cohort = c("Ages 45-64", "Ages 65-79"),
   model = c(
-    -p[["probite0"]] / p[["e_ceffect_probit"]],
-    -(p[["probite0"]] + p[["e_age_ge65_probite0"]]) /
-      (p[["e_ceffect_probit"]] + p[["e_age_ge65_ceffect_probit"]])
+    -p[["probite0"]] / p[["cov_ceffect_probit"]],
+    -(p[["probite0"]] + p[["cov_age_ge65_probite0"]]) /
+      (p[["cov_ceffect_probit"]] + p[["cov_age_ge65_ceffect_probit"]])
   ),
   paper = c(0.991, 1.112)
 )
@@ -190,10 +190,10 @@ s2b <- data.frame(
   term = c("Intercept (45-64, Ce = 1.10)", "Slope per 0.05 ug/mL (45-64)",
            "Older vs middle-aged at Ce = 1.10", "Age cohort x Ce (per 0.05)"),
   model = c(
-    p[["probite0"]] + 1.10 * p[["e_ceffect_probit"]],
-    0.05 * p[["e_ceffect_probit"]],
-    p[["e_age_ge65_probite0"]] + 1.10 * p[["e_age_ge65_ceffect_probit"]],
-    0.05 * p[["e_age_ge65_ceffect_probit"]]
+    p[["probite0"]] + 1.10 * p[["cov_ceffect_probit"]],
+    0.05 * p[["cov_ceffect_probit"]],
+    p[["cov_age_ge65_probite0"]] + 1.10 * p[["cov_age_ge65_ceffect_probit"]],
+    0.05 * p[["cov_age_ge65_ceffect_probit"]]
   ),
   paper = c(0.806, 0.371, -1.164, 1.089)
 )
