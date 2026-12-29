@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Assmus 2022 (PAGE 30 Abstr 10186) preclinical DNDI-6148 population PK/PD models in Balb/c mice (`Assmus_2022_dndi6148_mouse`) and Golden Syrian hamsters (`Assmus_2022_dndi6148_hamster`) for visceral leishmaniasis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
