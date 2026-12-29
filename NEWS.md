@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Henriques 2021 sunitinib ([PAGE 29 Abstr 9604](https://www.page-meeting.org/?abstract=9604)) -- healthy adult volunteers.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
