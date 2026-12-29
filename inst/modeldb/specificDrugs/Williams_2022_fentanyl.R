@@ -16,91 +16,91 @@ Williams_2022_fentanyl <- function() {
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Body weight at enrollment (median 7.7 kg, IQR 5.3-16.9 kg, range 1.9-138.0 kg; Williams 2022 Table 1). Fixed allometric scaling centered at 70 kg on CL and Q (exponent 0.75) and on Vc and Vp (exponent 1).",
-      source_name        = "wt"
+      notes = "Body weight at enrollment (median 7.7 kg, IQR 5.3-16.9 kg, range 1.9-138.0 kg; Williams 2022 Table 1). Fixed allometric scaling centered at 70 kg on CL and Q (exponent 0.75) and on Vc and Vp (exponent 1).",
+      source_name = "wt"
     ),
     PNA = list(
-      description        = "Postnatal age",
-      units              = "months",
-      type               = "continuous",
+      description = "Postnatal age",
+      units = "months",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Postnatal age at enrollment in months (median 9.0 months, IQR 3.8-58.5 months, range 0.1-270.9 months; Williams 2022 Table 1). Standardized by dividing by 9 months in (PNA / 9)^cov_pna_cl.",
-      source_name        = "age"
+      notes = "Postnatal age at enrollment in months (median 9.0 months, IQR 3.8-58.5 months, range 0.1-270.9 months; Williams 2022 Table 1). Standardized by dividing by 9 months in (PNA / 9)^cov_pna_cl.",
+      source_name = "age"
     ),
     SCORE_STAT = list(
-      description        = "STS-EACTS (STAT) Congenital Heart Surgery Mortality Category",
-      units              = "(score)",
-      type               = "continuous",
+      description = "STS-EACTS (STAT) Congenital Heart Surgery Mortality Category",
+      units = "(score)",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-fixed integer surgical severity category (1-5; O'Brien et al. 2009) from Williams 2022 Table 1 (1: 37.8%, 2: 28.6%, 3: 12.9%, 4: 17.1%, 5: 3.7%). Entered as (SCORE_STAT)^cov_score_stat_cl with category 1 as low-risk reference.",
-      source_name        = "STAT"
+      notes = "Time-fixed integer surgical severity category (1-5; O'Brien et al. 2009) from Williams 2022 Table 1 (1: 37.8%, 2: 28.6%, 3: 12.9%, 4: 17.1%, 5: 3.7%). Entered as (SCORE_STAT)^cov_score_stat_cl with category 1 as low-risk reference.",
+      source_name = "STAT"
     ),
     CYP3A5_STAR1_HET = list(
-      description        = "CYP3A5*1 heterozygous (intermediate metabolizer) indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "CYP3A5*1 heterozygous (intermediate metabolizer) indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-heterozygote; paired with CYP3A5_STAR1_HOM = 0 for poor metabolizer *3/*3, *3/*6, or *6/*6)",
-      notes              = "Time-fixed germline genotype typing CYP3A5*3 (rs776746) and CYP3A5*6 (rs10264272); alleles without *3 or *6 are defined as *1. 1 = intermediate metabolizer (*1/*3 or *1/*6, n = 76 [17.5%]); 0 = otherwise. Paired with CYP3A5_STAR1_HOM inside model() to reconstruct the paper's 1/2/3 metabolizer status coding: cyp3a5_status = 3 - CYP3A5_STAR1_HET - 2 * CYP3A5_STAR1_HOM (1 = normal, 2 = intermediate, 3 = poor).",
-      source_name        = "CYP3A5"
+      notes = "Time-fixed germline genotype typing CYP3A5*3 (rs776746) and CYP3A5*6 (rs10264272); alleles without *3 or *6 are defined as *1. 1 = intermediate metabolizer (*1/*3 or *1/*6, n = 76 [17.5%]); 0 = otherwise. Paired with CYP3A5_STAR1_HOM inside model() to reconstruct the paper's 1/2/3 metabolizer status coding: cyp3a5_status = 3 - CYP3A5_STAR1_HET - 2 * CYP3A5_STAR1_HOM (1 = normal, 2 = intermediate, 3 = poor).",
+      source_name = "CYP3A5"
     ),
     CYP3A5_STAR1_HOM = list(
-      description        = "CYP3A5*1/*1 homozygous (normal metabolizer) indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "CYP3A5*1/*1 homozygous (normal metabolizer) indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (non-homozygous *1/*1; paired with CYP3A5_STAR1_HET = 0 for poor metabolizer *3/*3, *3/*6, or *6/*6)",
-      notes              = "Time-fixed germline genotype typing CYP3A5*3 (rs776746) and CYP3A5*6 (rs10264272); alleles without *3 or *6 are defined as *1. 1 = normal metabolizer (*1/*1, n = 10 [2.3%]); 0 = otherwise. Paired with CYP3A5_STAR1_HET inside model() to reconstruct the paper's 1/2/3 metabolizer status coding: cyp3a5_status = 3 - CYP3A5_STAR1_HET - 2 * CYP3A5_STAR1_HOM (1 = normal, 2 = intermediate, 3 = poor).",
-      source_name        = "CYP3A5"
+      notes = "Time-fixed germline genotype typing CYP3A5*3 (rs776746) and CYP3A5*6 (rs10264272); alleles without *3 or *6 are defined as *1. 1 = normal metabolizer (*1/*1, n = 10 [2.3%]); 0 = otherwise. Paired with CYP3A5_STAR1_HET inside model() to reconstruct the paper's 1/2/3 metabolizer status coding: cyp3a5_status = 3 - CYP3A5_STAR1_HET - 2 * CYP3A5_STAR1_HOM (1 = normal, 2 = intermediate, 3 = poor).",
+      source_name = "CYP3A5"
     )
   )
 
   covariatesDataExcluded <- list(
     SEXF = list(
-      description        = "Female sex indicator",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Female sex indicator",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (male)",
-      notes              = "Screened during covariate modeling (226/434 [52%] male, Table 1); not retained in the final model (Williams 2022 Methods and Results)."
+      notes = "Screened during covariate modeling (226/434 [52%] male, Table 1); not retained in the final model (Williams 2022 Methods and Results)."
     ),
     CREAT = list(
-      description        = "Serum creatinine",
-      units              = "mg/dL",
-      type               = "continuous",
+      description = "Serum creatinine",
+      units = "mg/dL",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Extracted from EHR and screened during covariate modeling; not retained in the final model (Williams 2022 Methods and Results)."
+      notes = "Extracted from EHR and screened during covariate modeling; not retained in the final model (Williams 2022 Methods and Results)."
     ),
     GA = list(
-      description        = "Gestational age",
-      units              = "weeks",
-      type               = "continuous",
+      description = "Gestational age",
+      units = "weeks",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Tested via a Holford et al. maturation model against postnatal age; did not yield any improvement in objective function over age and was not retained (Williams 2022 Methods and Results)."
+      notes = "Tested via a Holford et al. maturation model against postnatal age; did not yield any improvement in objective function over age and was not retained (Williams 2022 Methods and Results)."
     ),
     SNP_CYP3A4_RS2242480_VAR_COUNT = list(
-      description        = "CYP3A4*1G (rs2242480) variant allele count",
-      units              = "(count)",
-      type               = "count",
+      description = "CYP3A4*1G (rs2242480) variant allele count",
+      units = "(count)",
+      type = "count",
       reference_category = NULL,
-      notes              = "Evaluated on CL in Table 2 ('CYP3A4*1G Model': theta4 = 0.03, 95% CI [-0.11, 0.17], 1.03-fold change for 2 alleles); not statistically significant and not retained in the final model."
+      notes = "Evaluated on CL in Table 2 ('CYP3A4*1G Model': theta4 = 0.03, 95% CI [-0.11, 0.17], 1.03-fold change for 2 alleles); not statistically significant and not retained in the final model."
     )
   )
 
   compartmentData <- list(
-    central     = list(analyte = "fentanyl", units = "ug", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "fentanyl", units = "ug", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "fentanyl", units = "ug", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 434L,
-    n_studies      = 1L,
-    age_range      = "0.1-270.9 months",
-    age_median     = "9.0 months (IQR 3.8-58.5 months)",
-    weight_range   = "1.9-138.0 kg",
-    weight_median  = "7.7 kg (IQR 5.3-16.9 kg)",
+    species = "human",
+    n_subjects = 434L,
+    n_studies = 1L,
+    age_range = "0.1-270.9 months",
+    age_median = "9.0 months (IQR 3.8-58.5 months)",
+    weight_range = "1.9-138.0 kg",
+    weight_median = "7.7 kg (IQR 5.3-16.9 kg)",
     sex_female_pct = 47.9,
     race_ethnicity = c(
       White = 82.3,
@@ -110,10 +110,10 @@ Williams_2022_fentanyl <- function() {
       Other = 1.4,
       Unknown = 2.5
     ),
-    disease_state  = "Pediatric patients with congenital heart disease receiving postoperative ICU care after corrective or palliative cardiac surgery (excluding ECMO and in-hospital mortality)",
-    dose_range     = "Intravenous bolus and continuous infusion per ICU clinical care (4131 dosing events across 434 patients; median 7 [IQR 5-11, range 1-56] events per patient)",
-    regions        = "USA (Vanderbilt University Medical Center)",
-    notes          = "Demographics from Williams 2022 Table 1 (N = 434 subjects, 1937 remnant plasma fentanyl concentrations, 21% BLOQ at LLOQ 0.05 ng/mL, ULOQ 50 ng/mL). STAT category: 1 (37.8%), 2 (28.6%), 3 (12.9%), 4 (17.1%), 5 (3.7%). CYP3A5 metabolizer status (*3/*6): normal 10 (2.3%), intermediate 76 (17.5%), poor 348 (80.2%). Other screened covariates not retained: race, ancestry PCs 1-5, cardiopulmonary bypass time, CYP3A inducers/inhibitors, ABCB1 rs1045642."
+    disease_state = "Pediatric patients with congenital heart disease receiving postoperative ICU care after corrective or palliative cardiac surgery (excluding ECMO and in-hospital mortality)",
+    dose_range = "Intravenous bolus and continuous infusion per ICU clinical care (4131 dosing events across 434 patients; median 7 [IQR 5-11, range 1-56] events per patient)",
+    regions = "USA (Vanderbilt University Medical Center)",
+    notes = "Demographics from Williams 2022 Table 1 (N = 434 subjects, 1937 remnant plasma fentanyl concentrations, 21% BLOQ at LLOQ 0.05 ng/mL, ULOQ 50 ng/mL). STAT category: 1 (37.8%), 2 (28.6%), 3 (12.9%), 4 (17.1%), 5 (3.7%). CYP3A5 metabolizer status (*3/*6): normal 10 (2.3%), intermediate 76 (17.5%), poor 348 (80.2%). Other screened covariates not retained: race, ancestry PCs 1-5, cardiopulmonary bypass time, CYP3A inducers/inhibitors, ABCB1 rs1045642."
   )
 
   ini({

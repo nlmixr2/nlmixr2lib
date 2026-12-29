@@ -63,10 +63,10 @@ Wang_2026_neodymium_mouse_pbpk <- function() {
 
   compartmentData <- list(
     central = list(analyte = "neodymium", units = "mg", specimen = "plasma", verified = TRUE),
-    liver   = list(analyte = "neodymium", units = "mg", specimen = "tissue", verified = TRUE),
-    kidney  = list(analyte = "neodymium", units = "mg", specimen = "tissue", verified = TRUE),
-    brain   = list(analyte = "neodymium", units = "mg", specimen = "tissue", verified = TRUE),
-    other   = list(analyte = "neodymium", units = "mg", specimen = "tissue", verified = TRUE)
+    liver = list(analyte = "neodymium", units = "mg", specimen = "tissue", verified = TRUE),
+    kidney = list(analyte = "neodymium", units = "mg", specimen = "tissue", verified = TRUE),
+    brain = list(analyte = "neodymium", units = "mg", specimen = "tissue", verified = TRUE),
+    other = list(analyte = "neodymium", units = "mg", specimen = "tissue", verified = TRUE)
   )
 
   population <- list(

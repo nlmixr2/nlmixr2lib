@@ -23,43 +23,43 @@ Okour_2023_ambrisentan <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(
-    depot       = list(analyte = "ambrisentan", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "ambrisentan", units = "mg", specimen = "plasma", verified = TRUE),
+    depot = list(analyte = "ambrisentan", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "ambrisentan", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "ambrisentan", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = paste(
+      notes = paste(
         "Theoretical allometric scaling referenced to 70 kg: exponent 0.75 on",
         "CL/F and Q/F, and exponent 1 on Vc/F and Vp/F (Results). Observed",
         "weight range in Study AMB112529 was 20-77 kg, yielding CL/F of",
         "0.457-1.26 L/h and Vc/F of 3.51-13.5 L."
       ),
-      source_name        = "body weight"
+      source_name = "body weight"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 39L,
+    species = "human",
+    n_subjects = 39L,
     n_observations = 211L,
-    n_studies      = 1L,
-    age_range      = "8 to <18 years",
-    weight_range   = "20-77 kg",
+    n_studies = 1L,
+    age_range = "8 to <18 years",
+    weight_range = "20-77 kg",
     sex_female_pct = NA_real_,
     race_ethnicity = "not reported in abstract",
-    disease_state  = "Pulmonary arterial hypertension (PAH)",
-    dose_range     = paste(
+    disease_state = "Pulmonary arterial hypertension (PAH)",
+    dose_range = paste(
       "Low and high weight-adjusted oral ambrisentan dose groups",
       "(20 low-dose subjects, 111 observations; 19 high-dose subjects,",
       "100 observations; exact mg doses not printed in abstract)"
     ),
-    notes          = paste(
+    notes = paste(
       "24-week randomised, open-label Study AMB112529 (GlaxoSmithKline).",
       "Analysed in NONMEM v7.4.1 with PDx-Pop v5.2. Data and Results sections",
       "of PAGE 31 (2023) Abstr 10285. Sex balance, race/ethnicity, and",

@@ -92,20 +92,20 @@ Assmus_2022_dndi6148_hamster <- function() {
   )
 
   compartmentData <- list(
-    depot       = list(analyte = "DNDI-6148", units = "ug",      specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "DNDI-6148", units = "ug",      specimen = "plasma",              verified = TRUE),
-    peripheral1 = list(analyte = "DNDI-6148", units = "ug",      specimen = "plasma",              verified = TRUE),
-    auc_total   = list(analyte = "DNDI-6148", units = "ug*h/mL", specimen = "not applicable",      verified = TRUE)
+    depot = list(analyte = "DNDI-6148", units = "ug", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "DNDI-6148", units = "ug", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "DNDI-6148", units = "ug", specimen = "plasma", verified = TRUE),
+    auc_total = list(analyte = "DNDI-6148", units = "ug*h/mL", specimen = "not applicable", verified = TRUE)
   )
 
   population <- list(
-    species        = "hamster (Golden Syrian)",
-    n_subjects     = 33L,
-    n_studies      = NA_integer_,
-    age_range      = "not reported in abstract or poster",
-    weight_range   = "not reported in abstract or poster; 100 g (0.100 kg) used in Poster Fig 3 simulations",
+    species = "hamster (Golden Syrian)",
+    n_subjects = 33L,
+    n_studies = NA_integer_,
+    age_range = "not reported in abstract or poster",
+    weight_range = "not reported in abstract or poster; 100 g (0.100 kg) used in Poster Fig 3 simulations",
     sex_female_pct = NA_real_,
-    disease_state  = paste(
+    disease_state = paste(
       "PK: non-infected Golden Syrian hamsters (n = 33, satellite PK studies).",
       "PD: curative visceral leishmaniasis hamster models infected with",
       "Leishmania donovani or Leishmania infantum amastigotes; treatment",
@@ -113,13 +113,13 @@ Assmus_2022_dndi6148_hamster <- function() {
       "amastigotes in liver, spleen and bone marrow relative to vehicle controls.",
       sep = " "
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Satellite PK: 6.25, 12.5 and 25 mg/kg DNDI-6148 arginine salt (single",
       "oral gavage); 25 and 50 mg/kg DNDI-6148 BID for 1 or 5 days.",
       "Efficacy/simulations (Poster Fig 3): 6.25-50 mg/kg QD or BID for 5 or 10 days.",
       sep = " "
     ),
-    notes          = paste(
+    notes = paste(
       "Conference abstract and poster (PAGE 30, 2022, Abstr 10186). Satellite PK",
       "fitted in NONMEM v7.4 with parameter precision from sampling importance",
       "resampling (SIR). Sequential exposure-response screening in R v4.0 and",

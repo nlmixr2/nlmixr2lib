@@ -39,25 +39,25 @@ Kuti_2019_tigecycline <- function() {
   covariateData <- list()
 
   compartmentData <- list(
-    central     = list(analyte = "tigecycline", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "tigecycline", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "tigecycline", units = "mg", specimen = "tissue", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 11L,
-    n_studies      = 1L,
-    age_range      = "33-84 years (all 15 CARE Cohort 1 patients; mean 67 +/- 13 years; tigecycline-subset age not reported separately)",
-    weight_range   = "65-165 kg",
-    weight_median  = "90 kg",
-    height_range   = "148-185 cm",
-    height_median  = "168 cm",
+    species = "human",
+    n_subjects = 11L,
+    n_studies = 1L,
+    age_range = "33-84 years (all 15 CARE Cohort 1 patients; mean 67 +/- 13 years; tigecycline-subset age not reported separately)",
+    weight_range = "65-165 kg",
+    weight_median = "90 kg",
+    height_range = "148-185 cm",
+    height_median = "168 cm",
     sex_female_pct = 26.7,
     renal_function = "Baseline CrCL 18-196 mL/min (median 74 mL/min, mean 88.8 mL/min) across the 11 tigecycline PK patients; 4 of 11 received renal replacement therapy during the study (Table 1)",
-    disease_state  = "Critically ill hospitalized adults with bloodstream infection (n = 8) or ventilator-associated pneumonia (n = 3) due to carbapenem-resistant Enterobacteriaceae (10 Klebsiella pneumoniae, 1 Enterobacter aerogenes); baseline APACHE II 16-25 (median 20) (Tables 1 and 2)",
-    dose_range     = "Standard regimen (100 mg IV loading dose, then 50 mg IV q12h; n = 9) or high-dose regimen (200 mg IV loading dose, then 100 mg IV q12h; n = 2), given adjunctively with plazomicin for 2-15 days (Methods, Tables 1 and S3)",
-    regions        = "Multicenter Phase 3 CARE Study (NCT01970371); post hoc PK analysis performed at Hartford Hospital, Hartford, CT, USA",
-    notes          = paste(
+    disease_state = "Critically ill hospitalized adults with bloodstream infection (n = 8) or ventilator-associated pneumonia (n = 3) due to carbapenem-resistant Enterobacteriaceae (10 Klebsiella pneumoniae, 1 Enterobacter aerogenes); baseline APACHE II 16-25 (median 20) (Tables 1 and 2)",
+    dose_range = "Standard regimen (100 mg IV loading dose, then 50 mg IV q12h; n = 9) or high-dose regimen (200 mg IV loading dose, then 100 mg IV q12h; n = 2), given adjunctively with plazomicin for 2-15 days (Methods, Tables 1 and S3)",
+    regions = "Multicenter Phase 3 CARE Study (NCT01970371); post hoc PK analysis performed at Hartford Hospital, Hartford, CT, USA",
+    notes = paste(
       "Retrospective post hoc analysis of 15 evaluable plazomicin-treated",
       "patients from Cohort 1 of the CARE Study (12 received adjunctive",
       "tigecycline, 4 received meropenem, 1 received both). Sex (11/15 male,",

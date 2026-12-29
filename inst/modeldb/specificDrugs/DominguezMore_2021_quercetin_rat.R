@@ -30,10 +30,10 @@ DominguezMore_2021_quercetin_rat <- function() {
   dosing <- c("depot", "depot2")
 
   compartmentData <- list(
-    depot       = list(analyte = "quercetin conjugates", units = "ug/kg", specimen = "administration site", verified = TRUE),
-    depot2      = list(analyte = "quercetin conjugates", units = "ug/kg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "quercetin",            units = "ug/kg", specimen = "plasma",              verified = TRUE),
-    peripheral1 = list(analyte = "quercetin",            units = "ug/kg", specimen = "plasma",              verified = TRUE)
+    depot = list(analyte = "quercetin conjugates", units = "ug/kg", specimen = "administration site", verified = TRUE),
+    depot2 = list(analyte = "quercetin conjugates", units = "ug/kg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "quercetin", units = "ug/kg", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "quercetin", units = "ug/kg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(

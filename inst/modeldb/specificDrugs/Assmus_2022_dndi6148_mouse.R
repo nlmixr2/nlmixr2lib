@@ -76,20 +76,20 @@ Assmus_2022_dndi6148_mouse <- function() {
   )
 
   compartmentData <- list(
-    depot       = list(analyte = "DNDI-6148", units = "ug",      specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "DNDI-6148", units = "ug",      specimen = "plasma",              verified = TRUE),
-    peripheral1 = list(analyte = "DNDI-6148", units = "ug",      specimen = "plasma",              verified = TRUE),
-    auc_total   = list(analyte = "DNDI-6148", units = "ug*h/mL", specimen = "not applicable",      verified = TRUE)
+    depot = list(analyte = "DNDI-6148", units = "ug", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "DNDI-6148", units = "ug", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "DNDI-6148", units = "ug", specimen = "plasma", verified = TRUE),
+    auc_total = list(analyte = "DNDI-6148", units = "ug*h/mL", specimen = "not applicable", verified = TRUE)
   )
 
   population <- list(
-    species        = "mouse (Balb/c)",
-    n_subjects     = 38L,
-    n_studies      = NA_integer_,
-    age_range      = "not reported in abstract or poster",
-    weight_range   = "not reported in abstract or poster; 20 g (0.020 kg) used in Poster Fig 3 simulations",
+    species = "mouse (Balb/c)",
+    n_subjects = 38L,
+    n_studies = NA_integer_,
+    age_range = "not reported in abstract or poster",
+    weight_range = "not reported in abstract or poster; 20 g (0.020 kg) used in Poster Fig 3 simulations",
     sex_female_pct = NA_real_,
-    disease_state  = paste(
+    disease_state = paste(
       "PK: non-infected Balb/c mice (n = 38, satellite PK studies).",
       "PD: curative visceral leishmaniasis mouse models infected with",
       "Leishmania donovani or Leishmania infantum amastigotes; treatment",
@@ -97,12 +97,12 @@ Assmus_2022_dndi6148_mouse <- function() {
       "amastigotes relative to vehicle-treated infected controls.",
       sep = " "
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "Satellite PK: 6.25, 12.5, 25 and 50 mg/kg DNDI-6148 single oral gavage.",
       "Efficacy/simulations (Poster Fig 3): 3.25-50 mg/kg QD or BID for 5 or 10 days.",
       sep = " "
     ),
-    notes          = paste(
+    notes = paste(
       "Conference abstract and poster (PAGE 30, 2022, Abstr 10186). Satellite PK",
       "fitted in NONMEM v7.4 with parameter precision from sampling importance",
       "resampling (SIR). Sequential exposure-response screening in R v4.0 and",
