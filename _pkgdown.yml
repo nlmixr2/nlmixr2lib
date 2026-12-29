@@ -1940,6 +1940,8 @@ navbar:
         href: articles/vanEsdonk_2020_bim23b065_gh_prl.html
       - text: "Bim23b065 prl (vanEsdonk 2020)"
         href: articles/vanEsdonk_2020_bim23b065_gh_prl.html
+      - text: "Binimetinib (Petermann 2024)"
+        href: articles/Petermann_2024_encorafenib_binimetinib.html
       - text: "Binimetinib (Petermann 2026)"
         href: articles/Petermann_2026_encorafenib_binimetinib.html
       - text: "BintrafuspAlfa (Liu 2023)"
@@ -5354,6 +5356,8 @@ navbar:
         href: articles/Steichert_2025_enalaprilat_angiotensin.html
       - text: "Enasidenib (Li 2019)"
         href: articles/Li_2019_enasidenib.html
+      - text: "Encorafenib (Petermann 2024)"
+        href: articles/Petermann_2024_encorafenib_binimetinib.html
       - text: "Encorafenib (Petermann 2026)"
         href: articles/Petermann_2026_encorafenib_binimetinib.html
       - text: "Encorafenib (Yang 2026)"
@@ -20952,6 +20956,7 @@ articles:
   - articles/Perrottet_2009_ganciclovir
   - articles/Personne_2021_permethrin_rat_pbpk
   - articles/Pertinez_2021_favipiravir
+  - articles/Petermann_2024_encorafenib_binimetinib
   - articles/Petermann_2026_encorafenib_binimetinib
   - articles/Petermann_2026_imatinib
   - articles/Petermann_2026_rifampicin

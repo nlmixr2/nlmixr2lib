@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ajayi 2024 ivermectin ([PAGE 32 Abstr 11002](https://www.page-meeting.org/?abstract=11002)) -- adolescents with *Trichuris trichiura* in Cote d'Ivoire and Tanzania.
+- Add Petermann 2024 encorafenib and binimetinib exploratory one-compartment base population PK models ([PAGE 32 (2024) Abstr 11018](https://www.page-meeting.org/?abstract=11018)) -- adults with BRAF V600E/K-mutated unresectable or metastatic melanoma on routine therapeutic drug monitoring.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
