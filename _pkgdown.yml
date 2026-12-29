@@ -4064,6 +4064,8 @@ navbar:
         href: articles/vanderAartvanderBeek_2021_dapagliflozin.html
       - text: "Dapagliflozin creatinine (Koomen 2020)"
         href: articles/Koomen_2020_dapagliflozin.html
+      - text: "Dapagliflozin dog (Bensalem 2024)"
+        href: articles/Bensalem_2024_dapagliflozin_dog.html
       - text: "Dapagliflozin fpg (Koomen 2020)"
         href: articles/Koomen_2020_dapagliflozin.html
       - text: "Dapagliflozin gti (Koomen 2020)"
@@ -17588,6 +17590,7 @@ articles:
   - articles/BenitezCano_2020_meropenem
   - articles/BenitezCano_2026_ceftolozane_tazobactam_ceftazidime_avibactam
   - articles/Benkali_2010_tacrolimus
+  - articles/Bensalem_2024_dapagliflozin_dog
   - articles/Benson_2010_bhma_mouse
   - articles/Benson_2010_reboxetine_hnet_binding
   - articles/Benson_2014_PF04457845_qsp

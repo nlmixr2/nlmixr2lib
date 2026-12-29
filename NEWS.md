@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kengo 2024 ritonavir-boosted atazanavir and rifampicin interim DERIVE population PK models (`Kengo_2024_atazanavir` and `Kengo_2024_ritonavir`, PAGE 32 Abstr 11045, [www.page-meeting.org/?abstract=11045](https://www.page-meeting.org/?abstract=11045)) -- plasma and PBMC models in Ugandan adults with HIV, preceding the published final DERIVE models (`Kengo_2025_atazanavir`, `Kengo_2025_ritonavir`).
+- Add Bensalem 2024 dapagliflozin ([PAGE 32 Abstr 11048](https://www.page-meeting.org/?abstract=11048)) -- healthy male Beagle dogs.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
