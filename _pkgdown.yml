@@ -13310,6 +13310,8 @@ navbar:
         href: articles/DominguezMore_2024_rutin_physalis.html
       - text: "Rutin rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
+      - text: "Ruxolitinib (Tachet 2025)"
+        href: articles/Tachet_2025_ruxolitinib.html
       - text: "Ruxolitinib (Tachet 2026)"
         href: articles/Tachet_2026_ruxolitinib.html
       - text: "Ruxolitinib ae auc24 (Tachet 2026)"
@@ -21032,6 +21034,7 @@ articles:
   - articles/Syvanen_2012_quinidine_rat
   - articles/Szederkenyi_2024_transdermal_skinonachip
   - articles/Taccone_2010_amikacin
+  - articles/Tachet_2025_ruxolitinib
   - articles/Tachet_2026_ruxolitinib
   - articles/Tachibana_2025_valemetostat_QTc
   - articles/Tadayasu_2014_linagliptin

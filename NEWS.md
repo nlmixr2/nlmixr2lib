@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tachet 2025 ruxolitinib one-compartment oral population PK model (PAGE 33 (2025) Abstr 11691, `Tachet_2025_ruxolitinib`) -- 50-patient Swiss real-world interim analysis with linear body weight scaling on V/F (reference 70 kg) and a -41.9% fractional effect of potent CYP3A4 inhibitors on CL/F.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
