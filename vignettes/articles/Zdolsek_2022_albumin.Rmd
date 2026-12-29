@@ -1,0 +1,432 @@
+---
+title: "Albumin 20% (Zdolsek 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Albumin 20% (Zdolsek 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zdolsek_2022_albumin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zdolsek_2022_albumin"))$description`
+* Article: <https://doi.org/10.1186/s13054-022-03979-1> (open access, PMC9003982)
+* Additional file 1 (the individual data used for the kinetic analysis):
+  <https://europepmc.org/article/PMC/PMC9003982#supplementary-material>
+
+Zdolsek 2022 pools four studies in which 3 mL/kg of 20% albumin was infused
+over 30 min, and asks how fast the infused albumin leaves the plasma. The
+kinetic model is one compartment for the infused (excess) albumin mass, with
+two parallel first-order eliminations (Fig. 1): `kb`, the capillary leakage
+the paper wants to quantify, and `kbleed`, the known loss of albumin with
+hemorrhage and blood sampling:
+
+$$
+\frac{dA}{dt} = R_0 - (k_b + k_{bleed}) \cdot A, \qquad
+C = \frac{A}{V_c}, \qquad
+k_b = tvk_b \cdot e^{\theta \cdot \text{major hemorrhage}}
+$$
+
+The paper fits the same structure to four successively corrected versions of
+the data (Table 2). The packaged model is analysis No. 4, which the authors
+"regard ... to be the most correct one" (Results, "Final model"): the
+observation is the rise of plasma albumin above baseline, corrected for the
+plasma dilution that the 20% albumin causes (from the fall in blood Hb) and
+for the change in blood volume caused by bleeding (the mass-balance equations
+of the Methods). Those corrections are applied to the data before fitting, so
+the model's `Cc` is that corrected excess albumin concentration (g/L), not
+the measured plasma albumin.
+
+In the model file the two rate constants are `kel_leak` (`kb`) and
+`kel_bleed` (`kbleed`); the albumin lost through `kel_bleed` is collected in
+the `blood_loss` compartment.
+
+# Population
+
+Seventy adults were studied (Table 1): 15 healthy volunteers (age 31 (12)
+years, weight 73 (14) kg), 15 post-burn patients about one week after a burn
+of 7-48% of the body surface (45 (15) years, 95 (17) kg), 15 patients during
+elective surgery with minor blood loss (46 (15) years, 72 (16) kg), 10
+patients during open radical cystectomy with major blood loss (median 940 mL;
+66 (9) years, 79 (8) kg) and 15 patients on the morning after open abdominal
+cancer surgery (65 (13) years, 73 (13) kg). Twenty-three were women. Blood was
+sampled 15 times over 5 h, giving 1033 paired plasma albumin and blood Hb
+measurements. Age, body weight, baseline plasma albumin, inflammation and the
+postoperative setting were tested as covariates of `kb` and not retained; the
+only covariate is ongoing surgery with major hemorrhage.
+
+# Source trace
+
+| Element | Value in model | Source |
+|---|---|---|
+| Structure: one compartment, infusion `R0`, elimination `k` split into `kb` + `kbleed` | `d/dt(central) <- -(kel_leak + kel_bleed) * central` | Methods "Kinetic model" equations and text; Fig. 1 |
+| Cumulative blood-loss compartment | `d/dt(blood_loss) <- kel_bleed * central` | Methods "Kinetic model" ("A second elimination compartment was added"); Fig. 1 |
+| Observation | `Cc <- central / vc` (g/L) | Methods "Kinetic model" (dilution-corrected rise above baseline); Results analysis No. 4 |
+| Covariate form | `kb * exp(theta * SURG_MAJOR_HEMORRHAGE)` | Methods "Kinetic analysis" equation (`2.718 ^ covariate value`) |
+| `lvc` | log(5.17) L | Table 2, No. 4, tvVc |
+| `lkel_leak` | log(7.12e-4) 1/min | Table 2, No. 4, tvkb (T1/2 16.2 h) |
+| `lkel_bleed` | log(5.81e-4) 1/min | Table 2, No. 4, tvkbleed |
+| `e_surg_major_hemorrhage_kel_leak` | 1.38 | Table 2, No. 4, "Surgery with major hemorrhage, covariate (0/1)" |
+| `addSd` | fixed(0) g/L | Methods "Kinetic analysis" (additive error); magnitude not reported |
+| Dose | 3 mL/kg of 20% albumin = 0.6 g/kg over 30 min | Methods "Subjects" |
+
+```{r model}
+mod <- readModelDb("Zdolsek_2022_albumin")
+ui <- rxode2::rxode(mod)
+p <- setNames(ui$iniDf$est, ui$iniDf$name)
+vc <- exp(p[["lvc"]])
+kb <- exp(p[["lkel_leak"]])
+kbleed <- exp(p[["lkel_bleed"]])
+theta_major <- p[["e_surg_major_hemorrhage_kel_leak"]]
+kb_major <- kb * exp(theta_major)
+```
+
+# Half-lives implied by the final estimates
+
+The paper reports the capillary-leakage half-life, `ln(2) / kb`, not the
+half-life of the total disappearance. Table 2 gives 16.2 h for `tvkb`.
+
+```{r half-lives}
+hl <- tibble::tibble(
+  Quantity = c(
+    "Capillary leakage, kb (all groups but major hemorrhage)",
+    "Capillary leakage, kb (surgery with major hemorrhage)",
+    "Total disappearance, kb + kbleed (all groups but major hemorrhage)",
+    "Total disappearance, kb + kbleed (surgery with major hemorrhage)"
+  ),
+  `Rate constant (1/min)` = signif(c(kb, kb_major, kb + kbleed, kb_major + kbleed), 3),
+  `Half-life (h)` = round(log(2) / c(kb, kb_major, kb + kbleed, kb_major + kbleed) / 60, 2),
+  `Loss per h (%)` = round(100 * (1 - exp(-60 * c(kb, kb_major, kb + kbleed, kb_major + kbleed))), 1)
+)
+knitr::kable(hl)
+
+# Table 2, No. 4: T1/2 16.2 h for tvkb. Deterministic, so a tight bound.
+stopifnot(abs(log(2) / kb / 60 - 16.2) < 0.05)
+```
+
+The leakage half-life of 16.2 h reproduces Table 2. For the major-hemorrhage
+group the final estimates give a typical leakage half-life of
+`r round(log(2) / kb_major / 60, 1)` h. The paper quotes 4.9 h for this group
+(Table 3 and Discussion), but that is the mean of the individual post-hoc
+half-lives, not the typical value; the mean of `ln(2) / k` over subjects is
+larger than `ln(2)` divided by the typical `k`. The Discussion's "3.8% of the
+amount infused per h" and "15% ... per h" are not reproduced exactly by
+`1 - exp(-60 k)` (4.2% and 15.6%); the paper does not say how it converted.
+
+# Closed-form check of the solve
+
+With no between-subject variability, one infusion of 1 g over 30 min must
+match the closed-form one-compartment infusion solution.
+
+```{r closed-form}
+ev_unit <- function(major) {
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = 1, rate = 1 / 30, evid = 1L, cmt = "central"),
+    data.frame(id = 1L, time = seq(0, 300, by = 5), amt = 0, rate = 0, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(SURG_MAJOR_HEMORRHAGE = major)
+}
+closed_form <- function(t, k) {
+  r0 <- 1 / 30
+  ifelse(
+    t <= 30,
+    r0 / (k * vc) * (1 - exp(-k * t)),
+    r0 / (k * vc) * (1 - exp(-k * 30)) * exp(-k * (t - 30))
+  )
+}
+unit <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod, ev_unit(0), rtol = 1e-10, atol = 1e-12)) |>
+    dplyr::mutate(group = "Other groups", k = kb + kbleed),
+  as.data.frame(rxode2::rxSolve(mod, ev_unit(1), rtol = 1e-10, atol = 1e-12)) |>
+    dplyr::mutate(group = "Surgery with major hemorrhage", k = kb_major + kbleed)
+)
+stopifnot(!anyNA(unit$Cc))
+unit <- unit |> dplyr::mutate(cf = closed_form(time, k))
+stopifnot(max(abs(unit$Cc - unit$cf)) < 1e-8 * max(unit$cf))
+
+# Mass balance: infused = remaining + leaked + lost with blood.
+mb <- unit |>
+  dplyr::filter(time == 300) |>
+  dplyr::mutate(
+    leaked = 1 - central - blood_loss,
+    leaked_expected = ifelse(group == "Other groups", kb, kb_major) / k * (1 - central)
+  )
+stopifnot(max(abs(mb$leaked - mb$leaked_expected)) < 1e-8)
+```
+
+# Comparison with the observed data (Additional file 1)
+
+Additional file 1 holds the individual corrected excess albumin
+(`Alb_diff_1_dil_`, g/L) and the infused albumin mass of every subject. The
+maintainers divided each observation by the subject's infused albumin (g) and
+took the median at each nominal time, separately for the 60 subjects without
+and the 10 with major hemorrhage. The typical-value prediction for a 1 g dose
+is compared with those medians below.
+
+```{r observed}
+# Medians of Alb_diff_1_dil_ / 'Inf abumin' (g/L per g infused), computed by
+# the maintainers from Additional file 1. 'n' is the number of subjects with an
+# observation at that time; the major-hemorrhage group has no 210-min sample.
+obs <- dplyr::bind_rows(
+  data.frame(
+    group = "Other groups",
+    time = c(10, 20, 30, 40, 50, 60, 75, 90, 120, 150, 180, 210, 240, 300),
+    n = c(60, 60, 60, 60, 60, 60, 60, 60, 60, 59, 60, 60, 59, 54),
+    obs_per_g = c(
+      0.06855, 0.12742, 0.18591, 0.18167, 0.17727, 0.17473, 0.17194,
+      0.17273, 0.16371, 0.15713, 0.15554, 0.14748, 0.15208, 0.13683
+    )
+  ),
+  data.frame(
+    group = "Surgery with major hemorrhage",
+    time = c(10, 20, 30, 40, 50, 60, 75, 90, 120, 150, 180, 240, 300),
+    n = c(10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 9),
+    obs_per_g = c(
+      0.10596, 0.16870, 0.21374, 0.17329, 0.15992, 0.12046, 0.11846,
+      0.08377, 0.08757, 0.08423, 0.07581, 0.03113, -0.01626
+    )
+  )
+)
+cmp <- obs |>
+  dplyr::mutate(
+    k = ifelse(group == "Other groups", kb + kbleed, kb_major + kbleed),
+    pred_per_g = closed_form(time, k),
+    pct_diff = 100 * (pred_per_g - obs_per_g) / obs_per_g
+  )
+cmp |>
+  dplyr::select(group, time, n, obs_per_g, pred_per_g, pct_diff) |>
+  dplyr::mutate(dplyr::across(c(obs_per_g, pred_per_g), ~ signif(.x, 3)), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    Group = group, `Time (min)` = time, N = n,
+    `Observed median (g/L per g)` = obs_per_g,
+    `Typical prediction (g/L per g)` = pred_per_g,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable()
+
+other <- cmp[cmp$group == "Other groups" & cmp$time >= 20, ]
+stopifnot(nrow(other) == 13L)
+# Deterministic on both sides (fixed data, typical-value prediction).
+# Realised: median |diff| 3.1%, maximum 4.9%. A mis-transcribed Vc, kb or
+# kbleed, or a g-vs-mg dose, moves these by tens of percent.
+stopifnot(
+  median(abs(other$pct_diff)) < 5,
+  max(abs(other$pct_diff)) < 8
+)
+major <- cmp[cmp$group == "Surgery with major hemorrhage", ]
+# The typical model keeps the population kbleed in this group, whose own
+# blood loss was far larger (Table 3: post-hoc kbleed 88.8e-4 vs 2.2-14.0e-4
+# min^-1 elsewhere), so it lies above the observed medians late in the
+# experiment; during the infusion it lies below them.
+stopifnot(
+  all(major$pred_per_g[major$time <= 30] < major$obs_per_g[major$time <= 30]),
+  all(major$pred_per_g[major$time >= 60] > major$obs_per_g[major$time >= 60])
+)
+```
+
+For the 60 subjects without major hemorrhage the typical-value curve sits
+within 5% of the observed median at every time from 20 min on (it is 7% low
+at 10 min, early in the infusion). In the major-hemorrhage group it lies
+below the data during the infusion, where these patients' observed rise is
+the steepest of any group, and above the data from 1 h on, ending far above
+them: `kbleed` has no covariate in the final model, so the
+typical model carries the population `kbleed` while these patients lost far
+more albumin with blood (Table 3, post-hoc `kbleed` 88.8 x 10^-4 min^-1). In
+the paper that difference is absorbed by the between-subject variability,
+which is not published.
+
+```{r observed-plot, fig.cap = "Typical-value prediction (line) against the observed medians (points) of the dose-normalised corrected excess albumin, from Additional file 1. Compare Figure 3A of Zdolsek 2022."}
+pred_line <- dplyr::bind_rows(
+  data.frame(group = "Other groups", time = 0:300, k = kb + kbleed),
+  data.frame(group = "Surgery with major hemorrhage", time = 0:300, k = kb_major + kbleed)
+) |>
+  dplyr::mutate(pred_per_g = closed_form(time, k))
+ggplot(pred_line, aes(time / 60, pred_per_g)) +
+  geom_line() +
+  geom_point(data = cmp, aes(y = obs_per_g)) +
+  facet_wrap(~group) +
+  labs(x = "Time (h)", y = "Corrected excess albumin per g infused (g/L per g)")
+```
+
+# Virtual cohort and simulation
+
+Each group gets 50 virtual subjects whose weights are the normal quantiles of
+the Table 1 mean and SD, so the cohort is the same on every machine. Each
+receives 0.6 g/kg of albumin over 30 min and is observed at the study's
+sampling times.
+
+```{r cohort}
+groups <- data.frame(
+  group = c("Volunteers", "Post-burn", "Surgery, minor hemorrhage", "Surgery, major hemorrhage", "Postoperative"),
+  wt_mean = c(73, 95, 72, 79, 73),
+  wt_sd = c(14, 17, 16, 8, 13),
+  SURG_MAJOR_HEMORRHAGE = c(0, 0, 0, 1, 0)
+)
+n_per_group <- 50L
+cohort <- groups |>
+  dplyr::slice(rep(seq_len(dplyr::n()), each = n_per_group)) |>
+  dplyr::group_by(group) |>
+  dplyr::mutate(WT = wt_mean + wt_sd * stats::qnorm(stats::ppoints(n_per_group))) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(id = dplyr::row_number(), dose = 0.6 * WT)
+stopifnot(all(cohort$WT > 30))
+
+obs_times <- c(0, 10, 20, 30, 40, 50, 60, 75, 90, 120, 150, 180, 210, 240, 300)
+events <- dplyr::bind_rows(
+  cohort |>
+    dplyr::transmute(id, time = 0, amt = dose, rate = dose / 30, evid = 1L, cmt = "central", SURG_MAJOR_HEMORRHAGE, group),
+  cohort |>
+    dplyr::select(id, SURG_MAJOR_HEMORRHAGE, group) |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- as.data.frame(rxode2::rxSolve(mod, events, keep = "group"))
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+```{r sim-plot, fig.cap = "Simulated corrected excess plasma albumin by group (median and 5th-95th percentile of the virtual cohort; the spread comes from body weight only)."}
+sim |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 60, med, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Corrected excess albumin (g/L)", colour = NULL, fill = NULL)
+```
+
+# Albumin lost with blood
+
+The `blood_loss` compartment accumulates the infused albumin removed through
+`kbleed`. Additional file 1 also lists each subject's calculated albumin loss
+by 300 min (lost blood x (1 - mean Hct) x mean plasma albumin), which counts
+all albumin in the shed plasma, the pre-existing albumin included, and so is
+not the same quantity; it is shown for orientation only.
+
+```{r blood-loss}
+loss_obs <- data.frame(
+  group = c("Volunteers", "Post-burn", "Surgery, minor hemorrhage", "Surgery, major hemorrhage", "Postoperative"),
+  obs_loss = c(3.84, 2.91, 8.99, 26.3, 3.32)
+)
+sim |>
+  dplyr::filter(time == 300) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(pred_loss = median(blood_loss), .groups = "drop") |>
+  dplyr::left_join(loss_obs, by = "group") |>
+  dplyr::mutate(pred_loss = round(pred_loss, 2)) |>
+  dplyr::rename(
+    Group = group,
+    `Simulated infused albumin lost by 300 min, median (g)` = pred_loss,
+    `Additional file 1 total albumin loss, median (g)` = obs_loss
+  ) |>
+  knitr::kable()
+```
+
+# PKNCA
+
+Non-compartmental analysis of the simulated profiles over the 5-h study
+window, by group. Because the simulation is typical-value only and the decay
+after the infusion is mono-exponential, the NCA half-life is the half-life of
+the total disappearance, `ln(2) / (kb + kbleed)`, not the leakage half-life
+the paper reports.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::select(id, time, Cc, group) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id, route = "intravascular", duration = 30)
+intervals <- data.frame(
+  start = 0, end = 300,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+nca_sum <- nca_res |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(value = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value)
+nca_sum |>
+  dplyr::mutate(half.life = half.life / 60, dplyr::across(c(cmax, auclast), ~ signif(.x, 3)), half.life = round(half.life, 2)) |>
+  dplyr::rename(
+    Group = group, `Cmax (g/L)` = cmax, `Tmax (min)` = tmax,
+    `AUC0-300 (g*min/L)` = auclast, `t1/2 (h)` = half.life
+  ) |>
+  knitr::kable()
+
+hl_check <- nca_sum |>
+  dplyr::left_join(groups, by = "group") |>
+  dplyr::mutate(
+    hl_expected = log(2) / (kb * exp(theta_major * SURG_MAJOR_HEMORRHAGE) + kbleed),
+    rel = half.life / hl_expected - 1
+  )
+stopifnot(nrow(hl_check) == 5L, max(abs(hl_check$rel)) < 1e-3)
+# Peak at the end of the 30-min infusion in every group.
+stopifnot(all(nca_sum$tmax == 30))
+```
+
+The NCA half-life equals `ln(2) / (kb + kbleed)` in every group: about
+`r round(log(2) / (kb + kbleed) / 60, 1)` h without and
+`r round(log(2) / (kb_major + kbleed) / 60, 1)` h with major hemorrhage. The
+paper reports no NCA, so there is no published table to compare against; the
+observed-median comparison above is the check against the data.
+
+# Assumptions and deviations
+
+* **Typical-value model only.** Table 2's `CV%` column is labelled
+  "coefficient of variation (inter-individual)", but on every row it equals
+  the 95% confidence-interval half-width divided by 1.96 and by the estimate
+  (for example 7.12, 6.04-8.21: 0.554 / 7.12 = 7.8%), so it is the relative
+  standard error of the estimate. The between-subject variances and the
+  additive residual error are not published; the model carries no random
+  effects and `addSd` is fixed at 0.
+* **Covariate base.** The footnote to Table 2 writes the covariate as
+  `tvkb * (2.178 ^ covariate value)`. The Methods equation writes `2.718` and
+  says it is e; the model uses `exp()`, following the equation. With 2.178
+  the major-hemorrhage leakage half-life would be 5.5 h instead of 4.1 h.
+* **What `Cc` is.** The model describes only the infused albumin on top of
+  the pre-existing pool. The observation is the rise above baseline after the
+  data were corrected for plasma dilution and for the bleeding-induced change
+  in blood volume (analysis No. 4); those corrections are data processing and
+  are not part of the model. Baseline albumin is not simulated.
+* **Earlier analyses not packaged.** Analyses No. 1-3 of Table 2 fit the same
+  structure to less fully corrected data and are reported to show how the
+  half-life depends on the corrections; the paper regards No. 4 as the final
+  model.
+* **`kbleed` in the major-hemorrhage group.** The final model has no
+  covariate on `kbleed`, so a typical major-hemorrhage patient loses albumin
+  with blood at the same rate as everyone else. This is the published model;
+  the large post-hoc `kbleed` of that group (Table 3) is between-subject
+  variability, which is not published.
+* **Observed medians.** The comparison data are medians computed by the
+  maintainers from Additional file 1 (group indicator `Grp 4`; observation
+  `Alb_diff_1_dil_`; infused mass `Inf abumin`). A few off-nominal sampling
+  times (259 and 280 min, three observations) were left out.
+* **Virtual cohort.** Body weights are normal quantiles of the Table 1 group
+  mean and SD; the dose is 0.6 g/kg (3 mL/kg of 20% albumin) for everyone.

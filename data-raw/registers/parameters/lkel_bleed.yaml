@@ -1,0 +1,17 @@
+names:
+- lkel_bleed
+type: log-transformed-pk
+role: Blood-loss component of an additive decomposition of a first-order elimination
+  rate constant out of the plasma, `kel = kel_leak + kel_bleed` (1 / time). Carries
+  the known loss of drug with surgical hemorrhage and blood sampling, modelled in
+  proportion to the plasma concentration, and feeds the cumulative `blood_loss` sink
+  compartment when the model tracks the lost amount.
+source_aliases:
+- alias: kbleed
+  note: '`kbleed` -- Zdolsek 2022 Fig. 1 and Table 2 (`tvkbleed`), the rate constant
+    for albumin losses by blood sampling and hemorrhage.'
+  from: bullet
+example_models: Zdolsek_2022_albumin.R
+notes: Pairs with `lkel_leak`; see that entry. Ratified by the maintainers 2026-12-29.
+gloss: canonical log-transformed blood-loss elimination rate constant arm
+section: Log-transformed structural PK parameters

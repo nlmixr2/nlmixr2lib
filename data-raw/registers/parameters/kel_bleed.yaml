@@ -1,0 +1,9 @@
+names:
+- kel_bleed
+type: bare-pk
+role: Bare counterpart of `lkel_bleed`. Blood-loss (hemorrhage and blood sampling)
+  component of an additive leakage + blood-loss elimination rate constant out of the
+  plasma (1 / time).
+example_models: Zdolsek_2022_albumin.R
+gloss: canonical bare blood-loss elimination rate constant arm
+section: Bare structural PK parameters
