@@ -1074,6 +1074,8 @@ navbar:
         href: articles/Foissac_2011_atazanavir.html
       - text: "Atazanavir (Hong 2011)"
         href: articles/Hong_2011_atazanavir.html
+      - text: "Atazanavir (Kengo 2024)"
+        href: articles/Kengo_2024_atazanavir_ritonavir_rifampicin.html
       - text: "Atazanavir (Kengo 2025)"
         href: articles/Kengo_2025_atazanavir_ritonavir_rifampicin.html
       - text: "Atazanavir (Ngara 2020)"
@@ -13074,6 +13076,8 @@ navbar:
         href: articles/Dumond_2017_unbound_antiretrovirals.html
       - text: "Ritonavir (Kappelhoff 2005)"
         href: articles/Kappelhoff_2005_ritonavir.html
+      - text: "Ritonavir (Kengo 2024)"
+        href: articles/Kengo_2024_atazanavir_ritonavir_rifampicin.html
       - text: "Ritonavir (Kengo 2025)"
         href: articles/Kengo_2025_atazanavir_ritonavir_rifampicin.html
       - text: "Ritonavir (Mensing 2017)"
@@ -19069,6 +19073,7 @@ articles:
   - articles/Keller_2024_BI836880
   - articles/Kelman_1984_gentamicin
   - articles/Kemal_2026_nemtabrutinib
+  - articles/Kengo_2024_atazanavir_ritonavir_rifampicin
   - articles/Kengo_2024_clofazimine_ddi
   - articles/Kengo_2025_atazanavir_ritonavir_rifampicin
   - articles/Kenmotsu_2017_docetaxel

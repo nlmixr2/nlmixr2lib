@@ -13,6 +13,8 @@ source_aliases:
   from: bullet
 example_models:
 - Girard_2012_pimasertib.R
+- Kengo_2024_atazanavir.R
+- Kengo_2024_ritonavir.R
 - Kengo_2025_atazanavir.R
 - Kengo_2025_ritonavir.R
 - Ooi_2023_bevurogant.R
