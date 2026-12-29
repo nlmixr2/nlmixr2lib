@@ -2,7 +2,7 @@
 
 # development version
 
-- Add El Hassani 2026 oral ciprofloxacin ([PAGE 34 (2026) Abstr 12009](https://www.page-meeting.org/?abstract=12009)) -- hospitalized older adults aged >=75 years.
+- Add cambritaxestat (IOA-289) population PK/PD (LPA C18:2) model ([De Carlo et al. 2026, PAGE 34 Abstr 12042](https://www.page-meeting.org/?abstract=12042)) -- healthy volunteers and metastatic pancreatic cancer patients.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

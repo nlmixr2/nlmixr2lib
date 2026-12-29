@@ -2490,6 +2490,8 @@ navbar:
         href: articles/Forder_2019_calcitriolQuantumDots.html
       - text: "CalcitriolQuantumDot lateIBC mouse pbpk (Forder 2019)"
         href: articles/Forder_2019_calcitriolQuantumDots.html
+      - text: "Cambritaxestat (DeCarlo 2026)"
+        href: articles/DeCarlo_2026_cambritaxestat.html
       - text: "Camizestrant (Richardson 2025)"
         href: articles/Richardson_2025_automated_popPK.html
       - text: "Camostat (Kim 2023)"
@@ -18302,6 +18304,7 @@ articles:
   - articles/Dave_2019_venetoclax
   - articles/Davis_2008_maraviroc
   - articles/DeBonis_2025_il12_qsp
+  - articles/DeCarlo_2026_cambritaxestat
   - articles/DeCarlo_2026_carboplatin
   - articles/DeCock_2012_propyleneGlycol
   - articles/DeGaetano_2012_rejection_immunity
