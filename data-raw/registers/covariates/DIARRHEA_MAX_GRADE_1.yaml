@@ -28,6 +28,9 @@ notes: Level indicators, NOT cumulative thresholds -- the same encoding as the `
   a model that uses the daily form needs its own per-record column. The grading scale
   is the source study's own two-step severity scale (mild / severe); record in each
   model's `covariateData[[DIARRHEA_MAX_GRADE_1]]$notes` how the grade was assessed
-  and over which window the maximum was taken.
+  and over which window the maximum was taken. Distinct from the per-record graded
+  pair `AE_DIARRHEA_GRADE_1` / `AE_DIARRHEA_GRADE_GE2` (the DAIDS/CTCAE grade in force
+  on the record, Grades 2-4 pooled); a subject-level maximum and a current grade are
+  different quantities and must not be pooled.
 gloss: canonical for overall-maximum diarrhea grade 1 (mild) indicator
 section: Infectious disease

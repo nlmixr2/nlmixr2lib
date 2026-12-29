@@ -6482,6 +6482,8 @@ navbar:
         href: articles/Swierczek_2021_GRMS55_mouse.html
       - text: "GSK3532795 (Hwang 2017)"
         href: articles/Hwang_2017_GSK3532795.html
+      - text: "GSK3532795 (MoralesRamirez 2018)"
+        href: articles/MoralesRamirez_2018_GSK3532795.html
       - text: "Ga68hadotatate (Siebinga 2023)"
         href: articles/Siebinga_2023_hadotatate.html
       - text: "Gabapentin (AlZubaydi 2024)"
@@ -19915,6 +19917,7 @@ articles:
   - articles/Moore_1999_lamivudine
   - articles/Moore_2016_vancomycin
   - articles/MoralesJunior_2025_cefepime
+  - articles/MoralesRamirez_2018_GSK3532795
   - articles/Morales_2023_type1Diabetes
   - articles/Morales_2026_vonoprazan_horse
   - articles/Morath_2025_apixaban

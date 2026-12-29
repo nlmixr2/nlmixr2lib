@@ -11,6 +11,8 @@ description: 1 = the highest diarrhea severity grade recorded for the participan
 reference_category: 0; family reference level is overall maximum grade 0 (`DIARRHEA_MAX_GRADE_1`
   = 0 and `DIARRHEA_MAX_GRADE_2` = 0).
 example_models: Zhang_2024_clofazimine.R
-notes: Mutually exclusive with `DIARRHEA_MAX_GRADE_1` -- see that entry.
+notes: Mutually exclusive with `DIARRHEA_MAX_GRADE_1` -- see that entry. Distinct
+  from `AE_DIARRHEA_GRADE_GE2`, the per-record DAIDS/CTCAE Grade 2-4 indicator; grade
+  2 here is the top step of a 2-step mild/severe scale and a subject-level maximum.
 gloss: canonical for overall-maximum diarrhea grade 2 (severe) indicator
 section: Infectious disease

@@ -1,0 +1,28 @@
+names:
+- AE_DIARRHEA_GRADE_1
+type: binary
+scope: general
+units: (binary)
+description: 1 = the treatment-emergent diarrhea in force on the record is Grade 1
+  (mild) on a 4-level clinical toxicity scale (DAIDS Toxicity Table or CTCAE, Grades
+  1-4); 0 = otherwise (no diarrhea, or diarrhea of Grade 2 or higher). Mutually exclusive
+  with `AE_DIARRHEA_GRADE_GE2`; both indicators = 0 is the reference level, no diarrhea.
+  The value is the grade on the record, so it can change within a subject as an episode
+  starts, changes grade and resolves.
+reference_category: 0; family reference level is no diarrhea (`AE_DIARRHEA_GRADE_1`
+  = 0 and `AE_DIARRHEA_GRADE_GE2` = 0). Published effects in this family are relative
+  to no diarrhea, not to the other grade.
+source_aliases:
+- alias: Dia1
+  note: '`Dia1CL` (theta6, Grade 1 diarrhoea effect on CL) -- Morales-Ramirez 2018
+    S4 Table; the covariate column itself is not named in the source.'
+  from: bullet
+example_models: MoralesRamirez_2018_GSK3532795.R
+notes: Member of the `AE_<EVENT>` family (`AE_DIARRHEA`, `AE_EMESIS`), split by grade
+  with the `_GRADE_` threshold spelling of `CRS_GRADE_GE2`. Use `AE_DIARRHEA` when
+  the source does not separate grades. Distinct from `DIARRHEA_MAX_GRADE_1` and `DIARRHEA_MAX_GRADE_2`,
+  which are the subject-level MAXIMUM stool grade over the whole study on a 2-step
+  mild/severe scale; this entry is the grade on the given record, a different quantity,
+  and the two must not be pooled.
+gloss: canonical for concurrent treatment-emergent Grade 1 diarrhea indicator
+section: Treatment-emergent adverse-event indicators
