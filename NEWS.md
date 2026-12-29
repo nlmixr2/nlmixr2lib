@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Goulenok 2022 (`Goulenok_2022_clindamycin`, [PAGE 30 Abstr 10185](https://www.page-meeting.org/?abstract=10185)) two-compartment oral clindamycin population PK model with rifampin co-administration (`CONMED_RIFAMPICIN`) and between-occasion variability (`OCC`) in adults with staphylococcal osteoarticular infections (DALARI trial, NCT02782078).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

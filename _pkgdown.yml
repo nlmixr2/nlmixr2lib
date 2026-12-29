@@ -3440,6 +3440,8 @@ navbar:
         href: articles/Kim_2012_clevudine.html
       - text: "Clindamycin (Bouazza 2012)"
         href: articles/Bouazza_2012_clindamycin.html
+      - text: "Clindamycin (Goulenok 2022)"
+        href: articles/Goulenok_2022_clindamycin.html
       - text: "Clindamycin (Mimram 2022)"
         href: articles/Mimram_2022_clindamycin.html
       - text: "Clindamycin (Muller 2010)"
@@ -18414,6 +18416,7 @@ articles:
   - articles/Gotta_2025_cefepime_infant_neurotoxicity
   - articles/Gottipati_2017_parkinson_irt
   - articles/Gotz_2025_fosfomycin
+  - articles/Goulenok_2022_clindamycin
   - articles/Goulooze_2020_DRL17822
   - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone
