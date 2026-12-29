@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Heming 2014 acetazolamide ([doi:10.1371/journal.pone.0086313](https://doi.org/10.1371/journal.pone.0086313)) -- mechanically ventilated decompensated COPD patients.
+- Add Trujillo-de Santiago 2014 norelgestromin and ethinylestradiol ([PMC3985262](https://pmc.ncbi.nlm.nih.gov/articles/PMC3985262/)) -- healthy adult women using the Ortho Evra transdermal contraceptive patch.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
