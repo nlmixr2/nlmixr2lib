@@ -1,0 +1,27 @@
+names:
+- PARTNER_OTHER_SEX
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the participant's primary sex partner had other sexual partners in
+  the past 3 months (yes), or the answer is missing; 0 = the primary partner had no
+  other partners (no). Time-fixed per subject. Note the direction and the missing-data
+  rule.
+reference_category: 1 (yes or missing; 11 percent yes plus 65 percent missing in the
+  VOICE placebo arm, against 24 percent no). The published coefficient is relative
+  to this category and applies to 0, as 1 + theta * (1 - PARTNER_OTHER_SEX).
+source_aliases:
+- alias: A_3MPPSO
+  note: '`A_3MPPSO` -- VOICE placebo-arm column in Garcia-Cremades 2022 (Supplementary
+    control stream: 1 = yes and -99 = missing take the reference, 2 = no carries THETA(5)),
+    so `PARTNER_OTHER_SEX = as.integer(A_3MPPSO != 2)`.'
+  from: bullet
+example_models:
+- GarciaCremades_2022_hiv_voice.R
+notes: Keeps the source's polarity (1 = yes) so the published coefficient is used
+  verbatim. Missing answers were grouped with yes because their observed risk matched
+  that group (Garcia-Cremades 2022 Supplementary Additional Results). Because the
+  reference category is 1, a model reads the effect through `(1 - PARTNER_OTHER_SEX)`;
+  state the reference in every model that uses it.
+gloss: specific to VOICE HIV-risk model (primary partner has other partners indicator)
+section: Lifestyle / medical history

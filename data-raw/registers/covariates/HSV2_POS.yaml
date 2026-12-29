@@ -1,0 +1,21 @@
+names:
+- HSV2_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = herpes simplex virus type 2 (HSV-2) seropositive at baseline, 0 =
+  seronegative. Time-fixed per subject.
+reference_category: 0 (seronegative).
+source_aliases:
+- alias: HSV22
+  note: '`HSV22` -- VOICE placebo-arm column in Garcia-Cremades 2022 (Supplementary
+    control stream, 0 = negative, 1 = positive, -99 = missing and given the reference
+    value; same orientation as the canonical).'
+  from: bullet
+example_models:
+- GarciaCremades_2022_hiv_voice.R
+notes: Joins the `<PATHOGEN>_POS` serostatus family (`HIV_POS`, `TB_POS`, `HCV_POS`,
+  `HBEAG_POS`). HSV-2 specifically; an HSV-1 serostatus flag would be a separate
+  `HSV1_POS` entry.
+gloss: canonical for baseline HSV-2 seropositivity indicator
+section: Infectious disease

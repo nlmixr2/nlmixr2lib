@@ -1,0 +1,22 @@
+names:
+- N_CHILDREN
+type: continuous
+scope: general
+units: (count)
+description: Number of children a participant has, for men and women alike, entered
+  as a continuous count. Time-fixed per subject (baseline value).
+source_aliases:
+- alias: PARI
+  note: '`PARI` -- Partners PrEP placebo-arm column in Garcia-Cremades 2022 (Supplementary
+    control stream; Supplementary Table S1c ''Number of children''), centred on 3
+    children.'
+  from: bullet
+example_models:
+- GarciaCremades_2022_hiv_partners_prep.R
+notes: Distinct from `N_LIVE_BIRTHS`, which counts a woman's own live births; `N_CHILDREN`
+  is defined for men too and is the number of children reported, so the two are
+  different measurements and are not pooled into one column. Part of the `N_` count
+  family (`N_PRIOR_LINES`, `N_PREV_EVENT`). Name chosen to avoid the registered `CHILD`
+  (binary age cohort).
+gloss: canonical for number of children, as a continuous count
+section: Demographics

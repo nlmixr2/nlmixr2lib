@@ -1,0 +1,601 @@
+---
+title: "HIV infection risk without PrEP in five placebo arms (Garcia-Cremades 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV infection risk without PrEP in five placebo arms (Garcia-Cremades 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Garcia-Cremades 2022 pooled the placebo recipients of five phase III HIV
+pre-exposure prophylaxis (PrEP) trials (n = 5583) and modelled the time from
+enrolment to HIV-1 seroconversion with a parametric time-to-event model in
+NONMEM 7.4. The trials enrolled different populations and recorded different
+risk factors, so each was modelled separately; the paper therefore contributes
+five independent models:
+
+* `modellib("GarciaCremades_2022_hiv_iprex")` -- men who have sex with men and
+  transgender women (iPrEx, n = 1218).
+* `modellib("GarciaCremades_2022_hiv_voice")` -- young women at high sexual
+  risk (VOICE, n = 2008).
+* `modellib("GarciaCremades_2022_hiv_partners_prep")` -- HIV-negative partners
+  in HIV-serodiscordant heterosexual couples (Partners PrEP, n = 1574).
+* `modellib("GarciaCremades_2022_hiv_bts")` -- people who inject drugs
+  (Bangkok Tenofovir Study, BTS, n = 177).
+* `modellib("GarciaCremades_2022_hiv_tdf2")` -- heterosexual men and women at
+  high risk (TDF2, n = 606).
+
+* Citation: `r rxode2::rxode(readModelDb("GarciaCremades_2022_hiv_iprex"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics14091801>
+
+Every model has a constant (exponential) hazard per week, `hz(t) = lambda`,
+and the probability of remaining HIV-uninfected is `sur = exp(-cumhaz)` with
+`d/dt(cumhaz) = hazard` (Methods 2.2; the supplementary control streams). Each
+retained predictor multiplies the baseline hazard by a linear factor
+`1 + theta * (...)` (Table 2 footnote):
+
+| Study | Hazard (1/week) |
+|---|---|
+| iPrEx | `0.00103 * (1 - 0.73 * (1 - RECEPTIVE_ANAL_NO_CONDOM)) * (1 - 0.0305 * (AGE - 24)) * (1 + 0.64 * SYPHILIS_POS)` |
+| VOICE | `0.001 * (1 + 0.997 * HSV2_POS) * (1 - 0.813 * MARRIED) * (1 - 0.068 * (AGE - 24)) * (1 - 0.443 * (1 - PARTNER_OTHER_SEX)) * (1 + 0.512 * (1 - PARTNER_FIN_SUPPORT)) * (1 - 0.162 * (N_LIVE_BIRTHS - 1))` |
+| Partners PrEP | `0.000166 * f_age * (1 + 0.742 * SEXF) * (1 - 0.0828 * (N_CHILDREN - 3))`, with `f_age = 1 - 0.253 * (AGE - 34)` at or below 34 years and `1 + 0.0579 * (AGE - 34)` above |
+| BTS | `0.0005 * (1 + 2.33 * SEXF) * (1 + 2.22 * DRUG_INJ_DAILY)` |
+| TDF2 | `0.0006` (no predictor retained) |
+
+There is no drug in any of the models: they describe background HIV risk in
+people not taking PrEP.
+
+Three of the binary predictors keep the trial's coding, in which 1 is the
+reference category and the coefficient applies when the predictor is 0:
+`RECEPTIVE_ANAL_NO_CONDOM` (iPrEx), `PARTNER_OTHER_SEX` and
+`PARTNER_FIN_SUPPORT` (VOICE). The model equations therefore use
+`(1 - covariate)`. Code a missing answer as the trial did: missing HSV-2
+serostatus as `HSV2_POS = 0`, a missing partner answer as
+`PARTNER_OTHER_SEX = 1`, missing financial support as
+`PARTNER_FIN_SUPPORT = 1` and a missing injection frequency as
+`DRUG_INJ_DAILY = 0`.
+
+# Population
+
+```{r population}
+studies <- c("iprex", "voice", "partners_prep", "bts", "tdf2")
+study_label <- c(
+  iprex = "iPrEx", voice = "VOICE", partners_prep = "Partners PrEP",
+  bts = "BTS", tdf2 = "TDF2"
+)
+model_name <- setNames(paste0("GarciaCremades_2022_hiv_", studies), studies)
+mods <- lapply(model_name, function(m) rxode2::rxode(readModelDb(m)))
+
+pop_tbl <- bind_rows(lapply(studies, function(s) {
+  p <- mods[[s]]$population
+  data.frame(
+    study = study_label[[s]],
+    n = p$n_subjects,
+    infections = p$n_events,
+    female_pct = p$sex_female_pct,
+    age = p$age_range,
+    population = p$disease_state
+  )
+}))
+pop_tbl |>
+  dplyr::rename(
+    "Study" = study, "N" = n, "Infections" = infections,
+    "Female (%)" = female_pct, "Age" = age, "Population" = population
+  ) |>
+  knitr::kable()
+```
+
+The demographics come from Supplementary Table S1a-e and the infection counts
+from the cumulative-events row of Figure 1. HIV status was tested monthly in
+all trials.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Hazard form `hz(t) = lambda`, `OS = exp(-HZ)` | exponential | Methods 2.2; Results 3.2; supplementary control streams (`DADT(1) = BASE`, `SUR = EXP(-CHZ)`) |
+| Covariate form `1 + theta * (...)`, multiplicative | -- | Table 2 footnote; supplementary control streams |
+| Time unit | week | Control streams (`;;time-date (weeks!)`); Figure 1 x-axis; Methods 2.3 (`RS = -log(OS)/52`) |
+| iPrEx `lhaz_base` | log(0.00103) | Table 2 |
+| iPrEx `e_receptive_anal_no_condom_haz` | -0.73 | Table 2, theta_Receptive(Condom) |
+| iPrEx `e_age_haz` (reference 24 years) | -0.0305 | Table 2 |
+| iPrEx `e_syphilis_pos_haz` | 0.64 | Table 2, theta_Syphilis(+) |
+| VOICE `lhaz_base` | log(0.001) | Table 2 |
+| VOICE `e_hsv2_pos_haz` | 0.997 | Table 2, theta_HSV2(+) |
+| VOICE `e_married_haz` | -0.813 | Table 2, theta_Marital(Married) |
+| VOICE `e_age_haz` (reference 24 years) | -0.068 | Table 2 |
+| VOICE `e_partner_other_sex_haz` | -0.443 | Table 2, theta_Partner(No extra sex) |
+| VOICE `e_partner_fin_support_haz` | 0.512 | Table 2, theta_Support(No) |
+| VOICE `e_n_live_births_haz` (reference 1) | -0.162 | Table 2, theta_Children |
+| Partners PrEP `lhaz_base` | log(0.000166) | Table 2 |
+| Partners PrEP `e_age_le34_haz` / `e_age_gt34_haz` (knot 34 years) | -0.253 / 0.0579 | Table 2, theta_Age1 / theta_Age2 |
+| Partners PrEP `e_sexf_haz` | 0.742 | Table 2, theta_Sex(Female) |
+| Partners PrEP `e_n_children_haz` (reference 3) | -0.0828 | Table 2, theta_Children |
+| BTS `lhaz_base` | log(0.0005) | Table 2 |
+| BTS `e_sexf_haz` | 2.33 | Table 2, theta_Sex(Female) |
+| BTS `e_drug_inj_daily_haz` | 2.22 | Table 2, theta_DrugFrequency(Daily) |
+| TDF2 `lhaz_base` | log(0.0006) | Table 2 |
+| No between-subject variability | -- | `$OMEGA 0 FIX` in every control stream |
+| Category codings and missing-data rules | -- | Control streams; Supplementary Additional Results |
+
+# Reproducing the published hazard ratios
+
+The Supplementary Additional Results quote a hazard ratio for every predictor,
+computed as the ratio of the hazards of the two categories (or, for a
+continuous predictor, against the population median). The chunk below solves
+each model for pairs of individuals that differ only in that predictor and
+divides the hazards.
+
+```{r hr-checks}
+ref_cov <- list(
+  iprex = list(RECEPTIVE_ANAL_NO_CONDOM = 1, AGE = 24, SYPHILIS_POS = 0),
+  voice = list(
+    HSV2_POS = 0, MARRIED = 0, AGE = 24, PARTNER_OTHER_SEX = 1,
+    PARTNER_FIN_SUPPORT = 1, N_LIVE_BIRTHS = 1
+  ),
+  partners_prep = list(AGE = 34, SEXF = 0, N_CHILDREN = 3),
+  bts = list(SEXF = 0, DRUG_INJ_DAILY = 0),
+  tdf2 = list()
+)
+
+# One row per individual; a single observation of the cumulative-hazard
+# state at week 1 returns the (time-constant) hazard.
+solve_profiles <- function(study, profiles) {
+  d <- bind_rows(lapply(seq_along(profiles), function(i) {
+    cov <- utils::modifyList(ref_cov[[study]], profiles[[i]])
+    data.frame(id = i, time = 1, evid = 0, cmt = "cumhaz", as.data.frame(cov))
+  }))
+  s <- rxode2::rxSolve(mods[[study]], events = d, returnType = "data.frame")
+  stopifnot(nrow(s) == length(profiles), !anyNA(s$hazard))
+  s$hazard
+}
+
+hr_contrast <- function(study, high, low) {
+  h <- solve_profiles(study, list(high, low))
+  h[1] / h[2]
+}
+
+hr_tbl <- tibble::tribble(
+  ~study, ~predictor, ~high, ~low, ~published,
+  "iprex", "Condomless receptive anal sex (yes vs no)",
+  list(RECEPTIVE_ANAL_NO_CONDOM = 1), list(RECEPTIVE_ANAL_NO_CONDOM = 0), 5.88,
+  "iprex", "Age 20 vs 24 years", list(AGE = 20), list(AGE = 24), 1.12,
+  "iprex", "Syphilis positive", list(SYPHILIS_POS = 1), list(SYPHILIS_POS = 0), 1.64,
+  "voice", "Not married", list(MARRIED = 0), list(MARRIED = 1), 5.34,
+  "voice", "HSV-2 positive", list(HSV2_POS = 1), list(HSV2_POS = 0), 1.99,
+  "voice", "Partner has another partner",
+  list(PARTNER_OTHER_SEX = 1), list(PARTNER_OTHER_SEX = 0), 1.79,
+  "voice", "No financial support from partner",
+  list(PARTNER_FIN_SUPPORT = 0), list(PARTNER_FIN_SUPPORT = 1), 1.51,
+  "voice", "Age 21 vs 24 years", list(AGE = 21), list(AGE = 24), 1.2,
+  "voice", "No live births vs one", list(N_LIVE_BIRTHS = 0), list(N_LIVE_BIRTHS = 1), 1.16,
+  "partners_prep", "Age 28 vs 34 years", list(AGE = 28), list(AGE = 34), 2.52,
+  "partners_prep", "Age 40 vs 34 years", list(AGE = 40), list(AGE = 34), 1.35,
+  "partners_prep", "Female", list(SEXF = 1), list(SEXF = 0), 1.74,
+  "partners_prep", "No children vs three", list(N_CHILDREN = 0), list(N_CHILDREN = 3), 1.25,
+  "bts", "Female", list(SEXF = 1), list(SEXF = 0), 3.33,
+  "bts", "Daily drug injection", list(DRUG_INJ_DAILY = 1), list(DRUG_INJ_DAILY = 0), 3.22
+)
+hr_tbl$model <- mapply(hr_contrast, hr_tbl$study, hr_tbl$high, hr_tbl$low)
+hr_tbl$pct_diff <- 100 * (hr_tbl$model - hr_tbl$published) / hr_tbl$published
+
+hr_tbl |>
+  dplyr::transmute(
+    "Study" = study_label[study], "Predictor" = predictor,
+    "Model HR" = signif(model, 3), "Published HR" = published,
+    "Difference (%)" = round(pct_diff, 1)
+  ) |>
+  knitr::kable()
+```
+
+Fourteen of the fifteen hazard ratios agree with the published values to the
+rounding of the published figure. The exception is condomless receptive anal
+intercourse in iPrEx: Table 2's coefficient of -0.73 gives a hazard ratio of
+1 / (1 - 0.73) = 3.70, while the Supplementary Additional Results and
+Figure 3A give 5.88, which corresponds to a coefficient of -0.83. The model
+keeps Table 2's value; the next section shows that Table 3 supports it.
+
+```{r hr-assert}
+ok <- hr_tbl$predictor != "Condomless receptive anal sex (yes vs no)"
+# The published ratios are printed to 2-3 significant figures.
+stopifnot(all(abs(hr_tbl$pct_diff[ok]) < 1.5))
+stopifnot(abs(hr_tbl$model[!ok] - 1 / (1 - 0.73)) < 1e-6)
+```
+
+# Risk strata (Methods 2.3, Table 3)
+
+The paper classifies each participant by the probability of infection within
+one year (52 weeks): low risk below 1 %, high risk above 5 %. For an
+exponential model these thresholds are hazards of `-log(0.99) / 52` and
+`-log(0.95) / 52`, which reproduce the published risk scores of
+1.93 x 10^-4 and 9.86 x 10^-4 per week (Results 3.3).
+
+```{r strata-thresholds}
+rs_low <- -log(0.99) / 52
+rs_high <- -log(0.95) / 52
+c(low = rs_low, high = rs_high)
+stopifnot(
+  abs(rs_low - 1.93e-4) < 0.005e-4,
+  abs(rs_high - 9.86e-4) < 0.005e-4
+)
+```
+
+Table 3 and Supplementary Table S7 report how the predictors distribute
+across the strata. Several of their entries are structural consequences of the
+model and can be checked by solving the models at the extremes of the
+covariate ranges:
+
+* iPrEx: none of the 484 participants who reported no condomless receptive
+  anal intercourse is high-risk (0/484). Under Table 2's coefficient the
+  highest such hazard (age 18, syphilis-positive) stays below the threshold;
+  under the -0.83 implied by the hazard ratio of 5.88, condom users aged
+  21 years or older would be low-risk, far more than the 83/484 (17 %) Table S7
+  reports, because the median age is 24.
+* VOICE: none of the 426 married women is high-risk (0/426).
+* BTS: all 21 women are high-risk (21/21), as are the daily injectors among
+  the men, and nobody is low-risk.
+* Partners PrEP: none of the 953 men is high-risk (0/953).
+
+```{r strata-checks}
+# iPrEx: the highest-hazard participant with no condomless receptive anal sex.
+h_iprex_condom <- solve_profiles(
+  "iprex", list(list(RECEPTIVE_ANAL_NO_CONDOM = 0, AGE = 18, SYPHILIS_POS = 1))
+)
+# Age at which a syphilis-negative condom user becomes low-risk, under the
+# Table 2 coefficient and under the coefficient implied by HR = 5.88.
+age_low <- function(theta_receptive) {
+  24 + (1 - rs_low / (0.00103 * (1 + theta_receptive))) / 0.0305
+}
+c(table2 = age_low(-0.73), hr_5.88 = age_low(-0.83))
+
+# VOICE: the highest-hazard married woman (age 18, HSV-2 positive, no
+# financial support, no live births, partner with other partners).
+h_voice_married <- solve_profiles("voice", list(list(
+  MARRIED = 1, AGE = 18, HSV2_POS = 1, PARTNER_FIN_SUPPORT = 0,
+  N_LIVE_BIRTHS = 0, PARTNER_OTHER_SEX = 1
+)))
+
+# BTS: every sex x injection-frequency combination.
+h_bts <- solve_profiles("bts", list(
+  list(SEXF = 0, DRUG_INJ_DAILY = 0), list(SEXF = 0, DRUG_INJ_DAILY = 1),
+  list(SEXF = 1, DRUG_INJ_DAILY = 0), list(SEXF = 1, DRUG_INJ_DAILY = 1)
+))
+
+# Partners PrEP: the highest-hazard man aged 20 or more (age 20, no children).
+h_pp_male <- solve_profiles("partners_prep", list(list(SEXF = 0, AGE = 20, N_CHILDREN = 0)))
+
+stopifnot(
+  h_iprex_condom < rs_high,
+  age_low(-0.73) > 30, age_low(-0.83) < 21,
+  h_voice_married < rs_high,
+  h_bts[1] > rs_low, h_bts[1] < rs_high,
+  all(h_bts[2:4] > rs_high),
+  h_pp_male < rs_high
+)
+```
+
+The Partners PrEP check starts at age 20 because the linear age term below 34
+years is steep: a childless man aged 19 or younger would cross the high-risk
+threshold, so the published 0/953 implies that the trial enrolled very few such
+men.
+
+# Typical survival by predictor
+
+The curves below hold every other predictor at its reference value. They
+reproduce the layout of Figure 3B (orange = higher-risk category).
+
+```{r fig3b, fig.width = 8, fig.height = 7}
+profile_curves <- function(study, predictor, levels, labels) {
+  d <- bind_rows(lapply(seq_along(levels), function(i) {
+    cov <- ref_cov[[study]]
+    cov[[predictor]] <- levels[i]
+    data.frame(id = i, time = seq(0, 156, by = 2), evid = 0, cmt = "cumhaz", as.data.frame(cov))
+  }))
+  s <- rxode2::rxSolve(mods[[study]], events = d, returnType = "data.frame")
+  stopifnot(!anyNA(s$sur))
+  data.frame(
+    study = study_label[[study]], predictor = predictor,
+    level = labels[s$id], risk = c("lower", "higher")[s$id],
+    time = s$time, sur = s$sur
+  )
+}
+
+fig3b <- bind_rows(
+  profile_curves("iprex", "RECEPTIVE_ANAL_NO_CONDOM", c(0, 1), c("condom", "no condom")),
+  profile_curves("iprex", "AGE", c(30, 20), c("30 y", "20 y")),
+  profile_curves("iprex", "SYPHILIS_POS", c(0, 1), c("-", "+")),
+  profile_curves("voice", "MARRIED", c(1, 0), c("married", "not married")),
+  profile_curves("voice", "HSV2_POS", c(0, 1), c("-", "+")),
+  profile_curves("voice", "N_LIVE_BIRTHS", c(3, 0), c("3", "0")),
+  profile_curves("partners_prep", "SEXF", c(0, 1), c("male", "female")),
+  profile_curves("partners_prep", "AGE", c(45, 25), c("45 y", "25 y")),
+  profile_curves("partners_prep", "N_CHILDREN", c(5, 0), c("5", "0")),
+  profile_curves("bts", "SEXF", c(0, 1), c("male", "female")),
+  profile_curves("bts", "DRUG_INJ_DAILY", c(0, 1), c("weekly or less", "daily"))
+)
+
+ggplot(fig3b, aes(time, 100 * sur, colour = risk, group = level)) +
+  geom_line() +
+  facet_wrap(~ study + predictor, ncol = 3) +
+  scale_colour_manual(values = c(lower = "steelblue", higher = "darkorange")) +
+  labs(
+    x = "Time (weeks)", y = "HIV uninfected (%)", colour = "Risk",
+    caption = "Typical-value replication of the predictor panels of Figure 3B."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohorts against Figure 1
+
+Figure 1 prints, every 16 weeks, the number of participants at risk and the
+cumulative number of infections in each placebo arm. From those counts the
+maintainers computed the actuarial (life-table) probability of remaining
+uninfected at weeks 48 and 96, with participants censored in an interval
+counted as at risk for half of it.
+
+```{r fig1-lifetable}
+fig1_week <- seq(0, 192, by = 16)
+fig1 <- list(
+  iprex = list(
+    n = c(1218, 1183, 1133, 1032, 884, 705, 528, 404, 288, 135, 41, 0, 0),
+    d = c(0, 2, 15, 40, 53, 63, 73, 75, 79, 81, 83, 83, 83)
+  ),
+  voice = list(
+    n = c(2008, 1960, 1813, 1460, 798, 415, 166, 29, 1, 0, 0, 0, 0),
+    d = c(0, 21, 63, 99, 118, 126, 129, 129, 130, 130, 130, 130, 130)
+  ),
+  partners_prep = list(
+    n = c(1574, 1549, 1529, 1389, 1226, 992, 805, 513, 214, 42, 0, 0, 0),
+    d = c(0, 8, 19, 33, 39, 46, 51, 53, 56, 56, 57, 57, 57)
+  ),
+  bts = list(
+    n = c(177, 176, 174, 172, 171, 171, 165, 161, 156, 153, 148, 142, 133),
+    d = c(0, 1, 4, 5, 6, 6, 9, 10, 12, 13, 14, 16, 20)
+  ),
+  tdf2 = list(
+    n = c(606, 577, 518, 367, 280, 229, 180, 124, 83, 45, 13, 3, 0),
+    d = c(0, 3, 12, 15, 17, 20, 20, 23, 24, 24, 24, 24, 24)
+  )
+)
+
+# Actuarial estimate up to the first week at which nobody is left at risk;
+# later intervals have no participants and no estimate.
+life_table <- function(study, n, d) {
+  last <- if (any(n == 0)) which(n == 0)[1] else length(n)
+  n <- n[seq_len(last)]
+  d <- d[seq_len(last)]
+  events <- diff(d)
+  censored <- head(n, -1) - tail(n, -1) - events
+  at_risk <- head(n, -1) - censored / 2
+  data.frame(
+    study = study, time = fig1_week[seq_len(last)],
+    sur_obs = c(1, cumprod(1 - events / at_risk))
+  )
+}
+obs_sur <- bind_rows(lapply(studies, function(s) life_table(s, fig1[[s]]$n, fig1[[s]]$d)))
+stopifnot(!anyNA(obs_sur$sur_obs))
+```
+
+For TDF2, which has no predictors, the maximum-likelihood hazard of an
+exponential model is the number of infections divided by the person-time at
+risk. Integrating the at-risk counts with the trapezoidal rule gives a crude
+hazard within 10 % of the Table 2 estimate:
+
+```{r tdf2-crude}
+pt_tdf2 <- sum((head(fig1$tdf2$n, -1) + tail(fig1$tdf2$n, -1)) / 2 * 16)
+crude_tdf2 <- max(fig1$tdf2$d) / pt_tdf2
+c(crude = crude_tdf2, table2 = exp(mods$tdf2$theta[["lhaz_base"]]))
+stopifnot(abs(crude_tdf2 / 0.0006 - 1) < 0.10)
+```
+
+For the other four studies the baseline hazard belongs to the reference
+individual, so the comparison needs a cohort with the trial's covariate mix.
+Each virtual cohort has 200 participants whose covariates are drawn
+independently from the marginal distributions of Supplementary Table S1 and
+Table 3. The draws use base R with a fixed seed, and the models have no random
+effects, so the result does not depend on the rxode2 build.
+
+```{r cohorts}
+set.seed(20220829)
+n_per_study <- 200
+
+# Age: a log-normal excess over the youngest enrolled age, matched to the
+# trial median; draws above the upper age are redrawn (see Assumptions).
+draw_age <- function(n, lower, median, upper, sdlog) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    a <- lower + exp(rnorm(n, log(median - lower), sdlog))
+    out <- c(out, a[a <= upper])
+  }
+  out[seq_len(n)]
+}
+
+cohort <- list(
+  iprex = data.frame(
+    AGE = draw_age(n_per_study, 18, 24, 56, 0.7),
+    RECEPTIVE_ANAL_NO_CONDOM = rbinom(n_per_study, 1, 734 / 1218),
+    SYPHILIS_POS = rbinom(n_per_study, 1, 178 / 1218)
+  ),
+  voice = data.frame(
+    AGE = draw_age(n_per_study, 18, 24, 38, 0.6),
+    HSV2_POS = rbinom(n_per_study, 1, 918 / 2008),
+    MARRIED = rbinom(n_per_study, 1, 426 / 2008),
+    PARTNER_OTHER_SEX = rbinom(n_per_study, 1, (231 + 1299) / 2008),
+    PARTNER_FIN_SUPPORT = rbinom(n_per_study, 1, (1646 + 14) / 2008),
+    N_LIVE_BIRTHS = sample(0:7, n_per_study, replace = TRUE,
+                           prob = c(0.15, 0.40, 0.25, 0.11, 0.05, 0.02, 0.01, 0.01))
+  ),
+  partners_prep = data.frame(
+    AGE = draw_age(n_per_study, 17, 34, 64, 0.5),
+    SEXF = rbinom(n_per_study, 1, 621 / 1574),
+    N_CHILDREN = pmin(rpois(n_per_study, 3.2), 15)
+  ),
+  bts = data.frame(
+    SEXF = rbinom(n_per_study, 1, 21 / 177),
+    DRUG_INJ_DAILY = rbinom(n_per_study, 1, 17 / 177)
+  ),
+  tdf2 = data.frame(placeholder = rep(0, n_per_study))
+)
+
+sim <- bind_rows(lapply(studies, function(s) {
+  cov <- cohort[[s]]
+  cov$id <- seq_len(nrow(cov))
+  d <- tidyr::crossing(cov, time = seq(0, 192, by = 4)) |>
+    mutate(evid = 0, cmt = "cumhaz") |>
+    arrange(id, time)
+  out <- rxode2::rxSolve(mods[[s]], events = as.data.frame(d), returnType = "data.frame")
+  data.frame(study = s, id = out$id, time = out$time, hazard = out$hazard, sur = out$sur)
+}))
+stopifnot(!anyNA(sim$sur), all(sim$hazard > 0), all(sim$sur <= 1))
+
+pred_sur <- sim |>
+  group_by(study, time) |>
+  summarise(sur_pred = mean(sur), .groups = "drop")
+```
+
+```{r fig1-plot, fig.width = 7, fig.height = 4.5}
+ggplot() +
+  geom_step(data = obs_sur, aes(time, sur_obs, colour = study_label[study])) +
+  geom_line(data = pred_sur, aes(time, sur_pred, colour = study_label[study]), linetype = 2) +
+  labs(
+    x = "Time (weeks)", y = "HIV uninfected (proportion)", colour = "Study",
+    caption = paste(
+      "Solid: life-table estimate from the Figure 1 risk table.",
+      "Dashed: mean of 200 simulated participants per study."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r fig1-compare}
+cmp <- obs_sur |>
+  filter(time %in% c(48, 96)) |>
+  inner_join(pred_sur, by = c("study", "time")) |>
+  mutate(diff = sur_pred - sur_obs)
+
+cmp |>
+  dplyr::transmute(
+    "Study" = study_label[study], "Week" = time,
+    "Figure 1 (life table)" = round(sur_obs, 3),
+    "Model cohort" = round(sur_pred, 3),
+    "Difference" = round(diff, 3)
+  ) |>
+  knitr::kable()
+
+# A transcription error in a baseline hazard (a dropped zero, a swapped
+# study) moves the week-96 survival by several percentage points; the
+# remaining differences reflect the approximate covariate distributions and
+# the coarse 16-week life table.
+stopifnot(all(abs(cmp$diff) < 0.03))
+```
+
+All five models reproduce the observed proportion uninfected at weeks 48 and
+96 to within three percentage points, the largest gap being BTS at week 96,
+where the model predicts slightly more infections than the 16-week life table.
+
+# Risk-score distribution (Figure 2A)
+
+```{r fig2a, fig.width = 7, fig.height = 4}
+rs <- sim |>
+  filter(time == 0, study != "tdf2") |>
+  mutate(
+    stratum = cut(hazard, c(0, rs_low, rs_high, Inf), labels = c("low", "moderate", "high"))
+  )
+ggplot(rs, aes(hazard, fill = study_label[study])) +
+  geom_histogram(bins = 30) +
+  geom_vline(xintercept = c(rs_low, rs_high), linetype = 2) +
+  facet_wrap(~ study_label[study], scales = "free_y") +
+  guides(fill = "none") +
+  labs(x = "Individual hazard (risk score, 1/week)", y = "Participants") +
+  theme_bw()
+
+strata_pub <- data.frame(
+  study = c("iprex", "voice", "partners_prep", "bts"),
+  low_pub = c(8, 23, 31, 0), high_pub = c(36, 28, 4, 21)
+)
+rs |>
+  group_by(study) |>
+  summarise(
+    low_sim = round(100 * mean(stratum == "low")),
+    high_sim = round(100 * mean(stratum == "high")),
+    .groups = "drop"
+  ) |>
+  inner_join(strata_pub, by = "study") |>
+  dplyr::transmute(
+    "Study" = study_label[study],
+    "Low risk, simulated (%)" = low_sim, "Low risk, Results 3.3 (%)" = low_pub,
+    "High risk, simulated (%)" = high_sim, "High risk, Results 3.3 (%)" = high_pub
+  ) |>
+  knitr::kable()
+```
+
+The stratum proportions depend on the joint distribution of the covariates,
+which the paper does not report; the independent draws used here are an
+approximation, so this table is shown for orientation and is not asserted.
+The approximation matters most where the predictors pull in opposite
+directions and are correlated in reality. In Partners PrEP a man is low-risk
+only if he is past the age knot and has several children, and older
+participants have more children; independent draws rarely combine the two, so
+the simulated low-risk share (a few percent) falls well short of the published
+31 %. The cohort-average survival above is much less sensitive to this,
+because the population-mean hazard is close to linear in each predictor.
+
+# Assumptions and deviations
+
+* **iPrEx condomless receptive anal intercourse.** Table 2 prints the
+  coefficient as -0.73 (RSE 12 %), which gives a hazard ratio of 3.70; the
+  Supplementary Additional Results and Figure 3A give 5.88, which implies -0.83.
+  The model uses Table 2's final estimate. Table 3 and Supplementary Table S7
+  support it: with -0.83, condom users aged 21 or older would be low-risk, which
+  is inconsistent with the 83 of 484 (17 %) reported.
+* **Validity range of the linear predictors.** Each predictor enters as
+  `1 + theta * (x - reference)`, which becomes zero and then negative outside a
+  range of `x`: above 56.8 years in iPrEx (enrolled up to 64), above 38.7 years
+  or 7.2 live births in VOICE (enrolled up to 40 years and 9 live births), and
+  above 15.1 children in Partners PrEP (up to 21). The models are encoded as
+  published and give a negative hazard (and a survival above 1) there; do not
+  simulate outside these limits. The virtual cohorts above redraw ages above
+  56 years (iPrEx) and 38 years (VOICE) and cap the counts at 7 live births and
+  15 children.
+* **Virtual cohort covariates.** The paper reports only marginal distributions
+  (Supplementary Table S1, Table 3). The cohorts draw each covariate
+  independently. Ages are log-normal excesses over the youngest enrolled age,
+  matched to the trial medians, with spreads chosen so that roughly half of the
+  participants are below the median age, as Table 3 reports. The live-birth
+  and child counts are matched to the medians and to the published proportions
+  with none (VOICE, 15 %) or fewer than three (Partners PrEP, 39 %).
+* **Missing data.** In the trials, a missing HSV-2 result, partner answer,
+  financial-support answer or injection frequency took the reference value
+  (the control streams). Missing partner answers (65 % of VOICE) were grouped
+  with "yes" because their observed risk matched that group (Supplementary
+  Additional Results).
+* **No variability or residual error.** Each control stream fixes the
+  variance of the random effect on the baseline hazard to zero, so the models
+  carry no between-subject variability. The time-to-event likelihood has no
+  residual error, so none is encoded.
+* **Partners PrEP partner viral load** was a significant predictor but was
+  dropped from the final model because it was missing for more than 90 % of
+  participants (Table 2 footnote), so it is not part of the model.
+* **TDF2.** The Kaplan-Meier plot suggests a higher risk in women (Results
+  3.4, Supplementary Figure S5), but no predictor reached significance, so the
+  model has none.
+* **BTS age.** Supplementary Table S1d prints the age as "30 (35-54)", a range
+  that does not contain the median. Age is not a predictor in the BTS model,
+  so this does not affect it.
+* **Effect-parameter names.** The coefficients use the library's
+  `e_<covariate>_<parameter>` form on the hazard (`haz`); the Partners PrEP
+  piecewise age slopes are `e_age_le34_haz` and `e_age_gt34_haz`.
+* **No NCA.** The models contain no drug, so the PKNCA comparison used for
+  pharmacokinetic models does not apply; the checks above take its place.

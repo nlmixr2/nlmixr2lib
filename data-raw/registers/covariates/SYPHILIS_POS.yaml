@@ -1,0 +1,23 @@
+names:
+- SYPHILIS_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = syphilis seroreactive at baseline (a reactive non-treponemal RPR
+  test in the founding model), 0 = non-reactive. Time-fixed per subject.
+reference_category: 0 (non-reactive).
+source_aliases:
+- alias: SYP
+  note: '`SYP` -- iPrEx placebo-arm column in Garcia-Cremades 2022 (Supplementary
+    control stream, 0 = RPR negative, 1 = RPR positive; same orientation as the
+    canonical).'
+  from: bullet
+example_models:
+- GarciaCremades_2022_hiv_iprex.R
+notes: Joins the `<PATHOGEN>_POS` serostatus family (`HIV_POS`, `TB_POS`, `HCV_POS`,
+  `HBEAG_POS`). A serostatus flag, not a comorbidity diagnosis, so it does not take
+  the `DIS_` prefix. Record in the model's `covariateData` notes which assay defined
+  seroreactivity (RPR, VDRL, a treponemal test), because the populations they flag
+  differ.
+gloss: canonical for baseline syphilis seroreactivity indicator
+section: Infectious disease
