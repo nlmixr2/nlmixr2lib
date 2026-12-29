@@ -1,0 +1,499 @@
+---
+title: "Amikacin (Coste 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amikacin (Coste 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Coste_2023_amikacin")
+mod_ui <- rxode2::rxode2(mod)
+mod_meta <- mod_ui$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (DOI): <https://doi.org/10.3390/antibiotics12010123>
+
+Coste 2023 describes the first dose of amikacin in 138 critically ill adults
+in septic shock with a two-compartment model, estimated with the
+non-parametric adaptive grid (NPAG) algorithm of Pmetrics. The central volume
+is proportional to total body weight (TBW) and clearance is a power function
+of the CKD-EPI estimated glomerular filtration rate (eGFR). The paper then
+uses Monte Carlo simulation to build a nomogram (Figure 4) of the lowest first
+dose that gives a concentration 1 h after the start of a 30 min infusion
+(C1h) of at least 64 mg/L (8 x an MIC of 8 mg/L) in 90% of patients. This
+vignette checks the packaged model against the observed C1h, the visual
+predictive check of Figure 3, the nomogram of Figure 4 and the trough
+target attainment quoted in Section 2.3.
+
+# Population
+
+The data come from two prospective French ICU cohorts, PICAMI (Nantes, 91
+patients) and AMINO2 (Nimes, 47 patients), 2014-2016. All 138 patients were
+in septic shock and received amikacin as a 30 min infusion as part of
+combination therapy. The median age was 62 years (IQR 49-72), 65.2% were
+male, the median TBW was 76.5 kg (IQR 62.0-88.5; 29.7% with BMI >= 30
+kg/m^2), the median CKD-EPI eGFR was 70.0 mL/min/1.73 m^2 (IQR 41.9-111.5)
+and 9 patients (6.5%) were on renal replacement therapy. The median first
+dose was 2000 mg (IQR 1660-2400), or 27.7 mg/kg of TBW (IQR 22.6-29.9). Of
+the 407 concentrations, most are the C1h peak (Coste 2023 Table 1, Sections
+2.1 and 4.1).
+
+```{r population}
+str(mod_meta$population)
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: two compartments, first-order elimination, IV infusion into central | -- | Section 2.2; Figure 1 |
+| `lcl` (CL1, CL at eGFR = 70) | log(4.41) L/h | Table 2, CL1 median 4.41 (95% CI 3.84-5.27), MAWD 1.24 |
+| `e_crcl_cl` (CL2, eGFR exponent) | 0.72 | Table 2, CL2 median 0.72 (95% CI 0.57-0.92), MAWD 0.29 |
+| `lvc` (V1, V at TBW = 76.5 kg) | log(20.40) L | Table 2, V1 median 20.40 (95% CI 16.58-26.49), MAWD 5.45 |
+| `lvp` (Vp) | log(16.32) L | Table 2, Vp median 16.32 (95% CI 13.71-23.99), MAWD 7.20 |
+| `lq` (Q) | fixed(log(5.43)) L/h | Section 2.2 and Table 2 footnote ('Q was fixed to 5.43') |
+| `CL = CL1 * (eGFR / 70)^CL2` | -- | Table 2 footnote; Figure 1 |
+| `V = V1 * (TBW / 76.5)` | -- | Table 2 footnote; Figure 1 |
+| `etalcl`, `etalvc`, `etalvp`, `etae_crcl_cl` | 0.1818, 0.1634, 0.4814, 0.3928 | Table 2 MAWD with the median, log-normal approximation (below) |
+| `addSd` | 1.5 x 1.25 = 1.875 mg/L | Section 2.2 (C0 = 1.25, gamma = 1.5); Section 4.3.1 |
+| `propSd` | 1.5 x 0.05 = 0.075 | Section 2.2 (C1 = 0.05, gamma = 1.5); Section 4.3.1 |
+| Covariate `WT` (TBW, kg) | -- | Section 4.1; Table 1 |
+| Covariate `CRCL` (CKD-EPI eGFR, mL/min/1.73 m^2) | -- | Section 4.1; Table 1 |
+
+# Parameter checks
+
+## Between-subject variability from the MAWD
+
+NPAG estimates a discrete distribution of support points, which the paper
+does not publish. Table 2 summarises each parameter's marginal by its median
+and its MAWD; the 95% confidence intervals beside them are the precision of
+those two statistics. In Pmetrics, MAWD is the median absolute deviation from
+the median, `median(abs(x - median(x)))`, with no scaling to a standard
+deviation. Each marginal is carried as a log-normal whose median is the Table
+2 median and whose median absolute deviation equals the MAWD. The check below
+recovers both statistics from the packaged `omega` by simulation.
+
+```{r mawd-check}
+omega <- mod_ui$omega
+ini_df <- mod_ui$iniDf
+theta <- setNames(ini_df$est, ini_df$name)
+tab2 <- data.frame(
+  parameter = c("CL1", "CL2", "V1", "Vp"),
+  eta = c("etalcl", "etae_crcl_cl", "etalvc", "etalvp"),
+  median_pub = c(4.41, 0.72, 20.40, 16.32),
+  mawd_pub = c(1.24, 0.29, 5.45, 7.20)
+)
+tab2$median_mod <- c(exp(theta[["lcl"]]), theta[["e_crcl_cl"]],
+                     exp(theta[["lvc"]]), exp(theta[["lvp"]]))
+set.seed(123)
+z <- rnorm(1e6)
+tab2$mawd_mod <- mapply(function(m, e) {
+  x <- m * exp(sqrt(omega[e, e]) * z)
+  median(abs(x - median(x)))
+}, tab2$median_mod, tab2$eta)
+tab2 |>
+  dplyr::select(parameter, median_pub, median_mod, mawd_pub, mawd_mod) |>
+  dplyr::rename("Parameter" = parameter, "Median (Table 2)" = median_pub,
+                "Median (model)" = median_mod, "MAWD (Table 2)" = mawd_pub,
+                "MAWD (model)" = mawd_mod) |>
+  knitr::kable(digits = 3, caption = "Table 2 medians and MAWD recovered from the packaged model.")
+stopifnot(
+  all(abs(tab2$median_mod / tab2$median_pub - 1) < 1e-6),
+  all(abs(tab2$mawd_mod / tab2$mawd_pub - 1) < 0.01)
+)
+```
+
+## Units of CL and Q
+
+The Table 2 footnote calls CL 'the elimination rate constant from the
+central compartment (per hour)' and gives Q in h^-1. Figure 1 draws both as
+clearances. The observed median C1h after the median 2000 mg first dose was
+67.5 mg/L (Section 2.1), which settles the reading: with CL and Q as
+clearances in L/h the typical patient (76.5 kg, eGFR 70) has a C1h of about
+70 mg/L, whereas reading Q as a transfer rate constant (k12 = 5.43 h^-1)
+gives about 49 mg/L, and reading CL as an elimination rate constant (kel =
+4.41 h^-1) would leave almost nothing at 1 h.
+
+```{r units-check}
+mod_typ <- rxode2::zeroRe(mod)
+typ_ev <- data.frame(
+  id = 1L, time = c(0, 1), amt = c(2000, 0), rate = c(4000, 0),
+  evid = c(1L, 0L), cmt = "central", WT = 76.5, CRCL = 70
+)
+typ <- rxode2::rxSolve(mod_typ, events = typ_ev, returnType = "data.frame")
+c1h_typ <- typ$Cc[typ$time == 1]
+
+# Alternative reading: Q is k12 (h^-1), so Q in L/h = 5.43 * V1.
+typ_k12 <- rxode2::rxSolve(
+  mod_typ, events = typ_ev, returnType = "data.frame",
+  params = c(lq = log(5.43 * 20.40))
+)
+c1h_k12 <- typ_k12$Cc[typ_k12$time == 1]
+stopifnot(length(c1h_typ) == 1, length(c1h_k12) == 1)
+c(clearance_reading = c1h_typ, k12_reading = c1h_k12, observed_median = 67.5)
+stopifnot(
+  abs(c1h_typ / 67.5 - 1) < 0.10,
+  abs(c1h_k12 / 67.5 - 1) > 0.20
+)
+```
+
+# Virtual cohort
+
+The paper does not publish individual data. A 200-patient cohort is drawn
+with TBW, eGFR and the first dose per kg from log-normal distributions with
+the Table 1 and Section 2.1 medians and interquartile ranges. Between-subject
+random effects are drawn in base R from the model's own `omega`, so the
+cohort is identical on every rxode2 build, and passed to the typical-value
+model as data columns.
+
+```{r cohort}
+lnorm_iqr <- function(n, med, q1, q3) {
+  med * exp(rnorm(n, 0, log(q3 / q1) / (2 * qnorm(0.75))))
+}
+draw_eta <- function(n) {
+  data.frame(
+    etalcl = rnorm(n, 0, sqrt(omega["etalcl", "etalcl"])),
+    etalvc = rnorm(n, 0, sqrt(omega["etalvc", "etalvc"])),
+    etalvp = rnorm(n, 0, sqrt(omega["etalvp", "etalvp"])),
+    etae_crcl_cl = rnorm(n, 0, sqrt(omega["etae_crcl_cl", "etae_crcl_cl"]))
+  )
+}
+set.seed(2023)
+n_sub <- 200
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = lnorm_iqr(n_sub, 76.5, 62.0, 88.5),
+  CRCL = lnorm_iqr(n_sub, 70.0, 41.9, 111.5),
+  dose_kg = lnorm_iqr(n_sub, 27.7, 22.6, 29.9)
+) |>
+  mutate(dose = dose_kg * WT) |>
+  bind_cols(draw_eta(n_sub))
+summary(cohort[, c("WT", "CRCL", "dose_kg", "dose")])
+```
+
+# Simulation
+
+Each virtual patient receives the drawn first dose as a 30 min infusion and
+is observed on a dense grid to 96 h.
+
+```{r simulate}
+obs_times <- sort(unique(c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8,
+                           12, 16, 24, 36, 48, 72, 96)))
+dose_rows <- cohort |>
+  mutate(time = 0, amt = dose, rate = dose / 0.5, evid = 1L, cmt = "central")
+obs_rows <- tidyr::crossing(cohort, time = obs_times) |>
+  mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+eta_cols <- c("etalcl", "etalvc", "etalvp", "etae_crcl_cl")
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, rate, evid, cmt, WT, CRCL, all_of(eta_cols))
+
+sim <- rxode2::rxSolve(mod_typ, events = events, returnType = "data.frame",
+                       keep = c("WT", "CRCL"), atol = 1e-12, rtol = 1e-10)
+stopifnot(
+  nrow(sim) == n_sub * length(obs_times),
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+```{r profiles}
+# The pre-dose time-zero row is left out of this log-scale plot only.
+sim_plot <- sim[sim$time >= 0.25, ]
+sim_plot |>
+  group_by(time) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc),
+            Q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line() +
+  geom_hline(yintercept = c(64, 2.5), linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  labs(x = "Time after start of infusion (h)",
+       y = "Amikacin plasma concentration (mg/L)",
+       title = "First dose, 200 virtual septic-shock patients",
+       subtitle = "Median and 5th-95th percentiles; dashed: C1h target 64 mg/L and trough 2.5 mg/L") +
+  theme_minimal()
+```
+
+# Replicate Figure 3 at the C1h bin
+
+Figure 3 is a visual predictive check over 0.5-1.9 h after the start of the
+infusion. At the 1 h bin, where almost all samples were drawn, the simulated
+5th, 50th and 95th percentiles were read by the maintainers from the figure
+as about 41, 72 and 118 mg/L. The observed median first C1h was 67.5 mg/L
+(Section 2.1). The simulated C1h below adds the published residual error
+(`SD = 1.875 + 0.075 x C`), as a VPC does.
+
+```{r vpc-c1h}
+set.seed(3)
+c1h <- sim |>
+  filter(time == 1) |>
+  mutate(Cobs = Cc + (theta[["addSd"]] + theta[["propSd"]] * Cc) * rnorm(n()))
+vpc_cmp <- data.frame(
+  percentile = c("5th", "50th", "95th"),
+  figure3 = c(41, 72, 118),
+  simulated = unname(quantile(c1h$Cobs, c(0.05, 0.5, 0.95)))
+) |>
+  mutate(pct_diff = 100 * (simulated - figure3) / figure3)
+vpc_cmp |>
+  dplyr::rename("Percentile" = percentile, "Figure 3 (mg/L)" = figure3,
+                "Simulated (mg/L)" = simulated, "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 1, caption = "C1h percentiles against the Figure 3 VPC.")
+stopifnot(
+  abs(median(c1h$Cc) / 67.5 - 1) < 0.15,
+  abs(vpc_cmp$pct_diff[2]) < 15
+)
+```
+
+The centre is reproduced. The simulated 90% interval is wider than the
+Figure 3 band, chiefly because the cohort's dose per kg and covariates are
+drawn from summary statistics rather than taken from the patients.
+
+# Replicate Figure 4: the dosing nomogram
+
+For each TBW (52, 76.5 and 125 kg; the 10th percentile, median and 90th
+percentile) and eGFR from 20 to 135 mL/min/1.73 m^2, the lowest dose giving
+C1h >= 64 mg/L in 90% of patients is found. The model is linear, so that dose
+is `64 / q10(C1h per mg)` from one 1000 mg solve per patient. The paper used
+1000 simulated patients per profile; 200 per profile are used here, with the
+same base-R random-effect draws in every profile. The paper does not say
+whether residual error was added; it is not added here. The published curves
+were digitised by the maintainers from the Figure 4 image.
+
+```{r fig4-paper}
+fig4 <- data.frame(
+  CRCL = rep(c(20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 135), 3),
+  WT = rep(c(52, 76.5, 125), each = 12),
+  paper_mgkg = c(
+    32.77, 33.14, 33.65, 34.35, 35.56, 37.32, 38.62, 41.06, 42.45, 44.72, 46.15, 48.63,
+    30.21, 30.50, 30.87, 31.30, 31.93, 32.70, 33.32, 34.55, 35.41, 37.01, 38.20, 40.29,
+    28.45, 28.67, 28.96, 29.25, 29.55, 29.88, 30.17, 30.68, 31.09, 31.95, 32.62, 33.80
+  )
+)
+```
+
+```{r fig4-sim}
+n_pta <- 200
+set.seed(20230118)
+pta_eta <- draw_eta(n_pta) |> mutate(sub = seq_len(n_pta))
+pta_design <- tidyr::crossing(WT = c(52, 76.5, 125),
+                              CRCL = c(20, 30, 40, 50, 60, 70, 80, 90, 100,
+                                       110, 120, 135),
+                              pta_eta) |>
+  mutate(id = row_number())
+pta_events <- bind_rows(
+  pta_design |> mutate(time = 0, amt = 1000, rate = 1000 / 0.5, evid = 1L),
+  pta_design |> mutate(time = 1, amt = 0, rate = 0, evid = 0L),
+  pta_design |> mutate(time = 24, amt = 0, rate = 0, evid = 0L),
+  pta_design |> mutate(time = 48, amt = 0, rate = 0, evid = 0L)
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, rate, evid, cmt, WT, CRCL, all_of(eta_cols))
+pta_sim <- rxode2::rxSolve(mod_typ, events = pta_events,
+                           returnType = "data.frame", keep = c("WT", "CRCL"))
+stopifnot(nrow(pta_sim) == 3 * nrow(pta_design), !anyNA(pta_sim$Cc))
+
+pta_wide <- pta_sim |>
+  select(id, time, Cc, WT, CRCL) |>
+  tidyr::pivot_wider(names_from = time, values_from = Cc, names_prefix = "c")
+nomogram <- pta_wide |>
+  group_by(WT, CRCL) |>
+  summarise(dose = 64 / quantile(c1 / 1000, 0.1, names = FALSE),
+            .groups = "drop") |>
+  mutate(sim_mgkg = dose / WT) |>
+  left_join(fig4, by = c("WT", "CRCL")) |>
+  mutate(pct_diff = 100 * (sim_mgkg - paper_mgkg) / paper_mgkg)
+```
+
+```{r fig4-plot}
+nomogram |>
+  tidyr::pivot_longer(c(sim_mgkg, paper_mgkg), names_to = "source",
+                      values_to = "mgkg") |>
+  mutate(source = ifelse(source == "sim_mgkg", "Packaged model", "Figure 4"),
+         WT = factor(paste(WT, "kg"), c("52 kg", "76.5 kg", "125 kg"))) |>
+  ggplot(aes(CRCL, mgkg, colour = WT, linetype = source)) +
+  geom_line() +
+  labs(x = "eGFR (mL/min/1.73 m^2)", y = "Dose (mg/kg)", colour = "TBW",
+       linetype = NULL,
+       title = "Replicates Figure 4 of Coste 2023",
+       subtitle = "Lowest first dose giving C1h >= 64 mg/L with 90% probability") +
+  theme_minimal()
+```
+
+```{r fig4-table}
+nomogram |>
+  select(WT, CRCL, dose, sim_mgkg, paper_mgkg, pct_diff) |>
+  dplyr::rename("TBW (kg)" = WT, "eGFR" = CRCL, "Dose (mg)" = dose,
+                "Model (mg/kg)" = sim_mgkg, "Figure 4 (mg/kg)" = paper_mgkg,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 1, caption = "Nomogram doses against Figure 4.")
+range(nomogram$dose)
+range(nomogram$sim_mgkg)
+```
+
+The abstract quotes optimal doses of 1700-4200 mg and 28.4-49.0 mg/kg across
+the nomogram. The gates below assert on the centre and a robust quantile of
+the per-point differences, and on the curve for the median TBW.
+
+```{r fig4-gates}
+by_wt <- nomogram |>
+  group_by(WT) |>
+  summarise(median_pct = median(pct_diff),
+            q90_abs_pct = quantile(abs(pct_diff), 0.9), .groups = "drop")
+knitr::kable(by_wt, digits = 1,
+             caption = "Difference from Figure 4 by TBW (%).")
+stopifnot(
+  abs(median(nomogram$pct_diff)) < 10,
+  quantile(abs(nomogram$pct_diff), 0.75) < 15,
+  all(abs(nomogram$pct_diff[nomogram$WT == 76.5]) < 12),
+  # The ordering of the three curves is structural: V1 scales with TBW but
+  # CL and Vp do not, so a heavier patient loses a smaller fraction of the
+  # dose by 1 h and needs fewer mg/kg.
+  all(with(tidyr::pivot_wider(select(nomogram, WT, CRCL, sim_mgkg),
+                              names_from = WT, values_from = sim_mgkg),
+           `52` > `76.5` & `76.5` > `125`))
+)
+```
+
+## Trough target after the optimal dose
+
+Section 2.3 reports that, for a patient of median TBW and eGFR given the
+optimal dose, a trough at or below 2.5 mg/L is reached 24 h and 48 h after
+the start of the infusion with probabilities of 0.20 and 0.81.
+
+```{r trough}
+med_cell <- pta_wide |> filter(WT == 76.5, CRCL == 70)
+dose_opt <- 64 / quantile(med_cell$c1 / 1000, 0.1, names = FALSE)
+trough <- data.frame(
+  time = c("24 h", "48 h"),
+  paper = c(0.20, 0.81),
+  simulated = c(mean(med_cell$c24 * dose_opt / 1000 <= 2.5),
+                mean(med_cell$c48 * dose_opt / 1000 <= 2.5))
+)
+dose_opt
+trough |>
+  dplyr::rename("Time" = time, "PTA (paper)" = paper,
+                "PTA (model)" = simulated) |>
+  knitr::kable(digits = 2, caption = "Probability of a trough <= 2.5 mg/L.")
+stopifnot(
+  trough$simulated[1] < 0.5,
+  trough$simulated[2] > 0.65,
+  abs(trough$simulated[2] - 0.81) < 0.15
+)
+```
+
+# PKNCA validation
+
+The paper reports no non-compartmental summary. For linear kinetics, each
+patient's `AUC0-inf` must equal the dose divided by that patient's own
+clearance, whatever the distribution kinetics.
+
+```{r pknca}
+nca_conc <- sim |>
+  mutate(treatment = "first dose") |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, time, Cc, treatment) |>
+  as.data.frame()
+nca_dose <- dose_rows |>
+  mutate(treatment = "first dose") |>
+  select(id, time, amt, treatment) |>
+  as.data.frame()
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id,
+                             concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id,
+                             doseu = "mg")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+knitr::kable(summary(nca_res), caption = "Simulated first-dose NCA (PKNCA).")
+
+cl_ind <- sim |> distinct(id, cl)
+auc_chk <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  mutate(id = as.integer(id)) |>
+  left_join(cl_ind, by = "id") |>
+  left_join(cohort |> select(id, dose), by = "id") |>
+  mutate(pct_diff = 100 * (PPORRES - dose / cl) / (dose / cl))
+summary(auc_chk$pct_diff)
+stopifnot(
+  nrow(auc_chk) == n_sub,
+  abs(median(auc_chk$pct_diff)) < 2,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 5
+)
+```
+
+# Assumptions and deviations
+
+* **Units of CL and Q.** The Table 2 footnote calls CL an elimination rate
+  constant per hour and gives Q in h^-1, while Figure 1 draws both as
+  clearances. Only the clearance reading (L/h) reproduces the observed median
+  C1h and the Figure 4 nomogram (see 'Units of CL and Q'), so both are
+  clearances.
+* **Log-normal approximation of a non-parametric distribution.** The NPAG
+  support points are not published. Table 2 gives each marginal's median and
+  MAWD (the unscaled median absolute deviation from the median). Each is
+  carried as a log-normal with that median and median absolute deviation, so
+  the model's median equals the published median. The random effects are
+  independent because no correlation is reported. CL2, the eGFR exponent, is
+  random in NPAG and carries its own log-normal effect. The shape of the
+  discrete distribution is not captured, which is the expected source of the
+  remaining differences from Figures 3 and 4 and from the trough
+  probabilities.
+* **Residual error.** Pmetrics' gamma model multiplies an assay SD
+  polynomial, `SD = gamma x (C0 + C1 x [obs])`; with gamma = 1.5, C0 = 1.25
+  and C1 = 0.05 this is a linear sum of 1.875 mg/L and 7.5% of the
+  concentration, nlmixr2's `combined1()`. Pmetrics evaluates the polynomial
+  at the observed concentration; nlmixr2 evaluates it at the prediction.
+* **Reference values.** eGFR is normalised by 70 and TBW by 76.5 kg, the
+  cohort medians printed in the Table 2 footnote and Figure 1. The Table 2
+  footnote labels eGFR 'milliliters per minute'; Table 1, Section 4.1 and the
+  Figure 4 axis give the BSA-indexed CKD-EPI value in mL/min/1.73 m^2, which
+  is the model's input.
+* **Virtual cohort.** TBW, eGFR and dose per kg are drawn from log-normal
+  distributions matched to the published medians and interquartile ranges,
+  independently of one another. The paper's patient-level covariates and
+  doses are not published.
+* **Digitised values.** The Figure 3 percentiles at the 1 h bin were read
+  from the figure by the maintainers, and the three Figure 4 curves were
+  digitised from the figure image at 12 eGFR values each. Both are
+  approximate.
+* **Nomogram simulation.** 200 simulated patients per (TBW, eGFR) profile
+  instead of the paper's 1000, so the 10th-percentile dose carries Monte
+  Carlo error of a few percent; the 52 kg curve at high eGFR is the most
+  affected. Residual error is not added (the paper does not say).
+* **Not reproduced.** The goodness-of-fit plots of Figure 2 and the bias and
+  imprecision statistics need the individual data.
+* **Covariate range.** The nomogram covers eGFR 20-135 mL/min/1.73 m^2 and
+  TBW 52-125 kg (10th-90th percentiles). Clearance is a power function of
+  eGFR with no non-renal intercept, so do not extrapolate far below 20
+  mL/min/1.73 m^2. The model describes the first dose in septic shock; the
+  paper notes it has not been validated externally.
