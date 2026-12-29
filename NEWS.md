@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ye 2026 rosuvastatin ([doi:10.2147/DDDT.S654474](https://doi.org/10.2147/DDDT.S654474)) -- hospitalized older adults (aged >= 60 years) with serum coproporphyrin I and frailty covariates on CL/F (registers `COPROPORPHYRIN_I` and `DIS_FRAIL`).
+- Add Heming 2014 acetazolamide ([doi:10.1371/journal.pone.0086313](https://doi.org/10.1371/journal.pone.0086313)) -- mechanically ventilated decompensated COPD patients.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

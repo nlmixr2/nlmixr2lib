@@ -17,7 +17,9 @@ source_aliases:
     forms. The abbreviation `CL` is deliberately NOT adopted as the canonical because
     it collides with the clearance parameter.'
   from: bullet
-example_models: Heming_2011_acetazolamide.R
+example_models:
+- Heming_2011_acetazolamide.R
+- Heming_2014_acetazolamide.R
 notes: 'Reference: used with power scaling `(CHLORIDE / ref)^exponent` or linear centring
   `(1 + slope * (CHLORIDE - ref))`. Reference value observed: 100 mmol/L (Heming 2011
   standardisation value for the bicarbonate-baseline power term). General scope because
