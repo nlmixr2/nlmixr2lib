@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bekker 2026 fosfomycin and flomoxef neonatal population PK models (`Bekker_2026_fosfomycin` and `Bekker_2026_flomoxef`, [doi:10.1128/aac.01126-25](https://doi.org/10.1128/aac.01126-25)) -- predominantly preterm hospitalized neonates with suspected clinical sepsis in NeoSep1 Part 1 (South Africa and Kenya).
+- Add Xue 2026 preclinical mouse triple-negative breast cancer (4T1 / 4T1-PDL1KO) cancer stem cell and immune checkpoint inhibitor (anti-PD-1 / anti-CTLA-4) QSP model (`Xue_2026_tnbc_csc_mouse_qsp`, 131 ODEs, 150 repeated assignments, 223 reactions; doi:10.1002/psp4.70245).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
