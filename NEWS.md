@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Henriques 2021 sunitinib ([PAGE 29 Abstr 9604](https://www.page-meeting.org/?abstract=9604)) -- healthy adult volunteers.
+- Add Magnard 2021 PF-03446962 (anti-ALK1 IgG2 mAb) 2-compartment linear, TMDD Michaelis-Menten, and TMDD quasi-equilibrium population PK models for cynomolgus monkey and allometrically scaled human first-in-human / MABEL prediction ([PAGE 29 (2021) Abstr 9613](https://www.page-meeting.org/?abstract=9613)).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
