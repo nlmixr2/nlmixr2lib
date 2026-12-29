@@ -247,7 +247,8 @@ cumulative urinary-excretion or degradation bookkeeping states.
 
 ```{r mass-balance}
 tot_states <- grep("_total$", names(sim), value = TRUE)
-body_states <- setdiff(tot_states, c("urine_total", "cleared_total"))
+# `fq_total` is the total blood flow, not an amount.
+body_states <- setdiff(tot_states, c("urine_total", "cleared_total", "fq_total"))
 
 balance <- rowSums(sim[, body_states]) + sim$urine_total + sim$cleared_total
 range(balance[sim$time > 60])
