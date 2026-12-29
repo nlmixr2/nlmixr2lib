@@ -2,6 +2,8 @@
 
 # development version
 
+- Add King 2026 AZD4144 ([PAGE 34 (2026) Abstr 12001](https://www.page-meeting.org/?abstract=12001)) -- healthy adult volunteers (Phase 1 SAD/MAD IV infusions, supporting Phase 2a AKI dose selection).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

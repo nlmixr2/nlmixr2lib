@@ -1,0 +1,586 @@
+---
+title: "AZD4144 (King 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AZD4144 (King 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("King_2026_azd4144"))$reference`
+* Description: `r rxode2::rxode(readModelDb("King_2026_azd4144"))$description`
+* Source: PAGE 34 (2026) Abstr 12001 (<https://www.page-meeting.org/?abstract=12001>).
+  The conference abstract is the sole source for this model; no full-text
+  journal publication or poster PDF accompanies it.
+
+AZD4144 is a small-molecule NLRP3 inflammasome inhibitor in clinical development
+for the treatment of acute kidney injury (AKI). King et al. (2026) developed a
+two-compartment linear population pharmacokinetic (popPK) model from Phase 1
+single and multiple ascending intravenous infusion data in healthy participants
+using NONMEM 7.6, and then applied an empirical renal-impairment sensitivity
+factor on clearance to predict exposure in AKI populations for Phase 2a dose
+selection.
+
+# Population
+
+The model was developed on pooled PK data from a Phase 1 study of intravenous
+AZD4144 in healthy adult volunteers across two dosing parts:
+
+* **Single ascending dose (SAD):** 50, 125, and 300 mg administered as a single
+  1-hour IV infusion on Day 1. PK samples were collected pre-infusion and at
+  0.5, 1 (end-of-infusion), 1.25, 1.5, 2, 3, 4, 5, 6, 8, 12, 16, 24, 36, 38, 58,
+  and 72 hours after start of infusion.
+* **Multiple ascending dose (MAD):** 30, 90, and 200 mg administered as a 1-hour
+  IV infusion on Day 1, followed by daily 1-hour IV infusions restarting on
+  Days 4-12 (10 doses total). Intensive PK samples were collected on Days 1-3
+  and Days 10-12 (pre-infusion, 20 min, 40 min, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8,
+  10, 12, 18, 24, 30, 36, 40, and 48 hours post-dose), with pre-infusion trough
+  samples on Days 5-11.
+
+Total sample size, number of PK observations, and baseline demographic
+distributions (age, body weight, sex, race/ethnicity, and geographic region)
+were not reported in the PAGE abstract. Because only healthy participants were
+included in model development, renal function effects could not be estimated
+from the Phase 1 dataset. The same metadata is accessible programmatically via
+`readModelDb("King_2026_azd4144")()$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an in-file trailing comment pointing to its
+origin in `inst/modeldb/specificDrugs/King_2026_azd4144.R`. The table below
+collects all parameters and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | `log(4.25)` (4.25 L/h, RSE 3.6%) | PAGE 34 (2026) Abstr 12001, Results |
+| `lvc` (VC) | `log(35.0)` (35.0 L, RSE 1.3%) | PAGE 34 (2026) Abstr 12001, Results |
+| `lq` (Q) | `log(9.21)` (9.21 L/h, RSE 4.3%) | PAGE 34 (2026) Abstr 12001, Results |
+| `lvp` (VP) | `log(61.3)` (61.3 L, RSE 1.0%) | PAGE 34 (2026) Abstr 12001, Results |
+| `etalcl` (BSV on CL) | `fixed(0)` | PAGE 34 (2026) Abstr 12001, Results (BSV included on CL; value not reported) |
+| `etalvc` (BSV on VC) | `fixed(0)` | PAGE 34 (2026) Abstr 12001, Results (BSV included on VC; value not reported) |
+| `propSd` (RUV) | `fixed(0)` | PAGE 34 (2026) Abstr 12001 (residual error form and value not reported) |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-compartment linear IV | PAGE 34 (2026) Abstr 12001, Methods and Results |
+| `Cc = central / vc` | mg/L (= ug/mL) | Derived from mg dose and L central volume; assay unit not stated in abstract |
+| `CRCL` (eGFR; excluded) | Not estimated (1x to 2x CL decrease sensitivity) | PAGE 34 (2026) Abstr 12001, Methods and Results (empirical simulation factor; no equation or slope reported; documented in `covariatesDataExcluded`) |
+
+# Virtual cohort
+
+Original Phase 1 individual records are not publicly available, and the
+conference abstract does not report BSV or residual error magnitudes (both are
+encoded as `fixed(0)`). Consequently, the simulations below generate
+deterministic typical-value concentration-time trajectories across:
+
+1. **SAD cohorts:** 50, 125, and 300 mg single 1-hour IV infusions on Day 1,
+   sampled on a dense grid containing all abstract SAD sampling times through
+   72 h plus an extended washout to 120 h for accurate terminal half-life and
+   AUC0-inf characterization.
+2. **MAD cohorts:** 30, 90, and 200 mg 1-hour IV infusions on Day 1 (`t = 0 h`)
+   and daily on Days 4-12 (`t = 72, 96, ..., 264 h`), sampled densely across
+   Day 1 (`0-24 h`), intermediate days, Day 12 (`264-288 h`), and a 48 h
+   post-final-dose washout (`264-312 h`).
+3. **Renal impairment CL sensitivity analysis:** 125 mg single 1-hour IV
+   infusion under three clearance multipliers spanning the abstract's empirical
+   sensitivity range: 1-fold (healthy reference, CL = 4.25 L/h), 1.5-fold
+   reduction (CL = 2.83 L/h), and 2-fold reduction (CL = 2.125 L/h).
+
+```{r cohort}
+# Helper to construct a single-dose 1-h IV infusion event table with disjoint IDs
+make_sad_arm <- function(dose_mg, id_val) {
+  label <- sprintf("%d mg SAD", dose_mg)
+  dose_row <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    dur = 1,
+    treatment = label,
+    dose_mg = dose_mg
+  )
+  # Abstract SAD sampling times plus fine infusion/distribution grid and
+  # extended tail to 120 h (~6.3 terminal half-lives)
+  obs_times <- sort(unique(c(
+    0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5, 6, 8,
+    12, 16, 24, 36, 38, 48, 58, 72, 84, 96, 108, 120
+  )))
+  obs_rows <- tibble::tibble(
+    id = id_val,
+    time = obs_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    dur = 0,
+    treatment = label,
+    dose_mg = dose_mg
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+sad_doses <- c(50, 125, 300)
+events_sad <- dplyr::bind_rows(lapply(seq_along(sad_doses), function(i) {
+  make_sad_arm(sad_doses[i], id_val = i)
+}))
+stopifnot(!anyDuplicated(unique(events_sad[, c("id", "time", "evid")])))
+
+# Helper to construct a MAD 1-h IV infusion event table: Day 1 (0 h) and
+# daily on Days 4-12 (72, 96, 120, 144, 168, 192, 216, 240, 264 h)
+make_mad_arm <- function(dose_mg, id_val) {
+  label <- sprintf("%d mg MAD", dose_mg)
+  dose_times <- c(0, (3:11) * 24)
+  dose_rows <- tibble::tibble(
+    id = id_val,
+    time = dose_times,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    dur = 1,
+    treatment = label,
+    dose_mg = dose_mg
+  )
+  # Dense sampling within Day 1 (0-24 h) and Day 12 (264-312 h), plus
+  # pre-dose, end-of-infusion, and mid-interval points across Days 2-11
+  dense_offsets <- c(
+    0, 1 / 3, 0.5, 2 / 3, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 18, 24
+  )
+  obs_times <- sort(unique(c(
+    dense_offsets,
+    seq(24, 72, by = 6),
+    as.numeric(outer((3:10) * 24, c(0, 1, 4, 12), "+")),
+    264 + dense_offsets,
+    264 + c(30, 36, 40, 48)
+  )))
+  obs_rows <- tibble::tibble(
+    id = id_val,
+    time = obs_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    dur = 0,
+    treatment = label,
+    dose_mg = dose_mg
+  )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+mad_doses <- c(30, 90, 200)
+events_mad <- dplyr::bind_rows(lapply(seq_along(mad_doses), function(i) {
+  make_mad_arm(mad_doses[i], id_val = 100L + i)
+}))
+stopifnot(!anyDuplicated(unique(events_mad[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("King_2026_azd4144")
+
+sim_sad <- rxode2::rxSolve(
+  mod,
+  events = events_sad,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (!"id" %in% names(sim_sad)) sim_sad$id <- 1L
+stopifnot(
+  !anyNA(sim_sad$Cc),
+  all(sim_sad$Cc >= -1e-6 * max(sim_sad$Cc))
+)
+
+sim_mad <- rxode2::rxSolve(
+  mod,
+  events = events_mad,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (!"id" %in% names(sim_mad)) sim_mad$id <- 101L
+stopifnot(
+  !anyNA(sim_mad$Cc),
+  all(sim_mad$Cc >= -1e-6 * max(sim_mad$Cc))
+)
+
+# Sensitivity analysis for renal impairment: 1-fold (healthy), 1.5-fold, and
+# 2-fold decrease in CL following a 125 mg single 1-h IV infusion
+cl_factors <- c(1, 1.5, 2)
+cl_labels <- c(
+  "1x CL (healthy, 4.25 L/h)",
+  "1.5-fold CL decrease (2.83 L/h)",
+  "2-fold CL decrease (2.125 L/h)"
+)
+ev_sens <- make_sad_arm(125, id_val = 1L)
+
+sim_sens <- dplyr::bind_rows(lapply(seq_along(cl_factors), function(i) {
+  cl_val <- 4.25 / cl_factors[i]
+  mod_sens <- mod |> rxode2::ini(lcl = log(cl_val))
+  out <- rxode2::rxSolve(
+    mod_sens,
+    events = ev_sens,
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (!"id" %in% names(out)) out$id <- i
+  out$scenario <- cl_labels[i]
+  out$cl_factor <- cl_factors[i]
+  out
+}))
+stopifnot(
+  !anyNA(sim_sens$Cc),
+  all(sim_sens$Cc >= -1e-6 * max(sim_sens$Cc))
+)
+```
+
+# Predicted concentration-time profiles
+
+The PAGE 34 conference abstract does not include published plots to replicate
+numerically. The figures below illustrate the structural behaviour of the
+packaged model across the Phase 1 SAD and MAD regimens and the renal-impairment
+CL sensitivity range described in the abstract.
+
+```{r figure-sad}
+sim_sad |>
+  subset(time > 0) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = sprintf("%d mg SAD", sad_doses))
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Cc, colour = treatment)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time post start of infusion (h)",
+    y = "AZD4144 Cc (mg/L)",
+    colour = "SAD Cohort",
+    title = "Typical-value AZD4144 concentration-time profiles (Phase 1 SAD)",
+    caption = "1-h IV infusion on Day 1 (50, 125, and 300 mg). Deterministic typical-value profiles (BSV fixed to 0)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-mad}
+sim_mad |>
+  subset(time > 0) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = sprintf("%d mg MAD", mad_doses))
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = time / 24, y = Cc, colour = treatment)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Study time (days)",
+    y = "AZD4144 Cc (mg/L)",
+    colour = "MAD Cohort",
+    title = "Typical-value AZD4144 concentration-time profiles (Phase 1 MAD)",
+    caption = "1-h IV infusion on Day 1 and daily on Days 4-12 (30, 90, and 200 mg) with 48 h washout after Day 12."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-aki-sensitivity}
+sim_sens |>
+  subset(time > 0) |>
+  dplyr::mutate(scenario = factor(scenario, levels = cl_labels)) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Cc, colour = scenario)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time post start of infusion (h)",
+    y = "AZD4144 Cc (mg/L)",
+    colour = "Clearance Scenario",
+    title = "Renal-impairment CL sensitivity analysis (125 mg single 1-h IV infusion)",
+    caption = "Empirical CL decrease spanning the abstract's 1-fold (no effect) to 2-fold decrease sensitivity range."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+## Single ascending dose (SAD) NCA and analytical cross-check
+
+For a linear two-compartment IV infusion model with `CL = 4.25 L/h`,
+`VC = 35.0 L`, `Q = 9.21 L/h`, and `VP = 61.3 L`, the analytical steady-state
+volume of distribution is `Vss = VC + VP = 96.3 L`, total exposure satisfies
+`AUC0-inf = Dose / CL`, and the macro-rate constants are:
+
+* `kel = CL / VC = 0.1214 /h`, `k12 = Q / VC = 0.2631 /h`, `k21 = Q / VP = 0.1502 /h`
+* Terminal elimination rate constant `beta = 0.03662 /h` (terminal half-life `t1/2,beta = 18.93 h`)
+* Distribution rate constant `alpha = 0.4982 /h` (distribution half-life `t1/2,alpha = 1.39 h`)
+
+```{r pknca-sad, message = FALSE, warning = FALSE}
+stopifnot(
+  !anyNA(sim_sad$Cc),
+  all(sim_sad$Cc >= -1e-6 * max(sim_sad$Cc))
+)
+
+sim_sad_nca <- sim_sad |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a pre-dose time = 0 row per subject/treatment
+sim_sad_nca <- dplyr::bind_rows(
+  sim_sad_nca,
+  sim_sad_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sad_df <- events_sad |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sad_obj <- PKNCA::PKNCAconc(
+  sim_sad_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sad_obj <- PKNCA::PKNCAdose(
+  dose_sad_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sad <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE
+)
+
+nca_sad_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sad_obj, dose_sad_obj, intervals = intervals_sad)
+)
+nca_sad_wide <- as.data.frame(nca_sad_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(" mg SAD", "", treatment)),
+    aucinf_exact = dose_mg / 4.25
+  ) |>
+  dplyr::arrange(dose_mg)
+
+# Exact analytical two-compartment terminal half-life
+kel_val <- 4.25 / 35.0
+k12_val <- 9.21 / 35.0
+k21_val <- 9.21 / 61.3
+ksum_val <- kel_val + k12_val + k21_val
+beta_val <- (ksum_val - sqrt(ksum_val^2 - 4 * kel_val * k21_val)) / 2
+thalf_exact <- log(2) / beta_val
+
+# Deterministic accuracy checks (tight tolerances for ODE + trapezoidal NCA)
+stopifnot(
+  all(abs(nca_sad_wide$tmax - 1) < 1e-6),
+  all(abs(nca_sad_wide$aucinf.obs / nca_sad_wide$aucinf_exact - 1) < 0.01),
+  all(abs(nca_sad_wide$half.life / thalf_exact - 1) < 0.01),
+  all(abs(nca_sad_wide$cl.obs / 4.25 - 1) < 0.01),
+  max(abs((nca_sad_wide$cmax / nca_sad_wide$dose_mg) /
+    mean(nca_sad_wide$cmax / nca_sad_wide$dose_mg) - 1)) < 1e-4
+)
+
+nca_sad_wide |>
+  dplyr::select(
+    treatment, cmax, tmax, auclast, aucinf.obs, aucinf_exact, half.life, cl.obs
+  ) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-120 (mg*h/L)" = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Exact Dose/CL (mg*h/L)" = aucinf_exact,
+    "t1/2 (h)" = half.life,
+    "CL (L/h)" = cl.obs
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = paste(
+      "Simulated typical-value SAD NCA parameters (1-h IV infusion) compared",
+      "against exact analytical Dose/CL. Exact terminal half-life is",
+      sprintf("%.2f h.", thalf_exact)
+    )
+  )
+```
+
+## Multiple ascending dose (MAD) NCA (Day 1 vs Day 12 steady state)
+
+```{r pknca-mad, message = FALSE, warning = FALSE}
+stopifnot(
+  !anyNA(sim_mad$Cc),
+  all(sim_mad$Cc >= -1e-6 * max(sim_mad$Cc))
+)
+
+sim_mad_nca <- sim_mad |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee pre-dose time = 0 row
+sim_mad_nca <- dplyr::bind_rows(
+  sim_mad_nca,
+  sim_mad_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_mad_df <- events_mad |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_mad_obj <- PKNCA::PKNCAconc(
+  sim_mad_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_mad_obj <- PKNCA::PKNCAdose(
+  dose_mad_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_mad <- data.frame(
+  start = c(0, 264),
+  end = c(24, 288),
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE
+)
+
+nca_mad_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_mad_obj, dose_mad_obj, intervals = intervals_mad)
+)
+nca_mad_wide <- as.data.frame(nca_mad_res$result) |>
+  dplyr::mutate(interval = ifelse(start == 0, "Day 1 (0-24 h)", "Day 12 (264-288 h)")) |>
+  dplyr::select(treatment, interval, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(" mg MAD", "", treatment))
+  ) |>
+  dplyr::arrange(dose_mg, interval)
+
+# Steady-state AUC0-24 on Day 12 should match Dose / CL closely (9 daily doses
+# on Days 4-12 = 216 h, > 11 terminal half-lives)
+day12_rows <- nca_mad_wide |> dplyr::filter(interval == "Day 12 (264-288 h)")
+day1_rows <- nca_mad_wide |> dplyr::filter(interval == "Day 1 (0-24 h)")
+stopifnot(
+  nrow(day12_rows) == 3L,
+  all(abs(day12_rows$auclast / (day12_rows$dose_mg / 4.25) - 1) < 0.015),
+  all(day12_rows$auclast > day1_rows$auclast)
+)
+
+accum_tbl <- dplyr::inner_join(
+  day1_rows |> dplyr::select(treatment, dose_mg, cmax_d1 = cmax, auc_d1 = auclast),
+  day12_rows |> dplyr::select(treatment, cmax_d12 = cmax, cmin_d12 = cmin, auc_d12 = auclast),
+  by = "treatment"
+) |>
+  dplyr::mutate(
+    rac_auc = auc_d12 / auc_d1,
+    rac_cmax = cmax_d12 / cmax_d1
+  ) |>
+  dplyr::arrange(dose_mg)
+
+accum_tbl |>
+  dplyr::select(
+    treatment, cmax_d1, auc_d1, cmax_d12, cmin_d12, auc_d12, rac_auc, rac_cmax
+  ) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Day 1 Cmax (mg/L)" = cmax_d1,
+    "Day 1 AUC0-24 (mg*h/L)" = auc_d1,
+    "Day 12 Cmax (mg/L)" = cmax_d12,
+    "Day 12 Cmin (mg/L)" = cmin_d12,
+    "Day 12 AUC0-24 (mg*h/L)" = auc_d12,
+    "Rac (AUC)" = rac_auc,
+    "Rac (Cmax)" = rac_cmax
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated typical-value MAD NCA parameters on Day 1 and Day 12 (1-h IV infusion on Day 1 and Days 4-12) and accumulation ratios (Rac)."
+  )
+```
+
+## Comparison against published NCA
+
+The PAGE 34 (2026) conference abstract does not report observed or simulated
+NCA summary statistics (`Cmax`, `Tmax`, `AUC`, or half-life) for AZD4144.
+Accordingly, there is no published NCA reference table to compare via
+`nlmixr2lib::ncaComparisonTable()`. Instead, internal model fidelity is verified
+above against the exact analytical two-compartment solutions: PKNCA `AUC0-inf`
+matches `Dose / CL` within 1%, PKNCA terminal half-life matches the analytical
+`t1/2,beta = 18.93 h` within 1%, `Tmax` occurs at end of infusion (`1.0 h`),
+and Day 12 MAD `AUC0-24` matches steady-state `Dose / CL` within 1.5% across
+all three dose cohorts.
+
+# Assumptions and deviations
+
+* **Conference-abstract source.** All parameter values and structural details
+  come solely from PAGE 34 (2026) Abstr 12001. No full-text peer-reviewed
+  manuscript, poster PDF, or published erratum is available for this model.
+* **Errata -- unreported between-subject variability (`etalcl`, `etalvc`).**
+  The abstract states that BSV was included on `CL` and `VC` in the NONMEM 7.6
+  model, but does not report the estimated variances, CVs, or covariance
+  structure. Both `etalcl` and `etalvc` are encoded as `fixed(0)` rather than
+  substituting class-typical placeholders, so simulations from the packaged
+  model produce deterministic typical-value trajectories.
+* **Errata -- unreported residual unexplained variability (`propSd`).**
+  The abstract does not state the residual error structure or magnitude. It is
+  encoded as `Cc ~ prop(propSd)` with `propSd <- fixed(0)` rather than
+  substituting a placeholder value.
+* **Errata -- unestimated empirical renal-impairment factor (`CRCL` / eGFR).**
+  The Phase 1 model-development dataset included only healthy participants, so
+  no renal-function covariate effect was estimated. For AKI simulations, the
+  abstract describes an empirical factor assuming renal impairment reduces `CL`
+  linearly with eGFR and reports a sensitivity analysis spanning a 1-fold
+  (no effect) to 2-fold decrease in `CL`, without publishing the equation,
+  reference eGFR, or slope coefficient. Because this factor is neither an
+  estimated covariate nor completely specified, `eGFR` is documented under the
+  canonical `CRCL` name in `covariatesDataExcluded` (`source_name = "eGFR"`)
+  and omitted from `model()`. The sensitivity range (1-fold to 2-fold CL
+  reduction) is illustrated in the simulation section of this article by
+  scaling `lcl`.
+* **Concentration units and biological specimen.** The abstract reports doses
+  in `mg`, `CL` and `Q` in `L/h`, and `VC` and `VP` in `L`, but does not state
+  the bioanalytical concentration unit or specimen matrix (plasma vs serum).
+  Direct division `Cc <- central / vc` gives concentrations in `mg/L`
+  (numerically identical to `ug/mL`). In `compartmentData`, `specimen` is set
+  to `"plasma"` with `verified = FALSE` to reflect that the matrix was not
+  explicitly named in the abstract.
+* **Missing study demographics.** Sample size (`n_subjects = NA_integer_`),
+  age, body weight, sex distribution, race/ethnicity, and study regions were
+  not reported in the abstract.
+* **MAD dosing schedule.** The abstract states that each dose was a 1-hour IV
+  infusion on Day 1 and that for MAD cohorts daily dosing restarted on
+  Days 4-12. In the virtual MAD simulation, Day 1 is placed at `t = 0 h` and
+  Days 4-12 at `t = 72, 96, 120, 144, 168, 192, 216, 240, 264 h` (10 doses
+  total).
