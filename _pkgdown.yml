@@ -1424,8 +1424,8 @@ navbar:
         href: articles/Mo_2014_lifespan_tgi.html
       - text: "Azd1208 mouse (Mo 2014)"
         href: articles/Mo_2014_lifespan_tgi.html
-      - text: "Azd4604 (Larsson 2024)"
-        href: articles/Larsson_2024_azd4604.html
+      - text: "Azd4144 (King 2026)"
+        href: articles/King_2026_azd4144.html
       - text: "Azd5153 rat stable (Fornari 2020)"
         href: articles/Fornari_2020_azd5153_stability.html
       - text: "Azd5153 rat unstable (Fornari 2020)"
@@ -19750,6 +19750,7 @@ articles:
   - articles/Kim_2026_midazolam
   - articles/Kim_2026_zolpidem
   - articles/Kimura_2023_glucarpidase
+  - articles/King_2026_azd4144
   - articles/Kinsale_2024_islatravir_rat
   - articles/Kir_2025_atenolol_metoprolol_malnutrition
   - articles/Kiriyama_2024_nifedipine_captopril_rat

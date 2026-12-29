@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2025 emtricitabine ([PAGE 33 (2025) Abstr 11742](https://www.page-meeting.org/?abstract=11742)) -- children and adolescents aged 2 to <18 years with HIV-1.
+- Add King 2026 AZD4144 ([PAGE 34 (2026) Abstr 12001](https://www.page-meeting.org/?abstract=12001)) -- healthy adult volunteers (Phase 1 SAD/MAD IV infusions, supporting Phase 2a AKI dose selection).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
