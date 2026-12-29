@@ -11044,6 +11044,18 @@ navbar:
         href: articles/Langdon_2010_PF00821385.html
       - text: "PF00821385 human (Langdon 2010)"
         href: articles/Langdon_2010_PF00821385.html
+      - text: "PF03446962 2cmt cyno (Magnard 2021)"
+        href: articles/Magnard_2021_PF03446962.html
+      - text: "PF03446962 2cmt human (Magnard 2021)"
+        href: articles/Magnard_2021_PF03446962.html
+      - text: "PF03446962 mm cyno (Magnard 2021)"
+        href: articles/Magnard_2021_PF03446962.html
+      - text: "PF03446962 mm human (Magnard 2021)"
+        href: articles/Magnard_2021_PF03446962.html
+      - text: "PF03446962 qe cyno (Magnard 2021)"
+        href: articles/Magnard_2021_PF03446962.html
+      - text: "PF03446962 qe human (Magnard 2021)"
+        href: articles/Magnard_2021_PF03446962.html
       - text: "PF04236921 (Li 2018)"
         href: articles/Li_2018_PF04236921.html
       - text: "PF04455242 human (Chang 2011)"
@@ -19698,6 +19710,7 @@ articles:
   - articles/Mag_2026_enrofloxacin_ciprofloxacin_dog
   - articles/Maganda_2015_lumefantrine
   - articles/Maggs_2026_rifampicin_fusidicAcid
+  - articles/Magnard_2021_PF03446962
   - articles/Mahadevan_2026_polymyxinB
   - articles/Mahadevan_2026_polymyxinB_combination_CRKP
   - articles/Mahar_2025_daprodustat
