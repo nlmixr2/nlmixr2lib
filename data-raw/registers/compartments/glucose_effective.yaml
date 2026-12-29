@@ -1,0 +1,22 @@
+names:
+- glucose_effective
+role: Latent "effective glucose for insulin secretion" state (Y) of the Ohashi 2015
+  glucose-insulin feedback model. A glucose pool that exchanges with blood glucose
+  (`d/dt(glucose_effective) = -k1*glucose_effective + k2*glucose + influx_G`) and
+  drives insulin secretion (flux `k5*glucose_effective`); the clamp glucose infusion
+  enters here. Holds a normalized (dimensionless) concentration.
+source_aliases:
+- alias: "Y"
+  note: '`Y` -- Ohashi 2015 Materials and Methods, "Mathematical model".'
+  from: bullet
+example_models:
+- Ohashi_2015_glucoseInsulin_ngt.R
+- Ohashi_2015_glucoseInsulin_igt.R
+- Ohashi_2015_glucoseInsulin_t2dm.R
+notes: Ratified 2026-12-29 with the Ohashi 2015 extraction. Distinct from `effect_glucose` --
+  that is a first-order *delay* effect compartment (`ke0_glucose * (glucose/vg - effect_glucose)`)
+  driving second-phase secretion in the Silber/Jauslin framework, whereas `glucose_effective`
+  is a mass-flux intermediate in the secretion pathway that also receives the exogenous
+  glucose infusion, with its own `k1`/`k2` exchange rather than a single `ke0`.
+gloss: canonical effective-glucose-for-secretion state
+section: Endogenous metabolic species
