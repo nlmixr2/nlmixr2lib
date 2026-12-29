@@ -1,0 +1,25 @@
+names:
+- CONC_FLORQUINITAU_BLOOD_KBQML
+type: continuous
+scope: specific
+units: kBq/mL
+description: Instantaneous arterial whole-blood total [18F]MK-6240 (florquinitau (18F))
+  radioactivity concentration supplied directly as a time-varying covariate column
+  (Cb(t)) weighting the fixed intravascular blood-volume contribution (`fvasc_brain * Cb(t)`)
+  to the observed brain PET region-of-interest signal.
+source_aliases:
+- alias: Cb(t)
+  note: Cross-calibrated arterial whole-blood radioactivity measured throughout the
+    180-min PET scan (Pascoal 2018 Methods, [18F]MK-6240 metabolism).
+  from: bullet
+example_models:
+- Pascoal_2018_florquinitau.R
+notes: 'Time-varying error-free regressor declared `linear(CONC_FLORQUINITAU_BLOOD_KBQML)`
+  so rxode2 interpolates linearly between arterial sampling times; 0 at tracer injection.
+  Follows the matrix-suffixed `CONC_<DRUG>_<MATRIX>_<UNITS>` pattern (as in
+  `CONC_ATICAPRANT_BRAIN_NGG`), pairing symmetrically with `CONC_FLORQUINITAU_KBQML`
+  for metabolite-corrected arterial plasma when a PET model distinguishes whole-blood
+  vascular radioactivity from parent plasma input.'
+gloss: canonical for arterial whole-blood total [18F]MK-6240 (florquinitau) radioactivity
+  concentration as a PET vascular-signal forcing function
+section: Drug exposure metrics

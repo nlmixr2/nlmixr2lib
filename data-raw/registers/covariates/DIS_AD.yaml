@@ -36,6 +36,9 @@ example_models:
 notes: 'Used when a population PK/PD model pools healthy volunteers with Alzheimer''s
   disease patients and the AD-vs-HV contrast is retained as a covariate on a target-related
   parameter (e.g., baseline p-tau, baseline p217+tau) or group-specific residual error.
-  Scope: specific because the complement reference category is paper-defined.'
+  Scope: specific because the complement reference category is paper-defined. Distinct
+  from `DIS_AD_SYMPT`, which pools mild cognitive impairment (MCI) together with clinical
+  AD dementia as a single symptomatic AD-spectrum stratum contrasted against cognitively
+  normal controls.'
 gloss: canonical for Alzheimer's disease patient indicator
 section: Disease state (cross-population indicators)

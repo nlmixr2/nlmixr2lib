@@ -1,0 +1,26 @@
+names:
+- CONC_FLORQUINITAU_KBQML
+type: continuous
+scope: specific
+units: kBq/mL
+description: Instantaneous metabolite-corrected arterial plasma [18F]MK-6240 (florquinitau
+  (18F)) radioactivity concentration supplied directly as a time-varying covariate
+  column (the arterial plasma input function, Cp(t)) driving blood-brain-barrier influx
+  in a PET brain two-tissue compartment model.
+source_aliases:
+- alias: Cp(t)
+  note: Metabolite-corrected arterial plasma input function derived from arterial
+    blood activity multiplied by plasma-to-whole-blood and parent-compound fractions
+    (Pascoal 2018 Methods).
+  from: bullet
+example_models:
+- Pascoal_2018_florquinitau.R
+notes: 'Time-varying error-free regressor declared `linear(CONC_FLORQUINITAU_KBQML)`
+  so rxode2 interpolates linearly between arterial sampling times; 0 at tracer injection.
+  Follows the `CONC_<DRUG>_<UNITS>` convention (migrated from the retired `CP_` prefix).
+  Paired with `CONC_FLORQUINITAU_BLOOD_KBQML` (arterial whole-blood total radioactivity)
+  because ~70% of [18F]MK-6240 is metabolized within 10 min post-injection, making
+  metabolite-corrected arterial plasma and uncorrected whole blood distinct curves.'
+gloss: canonical for metabolite-corrected arterial plasma [18F]MK-6240 (florquinitau)
+  radioactivity concentration as a PET input forcing function
+section: Drug exposure metrics

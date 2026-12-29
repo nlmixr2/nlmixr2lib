@@ -1,0 +1,665 @@
+---
+title: "Florquinitau (18F) ([18F]MK-6240) brain tau PET kinetics (Pascoal 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Florquinitau (18F) ([18F]MK-6240) brain tau PET kinetics (Pascoal 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("Pascoal_2018_florquinitau")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1186/s13195-018-0402-y>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC6069775/>
+
+`r ui$description`
+
+Pascoal 2018 evaluates the first-in-human in vivo kinetics of the tau
+neurofibrillary-tangle PET radiotracer `[18F]MK-6240` (WHO INN: florquinitau
+(18F)) using 180-minute dynamic HRRT PET scans and metabolite-corrected
+arterial blood sampling. Among the compartmental structures tested (`1T-CM`,
+`2T-CM3k`, and `2T-CM4k`), the reversible two-tissue compartment model with
+four rate constants (`2T-CM4k`; Gunn et al. 2001) best described the brain
+time-activity curves across subjects and regions (mean AIC 11.39 vs 69.98 for
+`2T-CM3k`, P < 0.0001). Because ~70% of `[18F]MK-6240` is metabolized to a
+more polar radiometabolite within 10 minutes of injection, the model takes two
+measured arterial forcing functions: metabolite-corrected arterial plasma
+`CONC_FLORQUINITAU_KBQML` (`Cp(t)`) driving blood-brain-barrier influx `K1`,
+and arterial whole-blood total radioactivity `CONC_FLORQUINITAU_BLOOD_KBQML`
+(`Cb(t)`) weighting the fixed 5% fractional tissue blood volume (`Vb = 0.05`).
+There is no dosing event.
+
+| nlmixr2lib name | Paper symbol | Meaning |
+|---|---|---|
+| `CONC_FLORQUINITAU_KBQML` (covariate) | `Cp(t)` | Metabolite-corrected arterial plasma `[18F]MK-6240` concentration (kBq/mL) |
+| `CONC_FLORQUINITAU_BLOOD_KBQML` (covariate) | `Cb(t)` | Arterial whole-blood total `[18F]MK-6240` radioactivity concentration (kBq/mL) |
+| `DIS_AD_SYMPT` (covariate) | Asymptomatic vs Symptomatic | Clinical stratum: 0 = cognitively healthy control (CN), 1 = symptomatic MCI or AD |
+| `CNSREG_PCC` (covariate) | Cer GM vs PCC | Brain ROI selector: 0 = cerebellar gray matter (reference), 1 = posterior cingulate cortex |
+| `brain` (state) | `C_ND(t)` | Nondisplaceable (free + nonspecifically bound) brain tissue concentration (kBq/mL) |
+| `complex` (state) | `C_S(t)` | Specifically tau-bound brain tissue concentration (kBq/mL) |
+| `vnd` | `K1 / k2` | Nondisplaceable distribution volume (mL/cm^3) |
+| `bpnd` | `k3 / k4` | Nondisplaceable binding potential (unitless) |
+| `vt` | `VT` | Total distribution volume, `(K1 / k2) * (1 + k3 / k4)` (mL/cm^3) |
+| `Cc` | `C_PET(t)` | Observed brain PET ROI concentration, `(1 - Vb) * (C_ND + C_S) + Vb * Cb` (kBq/mL) |
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+Sixteen human participants were recruited at the McGill University Research
+Centre for Studies in Aging (Montreal, Canada) and underwent 180-minute
+uninterrupted dynamic `[18F]MK-6240` HRRT PET scans (mean injected activity
+241, SD 23 MBq; specific activity 629, SD 330 GBq/umol; 52 frames), structural
+3T MRI, and `[18F]AZD4694` amyloid-PET imaging (Pascoal 2018 Methods and
+Table 1). Six of the 16 participants underwent arterial blood sampling for
+radio-HPLC metabolite correction and full `2T-CM4k` kinetic modeling in KinFit
+1.7 and PMOD 3.8 (Table 2). A separate in vitro autoradiography study examined
+postmortem brain tissue from 7 AD patients and 7 cognitively healthy controls.
+
+```{r table1-demographics}
+table1_demo <- tibble::tribble(
+  ~group,            ~n, ~age_mean_sd,   ~male_n_pct, ~mmse_mean_sd, ~apoe4_n_pct, ~amyloid_pos_n_pct,
+  "Young CN",        3L, "22.3 (1.5)",   "2 (67%)",   "30 (0)",      "0 (0%)",     "0 (0%)",
+  "Elderly CN",      6L, "67.8 (8.5)",   "5 (83%)",   "29.5 (0.5)",  "4 (67%)",    "1 (17%)",
+  "MCI patients",    3L, "69 (3.4)",     "2 (67%)",   "25 (2.6)",    "1 (33%)",    "3 (100%)",
+  "AD patients",     4L, "60.7 (6)",     "3 (75%)",   "17.3 (5.8)",  "2 (50%)",    "4 (100%)"
+)
+
+table1_demo |>
+  dplyr::rename(
+    "Group" = group,
+    "N" = n,
+    "Age (years), mean (SD)" = age_mean_sd,
+    "Male, n (%)" = male_n_pct,
+    "MMSE, mean (SD)" = mmse_mean_sd,
+    "APOE e4, n (%)" = apoe4_n_pct,
+    "Amyloid-PET positive, n (%)" = amyloid_pos_n_pct
+  ) |>
+  knitr::kable(caption = "In vivo participant demographics reproduced from Pascoal 2018 Table 1.")
+```
+
+# Source trace and dimensional analysis
+
+The per-parameter source locations are recorded inline in
+`inst/modeldb/specificDrugs/Pascoal_2018_florquinitau.R`. The table below
+collects every structural equation and parameter in one place.
+
+| Element | Expression or value | Units | Source location |
+|---|---|---|---|
+| Nondisplaceable tissue ODE | `d/dt(brain) = K1*Cp - (k2 + k3)*brain + k4*complex` | (kBq/mL)/min | Methods (`2T-CM4k`, citing Gunn et al. 2001) |
+| Tau-bound tissue ODE | `d/dt(complex) = k3*brain - k4*complex` | (kBq/mL)/min | Methods (`2T-CM4k`, citing Gunn et al. 2001) |
+| Observed brain PET ROI signal | `Cc = (1 - Vb)*(brain + complex) + Vb*Cb` | kBq/mL | Methods (`Vb = 5%`, KinFit 1.7 / PMOD 3.8, Gunn et al. 2001 Eq. 5) |
+| Derived `vnd`, `bpnd`, `vt` | `K1/k2`, `k3/k4`, `(K1/k2)*(1 + k3/k4)` | mL/cm^3, unitless, mL/cm^3 | Methods (`[18F]MK-6240 kinetic modeling`) & Table 2 |
+| Asymptomatic Cer GM (`K1, k2, k3, k4`) | `0.327, 0.235, 0.025, 0.046` | mL/cm^3/min, 1/min, 1/min, 1/min | Table 2, Asymptomatic Cer GM |
+| Asymptomatic PCC (`K1, k2, k3, k4`) | `0.343, 0.237, 0.021, 0.044` | mL/cm^3/min, 1/min, 1/min, 1/min | Table 2, Asymptomatic PCC |
+| Symptomatic Cer GM (`K1, k2, k3, k4`) | `0.230, 0.125, 0.009, 0.01` | mL/cm^3/min, 1/min, 1/min, 1/min | Table 2, Symptomatic Cer GM |
+| Symptomatic PCC (`K1, k2, k3, k4`) | `0.246, 0.099, 0.052, 0.01` | mL/cm^3/min, 1/min, 1/min, 1/min | Table 2, Symptomatic PCC |
+| `fvasc_brain` (`Vb`) | `0.05` | fraction | Methods (`fractional tissue blood volume of 5%`) |
+| `addSd` | `0` (not reported) | kBq/mL | Methods (individual KinFit 1.7 / PMOD 3.8 fits) |
+
+Dimensional consistency of the `2T-CM4k` system:
+
+* `CONC_FLORQUINITAU_KBQML` (`Cp`) and `CONC_FLORQUINITAU_BLOOD_KBQML` (`Cb`)
+  carry units of `kBq/mL` (= `kBq/cm^3`).
+* `K1` has units of `mL/cm^3/min`, so `K1 * Cp` has units of
+  `(mL/cm^3/min) * (kBq/mL) = (kBq/cm^3)/min = (kBq/mL)/min`.
+* `k2`, `k3`, and `k4` have units of `1/min`, and `brain` (`C_ND`) and
+  `complex` (`C_S`) have units of `kBq/mL`, so every ODE right-hand-side term
+  carries units of `(kBq/mL)/min`.
+* `fvasc_brain` (`Vb`) is dimensionless (`mL blood / cm^3 tissue`), so
+  `Cc = (1 - Vb) * (brain + complex) + Vb * Cb` has units of `kBq/mL`.
+* `vnd = K1 / k2` has units `(mL/cm^3/min) / (1/min) = mL/cm^3`, `bpnd = k3 / k4`
+  is dimensionless, and `vt = vnd * (1 + bpnd)` has units `mL/cm^3`.
+
+```{r ini-table}
+ui$iniDf |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::rename(
+    "Parameter" = name,
+    "Estimate" = est,
+    "Fixed" = fix,
+    "Label" = label
+  ) |>
+  knitr::kable(digits = 4, caption = "Packaged ini() parameters in Pascoal_2018_florquinitau.")
+```
+
+# Verification
+
+## Transcription and Table 2 derived quantities
+
+We verify that every packaged `ini()` value matches Pascoal 2018 Table 2 to
+machine precision, and compare the nonlinear derived quantities `K1 / k2`,
+`k3 / k4`, and `VT = (K1 / k2) * (1 + k3 / k4)` evaluated at the group-mean
+rate constants against the printed arithmetic means of individual subject
+ratios in Table 2.
+
+```{r transcription-and-table2}
+expected <- c(
+  kinf_brain_cn_cergm = 0.327,
+  keff_brain_cn_cergm = 0.235,
+  kon_tau_cn_cergm = 0.025,
+  koff_tau_cn_cergm = 0.046,
+  kinf_brain_cn_pcc = 0.343,
+  keff_brain_cn_pcc = 0.237,
+  kon_tau_cn_pcc = 0.021,
+  koff_tau_cn_pcc = 0.044,
+  kinf_brain_sympt_cergm = 0.230,
+  keff_brain_sympt_cergm = 0.125,
+  kon_tau_sympt_cergm = 0.009,
+  koff_tau_sympt_cergm = 0.01,
+  kinf_brain_sympt_pcc = 0.246,
+  keff_brain_sympt_pcc = 0.099,
+  kon_tau_sympt_pcc = 0.052,
+  koff_tau_sympt_pcc = 0.01,
+  fvasc_brain = 0.05,
+  addSd = 0
+)
+
+ini_est <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+stopifnot(all(names(expected) %in% names(ini_est)))
+max_trans_err <- max(abs(ini_est[names(expected)] - expected))
+stopifnot(max_trans_err < 1e-12)
+
+table2_ref <- tibble::tribble(
+  ~stratum,             ~sympt, ~pcc, ~K1,   ~k2,   ~k3,   ~k4,   ~VT_printed, ~VND_printed, ~BP_printed,
+  "Asymptomatic Cer GM", 0,     0,    0.327, 0.235, 0.025, 0.046, 2.0,         1.39,         0.41,
+  "Asymptomatic PCC",    0,     1,    0.343, 0.237, 0.021, 0.044, 2.2,         1.48,         0.56,
+  "Symptomatic Cer GM",  1,     0,    0.230, 0.125, 0.009, 0.010, 3.4,         1.88,         0.86,
+  "Symptomatic PCC",     1,     1,    0.246, 0.099, 0.052, 0.010, 14.2,        2.45,         5.11
+) |>
+  dplyr::mutate(
+    VND_from_means = K1 / k2,
+    BP_from_means = k3 / k4,
+    VT_from_means = VND_from_means * (1 + BP_from_means),
+    k_sum = k2 + k3 + k4,
+    disc = sqrt(k_sum^2 - 4 * k2 * k4),
+    alpha1 = (k_sum - disc) / 2,
+    alpha2 = (k_sum + disc) / 2
+  )
+
+table2_ref |>
+  dplyr::select(
+    stratum, VND_from_means, VND_printed, BP_from_means, BP_printed,
+    VT_from_means, VT_printed, alpha1, alpha2
+  ) |>
+  dplyr::rename(
+    "Stratum" = stratum,
+    "K1/k2 (means)" = VND_from_means,
+    "K1/k2 (Table 2)" = VND_printed,
+    "k3/k4 (means)" = BP_from_means,
+    "k3/k4 (Table 2)" = BP_printed,
+    "VT (means)" = VT_from_means,
+    "VT (Table 2)" = VT_printed,
+    "alpha1 (1/min)" = alpha1,
+    "alpha2 (1/min)" = alpha2
+  ) |>
+  knitr::kable(digits = 3, caption = "Derived 2T-CM4k quantities evaluated at Table 2 group means vs printed means of individual ratios.")
+
+dvr_cn_means <- table2_ref$VT_from_means[2] / table2_ref$VT_from_means[1]
+dvr_sympt_means <- table2_ref$VT_from_means[4] / table2_ref$VT_from_means[3]
+dvr_cn_printed <- table2_ref$VT_printed[2] / table2_ref$VT_printed[1]
+dvr_sympt_printed <- table2_ref$VT_printed[4] / table2_ref$VT_printed[3]
+stopifnot(
+  abs(dvr_cn_means - 1.0) < 0.05,
+  dvr_sympt_means > 4.0,
+  abs(dvr_sympt_means / dvr_sympt_printed - 1) < 0.10
+)
+```
+
+Evaluating `VT = (K1 / k2) * (1 + k3 / k4)` at the group-mean rate constants
+closely tracks the printed Table 2 arithmetic means of individual `VT` values
+(within 9% across all four rows) and yields a PCC-to-Cer GM distribution volume
+ratio (DVR) of `r round(dvr_cn_means, 2)` in asymptomatic controls vs
+`r round(dvr_sympt_means, 2)` in symptomatic MCI/AD patients (printed-mean
+ratios: `r round(dvr_cn_printed, 2)` vs `r round(dvr_sympt_printed, 2)`),
+matching Pascoal 2018's finding of ~3- to 4-fold higher PCC binding in
+symptomatic patients than in controls.
+
+## Exact equivalence between ODE integration and closed-form 2T-CM4k convolution
+
+Because individual arterial curves are not tabulated in Pascoal 2018, we
+construct a physiologically realistic pair of arterial input functions over
+0-180 min consistent with the paper's metabolism results (rapid bolus peak
+around 1 min, fast systemic clearance, and ~70% metabolism of parent
+`[18F]MK-6240` by 10 min, leaving ~30% parent fraction at 10 min and a slower
+tail through 180 min). We then verify that the packaged ODE integration matches
+an independent exact piecewise-linear evaluation of the standard 2T-CM4k
+bi-exponential impulse-response convolution (Gunn et al. 2001) across all four
+strata.
+
+```{r convolution-equivalence}
+# Dense grid resolving the early arterial bolus (0-10 min) and full 180-min scan
+t_grid <- c(
+  seq(0, 3, by = 0.05),
+  seq(3.1, 10, by = 0.1),
+  seq(10.5, 30, by = 0.5),
+  seq(31, 180, by = 1)
+)
+
+# Illustrative physiological arterial whole-blood Cb(t) and metabolite-corrected
+# arterial plasma Cp(t) (kBq/mL), with parent fraction ~0.30 at 10 min
+cb_profile <- function(t) {
+  ifelse(
+    t <= 0, 0,
+    55 * (t / 0.8)^3 * exp(-3 * t / 0.8) +
+      4.0 * (1 - exp(-2.5 * t)) * (0.65 * exp(-0.07 * t) + 0.35 * exp(-0.008 * t))
+  )
+}
+
+parent_frac <- function(t) {
+  0.12 + 0.88 * exp(-0.158 * t)
+}
+
+cp_profile <- function(t) {
+  cb_profile(t) * parent_frac(t)
+}
+
+# Verify ~70% metabolism at 10 min (~30% parent remaining, matching Results p. 5)
+stopifnot(abs(parent_frac(10) - 0.30) < 0.02)
+
+ev_4strata <- dplyr::bind_rows(lapply(seq_len(nrow(table2_ref)), function(i) {
+  tibble::tibble(
+    id = i,
+    time = t_grid,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "brain",
+    DIS_AD_SYMPT = table2_ref$sympt[i],
+    CNSREG_PCC = table2_ref$pcc[i],
+    stratum = table2_ref$stratum[i],
+    CONC_FLORQUINITAU_KBQML = cp_profile(t_grid),
+    CONC_FLORQUINITAU_BLOOD_KBQML = cb_profile(t_grid)
+  )
+}))
+stopifnot(!anyDuplicated(ev_4strata[, c("id", "time", "evid")]))
+
+sim_4strata <- rxode2::rxSolve(
+  mod,
+  events = ev_4strata,
+  rtol = 1e-10,
+  atol = 1e-12,
+  keep = c(
+    "DIS_AD_SYMPT", "CNSREG_PCC", "stratum",
+    "CONC_FLORQUINITAU_KBQML", "CONC_FLORQUINITAU_BLOOD_KBQML"
+  )
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_4strata$Cc),
+  all(sim_4strata$Cc >= -1e-6 * max(sim_4strata$Cc))
+)
+
+# Independent exact piecewise-linear 2T-CM4k convolution (Gunn et al. 2001)
+eval_2tcm4k_exact <- function(df, K1, k2, k3, k4, vb = 0.05) {
+  s <- k2 + k3 + k4
+  disc <- sqrt(s^2 - 4 * k2 * k4)
+  a1 <- (s - disc) / 2
+  a2 <- (s + disc) / 2
+  ts <- df$time
+  cp <- df$CONC_FLORQUINITAU_KBQML
+  cb <- df$CONC_FLORQUINITAU_BLOOD_KBQML
+  n <- length(ts)
+  z1 <- numeric(n)
+  z2 <- numeric(n)
+  for (j in seq_len(n - 1L)) {
+    dt <- ts[j + 1L] - ts[j]
+    c0 <- cp[j]
+    slope <- (cp[j + 1L] - cp[j]) / dt
+    e1 <- exp(-a1 * dt)
+    e2 <- exp(-a2 * dt)
+    z1[j + 1L] <- z1[j] * e1 + c0 * (1 - e1) / a1 + slope * (dt / a1 - (1 - e1) / a1^2)
+    z2[j + 1L] <- z2[j] * e2 + c0 * (1 - e2) / a2 + slope * (dt / a2 - (1 - e2) / a2^2)
+  }
+  w1 <- (k3 + k4 - a1) / (a2 - a1)
+  w2 <- (a2 - k3 - k4) / (a2 - a1)
+  (1 - vb) * K1 * (w1 * z1 + w2 * z2) + vb * cb
+}
+
+conv_check <- dplyr::bind_rows(lapply(seq_len(nrow(table2_ref)), function(i) {
+  sub_df <- sim_4strata |> dplyr::filter(stratum == table2_ref$stratum[i])
+  exact_cc <- eval_2tcm4k_exact(
+    sub_df, table2_ref$K1[i], table2_ref$k2[i], table2_ref$k3[i], table2_ref$k4[i]
+  )
+  tibble::tibble(
+    stratum = table2_ref$stratum[i],
+    max_abs_err = max(abs(sub_df$Cc - exact_cc)),
+    peak_Cc = max(sub_df$Cc),
+    tmax_min = sub_df$time[which.max(sub_df$Cc)],
+    Cc_90_110 = mean(sub_df$Cc[sub_df$time >= 90 & sub_df$time <= 110]),
+    bound_frac_100 = (sub_df$complex / (sub_df$brain + sub_df$complex))[sub_df$time == 100],
+    vnd_err = abs(unique(sub_df$vnd) - table2_ref$VND_from_means[i]),
+    bpnd_err = abs(unique(sub_df$bpnd) - table2_ref$BP_from_means[i]),
+    vt_err = abs(unique(sub_df$vt) - table2_ref$VT_from_means[i])
+  )
+}))
+
+stopifnot(
+  all(conv_check$max_abs_err < 1e-6),
+  all(conv_check$vnd_err < 1e-12),
+  all(conv_check$bpnd_err < 1e-12),
+  all(conv_check$vt_err < 1e-12)
+)
+
+conv_check |>
+  dplyr::select(stratum, max_abs_err, peak_Cc, tmax_min, Cc_90_110, bound_frac_100) |>
+  dplyr::rename(
+    "Stratum" = stratum,
+    "Max |ODE - exact| (kBq/mL)" = max_abs_err,
+    "Peak Cc (kBq/mL)" = peak_Cc,
+    "Tmax (min)" = tmax_min,
+    "Mean Cc, 90-110 min (kBq/mL)" = Cc_90_110,
+    "Specific-bound fraction at 100 min" = bound_frac_100
+  ) |>
+  knitr::kable(digits = 4, caption = "ODE-vs-convolution accuracy and illustrative 0-180 min kinetics across the four Table 2 strata.")
+```
+
+The ODE integration reproduces the exact 2T-CM4k convolution to within
+`r sprintf("%.2e", max(conv_check$max_abs_err))` kBq/mL across all four strata
+over 0-180 min, and all four peak times fall in the early rapid-delivery window
+(`r paste(round(conv_check$tmax_min, 1), collapse = ", ")` min; Pascoal 2018
+Results report SUV peaks between 2 and 5 min).
+
+## Steady-state balance, perturbation recovery, and linear scale invariance
+
+Under a constant unit arterial input `Cp(t) = Cb(t) = 1` kBq/mL, the 2T-CM4k
+ODEs have the exact analytical equilibrium:
+
+* `brain_ss = K1 / k2 = VND`
+* `complex_ss = (K1 / k2) * (k3 / k4) = VND * BP_ND`
+* `Cc_ss = (1 - 0.05) * VT + 0.05`
+
+We verify (1) zero net ODE flux and steady-state hold starting at
+`(brain_ss, complex_ss)`, (2) convergence from both zero and 2x-perturbed
+initial conditions over 1500 min (exceeding 9 slowest relaxation time constants
+`1 / alpha1` = 165 min for symptomatic PCC), and (3) exact linear scaling when
+both arterial inputs are multiplied by 2.5 (confirming unit invariance between
+`kBq/mL` and `SUV`).
+
+```{r ss-and-linearity}
+t_ss <- seq(0, 1500, by = 5)
+ev_const <- dplyr::bind_rows(lapply(seq_len(nrow(table2_ref)), function(i) {
+  tibble::tibble(
+    id = i,
+    time = t_ss,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "brain",
+    DIS_AD_SYMPT = table2_ref$sympt[i],
+    CNSREG_PCC = table2_ref$pcc[i],
+    stratum = table2_ref$stratum[i],
+    CONC_FLORQUINITAU_KBQML = 1,
+    CONC_FLORQUINITAU_BLOOD_KBQML = 1
+  )
+}))
+
+sim_ss_zero <- rxode2::rxSolve(
+  mod, events = ev_const, rtol = 1e-10, atol = 1e-12, keep = c("stratum")
+) |>
+  as.data.frame()
+
+# Check symptomatic PCC steady-state hold and 2x perturbation recovery
+r_pcc <- table2_ref[4, ]
+nd_ss <- r_pcc$K1 / r_pcc$k2
+s_ss <- nd_ss * (r_pcc$k3 / r_pcc$k4)
+cc_ss <- (1 - 0.05) * (nd_ss + s_ss) + 0.05
+
+flux_nd <- r_pcc$K1 * 1 - (r_pcc$k2 + r_pcc$k3) * nd_ss + r_pcc$k4 * s_ss
+flux_s <- r_pcc$k3 * nd_ss - r_pcc$k4 * s_ss
+
+ev_sympt_pcc <- ev_const |> dplyr::filter(stratum == "Symptomatic PCC")
+sim_hold <- rxode2::rxSolve(
+  mod, events = ev_sympt_pcc,
+  inits = c(brain = nd_ss, complex = s_ss),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+sim_2x <- rxode2::rxSolve(
+  mod, events = ev_sympt_pcc,
+  inits = c(brain = 2 * nd_ss, complex = 2 * s_ss),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+ss_end <- sim_ss_zero |>
+  dplyr::filter(time == 1500) |>
+  dplyr::left_join(
+    table2_ref |> dplyr::mutate(cc_ss_exact = (1 - 0.05) * VT_from_means + 0.05),
+    by = "stratum"
+  )
+
+# Linear homogeneity / unit-invariance check (scale inputs by 2.5)
+scale_fac <- 2.5
+ev_scaled <- ev_4strata |>
+  dplyr::mutate(
+    CONC_FLORQUINITAU_KBQML = CONC_FLORQUINITAU_KBQML * scale_fac,
+    CONC_FLORQUINITAU_BLOOD_KBQML = CONC_FLORQUINITAU_BLOOD_KBQML * scale_fac
+  )
+sim_scaled <- rxode2::rxSolve(mod, events = ev_scaled, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+max_lin_err <- max(abs(sim_scaled$Cc - scale_fac * sim_4strata$Cc))
+
+stopifnot(
+  abs(flux_nd) < 1e-12,
+  abs(flux_s) < 1e-12,
+  max(abs(sim_hold$Cc - cc_ss)) < 1e-8,
+  max(abs(ss_end$Cc - ss_end$cc_ss_exact)) < 2e-3,
+  abs(tail(sim_2x$Cc, 1) - cc_ss) < 2e-3,
+  max_lin_err < 1e-7
+)
+```
+
+Steady-state hold holds to `r sprintf("%.2e", max(abs(sim_hold$Cc - cc_ss)))`
+kBq/mL, convergence from zero and 2x-perturbed states agrees with analytical
+equilibrium within `r sprintf("%.2e", max(abs(ss_end$Cc - ss_end$cc_ss_exact)))`
+kBq/mL at 1500 min, and linear input scaling holds to
+`r sprintf("%.2e", max_lin_err)` kBq/mL.
+
+# Illustrative time-activity curves and target-to-reference SUVR kinetics
+
+Using the illustrative `[18F]MK-6240` arterial inputs above, the plots below
+illustrate the core kinetic contrasts reported in Pascoal 2018 Figures 2, 3b,
+4, and 6:
+
+1. Rapid brain penetration with peak activity within 2-5 min, followed by fast
+   uniform washout in asymptomatic controls (Cer GM and PCC nearly overlapping)
+   versus pronounced late retention in symptomatic PCC (Figs. 2 and 3b).
+2. Dominance of the specifically tau-bound compartment `(1 - Vb) * C_S` at
+   90-180 min in symptomatic PCC (`r round(100 * conv_check$bound_frac_100[4], 1)`%
+   of tissue activity at 100 min vs `r round(100 * conv_check$bound_frac_100[2], 1)`%
+   in asymptomatic PCC).
+3. Target-to-reference ratio `SUVR(t) = Cc(PCC, t) / Cc(Cer GM, t)` rising
+   through early frames (underestimating equilibrium DVR before 90 min) and
+   approaching its late plateau during the recommended 90-110 min scan window
+   in symptomatic patients while remaining near 1.0 in asymptomatic controls
+   (Figs. 4c and 6).
+
+```{r figure-2-3b-tacs}
+# Qualitative comparison to Figures 2 and 3b of Pascoal 2018
+inp_df <- tibble::tibble(
+  time = t_grid,
+  `Arterial plasma Cp(t)` = cp_profile(t_grid),
+  `Arterial whole blood Cb(t)` = cb_profile(t_grid)
+) |>
+  tidyr::pivot_longer(-time, names_to = "curve", values_to = "conc")
+
+ggplot() +
+  geom_line(data = inp_df |> dplyr::filter(time >= 2),
+            aes(x = time, y = conc, linetype = curve),
+            color = "grey55", linewidth = 0.65) +
+  geom_line(data = sim_4strata, aes(x = time, y = Cc, color = stratum), linewidth = 0.95) +
+  scale_color_manual(values = c(
+    "Asymptomatic Cer GM" = "#27ae60",
+    "Asymptomatic PCC" = "#16a085",
+    "Symptomatic Cer GM" = "#2980b9",
+    "Symptomatic PCC" = "#c0392b"
+  )) +
+  coord_cartesian(ylim = c(0, 14)) +
+  labs(
+    x = "Time (min)",
+    y = "Concentration (kBq/mL)",
+    color = "Brain ROI (Cc)",
+    linetype = "Arterial input",
+    title = "Illustrative 0-180 min [18F]MK-6240 brain TACs across Table 2 strata",
+    caption = "Qualitative comparison to Figures 2 and 3b of Pascoal 2018 using illustrative arterial plasma and whole-blood curves."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-decomp}
+# Compartment decomposition in posterior cingulate cortex: asymptomatic vs symptomatic
+vb <- ini_est[["fvasc_brain"]]
+decomp_pcc <- sim_4strata |>
+  dplyr::filter(CNSREG_PCC == 1) |>
+  dplyr::mutate(
+    `Nondisplaceable: (1 - Vb)*C_ND` = (1 - vb) * brain,
+    `Specific tau-bound: (1 - Vb)*C_S` = (1 - vb) * complex,
+    `Intravascular blood: Vb*Cb` = vb * CONC_FLORQUINITAU_BLOOD_KBQML,
+    `Total ROI signal: Cc` = Cc
+  ) |>
+  dplyr::select(
+    time, stratum,
+    `Nondisplaceable: (1 - Vb)*C_ND`,
+    `Specific tau-bound: (1 - Vb)*C_S`,
+    `Intravascular blood: Vb*Cb`,
+    `Total ROI signal: Cc`
+  ) |>
+  tidyr::pivot_longer(-c(time, stratum), names_to = "component", values_to = "conc")
+
+ggplot(decomp_pcc, aes(x = time, y = conc, color = component)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~stratum) +
+  labs(
+    x = "Time (min)",
+    y = "Concentration (kBq/mL)",
+    color = "Component",
+    title = "Posterior cingulate cortex signal decomposition: asymptomatic vs. symptomatic",
+    caption = "Illustrates dominant specific tau binding (k3/k4 = 5.20 vs 0.48) in symptomatic MCI/AD patients."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4c-suvr}
+# Target-to-reference ratio Cc(PCC) / Cc(Cer GM) vs time (qualitative comparison to Fig. 4c)
+suvr_df <- sim_4strata |>
+  dplyr::filter(time >= 5) |>
+  dplyr::mutate(
+    group = ifelse(DIS_AD_SYMPT == 1, "Symptomatic (MCI / AD)", "Asymptomatic (CN)"),
+    region = ifelse(CNSREG_PCC == 1, "PCC", "CerGM")
+  ) |>
+  dplyr::select(time, group, region, Cc) |>
+  tidyr::pivot_wider(names_from = region, values_from = Cc) |>
+  dplyr::mutate(suvr = PCC / CerGM)
+
+suvr_50_70_sympt <- mean(suvr_df$suvr[suvr_df$group == "Symptomatic (MCI / AD)" & suvr_df$time >= 50 & suvr_df$time <= 70])
+suvr_90_110_sympt <- mean(suvr_df$suvr[suvr_df$group == "Symptomatic (MCI / AD)" & suvr_df$time >= 90 & suvr_df$time <= 110])
+suvr_90_110_cn <- mean(suvr_df$suvr[suvr_df$group == "Asymptomatic (CN)" & suvr_df$time >= 90 & suvr_df$time <= 110])
+
+# Qualitative checks matching Pascoal 2018 Figs. 4 and 6:
+# - Symptomatic SUVR90-110 markedly exceeds asymptomatic SUVR90-110 (~1.0)
+# - Early 50-70 min window underestimates 90-110 min SUVR in symptomatic PCC
+stopifnot(
+  suvr_90_110_sympt > 3 * suvr_90_110_cn,
+  suvr_50_70_sympt < suvr_90_110_sympt
+)
+
+ggplot(suvr_df, aes(x = time, y = suvr, color = group)) +
+  annotate("rect", xmin = 90, xmax = 110, ymin = -Inf, ymax = Inf,
+           fill = "grey85", alpha = 0.5) +
+  geom_line(linewidth = 1.0) +
+  scale_color_manual(values = c(
+    "Asymptomatic (CN)" = "#27ae60",
+    "Symptomatic (MCI / AD)" = "#c0392b"
+  )) +
+  labs(
+    x = "Time (min)",
+    y = "Target-to-reference ratio, Cc(PCC) / Cc(Cer GM)",
+    color = "Clinical group",
+    title = "Simulated PCC / Cer GM SUVR time course (shaded: 90-110 min window)",
+    caption = "Qualitative comparison to Figures 4c and 6 of Pascoal 2018: early windows underestimate late-equilibrium symptomatic SUVR."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+With the illustrative arterial curve, the simulated symptomatic PCC/Cer GM
+ratio rises from `r round(suvr_50_70_sympt, 2)` over 50-70 min to
+`r round(suvr_90_110_sympt, 2)` over the recommended 90-110 min window
+(compared with `r round(suvr_90_110_cn, 2)` in asymptomatic controls),
+reproducing Pascoal 2018's finding that scan windows earlier than 90 min
+underestimate high-binding tau retention.
+
+# Assumptions and deviations
+
+* **Preferred model packaged (`2T-CM4k`).** Pascoal 2018 also evaluated
+  `1T-CM`, `2T-CM3k`, Logan graphical analysis, reference Logan, and SRTM,
+  concluding that `2T-CM4k` was the preferred compartmental model (`P < 0.0001`
+  vs `2T-CM3k` on AIC) and reporting kinetic parameter tables only for
+  `2T-CM4k` (Table 2). Only `2T-CM4k` is therefore packaged.
+* **Deterministic two-stage group means, no IIV.** Each of the 6 individuals
+  with arterial blood sampling was fitted separately per brain ROI in KinFit
+  1.7 / PMOD 3.8; no nonlinear mixed-effects population model was estimated.
+  Packaged parameters are held constant via `fixed()` with no random effects,
+  and the Table 2 between-subject SDs are recorded in the `ini()` comments.
+* **Two arterial forcing functions (`CONC_FLORQUINITAU_KBQML` and
+  `CONC_FLORQUINITAU_BLOOD_KBQML`).** Following Gunn et al. 2001 (reference 21
+  of Pascoal 2018) and PMOD 3.8, BBB influx `K1` is driven by the
+  metabolite-corrected arterial plasma input `Cp(t)`, while the fixed 5%
+  fractional blood volume (`fvasc_brain = 0.05`) weights total arterial
+  whole-blood radioactivity `Cb(t)` in
+  `Cc = (1 - fvasc_brain) * (brain + complex) + fvasc_brain * Cb(t)`. Because
+  ~70% of `[18F]MK-6240` is metabolized by 10 min, the two curves are carried
+  as distinct covariates.
+* **Concentration units and scale invariance.** Pascoal 2018 plots tissue TACs
+  as dimensionless SUV (Fig. 2) and chromatogram counts in cpm (Fig. 3a), while
+  `K1` is reported in `mL/cm^3/min` and `VT` in `mL/cm^3` (Table 2). The model
+  declares `kBq/mL` to match standard PET radioactivity concentration units.
+  Because the `2T-CM4k` ODEs and observation equation are strictly linear and
+  homogeneous in concentration (verified above), supplying both arterial inputs
+  in any self-consistent unit (`kBq/mL` or `SUV`) leaves all rate constants
+  unchanged and returns `Cc` in that same unit.
+* **Unreported individual arterial input curves.** Per-subject arterial plasma
+  and whole-blood curves are not tabulated in the article (there is no
+  supplementary file). Validation therefore uses exact equivalence to the
+  closed-form 2T-CM4k convolution, steady-state flux balance, linear scale
+  invariance, and an illustrative physiological arterial curve matching the
+  paper's ~70% metabolism at 10 min.
+* **Residual error.** No statistical residual-error variance was reported
+  (Table 2 reports fit `R^2 = 0.99` and AIC). `addSd` is fixed at 0 so the
+  model behaves as a deterministic typical-value predictor.
+* **Derived `VT`, `K1 / k2`, and `k3 / k4` vs Table 2 means.** Because these
+  quantities are nonlinear ratios of `(K1, k2, k3, k4)`, evaluating them at
+  the Table 2 group means differs slightly from the printed arithmetic means
+  of the individual-subject ratios (e.g., symptomatic PCC `VT` = 15.4 vs 14.2
+  mL/cm^3; asymptomatic Cer GM `k3 / k4` = 0.54 vs 0.41).
+* **PKNCA omitted.** This is an arterial-input-driven PET tracer-kinetic model
+  with no exogenous dosing event (`units$dosing = "n/a"`), so analytical
+  convolution equivalence, steady-state balance, perturbation recovery,
+  dimensional analysis, and scale-invariance checks replace PKNCA NCA.
+* **Canonical naming.** `[18F]MK-6240` is packaged under its WHO Recommended
+  INN (`florquinitau`, list 87 / USAN florquinitau F 18). The maintainers
+  ratified `CONC_FLORQUINITAU_KBQML` and `CONC_FLORQUINITAU_BLOOD_KBQML` for
+  the dual arterial inputs, `DIS_AD_SYMPT` (contrasted with `DIS_AD`, which
+  does not pool MCI with AD) and `CNSREG_PCC` for the Table 2 strata, and
+  `kinf_brain`, `kon_tau`, and `koff_tau` for the `2T-CM4k` rate constants
+  (alongside registered `keff_brain`, `fvasc_brain`, `brain`, and `complex`).
+* **Errata check.** No correction notice or erratum tag is present in the
+  PubMed Central JATS article metadata as of 2026-12-29.
