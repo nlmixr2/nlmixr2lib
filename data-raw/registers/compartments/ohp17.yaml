@@ -1,0 +1,21 @@
+names:
+- ohp17
+role: '17-alpha-hydroxyprogesterone (17-OHP) concentration in plasma or serum, in
+  ng/dL or nmol/L, exposed as a named observation output of a multi-output CAH
+  biomarker model. In the founding model it is the response state of a
+  precursor-dependent indirect-response model whose precursor production is driven
+  by a circadian ACTH rhythm and suppressed by exogenous cortisol, observed
+  alongside total cortisol `Cc` and `androstenedione`.'
+source_aliases:
+- alias: OPH
+  note: '`OPH` / `EOHPendo` -- Al-Kofahi 2021 17OHP control stream `A(8)`, the 17OHP
+    response compartment.'
+  from: header
+example_models: AlKofahi_2021_hydrocortisone.R
+notes: Distinct from [[ohp17_dbs]], the dried-blood-spot 17-OHP output, because
+  plasma/serum 17-OHP runs several-fold higher than DBS 17-OHP (median plasma / DBS
+  ratio 9.29 in Stachanow 2023); a plasma or serum 17-OHP output must not reuse the
+  DBS name. Registered as documentation of a paper-named output of a multi-output
+  model; its residual is `propSd_ohp17` / `addSd_ohp17`.
+gloss: canonical plasma / serum 17-alpha-hydroxyprogesterone concentration output
+section: Paper-specific PD-endpoint output states

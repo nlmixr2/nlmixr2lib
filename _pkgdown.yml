@@ -7044,6 +7044,8 @@ navbar:
         href: articles/Ryu_2021_hyaluronicAcid_fillers_mouse.html
       - text: "Hydrochlorothiazide (Song 2013)"
         href: articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide.html
+      - text: "Hydrocortisone (AlKofahi 2021)"
+        href: articles/AlKofahi_2021_hydrocortisone.html
       - text: "Hydrocortisone (Bindellini 2024)"
         href: articles/Bindellini_2024_hydrocortisone.html
       - text: "Hydrocortisone (Jaber 2021)"
@@ -17007,6 +17009,7 @@ articles:
   - articles/AlHroot_2025_fosfomycin
   - articles/AlHuniti_2016_naloxegol
   - articles/AlHuniti_2017_naloxegol
+  - articles/AlKofahi_2021_hydrocortisone
   - articles/AlQurain_2022_tramadol
   - articles/AlSallami_2016_unfractionatedHeparin
   - articles/AlYacoub_2025_naloxone
