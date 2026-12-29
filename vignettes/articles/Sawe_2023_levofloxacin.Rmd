@@ -1,0 +1,651 @@
+---
+title: "Levofloxacin (Sawe 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levofloxacin (Sawe 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- rxode2::rxode(readModelDb("Sawe_2023_levofloxacin"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Abstract: <https://www.page-meeting.org/?abstract=10538>
+* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/10538-abstract.pdf>
+
+This model captures the PAGE 2023 interim population pharmacokinetic analysis of
+oral levofloxacin in South African adults treated for rifampicin-resistant
+tuberculosis (RR-TB) in the BEAT Tuberculosis trial (Sawe 2023; n = 25 in the
+presented poster).
+
+**Relation to `Sawe_2025_levofloxacin`.** This PAGE 2023 interim model differs
+structurally and quantitatively from the later peer-reviewed publication
+packaged as `Sawe_2025_levofloxacin`: `Sawe_2023_levofloxacin` analyses 25
+non-pregnant adults from BEAT Tuberculosis using first-order absorption with a
+lag time (`tlag = 1.09 h`, `ka = 1.10 1/h`) and fat-free mass allometry only
+(reference 43.6 kg; `CL = 5.98 L/h`, `V = 93.9 L`, BSV on CL 19.9%). By
+contrast, `Sawe_2025_levofloxacin` pools 47 adults (including pregnant women
+from BEAT Tuberculosis and a King Dinuzulu Hospital cohort), replaces the lag
+time with a 20-compartment Savic transit chain (`MTT = 1.07 h`, `ka = 1.59 1/h`),
+shifts reference FFM to 39.4 kg (`CL = 6.06 L/h`, `V = 85.9 L`, BSV on CL
+22.1%), and adds third-trimester pregnancy (+38.1%) and serum creatinine
+(power exponent -0.367) effects on clearance.
+
+# Population
+
+The presented PAGE 2023 poster includes 25 adult participants (>= 18 years)
+intensively sampled at Jose Pearson TB Hospital (Port Elizabeth, South Africa)
+in the BEAT Tuberculosis phase 3 randomized controlled trial
+(ClinicalTrials.gov NCT04062201) -- 9 more participants than the 16 reported in
+the earlier submitted abstract (poster Figure 2 disclaimer). Baseline
+demographics in poster Figure 2 (n = 25) are:
+
+* Sex: 12 female (48%), 13 male (52%)
+* Age: median 36.0 years (range 20.0-51.0 years)
+* Body weight: median 54.5 kg (range 37.0-67.9 kg)
+* Fat-free mass (FFM): median 43.6 kg (range 27.3-51.2 kg)
+* Creatinine clearance (Cockcroft-Gault): median 109 mL/min (range 43.3-198 mL/min)
+* HIV status: 13 HIV-positive (52%) on antiretroviral therapy (abstract notes
+  dolutegravir-based ART in the initial n = 16 cohort)
+
+Levofloxacin was administered orally once daily by WHO weight band at 750 mg
+(34-50 kg) or 1000 mg (> 50 kg) as part of a 6-month RR-TB regimen with
+bedaquiline, delamanid, clofazimine, and linezolid (poster Methods and Figure 2;
+abstract Methods also notes 500 mg in the overall trial dosing schedule). Blood
+samples were drawn pre-dose (0 h) and at 2, 4, 6, 8, 10, and 24 h post-dose
+after approximately 4 weeks of treatment. Concentrations were assayed by
+HPLC-MS/MS with an LLOQ of 0.0781 mg/L (abstract Methods); observations below
+the LLOQ (6.25% in the initial n = 16 cohort) were imputed to LLOQ/2
+(0.03905 mg/L, Beal M6) with additive error inflated by 50% of LLOQ.
+
+The same population metadata is available programmatically:
+
+```{r population}
+str(readModelDb("Sawe_2023_levofloxacin")()$population, max.level = 1)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location in
+`inst/modeldb/specificDrugs/Sawe_2023_levofloxacin.R`. All parameter estimates
+come from poster Table 1 (n = 25, empirical 95% CIs via Sampling Importance
+Resampling).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F) | `log(5.98)` L/h | Poster Table 1 "Clearance (L/h)" 5.98 (95% CI 5.40-6.55), footnote a (FFM 43.6 kg) |
+| `lvc` (V/F) | `log(93.9)` L | Poster Table 1 "Volume of distribution (L)" 93.9 (95% CI 87.3-101), footnote a (FFM 43.6 kg) |
+| `lka` | `log(1.10)` 1/h | Poster Table 1 "Absorption rate constant (1/h)" 1.10 (95% CI 0.783-1.54) |
+| `ltlag` | `log(1.09)` h | Poster Table 1 "Lag time (h)" 1.09 (95% CI 0.847-1.36) |
+| `lfdepot` (F) | `fixed(log(1))` | Poster Table 1 "Bioavailability, F" 1 (fixed) |
+| `e_ffm_cl` | `fixed(0.75)` | Abstract Methods ("fixed exponent of 0.75"); poster Results equation `CL = TVCL * (FFM/TVFFM)^0.75` |
+| `e_ffm_vc` | `fixed(1)` | Abstract Methods ("fixed exponent of 1"); poster Results equation `V = TVV * (FFM/TVFFM)` |
+| `etalcl` | `0.039601` | Poster Table 1 "BSV: 19.9% (15.6-24.9)" on CL; footnote c `%CV = sqrt(omega^2) * 100` -> `0.199^2` |
+| `etaiov_ka_1`, `_2` | `0.487204` | Poster Table 1 "BOV: 69.8% (53.3-89.7)" on ka; `0.698^2` shared across occasions 1 and 2 |
+| `etaiov_tlag_1`, `_2` | `0.156816` | Poster Table 1 "BOV: 39.6% (26.7-51.3)" on lag time; `0.396^2` shared across occasions 1 and 2 |
+| `etaiov_fdepot_2` | `0.027889` | Poster Table 1 "BOV: 16.7% (12.9-21.0)" on F (observed clinic dose); `0.167^2` |
+| `etaiov_fdepot_1` | `fixed(0.168773)` | Poster Table 1 "Scaling of BOV in F for unobserved doses (fold)" 2.46 (95% CI 1.56-3.71), footnote d; `2.46^2 * 0.167^2` |
+| `addSd` | `0.233` mg/L | Poster Table 1 "Additive error (mg/L)" 0.233 (95% CI 0.0906-0.381) |
+| `propSd` | `0.0798` | Poster Table 1 "Proportional error (%)" 7.98 (95% CI 6.70-9.59) |
+| Structural disposition | 1-cmt oral with lag time | Poster Figure 3 ("Levofloxacin model structure") and Conclusions |
+| Reference FFM | `43.6` kg | Poster Table 1 footnote a and Figure 2 ("Median fat-free mass: 43.6 kg") |
+| Residual error model | `add(addSd) + prop(propSd)` | Abstract Methods ("combined proportional and additive error") |
+
+Poster Table 1 footnote *c* explicitly defines the reported percentages as
+`%CV = sqrt(omega^2) * 100`, where `omega^2` is the variance on the
+log-parameter scale. Thus `omega^2 = (%CV / 100)^2`, and the log-normal
+conversion `log(CV^2 + 1)` must not be applied. The table below checks every
+encoded variance against its printed Table 1 percentage.
+
+```{r variance-scale}
+var_tbl <- tibble::tribble(
+  ~Parameter,                      ~omega2,   ~printed_cv,
+  "BSV on CL",                     0.039601,  19.9,
+  "BOV on ka",                     0.487204,  69.8,
+  "BOV on lag time",               0.156816,  39.6,
+  "BOV on F (observed dose)",      0.027889,  16.7,
+  "BOV on F (unobserved, x2.46)",  0.168773,  2.46 * 16.7
+) |>
+  dplyr::mutate(
+    reconstructed_cv = round(sqrt(omega2) * 100, 2),
+    abs_diff         = abs(sqrt(omega2) * 100 - printed_cv)
+  )
+
+var_tbl |>
+  dplyr::rename(
+    "Encoded omega^2"       = omega2,
+    "Table 1 %CV"           = printed_cv,
+    "sqrt(omega^2) * 100"   = reconstructed_cv,
+    "Abs diff (% points)"   = abs_diff
+  ) |>
+  knitr::kable(digits = c(0, 6, 2, 2, 4),
+               caption = "Verification of encoded variances against poster Table 1 (%CV = sqrt(omega^2) * 100).")
+
+stopifnot(max(var_tbl$abs_diff) < 0.01)
+```
+
+# Structural checks against closed-form results
+
+Before stochastic simulation, we verify the compiled ODE system against
+closed-form identities with all random effects zeroed (`rxode2::zeroRe(mod)`).
+Because the model combines `alag(depot) <- tlag` with an occasion-dependent
+`f(depot) <- fbio`, every event table is built by dose interval: same-time
+doses are sorted ahead of observations and each dose's `OCC` value is carried
+down to the observations in its interval (`tidyr::fill(OCC, .direction = "down")`),
+with `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` passed explicitly.
+
+```{r events-helper}
+tau    <- 24
+n_dose <- 10L
+t_last <- (n_dose - 1L) * tau       # 216 h, the final (observed clinic) dose
+grid_ss <- seq(t_last, t_last + tau, by = 0.1)
+
+build_events <- function(cohort, obs_times = grid_ss) {
+  doses <- tidyr::expand_grid(
+    cohort,
+    time = seq(0, t_last, by = tau)
+  ) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt  = dose,
+      cmt  = "depot",
+      OCC  = ifelse(time < t_last, 1L, 2L)
+    )
+  obs <- tidyr::expand_grid(cohort, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt  = NA_real_,
+      cmt  = "central",
+      OCC  = NA_integer_
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, amt, evid, cmt, FFM, OCC,
+                  dplyr::any_of(c("treatment", "dose", "WT", "arm")))
+}
+
+auc_trapz <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+```
+
+```{r closed-form-checks}
+typ <- tibble::tribble(
+  ~id, ~arm,                   ~FFM,         ~dose,
+  1L,  "Reference (750 mg)",   43.6,         750,
+  2L,  "Reference (1000 mg)",  43.6,         1000,
+  3L,  "Low FFM (34.9 kg)",    43.6 * 0.80,  750,
+  4L,  "High FFM (54.5 kg)",   43.6 * 1.25,  1000
+)
+
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  build_events(typ),
+  keep = c("arm", "dose"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typ$Cc), all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+
+# 1. Steady-state AUC0-24 = F * Dose / CL and terminal slope kel = CL / V
+cf_check <- sim_typ |>
+  dplyr::filter(time >= t_last) |>
+  dplyr::group_by(id, arm, dose) |>
+  dplyr::summarise(
+    auc_sim  = auc_trapz(time, Cc),
+    cmax_sim = max(Cc),
+    tmax_sim = time[which.max(Cc)] - t_last,
+    kel_sim  = -stats::coef(stats::lm(log(Cc[time >= t_last + 12]) ~ time[time >= t_last + 12]))[[2]],
+    c0       = Cc[time == t_last],
+    c1       = Cc[abs(time - (t_last + 1.0)) < 1e-6],
+    c1_3     = Cc[abs(time - (t_last + 1.3)) < 1e-6],
+    .groups  = "drop"
+  ) |>
+  dplyr::left_join(typ, by = c("id", "arm", "dose")) |>
+  dplyr::mutate(
+    cl_expected   = 5.98 * (FFM / 43.6)^0.75,
+    vc_expected   = 93.9 * (FFM / 43.6)^1,
+    auc_expected  = dose / cl_expected,
+    kel_expected  = cl_expected / vc_expected,
+    t_half_sim    = log(2) / kel_sim,
+    auc_pct_diff  = 100 * (auc_sim - auc_expected) / auc_expected,
+    kel_pct_diff  = 100 * (kel_sim - kel_expected) / kel_expected
+  )
+
+cf_check |>
+  dplyr::transmute(
+    Arm                      = arm,
+    `FFM (kg)`               = round(FFM, 1),
+    `CL expected (L/h)`      = round(cl_expected, 3),
+    `AUC expected (mg*h/L)`  = round(auc_expected, 1),
+    `AUC solved (mg*h/L)`    = round(auc_sim, 1),
+    `AUC % diff`             = round(auc_pct_diff, 3),
+    `kel % diff`             = round(kel_pct_diff, 3),
+    `t1/2 (h)`               = round(t_half_sim, 2)
+  ) |>
+  knitr::kable(caption = "Closed-form steady-state AUC(0-24) and terminal elimination rate verification.")
+
+# Measured ~0.002% on AUC and ~0.04% on kel; 0.5% catches any scaling/unit bug.
+stopifnot(
+  max(abs(cf_check$auc_pct_diff)) < 0.5,
+  max(abs(cf_check$kel_pct_diff)) < 0.5,
+  # Lag time check: concentration declines through t = 1.0 h (< tlag = 1.09 h)
+  # and rises once absorption begins after 1.09 h.
+  all(cf_check$c1 < cf_check$c0),
+  all(cf_check$c1_3 > cf_check$c1)
+)
+
+# 2. Allometric scaling ratio: FFM x1.25 at fixed 1000 mg reduces AUC by 1.25^0.75
+auc_ref  <- cf_check$auc_sim[cf_check$arm == "Reference (1000 mg)"]
+auc_high <- cf_check$auc_sim[cf_check$arm == "High FFM (54.5 kg)"]
+ratio_obs <- auc_ref / auc_high
+ratio_exp <- 1.25^0.75
+cat(sprintf("FFM x1.25 AUC ratio: simulated %.5f vs expected %.5f (diff %.4f%%)\n",
+            ratio_obs, ratio_exp, 100 * (ratio_obs / ratio_exp - 1)))
+stopifnot(abs(ratio_obs / ratio_exp - 1) < 0.005)
+```
+
+# Virtual cohort
+
+Original observed data are not publicly available. We construct a virtual
+cohort of 200 adult RR-TB participants (within the 200-subject-per-arm cap)
+with correlated log-normal body weight and fat-free mass centred on the poster
+Figure 2 medians (54.5 kg and 43.6 kg) and truncated to the published ranges
+(37.0-67.9 kg and 27.3-51.2 kg, enforcing `FFM <= 0.95 * WT`). Each virtual
+participant receives 750 mg once daily if `WT <= 50 kg` or 1000 mg once daily
+if `WT > 50 kg`, matching the WHO weight bands in poster Figure 2.
+
+```{r cohort}
+set.seed(20230628)
+n_subj <- 200L
+
+z1 <- stats::rnorm(n_subj)
+z2 <- stats::rnorm(n_subj)
+wt_draw  <- pmin(pmax(54.5 * exp(0.14 * z1), 37.0), 67.9)
+ffm_draw <- pmin(
+  pmax(43.6 * exp(0.13 * (0.75 * z1 + sqrt(1 - 0.75^2) * z2)), 27.3),
+  pmin(51.2, 0.95 * wt_draw)
+)
+
+cohort <- tibble::tibble(
+  id        = seq_len(n_subj),
+  WT        = wt_draw,
+  FFM       = ffm_draw,
+  dose      = ifelse(WT > 50, 1000, 750),
+  treatment = ifelse(WT > 50, "1000 mg (>50 kg)", "750 mg (34-50 kg)")
+)
+
+events <- build_events(cohort, obs_times = seq(t_last, t_last + tau, by = 0.25))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+cohort |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n          = dplyr::n(),
+    wt_med     = round(stats::median(WT), 1),
+    wt_range   = sprintf("%.1f-%.1f", min(WT), max(WT)),
+    ffm_med    = round(stats::median(FFM), 1),
+    ffm_range  = sprintf("%.1f-%.1f", min(FFM), max(FFM)),
+    .groups    = "drop"
+  ) |>
+  dplyr::rename(
+    "Dose band"        = treatment,
+    "N"                = n,
+    "WT median (kg)"   = wt_med,
+    "WT range (kg)"    = wt_range,
+    "FFM median (kg)"  = ffm_med,
+    "FFM range (kg)"   = ffm_range
+  ) |>
+  knitr::kable(caption = "Virtual adult RR-TB cohort matched to poster Figure 2.")
+```
+
+# Simulation
+
+We simulate 10 daily doses to reach steady state: doses 1 through 9 carry
+`OCC = 1` (unobserved self-reported doses, with the 2.46-fold inflated BOV on
+F) and dose 10 at 216 h carries `OCC = 2` (observed clinic dose on the PK
+sampling day, with un-inflated BOV on F). We also verify that `addlKeepsCov =
+FALSE` and `addlKeepsCov = TRUE` pair every lagged dose identically on this
+interval-built event table.
+
+```{r simulate}
+rxode2::rxSetSeed(20230629)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "dose", "WT"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Verify lagged-dose covariate pairing on a 20-subject subset (1 thread so
+# both solves draw identical random effects).
+sub_ev <- events |> dplyr::filter(id <= 20L)
+rxode2::rxSetSeed(20230630)
+pair_f <- rxode2::rxSolve(mod, sub_ev, addlKeepsCov = FALSE, covsInterpolation = "locf", cores = 1) |>
+  as.data.frame()
+rxode2::rxSetSeed(20230630)
+pair_t <- rxode2::rxSolve(mod, sub_ev, addlKeepsCov = TRUE, covsInterpolation = "locf", cores = 1) |>
+  as.data.frame()
+max_pair_diff <- max(abs(pair_f$Cc - pair_t$Cc))
+cat(sprintf("Max |Cc(addlKeepsCov=FALSE) - Cc(addlKeepsCov=TRUE)| = %.2e mg/L\n", max_pair_diff))
+stopifnot(max_pair_diff < 1e-3)
+
+# Verify the unobserved-dose BOV-F inflation widens pre-dose (tad = 0 h)
+# log-concentration dispersion relative to the observed-dose trough (tad = 24 h).
+c_t0  <- sim$Cc[sim$time == t_last]
+c_t24 <- sim$Cc[sim$time == t_last + tau]
+sd_t0  <- stats::sd(log(c_t0))
+sd_t24 <- stats::sd(log(c_t24))
+cat(sprintf("Trough log-SD: pre-dose (OCC=1 unobserved) %.3f vs 24 h (OCC=2 observed) %.3f\n",
+            sd_t0, sd_t24))
+stopifnot(sd_t0 > sd_t24)
+```
+
+# Replicate published figures
+
+Figure 4 of Sawe 2023 presents a visual predictive check (VPC) of levofloxacin
+concentration versus time after dose on both linear (left) and logarithmic
+(right) y-axes, showing the 5th, 50th, and 95th percentiles. The simulated VPC
+below reproduces both scales side by side using the residual-error-inclusive
+simulated observations (`sim`, floored at the 0.0781 mg/L assay LLOQ on the
+log panel for plotting).
+
+```{r figure-4, fig.width = 8.5, fig.height = 4.2, fig.cap = "Replicates Figure 4 of Sawe 2023: simulated 5th, 50th, and 95th percentiles of levofloxacin concentration versus time after dose on linear (left) and logarithmic (right) scales."}
+vpc_dat <- sim |>
+  dplyr::mutate(
+    tad   = time - t_last,
+    c_obs = pmax(sim, 0.03905)  # floor at LLOQ/2 (0.03905 mg/L) per Beal M6
+  )
+
+vpc_pct <- vpc_dat |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(c_obs, 0.05),
+    p50 = stats::quantile(c_obs, 0.50),
+    p95 = stats::quantile(c_obs, 0.95),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_pct, ggplot2::aes(tad)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  ggplot2::geom_line(ggplot2::aes(y = p50), linewidth = 0.9, colour = "firebrick") +
+  ggplot2::geom_line(ggplot2::aes(y = p05), linetype = "dashed", colour = "steelblue4") +
+  ggplot2::geom_line(ggplot2::aes(y = p95), linetype = "dashed", colour = "steelblue4") +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Levofloxacin concentration (mg/L)",
+    title = "Figure 4 (left) -- VPC of levofloxacin concentration (linear scale)",
+    caption = "Replicates Figure 4 (linear panel) of Sawe 2023 (5th, 50th, and 95th percentiles)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-4-log, fig.width = 7, fig.height = 4.2, fig.cap = "Replicates Figure 4 (right panel) of Sawe 2023: simulated 5th, 50th, and 95th percentiles on a logarithmic concentration scale."}
+ggplot2::ggplot(vpc_pct, ggplot2::aes(tad)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  ggplot2::geom_line(ggplot2::aes(y = p50), linewidth = 0.9, colour = "firebrick") +
+  ggplot2::geom_line(ggplot2::aes(y = p05), linetype = "dashed", colour = "steelblue4") +
+  ggplot2::geom_line(ggplot2::aes(y = p95), linetype = "dashed", colour = "steelblue4") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Levofloxacin concentration (mg/L, log scale)",
+    title = "Figure 4 (right) -- VPC of levofloxacin concentration (log scale)",
+    caption = "Replicates Figure 4 (log panel) of Sawe 2023. Wider 0 h lower tail reflects 2.46-fold BOV-F scaling on unobserved doses."
+  ) +
+  ggplot2::theme_bw()
+```
+
+The simulated VPC matches the visual features of poster Figure 4: median
+concentrations sit near 2.5-3.5 mg/L pre-dose (with a visibly wider lower tail
+than at 24 h due to the 2.46-fold BOV-F inflation on unobserved doses), peak
+near 10-12 mg/L at 2-4 h post-dose (95th percentile near 15-17 mg/L), and
+decline to approximately 2.5-3.5 mg/L at 24 h.
+
+We also inspect the simulated steady-state profiles stratified by WHO
+weight-band dose:
+
+```{r vpc-by-dose, fig.cap = "Simulated steady-state levofloxacin VPC stratified by WHO weight-band dose (750 mg for 34-50 kg vs 1000 mg for >50 kg)."}
+sim |>
+  dplyr::mutate(tad = time - t_last) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05),
+    p50 = stats::quantile(Cc, 0.50),
+    p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(tad)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  ggplot2::geom_line(ggplot2::aes(y = p50), linewidth = 0.9) +
+  ggplot2::geom_line(ggplot2::aes(y = p05), linetype = "dashed") +
+  ggplot2::geom_line(ggplot2::aes(y = p95), linetype = "dashed") +
+  ggplot2::facet_wrap(~treatment) +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Levofloxacin concentration (mg/L)",
+    title = "Simulated steady-state profiles by WHO weight-band dose"
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state NCA parameters over the observed 24 h dosing interval
+(`start = 0`, `end = 24` in time after the final dose) are computed with
+`PKNCA`, grouped by weight-band treatment (`Cc ~ time | treatment + id`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::mutate(
+    time = time - t_last,
+    Cc   = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_df <- cohort |>
+  dplyr::transmute(id, time = 0, amt = dose, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  data    = sim_nca,
+  formula = Cc ~ time | treatment + id,
+  concu   = "mg/L",
+  timeu   = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  data    = dose_df,
+  formula = amt ~ time | treatment + id,
+  doseu   = "mg"
+)
+
+intervals <- data.frame(
+  start   = 0,
+  end     = tau,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE,
+  clast.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+nca_df   <- as.data.frame(nca_res$result)
+
+nca_by_band <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cav", "cmin", "clast.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    q25 = stats::quantile(PPORRES, 0.25),
+    q75 = stats::quantile(PPORRES, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Parameter = dplyr::recode(
+      PPTESTCD,
+      cmax    = "Cmax (mg/L)",
+      tmax    = "Tmax (h)",
+      auclast = "AUC0-24 (mg*h/L)",
+      cav     = "Cavg (mg/L)",
+      cmin    = "Cmin (mg/L)",
+      clast.obs = "C24 (mg/L)"
+    ),
+    summary = sprintf("%.2f (%.2f-%.2f)", med, q25, q75)
+  ) |>
+  dplyr::select(Parameter, treatment, summary) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = summary)
+
+nca_pooled <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cav", "cmin", "clast.obs")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    q25 = stats::quantile(PPORRES, 0.25),
+    q75 = stats::quantile(PPORRES, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Parameter = dplyr::recode(
+      PPTESTCD,
+      cmax    = "Cmax (mg/L)",
+      tmax    = "Tmax (h)",
+      auclast = "AUC0-24 (mg*h/L)",
+      cav     = "Cavg (mg/L)",
+      cmin    = "Cmin (mg/L)",
+      clast.obs = "C24 (mg/L)"
+    ),
+    Pooled = sprintf("%.2f (%.2f-%.2f)", med, q25, q75)
+  ) |>
+  dplyr::select(Parameter, Pooled)
+
+nca_by_band |>
+  dplyr::left_join(nca_pooled, by = "Parameter") |>
+  knitr::kable(caption = "Simulated steady-state PKNCA summary (median and IQR) by WHO weight-band dose and pooled.")
+```
+
+Neither the PAGE 2023 abstract nor the poster reports tabular NCA summary
+statistics, so a side-by-side comparison table against published NCA is not
+applicable. As a quantitative sanity check, we verify that the simulated pooled
+median Cmax and AUC0-24 sit inside the expected range for adult RR-TB patients
+dosed with 750-1000 mg once daily (and consistent with poster Figure 4's VPC
+peak around 10-12 mg/L and analytical `Dose / CL` around 130-170 mg*h/L):
+
+```{r pknca-checks}
+pooled_med <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "tmax")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop")
+
+cmax_med <- pooled_med$med[pooled_med$PPTESTCD == "cmax"]
+auc_med  <- pooled_med$med[pooled_med$PPTESTCD == "auclast"]
+tmax_med <- pooled_med$med[pooled_med$PPTESTCD == "tmax"]
+
+cat(sprintf("Pooled simulated medians: Cmax = %.2f mg/L, Tmax = %.2f h, AUC0-24 = %.1f mg*h/L\n",
+            cmax_med, tmax_med, auc_med))
+
+# Wide physical/model-consistency bounds that hold across RNG thread counts
+# (typical 750 mg -> AUC 125.4 mg*h/L, Cmax 8.7 mg/L; 1000 mg -> AUC 167.2 mg*h/L,
+# Cmax 11.6 mg/L; lag 1.09 h + ka 1.10 /h -> Tmax ~3.6 h).
+stopifnot(
+  cmax_med > 7,  cmax_med < 16,
+  auc_med  > 100, auc_med  < 210,
+  tmax_med > 2,  tmax_med < 6
+)
+```
+
+# Assumptions and deviations
+
+* **Poster versus submitted abstract discrepancy.** The submitted PAGE 2023
+  abstract reports an earlier analysis of 16 participants (112 concentrations,
+  6.25% BLQ; preliminary typical values CL = 5.8 L/h, V = 85.5 L, BSV on CL =
+  14.6%) and omits estimates for `ka`, lag time, BOV, and residual error (it
+  also contains a minor arithmetic discrepancy where 6 + 8 = 14 participants are
+  enumerated by dose, sex, and HIV status out of 16 total). The presented
+  poster adds 9 later-enrolled BEAT Tuberculosis participants (n = 25) and
+  provides the complete final parameter table (Table 1) and VPC (Figure 4).
+  All model parameters and population demographics in `Sawe_2023_levofloxacin`
+  therefore come from the n = 25 poster.
+* **Relation to `Sawe_2025_levofloxacin`.** This PAGE 2023 interim model is
+  retained alongside the subsequent full publication (`Sawe_2025_levofloxacin`)
+  because the two analyses differ in structural absorption model (lag time vs
+  20-compartment Savic transit chain), covariate model (FFM only vs FFM +
+  third-trimester pregnancy + serum creatinine), reference FFM (43.6 vs 39.4 kg),
+  and typical parameter values. Shared parameter and covariate names (`lcl`,
+  `lvc`, `lka`, `e_ffm_cl`, `e_ffm_vc`, `etaiov_fdepot_*`, `etaiov_ka_*`,
+  `addSd`, `propSd`, `FFM`, `OCC`) align between the two files.
+* **No unreported variability or residual-error placeholders required.** All
+  variability terms retained in the final model (BSV on CL; BOV on ka, lag
+  time, and F; unobserved-dose BOV-F scaling) and both residual error
+  components (proportional and additive) are reported in poster Table 1, so no
+  `fixed(0)` placeholders were needed for unreported variability or residual
+  error. BSV on V was not retained in the final model (left blank in poster
+  Table 1, matching `Sawe_2025_levofloxacin`). Structurally fixed parameters
+  (`lfdepot = fixed(log(1))`, `e_ffm_cl = fixed(0.75)`, `e_ffm_vc = fixed(1)`)
+  and tied/scaled occasion variances carry `fixed()`.
+* **Variance scale (`%CV = sqrt(omega^2) * 100`).** Poster Table 1 footnote *c*
+  explicitly defines `%CV = sqrt(omega^2) * 100`, so each encoded variance is
+  `(%CV / 100)^2` rather than `log(CV^2 + 1)`.
+* **Unobserved-dose BOV on F.** The 2.46-fold multiplicative factor increasing
+  the BOV on F for unobserved doses preceding pre-dose troughs (poster Table 1
+  footnote *d*) is encoded as `etaiov_fdepot_1 ~ fixed(0.168773)`
+  (`2.46^2 * 0.167^2`) on `OCC = 1`, with the observed clinic dose on `OCC = 2`
+  carrying `etaiov_fdepot_2 ~ 0.027889` (`0.167^2`). Users simulating
+  prospective regimens where every dose is observed should pass `OCC = 2`.
+* **Residual error and BLQ handling.** Abstract Methods notes that BLQ samples
+  were imputed to LLOQ/2 (0.03905 mg/L, Beal M6) with their additive error
+  inflated by 50% of LLOQ; this estimation-only device is omitted from
+  continuous forward simulations. Unlike `Sawe_2025_levofloxacin`, where a
+  published NONMEM control stream revealed an unconditional `+ 0.2 * LLOQ`
+  additive floor, no control stream accompanies the PAGE 2023 poster, so
+  poster Table 1's `addSd = 0.233 mg/L` is encoded verbatim.
+* **Covariate interpolation and lagged-dose pairing.** Event tables follow
+  last-observation-carried-forward (`covsInterpolation = "locf"`) with each
+  dose's `OCC` carried down to the observations of its interval and
+  `addlKeepsCov = FALSE` passed on every `rxSolve()` call so lagged bolus doses
+  always pair with their own occasion.
+* **Virtual cohort assumptions.** Poster Figure 2 reports medians and ranges
+  for body weight and fat-free mass rather than full joint distributions or
+  height. The virtual cohort draws correlated log-normal `(WT, FFM)` truncated
+  to the published ranges with `FFM <= 0.95 * WT` and assigns 750 mg vs
+  1000 mg strictly by the 50 kg cut-off.
+* **Corrections check.** No erratum or corrigendum applies to PAGE 31 (2023)
+  Abstract 10538 or its poster as of December 2026; the group's later
+  peer-reviewed analysis is packaged separately as `Sawe_2025_levofloxacin`.

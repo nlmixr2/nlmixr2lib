@@ -8592,6 +8592,8 @@ navbar:
         href: articles/Lee_2025_levofloxacin.html
       - text: "Levofloxacin (Nguyen 2026)"
         href: articles/Nguyen_2026_levofloxacin.html
+      - text: "Levofloxacin (Sawe 2023)"
+        href: articles/Sawe_2023_levofloxacin.html
       - text: "Levofloxacin (Sawe 2025)"
         href: articles/Sawe_2025_levofloxacin.html
       - text: "Levofloxacin (Setiawan 2022)"
@@ -21290,6 +21292,7 @@ articles:
   - articles/Savic_2017_rifapentine
   - articles/Savic_2022_voxelotor
   - articles/Sawaguchi_2016_diclofenac_acetaminophen_cattle
+  - articles/Sawe_2023_levofloxacin
   - articles/Sawe_2025_levofloxacin
   - articles/Sayadi_2026_dalbavancin
   - articles/Sayama_2021_krasG12C_qsp

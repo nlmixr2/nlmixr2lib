@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schouwenburg 2023 clavulanic acid ([PAGE 31 (2023) Abstr 10502](https://www.page-meeting.org/?abstract=10502)) -- preterm and term neonates dosed intravenously or orally (earlier two-dataset conference-abstract model distinct from `Schouwenburg_2025_clavulanicAcid`).
+- Add Sawe 2023 (PAGE 31 Abstr 10538) one-compartment oral levofloxacin population PK model (`Sawe_2023_levofloxacin`) -- South African adults treated for rifampicin-resistant tuberculosis in the BEAT Tuberculosis trial (lag-time absorption, fat-free mass allometry, BOV on absorption and bioavailability with unobserved-dose scaling).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
