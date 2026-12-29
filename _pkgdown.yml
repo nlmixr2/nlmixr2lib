@@ -13308,6 +13308,8 @@ navbar:
         href: articles/Li_2026_microdose_cocktail_t2d.html
       - text: "Rosuvastatin (Macpherson 2015)"
         href: articles/Macpherson_2015_rosuvastatin.html
+      - text: "Rosuvastatin (Ye 2026)"
+        href: articles/Ye_2026_rosuvastatin.html
       - text: "Rosuvastatin boostedpi (Courlet 2021)"
         href: articles/Courlet_2021_rosuvastatin.html
       - text: "Rosuvastatin ezetimibe (An 2025)"
@@ -22196,6 +22198,7 @@ articles:
   - articles/Ye_2017_ethaselen
   - articles/Ye_2021_koumine
   - articles/Ye_2025_mycophenolic_acid
+  - articles/Ye_2026_rosuvastatin
   - articles/Yellepeddi_2025_sotalol
   - articles/Yeung_2025_indomethacin
   - articles/Yim_2005_etanercept

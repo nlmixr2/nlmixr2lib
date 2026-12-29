@@ -1,0 +1,612 @@
+---
+title: "Rosuvastatin (Ye 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rosuvastatin (Ye 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ye_2026_rosuvastatin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ye_2026_rosuvastatin"))$description`
+* Article: [Drug Des Devel Ther. 2026;20:654474](https://doi.org/10.2147/DDDT.S654474) ([PMC13863873](https://pmc.ncbi.nlm.nih.gov/articles/PMC13863873/))
+* Supplement: [Supplementary Tables S1-S3 (Dovepress)](https://www.dovepress.com/article/supplementary_file/654474/654474%20Revised%20Supplementry%20files_1_1.docx)
+
+# Population
+
+Ye et al. (2026) consecutively enrolled 122 hospitalized adult patients from the
+general medicine wards of Shanghai Fifth People's Hospital (China) between
+October 2024 and July 2025 for measurement of serum coproporphyrin I (CPI), an
+endogenous biomarker of hepatic OATP1B uptake transport, and inpatient geriatric
+frailty evaluation (FRAIL scale and Fried frailty phenotype; Supplementary
+Table S1). From this cohort, 73 older adults (aged >= 60 years) receiving oral
+rosuvastatin with paired serum CPI and rosuvastatin measurements formed the
+descriptive pharmacokinetic cohort (Table 1 of Ye 2026). One participant had a
+rosuvastatin concentration below the lower limit of quantification (0.05 ng/mL)
+and was excluded, leaving 72 participants contributing one quantifiable serum
+sample each to the final NONMEM 7.5 (FOCEI) population PK analysis.
+
+In the descriptive PK cohort (n = 73; Table 1), 42 participants (57.5%) were
+aged 60-79 years and 31 (42.5%) were aged >= 80 years; 45 (61.6%) were female
+and 28 (38.4%) were male. Median body weight was 65.0 kg (range 35.0-108.0 kg)
+and median height was 160.0 cm (range 141.0-179.0 cm). Forty-seven participants
+(64.4%) were classified as frail (`DIS_FRAIL = 1`, recorded `frail_level` code 2)
+and 26 (35.6%) as non-frail (`DIS_FRAIL = 0`, codes 0-1, robust or prefrail).
+Oral rosuvastatin doses were 5 mg in 47 participants (64.4%) and 10 mg in 26
+participants (35.6%). Blood samples were predominantly collected 6-8 h after the
+last dose, with fewer samples at 9-11 h and occasional samples up to ~14 h. In
+the full cohort (n = 122; Supplementary Table S3), median serum CPI was 0.730
+ng/mL (IQR 0.546-0.967 ng/mL) in frail participants (n = 50) versus 0.425 ng/mL
+(IQR 0.333-0.574 ng/mL) in non-frail participants (n = 72; Wilcoxon p < 0.001).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Ye_2026_rosuvastatin"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Ye_2026_rosuvastatin.R`. The table below
+collects every structural equation and parameter provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Ka`) | `fixed(log(0.318))` (0.318 1/h, FIX) | Table 2; Methods (fixed from Zhao et al. 2025, ref. 18) |
+| `lcl` (`CL/F`) | `log(77.2)` (77.2 L/h; RSE 21%; bootstrap 75.79 [50.91, 112.74]) | Table 2; Results |
+| `lvc` (`V/F`) | `log(795)` (795 L; RSE 33.7%; bootstrap 826.35 [435.45, 2107.49]) | Table 2; Results |
+| `e_dis_frail_cl` (`theta_2`) | `0.472` (unitless; RSE 24.6%; bootstrap 0.478 [0.284, 0.751]) | Table 2; Equation 1; Results (52.8% lower CL/F when frail) |
+| `e_coproporphyrin_i_cl` (`theta_3`) | `-0.566` (unitless; RSE 40.6%; bootstrap -0.601 [-0.937, -0.108]) | Table 2; Equation 1; Results (CPI centered at 0.607 ng/mL) |
+| `etalcl` (omega^2 on log CL/F) | `0.721` (variance; RSE 14.0%; shrinkage 2.24%; bootstrap 0.661 [0.435, 0.867]) | Table 2 and footnote (variance on log CL/F) |
+| `propSd` | `fixed(0.2)` (SD; unitless, FIX) | Table 2; Methods |
+| `cl` equation | `exp(lcl + etalcl) * (e_dis_frail_cl^DIS_FRAIL) * (COPROPORPHYRIN_I / 0.607)^e_coproporphyrin_i_cl` | Equation 1 (Results) |
+| `d/dt(depot)` | `-ka * depot` | Methods (1-compartment first-order absorption; Supplementary Table S2) |
+| `d/dt(central)` | `ka * depot - kel * central`, `kel = cl / vc` | Methods (1-compartment first-order elimination) |
+| `Cc` | `(central / vc) * 1000` (mg/L to ng/mL) | Methods (dose in mg, V/F in L, serum rosuvastatin in ng/mL) |
+| `Cc ~ prop(propSd)` | Proportional residual error, SD = 0.20 fixed | Methods; Table 2 |
+
+# Virtual cohort
+
+Original participant-level observations are not publicly available. The
+simulations below generate a virtual cohort of 150 participants per arm across
+the four combinations of rosuvastatin dose (5 mg, 10 mg) and clinical frailty
+status (`DIS_FRAIL = 0` non-frail, `DIS_FRAIL = 1` frail; 600 virtual
+participants total, each arm <= 200). Serum coproporphyrin I (`COPROPORPHYRIN_I`)
+is drawn from frailty-stratified log-normal distributions matching the
+medians and interquartile ranges reported in Supplementary Table S3 (non-frail:
+median 0.425, IQR 0.333-0.574 ng/mL; frail: median 0.730, IQR 0.546-0.967 ng/mL),
+truncated to the validated LC-MS/MS calibration range (0.10-5.00 ng/mL).
+
+```{r cohort}
+set.seed(20261225)
+
+sdlog_from_iqr <- function(q25, q75) {
+  (log(q75) - log(q25)) / (2 * qnorm(0.75))
+}
+
+sdlog_nonfrail <- sdlog_from_iqr(0.333, 0.574)
+sdlog_frail <- sdlog_from_iqr(0.546, 0.967)
+
+obs_times <- c(
+  0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14,
+  16, 20, 24, 36, 48, 72, 96, 120, 168
+)
+
+make_cohort <- function(n, dose_mg, frail_flag, treatment_label, id_offset = 0L) {
+  cpi_med <- if (frail_flag == 1L) 0.730 else 0.425
+  cpi_sdlog <- if (frail_flag == 1L) sdlog_frail else sdlog_nonfrail
+  cpi_vals <- pmin(pmax(rlnorm(n, meanlog = log(cpi_med), sdlog = cpi_sdlog), 0.10), 5.00)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    DIS_FRAIL = as.numeric(frail_flag),
+    COPROPORPHYRIN_I = cpi_vals,
+    dose_mg = dose_mg,
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm,  5, 0L, "5 mg | Non-frail",  id_offset = 0L),
+  make_cohort(n_per_arm,  5, 1L, "5 mg | Frail",      id_offset = n_per_arm),
+  make_cohort(n_per_arm, 10, 0L, "10 mg | Non-frail", id_offset = 2L * n_per_arm),
+  make_cohort(n_per_arm, 10, 1L, "10 mg | Frail",     id_offset = 3L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both the stochastic population model (retaining `etalcl ~ 0.721`) and
+a deterministic typical-value model (`rxode2::zeroRe()`) to verify exact
+agreement with the analytical one-compartment Bateman solution and the
+published covariate equations.
+
+```{r simulate}
+mod <- readModelDb("Ye_2026_rosuvastatin")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "dose_mg", "DIS_FRAIL", "COPROPORPHYRIN_I"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Deterministic typical-value verification against closed-form one-compartment PK
+tv_strata <- tibble::tribble(
+  ~id, ~treatment,              ~dose_mg, ~DIS_FRAIL, ~COPROPORPHYRIN_I,
+  1L,  "5 mg | Non-frail ref",   5,        0,          0.607,
+  2L,  "5 mg | Frail ref",       5,        1,          0.607,
+  3L,  "10 mg | Non-frail ref",  10,       0,          0.607,
+  4L,  "10 mg | Frail ref",      10,       1,          0.607,
+  5L,  "5 mg | Non-frail med",   5,        0,          0.425,
+  6L,  "5 mg | Frail med",       5,        1,          0.730
+)
+
+tv_doses <- tv_strata |>
+  dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot")
+tv_obs <- tv_strata |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+tv_events <- dplyr::bind_rows(tv_doses, tv_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+mod_tv <- rxode2::zeroRe(mod)
+sim_tv <- rxode2::rxSolve(
+  mod_tv,
+  events = tv_events,
+  keep = c("treatment", "dose_mg", "DIS_FRAIL", "COPROPORPHYRIN_I"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_tv$Cc))
+
+# Closed-form Bateman check across 0 < time <= 72 h (well above integrator atol)
+ka_ref <- 0.318
+vc_ref <- 795
+tv_check <- sim_tv |>
+  dplyr::filter(time > 0, time <= 72) |>
+  dplyr::mutate(
+    cl_exact = 77.2 * (0.472^DIS_FRAIL) * (COPROPORPHYRIN_I / 0.607)^(-0.566),
+    kel_exact = cl_exact / vc_ref,
+    cc_exact = (dose_mg * 1000 * ka_ref / (vc_ref * (ka_ref - kel_exact))) *
+      (exp(-kel_exact * time) - exp(-ka_ref * time)),
+    rel_err = abs(Cc / cc_exact - 1)
+  )
+
+# Numeric LSODA accuracy at rtol=1e-10, atol=1e-12 over 0 < t <= 72 h is ~1e-9; 1e-6 has >100x headroom
+stopifnot(max(tv_check$rel_err) < 1e-6)
+
+# Verify frailty factor (0.472 -> 52.8% lower CL/F at identical CPI = 0.607 ng/mL)
+cl_nonfrail_ref <- unique(tv_check$cl_exact[tv_check$id == 1L])
+cl_frail_ref <- unique(tv_check$cl_exact[tv_check$id == 2L])
+stopifnot(abs(cl_frail_ref / cl_nonfrail_ref - 0.472) < 1e-12)
+```
+
+Across all six typical-value profiles and 22 post-dose time points from 0.25 to
+72 h, the numeric ODE solution matches the closed-form one-compartment Bateman
+equation within a maximum relative error of `r sprintf("%.2e", max(tv_check$rel_err))`.
+At the reference serum CPI concentration of 0.607 ng/mL, typical CL/F is 77.2
+L/h in a non-frail patient and 36.44 L/h in a frail patient (ratio 0.472, a
+52.8% reduction).
+
+# Replicate published figures
+
+## Observed sampling-window distribution (Figure 1)
+
+Figure 1 of Ye et al. (2026) displays observed serum rosuvastatin
+concentrations versus time after the last dose across approximately 5 to 14 h,
+comparing the 5 mg and 10 mg dose groups. Most observations fell between 0 and
+10 ng/mL with several higher concentrations up to ~60-65 ng/mL driven by large
+between-subject variability in CL/F (omega^2 = 0.721) together with frailty and
+elevated CPI. The plot below draws one random observation per virtual
+participant over 5-14 h (weighted toward the 6-8 h clinical sampling window).
+
+```{r figure-1}
+set.seed(20261226)
+# Replicates Figure 1 of Ye 2026: serum rosuvastatin concentration vs time (5-14 h) by dose
+fig1_pool <- sim |>
+  dplyr::filter(time >= 5, time <= 14) |>
+  dplyr::mutate(
+    dose_label = paste0(dose_mg, " mg"),
+    # Apply proportional residual error (SD = 0.20, fixed) to match observed scatter
+    Cc_obs = pmax(Cc * (1 + rnorm(dplyr::n(), mean = 0, sd = 0.20)), 0.05)
+  )
+
+# Sample 1 observation per virtual subject weighted toward 6-8 h post-dose
+time_weights <- ifelse(fig1_pool$time %in% c(6, 7, 8), 3, 1)
+fig1_pts <- fig1_pool |>
+  dplyr::mutate(w = time_weights) |>
+  dplyr::group_by(id) |>
+  dplyr::slice_sample(n = 1, weight_by = w) |>
+  dplyr::ungroup()
+
+ggplot(fig1_pts, aes(x = time, y = Cc_obs, shape = dose_label, color = dose_label)) +
+  geom_point(alpha = 0.65, size = 1.8) +
+  scale_shape_manual(values = c("5 mg" = 1, "10 mg" = 15)) +
+  scale_color_manual(values = c("5 mg" = "#1f78b4", "10 mg" = "#e31a1c")) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Simulated serum rosuvastatin concentration (ng/mL)",
+    shape = "Dose",
+    color = "Dose",
+    title = "Figure 1 -- Simulated rosuvastatin concentrations (5-14 h) by dose",
+    caption = "Replicates the clinical sampling window and dose separation of Figure 1 of Ye et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+## Visual predictive check profiles by dose and frailty (Figure 3)
+
+Figure 3 of Ye et al. (2026) presents the prediction-corrected visual
+predictive check (pcVPC) for the final model. The figure below displays the
+simulated 5th, 50th, and 95th percentile prediction intervals over 0-24 h for
+each dose and frailty stratum, illustrating the marked shift toward higher
+exposure and slower elimination in frail patients.
+
+```{r figure-3}
+# Replicates Figure 3 of Ye 2026: VPC prediction intervals over 0-24 h by dose and frailty
+vpc_df <- sim |>
+  dplyr::filter(time <= 24) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#3182bd", alpha = 0.25) +
+  geom_line(color = "#08519c", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 2) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Serum rosuvastatin concentration (ng/mL)",
+    title = "Figure 3 -- Simulated 90% prediction intervals (5th-95th) by dose and frailty",
+    caption = "Replicates Figure 3 (VPC) concentration-time behavior of Ye et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+## Covariate effect of coproporphyrin I and frailty on CL/F (Equation 1)
+
+To visualize Equation 1 directly across the observed clinical range of serum
+CPI (0.15-2.0 ng/mL), the panel below plots typical apparent oral clearance
+`CL/F` against serum CPI for non-frail (`DIS_FRAIL = 0`) and frail
+(`DIS_FRAIL = 1`) older adults, marking the model centering reference
+(0.607 ng/mL).
+
+```{r covariate-effect}
+cpi_grid <- tidyr::crossing(
+  COPROPORPHYRIN_I = seq(0.15, 2.0, by = 0.025),
+  DIS_FRAIL = c(0, 1)
+) |>
+  dplyr::mutate(
+    Frailty = ifelse(DIS_FRAIL == 1, "Frail (DIS_FRAIL = 1)", "Non-frail (DIS_FRAIL = 0)"),
+    CL_F = 77.2 * (0.472^DIS_FRAIL) * (COPROPORPHYRIN_I / 0.607)^(-0.566)
+  )
+
+ggplot(cpi_grid, aes(x = COPROPORPHYRIN_I, y = CL_F, color = Frailty)) +
+  geom_line(linewidth = 1.0) +
+  geom_vline(xintercept = 0.607, linetype = "dashed", color = "grey40") +
+  annotate("text", x = 0.63, y = 160, label = "Reference CPI = 0.607 ng/mL",
+           hjust = 0, size = 3.2, color = "grey30") +
+  scale_color_manual(values = c("Non-frail (DIS_FRAIL = 0)" = "#1b9e77",
+                                "Frail (DIS_FRAIL = 1)" = "#d95f02")) +
+  labs(
+    x = "Serum coproporphyrin I (ng/mL)",
+    y = "Typical rosuvastatin CL/F (L/h)",
+    color = NULL,
+    title = "Typical CL/F vs serum coproporphyrin I by frailty status (Equation 1)",
+    caption = "Illustrates Equation 1 and Table 2 of Ye et al. (2026): power exponent -0.566, frailty factor 0.472."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Because each participant in Ye et al. (2026) contributed only a single sparse
+serum concentration sample, the publication does not report empirical NCA
+parameters. We therefore validate the packaged model with PKNCA in two steps:
+
+1. **Analytical verification on typical-value profiles:** compute `Cmax`,
+   `Tmax`, `AUC0-inf`, and `t1/2` via PKNCA on the six deterministic
+   typical-value profiles and compare them side by side against the exact
+   closed-form one-compartment values (`AUC0-inf = Dose * 1000 / CL`,
+   `t1/2 = log(2) * V / CL`, `Tmax = log(ka / kel) / (ka - kel)`, and
+   `Cmax = Cc(Tmax)`) using `nlmixr2lib::ncaComparisonTable()`.
+2. **Stochastic population NCA summary:** compute per-subject NCA parameters
+   across the 600-subject virtual cohort (150 per Dose x Frailty stratum) and
+   summarize medians.
+
+```{r pknca-typical}
+# Prepare typical-value concentrations (keep time = 0 row; floor any tiny numeric undershoot)
+sim_tv_nca <- sim_tv |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Trim only numerically zero far-tail points after peak while retaining time = 0
+keep_tv <- ave(
+  seq_len(nrow(sim_tv_nca)),
+  sim_tv_nca$id,
+  FUN = function(idx) {
+    t_sub <- sim_tv_nca$time[idx]
+    c_sub <- sim_tv_nca$Cc[idx]
+    t_pk <- t_sub[which.max(c_sub)]
+    as.integer(t_sub <= t_pk | c_sub >= 1e-6 * max(c_sub))
+  }
+)
+sim_tv_nca <- sim_tv_nca[keep_tv == 1L, ]
+
+# Guarantee time = 0 row for every (id, treatment)
+sim_tv_nca <- dplyr::bind_rows(
+  sim_tv_nca,
+  sim_tv_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_tv <- tv_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_tv_obj <- PKNCA::PKNCAconc(
+  sim_tv_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_tv_obj <- PKNCA::PKNCAdose(
+  dose_tv,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_tv <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_tv_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_tv_obj, dose_tv_obj, intervals = intervals_tv)
+)
+
+# Exact closed-form analytical targets for the same 6 typical-value strata
+exact_ref <- tv_strata |>
+  dplyr::mutate(
+    cl = 77.2 * (0.472^DIS_FRAIL) * (COPROPORPHYRIN_I / 0.607)^(-0.566),
+    kel = cl / 795,
+    tmax = log(0.318 / kel) / (0.318 - kel),
+    cmax = (dose_mg * 1000 * 0.318 / (795 * (0.318 - kel))) *
+      (exp(-kel * tmax) - exp(-0.318 * tmax)),
+    aucinf.obs = dose_mg * 1000 / cl,
+    half.life = log(2) / kel
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp_tv <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tv_res,
+  reference = exact_ref,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+# Verify that typical-value PKNCA matches exact analytical targets tightly
+# (finite observation grid introduces ~1-3% discrete Tmax/trapezoidal error)
+tv_res_df <- as.data.frame(nca_tv_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::left_join(
+    exact_ref |>
+      tidyr::pivot_longer(
+        cols = c(cmax, aucinf.obs, half.life),
+        names_to = "PPTESTCD",
+        values_to = "ref_val"
+      ),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * abs(PPORRES - ref_val) / ref_val)
+
+stopifnot(nrow(tv_res_df) == 18L)
+stopifnot(max(tv_res_df$pct_diff) < 5)
+
+knitr::kable(
+  cmp_tv,
+  caption = "Typical-value PKNCA vs exact closed-form analytical NCA across dose, frailty, and CPI strata. * differs from analytical reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pknca-population}
+# Population PKNCA across the 600-subject virtual cohort
+sim_pop_nca <- sim |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Trim only numerically zero far-tail points after peak while retaining time = 0
+keep_pop <- ave(
+  seq_len(nrow(sim_pop_nca)),
+  sim_pop_nca$id,
+  FUN = function(idx) {
+    t_sub <- sim_pop_nca$time[idx]
+    c_sub <- sim_pop_nca$Cc[idx]
+    t_pk <- t_sub[which.max(c_sub)]
+    as.integer(t_sub <= t_pk | c_sub >= 1e-6 * max(c_sub))
+  }
+)
+sim_pop_nca <- sim_pop_nca[keep_pop == 1L, ]
+
+# Guarantee time = 0 row for every (id, treatment)
+sim_pop_nca <- dplyr::bind_rows(
+  sim_pop_nca,
+  sim_pop_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_pop <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_pop_obj <- PKNCA::PKNCAconc(
+  sim_pop_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_pop_obj <- PKNCA::PKNCAdose(
+  dose_pop,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_pop <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_pop_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pop_obj, dose_pop_obj, intervals = intervals_pop)
+)
+
+pop_summary <- as.data.frame(nca_pop_res$result) |>
+  dplyr::filter(
+    PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life"),
+    is.finite(PPORRES)
+  ) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+# Verify structural dose proportionality and frailty elevation on cohort medians
+# (robust across thread counts; frail has both 0.472 factor and higher median CPI 0.730 vs 0.425,
+# yielding a ~2.9x expected median AUC0-inf ratio and ~2.0x dose ratio)
+auc_5_nf <- pop_summary$aucinf.obs[pop_summary$treatment == "5 mg | Non-frail"]
+auc_10_nf <- pop_summary$aucinf.obs[pop_summary$treatment == "10 mg | Non-frail"]
+auc_5_fr <- pop_summary$aucinf.obs[pop_summary$treatment == "5 mg | Frail"]
+auc_10_fr <- pop_summary$aucinf.obs[pop_summary$treatment == "10 mg | Frail"]
+
+stopifnot(
+  length(auc_5_nf) == 1L, length(auc_10_nf) == 1L,
+  length(auc_5_fr) == 1L, length(auc_10_fr) == 1L,
+  auc_10_nf > 1.4 * auc_5_nf,
+  auc_10_fr > 1.4 * auc_5_fr,
+  auc_5_fr > 1.8 * auc_5_nf,
+  auc_10_fr > 1.8 * auc_10_nf
+)
+
+pop_summary |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, aucinf.obs, half.life), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Treatment stratum" = treatment,
+    "Median Cmax (ng/mL)" = cmax,
+    "Median Tmax (h)" = tmax,
+    "Median AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "Median t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated population median single-dose NCA parameters across dose and frailty strata (n = 150 per stratum)."
+  )
+```
+
+# Assumptions and deviations
+
+- **No empirical NCA table in the source paper:** Ye et al. (2026) collected one
+  sparse post-dose serum sample per participant (n = 72 in the final NONMEM
+  model) and therefore did not report empirical non-compartmental metrics. The
+  PKNCA validation above compares typical-value PKNCA against exact closed-form
+  one-compartment expectations and reports stochastic population NCA medians
+  across dose and frailty strata.
+- **Single-dose simulation versus clinical steady-state dosing:** The source
+  text describes concentrations versus "time after the last dose" in
+  hospitalized older adults receiving 5 mg or 10 mg rosuvastatin but does not
+  tabulate dosing duration or steady-state attainment per participant. The
+  vignette simulates single-dose profiles to allow direct analytical
+  verification; under once-daily (q24h) dosing at steady state, typical
+  accumulation is modest for non-frail patients (`1 / (1 - exp(-kel * 24))` ~=
+  1.11 at reference CPI = 0.607 ng/mL) and larger for frail patients (~= 1.50
+  at reference CPI and ~= 1.59 at frail median CPI = 0.730 ng/mL).
+- **Virtual cohort CPI distribution:** Supplementary Table S3 reports serum CPI
+  medians and interquartile ranges stratified by frailty for the full cohort
+  (n = 122) rather than separately for the n = 72 PK subgroup. Virtual cohort
+  CPI values were sampled from log-normal distributions matching those
+  full-cohort medians and IQRs and truncated to the validated LC-MS/MS
+  calibration range (0.10-5.00 ng/mL).
+- **Fixed absorption and residual-error parameters:** Consistent with Table 2
+  and Methods of Ye et al. (2026), `lka` is fixed at `log(0.318)` (from Zhao et
+  al. 2025, ref. 18) and `propSd` is fixed at `0.20` because sparse post-6 h
+  sampling did not inform the absorption phase or separate residual variance
+  from between-subject clearance variability.
+- **Screened-but-excluded covariates:** `AST` and `DBIL` were evaluated during
+  stepwise covariate modeling on `CL/F` (Supplementary Table S2) and did not
+  meet retention criteria; they are recorded in `covariatesDataExcluded` for
+  provenance. Archived sex fits noted in Supplementary Table S2 used different
+  analysis subsets and were not part of the final model.
+- **Canonical covariate registration:** Two new canonical covariates were
+  ratified by the maintainers for this extraction: `COPROPORPHYRIN_I` (serum or
+  plasma coproporphyrin I concentration, ng/mL; bare analyte name without `_BL`
+  because Ye 2026 collected a single post-dose sample paired with the PK draw
+  rather than a pre-dose baseline sample) and `DIS_FRAIL` (binary clinical
+  frailty indicator, 0 = non-frail, 1 = frail).
+- **Errata check:** PubMed (PMID 43182449) and CrossRef
+  (`doi:10.2147/DDDT.S654474`) were checked as of 2026-12-25; no erratum or
+  corrigendum has been published.
