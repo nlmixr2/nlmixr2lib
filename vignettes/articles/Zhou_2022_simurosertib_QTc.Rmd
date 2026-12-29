@@ -1,0 +1,593 @@
+---
+title: "Simurosertib concentration-QTc and heart rate (Zhou 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Simurosertib concentration-QTc and heart rate (Zhou 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20220222)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhou_2022_simurosertib_QTcF"))$reference`
+* Article: <https://doi.org/10.1002/cpdd.1075>
+
+Zhou et al. (2022) pooled time-matched plasma concentrations and centrally
+read triplicate ECGs from two early studies of simurosertib (TAK-931), an oral
+cell division cycle 7 kinase inhibitor, in 48 adults with advanced solid
+tumors. Three linear mixed-effects models were fitted separately in NONMEM
+(FOCE), and the package carries one file for each:
+
+| Model file | Endpoint | Output | Source table |
+|---|---|---|---|
+| `Zhou_2022_simurosertib_QTcF` | QTcF (ms), the primary analysis | `QTcF` | Table 2 |
+| `Zhou_2022_simurosertib_HR` | Heart rate (beats/min) | `hr` | Table S3 |
+| `Zhou_2022_simurosertib_QTcP` | Uncorrected QT (ms) with an estimated RR correction, the sensitivity analysis | `qt` | Table S4 |
+
+The QTcF and heart-rate models are Equation 1 of the paper:
+
+$$
+Y_{ij} = \mathrm{BASE} + \eta_{i} + \mathrm{COVTIME}_{j} + \mathrm{SLP}\cdot C_{ij} + \varepsilon_{ij}
+$$
+
+and the QTcP model is Equation 3, which carries the population heart-rate
+correction inside the model:
+
+$$
+QT_{ij} = (\mathrm{BASE} + \eta_{i})\cdot RR_{ij}^{\,CF} + \mathrm{COVTIME}_{j} + \mathrm{SLP}\cdot C_{ij} + \varepsilon_{ij}
+$$
+
+with RR in seconds. `COVTIME` is an unstructured fixed effect for each
+combination of study day and nominal time, relative to day 1 at 0 h; it takes
+15 values (`STUDY_DAY` x `NTIME`). The drug effect is direct and linear in the
+time-matched plasma concentration (`CP_SIMUROSERTIB_NGML`, ng/mL). There is one
+random effect, on the baseline, and an additive residual error.
+
+All three are PD-only models: concentrations enter as data. The population PK
+model of the same group, `Zhou_2022_simurosertib`, is used below to generate
+concentrations from a dose.
+
+# Population
+
+The analysis set had 48 patients and 461 records (Table 1, Results): 20 from
+the relative-bioavailability study TAK-931-1003 (NCT03708211; 80 mg on day 1
+and day 3, ECGs on day 1 at 0, 1, 2, 4 and 8 h and on day 3 at 1, 2, 4 and
+8 h) and 28 from the phase 2 study TAK-931-2001 (NCT03261947; 50 mg once daily
+for 14 days of a 21-day cycle, ECGs on day 1 and day 8 at 0, 1, 2, 4, 6 and
+8 h) (Table S1). 60% were men; median age 59 years (36-88), weight 82 kg
+(51-127), BMI 27 kg/m^2 (19-40); ECOG 0 in 48% and 1 in 52%. Race is not
+reported. No covariate was retained on the baseline.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Zhou_2022_simurosertib_QTcF"))$population)
+```
+
+# Source trace
+
+| Item | Source | Model element |
+|---|---|---|
+| QTcF / HR structure | Equation 1 | `QTcF` / `hr <- e0 + etae0 + time_effect + slope * conc` |
+| QTcP structure | Equations 2-3 | `qt <- (e0 + etae0) * (RR / 1000)^e_rr_e0 + time_effect + slope * conc` |
+| COVTIME reference (day 1, 0 h) | Methods, "Concentration-ECG Simulations" | `STUDY_DAY = 1`, `NTIME = 0` |
+| QTcF BASE, SLP, 15 D:H effects, OMEGA, SIGMA | Table 2 | `Zhou_2022_simurosertib_QTcF` `ini()` |
+| HR BASE, SLP, 15 D:H effects, OMEGA, SIGMA | Table S3 | `Zhou_2022_simurosertib_HR` `ini()` |
+| QTcP BASE, CF, SLP, 15 D:H effects, OMEGA, SIGMA | Table S4 | `Zhou_2022_simurosertib_QTcP` `ini()` |
+| RR plotted in ms | Figure S1 | `RR` covariate in ms, divided by 1000 |
+| Predicted changes at 231 and 341 ng/mL | Results; Table 3 | checked below |
+| IPRED and PRED R^2 | Figure 1 (QTcF), Figure 2 (HR) captions | variance-scale check below |
+| Sampling days and times | Table S1 | simulated design below |
+
+Each `ini()` line in the model files names its table row, estimate, RSE and
+bootstrap interval.
+
+# Models
+
+```{r models}
+mod_qtcf <- rxode2::rxode(readModelDb("Zhou_2022_simurosertib_QTcF"))
+mod_hr <- rxode2::rxode(readModelDb("Zhou_2022_simurosertib_HR"))
+mod_qtcp <- rxode2::rxode(readModelDb("Zhou_2022_simurosertib_QTcP"))
+
+mod_qtcf_typ <- rxode2::zeroRe(mod_qtcf)
+mod_hr_typ <- rxode2::zeroRe(mod_hr)
+mod_qtcp_typ <- rxode2::zeroRe(mod_qtcp)
+
+# The 15 COVTIME cells of Tables 2, S3 and S4 (identical in all three).
+cells <- data.frame(
+  STUDY_DAY = c(1, 1, 1, 1, 1, 3, 3, 3, 3, 8, 8, 8, 8, 8, 8),
+  NTIME = c(1, 2, 4, 6, 8, 1, 2, 4, 8, 1, 2, 4, 6, 8, 24)
+)
+
+# Algebraic models: no dosing records, every input is a column. Rows share
+# one id at increasing times.
+pd_events <- function(conc, day, ntime, rr = 1000) {
+  n <- max(length(conc), length(day), length(ntime), length(rr))
+  data.frame(
+    id = 1L, time = seq_len(n), evid = 0L, amt = 0,
+    CP_SIMUROSERTIB_NGML = rep_len(conc, n),
+    STUDY_DAY = rep_len(day, n),
+    NTIME = rep_len(ntime, n),
+    RR = rep_len(rr, n)
+  )
+}
+
+solve_typ <- function(model, ev) {
+  as.data.frame(rxode2::rxSolve(model, events = ev, omega = NA))
+}
+```
+
+# Structural checks
+
+At zero concentration each model must return `BASE` at day 1, 0 h and
+`BASE + COVTIME` in each of the 15 cells (for QTcP at RR = 1000 ms, where the
+correction factor is 1). These are identities of the encoding and are asserted
+to machine precision. They confirm that every cell selects its own coefficient
+and that the typical-value solve carries no random effect.
+
+```{r structural}
+ev_cells <- pd_events(
+  conc = 0,
+  day = c(1, cells$STUDY_DAY),
+  ntime = c(0, cells$NTIME)
+)
+chk <- data.frame(
+  Day = c(1, cells$STUDY_DAY),
+  Hour = c(0, cells$NTIME),
+  QTcF = solve_typ(mod_qtcf_typ, ev_cells)$QTcF,
+  hr = solve_typ(mod_hr_typ, ev_cells)$hr,
+  qt = solve_typ(mod_qtcp_typ, ev_cells)$qt
+)
+expected_qtcf <- 407 + c(0, 2.66, 0.922, 3.37, 0.867, -3.43, 3.45, 1.92, 6.02,
+                         -2.73, 2.40, 0.399, 0.369, -2.76, -3.20, -1.14)
+expected_hr <- 77.5 + c(0, -4.02, -1.32, 0.954, 5.06, 6.79, -3.67, -2.83,
+                        -1.22, 6.38, -4.11, -2.74, -0.150, -0.221, 2.63, -1.59)
+expected_qt <- 414 + c(0, 1.16, 0.344, 3.58, 2.38, -0.891, 1.92, 0.691, 5.22,
+                       -0.297, 0.562, -0.512, 0.475, -2.66, -1.89, -1.73)
+stopifnot(
+  nrow(chk) == 16,
+  isTRUE(all.equal(chk$QTcF, expected_qtcf, tolerance = 1e-12)),
+  isTRUE(all.equal(chk$hr, expected_hr, tolerance = 1e-12)),
+  isTRUE(all.equal(chk$qt, expected_qt, tolerance = 1e-12))
+)
+
+# A day/time pair outside the 15 cells falls back to the reference.
+off_grid <- solve_typ(mod_qtcf_typ, pd_events(0, c(3, 8, 1), c(6, 0, 24)))$QTcF
+stopifnot(isTRUE(all.equal(off_grid, rep(407, 3), tolerance = 1e-12)))
+
+# QTcP: the baseline scales with (RR / 1000)^0.406 and nothing else does.
+rr_grid <- c(600, 800, 1000, 1200)
+qt_rr <- solve_typ(mod_qtcp_typ, pd_events(0, 1, 0, rr_grid))$qt
+stopifnot(isTRUE(all.equal(qt_rr, 414 * (rr_grid / 1000)^0.406, tolerance = 1e-12)))
+
+chk |>
+  dplyr::rename(
+    "Study day" = Day,
+    "Nominal time (h)" = Hour,
+    "QTcF (ms)" = QTcF,
+    "HR (beats/min)" = hr,
+    "QT at RR = 1000 ms (ms)" = qt
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical prediction at zero concentration in each COVTIME cell.")
+```
+
+# Predicted drug effect at the geometric mean Cmax (Table 3)
+
+The paper reports the model-predicted change from baseline at the steady-state
+geometric mean Cmax after 50 mg once daily (231 ng/mL, Table 3) and after
+80 mg once daily (341 ng/mL, Results). With COVTIME normalised to day 1, 0 h,
+the change is the prediction at concentration `C` minus the prediction at zero
+concentration, which equals `SLP * C`. The check is repeated in every COVTIME
+cell and, for QTcP, at several RR values, because all other terms must cancel.
+
+```{r table3}
+delta <- function(model_typ, out, conc, day = 1, ntime = 0, rr = 1000) {
+  solve_typ(model_typ, pd_events(conc, day, ntime, rr))[[out]] -
+    solve_typ(model_typ, pd_events(0, day, ntime, rr))[[out]]
+}
+
+tab3 <- data.frame(
+  endpoint = rep(c("QTcF (ms)", "QTcP (ms)", "HR (beats/min)"), each = 2),
+  conc = rep(c(231, 341), 3),
+  published = c(-3.41, -5.03, -2.02, -2.99, 3.40, 5.01),
+  model = c(
+    delta(mod_qtcf_typ, "QTcF", c(231, 341)),
+    delta(mod_qtcp_typ, "qt", c(231, 341)),
+    delta(mod_hr_typ, "hr", c(231, 341))
+  )
+) |>
+  dplyr::mutate(pct_diff = 100 * (model - published) / published)
+
+spread <- max(vapply(seq_len(nrow(cells)), function(i) {
+  max(
+    abs(delta(mod_qtcf_typ, "QTcF", 341, cells$STUDY_DAY[i], cells$NTIME[i]) - tab3$model[2]),
+    abs(delta(mod_hr_typ, "hr", 341, cells$STUDY_DAY[i], cells$NTIME[i]) - tab3$model[6]),
+    abs(delta(mod_qtcp_typ, "qt", 341, cells$STUDY_DAY[i], cells$NTIME[i], rr = 750) - tab3$model[4])
+  )
+}, numeric(1)))
+
+stopifnot(
+  spread < 1e-10,
+  isTRUE(all.equal(tab3$model, c(-0.0148, -0.0148, -0.00876, -0.00876, 0.0147, 0.0147) * tab3$conc, tolerance = 1e-12)),
+  # Against the published values; the residual is the rounding of the
+  # three-significant-figure slopes.
+  all(abs(tab3$pct_diff) < 1)
+)
+
+tab3 |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Concentration (ng/mL)" = conc,
+    "Published change" = published,
+    "Model change" = model,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Replicates Table 3 and the Results text of Zhou 2022 (point predictions).")
+```
+
+All six published point predictions are reproduced within
+`r sprintf("%.1f", max(abs(tab3$pct_diff)))`%; the largest gap (QTcF at
+341 ng/mL, -5.05 against -5.03 ms) is the rounding of the printed slope
+-0.0148. The 90% confidence intervals of Table 3 come from 500 parameter
+vectors drawn from the NONMEM covariance matrix, which is not published, so
+they are not reproduced.
+
+```{r fig4, fig.cap = "Typical change from baseline against simurosertib concentration. Replicates the model-prediction lines of Figure 4 (QTcF, HR) and Figure S4 (QTcP) of Zhou 2022; dashed lines mark 231 and 341 ng/mL."}
+conc_grid <- seq(0, 600, by = 10)
+curve_df <- dplyr::bind_rows(
+  data.frame(endpoint = "QTcF change (ms)", conc = conc_grid,
+             value = delta(mod_qtcf_typ, "QTcF", conc_grid)),
+  data.frame(endpoint = "QTcP change (ms)", conc = conc_grid,
+             value = delta(mod_qtcp_typ, "qt", conc_grid)),
+  data.frame(endpoint = "HR change (beats/min)", conc = conc_grid,
+             value = delta(mod_hr_typ, "hr", conc_grid))
+)
+ggplot(curve_df, aes(conc, value)) +
+  geom_line() +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_vline(xintercept = c(231, 341), linetype = "dashed", colour = "steelblue") +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Simurosertib concentration (ng/mL)", y = "Change from baseline") +
+  theme_bw()
+```
+
+# Scale of OMEGA and SIGMA
+
+Tables 2, S3 and S4 print `OMEGA (1,1)` and `SIGMA (1,1)` without saying
+whether they are variances or standard deviations. The figure captions settle
+it. For a linear model with one random intercept, the squared correlation
+between observations and population predictions (PRED R^2) is the share of
+observed variance carried by the fixed effects, `v_f / (v_f + omega^2 +
+sigma^2)`, and the IPRED R^2 is `(v_f + omega^2) / (v_f + omega^2 + sigma^2)`
+when shrinkage is small (1% here). Solving the first for `v_f` and predicting
+the second under each reading:
+
+```{r omega-scale}
+r2_check <- function(omega, sigma, r2_pred, r2_ipred_pub) {
+  pred_ipred <- function(om2, sg2) {
+    v_f <- r2_pred / (1 - r2_pred) * (om2 + sg2)
+    (v_f + om2) / (v_f + om2 + sg2)
+  }
+  c(
+    published = r2_ipred_pub,
+    sd_reading = pred_ipred(omega^2, sigma^2),
+    variance_reading = pred_ipred(omega, sigma)
+  )
+}
+scale_tab <- rbind(
+  "QTcF (Table 2, Figure 1)" = r2_check(14.0, 8.95, 0.0119, 0.731),
+  "HR (Table S3, Figure 2)" = r2_check(13.8, 5.94, 0.0282, 0.859)
+)
+stopifnot(
+  all(abs(scale_tab[, "sd_reading"] - scale_tab[, "published"]) < 0.03),
+  all(abs(scale_tab[, "variance_reading"] - scale_tab[, "published"]) > 0.1)
+)
+knitr::kable(scale_tab, digits = 3, caption = "IPRED R^2: published against the value implied by each reading.")
+```
+
+Only the standard-deviation reading reproduces the published IPRED R^2
+(`r sprintf("%.3f", scale_tab[1, "sd_reading"])` against 0.731 for QTcF,
+`r sprintf("%.3f", scale_tab[2, "sd_reading"])` against 0.859 for HR); the
+variance reading gives `r sprintf("%.2f", scale_tab[1, "variance_reading"])` and
+`r sprintf("%.2f", scale_tab[2, "variance_reading"])`. The models therefore encode `OMEGA` as the SD of the baseline
+(`etae0` variance = `OMEGA^2`) and `SIGMA` as the additive residual SD. The
+QTcP model, from the same analysis, is read the same way. The SD reading also
+gives a between-patient SD of baseline QTcF of 14 ms, the usual size for
+patients; a variance of 14 ms^2 would mean an SD of 3.7 ms.
+
+# Driving the models from a dose
+
+The PD models need a concentration at each ECG. Here the concentrations come
+from the population PK model `Zhou_2022_simurosertib` (with its between-subject
+variability) for a cohort with the sampling design of Table S1: 100 patients
+on 80 mg on day 1 and day 3 (study 1003) and 100 patients on 50 mg once daily
+(study 2001), up to the day-8 ECGs. The day-8 pre-dose ECG is 24 h after the
+day-7 dose and falls in the D8:H24 cell (see Assumptions). Body weight is
+drawn log-normally around the reported median of 82 kg and redrawn when it
+falls outside the reported 51-127 kg range. Creatinine clearance is not
+reported in this paper and is set to the PK model's reference, 90.45 mL/min.
+
+```{r design}
+n_per_study <- 100L
+
+draw_weight <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- exp(rnorm(n, log(82), 0.2))
+    wt <- c(wt, x[x >= 51 & x <= 127])
+  }
+  wt[seq_len(n)]
+}
+
+ecg <- dplyr::bind_rows(
+  data.frame(study = "1003 (80 mg)", STUDY_DAY = c(rep(1, 5), rep(3, 4)),
+             NTIME = c(0, 1, 2, 4, 8, 1, 2, 4, 8),
+             time = c(0, 1, 2, 4, 8, 48 + c(1, 2, 4, 8))),
+  data.frame(study = "2001 (50 mg QD)", STUDY_DAY = c(rep(1, 6), rep(8, 6)),
+             NTIME = c(0, 1, 2, 4, 6, 8, 24, 1, 2, 4, 6, 8),
+             time = c(0, 1, 2, 4, 6, 8, 168 + c(0, 1, 2, 4, 6, 8)))
+)
+
+subjects <- data.frame(
+  id = seq_len(2 * n_per_study),
+  study = rep(c("1003 (80 mg)", "2001 (50 mg QD)"), each = n_per_study),
+  WT = draw_weight(2 * n_per_study),
+  CRCL = 90.45
+)
+
+doses <- dplyr::bind_rows(
+  data.frame(study = "1003 (80 mg)", time = c(0, 48), amt = 80),
+  data.frame(study = "2001 (50 mg QD)", time = 24 * (0:7), amt = 50)
+)
+
+pk_events <- dplyr::bind_rows(
+  dplyr::inner_join(subjects, doses, by = "study", relationship = "many-to-many") |>
+    dplyr::mutate(evid = 1L, cmt = "depot"),
+  dplyr::inner_join(subjects, ecg, by = "study", relationship = "many-to-many") |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+pk_sim <- as.data.frame(rxode2::rxSolve(
+  readModelDb("Zhou_2022_simurosertib"),
+  events = pk_events |> dplyr::select(id, time, evid, amt, cmt, WT, CRCL),
+  returnType = "data.frame"
+))
+stopifnot(!anyNA(pk_sim$Cc), all(pk_sim$Cc >= -1e-6 * max(pk_sim$Cc)))
+```
+
+The PK model's residual error is not part of the simulated concentration: the
+PD models were fitted to measured concentrations, and the noise-free `Cc` is
+used as the driver. Observation rows are matched back to their ECG cell by
+subject and time.
+
+```{r pd-sim}
+pd_ev <- pk_events |>
+  dplyr::filter(evid == 0L) |>
+  dplyr::select(id, time, study, STUDY_DAY, NTIME) |>
+  dplyr::left_join(pk_sim |> dplyr::select(id, time, Cc), by = c("id", "time")) |>
+  dplyr::mutate(evid = 0L, amt = 0, CP_SIMUROSERTIB_NGML = Cc)
+stopifnot(nrow(pd_ev) == sum(pk_events$evid == 0L), !anyNA(pd_ev$CP_SIMUROSERTIB_NGML))
+
+sim_qtcf <- as.data.frame(rxode2::rxSolve(mod_qtcf, events = pd_ev,
+  keep = c("study", "STUDY_DAY", "NTIME", "CP_SIMUROSERTIB_NGML")))
+sim_hr <- as.data.frame(rxode2::rxSolve(mod_hr, events = pd_ev,
+  keep = c("study", "STUDY_DAY", "NTIME", "CP_SIMUROSERTIB_NGML")))
+
+# The QTcP model needs the RR of each record; take it from the simulated
+# heart rate of the same record.
+pd_ev_qt <- pd_ev |>
+  dplyr::left_join(sim_hr |> dplyr::select(id, time, hr_sim = sim), by = c("id", "time")) |>
+  dplyr::mutate(RR = 60000 / hr_sim)
+stopifnot(!anyNA(pd_ev_qt$RR), all(pd_ev_qt$RR > 0))
+sim_qt <- as.data.frame(rxode2::rxSolve(mod_qtcp, events = pd_ev_qt,
+  keep = c("study", "STUDY_DAY", "NTIME", "CP_SIMUROSERTIB_NGML", "RR")))
+
+stopifnot(
+  !anyNA(sim_qtcf$sim), !anyNA(sim_hr$sim), !anyNA(sim_qt$sim),
+  nrow(sim_qtcf) == nrow(pd_ev), nrow(sim_qt) == nrow(pd_ev)
+)
+
+frac_above <- mean(pd_ev$CP_SIMUROSERTIB_NGML > 231)
+```
+
+`r sprintf("%.1f", 100 * frac_above)`% of the simulated records have a
+concentration above 231 ng/mL; the paper reports 13.4% (62 of 461) for the
+observed data (Discussion). The two need not agree closely: the simulated
+cohort has equal study sizes and a fixed creatinine clearance, and its peak
+concentrations are lower than the paper's quoted Cmax (see "PKNCA of the
+driving concentrations").
+
+The day-1 pre-dose records carry the baseline random effect and the residual
+error only, so their median and spread check the variance encoding in the
+simulation: the expected SD is `sqrt(14.0^2 + 8.95^2)` = 16.6 ms for QTcF and
+`sqrt(13.8^2 + 5.94^2)` = 15.0 beats/min for heart rate.
+
+```{r baseline-check}
+base_qtcf <- sim_qtcf$sim[sim_qtcf$STUDY_DAY == 1 & sim_qtcf$NTIME == 0]
+base_hr <- sim_hr$sim[sim_hr$STUDY_DAY == 1 & sim_hr$NTIME == 0]
+base_tab <- data.frame(
+  endpoint = c("QTcF (ms)", "HR (beats/min)"),
+  n = c(length(base_qtcf), length(base_hr)),
+  median_sim = c(median(base_qtcf), median(base_hr)),
+  median_expected = c(407, 77.5),
+  sd_sim = c(sd(base_qtcf), sd(base_hr)),
+  sd_expected = c(sqrt(14.0^2 + 8.95^2), sqrt(13.8^2 + 5.94^2))
+)
+stopifnot(
+  all(base_tab$n == 2 * n_per_study),
+  # Centre: a mis-entered BASE moves this by far more than 3 SE (about 3.5).
+  all(abs(base_tab$median_sim - base_tab$median_expected) < 0.25 * base_tab$sd_expected),
+  # Spread: under the variance reading the SD would be 4.8 ms and 4.4 bpm.
+  all(abs(base_tab$sd_sim / base_tab$sd_expected - 1) < 0.25)
+)
+base_tab |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "N" = n,
+    "Simulated median" = median_sim, "Expected median" = median_expected,
+    "Simulated SD" = sd_sim, "Expected SD" = sd_expected
+  ) |>
+  knitr::kable(digits = 2, caption = "Day-1 pre-dose records of the simulated cohort.")
+```
+
+```{r fig3, fig.width = 8, fig.height = 6, fig.cap = "Simulated median and 5th-95th percentiles of QTcF, heart rate and uncorrected QT against nominal time after the most recent dose, by study day. The simulated counterpart of the VPCs in Figure 3 (QTcF, HR) and Figure S3 (QTcP) of Zhou 2022."}
+vpc_df <- dplyr::bind_rows(
+  sim_qtcf |> dplyr::mutate(endpoint = "QTcF (ms)"),
+  sim_hr |> dplyr::mutate(endpoint = "HR (beats/min)"),
+  sim_qt |> dplyr::mutate(endpoint = "QT (ms)")
+) |>
+  dplyr::mutate(day = paste("Day", STUDY_DAY)) |>
+  dplyr::group_by(endpoint, day, NTIME) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_df, aes(NTIME, p50, colour = day, fill = day)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Nominal time after the most recent dose (h)", y = NULL, colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+```{r conc-scatter, fig.cap = "Simulated QTcF and heart rate against the driving simurosertib concentration, with the typical change from baseline added to the typical baseline (line)."}
+scatter_df <- dplyr::bind_rows(
+  sim_qtcf |> dplyr::mutate(endpoint = "QTcF (ms)", typ = 407 - 0.0148 * CP_SIMUROSERTIB_NGML),
+  sim_hr |> dplyr::mutate(endpoint = "HR (beats/min)", typ = 77.5 + 0.0147 * CP_SIMUROSERTIB_NGML)
+)
+ggplot(scatter_df, aes(CP_SIMUROSERTIB_NGML, sim)) +
+  geom_point(alpha = 0.15, size = 0.8) +
+  geom_line(aes(y = typ), colour = "firebrick") +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Simurosertib concentration (ng/mL)", y = NULL) +
+  theme_bw()
+```
+
+# PKNCA of the driving concentrations
+
+The paper evaluates the drug effect at the steady-state geometric mean Cmax
+of 231 ng/mL after 50 mg once daily and 341 ng/mL after 80 mg once daily
+(Results); it does not say how these were derived. As a check of the driver,
+PKNCA is run on a dense day-8 profile of the 50 mg once-daily arm (steady
+state is reached well within a week) in two groups: the simulated QTc cohort
+(median weight 82 kg) and the same subjects at the population PK model's
+reference weight of 65.95 kg. The second group is compared with the population
+PK paper's own simulated steady-state (day 14) median Cmax after 50 mg once
+daily, 180.8 ng/mL (its Supplemental Table S2, median weight 65.8 kg).
+
+```{r pknca}
+nca_subj <- dplyr::bind_rows(
+  subjects |> dplyr::filter(study == "2001 (50 mg QD)") |>
+    dplyr::mutate(treatment = "QTc cohort weights"),
+  subjects |> dplyr::filter(study == "2001 (50 mg QD)") |>
+    dplyr::mutate(id = id + 1000L, WT = 65.95, treatment = "Reference weight 65.95 kg")
+)
+nca_events <- dplyr::bind_rows(
+  nca_subj |>
+    dplyr::inner_join(doses, by = "study", relationship = "many-to-many") |>
+    dplyr::mutate(evid = 1L, cmt = "depot"),
+  merge(nca_subj, data.frame(time = 168 + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24))) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+nca_sim <- as.data.frame(rxode2::rxSolve(
+  readModelDb("Zhou_2022_simurosertib"),
+  events = nca_events |> dplyr::select(id, time, evid, amt, cmt, WT, CRCL, treatment),
+  keep = "treatment", returnType = "data.frame"
+))
+stopifnot(!anyNA(nca_sim$Cc), all(nca_sim$Cc >= -1e-6 * max(nca_sim$Cc)))
+
+conc_df <- nca_sim |>
+  dplyr::mutate(tad = time - 168) |>
+  dplyr::select(id, treatment, tad, Cc)
+dose_df <- nca_events |>
+  dplyr::filter(evid == 1L, time == 168) |>
+  dplyr::mutate(tad = 0) |>
+  dplyr::select(id, treatment, tad, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cmax_by_arm <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(), n_na = sum(is.na(PPORRES)),
+    gmean = exp(mean(log(PPORRES))), median = median(PPORRES),
+    .groups = "drop"
+  )
+stopifnot(
+  nrow(cmax_by_arm) == 2, all(cmax_by_arm$n == n_per_study), all(cmax_by_arm$n_na == 0)
+)
+cmax_ref_wt <- cmax_by_arm$median[cmax_by_arm$treatment == "Reference weight 65.95 kg"]
+cmax_cohort <- cmax_by_arm$gmean[cmax_by_arm$treatment == "QTc cohort weights"]
+# Centre of 100 subjects against the PK paper's own simulated median.
+stopifnot(abs(cmax_ref_wt / 180.8 - 1) < 0.15)
+
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = data.frame(PPTESTCD = "cmax", PPORRES = cmax_cohort),
+    reference = data.frame(cmax = 231),
+    units = c(cmax = "ng/mL")
+  ),
+  caption = "Day-8 geometric mean Cmax of the simulated QTc cohort (50 mg QD) against the steady-state value quoted by Zhou 2022."
+)
+```
+
+At the reference weight the driver reproduces the population PK paper's own
+steady-state median Cmax (`r sprintf("%.0f", cmax_ref_wt)` against
+180.8 ng/mL). For the heavier QTc cohort it gives a geometric mean of
+`r sprintf("%.0f", cmax_cohort)` ng/mL, about a third below the 231 ng/mL
+quoted here: the population PK model scales the central volume with weight to
+the power 0.867, so Cmax falls with weight, and the 231 ng/mL figure is not a
+prediction of that model (the PK paper's simulated 97.5th percentile is
+295 ng/mL). The concentration-QTc results above do not depend on the driver,
+because Table 3 is evaluated at the quoted concentrations directly.
+
+# Assumptions and deviations
+
+* **OMEGA and SIGMA are standard deviations.** The tables do not say. The
+  standard-deviation reading reproduces the IPRED R^2 printed in the Figure 1
+  and Figure 2 captions and the variance reading does not (section "Scale of
+  OMEGA and SIGMA"). The QTcP model is read the same way.
+* **Day-8 pre-dose record = D8:H24.** Table S1 lists a day-8 ECG at 0 h in
+  study 2001, but the parameter tables have no D8:H0 cell and do have a D8:H24
+  cell, which no other ECG in Table S1 could fill. The day-8 pre-dose record is
+  24 h after the day-7 dose, so it is coded `NTIME = 24` (nominal time after the
+  most recent dose).
+* **Cells outside the fitted design** (for example day 3 at 6 h) get no time
+  effect; the models do not extrapolate COVTIME.
+* **RR is supplied in ms and divided by 1000.** The paper fits RR^CF with
+  BASE = 414 ms and CF = 0.406, which makes BASE the QTcP at RR = 1 s; Figure S1
+  plots RR in ms.
+* **No random effect on CF.** Equation 2 shows an exponential random effect on
+  the correction factor in the pre-treatment QTcP derivation (CF = 0.3962
+  there); the final QTcP model of Table S4 estimates CF = 0.406 with a random
+  effect on the baseline only.
+* **Equation 3 residual.** The printed equation names the residual
+  `epsilon_QTcF`; it is the QTcP model's own additive residual (Table S4
+  SIGMA = 8.05 ms).
+* **Simulated cohort.** Equal study sizes (100 each) instead of 20 and 28;
+  body weight log-normal around 82 kg within 51-127 kg; creatinine clearance
+  fixed at 90.45 mL/min because the paper does not report it; RR for the QTcP
+  simulation taken as 60000 / simulated heart rate of the same record; the
+  three PD models draw their random effects independently, as the paper
+  fitted them separately. Study 1003 compared formulations; both of its doses
+  are simulated with the population PK model's single formulation.
+* **Driving concentrations.** The simulated day-8 geometric mean Cmax of the
+  QTc cohort is below the 231 ng/mL the paper quotes (section "PKNCA of the
+  driving concentrations"); the PD comparisons use the quoted concentrations
+  directly and are unaffected.
+* **Uncertainty intervals** of Table 3 and Figure 4 need the NONMEM covariance
+  matrix, which is not published; only point predictions are compared.

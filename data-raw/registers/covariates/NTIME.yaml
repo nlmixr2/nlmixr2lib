@@ -29,6 +29,9 @@ source_aliases:
   from: bullet
 example_models:
 - Zhou_2025_fruquintinib_QTcP_M11.R
+- Zhou_2022_simurosertib_QTcF.R
+- Zhou_2022_simurosertib_HR.R
+- Zhou_2022_simurosertib_QTcP.R
 - Zhou_2025_fruquintinib_QTcF_M11.R
 - Zhou_2025_fruquintinib_QTcP_parent.R
 - Wang_2022_abrocitinib_QTcF.R
