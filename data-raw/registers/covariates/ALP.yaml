@@ -13,6 +13,7 @@ example_models:
 - Gupta_2016_lenvatinib.R
 - Wada_2023_sparsentan.R
 - Lalovic_2020_lemborexant.R
+- Zheng_2021_palbociclib_pfs.R
 notes: 'Reference: used with power scaling `(ALP / ref)^exponent`, with a linear-deviation
   form, or binarized inline as `alp_high <- (ALP > uln)` for a binary >ULN indicator.
   Liver-function / cholestasis marker; routine clinical-chemistry covariate. Commonly

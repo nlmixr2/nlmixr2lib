@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zheng 2021 palbociclib PFS Cox model ([doi:10.1007/s11523-020-00771-5](https://doi.org/10.1007/s11523-020-00771-5)) -- postmenopausal women with HR-positive, HER2-negative advanced breast cancer (PALOMA-2).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
