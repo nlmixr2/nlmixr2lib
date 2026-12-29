@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Elkayal 2024 anidulafungin ([PAGE 32 (2024) Abstr 10784](https://www.page-meeting.org/?abstract=10784)) -- critically ill ICU adults with invasive candidiasis.
+- Add Hennion 2024 *Ixodes ricinus*-Contact Phase Inhibitor (Ir-CPI, BIOX-101) two-compartment linear IV infusion population PK model (`Hennion_2024_ircpi`, PAGE 32 (2024) Abstr 10800) -- healthy adult males with fixed body-weight allometric scaling.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

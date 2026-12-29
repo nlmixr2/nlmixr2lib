@@ -7898,6 +7898,8 @@ navbar:
         href: articles/BurmeisterGetz_2025_iptacopan.html
       - text: "Iptacopan severe hepatic (BurmeisterGetz 2025)"
         href: articles/BurmeisterGetz_2025_iptacopan.html
+      - text: "Ircpi (Hennion 2024)"
+        href: articles/Hennion_2024_ircpi.html
       - text: "Irinotecan (FDA 2004)"
         href: articles/FDA_2004_irinotecan.html
       - text: "Irinotecan (Minichmayr 2021)"
@@ -19105,6 +19107,7 @@ articles:
   - articles/Hennig_2015_phenytoin
   - articles/Hennig_2015_rifabutin
   - articles/Henninger_2026_dndi6148
+  - articles/Hennion_2024_ircpi
   - articles/Henrich_2021_selatogrel
   - articles/Henriques_2021_sunitinib
   - articles/Henthorn_2024_tetrahydrocannabinol
