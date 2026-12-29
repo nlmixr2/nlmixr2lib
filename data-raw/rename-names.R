@@ -100,12 +100,18 @@ allSymbols <- function(exprs) {
   unique(unlist(lapply(as.list(exprs), all.names), use.names = FALSE))
 }
 
+# `central(0)`: the initial condition of a state. It is written as a call, but
+# its head is the state's name and follows a rename of the state.
+isInitialCondition <- function(x) {
+  is.call(x) && length(x) == 2L && is.name(x[[1L]]) && is.numeric(x[[2L]]) && identical(as.numeric(x[[2L]]), 0)
+}
+
 # Names used as the head of a call: `f` in `f(depot) <- 0.5`, `exp` in `exp(lcl)`.
 callHeads <- function(x) {
   if (is.expression(x) || is.list(x)) {
     return(unique(unlist(lapply(as.list(x), callHeads), use.names = FALSE)))
   }
-  if (!is.call(x)) {
+  if (!is.call(x) || isInitialCondition(x)) {
     return(character())
   }
   head <- if (is.name(x[[1L]])) as.character(x[[1L]]) else callHeads(x[[1L]])
@@ -191,6 +197,10 @@ renameRCode <- function(lines, pairs) {
   afterThat <- c(following[-1L], "")
   derivative <- isName & pd$text == "d" & following == "/" & afterThat == "dt"
   isString <- pd$token == "STR_CONST" & pd$line1 == pd$line2
+  # The head of `state(0)` is the state.
+  third <- c(afterThat[-1L], "")
+  initial <- pd$token == "SYMBOL_FUNCTION_CALL" & following == "(" & afterThat == "0" & third == ")"
+  isName <- isName | initial
   target <- ifelse(isName & !derivative, pd$text, NA_character_)
   target[isString] <- substring(pd$text[isString], 2L, nchar(pd$text[isString]) - 1L)
   hit <- match(target, pairs$old)
@@ -284,6 +294,9 @@ substituteNames <- function(x, pairs) {
   }
   if (isDerivative(x)) {
     return(as.call(list(x[[1L]], x[[2L]], substituteNames(x[[3L]], pairs))))
+  }
+  if (isInitialCondition(x)) {
+    return(as.call(list(substituteNames(x[[1L]], pairs), x[[2L]])))
   }
   if (is.call(x) || is.pairlist(x) || is.list(x) || is.expression(x)) {
     out <- lapply(as.list(x), function(e) if (missing(e)) quote(expr = ) else substituteNames(e, pairs))

@@ -314,6 +314,35 @@ test_that("a name rxode2 reserves is never renamed", {
   expect_true("a name rxode2 reserves: t" %in% plan$problems)
 })
 
+test_that("the initial condition of a state follows a rename of the state", {
+  tool <- .renameTool()
+  # `state(0)` is written as a call, but its head is the state.
+  model <- c(
+    "Fixture_2020_drug <- function() {",
+    "  ini({",
+    "    lkel <- 1",
+    "  })",
+    "  model({",
+    "    target_free(0) <- 10",
+    "    d/dt(target_free) <- -exp(lkel) * target_free",
+    "    f(target_free) <- 1",
+    "  })",
+    "}"
+  )
+  root <- .renameFixture(model)
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  plan <- tool$planModel(file, data.frame(from = "target_free", to = "target_unbound", stringsAsFactors = FALSE))
+  expect_identical(plan$problems, character(0))
+  expect_identical(
+    strsplit(plan$text, "\n")[[1]][6:8],
+    c(
+      "    target_unbound(0) <- 10",
+      "    d/dt(target_unbound) <- -exp(lkel) * target_unbound",
+      "    f(target_unbound) <- 1"
+    )
+  )
+})
+
 test_that("a name the model does not use, and an unknown model, are errors", {
   tool <- .renameTool()
   root <- .renameFixture()
