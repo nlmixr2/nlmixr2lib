@@ -34,6 +34,8 @@
 
 - Add Al-Kofahi 2021 hydrocortisone ([doi:10.1111/bcp.14470](https://doi.org/10.1111/bcp.14470)) -- children with classic congenital adrenal hyperplasia; an integrated PK-PD model of oral hydrocortisone, endogenous cortisol, 17-hydroxyprogesterone and androstenedione.
 
+- Add Shmarov 2022 psoriasis onset, flare and narrow-band UVB phototherapy QSP model ([doi:10.1371/journal.pcbi.1010267](https://doi.org/10.1371/journal.pcbi.1010267)) -- adults with mild to moderate plaque psoriasis receiving UVB phototherapy (registers `STIM_UVB_JCM2` and `STIM_DC_CELLSDAY`).
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - Add Hethey 2021 aluminium ([doi:10.1007/s00204-021-03107-y](https://doi.org/10.1007/s00204-021-03107-y)) -- whole-body PBTK in rats and human adults.
