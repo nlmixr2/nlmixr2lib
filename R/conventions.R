@@ -1625,6 +1625,12 @@
   fvasc = "fvasc"
 )
 
+# The stems a place can be fused to, longest first, so that `kpubr` is read as
+# `kpu` + `br`. The rate constants are left out: `kte` or `kmu` is a name of
+# its own.
+.fusedPlaceStems <- setdiff(names(.placeStems), c("k", "kt", "ktr"))
+.fusedPlaceStems <- .fusedPlaceStems[order(nchar(.fusedPlaceStems), decreasing = TRUE)]
+
 # The place a token of a name stands for, spelled out, or NULL. `fused` is TRUE
 # for the rest of a token whose start is the stem (`bc` of `vbc`): only there is
 # a trailing `c` the mark of a per-kg constant, and only there can a place that
@@ -1682,10 +1688,7 @@
     rest[short] <- unlist(places[short])
     return(.joinPlaceName(prefix, first, rest))
   }
-  # Longest stem first, so that `kpubr` is read as `kpu` + `br`.
-  # The rate constants are left out: `kte` or `kmu` is a name of its own.
-  fusedStems <- Filter(function(s) startsWith(first, s) && first != s, setdiff(names(.placeStems), c("k", "kt", "ktr")))
-  for (s in fusedStems[order(nchar(fusedStems), decreasing = TRUE)]) {
+  for (s in .fusedPlaceStems[startsWith(first, .fusedPlaceStems) & first != .fusedPlaceStems]) {
     place <- .spelledOutPlace(substring(first, nchar(s) + 1L), stem = s, fused = TRUE)
     if (!is.null(place)) {
       return(.joinPlaceName(prefix, s, c(place, rest)))

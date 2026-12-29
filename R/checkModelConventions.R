@@ -2842,62 +2842,77 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
-# Fixed-effect names assigned in the ini() block of every model file under
-# `root`, read from the source without building the model. Used to keep
-# unregistered-parameter-names.txt honest; it agrees with the iniDf thetas the
-# check above reads because ini() binds thetas only by `<-` / `=`.
-.iniAssignedNamesOnDisk <- function(root) {
+# Every model file under `root`, parsed, as a list named by model. Reading the
+# library from its source takes seconds; building every model takes the better
+# part of an hour.
+.parseModelFiles <- function(root) {
   files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  out <- lapply(files, function(f) {
-    nms <- character(0)
-    for (e in parse(f, keep.source = FALSE)) {
-      nms <- c(nms, .iniBlockAssignedNames(e))
-    }
-    nms <- unique(nms)
-    data.frame(model = rep(sub("[.]R$", "", basename(f)), length(nms)), name = nms, stringsAsFactors = FALSE)
-  })
-  do.call(rbind, out)
+  names(files) <- sub("[.]R$", "", basename(files))
+  lapply(files, parse, keep.source = FALSE)
 }
 
-# The parameter declarations a model carries, read from the source without
-# building the model, as .iniAssignedNamesOnDisk() reads its ini() names. The
-# check itself reads the same declaration from `ui$meta`; this is for the test
-# that keeps unregistered-parameter-names.txt honest, which must be able to
-# tell a declared name from an undeclared one without loading 8,000 models.
+# The body of the `ini` or `model` block of `model`, a function assigned in
+# `exprs` (one element of .parseModelFiles()), or NULL when it has none.
+.modelFileBlock <- function(exprs, block) {
+  for (e in exprs) {
+    fn <- if (is.call(e) && length(e) == 3L) e[[3L]]
+    if (is.call(fn) && identical(fn[[1L]], as.name("function")) && is.call(fn[[3L]])) {
+      for (st in as.list(fn[[3L]])) {
+        if (is.call(st) && identical(st[[1L]], as.name(block)) && length(st) >= 2L) {
+          return(st[[2L]])
+        }
+      }
+    }
+  }
+  NULL
+}
+
+# Fixed-effect names assigned in the ini() block of every model of `exprs`
+# (see .parseModelFiles()), read from the source without building the model.
+# Used to keep unregistered-parameter-names.txt honest; it agrees with the
+# iniDf thetas the check above reads because ini() binds thetas only by `<-` /
+# `=`.
+.iniAssignedNames <- function(exprs) {
+  nms <- lapply(exprs, function(x) {
+    unique(unlist(lapply(as.list(x), .iniBlockAssignedNames)))
+  })
+  data.frame(
+    model = rep(names(exprs), lengths(nms)),
+    name = as.character(unlist(nms, use.names = FALSE)),
+    stringsAsFactors = FALSE
+  )
+}
+
+# The parameter declarations every model of `exprs` carries, read from the
+# source as .iniAssignedNames() reads its ini() names. The check itself reads
+# the same declaration from `ui$meta`; this is for the test that keeps
+# unregistered-parameter-names.txt honest, which must be able to tell a
+# declared name from an undeclared one without building every model.
 #
 # Returns the explicit names and the patterns separately, per model, because a
 # declaration is per model: a name declared by one model says nothing about the
 # same name used bare in another.
-.paperSpecificDeclarationsOnDisk <- function(root) {
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  nameRows <- list()
-  patternRows <- list()
-  for (f in files) {
+.paperSpecificDeclarations <- function(exprs) {
+  specs <- lapply(exprs, function(x) {
     spec <- list(names = character(0), patterns = character(0))
-    for (e in parse(f, keep.source = FALSE)) {
+    for (e in x) {
       spec <- .declaredParameterSpec(e, spec)
     }
-    model <- sub("[.]R$", "", basename(f))
-    if (length(spec$names)) {
-      nameRows[[length(nameRows) + 1L]] <-
-        data.frame(model = model, name = unique(spec$names), stringsAsFactors = FALSE)
-    }
-    if (length(spec$patterns)) {
-      patternRows[[length(patternRows) + 1L]] <-
-        data.frame(model = model, pattern = unique(spec$patterns), stringsAsFactors = FALSE)
-    }
-  }
+    lapply(spec, unique)
+  })
+  nms <- lapply(specs, `[[`, "names")
+  pats <- lapply(specs, `[[`, "patterns")
   list(
-    names = if (length(nameRows)) {
-      do.call(rbind, nameRows)
-    } else {
-      data.frame(model = character(0), name = character(0))
-    },
-    patterns = if (length(patternRows)) {
-      do.call(rbind, patternRows)
-    } else {
-      data.frame(model = character(0), pattern = character(0))
-    }
+    names = data.frame(
+      model = rep(names(exprs), lengths(nms)),
+      name = as.character(unlist(nms, use.names = FALSE)),
+      stringsAsFactors = FALSE
+    ),
+    patterns = data.frame(
+      model = rep(names(exprs), lengths(pats)),
+      pattern = as.character(unlist(pats, use.names = FALSE)),
+      stringsAsFactors = FALSE
+    )
   )
 }
 
@@ -3184,6 +3199,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # Does this expression spell a binary inverse logit by hand? Returns the
 # deparsed offending expression, or NA.
 .handWrittenInverseLogit <- function(e) {
+  while (is.call(e) && length(e) == 2L && identical(e[[1L]], as.name("("))) {
+    e <- e[[2L]]
+  }
+  # Every template is a quotient. Asked first, because this runs on every call
+  # of a model and .stripParens() walks all of the call it is given.
+  if (!is.call(e) || !identical(e[[1L]], as.name("/"))) {
+    return(NA_character_)
+  }
   e <- .stripParens(e)
   for (spec in .inverseLogitTemplates) {
     if (!rxode2::.matchesLangTemplate(e, spec$tmpl)) {

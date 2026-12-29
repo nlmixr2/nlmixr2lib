@@ -286,20 +286,13 @@ test_that("no template in the library reads a symbol it never defines", {
   # references, and parsing all of it would take minutes, so the files are
   # scanned as text and only the templates are parsed.
   skip_on_cran()
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  fileLines <- lapply(files, readLines, warn = FALSE)
-  isTemplate <- vapply(
-    fileLines,
-    function(x) any(grepl('^\\s*reference\\s*<-\\s*"nlmixr2lib template"', x)),
-    logical(1)
-  )
+  ln <- .modelLines()
+  templates <- unique(ln$model[grepl('^\\s*reference\\s*<-\\s*"nlmixr2lib template"', ln$text)])
   # A template whose reference line is written another way (single quotes,
   # `=`, a line break) would fail the pattern and drop out of the loop below
   # unnoticed, so every file that names the reference must have matched it.
-  mentions <- vapply(fileLines, function(x) any(grepl("nlmixr2lib template", x, fixed = TRUE)), logical(1))
-  expect_identical(basename(files[mentions & !isTemplate]), character(0))
-  templates <- sub("[.]R$", "", basename(files[isTemplate]))
+  mentions <- unique(ln$model[grepl("nlmixr2lib template", ln$text, fixed = TRUE)])
+  expect_identical(setdiff(mentions, templates), character(0))
   # Update this count when a template is added or removed.
   expect_identical(length(templates), 44L)
   for (nm in templates) {
@@ -1413,18 +1406,9 @@ test_that("no model in the database uses a retired parameter name", {
   # Enumerating the map rather than spot-checking, so a newly retired name
   # fails here until every model is migrated (see CLAUDE.md: a contract that
   # quantifies over "every case" needs an enumerating test).
-  conv <- nlmixr2lib:::.nlmixr2libConventions()
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  src <- vapply(
-    list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE),
-    function(f) paste(readLines(f, warn = FALSE), collapse = "\n"),
-    character(1)
-  )
-  for (nm in names(conv$renamedParameters)) {
-    pat <- paste0("(^|[^A-Za-z0-9._])", nm, "[[:space:]]*<-")
-    expect_equal(sum(grepl(pat, src)), 0L, info = paste("retired name still used:", nm))
-  }
+  retired <- names(nlmixr2lib:::.nlmixr2libConventions()$renamedParameters)
+  used <- .modelAssignedNames(retired)
+  expect_identical(paste0(used$model, ": ", used$name, recycle0 = TRUE), character(0))
 })
 
 # ---- Issue #479: label claims "fixed" while the parameter is estimable -------
@@ -1738,16 +1722,9 @@ test_that("no model carries the retired lcl_time_max spelling", {
   # Retired 2026-12-01 in favour of `cl_time_max` (signed, bare) or
   # `lcl_time_emax` (log of the positive magnitude). Enumerates the model
   # sources so a new extraction that copies the old spelling fails here.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  offenders <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    src <- readLines(f, warn = FALSE)
-    if (any(grepl("(^|[^A-Za-z0-9._])(eta)?lcl_time_max([^A-Za-z0-9._]|$)", src))) {
-      offenders <- c(offenders, basename(f))
-    }
-  }
-  expect_equal(offenders, character(0))
+  ln <- .modelLinesWith("lcl_time_max")
+  hit <- grepl("(^|[^A-Za-z0-9._])(eta)?lcl_time_max([^A-Za-z0-9._]|$)", ln$text)
+  expect_equal(unique(ln$model[hit]), character(0))
 })
 
 test_that("the retired lcl_time_max is an error that names both replacements", {
@@ -1996,42 +1973,27 @@ test_that("a linear-in-time clearance with a covariate-style slope name is flagg
 test_that("no model in the database still uses a pre-#481 time-varying clearance name", {
   # Enumerating rather than spot-checking: a newly added model that reuses the
   # old spellings fails here until it is migrated.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  offenders <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    lines <- readLines(f, warn = FALSE)
-    start <- grep("^\\s*model\\(\\{", lines)
-    if (!length(start)) {
-      next
-    }
-    for (ln in lines[seq(start[1], length(lines))]) {
-      if (!grepl(nlmixr2lib:::.clearanceLhsPattern, ln)) {
-        next
-      }
-      rhs <- sub("#.*$", "", sub("^[^<]*<-", "", ln))
-      rhs <- gsub('"[^"]*"', "", rhs)
-      if (!grepl(nlmixr2lib:::.bareTimePattern, rhs, perl = TRUE)) {
-        next
-      }
-      # Same constant the checker uses, NOT a copy of its literal: when these
-      # were two literals, ratifying a new canonical updated one and left this
-      # test flagging the model that founded it.
-      if (grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, rhs)) {
-        next
-      }
-      offenders <- c(offenders, basename(f))
-    }
-  }
+  ln <- .modelLinesWith(c("cl", "<-"))
+  i <- grep(nlmixr2lib:::.clearanceLhsPattern, ln$text)
+  start <- .modelBlockStart("model")[ln$model[i]]
+  i <- i[!is.na(start) & ln$line[i] >= start]
+  rhs <- sub("#.*$", "", sub("^[^<]*<-", "", ln$text[i]))
+  rhs <- gsub('"[^"]*"', "", rhs)
+  # Same constant the checker uses, NOT a copy of its literal: when these
+  # were two literals, ratifying a new canonical updated one and left this
+  # test flagging the model that founded it.
+  hit <- grepl(nlmixr2lib:::.bareTimePattern, rhs, perl = TRUE) &
+    !grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, rhs)
+  offenders <- ln$model[i][hit]
   # The deliberate exclusions are a different structure (diurnal cosine,
   # circadian clock offset, a lag state). The two lag-state files share
   # `clag_p_b_co2 <- lagState(t, ...)`, the delayed brain-CO2 lookup of the
   # Mann 2022 central chemoreflex.
   allowed <- c(
-    "Bienczak_2016_nevirapine.R",
-    "Chakravartula_2024_fentanyl_pediatric.R",
-    "Hayashi_1998_epoetinBeta.R",
-    "Mann_2022_respiratory_physiology.R"
+    "Bienczak_2016_nevirapine",
+    "Chakravartula_2024_fentanyl_pediatric",
+    "Hayashi_1998_epoetinBeta",
+    "Mann_2022_respiratory_physiology"
   )
   expect_equal(sort(unique(setdiff(offenders, allowed))), character(0))
 })
@@ -2119,17 +2081,10 @@ test_that("provenance kept alongside fixed() is not flagged as redundant", {
 
 test_that("no model in the database repeats fixed() in its label", {
   # Enumerating: the database was cleaned in one pass, so any hit is new.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   pat <- paste0("<-\\s*fixed\\(.*\\)\\s*;\\s*label\\(\"[^\"]*", "\\bfixed(?![- ](?:effects?|dose|dosing))\\b")
-  offenders <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    src <- readLines(f, warn = FALSE)
-    if (any(grepl(pat, src, perl = TRUE, ignore.case = TRUE))) {
-      offenders <- c(offenders, basename(f))
-    }
-  }
-  expect_equal(sort(offenders), character(0))
+  ln <- .modelLinesWith("<-")
+  hit <- grepl(pat, ln$text, perl = TRUE, ignore.case = TRUE)
+  expect_equal(unique(ln$model[hit]), character(0))
 })
 
 
@@ -2217,21 +2172,17 @@ test_that("generic models' placeholder units are exempt", {
 
 test_that("no model in the database uses a non-canonical unit spelling", {
   # Enumerating: a newly added model with time = "hour" fails here.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   bad <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    src <- paste(readLines(f, warn = FALSE), collapse = "\n")
-    for (fld in c("time", "dosing")) {
-      map <- if (fld == "time") conv$timeUnitSpellings else conv$doseUnitSpellings
-      m <- regmatches(src, regexpr(sprintf('%s\\s*=\\s*"[^"]*"', fld), src))
-      if (!length(m)) {
-        next
-      }
-      val <- sub('.*"([^"]*)".*', "\\1", m)
-      if (tolower(val) %in% names(map)) bad <- c(bad, paste0(basename(f), ": ", fld, "=", val))
-    }
+  for (fld in c("time", "dosing")) {
+    ln <- .modelLinesWith(c(fld, "="))
+    map <- if (fld == "time") conv$timeUnitSpellings else conv$doseUnitSpellings
+    m <- regexpr(sprintf('%s\\s*=\\s*"[^"]*"', fld), ln$text)
+    model <- ln$model[m > 0L]
+    val <- sub('.*"([^"]*)".*', "\\1", regmatches(ln$text, m))
+    # The first in each file is the one in `units`.
+    hit <- !duplicated(model) & tolower(val) %in% names(map)
+    bad <- c(bad, paste0(model[hit], ": ", fld, "=", val[hit], recycle0 = TRUE))
   }
   expect_equal(sort(unique(bad)), character(0))
 })
@@ -2251,53 +2202,28 @@ test_that("no ini() line carries a quoted trailing comment rxode2 would promote 
   # so never runs the promotion -- the build goes green while the test suite
   # fails. Moein_2024_apitolisib_human.R hit this on an eta line quoting the
   # Online Resource text. Fix by using single quotes inside the comment.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  bad <- character(0)
-  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
-    lines <- readLines(f, warn = FALSE)
-    inIni <- FALSE
-    for (i in seq_along(lines)) {
-      ln <- lines[[i]]
-      if (grepl("^\\s*ini\\(\\{", ln)) {
-        inIni <- TRUE
-        next
-      }
-      if (grepl("^\\s*model\\(\\{", ln)) {
-        inIni <- FALSE
-      }
-      if (!inIni) {
-        next
-      }
-      # A standalone comment line is not attached to a parameter, and a line
-      # that already calls label() is not promoted.
-      if (grepl("^\\s*#", ln)) {
-        next
-      }
-      if (grepl("label(", ln, fixed = TRUE)) {
-        next
-      }
-      # Locate the first # that is not itself inside a string literal.
-      chars <- strsplit(ln, "", fixed = TRUE)[[1]]
-      nq <- 0L
-      hash <- 0L
-      for (k in seq_along(chars)) {
-        if (chars[[k]] == '"') {
-          nq <- nq + 1L
-        } else if (chars[[k]] == "#" && nq %% 2L == 0L) {
-          hash <- k
-          break
-        }
-      }
-      if (hash == 0L) {
-        next
-      }
-      if (grepl('"', substring(ln, hash), fixed = TRUE)) {
-        bad <- c(bad, paste0(basename(f), ":", i))
-      }
-    }
-  }
-  expect_equal(sort(bad), character(0))
+  expect_equal(.promotedQuoteLines(.modelLines()), character(0))
+})
+
+test_that("the quoted-trailing-comment sweep finds the comment rxode2 would promote", {
+  text <- c(
+    "f <- function() {",
+    'x <- 1 # says "before ini"',
+    "  ini({",
+    '    # a whole-line comment says "this"',
+    '    lcl <- 1 # Table 1 says "typical"',
+    '    lvc <- 1; label("Volume (L)") # Table 1 says "typical"',
+    '    lka <- 1 # Table 1',
+    '    s <- "# not a comment" # but this "is"',
+    '    q <- "a # b"',
+    "  })",
+    "  model({",
+    '    cl <- exp(lcl) # says "after ini"',
+    "  })",
+    "}"
+  )
+  ln <- list(text = text, model = rep("M", length(text)), line = seq_along(text))
+  expect_identical(.promotedQuoteLines(ln), c("M:5", "M:8"))
 })
 
 # Within-subject random-effect levels. `etaiov_<param>_<occ>` (inter-occasion)
@@ -2566,21 +2492,13 @@ test_that("no model in the database binds an unregistered fm_ parameter", {
   # Enumerating: a newly added model using a new or respelled pathway fails
   # here. The candidate set is derived from the tree rather than listed, so a
   # new model file is picked up without editing this test.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   conv <- nlmixr2lib:::.nlmixr2libConventions()
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  candidates <- Filter(
-    function(f) {
-      any(grepl("\\bfm_[A-Za-z0-9_]+", readLines(f, warn = FALSE), perl = TRUE))
-    },
-    files
-  )
+  ln <- .modelLines()
+  candidates <- unique(ln$model[grepl("\\bfm_[A-Za-z0-9_]+", ln$text, perl = TRUE)])
   # If this drops to zero the test has stopped testing anything.
   expect_gte(length(candidates), 1L)
   bad <- character(0)
-  for (f in candidates) {
-    nm <- sub("[.]R$", "", basename(f))
+  for (nm in candidates) {
     ui <- suppressMessages(suppressWarnings(
       nlmixr2est::nlmixr(readModelDb(nm))
     ))
@@ -2733,71 +2651,26 @@ test_that("no shipped model disagrees with its own logit back-transform", {
   #
   # Deliberately no skip_on_cran(): a check that silently skips is worse than
   # no check, because it reports green over an unexamined library.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  expect_gt(length(files), 100L) # the sweep must actually have inputs
+  bodies <- lapply(.modelExprs(), nlmixr2lib:::.modelFileBlock, block = "ini")
+  expect_gt(length(bodies), 100L) # the sweep must actually have inputs
+  offenders <- lapply(bodies, .logitLabelOffenders)
+  expect_identical(offenders[lengths(offenders) > 0L], stats::setNames(list(), character(0)))
+})
 
-  # `logitfoo <- 1.56;  label("... F = 0.826 ...")`  and the forward-transform
-  # spelling `logitfoo <- logit(0.826); label(...)`.
-  pat <- paste0(
-    "^\\s*([A-Za-z_.][A-Za-z0-9_.]*)\\s*<-\\s*",
-    "(logit\\(\\s*[-0-9.eE]+\\s*\\)|-?[0-9.]+(?:[eE][-+]?[0-9]+)?)\\s*;"
-  )
-  offenders <- character(0)
-  for (f in files) {
-    for (ln in readLines(f, warn = FALSE)) {
-      m <- regmatches(ln, regexec(pat, ln, perl = TRUE))[[1]]
-      if (!length(m)) {
-        next
-      }
-      nm <- m[[2]]
-      if (!grepl("logit", nm, ignore.case = TRUE)) {
-        next
-      }
-      if (grepl("^eta", nm)) {
-        next
-      }
-      raw <- m[[3]]
-      est <- if (grepl("^logit\\(", raw)) {
-        p <- as.numeric(gsub("[^-0-9.eE]", "", raw))
-        if (!is.finite(p) || p <= 0 || p >= 1) {
-          next
-        }
-        log(p / (1 - p))
-      } else {
-        as.numeric(raw)
-      }
-      if (!is.finite(est)) {
-        next
-      }
-      lbl <- sub("^.*?label\\(\\s*\"", "", ln)
-      lbl <- sub("\"\\s*\\).*$", "", lbl)
-      docs <- nlmixr2lib:::.labelDocumentedProportions(lbl)
-      docs <- docs[abs(docs - est) > 1e-9]
-      if (!length(docs)) {
-        next
-      }
-      pos <- nlmixr2lib:::.expit(est)
-      neg <- nlmixr2lib:::.expit(-est)
-      if (any(abs(pos - docs) <= 0.005) || any(abs(neg - docs) <= 0.005)) {
-        next
-      }
-      offenders <- c(
-        offenders,
-        sprintf(
-          "%s: %s = %g -> expit %.4f / %.4f, label says %s",
-          basename(f),
-          nm,
-          est,
-          pos,
-          neg,
-          paste(docs, collapse = ", ")
-        )
-      )
-    }
-  }
-  expect_equal(offenders, character(0))
+test_that("the logit back-transform sweep goes red on a label the estimate contradicts", {
+  # 1.56 back-transforms to 0.826, and -1.56 to 0.174.
+  found <- .logitLabelOffenders(quote({
+    logitfdepot <- 1.56; label("Bioavailability F = 0.826 (unitless)")
+    logitfa <- 1.56
+    label("Fraction absorbed F = 0.5 (unitless)")
+    logitfb <- logit(0.3); label("Fraction F = 0.3 (unitless)")
+    logitfc <- logit(0.3); label("Fraction F = 0.9 (unitless)")
+    logitfd <- 1.56; label("Fraction F = 0.174 (unitless)")
+    etalogitfa ~ 0.1
+    lcl <- 1.56; label("Clearance, F = 0.5 (L/h)")
+  }))
+  expect_match(found, "^logit(fa|fc) = ")
+  expect_length(found, 2L)
 })
 
 # Hand-written inverse logit -------------------------------------------------
@@ -2922,9 +2795,7 @@ test_that("no shipped model spells an inverse logit by hand", {
   # Enumerating over the source text, like the sibling register sweeps.
   # Deliberately no skip_on_cran(): a check that silently skips reports green
   # over an unexamined library.
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  bodies <- .modelDbModelBodies(root)
+  bodies <- Filter(Negate(is.null), .modelBlocks())
   expect_gt(length(bodies), 100L)
   offenders <- character(0)
   for (nm in names(bodies)) {
@@ -3048,13 +2919,11 @@ test_that("the Redhi form and a plain exponent raise no offset issue", {
 })
 
 test_that("no shipped model offsets a covariate exponent", {
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  bodies <- .modelDbModelBodies(root)
+  bodies <- Filter(Negate(is.null), .modelBlocks())
   expect_gt(length(bodies), 100L)
   # The Redhi form must be in the walked set, or the negative case above is
   # not what keeps it out of the offenders.
-  expect_true("Redhi_2026_berzosertib_human.R" %in% names(bodies))
+  expect_true("Redhi_2026_berzosertib_human" %in% names(bodies))
   offenders <- character(0)
   for (nm in names(bodies)) {
     for (h in nlmixr2lib:::.offsetExponentOffenders(bodies[[nm]])) {
@@ -3199,19 +3068,9 @@ test_that("probOutputRegex accepts every prob_ output shipped in the library", {
   # Enumerating test: a newly-added prob_ output that violates the shape
   # fails here rather than silently shipping a convention warning.
   conv <- nlmixr2lib:::.nlmixr2libConventions()
-  files <- list.files(
-    system.file("modeldb", package = "nlmixr2lib"),
-    pattern = "\\.R$",
-    recursive = TRUE,
-    full.names = TRUE
-  )
-  used <- character()
-  for (f in files) {
-    ln <- readLines(f, warn = FALSE)
-    m <- regmatches(ln, regexpr("^\\s+prob_[A-Za-z0-9_]+(?= ~)", ln, perl = TRUE))
-    if (length(m)) used <- c(used, trimws(m))
-  }
-  used <- sort(unique(used))
+  text <- .modelLines()$text
+  used <- regmatches(text, regexpr("^\\s+prob_[A-Za-z0-9_]+(?= ~)", text, perl = TRUE))
+  used <- sort(unique(trimws(used)))
   expect_gt(length(used), 30L)
   expect_true(
     all(grepl(conv$probOutputRegex, used)),
@@ -4240,10 +4099,8 @@ test_that("unregistered-parameter-names.txt is sorted, unique and lists no regis
 test_that("no model file abbreviates a place in a parameter name, apart from the names that predate the rule", {
   # Reads every model file, so it stays out of CRAN runs.
   skip_on_cran()
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   used <- setdiff(
-    unique(nlmixr2lib:::.iniAssignedNamesOnDisk(root)$name),
+    unique(.modelIniNames()$name),
     nlmixr2lib:::.loadUnregisteredParameterNames()
   )
   spelled <- vapply(
@@ -4258,11 +4115,9 @@ test_that("no model file abbreviates a place in a parameter name, apart from the
 test_that("unregistered-parameter-names.txt matches the unregistered names the model files use", {
   # Reads every model file, so it stays out of CRAN runs.
   skip_on_cran()
-  root <- system.file("modeldb", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   stems <- nlmixr2lib:::.registeredParameterStems()
-  onDisk <- nlmixr2lib:::.iniAssignedNamesOnDisk(root)
+  onDisk <- .modelIniNames()
   used <- unique(onDisk$name)
   unregistered <- used[!vapply(used, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
   unregistered <- setdiff(unregistered, names(conv$renamedParameters))
@@ -4271,7 +4126,7 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
   # accepts at info severity. Declarations are per model, so this works on
   # (model, name) pairs: a name declared by one model is still a finding when
   # another uses it bare.
-  decl <- nlmixr2lib:::.paperSpecificDeclarationsOnDisk(root)
+  decl <- nlmixr2lib:::.paperSpecificDeclarations(.modelExprs())
   declared <- paste(decl$names$model, decl$names$name, sep = "\r")
   pairs <- onDisk[onDisk$name %in% unregistered, , drop = FALSE]
   pairs <- pairs[!(paste(pairs$model, pairs$name, sep = "\r") %in% declared), , drop = FALSE]

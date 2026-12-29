@@ -575,9 +575,10 @@
 
 # The models an expression refers to: by a model name written as a string,
 # or through a variable that holds one (`mod_rat <- readModelDb("...")`).
-.modelsReferencedIn <- function(e, models, modelVars) {
-  viaVars <- unlist(modelVars[intersect(.symbolsRead(e), names(modelVars))], use.names = FALSE)
-  intersect(unique(c(.stringsIn(e), viaVars)), models)
+# `read` is the symbols it reads (see .symbolsRead()) and `calls` its calls.
+.modelsReferencedIn <- function(e, models, modelVars, read, calls) {
+  viaVars <- unlist(modelVars[intersect(read, names(modelVars))], use.names = FALSE)
+  intersect(unique(c(.stringsIn(if (is.call(e)) calls else e), viaVars)), models)
 }
 
 # Does an expression call `fn` anywhere?
@@ -631,10 +632,11 @@
   if (isAssign && length(e) == 3L && is.name(e[[2]])) as.character(e[[2]])
 }
 
-# For each top-level expression: the registry models it refers to (`refs`),
+# For each top-level expression, whose calls are `calls` (see .callsIn()): the
+# registry models it refers to (`refs`),
 # whether it defines or reads a model the article defines itself (`inline`),
 # the variable it assigns (`lhs`) and the symbols it reads (`symbols`).
-.articleModelRefs <- function(exprs, models) {
+.articleModelRefs <- function(exprs, models, calls = lapply(exprs, .callsIn)) {
   modelVars <- list()
   inlineVars <- character(0)
   out <- vector("list", length(exprs))
@@ -644,9 +646,12 @@
     # An inline model's own variables (`ntr <- mtt * ktr - 1`) can share a
     # name with an article variable that holds registry models.
     defines <- .definesInlineModel(e)
-    refs <- if (defines) character(0) else .modelsReferencedIn(e, models, modelVars)
+    read <- if (is.call(e)) .symbolsRead(calls[[i]]) else .symbolsRead(e)
+    refs <- if (defines) character(0) else .modelsReferencedIn(e, models, modelVars, read, calls[[i]])
     modelVars <- .recordModelVar(e, refs, modelVars)
-    symbols <- unique(.symbolsRead(if (is.null(lhs)) e else e[[3]]))
+    # An assignment reads its operator and the variable it assigns first; the
+    # rest is what its value reads.
+    symbols <- unique(if (is.null(lhs)) read else read[-(1:2)])
     out[[i]] <- list(
       refs = refs,
       lhs = lhs,
@@ -723,21 +728,22 @@
 #' @noRd
 articleDoseCmts <- function(rmd, models) {
   exprs <- .articleDoseExprs(rmd)
-  vars <- .stringVarsIn(exprs)
-  info <- .articleModelRefs(exprs, models)
+  calls <- lapply(exprs, .callsIn)
+  vars <- .stringVarsIn(calls)
+  info <- .articleModelRefs(exprs, models, calls)
   doseFns <- .doseFunctions(exprs, vars)
   topColumns <- .assembleColumns(exprs)
   current <- NULL
   rows <- list()
   for (i in seq_along(exprs)) {
-    rec <- .doseRecordsIn(exprs[[i]], vars)
-    for (b in .nestedColumnRecords(exprs[[i]])) {
+    rec <- .doseRecordsIn(calls[[i]], vars)
+    for (b in .nestedColumnRecords(calls[[i]])) {
       rec <- .doseRecordsIn(b, vars, rec)
     }
     for (tc in topColumns) {
       if (tc$at == i) rec <- .doseRecordsIn(tc$record, vars, rec)
     }
-    rec <- .doseFunctionCallsIn(exprs[[i]], doseFns, vars, rec)
+    rec <- .doseFunctionCallsIn(calls[[i]], doseFns, vars, rec)
     if (length(rec)) {
       rec <- unique(do.call(rbind, rec))
       own <- .doseOwners(info, i, current, models)
@@ -770,19 +776,18 @@ articleDoseCmts <- function(rmd, models) {
   structure(out, unreadable = attr(exprs, "unreadable"))
 }
 
-# The ODE states a model file declares with `d/dt()`, in file order, then
+# The ODE states a model({}) body declares with `d/dt()`, in order, then
 # the compartments of a `linCmt()` solution, which rxode2 names depot and
 # central (depot only when the solution has an absorption rate; an article
 # that doses a depot the model lacks fails to render, so listing it here
 # changes no result).
-.declaredStates <- function(file) {
-  mb <- .probeModelBlockOfFile(file)
+.declaredStates <- function(mb) {
   st <- character(0)
   for (i in seq_along(mb)[-1]) {
     x <- mb[[i]]
     if (is.call(x) && length(x) == 3L && .probeIsDdt(x[[2]])) st <- c(st, .ddtStateName(x[[2]]))
   }
-  if (.hasCallTo(mb, "linCmt")) {
+  if ("linCmt" %in% all.names(mb)) {
     st <- c(st, "depot", "central")
   }
   unique(st)
@@ -791,11 +796,11 @@ articleDoseCmts <- function(rmd, models) {
 # The model state each credited dose names, NA where it names none: a name
 # must be one of the model's states (see .declaredStates()), and "#<n>" is
 # the model's n-th state in rxode2's order.
-.articleDoseStates <- function(d, files) {
+.articleDoseStates <- function(d, blocks) {
   out <- rep(NA_character_, nrow(d))
   for (m in unique(d$model)) {
     i <- d$model == m
-    states <- .declaredStates(files[basename(files) == paste0(m, ".R")])
+    states <- .declaredStates(blocks[[m]])
     out[i & d$cmt %in% states] <- d$cmt[i & d$cmt %in% states]
     num <- i & !is.na(d$cmt) & startsWith(d$cmt, "#")
     if (any(num)) {
@@ -848,7 +853,7 @@ articleDoseCmts <- function(rmd, models) {
 #'   whose doses may be missing from `gaps`.
 #' @noRd
 articleDoseGaps <- function(articleDir, db, exempt, noArticle = character(0)) {
-  files <- list.files(system.file("modeldb", package = "nlmixr2lib"), "[.]R$", recursive = TRUE, full.names = TRUE)
+  blocks <- .modelBlocks()
   named <- db[!is.na(db$vignette), c("name", "vignette")]
   articles <- unique(named$vignette)
   rmds <- .articlePaths(articles, c(articleDir, dirname(articleDir)))
@@ -882,7 +887,7 @@ articleDoseGaps <- function(articleDir, db, exempt, noArticle = character(0)) {
     if (!nrow(d)) {
       next
     }
-    d$state <- .articleDoseStates(d, files)
+    d$state <- .articleDoseStates(d, blocks)
     # A name written in the record that the credited model lacks; most are
     # states of another model the article solves, and are dropped below.
     lit <- is.na(d$state) & d$via == "literal" & !is.na(d$cmt) & !startsWith(d$cmt, "#")
@@ -903,7 +908,7 @@ articleDoseGaps <- function(articleDir, db, exempt, noArticle = character(0)) {
     c(list(data.frame(article = character(0), cmt = character(0), record = character(0))), unknown)
   )
   if (nrow(unknown)) {
-    unknown <- unknown[!unknown$cmt %in% unlist(lapply(files, .declaredStates)), ]
+    unknown <- unknown[!unknown$cmt %in% unlist(lapply(blocks, .declaredStates)), ]
   }
   unknown <- unknown[!duplicated(unknown[, c("article", "cmt")]), ]
   isExempt <- paste(all$model, all$state) %in% paste(exempt$model, exempt$state)
