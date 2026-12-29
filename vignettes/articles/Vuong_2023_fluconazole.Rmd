@@ -1,0 +1,590 @@
+---
+title: "Fluconazole (Vuong 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluconazole (Vuong 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Vuong_2023_fluconazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Vuong_2023_fluconazole"))$description`
+* Source: [PAGE 31 (2023) Abstr 10666](https://www.page-meeting.org/?abstract=10666)
+
+This extraction is based solely on the PAGE 31 (2023) conference abstract. A
+subsequent full journal article describing this individual patient data
+meta-analysis was published in 2026 (Vuong ML, Elkayal O, Van Daele R, et al.
+A fluconazole population pharmacokinetics study to improve target attainment
+in critically ill patients. *Infection* 2026;54(1):299-313;
+doi:10.1007/s15010-025-02663-0) and was not used for this extraction.
+
+# Population
+
+Vuong et al. (2023) performed an individual patient data meta-analysis pooling
+eight prospective observational pharmacokinetic studies of intravenous
+fluconazole across eight clinical centres. The analysis dataset comprised 177
+critically ill adult patients admitted to the intensive care unit (ICU),
+contributing 1,616 plasma fluconazole samples, of which 392 (24.3%) were
+trough concentrations.
+
+Baseline age, total body weight, sex, race/ethnicity, CRRT subgroup size, and
+individual dosing regimens are not tabulated in the conference abstract. The
+abstract reports the ranges and reference values of the two retained
+time-varying covariates: lean body mass calculated using Boer's 1984 formula
+(labelled FFM in the abstract; range 31.97-87.44 kg, reference 58.05 kg) and
+estimated glomerular filtration rate calculated using the CKD-EPI equation
+(range 6.38-257.30 mL/min/1.73 m^2, reference 91.55 mL/min/1.73 m^2). Observed
+trough target attainment of 7.5 vs 15 mg/L (corresponding to unbound
+AUC/MIC >= 100 for MIC values of 2 and 4 mg/L, assuming 11-12% plasma protein
+binding) was 64% vs 18% on day 1 and 81% vs 53% across the overall treatment
+period. The model was fitted in NONMEM 7.5 using two-way stepwise covariate
+modelling (alpha_forward = 0.010, alpha_backward = 0.001) with median
+imputation for missing patient-level covariates and evaluated via a
+prediction-corrected visual predictive check (pcVPC, 1,000 replicates).
+
+The same metadata are available programmatically via
+`readModelDb("Vuong_2023_fluconazole")()$population`.
+
+# Source trace
+
+Every `ini()` parameter carries an in-file trailing source comment in
+`inst/modeldb/specificDrugs/Vuong_2023_fluconazole.R`. The table below collects
+all parameters and structural equations together with their locations in the
+PAGE 31 (2023) abstract.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl_crrt_on` (`CL_CRRT`) | `log(1.71)` (1.71 L/h, RSE 8.1%) | PAGE 31 Abstr 10666, Results |
+| `lcl_crrt_off` (`CL_no CRRT`) | `log(0.66)` (0.66 L/h, RSE 4.9%) | PAGE 31 Abstr 10666, Results and Eq. 2 |
+| `lq` (`Q`) | `log(9.40)` (9.40 L/h, RSE 31.4%) | PAGE 31 Abstr 10666, Results |
+| `lvc` (`Vc`) | `log(42.5)` (42.5 L, RSE 7.5%) | PAGE 31 Abstr 10666, Results and Eq. 1 |
+| `lvp` (`Vp`) | `log(7.4)` (7.4 L, RSE 38.1%) | PAGE 31 Abstr 10666, Results |
+| `e_lbm_vc` | `1.26` | PAGE 31 Abstr 10666, Eq. 1: `(FFM/58.05 kg)^1.26` |
+| `e_crcl_cl_crrt_off` | `0.696` | PAGE 31 Abstr 10666, Eq. 2: `(eGFR_CKD-EPI/91.55)^0.696` |
+| `etalcl_crrt_on` | `log(1 + 0.456^2)` (0.1889; 45.6% CV) | PAGE 31 Abstr 10666, Results |
+| `etalcl_crrt_off` | `0.216` (49.1% CV) | PAGE 31 Abstr 10666, Eq. 2 (`N(0, 0.216)`) and Results |
+| `etalvc` | `0.265` (55.1% CV) | PAGE 31 Abstr 10666, Eq. 1 (`N(0, 0.265)`) and Results |
+| `addSd` | `0.796` mg/L | PAGE 31 Abstr 10666, Results (`+/-0.796 mg/L`) |
+| `propSd` | `0.139` (13.9% CV) | PAGE 31 Abstr 10666, Results (`13.9% CV`) |
+| `cl` piecewise CRRT switch | `cl_crrt_on * RRT_CRRT_ACTIVE + cl_crrt_off * (1 - RRT_CRRT_ACTIVE)` | PAGE 31 Abstr 10666, Results and Eq. 2 |
+| `vc` covariate model | `exp(lvc + etalvc) * (LBM / 58.05)^e_lbm_vc` | PAGE 31 Abstr 10666, Eq. 1 |
+| `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment IV model | PAGE 31 Abstr 10666, Results |
+| `Cc` and combined RUV | `central / vc`, `add(addSd) + prop(propSd)` | PAGE 31 Abstr 10666, Results |
+
+# Virtual cohort
+
+Original patient-level data and dosing regimens are not published in the
+abstract. Two virtual cohorts are constructed below:
+
+1. **Deterministic covariate-extreme cohort** (6 single-subject arms): single
+   400 mg IV infusion over 1 h evaluated at the four covariate boundary values
+   for which the abstract reports exact `Vc`, `CL_no CRRT`, and elimination
+   half-life (`t1/2,e`), plus the typical non-CRRT and on-CRRT reference
+   subjects.
+2. **Stochastic ICU multi-dose cohort** (150 virtual subjects per arm across
+   4 clinical scenarios): standard ICU IV fluconazole dosing (800 mg loading
+   dose at 0 h followed by 400 mg q24h over 1 h for 7 days) across typical
+   non-CRRT, augmented renal clearance (eGFR 180 mL/min/1.73 m^2), continuous
+   CRRT, and a time-varying CRRT discontinuation scenario (on CRRT for 0-48 h,
+   then off CRRT with eGFR 30 mL/min/1.73 m^2 from 48-168 h).
+
+```{r cohort}
+set.seed(202310666L)
+
+# 1. Deterministic covariate-extreme cohort for exact half-life and parameter checks.
+typ_scenarios <- tibble::tibble(
+  id              = 1:6,
+  treatment       = c(
+    "Low LBM (31.97 kg, no CRRT)",
+    "High LBM (87.44 kg, no CRRT)",
+    "Low eGFR (6.38, no CRRT)",
+    "High eGFR (257.30, no CRRT)",
+    "Reference (no CRRT)",
+    "Reference (on CRRT)"
+  ),
+  LBM             = c(31.97, 87.44, 58.05, 58.05, 58.05, 58.05),
+  CRCL            = c(91.55, 91.55, 6.38,  257.30, 91.55, 91.55),
+  RRT_CRRT_ACTIVE = c(0L,    0L,    0L,    0L,     0L,    1L)
+)
+
+# Observation grid spanning 0-1500 h so even the 346 h half-life arm captures
+# >4 terminal half-lives cleanly for PKNCA lambda.z estimation.
+obs_times_typ <- sort(unique(c(
+  0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24,
+  seq(36, 240, by = 12),
+  seq(264, 1500, by = 24)
+)))
+
+doses_typ <- typ_scenarios |>
+  dplyr::mutate(time = 0, amt = 400, dur = 1, evid = 1L, cmt = "central")
+
+obs_typ <- typ_scenarios |>
+  tidyr::crossing(time = obs_times_typ) |>
+  dplyr::mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+
+events_typ <- dplyr::bind_rows(doses_typ, obs_typ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+
+# 2. Stochastic ICU multi-dose cohort (n = 150 per arm, <= 200 cap).
+make_icu_cohort <- function(n, treatment, lbm_val, crcl_val,
+                            crrt_switch_time = NA_real_, crrt_initial = 0L,
+                            id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    treatment = treatment,
+    LBM       = lbm_val,
+    CRCL      = crcl_val
+  )
+
+  dose_times <- seq(0, 144, by = 24)
+  dose_amts  <- c(800, rep(400, length(dose_times) - 1L))
+  doses <- subj |>
+    tidyr::crossing(tibble::tibble(time = dose_times, amt = dose_amts)) |>
+    dplyr::mutate(dur = 1, evid = 1L, cmt = "central")
+
+  obs_times <- sort(unique(c(
+    seq(0, 168, by = 4),
+    dose_times,
+    dose_times + 1
+  )))
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      RRT_CRRT_ACTIVE = if (is.na(crrt_switch_time)) {
+        as.integer(crrt_initial)
+      } else {
+        ifelse(time < crrt_switch_time, as.integer(crrt_initial), as.integer(1L - crrt_initial))
+      }
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  ev
+}
+
+n_per_arm <- 150L
+events_pop <- dplyr::bind_rows(
+  make_icu_cohort(n_per_arm, "Typical non-CRRT (eGFR 91.55)", 58.05, 91.55,
+                  crrt_initial = 0L, id_offset = 0L),
+  make_icu_cohort(n_per_arm, "ARC non-CRRT (eGFR 180)",       58.05, 180.0,
+                  crrt_initial = 0L, id_offset = n_per_arm),
+  make_icu_cohort(n_per_arm, "Continuous CRRT",               58.05, 91.55,
+                  crrt_initial = 1L, id_offset = 2L * n_per_arm),
+  make_icu_cohort(n_per_arm, "CRRT stopped at 48 h (eGFR 30)", 58.05, 30.0,
+                  crrt_switch_time = 48, crrt_initial = 1L, id_offset = 3L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events_pop[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Vuong_2023_fluconazole")
+
+# Deterministic typical-value solve across covariate extremes (tight tolerances
+# for exact parameter and half-life checks).
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("treatment", "LBM", "CRCL", "RRT_CRRT_ACTIVE"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Stochastic ICU cohort solve (IIV active; LOCF interpolation for time-varying
+# CRRT state).
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = events_pop,
+  keep = c("treatment", "LBM", "CRCL", "RRT_CRRT_ACTIVE"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pop$Cc),
+  all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc))
+)
+```
+
+# Covariate effects and concentration-time profiles
+
+The conference abstract contains no embedded figures. Two diagnostic plots are
+provided instead: (1) a verification of the analytical `Vc`, `CL_no CRRT`, and
+terminal elimination half-life (`t1/2,e`) curves against the four numeric
+covariate-boundary values printed in the abstract, and (2) stochastic
+concentration-time profiles across ICU renal-function and CRRT scenarios
+relative to the abstract's trough targets (`7.5` and `15 mg/L`).
+
+```{r figure-covariates}
+# Verify analytical two-compartment beta half-life across the abstract's
+# reported LBM and CKD-EPI eGFR ranges.
+calc_t_half <- function(cl, vc, q = 9.40, vp = 7.4) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  ksum <- k10 + k12 + k21
+  beta <- 0.5 * (ksum - sqrt(ksum^2 - 4 * k10 * k21))
+  log(2) / beta
+}
+
+lbm_grid <- tibble::tibble(
+  panel = "Boer LBM effect (eGFR = 91.55, no CRRT)",
+  x     = seq(31.97, 87.44, length.out = 100),
+  t_half = calc_t_half(0.66, 42.5 * (x / 58.05)^1.26)
+)
+
+egfr_grid <- tibble::tibble(
+  panel = "CKD-EPI eGFR effect (LBM = 58.05 kg, no CRRT)",
+  x     = seq(6.38, 257.30, length.out = 200),
+  t_half = calc_t_half(0.66 * (x / 91.55)^0.696, 42.5)
+)
+
+pub_pts <- tibble::tibble(
+  panel  = c(
+    "Boer LBM effect (eGFR = 91.55, no CRRT)",
+    "Boer LBM effect (eGFR = 91.55, no CRRT)",
+    "CKD-EPI eGFR effect (LBM = 58.05 kg, no CRRT)",
+    "CKD-EPI eGFR effect (LBM = 58.05 kg, no CRRT)"
+  ),
+  x      = c(31.97, 87.44, 6.38, 257.30),
+  t_half = c(28.8,  82.1,  346.0, 25.7)
+)
+
+dplyr::bind_rows(lbm_grid, egfr_grid) |>
+  ggplot(aes(x, t_half)) +
+  geom_line(linewidth = 0.8, colour = "#1b6ca8") +
+  geom_point(data = pub_pts, aes(x, t_half), size = 3, colour = "#c0392b") +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    x = "Covariate value (LBM in kg; eGFR in mL/min/1.73 m^2)",
+    y = "Terminal elimination half-life (h)",
+    title = "Covariate sensitivity of fluconazole elimination half-life",
+    caption = "Blue lines: packaged two-compartment model; red points: published boundary values in Vuong 2023 Results."
+  ) +
+  theme_bw()
+```
+
+```{r figure-icu-profiles}
+sim_summary <- sim_pop |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+sim_summary |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "#1b6ca8") +
+  geom_line(linewidth = 0.8, colour = "#1b6ca8") +
+  geom_hline(yintercept = 7.5, linetype = "dashed", colour = "#27ae60") +
+  geom_hline(yintercept = 15.0, linetype = "dotted", colour = "#c0392b") +
+  facet_wrap(~treatment, scales = "fixed") +
+  labs(
+    x = "Time (h)",
+    y = "Fluconazole plasma Cc (mg/L)",
+    title = "Simulated ICU fluconazole profiles (800 mg load, then 400 mg q24h IV)",
+    caption = "Median and 5th-95th percentiles (n = 150/arm). Dashed green: 7.5 mg/L (MIC 2 mg/L); dotted red: 15 mg/L (MIC 4 mg/L)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Deterministic single-dose NCA and verification against published boundary values
+
+The deterministic single-dose simulation (400 mg IV over 1 h) is evaluated with
+PKNCA to verify both the closed-form `AUC0-inf = Dose / CL` mass balance and
+the four elimination half-lives reported in the Vuong 2023 Results text.
+
+```{r pknca-typical, message = FALSE, warning = FALSE}
+sim_typ_nca <- sim_typ |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a pre-dose time = 0 row per (id, treatment) for PKNCA AUC anchoring.
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ_nca <- events_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_typ <- data.frame(
+  start       = 0,
+  end         = Inf,
+  cmax        = TRUE,
+  tmax        = TRUE,
+  aucinf.obs  = TRUE,
+  half.life   = TRUE
+)
+
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_typ)
+)
+
+# Verify exact structural covariate values and Dose / CL = AUC0-inf identity.
+typ_checks <- sim_typ |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    Vc_model = dplyr::first(vc),
+    CL_model = dplyr::first(cl),
+    AUC_exact = 400 / dplyr::first(cl),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    as.data.frame(nca_typ$result) |>
+      dplyr::filter(PPTESTCD == "aucinf.obs") |>
+      dplyr::select(treatment, AUC_nca = PPORRES),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(rel_err_auc = abs(AUC_nca / AUC_exact - 1))
+
+# Deterministic check: numeric ODE + trapezoidal PKNCA recovers Dose/CL within 1%.
+stopifnot(
+  nrow(typ_checks) == 6L,
+  all(typ_checks$rel_err_auc < 0.01)
+)
+# Check published Vc and CL_no CRRT boundary values (within 0.05 L / 0.005 L/h).
+stopifnot(
+  abs(typ_checks$Vc_model[typ_checks$treatment == "Low LBM (31.97 kg, no CRRT)"] - 20.04) < 0.05,
+  abs(typ_checks$Vc_model[typ_checks$treatment == "High LBM (87.44 kg, no CRRT)"] - 71.21) < 0.05,
+  abs(typ_checks$CL_model[typ_checks$treatment == "Low eGFR (6.38, no CRRT)"] - 0.1034) < 0.005,
+  abs(typ_checks$CL_model[typ_checks$treatment == "High eGFR (257.30, no CRRT)"] - 1.3549) < 0.005
+)
+
+# Summary table of all 6 deterministic single-dose NCA profiles.
+nca_typ_wide <- as.data.frame(nca_typ$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Scenario"              = treatment,
+    "Cmax (mg/L)"           = cmax,
+    "Tmax (h)"              = tmax,
+    "AUC0-inf (mg*h/L)"     = aucinf.obs,
+    "Terminal t1/2 (h)"     = half.life
+  )
+
+knitr::kable(
+  nca_typ_wide,
+  digits = 2,
+  caption = "Typical-value single-dose NCA (400 mg IV over 1 h) across covariate boundary and reference scenarios."
+)
+```
+
+## Comparison against published elimination half-lives
+
+Vuong et al. (2023) do not tabulate Cmax or AUC values in the conference
+abstract, but do report four exact covariate-boundary elimination half-lives
+(`t1/2,e`): 28.8 h at FFM 31.97 kg, 82.1 h at FFM 87.44 kg, 346.0 h at eGFR
+6.38 mL/min/1.73 m^2, and 25.7 h at eGFR 257.30 mL/min/1.73 m^2. The combined
+comparison table below pairs each published value with the PKNCA-derived
+terminal half-life from the packaged model.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,                     ~half.life,
+  "Low LBM (31.97 kg, no CRRT)",  28.8,
+  "High LBM (87.44 kg, no CRRT)", 82.1,
+  "Low eGFR (6.38, no CRRT)",     346.0,
+  "High eGFR (257.30, no CRRT)",  25.7
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ,
+  reference     = published,
+  by            = "treatment",
+  units         = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published elimination half-life at the four covariate extremes reported in Vuong 2023. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic check: every published boundary half-life is reproduced within 5%.
+sim_hl <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::inner_join(published, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - half.life) / half.life)
+
+stopifnot(
+  nrow(sim_hl) == 4L,
+  all(abs(sim_hl$pct_diff) < 5)
+)
+```
+
+All four published boundary half-lives are reproduced within 3.5% (no starred
+rows). The slight -3.3% offset at eGFR 6.38 mL/min/1.73 m^2 (`334.7 h` vs
+`346.0 h`) reflects rounding of `0.66 * (6.38 / 91.55)^0.696 = 0.1034 L/h` to
+`0.10 L/h` in the abstract's summary calculation
+(`log(2) * (42.5 + 7.4) / 0.10 = 345.9 h`).
+
+## Stochastic multi-dose ICU NCA (Day 1 and Day 7)
+
+```{r pknca-icu, message = FALSE, warning = FALSE}
+sim_pop_nca <- sim_pop |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+sim_pop_nca <- dplyr::bind_rows(
+  sim_pop_nca,
+  sim_pop_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_pop_nca <- events_pop |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_pop_obj <- PKNCA::PKNCAconc(
+  sim_pop_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_pop_obj <- PKNCA::PKNCAdose(
+  dose_pop_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_pop <- data.frame(
+  start   = c(0,   144),
+  end     = c(24,  168),
+  cmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE
+)
+
+nca_pop <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pop_obj, dose_pop_obj, intervals = intervals_pop)
+)
+
+nca_pop_summary <- as.data.frame(nca_pop$result) |>
+  dplyr::mutate(Day = ifelse(start == 0, "Day 1 (0-24 h)", "Day 7 (144-168 h)")) |>
+  dplyr::group_by(treatment, Day, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, Day, cmax, cmin, auclast) |>
+  dplyr::rename(
+    "ICU scenario"           = treatment,
+    "Interval"               = Day,
+    "Median Cmax (mg/L)"     = cmax,
+    "Median Cmin (mg/L)"     = cmin,
+    "Median AUC0-24 (mg*h/L)" = auclast
+  )
+
+knitr::kable(
+  nca_pop_summary,
+  digits = 2,
+  caption = "Simulated multi-dose ICU NCA medians (800 mg IV load on Day 1, then 400 mg q24h; n = 150/arm)."
+)
+```
+
+# Assumptions and deviations
+
+* **Conference-abstract source.** All structural equations, parameter values,
+  IIV variances, and residual-error parameters come exclusively from the
+  PAGE 31 (2023) conference abstract (Abstr 10666). No journal full text or
+  electronic supplement was used for this extraction. A later full article on
+  this study was published in 2026 (Vuong ML et al., *Infection*
+  2026;54(1):299-313; doi:10.1007/s15010-025-02663-0); users needing final
+  journal-revised estimates or covariate demographics not printed in the 2023
+  abstract should consult that article. No PAGE correction notice for Abstr
+  10666 was found as of December 2026.
+* **Errata -- eta notation in Equations 1 and 2.** The PAGE HTML source prints
+  the random effect in Equations 1 and 2 as Latin `h_i` (`e^h_i with h_i ~ N(0,
+  0.265)` and `N(0, 0.216)`), a Symbol-font transcription artifact for Greek
+  `eta_i`. The second parameter of `N(0, omega^2)` is the variance `omega^2`
+  (not SD): `sqrt(exp(0.265) - 1) = 55.08%` matches the text's `55.1% CV` on
+  `Vc`, and `sqrt(exp(0.216) - 1) = 49.10%` matches the text's `49.1% CV` on
+  `CL_no CRRT` to three significant figures. No equation was printed for
+  `CL_CRRT`, so its reported `45.6% CV` is encoded via `omega^2 = log(1 +
+  0.456^2) = 0.1889`.
+* **Errata -- unreported IIV and omega correlations.** The abstract reports IIV
+  on `CL_CRRT`, `CL_no CRRT`, and `Vc`, and both components of the combined
+  residual-error model (`addSd = 0.796 mg/L`, `propSd = 0.139`). No IIV is
+  reported for `Q` or `Vp`, and no off-diagonal omega covariances are reported;
+  accordingly, `Q` and `Vp` carry no random effects and the three etas are
+  encoded as independent diagonal variances. Because all estimated IIVs and
+  residual-error terms are reported, no `fixed(0)` placeholders were needed.
+* **Errata -- typographical slip in Results.** The final sentence of the
+  abstract prints `CL_{no CCRT}` instead of `CL_{no CRRT}`.
+* **Canonical covariate and parameter mapping.**
+  * Vuong 2023 defines `FFM` as "lean body weight calculated using Boer's
+    formula [14]". Per the nlmixr2lib covariate register, which discriminates
+    `LBM` (Boer / James / Hume) from `FFM` (Janmahasatian) by the estimating
+    formula rather than the paper's label, this column is mapped to canonical
+    `LBM` (`source_name = "FFM"`, kg, no value transformation).
+  * `eGFR_CKD-EPI` (mL/min/1.73 m^2) is mapped to canonical `CRCL`
+    (`source_name = "eGFR_CKD-EPI"`).
+  * Time-varying CRRT state is mapped to canonical `RRT_CRRT_ACTIVE` (1 = on
+    CRRT, 0 = off CRRT), selecting between the registered CRRT circuit-state
+    stratum parameters `lcl_crrt_on` and `lcl_crrt_off` (and their respective
+    IIVs `etalcl_crrt_on` and `etalcl_crrt_off`).
+* **Covariate interpolation rule.** Event tables follow last-observation-carried-forward
+  (`covsInterpolation = "locf"`), with each record carrying the `LBM`, `CRCL`,
+  and `RRT_CRRT_ACTIVE` values active from that time until the next record.
+* **Virtual cohort dosing.** Because the abstract does not state individual
+  dosing regimens, the multi-dose ICU simulation uses a standard clinical
+  fluconazole regimen (800 mg IV loading dose followed by 400 mg IV q24h,
+  infused over 1 h) purely to illustrate model behaviour across renal-function
+  and CRRT states.

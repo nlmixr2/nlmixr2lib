@@ -6218,6 +6218,8 @@ navbar:
         href: articles/Stott_2024_cryptococcal_meningitis.html
       - text: "Fluconazole (Tanzawa 2022)"
         href: articles/Tanzawa_2022_fluconazole.html
+      - text: "Fluconazole (Vuong 2023)"
+        href: articles/Vuong_2023_fluconazole.html
       - text: "Fluconazole (Wade 2008)"
         href: articles/Wade_2008_fluconazole.html
       - text: "Fluconazole (Watt 2015)"
@@ -21340,6 +21342,7 @@ articles:
   - articles/Vu_2017_erenumab
   - articles/Vucicevic_2025_efavirenz
   - articles/Vujkovic_2018_efavirenz
+  - articles/Vuong_2023_fluconazole
   - articles/Vuu_2016_topiramate_dog
   - articles/Waalewijn_2024_dolutegravir
   - articles/Wach_2026_levodopa_carbidopa
