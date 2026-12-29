@@ -17,7 +17,9 @@ source_aliases:
   from: bullet
 example_models:
 - Hahn_2020_ringerLactate.R
-- Busse_2022_meropenem.R
+- Yiew_2020_crystalloidColloid_cat.R
+- Yiew_2020_hypertonicSaline_cat.R
+- Yiew_2020_tetrastarch_cat.R
 notes: 'Reference: used with linear-deviation forms `(1 + e * (MEAN_ARTERIAL_PRESSURE
   - ref))` or power scaling `(MEAN_ARTERIAL_PRESSURE / ref)^exponent`. Reference
   values observed: 75 mmHg (Busse 2022, close to the 75.4 mmHg cohort median of per-patient

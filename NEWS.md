@@ -957,7 +957,7 @@
   also covers the spatial and age-structured extractions still to come. **This
   floor names an unreleased rxode2**, so a CRAN submission is gated on the
   release that carries PDE support.
-- Add Zhu 2015 rilotumumab ([doi:10.1038/bjc.2014.649](https://doi.org/10.1038/bjc.2014.649)) -- adults with advanced solid tumours and with gastric or oesophagogastric junction adenocarcinoma on ECX.
+- Add Yiew 2020 Plasma-Lyte A, 5% hypertonic saline and 6% tetrastarch 130/0.4 volume kinetics ([doi:10.3389/fvets.2020.587564](https://doi.org/10.3389/fvets.2020.587564)) -- healthy conscious cats (time-varying mean arterial pressure on the existing `MAP` covariate).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
