@@ -13,6 +13,7 @@
   The IgG-myeloma type effect `cov_igg_cl` in the daratumumab models (`MM_NIGG`)
   is a different covariate and keeps its name.
 
+- Add Mi 2021b cefquinome ([doi:10.3390/pathogens10020105](https://doi.org/10.3390/pathogens10020105)) -- healthy and *Haemophilus parasuis*-infected pigs, with ex vivo PK/PD-integration models against *H. parasuis*.
 - Add FDA 2017 (NDA 020450 SUPPL-3) fosphenytoin and unbound phenytoin (Cerebyx) combined population PK model fitted by the sponsor ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020450s003%20fosphenytoin%20clinpharm%20bpca.pdf)) -- neonates to adolescents given IV or IM fosphenytoin, children given IV phenytoin, and healthy adult men.
 
 - Add FDA 2010 fulvestrant population PK model ([NDA 021344 SUPPL-12](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2010/021344Orig1s012.pdf)) -- postmenopausal women with ER-positive advanced breast cancer (FINDER1 and FINDER2).
