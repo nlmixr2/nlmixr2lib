@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cohn 2017 ramucirumab Cox proportional-hazards exposure-efficacy models (`Cohn_2017_ramucirumab_os`, `Cohn_2017_ramucirumab_pfs`, `Cohn_2017_ramucirumab_os_quartile`, and `Cohn_2017_ramucirumab_pfs_quartile`; [doi:10.1007/s00280-017-3380-z](https://doi.org/10.1007/s00280-017-3380-z)) -- relative-hazard models (no baseline hazard) for overall survival and progression-free survival versus steady-state ramucirumab trough concentration (`CTROUGH`, from `OBrien_2017_ramucirumab`) in second-line metastatic colorectal cancer (RAISE trial).
+- Add Morcos 2018 alectinib overall-survival Cox proportional-hazards model (`Morcos_2018_alectinib_os`, doi:10.1007/s00280-018-3597-5) -- relative-hazard model (no baseline hazard, no exposure term) driven by natural-log baseline tumor size and prior crizotinib treatment duration in crizotinib-resistant ALK-positive NSCLC patients (NP28673 and NP28761, n = 207); registers `T_PRIOR_CRIZOTINIB`.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

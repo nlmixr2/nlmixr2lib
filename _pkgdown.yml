@@ -432,6 +432,8 @@ navbar:
         href: articles/vanderHeijden_2023_alectinib.html
       - text: "Alectinib m4 (Hsu 2021)"
         href: articles/Hsu_2021_alectinib.html
+      - text: "Alectinib os (Morcos 2018)"
+        href: articles/Morcos_2018_alectinib.html
       - text: "Alectinib pfs (Hsu 2021)"
         href: articles/Hsu_2021_alectinib.html
       - text: "Aleglitazar (Koomen 2020)"
@@ -20641,6 +20643,7 @@ articles:
   - articles/Morales_2023_type1Diabetes
   - articles/Morales_2026_vonoprazan_horse
   - articles/Morath_2025_apixaban
+  - articles/Morcos_2018_alectinib
   - articles/Morcos_2023_copanlisib
   - articles/Morcos_2023b_copanlisib
   - articles/Moreau_2024_nicotine_pbpk
