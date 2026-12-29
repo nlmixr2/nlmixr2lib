@@ -276,12 +276,20 @@ knownLongLagModels <- c(
 # the booster follows the primary by a median 21 days (at most 40), so the
 # primary arrives first; with the booster at day 21 every state is
 # finite, and its vignette solves that schedule.
+#
+# Prokopiou_2015_radiation_nsclc: a dose is one radiation fraction and must be
+# amt = 1. Its state-dependent f(tumor_vol) is the whole volume change of one
+# fraction, -gamma_d * V * (1 - V / K), so the probe's amt = 100 removes a
+# hundred fractions' worth at once, drives the volume negative, and logistic
+# growth below zero diverges ("could not solve the system"). With amt = 1 the
+# probe solves, the dose changes the volume, and every state stays finite.
 probeUnsupportedModels <- c(
   "Kim_2024_islatravir",
   "Hopkins_2024_amisulpride",
   "Tan_2025_adomeglivant_ffh",
   "Wang_2024_evorpacept_qsp",
-  "Nakamura_2024_covid19vaccine"
+  "Nakamura_2024_covid19vaccine",
+  "Prokopiou_2015_radiation_nsclc"
 )
 
 # (2) Genuinely BROKEN models, quarantined so this gate can go green while the

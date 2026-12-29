@@ -32,8 +32,10 @@ Prokopiou_2015_radiation_nsclc <- function() {
         "in cm^3, the canonical column is mm^3). Table 1 V(0) = 7.6, 27.4, 97.7 and",
         "189.3 cm^3 for patients 1-4 (7600, 27400, 97700, 189300 mm^3). Together",
         "with the pretreatment PSI it fixes the carrying capacity",
-        "K = V(0) / PSI."
+        "K = V(0) / PSI. default_value is the median of the four starting volumes",
+        "(62.55 cm^3)."
       ),
+      default_value = 62550,
       source_name = "V(0), V_simulation"
     ),
     TUM_PROLIFERATION_SATURATION_INDEX_BL = list(
@@ -46,8 +48,10 @@ Prokopiou_2015_radiation_nsclc <- function() {
         "fitting (Table 1: 0.11, 0.031, 0.75, 0.14 for patients 1-4) and proposes",
         "computing it prospectively from two pre-treatment CT volumes via Eq. 2,",
         "PSI = (V_dx * exp(lambda * dt) - V_sim) / (V_dx * (exp(lambda * dt) - 1)).",
-        "Must lie in (0, 1)."
+        "Must lie in (0, 1). default_value is the reported cohort average",
+        "(0.26 +/- 0.33, Results)."
       ),
+      default_value = 0.26,
       source_name = "PSI"
     )
   )
