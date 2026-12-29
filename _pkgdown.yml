@@ -3582,10 +3582,14 @@ navbar:
         href: articles/Rodjun_2023_colistin_sitafloxacin.html
       - text: "Colistin biofilm (Guo 2026)"
         href: articles/Guo_2026_colistin_imipenem_biofilm.html
+      - text: "Colistin chicken (Kong 2022)"
+        href: articles/Kong_2022_colistin_ibg.html
       - text: "Colistin chicken (Mead 2023)"
         href: articles/Mead_2023_colistin_chicken.html
       - text: "Colistin elf (Lee 2024)"
         href: articles/Lee_2024_colistin.html
+      - text: "Colistin ibg chicken (Kong 2022)"
+        href: articles/Kong_2022_colistin_ibg.html
       - text: "Colistin meropenem (AranzanaCliment 2024)"
         href: articles/AranzanaCliment_2024_colistin_meropenem.html
       - text: "Colistin planktonic (Guo 2026)"
@@ -19202,6 +19206,7 @@ articles:
   - articles/Komatsu_2026_cefazolin
   - articles/Komenkul_2026_tacrolimus
   - articles/Kong_2020_vonoprazan_pbpk
+  - articles/Kong_2022_colistin_ibg
   - articles/Kong_2025_microdose_cocktail_esrd
   - articles/Kong_2025_piperacillin_tazobactam
   - articles/Kong_2025_sudapyridine
