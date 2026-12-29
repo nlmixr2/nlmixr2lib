@@ -13,7 +13,14 @@ source_aliases:
   note: '`DELW` -- Karanam 2025 Supplementary Table 1 ("week of delivery"); same orientation
     and units (weeks), no transformation.'
   from: bullet
-example_models: Karanam_2025_lamotrigine.R
+- alias: GA (at delivery)
+  note: '`GA` at delivery (implicit in `DeltaCL_DEL`, "CL/F change from baseline to
+    delivery") -- Polepally 2014 Table 2-3 and Figure 1; same orientation and units
+    (weeks), no transformation.'
+  from: bullet
+example_models:
+- Karanam_2025_lamotrigine.R
+- Polepally_2014_lamotrigine.R
 notes: 'Reference: enters the postpartum decay term as the delivery-time gestational
   age landmark (`EGA_DELIVERY = 0` for nonpregnant subjects). Distinct from `GA` (registered
   for the neonate''s gestational age at birth in paediatric models) and from `EGA`

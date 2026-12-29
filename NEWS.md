@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Polepally 2014 lamotrigine ([doi:10.1002/acn3.29](https://doi.org/10.1002/acn3.29)) -- women with epilepsy and/or psychiatric disorders before pregnancy, during pregnancy, and postpartum.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
