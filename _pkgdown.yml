@@ -4552,6 +4552,8 @@ navbar:
         href: articles/Johannesen_2014_multichannel_block.html
       - text: "Dolutegravir (Ali 2026)"
         href: articles/Ali_2026_dolutegravir.html
+      - text: "Dolutegravir (Bevers 2025)"
+        href: articles/Bevers_2025_dolutegravir.html
       - text: "Dolutegravir (Chandasana 2023)"
         href: articles/Chandasana_2023_dolutegravir.html
       - text: "Dolutegravir (Chandasana 2024)"
@@ -17259,6 +17261,7 @@ articles:
   - articles/Betts_2018_mAb_linear_PK
   - articles/Betts_2019_pf_06671008
   - articles/Betts_2020_her2_adc_translation
+  - articles/Bevers_2025_dolutegravir
   - articles/Bhagunde_2019_imipenem_relebactam
   - articles/Bhagunde_2026_lecanemab_biomarkers
   - articles/Bhagunde_2026_lecanemab_cdrsb

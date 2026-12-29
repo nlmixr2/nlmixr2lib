@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bevers 2025 dolutegravir (PAGE 33 Abstr 11346, [www.page-meeting.org/?abstract=11346](https://www.page-meeting.org/?abstract=11346)) -- children aged 3 months to 18 years with HIV, with or without rifampicin-based tuberculosis co-treatment (ODYSSEY, CHAPAS-4, and EMPIRICAL).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
