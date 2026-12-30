@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kuznetsov 2024 225Ac-DOTA-daratumumab ([doi:10.1158/2767-9764.CRC-24-0306](https://doi.org/10.1158/2767-9764.CRC-24-0306)) -- NSG mice with disseminated human MM.1S multiple myeloma xenografts.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
