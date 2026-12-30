@@ -57,7 +57,8 @@ ParraGuillen_2012_ifngfpapo_qsp <- function() {
     "lks1",
     "lksb",
     "lksl",
-    "lktran"
+    "lktran",
+    "lks2"
   )
   units <- list(
     time = "h",

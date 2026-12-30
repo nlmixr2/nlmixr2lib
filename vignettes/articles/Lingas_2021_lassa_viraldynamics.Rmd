@@ -140,7 +140,7 @@ typ <- rxode2::rxSolve(
   ),
   returnType = "data.frame"
 )
-r0_back <- with(typ[1, ], beta * f_virus_infectious * p * T0 / (`c` * delta))
+r0_back <- with(typ[1, ], beta * f_virus_infectious * p * T0 / (kel_virus * delta))
 c(beta = typ$beta[1], R0_back = r0_back)
 stopifnot(abs(r0_back / 38.6 - 1) < 1e-8)
 ```

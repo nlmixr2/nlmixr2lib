@@ -3833,9 +3833,8 @@ test_that("a residual error with an unregistered level is reported", {
 # ---- Parameter registration ---------------------------------------------------
 
 # Every ini() fixed effect must be registered in data-raw/registers/parameters/, by name or
-# by a registered stem. Names that shipped before the rule are listed in
-# unregistered-parameter-names.txt and reported at info severity; anything else
-# is an error, so a new stem cannot reach the library unregistered.
+# by a registered stem, or declared by the model as its own. Anything else is
+# an error, so a new stem cannot reach the library unregistered.
 .registrationFixture <- function(extra) {
   f <- function() {
     description <- "A"
@@ -3896,7 +3895,7 @@ test_that("registered names and members of registered families pass the registra
   }
 })
 
-test_that("an unregistered name that is not grandfathered is an error", {
+test_that("an unregistered name is an error", {
   hit <- .registrationIssues("lzqx_rate")
   expect_equal(hit$name, "lzqx_rate")
   expect_equal(hit$severity, "error")
@@ -3904,13 +3903,11 @@ test_that("an unregistered name that is not grandfathered is an error", {
 })
 
 test_that("a deprecated legacy stem is an error once no model uses it", {
-  # `lbl` was migrated to `lrbase`; nothing grandfathers it any more.
-  expect_false("lbl" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  # `lbl` was migrated to `lrbase`.
   hit <- .registrationIssues("lbl")
   expect_equal(hit$severity, "error")
   # `lkkillmax` was unified to `lkkill_max`; the run-together spelling is not
   # a member of the `lkkill` family, so it is unregistered.
-  expect_false("lkkillmax" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
   hit <- .registrationIssues("lkkillmax")
   expect_equal(hit$severity, "error")
 })
@@ -4024,13 +4021,6 @@ test_that("a new abbreviated name is an error that a declaration does not lift",
   ))
   expect_identical(abbreviated(declared)$severity, "error")
   expect_identical(nrow(abbreviated(.registrationFixture("v_blood"))), 0L)
-  # A name that shipped before the rule is reported as a warning. That list
-  # only shrinks as names are spelled out, so the example is whichever
-  # abbreviated name is still on it.
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  shipped <- Filter(function(nm) !is.na(nlmixr2lib:::.spelledOutParameterName(nm)), known)
-  skip_if(length(shipped) == 0L, "no abbreviated name is left on the grandfathered list")
-  expect_identical(abbreviated(.registrationFixture(shipped[[1L]]))$severity, "warning")
 })
 
 test_that("the RECIST measurability levels are registered stratum levels", {
@@ -4041,30 +4031,11 @@ test_that("the RECIST measurability levels are registered stratum levels", {
   )
 })
 
-test_that("a grandfathered unregistered name is reported at info severity", {
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  conv <- nlmixr2lib:::.nlmixr2libConventions()
-  stems <- nlmixr2lib:::.registeredParameterStems()
-  # A grandfathered name that also collides with a registered concept is
-  # reported at warning, by the collision rule, so it cannot stand in for the
-  # info severity this test is about.
-  cand <- known[grepl("^l[a-z]+$", known)]
-  cand <- cand[vapply(
-    cand,
-    function(x) is.na(nlmixr2lib:::.parameterNearMiss(x, conv, stems)),
-    logical(1)
-  )]
-  nm <- cand[[1L]]
-  hit <- .registrationIssues(nm)
-  expect_equal(hit$name, nm)
-  expect_equal(hit$severity, "info")
-})
-
 test_that("an unregistered name that is a source alias names the canonical", {
-  # `K0C` is the source alias of `lk0`; `lK0C` is its log form.
+  # `K0C` is the source alias of `k0` / `lk0`; `lK0C` is its log form.
   hit <- .registrationIssues("lK0C")
   expect_equal(hit$severity, "error")
-  expect_match(hit$message, "'lk0'", fixed = TRUE)
+  expect_match(hit$message, "the registered 'k0' spelled differently", fixed = TRUE)
 })
 
 test_that("thetas rxode2 generates for a likelihood are not checked for registration", {
@@ -4089,23 +4060,10 @@ test_that("placeholder headings register exactly the members they admit", {
   expect_identical(pat("lcl"), NA_character_)
 })
 
-test_that("unregistered-parameter-names.txt is sorted, unique and lists no registered name", {
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames(force = TRUE)
-  expect_identical(known, sort(unique(known), method = "radix"))
-  conv <- nlmixr2lib:::.nlmixr2libConventions()
-  stems <- nlmixr2lib:::.registeredParameterStems()
-  registered <- known[vapply(known, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
-  # A name registered since it was listed must leave the list.
-  expect_identical(registered, character(0))
-})
-
-test_that("no model file abbreviates a place in a parameter name, apart from the names that predate the rule", {
+test_that("no model file abbreviates a place in a parameter name", {
   # Reads every model file, so it stays out of CRAN runs.
   skip_on_cran()
-  used <- setdiff(
-    unique(.modelIniNames()$name),
-    nlmixr2lib:::.loadUnregisteredParameterNames()
-  )
+  used <- unique(.modelIniNames()$name)
   spelled <- vapply(
     used,
     nlmixr2lib:::.spelledOutParameterName,
@@ -4115,7 +4073,7 @@ test_that("no model file abbreviates a place in a parameter name, apart from the
   expect_identical(spelled[!is.na(spelled)], stats::setNames(character(0), character(0)))
 })
 
-test_that("unregistered-parameter-names.txt matches the unregistered names the model files use", {
+test_that("every unregistered name a model file uses is declared by that model", {
   # Reads every model file, so it stays out of CRAN runs.
   skip_on_cran()
   conv <- nlmixr2lib:::.nlmixr2libConventions()
@@ -4124,9 +4082,8 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
   used <- unique(onDisk$name)
   unregistered <- used[!vapply(used, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
   unregistered <- setdiff(unregistered, names(conv$renamedParameters))
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  # A model may instead declare a name as its own mechanism's, which the check
-  # accepts at info severity. Declarations are per model, so this works on
+  # A model declares a name as its own mechanism's, which the check accepts at
+  # info severity. Declarations are per model, so this works on
   # (model, name) pairs: a name declared by one model is still a finding when
   # another uses it bare.
   decl <- nlmixr2lib:::.paperSpecificDeclarations(.modelExprs())
@@ -4145,9 +4102,9 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
     )
     pairs <- pairs[keep, , drop = FALSE]
   }
-  # New in a model, unregistered and undeclared: register the stem, declare it
-  # in the model, or rename it. Do not list the name.
-  newNames <- sort(setdiff(unique(pairs$name), known))
+  # Unregistered and undeclared: register the stem, declare it in the model,
+  # or rename it.
+  newNames <- sort(unique(pairs$name))
   expect_identical(
     newNames,
     character(0),
@@ -4156,8 +4113,6 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
       paste(unique(pairs$model[pairs$name %in% newNames]), collapse = ", ")
     )
   )
-  # Listed but no longer used anywhere: delete the line.
-  expect_identical(sort(setdiff(known, used)), character(0))
 })
 # nolint end
 

@@ -113,7 +113,8 @@ Rao_2023_covid19_qsp <- function() {
     "t_vpeak_arm",
     "imaxbnab",
     "nhillab",
-    "k_prod_igx"
+    "k_prod_igx",
+    "lb_dc"
   )
 
   units <- list(

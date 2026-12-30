@@ -163,7 +163,7 @@ simulate_subject <- function(sid) {
   ev$dvid <- 1L
   m2 <- mod |>
     rxode2::ini(
-      kout_provision = pr$kout_provision, responsivity_static_glucose = pr$responsivity_static_glucose, k_secretion_cpeptide = pr$m, glucose_threshold = pr$h, rbase_betacell = pr$Xb,
+      kout_provision = pr$alpha, responsivity_static_glucose = pr$beta, k_secretion_cpeptide = pr$m, glucose_threshold = pr$h, rbase_betacell = pr$Xb,
       kratio = pr$kratio, kIout = pr$kIout, kCPout = pr$kCPout,
       ii1 = pr$ii1, ii2 = pr$ii2, ii3 = pr$ii3
     )
@@ -270,7 +270,7 @@ sweep_param <- function(which_par) {
     ki <- pr$kIout * (if (which_par == "kIout") sc else 1)
     m2 <- mod |>
       rxode2::ini(
-        kout_provision = pr$kout_provision, responsivity_static_glucose = pr$responsivity_static_glucose, k_secretion_cpeptide = pr$m, glucose_threshold = pr$h,
+        kout_provision = pr$alpha, responsivity_static_glucose = pr$beta, k_secretion_cpeptide = pr$m, glucose_threshold = pr$h,
         rbase_betacell = pr$Xb, kratio = kr, kIout = ki, kCPout = pr$kCPout,
         ii1 = pr$ii1, ii2 = pr$ii2, ii3 = pr$ii3
       )

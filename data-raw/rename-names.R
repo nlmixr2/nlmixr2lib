@@ -217,6 +217,10 @@ renameRCode <- function(lines, pairs) {
   initial <- pd$token == "SYMBOL_FUNCTION_CALL" & following == "(" & afterThat == "0" & third == ")"
   isName <- isName | initial
   target <- ifelse(isName & !derivative, pd$text, NA_character_)
+  # A name written in backticks (`c`, to reach a column that shares the name of
+  # a function) is that name; the new one is written without them.
+  quoted <- !is.na(target) & nchar(target) > 2L & startsWith(target, "`") & endsWith(target, "`")
+  target[quoted] <- substring(target[quoted], 2L, nchar(target[quoted]) - 1L)
   target[isString] <- substring(pd$text[isString], 2L, nchar(pd$text[isString]) - 1L)
   hit <- match(target, pairs$old)
   # Right to left, so that a replacement does not move the tokens before it.

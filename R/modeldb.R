@@ -1233,10 +1233,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
     ),
     # The COMPILED registers, because those are what the checker reads. They
     # rebuild byte-identically from identical YAML, so this does not churn.
-    registerHash = .modeldbFileHashes(c(
-      .collateGlob(file.path(packageDirectory, "data/*Register.rda")),
-      file.path(packageDirectory, "inst/references/unregistered-parameter-names.txt")
-    ))
+    registerHash = .modeldbFileHashes(.collateGlob(file.path(packageDirectory, "data/*Register.rda")))
   )
 }
 

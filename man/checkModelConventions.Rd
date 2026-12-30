@@ -29,9 +29,9 @@ file-level metadata (description, reference, units, covariateData);
 parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
 residual error); that every `ini()` fixed effect is registered in
 `data-raw/registers/parameters/`, by name or by a registered stem
-(`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
-are listed in `inst/references/unregistered-parameter-names.txt` and are
-reported at severity `"info"`, any other unregistered name is an error
+(`lkkill_docetaxel` is a member of `lkkill`); a name that one paper alone
+uses is declared in the model's `paper_specific_parameters` and reported at
+severity `"info"`, any other unregistered name is an error
 (category `unregistered_parameter`); that a parameter name writes an organ,
 tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
 (`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter

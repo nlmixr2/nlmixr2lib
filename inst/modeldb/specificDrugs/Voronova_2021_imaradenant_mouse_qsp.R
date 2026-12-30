@@ -61,7 +61,8 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     "cd73_block",
     "isc_block",
     "vacc_boost",
-    "act_boost"
+    "act_boost",
+    "lkln"
   )
 
   units <- list(

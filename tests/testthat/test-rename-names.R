@@ -324,6 +324,17 @@ test_that("a variable called c is renamed and every c() call is left alone", {
   )
 })
 
+test_that("a name written in backticks is renamed", {
+  tool <- .renameTool()
+  pairs <- data.frame(old = c("lc", "c"), new = c("lkel_virus", "kel_virus"), stringsAsFactors = FALSE)
+  expect_identical(
+    tool$renameRCode("r0 <- with(sim[1, ], beta * p / (`c` * delta)); x <- c(1, 2)", pairs),
+    "r0 <- with(sim[1, ], beta * p / (kel_virus * delta)); x <- c(1, 2)"
+  )
+  # Backticks around another name, and an empty pair of them, are left alone.
+  expect_identical(tool$renameRCode("`my col` + `cc`", pairs), "`my col` + `cc`")
+})
+
 test_that("the d of d/dt() survives a rename of a variable called d", {
   tool <- .renameTool()
   # `ld` back-transforms to `d`, which is also how every derivative is written.

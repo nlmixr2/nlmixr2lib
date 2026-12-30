@@ -8,9 +8,9 @@
 #' parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
 #' residual error); that every `ini()` fixed effect is registered in
 #' `data-raw/registers/parameters/`, by name or by a registered stem
-#' (`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
-#' are listed in `inst/references/unregistered-parameter-names.txt` and are
-#' reported at severity `"info"`, any other unregistered name is an error
+#' (`lkkill_docetaxel` is a member of `lkkill`); a name that one paper alone
+#' uses is declared in the model's `paper_specific_parameters` and reported at
+#' severity `"info"`, any other unregistered name is an error
 #' (category `unregistered_parameter`); that a parameter name writes an organ,
 #' tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
 #' (`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
@@ -2910,12 +2910,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
 }
 
 # The issue for a parameter name that abbreviates a body place or numbers a
-# depot. A name in unregistered-parameter-names.txt shipped before the rule, so
-# it is reported as a warning; any other is an error.
-.abbreviatedNameIssue <- function(name, spelled, grandfathered) {
+# depot.
+.abbreviatedNameIssue <- function(name, spelled) {
   .issue(
     "abbreviated_parameter",
-    if (grandfathered) "warning" else "error",
+    "error",
     name,
     sprintf(
       "Parameter '%s' abbreviates a body place or numbers a depot; the spelled-out form is '%s'.",
@@ -2935,10 +2934,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # Every fixed effect in ini() must be covered by data-raw/registers/parameters/ (see
 # .isRegisteredParameterName() for what "covered" means). Nothing else checks
 # this: .checkParameterNames() classifies a name by its shape (log prefix, eta
-# pairing, residual grammar), so any `l<anything>` passed. Names that shipped
-# before this rule are listed in inst/references/unregistered-parameter-names.txt
-# and reported at info severity; any other unregistered name is an error, so a
-# new stem cannot reach the library without a register entry.
+# pairing, residual grammar), so any `l<anything>` passed. A name the model
+# declares in `paper_specific_parameters` is reported at info severity; any
+# other unregistered name is an error, so a new stem cannot reach the library
+# without a register entry or a declaration.
 .checkParameterRegistration <- function(ui, conv) {
   issues <- .emptyIssues()
   ini <- ui$iniDf
@@ -2954,7 +2953,6 @@ checkModelConventions <- function(model, verbose = TRUE) {
   # A retired name is reported, with its replacement, by .checkDeprecatedNames().
   thetas <- setdiff(thetas, names(conv$renamedParameters))
   stems <- .registeredParameterStems()
-  known <- .loadUnregisteredParameterNames()
   paperSpecific <- .paperSpecificParameterMatcher(ui)
   for (nm in thetas) {
     # Asked before the registration question, because an abbreviated name can
@@ -2962,7 +2960,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     # declaration would admit `vbc`.
     spelled <- .spelledOutParameterName(nm, stems)
     if (!is.na(spelled)) {
-      issues <- rbind(issues, .abbreviatedNameIssue(nm, spelled, nm %in% known))
+      issues <- rbind(issues, .abbreviatedNameIssue(nm, spelled))
       next
     }
     if (.isRegisteredParameterName(nm, conv, stems)) {
@@ -2983,29 +2981,22 @@ checkModelConventions <- function(model, verbose = TRUE) {
     # produces `hint` above. That lookup is advisory and demonstrably loose --
     # it answers `vmax_peripheral1` for `tmax` and `k_backflow` for `lk` -- so
     # promoting it to an error would fail builds on names it got wrong.
-    #
-    # A name already in unregistered-parameter-names.txt shipped before this
-    # check existed, and about 270 of them collide. Failing the build on those
-    # would retire working models for a rename nobody has scheduled, so they are
-    # reported as the debt they are and the error is reserved for new names.
     collision <- .parameterNearMiss(nm, conv, stems)
     if (!is.na(collision)) {
-      grandfathered <- nm %in% known
       issues <- rbind(
         issues,
         .issue(
           "parameter_collision",
-          if (grandfathered) "warning" else "error",
+          "error",
           nm,
           sprintf(
             paste(
               "Parameter '%s' is not registered but is the registered '%s' spelled",
               "differently: the two agree once case, a `l` / `logit` / `probit` prefix",
-              "and `_` are set aside.%s"
+              "and `_` are set aside."
             ),
             nm,
-            collision,
-            if (grandfathered) " It shipped before this check existed." else ""
+            collision
           ),
           sprintf(
             paste(
@@ -3044,26 +3035,6 @@ checkModelConventions <- function(model, verbose = TRUE) {
       )
       next
     }
-    if (nm %in% known) {
-      issues <- rbind(
-        issues,
-        .issue(
-          "unregistered_parameter",
-          "info",
-          nm,
-          sprintf(
-            "Parameter '%s' has no entry in data-raw/registers/parameters/; it predates the registration rule.%s",
-            nm,
-            hint
-          ),
-          paste(
-            "Register its stem in data-raw/registers/parameters/, or rename it to a",
-            "registered name, and delete it from inst/references/unregistered-parameter-names.txt."
-          )
-        )
-      )
-      next
-    }
     issues <- rbind(
       issues,
       .issue(
@@ -3079,9 +3050,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
           hint
         ),
         paste(
-          "Use a registered name, or add an entry for the new stem to",
-          "data-raw/registers/parameters/ (canonical name, Type, Role, source",
-          "aliases, example models)."
+          "Use a registered name; declare a name only this paper uses in",
+          "`paper_specific_parameters`; or add an entry for a stem other papers",
+          "share to data-raw/registers/parameters/."
         )
       )
     )
@@ -3116,9 +3087,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Fixed-effect names assigned in the ini() block of every model of `exprs`
 # (see .parseModelFiles()), read from the source without building the model.
-# Used to keep unregistered-parameter-names.txt honest; it agrees with the
-# iniDf thetas the check above reads because ini() binds thetas only by `<-` /
-# `=`.
+# It agrees with the iniDf thetas the check above reads, because ini() binds
+# thetas only by `<-` / `=`.
 .iniAssignedNames <- function(exprs) {
   nms <- lapply(exprs, function(x) {
     unique(unlist(lapply(as.list(x), .iniBlockAssignedNames)))
@@ -3132,9 +3102,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # The parameter declarations every model of `exprs` carries, read from the
 # source as .iniAssignedNames() reads its ini() names. The check itself reads
-# the same declaration from `ui$meta`; this is for the test that keeps
-# unregistered-parameter-names.txt honest, which must be able to tell a
-# declared name from an undeclared one without building every model.
+# the same declaration from `ui$meta`; this is for the library-wide tests and
+# tools, which must be able to tell a declared name from an undeclared one
+# without building every model.
 #
 # Returns the explicit names and the patterns separately, per model, because a
 # declaration is per model: a name declared by one model says nothing about the

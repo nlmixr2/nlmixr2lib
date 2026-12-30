@@ -62,8 +62,7 @@ follows the same rule and is then declared in `paper_specific_parameters`.
 
 `checkModelConventions()` reports an abbreviated place or a numbered depot as an
 error (category `abbreviated_parameter`) and gives the spelled-out form. A
-`paper_specific_parameters` declaration does not lift it, and names are not added
-to `inst/references/unregistered-parameter-names.txt`: rename the parameter.
+`paper_specific_parameters` declaration does not lift it: rename the parameter.
 
 ### Paper-specific parameters
 

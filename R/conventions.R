@@ -1490,9 +1490,9 @@
 # transform prefix and `_` are set aside. This is what stops a model reinventing
 # a registered concept under a new spelling -- `CLrenal` for `lcl_renal`,
 # `f_max` for `Fmax`, `k_pc` for `Kpc` -- which is the drift the register exists
-# to prevent. It is deliberately independent of whether the name is
-# grandfathered or declared mechanism-local: neither is a reason to admit a
-# second spelling of a registered concept.
+# to prevent. It is deliberately independent of whether the name is declared
+# mechanism-local: that is no reason to admit a second spelling of a registered
+# concept.
 #
 # Comparison is exact after normalisation, never approximate. An edit-distance
 # test was measured against the 1,120 unregistered names of the 2026-12-20
@@ -1836,34 +1836,6 @@
     return(NA_character_)
   }
   unname(stems$aliases[[hit[[1L]]]])
-}
-
-.unregisteredParameterNamesPath <- function() {
-  p <- system.file("references", "unregistered-parameter-names.txt", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/unregistered-parameter-names.txt in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-# Fixed-effect names that shipped before the registration rule existed. One
-# name per line; `#` starts a comment.
-.readUnregisteredParameterNames <- function(path = .unregisteredParameterNamesPath()) {
-  x <- trimws(sub("#.*$", "", readLines(path, warn = FALSE)))
-  x[nzchar(x)]
-}
-
-.loadUnregisteredParameterNames <- function(force = FALSE) {
-  if (!force && !is.null(.covariateRegisterCache$unregisteredParameterNames)) {
-    return(.covariateRegisterCache$unregisteredParameterNames)
-  }
-  out <- .readUnregisteredParameterNames()
-  .covariateRegisterCache$unregisteredParameterNames <- out
-  out
 }
 
 .nlmixr2libCovariateAliasMap <- function() {

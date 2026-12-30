@@ -84,17 +84,40 @@ test_that("states and outputs are declared in paper_specific_compartments, besid
   expect_error(tool$declareCompartments(data.frame(model = "m")), "columns `model` and `name`")
 })
 
-test_that("only a name that one paper alone uses is retired from the grandfathered list", {
+test_that("--prune drops a declared name the register covers and keeps one that only resembles a lineage name", {
   tool <- .declareTool()
-  ini <- data.frame(
-    model = c("Smith_2020_drug", "Smith_2020_drug_iv", "Smith_2020_drug", "Jones_2021_drug", "Jones_2021_drug"),
-    name = c("zz_one", "zz_one", "zz_two", "zz_two", "zz_unlisted"),
-    stringsAsFactors = FALSE
+  ns <- asNamespace("nlmixr2lib")
+  conv <- ns$.nlmixr2libConventions()
+  stems <- ns$.registeredParameterStems()
+  # A name of one model lineage is registered in its exact spelling only: its
+  # log form is still a name of the paper that uses it.
+  logForm <- paste0("l", stems$exact)
+  logForm <- logForm[
+    !vapply(logForm, ns$.isRegisteredParameterName, logical(1), conv = conv, stems = stems) &
+      is.na(vapply(logForm, ns$.parameterNearMiss, character(1), conv = conv, stems = stems))
+  ]
+  expect_gt(length(logForm), 0L)
+  kept <- logForm[[1L]]
+  file <- withr::local_tempfile(fileext = ".R")
+  writeLines(
+    c(
+      "Fixture_2020_drug <- function() {",
+      sprintf("  paper_specific_parameters <- c(\"%s\", \"lcl\")", kept),
+      "  ini({",
+      sprintf("    %s <- 1", kept),
+      "    lcl <- 1",
+      "  })",
+      "  model({",
+      sprintf("    d/dt(central) <- -exp(lcl) * exp(%s) * central", kept),
+      "  })",
+      "}"
+    ),
+    file
   )
-  paperOf <- function(m) sub("^([^_]+_[0-9]+).*$", "\\1", m)
-  # `zz_one` is in two models of one paper; `zz_two` is in two papers.
-  expect_identical(tool$singlePaperNames(c("zz_one", "zz_two", "zz_unused"), ini, paperOf), "zz_one")
-  expect_identical(tool$singlePaperNames(character(), ini, paperOf), character())
+  res <- tool$classifyModel(file, ns, conv, stems)
+  expect_identical(res$redundant, "lcl")
+  expect_identical(res$need, character(0))
+  expect_identical(res$collide, character(0))
 })
 
 test_that("a long declaration is written one name to a line", {

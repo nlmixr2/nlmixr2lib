@@ -99,16 +99,16 @@ closed form from the Table 2 estimates.
 ```{r derived}
 th <- exp(ui$theta[c("lcmax", "ltpeak_expansion", "lfoldx", "lalpha", "lbeta", "lfb")])
 names(th) <- sub("^l", "", names(th))
-rho <- log(th[["foldx"]]) / th[["tmax"]]
+rho <- log(th[["foldx"]]) / th[["tpeak_expansion"]]
 R0 <- th[["cmax"]] / th[["foldx"]]
 A <- th[["cmax"]] * (1 - th[["fb"]])
 B <- th[["cmax"]] * th[["fb"]]
 
 auc_closed <- function(tend) {
-  te <- min(tend, th[["tmax"]])
+  te <- min(tend, th[["tpeak_expansion"]])
   out <- R0 / rho * (exp(rho * te) - 1)
-  if (tend > th[["tmax"]]) {
-    d <- tend - th[["tmax"]]
+  if (tend > th[["tpeak_expansion"]]) {
+    d <- tend - th[["tpeak_expansion"]]
     out <- out + A / th[["alpha"]] * (1 - exp(-th[["alpha"]] * d)) +
       B / th[["beta"]] * (1 - exp(-th[["beta"]] * d))
   }
@@ -146,7 +146,7 @@ CAR-T infusion. The typical patient has the cohort-median product ratio
 
 ```{r typical, fig.width = 6, fig.height = 4}
 ui0 <- rxode2::zeroRe(ui)
-grid <- sort(unique(c(seq(0, 90, by = 0.05), th[["tmax"]])))
+grid <- sort(unique(c(seq(0, 90, by = 0.05), th[["tpeak_expansion"]])))
 ev_typ <- data.frame(
   id = 1L, time = grid, evid = 0L, amt = 0,
   CD4CD8_RATIO = 1.95
@@ -157,7 +157,7 @@ sim_typ$treatment <- "typical (CD4CD8_RATIO = 1.95)"
 
 ggplot(sim_typ, aes(time, Cc)) +
   geom_line(linewidth = 0.8, colour = "steelblue") +
-  geom_vline(xintercept = th[["tmax"]], linetype = "dashed", colour = "grey40") +
+  geom_vline(xintercept = th[["tpeak_expansion"]], linetype = "dashed", colour = "grey40") +
   scale_y_log10() +
   labs(
     x = "Time after infusion (days)",
