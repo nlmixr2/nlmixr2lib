@@ -138,8 +138,8 @@ Cho_2025_trastuzumab_mouse_qsp <- function() {
     # amounts. They are encoded here as the canonical kin_tumor / kout_tumor
     # pair rather than as the paper's (kinf, kp): the paper's kp is a ratio of
     # AMOUNTS, not the concentration ratio that a `kp_<tissue>` partition
-    # coefficient denotes, so reusing that name would be wrong by the volume
-    # ratio v_tumor_interstitial / vc.
+    # coefficient denotes: the equilibrium ratio of CONCENTRATIONS is
+    # kp * vc / v_tumor_interstitial, larger by a factor of 28.
     # ========================================================================
     lkin_tumor <- log(0.12 * 0.032); label("Blood-to-tumour-interstitium extravasation rate constant (1/h)") # Table 1 'kinf' = 0.12 /h (%CV 29.8) times 'kp' = 0.032 (%CV 30.6); Supplementary Fig. 1 Eqn 4
     lkout_tumor <- log(0.12); label("Tumour-interstitium-to-blood return rate constant (1/h)") # Table 1 'kinf' = 0.12 /h (%CV 29.8); Supplementary Fig. 1 Eqn 5
