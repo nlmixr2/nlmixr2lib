@@ -34,7 +34,7 @@ Both are **static** models: there is no PK layer, no ODE and no time axis. The t
 $$E_\mathrm{obs} = \frac{E_\max}{\gamma}\cdot\frac{P}{X_{50} + P} + \eta + \varepsilon,
 \qquad P = B_1 X_1 + B_2 X_2 + B_{12} X_1 X_2,$$
 
-where $P$ is a weight-index polynomial, $\eta \sim N(0,\omega^2)$ is a between-group random effect and $\varepsilon \sim N(0,\sigma^2)$ is additive residual error. A larger weight index marks the more active component; $B_{12} > 0$ indicates synergism. The output states are `dur_sensory_block` and `dur_motor_block` (hours).
+where $P$ is a weight-index polynomial, $\eta \sim N(0,\omega^2)$ is a between-group random effect and $\varepsilon \sim N(0,\sigma^2)$ is additive residual error. A larger weight index marks the more active component; $B_{12} > 0$ indicates synergism. The single output `effect` carries the block duration in hours -- the sensory duration in the sensory model, the motor duration in the motor model. The lumped amplitude $E_\max/\gamma$ is encoded as the canonical `emax` and the half-saturation constant $X_{50}$ as `ec50`; the weight indices $B_1$, $B_2$, $B_{12}$ are the canonical `weight_index_qx314`, `weight_index_bupivacaine`, `weight_index_qx314_bupivacaine`.
 
 **Scope.** Because NCA has no meaning for a static, PK-free exposure-response model, this vignette replaces the PKNCA section with closed-form known-answer checks and reproduction of the paper's own model predictions and response surfaces (Figs 2 and 3).
 
@@ -52,11 +52,11 @@ Both fits share the structural form; the parameter values are the two columns of
 
 | nlmixr2 parameter      | Sensory value | Motor value | Source location |
 |------------------------|---------------|-------------|-----------------|
-| `windex_qx` (B1)       | 0.874         | 0.008       | Table 2, "The weight index of QX-314" |
-| `windex_bupi` (B2)     | -0.260        | -0.003      | Table 2, "The weight index of bupivacaine" |
-| `windex_int` (B12)     | 0.187         | 0.002       | Table 2, "The weight index of drug-interaction" |
-| `emax_over_gamma`      | 40.910 h      | 33.944 h    | Table 2, "The maximal effect/the flatness of the dose-effect curve" |
-| `x50`                  | 3.004         | 0.026       | Table 2, "The concentration to achieve half Emax" |
+| `weight_index_qx314` (B1)              | 0.874   | 0.008   | Table 2, "The weight index of QX-314" |
+| `weight_index_bupivacaine` (B2)        | -0.260  | -0.003  | Table 2, "The weight index of bupivacaine" |
+| `weight_index_qx314_bupivacaine` (B12) | 0.187   | 0.002   | Table 2, "The weight index of drug-interaction" |
+| `emax` (lumped Emax/gamma)             | 40.910 h | 33.944 h | Table 2, "The maximal effect/the flatness of the dose-effect curve" |
+| `ec50` (X50)                           | 3.004   | 0.026   | Table 2, "The concentration to achieve half Emax" |
 | `etadur_re` SD (eta)   | 1.777 h       | 2.429 h     | Table 2, "Covariate between groups" (interpreted as the between-group SD) |
 | `addSd` (eps)          | 1.984 h       | 1.872 h     | Table 2, "Residual error" (interpreted as the residual SD) |
 | `qx_mean`, `bupi_mean` | 20.728, 8.874 mmol/L | (same) | Mean applied molar concentration over the 103 fitted combination records (S1 Data); Methods standardization rule |
@@ -107,8 +107,8 @@ sim_endpoint <- function(model_name, out_col) {
 
 pred <- combos |>
   dplyr::mutate(
-    sensory_pred_h = sim_endpoint("Yin_2017_QX314_bupivacaine_sensory_rat", "dur_sensory_block"),
-    motor_pred_h   = sim_endpoint("Yin_2017_QX314_bupivacaine_motor_rat",   "dur_motor_block")
+    sensory_pred_h = sim_endpoint("Yin_2017_QX314_bupivacaine_sensory_rat", "effect"),
+    motor_pred_h   = sim_endpoint("Yin_2017_QX314_bupivacaine_motor_rat",   "effect")
   )
 stopifnot(!anyNA(pred$sensory_pred_h), !anyNA(pred$motor_pred_h))
 stopifnot(all(pred$sensory_pred_h >= -1e-6 * max(pred$sensory_pred_h)))
@@ -197,8 +197,8 @@ surf <- function(model_name, out_col) {
 
 surf_df <- grid |>
   dplyr::mutate(
-    Sensory = surf("Yin_2017_QX314_bupivacaine_sensory_rat", "dur_sensory_block"),
-    Motor   = surf("Yin_2017_QX314_bupivacaine_motor_rat",   "dur_motor_block")
+    Sensory = surf("Yin_2017_QX314_bupivacaine_sensory_rat", "effect"),
+    Motor   = surf("Yin_2017_QX314_bupivacaine_motor_rat",   "effect")
   ) |>
   tidyr::pivot_longer(c(Sensory, Motor), names_to = "endpoint", values_to = "duration_h")
 
@@ -267,9 +267,10 @@ stopifnot(abs(mean(sim_rats) - (typ_q25b15 + eta_g)) < sigma_sensory)
 - **`eta` and `eps` read as standard deviations (h).** Table 2 reports `eta` and `eps` as values with a companion SD (the standard error of the estimate). The model form is additive in hours ($E = \text{structural} + \eta + \varepsilon$), and the reported magnitudes (1.8-2.4 h) match the within-group scatter of Table 1 (group SDs 0.8-7.3 h) when read as standard deviations, so `etadur_re` is encoded with variance $\mathrm{SD}^2$ and `addSd` with the SD directly. Were they instead variances, the implied SDs (1.3-1.5 h) would be smaller than, but still the same order as, the observed scatter; the typical-value predictions validated above are unaffected by this choice because both random effects are mean-zero.
 - **Standardization constants from the original data.** The paper standardizes each concentration by "the mean value of all concentrations used" but does not print the means. They are computed from the S1 original data over the 103 fitted combination records: 20.728 mmol/L for QX-314 and 8.874 mmol/L for bupivacaine. These reproduce the paper's four reported model predictions to within 6% (validated above). The bupivacaine-alone and saline controls are excluded from both the fit and this mean, matching the model (at zero QX-314 the standardized form cannot represent the bupivacaine-alone block).
 - **Quadratic self-terms dropped.** Formula 1 allowed $B_3 X_1^2 + B_4 X_2^2$; Table 2 ("final models") retains only `B1`, `B2`, `B12`, so these were screened out by objective-function value and are omitted.
-- **`Emax/gamma` is a single lumped parameter.** Yin 2017 reports `Emax/gamma` as one quantity (Emax and the flatness $\gamma$ were not separately identifiable), so the model carries `emax_over_gamma` as a single parameter rather than Emax and $\gamma$ apart.
+- **`Emax/gamma` is a single lumped parameter, mapped to `emax`.** Yin 2017 reports `Emax/gamma` as one quantity (Emax and the flatness $\gamma$ were not separately identifiable), so the model carries it as the single bare canonical parameter `emax`; the half-saturation constant $X_{50}$ maps to the bare canonical `ec50`.
+- **Weight-index canonical family.** The weight indices $B_1$, $B_2$, $B_{12}$ are a new canonical parameter family `weight_index_<drug>` / `weight_index_<drugA>_<drugB>` (drug-keyed, spelled out, the interaction keeping the drug tokens in the paper's order: QX-314 before bupivacaine). A larger weight index marks the more active component; a positive interaction index indicates synergism.
 - **Between-group random intercept encoded with a fixed-zero mean.** The additive mean-zero between-group effect $\eta$ is encoded as a fixed(0) population parameter `dur_re` paired with the random effect `etadur_re`, so the mean-zero structure and the variance are both explicit.
-- **New canonical output states.** `dur_sensory_block` and `dur_motor_block` are registered as duration-valued PD-endpoint output states, parallel to the probability-valued `prob_sensory_block` / `prob_motor_block` from the Sessler 2025 bupivacaine nerve-block model and following the absolute-duration precedent of `epm_openarm_time`.
+- **Output reuses the canonical `effect`.** The single algebraic output is the existing canonical `effect` (block duration, hours), as in the static ex-vivo concentration-response model `Grzesk_2016_m3M3FBS`; no new output-state canonical was introduced.
 - **No PK, no time, no NCA.** The model is a static algebraic exposure-response relationship; `CONC_QX314_MM` and `CONC_BUPIVACAINE_MM` are applied injectate concentrations, not plasma concentrations, and there is nothing for NCA to integrate.
 
 # Errata

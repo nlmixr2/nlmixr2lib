@@ -33,7 +33,7 @@ Yin_2017_QX314_bupivacaine_sensory_rat <- function() {
   units <- list(
     time = "n/a (static exposure-response model; no time dimension)",
     dosing = "n/a (no dose events; applied injectate concentrations enter as covariates)",
-    concentration = "CONC_QX314_MM and CONC_BUPIVACAINE_MM in mmol/L; dur_sensory is block duration in h"
+    concentration = "CONC_QX314_MM and CONC_BUPIVACAINE_MM in mmol/L; effect is the sensory block duration in h"
   )
 
   covariateData <- list(
@@ -109,11 +109,6 @@ Yin_2017_QX314_bupivacaine_sensory_rat <- function() {
   )
 
   paper_specific_parameters <- c(
-    "windex_qx",
-    "windex_bupi",
-    "windex_int",
-    "emax_over_gamma",
-    "x50",
     "dur_re"
   )
 
@@ -121,26 +116,26 @@ Yin_2017_QX314_bupivacaine_sensory_rat <- function() {
     # ==================================================================
     # Yin 2017 Table 2, 'Sensory block' columns. The weight indices are
     # dimensionless and can be negative, so they are on the natural
-    # (not log) scale. Emax and the flatness gamma were not separately
-    # identifiable; the source reports and this model encodes the single
-    # lumped parameter Emax/gamma.
+    # (not log) scale. The lumped amplitude Emax/gamma (Emax and the
+    # flatness gamma were not separately identifiable) maps to the bare
+    # canonical `emax`, and the half-saturation constant X50 to `ec50`.
     # ==================================================================
-    windex_qx <- 0.874
+    weight_index_qx314 <- 0.874
     label("Weight index of QX-314 (main active ingredient), sensory block (unitless)") # Yin 2017 Table 2 B1 = 0.874 (SD 0.410)
 
-    windex_bupi <- -0.260
+    weight_index_bupivacaine <- -0.260
     label("Weight index of bupivacaine (synergist), sensory block (unitless)") # Yin 2017 Table 2 B2 = -0.260 (SD 0.124)
 
-    windex_int <- 0.187
+    weight_index_qx314_bupivacaine <- 0.187
     label("Weight index of the QX-314 x bupivacaine interaction (>0 = synergism), sensory block (unitless)") # Yin 2017 Table 2 B12 = 0.187 (SD 0.171)
 
-    emax_over_gamma <- 40.910
-    label("Maximal effect divided by the dose-effect-curve flatness, Emax/gamma, sensory block (h)") # Yin 2017 Table 2 Emax/gamma = 40.910 (SD 2.748)
+    emax <- 40.910
+    label("Lumped Emax/gamma: the saturable amplitude of the effect surface, sensory block (h)") # Yin 2017 Table 2 Emax/gamma = 40.910 (SD 2.748)
 
-    x50 <- 3.004
-    label("Standardized concentration giving half the maximal effect, sensory block (unitless)") # Yin 2017 Table 2 X50 = 3.004 (SD 1.417)
+    ec50 <- 3.004
+    label("Half-saturation constant X50 on the composite weight-index scale, sensory block (unitless)") # Yin 2017 Table 2 X50 = 3.004 (SD 1.417)
 
-    # Between-group random intercept, additive on duration. The typical
+    # Between-group random intercept, additive on the effect. The typical
     # value is fixed at 0 (the random effect is mean-zero); its variance is
     # the eta below.
     dur_re <- fixed(0)
@@ -166,14 +161,18 @@ Yin_2017_QX314_bupivacaine_sensory_rat <- function() {
     x1 <- CONC_QX314_MM / qx_mean
     x2 <- CONC_BUPIVACAINE_MM / bupi_mean
 
-    # Weight-index polynomial. The quadratic self-terms B3*X1^2 + B4*X2^2 of
-    # Formula 1 were screened by OFV but not retained in the final model
-    # (Table 2 lists only B1, B2, B12), so they are omitted.
-    wpoly <- windex_qx * x1 + windex_bupi * x2 + windex_int * x1 * x2
+    # Weight-index composite effective concentration W. The quadratic
+    # self-terms B3*X1^2 + B4*X2^2 of Formula 1 were screened by OFV but not
+    # retained in the final model (Table 2 lists only B1, B2, B12), so they
+    # are omitted.
+    w <- weight_index_qx314 * x1 +
+      weight_index_bupivacaine * x2 +
+      weight_index_qx314_bupivacaine * x1 * x2
 
     # Weighted modification (saturable) model of effective sensory block
-    # duration (h), with an additive between-group random intercept.
-    dur_sensory_block <- emax_over_gamma * wpoly / (x50 + wpoly) + dur_re + etadur_re
-    dur_sensory_block ~ add(addSd)
+    # duration (h), with an additive between-group random intercept. `effect`
+    # carries the block duration (hours).
+    effect <- emax * w / (ec50 + w) + dur_re + etadur_re
+    effect ~ add(addSd)
   })
 }
