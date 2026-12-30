@@ -12138,6 +12138,8 @@ navbar:
         href: articles/Bustinduy_2016_praziquantel.html
       - text: "Praziquantel (Bustinduy 2020)"
         href: articles/Bustinduy_2020_praziquantel.html
+      - text: "Praziquantel (Obura 2026)"
+        href: articles/Obura_2026_praziquantel.html
       - text: "Prednisolone (Bouazza 2025)"
         href: articles/Bouazza_2025_prednisolone.html
       - text: "Prednisolone (Mohlmann 2026)"
@@ -20113,6 +20115,7 @@ articles:
   - articles/Obert_2026_fentanyl_rat
   - articles/ObrinkHansen_2015_piperacillin
   - articles/Obura_2025_benzylpenicillin
+  - articles/Obura_2026_praziquantel
   - articles/Odongo_2015_sulfadoxinePyrimethamine
   - articles/Offman_2023_XTMAB16
   - articles/Ogasawara_2019_fedratinib
