@@ -7268,6 +7268,8 @@ navbar:
         href: articles/Jiang_2023_imatinib.html
       - text: "Imatinib (Judson 2005)"
         href: articles/Yang_2025_imatinib_external_evaluation.html
+      - text: "Imatinib (Lensker 2026)"
+        href: articles/Lensker_2026_imatinib.html
       - text: "Imatinib (MenonAndersen 2009)"
         href: articles/Yang_2025_imatinib_external_evaluation.html
       - text: "Imatinib (Park 2016)"
@@ -19420,6 +19422,7 @@ articles:
   - articles/Leisegang_2024_satralizumab
   - articles/Lennox_2025_imetelstat
   - articles/Lenoir_2022_interleukin6_cyp_pbpk
+  - articles/Lensker_2026_imatinib
   - articles/Lepak_2017_omadacycline
   - articles/Lepak_2026_posaconazole_mouse
   - articles/Leroux_2016_cefotaxime
