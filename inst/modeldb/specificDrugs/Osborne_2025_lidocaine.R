@@ -189,7 +189,8 @@ Osborne_2025_lidocaine <- function() {
     tpost <- t - T_SURG
     if (tpost <= 0) tpost <- 0
     pain_res <- emax_pain * tpost^hill_pain / (tpost^hill_pain + t50_pain^hill_pain)
-    drug_eff <- emax * Cunbound^hill / (Cunbound^hill + ec50^hill)
+    # Cunbound can dip just below zero in the solve, and a fractional hill then gives NaN.
+    drug_eff <- emax * max(Cunbound, 0)^hill / (max(Cunbound, 0)^hill + ec50^hill)
     score <- e0 * (1 - pain_res) * (1 - drug_eff)
 
     Cc ~ add(addSd) + prop(propSd)

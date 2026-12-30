@@ -105,7 +105,8 @@ Berges_2015_ozanezumab <- function() {
     # Form is E = E0 + (Emax - E0) * Ce^gamma / (EC50^gamma + Ce^gamma) so that E(0) = E0
     # and the asymptote E(inf) = Emax (= 100%). This matches Table 2's definitions of E0
     # as "baseline level" and Emax as "maximal level" of % co-localization.
-    nogoColoc <- e0 + (emax - e0) * effect^gamma / (ec50^gamma + effect^gamma)
+    # effect can dip just below zero in the solve, and a fractional gamma then gives NaN.
+    nogoColoc <- e0 + (emax - e0) * max(effect, 0)^gamma / (ec50^gamma + max(effect, 0)^gamma)
 
     # Observation models
     Cc        ~ prop(propSd)

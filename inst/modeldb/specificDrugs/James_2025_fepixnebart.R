@@ -225,7 +225,8 @@ James_2025_fepixnebart <- function() {
     # engagement (Eq. 4): "If the fepixnebart-induced elimination of
     # epiregulin is assumed to be the same as the target engagement process,
     # then the Hill equation describes the fepixnebart target engagement."
-    te <- emax * Cc^hill / (ec50^hill + Cc^hill)              # fraction engaged
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    te <- emax * max(Cc, 0)^hill / (ec50^hill + max(Cc, 0)^hill)              # fraction engaged
     d/dt(epiregulin) <- ksyn - epiregulin * kdeg * (1 - te)
     epiregulin(0)    <- rbase_target
 

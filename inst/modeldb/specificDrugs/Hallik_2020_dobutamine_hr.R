@@ -113,7 +113,8 @@ Hallik_2020_dobutamine_hr <- function() {
     rmax_hr <- exp(lrmax_hr + etalrmax_hr)
     ec50_hr <- exp(lec50_hr + etalec50_hr)
     hill_hr <- exp(lhill_hr)
-    hr <- rbase_hr + (rmax_hr - rbase_hr) * effect^hill_hr / (ec50_hr^hill_hr + effect^hill_hr)
+    # effect can dip just below zero in the solve, and a fractional hill_hr then gives NaN.
+    hr <- rbase_hr + (rmax_hr - rbase_hr) * max(effect, 0)^hill_hr / (ec50_hr^hill_hr + max(effect, 0)^hill_hr)
 
     Cc ~ prop(propSd)
     hr ~ prop(propSd_hr)

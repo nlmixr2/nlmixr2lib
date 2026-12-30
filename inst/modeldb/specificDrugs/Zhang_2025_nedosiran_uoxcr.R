@@ -184,7 +184,8 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     #    as. The canonical sigmoidal Imax form is used here. See the
     #    vignette's Assumptions and deviations section.
     # ==================================================================
-    eff <- imax * effect^hill / (effect^hill + ic50^hill)
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    eff <- imax * max(effect, 0)^hill / (max(effect, 0)^hill + ic50^hill)
 
     # ==================================================================
     # 5. ODE system (Zhang 2025 Fig. 1 schematic).

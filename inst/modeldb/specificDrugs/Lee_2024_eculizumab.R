@@ -174,7 +174,8 @@ Lee_2024_eculizumab <- function() {
     #    blockade; tca^hill_ldh would then be NaN. The floor changes nothing
     #    for any subject with a physically meaningful (non-negative) tca.
     Cc      <- central / vc
-    tca     <- rbase_tca * (1 - imax_tca * Cc^hill_tca / (ec50_tca^hill_tca + Cc^hill_tca))
+    # Cc can dip just below zero in the solve, and a fractional hill_tca then gives NaN.
+    tca     <- rbase_tca * (1 - imax_tca * max(Cc, 0)^hill_tca / (ec50_tca^hill_tca + max(Cc, 0)^hill_tca))
     tca_pos <- max(tca, 0)
     ldh     <- rbase_ldh + emax_ldh * tca_pos^hill_ldh / (ec50_ldh^hill_ldh + tca_pos^hill_ldh)
 

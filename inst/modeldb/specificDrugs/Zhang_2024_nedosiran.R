@@ -264,7 +264,8 @@ Zhang_2024_nedosiran <- function() {
 
     # Inhibitory effect driven by the effect-compartment concentration
     # (Figure 3): Eff = Imax * Ceff^gamma / (Ceff^gamma + IC50^gamma).
-    eff <- imax * effect^hill / (effect^hill + ic50^hill)
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    eff <- imax * max(effect, 0)^hill / (max(effect, 0)^hill + ic50^hill)
 
     # ------------------------------------------------------------------------
     # 5. ODE system (Zhang 2024 Figure 3).

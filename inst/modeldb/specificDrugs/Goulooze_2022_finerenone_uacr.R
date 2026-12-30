@@ -277,7 +277,8 @@ Goulooze_2022_finerenone_uacr <- function() {
     # -----------------------------------------------------------------------
     # Drug effect on log UACR (control stream $DES / $ERROR).
     # -----------------------------------------------------------------------
-    drugEff <- eslopeInd * effect^epow * exp((uacr - 850) * eslope2)
+    # effect can dip just below zero in the solve, and a fractional epow then gives NaN.
+    drugEff <- eslopeInd * max(effect, 0)^epow * exp((uacr - 850) * eslope2)
     if (effect <= 0) drugEff <- 0
 
     # -----------------------------------------------------------------------

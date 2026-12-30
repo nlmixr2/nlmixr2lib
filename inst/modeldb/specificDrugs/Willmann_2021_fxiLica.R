@@ -193,7 +193,8 @@ Willmann_2021_fxiLica <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot + q / vp * peripheral1 - (cl + q) / vc * central
     d/dt(peripheral1) <-  q / vc * central - q / vp * peripheral1
-    d/dt(fxi)         <-  kin * (1 - imax * effect^hill / (ic50^hill + effect^hill)) - kout * fxi
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    d/dt(fxi)         <-  kin * (1 - imax * max(effect, 0)^hill / (ic50^hill + max(effect, 0)^hill)) - kout * fxi
     d/dt(effect)      <-  ke0 * (keo_esrd_factor * (central / vc) * 1000 - effect)
 
     # Initial conditions: pre-dose FXI activity sits at baseline.

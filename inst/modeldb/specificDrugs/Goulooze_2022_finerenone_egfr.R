@@ -358,11 +358,13 @@ Goulooze_2022_finerenone_egfr <- function() {
     if (is.na(aucSs)) aucSs <- 0
 
     # Acute (haemodynamic) finerenone effect, from effect compartment 1
-    acuteEff <- effect1^dpow * dslope
+    # effect1 can dip just below zero in the solve, and a fractional dpow then gives NaN.
+    acuteEff <- max(effect1, 0)^dpow * dslope
     if (effect1 <= 0) acuteEff <- 0
 
     # Finerenone effect on log UACR, from effect compartment 2
-    uacrEff <- eslopeIndUacr * effect2^epow_uacr * exp((uacr - 850) * eslope2_uacr)
+    # effect2 can dip just below zero in the solve, and a fractional epow_uacr then gives NaN.
+    uacrEff <- eslopeIndUacr * max(effect2, 0)^epow_uacr * exp((uacr - 850) * eslope2_uacr)
     if (effect2 <= 0) uacrEff <- 0
 
     # -----------------------------------------------------------------------

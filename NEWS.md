@@ -2,6 +2,34 @@
 
 # development version
 
+- 35 models now floor a drug concentration, amount or effect-compartment value at
+  zero before raising it to a non-integer Hill power, as
+  `Yamada_2026_favipiravir` already did (`max(Cc, 0)^hill`). These values start
+  at zero and can dip just below it in the solve, where the fractional power
+  gives NaN. Wherever the value is not negative the result is unchanged, and
+  every validation article renders with the same results and keeps its
+  finiteness checks. The models are `AbdRahman_2020_chloroquine_plasma`,
+  `AbdRahman_2020_chloroquine_wholeblood`, `Berges_2015_ozanezumab`,
+  `Chotsiri_2019_lumefantrine`, `Crass_2024_pegcetacoplan_hemoglobin`,
+  `Crass_2024_pegcetacoplan_ldh`, `Goulooze_2022_finerenone_egfr`,
+  `Goulooze_2022_finerenone_uacr`, `Hallik_2020_dobutamine_ftoe_cerebral`,
+  `Hallik_2020_dobutamine_hr`, `Hallik_2020_dobutamine_lvo`,
+  `Hallik_2020_dobutamine_map`, `Harrold_2020_filgrastim`,
+  `Harrold_2020_radiation_neutropenia`, `Hornik_2019_methylprednisolone_il10`,
+  `James_2025_fepixnebart`, `Jeon_2013_interferonAlfa2a`,
+  `Kretsos_2014_olokizumab`, `Lee_2024_eculizumab`, `Li_2018_PF04236921`,
+  `Ma_2020_sarilumab_anc`, `Muthukrishnan_2025_clazakizumab`,
+  `Nicolas_2019_alirocumab`, `Osborne_2025_lidocaine`,
+  `Singh_2015_phi1_mouse_qsp`, `Thorsted_2026_depemokimab`,
+  `Volkova_2025_SLE_ifn_qsp`, `Vu_2017_erenumab`, `Wang_2020_lanadelumab`,
+  `Willmann_2021_fxiLica`, `Willmann_2021_ionisFxirx`, `Xiong_2021_tepotinib`,
+  `Zecchin_2026_depemokimab`, `Zhang_2024_nedosiran` and
+  `Zhang_2025_nedosiran_uoxcr`. The endogenous-baseline models from the same
+  review (Ahlstrom 2010, Andersson 2017 and Tapani 2014 nicotinic acid, and
+  `Miyazaki_2020_insulin_typical_rat`) are unchanged: their concentration has a
+  positive synthesis floor and stayed positive in every subject of a
+  200-subject test.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

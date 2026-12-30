@@ -101,7 +101,8 @@ Hallik_2020_dobutamine_map <- function() {
     rmax_map <- exp(lrmax_map + etalrmax_map)
     ec50_map <- exp(lec50_map)
     hill_map <- exp(lhill_map)
-    map <- rbase_map + (rmax_map - rbase_map) * Cc^hill_map / (ec50_map^hill_map + Cc^hill_map)
+    # Cc can dip just below zero in the solve, and a fractional hill_map then gives NaN.
+    map <- rbase_map + (rmax_map - rbase_map) * max(Cc, 0)^hill_map / (ec50_map^hill_map + max(Cc, 0)^hill_map)
 
     Cc ~ prop(propSd)
     map ~ prop(propSd_map)

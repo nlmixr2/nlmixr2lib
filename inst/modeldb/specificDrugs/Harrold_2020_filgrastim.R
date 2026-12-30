@@ -243,7 +243,8 @@ Harrold_2020_filgrastim <- function() {
     # decaying radiation effect; the radiation dose in Gy is delivered
     # as a bolus to depot_kpd at the radiation exposure event.
     # ------------------------------------------------------------------
-    stm_rad  <- kpdkill * depot_kpd ^ gamma
+    # depot_kpd can dip just below zero in the solve, and a fractional gamma then gives NaN.
+    stm_rad  <- kpdkill * max(depot_kpd, 0) ^ gamma
 
     # ------------------------------------------------------------------
     # ODE system.

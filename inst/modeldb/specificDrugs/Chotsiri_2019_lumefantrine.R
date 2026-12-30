@@ -569,7 +569,8 @@ Chotsiri_2019_lumefantrine <- function() {
     # Errata.
     hill  <- exp(lhill)
     ic50  <- exp(lic50)
-    lfeff <- 1 - emax * Cc^hill / (ic50^hill + Cc^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    lfeff <- 1 - emax * max(Cc, 0)^hill / (ic50^hill + max(Cc, 0)^hill)
     hazard <- exp(lbase) * lfeff
 
     d/dt(cumhaz) <- hazard

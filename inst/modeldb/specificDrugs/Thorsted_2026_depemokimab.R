@@ -248,7 +248,8 @@ Thorsted_2026_depemokimab <- function() {
     # dR/dt = kout * (1 - inh) - kout * R and R(0) = 1. The library state is
     # the absolute count B = eos_placebo * R, whose exact derivative is
     # dB/dt = (d_eos_placebo / eos_placebo) * B + kout * (eos_placebo * (1 - inh) - B).
-    inh <- emax * Cc^hill / (Cc^hill + ec50^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    inh <- emax * max(Cc, 0)^hill / (max(Cc, 0)^hill + ec50^hill)
     d/dt(blood_eosinophils) <- d_eos_placebo / eos_placebo * blood_eosinophils +
       kout * (eos_placebo * (1 - inh) - blood_eosinophils)
     blood_eosinophils(0) <- rbase

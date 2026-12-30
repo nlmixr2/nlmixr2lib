@@ -204,7 +204,8 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     kout <- exp(lkout)
     kin <- kout * rbase # Eq. 4 analogue
 
-    sfx <- smax * Cc^hill / (sc50^hill + Cc^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    sfx <- smax * max(Cc, 0)^hill / (sc50^hill + max(Cc, 0)^hill)
 
     # Complete interaction: CPB and drug effects multiply (Results; Data S1
     # DADT(4) = KIN*(1+CPBEFFECT*CPBV)*(1+EMAX*C^HILL/(EC50^HILL+C^HILL)) - KOUT*A(4)).

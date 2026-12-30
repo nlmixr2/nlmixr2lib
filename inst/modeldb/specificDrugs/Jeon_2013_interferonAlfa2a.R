@@ -225,7 +225,8 @@ Jeon_2013_interferonAlfa2a <- function() {
     # ECB is reported on the same pg/mL scale as Cc (Jeon 2013 Table 4
     # baseline of EC50), so the Hill expression uses Cc (pg/mL) directly:
     #   stim = EMAX * Cc^GA / (EC50(t)^GA + Cc^GA)
-    stim <- emax * Cc^ga / (ec50t^ga + Cc^ga)
+    # Cc can dip just below zero in the solve, and a fractional ga then gives NaN.
+    stim <- emax * max(Cc, 0)^ga / (ec50t^ga + max(Cc, 0)^ga)
 
     # Neopterin turnover with one transit compartment delaying the signal.
     # Paper compartments A(3) = transit, A(4) = neopterin observation; the
