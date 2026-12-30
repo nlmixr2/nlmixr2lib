@@ -1,0 +1,23 @@
+names:
+- pcjun
+role: 'Phosphorylated c-Jun (the JNK substrate phosphorylated at its N-terminal serines),
+  measured as a target-engagement read-out of c-Jun N-terminal kinase (JNK) activity.
+  Units follow the source: in the founding example it is the optical density of phosphorylated
+  c-Jun immunostaining in epidermal keratinocyte nuclei of skin biopsies taken 8 h
+  after ultraviolet irradiation at twice the minimum erythema dose, quantified by image
+  analysis on an arbitrary scale with a baseline near 49. Algebraic output in the founding
+  model (no ODE state); a JNK inhibitor lowers it.'
+source_aliases:
+- alias: OD
+  note: '`OD` -- Ye 2022 Equation 1, `OD_ij = (BASE + eta_i) * (1 + POST * FLAG - Emax
+    * AUC0-t / (EC50 + AUC0-t))`.'
+  from: header
+example_models:
+- Ye_2022_CC90001_pcjun.R
+notes: A member of the per-biomarker compartment family (`dusp6`, `vegf`, `skit`, `inos`),
+  spelled as the lower-case protein name with the `p` phospho prefix. The tissue and
+  the assay (skin biopsy, UV-induced, image-analysis optical density) are stated in
+  each model's `units`, since a phospho-protein level measured by a different assay
+  or tissue is not on the same scale.
+gloss: canonical phosphorylated c-Jun (JNK target-engagement) biomarker output
+section: Paper-specific PD-endpoint output states
