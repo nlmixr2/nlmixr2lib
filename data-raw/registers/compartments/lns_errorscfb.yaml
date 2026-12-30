@@ -1,0 +1,25 @@
+names:
+- lns_errorscfb
+role: Change from baseline in the count of low-frequency nucleotide substitution errors
+  (variant allele frequency between 0.4% and 10%) per 10,000 nucleotides of viral
+  RNA, measured by next-generation sequencing against the subject's own baseline sequence.
+  A signed, continuous output of a direct (algebraic, non-ODE) exposure-response model;
+  for a mutagenic antiviral a POSITIVE change (more errors) is the drug effect of interest.
+  Change-score output named by the library-wide `<state>cfb` convention.
+name_notes:
+  lns_errorscfb: 'A deliberate, stated exception to the spell-out rule on length grounds:
+    the full expansion `low_frequency_nucleotide_substitution_errorscfb` runs past fifty
+    characters. `lns` stands for low-frequency nucleotide substitution.'
+source_aliases:
+- alias: LNS
+  note: '`LNS errors relative to baseline`, `LNS error count` -- low-frequency nucleotide
+    substitutions (Chawla 2025 Table 1); translate to `lns_errorscfb`.'
+  from: bullet
+example_models: Chawla_2025_molnupiravir_lns.R
+notes: Units are errors per 10,000 nucleotides of viral RNA; the variant allele frequency
+  window that defines an LNS (0.4% to 10% in the founding model) belongs in the model's
+  `units` entry. Distinct from treatment-emergent single nucleotide variant counts,
+  which use a higher allele-frequency cut-off (2% or more), and from the binary threshold
+  outputs `prob_lns_gt20`, `prob_lns_gt35` and `prob_lns_gt50` of the same paper.
+gloss: canonical change-from-baseline viral LNS error-count output
+section: Paper-specific PD-endpoint output states

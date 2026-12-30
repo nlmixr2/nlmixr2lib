@@ -1,0 +1,540 @@
+---
+title: "Molnupiravir exposure-response for viral mutation and viral load (Chawla 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Molnupiravir exposure-response for viral mutation and viral load (Chawla 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Source and models
+
+```{r models, include = FALSE}
+mod_lns <- readModelDb("Chawla_2025_molnupiravir_lns")
+mod_vl5 <- readModelDb("Chawla_2025_molnupiravir_vl_day5")
+mod_vl10 <- readModelDb("Chawla_2025_molnupiravir_vl_day10")
+mod_lns_bin <- list(
+  gt20 = readModelDb("Chawla_2025_molnupiravir_lns_gt20"),
+  gt35 = readModelDb("Chawla_2025_molnupiravir_lns_gt35"),
+  gt50 = readModelDb("Chawla_2025_molnupiravir_lns_gt50")
+)
+mod_tesnv <- list(
+  gt3 = readModelDb("Chawla_2025_molnupiravir_tesnv_gt3"),
+  gt6 = readModelDb("Chawla_2025_molnupiravir_tesnv_gt6"),
+  gt9 = readModelDb("Chawla_2025_molnupiravir_tesnv_gt9")
+)
+ui_lns <- rxode2::rxode2(mod_lns)
+```
+
+* Citation: `r ui_lns$reference`
+* Article (open access): <https://doi.org/10.1111/cts.70184>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11939005/>
+* The Supplementary Methods (model equations), Tables S1-S10 and Figures S1-S8
+  are distributed with the open-access article (Data S1).
+
+Molnupiravir is an oral prodrug of the ribonucleoside
+beta-D-N4-hydroxycytidine (NHC). NHC is incorporated into SARS-CoV-2 RNA and
+causes an accumulation of errors in the viral genome. Chawla 2025 relates the
+individual steady-state plasma NHC AUC over the 12 h dosing interval to two
+mechanism biomarkers (errors in the viral genome counted by next-generation
+sequencing) and to the change in viral load. Each endpoint was modelled
+separately, so the package carries nine files:
+
+| Model file | Endpoint | Form | Source |
+|---|---|---|---|
+| `Chawla_2025_molnupiravir_lns` | LNS errors relative to baseline, Day 3 and Day 5 | Emax, day on Emax | Table 1, Table S4 run 9 |
+| `Chawla_2025_molnupiravir_lns_gt20` | P(> 20 LNS errors relative to baseline) | logistic Emax | Table S5 (AUC50), Figure 1 |
+| `Chawla_2025_molnupiravir_lns_gt35` | P(> 35 LNS errors relative to baseline) | logistic Emax | Table S5 (AUC50), Figure 1 |
+| `Chawla_2025_molnupiravir_lns_gt50` | P(> 50 LNS errors relative to baseline) | logistic Emax | Table S5 (AUC50), Figure 1 |
+| `Chawla_2025_molnupiravir_tesnv_gt3` | P(> 3 TESNV relative to baseline) | logistic linear | Figure S3 |
+| `Chawla_2025_molnupiravir_tesnv_gt6` | P(> 6 TESNV relative to baseline) | logistic Emax | Figure S3 |
+| `Chawla_2025_molnupiravir_tesnv_gt9` | P(> 9 TESNV relative to baseline) | logistic Emax | Figure S3 |
+| `Chawla_2025_molnupiravir_vl_day5` | Viral-load change from baseline, Day 5 | Emax | Table 2, Table S8 run 3 |
+| `Chawla_2025_molnupiravir_vl_day10` | Viral-load change from baseline, Day 10 | linear | Table S10, Table S9 run D102 |
+
+LNS are low-frequency nucleotide substitutions (variant allele frequency
+between 0.4% and 10%), the primary mutation dataset; TESNV are
+treatment-emergent single nucleotide variants (allele frequency of 2% or
+more), the consistency check. Both are counted per 10,000 nucleotides against
+the participant's baseline sequence.
+
+None of the models has a PK layer or an ODE. Exposure enters as the column
+`AUC_NHC` in nmol\*h/L (the paper's nM\*hr). The authors derived it post hoc
+from simulated Day 5 profiles of the population PK model of Bihorel 2023,
+which the package carries as `Bihorel_2023_molnupiravir`; this article makes
+the column the same way. Placebo participants have `AUC_NHC = 0`.
+
+# Population
+
+The mutation models use pooled phase 2 data from MOVe-IN (hospitalised adults,
+treatment within 10 days of symptom onset) and the phase 2 part of MOVe-OUT
+(nonhospitalised adults, within 7 days), with sequences on Day 3 and Day 5 (the
+end of treatment). Sequencing needed a viral load above 600 copies/mL, so only a
+subset of participants contributes: Table S3 counts 247 participants (MOVe-IN
+105, MOVe-OUT 142) across placebo and molnupiravir 200, 400 and 800 mg every
+12 hours for 5 days.
+
+The virology models use nonhospitalised participants treated within 5 days of
+symptom onset from MOVe-OUT (phase 2 and 3) and P006, the phase 3 and label
+population. Table S6 lists 1553 participants with a baseline viral load, post
+hoc PK and at least one later viral-load record: 756 on placebo and 797 on
+molnupiravir (55 on 200 mg, 59 on 400 mg, 683 on 800 mg). The paper gives no
+age, weight or sex summary for either analysis set.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Continuous Emax form, `y = e0 + b0 + Emax * EXP / (EC50 + EXP)` | | Supplementary Methods, 'Emax Exposure Response Model' |
+| Continuous linear form, `y = e0 + b0 + b1 * EXP` | | Supplementary Methods, 'Linear Exposure Response Model' |
+| Logistic forms, `logit(p) = intercept + slope * EXP` and `logit(p) = E0 + Emax * EXP / (EC50 + EXP)` | | Supplementary Methods equations (1) and (2) |
+| LNS: E0, VL on E0 | 282.3, -41.9 | Table 1 |
+| LNS: Emax Day 3, Emax Day 5 | 104.7, 243.8 | Table 1 |
+| LNS: AUC50 | 4447.7 nM\*h | Table 1 |
+| LNS > 20 / > 35 / > 50: AUC50 | 2248 / 3405 / 1547 nM\*h | Table S5 |
+| LNS > 20 / > 35 / > 50: E0 | -0.831 / -1.003 / -1.451 | digitised, Figure 1 (curve start) |
+| LNS > 20 / > 35 / > 50: Emax | 2.338 / 2.363 / 2.402 | digitised, Figure 1 (AUC50 held at Table S5) |
+| TESNV > 3: intercept, slope | -1.037, 2.575e-5 per nM\*h | digitised, Figure S3 |
+| TESNV > 6: E0, Emax, AUC50 | -2.814, 2.055, 2958 nM\*h | digitised, Figure S3 |
+| TESNV > 9: E0, Emax, AUC50 | -2.706, 2.131, 16600 nM\*h | digitised, Figure S3 |
+| VL Day 5: E0, bVL | 1.943, -0.506 | Table 2 |
+| VL Day 5: bDS mild, bDS moderate | -0.497, -0.324 | Table 2 |
+| VL Day 5: Emax, AUC50, diabetes on Emax | -0.445, 10262.543 nM\*h, +0.707 | Table 2 |
+| VL Day 10: intercept, bVL | 2.57, -0.77 | Table S10 |
+| VL Day 10: bDS mild, bDS moderate | -0.54, -0.32 | Table S10 |
+| VL Day 10: NHC AUC slope | -1.73e-06 per nM\*h | Table S10 |
+| NHC AUC0-12 from Day 5 profiles of the PopPK model | | Methods, 'NHC PK Data' |
+| Simulated Day 5 VL difference from placebo by dose | -0.09 to -0.38 | Table 3 |
+| Share of 800 mg patients above 20 and 35 LNS errors | 80% and 75% | Discussion |
+
+# NHC exposure from the population PK model
+
+## Typical steady-state AUC0-12 with PKNCA
+
+The typical participant of `Bihorel_2023_molnupiravir` (80 kg, BMI 28 kg/m2,
+male, fasted capsule) is dosed every 12 hours for 5 days at each dose level, and
+PKNCA takes the AUC over the last dosing interval, as the source took NHC AUC
+from simulated Day 5 profiles. Doses enter in nmol (molnupiravir 329.31 g/mol).
+
+```{r pk-typical}
+mod_pk <- readModelDb("Bihorel_2023_molnupiravir")
+ui_pk <- rxode2::rxode2(mod_pk)
+mw_mov <- 329.31
+doses_mg <- c(200, 400, 800)
+
+pk_ev <- dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+  ev <- rxode2::et(amt = doses_mg[[i]] / mw_mov * 1e6, cmt = "depot", ii = 12, addl = 9) |>
+    rxode2::et(seq(108, 120, by = 0.25)) |>
+    as.data.frame()
+  ev$id <- i
+  ev$dose_mg <- doses_mg[[i]]
+  ev
+})) |>
+  dplyr::mutate(WT = 80, BMI = 28, SEXF = 0, FED_HIGHFAT = 0, FORM_SOLUTION = 0,
+                OCC = 1, STUDY_MOV_PHASE23 = 1)
+
+pk_sim <- rxode2::rxSolve(rxode2::zeroRe(ui_pk), events = pk_ev, keep = "dose_mg",
+                          returnType = "data.frame")
+stopifnot(!anyNA(pk_sim$Cc), all(pk_sim$Cc >= -1e-6 * max(pk_sim$Cc)))
+
+# Re-base the last dosing interval to start at 0 so the PKNCA interval
+# starts at the pre-dose record.
+conc_df <- pk_sim |>
+  dplyr::filter(time >= 108) |>
+  dplyr::mutate(time = time - 108, treatment = paste(dose_mg, "mg"))
+dose_df <- conc_df |>
+  dplyr::distinct(id, treatment, dose_mg) |>
+  dplyr::mutate(time = 0, amt = dose_mg / mw_mov * 1e6)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(o_conc, o_dose,
+  intervals = data.frame(start = 0, end = 12, auclast = TRUE, cmax = TRUE)
+)
+nca <- as.data.frame(PKNCA::pk.nca(o_data))
+auc_typ <- nca |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(treatment, auclast = PPORRES)
+
+cl_typ <- exp(ui_pk$theta[["lcl"]])
+auc_typ$closed_form <- doses_mg / mw_mov * 1e6 / cl_typ
+auc_typ |>
+  dplyr::rename("Dose" = treatment, "PKNCA AUC0-12, Day 5 (nmol*h/L)" = auclast,
+                "Dose / CL (nmol*h/L)" = closed_form) |>
+  knitr::kable(digits = 0)
+
+# At steady state AUC over one dosing interval equals F * Dose / CL (F = 1).
+# A deterministic solve: the only difference is the small residual
+# accumulation after ten doses plus trapezoidal error.
+stopifnot(all(abs(auc_typ$auclast / auc_typ$closed_form - 1) < 0.03))
+```
+
+The typical 800 mg AUC0-12 of about 34,000 nmol\*h/L is the value the
+`Bihorel_2023_molnupiravir` article derives for the same participant.
+
+## Virtual exposure cohort
+
+Because AUC0-12 at steady state is `Dose / CL`, the cohort's exposures are drawn
+directly from the clearance model of `Bihorel_2023_molnupiravir`:
+`CL = 70.6 * exp(eta) * (WT / 80)^0.412`, with the between-subject variance
+`log(1 + 0.434^2)`. Body weight is drawn log-normally around 85 kg (the
+Bihorel 2023 median) with a 20% coefficient of variation; the Chawla 2025
+analysis sets report no weight summary. Draws use base R, so the cohort is the
+same on every machine. There are 200 participants per arm.
+
+```{r cohort}
+set.seed(20250326)
+n_arm <- 200
+omega_cl <- ui_pk$omega["etalcl", "etalcl"]
+make_arm <- function(dose_mg) {
+  wt <- 85 * exp(rnorm(n_arm, 0, 0.2))
+  cl <- cl_typ * exp(rnorm(n_arm, 0, sqrt(omega_cl))) * (wt / 80)^ui_pk$theta[["e_wt_cl"]]
+  tibble::tibble(dose_mg = dose_mg, AUC_NHC = dose_mg / mw_mov * 1e6 / cl)
+}
+cohort <- dplyr::bind_rows(lapply(c(0, 200, 400, 800), make_arm))
+cohort_summary <- cohort |>
+  dplyr::filter(dose_mg > 0) |>
+  dplyr::group_by(dose_mg) |>
+  dplyr::summarise(p05 = quantile(AUC_NHC, 0.05), median = median(AUC_NHC),
+                   p95 = quantile(AUC_NHC, 0.95), .groups = "drop")
+cohort_summary |>
+  dplyr::rename("Dose (mg)" = dose_mg, "5th percentile" = p05,
+                "Median" = median, "95th percentile" = p95) |>
+  knitr::kable(digits = 0)
+
+# The exposure box plots of Figures 1 and S3 put the 800 mg median near
+# 30,000 nM*h (read from the figures). This cohort is built from the
+# PopPK model, not from the analysis datasets, so only the centre is held
+# to a structural tolerance: a dose-unit or molar-mass slip moves it by
+# a factor of 1000 or 1.3, not by 20%.
+med800 <- cohort_summary$median[cohort_summary$dose_mg == 800]
+stopifnot(abs(med800 / 30000 - 1) < 0.2)
+```
+
+# Exposure-response
+
+```{r er-helpers}
+solve_er <- function(model, output, data) {
+  ev <- dplyr::mutate(data, id = dplyr::row_number(), time = 0, amt = 0, evid = 0L)
+  # The exposure-response models have no random effects by design, so
+  # rxode2's notice about a multi-subject solve without omega is expected.
+  out <- withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  if (is.null(out$id)) out$id <- 1L
+  res <- out[[output]][match(ev$id, out$id)]
+  stopifnot(!anyNA(res))
+  res
+}
+auc_grid <- seq(0, 70000, by = 500)
+```
+
+## LNS errors relative to baseline (Table 1, Figure S2)
+
+`lns_errorscfb = E0 + bVL * SARS_VLOAD + Emax(day) * AUC / (AUC50 + AUC)`.
+The figure below shows the typical curves at a baseline viral load of 6.5
+log10 copies/mL, for which the placebo prediction is close to zero.
+
+```{r lns-curve}
+lns_line <- tidyr::expand_grid(AUC_NHC = auc_grid, DAY5 = c(0, 1)) |>
+  dplyr::mutate(SARS_VLOAD = 6.5)
+lns_line$lns_errorscfb <- solve_er(mod_lns, "lns_errorscfb", lns_line)
+ggplot(lns_line, aes(AUC_NHC, lns_errorscfb, colour = factor(DAY5, labels = c("Day 3", "Day 5")))) +
+  geom_line() +
+  labs(x = "NHC AUC0-12 (nmol*h/L)", y = "LNS errors relative to baseline\n(per 10,000 nucleotides)",
+       colour = NULL, caption = "Typical curves at baseline viral load 6.5 log10 copies/mL (compare Figure S2).") +
+  theme_bw()
+```
+
+The paper's Figure S2 plots the model-predicted median for each day over the
+analysis participants. Its baseline viral loads are not reported, but the
+difference between the Day 5 and Day 3 curves at the same exposure,
+`(243.8 - 104.7) * AUC / (4447.7 + AUC)`, does not depend on them, and neither
+does the rise of one day's curve between two exposures. Values below were read
+from Figure S2 by the maintainers.
+
+```{r lns-figS2}
+figS2 <- tibble::tibble(
+  AUC_NHC = c(15000, 20000, 30000),
+  d3_read = c(102, 108, 115),
+  d5_read = c(211, 221, 234)
+)
+pred_lns <- function(auc, day5) {
+  solve_er(mod_lns, "lns_errorscfb", tibble::tibble(AUC_NHC = auc, DAY5 = day5, SARS_VLOAD = 6.5))
+}
+figS2$diff_read <- figS2$d5_read - figS2$d3_read
+figS2$diff_model <- pred_lns(figS2$AUC_NHC, 1) - pred_lns(figS2$AUC_NHC, 0)
+figS2 |>
+  dplyr::select(AUC_NHC, diff_read, diff_model) |>
+  dplyr::rename("NHC AUC (nmol*h/L)" = AUC_NHC, "Day 5 - Day 3, Figure S2" = diff_read,
+                "Day 5 - Day 3, model" = diff_model) |>
+  knitr::kable(digits = 1)
+rise_read <- 248 - 156 # Figure S2 Day 5 curve, AUC 55,000 vs 5,000
+rise_model <- diff(pred_lns(c(5000, 55000), 1))
+c(rise_read = rise_read, rise_model = rise_model)
+# One pixel of Figure S2 is about 4.6 errors; allow two pixels.
+stopifnot(all(abs(figS2$diff_model - figS2$diff_read) < 10), abs(rise_model - rise_read) < 10)
+```
+
+## Probability of LNS error thresholds (Table S5, Figure 1)
+
+Table S5 prints the AUC50 of each threshold model but not E0 or Emax. The
+maintainers recovered them from the fitted curves of Figure 1 with AUC50 held
+at the printed values. The curves start at the placebo observation, which fixes
+E0; Emax is the least-squares fit to the curve above 15,000 nM\*h, where the
+plotted line is well supported by the 400 and 800 mg data.
+
+```{r lns-bin}
+lns_bin_line <- dplyr::bind_rows(lapply(names(mod_lns_bin), function(k) {
+  out <- paste0("prob_lns_", k)
+  tibble::tibble(threshold = paste0("> ", sub("gt", "", k), " LNS errors"), AUC_NHC = auc_grid,
+                 p = solve_er(mod_lns_bin[[k]], out, tibble::tibble(AUC_NHC = auc_grid)))
+}))
+fig1_read <- tibble::tibble(
+  threshold = rep(c("> 20 LNS errors", "> 35 LNS errors", "> 50 LNS errors"), each = 6),
+  AUC_NHC = rep(c(10000, 20000, 30000, 40000, 50000, 60000), 3),
+  p_read = c(0.759, 0.771, 0.785, 0.799, 0.807, 0.814,
+             0.682, 0.714, 0.738, 0.759, 0.777, 0.791,
+             0.660, 0.665, 0.679, 0.696, 0.713, 0.726)
+)
+ggplot(lns_bin_line, aes(AUC_NHC, p)) +
+  geom_line(colour = "blue") +
+  geom_point(data = fig1_read, aes(y = p_read), shape = 1) +
+  facet_wrap(~threshold) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(x = "NHC AUC0-12 (nmol*h/L)", y = "Probability",
+       caption = "Line: packaged models. Circles: Figure 1 curves, read by the maintainers.") +
+  theme_bw()
+fig1_read$p_model <- lns_bin_line$p[match(paste(fig1_read$threshold, fig1_read$AUC_NHC),
+                                          paste(lns_bin_line$threshold, lns_bin_line$AUC_NHC))]
+stopifnot(all(abs(fig1_read$p_model - fig1_read$p_read) < 0.03))
+```
+
+The Discussion states that 80% and 75% of patients receiving 800 mg reach the
+> 20 and > 35 thresholds. These numbers were not used to recover the
+parameters, so they are an independent check:
+
+```{r lns-bin-800}
+arm800 <- dplyr::filter(cohort, dose_mg == 800)
+share800 <- c(
+  gt20 = mean(solve_er(mod_lns_bin$gt20, "prob_lns_gt20", dplyr::select(arm800, AUC_NHC))),
+  gt35 = mean(solve_er(mod_lns_bin$gt35, "prob_lns_gt35", dplyr::select(arm800, AUC_NHC)))
+)
+tibble::tibble(Threshold = c("> 20 LNS errors", "> 35 LNS errors"),
+               `Model, 800 mg cohort mean` = share800, Discussion = c(0.80, 0.75)) |>
+  knitr::kable(digits = 3)
+stopifnot(abs(share800[["gt20"]] - 0.80) < 0.03, abs(share800[["gt35"]] - 0.75) < 0.03)
+```
+
+The observed responder shares by arm (Table S3, MOVe-IN and MOVe-OUT pooled)
+are noisy, with about 60 participants per arm, but sit around the model:
+
+```{r lns-bin-obs}
+tableS3 <- tibble::tibble(
+  threshold = rep(c("gt20", "gt35", "gt50"), each = 4),
+  dose_mg = rep(c(0, 200, 400, 800), 3),
+  yes = c(8 + 11, 15 + 28, 19 + 26, 21 + 29,
+          8 + 9, 13 + 25, 17 + 25, 20 + 27,
+          6 + 6, 12 + 24, 17 + 22, 19 + 25),
+  n = rep(c(26 + 37, 26 + 36, 29 + 36, 24 + 33), 3)
+)
+tableS3$p_model <- mapply(function(k, d) {
+  arm <- dplyr::filter(cohort, dose_mg == d)
+  mean(solve_er(mod_lns_bin[[k]], paste0("prob_lns_", k), dplyr::select(arm, AUC_NHC)))
+}, tableS3$threshold, tableS3$dose_mg)
+tableS3 |>
+  dplyr::mutate(observed = yes / n) |>
+  dplyr::select(threshold, dose_mg, observed, p_model) |>
+  dplyr::rename("Threshold" = threshold, "Dose (mg)" = dose_mg,
+                "Observed (Table S3)" = observed, "Model, cohort mean" = p_model) |>
+  knitr::kable(digits = 3)
+# Binomial standard error with n near 60 is up to 0.065; two of them.
+stopifnot(all(abs(tableS3$p_model - tableS3$yes / tableS3$n) < 0.13))
+```
+
+## Probability of TESNV thresholds (Figure S3)
+
+The paper prints no parameter for the TESNV models. All values were recovered
+by least squares on the fitted curves of Figure S3. The > 3 threshold is
+linear on the logit, as the Results state; the other two are logistic Emax.
+
+```{r tesnv}
+tesnv_line <- dplyr::bind_rows(lapply(names(mod_tesnv), function(k) {
+  out <- paste0("prob_tesnv_", k)
+  tibble::tibble(threshold = paste0("> ", sub("gt", "", k), " TESNV"), AUC_NHC = auc_grid,
+                 p = solve_er(mod_tesnv[[k]], out, tibble::tibble(AUC_NHC = auc_grid)))
+}))
+figS3_read <- tibble::tibble(
+  threshold = rep(c("> 3 TESNV", "> 6 TESNV", "> 9 TESNV"), each = 6),
+  AUC_NHC = rep(c(0, 10000, 20000, 30000, 50000, 70000), 3),
+  p_read = c(0.264, 0.316, 0.371, 0.436, 0.560, 0.684,
+             0.070, 0.232, 0.264, 0.280, 0.298, 0.293,
+             0.063, 0.129, 0.173, 0.208, 0.252, 0.268)
+)
+ggplot(tesnv_line, aes(AUC_NHC, p)) +
+  geom_line(colour = "blue") +
+  geom_point(data = figS3_read, aes(y = p_read), shape = 1) +
+  facet_wrap(~threshold) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "NHC AUC0-12 (nmol*h/L)", y = "Probability",
+       caption = "Line: packaged models. Circles: Figure S3 curves, read by the maintainers.") +
+  theme_bw()
+figS3_read$p_model <- tesnv_line$p[match(paste(figS3_read$threshold, figS3_read$AUC_NHC),
+                                         paste(tesnv_line$threshold, tesnv_line$AUC_NHC))]
+stopifnot(all(abs(figS3_read$p_model - figS3_read$p_read) < 0.02))
+```
+
+## Day 5 viral-load change from baseline (Table 2, Table 3)
+
+Table 3 reports the simulated Day 5 viral-load change from baseline as a
+difference from placebo for doses from 100 to 1600 mg. In the model that
+difference is the drug term `(Emax + 0.707 * DIS_DIAB) * AUC / (AUC50 + AUC)`,
+since every other term cancels. Because the drug term is monotone in AUC, its
+median over a cohort without diabetes is the drug term at the median AUC. The
+cohort median AUC from the PopPK model, scaled by dose, gives:
+
+```{r vl5-table3}
+med_auc_per_mg <- med800 / 800
+table3 <- tibble::tibble(
+  dose_mg = c(100, 200, 400, 600, 800, 1200, 1600),
+  paper = c(-0.09, -0.18, -0.26, -0.32, -0.34, -0.36, -0.38)
+) |>
+  dplyr::mutate(AUC_NHC = dose_mg * med_auc_per_mg)
+base_row <- tibble::tibble(SARS_VLOAD = 7, DIS_COVID19_MILD = 1, DIS_COVID19_MOD = 0, DIS_DIAB = 0)
+vl5_active <- solve_er(mod_vl5, "d_viral_load", dplyr::bind_cols(dplyr::select(table3, AUC_NHC), base_row))
+vl5_placebo <- solve_er(mod_vl5, "d_viral_load", dplyr::mutate(base_row, AUC_NHC = 0))
+table3$model <- vl5_active - vl5_placebo
+table3 |>
+  dplyr::select(dose_mg, AUC_NHC, paper, model) |>
+  dplyr::rename("Dose (mg)" = dose_mg, "Median AUC (nmol*h/L)" = AUC_NHC,
+                "Table 3 median" = paper, "Model, no diabetes" = model) |>
+  knitr::kable(digits = c(0, 0, 2, 3))
+# Centre: a mis-transcribed Emax or AUC50 shifts every dose. Envelope:
+# the paper's medians also integrate parameter uncertainty, which lowers
+# the low-dose values most.
+stopifnot(
+  median(abs(table3$model - table3$paper)) < 0.02,
+  max(abs(table3$model - table3$paper)) < 0.05
+)
+```
+
+The printed medians match the drug effect in participants without diabetes. In
+participants with diabetes the additive shift of +0.707 on Emax more than
+cancels the effect (Emax becomes +0.262 log10 copies/mL), which is what the
+paper means by diabetes being associated with a reduction in drug effect:
+
+```{r vl5-diab}
+grid5 <- tidyr::expand_grid(AUC_NHC = auc_grid, DIS_DIAB = c(0, 1)) |>
+  dplyr::mutate(SARS_VLOAD = 7, DIS_COVID19_MILD = 1, DIS_COVID19_MOD = 0)
+grid5$d_viral_load <- solve_er(mod_vl5, "d_viral_load", grid5)
+ggplot(grid5, aes(AUC_NHC, d_viral_load, colour = factor(DIS_DIAB, labels = c("No diabetes", "Diabetes")))) +
+  geom_line() +
+  labs(x = "NHC AUC0-12 (nmol*h/L)", y = "Day 5 change from baseline\n(log10 copies/mL)", colour = NULL,
+       caption = "Typical curves at baseline viral load 7 log10 copies/mL, mild baseline severity.") +
+  theme_bw()
+```
+
+## Day 10 viral-load change from baseline (Table S10)
+
+The Day 10 model is linear in AUC with a slope of -1.73e-06 per nM\*h:
+
+```{r vl10}
+vl10_rows <- tibble::tibble(dose_mg = c(0, 200, 400, 800)) |>
+  dplyr::mutate(AUC_NHC = dose_mg * med_auc_per_mg, SARS_VLOAD = 7,
+                DIS_COVID19_MILD = 1, DIS_COVID19_MOD = 0)
+vl10_rows$d_viral_load <- solve_er(mod_vl10, "d_viral_load", vl10_rows)
+vl10_rows$drug_effect <- vl10_rows$d_viral_load - vl10_rows$d_viral_load[1]
+vl10_rows |>
+  dplyr::select(dose_mg, AUC_NHC, d_viral_load, drug_effect) |>
+  dplyr::rename("Dose (mg)" = dose_mg, "Median AUC (nmol*h/L)" = AUC_NHC,
+                "Day 10 change (log10 copies/mL)" = d_viral_load,
+                "Difference from placebo" = drug_effect) |>
+  knitr::kable(digits = c(0, 0, 3, 3))
+# The drug term is the printed slope times AUC: deterministic.
+stopifnot(abs(vl10_rows$drug_effect[4] - (-1.73e-06 * vl10_rows$AUC_NHC[4])) < 1e-9)
+```
+
+At the median 800 mg exposure the printed slope gives a Day 10 difference from
+placebo of about -0.06 log10 copies/mL, smaller than the Day 5 effect of
+about -0.34. That agrees with the weak evidence for the slope in the paper's
+own tables (p = 0.140 in Table S10, and a log-likelihood only 1.1 better than
+the model without drug, Table S9). The Discussion's statement that the Day 10
+effect 'was similar to that seen on day 5' is not borne out by the printed
+estimates; the model encodes Table S10 as printed (see Errata).
+
+Figure 3, which plots the simulated Day 5 and Day 10 changes against AUC, is
+not replicated: its lines are smooths over participants resampled with their
+own covariates, U-shaped for both days, and neither the Emax nor the linear
+model can produce that shape. The comparisons above use the paper's numerical
+results instead.
+
+# Assumptions and deviations
+
+* **Figure-derived parameters.** The paper prints no E0 or Emax for the three
+  LNS threshold models (Table S5 gives only AUC50) and no parameter at all for
+  the three TESNV models. The maintainers digitised the fitted curves of
+  Figure 1 (709 x 461 pixels) and Figure S3 (930 x 399 pixels) and refitted
+  the paper's equations. For the LNS models AUC50 was held at Table S5, E0 was
+  set to the logit of the curve's start at zero exposure (the curve begins at
+  the placebo observation: 0.304, 0.268 and 0.190) and Emax was fitted to the
+  curve above 15,000 nM\*h (RMSE 0.007, 0.015 and 0.017 probability units).
+  Below about 8,000 nM\*h the plotted Figure 1 lines rise more gently than any
+  logistic Emax curve with the printed AUC50, and they bump near 10,000
+  nM\*h, so they are drawn as smooths through the data rather than as the bare
+  model curve; the models reproduce the lines from 10,000 nM\*h upwards and
+  the Discussion's 80% and 75% at 800 mg. The TESNV curves are smooth model
+  curves and refit with RMSE of 0.002 to 0.004; the AUC50 of the > 9 model
+  (16,600 nM\*h) is the least determined of these values, because the curve
+  has not flattened by 70,000 nM\*h. An inquiry to the authors for the
+  unprinted estimates would settle all six.
+* **Placeholder residual errors.** The continuous models report no residual
+  SD, and the logistic models have a Bernoulli likelihood. Each file carries a
+  fixed additive SD of 0.001 so that nlmixr2 accepts the observation; it is not
+  from the source. Do not use these models for stochastic simulation of
+  observed values without supplying a residual model.
+* **Baseline disease severity reference.** Tables 2 and S10 estimate shifts for
+  both mild and moderate baseline severity, so the reference is a third level
+  the paper does not name (presumably the few severe and unknown records of
+  these outpatient trials). The printed intercepts and shifts are kept: a
+  participant with mild disease has `DIS_COVID19_MILD = 1`,
+  `DIS_COVID19_MOD = 0`; one in the reference level has both 0. The grades are
+  the trials' outpatient grades, not the WHO ordinal scale.
+* **Baseline viral load in the LNS model.** Table 1 calls the covariate 'VL'
+  and Table S4 'VL RNA'; Methods describe it as the baseline viral RNA level.
+  It is encoded as baseline viral load in log10 copies/mL, the unit the paper
+  uses for viral load elsewhere and the only one on which the placebo
+  prediction (282.3 - 41.9 * VL) is near zero at a typical baseline.
+* **Exposure cohort.** The analysis datasets' exposures are not published. The
+  article draws them from the clearance model of `Bihorel_2023_molnupiravir`
+  with an assumed body-weight distribution (log-normal, median 85 kg, CV 20%).
+  Its 800 mg median, `r format(round(med800, -2), big.mark = ",")` nmol\*h/L, is
+  `r round(100 * (med800 / 30000 - 1))`% above the 800 mg median of about
+  30,000 nM\*h in the box plots of Figures 1 and S3.
+* **Values read from figures for checks.** The Figure S2 and Figure 1 / S3
+  values in the comparison tables were read by the maintainers from the
+  published images.
+
+## Errata and source discrepancies
+
+* **LNS AUC50.** Table 1 prints AUC50 = 4447.7 nM\*hr for the LNS error-count
+  model; the Abstract and the Discussion quote 4390 nM\*hr. The model uses the
+  Table 1 value, the fitted estimate.
+* **Day 10 drug effect.** The Discussion says the Day 10 viral-load drug effect
+  was similar to Day 5; the printed Table S10 slope gives a much smaller effect
+  (about -0.06 versus -0.34 log10 copies/mL at 800 mg). Table S10 is encoded as
+  printed.
+* A search of PubMed and Europe PMC on 2026-12-30 found no erratum or
+  correction for this article.

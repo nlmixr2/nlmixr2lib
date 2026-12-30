@@ -1,7 +1,7 @@
 names:
 - DIS_COVID19_MOD
 type: binary
-scope: specific
+scope: general
 units: (binary)
 description: 'Moderate COVID-19 (WHO ordinal scale 4-5: hospitalised, no oxygen or
   oxygen by mask / nasal prongs)'
@@ -11,12 +11,23 @@ source_aliases:
   note: '`Severity` = `Moderate` / `SeverityN` -- dataset columns of the Cao 2021
     data archive (`All5_VL_noTRT.csv`); Table S2 ''Hospitalized: moderate disease''.'
   from: bullet
-example_models: Cao_2021_covid19_ivdm.R
+- alias: bDS
+  note: '`bDS = Moderate` -- baseline disease severity in `Chawla_2025_molnupiravir_vl_day5.R`
+    and `Chawla_2025_molnupiravir_vl_day10.R` (Chawla 2025 Tables 2 and S10).'
+  from: bullet
+example_models:
+- Cao_2021_covid19_ivdm.R
+- Chawla_2025_molnupiravir_vl_day5.R
+- Chawla_2025_molnupiravir_vl_day10.R
 notes: Cao 2021 Table S2 / S3 consolidated severity 'Moderate'. Mutually exclusive
   with DIS_COVID19_SEV. A within-disease grade, filed as `DIS_<disease>_<grade>` beside
   `DIS_COVID19` so the set is found together (maintainers' ruling 2026-12-07). Distinct
   from `DIS_COVID19`, which flags COVID-19 patients against a non-COVID-19 reference;
   Same graded-indicator pattern as `RENALIMP_MOD` / `RENALIMP_SEV` and `HEPIMP_MOD`
-  / `HEPIMP_SEV`.
+  / `HEPIMP_SEV`. General scope since a second paper adopted it. In Chawla 2025
+  (nonhospitalised outpatients) `moderate` is the trials' own outpatient severity
+  grade, not a hospitalised WHO 4-5 state, and the reference is not mild -- the paper
+  estimates shifts for both mild (`DIS_COVID19_MILD`) and moderate against a third,
+  unnamed level, so each model states its reference in `covariateData`.
 gloss: canonical for moderate COVID-19
 section: Disease state (cross-population indicators)

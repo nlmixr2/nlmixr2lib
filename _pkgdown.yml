@@ -9920,6 +9920,24 @@ navbar:
         href: articles/Bihorel_2023_molnupiravir.html
       - text: "Molnupiravir covid19 (Esmaeili 2025)"
         href: articles/Esmaeili_2025_molnupiravir_covid19.html
+      - text: "Molnupiravir lns (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
+      - text: "Molnupiravir lns gt20 (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
+      - text: "Molnupiravir lns gt35 (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
+      - text: "Molnupiravir lns gt50 (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
+      - text: "Molnupiravir tesnv gt3 (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
+      - text: "Molnupiravir tesnv gt6 (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
+      - text: "Molnupiravir tesnv gt9 (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
+      - text: "Molnupiravir vl day10 (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
+      - text: "Molnupiravir vl day5 (Chawla 2025)"
+        href: articles/Chawla_2025_molnupiravir.html
       - text: "Momelotinib (Rich 2026)"
         href: articles/Rich_2026_momelotinib.html
       - text: "MometasoneFuroate (Bartels 2021)"
@@ -17571,6 +17589,7 @@ articles:
   - articles/Chauzy_2022_polymyxinB_mouse
   - articles/Chawana_2025_VRC07523LS
   - articles/Chawla_2023_gefapixant
+  - articles/Chawla_2025_molnupiravir
   - articles/Cheah_2016_polymyxin_Abaumannii_dynamics
   - articles/Checchio_2017_psoriasis_systemic_agents
   - articles/Cheeti_2013_oncology_physiology
