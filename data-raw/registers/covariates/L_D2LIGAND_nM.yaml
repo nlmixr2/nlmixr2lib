@@ -1,0 +1,25 @@
+names:
+- L_D2LIGAND_nM
+type: continuous
+scope: specific
+units: nM
+description: 'Time-varying unbound brain concentration (nM) of the D2 ligand selected
+  by D2_LIGAND_ID, supplied as a data covariate to the Budda 2026 dopamine D2
+  receptor-occupancy model, where it drives the drug-binding ODE
+  d/dt(complex) = kon_L * L_D2LIGAND_nM * target - koff_L * complex. The nM unit
+  matches the per-minute, nM-based binding constants tabulated in the model
+  (Budda 2026 Table 2 converted to nM in Supplementary S1). In the paper this
+  concentration is supplied by the upstream LeiCNS-PK3.0 CNS-PBPK platform as the
+  brain extracellular-fluid (brainECF), brain cell-membrane (brainM), or combined
+  (brainC) unbound concentration; see modellib(''Saleh_2021_acetaminophen_pbpk'')
+  and its siblings for that platform. In standalone use, the user supplies it as a
+  time-varying data column on the subject''s records. Units: nanomolar.'
+example_models: Budda_2026_d2_receptor_binding.R
+notes: 'Scope: specific because the unit choice (nM) is tied to the Budda 2026
+  binding-rate parameterisation. Generic ligand-slot concentration driver following
+  L_OPIOID_pM of `Mann_2022_mu_receptor_binding.R`; a distinct canonical because the
+  unit (nM vs pM) and the receptor panel differ.'
+gloss: canonical for the time-varying unbound brain D2-ligand concentration driving
+  the Budda 2026 binding layer
+section: Receptor-binding ligand selection and pharmacological-chain inputs
+case_exempt: yes

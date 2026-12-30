@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Budda 2026 dopamine D2 receptor occupancy ([doi:10.1002/cpt.70453](https://doi.org/10.1002/cpt.70453)) — binding-kinetics / receptor-occupancy QSP layer for eight D2 ligands in human striatum.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

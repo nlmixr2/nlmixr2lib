@@ -1,0 +1,23 @@
+names:
+- D2_LIGAND_ID
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Integer 1..8 selecting which of the eight Budda 2026 study drugs supplies
+  the association (kon) and dissociation (koff) constants that drive the drug-binding
+  ODE of the dopamine D2 receptor-occupancy model at simulation time. The same
+  compiled binding model can simulate any drug in the panel without re-instantiation
+  by varying D2_LIGAND_ID per subject (or per simulation arm). Mapping (Table 1 order,
+  preserved verbatim in `Budda_2026_d2_receptor_binding.R::ini`): 1 = sulpiride;
+  2 = remoxipride; 3 = risperidone; 4 = raclopride; 5 = haloperidol; 6 = cariprazine;
+  7 = aripiprazole; 8 = brexpiprazole. Out-of-range values cause every dispatch
+  indicator to evaluate to 0, which zeros the drug-binding rate rather than throwing
+  an error.'
+reference_category: n/a (every value selects a distinct ligand parameter set).
+example_models: Budda_2026_d2_receptor_binding.R
+notes: 'Scope: specific because the integer-to-ligand mapping is anchored to Budda
+  2026 Table 1 row order. Ligand-panel selector following OPIOID_ID of
+  `Mann_2022_mu_receptor_binding.R`; a distinct canonical rather than a reuse of
+  OPIOID_ID because the panel and mapping are different.'
+gloss: canonical for the D2-ligand selector in the Budda 2026 receptor-binding panel
+section: Receptor-binding ligand selection and pharmacological-chain inputs
