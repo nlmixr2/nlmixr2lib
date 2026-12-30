@@ -1,0 +1,15 @@
+names:
+- prob_aminotransferase_gt1p5uln
+role: Probability (0..1) that a subject in a study arm has an alanine and/or aspartate
+  aminotransferase (ALT/AST) elevation in the category > 1.5-2 x ULN (the source's 'moderate' liver abnormality; pools reports of '> 1-1.5', '> 1.5', '> 2' and '>= 2 x ULN'), at the trial's primary time point,
+  in a static arm-level model-based meta-analysis.
+example_models: Sethi_2024_acetaminophen_liver_mbma.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  threshold is the source's ULN multiple (moderate); the categories are NOT cumulative
+  in the source data (each trial reported its own definition and was binned), so the
+  three outputs are separate endpoints rather than nested exceedance probabilities.
+  Siblings `prob_aminotransferase_gt1uln` and `prob_aminotransferase_gt3uln`. Pools ALT and AST, unlike the single-enzyme
+  `prob_alt_increase*` / `prob_ast_increase*` members, and is a laboratory-threshold
+  endpoint rather than the adverse-event-term `prob_liver_enzyme_increase`.
+gloss: canonical ALT/AST elevation above a ULN-multiple probability output
+section: Paper-specific PD-endpoint output states

@@ -226,6 +226,8 @@ navbar:
         href: articles/Saleh_2021_leicns_pk30_csf_surrogacy.html
       - text: "Acetaminophen human pbpk (Unnikrishnan 2026)"
         href: articles/Unnikrishnan_2026_httk_brain_adipose.html
+      - text: "Acetaminophen liver mbma (Sethi 2024)"
+        href: articles/Sethi_2024_acetaminophen_liver_mbma.html
       - text: "Acetaminophen microdialysis rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Acetaminophen pbpk (Sluka 2016)"
@@ -20695,6 +20697,7 @@ articles:
   - articles/Serrano_2026_atopicDermatitis_placebo_mbma
   - articles/Sessler_2025_bupivacaine
   - articles/Sethi_2024_acetaminophen_diclofenac_mbma
+  - articles/Sethi_2024_acetaminophen_liver_mbma
   - articles/Sethuramalingam_2026_asparaginase
   - articles/Setiawan_2022_levofloxacin
   - articles/Setiawan_2023_ampicillin_sulbactam
