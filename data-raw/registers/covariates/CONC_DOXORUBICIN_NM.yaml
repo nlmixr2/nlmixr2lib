@@ -20,6 +20,10 @@ example_models:
 - Gross_2023_cellcycle_au565.R
 - Gross_2023_cellcycle_hcc1143.R
 - Gross_2023_cellcycle_mdamb157.R
+- Lorenzo_2024_doxorubicin_perfosfamide_hcc1143.R
+- Lorenzo_2024_doxorubicin_perfosfamide_sum149.R
+- Lorenzo_2024_doxorubicin_perfosfamide_mdamb231.R
+- Lorenzo_2024_doxorubicin_perfosfamide_mdamb468.R
 notes: 'Reference: continuous; the reference is read from the model equations. Founding
   values: AU565 grid 0, 1, 10, 20, 50, 125, 250, 500 nM. Time-invariant over the 96
   h assay; 0 for a drug-free well. Enters a Hill function of every progression and

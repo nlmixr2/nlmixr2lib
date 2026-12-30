@@ -1,0 +1,29 @@
+names:
+- CONC_PERFOSFAMIDE_NM
+type: continuous
+scope: specific
+units: nM
+description: Static perfosfamide (4-hydroperoxycyclophosphamide) concentration in
+  the culture medium (preactivated cyclophosphamide oxazaphosphorine alkylating
+  agent). Used in vitro in lieu of the pro-drug cyclophosphamide, which requires
+  hepatic bioactivation. Distinct from a state-derived plasma concentration (`Cc`)
+  and from the `CP_<drug>` plasma-PD-driver family.
+source_aliases:
+- alias: perfosfamide
+  note: '`perfosfamide` -- source spelling in `Lorenzo_2024_doxorubicin_perfosfamide_hcc1143.R`
+    and its three cell-line siblings; the paper writes the concentration as `d2`
+    (drug subindex 2) in the MuSyC equation and states it was used in lieu of the
+    pro-drug cyclophosphamide. No value transformation.'
+  from: bullet
+example_models:
+- Lorenzo_2024_doxorubicin_perfosfamide_hcc1143.R
+- Lorenzo_2024_doxorubicin_perfosfamide_sum149.R
+- Lorenzo_2024_doxorubicin_perfosfamide_mdamb231.R
+- Lorenzo_2024_doxorubicin_perfosfamide_mdamb468.R
+notes: 'Reference: continuous; the reference is read from the model equations. The
+  MuSyC half-maximal effective concentration C2 is given in molar in Supplementary
+  Table S1 and converted to nM (x1e9) for this covariate. Time-invariant over the
+  120 h assay; 0 for a drug-free well. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family (nM siblings `CONC_DOXORUBICIN_NM`, `CONC_PACLITAXEL_NM`).'
+gloss: canonical for static perfosfamide (4-hydroperoxycyclophosphamide) concentration in the culture medium
+section: Drug exposure metrics
