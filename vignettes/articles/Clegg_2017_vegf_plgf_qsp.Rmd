@@ -1,0 +1,567 @@
+---
+title: "VEGF and PlGF isoforms, VEGFR trafficking and phosphorylation (Clegg 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VEGF and PlGF isoforms, VEGFR trafficking and phosphorylation (Clegg 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- rxode2::rxode(readModelDb("Clegg_2017_vegf_plgf_qsp"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1005445> (open access,
+  PMC5378411). The equations are in S1 Equations; binding kinetics in Tables
+  1-3 and S1-S6 Tables, geometry in S7 Table, trafficking in S8 Table,
+  phosphorylation in S9 Table, transport in S10 Table, matrix sites in S11
+  Table and the fitted secretion and production rates in Table 4 (and S12-S13
+  Tables for the alternative scenarios).
+
+Clegg 2017 is a quantitative systems pharmacology (QSP) model of the
+endogenous VEGF family in a healthy 70 kg human. It extends the three-
+compartment whole-body model of Wu 2009 (main body mass, one calf muscle and
+blood; see `Wu_2009_vegf_svegfr1_qsp`) in four ways:
+
+1. Five ligands: the VEGF-A splice isoforms VEGF121, VEGF165 and VEGF189 and
+   the placental growth factor isoforms PlGF1 and PlGF2, each with its own
+   affinity for the heparan-sulfate sites of the extracellular matrix (ECM),
+   the endothelial basement membrane (EBM) and the parenchymal basement
+   membrane (PBM), and for the co-receptor neuropilin-1 (NRP1).
+2. Matrix-bound ligand can bind soluble VEGFR1 (sVEGFR1, sR1) anywhere in the
+   interstitium and, in the 25 nm of the EBM next to the cell, endothelial
+   VEGFR1 and VEGFR2; matrix-bound sVEGFR1 can bind VEGF121 and PlGF1.
+3. Endothelial receptors are produced, internalized, recycled through Rab4/5
+   (early) and Rab11 (recycling) endosomes and degraded, with rates that depend
+   on ligation and NRP1 coupling (from the in vitro model of Clegg and Mac
+   Gabhann 2015).
+4. VEGFR2 is phosphorylated independently on Y951, Y1175 and Y1214, with
+   dephosphorylation rates that differ by location, so pY1175 (proliferation)
+   and pY1214 (migration) signalling can be read out directly.
+
+There is no drug. The packaged model is the paper's baseline healthy human
+(559 ODEs). Nothing in it is estimated from individual data: kinetics,
+trafficking, geometry and transport come from earlier models and in vitro
+experiments, and the authors fitted the three ligand secretion rates and the
+six receptor production rates so that plasma free VEGF is 1.5 pM, PlGF 10 pM
+and sVEGFR1 100 pM, and endothelial cells carry 1800 VEGFR1, 5800 VEGFR2 and
+70,000 NRP1 on their surface.
+
+**Units.** States are concentrations per cm^3 of whole tissue or whole blood,
+in pM (the paper's mol/cm^3 times 10^15). `vegf_plasma`, `plgf_plasma`,
+`sr1_plasma` and `vegf_isf_*`, `plgf_isf_*`, `sr1_isf_*` are free
+concentrations in plasma or available interstitial fluid, and
+`r1_surface_*`, `r2_surface_*`, `n1_surface_*` are surface receptors per
+endothelial cell (every free and bound form). Time is in seconds, as in the
+paper.
+
+**State names.** `<species>[_<endosome>]_<compartment>`: `v165`, `v121`,
+`v189`, `p1`, `p2` are the ligands, `sr1` sVEGFR1, `r1` VEGFR1, `n1` NRP1, `r2`
+VEGFR2 with an optional phosphorylation suffix (`r2y1175y1214` is
+phosphorylated on Y1175 and Y1214), `ecm`/`ebm`/`pbm` matrix sites;
+underscores join the members of a complex (`v165_n1_r2y1175_rab45_body` is
+the VEGF165-NRP1-VEGFR2 complex phosphorylated on Y1175, in Rab4/5 endosomes
+of the main body mass).
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- mod$population
+tibble::tibble(Field = names(pop), Value = vapply(pop, paste, character(1), collapse = " ")) |>
+  knitr::kable()
+```
+
+# Source trace
+
+| Model element | Source |
+|---|---|
+| Interstitial matrix states and their complexes (30 per tissue) | S1 Equations, 'Interstitial Matrix' |
+| Abluminal endothelial surface states (27 per tissue) | S1 Equations, 'Abluminal Endothelial Cell Surface' |
+| Rab4/5 and Rab11 endosome states (54 per tissue) | S1 Equations, 'Endothelial Endosomes' |
+| Free ligand and free sVEGFR1 inside endosomes (12 per tissue) | S8 Table rows 'L' and 'L-sR1' and footnote (no equations printed) |
+| VEGFR2 phosphorylation: 8 patterns for every VEGFR2-containing species and location | S1 Equations, 'Detailed VEGFR2 Phosphorylation Reactions' (one example equation and the rule); S9 Table |
+| Interstitial free ligands, sVEGFR1 and ligand-sVEGFR1 complexes (11 per tissue) | S1 Equations, 'Interstitial Fluid' |
+| Blood states (11) | S1 Equations, 'Blood Equations' |
+| Concentrations in fluid, `[X]_IS = [X]_j / KAV_j`, `[X]_pl = [X]_B / KAV_B` | S1 Equations, 'Unit Conversions' |
+| Interstitial kon conversion, `kon (M^-1 s^-1) x 1000 / KAV_j`; 2-D couplings `kon / ESAV_j` | S1 Equations 'Tissue Equations'; Table 1 note 3 |
+| Endosomal kon conversion with the endosome volume per unit cell surface | Table 1 note 3 (refers to ref [20]); Clegg 2015 Table 2 footnote a and S2 Table |
+| Receptors per cell to mol/cm^3 tissue, `n x ESAV / ECSA / NAv` | S1 Equations, 'Unit Conversions' |
+| Myocyte secretion per myonuclear domain to mol/cm^3 tissue | S7 Table (fibre density x myonuclear density) |
+| Receptor production, `mult x target x kint kdegr / (krec4 + k4to11 + kdegr)` | Table 4 ('Change from No VEGF SS'); S8 Table |
+| Permeability surface `S_jB = ESAV_j x U_j` | S1 Equations, 'Interstitial Fluid'; S7 Table |
+
+Every `ini()` value and its source, read from the trailing comments of the
+model file:
+
+```{r source-trace-params, echo = FALSE}
+src_file <- system.file("modeldb", "endogenous", "Clegg_2017_vegf_plgf_qsp.R", package = "nlmixr2lib")
+src <- readLines(src_file)
+rx_ini <- "^\\s*([A-Za-z0-9_]+) <- fixed\\((.*)\\); label\\(\"(.*)\"\\) # (.*)$"
+ini_lines <- grep(rx_ini, src, value = TRUE)
+trace <- tibble::tibble(
+  Parameter = sub(rx_ini, "\\1", ini_lines),
+  Value = sub(rx_ini, "\\2", ini_lines),
+  Description = sub(rx_ini, "\\3", ini_lines),
+  Source = sub(rx_ini, "\\4", ini_lines)
+)
+stopifnot(nrow(trace) == length(mod$iniDf$name))
+knitr::kable(trace)
+```
+
+# Approach to the healthy steady state
+
+The paper reports the steady state but not the starting point. The packaged
+model starts with every matrix site free and no ligand, sVEGFR1 or receptor;
+receptors and ligands are then produced. Plasma VEGF and the surface
+receptors are within 1% of their steady state by day 14, plasma sVEGFR1 by
+day 70 and plasma PlGF by day 105; matrix-bound PlGF2 in the calf is the
+slowest pool. The steady state is read at day 300.
+
+```{r equilibrate}
+day <- 86400
+times <- sort(unique(c(0, 10^seq(2, log10(300 * day), length.out = 60), 250 * day, 300 * day)))
+sim <- rxSolve(mod, et(times), returnType = "data.frame")
+stopifnot(!anyNA(sim$vegf_plasma), !anyNA(sim$sr1_plasma))
+
+sim |>
+  select(time, vegf_plasma, plgf_plasma, sr1_plasma, vegf_isf_body, sr1_isf_body) |>
+  pivot_longer(-time) |>
+  filter(time > 0) |>
+  ggplot(aes(time / day, value, colour = name)) +
+  geom_line() +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Time (days, log scale)", y = "Free concentration (pM)", colour = NULL,
+       title = "Approach to the healthy steady state")
+```
+
+```{r steady-state-check}
+ss <- sim[sim$time == 300 * day, ]
+at250 <- sim[sim$time == 250 * day, ]
+outs <- c("vegf_plasma", "plgf_plasma", "sr1_plasma", "vegf_isf_body", "vegf_isf_calf",
+          "sr1_isf_body", "sr1_isf_calf", "r1_surface_body", "r2_surface_body", "n1_surface_body")
+# Change between day 250 and day 300: the system is at steady state.
+stopifnot(max(abs(unlist(at250[outs]) / unlist(ss[outs]) - 1)) < 1e-3)
+```
+
+# Steady state against the paper
+
+## Calibration targets and free concentrations (Table 4, Figure 3D)
+
+```{r targets}
+tgt <- tibble::tribble(
+  ~output, ~quantity, ~paper, ~source,
+  "vegf_plasma", "Plasma free VEGF (pM)", 1.5, "Table 4 target; Figure 3D",
+  "plgf_plasma", "Plasma free PlGF (pM)", 10, "Table 4 target; Figure 3D",
+  "sr1_plasma", "Plasma free sVEGFR1 (pM)", 100, "Table 4 target; Figure 3D",
+  "r1_surface_body", "Surface VEGFR1, main body mass (per EC)", 1800, "Table 4 target",
+  "r2_surface_body", "Surface VEGFR2, main body mass (per EC)", 5800, "Table 4 target",
+  "n1_surface_body", "Surface NRP1, main body mass (per EC)", 70000, "Table 4 target",
+  "r1_surface_calf", "Surface VEGFR1, calf (per EC)", 1800, "Table 4 target",
+  "r2_surface_calf", "Surface VEGFR2, calf (per EC)", 5800, "Table 4 target",
+  "n1_surface_calf", "Surface NRP1, calf (per EC)", 70000, "Table 4 target",
+  "vegf_isf_body", "Interstitial free VEGF, main body mass (pM)", 11, "Figure 3D; Results 'Flux analysis'",
+  "vegf_isf_calf", "Interstitial free VEGF, calf (pM)", 20, "Figure 3D; Results 'Flux analysis'",
+  "plgf_isf_body", "Interstitial free PlGF, main body mass (pM)", 97, "Figure 3D",
+  "plgf_isf_calf", "Interstitial free PlGF, calf (pM)", 118, "Figure 3D",
+  "sr1_isf_body", "Interstitial free sVEGFR1, main body mass (pM)", 28, "Figure 3D",
+  "sr1_isf_calf", "Interstitial free sVEGFR1, calf (pM)", 14, "Figure 3D"
+)
+tgt_tab <- tgt |> mutate(model = unlist(ss[output]), pct_diff = 100 * (model / paper - 1))
+tgt_tab |>
+  select(quantity, paper, model, pct_diff, source) |>
+  rename("Quantity" = quantity, "Clegg 2017" = paper, "Model" = model,
+         "% difference" = pct_diff, "Source" = source) |>
+  knitr::kable(digits = 1)
+```
+
+The PlGF concentrations, NRP1 and VEGFR2 are within 10% of the paper and
+VEGFR1 within 20%. Plasma free VEGF and sVEGFR1 are about 50% above the
+paper's targets and calf interstitial sVEGFR1 about twice its value (see
+*Reproduction of the steady state* in the assumptions section for what was
+checked). The assertions below pin these values so that a change to the
+model that moves them is noticed; they are bands around this reconstruction,
+not a claim of agreement with the paper.
+
+```{r targets-assert}
+pd <- setNames(tgt_tab$pct_diff, tgt_tab$output)
+stopifnot(
+  abs(pd[c("plgf_plasma", "plgf_isf_body", "plgf_isf_calf")]) < 10,
+  abs(pd[c("r2_surface_body", "r2_surface_calf", "n1_surface_body", "n1_surface_calf")]) < 10,
+  abs(pd[c("r1_surface_body", "r1_surface_calf")]) < 20,
+  abs(pd[c("vegf_plasma", "sr1_plasma")] - 50) < 10,
+  abs(pd[["sr1_isf_calf"]] - 113) < 15
+)
+```
+
+## Secretion fluxes (Figure 3D)
+
+Figure 3D prints the secretion of VEGF, PlGF and sVEGFR1 into each tissue in
+pmol/day. These depend only on Table 4 and the S7 Table geometry, so they
+check the unit conversion of the secretion rates directly.
+
+```{r secretion}
+p <- as.list(mod$theta)
+md_dens <- c(body = p$fiber_density_body * p$myonuclear_density_body,
+             calf = p$fiber_density_calf * p$myonuclear_density_calf) * 1000
+ec_dens <- c(body = p$esav_body, calf = p$esav_calf) / (p$ecsa * 1e-8)
+vol <- c(body = p$v_body, calf = p$v_calf)
+to_pmol_day <- 86400 / p$nav * 1e12
+flux <- tibble::tribble(
+  ~quantity, ~paper, ~model,
+  "VEGF secretion, main body mass", 71273, p$secr_vegf * md_dens[["body"]] * vol[["body"]] * to_pmol_day,
+  "VEGF secretion, calf", 1053, p$secr_vegf * md_dens[["calf"]] * vol[["calf"]] * to_pmol_day,
+  "PlGF secretion, main body mass", 3685, p$secr_plgf * md_dens[["body"]] * vol[["body"]] * to_pmol_day,
+  "PlGF secretion, calf", 54, p$secr_plgf * md_dens[["calf"]] * vol[["calf"]] * to_pmol_day,
+  "sVEGFR1 secretion, main body mass", 5657, p$secr_sr1 * ec_dens[["body"]] * vol[["body"]] * to_pmol_day,
+  "sVEGFR1 secretion, calf", 49, p$secr_sr1 * ec_dens[["calf"]] * vol[["calf"]] * to_pmol_day
+) |> mutate(pct_diff = 100 * (model / paper - 1))
+flux |>
+  rename("Flux (pmol/day)" = quantity, "Figure 3D" = paper, "Model" = model, "% difference" = pct_diff) |>
+  knitr::kable(digits = 1)
+# The figure prints whole pmol/day; the calf PlGF value (54) has two digits.
+stopifnot(all(abs(flux$pct_diff) < 2))
+```
+
+## Isoform distribution (Figure 3E)
+
+```{r isoforms}
+last <- unlist(ss)
+all_states <- rxode2::rxModelVars(mod)$state
+body_states <- all_states[grepl("_body$", all_states)]
+ligs <- c(v165 = "VEGF165", v121 = "VEGF121", v189 = "VEGF189", p1 = "PlGF1", p2 = "PlGF2")
+tokens <- strsplit(sub("_body$", "", body_states), "_")
+amount <- function(keep) {
+  vapply(names(ligs), function(L) {
+    sel <- vapply(tokens, function(tk) L %in% tk && keep(tk), logical(1))
+    sum(last[body_states[sel]])
+  }, numeric(1))
+}
+total <- amount(function(tk) TRUE)
+free <- amount(function(tk) length(tk) == 1)
+ec <- amount(function(tk) any(grepl("^(r1|r2|n1)", tk)))
+matrix_bound <- amount(function(tk) any(tk %in% c("ecm", "ebm", "pbm")))
+plasma_free <- last[paste0(names(ligs), "_blood")]
+plasma_sr1 <- last[paste0(names(ligs), "_sr1_blood")]
+share <- function(x) {
+  x <- unname(x)
+  c(100 * x[1:3] / sum(x[1:3]), 100 * x[4:5] / sum(x[4:5]))
+}
+fig3e <- tibble::tribble(
+  ~row, ~VEGF165, ~VEGF121, ~VEGF189, ~PlGF1, ~PlGF2,
+  "Free plasma", 84.0, 7.0, 9.1, 1.7, 98.3,
+  "Plasma sR1-bound", 84.5, 6.4, 9.1, 1.5, 98.5,
+  "Free tissue", 81.8, 9.3, 8.9, 1.8, 98.2,
+  "Bound to M", 47.5, 2.0, 50.6, 0.02, 100,
+  "Total tissue", 53.3, 19.1, 27.5, 0.07, 99.9,
+  "Total extracellular", 48.4, 2.1, 49.6, 0.03, 99.97,
+  "EC-bound", 56.8, 31.2, 11.9, 26.7, 73.3
+)
+model3e <- rbind(share(plasma_free), share(plasma_sr1), share(free), share(matrix_bound),
+                 share(total), share(total - ec), share(ec))
+cmp3e <- bind_rows(
+  fig3e |> mutate(Source = "Clegg 2017 Figure 3E"),
+  tibble::as_tibble(as.data.frame(model3e)) |>
+    setNames(c("VEGF165", "VEGF121", "VEGF189", "PlGF1", "PlGF2")) |>
+    mutate(row = fig3e$row, Source = "Model")
+) |>
+  arrange(factor(row, levels = fig3e$row), Source)
+cmp3e |>
+  select(row, Source, VEGF165, VEGF121, VEGF189, PlGF1, PlGF2) |>
+  rename("Main body mass, % of VEGF or of PlGF" = row) |>
+  knitr::kable(digits = 1)
+```
+
+PlGF2 dominates every extracellular PlGF pool in both, and VEGF189 is the
+largest matrix-bound VEGF isoform in both (41% in the model, 51% in the
+paper). The model differs from the paper for VEGF121: it leaves more of it
+free (23% of free plasma VEGF against 7%), sequesters much more of it on the
+matrix through matrix-bound sVEGFR1 (20% of matrix-bound VEGF against 2%) and
+puts less of it on endothelial cells (21% against 31%). It also puts more
+PlGF1 on endothelial cells (50% of EC-bound PlGF against 27%). These
+differences accompany the higher free sVEGFR1 and VEGF above.
+
+In plasma, more of each ligand is bound to sVEGFR1 in the model than in the
+paper, as expected with 47% more free sVEGFR1:
+
+```{r plasma-binding}
+vegf_bound <- sum(plasma_sr1[1:3]) / (sum(plasma_sr1[1:3]) + sum(plasma_free[1:3]))
+plgf_bound <- sum(plasma_sr1[4:5]) / (sum(plasma_sr1[4:5]) + sum(plasma_free[4:5]))
+sr1_bound <- sum(plasma_sr1) / (sum(plasma_sr1) + last[["sr1_blood"]])
+tibble::tibble(
+  Quantity = c("Plasma VEGF bound to sVEGFR1 (%)", "Plasma PlGF bound to sVEGFR1 (%)",
+               "Plasma sVEGFR1 bound to ligand (%)"),
+  "Clegg 2017 (Results)" = c(77, 39, 10),
+  Model = 100 * c(vegf_bound, plgf_bound, sr1_bound)
+) |> knitr::kable(digits = 1)
+```
+
+## Receptors by location (Figure 4C)
+
+```{r receptors}
+pool <- function(pattern, loc) {
+  s <- body_states[grepl(pattern, body_states)]
+  s <- if (loc == "surface") s[!grepl("_rab(45|11)_", s)] else s[grepl(paste0("_", loc, "_"), s)]
+  sum(last[s])
+}
+r2_tab <- tibble::tibble(Location = c("surface", "rab45", "rab11")) |>
+  rowwise() |>
+  mutate(
+    "Free VEGFR2 (pM)" = pool("^r2(y[0-9y]+)?_", Location),
+    "Ligated VEGFR2 (pM)" = pool("^(v165|v121|v189)_(n1_)?r2", Location),
+    "of which VEGF165-NRP1 (pM)" = pool("^v165_n1_r2", Location),
+    "of which VEGF121 (pM)" = pool("^v121_r2", Location)
+  ) |>
+  ungroup()
+knitr::kable(r2_tab, digits = 2)
+```
+
+Figure 4C of the paper shows, in pM of main-body tissue, about 64 free and 6
+ligated VEGFR2 on the surface, 44 free and 12 ligated in Rab4/5 endosomes and
+7 free and 11 ligated in Rab11 endosomes. The model has the same ordering by
+location (most ligated VEGFR2 inside the cell, VEGF121-VEGFR2 accumulating in
+Rab4/5 endosomes, VEGF165-NRP1-VEGFR2 in Rab11 endosomes) with two to two and
+a half times as much ligated VEGFR2, and more free VEGFR2 in Rab11 endosomes
+(25 pM against 7 pM), released there when ligand dissociates from the
+recycling complexes.
+
+## Fraction of VEGF-bound VEGFR2 that is phosphorylated (S1 File)
+
+```{r phospho}
+ligated_r2 <- function(L) body_states[grepl(paste0("^", L, "_(n1_)?r2"), body_states)]
+phos_frac <- vapply(c("v121", "v165", "v189"), function(L) {
+  s <- ligated_r2(L)
+  sum(last[s[grepl("r2y", s)]]) / sum(last[s])
+}, numeric(1))
+tibble::tibble(
+  Ligand = c("VEGF121", "VEGF165", "VEGF189"),
+  "Clegg 2017 S1 File (%)" = c(89.6, 58.0, 61.4),
+  "Model (%)" = 100 * phos_frac
+) |> knitr::kable(digits = 1)
+stopifnot(phos_frac[["v121"]] > phos_frac[["v189"]], phos_frac[["v121"]] > phos_frac[["v165"]])
+```
+
+VEGF165 and VEGF189 agree with the paper to within 2 percentage points.
+VEGF121-bound VEGFR2 is the most phosphorylated in both, at 79% in the model
+against 90% in the paper; it does not bind NRP1 and so stays out of the
+Rab11 recycling endosomes, where dephosphorylation is fast.
+
+## Mass balance
+
+Each reaction flux enters the states it connects with opposite signs, so
+total receptor (VEGFR1, VEGFR2 or NRP1) in a tissue changes only by
+production and Rab4/5 degradation. At steady state, VEGFR2 production equals
+VEGFR2 degradation:
+
+```{r mass-balance}
+th <- p
+deg_r2 <- function(t) {
+  s <- all_states[grepl(paste0("_rab45_", t, "$"), all_states) & grepl("(^|_)r2(y[0-9y]+)?(_|$)", all_states)]
+  core <- sub(paste0("_rab45_", t, "$"), "", s)
+  rate <- ifelse(grepl("^r2", core), th$kdegr_r2,
+                 ifelse(grepl("_n1_r2", core), th$kdegr_v_n1_r2, th$kdegr_v_r2))
+  sum(rate * last[s])
+}
+prod_r2 <- function(t) {
+  ec_pm <- (th[[paste0("esav_", t)]] / (th$ecsa * 1e-8)) / th$nav * 1e15
+  th[[paste0("mult_prod_r2_", t)]] * th$target_r2 * th$kint_r2 * th$kdegr_r2 /
+    (th$krec4_r2 + th$k4to11_r2 + th$kdegr_r2) * ec_pm
+}
+mb <- c(body = deg_r2("body") / prod_r2("body"), calf = deg_r2("calf") / prod_r2("calf"))
+mb
+stopifnot(all(abs(mb - 1) < 1e-3))
+```
+
+# Scenario: VEGF189 as the only VEGF isoform (S13 Table, Figure 8)
+
+S12 and S13 Tables give the secretion and production rates the authors
+refitted for alternative scenarios. Each is a set of parameter values for the
+same model; the single-isoform cases set the isoform fractions. The VEGF189-
+only case:
+
+```{r scenario-v189}
+v189_only <- c(
+  frac_v165 = 0, frac_v121 = 0, frac_v189 = 1, secr_vegf = 0.4485, secr_plgf = 0.0146, secr_sr1 = 0.0588,
+  mult_prod_r1_body = 0.93, mult_prod_r1_calf = 0.935, mult_prod_r2_body = 52.91, mult_prod_r2_calf = 89.42,
+  mult_prod_n1_body = 1.485, mult_prod_n1_calf = 1.823
+)
+sc <- rxSolve(mod, et(c(0, 300 * day)), params = v189_only, returnType = "data.frame")
+stopifnot(!anyNA(sc$vegf_plasma))
+sc_last <- unlist(sc[nrow(sc), ])
+surf_ligated <- function(x, ebm) {
+  s <- body_states[!grepl("_rab(45|11)_", body_states) & grepl("^(v165|v121|v189)_(n1_)?r2", body_states)]
+  if (ebm) s <- s[grepl("_ebm_", s)]
+  sum(x[s])
+}
+tibble::tibble(
+  Quantity = c("Plasma free VEGF (pM)", "Surface VEGFR2, main body mass (per EC)",
+               "Matrix-bound share of surface ligated VEGFR2 (%)"),
+  Baseline = c(last[["vegf_plasma"]], last[["r2_surface_body"]], 100 * surf_ligated(last, TRUE) / surf_ligated(last, FALSE)),
+  "VEGF189 only" = c(sc_last[["vegf_plasma"]], sc_last[["r2_surface_body"]],
+                     100 * surf_ligated(sc_last, TRUE) / surf_ligated(sc_last, FALSE))
+) |> knitr::kable(digits = 2)
+```
+
+The paper reports that the matrix-bound share of surface ligated VEGFR2
+rises from 6.9% at baseline to 27.1% when VEGF189 is the only isoform (S1
+File, 'Single VEGF Isoform Expression'). The model starts lower (3.5%) and
+rises about four-fold (to 14.3%), as in the paper (a 3.9-fold rise).
+
+The other refitted scenarios:
+
+```{r scenario-tables, echo = FALSE}
+tibble::tribble(
+  ~Parameter, ~Baseline, ~"Cell Only", ~"sR1 Only", ~"No MLR", ~"VEGF121 only", ~"VEGF165 only", ~"VEGF189 only",
+  "mult_prod_r1_body", 1.162, 1.20, 1.14, 1.175, 3.40, 0.93, 0.93,
+  "mult_prod_r1_calf", 1.32, 1.42, 1.42, 1.38, 5.51, 0.932, 0.935,
+  "mult_prod_r2_body", 32.09, 31.10, 29.12, 28.763, 14.3, 31.465, 52.91,
+  "mult_prod_r2_calf", 53.96, 52.27, 48.9, 48.295, 30.2, 52.81, 89.42,
+  "mult_prod_n1_body", 1.295, 1.285, 1.267, 1.262, 1.195, 1.285, 1.485,
+  "mult_prod_n1_calf", 1.502, 1.482, 1.455, 1.445, 1.27, 1.482, 1.823,
+  "secr_sr1", 0.0893, 0.0838, 0.0856, 0.0813, 0.5564, 0.0588, 0.0588,
+  "secr_plgf", 0.0146, 0.0144, 0.0142, 0.0142, 0.0144, 0.0146, 0.0146,
+  "secr_vegf", 0.2830, 0.2733, 0.2560, 0.2522, 0.3080, 0.2637, 0.4485
+) |> knitr::kable()
+```
+
+"MLR" reactions are those forming matrix-ligand-receptor complexes. *Cell
+Only* keeps them for endothelial VEGFR1 and VEGFR2 and removes those with
+sVEGFR1 (set `kon_*_matrix_sr1`, `kon_matrix_*_sr1`, `kon_*_sr1_matrix` and
+`kon_*_sr1matrix` to 0); *sR1 Only* keeps the sVEGFR1 ones and removes the
+receptor ones (`kon_*_matrix_r1`, `kon_*_matrix_r2`, `kon_matrix_*_r1`,
+`kon_matrix_*_r2` to 0); *No MLR* removes both. The S12 Table baseline lists
+the calf VEGFR2 multiplier as 53.96 where Table 4 lists 53.95; the model uses
+Table 4.
+
+# Assumptions and deviations
+
+**Equations not printed in the paper.**
+
+* *Phosphorylation.* S1 Equations print one example (free surface VEGFR2
+  phosphorylated on Y1175) and state the rule for the rest: independent,
+  first-order phosphorylation and dephosphorylation of Y951, Y1175 and Y1214,
+  rates by location and ligation (S9 Table), and no effect of phosphorylation
+  on binding or trafficking. The model applies that rule to all 20
+  VEGFR2-containing species of each tissue in every location. M-V-R2
+  complexes use the ligated cell-surface rates, as S9 Table's 'V-R2 (not
+  affected by N1 or M)' heading implies.
+* *Free ligand and free sVEGFR1 in endosomes.* The endosome equations use
+  free endosomal ligand and sVEGFR1 but print no equation for them. They are
+  formed by dissociation inside the endosome, bind as at the cell surface and
+  are degraded from Rab4/5 endosomes at 1.2e-2/s with no recycling or
+  Rab4/5-to-Rab11 transfer (S8 Table rows 'L' and 'L-sR1' and footnote).
+* *Equation count.* The paper reports 635 ODEs; the reaction network of S1
+  Equations and the rules above give 559 (122 printed species plus 12 free
+  endosomal species and 140 extra phosphorylation states per tissue, and 11
+  in blood). The in vitro model the paper builds on also integrates
+  cumulative "degraded" amounts as states; accumulators of that kind would
+  account for the difference without changing the dynamics, but the paper
+  does not list them.
+
+**Unit conversion of kon inside endosomes.** Table 1 note 3 says all rates
+are the same inside endosomes as on the cell surface and that "unit
+conversions (see [20]) were required to convert all kon (and thus KD) into
+context-specific units". Ref [20] (Clegg and Mac Gabhann 2015, Table 2
+footnote a) converts solution-phase kon inside endosomes "using the total
+volume of the specified endosomal compartment per unit surface area" (2.5
+um^3 of Rab4/5 and 2.5 um^3 of Rab11 endosome per 1000 um^2 of cell surface,
+its S2 Table) and leaves membrane couplings unchanged. The model does the
+same: `kon x 1000 / (ESAV_j x V_endosome / ECSA)` for a soluble partner and
+the cell-surface value for a coupling of two membrane species. Converting
+with the interstitial fraction KAV instead makes endosomal rebinding about
+1600 times slower; that gives plasma sVEGFR1 of 17 pM instead of 100 pM and
+was rejected.
+
+**Reproduction of the steady state.** With all values as published, plasma
+PlGF, interstitial PlGF and the surface receptor densities are within 10-20%
+of the paper's targets, but plasma VEGF and sVEGFR1 are about 50% high and
+calf interstitial sVEGFR1 is about twice the paper's value. The secretion
+fluxes match Figure 3D to 0.2%, and the lymph and permeability fluxes of
+Figure 3D follow from the printed concentrations with the same transport
+equations, so the difference lies in how much sVEGFR1 and VEGF endothelial
+cells consume. The maintainers checked the following alternatives against the
+targets; none closes the gap and none is used:
+
+* endosomal membrane couplings rescaled to the endosomal membrane area (100
+  um^2 per cell) - almost no change;
+* the endosomal kon converted with the cell volume (1000 um^3) instead of the
+  endosome volume - almost no change;
+* f (accessible EBM fraction) applied only in the equation of the M-L-R
+  complex, as printed (see below) - almost no change;
+* a single scale on all endosomal association rates - brings plasma VEGF and
+  sVEGFR1 to their targets near 0.015 but moves PlGF and VEGFR2 away from
+  theirs, so no single value fits; the paper gives no basis for such a scale.
+
+The receptor production rates are given only as multiples of the "No VEGF
+SS" production. The model takes that baseline as the production that holds
+the target number of free receptors on the surface when there is no ligand
+and no NRP1 coupling, from the S8 Table trafficking rates:
+`target x kint kdegr / (krec4 + k4to11 + kdegr)`. VEGFR2, which couples to
+nothing without VEGF, is unaffected by this choice. Including VEGFR1-NRP1
+coupling in the baseline lowers VEGFR1 production by about 11%, which moves
+surface VEGFR1 further from its target.
+
+**Printed equation slips, resolved by mass balance.** Each reaction enters
+every state it connects; where a printed equation disagrees with its
+partners, the partners decide.
+
+* Free matrix-site equations (ECM, EBM, PBM) omit the M + (PlGF2-sR1) term
+  that their complex and the PlGF2-sR1 equation carry.
+* Free NRP1 equations (surface, Rab4/5, Rab11) omit binding of VEGF121-sR1
+  and PlGF1-sR1, which the VEGF121-sR1-NRP1 and PlGF1-sR1-NRP1 equations
+  carry.
+* Interstitial VEGF121-sR1 and PlGF1-sR1 equations print binding of the free
+  ligand to matrix-bound sR1 where binding of the complex to the matrix is
+  meant, and omit the NRP1 term.
+* The free PlGF2-NRP1 equation prints a PlGF2-NRP1 + VEGFR2 term; PlGF does
+  not bind VEGFR2 (Tables 1-3 give no rate) and the complex has no equation,
+  so the term is dropped.
+* Rab4/5 VEGF165-NRP1-VEGFR2: `+k4to11` printed for `-k4to11`.
+* Rab11 VEGFR1 and VEGF165-VEGFR2: the free ligand is printed in Rab4/5
+  instead of Rab11. Rab11 VEGF189-NRP1: transfer printed from Rab11 instead
+  of Rab4/5. Rab11 VEGF121-sR1-NRP1: `kdegr` printed for `krec11` (the
+  surface equation receives it as `krec11`, and there is no degradation from
+  Rab11 endosomes).
+* Interstitial PlGF1: the permeability term prints `[P]j` for `[P1]j`.
+* Blood equations print clearance as `-kCL` without the concentration; the
+  model uses `-kCL [X]_B`, as Wu 2009.
+* The accessible-EBM fraction f multiplies kon in the M-L-R complex
+  equations but is missing from the matching terms of the reactant
+  equations; the text says the on-rates were scaled, so the model scales them
+  everywhere.
+* S1 Equations duplicate the equation for ECM-VEGF165-sR1; the ECM complexes
+  are otherwise complete.
+
+**Rate constants.**
+
+* kon is taken from Table 2 and converted in the model. S4-S6 Tables list the
+  converted values; they agree with the conversion except for three cells:
+  main-body PlGF2-M (7.3e10, against 7.3e9 from Table 2 and the calf value),
+  main-body sR1-M (1.4e11, against 1.4e10) and plasma VEGF-sR1 (3.3e10,
+  against 5e10 from Table 2 with the 60% plasma fraction, the value Wu 2009
+  used).
+* Table 2 prints the (L-sR1)-N1 kon as 1.0e14 M^-1 s^-1, a copy of the
+  (L-R1)-N1 row; S4 and S5 Tables give it as the sR1-N1 kon (5.6e6 M^-1
+  s^-1) converted, which the model uses.
+* Where Table 1 KD and Table 3 koff / Table 2 kon disagree (PlGF1 rows
+  (L-R1)-N1, (M-sR1)-L and (N1-sR1)-L), the rate constants are used.
+* Vascular permeability of VEGF and PlGF is the S10 Table value 4.39e-8 cm/s
+  (Wu 2009 used 4.29e-8 cm/s).
+
+**Initial state.** The paper reports only the steady state. The model starts
+with free matrix sites and nothing else and needs about 200 days of
+simulated time to reach it; to perturb the steady state, keep the
+equilibration in the same solve and change parameters afterwards through
+time-varying data columns.
