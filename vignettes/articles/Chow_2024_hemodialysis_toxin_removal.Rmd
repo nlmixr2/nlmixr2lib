@@ -272,6 +272,43 @@ stopifnot(max(abs(base_urea$dialysate_urea - expected_urea)) /
   max(base_urea$dialysate_urea) < 1e-6)
 ```
 
+## Albumin never leaves
+
+Albumin has a sieving coefficient of 0 and no permeance, so no albumin term
+appears in the membrane transfer at all. Its total mass on the blood side - the
+plasma compartment plus everything in the dialyzer plasma channel, free and
+bound - must therefore be exactly constant, even though the plasma compartment
+alone is not: ultrafiltration concentrates albumin as the plasma travels down
+the channel, so a little of it is permanently in transit.
+
+```{r albumin-conserved}
+slabs <- function(sim, stem) {
+  cols <- sprintf("circuit_plasma_%s_slab%d", stem, 1:40)
+  rowSums(sim[, cols]) * (98.2 / 1000) / 40 # umol/L per cell -> umol
+}
+
+alb_compartment <- base_pbut$plasma_albumin +
+  base_pbut$plasma_albumin_pcresylsulfate +
+  base_pbut$plasma_albumin_indoxylsulfate
+alb_channel <- slabs(base_pbut, "albumin") +
+  slabs(base_pbut, "albumin_pcresylsulfate") +
+  slabs(base_pbut, "albumin_indoxylsulfate")
+alb_total <- alb_compartment + alb_channel
+
+cat(sprintf(
+  "albumin held in the dialyzer rises from %.1f to %.1f umol over the session\n",
+  alb_channel[1], alb_channel[length(alb_channel)]
+))
+cat(sprintf(
+  "total blood-side albumin changes by %.2e relative\n",
+  max(abs(alb_total / alb_total[1] - 1))
+))
+stopifnot(
+  max(abs(alb_total / alb_total[1] - 1)) < 1e-9,
+  alb_channel[length(alb_channel)] > alb_channel[1]
+)
+```
+
 ## A closed system holds its baseline
 
 With the membrane impermeable, the ultrafiltration off and generation switched
