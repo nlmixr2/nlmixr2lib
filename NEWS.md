@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Rude 2025 PAH developmental-zebrafish dosimetry models ([doi:10.1093/toxsci/kfaf039](https://doi.org/10.1093/toxsci/kfaf039)) — one biologically based toxicokinetic model per PAH (naphthalene, acenaphthylene, fluorene, phenanthrene, pyrene, fluoranthene, chrysene, benz[a]anthracene, retene) in static 96-well-plate zebrafish embryo exposures.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
