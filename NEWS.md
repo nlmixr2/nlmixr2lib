@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chow 2024 protein-bound uremic toxins and urea ([doi:10.1007/s10439-023-03397-6](https://doi.org/10.1007/s10439-023-03397-6)) — adults on maintenance hemodialysis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
