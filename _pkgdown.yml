@@ -14282,6 +14282,8 @@ navbar:
         href: articles/Grover_2011_tacrolimus.html
       - text: "Tacrolimus (Hao 2018)"
         href: articles/Hao_2018_tacrolimus.html
+      - text: "Tacrolimus (Heida 2026)"
+        href: articles/Heida_2026_tacrolimus.html
       - text: "Tacrolimus (Huang 2022)"
         href: articles/Huang_2022_tacrolimus.html
       - text: "Tacrolimus (Itohara 2026)"
@@ -18600,6 +18602,7 @@ articles:
   - articles/Heathman_2024_efavirenz
   - articles/HeermavanVoss_2024_docetaxel
   - articles/Heida_2024_mycophenolic_acid
+  - articles/Heida_2026_tacrolimus
   - articles/Heitzmann_2022_daptomycin
   - articles/Held_2019_compoundA_rat
   - articles/Held_2019_cortisol_horse
