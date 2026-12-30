@@ -1,0 +1,26 @@
+names:
+- CP_PERTECHNETATE_PCTIDG
+type: continuous
+scope: specific
+units: '%ID/g'
+description: 'Instantaneous blood radioactivity concentration of the SPECT tracer
+  technetium-99m pertechnetate ([99mTc]TcO4-), expressed as percentage of the injected
+  radioactivity dose per gram of tissue (%ID/g) and supplied directly as a time-varying
+  covariate column (the image-derived blood input function of a dynamic SPECT tissue-kinetics
+  model) rather than computed from a coupled PK model. The model reads it as the tracer
+  concentration presented to the tumour, driving reversible tumour uptake. Units:
+  decay-corrected radioactivity concentration, as reported by the SPECT analysis.'
+example_models: BugalloBlanco_2026_pertechnetate_mouse.R
+notes: 'Reference: used as a time-varying regressor declared `linear(CP_PERTECHNETATE_PCTIDG)`
+  so rxode2 interpolates linearly between the imaging frames; 0 at the tracer injection
+  (time 0). Specific scope; [99mTc]TcO4--specific. Follows the imaging-tracer input-function
+  precedent `CP_ERLOTINIB_KBQML`, with the SPECT %ID/g unit in place of the PET kBq/mL
+  unit. The blood input in Bugallo-Blanco 2026 is the heart region-of-interest time-activity
+  curve, fitted with a two-phase exponential forcing function before the tumour kinetic
+  parameters are estimated; the forcing-function coefficients are not tabulated, so
+  a measured or representative blood curve must be supplied on every record. A tracer
+  radioactivity concentration is not convertible to a mass concentration and must
+  not be supplied to a model that expects ng/mL.'
+gloss: canonical for instantaneous blood [99mTc]TcO4- radioactivity concentration
+  as a SPECT input-function forcing function
+section: Drug exposure metrics

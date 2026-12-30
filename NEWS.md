@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bugallo-Blanco 2026 technetium-99m pertechnetate ([doi:10.1186/s13550-026-01492-y](https://doi.org/10.1186/s13550-026-01492-y)) -- reversible two-compartment dynamic-SPECT tracer-kinetic model of CAR T cell infiltration in a mouse prostate xenograft.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
