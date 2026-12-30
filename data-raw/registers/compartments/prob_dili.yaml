@@ -1,0 +1,20 @@
+names:
+- prob_dili
+role: Probability (0..1) that a patient develops drug-induced liver injury (DILI)
+  meeting a laboratory criterion set AND a causality assessment attributing it to the
+  modelled drug, in a static landmark risk or exposure-safety logistic model.
+source_aliases:
+- alias: DILI
+  note: '`DILI`, `drug-induced liver injury`, `<drug>-induced DILI` when defined by
+    biochemical thresholds plus a causality score (RUCAM, CIOMS).'
+  from: header
+example_models: Ling_2026_voriconazole_dili.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Record
+  the biochemical criteria (for example ALT >= 3 x ULN or ALP >= 2 x ULN), the causality
+  method and its cut-off (for example RUCAM >= 3), and the baseline liver-function
+  requirement per model. Distinct from `prob_hepatotoxicity` (a sponsor-grouped adverse
+  event of special interest without a causality adjudication), from `prob_liver_enzyme_increase`
+  and `prob_alt_increase` (enzyme elevations reported as adverse-event terms), and from
+  the `log10_peak_alt` continuous output.'
+gloss: canonical causality-adjudicated drug-induced-liver-injury probability output
+section: Paper-specific PD-endpoint output states
