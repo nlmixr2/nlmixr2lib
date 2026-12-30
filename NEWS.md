@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Schmidl 2012 zirconium biokinetic models, HMGU and ICRP ([doi:10.1186/1752-0509-6-95](https://doi.org/10.1186/1752-0509-6-95)) -- compartmental toxicokinetics of ingested zirconium in healthy adults.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
