@@ -1,0 +1,330 @@
+---
+title: "Gadoxetate liver DCE-MRI uptake and efflux (Georgiou 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gadoxetate liver DCE-MRI uptake and efflux (Georgiou 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("Georgiou_2017_gadoxetate")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1097/RLI.0000000000000316>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC5228626/>
+
+`r ui$description`
+
+Georgiou 2017 extends the Sourbron dual-input liver uptake model with a linear
+biliary efflux term, and fits it to 50-minute dynamic contrast-enhanced MRI
+(DCE-MRI) time series of the liver in healthy volunteers given the hepatobiliary
+contrast agent gadoxetate (Gd-EOB-DTPA). The liver receives blood from both the
+hepatic artery and the portal vein, so the plasma input `cp(t)` is a convex
+combination of the measured aorta curve `ca(t)` and the measured portal-vein
+curve `cv(t)`, converted to plasma by the haematocrit. Contrast agent enters the
+lumped extracellular space at plasma flow `Fp`, is taken up unidirectionally
+into hepatocytes at rate `ki` (the sinusoidal OATP1B1/1B3 and NTCP uptake
+transporters), and is effluxed into bile at rate `kef` (the canalicular MRP2
+transporter). There is no dosing event: liver tissue concentration is driven
+entirely by the two measured blood forcing functions.
+
+| nlmixr2lib name | Paper symbol | Meaning |
+|---|---|---|
+| `CP_GADOXETATE_MM` (covariate) | `ca(t)` | Arterial (aorta ROI) whole-blood gadoxetate concentration (mmol/L) |
+| `CPORTAL_GADOXETATE_MM` (covariate) | `cv(t)` | Hepatic portal-vein whole-blood gadoxetate concentration (mmol/L) |
+| `fha` | `fa` | Hepatic arterial supply fraction of the dual input |
+| `hct` | `Hct` | Assumed haematocrit (0.45) converting blood to plasma |
+| `cp_in` | `cp(t)` | Plasma input, `(fa*ca + (1-fa)*cv)/(1-Hct)` (mmol/L) |
+| `fp_liver` | `Fp` | Total plasma flow per mL liver (mL/min/mL) |
+| `few_liver` | `vecs` | Liver extracellular space volume fraction (mL/mL) |
+| `fint_liver` | `vi` | Hepatocyte intracellular volume fraction, `1 - vecs` |
+| `ki_liver` | `ki` | Hepatocyte uptake rate (1/min) |
+| `kef_liver` | `kef` | Hepatocyte-to-bile efflux rate (1/min) |
+| `liver_ecs` (state) | `ce(t)` | Extracellular space gadoxetate concentration (mmol/L) |
+| `liver` (state) | `ci(t)` | Intracellular hepatocyte gadoxetate concentration (mmol/L) |
+| `ei_liver` | `Ei` | Hepatic extraction fraction, `ki/(Fp+ki)` |
+| `te_liver` | `Te` | Extracellular mean transit time, `vecs/(Fp+ki)` (min) |
+| `ti_liver` | `Ti` | Intracellular mean transit time, `vi/kef` (min) |
+| `Cc` | `Cl(t)` | Observed whole-liver concentration, `vecs*ce + vi*ci` (mmol/L) |
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+Ten healthy volunteers (no history of renal or hepatic impairment) were recruited;
+eight (5 men, 3 women; age 18-29 years) completed both of the two MRI visits at
+least a week apart and were analysed (Georgiou 2017 Results). Two minutes into a
+50-minute dynamic acquisition (6.2 s temporal resolution, 1.5 T scanner), each
+volunteer received an intravenous bolus of gadoxetate (Primovist) at the
+clinical dose of 0.025 mmol/kg, well below the ~0.6 mmol/kg biliary-saturation
+threshold, which justifies the linear uptake and efflux approximation.
+
+Each volunteer's liver concentration-time series was fitted individually by
+least squares (Matlab) over the full 50-minute acquisition; the packaged
+parameters are the Table 1 group means over the eight volunteers and two visits.
+Haematocrit was assumed to be 0.45 for all participants, and the intracellular
+volume fraction was taken as `1 - vecs`.
+
+# Source trace and dimensional analysis
+
+The per-parameter source locations are recorded inline in
+`inst/modeldb/specificDrugs/Georgiou_2017_gadoxetate.R`. The table below
+collects every structural equation, parameter, and unit check in one place.
+The governing equations are derived in Supplemental Digital Content 1 (Eqs. 1-15).
+
+| Element | Expression or value | Units | Source location |
+|---|---|---|---|
+| Plasma dual input `cp(t)` | `(fa*ca + (1-fa)*cv)/(1-Hct)` | mmol/L | Supplement Eq. 5 |
+| Extracellular ODE | `vecs*dce/dt = Fp*cp - Fp*ce - ki*ce` | (mmol/L)/min | Supplement Eq. 2 |
+| Hepatocyte ODE | `vi*dci/dt = ki*ce - kef*ci` | (mmol/L)/min | Supplement Eq. 3 |
+| Observed liver signal `Cl(t)` | `vecs*ce + vi*ci` | mmol/L | Supplement Eq. 4 |
+| `fp_liver` (`Fp`) | 1.00 | mL/min/mL | Table 1 |
+| `few_liver` (`vecs`) | 0.20 | mL/mL | Table 1 |
+| `ki_liver` (`ki`) | 0.22 | 1/min | Table 1 |
+| `kef_liver` (`kef`) | 0.017 | 1/min | Table 1 |
+| `fha` (`fa`) | 0.17 | fraction | Table 1 |
+| `hct` (`Hct`) | 0.45 | fraction | Methods, Tracer Kinetic Model |
+| `addSd` | 0 (not reported; least-squares fit) | mmol/L | Data Analysis |
+
+Dimensional consistency of Supplement Eqs. 2-4:
+
+* `ca(t)`, `cv(t)` carry units of `mmol/L` and `fa`, `Hct` are dimensionless, so
+  `cp(t)` has units of `mmol/L`.
+* `Fp` has units `mL plasma / min / mL liver` (`1/min`), so `Fp*cp` and `Fp*ce`
+  have units `(mmol/L)/min`; `ki` has units `1/min`, so every term of Eq. 2 is
+  `(mmol/L)/min`, matching `vecs*dce/dt` after dividing by the dimensionless
+  `vecs`.
+* `kef` has units `1/min`, so both terms of Eq. 3 are `(mmol/L)/min`.
+* `vecs`, `vi` are dimensionless (`mL/mL`), so `Cl(t) = vecs*ce + vi*ci` has
+  units `mmol/L`.
+* `Ei = ki/(Fp+ki)` is dimensionless; `Te = vecs/(Fp+ki)` and `Ti = vi/kef`
+  have units of `min`.
+
+```{r ini-table}
+ui$iniDf |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::rename(
+    "Parameter" = name,
+    "Estimate" = est,
+    "Fixed" = fix,
+    "Label" = label
+  ) |>
+  knitr::kable(digits = 4, caption = "Packaged ini() parameters in Georgiou_2017_gadoxetate.")
+```
+
+# Verification
+
+## Transcription and derived tracer-kinetic descriptors
+
+We first verify that every packaged `ini()` estimate matches the printed Table 1
+group means to machine precision, then compute the derived descriptors the paper
+reports: the hepatic extraction fraction `Ei = ki/(Fp+ki)`, the extracellular
+mean transit time `Te = vecs/(Fp+ki)`, and the intracellular mean transit time
+`Ti = vi/kef`.
+
+```{r transcription-check}
+expected <- c(
+  fp_liver = 1.00,
+  few_liver = 0.20,
+  ki_liver = 0.22,
+  kef_liver = 0.017,
+  fha = 0.17,
+  hct = 0.45,
+  addSd = 0
+)
+ini_est <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+stopifnot(all(names(expected) %in% names(ini_est)))
+stopifnot(max(abs(ini_est[names(expected)] - expected)) < 1e-12)
+
+Fp <- 1.00; vecs <- 0.20; ki <- 0.22; kef <- 0.017; vi <- 1 - vecs
+Ei <- ki / (Fp + ki)
+Te_min <- vecs / (Fp + ki)
+Ti_min <- vi / kef
+
+descriptors <- tibble::tibble(
+  Quantity = c(
+    "Hepatic extraction fraction Ei",
+    "Extracellular mean transit time Te (s)",
+    "Intracellular mean transit time Ti (min)"
+  ),
+  Model = c(Ei, Te_min * 60, Ti_min),
+  `Paper (Georgiou 2017)` = c(0.19, NA, 45),
+  `Paper note` = c(
+    "Results: 0.19 +/- 0.04 (per-subject mean)",
+    "Discussion: 'order of tens of seconds'",
+    "Discussion: 'approximately 45 +/- 15 minutes'"
+  )
+)
+descriptors |>
+  knitr::kable(digits = 3, caption = "Derived descriptors at the Table 1 group means vs the paper's reported values.")
+```
+
+The model's hepatic extraction fraction evaluated at the group means,
+`Ei = 0.22/1.22 = `r round(Ei, 3)``, reproduces the paper's reported
+`0.19 +/- 0.04` (the paper averaged per-subject `Ei` rather than evaluating at
+the group mean, which accounts for the small difference). `Te = `r round(Te_min*60, 1)`` s
+is of the order of tens of seconds, and `Ti = `r round(Ti_min, 0)`` min matches
+the paper's rough estimate of ~45 +/- 15 min for the intracellular residence
+time.
+
+```{r descriptor-asserts}
+stopifnot(
+  abs(Ei - 0.19) < 0.02,       # within the paper's +/- 0.04 band
+  Te_min * 60 > 5, Te_min * 60 < 30,  # tens of seconds
+  Ti_min > 30, Ti_min < 60     # 45 +/- 15 min
+)
+```
+
+## Exact equivalence between the ODE system (Eqs. 2-3) and the closed-form solution (Eq. 15)
+
+The supplement writes the model both as the pair of linear ODEs (Eqs. 2-3) and
+as the closed-form convolution Eq. 15,
+
+`Cl(t) = Fp * { A*exp(-t/Ti) + (1-A)*exp(-t/Te) } * cp(t)`, with
+`A = Ei/(1 - Te/Ti)`,
+
+where `*` is temporal convolution. Because per-subject aorta and portal-vein
+curves are not tabulated, we build a physiologically representative dual-input
+pair over 0-50 min -- an early sharp hepatic-artery bolus `ca(t)` and a delayed,
+dispersed portal-vein bolus `cv(t)`, each with a slow systemic tail -- and
+compare the packaged ODE solve against an independent numerical evaluation of the
+Eq. 15 impulse-response convolution. Agreement to within the convolution's
+first-order quadrature error confirms the ODE encoding reproduces the authors'
+analytic solution.
+
+```{r eq15-equivalence}
+dt <- 0.01
+t_grid <- seq(0, 50, by = dt)
+
+# Illustrative aorta (ca) and portal-vein (cv) gadoxetate curves (mmol/L):
+# a gamma-variate first pass plus a slow systemic tail.
+gamma_var <- function(t, t0, a, b) ifelse(t > t0, ((t - t0)^a) * exp(-(t - t0) / b), 0)
+ca_profile <- function(t) {
+  g <- gamma_var(t, 0.3, 2, 0.6)
+  g / max(g) * 0.9 + 0.12 * (1 - exp(-3 * t)) * exp(-0.03 * t)
+}
+cv_profile <- function(t) {
+  g <- gamma_var(t, 0.5, 3, 0.9)
+  g / max(g) * 0.6 + 0.12 * (1 - exp(-1.5 * t)) * exp(-0.03 * t)
+}
+ca <- ca_profile(t_grid)
+cv <- cv_profile(t_grid)
+
+ev_dual <- tibble::tibble(
+  id = 1L,
+  time = t_grid,
+  CP_GADOXETATE_MM = ca,
+  CPORTAL_GADOXETATE_MM = cv,
+  evid = 0L,
+  cmt = "liver"
+)
+
+sim <- rxode2::rxSolve(mod, ev_dual, returnType = "data.frame",
+                       atol = 1e-10, rtol = 1e-10)
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Independent closed-form (Eq. 15) impulse response convolved with cp(t)
+A_coef <- Ei / (1 - Te_min / Ti_min)
+Rimp <- Fp * (A_coef * exp(-t_grid / Ti_min) + (1 - A_coef) * exp(-t_grid / Te_min))
+cp_t <- (0.17 * ca + (1 - 0.17) * cv) / (1 - 0.45)
+conv <- dt * stats::convolve(cp_t, rev(Rimp), type = "open")[seq_along(t_grid)]
+
+rel_err <- max(abs(conv - sim$Cc)) / max(sim$Cc)
+cat(sprintf("max relative ODE-vs-Eq15 discrepancy: %.4f\n", rel_err))
+stopifnot(rel_err < 0.02)  # first-order convolution quadrature error at dt = 0.01 min
+```
+
+The ODE solve and the independent Eq. 15 convolution agree to within the
+rectangular-quadrature error of the discrete convolution, which shrinks linearly
+with the grid step (confirming the two formulations are identical in the
+continuous limit).
+
+## Structural behaviour of the two tissue spaces
+
+The extracellular space tracks the rapid first-pass input and clears quickly,
+while the hepatocyte compartment accumulates slowly and peaks later, reflecting
+the slow uptake (`ki`) and much slower efflux (`kef`).
+
+```{r structural}
+peak_ecs <- t_grid[which.max(sim$liver_ecs)]
+peak_hep <- t_grid[which.max(sim$liver)]
+cat(sprintf("extracellular peak at %.2f min; hepatocyte peak at %.2f min\n",
+            peak_ecs, peak_hep))
+stopifnot(peak_hep > peak_ecs)  # hepatocyte uptake lags the vascular/extracellular pass
+```
+
+```{r fig-timeseries, fig.cap = "Simulated liver gadoxetate concentration-time course for the illustrative dual input (cf. Figure 2 of Georgiou 2017), decomposed into the extracellular and hepatocyte contributions."}
+plot_df <- sim |>
+  dplyr::transmute(
+    time,
+    `Whole liver (Cl)` = Cc,
+    `Extracellular (vecs*ce)` = 0.20 * liver_ecs,
+    `Hepatocyte (vi*ci)` = 0.80 * liver
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Component", values_to = "conc")
+
+ggplot(plot_df, aes(time, conc, colour = Component)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (min)", y = "Gadoxetate concentration (mmol/L)",
+       colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# NCA validation
+
+Standard non-compartmental analysis does not apply to this model: there is no
+dosing event and no systemic plasma-concentration profile to integrate. The
+model is a tissue tracer-kinetic model driven by two measured blood forcing
+functions, and its validation targets are the structural identities above -- the
+transcription check, the three derived descriptors (`Ei`, `Te`, `Ti`) against
+the paper's reported values, and the exact equivalence of the ODE system with
+the supplement's closed-form solution. This mirrors the other forcing-function
+tracer models in the library (for example `Jiang_2019_iopamidol` and
+`Xiong_2025_fludeoxyglucose`), where PKNCA is likewise replaced by closed-form
+and steady-state identities.
+
+# Assumptions and deviations
+
+* **No between-subject variability or residual-error model.** Georgiou 2017
+  fitted each volunteer's liver series individually by least squares and reported
+  Table 1 group means. The packaged model holds those means fixed with
+  `addSd = fixed(0)`, making it a typical-value predictor. The per-parameter
+  spread (`+/- sigma` in Table 1) is quoted in the model-file comments but carries
+  no random effect.
+* **Haematocrit fixed at 0.45.** The paper assumed `Hct = 0.45` for all
+  participants (Methods, Tracer Kinetic Model); it is encoded as `fixed(0.45)`.
+* **Intracellular volume fraction is `1 - vecs`.** The paper estimated the
+  hepatocyte volume fraction as `1 - vecs` (all other cell types negligible), so
+  `fint_liver = 1 - few_liver` in `model()` rather than a separate estimate.
+* **Illustrative dual input.** Per-subject arterial and portal-vein curves are
+  not tabulated (the paper used population-average input functions from 16
+  arterial and 12 venous curves, shown only as relative-signal figures). The
+  `ca(t)` and `cv(t)` profiles in this vignette are synthetic gamma-variate
+  curves constructed to exercise the model; they are not the paper's input
+  functions. The validation targets that do not depend on the input shape -- the
+  derived descriptors and the ODE-vs-Eq.15 equivalence -- are the load-bearing
+  checks.
+* **Concentration units.** The MR signal is converted to gadoxetate concentration
+  via the pre-contrast T1 and the 6.9 mM-1 s-1 relaxivity; the states are in
+  mmol/L. Because the model is linear and homogeneous in concentration, any
+  self-consistent concentration unit yields identical uptake and efflux rate
+  constants.
+```

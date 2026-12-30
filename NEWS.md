@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Georgiou 2017 gadoxetate ([doi:10.1097/RLI.0000000000000316](https://doi.org/10.1097/RLI.0000000000000316)) — healthy volunteers (liver DCE-MRI tracer-kinetic uptake and efflux).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

@@ -6510,6 +6510,8 @@ navbar:
         href: articles/Guenther_2025_gadolinium_contrast_agents.html
       - text: "Gadoquatrane pediatric (Sutter 2026)"
         href: articles/Sutter_2026_gadoquatrane.html
+      - text: "Gadoxetate (Georgiou 2017)"
+        href: articles/Georgiou_2017_gadoxetate.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -18350,6 +18352,7 @@ articles:
   - articles/Geldof_2008_fluvoxamine_sert_occupancy
   - articles/Gengiah_2012_efavirenz
   - articles/Georges_2009_ceftazidime
+  - articles/Georgiou_2017_gadoxetate
   - articles/Georgiou_2026_cefepime_taniborbactam_mouse
   - articles/Germovsek_2016_gentamicin
   - articles/Germovsek_2018_meropenem
