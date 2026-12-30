@@ -14618,6 +14618,10 @@ navbar:
         href: articles/Guenther_2025_gadolinium_contrast_agents.html
       - text: "Tbi223 combination (Strydom 2024)"
         href: articles/Strydom_2024_tbi223_linezolid_tuberculosis.html
+      - text: "Tbi223 ddQTcF M2 (Lombardi 2025)"
+        href: articles/Lombardi_2025_tbi223.html
+      - text: "Tbi223 ddQTcF parent (Lombardi 2025)"
+        href: articles/Lombardi_2025_tbi223.html
       - text: "Tbi223 monotherapy (Strydom 2024)"
         href: articles/Strydom_2024_tbi223_linezolid_tuberculosis.html
       - text: "Tbi223 mouse dog (Strydom 2024)"
@@ -19633,6 +19637,7 @@ articles:
   - articles/LohyDas_2018_artemether_lumefantrine
   - articles/LohyDas_2018_artesunate
   - articles/Lombard_2020_tumorsize_nsclc
+  - articles/Lombardi_2025_tbi223
   - articles/Lommerse_2019_raltegravir
   - articles/Lon_2013_abatacept
   - articles/Lon_2025_elranatamab
