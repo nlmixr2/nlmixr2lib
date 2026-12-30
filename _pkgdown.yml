@@ -13506,6 +13506,8 @@ navbar:
         href: articles/Baranda_2024_sar439459.html
       - text: "Sar442257 qsp (Abrams 2022)"
         href: articles/Abrams_2022_sar442257_qsp.html
+      - text: "Sarecycline (FDA 2018)"
+        href: articles/FDA_2018_sarecycline.html
       - text: "Sargramostim final (FDA 2018)"
         href: articles/FDA_2018_sargramostim.html
       - text: "Sargramostim revised (FDA 2018)"
@@ -18124,6 +18126,7 @@ articles:
   - articles/FDA_2017_ustekinumab
   - articles/FDA_2018_desvenlafaxine
   - articles/FDA_2018_fosaprepitant
+  - articles/FDA_2018_sarecycline
   - articles/FDA_2018_sargramostim
   - articles/FDA_2019_lamotrigine
   - articles/FDA_2019_teduglutide

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2018 (NDA 209521 ORIG-1) sarecycline (SEYSARA) sponsor population PK model (`FDA_2018_sarecycline`, [FDA Multi-Disciplinary Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/355_209521%20sarecycline%20multidisciplinary%20review_1.pdf)) -- healthy subjects, subjects with renal or hepatic impairment, and patients aged 9-45 years with moderate-to-severe facial acne vulgaris.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
