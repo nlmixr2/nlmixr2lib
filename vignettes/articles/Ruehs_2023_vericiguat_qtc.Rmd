@@ -1,0 +1,459 @@
+---
+title: "Vericiguat concentration-QTc (Ruehs 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vericiguat concentration-QTc (Ruehs 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Ruehs_2023_vericiguat_ddQTcF_singleBaseline")()$reference`
+* Article: <https://doi.org/10.1007/s40262-023-01282-y>
+
+Ruehs et al. (2023) analyse the dedicated phase Ib QTc study of vericiguat, a
+soluble guanylate cyclase stimulator, in 74 patients with chronic coronary
+syndromes (NCT03504982). Patients took oral vericiguat once daily at 2.5 mg,
+uptitrated to 5 mg and then 10 mg at 14-day intervals. Matching placebo and a
+single 400 mg moxifloxacin positive-control dose were given in a blinded
+double-dummy crossover. The endpoint is the time-matched, baseline- and
+placebo-corrected Fridericia QT interval (DeltaDeltaQTcF, Eq. 1). It was
+derived in two ways:
+
+1. **Single baseline** (Table 1a): each on-treatment and placebo profile is
+   corrected with the one measured baseline profile closest to it (day -1 or
+   the day 63 back-up baseline).
+2. **Modeled baseline** (Table 1b): the baselines come from an individual
+   linear mixed-effects model of every non-treatment QTcF profile (Eq. 2).
+
+The same linear mixed-effects model (Eq. 3) was then fitted to each version
+of DeltaDeltaQTcF against the time-matched observed vericiguat concentration:
+
+DeltaDeltaQTcF_ij = (theta_intercept + eta_intercept,i) + (theta_slope +
+eta_slope,i) x Conc_ij + eps_ij.
+
+The two fits are packaged as two files, `Ruehs_2023_vericiguat_ddQTcF_singleBaseline`
+and `Ruehs_2023_vericiguat_ddQTcF_modeledBaseline`. Both are PD-only: the
+vericiguat plasma concentration enters as the time-varying covariate
+`CP_VERICIGUAT_MGL` (mg/L, the unit of the printed slope). The population PK
+model `Ruehs_2021_vericiguat`, from the same group, can supply it. Its `Cc` is
+in ug/L and is divided by 1000.
+
+# Population
+
+```{r population}
+meta <- readModelDb("Ruehs_2023_vericiguat_ddQTcF_singleBaseline")()
+str(meta$population[c("n_subjects", "n_observations", "disease_state", "dose_range")])
+```
+
+The analysis dataset held 3785 concentration-QTcF pairs from 74 adult
+patients with chronic coronary syndromes. This count leaves out the
+pre-treatment baseline and placebo records. Triplicate ECGs were recorded
+before the dose and at 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0 and 7.0 h after
+it. PK samples were taken before the dose and at 1.5-5.0 h. Each ECG was
+paired with the PK sample nearest to it in time. Observed concentrations
+reached 745 ug/L. The paper prints no demographic table; the study
+population is described in Boettcher et al. (2023).
+
+# Source trace
+
+| Item | Single baseline (Table 1a) | Modeled baseline (Table 1b) | Source location |
+|---|---|---|---|
+| `e0` (theta_intercept, ms) | 0.60 (-1.16, 2.43) | -0.69 (-1.74, 0.31) | Table 1 |
+| `slope` (theta_slope, ms per mg/L) | 5.48 (-1.15, 11.70) | 7.05 (1.41, 12.70) | Table 1; Results |
+| `etae0` (variance, ms^2) | 7.81^2 = 60.9961 | 4.33^2 = 18.7489 | Table 1, SD(eta_intercept) |
+| `etaslope` (variance, (ms per mg/L)^2) | 24.39^2 = 594.8721 | 23.21^2 = 538.7041 | Table 1, SD(eta_slope) |
+| `addSd` (sigma, ms) | 8.88 (8.66, 9.10) | 5.96 (5.82, 6.09) | Table 1 |
+| Model equation | DeltaDeltaQTcF = (e0 + etae0) + (slope + etaslope) x C + eps | same | Methods, Eq. 3 |
+| Baseline model (not packaged) | theta_BL + theta_placebo + theta_j + eta_i + eps | -- | Methods, Eq. 2 (no estimates printed) |
+| Highest observed concentration | 745 ug/L | 745 ug/L | Results; Abstract |
+| Concentration where the 90% CI upper bound reaches 10 ms | 757 ug/L | 819 ug/L | Results |
+
+Intervals in parentheses are the 2.5th and 97.5th percentiles of 1000
+bootstrap runs.
+
+# Typical-value predictions
+
+```{r load-models}
+mod_sb <- readModelDb("Ruehs_2023_vericiguat_ddQTcF_singleBaseline")
+mod_mb <- readModelDb("Ruehs_2023_vericiguat_ddQTcF_modeledBaseline")
+theta <- data.frame(
+  approach = c("single baseline", "modeled baseline"),
+  e0 = c(0.60, -0.69),
+  slope = c(5.48, 7.05)
+)
+
+# Typical-value DeltaDeltaQTcF at a set of concentrations (mg/L). The model is
+# algebraic, so each concentration is one observation row of a single subject.
+predict_ddqtc <- function(mod, conc) {
+  ev <- data.frame(
+    id = 1L, time = seq_along(conc), evid = 0L, amt = 0,
+    CP_VERICIGUAT_MGL = conc
+  )
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = ev))$QTcF
+}
+```
+
+## Prediction at the highest observed concentration
+
+At 745 ug/L (0.745 mg/L), the highest concentration in the dataset, the
+typical DeltaDeltaQTcF is about 4.6 ms under both approaches. The packaged
+models must reproduce `e0 + slope x C`, the same parameters on both sides, to
+numerical precision. No vericiguat (C = 0) leaves only the intercept.
+
+```{r cmax-gate}
+gate <- theta |>
+  tidyr::crossing(conc_mgL = c(0, 0.745)) |>
+  mutate(closed_form_ms = e0 + slope * conc_mgL)
+gate$model_ms <- ifelse(
+  gate$approach == "single baseline",
+  predict_ddqtc(mod_sb, gate$conc_mgL),
+  predict_ddqtc(mod_mb, gate$conc_mgL)
+)
+gate |>
+  rename(
+    "Approach" = approach, "Concentration (mg/L)" = conc_mgL,
+    "e0 + slope x C (ms)" = closed_form_ms, "Packaged model (ms)" = model_ms
+  ) |>
+  select(-e0, -slope) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(gate$model_ms - gate$closed_form_ms) < 1e-8))
+```
+
+## Confidence band (Figure 4)
+
+The paper's 90% confidence band uses the covariance of the two fixed effects,
+following Garnett et al. (2018). That covariance is not printed. The band
+below is an approximation: it takes standard errors from the widths of the
+bootstrap 95% intervals and assumes no intercept-slope covariance.
+
+```{r ci-approx}
+se_tab <- data.frame(
+  approach = c("single baseline", "modeled baseline"),
+  se_e0 = c(2.43 - (-1.16), 0.31 - (-1.74)) / (2 * qnorm(0.975)),
+  se_slope = c(11.70 - (-1.15), 12.70 - 1.41) / (2 * qnorm(0.975))
+) |>
+  left_join(theta, by = "approach")
+
+upper90 <- function(conc, e0, slope, se_e0, se_slope) {
+  e0 + slope * conc + qnorm(0.95) * sqrt(se_e0^2 + (se_slope * conc)^2)
+}
+se_tab <- se_tab |>
+  rowwise() |>
+  mutate(
+    upper_at_745 = upper90(0.745, e0, slope, se_e0, se_slope),
+    conc_upper_10 = 1000 * uniroot(
+      function(x) upper90(x, e0, slope, se_e0, se_slope) - 10,
+      c(0, 5)
+    )$root,
+    published_conc_upper_10 = c(757, 819)[match(approach, c("single baseline", "modeled baseline"))]
+  ) |>
+  ungroup()
+se_tab |>
+  select(approach, upper_at_745, conc_upper_10, published_conc_upper_10) |>
+  rename(
+    "Approach" = approach,
+    "Approximate 90% upper bound at 745 ug/L (ms)" = upper_at_745,
+    "Approximate C at upper bound 10 ms (ug/L)" = conc_upper_10,
+    "Published C at upper bound 10 ms (ug/L)" = published_conc_upper_10
+  ) |>
+  knitr::kable(digits = 1)
+# The paper's conclusion: the upper bound stays below 10 ms at the highest
+# observed concentration under both approaches.
+stopifnot(all(se_tab$upper_at_745 < 10))
+```
+
+The approximation agrees with the paper's conclusion: the upper bound stays
+below 10 ms at 745 ug/L under both approaches. It places the 10 ms crossing
+at higher concentrations than the paper's 757 and 819 ug/L, so its band is
+narrower than the model-based band the paper plots. The packaged models carry
+no fixed-effect uncertainty, so this difference does not affect them.
+
+```{r figure-4, fig.width = 7, fig.height = 3.5}
+grid <- seq(0, 0.8, by = 0.01)
+fig4 <- se_tab |>
+  tidyr::crossing(conc_mgL = grid) |>
+  mutate(
+    typical = e0 + slope * conc_mgL,
+    half = qnorm(0.95) * sqrt(se_e0^2 + (se_slope * conc_mgL)^2),
+    approach = factor(approach, c("single baseline", "modeled baseline"))
+  )
+stopifnot(
+  all(abs(fig4$typical[fig4$approach == "single baseline"] - predict_ddqtc(mod_sb, grid)) < 1e-8),
+  all(abs(fig4$typical[fig4$approach == "modeled baseline"] - predict_ddqtc(mod_mb, grid)) < 1e-8)
+)
+ggplot(fig4, aes(1000 * conc_mgL, typical)) +
+  geom_ribbon(aes(ymin = typical - half, ymax = typical + half), fill = "red", alpha = 0.2) +
+  geom_line(colour = "red") +
+  geom_hline(yintercept = c(-10, 10), linetype = "dashed") +
+  facet_wrap(~approach) +
+  labs(x = "Vericiguat concentration (ug/L)", y = "DeltaDeltaQTcF (ms)") +
+  theme_bw()
+```
+
+Replicates the typical line of Figure 4 of Ruehs 2023, with the approximate
+90% confidence band described above.
+
+# Simulated QTc study
+
+The cohort follows the study design. Each patient takes vericiguat once
+daily at 2.5 mg on days 1-14, 5 mg on days 15-28 and 10 mg on days 29-42.
+Concentration and QTc profiles are taken on the last day of each dose level
+at the protocol PK times (pre-dose and 1.5-5 h). `Ruehs_2021_vericiguat`
+supplies the concentrations, as the final heart-failure population PK model
+of the same sponsor. Its covariates are drawn as in that model's vignette,
+because this paper prints no demographics. All random effects (PK etas, QTc
+etas and residuals) are drawn with base R, so the result does not depend on
+the rxode2 build or thread count.
+
+```{r cohort}
+set.seed(20231016)
+n_pat <- 200
+draw_trunc <- function(n, rfun, lo, hi) {
+  x <- rfun(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rfun(sum(bad))
+  x
+}
+patients <- tibble(
+  id = seq_len(n_pat),
+  WT = draw_trunc(n_pat, function(n) rlnorm(n, log(80), 0.2), 45, 150),
+  AGE = draw_trunc(n_pat, function(n) rnorm(n, 65, 9), 30, 85),
+  SEXF = rbinom(n_pat, 1, 0.2),
+  TBILI = 17.1 * rlnorm(n_pat, log(0.6), 0.4),
+  CRCL = draw_trunc(n_pat, function(n) rlnorm(n, log(90), 0.3), 30, 200),
+  ALB = 10 * draw_trunc(n_pat, function(n) rnorm(n, 4.2, 0.3), 3.0, 5.5),
+  etalka = rnorm(n_pat, 0, sqrt(0.867)),
+  etalcl = rnorm(n_pat, 0, sqrt(0.061)),
+  etalvc = rnorm(n_pat, 0, sqrt(0.043))
+)
+
+dose_day <- function(day) ifelse(day <= 14, 2.5, ifelse(day <= 28, 5, 10))
+dose_times <- (0:41) * 24
+ecg_days <- c(14, 28, 42)
+pk_times <- c(0, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5)
+obs_times <- as.vector(outer(pk_times, (ecg_days - 1) * 24, "+"))
+
+ev <- bind_rows(
+  tidyr::crossing(patients, time = dose_times) |>
+    mutate(evid = 1L, cmt = "depot", amt = dose_day(time / 24 + 1)),
+  tidyr::crossing(patients, time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0)
+) |>
+  # Every record carries the dose level of the dosing interval it falls in.
+  mutate(DOSE = dose_day(floor(time / 24) + 1)) |>
+  arrange(id, time, desc(evid))
+
+pk_mod <- rxode2::zeroRe(readModelDb("Ruehs_2021_vericiguat"))
+pk <- withCallingHandlers(
+  rxode2::rxSolve(pk_mod, events = ev, returnType = "data.frame", keep = "DOSE"),
+  warning = function(w) {
+    if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+)
+stopifnot(!anyNA(pk$Cc), all(pk$Cc >= -1e-6 * max(pk$Cc)))
+pk <- pk |>
+  mutate(
+    id = as.integer(as.character(id)),
+    day = floor(time / 24) + 1,
+    tad = time - (day - 1) * 24
+  )
+stopifnot(nrow(pk) == n_pat * length(obs_times))
+```
+
+## PK on the ECG days (PKNCA)
+
+Each ECG day is analysed by NCA over 0-5 h after the dose, grouped by dose
+level. The paper reports concentrations up to 745 ug/L but no NCA, so there is
+no published table to compare against. The check confirms that exposure rises
+with dose level and that the simulated 10 mg Cmax lies within the
+concentration range the C-QTc models were fitted on (up to 745 ug/L). The
+simulation uses a heart-failure PK model, so it is not expected to reproduce
+the observed maximum.
+
+```{r pknca}
+conc_df <- pk |>
+  transmute(id, dose_mg = DOSE, tad, Cc)
+dose_df <- ev |>
+  filter(evid == 1, (time / 24 + 1) %in% ecg_days) |>
+  transmute(id, dose_mg = amt, tad = 0, amt)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ tad | dose_mg + id, concu = "ug/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_df, amt ~ tad | dose_mg + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = 5, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+nca_sum <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(dose_mg, PPTESTCD) |>
+  summarise(
+    median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+    p95 = quantile(PPORRES, 0.95), .groups = "drop"
+  )
+nca_sum |>
+  rename(
+    "Dose (mg)" = dose_mg, "NCA parameter" = PPTESTCD,
+    "Median" = median, "5th percentile" = p05, "95th percentile" = p95
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated Cmax (ug/L) and AUC0-5 (ug*h/L) on the last day of each dose level.")
+cmax10 <- nca_sum |> filter(dose_mg == 10, PPTESTCD == "cmax")
+cmax25 <- nca_sum |> filter(dose_mg == 2.5, PPTESTCD == "cmax")
+stopifnot(
+  # The 10 mg exposure lies within the observed range: its median Cmax sits
+  # below the 745 ug/L maximum and its 95th percentile within 2-fold of it.
+  # A ug/L-vs-mg/L slip or a missing dose step moves these by 2-fold or more.
+  cmax10$median < 745, cmax10$p95 > 745 / 2, cmax10$p95 < 2 * 745,
+  # Exposure rises with dose level.
+  cmax10$median > cmax25$median
+)
+```
+
+## DeltaDeltaQTcF over the simulated concentrations
+
+The two C-QTc models are solved on the simulated concentrations. Each patient
+gets the same standard-normal draws for both approaches, scaled by that
+approach's SDs.
+
+```{r qtc-sim}
+z <- tibble(
+  id = seq_len(n_pat),
+  z_e0 = rnorm(n_pat),
+  z_slope = rnorm(n_pat)
+)
+qtc_in <- pk |>
+  select(id, time, tad, DOSE, Cc) |>
+  left_join(z, by = "id") |>
+  mutate(z_eps = rnorm(n()))
+
+sd_tab <- data.frame(
+  approach = c("single baseline", "modeled baseline"),
+  sd_e0 = c(7.81, 4.33), sd_slope = c(24.39, 23.21), sigma = c(8.88, 5.96)
+)
+
+solve_qtc <- function(mod, sds) {
+  ev_q <- qtc_in |>
+    transmute(
+      id, time, evid = 0L, amt = 0,
+      CP_VERICIGUAT_MGL = Cc / 1000,
+      etae0 = sds$sd_e0 * z_e0,
+      etaslope = sds$sd_slope * z_slope
+    )
+  out <- withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_q, returnType = "data.frame",
+      keep = "CP_VERICIGUAT_MGL"),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  stopifnot(
+    !anyNA(out$QTcF), nrow(out) == nrow(qtc_in),
+    all(as.integer(as.character(out$id)) == qtc_in$id), all(out$time == qtc_in$time)
+  )
+  out$ddqtcf <- out$QTcF + sds$sigma * qtc_in$z_eps
+  out$approach <- sds$approach
+  out
+}
+qtc <- bind_rows(
+  solve_qtc(mod_sb, sd_tab[1, ]),
+  solve_qtc(mod_mb, sd_tab[2, ])
+) |>
+  mutate(approach = factor(approach, c("single baseline", "modeled baseline")))
+```
+
+The population slope is recovered from the simulated data by a simple linear
+regression of DeltaDeltaQTcF on concentration. With 200 patients and random
+slopes this large (SD of about 24 ms per mg/L) the standard error is about 2
+ms per mg/L. The tolerance of 6 ms per mg/L is about three standard errors. A
+mis-scaled concentration (ug/L fed as mg/L) or a transposed parameter shifts
+the estimate by far more.
+
+```{r qtc-check}
+fit_tab <- qtc |>
+  group_by(approach) |>
+  group_modify(~ {
+    cf <- coef(lm(ddqtcf ~ CP_VERICIGUAT_MGL, data = .x))
+    tibble(int_fit = cf[[1]], slope_fit = cf[[2]], sd_ddqtcf = sd(.x$ddqtcf))
+  }) |>
+  ungroup() |>
+  mutate(approach = as.character(approach)) |>
+  left_join(theta, by = "approach")
+fit_tab |>
+  rename(
+    "Approach" = approach, "Fitted intercept (ms)" = int_fit,
+    "Fitted slope (ms per mg/L)" = slope_fit, "SD of DeltaDeltaQTcF (ms)" = sd_ddqtcf,
+    "Table 1 intercept (ms)" = e0, "Table 1 slope (ms per mg/L)" = slope
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  all(abs(fit_tab$slope_fit - fit_tab$slope) < 6),
+  all(abs(fit_tab$int_fit - fit_tab$e0) < 2.5)
+)
+```
+
+```{r figure-4-sim, fig.width = 7, fig.height = 3.5}
+bins <- qtc |>
+  group_by(approach) |>
+  mutate(bin = dplyr::ntile(CP_VERICIGUAT_MGL, 10)) |>
+  group_by(approach, bin) |>
+  summarise(
+    conc = 1000 * median(CP_VERICIGUAT_MGL),
+    med = median(ddqtcf), lo = quantile(ddqtcf, 0.05), hi = quantile(ddqtcf, 0.95),
+    .groups = "drop"
+  )
+ggplot(qtc, aes(1000 * CP_VERICIGUAT_MGL, ddqtcf)) +
+  geom_point(alpha = 0.08, size = 0.6) +
+  geom_line(data = fig4, aes(1000 * conc_mgL, typical), colour = "red") +
+  geom_pointrange(data = bins, aes(conc, med, ymin = lo, ymax = hi), colour = "blue", inherit.aes = FALSE) +
+  geom_hline(yintercept = c(-10, 10), linetype = "dashed") +
+  facet_wrap(~approach) +
+  coord_cartesian(xlim = c(0, 800)) +
+  labs(x = "Vericiguat concentration (ug/L)", y = "DeltaDeltaQTcF (ms)") +
+  theme_bw()
+```
+
+Simulated counterpart of Figure 4 of Ruehs 2023: simulated DeltaDeltaQTcF
+against concentration, with the median and 5th-95th percentiles of 10
+equal-count concentration bins and the typical line. The paper's blue bars are
+90% confidence intervals of the bin medians. The bars here are the spread of
+the individual values, so they are wider.
+
+# Assumptions and deviations
+
+* **Units of SD(eta_slope).** Table 1 prints SD(eta_slope) in "mg/L". As the
+  standard deviation of the slope it carries the slope's unit, ms per mg/L
+  (ms*L/mg), and is encoded that way.
+* **Random-effect covariance.** Table 1 gives only the two random-effect SDs.
+  No intercept-slope correlation is reported, so the etas are independent.
+* **Placebo-corrected endpoint, active records only.** The models describe
+  DeltaDeltaQTcF on vericiguat. Placebo correction is already in the
+  endpoint (Eq. 1), so there is no treatment indicator. The intercept is the
+  DeltaDeltaQTcF the model predicts at zero vericiguat concentration.
+* **Baseline model not packaged.** The modeled-baseline approach derives its
+  baselines from the linear mixed-effects model of Eq. 2 (baseline,
+  placebo effect, time-point effects, random intercept). The paper prints no
+  estimates for it. It is a data-correction step, so it is described but not
+  encoded.
+* **Moxifloxacin.** The moxifloxacin positive control established assay
+  sensitivity in the parent study. No moxifloxacin concentration-QTc model is
+  reported in this paper.
+* **PK layer for the simulation.** The paper used observed concentrations and
+  fitted no PK model. The simulation uses `Ruehs_2021_vericiguat`, fitted in
+  patients with heart failure with reduced ejection fraction, as a
+  representative PK source. Its covariates are drawn around assumed
+  chronic-coronary-syndrome demographics (weight about 80 kg, age about 65
+  years, 20% women), because neither paper prints those demographics.
+* **ECG-day timing.** Profiles were recorded at visits 1-11 (Figure 1). The
+  simulation takes them on the last day of each 14-day dose level.
+* **Confidence band.** The 90% band in the Figure 4 replicate comes from the
+  bootstrap 95% intervals, with no intercept-slope covariance. It is
+  narrower than the paper's model-based band (see "Confidence band").
+* **Errata.** No erratum or correction was found for the article (checked
+  2026-12-30).

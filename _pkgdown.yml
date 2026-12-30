@@ -16360,6 +16360,10 @@ navbar:
         href: articles/Syvanen_2011_verapamil_rat.html
       - text: "Vericiguat (Ruehs 2021)"
         href: articles/Ruehs_2021_vericiguat.html
+      - text: "Vericiguat ddQTcF modeledBaseline (Ruehs 2023)"
+        href: articles/Ruehs_2023_vericiguat_qtc.html
+      - text: "Vericiguat ddQTcF singleBaseline (Ruehs 2023)"
+        href: articles/Ruehs_2023_vericiguat_qtc.html
       - text: "Vericiguat ntprobnp (Ruehs 2021)"
         href: articles/Ruehs_2021_vericiguat.html
       - text: "Vernakalant (Mao 2012)"
@@ -20533,6 +20537,7 @@ articles:
   - articles/Rubino_2021_amikacin
   - articles/Rubino_2021_rezafungin
   - articles/Ruehs_2021_vericiguat
+  - articles/Ruehs_2023_vericiguat_qtc
   - articles/Ruhs_2012_methotrexate
   - articles/RuizMartinez_2022_nivolumab_qsp
   - articles/Ruiz_2025_thrombin_generation
