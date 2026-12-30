@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Mashal 2025 ibuprofen ([doi:10.1002/dta.3781](https://doi.org/10.1002/dta.3781)) - mountain ultra-trail runners (exercise-reduced clearance; structural PK from Morse 2022).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

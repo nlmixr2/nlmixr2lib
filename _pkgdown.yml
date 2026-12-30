@@ -7158,6 +7158,8 @@ navbar:
         href: articles/Engbers_2020_ibuprofen.html
       - text: "Ibuprofen (Hirt 2008)"
         href: articles/Hirt_2008_ibuprofen.html
+      - text: "Ibuprofen (Mashal 2025)"
+        href: articles/Mashal_2025_ibuprofen.html
       - text: "Ibuprofen (Miller 2016)"
         href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Ibuprofen (Morse 2022)"
@@ -19763,6 +19765,7 @@ articles:
   - articles/Martson_2022_ganciclovir
   - articles/Mascarenhas_2015_pentadecanoic_triheptadecanoic
   - articles/Maseda_2018_micafungin
+  - articles/Mashal_2025_ibuprofen
   - articles/Maskawa_2025_vancomycin_mouse
   - articles/Masroor_2019_glucagon_challenge
   - articles/Masters_2021_glasdegib
