@@ -2,6 +2,7 @@
 
 # development version
 
+- Add Krishnan 2011 ribavirin-induced anemia QSP model ([doi:10.1371/journal.pcbi.1001072](https://doi.org/10.1371/journal.pcbi.1001072)) — hepatitis C patients on pegylated-interferon + ribavirin combination therapy.
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
