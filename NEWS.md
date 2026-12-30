@@ -2,6 +2,16 @@
 
 # development version
 
+- The LeiCNS-PK3.0 vignettes (`Saleh_2021`, `Saleh_2023`, `Hirasawa_2022`,
+  `Sun_2025_acyclovir`, `Gulave_2025`, `vanValkengoed_2025`) now carry a loud
+  Errata recording that the brain-cell-membrane binding (`CL_wo` / `CL_ow`) and
+  lysosome (`Q_LYSO`) clearances are an unverified reconstruction: their
+  computational form (`P0 * SA`) is printed in no available source, is held
+  pending the authors' model code (`AUTHOR_CODE_NEEDED`), and is shown to
+  mispredict lipophilic drugs' brain-ICF and lysosome concentrations while
+  reproducing the hydrophilic brain-ECF endpoint on which the models were
+  validated. The model structure is unchanged.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
