@@ -1,0 +1,443 @@
+---
+title: "Etirinotecan pegol vs irinotecan SN-38 exposure and neutropenia (Sy 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etirinotecan pegol vs irinotecan SN-38 exposure and neutropenia (Sy 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Sy et al. (2017) compared the exposure of the active metabolite SN-38
+(10-hydroxy-7-ethyl camptothecin) and the incidence of neutropenia after
+once-weekly intravenous infusions of etirinotecan pegol (EP, NKTR-102) or
+irinotecan in beagle dogs. Four models are packaged from this paper:
+
+* `Sy_2017_irinotecan_sn38_dog` - SN-38 population PK after irinotecan
+  (two-compartment, zero-order 1-h input; supplemental Table S1, N = 14).
+* `Sy_2017_etirinotecanPegol_sn38_dog` - SN-38 population PK after EP
+  (two-compartment, first-order input `Kin`; supplemental Table S2, N = 46).
+* `Sy_2017_sn38_neutropenia_day1_dog` - logistic regression of neutropenia on
+  the Day-1 SN-38 Cmax (Table 4, N = 82).
+* `Sy_2017_sn38_neutropenia_day22_dog` - logistic regression of neutropenia on
+  the Day-22 SN-38 Cmax (Table 4, N = 82).
+
+* Article: [Cancer Chemother Pharmacol 79(1):57-67](https://doi.org/10.1007/s00280-016-3192-6)
+  (PMCID: PMC5225190); model parameters are in the open-access supplement
+  (Tables S1, S2).
+
+```{r cite}
+ep_mod <- readModelDb("Sy_2017_etirinotecanPegol_sn38_dog")
+ir_mod <- readModelDb("Sy_2017_irinotecan_sn38_dog")
+d1_mod <- readModelDb("Sy_2017_sn38_neutropenia_day1_dog")
+d22_mod <- readModelDb("Sy_2017_sn38_neutropenia_day22_dog")
+```
+
+# Population
+
+Eighty-four beagle dogs (Marshall Bioresources), equally split by sex and aged
+6-7 months, received four weekly 1-h intravenous infusions on Days 1, 8, 15 and
+22: vehicle control (n = 22), etirinotecan pegol at 6, 15, 20, 25 or 40/25 mg/kg
+(irinotecan-equivalent; n = 48), or irinotecan at 20 or 25 mg/kg (n = 14). The
+40/25 group received 40 mg/kg on Days 1 and 8, then 25 mg/kg on Days 15 and 22,
+after severe clinical signs on Day 8. SN-38 was quantified by LC-MS/MS; after
+irinotecan it fell below the limit of quantitation by 48 h, whereas after EP it
+remained measurable for the duration of assessment. Two dogs (4004D, 4504E; 25
+mg/kg EP) with 3- to 4-fold higher SN-38 were excluded from the PK analysis, so
+the EP PK model used 46 dogs. The logistic regression pooled 82 dogs across both
+drugs. Baseline demographics are in Sy 2017 Table 1.
+
+The same information is available programmatically via each model's `population`
+metadata, e.g. `readModelDb("Sy_2017_etirinotecanPegol_sn38_dog")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| EP `CL/F` | 22.9 L/h/kg | Table S2 (mL label corrected to L) |
+| EP `Vc/F` | 6800 L/kg | Table S2 (mL label corrected to L) |
+| EP `Vp/F` | 5170 L/kg | Table S2 (mL label corrected to L) |
+| EP `Q/F` | 93.5 L/h/kg | Table S2 (mL label corrected to L) |
+| EP `Kin` | 3.63 1/h | Table S2 |
+| EP IIV %CV CL / Vc / Q | 72.9 / 26.1 / 42.2 | Table S2 |
+| EP IOV %CV CL / Vc, Corr(CL,Vc) | 49.4 / 26.1, 0.962 | Table S2 |
+| EP proportional error | 21.4 % | Table S2 |
+| Irinotecan `CL/F` | 2360 L/h | Table S1 (mL label corrected to L, per dog) |
+| Irinotecan `Vc/F` | 7760 L | Table S1 (mL label corrected to L, per dog) |
+| Irinotecan `Vp/F` | 18200 L | Table S1 (mL label corrected to L, per dog) |
+| Irinotecan `Q/F` | 4030 L/h | Table S1 (mL label corrected to L, per dog) |
+| Irinotecan IIV %CV CL / Vc / Q | 55.6 / 23.7 / 52.2 | Table S1 |
+| Irinotecan proportional error | 26 % | Table S1 |
+| Day-1 logit intercept / slope | -1.88 / 0.12 | Table 4 |
+| Day-22 logit intercept / slope | -3.43 / 0.33 | Table 4 |
+| `d/dt` SN-38 2-compartment disposition | n/a | Methods, "Pharmacokinetic model description" |
+
+The per-parameter origin is also recorded as an in-file comment next to each
+`ini()` entry in the four model files under `inst/modeldb/specificDrugs/`.
+
+# SN-38 pharmacokinetics
+
+Table 2 reports SN-38 `AUC0-168h` as a model-derived quantity (footnote a:
+"AUC0-168h was determined from the population pharmacokinetic model"), whereas
+`Cmax` is read directly from the observed profiles. The structural check below
+therefore compares the models' typical-value `AUC0-168h` against Table 2 as the
+primary gate, and reports `Cmax` as a looser, observation-based comparison.
+
+Doses fall on hours 0, 168, 336 and 504 (Days 1, 8, 15, 22). Day-1 exposure is
+`AUC0-168h`; Day-22 exposure is `AUC504-672h`, the interval after the fourth
+dose.
+
+```{r pk-typical}
+# Typical-value (deterministic) solve: zero the random effects and integrate the
+# SN-38 concentration on a fine grid. AUC by the trapezoidal rule reproduces the
+# paper's own "integrate amount / Vc" definition.
+tgrid <- seq(0, 672, by = 0.25)
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+ep_typ <- rxode2::zeroRe(rxode2::rxode(ep_mod))
+ir_typ <- rxode2::zeroRe(rxode2::rxode(ir_mod))
+
+# EP is dosed in mg/kg directly into the depot, so no body weight is needed.
+ep_profile <- function(dose_vec) {
+  # dose_vec = the four weekly doses in mg/kg (handles the 40/25 schedule).
+  ev <- rxode2::et(amt = dose_vec, cmt = "depot", time = c(0, 168, 336, 504)) |>
+    rxode2::et(tgrid) |>
+    as.data.frame()
+  ev$OCC <- ifelse(ev$time < 504, 1, 2)
+  rxode2::rxSolve(ep_typ, ev, addlKeepsCov = FALSE, returnType = "data.frame")
+}
+
+# Irinotecan uses absolute (per-dog) clearances and volumes, so the dose is a
+# TOTAL amount in mg = mg/kg * body weight, infused over 1 h. The paper does not
+# report the dogs' weights; the maintainers use a typical 8.0 kg (a 6-7 month
+# Marshall beagle) for the structural check, documented in "Assumptions and
+# deviations".
+WT_TYPICAL <- 8.0
+ir_profile <- function(dose_mgkg, wt = WT_TYPICAL) {
+  ev <- rxode2::et(
+    amt = dose_mgkg * wt, cmt = "central", dur = 1,
+    time = c(0, 168, 336, 504)
+  ) |>
+    rxode2::et(tgrid) |>
+    as.data.frame()
+  rxode2::rxSolve(ir_typ, ev, returnType = "data.frame")
+}
+
+day1_auc <- function(s) {
+  w <- s[s$time >= 0 & s$time <= 168, ]
+  trap(w$time, w$Cc)
+}
+day22_auc <- function(s) {
+  w <- s[s$time >= 504 & s$time <= 672, ]
+  trap(w$time - 504, w$Cc)
+}
+day1_cmax <- function(s) max(s$Cc[s$time <= 168])
+day22_cmax <- function(s) max(s$Cc[s$time >= 504 & s$time <= 672])
+
+ep_doses <- list(`6` = rep(6, 4), `15` = rep(15, 4), `20` = rep(20, 4), `25` = rep(25, 4))
+ep_sims <- lapply(ep_doses, ep_profile)
+ir_sims <- list(`20` = ir_profile(20), `25` = ir_profile(25))
+
+# None of the typical solves may fail.
+stopifnot(
+  all(vapply(ep_sims, function(s) !anyNA(s$Cc), logical(1))),
+  all(vapply(ir_sims, function(s) !anyNA(s$Cc), logical(1)))
+)
+```
+
+## Comparison against Table 2
+
+```{r pk-compare}
+published <- tibble::tribble(
+  ~treatment,             ~dose, ~day1_auc, ~day22_auc, ~day1_cmax, ~day22_cmax,
+  "EP",                    6,     104,       338,        1.03,       3.11,
+  "EP",                   15,     188,       364,        2.08,       3.07,
+  "EP",                   20,     260,       581,        3.39,       6.32,
+  "EP",                   25,     282,       537,        4.86,       6.45,
+  "Irinotecan",           20,      72.4,      65.0,      13.5,       11.3,
+  "Irinotecan",           25,     115,       109,        26.3,       12.7
+)
+
+simulated <- dplyr::bind_rows(
+  tibble::tibble(
+    treatment = "EP", dose = as.numeric(names(ep_sims)),
+    sim_day1_auc = vapply(ep_sims, day1_auc, numeric(1)),
+    sim_day22_auc = vapply(ep_sims, day22_auc, numeric(1)),
+    sim_day1_cmax = vapply(ep_sims, day1_cmax, numeric(1)),
+    sim_day22_cmax = vapply(ep_sims, day22_cmax, numeric(1))
+  ),
+  tibble::tibble(
+    treatment = "Irinotecan", dose = as.numeric(names(ir_sims)),
+    sim_day1_auc = vapply(ir_sims, day1_auc, numeric(1)),
+    sim_day22_auc = vapply(ir_sims, day22_auc, numeric(1)),
+    sim_day1_cmax = vapply(ir_sims, day1_cmax, numeric(1)),
+    sim_day22_cmax = vapply(ir_sims, day22_cmax, numeric(1))
+  )
+)
+
+cmp <- dplyr::left_join(published, simulated, by = c("treatment", "dose")) |>
+  dplyr::mutate(
+    pct_day1_auc = 100 * (sim_day1_auc - day1_auc) / day1_auc,
+    pct_day22_auc = 100 * (sim_day22_auc - day22_auc) / day22_auc
+  )
+
+cmp |>
+  dplyr::transmute(
+    Treatment = treatment,
+    `Dose (mg/kg)` = dose,
+    `AUC0-168 Day1 (obs)` = round(day1_auc, 1),
+    `AUC0-168 Day1 (sim)` = round(sim_day1_auc, 1),
+    `% diff Day1` = round(pct_day1_auc, 1),
+    `AUC0-168 Day22 (obs)` = round(day22_auc, 1),
+    `AUC0-168 Day22 (sim)` = round(sim_day22_auc, 1),
+    `% diff Day22` = round(pct_day22_auc, 1)
+  ) |>
+  knitr::kable(caption = "Simulated vs. published model-derived SN-38 AUC0-168h (ng*h/mL).")
+```
+
+The model-derived `AUC0-168h` reproduces Table 2 at the well-sampled mid-range
+doses that carry the paper's conclusions - EP 15 and 20 mg/kg and irinotecan
+20 mg/kg all agree within about 6%. Both drugs are modelled with a single linear
+(dose-independent) clearance, so the one fitted model cannot track the observed
+non-proportionality at the dose extremes: the observed EP 6 mg/kg AUC (104) is
+supra-proportional (dose-proportional scaling from 20 mg/kg gives about 78, which
+the model returns), and the observed EP 25 mg/kg (282) and irinotecan 25 mg/kg
+(115) are sub-proportional and dominated by small-N, high-variance groups (the
+irinotecan 25 mg/kg observed mean is 115 +/- 77 ng*h/mL with a Figure 2 median
+nearer 72). These extreme-dose misses are a property of the data and the linear
+model, not of the unit correction - a mis-transcribed clearance, dose or unit
+would move every group by a common factor, which is exactly what the gate below
+rules out.
+
+```{r pk-gate}
+# Structural gate on the Day-1 AUC (the quantity Table 2 says is model-derived).
+# These are deterministic typical-value solves, so the agreement is numerical,
+# not sampling-dependent.
+# (1) The well-sampled, on-proportional doses (EP 15 / 20 mg/kg and irinotecan
+#     20 mg/kg) pin the units and structure: each within 10%. A factor-of-10
+#     unit error or a swapped dose scale fails this instantly.
+# (2) The signed median across all six dose groups stays near zero (the linear
+#     model's supra- and sub-proportional misses at the extremes offset), which
+#     a common-factor transcription error could not satisfy.
+key <- cmp[(cmp$treatment == "EP" & cmp$dose %in% c(15, 20)) |
+  (cmp$treatment == "Irinotecan" & cmp$dose == 20), ]
+stopifnot(
+  all(abs(key$pct_day1_auc) < 10),
+  abs(median(cmp$pct_day1_auc)) < 10
+)
+```
+
+## Concentration-time profiles (Figure 1)
+
+```{r figure-1}
+prof <- dplyr::bind_rows(
+  lapply(names(ep_sims), function(d) {
+    transform(ep_sims[[d]][ep_sims[[d]]$time <= 672, c("time", "Cc")],
+      treatment = paste0("EP ", d, " mg/kg")
+    )
+  }),
+  lapply(names(ir_sims), function(d) {
+    transform(ir_sims[[d]][ir_sims[[d]]$time <= 672, c("time", "Cc")],
+      treatment = paste0("Irinotecan ", d, " mg/kg")
+    )
+  })
+)
+ggplot(prof, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "SN-38 concentration (ng/mL)",
+    title = "Typical-value SN-38 profiles over four weekly doses",
+    caption = "Replicates the shapes of Figure 1 of Sy 2017: fast, low peaks after irinotecan; low, sustained, accumulating exposure after EP."
+  )
+```
+
+## PKNCA on the Day-1 single-dose exposures
+
+A single-dose simulation over 0-168 h gives PKNCA-derived Cmax and AUC that can
+be checked against Table 2 with the package's standard tooling.
+
+```{r pknca}
+single_dose <- dplyr::bind_rows(
+  lapply(names(ep_sims), function(d) {
+    s <- ep_profile(c(as.numeric(d), 0, 0, 0))
+    s <- s[s$time <= 168, ]
+    data.frame(id = as.integer(d), time = s$time, Cc = s$Cc,
+      treatment = paste0("EP_", d))
+  }),
+  lapply(names(ir_sims), function(d) {
+    s <- ir_profile(as.numeric(d))
+    s <- s[s$time <= 168, ]
+    data.frame(id = 100L + as.integer(d), time = s$time, Cc = s$Cc,
+      treatment = paste0("Irinotecan_", d))
+  })
+)
+stopifnot(
+  !anyNA(single_dose$Cc),
+  all(single_dose$Cc >= -1e-6 * max(single_dose$Cc))
+)
+
+sim_nca <- single_dose |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- single_dose |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 1)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 168, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide |>
+  dplyr::transmute(
+    Group = treatment,
+    `Cmax (ng/mL)` = round(cmax, 2),
+    `AUC0-168 (ng*h/mL)` = round(auclast, 1)
+  ) |>
+  knitr::kable(caption = "PKNCA Day-1 single-dose exposures from the typical-value profiles.")
+```
+
+The PKNCA Day-1 `AUC0-168` reproduces Table 2 (e.g. EP 20 mg/kg about 261 vs
+260 ng*h/mL; irinotecan 20 mg/kg about 68 vs 72 ng*h/mL). PKNCA `Cmax` is the
+model's typical peak; because Table 2 `Cmax` is observed rather than
+model-derived, the EP peaks are modestly under the observed means and the
+irinotecan peaks are close.
+
+# Neutropenia logistic regression
+
+Neutropenia (neutrophil count < 2 x 10^9 cells/L at any time) was related to
+SN-38 Cmax by logistic regression separately for Day 1 and Day 22 (Table 4). The
+two packaged models take the SN-38 Cmax as a `CMAX` covariate column and return
+`prob_neutropenia`.
+
+```{r logit}
+expit <- function(x) 1 / (1 + exp(-x))
+cmax_grid <- data.frame(id = seq_along(seq(0, 50, 0.5)), time = 0, CMAX = seq(0, 50, 0.5))
+
+d1 <- rxode2::rxSolve(d1_mod, cmax_grid, returnType = "data.frame")
+d22 <- rxode2::rxSolve(d22_mod, cmax_grid, returnType = "data.frame")
+
+# Known-answer check: the model probability must equal expit(alpha + beta*Cmax)
+# to numerical precision (the model is an exact algebraic restatement of Table 4).
+stopifnot(
+  max(abs(d1$prob_neutropenia - expit(-1.88 + 0.12 * d1$CMAX))) < 1e-8,
+  max(abs(d22$prob_neutropenia - expit(-3.43 + 0.33 * d22$CMAX))) < 1e-8
+)
+
+# Odds ratios per 1 ng/mL (Table 4): Day 1 exp(0.12) = 1.13, Day 22 exp(0.33) = 1.39.
+stopifnot(
+  abs(exp(0.12) - 1.13) < 0.01,
+  abs(exp(0.33) - 1.39) < 0.01
+)
+```
+
+## Probability of neutropenia (Figure 4)
+
+```{r figure-4}
+plt <- dplyr::bind_rows(
+  data.frame(CMAX = d1$CMAX, prob = d1$prob_neutropenia, day = "Day 1"),
+  data.frame(CMAX = d22$CMAX, prob = d22$prob_neutropenia, day = "Day 22")
+)
+ggplot(plt, aes(CMAX, prob, colour = day)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = c(3.4, 13.5), linetype = "dashed", colour = "grey60") +
+  annotate("text", x = 3.4, y = 0.95, label = "EP 25 mg/kg", hjust = -0.05, size = 3) +
+  annotate("text", x = 13.5, y = 0.95, label = "Irinotecan 20 mg/kg", hjust = -0.05, size = 3) +
+  coord_cartesian(xlim = c(0, 50), ylim = c(0, 1)) +
+  labs(
+    x = "SN-38 Cmax (ng/mL)", y = "Probability of neutropenia",
+    title = "Logistic regression of neutropenia on SN-38 Cmax",
+    caption = "Replicates Figure 4 of Sy 2017. Dashed lines mark representative SN-38 Cmax after EP (low risk) and irinotecan (higher risk)."
+  )
+```
+
+At the SN-38 Cmax seen after 25 mg/kg EP (about 3.4 ng/mL) the Day-1 neutropenia
+probability is about `r round(expit(-1.88 + 0.12 * 3.4), 2)`, whereas at the SN-38
+Cmax after 20 mg/kg irinotecan (about 13.5 ng/mL) it is about
+`r round(expit(-1.88 + 0.12 * 13.5), 2)` - the paper's central finding that EP's
+lower peak SN-38 translates into a lower neutropenia risk despite its higher
+overall SN-38 exposure.
+
+# Assumptions and deviations
+
+- **Unit-label correction, SN-38 PK after EP (Table S2).** The table prints
+  `CL = 22.9 mL/h/kg`, `Vc = 6800 mL/kg`, `Vp = 5170 mL/kg`, `Q = 93.5 mL/h/kg`.
+  Taken literally, a 20 mg/kg dose would give an `AUC0-168h` near
+  264,000 ng*h/mL, about 1000-fold above the Table 2 value of 260 ng*h/mL. Read
+  as L/h/kg and L/kg, with the EP dose in mg/kg, the identical printed numbers
+  reproduce Table 2 (Day-1 AUC 261 vs 260; Day-22 AUC 630 vs 581). The
+  maintainers corrected the `mL` labels to `L` and left every number exactly as
+  published; the evidence is the 1000-fold dimensional inconsistency of the `mL`
+  labels against the paper's own Table 2.
+- **Unit-label correction, SN-38 PK after irinotecan (Table S1).** The table
+  prints `CL = 2360 mL/h/kg`, `Vc = 7760 mL/kg`, `Vp = 18200 mL/kg`,
+  `Q = 4030 mL/h/kg`. A literal reading over-predicts Table 2 by about 130-fold;
+  merely changing `mL` to `L/kg` under-predicts by about 8-fold. The numbers are
+  reproduced only when they are read as absolute (per-dog) `L/h` and `L` and the
+  irinotecan dose is a total amount in mg (dose in mg/kg times body weight): a
+  20 mg/kg dose in a typical 8.0 kg dog gives Day-1 AUC 68 vs 72 and
+  Cmax 14.3 vs 13.5 ng/mL. This per-dog reading is also what explains Figure S1,
+  whose population-predicted SN-38 at 1 h varies continuously across the 14 dogs
+  even though only two nominal mg/kg dose levels and no covariates were used -
+  consistent with each dog's total mg dose differing by its weight. The
+  maintainers corrected the `mL` labels to absolute `L` and left every number as
+  published.
+- **Linear clearance vs. observed dose non-proportionality.** Both PK models use
+  a single dose-independent clearance, as fitted. The observed Table 2 AUCs are
+  mildly non-proportional at the dose extremes (supra-proportional at EP 6 mg/kg,
+  sub-proportional at EP and irinotecan 25 mg/kg), so the typical-value AUC
+  deviates by 16-25% there while matching the well-sampled 15 and 20 mg/kg groups
+  within about 6%. No parameter was tuned to the extremes.
+- **Body weight for the irinotecan model.** The paper does not report the dogs'
+  body weights. Because the irinotecan parameters are absolute (per-dog), a
+  weight is needed only to convert the mg/kg dose into the total-mg dose record,
+  not to use the model. The maintainers use a typical 8.0 kg (a 6-7 month
+  Marshall beagle) for the structural check. The EP model needs no weight - it
+  is dosed in mg/kg directly.
+- **Between-subject / between-occasion variability scale.** Tables S1 and S2
+  report random effects as `%CV` for an exponential model `P = Pbar*exp(eta)`.
+  Following the same first author's convention in Sy 2018 (where the tabulated
+  `%CV` equals `sqrt(variance)` on the log scale), the omega variances are
+  encoded as `(CV/100)^2`. The random effects do not affect the typical-value
+  checks above.
+- **Correlation of the EP occasion random effects.** Table S2 lists
+  `Corr(CL,Vc) = 0.962` immediately beneath the two-parameter between-occasion
+  block (which contains exactly CL and Vc); the Methods text does not state which
+  variance level carries it. The maintainers applied it to the between-occasion
+  block, following the source's own table layout and the pharmacological reading
+  that an occasion-varying apparent bioavailability moves CL/F and Vc/F together.
+  The second occasion shares the same covariance matrix.
+- **EP first-order input.** EP is physically given as a 1-h infusion, but the
+  model describes the slow appearance of SN-38 with a first-order input rate
+  constant `Kin`; the maintainers dose the depot as a bolus, following the
+  "first-order input" structure. Because `Kin` and the long terminal decline
+  dominate, the 1-h infusion of the parent has negligible effect on the SN-38
+  profile.
+- **Neutropenia logistic models carry no residual.** The source fit a binomial
+  logistic regression (R `glm`), which has no residual-error term; a placeholder
+  additive SD of 0.001 exists only so rxode2 accepts an observation declaration.
+- **No correction notice** for Sy 2017 (doi:10.1007/s00280-016-3192-6) was found
+  as of 2026-12-30.
+```

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sy 2017 etirinotecan pegol / irinotecan SN-38 PK and neutropenia models ([doi:10.1007/s00280-016-3192-6](https://doi.org/10.1007/s00280-016-3192-6)) - beagle dogs; two SN-38 population PK models and two logistic neutropenia exposure-response models.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
