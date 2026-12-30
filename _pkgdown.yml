@@ -7662,6 +7662,10 @@ navbar:
         href: articles/Zhao_2017_interferonAlfa_chicken.html
       - text: "InterferonAlfa2a (Jeon 2013)"
         href: articles/Jeon_2013_interferonAlfa2a.html
+      - text: "InterferonAlfa2b (GarciaGarcia 2016)"
+        href: articles/GarciaGarcia_2016_interferons.html
+      - text: "InterferonGamma (GarciaGarcia 2016)"
+        href: articles/GarciaGarcia_2016_interferons.html
       - text: "Inulin rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Iohexol (Asberg 2020)"
@@ -18309,6 +18313,7 @@ articles:
   - articles/Gaohua_2012_pregnancy_pbpk
   - articles/Gaohua_2015_lung_pbpk
   - articles/Gaohua_2023_permeabilityLimited_pbpk
+  - articles/GarciaGarcia_2016_interferons
   - articles/GarciaHervalejo_2026_teicoplanin
   - articles/GarciaMartinez_2022_daptomycin
   - articles/GarciaPrats_2019_linezolid
