@@ -1,0 +1,16 @@
+names:
+- prob_mgit_pos
+role: Probability that a single sputum sample gives a positive MGIT liquid-culture
+  signal within the culture limit (typically 42 days), in a tuberculosis bacterial-load
+  model fitted to time-to-positivity data. The product of the probability that the
+  sample holds viable bacteria (`prob_culture_pos`) and the probability that the
+  time-to-positivity of such a sample falls before the limit. Evaluated per sample
+  at each sampling visit, so it varies with time on treatment.
+example_models: DeVos_2025_TB_mbl.R
+notes: 'A probability output in `[0, 1]`. Unlike `prob_culture_pos`, it counts a
+  sample with bacteria present but no signal by the limit as negative, so it is the
+  probability of the binary culture result that sputum-culture-conversion definitions
+  use. The founding model exposes it with a small placeholder additive residual because
+  the source likelihood is a censored time-to-event; draw the culture result as Bernoulli(`prob_mgit_pos`).'
+gloss: canonical per-sample probability of a positive MGIT culture within the culture limit
+section: Survival / dropout cumulative-hazard compartments

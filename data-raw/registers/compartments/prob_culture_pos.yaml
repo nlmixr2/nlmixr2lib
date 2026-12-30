@@ -11,7 +11,9 @@ source_aliases:
 - alias: Ppos
   note: '`P1` / `Ppos` (Tanneau 2020 NONMEM code and Supplement Eq. A.4).'
   from: header
-example_models: Tanneau_2020_bedaquiline.R
+example_models:
+- Tanneau_2020_bedaquiline.R
+- DeVos_2025_TB_mbl.R
 notes: 'A probability output in `[0, 1]`, not a concentration or an amount. A per-sample
   measurement probability, distinct from `prob_scc` (the patient-level probability
   of being in the culture-converted state of a multistate model): sputum culture conversion
