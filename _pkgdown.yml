@@ -7158,6 +7158,8 @@ navbar:
         href: articles/Engbers_2020_ibuprofen.html
       - text: "Ibuprofen (Hirt 2008)"
         href: articles/Hirt_2008_ibuprofen.html
+      - text: "Ibuprofen (Katona 2023)"
+        href: articles/Katona_2023_ibuprofen.html
       - text: "Ibuprofen (Miller 2016)"
         href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Ibuprofen (Morse 2022)"
@@ -19043,6 +19045,7 @@ articles:
   - articles/Katip_2016_vancomycin
   - articles/Kato_2017_amikacin
   - articles/Kato_2021_amikacin
+  - articles/Katona_2023_ibuprofen
   - articles/Katsube_2019_lusutrombopag
   - articles/Katz_2015_inert_gas_pbpk
   - articles/Katz_2024_argon

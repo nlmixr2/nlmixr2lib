@@ -1,0 +1,22 @@
+names:
+- FORM_IBUPROFEN_SODIUM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oral dose is the ibuprofen sodium dihydrate film-coated tablet
+  (Advil 256 mg, equivalent to 200 mg ibuprofen free acid), 0 = another ibuprofen
+  formulation.
+reference_category: 0 (conventional ibuprofen free-acid coated tablet when `FORM_IBUPROFEN_LYSINATE`
+  and `FORM_IBUPROFEN_SOFTGEL` are also 0).
+source_aliases:
+- alias: IBU-Na
+  note: '`IBU-Na` -- Katona 2023 Table 1 and Table 5 row label (Advil 256 mg film-coated
+    tablets, ibuprofen sodium).'
+  from: bullet
+example_models: Katona_2023_ibuprofen.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Conventional
+  ibuprofen free-acid tablet (`IBU`, Advil 200 mg coated tablets) is the reference
+  when all three `FORM_IBUPROFEN_*` indicators are 0. Mutually exclusive with
+  `FORM_IBUPROFEN_LYSINATE` and `FORM_IBUPROFEN_SOFTGEL`.
+gloss: canonical for the ibuprofen sodium salt film-coated tablet formulation indicator
+section: Formulation / assay / study

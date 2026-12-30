@@ -1,0 +1,526 @@
+---
+title: "Ibuprofen immediate-release formulations convolution IVIVC (Katona 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ibuprofen immediate-release formulations convolution IVIVC (Katona 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Katona et al. (2023) evaluated the three-compartment Gastrointestinal Simulator
+(GIS) for predicting the in vivo absorption of four immediate-release oral
+ibuprofen 200 mg-equivalent formulations (a BCS Class IIa weak acid):
+conventional ibuprofen free-acid coated tablets (`IBU`), ibuprofen sodium
+film-coated tablets (`IBU-Na`), ibuprofen lysinate film-coated tablets
+(`IBU-Lys`), and liquid-filled soft-gelatin capsules (`IBU-lq`). To validate
+the GIS method quantitatively, the authors established a convolution-based
+Level A in vitro-in vivo correlation (IVIVC) in Phoenix WinNonlin IVIVC Toolkit
+8.3 using the conventional `IBU` tablet as the internal batch and predicted the
+in vivo plasma concentration-time profiles of all four formulations from their
+in vitro GIS dissolution profiles.
+
+The model is packaged as `Katona_2023_ibuprofen`. Its three components are all
+reported in the paper:
+
+1. the per-formulation Weibull fits to the cumulative GIS dissolution in the
+   duodenal plus jejunal chambers in blank fasted biorelevant media (Section
+   3.4.2, Table 5),
+2. the Levy-plot linear time scaling established on `IBU` (Section 3.4.3,
+   Figure 11 plot inset), and
+3. the two-compartment unit impulse response (UIR) fitted to the digitized mean
+   plasma profile of `IBU` (400 mg fasted) from Legg et al. (2014) (Section
+   3.4.1).
+
+```{r model-meta}
+mod <- readModelDb("Katona_2023_ibuprofen")
+ui <- rxode2::rxode(mod)
+
+# Fitted to published mean profiles with no random effects, so a solve returns
+# the typical profile. rxode2 warns when solving a model without omega; muffle
+# that single warning only.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.3390/pharmaceutics15030753>
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics15030753/s1>
+
+# Population
+
+The IVIVC was built from digitized mean plasma concentration-time profiles of
+healthy fasted volunteers reported in a five-period crossover pharmacokinetic
+study by Legg et al. (Drugs R D 2014;14(4):283-290; doi:10.1007/s40268-014-0070-8),
+in which participants received single fasted oral doses of 400 mg ibuprofen
+equivalents (`2 x 200 mg` conventional coated tablets or soft-gelatin capsules,
+`2 x 256 mg` ibuprofen sodium film-coated tablets, or `2 x 342 mg` ibuprofen
+lysinate caplets). Katona et al. (2023) did not report subject counts, age,
+body weight, sex, or race distributions from Legg et al. (2014), and no
+individual-level plasma profiles were analysed. In vitro GIS dissolution tests
+were conducted on six replicates per formulation in blank fasted biorelevant
+media (pH 1.6 gastric fluid transitioning to pH 6.5 small-intestinal buffer).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Katona_2023_ibuprofen"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Katona_2023_ibuprofen.R`. The table below collects
+every structural equation and `ini()` parameter in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Weibull dissolution, `1 - exp(-(t / MDT)^B)` | Eq. (Section 3.4.2) | Section 3.4.2, Figure 10 |
+| `lra_freeacid` (`1 / MDT`, IBU) | `1 / 71.55` 1/min (fixed) | Table 5, row `IBU` (`MDT = 71.55 min`) |
+| `lgam1_freeacid` (`B`, IBU) | `1.759` (fixed) | Table 5, row `IBU` (`B = 1.759`) |
+| `lra_sodium` (`1 / MDT`, IBU-Na) | `1 / 48.23` 1/min (fixed) | Table 5, row `IBU-Na` (`MDT = 48.23 min`) |
+| `lgam1_sodium` (`B`, IBU-Na) | `1.786` (fixed) | Table 5, row `IBU-Na` (`B = 1.786`) |
+| `lra_lysinate` (`1 / MDT`, IBU-Lys) | `1 / 44.55` 1/min (fixed) | Table 5, row `IBU-Lys` (`MDT = 44.55 min`) |
+| `lgam1_lysinate` (`B`, IBU-Lys) | `2.087` (fixed) | Table 5, row `IBU-Lys` (`B = 2.087`) |
+| `lra_softgel` (`1 / MDT`, IBU-lq) | `1 / 52.18` 1/min (fixed) | Table 5, row `IBU-lq` (`MDT = 52.18 min`) |
+| `lgam1_softgel` (`B`, IBU-lq) | `2.274` (fixed) | Table 5, row `IBU-lq` (`B = 2.274`) |
+| Levy plot `t_vivo = 0.6661 * t_vitro` | `R^2 = 0.9977` | Section 3.4.3, Figure 11 plot inset |
+| `livivc_tscale` (`t_vitro / t_vivo`) | `1 / 0.6661 = 1.501276` | Derived from Figure 11 (`y = 0.6661x`) |
+| UIR, `A1 * exp(-alpha1 * t) + A2 * exp(-alpha2 * t)` | `Dref = 400 mg` | Section 3.4.1 (WinNonlin Model 14 fit to IBU) |
+| `lalpha` (`alpha1`) | `0.004773` 1/min (fixed) | Section 3.4.1 (`alpha1 = 0.004773`, `A1 = 50.32`) |
+| `lbeta` (`alpha2`) | `0.004006` 1/min (fixed) | Section 3.4.1 (`alpha2 = 0.004006`, `A2 = 0.007514`) |
+| `lvc` (`Dref / (A1 + A2)`) | `7.947939` L (fixed) | Derived from Section 3.4.1 (`400 / 50.327514`) |
+| `lk21` (`(A1*alpha2 + A2*alpha1) / (A1 + A2)`) | `0.0040061145` 1/min (fixed) | Derived from Section 3.4.1 (`A1, A2, alpha1, alpha2`) |
+| `propSd` | `0` (fixed) | Not reported; fitted to mean profiles |
+
+The bi-exponential UIR is written in canonical two-compartment form (`central`
+and `peripheral1`) using the exact macro-to-micro identities:
+
+$$V_c = \frac{D_{\text{ref}}}{A_1 + A_2}, \quad
+k_{21} = \frac{A_1 \alpha_2 + A_2 \alpha_1}{A_1 + A_2}, \quad
+k_{el} = \frac{\alpha_1 \alpha_2}{k_{21}}, \quad
+k_{12} = \alpha_1 + \alpha_2 - k_{21} - k_{el}.$$
+
+Because the Weibull release hazard
+$k_{\text{rel}}(s) = B \cdot r_a \cdot (r_a \cdot t_t)^{B - 1} \cdot \text{ivivc\_tscale}$
+(with $r_a = 1 / \text{MDT}$ and $t_t = \text{ivivc\_tscale} \cdot s$) empties
+`depot` along $A_{\text{depot}}(s) = D \exp(-(r_a \cdot t_t)^B)$, the flux
+entering `central` is $D \cdot F_{\text{abs}}'(s)$ and integrating the linear
+two-compartment ODE reproduces the exact WinNonlin convolution integral.
+
+```{r derived-check}
+A1 <- 50.32
+A2 <- 0.007514
+a1 <- 0.004773
+a2 <- 0.004006
+Dref <- 400
+
+vc_exact <- Dref / (A1 + A2)
+k21_exact <- (A1 * a2 + A2 * a1) / (A1 + A2)
+kel_exact <- a1 * a2 / k21_exact
+k12_exact <- a1 + a2 - k21_exact - kel_exact
+
+ini_vals <- setNames(ui$iniDf$est, ui$iniDf$name)
+vc_pkg <- exp(ini_vals[["lvc"]])
+k21_pkg <- exp(ini_vals[["lk21"]])
+
+# Round-trip back to A1 and A2 from packaged (vc, k21, alpha, beta)
+A1_rt <- (Dref / vc_pkg) * (a1 - k21_pkg) / (a1 - a2)
+A2_rt <- (Dref / vc_pkg) * (k21_pkg - a2) / (a1 - a2)
+
+c(
+  vc_L = vc_pkg,
+  k21_per_min = k21_pkg,
+  cl_L_per_h = kel_exact * vc_exact * 60,
+  A1_roundtrip = A1_rt,
+  A2_roundtrip = A2_rt
+)
+
+stopifnot(
+  abs(vc_pkg / vc_exact - 1) < 1e-6,
+  abs(k21_pkg / k21_exact - 1) < 1e-7,
+  abs(A1_rt / A1 - 1) < 1e-5,
+  abs(A2_rt / A2 - 1) < 1e-3
+)
+```
+
+# Unit impulse response verification (Section 3.4.1)
+
+A 400 mg bolus directly into `central` must reproduce the printed bi-exponential
+UIR `50.32 * exp(-0.004773 * t) + 0.007514 * exp(-0.004006 * t)` to ODE
+tolerance.
+
+```{r uir-check}
+ev_uir <- et(amt = 400, cmt = "central") |>
+  et(seq(0, 720, by = 10), cmt = "central") |>
+  as.data.frame() |>
+  mutate(
+    FORM_IBUPROFEN_SODIUM = 0,
+    FORM_IBUPROFEN_LYSINATE = 0,
+    FORM_IBUPROFEN_SOFTGEL = 0
+  )
+
+sim_uir <- solve_typical(
+  mod, events = ev_uir,
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  mutate(closed = A1 * exp(-a1 * time) + A2 * exp(-a2 * time))
+
+stopifnot(
+  !anyNA(sim_uir$Cc),
+  max(abs(sim_uir$Cc - sim_uir$closed)) < 1e-4
+)
+
+ggplot(sim_uir, aes(time, Cc)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(aes(y = closed), shape = 1, size = 1.6) +
+  labs(
+    x = "Time (min)",
+    y = "Ibuprofen concentration (ug/mL)",
+    title = "400 mg impulse into central: packaged ODE (line) vs printed UIR (circles)",
+    caption = "Verifies two-compartment encoding of the Section 3.4.1 UIR (Katona 2023)."
+  )
+```
+
+# Replicate published figures
+
+## Figure 10 -- In vitro GIS Weibull dissolution profiles
+
+```{r figure-10}
+# Replicates Figure 10 of Katona 2023: Weibull dissolution curves fitted to
+# cumulative duodenal + jejunal GIS dissolution in blank biorelevant media.
+weib_tbl <- tibble::tribble(
+  ~formulation, ~B,     ~MDT,
+  "IBU",        1.759,  71.55,
+  "IBU-Na",     1.786,  48.23,
+  "IBU-Lys",    2.087,  44.55,
+  "IBU-lq",     2.274,  52.18
+)
+
+diss_df <- weib_tbl |>
+  tidyr::crossing(time = seq(0, 180, by = 1)) |>
+  mutate(
+    formulation = factor(formulation, levels = c("IBU", "IBU-Na", "IBU-Lys", "IBU-lq")),
+    dissolved_pct = 100 * (1 - exp(-(time / MDT)^B))
+  )
+
+ggplot(diss_df, aes(time, dissolved_pct, colour = formulation)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  scale_x_continuous(breaks = seq(0, 180, by = 20)) +
+  labs(
+    x = "Time (min)",
+    y = "Dissolved amount (%)",
+    colour = "Formulation",
+    title = "Figure 10 -- Fitted GIS Weibull dissolution profiles",
+    caption = "Replicates Figure 10 of Katona 2023 (Table 5 Weibull parameters)."
+  )
+```
+
+## Figure 11 -- Levy-plot time scaling and in vivo absorption curves
+
+```{r figure-11}
+# Replicates Figure 11 (Levy relationship t_vivo = 0.6661 * t_vitro) and the
+# resulting scaled in vivo absorption curves feeding the UIR convolution.
+tscale_inv <- 0.6661
+
+levy_df <- data.frame(t_vitro = seq(0, 50, by = 1)) |>
+  mutate(t_vivo = tscale_inv * t_vitro)
+
+ggplot(levy_df, aes(t_vitro, t_vivo)) +
+  geom_line(linewidth = 0.8, colour = "steelblue") +
+  annotate(
+    "text", x = 36, y = 12,
+    label = "t_vivo = 0.6661 * t_vitro\nR^2 = 0.9977",
+    hjust = 0.5
+  ) +
+  scale_x_continuous(limits = c(0, 50), breaks = seq(0, 50, by = 10)) +
+  scale_y_continuous(limits = c(0, 35), breaks = seq(0, 35, by = 5)) +
+  labs(
+    x = "t_vitro (min)",
+    y = "t_vivo (min)",
+    title = "Figure 11 -- Levy plot linear time-scaling relationship for IBU",
+    caption = "Replicates the linear regression of Figure 11 of Katona 2023."
+  )
+```
+
+## Figure 12 -- Simulated plasma concentration-time profiles (400 mg oral)
+
+Because the packaged model was fitted to published mean profiles and carries no
+between-subject variability, one deterministic subject per formulation (`id = 1`
+through `4`) produces the IVIVC-predicted plasma curves. All four arms receive
+a 400 mg ibuprofen-equivalent single oral dose into `depot` and are observed on
+`central` over 0-360 min (matching Figure 12) as well as over 0-1440 min for
+full terminal-phase NCA.
+
+```{r simulate}
+arms <- tibble::tribble(
+  ~id, ~treatment, ~FORM_IBUPROFEN_SODIUM, ~FORM_IBUPROFEN_LYSINATE, ~FORM_IBUPROFEN_SOFTGEL,
+  1L,  "IBU",      0,                      0,                        0,
+  2L,  "IBU-Na",   1,                      0,                        0,
+  3L,  "IBU-Lys",  0,                      1,                        0,
+  4L,  "IBU-lq",   0,                      0,                        1
+)
+
+obs_grid <- sort(unique(c(seq(0, 360, by = 0.5), seq(370, 1440, by = 10))))
+
+doses <- arms |>
+  mutate(time = 0, amt = 400, evid = 1L, cmt = "depot")
+
+obs <- arms |>
+  tidyr::crossing(time = obs_grid) |>
+  mutate(amt = 0, evid = 0L, cmt = "central")
+
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim_all <- solve_typical(
+  mod, events = events,
+  keep = "treatment",
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  mutate(treatment = factor(treatment, levels = c("IBU", "IBU-Na", "IBU-Lys", "IBU-lq")))
+
+stopifnot(
+  !anyNA(sim_all$Cc),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc))
+)
+
+sim_360 <- sim_all |> filter(time <= 360)
+```
+
+```{r figure-12}
+# Replicates Figure 12 of Katona 2023: simulated plasma concentration profiles
+# of the four 400 mg ibuprofen-equivalent formulations over 0-360 min.
+ggplot(sim_360, aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.85) +
+  scale_x_continuous(limits = c(0, 360), breaks = seq(0, 350, by = 50)) +
+  scale_y_continuous(limits = c(0, 45), breaks = seq(0, 45, by = 5)) +
+  labs(
+    x = "Time (min)",
+    y = "Ibuprofen concentration (ug/mL)",
+    colour = "Formulation",
+    title = "Figure 12 -- IVIVC-simulated plasma concentration profiles (400 mg)",
+    caption = "Replicates Figure 12 of Katona 2023."
+  )
+```
+
+# PKNCA validation
+
+PKNCA is evaluated on the 0-360 min horizon (matching Figure 12 and Table 6 for
+`Cmax` and `Tmax`) and over 0-1440 min to check full-profile `AUC0-inf` and
+terminal half-life against the analytical disposition (`Dose / CL` and
+`ln(2) / alpha1`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_all$Cc),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc))
+)
+
+sim_nca <- sim_all |>
+  mutate(
+    Cc = pmax(Cc, 0),
+    treatment = as.character(treatment)
+  ) |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0).
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA (Table 6)
+
+Table 6 of Katona et al. (2023) reports the IVIVC-predicted `Cmax` (ug/mL),
+`Cmax` ratio relative to `IBU`, and `tmax` (min) for each formulation.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax,
+  "IBU",      37.80, 81.7,
+  "IBU-Na",   41.00, 60.5,
+  "IBU-Lys",  42.40, 61.4,
+  "IBU-lq",   42.20, 60.5
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. Table 6 IVIVC-predicted Cmax and Tmax (Katona 2023, 400 mg fasted). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-ratios-and-checks}
+res_df <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(
+    treatment = factor(treatment, levels = c("IBU", "IBU-Na", "IBU-Lys", "IBU-lq")),
+    cmax_ratio_sim = cmax / cmax[treatment == "IBU"]
+  ) |>
+  arrange(treatment)
+
+ref_ratios <- tibble::tribble(
+  ~treatment, ~cmax_pub, ~ratio_pub, ~tmax_pub,
+  "IBU",      37.80,     1.00,       81.7,
+  "IBU-Na",   41.00,     1.09,       60.5,
+  "IBU-Lys",  42.40,     1.12,       61.4,
+  "IBU-lq",   42.20,     1.12,       60.5
+) |>
+  mutate(treatment = factor(treatment, levels = c("IBU", "IBU-Na", "IBU-Lys", "IBU-lq")))
+
+summary_tbl <- res_df |>
+  left_join(ref_ratios, by = "treatment") |>
+  mutate(
+    cmax_pct_diff = 100 * (cmax - cmax_pub) / cmax_pub,
+    tmax_pct_diff = 100 * (tmax - tmax_pub) / tmax_pub
+  )
+
+summary_tbl |>
+  select(treatment, cmax_pub, cmax, ratio_pub, cmax_ratio_sim, aucinf.obs, half.life) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  rename(
+    "Formulation" = treatment,
+    "Ref Cmax (ug/mL)" = cmax_pub,
+    "Sim Cmax (ug/mL)" = cmax,
+    "Ref Cmax ratio" = ratio_pub,
+    "Sim Cmax ratio" = cmax_ratio_sim,
+    "Sim AUC0-inf (ug*min/mL)" = aucinf.obs,
+    "Sim t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "IVIVC Cmax ratios relative to IBU and full-profile disposition checks (0-1440 min)."
+  )
+
+# Exact analytical AUC0-inf = Dose / CL = (A1 / a1 + A2 / a2) = 10,544.5 ug*min/mL
+auc_exact <- A1 / a1 + A2 / a2
+
+stopifnot(
+  nrow(summary_tbl) == 4L,
+  all(abs(summary_tbl$cmax_pct_diff) < 1.0),
+  all(abs(summary_tbl$tmax_pct_diff) < 15.0),
+  all(abs(summary_tbl$aucinf.obs / auc_exact - 1) < 0.01)
+)
+```
+
+All four formulations reproduce the Table 6 IVIVC-predicted `Cmax` within 0.5%
+(`37.96` vs `37.80`, `40.97` vs `41.00`, `42.59` vs `42.40`, and `42.25` vs
+`42.20` ug/mL) and reproduce the `Cmax` ratios relative to `IBU` (`1.08`,
+`1.12`, and `1.11` vs published `1.09`, `1.12`, and `1.12`). Because every
+formulation has complete Weibull release ($F_{\text{abs}}(\infty) = 1$) into
+the same linear UIR, all four arms yield the identical analytical
+`AUC0-inf = Dose / CL = 10,545 ug*min/mL` (`175.7 ug*h/mL`, within 0.1% by
+PKNCA) and a terminal half-life near `145 min` (`2.42 h`).
+
+No row exceeds the 20% comparison threshold. The largest single-entry difference
+is `tmax` for `IBU-Lys` (`54.0 min` simulated vs `61.4 min` printed in Table 6,
+`-12.1%`), discussed below.
+
+# Assumptions and deviations
+
+* **Levy-plot slope provenance.** The linear time-scaling relationship
+  `t_vivo = 0.6661 * t_vitro` (`R^2 = 0.9977`) is printed inside the Figure 11
+  plot panel rather than in the body text or tables. In the canonical
+  `livivc_tscale` convention (which converts in vivo time to the in vitro
+  clock, `t_vitro = ivivc_tscale * t_vivo`), this enters as
+  `livivc_tscale = log(1 / 0.6661)`.
+* **UIR dose normalisation and near-mono-exponential disposition.** Section 3.4.1
+  prints `A1 = 50.32` and `A2 = 0.007514` without explicit units; comparing
+  against the 400 mg dose of Legg et al. (2014) and Figure 12 (`Cp` in ug/mL)
+  confirms these are the bi-exponential intercepts in ug/mL (= mg/L) at the
+  400 mg reference dose, giving `vc = 400 / (A1 + A2) = 7.947939 L`. Because
+  `A2 / A1 = 1.49e-4`, the second exponential term contributes less than 0.02%
+  of initial concentration (`Vp ~= 4.3e-5 L`, `Q ~= 1.7e-7 L/min`), so the UIR
+  is numerically close to one-compartment elimination with half-life
+  `ln(2) / 0.004773 = 145.2 min` (`2.42 h`). Both exponentials are preserved
+  faithfully via `central` and `peripheral1`.
+* **`IBU-Lys` `tmax` in Table 6 versus Figure 12.** Solving the published
+  Weibull (`B = 2.087`, `MDT = 44.55 min`), Levy (`0.6661`), and UIR parameters
+  gives `tmax = 54.0 min` for `IBU-Lys`, `61.5 min` for `IBU-Na`, `60.5 min`
+  for `IBU-lq`, and `85.0 min` for `IBU`. Inspection of Figure 12 confirms that
+  the authors' plotted `IBU-Lys` (grey) curve peaks between 50 and 60 min,
+  earlier than both `IBU-Na` and `IBU-lq`, matching the packaged ODE; the
+  `61.4 min` entry in Table 6 sits slightly above the peak shown in Figure 12.
+  All four `Cmax` values match Table 6 within 0.5%.
+* **In vitro dissolution extrapolation.** Experimental GIS measurements ran for
+  45 min (limited by gastric fluid volume and emptying rate), so the Weibull
+  functions in Table 5 extrapolate dissolution from 45 min to complete release
+  (~180 min), as noted in Katona et al. (2023) Section 3.4.2.
+* **Formulation sourcing for `IBU-Lys`.** In vitro GIS testing used Dolowill
+  RAPID 342 mg film-coated tablets (Goodwill Pharma), whereas the clinical
+  crossover study of Legg et al. (2014) administered Nurofen Express 342 mg
+  caplets (Reckitt Benckiser) containing the same ibuprofen lysinate salt
+  (Katona 2023 Section 2.5).
+* **Repeat dosing.** The Weibull hazard uses `tad0(depot)`, the time since the
+  most recent oral dose. Release is >99% complete by 180 min (3 h) for all four
+  formulations, so the model is exact for single doses and for standard OTC
+  dosing intervals (every 4-6 h), but not for overlapping doses spaced closer
+  than ~3 h.
+* **Variability and residual error.** Because Katona et al. (2023) analysed
+  mean profiles only, no between-subject variability or residual error was
+  estimated; no etas are declared and `propSd` is fixed to `0`.
+* **Errata check.** Crossref and EuropePMC were checked on 2026-12-30 for
+  `doi:10.3390/pharmaceutics15030753`; no erratum, corrigendum, or correction
+  notice was found.

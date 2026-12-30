@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Katona 2023 ibuprofen ([doi:10.3390/pharmaceutics15030753](https://doi.org/10.3390/pharmaceutics15030753)) -- fasted healthy adults.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
