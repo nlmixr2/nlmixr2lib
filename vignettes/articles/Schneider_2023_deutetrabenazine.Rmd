@@ -1,0 +1,299 @@
+---
+title: "Deutetrabenazine concentration-QTc (Schneider 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Deutetrabenazine concentration-QTc (Schneider 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Schneider_2023_deutetrabenazine_ddQTcF")()$reference`
+* Article: <https://doi.org/10.1002/cpdd.1161>
+
+Schneider et al. (2023) gave single ascending doses of deutetrabenazine (24,
+48 and 72 mg) or placebo to healthy CYP2D6 extensive/intermediate (EM) and
+poor (PM) metabolizers. They related the time-matched plasma concentrations
+of the parent drug and of its deuterated active metabolites alpha- and
+beta-dihydrotetrabenazine (alpha-HTBZ, beta-HTBZ) to the change from baseline
+in QTcF. The analysis used the linear mixed-effects model of Garnett et al.
+(2018):
+
+DeltaQTcF = theta0 + theta_trt * TRT + sum(slope_k * C_k) + theta_bl *
+(QTcF_bl - population mean) + time_j + random intercept and slopes,
+
+with placebo concentrations set to 0. Seven candidate models (all three
+analytes, or one or two of them) were compared by AIC. Only models whose
+treatment-specific intercept had an absolute t-value below 1.95 were
+eligible. The selected primary model contains alpha-HTBZ and beta-HTBZ, fitted
+to the pooled EM and PM data. The paper reports only the terms that survive
+in the time-matched active-minus-placebo difference. The packaged model is
+therefore the placebo-corrected form printed in the Figure 5 caption:
+
+DeltaDeltaQTcF = 0.51 * ON_TREATMENT + 0.00066 * C_alpha + 0.04 * C_beta,
+
+with both concentrations in ng/mL. The model is PD-only. The library has no
+population PK model for deutetrabenazine, so the metabolite concentrations
+must be supplied as covariate columns.
+
+# Population
+
+```{r population}
+meta <- readModelDb("Schneider_2023_deutetrabenazine_ddQTcF")()
+str(meta$population[c("n_subjects", "age_range", "sex_female_pct", "disease_state", "dose_range")])
+```
+
+Thirty-six healthy nonsmoking adults (12 EM, 24 PM; BMI 20-30 kg/m^2) were
+enrolled. Mean (range) ages were 42.3 (32-52) and 39.8 (23-55) years. 67% and
+71% were women, and 83% and 100% were White, in the EM and PM cohorts
+respectively. All 36 contributed to the C-QTc analysis set. ECGs were
+extracted in up to 10 replicates from Holter recordings at three pre-dose
+times and at 0.33-24 h after dosing, each time matched with a plasma sample.
+
+# Source trace
+
+| Item | Value | Source location |
+|---|---|---|
+| `e_on_treatment_e0` (treatment-specific intercept) | 0.51 ms (Results: 0.5 ms, not significant) | Results, C-QTc paragraph; Figure 5 caption equation |
+| `slope_deut_alpha_htbz` | 0.00066 ms per ng/mL (6.6E-7 ms per pg/mL; Results 0.0007, 90% CI -0.06943 to 0.07075) | Figure 5 caption equation; Results |
+| `slope_deut_beta_htbz` | 0.04 ms per ng/mL (0.00004 ms per pg/mL; 90% CI -0.018 to 0.098) | Results; Figure 5 caption equation |
+| Random-effect and residual variances | not reported, so `addSd` is `fixed(0)` and no eta is declared | Methods (random intercept and slopes per subject) |
+| Model equation | DeltaDeltaQTcF = intercept + sum of slope x concentration | Methods, 'Cardiodynamic Evaluation and C-QTc Modeling'; Figure 5 caption |
+| Placebo concentration = 0 | `CP_DEUT_*_NGML = 0`, `ON_TREATMENT = 0` | Methods, same section |
+| Predicted DeltaDeltaQTcF at observed geometric-mean Cmax pairs | 1.3-6.1 ms | Table 2 |
+| Predicted DeltaDeltaQTcF at predicted steady-state Cmax | 1.3-5.9 ms | Table 3 |
+| Mean concentrations in the Figure 5 prediction lines | beta-HTBZ 75615 pg/mL; alpha-HTBZ 70657 pg/mL | Figure 5 caption |
+
+# Typical-value predictions
+
+```{r load-model}
+mod <- readModelDb("Schneider_2023_deutetrabenazine_ddQTcF")
+
+# Typical-value DeltaDeltaQTcF at pairs of metabolite concentrations. The
+# model is algebraic, so all rows sit in one subject at successive times.
+predict_ddqtc <- function(c_alpha, c_beta, on_treatment = 1L) {
+  n <- length(c_alpha)
+  ev <- data.frame(
+    id = 1L,
+    time = seq_len(n),
+    evid = 0L,
+    amt = 0,
+    CP_DEUT_ALPHA_HTBZ_NGML = c_alpha,
+    CP_DEUT_BETA_HTBZ_NGML = c_beta,
+    ON_TREATMENT = rep_len(on_treatment, n)
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  stopifnot(!anyNA(out$QTcF))
+  out$QTcF
+}
+```
+
+## Table 2: observed geometric-mean Cmax pairs
+
+Table 2 gives the predicted DeltaDeltaQTcF at the geometric-mean Cmax of each
+metabolite, together with the concentration of the other metabolite at the
+same time, for each dose and population. The paper prints these predictions
+to one decimal place, so the model should match each one to within 0.05 ms
+plus rounding of the printed concentrations.
+
+```{r table2}
+tab2 <- data.frame(
+  population = rep(c("EM", "PM"), each = 6),
+  location = rep(rep(c("tmax alpha-HTBZ", "tmax beta-HTBZ"), each = 3), 2),
+  dose_mg = rep(c(24, 48, 72), 4),
+  c_alpha = c(30.9, 66.8, 90.6, 30.6, 66.8, 90.6, 38.4, 75.1, 106.4, 37.9, 73.7, 102.8),
+  c_beta = c(19.3, 48.4, 62.8, 19.4, 48.4, 62.8, 49.2, 93.5, 136.6, 49.3, 94.7, 138.3),
+  published_ms = c(1.3, 2.5, 3.1, 1.3, 2.5, 3.1, 2.5, 4.3, 6.0, 2.5, 4.4, 6.1)
+)
+tab2$model_ms <- predict_ddqtc(tab2$c_alpha, tab2$c_beta)
+tab2$diff_ms <- tab2$model_ms - tab2$published_ms
+tab2 |>
+  dplyr::rename(
+    Population = population,
+    `Prediction at` = location,
+    `Dose (mg)` = dose_mg,
+    `alpha-HTBZ (ng/mL)` = c_alpha,
+    `beta-HTBZ (ng/mL)` = c_beta,
+    `Published (ms)` = published_ms,
+    `Model (ms)` = model_ms,
+    `Difference (ms)` = diff_ms
+  ) |>
+  knitr::kable(digits = 2, caption = "Replicates the point estimates of Table 2 of Schneider 2023.")
+
+# The two sides use the same printed coefficients and concentrations, so the
+# only difference is the one-decimal rounding of the published estimate.
+stopifnot(all(abs(tab2$diff_ms) < 0.06))
+```
+
+All twelve rows agree within rounding. This check supports both the intercept
+and the two slopes, including the per-pg/mL slope of the Figure 5 caption for
+alpha-HTBZ, which the Results text rounds to 0.0007 ms per ng/mL. The
+midpoints of the printed 90% CIs agree with the packaged slopes.
+
+```{r ci-midpoints}
+ci <- data.frame(
+  parameter = c("slope alpha-HTBZ", "slope beta-HTBZ"),
+  lower = c(-0.06943, -0.018),
+  upper = c(0.07075, 0.098),
+  packaged = c(0.00066, 0.04)
+) |>
+  mutate(midpoint = (lower + upper) / 2)
+knitr::kable(ci, digits = 5)
+stopifnot(all(abs(ci$midpoint - ci$packaged) < 1e-4))
+```
+
+## Table 3: predicted steady-state Cmax at the recommended doses
+
+Table 3 uses steady-state Cmax values predicted by an updated population PK
+model, which the paper does not report. Each DeltaDeltaQTcF combines the Cmax
+of one metabolite with the concentration of the other at the same time. The
+paper prints only the Cmax values, not the paired concentration. In the beta-HTBZ
+rows, the alpha-HTBZ contribution is at most 0.00066 x 76.8 = 0.05 ms, so
+pairing each beta-HTBZ Cmax with the alpha-HTBZ Cmax of the same scenario
+reproduces the published value to within rounding. The alpha-HTBZ rows depend
+almost entirely on the unprinted beta-HTBZ concentration. The paired beta-HTBZ
+concentration implied by each published value is back-solved below and
+compared with the beta-HTBZ Cmax.
+
+```{r table3}
+tab3 <- data.frame(
+  scenario = c("EM 24 mg twice daily", "PM 18 mg twice daily", "PM 24 mg twice daily"),
+  cmax_alpha = c(45.3, 56.9, 76.8),
+  cmax_beta = c(20.6, 96.7, 133.5),
+  published_alpha_row = c(1.3, 4.4, 5.9),
+  published_beta_row = c(1.4, 4.4, 5.9)
+)
+tab3$model_beta_row <- predict_ddqtc(tab3$cmax_alpha, tab3$cmax_beta)
+tab3$implied_beta_at_alpha_tmax <-
+  (tab3$published_alpha_row - 0.51 - 0.00066 * tab3$cmax_alpha) / 0.04
+knitr::kable(tab3, digits = 2, caption = "Replicates Table 3 of Schneider 2023 (beta-HTBZ rows).")
+
+stopifnot(all(abs(tab3$model_beta_row - tab3$published_beta_row) < 0.06))
+# At the alpha-HTBZ peak, beta-HTBZ is at or just below its own peak, which
+# the implied concentrations show.
+stopifnot(all(tab3$implied_beta_at_alpha_tmax <= tab3$cmax_beta * 1.02))
+```
+
+The implied beta-HTBZ concentrations at the alpha-HTBZ peak are close to the
+beta-HTBZ Cmax. This fits Table 1, where the two metabolites peak at similar
+times. Both conclusions of the paper are reproduced. The highest prediction
+at the recommended doses is 1.4 ms (EM, 24 mg twice daily) and 4.4 ms (PM, 18
+mg twice daily), well under the 10 ms threshold.
+
+## Figure 5: concentration-QTc lines
+
+The Figure 5 caption gives the two prediction lines. Panel A varies alpha-HTBZ
+with beta-HTBZ held at its arithmetic mean at the alpha-HTBZ tmax (75615
+pg/mL). Panel B varies beta-HTBZ with alpha-HTBZ held at 70657 pg/mL.
+
+```{r figure5, fig.width = 7, fig.height = 3.5}
+grid_conc <- seq(0, 160, by = 2)
+fig5 <- bind_rows(
+  data.frame(
+    panel = "A: alpha-HTBZ varied (beta-HTBZ 75.615 ng/mL)",
+    conc = grid_conc,
+    ddqtc = predict_ddqtc(grid_conc, rep(75.615, length(grid_conc)))
+  ),
+  data.frame(
+    panel = "B: beta-HTBZ varied (alpha-HTBZ 70.657 ng/mL)",
+    conc = grid_conc,
+    ddqtc = predict_ddqtc(rep(70.657, length(grid_conc)), grid_conc)
+  )
+)
+ggplot(fig5, aes(conc, ddqtc)) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "firebrick") +
+  facet_wrap(~panel) +
+  labs(
+    x = "Metabolite plasma concentration (ng/mL)",
+    y = "Predicted DeltaDeltaQTcF (ms)",
+    caption = "Replicates the model lines of Figure 5 of Schneider 2023."
+  ) +
+  theme_minimal()
+
+# Panel A is almost flat (the alpha-HTBZ slope is tiny); panel B rises by
+# 0.04 ms per ng/mL.
+pa <- fig5[startsWith(fig5$panel, "A"), ]
+pb <- fig5[startsWith(fig5$panel, "B"), ]
+stopifnot(
+  abs(diff(range(pa$ddqtc)) - 0.00066 * 160) < 1e-8,
+  abs(diff(range(pb$ddqtc)) - 0.04 * 160) < 1e-8
+)
+```
+
+## Placebo
+
+With no drug and `ON_TREATMENT = 0`, the placebo-corrected effect is zero by
+construction.
+
+```{r placebo}
+stopifnot(predict_ddqtc(0, 0, 0L) == 0)
+```
+
+# NCA
+
+PKNCA is not used in this article. The packaged model is PD-only and takes
+the metabolite concentrations as input. The paper's population PK model for
+deuterated alpha- and beta-HTBZ is cited but not reported, and the library
+has no deutetrabenazine PK model to simulate concentrations from. The
+validation above uses the concentrations the paper prints (Tables 2 and 3).
+The non-compartmental exposure of Table 1 is shown here only as the reference
+range for the covariate columns.
+
+```{r table1-reference}
+data.frame(
+  population = rep(c("EM", "PM"), each = 3),
+  dose_mg = rep(c(24, 48, 72), 2),
+  cmax_alpha_ngmL = c(30.9, 66.8, 90.6, 38.4, 81.3, 108.9),
+  cmax_beta_ngmL = c(19.4, 48.4, 62.8, 49.3, 98.6, 144.8)
+) |>
+  dplyr::rename(
+    Population = population,
+    `Dose (mg)` = dose_mg,
+    `alpha-HTBZ Cmax (ng/mL)` = cmax_alpha_ngmL,
+    `beta-HTBZ Cmax (ng/mL)` = cmax_beta_ngmL
+  ) |>
+  knitr::kable(caption = "Geometric-mean Cmax after single doses (Table 1 of Schneider 2023).")
+```
+
+# Assumptions and deviations
+
+* **Placebo-corrected form only.** The paper reports only the treatment-specific
+  intercept and the two slopes. The overall intercept, the coefficient on
+  centred baseline QTcF, the two population-specific centring means, the
+  categorical time effects, the random intercept and slope variances and the
+  residual variance are not printed. All but the variances cancel in the
+  time-matched active-minus-placebo difference, so the packaged model gives
+  DeltaDeltaQTcF and not DeltaQTcF. Baseline QTcF and nominal time are listed
+  in `covariatesDataExcluded` for that reason.
+* **No random effects.** The variances are unreported, so no eta is declared
+  and the residual SD is `fixed(0)`. A stochastic simulation with this model
+  reflects only the variability of the supplied concentrations.
+* **alpha-HTBZ slope precision.** The Results print 0.0007 ms per ng/mL. The
+  packaged value, 0.00066 ms per ng/mL, is the Figure 5 caption's 6.6E-7 ms
+  per pg/mL converted to ng/mL. It equals the midpoint of the printed 90% CI
+  and reproduces Table 2. The intercept is likewise taken as 0.51 ms from the
+  same caption (0.5 ms in the Results).
+* **Pooled populations.** The model has no CYP2D6 phenotype term. The authors
+  pooled EM and PM data after residual plots showed no clear difference,
+  although Levene's test for equal variance was significant. Phenotype
+  changes the predicted effect only through the metabolite concentrations.
+* **Parent drug not in the model.** Deutetrabenazine itself was a candidate
+  analyte. Models with the parent were not selected, and no parent slope is
+  reported. The parent accounts for less than 0.2% of total exposure.
+* **Table 3 pairing.** The paired concentration of the other metabolite is
+  not printed in Table 3. Only the beta-HTBZ rows are checked directly. They
+  are insensitive to the pairing, because the alpha-HTBZ slope is tiny.
+* **Not modelled.** The by-time-point analysis, the heart-rate analysis, the
+  dose-proportionality regressions (Table S2) and the in vitro hERG IC50 values
+  quoted in the Discussion are not concentration-QTc model parameters.

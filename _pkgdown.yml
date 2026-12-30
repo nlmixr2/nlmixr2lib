@@ -4270,6 +4270,8 @@ navbar:
         href: articles/Peronnet_2012_deuterium.html
       - text: "Deuterium 2cmt (Peronnet 2012)"
         href: articles/Peronnet_2012_deuterium.html
+      - text: "Deutetrabenazine ddQTcF (Schneider 2023)"
+        href: articles/Schneider_2023_deutetrabenazine.html
       - text: "Dexamethasone (Calderin 2026)"
         href: articles/Calderin_2026_dexamethasone.html
       - text: "Dexamethasone (Krzyzanski 2021)"
@@ -20657,6 +20659,7 @@ articles:
   - articles/Schmitz_2021_cefazolin
   - articles/Schmulenson_2020_capecitabine_hfs
   - articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin
+  - articles/Schneider_2023_deutetrabenazine
   - articles/Schneider_2025_bevacizumab_nsclc_tgi
   - articles/Schoemaker_1996_low_molecular_weight_heparin_modeling
   - articles/Schoemaker_2017_brivaracetam
