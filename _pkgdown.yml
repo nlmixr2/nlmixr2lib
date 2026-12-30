@@ -11770,6 +11770,8 @@ navbar:
         href: articles/Kim_2016_piperacillin_tazobactam.html
       - text: "Piperacillin (Kim 2022)"
         href: articles/Kim_2022_piperacillin_tazobactam.html
+      - text: "Piperacillin (Kong 2022)"
+        href: articles/Kong_2022_piperacillin.html
       - text: "Piperacillin (Kumta 2025)"
         href: articles/Kumta_2025_piperacillin_tazobactam.html
       - text: "Piperacillin (Landersdorfer 2012)"
@@ -19202,6 +19204,7 @@ articles:
   - articles/Komatsu_2026_cefazolin
   - articles/Komenkul_2026_tacrolimus
   - articles/Kong_2020_vonoprazan_pbpk
+  - articles/Kong_2022_piperacillin
   - articles/Kong_2025_microdose_cocktail_esrd
   - articles/Kong_2025_piperacillin_tazobactam
   - articles/Kong_2025_sudapyridine
