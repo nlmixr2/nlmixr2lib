@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Levitt 2007 heterogeneous adipose blood-flow PBPK models for cannabinol, cannabidiol, isoflurane, sevoflurane, and desflurane ([doi:10.1186/1472-6904-7-1](https://doi.org/10.1186/1472-6904-7-1)) -- healthy adult male volunteers.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
