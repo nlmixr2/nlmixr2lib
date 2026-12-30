@@ -1,0 +1,670 @@
+---
+title: "Antibody tumour uptake by SPECT imaging, anti-HER2 and anti-gD in mice (Cho 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antibody tumour uptake by SPECT imaging, anti-HER2 and anti-gD in mice (Cho 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Cho_2025_trastuzumab_mouse_qsp")()$reference`
+* Article: <https://doi.org/10.1186/s13550-025-01207-9>
+* Supplement (model equations, Supplementary Fig. 1):
+  <https://doi.org/10.1186/s13550-025-01207-9> (Electronic supplementary material 1)
+
+Cho and colleagues imaged HER2-positive KPL-4 xenograft-bearing mice with SPECT
+after a single intravenous dose of either a tumour-targeting anti-HER2 antibody
+(trastuzumab, clone hu4D5) or a non-targeting anti-glycoprotein-D control
+antibody (clone hu5B6). Each antibody was given twice, once labelled with a
+**non-residualizing** `[125I]SIB` prosthetic group and once with a
+**residualizing** `111In-DOTA` chelate. The non-residualizing label leaves the
+cell once the antibody is catabolised, so it reports intact antibody only; the
+residualizing label stays behind, so it reports intact plus catabolised
+antibody. The difference between the two channels is the catabolised pool, and
+that is what lets the model separate receptor-mediated uptake from nonspecific
+pinocytosis in vivo.
+
+A single nonlinear compartmental model was fitted simultaneously to the blood
+and tumour time-activity curves of all four groups, with the assumption that
+the two antibodies share every nonspecific disposition parameter and differ
+only in whether they bind HER2.
+
+# Population
+
+Twelve female C.B-17 SCID beige mice bearing KPL-4 human breast-cancer
+xenografts in the right mammary fat pad, in four groups of three
+(`[125I]SIB`-anti-gD, `[125I]SIB`-anti-HER2, `111In-DOTA`-anti-gD,
+`111In-DOTA`-anti-HER2). Mean tumour volume at group assignment was
+320 +/- 43 mm^3 by caliper; mean excised tumour weight at the 168 h terminal
+harvest was 0.334 +/- 0.132 g. Each mouse received one intravenous dose at a
+final protein dose of 10 mg/kg, spiked with 1.85-7.4e6 Bq of labelled antibody.
+SPECT-CT was acquired to 168 h, with the heart time-activity curve used as the
+blood input and corrected to %ID/mL against gamma-counted whole blood at 1, 24
+and 168 h (Methods, "SPECT-CT imaging" and "PK and tissue distribution").
+
+Because the fit is pooled across animals, the model carries no
+interindividual variability and no residual-error model; it is a
+deterministic typical-value model.
+
+```{r population}
+str(readModelDb("Cho_2025_trastuzumab_mouse_qsp")()$population)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Cho_2025_trastuzumab_mouse_qsp.R`. The
+table below collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (VCen) | 1.55 mL | Table 1, fitted (%CV 7.3) |
+| `lvp` (VPer) | 1.6 mL | Table 1, fitted (%CV 9.0) |
+| `lcl` (CLns) | 0.0071 mL/h | Table 1, fitted (%CV 16.9) |
+| `lq` (Q12) | 0.13 mL/h | Table 1, fitted (%CV 28.5) |
+| `lkin_tumor` | 0.12 x 0.032 = 0.00384 /h | Table 1 `kinf` x `kp`; Supplementary Fig. 1 Eqn 4 |
+| `lkout_tumor` (kinf) | 0.12 /h | Table 1, fitted (%CV 29.8); Supplementary Fig. 1 Eqn 5 |
+| `lkint_ns` (kns,int) | 0.023 /h | Table 1, fitted (%CV 48.7); Supplementary Fig. 1 Eqn 8 |
+| `lkint` (kint) | 0.08 /h | Table 1, fitted (%CV 21.4); Supplementary Fig. 1 Eqn 9 |
+| `lkdecay` (kres) | 0.006 /h | Table 1, fitted (%CV 21.7); Supplementary Fig. 1 Eqns 12-13 |
+| `fvasc_tumor` (vb) | 0.007 | Table 1, fitted (%CV 47.1) |
+| `v_tumor_interstitial` | 0.056 mL, fixed | Table 1, from Boswell 2012 |
+| `v_tumor_intracellular` | 0.27 mL, fixed | Table 1, from Boswell 2012 |
+| `lrbase_target` (HER20) | 0.082 nmol, fixed | Table 1, from Monte 2009 |
+| `k1` (kon) | 0.25 1/(nM*h), fixed | Table 1, from Ramos 2020; Supplementary Fig. 1 Eqn 6 |
+| `k2` (koff) | 0.39 /h, fixed | Table 1, from Ramos 2020; Supplementary Fig. 1 Eqn 7 |
+| `kdeg` | log(2) / 10 h, fixed | Table 1 `t1/2,int` = 10 h; Supplementary Fig. 1 Eqns 10-11 |
+| Blood / peripheral exchange and clearance | n/a | Supplementary Fig. 1 Eqns 1-3 |
+| Extravasation into and out of the tumour interstitium | n/a | Supplementary Fig. 1 Eqns 4-5 |
+| HER2 binding and dissociation | n/a | Supplementary Fig. 1 Eqns 6-7 |
+| Pinocytosis and receptor-mediated internalisation | n/a | Supplementary Fig. 1 Eqns 8-9 |
+| HER2 synthesis and degradation | n/a | Supplementary Fig. 1 Eqns 10-11 |
+| Residualizing-label turnover | n/a | Supplementary Fig. 1 Eqns 12-13 |
+| Receptor occupancy | n/a | Methods, "Compartmental modeling", RO equation |
+
+# Dose
+
+The model is nonlinear in the administered amount, so the 10 mg/kg protein
+dose has to be converted to nanomoles. The paper reports neither the mouse body
+weight nor the antibody molecular weight, so the conversion uses 20 g, the
+standard adult female-mouse body weight, and 150 kDa for an IgG1. This gives
+1.33 nmol. The choice is consistent with the paper's own simulation: the free
+anti-gD tumour concentration in Figure 6A peaks near 55 nM, which this dose
+reproduces (see below). No model parameter was changed to obtain the agreement.
+
+```{r dose}
+bw_kg <- 0.020 # assumed adult female mouse
+mw_kda <- 150 # assumed IgG1 molecular weight
+# mg/kg * kg = mg; 1 kDa = 1 mg/umol, so mg / (mg/umol) = umol = 1000 nmol.
+dose_nmol <- function(mg_per_kg) mg_per_kg * bw_kg / mw_kda * 1000
+dose10 <- dose_nmol(10)
+stopifnot(abs(dose10 - 1.3333) < 1e-3)
+dose10
+```
+
+# Virtual cohort
+
+The model is deterministic: it has no random effects and no residual error, so
+one "subject" per arm reproduces the published typical-value curves exactly and
+a larger cohort would add nothing. The two arms are the tumour-targeting
+anti-HER2 antibody (`TRT_TRASTUZUMAB = 1`) and the non-targeting anti-gD
+control (`TRT_TRASTUZUMAB = 0`).
+
+Observation rows are written on `central`, an ODE state; rxode2 returns every
+algebraic observable as a column regardless of which compartment an observation
+row points at.
+
+```{r cohort}
+obs_times <- c(seq(0, 24, by = 0.25), seq(24.5, 168, by = 0.5))
+
+make_arm <- function(amt, trt, label, id) {
+  dplyr::bind_rows(
+    tibble::tibble(id = id, time = 0, amt = amt, evid = 1L, cmt = "central"),
+    tibble::tibble(id = id, time = obs_times, amt = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(TRT_TRASTUZUMAB = trt, treatment = label) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm(dose10, 1, "anti-HER2", 1L),
+  make_arm(dose10, 0, "anti-gD", 2L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Cho_2025_trastuzumab_mouse_qsp")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Blood and tumour signals are reported as a percent of the injected dose, so
+# express the solve the same way.
+sim <- sim |>
+  dplyr::mutate(
+    blood_pct_id_ml = 100 * Cc / dose10,
+    tumor_intact_pct_id_g = 100 * Ctumor_intact / dose10,
+    tumor_total_pct_id_g = 100 * Ctumor_total / dose10,
+    tumor_catab_pct_id_g = 100 * Ctumor_catabolized / dose10
+  )
+```
+
+A model with no drug in it must sit still: with no dose, HER2 holds its
+drug-free steady state and receptor occupancy is exactly zero. Synthesis and
+degradation share one rate constant, so this is an exact algebraic property of
+the system and warrants a tight bound.
+
+```{r steady-state}
+sim_nodose <- rxode2::rxSolve(
+  mod,
+  events = events |> dplyr::filter(evid == 0L, id == 1L),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+rbase_target <- 0.082
+stopifnot(
+  !anyNA(sim_nodose$target_isf),
+  max(abs(sim_nodose$target_isf - rbase_target)) < 1e-8,
+  max(sim_nodose$RO) < 1e-10
+)
+```
+
+# Replicate published figures
+
+## Figure 5A, 5B -- blood time-activity curves
+
+```{r figure-5ab}
+sim |>
+  ggplot(aes(time, blood_pct_id_ml, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1, 100)) +
+  labs(
+    x = "Time (hours)", y = "Blood (%ID/mL)", colour = NULL,
+    title = "Figure 5A/5B -- model-predicted blood time-activity curves",
+    caption = "Replicates the fitted curves of Figure 5A and 5B of Cho 2025."
+  )
+```
+
+The published fits read about 28 %ID/mL at 24 h for both antibodies and about
+21 (anti-gD) and 17 (anti-HER2) %ID/mL at 168 h. The two antibodies separate
+only late, because target-mediated loss is a small fraction of total clearance
+at this dose -- which is the paper's reason for calling 10 mg/kg a sub-saturable
+but non-tracer dose.
+
+```{r figure-5ab-check}
+blood_at <- function(t, trt) {
+  s <- sim[sim$treatment == trt, ]
+  s$blood_pct_id_ml[which.min(abs(s$time - t))]
+}
+blood_chk <- tibble::tibble(
+  Time = c("24 h", "24 h", "168 h", "168 h"),
+  Antibody = c("anti-HER2", "anti-gD", "anti-HER2", "anti-gD"),
+  Model = c(blood_at(24, "anti-HER2"), blood_at(24, "anti-gD"),
+            blood_at(168, "anti-HER2"), blood_at(168, "anti-gD")),
+  `Figure 5 (read off)` = c(28, 28, 17, 21)
+)
+knitr::kable(blood_chk, digits = 1, caption = "Blood %ID/mL, model vs Figure 5.")
+
+# The published fits bracket 15-30 %ID/mL at these two times for both arms.
+stopifnot(all(blood_chk$Model > 13), all(blood_chk$Model < 33))
+```
+
+## Figure 5C, 5D -- tumour time-activity curves
+
+```{r figure-5cd}
+sim |>
+  dplyr::select(time, treatment, tumor_intact_pct_id_g, tumor_total_pct_id_g) |>
+  tidyr::pivot_longer(
+    c(tumor_intact_pct_id_g, tumor_total_pct_id_g),
+    names_to = "channel", values_to = "pct_id_g"
+  ) |>
+  dplyr::mutate(
+    channel = dplyr::recode(
+      channel,
+      tumor_intact_pct_id_g = "[125I]SIB (intact)",
+      tumor_total_pct_id_g = "111In-DOTA (intact + catabolised)"
+    )
+  ) |>
+  ggplot(aes(time, pct_id_g, colour = channel)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (hours)", y = "Tumour (%ID/g)", colour = NULL,
+    title = "Figure 5C/5D -- model-predicted tumour time-activity curves",
+    caption = "Replicates the fitted curves of Figure 5C and 5D of Cho 2025."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The published anti-HER2 `111In-DOTA` fit rises to about 44 %ID/g at 168 h while
+its `[125I]SIB` fit peaks near 8 %ID/g and falls back to about 4.5; the anti-gD
+fits reach about 11 and 3.5 %ID/g respectively. The residualizing channel of
+the targeting antibody is the one quantity in the paper that discriminates
+sharply between the two readings of the `kon` unit discussed under *Assumptions
+and deviations*, so it carries the tightest check here.
+
+```{r figure-5cd-check}
+tumor_at <- function(t, trt, col) {
+  s <- sim[sim$treatment == trt, ]
+  s[[col]][which.min(abs(s$time - t))]
+}
+tumor_chk <- tibble::tibble(
+  Antibody = c("anti-HER2", "anti-HER2", "anti-gD", "anti-gD"),
+  Channel = c("111In-DOTA", "[125I]SIB", "111In-DOTA", "[125I]SIB"),
+  Model = c(
+    tumor_at(168, "anti-HER2", "tumor_total_pct_id_g"),
+    tumor_at(168, "anti-HER2", "tumor_intact_pct_id_g"),
+    tumor_at(168, "anti-gD", "tumor_total_pct_id_g"),
+    tumor_at(168, "anti-gD", "tumor_intact_pct_id_g")
+  ),
+  `Figure 5 at 168 h (read off)` = c(44, 4.5, 11, 3.5)
+)
+knitr::kable(tumor_chk, digits = 1, caption = "Tumour %ID/g at 168 h, model vs Figure 5.")
+
+stopifnot(
+  # Residualizing anti-HER2: the discriminating curve.
+  abs(tumor_chk$Model[1] - 44) / 44 < 0.20,
+  # Residualizing anti-gD.
+  abs(tumor_chk$Model[3] - 11) / 11 < 0.25,
+  # The two non-residualizing channels are small numbers read off a linear
+  # axis, so they take an absolute tolerance rather than a relative one.
+  all(abs(tumor_chk$Model[c(2, 4)] - c(4.5, 3.5)) < 1.5)
+)
+```
+
+## Figure 6A, 6B -- antibody and receptor species in the tumour
+
+Figure 6 normalises every species to the whole tumour volume, not to the
+sub-volume it occupies: free HER2 starts the figure at about 250 nM, which is
+`HER20 / v_tumor = 0.082 / 0.326`, and the model's `Ctumor_*` outputs use the
+same basis.
+
+```{r figure-6a}
+fig6a <- dplyr::bind_rows(
+  sim |> dplyr::filter(treatment == "anti-HER2") |>
+    dplyr::transmute(time, nM = 1000 * Ctumor_her2, species = "Free HER2 receptor"),
+  sim |> dplyr::filter(treatment == "anti-HER2") |>
+    dplyr::transmute(time, nM = 1000 * Ctumor_bound, species = "Bound anti-HER2"),
+  sim |> dplyr::filter(treatment == "anti-HER2") |>
+    dplyr::transmute(time, nM = 1000 * Ctumor_free, species = "Free anti-HER2"),
+  sim |> dplyr::filter(treatment == "anti-gD") |>
+    dplyr::transmute(time, nM = 1000 * Ctumor_free, species = "Free anti-gD")
+)
+
+fig6a |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, nM, colour = species)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (hours)", y = "Concentration of mAb (nM)", colour = NULL,
+    title = "Figure 6A -- free and bound species in the tumour",
+    caption = "Replicates Figure 6A of Cho 2025 (10 mg/kg)."
+  )
+```
+
+```{r figure-6b}
+fig6b <- dplyr::bind_rows(
+  sim |> dplyr::filter(treatment == "anti-HER2") |>
+    dplyr::transmute(time, nM = 1000 * Ctumor_catab_binding,
+                     species = "Catabolised anti-HER2 (specific)"),
+  sim |> dplyr::filter(treatment == "anti-HER2") |>
+    dplyr::transmute(time, nM = 1000 * Ctumor_catab_pinocytosis,
+                     species = "Catabolised anti-HER2 (non-specific)"),
+  sim |> dplyr::filter(treatment == "anti-gD") |>
+    dplyr::transmute(time, nM = 1000 * Ctumor_catab_pinocytosis,
+                     species = "Catabolised anti-gD")
+)
+
+fig6b |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, nM, colour = species)) +
+  geom_line(linewidth = 0.8, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (hours)", y = "Concentration of mAb (nM)", colour = NULL,
+    title = "Figure 6B -- catabolised antibody in the tumour",
+    caption = "Replicates Figure 6B of Cho 2025 (10 mg/kg)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-6ab-check}
+her2 <- sim[sim$treatment == "anti-HER2", ]
+gd <- sim[sim$treatment == "anti-gD", ]
+i168 <- which.min(abs(her2$time - 168))
+
+fig6_chk <- tibble::tibble(
+  Quantity = c(
+    "Free HER2 at t = 0 (nM)",
+    "Free HER2 minimum (nM)",
+    "Peak bound anti-HER2 (nM)",
+    "Peak free anti-gD (nM)",
+    "Catabolised anti-HER2, specific, at 168 h (nM)",
+    "Catabolised anti-gD at 168 h (nM)"
+  ),
+  Model = 1000 * c(
+    her2$Ctumor_her2[1],
+    min(her2$Ctumor_her2),
+    max(her2$Ctumor_bound),
+    max(gd$Ctumor_free),
+    her2$Ctumor_catab_binding[i168],
+    gd$Ctumor_catab_pinocytosis[i168]
+  ),
+  `Figure 6 (read off)` = c(250, 160, 85, 55, 500, 100)
+)
+knitr::kable(fig6_chk, digits = 1, caption = "Figure 6A/6B species concentrations, model vs published.")
+
+stopifnot(
+  # Free HER2 at t = 0 is algebraic: HER20 / v_tumor.
+  abs(fig6_chk$Model[1] - 1000 * 0.082 / 0.326) < 1e-6,
+  # The remaining five are read off log axes, so 30% is the resolution of the
+  # reading rather than of the model. Realised |% diff|: 2.5, 0.3, 3.5, 8.2, 1.0.
+  all(abs(fig6_chk$Model[-1] / fig6_chk$`Figure 6 (read off)`[-1] - 1) < 0.30)
+)
+```
+
+The paper makes three quantitative statements about these species that the
+model reproduces directly.
+
+```{r figure-6-statements}
+statements <- tibble::tibble(
+  Statement = c(
+    "Peak interstitial anti-HER2 (free + bound) vs peak free anti-gD",
+    "kint / kns,int",
+    "Peak receptor occupancy at 10 mg/kg (%)"
+  ),
+  Model = c(
+    max(her2$Ctumor_free + her2$Ctumor_bound) / max(gd$Ctumor_free),
+    0.08 / 0.023,
+    max(her2$RO)
+  ),
+  Published = c(1.5, 4, 35)
+)
+knitr::kable(statements, digits = 2, caption = "Quantitative statements in the Results, model vs published.")
+
+stopifnot(
+  abs(statements$Model[1] - 1.5) < 0.3,
+  abs(statements$Model[3] - 35) / 35 < 0.15
+)
+```
+
+## Figure 6C -- receptor occupancy over dose
+
+```{r figure-6c}
+ro_doses <- c(10, 20, 30, 40, 50)
+ro_events <- dplyr::bind_rows(
+  lapply(seq_along(ro_doses), function(k) {
+    make_arm(dose_nmol(ro_doses[k]), 1, paste0(ro_doses[k], " mg/kg"), id = k)
+  })
+)
+stopifnot(!anyDuplicated(unique(ro_events[, c("id", "time", "evid")])))
+
+ro_sim <- rxode2::rxSolve(
+  mod,
+  events = ro_events,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+stopifnot(!anyNA(ro_sim$RO))
+
+ro_sim |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste0(ro_doses, " mg/kg"))) |>
+  ggplot(aes(time, RO, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  ylim(0, 100) +
+  labs(
+    x = "Time (hours)", y = "Receptor occupancy (%)", colour = NULL,
+    title = "Figure 6C -- HER2 receptor occupancy over dose",
+    caption = "Replicates Figure 6C of Cho 2025."
+  )
+```
+
+```{r figure-6c-check}
+ro_summary <- ro_sim |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    `Peak RO (%)` = max(RO),
+    `Time of peak (h)` = time[which.max(RO)],
+    `RO at 168 h (%)` = RO[which.max(time)],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste0(ro_doses, " mg/kg"))) |>
+  dplyr::arrange(treatment) |>
+  dplyr::rename("Dose" = treatment)
+knitr::kable(ro_summary, digits = 1, caption = "Receptor occupancy by dose.")
+
+stopifnot(
+  # "RO reached a peak of 35% ... following the administered 10 mg/kg dose."
+  abs(ro_summary$`Peak RO (%)`[1] - 35) / 35 < 0.15,
+  # "RO ... shown to begin saturating at 30 mg/kg."
+  ro_summary$`Peak RO (%)`[3] > 90,
+  # "50 mg/kg would be needed to provide durable receptor saturation for 1 week."
+  ro_summary$`RO at 168 h (%)`[5] > 90,
+  ro_summary$`RO at 168 h (%)`[1] < 50
+)
+```
+
+The peak of the 10 mg/kg curve falls at about 25 h here, matching Figure 6C;
+the Results text puts it at 13 h, which the paper's own figure does not show.
+
+# PKNCA validation
+
+The paper reports blood exposure as AUC(0-168) in %ID/mL*h for each of the four
+antibody-radiolabel groups. Blood concentrations are therefore carried into
+PKNCA as %ID/mL against a dose of 100 %ID, which is the unit the published
+numbers are in.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::select(id, time, treatment, Cc = blood_pct_id_ml)
+
+stopifnot(
+  !anyNA(sim_nca$Cc),
+  all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)),
+  any(sim_nca$time == 0)
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, treatment) |>
+  dplyr::mutate(amt = 100) # 100 %ID by definition
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = 168,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+The model does not distinguish the two radiolabels in blood -- both report
+intact antibody there, which is why the paper found no significant difference
+between them -- so each arm is compared against the mean of its two published
+values: anti-gD (4542 and 4220) and anti-HER2 (3717 and 4000) %ID/mL*h.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,  ~auclast,
+  "anti-gD",   mean(c(4542, 4220)),
+  "anti-HER2", mean(c(3717, 4000))
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "%ID/mL*h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Blood AUC(0-168): simulated vs published. * differs by >20%.")
+
+stopifnot(nrow(cmp) == 2L, !any(grepl("\\*", cmp$`% diff`)))
+```
+
+Both arms land within a few percent of the published exposures, and the
+anti-HER2 arm is correctly the lower of the two.
+
+# Terminal tumour fold differences
+
+Supplementary Table 1 reports the fold differences between the four tumour
+channels at 168 h, separately for the SPECT region-of-interest readings and for
+the terminal gamma-counting biodistribution. The model was fitted to the SPECT
+curves, but SPECT is subject to partial-volume effects that the excised-tissue
+gamma counts are not, so both are shown.
+
+```{r supp-table-1}
+at168 <- function(df, col) df[[col]][which.min(abs(df$time - 168))]
+
+fold <- tibble::tibble(
+  Comparison = c(
+    "[125I]SIB anti-HER2 / anti-gD",
+    "111In-DOTA anti-HER2 / anti-gD",
+    "111In-DOTA / [125I]SIB, anti-gD",
+    "111In-DOTA / [125I]SIB, anti-HER2",
+    "Catabolised anti-HER2 / anti-gD"
+  ),
+  Model = c(
+    at168(her2, "tumor_intact_pct_id_g") / at168(gd, "tumor_intact_pct_id_g"),
+    at168(her2, "tumor_total_pct_id_g") / at168(gd, "tumor_total_pct_id_g"),
+    at168(gd, "tumor_total_pct_id_g") / at168(gd, "tumor_intact_pct_id_g"),
+    at168(her2, "tumor_total_pct_id_g") / at168(her2, "tumor_intact_pct_id_g"),
+    at168(her2, "tumor_catab_pct_id_g") / at168(gd, "tumor_catab_pct_id_g")
+  ),
+  SPECT = c(1.5, 3.6, 2.1, 5.0, 5.3),
+  `Gamma counting` = c(2.0, 5.0, 4.7, 11.6, 6.1)
+)
+knitr::kable(fold, digits = 2, caption = "Tumour %ID/g fold differences at 168 h (Supplementary Table 1).")
+
+stopifnot(
+  # Every ratio has the published sign and order of magnitude, and each model
+  # value sits inside the span the two measurement methods bracket, widened by
+  # 40% to absorb the difference between an imaged and an excised tumour.
+  all(fold$Model > 1),
+  all(fold$Model < 1.4 * pmax(fold$SPECT, fold$`Gamma counting`)),
+  all(fold$Model > 0.6 * pmin(fold$SPECT, fold$`Gamma counting`))
+)
+```
+
+Tissue-to-plasma ratios at the terminal time point give an independent check
+against Supplementary Table 2, which reports 5.2 +/- 1.8% for anti-gD and
+20.1 +/- 7.6% for anti-HER2 in tumour, with plasma derived from blood through
+a hematocrit of 0.45.
+
+```{r tissue-to-plasma}
+hct <- 0.45
+t2p <- tibble::tibble(
+  Antibody = c("anti-gD", "anti-HER2"),
+  `Model (%)` = 100 * c(
+    at168(gd, "tumor_intact_pct_id_g") / (at168(gd, "blood_pct_id_ml") / (1 - hct)),
+    at168(her2, "tumor_intact_pct_id_g") / (at168(her2, "blood_pct_id_ml") / (1 - hct))
+  ),
+  `Observed mean (%)` = c(5.2, 20.1),
+  `Observed SD (%)` = c(1.8, 7.6)
+)
+knitr::kable(t2p, digits = 1, caption = "Tumour tissue-to-plasma ratio at 168 h (Supplementary Table 2).")
+
+# Both model values sit within about 1.3 observed SDs of the observed mean.
+stopifnot(
+  all(abs(t2p$`Model (%)` - t2p$`Observed mean (%)`) < 1.5 * t2p$`Observed SD (%)`)
+)
+```
+
+# Assumptions and deviations
+
+- **The unit of `kon`.** Table 1 prints the anti-HER2 association rate constant
+  as `0.25 nM/hour`. A second-order association rate constant has the
+  reciprocal unit, 1/(nM*h), and reading it that way is what the rest of the
+  paper supports. Supplementary Fig. 1 Eqn 6 writes the binding rate as
+  `kon / Vinterstitial * C3 * C4` with the species in nanomoles, so the volume
+  that turns the amounts into nanomolar is the interstitial volume in litres
+  (0.056 mL = 5.6e-5 L). The alternative, taking `kon` in mL/(nmol*h) and the
+  volume in mL, makes the dissociation constant `koff / kon` 1.56 uM, three
+  orders of magnitude weaker than the roughly 3 nM trastuzumab affinity the
+  Discussion cites; it also predicts 21 rather than 44 %ID/g for the
+  `111In-DOTA`-anti-HER2 tumour curve of Figure 5D, a free anti-HER2
+  concentration of 49 rather than 0.08 nM in Figure 6A, and a peak receptor
+  occupancy of 13 rather than 35%. The litre reading reproduces all three. The
+  maintainers therefore encode the litre form and record the discrepancy here.
+- **Where `vb` enters.** Table 1 lists the fractional blood volume of the
+  tumour among the fitted parameters, but no printed equation uses it. The
+  maintainers add it to the tumour signal in the standard
+  region-of-interest form, `C_tumour = vb * C_blood + tissue / v_tumor`, which
+  is the only role the parameter's own description supports.
+- **Total tumour volume.** The observation equations divide tumour amounts by
+  `v_tumor_interstitial + v_tumor_intracellular = 0.326 mL`. The paper gives no
+  separate total, but the sum matches both the 320 mm^3 mean imaged volume and
+  the 0.334 g mean excised weight of this cohort.
+- **Nanomole dose.** The paper reports a 10 mg/kg protein dose but neither the
+  mouse body weight nor the antibody molecular weight, and the model is
+  nonlinear in the administered amount. The maintainers use 20 g and 150 kDa,
+  giving 1.33 nmol; see the *Dose* section. A 25 g mouse would give 1.67 nmol
+  and raise peak receptor occupancy from 35 to 45%.
+- **HER2 turnover half-life.** Table 1 names the 10 h constant
+  `t1/2,int`, the "internalization half-life of free, unbound HER2", while
+  Supplementary Fig. 1 Eqns 10 and 11 call the same quantity `t1/2,deg` and use
+  it for both HER2 synthesis and HER2 degradation. The model follows the
+  equations, so HER2 rests at its drug-free steady state before dosing.
+- **Reparameterised tumour exchange.** Supplementary Fig. 1 writes the two
+  directions of blood-tumour exchange as `kinf * kp * C1` and `kinf * C3`, both
+  acting on amounts. The model carries them as the canonical `kin_tumor` and
+  `kout_tumor` rate constants, `kin_tumor = kinf * kp = 0.00384 /h` and
+  `kout_tumor = kinf = 0.12 /h`. The paper's `kp` is deliberately not encoded
+  as a `kp_<tissue>` partition coefficient: it is a ratio of amounts, and the
+  equilibrium ratio of concentrations is `kp * vc / v_tumor_interstitial`,
+  larger by a factor of 28.
+- **No variability.** The authors fitted the pooled data by scatter search and
+  state that inter-mouse differences are not represented. They report no
+  interindividual variability and no residual-error model, so the model carries
+  neither, and no variance was invented to fill the gap. Parameter %CVs in
+  Table 1 are numerical precision of the estimates, not population spread.
+- **The two radiolabels are observation channels, not states.** The model
+  carries one antibody. `Ctumor_intact` is the non-residualizing `[125I]SIB`
+  reading and `Ctumor_total` the residualizing `111In-DOTA` reading of the same
+  system; `kdecay` is the turnover of the residualized label out of the
+  intracellular catabolite pools.
+- **Peak receptor-occupancy time.** The Results text says peak occupancy at
+  10 mg/kg occurs 13 h post dose. Figure 6C places it closer to 25 h, which is
+  what the model gives. The 35% magnitude, which both the text and the figure
+  agree on, is reproduced.
+- **No correction notice.** No erratum or corrigendum for this article was
+  found as of 2026-12-30.

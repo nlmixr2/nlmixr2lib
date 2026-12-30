@@ -241,13 +241,17 @@ Cho_2025_trastuzumab_mouse_qsp <- function() {
       (isf + complex_isf + catabolite_pinocytosis + catabolite_binding) / v_tumor
     Ctumor_catabolized <- Ctumor_total - Ctumor_intact
 
-    # Interstitial and intracellular species concentrations, each in its own
-    # sub-volume, as plotted in Figure 6A and 6B.
-    Cisf_free <- isf / v_tumor_interstitial
-    Cisf_bound <- complex_isf / v_tumor_interstitial
-    Cisf_her2 <- target_isf / v_tumor_interstitial
-    Ccatab_pinocytosis <- catabolite_pinocytosis / v_tumor_intracellular
-    Ccatab_binding <- catabolite_binding / v_tumor_intracellular
+    # Per-species tumour concentrations, as plotted in Figure 6A and 6B. Every
+    # species there is normalised to the WHOLE tumour volume rather than to the
+    # sub-volume it occupies: free HER2 starts the figure at about 250 nM,
+    # which is HER20 / v_tumor = 0.082 / 0.326, not HER20 /
+    # v_tumor_interstitial = 1464 nM. Divide by the sub-volume instead when a
+    # reaction-local concentration is wanted.
+    Ctumor_free <- isf / v_tumor
+    Ctumor_bound <- complex_isf / v_tumor
+    Ctumor_her2 <- target_isf / v_tumor
+    Ctumor_catab_pinocytosis <- catabolite_pinocytosis / v_tumor
+    Ctumor_catab_binding <- catabolite_binding / v_tumor
 
     # HER2 receptor occupancy, as defined in the Methods RO equation.
     RO <- 100 * complex_isf / (complex_isf + target_isf)
