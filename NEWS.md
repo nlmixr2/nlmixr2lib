@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kahiya 2026 25-desacetyl rifampicin ([doi:10.1007/s11538-026-01619-1](https://doi.org/10.1007/s11538-026-01619-1)) — QSP PXR-mediated CYP3A4/CYP2C9/CYP2B6 mRNA induction in 3D primary human hepatocyte spheroids.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
