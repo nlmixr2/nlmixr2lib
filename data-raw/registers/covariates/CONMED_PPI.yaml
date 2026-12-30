@@ -41,6 +41,7 @@ example_models:
 - Chan_2020_fenebrutinib.R
 - Ji_2022_pemigatinib.R
 - Boonsathorn_2019_posaconazole.R
+- Kane_2022_posaconazole.R
 notes: Per-model `covariateData[[CONMED_PPI]]$notes` must document the operational
   definition (e.g., Goel 2016 requires CONMED_PPI use covering >= 80% of the PK assessment
   window; other studies may use a simpler ever-vs-never indicator or a per-record

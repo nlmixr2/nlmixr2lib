@@ -12048,6 +12048,8 @@ navbar:
         href: articles/Dvorackova_2023_posaconazole.html
       - text: "Posaconazole (Jansen 2022)"
         href: articles/Jansen_2022_posaconazole.html
+      - text: "Posaconazole (Kane 2022)"
+        href: articles/Kane_2022_posaconazole.html
       - text: "Posaconazole (Kohl 2010)"
         href: articles/Kohl_2010_posaconazole.html
       - text: "Posaconazole (Shu 2024)"
@@ -12060,6 +12062,8 @@ navbar:
         href: articles/Winchell_2024_posaconazole.html
       - text: "Posaconazole (vanIersel 2018)"
         href: articles/vanIersel_2018_posaconazole.html
+      - text: "Posaconazole adult (Kane 2022)"
+        href: articles/Kane_2022_posaconazole.html
       - text: "Posaconazole iv cat (Mawby 2016)"
         href: articles/Mawby_2016_posaconazole_cat.html
       - text: "Posaconazole mouse (Lepak 2026)"
@@ -19005,6 +19009,7 @@ articles:
   - articles/KandadiMuralidharan_2022_aducanumab
   - articles/Kandala_2022_covid19Vaccine
   - articles/Kane_2021_fosfomycin
+  - articles/Kane_2022_posaconazole
   - articles/Kang_2020_adalimumab
   - articles/Kang_2020_cefpirome
   - articles/Kang_2020_quizartinib
