@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Puszynski 2014 Nutlin ([doi:10.1371/journal.pcbi.1003991](https://doi.org/10.1371/journal.pcbi.1003991)) — in vitro single-cell p53-Mdm2-PTEN QSP network (RKO and SJSA-1 cell lines).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
