@@ -9,7 +9,9 @@ description: 1 = the tablets were crushed or dispersed before administration, wh
   that pools every manipulated-tablet method into one level against whole tablets.
 reference_category: 0 (whole tablets; in Galileya 2023 also children whose method
   of administration was not recorded).
-example_models: Galileya_2023_pyrazinamide.R
+example_models:
+- Galileya_2023_pyrazinamide.R
+- Zou_2022_delamanid.R
 notes: Broader than `FORM_CRUSHED_TABLET` (dry crushed tablet only, no liquid vehicle),
   `FORM_SUSPENSION` (crushed and suspended) and `ROUTE_NGT` (nasogastric tube), which
   a paper keeps apart when it estimates them separately. Galileya 2023 Table 2 records
