@@ -424,9 +424,12 @@ stopifnot(with(phases[!is.na(phases$incubation), ], all(latent <= incubation)))
 The simulated latent phase lands on the published median. The preclinical
 infectious phase is shorter than the published median, and the fraction of
 infected animals that go on to clinical signs
-(`r round(mean(!is.na(phases$incubation)), 2)`) is lower than the 12 of 16
-contact animals that developed disease in the experiment. Both have the same
-cause, which is set out under "Assumptions and deviations": the per-hour
+(`r round(mean(!is.na(phases$incubation)), 2)`) is lower than in the
+experiment, where 11 of the 12 infected contact animals developed lesions
+(the twelfth shed virus but was never scored). The model is therefore right
+that an infected animal can stay subclinical, but it makes that outcome far
+too common. Both discrepancies have the same cause, which is set out under
+"Assumptions and deviations": the per-hour
 process-noise term of the published equation is not encoded here, and in the
 published simulation it is what carries the serum load across its clinical
 threshold. These two quantities are therefore reported rather than gated.
@@ -508,8 +511,9 @@ tibble::tibble(ratio = seq(0.3, 1.2, by = 0.01)) |>
   clinical threshold, so in the published simulation the noise is what carries
   individual animals across it. Without the noise the preclinical infectious
   phase comes out near 1.1 days rather than the published 2.05, and about half
-  of the infected animals never reach clinical signs. Both quantities are
-  reported above and deliberately excluded from the vignette's assertions.
+  of the infected animals never reach clinical signs where the experiment saw
+  one of twelve stay subclinical. Both quantities are reported above and
+  deliberately excluded from the vignette's assertions.
 - **The donors' own trajectories cannot be reproduced.** In the deposited code
   an inoculated donor starts at a viral load of exactly zero, and logistic
   growth from zero stays at zero; the donors' infections are seeded entirely by
