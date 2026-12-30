@@ -1,0 +1,10 @@
+names:
+- bsa
+type: paper-named-param
+role: Body surface area as a fixed constant of the model.
+example_models:
+- Ippolito_2024_pacmilimab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+gloss: canonical body surface area as a fixed constant of the model
+section: Paper-named mechanistic parameters

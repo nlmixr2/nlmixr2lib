@@ -1,0 +1,10 @@
+names:
+- sainsert
+type: paper-named-param
+role: Growth (and exchange) area of a transwell insert membrane, i.e. the cross-sectional
+  area of the cell monolayer and of the insert membrane beneath it. Multiplies every
+  per-area flux of the barrier model (diffusive conductance, insert permeability,
+  per-area metabolism). The device sibling of `safilter`.
+example_models: TarnokiZach_2023_tb501_invitro.R
+gloss: canonical transwell insert-membrane area
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

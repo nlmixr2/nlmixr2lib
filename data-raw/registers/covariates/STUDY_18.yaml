@@ -1,0 +1,23 @@
+names:
+- STUDY_18
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in adult Study 18 (71754-2-C-018; n = 12, adults
+  with complex partial seizures, intensive sampling on Day 4) of the pooled vigabatrin
+  popPK analysis; 0 = otherwise. Time-fixed per subject.
+reference_category: 0 (any other study of the pooled vigabatrin popPK analysis).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` = 18 -- study number column of the sponsor''s pooled vigabatrin popPK
+    dataset (FDA Clinical Pharmacology Review of NDA 20-427 S011 / 22-006 S012, Tables
+    11-13).'
+  from: bullet
+example_models: FDA_2013_vigabatrin.R
+notes: Member of the `STUDY_<id>` auto-approve family; sibling vigabatrin study indicators
+  `STUDY_18`, `STUDY_24`, `STUDY_25`, `STUDY_97`, `STUDY_118`, `STUDY_192`, `STUDY_221`.
+  The bare study number follows the `STUDY_118` precedent; it names the vigabatrin
+  study only.
+gloss: canonical for vigabatrin adult intensive-sampling Study 18 (71754-2-C-018)
+  indicator
+section: Formulation / assay / study

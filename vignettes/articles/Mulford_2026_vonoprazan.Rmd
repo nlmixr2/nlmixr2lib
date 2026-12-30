@@ -135,7 +135,7 @@ rightmost column of Table 1").
 | Age centering 28 years | -- | Model Code `TVKA = TVKA * (AGE/28)**THETA(14)` (see Errata) |
 | Transit chain `ktr = 4/mtt` | -- | Results 3.1; Model Code `NT = 3`, `KTR = (NT+1)/MTT` |
 | Observation scaling `Cc = 1000 * central / vc` | -- | Model Code `S5 = VC/1000` |
-| `pma_tm50` = 47.3 weeks, `pma_hill` = 3.4 | `fixed()` | Methods 2.4.2, printed maturation equation (literature constants) |
+| `tmat50` = 47.3 weeks, `pma_hill` = 3.4 | `fixed()` | Methods 2.4.2, printed maturation equation (literature constants) |
 | `pma = AGE * 365.25/7 + 42` | -- | Methods 2.4.2 |
 
 ## The between-subject variability rows are standard deviations

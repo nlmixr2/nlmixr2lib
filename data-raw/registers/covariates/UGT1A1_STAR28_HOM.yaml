@@ -1,0 +1,25 @@
+names:
+- UGT1A1_STAR28_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary germline genotype indicator for the UGT1A1*28 homozygous-variant
+  group. 1 = subject carries two *28 alleles, i.e. the 7/7 diplotype at the (TA)n
+  dinucleotide repeat in the UGT1A1 promoter TATA box (rs8175347/rs3064744); 0 = otherwise
+  (the union of 6/6 wild-type homozygotes and 6/7 heterozygotes). Time-fixed per subject.
+  The extra TA repeat reduces UGT1A1 transcription, so 7/7 is the reduced-glucuronidation
+  stratum; it is the genotype underlying Gilbert syndrome and the historical predictor
+  of SN-38 exposure and hematological toxicity with nonliposomal irinotecan.
+reference_category: 0 (UGT1A1*28 non-7/7, i.e. 6/6 or 6/7).
+example_models: Adiwijaya_2017_irinotecan_liposomal.R
+notes: Follows the `<GENE>_STAR<allele>_<HET|HOM>` shape established by `UGT2B15_STAR2_HET`
+  / `UGT2B15_STAR2_HOM`; the star-allele form is used in preference to the `SNP_<GENE>_RS<rsid>`
+  family because the source papers report diplotypes (`6/6`, `6/7`, `7/7`) rather
+  than rsID genotypes, and because UGT1A1*28 has two rsIDs in circulation for the
+  same repeat polymorphism. A companion `UGT1A1_STAR28_HET` should be registered by
+  the first model that needs the 6/7 stratum separately; Adiwijaya 2017 pools 6/6
+  and 6/7 into the reference in its final model and only separates them in a sensitivity
+  analysis (its Table S11), which found the 6/7 and 7/7 clearances within 0.0% and
+  2.7% of 6/6.
+gloss: canonical for UGT1A1*28 7/7 homozygous-variant genotype indicator
+section: Concomitant / prior medication

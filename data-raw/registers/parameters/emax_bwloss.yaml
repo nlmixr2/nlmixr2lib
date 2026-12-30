@@ -1,0 +1,18 @@
+names:
+- emax_bwloss
+- emax_hba1cred
+type: paper-named-param
+role: Maximum attainable value of `bwloss` (% of baseline weight) and `hba1cred` (%
+  points) in a logistic approach-to-maximum ODE `d/dt(x) = k * E * (1 - x / emax_x)`.
+  The states start at zero, so the plateau level and the increment from baseline coincide,
+  as for `lemax_elf`; that is why these are `emax_<output>` and not `lrmax_<output>`.
+source_aliases:
+- alias: Emax_W
+  note: '`Emax_W` / `Emax_weight`, `Emax_A` / `Emax_HbA1c` -- Goryanin 2026 Table
+    2 / SBML.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: Positive by construction. The plateau does not depend on dose; only the approach
+  rate does.
+gloss: canonical plateau of a logistic approach-to-maximum response state
+section: Paper-named mechanistic parameters

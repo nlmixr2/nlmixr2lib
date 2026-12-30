@@ -1,0 +1,6 @@
+names:
+- fdepot
+type: bare-pk
+role: Fraction of dose absorbed via the depot (parallel-absorption models).
+gloss: canonical bare depot fraction
+section: Bare structural PK parameters

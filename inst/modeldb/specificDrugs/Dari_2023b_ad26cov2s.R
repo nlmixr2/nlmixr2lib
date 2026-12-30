@@ -28,6 +28,11 @@ Dari_2023b_ad26cov2s <- function() {
     "antibody",
     "antibody_periph"
   )
+  paper_specific_parameters <- c(
+    "k_ag",
+    "ke_s",
+    "lkab_s"
+  )
 
   compartmentData <- list(
     antigen = list(

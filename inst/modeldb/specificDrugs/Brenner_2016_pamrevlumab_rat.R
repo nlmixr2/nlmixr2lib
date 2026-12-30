@@ -117,7 +117,7 @@ Brenner_2016_pamrevlumab_rat <- function() {
     lvc <- log(0.01512); label("Plasma (central) volume shared by all plasma species (L)") # Table I, 'V, L' = 0.01512, CV 6.3%; 50.4 mL/kg for a 0.3 kg rat
 
     # --- Intact CTGF (W) disposition -------------------------------------
-    clw <- 0.09243; label("Plasma clearance of intact CTGF (L/h)") # Table I, 'CLW, L/h' = 0.09243, CV 3.7%
+    cl_ctgf <- 0.09243; label("Plasma clearance of intact CTGF (L/h)") # Table I, 'CLW, L/h' = 0.09243, CV 3.7%
     vwt <- 0.1160; label("Tissue volume for intact CTGF (L)") # Table I, 'VWT, L' = 0.1160, CV 13.0%
     clwt <- 1.380; label("Tissue clearance (elimination) of intact CTGF (L/h)") # Table I, 'CLWT, L/h' = 1.380, CV 9.5%
     cldw <- fixed(10); label("Distributional clearance of intact CTGF to tissue (L/h)") # Table I, 'CLdW, L/h' = 10, FIXED; set fast per Methods to force the very rapid initial phase of rhCTGF
@@ -151,7 +151,7 @@ Brenner_2016_pamrevlumab_rat <- function() {
     # parameters so the constraints cannot drift apart.
     # -------------------------------------------------------------------
     vc <- exp(lvc)
-    cln <- clw # Table I footnote a: CLN = CLW
+    cln <- cl_ctgf # Table I footnote a: CLN = CLW
     clabw <- clab # Table I footnote b: CLAb = CLAbW = CLAbN
     clabn <- clab # Table I footnote b: CLAb = CLAbW = CLAbN
     cldabn <- cldab # Table I footnote c: CLdAbN = CLdAb
@@ -168,7 +168,7 @@ Brenner_2016_pamrevlumab_rat <- function() {
     # reproduces the tabulated secondary estimates (Table I footnote e):
     #   kw = 0.02591 * (0.09243 + 10 * 1.380 / 11.380) = 0.03382 nmol/h
     #   kn = 0.09243 * 0.6572                          = 0.06075 nmol/h
-    kw <- bl_ctgf * (clw + cldw * clwt / (cldw + clwt)) # Supplement Eq. (11)
+    kw <- bl_ctgf * (cl_ctgf + cldw * clwt / (cldw + clwt)) # Supplement Eq. (11)
     kn <- cln * bl_ctgfn # Supplement Eq. (12)
 
     # -------------------------------------------------------------------
@@ -179,7 +179,7 @@ Brenner_2016_pamrevlumab_rat <- function() {
 
     # --- Intact CTGF, Supplement Eqs. (1)-(2) ---------------------------
     d/dt(target_ctgf) <- kw -
-      (clw + cldw) / vc * target_ctgf -
+      (cl_ctgf + cldw) / vc * target_ctgf -
       konw * cab * target_ctgf +
       koffw * complex_ctgf +
       cldw / vwt * target_ctgf_peripheral1

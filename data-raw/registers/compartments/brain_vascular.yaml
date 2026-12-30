@@ -1,0 +1,31 @@
+names:
+- brain_vascular
+role: 'Drug in cerebral capillary blood (volume `Vbv`, fed by cerebral blood flow
+  `CLbv` from systemic central) in hybrid physiology-based PK-PD models that resolve
+  the blood-brain barrier transport as two coupled states. In whole-CNS PBPK models
+  this is also the brain microvasculature: the intravascular space that exchanges
+  with systemic plasma at cerebral blood flow `q_brain` and is the donor compartment
+  for BOTH the blood-brain barrier and the blood-CSF barrier.'
+source_aliases:
+- alias: brain_MV
+  note: '`brain_MV`, `brainMV`, `MV`, `microvasculature`.'
+  from: header
+- alias: brainMV
+  note: '`brain_MV`, `brainMV`, `MV`, `microvasculature`.'
+  from: header
+- alias: MV
+  note: '`brain_MV`, `brainMV`, `MV`, `microvasculature`.'
+  from: header
+- alias: microvasculature
+  note: '`brain_MV`, `brainMV`, `MV`, `microvasculature`.'
+  from: header
+example_models:
+- Johnson_2011_olanzapine_rat.R
+- Saleh_2023_quinidine_mouse_pbpk.R
+notes: The LeiCNS-PK3.0 family's `brainMV` is this role, not a new one -- it holds
+  the total drug concentration in cerebral capillary blood and the unbound driving
+  concentration is `fu_plasma` times the total. A separate `brain_mv` canonical was
+  proposed during extraction of the LeiCNS mouse family and rejected as a synonym
+  of this entry.
+gloss: canonical brain vascular compartment
+section: Brain-region namespace

@@ -1,0 +1,17 @@
+names:
+- logit2p_hl
+- logit2p_lh
+- p_hl
+- p_lh
+type: paper-named-param
+role: Per-step probabilities of leaving the high state for the low state (`p_hl`)
+  and of leaving the low state for the high state (`p_lh`) in a two-state discrete-time
+  hidden Markov chain. The `logit2p` transform is `logit(2 p)`, so `p = expit(logit2p
+  + eta) / 2` is capped at 0.5.
+example_models: Jakobsson_2026_velsecorat.R
+notes: Ratified by the maintainers 2026-11-20 (PMC13245144). The probability is per
+  record of the chain, not per unit time, so the step must be stated in the model's
+  `description`. The `2` in the name records the 0.5 cap.
+gloss: canonical half-capped transition probabilities of a two-state discrete-time
+  hidden Markov model
+section: Paper-named mechanistic parameters

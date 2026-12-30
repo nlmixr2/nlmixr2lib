@@ -1,0 +1,28 @@
+names:
+- kgrow_prim
+- kgrow_sub
+type: paper-named-param
+role: First-order growth rate constants (1 / time) of an immunological biomarker during
+  the rising phase that follows an immunity-conferring event, in an exponential immunodynamic
+  model `dA/dt = kgrow * A` for `phi_m < t <= phi_m + tpeak_rise` and `dA/dt = -kdecay
+  * A` afterwards. `kgrow_prim` applies after the primary vaccination series (event
+  1) and `kgrow_sub` after every later event (breakthrough infection, booster, reinfection),
+  which the source fit constrains to share one value. Log-transformed primaries `lkgrow_prim`
+  / `lkgrow_sub`; etas `etalkgrow_prim` / `etalkgrow_sub`.
+source_aliases:
+- alias: k1a
+  note: '`k1a` (`kgrow_prim`), `k2a = k3a = k4a` (`kgrow_sub`) -- Liao 2026 Eq. 1
+    and Supplementary Table S2.'
+  from: bullet
+example_models:
+- Liao_2026_tozinameran_igg.R
+- Liao_2026_tozinameran_nab.R
+notes: '`_prim` / `_sub` name the event, not a subgroup of subjects: one subject passes
+  through both regimes, so these are not stratum levels and do not take the `<stem>_<level>`
+  reading. Distinct from `kgrow` (a life-cycle-anchored multiplication rate of a proliferating
+  population) and from `kin_prim` / `kin_sub` (a zero-order production rate). Pairs
+  with `kdecay_prim` / `kdecay_sub` and `tpeak_rise`. Ratified by the maintainers
+  with the Liao 2026 extraction (PMC13196138).'
+gloss: canonical first-order growth rates of an event-driven immune-response biomarker
+  after the primary and after later immunity-conferring events
+section: Paper-named mechanistic parameters

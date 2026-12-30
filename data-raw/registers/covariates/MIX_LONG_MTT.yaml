@@ -1,0 +1,43 @@
+names:
+- MIX_LONG_MTT
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for a two-class mixture
+  on the mean transit time (MTT) of a Savic-style transit-absorption chain. 1 = subject
+  classified to the long-MTT subpopulation (slower gamma-distributed absorption input;
+  MTT multiplied by a paper-specific factor greater than 1); 0 = subject classified
+  to the reference-MTT subpopulation. Not a measured clinical covariate -- the assignment
+  is the per-subject latent-class index from a NONMEM `$MIX` / `$MIXTURE` block. Time-fixed
+  per subject.
+reference_category: 0 (the reference-MTT majority class; 83.9 % of the Fimbo 2023
+  source cohort).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` / `MIXEST` -- NONMEM `$MIX` block class index in the Fimbo 2023
+    estimation run (`NSPOP=2`, `P(1) = THETA(11) = 0.1606` is the long-MTT class);
+    the binary indicator is `MIX_LONG_MTT = as.integer(MIXNUM == 1)`.'
+  from: bullet
+example_models: Fimbo_2023_ivermectin.R
+notes: 'Distinct from `MIX_LAGGED_ABS`, which encodes a lag-time-present vs lag-time-absent
+  absorption dichotomy (Bonate 2004, Frymoyer 2013) in models that carry an explicit
+  `alag()`; `MIX_LONG_MTT` is for mixtures on the mean transit time of a transit-compartment
+  chain, where there is no lag-time parameter at all and the delay is gamma-distributed.
+  Registering a separate canonical follows the standing instruction in the `MIX_PDI`
+  / `MIX_LAGGED_ABS` Notes that "mixture indicators from unrelated dichotomies should
+  register a new canonical name". The population probability of `MIX_LONG_MTT = 1`
+  is recorded per-model in `covariateData[[MIX_LONG_MTT]]$notes`; in Fimbo 2023 it
+  is 0.1606 (Table 2 row "Proportion of a subpopulation with a different typical MTT",
+  RSE 30 %, bootstrap median 0.15, 95 % CI 0.07-0.30). For typical-value simulation
+  set `MIX_LONG_MTT = 0` (the majority phenotype); for population simulation draw
+  `MIX_LONG_MTT ~ Bernoulli(p)` per subject. Because MTT shifts the shape and timing
+  of the absorption input but not its total area, this mixture moves Tmax and Cmax
+  while leaving AUC unchanged -- a useful sanity check when validating a model that
+  carries it. Scope: general because a two-class mixture on transit-chain MTT is a
+  recurring popPK device for cohorts with heterogeneous gastric emptying or formulation
+  dispersion, and future papers fitting a `$MIX` on MTT should reuse this canonical
+  rather than introducing per-drug names. Ratified canonically alongside the Fimbo
+  2023 ivermectin extraction.'
+gloss: 'canonical for binary mixture-model class indicator: long-mean-transit-time
+  vs reference-mean-transit-time absorption subpopulation'
+section: Occasion / period (IOV)

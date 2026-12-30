@@ -1,0 +1,32 @@
+names:
+- T_CONMED_LAST
+type: continuous
+scope: general
+units: h
+description: Time of the final administration of a co-administered perpetrator drug,
+  measured on the model integration axis (model time zero is the first dose of the
+  modelled drug). Time-fixed per subject. Used inside `model()` to locate the start
+  of the perpetrator effect's recovery -- for a mechanism-based inhibitor whose effect
+  persists one dosing interval past the last dose and then decays first-order, the
+  recovery clock is `t - (T_CONMED_LAST + tau)` for a perpetrator dosing interval
+  `tau`. Member of the auto-approved `T_<event>` family.
+source_aliases:
+- alias: stoptime
+  note: '`stoptime` -- Itohara 2026 NONMEM control stream (Data S1) carries `stoptime`
+    = `T_CONMED_LAST + 12 h`, i.e. the end of maximal inhibition (`tend`), and computes
+    `TAP = TIME - stoptime` floored at 0 as the recovery clock.'
+  from: bullet
+example_models: Itohara_2026_tacrolimus.R
+notes: 'Reference: enters as the offset of the perpetrator-recovery axis. General
+  scope. The partner of `T_CONMED` (time of the FIRST perpetrator dose, which switches
+  the interaction on); `T_CONMED` opens the interaction window and `T_CONMED_LAST`
+  opens its recovery. Both are time-fixed per subject and both are offsets on the
+  modelled-drug integration axis, not time-varying clocks. The `+ tau` offset (one
+  perpetrator dosing interval, e.g. 12 h for twice-daily nirmatrelvir/ritonavir) that
+  turns the last-dose time into the end of maximal inhibition is applied inside `model()`,
+  so the column itself carries only the last-dose time; a model that stores `tend`
+  directly should still name this column for the last dose and add the interval in
+  `model()` so the physical meaning is explicit.'
+gloss: canonical for time of the last perpetrator (concomitant) drug administration
+  relative to model time zero
+section: Occasion / period (IOV)

@@ -1,0 +1,21 @@
+names:
+- TUM_1P19Q_CODEL
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of tumour-cell 1p/19q chromosomal codeletion status.
+  1 = tumour carries the combined loss of the short arm of chromosome 1 (1p) and the
+  long arm of chromosome 19 (19q); 0 = non-codeleted tumour (intact 1p and/or 19q).
+  Time-fixed per subject (a somatic tumour-genotype call made at diagnosis, typically
+  by fluorescence in-situ hybridisation, comparative genomic hybridisation, or loss-of-heterozygosity
+  assay).
+reference_category: 0 (non-codeleted; intact 1p and/or 19q).
+example_models: Mazzocco_2015_temozolomide.R
+notes: Specific scope because the column encodes a brain-tumour-specific somatic chromosomal
+  alteration with mechanistic relevance to DNA-repair capacity in glioma cells; it
+  is not a generic "any tumour-chromosomal-alteration" indicator. The 1p/19q codeletion
+  is a defining molecular feature of oligodendrogliomas (per the 2016 WHO classification
+  of CNS tumours) and is mutually exclusive with TP53 missense mutation in the Mazzocco
+  2015 cohort (Ricard 2007, ref 12 of Mazzocco 2015).
+gloss: canonical for tumour 1p/19q chromosomal codeletion indicator
+section: Oncology

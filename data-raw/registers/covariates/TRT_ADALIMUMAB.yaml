@@ -1,0 +1,35 @@
+names:
+- TRT_ADALIMUMAB
+- TRT_APREMILAST
+- TRT_BIMEKIZUMAB
+- TRT_DEUCRAVACITINIB
+- TRT_ETANERCEPT
+- TRT_IXEKIZUMAB
+- TRT_RISANKIZUMAB
+- TRT_SECUKINUMAB
+- TRT_USTEKINUMAB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm treatment indicators: 1 = the trial arm received the
+  named drug (any dose), 0 = placebo or a different drug. A property of the published
+  trial arm in a model-based meta-analysis, not of an individual patient. Drug classes:
+  adalimumab and etanercept (anti-TNF), apremilast (PDE4 inhibitor), bimekizumab (anti-IL-17A/F),
+  deucravacitinib (TYK2 inhibitor), ixekizumab and secukinumab (anti-IL-17A), risankizumab
+  (anti-IL-23 p19), ustekinumab (anti-IL-12/23 p40).'
+reference_category: 0 (placebo arm, or an arm of a different drug).
+source_aliases:
+- alias: adalimumab
+  note: '`adalimumab`, `apremilast`, `bimekizumab`, `deucravacitinib`, `etanercept`,
+    `ixekizumab`, `risankizumab`, `secukinumab`, `ustekinumab` -- Javidi 2026 Data
+    S1 nlme code columns (''binary value which is 1 for rows of data of the treatment'').'
+  from: bullet
+example_models: Javidi_2026_psoriaticDisease_bridging_mbma.R
+notes: Specific scope. Named under the `TRT_<INN>` rule for MBMA trial-arm indicators
+  (maintainers' ruling of 2026-09-12; see the `TRT_BENRALIZUMAB` entry Notes); siblings
+  of the `TRT_ABATACEPT` ... `TRT_TOFACITINIB` batch. Distinct from the `CONMED_<INN>_DOSE`
+  per-administration dose columns of the He 2021 and Checchio 2017 psoriasis MBMAs,
+  which carry the dose rather than an indicator, and from the class-level `TRT_ANTITNF`
+  ... `TRT_TYK2_INHIBITOR` indicators.
+gloss: canonical for per-drug MBMA treatment-arm indicators of psoriatic-disease therapies
+section: Formulation / assay / study

@@ -1,0 +1,24 @@
+names:
+- lkst_amp
+- kst_amp
+- lkst_period
+- kst_period
+type: paper-named-param
+role: Parameters of a half-wave rectified sinusoidal gastric-emptying rate out of
+  `stomach` into `intestine`, `kst(t) = max(0, kst_amp * sin(2 * pi / kst_period *
+  time))`, representing periodic open-close cycles of the gastric pyloric valve. `kst_amp`
+  is the peak emptying rate amplitude (1 / time) and `kst_period` is the cycle period
+  (time). Log-transformed in `ini()` with the `l` prefix; bare inside `model()`.
+source_aliases:
+- alias: a
+  note: '`a`, `b` -- Babaev 2025 Supplementary Tables S1-S2 and S9 (`a = 3.685 1/h`
+    optimized) and BioModels `MODEL2504020001` (`b = 3.95 h` fixed).'
+  from: bullet
+example_models: Babaev_2025b_losartan.R
+notes: Extends canonical `lkst` (constant first-order gastric emptying rate constant)
+  using the register's `amp` and `<stem>_period` naming conventions (`lwamp_alt`,
+  `lamp_decline_egfr`, `e0_glucose_fourier_period`). Distinct from circadian baseline
+  oscillation parameters (`lamp`, `ltacro`, `lfcirc`), which oscillate a PD baseline
+  rather than a pyloric emptying rate.
+gloss: canonical amplitude and period of a sinusoidal gastric-emptying rate
+section: Neural-ODE (NODE) network parameters

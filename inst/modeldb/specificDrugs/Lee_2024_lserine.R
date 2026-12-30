@@ -6,6 +6,8 @@ Lee_2024_lserine <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c("dp_slope")
+
   compartmentData <- list(
     central = list(
       analyte = "L-serine (AST-001, exogenous only)",

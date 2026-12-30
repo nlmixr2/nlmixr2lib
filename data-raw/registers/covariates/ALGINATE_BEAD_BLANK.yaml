@@ -1,0 +1,19 @@
+names:
+- ALGINATE_BEAD_BLANK
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal inoculated intratracheally with sterile alginate beads carrying
+  no bacteria, prepared exactly as the beads of a chronic bead-embedded lung-infection
+  model; 0 = otherwise. Time-fixed per animal. The control that separates the effect
+  of the alginate matrix itself from the effect of infection. Mutually exclusive with
+  `DIS_PSEUDOMONAS_LUNG_ACUTE` and `DIS_PSEUDOMONAS_LUNG_CHRONIC`.
+reference_category: 0 (no blank-bead inoculation).
+example_models: Dias_2022_tobramycin_rat.R
+notes: 'Ratified 2026-10-02 with the `DIS_PSEUDOMONAS_LUNG_*` pair. Deliberately not
+  prefixed `DIS_`: a sterile-bead animal has no disease, and naming it as one would
+  mislabel the control arm. Named for the material rather than for the route so that
+  an agar-bead control (the other common bead matrix) registers an `AGAR_BEAD_BLANK`
+  sibling instead of overloading this column.'
+gloss: canonical for sterile alginate-bead intratracheal control (preclinical) indicator
+section: Infectious disease

@@ -1,0 +1,524 @@
+---
+title: "Docetaxel population PK and first-cycle neutropenia (FDA 1996, NDA 20-449)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Docetaxel population PK and first-cycle neutropenia (FDA 1996, NDA 20-449)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Clinical Pharmacology and Biopharmaceutics review of NDA 20-449
+(docetaxel, Taxotere; approved 14 May 1996) reprints the sponsor's population
+pharmacokinetic analysis of the first treatment cycle and the exposure-safety
+analyses built on it. Three models with complete printed estimates are
+packaged:
+
+* `FDA_1996_docetaxel` -- the sponsor's final population PK model (model
+  No. 5, NONMEM run 43; 547 patients). **Fitted by the sponsor** (R. Bruno and
+  L.B. Sheiner, Rhone-Poulenc Rorer report IBP/Biodyn 1835, July 1994); the FDA
+  reviewer (P.N. Zannikos) re-ran it on the submitted data and confirmed the
+  mean clearance and its variability.
+* `FDA_1996_docetaxel_neutropenia` -- logistic regression for grade IV
+  neutropenia in cycle 1 (534 patients). **Fitted by the sponsor** (Phase II
+  integrated PK/PD statistical report, 14 July 1994; SAS output reprinted in
+  the review).
+* `FDA_1996_docetaxel_fn` -- logistic regression for febrile neutropenia in
+  cycle 1 (533 patients, 21 events). Printed with its SAS output in the FDA
+  Biopharmaceutics review of the July 1995 amendment, on the sponsor's
+  PK/PD database. The review does not state outright whether the regression was
+  run by the sponsor or by the reviewers; its General Comment 2 says the
+  sponsor's febrile-neutropenia analyses "could not be verified".
+
+The model-building and validation of the population PK model were later
+published by Bruno et al. (J Pharmacokinet Biopharm 1996;24:153,
+doi:10.1007/BF02353487). That article was not consulted: every value here is
+from the FDA review. The library's other docetaxel PK models
+(`Kenmotsu_2017_docetaxel`, `Ozawa_2007_docetaxel`, `Netterberg_2017_docetaxel`)
+were fitted to other data. `Ozawa_2007_docetaxel` uses the same
+three-compartment structure, re-estimated in 62 Japanese patients.
+
+* Citation (PK): `r rxode2::rxode(readModelDb("FDA_1996_docetaxel"))$reference`
+* Description (PK): `r rxode2::rxode(readModelDb("FDA_1996_docetaxel"))$description`
+* Description (grade IV neutropenia): `r rxode2::rxode(readModelDb("FDA_1996_docetaxel_neutropenia"))$description`
+* Description (febrile neutropenia): `r rxode2::rxode(readModelDb("FDA_1996_docetaxel_fn"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020449Orig1s000rev.pdf>
+
+Page numbers below are pages of that 888-page PDF (the reviewer's own page
+numbers, where printed, are given as "reviewer page").
+
+# Population
+
+The population PK model was fitted to 547 adults with advanced solid tumours
+treated in the first cycle: 26 data-rich patients from two pivotal Phase I
+studies (70-115 mg/m^2) and 521 sparsely sampled Phase II patients (2-4
+samples each, mostly 100 mg/m^2 as a 1-h infusion, some 75 mg/m^2). It was
+built on an index set of 280 patients (sponsor Table 4, PDF p. 685), checked on
+a validation set of 267 (sponsor Table 9, PDF p. 690) and refitted on all 547.
+The mean covariates of the 547 patients (PDF p. 587) were BSA 1.78 m^2, age
+56 years, AAG 1.46 g/L and albumin 40.1 g/L; 5th-95th percentiles (sponsor
+Table 13, PDF p. 694) were BSA 1.47-2.16 m^2, age 39-71 years, AAG 0.8-2.6
+g/L and albumin 31-48 g/L. 294 of 547 were women. Only 18 patients (3.3%) had
+the HEP12 liver-test pattern (SGOT or SGPT > 60 IU/L and alkaline phosphatase
+> 300 IU/L). Race was not recorded in the European studies.
+
+The exposure-safety regressions used the Phase II PK/PD database of 577
+patients (the 521 Phase II patients of the PK analysis plus 56 more), each with
+a posterior Bayes clearance from model No. 5 (sponsor Table 14, PDF p. 694:
+mean 37.0 L/h, SD 12.3). Grade IV neutropenia occurred in 61.6% of 534
+evaluable patients and febrile neutropenia in 3.9% (21/533).
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 3 compartments, ADVAN5, CL and V1 with K12, K21, K13, K31; K10 = CL/V1 | -- | PDF p. 673 (reviewer page 60) |
+| CL = BSA (theta1 + theta7 AAG + theta8 AGE + theta9 ALB)(1 - theta14 HEP12) | -- | PDF p. 676 (reviewer page 63); p. 583 |
+| IIV exponential, residual proportional (constant CV) | -- | PDF p. 673 |
+| DIAG(5) Omega on CL, V1, K21, K13, K31 | -- | PDF p. 675 (reviewer page 62), p. 693 |
+| theta1, theta7, theta8, theta9, theta14 | 22.1, -3.55, -0.095, 0.225, 0.334 | Table 12 run 43 (PDF p. 693); Table 9 (p. 677); p. 583 |
+| V1, K12, K21, K13, K31 | 8.31 L, 1.07, 1.74, 1.28, 0.0787 /h | Table 12 run 43 (PDF p. 693) |
+| omega CL, V1, K21, K13, K31 | 33.5, 56.1, 131, 47.7, 14.7 % | Table 12 run 43 (PDF p. 693) |
+| sigma (proportional) | 20.5 % | Table 12 run 43 (PDF p. 693) |
+| Derived: CL, K10, Vss, alpha, beta, gamma, half-lives at mean covariates | 36.7 L/h, 4.42 /h, 149 L, 7.1, 1.4, 0.061 /h, 5.8 min, 29.7 min, 11.4 h | Table 12 (PDF p. 693) |
+| Covariate-effect table (CL per m^2 at 5th / 95th percentiles) | see below | Table 13 (PDF p. 694) |
+| Grade IV neutropenia logit: intercept, BASENEUT, PR_CHEMO, AAG, F1 | 2.3804, -0.1804, 0.6602, -1.7777, 1.4040 | Table 3 (PDF p. 718) |
+| F1 = mean CL / CLj | -- | PDF p. 710 (reviewer page 97) |
+| mean CL (numerator of F1) | 37.0 L/h | Table 14 (PDF p. 694); p. 742 |
+| Febrile neutropenia logit: intercept, AAG, AUC | -2.8369, -1.6731, 0.3310 | PDF p. 589 (reviewer page 15) |
+| Febrile neutropenia univariate splits | AUC < / >= 4.81: 1.5% / 6.5%; AAG < / >= 1.37: 5.6% / 2.3% | PDF p. 588 |
+
+# Closed-form checks of the PK model
+
+The sponsor tabulates secondary parameters "computed for mean values of
+covariates". With the mean covariates of the 547 patients the packaged model
+reproduces them exactly.
+
+```{r closed-form}
+mod_pk <- readModelDb("FDA_1996_docetaxel")
+p <- rxode2::rxode(mod_pk)$theta
+mean_cov <- c(BSA = 1.78, AGE = 56, AAG = 1.46, ALB = 40.1)
+
+cl_per_m2 <- function(AAG, AGE, ALB, HEPIMP = 0) {
+  (exp(p[["lcl"]]) + p[["e_aag_cl"]] * AAG + p[["e_age_cl"]] * AGE + p[["e_alb_cl"]] * ALB) *
+    (1 - p[["e_hepimp_cl"]] * HEPIMP)
+}
+cl_mean <- mean_cov[["BSA"]] * cl_per_m2(mean_cov[["AAG"]], mean_cov[["AGE"]], mean_cov[["ALB"]])
+vc <- exp(p[["lvc"]])
+k12 <- exp(p[["lk12"]]); k21 <- exp(p[["lk21"]])
+k13 <- exp(p[["lk13"]]); k31 <- exp(p[["lk31"]])
+k10 <- cl_mean / vc
+vss <- vc * (1 + k12 / k21 + k13 / k31)
+# Disposition rate constants: eigenvalues of the 3x3 rate matrix
+A <- matrix(c(-(k10 + k12 + k13), k21, k31,
+              k12, -k21, 0,
+              k13, 0, -k31), nrow = 3, byrow = TRUE)
+lam <- sort(-Re(eigen(A)$values), decreasing = TRUE)
+
+derived <- tibble::tibble(
+  Quantity = c("CL (L/h)", "K10 (1/h)", "Vss (L)", "alpha (1/h)", "beta (1/h)",
+               "gamma (1/h)", "t1/2 alpha (min)", "t1/2 beta (min)", "t1/2 gamma (h)"),
+  Model = c(cl_mean, k10, vss, lam, 60 * log(2) / lam[1:2], log(2) / lam[3]),
+  `Table 12` = c(36.7, 4.42, 149, 7.1, 1.4, 0.061, 5.8, 29.7, 11.4)
+) |>
+  mutate(`Difference (%)` = round(100 * (Model / `Table 12` - 1), 1),
+         Model = signif(Model, 3))
+knitr::kable(derived, caption = "Secondary parameters at the mean covariates versus sponsor Table 12, run 43.")
+stopifnot(all(abs(derived$`Difference (%)`) < 2))
+```
+
+Sponsor Table 13 gives the clearance predicted when one covariate moves to its
+5th or 95th percentile and the others stay at their means.
+
+```{r table13}
+tab13 <- tibble::tribble(
+  ~Covariate, ~Setting, ~AAG, ~AGE, ~ALB, ~BSA, ~HEPIMP, ~published, ~unit,
+  "mean patient", "-", 1.46, 56, 40.1, 1.78, 0, 20.6, "L/h/m^2",
+  "AAG", "0.8 g/L", 0.8, 56, 40.1, 1.78, 0, 23.3, "L/h/m^2",
+  "AAG", "2.6 g/L", 2.6, 56, 40.1, 1.78, 0, 16.6, "L/h/m^2",
+  "AGE", "39 years", 1.46, 39, 40.1, 1.78, 0, 22.2, "L/h/m^2",
+  "AGE", "71 years", 1.46, 71, 40.1, 1.78, 0, 19.2, "L/h/m^2",
+  "ALB", "31 g/L", 1.46, 56, 31, 1.78, 0, 18.6, "L/h/m^2",
+  "ALB", "48 g/L", 1.46, 56, 48, 1.78, 0, 22.4, "L/h/m^2",
+  "BSA", "1.47 m^2", 1.46, 56, 40.1, 1.47, 0, 30.3, "L/h",
+  "BSA", "2.16 m^2", 1.46, 56, 40.1, 2.16, 0, 44.6, "L/h",
+  "HEP12", "1", 1.46, 56, 40.1, 1.78, 1, 13.7, "L/h/m^2"
+) |>
+  mutate(
+    model = cl_per_m2(AAG, AGE, ALB, HEPIMP) * ifelse(unit == "L/h", BSA, 1),
+    `Difference (%)` = round(100 * (model / published - 1), 1),
+    model = round(model, 1)
+  )
+knitr::kable(select(tab13, Covariate, Setting, unit, published, model, `Difference (%)`),
+             caption = "Predicted clearance versus sponsor Table 13 (PDF p. 694).")
+stopifnot(all(abs(tab13$`Difference (%)`) < 2))
+```
+
+All rows agree to within rounding. The low-AAG row is 1.5% below the printed
+23.3 L/h/m^2; the sponsor's mean AAG for that table may have differed slightly
+from the 1.46 g/L printed with the simulated-profile figure.
+
+# Virtual cohort
+
+Covariates are drawn to match the cohort summaries above. They are drawn
+independently; the review prints no covariate correlations. Two arms of 200
+patients receive 100 or 75 mg/m^2 as a 1-h infusion.
+
+```{r cohort}
+rxode2::rxSetSeed(20449)
+n_per_arm <- 200
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+# Log-normal with arithmetic mean m and SD s.
+rlnorm_ms <- function(n, m, s) {
+  sdlog <- sqrt(log(1 + (s / m)^2))
+  rlnorm(n, log(m) - sdlog^2 / 2, sdlog)
+}
+make_arm <- function(dose_m2, id0) {
+  tibble::tibble(
+    id = id0 + seq_len(n_per_arm),
+    arm = paste0(dose_m2, " mg/m^2"),
+    dose_m2 = dose_m2,
+    BSA = rtrunc_norm(n_per_arm, 1.78, 0.20, 1.30, 2.50),
+    AGE = rtrunc_norm(n_per_arm, 56, 10, 25, 80),
+    AAG = rlnorm_ms(n_per_arm, 1.46, 0.55),
+    ALB = rtrunc_norm(n_per_arm, 40.1, 5.3, 25, 52),
+    HEPIMP = rbinom(n_per_arm, 1, 18 / 547),
+    NEUT = rlnorm(n_per_arm, log(4960), 0.45),
+    PRIOR_CHEMO = rbinom(n_per_arm, 1, 210 / 533)
+  )
+}
+cohort <- bind_rows(make_arm(100, 0), make_arm(75, n_per_arm)) |>
+  mutate(amt = dose_m2 * BSA)
+summary(select(cohort, BSA, AGE, AAG, ALB, NEUT))
+```
+
+# Simulation
+
+```{r simulate}
+obs_times <- c(0, 0.25, 0.5, 0.75, 1, 1.083, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 24, 36, 48, 72, 96)
+covs <- select(cohort, id, BSA, AGE, AAG, ALB, HEPIMP)
+dose_rows <- cohort |>
+  transmute(id, time = 0, evid = 1, amt, rate = amt / 1, cmt = "central")
+obs_rows <- tidyr::expand_grid(id = cohort$id, time = obs_times) |>
+  mutate(evid = 0, amt = 0, rate = 0, cmt = "central")
+events <- bind_rows(dose_rows, obs_rows) |>
+  left_join(covs, by = "id") |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod_pk, events, keep = c("BSA", "AAG"), returnType = "data.frame") |>
+  mutate(id = as.integer(as.character(id))) |>
+  left_join(select(cohort, id, arm, amt_dose = amt), by = "id")
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r vpc, fig.cap = "Simulated docetaxel concentrations (median and 5th-95th percentiles) after a 1-h infusion of 100 or 75 mg/m^2."}
+# Time zero is dropped from the plot only (log axis); PKNCA gets every row.
+sim[sim$time != 0, ] |>
+  group_by(arm, time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after start of infusion (h)", y = "Docetaxel (ug/mL)", colour = NULL, fill = NULL)
+```
+
+## Hepatic impairment scenario (review Figure 2)
+
+The review (PDF p. 587) shows model No. 5 profiles for the mean patient with
+normal liver tests at 100 mg/m^2 and with HEP12 = 1 at 100 and 75 mg/m^2, and
+states that 75 mg/m^2 in HEP12 patients gives a profile comparable to
+100 mg/m^2 in patients with normal liver tests. The curves themselves are not
+legible in the scanned review, so only the scenario and the AUC comparison are
+reproduced.
+
+```{r hep12, fig.cap = "Typical-patient profiles (BSA 1.78 m^2, AGE 56, AAG 1.46 g/L, ALB 40.1 g/L) for the hepatic-impairment scenario of the review's Figure 2."}
+scen <- tibble::tibble(
+  id = 1:3,
+  label = c("HEP12 = 0, 100 mg/m^2", "HEP12 = 1, 100 mg/m^2", "HEP12 = 1, 75 mg/m^2"),
+  HEPIMP = c(0, 1, 1), dose_m2 = c(100, 100, 75),
+  BSA = 1.78, AGE = 56, AAG = 1.46, ALB = 40.1
+) |>
+  mutate(amt = dose_m2 * BSA)
+ev_scen <- bind_rows(
+  transmute(scen, id, time = 0, evid = 1, amt, rate = amt, cmt = "central"),
+  tidyr::expand_grid(id = scen$id, time = seq(0, 7, by = 0.05)) |>
+    mutate(evid = 0, amt = 0, rate = 0, cmt = "central")
+) |>
+  left_join(select(scen, id, HEPIMP, BSA, AGE, AAG, ALB), by = "id") |>
+  arrange(id, time, desc(evid))
+sim_scen <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev_scen, returnType = "data.frame") |>
+  mutate(id = as.integer(as.character(id))) |>
+  left_join(select(scen, id, label), by = "id")
+ggplot(sim_scen, aes(time, Cc, colour = label)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Docetaxel (ug/mL)", colour = NULL)
+
+typ_cl <- scen$BSA * cl_per_m2(scen$AAG, scen$AGE, scen$ALB, scen$HEPIMP)
+auc_scen <- scen$amt / typ_cl
+knitr::kable(tibble::tibble(Scenario = scen$label, `CL (L/h)` = round(typ_cl, 1),
+                            `AUC (ug*h/mL)` = round(auc_scen, 2)))
+# 75 mg/m^2 with HEP12 = 1 gives 0.75 / (1 - 0.334) = 1.13 times the
+# normal-liver AUC at 100 mg/m^2.
+stopifnot(abs(auc_scen[3] / auc_scen[1] - 0.75 / (1 - 0.334)) < 1e-6)
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+doses <- cohort |>
+  transmute(id, time = 0, amt, arm, duration = 1)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | arm + id, route = "intravascular", duration = "duration")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, cl.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "cl.obs", "half.life")) |>
+  select(arm, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+On the same draws the NCA AUC must equal dose divided by the individual
+clearance, up to trapezoid and extrapolation error.
+
+```{r nca-vs-dose-cl}
+indiv_cl <- sim |>
+  group_by(id) |>
+  summarise(cl = first(cl), amt = first(amt_dose), .groups = "drop")
+chk <- nca_wide |>
+  left_join(indiv_cl, by = "id") |>
+  mutate(auc_closed = amt / cl, pct_diff = 100 * (aucinf.obs / auc_closed - 1))
+summary(chk$pct_diff)
+stopifnot(
+  abs(median(chk$pct_diff)) < 3,
+  quantile(abs(chk$pct_diff), 0.9) < 8
+)
+```
+
+## Comparison against published values
+
+Sponsor Table 14 (PDF p. 694) summarises the individual Bayes estimates of
+the 577 Phase II PK/PD patients: AUC mean 5.47 ug*h/mL at 100 mg/m^2 (n = 546)
+and 3.57 ug*h/mL at 75 mg/m^2 (n = 31), and clearance mean 37.0 L/h over all
+577 (not split by dose; used as the reference for both arms).
+
+```{r nca-compare}
+sim_mean <- nca_wide |>
+  group_by(arm) |>
+  summarise(aucinf.obs = mean(aucinf.obs), cl.obs = mean(cl.obs), .groups = "drop")
+published <- tibble::tribble(
+  ~arm, ~aucinf.obs, ~cl.obs,
+  "100 mg/m^2", 5.47, 37.0,
+  "75 mg/m^2", 3.57, 37.0
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean,
+  reference = published,
+  by = "arm",
+  params = c("aucinf.obs", "cl.obs"),
+  units = c(aucinf.obs = "ug*h/mL", cl.obs = "L/h")
+)
+knitr::kable(cmp, caption = "Mean NCA of the virtual cohort versus sponsor Table 14 (means of the posterior Bayes estimates).")
+attr(cmp, "footnote")
+
+# Structural gate: a transcription or unit error in the clearance regression
+# moves these means by tens of percent.
+stopifnot(
+  abs(sim_mean$aucinf.obs[sim_mean$arm == "100 mg/m^2"] / 5.47 - 1) < 0.15,
+  abs(mean(nca_wide$cl.obs) / 37.0 - 1) < 0.10
+)
+```
+
+The helper labels clearance "CL/F"; docetaxel is given intravenously, so it
+is CL. The simulated mean clearance runs about 7% above 37.0 L/h. That is
+expected: with log-normal IIV (omega 33.5%) the arithmetic mean of the
+individual clearances is about exp(0.112 / 2) = 1.06 times the typical value,
+whereas posterior Bayes estimates from 2-4 samples per patient are shrunk
+toward the typical value, which pulls their mean down.
+
+The 75 mg/m^2 patients of the trials were not a random subset (some had their
+dose reduced for liver-test abnormalities), so the 75 mg/m^2 row is shown for
+orientation only and is not asserted.
+
+# Exposure-safety models
+
+The individual clearance and AUC of each virtual patient feed the two
+logistic models, as the sponsor did with the posterior Bayes estimates.
+
+```{r er}
+mod_neut <- readModelDb("FDA_1996_docetaxel_neutropenia")
+mod_fn <- readModelDb("FDA_1996_docetaxel_fn")
+
+er_data <- cohort |>
+  left_join(select(indiv_cl, id, cl), by = "id") |>
+  mutate(CL_INDIV = cl, AUC_DOCETAXEL = amt / cl, time = 0, evid = 0)
+
+pred_neut <- rxode2::rxSolve(rxode2::zeroRe(mod_neut),
+  select(er_data, id, time, evid, NEUT, PRIOR_CHEMO, AAG, CL_INDIV),
+  returnType = "data.frame")
+pred_fn <- rxode2::rxSolve(rxode2::zeroRe(mod_fn),
+  select(er_data, id, time, evid, AAG, AUC_DOCETAXEL),
+  returnType = "data.frame")
+er <- er_data |>
+  left_join(transmute(pred_neut, id = as.integer(as.character(id)), p_neut = prob_neutropenia_grade4), by = "id") |>
+  left_join(transmute(pred_fn, id = as.integer(as.character(id)), p_fn = prob_febrile_neutropenia), by = "id")
+stopifnot(nrow(er) == nrow(cohort), !anyNA(er$p_neut), !anyNA(er$p_fn))
+
+# Closed form: the logistic models evaluated by hand on the same rows.
+f1 <- 37.0 / er$CL_INDIV
+p_neut_hand <- plogis(2.3804 - 0.1804 * er$NEUT / 1000 + 0.6602 * er$PRIOR_CHEMO - 1.7777 * er$AAG + 1.4040 * f1)
+p_fn_hand <- plogis(-2.8369 - 1.6731 * er$AAG + 0.3310 * er$AUC_DOCETAXEL)
+stopifnot(max(abs(er$p_neut - p_neut_hand)) < 1e-8, max(abs(er$p_fn - p_fn_hand)) < 1e-8)
+```
+
+The printed odds ratios are reproduced by the packaged coefficients:
+
+```{r odds-ratios}
+th_n <- rxode2::rxode(mod_neut)$theta
+th_f <- rxode2::rxode(mod_fn)$theta
+or_tab <- tibble::tibble(
+  Model = c(rep("Grade IV neutropenia", 4), rep("Febrile neutropenia", 2)),
+  Term = c("BASENEUT (per 10^9/L)", "PR_CHEMO", "AAG (per g/L)", "F1", "AAG (per g/L)", "AUC (per ug*h/mL)"),
+  `Odds ratio (model)` = round(exp(c(th_n[["e_neut_logit"]], th_n[["e_prior_chemo_logit"]],
+                                     th_n[["e_aag_logit"]], th_n[["e_f1_logit"]],
+                                     th_f[["e_aag_logit"]], th_f[["e_auc_logit"]])), 3),
+  `Odds ratio (printed)` = c(0.835, 1.935, 0.169, 4.072, 0.188, 1.392)
+)
+knitr::kable(or_tab)
+stopifnot(all(abs(or_tab$`Odds ratio (model)` - or_tab$`Odds ratio (printed)`) < 0.0015))
+```
+
+A logistic regression with an intercept reproduces the observed event rate as
+its mean prediction in the fitting data. Over a virtual cohort built from the
+reported summaries the mean predictions should therefore land near the observed
+61.6% grade IV neutropenia and 3.9% febrile neutropenia.
+
+```{r er-incidence}
+inc <- er |>
+  filter(dose_m2 == 100) |>
+  summarise(`Grade IV neutropenia` = mean(p_neut), `Febrile neutropenia` = mean(p_fn))
+knitr::kable(tibble::tibble(
+  Endpoint = names(inc),
+  `Mean predicted (100 mg/m^2 arm)` = round(unlist(inc), 3),
+  Observed = c(0.616, 0.039)
+))
+stopifnot(
+  abs(inc$`Grade IV neutropenia` - 0.616) < 0.10,
+  inc$`Febrile neutropenia` > 0.02, inc$`Febrile neutropenia` < 0.08
+)
+```
+
+```{r er-curves, fig.cap = "Model-predicted probabilities: febrile neutropenia against cycle-1 AUC (left) and grade IV neutropenia against F1 (right) at the 5th, 50th and 95th percentile AAG; other covariates at baseline neutrophils 4.96 x 10^9/L without prior chemotherapy."}
+grid <- tidyr::expand_grid(AAG = c(0.8, 1.37, 2.6), x = seq(0.5, 10, length.out = 60))
+curves <- bind_rows(
+  grid |> mutate(panel = "Febrile neutropenia vs AUC (ug*h/mL)",
+                 p = plogis(-2.8369 - 1.6731 * AAG + 0.3310 * x)),
+  grid |> filter(x <= 2.5) |>
+    mutate(panel = "Grade IV neutropenia vs F1 = 37.0 / CL",
+           p = plogis(2.3804 - 0.1804 * 4.96 - 1.7777 * AAG + 1.4040 * x))
+)
+ggplot(curves, aes(x, p, colour = factor(AAG))) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = NULL, y = "Probability", colour = "AAG (g/L)")
+```
+
+The review's univariate table (PDF p. 588) splits febrile-neutropenia
+incidence at the median AUC (4.81 ug*h/mL: 1.5% below, 6.5% at or above) and
+the median AAG (1.37 g/L: 5.6% below, 2.3% at or above). The same direction
+holds in the virtual cohort:
+
+```{r fn-splits}
+er100 <- filter(er, dose_m2 == 100)
+splits <- tibble::tibble(
+  Split = c("AUC < 4.81", "AUC >= 4.81", "AAG < 1.37", "AAG >= 1.37"),
+  `Mean predicted` = round(c(mean(er100$p_fn[er100$AUC_DOCETAXEL < 4.81]),
+                             mean(er100$p_fn[er100$AUC_DOCETAXEL >= 4.81]),
+                             mean(er100$p_fn[er100$AAG < 1.37]),
+                             mean(er100$p_fn[er100$AAG >= 1.37])), 3),
+  Observed = c(0.015, 0.065, 0.056, 0.023)
+)
+knitr::kable(splits)
+stopifnot(splits$`Mean predicted`[2] > splits$`Mean predicted`[1],
+          splits$`Mean predicted`[3] > splits$`Mean predicted`[4])
+```
+
+The predicted split is shallower than the observed one, as expected: in the
+fitted data high AUC and low AAG go together (AAG lowers clearance), while the
+virtual cohort draws them independently apart from the AAG effect on clearance,
+and the observed rates rest on only 21 events.
+
+# Assumptions and deviations
+
+* **IIV scale.** The sponsor reports the between-patient variability as omega
+  in percent for an exponential (constant-CV) model; the variances are taken as
+  (omega/100)^2. omega for K21 is 131%, so its log-normal spread is wide; this
+  is what was estimated.
+* **Albumin units.** The review notes that "ALB was normalized" without
+  saying how. Sponsor Table 13 shows the raw albumin in g/L enters the
+  regression (slope 0.224 L/h/m^2 per g/L between the 5th and 95th
+  percentiles), so no normalisation is applied. The simulated-profile legend
+  prints AAG and ALB in "g/dl", a slip for g/L.
+* **Hepatic impairment.** HEP12 is encoded with the general `HEPIMP` column;
+  its definition (SGOT or SGPT > 60 IU/L and alkaline phosphatase > 300 IU/L)
+  is in the model's covariate notes.
+* **PK factor F1.** F1 = mean CL / CLj with mean CL = 37.0 L/h, the mean of
+  the posterior Bayes clearances (Table 14). This matches the printed F1
+  percentiles (37.0/36.0 = 1.03, 37.0/59.8 = 0.62, 37.0/17.6 = 2.10).
+* **Logistic residual.** The regressions have a Bernoulli likelihood; the
+  additive residual SD of 0.001 on each probability exists only so rxode2 has
+  an error model, and is fixed.
+* **Baseline neutrophils.** The sponsor's BASENEUT is in 10^9/L; the model
+  takes the canonical `NEUT` in cells/mm^3 and divides by 1000.
+* **Virtual cohort.** Covariates are drawn independently from normal or
+  log-normal distributions with the reported means, SDs and percentiles. The
+  baseline-neutrophil spread (log-SD 0.45) and prior-chemotherapy rate
+  (210/533) are taken from the febrile-neutropenia univariate table; the
+  baseline-neutrophil SD is not printed and is assumed.
+
+## Analyses in the review that are not packaged
+
+* **Index-set model and alternative final models** (sponsor Tables 7 and 12):
+  earlier or competing fits on the same data, superseded by model No. 5.
+* **May 1995 re-analysis** (PDF p. 583): 535 patients with liver tests
+  normalised to the upper limit of normal; only the clearance coefficients are
+  printed (theta1 21.6, AAG -3.45, AGE -0.088, ALB 0.226, HEP12 0.268), so the
+  model cannot be rebuilt.
+* **FDA reviewer re-runs** (Table 1, PDF p. 683): model No. 5 refitted with
+  and without outliers and without the Phase I patients; only CL, V1 and their
+  variabilities are printed.
+* **Phase I sigmoid Emax fits** of the maximum percent neutrophil decrease
+  against AUC (studies TAX001 and TAX002, PDF pp. 615, 620, 635): not packaged
+  in this release.
+* **Tumour-response logistic regressions** (breast and lung, PDF p. 713) and
+  the **fluid-retention hazard model** (PDF p. 719): the response models
+  retained no PK term, and the fluid-retention Cox model has no printed
+  baseline hazard.
+* **Dexamethasone interaction analysis** (PDF p. 742): a comparison of
+  posterior Bayes clearances, not a new model.
+* **Pediatric clinical pharmacology review** (BPCA, second document of this
+  application): the sponsor fixed the adult parameters (MAXEVAL = 0) and the
+  FDA reviewer's population fits did not converge to a stable model, so there
+  is no pediatric model to package.

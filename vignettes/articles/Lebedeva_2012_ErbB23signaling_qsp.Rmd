@@ -295,9 +295,20 @@ theta <- mod$theta
 log_pars <- grep("^lk", names(theta), value = TRUE)
 # The 89 Table S2 parameters; the inhibitor-reaction constants carried from
 # the SBML file are not part of the analysis.
-gsa_pars <- setdiff(names(theta), c("k_9", "k57", "Kd_57", "k58", "Kd_58", "bpV", "LY"))
-# Paper (Table S2 / Fig. 3 / Fig. 6) name of each ini() parameter.
-paper_name <- function(x) sub("_tot$", "", sub("^lk", "k", x))
+gsa_pars <- setdiff(names(theta), c("k_9", "k57", "kd_57", "k58", "kd_58", "bpv", "ly"))
+# Paper (Table S2 / Fig. 3 / Fig. 6) name of each ini() parameter. The protein
+# totals are held lower case in ini() and the paper writes them as symbols, so
+# they are mapped by name, each as its own Table S2 row spells it; every other
+# parameter keeps its ini() spelling once the log prefix is dropped.
+paper_total <- c(
+  akt_tot = "Akt", e2_tot = "E2", e3_tot = "E3", erk_tot = "ERK",
+  gs_tot = "GS", mek_tot = "MEK", pi3k_tot = "PI3K", pi_tot = "PI",
+  pp2a_tot = "PP2A", pten_tot = "PTEN", raf_tot = "Raf",
+  rasgdp_tot = "RasGDP", shc_tot = "Shc"
+)
+paper_name <- function(x) {
+  ifelse(x %in% names(paper_total), unname(paper_total[x]), sub("^lk", "k", x))
+}
 
 # Set a parameter to a LINEAR value whichever scale it is stored on.
 set_linear <- function(df, par, value) {
@@ -349,15 +360,15 @@ published colour scale; `fig_upper` is the upper edge of the bin.
 fig6 <- tibble::tribble(
   ~par, ~noPer_upper, ~Per_upper,
   "PI", 3.0, 2.0, "k31", 2.0, 1.5, "E3", 1.5, 1.5, "PI3K", 1.5, 1.0,
-  "k28", 1.5, 1.0, "Akt", 1.0, 1.5, "k27", 1.0, 1.0, "E2", 0.5, 1.0,
-  "V40", 0.5, 1.5, "V35", 0.5, 2.5, "k55", 0.5, 0.5, "Kd_32", 0.5, 1.0,
-  "k3", 0.5, 0.5, "K_35", 0.5, 0.5, "k47", 0.5, 0.5, "K4", 0.5, 0.5,
+  "k_pi3k_activation", 1.5, 1.0, "Akt", 1.0, 1.5, "k27", 1.0, 1.0, "E2", 0.5, 1.0,
+  "vmax_40", 0.5, 1.5, "vmax_35", 0.5, 2.5, "k55", 0.5, 0.5, "kd_32", 0.5, 1.0,
+  "k3", 0.5, 0.5, "km_35_reverse", 0.5, 0.5, "k47", 0.5, 0.5, "km_4", 0.5, 0.5,
   "MEK", 0.5, 0.5, "k16", 0.5, 0.5, "k_50", 0.0, 0.5, "k50", 0.0, 0.0,
-  "Kd_49", 0.0, 1.0, "Kd_5", 0.0, 0.5, "k16_cat", 0.0, 0.0, "k32", 0.0, 0.0,
-  "k41", 0.0, 0.0, "Kd_2", 0.0, -0.5, "V4", 0.0, 0.0, "Ke_3", 0.0, 0.0,
-  "K35", 0.0, -0.5, "K_d31", 0.0, 0.0, "Kd_39", 0.0, -0.5, "K40", 0.0, -0.5,
-  "V_35", 0.0, -2.0, "k42", 0.0, -1.0, "PP2A", 0.0, -1.0, "k33", -0.5, -0.5,
-  "k34", -1.0, -0.5, "V30", -1.5, -1.0, "PTEN", -2.0, -1.0
+  "kd_49", 0.0, 1.0, "kd_5", 0.0, 0.5, "k16_cat", 0.0, 0.0, "k32", 0.0, 0.0,
+  "k41", 0.0, 0.0, "kd_2", 0.0, -0.5, "vmax_4", 0.0, 0.0, "keq_transphosphorylation", 0.0, 0.0,
+  "km_35", 0.0, -0.5, "k_d31", 0.0, 0.0, "kd_39", 0.0, -0.5, "km_40", 0.0, -0.5,
+  "vmax_35_reverse", 0.0, -2.0, "k42", 0.0, -1.0, "PP2A", 0.0, -1.0, "k33", -0.5, -0.5,
+  "koff_pten_pip2", -1.0, -0.5, "k_inactivation_pi3k", -1.5, -1.0, "PTEN", -2.0, -1.0
 )
 bin_dist <- function(x, upper) pmax(0, upper - 0.5 - x, x - upper)
 lsa_cmp <- fig6 |>
@@ -368,6 +379,10 @@ lsa_cmp <- fig6 |>
     noPer_dist = bin_dist(noPer, noPer_upper),
     Per_dist = bin_dist(Per, Per_upper)
   )
+# Every digitised Fig. 6 row has to find its parameter. A rename in ini() would
+# otherwise leave the row joined to nothing, and the comparison below would
+# quietly be over fewer parameters than it reports.
+stopifnot(!anyNA(lsa_cmp$noPer), !anyNA(lsa_cmp$Per))
 lsa_cmp |>
   transmute(par, noPer_bin, noPer = round(noPer, 2), Per_bin, Per = round(Per, 2)) |>
   rename(
@@ -394,7 +409,7 @@ stopifnot(
   # Results: with pertuzumab "LSA predicted the most sensitivity for the
   # parameters of PTEN-phospho-PTEN turnover (V35 and V_35), while the
   # sensitivity to total PTEN and PI3K dropped".
-  all(sort(rank_desc(abs(lsa$Per), c("V35", "V_35"))) == c(1, 2)),
+  all(sort(rank_desc(abs(lsa$Per), c("vmax_35", "vmax_35_reverse"))) == c(1, 2)),
   abs(lsa$Per[lsa$par == "PTEN"]) < abs(lsa$noPer[lsa$par == "PTEN"]),
   abs(lsa$Per[lsa$par == "PI3K"]) < abs(lsa$noPer[lsa$par == "PI3K"])
 )
@@ -429,29 +444,29 @@ the PRCC standard error at this size is about 0.03.
 ```{r gsa}
 bounds <- tibble::tribble(
   ~par, ~min, ~max,
-  "E3_tot", 10, 1000, "E2_tot", 10, 1000, "Shc_tot", 10, 1000,
-  "GS_tot", 10, 1000, "RasGDP_tot", 10, 1000, "Raf_tot", 10, 1000,
-  "MEK_tot", 1.01, 1000, "PP2A_tot", 1, 1000, "ERK_tot", 1.01, 1000,
-  "PI3K_tot", 10, 1000, "PI_tot", 10, 1000, "Akt_tot", 10, 1000,
-  "PTEN_tot", 1, 500, "k1", 0.0005, 0.05, "Kd_1", 60, 6000,
-  "k2", 1, 100, "Kd_2", 1, 100, "k3", 0.1, 10, "Ke_3", 0.01, 1,
-  "V4", 1, 100, "K4", 5, 500, "k5", 0.006, 0.6, "Kd_5", 0.1, 10,
-  "k6", 1.2, 120, "k_6", 0.3, 30, "k7", 3.61, 360, "Kd_7", 0.9, 90,
-  "k8", 1.2, 120, "Kd_8", 0.01, 1, "k9", 3.5, 350, "V10", 0.00101, 1,
-  "K10", 34.1, 3400, "k11", 0.6, 60, "K11", 0.018, 1.8, "V12", 0.3, 30,
-  "K12", 0.01, 1, "lk13", 0.1, 10, "K13", 1, 100, "k14", 0.0613, 60,
-  "K14", 5, 500, "k14_1", 0.0601, 6, "K14_1", 5, 500, "E_raf", 0.7, 70,
-  "k15", 0.21, 21, "K15", 0.1, 10, "k16", 0.00602, 6, "Kd_16", 0.1, 1,
+  "e3_tot", 10, 1000, "e2_tot", 10, 1000, "shc_tot", 10, 1000,
+  "gs_tot", 10, 1000, "rasgdp_tot", 10, 1000, "raf_tot", 10, 1000,
+  "mek_tot", 1.01, 1000, "pp2a_tot", 1, 1000, "erk_tot", 1.01, 1000,
+  "pi3k_tot", 10, 1000, "pi_tot", 10, 1000, "akt_tot", 10, 1000,
+  "pten_tot", 1, 500, "k1", 0.0005, 0.05, "kd_1", 60, 6000,
+  "k2", 1, 100, "kd_2", 1, 100, "k3", 0.1, 10, "keq_transphosphorylation", 0.01, 1,
+  "vmax_4", 1, 100, "km_4", 5, 500, "k5", 0.006, 0.6, "kd_5", 0.1, 10,
+  "k6", 1.2, 120, "k_6", 0.3, 30, "k7", 3.61, 360, "kd_7", 0.9, 90,
+  "k8", 1.2, 120, "kd_8", 0.01, 1, "k9", 3.5, 350, "vmax_10", 0.00101, 1,
+  "km_10", 34.1, 3400, "k11", 0.6, 60, "km_11", 0.018, 1.8, "vmax_12", 0.3, 30,
+  "km_12", 0.01, 1, "lk13", 0.1, 10, "km_13", 1, 100, "k14", 0.0613, 60,
+  "km_14", 5, 500, "k14_1", 0.0601, 6, "km_14_1", 5, 500, "e_raf", 0.7, 70,
+  "k15", 0.21, 21, "km_15", 0.1, 10, "k16", 0.00602, 6, "kd_16", 0.1, 1,
   "k16_cat", 0.501, 50, "k18", 0.501, 6, "k22", 0.501, 6, "k23", 0.12, 12,
-  "K23", 1, 100, "V24", 1, 20, "K24", 1, 100, "k27", 0.3, 30,
-  "Kd_27", 0.1, 10, "k28", 10, 1000, "k29", 1000, 20000,
-  "k_28", 0.00112, 10, "k_29", 0.00112, 100, "V30", 100, 5000,
-  "lk31", 0.003, 0.3, "K_d31", 10, 1000, "k32", 1000, 10000,
-  "Kd_32", 0.001, 0.1, "k33", 1.5, 150, "k34", 0.36, 36, "V35", 15, 1500,
-  "K35", 0.2, 20, "V_35", 15, 1500, "K_35", 0.201, 20, "k39", 100, 50000,
-  "Kd_39", 2.02, 2000, "V40", 10, 20000, "K40", 0.01, 1, "k41", 0.3, 30,
-  "Kd_41", 0.01, 1, "k42", 4.5, 450, "k43", 3, 300, "k47", 0.03, 30,
-  "k48", 0.0001, 0.01, "k49", 0.0003, 0.03, "Kd_49", 1000, 50000,
+  "km_23", 1, 100, "vmax_24", 1, 20, "km_24", 1, 100, "k27", 0.3, 30,
+  "kd_27", 0.1, 10, "k_pi3k_activation", 10, 1000, "k29", 1000, 20000,
+  "k_28", 0.00112, 10, "k_29", 0.00112, 100, "k_inactivation_pi3k", 100, 5000,
+  "lk31", 0.003, 0.3, "k_d31", 10, 1000, "k32", 1000, 10000,
+  "kd_32", 0.001, 0.1, "k33", 1.5, 150, "koff_pten_pip2", 0.36, 36, "vmax_35", 15, 1500,
+  "km_35", 0.2, 20, "vmax_35_reverse", 15, 1500, "km_35_reverse", 0.201, 20, "k39", 100, 50000,
+  "kd_39", 2.02, 2000, "vmax_40", 10, 20000, "km_40", 0.01, 1, "k41", 0.3, 30,
+  "kd_41", 0.01, 1, "k42", 4.5, 450, "k43", 3, 300, "k47", 0.03, 30,
+  "k48", 0.0001, 0.01, "k49", 0.0003, 0.03, "kd_49", 1000, 50000,
   "k50", 0.06, 6, "k_50", 0.0012, 0.12, "k51", 0.001, 0.1,
   "k53", 0.001, 0.1, "k55", 3, 300, "k56", 3, 300
 )
@@ -503,17 +518,17 @@ colour scale (-0.5 to 0.5; about +/- 0.03).
 ```{r fig3-digitised}
 fig3 <- tibble::tribble(
   ~par, ~noPer_pub, ~Per_pub,
-  "PI", 0.34, 0.24, "V40", 0.30, 0.24, "PI3K", 0.19, 0.19, "k31", 0.10, 0.19,
-  "V35", 0.10, 0.19, "k28", 0.14, 0.09, "k55", 0.09, 0.09, "E2", 0.09, 0.30,
-  "E3", 0.09, 0.30, "k29", 0.09, 0.04, "Kd_32", 0.09, 0.10, "k11", 0.09, 0.09,
-  "MEK", 0.09, 0.09, "Shc", 0.04, 0.09, "k27", 0.05, 0.19, "K4", 0.04, 0.09,
-  "k_50", 0.04, 0.19, "k3", 0.04, 0.10, "k50", 0.04, -0.26, "Kd_1", 0.04, -0.06,
-  "Kd_49", -0.04, 0.30, "Kd_2", -0.04, -0.26, "Ke_3", -0.04, -0.19,
-  "k16_cat", -0.04, -0.04, "V12", -0.06, -0.06, "k41", -0.06, -0.06,
-  "K_d31", -0.06, -0.06, "k9", -0.06, -0.06, "K35", -0.11, -0.11,
-  "k33", -0.11, -0.19, "Kd_39", -0.11, -0.20, "K40", -0.11, -0.20,
-  "k34", -0.11, -0.06, "V30", -0.19, -0.26, "Akt", -0.20, -0.11,
-  "V_35", -0.20, -0.35, "PP2A", -0.26, -0.20, "k42", -0.26, -0.26,
+  "PI", 0.34, 0.24, "vmax_40", 0.30, 0.24, "PI3K", 0.19, 0.19, "k31", 0.10, 0.19,
+  "vmax_35", 0.10, 0.19, "k_pi3k_activation", 0.14, 0.09, "k55", 0.09, 0.09, "E2", 0.09, 0.30,
+  "E3", 0.09, 0.30, "k29", 0.09, 0.04, "kd_32", 0.09, 0.10, "k11", 0.09, 0.09,
+  "MEK", 0.09, 0.09, "Shc", 0.04, 0.09, "k27", 0.05, 0.19, "km_4", 0.04, 0.09,
+  "k_50", 0.04, 0.19, "k3", 0.04, 0.10, "k50", 0.04, -0.26, "kd_1", 0.04, -0.06,
+  "kd_49", -0.04, 0.30, "kd_2", -0.04, -0.26, "keq_transphosphorylation", -0.04, -0.19,
+  "k16_cat", -0.04, -0.04, "vmax_12", -0.06, -0.06, "k41", -0.06, -0.06,
+  "k_d31", -0.06, -0.06, "k9", -0.06, -0.06, "km_35", -0.11, -0.11,
+  "k33", -0.11, -0.19, "kd_39", -0.11, -0.20, "km_40", -0.11, -0.20,
+  "koff_pten_pip2", -0.11, -0.06, "k_inactivation_pi3k", -0.19, -0.26, "Akt", -0.20, -0.11,
+  "vmax_35_reverse", -0.20, -0.35, "PP2A", -0.26, -0.20, "k42", -0.26, -0.26,
   "PTEN", -0.35, -0.26
 )
 gsa_cmp <- fig3 |> left_join(gsa, by = "par")
@@ -574,7 +589,7 @@ stopifnot(
   all(sign(gsa_cmp$noPer[strong_no]) == sign(gsa_cmp$noPer_pub[strong_no])),
   all(sign(gsa_cmp$Per[strong_per]) == sign(gsa_cmp$Per_pub[strong_per])),
   # Results: highest positive PRCC without the drug for PI and V40.
-  all(c("PI", "V40") %in% top_pos(gsa$noPer, 3)),
+  all(c("PI", "vmax_40") %in% top_pos(gsa$noPer, 3)),
   # Results: with pertuzumab, total ErbB2 and ErbB3 carry the highest
   # sensitivity (Figure 3: 0.30 each, up from 0.09). Asserted on magnitude
   # and on the gain over the no-drug PRCC rather than on rank: E2, E3, Kd_49
@@ -619,8 +634,8 @@ s_pre <- diff(s_pre$auc_pakt[s_pre$time %in% c(900, 4500)]) / 3600
 mod_sbml_k28 <- mod |> ini(k_28 = 0, k_29 = 0)
 mod_paper_eq <- mod |> model({
   v16 <- k16 * mekp * pp2a
-  v41 <- k41 * (akt_pi_p * pp2a - Kd_41 * akt_pi_p_pp2a)
-  v28 <- k28 * e23hp_pi3k - k_28 * e23hp_pi3ka
+  v41 <- k41 * (akt_pi_p * pp2a - kd_41 * akt_pi_p_pp2a)
+  v28 <- k_pi3k_activation * e23hp_pi3k - k_28 * e23hp_pi3ka
 })
 variants <- tibble(
   variant = c(
@@ -655,8 +670,8 @@ stopifnot(max(rel) < 0.02)
     constants (1/s), while in V20 and V45 the same parameters are
     dissociation constants (nM).
   - V28 (PI3K activation on the receptor): Additional File 1 prints
-    `k28 * [pE23H-PI3K] - k_28 * [pE23H-PI3K*]`; the SBML file has
-    `k28 * (E23HP_PI3K - k_28 * E23HP_PI3Ka)`, so `k_28` is unitless.
+    `k_pi3k_activation * [pE23H-PI3K] - k_28 * [pE23H-PI3K*]`; the SBML file has
+    `k_pi3k_activation * (E23HP_PI3K - k_28 * E23HP_PI3Ka)`, so `k_28` is unitless.
 
   At the nominal parameters the three together change `S_pAkt,n` and
   `S_pAktPer,n` by less than 1% (table above).

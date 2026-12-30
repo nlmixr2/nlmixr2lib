@@ -77,6 +77,8 @@ Bukkems_2023_lonoctocogAlfa_bleed <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgam_haz")
+
   compartmentData <- list(
     central = list(analyte = "lonoctocog alfa (FVIII activity)", units = "IU", specimen = "plasma", verified = TRUE),
     peripheral1 = list(

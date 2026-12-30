@@ -1,0 +1,22 @@
+names:
+- DOSE_VOXELOTOR_MG
+type: continuous
+scope: specific
+units: mg
+description: Nominal oral voxelotor dose level of the subject's treatment arm, in
+  mg, carried as a covariate because the whole-blood-to-plasma concentration ratio
+  falls with dose. Constant within an arm.
+source_aliases:
+- alias: dose
+  note: '`dose` -- Savic 2022 Table 2 row label ''Nominal dose on Rbp, (dose/900)^TH''.'
+  from: bullet
+example_models: Savic_2022_voxelotor.R
+notes: 'Reference: enters as `(DOSE_VOXELOTOR_MG / 900)^e_dose_bpr` on the whole-blood-to-plasma
+  ratio Rbp, with exponent -0.37 in the founding model, so Rbp is 17.2% lower at 1500
+  mg than at 900 mg at the same hematocrit. Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. A dedicated column rather than `podo()` because the source uses the NOMINAL
+  dose of the regimen, not the amount of the most recent dose record. Savic 2022 does
+  not say how its 500 mg twice-daily arm was coded (per administration or per day);
+  every other arm was once daily, so the two readings coincide for them.'
+gloss: canonical for the nominal voxelotor dose of the subject's regimen
+section: Drug exposure metrics

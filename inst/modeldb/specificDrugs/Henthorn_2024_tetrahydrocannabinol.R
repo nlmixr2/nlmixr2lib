@@ -12,6 +12,11 @@ Henthorn_2024_tetrahydrocannabinol <- function() {
     "delta-9-tetrahydrocannabinol and an active and inactive metabolite",
     "following controlled smoked cannabis administration. Br J Clin Pharmacol.",
     "2020;86:611-619 (reference 22 of Henthorn 2024; see the Table 3 footnote).",
+    "Also presented as Henthorn TK, Wang GS, Dooley G, Brooks-Russell A,",
+    "Wrobel J, Limbacher S, Kosnett M. Dose Estimation Utility in a Population",
+    "Pharmacokinetic Analysis of Inhaled Delta9-Tetrahydrocannabinol (THC)",
+    "Cannabis Market Products in Occasional and Daily Users. PAGE 32 (2024)",
+    "Abstr 10789 [www.page-meeting.org/?abstract=10789].",
     sep = " "
   )
   vignette <- "Henthorn_2024_tetrahydrocannabinol"

@@ -1,0 +1,32 @@
+names:
+- SBP
+type: continuous
+scope: general
+units: mmHg
+description: Subject systolic blood pressure, in mmHg. Captured at baseline or serially
+  during a study. Universal vital sign used in popPK / disease-progression models
+  where hemodynamic state serves as either (a) a prognostic covariate on non-PK endpoints
+  (overall survival, tumor dynamics), or (b) a covariate on clearance for drugs whose
+  disposition is sensitive to blood pressure. Document baseline-vs-time-varying status
+  per model in `covariateData[[SBP]]$notes`.
+source_aliases:
+- alias: SBP
+  note: '`SBP` -- source-paper column name; same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Terranova_2022_TGD_OS_gastric.R
+- Bienert_2010_propofol.R
+- Muir_2026_lactatedRingers_horse.R
+notes: 'Reference: used with power scaling `(SBP / ref)^exponent`, linear-deviation
+  forms `(1 + e * (SBP - ref))`, or additive-log forms `beta * log(SBP)`. Reference
+  values observed: 120 mmHg (Terranova 2022 avelumab JAVELIN Gastric 100 cohort median;
+  also the population-adult clinical normal midpoint). General scope because systolic
+  BP is a universally applicable vital sign. Sibling of `HR` (heart rate, beats/min)
+  and `DBP_REL` (relative change in diastolic BP from baseline, unitless). The two
+  BP siblings are physiologically related but independent covariate columns: some
+  source papers report SBP only, some report DBP or DBP-change only, some report both.
+  `SBP` here is the raw absolute value; if a future model needs a relative-change
+  (`SBP_REL`) or a diastolic sibling (`DBP`) it should register a new sibling canonical
+  rather than overloading this entry.'
+gloss: canonical for systolic blood pressure
+section: Vital signs

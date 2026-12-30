@@ -243,7 +243,7 @@ Choi_2025_efpeglenatide <- function() {
     # BIOA1 = exp(BIOF)/(1 + exp(BIOF)), BIOA2 = 1 - BIOA1.
     logitffo <- -1.11;   label("Logit of BIOA1, the dose fraction absorbed via the first-order bolus pathway (unitless)")  # Table 3 BIOF = -1.11 (RSE 27.59%); expit(-1.11) = 0.2479, matching the Table 3 derived row 'BIO A1 = 0.248' and its footnote a. The complement BIOA2 = 0.752 (Table 3 footnote b) is the transit-chain fraction.
     lmtt     <- log(2.680); label("Mean transit time of the delayed-absorption transit chain (h)")                            # Table 3 MTT = 2.680 h (RSE 13.47%)
-    lnn      <- log(5.520); label("Number of transit compartments N; continuous (unitless)")                                  # Table 3 N = 5.520 (RSE 22.28%); estimated as a continuous quantity via the analytical Savic 2007 input form, so a non-integer value is expected
+    lntr      <- log(5.520); label("Number of transit compartments N; continuous (unitless)")                                  # Table 3 N = 5.520 (RSE 22.28%); estimated as a continuous quantity via the analytical Savic 2007 input form, so a non-integer value is expected
 
     # ---- Covariate effects. Continuous covariates enter as a power
     # function normalized to the approximate population median (Eq. 11);
@@ -288,7 +288,7 @@ Choi_2025_efpeglenatide <- function() {
     vp  <- exp(lvp + etalvp)
     q   <- exp(lq)
     mtt <- exp(lmtt + etalmtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
 
     # Bolus (first-order) dose fraction BIOA1; the transit chain carries
     # the complement BIOA2 = 1 - ffo (Choi 2025 Eq. 7).
@@ -306,7 +306,7 @@ Choi_2025_efpeglenatide <- function() {
     #   drains into central at the shared rate ka.
     # central / peripheral1: two-compartment linear disposition with
     #   first-order elimination.
-    d/dt(depot)       <- transit(nn, mtt, 1 - ffo) - ka * depot
+    d/dt(depot)       <- transit(ntr, mtt, 1 - ffo) - ka * depot
     d/dt(central)     <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 

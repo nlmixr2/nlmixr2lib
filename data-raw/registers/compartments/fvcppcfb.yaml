@@ -1,0 +1,31 @@
+names:
+- fvcppcfb
+role: Change from baseline in forced vital capacity percent predicted, used as the
+  modelled endpoint by models whose structural equation targets the change score directly
+  rather than the absolute percent-predicted value. Companion to `fvcpp`, which holds
+  the absolute value. In a model-based meta-analysis of placebo-controlled trials
+  the modelled quantity is usually the PLACEBO-CORRECTED change from baseline -- the
+  active-minus-placebo difference, the paper's "double delta" -- which is a further
+  contrast on top of the change score; whether a given model's output is the plain
+  or the placebo-corrected change must be stated in that model's `description` and
+  cannot be read off the name.
+source_aliases:
+- alias: fvcppcfb
+  note: '`dFVC%pred`, `change from baseline %predicted FVC`, `D%predicted FVC`, `DD
+    %pred FVC` -- translate to `fvcppcfb`.'
+  from: header
+example_models:
+- Chan_2017_ipf_fvc_mbma.R
+- Vaskeikina_2026_systemicSclerosis_mbma.R
+notes: 'Formed by applying the library-wide `<state>cfb` change-from-baseline convention
+  (maintainers'' ruling of 2026-09-11, PMC11997835; see `bcvacfb`) to the registered
+  `fvcpp` state, so the name is determined by two existing rulings rather than newly
+  minted. Dimensionless, **signed**, and typically NEGATIVE in untreated fibrosing-ILD
+  cohorts because FVC declines -- so a treatment benefit is a less-negative value,
+  and sign-sensitive validation assertions must not assume positivity. For a placebo-corrected
+  output the sign flips meaning again: there a POSITIVE value is benefit, because
+  the placebo decline has already been subtracted. Distinct from `fvcpp` (absolute)
+  and `fvcz` (Z-score standardised); converting between the change score and the absolute
+  state requires the arm''s own baseline, which is carried as the covariate `FVC_PCTPRED`.'
+gloss: canonical change-from-baseline FVC percent predicted
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,478 @@
+---
+title: "Efpeglenatide nausea/vomiting RTTE (Seo 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Efpeglenatide nausea/vomiting RTTE (Seo 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui_ob <- rxode2::rxode(readModelDb("Seo_2026_efpeglenatide_nv_obesity"))
+ui_tot <- rxode2::rxode(readModelDb("Seo_2026_efpeglenatide_nv_total"))
+
+# Typical-value copies (PK between-subject variability removed); the hazard
+# models themselves carry no random effects.
+mod_ob <- readModelDb("Seo_2026_efpeglenatide_nv_obesity") |> rxode2::zeroRe()
+mod_tot <- readModelDb("Seo_2026_efpeglenatide_nv_total") |> rxode2::zeroRe()
+```
+
+* Citation: `r ui_ob$reference`
+* Obesity (primary) model: `r ui_ob$description`
+* Total (exploratory) model: `r ui_tot$description`
+* Article: <https://doi.org/10.3389/fphar.2026.1846164>
+
+Seo 2026 describes nausea or vomiting after subcutaneous efpeglenatide, a
+long-acting Fc-fused GLP-1 receptor agonist, with a repeated time-to-event
+(RTTE) model. The analysis is sequential: each participant's empirical-Bayes
+PK parameters from the Choi 2025 population PK model
+(`modellib("Choi_2025_efpeglenatide")`) were fixed, and the hazard was driven
+by the resulting concentration and cumulative AUC. Both packaged models
+therefore embed the Choi 2025 PK model with its parameters fixed.
+
+The hazard has three parts (Seo 2026 Eq. 1):
+
+* a constant baseline hazard `theta0`;
+* a non-drug effect `exp(-ktol * t)` added to the **log** hazard, equal to 1
+  at the first dose and decaying with time `t` since the first dose (Eq. 2);
+* a drug effect whose potency is reduced by tolerance that develops with the
+  cumulative AUC, `TOLmax * AUC / (TC50 + AUC)`.
+
+The two models differ in the drug effect:
+
+* **Obesity model** (primary; non-diabetic participants with obesity,
+  HM-EXC-205): log-linear, `tol * Slope * log(Cc + Intercept)`, with tolerance
+  on the slope (Eq. 3).
+* **Total model** (exploratory; all six studies): Emax,
+  `Emax * tol1 * Cc / (EC50 * tol2 + Cc)`, with tolerance lowering Emax and
+  raising EC50 through a shared TC50 (Eq. 4, Supplementary Material S4 Eq. 5).
+
+Both expose `hazard` (events/h), `cumhaz` and `sur = exp(-cumhaz)`.
+Because the RTTE hazard does not depend on earlier events, `cumhaz(t)` is the
+expected number of nausea or vomiting events up to `t`, and `1 - sur` is the
+probability of at least one event, the quantity Seo 2026 plots as the
+"cumulative occurrence probability". Time zero must be the first dose.
+
+# Population
+
+The obesity model was developed in study HM-EXC-205: 265 non-diabetic adults
+with obesity (BMI >= 30 kg/m^2, or >= 27 kg/m^2 with an obesity-related
+comorbidity; BMI > 42 kg/m^2 and diabetes excluded), 205 on efpeglenatide
+(4 or 6 mg weekly, or 6 or 8 mg every two weeks) and 60 on placebo, followed
+for about 183 days (Seo 2026 Tables 1 and 2). They had 414 nausea or vomiting
+events; 118/205 treated and 12/60 placebo participants had at least one
+(Table 4).
+
+The total model pooled all six studies (one phase 1, five phase 2): 678
+participants (498 efpeglenatide, 180 placebo), 413 with type 2 diabetes
+(obesity status not determined) and the 265 of HM-EXC-205, with 672 events
+(Tables 1 and 4). Doses ranged from 0.3 to 16 mg weekly, every two weeks or
+every four weeks, plus a single-dose study of 2-100 ug/kg.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Hazard structure, log h = log(theta0) + f_nd + f_d | -- | Seo 2026 Eq. 1 |
+| Non-drug effect f_nd = exp(-ktol t), maximum 1 | -- | Eq. 2; Supplementary Material S4 Eq. 1 |
+| Obesity drug effect tol * Slope * log(Cp + Intercept) | -- | Eq. 3; S4 Eq. 2 |
+| Obesity tolerance tol = 1 - TOLmax AUC / (TC50 + AUC) | -- | S4 Eq. 4 |
+| Total drug effect Emax tol1 Cp / (EC50 tol2 + Cp) | -- | Eq. 4; S4 Eq. 3 |
+| Total tolerance tol1 = 1 - TOLmax1 f, tol2 = 1 + TOLmax2 f, f = AUC / (TC50 + AUC) | -- | S4 Eq. 5 |
+| Cumulative AUC = integral of Cc from first dose | -- | Figure 1 legend, A(5) |
+| Obesity `lhaz_base` (theta0) | 0.000153 1/h | Table 5 |
+| Obesity `lkdecay` (theta_ktol) | 0.0208 1/h | Table 5 |
+| Obesity `lslope` (theta_Slope) | 0.627 | Table 5 |
+| Obesity `lcc_offset` (theta_Intercept) | 0.634 ng/mL | Table 5 |
+| Obesity `tolmax_slope` (theta_TOLmax_slope) | 0.996 | Table 5 |
+| Obesity `lauc50` (theta_TC50) | 109,872 h*ng/mL | Table 5 |
+| Total `lhaz_base` (theta0) | 0.0000702 1/h | Table 5 |
+| Total `lkdecay` (theta_ktol) | 0.0117 1/h | Table 5 |
+| Total `lemax` (theta_Emax) | 5.22 | Table 5 |
+| Total `lec50` (theta_EC50) | 81.0 ng/mL | Table 5 |
+| Total `tolmax_emax` (theta_TOLmax1) | 0.829 | Table 5 |
+| Total `tolmax_ec50` (theta_TOLmax2) | 0.996 | Table 5 |
+| Total `lauc50` (theta_TC50) | 109,872 h*ng/mL | Table 5 |
+| PK structure and all PK parameters, IIV, residual error (fixed) | see Choi 2025 | Choi 2025 Table 3, via `modellib("Choi_2025_efpeglenatide")` |
+
+# Helpers
+
+```{r helpers}
+tau <- 168 # one week, h
+
+# One subject's event table: `doses` is the weekly (or every `every` weeks)
+# dose sequence in mg; observations on the central state on an hourly grid.
+make_regimen <- function(doses, every = 1, weeks = 48, wt = 96, diab = 0,
+                         obs = seq(0, weeks * tau, by = 1), id = 1L) {
+  dose_t <- (seq_along(doses) - 1) * every * tau
+  d <- dplyr::bind_rows(
+    data.frame(id = id, time = dose_t, evid = 1L, amt = doses, cmt = "depot"),
+    data.frame(id = id, time = obs, evid = 0L, amt = 0, cmt = "central")
+  )
+  d <- d[order(d$time, -d$evid), ]
+  d$WT <- wt
+  d$DIS_DIAB <- diab
+  d
+}
+
+# Seo 2026 Table 3: the nine 48-week dosing scenarios (weekly doses, mg).
+scenarios <- list(
+  "Case 1" = c(2, 2, 4, 4, 6, 6, 8, 8, rep(10, 40)),
+  "Case 2" = c(2, 2, 4, 4, rep(6, 44)),
+  "Case 3" = c(2, 2, 4, 4, rep(6, 10), 8, 8, rep(10, 32)),
+  "Case 4" = c(2, 2, 4, 4, 6, 6, 6, 6, 8, 8, 8, 8, rep(10, 36)),
+  "1 mg weekly" = rep(1, 48),
+  "2 mg weekly" = rep(2, 48),
+  "10 mg weekly" = rep(10, 48),
+  "6 mg weekly" = rep(6, 48),
+  "8 mg weekly" = rep(8, 48)
+)
+stopifnot(all(lengths(scenarios) == 48))
+
+ev_sc <- dplyr::bind_rows(lapply(seq_along(scenarios), function(i) {
+  make_regimen(scenarios[[i]], id = i) |>
+    dplyr::mutate(scenario = names(scenarios)[i])
+}))
+stopifnot(!anyDuplicated(unique(ev_sc[, c("id", "time", "evid")])))
+
+sim_ob <- rxode2::rxSolve(mod_ob, ev_sc, keep = "scenario", returnType = "data.frame") |>
+  dplyr::mutate(week = time / tau, p_nv = 1 - sur)
+sim_tot <- rxode2::rxSolve(mod_tot, ev_sc, keep = "scenario", returnType = "data.frame") |>
+  dplyr::mutate(week = time / tau, p_nv = 1 - sur)
+```
+
+All typical-value simulations use a 96 kg participant without diabetes, the
+median body weight of the obesity population used for the Choi 2025
+reference subject.
+
+# Replicate published results
+
+## Cumulative probability by week (Supplementary Material S6)
+
+Seo 2026 Supplementary Material S6 tabulates the obesity model's predicted
+cumulative probability of nausea or vomiting, by week, for each scenario.
+These are medians over simulated populations of 678 participants with their
+individual PK; the comparison below uses the typical 96 kg participant.
+
+```{r s6}
+s6 <- tibble::tribble(
+  ~scenario,      ~w1,    ~w2,    ~w3,    ~w4,    ~w8,    ~w12,   ~w16,
+  "Case 1",       0.3689, 0.5531, 0.6490, 0.6956, 0.7657, 0.7984, 0.8226,
+  "Case 2",       0.3689, 0.5531, 0.6490, 0.6956, 0.7658, 0.7993, 0.8243,
+  "Case 3",       0.3689, 0.5531, 0.6490, 0.6956, 0.7658, 0.7993, 0.8244,
+  "Case 4",       0.3689, 0.5531, 0.6490, 0.6956, 0.7658, 0.7992, 0.8238,
+  "1 mg weekly",  0.2769, 0.4707, 0.5932, 0.6689, 0.7983, 0.8483, 0.8781,
+  "2 mg weekly",  0.3689, 0.5531, 0.6447, 0.6952, 0.7804, 0.8208, 0.8484,
+  "10 mg weekly", 0.5280, 0.6044, 0.6349, 0.6541, 0.7036, 0.7391, 0.7685,
+  "6 mg weekly",  0.4957, 0.6081, 0.6499, 0.6746, 0.7296, 0.7652, 0.7934,
+  "8 mg weekly",  0.5165, 0.6076, 0.6424, 0.6636, 0.7150, 0.7504, 0.7793
+) |>
+  tidyr::pivot_longer(-scenario, names_to = "week", values_to = "published") |>
+  dplyr::mutate(week = as.numeric(sub("w", "", week)))
+
+cmp_s6 <- sim_ob |>
+  dplyr::filter(week %in% unique(s6$week)) |>
+  dplyr::select(scenario, week, simulated = p_nv) |>
+  dplyr::inner_join(s6, by = c("scenario", "week")) |>
+  dplyr::mutate(diff = simulated - published)
+stopifnot(nrow(cmp_s6) == nrow(s6))
+
+cmp_s6 |>
+  dplyr::mutate(cell = sprintf("%.3f (%.3f)", simulated, published)) |>
+  dplyr::select(scenario, week, cell) |>
+  tidyr::pivot_wider(names_from = week, values_from = cell, names_prefix = "Week ") |>
+  dplyr::rename("Scenario" = scenario) |>
+  knitr::kable(caption = "Obesity model, typical 96 kg participant: simulated 1 - S(t) (Seo 2026 Supplementary Material S6 value in parentheses).")
+
+# The solve is deterministic (no random effects), so the bounds below are
+# exact on every machine. The residual differences are the gap between a
+# typical participant and the median over the authors' 678 individual PK
+# profiles.
+stopifnot(
+  median(abs(cmp_s6$diff)) < 0.01,
+  max(abs(cmp_s6$diff)) < 0.02
+)
+```
+
+All 63 cells agree to within `r sprintf("%.3f", max(abs(cmp_s6$diff)))`
+(median absolute difference `r sprintf("%.4f", median(abs(cmp_s6$diff)))`),
+which confirms the hazard structure: the non-drug effect added on the log
+scale, the natural logarithm in the log-linear term, cumulative AUC in h*ng/mL
+as the tolerance driver, and the coupling to the Choi 2025 PK model.
+
+## Figure 3: scenario profiles (obesity model)
+
+```{r fig3, fig.height = 6}
+sim_ob |>
+  dplyr::filter(time %% 24 == 0) |>
+  dplyr::select(scenario, week, `Cumulative occurrence probability` = p_nv, `Event-free probability` = sur) |>
+  tidyr::pivot_longer(-c(scenario, week)) |>
+  ggplot(aes(week, value, colour = scenario)) +
+  geom_line() +
+  facet_wrap(~name, ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 48, by = 4)) +
+  labs(x = "Time (weeks)", y = "Probability", colour = NULL,
+       caption = "Replicates Figure 3 of Seo 2026 (typical 96 kg participant).")
+```
+
+As in the paper, Cases 1-4 and the 2 mg weekly regimen share the first two
+weeks, the high fixed doses rise fastest and then flatten earliest, and the
+1 mg weekly regimen ends highest because tolerance develops slowly.
+
+## Table 7: time to 50% and 90% tolerance
+
+Seo 2026 reads TC50 and TC90 off the simulated median cumulative AUC: the
+times at which it crosses TC50 = 109,872 h*ng/mL and TC90 = 9 x TC50
+(Eq. 5 with a Hill coefficient of 1).
+
+```{r table7}
+tc50 <- 109872
+t7 <- tibble::tribble(
+  ~scenario,      ~tc50_pub_d, ~tc90_pub_wk,
+  "Case 1",       22.30,       9.30,
+  "Case 2",       22.30,       10.00,
+  "Case 3",       22.30,       10.01,
+  "Case 4",       22.30,       9.80,
+  "1 mg weekly",  5.89 * 7,    40.20,
+  "2 mg weekly",  25.08,       20.98,
+  "10 mg weekly", 9,           5.44,
+  "6 mg weekly",  12.29,       8.05,
+  "8 mg weekly",  10.25,       6.43
+)
+
+cross <- sim_ob |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    tc50_sim_d = time[which(auc_central >= tc50)[1]] / 24,
+    tc90_sim_wk = time[which(auc_central >= 9 * tc50)[1]] / tau,
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(t7, by = "scenario") |>
+  dplyr::mutate(
+    pct_tc50 = 100 * (tc50_sim_d / tc50_pub_d - 1),
+    pct_tc90 = 100 * (tc90_sim_wk / tc90_pub_wk - 1)
+  )
+stopifnot(nrow(cross) == 9, !anyNA(cross$tc90_sim_wk))
+
+cross |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "TC50 sim (days)" = tc50_sim_d, "TC50 Seo 2026 (days)" = tc50_pub_d, "TC50 % diff" = pct_tc50,
+    "TC90 sim (weeks)" = tc90_sim_wk, "TC90 Seo 2026 (weeks)" = tc90_pub_wk, "TC90 % diff" = pct_tc90
+  ) |>
+  knitr::kable(caption = "Time to 50% and 90% of maximum tolerance, typical participant vs Seo 2026 Table 7.")
+
+stopifnot(
+  abs(median(cross$pct_tc50)) < 15,
+  max(abs(cross$pct_tc50)) < 25,
+  abs(median(cross$pct_tc90)) < 20
+)
+```
+
+The typical participant reaches each threshold about 3-14% earlier than the
+paper's population median, consistent with the steady-state Cmax below
+being about 16% higher: the paper simulated all 678 participants' own PK,
+which includes the 413 participants with type 2 diabetes whose CL/F is
+1.375-fold higher in Choi 2025.
+
+## Steady-state exposure (PKNCA)
+
+```{r pknca}
+fixed_doses <- c("1 mg weekly", "2 mg weekly", "6 mg weekly", "8 mg weekly", "10 mg weekly")
+conc <- sim_ob |>
+  dplyr::filter(scenario %in% fixed_doses, !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment = scenario)
+doses <- ev_sc |>
+  dplyr::filter(evid == 1, scenario %in% fixed_doses) |>
+  dplyr::select(id, time, amt, treatment = scenario)
+
+conc_o <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+dose_o <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id, doseu = "mg")
+int_ss <- data.frame(start = 47 * tau, end = 48 * tau, cmax = TRUE, auclast = TRUE)
+res_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_o, dose_o, intervals = int_ss))
+
+published_ss <- tibble::tibble(
+  treatment = fixed_doses,
+  cmax = c(161.90, 323.80, 971.40, 1295.20, 1619.00) # Seo 2026 Table 7 Cmax,ss (ng/mL)
+)
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = res_ss,
+  reference = published_ss,
+  by = "treatment",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_ss, caption = "Steady-state Cmax (week 48 dosing interval), typical 96 kg participant vs Seo 2026 Table 7. * differs by >20%.")
+```
+
+## Non-drug effect half-life (Table 6) and full-tolerance values (Results)
+
+```{r derived}
+p_ob <- setNames(ui_ob$iniDf$est, ui_ob$iniDf$name)
+p_tot <- setNames(ui_tot$iniDf$est, ui_tot$iniDf$name)
+derived <- tibble::tibble(
+  quantity = c(
+    "Obesity: non-drug effect t1/2 (days)",
+    "Total: non-drug effect t1/2 (days)",
+    "Obesity: slope at full tolerance",
+    "Total: Emax at full tolerance",
+    "Total: EC50 at full tolerance (ng/mL)"
+  ),
+  model = c(
+    log(2) / exp(p_ob[["lkdecay"]]) / 24,
+    log(2) / exp(p_tot[["lkdecay"]]) / 24,
+    exp(p_ob[["lslope"]]) * (1 - p_ob[["tolmax_slope"]]),
+    exp(p_tot[["lemax"]]) * (1 - p_tot[["tolmax_emax"]]),
+    exp(p_tot[["lec50"]]) * (1 + p_tot[["tolmax_ec50"]])
+  ),
+  published = c(1.39, 2.47, 0.00251, 0.893, 161.7)
+)
+knitr::kable(derived, digits = 4, caption = "Derived quantities vs Seo 2026 Table 6 and Results.")
+stopifnot(all(abs(derived$model / derived$published - 1) < 0.01))
+```
+
+## Expected event count in HM-EXC-205
+
+Because the hazard does not depend on earlier events, `cumhaz` at the end of
+follow-up is the expected number of events per participant. Seo 2026 Table 4
+reports 396 events in 205 efpeglenatide participants of HM-EXC-205
+(1.93 per participant) and 18 in 60 placebo participants (0.30).
+
+```{r count205}
+arms205 <- list(
+  "4 mg weekly" = list(doses = rep(4, 20), every = 1),
+  "6 mg weekly" = list(doses = rep(6, 20), every = 1),
+  "6 mg every 2 weeks" = list(doses = c(4, rep(6, 8)), every = 2),
+  "8 mg every 2 weeks" = list(doses = c(4, rep(8, 8)), every = 2),
+  "Placebo" = list(doses = 0, every = 1)
+)
+ev205 <- dplyr::bind_rows(lapply(seq_along(arms205), function(i) {
+  make_regimen(arms205[[i]]$doses, every = arms205[[i]]$every, weeks = 183 / 7,
+               obs = c(0, 183 * 24), id = i) |>
+    dplyr::mutate(arm = names(arms205)[i])
+}))
+cnt205 <- rxode2::rxSolve(mod_ob, ev205, keep = "arm", returnType = "data.frame") |>
+  dplyr::filter(time == 183 * 24) |>
+  dplyr::transmute(arm, expected_events = cumhaz, p_at_least_one = 1 - sur)
+knitr::kable(cnt205, digits = 2, caption = "Obesity model, typical participant: expected events and probability of at least one event by day 183.")
+
+active <- cnt205$expected_events[cnt205$arm != "Placebo"]
+stopifnot(
+  # The observed mean count of the treated arms (1.93) lies inside the
+  # range of the arm-level predictions widened by 25%.
+  1.93 > 0.75 * min(active), 1.93 < 1.25 * max(active)
+)
+```
+
+The expected counts of the active arms (about 1.9-2.1) bracket the observed
+1.93 events per treated participant; for placebo the model expects about
+0.5 events against the 0.30 observed. The probability of at least one event, by contrast, is well
+above the 57.6% of treated participants who reported one (Table 4): the
+model has no between-subject variability in the hazard, so it spreads the
+events evenly over participants, whereas in the trial they cluster in
+susceptible participants. The paper's own VPC (Figure 2a) and its S6 table
+plot the same high model value (about 0.87 at week 30).
+
+## Variability from PK alone
+
+The hazard has no random effects; between-participant spread in the
+predicted probability comes only from the embedded Choi 2025 PK
+variability. The band below is the 5th-95th percentile over 200 simulated
+participants on 6 mg weekly.
+
+```{r stochastic}
+set.seed(2026)
+rxode2::rxSetSeed(2026)
+mod_ob_iiv <- readModelDb("Seo_2026_efpeglenatide_nv_obesity")
+ev_iiv <- dplyr::bind_rows(lapply(1:200, function(i) {
+  make_regimen(rep(6, 30), weeks = 30, obs = seq(0, 30 * tau, by = 24), id = i)
+}))
+sim_iiv <- rxode2::rxSolve(mod_ob_iiv, ev_iiv, returnType = "data.frame") |>
+  dplyr::mutate(week = time / tau, p_nv = 1 - sur)
+band <- sim_iiv |>
+  dplyr::group_by(week) |>
+  dplyr::summarise(
+    lo = quantile(p_nv, 0.05), med = median(p_nv), hi = quantile(p_nv, 0.95),
+    .groups = "drop"
+  )
+ggplot(band, aes(week, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "pink", alpha = 0.6) +
+  geom_line(colour = "firebrick") +
+  geom_line(data = dplyr::filter(sim_ob, scenario == "6 mg weekly", week <= 30, time %% 24 == 0),
+            aes(week, p_nv), linetype = "dashed") +
+  labs(x = "Time (weeks)", y = "Cumulative occurrence probability",
+       caption = "6 mg weekly, obesity model: median and 90% range over 200 participants with Choi 2025 PK variability; dashed = typical participant.")
+
+# Robust check on the centre only: the median participant tracks the
+# typical-value curve at week 16.
+med16 <- band$med[band$week == 16]
+typ16 <- sim_ob$p_nv[sim_ob$scenario == "6 mg weekly" & sim_ob$time == 16 * tau]
+stopifnot(abs(med16 - typ16) < 0.05)
+```
+
+## Total model scenarios (exploratory)
+
+```{r total-scen}
+sim_tot |>
+  dplyr::filter(time %% 24 == 0) |>
+  ggplot(aes(week, p_nv, colour = scenario)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 48, by = 4)) +
+  labs(x = "Time (weeks)", y = "Cumulative occurrence probability", colour = NULL,
+       caption = "Total model, typical 96 kg participant without diabetes (cf. Seo 2026 Supplementary Material S12).")
+```
+
+# Assumptions and deviations
+
+* **Time origin.** The non-drug effect is a function of time since the first
+  dose (Seo 2026 Methods: "The baseline was set at the time of the first drug
+  administration"); the models use the solver time `t`, so the event table
+  must start at the first dose.
+* **Placebo participants.** Seo 2026 prints Eq. 3 without a placebo branch and
+  publishes no control stream. For a placebo participant (Cc = 0) the obesity
+  model therefore keeps `Slope * log(Intercept) = 0.627 * log(0.634) = -0.29`
+  in the log hazard, lowering the placebo hazard by about 25%. The total
+  model's Emax term is exactly 0 at Cc = 0.
+* **Natural logarithm** in Eq. 3, as in NONMEM's `LOG()`. The S6 replication
+  above would fail by a wide margin with a base-10 logarithm.
+* **Parameter naming.** The paper calls the non-drug decay rate `ktol`; it is
+  not a tolerance rate, so it is carried as the decay rate `lkdecay`.
+  Tolerance in both models is the cumulative-AUC Emax term, with its midpoint
+  TC50 carried as `lauc50`.
+* **TOLmax and TC50 precision.** Table 5 gives bootstrap 95% CIs of zero width
+  for TOLmax_slope, TOLmax2 and TC50 (and the same TC50, 109,872 h*ng/mL, in
+  both models). The paper attributes this to high precision or to the
+  parameter reaching its bound during convergence (TOLmax1 and TOLmax2 were
+  bounded above by 1, Supplementary Material S4). They are reported as
+  estimates and are encoded as estimated, not `fixed()`.
+* **Embedded PK.** The Choi 2025 PK model is embedded with every parameter
+  `fixed()`, because the sequential PK-AE analysis fixed the individual PK.
+  The RTTE fit used each participant's empirical-Bayes PK; the packaged
+  models instead sample PK from the Choi 2025 population distribution when
+  simulated with random effects. The obesity model drops the type 2 diabetes
+  effect on CL/F because its population is non-diabetic by design.
+* **HM-EXC-205 regimens for the event-count check.** Table 2 lists a
+  "4 mg (2 weeks)" titration for the every-two-weeks arms; it is read here as
+  a first 4 mg dose followed by eight doses of the target. Arm sizes are not
+  reported, so the check uses the range over the arms.
+* **Typical participant.** The replications use 96 kg without diabetes. The
+  paper's simulations used the individual PK of all 678 participants,
+  including those with type 2 diabetes, consistent with the 16% higher Cmax
+  and the 3-14% earlier tolerance times of the typical participant.
+* **Covariates on the hazard.** Age, sex, race, HbA1c, BMI, bilirubin and
+  creatinine were screened; none was retained because the VPC did not
+  improve (Results). All but race, whose categories the paper does not
+  give, are listed in `covariatesDataExcluded`.

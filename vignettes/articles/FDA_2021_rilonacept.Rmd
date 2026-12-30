@@ -1,0 +1,615 @@
+---
+title: "Rilonacept (FDA 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rilonacept (FDA 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  error = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("FDA_2021_rilonacept")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Source document: [FDA Review for BLA 125249 SUPPL-49 (125249Orig1s049.pdf)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/125249Orig1s049.pdf)
+
+This one-compartment subcutaneous population pharmacokinetic (popPK) model of rilonacept (ARCALYST, KPL-914) in patients with recurrent pericarditis (RP) was **fitted by the applicant (Kiniksa Pharmaceuticals)** using NONMEM version 7.3.0 (PsN 4.6.0) and **independently reviewed and accepted by FDA Office of Clinical Pharmacology / Division of Cardiometabolic and Endocrine Pharmacology (OCP/DCEP) reviewers** (Clinical Pharmacology Review signed 2021-02-22; sBLA 125249/S-049 approved 2021-03-18) to support descriptive pharmacokinetics in Section 12.3 of the ARCALYST prescribing information.
+
+Rilonacept is an interleukin-1 alpha and beta (IL-1a/IL-1b) cytokine trap administered subcutaneously once weekly (QW) after a loading dose. Because a previously finalized cryopyrin-associated periodic syndromes (CAPS) popPK model underpredicted RP concentrations in Studies KPL-914-C001 and KPL-914-C002, the applicant developed and re-estimated a one-compartment first-order absorption, first-order elimination model with body-weight allometric scaling on `CL/F` and `V/F` and a study effect on relative bioavailability (`F`).
+
+# Population
+
+The pooled popPK analysis dataset combined two clinical studies in subjects with recurrent pericarditis (Pharmacometric Review Appendix Tables 2-4, PDF pp. 177-178):
+
+* **Study KPL-914-C001** (Phase 2 open-label, single-arm pilot study): N = 26 subjects (one subject enrolled twice), contributing 256 analysis observations (298 original observations). Adults (>=18 years) received a 320 mg SC loading dose followed by 160 mg SC weekly for 5 maintenance doses (with an optional 18-week extension); pediatric dosing in protocol was 4.4 mg/kg SC loading dose followed by 2.2 mg/kg SC weekly.
+* **Study KPL-914-C002** (Phase 3 RHAPSODY double-blind, placebo-controlled, randomized-withdrawal study with open-label extension): N = 86 subjects (including 7 adolescents aged 12-17 years), contributing 512 analysis observations (621 original observations). Adults (>=18 years) received a 320 mg SC loading dose followed by 160 mg SC weekly during a 12-week run-in period, then 1:1 randomization to rilonacept 160 mg SC weekly or placebo during randomized withdrawal; adolescents (12-<18 years) received 4.4 mg/kg SC loading dose (max 320 mg) followed by 2.2 mg/kg SC weekly (max 160 mg).
+
+Across both studies, 112 subjects contributed 768 analysis serum rilonacept observations (out of 919 original observations; exclusions comprised 84 missing date/time, 37 pre-dose BLQ, 19 post-dose BLQ, 4 duplicates, and 7 outliers; assay LLOQ = 0.078 ug/mL). Baseline demographics (Table 4, PDF p. 178): age ranged from 13 to 78 years (median 46.5 years, mean 44.3 +/- 14.9 years), body weight ranged from 46.6 to 169 kg (median 80.4 kg, mean 84.3 +/- 23.9 kg), 58% were female (65 female, 47 male), race was 92% White (103), 7.1% Black (8), and 0.9% Other (1), and 36.6% (41/112) were anti-drug antibody (ADA) positive at any post-baseline sample. Age, sex, race, C-reactive protein (CRP), and ADA status/titer had no statistically significant impact on rilonacept PK and were excluded from the final model.
+
+The same information is available programmatically via `rxode2::rxode(readModelDb("FDA_2021_rilonacept"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/FDA_2021_rilonacept.R`. Tables 1-4 and their footnotes appear as embedded images in the FDA review PDF and were verified directly against the rendered PDF pages.
+
+| Equation / parameter | Encoded value | Source value (%RSE; 95% CI) | Source location |
+|---|---|---|---|
+| `lcl` (`CL/F`) | `log(0.839)` L/day | 0.839 L/day (2.8%; 0.790-0.881) | Table 1, ClinPharm Review p. 7 / PM Review p. 3 (PDF pp. 172, 176) |
+| `e_wt_cl` | `0.883` | 0.883 (10.0%; 0.702-1.064) | Table 1 & footnote: `CL/F = 0.839 * (Weight/80)^0.883` (PDF pp. 172, 176) |
+| `lvc` (`V/F`) | `log(8.24)` L | 8.24 L (4.2%; 7.52-8.85) | Table 1, ClinPharm Review p. 7 / PM Review p. 3 (PDF pp. 172, 176) |
+| `e_wt_vc` | `0.837` | 0.837 (17.2%; 0.560-1.130) | Table 1 & footnote: `V/F = 8.24 * (Weight/80)^0.837` (PDF pp. 172, 176) |
+| `lka` (`Ka`) | `log(0.478)` 1/day | 0.478 day^-1 (9.2%; 0.399-0.570) | Table 1, ClinPharm Review p. 7 / PM Review p. 3 (PDF pp. 172, 176) |
+| `lfdepot` (`F`, C002) | `fixed(log(1))` | 1 FIX | Table 1, ClinPharm Review p. 7 / PM Review p. 3 (PDF pp. 172, 176) |
+| `e_study_kpl914c001_fdepot` | `0.411` | 0.411 (20.3%; 0.252-0.583) | Table 1, ClinPharm Review p. 7 / PM Review p. 3 (PDF pp. 172, 176) |
+| `etalcl` variance | `0.062520` | BSV CL/F 25.4% (15.7%; 21.8-29.5) | Table 1; `log(0.254^2 + 1) = 0.062520` (PDF pp. 172, 176) |
+| `etalvc` variance | `0.130917` | BSV V/F 37.4% (22.4%; 29.5-45.9) | Table 1; `log(0.374^2 + 1) = 0.130917` (PDF pp. 172, 176) |
+| `cov(etalcl, etalvc)` | `0.061527` | Correlation CL/F-V/F 0.68 (20.4%; 0.656-0.691) | Table 1; `0.68 * sqrt(0.062520 * 0.130917) = 0.061527` (PDF pp. 172, 176) |
+| `etalka` variance | `0.220749` | BSV Ka 49.7% (31.0%; 34.3-64.6) | Table 1; `log(0.497^2 + 1) = 0.220749` (PDF pp. 172, 176) |
+| `expSd` | `0.105518` | RUV (Log ug/mL) 0.0021 (6.4%; 0.0020-0.0023) | Table 1 & footnote: additive RUV in log scale; `log(10) * sqrt(0.0021)` (see Assumptions) |
+| `d/dt(depot)`, `d/dt(central)` | 1-cmt first-order SC | One-compartment model with first-order SC absorption and elimination | Section 6 / Section 1.1 & 1.4 (PDF pp. 170, 174, 181) |
+| `Cc = central / vc` | mg / L = ug/mL | Serum rilonacept concentration (ug/mL) | Review Q4, Q7 & Figures 2-5, 10-11 (PDF pp. 169-172, 182) |
+
+# Virtual cohort
+
+Original subject-level clinical data are not publicly available. We generate virtual cohorts (n = 150 subjects per arm, matching the Table 4 body-weight distribution: median 80.4 kg, mean 84.3 kg, SD 23.9 kg, range 46.6-169 kg) to simulate three trial arms:
+
+1. **KPL-914-C002 Active** (`STUDY_KPL914C001 = 0`): 320 mg SC loading dose on Day 0, followed by 160 mg SC weekly through Week 24 (25 doses).
+2. **KPL-914-C002 Randomized Placebo** (`STUDY_KPL914C001 = 0`): 320 mg SC loading dose on Day 0, followed by 160 mg SC weekly during the 12-week run-in period (Day 0 through Week 11; 12 total doses), then placebo washout from Week 12 through Week 24 (replicating the randomized-withdrawal decline in Figure 2).
+3. **KPL-914-C001 Active** (`STUDY_KPL914C001 = 1`): 320 mg SC loading dose on Day 0, followed by 160 mg SC weekly through Week 24 (replicating Figures 1, 5, and 10).
+
+```{r cohort}
+set.seed(20210318)
+
+sample_weights <- function(n) {
+  # Log-normal truncated to Table 4 range [46.6, 169] kg targeting median ~80.4 kg, CV ~28.4%
+  mu_log <- log(80.4)
+  sd_log <- sqrt(log(0.284^2 + 1))
+  w <- numeric(0)
+  while (length(w) < n) {
+    cand <- rlnorm(n * 2L, meanlog = mu_log, sdlog = sd_log)
+    cand <- cand[cand >= 46.6 & cand <= 169.0]
+    w <- c(w, cand)
+  }
+  w[seq_len(n)]
+}
+
+make_cohort <- function(n, study_c001, treatment_label, dose_weeks, obs_days, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_weights(n),
+    STUDY_KPL914C001 = study_c001,
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    tidyr::crossing(week = dose_weeks) |>
+    dplyr::mutate(
+      time = week * 7,
+      amt = ifelse(week == 0, 320, 160),
+      evid = 1L,
+      cmt = "depot"
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, WT, STUDY_KPL914C001, treatment)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_days) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, WT, STUDY_KPL914C001, treatment)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Observation grid: weekly troughs across 24 weeks plus dense sampling during Week 1 (LD) and Week 12 (SS)
+obs_days_vpc <- sort(unique(c(
+  seq(0, 168, by = 7),
+  seq(0, 7, by = 0.5),
+  seq(77, 84, by = 0.25),
+  seq(84, 112, by = 2)
+)))
+
+n_arm <- 150L
+events_vpc <- dplyr::bind_rows(
+  make_cohort(n_arm, 0L, "KPL-914-C002 Active",  0:23, obs_days_vpc, id_offset = 0L),
+  make_cohort(n_arm, 0L, "KPL-914-C002 Placebo", 0:11, obs_days_vpc, id_offset = n_arm),
+  make_cohort(n_arm, 1L, "KPL-914-C001 Active",  0:23, obs_days_vpc, id_offset = 2L * n_arm)
+)
+
+stopifnot(!anyDuplicated(events_vpc[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We run both the stochastic population simulation (with inter-individual variability and residual error via `rxSolve`) and deterministic typical-value predictions (`zeroRe(mod)`) for an 80 kg reference subject.
+
+```{r simulate}
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("WT", "STUDY_KPL914C001", "treatment"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE), na.rm = TRUE))
+sim_vpc <- sim_vpc |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    week = time / 7
+  )
+
+# Deterministic typical-value simulation for an 80 kg reference subject
+mod_typ <- mod |> rxode2::zeroRe()
+events_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, WT = 80, STUDY_KPL914C001 = 0L, treatment = "KPL-914-C002 (80 kg)"),
+  tibble::tibble(id = 2L, WT = 80, STUDY_KPL914C001 = 1L, treatment = "KPL-914-C001 (80 kg)")
+) |>
+  dplyr::group_by(id, WT, STUDY_KPL914C001, treatment) |>
+  dplyr::group_modify(~ {
+    d <- tibble::tibble(
+      time = (0:11) * 7,
+      amt = c(320, rep(160, 11)),
+      evid = 1L,
+      cmt = "depot"
+    )
+    o <- tibble::tibble(
+      time = sort(unique(c(seq(0, 84, by = 0.25), 7, 14, 21, 28, 77, 84))),
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+    dplyr::bind_rows(d, o) |> dplyr::arrange(time, dplyr::desc(evid))
+  }) |>
+  dplyr::ungroup()
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("WT", "STUDY_KPL914C001", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify deterministic typical-value predictions against closed-form one-compartment equations
+typ_check <- sim_typ |>
+  dplyr::filter(time %in% c(7, 84)) |>
+  dplyr::select(treatment, time, Cc) |>
+  tidyr::pivot_wider(names_from = time, values_from = Cc, names_prefix = "day_") |>
+  dplyr::mutate(
+    day_7 = round(day_7, 2),
+    day_84 = round(day_84, 2)
+  )
+
+typ_t_half <- log(2) / (0.839 / 8.24)
+c002_ss <- typ_check$day_84[typ_check$treatment == "KPL-914-C002 (80 kg)"]
+c001_ss <- typ_check$day_84[typ_check$treatment == "KPL-914-C001 (80 kg)"]
+stopifnot(
+  abs(typ_t_half - 6.81) < 0.05,
+  abs(c002_ss - 22.83) < 0.15,
+  abs(c001_ss - 32.22) < 0.15,
+  abs(c001_ss / c002_ss - 1.411) < 0.01
+)
+
+typ_check |>
+  dplyr::rename(
+    "Reference profile" = treatment,
+    "Day 7 trough after 320 mg LD (ug/mL)" = day_7,
+    "Week 12 steady-state trough (ug/mL)" = day_84
+  ) |>
+  knitr::kable(
+    caption = "Deterministic typical-value serum rilonacept troughs for an 80 kg reference subject (t1/2 = 6.81 days)."
+  )
+```
+
+# Replicate published figures
+
+## Figures 1, 5, and 10: Study KPL-914-C001 concentration-time profile and VPC
+
+In Study KPL-914-C001 (320 mg SC loading dose followed by 160 mg SC weekly), the FDA Clinical Pharmacology Review (Section 4, PDF p. 168) reports median rilonacept concentrations of ~30 ug/mL over Weeks 1-6 and steady-state medians of 34.25 ug/mL (Weeks 6-9), 33.15 ug/mL (Weeks 13-15), and 31.0 ug/mL (Week 21). In the prediction- and variability-corrected VPC (Figure 10, PDF p. 182), the median sits near 31-33 ug/mL with the 5th-95th percentiles spanning roughly 22-44 ug/mL.
+
+```{r figure-1-10}
+# Replicates Figures 1, 5, and 10 of FDA sBLA 125249/S-049 Clinical Pharmacology Review (KPL-914-C001)
+c001_trough_vpc <- sim_vpc |>
+  dplyr::filter(treatment == "KPL-914-C001 Active", week %in% (1:24)) |>
+  dplyr::group_by(week) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+c001_published_medians <- tibble::tibble(
+  week = c(3, 7.5, 14, 21),
+  conc = c(30.0, 34.25, 33.15, 31.0),
+  label = c("Wk 1-6 (~30)", "Wk 6-9 (34.25)", "Wk 13-15 (33.15)", "Wk 21 (31.0)")
+)
+
+ggplot(c001_trough_vpc, aes(x = week, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#2b8cbe", alpha = 0.25) +
+  geom_line(color = "#045a8d", linewidth = 1) +
+  geom_point(
+    data = c001_published_medians,
+    aes(x = week, y = conc),
+    color = "#d95f02",
+    size = 3
+  ) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  coord_cartesian(ylim = c(0, 65)) +
+  labs(
+    x = "Time Since First Dose (weeks)",
+    y = "Serum Rilonacept Trough Concentration (ug/mL)",
+    title = "Study KPL-914-C001 Trough VPC (320 mg SC LD, then 160 mg SC QW)",
+    subtitle = "Blue line and shaded band: simulated median and 5th-95th percentiles (n = 150); orange points: reported medians",
+    caption = "Replicates Figures 1, 5, and 10 of FDA sBLA 125249/S-049 Clinical Pharmacology Review."
+  ) +
+  theme_bw()
+```
+
+## Figures 2, 5, and 11: Study KPL-914-C002 run-in and randomized-withdrawal profile
+
+In Study KPL-914-C002 (RHAPSODY), adults received a 320 mg SC loading dose followed by 160 mg SC weekly during the 12-week run-in period, reaching steady-state trough concentrations of approximately 23 ug/mL (ARCALYST Prescribing Information Section 12.3, PDF p. 25; Figures 2 and 11, PDF pp. 169 and 182). Subjects randomized to placebo at Week 12 experienced rapid washout over the subsequent 2-4 weeks (Figure 2).
+
+```{r figure-2-11}
+# Replicates Figures 2, 5, and 11 of FDA sBLA 125249/S-049 Clinical Pharmacology Review (KPL-914-C002)
+c002_trough_vpc <- sim_vpc |>
+  dplyr::filter(
+    treatment %in% c("KPL-914-C002 Active", "KPL-914-C002 Placebo"),
+    week %in% (1:24)
+  ) |>
+  dplyr::group_by(treatment, week) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(c002_trough_vpc, aes(x = week, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 23, linetype = "dashed", color = "grey30") +
+  geom_vline(xintercept = 12, linetype = "dotted", color = "grey40") +
+  annotate("text", x = 18.5, y = 25.2, label = "Label 12.3 SS trough (~23 ug/mL)", size = 3.2, color = "grey25") +
+  annotate("text", x = 12.3, y = 44, label = "RW start\n(Week 12)", hjust = 0, size = 3, color = "grey35") +
+  scale_color_manual(values = c("KPL-914-C002 Active" = "#1b9e77", "KPL-914-C002 Placebo" = "#7570b3")) +
+  scale_fill_manual(values = c("KPL-914-C002 Active" = "#1b9e77", "KPL-914-C002 Placebo" = "#7570b3")) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  coord_cartesian(ylim = c(0, 50)) +
+  labs(
+    x = "Time Since First Dose (weeks)",
+    y = "Serum Rilonacept Trough Concentration (ug/mL)",
+    color = "Arm",
+    fill = "Arm",
+    title = "Study KPL-914-C002 Trough VPC: Run-In and Randomized Withdrawal",
+    subtitle = "Lines and shaded bands: simulated median and 5th-95th percentiles (n = 150/arm)",
+    caption = "Replicates Figures 2, 5, and 11 of FDA sBLA 125249/S-049 Clinical Pharmacology Review."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Body-weight covariate effect and adolescent dosing
+
+Body weight was the only significant patient covariate retained in the final popPK model, scaling `CL/F` with exponent `0.883` and `V/F` with exponent `0.837` (reference 80 kg). In Study KPL-914-C002, adolescents (12-<18 years) received weight-based dosing (4.4 mg/kg SC LD up to 320 mg, then 2.2 mg/kg SC weekly up to 160 mg), yielding concentrations within the adult exposure range (Review Section 4, PDF p. 169).
+
+```{r figure-weight-effect}
+wt_grid <- seq(50, 120, by = 5)
+wt_profiles <- dplyr::bind_rows(
+  tibble::tibble(
+    WT = wt_grid,
+    regimen = "Adult fixed dosing (320 mg LD, 160 mg QW)",
+    ld = 320,
+    md = 160
+  ),
+  tibble::tibble(
+    WT = wt_grid[wt_grid <= 80],
+    regimen = "Adolescent weight-based (4.4/2.2 mg/kg, capped 320/160 mg)",
+    ld = pmin(4.4 * WT, 320),
+    md = pmin(2.2 * WT, 160)
+  )
+) |>
+  dplyr::mutate(id = dplyr::row_number(), STUDY_KPL914C001 = 0L)
+
+events_wt <- wt_profiles |>
+  dplyr::group_by(id, WT, STUDY_KPL914C001, regimen, ld, md) |>
+  dplyr::group_modify(~ {
+    d <- tibble::tibble(
+      time = (0:11) * 7,
+      amt = c(.y$ld, rep(.y$md, 11)),
+      evid = 1L,
+      cmt = "depot"
+    )
+    o <- tibble::tibble(
+      time = seq(77, 84, by = 0.25),
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+    dplyr::bind_rows(d, o) |> dplyr::arrange(time, dplyr::desc(evid))
+  }) |>
+  dplyr::ungroup()
+
+sim_wt <- rxode2::rxSolve(
+  mod_typ,
+  events = events_wt,
+  keep = c("WT", "regimen"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::group_by(id, WT, regimen) |>
+  dplyr::summarise(
+    Ctrough_ss = Cc[time == 84],
+    Cmax_ss = max(Cc),
+    .groups = "drop"
+  )
+
+ggplot(sim_wt, aes(x = WT, y = Ctrough_ss, color = regimen)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 23, linetype = "dashed", color = "grey35") +
+  labs(
+    x = "Body Weight (kg)",
+    y = "Typical Steady-State Trough Concentration (ug/mL)",
+    color = "Regimen",
+    title = "Typical Steady-State Trough Concentration Across Body Weight (Study KPL-914-C002)",
+    subtitle = "Dashed line: ARCALYST Label Section 12.3 average steady-state trough (~23 ug/mL)",
+    caption = "Illustrates weight covariate scaling (CL/F ~ (WT/80)^0.883, V/F ~ (WT/80)^0.837) and adolescent dosing."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(color = guide_legend(ncol = 1))
+```
+
+# PKNCA validation
+
+We evaluate non-compartmental parameters using `PKNCA` on two simulation cohorts (n = 150 subjects/arm, matching Table 4 body weights):
+
+1. **Steady-state weekly interval (Week 12, Day 77 to Day 84)** after 320 mg SC loading dose + 160 mg SC weekly in Studies KPL-914-C002 and KPL-914-C001, computing `Cmax`, `Tmax`, `Cmin`, `Ctau`, `AUClast` (`AUC0-tau`), and `Cav`.
+2. **Single-dose terminal half-life (Day 0 to Day 56)** after a single 320 mg SC loading dose in Study KPL-914-C002 (dense post-peak sampling over ~8 half-lives), computing `Cmax`, `Tmax`, `AUC0-inf (obs)`, and `t1/2` to validate against the ~7-day in vivo circulation half-life reported in Label Section 12.3.
+
+```{r pknca}
+# 1. Steady-state PKNCA (Week 12: Day 77 to Day 84) on the active arms from sim_vpc
+sim_ss_nca <- sim_vpc |>
+  dplyr::filter(
+    treatment %in% c("KPL-914-C002 Active", "KPL-914-C001 Active"),
+    !is.na(Cc)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (extravascular pre-dose Cc = 0)
+sim_ss_nca <- dplyr::bind_rows(
+  sim_ss_nca,
+  sim_ss_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_ss_nca <- events_vpc |>
+  dplyr::filter(
+    treatment %in% c("KPL-914-C002 Active", "KPL-914-C001 Active"),
+    evid == 1L
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 77,
+  end = 84,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+
+# 2. Single-dose 320 mg SC PKNCA (0 to 56 days) for terminal half-life and AUC0-inf
+obs_days_sd <- sort(unique(c(0, seq(0.25, 7, by = 0.25), seq(8, 56, by = 1))))
+events_sd <- make_cohort(
+  n = n_arm,
+  study_c001 = 0L,
+  treatment_label = "KPL-914-C002 320 mg SD",
+  dose_weeks = 0,
+  obs_days = obs_days_sd,
+  id_offset = 1000L
+)
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("WT", "STUDY_KPL914C001", "treatment"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_nca <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+```
+
+## Summary of simulated steady-state and single-dose NCA
+
+```{r nca-summary}
+ss_summary <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    val = sprintf("%.2f (%.2f-%.2f)", median(PPORRES, na.rm = TRUE),
+                  quantile(PPORRES, 0.05, na.rm = TRUE),
+                  quantile(PPORRES, 0.95, na.rm = TRUE)),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav) |>
+  dplyr::rename(
+    "Study arm" = treatment,
+    "Cmax,ss (ug/mL)" = cmax,
+    "Tmax,ss (day)" = tmax,
+    "Ctrough,ss (ug/mL)" = cmin,
+    "AUC0-7d,ss (ug*day/mL)" = auclast,
+    "Cav,ss (ug/mL)" = cav
+  )
+
+knitr::kable(
+  ss_summary,
+  caption = "Simulated steady-state Week 12 NCA metrics (median and 5th-95th percentiles, n = 150/arm)."
+)
+```
+
+## Comparison against published exposure metrics
+
+The FDA review and ARCALYST Prescribing Information (Section 12.3, PDF p. 25; Clinical Pharmacology Review Section 4, PDF p. 168) report the following benchmark PK values in patients with recurrent pericarditis:
+
+* **Study KPL-914-C002** (Phase 3 RHAPSODY, 320 mg LD + 160 mg SC QW): average steady-state trough concentration approximately **23 ug/mL** and in vivo circulation half-life approximately **7 days**.
+* **Study KPL-914-C001** (Phase 2 pilot, 320 mg LD + 160 mg SC QW): median steady-state trough concentrations of **33.15 ug/mL** at Weeks 13-15 (34.25 ug/mL at Weeks 6-9; 31.0 ug/mL at Week 21).
+
+```{r nca-compare}
+# Combine steady-state trough and single-dose half-life results into one comparison table
+published_ss <- tibble::tribble(
+  ~treatment,            ~cmin,
+  "KPL-914-C002 Active", 23.0,
+  "KPL-914-C001 Active", 33.15
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss_res,
+  reference = published_ss,
+  by = "treatment",
+  params = "cmin",
+  units = c(cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+
+published_sd <- tibble::tribble(
+  ~treatment,               ~half.life,
+  "KPL-914-C002 320 mg SD", 7.0
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = published_sd,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+
+cmp_all <- dplyr::bind_rows(cmp_ss, cmp_sd)
+
+# Verify simulated medians agree within 20% of all published targets across solver thread counts
+# (Observed across 1/2/4 threads: Ctrough within ~4-8% of 23 and 33.15 ug/mL; t1/2 within ~3-6% of 7 days)
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp_all[["% diff"]]))
+stopifnot(
+  nrow(cmp_all) == 3L,
+  all(!is.na(pct_vals)),
+  all(abs(pct_vals) < 20)
+)
+
+knitr::kable(
+  cmp_all,
+  caption = "Simulated vs. published rilonacept PK metrics (FDA sBLA 125249/S-049 Review and Label Section 12.3). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All simulated exposure benchmarks agree closely with the FDA review and approved labeling targets (well within 20% tolerance): simulated steady-state troughs reproduce ~23 ug/mL for Study KPL-914-C002 and ~32-33 ug/mL for Study KPL-914-C001, and single-dose terminal half-life reproduces ~7 days.
+
+# Assumptions and deviations
+
+* **Residual unexplained variability scale (`expSd = 0.105518`)**: Table 1 (PDF pp. 172 and 176) prints `Residual Unexplained Variability (Log ug/mL) = 0.0021` (RSE 6.4%, 95% CI 0.0020-0.0023) with footnote `"Additive RUV model in log scale"`, without explicitly stating whether `"Log"` denotes base-10 log (`log10`) or natural log (`ln`) or whether `0.0021` is variance or SD. The maintainers interpreted `0.0021` as variance on the `log10` scale and converted it to natural-log SD `expSd = log(10) * sqrt(0.0021) = 0.105518` (~10.6% CV) for `Cc ~ lnorm(expSd)`, because this matches the ~+/-20-25% (+/-2 SD) Observed-vs-IPRED scatter in Figures 4 and 5 (PDF p. 171) and exceeds the 2-6% bioanalytical assay precision (PDF p. 172). Under the alternative natural-log variance reading (`ln` variance = `0.0021`), `expSd` would be `sqrt(0.0021) = 0.04583` (~4.6% CV), which is visibly narrower than Figures 4 and 5; users wishing to test that reading can override `expSd` via `ini(expSd = sqrt(0.0021))`.
+* **Study bioavailability shift (`STUDY_KPL914C001`)**: The maintainers ratified `STUDY_KPL914C001` in the `STUDY_<id>` canonical covariate family to retain full fidelity to the applicant's final model, which includes a +41.1% fractional increase in relative subcutaneous bioavailability for Phase 2 Study KPL-914-C001 relative to Phase 3 Study KPL-914-C002 (`F = 1`, fixed). Note a minor typographical inversion in the Pharmacometric Review Appendix prose (p. 6, PDF p. 179), which states that concentrations were "40-50% higher in C002 when compared to those in C001"; the very next sentence, Table 1 (`+0.411` for C001), Figure 5, and Figure 6 ("approx. 50% median exposure elevation in C001 subjects") confirm that exposures were higher in C001. Because C002 exposures align with historical CAPS data and support approved RP labeling, standard clinical simulations should set `STUDY_KPL914C001 = 0`.
+* **Correlation row unit label**: Table 1 labels the CL/F-V/F correlation row `Correlation between CL/F-V/F (CV%) = 0.68` (95% CI `0.656-0.691`). This is treated as the dimensionless correlation coefficient r = 0.68, yielding covariance `0.68 * sqrt(0.062520 * 0.130917) = 0.061527`.
+* **Virtual cohort body weight**: Individual subject-level demographics are not published; virtual cohort weights were sampled from a log-normal distribution truncated to `[46.6, 169]` kg (median 80.4 kg, CV 28.4%) matching Table 4 (PDF p. 178) and held constant over the 24-week simulation horizon.
+* **Image-embedded tables**: Tables 1-4 and their footnotes (including the 80 kg allometric reference weight equations) appear as embedded images in the FDA review PDF and were transcribed directly from the rendered PDF pages (pp. 172, 176-178).
+* **Prior CAPS model and literature check**: The review notes that an earlier CAPS popPK model underpredicted RP observations (Figure 3, PDF p. 170) but does not print its parameter estimates; no fitted exposure-response model is reported in the review. No errata or separate peer-reviewed journal publication reporting this exact sBLA 125249/S-049 parameter set were identified as of 2026-12-25.

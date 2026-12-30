@@ -1,0 +1,18 @@
+names:
+- T_UTEROTOMY
+type: continuous
+scope: specific
+units: min
+description: Time of uterotomy (incision of the uterus during caesarean section) relative
+  to model time zero. Used to derive a 0/1 indicator inside `model()` as `t >= T_UTEROTOMY`.
+  Member of the auto-approved `T_<event>` family.
+source_aliases:
+- alias: U
+  note: '`U` -- Dings 2026 Eqs A12-A14 use the derived indicator directly.'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: 'Reference: Reference values observed: 9 min after treatment (Dings 2026 typical
+  parturient). Specific scope -- uterotomy is meaningful only for caesarean-section
+  cohorts.'
+gloss: canonical for time from the modelled treatment to uterotomy
+section: Surgical history / disease state

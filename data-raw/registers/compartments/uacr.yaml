@@ -1,0 +1,47 @@
+names:
+- uacr
+- uacrObs
+role: Urine albumin-to-creatinine ratio PD output / disease-progression state, in
+  mg/g. Used in longitudinal albuminuria disease-progression models of chronic kidney
+  disease, where UACR is integrated as a state whose fractional rate of change carries
+  the progression rate and the drug effect (mineralocorticoid-receptor antagonists,
+  SGLT2 inhibitors, RAAS inhibitors). Distinct from the covariate column `UACR`, which
+  is the time-fixed observed BASELINE value used to scale parameters; this compartment
+  is the modelled time course. Distinct from any drug-PK central compartment because
+  the modelled species is an endogenous damage biomarker rather than the dosed drug.
+  `uacrObs` is the canonical sibling name for the **observed / model-predicted** UACR
+  when a model separates it from the integrated state -- registered for the same reason
+  `QTcF` / `QTcS` are registered alongside `QTc`, so that a single-output model can
+  name its observation variable directly. Use the sibling only when the two genuinely
+  differ; when the state IS the observation, observe `uacr`.
+source_aliases:
+- alias: UACR
+  note: '`UACR`, `A(1)` (Goulooze 2022 UACR control stream, `COMP=(PROGR)`), `A(3)`
+    (Goulooze 2022 eGFR control stream, `COMP=(PROGRUACR)`) -- translate to `uacr`.
+    `IPREDUACR` (Goulooze 2022 `$ERROR`) -- translate to `uacrObs`.'
+  from: header
+- alias: uacr
+  note: '`UACR`, `A(1)` (Goulooze 2022 UACR control stream, `COMP=(PROGR)`), `A(3)`
+    (Goulooze 2022 eGFR control stream, `COMP=(PROGRUACR)`) -- translate to `uacr`.
+    `IPREDUACR` (Goulooze 2022 `$ERROR`) -- translate to `uacrObs`.'
+  from: header
+- alias: IPREDUACR
+  note: '`UACR`, `A(1)` (Goulooze 2022 UACR control stream, `COMP=(PROGR)`), `A(3)`
+    (Goulooze 2022 eGFR control stream, `COMP=(PROGRUACR)`) -- translate to `uacr`.
+    `IPREDUACR` (Goulooze 2022 `$ERROR`) -- translate to `uacrObs`.'
+  from: header
+- alias: uacrObs
+  note: '`UACR`, `A(1)` (Goulooze 2022 UACR control stream, `COMP=(PROGR)`), `A(3)`
+    (Goulooze 2022 eGFR control stream, `COMP=(PROGRUACR)`) -- translate to `uacr`.
+    `IPREDUACR` (Goulooze 2022 `$ERROR`) -- translate to `uacrObs`.'
+  from: header
+example_models:
+- Goulooze_2022_finerenone_uacr.R
+- Goulooze_2022_finerenone_egfr.R
+- Koomen_2020_dapagliflozin_uacr.R
+notes: 'The state / observation split is load-bearing in the founding example: Goulooze
+  2022 integrates the drug-free natural progression of UACR (`NATUACR = A(3)` in its
+  own `$ERROR` block) and applies the finerenone and SGLT2i effects algebraically
+  at the observation, which is what makes those effects instantaneously reversible.'
+gloss: canonical urine albumin-to-creatinine ratio
+section: Standard clinical PD-output biomarkers

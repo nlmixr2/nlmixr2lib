@@ -74,6 +74,7 @@ ParraGuillen_2025_v937 <- function() {
       ),
       units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
       notes = paste(
         "Enters only the ADA observation: when ADA_TITER_BASE >= 16 (the 1:16",

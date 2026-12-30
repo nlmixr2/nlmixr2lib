@@ -1,0 +1,15 @@
+names:
+- kidney
+role: Kidney organ state used by paper-specific extraction-ratio first-pass models
+  and whole-organ PBPK extractions.
+source_aliases:
+- alias: kid
+  note: '`kid` -- deprecated.'
+  from: bullet
+example_models:
+- Ayyar_2024_givosiran.R
+- Gilkey_2015_DiRnanoparticle.R
+- Jiang_2019_iopamidol.R
+- Budiansah_2026_lu177psma617.R
+gloss: canonical kidney compartment
+section: Semi-physiological organ states

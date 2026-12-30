@@ -1,0 +1,27 @@
+names:
+- T_SYMPT_BPH
+type: continuous
+scope: general
+units: years
+description: 'Time elapsed between the onset of the patient''s BPH / lower urinary
+  tract symptoms (as reported at the medical-history interview) and study entry. Continuous
+  time-fixed covariate. Distinct from the time since the formal BPH DIAGNOSIS, which
+  is typically shorter (D''Agate 2020 Table 1: median symptom duration 4 y versus
+  median time since diagnosis 2.3 y) and should be a separate `T_DIAG_BPH` canonical
+  if a model needs it.'
+source_aliases:
+- alias: BPHDUR
+  note: '`BPHDUR` -- the `$INPUT` column in the D''Agate 2020 Supporting Information
+    control stream and the Table 2 row label ''BPHDUR on magnitude of placebo effect
+    (duration of symptoms)''.'
+  from: bullet
+example_models: DAgate_2020_bph_ipss_mbma.R
+notes: 'Reference: enters as a centred linear term `1 + e_t_sympt_bph_<param> * (T_SYMPT_BPH
+  - <ref>)`. Reference value observed: 4 years (D''Agate 2020 pooled-population median).
+  Member of the auto-approved `T_<event>` family (sibling of `T_DIAG_DIAB`, `T_DIAG_CANCER`,
+  `T_MOTORCOMPL`). The D''Agate 2020 Supporting Information labels the column ''duration
+  of BPH symptoms (months)'', but its Table 1 reports the same covariate in years
+  (median 4, range 0-54.8) and the control stream centres it at 4.00, so years is
+  the unit of the fitted coefficient.'
+gloss: canonical for duration of benign prostatic hyperplasia symptoms
+section: Disease / treatment history

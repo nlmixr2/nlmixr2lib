@@ -74,6 +74,8 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lslp")
+
   population <- list(
     species = "human",
     n_subjects = 11326L,

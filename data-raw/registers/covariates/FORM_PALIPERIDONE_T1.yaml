@@ -1,0 +1,29 @@
+names:
+- FORM_PALIPERIDONE_T1
+- FORM_PALIPERIDONE_T2
+type: binary
+scope: specific
+units: (binary)
+description: Two mutually exclusive binary indicators identifying which paliperidone
+  palmitate extended-release intramuscular nanocrystal suspension a dose was given
+  as. `FORM_PALIPERIDONE_T1` = 1 for the Livzon Pharmaceutical Group test suspension
+  T1, `FORM_PALIPERIDONE_T2` = 1 for the Livzon test suspension T2; both 0 = the Invega
+  Sustenna (Janssen) reference suspension R. Per-dose-record indicators.
+reference_category: both 0 (Invega Sustenna reference suspension R, bioavailability
+  100 percent in dogs).
+source_aliases:
+- alias: T1
+  note: '`T1`, `T2`, `R` -- Yu 2025 batch names (Section 2.5.1; Tables 2, 3 and 5-8).'
+  from: bullet
+example_models:
+- Yu_2025_paliperidone_dog.R
+- Yu_2025_paliperidone_human.R
+notes: The three products are all paliperidone palmitate nanocrystal suspensions for
+  intramuscular injection, so the contrast is a product (particle-size distribution)
+  difference rather than a dosage-form difference; hence the drug-plus-product naming,
+  following `FORM_NOSCAPINE_TEST`. Unlike that indicator, these switch the dissolution
+  inputs as well as bioavailability. Specific scope because the contrast identifies
+  named products of one study.
+gloss: canonical for the two Livzon paliperidone palmitate long-acting injectable
+  test suspensions
+section: Envenomation / venom source

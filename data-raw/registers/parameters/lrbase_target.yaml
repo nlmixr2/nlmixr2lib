@@ -1,0 +1,82 @@
+names:
+- lrbase_target
+type: paper-named-param
+role: 'Log-transformed drug-free baseline concentration (or amount) of the molecule
+  the drug BINDS -- its target, receptor, or a ligand it neutralises (R0 of a TMDD,
+  binding or receptor-occupancy model). It is the same quantity whether the model
+  tracks the target as free or as total target, since the two are equal before the
+  first dose. Inside `model()` the bare name is `rbase_target`; it typically sets
+  `target(0)` / `total_target(0)` and the synthesis rate (`ksyn <- kdeg * rbase_target`).
+  Covariate effects and etas follow the name: `e_<cov>_rbase_target`, `etalrbase_target`.
+  A location-suffixed form names the compartment: `lrbase_target_peripheral1` (`Ternant_2021_infliximab.R`).
+  When the drug binds two molecules, each baseline names its molecule before the compartment,
+  `lrbase_target_<molecule>_<compartment>`, with the molecule token of the model''s
+  `target_<molecule>_<compartment>` state: `lrbase_target_cd3_bonemarrow` and `lrbase_target_bcma_bonemarrow`
+  for the bispecific teclistamab (`Gevertz_2025_teclistamab_qsp.R`).'
+source_aliases:
+- alias: lrbase
+  note: '`lrbase` -- the spelling used for target baselines before this entry existed;
+    retired for this role 2026-12-01 (operator decision on the mAb manuscript fix
+    list).'
+  from: bullet
+example_models:
+- Ahlberg_2019_MAB04_mouse.R
+- Ahlberg_2019_spesolimab.R
+- Almquist_2022_anifrolumab.R
+- Bonifacio_2020_batiraxcept.R
+- Choi_2025_denosumab.R
+- Djebli_2017_alirocumab.R
+- Dua_2015_tmdd_fcrn_recycling.R
+- Gibbs_2017_evolocumab.R
+- Hasegawa_2018_denosumab_bmd_direct.R
+- Hasegawa_2018_denosumab_bmd_turnover.R
+- Hasegawa_2018_denosumab_qsp.R
+- Hibma_2026_elranatamab.R
+- James_2025_fepixnebart.R
+- Jamois_2025_tocilizumab_crs.R
+- Jamois_2025_tocilizumab_ra.R
+- Jian_2025_peginterferon_alfa_2b.R
+- Jian_2026_peginterferon_alfa_2b_plt_chb.R
+- Jian_2026_peginterferon_alfa_2b_plt_et.R
+- Jian_2026_peginterferon_alfa_2b_wbc_chb.R
+- Jian_2026_peginterferon_alfa_2b_wbc_et.R
+- Li_2023_RC88_human.R
+- Li_2023_RC88_monkey.R
+- Li_2025_epcoritamab.R
+- Li_2026_epcoritamab.R
+- Liang_2024_osimertinib_qsp.R
+- Liang_2024b_osimertinib_qsp.R
+- Nayak_2026_marstacimab.R
+- Ollier_2015_ropivacaine.R
+- PerezRuixo_2025_posdinemab.R
+- Pitsiu_2023_atacicept.R
+- Saravanakumar_2026_plozalizumab_human.R
+- Saravanakumar_2026_tak_500_human.R
+- Sinnollareddy_2026_epcoritamab.R
+- Straube_2025_caplacizumab_1cmt.R
+- Straube_2025_caplacizumab_2cmt.R
+- Straube_2025_linagliptin_1cmt.R
+- Straube_2025_linagliptin_2cmt.R
+- Straube_2025_omalizumab_1cmt.R
+- Straube_2025_omalizumab_2cmt.R
+- Tang_2026_vixarelimab.R
+- Ternant_2021_infliximab.R
+- VargasChristensen_2019_rfviii_rat.R
+- Wojciechowski_2022_domagrozumab.R
+- Yu_2022_ofatumumab.R
+- Zhu_2021_ropeginterferon.R
+notes: 'Registered 2026-12-01. Distinct from `lrbase`, which keeps the baseline of
+  a PD, turnover or endogenous state (a downstream biomarker, a cell count, a clinical
+  score, a tumour size, an enzyme ACTIVITY, a protein whose synthesis an antisense
+  drug lowers without binding it, or an endogenous copy of the drug itself); issue
+  #477 found 89 of 102 TMDD-adjacent `lrbase` uses were PD baselines, so the split
+  is by role, not by drug class. The test is whether the drug binds the molecule whose
+  baseline it is: free IFNAR1 under anifrolumab, total PCSK9 under alirocumab, the
+  binding-site pool of ropivacaine, VWF binding rFVIII, and free CCR2 or GAS6 suppressed
+  in a direct-effect receptor-occupancy model all qualify; IgG under the FcRn blocker
+  rozanolixizumab, B cells under rituximab and TTR under inotersen do not. `Goeyvaerts_2026_mosnodenvir_vdm.R`
+  / `_vdm_c1.R` use `lrbase_target` for the uninfected target-CELL baseline of a viral-dynamics
+  model, because the compartment register reuses `target` for that state; that is
+  a different sense, recorded here until it gets its own name.'
+gloss: canonical log-transformed baseline concentration of a TMDD target or ligand
+section: Paper-named mechanistic parameters

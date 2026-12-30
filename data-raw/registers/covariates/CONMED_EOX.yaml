@@ -1,0 +1,24 @@
+names:
+- CONMED_EOX
+type: binary
+scope: specific
+units: (binary)
+description: 1 = concomitant epirubicin + oxaliplatin + capecitabine (EOX) chemotherapy
+  backbone, 0 = other backbone (e.g., mFOLFOX6, CAPOX, or single-agent).
+reference_category: 0 (non-EOX backbone).
+source_aliases:
+- alias: COMB
+  note: '`COMB` (used by Yamada 2025 Table 1 with the EOX level coded as the non-reference
+    category; renamed to `CONMED_EOX` to preserve the semantic meaning of the 1-level).'
+  from: header
+- alias: CONMED_EOX
+  note: '`COMB` (used by Yamada 2025 Table 1 with the EOX level coded as the non-reference
+    category; renamed to `CONMED_EOX` to preserve the semantic meaning of the 1-level).'
+  from: header
+example_models: Yamada_2025_zolbetuximab.R
+notes: Disease-backbone indicator. If a future model needs more backbone categories,
+  encode each as its own indicator (`COMB_CAPOX`, `COMB_FOLFOX`,...) with a single
+  reference group.
+gloss: canonical for concomitant EOX (epirubicin + oxaliplatin + capecitabine) chemotherapy
+  backbone indicator
+section: Formulation / assay / study

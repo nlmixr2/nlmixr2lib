@@ -1,0 +1,13 @@
+names:
+- thmonolayer
+type: paper-named-param
+role: Thickness of a cell monolayer (length) across which a diffusion PDE is solved
+  by the method of lines; the grid spacing is `thmonolayer / N` for an `N`-node `monolayer_slab<n>`
+  chain. The barrier-tissue sibling of `thfilter`.
+source_aliases:
+- alias: H
+  note: '`H` -- Tarnoki-Zach 2023 Table 3 (um).'
+  from: header
+example_models: TarnokiZach_2023_tb501_invitro.R
+gloss: canonical cell-monolayer thickness
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

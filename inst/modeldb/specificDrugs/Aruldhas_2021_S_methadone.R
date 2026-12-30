@@ -39,6 +39,11 @@ Aruldhas_2021_S_methadone <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lclf",
+    "lvf"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "methadone", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "methadone", units = "mg", specimen = "plasma", verified = FALSE),

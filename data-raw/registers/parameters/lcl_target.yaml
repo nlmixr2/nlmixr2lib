@@ -1,0 +1,21 @@
+names:
+- lcl_target
+- lvc_target
+type: paper-named-param
+role: Clearance (volume / time) and central volume of distribution (volume) of a free
+  soluble TARGET species tracked as an ODE state alongside the drug in a TMDD model,
+  so that the target's elimination is `cl_target * Cfree_target` and its concentration
+  is `amount / vc_target`. Bare names inside `model()` are `cl_target` / `vc_target`.
+  Siblings of `vp_target` and `qp`, which carry the target's peripheral volume and
+  inter-compartmental clearance.
+source_aliases:
+- alias: CLsBCMA
+  note: '`CLsBCMA`, `Vc,sBCMA` -- Hibma 2026 Table 2.'
+  from: bullet
+example_models: Hibma_2026_elranatamab.R
+notes: Registered 2026-12-01 as members of the `<pk parameter>_target` family that
+  `vp_target` started. Distinct in spelling from `lcl_ligand`, which predates it for
+  the free LIGAND of a ligand-neutralising antibody; see that entry.
+gloss: canonical log-transformed clearance and central volume of a soluble target
+  species
+section: Paper-named mechanistic parameters

@@ -1,0 +1,691 @@
+---
+title: "Metformin interspecies minimal PBPK: joint and per-species fits (Jeong 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin interspecies minimal PBPK: joint and per-species fits (Jeong 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jeong and Jusko (2021) collected published metformin pharmacokinetic (PK)
+profiles in nine species -- mouse, rat, rabbit, cat, cynomolgus monkey, minipig,
+dog, human and horse -- digitized them, and analysed them with a minimal
+physiologically based PK (mPBPK) model: a blood compartment exchanging with two
+lumped tissue pools (Figure 2). Metformin is hydrophilic and poorly permeable, so
+distribution is *permeability limited*: the distributional clearance into each
+tissue is a small fraction `fd` of the blood flow perfusing it.
+
+The paper reports two analyses, extracted here as ten model files that share this
+vignette:
+
+* `Jeong_2021_metformin_mpbpk` -- the **joint** fit of the intravenous profiles of
+  all nine species (Figure 3, Tables 2 and 3). The distribution parameters `Kp`,
+  `fd,total`, `fd1` and `ft` are shared across species; clearance is
+  species-specific and is selected by mutually exclusive `SPECIES_*` indicators,
+  with human as the reference species.
+* `Jeong_2021_metformin_<species>_mpbpk` -- nine **separate** fits of the
+  intravenous *and* oral profiles of one species each (Figure 4, Table 5). Here
+  Tissue 2 is defined anatomically as skin plus muscle, each tissue has its own
+  `Kp` and `fd`, and oral absorption is first order with bioavailability `F`.
+
+All fits are naive-pooled and deterministic (maximum likelihood in ADAPT 5 on
+mean profiles), so no model carries between-subject variability.
+
+* Article: <https://doi.org/10.3390/ph14060545>
+
+```{r citation}
+mod_joint <- readModelDb("Jeong_2021_metformin_mpbpk")
+rxode2::rxode2(mod_joint)$reference
+```
+
+# Population
+
+The analysis is a meta-assessment of the published literature, so the unit of
+analysis is the *species*, represented by one typical body weight (Table 3 and
+Supplementary Table S2). The datasets used in the fits are the ones starred in
+Table 1:
+
+```{r species-table}
+sp <- tibble::tribble(
+  ~species,  ~token,    ~label,              ~bw,   ~iv_mgkg,             ~iv_flat_mg,      ~po_mgkg,          ~po_flat_mg,
+  "Mouse",   "mouse",   "Mouse",             0.025, list(5),              list(),           list(10, 50, 175), list(),
+  "Rat",     "rat",     "Rat",               0.25,  list(50, 100, 200),   list(),           list(100),         list(),
+  "Rabbit",  "rabbit",  "Rabbit",            2,     list(5),              list(),           list(5, 15),       list(),
+  "Cat",     "cat",     "Cat",               5,     list(25),             list(),           list(25),          list(50),
+  "Monkey",  "monkey",  "Cynomolgus monkey", 7,     list(3.9),            list(),           list(250),         list(),
+  "Minipig", "minipig", "Minipig",           14,    list(0.5),            list(),           list(5),           list(),
+  "Dog",     "dog",     "Dog",               28,    list(24.8),           list(),           list(19.1),        list(),
+  "Human",   "human",   "Human",             70,    list(),               list(926, 500, 250), list(),         list(500, 1500),
+  "Horse",   "horse",   "Horse",             530,   list(),               list(6000),       list(),            list(6000)
+)
+sp_levels <- sp$species
+
+fmt_doses <- function(mgkg, flat) {
+  paste(c(if (length(mgkg)) paste(unlist(mgkg), "mg/kg"),
+          if (length(flat)) paste(unlist(flat), "mg")), collapse = ", ")
+}
+sp |>
+  rowwise() |>
+  mutate(iv = fmt_doses(iv_mgkg, iv_flat_mg), po = fmt_doses(po_mgkg, po_flat_mg)) |>
+  ungroup() |>
+  select(species, bw, iv, po) |>
+  rename("Species" = species, "Body weight (kg)" = bw,
+         "Intravenous doses" = iv, "Oral doses" = po) |>
+  knitr::kable()
+```
+
+Source studies: Higgins 2012 and Nakamichi 2013 (mouse), Choi 2006 and Choi 2010
+(Sprague-Dawley rat), Bouriche 2020 and Choi and Choi 2003 (New Zealand White
+rabbit), Michels 1999 and Nelson 2004 (cat), Shen 2016 and Heinig and Bucheli
+2004 (cynomolgus monkey), Patel 2017 (Hanford minipig), Johnston 2017 (dog, raw
+data supplied by the authors), Sirtori 1978, Pentikainen 1979, Tucker 1981 and
+Lee and Kwon 2004 (healthy human volunteers), and Hustace 2009 (horse). The joint
+fit used the intravenous profiles only; the separate fits used both routes. The
+cat oral dose of Nelson 2004 and all human and horse doses are flat doses.
+
+# Source trace
+
+| Model element | Source location | Value(s) |
+|---|---|---|
+| Blood, Tissue 1, Tissue 2 ODEs (joint) | Eqs. 2-4 | `QCO*fd_i*Rb*(C_i/Kp - Cp)` exchange, `CL*Cp` elimination |
+| Tissue volumes (joint) | Eqs. 5-6 | `V1 = (BW - VB)*ft`, `V2 = (BW - VB)*(1 - ft)` |
+| Permeability limit (joint) | Eq. 7 | `fd1 + fd2 = fd,total <= 1` |
+| Cardiac output | Eq. 1; Supplementary Table S2 | `QCO = 0.235*BW^0.75` L/min; per-species values tabulated |
+| `Kp`, `fd,total`, `fd1`, `ft` (joint) | Table 2 | 1.29, 0.0457, 0.0390, 0.172 |
+| Species clearances (joint) | Table 3, mPBPK Joint CL | 32.9, 23.5, 1.43, 2.90, 12.5, 6.08, 9.01, 5.20, 5.51 mL/min/kg |
+| Blood, Tissue 1, Tissue 2 ODEs (separate) | Eqs. 10-12 | `Q_i*fd_i*Rb*(C_i/Kp_i - Cp)` exchange |
+| Tissue definitions (separate) | Methods 4.3 | `Q2 = QSK + QMU`, `Q1 = QCO - Q2`, `V2 = VSK + VMU`, `V1 = BW - VB - V2` |
+| Oral absorption (separate) | Eqs. 13-14 | `dXa/dt = -ka*Xa`, `Input = F*ka*Xa` |
+| `Kp1`, `Kp2`, `fd1`, `fd2`, `CL`, `F`, `ka` (separate) | Table 5 | per species |
+| BW, VB, VSK, VMU, QCO, QSK, QMU | Supplementary Table S2 | per species |
+| `Rb = 1`, `fup = 1` | Methods 4.2 | fixed |
+| Residual error form | Eq. 15 | `V = (sigma1 + sigma2*Y)^2`; values not reported |
+
+Every `ini()` value carries an in-file comment naming its table and column.
+
+# Physiology checks
+
+Supplementary Table S2 lists cardiac output per species and states that it
+follows Eq. 1. The table reproduces Eq. 1 to within 0.5% for seven species; the
+mouse and rat entries are 5% and 4% below it. The models use the tabulated
+values, because those are demonstrably the inputs of the separate fits: the
+Tissue 2 flow fraction `Q2/QCO` that the paper quotes as ranging from 0.217 to
+0.563 is reproduced exactly only with the mouse table value of 14.0 mL/min.
+
+```{r physiology}
+s2 <- tibble::tribble(
+  ~species,  ~bw,   ~vb,   ~vsk,  ~vmu,   ~qco,  ~qsk,  ~qmu,
+  "Mouse",   0.025, 1.64,  4.13,  9.6,    14.0,  0.813, 2.23,
+  "Rat",     0.25,  15.3,  47.5,  101,    80.0,  4.64,  22.2,
+  "Rabbit",  2,     120,   88,    1080,   395,   35.6,  116,
+  "Cat",     5,     300,   469,   1980,   786,   50.4,  151,
+  "Monkey",  7,     420,   540,   2750,   1010,  96.4,  315,
+  "Minipig", 14,    875,   1200,  6390,   1700,  94.8,  863,
+  "Dog",     28,    2520,  4480,  12800,  2860,  172,   621,
+  "Human",   70,    5200,  2600,  28000,  5690,  330,   1090,
+  "Horse",   530,   39800, 39200, 213000, 26000, 1840,  4040
+)
+
+phys <- s2 |>
+  mutate(
+    qco_eq1 = 235 * bw^0.75,
+    qco_pct = 100 * (qco - qco_eq1) / qco_eq1,
+    ft2 = (vsk + vmu) / (bw * 1000 - vb),
+    q2_frac = (qsk + qmu) / qco
+  )
+
+phys |>
+  select(species, qco, qco_eq1, qco_pct, ft2, q2_frac) |>
+  rename("Species" = species, "QCO Table S2 (mL/min)" = qco,
+         "QCO Eq. 1 (mL/min)" = qco_eq1, "Difference (%)" = qco_pct,
+         "V2/(BW - VB)" = ft2, "Q2/QCO" = q2_frac) |>
+  knitr::kable(digits = 3)
+
+big <- !(phys$species %in% c("Mouse", "Rat"))
+stopifnot(
+  max(abs(phys$qco_pct[big])) < 0.5,
+  # Results 2.3: ft ranges from 0.472 to 0.678 and Q2/QCO from 0.217 to 0.563.
+  abs(min(phys$ft2) - 0.472) < 0.0005, abs(max(phys$ft2) - 0.678) < 0.0005,
+  abs(min(phys$q2_frac) - 0.217) < 0.0005, abs(max(phys$q2_frac) - 0.563) < 0.0005
+)
+```
+
+In the joint fit, `fd2 = fd,total - fd1 = 0.0457 - 0.0390 = 0.0067`, which the
+paper prints as 0.00677 from the unrounded estimates. The text also states that
+Tissue 1 occupies 0.16 and Tissue 2 0.77 of body weight; with `ft = 0.172` and a
+human blood volume of 7.4% of body weight these are
+`r round(0.172 * (1 - 5.2 / 70), 2)` and `r round(0.828 * (1 - 5.2 / 70), 2)`.
+
+# Joint nine-species fit (intravenous)
+
+Both model types are deterministic, so one typical subject per dose arm is the
+faithful cohort. Observations are placed on the `central` ODE state and `Cc` is
+returned as the plasma concentration. Because each model doses into a small
+blood volume, plasma concentration falls by orders of magnitude within minutes;
+the sampling grid is log-spaced so that the AUC is not inflated by trapezoidal
+error on that spike.
+
+```{r joint-events}
+grid <- unique(c(0, 10^seq(-4, log10(240), length.out = 500)))
+# Species -> indicator column of the joint model; human is the reference
+# species (all indicators 0).
+sp_col <- c(Mouse = "SPECIES_MOUSE", Rat = "SPECIES_RAT", Rabbit = "SPECIES_RABBIT",
+            Cat = "SPECIES_CAT", Monkey = "SPECIES_MACAQUE", Minipig = "SPECIES_PIG",
+            Dog = "SPECIES_DOG", Horse = "SPECIES_HORSE")
+
+# One row per intravenous arm. The Johnston 2017 dog dose was a 5-min infusion
+# (Discussion); the other source studies are treated as boluses.
+# Expand the per-species dose lists into one row per dose arm (amount in mg).
+expand_arms <- function(mgkg_col, flat_col) {
+  do.call(rbind, lapply(seq_len(nrow(sp)), function(i) {
+    mgkg <- unlist(sp[[mgkg_col]][[i]])
+    flat <- unlist(sp[[flat_col]][[i]])
+    if (length(mgkg) + length(flat) == 0) return(NULL)
+    data.frame(
+      species = sp$species[i],
+      amt = c(mgkg * sp$bw[i], flat),
+      label = c(if (length(mgkg)) paste(mgkg, "mg/kg"), if (length(flat)) paste(flat, "mg"))
+    )
+  }))
+}
+
+iv_arms <- expand_arms("iv_mgkg", "iv_flat_mg") |>
+  mutate(id = row_number(),
+         dur = ifelse(species == "Dog", 5 / 60, 0))
+
+# Sampling horizon per species. Mouse, rat and human concentrations fall below
+# 1e-30 ug/mL well before 240 h, where ODE round-off can turn them negative.
+t_end <- c(Mouse = 48, Rat = 96, Human = 120)
+
+make_events <- function(arm, cmt_dose) {
+  rate <- if (arm$dur > 0) arm$amt / arm$dur else 0
+  tmax <- if (arm$species %in% names(t_end)) t_end[[arm$species]] else max(grid)
+  dose <- data.frame(id = arm$id, time = 0, amt = arm$amt, evid = 1L, cmt = cmt_dose,
+                     rate = rate)
+  obs <- data.frame(id = arm$id, time = grid[grid <= tmax], amt = 0, evid = 0L,
+                    cmt = "central", rate = 0)
+  rbind(dose, obs)
+}
+
+joint_events <- do.call(rbind, lapply(seq_len(nrow(iv_arms)), function(i) {
+  d <- make_events(iv_arms[i, ], "central")
+  for (s in names(sp_col)) d[[sp_col[[s]]]] <- as.numeric(iv_arms$species[i] == s)
+  d
+}))
+
+# The models have no between-subject variability by design; rxode2 warns about
+# that for every multi-subject solve, so that one warning is muffled.
+solve_det <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+sim_joint <- solve_det(mod_joint, joint_events, returnType = "data.frame",
+                       atol = 1e-20, rtol = 1e-10) |>
+  left_join(select(iv_arms, id, species, label), by = "id")
+
+# Tight tolerances keep the far tail positive; PKNCA rejects negative values.
+stopifnot(!anyNA(sim_joint$Cc), min(sim_joint$Cc) >= 0)
+```
+
+## Replicating Figure 3
+
+Replicates Figure 3 of Jeong 2021 (simultaneous fit of the intravenous profiles
+of nine species; the three human curves are the three source studies). Only the
+model predictions are drawn; the digitized observations are not distributed with
+the paper.
+
+```{r fig3, fig.height = 7}
+sim_joint |>
+  filter(time <= 72, Cc > 1e-3) |>
+  ggplot(aes(time, Cc, colour = label)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~factor(species, levels = sp_levels), scales = "free") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma metformin (ug/mL)", colour = "IV dose",
+       title = "Joint mPBPK, intravenous doses (replicates Fig. 3)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Late-time values of the fitted curves, read from Figure 3 by the maintainers
+(the figure's time axis is in minutes), against the model. Reading a log axis by
+eye is good to perhaps 20%, so the check allows a factor of 1.5; a
+mis-transcribed clearance or distribution parameter moves these tails by much
+more.
+
+```{r fig3-readoff}
+interp_at <- function(d, tmin) approx(d$time, d$Cc, tmin / 60)$y
+
+fig3_read <- tibble::tribble(
+  ~species,  ~label,       ~tmin, ~paper,
+  "Mouse",   "5 mg/kg",    120,   0.04,
+  "Rat",     "50 mg/kg",   600,   0.1,
+  "Rat",     "100 mg/kg",  600,   0.2,
+  "Rat",     "200 mg/kg",  600,   0.4,
+  "Rabbit",  "5 mg/kg",    480,   1,
+  "Cat",     "25 mg/kg",   3000,  0.2,
+  "Monkey",  "3.9 mg/kg",  2880,  0.0015,
+  "Minipig", "0.5 mg/kg",  2880,  0.0009,
+  "Dog",     "24.8 mg/kg", 4300,  0.008
+)
+fig3_read$model <- mapply(function(sp_, lab, tm) {
+  interp_at(sim_joint[sim_joint$species == sp_ & sim_joint$label == lab, ], tm)
+}, fig3_read$species, fig3_read$label, fig3_read$tmin)
+
+fig3_read |>
+  rename("Species" = species, "IV dose" = label, "Time (min)" = tmin,
+         "Figure 3 curve (ug/mL)" = paper, "Model (ug/mL)" = model) |>
+  knitr::kable(digits = 4)
+
+stopifnot(all(abs(log10(fig3_read$model / fig3_read$paper)) < log10(1.5)))
+```
+
+## PKNCA: clearance and volume round-trip
+
+The species clearance is an explicit parameter, so the NCA clearance recovered
+from each simulated profile must equal Table 3. With a single shared `Kp` and
+`Rb = 1`, the steady-state volume has the closed form
+`Vss = (VB + (BW - VB)*Kp)/BW`, which the NCA `Vss` must also reproduce.
+
+```{r nca-helper}
+run_nca <- function(sim, dose_df, group = "species") {
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    select(id, time, Cc, all_of(group))
+  conc_obj <- PKNCA::PKNCAconc(conc, as.formula(paste("Cc ~ time |", paste(group, collapse = " + "), "+ id")),
+                               concu = "ug/mL", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, as.formula(paste("amt ~ time |", paste(group, collapse = " + "), "+ id")),
+                               route = "pkroute", duration = "dur", doseu = "mg")
+  intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+                          half.life = TRUE, cl.obs = TRUE, vss.iv.obs = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result) |>
+    select(id, all_of(group), PPTESTCD, PPORRES) |>
+    pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+}
+```
+
+```{r joint-nca}
+joint_doses <- iv_arms |>
+  mutate(time = 0, pkroute = "intravascular") |>
+  select(id, time, amt, dur, pkroute, species)
+nca_joint <- run_nca(sim_joint, joint_doses) |>
+  left_join(select(s2, species, bw, vb), by = "species")
+
+table3_joint <- c(Mouse = 32.9, Rat = 23.5, Rabbit = 1.43, Cat = 2.90, Monkey = 12.5,
+                  Minipig = 6.08, Dog = 9.01, Human = 5.20, Horse = 5.51)
+kp_joint <- 1.29
+
+joint_chk <- nca_joint |>
+  mutate(
+    cl_sim = cl.obs * 1000 / 60 / bw,          # L/h -> mL/min/kg
+    cl_tab = table3_joint[species],
+    vss_sim = vss.iv.obs / bw,                  # L/kg
+    vss_closed = (vb / 1000 + (bw - vb / 1000) * kp_joint) / bw
+  )
+
+joint_chk |>
+  select(species, id, cl_sim, cl_tab, vss_sim, vss_closed) |>
+  rename("Species" = species, "Arm" = id, "CL simulated (mL/min/kg)" = cl_sim,
+         "CL Table 3 (mL/min/kg)" = cl_tab, "Vss simulated (L/kg)" = vss_sim,
+         "Vss closed form (L/kg)" = vss_closed) |>
+  knitr::kable(digits = 3)
+
+# Same parameters on both sides of each comparison, so the residual difference
+# is quadrature and extrapolation error only.
+stopifnot(
+  max(abs(joint_chk$cl_sim / joint_chk$cl_tab - 1)) < 0.01,
+  max(abs(joint_chk$vss_sim / joint_chk$vss_closed - 1)) < 0.01
+)
+```
+
+The shared `Kp` forces every species onto a steady-state volume of about
+1.2 L/kg, which is why the joint fit cannot follow the dog (NCA `Vss` 10.1 L/kg,
+Table 1) and pays for it with a dog clearance well below the reported value, as
+the paper notes.
+
+# Separate per-species fits (intravenous and oral)
+
+```{r separate-sim}
+po_arms <- expand_arms("po_mgkg", "po_flat_mg") |>
+  mutate(route = "oral", dur = 0)
+
+sep_arms <- bind_rows(mutate(iv_arms, route = "IV"), po_arms) |>
+  mutate(id = row_number())
+
+sim_species <- function(s) {
+  mod <- readModelDb(paste0("Jeong_2021_metformin_", sp$token[sp$species == s], "_mpbpk"))
+  arms <- filter(sep_arms, species == s)
+  ev <- do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+    make_events(arms[i, ], if (arms$route[i] == "oral") "depot" else "central")
+  }))
+  solve_det(mod, ev, returnType = "data.frame", atol = 1e-20, rtol = 1e-10)
+}
+sim_sep <- bind_rows(lapply(sp_levels, sim_species)) |>
+  left_join(select(sep_arms, id, species, route, label, amt_dose = amt), by = "id") |>
+  mutate(treatment = route)   # PKNCA reserves the group name `route`
+
+stopifnot(!anyNA(sim_sep$Cc), min(sim_sep$Cc) >= 0)
+```
+
+## Replicating Figure 4
+
+Replicates Figure 4 of Jeong 2021 (intravenous and oral profiles fitted
+separately for each species).
+
+```{r fig4, fig.height = 7.5}
+sim_sep |>
+  filter(time <= 72, Cc > 1e-3) |>
+  ggplot(aes(time, Cc, colour = route, group = id)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~factor(species, levels = sp_levels), scales = "free") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma metformin (ug/mL)", colour = "Route",
+       title = "Per-species mPBPK fits (replicates Fig. 4)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+As for Figure 3, late-time values of the fitted curves read from Figure 4 by
+the maintainers are compared with the per-species models.
+
+```{r fig4-readoff}
+fig4_read <- tibble::tribble(
+  ~species,  ~route,  ~label,       ~tmin, ~paper,
+  "Mouse",   "IV",    "5 mg/kg",    170,   0.01,
+  "Mouse",   "oral",  "175 mg/kg",  360,   2,
+  "Rabbit",  "oral",  "15 mg/kg",   1440,  0.5,
+  "Cat",     "IV",    "25 mg/kg",   2880,  0.3,
+  "Monkey",  "IV",    "3.9 mg/kg",  2880,  0.0009,
+  "Monkey",  "oral",  "250 mg/kg",  2880,  0.014
+)
+fig4_read$model <- mapply(function(sp_, rt, lab, tm) {
+  interp_at(sim_sep[sim_sep$species == sp_ & sim_sep$route == rt & sim_sep$label == lab, ], tm)
+}, fig4_read$species, fig4_read$route, fig4_read$label, fig4_read$tmin)
+
+fig4_read |>
+  rename("Species" = species, "Route" = route, "Dose" = label, "Time (min)" = tmin,
+         "Figure 4 curve (ug/mL)" = paper, "Model (ug/mL)" = model) |>
+  knitr::kable(digits = 4)
+
+stopifnot(all(abs(log10(fig4_read$model / fig4_read$paper)) < log10(1.5)))
+```
+
+## PKNCA: clearance, volume and bioavailability round-trip
+
+For each species the NCA clearance and steady-state volume of the intravenous arm
+must match the Table 5 `CL` and the secondary `VSS`, and the dose-normalised
+ratio of oral to intravenous `AUC0-inf` must match `F`.
+
+```{r separate-nca}
+sep_doses <- sep_arms |>
+  mutate(time = 0, pkroute = ifelse(route == "oral", "extravascular", "intravascular")) |>
+  mutate(treatment = route) |>
+  select(id, time, amt, dur, pkroute, species, treatment)
+nca_sep <- run_nca(sim_sep, sep_doses, group = c("species", "treatment")) |>
+  left_join(select(sep_arms, id, amt), by = "id")
+
+table5 <- tibble::tribble(
+  ~species,  ~cl_tab, ~vss_tab, ~f_tab,
+  "Mouse",   1.65,    1.21,     0.995,
+  "Rat",     5.81,    0.536,    0.675,
+  "Rabbit",  2.60,    1.49,     0.334,
+  "Cat",     13.9,    1.56,     0.501,
+  "Monkey",  106,     1.89,     0.157,
+  "Minipig", 131,     2.65,     0.474,
+  "Dog",     540,     6.00,     0.203,
+  "Human",   542,     0.603,    0.485,
+  "Horse",   3650,    0.574,    0.0873
+)
+
+sep_chk <- nca_sep |>
+  mutate(auc_per_mg = aucinf.obs / amt) |>
+  group_by(species) |>
+  summarise(
+    cl_sim = mean(cl.obs[treatment == "IV"]) * 1000 / 60,
+    vss_sim = mean(vss.iv.obs[treatment == "IV"]),
+    f_sim = mean(auc_per_mg[treatment == "oral"]) / mean(auc_per_mg[treatment == "IV"]),
+    .groups = "drop"
+  ) |>
+  left_join(select(s2, species, bw), by = "species") |>
+  mutate(vss_sim = vss_sim / bw) |>
+  left_join(table5, by = "species") |>
+  arrange(match(species, sp_levels))
+
+sep_chk |>
+  select(species, cl_sim, cl_tab, vss_sim, vss_tab, f_sim, f_tab) |>
+  rename("Species" = species, "CL simulated (mL/min)" = cl_sim,
+         "CL Table 5 (mL/min)" = cl_tab, "Vss simulated (L/kg)" = vss_sim,
+         "VSS Table 5 (L/kg)" = vss_tab, "F simulated" = f_sim, "F Table 5" = f_tab) |>
+  knitr::kable(digits = 3)
+
+# Vss and F are compared against Table 5 values printed to three significant
+# figures, hence the 1% tolerance on those two.
+stopifnot(
+  max(abs(sep_chk$cl_sim / sep_chk$cl_tab - 1)) < 0.01,
+  max(abs(sep_chk$vss_sim / sep_chk$vss_tab - 1)) < 0.01,
+  max(abs(sep_chk$f_sim / sep_chk$f_tab - 1)) < 0.01
+)
+```
+
+## Comparison against the published NCA clearances
+
+Table 3 also reports clearances obtained by NCA of the *observed* intravenous
+profiles. These are properties of the data rather than of the fits, so they show
+how closely each model reproduces the observations. Where Table 3 gives a range
+over several profiles (rat: three doses; human: three studies), the midpoint is
+used. The joint-fit clearances are those of the joint model and the separate-fit
+clearances those of the per-species models.
+
+```{r nca-comparison}
+nca_ref <- tibble::tribble(
+  ~species,  ~cl.obs,
+  "Mouse",   81.8,
+  "Rat",     mean(c(20.8, 21.3)),
+  "Rabbit",  2.05,
+  "Cat",     2.55,
+  "Monkey",  11.0,
+  "Minipig", 9.18,
+  "Dog",     20.2,
+  "Human",   mean(c(6.19, 9.47)),
+  "Horse",   8.25
+)
+
+cl_sim_both <- bind_rows(
+  joint_chk |> group_by(species) |> summarise(cl.obs = mean(cl_sim)) |>
+    mutate(fit = "Joint"),
+  sep_chk |> transmute(species, cl.obs = cl_sim / bw, fit = "Separate")
+)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = cl_sim_both,
+  reference = tidyr::crossing(fit = c("Joint", "Separate"), nca_ref),
+  by = c("fit", "species"),
+  units = c(cl.obs = "mL/min/kg")
+)
+```
+
+(The helper labels the clearance "CL/F"; every arm in this comparison is
+intravenous, so there is no bioavailability term.)
+
+The rows flagged as more than 20% different follow the paper's own reading of
+Table 3. The joint fit, which shares one set of distribution parameters across
+nine species, lands below the NCA clearance for six species. The largest gaps
+are the mouse (32.9 versus 81.8 mL/min/kg: the mouse data lack a terminal phase,
+so the joint model predicts a longer half-life than observed) and the dog (9.01
+versus 20.2: the shared distribution parameters cannot reach the dog's very large
+`Vss`). The human joint clearance (5.20) lies below the whole NCA range of the
+three human studies (6.19-9.47; the table uses its midpoint). The separate fits
+recover seven of the nine species to within 20%. The two exceptions are the
+monkey (15.1 versus 11.0) and the rabbit (1.30 versus 2.05, a parameter with CV%
+38.2), where the separate fit trades the intravenous NCA clearance against the
+oral data fitted alongside it. None of these differences were tuned.
+
+# Oral absorption across species
+
+## Absorption half-life and flip-flop kinetics
+
+Results 2.3 states that the absorption half-lives in mouse, rat and human are
+1.85, 2.82 and 1.74 h. The first two follow from `ln(2)/ka` with the Table 5 `ka`;
+the human value does not (`ln(2)/0.253` is 2.74 h), so the printed 1.74 h is
+taken to be a typographical error. With the per-species models, the terminal
+half-life after an oral dose in these three species is set by `ka` (flip-flop
+kinetics), which the NCA half-life confirms.
+
+```{r flipflop}
+ka_tab <- c(Mouse = 0.375, Rat = 0.246, Rabbit = 0.424, Cat = 0.402, Monkey = 0.209,
+            Minipig = 0.390, Dog = 0.390, Human = 0.253, Horse = 0.144)
+ff <- nca_sep |>
+  filter(treatment == "oral", species %in% c("Mouse", "Rat", "Human")) |>
+  group_by(species) |>
+  summarise(thalf_oral = median(half.life), .groups = "drop") |>
+  mutate(thalf_ka = log(2) / ka_tab[species],
+         thalf_paper = c(Human = 1.74, Mouse = 1.85, Rat = 2.82)[species])
+
+ff |>
+  rename("Species" = species, "Oral terminal t1/2, simulated (h)" = thalf_oral,
+         "ln(2)/ka (h)" = thalf_ka, "Results 2.3 (h)" = thalf_paper) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  abs(ff$thalf_ka[ff$species == "Mouse"] - 1.85) < 0.005,
+  abs(ff$thalf_ka[ff$species == "Rat"] - 2.82) < 0.005
+)
+```
+
+## Replicating Figure 5
+
+Replicates Figure 5 of Jeong 2021: bioavailability `F`, `ka`, the effective
+absorption rate constant `F*ka`, and the effective intestinal permeability
+against body weight. The permeability treats the gut as a cylinder of radius
+`R`, `F*ka = 2*Peff/R` (Results 2.3), with `R` from Supplementary Table S2.
+
+```{r fig5, fig.height = 6}
+gut_r <- c(Mouse = 0.135, Rat = 0.2, Rabbit = 0.246, Cat = 0.35, Monkey = 0.6,
+           Minipig = 1, Dog = 1.25, Human = 2.5, Horse = 3)   # cm
+absn <- sep_chk |>
+  select(species, bw, f = f_tab) |>
+  mutate(ka = ka_tab[species],
+         fka = f * ka,
+         peff = fka / 3600 * gut_r[species] / 2 * 1e6)   # 1e-6 cm/s
+
+absn |>
+  pivot_longer(c(f, ka, fka, peff)) |>
+  mutate(name = factor(name, c("f", "ka", "fka", "peff"),
+                       c("F", "ka (1/h)", "F*ka (1/h)", "Peff (1e-6 cm/s)"))) |>
+  ggplot(aes(bw, value)) +
+  geom_point() +
+  geom_text(aes(label = species), size = 2.5, vjust = -0.8) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, linewidth = 0.4) +
+  scale_x_log10() +
+  scale_y_log10() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Body weight (kg)", y = NULL, title = "Oral absorption parameters (replicates Fig. 5)") +
+  theme_bw()
+
+fit_fka <- lm(log(fka) ~ log(bw), data = absn)
+peff_chk <- absn |> filter(species %in% c("Mouse", "Rat", "Human")) |>
+  mutate(peff_paper = c(Human = 42.6, Mouse = 7.0, Rat = 4.61)[species])
+knitr::kable(select(peff_chk, species, peff, peff_paper) |>
+               rename("Species" = species, "Peff from Table 5 (1e-6 cm/s)" = peff,
+                      "Peff quoted in the Discussion (1e-6 cm/s)" = peff_paper),
+             digits = 2)
+
+stopifnot(
+  # Results 2.3: F*ka scales with an allometric exponent of magnitude 0.257
+  # (R^2 = 0.54) across the nine species.
+  abs(abs(coef(fit_fka)[["log(bw)"]]) - 0.257) < 0.005,
+  abs(summary(fit_fka)$r.squared - 0.54) < 0.01,
+  max(abs(peff_chk$peff / peff_chk$peff_paper - 1)) < 0.01
+)
+```
+
+The regression slope of `log(F*ka)` on `log(BW)` is
+`r round(coef(fit_fka)[["log(bw)"]], 3)` with R^2 =
+`r round(summary(fit_fka)$r.squared, 2)`, matching the paper's exponent of 0.257
+(reported as a magnitude) and R^2 of 0.54; the effective permeabilities back-calculated from
+the Table 5 values match the 4.61, 7.0 and 42.6 x 1e-6 cm/s quoted for rat, mouse
+and human in the Discussion. These checks pin the transcription of `F`, `ka` and
+the gut radii independently of the ODEs.
+
+# Assumptions and deviations
+
+## Errata and reporting gaps in the source
+
+* **Model code.** The Methods say the ADAPT code of the joint model is in the
+  Supplementary Materials, but the published supplement (one PDF with Tables
+  S1-S5 and Figures S1-S2) does not contain it. The models are built from the
+  printed equations (Eqs. 1-14), which fully specify both structures.
+* **Residual error.** The fits used the ADAPT variance model
+  `V = (sigma1 + sigma2*Y)^2` (Eq. 15), but no `sigma1` or `sigma2` estimate is
+  reported. The additive-plus-proportional form is kept with both magnitudes
+  fixed at zero.
+* **Human absorption half-life.** Results 2.3 prints 1.74 h; `ln(2)/ka` with the
+  Table 5 human `ka` of 0.253 /h is 2.74 h (the mouse and rat values in the same
+  sentence agree with their `ka`). The Table 5 `ka` is used.
+* **Secondary `fd2` of the joint fit.** Table 2 prints 0.00677; the difference of
+  the printed `fd,total` and `fd1` is 0.0067. The model derives `fd2` as
+  `fd,total - fd1` (Eq. 7), so it carries 0.0067.
+* **Cardiac output.** Eq. 1 gives 14.8 and 83.1 mL/min for the 0.025 kg mouse and
+  0.25 kg rat, whereas Supplementary Table S2 lists 14.0 and 80.0 mL/min. The
+  tabulated values are used in every model (see Physiology checks).
+* **Volume of distribution in Table 1 versus Table S1.** The rabbit and monkey
+  `VSS` values differ between Table 1 (321 and 802 mL/kg) and Supplementary
+  Table S1 (413 and 980 mL/kg). Neither enters a model; they are noted only
+  because they cannot both be the NCA value of the same profile.
+* **Human intravenous dose label.** Table 1 gives the Sirtori 1978 intravenous
+  dose as 926 mg; the Figure 4 legend labels the same profile 1000 mg. The
+  simulations use 926 mg.
+* **Monkey oral dose.** Table 1 lists the Heinig and Bucheli 2004 oral dose as
+  250 in its mg/kg column. That value is used as printed for the illustrative
+  simulation; it does not affect any model parameter.
+
+## Choices made in encoding
+
+* **Body weights.** Each species is represented by the single typical body weight
+  of Table 3 and Supplementary Table S2, as is the physiology derived from it.
+  The source studies' own body weights (Table 1) differ somewhat (for example
+  14.3 kg minipigs and a 531.8 kg horse).
+* **Infusion durations.** The dog intravenous dose is simulated as a 5-min
+  infusion, as stated in the Discussion. The paper says only that the input was
+  "defined in accordance with the methodology of the literature source", without
+  listing the other durations, so the other intravenous doses are boluses.
+* **Species indicators.** The joint model selects its parameters with the
+  `SPECIES_*` one-hot covariates, with human as the reference species. Hanford
+  minipigs are coded as `SPECIES_PIG`, and cynomolgus monkeys as
+  `SPECIES_MACAQUE`. The physiology is fixed per species rather than computed
+  from a body-weight covariate, so the joint model represents the nine typical
+  animals of the paper and is not intended for body-weight extrapolation within
+  a species.
+* **Units.** Model time is hours; clearances and blood flows are carried in the
+  paper's mL/min and converted inside `model()`. Volumes are in mL (unit tissue
+  density, as in Eqs. 5-6), doses in mg and plasma concentrations in ug/mL.
+  Doses are taken as printed; the source studies do not uniformly state whether
+  they refer to metformin base or hydrochloride.
+* **Observations.** `Cc` is the plasma concentration: the blood-compartment
+  amount divided by `VB*Rb`, with `Rb = 1`.
+
+## Things the source could not settle
+
+* The joint model was fitted to intravenous data only and has no absorption
+  component. The per-species models are the ones to use for oral dosing.
+* Several separate-fit parameters are poorly determined (mouse `fd1` CV% 163,
+  horse `Kp2` CV% 213, dog `fd1` CV% 83.6); the paper attributes this to sparse or
+  hard-to-digitize terminal phases. They are reproduced as published.

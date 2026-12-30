@@ -1,0 +1,27 @@
+names:
+- brain_icf
+role: Brain intracellular fluid (the aggregate cytosolic space of all brain cells)
+  in whole-CNS PBPK models that resolve intracellular from extracellular brain drug
+  distribution. Drug reaches it only through the brain cell membrane (`brain_cell_membrane`),
+  never directly from `brain_ecf`, and exchanges onward with the acidic lysosomal
+  space (`brain_lysosome`). Carried as a total unbound concentration of which the
+  pH-dependent fraction `PHF_ICF` is uncharged; the mouse volume is 80 percent of
+  total brain volume (288 uL).
+source_aliases:
+- alias: brainICF
+  note: '`brainICF`, `brain_ICF`, `ICF`.'
+  from: header
+- alias: brain_ICF
+  note: '`brainICF`, `brain_ICF`, `ICF`.'
+  from: header
+- alias: ICF
+  note: '`brainICF`, `brain_ICF`, `ICF`.'
+  from: header
+example_models: Saleh_2023_quinidine_mouse_pbpk.R
+notes: Distinct from the membrane-limited PBPK sub-compartment pattern `int_brain`
+  (`pbpkSubCompartmentRegex`), which denotes a generic intracellular organ sub-compartment
+  in whole-body PBPK models. `brain_icf` is the brain-specific role under the `brain_<region>`
+  namespace and is paired with `brain_ecf`, `brain_cell_membrane` and `brain_lysosome`
+  as one mechanistic intra-brain unit.
+gloss: canonical brain intracellular-fluid compartment
+section: Brain-region namespace

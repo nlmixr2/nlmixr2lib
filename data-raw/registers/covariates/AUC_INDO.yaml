@@ -1,0 +1,17 @@
+names:
+- AUC_INDO
+type: continuous
+scope: specific
+units: ug*h/mL per mg/kg
+description: 'Per-subject area under the plasma indomethacin concentration-time curve
+  from the first dose to infinity over an IVH-prophylaxis course, divided by the total
+  course dose in mg/kg. Supplied as a data column, typically an empirical-Bayes prediction
+  from a population PK model, not computed by the consuming model. Units: document
+  per model via `covariateData[[AUC_INDO]]$units`.'
+example_models: Yeung_2025_indomethacin_ivh.R
+notes: 'Reference: enters a logistic regression linearly and uncentred. Yeung 2025
+  Figure 2 medians are roughly 230 (CMH, 0.1 mg/kg x 3) and 360 (VUMC, 0.2 mg/kg x
+  1) ug*h/mL per mg/kg. Member of the `AUC_<DRUG>` family. Dose-normalised, like `AUC_MPA`;
+  a non-normalised per-course indomethacin AUC is the separate `AUC_INDO_COURSE`.'
+gloss: canonical for dose-normalised AUC0-inf of indomethacin
+section: Drug exposure metrics

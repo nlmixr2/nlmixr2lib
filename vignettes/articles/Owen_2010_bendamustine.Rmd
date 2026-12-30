@@ -1,0 +1,512 @@
+---
+title: "Bendamustine and its active metabolites M3 and M4 (Owen 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bendamustine and its active metabolites M3 and M4 (Owen 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Owen 2010 reports, from one phase 3 study of single-agent bendamustine in
+rituximab-refractory indolent B-cell non-Hodgkin's lymphoma (NHL), **three
+separately fitted population PK models** (bendamustine, its active
+metabolites M3 and M4) and **two logistic exposure-safety models** (nausea and
+vomiting). All five are packaged and this vignette walks the paper as a unit.
+
+```{r models}
+modParent <- readModelDb("Owen_2010_bendamustine")
+modM3 <- readModelDb("Owen_2010_bendamustine_m3")
+modM4 <- readModelDb("Owen_2010_bendamustine_m4")
+modNausea <- readModelDb("Owen_2010_bendamustine_nausea")
+modVomiting <- readModelDb("Owen_2010_bendamustine_vomiting")
+```
+
+* Citation: Owen JS, Melhem M, Passarell JA, D'Andrea D, Darwish M, Kahl B.
+  Bendamustine pharmacokinetic profile and exposure-response relationships in
+  patients with indolent non-Hodgkin's lymphoma. *Cancer Chemother Pharmacol.*
+  2010;66(6):1039-1049.
+* Article: <https://doi.org/10.1007/s00280-010-1254-8> (author manuscript
+  PMC2956859).
+* M3 is gamma-hydroxy-bendamustine and M4 is N-desmethyl-bendamustine, both
+  cytotoxic and formed by the minor CYP1A2 pathway (Owen 2010 Introduction).
+
+# Population
+
+Data came from a phase 3, multicentre, open-label, single-arm study in adults
+with rituximab-refractory indolent B-cell NHL (WHO performance status 0-2,
+creatinine clearance > 30 mL/min). Bendamustine HCl 120 mg/m2 was infused over
+60 minutes on Days 1 and 2 of six 21-day cycles. The PK analysis used 347
+bendamustine concentrations from 78 patients, 302 M3 concentrations from 77 and
+254 M4 concentrations from 74 (Owen 2010 Table 1): median age 58.5 years
+(31-84), median weight 85 kg (44-151), median BSA 2.0 m2 (1.33-2.72), median
+creatinine clearance 93.3 mL/min (40.7-150), 35.9% female, 88.5% Caucasian.
+Sampling was sparse (up to 4 samples per patient on Day 1 or 2 of Cycle 1 or
+2), with full 24-hour profiles in 12 patients. The exposure-response dataset
+held 80 patients (Table 3): median 3 prior treatment courses (1-10), 66%
+follicular lymphoma, 80% on prophylactic antiemetics.
+
+# Source trace
+
+| Item | Value | Source |
+|------|-------|--------|
+| Parent structure: 3-compartment, zero-order infusion, linear elimination | -- | Owen 2010 Results, Figure 1 |
+| CL | 31.7 L/h | Table 2 |
+| V1 (Vc) | 14.1 L | Table 2 |
+| Q1 / V2 (first peripheral, `lq` / `lvp`) | 0.989 L/h / 0.92 L | Table 2; pairing Figure 1 |
+| Q2 / V3 (second peripheral, `lq2` / `lvp2`) | 0.159 L/h / 25.2 L | Table 2; pairing Figure 1 |
+| IIV CL / V1 / V2 / V3 | 33.32 / 15.56 / 22.29 / 66.78 %CV | Table 2 |
+| Parent proportional RV | 35.64 %CV | Table 2 |
+| M3 structure: 2-compartment, zero-order formation after a lag | -- | Methods, Figure 1 |
+| M3 CL/Fm, V1/Fm, Q/Fm, V2/Fm | 347 L/h, 209 L, 6.60 L/h, 26.1 L | Table 2 |
+| M3 formation duration / lag | 1.07 h / 0.198 h | Table 2 |
+| M3 IIV CL / V1 / V2; RV | 19.21 / 19.60 / 38.73 %CV; 36.74 %CV | Table 2 |
+| M4 structure: 1-compartment, zero-order formation | -- | Methods, Figure 1 |
+| M4 CL/Fm, V/Fm, formation duration | 3890 L/h, 3490 L, 1.27 h | Table 2 |
+| M4 IIV CL / V, covariance; RV | 62.85 / 88.49 %CV, 0.527; 34.79 %CV | Table 2 |
+| Nausea logit: 1.1329 + 0.042 (CMAX - 5878.2)/100 | -- | Figure 6 legend (upper) |
+| Vomiting logit: -1.2435 + 1.4304 SEX - 0.4025 (prior courses - 3) | -- | Figure 6 legend (lower) |
+
+# Half-lives: an exact check of the parameter transcription
+
+Owen 2010 derives the phase half-lives algebraically from the typical
+parameters: 0.29 h, 0.7 h and 110 h for bendamustine, 0.41 h and 2.80 h for
+M3, and 0.62 h for M4. These are deterministic functions of `ini()`, so the
+check is tight.
+
+```{r half-lives}
+p <- function(mod, nm) exp(rxode2::rxode2(mod)$theta[[nm]])
+rateMatrix3 <- function(cl, vc, q, vp, q2, vp2) {
+  matrix(c(
+    -(cl + q + q2) / vc, q / vp, q2 / vp2,
+    q / vc, -q / vp, 0,
+    q2 / vc, 0, -q2 / vp2
+  ), nrow = 3, byrow = TRUE)
+}
+kParent <- rateMatrix3(
+  p(modParent, "lcl"), p(modParent, "lvc"), p(modParent, "lq"),
+  p(modParent, "lvp"), p(modParent, "lq2"), p(modParent, "lvp2")
+)
+thalfParent <- sort(log(2) / -eigen(kParent)$values)
+
+clM3 <- p(modM3, "lcl_m3"); vcM3 <- p(modM3, "lvc_m3")
+qM3 <- p(modM3, "lq_m3"); vpM3 <- p(modM3, "lvp_m3")
+kM3 <- matrix(c(-(clM3 + qM3) / vcM3, qM3 / vpM3, qM3 / vcM3, -qM3 / vpM3), 2, byrow = TRUE)
+thalfM3 <- sort(log(2) / -eigen(kM3)$values)
+thalfM4 <- log(2) / (p(modM4, "lcl_m4") / p(modM4, "lvc_m4"))
+
+halfLives <- data.frame(
+  Analyte = c("Bendamustine", "Bendamustine", "Bendamustine", "M3", "M3", "M4"),
+  Phase = c("alpha", "beta", "gamma", "alpha", "beta", "terminal"),
+  Published = c(0.29, 0.7, 110, 0.41, 2.80, 0.62),
+  Model = signif(c(thalfParent, thalfM3, thalfM4), 3)
+)
+knitr::kable(halfLives |> dplyr::rename("Published t1/2 (h)" = Published, "Model t1/2 (h)" = Model))
+
+stopifnot(
+  abs(thalfParent[1] - 0.29) < 0.005,
+  # Published to one decimal place.
+  abs(thalfParent[2] - 0.7) < 0.05,
+  abs(thalfParent[3] - 110) < 0.5,
+  abs(thalfM3[1] - 0.41) < 0.005,
+  abs(thalfM3[2] - 2.80) < 0.005,
+  abs(thalfM4 - 0.62) < 0.005
+)
+```
+
+All six phase half-lives match, which also confirms that Q1 pairs with the
+0.92 L peripheral volume and Q2 with the 25.2 L one (the reverse pairing gives
+different half-lives).
+
+# Typical-value profiles (Figures 2 and 4)
+
+The typical patient (BSA 2.0 m2) receives 240 mg as a 60-minute infusion. The
+metabolite models take the same dose record as their formation input.
+
+```{r typical}
+doseMg <- 120 * 2.0
+obsTimes <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 24, by = 0.25))))
+evParent <- rxode2::et(amt = doseMg, dur = 1, cmt = "central") |>
+  rxode2::et(obsTimes, cmt = "central")
+evM3 <- rxode2::et(amt = doseMg, rate = -2, cmt = "central_m3") |>
+  rxode2::et(obsTimes, cmt = "central_m3")
+evM4 <- rxode2::et(amt = doseMg, rate = -2, cmt = "central_m4") |>
+  rxode2::et(obsTimes, cmt = "central_m4")
+
+tvParent <- rxode2::rxSolve(rxode2::zeroRe(modParent), evParent, returnType = "data.frame")
+tvM3 <- rxode2::rxSolve(rxode2::zeroRe(modM3), evM3, addlKeepsCov = FALSE, returnType = "data.frame")
+tvM4 <- rxode2::rxSolve(rxode2::zeroRe(modM4), evM4, returnType = "data.frame")
+
+tvAll <- dplyr::bind_rows(
+  data.frame(time = tvParent$time, conc = tvParent$Cc, analyte = "Bendamustine"),
+  data.frame(time = tvM3$time, conc = tvM3$Cc_m3, analyte = "M3"),
+  data.frame(time = tvM4$time, conc = tvM4$Cc_m4, analyte = "M4")
+)
+ggplot(dplyr::filter(tvAll, conc > 1e-3), aes(time, conc, colour = analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time since start of infusion (h)", y = "Concentration (ng/mL)", colour = NULL,
+    caption = "Replicates the typical-value lines of Figures 2 and 4 of Owen 2010."
+  ) +
+  theme_bw()
+```
+
+The paper states that the predicted bendamustine concentration 12 hours after
+the first dose is 0.27 ng/mL and that C12 is about 1/25,000 of Cmax.
+
+```{r c12}
+tvC12 <- rxode2::rxSolve(
+  rxode2::zeroRe(modParent),
+  rxode2::et(amt = doseMg, dur = 1, cmt = "central") |> rxode2::et(c(1, 12, 13), cmt = "central"),
+  returnType = "data.frame"
+)
+c12 <- data.frame(
+  Quantity = c("Cmax (end of infusion)", "C at 12 h after infusion start", "C at 12 h after infusion end"),
+  Value = signif(tvC12$Cc, 3)
+)
+knitr::kable(c12 |> dplyr::rename("Typical value (ng/mL)" = Value))
+```
+
+The typical value of C12 is about 0.23 ng/mL, whichever end of the infusion
+the 12 hours is counted from, against the published 0.27 ng/mL. The published
+figure and its "mean" Cmax:C12 ratio of 1:25,000 summarise individual
+predictions. C12 lies in the gamma phase, which is controlled by the 25.2 L
+second peripheral volume with 66.8% IIV, so a population mean sits above the
+typical value. The typical ratio is about 1:29,000. The gamma phase carries
+less than 1% of the AUC, which is why the paper treats the 0.7 h beta
+half-life as the effective elimination half-life.
+
+```{r c12-assert}
+stopifnot(
+  abs(tvC12$Cc[2] / 0.27 - 1) < 0.25,
+  abs(tvC12$Cc[3] / 0.27 - 1) < 0.25
+)
+```
+
+# Cycle 1 exposure: typical values against the published medians
+
+Owen 2010 Results report median Cycle 1 bendamustine AUC 13,635 ng.h/mL and
+Cmax 5,839 ng/mL, median M3 AUC 1,252 ng.h/mL and median M4 AUC 115 ng.h/mL,
+each computed from the individual Bayesian estimates. With log-normal IIV on
+CL, the median of Dose/CL over patients is the typical Dose/CL, so the
+typical-value AUC for the median patient (BSA 2.0 m2, both Cycle 1 doses) is
+the deterministic counterpart of each published median.
+
+The dose basis matters. The label dose is 120 mg/m2 of bendamustine **HCl**.
+The concentrations are bendamustine free base, and free base is 358.3/394.7 =
+0.908 of the salt mass. The table gives the typical AUC on both bases.
+
+```{r typical-auc}
+saltFactor <- 358.26 / 394.72
+clTyp <- c(
+  Bendamustine = p(modParent, "lcl"),
+  M3 = p(modM3, "lcl_m3"),
+  M4 = p(modM4, "lcl_m4")
+)
+publishedAuc <- c(Bendamustine = 13635, M3 = 1252, M4 = 115)
+cycleDoseMg <- 2 * 120 * 2.0
+typAuc <- data.frame(
+  Analyte = names(clTyp),
+  Published = publishedAuc,
+  Label = cycleDoseMg / clTyp * 1000,
+  FreeBase = cycleDoseMg * saltFactor / clTyp * 1000
+)
+typAuc$LabelPct <- 100 * (typAuc$Label / typAuc$Published - 1)
+typAuc$FreeBasePct <- 100 * (typAuc$FreeBase / typAuc$Published - 1)
+knitr::kable(
+  typAuc |>
+    dplyr::mutate(dplyr::across(c(Label, FreeBase), \(x) signif(x, 4)),
+                  dplyr::across(c(LabelPct, FreeBasePct), \(x) round(x, 1))) |>
+    dplyr::rename(
+      "Published median AUC (ng.h/mL)" = Published,
+      "Typical AUC, HCl dose (ng.h/mL)" = Label,
+      "Typical AUC, free-base dose (ng.h/mL)" = FreeBase,
+      "HCl % diff" = LabelPct,
+      "Free-base % diff" = FreeBasePct
+    ),
+  row.names = FALSE
+)
+
+stopifnot(
+  # Free-base basis: all three separately fitted models within 5%.
+  all(abs(typAuc$FreeBasePct) < 5),
+  # HCl basis: all three 5-12% above, i.e. offset by the salt factor.
+  all(typAuc$LabelPct > 5 & typAuc$LabelPct < 12)
+)
+```
+
+On the free-base basis, all three typical AUCs are within 3% of the published
+medians. On the label (HCl) basis, all three are 7-11% above. The same offset
+in three separately fitted models suggests that the analysis dataset recorded
+doses as free base, but the paper does not say so. Use the dose basis in which
+your own data are recorded; the parameters are as published either way.
+
+# Virtual cohort and Cycle 1 simulation
+
+Each simulated patient gets a BSA drawn from a log-normal distribution with a
+median of 2.0 m2, rejecting draws outside the observed 1.33-2.72 m2 range. Each
+receives 120 mg/m2 x BSA of bendamustine HCl on Day 1 (0 h) and Day 2 (24 h) of
+Cycle 1. The models are linear, so the free-base exposures of the same patients
+are their HCl-basis concentrations scaled by the salt factor.
+
+```{r cohort}
+set.seed(20101)
+rxode2::rxSetSeed(20101)
+nSub <- 200
+drawBsa <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(2 * n, log(2.0), 0.15))
+    out <- c(out, x[x >= 1.33 & x <= 2.72])
+  }
+  out[seq_len(n)]
+}
+cohort <- data.frame(id = seq_len(nSub), BSA = drawBsa(nSub))
+cohort$doseMg <- 120 * cohort$BSA
+
+simTimes <- sort(unique(c(
+  seq(0, 3, by = 0.1), seq(3.5, 24, by = 0.5),
+  24 + seq(0, 3, by = 0.1), seq(27.5, 48, by = 0.5)
+)))
+buildEvents <- function(cmt, dur) {
+  dose <- cohort |>
+    tidyr::crossing(time = c(0, 24)) |>
+    dplyr::mutate(evid = 1L, amt = doseMg, cmt = cmt)
+  dose$rate <- if (is.na(dur)) -2 else dose$amt / dur
+  obs <- cohort |>
+    tidyr::crossing(time = simTimes) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = cmt)
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(id, time, evid, amt, rate, cmt)
+}
+simParent <- rxode2::rxSolve(modParent, buildEvents("central", 1), returnType = "data.frame")
+simM3 <- rxode2::rxSolve(modM3, buildEvents("central_m3", NA),
+  addlKeepsCov = FALSE, returnType = "data.frame")
+simM4 <- rxode2::rxSolve(modM4, buildEvents("central_m4", NA), returnType = "data.frame")
+```
+
+# Visual predictive check (Figure 3)
+
+```{r vpc}
+vpc <- simParent |>
+  dplyr::filter(time <= 24) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(p05 > 0)
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  scale_y_log10() +
+  labs(
+    x = "Time since start of infusion (h)", y = "Bendamustine (ng/mL)",
+    caption = "Simulated median and 90% prediction interval, Day 1 of Cycle 1. Replicates Figure 3 of Owen 2010."
+  ) +
+  theme_bw()
+```
+
+# NCA with PKNCA
+
+Cmax and AUC are computed per patient over Cycle 1 Days 1-2 (0-48 h). The
+paper calls these "Cycle 1 AUC" and "Cycle 1 Cmax". The M4 tail decays to
+solver round-off (|C| < 1e-10 ng/mL, occasionally negative) and is floored at
+zero.
+
+```{r nca}
+doseBases <- data.frame(
+  treatment = c("HCl dose basis", "Free-base dose basis"),
+  factor = c(1, saltFactor)
+)
+runNca <- function(sim, conc, analyte) {
+  concDf <- dplyr::bind_rows(lapply(seq_len(nrow(doseBases)), function(i) {
+    sim |>
+      dplyr::filter(!is.na(.data[[conc]])) |>
+      dplyr::transmute(
+        id, time,
+        treatment = doseBases$treatment[i],
+        conc = pmax(.data[[conc]], 0) * doseBases$factor[i]
+      )
+  }))
+  doseDf <- dplyr::bind_rows(lapply(seq_len(nrow(doseBases)), function(i) {
+    cohort |>
+      tidyr::crossing(time = c(0, 24)) |>
+      dplyr::transmute(id, time, treatment = doseBases$treatment[i], dose = doseMg * doseBases$factor[i])
+  }))
+  concObj <- PKNCA::PKNCAconc(concDf, conc ~ time | treatment + id)
+  doseObj <- PKNCA::PKNCAdose(doseDf, dose ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 48, cmax = TRUE, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+  out <- as.data.frame(res$result)
+  out$analyte <- analyte
+  out
+}
+ncaAll <- dplyr::bind_rows(
+  runNca(simParent, "Cc", "Bendamustine"),
+  runNca(simM3, "Cc_m3", "M3"),
+  runNca(simM4, "Cc_m4", "M4")
+)
+```
+
+```{r nca-compare}
+reference <- data.frame(
+  group = c(
+    paste("Bendamustine", doseBases$treatment),
+    paste("M3", doseBases$treatment),
+    paste("M4", doseBases$treatment)
+  ),
+  auclast = rep(c(13635, 1252, 115), each = 2),
+  cmax = rep(c(5839, NA, NA), each = 2)
+)
+simulated <- ncaAll |>
+  dplyr::mutate(group = paste(analyte, treatment)) |>
+  dplyr::filter(!(analyte != "Bendamustine" & PPTESTCD == "cmax")) |>
+  dplyr::select(group, PPTESTCD, PPORRES)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = reference,
+  by = "group",
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL")
+)
+knitr::kable(cmp)
+
+cohortMedian <- ncaAll |>
+  dplyr::group_by(analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop")
+medAuc <- cohortMedian |>
+  dplyr::filter(PPTESTCD == "auclast", treatment == "Free-base dose basis")
+stopifnot(
+  !anyNA(ncaAll$PPORRES),
+  # Cohort medians are sampling-noisy (CV of CL 33%, 200 patients); the
+  # deterministic typical-value check above is the tight one.
+  all(abs(medAuc$median / publishedAuc[medAuc$analyte] - 1) < 0.15)
+)
+```
+
+On the free-base basis, the cohort median AUCs fall within the 15% band
+asserted above. They are noisier than the typical-value check, because a
+200-patient median of Dose/CL with 33% IIV on CL has a sampling error of about
+3%. The simulated median Cmax differs from the published 5,839 ng/mL by
+`r round(100 * (cohortMedian$median[cohortMedian$analyte == "Bendamustine" & cohortMedian$PPTESTCD == "cmax" & cohortMedian$treatment == "Free-base dose basis"] / 5839 - 1))`%
+on the free-base basis. The published individual values are Bayesian
+estimates from sparse sampling and include patients with reduced doses; this
+simulation reproduces neither.
+
+# Exposure-safety models (Figure 6)
+
+## Nausea
+
+```{r nausea}
+cmaxValues <- c(0, 5001.2, 5878.2, 6567.2, seq(0, 12000, by = 100))
+cmaxGrid <- data.frame(id = seq_along(cmaxValues), time = 0, evid = 0, CMAX = cmaxValues)
+nausea <- rxode2::rxSolve(modNausea, cmaxGrid, returnType = "data.frame")
+nausea$CMAX <- cmaxGrid$CMAX
+ggplot(nausea[-(1:4), ], aes(CMAX, prob_nausea)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Cycle 1 bendamustine Cmax (ng/mL)", y = "Probability of nausea",
+    caption = "Replicates Figure 6 (upper panel) of Owen 2010."
+  ) +
+  theme_bw()
+
+stopifnot(
+  # Owen 2010 Results: 0.68 at the 25th-percentile Cmax, 0.81 at the 75th.
+  round(nausea$prob_nausea[2], 2) == 0.68,
+  round(nausea$prob_nausea[4], 2) == 0.81,
+  # Figure 6: the curve starts near 0.2 at Cmax = 0.
+  abs(nausea$prob_nausea[1] - 0.21) < 0.01
+)
+
+simCmax <- ncaAll$PPORRES[ncaAll$analyte == "Bendamustine" & ncaAll$PPTESTCD == "cmax" & ncaAll$treatment == "Free-base dose basis"]
+meanNausea <- mean(rxode2::rxSolve(
+  modNausea,
+  data.frame(id = seq_along(simCmax), time = 0, evid = 0, CMAX = simCmax),
+  returnType = "data.frame"
+)$prob_nausea)
+```
+
+The odds ratio in the Results, 1.00043 per ng/mL, implies a slope of 0.043 per
+100 ng/mL. The Figure 6 equation prints 0.042, so the two differ in the last
+printed digit. Both slopes reproduce the reported probabilities of 0.68 and
+0.81, and the model uses the equation's value. Applied to the simulated
+Cycle 1 Cmax on the free-base dose basis, the model predicts a mean nausea
+incidence of
+`r round(meanNausea, 2)`,
+against the observed 59/80 = 0.74.
+
+## Vomiting
+
+```{r vomiting}
+vomGrid <- tidyr::crossing(SEXF = c(0, 1), N_PRIOR_LINES = seq(0, 10, by = 0.25)) |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0)
+vom <- rxode2::rxSolve(modVomiting, vomGrid, returnType = "data.frame")
+vom$SEXF <- vomGrid$SEXF
+vom$N_PRIOR_LINES <- vomGrid$N_PRIOR_LINES
+ggplot(vom, aes(N_PRIOR_LINES, prob_vomiting, linetype = factor(SEXF, labels = c("Male", "Female")))) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Number of prior treatment courses", y = "Probability of vomiting", linetype = NULL,
+    caption = "Replicates Figure 6 (lower panel) of Owen 2010."
+  ) +
+  theme_bw()
+
+at0 <- vom |> dplyr::filter(N_PRIOR_LINES == 0)
+stopifnot(
+  # Figure 6 lower panel at 0 prior courses: about 0.49 (male) and 0.80 (female).
+  abs(at0$prob_vomiting[at0$SEXF == 0] - 0.49) < 0.02,
+  abs(at0$prob_vomiting[at0$SEXF == 1] - 0.80) < 0.02
+)
+```
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 2 reports IIV as %CV; the variances are taken as
+  omega^2 = (CV/100)^2. This is forced by the M4 column, which prints the
+  CL-V covariance (0.527) directly: under (CV/100)^2 it corresponds to a
+  correlation of 0.948, whereas the exact log-normal conversion
+  log(1 + CV^2) would make it an impossible 1.20.
+* **Peripheral pairing.** Table 2 labels the peripheral volumes V2 and V3
+  without saying which intercompartmental clearance goes with which;
+  Figure 1 pairs Q1 with compartment 2 and Q2 with compartment 3, and the
+  half-life check above confirms it.
+* **Metabolite input.** M3 and M4 were fitted separately from the parent, each
+  with the bendamustine dose as a zero-order formation input of fitted
+  duration (after a lag for M3). All metabolite clearances and volumes are
+  apparent (divided by the unknown fraction metabolised), so the dose record
+  is the unscaled bendamustine dose given with `rate = -2`. The models do not
+  link metabolite formation to the parent's concentration-time course.
+* **Cycle 1 exposure window.** The published medians are read as Days 1 + 2 of
+  Cycle 1 (two doses); the single-dose AUC is half that, and the values agree
+  only on the two-dose reading.
+* **Dose basis.** See "Cycle 1 exposure" above; the label dose is bendamustine HCl and the published exposures match a free-base dose.
+* **Logistic models.** The equations are transcribed from the Figure 6
+  legends. The source fits are Bernoulli likelihoods with no residual error;
+  the small fixed additive residual on each probability only satisfies
+  nlmixr2's requirement for an observation declaration. The paper's mention
+  of an "additive error structure" for these regressions has no counterpart in
+  the printed equations. "Number of prior treatment courses (non-bendamustine;
+  at baseline)" is carried in the canonical `N_PRIOR_LINES` column.
+* **Not packaged.** The composite (potency-weighted) exposure measures and the
+  efficacy analyses (responder status, Kaplan-Meier PFS) found no
+  exposure-response relationship and printed no model parameters.
+* **Table 1 typo.** The M3 column of Table 1 gives a median ALT of 240 U/L
+  against 24 and 23 U/L in the other columns with identical ranges; 24 U/L is
+  meant.
+* **Errata.** No erratum or correction was found in Europe PMC or PubMed
+  (checked 2026-12-24).

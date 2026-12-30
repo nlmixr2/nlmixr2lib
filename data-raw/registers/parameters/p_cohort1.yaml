@@ -1,0 +1,22 @@
+names:
+- p_cohort1
+- p_cohort2
+type: paper-named-param
+role: Probability (fraction) that a subject belongs to cohort 1, 2, ... of a finite
+  mixture population, passed to rxode2's `mix()` as `cl <- mix(cl_cohort1, p_cohort1,
+  cl_cohort2, p_cohort2, cl_cohort3)`; the last cohort takes the remainder, so an
+  N-cohort model declares N - 1 of them. Cohorts are numbered in the order the source
+  numbers its subpopulations (NONMEM `MIXNUM`).
+example_models:
+- Krzyzanski_2026_dexamethasone_3cohort.R
+- Yang_2026_tuberculosis_alt.R
+- Yang_2026_tuberculosis_ast.R
+notes: Ratified by the maintainers 2026-11-20 with the Krzyzanski 2026 extraction,
+  the first library model to use native `mix()`. Wrap in `fixed()` when the source
+  fixes the weights (Gauss-Hermite cohort populations always do); an estimated mixing
+  fraction uses the same names unfixed. A `mixest` data column (1, 2, ...) pins a
+  subject to a cohort at simulation time. Distinct from the latent-class covariate
+  idiom (`MIX_FAST_ABS`, `lka_fastabs`), where the user supplies the class in the
+  data, and from the generic `frac`.
+gloss: canonical fixed mixing probabilities of a discrete cohort (mixture) population
+section: Paper-named mechanistic parameters

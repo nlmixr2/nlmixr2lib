@@ -1,0 +1,31 @@
+names:
+- STIM_LIPOPOLYSACCHARIDE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Concentration of bacterial lipopolysaccharide (LPS, endotoxin) applied
+  to an in-vitro or ex-vivo preparation (cell culture, tissue slice) as the inflammatory
+  stimulus, or the equivalent constant stimulus assumed in a simulation scenario.
+  May be time-varying: 0 before stimulation and the applied concentration from the
+  moment LPS is added.'
+source_aliases:
+- alias: LPS
+  note: '`LPS` -- Nyman 2020 Methods and the `Macrophage_simple.txt` / `Macrophage_treatment.txt`
+    IQM models of its code deposit.'
+  from: bullet
+example_models:
+- Nyman_2020_dexamethasone_rat.R
+- Nyman_2020_dexamethasone_human.R
+notes: 'Reference: enters the saturable TLR4 activation `k1 * STIM_LIPOPOLYSACCHARIDE_NGML
+  * tlr4 / (km_lps + STIM_LIPOPOLYSACCHARIDE_NGML)`; set to 0 for unstimulated records.
+  Reference values observed: Nyman 2020 tested 10, 50, 100, 250, 500 and 1000 ng/mL
+  in rat lung slices and assumed 1 ng/mL for the patient treatment scenario. Member
+  of the in-vitro applied-stimulus `STIM_<agent>_<units>` family, whose non-drug members
+  include the ligand input nodes `STIM_TNFA_NORM` / `STIM_IL6_NORM`; LPS is an applied
+  stimulus rather than an administered drug, which is why it belongs here rather than
+  in `CONC_<drug>_<units>`. The agent is spelled out (`LPS` is the source alias).
+  Distinct from `LIPOPOLYSACCHARIDE_CHALLENGE`, a binary indicator of a systemic in-vivo
+  endotoxin challenge, and from an endotoxin state simulated from a dose.'
+gloss: canonical for applied lipopolysaccharide (endotoxin) concentration driving
+  a TLR4 inflammatory-signaling model
+section: In-vitro signaling-network perturbation inputs

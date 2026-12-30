@@ -74,11 +74,11 @@ Supplementary Information.
 | `etalcl`, `etalvc` variances | 0.59^2, 0.44^2 | 0.55^2, 0.42^2 | Table 3, SD of eta_CL and eta_V |
 | `etalcl`-`etalvc` covariance | 0.61 x 0.59 x 0.44 | 0.60 x 0.55 x 0.42 | Table 3, correlation |
 | `expSd` (Kremsner 2012) | 0.34 | 0.35 | Table 3, sigma_1 |
-| `expSdKrishna2001` | 0.36 | 0.35 | Table 3, sigma_2 |
-| `expSdNealon2002` | 0.43 | 0.44 | Table 3, sigma_3 |
-| `expSdMaude2009` | 0.36 | 0.37 | Table 3, sigma_4 |
-| `expSdWhoSimpson2006` | 0.30 | 0.33 | Table 3, sigma_5 |
-| `expSdDavis2001` | 0.27 | 0.27 | Table 3, sigma_6 |
+| `expSd_krishna2001` | 0.36 | 0.35 | Table 3, sigma_2 |
+| `expSd_nealon2002` | 0.43 | 0.44 | Table 3, sigma_3 |
+| `expSd_maude2009` | 0.36 | 0.37 | Table 3, sigma_4 |
+| `expSd_who_simpson2006` | 0.30 | 0.33 | Table 3, sigma_5 |
+| `expSd_davis2001` | 0.27 | 0.27 | Table 3, sigma_6 |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | 0.75, 1 (fixed) | Supplementary NONMEM code, `(WGT/WGTmed)**0.75`, `TVV*(WGT/WGTmed)`, `WGTmed = 15` |
 | `cl_pna_famp` | 1/3.1 - 1 (fixed) | 1/3.1 - 1 (fixed) | Supplementary NONMEM code, `TVCL/3.1` weight on `EXP(-0.082*AGEmth)` |
 | `lcl_pna_kdes` (1/month) | log(0.082) (fixed) | log(0.082) (fixed) | Supplementary NONMEM code, `EXP(-0.082*AGEmth)`, `AGEmth = AGE*12` |

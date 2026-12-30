@@ -25,7 +25,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
   # Declared in `depends` so the canonical-covariate register
   # check does not apply (they are documented in covariateData below
   # for provenance).
-  depends <- c("Cipm", "Ctob")
+  depends <- c("CU_IMIPENEM_MGL", "CU_TOBRAMYCIN_MGL")
 
   # bact_* state names are paper-mechanistic life-cycle states for the
   # two-subpopulation Bulitta growth model (Fig. 3) and are explicitly
@@ -64,7 +64,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
   )
 
   covariateData <- list(
-    Cipm = list(
+    CU_IMIPENEM_MGL = list(
       description = "Unbound imipenem plasma concentration",
       units = "mg/L",
       type = "continuous",
@@ -72,7 +72,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
       notes = "Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via imipenem 60 or 77 mg/kg s.c. every 2 h (total daily doses 720 or 924 mg/kg), targeting the plasma unbound concentration profiles of 4 or 5 g/day continuous infusion (with a 1 g loading dose) in critically ill patients. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine imipenem PK reference (Katsube 2008) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vivo murine PD model).",
       source_name = "Imipenem concentration (paper Methods, Eqs 1-3; Fig. 1 legend)"
     ),
-    Ctob = list(
+    CU_TOBRAMYCIN_MGL = list(
       description = "Unbound tobramycin plasma concentration",
       units = "mg/L",
       type = "continuous",
@@ -118,9 +118,9 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # Experiment 1 (IPM 4 g/day + TOB) Log CFU0 = 4.93; experiment 2
     # (IPM 5 g/day + TOB) Log CFU0 = 4.78. The packaged default uses
     # experiment 1's value; see population$notes.
-    logcfu0   <- 4.93
+    log10_cfu0   <- 4.93
     label("Initial total inoculum; per thigh; experiment 1 default (log10 CFU)")  # Yadav 2017 Table 1 (Log CFU0)
-    logcfumax <- 8.00
+    log10_cfumax <- 8.00
     label("Maximum population size; per thigh (log10 CFU)")  # Yadav 2017 Table 1 (LogCFUmax)
 
     # =============================================================
@@ -136,7 +136,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # =============================================================
     # Imipenem killing (sigmoidal Hill model)
     # =============================================================
-    lkmax_ipm <- log(3.38)
+    lkkill_ipm <- log(3.38)
     label("Maximum imipenem killing rate Kmax,IPM (1/h)")  # Yadav 2017 Table 1
     lhill_ipm <- log(2.05)
     label("Imipenem Hill coefficient (unitless)")  # Yadav 2017 Table 1 (Hill IPM)
@@ -177,7 +177,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # Effective parameters (exponentiation of log-transformed inputs).
     # No etas are estimated in the source MBM; see population$notes.
     k21          <- exp(lk21)
-    kmax_ipm     <- exp(lkmax_ipm)
+    kkill_ipm     <- exp(lkkill_ipm)
     hill_ipm     <- exp(lhill_ipm)
     kc50_sr_ipm  <- exp(lkc50_sr_ipm)
     kc50_ir_ipm  <- exp(lkc50_ir_ipm)
@@ -198,7 +198,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # exactly CFUmax (algebra: 2*k21*S2*PLAT = k21*S2 implies
     # PLAT = 0.5 -> CFUall = CFUmax).
     cfu_total <- bact_susceptible_resistant1 + bact_susceptible_resistant2 + bact_intermediate_resistant1 + bact_intermediate_resistant2
-    cfumax    <- 10 ^ logcfumax
+    cfumax    <- 10 ^ log10_cfumax
     plat      <- 1 - cfu_total / (cfu_total + cfumax)
 
     # =============================================================
@@ -210,7 +210,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # concentration causing 50 percent killing (KC50,IPM) of both
     # bacterial populations with increasing tobramycin
     # concentrations").
-    om_effect <- 1 - imax_om_tob * Ctob / (Ctob + ic50_om_tob)
+    om_effect <- 1 - imax_om_tob * CU_TOBRAMYCIN_MGL / (CU_TOBRAMYCIN_MGL + ic50_om_tob)
 
     # =============================================================
     # Per-subpopulation imipenem killing rate (1/h)
@@ -220,11 +220,11 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # direct killing term -- both populations are tobramycin-resistant
     # (TOB-R), so tobramycin's only contribution is the OM_effect
     # multiplier on KC50,IPM.
-    ipm_hp        <- Cipm ^ hill_ipm
+    ipm_hp        <- CU_IMIPENEM_MGL ^ hill_ipm
     kc50_sr_eff_h <- (om_effect * kc50_sr_ipm) ^ hill_ipm
     kc50_ir_eff_h <- (om_effect * kc50_ir_ipm) ^ hill_ipm
-    kill_sr       <- kmax_ipm * ipm_hp / (ipm_hp + kc50_sr_eff_h)
-    kill_ir       <- kmax_ipm * ipm_hp / (ipm_hp + kc50_ir_eff_h)
+    kill_sr       <- kkill_ipm * ipm_hp / (ipm_hp + kc50_sr_eff_h)
+    kill_ir       <- kkill_ipm * ipm_hp / (ipm_hp + kc50_ir_eff_h)
 
     # =============================================================
     # ODE system -- Bulitta two-state LCGM per subpopulation
@@ -256,7 +256,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # that a naive "all in S1" initialisation would impose during
     # the first ~1/k21 minute. Paper Methods cite the
     # previously-described implementation (refs 40, 63 in Yadav 2017).
-    total0  <- 10 ^ logcfu0
+    total0  <- 10 ^ log10_cfu0
     frac_ir <- 10 ^ log10_mut_ipm
     frac_sr <- 1 - frac_ir
     f_s2    <- k12 / (k12 + k21)

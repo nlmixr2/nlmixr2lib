@@ -1,0 +1,15 @@
+names:
+- prob_lenalidomide_rdi60
+role: Probability (0..1) that a patient's lenalidomide relative dose intensity (total
+  dose received divided by total dose prescribed) over the treatment course is at
+  least 60 percent, in a static landmark logistic model of the effect of a combination
+  partner's exposure on lenalidomide tolerability.
+example_models: Gupta_2017b_ixazomib_lenalidomide_rdi60.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  60 percent cut-off is one lenalidomide dose level (25 to 15 mg); a model for another
+  cut-off (70 or 80 percent) takes the same shape with its own number (`prob_lenalidomide_rdi70`).
+  It is a probability of tolerating the PARTNER drug, not of an adverse event or a
+  dose reduction of the modelled drug (`prob_dose_reduction`).
+gloss: canonical probability of maintaining a lenalidomide relative dose intensity
+  of at least 60 percent
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,18 @@
+names:
+- REFRACTORY_TRIPLE_CLASS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's multiple myeloma is refractory to all three major drug
+  classes -- an immunomodulatory agent, a proteasome inhibitor and an anti-CD38 monoclonal
+  antibody; 0 = not triple-class refractory. Time-fixed per subject (at baseline).
+reference_category: 0 (not triple-class refractory).
+example_models:
+- Wu_2025_idecabtageneVicleucel_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+notes: Distinct from triple-class EXPOSURE, which was an entry criterion of KarMMa-3
+  (every subject had received all three classes); this flag marks refractoriness (progression
+  on or within 60 days of the therapy). Drug-specific refractoriness flags take `REFRACTORY_<drug>`
+  siblings.
+gloss: canonical for triple-class-refractory multiple-myeloma indicator
+section: Oncology

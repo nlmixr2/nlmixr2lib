@@ -84,7 +84,7 @@ Fattinger_1991_quinidine <- function() {
     # failure. The Table 1 effect of severe HF or LF is encoded as a
     # log-multiplicative covariate effect that reduces this value by a
     # factor of 0.5397 (= 6.8 / 12.6) when DIS_HF_OR_LF_SEV = 1.
-    lcl_nonren            <- log(12.6); label("Apparent non-renal clearance in patients without severe HF/LF (L/h)")            # Table 1 'CL_nonrenal for patients without severe HF and LF' = 12.6 L/h, s.e. 1.8
+    lcl_nonrenal            <- log(12.6); label("Apparent non-renal clearance in patients without severe HF/LF (L/h)")            # Table 1 'CL_nonrenal for patients without severe HF and LF' = 12.6 L/h, s.e. 1.8
     e_dis_hf_or_lf_sev_cl_nonren <- log(6.8 / 12.6); label("Log-multiplicative effect of severe HF or LF on apparent non-renal CL (unitless)")  # Derived from Table 1 'CL_nonrenal for patients with severe HF or LF' / 'CL_nonrenal for patients without severe HF/LF' = 6.8 / 12.6 = 0.5397
 
     # Central volume of distribution.
@@ -135,7 +135,7 @@ Fattinger_1991_quinidine <- function() {
     # NONMEM parameterisation in which a log-additive eta is attached
     # to total CL.
     cl_renal_tv  <- exp(e_crcl_cl_renal) * CRCL
-    cl_nonren_tv <- exp(lcl_nonren + e_dis_hf_or_lf_sev_cl_nonren * DIS_HF_OR_LF_SEV)
+    cl_nonren_tv <- exp(lcl_nonrenal + e_dis_hf_or_lf_sev_cl_nonren * DIS_HF_OR_LF_SEV)
     cl <- (cl_renal_tv + cl_nonren_tv) * exp(etalcl)
 
     # Central and peripheral volumes; inter-compartmental clearance.

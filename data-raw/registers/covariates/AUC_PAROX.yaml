@@ -1,0 +1,43 @@
+names:
+- AUC_PAROX
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Area under the plasma paroxetine concentration-time curve accumulated
+  from treatment initiation to the end of the first week of treatment (AUC 0-1 week).
+  Per-subject, time-fixed: a single early-exposure summary carried as a baseline covariate
+  into a downstream PK/PD model, not a per-dosing-interval AUC. Not measured directly
+  -- predicted for each patient from a companion population PK model applied to that
+  patient''s week-1 dosing history. Shigetome 2025 screened eight paroxetine exposure
+  indices (measured trough; population-PK-predicted trough, Cmax and single-dose AUC;
+  and cumulative AUC to weeks 1, 2, 4 and 6) and retained only the first-week cumulative
+  AUC, which is what makes the cumulative-to-a-fixed-early-timepoint convention the
+  defining property of this column rather than an incidental one. Units: equivalently
+  `ug*h/L`. Document per-model via `covariateData[[AUC_PAROX]]$units`.'
+source_aliases:
+- alias: AUC_W1
+  note: '`AUC_W1` -- NONMEM `$INPUT` column name in Shigetome 2025 Text S3; identical
+    orientation, no value transformation.'
+  from: bullet
+example_models: Shigetome_2025_paroxetine_madrs.R
+notes: 'Reference: enters as a ratio-power term normalised to a cohort reference value.
+  Reference value observed: 2610.43 ng*h/mL (Shigetome 2025 Results 3.3 printed equation
+  and NONMEM Text S3). Observed distribution in the 50-patient PK/PD cohort: 2764.9
+  +/- 703.1 ng*h/mL in the remission group and 2472.2 +/- 385.6 in the non-remission
+  group, overall range 1642.4-5813.6 (Table S5). Specific scope because the column
+  meaning is tied to paroxetine and to the cumulative-first-week convention. Member
+  of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`, `AUC_RTV`,
+  `AUC_VERUB`, `AUC_ADU`, `AUC_DON`, `AUC_GAN`, `AUC_LEC`, `AUC_IBRU`, `AUC_LCM`,
+  `AUC_CBZ`, `AUC_AMPH`, `AUC_LEN`), registered as the drug-specific sibling that
+  the `AUC_BAST_FW` entry directs future first-week-AUC models to create rather than
+  overloading that teaching-dataset name. Distinct from the other `AUC_<DRUG>` members
+  in that all of those are per-interval or per-cycle exposures that are updated as
+  treatment proceeds, whereas `AUC_PAROX` is cumulative from time zero and then frozen.
+  A future paroxetine model using a per-interval AUC, or a cumulative AUC to a different
+  horizon (weeks 2, 4 or 6, all of which Shigetome 2025 computed but did not retain),
+  should register a parallel canonical rather than overload this name. The -8.56 exponent
+  makes the term extremely steep: `emax` reaches zero near AUC_PAROX = 1541 ng*h/mL
+  and the term is essentially saturated above the reference value, so the covariate
+  must not be extrapolated outside the observed range.'
+gloss: canonical for cumulative paroxetine AUC over the first week of treatment
+section: Drug exposure metrics

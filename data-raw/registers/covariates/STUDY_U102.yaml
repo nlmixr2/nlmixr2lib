@@ -1,0 +1,25 @@
+names:
+- STUDY_U102
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record comes from DS3201-A-U102 (NCT03110354), the phase 1 study
+  of valemetostat 100-700 mg once daily in patients with relapsed/refractory acute
+  myeloid or acute lymphoblastic leukemia; 0 = the record comes from DS3201-A-J101
+  (NCT02732275), the phase 1 study in relapsed/refractory B- or T-cell non-Hodgkin
+  lymphoma. Constant within a patient.
+reference_category: 0 (DS3201-A-J101).
+source_aliases:
+- alias: study
+  note: '`study` / `SD multiplier for study U102` -- the Tachibana 2025 Table 2 label
+    of the residual-SD study effect; the indicator itself is unnamed in the paper.'
+  from: bullet
+example_models:
+- Tachibana_2025_valemetostat_QTcF.R
+- Tachibana_2025_valemetostat_QTcP.R
+notes: 'Member of the `STUDY_<id>` family. Not the complement of `STUDY_J101`: that
+  indicator contrasts J101 against the five other studies pooled in the Inoue 2025
+  population PK analysis, whereas this one contrasts U102 against J101 in the two-study
+  Tachibana 2025 concentration-QTc pool.'
+gloss: canonical for DS3201-A-U102 valemetostat trial cohort indicator
+section: Formulation / assay / study

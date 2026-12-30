@@ -1,0 +1,38 @@
+names:
+- TRT_PINATUZUMAB_VEDOTIN
+- TRT_POLATUZUMAB_VEDOTIN
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary indicators naming which monomethyl-auristatin-E
+  (MMAE) antibody-drug conjugate a subject received: `TRT_PINATUZUMAB_VEDOTIN` = 1
+  for pinatuzumab vedotin (anti-CD22, DCDT2980S) and `TRT_POLATUZUMAB_VEDOTIN` = 1
+  for polatuzumab vedotin (anti-CD79b, DCDS4501A). Exactly one of the two is 1 on
+  any record. Patient-level, not trial-arm-level: both ADCs were studied in single-agent
+  and rituximab-combination cohorts of separate phase I/II trials whose data were
+  pooled into one joint fit. Members of the auto-approved `TRT_<INN>` family.'
+reference_category: 0 (the subject received the other ADC). Because the pair is mutually
+  exclusive and the source model carries no drug-independent reference, neither indicator
+  has a meaningful "untreated" reference; a model consuming them selects one drug's
+  parameter block rather than applying an offset to a reference drug.
+source_aliases:
+- alias: MOL
+  note: '`MOL` -- Lu 2016 supplement S1 `$INPUT` column, an integer taking 1 (pinatuzumab
+    vedotin) or 2 (polatuzumab vedotin). The control stream selects parameters with
+    the arithmetic switch `THETA(i)*(2-MOL) + THETA(j)*(MOL-1)`, so `TRT_PINATUZUMAB_VEDOTIN
+    = 2 - MOL` and `TRT_POLATUZUMAB_VEDOTIN = MOL - 1`.'
+  from: bullet
+example_models: Lu_2016_pinatuzumab_polatuzumab.R
+notes: 'Kept as two symmetric indicators rather than one, following the `TRT_OLX703A`
+  ... `TRT_SIHBV74_77` precedent for a mutually exclusive drug set, because the source
+  estimates a parallel parameter block per drug rather than a reference plus a deviation;
+  the model file''s parameters carry matching `_pina` / `_pola` stratum suffixes.
+  The `TRT_` prefix marks the ADC as the study treatment under investigation, distinguishing
+  these from `CONMED_RITUXIMAB`-style concomitant medication -- rituximab was co-administered
+  in some cohorts of both programmes, and Lu 2016 reports it does not affect ADC PK,
+  so it is not carried as a covariate here. Do not reuse these columns for a different
+  MMAE ADC: the two names are drug-specific, and a third MMAE conjugate needs its
+  own `TRT_<INN>` column even though Lu 2016 argues the structural model generalises
+  across the MMAE ADC platform.'
+gloss: canonical for MMAE antibody-drug-conjugate treatment-arm indicators
+section: Formulation / assay / study

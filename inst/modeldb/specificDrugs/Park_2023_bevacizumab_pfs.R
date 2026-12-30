@@ -17,6 +17,8 @@ Park_2023_bevacizumab_pfs <- function() {
     concentration = "probability (the model output `sur` is the progression-free survival probability, not a drug concentration)"
   )
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of progression or death",

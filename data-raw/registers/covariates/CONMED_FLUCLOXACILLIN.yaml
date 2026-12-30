@@ -1,0 +1,37 @@
+names:
+- CONMED_FLUCLOXACILLIN
+type: binary
+scope: general
+units: (binary)
+description: '1 = patient is coadministered flucloxacillin (typically 6-12 g daily
+  intravenously, or oral equivalent) alongside the modelled drug during the observation
+  interval; 0 = no concomitant flucloxacillin. Flucloxacillin is an isoxazolyl penicillin
+  (beta-lactamase-stable) used against beta-lactamase-producing staphylococci and
+  streptococci. It is a pregnane X receptor (PXR) agonist: flucloxacillin binds PXR,
+  which co-activates a PXR / retinoid X receptor complex on the XREM / PXRE enhancer
+  and upregulates CYP3A4, CYP2C9 and CYP2C19 over roughly 2 days to 2 weeks. It is
+  also about 95 % albumin bound and has been investigated as an albumin-binding-displacement
+  perpetrator. Time-varying per subject, because flucloxacillin therapy starts and
+  stops within the observation window and the induction effect has a documented onset
+  lag.'
+reference_category: 0 (no concomitant flucloxacillin).
+source_aliases:
+- alias: flucloxacillin
+  note: '`flucloxacillin` -- Abdullah-Koolmees 2024 prose and Table 5 heading; same
+    orientation as the canonical.'
+  from: bullet
+example_models:
+- AbdullahKoolmees_2024_voriconazole_pbpk.R
+- AbdullahKoolmees_2024_posaconazole_pbpk.R
+notes: 'Distinct from `CONMED_ABX` (any-other-antibiotic composite) and from `CONMED_FUSIDIC`
+  (a different staphylococcal agent whose interaction mechanism is CYP3A4 inhibition
+  and albumin displacement rather than PXR-mediated induction) -- flucloxacillin''s
+  documented perpetrator mechanism is enzyme *induction*, so the sign of its effect
+  on a CYP substrate''s clearance is opposite. The per-model `covariateData[[CONMED_FLUCLOXACILLIN]]$notes`
+  must document the onset lag applied, because the induction is not instantaneous:
+  published case reports place the fall in azole concentrations 2-7 days after flucloxacillin
+  is started, while mechanistic CYP3A4 upregulation is reported to take 2 days to
+  2 weeks. Where a model implements the induction as a step change, record the step
+  time.'
+gloss: canonical for concomitant flucloxacillin coadministration indicator
+section: Concomitant / prior medication

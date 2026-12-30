@@ -1,0 +1,647 @@
+---
+title: "Tacrolimus (Oku 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus (Oku 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96
+)
+```
+
+```{r libraries, message = FALSE, warning = FALSE}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Oku_2025_tacrolimus")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Curr Ther Res Clin Exp 2025;102:100775](https://doi.org/10.1016/j.curtheres.2024.100775)
+* Full text (PMC): [PMC11788801](https://pmc.ncbi.nlm.nih.gov/articles/PMC11788801/)
+
+Oku and colleagues developed a one-compartment population pharmacokinetic
+(PopPK) model for continuous intravenous tacrolimus in patients undergoing
+allogeneic hematopoietic stem cell transplantation (HSCT) to test whether the
+conditioning regimen (myeloablative vs. reduced-intensity conditioning) or donor
+source (cord blood, bone marrow, or peripheral blood stem cells) influences
+tacrolimus disposition. Neither conditioning regimen nor donor source remained
+in the final model; instead, blood hemoglobin (`HGB`, reflecting red blood cell
+binding capacity) and total-body weight (`WT`) were retained as power-model
+covariates on the central volume of distribution (`Vd`), while the first-order
+elimination rate constant (`Ke`) had no covariates.
+
+# Population
+
+The retrospective analysis included 91 patients undergoing allogeneic HSCT at
+Kobe City Medical Center General Hospital and the Institute of Biomedical
+Research and Innovation Hospital (Kobe, Japan) between February 2011 and
+February 2019 (Table 1 and Supplementary Table 1), contributing 1,658
+whole-blood tacrolimus measurements. Donor sources were cord blood
+transplantation (CBT, n = 56, 61.5%), bone marrow transplantation (BMT, n = 22,
+24.2%), and peripheral blood stem cell transplantation (PBSCT, n = 13, 14.3%);
+58 patients (64%) received myeloablative conditioning (MAC) and 33 (36%)
+received reduced-intensity conditioning (RIC).
+
+Median age was 51 years (range 16-72 years), 38 patients (41.8%) were female,
+and median total-body weight was 54.5 kg (range 34.5-146.8 kg). Initial
+post-transplant hemoglobin was low across all donor sources, with a cohort
+median of 8.6 g/dL (interquartile range 8.1-9.1 g/dL; range 6.9-12.5 g/dL).
+Renal function (median serum creatinine 0.54 mg/dL, range 0.26-1.17 mg/dL) and
+hepatic function (median AST 19 IU/L, ALT 20 IU/L, albumin 3.5 g/dL) were
+normal. Underlying diagnoses were primarily acute myeloid leukemia (38%),
+malignant lymphoma (27%), and acute lymphoblastic leukemia (16%) (Supplementary
+Table 1).
+
+Tacrolimus was initiated as a continuous intravenous infusion at
+0.02 mg/kg/day starting 1 day before HSCT and adjusted via therapeutic drug
+monitoring (measured roughly every 2 days on an ARCHITECT i1000 SR
+chemiluminescent immunoassay analyzer, detection limit 2 ng/mL) to maintain
+whole-blood concentrations within 10-20 ng/mL until transition to oral therapy,
+hospital transfer, relapse, or death. Observed concentrations had a median of
+13.2 ng/mL (range 2.8-29.9 ng/mL).
+
+The same metadata is available programmatically from the model object:
+
+```{r population}
+str(ui$population, give.attr = FALSE, max.level = 1)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` line in `inst/modeldb/specificDrugs/Oku_2025_tacrolimus.R`. The table
+below collects every structural equation and parameter estimate from Oku et al.
+(2025) (Phoenix NLME v8.3, FOCE-ELS; bootstrap validation n = 1,000, 98.8%
+success rate).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model: 1-compartment IV, first-order elimination (`d/dt(central) = -kel * central`) | -- | Patients and Methods, Tacrolimus PPK analysis |
+| Individual parameter model: `P_i = theta_p * exp(eta_i)` | -- | Patients and Methods, Eq. (1) |
+| Continuous covariate power model: `P_i = theta_p * (COV_i / COV_median)^theta_COV` | -- | Patients and Methods, Eq. (3) |
+| `Vd (L) = theta1 * (HGB / 8.6)^theta2 * (WT / 54.5)^theta3 * exp(etalvc)` | -- | Table 4; Table 1 medians (`Hb = 8.6 g/dL`, `TBW = 54.5 kg`) |
+| `lvc` (`theta1`, typical `Vd` at HGB 8.6 g/dL, WT 54.5 kg) | `log(100.4)` (`100.4 L`, RSE 6.1%, bootstrap 96.3 [83.2, 111.7]) | Table 4, Structure parameters |
+| `e_hgb_vc` (`theta2`, power exponent of `HGB` on `Vd`) | `-1.10` (RSE 7.2%, bootstrap -1.10 [-1.28, -0.93]) | Table 4, Structure parameters |
+| `e_wt_vc` (`theta3`, power exponent of `WT` on `Vd`) | `0.57` (RSE 11.1%, bootstrap 0.56 [0.30, 0.90]) | Table 4, Structure parameters |
+| `lkel` (`theta4`, typical `Ke`) | `log(0.027)` (`0.027 1/h`, RSE 6.5%, bootstrap 0.027 [0.023, 0.032]) | Table 4, Structure parameters |
+| `etalvc` (IIV on `Vd`, CV 16.5%, RSE 18.1%, bootstrap 16.1 [3.64, 29.8]) | `0.026861` (`log(0.165^2 + 1)`) | Table 4, Interindividual variability; Eq. (1) |
+| `etalkel` (IIV on `Ke`, CV 24.7%, RSE 22.6%, bootstrap 24.8 [17.1, 39.6]) | `0.059220` (`log(0.247^2 + 1)`) | Table 4, Interindividual variability; Eq. (1) |
+| Residual error model: `Obs_ij = Pred_ij + eps`, `eps ~ N(0, sigma^2)` | -- | Patients and Methods, Eq. (2) |
+| `addSd` (`sigma`, additive residual SD) | `3.11 ng/mL` (RSE 5.1%, bootstrap 3.09 [2.77, 3.42]) | Table 4, Residual variability |
+| Observation scaling: `Cc = central / vc * 1000` (mg / L -> ng/mL) | `1000` | Units consistency: dosing in mg, `Vd` in L, `Cc` in ng/mL |
+
+Verify that the encoded log-normal IIV variances reproduce the tabulated CV%
+values (`16.5%` for `Vd`, `24.7%` for `Ke`):
+
+```{r omega-verify}
+omega_vc <- 0.026861
+omega_kel <- 0.059220
+cv_vc_pct <- 100 * sqrt(exp(omega_vc) - 1)
+cv_kel_pct <- 100 * sqrt(exp(omega_kel) - 1)
+
+tibble::tibble(
+  Parameter = c("Vd", "Ke"),
+  `Encoded omega^2` = c(omega_vc, omega_kel),
+  `Reconstructed CV (%)` = round(c(cv_vc_pct, cv_kel_pct), 2),
+  `Published CV (%)` = c(16.5, 24.7)
+) |>
+  knitr::kable(caption = "Verification of log-normal IIV variance encoding.")
+
+stopifnot(
+  abs(cv_vc_pct - 16.5) < 0.01,
+  abs(cv_kel_pct - 24.7) < 0.01
+)
+```
+
+# Virtual cohort
+
+Original patient data are not publicly available. We construct a virtual HSCT
+cohort of 180 patients (60 per donor-source stratum for illustrative
+stratification, or matching the Table 1 distributions of `WT` and `HGB`). Here
+we generate 180 virtual patients with `WT` drawn from a truncated log-normal
+distribution centered at the Table 1 median of 54.5 kg (bounded to 34.5-146.8 kg)
+and `HGB` drawn from a truncated normal distribution centered at the Table 1
+median of 8.6 g/dL (SD 0.9 g/dL, approximating the reported IQR of 8.1-9.1 g/dL,
+bounded to 6.9-12.5 g/dL). Donor-source labels (`CBT`, `BMT`, `PBSCT`) are
+assigned in the Table 1 proportions (61.5% / 24.2% / 14.3%) to mirror Figure 1;
+consistent with the paper's findings, donor source does not enter the PK model.
+
+```{r cohort}
+# set.seed() seeds R's covariate draw; rxode2's random-effect RNG streams depend
+# on solver thread count, so downstream assertions on simulated cohorts are
+# written with headroom that holds across thread counts.
+set.seed(2025)
+
+n_sub <- 180L
+n_cbt <- 111L
+n_bmt <- 43L
+n_pbsct <- n_sub - n_cbt - n_bmt
+
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  donor_source = factor(
+    c(rep("CBT", n_cbt), rep("BMT", n_bmt), rep("PBSCT", n_pbsct)),
+    levels = c("CBT", "BMT", "PBSCT")
+  ),
+  WT = pmin(pmax(rlnorm(n_sub, meanlog = log(54.5), sdlog = 0.22), 34.5), 146.8),
+  HGB = pmin(pmax(rnorm(n_sub, mean = 8.6, sd = 0.9), 6.9), 12.5)
+) |>
+  dplyr::mutate(
+    daily_dose_mg = 0.02 * WT
+  )
+
+cohort |>
+  dplyr::summarise(
+    N = dplyr::n(),
+    `WT median (range) kg` = sprintf("%.1f (%.1f-%.1f)", median(WT), min(WT), max(WT)),
+    `HGB median (IQR) g/dL` = sprintf(
+      "%.2f (%.2f-%.2f)",
+      median(HGB),
+      quantile(HGB, 0.25),
+      quantile(HGB, 0.75)
+    ),
+    `Starting dose median (mg/day)` = sprintf("%.2f", median(daily_dose_mg))
+  ) |>
+  knitr::kable(caption = "Virtual HSCT cohort summary (n = 180) vs. Table 1 medians (WT 54.5 kg, HGB 8.6 g/dL).")
+```
+
+# Simulation
+
+Each virtual patient receives a continuous intravenous infusion of tacrolimus
+at the Oku 2025 starting dose (`0.02 mg/kg/day`) for 28 days (672 h), with
+observations recorded on the `central` compartment every 6 h during the first
+week and daily through day 28. Because the clinical cohort underwent
+TDM-guided dose adjustments every ~2 days to remain in 10-20 ng/mL, this
+constant-rate simulation illustrates the unadjusted concentration distribution
+produced by the initial dosing regimen.
+
+```{r simulate}
+obs_times <- sort(unique(c(seq(0, 168, by = 6), seq(168, 672, by = 24))))
+
+dose_rows <- cohort |>
+  dplyr::transmute(
+    id,
+    time = 0,
+    amt = daily_dose_mg * 28,
+    dur = 672,
+    evid = 1L,
+    cmt = "central",
+    WT,
+    HGB,
+    donor_source
+  )
+
+obs_rows <- cohort |>
+  dplyr::select(id, WT, HGB, donor_source) |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(
+    amt = 0,
+    dur = 0,
+    evid = 0L,
+    cmt = "central"
+  )
+
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(2025)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("WT", "HGB", "donor_source"),
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(day = time / 24)
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+## Deterministic covariate check and typical-value profiles
+
+Before plotting the stochastic cohort, verify the typical-value (`zeroRe()`)
+ODE solution against the closed-form one-compartment constant-rate IV infusion
+equation across three hemoglobin levels spanning the Table 1 range (7.0 g/dL
+transfusion threshold, 8.6 g/dL cohort median, and 11.0 g/dL upper range) at
+the median weight of 54.5 kg:
+
+$$C(t) = \frac{R_0 \cdot 1000}{K_e \cdot V_d} \left(1 - e^{-K_e t}\right)$$
+
+```{r typical-check}
+mod_typ <- rxode2::zeroRe(mod)
+
+hb_levels <- c(7.0, 8.6, 11.0)
+wt_ref <- 54.5
+rate_mg_h <- 0.02 * wt_ref / 24
+
+typ_grid <- tibble::tibble(
+  id = seq_along(hb_levels),
+  HGB = hb_levels,
+  WT = wt_ref,
+  hb_label = factor(
+    sprintf("HGB = %.1f g/dL", hb_levels),
+    levels = sprintf("HGB = %.1f g/dL", hb_levels)
+  )
+)
+
+ev_typ_dose <- typ_grid |>
+  dplyr::transmute(
+    id,
+    time = 0,
+    amt = 0.02 * WT * 14,
+    dur = 336,
+    evid = 1L,
+    cmt = "central",
+    WT,
+    HGB,
+    hb_label
+  )
+
+ev_typ_obs <- typ_grid |>
+  tidyr::crossing(time = seq(0, 336, by = 6)) |>
+  dplyr::mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+
+ev_typ <- dplyr::bind_rows(ev_typ_dose, ev_typ_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod_typ,
+    events = ev_typ,
+    keep = c("HGB", "WT", "hb_label"),
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  ),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  dplyr::mutate(
+    vd_exact = 100.4 * (HGB / 8.6)^(-1.10) * (WT / 54.5)^0.57,
+    kel_exact = 0.027,
+    Cc_exact = (rate_mg_h * 1000 / (kel_exact * vd_exact)) * (1 - exp(-kel_exact * time)),
+    day = time / 24
+  )
+
+pos_idx <- sim_typ$time > 0
+max_rel_err <- max(abs(sim_typ$Cc[pos_idx] / sim_typ$Cc_exact[pos_idx] - 1))
+# Measured relative error under rtol = 1e-10, atol = 1e-12 is < 1e-8.
+stopifnot(max_rel_err < 1e-6)
+
+sim_typ |>
+  dplyr::filter(time == 336) |>
+  dplyr::mutate(
+    CL_L_h = kel * vc,
+    t_half_h = log(2) / kel
+  ) |>
+  dplyr::select(hb_label, vc, CL_L_h, t_half_h, Cc, Cc_exact) |>
+  dplyr::rename(
+    "Hemoglobin stratum" = hb_label,
+    "Typical Vd (L)" = vc,
+    "Implied CL (L/h)" = CL_L_h,
+    "t1/2 (h)" = t_half_h,
+    "Day-14 Cc, ODE (ng/mL)" = Cc,
+    "Day-14 Cc, analytic (ng/mL)" = Cc_exact
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value verification at 0.02 mg/kg/day continuous IV infusion (WT = 54.5 kg).")
+```
+
+# Replicate published figures
+
+## Concentration-time profile and VPC envelope (Figure 1 & Supplementary Figure 2)
+
+Figure 1 of Oku et al. (2025) displays whole-blood tacrolimus concentrations
+against time across donor sources against the 10-20 ng/mL target band, and
+Supplementary Figure 2 presents the prediction-corrected visual predictive
+check (pcVPC). The plot below shows the simulated cohort under the constant
+0.02 mg/kg/day starting infusion (5th-95th percentile prediction interval
+including residual error, plus median), overlaid on the 10-20 ng/mL target
+window.
+
+```{r figure-1-and-supp-fig-2}
+vpc_summary <- sim |>
+  dplyr::group_by(day) |>
+  dplyr::summarise(
+    pred_p50 = median(Cc),
+    obs_p05 = quantile(sim, 0.05),
+    obs_p50 = quantile(sim, 0.50),
+    obs_p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = day)) +
+  annotate("rect", xmin = 0, xmax = 28, ymin = 10, ymax = 20, fill = "grey80", alpha = 0.45) +
+  geom_ribbon(aes(ymin = obs_p05, ymax = obs_p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = obs_p50), colour = "steelblue4", linewidth = 0.9) +
+  geom_line(aes(y = obs_p05), colour = "steelblue4", linetype = "dashed") +
+  geom_line(aes(y = obs_p95), colour = "steelblue4", linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 28, by = 7)) +
+  coord_cartesian(ylim = c(0, 35)) +
+  labs(
+    x = "Time after initiating tacrolimus infusion (Days)",
+    y = "Tacrolimus whole-blood concentration (ng/mL)",
+    title = "Simulated concentration-time envelope at 0.02 mg/kg/day",
+    caption = paste(
+      "Replicates the concentration-time profile of Figure 1 and pcVPC scale of Supplementary Figure 2 (Oku 2025).",
+      "Grey band: 10-20 ng/mL therapeutic target range; blue line and ribbon: simulated median and 5th-95th percentiles (with residual error).",
+      sep = "\n"
+    )
+  ) +
+  theme_bw()
+```
+
+At steady state (days 7-28) under the unadjusted starting infusion of
+0.02 mg/kg/day, concentrations rise over the first ~5 days (about five
+25.7 h half-lives) and plateau near ~16-17 ng/mL with a 5th-95th percentile
+interval spanning roughly 7-28 ng/mL, matching the scale and rise time of
+Supplementary Figure 2 (observed cohort median 13.2 ng/mL, range 2.8-29.9 ng/mL
+after TDM downward titration).
+
+```{r ss-distribution-check}
+ss_obs <- sim |> dplyr::filter(day >= 7)
+ss_median <- median(ss_obs$Cc)
+# Typical Css at median WT (54.5 kg) and HGB (8.6 g/dL) is 16.75 ng/mL;
+# across thread counts and random draws the cohort median sits well within
+# 13-21 ng/mL (breaks on a unit error or mis-transcribed Vd/Ke).
+stopifnot(ss_median > 13, ss_median < 21)
+```
+
+## Hemoglobin effect on steady-state tacrolimus exposure
+
+Consistent with the paper's central clinical finding, lower hemoglobin increases
+`Vd` (`e_hgb_vc = -1.10`) and therefore lowers whole-blood tacrolimus
+concentrations at a fixed mg/kg/day infusion rate, whereas higher hemoglobin
+increases whole-blood concentrations above the 20 ng/mL upper target.
+
+```{r figure-hb-effect}
+ggplot(sim_typ, aes(x = day, y = Cc, colour = hb_label)) +
+  annotate("rect", xmin = 0, xmax = 14, ymin = 10, ymax = 20, fill = "grey80", alpha = 0.45) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 14, by = 2)) +
+  labs(
+    x = "Time after initiating tacrolimus infusion (Days)",
+    y = "Typical whole-blood concentration (ng/mL)",
+    colour = "Hemoglobin",
+    title = "Effect of hemoglobin on typical tacrolimus concentration (WT = 54.5 kg)",
+    caption = "Grey band: 10-20 ng/mL therapeutic target range; constant IV infusion of 0.02 mg/kg/day."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+To validate exposure, clearance, and terminal half-life with `PKNCA`, we
+simulate a 24-hour continuous intravenous infusion (`0.02 mg/kg`, total dose
+`1.09 mg` for a reference 54.5 kg patient) followed by a 144-hour post-infusion
+washout (0-168 h) across three hemoglobin strata (`n = 60` virtual subjects per
+stratum, 180 total, with disjoint subject IDs via `make_cohort(..., id_offset = )`).
+Using a single 24-hour infusion with full washout allows `PKNCA` to compute
+`Cmax`, `Tmax`, `AUClast`, `AUC0-inf`, and `t1/2` cleanly without steady-state
+truncation.
+
+```{r pknca}
+set.seed(202502)
+
+make_cohort <- function(n, hb_val, treatment_label, id_offset = 0L) {
+  wt_ref <- 54.5
+  dose_mg <- 0.02 * wt_ref
+  obs_t <- sort(unique(c(seq(0, 24, by = 2), seq(24, 168, by = 4))))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_ref,
+    HGB = hb_val,
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = dose_mg, dur = 24, evid = 1L, cmt = "central")
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_t) |>
+    dplyr::mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+nca_events <- dplyr::bind_rows(
+  make_cohort(60L, 7.0, "Hb 7.0 g/dL", id_offset = 0L),
+  make_cohort(60L, 8.6, "Hb 8.6 g/dL (median)", id_offset = 60L),
+  make_cohort(60L, 11.0, "Hb 11.0 g/dL", id_offset = 120L)
+)
+
+stopifnot(!anyDuplicated(nca_events[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(202502)
+nca_sim <- rxode2::rxSolve(
+  mod,
+  events = nca_events,
+  keep = c("treatment", "HGB", "WT"),
+  returnType = "data.frame"
+)
+
+stopifnot(all(nca_sim$Cc >= -1e-6 * max(nca_sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure every (id, treatment) has a time = 0 row so PKNCA anchors AUC0-inf cleanly.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- nca_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median_val = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Hb 7.0 g/dL", "Hb 8.6 g/dL (median)", "Hb 11.0 g/dL")
+    )
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Hemoglobin stratum" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ng*h/mL)" = auclast,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated median PKNCA parameters after a 24 h IV infusion of 1.09 mg (0.02 mg/kg at 54.5 kg)."
+  )
+```
+
+## Comparison against analytical model expectations and published summary values
+
+Oku et al. (2025) does not report a non-compartmental analysis (NCA) table
+because clinical tacrolimus dosing consisted of continuous intravenous infusions
+with TDM-guided rate adjustments rather than single-dose washout profiles.
+Instead, we compare the simulated PKNCA medians against the exact structural
+expectations implied by Table 4 (`Vd = 100.4 * (HGB / 8.6)^(-1.10)` L,
+`Ke = 0.027 1/h`, `t1/2 = log(2) / 0.027 = 25.67 h`, `Cmax` at `t = 24 h` equal
+to `(1.09 / 24 * 1000 / (Ke * Vd)) * (1 - exp(-24 * Ke))`, and
+`AUC0-inf = 1.09 * 1000 / (Ke * Vd)` ng*h/mL) using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+wt_ref <- 54.5
+dose_mg <- 0.02 * wt_ref
+kel_typ <- 0.027
+t_inf <- 24
+
+analytical_ref <- tibble::tibble(
+  treatment = c("Hb 7.0 g/dL", "Hb 8.6 g/dL (median)", "Hb 11.0 g/dL"),
+  HGB = c(7.0, 8.6, 11.0)
+) |>
+  dplyr::mutate(
+    vd = 100.4 * (HGB / 8.6)^(-1.10),
+    cl = kel_typ * vd,
+    cmax = (dose_mg / t_inf * 1000 / cl) * (1 - exp(-kel_typ * t_inf)),
+    tmax = t_inf,
+    aucinf.obs = dose_mg * 1000 / cl,
+    half.life = log(2) / kel_typ
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = analytical_ref,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated median NCA vs. analytical Table 4 structural expectations (* differs by >20%).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Confirm median simulated AUC0-inf increases monotonically with hemoglobin and
+# half-life remains close to log(2) / 0.027 = 25.67 h across strata.
+# Realised max |% diff| across 60-subject draws is ~2-10%; 20% catches any
+# structural, unit, or scaling regression while remaining stable across threads.
+stopifnot(
+  nca_summary$aucinf.obs[3] > nca_summary$aucinf.obs[1],
+  all(abs(nca_summary$half.life / (log(2) / kel_typ) - 1) < 0.20),
+  all(abs(nca_summary$aucinf.obs / analytical_ref$aucinf.obs - 1) < 0.20)
+)
+```
+
+# Assumptions and deviations
+
+* **Rate-constant parameterization preserved.** Oku et al. (2025) parameterized
+  the one-compartment model using central volume `Vd` (`lvc`) and first-order
+  elimination rate constant `Ke` (`lkel`) with independent exponential random
+  effects (`etalvc`, `etalkel`). The model preserves this exact parameterization
+  rather than reparameterizing to `CL` and `Vd`, which would alter the
+  implied covariance between `CL` and `Vd`.
+* **IIV conversion from CV% to variance.** Table 4 reports interindividual
+  variability as percentages (`16.5%` on `Vd`, `24.7%` on `Ke`) under the
+  exponential error model of Eq. (1). Variances were computed via the standard
+  log-normal relation `omega^2 = log(CV^2 + 1)` (`0.026861` and `0.059220`).
+* **Residual error scale.** Table 4 reports additive residual variability as
+  `sigma = 3.11 ng/mL` (standard deviation in concentration units, consistent
+  with Phoenix NLME additive error reporting and the observed scatter of
+  Supplementary Figure 1), encoded directly as `addSd = 3.11`.
+* **Time-varying vs. baseline hemoglobin.** The Discussion notes substantial
+  longitudinal variation in hemoglobin over the post-transplant period, whereas
+  Table 1 summarizes initial post-transplant hemoglobin (median `8.6 g/dL`,
+  IQR `8.1-9.1 g/dL`, range `6.9-12.5 g/dL`). The model accepts either
+  time-varying or constant `HGB`; in the virtual simulations above, `HGB` is
+  held constant per subject over the simulated interval because longitudinal
+  trajectories and transfusion schedules were not tabulated.
+* **Constant starting dose in simulations.** In the clinical study, continuous
+  infusion rates were adjusted by therapeutic drug monitoring every ~2 days to
+  maintain whole-blood concentrations within 10-20 ng/mL (observed median
+  13.2 ng/mL). Virtual cohort simulations hold the initial 0.02 mg/kg/day
+  infusion rate constant, producing slightly higher steady-state medians
+  (~16.8 ng/mL at reference covariates) than the TDM-titrated clinical median.
+* **Errata check.** The PMC JATS XML record (`PMC11788801`, version 1,
+  last-change timestamp 2026-06-07) carries no retraction, erratum, or
+  corrigendum notice; external web search was not performed in this build
+  environment.
+
+# Session info
+
+```{r session-info}
+sessionInfo()
+```

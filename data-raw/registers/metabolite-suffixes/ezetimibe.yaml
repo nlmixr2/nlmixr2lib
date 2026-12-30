@@ -1,0 +1,29 @@
+names:
+- ezetimibe
+role: Ezetimibe drug-name suffix for the cholesterol-absorption-inhibitor arm of lipid-lowering
+  combination models, covering its enterohepatic-recirculation PK cascade (`depot_ezetimibe`,
+  `central_ezetimibe`, `peripheral1_ezetimibe`, `gallbladder_ezetimibe`), the associated
+  PK parameters (`lka_ezetimibe`, `lcl_ezetimibe`, `lvc_ezetimibe`, `lq_ezetimibe`,
+  `lvp_ezetimibe`, `lkbm_ezetimibe`, `lkehc_ezetimibe`), the PD potency parameter
+  of the ezetimibe-driven effect (`lic50_ezetimibe`), and the multi-output observation
+  `Cc_ezetimibe` with its residual SD (`addSd_ezetimibe`).
+source_aliases:
+- alias: E
+  note: '`E` -- An 2025 subscript notation (`ka,E`, `Cl_E`, `IC50,E`, `C_t,E`).'
+  from: bullet
+- alias: EZE
+  note: '`EZE`, `EZT`, `SCH 58235`, `Zetia`, `Ezetrol` -- generic spellings and the
+    development code.'
+  from: bullet
+example_models: An_2025_rosuvastatin_ezetimibe.R
+notes: Full INN name (lowercase), per the `sunitinib` / `irinotecan` / `olaparib`
+  / `ethinylestradiol` precedent; see the `rosuvastatin` entry for why both arms of
+  An 2025 are suffixed rather than one taking the bare names. The suffix names the
+  ANALYTE the source papers measure, which for ezetimibe is conventionally "total
+  ezetimibe" -- unchanged ezetimibe plus its phenolic glucuronide, the glucuronide
+  accounting for 80-90% of the plasma total and having comparable potency. A future
+  model that resolves the parent and the glucuronide as separate ODE states should
+  register a distinct glucuronide metabolite suffix rather than overloading this one,
+  and should say in its `description` which analyte each state carries.
+gloss: canonical ezetimibe sibling-drug suffix
+section: K-PD virtual drug compartments

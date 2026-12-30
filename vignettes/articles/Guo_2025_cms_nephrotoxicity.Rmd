@@ -1,0 +1,283 @@
+---
+title: "CMS and CMS-E2 nephrotoxicity (Guo 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CMS and CMS-E2 nephrotoxicity (Guo 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Guo et al. (2025) characterised the pharmacokinetics and nephrotoxicity of two
+polymyxin prodrugs in male Sprague-Dawley rats: colistimethate sodium (colistin
+methanesulphonate, **CMS**) and the single-component derivative **CMS-E2**
+(colistin B methanesulphonate), developed for lower nephrotoxicity. Each prodrug
+was given as a single intraperitoneal dose; the prodrug and its formed active
+form (colistin for CMS, colistin B for CMS-E2) were measured in plasma and renal
+cortex, alongside the kidney-injury biomarkers plasma creatinine (CR) and blood
+urea nitrogen (BUN). A compartmental PK-toxicodynamic (PK-TD) model (Fig. 4A,
+Table 3) couples a one-compartment PK per analyte to an indirect-link effect
+compartment driving a linear biomarker effect.
+
+The paper contributes two packaged models, one per prodrug:
+
+* `Guo_2025_colistimethate_rat` -- CMS / colistin.
+* `Guo_2025_cmsE2_rat` -- CMS-E2 / colistin B.
+
+```{r model-meta}
+cms <- readModelDb("Guo_2025_colistimethate_rat")
+cmsE2 <- readModelDb("Guo_2025_cmsE2_rat")
+```
+
+* Citation: `r cms()$reference`
+* Article: <https://doi.org/10.1038/s41598-025-96407-7>
+
+The model structure is identical for the two prodrugs:
+
+```
+intraperitoneal dose -> depot --ka--> central (prodrug) --kmet--> central_col (active)
+                                         |  CL_prodrug                 |  CL_active
+       active plasma conc --Ke--> effect1 (creatinine)  : CR  = E0_cr  + S_cr  * Ce1
+       active plasma conc --Ke--> effect2 (urea nitrogen): BUN = E0_bun + S_bun * Ce2
+```
+
+`DOSE_HIGH` selects the maximal- versus half-maximal-tolerability dose cohort
+(CMS: 20 vs 10 mg/kg CBA; CMS-E2: 40 vs 20 mg/kg CBA); the toxicodynamic
+parameters are pooled across both doses.
+
+# Population
+
+The models were fitted to male Sprague-Dawley rats (body weight 300 +/- 15 g;
+Beijing Vital River). Each experiment used one control and four treatment groups
+with three rats per time point. Doses were chosen as the maximal and
+half-maximal tolerability thresholds: CMS 10 and 20 mg/kg colistin base activity
+(CBA), CMS-E2 20 and 40 mg/kg CBA, all by single intraperitoneal injection in
+saline. Plasma (Experiment I) and plasma plus renal cortex (Experiment II, by
+destructive sampling) were assayed by LC-MS/MS, and CR and BUN were measured on
+an automatic biochemical analyzer. Parameters are group means of individual
+WinNonlin 8.1 fits.
+
+The same information is available programmatically via each model's `population`
+metadata, e.g. `readModelDb("Guo_2025_colistimethate_rat")()$population`.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment pointing to its Table 3 cell.
+The table below collects the structural origins; the two dose cohorts of each
+prodrug are the bare / `_highdose` parameter pairs.
+
+| Element | Source |
+|---|---|
+| PK structure (depot/ka, prodrug central + CL, kmet conversion, active central + CL, shared V) | Guo 2025 Fig. 4A; Table 3 PK rows |
+| CMS PK (Ka, CL_CMS, K, CL_colistin, V), 10 / 20 mg/kg | Table 3 rows "CMS 10" / "CMS 20" |
+| CMS-E2 PK (Ka, CL_CMS-E2, K, CL_colistin B, V), 20 / 40 mg/kg | Table 3 rows "CMS-E2 20" / "CMS-E2 40" |
+| Indirect-link effect compartment `dCe/dt = Ke*(C_active - Ce)`, lag 1/Ke | Guo 2025 Results (PK-TD modeling); Fig. 4A |
+| Linear biomarker effect `E = E0 + S*Ce` | Guo 2025 Methods (PK-TD model); Results |
+| CR TD (Ke, E0, S) per drug | Table 3 TD rows "CR / CMS" and "CR / CMS-E2" |
+| BUN TD (Ke, E0, S) per drug | Table 3 TD rows "BUN / CMS" and "BUN / CMS-E2" |
+| Conversion rate constant unit correction (`kmet = K_table * 0.06`, 1/h) | Table 3 footnote + Results prose (rate constant) vs header "(mL/min/kg)"; see Assumptions |
+
+# Simulation
+
+The published model has no between-subject random effects and no residual-error
+model (each animal was fitted individually in WinNonlin and the estimates were
+summarised per group), so a single typical-value solve reproduces each dose
+arm -- no virtual cohort is required.
+
+```{r simulate}
+# One deterministic profile per dose arm. amt is the mg/kg CBA dose into the
+# intraperitoneal absorption compartment; DOSE_HIGH selects the cohort. The
+# model has four endpoints (Cc, Cc_col, cr, bun), so each observation row
+# carries dvid = 1L to resolve the endpoint map; every <- output still returns
+# as its own column, so all four are read directly.
+solve_arm <- function(mod, dose, dose_high, label, tmax = 24) {
+  tgrid <- seq(0, tmax, by = 0.1)
+  ev <- dplyr::bind_rows(
+    data.frame(time = 0, evid = 1L, amt = dose, cmt = "depot", dvid = NA_integer_),
+    data.frame(time = tgrid, evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  )
+  ev$DOSE_HIGH <- dose_high
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$arm <- label
+  s
+}
+
+sim <- dplyr::bind_rows(
+  solve_arm(cms, 10, 0L, "CMS 10 mg/kg"),
+  solve_arm(cms, 20, 1L, "CMS 20 mg/kg"),
+  solve_arm(cmsE2, 20, 0L, "CMS-E2 20 mg/kg"),
+  solve_arm(cmsE2, 40, 1L, "CMS-E2 40 mg/kg")
+)
+sim$arm <- factor(
+  sim$arm,
+  levels = c("CMS 10 mg/kg", "CMS 20 mg/kg", "CMS-E2 20 mg/kg", "CMS-E2 40 mg/kg")
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- plasma prodrug and active concentrations
+
+```{r figure-1}
+# Replicates Figure 1 of Guo 2025: mean plasma concentrations of the prodrug
+# (CMS/CMS-E2) and the formed active form (colistin/colistin B) vs time.
+plasma <- sim |>
+  dplyr::select(time, arm, prodrug = Cc, active = Cc_col) |>
+  tidyr::pivot_longer(c(prodrug, active), names_to = "analyte", values_to = "conc")
+
+ggplot(plasma, aes(time, conc, colour = analyte)) +
+  geom_line() +
+  facet_wrap(~arm, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (mg/L)",
+    colour = NULL,
+    title = "Figure 1 - plasma prodrug and active concentrations",
+    caption = "Replicates Figure 1 of Guo 2025."
+  )
+```
+
+## Figure 3 -- kidney-injury biomarkers over time
+
+```{r figure-3}
+# Replicates Figure 3A/3C of Guo 2025: plasma creatinine (CR) and blood urea
+# nitrogen (BUN) vs time, each rising from its baseline and lagging the plasma
+# active-drug peak.
+biomarker <- sim |>
+  dplyr::select(time, arm, CR = cr, BUN = bun) |>
+  tidyr::pivot_longer(c(CR, BUN), names_to = "biomarker", values_to = "value")
+
+ggplot(biomarker, aes(time, value, colour = arm)) +
+  geom_line() +
+  facet_wrap(~biomarker, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Biomarker (CR umol/L, BUN mmol/L)",
+    colour = NULL,
+    title = "Figure 3 - creatinine and blood urea nitrogen over time",
+    caption = "Replicates Figure 3A/3C of Guo 2025."
+  )
+```
+
+The CR and BUN curves rise from the Table 3 baselines (`E0`) and peak after the
+plasma active-drug peak, reproducing the lag the paper attributes to the
+indirect-link effect compartment (CR lag ~1.7-1.8 h, BUN lag ~8-12 h).
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated **prodrug** plasma profiles,
+compared against the paper's Table 1 NCA. A per-arm grouping variable keeps the
+four dose arms separate.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id = arm, time, Cc)
+sim_nca$id <- as.character(sim_nca$id)
+
+# Guarantee a time = 0 row per arm (extravascular pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | id)
+
+dose_df <- sim |>
+  dplyr::distinct(arm) |>
+  dplyr::mutate(
+    id = as.character(arm),
+    time = 0,
+    amt = c(10, 20, 20, 40)
+  ) |>
+  dplyr::select(id, time, amt)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA (Table 1, prodrug)
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~id,               ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "CMS 10 mg/kg",    21.4,  0.333, 30.7,        27.2 / 60,
+  "CMS 20 mg/kg",    39.5,  1.30,  149,         76.4 / 60,
+  "CMS-E2 20 mg/kg", 19.1,  0.500, 37.2,        34.4 / 60,
+  "CMS-E2 40 mg/kg", 50.9,  1.75,  226,         94.0 / 60
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "id",
+  units = c(cmax = "mg/L", aucinf.obs = "mg*h/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+cmp |>
+  dplyr::rename("Dose arm" = id) |>
+  knitr::kable(
+    caption = "Simulated vs. Guo 2025 Table 1 prodrug NCA. * differs by >20%.",
+    align = c("l", "l", "r", "r", "r", "r")
+  )
+```
+
+The simulated prodrug Cmax and Tmax track Table 1 closely across all four arms.
+AUC0-inf and terminal half-life are compartmental-vs-NCA comparisons between two
+different analyses of the same data (Table 3 model vs Table 1 WinNonlin NCA) and
+are expected to differ somewhat; no parameters were tuned to the NCA table.
+
+# Assumptions and deviations
+
+- **Table 3 conversion-rate-constant unit misprint.** The CMS-to-colistin (and
+  CMS-E2-to-colistin B) conversion `K` is printed in Table 3 under a
+  "(mL/min/kg)" column header, but the Table 3 footnote and the Results prose
+  both define it as a *rate constant*, and reading it literally as a clearance
+  overpredicts active-drug exposure and the CR/BUN peaks by 3.5-4.4x across all
+  four arms. The printed values carry the same erroneous
+  L/h/kg -> mL/min/kg scaling (x 1000/60) applied to the adjacent CL columns;
+  reversing it (`kmet = K_table * 0.06`, 1/h) reproduces Table 1, Figure 1, the
+  Figure 3 CR/BUN peaks and Figure S5 across every arm. The maintainers encode
+  `kmet` as a first-order rate constant with the `* 0.06` written inline so the
+  printed Table 3 value stays visible. An author query on the Table 3 units is
+  outstanding. No correction notice had been issued for this article as of
+  2026-12-24.
+- **Colistin formation stoichiometry.** The conversion is encoded as a 1:1 mass
+  transfer (`d/dt(central_col) <- kmet * central - ...`); Guo 2025 reports no
+  molar yield or fraction-converted for the prodrug-to-active step, so none is
+  applied.
+- **Shared apparent volume.** Table 3 reports a single apparent volume `V` per
+  dose group; it is shared by the prodrug and active central compartments. The
+  model is an apparent-parameter model (CL/F, V/F); bioavailability is not
+  separately identifiable and is taken as 1.
+- **No between-subject variability and no residual error.** The source fitted
+  each animal individually in WinNonlin and reports only group means (the SDs
+  are two-stage between-animal summary statistics, not a modelled random
+  effect). No etas are declared and each output carries a `fixed(0)` residual,
+  so no unpublished variance is invented.
+- **Dose cohorts via `DOSE_HIGH`.** Each prodrug's two dose groups were fitted
+  separately with no covariate model linking them, so the whole PK parameter
+  vector is gated by the `DOSE_HIGH` binary indicator rather than interpolated;
+  it does not predict doses between the two studied levels.
+- **Active-metabolite suffix.** The registered metabolite suffix `col` denotes
+  colistin. In `Guo_2025_cmsE2_rat` it is scoped to colistin B (the active form
+  of CMS-E2), the distinct single-component analyte measured in that arm; the
+  compartment metadata records the analyte explicitly.

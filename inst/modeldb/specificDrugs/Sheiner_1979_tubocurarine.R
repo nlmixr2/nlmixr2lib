@@ -125,7 +125,7 @@ Sheiner_1979_tubocurarine <- function() {
     lvc        <- log(5.443);   label("Central volume of distribution Vc; 70 kg adult (L)")                        # Sheiner 1979 Fig. 3 (digitised); 77.8 mL/kg
     lvp        <- log(11.87);   label("Peripheral volume of distribution Vp; 70 kg adult (L)")                     # Sheiner 1979 Fig. 3 (digitised); 169.5 mL/kg
     lq         <- log(0.3654);  label("Inter-compartmental clearance Q; 70 kg adult (L/min)")                      # Sheiner 1979 Fig. 3 (digitised); 5.22 mL/min/kg
-    lcl_nonren <- log(0.1037);  label("Non-renal clearance; 70 kg adult (L/min)")                                  # Sheiner 1979 Fig. 3 (digitised); 1.48 mL/min/kg - the only clearance retained in renal failure
+    lcl_nonrenal <- log(0.1037);  label("Non-renal clearance; 70 kg adult (L/min)")                                  # Sheiner 1979 Fig. 3 (digitised); 1.48 mL/min/kg - the only clearance retained in renal failure
     lcl_renal  <- log(0.06639); label("Renal clearance arm, absent in renal failure; 70 kg adult (L/min)")         # Sheiner 1979 Fig. 3 (digitised); 0.95 mL/min/kg = 39% of total clearance in normals
 
     # Linear weight scaling. Fixed structural constants, not estimates: the
@@ -166,7 +166,7 @@ Sheiner_1979_tubocurarine <- function() {
     wt_cl <- (WT / 70)^e_wt_cl
     wt_v  <- (WT / 70)^e_wt_vc
 
-    cl <- (exp(lcl_nonren) + exp(lcl_renal) * (1 - RENALIMP_SEV)) * wt_cl
+    cl <- (exp(lcl_nonrenal) + exp(lcl_renal) * (1 - RENALIMP_SEV)) * wt_cl
     q  <- exp(lq)  * wt_cl
     vc <- exp(lvc) * wt_v
     vp <- exp(lvp) * wt_v

@@ -1,0 +1,34 @@
+names:
+- AGVHD_LIVER
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject has documented evidence of acute graft-versus-host disease
+  (aGvHD) involving the liver (any grade, I-IV) at the current model time; 0 = no
+  documented liver aGvHD. Time-varying per subject in allo-HSCT cohorts: 0 before
+  the first documented liver-aGvHD diagnosis and 1 from that time onward for the modeled
+  observation window. Interpolation convention (Waterhouse 2024 Methods): next observation
+  carried backward (NOCB), i.e., a subject with a positive liver-aGvHD diagnosis at
+  any time during the study has `AGVHD_LIVER = 1` from study start through the diagnosis
+  time; use last-observation-carried-forward (LOCF) instead if the source paper documents
+  that convention.'
+reference_category: 0 (no documented liver aGvHD; the pooled reference includes both
+  subjects who never developed liver aGvHD and time periods before diagnosis in subjects
+  who eventually did).
+source_aliases:
+- alias: LIVGVHD
+  note: '`LIVGVHD` / `GVHD_LIVER` -- Waterhouse 2024 NM-TRAN column for the time-varying
+    liver-aGvHD indicator. Same orientation, no value transformation.'
+  from: bullet
+example_models: Waterhouse_2024_vedolizumab.R
+notes: 'Sibling to `AGVHD_SKIN` and `AGVHD_INTESTINE` -- a patient can have more than
+  one organ involvement simultaneously (Table 1 footnote in Waterhouse 2024: "a patient
+  could exhibit one or more types of GvHD"), so the three indicators are orthogonal
+  binary covariates rather than mutually-exclusive levels of a categorical. Time-varying
+  with the diagnosis-time boundary; supply per subject at every observation timestamp
+  in the event dataset. Specific scope because the column is meaningful only for allo-HSCT
+  cohorts. Distinct from `TX_LIVER` (liver-transplant recipient indicator, a solid-organ-transplant-cohort
+  covariate). Future extractions distinguishing chronic-vs-acute GvHD should register
+  sibling canonicals (e.g., `CGVHD_LIVER`) rather than overloading this name.'
+gloss: canonical for acute graft-versus-host disease -- liver involvement indicator
+section: Disease / treatment history

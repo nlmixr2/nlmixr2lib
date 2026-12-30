@@ -72,9 +72,9 @@ Supplementary Tables S1 and S2.
 | `ASCTVmax1` (`e_hct_prior_vmax1`) | 2.53 | Table 1 (RSE 31%) |
 | `CD4/CD8 exp` (`e_cd4cd8_vmax1`) | -0.385 | Table 1 (RSE 45%) |
 | `KM1` (`lkm1`) | 1.13 | Table 1 (RSE 22%) |
-| `k12` / `k23` / `k34` | 0.140 / 0.191 / 0.355 | Table 1 |
+| `k12` / `k23` / `k_tem_effector` | 0.140 / 0.191 / 0.355 | Table 1 |
 | `ke4` (`lke4`) | 0.518 | Table 1 (RSE 13%) |
-| `ke1`=`ke2`=`ke3` | 0.0104 | Table 1 (derived: ke4 x 0.02, Stein 2019) |
+| `kdeath_tn`=`kdeath_tcm`=`kdeath_tem` | 0.0104 | Table 1 (derived: ke4 x 0.02, Stein 2019) |
 | `kp1` / `kp2` / `kp3` | 0.0005 / 0.007 / 0.007 | Table 1 (fixed, literature [47]) |
 | `Vmax5,2` (`lvmax5_2`) | 4.04 | Table 1 (RSE 39%) |
 | `Vmax5,1` / `Vmax5,3` / `Vmax5,4` | 2.57 / 3.78 / 4.24 | Table 1 (fixed, derived from Vmax5,2) |
@@ -298,7 +298,7 @@ direction and the between-subpopulation contrast are preserved.
   (Supplementary Figure S5). CD19+ tumour volume starts at each patient's
   measured baseline metabolic tumour volume (`TUM_VOL_TOTAL`).
 * **Fixed parameters.** `kp1`/`kp2`/`kp3` (homeostatic proliferation) are fixed
-  to literature values; `ke1`/`ke2`/`ke3` are fixed at `ke4 * 0.02` (the
+  to literature values; `kdeath_tn`/`kdeath_tcm`/`kdeath_tem` are fixed at `ke4 * 0.02` (the
   short-/long-lived death-rate ratio from Stein et al. 2019); `Vmax5,1`,
   `Vmax5,3`, `Vmax5,4` are fixed at absolute values derived from the estimated
   `Vmax5,2` and digitised in-vitro killing ratios; `k5` and `K0` are fixed

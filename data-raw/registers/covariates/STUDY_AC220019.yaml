@@ -1,0 +1,18 @@
+names:
+- STUDY_AC220019
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record originates from AC220-019, the phase 1 food-effect study
+  in 64 healthy volunteers given a single 30 mg quizartinib dose fasted or fed; 0
+  = the record originates from any of the other seven studies pooled in Kang 2020
+  (four other healthy-volunteer phase 1 studies and three studies in relapsed/refractory
+  AML).
+reference_category: 0 (the other seven studies).
+example_models: Kang_2020_quizartinib.R
+notes: 'Pair with `FED`: Kang 2020 estimated the food effect (-51.2% on ka, +5.09%
+  on F1) only inside AC220-019 because no other study recorded meal data comprehensively,
+  so `FED` should be 0 for every record where `STUDY_AC220019` is 0.'
+gloss: canonical for the quizartinib AC220-019 food-effect study cohort indicator
+  in the Kang 2020 pooled analysis
+section: Formulation / assay / study

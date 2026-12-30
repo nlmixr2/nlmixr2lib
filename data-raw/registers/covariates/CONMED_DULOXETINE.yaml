@@ -1,0 +1,25 @@
+names:
+- CONMED_DULOXETINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered duloxetine during the observation interval,
+  0 = no concomitant duloxetine. Duloxetine is a serotonin-norepinephrine reuptake
+  inhibitor (SNRI) and a **moderate** CYP2D6 inhibitor; per-model `notes` must record
+  which isoform or interaction pathway the source attributes the effect to and the
+  exposed subgroup size. Distinct from any class-level pooled SNRI indicator and from
+  [[CONMED_CYP2D6_INH]].
+reference_category: 0 (no concomitant duloxetine).
+source_aliases:
+- alias: DUL
+  note: '`DUL` -- used in `Chen_2024_quetiapine.R` (Chen 2024 Eq. 6; Table 2 ''Duloxetine
+    hydrochloride enteric-coated capsules'', 1 = co-administered).'
+  from: bullet
+example_models: Chen_2024_quetiapine.R
+notes: Member of the `CONMED_<INN>` family (INN = duloxetine), parallel to [[CONMED_FLUVOXAMINE]]
+  and [[CONMED_FLUOXETINE]]. Registered as its own per-drug indicator rather than
+  mapped onto [[CONMED_CYP2D6_INH]] because the founding paper estimates a per-drug
+  perpetrator effect alongside [[CONMED_FLUVOXAMINE]].
+gloss: canonical for concomitant duloxetine (moderate CYP2D6 inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

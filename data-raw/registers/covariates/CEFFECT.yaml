@@ -1,0 +1,80 @@
+names:
+- CEFFECT
+type: continuous
+scope: general
+scope_qualifier: the abstract concept "effect-site PD driver" applies to any drug
+  whose PD is fit on Ce; the drug-specific identity is conveyed by the surrounding
+  model file, not by an embedded drug suffix on the column name). Drug-specific override
+  aliases are documented per-model in `covariateData[[CEFFECT]]$notes` when the source
+  paper uses a different column name.
+units: (model-specific)
+description: 'Instantaneous (per-event-record) effect-site (biophase) concentration
+  of an IV anesthetic, sedative, or other agent whose pharmacodynamics are commonly
+  modelled against the effect-site Ce rather than plasma Cp. Supplied directly as
+  a time-varying covariate column rather than computed from a coupled PK + effect-site
+  model inside the consuming PD model file. Used in sigmoid Emax / probability-of-event
+  PD-only analyses (e.g., probability of recovery of consciousness, probability of
+  LOC, BIS-response models) where the source paper fixed the upstream PK + effect-site
+  from an external target-controlled-infusion (TCI) controller (Schnider 1998 / 1999
+  for propofol; Minto 1997 for remifentanil; etc.) and fit only the downstream PD
+  parameters. The PD model consumes CEFFECT directly in `model` (typically `conc <-
+  CEFFECT` followed by a sigmoid Emax of `conc`); the user is responsible for generating
+  the CEFFECT trajectory upstream (TCI-controller simulation, a registered propofol
+  PK model chained with an external Keo effect-site link, or observed plasma concentrations
+  equilibrated with an effect-site rate constant). Units: drug-specific; document
+  the actual unit per-model via `covariateData[[CEFFECT]]$units`. Reference values
+  observed: propofol effect-site Ce in `Koo_2012_propofol.R` is reported in `ug/mL`.'
+source_aliases:
+- alias: Ce
+  note: '`Ce` (Koo 2012 Methods; the per-record propofol effect-site concentration
+    predicted by the Schnider TCI controller, ug/mL). Not stored as a single named
+    NONMEM column in the source $TABLE -- the TCI controller computes it and feeds
+    the NONMEM dataset directly.'
+  from: bullet
+- alias: Ce
+  note: '`Ce` (Chon 2024 Methods 2.2 and 2.5; the remimazolam effect-site concentration
+    predicted by the Asan pump TCI software running the Schuttler 2020 model with
+    ke0 = 0.27 /min, ug/mL).'
+  from: bullet
+- alias: Drug
+  note: '`Drug` (Pin 2026 Eqs 5-6 and E7-E14; the free drug concentration in the cells
+    the kill function acts on, umol/L: the measured culture-medium concentration in
+    the organoid models, and in the human epithelium models the free concentration
+    in the proliferative crypt cells, for which the authors used Simcyp-predicted
+    free enterocyte or free plasma concentrations as surrogates).'
+  from: bullet
+example_models:
+- Huber_2024_tgi_hcc1954_mouse.R
+- Huber_2024_tgi_kpl4_mouse.R
+- Koo_2012_propofol.R
+- Crass_2025_pegcetacoplan_ga_exposureresponse.R
+- Sang_2021_doxorubicin_human_qsp.R
+- Zhao_2025b_paracetamol_painrelief.R
+- Lin_2026_ciprofol.R
+- Jia_2026_aprocitentan_pd.R
+- Chon_2024_remimazolam_moaas.R
+- Chon_2024_remimazolam_emergence.R
+notes: 'Reference: enters directly as the concentration argument C in a sigmoid Emax
+  expression such as `P(ROC) = C50^lambda / (C50^lambda + C^lambda)`. Set to 0 for
+  the drug-free reference (e.g., before infusion start or after full washout). Reference
+  values observed: propofol effect-site Ce range approximately 4.4 +/- 1.1 ug/mL at
+  LOC, 3.2 +/- 1.0 ug/mL at end of surgery, and 1.1 +/- 0.3 ug/mL at ROC in Koo 2012''s
+  adult population (Results). General-scope canonical for the abstract "effect-site
+  PD driver" concept; the per-model `units` field tells the user which drug and which
+  scale the trajectory must use. Distinct from `CP_*` (systemic plasma concentration,
+  mass-balance from the modeled-drug central compartment), `CAV` (dosing-interval-averaged
+  steady-state plasma exposure), `STIM_*` (applied in-vitro / sipper-tube stimulus
+  concentration), `ETSEVO` / `ETISO` / `ETDES` (alveolar end-tidal volatile-anesthetic
+  concentration in vol %), and `L_OPIOID_pM` / `L_ANTAGONIST_pM` (Mann 2022 multi-ligand
+  competitive-binding effect-site slots in pM, where the SLOT identity is the abstraction
+  rather than the drug identity). The CEFFECT canonical is the name the maintainers
+  ratified for the "effect-site PD driver" family, so a new effect-site driver takes
+  it without a fresh ruling. Future PD extractions that consume an effect-site Ce
+  as a PD driver should reuse this canonical with the per-model `units` / `notes`
+  recording the drug and the scale; if a future extraction requires simultaneous occupation
+  of TWO separate effect-site slots (a competitive / interaction model akin to Mann
+  2022''s two ligand slots), register sibling canonicals (e.g., `CEFFECT_AGONIST`,
+  `CEFFECT_ANTAGONIST`) rather than overloading CEFFECT with both.'
+gloss: canonical for time-varying effect-site (biophase) concentration of an IV anesthetic
+  / sedative supplied as a PD driver
+section: Drug exposure metrics

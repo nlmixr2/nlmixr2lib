@@ -1,0 +1,30 @@
+names:
+- CONC_LEVOFLOXACIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Levofloxacin concentration in the medium of an in-vitro bacterial experiment,
+  supplied as an exogenous covariate. Applied experimental concentration in the in-vitro
+  matrix; distinct from `Cc` and the `CP_<DRUG>` plasma-PD-driver family. Used static
+  (constant nominal concentration) and time-varying (a human concentration-time profile
+  mimicked in a dynamic in vitro infection model).
+source_aliases:
+- alias: CLVX
+  note: '`CLVX` -- Seeger 2021 Table 3 and Supplementary Tables S1-S2 (''CLVX = 1-fold
+    MIC'', ''CLVX = dynamic''); its running integral is the paper''s `cumAUC(t)`.'
+  from: header
+example_models:
+- Seeger_2021_levofloxacin_ecoli_st58.R
+- Seeger_2021_levofloxacin_ecoli_st88.R
+- Seeger_2021_levofloxacin_ecoli_st167.R
+notes: 'Reference: integrated into the cumulative AUC state `d/dt(auc_central) <-
+  CONC_LEVOFLOXACIN_MGL` that drives the exposure-effect model; set to 0 for a growth
+  control. Specific scope because the value is bound to levofloxacin and to an in-vitro
+  design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family
+  (siblings `CONC_IMIPENEM_MGL`, `CONC_VANCOMYCIN_MGL`, `CONC_AMIKACIN_MGL`). When
+  the model integrates it into an AUC, a time-varying profile needs records dense
+  enough (or linear covariate interpolation) for the integral to match the trapezoidal
+  AUC of the source.'
+gloss: canonical for in-vitro levofloxacin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

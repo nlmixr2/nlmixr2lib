@@ -1,0 +1,41 @@
+names:
+- FED_LOWFAT
+type: binary
+scope: general
+units: (binary)
+description: 1 = oral dose administered after a low-fat meal, 0 = oral dose administered
+  under any other meal condition (typically fasted, moderate-fat, or high-fat). Refines
+  the more general `FED` indicator for studies that specifically test a low-fat-meal
+  food effect on bioavailability or absorption rate, most commonly for drugs whose
+  apparent bioavailability decreases with a light / low-fat meal relative to fasted
+  (e.g., HIV integrase inhibitors, some antiviral tablets whose dissolution is optimised
+  under fasted or moderate-fat conditions).
+reference_category: 0 (non-low-fat meal condition; most often "fasted" or "moderate-fat
+  / high-fat meal" as defined per study protocol). Document the operational reference
+  per model.
+source_aliases:
+- alias: LOWFAT
+  note: '`LOWFAT` -- used in `Bukkems_2021_raltegravir.R` (NONMEM covariate flag;
+    source paper Bukkems 2021 Methods ''Development population pharmacokinetic model''
+    subsection ''A low-fat meal (389 kcal, 6.9% fat)''; same orientation as the canonical,
+    1 = low-fat meal).'
+  from: bullet
+example_models:
+- Bukkems_2021_raltegravir.R
+- Hu_2026_utreloxastat.R
+- Kuchimanchi_2022_diroximelFumarate.R
+notes: Distinct from `FED` (binary fed-vs-fasted, generic) and from `FED_HIGHFAT`
+  (high-fat-meal semantic). The low-fat semantic is typically defined per protocol
+  as <= ~400 kcal with <= ~10% calories from fat (Bukkems 2021 references 389 kcal
+  / 6.9% fat as the low-fat definition from the Rizk 2012 raltegravir food-effect
+  study, and 650-844 kcal / 48% fat as the moderate-fat reference). Document the per-protocol
+  meal definition in `covariateData[[FED_LOWFAT]]$notes`. When a paper reports discrete
+  meal-type strata (fasted / low-fat / moderate-fat / high-fat), the recommended encoding
+  is `FED` for any-food-vs-fasted plus one or both of `FED_LOWFAT` / `FED_HIGHFAT`
+  for the specific low-/high-fat semantics; the moderate-fat stratum is the typical
+  fed-reference unless the paper estimates it separately, in which case use the `FED_MEDFAT`
+  sibling. Sibling of `FED_HIGHFAT` for the high-fat-meal end of the meal-type spectrum.
+  General scope because the low-fat semantic is well-defined across studies (rather
+  than tied to a single paper's protocol).
+gloss: canonical for low-fat-meal-at-dosing indicator
+section: Formulation / assay / study

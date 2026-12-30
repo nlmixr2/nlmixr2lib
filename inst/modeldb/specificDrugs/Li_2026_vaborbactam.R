@@ -86,7 +86,7 @@ Li_2026_vaborbactam <- function() {
     # Structural parameters -- Li 2026 Table 6 (final vaborbactam model) and
     # the Results equations. CL = (CLNR + CLR) * exp(eta_CL), with
     # CLR = CLRE * eGFR^HILL / (CR50^HILL + eGFR^HILL).
-    lcl_nonren <- fixed(log(0.164))
+    lcl_nonrenal <- fixed(log(0.164))
     label("Non-renal clearance from the central compartment (L/h)") # Table 6, 'CLNR' = 0.164 L/h, held constant (no RSE)
     lcl_renal_max <- log(10.8)
     label("Maximal renal clearance (L/h)") # Table 6, 'Maximal renal clearance, CLRE' = 10.8 L/h (RSE 5.67%)
@@ -120,12 +120,12 @@ Li_2026_vaborbactam <- function() {
     # 1. Renal and non-renal clearance arms. CRCL carries the source's eGFR.
     hill <- exp(lhill)
     crcl50 <- exp(lcrcl50)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal_max) * CRCL^hill / (crcl50^hill + CRCL^hill)
 
     # 2. Individual PK parameters. The eta multiplies total clearance (the
     #    published equation brackets CLNR + CLR before the exponential).
-    cl <- (cl_nonren + cl_renal) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
     vc <- exp(lvc + etalvc) * (WT / 65.6)^e_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)

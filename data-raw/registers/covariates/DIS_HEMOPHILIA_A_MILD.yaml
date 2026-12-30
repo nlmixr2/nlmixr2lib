@@ -1,0 +1,19 @@
+names:
+- DIS_HEMOPHILIA_A_MILD
+type: binary
+scope: general
+units: (binary)
+description: 1 = mild hemophilia A (baseline FVIII activity > 5-40 IU/dL, i.e. > 0.05-0.40
+  IU/mL); 0 = moderate (1-5 IU/dL) or severe (< 1 IU/dL) hemophilia A. Time-fixed
+  per subject.
+reference_category: 0 (moderate or severe hemophilia A).
+example_models: Bukkems_2022_factorviii_thrombinPotential.R
+notes: Follows the `DIS_<disease>_<stage>` pattern of `DIS_AD_MILD`. Bukkems 2022
+  labels the row "% of severe", but the printed equation contrasts mild against not-mild,
+  so moderate patients sit in the reference group with severe ones; a paper that separates
+  moderate from severe registers `DIS_HEMOPHILIA_A_MOD` (and, if needed, `DIS_HEMOPHILIA_A_SEV`)
+  as siblings with the same band definitions. Severity is defined by the patient's
+  endogenous FVIII activity, so a model that also carries the continuous baseline
+  (`FVIII_BL`) can derive this indicator from it.
+gloss: canonical for mild hemophilia A severity indicator
+section: Coagulation / hemostasis biomarkers

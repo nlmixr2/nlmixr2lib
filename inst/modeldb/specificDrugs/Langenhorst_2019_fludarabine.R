@@ -66,7 +66,7 @@ Langenhorst_2019_fludarabine <- function() {
     # converted to L/h so that Slope_pop is unitless. Reference
     # weight is 70 kg; reference eGFR for the equation is 0 (the
     # non-renal component is what remains when eGFR = 0).
-    lcl_nonren <- log(3.2) ; label("Non-renal clearance at 70 kg reference (L/h)")               # Langenhorst 2019 Table 2 Cl_70kg,non-renal = 3.2 L/h (95% CI 1.6-4.9, RSE 20%; bootstrap median 3.2)
+    lcl_nonrenal <- log(3.2) ; label("Non-renal clearance at 70 kg reference (L/h)")               # Langenhorst 2019 Table 2 Cl_70kg,non-renal = 3.2 L/h (95% CI 1.6-4.9, RSE 20%; bootstrap median 3.2)
     lvc        <- log(39)  ; label("Central volume V1 at 70 kg reference (L)")                    # Langenhorst 2019 Table 2 V1,70kg = 39 L (95% CI 33-45; bootstrap median 39)
     lvp        <- log(20)  ; label("First peripheral volume V2 at 70 kg reference (L)")           # Langenhorst 2019 Table 2 V2,70kg = 20 L (95% CI 17-24; bootstrap median 21)
     lvp2       <- log(50)  ; label("Second peripheral volume V3 at 70 kg reference (L)")          # Langenhorst 2019 Table 2 V3,70kg = 50 L (95% CI 41-58; bootstrap median 51)
@@ -117,7 +117,7 @@ Langenhorst_2019_fludarabine <- function() {
     # and 1.0, respectively, and did not result in a relevant
     # improvement in model fit" so the fixed exponents were kept
     # (Section 3.3, paragraph after Eq. 7).
-    cl  <- (exp(lcl_nonren) + egfr_lh * e_crcl_cl) * (WT / 70)^0.75 * exp(etalcl)
+    cl  <- (exp(lcl_nonrenal) + egfr_lh * e_crcl_cl) * (WT / 70)^0.75 * exp(etalcl)
     q   <- exp(lq)  * (WT / 70)^0.75 * exp(etalcl)
     q2  <- exp(lq2) * (WT / 70)^0.75 * exp(etalcl)
 

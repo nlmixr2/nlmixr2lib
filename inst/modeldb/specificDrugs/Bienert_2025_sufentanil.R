@@ -37,6 +37,7 @@ Bienert_2025_sufentanil <- function() {
   # downstream of the depot and exchanges with central, and `depot2` is a
   # second dosing route. It is therefore whitelisted here.
   paper_specific_compartments <- c("depot_peripheral")
+  paper_specific_parameters <- c("nu")
 
   dosing <- "depot"
 

@@ -1,0 +1,9 @@
+names:
+- r_ileum
+type: paper-named-param
+role: Luminal radius of the ileum.
+example_models:
+- Kong_2020_vonoprazan_dog_pbpk.R
+- Yang_2021_metformin_ddi_pbpk.R
+gloss: canonical luminal radius of the ileum
+section: Paper-named mechanistic parameters

@@ -126,7 +126,7 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     # ------------------------------------------------------------------
     q_liver <- fixed(3.69)
     label("Hepatic blood flow Qh (L/h/kg)") # Table 3 Blood flow Liver 3.69 L/h/kg [ref 28]; Section 2.7 Qh 3.69 L/h/kg
-    v_is_liver <- fixed(0.01)
+    v_liver_extracellular <- fixed(0.01)
     label("Liver extracellular space volume Vhe, sum of five units (L/kg)") # Table 3 'Extracellular space in the liver' 0.01 L/kg [ref 44]
     v_int_liver <- fixed(0.027)
     label("Hepatocyte volume Vhc, sum of five units (L/kg)") # Table 3 'Hepatocytes' 0.027 L/kg [ref 44]; with Vhe sums to Table 3 Liver 0.037 L/kg
@@ -135,7 +135,7 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     # Blood binding (Table 1, repeated-dosing group). Section 2.9: 'The fu,b was
     # calculated from the fu,p and the Rb'.
     # ------------------------------------------------------------------
-    fup <- fixed(0.0081)
+    fu <- fixed(0.0081)
     label("Fraction unbound in plasma fu,p (unitless)") # Table 1 repeated-dosing fu,p 0.0081 +/- 0.002
     bpr <- fixed(4.53)
     label("Blood-to-plasma concentration ratio Rb (unitless)") # Table 1 repeated-dosing Rb 4.53 +/- 0.65; Section 3.1
@@ -193,10 +193,10 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     # (9.2 + 0.86 = 10.06 L/h/kg reproduces the unscaled Method 2 PSinf of
     # 168.0 mL/min/kg in Table 2). Uptake (influx) is active + passive,
     # efflux is passive only (Eqs. A1-A3).
-    fub <- fup / bpr
+    fub <- fu / bpr
     ps_upt <- sf_ps * (ps_inf_act + ps_dif)
     ps_eff <- sf_ps * ps_dif
-    v_is_seg <- v_is_liver / 5
+    v_is_seg <- v_liver_extracellular / 5
     v_int_seg <- v_int_liver / 5
 
     # 3. Concentrations (mg/L = ug/mL)

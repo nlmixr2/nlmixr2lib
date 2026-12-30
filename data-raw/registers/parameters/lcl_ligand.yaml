@@ -1,0 +1,24 @@
+names:
+- lcl_ligand
+type: paper-named-param
+role: 'Clearance (volume / time) of the free endogenous ligand that a ligand-neutralising
+  antibody binds (IL-1beta under canakinumab), in a model that tracks the ligand as
+  an ODE state. Bare name inside `model()` in the example models: `cll`.'
+source_aliases:
+- alias: CLL
+  note: '`CLL` -- Ait-Oudhia 2012 Table 1, Chakraborty 2012 Table IV.'
+  from: bullet
+- alias: lcll
+  note: '`lcll` -- retired by issue #476 (CLL disambiguation) and mapped to `lcl_ligand`
+    in `R/conventions.R`.'
+  from: bullet
+example_models:
+- AitOudhia_2012_canakinumab.R
+- Chakraborty_2012_canakinumab.R
+notes: 'Registered 2026-12-01; the name itself was ruled by issue #476, which had
+  recorded it only in the rename map. The ligand of a ligand-neutralising antibody
+  is that antibody''s target, so this is the same concept as `lcl_target`; the two
+  spellings are kept apart only because #476 ruled `lcl_ligand` first. A unification
+  would map one onto the other in `R/conventions.R`.'
+gloss: canonical log-transformed clearance of a free soluble ligand
+section: Paper-named mechanistic parameters

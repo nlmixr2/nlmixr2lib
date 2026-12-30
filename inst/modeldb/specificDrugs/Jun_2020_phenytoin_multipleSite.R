@@ -51,6 +51,8 @@ Jun_2020_phenytoin_multipleSite <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkd2")
+
   compartmentData <- list(
     depot = list(analyte = "phenytoin", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(

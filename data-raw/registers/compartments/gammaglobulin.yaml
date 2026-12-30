@@ -1,0 +1,19 @@
+names:
+- gammaglobulin
+role: Serum total gamma-globulin concentration (the IgG+IgA+IgM fraction measured
+  by serum protein electrophoresis), in g/L, as an indirect-response PD output. The
+  turnover state whose zero-order synthesis a B-cell-depleting therapy inhibits; the
+  clinical readout is hypogammaglobulinaemia (cutoffs <6 and <4 g/L).
+source_aliases:
+- alias: GG
+  note: '`GG`, `serum gammaglobulins` -- Pasquiers 2025 prose and equations.'
+  from: bullet
+example_models: Pasquiers_2025_rituximab.R
+notes: 'Deliberately distinct from the IgG-specific `igg` and from `total_igg`: SPEP
+  total gamma-globulin is the sum of the IgG, IgA and IgM classes, not IgG alone,
+  so reusing `igg` would misstate the analyte. Follows the 2026-12-19 immunoglobulin-identity
+  ruling (`IMMUNOGLOBULIN_G`/`_M`/`_E`) that the exact immunoglobulin species is kept
+  rather than collapsed. Joins the one-word-analyte biomarker family as `igg`, `total_igg`,
+  `antipla2r`, `crp`, `vegf` and `shbg`.'
+gloss: canonical serum gammaglobulin PD output
+section: Lab values and endogenous biomarker compartments

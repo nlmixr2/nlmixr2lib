@@ -1,0 +1,26 @@
+names:
+- fsen
+type: paper-named-param
+role: 'Fraction of a paper-mechanistic asexual / cycling pool that is fully drug-sensitive
+  at model initialisation, bounded in `[0, 1]`. Complement `(1 - fsen)` is the drug-refractory
+  subpool. Inside `model` the bare name is `fsen`; the log-transformed `lfsen` form
+  is used in `ini`. Founding use: population fraction of asexual Plasmodium falciparum
+  parasites that are drug-sensitive at enrolment in a two-population parasite clearance
+  model (Hien 2017 Table 3 row `F_sen (%) = 99.1`).'
+source_aliases:
+- alias: F_sen
+  note: '`F_sen`, `Fsen` -- Hien 2017 notation.'
+  from: bullet
+example_models: Hien_2017_cipargamin.R
+notes: Encoded on the log scale (`lfsen = log(0.991)`) for consistency with the paper's
+  log-normal `omega^2 = log(1 + CV^2)` reporting formula (Hien 2017 Table 3 footnote
+  a). Individual `fsen_i = exp(lfsen + etalfsen)` can occasionally exceed 1 for extreme
+  etas; this is a documented limitation of the log-normal-on-fraction encoding and
+  is preferable to reinterpreting the paper's reported %CV on a logit scale. Downstream
+  simulations that need strictly-bounded individual fractions can clamp `fsen_i` to
+  `min(fsen_i, 1)` at post-processing. Distinct from `fu` (fraction unbound in plasma;
+  time-invariant physicochemical / binding property), `fr` (Bergstrand-Karlsson mixed-model
+  fraction of MAT in transit delay), and `fm` (fraction metabolised through a specific
+  pathway).
+gloss: canonical bare drug-sensitive fraction
+section: Paper-named mechanistic parameters

@@ -1,0 +1,22 @@
+names:
+- FORM_TAC_UNK
+type: binary
+scope: specific
+units: (binary)
+description: Tacrolimus unrecorded-formulation indicator (Jacobo-Cabral 2015 cohort
+  missingness stratum)
+reference_category: 0 (formulation documented)
+source_aliases:
+- alias: FOR
+  note: '`FOR` -- source spelling in `JacoboCabral_2015_tacrolimus.R`; no value transformation.'
+  from: bullet
+example_models: JacoboCabral_2015_tacrolimus.R
+notes: Time-fixed per subject. 1 = subject's tacrolimus formulation was not recorded
+  in the source cohort (n = 7 of 53; 13%); 0 = subject's formulation was documented
+  (any of Prograf, Limustin, Framebin or Tenacrine). The Jacobo-Cabral 2015 final
+  model retained the unknown stratum as a separate categorical level with its own
+  Ka and F coefficients rather than imputing or excluding. Downstream simulators normally
+  set FORM_TAC_UNK = 0 for every virtual subject (formulation is known by design);
+  the indicator is included for faithful reproduction of the published equations only.
+gloss: canonical for tacrolimus unrecorded-formulation indicator
+section: Formulation / assay / study

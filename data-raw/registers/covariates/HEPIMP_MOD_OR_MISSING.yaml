@@ -1,0 +1,32 @@
+names:
+- HEPIMP_MOD_OR_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: 1 = moderate hepatic impairment per the NCI ODWG criteria OR baseline
+  hepatic-function data missing/unknown; 0 = normal hepatic function or any other
+  (non-moderate, non-missing) category. Composite indicator used by source papers
+  that pool the moderate-impairment subgroup with patients whose hepatic-function
+  data are missing because both subgroups are individually too small to estimate as
+  separate effects.
+reference_category: 0 (normal hepatic function; mild impairment is typically captured
+  by a separate `HEPIMP_MILD` indicator paired with this column, so all-zero corresponds
+  to NCI ODWG group 1 = normal).
+source_aliases:
+- alias: HEPIMP_MOD_MISSING
+  note: '`HEPIMP_MOD_MISSING` -- prior canonical name (pre-2026-06-19 OR-disambiguation
+    standardization).'
+  from: bullet
+- alias: HEPATIC
+  note: '`HEPATIC` / `HEPATIC_MOD_MISSING` -- informal NONMEM names for the composite
+    group.'
+  from: bullet
+example_models: Lu_2022_patritumab.R
+notes: Specific scope because the composition of the "moderate or missing" group is
+  paper-defined and the missing/unknown subgroup may have a different distribution
+  of true hepatic-function status across studies. Use only when the source paper explicitly
+  pools the moderate-impairment cases with missing-data cases under a single coefficient;
+  for models that estimate moderate impairment separately (without pooling missing
+  data), use the `HEPIMP_MOD` canonical instead.
+gloss: canonical for composite moderate-or-data-missing hepatic impairment indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

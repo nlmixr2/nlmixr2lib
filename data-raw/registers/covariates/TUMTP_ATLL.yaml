@@ -1,0 +1,36 @@
+names:
+- TUMTP_ATLL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = adult T-cell leukemia/lymphoma (ATLL), 0 = other tumor types. ATLL
+  is an aggressive mature T-cell neoplasm caused by human T-cell lymphotropic virus
+  type 1 (HTLV-1) and is endemic to south-western Japan, the Caribbean basin, west
+  Africa and parts of South America. Although ATLL is formally a peripheral T-cell
+  lymphoma (PTCL) subtype, its histopathology, etiology, clinical presentation and
+  prognosis differ enough that trials and population analyses routinely carry it as
+  a stratum distinct from the other PTCL subtypes -- so a cohort containing both needs
+  this indicator alongside a PTCL reference (or vice versa) rather than a single pooled
+  lymphoma flag.
+reference_category: '0. The complement is paper-defined and must be recorded per model:
+  in `Inoue_2025_valemetostat.R` the reference is peripheral T-cell lymphoma (with
+  `DIS_BCELLNHL` and `DIS_HEALTHY` carrying the remaining two levels of a four-level
+  population-type covariate), while the companion exposure-response models invert
+  the contrast and carry a `TUMTP_PTCL` indicator against an ATLL reference.'
+source_aliases:
+- alias: ATLL
+  note: '`ATLL` -- Inoue 2025 Table 2 row `CL/F ~ ATLL` and Table 1 disease type/subtype.'
+  from: bullet
+- alias: ATL
+  note: '`ATL` -- the shorter spelling used in some Japanese-sponsor datasets for
+    the same entity. No value transformation.'
+  from: bullet
+example_models: Inoue_2025_valemetostat.R
+notes: Follows the `TUMTP_<type>` decomposition pattern alongside `TUMTP_PCALCL`,
+  `TUMTP_DLBCL` and `TUMTP_MCL`. Distinct from `TUMTP_LYMPH` (heterogeneous lymphoma
+  pool) and from `TUMTP_OTHER_NHL`, whose registered meaning is a non-follicular non-DLBCL
+  residual histology category that explicitly *includes* T-cell NHL and therefore
+  must not be used to encode an ATLL-versus-PTCL contrast. Distinct too from `DIS_BCELLNHL`,
+  which carries the B-cell lymphoma stratum of the same cohorts.
+gloss: canonical for adult T-cell leukemia/lymphoma indicator
+section: Oncology

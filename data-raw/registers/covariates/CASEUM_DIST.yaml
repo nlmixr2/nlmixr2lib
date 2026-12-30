@@ -1,0 +1,34 @@
+names:
+- CASEUM_DIST
+type: continuous
+scope: specific
+units: um
+description: Distance in micrometers from the outer edge of the tuberculous caseum
+  (the interface with the vascularized cellular rim) into the necrotic core. A continuous
+  spatial covariate used by site-of-disease TB models that resolve drug concentration
+  as a function of depth into the acellular, avascular necrotic centre of a granuloma
+  or cavity.
+source_aliases:
+- alias: DIST
+  note: '`DIST` (Bustion 2025 equation 2, Figures 1-2) -- average distance of a laser-capture-microdissected
+    caseum annulus from the outer caseum border, computed from an Exact Euclidean
+    Distance Transform of the caseum mask (ImageJ).'
+  from: bullet
+example_models:
+- Bustion_2025_bedaquiline_rabbit.R
+- Bustion_2025_tbaj587_rabbit.R
+- Bustion_2025_tbaj876_rabbit.R
+notes: 'Reference: enters the caseum partition coefficient through the inverse-power
+  law `PC = exp(MAXPC) / (CASEUM_DIST + d)^HILL` (Bustion 2025 equation 2), with a
+  fixed offset `d` (10 um in the founding example) that avoids a singularity at `CASEUM_DIST
+  = 0`. Each simulated depth is an independent value; the covariate is not a connected
+  ring index. Registered 2026-12-24 with the Bustion 2025 diarylquinoline caseum-diffusion
+  extraction. The site token `caseum` is the maintainers'' ratified necrotic-core
+  compartment name (see `caseum` in `compartment-names.md`), so the covariate ties
+  to that compartment rather than to a generic lesion. Distinct from the catenary
+  `caseum<n>` ring chain (Karakitsios 2025), where depth is encoded by the compartment
+  index of a connected diffusion chain rather than by a covariate on a single effect
+  compartment; here the paper fits one lumped `caseum` effect compartment per drug
+  and varies `CASEUM_DIST` to move through the necrotic core.'
+gloss: canonical for distance from the tuberculous caseum edge
+section: Oncology

@@ -1,0 +1,10 @@
+names:
+- logitf_zero_order
+type: paper-named-param
+role: Logit-transformed fraction of absorbed dose entering by zero-order absorption.
+example_models:
+- Bhatnagar_2024_upadacitinib.R
+- Kim_2017_fimasartan.R
+gloss: canonical logit-transformed fraction of absorbed dose entering by zero-order
+  absorption
+section: Paper-named mechanistic parameters

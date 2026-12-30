@@ -1,0 +1,27 @@
+names:
+- DLOSS
+type: continuous
+scope: specific
+units: days
+description: Per-subject length of the menstrual period (days of menstrual bleeding)
+  used as a time bound on the increased-elimination phase in joint iron / hepcidin
+  turnover models. Time-fixed per subject within a single menstrual cycle (the Angeli
+  2016 use); set to the individual's observed menses length over the study cycle rather
+  than estimated from the data.
+source_aliases:
+- alias: dloss
+  note: '`dloss` -- Angeli 2016 paper notation; same orientation, no transformation.'
+  from: bullet
+example_models: Angeli_2016_iron_hepcidin.R
+notes: 'Reference: enters the model as the upper bound of the loss-phase indicator
+  window `t < DLOSS`. Reference values observed: Angeli 2016 inclusion criterion required
+  menses length between 3 and 5 days (Methods p. 491); the per-subject value was fixed
+  to the observed individual menses length. Specific scope because the menses-length
+  covariate is meaningful only inside joint iron / hepcidin turnover models that include
+  a discrete loss-phase indicator. Promote to general if a second reproductive-cycle
+  PK / PD paper uses an equivalent per-subject menses-length time-bound. Distinct
+  from `TPP` (time postpartum, weeks; unbounded postpartum time after delivery) and
+  from a hypothetical `CYCLE_LENGTH` covariate (full menstrual cycle length in days,
+  which would warrant a separate canonical).'
+gloss: canonical for menstrual-period duration
+section: Pregnancy / hormonal status

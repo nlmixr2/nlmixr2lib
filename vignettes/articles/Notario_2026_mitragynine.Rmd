@@ -1,0 +1,366 @@
+---
+title: "Mitragynine and 7-hydroxymitragynine (Notario 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mitragynine and 7-hydroxymitragynine (Notario 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# The model
+
+Notario 2026 developed an integrated parent + active-metabolite
+population pharmacokinetic model for **mitragynine**, the major alkaloid
+of kratom (*Mitragyna speciosa*), and its pharmacologically active
+metabolite **7-hydroxymitragynine**. Mitragynine is described by a
+two-compartment model with first-order oral absorption; a fraction `fm`
+of its elimination flux forms 7-hydroxymitragynine, itself described by
+a two-compartment model (Figure 1, Equations 1-5 of the paper).
+
+* Citation: `r rxode2::rxode(readModelDb("Notario_2026_mitragynine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Notario_2026_mitragynine"))$description`
+
+All clearances and volumes are **apparent** (oral administration;
+bioavailability `F` is not separately identifiable and is folded in), and
+`fm` is likewise apparent -- it absorbs the parent-to-metabolite
+molar-mass ratio and the unknown parent bioavailability, so the
+metabolite amount is carried on the same apparent mg scale as the parent.
+
+# Population
+
+The model was **not** fit to individual subjects. Notario 2026 used a
+secondary dataset: a single pooled **mean** mitragynine /
+7-hydroxymitragynine plasma concentration-time curve digitised with
+WebPlotDigitizer from Mongar et al. (healthy adults, CC BY-NC-ND 4.0).
+The 7-hydroxymitragynine value at hour 35 was excluded as a visual
+outlier. Initial estimates came from a deterministic least-squares fit
+(rxode2 + FME); final parameters came from Bayesian inference
+(Hamiltonian Monte Carlo, four chains x 2000 iterations) in Stan via
+cmdstanr. Because only mean data were available, **no inter-individual
+variability and no covariate effects** could be estimated -- the authors
+note this explicitly as a limitation. The packaged model therefore
+carries typical-value parameters (posterior medians) and a proportional
+residual only.
+
+# Source trace
+
+Every structural parameter is the posterior **median** from Table 2 of
+Notario 2026; the ODE system is Equations 1-5; the residual model is
+Equations 11-12.
+
+| Quantity | Source location | Value |
+| --- | --- | --- |
+| `d/dt(depot/central/peripheral1)` mitragynine | Eqs. 1-3 | 2-cmt, 1st-order absorption |
+| `d/dt(central_7oh/peripheral1_7oh)` | Eqs. 4-5 | 2-cmt metabolite, formation `fm * cl/vc * central` |
+| ka (mitragynine) | Table 2 | 1.99 1/h |
+| CLapp/F (mitragynine) | Table 2 | 17.85 L/h |
+| Vcapp/F (mitragynine) | Table 2 | 115.71 L |
+| Qapp/F (mitragynine) | Table 2 | 10.76 L/h |
+| Vpapp/F (mitragynine) | Table 2 | 355.64 L |
+| CLmet_app/F (7-OH) | Table 2 | 106.29 L/h |
+| Vcmet_app/F (7-OH) | Table 2 | 50.61 L |
+| Qmet_app/F (7-OH) | Table 2 | 8.52 L/h |
+| Vpmet_app/F (7-OH) | Table 2 | 71.76 L |
+| Fmet | Table 2 | 0.65 |
+| sigma_prop_parent | Table 2 | 0.14 |
+| sigma_prop_met | Table 2 | 0.11 |
+
+Concentrations are reported in ng/mL. The ODE states hold apparent
+amounts in mg, so each observable multiplies amount/volume (mg/L) by
+1000 to obtain ng/mL.
+
+```{r load}
+mod <- readModelDb("Notario_2026_mitragynine")
+mod
+```
+
+# Single-dose typical-value simulation
+
+A single 25 mg oral dose of mitragynine, the dose used for the repeated
+simulation in the paper. The model has no random effects, so a single
+typical-value solve is the full prediction.
+
+```{r single-dose}
+single_times <- sort(unique(c(seq(0, 24, by = 0.25), seq(25, 72, by = 1))))
+
+ev_single <- bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = 25, cmt = "depot", dvid = NA_integer_),
+  data.frame(id = 1L, time = single_times, evid = 0L, amt = NA_real_,
+             cmt = "central", dvid = 1L)
+) |>
+  arrange(id, time, desc(evid))
+
+sim_single <- rxode2::rxSolve(mod, ev_single) |>
+  as.data.frame()
+```
+
+```{r single-dose-plot, fig.cap = "Single 25 mg oral dose: predicted mitragynine and 7-hydroxymitragynine plasma concentrations (typical value). The single-dose medians underlie the dose-1 rows of Tables 3 and 4 of Notario 2026."}
+sim_single |>
+  select(time, Mitragynine = Cc, `7-hydroxymitragynine` = Cc_7oh) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "Conc") |>
+  ggplot(aes(time, Conc, colour = Analyte)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)",
+       title = "Single 25 mg oral dose (typical value)")
+```
+
+Single-dose peak checks against the dose-1 rows of Tables 3 and 4
+(reported as medians over 200 posterior samples):
+
+```{r single-dose-check}
+parent_cmax <- max(sim_single$Cc)
+parent_tmax <- sim_single$time[which.max(sim_single$Cc)]
+met_cmax    <- max(sim_single$Cc_7oh)
+met_tmax    <- sim_single$time[which.max(sim_single$Cc_7oh)]
+
+single_summary <- tibble::tibble(
+  Analyte = c("Mitragynine", "7-hydroxymitragynine"),
+  `Simulated Cmax (ng/mL)` = c(parent_cmax, met_cmax),
+  `Published Cmax median (ng/mL)` = c(157.96, 14.70),
+  `Simulated tmax (h)` = c(parent_tmax, met_tmax),
+  `Published tmax median (h)` = c(1.5, 2.0)
+) |>
+  mutate(`Cmax diff (%)` = 100 * (`Simulated Cmax (ng/mL)` -
+         `Published Cmax median (ng/mL)`) / `Published Cmax median (ng/mL)`)
+
+knitr::kable(single_summary, digits = c(0, 1, 2, 2, 2, 1),
+             caption = "Single-dose Cmax / tmax: typical-value solve vs Notario 2026 Tables 3-4 (dose 1).")
+
+# Structural gate: a mis-transcribed clearance, volume, dose or unit scaling
+# would move Cmax by tens of percent. This is a deterministic solve against a
+# published median, so a tight bound is appropriate (no per-subject mechanism).
+stopifnot(
+  abs(single_summary$`Cmax diff (%)`[1]) < 10,
+  abs(single_summary$`Cmax diff (%)`[2]) < 10
+)
+```
+
+# Repeated-dose simulation (replicate Figure 6, Tables 3-4)
+
+Notario 2026 simulated mitragynine 25 mg every 24 h for seven doses over
+200 h (Figure 6; Tables 3 and 4). We reproduce the typical-value profile
+and the per-dose Cmax / Cmin / AUC0-24.
+
+```{r repeated-dose}
+rep_times <- sort(unique(c(
+  seq(0, 168, by = 0.5),   # through the 7th dose interval
+  seq(168.5, 200, by = 0.5)
+)))
+
+doses_rep <- data.frame(
+  id = 1L, time = seq(0, 144, by = 24), evid = 1L, amt = 25,
+  cmt = "depot", dvid = NA_integer_
+)
+obs_rep <- data.frame(
+  id = 1L, time = rep_times, evid = 0L, amt = NA_real_,
+  cmt = "central", dvid = 1L
+)
+ev_rep <- bind_rows(doses_rep, obs_rep) |>
+  arrange(id, time, desc(evid))
+
+sim_rep <- rxode2::rxSolve(mod, ev_rep) |>
+  as.data.frame()
+```
+
+```{r repeated-dose-plot, fig.cap = "Mitragynine 25 mg every 24 h x 7 doses (typical value). Replicates Figure 6 of Notario 2026 (panels A/B, linear scale)."}
+sim_rep |>
+  select(time, Mitragynine = Cc, `7-hydroxymitragynine` = Cc_7oh) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "Conc") |>
+  ggplot(aes(time, Conc, colour = Analyte)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Concentration (ng/mL)",
+       title = "Repeated oral mitragynine 25 mg q24h (typical value)")
+```
+
+Per-dose-interval summaries. `Cmax` and `Cmin` are the maximum and
+minimum within each 24 h interval; `AUC` is the trapezoidal area over the
+interval. `tmax` in Tables 3-4 is reported relative to the start of each
+interval.
+
+```{r per-dose-summary}
+interval_summary <- function(sim, conc_col) {
+  starts <- seq(0, 144, by = 24)
+  do.call(rbind, lapply(seq_along(starts), function(i) {
+    lo <- starts[i]
+    hi <- lo + 24
+    d <- sim[sim$time >= lo & sim$time <= hi, ]
+    cc <- d[[conc_col]]
+    tt <- d$time
+    data.frame(
+      `Dosing event` = i,
+      Cmax = max(cc),
+      Cmin = min(cc),
+      AUC = sum(diff(tt) * (head(cc, -1) + tail(cc, -1)) / 2),
+      check.names = FALSE
+    )
+  }))
+}
+
+parent_tab <- interval_summary(sim_rep, "Cc")
+met_tab    <- interval_summary(sim_rep, "Cc_7oh")
+
+# Published medians, Notario 2026 Tables 3 (mitragynine) and 4 (7-OH).
+published_parent <- tibble::tibble(
+  `Dosing event` = 1:7,
+  `Cmax (pub)` = c(157.96, 165.75, 170.77, 173.93, 175.73, 176.75, 177.66),
+  `Cmin (pub)` = c(0.00, 7.66, 12.32, 15.28, 17.19, 18.55, 19.53),
+  `AUC (pub)`  = c(983.47, 1118.57, 1204.64, 1260.31, 1296.46, 1324.66, 1343.60)
+)
+published_met <- tibble::tibble(
+  `Dosing event` = 1:7,
+  `Cmax (pub)` = c(14.70, 15.58, 16.09, 16.41, 16.64, 16.78, 16.88),
+  `Cmin (pub)` = c(0.00, 0.94, 1.48, 1.83, 2.06, 2.19, 2.30),
+  `AUC (pub)`  = c(106.14, 122.04, 132.45, 139.27, 143.79, 146.93, 148.92)
+)
+
+parent_cmp <- parent_tab |>
+  left_join(published_parent, by = "Dosing event") |>
+  mutate(`Cmax diff (%)` = 100 * (Cmax - `Cmax (pub)`) / `Cmax (pub)`,
+         `AUC diff (%)`  = 100 * (AUC - `AUC (pub)`) / `AUC (pub)`)
+met_cmp <- met_tab |>
+  left_join(published_met, by = "Dosing event") |>
+  mutate(`Cmax diff (%)` = 100 * (Cmax - `Cmax (pub)`) / `Cmax (pub)`,
+         `AUC diff (%)`  = 100 * (AUC - `AUC (pub)`) / `AUC (pub)`)
+
+knitr::kable(parent_cmp, digits = 2,
+             caption = "Mitragynine per-dose Cmax / Cmin / AUC0-24: typical value vs Notario 2026 Table 3.")
+knitr::kable(met_cmp, digits = 2,
+             caption = "7-hydroxymitragynine per-dose Cmax / Cmin / AUC0-24: typical value vs Notario 2026 Table 4.")
+
+# Accumulation factor: Cmax at the last dose / Cmax at the first dose.
+acc_parent <- parent_tab$Cmax[7] / parent_tab$Cmax[1]
+acc_met    <- met_tab$Cmax[7] / met_tab$Cmax[1]
+cat(sprintf("Accumulation factor - mitragynine: %.2f (published median 1.13)\n", acc_parent))
+cat(sprintf("Accumulation factor - 7-OH: %.2f (published median 1.14)\n", acc_met))
+
+# Structural gates on the centre of the comparison (deterministic solve vs
+# published posterior medians).
+stopifnot(
+  median(abs(parent_cmp$`Cmax diff (%)`)) < 10,
+  median(abs(met_cmp$`Cmax diff (%)`)) < 10,
+  abs(acc_parent - 1.13) < 0.1,
+  abs(acc_met - 1.14) < 0.1
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the single-dose profiles, one block per
+analyte, confirming the compartmental Cmax / Tmax / AUC are internally
+consistent with a standard NCA of the same curves.
+
+```{r pknca-parent}
+conc_parent <- sim_single |>
+  filter(!is.na(Cc)) |>
+  transmute(id = 1L, time = time, Cc = Cc, treatment = "mitragynine")
+
+conc_obj_parent <- PKNCA::PKNCAconc(conc_parent, Cc ~ time | treatment + id)
+dose_obj_parent <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = 25, treatment = "mitragynine"),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_parent <- suppressWarnings(PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_parent, dose_obj_parent, intervals = intervals)
+))
+```
+
+```{r pknca-met}
+conc_met <- sim_single |>
+  filter(!is.na(Cc_7oh)) |>
+  transmute(id = 1L, time = time, Cc = Cc_7oh, treatment = "7-hydroxymitragynine")
+
+conc_obj_met <- PKNCA::PKNCAconc(conc_met, Cc ~ time | treatment + id)
+dose_obj_met <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = 25, treatment = "7-hydroxymitragynine"),
+  amt ~ time | treatment + id
+)
+nca_met <- suppressWarnings(PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_met, dose_obj_met, intervals = intervals)
+))
+```
+
+```{r pknca-compare}
+sim_nca <- bind_rows(
+  as.data.frame(nca_parent$result),
+  as.data.frame(nca_met$result)
+)
+
+# Reference: published single-dose values. The parent Cmax and 7-OH Cmax are
+# the dose-1 medians of Tables 3-4; the parent CLapp (17.85 L/h) implies
+# AUCinf = Dose/CL = 25000 ng / 17.85 (L/h) = 1401 ng*h/mL for a fully absorbed
+# apparent-clearance single dose.
+reference_nca <- tibble::tibble(
+  treatment = c("mitragynine", "7-hydroxymitragynine"),
+  cmax = c(157.96, 14.70),
+  aucinf.obs = c(25000 / 17.85, NA_real_)
+)
+
+cmp_tab <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = reference_nca,
+  by = "treatment",
+  params = c("cmax", "aucinf.obs"),
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL")
+)
+knitr::kable(cmp_tab, caption = "Simulated NCA vs published / clearance-implied reference. * flags > 20% difference.")
+```
+
+The mitragynine `AUCinf` from PKNCA matches `Dose / CLapp` (the apparent
+clearance identity for a single extravascular dose), confirming the
+clearance and the dose/volume unit scaling are encoded correctly. The
+7-OH AUCinf is not reported in the paper (only interval AUCs in Table 4)
+so it is left blank in the reference.
+
+# Assumptions and deviations
+
+- **Typical-value model, no IIV.** Notario 2026 was fit to a single
+  pooled mean concentration-time curve (secondary data digitised from
+  Mongar et al.), so inter-individual variability could not be
+  estimated. The packaged model carries posterior-median typical values
+  and a proportional residual only. The paper's uncertainty bands
+  (Figures 5-6; the min/max columns of Tables 3-4) come from sampling
+  200 parameter sets from the **posterior** (parameter uncertainty), not
+  from a population IIV distribution; that posterior covariance is not
+  reported in a reusable form, so this vignette compares the
+  deterministic typical-value solve against the published **medians**.
+- **Posterior medians as point estimates.** Table 2 reports both mean
+  and median; the medians are used because several posteriors
+  (Qmet_app, Vpmet_app) are right-skewed and the paper's reported
+  predictions (Tables 3-4) are the simulation medians. The
+  typical-value solve reproduces the dose-1 medians to within ~2%.
+- **Apparent parameters.** All clearances and volumes are apparent
+  (oral; `F` folded in). `fm` (0.65) is apparent: it absorbs the
+  parent-to-metabolite molar-mass ratio and the unknown parent
+  bioavailability, which is why the metabolite formation flux is written
+  as `fm * cl/vc * central` with the metabolite amount on the same
+  apparent mg scale as the parent (Notario 2026 Equations 2 and 4).
+- **Concentration scaling.** ODE states hold apparent amounts in mg and
+  volumes are in L, giving mg/L; each observable multiplies by 1000 to
+  report ng/mL, the concentration unit of Notario 2026 (Tables 2-4,
+  Figures 5-6).
+- **Residual model simplification.** Notario 2026 Equation 11 combines a
+  data-derived observed-SD floor (`sigma_obs`, specific to each digitised
+  mean point) with a proportional term (`sigma_prop`). Only the
+  proportional component is a transferable model parameter, so the
+  packaged residual is `prop(propSd)` / `prop(propSd_7oh)` using the
+  posterior-median `sigma_prop` values.
+- **Posterior predictive check (Figure 5) not reproduced.** The observed
+  mean +/- SD data points come from the digitised Mongar et al. dataset,
+  which is not redistributed here, so the observed-vs-predicted overlay
+  of Figure 5 cannot be reproduced. The model's predicted curves are
+  shown instead (single-dose and repeated-dose figures above).

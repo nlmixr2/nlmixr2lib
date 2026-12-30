@@ -1,0 +1,7 @@
+names:
+- lfdepot
+type: log-transformed-pk
+role: Log-scale parameter for the fraction of dose absorbed via the depot (e.g., parallel-absorption
+  oral models with a fast/slow depot split).
+gloss: canonical log-transformed depot fraction
+section: Log-transformed structural PK parameters

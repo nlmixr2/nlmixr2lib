@@ -84,9 +84,9 @@ pointing at its source location. They are collected here for review.
 | `limax` (Imax) | 0.995 | Table III, Structural |
 | `lic50` (IC50) | 23.8 pmol/L | Table III, Structural |
 | `lsmax` (Smax) | 1.26 | Table III, Structural |
-| `lvgc` (VGc) | 9.33 L, fixed | Table III footnote a (Silber 2007, reference 20) |
-| `lvgp` (VGp) | 8.56 L, fixed | Table III footnote a (Silber 2007, reference 20) |
-| `lqg` (QG) | 0.442 L/min, fixed | Table III footnote a (Silber 2007, reference 20) |
+| `lvc_glucose` (VGc) | 9.33 L, fixed | Table III footnote a (Silber 2007, reference 20) |
+| `lvp_glucose` (VGp) | 8.56 L, fixed | Table III footnote a (Silber 2007, reference 20) |
+| `lq_glucose` (QG) | 0.442 L/min, fixed | Table III footnote a (Silber 2007, reference 20) |
 | `expSd_Gc` | 0.157 (log scale) | Table III, Residual error 15.7; PD control stream `W = THETA(9)*EXP(ETA(13))`, `Y = LOG(IPRED) + W*EPS(1)`, `$SIGMA 1 FIX` |
 | IIV Tin / kout / F / G0 / residual | 39.7 / 83.1 / 48.5 / 38.4 / 39.5 percent | Table III, IIV column |
 | IOV G0 | 37.1 percent | Table III, IOV column; `$OMEGA BLOCK(1) ... SAME` x3 |
@@ -158,7 +158,7 @@ smax  <- exp(th[["lsmax"]])
 fglc  <- exp(th[["lfglucose"]])
 kout  <- exp(th[["lkout"]])
 rbase <- exp(th[["lrbase"]])
-vgc   <- exp(th[["lvgc"]])
+vc_glucose   <- exp(th[["lvc_glucose"]])
 cl    <- exp(th[["lcl"]])
 vc    <- exp(th[["lvc"]])
 vp    <- exp(th[["lvp"]])
@@ -175,7 +175,7 @@ k0_placebo <- D_MEAL_MG * fglc / tin
 s_active <- 1 + smax
 
 # Equation 9, with Gc0 = G0 * VGc expressed in dL.
-kin <- kout * rbase * vgc * 10
+kin <- kout * rbase * vc_glucose * 10
 
 # Terminal disposition rate constant of the two-compartment PK model.
 k10 <- cl / vc; k12 <- q / vc; k21 <- q / vp
@@ -770,8 +770,8 @@ No parameter was tuned to improve any of these comparisons.
 * **Rounded rate constants.** The control stream hard-codes the glucose
   distribution rate constants as 0.0473 and 0.0516 1/min. The model file
   computes them from the Table III values as QG/VGc =
-  `r sprintf("%.5f", exp(th[["lqg"]]) / exp(th[["lvgc"]]))` and QG/VGp =
-  `r sprintf("%.5f", exp(th[["lqg"]]) / exp(th[["lvgp"]]))` 1/min, which agree
+  `r sprintf("%.5f", exp(th[["lq_glucose"]]) / exp(th[["lvc_glucose"]]))` and QG/VGp =
+  `r sprintf("%.5f", exp(th[["lq_glucose"]]) / exp(th[["lvp_glucose"]]))` 1/min, which agree
   with the hard-coded values to three significant figures.
 * **PK and PD random effects come from two sequential fits.** Fang 2013 fixed
   the individual empirical Bayes PK estimates when fitting the PD model, so

@@ -1,0 +1,41 @@
+names:
+- TUMTP_HCC
+type: binary
+scope: general
+units: (binary)
+description: 1 = hepatocellular carcinoma (HCC), 0 = other tumor types or healthy
+  subject. Time-fixed per subject. Note that an HCC cohort usually also carries altered
+  hepatic-function laboratory covariates (albumin, alkaline phosphatase, bilirubin,
+  Child-Pugh class); when a model fits both this indicator and continuous liver-function
+  markers, the indicator captures the residual tumor-type effect after those markers
+  are accounted for.
+reference_category: 0 = all other tumor types (per source paper; in Majid 2024 the
+  reference stratum is cancer patients with a solid tumor other than DTC, RCC or HCC).
+source_aliases:
+- alias: HCC
+  note: '`HCC` (Majid 2024 Text S1 NONMEM flag derived from the study number: `IF
+    (STUD.EQ.202.OR.STUD.EQ.304) HCC=1`).'
+  from: bullet
+- alias: TUMTYP
+  note: '`TUMTYP` (Majid 2024 Text S1 categorical column with levels 1 = DTC, 2 =
+    RCC, 3 = HCC, 4 = other solid tumor) -- decompose into `TUMTP_HCC = as.integer(TUMTYP
+    == 3)`.'
+  from: bullet
+- alias: POP
+  note: '`POP` / `CANCER_TYPE` factor columns where one level is `HCC` or `hepatocellular`
+    -- decompose identically.'
+  from: bullet
+example_models:
+- Majid_2024_lenvatinib.R
+- Nguyen_2019_cabozantinib.R
+- Nguyen_2019_cabozantinib_liver_dysfunction.R
+- Cheng_2021_avadomide.R
+- Xiong_2025_fludeoxyglucose.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC`
+  / `TUMTP_RCC` decomposition pattern. Scope: general because HCC cohorts recur across
+  TKI, anti-PD-(L)1 and anti-VEGF popPK analyses. Distinct from the `HEPIMP_*` (NCI
+  ODWG hepatic-impairment) family, which classifies hepatic function by bilirubin
+  and AST regardless of tumor type; an HCC patient may have normal hepatic function
+  and a non-HCC patient may be hepatically impaired, so the two families are not substitutes.'
+gloss: canonical for hepatocellular carcinoma tumor-type indicator
+section: Oncology

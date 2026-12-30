@@ -1,0 +1,26 @@
+names:
+- TUMTP_NSCLC_NONSQUAM
+type: binary
+scope: specific
+units: (binary)
+description: 'Non-squamous non-small-cell lung cancer indicator within the tumour-type
+  factor. 1 = non-squamous non-small cell lung cancer (NSQ NSCLC: adenocarcinoma,
+  large-cell and other non-squamous histologies); The complement of `TUMTP_NSCLC_SQUAM`
+  within NSCLC.'
+reference_category: 0 (advanced melanoma when every other TUMTP_ indicator is also
+  0) When a model defines a full mutually exclusive `TUMTP_<type>` indicator set,
+  the reference histology is the complement of all of them;
+example_models:
+- Sanghavi_2021_nivolumab_ae_grade3.R
+- Sanghavi_2021_nivolumab_imae_grade2.R
+notes: 'Table S5 row ''Tumor type (NSQ NSCLC:MEL)''; n = 354 in the model-development
+  cohort (Figure 3b counts). The eight tumour-type indicators are mutually exclusive;
+  all 0 selects advanced melanoma (n = 481). Follows the `TUMTP_<type>` decomposition
+  pattern (auto-approved family). Registered for the case the `TUMTP_NSCLC_SQUAM`
+  notes anticipate: squamous and non-squamous NSCLC each carry their own coefficient
+  against a non-lung reference, so both indicators are needed at once. Distinct from
+  `TUMTP_NSCLC_NONADENO`, which is the opposite split (non-adenocarcinoma, i.e. squamous
+  plus large-cell and other) within NSCLC.'
+gloss: canonical for non-squamous non-small-cell lung cancer indicator within the
+  tumour-type factor
+section: Oncology

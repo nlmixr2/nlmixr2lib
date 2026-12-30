@@ -1,0 +1,381 @@
+---
+title: "Kratom alkaloids (Tanna 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Kratom alkaloids (Tanna 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Tanna et al. (2022) gave six healthy adults a single 2 g oral dose of a
+characterised kratom (*Mitragyna speciosa*) leaf powder, product K51, as a tea
+and measured seven kratom alkaloids in plasma for 120 h. They fitted a
+two-compartment model with first-order absorption, an absorption lag and
+linear elimination from the central compartment (Figure 4) separately to the
+median concentration-time profile of each of six alkaloids (Section 3.3,
+Table 2). Each alkaloid is therefore packaged as its own model:
+
+| Model | Alkaloid | C3 configuration | Content in K51 (mg/g, Table 1) |
+|-------|----------|------------------|--------------------------------|
+| `Tanna_2022_mitragynine` | mitragynine | 3S | 19.48 |
+| `Tanna_2022_speciogynine` | speciogynine | 3S | 3.18 |
+| `Tanna_2022_paynantheine` | paynantheine | 3S | 5.86 |
+| `Tanna_2022_mitraciliatine` | mitraciliatine | 3R | 0.647 |
+| `Tanna_2022_speciociliatine` | speciociliatine | 3R | 5.12 |
+| `Tanna_2022_isopaynantheine` | isopaynantheine | 3R | 0.512 |
+
+The seventh analyte, 7-hydroxymitragynine, was analysed only
+non-compartmentally (Table 1) and has no model.
+
+* Citation: `r rxode2::rxode(readModelDb("Tanna_2022_mitragynine"))$reference`
+* Description (mitragynine): `r rxode2::rxode(readModelDb("Tanna_2022_mitragynine"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics14030620>
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics14030620/s1>
+
+# Population
+
+Seven participants (three male, four nonpregnant female) were enrolled at the
+Washington State University Clinical Research Unit (NCT04392011). All were
+healthy adults with previous intermittent kratom use who abstained for at
+least two weeks before dosing. One female participant vomited 20 min after the
+tea and was replaced; the replacement was withdrawn after the 48 h sample. The
+six dosed participants were White (one male, three female), Black (one male)
+or multiracial (one male), aged 26-40 years (Section 3.1). Body weight was
+not reported. The compartmental model was fitted to the median profile of the
+five participants who completed the study (Table 2 heading).
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Tanna_2022_mitragynine")()$population`.
+
+# Source trace
+
+All six files share the same structure; only the Table 2 column differs. The
+per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Tanna_2022_<alkaloid>.R`.
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| Two-compartment model, first-order absorption with lag, elimination from central | Section 3.3; Figure 4; Supplementary Figure S3 caption |
+| `lka` (k01, 1/h) | Table 2, row k01 |
+| `lcl` (CL/F, L/h) | Table 2, row CL/F |
+| `lvc` (V1/F, L) | Table 2, row V1/F |
+| `lvp` (V2/F, L) | Table 2, row V2/F |
+| `lq` (CLD/F, L/h) | Table 2, row CLD/F |
+| `ltlag` (h) | Table 2, row tlag |
+| `propSd` (fixed 0) | Section 3.3: weighting 1/yhat^2; no residual estimate reported |
+| Dose (mg of each alkaloid) | Table 1 / Table S2 content (mg/g) x 2 g; Section 2.2 |
+
+```{r param-table}
+alk <- tibble::tribble(
+  ~alkaloid,         ~config, ~mg_per_g, ~mw,
+  "mitragynine",     "3S",    19.48,     398.50,
+  "speciogynine",    "3S",    3.18,      398.50,
+  "paynantheine",    "3S",    5.86,      396.49,
+  "mitraciliatine",  "3R",    0.647,     398.50,
+  "speciociliatine", "3R",    5.12,      398.50,
+  "isopaynantheine", "3R",    0.512,     396.49
+) |>
+  mutate(
+    model = paste0("Tanna_2022_", alkaloid),
+    dose_mg = mg_per_g * 2,
+    dose_nmol = dose_mg / mw * 1e6
+  )
+
+theta_tbl <- alk |>
+  rowwise() |>
+  mutate(
+    th = list(rxode2::rxode(readModelDb(model))$theta),
+    `k01 (1/h)` = signif(exp(th[["lka"]]), 3),
+    `CL/F (L/h)` = signif(exp(th[["lcl"]]), 3),
+    `V1/F (L)` = signif(exp(th[["lvc"]]), 3),
+    `V2/F (L)` = signif(exp(th[["lvp"]]), 3),
+    `CLD/F (L/h)` = signif(exp(th[["lq"]]), 3),
+    `tlag (h)` = signif(exp(th[["ltlag"]]), 3)
+  ) |>
+  ungroup() |>
+  select(alkaloid, config, `k01 (1/h)`:`tlag (h)`)
+knitr::kable(theta_tbl, caption = "Packaged parameter values (Table 2).")
+```
+
+# Dose
+
+The models take the dose in nmol and return `Cc` in nM, the units in which
+the paper reports concentrations. Each participant drank the tea of 2 g K51
+powder, so the dose of each alkaloid is its Table 1 content (mg/g) times 2 g,
+converted with the molecular weight (C23H30N2O4, 398.50 g/mol, for
+mitragynine and its three diastereomers; C23H28N2O4, 396.49 g/mol, for
+paynantheine and isopaynantheine). The paper does not print molecular
+weights, but it defines CL/F as alkaloid mass divided by AUCinf (Section
+2.4), and the doses below reproduce its Table 2 CL/F values from the Table 2
+AUC values to within 1%, which confirms the conversion.
+
+```{r dose-check}
+dose_chk <- alk |>
+  mutate(
+    AUC_table2 = c(431, 488, 470, 1320, 4980, 842),
+    CLF_table2 = c(227, 32.7, 62.9, 2.44, 5.16, 3.07),
+    CLF_from_dose = dose_nmol / AUC_table2,
+    pct_diff = 100 * (CLF_from_dose / CLF_table2 - 1)
+  )
+knitr::kable(
+  dose_chk |>
+    select(alkaloid, dose_mg, dose_nmol, AUC_table2, CLF_table2, CLF_from_dose, pct_diff) |>
+    mutate(across(where(is.numeric), \(x) signif(x, 4))),
+  caption = "Dose in nmol divided by the Table 2 AUC reproduces the Table 2 CL/F."
+)
+stopifnot(all(abs(dose_chk$pct_diff) < 1.5))
+```
+
+# Simulation
+
+There is no between-subject variability in these models (they were fitted to
+a median profile), so each alkaloid is a single deterministic typical-value
+solve. A fine early grid resolves the peak.
+
+```{r simulate}
+obs_times <- sort(unique(c(seq(0, 12, by = 0.01), seq(12, 240, by = 0.25))))
+
+sim_one <- function(i) {
+  ev <- rxode2::et(amt = alk$dose_nmol[i], cmt = "depot") |>
+    rxode2::et(obs_times, cmt = "central") |>
+    as.data.frame() |>
+    mutate(id = i, treatment = alk$alkaloid[i])
+  rxode2::rxSolve(readModelDb(alk$model[i]), events = ev, keep = "treatment",
+                  returnType = "data.frame", rtol = 1e-10, atol = 1e-12) |>
+    mutate(id = i)
+}
+sim <- bind_rows(lapply(seq_len(nrow(alk)), sim_one)) |>
+  mutate(treatment = factor(treatment, levels = alk$alkaloid))
+```
+
+# Replicate published figures
+
+```{r figure-s3, fig.width = 7, fig.height = 5}
+sim |>
+  filter(time > 0, Cc > 0, time <= 120) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after kratom tea (h)", y = "Plasma concentration (nM)",
+    title = "Typical-value profiles, 2 g K51 kratom tea",
+    caption = "Replicates the model-predicted lines of Supplementary Figure S3 of Tanna 2022."
+  )
+```
+
+```{r figure-3-inset, fig.width = 7, fig.height = 4}
+sim |>
+  filter(time <= 24) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(
+    x = "Time after kratom tea (h)", y = "Plasma concentration (nM)", colour = NULL,
+    caption = "Compare with the 0-24 h insets of Figure 3 of Tanna 2022 (observed geometric means)."
+  )
+```
+
+# Model-derived secondary parameters (Table 2)
+
+Table 2 also reports quantities WinNonlin derived from each fitted model: AUC,
+tmax, Cmax and the distribution and terminal half-lives. Because the packaged
+models are deterministic, these are a direct check of the transcription, the
+structure (lag, two compartments, elimination from central) and the dose.
+
+```{r table2-secondary}
+eig <- function(th) {
+  cl <- exp(th[["lcl"]]); vc <- exp(th[["lvc"]]); vp <- exp(th[["lvp"]]); q <- exp(th[["lq"]])
+  k10 <- cl / vc; k12 <- q / vc; k21 <- q / vp
+  s <- k10 + k12 + k21
+  disc <- sqrt(s^2 - 4 * k10 * k21)
+  c(t12a = log(2) / ((s + disc) / 2), t12b = log(2) / ((s - disc) / 2))
+}
+sec <- sim |>
+  group_by(treatment) |>
+  summarise(cmax = max(Cc), tmax = time[which.max(Cc)], .groups = "drop") |>
+  mutate(alkaloid = as.character(treatment)) |>
+  left_join(alk, by = "alkaloid") |>
+  rowwise() |>
+  mutate(
+    th = list(rxode2::rxode(readModelDb(model))$theta),
+    auc = dose_nmol / exp(th[["lcl"]]),
+    t12a = eig(th)[["t12a"]],
+    t12b = eig(th)[["t12b"]]
+  ) |>
+  ungroup()
+
+published_t2 <- tibble::tribble(
+  ~alkaloid,         ~auc, ~t12a, ~t12b, ~tmax, ~cmax,
+  "mitragynine",     431,  1.76,  37.3,  1.13,  65.6,
+  "speciogynine",    488,  1.5,   21.3,  2.03,  53.8,
+  "paynantheine",    470,  1.78,  23,    1.36,  66.2,
+  "mitraciliatine",  1320, 2.88,  17.5,  3.45,  62.2,
+  "speciociliatine", 4980, 4.42,  14.8,  2.63,  279,
+  "isopaynantheine", 842,  4.41,  15.7,  2.84,  43.6
+)
+
+cmp_t2 <- sec |>
+  select(alkaloid, auc, t12a, t12b, tmax, cmax) |>
+  pivot_longer(-alkaloid, names_to = "quantity", values_to = "packaged") |>
+  inner_join(
+    published_t2 |> pivot_longer(-alkaloid, names_to = "quantity", values_to = "table2"),
+    by = c("alkaloid", "quantity")
+  ) |>
+  mutate(pct_diff = 100 * (packaged / table2 - 1))
+stopifnot(nrow(cmp_t2) == 30)
+
+cmp_t2 |>
+  mutate(packaged = signif(packaged, 3), pct_diff = round(pct_diff, 1)) |>
+  pivot_wider(id_cols = alkaloid, names_from = quantity,
+              values_from = c(packaged, table2, pct_diff)) |>
+  select(alkaloid, ends_with("_auc"), ends_with("_cmax"), ends_with("_tmax"),
+         ends_with("_t12a"), ends_with("_t12b")) |>
+  knitr::kable(caption = "Packaged model vs Table 2 secondary parameters (AUC nM*h, Cmax nM, tmax h, half-lives h).")
+
+# Deterministic solve against the paper's own model-derived values: the only
+# differences are the 3-significant-figure rounding of the Table 2 inputs and
+# the 0.01 h peak grid. Largest observed |pct_diff| is about 0.8 % (AUC of
+# mitraciliatine, CL/F printed as 2.44).
+stopifnot(max(abs(cmp_t2$pct_diff)) < 2.5)
+```
+
+# PKNCA validation
+
+PKNCA on the typical-value profiles, grouped by alkaloid. The comparison
+reference is the observed noncompartmental analysis of Table 1 (medians of
+the five completers). Table 1 summarises individual profiles while the model
+describes the median profile, so close agreement is not expected for every
+quantity; differences are discussed below the table.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc), time <= 120) |>
+  select(id, time, Cc, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+# Doses in nmol, matching Cc in nM.
+dose_df <- alk |>
+  mutate(id = row_number(), time = 0, amt = dose_nmol,
+         treatment = factor(alkaloid, levels = alk$alkaloid)) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_t1 <- tibble::tribble(
+  ~treatment,        ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "mitragynine",     81.9,  1,     420,         45.3,
+  "speciogynine",    51.4,  2,     477,         23.5,
+  "paynantheine",    61.1,  1,     438,         27.0,
+  "mitraciliatine",  73.5,  4.5,   1160,        17.8,
+  "speciociliatine", 308,   2.5,   5120,        12.3,
+  "isopaynantheine", 48.8,  4.5,   794,         14.4
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_t1,
+  by = "treatment",
+  params = c("cmax", "tmax", "aucinf.obs", "half.life"),
+  units = c(cmax = "nM", tmax = "h", aucinf.obs = "nM*h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "PKNCA on the packaged typical-value profiles vs Table 1 median NCA. * differs by >20%."
+)
+```
+
+The AUCinf values agree within 15% for every alkaloid (largest: mitraciliatine,
++15%), as expected because CL/F in the model and in the NCA is the same
+dose-to-exposure ratio. The remaining differences against Table 1 arise from
+comparing a median-profile fit with medians of individual NCA values, not
+from the transcription, which the Table 2 check above pins to within 1%:
+
+- Cmax: the model smooths the multiple early peaks seen in individual
+  profiles (Supplementary Figure S2). Its Cmax is 20% below the Table 1 median
+  for mitragynine and 15% below for mitraciliatine; Table 2 reports the same
+  model values (65.6 and 62.2 nM).
+- tmax (the starred rows): Table 1 tmax values are the sampling times of
+  individual peaks (1, 4.5 and 4.5 h for paynantheine, mitraciliatine and
+  isopaynantheine), whereas the model tmax lies between sampling times and
+  matches Table 2 (1.36, 3.45 and 2.84 h).
+- Half-life: Table 1 half-lives come from log-linear regression over the last
+  three or more quantifiable points of each individual. The model terminal
+  half-life (Table 2 t1/2,beta) is 10-18% shorter than the NCA median for the
+  three 3S alkaloids (37.3 vs 45.3 h for mitragynine); for the 3R alkaloids it
+  ranges from 2% shorter (mitraciliatine) to 19% longer (speciociliatine).
+
+```{r table1-auc-gate}
+auc_t1 <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  mutate(treatment = as.character(treatment)) |>
+  inner_join(published_t1 |> select(treatment, aucinf.obs), by = "treatment") |>
+  mutate(pct = 100 * (PPORRES / aucinf.obs - 1))
+stopifnot(nrow(auc_t1) == 6)
+# Deterministic typical profiles vs the Table 1 median AUCinf; measured
+# largest |pct| 14.7 % (mitraciliatine).
+stopifnot(max(abs(auc_t1$pct)) < 20)
+```
+
+```{r pknca-auc-gate}
+auc_chk <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  mutate(alkaloid = as.character(treatment)) |>
+  inner_join(published_t2 |> select(alkaloid, auc), by = "alkaloid") |>
+  mutate(pct = 100 * (PPORRES / auc - 1))
+stopifnot(nrow(auc_chk) == 6)
+# PKNCA AUCinf of the 0-120 h typical profile vs the Table 2 model AUC: the
+# gap is trapezoid / extrapolation error plus the 3-significant-figure
+# rounding of CL/F; measured largest |pct| 0.8 % (mitraciliatine).
+stopifnot(max(abs(auc_chk$pct)) < 3)
+```
+
+# Assumptions and deviations
+
+- **Dose units.** The models take nmol and return nM. The paper reports
+  concentrations in nM and the alkaloid content of K51 in mg/g; the maintainers
+  converted with the molecular weights given in the Dose section, which the
+  paper does not print. The conversion is confirmed by reproducing the
+  paper's CL/F from its AUC for every alkaloid.
+- **Parameterisation.** The paper describes the model in terms of the
+  microconstants k01, k12, k21 and k10, and Table 2 lists both those and the
+  apparent volumes and clearances. The packaged models use the clearance form
+  (CL/F, V1/F, V2/F, CLD/F, k01, tlag) with Table 2 values; the microconstants
+  derived from them agree with Table 2's k10, k12 and k21 to the printed
+  precision.
+- **No variability.** The models were fitted to the median concentration
+  profile of five participants (naive pooled), so there is no between-subject
+  variability to encode.
+- **Residual error.** WinNonlin weighting was 1/yhat^2, which corresponds to a
+  proportional residual error, but its magnitude was not reported. `propSd`
+  is fixed at 0; the models are for typical-value simulation.
+- **Bioavailability.** All parameters are apparent (divided by the unknown
+  oral bioavailability F); no `f(depot)` is set.
+- **7-hydroxymitragynine** has no compartmental model in the paper and is not
+  packaged.
+- **Corrections.** No erratum or correction notice for this article was found
+  in Europe PMC as of 2026-12-07.

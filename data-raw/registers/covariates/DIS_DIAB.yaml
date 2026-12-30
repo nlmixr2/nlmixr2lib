@@ -1,0 +1,67 @@
+names:
+- DIS_DIAB
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient has diabetes mellitus comorbidity, 0 = no diabetes comorbidity.
+  Time-fixed at study entry per subject. Type 1 vs Type 2 are pooled at the column
+  level; record the per-model Type-2-specific detail (if any) in the per-model `covariateData[[DIS_DIAB]]$source_name`
+  / `notes` fields rather than maintaining a parallel canonical.
+reference_category: 0 (no diabetes comorbidity).
+source_aliases:
+- alias: DIAB
+  note: '`DIAB` -- prior canonical name (pre-2026-06-19 DIS_ prefix standardization)
+    used in `Chen_2022_guselkumab.R`, `Yao_2018_guselkumab.R`, `Overgaard_2019_semaglutide.R`.'
+  from: bullet
+- alias: T2DM
+  note: '`T2DM` -- prior parallel canonical (merged into `DIS_DIAB` on 2026-06-19)
+    used in `NA_NA_paracetamol.R` (DDMODEL00000228), `Lu_2014_sglt_qsp.R`, `Sharma_2018_naltrexone_bupropion.R`.'
+  from: bullet
+- alias: Diabetes
+  note: '`Diabetes` -- used in `Sherer_2012_AAA.R` (Sherer 2012 Methods page 2 symbol
+    "Diabetes").'
+  from: bullet
+- alias: T2D
+  note: '`T2D` -- used in `Guiastrennec_2016_gastric_emptying.R` (matched-cohort flag,
+    1 = T2D patient vs 0 = matched nondiabetic control).'
+  from: bullet
+- alias: ZDF
+  note: '`ZDF` -- used in `Han_2018_methionineMetabolismCycle.R` (Zucker Diabetic
+    Fatty rat as T2DM animal model; ZDF/Gmi fa/fa coded as DIS_DIAB = 1 vs ZDF/Gmi
+    fa/? non-diabetic littermate control coded as DIS_DIAB = 0).'
+  from: bullet
+example_models:
+- Chen_2022_guselkumab.R
+- Yao_2018_guselkumab.R
+- Overgaard_2019_semaglutide.R
+- Sherer_2012_AAA.R
+- Sharma_2018_naltrexone_bupropion.R
+- Lu_2014_sglt_qsp.R
+- NA_NA_paracetamol.R
+- Guiastrennec_2016_gastric_emptying.R
+- Han_2018_methionineMetabolismCycle.R
+- Xu_2020_clopidogrel_pbpk.R
+- Chun_2025_tramadol_rr.R
+- Chun_2025_tramadol_ss.R
+- Zhang_2022_linezolid.R
+- Li_2026_dabigatran.R
+- Li_2026_atorvastatin.R
+- Dias_2026_vildagliptin_rat.R
+notes: Captures pre-existing diabetes mellitus as a comorbidity in non-diabetes-primary
+  indications (e.g., psoriatic arthritis, psoriasis, vascular disease) AND as a primary
+  stratifier in diabetes-population studies (semaglutide, SGLT-QSP, naltrexone-bupropion
+  T2DM substudies). Distinct from a primary disease-state indicator like `DIS_UC`.
+  Type 1 vs Type 2 mellitus are pooled onto the single `DIS_DIAB` column; if a paper
+  distinguishes them, record "T2DM" or "Type 2" in the per-model `covariateData[[DIS_DIAB]]$source_name`
+  notes, and if a future paper genuinely needs a binary Type-2-vs-Type-1 split (e.g.,
+  a popPK/PD analysis stratifying by HbA1c level), register `DIS_DIAB_TYPE2` at that
+  point. Diabetic patients tend to have higher inflammation and altered IgG turnover,
+  which can manifest as modest changes in monoclonal-antibody clearance. In vascular
+  populations (Sherer 2012) diabetes is associated with slower AAA growth, possibly
+  via aberrant monocyte-matrix interactions (Golledge 2008 mechanism cited in Sherer
+  2012 Discussion). Overgaard 2016 (weight-management liraglutide) reports T2DM as
+  one level of a three-level "baseline glycaemic status" covariate (normoglycaemic
+  reference, prediabetic, T2DM); the T2DM level maps to `DIS_DIAB = 1` and the prediabetic
+  level uses the sibling canonical [[DIS_PREDIAB]].
+gloss: canonical for diabetes-mellitus comorbidity indicator
+section: Comorbidities

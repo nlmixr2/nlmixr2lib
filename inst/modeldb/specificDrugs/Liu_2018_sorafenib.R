@@ -53,6 +53,11 @@ Liu_2018_sorafenib <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "fent",
+    "ltprime"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = TRUE),

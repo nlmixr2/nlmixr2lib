@@ -1,0 +1,14 @@
+names:
+- t3_thyroid
+role: Triiodothyronine (T3) held in thyroid tissue, as an **amount**. Produced both
+  by direct thyroidal synthesis and by intrathyroidal deiodination of T4; drains by
+  intrathyroidal metabolism and by first-order transfer into serum.
+source_aliases:
+- alias: AT3thy
+  note: '`AT3thy` -- Decrane 2023 (paper p. 3).'
+  from: bullet
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+gloss: canonical triiodothyronine pool in thyroid tissue
+section: Lab values and endogenous biomarker compartments

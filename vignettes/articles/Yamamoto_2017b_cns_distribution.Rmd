@@ -65,7 +65,7 @@ All eleven models share the structure of the paper's Figure 2:
   remoxipride, and both human models) or three compartments (methotrexate,
   morphine) -- with linear clearance;
 * a brain extracellular-fluid compartment (`brain_ecf`) that receives drug
-  from plasma through a one-way clearance `clin` (the paper's Q_PL_ECF);
+  from plasma through a one-way clearance `cl_plasma_brain_ecf` (the paper's Q_PL_ECF);
 * four cerebrospinal-fluid compartments in series -- lateral ventricle
   (`brain_csf_lv`), third + fourth ventricle (`brain_csf_tfv`), cisterna
   magna (`brain_csf_cm`) and subarachnoid space (`brain_csf_sas`). One drug
@@ -142,7 +142,7 @@ rat_tab <- do.call(rbind, lapply(names(rat_ui), function(d) {
     V_PER1 = exp(theta_of(u, "lvp")),
     Q_PL_PER2 = exp(theta_of(u, "lq2")),
     V_PER2 = exp(theta_of(u, "lvp2")),
-    Q_PL_ECF = exp(theta_of(u, "lclin")),
+    Q_PL_ECF = exp(theta_of(u, "lcl_plasma_brain_ecf")),
     Q_DIFF = exp(theta_of(u, "lq_diff")),
     Q_ECF_ICF = exp(theta_of(u, "lq_brain_ecf_brain_icf")),
     Q_LV_PL = exp(theta_of(u, "lcl_csf"))
@@ -176,13 +176,13 @@ scale_f <- (70 / 0.25)^0.75
 allo <- data.frame(
   parameter = c("acetaminophen Q_PL_ECF", "acetaminophen Q_DIFF",
                 "morphine Q_PL_ECF (4 mg/kg rat value)", "morphine Q_DIFF"),
-  rat = c(exp(theta_of(rat_ui$acetaminophen, "lclin")),
+  rat = c(exp(theta_of(rat_ui$acetaminophen, "lcl_plasma_brain_ecf")),
           exp(theta_of(rat_ui$acetaminophen, "lq_diff")),
-          exp(theta_of(rat_ui$morphine, "lclin") + theta_of(rat_ui$morphine, "e_dose_low_clin")),
+          exp(theta_of(rat_ui$morphine, "lcl_plasma_brain_ecf") + theta_of(rat_ui$morphine, "e_dose_low_cl_plasma_brain_ecf")),
           exp(theta_of(rat_ui$morphine, "lq_diff"))),
-  human_table_iv = c(exp(theta_of(human_ui$acetaminophen, "lclin")),
+  human_table_iv = c(exp(theta_of(human_ui$acetaminophen, "lcl_plasma_brain_ecf")),
                      exp(theta_of(human_ui$acetaminophen, "lq_diff")),
-                     exp(theta_of(human_ui$morphine, "lclin")),
+                     exp(theta_of(human_ui$morphine, "lcl_plasma_brain_ecf")),
                      exp(theta_of(human_ui$morphine, "lq_diff")))
 )
 allo$rat_scaled <- allo$rat * scale_f
@@ -333,9 +333,9 @@ rat_all |>
 
 ## Steady-state check of the brain structure
 
-Because drug enters brain ECF only through `clin` and leaves only through
+Because drug enters brain ECF only through `cl_plasma_brain_ecf` and leaves only through
 `q_diff`, the unbound brain-ECF-to-plasma ratio at steady state is exactly
-`clin / q_diff`, and the CSF compartments in series all share the ECF
+`cl_plasma_brain_ecf / q_diff`, and the CSF compartments in series all share the ECF
 concentration -- except for methotrexate, whose lateral-ventricle efflux
 lowers every CSF compartment by `q_diff / (q_diff + cl_csf)`. A long constant
 infusion checks the ODEs against these closed forms.
@@ -351,9 +351,9 @@ for (i in seq_len(nrow(rat_design))) {
     ev <- make_events(1L, 1e5 * 6000, 6000, c(5990, 6000), covs)
     s <- solve_typical(rat_models[[r$drug]], ev)
     s <- s[s$time == 5990, ]
-    clin <- exp(theta_of(u, "lclin"))
-    eff <- if (a == "none") 0 else theta_of(u, paste0("e_", tolower(a), "_clin"))
-    clin <- clin * (1 + eff)
+    cl_plasma_brain_ecf <- exp(theta_of(u, "lcl_plasma_brain_ecf"))
+    eff <- if (a == "none") 0 else theta_of(u, paste0("e_", tolower(a), "_cl_plasma_brain_ecf"))
+    cl_plasma_brain_ecf <- cl_plasma_brain_ecf * (1 + eff)
     qd <- exp(theta_of(u, "lq_diff"))
     clcsf <- exp(theta_of(u, "lcl_csf"))
     if (is.na(clcsf)) clcsf <- 0
@@ -364,7 +364,7 @@ for (i in seq_len(nrow(rat_design))) {
       drug = r$drug,
       arm = if (a == "none") "no inhibitor" else a,
       kpuu_sim = s$Cbrain_ecf / s$Cc,
-      kpuu_closed = clin / qd,
+      kpuu_closed = cl_plasma_brain_ecf / qd,
       sas_over_ecf_sim = s$Cbrain_csf_sas / s$Cbrain_ecf,
       sas_over_ecf_closed = qd / (qd + clcsf)
     )
@@ -390,7 +390,7 @@ paper's Results.
 
 The same mass balance holds over a single dose: everything that enters
 brain ECF leaves it through `q_diff`, so AUC(brain ECF) / AUC(plasma) =
-`clin / q_diff`. PKNCA computes both AUCs from the typical profiles (no
+`cl_plasma_brain_ecf / q_diff`. PKNCA computes both AUCs from the typical profiles (no
 inhibitor); the published paper reports no NCA values, so this closed form
 is the reference.
 
@@ -443,7 +443,7 @@ auc_cmp <- dplyr::inner_join(
   dplyr::mutate(
     ratio_pknca = auc_ecf / auc_plasma,
     ratio_closed = vapply(treatment, function(d) {
-      exp(theta_of(rat_ui[[d]], "lclin")) / exp(theta_of(rat_ui[[d]], "lq_diff"))
+      exp(theta_of(rat_ui[[d]], "lcl_plasma_brain_ecf")) / exp(theta_of(rat_ui[[d]], "lq_diff"))
     }, numeric(1)),
     pct_diff = 100 * (ratio_pknca / ratio_closed - 1)
   )
@@ -649,8 +649,8 @@ stopifnot(all(evd_samples$C_evd > 0),
   versus 3.5 ng/mL). Plasma is reproduced. The values were not adjusted.
 * **Morphine dose effect.** Table III reports separate Q_PL_ECF estimates for
   the 4 mg/kg group and the 10/40 mg/kg groups. The model carries the
-  10/40 mg/kg value as `lclin` and the 4 mg/kg value through the
-  `DOSE_LOW` indicator as the log-ratio `e_dose_low_clin`, so both printed
+  10/40 mg/kg value as `lcl_plasma_brain_ecf` and the 4 mg/kg value through the
+  `DOSE_LOW` indicator as the log-ratio `e_dose_low_cl_plasma_brain_ecf`, so both printed
   values are returned exactly.
 * **Phenytoin inhibitor arms.** Phenytoin was studied with tariquidar and
   with tariquidar + probenecid; only a P-gp effect was identified, so

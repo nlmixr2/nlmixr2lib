@@ -1,0 +1,416 @@
+---
+title: "Ringer's acetate volume kinetics (Hahn 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ringer's acetate volume kinetics (Hahn 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hahn_2016_ringerAcetate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hahn_2016_ringerAcetate"))$description`
+* Article: <https://doi.org/10.1186/s13293-016-0105-7>
+* Additional file 1 (original data) and Additional file 2 (Phoenix NLME final
+  output and bootstrap): available from the article page.
+
+Volume kinetics is pharmacokinetics applied to an infusion fluid. The "drug" is
+the infused water itself; its "concentration" is the fractional dilution of
+plasma, read from the fall in blood haemoglobin: `(vc - Vc) / Vc =
+(Hb / hb - 1) / (1 - baseline haematocrit)`. In the packaged model the ODE
+states are the volume expansions above baseline (mL), and `Cc` is that
+fractional plasma dilution (mL of infused fluid per mL of baseline central
+space), not a drug concentration. Time is in minutes and doses are mL of
+Ringer's acetate.
+
+```{r model}
+mod <- readModelDb("Hahn_2016_ringerAcetate")
+# No between-subject variability is in the model; zero the residual error for
+# typical-value curves. Observation rows use dvid = 1 (the Cc endpoint).
+mod_typ <- rxode2::zeroRe(rxode2::rxode(mod), which = "sigma")
+p <- rxode2::rxode(mod)$theta
+```
+
+# Population
+
+Hahn 2016 pooled 111 intravenous infusions of Ringer's acetate in 70 healthy
+volunteers with normal serum creatinine, from seven single-sex series run at
+three Swedish hospitals (Table 1). Eighteen women contributed 41 infusions
+(studies 2 and 6) and 52 men contributed 70 (studies 1, 3, 4, 5 and 7); the
+abstract's 44 / 67 split does not match Table 1 or the deposited data, which
+both give 41 / 70. Study mean ages were 22-32 years and mean body weights 61-84
+kg (63 kg in the women and 82 kg in the men). Volunteers received 5-25 mL/kg
+over 15-80 min, i.e. 0.31-1.66 mL/kg/min (mean 0.82 mL/kg/min). Venous
+haemoglobin was sampled every 5 min during infusion and for at least 30 min
+afterwards, then every 10-15 min, for 90-310 min, and urine was collected over
+the study; the analysis used 2592 data points.
+
+The same information is available programmatically via
+`readModelDb("Hahn_2016_ringerAcetate")()$population`.
+
+# Source trace
+
+Final estimates come from the Phoenix NLME output table printed in Additional
+file 2, which carries the full precision that Table 2 rounds; both agree.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (tvVc) | log(2521.64 mL) | Additional file 2 output row `tvV`; Table 2 tvVc 2521 mL |
+| `lk12` (tvk12) | log(0.0839873 1/min) | Additional file 2 row `tvK12`; Table 2 84.0 x 10^-3 1/min |
+| `lk21` (tvk21) | log(0.0548265 1/min) | Additional file 2 row `tvK21`; Table 2 54.8 x 10^-3 1/min |
+| `lkel_renal` (tvk10) | log(0.0282096 1/min) | Additional file 2 row `tvKe`; Table 2 28.2 x 10^-3 1/min |
+| `lkel_nonren` (tvkb) | log(0.00897557 1/min) | Additional file 2 row `tvkb`; Table 2 9.0 x 10^-3 1/min |
+| `e_dose_vc` | 0.385322 | Additional file 2 row `dVdDosemlkgmi`; Table 2 'tvVc Dose/min/kg' 0.39 |
+| `e_sexf_vc` | 0.506813 | Additional file 2 row `dVdGender1`; Table 2 'tvVc Male gender' 0.51 |
+| `e_sexf_k21` | 0.50077 | Additional file 2 row `dK21dGender1`; Table 2 'tvk21 Male gender' 0.50 |
+| `e_sexf_kel_renal` | -0.449572 | Additional file 2 row `dKedGender1`; Table 2 'tvk10 Male gender' -0.44 |
+| `addSd` | 0.0229295 | Additional file 2 row `stdev0` (plasma dilution, additive) |
+| `addSd_urine` | 235.59 mL | Additional file 2 row `stdev1` (urine volume, additive) |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Methods, differential equations (Fig. 1a) |
+| `d/dt(urine) = k10 * central` | n/a | Methods: urinary excretion is k10 times the volume expansion of Vc |
+| Covariate equations | n/a | Results: Vc, k21, k10 equations; mean rate 0.82 mL/min/kg; female = 0, male = 1 |
+| `Cc = central / vc` | n/a | Methods, plasma-dilution equation |
+
+# Closed-form checks
+
+The paper reports the irreversible-elimination half-life `ln 2 / k10` as 24 min
+(95 % CI 21-27) in women and 38 min (33-42) in men, and in the Discussion the
+peripheral space `Vt = Vc k12 / k21` as 3.9 L in women and 6.3 L in men, both at
+the typical values (mean infusion rate).
+
+```{r closed-form}
+typ <- tibble(sex = c("Female", "Male"), male = c(0, 1)) |>
+  mutate(
+    vc = exp(p[["lvc"]] + p[["e_sexf_vc"]] * male),
+    k21 = exp(p[["lk21"]] + p[["e_sexf_k21"]] * male),
+    k10 = exp(p[["lkel_renal"]] + p[["e_sexf_kel_renal"]] * male),
+    t_half = log(2) / k10,
+    vt = vc * exp(p[["lk12"]]) / k21,
+    t_half_paper = c(24, 38),
+    vt_paper = c(3900, 6300)
+  )
+typ |>
+  select(sex, vc, k21, k10, t_half, t_half_paper, vt, vt_paper) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  rename(
+    Sex = sex, "Vc (mL)" = vc, "k21 (1/min)" = k21, "k10 (1/min)" = k10,
+    "T1/2 model (min)" = t_half, "T1/2 paper (min)" = t_half_paper,
+    "Vt model (mL)" = vt, "Vt paper (mL)" = vt_paper
+  ) |>
+  knitr::kable(caption = "Typical values at the mean infusion rate 0.82 mL/kg/min.")
+
+# The half-lives are the paper's own derived quantity; the model reproduces
+# them to rounding.
+stopifnot(
+  abs(typ$t_half[1] - 24) < 1,
+  abs(typ$t_half[2] - 38) < 1,
+  abs(typ$vt[1] - 3900) / 3900 < 0.02
+)
+```
+
+The female `Vt` reproduces the Discussion's 3.9 L. The male `Vt` from the
+typical values is also about 3.9 L, not the 6.3 L the Discussion gives: the
+larger male Vc is offset almost exactly by the larger male k21. The 6.3 L
+is close to the male Vc combined with the female k21 (`r round(typ$vc[2] *
+exp(p[["lk12"]]) / exp(p[["lk21"]]))` mL), so the Discussion figure appears to
+omit the sex effect on k21; it is not used anywhere in the model.
+
+# Replicate Figure 3
+
+Figure 3 of Hahn 2016 simulates a 30-min infusion of 0.4 and of 1.0 mL/kg/min
+in a typical woman (63 kg) and man (82 kg), and plots the central and
+peripheral volume expansion and the cumulative urine, each per kg body weight.
+The 1.0 mL/kg/min infusion starts at 75 min in the figure.
+
+```{r fig3-events}
+fig3_design <- tidyr::expand_grid(
+  sex = c("Female", "Male"),
+  rate_kg = c(0.4, 1.0)
+) |>
+  mutate(
+    id = seq_len(n()),
+    SEXF = as.integer(sex == "Female"),
+    WT = ifelse(sex == "Female", 63, 82),
+    DOSE_RINGERACETATE_MLKGMIN = rate_kg,
+    t0 = ifelse(rate_kg == 0.4, 0, 75),
+    t_end = ifelse(rate_kg == 0.4, 180, 240),
+    scenario = sprintf("%s, %.1f mL/kg/min", sex, rate_kg)
+  )
+
+fig3_dose <- fig3_design |>
+  transmute(
+    id, time = t0, evid = 1L, cmt = "central",
+    amt = rate_kg * WT * 30, rate = rate_kg * WT,
+    SEXF, DOSE_RINGERACETATE_MLKGMIN, WT, scenario
+  )
+fig3_obs <- fig3_design |>
+  rowwise() |>
+  reframe(
+    id, time = seq(t0, t_end, by = 1), evid = 0L, cmt = NA_character_, dvid = 1L,
+    amt = 0, rate = 0, SEXF, DOSE_RINGERACETATE_MLKGMIN, WT, scenario
+  )
+fig3_events <- bind_rows(fig3_dose, fig3_obs) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+fig3_sim <- rxode2::rxSolve(
+  mod_typ, events = fig3_events, keep = c("WT", "scenario")
+) |>
+  as.data.frame() |>
+  mutate(
+    sex = sub(",.*", "", scenario),
+    rate_lab = sub(".*, ", "", scenario),
+    vc_kg = central / WT,
+    vt_kg = peripheral1 / WT,
+    urine_kg = urine / WT
+  )
+```
+
+```{r fig3-plot, fig.width = 8, fig.height = 3.2}
+fig3_sim |>
+  select(time, sex, rate_lab, vc_kg, vt_kg, urine_kg) |>
+  pivot_longer(c(vc_kg, vt_kg, urine_kg), names_to = "what", values_to = "ml_kg") |>
+  mutate(what = factor(
+    what,
+    levels = c("vc_kg", "vt_kg", "urine_kg"),
+    labels = c("Central volume expansion", "Peripheral volume expansion", "Urinary excretion")
+  )) |>
+  ggplot(aes(time, ml_kg, colour = sex, group = interaction(sex, rate_lab))) +
+  geom_line() +
+  facet_wrap(~what, scales = "free_y") +
+  scale_colour_manual(values = c(Female = "red", Male = "blue")) +
+  labs(
+    x = "Time (min)", y = "mL/kg", colour = NULL,
+    caption = "Replicates Figure 3 of Hahn 2016."
+  )
+```
+
+The maintainers read the peak expansions and the end-of-study urine off
+Figure 3 by eye; the table below sets them beside the simulation.
+
+```{r fig3-compare}
+fig3_digitised <- tibble::tribble(
+  ~scenario,                 ~vc_peak, ~vt_peak, ~urine_end,
+  "Female, 0.4 mL/kg/min",   4.6,      4.8,      8.1,
+  "Female, 1.0 mL/kg/min",   11.2,     11.8,     20.0,
+  "Male, 0.4 mL/kg/min",     5.5,      4.1,      7.2,
+  "Male, 1.0 mL/kg/min",     13.7,     10.3,     17.5
+)
+
+fig3_summary <- fig3_sim |>
+  group_by(scenario) |>
+  summarise(
+    vc_peak_sim = max(vc_kg),
+    vt_peak_sim = max(vt_kg),
+    urine_end_sim = urine_kg[which.max(time)],
+    .groups = "drop"
+  ) |>
+  left_join(fig3_digitised, by = "scenario")
+
+fig3_summary |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  select(scenario, vc_peak, vc_peak_sim, vt_peak, vt_peak_sim, urine_end, urine_end_sim) |>
+  rename(
+    Scenario = scenario,
+    "Vc peak, Fig. 3 (mL/kg)" = vc_peak, "Vc peak, model (mL/kg)" = vc_peak_sim,
+    "Vt peak, Fig. 3 (mL/kg)" = vt_peak, "Vt peak, model (mL/kg)" = vt_peak_sim,
+    "Urine at end, Fig. 3 (mL/kg)" = urine_end, "Urine at end, model (mL/kg)" = urine_end_sim
+  ) |>
+  knitr::kable(caption = "Figure 3 read by eye versus the packaged model (typical values).")
+
+# Deterministic typical-value solve against values read off a figure: a
+# transcription error in any rate constant or sex effect moves these by far
+# more than the reading precision.
+stopifnot(
+  all(abs(fig3_summary$vc_peak_sim / fig3_summary$vc_peak - 1) < 0.08),
+  all(abs(fig3_summary$vt_peak_sim / fig3_summary$vt_peak - 1) < 0.08),
+  all(abs(fig3_summary$urine_end_sim / fig3_summary$urine_end - 1) < 0.08)
+)
+```
+
+Every peak and end-of-study urine volume is within reading precision of the
+figure, including the qualitative findings the paper draws from it: women have
+the smaller central and the larger peripheral expansion, and, despite their
+shorter half-life, excrete only modestly more urine than men over 3-4 h.
+
+# Replicate Figure 2 (central volume versus infusion rate)
+
+Figure 2 (left panel) plots the individual Vc against the infusion rate per kg
+with a pooled power curve. The typical-value curves of the final model are
+shown per sex; the paper's single curve lies between them.
+
+```{r fig2, fig.width = 5, fig.height = 3.5}
+tidyr::expand_grid(rate = seq(0.1, 2, by = 0.01), sex = c("Female", "Male")) |>
+  mutate(
+    male = as.integer(sex == "Male"),
+    vc = exp(p[["lvc"]] + p[["e_sexf_vc"]] * male) * (rate / 0.82)^p[["e_dose_vc"]]
+  ) |>
+  ggplot(aes(rate, vc, colour = sex)) +
+  geom_line() +
+  scale_colour_manual(values = c(Female = "red", Male = "blue")) +
+  labs(
+    x = "Rate of infusion (mL/min/kg)", y = "Central expanded volume, Vc (mL)",
+    colour = NULL, caption = "Typical-value form of Figure 2 (left panel) of Hahn 2016."
+  )
+```
+
+# PKNCA: half-life from urine and the area under the volume expansion
+
+The paper does not take its half-life from the terminal slope. It defines
+`k10 = urinary excretion / AUC of (vc - Vc)` and `T1/2 = ln 2 / k10`
+(Methods). PKNCA computes the AUC of the central volume expansion for the
+standard 25 mL/kg over 30 min infusion (studies 2, 3 and 7) and the urine
+collected by 24 h closes the identity.
+
+```{r pknca}
+nca_design <- tibble(
+  id = 1:2, sex = c("Female", "Male"), SEXF = c(1L, 0L), WT = c(63, 82),
+  DOSE_RINGERACETATE_MLKGMIN = 25 / 30
+)
+nca_dose <- nca_design |>
+  transmute(
+    id, time = 0, evid = 1L, cmt = "central", amt = 25 * WT,
+    rate = 25 * WT / 30, SEXF, DOSE_RINGERACETATE_MLKGMIN, sex
+  )
+nca_obs <- nca_design |>
+  tidyr::expand_grid(time = c(seq(0, 240, by = 5), seq(260, 1440, by = 20))) |>
+  transmute(
+    id, time, evid = 0L, cmt = NA_character_, dvid = 1L, amt = 0, rate = 0,
+    SEXF, DOSE_RINGERACETATE_MLKGMIN, sex
+  )
+nca_events <- bind_rows(nca_dose, nca_obs) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+nca_sim <- rxode2::rxSolve(mod_typ, events = nca_events, keep = "sex") |>
+  as.data.frame()
+
+conc <- nca_sim |>
+  filter(!is.na(central)) |>
+  select(id, sex, time, central)
+conc <- bind_rows(
+  conc,
+  conc |> distinct(id, sex) |> mutate(time = 0, central = 0)
+) |>
+  distinct(id, sex, time, .keep_all = TRUE) |>
+  arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(conc, central ~ time | sex + id)
+dose_obj <- PKNCA::PKNCAdose(
+  nca_dose |> select(id, sex, time, amt),
+  amt ~ time | sex + id
+)
+intervals <- data.frame(
+  start = 0, end = 1440,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(sex, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+urine_24h <- nca_sim |>
+  filter(time == 1440) |>
+  select(sex, urine)
+
+hl <- nca_wide |>
+  left_join(urine_24h, by = "sex") |>
+  mutate(
+    k10_nca = urine / auclast,
+    t_half_nca = log(2) / k10_nca,
+    t_half_paper = c(Female = 24, Male = 38)[sex]
+  )
+
+hl |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  select(sex, cmax, tmax, auclast, urine, t_half_nca, t_half_paper) |>
+  rename(
+    Sex = sex, "Peak Vc expansion (mL)" = cmax, "Tmax (min)" = tmax,
+    "AUC0-24h of vc - Vc (mL*min)" = auclast, "Urine 0-24 h (mL)" = urine,
+    "T1/2 = ln2 * AUC / urine (min)" = t_half_nca, "T1/2 published (min)" = t_half_paper
+  ) |>
+  knitr::kable(caption = "PKNCA AUC of the central volume expansion and the paper's urine-based half-life, 25 mL/kg over 30 min.")
+
+# Same drawn parameters on both sides (no randomness): the ratio recovers k10
+# up to trapezoidal error on a 5-20 min grid.
+stopifnot(
+  all(abs(hl$t_half_nca - log(2) / typ$k10[match(hl$sex, typ$sex)]) < 0.5),
+  all(abs(hl$t_half_nca - hl$t_half_paper) < 1.5)
+)
+```
+
+# Plasma dilution with residual error
+
+The model has no between-subject variability (see below), so the spread
+around the typical curve is the additive residual error only: about
++/- 0.038 dilution units for the 90 % band.
+
+```{r dilution, fig.width = 6, fig.height = 3.5}
+nca_sim |>
+  filter(time <= 240) |>
+  mutate(
+    lo = Cc - qnorm(0.95) * p[["addSd"]],
+    hi = Cc + qnorm(0.95) * p[["addSd"]]
+  ) |>
+  ggplot(aes(time, Cc, colour = sex, fill = sex)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_colour_manual(values = c(Female = "red", Male = "blue")) +
+  scale_fill_manual(values = c(Female = "red", Male = "blue")) +
+  labs(
+    x = "Time (min)", y = "Plasma dilution (fraction)", colour = NULL, fill = NULL,
+    caption = "Typical plasma dilution after 25 mL/kg over 30 min, 90 % residual-error band."
+  )
+```
+
+# Assumptions and deviations
+
+- **Sex orientation.** Additional file 2 labels the three gender effects
+  "Female gender", while the main-text covariate equations use female = 0,
+  male = 1 and Table 2 says "Male gender". The main-text orientation is used:
+  it is the only one consistent with Figure 2 (men have the larger Vc and k21
+  and the smaller k10), with the reported half-lives (ln 2 / tvk10 = 24.6 min
+  for women, 24 min published) and with Figure 3, which the model reproduces.
+  The deposited data code `Gender` as female = 1, male = 2. The coefficients
+  are kept verbatim and applied to the male indicator `1 - SEXF`, so the
+  typical values are those of a woman.
+- **Between-subject variability not reported.** Phoenix estimated random
+  effects (Figure 1c and 1e show individual predictions, and Figure 2 shows
+  individual parameter distributions), but neither the paper nor Additional
+  file 2 prints the variances or says which parameters carried them. The
+  model is therefore typical-value only; no variances were invented.
+- **Residual error.** The paper names an additive error model. Additional
+  file 2 lists two residual standard deviations, `stdev0` and `stdev1`; the
+  maintainers assign `stdev0` (0.023) to the plasma dilution and `stdev1`
+  (236 mL) to the urine volume, from their magnitudes, the dilution being the
+  first dependent variable named in Methods.
+- **Urine output.** Urine is the cumulative k10 flow only. The paper fitted
+  the measured urine volume as a second dependent variable (Figure 1d-e); the
+  urine produced before the infusion and the fluid lost via kb (thought to
+  be capillary filtration returning later via lymph) are not in that state.
+- **Blood-sampling correction.** The paper applied "a minor correction" to
+  the measured dilution for the blood withdrawn; it is a data-processing step
+  and is not part of the model.
+- **Infusion-rate covariate.** `DOSE_RINGERACETATE_MLKGMIN` must equal the
+  rate of the simulated infusion divided by body weight; it is fixed for one
+  infusion. The model has no other weight term, so body weight enters only
+  through this covariate and the dose.
+- **Discussion Vt in men.** The Discussion gives the male peripheral space as
+  6.3 L; the final estimates give 3.9 L (see Closed-form checks). The model
+  follows the estimates.
+- **Figure 3 values** in the comparison table were read by eye by the
+  maintainers and carry roughly +/- 0.3 mL/kg reading uncertainty.
+- No erratum or correction notice for this article was found as of
+  2026-12-25.

@@ -1,0 +1,22 @@
+names:
+- cl_hemodialysis
+type: bare-pk
+role: Bare counterpart of `lcl_hemodialysis`. Extracorporeal renal-replacement-therapy
+  clearance arm; added to the body baseline `cl` only when the time-varying `HEMODIALYSIS`
+  covariate is 1.
+source_aliases:
+- alias: CL_HD
+  note: '`CL_HD`, `CLHD`, `CL_HF`, `CL_HDF`.'
+  from: header
+- alias: CLHD
+  note: '`CL_HD`, `CLHD`, `CL_HF`, `CL_HDF`.'
+  from: header
+- alias: CL_HF
+  note: '`CL_HD`, `CLHD`, `CL_HF`, `CL_HDF`.'
+  from: header
+- alias: CL_HDF
+  note: '`CL_HD`, `CLHD`, `CL_HF`, `CL_HDF`.'
+  from: header
+example_models: Veinstein_2013_gentamicin.R
+gloss: canonical bare dialysis-active clearance arm
+section: Bare structural PK parameters

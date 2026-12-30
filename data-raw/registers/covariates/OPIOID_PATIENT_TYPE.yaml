@@ -1,0 +1,28 @@
+names:
+- OPIOID_PATIENT_TYPE
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator selecting the pharmacodynamic-sensitivity parameter
+  set in the Mann 2022 respiratory-physiology layer. 0 = healthy opioid-naive volunteer
+  (P1 = 2.875, P3 = 0.9); 1 = chronic opioid user with established tolerance (P1 =
+  4.226, P3 = 1.323). P2 (metabolism exponent) is shared across both patient types
+  at 0.06319. The naive vs chronic split is empirically calibrated against Algera
+  2021 (Clin Pharmacol Ther 2021;109(3):637-645) and Stoeckel 1982 (Br J Anaesth 1982;54(10):1087-1095);
+  the numeric P1, P3 values are taken from FDA simulateToGetOD_IM.R lines 185-192
+  (Mann 2022 reference implementation).
+reference_category: 0 (healthy opioid-naive).
+example_models:
+- Mann_2022_respiratory_physiology.R
+- Chakravartula_2024_fentanyl_pediatric.R
+- Algera_2021_fentanyl.R
+notes: 'Scope: specific because the two parameter sets are tied to the Mann 2022 chronic-vs-naive
+  opioid pharmacology calibration. `Algera_2021_fentanyl.R` is the primary source
+  of that calibration and uses the same 0 = naive / 1 = chronic indicator directly,
+  as a multiplicative covariate on the ventilatory-depression potency C50 (0.42 ng/mL
+  naive vs 1.82 ng/mL chronic; a 4.3-fold tolerance shift). A future model that captures
+  a graded tolerance (e.g., a continuous "tolerance index") rather than a two-class
+  binary should register a separate continuous canonical.'
+gloss: canonical for opioid-naive vs chronic-opioid-user indicator in the Mann 2022
+  respiratory-depression PD layer
+section: Envenomation / venom source

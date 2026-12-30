@@ -1,0 +1,31 @@
+names:
+- ADHERENCE_LE80
+type: binary
+scope: specific
+units: (binary)
+description: 'Low self-reported adherence indicator: 1 = self-reported tamoxifen intake
+  <= 80% at the visit, 0 = > 80%'
+reference_category: 0 (self-reported adherence above 80%)
+source_aliases:
+- alias: Compliance
+  note: '`Compliance` -- source spelling in `Dahmane_2013_tamoxifen.R`; no value transformation.'
+  from: bullet
+- alias: Compliance
+  note: '`Compliance` -- Dahmane 2013 thesis Chapter V Table 2 (row under CLTam/F)
+    and Section V.4.2.2 (''lower compliance (<= 80%)''), self-reported through a semi-quantitative
+    drug-intake-frequency questionnaire binned >95%, 80-95% and 60-80% per visit (Table
+    1).'
+  from: bullet
+example_models: Dahmane_2013_tamoxifen.R
+notes: 'Time-varying: recorded at each visit through a semi-quantitative drug-intake-frequency
+  questionnaire (Dahmane 2013 Section V.3.1; Table 1 shows the >95%, 80-95% and 60-80%
+  bins per visit). Proportional increase of 9% in tamoxifen CL/F when = 1 (Section
+  V.4.2.2: ''A 9% increased CLTam/F was associated with lower compliance (<= 80%)'').
+  Follows the `<COVARIATE>_<GE|LE|GT|LT><value>` thresholded-indicator pattern of
+  `AGE_GE65` and `ALB_LT35`. Distinct from the continuous `ADHERENCE_VAS` (a 0-100%
+  visual-analogue score) and from `SELFADMIN` (whether a single dose was directly
+  observed); a source with a different threshold registers its own `ADHERENCE_<LE|LT><value>`
+  member. Ratified by the maintainers with the Dahmane 2013 extraction (2026-12-10);'
+gloss: 'canonical for low self-reported adherence indicator: 1 = self-reported tamoxifen
+  intake <= 80% at the visit'
+section: Receptor-binding ligand selection and pharmacological-chain inputs

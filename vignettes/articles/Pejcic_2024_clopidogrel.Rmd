@@ -128,16 +128,16 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CLP) | 89.5 L/h/70 kg, fixed | Table 2 `CL_P` = 89.5 FIX; Methods 2.2 ("estimated at 89.5 L/h, and subsequently ... fixed") |
 | `lvc` (Vc,P) | 218 L/70 kg | Table 2 `V_c,P` = 218 (95% CI 188-248) |
-| `lqh` (Qh) | 50 L/h, fixed | Table 2 `Q_h` = 50 FIX; Methods 2.2 (physiological value from reference 24) |
-| `lvh` (Vh) | 1.5 L/70 kg, fixed | Table 2 `V_h` = 1.5 FIX; Methods 2.2 |
-| `lmttStudy1` | 0.470 h | Table 2 `MTT_st1` (95% CI 0.425-0.515) |
-| `lmttStudy2` | 0.410 h | Table 2 `MTT_st2` (95% CI 0.381-0.439) |
+| `lq_liver` (Qh) | 50 L/h, fixed | Table 2 `Q_h` = 50 FIX; Methods 2.2 (physiological value from reference 24) |
+| `lv_liver` (Vh) | 1.5 L/70 kg, fixed | Table 2 `V_h` = 1.5 FIX; Methods 2.2 |
+| `lmtt_study1` | 0.470 h | Table 2 `MTT_st1` (95% CI 0.425-0.515) |
+| `lmtt_study2` | 0.410 h | Table 2 `MTT_st2` (95% CI 0.381-0.439) |
 | `lfdepot` (F reference) | 1, fixed | Methods 2.2 ("Bioavailability for the reference medicine (F) was fixed at 100%") |
-| `lfgenStudy1` | 1.08 | Table 2 `F_gen_st1` (95% CI 0.993-1.17) |
-| `lfgenStudy2` | 0.960 | Table 2 `F_gen_st2` (95% CI 0.818-1.10) |
+| `lfgen_study1` | 1.08 | Table 2 `F_gen_st1` (95% CI 0.993-1.17) |
+| `lfgen_study2` | 0.960 | Table 2 `F_gen_st2` (95% CI 0.818-1.10) |
 | `fm_h4` (FaM) | 0.12, fixed | Methods 2.2 ("FaM was fixed to the estimated value of 12%") |
-| `logitfmStudy1` | log(119) | Table 2 `FR1_st1` = 119 (95% CI 84.3-154) |
-| `logitfmStudy2` | log(76.8) | Table 2 `FR1_st2` = 76.8 (95% CI 64.8-88.8) |
+| `logitfm_study1` | log(119) | Table 2 `FR1_st1` = 119 (95% CI 84.3-154) |
+| `logitfm_study2` | log(76.8) | Table 2 `FR1_st2` = 76.8 (95% CI 64.8-88.8) |
 | `lcl_cloca` (CLiaM) | 8.70 L/h/70 kg | Table 2 `CL_iaM` (95% CI 7.38-10.0) |
 | `lvc_cloca` (Vc,iaM) | 23.7 L/70 kg | Table 2 `V_c,iaM` (95% CI 19.7-27.7) |
 | `lq_cloca` (QiaM) | 10.8 L/h/70 kg | Table 2 `Q_iaM` (95% CI 8.02-13.6) |
@@ -147,7 +147,7 @@ collects them in one place for review.
 | `etalvc` | 45.82% CV | Table 2 IIV(V_c,P); omega^2 = log(1 + CV^2) |
 | `etalvc_cloca` | 25.06% CV | Table 2 IIV(V_c,iaM) |
 | `etalfdepotStudy1` / `Study2` | 42.66% / 25.88% CV | Table 2 IIV(F_st1), IIV(F_st2) |
-| `etalogitfmStudy1` / `Study2` | 72.80% / 27.86% CV | Table 2 IIV(FR1_st1), IIV(FR1_st2) |
+| `etalogitfm_study1` / `Study2` | 72.80% / 27.86% CV | Table 2 IIV(FR1_st1), IIV(FR1_st2) |
 | `etaiov_fdepot_*_Study1` / `Study2` | 8.83% / 23.24% CV | Table 2 IOV(F_st1), IOV(F_st2) |
 | `etaiov_mtt_*_Study1` / `Study2` | 25.44% / 27.48% CV | Table 2 IOV(MTT_st1), IOV(MTT_st2) |
 | `propSd_Cc_study1` / `propSd_Cc_study2` | 41.95% / 29.39% | Table 2 Wp(st1), Wp(st2) |

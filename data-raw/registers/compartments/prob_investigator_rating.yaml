@@ -1,0 +1,30 @@
+names:
+- prob_investigator_rating
+role: Probability (0..1) that the treating investigator rates the clinical outcome
+  of hemoporfin photodynamic therapy as "excellent" or "good" (versus "moderate" or
+  "unsatisfied") 8 weeks after therapy, in a static landmark exposure-response logistic
+  model. A subjective clinician-reported global impression, deliberately distinct
+  from the photograph-based expert-panel categories.
+example_models: Chen_2025_hemoporfin_investigator_rating.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex` rather than by enumeration; this entry is documentation
+  of what the endpoint means, not a gate. Chen 2025 fitted each endpoint as a SEPARATE
+  univariate frequentist logistic regression in R 3.4.2 (Methods 2.9, Equation 3),
+  independently of the NONMEM population PK run, with the single regressor `AUC_HEMO`
+  (registered in `covariate-columns.md`) -- hemoporfin AUC(0-30min) over the photodynamic-therapy
+  treatment window, supplied as a per-subject covariate column derived from the population
+  PK model''s empirical Bayes estimates. The model carries no PK layer and no ODE
+  state, so the probability is algebraic and is evaluated once per subject. Founding
+  models expose a small placeholder additive residual so the nlmixr2 observation machinery
+  accepts the model; the source likelihood is Bernoulli and estimates no residual
+  error. One of only two Chen 2025 endpoints with a significant exposure-response,
+  and jointly with [[prob_patient_rating]] the basis of the paper''s central claim
+  that higher hemoporfin exposure yields better outcomes. Distinct from [[prob_orr_investigator]],
+  which is an investigator-assessed ONCOLOGY overall-response endpoint with RECIST-style
+  objective criteria; this one is a subjective four-level satisfaction rating dichotomised
+  at its top two levels. Sibling of [[prob_patient_rating]]: same rating scale and
+  same dichotomisation, different rater, fitted as two separate models -- keep them
+  distinct, because the paper''s argument rests on investigator and patient agreeing
+  independently.'
+gloss: canonical high-investigator-efficacy-rating probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,28 @@
+names:
+- AUC_BV_ADC
+type: continuous
+scope: specific
+units: ug*day/mL
+description: Per-subject time-averaged AUC of the brentuximab vedotin antibody-drug
+  conjugate (ADC), computed from post hoc popPK predictions over actual doses received
+  and averaged over the time to the first occurrence of the worst-grade event (safety
+  endpoints), to progression or censoring (efficacy), or over the treatment duration
+  when no event occurred. A metric of exposure INTENSITY that absorbs dose reductions
+  and delays, expressed per 14-day dosing interval (Suri 2019 Figure 4 axis values
+  of about 20-110 ug*day/mL match the per-interval AUC of a 1.2 mg/kg every-2-weeks
+  regimen).
+example_models:
+- Suri_2019_brentuximab_pn.R
+- Suri_2019_brentuximab_fn_adc.R
+- Suri_2019_brentuximab.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit (`b0 + b1 * AUC_BV_ADC`).
+  Member of the `AUC_<drug>` exposure-metric family. Named for the drug AND the analyte
+  because the same source derives a parallel payload metric (`AUC_BV_MMAE`) and fits
+  separate ADC-driven and MMAE-driven models for the same endpoint (febrile neutropenia).
+  Not interchangeable with a steady-state single-interval AUC: the event-truncated
+  averaging window differs per endpoint and per subject. Suri 2019 Figure 4a gives
+  the ADC AUC/time quartile boundaries of the efficacy analysis set as 50.4, 58.2
+  and 65.8 ug*day/mL.'
+gloss: canonical for time-averaged brentuximab vedotin antibody-drug conjugate AUC
+  up to an event
+section: Drug exposure metrics

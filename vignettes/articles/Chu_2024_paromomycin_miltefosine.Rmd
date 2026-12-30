@@ -1,0 +1,970 @@
+---
+title: "Paromomycin + miltefosine in PKDL and VL (Chu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paromomycin + miltefosine in PKDL and VL (Chu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chu et al. (2024) developed **two independent population pharmacokinetic models**
+comparing post-kala-azar dermal leishmaniasis (PKDL) and visceral leishmaniasis
+(VL) patients in Eastern Africa, one for intramuscular paromomycin and one for
+oral miltefosine. This library packages them as two separate model files that
+share this validation vignette.
+
+```{r load-models}
+modPm <- rxode2::rxode(readModelDb("Chu_2024_paromomycin"))
+modMf <- rxode2::rxode(readModelDb("Chu_2024_miltefosine"))
+```
+
+* Citation: `r modPm$reference`
+* Article: <https://doi.org/10.1093/infdis/jiae413>
+* Full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC11646621/>
+* Trial registrations: [NCT03399955](https://clinicaltrials.gov/study/NCT03399955)
+  (PKDL) and [NCT03129646](https://clinicaltrials.gov/study/NCT03129646) (VL)
+
+**Paromomycin (`Chu_2024_paromomycin`).** `r modPm$description`
+
+**Miltefosine (`Chu_2024_miltefosine`).** `r modMf$description`
+
+# Population
+
+Pharmacokinetic data were pooled from two Eastern African clinical trials: a
+PKDL study in Sudan (NCT03399955; n = 109) and a VL study in Kenya, Uganda,
+Sudan, and Ethiopia (NCT03129646; n = 264), totaling 373 HIV-negative,
+non-severely-malnourished patients (Tables 1-3 of Chu 2024). Children and
+adolescents aged <=18 years accounted for 96% of PKDL patients (83 aged <=10 y,
+22 aged 10-18 y, 4 aged >18 y) and 72% of VL patients (130 aged <=10 y, 61 aged
+10-18 y, 73 aged >18 y). Across the pooled cohort, 24.4% were female (36.7% in
+PKDL; 19.3% in VL).
+
+All 373 patients contributed miltefosine plasma concentrations (1516 samples):
+PKDL patients received either liposomal amphotericin B (LAmB 5 mg/kg/day IV on
+days 1, 3, 5, and 7) plus 28 days of oral miltefosine (n = 54), or
+intramuscular paromomycin (20 mg/kg/day sulphate, equivalent to 15 mg/kg/day
+paromomycin base, for 14 days) plus 42 days of oral miltefosine (n = 55). VL
+patients received 14 days of intramuscular paromomycin plus 14 days (n = 97) or
+28 days (n = 167) of oral miltefosine. An intensive sampling subset of 14 PKDL
+and 26 VL patients (40 subjects total) contributed 328 paromomycin plasma
+concentrations on Day 1 and Day 14 (Table 1; Supplement S1).
+
+Baseline laboratory findings (Table 3) confirmed marked systemic illness in VL
+compared with PKDL: lower median serum albumin (27.4 vs 38.8 g/L), lower
+baseline absolute neutrophils (1.00 vs 2.91 x 10^3/uL), higher baseline serum
+creatinine (0.8 vs 0.4 mg/dL), and lower baseline absolute eGFR (56.6 vs 78.5
+mL/min). By Day 14, absolute eGFR had converged between groups (50.2 mL/min in
+VL vs 50.3 mL/min in PKDL).
+
+The same population metadata are available programmatically via
+`readModelDb("Chu_2024_paromomycin")()$population` and
+`readModelDb("Chu_2024_miltefosine")()$population`.
+
+```{r population-table}
+popMf <- modMf$population
+popPm <- modPm$population
+tibble::tibble(
+  Field = c(
+    "Species",
+    "Subjects (Miltefosine / Paromomycin)",
+    "Age distribution",
+    "Weight medians by age stratum",
+    "Female (%)",
+    "Regions",
+    "Disease state"
+  ),
+  Value = c(
+    popMf$species,
+    sprintf("%d (%d intensive paromomycin)", popMf$n_subjects, popPm$n_subjects),
+    popMf$age_range,
+    popMf$weight_range,
+    as.character(popMf$sex_female_pct),
+    popMf$regions,
+    popMf$disease_state
+  )
+) |>
+  knitr::kable(caption = "Study population summary (Chu 2024, Tables 1-3).")
+```
+
+# Source trace
+
+Every parameter in `ini()` and every structural equation in `model()` for both
+models is traced below to its exact location in Chu et al. (2024) and its
+online supplement.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Model, ~Parameter_or_Equation, ~Value, ~Source_location,
+  "Paromomycin", "ka (lka)", "2.5 1/h (95% CI 2.05-3.33)", "Table 4 'Rate of absorption (ka)'",
+  "Paromomycin", "Vc/F (lvc)", "6.92 L at 25 kg (6.55-7.3)", "Table 4 'Volume of central compartment (Vc/F)', footnote b",
+  "Paromomycin", "Q/F (lq)", "0.12 L/h at 25 kg (0.10-0.15)", "Table 4 'Intercompartmental clearance (Q/F)', footnote b",
+  "Paromomycin", "Vp/F (lvp)", "20.2 L at 25 kg (7.6-38.7)", "Table 4 'Volume of peripheral compartment (Vp/F)', footnote b",
+  "Paromomycin", "WT allometry (e_wt_q, e_wt_vc_vp)", "0.75 (Q/F), 1 (Vc/F, Vp/F), ref 25 kg (fixed)", "Table 4 footnote b",
+  "Paromomycin", "fu", "0.67 (fixed)", "Methods p. e1376 (below Eq. 3, citing ref 11)",
+  "Paromomycin", "FR (freab)", "0.30 (0.20-0.39)", "Table 4 'Fraction tubular reabsorption (FR)'; Eqs. 3-4",
+  "Paromomycin", "kout (lkout)", "0.009 1/h (0.005-0.015)", "Table 4 'kout' (printed 'L/h' typo for 1/h); Eq. 5",
+  "Paromomycin", "Bmax in PKDL (lbmax)", "85 mg (50-134)", "Table 4 'Maximal drug accumulation in renal tubules (Bmax)'",
+  "Paromomycin", "VL fold difference on Bmax (e_dis_visceral_leishmaniasis_bmax)", "0.55 (0.41-0.74)", "Table 4 'Fold difference in Bmax (VL relative to PKDL)'",
+  "Paromomycin", "eGFR adjustment in PKDL (e_crcl_cl)", "1 (fixed)", "Table 4 'Factor adjusting creatinine-based eGFR... In PKDL'; Eq. 2",
+  "Paromomycin", "eGFR adjustment in VL (e_dis_visceral_leishmaniasis_cl)", "1.44 (1.23-1.71)", "Table 4 'Factor adjusting creatinine-based eGFR... In VL'; Eq. 2",
+  "Paromomycin", "BSV on Vc/F (etalvc)", "11% CV (6-15) -> omega^2 = 0.012027", "Table 4 'Between-subject variability in Vc/F'; Methods",
+  "Paromomycin", "BOV on adjusted eGFR (etaiov_e_crcl_cl_1/2)", "40% CV (35-49) -> omega^2 = 0.148420", "Table 4 'Between occasion variability in adjusted eGFR'; Supplement S1",
+  "Paromomycin", "Proportional residual error (propSd)", "17% CV (15-19) -> 0.17", "Table 4 'Residual proportional error'",
+  "Paromomycin", "Equations: eGFRadjusted, CLR, CLreabsorption, dA_tubular/dt", "n/a", "Methods Eqs. 2-5 and Figure 1",
+  "Miltefosine", "ka in PKDL (lka)", "5.43 1/day (4.54-6.26)", "Table 5 'ka PKDL' (printed 'L/day' typo); Results p. e1379 '5.43 day^-1'",
+  "Miltefosine", "ka in VL (e_dis_visceral_leishmaniasis_ka)", "log(0.99 / 5.43); ka VL = 0.99 1/day (0.84-1.17)", "Table 5 'ka VL' (printed 'L/day' typo); Results p. e1379 '0.99 day^-1'",
+  "Miltefosine", "CL/F (lcl)", "1.53 L/day at FFM 25 kg (1.40-1.66)", "Table 5 'Clearance (CL/F)', footnote a",
+  "Miltefosine", "V2/F (lvc)", "13.8 L at FFM 25 kg (12.66-14.89)", "Table 5 'Volume of central compartment (V2/F)', footnote a",
+  "Miltefosine", "Q/F (lq)", "0.039 L/day (0.032-0.049), unscaled", "Table 5 'Intercompartmental clearance (Q/F)'",
+  "Miltefosine", "V3/F (lvp)", "2.01 L at FFM 25 kg (1.69-2.54)", "Table 5 'Volume of peripheral compartment (V3/F)', footnote a",
+  "Miltefosine", "FFM allometry (e_ffm_cl, e_ffm_vc_vp)", "0.75 (CL/F), 1 (V2/F, V3/F), ref 25 kg (fixed)", "Table 5 footnote a; Supplement S2",
+  "Miltefosine", "Reference F after week 1 (lfdepot)", "100% (fixed)", "Table 5 'F after a week of treatment'",
+  "Miltefosine", "Week-1 F reduction COVF,W1 (lfred_mult)", "PKDL 0% (fixed); VL 69% (62-76) -> log(1 - 0.69)", "Table 5 'COVF,W1'; Supplement S4 Eq. 3",
+  "Miltefosine", "LAmB week-1 interaction COVF,LAmB (e_conmed_amphotericinb_fdepot)", "-0.086 (8.6% reduction, 2-15)", "Table 5 'Coadministration of LAmB'; Supplement S4 Eq. 3",
+  "Miltefosine", "Cumulative-dose exponent COVF,CD (e_dose_mf_cum_mgkg_fdepot)", "-0.13 (-0.16 to -0.11)", "Table 5 'COVF,CD'; Supplement S4 Eq. 4",
+  "Miltefosine", "BSV on CL/F (etalcl)", "20% CV (17-22) -> omega^2 = 0.039221", "Table 5 'Between-subject variability (IIV) CL/F'",
+  "Miltefosine", "BSV on V2/F (shared ETA)", "13% CV; sqrt(0.45) * etalcl -> 13.3% CV", "Table 5 'V2/F' and footnote b; Supplement S4",
+  "Miltefosine", "BSV on COVF,W1 in VL (etalfred_mult)", "71% CV (61-83) -> omega^2 = 0.408195", "Table 5 'COVF,W1 in VL patients'",
+  "Miltefosine", "Proportional residual error (propSd)", "31% CV (30-33) -> 0.31", "Table 5 'Residual proportional error'",
+  "Miltefosine", "Equations: F week-1 / LAmB / cumulative-dose modifiers", "n/a", "Supplement S4 Eqs. 3-4 and Figure S5"
+) |>
+  dplyr::rename(
+    "Model" = Model,
+    "Parameter / Equation" = Parameter_or_Equation,
+    "Value" = Value,
+    "Source location" = Source_location
+  ) |>
+  knitr::kable(caption = "Complete parameter and equation source trace for Chu et al. (2024).")
+```
+
+# Deterministic replication of published typical-value figures
+
+## Miltefosine typical profiles (Figure 2 of Chu 2024)
+
+Figure 2 of Chu et al. (2024) displays simulated miltefosine plasma
+concentration-time profiles for a typical PKDL patient (red) and a typical VL
+patient (blue) with a fat-free mass of 25 kg receiving a 28-day miltefosine
+regimen (dosed once daily here at 90 mg/day for a 30 kg body weight,
+corresponding to the ~3 mg/kg/day allometric regimen around 25 kg FFM).
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Chu et al. (2024): typical miltefosine concentration-time profiles for a PKDL and a VL patient with FFM = 25 kg receiving a 28-day regimen. The vertical dashed line marks end of treatment (day 28) and the horizontal dotted line marks the in vitro EC90 (10.6 mg/L)."}
+make_mf_typical_events <- function(dis_vl, id_val, daily_dose = 90, wt = 30,
+                                   ffm = 25, n_days = 28L, conmed_lamb = 0L) {
+  dose_t <- seq(0, n_days - 1L, by = 1)
+  obs_t <- seq(0, 42, by = 0.1)
+  doses <- tibble::tibble(
+    id = id_val,
+    time = dose_t,
+    amt = daily_dose,
+    evid = 1L,
+    cmt = "depot",
+    DOSE_MF_CUM_MGKG = (seq_along(dose_t) * daily_dose) / wt
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = obs_t,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    DOSE_MF_CUM_MGKG = pmax(
+      daily_dose / wt,
+      (pmin(floor(obs_t) + 1, n_days) * daily_dose) / wt
+    )
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      FFM = ffm,
+      DIS_VISCERAL_LEISHMANIASIS = dis_vl,
+      CONMED_AMPHOTERICINB = conmed_lamb,
+      population = ifelse(dis_vl == 1L, "VL", "PKDL")
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+ev_fig2 <- dplyr::bind_rows(
+  make_mf_typical_events(dis_vl = 0L, id_val = 1L),
+  make_mf_typical_events(dis_vl = 1L, id_val = 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_fig2[, c("id", "time", "evid")])))
+
+sim_fig2 <- rxode2::rxSolve(
+  rxode2::zeroRe(modMf),
+  events = ev_fig2,
+  keep = "population",
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(Cc))
+
+# Deterministic sanity checks against Figure 2 of Chu 2024:
+# (1) Non-negative concentrations (numeric-ODE tolerance)
+stopifnot(all(sim_fig2$Cc >= -1e-6 * max(sim_fig2$Cc)))
+# (2) Day 7 concentration is >3-fold higher in PKDL than in VL
+c_d7_pkdl <- sim_fig2$Cc[sim_fig2$population == "PKDL" & abs(sim_fig2$time - 7) < 1e-6]
+c_d7_vl <- sim_fig2$Cc[sim_fig2$population == "VL" & abs(sim_fig2$time - 7) < 1e-6]
+stopifnot(length(c_d7_pkdl) == 1L, length(c_d7_vl) == 1L, c_d7_pkdl / c_d7_vl > 3.0)
+# (3) Concentrations converge near end of treatment (day 28 within 15%)
+c_d28_pkdl <- max(sim_fig2$Cc[sim_fig2$population == "PKDL" & sim_fig2$time >= 27 & sim_fig2$time <= 28])
+c_d28_vl <- max(sim_fig2$Cc[sim_fig2$population == "VL" & sim_fig2$time >= 27 & sim_fig2$time <= 28])
+stopifnot(abs(c_d28_pkdl - c_d28_vl) / c_d28_pkdl < 0.15)
+
+ggplot(sim_fig2, aes(x = time, y = Cc, colour = population)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 28, linetype = "dashed", colour = "grey20") +
+  geom_hline(yintercept = 10.6, linetype = "dotted", colour = "grey40") +
+  scale_colour_manual(values = c(PKDL = "#D62728", VL = "#1F77B4")) +
+  scale_x_continuous(breaks = seq(0, 42, by = 7)) +
+  labs(
+    x = "Time (Days)",
+    y = "Concentration (mg/L)",
+    colour = "Population",
+    title = "Miltefosine 28-day typical profiles (FFM = 25 kg)",
+    caption = "Replicates Figure 2 of Chu et al. (2024)."
+  ) +
+  theme_minimal()
+```
+
+## Miltefosine relative bioavailability over time (Figure S5 of Chu 2024)
+
+Supplement Figure S5 decomposes miltefosine relative bioavailability into its
+three components across the four clinical arms for a representative ~3 mg/kg/day
+regimen.
+
+```{r figure-s5, fig.cap = "Replicates Supplementary Figure S5 of Chu et al. (2024): decomposition of miltefosine relative bioavailability across the four treatment arms."}
+arms_s5 <- tibble::tribble(
+  ~arm, ~dis_vl, ~conmed_lamb, ~n_days,
+  "PKDL LAmB + MF (28 Day)", 0L, 1L, 28L,
+  "PKDL PM + MF (42 Day)",   0L, 0L, 42L,
+  "VL PM + MF (14 Day)",     1L, 0L, 14L,
+  "VL PM + MF (28 Day)",     1L, 0L, 28L
+)
+
+df_s5 <- arms_s5 |>
+  tidyr::crossing(day = 1:54) |>
+  dplyr::mutate(
+    cum_mgkg = pmin(day, n_days) * 3.0,
+    f_w1 = dplyr::case_when(
+      day <= 7 & dis_vl == 1L ~ 100 * (1 - 0.69),
+      day <= 7 & conmed_lamb == 1L ~ 100 * (1 - 0.086),
+      TRUE ~ 100
+    ),
+    f_cd = 100 * (cum_mgkg^(-0.13)),
+    f_comb = f_w1 * (cum_mgkg^(-0.13))
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(f_w1, f_cd, f_comb),
+    names_to = "component",
+    values_to = "bioavailability_pct"
+  ) |>
+  dplyr::mutate(
+    component = factor(
+      component,
+      levels = c("f_w1", "f_cd", "f_comb"),
+      labels = c(
+        "1. Effect of disease or LAmB on F",
+        "2. Effect of cumulative dose on F",
+        "3. Cumulative F of all effects"
+      )
+    )
+  )
+
+ggplot(df_s5, aes(x = day, y = bioavailability_pct, colour = component, linetype = component)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~arm, ncol = 2) +
+  scale_colour_manual(values = c("#D62728", "#1F77B4", "#2CA02C")) +
+  scale_linetype_manual(values = c("dashed", "dashed", "solid")) +
+  scale_x_continuous(breaks = c(1, 7, 14, 21, 28, 35, 42, 50)) +
+  coord_cartesian(ylim = c(20, 105)) +
+  labs(
+    x = "Time (Days)",
+    y = "Miltefosine Relative Bioavailability (%)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Miltefosine relative bioavailability components over time",
+    caption = "Replicates Supplementary Figure S5 of Chu et al. (2024)."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort
+
+Original clinical trial data are not publicly available. Virtual cohorts below
+are generated directly from the age-stratified baseline demographics in Tables 1
+and 2 and the baseline and Day 14 absolute eGFR distributions in Table 3 of Chu
+et al. (2024), capped at 100 simulated patients per arm (well below the 200-per-arm
+guideline).
+
+```{r cohort-helpers}
+# `set.seed()` seeds R's covariate sampling; rxode2 partitions its internal
+# random stream per solver thread so stochastic cohort summaries vary slightly
+# across machines with different thread counts.
+set.seed(20241215)
+
+# Paediatric allometric miltefosine dosing nomogram (<30 kg) from Dorlo 2012 /
+# Verrest 2023 Figure S1, plus conventional bands >=30 kg (Chu 2024 Methods).
+dose_tab_f <- c(
+  "8"  = "30  .  .  .  .  .  .  .  .", "9"  = "30  .  .  .  .  .  .  .  .",
+  "10" = "30 40  .  .  .  .  .  .  .", "11" = "40 40 40  .  .  .  .  .  .",
+  "12" = "40 40 40  .  .  .  .  .  .", "13" = "40 40 40  .  .  .  .  .  .",
+  "14" = "40 40 40 50  .  .  .  .  .", "15" = "40 40 50 50  .  .  .  .  .",
+  "16" = "40 50 50 50  .  .  .  .  .", "17" = "40 50 50 50 50  .  .  .  .",
+  "18" = "50 50 50 50 60  .  .  .  .", "19" = "50 50 50 60 60  .  .  .  .",
+  "20" = "50 50 50 60 60 60  .  .  .", "21" = "50 50 60 60 60 60  .  .  .",
+  "22" = "50 50 60 60 60 60  .  .  .", "23" = "50 50 60 60 60 70 70  .  .",
+  "24" = "50 50 60 60 60 70 70  .  .", "25" = "50 60 60 60 70 70 70  .  .",
+  "26" = "50 60 60 60 70 70 70 70  .", "27" = "50 60 60 70 70 70 70 80  .",
+  "28" = "50 60 60 70 70 70 80 80  .", "29" = "50 60 60 70 70 70 80 80  .",
+  "30" = "50 60 60 70 70 80 80 80 80"
+)
+dose_tab_m <- c(
+  "8"  = "40  .  .  .  .  .  .  .  .", "9"  = "40  .  .  .  .  .  .  .  .",
+  "10" = "40 40  .  .  .  .  .  .  .", "11" = "40 40 40  .  .  .  .  .  .",
+  "12" = "40 50  .  .  .  .  .  .  .", "13" = "50 50 50  .  .  .  .  .  .",
+  "14" = "50 50 50  .  .  .  .  .  .", "15" = "50 50 60 60  .  .  .  .  .",
+  "16" = "50 50 60 60  .  .  .  .  .", "17" = "50 60 60 60  .  .  .  .  .",
+  "18" = "50 60 60 60 70  .  .  .  .", "19" = "50 60 60 70 70  .  .  .  .",
+  "20" = "50 60 60 70 70  .  .  .  .", "21" = "60 60 60 70 70 70  .  .  .",
+  "22" = "60 60 70 70 70 80  .  .  .", "23" = "60 60 70 70 80 80  .  .  .",
+  "24" = "60 60 70 70 80 80 80  .  .", "25" = "60 60 70 70 80 80 80  .  .",
+  "26" = "60 70 70 80 80 80 100  .  .", "27" = "60 70 70 80 80 80 100  .  .",
+  "28" = "60 70 70 80 80 100 100 100  .", "29" = "60 70 70 80 80 100 100 100  .",
+  "30" = "60 70 80 80 100 100 100 100  ."
+)
+parse_tab <- function(x) {
+  m <- do.call(rbind, lapply(strsplit(trimws(x), " +"), as.numeric))
+  dimnames(m) <- list(names(x), NULL)
+  m
+}
+dose_mat_f <- suppressWarnings(parse_tab(dose_tab_f))
+dose_mat_m <- suppressWarnings(parse_tab(dose_tab_m))
+ht_breaks <- c(80, 90, 100, 110, 120, 130, 140, 150, 160)
+
+mf_daily_dose <- function(sex_f, wt, ht) {
+  if (wt >= 45) return(150)
+  if (wt >= 30) return(100)
+  mat <- if (sex_f == 1L) dose_mat_f else dose_mat_m
+  row <- mat[as.character(min(max(round(wt), 8), 30)), ]
+  ok <- which(!is.na(row))
+  b <- min(max(findInterval(ht, ht_breaks), 1L), 9L)
+  row[[ok[which.min(abs(ok - b))]]]
+}
+
+# Sample virtual subjects matching Table 2 age-stratum proportions & medians
+sample_chu_subjects <- function(n, dis_vl, id_offset = 0L) {
+  if (dis_vl == 0L) {
+    # PKDL: 83/109 (<=10), 22/109 (10-18), 4/109 (>18)
+    probs <- c(83, 22, 4) / 109
+    wt_med <- c(21.0, 35.0, 63.5)
+    wt_sd <- c(4.0, 6.0, 8.0)
+    ht_med <- c(121, 148, 178)
+    bsa_med <- c(0.87, 1.22, 1.79)
+    ffm_med <- c(17.4, 28.3, 53.4)
+    p_male <- c(0.566, 0.818, 1.000)
+  } else {
+    # VL: 130/264 (<=10), 61/264 (10-18), 73/264 (>18)
+    probs <- c(130, 61, 73) / 264
+    wt_med <- c(20.5, 35.0, 51.0)
+    wt_sd <- c(4.0, 6.0, 6.0)
+    ht_med <- c(123, 149, 170)
+    bsa_med <- c(0.86, 1.21, 1.58)
+    ffm_med <- c(17.1, 29.0, 44.9)
+    p_male <- c(0.685, 0.852, 0.986)
+  }
+  stratum <- sample.int(3L, n, replace = TRUE, prob = probs)
+  wt <- pmax(10, rnorm(n, wt_med[stratum], wt_sd[stratum]))
+  scale_ratio <- wt / wt_med[stratum]
+  ht <- pmax(95, ht_med[stratum] * (scale_ratio^0.33))
+  bsa <- pmax(0.50, bsa_med[stratum] * (scale_ratio^0.60))
+  ffm <- pmax(8.0, ffm_med[stratum] * scale_ratio)
+  sex_f <- rbinom(n, 1L, 1 - p_male[stratum])
+  dose_mf <- vapply(
+    seq_len(n),
+    function(i) mf_daily_dose(sex_f[i], wt[i], ht[i]),
+    numeric(1)
+  )
+  # Table 3 absolute eGFR (mL/min): baseline and Day 14, scaled modestly by BSA
+  if (dis_vl == 0L) {
+    egfr_abs_0 <- pmax(25, rlnorm(n, log(78.5), 0.25) * (bsa / 0.94)^0.35)
+    egfr_abs_14 <- pmax(20, egfr_abs_0 * pmin(1.05, rlnorm(n, log(50.3 / 78.5), 0.15)))
+  } else {
+    egfr_abs_0 <- pmax(20, rlnorm(n, log(56.6), 0.25) * (bsa / 1.15)^0.35)
+    egfr_abs_14 <- pmax(20, egfr_abs_0 * pmin(1.15, rlnorm(n, log(50.2 / 56.6), 0.15)))
+  }
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    DIS_VISCERAL_LEISHMANIASIS = dis_vl,
+    WT = wt,
+    HT = ht,
+    BSA = bsa,
+    FFM = ffm,
+    SEXF = sex_f,
+    dose_mf = dose_mf,
+    crcl_0 = egfr_abs_0 * 1.73 / bsa,
+    crcl_14 = egfr_abs_14 * 1.73 / bsa
+  )
+}
+```
+
+# Paromomycin validation
+
+## Simulation and VPC replication (Figure S4 of Chu 2024)
+
+Virtual PKDL (n = 100) and VL (n = 100) patients receive intramuscular
+paromomycin 15 mg/kg/day paromomycin base (= 20 mg/kg/day paromomycin sulphate)
+once daily for 14 days (t = 0, 24, ..., 312 h). `CRCL` is linearly interpolated
+from baseline (t = 0 h) to Day 14 (t = 336 h) and held constant thereafter;
+`OCC = 1` covers days 1-7 (`time < 168 h`) and `OCC = 2` covers days 8-14 and
+washout (`time >= 168 h`).
+
+```{r pm-simulate}
+n_pm_arm <- 100L
+pm_subj <- dplyr::bind_rows(
+  sample_chu_subjects(n_pm_arm, dis_vl = 0L, id_offset = 0L) |>
+    dplyr::mutate(treatment = "PKDL"),
+  sample_chu_subjects(n_pm_arm, dis_vl = 1L, id_offset = n_pm_arm) |>
+    dplyr::mutate(treatment = "VL")
+)
+
+pm_dose_times <- seq(0, 13L) * 24
+# Resolve each daily IM absorption peak (1-4 h) across all 14 dosing days so
+# PKNCA trapezoidal AUC0-D14 and AUC0-inf do not miss intermediate peaks.
+pm_obs_times <- sort(unique(c(
+  as.numeric(outer(seq(0, 13L) * 24, c(0, 0.5, 1, 2, 4, 8, 12, 24), `+`)),
+  seq(0, 24, by = 0.5),
+  seq(312, 336, by = 0.5),
+  seq(340, 480, by = 4)
+)))
+
+pm_doses <- pm_subj |>
+  tidyr::crossing(tibble::tibble(time = pm_dose_times)) |>
+  dplyr::mutate(
+    evid = 1L,
+    cmt = "depot",
+    amt = 15 * WT
+  )
+
+pm_obs <- pm_subj |>
+  tidyr::crossing(tibble::tibble(time = pm_obs_times)) |>
+  dplyr::mutate(
+    evid = 0L,
+    cmt = "central",
+    amt = NA_real_
+  )
+
+pm_events <- dplyr::bind_rows(pm_doses, pm_obs) |>
+  dplyr::mutate(
+    frac = pmin(time, 336) / 336,
+    CRCL = crcl_0 + (crcl_14 - crcl_0) * frac,
+    OCC = ifelse(time < 168, 1L, 2L)
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(
+    id, time, amt, evid, cmt, WT, CRCL, BSA,
+    DIS_VISCERAL_LEISHMANIASIS, OCC, treatment
+  ) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(unique(pm_events[, c("id", "time", "evid")])))
+
+pm_sim <- rxode2::rxSolve(
+  modPm,
+  events = pm_events,
+  keep = c("treatment", "DIS_VISCERAL_LEISHMANIASIS"),
+  covsInterpolation = "linear",
+  returnType = "data.frame"
+)
+
+stopifnot(all(pm_sim$Cc >= -1e-6 * max(pm_sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+```{r figure-s4, fig.cap = "Replicates Supplementary Figure S4 of Chu et al. (2024): simulated paromomycin plasma concentration profiles (median, 25th-75th, and 5th-95th percentiles) on Day 1 and Day 14 in PKDL and VL patients."}
+pm_vpc <- pm_sim |>
+  dplyr::filter(!is.na(Cc), (time >= 0 & time <= 24) | (time >= 312 & time <= 336)) |>
+  dplyr::mutate(
+    day = ifelse(time <= 24, "Day: 1", "Day: 14"),
+    tad = ifelse(time <= 24, time, time - 312)
+  ) |>
+  dplyr::group_by(treatment, day, tad) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    q25 = quantile(Cc, 0.25, na.rm = TRUE),
+    q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    q75 = quantile(Cc, 0.75, na.rm = TRUE),
+    q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(pm_vpc, aes(x = tad, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#9ECAE1", alpha = 0.35) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "#4292C6", alpha = 0.45) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  facet_grid(treatment ~ day) +
+  labs(
+    x = "Time after dose (hour)",
+    y = "Concentration (mg/L)",
+    title = "Paromomycin simulated VPC: Day 1 vs Day 14",
+    caption = "Replicates Supplementary Figure S4 of Chu et al. (2024)."
+  ) +
+  theme_minimal()
+```
+
+## Paromomycin PKNCA validation and comparison against Table 6
+
+```{r pm-pknca}
+pm_conc_nca <- pm_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular IM pre-dose Cc = 0)
+pm_conc_nca <- dplyr::bind_rows(
+  pm_conc_nca,
+  pm_conc_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+pm_dose_nca <- pm_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+pm_conc_obj <- PKNCA::PKNCAconc(
+  pm_conc_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+pm_dose_obj <- PKNCA::PKNCAdose(
+  pm_dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+pm_intervals <- data.frame(
+  start = c(0, 0, 0),
+  end = c(24, 336, Inf),
+  auclast = c(TRUE, TRUE, FALSE),
+  aucinf.obs = c(FALSE, FALSE, TRUE)
+)
+
+pm_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(pm_conc_obj, pm_dose_obj, intervals = pm_intervals)
+)
+
+pm_nca_tidy <- as.data.frame(pm_nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "aucinf.obs")) |>
+  dplyr::mutate(
+    interval = dplyr::case_when(
+      end == 24 ~ "AUC0-D1 (0-24 h)",
+      end == 336 ~ "AUC0-D14 (0-336 h)",
+      TRUE ~ "AUC0-inf (0-Inf)"
+    )
+  ) |>
+  dplyr::select(treatment, interval, PPTESTCD, PPORRES)
+
+pm_ref <- tibble::tribble(
+  ~treatment, ~interval,            ~auclast, ~aucinf.obs,
+  "PKDL",     "AUC0-D1 (0-24 h)",   127,      NA_real_,
+  "VL",       "AUC0-D1 (0-24 h)",   171,      NA_real_,
+  "PKDL",     "AUC0-D14 (0-336 h)", 2370,     NA_real_,
+  "VL",       "AUC0-D14 (0-336 h)", 2770,     NA_real_,
+  "PKDL",     "AUC0-inf (0-Inf)",   NA_real_, 2460,
+  "VL",       "AUC0-inf (0-Inf)",   NA_real_, 2840
+)
+
+pm_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = pm_nca_tidy,
+  reference = pm_ref,
+  by = c("treatment", "interval"),
+  units = c(auclast = "mg*h/L", aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  pm_cmp,
+  caption = "Paromomycin simulated vs. published median exposures (Table 6 of Chu 2024). * differs from reference by >20%."
+)
+```
+
+```{r pm-assertions}
+# Check mechanistic tubular saturation and exposure magnitude:
+# (1) Tubular accumulation stays strictly below Bmax (85 mg PKDL / 46.75 mg VL)
+pm_typ_ev <- pm_events |>
+  dplyr::filter(id %in% c(1L, n_pm_arm + 1L))
+pm_typ_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(modPm),
+  events = pm_typ_ev,
+  keep = "treatment",
+  covsInterpolation = "linear",
+  returnType = "data.frame"
+)
+stopifnot(
+  max(pm_typ_sim$renal_cortex[pm_typ_sim$treatment == "PKDL"], na.rm = TRUE) < 85,
+  max(pm_typ_sim$renal_cortex[pm_typ_sim$treatment == "VL"], na.rm = TRUE) < 85 * 0.55
+)
+# (2) Population medians sit in the published exposure ballpark (within 35%
+# across thread counts given 40% CV BOV on eGFR and virtual cohort approximation
+# of the 14 PKDL / 26 VL intensive subset).
+pm_pct <- as.numeric(gsub("[^0-9.-]", "", pm_cmp$`% diff`))
+stopifnot(all(!is.na(pm_pct)), max(abs(pm_pct)) < 35)
+```
+
+# Miltefosine validation
+
+## Simulation and VPC replication (Figure S7 of Chu 2024)
+
+Four virtual cohorts (100 patients per arm, 400 subjects total with disjoint IDs)
+match the four clinical trial arms in Table 1 and Table 7: PKDL LAmB + 28-day MF,
+PKDL PM + 42-day MF, VL PM + 14-day MF, and VL PM + 28-day MF.
+
+```{r mf-simulate}
+n_mf_arm <- 100L
+mf_arm_specs <- tibble::tribble(
+  ~treatment,              ~dis_vl, ~conmed_lamb, ~n_days, ~id_offset,
+  "PKDL LAmB + 28-Day MF", 0L,      1L,           28L,     0L,
+  "PKDL PM + 42-Day MF",   0L,      0L,           42L,     100L,
+  "VL PM + 14-Day MF",     1L,      0L,           14L,     200L,
+  "VL PM + 28-Day MF",     1L,      0L,           28L,     300L
+)
+
+build_mf_arm_events <- function(spec, n) {
+  subj <- sample_chu_subjects(n, dis_vl = spec$dis_vl, id_offset = spec$id_offset)
+  n_days <- spec$n_days
+  # Twice-daily oral administration matching the trial protocol (Supplement S1)
+  dose_times <- rep(seq(0, n_days - 1L), each = 2L) + rep(c(0, 0.5), n_days)
+  obs_times <- sort(unique(c(
+    seq(0, 12, by = 0.25),
+    seq(12, n_days + 2, by = 0.5),
+    seq(n_days + 4, 150, by = 2)
+  )))
+
+  doses <- subj |>
+    tidyr::crossing(tibble::tibble(dose_idx = seq_along(dose_times))) |>
+    dplyr::mutate(
+      time = dose_times[dose_idx],
+      amt = dose_mf / 2,
+      evid = 1L,
+      cmt = "depot",
+      DOSE_MF_CUM_MGKG = (dose_idx * (dose_mf / 2)) / WT
+    ) |>
+    dplyr::select(-dose_idx)
+
+  # Map each observation time to the cumulative dose delivered up to that time
+  n_doses_by_obs <- vapply(
+    obs_times,
+    function(tt) max(1L, sum(dose_times <= tt)),
+    integer(1)
+  )
+  obs <- subj |>
+    tidyr::crossing(tibble::tibble(time = obs_times, n_doses = n_doses_by_obs)) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      DOSE_MF_CUM_MGKG = (n_doses * (dose_mf / 2)) / WT
+    ) |>
+    dplyr::select(-n_doses)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      CONMED_AMPHOTERICINB = spec$conmed_lamb,
+      treatment = spec$treatment,
+      n_days = n_days
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(
+      id, time, amt, evid, cmt, FFM,
+      DIS_VISCERAL_LEISHMANIASIS, CONMED_AMPHOTERICINB,
+      DOSE_MF_CUM_MGKG, treatment, n_days
+    )
+}
+
+mf_events <- dplyr::bind_rows(lapply(seq_len(nrow(mf_arm_specs)), function(i) {
+  build_mf_arm_events(mf_arm_specs[i, ], n_mf_arm)
+})) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(unique(mf_events[, c("id", "time", "evid")])))
+
+mf_sim <- rxode2::rxSolve(
+  modMf,
+  events = mf_events,
+  keep = c("treatment", "n_days"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+stopifnot(all(mf_sim$Cc >= -1e-6 * max(mf_sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+```{r figure-s7, fig.cap = "Replicates Supplementary Figure S7 of Chu et al. (2024): simulated miltefosine concentration-time profiles (median, 25th-75th, and 5th-95th percentiles) across all four treatment arms. Dashed line shows in vitro EC90 (10.6 mg/L)."}
+mf_vpc <- mf_sim |>
+  dplyr::filter(!is.na(Cc), time <= 100) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    q25 = quantile(Cc, 0.25, na.rm = TRUE),
+    q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    q75 = quantile(Cc, 0.75, na.rm = TRUE),
+    q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(mf_vpc, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#9ECAE1", alpha = 0.35) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "#4292C6", alpha = 0.45) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  geom_hline(yintercept = 10.6, linetype = "dashed", colour = "grey30") +
+  facet_wrap(~treatment, ncol = 2) +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (mg/L)",
+    title = "Miltefosine simulated VPC across treatment arms",
+    caption = "Replicates Supplementary Figure S7 of Chu et al. (2024)."
+  ) +
+  theme_minimal()
+```
+
+## Miltefosine PKNCA validation and comparison against Table 7
+
+Because end-of-treatment duration (`Dlast`) differs by arm (14, 28, or 42 days),
+PKNCA runs per arm with that arm's own interval definitions (`0-7`, `0-Dlast`,
+and `0-Inf`), and the results are combined into a single side-by-side table via
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r mf-pknca}
+run_mf_nca_arm <- function(arm_name, eot_day) {
+  cnc <- mf_sim |>
+    dplyr::filter(treatment == arm_name, !is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  cnc <- dplyr::bind_rows(
+    cnc,
+    cnc |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dse <- mf_events |>
+    dplyr::filter(treatment == arm_name, evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    cnc,
+    Cc ~ time | treatment + id,
+    concu = "mg/L",
+    timeu = "day"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dse,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+
+  ivs <- data.frame(
+    start = c(0, 0, 0),
+    end = c(7, eot_day, Inf),
+    auclast = c(TRUE, TRUE, FALSE),
+    aucinf.obs = c(FALSE, FALSE, TRUE)
+  )
+
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = ivs))
+  as.data.frame(res$result) |>
+    dplyr::filter(PPTESTCD %in% c("auclast", "aucinf.obs")) |>
+    dplyr::mutate(
+      interval = dplyr::case_when(
+        end == 7 ~ "AUC0-D7",
+        is.infinite(end) ~ "AUC0-inf",
+        TRUE ~ "AUC0-Dlast"
+      )
+    ) |>
+    dplyr::select(treatment, interval, PPTESTCD, PPORRES)
+}
+
+mf_nca_tidy <- dplyr::bind_rows(lapply(seq_len(nrow(mf_arm_specs)), function(i) {
+  run_mf_nca_arm(mf_arm_specs$treatment[i], mf_arm_specs$n_days[i])
+}))
+
+mf_ref <- tibble::tribble(
+  ~treatment,              ~interval,    ~auclast, ~aucinf.obs,
+  "PKDL LAmB + 28-Day MF", "AUC0-D7",    95.6,     NA_real_,
+  "PKDL PM + 42-Day MF",   "AUC0-D7",    107,      NA_real_,
+  "VL PM + 14-Day MF",     "AUC0-D7",    28.2,     NA_real_,
+  "VL PM + 28-Day MF",     "AUC0-D7",    24.9,     NA_real_,
+  "PKDL LAmB + 28-Day MF", "AUC0-Dlast", 720,      NA_real_,
+  "PKDL PM + 42-Day MF",   "AUC0-Dlast", 1130,     NA_real_,
+  "VL PM + 14-Day MF",     "AUC0-Dlast", 129,      NA_real_,
+  "VL PM + 28-Day MF",     "AUC0-Dlast", 514,      NA_real_,
+  "PKDL LAmB + 28-Day MF", "AUC0-inf",   NA_real_, 991,
+  "PKDL PM + 42-Day MF",   "AUC0-inf",   NA_real_, 1410,
+  "VL PM + 14-Day MF",     "AUC0-inf",   NA_real_, 352,
+  "VL PM + 28-Day MF",     "AUC0-inf",   NA_real_, 808
+)
+
+mf_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = mf_nca_tidy,
+  reference = mf_ref,
+  by = c("treatment", "interval"),
+  units = c(auclast = "mg*day/L", aucinf.obs = "mg*day/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  mf_cmp,
+  caption = "Miltefosine simulated vs. published median exposures (Table 7 of Chu 2024). * differs from reference by >20%."
+)
+```
+
+## Miltefosine target attainment (`TEC90` and `Time > EC90`, Table 7)
+
+```{r mf-target-attainment}
+ec90 <- 10.6
+
+mf_ta_sim <- mf_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::arrange(treatment, id, time) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    tec90 = {
+      idx <- which(Cc >= ec90)
+      if (length(idx) > 0L) time[idx[1L]] else NA_real_
+    },
+    time_gt_ec90 = sum(diff(time) * ((head(Cc, -1L) + tail(Cc, -1L)) / 2 >= ec90)),
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_tec90 = round(median(tec90, na.rm = TRUE), 2),
+    sim_t_gt_ec90 = round(median(time_gt_ec90, na.rm = TRUE), 1),
+    .groups = "drop"
+  )
+
+mf_ta_ref <- tibble::tribble(
+  ~treatment,              ~pub_tec90, ~pub_t_gt_ec90,
+  "PKDL LAmB + 28-Day MF", 2.10,       34.4,
+  "PKDL PM + 42-Day MF",   2.06,       48.1,
+  "VL PM + 14-Day MF",     8.69,       12.7,
+  "VL PM + 28-Day MF",     9.11,       28.7
+)
+
+mf_ta_tbl <- mf_ta_ref |>
+  dplyr::left_join(mf_ta_sim, by = "treatment") |>
+  dplyr::mutate(
+    diff_tec90_pct = round(100 * (sim_tec90 - pub_tec90) / pub_tec90, 1),
+    diff_t_gt_pct = round(100 * (sim_t_gt_ec90 - pub_t_gt_ec90) / pub_t_gt_ec90, 1)
+  )
+
+mf_ta_tbl |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "Published TEC90 (days)" = pub_tec90,
+    "Simulated TEC90 (days)" = sim_tec90,
+    "TEC90 % diff" = diff_tec90_pct,
+    "Published Time > EC90 (days)" = pub_t_gt_ec90,
+    "Simulated Time > EC90 (days)" = sim_t_gt_ec90,
+    "Time > EC90 % diff" = diff_t_gt_pct
+  ) |>
+  knitr::kable(caption = "Miltefosine target attainment vs. published medians (Table 7 of Chu 2024; EC90 = 10.6 mg/L).")
+```
+
+```{r mf-assertions}
+# Thread-safe directional and magnitude checks against Chu 2024 Table 7:
+# (1) Week-1 AUC is >2.5-fold higher in PKDL than in VL (published: 95.6-107 vs 24.9-28.2)
+mf_d7 <- mf_nca_tidy |>
+  dplyr::filter(interval == "AUC0-D7") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(md = median(PPORRES), .groups = "drop")
+pkdl_d7_min <- min(mf_d7$md[grepl("^PKDL", mf_d7$treatment)])
+vl_d7_max <- max(mf_d7$md[grepl("^VL", mf_d7$treatment)])
+stopifnot(pkdl_d7_min > 2.5 * vl_d7_max)
+
+# (2) PKDL reaches EC90 much faster than VL (published: ~2 d vs ~9 d)
+stopifnot(
+  all(mf_ta_tbl$sim_tec90[grepl("^PKDL", mf_ta_tbl$treatment)] < 4),
+  all(mf_ta_tbl$sim_tec90[grepl("^VL", mf_ta_tbl$treatment)] > 6)
+)
+
+# (3) All simulated AUC medians agree within 25% of Table 7 (headroom for virtual
+# cohort covariate sampling and 71% CV week-1 F BSV across thread counts).
+mf_pct <- as.numeric(gsub("[^0-9.-]", "", mf_cmp$`% diff`))
+stopifnot(all(!is.na(mf_pct)), max(abs(mf_pct)) < 25)
+```
+
+# Assumptions and deviations
+
+* **Errata check.** Literature and publisher records for
+  `doi:10.1093/infdis/jiae413` were checked as of 2026-12-20; no published
+  errata or corrigenda were found.
+* **Published unit typos corrected.** Table 4 prints the unit of the tubular
+  release rate constant `kout` as `L/h`, whereas Methods Equation 5 defines
+  `kout` as a first-order rate constant (`1/h`) multiplying `Atubular`.
+  Similarly, Table 5 prints the units of miltefosine `ka PKDL` and `ka VL` as
+  `L/day`, whereas Results (p. e1379) explicitly states `5.43 day^-1` and
+  `0.99 day^-1`. Both models encode the dimensionally consistent rate units
+  (`1/h` and `1/day`).
+* **Paromomycin base vs. sulphate dosing.** Although the clinical regimen is
+  described as 20 mg/kg/day paromomycin (paromomycin sulphate), bioanalysis
+  quantifies paromomycin base and the trial dataset amounts correspond to
+  15 mg/kg/day paromomycin base (consistent with the shared NCT03129646 VL
+  dataset in `Verrest_2023_paromomycin` and confirmed by reproducing both
+  Table 6 exposures and Supplementary Figure S4 concentrations).
+* **Miltefosine shared-ETA variance scaling on `V2/F` (open author query).**
+  Table 5 reports BSV of 20% CV on `CL/F` and 13% CV on `V2/F`; Table 5
+  footnote b states that "the same variance was assumed for IIV in CL/F nd
+  V2/F, and a scaling factor of 0.45 was estimated," while Supplement S4 states
+  that the same ETA distribution was assumed with 100% correlation and a scaling
+  factor of 0.45. The maintainers implemented variance scaling
+  `vc <- exp(lvc + sqrt(0.45) * etalcl) * (FFM / 25)^e_ffm_vc_vp`, which yields
+  `sqrt(exp(0.45 * log(1 + 0.20^2)) - 1) = 13.3% CV` and matches Table 5's
+  printed 13% CV. The alternative linear-ETA-multiplier reading
+  (`exp(lvc + 0.45 * etalcl)`) would yield 9.0% CV; this ambiguity is flagged
+  for potential author clarification.
+* **Week-1 bioavailability boundary.** Supplement S4 Equation 3 defines the
+  first-week window as `treatment day <= 7`. On a 0-based `time` axis (where
+  Day 1 starts at `t = 0`), treatment days 1 through 7 correspond to `t < 7`
+  and Day 8 begins at `t = 7`, matching the inflection at day 7 in Figure 2 and
+  Supplementary Figure S5.
+* **Exponential variance conversion.** Methods states an exponential variance
+  model for IIV and BOV; all CV% entries in Tables 4 and 5 are converted via
+  `omega^2 = log(1 + CV^2)`.
+* **Between-occasion variability (BOV) in paromomycin.** Table 4 reports 40% CV
+  BOV on adjusted eGFR without stating an explicit occasion count; following the
+  two intensive paromomycin sampling days (Day 1 and Day 14, Supplement S1), two
+  occasions (`OCC = 1` and `OCC = 2`) with shared variance (`fixed()` on occasion
+  2) are encoded.
+* **Covariate interpolation rules.** Paromomycin simulations use
+  `covsInterpolation = "linear"` because serum-creatinine eGFR (`CRCL`) evolves
+  between baseline and Day 14; miltefosine simulations use
+  `covsInterpolation = "locf"` because cumulative dose (`DOSE_MF_CUM_MGKG`)
+  steps up at each dose record.
+* **Canonical register entries.** The maintainers ratified
+  `DIS_VISCERAL_LEISHMANIASIS` (`0` = PKDL reference, `1` = VL; spelled out to
+  avoid ambiguity with viral load) and `freab` (dimensionless fraction of
+  filtered drug reabsorbed in renal tubules; distinct from `fr`, transit-delay
+  MAT fraction), and registered `CONMED_AMPHOTERICINB` (concomitant liposomal
+  amphotericin B) under the `CONMED_<INN>` family. The saturable tubular
+  compartment uses the canonical `renal_cortex` state.
+* **Virtual cohort assumptions.** Individual-level baseline demographics and
+  per-subject paromomycin intensive-subset covariates (n = 14 PKDL, n = 26 VL)
+  are not published separately from the full cohort Tables 2-3; virtual cohorts
+  approximate the stratified medians and IQRs from Tables 2-3 using normal and
+  log-normal draws and the trial's allometric pediatric miltefosine nomogram.

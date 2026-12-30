@@ -27,6 +27,11 @@ Sanchez_2023_ro7122290_cibisatamab_qsp <- function() {
     "complex_41bb",
     "auc_trimer"
   )
+  paper_specific_parameters <- c(
+    "kill_max",
+    "koff_41bb",
+    "koff_fap"
+  )
 
   covariateData <- list()
 

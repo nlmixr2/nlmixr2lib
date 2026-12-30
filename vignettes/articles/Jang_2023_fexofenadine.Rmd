@@ -1,0 +1,499 @@
+---
+title: "Fexofenadine by OATP1B1 and OATP2B1 genotype (Jang 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fexofenadine by OATP1B1 and OATP2B1 genotype (Jang 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jang_2023_fexofenadine_oatp1b1"))$reference`
+* Article: <https://doi.org/10.1016/j.jpha.2023.04.001> (open access, PMC10334346)
+* Supplement (Tables S1-S9): the article's "Supplementary data" file; every
+  parameter value comes from Supplementary Tables S6 and S7.
+
+Jang 2023 builds **two independent** one-compartment population PK models
+for oral fexofenadine, each from a different published genotype study:
+
+| Model file | Genotype | Source data | Dose fitted |
+|---|---|---|---|
+| `Jang_2023_fexofenadine_oatp1b1` | *SLCO1B1* (OATP1B1) c.521T>C: TT / TC / CC | Niemi 2005, 20 Caucasian adults | 180 mg single oral |
+| `Jang_2023_fexofenadine_oatp2b1` | *SLCO2B1* (OATP2B1) c.1457C>T: CC vs CT/TT | Imanaga 2011, 14 Japanese men | 60 mg single oral |
+
+Because each source study genotyped only one transporter, the two models
+cannot be combined into one; they are packaged as two files, as the authors
+built them. The paper also derives a Weibull relation between fexofenadine
+AUC and the area under the antihistamine effect curve (AUEC; Table 5) from an
+earlier PK-PD model by the same group. That relation is applied to NCA
+summaries, not to a concentration-time course, so it is reproduced in this
+article (section "AUC-AUEC relation") rather than in the model files.
+
+**Important caveat for users.** Neither model was fitted to individual
+subject data. The authors digitised the published genotype-group mean +/- SD
+curves and took the mean, the mean +/- SD and the 25% / 75% points of the SD
+interval as pseudo-individual profiles. The inter-individual variances
+therefore describe the spread of those summary curves, and they should not be
+read as the population variability of fexofenadine.
+
+```{r models}
+mod1 <- rxode2::rxode(readModelDb("Jang_2023_fexofenadine_oatp1b1"))
+mod2 <- rxode2::rxode(readModelDb("Jang_2023_fexofenadine_oatp2b1"))
+mod1
+mod2
+```
+
+# Population
+
+| | OATP1B1 model | OATP2B1 model |
+|---|---|---|
+| Source study | Niemi 2005 (Br J Clin Pharmacol 59:602) | Imanaga 2011 (Pharmacogenet Genomics 21:84) |
+| Subjects | 20 (9 male, 11 female) | 14 (all male) |
+| Ethnicity | Caucasian (German) | Japanese |
+| Age (years) | 28.0-32.4 | 22.8-27.0 |
+| Weight (kg) | 65.3-74.4 | 62.8-67.5 |
+| Genotypes | 10 TT, 8 TC, 2 CC | 5 CC, 5 CT, 4 TT |
+| Samples | about 12 per profile, to 12 h | about 13 per profile, to 12 h |
+
+All values are from Supplementary Table S1; age, weight and height are
+printed there as ranges.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure, both models | 1-compartment, first-order absorption | Results; Tables S2, S3 |
+| Lag time | OATP2B1 model only | Table S3 model 01-01; Table S2 model 01 |
+| V/F (OATP1B1) | `tvV/F * exp(eta)` | Formula 1 |
+| CL/F (OATP1B1) | `tvCL/F * (1 + dTC * TC) * (1 + dCC * CC) * exp(eta)` | Formula 3 (see Errata) |
+| V/F (OATP2B1) | `tvV/F * exp(dV * CT/TT) * exp(eta)` | Formula 2 (see Errata) |
+| CL/F (OATP2B1) | `tvCL/F * (1 + dCL * CT/TT) * exp(eta)` | Formula 4 (see Errata) |
+| Ka, tlag | `tv * exp(eta)` | Formulas 5, 6 |
+| `lka`, `lvc`, `lcl` (OATP1B1) | 0.28 1/h, 61.36 L, 70.99 L/h | Table S6 |
+| `e_slco1b1_het_cl`, `e_slco1b1_hom_cl` | -0.25, -0.54 | Table S6 |
+| `etalka`, `etalvc`, `etalcl` (OATP1B1) | 0.01641, 0.06713, 0.03003 | Table S6, (IIV% / 100)^2 |
+| `expSd` (OATP1B1) | 0.11 | Table S6, epsilon |
+| `lka`, `lvc`, `lcl`, `ltlag` (OATP2B1) | 1.48 1/h, 146.90 L, 35.69 L/h, 0.27 h | Table S7 |
+| `e_slco2b1_vc`, `e_slco2b1_cl` | 0.66, 0.68 | Table S7 |
+| `etalka`, `etalvc`, `etalcl`, `etaltlag` (OATP2B1) | 0.1777, 0.1045, 0.08567, 0.00717 | Table S7, (IIV% / 100)^2 |
+| `etalvc`-`etalcl` covariance (OATP2B1) | 0.09 | Table S7, omega^2 V/F-CL/F |
+| `expSd` (OATP2B1) | 0.13 | Table S7, epsilon |
+| Residual error | log-additive | Tables S2, S3 (selected models) |
+| Weibull AUC-AUEC constants A, B, C, D | 1846.55, 2028.31, 0.03, 0.45 | Table 5 |
+
+## IIV: why the variances are taken from the IIV% column
+
+Tables S6 and S7 print each omega^2 to two decimals and, beside it, an
+"IIV (%)" column defined in footnote a as 100 * sqrt(omega^2) to four
+significant figures. Squaring the IIV% column reproduces every printed
+omega^2 after rounding, so it is the same estimate with more precision.
+
+```{r iiv-precision}
+iiv <- data.frame(
+  model = c(rep("OATP1B1", 3), rep("OATP2B1", 4)),
+  parameter = c("Ka", "V/F", "CL/F", "Ka", "V/F", "CL/F", "tlag"),
+  printed_omega2 = c(0.02, 0.07, 0.03, 0.18, 0.10, 0.09, 0.01),
+  iiv_pct = c(12.81, 25.91, 17.33, 42.16, 32.33, 29.27, 8.47)
+) |>
+  mutate(omega2_from_iiv = (iiv_pct / 100)^2)
+stopifnot(all(round(iiv$omega2_from_iiv, 2) == iiv$printed_omega2))
+knitr::kable(iiv, digits = 5)
+```
+
+# Structural checks (typical values)
+
+```{r typical-params}
+p1 <- data.frame(geno = c("TT", "TC", "CC"), het = c(0, 1, 0), hom = c(0, 0, 1)) |>
+  mutate(ka = 0.28, vc = 61.36, cl = 70.99 * (1 - 0.25 * het) * (1 - 0.54 * hom))
+p2 <- data.frame(geno = c("CC", "CT/TT"), carrier = c(0, 1)) |>
+  mutate(
+    ka = 1.48, tlag = 0.27,
+    vc = 146.90 * exp(0.66 * carrier),
+    cl = 35.69 * (1 + 0.68 * carrier)
+  )
+knitr::kable(bind_rows(
+  mutate(p1, model = "OATP1B1"),
+  mutate(p2, model = "OATP2B1")
+) |> select(model, geno, ka, vc, cl), digits = 3)
+```
+
+In the OATP1B1 model `ka` (0.28 1/h) is smaller than `cl / vc` (1.16 1/h in
+TT, 0.53 1/h in CC), so the terminal phase follows absorption (flip-flop);
+this is why the paper's NCA half-life barely changes across genotypes
+(Table 1: 2.45, 2.52, 2.83 h) while CL/F halves.
+
+```{r typical-solve}
+mk_events <- function(dose, cov, times, n_dose = 1, tau = 12) {
+  dose_rows <- data.frame(
+    time = (seq_len(n_dose) - 1) * tau, amt = dose, evid = 1, cmt = "depot"
+  )
+  obs_rows <- data.frame(time = times, amt = 0, evid = 0, cmt = "central")
+  ev <- bind_rows(dose_rows, obs_rows) |> arrange(time, desc(evid))
+  ev$id <- 1L
+  for (nm in names(cov)) ev[[nm]] <- cov[[nm]][1]
+  ev
+}
+cf_1cmt <- function(t, dose, ka, vc, cl, tlag = 0) {
+  k <- cl / vc
+  tt <- pmax(t - tlag, 0)
+  1000 * dose / vc * ka / (ka - k) * (exp(-k * tt) - exp(-ka * tt))
+}
+tgrid <- seq(0, 24, by = 0.1)
+
+cov1 <- function(het, hom) data.frame(SNP_SLCO1B1_RS4149056_HET = het, SNP_SLCO1B1_RS4149056_HOM = hom)
+chk1 <- lapply(seq_len(nrow(p1)), function(i) {
+  ev <- mk_events(180, cov1(p1$het[i], p1$hom[i]), tgrid)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod1), events = ev, rtol = 1e-10, atol = 1e-12)
+  s <- as.data.frame(s)
+  data.frame(geno = p1$geno[i], time = s$time, Cc = s$Cc,
+             cf = cf_1cmt(s$time, 180, p1$ka[i], p1$vc[i], p1$cl[i]))
+}) |> bind_rows()
+
+chk2 <- lapply(seq_len(nrow(p2)), function(i) {
+  ev <- mk_events(180, data.frame(SNP_SLCO2B1_RS2306168_T_CARRIER = p2$carrier[i]), tgrid)
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod2), events = ev, rtol = 1e-10, atol = 1e-12))
+  data.frame(geno = p2$geno[i], time = s$time, Cc = s$Cc,
+             cf = cf_1cmt(s$time, 180, p2$ka[i], p2$vc[i], p2$cl[i], p2$tlag[i]))
+}) |> bind_rows()
+
+# The ODE solve must reproduce the closed-form one-compartment solution,
+# including the 0.27 h lag of the OATP2B1 model.
+err1 <- max(abs(chk1$Cc - chk1$cf)) / max(chk1$cf)
+err2 <- max(abs(chk2$Cc - chk2$cf)) / max(chk2$cf)
+c(oatp1b1 = err1, oatp2b1 = err2)
+stopifnot(err1 < 1e-6, err2 < 1e-6)
+```
+
+# Virtual cohort and simulation
+
+Each genotype arm has 200 virtual subjects. Genotype is the only covariate;
+the source cohorts had no other covariate information. The profiles shown
+are individual predictions (`Cc`, inter-individual variability only).
+
+```{r simulate}
+rxode2::rxSetSeed(20230401)
+n_arm <- 200
+t_single <- seq(0, 12, by = 0.25)
+t_multi <- seq(0, 120, by = 0.25)
+
+build_cohort <- function(arms, dose, times, n_dose, id_offset = 0) {
+  lapply(seq_len(nrow(arms)), function(i) {
+    base <- mk_events(dose, arms[i, setdiff(names(arms), "geno"), drop = FALSE], times, n_dose = n_dose)
+    out <- lapply(seq_len(n_arm), function(j) {
+      base$id <- id_offset + (i - 1) * n_arm + j
+      base
+    }) |> bind_rows()
+    out$geno <- arms$geno[i]
+    out
+  }) |> bind_rows()
+}
+arms1 <- data.frame(
+  geno = c("TT", "TC", "CC"),
+  SNP_SLCO1B1_RS4149056_HET = c(0, 1, 0),
+  SNP_SLCO1B1_RS4149056_HOM = c(0, 0, 1)
+)
+arms2 <- data.frame(geno = c("CC", "CT/TT"), SNP_SLCO2B1_RS2306168_T_CARRIER = c(0, 1))
+
+run_sim <- function(mod, ev) {
+  s <- as.data.frame(rxode2::rxSolve(mod, events = ev, keep = "geno", returnType = "data.frame"))
+  s
+}
+sim1_single <- run_sim(mod1, build_cohort(arms1, 180, t_single, 1))
+sim1_multi <- run_sim(mod1, build_cohort(arms1, 180, t_multi, 10))
+sim2_60 <- run_sim(mod2, build_cohort(arms2, 60, t_single, 1))
+sim2_single <- run_sim(mod2, build_cohort(arms2, 180, t_single, 1))
+sim2_multi <- run_sim(mod2, build_cohort(arms2, 180, t_multi, 10))
+stopifnot(!anyNA(sim1_multi$Cc), !anyNA(sim2_multi$Cc))
+```
+
+```{r percentiles}
+pctl <- function(sim) {
+  sim |>
+    group_by(geno, time) |>
+    summarise(
+      p05 = quantile(Cc, 0.05), p50 = quantile(Cc, 0.50), p95 = quantile(Cc, 0.95),
+      .groups = "drop"
+    )
+}
+plot_vpc <- function(pc, title) {
+  # Pre-dose zeros (and the lag window) cannot go on a log axis.
+  ggplot(filter(pc, p05 > 0), aes(time)) +
+    geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+    geom_line(aes(y = p50), colour = "firebrick") +
+    facet_wrap(~geno) +
+    scale_y_log10() +
+    coord_cartesian(ylim = c(10, 10000)) +
+    labs(x = "Time (h)", y = "Plasma fexofenadine (ng/mL)", title = title)
+}
+```
+
+## Figure 2 (OATP1B1 model, 180 mg)
+
+```{r fig2-top, fig.width = 7, fig.height = 3, fig.cap = "Replicates Figure 2 (top) of Jang 2023: single 180 mg oral dose by SLCO1B1 c.521T>C genotype. Shaded: 5th-95th percentile; line: median."}
+plot_vpc(pctl(sim1_single) |> mutate(geno = factor(geno, c("TT", "TC", "CC"))), "OATP1B1 model, single 180 mg")
+```
+
+```{r fig2-bottom, fig.width = 7, fig.height = 3, fig.cap = "Replicates Figure 2 (bottom) of Jang 2023: 180 mg every 12 h for 10 doses by SLCO1B1 c.521T>C genotype."}
+plot_vpc(pctl(sim1_multi) |> mutate(geno = factor(geno, c("TT", "TC", "CC"))), "OATP1B1 model, 180 mg q12h x 10")
+```
+
+## Figure 3 (OATP2B1 model, 60 mg, the fitted dose)
+
+```{r fig3, fig.width = 6, fig.height = 3, fig.cap = "Replicates Figure 3 of Jang 2023: single 60 mg oral dose by SLCO2B1 c.1457C>T genotype group."}
+plot_vpc(pctl(sim2_60), "OATP2B1 model, single 60 mg")
+```
+
+## Figure 5 (OATP2B1 model, 180 mg)
+
+```{r fig5, fig.width = 6, fig.height = 5, fig.cap = "Replicates Figure 5 of Jang 2023: single 180 mg (top) and 180 mg every 12 h for 10 doses (bottom) by SLCO2B1 c.1457C>T genotype group."}
+bind_rows(
+  mutate(pctl(sim2_single), regimen = "Single 180 mg"),
+  mutate(pctl(sim2_multi), regimen = "180 mg q12h x 10")
+) |>
+  mutate(regimen = factor(regimen, c("Single 180 mg", "180 mg q12h x 10"))) |>
+  filter(p05 > 0) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  facet_grid(regimen ~ geno, scales = "free_x") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(10, 10000)) +
+  labs(x = "Time (h)", y = "Plasma fexofenadine (ng/mL)")
+```
+
+# PKNCA validation
+
+Tables 1-4 of the paper report NCA of the 5th, 50th and 95th percentile
+profiles of the VPC (and of the 5%, 50% and 95% confidence bounds of each
+percentile), as mean +/- SD across those nine profiles. The same summary is
+built here from the three percentile profiles of the simulated cohort (the
+confidence-bound dimension needs replicate VPCs and is not reproduced). Dose
+is given to PKNCA in ug, so with concentrations in ng/mL (= ug/L) the
+clearance comes out in L/h and the volume in L.
+
+```{r pknca}
+nca_pctl <- function(sim, start, end, dose_times, label) {
+  conc <- pctl(sim) |>
+    pivot_longer(c(p05, p50, p95), names_to = "profile", values_to = "Cc") |>
+    filter(!is.na(Cc)) |>
+    mutate(treatment = label, id = paste(geno, profile))
+  doses <- expand.grid(id = unique(conc$id), time = dose_times, stringsAsFactors = FALSE) |>
+    left_join(distinct(conc, id, geno, treatment), by = "id") |>
+    mutate(amt = 180000)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + geno + id)
+  dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + geno + id)
+  intervals <- data.frame(
+    start = start, end = end,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, cav = TRUE
+  )
+  intervals_inf <- data.frame(
+    start = start, end = Inf,
+    aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE, vz.obs = TRUE, mrt.obs = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+    intervals = bind_rows(intervals, intervals_inf) |>
+      mutate(across(where(is.logical), ~ coalesce(.x, FALSE)))
+  ))
+  as.data.frame(res$result)
+}
+nca1_single <- nca_pctl(sim1_single, 0, 12, 0, "single")
+nca1_multi <- nca_pctl(sim1_multi, 108, 120, seq(0, 108, by = 12), "multiple")
+nca2_single <- nca_pctl(sim2_single, 0, 12, 0, "single")
+nca2_multi <- nca_pctl(sim2_multi, 108, 120, seq(0, 108, by = 12), "multiple")
+
+# Mean across the three percentile profiles, as the paper averages its nine.
+mean_profiles <- function(res) {
+  res |>
+    filter(!is.na(PPORRES)) |>
+    group_by(treatment, geno, PPTESTCD) |>
+    summarise(PPORRES = mean(PPORRES), .groups = "drop") |>
+    mutate(group = paste(treatment, geno))
+}
+```
+
+## Comparison against published NCA
+
+The single-dose AUC0-t column is compared with PKNCA `auclast` over 0-12 h;
+for multiple dosing the paper's AUC108-120 and cSS,mean are compared with
+`auclast` and `cav` over 108-120 h, and AUC108-inf with `aucinf.obs` from
+108 h.
+
+```{r nca-compare}
+ref_nca <- data.frame(
+  group = c(
+    "single TT", "single TC", "single CC", "multiple TT", "multiple TC", "multiple CC",
+    "single CC", "single CT/TT", "multiple CC", "multiple CT/TT"
+  ),
+  model = c(rep("OATP1B1", 6), rep("OATP2B1", 4)),
+  # Tables 1-4, mean values.
+  half.life = c(2.45, 2.52, 2.83, 1.97, 1.84, 2.09, 2.92, 3.38, 2.92, 3.38),
+  tmax = c(2.00, 2.00, 2.50, 1.84, 1.93, 2.39, 1.72, 1.83, 1.72, 1.79),
+  cmax = c(450.17, 561.64, 770.89, 470.17, 593.83, 846.32, 930.28, 503.06, 994.91, 556.11),
+  auclast = c(2502.56, 3315.74, 5258.51, 2633.14, 3518.62, 5793.46, 5110.29, 2984.28, 5615.91, 3408.81),
+  aucinf.obs = c(2633.93, 3519.09, 5792.42, 2750.95, 3671.18, 6231.77, 5617.20, 3408.37, 6038.29, 3785.38),
+  vz.obs = c(259.19, 200.51, 134.78, 191.14, 145.23, 92.15, 166.90, 334.45, 154.15, 297.87),
+  cl.obs = c(75.87, 56.93, 34.86, 73.41, 54.89, 32.98, 38.89, 67.35, 35.94, 60.01),
+  mrt.obs = c(4.44, 4.73, 5.62, 4.35, 4.54, 5.27, 5.13, 5.82, 5.14, 5.79),
+  cav = c(NA, NA, NA, 219.49, 293.26, 482.70, NA, NA, 468.10, 284.03)
+)
+# Both models have a "CC" genotype, so label each result with its model.
+sim_nca_model <- bind_rows(
+  mutate(bind_rows(mean_profiles(nca1_single), mean_profiles(nca1_multi)), model = "OATP1B1"),
+  mutate(bind_rows(mean_profiles(nca2_single), mean_profiles(nca2_multi)), model = "OATP2B1")
+) |>
+  mutate(group = paste(model, group)) |>
+  # cSS,mean is reported for multiple dosing only.
+  filter(!(PPTESTCD == "cav" & treatment == "single"))
+ref_nca <- ref_nca |> mutate(group = paste(model, group)) |> select(-model)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = select(sim_nca_model, group, PPTESTCD, PPORRES),
+  reference = ref_nca,
+  by = "group",
+  units = c(
+    cmax = "ng/mL", tmax = "h", auclast = "h*ng/mL", aucinf.obs = "h*ng/mL",
+    half.life = "h", cl.obs = "L/h", vz.obs = "L", mrt.obs = "h", cav = "ng/mL"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Mean NCA of the 5th/50th/95th percentile profiles against Jang 2023 Tables 1-4 (mean of nine profiles). Multiple-dose rows: the 108-120 h interval.")
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+```{r nca-gate}
+pct <- as.numeric(sub("%.*", "", sub("^\\+", "", cmp[["% diff"]])))
+exposure_rows <- grepl("^(Cmax|AUC|CL/F|Cavg|MRT)", cmp[["NCA parameter"]])
+# Exposure metrics: centre and robust envelope, not the extreme row (the
+# percentile profiles come from a 200-subject draw per arm).
+stopifnot(
+  sum(exposure_rows) == 55, # Cmax, AUCinf, AUClast, CL/F, MRT x 10 groups + 5 Cavg
+  !anyNA(pct[exposure_rows]),
+  median(abs(pct[exposure_rows])) < 5,
+  quantile(abs(pct[exposure_rows]), 0.9) < 15
+)
+```
+
+Cmax, AUC, CL/F, MRT and cSS,mean reproduce Tables 1-4, including the
+genotype ordering and fold differences. The rows outside 20% are the
+half-life and V/F of the OATP1B1 model after **multiple** dosing. The paper
+reports a shorter half-life after multiple dosing (1.84-2.09 h) than after
+a single dose (2.45-2.83 h), which a linear model cannot produce for the
+same terminal phase. The OATP1B1 model is flip-flop (ka 0.28 1/h, CL/F / V/F
+0.53-1.16 1/h), so a lambda_z fitted to points soon after the peak of the
+108-120 h interval picks up part of the faster elimination exponential.
+PKNCA's automatic point selection uses the later, absorption-limited slope.
+The NCA V/F is `CL/F / lambda_z`, so it moves with the half-life. The
+single-dose half-life and V/F, and all OATP2B1 rows, agree.
+
+## Deterministic exposure check
+
+AUC to infinity for the typical subject must equal `Dose / (CL/F)`, and the
+paper's mean AUC must be in the same range, with the genotype ratios of the
+model.
+
+```{r auc-check}
+typ <- bind_rows(
+  p1 |> transmute(model = "OATP1B1", geno, cl),
+  p2 |> transmute(model = "OATP2B1", geno, cl)
+) |>
+  mutate(
+    auc_model = 180000 / cl,
+    auc_paper = c(2633.93, 3519.09, 5792.42, 5617.20, 3408.37),
+    pct_diff = 100 * (auc_model / auc_paper - 1)
+  )
+knitr::kable(typ, digits = 1, caption = "Typical-value AUC0-inf after 180 mg against Tables 1 and 3.")
+# A mis-transcribed clearance or genotype effect moves these by tens of
+# percent. The paper's means sit above the typical value because they average
+# percentile profiles of a right-skewed (lognormal) distribution.
+stopifnot(all(abs(typ$pct_diff) < 15))
+# Genotype ratios of CL/F: 1 - 0.25 and 1 - 0.54 for OATP1B1; 1.68 for OATP2B1.
+stopifnot(
+  isTRUE(all.equal(p1$cl[2] / p1$cl[1], 0.75)),
+  isTRUE(all.equal(p1$cl[3] / p1$cl[1], 0.46)),
+  isTRUE(all.equal(p2$cl[2] / p2$cl[1], 1.68))
+)
+```
+
+# AUC-AUEC relation (Table 5 and Table 6)
+
+The paper converts AUC to the area under the wheal-area inhibition effect
+curve with a Weibull model fitted to simulations of the group's earlier
+fexofenadine PK-PD model (Jang 2023, J Pharm Investig 53:427):
+
+`AUEC = A - B * exp(-C * AUC^D)`, AUC in h*ng/mL, AUEC in h*%.
+
+Table 5 prints the formula as "A - Bx exp(...)"; the "x" is a multiplication
+sign, since multiplying by AUC gives AUEC values of order -10^6.
+
+```{r auec}
+weibull_auec <- function(auc, A = 1846.55, B = 2028.31, C = 0.03, D = 0.45) {
+  A - B * exp(-C * auc^D)
+}
+tab6 <- data.frame(
+  model = c("OATP1B1", "OATP1B1", "OATP1B1", "OATP2B1", "OATP2B1"),
+  geno = c("TT", "TC", "CC", "CC", "CT/TT"),
+  auc_table = c(2633.93, 3519.09, 5792.42, 5617.20, 3408.37),
+  auec_table6 = c(1065.48, 1163.73, 1328.94, 1319.04, 1152.91)
+) |>
+  mutate(
+    auec_printed_constants = weibull_auec(auc_table),
+    pct_diff = 100 * (auec_printed_constants / auec_table6 - 1),
+    # C that reproduces each Table 6 value exactly with A, B, D as printed.
+    c_implied = -log((1846.55 - auec_table6) / 2028.31) / auc_table^0.45
+  )
+knitr::kable(tab6, digits = 4, caption = "Weibull AUEC at the Table 1/3 single-dose AUC0-inf against Table 6.")
+stopifnot(all(abs(tab6$pct_diff) < 10))
+```
+
+With the constants as printed, AUEC is 4-6% above Table 6. Every Table 6
+value is reproduced by C = 0.0276-0.0277, within the printed 95% CI
+(0.02-0.03); C is printed to two decimals only, which accounts for the
+difference. The genotype ordering and fold differences (1.25-fold across
+SLCO1B1 genotypes, 0.87-fold for SLCO2B1 carriers) are unaffected.
+
+# Assumptions and deviations
+
+* **Formula 3 and Formula 4 typesetting.** Both CL/F formulas print
+  `tvV/F` and `eta V/F` on the right-hand side. The models use `tvCL/F` and
+  `eta CL/F`: the tabulated `tvCL/F` and the NCA CL/F of Tables 1 and 3
+  (75.87 / 56.93 / 34.86 L/h; 38.89 / 67.35 L/h) match only that reading.
+  Formula 2 is also labelled "OATP1B1 model" although it uses the SLCO2B1
+  genotype; it belongs to the OATP2B1 model.
+* **V/F genotype term of the OATP2B1 model.** Table S7 labels the row
+  "dV/FdSLCO2B1 CC", but Formula 2 applies it to carriers (CT/TT = 1). The
+  model follows Formula 2: it is the only reading in which carriers have the
+  larger V/F that Table 3 (334.45 vs 166.90 L) and the text ("V/F differed by
+  up to 2.00-fold", higher in carriers) report.
+* **Residual error.** "Log-additive" in Phoenix NLME is `C * exp(eps)`; the
+  reported epsilon (0.11, 0.13) is taken as the standard deviation on the log
+  scale and encoded as `lnorm(expSd)`.
+* **IIV precision.** Diagonal variances use (IIV% / 100)^2 from the IIV%
+  column, which rounds to every printed omega^2 (chunk `iiv-precision`). The
+  OATP2B1 V/F-CL/F covariance has no higher-precision column and is used as
+  printed (0.09), giving a correlation of 0.95.
+* **Pseudo-individual data.** Both models were fitted to profiles digitised
+  from published group means +/- SD, so the IIV and residual variances are
+  properties of that digitisation and not of a real population.
+* **AUC-AUEC relation.** Kept out of the model files because the paper
+  applies it to NCA AUC summaries; it is not a time-course model. Table 5's
+  C = 0.03 is rounded (section above).
+* **NCA summary.** The paper's nine-profile summary (three percentiles times
+  three confidence bounds) is approximated with the three percentile
+  profiles of one 200-subject simulation per arm.
+* **Dose extrapolation.** As in the paper, the OATP2B1 model fitted at
+  60 mg is simulated at 180 mg on the basis of fexofenadine dose linearity
+  over 10-800 mg.

@@ -1,0 +1,29 @@
+names:
+- CONMED_STEROID_SPARING
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was assigned a steroid-sparing immunosuppressive protocol
+  (corticosteroids administered for a short period -- typically <= 7-14 days post-transplant
+  -- as opposed to a continuous-steroid regimen); 0 = subject was on a continuous-corticosteroid
+  regimen. Time-fixed per subject (the protocol is assigned at the transplantation
+  date and does not change during the analysis window). Operationally a centre-level
+  attribute in source datasets where the protocol is determined by the transplanting
+  centre (Passey 2011) or a per-subject protocol decision in other datasets.
+reference_category: 0 (continuous-corticosteroid regimen; non-sparing protocol).
+example_models: Passey_2011_tacrolimus.R
+notes: 'Companion to `CONMED_STEROID` (which captures concurrent / baseline corticosteroid
+  USE; `CONMED_STEROID_SPARING` captures the protocol-level decision to MINIMIZE corticosteroid
+  use). The two coexist in the same dataset when needed: a steroid-sparing patient
+  still has `CONMED_STEROID = 1` during days 1-7 post-transplant (the short-duration
+  administration window) and `CONMED_STEROID = 0` thereafter. The Passey 2011 binary
+  indicator collapses both phases into a single time-invariant per-subject attribute
+  via the centre-level assignment; document the per-model temporal interpretation
+  in `covariateData[[CONMED_STEROID_SPARING]]$notes`. Distinct from `PRICORT` (pre-study
+  corticosteroid history) and from `HCT_COND_RIC` (reduced-intensity conditioning
+  regimen for HSC transplantation, which is a different protocol axis). Future models
+  that distinguish the specific duration of steroid administration (e.g. 7 days vs
+  14 days vs 30 days) should register companion canonicals rather than overloading
+  `CONMED_STEROID_SPARING`.'
+gloss: canonical for steroid-sparing immunosuppression-protocol indicator
+section: Concomitant / prior medication

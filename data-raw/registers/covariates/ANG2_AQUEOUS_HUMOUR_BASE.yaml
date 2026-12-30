@@ -1,0 +1,25 @@
+names:
+- ANG2_AQUEOUS_HUMOUR_BASE
+type: continuous
+scope: specific
+units: ng/L
+description: Free (drug-unbound) angiopoietin-2 (Ang-2) concentration in the aqueous
+  humour of the treated eye, measured before the first intravitreal dose and held
+  time-fixed per subject. Sets the initial condition and production rate of the aqueous-humour
+  Ang-2 state in indirect-response models of intravitreal anti-Ang-2 therapy.
+source_aliases:
+- alias: BASE5
+  note: '`BASE5` -- Diack 2024 (doi:10.1167/tvst.13.11.13) NONMEM data item, ''AH
+    free Ang-2 at baseline (ng/L)'' (Supplementary Table S2).'
+  from: bullet
+example_models: Diack_2024_faricimab_ang2.R
+notes: 'Reference: subject-specific measured baseline. Reference values observed:
+  mean 11.4 ng/L (SD 9.95), DME 13.4, nAMD 8.11 ng/L (Diack 2024 Supplementary Table
+  S3). Units: equivalently pg/mL. Angiopoietin-2, not angiotensin II (whose ratio
+  to angiotensin I is the `ang2_ang1_ratio` compartment). `_BASE` and the spelled-out
+  specimen for the reasons given under `VEGFA_AQUEOUS_HUMOUR_BASE`. Pairs with `ANG2_AQUEOUS_HUMOUR_BASE_MISSING`.
+  A baseline below the assay LLOQ (46 of the Diack 2024 baselines) is a measured value
+  for this column only if the analysis imputed one; document the handling per model.'
+gloss: canonical for observed baseline free angiopoietin-2 concentration in aqueous
+  humour (time-fixed)
+section: Cardiometabolic / target biomarkers

@@ -71,7 +71,7 @@ Papachristos_2020_bevacizumab_pkpd <- function() {
 
     # PD parameters (immediate-response Imax model on free VEGF-A)
     le0    <- log(684);   label("Baseline free VEGF-A concentration for a wild-type adult (ng/L)")  # Table 3 row E0pop
-    imaxv  <- 0.951;      label("Maximal fractional inhibition of free VEGF-A (fraction)")        # Table 3 row Imaxpop
+    imax_vegf  <- 0.951;      label("Maximal fractional inhibition of free VEGF-A (fraction)")        # Table 3 row Imaxpop
     lic50  <- log(29.1);  label("Bevacizumab concentration producing 50% Imax (mg/L)")           # Table 3 row IC50pop
 
     # Allometric / SNP covariate effects on log-CL
@@ -105,7 +105,7 @@ Papachristos_2020_bevacizumab_pkpd <- function() {
     # Individual PD parameters
     e0  <- exp(le0 + etale0)
     ic50 <- exp(lic50)
-    imax <- imaxv
+    imax <- imax_vegf
 
     # Two-compartment linear PK with IV-infusion dosing into central
     kel <- cl / vc

@@ -93,9 +93,9 @@ review.
 | `etalvc` (IIV Vc = 29.8% CV)          | 0.08508        | Table 3 final model, "Interindividual variability (%): V_C"  |
 | `etalq`  (IIV Q  = 77.0% CV)          | 0.46556        | Table 3 final model, "Interindividual variability (%): Q"    |
 | `etalvp` (IIV Vp = 38.9% CV)          | 0.14091        | Table 3 final model, "Interindividual variability (%): V_P"  |
-| `addSdAdult` (Adults additive)        | 0.166 ng/mL    | Table 3 final model, "Residual errors: Adults: Additive"     |
-| `propSdAdult` (Adults proportional)   | 0.499 (49.9%)  | Table 3 final model, "Residual errors: Adults: Proportional" |
-| `addSdChild` (Children additive)      | 0.359 ng/mL    | Table 3 final model, "Residual errors: Children: Additive"   |
+| `addSd_adult` (Adults additive)        | 0.166 ng/mL    | Table 3 final model, "Residual errors: Adults: Additive"     |
+| `propSd_adult` (Adults proportional)   | 0.499 (49.9%)  | Table 3 final model, "Residual errors: Adults: Proportional" |
+| `addSd_child` (Children additive)      | 0.359 ng/mL    | Table 3 final model, "Residual errors: Children: Additive"   |
 | Equation: `CL = CL_pop * (WT/70)^0.75 * (CRCL/100)^0.453` | n/a | Equation 6 (final-model CL) |
 | Equation: `Vc = Vc_pop * (WT/70)^1`   | n/a            | Equation 7 (final-model Vc; with the Equation 3 allometric form) |
 | Equation: `Q  = Q_pop  * (WT/70)^0.75` | n/a           | Equation 2 (allometric clearance form, applied to Q)         |

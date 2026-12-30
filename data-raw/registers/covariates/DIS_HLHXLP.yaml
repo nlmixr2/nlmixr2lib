@@ -1,0 +1,21 @@
+names:
+- DIS_HLHXLP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with hemophagocytic lymphohistiocytosis (HLH) or X-linked
+  lymphoproliferative disease (XLP), 0 = any other indication pooled in the source
+  analysis. Time-fixed per subject. The two diagnoses are pooled into one indicator
+  because the source analyses that use it treat them as a single disease group.
+reference_category: 0 (neither HLH nor XLP; the complement group is paper-defined
+  -- for Schreib 2024 the reference is every other hematopoietic-stem-cell-transplantation
+  indication in the cohort).
+example_models: Schreib_2024_busulfan.R
+notes: 'Splitting into separate `DIS_HLH` and `DIS_XLP` columns was considered and
+  declined: the founding source pools the two into one 14-patient diagnosis group
+  and estimates a single coefficient, so a split cannot be sourced from it. Register
+  `DIS_HLH` / `DIS_XLP` separately only if a future source estimates them apart. Scope:
+  specific because the complement reference category is paper-defined.'
+gloss: canonical for hemophagocytic lymphohistiocytosis / X-linked lymphoproliferative
+  disease indicator
+section: Disease state (cross-population indicators)

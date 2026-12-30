@@ -1,0 +1,477 @@
+---
+title: "Gamithromycin against Pasteurella multocida in a neutropenic murine lung infection model (Yang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gamithromycin against Pasteurella multocida in a neutropenic murine lung infection model (Yang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yang 2019 infected neutropenic female ICR mice intratracheally with
+*Pasteurella multocida* NM-5-7, started subcutaneous gamithromycin treatment
+about 3 h after inoculation (when lung burden reached 6.12 +/- 0.08 log10
+CFU/lung), and measured the 24 h change in lung bacterial burden across 16
+fractionated dosing regimens (1, 3, 6, and 9 mg/kg given every 6, 8, 12, or
+24 h; total daily dose 1 to 36 mg/kg/24 h). The relationship between the
+free-drug plasma PK/PD index and antibacterial effect was described with an
+inhibitory effect Imax model (Materials and Methods, "PK/PD Integration and
+Modeling"):
+
+```
+E = E0 - Imax * X / (IC50 + X)
+```
+
+where `E` is the signed 24 h change in lung bacterial count (treated mice at
+24 h minus initial untreated controls at 0 h, in log10 CFU/lung; positive = net
+growth, negative = net kill) and `X` is the PK/PD index. Across the three
+indices evaluated (`fAUC0-24/MIC`, `R^2 = 0.9624`; `fCmax/MIC`, `R^2 = 0.9424`;
+`%T > MIC`, `R^2 = 0.8725`), Yang 2019 selected `fAUC0-24/MIC` and reported
+parameter estimates for it in Table 4 (`E0 = 3.38` log10 CFU/lung,
+`Imax = 8.81` log10 CFU/lung, `IC50 = 91.25` h).
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2019_gamithromycin_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yang_2019_gamithromycin_mouse"))$description`
+* Article: <https://doi.org/10.3389/fphar.2019.01090> (PMCID: PMC6798029, open access)
+
+## How exposure enters
+
+Yang 2019 analysed unbound plasma gamithromycin concentrations
+non-compartmentally in WinNonlin 5.2.1 (Table 3) and published no structural
+PK model. The packaged model therefore has no PK ODEs; exposure enters through
+two covariates:
+
+| Covariate | Meaning | Units | How used in `model()` |
+|---|---|---|---|
+| `AUC_GAMITHROMYCIN` | Total gamithromycin plasma AUC0-24 of the daily regimen | `ug*h/mL` (`mg*h/L`) | Multiplied by `fu = 0.728` and divided by `MIC` |
+| `MIC` | Gamithromycin MIC against the challenge *P. multocida* isolate in mouse serum | `ug/mL` (`mg/L`) | Denominator of `pkpd_index <- fu * AUC_GAMITHROMYCIN / MIC` |
+
+The unbound fraction `fu = 0.728` is fixed from the measured mouse plasma
+protein binding of 27.2 +/- 1.8% (Table 2). The model returns both the fitted
+24 h change `dlog10cfu` and the resulting 24 h burden
+`log_cfu = log10_cfu0 + dlog10cfu`, with `log10_cfu0 = 6.12` log10 CFU/lung
+fixed at the mean baseline lung count at the start of therapy.
+
+# Population
+
+The study used specific-pathogen-free (SPF) female ICR mice (6 weeks old,
+33-37 g) rendered neutropenic (neutrophil count < 100/mm^3) with
+intraperitoneal cyclophosphamide (150 mg/kg daily for 4 days plus 100 mg/kg on
+day 5). The pharmacodynamic dose-fractionation cohort comprised 54 mice
+(16 treatment groups of n = 3 mice each, plus n = 3 untreated controls at 0 h
+and n = 3 at 24 h). Untreated controls grew from 6.12 +/- 0.08 to
+8.91 +/- 0.03 log10 CFU/lung over 24 h (+2.79 log10 CFU/lung). A separate
+neutropenic lung-infected cohort supplied single-dose plasma PK at 1, 3, 6, and
+9 mg/kg subcutaneously (n = 5 per time point across 12 sampling times from
+0.083 to 24 h; 3-4 retro-orbital blood samples per mouse).
+
+The same information is stored programmatically in
+`readModelDb("Yang_2019_gamithromycin_mouse")()$population`:
+
+```{r population}
+p <- readModelDb("Yang_2019_gamithromycin_mouse")()$population
+str(
+  p[c("species", "n_subjects", "age_range", "weight_range", "sex_female_pct", "dose_range")],
+  max.level = 1,
+  width = 78
+)
+```
+
+## Susceptibility, plasma protein binding, and single-dose PK
+
+Yang 2019 Table 1 reports gamithromycin MICs against *P. multocida* NM-5-7 (the
+challenge strain) and six clinical isolates (NU01-NU06) in Mueller-Hinton broth
+(MHB), adult bovine serum, and mouse serum:
+
+```{r table1}
+table1 <- tibble::tribble(
+  ~strain,     ~mhb, ~bovine_serum, ~mouse_serum,
+  "NM-5-7",    0.5,  0.0313,        0.15,
+  "NU01",      1.0,  0.0313,        0.075,
+  "NU02",      0.5,  0.0313,        0.075,
+  "NU03",      1.0,  0.0625,        0.15,
+  "NU04",      0.5,  0.0313,        0.075,
+  "NU05",      0.5,  0.0313,        0.15,
+  "NU06",      1.0,  0.0313,        0.075
+)
+table1 |>
+  dplyr::rename(
+    "P. multocida strain" = strain,
+    "MHB MIC (ug/mL)" = mhb,
+    "Bovine serum MIC (ug/mL)" = bovine_serum,
+    "Mouse serum MIC (ug/mL)" = mouse_serum
+  ) |>
+  knitr::kable(caption = "Gamithromycin MICs against P. multocida (Yang 2019 Table 1).")
+```
+
+Plasma protein binding in ICR mouse plasma across 0.01, 0.04, 1, and 4 ug/mL
+(three plasma lots, ultrafiltration; Table 2) averaged 27.2 +/- 1.8%, giving
+`fu = 0.728`. Table 3 reports the non-compartmental unbound plasma PK after
+single subcutaneous doses, together with the implied total plasma `AUC0-24`
+(`fAUC0-24 / 0.728`) and single-dose `fAUC0-24 / MIC` against NM-5-7
+(`MIC = 0.15 ug/mL`):
+
+```{r table3}
+fu_mouse <- 0.728
+mic_nm57 <- 0.15
+
+table3 <- tibble::tribble(
+  ~dose_mgkg, ~ft_half, ~tmax, ~fcmax, ~fauc0_24,
+  1,          13.64,    0.25,  0.55,   0.86,
+  3,           9.07,    0.17,  1.65,   2.37,
+  6,           9.43,    0.17,  3.40,   6.33,
+  9,           8.04,    0.17,  5.69,   8.42
+) |>
+  dplyr::mutate(
+    total_auc0_24 = fauc0_24 / fu_mouse,
+    fauc_mic = fauc0_24 / mic_nm57
+  )
+
+table3 |>
+  dplyr::mutate(
+    total_auc0_24 = round(total_auc0_24, 2),
+    fauc_mic = round(fauc_mic, 2)
+  ) |>
+  dplyr::rename(
+    "Single s.c. dose (mg/kg)" = dose_mgkg,
+    "f t1/2 (h)" = ft_half,
+    "Tmax (h)" = tmax,
+    "f Cmax (ug/mL)" = fcmax,
+    "f AUC0-24 (ug*h/mL)" = fauc0_24,
+    "Implied total AUC0-24 (ug*h/mL)" = total_auc0_24,
+    "f AUC0-24/MIC for NM-5-7 (h)" = fauc_mic
+  ) |>
+  knitr::kable(
+    caption = "Unbound plasma NCA parameters after single s.c. doses (Yang 2019 Table 3) and derived total AUC0-24 and fAUC0-24/MIC."
+  )
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Yang_2019_gamithromycin_mouse.R` and collected
+below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `dlog10cfu = e0 - imax * pkpd_index / (ic50 + pkpd_index)` | n/a | Materials and Methods, "PK/PD Integration and Modeling" |
+| `e0` | `3.38` log10 CFU/lung | Table 4, row `E 0 (log10 CFU/lung)` |
+| `limax` (`imax`) | `log(8.81)` (`8.81` log10 CFU/lung) | Table 4, row `I max (log10 CFU/lung)` |
+| `lic50` (`ic50`) | `log(91.25)` (`91.25` h) | Table 4, row `IC 50 (h)` |
+| `fu` | `0.728` (fixed) | Table 2 and Results: mean plasma protein binding `27.2 +/- 1.8%` (`1 - 0.272`) |
+| `log10_cfu0` | `6.12` log10 CFU/lung (fixed) | Results, "PK/PD Integration and Modeling" (`6.12 +/- 0.08` log10 CFU/lung at 0 h) |
+| `addSd` | `0` log10 CFU/lung (fixed) | Not reported; Table 4 and Figure 3 report `R^2 = 0.9624` only |
+| `MIC` (NM-5-7, mouse serum) | `0.15` ug/mL | Table 1 and Abstract |
+| `fAUC0-24` (single s.c. doses) | `0.86`, `2.37`, `6.33`, `8.42` ug*h/mL | Table 3 |
+| `fAUC0-24/MIC` targets (`E = 0, -1, -2, -3`) | `56.77`, `90.18`, `143.06`, `239.44` h | Table 4 and Abstract |
+
+# Simulation helper
+
+```{r solve-helper}
+mod <- rxode2::rxode(readModelDb("Yang_2019_gamithromycin_mouse"))
+
+# The model has no between-animal variability, so rxode2's "without 'omega'"
+# warning for a multi-subject solve is expected; muffle only that warning.
+rx_solve <- function(model, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(model, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Solve the packaged model across total plasma AUC0-24 and MIC vectors.
+solve_exposure <- function(total_auc, mic = mic_nm57) {
+  n <- max(length(total_auc), length(mic))
+  ev <- data.frame(
+    id = seq_len(n),
+    time = 24,
+    evid = 0,
+    amt = 0,
+    AUC_GAMITHROMYCIN = rep_len(total_auc, n),
+    MIC = rep_len(mic, n)
+  )
+  out <- rx_solve(mod, ev)
+  if (!"id" %in% names(out)) out$id <- 1L
+  out <- out[order(out$id), , drop = FALSE]
+  stopifnot(nrow(out) == n, !anyNA(out$dlog10cfu), !anyNA(out$log_cfu))
+  out
+}
+
+# Convenience wrapper when specifying the free index X = fAUC0-24/MIC directly.
+solve_index <- function(x, mic = mic_nm57) {
+  solve_exposure(total_auc = x * mic / fu_mouse, mic = mic)
+}
+```
+
+# Verifying Table 4 PK/PD targets
+
+Table 4 prints both the fitted inhibitory Imax parameters (`E0 = 3.38`,
+`Imax = 8.81`, `IC50 = 91.25` h) and the `fAUC0-24/MIC` ratios required for
+bacteriostatic action (`E = 0`), 1-log10 kill (`E = -1`), 2-log10 kill
+(`E = -2`), and 3-log10 kill (`E = -3`). Feeding those four published target
+indices through the packaged model and comparing them against the exact closed-form
+inversion `X = IC50 * (E0 - E) / (Imax - (E0 - E))` confirms both the equation
+form and the parameter transcription:
+
+```{r table4-targets}
+ini <- mod$iniDf
+par <- setNames(ini$est, ini$name)
+e0_est <- par[["e0"]]
+imax_est <- exp(par[["limax"]])
+ic50_est <- exp(par[["lic50"]])
+
+targets <- tibble::tribble(
+  ~endpoint,          ~target_effect, ~published_index,
+  "Bacteriostatic",    0,              56.77,
+  "1-log10 kill",     -1,              90.18,
+  "2-log10 kill",     -2,             143.06,
+  "3-log10 kill",     -3,             239.44
+) |>
+  dplyr::mutate(
+    inverted_index = ic50_est * (e0_est - target_effect) / (imax_est - (e0_est - target_effect)),
+    pct_diff_index = 100 * (inverted_index - published_index) / published_index,
+    predicted_at_published = solve_index(published_index)$dlog10cfu,
+    predicted_log_cfu = solve_index(published_index)$log_cfu
+  )
+
+# Deterministic verification: printed Table 4 targets agree with the exact
+# inversion to within 0.1% (two-decimal rounding of E0, Imax, IC50), and
+# feeding the printed targets through rxSolve returns the target effects within
+# 0.002 log10 CFU/lung.
+stopifnot(
+  all(abs(targets$pct_diff_index) < 0.1),
+  all(abs(targets$predicted_at_published - targets$target_effect) < 0.002)
+)
+
+# Boundary checks: zero exposure returns E0 = 3.38; very high exposure
+# approaches E0 - Imax = -5.43.
+zero_out <- solve_index(0)
+high_out <- solve_index(1e6)
+stopifnot(
+  abs(zero_out$dlog10cfu - 3.38) < 1e-9,
+  abs(zero_out$log_cfu - (6.12 + 3.38)) < 1e-9,
+  abs(high_out$dlog10cfu - (3.38 - 8.81)) < 1e-3
+)
+
+targets |>
+  dplyr::mutate(
+    inverted_index = round(inverted_index, 2),
+    pct_diff_index = round(pct_diff_index, 2),
+    predicted_at_published = round(predicted_at_published, 3),
+    predicted_log_cfu = round(predicted_log_cfu, 2)
+  ) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Target E (log10 CFU/lung)" = target_effect,
+    "Table 4 fAUC0-24/MIC (h)" = published_index,
+    "Inverted from model (h)" = inverted_index,
+    "Index diff (%)" = pct_diff_index,
+    "Model E at Table 4 target" = predicted_at_published,
+    "Predicted 24 h log10 CFU/lung" = predicted_log_cfu
+  ) |>
+  knitr::kable(
+    caption = "Verification of Yang 2019 Table 4 fAUC0-24/MIC targets against the packaged model."
+  )
+```
+
+# Replicating Figure 3
+
+Figure 3 of Yang 2019 plots the 24 h change in lung *P. multocida* NM-5-7
+burden (`E`, log10 CFU/lung) against `fAUC0-24/MIC` over 0 to 240 h (`R^2 =
+0.9624`). The curve starts at `E = 3.38` at `X = 0`, crosses bacteriostasis
+(`E = 0`) at 56.8 h, and reaches `E = -3.00` at 239.6 h, matching the Figure 3
+panel across the full axis. The four single-dose (q24h) exposures from Table 3
+(`fAUC0-24/MIC = 5.73, 15.80, 42.20, 56.13` h) and the four Table 4 targets are
+marked on the curve:
+
+```{r figure-3}
+x_grid <- seq(0, 240, length.out = 200)
+fig3 <- data.frame(
+  fauc_mic = x_grid,
+  dlog10cfu = solve_index(x_grid)$dlog10cfu
+)
+
+q24_pts <- table3 |>
+  dplyr::mutate(
+    dlog10cfu = solve_exposure(total_auc0_24, mic = mic_nm57)$dlog10cfu,
+    label = paste0(dose_mgkg, " mg/kg q24h")
+  )
+
+ggplot(fig3, aes(fauc_mic, dlog10cfu)) +
+  geom_hline(yintercept = c(0, -1, -2, -3), linetype = "dashed", colour = "grey75") +
+  geom_line(colour = "blue", linewidth = 0.9) +
+  geom_point(
+    data = targets,
+    aes(published_index, target_effect),
+    colour = "firebrick",
+    size = 2.5
+  ) +
+  geom_point(
+    data = q24_pts,
+    aes(fauc_mic, dlog10cfu),
+    shape = 1,
+    size = 2.8,
+    stroke = 0.9
+  ) +
+  coord_cartesian(xlim = c(0, 240), ylim = c(-3, 4)) +
+  scale_x_continuous(breaks = seq(0, 240, by = 40)) +
+  scale_y_continuous(breaks = seq(-3, 4, by = 1)) +
+  labs(
+    x = "fAUC0-24/MIC (h)",
+    y = "E (log10 CFU/lung)",
+    title = "Figure 3 -- Inhibitory Imax relationship between fAUC0-24/MIC and 24 h lung effect",
+    caption = paste(
+      "Replicates the fitted curve of Figure 3 of Yang 2019 (R^2 = 0.9624).",
+      "Solid red points: Table 4 targets (E = 0, -1, -2, -3);",
+      "open circles: Table 3 single-dose q24h exposures on the fitted curve."
+    )
+  ) +
+  theme_bw()
+```
+
+# Exposure-response across Table 1 isolates and cattle dose scaling
+
+Because exposure enters as separate `AUC_GAMITHROMYCIN` and `MIC` covariates,
+the packaged model can be evaluated directly across the mouse-serum MIC range
+observed for the six clinical *P. multocida* isolates in Table 1 (`0.075` and
+`0.15` ug/mL):
+
+```{r mic-sensitivity}
+auc_grid <- seq(0, 55, length.out = 150)
+mic_df <- dplyr::bind_rows(
+  data.frame(
+    total_auc = auc_grid,
+    mic = 0.075,
+    strain_group = "MIC = 0.075 ug/mL (NU01, NU02, NU04, NU06)",
+    dlog10cfu = solve_exposure(auc_grid, mic = 0.075)$dlog10cfu
+  ),
+  data.frame(
+    total_auc = auc_grid,
+    mic = 0.15,
+    strain_group = "MIC = 0.15 ug/mL (NM-5-7, NU03, NU05)",
+    dlog10cfu = solve_exposure(auc_grid, mic = 0.15)$dlog10cfu
+  )
+)
+
+# Halving the MIC halves the total plasma AUC0-24 required for any given effect.
+auc_static_015 <- targets$inverted_index[1] * 0.15 / fu_mouse
+auc_static_0075 <- targets$inverted_index[1] * 0.075 / fu_mouse
+stopifnot(
+  abs(solve_exposure(auc_static_015, mic = 0.15)$dlog10cfu) < 1e-6,
+  abs(solve_exposure(auc_static_0075, mic = 0.075)$dlog10cfu) < 1e-6,
+  abs(auc_static_015 / auc_static_0075 - 2) < 1e-9
+)
+
+ggplot(mic_df, aes(total_auc, dlog10cfu, colour = strain_group)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(-3.5, 4)) +
+  labs(
+    x = "Total plasma AUC0-24 (ug*h/mL)",
+    y = "24 h change in lung burden (log10 CFU/lung)",
+    colour = "Mouse serum MIC (Table 1)",
+    title = "Predicted 24 h lung response vs total plasma AUC0-24 by isolate MIC"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+In the Discussion, Yang 2019 scales the four murine `fAUC0-24/MIC` targets to
+predicted daily cattle dosages via
+`Dose = [Cl * (fAUC0-24/MIC) * MIC90] / (F * fu)` using cattle PK from Huang
+et al. (2010) (`Cl = 712 mL/kg/h = 0.712 L/kg/h`, `fu = 0.74`, `F = 1`) and
+the 26-fold MHB-to-bovine-serum MIC reduction (`1 / 26 = 0.03846 ug/mL` from
+MHB `MIC90 = 1 ug/mL`):
+
+```{r cattle-dose}
+cattle <- targets |>
+  dplyr::mutate(
+    published_cattle_dose = c(2.10, 3.34, 5.29, 8.86),
+    reconstructed_dose = 0.712 * published_index * (1 / 26) / (1 * 0.74),
+    pct_diff = 100 * (reconstructed_dose - published_cattle_dose) / published_cattle_dose
+  )
+
+stopifnot(all(abs(cattle$pct_diff) < 0.2))
+
+cattle |>
+  dplyr::mutate(
+    reconstructed_dose = round(reconstructed_dose, 2),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::select(endpoint, published_index, published_cattle_dose, reconstructed_dose, pct_diff) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Table 4 fAUC0-24/MIC (h)" = published_index,
+    "Discussion cattle dose (mg/kg)" = published_cattle_dose,
+    "Reconstructed dose (mg/kg)" = reconstructed_dose,
+    "Diff (%)" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Reproduction of the Yang 2019 Discussion cattle daily-dose projection from the Table 4 targets."
+  )
+```
+
+# PKNCA
+
+There is no PKNCA section. Yang 2019 analysed mouse plasma concentrations
+non-compartmentally in WinNonlin 5.2.1 (Table 3) and published no structural PK
+model, so the packaged model contains no concentration-time ODE component to
+run an NCA on. The Table 3 non-compartmental exposures enter through the
+`AUC_GAMITHROMYCIN` covariate (scaled by `fu = 0.728` from Table 2 and divided
+by `MIC` from Table 1) and are verified against Table 4 and Figure 3 above.
+
+# Assumptions and deviations
+
+* **No structural PK component.** Yang 2019 reported only non-compartmental
+  unbound plasma parameters per single dose (Table 3: `f t1/2` 8.04-13.64 h,
+  `Tmax` 0.17-0.25 h, `f Cmax` 0.55-5.69 ug/mL, `f AUC0-24` 0.86-8.42 ug*h/mL)
+  and printed no compartmental PK estimates. Exposure therefore enters as the
+  total plasma covariate `AUC_GAMITHROMYCIN` rather than from a dosing ODE.
+* **Total plasma AUC covariate with fixed murine `fu`.** Because Table 2
+  reports mouse plasma protein binding (27.2 +/- 1.8%), `fu = 0.728` is carried
+  as a fixed parameter in `ini()` and `AUC_GAMITHROMYCIN` takes total plasma
+  AUC0-24 (`ug*h/mL`, equivalent to `mg*h/L`). To drive the model directly from
+  an already-unbound `fAUC0-24` (such as Table 3), divide by `0.728` before
+  supplying `AUC_GAMITHROMYCIN`, or set `fu = 1` in a copy of the model.
+* **`fCmax/MIC` and `%T > MIC` fits are not packaged.** Yang 2019 plotted a
+  fitted curve for `fCmax/MIC` (`R^2 = 0.9424`, Figure 4) and reported
+  `R^2 = 0.8725` for `%T > MIC` in the Discussion, but printed parameter
+  estimates only for the selected index `fAUC0-24/MIC` (Table 4). Because the
+  Figure 4 curve covers only a truncated `fCmax/MIC` range (0-48) well short of
+  its lower asymptote, `Imax` and `IC50` are not separately identifiable from
+  the plotted curve alone.
+* **No variability or residual error.** Yang 2019 reported only `R^2 = 0.9624`
+  for the nonlinear regression, with no standard errors, between-animal
+  variability, or residual SD. There are no `eta` parameters and `addSd` is
+  fixed at 0 for deterministic typical-value simulation.
+* **Minor typographical discrepancies in the source.**
+  - Methods ("In Vitro Binding of Gamithromycin to Plasma Proteins") lists the
+    second spiked concentration as `0.4 ug/mL`, whereas Table 2 lists
+    `0.04 ug/mL`. Both fall well within the concentration-independent binding
+    range (25.3-29.7%, mean 27.2%).
+  - Figures 3 and 4 label the y-axis `E(Log 10 CFU/mL)`, whereas Materials and
+    Methods, Figure 2, and Table 4 consistently express lung burden in
+    `log10 CFU/lung`. The model uses `log10 CFU/lung`.
+  - Figure 4 labels the x-axis `f Cmax>MIC`, whereas the caption and text refer
+    to the ratio `f Cmax/MIC`.
+  - Results ("PK/PD Integration and Modeling") writes that the maximum
+    antibacterial effect "was reduced to a rate of 2.33 +/- 0.05 log10 CFU per
+    lung 24 h after treatment"; Figures 2 and 3 confirm this value is a
+    **2.33 log10 CFU/lung reduction** (`E = -2.33`, i.e., ~3.79 log10 CFU/lung
+    remaining from the 6.12 baseline), not an absolute final count of 2.33.
+* **Supplements and errata.** No supplementary material accompanies PMC6798029,
+  and the EuropePMC JATS XML carries `is-retracted = no` with no correction
+  notice recorded as of 2026-12-19.

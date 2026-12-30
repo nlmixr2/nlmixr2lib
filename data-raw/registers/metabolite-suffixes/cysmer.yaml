@@ -1,0 +1,8 @@
+names:
+- cysmer
+role: Combined acetaminophen cysteine + mercapturate compartment used by CYP2E1-oxidation
+  popPK models that lump the two oxidation metabolites (the species are in rapid equilibrium
+  with overlapping disposition).
+example_models: vanRongen_2016_acetaminophen.R
+gloss: canonical APAP cysteine+mercapturate suffix
+section: Metabolite / sibling-drug / payload suffixes

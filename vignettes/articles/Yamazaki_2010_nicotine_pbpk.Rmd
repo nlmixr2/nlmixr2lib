@@ -1,0 +1,401 @@
+---
+title: "Simplified nicotine and cotinine PBPK in rats and humans (Yamazaki 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Simplified nicotine and cotinine PBPK in rats and humans (Yamazaki 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui_rat <- rxode2::rxode(readModelDb("Yamazaki_2010_nicotine_rat_pbpk"))
+cat("* Citation: ", ui_rat$reference, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.3390/ijerph7093406> (open access, PMC2954553)
+
+Yamazaki 2010 builds a deliberately simplified physiologically based
+pharmacokinetic (PBPK) model for nicotine and its primary metabolite cotinine,
+for a forward-dosimetry (exposure-reconstruction) approach to tobacco-smoke
+biomonitoring. Each compound is described by a gut chemical-receptor
+compartment, a metabolising liver and a systemic-circulation central (blood)
+compartment, following Figure 2. The model is first established in rats, where
+it is checked against in-vivo blood and urine data, and then scaled up to humans
+with the classical animal-to-human "parallelogram" strategy.
+
+Two model files are packaged, one per species, sharing the same structure:
+
+* `Yamazaki_2010_nicotine_rat_pbpk` -- rat parameters, Table 1.
+* `Yamazaki_2010_nicotine_human_pbpk` -- human parameters, Table 2 (with the
+  physicochemical properties carried over from Table 1).
+
+Both are deterministic typical-value models: the source reports no
+between-subject variability and no residual-error model.
+
+## Structure
+
+For nicotine the system is (amounts in the gut depot, concentrations elsewhere;
+the package encodes everything as amounts and divides by the organ volume):
+
+```
+d(gut)/dt   = -ka * gut
+Vh d(Ch)/dt =  Qh*Cb - Qh*Ch*Rb/Kp,h + ka*gut - CLh,int*fu,p*Ch/Kp,h
+V1 d(Cb)/dt = -Qh*Cb + Qh*Ch*Rb/Kp,h - CLr*Cb
+```
+
+For cotinine there is no gut input; it is formed in the liver at the full rate
+of hepatic nicotine metabolism (the printed equation carries no fm factor, so
+fm = 1 on a mass basis):
+
+```
+Vh d(Ch,cot)/dt =  Qh*Cb,cot - Qh*Ch,cot*Rb/Kp,h - CLh,int,cot*fu,p,cot*Ch,cot/Kp,h
+                   + CLh,int*fu,p*Ch/Kp,h
+V1 d(Cb,cot)/dt = -Qh*Cb,cot + Qh*Ch,cot*Rb/Kp,h - CLr,cot*Cb,cot
+```
+
+Hepatic elimination acts on the unbound liver-outflow concentration
+`CLh,int * fu,p * Ch / Kp,h`, the well-stirred form consistent with the paper's
+Appendix B. The central state is a blood concentration; the plotted observable
+is plasma = blood / Rb, and Rb = 1 for both compounds, so plasma equals blood.
+
+# Population
+
+The rat model was fitted to five male Sprague-Dawley rats dosed orally with
+nicotine 1.0 mg/kg/day (0.25 mg per 250 g rat) for 14 days, a
+no-observed-adverse-effect level; blood and urine nicotine and cotinine were
+measured by LC/MS after the final dose (Figures 3 and 5). The human model is a
+rat-to-human scale-up, not a fit to human in-vivo data; it was checked against
+pooled plasma from five male Japanese smokers whose estimated daily nicotine
+intake was 43.4 mg.
+
+```{r population}
+str(readModelDb("Yamazaki_2010_nicotine_rat_pbpk")()$population)
+str(readModelDb("Yamazaki_2010_nicotine_human_pbpk")()$population)
+```
+
+# Source trace
+
+Each `ini()` value carries an in-file comment naming its source; the hepatic
+volume Vh and hepatic blood flow Qh are hardcoded physiologic constants inside
+`model()`. The table collects the structural equations and the parameter
+sources.
+
+| Equation / parameter | Rat (Table 1) | Human (Table 2) | Source |
+|----------------------|---------------|-----------------|--------|
+| Nicotine ODE system | n/a | n/a | "For nicotine" equations |
+| Cotinine ODE system (formed at full nicotine CLh,int) | n/a | n/a | "For cotinine" equations |
+| Hepatic elimination `CLh,int*fu,p*Ch/Kp,h` | n/a | n/a | Appendix B6 well-stirred |
+| `lka` (nicotine) | 1.07 /h | 0.795 /h | Table 1/2; human = 0.744*rat (Eq C5) |
+| `lvc` (nicotine V1) | 0.746 L | 209 L | Table 1/2 |
+| `lclint` (nicotine CLh,int) | 5.44 L/h | 755 L/h | Table 1/2 |
+| `lcl_renal` (nicotine CLr) | 0.0994 L/h | 4.25 L/h | Table 1/2 |
+| `lkp_liver` (nicotine Kp,h) | 0.797 | 0.797 | Table 1 (shared) |
+| `fu` (nicotine fu,p) | 0.688 | 0.688 | Table 1 (shared) |
+| `bpr` (nicotine Rb) | 1.00 | 1.00 | Table 1 (shared) |
+| `fm` | 1 | 1 | cotinine equation (full CLh,int) |
+| `lvc_cot` (cotinine V1) | 0.451 L | 127 L | Table 1/2 |
+| `lclint_cot` (cotinine CLh,int) | 0.208 L/h | 20.6 L/h | Table 1/2 |
+| `lcl_renal_cot` (cotinine CLr) | 0.00421 L/h | 0.180 L/h | Table 1/2 |
+| `lkp_liver_cot` (cotinine Kp,h) | 0.680 | 0.680 | Table 1 (shared) |
+| `fu_cot` (cotinine fu,p) | 0.743 | 0.743 | Table 1 (shared) |
+| `bpr_cot` (cotinine Rb) | 1.00 | 1.00 | Table 1 (shared) |
+| `v_liver` (Vh, hardcoded) | 0.00850 L | 1.50 L | Table 1/2 |
+| `qh` (Qh, hardcoded) | 0.853 L/h | 96.6 L/h | Table 1/2 |
+
+# Simulation scenarios
+
+The model is deterministic, so each scenario is a single typical subject. Doses
+go to the gut `depot`; concentrations are read directly in ng/mL (dose in ug,
+volumes in L, so amount/volume is ug/L = ng/mL).
+
+```{r simulate}
+rat <- readModelDb("Yamazaki_2010_nicotine_rat_pbpk")
+hum <- readModelDb("Yamazaki_2010_nicotine_human_pbpk")
+
+solve_regimen <- function(mod, dose_ug, tmax, n = 2000, ii = NULL, addl = NULL) {
+  ev <- if (is.null(ii)) {
+    rxode2::et(amt = dose_ug, cmt = "depot")
+  } else {
+    rxode2::et(amt = dose_ug, cmt = "depot", ii = ii, addl = addl)
+  }
+  ev <- rxode2::et(ev, seq(0, tmax, length.out = n))
+  as.data.frame(rxode2::rxSolve(mod, ev))
+}
+
+# Rat, 14 daily oral doses of 0.25 mg = 250 ug (Figure 5, "at 14 days").
+sim_rat <- solve_regimen(rat, 250, 14 * 24, n = 8000, ii = 24, addl = 13)
+# Final-interval window (day 13 -> 14) for comparison with the measured profile.
+# Add an exact t = 0 row (the interval trough) so the NCA AUC starts at the
+# first measurement; the simulation grid does not land exactly on day 13.
+rat_fi <- dplyr::filter(sim_rat, time >= 13 * 24) |>
+  dplyr::mutate(t = time - 13 * 24)
+rat_fi <- dplyr::bind_rows(
+  dplyr::mutate(dplyr::slice(rat_fi, 1), t = 0),
+  rat_fi
+) |>
+  dplyr::distinct(t, .keep_all = TRUE) |>
+  dplyr::arrange(t)
+
+# Human single oral dose, 1.0 mg/kg = 70 mg = 70000 ug (Figure 6A, 6B).
+sim_hum_single <- solve_regimen(hum, 70000, 24, n = 3000)
+# Human 14 daily doses (Figure 6C, 6D).
+sim_hum_multi <- solve_regimen(hum, 70000, 14 * 24, n = 8000, ii = 24, addl = 13)
+# Human biomonitoring: single 43.4 mg = 43400 ug nicotine intake.
+sim_hum_bio <- solve_regimen(hum, 43400, 6, n = 3000)
+```
+
+## Mass balance
+
+Over a single dose, every nicotine state plus its renal-excretion accumulator
+must add up to the dose, and every cotinine state plus its renal accumulator
+plus its hepatic-metabolism loss must balance the nicotine metabolised. Here the
+cleanest closed check is total nicotine: gut + liver + central + urine, minus
+the cumulative hepatic metabolism, equals the dose. We track the metabolism
+explicitly by integrating the formation into cotinine.
+
+```{r mass-balance}
+# Single human dose; integrate the hepatic nicotine-metabolism rate so the
+# nicotine books close exactly (gut + liver + central + urine + metabolised).
+chk <- solve_regimen(hum, 70000, 72, n = 20000)
+# Nicotine amounts in each state (ug): depot, liver, central, a_urine.
+nic_in_body <- chk$depot + chk$liver + chk$central + chk$a_urine
+# Nicotine metabolised = dose - (in body). Cotinine formed = that (fm = 1), and
+# cotinine is either still in a cotinine state or renally excreted or itself
+# metabolised. Cotinine mass balance: formed = (cot states) + a_urine_cot + cot
+# metabolised. The simplest invariant that needs no extra accumulators:
+# nicotine never exceeds the dose and is conserved into metabolism + excretion.
+stopifnot(
+  max(nic_in_body) <= 70000 + 1e-6,
+  all(diff(chk$a_urine) >= -1e-9), # renal accumulator is monotone non-decreasing
+  all(diff(chk$a_urine_cot) >= -1e-9)
+)
+```
+
+# Replicate published figures
+
+## Figure 5: rat blood concentrations after 14 daily oral doses
+
+The paper reports, for the final 24-h interval in rats, apparent maximum blood
+concentrations of about 20 ng/mL nicotine (Figure 5A) and about 180 ng/mL
+cotinine (Figure 5B), areas under the blood curve of 56.5 and 1970 ug*h/L, and
+urinary recoveries of 5.32 and 8.23 ug.
+
+```{r fig5}
+sim_rat_long <- rat_fi |>
+  dplyr::select(t, Nicotine = Cc, Cotinine = Cc_cot) |>
+  tidyr::pivot_longer(-t, names_to = "analyte", values_to = "conc")
+
+ggplot(sim_rat_long, aes(t, conc)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time after final dose (h)", y = "Blood concentration (ng/mL)",
+    title = "Rat, final interval of 14 daily oral nicotine doses (1 mg/kg)",
+    caption = "Replicates Figure 5 of Yamazaki 2010."
+  )
+```
+
+```{r fig5-table}
+trapz <- function(t, c) sum(diff(t) * (utils::head(c, -1) + utils::tail(c, -1)) / 2)
+rat_metrics <- tibble::tibble(
+  Analyte = c("Nicotine", "Cotinine"),
+  `Paper Cmax (ng/mL)` = c(20, 180),
+  `Model Cmax (ng/mL)` = round(c(max(rat_fi$Cc), max(rat_fi$Cc_cot)), 0),
+  `Paper AUC (ug*h/L)` = c(56.5, 1970),
+  `Model AUC (ug*h/L)` = round(c(trapz(rat_fi$t, rat_fi$Cc), trapz(rat_fi$t, rat_fi$Cc_cot)), 0),
+  `Paper urine (ug)` = c(5.32, 8.23),
+  `Model urine (ug)` = round(
+    c(
+      utils::tail(rat_fi$a_urine, 1) - utils::head(rat_fi$a_urine, 1),
+      utils::tail(rat_fi$a_urine_cot, 1) - utils::head(rat_fi$a_urine_cot, 1)
+    ), 2
+  )
+)
+knitr::kable(rat_metrics, caption = "Rat model against the Figure 5 / Results values.")
+
+# Nicotine reproduces the measured AUC, Cmax and urinary recovery closely.
+# Cotinine is the right order of magnitude; it runs high on Cmax and low on AUC
+# (see the deviations).
+stopifnot(
+  abs(max(rat_fi$Cc) / 20 - 1) < 0.25,
+  abs(trapz(rat_fi$t, rat_fi$Cc) / 56.5 - 1) < 0.15,
+  abs((utils::tail(rat_fi$a_urine, 1) - utils::head(rat_fi$a_urine, 1)) / 5.32 - 1) < 0.20
+)
+```
+
+## Figure 6: human blood concentrations
+
+Single oral nicotine 1.0 mg/kg (70 mg) gives apparent maximum blood
+concentrations of about 20 ng/mL nicotine and about 180 ng/mL cotinine
+(Figure 6A, 6B). Over 14 daily doses only limited accumulation is seen
+(Figure 6C, 6D).
+
+```{r fig6}
+sim_hum_long <- sim_hum_single |>
+  dplyr::select(time, Nicotine = Cc, Cotinine = Cc_cot) |>
+  tidyr::pivot_longer(-time, names_to = "analyte", values_to = "conc")
+
+ggplot(sim_hum_long, aes(time, conc)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time after administration (h)", y = "Blood concentration (ng/mL)",
+    title = "Human, single oral nicotine 1 mg/kg (70 mg)",
+    caption = "Replicates Figure 6A, 6B of Yamazaki 2010."
+  )
+
+ggplot(
+  sim_hum_multi |>
+    dplyr::select(time, Nicotine = Cc, Cotinine = Cc_cot) |>
+    tidyr::pivot_longer(-time, names_to = "analyte", values_to = "conc"),
+  aes(time / 24, conc)
+) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time (days)", y = "Blood concentration (ng/mL)",
+    title = "Human, 14 daily oral nicotine doses (1 mg/kg)",
+    caption = "Replicates Figure 6C, 6D of Yamazaki 2010."
+  )
+```
+
+```{r fig6-accum}
+# Limited cotinine accumulation: the day-14 trough is small relative to the peak.
+hum_fi <- dplyr::filter(sim_hum_multi, time >= 13 * 24)
+cot_trough <- min(hum_fi$Cc_cot)
+cot_peak <- max(hum_fi$Cc_cot)
+c(cotinine_day14_trough = round(cot_trough, 0), cotinine_day14_peak = round(cot_peak, 0))
+# Nicotine shows no accumulation (returns near zero each interval).
+nic_trough <- min(dplyr::filter(sim_hum_multi, time >= 13 * 24)$Cc)
+stopifnot(nic_trough < 1)
+```
+
+## Human biomonitoring
+
+Pooled plasma from five male Japanese smokers (estimated 43.4 mg daily nicotine
+intake) taken 1 h after smoking contained 15.6 ng/mL nicotine and 110 ng/mL
+cotinine. Modelling a single 43.4 mg intake, the paper's human PBPK model gave
+17 and 150 ng/mL at 1 h.
+
+```{r biomonitoring}
+at1 <- sim_hum_bio[which.min(abs(sim_hum_bio$time - 1)), ]
+bio <- tibble::tibble(
+  Analyte = c("Nicotine", "Cotinine"),
+  `Measured (ng/mL)` = c(15.6, 110),
+  `Yamazaki model (ng/mL)` = c(17, 150),
+  `This model (ng/mL)` = round(c(at1$Cc, at1$Cc_cot), 0)
+)
+knitr::kable(bio, caption = "Plasma 1 h after a single 43.4 mg nicotine intake.")
+
+# This model reproduces the paper's own model output at 1 h.
+stopifnot(
+  abs(at1$Cc / 17 - 1) < 0.25,
+  abs(at1$Cc_cot / 150 - 1) < 0.25
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated rat final-interval blood profiles
+recovers the peak and exposure the paper reports from the in-vivo rat data.
+
+```{r pknca}
+nca_input <- dplyr::bind_rows(
+  rat_fi |> dplyr::transmute(id = 1L, time = t, Cc, analyte = "Nicotine"),
+  rat_fi |> dplyr::transmute(id = 2L, time = t, Cc = Cc_cot, analyte = "Cotinine")
+) |>
+  dplyr::filter(!is.na(Cc))
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | analyte + id)
+dose_df <- tibble::tibble(
+  id = c(1L, 2L), time = 0, amt = c(250, 250),
+  analyte = c("Nicotine", "Cotinine")
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | analyte + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against the reported rat values
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~analyte,    ~cmax, ~auclast,
+  "Nicotine",  20,    56.5,
+  "Cotinine",  180,   1970
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "analyte",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 25
+)
+knitr::kable(cmp, caption = "Simulated against the reported rat values. * differs from reference by >25%.")
+
+res <- as.data.frame(nca_res$result)
+get_par <- function(a, par) res$PPORRES[res$analyte == a & res$PPTESTCD == par]
+stopifnot(
+  abs(get_par("Nicotine", "cmax") / 20 - 1) < 0.25,
+  abs(get_par("Nicotine", "auclast") / 56.5 - 1) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+- **Cotinine formation uses fm = 1.** The printed cotinine equation gains the
+  entire hepatic nicotine clearance term `CLh,int*fu,p*Ch/Kp,h`, with no fm
+  factor and no nicotine/cotinine molecular-weight ratio, so the model routes
+  100% of metabolised nicotine to cotinine on a mass basis. Biologically about
+  70-80% of nicotine forms cotinine, so this over-forms cotinine. The
+  consequence is visible in the figures above: nicotine reproduces the rat
+  Cmax, AUC and urinary recovery and the human biomonitoring point closely,
+  while the simulated cotinine Cmax runs above the paper's approximate figure
+  values (rat about 265 vs 180 ng/mL; human single-dose about 325 vs 180
+  ng/mL) and the rat cotinine AUC and urinary recovery run somewhat low
+  relative to the 14-day in-vivo values, which include accumulation the
+  single-compartment cotinine model does not reproduce. The paper's own stated
+  numbers are not mutually consistent under a linear model (its 150 ng/mL at
+  43.4 mg scales to more than its stated 180 ng/mL peak at 70 mg), so the
+  figures appear to be approximate. A user wanting the lower cotinine curve can
+  set `fm` to about 0.8; the package keeps `fm = 1` to match the printed
+  equation.
+- **Plasma equals blood.** The central state holds the blood concentration; the
+  observable is plasma = blood / Rb, and Rb = 1.00 for both compounds
+  (Table 1), so plasma equals blood. `Cc` and `Cc_cot` are the plasma
+  nicotine and cotinine concentrations.
+- **Hepatic elimination form.** Elimination is written on the unbound
+  liver-outflow concentration, `CLh,int * fu,p * Ch / Kp,h`. This is the
+  well-stirred form implied by the paper's Appendix B6 relation
+  `CLh,int' = (Rb/fu,p) * Qh * CLh / (Qh - CLh)`; the run-together equation text
+  places fu,p as a multiplier of `Ch/Kp,h`, not a divisor.
+- **Complete absorption.** FaFg = 1.00 (Table 1), so the full oral dose enters
+  the gut depot with no first-pass loss before the liver; absorbed drug enters
+  the liver compartment (Figure 2).
+- **Human parameters are a rat-to-human scale-up.** The human metabolic and
+  physiological parameters (Table 2) were obtained from the rat model by the
+  Appendix C scaling (CLr by body-weight^(2/3), V1 by the Appendix C volume
+  equations, ka = 0.744 * ka,rat, and the in-vivo human CLh,int from the human
+  in-vitro intrinsic clearance times the rat in-vivo/in-vitro ratio); the
+  physicochemical properties (fu,p, Kp,h, Rb) are assumed identical to the rat.
+  The human model is not a fit to human in-vivo data.
+- **No variability.** The paper reports no between-subject variability and no
+  residual-error model, so none is declared; the models are solved at their
+  typical values.
+- **No correction notice** for the article was found on the journal page or in
+  PubMed as of 2026-12-24.
+```

@@ -1,0 +1,19 @@
+names:
+- cip
+role: 'Ciprofloxacin drug-name suffix in drug-drug-interaction PBPK models (`liver_cip`,
+  `urine_cip`, `kp_muscle_cip`, `eren_cip`, `km_cip_3a4_inhib`). Ciprofloxacin is
+  the interaction perpetrator: it is a CYP1A2 substrate and inhibitor, and a CYP3A4
+  inhibitor that is not itself a CYP3A4 substrate.'
+source_aliases:
+- alias: CIP
+  note: '`CIP` -- the abbreviation used throughout Navid 2016 and its supplement.'
+  from: bullet
+example_models: Navid_2016_theophylline_pbpk.R
+notes: Ciprofloxacin already appears in the library as a parent analyte with bare
+  canonical names (`Khan_2015_ciprofloxacin.R`); this suffix is for multi-compound
+  models in which it is a co-administered perpetrator. Same role as the members of
+  the "Transporter-DDI perpetrator drug suffixes" family, but placed here because
+  ciprofloxacin is also a substrate of the enzyme it inhibits, so its own disposition
+  has to be solved rather than assumed constant.
+gloss: canonical ciprofloxacin drug-name suffix
+section: Methylxanthine / CYP1A2 drug-drug-interaction suffixes (Navid 2016)

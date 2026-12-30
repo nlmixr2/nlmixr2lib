@@ -1,0 +1,22 @@
+names:
+- STUDY_MPKF
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from MPKF, the open-label randomised-sequence two-period crossover
+  phase I study of 120 mg MDMA HCl given fasted and after a high-fat/high-calorie
+  meal to healthy volunteers; 0 = record from the NIDA study (single 1.0 and 1.6 mg/kg
+  MDMA HCl doses after a light meal) pooled with it. Per-record (study-fixed) binary
+  indicator.
+reference_category: 0 (NIDA study).
+source_aliases:
+- alias: study
+  note: '`study` -- Huestis 2025 Table 2 rows ''Study effect on CL/F'', ''Study effect
+    on V2/F'' and the study-specific ''Add. Error NIDA'' / ''Add. Error MPKF'' rows.'
+  from: bullet
+example_models: Huestis_2025_midomafetamine.R
+notes: Auto-approved member of the `STUDY_<id>` family. The paper treats the effect
+  as an idiosyncrasy of the pooled dataset rather than a patient-relevant covariate,
+  so simulations for the intended population use `STUDY_MPKF = 0`.
+gloss: canonical for the MPKF midomafetamine food-effect study indicator
+section: In-vitro signaling-network perturbation inputs

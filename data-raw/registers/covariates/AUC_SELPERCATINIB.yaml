@@ -1,0 +1,28 @@
+names:
+- AUC_SELPERCATINIB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Individual steady-state area under the plasma concentration-time curve
+  of selpercatinib over 24 h (two 12-h twice-daily dosing intervals) at the time the
+  adverse event of interest occurred, derived from the sponsor population PK model
+  and used as the exposure driver of selpercatinib exposure-safety time-to-event models.
+source_aliases:
+- alias: ALT_AUC24
+  note: '`ALT_AUC24`, `AST_AUC24`, `HYPER_AUC24` -- per-endpoint R column names in
+    the `coxph()` calls printed in the FDA review of NDA 213246 SUPPL-8 (Figures 19-9,
+    19-11, 19-13); `LOXO-292 AUC24` in its Table 18-14. No value transformation.'
+  from: bullet
+example_models:
+- FDA_2022_selpercatinib_alt.R
+- FDA_2022_selpercatinib_ast.R
+- FDA_2022_selpercatinib_hypertension.R
+notes: 'Reference: enters the Cox log-hazard linearly (`e_auc_haz * AUC_SELPERCATINIB`),
+  so the hazard ratios are referenced to AUC24 = 0. Specific scope; selpercatinib-specific.
+  Follows the spelled-out `AUC_<DRUG>` family (`AUC_FENEBRUTINIB`, `AUC_ACALABRUTINIB`,
+  ...). The review defines it as the steady-state AUC24 "when the AE occurred", so
+  it is an event-time exposure rather than a fixed baseline value; users can regenerate
+  it from `FDA_2022_selpercatinib.R` as the 0-24 h AUC at steady state on the dose
+  in force at the event.'
+gloss: canonical for steady-state 24-hour AUC of selpercatinib at the adverse event
+section: Drug exposure metrics

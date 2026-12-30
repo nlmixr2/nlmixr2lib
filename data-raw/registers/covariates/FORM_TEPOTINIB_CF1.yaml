@@ -1,0 +1,22 @@
+names:
+- FORM_TEPOTINIB_CF1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose record given as tepotinib capsule formulation 1, the only formulation
+  made with non-micronised drug substance, 0 = any other formulation (reference tablet
+  TF2 in Xiong 2022, where capsule CF2 and the oral solution carry no separate effect;
+  reference tablet in Xiong 2021, where CF2 has its own `FORM_TEPOTINIB_CF2` ka).
+reference_category: 0 (tablet formulation TF2).
+source_aliases:
+- alias: CF1
+  note: '`CF1` -- Xiong 2022 Tables 1-3.'
+  from: bullet
+example_models:
+- Xiong_2022_tepotinib.R
+- Xiong_2021_tepotinib.R
+notes: Time-varying per dose record. Used only for the initial doses (up to 230 mg)
+  of the first-in-human study 001. Development formulation; set to 0 for simulation
+  of the marketed product (TF3).
+gloss: canonical for tepotinib capsule formulation 1 (non-micronised) indicator
+section: Formulation / assay / study

@@ -190,7 +190,7 @@ Fayette_2023_empagliflozin <- function() {
     lq <- 1.84; label("Apparent intercompartmental clearance Q/F (L/h)") # Table S4 'log Q' = 1.84
     lvp <- 4.32; label("Apparent peripheral volume V3/F (L)") # Table S4 'log V3' = 4.32
     lka <- -1.63; label("Absorption rate constant ka (1/h)") # Table S4 'log KA' = -1.63
-    lalag <- fixed(log(0.5)); label("Absorption lag time (h)") # Table S4 ALAG1 = 0.5 h, footnote 'ALAG1 was fixed at 0.5 h'
+    ltlag <- fixed(log(0.5)); label("Absorption lag time (h)") # Table S4 ALAG1 = 0.5 h, footnote 'ALAG1 was fixed at 0.5 h'
 
     # ---- Covariate effects on CL/F (Table S4) ----
     e_age_cl <- -0.305; label("Power exponent of AGE/50 on CL/F (unitless)") # Table S4 CL 'Age' = -0.305
@@ -323,7 +323,7 @@ Fayette_2023_empagliflozin <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     Cc <- central / vc * nmol_per_mg
 

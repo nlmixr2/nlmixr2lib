@@ -1,0 +1,34 @@
+names:
+- lka_slope
+type: log-transformed-pk
+role: 'Slope of a first-order depot-release rate constant that grows **linearly with
+  time after the first dose**, `k(t) = ka_slope * t`. Units are 1 / time^2, because
+  the parameter is a d(rate constant)/dt rather than a rate constant. Bare form inside
+  `model()` is `ka_slope`, applied as `k_ramp <- ka_slope * max(0, tafd())`; `max(0,
+  ...)` returns 0 before the first dose in rxode2 and does not propagate `NA`, so
+  pre-dose baseline observation rows are safe. Self-regulating in a repeated-dose
+  depot: as `k(t)` grows, the depot amount falls in proportion, so the mass flux into
+  central tracks the input rate and the plasma profile stays flat.'
+source_aliases:
+- alias: Ka3_SLP
+  note: '`Ka3_SLP`, `SLP` -- Snelder 2019 Table 2, Tables S1.1 / S1.2 and the Supplement
+    4 control stream (`K34 = SLP * TAD1 / 1E6`).'
+  from: bullet
+example_models:
+- Snelder_2019_leuprorelin.R
+- Snelder_2019_leuprorelin_1m.R
+- Snelder_2019_leuprorelin_4m.R
+notes: 'Ratified 2026-09-02 alongside the Snelder 2019 leuprorelin extraction (PMC6533438;
+  ratified by the maintainers). A linear ramp is a distinct release shape in the long-acting-injectable
+  literature and is **not** a member of any registered absorption family: `lka` is
+  a constant; `lkamax` / `lra` / `lgam1` are the Piotrovskij / Weibull *saturating*
+  form `ka(t) = kamax*(1 - exp(-(ra*tad)^gam1))`; and `lka_early` / `lka_late` + `tkacut`
+  are a *sequential switch*. Named for the slope rather than the ramp (`lka_ramp`
+  was the rejected alternative) so the 1/time^2 units are visible in the name, following
+  the register''s name-by-functional-form principle (cf. `cl_time_` / `cl_exp_`).
+  Note that rxode2 5.1.7''s mu-reference pass fails with "mu-ref err: subscript out
+  of bounds" when the ramp is inlined into a mixture expression such as `MIX * ka_slope
+  * max(0, tafd()) + (1 - MIX) * ka_slow`; hold the ramp in its own symbol first.'
+gloss: canonical log-transformed slope of a linearly time-ramping depot-release rate
+  constant
+section: Bare structural PK parameters

@@ -100,14 +100,14 @@ Every `ini()` value carries an in-file comment in
 | `lmat` | log(0.706) h | Table 2, mean absorption time |
 | `lvc` | log(127) L at 70 kg | Table 2, VPQ |
 | `lvc_cpq` | log(21.7) L at 70 kg | Table 2, VCPQ |
-| `lclint_mao` | log(7.35) L/h at 70 kg | Table 2, CLint,MAO |
-| `lclint_cyp2d6` | log(6.70) L/h at 70 kg per unit AS | Table 2, CLint,CYP2D6,pop |
+| `lclint_hepatic_mao` | log(7.35) L/h at 70 kg | Table 2, CLint,MAO |
+| `lclint_hepatic_cyp2d6` | log(6.70) L/h at 70 kg per unit AS | Table 2, CLint,CYP2D6,pop |
 | `lcl_cpq` | log(1.50) L/h at 70 kg | Table 2, CLCPQ |
 | `age50_fdepot` | 4.27 years | Table 2, F50; Results |
-| `lqh` | fixed log(49.5) L/h at 70 kg | Methods |
+| `lq_liver` | fixed log(49.5) L/h at 70 kg | Methods |
 | `e_wt_cl`, `e_wt_vc` | fixed 0.75, 1 | Methods; Table 2 footnote |
 | `etalvc` | log(1 + 0.829^2) | Table 2, VPQ IIV 82.9% |
-| `etalclint_mao` | log(1 + 0.653^2) | Table 2, CLint,MAO IIV 65.3% |
+| `etalclint_hepatic_mao` | log(1 + 0.653^2) | Table 2, CLint,MAO IIV 65.3% |
 | `propSd`, `addSd` | 0.327, fixed 2 ng/mL | Table 2, residual error PQ |
 | `propSd_cpq`, `addSd_cpq` | 0.452, fixed 2 ng/mL | Table 2, residual error CPQ |
 | Transit absorption | `ktr = 3 / MAT` | Methods; Figure 2 |
@@ -165,11 +165,11 @@ closed <- sim_cf |>
   left_join(cf_cov, by = "id") |>
   mutate(
     f = AGE / (AGE + 4.27),
-    clint_mao = 7.35 * (WT / 70)^0.75,
-    clint = clint_mao + CYP2D6 * 6.70 * (WT / 70)^0.75,
+    clint_hepatic_mao = 7.35 * (WT / 70)^0.75,
+    clint = clint_hepatic_mao + CYP2D6 * 6.70 * (WT / 70)^0.75,
     cl_cpq = 1.50 * (WT / 70)^0.75,
     auc_pq_exact = 1000 * f * 0.25 * WT / clint,
-    auc_cpq_exact = 1000 * f * 0.25 * WT * (clint_mao / clint) * (274.32 / 259.35) / cl_cpq
+    auc_cpq_exact = 1000 * f * 0.25 * WT * (clint_hepatic_mao / clint) * (274.32 / 259.35) / cl_cpq
   )
 knitr::kable(
   closed |>

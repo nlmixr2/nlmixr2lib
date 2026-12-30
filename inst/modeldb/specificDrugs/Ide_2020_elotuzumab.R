@@ -240,8 +240,8 @@ Ide_2020_elotuzumab <- function() {
     # (SD50+Cc) directly; the study multiplier (THETA(16)^STOTHER) and the
     # IIV on residual magnitude (omega^2_EPS = 0.164) are intentionally
     # omitted (deviations documented in the vignette Assumptions section).
-    sdL  <- 2.78;    label("Log-scale residual SD at low concentrations (unitless)")                                   # Ide 2020 Table 2: SDL  = 2.78
-    sdH  <- 0.0984;  label("Log-scale residual SD at high concentrations (unitless)")                                  # Ide 2020 Table 2: SDH  = 0.0984
+    sdl  <- 2.78;    label("Log-scale residual SD at low concentrations (unitless)")                                   # Ide 2020 Table 2: SDL  = 2.78
+    sdh  <- 0.0984;  label("Log-scale residual SD at high concentrations (unitless)")                                  # Ide 2020 Table 2: SDH  = 0.0984
     sd50 <- 5.56;    label("Concentration at which residual SD is (SDL+SDH)/2 (ug/mL)")                                # Ide 2020 Table 2: SD50 = 5.56
   })
 
@@ -342,7 +342,7 @@ Ide_2020_elotuzumab <- function() {
     # linear-space Cc, with W concentration-dependent. Floor is omitted in
     # the library model because rxode2 simulations of a positive-state PK
     # model do not produce non-positive concentrations.
-    W <- sdL - (sdL - sdH) * Cc / (sd50 + Cc)
+    W <- sdl - (sdl - sdh) * Cc / (sd50 + Cc)
     Cc ~ lnorm(W)
   })
 }

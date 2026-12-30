@@ -1,0 +1,344 @@
+---
+title: "Cefquinome in sheep and goats (El-Hewaity 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome in sheep and goats (El-Hewaity 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+El-Hewaity 2014 compared the pharmacokinetics of **cefquinome** (Cobactan
+2.5%), a fourth-generation cephalosporin licensed for veterinary use only, in
+sheep and goats given 2 mg/kg intramuscularly once daily for three days. Serum
+concentrations were measured by microbiological assay and fitted animal by
+animal in R-strip; Table 1 reports the mean +/- SE of the per-animal
+parameters for each species and each dosing day.
+
+The two species were fitted separately, so the package carries one model file
+per species and this single vignette for the paper.
+
+* Article: <https://doi.org/10.1155/2014/949642>
+
+```{r models}
+mods <- c(sheep = "ElHewaity_2014_cefquinome_sheep", goat = "ElHewaity_2014_cefquinome_goat")
+uis <- lapply(mods, function(m) rxode2::rxode(readModelDb(m)))
+cat(uis$sheep$reference, "\n")
+```
+
+```{r descriptions, results = "asis"}
+for (m in names(mods)) cat("**", mods[[m]], "** -- ", uis[[m]]$description, "\n\n", sep = "")
+```
+
+# Population
+
+Five healthy nonlactating female Egyptian Baladi sheep (29-37 kg) and five
+healthy nonlactating female Egyptian Baladi goats (22-28 kg), with no
+antibiotic treatment in the month before the study. Each animal received
+2 mg/kg cefquinome into the deep gluteal muscle once daily for three
+consecutive days. Jugular blood was drawn at 5, 15 and 30 min and 1, 2, 4, 8,
+12 and 24 h after each injection, and serum cefquinome was measured by
+agar-well diffusion with *Micrococcus luteus* ATCC 9341 (LOQ 0.098 ug/mL). The
+assay measures total antibacterial activity and does not separate cefquinome
+from any active metabolite. In vitro serum protein binding was 15.65% in sheep
+and 14.42% in goats.
+
+```{r population}
+str(uis$sheep$population, max.level = 1)
+```
+
+# Model structure
+
+El-Hewaity 2014 calls its model a "two-compartment open model", counting the
+injection site as a compartment. Table 1 reports four curve parameters per
+species and day,
+
+$$C(t) = B\,e^{-K_{el} t} - A\,e^{-K_{ab} t},$$
+
+one absorption and one disposition exponent, which is a one-compartment
+disposition model with first-order absorption.
+
+In a textbook one-compartment model with first-order absorption, `A = B` and
+the curve starts at zero. Here the fitted `A` is smaller than `B` (sheep
+1.75 vs 2.37 ug/mL, goats 1.73 vs 2.43 ug/mL), so the equation starts at
+`B - A` = 0.62 and 0.70 ug/mL. Figure 1 agrees: the 5-min samples already sit
+at about 0.75 (sheep) and 0.85 ug/mL (goats). The same equation comes out of a
+one-compartment model in which a fraction `1 - ffo` of the dose enters the
+central compartment at once (faster than the first 5-min sample can resolve)
+and the rest is absorbed from a depot at `Kab`. Matching coefficients gives
+
+* `D/V = B - A Kel/Kab`, so `V/F = Dose / (B - A Kel/Kab)`;
+* `1 - ffo = (B - A) / (B - A Kel/Kab)`;
+* `CL/F = Kel x V/F`.
+
+Each intramuscular dose is therefore **two** dose records of the same amount,
+one on `cmt = "depot"` and one on `cmt = "central"`. The model's `f()` terms
+split it.
+
+# Source trace
+
+| Quantity | Sheep | Goat | Source |
+|---|---|---|---|
+| `lka` (Kab, 1/h) | 0.91 | 0.93 | Table 1, 1st day, `Kab` |
+| `lvc` (V/F, L/kg) | 0.89779 | 0.86824 | Derived: `2 / (B - A Kel/Kab)` from Table 1 1st-day `A`, `B`, `Kab`, `Kel` and the 2 mg/kg dose (Section 2.2.1) |
+| `lcl` (CL/F, L/h/kg) | 0.066437 | 0.059040 | Derived: `Kel x V/F`, Table 1 1st-day `Kel` (0.074 / 0.068 1/h) |
+| `logitffo` (ffo) | 0.72168 | 0.69611 | Derived: `1 - (B - A) / (B - A Kel/Kab)` |
+| `addSd` | fixed 0 | fixed 0 | No residual error reported; Table 1 is mean +/- SE of per-animal fits |
+| Structure `B e^-Kel t - A e^-Kab t` | | | Section 2.3 and Table 1 footnote (A, B are zero-time intercepts) |
+| Dosing 2 mg/kg IM q24h x 3 | | | Section 2.2.1 |
+
+# Exact reproduction of the printed equation
+
+The packaged model is checked against the Table 1 first-day equation itself.
+Both sides use the same parameters, so the only difference is ODE solver
+error, and the check uses a tight bound.
+
+```{r closed-form}
+tab1 <- tibble::tribble(
+  ~species, ~day, ~A,   ~ka,   ~B,   ~kel,  ~thalf, ~cmax, ~tmax, ~auc,
+  "sheep",  1,    1.75, 0.91,  2.37, 0.074, 9.03,   1.80,  2.61,  29.96,
+  "sheep",  2,    1.72, 0.85,  2.58, 0.057, 11.35,  2.03,  2.77,  40.61,
+  "sheep",  3,    1.70, 0.97,  2.82, 0.050, 14.01,  2.30,  2.70,  54.98,
+  "goat",   1,    1.73, 0.93,  2.43, 0.068, 10.14,  1.88,  2.62,  31.11,
+  "goat",   2,    1.75, 0.83,  2.71, 0.057, 11.57,  2.15,  2.88,  45.22,
+  "goat",   3,    1.56, 1.03,  2.74, 0.044, 15.71,  2.38,  2.62,  61.20
+)
+curve_tab1 <- function(t, A, ka, B, kel) B * exp(-kel * t) - A * exp(-ka * t)
+
+dose_events <- function(n_dose, obs_times) {
+  rxode2::et(amt = 2, cmt = "depot", ii = 24, addl = n_dose - 1) |>
+    rxode2::et(amt = 2, cmt = "central", ii = 24, addl = n_dose - 1) |>
+    rxode2::et(obs_times, cmt = "central")
+}
+
+t_sd <- c(1 / 12, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 96)
+sd_check <- lapply(names(mods), function(s) {
+  sim <- as.data.frame(rxode2::rxSolve(uis[[s]], dose_events(1, t_sd)))
+  p <- tab1[tab1$species == s & tab1$day == 1, ]
+  data.frame(species = s, time = sim$time, model = sim$Cc,
+             table1 = curve_tab1(sim$time, p$A, p$ka, p$B, p$kel))
+}) |> dplyr::bind_rows()
+
+knitr::kable(sd_check, digits = 4,
+             caption = "Single 2 mg/kg dose: packaged model vs the Table 1 first-day equation.")
+
+stopifnot(max(abs(sd_check$model - sd_check$table1)) < 1e-3)
+```
+
+## Why not the textbook `A = B` form
+
+A one-compartment model with all of the dose going through the depot, fitted
+to the same `Kab`, `Kel` and AUC, would start at zero. The table below
+compares both forms with the Table 1 curve at the first two sampling times.
+
+```{r a-equals-b}
+early <- lapply(names(mods), function(s) {
+  p <- tab1[tab1$species == s & tab1$day == 1, ]
+  dv <- p$B - p$A * p$kel / p$ka # D/V of the packaged model
+  t <- c(1 / 12, 0.25)
+  data.frame(
+    species = s, time_h = t,
+    table1_equation = curve_tab1(t, p$A, p$ka, p$B, p$kel),
+    textbook_A_eq_B = dv * p$ka / (p$ka - p$kel) * (exp(-p$kel * t) - exp(-p$ka * t))
+  )
+}) |> dplyr::bind_rows()
+knitr::kable(early, digits = 3)
+```
+
+Figure 1 shows the 5-min means at about 0.75 (sheep) and 0.85 ug/mL (goats),
+close to the Table 1 equation (0.73 and 0.82 ug/mL) and four to five times the
+textbook form. The immediate fraction is a feature of the data, not an
+artefact of the encoding.
+
+# Single-dose NCA against Table 1 (first day)
+
+```{r pknca-day1}
+t_nca <- sort(unique(c(0, 1 / 12, 0.25, 0.5, seq(1, 5, by = 0.01), seq(5, 24, by = 0.25), seq(25, 240, by = 1))))
+sim1 <- lapply(names(mods), function(s) {
+  as.data.frame(rxode2::rxSolve(uis[[s]], dose_events(1, t_nca))) |>
+    dplyr::mutate(species = s, id = 1L)
+}) |> dplyr::bind_rows()
+
+conc1 <- PKNCA::PKNCAconc(dplyr::filter(sim1, !is.na(Cc)), Cc ~ time | species + id)
+dose1 <- PKNCA::PKNCAdose(data.frame(species = names(mods), id = 1L, time = 0, amt = 2),
+                          amt ~ time | species + id)
+int1 <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                   aucinf.obs = TRUE, half.life = TRUE)
+nca1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc1, dose1, intervals = int1))
+
+pub1 <- tab1 |>
+  dplyr::filter(day == 1) |>
+  dplyr::transmute(species, cmax, tmax, aucinf.obs = auc, half.life = thalf)
+
+cmp1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca1,
+  reference = pub1,
+  by = "species",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp1, caption = "Simulated single dose vs El-Hewaity 2014 Table 1, 1st day. * differs by >20%.")
+
+res1 <- as.data.frame(nca1$result) |>
+  dplyr::select(species, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(pub1, by = "species", suffix = c("_sim", "_pub"))
+stopifnot(
+  # Cmax and Tmax were not used in the derivation; they follow from the curve.
+  all(abs(res1$cmax_sim / res1$cmax_pub - 1) < 0.02),
+  all(abs(res1$tmax_sim - res1$tmax_pub) < 0.1),
+  # The terminal half-life is ln 2 / Kel, within 5% of the printed mean of
+  # per-animal T1/2el (9.03 / 10.14 h).
+  all(abs(res1$half.life_sim / res1$half.life_pub - 1) < 0.05),
+  # AUC: sheep within 1%; goat 8.9% above the printed mean of per-animal AUCs.
+  abs(res1$aucinf.obs_sim[res1$species == "sheep"] / 29.96 - 1) < 0.01,
+  abs(res1$aucinf.obs_sim[res1$species == "goat"] / 31.11 - 1.089) < 0.01
+)
+```
+
+The model's terminal half-life is `ln 2 / Kel` of the mean `Kel` (9.37 and
+10.19 h), against the printed means of per-animal half-lives (9.03 and
+10.14 h).
+The goat AUC0-inf of the mean curve (33.9 h\*ug/mL) is 8.9% above the printed
+31.11 h\*ug/mL. The printed value is the mean of per-animal AUCs, which need
+not equal the AUC of the mean parameters; in sheep the two agree within 0.5%.
+
+# Repeated dosing (Figure 1)
+
+Figure 1 of El-Hewaity 2014 shows mean serum concentrations over the three
+daily doses. Table 1 fits each day separately with the single-dose equation,
+each against its own dose time. The figure below overlays those three per-day
+curves (dashed) on the packaged model's superposition of three doses (solid).
+
+```{r figure1}
+# 24 h, 48 h and 72 h are also requested 1e-4 h early: an observation at a
+# dose time is reported after that dose, and the immediate fraction makes the
+# post-dose value 0.6-0.7 ug/mL higher than the trough.
+t_pre <- c(24, 48, 72) - 1e-4
+t_md <- sort(unique(c(seq(0, 72, by = 0.25), 24 + c(1 / 12, 0.25), 48 + c(1 / 12, 0.25), t_pre)))
+sim3 <- lapply(names(mods), function(s) {
+  as.data.frame(rxode2::rxSolve(uis[[s]], dose_events(3, t_md))) |>
+    dplyr::mutate(species = s, id = 1L)
+}) |> dplyr::bind_rows()
+
+perday <- tab1 |>
+  dplyr::rowwise() |>
+  dplyr::reframe(species, day, time = seq(1 / 12, 24, by = 0.25) + 24 * (day - 1),
+                 Cc = curve_tab1(seq(1 / 12, 24, by = 0.25), A, ka, B, kel))
+
+ggplot() +
+  geom_line(data = sim3, aes(time, Cc, colour = species)) +
+  geom_line(data = perday, aes(time, Cc, colour = species, group = interaction(species, day)),
+            linetype = "dashed") +
+  scale_y_log10(limits = c(0.1, 10)) +
+  scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+  labs(x = "Time (h)", y = "Cefquinome (ug/mL)", colour = NULL,
+       caption = "Replicates Figure 1 of El-Hewaity 2014. Solid: packaged model; dashed: Table 1 per-day curves.") +
+  theme_bw()
+```
+
+The second- and third-day peaks are close to Table 1, but the troughs before
+the next dose are not. The table compares the model with the per-day Table 1
+curves at 24 h after each dose. Figure 1's troughs (about 0.40, 0.60 and
+0.85 ug/mL in sheep; 0.50, 0.70 and 0.97 ug/mL in goats) agree with the
+per-day curves.
+
+```{r accumulation}
+md_int <- data.frame(start = c(0, 24, 48), end = c(24, 48, 72), cmax = TRUE, tmax = TRUE)
+conc3 <- PKNCA::PKNCAconc(dplyr::filter(sim3, !is.na(Cc)), Cc ~ time | species + id)
+dose3 <- PKNCA::PKNCAdose(
+  data.frame(species = rep(names(mods), each = 3), id = 1L, time = rep(c(0, 24, 48), 2), amt = 2),
+  amt ~ time | species + id
+)
+nca3 <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(conc3, dose3, intervals = md_int))$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  dplyr::mutate(day = start / 24 + 1) |>
+  dplyr::select(species, day, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+trough_model <- sim3 |>
+  dplyr::filter(abs(time - round(time)) > 0, time %in% t_pre) |>
+  dplyr::transmute(species, day = round(time) / 24, trough_model = Cc)
+
+acc <- tab1 |>
+  dplyr::mutate(trough_table1 = curve_tab1(24, A, ka, B, kel)) |>
+  dplyr::select(species, day, cmax_table1 = cmax, tmax_table1 = tmax, trough_table1) |>
+  dplyr::left_join(dplyr::rename(nca3, cmax_model = cmax, tmax_model = tmax), by = c("species", "day")) |>
+  dplyr::left_join(trough_model, by = c("species", "day")) |>
+  dplyr::mutate(cmax_ratio = cmax_model / cmax_table1, trough_ratio = trough_model / trough_table1)
+
+acc |>
+  dplyr::rename(
+    "Species" = species, "Day" = day,
+    "Cmax Table 1" = cmax_table1, "Cmax model" = cmax_model,
+    "Tmax Table 1" = tmax_table1, "Tmax model" = tmax_model,
+    "C24 Table 1 curve" = trough_table1, "C24 model" = trough_model,
+    "Cmax ratio" = cmax_ratio, "C24 ratio" = trough_ratio
+  ) |>
+  knitr::kable(digits = 3, caption = "Per-day peak and 24-h concentration: model vs Table 1.")
+
+stopifnot(
+  # Peaks on days 2 and 3 stay within 10% of Table 1.
+  all(abs(acc$cmax_ratio - 1) < 0.10),
+  # Day 1 trough is the curve itself.
+  all(abs(acc$trough_ratio[acc$day == 1] - 1) < 0.01),
+  # Known deviation: the 72-h trough is under-predicted by about 40%
+  # (ratio 0.57 sheep, 0.62 goat) because linear superposition of the day-1
+  # elimination rate cannot reproduce the slower apparent elimination of the
+  # day-3 fit.
+  all(acc$trough_ratio[acc$day == 3] > 0.50 & acc$trough_ratio[acc$day == 3] < 0.65)
+)
+```
+
+Superposing the first-day model accumulates by a factor of only
+`1 / (1 - exp(-24 Kel))`, about 1.2, whereas Table 1's third-day fits give
+`Kel` of 0.050 (sheep) and 0.044 1/h (goats), and Figure 1's troughs roughly
+double from 24 to 72 h. El-Hewaity 2014 describes this as a "cumulative
+effect". Some of the slower day-3 `Kel` is an artefact of fitting the
+single-dose equation to data that include carry-over from earlier doses, but
+the troughs themselves, which are observations, still rise more than linear
+superposition allows. The paper fits no model that explains the increase, so
+the packaged model keeps the first-day fit: it describes a single dose well,
+matches the peaks after repeated doses, and under-predicts late troughs.
+
+# Assumptions and deviations
+
+* **Model structure.** The paper's "two-compartment open model" is encoded as a
+  one-compartment model with first-order absorption (Table 1 has a single
+  disposition exponent). The `A != B` intercepts of the curve-stripped
+  equation are reproduced exactly by giving a fraction `1 - ffo` (28% in
+  sheep, 30% in goats) of the dose straight to `central`. Dose each
+  administration on both `depot` and `central` with the full amount.
+* **Apparent parameters.** No intravenous arm was studied, so `V/F` and `CL/F`
+  are apparent values, per kg body weight. The model's dosing unit is mg/kg.
+* **First-day parameters only.** Table 1 fits each of the three days
+  separately. The second- and third-day fits are single-dose equations applied
+  to data that include drug from the previous doses, so they are not
+  disposition parameters, and they are listed in the `population$notes` field
+  only. Linear superposition of the first-day model reproduces the second- and
+  third-day peaks within 10% but under-predicts the 72-h trough by about 40%
+  (0.48 vs 0.85 ug/mL in sheep, 0.59 vs 0.95 ug/mL in goats)
+  (previous section).
+* **Mean of per-animal parameters.** Table 1 reports the mean of per-animal
+  fits. The model uses the mean curve parameters, so derived quantities
+  differ from the printed means of per-animal values where averaging and
+  transformation do not commute: the goat AUC0-inf of the mean curve is 8.9%
+  above the printed mean AUC, and the `ln 2 / Kel` half-lives differ from the
+  printed means by up to 4%.
+* **Variability.** No between-animal variability or residual error was
+  estimated; `addSd` is fixed at 0. The Table 1 SEs (n = 5) describe precision
+  of the mean, not between-animal spread.
+* **Assay.** The microbiological assay measures total antibacterial activity;
+  any active metabolite is counted as cefquinome.
+* **Errata.** No erratum or correction was found for this article (Europe PMC,
+  checked 2026-12-24).

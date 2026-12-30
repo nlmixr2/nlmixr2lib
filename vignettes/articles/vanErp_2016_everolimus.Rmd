@@ -56,10 +56,10 @@ The same information is available programmatically via
 | `lvc` (V3/F) | 207 L | Table 2 |
 | `lq` (Q) | 72.1 L/h | Table 2 |
 | `lvp` (V4/F) | 485 L | Table 2 |
-| `lqh` (QH) | 90 L/h, fixed | Methods, Structural Pharmacokinetic Model |
-| `lvliver` (Vliver) | 1 L, fixed | Methods, Structural Pharmacokinetic Model |
+| `lq_liver` (QH) | 90 L/h, fixed | Methods, Structural Pharmacokinetic Model |
+| `lv_liver` (Vliver) | 1 L, fixed | Methods, Structural Pharmacokinetic Model |
 | `lfu` (fu) | 0.27, fixed | Table 2; Methods Eq. 4 |
-| `rbc_plasma_ratio` | 85/15, fixed | Table 2; Methods Eq. 1 (4.667 = 85/15 - 1) |
+| `kp_rbc` | 85/15, fixed | Table 2; Methods Eq. 1 (4.667 = 85/15 - 1) |
 | `ntr` (number of transit compartments) | 4, fixed | Results, Estimation Results; Fig. 1 |
 | `imax_s6k1` | 97 %, fixed | Methods Eq. 6 (Tanaka 2008) |
 | `ic50_s6k1` | 0.05 ng/mL, fixed | Methods Eq. 6 (Tanaka 2008) |

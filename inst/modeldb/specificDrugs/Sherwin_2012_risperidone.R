@@ -184,9 +184,9 @@ Sherwin_2012_risperidone <- function() {
     # model. When this fraction was unfixed, there was poor model fit
     # and the estimated relative clearances for CYP2D6 IMs were
     # unrealistically high.").
-    kf_pm <- 0.16; label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 PMs; 0-1 (unitless)")  # Sherwin 2012 Table 2: KF-PM = 0.16 (SE 17.7%; bootstrap 95% CI 0.01-0.5)
-    kf_em <- 0.13; label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 EMs; 0-1 (unitless)")  # Sherwin 2012 Table 2: KF-EM = 0.13 (SE 36.1%; bootstrap 95% CI 0.03-0.5)
-    kf_im <- fixed(1); label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 IMs (unitless)")  # Sherwin 2012 Table 2: KF-IM = 1 (Fixed)
+    fm_9oh_pm <- 0.16; label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 PMs; 0-1 (unitless)")  # Sherwin 2012 Table 2: KF-PM = 0.16 (SE 17.7%; bootstrap 95% CI 0.01-0.5)
+    fm_9oh_em <- 0.13; label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 EMs; 0-1 (unitless)")  # Sherwin 2012 Table 2: KF-EM = 0.13 (SE 36.1%; bootstrap 95% CI 0.03-0.5)
+    fm_9oh_im <- fixed(1); label("Fraction of risperidone metabolized to (+/-)-9-hydroxyrisperidone in CYP2D6 IMs (unitless)")  # Sherwin 2012 Table 2: KF-IM = 1 (Fixed)
 
     # Inter-individual variability (NONMEM OMEGA, variance scale).
     # IIV is reported separately for each metabolizer subpopulation's
@@ -252,7 +252,7 @@ Sherwin_2012_risperidone <- function() {
     # subject, so cl equals the corresponding phenotype's cl_*; kf
     # equals the corresponding phenotype's kf_*.
     cl <- cl_pm * CYP2D6_PM + cl_em * CYP2D6_EM + cl_im * ind_im
-    kf <- kf_pm * CYP2D6_PM + kf_em * CYP2D6_EM + kf_im * ind_im
+    kf <- fm_9oh_pm * CYP2D6_PM + fm_9oh_em * CYP2D6_EM + fm_9oh_im * ind_im
 
     # Metabolite clearance (not phenotype-specific) and shared apparent
     # volume. VdM/F = Vd/F per Table 2 footnote (a).

@@ -1,0 +1,455 @@
+---
+title: "AVB-001 encapsulated IL-2 cells (Clark 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AVB-001 encapsulated IL-2 cells (Clark 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Clark_2026_avb001"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Clark_2026_avb001"))$description`
+* Article: <https://doi.org/10.1158/1078-0432.CCR-25-4142> (open access;
+  PMC13430228)
+* Model equations and estimates: Supplementary Text (Eqs. S1-S7) and
+  Supplementary Tables S4-S9 of the same article.
+
+AVB-001 is a suspension of alginate capsules, each holding about 37,500
+allogeneic retinal pigment epithelial cells engineered to secrete human
+interleukin-2 (IL-2) constitutively. The capsules are implanted once into the
+peritoneal cavity by laparoscopy, so IL-2 is produced locally next to the
+peritoneal tumour deposits of high-grade serous ovarian carcinoma. The dose is
+expressed as the IL-2 the capsules are projected to secrete, in ug hIL-2 per kg
+body weight per day.
+
+Clark et al. adapted a model their group had built for preclinical AVB-001
+data to the serum IL-2 of the 14 first-in-human patients, and fitted it with
+nlmixr2 (SAEM). The model has three states:
+
+* `capsule` -- the number of living capsules `N`, lost first-order at rate
+  `lambda` (Eq. S1). The number implanted, `N0`, is the initial condition; here
+  it is supplied as a dose of `N0` capsules into `capsule` at time 0.
+* `depot_ip` -- the IL-2 mass in the peritoneal cavity `MP` (pg), fed at
+  `kprod * N` and drained to blood at `kBP` (Eq. S4).
+* `central` -- the IL-2 mass in serum (pg). The paper writes the state as the
+  serum concentration `CB` (Eq. S5); because the central volume `VB` does not
+  change with time, `central = CB * VB` gives the same solution, and the model
+  reports `Cc = central / vc` in pg/mL.
+
+Body weight scales the central volume linearly and the elimination rate
+constant with exponent -0.15 (Eqs. S6-S7), both normalised to the 66.6 kg
+cohort median. In the final model (Table S7) only the capsule loss rate
+`lambda` carries between-subject variability: the authors started with every
+parameter random and dropped those whose eta shrinkage exceeded 30% (Table S6).
+
+# Population
+
+```{r population}
+mod <- readModelDb("Clark_2026_avb001")
+ui <- rxode2::rxode2(mod)
+str(ui$population)
+```
+
+Fourteen women with platinum-resistant or refractory high-grade serous
+carcinoma of the ovary (11), fallopian tube (2) or primary peritoneum (1) were
+treated at four dose levels: 0.6 (n = 3), 1.2 (n = 3), 2.4 (n = 5) and 3.6
+(n = 3) ug hIL-2/kg/day (Results, Table 1). Median age was 68 years (range
+47-75); all were White; median body weight was 66.6 kg (Supplementary Table
+S5). Serum IL-2 was sampled at baseline and 12, 24, 72, 168, 336, 504 and 648
+h after implantation.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `d/dt(capsule) = -kdecay * capsule` | -- | Supplementary Text Eq. S1 |
+| `d/dt(depot_ip) = kpro * capsule - ka_ip * depot_ip` | -- | Supplementary Text Eq. S4 |
+| `d/dt(central) = ka_ip * depot_ip - kel * central`, `Cc = central / vc` | -- | Supplementary Text Eq. S5 (multiplied by the time-invariant `VB`) |
+| `kel = kclear,0 * (WT / 66.6)^-0.15` | -- | Supplementary Text Eq. S6; `BW_median` = 66.6 kg in Table S5 |
+| `vc = VB,0 * (WT / 66.6)` | -- | Supplementary Text Eq. S7 |
+| `lkdecay` (`lambda`) | log(0.67) 1/day | Supplementary Table S7 |
+| `lka_ip` (`kBP`) | log(2.1) 1/day | Supplementary Table S7 |
+| `lkel` (`kclear,0`) | log(7.4) 1/day | Supplementary Table S7 |
+| `lvc` (`VB,0`) | log(5500) mL | Supplementary Table S7 (unit misprinted; see Errata) |
+| `kpro` (`kprod`) | fixed 15424 pg/capsule/day | Supplementary Table S4, average per patient dose (see Assumptions) |
+| `e_wt_kel` | fixed -0.15 | Supplementary Text Eq. S6 |
+| `e_wt_vc` | fixed 1 | Supplementary Text Eq. S7 |
+| `etalkdecay` | 0.1094 (34% CV) | Supplementary Table S7, `log(0.34^2 + 1)` |
+| `propSd` | fixed 0 | Methods: proportional error, magnitude not reported |
+
+# Dose: number of capsules
+
+A dose level `D` (ug hIL-2/kg/day) corresponds to `N0 = D * WT * 1e6 / kprod`
+capsules. With the average production of 15,424 pg/capsule/day and the average
+capsule density of 367 capsules/mL (Supplementary Table S4), a 66.6 kg patient
+needs the suspension volumes below, which fall inside the ranges the paper
+reports as administered (Results).
+
+```{r dose-volume}
+kpro <- ui$iniDf$est[ui$iniDf$name == "kpro"]
+doses <- data.frame(
+  treatment = c("DL1", "DL2", "DL3", "DL4"),
+  dose_ugkgday = c(0.6, 1.2, 2.4, 3.6),
+  ml_low = c(6, 14, 22, 31),
+  ml_high = c(9, 17, 34, 50)
+)
+doses <- doses |>
+  mutate(
+    n0_typical = dose_ugkgday * 66.6 * 1e6 / kpro,
+    ml_typical = n0_typical / 367
+  )
+doses |>
+  mutate(
+    n0_typical = round(n0_typical),
+    ml_typical = round(ml_typical, 1),
+    reported = paste0(ml_low, "-", ml_high)
+  ) |>
+  select(
+    "Dose level" = treatment,
+    "ug hIL-2/kg/day" = dose_ugkgday,
+    "Capsules (66.6 kg)" = n0_typical,
+    "Volume (mL)" = ml_typical,
+    "Reported volume (mL)" = reported
+  ) |>
+  knitr::kable()
+stopifnot(
+  nrow(doses) == 4L,
+  all(doses$ml_typical >= doses$ml_low & doses$ml_typical <= doses$ml_high)
+)
+```
+
+# Typical-value replication of Supplementary Table S9
+
+Table S9 gives the model-predicted peak serum IL-2, the peak peritoneal IL-2
+concentration for an assumed peritoneal fluid volume of 50, 250 or 2,500 mL,
+and the mean peritoneal:serum ratio, as the mean (SD) over the patients of each
+dose level. The fitted model carries IL-2 as a peritoneal *mass*, so the
+peritoneal concentration is `depot_ip / VP` for whichever volume is assumed.
+Below, each dose level is solved for a typical 66.6 kg patient at the nominal
+dose.
+
+```{r typical}
+grid <- sort(unique(c(seq(0, 2, by = 0.005), seq(2, 14, by = 0.05))))
+solve_typical <- function(n0) {
+  ev <- rxode2::et(amt = n0, cmt = "capsule") |>
+    rxode2::et(grid, cmt = "central")
+  as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(ui),
+    ev,
+    params = data.frame(WT = 66.6)
+  ))
+}
+typ <- bind_rows(lapply(seq_len(nrow(doses)), function(i) {
+  solve_typical(doses$n0_typical[i]) |>
+    mutate(treatment = doses$treatment[i])
+}))
+
+s9 <- data.frame(
+  treatment = c("DL1", "DL2", "DL3", "DL4"),
+  peak_serum = c(595, 1120, 2280, 3140),
+  peak_ip_250 = c(41700, 94900, 184000, 261000),
+  ratio_250 = c(70.1, 84.6, 80.7, 83.1)
+)
+
+typ_sum <- typ |>
+  group_by(treatment) |>
+  summarise(
+    peak_serum_sim = max(Cc),
+    tmax_sim = time[which.max(Cc)],
+    peak_ip_250_sim = max(depot_ip) / 250,
+    .groups = "drop"
+  ) |>
+  left_join(s9, by = "treatment") |>
+  mutate(
+    pct_serum = 100 * (peak_serum_sim - peak_serum) / peak_serum,
+    pct_ip = 100 * (peak_ip_250_sim - peak_ip_250) / peak_ip_250
+  )
+
+typ_sum |>
+  mutate(across(c(peak_serum_sim, peak_ip_250_sim), \(x) signif(x, 3))) |>
+  mutate(across(c(pct_serum, pct_ip, tmax_sim), \(x) round(x, 2))) |>
+  select(
+    "Dose level" = treatment,
+    "Peak serum, Table S9 (pg/mL)" = peak_serum,
+    "Peak serum, simulated (pg/mL)" = peak_serum_sim,
+    "% diff serum" = pct_serum,
+    "Tmax, simulated (day)" = tmax_sim,
+    "Peak i.p. at 250 mL, Table S9 (pg/mL)" = peak_ip_250,
+    "Peak i.p. at 250 mL, simulated (pg/mL)" = peak_ip_250_sim,
+    "% diff i.p." = pct_ip
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  nrow(typ_sum) == 4L,
+  # Deterministic typical-value solves; the residual difference comes from
+  # the paper averaging each patient's actual weight, capsule count and EBE.
+  all(abs(typ_sum$pct_serum) < 10),
+  all(abs(typ_sum$pct_ip) < 10),
+  # "Plasma IL2 levels peaked at 24 hours (1 day) after administration".
+  all(abs(typ_sum$tmax_sim - 1) < 0.1)
+)
+```
+
+The typical-value peaks agree with Table S9 to within 10% at every dose level,
+and serum IL-2 peaks about one day after implantation, as observed. The
+nominal-dose solve scales exactly with dose, whereas the Table S9 means do not
+(595:1120:2280:3140 is 1:1.9:3.8:5.3 rather than 1:2:4:6), because each
+patient received a capsule count and a batch production rate of their own.
+
+Because the peritoneal state is a mass, the peak peritoneal concentration is
+inversely proportional to the assumed fluid volume; Table S9's 50 and 2,500 mL
+rows are the 250 mL row multiplied by 5 and 0.1.
+
+Once production and transfer have equilibrated, both `depot_ip` and `central`
+decline at the capsule loss rate `lambda`, so their ratio approaches
+`VB * (kclear - lambda) / (kBP * VP)`. For `VP` = 250 mL that is
+`r round(5500 * (7.4 - 0.67) / (2.1 * 250), 1)`, at the low end of the Table
+S9 mean ratios (70.1-84.6). The paper does not say over which time window it
+averaged the ratio, so this value is reported rather than asserted against
+the table.
+
+```{r ratio}
+late <- typ |>
+  filter(treatment == "DL1", abs(time - 10) < 1e-9)
+ratio_sim <- late$depot_ip / 250 / late$Cc
+ratio_analytic <- 5500 * (7.4 - 0.67) / (2.1 * 250)
+stopifnot(nrow(late) == 1L, abs(ratio_sim / ratio_analytic - 1) < 1e-3)
+```
+
+# Virtual cohort
+
+Patient-level weights are not published beyond the 66.6 kg median. The cohort
+draws weight from a log-normal distribution with median 66.6 kg and 20% CV,
+redrawing any value outside 45-110 kg (an assumption). The between-subject
+deviation of `lambda` is drawn in base R from the Table S7 variance and passed
+to the solve as a parameter, so the cohort is the same on every machine. Each
+subject receives the nominal dose for her weight at the typical production
+rate. 100 subjects per dose level.
+
+```{r cohort}
+set.seed(20261208)
+n_per_arm <- 100L
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- exp(rnorm(n, log(66.6), 0.2))
+    out <- c(out, w[w >= 45 & w <= 110])
+  }
+  out[seq_len(n)]
+}
+omega_lambda <- 0.1094
+cohort <- doses |>
+  select(treatment, dose_ugkgday) |>
+  slice(rep(seq_len(n()), each = n_per_arm)) |>
+  mutate(
+    id = seq_len(n()),
+    WT = draw_wt(n()),
+    etalkdecay = rnorm(n(), 0, sqrt(omega_lambda)),
+    n0 = dose_ugkgday * WT * 1e6 / kpro
+  )
+
+obs_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 14, by = 0.25))))
+ev_dose <- cohort |>
+  transmute(id, time = 0, amt = n0, evid = 1L, cmt = "capsule", WT)
+ev_obs <- cohort |>
+  select(id, WT) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, evid = 0L, cmt = "central")
+events <- bind_rows(ev_dose, ev_obs) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(
+  rxode2::zeroRe(ui),
+  events,
+  params = cohort |> select(id, etalkdecay),
+  keep = "WT"
+) |>
+  as.data.frame() |>
+  left_join(cohort |> select(id, treatment), by = "id")
+stopifnot(length(unique(sim$id)) == nrow(cohort))
+```
+
+# Replicate Figure 2C-F: serum IL-2 by dose level
+
+```{r fig2-serum, fig.height = 5}
+band <- function(d, var) {
+  d |>
+    group_by(treatment, time) |>
+    summarise(
+      q05 = quantile(.data[[var]], 0.05),
+      q50 = median(.data[[var]]),
+      q95 = quantile(.data[[var]], 0.95),
+      .groups = "drop"
+    )
+}
+band(sim, "Cc") |>
+  filter(time > 0) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "firebrick", alpha = 0.25) +
+  geom_line(colour = "firebrick") +
+  scale_y_log10(limits = c(1, 1e5)) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after implantation (day)",
+    y = "Serum IL-2 (pg/mL)",
+    caption = "Replicates Figure 2C-F of Clark 2026: median and 90% interval."
+  )
+```
+
+# Replicate Figure 2G-J: peritoneal IL-2 mass
+
+```{r fig2-ip, fig.height = 5}
+band(sim, "depot_ip") |>
+  filter(time > 0) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue") +
+  scale_y_log10(limits = c(1, 1e9)) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after implantation (day)",
+    y = "Intraperitoneal IL-2 (pg)",
+    caption = "Replicates Figure 2G-J of Clark 2026: median and 90% interval."
+  )
+```
+
+The peritoneal IL-2 mass peaks near 1e7 pg at dose level 1 and near 1e8 pg
+at dose level 4, as in Figure 2G-J.
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+dose_df <- cohort |>
+  transmute(id, treatment, time = 0, amt = n0)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+summary(nca)
+```
+
+Because the capsules are lost more slowly than IL-2 leaves the peritoneal
+cavity or the serum (`lambda` = 0.67/day against `kBP` = 2.1/day and `kclear`
+= 7.4/day), the terminal serum half-life is that of the capsules,
+`log(2) / lambda`. Table S8 lists each patient's empirical Bayes `lambda` and
+the corresponding half-life; their median is 1.1 days.
+
+```{r nca-compare}
+t_half_s8 <- c(1.2, 1.0, 0.99, 1.1, 1.2, 1.1, 1.1, 1.8, 0.64, 1.4, 0.84, 0.62, 1.3, 0.85)
+reference <- s9 |>
+  transmute(treatment, cmax = peak_serum, half.life = median(t_half_s8))
+tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_res,
+  reference,
+  by = "treatment",
+  params = c("cmax", "half.life"),
+  units = c(cmax = "pg/mL", half.life = "day")
+)
+knitr::kable(tbl)
+
+hl <- nca_res |>
+  filter(PPTESTCD == "half.life", is.finite(PPORRES))
+cmax_chk <- nca_res |>
+  filter(PPTESTCD == "cmax") |>
+  group_by(treatment) |>
+  summarise(cmax_med = median(PPORRES), .groups = "drop") |>
+  left_join(s9, by = "treatment")
+stopifnot(
+  nrow(cmax_chk) == 4L,
+  all(abs(cmax_chk$cmax_med / cmax_chk$peak_serum - 1) < 0.15),
+  nrow(hl) > 0.9 * nrow(cohort),
+  # Cohort centre against the paper's EBE median (Table S8); robust to tails.
+  abs(median(hl$PPORRES) / median(t_half_s8) - 1) < 0.15
+)
+```
+
+The simulated Cmax medians sit within 10% of the Table S9 peaks and the
+cohort median half-life matches the Table S8 median.
+
+A mass-balance check: everything the capsules secrete,
+`kprod * N0 / lambda`, is eventually cleared from serum, so
+`AUCinf * kel * vc` must equal it for every subject.
+
+```{r mass-balance}
+mb <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, aucinf = PPORRES) |>
+  left_join(
+    sim |>
+      group_by(id) |>
+      summarise(kel = kel[1], vc = vc[1], kdecay = kdecay[1], .groups = "drop"),
+    by = "id"
+  ) |>
+  left_join(cohort |> select(id, n0), by = "id") |>
+  mutate(ratio = aucinf * kel * vc / (kpro * n0 / kdecay))
+stopifnot(
+  nrow(mb) == nrow(cohort),
+  abs(median(mb$ratio) - 1) < 0.02,
+  quantile(abs(mb$ratio - 1), 0.9) < 0.05
+)
+summary(mb$ratio)
+```
+
+# Assumptions and deviations
+
+* **Per-capsule production rate `kprod`.** The paper sets `kprod` "by
+  individual patient data" (Supplementary Table S5) but does not print the
+  per-patient values. The model fixes it at 15,424 pg/capsule/day, the
+  average production per capsule over the 14-15 manufactured patient doses
+  (Supplementary Table S4; SD 1,165, acceptance range 8,000-36,000). Users
+  with batch-specific values can override `kpro` through `params`. The
+  number of capsules implanted is likewise per patient and unpublished; the
+  vignette derives it from the nominal dose, which reproduces the reported
+  suspension volumes.
+* **Residual error.** The paper used a proportional error model but does not
+  report its magnitude; `propSd` is fixed to 0, so the model is for
+  simulation of individual predictions only.
+* **Body weight.** Only the cohort median (66.6 kg) is published. The virtual
+  cohort uses a log-normal distribution with 20% CV truncated to 45-110 kg.
+* **Peritoneal volume.** The fitted model tracks peritoneal IL-2 as a mass and
+  has no peritoneal volume parameter; the paper explores 50, 250 and 2,500 mL
+  as scenarios (Table S9), and the vignette uses 250 mL.
+* **Capsule count as a dose.** The paper sets the number of capsules as the
+  initial condition of Eq. S1; the model receives it as a bolus dose of
+  capsules into `capsule` at the implantation time, which is equivalent.
+* **Model choice.** Table S6 is the intermediate fit with every parameter
+  random; the packaged model is the final fit of Table S7 with IIV on
+  `lambda` only. The `lambda` BSV of 34% is converted to a log-scale variance
+  as `log(0.34^2 + 1)`.
+
+## Errata
+
+* Supplementary Table S7 prints the unit of `VB,0` (5,500) as
+  "days^-1"; Supplementary Tables S5 and S6 give mL, which is used here.
+* The Supplementary Text refers to "Supplementary Table S1" for the parameter
+  descriptions; the table meant is Supplementary Table S5.

@@ -1,0 +1,26 @@
+names:
+- DPP4_BL_RFU
+type: continuous
+scope: specific
+units: RFU
+description: 'Baseline plasma dipeptidyl peptidase-4 (DPP-4) enzymatic activity, measured
+  by relative fluorescence units (RFU). DPP-4 is the pharmacological target of the
+  gliptin (DPP-4-inhibitor) drug class; baseline activity correlates with circulating
+  DPP-4 protein concentration in the central compartment and serves as a covariate
+  on the central-compartment binding-site concentration in TMDD models for gliptins.
+  Units: assay-specific; document the assay in `covariateData[[DPP4_BL_RFU]]$notes`
+  since RFU values are not directly comparable across assays.'
+example_models: Retlich_2015_linagliptin.R
+notes: 'Reference: used with linear-deviation form `1 + theta * (DPP4_BL_RFU - ref)`.
+  Reference values observed: 12,497 RFU (Retlich 2015 popPK linagliptin median baseline),
+  11,600 RFU (Retlich 2015 popPK/PD linagliptin median baseline, applied to the individual-predicted
+  BSL_i parameter on EC50). Specific scope because DPP-4-activity values in RFU are
+  assay-specific and not directly transferable between studies / instruments. Future
+  gliptin extractions reporting DPP-4 activity in the same assay can reuse this canonical;
+  extractions in absolute enzymatic-rate units (pmol AMC per minute) or normalised
+  units should register a sibling canonical (e.g., `DPP4_BL_PMOL_MIN`). See `GST_BL_NMOL_MIN_ML`
+  for the first sibling registered under the `<ENZYME>_BL_<RATE-UNITS>` pattern these
+  notes prescribe.'
+gloss: canonical for baseline plasma dipeptidyl peptidase-4 activity in relative fluorescence
+  units
+section: Drug exposure metrics

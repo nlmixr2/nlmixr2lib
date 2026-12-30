@@ -1,0 +1,39 @@
+names:
+- TUMTP_HODGKIN_CLASSICAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = classical Hodgkin lymphoma (cHL) or Hodgkin lymphoma generally, 0
+  = other tumor types.
+reference_category: 0 = all other tumor types (e.g., NSCLC, EC, HCC, UC, GC, CRC,
+  NPC, OC, "Other" solid tumors in the Budha 2023 cohort; systemic anaplastic large-cell
+  lymphoma in the Zhou 2025 pediatric cohort).
+source_aliases:
+- alias: TUMTP_CHL
+  note: '`TUMTP_CHL` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: TUMTP
+  note: '`TUMTP` (categorical column with levels like `cHL`, `GC`,...) -- decompose
+    into `TUMTP_HODGKIN_CLASSICAL = as.integer(TUMTP == "cHL")`.'
+  from: bullet
+- alias: DIS
+  note: '`DIS` (Zhou 2025; integer code with `DIS == 1` flagging HL) -- decompose
+    into `TUMTP_HODGKIN_CLASSICAL = as.integer(DIS == 1)`. Zhou 2025 calls the complement
+    "non-HL"; in the Zhou 2025 cohort the non-HL group is exclusively sALCL.'
+  from: bullet
+example_models:
+- Budha_2023_tislelizumab.R
+- Liu_2026_tislelizumab.R
+- Zhou_2025_brentuximab.R
+- Zhao_2025_nivolumab.R
+- Sanghavi_2021_nivolumab_ae_grade3.R
+- Sanghavi_2021_nivolumab_imae_grade2.R
+notes: Paired with `TUMTP_GASTRIC` in Budha 2023; a patient can have at most one of
+  the indicators set to 1 (the remaining tumor types collapse into the reference 0
+  group). The reference category is the off-encoded value (0) by definition; when
+  a source paper anchors typical-value parameters to the HL group rather than the
+  non-HL group (as Zhou 2025 does), encode the effect as `coef^(1 - TUMTP_HODGKIN_CLASSICAL)`
+  so the canonical column meaning (1 = cHL/HL) is preserved while the paper's reference
+  (HL) still receives multiplier 1.
+gloss: canonical for classical Hodgkin lymphoma tumor-type indicator
+section: Oncology

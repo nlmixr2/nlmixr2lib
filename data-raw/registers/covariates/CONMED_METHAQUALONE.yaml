@@ -1,0 +1,26 @@
+names:
+- CONMED_METHAQUALONE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject uses methaqualone (Mandrax, a sedative-hypnotic used recreationally
+  in southern Africa, typically smoked with cannabis), 0 = no methaqualone use. Usually
+  ascertained by a urine drug screen rather than by prescription records, so it marks
+  recent non-prescribed exposure. Time-fixed per subject unless the source re-tests
+  at each visit.
+reference_category: 0 (no methaqualone use). Sources that code users as the reference
+  must say so in `covariateData[[CONMED_METHAQUALONE]]$reference_category`, with the
+  effect written on `(1 - CONMED_METHAQUALONE)`.
+source_aliases:
+- alias: METHAQUALONE
+  note: '`METHAQUALONE` -- Wijk 2024 NONMEM `$INPUT` column (1 = positive urine test);
+    used in `Wijk_2024_rifampicin.R`.'
+  from: bullet
+example_models: Wijk_2024_rifampicin.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = methaqualone). Named
+  as a concomitant drug rather than as a behavioural substance-use flag like [[CANNABIS_DAILY]]
+  or [[ALCOHOL_ABUSE]], because the pharmacokinetic effect the source models is a
+  drug-drug interaction (enzyme induction) of a specific INN, whatever the route by
+  which the drug was obtained.
+gloss: canonical for concomitant (recreational) methaqualone use indicator
+section: Concomitant / prior medication

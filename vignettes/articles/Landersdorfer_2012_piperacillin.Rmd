@@ -52,7 +52,7 @@ table below collects them in one place for review.
 | `lcl_renal`  (CL_R, L/h)              | log(4.42)  | Table 2 Model 3 (NONMEM FOCE+I)          |
 | `lvmax`      (V_maxR, mg/h)           | log(219)   | Table 2 Model 3                          |
 | `lkm`        (Km_R, mg/L)             | log(36.1)  | Table 2 Model 3                          |
-| `lcl_nonren` (CL_NR, L/h)             | log(5.44)  | Table 2 Model 3                          |
+| `lcl_nonrenal` (CL_NR, L/h)             | log(5.44)  | Table 2 Model 3                          |
 | `lvc`        (V_1, L)                 | log(6.32)  | Table 2 Model 3                          |
 | `lvp`        (V_2, L)                 | log(3.59)  | Table 2 Model 3                          |
 | `lvp2`       (V_3, L)                 | log(2.69)  | Table 2 Model 3                          |
@@ -61,7 +61,7 @@ table below collects them in one place for review.
 | `etalcl_renal`  (47% CV)              | 0.199588   | Table 2 Model 3, omega^2 = log(CV^2 + 1) |
 | `etalvmax`      (84% CV)              | 0.533917   | Table 2 Model 3                          |
 | `etalkm`        (112% CV)             | 0.812884   | Table 2 Model 3                          |
-| `etalcl_nonren` (18% CV)              | 0.031886   | Table 2 Model 3                          |
+| `etalcl_nonrenal` (18% CV)              | 0.031886   | Table 2 Model 3                          |
 | `etalvc`        (18% CV)              | 0.031886   | Table 2 Model 3                          |
 | `etalvp`        (48% CV)              | 0.207339   | Table 2 Model 3                          |
 | `etalvp2`       (15% CV)              | 0.022251   | Table 2 Model 3                          |

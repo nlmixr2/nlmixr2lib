@@ -1,0 +1,526 @@
+---
+title: "Vancomycin in preterm and term neonates (Mehrotra 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in preterm and term neonates (Mehrotra 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Mehrotra_2012_vancomycin")
+meta <- nlmixr2est::nlmixr(mod)$meta
+```
+
+* Citation: `r meta$reference`
+* Article (DOI): <https://doi.org/10.1002/j.1875-9114.2012.01029.x>
+* Description: `r meta$description`
+
+Mehrotra 2012 built a population PK model for vancomycin from routine
+therapeutic-drug-monitoring (TDM) troughs in neonates at LeBonheur Children's
+Hospital (Memphis, Tennessee), then used it in Monte Carlo simulations to
+compare four published neonatal dosing regimens (Table 1): a fixed mg/kg dose
+for everyone (DR1), postmenstrual-age-based dosing (DR2), postmenstrual- and
+postnatal-age-based dosing (DR3) and serum-creatinine-based dosing (DR4). The
+outcome was the share of neonates with a trough of 5-15 mg/L, or of the newer
+15-20 mg/L target (Table 5). A creatinine-based regimen aimed at 15-20 mg/L is
+proposed in Table 6.
+
+# Population
+
+The model was fitted to 267 trough concentrations from 134 neonates treated
+between 1990 and 2007 (Mehrotra 2012 Table 2 and Results p. 411): 72 male
+(54%) and 62 female (46%), 66% preterm and 34% term. Weight was
+2.5 +/- 1.1 kg (range 0.6-5.3), serum creatinine 0.6 +/- 0.38 mg/dL
+(0.2-2.5), gestational age 32.7 +/- 5.7 weeks (23-41), postnatal age
+26.8 +/- 24.3 days (1-121) and postmenstrual age (PMA) 36.5 +/- 5.2 weeks
+(24.6-44). Patients on extracorporeal membrane oxygenation or hemodialysis, or
+receiving amphotericin B or cisplatin, were excluded. 56% received a
+concurrent aminoglycoside and 23% a cephalosporin, neither of which was a
+significant covariate. Vancomycin was usually given as a 1-hour infusion;
+troughs were drawn about half an hour before the next dose.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | One compartment, IV infusion (ADVAN1 TRANS2) | Results p. 411 |
+| `lcl` | log(0.18) L/h | Table 4, 'Base clearance' theta1 |
+| `lvc` | log(1.7) L | Table 4, 'Base volume' theta4 |
+| `e_wt_cl` | 0.75, fixed | Table 4 CL equation; Results p. 411 |
+| `e_wt_vc` | 1, fixed | Table 4 V equation; Results p. 411 |
+| `e_creat_cl` | 0.7 on (0.42/CREAT) | Table 4, 'Effect of serum creatinine' theta2 |
+| `e_page_cl` | 1.4 on (PMA/37) | Table 4, 'Effect of PMA' theta3 |
+| `etalcl` | 0.06204 = log(1 + 0.253^2) | Table 4, IIV clearance 25.3% CV |
+| `etalvc` | 0.04643 = log(1 + 0.218^2) | Table 4, IIV volume 21.8% CV |
+| `addSd_Cc_loq05` | 1.5 mg/L | Table 4, additive error, LOQ 0.5 mg/L |
+| `propSd_Cc_loq05` | 0.16 | Table 4, proportional error, LOQ 0.5 mg/L |
+| `addSd_Cc_loq5` | 5 mg/L | Table 4, additive error, LOQ 5 mg/L |
+| Residual-error switch by assay era | `ASSAY_LOQ5` | Discussion p. 417 |
+| CL equation | 0.18 (WT/2.5)^0.75 (0.42/SCR)^0.7 (PMA/37)^1.4 | Table 4 |
+| V equation | 1.7 (WT/2.5)^1.0 | Table 4 |
+| Dosing regimens DR1-DR4 | Dose and interval by PMA, PNA or SCR | Table 1 |
+| 15-20 mg/L regimen | Dose and interval by SCR | Table 6 |
+| Published target attainment | Percent of neonates in range | Table 5; Discussion p. 418 |
+
+# Virtual cohort
+
+The paper built its simulated neonates from growth charts (CDC charts for term
+neonates, intrauterine and postnatal charts for preterm neonates) and does not
+print the resulting distributions or the serum creatinine distribution it
+used. The cohort below is therefore the maintainers' own approximation, built
+from the Table 2 summary statistics:
+
+* PMA from a normal distribution with mean 36.5 and SD 5.2 weeks, kept within
+  24.6-44 weeks;
+* postnatal age from a gamma distribution with the Table 2 mean and SD
+  (26.8 and 24.3 days), kept within 1-121 days, with the implied gestational
+  age (PMA minus postnatal weeks) kept within 23-42 weeks;
+* weight log-linear in PMA, 2.5 kg at 36.5 weeks and rising about 10% per
+  week, with a 20% log-scale spread, kept within 0.6-5.3 kg;
+* serum creatinine log-normal with the Table 2 mean and SD (0.6 and
+  0.38 mg/dL), kept within 0.2-2.5 mg/dL.
+
+Values outside a range are redrawn rather than clipped, so the distributions
+are not piled up at the limits. The redrawing narrows the PMA and postnatal-age
+spread and leaves somewhat more preterm neonates than in the source cohort
+(table below). All subjects are in the pre-2005 assay era
+(`ASSAY_LOQ5 = 0`), which matters only for the residual error.
+
+```{r cohort}
+set.seed(20120501)
+n_sub <- 200
+
+draw_truncated <- function(n, draw, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- draw(n)
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+
+draw_age <- function(n) {
+  out <- data.frame(PAGE = numeric(0), pna_days = numeric(0))
+  while (nrow(out) < n) {
+    pma <- rnorm(n, 36.5, 5.2)
+    pna <- rgamma(n, shape = (26.8 / 24.3)^2, scale = 24.3^2 / 26.8)
+    ga <- pma - pna / 7
+    keep <- pma >= 24.6 & pma <= 44 & pna >= 1 & pna <= 121 & ga >= 23 & ga <= 42
+    out <- rbind(out, data.frame(PAGE = pma[keep], pna_days = pna[keep]))
+  }
+  out[seq_len(n), ]
+}
+
+sdlog_scr <- sqrt(log(1 + (0.38 / 0.6)^2))
+meanlog_scr <- log(0.6) - sdlog_scr^2 / 2
+
+cohort <- draw_age(n_sub) |>
+  mutate(
+    id = seq_len(n_sub),
+    GA = PAGE - pna_days / 7,
+    PNA = pna_days / 30.4375,
+    WT = NA_real_,
+    CREAT = draw_truncated(n_sub, function(n) rlnorm(n, meanlog_scr, sdlog_scr), 0.2, 2.5),
+    ASSAY_LOQ5 = 0
+  )
+for (i in seq_len(n_sub)) {
+  repeat {
+    w <- exp(log(2.5) + 0.098 * (cohort$PAGE[i] - 36.5) + rnorm(1, 0, 0.2))
+    if (w >= 0.6 && w <= 5.3) break
+  }
+  cohort$WT[i] <- w
+}
+cohort <- cohort |>
+  mutate(
+    group = case_when(
+      floor(GA) <= 34 ~ "PREM",
+      floor(GA) <= 38 ~ "TRANS",
+      TRUE ~ "TERM"
+    ),
+    group = factor(group, levels = c("PREM", "TRANS", "TERM"))
+  )
+
+cohort |>
+  summarise(
+    `WT mean (SD), kg` = sprintf("%.2f (%.2f)", mean(WT), sd(WT)),
+    `PMA mean (SD), weeks` = sprintf("%.1f (%.1f)", mean(PAGE), sd(PAGE)),
+    `PNA mean (SD), days` = sprintf("%.1f (%.1f)", mean(pna_days), sd(pna_days)),
+    `GA mean (SD), weeks` = sprintf("%.1f (%.1f)", mean(GA), sd(GA)),
+    `SCR mean (SD), mg/dL` = sprintf("%.2f (%.2f)", mean(CREAT), sd(CREAT)),
+    `Preterm (GA < 37 weeks), %` = sprintf("%.0f", 100 * mean(GA < 37))
+  ) |>
+  tidyr::pivot_longer(everything(), names_to = "Characteristic", values_to = "Virtual cohort") |>
+  mutate(`Mehrotra 2012 Table 2` = c("2.5 (1.1)", "36.5 (5.2)", "26.8 (24.3)", "32.7 (5.7)", "0.6 (0.38)", "66")) |>
+  knitr::kable()
+```
+
+# Dosing regimens
+
+Table 1 (DR1-DR4) and Table 6 (the creatinine-based regimen the paper
+proposes for 15-20 mg/L). The text layer of the article drops the
+inequality signs; the first and last rows of each banded regimen are read as
+open-ended (for example PMA 26 weeks or less, serum creatinine 1.7 mg/dL or
+more). Ages are taken in completed weeks or days, and serum creatinine bands
+are read with the next band starting where the printed one ends (1.3-1.6 as
+1.3 up to 1.7 mg/dL).
+
+```{r regimens}
+assign_regimen <- function(d) {
+  pma <- floor(d$PAGE)
+  pna <- floor(d$pna_days)
+  scr <- d$CREAT
+  bind_rows(
+    data.frame(id = d$id, regimen = "DR1", mgkg = 10, ii = 8),
+    data.frame(
+      id = d$id, regimen = "DR2", mgkg = 15,
+      ii = case_when(pma <= 26 ~ 24, pma <= 34 ~ 18, pma <= 42 ~ 12, TRUE ~ 8)
+    ),
+    data.frame(
+      id = d$id, regimen = "DR3", mgkg = 10,
+      ii = case_when(
+        pma <= 29 & pna <= 14 ~ 18,
+        pma <= 29 ~ 12,
+        pma <= 36 & pna <= 14 ~ 12,
+        pma <= 36 ~ 8,
+        pma <= 44 & pna <= 7 ~ 12,
+        pma <= 44 ~ 8,
+        TRUE ~ 6
+      )
+    ),
+    data.frame(
+      id = d$id, regimen = "DR4",
+      mgkg = case_when(scr >= 1.7 ~ 15, scr >= 1.3 ~ 10, scr >= 1.0 ~ 15, scr >= 0.7 ~ 20, TRUE ~ 15),
+      ii = case_when(scr >= 1.7 ~ 48, scr >= 1.3 ~ 24, scr >= 1.0 ~ 24, scr >= 0.7 ~ 24, TRUE ~ 12)
+    ),
+    data.frame(
+      id = d$id, regimen = "Table 6",
+      mgkg = case_when(scr >= 1.7 ~ 15, scr >= 1.3 ~ 15, scr >= 1.0 ~ 10, TRUE ~ 20),
+      ii = case_when(scr >= 1.7 ~ 24, scr >= 1.3 ~ 18, TRUE ~ 12)
+    )
+  )
+}
+reg <- assign_regimen(cohort) |>
+  left_join(cohort, by = "id") |>
+  mutate(regimen = factor(regimen, levels = c("DR1", "DR2", "DR3", "DR4", "Table 6")))
+```
+
+# Simulation
+
+Each regimen is given to steady state as a 1-hour infusion, and the trough is
+taken half an hour before the next dose (Methods p. 410). The same 200
+virtual neonates, with the same random effects, receive every regimen. The
+troughs are individual predictions without residual error, since the
+residual error describes the assay rather than the patient.
+
+```{r simulate}
+ev <- reg |>
+  mutate(sim_id = row_number(), amt = mgkg * WT)
+dose_rows <- ev |>
+  transmute(
+    id = sim_id, time = 0, amt, rate = amt / 1, ii, ss = 1, evid = 1,
+    cmt = "central", WT, CREAT, PAGE, ASSAY_LOQ5
+  )
+obs_rows <- ev |>
+  transmute(
+    id = sim_id, time = ii - 0.5, amt = 0, rate = 0, ii = 0, ss = 0, evid = 0,
+    cmt = "central", WT, CREAT, PAGE, ASSAY_LOQ5
+  )
+events <- bind_rows(dose_rows, obs_rows) |> arrange(id, time, desc(evid))
+
+# One draw of the random effects per virtual neonate, shared by all regimens.
+eta_draw <- data.frame(
+  id = cohort$id,
+  etalcl = rnorm(n_sub, 0, sqrt(0.06204)),
+  etalvc = rnorm(n_sub, 0, sqrt(0.04643))
+)
+params <- ev |>
+  select(sim_id, id) |>
+  left_join(eta_draw, by = "id") |>
+  transmute(id = sim_id, etalcl, etalvc)
+
+mod_fixed_eta <- rxode2::zeroRe(mod, which = "omega")
+sim <- rxode2::rxSolve(
+  mod_fixed_eta,
+  events = events,
+  params = params,
+  returnType = "data.frame"
+)
+troughs <- sim |>
+  select(id, Cc) |>
+  left_join(ev |> select(sim_id, regimen, group), by = c("id" = "sim_id"))
+```
+
+## Trough distributions (replicates Figures 4 and 5)
+
+```{r fig-troughs}
+ggplot(troughs, aes(regimen, Cc)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_hline(yintercept = c(5, 15, 20), linetype = "dotted") +
+  labs(
+    x = "Dosing regimen", y = "Steady-state trough (mg/L)",
+    caption = "Replicates Figure 4 of Mehrotra 2012 (virtual cohort; Table 6 regimen added)."
+  )
+```
+
+```{r fig-troughs-group}
+ggplot(troughs, aes(regimen, Cc, fill = group)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_hline(yintercept = c(5, 15, 20), linetype = "dotted") +
+  labs(
+    x = "Dosing regimen", y = "Steady-state trough (mg/L)", fill = "Group",
+    caption = "Replicates Figure 5 of Mehrotra 2012: PREM GA 20-34, TRANS 35-38, TERM 39-42 weeks."
+  )
+```
+
+## Target attainment (compare Table 5)
+
+```{r table5}
+attain <- function(d) {
+  summarise(
+    d,
+    in_5_15 = 100 * mean(Cc >= 5 & Cc <= 15),
+    in_15_20 = 100 * mean(Cc > 15 & Cc <= 20),
+    .groups = "drop"
+  )
+}
+sim_all <- troughs |> group_by(regimen) |> attain() |> mutate(group = "Combined")
+sim_grp <- troughs |> group_by(regimen, group) |> attain()
+sim_tab <- bind_rows(sim_all, sim_grp |> mutate(group = as.character(group)))
+
+published <- tibble::tribble(
+  ~regimen, ~group, ~pub_5_15, ~pub_15_20,
+  "DR1", "Combined", 34, 19,
+  "DR1", "PREM", 24, 17,
+  "DR1", "TRANS", 30, 20,
+  "DR1", "TERM", 48, 22,
+  "DR2", "Combined", 42, 17,
+  "DR2", "PREM", 49, 15,
+  "DR2", "TRANS", 36, 18,
+  "DR2", "TERM", 41, 20,
+  "DR3", "Combined", 52, 21,
+  "DR3", "PREM", 55, 19,
+  "DR3", "TRANS", 49, 23,
+  "DR3", "TERM", 52, 20,
+  "DR4", "Combined", 63, 13,
+  "DR4", "PREM", 60, 18,
+  "DR4", "TRANS", 66, 11,
+  "DR4", "TERM", 63, 9,
+  "Table 6", "PREM", NA, 20,
+  "Table 6", "TRANS", NA, 19,
+  "Table 6", "TERM", NA, 11
+)
+
+sim_tab |>
+  mutate(regimen = as.character(regimen)) |>
+  full_join(published, by = c("regimen", "group")) |>
+  mutate(group = factor(group, levels = c("Combined", "PREM", "TRANS", "TERM"))) |>
+  arrange(regimen, group) |>
+  mutate(across(c(in_5_15, in_15_20), \(x) round(x))) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Group" = group,
+    "5-15 mg/L, simulated %" = in_5_15,
+    "5-15 mg/L, Table 5 %" = pub_5_15,
+    "15-20 mg/L, simulated %" = in_15_20,
+    "15-20 mg/L, Table 5 / text %" = pub_15_20
+  ) |>
+  knitr::kable()
+```
+
+Table 5 gives the median over 200 replicate trials of 100 neonates drawn
+from the paper's growth-chart distributions; the Table 6 figures come from
+the Discussion (p. 418), which gives no combined value. The virtual cohort
+here is one approximation of those distributions, with an assumed serum
+creatinine distribution, so agreement is expected in the broad pattern rather
+than row by row. In particular DR4 depends directly on the creatinine
+distribution, which the paper does not report.
+
+The paper's two conclusions are checked below: the creatinine-based DR4
+reaches the 5-15 mg/L range in the largest share of neonates, and none of
+DR1-DR4 brings more than about a fifth of neonates into 15-20 mg/L (13-21% in
+Table 5). The cohort and the random effects are drawn with base R's random
+number generator and then solved deterministically, so these numbers do not
+depend on the rxode2 build.
+
+```{r attain-summary}
+dr_comb <- sim_all |>
+  filter(regimen %in% c("DR1", "DR2", "DR3", "DR4")) |>
+  select(regimen, in_5_15, in_15_20)
+dr_comb
+stopifnot(
+  dr_comb$in_5_15[dr_comb$regimen == "DR4"] > max(dr_comb$in_5_15[dr_comb$regimen != "DR4"]),
+  all(dr_comb$in_15_20 < 25)
+)
+```
+
+# Typical-value check against the closed form
+
+For a one-compartment model with a 1-hour infusion of rate `R` repeated
+every `tau` hours, the steady-state concentration at time `t` after the end
+of the infusion is
+`R / CL * (1 - exp(-k * Tinf)) * exp(-k * t) / (1 - exp(-k * tau))`.
+Both sides below use the same typical parameters, so the difference is pure
+numerical error and a tight bound is appropriate.
+
+```{r closed-form}
+typ <- data.frame(
+  id = 1:4,
+  WT = c(0.9, 1.8, 2.5, 3.8),
+  PAGE = c(27, 33, 37, 42),
+  CREAT = c(0.9, 0.6, 0.42, 0.35),
+  ASSAY_LOQ5 = 0,
+  mgkg = 15,
+  ii = c(24, 18, 12, 8)
+) |>
+  mutate(
+    amt = mgkg * WT,
+    cl = 0.18 * (WT / 2.5)^0.75 * (0.42 / CREAT)^0.7 * (PAGE / 37)^1.4,
+    vc = 1.7 * (WT / 2.5),
+    k = cl / vc,
+    trough_closed = (amt / 1) / cl * (1 - exp(-k * 1)) *
+      exp(-k * (ii - 0.5 - 1)) / (1 - exp(-k * ii))
+  )
+ev_typ <- bind_rows(
+  typ |> transmute(id, time = 0, amt, rate = amt, ii, ss = 1, evid = 1, cmt = "central", WT, PAGE, CREAT, ASSAY_LOQ5),
+  typ |> transmute(id, time = ii - 0.5, amt = 0, rate = 0, ii = 0, ss = 0, evid = 0, cmt = "central", WT, PAGE, CREAT, ASSAY_LOQ5)
+) |> arrange(id, time, desc(evid))
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ, returnType = "data.frame")
+chk_typ <- typ |>
+  select(id, WT, PAGE, CREAT, ii, cl, trough_closed) |>
+  left_join(sim_typ |> select(id, Cc, sim_cl = cl), by = "id") |>
+  mutate(pct_diff = 100 * (Cc - trough_closed) / trough_closed)
+knitr::kable(chk_typ, digits = 4)
+stopifnot(
+  all(abs(chk_typ$sim_cl - chk_typ$cl) / chk_typ$cl < 1e-8),
+  all(abs(chk_typ$pct_diff) < 0.1)
+)
+```
+
+The reference neonate (2.5 kg, serum creatinine 0.42 mg/dL, PMA 37 weeks)
+has a clearance of exactly 0.18 L/h (row 3).
+
+# PKNCA validation
+
+Single 15 mg/kg 1-hour infusions in the four typical neonates above, sampled
+densely for 4 days. For a one-compartment IV model AUC(0-inf) must equal
+dose / CL and the half-life must equal ln(2) / k.
+
+```{r pknca}
+# 96 h is at least seven half-lives for all four neonates; sampling much
+# later puts the fastest neonate's concentrations down at the solver
+# tolerance, where the automatic lambda-z selection fits noise.
+obs_times <- sort(unique(c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, seq(16, 96, by = 8))))
+ev_sd <- bind_rows(
+  typ |> transmute(id, time = 0, amt, rate = amt, evid = 1, cmt = "central", WT, PAGE, CREAT, ASSAY_LOQ5),
+  tidyr::crossing(typ |> select(id, WT, PAGE, CREAT, ASSAY_LOQ5), time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+) |> arrange(id, time, desc(evid))
+sim_sd <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_sd, returnType = "data.frame") |>
+  left_join(typ |> transmute(id, treatment = paste0("PMA ", PAGE, " wk")), by = "id")
+
+nca_conc <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+nca_conc <- bind_rows(
+  nca_conc,
+  nca_conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, time)
+nca_dose <- typ |>
+  transmute(id, treatment = paste0("PMA ", PAGE, " wk"), time = 0, amt, duration = 1)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, duration = "duration", doseu = "mg")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(typ |> transmute(id, amt, cl, k), by = "id") |>
+  mutate(
+    auc_expected = amt / cl,
+    thalf_expected = log(2) / k,
+    auc_pct = 100 * (aucinf.obs - auc_expected) / auc_expected,
+    thalf_pct = 100 * (half.life - thalf_expected) / thalf_expected
+  )
+nca_res |>
+  select(treatment, aucinf.obs, auc_expected, auc_pct, half.life, thalf_expected, thalf_pct) |>
+  dplyr::rename(
+    "Typical neonate" = treatment,
+    "AUC0-inf PKNCA (mg h/L)" = aucinf.obs,
+    "Dose / CL (mg h/L)" = auc_expected,
+    "AUC diff (%)" = auc_pct,
+    "t1/2 PKNCA (h)" = half.life,
+    "ln(2) / k (h)" = thalf_expected,
+    "t1/2 diff (%)" = thalf_pct
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  all(abs(nca_res$auc_pct) < 2),
+  all(abs(nca_res$thalf_pct) < 1)
+)
+```
+
+The paper reports no NCA parameters, so these closed-form identities are the
+NCA check.
+
+# Assumptions and deviations
+
+* **CL-V covariance not reported.** Methods (p. 410) states that the
+  covariance between clearance and volume was taken into account, but Table 4
+  reports only the two variances and no covariance or correlation appears
+  anywhere in the article. The model uses uncorrelated `etalcl` and `etalvc`.
+* **IIV scale.** Table 4 gives IIV as %CV (25.3% and 21.8%); the variances
+  are `log(1 + CV^2)` for the exponential (log-normal) IIV.
+* **Residual-error units.** Table 4 prints no units for the residual-error
+  rows. The additive values 1.5 and 5 are read as SDs in mg/L and the
+  proportional 16 as a 16% CV. Reading 5 as a variance would make the
+  coarser post-2005 assay (LOQ 5 mg/L) more precise than the pre-2005 one at
+  typical troughs, which contradicts the Discussion (p. 417).
+* **Residual error by assay era.** The enzyme-linked immunosorbent assay's
+  LOQ changed in 2005 from 0.5 to 5 mg/L (Discussion p. 417), and the paper
+  fitted a combined additive and proportional error for data acquired until
+  2005 and an additive error thereafter. The covariate `ASSAY_LOQ5` (1 = after
+  the change) selects the stratum. The combined error is taken as the usual
+  NONMEM form with additive variances, which is nlmixr2's `add() + prop()`.
+* **Serum creatinine reference.** The CL equation centres serum creatinine on
+  0.42 mg/dL, which is not the Table 2 mean (0.6 mg/dL); the printed value is
+  used as is.
+* **Virtual cohort.** The paper's growth-chart-based age-weight distributions
+  and its serum creatinine distribution are not printed. The cohort here is
+  the maintainers' approximation from the Table 2 summary statistics (see
+  Virtual cohort), with weight log-linear in PMA. Target-attainment
+  percentages are therefore compared with Table 5 only in their pattern, and
+  no assertion is made on them.
+* **Dosing tables.** The inequality signs in Tables 1 and 6 are lost in the
+  article's text layer; the end rows are read as open-ended, ages in completed
+  weeks or days, and creatinine bands as contiguous.
+* **Errata and comments.** PubMed lists no erratum for the article (checked
+  2026-12-23). It lists one comment, a letter by Allegaert and van den Anker
+  ("Creatinine-based vancomycin dosing regimens in neonates: there is more to
+  consider than the variation in drug assay", Pharmacotherapy
+  2012;32(9):e174, with the authors' reply at e175). The letter's text was not
+  available to the maintainers. The article does not report the serum
+  creatinine assay method, so the creatinine effect applies to creatinine
+  values measured as in the source hospital.
+```

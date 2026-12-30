@@ -42,6 +42,7 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     "complex_gprc5d",
     "complex_bcma_gprc5d"
   )
+  paper_specific_parameters <- c("mv")
 
   units <- list(
     time = "day",

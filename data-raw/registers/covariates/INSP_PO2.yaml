@@ -1,0 +1,15 @@
+names:
+- INSP_PO2
+type: continuous
+scope: specific
+units: kPa
+description: Inspired (dry) partial pressure of oxygen driving the alveolar gas kinetics
+example_models: Jansen_2024_ena001_propofol_hvr_qsp.R
+notes: 'Reference: continuous; the reference is read from the model equations. Values
+  observed: ~20 kPa (room air), 13.5 kPa (hyperoxia-free normoxia step), 5.8-7 kPa
+  (hypoxic step) in Jansen 2024. Experimental forcing input (dynamic end-tidal forcing,
+  Respiratory Testing). Resting humidified room air is about 20 kPa; the hypoxic steps
+  target an arterial oxygen saturation of about 80% (inspired PO2 about 5.8-7 kPa).
+  Supplied per record in the event table. Partner of `INSP_PCO2`.'
+gloss: canonical for inspired partial pressure of oxygen
+section: Occasion / period (IOV)

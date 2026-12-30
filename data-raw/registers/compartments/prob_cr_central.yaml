@@ -1,0 +1,20 @@
+names:
+- prob_cr_central
+role: Probability (0..1) that a patient achieves a complete response or better (including
+  stringent CR) as adjudicated by an independent central review or response committee,
+  in a static landmark exposure-response logistic model. The complete-response counterpart
+  of `prob_orr_central`.
+example_models:
+- Connarn_2023_idecabtageneVicleucel_cr.R
+- Sathe_2025b_sacituzumab_cr.R
+- Sinnollareddy_2026_epcoritamab_cr.R
+- Gupta_2017b_ixazomib_cr.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Nested within `prob_orr_central` (every complete responder is
+  an overall responder), so a consumer must not treat the two as competing outcomes;
+  they were fitted as separate models in the founding paper and are not constrained
+  to stay ordered at every exposure and covariate combination. Distinct from `prob_pet_cr`
+  (an imaging-defined complete metabolic response) and `prob_chr` (a complete haematologic
+  response). An investigator-assessed version would be `prob_cr_investigator`.
+gloss: canonical central-assessment complete-response-or-better probability output
+section: MBMA placebo / drug arm output compartments

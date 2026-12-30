@@ -1,0 +1,34 @@
+names:
+- HYDRATION_RATE_BSA
+type: continuous
+scope: specific
+units: mL/m^2/h
+description: 'Rate at which intravenous hydration fluid is actually delivered to the
+  subject, divided by body surface area. Typically time-varying: the hyperhydration
+  that accompanies high-dose methotrexate (and similar renally cleared, nephrotoxic
+  regimens) starts at a protocol rate and is raised by the physician when drug concentrations
+  exceed monitoring thresholds, so the value is updated on every record from the time
+  of each rate change onward. A renal-haemodynamic covariate: a higher hydration rate
+  raises urine flow and so the clearance of renally excreted drug.'
+source_aliases:
+- alias: HYDR
+  note: '`HYDR` -- Suzuoka 2026 (J Clin Pharmacol 66:e70310) Methods Eq 1, `HYDR (mL/m2/h)
+    = Hydration volume rate (mL/h) / BSA (m2)`, from the delivered rate in the medical
+    records. Same quantity, no value transformation.'
+  from: bullet
+example_models: Suzuoka_2026_methotrexate.R
+notes: 'Reference: used algebraically. Suzuoka 2026 enters it as power terms normalised
+  to the cohort median 129 mL/m^2/h, `CL = 3.49 * (BSA / 0.74)^0.357 * (HYDRATION_RATE_BSA
+  / 129)^0.107` and `Q = 0.0714 * (AGE / 6)^0.753 * (HYDRATION_RATE_BSA / 129)^0.176`.
+  Specific scope until a second paper ratifies the name. Spelled out rather than the
+  paper''s `HYDR`, following the maintainers'' preference for descriptive new canonicals.
+  **Distinct from `FLUID_IN_24H`**, which is a total daily intake volume summed over
+  all routes (enteral plus parenteral), not normalised to body size and not a rate;
+  **distinct from `CONMED_IV_FLUIDS`**, the binary indicator of whether IV fluids
+  were given at all; and distinct from `CUM_FLUID_BAL_PCT` / `PFA_NET_RATE`, which
+  are net balances that debit losses. Oral fluid intake is not included (Suzuoka 2026
+  did not collect it). A paper reporting the hydration rate without BSA normalisation
+  (mL/h) or per kilogram (mL/kg/h) should record the conversion in `covariateData[[HYDRATION_RATE_BSA]]$notes`
+  when the BSA is known, or register a sibling canonical when it is not.'
+gloss: canonical for delivered intravenous hydration fluid rate per body surface area
+section: Renal / hepatic function

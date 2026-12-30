@@ -1,0 +1,24 @@
+names:
+- FORM_DARATUMUMAB_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the intravenous daratumumab dose used the Phase 3 post-change drug
+  product; 0 = the Phase 2 pre-change drug product. A drug-product (manufacturing-change)
+  indicator; in the founding analysis it is effectively per subject, since each pooled
+  study used one product.
+reference_category: 0 (Phase 2 pre-change drug product; the typical-value linear clearance
+  reference).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Xu 2018 (Adv Ther 35:1859) Supplemental Table 5 (''FORM, Phase
+    2 pre-change/Phase 3 post-change drug product'').'
+  from: bullet
+example_models: Xu_2018_daratumumab.R
+notes: 'A manufacturing-process comparability indicator in the same family as `FORM_LEC_PROCESSB`
+  and `FORM_ENFORTUMAB_PROCESSA`. Set to 1 to simulate the commercial material used
+  in the phase 3 studies. Distinct from `CONMED_HYALURONIDASE` (subcutaneous daratumumab
+  with rHuPH20): both products here are intravenous.'
+gloss: canonical for the daratumumab Phase 3 post-change intravenous drug-product
+  indicator
+section: Formulation / assay / study

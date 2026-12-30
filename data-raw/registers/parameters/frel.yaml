@@ -1,0 +1,15 @@
+names:
+- frel
+type: bare-pk
+role: Bare counterpart of `logitfrel`. Fraction of the dose entering the first process
+  of a multi-phase release input function (unitless, in (0, 1)); the second process
+  receives `1 - frel`. Used inside `model` after the inverse-logit back-transform,
+  and normally applied as the bioavailability split across two parallel depot compartments
+  (`f(depot) <- frel`, `f(depot2) <- 1 - frel`).
+source_aliases:
+- alias: FF
+  note: '`FF` -- "fraction of the available dose released in the first process".'
+  from: bullet
+example_models: Perlstein_2026_olanzapine_lai.R
+gloss: canonical bare release-process fraction
+section: Bare structural PK parameters

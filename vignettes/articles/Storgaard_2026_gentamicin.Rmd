@@ -1,0 +1,382 @@
+---
+title: "Gentamicin (Storgaard 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gentamicin (Storgaard 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20261223)
+set.seed(20261223)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Storgaard_2026_gentamicin")
+mod_ui <- rxode2::rxode2(mod)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: <https://doi.org/10.1016/j.ekir.2026.107020> (open access, PMC13599624)
+
+Storgaard et al. gave a single intravenous dose of gentamicin (5 mg/kg) to
+older medical patients with poor appetite and used it as a model compound for
+renally eliminated drugs. They compared measured GFR (99mTc-DTPA plasma
+clearance) with ten creatinine, cystatin C, combined and panel eGFR equations,
+each in absolute and in body-surface-area-indexed units, as covariates on
+gentamicin clearance (Table 3). Absolute measured GFR gave the largest
+improvement in fit. The final model (Table 2) is a two-compartment model with
+measured GFR (mL/min) on clearance and body weight on the central volume, both
+as power functions centred on the cohort medians (Methods, equation (1)).
+
+The eleven intermediate "one renal-function covariate" models of Table 3 are
+not packaged: the paper reports only their covariate exponent and the IIV on
+clearance, not their other parameters.
+
+# Population
+
+Fifty-two patients aged 65 years or older (median 79.5, range 67-96), 29 women
+(56%), recruited at the emergency department of Copenhagen University Hospital,
+Hvidovre, and studied at least 2 weeks after their acute admission (Table 1).
+All had poor appetite (SNAQ score 14 or less, median 12) and a body mass index
+of 26 kg/m^2 or less (median 22.6). Median body weight was 63 kg (IQR 50-70,
+range 35-89) and median measured GFR 55 mL/min (IQR 44-71, range 13-109).
+Gentamicin was sampled at 10, 15, 30, 180, 240, 330, 345 and 360 minutes and
+about 22 hours after the dose; 460 concentrations entered the analysis.
+
+```{r population}
+str(mod_ui$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Two-compartment structure, IV dose into central | -- | Results 'Base Model'; Supplementary Figure S2 |
+| `CL = CL_pop x (mGFR/55)^theta x exp(eta)` | -- | Methods equation (1); Results 'Final Model' |
+| `V1 = V1_pop x (WT/63)^theta x exp(eta)` | -- | Methods equation (1); Results 'Final Model' |
+| Reference mGFR 55 mL/min, WT 63 kg | cohort medians | Methods ('COVref ... the median'); Table 1 |
+| `lcl` | log(2.31 L/h) | Table 2 final, CL |
+| `lvc` | log(9.69 L) | Table 2 final, V1 |
+| `lq` | log(8.05 L/h) | Table 2 final, Q |
+| `lvp` | log(7.70 L) | Table 2 final, V2 |
+| `e_crcl_cl` | 1.06 | Table 2 final, theta CL-mGFR |
+| `e_wt_vc` | 1.39 | Table 2 final, theta V1-WT |
+| `etalcl` | log(1 + 0.123^2) = 0.015016 | Table 2 final, IIV CL 12.3% |
+| `etalvc` | log(1 + 0.448^2) = 0.18291 | Table 2 final, IIV V1 44.8% |
+| `etalq` | log(1 + 0.385^2) = 0.13822 | Table 2 final, IIV Q 38.5% |
+| `etalvp` | log(1 + 0.247^2) = 0.05922 | Table 2 final, IIV V2 24.7% |
+| `propSd` | 0.0847 | Table 2 final, RUVCV |
+| `addSd` | 0.238 mg/L | Table 2 final, RUVSD |
+
+# Virtual cohort
+
+Body weight and measured GFR are drawn as independent log-normal variables
+whose medians and interquartile ranges match Table 1, truncated to the observed
+ranges. Every patient gets 5 mg/kg as an intravenous bolus, because the paper
+does not state an infusion duration.
+
+```{r cohort}
+n_sub <- 200
+draw_lognormal <- function(n, med, q1, q3, lo, hi) {
+  x <- exp(rnorm(n * 5, log(med), (log(q3) - log(q1)) / 1.349))
+  x <- x[x >= lo & x <= hi]
+  stopifnot(length(x) >= n)
+  head(x, n)
+}
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_lognormal(n_sub, 63, 50, 70, 35, 89),
+  CRCL = draw_lognormal(n_sub, 55, 44, 71, 13, 109)
+) |>
+  dplyr::mutate(
+    dose = 5 * WT,
+    gfr_group = cut(CRCL, c(0, 30, 60, 90, Inf), right = FALSE,
+                    labels = c("<30", "30-60", "60-90", ">=90"))
+  )
+
+cohort |>
+  dplyr::summarise(
+    "WT median (kg)" = median(WT), "WT IQR" = paste(round(quantile(WT, c(0.25, 0.75))), collapse = "-"),
+    "mGFR median (mL/min)" = median(CRCL), "mGFR IQR" = paste(round(quantile(CRCL, c(0.25, 0.75))), collapse = "-")
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort against Table 1 (WT 63, IQR 50-70; mGFR 55, IQR 44-71).")
+```
+
+```{r simulate}
+obs_times <- sort(unique(c(
+  c(10, 15, 30, 180, 240, 330, 345, 360) / 60, 22,
+  seq(0, 48, by = 0.25)
+)))
+ev <- dplyr::bind_rows(
+  cohort |> dplyr::transmute(id, time = 0, amt = dose, evid = 1L, cmt = "central"),
+  tidyr::expand_grid(id = cohort$id, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::left_join(dplyr::select(cohort, id, WT, CRCL), by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame",
+                       keep = c("WT", "CRCL")) |>
+  dplyr::select(id, time, Cc, ipredSim, cl, vc, WT, CRCL) |>
+  dplyr::left_join(dplyr::select(cohort, id, dose, gfr_group), by = "id")
+stopifnot(!anyNA(sim$ipredSim))
+```
+
+## Concentration-time profiles (Figure 1)
+
+```{r fig1}
+band <- sim |>
+  dplyr::filter(time <= 30) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(band, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.35) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Gentamicin plasma concentration (mg/L)",
+       caption = paste("Simulated median and 5th-95th percentile after 5 mg/kg;",
+                       "compare with the observed profiles in Figure 1 of Storgaard 2026.")) +
+  theme_bw()
+```
+
+Figure 1 shows observed concentrations mostly between about 15 and 40 mg/L at
+10-15 minutes, 3-10 mg/L at 6 hours, and 0.3-3 mg/L at 22-24 hours, with two
+patients with mGFR below 30 mL/min/1.73 m^2 still above 6 mg/L at 24 hours.
+The simulated band covers the same ranges.
+
+```{r fig1-check}
+at <- function(t) dplyr::filter(sim, abs(time - t) < 1e-8)$ipredSim
+stopifnot(
+  # Early concentrations: observed bulk 15-40 mg/L at 10-15 min.
+  median(at(10 / 60)) > 15, median(at(10 / 60)) < 40,
+  # 6 h: observed bulk 3-10 mg/L.
+  median(at(6)) > 3, median(at(6)) < 10,
+  # 22 h: observed bulk 0.3-3 mg/L.
+  median(at(22)) > 0.3, median(at(22)) < 3
+)
+```
+
+# PKNCA validation
+
+The paper reports no non-compartmental results. The check is therefore
+internal: for a linear model the AUC to infinity after a single dose is
+`dose / CL`, and PKNCA run on each simulated profile (without residual error)
+must recover it.
+
+```{r pknca}
+conc_nca <- sim |>
+  dplyr::select(id, gfr_group, time, conc = ipredSim) |>
+  dplyr::filter(!is.na(conc))
+dose_nca <- cohort |>
+  dplyr::transmute(id, gfr_group, time = 0, amt = dose)
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, conc ~ time | gfr_group + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | gfr_group + id, doseu = "mg", route = "intravascular"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+nca_res <- as.data.frame(nca$result)
+
+nca_res |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(gfr_group, PPTESTCD) |>
+  dplyr::summarise(value = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value) |>
+  dplyr::rename(
+    "mGFR group (mL/min)" = gfr_group, "Cmax (mg/L)" = cmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs, "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated single-dose NCA (medians) by measured GFR group.")
+
+chk <- nca_res |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(id, auc = PPORRES) |>
+  dplyr::inner_join(dplyr::distinct(sim, id, dose, cl), by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (auc / (dose / cl) - 1))
+stopifnot(
+  # The two sides use the same drawn parameters; only trapezoid and
+  # extrapolation error separate them.
+  abs(median(chk$pct_diff)) < 2,
+  quantile(abs(chk$pct_diff), 0.9) < 5
+)
+summary(chk$pct_diff)
+```
+
+# Kidney-function forest plot (Figure 2)
+
+Figure 2 simulates 350 mg (5 mg/kg for 70 kg) in subjects with a GFR of 90, 60
+and 30 mL/min, computes AUC over one week and expresses it relative to the mean
+AUC at 90 mL/min. Its mGFR row comes from the intermediate model with measured
+GFR alone on clearance (Table 3: exponent 1.06, IIV on CL 13.8%); the final
+model has the same exponent, and with body weight held at 70 kg its weight term
+moves only the central volume, which does not change AUC. Two hundred subjects
+per arm are simulated here.
+
+```{r fig2-sim}
+n_arm <- 200
+gfr_levels <- c(90, 60, 30)
+fig2_ids <- data.frame(
+  id = seq_len(n_arm * length(gfr_levels)),
+  CRCL = rep(gfr_levels, each = n_arm),
+  WT = 70
+) |>
+  dplyr::mutate(arm = paste(CRCL, "mL/min"))
+ev2 <- dplyr::bind_rows(
+  fig2_ids |> dplyr::transmute(id, time = 0, amt = 350, evid = 1L, cmt = "central"),
+  tidyr::expand_grid(id = fig2_ids$id, time = c(seq(0, 24, by = 0.25), seq(25, 168, by = 1))) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::left_join(dplyr::select(fig2_ids, id, WT, CRCL), by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim2 <- rxode2::rxSolve(mod, events = ev2, returnType = "data.frame") |>
+  dplyr::select(id, time, ipredSim, sim) |>
+  dplyr::left_join(dplyr::select(fig2_ids, id, arm), by = "id")
+
+nca2 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(dplyr::filter(sim2, !is.na(ipredSim)), ipredSim ~ time | arm + id),
+  PKNCA::PKNCAdose(dplyr::transmute(fig2_ids, id, arm, time = 0, amt = 350), amt ~ time | arm + id),
+  intervals = data.frame(start = 0, end = 168, auclast = TRUE),
+  options = list(auc.method = "linear")
+))
+auc2 <- as.data.frame(nca2$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(arm, id, auc = PPORRES)
+ref_auc <- mean(auc2$auc[auc2$arm == "90 mL/min"])
+fig2 <- auc2 |>
+  dplyr::mutate(ratio = auc / ref_auc) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    median = median(ratio), lo = quantile(ratio, 0.05), hi = quantile(ratio, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    data.frame(
+      arm = paste(gfr_levels, "mL/min"),
+      paper = c("0.99 [0.86-1.16]", "1.37 [1.17-1.63]", "2.56 [2.16-3.05]"),
+      power_law = (90 / gfr_levels)^1.06
+    ),
+    by = "arm"
+  )
+
+ggplot(fig2, aes(median, factor(arm, levels = rev(paste(gfr_levels, "mL/min"))))) +
+  annotate("rect", xmin = 0.8, xmax = 1.25, ymin = -Inf, ymax = Inf, alpha = 0.15) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  geom_linerange(aes(xmin = lo, xmax = hi)) +
+  geom_point(size = 3) +
+  labs(x = "AUC relative to mean for 90 mL/min", y = "Measured GFR",
+       caption = "Replicates the mGFR row of Figure 2 of Storgaard 2026 (median and 90% interval).") +
+  theme_bw()
+
+fig2 |>
+  dplyr::mutate(simulated = sprintf("%.2f [%.2f-%.2f]", median, lo, hi)) |>
+  dplyr::select(arm, simulated, paper, power_law) |>
+  dplyr::rename("mGFR" = arm, "Simulated, median [90% interval]" = simulated,
+                "Figure 2, mGFR row" = paper, "(90 / mGFR)^1.06" = power_law) |>
+  knitr::kable(digits = 2)
+
+med_auc <- tapply(auc2$auc, auc2$arm, median)
+stopifnot(
+  # AUC = dose / CL, so the ratio of median AUCs follows the power law of
+  # Table 2 (CL IIV is the same in every arm).
+  abs(med_auc[["60 mL/min"]] / med_auc[["90 mL/min"]] / (90 / 60)^1.06 - 1) < 0.05,
+  abs(med_auc[["30 mL/min"]] / med_auc[["90 mL/min"]] / (90 / 30)^1.06 - 1) < 0.05
+)
+```
+
+The simulated ratios follow `(90 / mGFR)^1.06` (1.54 at 60 mL/min, 3.20 at 30
+mL/min), which is what a clearance exponent of 1.06 implies for any linear
+model whose AUC is `dose / CL`. Figure 2 plots smaller ratios (1.37 and 2.56)
+and a narrower interval at 90 mL/min than an IIV of 13.8% on clearance gives.
+
+A plausible explanation is that the published simulation integrated
+concentrations that still carried residual error. Repeating the AUC with the
+simulated observations (`sim`, residual error included) and negative values
+set to zero adds a roughly constant positive amount to every AUC, which
+compresses both the ratios and the interval:
+
+```{r fig2-ruv}
+sim2_ruv <- sim2 |>
+  dplyr::mutate(conc = pmax(sim, 0)) |>
+  dplyr::filter(!is.na(conc))
+nca2_ruv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim2_ruv, conc ~ time | arm + id),
+  PKNCA::PKNCAdose(dplyr::transmute(fig2_ids, id, arm, time = 0, amt = 350), amt ~ time | arm + id),
+  intervals = data.frame(start = 0, end = 168, auclast = TRUE),
+  # Methods 'Simulations': AUC 'calculated using the trapezoidal method';
+  # keep the zero (floored) concentrations rather than PKNCA's default of
+  # dropping them mid-profile.
+  options = list(auc.method = "linear", conc.blq = "keep")
+))
+auc2_ruv <- as.data.frame(nca2_ruv$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(arm, id, auc = PPORRES)
+ref_ruv <- mean(auc2_ruv$auc[auc2_ruv$arm == "90 mL/min"])
+auc2_ruv |>
+  dplyr::mutate(ratio = auc / ref_ruv) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    simulated = sprintf("%.2f [%.2f-%.2f]", median(ratio), quantile(ratio, 0.05), quantile(ratio, 0.95)),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(dplyr::desc(arm)) |>
+  dplyr::rename("mGFR" = arm, "With residual error, floored at 0" = simulated) |>
+  knitr::kable()
+```
+
+This moves the ratios part of the way towards the plotted mGFR row and
+narrows the interval at 90 mL/min towards the plotted one. The paper does not say how its
+simulation treated residual error, and the intermediate model behind this row
+has its own unreported residual-error estimates, so this is offered as a
+partial explanation, not a reproduction. The packaged parameters are those of Table 2 and were not
+adjusted.
+
+# Assumptions and deviations
+
+* **Infusion duration.** The paper gives 5 mg/kg intravenously but no infusion
+  duration. The simulations here use a bolus; with first samples at 10 minutes
+  any short infusion would change only the earliest concentrations.
+* **Residual error form.** Table 2 prints the proportional term as a fraction
+  (RUVCV 0.0847) and the additive term in mg/L (RUVSD 0.238), so both are read
+  as standard deviations. The paper does not say whether the two terms share
+  one epsilon or two; the model uses the variance-additive form
+  `combined2()`, which matches the usual NONMEM coding with separate epsilons.
+* **IIV scale.** Table 2 reports IIV as CV%; the variances are
+  `log(1 + CV^2)` for the exponential random effects of equation (1). No
+  covariances are reported, so the IIV matrix is diagonal.
+* **Covariate references.** Equation (1) centres each covariate on the study
+  median; Table 1 gives 55 mL/min for measured GFR in absolute units (n = 51)
+  and 63 kg for body weight.
+* **Measured GFR column.** The model uses the canonical `CRCL` column but in
+  absolute mL/min (measured GFR not indexed to 1.73 m^2), as the paper's final
+  model does. Supplying the BSA-indexed value mis-predicts clearance whenever
+  BSA differs from 1.73 m^2.
+* **Virtual cohort.** Body weight and measured GFR are drawn independently;
+  the paper does not report their correlation.
+* **Figure 2 and the clearance exponent.** The mGFR row of Figure 2 (AUC
+  ratios 1.37 and 2.56 at 60 and 30 mL/min) is smaller than the 1.54 and 3.20
+  implied by the clearance exponent of 1.06 printed in both Table 2 and Table
+  3. A one-week AUC is complete at every GFR simulated, so truncation does not
+  explain it. Integrating concentrations that keep residual error, with
+  negative values set to zero, moves the ratios part of the way towards the
+  figure (section above); the paper does not describe this step. The parameters were not
+  adjusted to match the figure.

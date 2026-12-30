@@ -315,7 +315,7 @@ Fimbo_2023_ivermectin <- function() {
     label("First-order absorption rate constant ka from the depot to the central compartment (1/h)")
     # Fimbo 2023 Table 2 row 'K a (/h)' = 0.7082 (RSE 17%); bootstrap median 0.7 (95% CI 0.15-0.91)
 
-    nn_fix <- fixed(6)
+    ntr <- fixed(6)
     label("Number of Savic transit compartments NN, integer-valued (unitless)")
     # Fimbo 2023 Table 2 row 'NN' = '6 (Fixed to this value)'; Data S3 control stream '$THETA (6) FIX ; N' and 'LNFAC = 6.579251 ; log NN factorial, NN=number of transit compartments [log(6!)]'
 
@@ -404,7 +404,7 @@ Fimbo_2023_ivermectin <- function() {
     # No IIV on ka (NONMEM fixed the corresponding OMEGA to zero).
     ka <- exp(lka)
 
-    nn <- nn_fix
+    nn <- ntr
 
     # Relative bioavailability is raised in the 3 mg dose pool.
     fdepot <- exp(lfdepot + etalfdepot) * (1 + e_dose_3mg_fdepot)^DOSE_3MG

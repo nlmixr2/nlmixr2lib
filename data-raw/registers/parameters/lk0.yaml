@@ -1,0 +1,36 @@
+names:
+- lk0
+type: log-transformed-pk
+role: 'Log of the body-weight-scaled first-order rate constant `K0C` (1 / h / kg^-0.25)
+  for absorption of drug from the `stomach` lumen into the liver in the Loccisano
+  / Chou / Zhang family of PFAS whole-body PBPK models. `model()` rebuilds the bare
+  constant `K0C <- exp(lk0)` and scales it by body weight, `K0 <- K0C * WT^(-0.25)`,
+  so the stomach loses drug by absorption and by gastric emptying in parallel: `d/dt(stomach)
+  <- -K0 * stomach - GE * stomach`, with `K0 * stomach` entering the liver.'
+source_aliases:
+- alias: K0C
+  note: '`K0C` -- the Berkeley Madonna / acslX parameter name in the Chou 2021 and
+    Zhang 2024 code and tables (`K0C` scaled, `K0` per individual).'
+  from: bullet
+example_models:
+- Chou_2021_pfos_human_prepregnant_pbpk.R
+- Chou_2021_pfos_human_gestational_pbpk.R
+- Chou_2021_pfos_human_lactational_pbpk.R
+- Chou_2021_pfos_rat_prepregnant_pbpk.R
+- Chou_2021_pfos_rat_gestational_pbpk.R
+- Chou_2021_pfos_rat_lactational_pbpk.R
+- Zhang_2024_f53b_human_pbpk.R
+- Zhang_2024_f53b_human_prepregnancy_pbpk.R
+- Zhang_2024_f53b_mouse_pbpk.R
+notes: 'Registered 2026-12-09, recording a name already in use in these nine models.
+  **A first-order rate, despite the `0`**: the `0` is the source''s compartment index
+  for the stomach, not a zero-order marker. A zero-order input rate is `lr_<compartment>`
+  and a zero-order production rate is `lkin`. Distinct from `lka_<segment>` (a plain
+  1 / time absorption rate constant): `lk0` is per kg^-0.25 and needs the body-weight
+  scaling in `model()`. Distinct also from `lk0_elimination`, the zero-order elimination
+  rate of the Grisic 2020 cetuximab model. Not for zero-order cell production: `Park_2025_cd19_cart_sle_qsp.R`
+  used `lk0_<state>` for that and was renamed to `lkin_<state>` 2026-12-11 (maintainers''
+  ruling 2026-12-10), so `lk0` has only the PFAS meaning.'
+gloss: canonical log-transformed body-weight-scaled stomach absorption rate constant
+  of a PFAS PBPK model
+section: Log-transformed structural PK parameters

@@ -1,0 +1,33 @@
+names:
+- BMIZ
+type: continuous
+scope: general
+units: (unitless)
+description: 'Age- and sex-standardised body-mass-index z-score (number of standard
+  deviations above or below the reference-population mean BMI for the subject''s age
+  and sex). Distinct from raw `BMI` (kg/m^2): `BMIZ` is unitless and centred at 0
+  in the reference population, so the reference value used in linear-deviation effects
+  is 0 (not a population BMI in kg/m^2). Time-varying when the source paper carries
+  a per-visit z-score; document baseline-vs-time-varying status in `covariateData[[BMIZ]]$notes`.
+  Units: z-score; standard-deviation units.'
+source_aliases:
+- alias: BMI
+  note: '`BMI` -- when a paper uses the column name `BMI` for what is actually a z-score
+    (e.g., the Harun 2019 NMTRAN control stream column `BMI` is documented in the
+    dataset header as "body-mass index z-score"). The canonical column is `BMIZ`;
+    the source-paper column name is recorded in `covariateData[[BMIZ]]$source_name`.'
+  from: bullet
+example_models:
+- Harun_2019_cysticFibrosis.R
+- Muhamad_2025_cholecalciferol_pbpk.R
+notes: 'Reference: used with a linear-deviation form `(1 + e * (BMIZ - 0))` so the
+  reference is 0 (population mean for the subject''s age/sex). Effect coefficients
+  are interpreted as fractional change per 1 z-score-unit deviation from the reference.
+  Distinct from `BMI` (raw kg/m^2 used in adult populations). Paediatric and adolescent
+  studies routinely report BMI as a z-score relative to a growth reference (WHO 2007
+  Growth Reference for school-aged children, CDC 2000, etc.); document the reference
+  standard the source paper used in `covariateData[[BMIZ]]$notes`. Promoted to `general`
+  scope when `Muhamad_2025_cholecalciferol_pbpk.R` became the second paediatric model
+  to use it (WHO 2007 reference; Harun 2019 is the other).'
+gloss: canonical for body-mass-index z-score (age- and sex-standardised)
+section: Demographics

@@ -110,7 +110,7 @@ Stott 2018 Table 3; every IIV variance is `log(1 + (SD/Mean)^2)` from the
 | `lk_csf_central` (paper's Ksc)                 | log(28.63) | Table 3 row "Ksc (h-1)", Mean = 28.63                                           |
 | `lk12` (paper's Kcp)                           | log(12.20) | Table 3 row "Kcp (h-1)", Mean = 12.20                                           |
 | `lk21` (paper's Kpc)                           | log(18.10) | Table 3 row "Kpc (h-1)", Mean = 18.10                                           |
-| `lvcsf` (Vcns/F)                               | log(32.07) | Table 3 row "Vcns/F (liters)", Mean = 32.07                                     |
+| `lv_csf` (Vcns/F)                               | log(32.07) | Table 3 row "Vcns/F (liters)", Mean = 32.07                                     |
 | `etalka`                                       | 1.05144    | Table 3: SD 11.98 / Mean 8.78 -> CV 1.36446 -> log(1 + CV^2)                    |
 | `etalcl`                                       | 0.10536    | Table 3: SD 0.24 / Mean 0.72 -> CV 0.33333 -> log(1 + CV^2)                     |
 | `etalvc`                                       | 0.11506    | Table 3: SD 6.31 / Mean 18.07 -> CV 0.34920 -> log(1 + CV^2)                    |
@@ -118,13 +118,13 @@ Stott 2018 Table 3; every IIV variance is `log(1 + (SD/Mean)^2)` from the
 | `etalk_csf_central`                            | 0.11577    | Table 3: SD 10.03 / Mean 28.63 -> CV 0.35033 -> log(1 + CV^2)                   |
 | `etalk12`                                      | 0.60883    | Table 3: SD 11.17 / Mean 12.20 -> CV 0.91557 -> log(1 + CV^2)                   |
 | `etalk21`                                      | 0.18876    | Table 3: SD 8.25 / Mean 18.10 -> CV 0.45580 -> log(1 + CV^2)                    |
-| `etalvcsf`                                     | 0.26327    | Table 3: SD 17.60 / Mean 32.07 -> CV 0.54880 -> log(1 + CV^2)                   |
+| `etalv_csf`                                     | 0.26327    | Table 3: SD 17.60 / Mean 32.07 -> CV 0.54880 -> log(1 + CV^2)                   |
 | `d/dt(depot)`                                  | n/a        | Equation 1: dX(1)/dt = -Ka * X(1)                                               |
 | `d/dt(central)`                                | n/a        | Equation 2: dX(2)/dt = Ka*X(1) - (Kcp + Kcs + SCL/V)*X(2) + Ksc*X(3) + Kpc*X(4) |
 | `d/dt(csf)`                                    | n/a        | Equation 3: dX(3)/dt = Kcs*X(2) - Ksc*X(3)                                      |
 | `d/dt(peripheral1)`                            | n/a        | Equation 4: dX(4)/dt = Kcp*X(2) - Kpc*X(4)                                      |
 | `Cc <- central / vc`                           | n/a        | Equation 5: Y(1) = X(2)/V                                                       |
-| `Ccsf <- csf / vcsf`                           | n/a        | Equation 6: Y(2) = X(3)/Vcns                                                    |
+| `Ccsf <- csf / v_csf`                           | n/a        | Equation 6: Y(2) = X(3)/Vcns                                                    |
 | `propSd`, `addSd`, `propSd_Ccsf`, `addSd_Ccsf` | fixed(0)   | Methods: additive lambda plus assay-variance weighting declared, no estimate published |
 | initial conditions ICgut / ICcentral / ICCNS / ICperipheral | not encoded | Table 3 and Methods; the source zeroes them for every simulation it reports (see *Assumptions and deviations*) |
 

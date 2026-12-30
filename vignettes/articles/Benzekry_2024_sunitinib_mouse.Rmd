@@ -1,0 +1,451 @@
+---
+title: "Sunitinib neoadjuvant metastasis model in mice (Benzekry 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sunitinib neoadjuvant metastasis model in mice (Benzekry 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Benzekry S, Mastri M, Nicolo C, Ebos JML. Machine-learning and
+  mechanistic modeling of metastatic breast cancer after neoadjuvant
+  treatment. PLoS Comput Biol. 2024;20(5):e1012088.
+* Article: <https://doi.org/10.1371/journal.pcbi.1012088> (open access)
+* Code: <https://gitlab.inria.fr/benzekry/metamats.burden.treatment>
+  (Matlab; final fit in `fit_PT_met_SAEM/fit.mat`)
+* Data: <https://doi.org/10.5281/zenodo.10607753>
+
+Benzekry 2024 is a preclinical kinetics-pharmacodynamics (K-PD) model of
+neoadjuvant sunitinib in an "ortho-surgical" mouse model: LM2-4LUC+ human
+breast cancer cells are implanted in the mammary fat pad, sunitinib is
+given by gavage during the 14 days before the primary tumor is surgically
+removed, and spontaneous metastases are then followed by bioluminescence.
+
+* The primary tumor (PT) and every metastasis grow by the
+  Gompertz-exponential law `g(v) = min(lambda, alpha - beta * ln(v / V0)) * v`,
+  where `V0` is one cell.
+* Sunitinib multiplies the PT growth rate by `(1 - k * C(t))`
+  (Norton-Simon), with the K-PD concentration
+  `C(t) = sum_i D_i * exp(-ke * (t - tau_i)) / Vd`. Metastatic growth is
+  not affected (the paper's Scenario B).
+* Metastases are born at rate `d(Vp) = mu * Vp` (Vp in cells) until the
+  resection, and the metastatic burden is the convolution
+  `M(t) = integral_0^t d(Vp(s)) * V(t - s) ds`, where `V(a)` is the size of a
+  metastasis of age `a`.
+
+The paper contributes one model, packaged as `Benzekry_2024_sunitinib_mouse`.
+The machine-learning part of the paper (regression of the individual `mu`
+estimates on biomarkers at surgery) found no predictive biomarker and adds
+no covariate to the model.
+
+```{r load-model}
+mod <- readModelDb("Benzekry_2024_sunitinib_mouse")
+ui <- rxode2::rxode2(mod)
+```
+
+## Computing the metastatic burden with ODEs
+
+The authors evaluate the convolution with a fast Fourier transform on a
+0.1-day grid. rxode2 has no convolution operator, so the packaged model
+pools the births into one-day cohorts: state `met_cohort<j>` integrates the
+birth rate over `[j - 1, j)` days after implantation (the 50th cohort is
+open-ended), and every metastasis of a cohort is given the size, in closed
+form, of a metastasis born at the midpoint of the cohort's effective birth
+window. Because the metastases grow deterministically and are not treated,
+this midpoint rule is the only approximation; its error is checked against
+a fine quadrature of the convolution below.
+
+# Population
+
+Benzekry 2024 fitted 104 female SCID mice (the seven training groups of
+Supplementary Table S1: vehicle with surgery on day 34 or 38, and five
+sunitinib regimens with surgery on day 34) and kept 24 further mice
+(four regimens with surgery on day 38) for external validation. Sunitinib
+was given by gavage at 60 mg/kg/day for 3, 7 or 14 days, or at
+120 mg/kg/day for 3 days followed by 60 mg/kg/day for 0 to 11 days, within
+the 14 days before surgery. Primary tumor volume (calipers, mm^3) and
+metastatic burden (bioluminescence, photons/s) were fitted jointly, after
+log transformation, by SAEM in Matlab (`nlmefitsa`).
+
+```{r population}
+str(rxode2::rxode2(mod)$meta$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Growth law `g(v) = min(lambda * v, (alpha - beta * ln(v / V0)) * v)` | -- | Methods, Gomp-Exp equation |
+| PT ODE `dVp/dt = gp(Vp)`, `Vp(0) = Vi = 1 mm^3` | -- | Methods, PT equation |
+| Dissemination `d(Vp) = mu * Vp` | -- | Methods, dissemination equation |
+| Metastatic burden convolution | -- | Methods, M(t) equation |
+| Norton-Simon effect `gpT = gp * (1 - k * C(t))` | -- | Methods, K-PD structural model |
+| K-PD concentration `C(t) = sum D_i exp(-ke (t - tau_i)) / Vd` | -- | Methods, K-PD structural model |
+| Error model `ln y = ln f * (1 + sigma * eps)`; log-normal parameters | -- | Methods, parameter identification |
+| `mu` | 2.12e-11 1/(cell*day) | Table 1 |
+| `alpha` | 1.94 1/day | Table 1 |
+| `beta` | 0.0911 1/day | Table 1 |
+| `lambda` (fixed) | 0.837 1/day | Table 1 |
+| `k` | 0.446 L/mg | Table 1 |
+| `ke` (fixed) | 3.26 1/day | Table 1 |
+| `Vd` (fixed) | 12 L | Table 1 |
+| `sigma` | 3.91 % | Table 1 |
+| CVs of mu, alpha, beta, k | 1480, 18.1, 19.7, 32.1 % | Table 1 |
+| Full covariance matrix of the random effects | see model file | Authors' code, `fit_PT_met_SAEM/fit.mat` (`psi`) |
+| Cells per mm^3 | 1e6 | Methods ("1 mm3 = 10^6 cells") |
+| Bioluminescence per cell | 10 photons/s | Authors' code, `constants.m` (`convPhotCell`) |
+| Dosing day 20 to 33 for surgery on day 34 | -- | Authors' code, `model_all_Su_log.m` |
+| Relapse threshold | 6.322e8 cells | Methods, definition of metastatic relapse |
+
+The Table 1 CV is the standard deviation divided by the median of each
+log-normal parameter, `sqrt(exp(omega^2) * (exp(omega^2) - 1))`. The
+diagonal of the packaged covariance matrix reproduces it:
+
+```{r cv-check}
+omega <- ui$omega
+cv_model <- 100 * sqrt(exp(diag(omega)) * (exp(diag(omega)) - 1))
+cv_table <- c(1480, 18.1, 19.7, 32.1)
+knitr::kable(data.frame(
+  `Random effect` = names(cv_model),
+  `CV model (%)` = signif(unname(cv_model), 4),
+  `CV Table 1 (%)` = cv_table,
+  check.names = FALSE
+), row.names = FALSE)
+# Deterministic. alpha, beta and k agree within 1%. For mu the analytic CV
+# of the fitted variance is 1433% against the printed 1480% (see below).
+stopifnot(
+  all(abs(cv_model[2:4] / cv_table[2:4] - 1) < 0.01),
+  abs(cv_model[1] / cv_table[1] - 1) < 0.05
+)
+```
+
+The authors' fit file stores the same four CVs as Table 1 next to the
+covariance matrix, but the code that computed them is not in the deposit.
+For `alpha`, `beta` and `k` they equal the analytic log-normal CV of the
+matrix within 1%; for `mu` the printed 1480% is 3% above the analytic
+1433%, which suggests the CVs were computed from a sample, where the
+standard deviation of a log-normal with `omega^2 = 2.70` is dominated by its
+tail. The matrix itself, not the CV, is what the fit estimated.
+
+# Event tables
+
+The model has two fitted outputs (`log_tumor` and `log_mb`), so
+observation rows carry `dvid = 1`; both outputs, the PT volume `tumor` and
+the burden in cells `mb_cells` are returned as columns at every
+observation. Doses go into `central` in mg/kg. `T_RESECTION` is the day of
+surgery after implantation.
+
+```{r event-helper}
+make_events <- function(n, dose, first_dose_day, n_doses, resection_day,
+                        obs_times = seq(0, 85, by = 0.5), id_offset = 0) {
+  ids <- id_offset + seq_len(n)
+  obs <- expand.grid(id = ids, time = obs_times)
+  obs$amt <- 0
+  obs$evid <- 0L
+  obs$cmt <- NA_character_
+  obs$dvid <- 1L
+  ev <- obs
+  if (n_doses > 0 && dose > 0) {
+    doses <- expand.grid(id = ids, time = first_dose_day + seq_len(n_doses) - 1)
+    doses$amt <- dose
+    doses$evid <- 1L
+    doses$cmt <- "central"
+    doses$dvid <- NA_integer_
+    ev <- rbind(doses, obs)
+  }
+  ev$T_RESECTION <- resection_day
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+```
+
+# Typical-value predictions (Figure 3A)
+
+Figure 3 of Benzekry 2024 starts neoadjuvant treatment on day 27 (taken as
+the time the PT is detected), gives one dose a day, and resects the PT
+after 0 to 18 days of treatment. For the typical animal at 60 mg/kg the
+paper reports a day-85 metastatic burden of 2.73e8 cells without
+neoadjuvant treatment and 7.52e8 cells after 18 days (a 176% increase), and
+increases of 125% and 48.5% at 120 and 240 mg/kg.
+
+```{r typical-fig3a}
+mod_typ <- rxode2::zeroRe(ui)
+scen <- expand.grid(dose = c(60, 120, 240), nat = 0:18)
+scen$id <- seq_len(nrow(scen))
+ev_typ <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
+  make_events(1, scen$dose[i], 27, scen$nat[i], 27 + scen$nat[i],
+    obs_times = seq(0, 85, by = 0.5), id_offset = scen$id[i] - 1)
+}))
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame") |>
+  dplyr::left_join(scen, by = "id")
+
+ggplot(dplyr::filter(sim_typ, nat %in% c(0, 6, 12, 18)),
+       aes(time, mb_cells, colour = factor(nat), group = id)) +
+  geom_line(aes(y = tumor * 1e6), linetype = "dashed") +
+  geom_line() +
+  facet_wrap(~ paste(dose, "mg/kg")) +
+  scale_y_log10(limits = c(1e8, 1.2e9)) +
+  labs(x = "Days after implantation", y = "Tumor burden (cells)",
+       colour = "Neoadjuvant\nduration (days)",
+       caption = paste("Replicates Figure 3A of Benzekry 2024. Dashed: primary",
+                       "tumor up to resection; solid: metastatic burden."))
+```
+
+```{r typical-fig3a-table}
+final_mb <- sim_typ |>
+  dplyr::filter(time == 85) |>
+  dplyr::select(dose, nat, mb_cells)
+mb0 <- final_mb$mb_cells[final_mb$nat == 0][1]
+increase <- final_mb |>
+  dplyr::filter(nat == 18) |>
+  dplyr::mutate(increase_pct = 100 * (mb_cells / mb0 - 1))
+comp <- data.frame(
+  Quantity = c("MB day 85, no NAT (cells)", "MB day 85, 18 days at 60 mg/kg (cells)",
+               "Increase at 60 mg/kg (%)", "Increase at 120 mg/kg (%)",
+               "Increase at 240 mg/kg (%)"),
+  Model = signif(c(mb0, increase$mb_cells[increase$dose == 60],
+                   increase$increase_pct), 3),
+  Paper = c(2.73e8, 7.52e8, 176, 125, 48.5)
+)
+comp |>
+  dplyr::mutate(dplyr::across(c(Model, Paper), ~ format(.x, digits = 3))) |>
+  knitr::kable(caption = "Typical-value predictions against the Benzekry 2024 Results text.")
+stopifnot(
+  # The day-85 burdens move by tens of percent for a wrong mu, a wrong
+  # cells-per-mm^3 factor, or a growth law applied to the wrong tumor.
+  abs(comp$Model[1:2] / comp$Paper[1:2] - 1) < 0.03,
+  abs(comp$Model[3:5] - comp$Paper[3:5]) < 8
+)
+```
+
+The model is within 1.1% of both printed burdens. The day-85 values differ
+from the paper's for two reasons. The packaged parameters are the Table 1
+values rounded to three significant figures, while the paper simulated with
+the unrounded fit (`alpha = 1.93912`, `beta = 0.0910932`,
+`mu = 2.11553e-11`); the Gompertz plateau `exp(alpha / beta)` amplifies that
+rounding. And the authors' first-order quadrature of the convolution on a
+0.1-day grid overestimates the burden by about 0.6% without treatment and
+2.8% after 18 days, compared with an exact quadrature of the same model.
+
+## Accuracy of the birth-cohort discretisation
+
+The same typical animal (60 mg/kg for 18 days) is solved on a fine grid up
+to resection, and the convolution `M(85) = sum w * mu * Vp(s) * V(85 - s)`
+is evaluated by the trapezoidal rule with step 0.01 day using the
+closed-form size `V(a)` of a metastasis. Both sides use the same
+parameters, so the difference is numerical error only.
+
+```{r discretisation-check}
+th <- ui$theta
+alpha <- exp(th[["lalpha_gomp"]])
+beta <- exp(th[["lbeta_gomp"]])
+lambda <- exp(th[["lkgrow"]])
+mu <- exp(th[["lmu"]])
+x_eg <- max((alpha - lambda) / beta, 0)
+a_eg <- x_eg / lambda
+v_met <- function(a) {
+  exp(ifelse(a <= a_eg, lambda * a,
+             alpha / beta - (alpha / beta - x_eg) * exp(-beta * (a - a_eg))))
+}
+grid <- seq(0, 45, by = 0.01)
+ev_fine <- make_events(1, 60, 27, 18, 45, obs_times = c(grid, 85))
+sim_fine <- rxode2::rxSolve(mod_typ, ev_fine, returnType = "data.frame")
+pre <- sim_fine[sim_fine$time <= 45, ]
+w <- rep(0.01, nrow(pre))
+w[c(1, nrow(pre))] <- 0.005
+mb_quad <- sum(w * mu * 1e6 * pre$tumor * v_met(85 - pre$time))
+mb_ode <- sim_fine$mb_cells[sim_fine$time == 85]
+c(quadrature = mb_quad, cohort_odes = mb_ode, rel_diff = mb_ode / mb_quad - 1)
+stopifnot(abs(mb_ode / mb_quad - 1) < 0.005)
+```
+
+# Population simulations
+
+## Vehicle and 14 days at 60 mg/kg (Figure 2A)
+
+Surgery on day 34; in the authors' code the 14 sunitinib doses fall on
+days 20 to 33. 200 virtual mice per arm.
+
+```{r vpc}
+rxode2::rxSetSeed(20240511)
+n_arm <- 200
+ev_veh <- make_events(n_arm, 0, 20, 0, 34)
+ev_su <- make_events(n_arm, 60, 20, 14, 34, id_offset = n_arm)
+sim_pop <- rxode2::rxSolve(ui, rbind(ev_veh, ev_su), returnType = "data.frame") |>
+  dplyr::mutate(arm = ifelse(id <= n_arm, "Vehicle", "Su60(14D)"))
+
+vpc <- sim_pop |>
+  dplyr::mutate(
+    value = ifelse(time <= 34, tumor * 1e6, mb_cells),
+    output = ifelse(time <= 34, "Primary tumor", "Metastatic burden")
+  ) |>
+  dplyr::filter(time >= 10) |>
+  dplyr::group_by(arm, output, time) |>
+  dplyr::summarise(
+    p10 = quantile(value, 0.1), p50 = median(value), p90 = quantile(value, 0.9),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, p50, colour = output, fill = output)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_vline(xintercept = 34, linetype = "dotted") +
+  facet_wrap(~arm) +
+  scale_y_log10() +
+  labs(x = "Days after implantation", y = "Tumor burden (cells)",
+       caption = paste("Median and 10th-90th percentiles of 200 simulated mice",
+                       "per arm; compare with Figure 2A of Benzekry 2024."))
+```
+
+## Neoadjuvant duration and relapse (Figure 3B)
+
+Figure 3B plots, against the neoadjuvant duration, the median and 80%
+interval of the PT percent change between treatment start (day 27) and
+resection, and the percent of animals whose day-85 burden exceeds the
+relapse threshold of 6.322e8 cells (the 30th percentile, from the top, of
+the untreated burden). The reference values below are the 1000-animal
+simulations of the authors' code
+(`simulations_NA_duration/simu_dose_*.mat`), from which Figure 3B was drawn;
+the paper prints them only graphically.
+
+```{r fig3b}
+rxode2::rxSetSeed(20240512)
+arms <- expand.grid(dose = c(60, 120, 240), nat = c(6, 12, 18))
+arms <- rbind(data.frame(dose = 0, nat = 0), arms)
+arms$arm <- seq_len(nrow(arms))
+ev_3b <- do.call(rbind, lapply(arms$arm, function(i) {
+  make_events(n_arm, arms$dose[i], 27, arms$nat[i], 27 + arms$nat[i],
+    obs_times = c(27, 27 + arms$nat[i], 85), id_offset = (i - 1) * n_arm)
+}))
+sim_3b <- rxode2::rxSolve(ui, ev_3b, returnType = "data.frame") |>
+  dplyr::mutate(arm = (id - 1) %/% n_arm + 1) |>
+  dplyr::left_join(arms, by = "arm")
+res_3b <- sim_3b |>
+  dplyr::group_by(arm, dose, nat, id) |>
+  dplyr::summarise(
+    pt_pct = 100 * (tumor[time == 27 + nat[1]][1] / tumor[time == 27][1] - 1),
+    relapse = mb_cells[time == 85] > 6.322e8,
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(dose, nat) |>
+  dplyr::summarise(
+    pt_pct_median = median(pt_pct), relapse_pct = 100 * mean(relapse),
+    .groups = "drop"
+  )
+ref_3b <- data.frame(
+  dose = c(0, 60, 60, 60, 120, 120, 120, 240, 240, 240),
+  nat = c(0, 6, 12, 18, 6, 12, 18, 6, 12, 18),
+  ref_pt_pct_median = c(0, 9.29, 17.5, 24.3, -12.8, -26.7, -40.6, -63.1, -97.3, -100.0),
+  ref_relapse_pct = c(30, 40.1, 47.6, 52.8, 38.8, 44.6, 47.3, 35.4, 37.2, 38.0)
+)
+cmp_3b <- dplyr::left_join(res_3b, ref_3b, by = c("dose", "nat"))
+cmp_3b |>
+  dplyr::mutate(dplyr::across(c(pt_pct_median, relapse_pct), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose, "NAT (days)" = nat,
+    "PT change, median (%)" = pt_pct_median,
+    "PT change, authors (%)" = ref_pt_pct_median,
+    "Relapse (%)" = relapse_pct, "Relapse, authors (%)" = ref_relapse_pct
+  ) |>
+  knitr::kable(caption = "200 simulated mice per arm against the authors' 1000-mouse Figure 3B simulations.")
+stopifnot(
+  # Medians of 200 animals; a wrong k, Vd or ke moves the PT response by
+  # tens of points at 120 and 240 mg/kg.
+  abs(cmp_3b$pt_pct_median - cmp_3b$ref_pt_pct_median) < 8,
+  # Binomial standard error at n = 200 is at most 3.5 points.
+  abs(cmp_3b$relapse_pct - cmp_3b$ref_relapse_pct) < 12
+)
+```
+
+```{r fig3b-plot}
+ggplot(cmp_3b, aes(nat, relapse_pct, colour = factor(dose))) +
+  geom_point() +
+  geom_line(aes(y = ref_relapse_pct), linetype = "dashed") +
+  labs(x = "Neoadjuvant duration (days)", y = "Metastatic relapse (%)",
+       colour = "Dose (mg/kg)",
+       caption = paste("Points: 200 simulated mice per arm; dashed: authors'",
+                       "simulations. Replicates Figure 3B of Benzekry 2024."))
+```
+
+# Non-compartmental analysis
+
+No sunitinib concentrations were measured; the model is a K-PD model whose
+concentration is a virtual mono-exponential with fixed `ke` and `Vd`, so a
+PKNCA analysis would only restate those two constants. For completeness,
+the virtual exposure after a single 60 mg/kg dose has `AUC0-inf = Dose /
+(ke * Vd) = 60 / (3.26 * 12)` and a half-life of `ln(2) / 3.26` day:
+
+```{r pknca}
+ev_pk <- make_events(1, 60, 0, 1, 1000, obs_times = c(seq(0, 1, by = 0.05), seq(1.5, 7, by = 0.5)))
+ev_pk$T_RESECTION <- 1000
+sim_pk <- rxode2::rxSolve(mod_typ, ev_pk, returnType = "data.frame") |>
+  dplyr::mutate(id = 1L, treatment = "60 mg/kg") |>
+  dplyr::filter(!is.na(Cc))
+conc <- PKNCA::PKNCAconc(sim_pk, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1, time = 0, amt = 60, treatment = "60 mg/kg")
+dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)))
+nca_res <- as.data.frame(nca$result)
+auc_inf <- nca_res$PPORRES[nca_res$PPTESTCD == "aucinf.obs"]
+thalf <- nca_res$PPORRES[nca_res$PPTESTCD == "half.life"]
+knitr::kable(data.frame(
+  `NCA parameter` = c("AUC0-inf (mg*day/L)", "t1/2 (day)"),
+  Simulated = signif(c(auc_inf, thalf), 4),
+  `Closed form` = signif(c(60 / (3.26 * 12), log(2) / 3.26), 4),
+  check.names = FALSE
+))
+stopifnot(abs(auc_inf / (60 / (3.26 * 12)) - 1) < 0.01, abs(thalf / (log(2) / 3.26) - 1) < 0.01)
+```
+
+# Assumptions and deviations
+
+* **Convolution by birth cohorts.** The metastatic burden is computed with
+  one-day birth cohorts and a midpoint rule instead of the authors' FFT
+  quadrature. Its error against a fine quadrature is below 0.5% (checked
+  above). Births after day 49 are pooled into the last, open-ended cohort,
+  so resections later than day 50 lose accuracy.
+* **Shared residual error.** The paper estimated one proportional error
+  `sigma = 3.91%` on the log-transformed PT and metastatic-burden data.
+  nlmixr2 needs one residual parameter per endpoint, so the value is carried
+  twice (`propSd_log_tumor`, `propSd_log_mb`); a refit would estimate them
+  separately unless they are constrained to be equal. The final fit in the
+  authors' code has 0.0392; Table 1 prints 3.91%, which is used.
+* **Residual error on the log scale.** The data were log-transformed and a
+  proportional error was applied to the log prediction, so the standard
+  deviation of `ln(y)` is `sigma * |ln(f)|`. The outputs are therefore
+  `log_tumor` (natural log of mm^3) and `log_mb` (natural log of
+  photons/s, 10 photons/s per cell as in the authors' code); the residual
+  scale depends on those units.
+* **Covariance matrix from the authors' code.** Table 1 prints only CVs, but
+  the Methods state a full covariance matrix was estimated. The packaged
+  matrix is `psi` of the final fit in the authors' code; its diagonal
+  reproduces the Table 1 CVs (checked above). Supplementary Figure S7 shows
+  correlations of the estimated individual random effects, which differ
+  from the correlations of this matrix as expected.
+* **K-PD units.** Doses are in mg/kg and Table 1 gives `Vd = 12 L`, so the
+  K-PD concentration has units of (mg/kg)/L. In the authors' code the drug
+  effect is written as `k_code * dose` with `k_code = 0.0372` per mg/kg, which
+  equals the Table 1 `k / Vd = 0.446 / 12`; the model therefore depends on
+  `k / Vd` only.
+* **Dosing times.** For surgery on day 34 the authors' code doses on days 20
+  to 33; for surgery on day 38 it doses from day 23. The Figure 3 simulations
+  start on day 27 and dose once a day until the day before resection.
+* **Primary tumor after resection.** The `tumor` state is frozen at its
+  resection value and `log_tumor` has no meaning after `T_RESECTION`.
+* **Typical values rounded.** Table 1 values (three significant figures) are
+  used; the paper's own simulations used the unrounded fit, which explains
+  the 1% differences in the Figure 3A comparison.
+* **No non-compartmental validation against data.** Sunitinib
+  concentrations were not measured; the NCA section only confirms the K-PD
+  constants.

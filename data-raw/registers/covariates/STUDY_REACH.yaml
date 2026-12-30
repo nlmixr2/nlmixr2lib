@@ -1,0 +1,20 @@
+names:
+- STUDY_REACH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from REACH (BO17072, NCT00090051), the phase III trial of
+  fludarabine and cyclophosphamide with or without intravenous rituximab in previously
+  treated chronic lymphocytic leukemia; 0 = record from any other pooled study.
+reference_category: 0 (SAWYER part 2 in Gibiansky 2021).
+source_aliases:
+- alias: ST17072
+  note: '`ST17072` -- Gibiansky 2021 Supplementary Table S5, `IF(STU.EQ.17072) ST17072
+    = 1`.'
+  from: bullet
+example_models: Gibiansky_2021_rituximab.R
+notes: Member of the `STUDY_<id>` auto-approve family. In the founding model it is
+  a residual-error stratum only; no structural or covariate parameter differs by study.
+  Set 0 when simulating new subjects.
+gloss: canonical for the REACH rituximab phase III study indicator
+section: In-vitro signaling-network perturbation inputs

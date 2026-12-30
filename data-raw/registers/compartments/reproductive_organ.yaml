@@ -1,0 +1,21 @@
+names:
+- reproductive_organ
+role: Bare reproductive-organ tissue compartment in whole-body PBPK extractions whose
+  physiology lumps the gonads and accessory reproductive tissue into one organ without
+  stating the sex, as the GastroPlus default physiologies do with their `ReproOrg`
+  tissue. Total tissue (well-stirred) drug amount; perfused from `arterial` and drained
+  directly to `venous` (not a splanchnic organ).
+source_aliases:
+- alias: ReproOrg
+  note: '`ReproOrg` -- Table 1 row label in Tan 2021 (GastroPlus 9.7 default physiology);
+    `Reproductive organ` in its Table 3.'
+  from: bullet
+example_models:
+- Tan_2021_cefadroxil_mouse_pbpk.R
+- Tan_2021_cefadroxil_rat_pbpk.R
+- Tan_2021_cefadroxil_human_pbpk.R
+notes: Use `testes` only when the source states the organ is the testes of a male
+  reference subject; reading a sex-unspecified reproductive-organ tissue as `testes`
+  would assert a sex the source does not.
+gloss: canonical bare sex-unspecified reproductive-organ compartment
+section: Paper-specific PD-endpoint output states

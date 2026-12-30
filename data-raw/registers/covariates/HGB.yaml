@@ -1,0 +1,17 @@
+names:
+- HGB
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Blood hemoglobin concentration. Units: g/L or g/dL -- document the unit
+  used in each model via `covariateData[[HGB]]$units`.'
+example_models:
+- Yamada_2025_zolbetuximab.R
+- Zou_2020_leuprorelin.R
+- Zaloumis_2014_artesunate_period1.R
+- Muensterman_2022_upadacitinib_hb_decrease.R
+notes: 'Reference: used with power scaling `(HGB / ref)^exponent`. Unit varies by
+  paper (SI g/L, US g/dL; 1 g/dL = 10 g/L). The per-model `covariateData[[HGB]]$units`
+  field is load-bearing.'
+gloss: canonical for hemoglobin
+section: Hematology

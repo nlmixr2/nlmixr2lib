@@ -1,0 +1,25 @@
+names:
+- mrx1352
+role: MRX-1352, the intermediate prodrug formed by rapid hydrolysis of the intravenous
+  double prodrug contezolid acefosamil (CZA) and converted more slowly to active contezolid.
+  It is assayed in plasma after IV CZA and carries the largest exposure of the three
+  analytes during IV dosing. Drives `central_mrx1352` / `peripheral1_mrx1352`, the
+  `Cc_mrx1352` observation, the `lcl_mrx1352` (conversion clearance to contezolid
+  at time 0), `lcl_ss_mrx1352`, `lcl_t50_mrx1352`, `lcl_time_hill_mrx1352`, `lemax_mrx1352`,
+  `lec50_mrx1352`, `lhill_mrx1352`, `lcl_loss_mrx1352`, `lemax_loss_mrx1352`, `lq_mrx1352`,
+  `lvc_mrx1352`, `lvp_mrx1352` parameters, and the `addSd_mrx1352` / `propSd_mrx1352`
+  residuals.
+source_aliases:
+- alias: '1352'
+  note: '`1352` -- the subscript Bulitta 2024 uses throughout Table 2 (`CL_1352,0`,
+    `V1_1352`, `CLd_1352`, `CL_Loss,1352`).'
+  from: bullet
+example_models: Bulitta_2024_contezolid.R
+notes: 'Development code lowercased with the hyphen dropped, the same construction
+  as [[or1855]]. Contezolid keeps the bare `central` / `Cc` names in the founding
+  model although CZA is the IV-dosed species: contezolid is itself dosed orally in
+  two of the three pooled studies and is the active moiety the model is named for,
+  while CZA is carried only as an unassayed amount in `depot_iv` with no volume or
+  concentration. Pairs with [[mrx1320]] and [[cza]].'
+gloss: canonical MRX-1352 contezolid-acefosamil intermediate suffix
+section: Miscellaneous metabolite suffixes

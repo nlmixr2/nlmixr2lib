@@ -1,0 +1,30 @@
+names:
+- STUDY_ARISTOTLE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation record comes from ARISTOTLE, the global phase III
+  apixaban-versus-warfarin study in subjects with nonvalvular atrial fibrillation
+  (Granger 2011, N Engl J Med 365:981-992); 0 = otherwise. The pharmacokinetic subset
+  contributing to the Cirincione 2018 analysis is 2,932 subjects dosed 5 mg b.i.d.
+  (2.5 mg b.i.d. in subjects meeting the dose-reduction criteria) for 6 months, each
+  supplying a single random sample at month 2. A record-level study-design property,
+  not a subject-level covariate.
+reference_category: 0. Paired with `STUDY_APPRAISE1`; both indicators 0 selects the
+  pooled stratum of the eight phase I healthy-volunteer studies plus the Japan NVAF
+  phase II and Japan ACS phase II studies.
+source_aliases:
+- alias: STUDYID
+  note: '`STUDYID` value 30 -- the Cirincione 2018 control-stream branch `IF (STUDYID.EQ.30)
+    W=THETA(23)`.'
+  from: bullet
+example_models:
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Distinct from
+  the ARISTOTLE-J study (Ogawa 2011, Circ J 75:1852-1859), the separate Japanese phase
+  II NVAF trial that contributes to the pooled reference stratum of this same model
+  rather than to this indicator.
+gloss: canonical for the ARISTOTLE phase III nonvalvular atrial fibrillation study
+  indicator
+section: Formulation / assay / study

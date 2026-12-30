@@ -1,0 +1,19 @@
+names:
+- STUDY_TUBIC2006
+type: binary
+scope: specific
+units: (binary)
+description: 1 = simulate the Tubic 2006 single-dose talinolol study (25 to 400 mg
+  oral; the nonlinear P-gp-saturation characterization) of the Asaumi 2022 rifampicin
+  P-gp DDI PBPK model; 0 = the Westphal 2000 study (the rifampicin-talinolol DDI study,
+  which is the default). Subject-level (time-fixed).
+reference_category: 0 (Westphal 2000).
+example_models: Asaumi_2022_talinolol_rifampicin_pbpk.R
+notes: Auto-approved member of the `STUDY_<id>` family. Asaumi 2022 fitted talinolol's
+  three absorption / distribution / clearance parameters separately to each clinical
+  study (Table S2B); this indicator selects the Tubic 2006 set used to characterise
+  nonlinear absorption, while the default reproduces the Westphal 2000 DDI arms (Figure
+  5a,b, Table S3). Sibling of the quinidine indicators `STUDY_TWUM1981_IV`, `STUDY_TWUM1981_PO`
+  and `STUDY_DAMKIER1999` in the same paper.
+gloss: canonical for the Tubic 2006 single-dose talinolol study indicator
+section: In-vitro signaling-network perturbation inputs

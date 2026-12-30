@@ -1,0 +1,21 @@
+names:
+- prob_dropout
+role: Marginal probability of having dropped out (lost to follow-up) by time `t` in
+  a pharmacometric multistate model, i.e. the occupancy probability of an absorbing
+  dropout state that competes with death.
+source_aliases:
+- alias: P_5
+  note: '`P_5` -- Liu 2023 Appendix S2 control stream ($ERROR block).'
+  from: header
+example_models:
+- Lin_2024_TB_multistate.R
+- Liu_2023_bintrafuspAlfa_multistate.R
+- Liu_2023_bintrafuspAlfa_multistate_dose.R
+- Krishnan_2021_docetaxel_newlesion.R
+- Samtani_2015_bapineuzumab_dropout.R
+notes: A probability output in `[0, 1]`. Distinct from the landmark responder-fraction
+  outputs of the form `prob_dropout_wk26` in `Hanzel_2022_vedolizumab.R`, which are
+  discrete-time Markov quantities at a fixed visit rather than a continuous-time state
+  occupancy.
+gloss: canonical dropout-state occupancy probability output of a multistate model
+section: Survival / dropout cumulative-hazard compartments

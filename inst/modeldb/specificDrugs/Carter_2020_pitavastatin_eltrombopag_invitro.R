@@ -44,6 +44,7 @@ Carter_2020_pitavastatin_eltrombopag_invitro <- function() {
     "transporter_bound_eltrombopag",
     "intracellular_eltrombopag"
   )
+  paper_specific_parameters <- c("lktrans")
 
   compartmentData <- list(
     medium = list(analyte = "pitavastatin", units = "nmol", specimen = "administration site", verified = TRUE),

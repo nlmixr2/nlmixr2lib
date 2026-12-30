@@ -1,0 +1,18 @@
+names:
+- PRIOR_THERAPY_GE6
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject had received 6 or more prior nonhormonal cancer therapies
+  before the analyzed treatment; 0 = fewer than 6. Time-fixed per subject. Counts
+  individual nonhormonal anticancer therapies (hormonal therapies are not counted),
+  not lines or regimens of therapy.
+reference_category: 0 (fewer than 6 prior nonhormonal cancer therapies).
+example_models: Yin_2021b_trastuzumabDeruxtecan_discontinuation.R
+notes: Registered as an indicator rather than formed from [[N_PRIOR_LINES]] because
+  the source counts individual nonhormonal therapies, not lines (regimens) of anticancer
+  therapy, and estimates a single step at 6; supply the source's indicator directly.
+  Member of the `PRIOR_<class>` family read alongside `PRIOR_ANTICANCER` and `PRIOR_SYSTEMIC`,
+  which are any-exposure indicators.
+gloss: canonical for six or more prior nonhormonal cancer therapies
+section: Concomitant / prior medication

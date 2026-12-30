@@ -1,0 +1,29 @@
+names:
+- TUM_VOL_TARGET
+type: continuous
+scope: general
+units: mL
+description: Tumor volume summed over the segmented TARGET lesions only -- the protocol-defined
+  subset of lesions that a model carries as its tumor compartment -- delineated on
+  clinical functional imaging (PET/CT, SPECT/CT). In the founding example the target
+  lesions are those with a diameter above 2 cm, to a maximum of five segmented lesions
+  and two per organ system per patient, segmented at a 50% SUVmax threshold. Per-subject
+  baseline measurement, held constant per individual.
+example_models:
+- Siebinga_2023_ga68hadotatate.R
+- Siebinga_2023_lu177hadotatate.R
+notes: 'Reference: the founding example uses it in a power term referenced to the
+  cohort median, `(TUM_VOL_TARGET / 80.0)^eff`, and ALSO as the tumor compartment
+  volume itself (`v_tumor = TUM_VOL_TARGET / 1000` L). Population median observed:
+  80.0 mL (Siebinga 2023 EJNMMI Phys Table 1, range 7.81-212). A strict subset of
+  `TUM_VOL_TOTAL`; register both when a paper reports both, because a model may legitimately
+  use the target-lesion volume as the modelled compartment volume while using the
+  whole-body burden to drive a sink effect on healthy tissue. Where the model uses
+  this column as a compartment volume, a concentration-valued binding capacity automatically
+  scales the compartment''s capacity with tumor size -- record that dependency in
+  the per-model `covariateData` notes so a downstream user does not double-count it.
+  Distinct from `TUM_SLD` (RECIST sum of longest diameters, a length in mm) even when
+  both describe target lesions: `TUM_SLD` is a length and `TUM_VOL_TARGET` is a volume,
+  and they are not interconvertible without a shape assumption.'
+gloss: canonical for clinical imaging-segmented volume of the target lesions only
+section: Oncology

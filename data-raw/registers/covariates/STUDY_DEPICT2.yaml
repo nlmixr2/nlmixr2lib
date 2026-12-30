@@ -1,0 +1,17 @@
+names:
+- STUDY_DEPICT2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in DEPICT-2 (NCT02460978, sponsor study 230), the
+  second 24-week randomized, double-blind, placebo-controlled phase 3 trial of dapagliflozin
+  5 or 10 mg once daily as an adjunct to insulin in adults with type 1 diabetes mellitus;
+  0 = subject enrolled in DEPICT-1 (NCT02268214, sponsor study 229). Subject-level
+  (time-fixed).
+reference_category: 0 (DEPICT-1 / NCT02268214 / study 229).
+example_models: Parkinson_2019_dapagliflozin.R
+notes: Auto-approved member of the `STUDY_<id>` family. Both trials shared the same
+  design, 8-week lead-in period and insulin-reduction recommendations (Parkinson 2019
+  Table S1), but placebo HbA1c trajectories were estimated separately per study.
+gloss: canonical for the DEPICT-2 dapagliflozin T1DM phase 3 trial indicator
+section: In-vitro signaling-network perturbation inputs

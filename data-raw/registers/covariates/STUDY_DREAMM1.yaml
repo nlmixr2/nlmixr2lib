@@ -1,0 +1,21 @@
+names:
+- STUDY_DREAMM1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from DREAMM-1 (BMA117159, NCT02064387), the open-label two-part
+  phase I dose-escalation / expansion study of belantamab mafodotin in relapsed/refractory
+  multiple myeloma; 0 = record from DREAMM-2 (205678, NCT03525678). Subject-level
+  (time-fixed).
+reference_category: 0 (DREAMM-2).
+source_aliases:
+- alias: DREAMM
+  note: '`DREAMM` -- Rathi 2021 Supplementary Methods control streams, coded 1 / 2
+    and applied as `THETA**(2-DREAMM)`, so `STUDY_DREAMM1 = 2 - DREAMM`.'
+  from: bullet
+example_models: Rathi_2021_belantamab.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family. Rathi 2021 could
+  not explain the study effect (Discussion: possibly assay or process differences);
+  simulations of a new population set it to 0.'
+gloss: canonical for the DREAMM-1 belantamab mafodotin phase I study indicator
+section: Formulation / assay / study

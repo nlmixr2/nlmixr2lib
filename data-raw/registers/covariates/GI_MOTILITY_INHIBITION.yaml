@@ -1,0 +1,21 @@
+names:
+- GI_MOTILITY_INHIBITION
+type: binary
+scope: specific
+units: (binary)
+description: 1 = within the post-dose colon mean-residence-time window, where linagliptin
+  inhibits gastrointestinal motility and every intestinal transit rate constant is
+  scaled by rAlpha; 0 = normal motility.
+reference_category: '0'
+source_aliases:
+- alias: GIMI
+  note: '`GIMI` -- spelling in `Nakamura_2024_linagliptin_human_pbpk.R`.'
+  from: bullet
+example_models: Nakamura_2024_linagliptin_human_pbpk.R
+notes: Time-varying per record. Set GI_MOTILITY_INHIBITION = 1 for records with time
+  < MRTcolon, which depends on the dose level (2.00, 5.23, 10.6 and 18.4 h for 1,
+  2.5, 5 and 10 mg) and applies to intravenous and oral arms alike; GI_MOTILITY_INHIBITION
+  = 0 after MRTcolon and throughout a 0.5 mg dose, for which the authors define no
+  window.
+gloss: canonical for drug-induced inhibition of gastrointestinal motility
+section: Occasion / period (IOV)

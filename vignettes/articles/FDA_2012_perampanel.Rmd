@@ -1,0 +1,796 @@
+---
+title: "Perampanel (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Perampanel (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two Phase 3 pharmacometric models
+fitted by the sponsor (Eisai Co.) and reported with full parameter estimates
+in the U.S. Food and Drug Administration (FDA) Clinical Pharmacology and
+Pharmacometric Review for Fycompa (perampanel, NDA 202834 ORIG-1, decision
+date 2012-10-22):
+
+1. **`FDA_2012_perampanel`** -- the sponsor's pooled Phase 3 population
+   pharmacokinetic model (Sponsor Study `CPMS-E2007-2011-003`, Section 4.2
+   Consult Review, pp. 64-68, Table 4, Appendix 1 pp. 84-85).
+2. **`FDA_2012_perampanel_lsr28`** -- the sponsor's pooled Phase 3
+   exposure-response efficacy model for natural log-transformed 28-day
+   seizure frequency (Section 4.2 Consult Review, p. 70).
+
+```{r metadata, include = FALSE}
+ui_pk <- rxode2::rxode(readModelDb("FDA_2012_perampanel"))
+ui_pd <- rxode2::rxode(readModelDb("FDA_2012_perampanel_lsr28"))
+```
+
+* Population PK citation: `r ui_pk$reference`
+* Population PK description: `r ui_pk$description`
+* Exposure-response citation: `r ui_pd$reference`
+* Exposure-response description: `r ui_pd$description`
+* Regulatory review: [FDA NDA 202834 Clinical Pharmacology Review (2012-10-22)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/202834%20perampanel%20clinpharm_prea.pdf)
+
+Related models in `nlmixr2lib` include `Silva_2023_perampanel` (44 Portuguese
+adults with refractory epilepsy on therapeutic drug monitoring; one-compartment
+bolus-input model with `CL/F = 0.419 L/h`, `V/F = 29.50 L`, and a 2.76-fold
+enzyme-inducing AED multiplier), `Yu_2025_perampanel` (151 Chinese pediatric
+epilepsy patients on therapeutic drug monitoring; one-compartment oral model
+with fixed `ka = 3.37 /h`), and the ten `Majid_2016_*` models
+(`Majid_2016_carbamazepine`, `Majid_2016_clobazam`, `Majid_2016_clonazepam`,
+`Majid_2016_lamotrigine`, `Majid_2016_levetiracetam`,
+`Majid_2016_oxcarbazepine`, `Majid_2016_phenobarbital`,
+`Majid_2016_topiramate`, `Majid_2016_valproic_acid`, and
+`Majid_2016_zonisamide`), which package the published companion analyses of
+perampanel's effects on co-administered antiepileptic drugs summarized
+qualitatively in Table 5 (p. 69) of this FDA review.
+
+# Population
+
+The Phase 3 population PK and exposure-response analyses pooled data from
+three multinational, randomized, double-blind, placebo-controlled pivotal
+trials in adolescents and adults aged 12 years and older with partial-onset
+seizures (with or without secondarily generalized seizures) receiving 1 to 3
+concomitant antiepileptic drugs: Studies `E2007-G000-304` and
+`E2007-G000-305` (placebo, 8 mg, and 12 mg once daily at bedtime) and Study
+`E2007-G000-306` (placebo, 2 mg, 4 mg, and 8 mg once daily at bedtime).
+
+Table 3 of Section 4.2 (p. 66, sourced from the sponsor's population PK
+report p. 169) summarizes baseline characteristics for all 1,109 patients
+across the five treatment arms: 770 perampanel-treated patients contributing
+to the population PK dataset (2 mg: n = 134; 4 mg: n = 136; 8 mg: n = 324;
+12 mg: n = 176) and 339 placebo patients. Across all 1,109 patients, 51.2%
+were female (399/770 = 51.8% in the active arms); race was 75.5% White,
+12.0% Asian, 7.7% Chinese, 2.2% Black, 0.4% American Indian/Alaska Native,
+and 2.3% Other. Median age was 33.0 years (mean 34.5, SD 13.4, range
+12.0-76.0 years), median body weight was 69.0 kg (mean 71.1, SD 18.2, range
+25.0-142.9 kg), median fat body mass (FBM) was 17.1 kg (mean 20.0, SD 11.3,
+range 1.6-98.1 kg; 5th-95th percentiles 7.93-40.72 kg per Appendix 1),
+median creatinine clearance was 118.8 mL/min (range 38.6-160.0 mL/min), and
+median baseline 28-day seizure frequency was 11.3 seizures/28 days (range
+2.9-4504.0; the typical-subject efficacy predictions on p. 70 use 11.33
+seizures/28 days). Concomitant AED counts across the Phase 3 PK dataset
+(Section 2.4, p. 39) were carbamazepine (N = 379), lamotrigine (N = 357),
+valproate (N = 350), levetiracetam (N = 330), topiramate (N = 226),
+oxcarbazepine (N = 201), clobazam (N = 115), zonisamide (N = 94), phenytoin
+(N = 91), clonazepam (N = 82), phenobarbital (N = 54), and primidone
+(N = 18).
+
+Two plasma samples for perampanel were collected 1 to 2 h apart during
+daytime clinic visits at Visits 6 (week 10), 7 (week 14), and 8 (week 19)
+during the maintenance phase (Section 4.2, p. 64) and assayed by validated
+LC-MS/MS with a linear range of 1 to 500 ng/mL (Table 17, p. 50).
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("FDA_2012_perampanel"))$population` and
+`rxode2::rxode(readModelDb("FDA_2012_perampanel_lsr28"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as trailing inline comments inside
+`ini()` in `inst/modeldb/specificDrugs/FDA_2012_perampanel.R` and
+`inst/modeldb/specificDrugs/FDA_2012_perampanel_lsr28.R`. The tables below
+collect every equation and parameter in one place.
+
+## Population PK model (`FDA_2012_perampanel`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural PK model (`d/dt(central) = -kel * central`, bolus input) | 1-cmt, bolus | Section 4.2, pp. 64-65 (PDF pp. 56-57) |
+| `CL/F = 0.770 * (1 + COV1 + COV2) * exp(etalcl + iov_cl)` | Multiplicative linear bracket | Section 4.2, p. 67 (PDF p. 59); verified against Appendix 1 (pp. 84-85) |
+| `lcl` (`theta3`, CL basal) | `log(0.770)` L/h | Section 4.2, Table 4 (p. 68, PDF p. 60), SEE 0.0452 (6%), 95% CI [0.681; 0.859] |
+| `lvc` (`V/F`, fixed) | `fixed(log(129))` L | Section 4.2, p. 67 (PDF p. 59): "The apparent volume of distribution (V) was fixed to 129 L." |
+| `e_fm_cl` (`theta4`, FBM / 17.1 kg) | `-0.138` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0314 (23%), 95% CI [-0.2; -0.076] |
+| `e_dose_perampanel_mgd_cl` (`theta5`, `DOS - 2`) | `0.0220` day/mg | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.00696 (32%), 95% CI [0.008; 0.036] |
+| `e_sexf_cl` (`theta6`, `SEX - 1 = SEXF`) | `-0.162` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0438 (27%), 95% CI [-0.248; -0.076] |
+| `e_occ_cl` (`theta7`, `VIS - 6 = OCC - 1`) | `-0.0231` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.00771 (33%), 95% CI [-0.038; -0.008] |
+| `e_conmed_cbz_cl` (`theta8`, carbamazepine) | `1.67` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.137 (8%), 95% CI [1.401; 1.939] |
+| `e_conmed_oxc_cl` (`theta9`, oxcarbazepine) | `0.841` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0942 (11%), 95% CI [0.656; 1.026] |
+| `e_cp_phenytoin_ngml_cl` (`theta10`, `FENC / 16204`) | `0.942` | Section 4.2, p. 67, Table 4 (PDF p. 60), & Appendix 1 p. 85 (16204 ng/mL), SEE 0.137 (15%), 95% CI [0.673; 1.211] |
+| `e_conmed_tpm_cl` (`theta11`, topiramate) | `0.228` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0565 (25%), 95% CI [0.117; 0.339] |
+| `etalcl` (`omega1^2`, IIV on CL) | `0.215` (46.4% CV) | Section 4.2, Table 4 (PDF p. 60), SEE 0.0143 (7%), 95% CI [0.187; 0.243] |
+| `etaiov_cl_1..3` (IOV on CL, Visits 6-8) | `0.0455` (21.3% CV) | Section 4.2, Table 4 (PDF p. 60), SEE 0.00485 (11%), 95% CI [0.036; 0.055]; 3 visits on p. 64 |
+| `propSd` (`theta1`, proportional residual SD) | `0.0800` (8.0%) | Section 4.2, Table 4 (PDF p. 60), SEE 0.00436 (5%), 95% CI [0.0715; 0.0885] |
+| `addSd` (`theta2`, additive residual SD) | `4.02` ng/mL | Section 4.2, Table 4 (PDF p. 60), SEE 0.841 (21%), 95% CI [2.37; 5.67]; assay in ng/mL (Table 17) |
+
+## Exposure-response efficacy model (`FDA_2012_perampanel_lsr28`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lsr28 = LSR28_BL + e0 + e_conmed_clb_e0 * CONMED_CLB + slope_drug * CAV` | Linear log-rate model | Section 4.2, p. 70 (PDF p. 62) |
+| `Cav,ss = (DOSE_PERAMPANEL_MGD / 24) * 1000 / (CL/F)` | Steady-state average concentration (ng/mL) | Section 4.2, p. 70 (PDF p. 62) |
+| `e0` (maintenance placebo shift) | `-0.368` | Section 4.2, p. 70 (PDF p. 62) equation |
+| `e_conmed_clb_e0` (concomitant clobazam shift) | `0.245` | Section 4.2, p. 70 (PDF p. 62) equation |
+| `slope_drug` (concentration slope) | `-0.000595` mL/ng | Section 4.2, p. 70 (PDF p. 62) equation (`-0.000595 x Cavss(ng/mL)`) |
+| `ETA2` on slope and residual error | Not printed (omitted) | Section 4.2, p. 70 mentions additive IIV on slope without printing variance or RUV |
+
+# Verification of Appendix 1 covariate predictions
+
+Appendix 1 (Section 4.2, pp. 84-85; also repeated in Tables 7, 11, 12, and
+14 of the main review) tabulates typical model-predicted `CL/F` across 22
+unique combinations of dose, maintenance visit, fat body mass, sex, and
+concomitant antiepileptic drugs. Because `FM / 17.1` enters the additive
+bracket without subtracting 1 (as printed on p. 67), verifying every cell
+against `rxode2::zeroRe()` confirms both the structural equation and all
+ten fixed-effect coefficients.
+
+```{r appendix-1-check}
+mod_pk_typ <- readModelDb("FDA_2012_perampanel") |> rxode2::zeroRe()
+
+app1 <- tibble::tribble(
+  ~scenario, ~sex_label, ~FM, ~DOSE_PERAMPANEL_MGD, ~SEXF, ~OCC,
+  ~CONMED_CBZ, ~CONMED_OXC, ~CP_PHENYTOIN_NGML, ~CONMED_TPM, ~ref_cl,
+  "Dose 4 mg (Visit 8, FBM 17.1 kg)",        "Male",   17.1,   4, 0, 3L, 0, 0,     0, 0, 0.662,
+  "Dose 4 mg (Visit 8, FBM 17.1 kg)",        "Female", 17.1,   4, 1, 3L, 0, 0,     0, 0, 0.537,
+  "Dose 8 mg (Visit 8, FBM 17.1 kg)",        "Male",   17.1,   8, 0, 3L, 0, 0,     0, 0, 0.730,
+  "Dose 8 mg (Visit 8, FBM 17.1 kg)",        "Female", 17.1,   8, 1, 3L, 0, 0,     0, 0, 0.605,
+  "Dose 12 mg (Visit 8, FBM 17.1 kg)",       "Male",   17.1,  12, 0, 3L, 0, 0,     0, 0, 0.798,
+  "Dose 12 mg (Visit 8, FBM 17.1 kg)",       "Female", 17.1,  12, 1, 3L, 0, 0,     0, 0, 0.673,
+  "Visit 6 (Dose 8 mg, FBM 17.1 kg)",        "Male",   17.1,   8, 0, 1L, 0, 0,     0, 0, 0.765,
+  "Visit 6 (Dose 8 mg, FBM 17.1 kg)",        "Female", 17.1,   8, 1, 1L, 0, 0,     0, 0, 0.641,
+  "Visit 7 (Dose 8 mg, FBM 17.1 kg)",        "Male",   17.1,   8, 0, 2L, 0, 0,     0, 0, 0.748,
+  "Visit 7 (Dose 8 mg, FBM 17.1 kg)",        "Female", 17.1,   8, 1, 2L, 0, 0,     0, 0, 0.623,
+  "FBM 40.72 kg (95th pct; 8 mg, Visit 8)",  "Male",  40.72,   8, 0, 3L, 0, 0,     0, 0, 0.583,
+  "FBM 40.72 kg (95th pct; 8 mg, Visit 8)",  "Female",40.72,   8, 1, 3L, 0, 0,     0, 0, 0.458,
+  "FBM 7.93 kg (5th pct; 8 mg, Visit 8)",    "Male",   7.93,   8, 0, 3L, 0, 0,     0, 0, 0.787,
+  "FBM 7.93 kg (5th pct; 8 mg, Visit 8)",    "Female", 7.93,   8, 1, 3L, 0, 0,     0, 0, 0.662,
+  "With carbamazepine (8 mg, Visit 8)",      "Male",   17.1,   8, 0, 3L, 1, 0,     0, 0, 2.016,
+  "With carbamazepine (8 mg, Visit 8)",      "Female", 17.1,   8, 1, 3L, 1, 0,     0, 0, 1.891,
+  "With oxcarbazepine (8 mg, Visit 8)",      "Male",   17.1,   8, 0, 3L, 0, 1,     0, 0, 1.377,
+  "With oxcarbazepine (8 mg, Visit 8)",      "Female", 17.1,   8, 1, 3L, 0, 1,     0, 0, 1.253,
+  "With phenytoin 16204 ng/mL (8 mg, V8)",   "Male",   17.1,   8, 0, 3L, 0, 0, 16204, 0, 1.455,
+  "With phenytoin 16204 ng/mL (8 mg, V8)",   "Female", 17.1,   8, 1, 3L, 0, 0, 16204, 0, 1.330,
+  "With topiramate (8 mg, Visit 8)",         "Male",   17.1,   8, 0, 3L, 0, 0,     0, 1, 0.905,
+  "With topiramate (8 mg, Visit 8)",         "Female", 17.1,   8, 1, 3L, 0, 0,     0, 1, 0.781
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_app1 <- dplyr::bind_rows(
+  app1 |> dplyr::mutate(time = 0, evid = 1L, amt = DOSE_PERAMPANEL_MGD, cmt = "central"),
+  app1 |> dplyr::mutate(time = 1, evid = 0L, amt = NA_real_, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_app1 <- rxode2::rxSolve(
+  mod_pk_typ,
+  events = ev_app1,
+  keep = c("scenario", "sex_label", "ref_cl"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    diff_lh = cl - ref_cl,
+    pct_diff = 100 * (cl - ref_cl) / ref_cl
+  )
+
+# Every unique Appendix 1 cell matches to the third printed decimal place
+# (measured max absolute difference 0.0004 L/h).
+stopifnot(nrow(sim_app1) == 22L)
+stopifnot(max(abs(sim_app1$diff_lh)) < 0.001)
+
+sim_app1 |>
+  dplyr::select(scenario, sex_label, ref_cl, cl, pct_diff) |>
+  dplyr::mutate(
+    cl = round(cl, 3),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Sex" = sex_label,
+    "Review CL/F (L/h)" = ref_cl,
+    "Model CL/F (L/h)" = cl,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Typical-value CL/F from FDA_2012_perampanel vs. Appendix 1 (Section 4.2, pp. 84-85)."
+  )
+```
+
+# Virtual cohort
+
+Original patient-level trial data are not publicly available. The virtual
+cohort below draws 150 patients per maintenance dose arm (2, 4, 8, and
+12 mg once daily; 600 subjects total) using covariate distributions calibrated
+to Table 3 (p. 66) and Section 2.4 (p. 39): 51.2% female; log-normal fat
+body mass centred at the median 17.1 kg with log-SD 0.497 (matching the
+5th-95th percentiles 7.93-40.72 kg) truncated to the observed range
+1.6-98.1 kg; concomitant inducing AEDs assigned in proportion to Section 2.4
+counts out of 1,109 patients (34.2% carbamazepine, 18.1% oxcarbazepine,
+8.2% phenytoin at the 16,204 ng/mL reference concentration, 39.5% no
+inducer); and 20.4% concomitant topiramate. Maintenance Visit 8 (`OCC = 3`)
+is used as the steady-state reference occasion.
+
+```{r cohort}
+set.seed(20121022)
+
+make_cohort <- function(n, dose_mg, id_offset = 0L) {
+  sexf <- rbinom(n, 1L, 0.512)
+  fm <- pmin(pmax(rlnorm(n, meanlog = log(17.1), sdlog = 0.497), 1.6), 98.1)
+  ind_draw <- sample(
+    c("none", "CBZ", "OXC", "PHT"),
+    size = n,
+    replace = TRUE,
+    prob = c(0.395, 0.342, 0.181, 0.082)
+  )
+  cbz <- as.integer(ind_draw == "CBZ")
+  oxc <- as.integer(ind_draw == "OXC")
+  pht_conc <- ifelse(ind_draw == "PHT", 16204, 0)
+  tpm <- rbinom(n, 1L, 0.204)
+  inducer <- ifelse(ind_draw == "none", "Without Inducer", "With Inducer")
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = paste0(dose_mg, " mg"),
+    FM = fm,
+    DOSE_PERAMPANEL_MGD = dose_mg,
+    SEXF = sexf,
+    OCC = 3L,
+    CONMED_CBZ = cbz,
+    CONMED_OXC = oxc,
+    CP_PHENYTOIN_NGML = pht_conc,
+    CONMED_TPM = tpm,
+    inducer = inducer
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "central",
+      ss = 1L,
+      ii = 24
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = c(0, 0.5, 1, 2, 4, 8, 12, 16, 20, 24)) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      ss = 0L,
+      ii = 0
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events_ss <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 2,  id_offset = 0L),
+  make_cohort(n_per_arm, 4,  id_offset = n_per_arm),
+  make_cohort(n_per_arm, 8,  id_offset = 2L * n_per_arm),
+  make_cohort(n_per_arm, 12, id_offset = 3L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Steady-state concentration-time profiles over one 24 h dosing interval
+(`ss = 1, ii = 24`) are simulated with `FDA_2012_perampanel` including full
+inter-individual (`omega^2 = 0.215`) and inter-occasion (`0.0455`)
+variability on `CL/F`.
+
+```{r simulate}
+mod_pk <- readModelDb("FDA_2012_perampanel")
+
+sim_ss <- rxode2::rxSolve(
+  mod_pk,
+  events = events_ss,
+  keep = c("treatment", "inducer", "DOSE_PERAMPANEL_MGD"),
+  covsInterpolation = "locf",
+  maxsteps = 1e6,
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_ss$Cc))
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)))
+
+sim_ss <- sim_ss |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("2 mg", "4 mg", "8 mg", "12 mg")),
+    Cc = pmax(Cc, 0)
+  )
+
+# Per-subject steady-state average concentration Cav,ss = (Dose/24)*1000/(CL/F)
+cav_subj <- sim_ss |>
+  dplyr::filter(time == 12) |>
+  dplyr::mutate(
+    cav_ss = (DOSE_PERAMPANEL_MGD / 24) * 1000 / cl
+  )
+```
+
+# Replicate published figures
+
+## Figures 2 and 7 -- Steady-state average concentration by dose
+
+Figures 2 (p. 73) and 7 (p. 80) show the dose-proportional distribution of
+model-predicted steady-state average perampanel concentration (`Cav,ss`,
+ng/mL) across 2, 4, 8, and 12 mg once daily, together with the 215 ng/mL
+reference line above which hostility/aggression adverse events increase.
+The plot below overlays the review's reported pooled median `Cav,ss` values
+from p. 70 (73.5, 146.3, 264.2, and 336.5 ng/mL).
+
+```{r figure-2-7, fig.width = 6.5, fig.height = 4.2}
+# Replicates Figures 2 and 7 of FDA NDA 202834 Pharmacometric Review (pp. 73, 80).
+ref_medians <- tibble::tibble(
+  treatment = factor(c("2 mg", "4 mg", "8 mg", "12 mg"),
+                     levels = c("2 mg", "4 mg", "8 mg", "12 mg")),
+  cav_ref = c(73.5, 146.3, 264.2, 336.5)
+)
+
+ggplot(cav_subj, aes(x = treatment, y = cav_ss)) +
+  geom_boxplot(fill = "#b8d0e8", outlier.alpha = 0.45) +
+  geom_hline(yintercept = 215, linetype = "dashed", color = "#b22222") +
+  geom_point(
+    data = ref_medians,
+    aes(x = treatment, y = cav_ref),
+    color = "#b22222",
+    shape = 18,
+    size = 3.5
+  ) +
+  coord_cartesian(ylim = c(0, 2000)) +
+  labs(
+    x = "Maintenance perampanel dose (QD)",
+    y = "Predicted steady-state average concentration, Cav,ss (ng/mL)",
+    title = "Figures 2 & 7 -- Distribution of steady-state Cav,ss by dose",
+    caption = paste(
+      "Replicates Figures 2 and 7 of FDA NDA 202834 Pharmacometric Review.",
+      "Red diamonds: p. 70 medians (73.5, 146.3, 264.2, 336.5 ng/mL);",
+      "dashed line: 215 ng/mL."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Steady-state exposure stratified by enzyme-inducing AEDs
+
+Figure 4 (p. 76) and Table 10 (p. 76) compare `Cav,ss` in patients taking an
+enzyme-inducing AED (carbamazepine, oxcarbazepine, or phenytoin) versus
+patients not taking an inducer, demonstrating a 2- to 3-fold reduction in
+perampanel exposure in the inducer group.
+
+```{r figure-4, fig.width = 7, fig.height = 4.2}
+# Replicates Figure 4 of FDA NDA 202834 Pharmacometric Review (p. 76).
+ggplot(cav_subj, aes(x = treatment, y = cav_ss, fill = inducer)) +
+  geom_boxplot(outlier.alpha = 0.4, position = position_dodge(width = 0.8)) +
+  coord_cartesian(ylim = c(0, 2000)) +
+  scale_fill_manual(
+    values = c("With Inducer" = "#e69f00", "Without Inducer" = "#56b4e9")
+  ) +
+  labs(
+    x = "Maintenance perampanel dose (QD)",
+    y = "Predicted steady-state average concentration, Cav,ss (ng/mL)",
+    fill = "Concomitant AED group",
+    title = "Figure 4 -- Steady-state Cav,ss by dose and enzyme-inducer status",
+    caption = "Replicates Figure 4 of FDA NDA 202834 Pharmacometric Review (p. 76)."
+  ) +
+  theme_bw()
+
+inducer_ratio <- cav_subj |>
+  dplyr::group_by(treatment, inducer) |>
+  dplyr::summarise(med_cav = median(cav_ss), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = inducer, values_from = med_cav) |>
+  dplyr::mutate(fold_ratio = `Without Inducer` / `With Inducer`)
+
+# Review p. 75 states concentrations in the inducer group are ~2-3 fold lower
+# than without inducer; realised fold ratios across 2 and 16 threads stay in
+# [2.0, 3.2]. Bound [1.6, 4.0] holds reliably across thread counts while still
+# catching a missing or inverted inducer effect.
+stopifnot(all(inducer_ratio$fold_ratio > 1.6 & inducer_ratio$fold_ratio < 4.0))
+
+inducer_ratio |>
+  dplyr::mutate(
+    `With Inducer` = round(`With Inducer`, 1),
+    `Without Inducer` = round(`Without Inducer`, 1),
+    fold_ratio = round(fold_ratio, 2)
+  ) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "With Inducer median Cav,ss (ng/mL)" = `With Inducer`,
+    "Without Inducer median Cav,ss (ng/mL)" = `Without Inducer`,
+    "Without / With ratio" = fold_ratio
+  ) |>
+  knitr::kable(
+    caption = "Simulated median Cav,ss by dose and enzyme-inducer status (cf. Figure 4 and Table 10, p. 76)."
+  )
+```
+
+## Exposure-response efficacy (`FDA_2012_perampanel_lsr28`)
+
+Section 4.2 (p. 70) states that for a typical patient with baseline seizure
+frequency of 11.33 seizures per 28 days (not taking clobazam), the sponsor's
+exposure-response model predicts maintenance frequencies of 7.5, 7.2, 6.7,
+and 6.4 seizures per 28 days at the four dose-group median concentrations
+(73.5, 146.3, 264.2, and 336.5 ng/mL). Below we verify all four typical
+predictions deterministically and illustrate the exposure-response curve
+with and without concomitant clobazam.
+
+```{r er-efficacy, fig.width = 6.5, fig.height = 4.2}
+mod_pd <- readModelDb("FDA_2012_perampanel_lsr28")
+
+ev_pd_ref <- tibble::tibble(
+  id = 1:4,
+  time = 0,
+  evid = 0L,
+  amt = NA_real_,
+  LSR28_BL = log(11.33),
+  CAV = c(73.5, 146.3, 264.2, 336.5),
+  CONMED_CLB = 0
+)
+
+sim_pd_ref <- rxode2::rxSolve(mod_pd, events = ev_pd_ref) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    dose_group = c("2 mg", "4 mg", "8 mg", "12 mg"),
+    cav_ngml = c(73.5, 146.3, 264.2, 336.5),
+    ref_seiz28 = c(7.5, 7.2, 6.7, 6.4),
+    pct_change = 100 * (seiz28 / 11.33 - 1),
+    diff = seiz28 - ref_seiz28
+  )
+
+# Deterministic match to all four printed predictions on p. 70 (max |diff| = 0.019).
+stopifnot(nrow(sim_pd_ref) == 4L)
+stopifnot(max(abs(sim_pd_ref$diff)) < 0.05)
+
+sim_pd_ref |>
+  dplyr::select(dose_group, cav_ngml, ref_seiz28, seiz28, pct_change) |>
+  dplyr::mutate(
+    seiz28 = round(seiz28, 2),
+    pct_change = round(pct_change, 1)
+  ) |>
+  dplyr::rename(
+    "Dose group" = dose_group,
+    "Median Cav,ss (ng/mL)" = cav_ngml,
+    "Review predicted (seizures/28 d)" = ref_seiz28,
+    "Model predicted (seizures/28 d)" = seiz28,
+    "% change from baseline" = pct_change
+  ) |>
+  knitr::kable(
+    caption = "Typical-subject maintenance seizure frequency (baseline 11.33/28 d, no clobazam) from FDA_2012_perampanel_lsr28 vs. Section 4.2 p. 70."
+  )
+
+# Continuous exposure-response curve (0-1000 ng/mL) with and without clobazam
+cav_grid <- seq(0, 1000, by = 25)
+ev_pd_curve <- tidyr::crossing(
+  CONMED_CLB = c(0L, 1L),
+  CAV = cav_grid
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    time = 0,
+    evid = 0L,
+    amt = NA_real_,
+    LSR28_BL = log(11.33),
+    clob_label = ifelse(CONMED_CLB == 1L, "With clobazam", "Without clobazam")
+  )
+
+sim_pd_curve <- rxode2::rxSolve(
+  mod_pd,
+  events = ev_pd_curve,
+  keep = c("CAV", "clob_label")
+) |>
+  as.data.frame()
+
+ggplot(sim_pd_curve, aes(x = CAV, y = seiz28, color = clob_label)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = sim_pd_ref,
+    aes(x = cav_ngml, y = ref_seiz28),
+    color = "black",
+    size = 2.8,
+    inherit.aes = FALSE
+  ) +
+  labs(
+    x = "Steady-state average perampanel concentration, Cav,ss (ng/mL)",
+    y = "Predicted maintenance seizure frequency (seizures / 28 days)",
+    color = "Concomitant clobazam",
+    title = "Sponsor exposure-response efficacy model (baseline = 11.33 seizures / 28 days)",
+    caption = "Black points: typical-subject predictions reported in FDA NDA 202834 Section 4.2, p. 70."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Steady-state dosing-interval NCA (`AUC0-24`, `Cav,ss`, `Cmax,ss`, `Cmin,ss`)
+
+We compute steady-state NCA over one 24 h dosing interval (`0` to `24` h)
+grouped by maintenance dose arm using PKNCA, and verify the exact steady-state
+mass-balance identity `AUC0-24 = Dose * 1000 / CL` (and equivalently
+`Cav,ss = (Dose / 24) * 1000 / CL`) on every subject whose steady-state
+convergence rate satisfies `kel * 24 >= 5e-4`.
+
+```{r pknca-ss}
+sim_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("2 mg", "4 mg", "8 mg", "12 mg"))
+  )
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+
+# Verify steady-state mass-balance identity: PKNCA cav vs (Dose/24)*1000/cl
+nca_cav_check <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::left_join(
+    cav_subj |> dplyr::select(id, cl, cav_ss),
+    by = "id"
+  ) |>
+  dplyr::mutate(
+    kel_tau = (cl / 129) * 24,
+    rel_err = abs(PPORRES / cav_ss - 1)
+  )
+
+# At ssRtol = 1e-8 and kel*24 >= 5e-4, steady-state residual is tiny;
+# linear-up/log-down trapezoidal integration over our 10-point 24 h grid
+# agrees with exact analytical Cav,ss to < 0.5%.
+converged <- nca_cav_check |> dplyr::filter(kel_tau >= 5e-4)
+stopifnot(nrow(converged) >= 0.99 * nrow(nca_cav_check))
+stopifnot(max(converged$rel_err) < 0.01)
+```
+
+## Comparison against published exposure targets
+
+Table 2 below compares PKNCA-derived steady-state `Cav,ss` across the four
+dose arms against the pooled median `Cav,ss` values printed on p. 70 of the
+FDA Pharmacometric Review (73.5, 146.3, 264.2, and 336.5 ng/mL). Because
+`ncaComparisonTable()` summarizes simulated subjects by geometric mean
+whereas p. 70 reports observed pooled medians across trials with unequal
+inducer prevalences (Study 306 enrolled the 2 mg and 4 mg arms, whereas
+Studies 304 and 305 enrolled the 12 mg arm with ~69% inducer use in Table 8),
+modest arm-level differences are expected.
+
+```{r nca-compare}
+published_cav <- tibble::tribble(
+  ~treatment, ~cav,
+  "2 mg",     73.5,
+  "4 mg",     146.3,
+  "8 mg",     264.2,
+  "12 mg",    336.5
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_ss,
+  reference     = published_cav,
+  by            = "treatment",
+  units         = c(cav = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Simulated (PKNCA) vs. FDA review p. 70 steady-state Cav,ss by dose. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+## Single-dose washout PKNCA (terminal half-life with and without carbamazepine)
+
+The FDA review reports a mean terminal half-life of approximately 105 h
+(range 53-157 h across clinical studies; Section 1.3 p. 5 and Section
+2.2.4.1 p. 22) and a ~50% reduction in terminal half-life with concomitant
+carbamazepine (Section 1.3 p. 9; Filing Review p. 81). We verify the
+one-compartment elimination half-life (`t1/2 = log(2) * 129 / CL`) via
+single-dose PKNCA over 0 to 720 h for a typical 8 mg male and female subject
+(Visit 8, FBM = 17.1 kg) without inducers versus with carbamazepine.
+
+```{r pknca-sd}
+sd_profiles <- tibble::tribble(
+  ~treatment,                   ~SEXF, ~CONMED_CBZ,
+  "8 mg male, no inducer",      0L,    0L,
+  "8 mg female, no inducer",    1L,    0L,
+  "8 mg male, + carbamazepine", 0L,    1L
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    FM = 17.1,
+    DOSE_PERAMPANEL_MGD = 8,
+    OCC = 3L,
+    CONMED_OXC = 0L,
+    CP_PHENYTOIN_NGML = 0,
+    CONMED_TPM = 0L
+  )
+
+ev_sd <- dplyr::bind_rows(
+  sd_profiles |> dplyr::mutate(time = 0, evid = 1L, amt = 8, cmt = "central"),
+  sd_profiles |>
+    tidyr::crossing(time = seq(0, 720, by = 24)) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  mod_pk_typ,
+  events = ev_sd,
+  keep = "treatment",
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  ev_sd |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+int_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = int_sd))
+
+sd_summary <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, aucinf.obs, half.life)
+
+# Typical single-dose 1-cmt half-lives: log(2)*129/0.7298 = 122.5 h (male),
+# log(2)*129/0.6051 = 147.8 h (female), log(2)*129/2.0157 = 44.4 h (+ CBZ).
+hl_male <- sd_summary$half.life[sd_summary$treatment == "8 mg male, no inducer"]
+hl_cbz  <- sd_summary$half.life[sd_summary$treatment == "8 mg male, + carbamazepine"]
+stopifnot(length(hl_male) == 1L, length(hl_cbz) == 1L)
+stopifnot(abs(hl_male - log(2) * 129 / 0.729806) < 0.2)
+stopifnot(abs(hl_cbz  - log(2) * 129 / 2.015706) < 0.2)
+
+sd_summary |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    aucinf.obs = round(aucinf.obs, 0),
+    half.life = round(half.life, 1)
+  ) |>
+  dplyr::rename(
+    "Typical profile" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Typical single-dose 8 mg NCA from FDA_2012_perampanel (V/F fixed at 129 L; cf. review terminal half-life ~105 h, range 53-157 h, reduced ~50-64% by carbamazepine)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Bolus-input one-compartment approximation.** Because perampanel was dosed
+  at bedtime and sparse Phase 3 samples were collected during daytime clinic
+  visits after absorption and distribution were complete, the sponsor fitted
+  a one-compartment bolus-input model with `V/F` fixed to 129 L (Section 4.2,
+  pp. 64-65 and 67). Accordingly, single-dose `Cmax` and `Tmax` reflect
+  instantaneous bolus input into `central` rather than oral absorption; the
+  model is intended for steady-state maintenance exposure (`Cav,ss`, trough,
+  and `CL/F`) as used in the NDA review.
+- **Literal `FM / 17.1` scaling inside the additive covariate bracket.**
+  Although Table 4 labels `theta4 = -0.138` as "Effect of FBM (centred to
+  17.1 kg)", the explicit model equation on p. 67 writes
+  `-0.138 x (FBM / 17.1)` without subtracting 1, and all 22 unique cells of
+  Appendix 1 (pp. 84-85) match that literal expression to 0.0004 L/h. The
+  packaged model reproduces the p. 67 equation verbatim.
+- **Occasion (`OCC`) and covariate interpolation.** Maintenance sampling took
+  place at Visits 6 (week 10), 7 (week 14), and 8 (week 19). Mapping
+  `OCC = 1, 2, 3` to Visits 6, 7, and 8 lets `(OCC - 1)` equal `(VIS - 6)`
+  while simultaneously selecting the three-occasion IOV on `CL/F`
+  (`etaiov_cl_1..3`). All simulations in this article use
+  `covsInterpolation = "locf"` with constant per-subject maintenance
+  covariates.
+- **Phenytoin plasma concentration units (`CP_PHENYTOIN_NGML`).** The review
+  reports phenytoin concentration (`FENC`) in `ng/mL` centred at 16,204
+  ng/mL (Table 4 and Appendix 1, p. 85). The maintainers registered
+  `CP_PHENYTOIN_NGML` in `ng/mL` rather than converting to `CP_PHENYTOIN_UM`
+  with an unprinted molecular weight.
+- **Typical-value-only exposure-response efficacy model
+  (`FDA_2012_perampanel_lsr28`).** Section 4.2 (p. 70) notes that additive
+  inter-individual variability (`ETA2`) was estimated on the concentration
+  slope (`SLOP`), but neither the `ETA2` variance nor residual error is
+  printed in the review. Following the `Chan_2021_pregabalin_lsr28`
+  convention, `FDA_2012_perampanel_lsr28` encodes all printed fixed effects
+  and returns typical-value predictions (`lsr28`, `dlsr28`, `seiz28`). The
+  prose sentence on p. 70 writes `predicted Cavss (in mg/L)`, which is a
+  typographical error in the review: the displayed equation explicitly
+  writes `- 0.000595 x Cavss(ng/mL)` and all four printed typical
+  predictions (`7.5, 7.2, 6.7, 6.4` at `73.5, 146.3, 264.2, 336.5 ng/mL`)
+  confirm `CAV` is in `ng/mL`.
+- **Virtual cohort covariate assumptions.** The review prints pooled
+  concomitant-AED totals across all 1,109 patients (Section 2.4, p. 39) but
+  not the per-arm AED joint distribution or the distribution of phenytoin
+  concentrations across subjects; the virtual cohort assigns mutually
+  exclusive inducing AEDs using the pooled proportions and sets phenytoin
+  concentration to the 16,204 ng/mL reference value for phenytoin users.
+  Because Study 306 (2, 4, and 8 mg) and Studies 304/305 (8 and 12 mg)
+  differed in baseline enzyme-inducer prevalence (Table 8, p. 74), the
+  uniform virtual-cohort inducer rate explains why simulated `2 mg` geometric
+  mean `Cav,ss` sits slightly above the Study 306 median while `4 mg`,
+  `8 mg`, and `12 mg` match closely.
+- **Models mentioned in the review without printed parameter tables.** The
+  review also summarizes a Phase 1 population PK analysis
+  (`CPMS-E2007-2011-002`, two-compartment oral, `CL/F = 0.652 L/h`,
+  `Vd/F = 75 L`), a Phase 2 analysis (`EMFFR2008/06/00`), a Phase 3
+  adolescent subgroup analysis (`CPMS-E2007-2011-004`, Table 15), sponsor
+  adverse-event logistic regressions, and the FDA reviewer's independent
+  exposure-efficacy (log percent change with t-distribution) and
+  exposure-safety (Emax logistic regression for hostility/aggression and
+  eight additional AEs) analyses. None of those models has printed parameter
+  estimates in text, tables, or figure panels, so they cannot be rebuilt
+  from this review. The ten concomitant-AED clearance models summarized
+  qualitatively in Table 5 are already packaged in `nlmixr2lib` from the
+  sponsor's subsequent publication (`Majid_2016_*`).

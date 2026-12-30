@@ -1,0 +1,16 @@
+names:
+- ORGVOL_TUMORREST
+type: continuous
+scope: general
+units: mL
+description: Volume assigned to the single compartment that represents every tumour
+  lesion a model does not delineate individually. Unlike the other members of this
+  family this is an assumption rather than a measurement, because the lesions it stands
+  for were not imaged individually; record how the source arrived at it in `covariateData[[ORGVOL_TUMORREST]]$notes`.
+example_models: Golzaryan_2025_lu177psmaIT_pbpk.R
+notes: 'Reference: used directly as a physiologic input that sets a compartment''s
+  sub-volumes, its perfusion and its permeability-surface-area product; not a covariate-effect
+  coefficient. Founding member of the `ORGVOL_<ORGAN>` family. The founding source
+  assumes either 10 mL or 50 mL per patient.'
+gloss: canonical for measured lumped remaining-tumour-lesion volume
+section: Vital signs

@@ -93,7 +93,7 @@ table collects them.
 | `lq_remainder` | log(152.4 L/h) | Table S2 `Qrb` 1.524e5 mL/h (estimated) |
 | `lkp_lung`, `lkp_kidney`, `lkp_liver`, `lkp_gut`, `lkp_remainder` | log(0.23, 0.15, 0.11, 0.18, 1.03) | Table S2 `Klu`, `Kki`, `Kli`, `Kgi`, `Krb` (Simcyp prediction) |
 | `fu` | 0.05 | Table S2 `Fr` |
-| `krbc` | 0.28 | Table S2 `Pr` |
+| `kp_rbc` | 0.28 | Table S2 `Pr` |
 | `lvmax`, `lkm` | log(1.11 ug/mL/h), log(3.90 ug/mL) | Table S2 `Vmax`, `Km` |
 | `e_cyp2c9em_lvmax`, `e_cyp2c9em_lkm` | log(2.216/1.11), log(1.951/3.90) | Table 1 `Vmax,EM`, `Km,EM` |
 | `e_cyp2c9im_lvmax`, `e_cyp2c9im_lkm` | log(0.886/1.11), log(5.073/3.90) | Table 1 `Vmax,IM`, `Km,IM` |

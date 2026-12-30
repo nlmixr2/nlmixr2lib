@@ -1,0 +1,16 @@
+names:
+- PEF
+role: Peak expiratory flow (L/min), typically home-measured once or twice daily with
+  a peak-flow meter, as a lung-function PD output of asthma and COPD models. An algebraic
+  output, not an ODE state.
+source_aliases:
+- alias: PEF
+  note: '`PEF`, `Y_i,t` (Jakobsson 2026 observation model).'
+  from: header
+example_models: Jakobsson_2026_velsecorat.R
+notes: 'Ratified by the maintainers 2026-11-20 (PMC13245144). Uppercase to match the
+  sibling spirometric output `FEV1`. A flow rate, not a volume: not interconvertible
+  with `FEV1`. A model that takes the patient''s own baseline PEF as an input column
+  must name it differently (e.g. `PEF_BL`) so it does not collide with this output.'
+gloss: canonical peak expiratory flow
+section: Paper-specific PD-endpoint output states

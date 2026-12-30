@@ -1,0 +1,18 @@
+names:
+- TRT_BUROSUMAB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomised-arm indicator: 1 = the subject was randomised to burosumab,
+  0 = the subject was randomised to placebo. A static patient-level property of the
+  randomisation; it is not switched on when a placebo-randomised patient crosses over
+  to open-label burosumab.'
+reference_category: 0 (randomised to placebo).
+example_models: Mehta_2025_burosumab_fracture.R
+notes: Specific scope. Follows the `TRT_<INN>` convention (see `TRT_BENRALIZUMAB`).
+  In UX023-CL303 the placebo arm crossed over to burosumab at week 24; Mehta 2025
+  does not state the post-crossover coding, and the static randomised-arm reading
+  was adopted by the maintainers, so that post-crossover burosumab benefit in the
+  placebo arm enters through `CAV_PHOS` only.
+gloss: canonical for burosumab randomised-arm indicator
+section: Formulation / assay / study

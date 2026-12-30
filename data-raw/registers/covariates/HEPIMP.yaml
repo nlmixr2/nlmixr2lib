@@ -1,0 +1,35 @@
+names:
+- HEPIMP
+type: binary
+scope: general
+units: (binary)
+description: 'Baseline hepatic-impairment indicator: 1 = mild or worse hepatic impairment
+  (mild, moderate, or severe pooled), 0 = normal hepatic function, graded by the source''s
+  classification system (NCI ODWG group >= 2 in Lu 2019; Child-Pugh or an unstated
+  system elsewhere). Each model states the classification in its `covariateData[[HEPIMP]]$notes`.'
+reference_category: 0 (normal hepatic function; NCI ODWG group 1 where that system
+  is used).
+source_aliases:
+- alias: BHPTGRPN
+  note: '`BHPTGRPN` (categorical: 1 = normal, 2 = mild, 3 = moderate, 4 = severe;
+    9999 = missing) -- used in `Lu_2019_polatuzumab.R`. Decompose: `HEPIMP = as.integer(BHPTGRPN
+    > 1.5 & BHPTGRPN != 9999)`.'
+  from: bullet
+- alias: HEP_IMP
+  note: '`HEP_IMP` -- retired canonical name; replaced by `HEPIMP` for consistency
+    with the `HEPIMP_MILD` family.'
+  from: bullet
+example_models:
+- Lu_2019_polatuzumab.R
+- Hughes_2025_ervogastat.R
+- FDA_1996_docetaxel.R
+notes: 'NCI ODWG classification (Ramalingam SS et al., J Clin Oncol 2010;28:4507)
+  groups subjects by total bilirubin and AST: group 1 = normal, group 2 = mild (TBILI
+  <= ULN and AST > ULN, or TBILI > 1-1.5 x ULN), group 3 = moderate (TBILI > 1.5-3
+  x ULN), group 4 = severe (TBILI > 3 x ULN). Source papers typically pool groups
+  2-4 versus group 1 for a binary indicator because the impaired-liver subgroups are
+  individually small. If a future model needs finer resolution (separate effects for
+  mild vs moderate-or-worse), add a parallel `HEPIMP_MOD` canonical rather than overloading
+  this one.'
+gloss: canonical for any-hepatic-impairment indicator (mild or worse)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

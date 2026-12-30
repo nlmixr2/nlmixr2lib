@@ -102,7 +102,7 @@ locations.
 | `lk_cns_central_pgp` + `e_conmed_tariquidar_k_cns_central_pgp` | kPgp,TRQ | 0.002 | 0.0001 | 1/h |
 | `lv_brain` (fixed) | Vbrain | 1.8 | 1.8 | mL |
 | `lv_spinal_cord` (fixed) | Vspinal | 0.6 | 0.6 | mL |
-| `lvcsf` (fixed) | VCSF | 0.25 | 0.25 | mL |
+| `lv_csf` (fixed) | VCSF | 0.25 | 0.25 | mL |
 | `propSd`, `propSd_<output>` | var_P (sqrt) | sqrt(0.05) | sqrt(0.03) | fraction |
 | ODEs | Eqs. 1-5 | | | |
 | KO: `k_cns_central_pgp * (1 - STRAIN_ABCB1A_KO)` | Methods, 'set to zero in KO rats' | | | |

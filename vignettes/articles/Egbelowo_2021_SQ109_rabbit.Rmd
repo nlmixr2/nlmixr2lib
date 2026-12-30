@@ -1,0 +1,488 @@
+---
+title: "SQ109 plasma and lung-lesion penetration in rabbits (Egbelowo 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SQ109 plasma and lung-lesion penetration in rabbits (Egbelowo 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Egbelowo O, Sarathy JP, Gausi K, et al. Pharmacokinetics and
+  target attainment of SQ109 in plasma and human-like tuberculosis lesions in
+  rabbits. *Antimicrob Agents Chemother.* 2021;65(9):e00024-21.
+* Article: <https://doi.org/10.1128/AAC.00024-21> (open access,
+  [PMC8370215](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8370215/))
+
+SQ109 is an MmpL3 inhibitor in clinical development for drug-resistant
+tuberculosis. The paper fits a population PK model in NONMEM (FOCE-I) to plasma
+and lung / lesion concentrations in rabbits: a two-compartment plasma model with
+first-order oral absorption and elimination, driving four "effect" compartments
+for cellular lesions, whole caseous lesions, uninvolved lung and caseum
+(Figure 3; Materials and Methods, equation 1). Each site concentration
+equilibrates with plasma at a first-order rate constant towards a multiple
+(pseudopartition coefficient) of the plasma concentration, and returns no drug
+to plasma:
+
+$$\frac{dC_\text{site}}{dt} = k_{e0,\text{site}}\,(R_\text{site}\,C_p - C_\text{site}).$$
+
+Tissue concentrations were measured both in homogenates and in thin sections
+collected by laser-capture microdissection (LCM). LCM concentrations were
+systematically lower, so the model estimates an LCM-to-homogenate scaling factor
+for cellular lesions and for uninvolved lung, and applies the cellular-lesion
+factor to the caseum data, which only LCM could sample. The site states of the
+packaged model are on the homogenate scale; `Clesion_lcm`, `Clung_lcm` and
+`Ccaseum_lcm` give the LCM-scale predictions.
+
+```{r model}
+mod_fn <- readModelDb("Egbelowo_2021_SQ109_rabbit")
+mod <- rxode2::rxode2(mod_fn)
+```
+
+# Population
+
+Female New Zealand White rabbits. Uninfected animals (groups of three) received
+a single 5 mg/kg intravenous bolus or a single oral dose of 22 or 40 mg/kg.
+Rabbits infected by aerosol with *Mycobacterium tuberculosis* HN878 received one
+or seven daily oral doses of 25 mg/kg once mature cellular and necrotic lesions
+had developed (14 to 20 weeks after infection), and were euthanised in groups of
+4 to 5 at 2, 6 or 24 h after the last dose. The data comprise 132 plasma samples
+and 402 lung / lesion samples. Typical values are for a 3.5 kg rabbit, the mean
+weight of all study animals (Table 4 footnote a). The paper does not state the
+total number of animals.
+
+```{r population}
+str(mod_fn()$population)
+```
+
+# Source trace
+
+All values are from Table 4 of Egbelowo 2021 unless stated.
+
+| Parameter | Value | Source |
+|---|---|---|
+| `lcl` | log(7.77 L/h) | Table 4, CL |
+| `lvc` | log(6.04 L) | Table 4, Vc |
+| `lka` | log(0.187 1/h) | Table 4, Ka (units printed as liters/h; see Assumptions) |
+| `lfdepot` | log(0.026) | Table 4, F = 2.60% |
+| `lvp` | log(81.8 L) | Table 4, Vp |
+| `lq` | log(28.1 L/h) | Table 4, Q |
+| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods, *PK data analysis and modeling*; reference 3.5 kg from Table 4 footnote a |
+| `lke0_lesion` | log(ln 2 / 16.9 h) | Table 4, cellular lesion equilibration t1/2 |
+| `lke0_lesion_caseous` | log(ln 2 / 8.25 h) | Table 4, caseous lesion equilibration t1/2 |
+| `lke0_lung` | log(ln 2 / 4.65 h) | Table 4, lung equilibration t1/2 |
+| `lke0_caseum` | log(ln 2 / 25.7 h) | Table 4, caseum equilibration t1/2 |
+| `lppc_lesion` | log(4270) | Table 4, RCLH |
+| `lppc_lesion_caseous` | log(3130) | Table 4, RCAH |
+| `lppc_lung` | log(3456) | Table 4, RLUH |
+| `lppc_caseum` | log(138) | Table 4, RCAL |
+| `cal_slope_lcm_lesion` | 0.095 | Table 4, scaling factor cellular lesion 9.5% (footnote c) |
+| `cal_slope_lcm_lung` | 0.40 | Table 4, scaling factor lung tissue 40% (footnote d) |
+| `etalcl` | log(1 + 0.197^2) | Table 4, BSV CL 19.7% |
+| `etaiov_fdepot_<k>` | log(1 + 0.198^2) | Table 4, BOV F 19.8% |
+| `etaiov_ka_<k>` | log(1 + 0.92^2) | Table 4, BOV Ka 92% |
+| `addSd`, `propSd` | 0.0029 mg/L, 0.40 | Table 4, additive and proportional error plasma |
+| `propSd_Clesion` | 0.40 | Table 4, proportional error cellular |
+| `propSd_Clesion_caseous` | 0.39 | Table 4, proportional error caseous |
+| `propSd_Clung` | 0.39 | Table 4, proportional error lung |
+| `addSd_Ccaseum`, `propSd_Ccaseum` | 0.0043 mg/L, 0.49 | Table 4, additive and proportional error caseum |
+| Plasma ODEs | | Figure 3; Results, "two-compartment disposition model with first-order absorption and elimination" |
+| Site ODEs | | Methods, equation 1; Figure 3 |
+| LCM scaling of caseum | | Methods, *PK data analysis and modeling* (third step); Figure 3 legend |
+
+# Event tables
+
+Rabbits weigh 3.5 kg, so a 25 mg/kg dose is 87.5 mg. Each oral dose is its own
+occasion for the between-occasion variability (`OCC` = dose number); every
+record carries the occasion of the dose that opened its interval. The model has
+five error-model outputs, so observation records name the output with `dvid`
+and leave `cmt` empty: every algebraic output (`Cc`, `Clesion`, ...) is returned
+on every record regardless.
+
+```{r events}
+wt <- 3.5
+
+oral_events <- function(dose_mgkg, n_doses = 7L, n = 1L, id_offset = 0L,
+                        obs_times = c(seq(0, 144, by = 1), seq(144.5, 168, by = 0.5))) {
+  ids <- id_offset + seq_len(n)
+  dose <- tidyr::expand_grid(id = ids, k = seq_len(n_doses)) |>
+    dplyr::mutate(
+      time = 24 * (k - 1), amt = dose_mgkg * wt, evid = 1L, cmt = "depot",
+      dvid = NA_integer_, OCC = k
+    ) |>
+    dplyr::select(-k)
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L,
+      OCC = pmin(n_doses, floor(time / 24) + 1)
+    )
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::mutate(WT = wt) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_typical <- function(events) {
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = events, addlKeepsCov = FALSE) |>
+    as.data.frame()
+}
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+sites <- c(
+  Plasma = "Cc", "Cellular lesion" = "Clesion", "Caseous lesion" = "Clesion_caseous",
+  "Uninvolved lung" = "Clung", Caseum = "Ccaseum"
+)
+```
+
+# Structural checks (typical values)
+
+At true steady state the plasma AUC over a dosing interval is
+`F * Dose / CL`, and every site AUC is its pseudopartition coefficient times the
+plasma AUC. A 60-day once-daily typical-value solve checks both identities. The
+two sides use the same parameters, so the difference is numerical integration
+error only and the bound is tight.
+
+```{r structural}
+long <- solve_typical(oral_events(25, n_doses = 60L, obs_times = seq(59 * 24, 60 * 24, by = 0.05)))
+long_ss <- long |> dplyr::filter(time >= 59 * 24)
+auc_ss <- vapply(sites, function(v) trap(long_ss$time, long_ss[[v]]), numeric(1))
+
+closed_plasma <- 0.026 * 25 * wt / 7.77
+ratio <- auc_ss[-1] / auc_ss[["Plasma"]]
+ppc <- c(4270, 3130, 3456, 138)
+
+knitr::kable(
+  data.frame(
+    Quantity = c("Plasma AUC0-24 (mg*h/L)", paste(names(ratio), "/ plasma AUC ratio")),
+    Model = signif(c(auc_ss[["Plasma"]], ratio), 5),
+    Expected = c(signif(closed_plasma, 5), ppc)
+  ),
+  row.names = FALSE,
+  caption = "Typical-value steady-state identities (day 60, 25 mg/kg once daily)."
+)
+
+stopifnot(
+  abs(auc_ss[["Plasma"]] / closed_plasma - 1) < 1e-3,
+  all(abs(ratio / ppc - 1) < 1e-3)
+)
+```
+
+# Replicate Figure S1 (uninfected rabbits, typical values)
+
+Figure S1 shows mean plasma profiles after a 5 mg/kg IV bolus and single oral
+doses of 22 and 40 mg/kg. The IV dose goes into `central` and carries no
+between-occasion variability (`OCC = 0`).
+
+```{r fig-s1}
+iv_events <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 5 * wt, evid = 1L, cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1L, time = seq(0, 8, by = 0.05), amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+) |>
+  dplyr::mutate(WT = wt, OCC = 0)
+
+fig_s1 <- dplyr::bind_rows(
+  solve_typical(iv_events) |> dplyr::mutate(dose = "IV 5 mg/kg"),
+  solve_typical(oral_events(22, n_doses = 1L, obs_times = seq(0, 24, by = 0.1))) |>
+    dplyr::mutate(dose = "PO 22 mg/kg"),
+  solve_typical(oral_events(40, n_doses = 1L, obs_times = seq(0, 24, by = 0.1))) |>
+    dplyr::mutate(dose = "PO 40 mg/kg")
+) |>
+  dplyr::filter(time > 0)
+
+ggplot(fig_s1, aes(time, Cc * 1000, colour = dose)) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~ dose == "IV 5 mg/kg", scales = "free_x", labeller = as_labeller(c(`TRUE` = "Intravenous", `FALSE` = "Oral"))) +
+  labs(
+    x = "Time (h)", y = "SQ109 plasma concentration (ng/mL)", colour = NULL,
+    caption = "Typical-value analogue of Figure S1 of Egbelowo 2021 (observed means not overlaid)."
+  )
+```
+
+# Stochastic cohort: 25 and 50 mg/kg once daily for 7 days
+
+The paper simulates 1,000 rabbits (3.5 kg) per regimen; 200 per regimen are
+used here. Between-subject variability on clearance and between-occasion
+variability on bioavailability and absorption rate are sampled; residual error
+is not added.
+
+```{r stochastic}
+arms <- data.frame(treatment = c("25 mg/kg", "50 mg/kg"), dose = c(25, 50))
+n_per_arm <- 200L
+
+sim_events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  oral_events(arms$dose[i], n = n_per_arm, id_offset = (i - 1L) * n_per_arm) |>
+    dplyr::mutate(treatment = arms$treatment[i])
+}))
+stopifnot(!anyDuplicated(sim_events[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(2021)
+sim <- rxode2::rxSolve(mod, events = sim_events, keep = "treatment", addlKeepsCov = FALSE) |>
+  as.data.frame() |>
+  dplyr::select(id, time, treatment, dplyr::all_of(unname(sites)))
+stopifnot(!anyNA(sim[unname(sites)]))
+```
+
+## Replicate Figure 4 (single dose and steady state)
+
+Median and 5th-95th percentiles of the simulated concentrations after the first
+dose and after the seventh dose at 25 mg/kg, on the homogenate scale (the scale
+of the pooled, scaling-adjusted data in Figure 4).
+
+```{r fig-4}
+fig4 <- sim |>
+  dplyr::filter(treatment == "25 mg/kg", (time > 0 & time <= 24) | time > 144) |>
+  dplyr::mutate(
+    period = ifelse(time <= 24, "Single dose (day 1)", "Steady state (day 7)"),
+    tad = ifelse(time <= 24, time, time - 144)
+  ) |>
+  tidyr::pivot_longer(dplyr::all_of(unname(sites)), names_to = "output", values_to = "conc") |>
+  dplyr::mutate(site = factor(names(sites)[match(output, sites)], levels = names(sites))) |>
+  dplyr::group_by(period, site, tad) |>
+  dplyr::summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig4, aes(tad, p50, colour = period, fill = period)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~site, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = "SQ109 (mg/L)", colour = NULL, fill = NULL,
+    caption = "Simulated median and 90% interval; analogue of Figure 4 of Egbelowo 2021."
+  )
+```
+
+As in the paper, the tissue profiles are flat over the dosing interval and
+accumulate several-fold between the first and the seventh dose.
+
+## PKNCA on day 7 against Table 5
+
+Table 5 reports the median AUC0-24 and Cmax over 1,000 simulated rabbits after
+seven daily doses of 25 mg/kg. PKNCA computes the same quantities per simulated
+rabbit and per compartment over the seventh dosing interval (144-168 h).
+
+```{r pknca}
+nca_conc <- sim |>
+  tidyr::pivot_longer(dplyr::all_of(unname(sites)), names_to = "output", values_to = "conc") |>
+  dplyr::mutate(compartment = names(sites)[match(output, sites)]) |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::select(id, time, treatment, compartment, conc)
+
+nca_dose <- sim_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + id / compartment)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 144, end = 168, cmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+table_5 <- tibble::tribble(
+  ~treatment, ~compartment,      ~auclast, ~cmax,
+  "25 mg/kg", "Plasma",          0.309,    0.02,
+  "25 mg/kg", "Cellular lesion", 1319,     59,
+  "25 mg/kg", "Caseous lesion",  964,      45,
+  "25 mg/kg", "Uninvolved lung", 1073,     54,
+  "25 mg/kg", "Caseum",          42,       1.8
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = table_5,
+  by = c("treatment", "compartment"),
+  units = c(auclast = "mg*h/L", cmax = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated day-7 NCA (median of 200 rabbits) against Table 5 of Egbelowo 2021 (median of 1,000 simulated rabbits). * differs from the reference by more than 20%."
+)
+```
+
+```{r pknca-check}
+sim_med <- as.data.frame(nca_res) |>
+  dplyr::filter(treatment == "25 mg/kg", PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::group_by(compartment, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(table_5, c(auclast, cmax), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("compartment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim - ref) / ref)
+
+# Medians of a 200-rabbit cohort against the paper's 1,000-rabbit medians.
+# Realised differences are within about 5%; a mis-transcribed clearance,
+# bioavailability, pseudopartition coefficient or scaling-factor convention
+# moves them by tens of percent (or, for the LCM factors, ten-fold).
+stopifnot(all(abs(sim_med$pct_diff) < 12))
+```
+
+Table 5 also reports the coefficient of variation of each quantity. The
+simulated CVs of AUC0-24 (about 22-27%) are close to the paper's (26-32%); the
+simulated plasma Cmax CV is larger than the paper's 18%, because the 92%
+between-occasion variability on the absorption rate constant moves the plasma
+peak of each dose strongly while barely affecting the tissue compartments.
+
+```{r cv}
+as.data.frame(nca_res) |>
+  dplyr::filter(treatment == "25 mg/kg", PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::group_by(compartment, PPTESTCD) |>
+  dplyr::summarise(cv_pct = round(100 * sd(PPORRES) / mean(PPORRES)), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = cv_pct) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~compartment, ~auc_cv_t5, ~cmax_cv_t5,
+      "Plasma", 32, 18, "Cellular lesion", 27, 26, "Caseous lesion", 30, 30,
+      "Uninvolved lung", 31, 33, "Caseum", 26, 25
+    ),
+    by = "compartment"
+  ) |>
+  dplyr::rename(
+    "Compartment" = compartment, "AUC0-24 CV%, simulated" = auclast,
+    "Cmax CV%, simulated" = cmax, "AUC0-24 CV%, Table 5" = auc_cv_t5,
+    "Cmax CV%, Table 5" = cmax_cv_t5
+  ) |>
+  knitr::kable(caption = "Between-rabbit coefficient of variation on day 7, 25 mg/kg.")
+```
+
+The simulated median plasma AUC0-24 (about 0.3 mg*h/L, i.e. 300 ng*h/mL) falls
+inside the range reported for patients receiving 300 mg daily in the phase IIa
+trial (58.4 to 666.5 ng*h/mL on day 7), which is how the paper selected 25 mg/kg
+as the human-equivalent dose.
+
+## Replicate Figure 5 (day-7 troughs against potency values)
+
+Figure 5 compares trough concentrations 24 h after the seventh dose with the
+potency values of Table 2 (MIC 0.25-0.78 mg/L; rMBC90 0.64; low-oxygen MIC 1.1;
+nrMBC90 10; MacEC90 0.4; MacMBC90 1.3 mg/L).
+
+```{r fig-5}
+troughs <- sim |>
+  dplyr::filter(time == 168) |>
+  tidyr::pivot_longer(dplyr::all_of(unname(sites)), names_to = "output", values_to = "conc") |>
+  dplyr::mutate(site = factor(names(sites)[match(output, sites)], levels = names(sites)))
+stopifnot(nrow(troughs) == 2L * n_per_arm * length(sites))
+
+potency <- data.frame(
+  label = c("MIC (upper)", "Low-O2 MIC", "nrMBC90"),
+  conc = c(0.78, 1.1, 10)
+)
+
+ggplot(troughs, aes(site, conc, fill = treatment)) +
+  geom_boxplot(coef = Inf, outlier.shape = NA) +
+  geom_hline(data = potency, aes(yintercept = conc, linetype = label)) +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "Day-7 trough SQ109 (mg/L)", fill = NULL, linetype = NULL,
+    caption = "Analogue of Figure 5 of Egbelowo 2021 (whiskers span the simulated range)."
+  ) +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+trough_q <- troughs |>
+  dplyr::group_by(treatment, site) |>
+  dplyr::summarise(
+    p10 = quantile(conc, 0.10), median = median(conc), p90 = quantile(conc, 0.90),
+    .groups = "drop"
+  )
+knitr::kable(trough_q, digits = 3, caption = "Day-7 trough quantiles (mg/L).")
+
+q_of <- function(arm, s, col) {
+  v <- trough_q[[col]][trough_q$treatment == arm & trough_q$site == s]
+  stopifnot(length(v) == 1L)
+  v
+}
+```
+
+The paper's three conclusions about troughs hold in the simulation:
+
+```{r fig-5-check}
+stopifnot(
+  # Plasma troughs stay far below the MIC even at the high dose.
+  q_of("50 mg/kg", "Plasma", "p90") < 0.25,
+  # Lung and both lesion types stay above the highest potency value (nrMBC90).
+  q_of("25 mg/kg", "Cellular lesion", "p10") > 10,
+  q_of("25 mg/kg", "Caseous lesion", "p10") > 10,
+  q_of("25 mg/kg", "Uninvolved lung", "p10") > 10,
+  # Caseum: above the low-oxygen MIC, below nrMBC90.
+  q_of("25 mg/kg", "Caseum", "median") > 1.1,
+  q_of("50 mg/kg", "Caseum", "median") < 10
+)
+```
+
+Corrected for caseum binding (fraction unbound 0.03 to 0.06%, Results) the
+caseum troughs fall to the order of 1e-3 mg/L or below, under every potency
+value, which is the paper's unbound-caseum ("CAU") box.
+
+## Replicate Figure 6 (density of day-7 AUC0-24)
+
+```{r fig-6}
+as.data.frame(nca_res) |>
+  dplyr::filter(treatment == "25 mg/kg", PPTESTCD == "auclast") |>
+  dplyr::mutate(compartment = factor(compartment, levels = names(sites))) |>
+  ggplot(aes(PPORRES)) +
+  geom_density() +
+  facet_wrap(~compartment, scales = "free") +
+  labs(
+    x = "Day-7 AUC0-24 (mg*h/L)", y = "Density",
+    caption = "Analogue of Figure 6 of Egbelowo 2021 (25 mg/kg once daily, 200 rabbits)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Units of Ka.** Table 4 prints Ka as "0.187 liters/h". Ka is a first-order
+  rate constant and is encoded as 0.187 1/h.
+- **Q confidence interval.** Table 4 prints the SIR 95% CI of Q as "15.8-1.2",
+  which cannot contain the estimate 28.1 L/h; the point estimate is used as
+  printed.
+- **Equilibration half-lives.** Table 4 reports the site rate constants
+  (KCLH, KCAH, KLUH, KCAL) as half-lives; they are converted back with
+  `ke0 = ln(2) / t1/2`.
+- **Occasion definition.** The paper reports between-occasion variability on F
+  and Ka but does not define an occasion. The maintainers assumed one occasion
+  per oral dose, with seven slots (`OCC` = 1 to 7) covering the longest
+  regimen in the study. Records with `OCC = 0` (for example an IV-only subject)
+  carry no between-occasion variability. The per-occasion etas enter through
+  occasion indicators, so rxode2 warns that they are not mu-referenced; the
+  warning concerns estimation speed only, and simulation is unaffected.
+- **CV convention.** The paper does not state how the BSV and BOV percentages
+  relate to the NONMEM variances; `omega^2 = log(1 + CV^2)` is used. For the
+  92% BOV on Ka the alternative reading (`omega = 0.92`) would give a variance
+  of 0.85 instead of 0.61. The Table 5 medians reproduced above do not
+  distinguish the two.
+- **Scale of the site states and of the caseum.** The site states hold
+  homogenate-scale concentrations. Caseum was measured only by LCM, and the
+  model applies the cellular-lesion scaling factor to it; `RCAL = 138` is
+  therefore on the adjusted (homogenate-equivalent) scale, and `Ccaseum_lcm`
+  multiplies by 0.095 to give the measured LCM scale. This reading reproduces
+  the caseum AUC and Cmax of Table 5 (42 mg*h/L and 1.8 mg/L). The scale of
+  the caseum additive error (0.0043 mg/L) is not stated; it is attached to the
+  adjusted-scale `Ccaseum`.
+- **Residual error on LCM data.** Table 4 lists one proportional error per
+  tissue, which the maintainers take to apply to both homogenate and LCM
+  measurements of that tissue. Only the homogenate-scale outputs carry error
+  models; the `_lcm` outputs are deterministic transforms of them.
+- **Residual error of the tissue homogenates.** Methods describe a combined
+  additive and proportional error for every observation, with the additive part
+  constrained to at least 20% of the assay LLOQ, but Table 4 reports an
+  additive component only for plasma and caseum. Cellular lesion, caseous
+  lesion and lung therefore have proportional error only.
+- **BLQ handling.** The M6-style handling of concentrations below the LLOQ
+  affects estimation only and is not part of the packaged model.
+- **Weight.** Simulations use 3.5 kg, the reference weight, as in the paper
+  ("1,000 rabbits with median weight of 3.5 kg").
+- **Errata.** No correction notice for Egbelowo 2021 was found in Europe PMC as
+  of 2026-12-04.

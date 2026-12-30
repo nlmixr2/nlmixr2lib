@@ -1,0 +1,30 @@
+names:
+- RBP4
+type: continuous
+scope: general
+units: mg/L
+description: Serum retinol-binding protein concentration. Circulating RBP is the RBP4
+  gene product, a ~21 kDa plasma carrier of retinol synthesised mainly by hepatocytes;
+  its serum level falls with reduced hepatic synthetic function (it is lower in cirrhosis
+  and correlates inversely with the Child-Pugh score) and also tracks vitamin-A /
+  nutritional status and renal function. Used as a quantitative liver-function covariate
+  on the clearance of hepatically metabolised drugs.
+source_aliases:
+- alias: RBP
+  note: '`RBP` -- Yun 2025 Methods 2.3, Table 2 (''RBP on CL'') and Supplementary
+    Table S1 (mean (SD) 27.1 (24.9) mg/L, median 23.9, range 2.50-137 mg/L in Chinese
+    adults with cirrhosis).'
+  from: bullet
+example_models: Yun_2025_voriconazole.R
+notes: 'Reference: used with power scaling `(RBP4 / ref)^exponent`. Reference values
+  observed: 23.9 mg/L (Yun 2025 cirrhosis cohort median). Named for the gene product
+  rather than the clinical-laboratory abbreviation `RBP` so the column cannot be confused
+  with the PBPK blood-to-plasma ratio parameter `Rbp`, which is a model parameter,
+  not a covariate. Report the concentration in mg/L; laboratories quoting ug/mL report
+  the same number. Unlike `ALB` it is not an input to the Child-Pugh score, so the
+  two can enter the same model; in Yun 2025 the Child-Pugh C median RBP (6.4 mg/L)
+  was far below the Child-Pugh A median (31.8 mg/L), so the two covariates are correlated
+  and the RBP4 exponent is conditional on the Child-Pugh factors also being in the
+  model.'
+gloss: canonical for serum retinol-binding protein
+section: Renal-replacement-therapy (RRT) family -- section-header policy

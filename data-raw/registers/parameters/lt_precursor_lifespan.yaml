@@ -1,0 +1,10 @@
+names:
+- lt_precursor_lifespan
+type: paper-named-param
+role: Log-transformed mean lifespan of precursor cells.
+example_models:
+- PerezRuixo_2008_epoetinAlfa.R
+- Wang_2010_romiplostim.R
+- Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat.R
+gloss: canonical log-transformed mean lifespan of precursor cells
+section: Paper-named mechanistic parameters

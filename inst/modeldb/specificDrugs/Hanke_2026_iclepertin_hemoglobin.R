@@ -93,6 +93,8 @@ Hanke_2026_iclepertin_hemoglobin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fb")
+
   compartmentData <- list(
     mch1 = list(analyte = "hemoglobin per erythrocyte", units = "pg", specimen = "blood cell", verified = TRUE),
     mch2 = list(analyte = "hemoglobin per erythrocyte", units = "pg", specimen = "blood cell", verified = TRUE),

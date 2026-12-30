@@ -1,0 +1,21 @@
+names:
+- CONMED_PGT121414LS_VRC07523LS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the modelled anti-HIV-1 broadly neutralizing antibody was given as
+  part of a combination in which PGT121.414.LS and VRC07-523LS were also administered
+  (the two partners always given together); 0 = the modelled antibody was given alone.
+  A `CONMED_<INN>` family member with the two partner INNs joined alphabetically,
+  punctuation dropped (`PGT121.414.LS` -> `PGT121414LS`, `VRC07-523LS` -> `VRC07523LS`).
+reference_category: 'set per model. In `Mahomed_2026_PGDM1400LS.R` the reference is
+  1 (triple combination): the published typical values are those of co-administered
+  PGDM1400LS, and the effects act on the single-administration indicator `1 - CONMED_PGT121414LS_VRC07523LS`.'
+example_models: Mahomed_2026_PGDM1400LS.R
+notes: 'A study-design indicator, not an interaction mechanism: in HVTN 140/HPTN 101
+  it coincides with part A versus part B, which also differ in number of doses (one
+  versus two) and sites (USA only versus USA and Africa). A model for a different
+  combination of bnAbs takes its own `CONMED_<INN>[_<INN>]` name.'
+gloss: canonical for co-administration of the broadly neutralizing antibodies PGT121.414.LS
+  and VRC07-523LS with the modelled anti-HIV-1 antibody
+section: Concomitant / prior medication

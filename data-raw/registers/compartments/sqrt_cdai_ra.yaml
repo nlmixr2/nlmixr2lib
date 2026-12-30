@@ -1,0 +1,16 @@
+names:
+- sqrt_cdai_ra
+role: ODE state holding the square root of the rheumatoid-arthritis CDAI score, for
+  turnover models fitted on the square-root scale; the observed score is its square,
+  [[cdai_ra]]. An indirect-response model initialises it at the square-root baseline
+  (`sqrt_cdai_ra(0) <- rbase`).
+source_aliases:
+- alias: Rsqrt
+  note: '`Rsqrt` -- Kosinsky 2026 Supplement Equations (s6)-(s8).'
+  from: header
+example_models: Kosinsky_2026_olokizumab_cdai.R
+notes: Named for the transform-prefix family (`log10_viral_load`, `log_car`, `log_cfu`)
+  because the state and the observed score differ by the transform; a consumer that
+  reads the state as the score misstates every value.
+gloss: canonical square-root-scale RA CDAI state
+section: CDAI rheumatoid-arthritis disease-activity score

@@ -1,0 +1,335 @@
+---
+title: "Adalimumab (Ternant 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab (Ternant 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Ternant D, Karmiris K, Vermeire S, Desvignes C, Azzopardi N,
+  Bejan-Angoulvant T, van Assche G, Paintaud G. Pharmacokinetics of
+  adalimumab in Crohn's disease. *Eur J Clin Pharmacol*
+  2015;71(9):1155-1157.
+* Article: <https://doi.org/10.1007/s00228-015-1892-1>
+* Open-access copy: <https://hal.science/hal-01769822v1> (CC BY-NC 4.0)
+
+The source is a two-page letter that reports the complete model in its
+text: a one-compartment model with first-order subcutaneous absorption and
+first-order elimination, parameterized in apparent volume (V/F), apparent
+clearance (CL/F) and the absorption rate constant (ka), with exponential
+inter-individual variability, a mixed additive-proportional residual
+error, and a categorical effect of anti-adalimumab antibodies (AAA) on
+CL/F. The model was fitted in MONOLIX 4.3.2.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Ternant_2015_adalimumab"))
+```
+
+# Population
+
+Sixty-five patients with Crohn's disease from a prospective observational
+cohort at the Inflammatory Bowel Disease unit of the University Hospital
+of Leuven (Belgium) who had at least four adalimumab concentrations. They
+received subcutaneous induction with 160/80 mg or 80/40 mg at weeks 0/2,
+then 40 mg every 2 weeks; 30 of the 65 patients had their dosing
+increased to 40 mg every week. Median follow-up was 20 months. Median
+[range] age was 37 years [17-61] and body weight 68 kg [43-109]; 49 (75%)
+were women. A total of 341 serum concentrations were analysed, and AAA
+were detected in nine patients. Concentrations and AAA were measured at
+Tours University Hospital (France) by ELISA.
+
+The same information is available programmatically:
+
+```{r population}
+str(mod$meta$population)
+```
+
+# Source trace
+
+All values are on page 1-2 of the letter (the HAL copy's two text pages).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (log ka) | log(0.15 1/day) | p.1, 'ka = 0.15 day-1' (no RSE printed) |
+| `lcl` (log CL/F, AAA-negative) | log(0.42 L/day) | p.1, 'CL/F = 0.42 L/day (9 %)' |
+| `lvc` (log V/F) | log(13.5 L) | p.1, 'V/F = 13.5 L (10 %)' |
+| `e_ada_cl` | log(5.5) | p.2, 'Apparent clearance was 5.5 times higher in presence of AAA (95 % CI = [2.3-13.5])' |
+| `etalcl` | 0.65^2 = 0.4225 | p.2, 'omega CL/V = 65 % (10 %)' (typo for CL/F, see Errata) |
+| `etalvc` | 0.48^2 = 0.2304 | p.2, 'omega V/F = 48 % (19 %)' |
+| IIV on ka | fixed to 0, not encoded | p.2, 'could not be accurately estimated (shrinkage = 94 %) and was therefore fixed to 0' |
+| `addSd` | 1.8 mg/L | p.2, 'sigma add = 1.8 mg/L (8 %)' |
+| `propSd` | 0.15 | p.2, 'sigma prop = 0.15 (16 %)' |
+| Structure | 1-compartment, first-order absorption and elimination | p.1, Methods paragraph 2 |
+| IIV model | exponential | p.1, 'Interindividual and residual models were exponential and mixed additive-proportional' |
+| `cl = exp(lcl + etalcl + e_ada_cl * ADA_POS)` | CL/F x 5.5 when AAA-positive | p.2 (ratio); MONOLIX categorical-covariate form |
+| Check: t1/2 | 22 days (AAA-) / 4.1 days (AAA+) | p.2 |
+
+# Errata
+
+* The letter prints the CL/F variability as "omega CL/V = 65 %". The
+  model has no CL/V parameter; the text introduces the sentence as
+  "Interindividual standard deviations for V/F and CL/F", so the value is
+  read as the SD of the CL/F random effect.
+* No erratum or corrigendum is linked to this letter in its PubMed /
+  Europe PMC record (PMID 26115613; checked 2026-12-11).
+
+# Closed-form check: elimination half-lives
+
+The letter reports elimination half-lives of 22 days without AAA and
+4.1 days with AAA. For a one-compartment model, t1/2 = ln(2) V/F / CL/F.
+
+```{r half-life-closed-form}
+p <- mod$theta
+vc <- exp(p[["lvc"]])
+cl_neg <- exp(p[["lcl"]])
+cl_pos <- exp(p[["lcl"]] + p[["e_ada_cl"]])
+thalf <- log(2) * vc / c(AAA_negative = cl_neg, AAA_positive = cl_pos)
+round(thalf, 2)
+stopifnot(
+  # Printed values are rounded to 2 significant figures.
+  abs(thalf[["AAA_negative"]] - 22) < 0.5,
+  abs(thalf[["AAA_positive"]] - 4.1) < 0.05
+)
+```
+
+Both printed half-lives are reproduced from the printed V/F, CL/F and
+5.5-fold ratio.
+
+# Virtual cohort and simulation (Figure 1)
+
+Figure 1 of the letter is a visual predictive check of all 65 patients
+over 500 days, with separate 5-95% prediction intervals for patients with
+and without AAA. The letter does not give each patient's induction
+regimen or when dosing was intensified, so the replication below uses
+three idealised arms of 200 subjects each, all starting with the 160/80 mg
+induction at days 0/14 and continuing with 40 mg from day 28:
+
+* AAA-negative, 40 mg every 2 weeks;
+* AAA-negative, 40 mg every week (intensified from day 28);
+* AAA-positive, 40 mg every 2 weeks (AAA present from the first dose).
+
+```{r cohort}
+rxode2::rxSetSeed(20150626)
+n_per_arm <- 200L
+t_end <- 500
+
+arms <- tibble::tribble(
+  ~arm, ~ADA_POS, ~maint_ii,
+  "AAA-negative, 40 mg q2w", 0L, 14,
+  "AAA-negative, 40 mg qw", 0L, 7,
+  "AAA-positive, 40 mg q2w", 1L, 14
+)
+
+build_arm <- function(i) {
+  a <- arms[i, ]
+  ids <- (i - 1L) * n_per_arm + seq_len(n_per_arm)
+  maint_times <- seq(28, t_end, by = a$maint_ii)
+  doses <- tibble::tibble(
+    time = c(0, 14, maint_times),
+    amt = c(160, 80, rep(40, length(maint_times)))
+  )
+  obs_times <- seq(0, t_end, by = 2)
+  per_id <- dplyr::bind_rows(
+    doses |> dplyr::mutate(evid = 1L, cmt = "depot"),
+    tibble::tibble(time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  )
+  tidyr::crossing(id = ids, per_id) |>
+    dplyr::mutate(arm = a$arm, ADA_POS = a$ADA_POS) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), build_arm))
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("arm", "ADA_POS"),
+  returnType = "data.frame"
+)
+```
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Ternant 2015: median and 5-95% prediction interval of simulated adalimumab concentrations (including residual error) for each arm."}
+vpc <- sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = quantile(sim, 0.50),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time, p50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 40)) +
+  labs(
+    x = "Time (days)",
+    y = "Adalimumab concentration (mg/L)",
+    colour = NULL, fill = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+In the published figure the AAA-negative median lies between about 5 and
+10 mg/L over most of the follow-up with a 95th percentile near
+20-25 mg/L, and the AAA-positive median stays near 1-2 mg/L. The
+simulated AAA-negative arms bracket that band (the published cohort mixes
+every-2-week and weekly dosing), and the AAA-positive arm sits near the
+bottom of the scale, as published.
+
+```{r figure-1-check}
+plateau <- sim |>
+  dplyr::filter(time >= 200, time <= 400) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(median_conc = median(Cc), .groups = "drop")
+knitr::kable(plateau, digits = 2)
+
+med <- setNames(plateau$median_conc, plateau$arm)
+stopifnot(
+  # Centre of the AAA-negative every-2-week arm near the published band.
+  med[["AAA-negative, 40 mg q2w"]] > 4,
+  med[["AAA-negative, 40 mg q2w"]] < 12,
+  # A 5.5-fold clearance increase lowers the average concentration
+  # about 5.5-fold.
+  med[["AAA-positive, 40 mg q2w"]] / med[["AAA-negative, 40 mg q2w"]] < 0.3
+)
+```
+
+# PKNCA validation: single-dose typical-value half-lives
+
+A single 40 mg dose is simulated with the random effects set to zero
+(typical AAA-negative and AAA-positive patient) and analysed with PKNCA.
+
+```{r nca-sim}
+mod_typ <- rxode2::zeroRe(mod)
+nca_obs <- c(0, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 7, 10, 14, seq(21, 250, by = 7))
+nca_events <- dplyr::bind_rows(
+  tibble::tibble(time = 0, amt = 40, evid = 1L, cmt = "depot"),
+  tibble::tibble(time = nca_obs, amt = 0, evid = 0L, cmt = "central")
+)
+nca_events <- dplyr::bind_rows(
+  nca_events |> dplyr::mutate(id = 1L, ADA_POS = 0L, treatment = "AAA-negative"),
+  nca_events |>
+    # Sampling stops at day 70 in the AAA-positive patient: later
+    # concentrations fall below 1e-6 mg/L, where solver noise, not the
+    # model, sets the slope.
+    dplyr::filter(time <= 70) |>
+    dplyr::mutate(id = 2L, ADA_POS = 1L, treatment = "AAA-positive")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = nca_events,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+```
+
+```{r nca}
+conc_df <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- nca_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "AAA-negative", 22,
+  "AAA-positive", 4.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp)
+```
+
+The AAA-negative terminal half-life matches the reported 22 days. The
+AAA-positive row is flagged, and the reason is the model, not a
+transcription error. The letter's 4.1 days is the elimination half-life
+ln(2) V/F / CL/F, reproduced exactly by the closed-form check above. In
+an AAA-positive patient the elimination rate constant (CL/F / V/F =
+0.171 1/day) is slightly above the absorption rate constant
+(0.15 1/day), so after a subcutaneous dose the terminal phase is
+absorption-limited (flip-flop). Because the two rate constants are close,
+the concentration is a difference of two nearly equal exponentials whose
+log-slope approaches the absorption rate only slowly and from below, so
+the NCA terminal half-life is somewhat longer than the absorption
+half-life, ln(2)/0.15 = 4.6 days, over any clinically measurable window.
+
+```{r nca-check}
+hl <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "half.life")
+hl_neg <- hl$PPORRES[hl$treatment == "AAA-negative"]
+hl_pos <- hl$PPORRES[hl$treatment == "AAA-positive"]
+thalf_abs <- log(2) / exp(p[["lka"]])
+c(AAA_negative = hl_neg, AAA_positive = hl_pos, absorption = thalf_abs)
+stopifnot(
+  # Typical-value solve against its own closed form: numerical error only.
+  abs(hl_neg - thalf[["AAA_negative"]]) / thalf[["AAA_negative"]] < 0.02,
+  # Flip-flop: the apparent terminal half-life approaches the absorption
+  # half-life from above.
+  hl_pos > thalf_abs,
+  hl_pos < thalf_abs * 1.15
+)
+```
+
+# Assumptions and deviations
+
+* **AAA effect form.** The letter reports only that CL/F was "5.5 times
+  higher in presence of AAA" with a 95% CI of 2.3-13.5. In MONOLIX a
+  categorical covariate on a log-normally distributed parameter enters
+  the log of the parameter, and the CI is symmetric on the log scale
+  around 5.5 (geometric midpoint of 2.3 and 13.5 = 5.6), so the effect is
+  encoded as `exp(lcl + etalcl + e_ada_cl * ADA_POS)` with
+  `e_ada_cl = log(5.5)`. For a binary covariate this is identical to the
+  `CL/F * (1 + 4.5 * AAA)` form used by later models that fixed the AAA
+  effect from this paper.
+* **AAA status per patient or per sample.** The letter does not say
+  whether AAA status was time-varying. Figure 1 splits patients by AAA
+  status, and the simulation above holds `ADA_POS` constant per subject;
+  `ADA_POS` can equally be supplied as a time-varying column.
+* **Residual error form.** The letter says "mixed additive-proportional"
+  without an equation. The model uses nlmixr2's `add(addSd) + prop(propSd)`
+  (variance = addSd^2 + (propSd * f)^2), the form the same group writes
+  out explicitly in other MONOLIX analyses (e.g. Lioger 2017 rituximab,
+  Y = Yp (1 + e_prop) + e_add).
+* **IIV on ka.** Fixed to 0 by the authors (shrinkage 94%) and therefore
+  not encoded. No correlation between the CL/F and V/F random effects was
+  reported, so none is encoded.
+* **Figure 1 regimens.** The letter gives neither the per-patient
+  induction dose nor the timing of the dose intensification, so the
+  replication uses idealised arms (above); it is a qualitative comparison
+  of the concentration range, not a re-creation of the published VPC.

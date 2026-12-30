@@ -95,8 +95,8 @@ audit trail.
 | `kd_<drug>` from IC50 ratios | Supplement equation 10 |
 | All PK parameters and their IIV / IOV | Table S1, "PK parameters" |
 | All binding parameters (`koff`, `kd`, `kinact`, `bp`, `fup`) | Table S1, "Drug-specific non-PK parameters" |
-| `q_ln`, `q_bm`, `bl_btk`, `koff_atp`, `kd_atp`, `c_adj_pbmc` | Table S1, "Systemic parameters" |
-| ISF volumes `v_isf_ln`, `v_isf_bm` | Model code `Compartment` sheet (`LN_isf`, `BM_isf`) |
+| `q_lymph_node`, `q_bone_marrow`, `bl_btk`, `koff_atp`, `kd_atp`, `c_adj_pbmc` | Table S1, "Systemic parameters" |
+| ISF volumes `v_lymph_node_interstitial`, `v_bone_marrow_interstitial` | Model code `Compartment` sheet (`LN_isf`, `BM_isf`) |
 | Molecular weights `mr_*`, unit conversions | Model code `Const` sheet |
 
 The executable Heta-compiler model shipped as Supporting Information
@@ -258,8 +258,8 @@ For zanubrutinib and acalabrutinib the whole dose reaches central and `CL_total`
 is `cl_zan` / `cl_aca` (for acalabrutinib both the `Fm` and the `1 - Fm` branch
 are driven by `cl_aca`, so the metabolite split does not change parent
 exposure). For ibrutinib the depot feeds two parallel first-order paths --
-`kabs_ibr` to ibrutinib and `kabs_pci` straight to PCI-45227 -- so only
-`kabs_ibr / (kabs_ibr + kabs_pci)` of the dose ever appears as ibrutinib, and
+`ka_ibr` to ibrutinib and `ka_pci` straight to PCI-45227 -- so only
+`ka_ibr / (ka_ibr + ka_pci)` of the dose ever appears as ibrutinib, and
 its total elimination is `cl_ibr + clmet_ibr`. This is an independent check on
 the clearance parameters, the metabolite branching and the unit conversions all
 at once.
@@ -267,9 +267,9 @@ at once.
 ```{r auc-closed-form}
 th <- mod$theta
 
-kabs_ibr  <- th[["kabs_ibr"]]
-kabs_pci  <- exp(th[["lkabs_pci"]])
-f_to_ibr  <- kabs_ibr / (kabs_ibr + kabs_pci)
+ka_ibr  <- th[["ka_ibr"]]
+ka_pci  <- exp(th[["lka_pci"]])
+f_to_ibr  <- ka_ibr / (ka_ibr + ka_pci)
 
 expected_auc <- c(
   "Zanubrutinib 160 mg BID"  = 160 / exp(th[["lcl_zan"]]),

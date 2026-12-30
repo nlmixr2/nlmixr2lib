@@ -1,0 +1,10 @@
+names:
+- m1821
+role: M18/M21, the secondary metabolite of elinzanetant, formed from the linear clearances
+  of both primary metabolites (M27 and M30/34) rather than from the parent directly.
+  M18 and M21 are interconverting stereoisomers that cannot be separated analytically,
+  so every measurement refers to the mixture of both; the suffix drops the slash to
+  stay a valid name token.
+example_models: Willmann_2024_elinzanetant.R
+gloss: canonical elinzanetant M18/21 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

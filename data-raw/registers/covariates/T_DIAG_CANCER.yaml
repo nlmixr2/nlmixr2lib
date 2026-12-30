@@ -1,0 +1,32 @@
+names:
+- T_DIAG_CANCER
+type: continuous
+scope: general
+units: days
+description: Time elapsed between the patient's primary cancer diagnosis (histopathology
+  / imaging confirmation date recorded in the clinical database) and study entry /
+  re-baseline, in days. Continuous time-fixed covariate; supply the per-subject duration
+  in days. Cancer-nonspecific (gastric, GEJC, NSCLC, breast, etc. all use this same
+  canonical). Distinct from `T_DIAG_DIAB` (T2DM-specific; different disease and different
+  reference form).
+source_aliases:
+- alias: Tdiag
+  note: '`Tdiag` -- used in `Terranova_2022_TGD_OS_gastric.R` (Terranova 2022 Supplementary
+    Methods equation form `(Tdiag/53)^theta5` on the Gompertz tumor-growth rate constant
+    `Kg`).'
+  from: bullet
+example_models:
+- Terranova_2022_TGD_OS_gastric.R
+- Liu_2026_sunitinib_multistate.R
+notes: 'Reference: entered as a power covariate `(T_DIAG_CANCER / ref)^exponent` on
+  structural parameters. Reference values observed: 53 days (Terranova 2022 avelumab
+  arm median at randomization for the JAVELIN Gastric 100 gastric-cancer cohort, per
+  Supplementary Methods). Sibling of `T_DIAG_DIAB` under the canonical `T_<event>`
+  family. Auto-approved without a separate naming ruling per the T_<event> policy
+  on 2026-07-24. For a 0-day subject (diagnosed at study entry) the power form `(0/53)^theta`
+  evaluates to `0` when the exponent is positive, which is a boundary case; supply
+  at least a small floor value (e.g. 1 day) for such subjects in simulation. Distinct
+  from post-treatment intervals (`T_POST_ECMO`, etc.) which are time-since-intervention
+  rather than time-since-diagnosis.'
+gloss: canonical for time since primary cancer diagnosis
+section: Disease / treatment history

@@ -1,0 +1,490 @@
+---
+title: "Gadobenate in children (FDA 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gadobenate in children (FDA 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation (FDA reviewer's model):
+  `r rxode2::rxode(readModelDb("FDA_2009_gadobenate_reviewer"))$reference`
+* Citation (sponsor's model):
+  `r rxode2::rxode(readModelDb("FDA_2009_gadobenate_sponsor"))$reference`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021357_Gadobendate_Clinpharm_PREA.pdf>
+
+The source is the FDA Office of Clinical Pharmacology pharmacometric review
+of supplement S-006 to NDA 21-357 (MultiHance, gadobenate dimeglumine
+injection, Bracco Diagnostics), submitted 17 April 2009 and signed on
+7 December 2009. Drugs@FDA files it under the application's original
+approval date of 23 November 2004, but the analyses it describes were done
+in 2009, so the models are named `FDA_2009_*`. The supplement sought
+labelling of the adult 0.1 mmol/kg dose for MRI of the central nervous
+system in children aged 2 years and older.
+
+The review prints two population PK models, and both are packaged:
+
+* **`FDA_2009_gadobenate_reviewer`** -- **fitted by the FDA reviewer**
+  (J. Fourie, pharmacometrics; team leader C. W. Tornoe) in NONMEM VI on
+  the pooled data of studies 43,779-10 and MH-119 (review Section 5,
+  Table 7). This is the model whose results went into the label.
+* **`FDA_2009_gadobenate_sponsor`** -- **fitted by the sponsor** (Bracco)
+  in P-PHARM on study 43,779-10 alone, reprinted as review Table 1 from
+  Table D of the study report. The reviewer judged it inadequate for
+  children aged 2 to 5 years (one subject under 5 years in its data) and
+  could not verify it, because the sponsor did not supply its code.
+
+Both are linear two-compartment models for intravenous gadobenate measured
+in whole blood. The reviewer's model scales CL and V1 allometrically with
+body weight (fixed exponents 0.75 and 1) and multiplies both by 0.79 in
+children aged 2 to 5 years; Q and V2 do not depend on weight. The sponsor's
+model has CL and V1 proportional to weight and weight-independent rate
+constants k12 and k21.
+
+No journal publication reporting either fit was found.
+
+# Population
+
+The reviewer's model was fitted to 40 children (review Section 5.2 and
+Table 2):
+
+* **Study 43,779-10** (n = 25): healthy children (n = 16; 11 male, 5 female;
+  all Hispanic; 3.2 to 11.2 years) and adolescents (n = 9; 3 male, 6 female;
+  5 Hispanic, 4 Black; 12 to 15.6 years) given 0.1 mmol/kg (105.8 mg/kg)
+  MultiHance intravenously over 5 minutes and sampled before the dose, at 5,
+  10 and 15 minutes, and once more at 1, 2 or 6 hours.
+* **Study MH-119** (n = 15): children aged 2.0 to 5.1 years (7 male,
+  8 female; all Caucasian; 16.6 (SD 3.07) kg, range 11 to 22 kg) having a
+  clinically indicated CNS MRI, given the same dose as a bolus and sampled
+  at 5, 10 and 30 minutes and 1, 2 and 6 hours.
+
+Review Table 8 counts 16 subjects aged 2 to 5 years and 24 older. The
+sponsor's model used study 43,779-10 alone. The weight row that Table 2
+prints for the 43,779-10 children (mean 98.04, range 63.10 to 150, labelled
+kg) cannot be kilograms for children of 128 cm mean height and is not used;
+weights below come from review Figure 12 instead.
+
+```{r population}
+str(readModelDb("FDA_2009_gadobenate_reviewer")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment, first-order elimination, IV | n/a | Section 5.3.3; Section 6 bullet 1 |
+| `lcl` (CL, age > 5 years, at reference weight) | log(39.7) L/h | Table 7; Table 5 Model 3 (alpha) |
+| `lvc` (V1, age > 5 years, at reference weight) | log(42.1) L | Table 7; Table 6 Model 3 (alpha) |
+| `lq` (Q) | log(47.9) L/h | Table 7 |
+| `lvp` (V2) | log(15) L | Table 7 |
+| `e_wt_cl` | 0.75, fixed | Table 7 'CL-WT exponent' (no RSE) |
+| `e_wt_vc` | 1, fixed | Table 7 'V1-WT exponent' (no RSE); Section 5.4.3 (linear in WT) |
+| `e_age_le5_cl` | 0.79 | Table 7; Table 5 Model 3 (chi), 'Age 2 to <= 5 years' |
+| `e_age_le5_vc` | 0.79 | Table 7; Table 6 Model 3 (chi) |
+| `etalcl`, `etalvc`, `etalq` | 0.166^2, 0.17^2, 0.872^2 | Table 7 IIV (CV%) 16.6, 17, 87.2 |
+| `propSd` | 0.151 | Table 7 'Proportional Residual error' 15.1 CV% |
+| Reference weight 23.5 kg | 23.5 kg | Not printed; read from Figures 6 and 10 (below) |
+| Sponsor `lcl` (CLb per kg) | log(0.199) L/h/kg | Table 1 |
+| Sponsor `lvc` (V1 per kg) | log(0.170) L/kg | Table 1 |
+| Sponsor `lk12`, `lk21` | log(2.36), log(1.98) 1/h | Table 1 |
+| Sponsor `etalcl`, `etalvc`, `etalk12`, `etalk21` | log(1 + CV^2) for CV 7.86, 18.2, 24.3, 5.39% | Table 1 'Estimate (SD)' and 'CV (%)' |
+| Sponsor `propSd` | 0, fixed | Not reported |
+
+## The reviewer's reference weight
+
+Tables 5 and 6 write the covariate models as `CL = alpha * WT^beta` and
+`Vd = alpha * WT^beta` and give alpha in L/h and L. Read literally, a 30 kg
+child would have a clearance of `39.7 * 30^0.75`, about 500 L/h. The base
+model's typical values (Table 4: CL 37.8 L/h, V1 38.5 L) show that alpha is
+the value at a reference weight near the middle of the cohort, but the
+review does not print that weight. It can be read from the model-predicted
+population lines that Figures 6 (CL) and 10 (V1) draw against body weight:
+each point on a line gives `WT_ref = WT / (CL / (alpha * chi))^(1/beta)`.
+The maintainers digitised the four lines (pixel centres of the red and green
+curves, axes calibrated on the tick labels):
+
+```{r wref-digitised}
+wref <- data.frame(
+  Figure = c("6 (CL)", "6 (CL)", "10 (V1)", "10 (V1)"),
+  Line = rep(c("age > 5 years (red)", "age 2-5 years (green)"), 2),
+  `Weight span (kg)` = rep(c("19.7-80", "11.3-22.3"), 2),
+  `Implied reference weight, median (kg)` = c(23.59, 23.08, 23.52, 22.85),
+  check.names = FALSE
+)
+knitr::kable(wref)
+```
+
+All four lines give 22.9 to 23.6 kg. The red lines use alpha alone and give
+23.5 to 23.6 kg; the green lines also carry the rounded 0.79, so a small
+offset there is expected. The model uses 23.5 kg. The median weight of the
+40 subjects plotted in Figure 12 (about 24 kg) agrees, which suggests the
+reviewer centred on the cohort median.
+
+## Dose units
+
+The review's concentration axis is labelled 'Gadolinium concentration
+(ug/mL)' (Figure 15), and the sponsor's Table 1 is headed 'parameters of
+gadolinium'. The reviewer's non-compartmental CL in Table 8 is consistent
+with doses in mg of MultiHance (105.8 mg/kg): CL x AUC gives the geometric-mean
+dose, `22.16 L/h x 77.86 ug.h/mL = 1725 mg`, which is 105.8 mg/kg for a
+16.3 kg child, the size of the MH-119 children. The reviewer's NONMEM CL and
+volumes are on the same footing (V1 = 42.1 L at 23.5 kg is 1.8 L/kg; an
+extracellular gadolinium agent distributes in about 0.2 L/kg). So:
+
+* `FDA_2009_gadobenate_reviewer` takes doses in **mg of MultiHance**
+  (105.8 mg per 0.1 mmol/kg) and returns concentrations in ug/mL on the
+  review's scale;
+* `FDA_2009_gadobenate_sponsor` takes doses in **mg of gadolinium**
+  (0.1 mmol/kg x 157.25 mg/mmol = 15.725 mg/kg), which reproduces the
+  sponsor's Cmax below.
+
+The reviewer's CL and V are therefore apparent values about
+`1058.2 / 157.25 = 6.7` times larger than the sponsor's on a gadolinium basis.
+Concentrations simulated from either model at the 0.1 mmol/kg dose are on
+the same scale.
+
+# Closed-form checks
+
+The review's conclusions give a distribution half-life of 10 minutes and a
+terminal half-life of approximately 1 hour for the reviewer's model, and the
+sponsor's Table 1 gives t1/2,1 = 0.137 h and t1/2,2 = 1.51 h.
+
+```{r half-lives}
+biexp_hl <- function(k10, k12, k21) {
+  s <- k10 + k12 + k21
+  d <- sqrt(s^2 - 4 * k10 * k21)
+  c(alpha = log(2) / ((s + d) / 2), beta = log(2) / ((s - d) / 2))
+}
+# Reviewer, typical child older than 5 years at the 23.5 kg reference weight
+hl_rev <- biexp_hl(39.7 / 42.1, 47.9 / 42.1, 47.9 / 15)
+# Reviewer, typical child aged 2-5 years at 16.6 kg (MH-119 mean)
+cl25 <- 0.79 * 39.7 * (16.6 / 23.5)^0.75
+v25 <- 0.79 * 42.1 * (16.6 / 23.5)
+hl_rev25 <- biexp_hl(cl25 / v25, 47.9 / v25, 47.9 / 15)
+# Sponsor (per-kg CL and V1, so weight cancels)
+hl_sp <- biexp_hl(0.199 / 0.170, 2.36, 1.98)
+knitr::kable(data.frame(
+  Model = c("Reviewer, > 5 years, 23.5 kg", "Reviewer, 2-5 years, 16.6 kg", "Sponsor"),
+  `t1/2 alpha (min)` = round(60 * c(hl_rev[["alpha"]], hl_rev25[["alpha"]], hl_sp[["alpha"]]), 1),
+  `t1/2 beta (h)` = round(c(hl_rev[["beta"]], hl_rev25[["beta"]], hl_sp[["beta"]]), 3),
+  Review = c("10 min; ~1 h", "10 min; ~1 h", "0.137 h (8.2 min); 1.51 h"),
+  check.names = FALSE
+))
+stopifnot(
+  # Sponsor: the printed half-lives are secondary parameters of the same
+  # four typical values, so they must agree to the printed rounding.
+  abs(hl_sp[["alpha"]] - 0.137) < 0.0006,
+  abs(hl_sp[["beta"]] - 1.51) < 0.006,
+  # Reviewer: '10 min' and 'approximately 1 hour' are rounded statements.
+  abs(60 * hl_rev[["alpha"]] - 10) < 1.5,
+  abs(hl_rev[["beta"]] - 1) < 0.15
+)
+```
+
+# Typical CL and V1 against body weight
+
+Replicates the model-predicted lines of review Figures 6 and 10. Because
+the reference weight was read from these lines, this is a check of the
+transcription, not an independent validation.
+
+```{r fig6-fig10}
+typ <- tidyr::crossing(
+  WT = exp(seq(log(11), log(80), length.out = 100)),
+  group = c("Age 2-5 years", "Age > 5 years")
+) |>
+  filter((group == "Age 2-5 years" & WT <= 22.3) | (group == "Age > 5 years" & WT >= 19.7)) |>
+  mutate(
+    fac = ifelse(group == "Age 2-5 years", 0.79, 1),
+    `CL (L/h)` = 39.7 * fac * (WT / 23.5)^0.75,
+    `V1 (L)` = 42.1 * fac * (WT / 23.5)
+  ) |>
+  pivot_longer(c(`CL (L/h)`, `V1 (L)`), names_to = "parameter")
+# Points read from the red lines of Figures 6 and 10 at 20, 40 and 80 kg
+fig_pts <- data.frame(
+  parameter = rep(c("CL (L/h)", "V1 (L)"), each = 3),
+  WT = rep(c(20, 40, 80), 2),
+  value = c(35.4, 59.1, 97.7, 36.1, 71.7, 139.7)
+)
+ggplot(typ, aes(WT, value, colour = group)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = fig_pts, aes(WT, value), inherit.aes = FALSE, shape = 4, size = 3) +
+  scale_x_log10(breaks = c(10, 20, 40, 80)) +
+  facet_wrap(~parameter, scales = "free_y") +
+  scale_colour_manual(values = c("Age 2-5 years" = "forestgreen", "Age > 5 years" = "red")) +
+  labs(x = "Body weight (kg)", y = NULL, colour = NULL,
+       caption = "Lines: packaged model. Crosses: read from review Figures 6 and 10.") +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The subjects' weights are taken from review Figure 12, where each subject's
+observed Cmax is plotted against body weight in two colours by age group.
+The maintainers digitised the points (markers that overlap were split by
+their pixel area, recovering all 16 and 24 subjects). Each weight is
+replicated 8 times, giving 128 children aged 2 to 5 years and 192 older
+children. Age is drawn uniformly within each group; it enters the reviewer's
+model only through the 2-to-5-year category.
+
+```{r cohort}
+wt_le5 <- c(11.1, 13.9, rep(14.0, 4), 14.9, 15.8, 15.8, rep(17.5, 3), 19.8, 19.8, 20.3, 21.7)
+wt_gt5 <- c(
+  19.5, 19.5, 19.9, rep(23.9, 4), 27.9, 28.0, 28.0, 31.0, 35.0, 35.0, 36.8,
+  44.9, 47.0, 47.9, 51.9, 54.0, 55.0, 55.0, 58.1, 62.0, 79.0
+)
+stopifnot(length(wt_le5) == 16, length(wt_gt5) == 24)
+
+set.seed(2009)
+rxode2::rxSetSeed(2009)
+nrep <- 8
+subj <- bind_rows(
+  data.frame(grp = "Age 2-5 years", WT = rep(wt_le5, nrep), AGE = runif(16 * nrep, 2, 5)),
+  data.frame(grp = "Age older than 5 years", WT = rep(wt_gt5, nrep), AGE = runif(24 * nrep, 5.1, 15.6))
+) |>
+  mutate(id = row_number())
+subj |> group_by(grp) |> summarise(n = n(), median_WT = median(WT), min_WT = min(WT), max_WT = max(WT))
+```
+
+# Simulation
+
+All doses are given as 5-minute infusions, the administration the reviewer's
+model describes (Section 5.3.3). MH-119 actually gave a bolus at up to
+2 mL/s; for a 0.2 mL/kg volume this differs from a 5-minute infusion only in
+the first few minutes. Observations are on the `central` state; `Cc` is
+whole-blood concentration.
+
+```{r simulate-reviewer}
+tobs <- c(0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480) / 60
+make_events <- function(subj, dose_per_kg) {
+  doses <- subj |>
+    mutate(time = 0, evid = 1, cmt = "central", amt = dose_per_kg * WT, rate = amt / (5 / 60))
+  obs <- subj |>
+    tidyr::crossing(time = tobs) |>
+    mutate(evid = 0, cmt = "central", amt = 0, rate = 0)
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+ev_rev <- make_events(subj, dose_per_kg = 105.8) # mg MultiHance per kg
+sim_rev <- rxode2::rxSolve(
+  readModelDb("FDA_2009_gadobenate_reviewer"), ev_rev,
+  keep = c("grp", "WT"), returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_rev$Cc))
+```
+
+```{r vpc-reviewer, fig.cap = "Simulated whole-blood gadobenate concentrations (median and 5th-95th percentiles) by age group; compare with the observed profiles of review Figure 15."}
+sim_rev |>
+  filter(time > 0) |>
+  group_by(grp, time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, med, colour = grp, fill = grp)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Concentration (ug/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+```{r nca-reviewer}
+conc_rev <- sim_rev |>
+  filter(!is.na(Cc)) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  select(id, time, Cc, grp)
+dose_rev <- ev_rev |> filter(evid == 1) |> select(id, time, amt, grp)
+nca_rev <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_rev, Cc ~ time | grp + id),
+  PKNCAdose(dose_rev, amt ~ time | grp + id, route = "intravascular", duration = 5 / 60),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE, cl.obs = TRUE
+  )
+))
+```
+
+Review Table 8 gives geometric means of the reviewer's non-compartmental
+analysis of the observed data:
+
+```{r nca-compare}
+table8 <- data.frame(
+  grp = c("Age 2-5 years", "Age older than 5 years"),
+  cmax = c(62.29, 64.17),
+  tmax = c(0.084, 0.083),
+  aucinf.obs = c(77.86, 82.63),
+  half.life = c(1.19, 0.93),
+  cl.obs = c(22.16, 32.33)
+)
+cmp <- ncaComparisonTable(
+  nca_rev, table8,
+  by = "grp",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "ug*h/mL", half.life = "h", cl.obs = "L/h")
+)
+cmp |>
+  dplyr::rename("Age group" = grp) |>
+  knitr::kable()
+```
+
+`r attr(cmp, "footnote")`
+
+The 2-to-5-year group, sampled richly in MH-119, matches Table 8 within
+about 10% on every parameter. In the older group the simulated Cmax and AUC
+are 10 to 20% lower than Table 8, and the simulated CL is much higher. The
+older group's Table 8 values are internally inconsistent with the dose: the
+geometric-mean dose implied by `CL x AUC` is `32.33 x 82.63 = 2671 mg`, or
+105.8 mg/kg for a 25 kg child, whereas the 24 older subjects in Figure 12
+have a geometric-mean weight of 36 kg. Their NCA also rests on four samples
+per subject, three within 15 minutes (AUC0-last 62.09 against AUC0-inf
+82.63; CV of V 110%), so its CL and half-life are not a usable target.
+
+A cleaner check for the older group is the reviewer's own **model-predicted**
+AUC for each subject, plotted in the right panel of Figure 12. The
+maintainers digitised those points; their medians are about 77 ug.h/mL in
+the 2-to-5-year group and 74 ug.h/mL in the older group.
+
+```{r fig12-auc}
+auc_sim <- as.data.frame(nca_rev$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  group_by(grp) |>
+  summarise(sim_median = median(PPORRES), .groups = "drop") |>
+  mutate(fig12_median = c(77, 74), pct_diff = 100 * (sim_median / fig12_median - 1))
+auc_sim |>
+  dplyr::rename(
+    "Age group" = grp, "Simulated median AUC0-inf" = sim_median,
+    "Figure 12 model-predicted median AUC" = fig12_median, "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  # A wrong dose unit, reference weight or volume moves these by 2-fold or more.
+  all(abs(auc_sim$pct_diff) < 15),
+  abs(median(as.data.frame(nca_rev$result) |>
+    filter(PPTESTCD == "cmax", grp == "Age 2-5 years") |> pull(PPORRES)) / 62.29 - 1) < 0.15
+)
+```
+
+# Sponsor's model
+
+The sponsor's per-kg model is simulated for the 192 older-group subjects
+(the older group is essentially the 43,779-10 cohort), dosed with 15.725 mg/kg
+gadolinium over 5 minutes, and compared with Table 1's mean Cmax of
+64.2 (SD 13.7) ug/mL and t1/2,2 of 1.51 h. Because CL and V1 are
+proportional to weight, concentrations do not depend on weight.
+
+```{r sponsor}
+subj_sp <- subj |> filter(grp == "Age older than 5 years")
+ev_sp <- make_events(subj_sp, dose_per_kg = 0.1 * 157.25) # mg gadolinium per kg
+sim_sp <- rxode2::rxSolve(
+  readModelDb("FDA_2009_gadobenate_sponsor"), ev_sp,
+  keep = c("grp", "WT"), returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_sp$Cc))
+conc_sp <- sim_sp |>
+  filter(!is.na(Cc)) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  select(id, time, Cc, grp)
+dose_sp <- ev_sp |> filter(evid == 1) |> select(id, time, amt, grp)
+nca_sp <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_sp, Cc ~ time | grp + id),
+  PKNCAdose(dose_sp, amt ~ time | grp + id, route = "intravascular", duration = 5 / 60),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, half.life = TRUE, aucinf.obs = TRUE)
+))
+table1 <- data.frame(grp = "Age older than 5 years", cmax = 64.2, half.life = 1.51)
+cmp_sp <- ncaComparisonTable(
+  nca_sp, table1,
+  by = "grp", units = c(cmax = "ug/mL", half.life = "h")
+)
+cmp_sp |>
+  dplyr::rename("Group" = grp) |>
+  knitr::kable()
+c_first <- sim_sp |>
+  filter(abs(60 * time - 5) < 1e-6 | abs(60 * time - 10) < 1e-6) |>
+  group_by(time_min = round(60 * time)) |>
+  summarise(median_Cc = median(Cc), .groups = "drop")
+c_first |>
+  dplyr::rename("Time from start of infusion (min)" = time_min, "Simulated median concentration (ug/mL)" = median_Cc) |>
+  knitr::kable(digits = 1)
+c_end <- c_first$median_Cc[c_first$time_min == 5]
+hl_sp_nca <- as.data.frame(nca_sp$result) |> filter(PPTESTCD == "half.life") |> pull(PPORRES)
+stopifnot(
+  # Dose-basis check: mg of gadobenate ion (66.8 mg/kg) or of MultiHance
+  # (105.8 mg/kg) would put these 4- to 7-fold above the observed Cmax.
+  c_end / 64.2 > 0.6, c_end / 64.2 < 1.5,
+  abs(median(hl_sp_nca) / 1.51 - 1) < 0.15
+)
+```
+
+`r attr(cmp_sp, "footnote")`
+
+The second table gives the simulated median concentration at the end of the
+5-minute infusion and 5 minutes later. Table 1's Cmax of 64.2 ug/mL is a
+secondary parameter, and it equals the observed older-group Cmax of
+Table 8 (64.17 ug/mL), so it is the observed concentration at the first
+sample. Study 43,779-10 sampled '5 min, 10 min, 15 min post-dosing'
+without saying whether from the start or the end of the infusion. The
+simulated value 5 minutes after the end of the infusion matches 64.2
+closely; the end-of-infusion value is about 25% higher. The flagged Cmax
+row reflects this sampling question, not the parameters, whose half-lives
+reproduce Table 1 exactly (see "Closed-form checks"). The check above only
+confirms the gadolinium dose basis, which any other basis would miss
+several-fold.
+
+The NCA half-life is the terminal half-life estimated from the simulated
+profile to 8 hours and is close to Table 1's t1/2,2 of 1.51 h.
+
+The two models describe the same drug on different dose scales. Per kg on a
+gadolinium basis, the sponsor's typical CL is 0.199 L/h/kg; the reviewer's,
+converted with the 6.7 factor above, is `39.7 / 23.5 / 6.73 = 0.25` L/h/kg
+for a 23.5 kg child older than 5 years. The reviewer attributed the
+difference to the sponsor's use of study 43,779-10 alone.
+
+# Assumptions and deviations
+
+* **Name and date.** The models are named for the year of the review
+  (signed 7 December 2009), not for the application's original approval
+  date of 23 November 2004 under which Drugs@FDA files it. The review is of
+  supplement S-006, not of the original NDA.
+* **Reference weight (reviewer).** Not printed. 23.5 kg was read from the
+  model-predicted lines of Figures 6 and 10 (four lines, 22.9 to 23.6 kg)
+  and agrees with the median weight of the 40 subjects in Figure 12.
+* **Dose units (reviewer).** Not stated. Doses are in mg of MultiHance
+  (105.8 mg/kg), the basis on which the review's NCA CL and the reviewer's
+  model reproduce the observed concentrations; see "Dose units". The
+  review labels the concentrations as gadolinium (Figure 15) and its LOQ as
+  ug gadobenate/mL; the packaged model reproduces the concentrations as the
+  review reports them, whatever their basis.
+* **Dose units (sponsor).** Doses are in mg of gadolinium (157.25 mg/mmol),
+  following the heading of Table 1 ('parameters of gadolinium'); this
+  reproduces the sponsor's Cmax.
+* **IIV (reviewer).** Table 7 gives IIV as CV%; it is taken as
+  `100 * sqrt(omega^2)`, the usual NONMEM report, so `omega^2 = (CV/100)^2`.
+  On the alternative `omega^2 = log(1 + CV^2)` the large IIV on Q (87.2%)
+  would be 0.56 instead of 0.76; the others change by less than 2%.
+  No covariances were reported and none are included. V2 has no IIV.
+* **IIV (sponsor).** P-PHARM reports the population mean and the
+  between-subject SD of each parameter; Table 1's CV is SD/mean. The SDs are
+  encoded as log-normal IIV with `omega^2 = log(1 + CV^2)`. If the SD
+  column were instead a standard error of the mean, the IIV would be
+  unknown; the typical values are unaffected either way.
+* **Residual error (sponsor).** Not reported; `propSd` is fixed to 0.
+* **Age category.** Table 5 defines the young group as 'Age 2 to <= 5 years';
+  the model applies the 0.79 factor when `AGE <= 5`. The model was fitted to
+  ages 2.0 to 15.6 years and is not defined for children younger than 2.
+* **Administration.** Both studies are simulated as 5-minute infusions, as
+  the reviewer's model describes; MH-119 gave a bolus.
+* **Virtual cohort weights.** Taken from review Figure 12 (digitised). The
+  Table 2 weight row for the 43,779-10 children is not interpretable in kg.
+* **Base and intermediate models.** The reviewer's base model (Table 4) and
+  the intermediate covariate models (Models 1 and 2 of Tables 5 and 6, with
+  a continuous age maturation term) were superseded by the final model and
+  are not packaged.

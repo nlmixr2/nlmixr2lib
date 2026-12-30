@@ -1,0 +1,29 @@
+names:
+- hill_effect
+- lhill_effect
+- hill_central
+- lhill_central
+type: paper-named-param
+role: 'Sigmoidicity exponents of two coexisting inhibition sigmoids in one PD model,
+  each suffixed by the compartment whose concentration DRIVES it: `hill_effect` for
+  the sigmoid driven by the delayed effect-compartment concentration (paired with
+  `ec50_effect`) and `hill_central` for the sigmoid driven by the instantaneous central
+  concentration (paired with `ec50_central`). Both unitless; `ini()` carries each
+  on the scale the paper estimated it on (see [[hill]]).'
+source_aliases:
+- alias: GAM1
+  note: '`GAM1`, `GAM2` -- Fukae 2024 Table 2 and Data S1 NONMEM (`GAM1 = THETA(9)`
+    on the effect-compartment sigmoid, `GAM2 = THETA(10)` on the central sigmoid),
+    both natural-scale THETAs, so the bare `hill_*` form is used (hill-scale ruling
+    2026-12-01).'
+  from: bullet
+example_models: Fukae_2024_valemetostat.R
+notes: Ratified by the maintainers 2026-12-24 alongside the Fukae 2024 valemetostat
+  platelet extraction (PMC11494923). Same `<stem>_<suffix>` convention as `hill_dr`
+  / `hill_psa`, but here the suffix names the DRIVING compartment because both sigmoids
+  are the same kind of inhibition differing only in their driver; pairs one-to-one
+  with `lec50_effect` / `lec50_central`. A model with a single inhibition sigmoid
+  keeps the bare `hill`.
+gloss: canonical suffixed Hill coefficients of two distinct inhibition sigmoids driven
+  by different compartments
+section: Paper-named mechanistic parameters

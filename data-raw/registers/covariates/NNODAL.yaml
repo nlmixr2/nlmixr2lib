@@ -1,0 +1,28 @@
+names:
+- NNODAL
+type: continuous
+scope: general
+scope_qualifier: oncology
+units: (count)
+description: Count of involved (affected) lymph-node lesions at baseline. Time-fixed
+  per subject. Nodal involvement is a marker of regional and distant spread and is
+  scored separately from the target-lesion count in RECIST-based datasets, because
+  RECIST 1.1 measures pathological nodes by short axis and applies a different measurability
+  threshold to them. Distinct from `NTARGET` (count of RECIST target lesions of any
+  site) and from `LYMPH_ABS` (absolute circulating lymphocyte count, a haematology
+  laboratory value).
+source_aliases:
+- alias: NNODAL
+  note: '`NNODAL` -- Chatterjee 2017 NONMEM input column name.'
+  from: bullet
+example_models: Chatterjee_2017_pembrolizumab_mixture.R
+notes: 'Reference: enters linearly and uncentred in the founding model. The founding
+  model centres this covariate at 0 (`THETA(5)*(NNODAL - 0.00)` in the source control
+  stream), so the coefficient is a per-node log-odds and the reference patient has
+  no nodal involvement. A count is carried as a count here rather than decomposed
+  into binary indicators because the source model''s functional form is linear in
+  the count; decomposing would falsify the published equation. Where a source instead
+  dichotomises nodal involvement, register a separate indicator (e.g. `NNODAL_GE1`)
+  rather than overloading this column, following the `NTARGET` / `NTARGET_GE3` precedent.'
+gloss: canonical for baseline number of affected lymph-node lesions
+section: Oncology

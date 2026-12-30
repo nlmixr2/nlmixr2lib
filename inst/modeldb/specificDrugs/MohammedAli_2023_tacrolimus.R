@@ -250,7 +250,7 @@ MohammedAli_2023_tacrolimus <- function() {
     label("Mean absorption transit time MTT through the Savic chain (h)")
     # Table 3 row 'MTT (h) = 2.91 (RSE 15.5%)'; Results section 3.2 'mean absorption transit time of 2 h 55 min'
 
-    nn_fix <- fixed(2)
+    ntr <- fixed(2)
     label("Number of Savic transit compartments NN, integer-valued (unitless)")
     # Table 3 row 'NN = 2 FIX'; Results section 3.2 'the number of absorption compartments were fixed to 2'
 
@@ -332,7 +332,7 @@ MohammedAli_2023_tacrolimus <- function() {
     q   <- exp(lq)
     ka  <- exp(lka)
     mtt <- exp(lmtt + etalmtt)
-    nn  <- nn_fix
+    nn  <- ntr
 
     # ------------------------------------------------------------------
     # 4. Micro-constants. Savic 2007 parameterizes the transit chain by the

@@ -1,0 +1,14 @@
+names:
+- lec50_mep_deltoid
+- lec50_mep_abductor_pollicis_brevis
+- lec50_mep_tibialis_anterior
+- lec50_mep_abductor_hallucis
+type: paper-named-param
+role: Log-transformed effect-site neuromuscular-blocker concentration producing 50%
+  suppression of the peak-to-peak MEP amplitude (concentration units, e.g., uM) in
+  each of the four named muscles.
+example_models: Chae_2024_rocuronium.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out. Output-suffixed
+  forms of registered `lec50`.
+gloss: canonical log inhibitory EC50 for muscle MEP amplitudes
+section: Paper-named mechanistic parameters

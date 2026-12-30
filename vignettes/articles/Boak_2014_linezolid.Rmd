@@ -65,8 +65,8 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | One-compartment PK with serial 3-lag absorption chain feeding a gut and central compartment (Eqs 1-5) | structural | Fig 1; Methods "Population pharmacokinetic model structure" |
 | `ltlag` (T_lag; k_lag = 3/T_lag per lat compartment) | 69.2 min | Table 2 |
-| `ltabs` (T_abs1/2; ka = ln(2)/T_abs1/2 for depot -> central) | 10.3 min | Table 2 |
-| `lcl_nonren` (CL_NR at WT_STD 65 kg) | 4.55 L/h | Table 2 |
+| `lthalf_abs` (T_abs1/2; ka = ln(2)/T_abs1/2 for depot -> central) | 10.3 min | Table 2 |
+| `lcl_nonrenal` (CL_NR at WT_STD 65 kg) | 4.55 L/h | Table 2 |
 | `lcl_renal` (CL_R at WT_STD 65 kg, RF = 1) | 2.17 L/h | Table 2 |
 | `lvc` (V at WT_STD 65 kg) | 44.3 L | Table 2 |
 | `e_wt_cl` (fixed allometric exponent on CL) | 0.75 | Methods "Covariate effect model" |
@@ -88,8 +88,8 @@ collects them in one place for review.
 | kin = kout * Base_PL (zero-order precursor synthesis rate) | derived | Methods "Mechanism-based population pharmacokinetic/toxicodynamic model" |
 | Observed PL = mean of the 15 circulating platelet compartments (Eq for output) | derived | Methods "Mechanism-based population pharmacokinetic/toxicodynamic model" |
 | `etaltlag` (BSV T_lag, CV = 60.0%; omega^2 = 0.600^2) | 0.36000 | Table 2 |
-| `etaltabs` (BSV T_abs1/2, CV = 14.7%) | 0.02161 | Table 2 |
-| `etalcl_nonren` (BSV composite CL, CV = 48.9%; single eta on the composite) | 0.23912 | Table 2 |
+| `etalthalf_abs` (BSV T_abs1/2, CV = 14.7%) | 0.02161 | Table 2 |
+| `etalcl_nonrenal` (BSV composite CL, CV = 48.9%; single eta on the composite) | 0.23912 | Table 2 |
 | `etalvc` (BSV V, CV = 3.6%) | 0.001296 | Table 2 |
 | `etalrbase` (BSV Base_PL, CV = 65.1%) | 0.42380 | Table 2 |
 | `etalec50` (BSV IC50, CV = 101%; "101% between-patient variability" in Results) | 1.02010 | Table 2; Results |

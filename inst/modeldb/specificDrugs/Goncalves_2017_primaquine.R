@@ -83,15 +83,15 @@ Goncalves_2017_primaquine <- function() {
     lmat <- log(0.706); label("Mean absorption time MAT (h)") # Table 2 'Mean absorption time' = 0.706 h (RSE 12%)
     lvc <- log(127); label("Primaquine volume of distribution VPQ at 70 kg (L)") # Table 2 'VPQ (70 kg)' = 127 L (RSE 20%)
     lvc_cpq <- log(21.7); label("Carboxyprimaquine volume of distribution VCPQ at 70 kg (L)") # Table 2 'VCPQ (70 kg)' = 21.7 L (RSE 39%)
-    lclint_mao <- log(7.35); label("Monoamine-oxidase intrinsic hepatic clearance CLint,MAO at 70 kg (L/h)") # Table 2 'CLint,MAO (70 kg)' = 7.35 L/h (RSE 41%)
-    lclint_cyp2d6 <- log(6.70); label("Population CYP2D6 intrinsic hepatic clearance per unit activity score CLint,CYP2D6,pop at 70 kg (L/h)") # Table 2 'CLint,CYP2D6,pop (70 kg)' = 6.70 L/h (RSE 69%)
+    lclint_hepatic_mao <- log(7.35); label("Monoamine-oxidase intrinsic hepatic clearance CLint,MAO at 70 kg (L/h)") # Table 2 'CLint,MAO (70 kg)' = 7.35 L/h (RSE 41%)
+    lclint_hepatic_cyp2d6 <- log(6.70); label("Population CYP2D6 intrinsic hepatic clearance per unit activity score CLint,CYP2D6,pop at 70 kg (L/h)") # Table 2 'CLint,CYP2D6,pop (70 kg)' = 6.70 L/h (RSE 69%)
     lcl_cpq <- log(1.50); label("Carboxyprimaquine clearance CLCPQ at 70 kg (L/h)") # Table 2 'CLCPQ (70 kg)' = 1.50 L/h (RSE 35%)
     age50_fdepot <- 4.27; label("Age at which relative bioavailability is 50% of the mature value F50 (year)") # Table 2 'F50 (yrs)' = 4.27 (RSE 44%); Results F = age/(age + F50)
 
     # Liver plasma flow: adult liver blood flow 90 L/h times plasma
     # fraction 0.55 (haematocrit 45%), scaled allometrically like the
     # other flows (Methods 'Pharmacokinetic modeling').
-    lqh <- fixed(log(49.5)); label("Liver plasma flow QH at 70 kg (L/h)") # Methods 'We assumed a liver plasma flow (QH) of 49.5 liters/h'
+    lq_liver <- fixed(log(49.5)); label("Liver plasma flow QH at 70 kg (L/h)") # Methods 'We assumed a liver plasma flow (QH) of 49.5 liters/h'
 
     # Allometric exponents fixed (Methods; Table 2 footnote).
     e_wt_cl <- fixed(0.75); label("Allometric exponent on all flows and clearances; QH, CLint,MAO, CLint,CYP2D6, CLCPQ (unitless)") # Methods 'fixed at 0.75 ... for flow'
@@ -101,7 +101,7 @@ Goncalves_2017_primaquine <- function() {
     # prints each as '%'; read as the log-normal CV and converted with
     # omega^2 = log(1 + CV^2). See the vignette Assumptions.
     etalvc ~ 0.523077 # Table 2 'VPQ interindividual variability (%)' 82.9 -> log(1 + 0.829^2)
-    etalclint_mao ~ 0.355290 # Table 2 'CLint,MAO interindividual variability (%)' 65.3 -> log(1 + 0.653^2)
+    etalclint_hepatic_mao ~ 0.355290 # Table 2 'CLint,MAO interindividual variability (%)' 65.3 -> log(1 + 0.653^2)
 
     # Residual error: combined proportional + additive for each analyte.
     # The additive SD is fixed at half the 4 ng/mL LLOQ (Methods, M6).
@@ -129,11 +129,11 @@ Goncalves_2017_primaquine <- function() {
     mat <- exp(lmat)
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
     vc_cpq <- exp(lvc_cpq) * (WT / 70)^e_wt_vc
-    clint_mao <- exp(lclint_mao + etalclint_mao) * (WT / 70)^e_wt_cl
+    clint_hepatic_mao <- exp(lclint_hepatic_mao + etalclint_hepatic_mao) * (WT / 70)^e_wt_cl
     # CLint,CYP2D6,i = AS * CLint,CYP2D6,pop (Methods).
-    clint_cyp2d6 <- CYP2D6 * exp(lclint_cyp2d6) * (WT / 70)^e_wt_cl
+    clint_hepatic_cyp2d6 <- CYP2D6 * exp(lclint_hepatic_cyp2d6) * (WT / 70)^e_wt_cl
     cl_cpq <- exp(lcl_cpq) * (WT / 70)^e_wt_cl
-    qh <- exp(lqh) * (WT / 70)^e_wt_cl
+    q_liver <- exp(lq_liver) * (WT / 70)^e_wt_cl
 
     # 3. Transit absorption, ktr = (n + 1)/MAT with n = 2 transit
     #    compartments (Methods; Figure 2: k12 = k23 = k34 = 3/MAT).
@@ -144,10 +144,10 @@ Goncalves_2017_primaquine <- function() {
     #    CLH = EH * QH split between the pathways by their share of
     #    CLint. Figure 2: k40 = CLH,CYP2D6/VL, k45 = CLH,MAO/VL,
     #    k46 = QH (1 - EH)/VL, k64 = QH/VPQ.
-    clint <- clint_mao + clint_cyp2d6
-    eh <- clint / (qh + clint)
-    clh_mao <- qh * clint_mao / (qh + clint)
-    clh_cyp2d6 <- qh * clint_cyp2d6 / (qh + clint)
+    clint <- clint_hepatic_mao + clint_hepatic_cyp2d6
+    eh <- clint / (q_liver + clint)
+    clh_mao <- q_liver * clint_hepatic_mao / (q_liver + clint)
+    clh_cyp2d6 <- q_liver * clint_hepatic_cyp2d6 / (q_liver + clint)
 
     # 5. Relative bioavailability matures with age (Results).
     fdepot <- AGE / (AGE + age50_fdepot)
@@ -164,10 +164,10 @@ Goncalves_2017_primaquine <- function() {
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
-    d/dt(liver) <- ktr * transit2 + qh * central / vc -
-      qh * (1 - eh) * liver / vliver -
+    d/dt(liver) <- ktr * transit2 + q_liver * central / vc -
+      q_liver * (1 - eh) * liver / vliver -
       (clh_mao + clh_cyp2d6) * liver / vliver
-    d/dt(central) <- qh * (1 - eh) * liver / vliver - qh * central / vc
+    d/dt(central) <- q_liver * (1 - eh) * liver / vliver - q_liver * central / vc
     d/dt(central_cpq) <- mw_ratio * clh_mao * liver / vliver -
       cl_cpq * central_cpq / vc_cpq
 

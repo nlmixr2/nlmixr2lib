@@ -1,0 +1,12 @@
+names:
+- hmg
+role: 1'-hydroxymidazolam glucuronide (HMG), the UGT conjugate of `1ohm` and the terminal
+  renally-cleared metabolite of midazolam. Named with the source papers' own abbreviation.
+source_aliases:
+- alias: HMG
+  note: '`HMG` -- Favie 2020 Table 3 / Table S1.'
+  from: bullet
+example_models: Favie_2020_neonatalHypothermia.R
+notes: Unrelated to HMG-CoA; this register holds analyte suffixes only.
+gloss: canonical hydroxymidazolam glucuronide suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)

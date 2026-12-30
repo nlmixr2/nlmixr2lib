@@ -1,0 +1,26 @@
+names:
+- DIDN
+type: categorical
+scope: general
+units: (count)
+description: Integer-valued grouping column identifying the drug a record belongs
+  to, used as the **nesting level** for a drug-level (super-level) random effect in
+  a class model fitted jointly across several drugs. Values `1`, `2`,..., `N`. Like
+  `SIDN`, `DIDN` does not enter any typical-value covariate equation and has no reference
+  category -- it only indexes which drug-level random-effect draw applies to a record.
+  Use it when the source fits between-drug variability as a random effect (for example
+  NONMEM `$LEVEL DRUG=(...)`) rather than as fixed per-drug parameters.
+reference_category: n/a -- `DIDN` is a nesting level, not a covariate with a reference
+  category.
+source_aliases:
+- alias: DRUG
+  note: '`DRUG` -- Jung 2026 Data S2 control stream, `$LEVEL DRUG=(9:13[4])`; coded
+    1 tegoprazan, 2 YH4808, 3 fexuprazan, 4 vonoprazan (Results, Data Collection).'
+  from: bullet
+example_models: Jung_2026_pcab_mbma.R
+notes: 'The drug-level counterpart of `SIDN`. Distinct from the binary `TRT_<drug>`
+  indicators, which switch a typical value: `DIDN` only groups records for a random
+  effect. Because it is consumed by the `ini()` nesting syntax rather than by a `model()`
+  expression, `covariateData[[''DIDN'']]` will not be referenced anywhere in `model()`.'
+gloss: canonical for the opaque drug-level nesting column
+section: Formulation / assay / study

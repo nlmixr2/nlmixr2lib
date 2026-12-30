@@ -1,0 +1,10 @@
+names:
+- m3g
+role: Morphine-3-glucuronide, major glucuronide metabolite of morphine.
+example_models:
+- Knibbe_2009_morphine.R
+- Favie_2020_neonatalHypothermia.R
+- Valkenburg_2016_morphine.R
+- Valkenburg_2020_morphine.R
+gloss: canonical morphine-3-glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,26 @@
+names:
+- REGION_ROW
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Rest of World (i.e., not US, Japan, or Europe), 0 =
+  study site in US / Japan / Europe. Residual-region indicator for multi-regional
+  studies.
+reference_category: 0 (US / Japan / Europe study sites; specific reference set varies
+  per model).
+source_aliases:
+- alias: REGION_RoW
+  note: '`REGION_RoW` -- mixed-case variant in some source publications (e.g., Naik
+    2016).'
+  from: bullet
+example_models:
+- Hong_2025_datopotamab.R
+- Naik_2016_vortioxetine.R
+- Gidal_2018_eslicarbazepine_dizziness.R
+- Tang_2026_datopotamab_teae_grade3.R
+- FDA_2024_trastuzumabDeruxtecan_ild.R
+notes: '"Rest of the World" composition is paper-specific (e.g., Hong 2025 = study
+  sites outside US, Japan, and Europe; Naik 2016 = Canada, Australia, and Asia). Document
+  the subject set in `covariateData[[REGION_ROW]]$notes` per model.'
+gloss: canonical for Rest-of-World study-site indicator
+section: Geographic / enrollment-country indicators

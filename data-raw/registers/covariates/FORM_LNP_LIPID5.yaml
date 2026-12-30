@@ -1,0 +1,15 @@
+names:
+- FORM_LNP_LIPID5
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the RNA-LNP dose was formulated with Lipid 5 as its ionizable lipid;
+  0 = the per-paper reference ionizable lipid (MC3 in `Wang_2024_*`).
+reference_category: 0 (DLin-MC3-DMA / MC3). Paired with `FORM_LNP_SM102`; both 0 selects
+  MC3, and the two are mutually exclusive.
+example_models: Wang_2024_ionizableLipid_rat_pbpk.R
+notes: Sibling of `FORM_LNP_SM102` under the `FORM_<drug>_<formulation>` family. Lipid
+  5 and SM-102 differ only in the position of one ester linker, which is why the two
+  share several parameters but not the liver permeability.
+gloss: canonical for Lipid 5 ionizable-lipid RNA-lipid-nanoparticle formulation indicator
+section: Envenomation / venom source

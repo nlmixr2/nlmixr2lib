@@ -1,0 +1,39 @@
+names:
+- p
+type: paper-named-param
+role: Proliferation / growth-rate constant of a tumor-growth-inhibition or cell-population
+  state. Paper-mechanistic meaning depends on the growth law. Inside `model` the bare
+  name is `p`; the log-transformed `lp` form is used in `ini` because the rate is
+  strictly positive.
+source_aliases:
+- alias: k
+  note: '`k` -- Yates 2023 notation for the growth-law rate constant of all three
+    laws (exponential, Mayneord, von Bertalanffy).'
+  from: bullet
+- alias: k_ge
+  note: '`k_ge` -- Glazar 2025 notation for the exponential growth rate of the Claret
+    TGI model. Translate to `p`, not to the register''s `kge`, which is the Stein
+    growing-fraction exponent.'
+  from: bullet
+example_models:
+- Yates_2023_tgi_exponential.R
+- Cardilin_2022_radiation_radiosensitizer_mouse.R
+- Yates_2023_tgi_mayneord.R
+- Yates_2023_tgi_bertalanffy.R
+- Glazar_2025_glioma_tgi.R
+- Nasim_2022_irinotecan_diffusionLimited_sw620_mouse.R
+- Almquist_2020_azd8601_wound_mouse.R
+notes: '`p` is the TGI-family *generic*: use it whenever a paper''s growth constant
+  is not one of the mechanistically-specific alternatives. Distinct from `kgrow` (life-cycle-anchored
+  multiplication rate constrained by a known cycle time and per-cycle amplification
+  factor) and from `kge` (the growing-fraction exponent of the Stein two-exponential
+  decomposition); both of those entries cross-reference `p` as the family generic.
+  **Dimensions are set by the growth law, not by the name.** In an exponential law
+  `dV/dt = p * V` the constant acts on volume and carries 1 / time; in the sub-exponential
+  Mayneord and von Bertalanffy laws `dV/dt = p * V^(2/3) -...` it acts on the tumor
+  radius and carries length / time (L^(1/3)/day when V is in L). Record the dimensions
+  in the parameter''s `label()` rather than assuming 1 / time. Founding examples added
+  2026-08-05 with the Yates 2023 extraction; the entry itself predates them. Paired
+  with `kdeath` in the von Bertalanffy law.'
+gloss: canonical proliferation / growth-rate parameter
+section: Paper-named mechanistic parameters

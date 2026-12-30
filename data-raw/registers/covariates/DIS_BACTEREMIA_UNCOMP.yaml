@@ -1,0 +1,23 @@
+names:
+- DIS_BACTEREMIA_UNCOMP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's adjudicated final diagnosis is UNCOMPLICATED bacteraemia
+  (bloodstream infection clearing on therapy with no metastatic focus, no endocarditis
+  and no retained infected device); 0 = otherwise. The lower-severity partner of `DIS_BACTEREMIA_COMP`;
+  see that entry for the full rationale.
+reference_category: 0 (all-zero across the adjudicated-diagnosis indicator set = no
+  adjudicated diagnosis on record).
+example_models: Xu_2017_daptomycin.R
+notes: 'Counter-intuitively the founding source estimates a slightly LARGER clearance
+  increase for uncomplicated (1.13) than for complicated (1.10) bacteraemia; the two
+  95% intervals overlap heavily and the difference is not interpreted by the authors.
+  Transcribe the printed values rather than ordering them by severity. Names ratified
+  by the maintainers'' ruling 2026-09-21 (PMC5306496, with the spellings the maintainers
+  specified): the endocarditis levels carry the `DIS_IEAC_` prefix after the paper''s
+  adjudication-committee label, and the severity qualifiers are `_COMP` / `_UNCOMP`
+  rather than `_COMPLICATED` / `_UNCOMPLICATED`.'
+gloss: canonical for uncomplicated Staphylococcus aureus bacteraemia adjudicated-diagnosis
+  indicator
+section: Disease state (cross-population indicators)

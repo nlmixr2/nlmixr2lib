@@ -1,0 +1,21 @@
+names:
+- FORM_SILDENAFIL_SRSLOW
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the sildenafil dose was the SRslow sustained-release matrix tablet
+  of Kim 2019 (60 mg sildenafil, 60% w/w HPMC 2208-100 cps); 0 = any other sildenafil
+  tablet. Per-dose-record indicator.
+reference_category: 0 (immediate-release tablet when all three `FORM_SILDENAFIL_SR*`
+  indicators are 0).
+source_aliases:
+- alias: SRslow
+  note: '`SRslow` -- Kim 2019 formulation label (Tables 1-5).'
+  from: bullet
+example_models:
+- Kim_2019_sildenafil_dog.R
+- Kim_2019_sildenafil_dog_ivivc.R
+- Kim_2019_sildenafil_invitro.R
+notes: Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
+gloss: canonical for the sildenafil 'SRslow' sustained-release tablet indicator
+section: In-vitro signaling-network perturbation inputs

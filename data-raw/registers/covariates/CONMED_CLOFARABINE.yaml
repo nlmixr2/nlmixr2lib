@@ -1,0 +1,30 @@
+names:
+- CONMED_CLOFARABINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's transplant conditioning regimen contains clofarabine
+  (in the founding example the busulfan + fludarabine + clofarabine, Bu/Flu/Clo, regimen),
+  0 = it does not. Clofarabine is a purine nucleoside analogue given with busulfan
+  and fludarabine as a myeloablative / reduced-toxicity conditioning regimen before
+  haematopoietic cell transplantation.
+reference_category: 0 = conditioning regimen without clofarabine.
+source_aliases:
+- alias: REGIMEN
+  note: '`REGIMEN` -- the Shukla 2020 Supplementary Material covariate name, `(1 +
+    THETA_REGI * REGIMEN)` with REGIMEN = 1 for the Bu/Flu/Clo regimen; same binary
+    quantity, no value transformation.'
+  from: bullet
+example_models: Shukla_2020_busulfan.R
+notes: 'Auto-approved `CONMED_<INN>` family member. Specific scope until a second
+  model uses it. In the founding paper the indicator is a whole-regimen code: the
+  comparator regimens at the source institution combined busulfan with fludarabine
+  (with or without thiotepa) or melphalan, so clofarabine is the component that distinguishes
+  it, but the paper attributes the clearance reduction to the regimen rather than
+  to clofarabine itself, and the regimen change coincided with a switch from q6h to
+  q24h busulfan dosing. Record such confounding in `covariateData[[CONMED_CLOFARABINE]]$notes`
+  per model. Distinct from `CONMED_BUSULFAN` (busulfan as the comedication of another
+  analyte) and from the class composite `CONMED_ALKYLATOR` (clofarabine is an antimetabolite,
+  not an alkylator).'
+gloss: canonical for concomitant clofarabine coadministration indicator
+section: Concomitant / prior medication

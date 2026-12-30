@@ -1,0 +1,18 @@
+names:
+- lkfslin
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkfslin: log-transformed slope of linear time-dependent fast-to-slow bacterial transfer
+    rate.
+example_models:
+- AyounAlsoud_2023_rifampicin.R
+- Chen_2017_TB_MTP_rifampicin_mouse.R
+- Clewe_2016_rifampicin.R
+- Clewe_2020_TB_MTP_invitro.R
+- Svensson_2016_rifampicin.R
+- Wicha_2018_rifampicin.R
+gloss: canonical log-transformed slope of linear time-dependent fast-to-slow bacterial
+  transfer rate, AyounAlsoud 2023, Chen 2017, Clewe 2016, Clewe 2020, Svensson 2016,
+  Wicha 2018 models
+section: Parameters shared within one model lineage

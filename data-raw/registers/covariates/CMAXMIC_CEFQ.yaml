@@ -1,0 +1,36 @@
+names:
+- CMAXMIC_CEFQ
+type: continuous
+scope: specific
+units: (unitless)
+description: 'Cefquinome PK/PD index formed as the peak concentration divided by the
+  MIC of the challenge isolate, supplied to an antibacterial inhibitory sigmoid Emax
+  PK/PD-index model as an ALREADY-FORMED RATIO. Founding member of the `CMAXMIC_<DRUG>`
+  family, the peak-concentration counterpart of `AUCMIC_<DRUG>` (`AUCMIC_TYLO`, `AUCMIC_TILM`,
+  `AUCMIC_CEFQ`, `AUCMIC_FLOR`) and `FTMIC_<DRUG>`; together the three cover the standard
+  antimicrobial PK/PD-index triad. As with `AUCMIC_<DRUG>`, the ratio-carrying form
+  is used when the source paper''s denominator cannot be sourced as a single fixed
+  strain MIC; use the `CMAX_<DRUG>` family (`CMAX_APTM`, `CMAX_M1`) plus a model `mic`
+  parameter whenever it can, because that form lets a user re-target the model to
+  an isolate of different susceptibility. Units: a concentration divided by a concentration.
+  Document per-model via `covariateData[[CMAXMIC_CEFQ]]$units` if a different susceptibility
+  convention is reported.'
+example_models:
+- Wei_2026_cefquinome_enrofloxacin_plasma_cmaxmic.R
+- Wei_2026_cefquinome_enrofloxacin_lung_cmaxmic.R
+- Chen_2024_cefquinome_pig_cmaxmic.R
+- Wei_2023_cefquinome_cmaxmic.R
+- Wei_2023_cefquinome_enrofloxacin_cmaxmic.R
+notes: 'Reference: set to 0 for the untreated blank-control record so the sigmoid
+  term vanishes and the predicted change reduces to the zero-exposure value `e0`.
+  Specific scope -- cefquinome-specific. The denominator is MIC(combine) and the ratio-carrying
+  rationale is identical to `AUCMIC_CEFQ`; see that entry''s Notes for the arm-by-arm
+  reconstruction showing that lung MIC(combine) takes two different values (0.0168
+  ug/mL single-dose, 0.0085 ug/mL split-dose) within the same fitted model. Wei 2026
+  ranked Cmax/MIC last of the three indices in plasma (R^2 = 0.803 against 0.867 for
+  AUC72h/MIC and 0.953 for %T>MIC) and reported no 3 log10 CFU/mL target for it, concluding
+  that cefquinome behaves as a time-dependent rather than a concentration-dependent
+  agent in this combination; the fits are packaged because Table 6 reports them in
+  full alongside the others.'
+gloss: canonical for the cefquinome Cmax/MIC PK/PD index, carried as a ratio
+section: Drug exposure metrics

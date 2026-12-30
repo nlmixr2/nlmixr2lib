@@ -20,6 +20,8 @@ Proctor_2026_durvalumab_pbpk <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. verified = TRUE: every state below was checked against the
   # Appendix S3 Species sheet, which names each species and its compartment scope.
+  paper_specific_parameters <- c("lclup")
+
   compartmentData <- list(
     vp_lung = list(analyte = "durvalumab", units = "nmol", specimen = "tissue", verified = TRUE),
     vp_heart = list(analyte = "durvalumab", units = "nmol", specimen = "tissue", verified = TRUE),

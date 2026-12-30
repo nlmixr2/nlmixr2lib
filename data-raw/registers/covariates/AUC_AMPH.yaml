@@ -1,0 +1,41 @@
+names:
+- AUC_AMPH
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Amphenmulin area under the concentration-time curve over the current
+  24 h dosing interval (AUC_0-24h), measured in the medium of an in-vitro dynamic
+  (dilution) apparatus rather than in plasma, used as the drug-exposure input to antibacterial
+  PK/PD-index models. Wang 2024 samples the reaction chamber of a peristaltic-pump-driven
+  three-necked-flask model by HPLC-MS/MS and derives the per-interval value non-compartmentally
+  in Phoenix; because that source publishes no structural PK model for the apparatus,
+  the PD model consumes AUC_AMPH directly as a piecewise-constant time-varying covariate
+  (one value per 24 h interval) rather than integrating a PK ODE. The model forms
+  the PK/PD index AUC24h/MIC by dividing this covariate by the challenge strain''s
+  MIC. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_AMPH]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` / `AUC 24 h` -- printed names in Wang 2024 Materials and Methods
+    (Integration and modeling of pharmacokinetics/pharmacodynamics, defining the AUC24h/MIC
+    index) and Table 3. Wang 2024 Results (In vitro pharmacokinetics and the effects
+    on M. gallisepticum) reports the per-interval ranges across the six regimens:
+    0.34-6.19 h*ug/mL over 0-24 h, 0.57-7.69 h*ug/mL over 24-48 h and 0.62-8.23 h*ug/mL
+    over 48-72 h.'
+  from: bullet
+example_models: Wang_2024_amphenmulin_pkpd_index.R
+notes: 'Reference: set to 0 for untreated control records so the sigmoid term `(E0
+  - Emax) * (AUC_AMPH/MIC)^N / (EC50^N + (AUC_AMPH/MIC)^N)` vanishes and the predicted
+  24 h change in mycoplasma count reduces to the control value `E0`. Specific scope
+  -- amphenmulin-specific, and tied to a 24 h interval-AUC convention. Member of the
+  `AUC_<DRUG>` family; `AUC_TILM` is the closest structural analogue, being likewise
+  a per-24-h-interval antibacterial exposure handed to a sigmoid PK/PD-index model
+  in place of a PK ODE, and originating from the same laboratory (Ding H, South China
+  Agricultural University). Distinct from the `CONC_<DRUG>_<UNITS>` family, which
+  carries an instantaneous in-vitro concentration driving a mechanism-based kill-rate
+  model: the sibling model `Wang_2024_amphenmulin_killrate.R` needs no such covariate
+  because it integrates the apparatus PK as an ODE state. A future amphenmulin model
+  using the Cmax/MIC metric, which Wang 2024 Table 3 also reports, should register
+  a parallel canonical rather than overload `AUC_AMPH`.'
+gloss: canonical for per-24-h-interval AUC of amphenmulin in an in-vitro dynamic model
+section: Drug exposure metrics

@@ -1,0 +1,31 @@
+names:
+- ABS_RAPID
+type: binary
+scope: general
+units: (binary)
+description: '1 = the pharmacokinetic profile shows the rapid oral-absorption phenotype;
+  0 = it shows the slow phenotype. The phenotype is an OBSERVED, data-derived classification
+  read from the non-compartmental time of the peak concentration (Tmax) of a full
+  profile against a drug-specific threshold, and is recorded per model in `covariateData[[ABS_RAPID]]$notes`
+  (Sabo 2026 hydroxyurea: observed Tmax < 1 h = rapid). Supplied as a dataset column,
+  not estimated. May change between occasions when the source assigns it per profile.'
+reference_category: 0 (slow absorber).
+source_aliases:
+- alias: KINETIC
+  note: '`KINETIC` / `KINET` -- Sabo 2026 ("rapid = 1" or "slow = 0" kinetic profile,
+    Results 3.2.2); same orientation, no transformation.'
+  from: bullet
+example_models: Sabo_2026_hydroxyurea.R
+notes: Distinct from `MIX_FAST_ABS`, which is a LATENT mixture-model class whose population
+  probability is estimated and whose per-subject assignment is the posterior class
+  index; `ABS_RAPID` is observed and enters the model as an ordinary covariate with
+  no mixture probability. Both shift only the input rate, so they move Tmax and Cmax
+  and leave AUC unchanged. For population simulation draw `ABS_RAPID ~ Bernoulli(p)`
+  with the observed phenotype fraction recorded in the model's notes; for typical-value
+  simulation of the reference class set `ABS_RAPID = 0`. Because the phenotype is
+  read from the same concentration data the model is fitted to, a paper using it should
+  be read as describing, not predicting, the bimodal absorption; a new patient's phenotype
+  is known only after a sampled profile. Ratified by the maintainers alongside the
+  Sabo 2026 hydroxyurea extraction.
+gloss: canonical for observed rapid vs slow oral-absorption phenotype indicator
+section: Occasion / period (IOV)

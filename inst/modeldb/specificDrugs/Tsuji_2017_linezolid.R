@@ -165,12 +165,12 @@ Tsuji_2017_linezolid <- function() {
   ini({
     # PK structural parameters - reference 70 kg, age 69 years (cohort median),
     # CrCl 100 mL/min/70 kg. All values from Tsuji 2017 Table 2 (final model column).
-    lcl_nonren <- log(1.86);  label("Non-renal CL at 70 kg, age 69 (L/h)")          # Tsuji 2017 Table 2 (CL_nonrenal)
+    lcl_nonrenal <- log(1.86);  label("Non-renal CL at 70 kg, age 69 (L/h)")          # Tsuji 2017 Table 2 (CL_nonrenal)
     lcl_renal  <- log(1.44);  label("Renal CL at 70 kg, age 69, RF=1 (L/h)")        # Tsuji 2017 Table 2 (CL_renal)
     lvc        <- log(22.9);  label("Central volume at 70 kg (L)")                  # Tsuji 2017 Table 2 (VC)
     lvp        <- log(24.7);  label("Peripheral volume at 70 kg (L)")               # Tsuji 2017 Table 2 (VP)
     lq         <- log(10.9);  label("Inter-compartmental CL at 70 kg (L/h)")        # Tsuji 2017 Table 2 (Q)
-    ltabs      <- log(3.61);  label("Absorption half-life; ka = ln(2)/Tabs (h)")    # Tsuji 2017 Table 2 (Tabs)
+    lthalf_abs      <- log(3.61);  label("Absorption half-life; ka = ln(2)/Tabs (h)")    # Tsuji 2017 Table 2 (Tabs)
     logitfdepot <- log(0.922 / (1 - 0.922));
     label("Logit-transformed oral bioavailability; F = 0.922 (unitless)")                     # Tsuji 2017 Table 2 (F)
     logitfu     <- log(0.823 / (1 - 0.823));
@@ -204,7 +204,7 @@ Tsuji_2017_linezolid <- function() {
     # name pairs with lcl_nonren for convention-check compliance but does
     # not represent an IIV specific to the non-renal arm. See vignette
     # Assumptions and deviations.
-    etalcl_nonren ~ 0.1362  # Tsuji 2017 Table 2 (BSV CL  = 0.369; omega^2 = 0.369^2)
+    etalcl_nonrenal ~ 0.1362  # Tsuji 2017 Table 2 (BSV CL  = 0.369; omega^2 = 0.369^2)
     etalvc     ~ 2.0192  # Tsuji 2017 Table 2 (BSV VC  = 1.421; omega^2 = 1.421^2; high IIV reflects critically ill cohort)
     etalvp     ~ 0.0025  # Tsuji 2017 Table 2 (BSV VP  = 0.050; omega^2 = 0.050^2)
     etalq      ~ 3.3197  # Tsuji 2017 Table 2 (BSV Q   = 1.822; omega^2 = 1.822^2)
@@ -238,15 +238,15 @@ Tsuji_2017_linezolid <- function() {
     rf      <- crcl_70 / 100
 
     # ---- Individual PK parameters ----
-    cl_nonren_i <- exp(lcl_nonren) * fage_cl
+    cl_nonren_i <- exp(lcl_nonrenal) * fage_cl
     cl_renal_i  <- exp(lcl_renal)  * rf
-    cl <- (cl_nonren_i + cl_renal_i) * fsize_cl * exp(etalcl_nonren)
+    cl <- (cl_nonren_i + cl_renal_i) * fsize_cl * exp(etalcl_nonrenal)
 
     vc <- exp(lvc + etalvc) * fsize_vc
     vp <- exp(lvp + etalvp) * fsize_vc
     q  <- exp(lq  + etalq)  * fsize_cl
 
-    tabs <- exp(ltabs)
+    tabs <- exp(lthalf_abs)
     ka   <- log(2) / tabs                        # ka = ln(2) / Tabs per Tsuji 2017 Methods
     fdepot <- expit(logitfdepot)        # back-transform bioavailability
     fu     <- expit(logitfu)            # back-transform fraction unbound

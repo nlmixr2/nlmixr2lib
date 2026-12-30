@@ -1,0 +1,23 @@
+names:
+- STUDY_DAVIS2001
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Davis et al. 2001 study of intravenous artesunate
+  in Vietnamese adults with severe or moderately severe malaria (conducted 1997);
+  0 = record from another study of the Zaloumis 2014 pooled analysis. Subject-level
+  (time-fixed).
+reference_category: 0 (reference study Kremsner et al. 2012 in the founding models).
+source_aliases:
+- alias: STDY
+  note: '`STDY` (= 9) -- Zaloumis 2014 supplementary NONMEM code (`IF(STDY.EQ.9) ST9
+    = 1`); `STUDY_DAVIS2001 = as.integer(STDY == 9)`.'
+  from: bullet
+example_models:
+- Zaloumis_2014_artesunate.R
+- Zaloumis_2014_artesunate_period1.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Residual error
+  only; leave at 0 for new populations.
+gloss: canonical for the Davis 2001 Vietnamese adult intravenous artesunate study
+  indicator
+section: Formulation / assay / study

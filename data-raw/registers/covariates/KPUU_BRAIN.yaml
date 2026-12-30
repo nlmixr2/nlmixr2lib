@@ -1,0 +1,40 @@
+names:
+- KPUU_BRAIN
+type: continuous
+scope: general
+units: (ratio)
+description: 'Steady-state ratio of the unbound drug concentration in brain to the
+  unbound drug concentration in plasma (`K_p,uu`), supplied to the model as a data
+  column. This is the transporter-aware brain-penetration descriptor: a value near
+  1 indicates passive equilibration, values below 1 indicate net efflux (P-gp / BCRP),
+  and values above 1 indicate net uptake. Distinct from the total brain-to-plasma
+  ratio `K_p`, which is confounded by nonspecific binding in both matrices; the two
+  relate as `K_p,uu = K_p * f_u,brain / f_u,plasma`. Use this covariate when the molecule
+  varies from record to record (a cross-drug CNS meta-analysis or potency panel);
+  a single-drug CNS-PBPK model should keep its partition coefficient as an `ini` parameter
+  in the `lkp_<tissue>` family instead.'
+source_aliases:
+- alias: Kpuu
+  note: '`Kpuu`, `K_p,uu` -- Panday 2025 Table S2 (`Kpuu` and `unbound brain to plasma
+    ratio` parameter rows) and Supplemental Methods Eq. S2b; same orientation as the
+    canonical.'
+  from: bullet
+example_models:
+- Panday_2025_sert_tremor_cavg_mbma.R
+- Panday_2025_sert_tremor_cmax_mbma.R
+notes: 'Reference: enters multiplicatively on the unbound plasma concentration to
+  give the unbound brain concentration: `C_br,ub = C_pl,ub * KPUU_BRAIN`. Values in
+  the CNS literature are predominantly rodent-derived even when the clinical endpoint
+  being modelled is human -- record the source species in `covariateData[[KPUU_BRAIN]]$notes`,
+  because the cross-species assumption is usually the dominant uncertainty in the
+  predicted brain exposure. Where a source reports only `K_p` and a brain fraction
+  unbound, convert with `K_p * f_u,brain / f_u,plasma` and say so in the notes; where
+  the brain fraction unbound was measured in brain homogenate, check whether the source
+  applied a lysosomal pH-partition correction (Friden et al.) before the conversion,
+  since an uncorrected homogenate value overpredicts `f_u,brain` for basic drugs.
+  If a future extraction needs the analogous descriptor for another barrier-protected
+  tissue, prefer a sibling canonical in the same shape (`KPUU_CSF`, `KPUU_TUMOR`)
+  rather than overloading this entry.'
+gloss: canonical for the unbound-brain to unbound-plasma partition coefficient supplied
+  as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

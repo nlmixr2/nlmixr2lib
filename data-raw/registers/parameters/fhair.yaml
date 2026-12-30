@@ -1,0 +1,17 @@
+names:
+- fhair
+type: bare-pk
+role: Bare counterpart of `lfhair`, used inside `model` after exponentiation and covariate
+  scaling (`fhair <- exp(lfhair) * <covariate factors>`) and applied as `d/dt(hair)
+  <- fhair * kel * central`.
+source_aliases:
+- alias: Frac
+  note: '`Frac` -- Ngara 2020.'
+  from: bullet
+example_models:
+- Ngara_2020_atazanavir.R
+- Ngara_2020_ritonavir.R
+notes: See `lfhair` above for the distinction from the `f<matrix>` concentration-ratio
+  family.
+gloss: canonical bare fraction of plasma elimination deposited in hair
+section: Bare structural PK parameters

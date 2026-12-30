@@ -1,0 +1,26 @@
+names:
+- CONMED_AD_GE2
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject takes two Alzheimer''s-symptomatic medications concomitantly
+  (an acetylcholinesterase inhibitor and memantine), 0 = takes at most one. Sibling
+  binary to [[CONMED_AD]] for comedication-count covariate models: the two binaries
+  together encode the three-level count none (0, 0) / one (1, 0) / two (1, 1). Time-fixed
+  baseline value in the founding model.'
+reference_category: 0 (zero or one AD comedication). With `CONMED_AD = 1` the reference
+  is one AD comedication; with `CONMED_AD = 0` it is no AD comedication.
+source_aliases:
+- alias: Comed
+  note: '`Comed` (0 / 1 / 2 AD concomitant medications) -- Samtani 2015 Table 3 footnote
+    (`Comed_R0i`, `Comed_alpha_i`); derive `CONMED_AD_GE2 = as.integer(Comed == 2)`.'
+  from: bullet
+example_models: Samtani_2015_bapineuzumab_adascog.R
+notes: Follows the `CONMED_AED` / `CONMED_AED_GE2` tier pattern. Use it only with
+  `CONMED_AD`, since `CONMED_AD_GE2 = 1` implies `CONMED_AD = 1`. A paper that distinguishes
+  the individual drugs (acetylcholinesterase inhibitor alone vs memantine alone) needs
+  drug-level indicators instead. Specific scope, as for its parent `CONMED_AD` and
+  the sibling `CONMED_AED_GE2`; promote to general when a second comedication-count
+  model ratifies the name.
+gloss: canonical for two concomitant Alzheimer's-symptomatic medications
+section: Concomitant / prior medication

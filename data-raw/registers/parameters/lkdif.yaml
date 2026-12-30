@@ -1,0 +1,24 @@
+names:
+- lkdif
+- lktrans1
+- lktrans2
+- lktrans3
+- lktrans4
+- lrafapi
+- lrafbaso
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkdif: log-transformed passive diffusion clearance between kidney blood and proximal
+    tubule cells.
+  lktrans1: log-transformed mother-to-fetus placental transfer clearance.
+  lktrans2: log-transformed fetus-to-mother placental transfer clearance.
+  lktrans3: log-transformed fetus-to-amniotic-fluid transfer clearance.
+  lktrans4: log-transformed amniotic-fluid-to-fetus transfer clearance.
+  lrafapi: log-transformed apical transporter relative activity factor.
+  lrafbaso: log-transformed basolateral transporter relative activity factor.
+example_models:
+- Chou_2021_pfos_human_gestational_pbpk.R
+- Zhang_2024_f53b_human_pbpk.R
+gloss: canonical parameters shared by the Chou 2021 and Zhang 2024 models
+section: Parameters shared within one model lineage

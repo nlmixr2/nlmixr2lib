@@ -1,0 +1,29 @@
+names:
+- SNP_CYP3A4_RS2242480_VAR_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP3A4 rs2242480 variant-allele count: 0
+  = wild-type homozygote, 1 = heterozygote, 2 = variant homozygote. Time-invariant
+  (germline genotype). Companion missing-genotype indicator: `SNP_CYP3A4_RS2242480_MISSING`.
+  The rs2242480 SNP is one of the SNPs that defines the CYP3A4*1G haplotype (a 5''
+  UTR variant whose functional effect remains controversial -- some studies report
+  gain-of-function, others loss-of-function; Lane 2011 Discussion paragraph 5). Units:
+  0/1/2 alleles per subject.'
+example_models:
+- Lane_2011_warfarin_r.R
+- Li_2019_cyclosporine.R
+notes: 'Reference: (continuous). In the Lane 2011 R-warfarin model the count is decomposed
+  in `model` into mutually exclusive wild-homozygote, heterozygote, and variant-homozygote
+  indicators, each multiplied by a distinct typical-value CL multiplier. Follows the
+  `SNP_<GENE>_RS<rsid>_<allele>_COUNT` pattern. The `_VAR` token (rather than a specific
+  allele letter) is used because Lane 2011 does not specify allele letters in the
+  genotype table. Lane 2011 Discussion paragraph 5 notes that the functional effect
+  of rs2242480 / CYP3A4*1G has been subject to controversy in the literature (Gao
+  2008 and Du 2006 report gain-of-function; Wang 2011 and He 2011 report loss-of-function;
+  a luciferase reporter study in Wang 2013 found higher transcriptional activity for
+  the A allele than the G allele). The Lane 2011 finding of higher R-warfarin clearance
+  in heterozygotes is consistent with a gain-of-function effect in heterozygotes,
+  although the small variant-homozygote stratum (n=3) limits inference for that sub-group.'
+gloss: canonical for CYP3A4 rs2242480 variant-allele count
+section: Pharmacogenomic SNPs

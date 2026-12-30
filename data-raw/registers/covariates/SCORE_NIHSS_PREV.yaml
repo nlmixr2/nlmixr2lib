@@ -1,0 +1,36 @@
+names:
+- SCORE_NIHSS_PREV
+type: continuous
+scope: general
+units: (score)
+description: 'NIHSS total score recorded at the immediately preceding observation
+  occasion, on the RAW 0-42 scale (lower is better). A Markov-state predictor: it
+  conditions the current occasion''s transition probabilities and score reconstruction
+  on the score the subject was last observed at, which is what makes a non-monotonic
+  assessment-scale trajectory tractable as a sequence of discrete transitions. Time-varying
+  per observation. Units: NIHSS points, 0-42.'
+source_aliases:
+- alias: PNH
+  note: '`PNH` -- the NONMEM `$INPUT` name in the Karlsson 2010 NIHSS control stream.'
+  from: bullet
+- alias: PNIH
+  note: '`PNIH` -- the corresponding column label in that paper''s dataset excerpt.'
+  from: bullet
+example_models: Karlsson_2010_acute_stroke_nihss.R
+notes: 'Reference: entered uncentred in the founding model. At the first modelled
+  occasion set it to the admission (baseline) score, matching the source dataset (Karlsson
+  2010 Supplement B excerpt: subject 1 has `BASE = 17` and `PNIH = 17` at day 7, then
+  `PNIH = 23` at day 29 after a day-7 score of 23). Same Markov-state role as `PREV_AE_SCORE`,
+  but that canonical is for ORDINAL adverse-event grades on a short 0..N toxicity
+  scale used to select per-previous-grade intercepts, whereas this one is a wide continuous
+  clinical assessment score entering linearly and driving a score-reconstruction rule;
+  they are not interchangeable. Store the RAW score, not the reversed `cNIH = 42 -
+  NIHSS` data-preparation column. When assembling a simulation event table, initialise
+  `SCORE_NIHSS_PREV` to the baseline score at the first occasion and update each subsequent
+  occasion to the score reconstructed at the previous one -- the trajectory is generated
+  recursively, not solved (see the `Karlsson_2010_acute_stroke` vignette for the loop).
+  A model that instead conditions on the score two occasions back, or on a running
+  minimum/nadir, needs its own canonical. Ratified canonically alongside the Karlsson
+  2010 acute-stroke disease-progression extraction.'
+gloss: canonical for previous-occasion NIHSS total score
+section: Disease severity scores

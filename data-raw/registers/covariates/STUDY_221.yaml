@@ -1,0 +1,23 @@
+names:
+- STUDY_221
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in pediatric Study 221 (n = 85; placebo or weight-banded
+  vigabatrin 0.5-4 g/day) of the Nielsen 2015 pooled vigabatrin seizure-count analysis;
+  0 = otherwise. Time-fixed per subject.
+reference_category: 0 (the pooled adult studies 24 and 25).
+source_aliases:
+- alias: ST221
+  note: '`ST221` -- used in `Nielsen_2015_vigabatrin.R` (Nielsen 2015 Equation 10c).'
+  from: bullet
+example_models:
+- Nielsen_2015_vigabatrin.R
+- FDA_2013_vigabatrin.R
+notes: Member of the `STUDY_<id>` auto-approve family; sibling of `STUDY_118` and
+  `STUDY_192`. Studies 192 and 221 are the two pediatric cohorts with a *larger* maximum
+  time (placebo) effect than adults, which the paper reconciles with the Rheims meta-analysis
+  finding that placebo responder rates are about 1.9-fold greater in children than
+  adults.
+gloss: canonical for Nielsen 2015 vigabatrin pediatric Study 221 cohort indicator
+section: Formulation / assay / study

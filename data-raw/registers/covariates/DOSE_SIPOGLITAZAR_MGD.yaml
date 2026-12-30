@@ -1,0 +1,38 @@
+names:
+- DOSE_SIPOGLITAZAR_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Patient's own TOTAL daily dose of the PPAR alpha/delta/gamma agonist
+  sipoglitazar, in mg/day, summed across both administrations for the twice-daily
+  regimens and NOT normalised by body weight. Set to 0 mg/day for placebo and active-comparator
+  (rosiglitazone) subjects.
+source_aliases:
+- alias: dose
+  note: '`dose` -- Stringer 2014 Methods `The individual PK parameters derived from
+    a previous analysis were used to calculate individual exposure, AUC (AUC = dose/CL)
+    over the dose interval at steady state`. Studied regimens are 8 mg QD, 16 mg QD,
+    16 mg BID, 32 mg QD, 32 mg BID and 64 mg QD, i.e. total daily doses of 8, 16,
+    32, 32, 64 and 64 mg/day; the genotype-based dose-assignment designs of Table
+    1 additionally simulate 96 mg/day.'
+  from: bullet
+example_models: Stringer_2014_sipoglitazar.R
+notes: 'Reference: enters the steady-state exposure computation `AUC [mg*day/L] =
+  DOSE_SIPOGLITAZAR_MGD / (cl * 24)`, which drives the Emax stimulation of the FPG
+  elimination rate constant KoutG in the indirect-response PD model (`DEF = Emax *
+  AUC / (AUC50 + AUC)`, AUC50 = 1.15 mg*day/L). Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family and specifically the `DOSE_VPA_MGD` / `DOSE_MPA_MGD` total-daily-dose
+  siblings; register a further `DOSE_<DRUG>_MGD` sibling rather than reusing this
+  name for another drug. The TOTAL-daily-dose basis (rather than a per-administration
+  amount) is fixed by the paper''s own definition of the exposure driver -- `AUC50
+  is the AUC0-24h at steady state achieving half the maximal response` -- and is confirmed
+  numerically, since it is the only basis under which the Stringer 2014 Figure 2a
+  steady-state FPG asymptotes and the reported 6-month FPG changes are reproduced.
+  Stringer 2014 tested but did not retain a separate AUC50 between the QD and BID
+  regimens, so a 32 mg BID subject and a 64 mg QD subject carry identical drug effect
+  at identical clearance; the 32 mg BID arm is nonetheless distinguishable through
+  the `TRT` cohort indicator, which selects that arm''s separately estimated FPG baseline.
+  Never name a dose covariate column bare `DOSE`: `rxode2::etTrans()` consumes a column
+  of that name (any casing) before `model()` sees it.'
+gloss: canonical for total daily sipoglitazar dose
+section: Drug exposure metrics

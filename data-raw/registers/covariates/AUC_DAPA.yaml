@@ -1,0 +1,65 @@
+names:
+- AUC_DAPA
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject (time-fixed) steady-state AUC of dapagliflozin over the
+  q24h dosing interval, supplied as a static drug-exposure covariate to exposure-response
+  models that consume an upstream population PK analysis without instantiating a PK
+  sub-model. Sokolov 2023 Table 1 records the values as "taken from a previously performed
+  population PK analysis (Melin et al., 2022)" and passes them to the PD model as
+  a Monolix regressor. In model-based meta-analyses the column is instead study-arm-level,
+  one value per published trial arm, feeding PD / disease-endpoint models (`Yao_2023_sglt2_endpoints_mbma.R`).
+  Units: document per-model via `covariateData[[AUC_DAPA]]$units` if a different exposure
+  unit is reported. Must be on the same scale as the EC50 or IAUC50 the consuming
+  model carries.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- the printed variable name in Sokolov 2023 Supplementary Equations
+    1-3 and the Table 1 measurement row "Dapagliflozin AUC".'
+  from: bullet
+example_models:
+- Sokolov_2023_dapagliflozin.R
+- Yao_2023_sglt2_endpoints_mbma.R
+- Parkinson_2019_dapagliflozin.R
+- vanderAartvanderBeek_2021_dapagliflozin_uacr.R
+- vanderAartvanderBeek_2021_dapagliflozin_mgfr.R
+- vanderAartvanderBeek_2021_dapagliflozin_sbp.R
+- vanderAartvanderBeek_2021_dapagliflozin_bw.R
+- vanderAartvanderBeek_2021_dapagliflozin_proteinuria.R
+- Koomen_2020_dapagliflozin_creatinine.R
+- Koomen_2020_dapagliflozin_fpg.R
+- Koomen_2020_dapagliflozin_hct.R
+- Koomen_2020_dapagliflozin_sbp.R
+- Koomen_2020_dapagliflozin_uacr.R
+- Koomen_2020_dapagliflozin_uricacid.R
+- Koomen_2020_dapagliflozin_gti.R
+- Koomen_2020_dapagliflozin_uti.R
+notes: 'Reference: enters via inhibitory Imax forms `1 - imax * AUC_DAPA / (auc50
+  + AUC_DAPA)` on the basal insulin dose, average daily glucose and HbA1c ratios in
+  `Sokolov_2023_dapagliflozin.R`, and via an Emax form `Emax * AUC_DAPA / (EC50 +
+  AUC_DAPA)` in `Yao_2023_sglt2_endpoints_mbma.R`. Set AUC_DAPA = 0 to recover the
+  placebo arm exactly (every Imax term vanishes; in Yao 2023 the Emax term vanishes
+  too, and arms treated with a different SGLT2 inhibitor also carry 0). Reference
+  values observed: IAUC50 = 38.8 ng*h/mL (basal insulin dose) and 67.4 ng*h/mL (glucose,
+  and the direct HbA1c effect fixed to the same value) per Sokolov 2023 Table 3; EC50
+  = 56.6 ng*h/mL for the change in urinary glucose excretion normalised by baseline
+  FPG (Yao 2023 Table 2). Mean AUC by dose (Sokolov 2023 Figure 10 caption): 51.4,
+  130.6, 294.5 and 594.3 ng*h/mL at 1, 2.5, 5 and 10 mg once daily; the Yao 2023 companion
+  popPK gives about 513 ng*h/mL at 10 mg (1000 * 10 mg / 19.5 L/h). Specific scope
+  because the column meaning is tied to dapagliflozin and to a q24h steady-state AUC
+  convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`,
+  `AUC_PAZO`, `AUC_RTV`, `AUC_EMPA`, `AUC_CANA`, `AUC_HTBZ`, `AUC_LEN`); `AUC_EMPA`
+  is the closest structural analogue -- likewise a per-subject steady-state SGLT2-inhibitor
+  AUC carried out of an upstream popPK into a downstream type 1 diabetes exposure-response
+  model. `AUC_EMPA` and `AUC_CANA` are the other two SGLT2-inhibitor members, which
+  Yao 2023 uses side by side with this one on mutually exclusive study arms; for `Yao_2023_sglt2_endpoints_mbma.R`,
+  compute it from `modellib(''Yao_2023_dapagliflozin_mbma'')` as total daily dose
+  divided by CL/F -- exact for a linear model at steady state. Distinct from `CINH`,
+  the time-varying plasma SGLT-inhibitor *concentration* regressor used in renal-glucose-reabsorption
+  QSP models, and from `CONMED_SGLT2I`, the binary concomitant-SGLT2-inhibitor indicator.
+  A future dapagliflozin model driven by a different exposure metric (trough concentration,
+  Cmax, dose-normalised AUC, or a cumulative rather than per-interval AUC) should
+  register a parallel canonical rather than overload `AUC_DAPA`.'
+gloss: canonical for per-subject or study-arm-level steady-state 24 h AUC of dapagliflozin
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,21 @@
+names:
+- CONMED_COPPER_CHELATOR
+type: binary
+scope: general
+units: (binary)
+description: 1 = on copper-chelator therapy (D-penicillamine, trientine, dimercaprol
+  / BAL or another copper chelator), 0 = no copper chelator. Chelators bind non-ceruloplasmin-bound
+  copper and increase its urinary excretion; they are standard first-line and maintenance
+  therapy in Wilson disease. Time-varying allowed.
+reference_category: 0 (no copper chelator).
+source_aliases:
+- alias: onChelator
+  note: '`onChelator` -- Lindauer 2026 NONMEM `$INPUT` column. Used in `Lindauer_2026_copper.R`.'
+  from: bullet
+example_models: Lindauer_2026_copper.R
+notes: Class-level `CONMED_` indicator (precedents `CONMED_AZOLE`, `CONMED_DIURETIC`).
+  The per-model `covariateData[[CONMED_COPPER_CHELATOR]]$notes` must list which chelators
+  the source pools. Iron chelators (deferoxamine, deferasirox, deferiprone) are not
+  covered by this indicator.
+gloss: canonical for concomitant copper-chelator therapy indicator
+section: Concomitant / prior medication

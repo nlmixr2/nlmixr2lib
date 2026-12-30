@@ -1,0 +1,28 @@
+names:
+- hb
+role: Hemoglobin PD output.
+example_models:
+- Crass_2024_pegcetacoplan_hemoglobin.R
+- Menon_2025_tofacitinib_hb.R
+notes: 'Numbered variants `hb1`, `hb2`, ... are accepted via `compartmentRegex` for
+  hemoglobin **age-transit chains**: `hb1`..`hbN` is a catenary chain of `N` equal-transit-time
+  states, each holding the hemoglobin concentration (g/dL) carried by circulating
+  red cells of one age bin, whose transit times sum to the mature red-cell lifespan
+  so that the shared first-order transit rate is `N / mtt_rbc`. In such a model the
+  bare `hb` is the algebraic bin sum -- the observed total hemoglobin -- and is **not**
+  a state. The chain is the *collapsed* single-state form of the paired `erythrocytes<n>`
+  x `mch<n>` chains: where those carry a red-cell *count* and a per-cell hemoglobin
+  *content* separately (total hemoglobin `= sum(erythrocytes<n> * mch<n>)`), an `hb<n>`
+  chain carries their product directly. Use `hb<n>` when the source paper''s states
+  are hemoglobin per age bin and no cell count is modelled; use the paired chains
+  when the paper resolves count and content separately, because collapsing them loses
+  the ability to reproduce an observed MCH or RBC count. Do **not** use `erythrocytes<n>`
+  for hemoglobin bins -- that canonical is explicitly a count state and the unit mismatch
+  would be silent. The upstream maturation-delay stage of such a cascade keeps the
+  ordinary `precursor<n>` naming; only the mature circulating bins are `hb<n>`. Founding
+  example: `Agoram_2006_darbepoetin_alfa_cia_hemoglobin.R` (`hb1`..`hb4`, the "Lifespan
+  compartments" LS1-LS4 / CPT2-CPT5 of Agoram 2006 Figure 1B and Equations 9-11, `Hb
+  = sum(A_i, i = 2..5)`, fed by a single upstream `precursor1` progenitor compartment
+  whose production is stimulated by serum darbepoetin alfa).'
+gloss: canonical hemoglobin
+section: Standard clinical PD-output biomarkers

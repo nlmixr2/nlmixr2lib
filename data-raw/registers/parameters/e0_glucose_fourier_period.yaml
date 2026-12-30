@@ -1,0 +1,22 @@
+names:
+- e0_glucose_fourier_period
+type: paper-named-param
+role: Period `P`, in hours, of the truncated Fourier series whose coefficients are
+  `e0_glucose_fourier_cos<k>` / `e0_glucose_fourier_sin<k>`; harmonic `k` has angular
+  frequency `2*pi*k/P`. In Krzyzanski-style Fourier baselines the period is set to
+  the observation window rather than estimated, so it is normally encoded `fixed()`.
+source_aliases:
+- alias: Period
+  note: '`Period` -- Rambiritch 2016 Equation 4 ("Period was 8 hours, ie, the time
+    during which glucose concentrations were measured").'
+  from: bullet
+example_models:
+- Rambiritch_2016_glibenclamide_dose_glucoseprofile.R
+- Rambiritch_2016_glibenclamide_cpss_glucoseprofile.R
+notes: A structural constant, not an estimated parameter, but kept in `ini()` so the
+  series' period is visible and can be changed without editing `model()`. Distinct
+  from `lfcirc` / `fcirc`, a fitted frequency in cycles per day of a single-harmonic
+  cosinor baseline. Ratified by the maintainers on 2026-09-21 alongside the coefficient
+  entry above.
+gloss: canonical period of a Fourier-series glucose PD baseline
+section: Paper-named mechanistic parameters

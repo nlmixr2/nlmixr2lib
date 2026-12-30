@@ -1,0 +1,11 @@
+names:
+- dfdu
+role: 2',2'-difluorodeoxyuridine (dFdU), the principal inactive plasma metabolite
+  of gemcitabine produced by cytidine deaminase in liver, kidney, blood, and other
+  tissues; about 99% of dFdU is renally excreted (Abbruzzese 1991). In NONMEM ADVAN6
+  parent-metabolite popPK models dFdU parameters are reported as apparent values (CL_dFdU/F,
+  Q_dFdU/F, V_C,dFdU/F, V_P,dFdU/F) because the fraction of gemcitabine converted
+  to dFdU is not separately identifiable.
+example_models: Jiang_2008_gemcitabine.R
+gloss: canonical 2',2'-difluorodeoxyuridine gemcitabine metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

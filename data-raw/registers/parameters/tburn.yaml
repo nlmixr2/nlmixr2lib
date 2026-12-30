@@ -1,0 +1,9 @@
+names:
+- tburn
+type: paper-named-param
+role: Pre-exposure drug-free equilibration burn-in duration.
+example_models:
+- Derippe_2024_venetoclax_apoptosis_qsp.R
+- Stites_2018_kras_g12c_qsp.R
+gloss: canonical pre-exposure drug-free equilibration burn-in duration
+section: Paper-named mechanistic parameters

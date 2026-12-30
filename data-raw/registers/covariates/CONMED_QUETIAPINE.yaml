@@ -1,0 +1,26 @@
+names:
+- CONMED_QUETIAPINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered quetiapine (dibenzothiazepine second-generation
+  antipsychotic, cleared predominantly by CYP3A4) at the pharmacokinetic observation,
+  0 = no concomitant quetiapine. Time-varying when comedication start / stop events
+  are captured; time-fixed at the analysis baseline in sources that record comedication
+  only as a per-record flag.
+reference_category: 0 (no concomitant quetiapine).
+source_aliases:
+- alias: QUE
+  note: '`QUE` -- Chen 2024 olanzapine Formula 6.'
+  from: header
+example_models:
+- Zhang_2024_sertraline.R
+- Chen_2024_olanzapine.R
+notes: Named-drug member of the `CONMED_<INN>` family. Quetiapine is a CYP3A4 substrate
+  and a weak CYP2D6 inhibitor; it is neither a strong CYP3A4 inhibitor nor an inducer,
+  so it should not be folded into `CONMED_CYP3A4_INH` / `CONMED_CYP3A4_IND`. Register
+  sibling named canonicals (`CONMED_OLANZAPINE`, `CONMED_RISPERIDONE`,...) rather
+  than reusing this one when a source screens a different antipsychotic, and reserve
+  a future class-level `CONMED_ANTIPSYCHOTIC` for sources that pool the class.
+gloss: canonical for concomitant quetiapine coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,31 @@
+names:
+- SN_HCS_RATIO
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Study-arm-level ratio of a vaccine arm''s serum neutralizing (SN) titre
+  to the geometric-mean human convalescent serum (HCS) titre measured with the same
+  assay and reported for the same trial, on the original (untransformed) scale. Dimensionless
+  by construction: the assay-specific scale cancels in the ratio, so SN titres from
+  different assays, laboratories and platforms become comparable. Study-arm level,
+  not individual level. Units: fold.'
+example_models:
+- Kandala_2022_covid19Vaccine_calibrated_mbma.R
+- Kandala_2022_covid19Vaccine_joint_mbma.R
+- Kandala_2022_covid19Vaccine_clinical_mbma.R
+notes: 'Reference: continuous. A value of `1` means the vaccine arm''s SN titre equals
+  the convalescent-serum titre; must be strictly positive. **Not an alias of `SNA_RSVA_PBORATIO`**
+  (the nearest precedent), which is RSV-A and *placebo*-corrected -- the ratio to
+  the concurrent placebo arm. This column is SARS-CoV-2 and *convalescent*-normalized
+  -- the ratio to a human convalescent-serum panel. Both the virus and the normalization
+  reference differ, so the columns are not interchangeable. The convalescent-serum
+  reference is itself a published approach to harmonizing neutralizing titres across
+  trials (Kandala 2022 cites Khoury 2021 and Earle 2021). Observed values across the
+  eight founding clinical vaccine candidates span roughly 0.045 (Gam-COVID-Vac older
+  adults) to 3.9 (mRNA-1273), so predictions outside that range extrapolate beyond
+  the calibration data. Register a virus-qualified sibling (`SN_<VIRUS>_HCS_RATIO`)
+  rather than overloading this name when another pathogen''s convalescent-normalized
+  titre is needed.'
+gloss: canonical for convalescent-normalized serum neutralizing titre ratio
+section: Vaccine immunogenicity (absolute and convalescent-normalized serum neutralizing
+  titres)

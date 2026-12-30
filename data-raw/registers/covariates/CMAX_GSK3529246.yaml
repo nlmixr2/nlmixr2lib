@@ -1,0 +1,18 @@
+names:
+- CMAX_GSK3529246
+type: continuous
+scope: specific
+units: ng/mL
+description: Individual model-predicted maximum plasma concentration of GSK3529246,
+  the active metabolite composite of molibresib, over the dosing day associated with
+  an adverse event, or, for patients without the event, with the last day of their
+  highest administered dose. Generated from the Krishnatry 2021 population PK model.
+  Continuous, one value per subject.
+example_models: Krishnatry_2022_molibresib_dysgeusia_grade2.R
+notes: 'Reference: enters linearly on the logit of a binomial exposure-safety model.
+  A member of the `CMAX_<DRUG>` family. GSK3529246 is the sum of the two active metabolites
+  GSK3536835 (ethyl-hydroxy) and GSK3529246 (N-desethyl), measured together after
+  converting one into the other (396 g/mol).'
+gloss: canonical for model-predicted maximum GSK3529246 plasma concentration on the
+  day of an adverse event
+section: Drug exposure metrics

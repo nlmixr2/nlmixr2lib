@@ -1,0 +1,71 @@
+names:
+- N_ARM
+type: count
+scope: general
+units: participants
+description: 'The arm sample size behind one aggregate (arm-mean or arm-proportion)
+  data point in a model-based meta-analysis: how many participants were summarised
+  into that value. A **study-design quantity**, not a patient characteristic, and
+  supplied per observation row rather than estimated. It is the meta-analytic weight:
+  an arm mean computed from N participants has a standard error proportional to `1
+  / sqrt(N)`, so MBMA models divide the residual SD -- and sometimes a between-arm
+  random effect -- by `sqrt(N_ARM)`. Time-varying in principle, because an arm''s
+  evaluable count can fall between visits as participants drop out.'
+source_aliases:
+- alias: NOC
+  note: '`NOC` -- Zou 2026 Monolix regressor (`NOC = {use=regressor}`), the number
+    of individuals behind each arm-level QoL mean.'
+  from: bullet
+- alias: N_ijk
+  note: '`N_ijk` -- Zou 2026 Equations 2 and 3 symbol for the same quantity.'
+  from: bullet
+- alias: 'N'
+  note: '`N`, `N_arm`, `n`, `SS`, `NSUB` -- common column-name variants in MBMA datasets;
+    all map directly with no value transformation.'
+  from: bullet
+example_models:
+- Zou_2026_pembrolizumab_qol_mbma.R
+- Yang_2026_copd_fev1_adipd_mbma.R
+- Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R
+- He_2021_psoriasis_pasi75_mbma.R
+- He_2021_psoriasis_pasi90_mbma.R
+- Yu_2022_crohns_cdai150_mbma.R
+- Yu_2022_crohns_cdai100_mbma.R
+- Yu_2022_crohns_cdai70_mbma.R
+- Yu_2022_crohns_dcdai_mbma.R
+- Yu_2022_crohns_dcrp_mbma.R
+- Yu_2022_crohns_dibdq_mbma.R
+- Leil_2021_rheumatoidArthritis_das28_mbma.R
+- Courlet_2022_salbutamol_mbma.R
+- Vaskeikina_2026_systemicSclerosis_mbma.R
+- Teng_2018_rrmm_pfs_orr_mbma.R
+- Shah_2026_rrmm_neutropenia_mbma.R
+- Shah_2026_rrmm_orr_mbma.R
+- Javidi_2026_psoriaticDisease_bridging_mbma.R
+- Javidi_2026_psa_acr50_acr70_wk16_mbma.R
+- Javidi_2026_psa_acr50_acr70_wk24_mbma.R
+- Liu_2026_ipf_mortality_placebo_mbma.R
+- Liu_2026_ipf_fvcpp_placebo_mbma.R
+- Liu_2026_ipf_6mwd_placebo_mbma.R
+- Liu_2026_ipf_fvc_placebo_mbma.R
+- Liu_2026_ipf_dlco_placebo_mbma.R
+- Cai_2024_als_os_placebo_mbma.R
+- Cai_2024_als_alsfrsr_placebo_mbma.R
+notes: 'Reference: continuous count. Must be strictly positive; consuming models divide
+  by `sqrt(N_ARM)`. MBMA / trial-design covariate; family precedent `K_CTRL` and `LOGRR_TARGET`
+  (Volkova 2023), which are likewise trial-design inputs rather than patient characteristics.
+  Registered as an explicit column because a growing set of MBMA models needs the
+  arm size INSIDE `model()`, not merely as a post-hoc scaling. Most of the library''s
+  earlier MBMA extractions (`Mercier_2014_tramadol_tapentadol_mbma`, `Chen_2025_methotrexate_acr20_mbma`
+  / `_acr50_` / `_das28_`, `Asiimwe_2025_trastuzumab*_mbma`, `Hanan_2026_peginterferon_alfa_*_mbma`)
+  store the residual SD UNWEIGHTED and state in `ini()` that downstream code must
+  apply `1 / sqrt(N)`; that remains valid where the arm size touches only the residual.
+  Use `N_ARM` instead when the arm size enters a structural or random-effect expression,
+  where no downstream rescaling can reproduce it -- a per-arm random-effect SD cannot
+  be varied across arms within a single `rxSolve()` without a data column. Scope `general`
+  because arm size carries the same meaning in every MBMA, with no paper-specific
+  semantics. Do NOT use for an individual-level covariate: a row carrying `N_ARM`
+  is an aggregate, and a model consuming it is simulating arm means, not patients.'
+gloss: canonical for the number of participants contributing to a study-arm-level
+  aggregate observation
+section: Formulation / assay / study

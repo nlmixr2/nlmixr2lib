@@ -1,0 +1,36 @@
+names:
+- DOSE_VGB_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: 'Patient''s total daily vigabatrin dosage (mg/day), summed across the
+  twice-daily administrations and NOT normalised by body weight. Per-record (time-varying)
+  covariate: dosage was titrated in every contributing study, so the column is updated
+  as the patient escalates. Set to 0 mg/day during a baseline run-in and for placebo
+  subjects.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- used in `Nielsen_2015_vigabatrin.R` (Nielsen 2015 Equation 10e,
+    "a patient''s actual dosage (in mg)").'
+  from: bullet
+example_models: Nielsen_2015_vigabatrin.R
+notes: 'Reference: enters as the driver of the "normalized dosage" exposure surrogate
+  `dosenorm = DOSE_VGB_MGD * (WT/60)^e_wt_dosenorm`, which in turn drives a quadratic
+  drug effect `exp(aquad * (dosenorm/3000)^2 - blin * (dosenorm/3000))`. A value of
+  0 makes `dosenorm` 0 and the drug-effect term exactly 1. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (siblings: `DOSE_VPA_MGD` for valproic acid, `DOSE_TPM_MGD`
+  for topiramate, `DOSE_EMPA_MGD`, `DOSE_LOR_MGD`). Flat mg/day rather than per-kg
+  because the pooled analysis carries both adult flat dosing and pediatric mg/kg dosing
+  on a single mass scale; a future extraction that needs the per-kilogram scale should
+  register a sibling `DOSE_VGB_MGKGD` rather than reuse this name. **Study 118 dosing-weight
+  cap:** in the Nielsen 2015 pool, participants in Study 118 weighing more than 60
+  kg received their mg/kg dosage as if they weighed 60 kg. The authors corrected the
+  analysis dataset for this before the final model run, so a simulation reproducing
+  that study must cap the dosing weight at 60 kg when converting mg/kg to mg/day --
+  the cap belongs in the dataset that fills this column, not in `model()`. Distinct
+  from the rxode2 / nlmixr2 event column `amt`, which carries the amount of an individual
+  administration; this is a per-record covariate carrying the current daily-dose LEVEL.
+  Never name a dose covariate column bare `DOSE`: `rxode2::etTrans()` consumes a column
+  of that name (any casing) before `model()` sees it.'
+gloss: canonical for total daily vigabatrin dose
+section: Drug exposure metrics

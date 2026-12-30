@@ -1,0 +1,374 @@
+---
+title: "Cannabidiol and cannabidiolic acid in horses (Ekstrand 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cannabidiol and cannabidiolic acid in horses (Ekstrand 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui_cbd <- rxode2::rxode2(readModelDb("Ekstrand_2026_cannabidiol_horse"))
+ui_cbda <- rxode2::rxode2(readModelDb("Ekstrand_2026_cannabidiolicAcid_horse"))
+```
+
+* Citation: `r ui_cbd$reference`
+* Description (CBD): `r ui_cbd$description`
+* Description (CBDA): `r ui_cbda$description`
+* Article: <https://doi.org/10.1111/jvp.70027> (open access, PMC12796783)
+
+Ekstrand 2026 compared the plasma exposure of cannabidiol (CBD) and its acidic
+precursor cannabidiolic acid (CBDA) after the same 3 mg/kg oral dose in a
+crossover study in horses. The two compounds were analysed with **separate**
+Monolix models: a one-compartment model for CBD and a two-compartment model for
+CBDA, each with a lag time and first-order absorption. They are packaged as two
+model files, `Ekstrand_2026_cannabidiol_horse` and
+`Ekstrand_2026_cannabidiolicAcid_horse`, and validated together here.
+
+No supplementary material accompanies the article (its Data Availability
+Statement offers the data on request), and no correction notice was found on
+Europe PMC as of 2026-12-22.
+
+# Population
+
+Eight horses (five mares, three geldings), 2-22 years old and 450-585 kg, all
+chronically lame on history and repeated objective motion analysis but otherwise
+clinically healthy (section 2.2). In a three-way randomised, blinded crossover
+with at least a one-week washout, fed horses received CBD oil, CBDA oil or
+placebo intragastrically by gastric tube (section 2.3). Seven horses (main
+experiment) received a single 3 mg/kg dose of each compound; one pilot horse
+received 1 mg/kg followed by 2 mg/kg 12 h later. Plasma was sampled from 0 to
+168 h and assayed by UHPLC-MS/MS with LOQs of 0.10 ng/mL (CBD) and 1.0 ng/mL
+(CBDA). Concentrations below the LOQ were handled with the M4 method. Age, body
+weight and sex were tested as covariates and none was retained.
+
+```{r population}
+str(readModelDb("Ekstrand_2026_cannabidiol_horse")()$population)
+```
+
+# Source trace
+
+Every value below is from Table 2 of Ekstrand 2026. Variances are converted
+from the published IIV (%) with section 2.6 Equation 2,
+`CV% = sqrt(exp(omega^2) - 1) * 100`, i.e. `omega^2 = log(1 + (CV/100)^2)`.
+
+| Model | Parameter | Value | Source location |
+|-------|-----------|-------|-----------------|
+| CBD | `lka` | log(1.32 1/h) | Table 2, CBD ka |
+| CBD | `ltlag` | log(0.45 h) | Table 2, CBD tlag |
+| CBD | `lcl` | log(35.41 L/h/kg) | Table 2, CBD Cl/F |
+| CBD | `lvc` | log(454 L/kg) | Table 2, CBD V/F |
+| CBD | `etalka`, `etaltlag`, `etalcl`, `etalvc` | 0.160464, 0.056913, 0.182833, 0.104921 | Table 2, CBD IIV 41.72, 24.2, 44.79, 33.26%; Equation 2 |
+| CBD | `propSd` | 0.25 | Table 2, CBD residual error parameter; section 2.6 (proportional) |
+| CBDA | `lka` | log(3.51 1/h) | Table 2, CBDA ka |
+| CBDA | `ltlag` | log(0.28 h) | Table 2, CBDA tlag |
+| CBDA | `lcl` | log(1.92 L/h/kg) | Table 2, CBDA Cl/F |
+| CBDA | `lvc` | log(3.19 L/kg) | Table 2, CBDA V1/F |
+| CBDA | `lvp` | log(13.53 L/kg) | Table 2, CBDA V2/F |
+| CBDA | `lq` | log(11.67 L/h/kg) | Table 2, CBDA Q |
+| CBDA | `etalka`, `etaltlag`, `etalcl`, `etalvc`, `etalvp`, `etalq` | 0.006839, 0.016861, 0.181864, 0.004126, 0.291108, 0.849376 | Table 2, CBDA IIV 8.284, 13.04, 44.66, 6.43, 58.13, 115.68%; Equation 2 |
+| CBDA | `propSd` | 0.22 | Table 2, CBDA residual error parameter; section 2.6 (proportional) |
+| both | exponential IIV `theta_i = theta_tv * exp(eta_i)` | n/a | section 2.6, Equation 1 |
+| CBD | one compartment, lag time, first-order absorption and elimination | n/a | Results 3.1 |
+| CBDA | two compartments, CL/V parameterisation relative to F, lag time | n/a | Results 3.1 |
+
+# Typical-value check
+
+Both models are linear, so the typical-value AUC from 0 to infinity must equal
+`Dose / (CL/F)` exactly. The one-compartment CBD solve is also checked against
+its closed form.
+
+```{r typical}
+dose <- 3 # mg/kg
+tgrid <- c(0, seq(0.05, 240, by = 0.05))
+ev_typ <- rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(tgrid)
+
+typ_cbd <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_cbd), ev_typ))
+typ_cbda <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_cbda), ev_typ))
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+# Closed-form one-compartment oral solution with lag time.
+ka <- 1.32
+tlag <- 0.45
+cl <- 35.41
+v <- 454
+k <- cl / v
+tt <- pmax(typ_cbd$time - tlag, 0)
+cf_cbd <- 1000 * dose * ka / (v * (ka - k)) * (exp(-k * tt) - exp(-ka * tt))
+
+typ_summary <- tibble::tibble(
+  compound = c("CBD", "CBDA"),
+  cmax = c(max(typ_cbd$Cc), max(typ_cbda$Cc)),
+  tmax = c(typ_cbd$time[which.max(typ_cbd$Cc)], typ_cbda$time[which.max(typ_cbda$Cc)]),
+  auc_trap = c(trap(typ_cbd$time, typ_cbd$Cc), trap(typ_cbda$time, typ_cbda$Cc)),
+  auc_dose_cl = 1000 * dose / c(35.41, 1.92)
+)
+
+stopifnot(
+  # Pure numerical error between the ODE solve and its closed form.
+  max(abs(typ_cbd$Cc - cf_cbd)) < 1e-4 * max(cf_cbd),
+  # Trapezoidal AUC over 240 h against Dose/CL; the residual is trapezoid
+  # error on the narrow CBDA peak and the unobserved tail.
+  all(abs(typ_summary$auc_trap / typ_summary$auc_dose_cl - 1) < 0.01)
+)
+
+typ_summary |>
+  dplyr::rename(
+    "Compound" = compound,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-240 trapezoid (ng*h/mL)" = auc_trap,
+    "Dose/(CL/F) (ng*h/mL)" = auc_dose_cl
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value profiles after 3 mg/kg.")
+```
+
+# Virtual cohort and simulation
+
+The paper's design is one 3 mg/kg dose of each compound. Because the two models
+were fitted independently, each is simulated in its own cohort of 200 virtual
+horses on the paper's main-experiment sampling schedule (section 2.3) plus a
+fine grid for plotting. No covariates enter either model.
+
+```{r simulate}
+rxode2::rxSetSeed(20261222)
+n_per_arm <- 200
+paper_times <- c(0, 0.33, 0.67, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24, 30, 39, 48, 72, 120, 168)
+obs_times <- sort(unique(c(paper_times, seq(0, 144, by = 0.5))))
+
+make_cohort <- function(n, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_rows <- tibble::tibble(
+    id = ids, time = 0, evid = 1L, amt = dose, cmt = "depot", treatment = treatment
+  )
+  obs_rows <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", treatment = treatment)
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_cbd <- make_cohort(n_per_arm, "CBD 3 mg/kg", id_offset = 0L)
+events_cbda <- make_cohort(n_per_arm, "CBDA 3 mg/kg", id_offset = n_per_arm)
+
+sim_cbd <- as.data.frame(rxode2::rxSolve(ui_cbd, events = events_cbd, keep = "treatment"))
+sim_cbda <- as.data.frame(rxode2::rxSolve(ui_cbda, events = events_cbda, keep = "treatment"))
+sim <- dplyr::bind_rows(sim_cbd, sim_cbda)
+```
+
+# Replicate Figure 2C (visual predictive check)
+
+Figure 2C of Ekstrand 2026 shows the 10th, 50th and 90th percentiles of the
+observed data with the model's prediction intervals, on a linear scale. The
+simulated percentiles below are of the individual predictions (no residual
+error).
+
+```{r figure-2c, fig.height = 4}
+vpc <- sim |>
+  dplyr::filter(time %in% obs_times, time <= 144) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p10 = quantile(Cc, 0.10),
+    p50 = quantile(Cc, 0.50),
+    p90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+
+vpc |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.3, fill = "steelblue") +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ng/mL)",
+    title = "Simulated median and 10th-90th percentiles",
+    caption = "Replicates Figure 2C of Ekstrand 2026 (200 virtual horses per compound)."
+  )
+```
+
+```{r vpc-peaks, include = FALSE}
+p90_peak <- function(trt) {
+  max(vpc$p90[vpc$treatment == trt & vpc$time %in% paper_times])
+}
+cmax_p90 <- sim |>
+  dplyr::filter(time %in% paper_times) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(p90 = quantile(cmax, 0.9), .groups = "drop")
+cmax_p90 <- setNames(cmax_p90$p90, as.character(cmax_p90$treatment))
+```
+
+Read by eye from Figure 2C, the observed 90th percentile peaks near 8 ng/mL
+for CBD and near 340 ng/mL for CBDA, and the upper edge of the published 90%
+prediction interval reaches about 9-10 ng/mL and 400-420 ng/mL. At the paper's
+sampling times the simulated 90th percentile peaks at
+`r sprintf("%.1f", p90_peak("CBD 3 mg/kg"))` ng/mL for CBD and
+`r sprintf("%.0f", p90_peak("CBDA 3 mg/kg"))` ng/mL for CBDA. The simulated
+percentiles are of individual predictions; the published intervals also
+include residual error. The CBDA band is wide at the peak because Q carries
+115.68% IIV: horses with a small Q distribute slowly and peak high. The eight
+per-horse Cmax values of Table 1 have a 90th percentile of
+`r sprintf("%.1f", quantile(c(6.11, 8.83, 5.28, 4.26, 4.80, 4.78, 4.61, 15.20), 0.9))`
+ng/mL for CBD and
+`r sprintf("%.0f", quantile(c(208.5, 400.0, 249.0, 226.0, 389.0, 318.0, 117.0, 725.0), 0.9))`
+ng/mL for CBDA, against simulated 90th percentiles of Cmax of
+`r sprintf("%.1f", cmax_p90[["CBD 3 mg/kg"]])` and
+`r sprintf("%.0f", cmax_p90[["CBDA 3 mg/kg"]])` ng/mL.
+
+# PKNCA validation
+
+NCA is run on the paper's sampling schedule (section 2.3). To mimic the
+published analysis, simulated concentrations below the assay LOQ (0.10 ng/mL for
+CBD, 1.0 ng/mL for CBDA; section 2.4) are dropped after time zero.
+
+```{r pknca}
+loq <- c("CBD 3 mg/kg" = 0.10, "CBDA 3 mg/kg" = 1.0)
+
+sim_nca <- sim |>
+  dplyr::filter(time %in% paper_times) |>
+  dplyr::mutate(Cc = ifelse(time > 0 & Cc < loq[as.character(treatment)], NA_real_, Cc)) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Extravascular dose: the pre-dose concentration is zero.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_df <- dplyr::bind_rows(events_cbd, events_cbda) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 1 of Ekstrand 2026 reports the per-horse NCA (PKanalix) and the medians
+over the eight horses. The table compares those medians with the simulated
+medians. Table 1 gives no median Tmax; Results 3.1 reports CBD peaks between 1.5
+and 4 h and CBDA peaks between 0.67 and 1 h.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,     ~cmax,  ~aucinf.obs, ~half.life,
+  "CBD 3 mg/kg",   5.04,   74.82,       7.8,
+  "CBDA 3 mg/kg",  283.5,  1518.96,     5.3
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (200 per compound) vs. published Table 1 median NCA. * differs from reference by >20%."
+)
+```
+
+```{r nca-assert}
+nca_med <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(
+    published |>
+      dplyr::select(treatment, cmax, aucinf.obs) |>
+      tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "pub"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim / pub - 1))
+
+# Centre-of-distribution check on 200 subjects per arm: a mis-transcribed
+# clearance, volume or unit factor moves these medians by far more than 30%.
+# The reference is itself a median of only eight horses.
+stopifnot(all(abs(nca_med$pct_diff) < 30))
+knitr::kable(nca_med, digits = 1, caption = "Median simulated vs. published Cmax and AUC0-inf.")
+```
+
+```{r nca-text, include = FALSE}
+pct <- function(trt, p) nca_med$pct_diff[nca_med$treatment == trt & nca_med$PPTESTCD == p]
+med <- function(trt, p) nca_med$sim[nca_med$treatment == trt & nca_med$PPTESTCD == p]
+```
+
+The simulated medians agree with Table 1 within the tolerance above. The CBD
+median AUC0-inf differs from the published median by
+`r sprintf("%+.0f", pct("CBD 3 mg/kg", "aucinf.obs"))`%. The typical value
+`Dose/(CL/F)` = `r sprintf("%.1f", 3000 / 35.41)` ng*h/mL itself lies above the
+eight-horse median of 74.82 ng*h/mL; the model was fitted to all observations,
+so this is a property of the published estimates, not of the implementation.
+The ratio of the simulated CBDA and CBD median AUCs is
+`r sprintf("%.1f", med("CBDA 3 mg/kg", "aucinf.obs") / med("CBD 3 mg/kg", "aucinf.obs"))`,
+against the paper's median per-horse ratio of 17.5 (range 14-36).
+
+```{r half-life, include = FALSE}
+# Terminal (beta) rate constant of the typical CBDA two-compartment model.
+k10 <- 1.92 / 3.19
+k12 <- 11.67 / 3.19
+k21 <- 11.67 / 13.53
+s <- k10 + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+```
+
+The simulated terminal half-lives follow from the published estimates. For CBD
+the one-compartment `log(2) / (CL/V)` is `r signif(log(2) / (35.41 / 454), 3)`
+h, against an NCA median of 7.8 h. For CBDA the typical two-compartment
+terminal half-life `log(2) / beta` is `r signif(log(2) / beta, 3)` h, against an
+NCA median of 5.3 h, which is why the CBDA half-life row is starred. The
+published NCA estimated the slope from as few as three points above the LOQ
+(section 2.6), which can mix the end of the distribution phase into the
+terminal fit; the packaged parameters are the paper's Table 2 estimates and
+were not adjusted. The typical CBDA Tmax of about 0.55 h falls between the
+0.33 h and 0.67 h samples, consistent with the observed peaks at 0.67-1 h.
+
+# Assumptions and deviations
+
+- **Per-kg parameterisation.** Table 2 reports every clearance in L/h/kg and
+  every volume in L/kg, so the models take doses in mg/kg and carry amounts in
+  mg/kg; `Cc` is multiplied by 1000 to report ng/mL. Body weight was tested as
+  an additional covariate and rejected, so it does not appear in either model.
+- **Q for CBDA is apparent.** Table 2 labels Q without "/F", but it has the same
+  L/h/kg units as the other apparent parameters and the Results describe the
+  two-compartment model as parameterised "relative to the bioavailability", so
+  Q is treated as Q/F.
+- **Residual error.** Section 2.6 specifies a "multiplicative (proportional)"
+  residual error; the Table 2 residual error parameter is taken as the Monolix
+  proportional coefficient `b` in `y = f + b * f * e`.
+- **IIV conversion.** The Table 2 IIV (%) is converted with the paper's own
+  Equation 2. No covariances are reported, so the random effects are
+  independent.
+- **Censoring.** The paper fitted with M4 censoring below the LOQ. This does not
+  change the packaged model; the vignette mimics the published NCA by dropping
+  simulated values below the LOQ.
+- **Pilot regimen.** The pilot horse's split dose (1 mg/kg, then 2 mg/kg at
+  12 h) is part of the fitted data but is not simulated here; the models apply
+  to it unchanged because they are linear.
+- **Formulations.** CBD was given as a GMP CBD oil (Bedrolite, 100 mg/mL)
+  containing traces of CBDA (0.16%) and THC (0.45%); CBDA as a 100 mg/mL
+  compounded preparation in almond oil. The CBD model describes CBD only; the
+  CBD dose's CBDA traces are not modelled.

@@ -1,0 +1,14 @@
+names:
+- tclchange2
+type: bare-pk
+role: Bare counterpart of `ltclchange2`. Time from treatment initiation of the second
+  breakpoint of a piecewise-constant clearance.
+source_aliases:
+- alias: SSWK6
+  note: '`SSWK6` -- Salinger 2019.'
+  from: bullet
+example_models: Salinger_2019_pretomanid.R
+notes: See `ltclchange2` for the full form and for the rule that a population-restricted
+  breakpoint is gated by a covariate product rather than a stratum suffix.
+gloss: canonical bare second clearance-step breakpoint time
+section: Bare structural PK parameters

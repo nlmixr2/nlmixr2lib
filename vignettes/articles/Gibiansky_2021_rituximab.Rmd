@@ -165,7 +165,7 @@ t_half_clt <- log(2) / ref_par$cl_exp_kdes
 
 theta <- rxode2::rxode(mod)$theta
 w_at <- function(conc) {
-  theta[["sdL"]] - (theta[["sdL"]] - theta[["sdH"]]) * conc / (theta[["sd50"]] + conc)
+  theta[["sdl"]] - (theta[["sdl"]] - theta[["sdh"]]) * conc / (theta[["sd50"]] + conc)
 }
 knitr::kable(data.frame(
   Quantity = c(

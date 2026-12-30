@@ -1,0 +1,33 @@
+names:
+- CONMED_ANTINEO_NONE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the modelled antineoplastic was given as monotherapy, with no concomitant
+  antineoplastic agent at the observation; 0 = at least one concomitant antineoplastic
+  agent was co-administered. Used when a source paper's co-administration covariate
+  is a multi-level categorical whose reference level is an active combination rather
+  than monotherapy, so that "monotherapy" needs its own indicator column rather than
+  being recovered as the all-zero baseline.
+reference_category: 0 (some concomitant antineoplastic present). Note that this canonical
+  deliberately does *not* assume monotherapy is the reference; that is the situation
+  it exists to handle.
+source_aliases:
+- alias: CM
+  note: '`CM` (category D) -- used in `Zuo_2024_apatinib.R` (Zuo 2024 Table 1 footnote
+    group D, "Monotherapy").'
+  from: bullet
+example_models: Zuo_2024_apatinib.R
+notes: Scoped to concomitant *antineoplastic* therapy only -- a patient on apatinib
+  monotherapy who is also taking, say, an antiemetic or an antihypertensive still
+  carries `CONMED_ANTINEO_NONE = 1`. Distinct from `CONMED_STATIN_MONO` and `CONMED_ERA`
+  / `CONMED_PDE5I`, which are monotherapy indicators for a *co-medication class* (the
+  patient is on that class alone); this canonical says the *modelled* drug is unaccompanied.
+  Where a paper does use monotherapy as its reference level, encode the combination
+  strata instead (as `Zhang_2019_nivolumab.R` and `Kuchimanchi_2024_dostarlimab.R`
+  do with `CONMED_CHEMO`) and do not introduce this column. Forms a mutually exclusive
+  indicator set with [[CONMED_PACLITAXEL]] and [[CONMED_ANTINEO_OTHER]] in Zuo 2024;
+  exactly one of the four Zuo strata applies to any observation, and the reference
+  stratum (immune-checkpoint-inhibitor mAb co-administration) carries 0 on all three.
+gloss: canonical for antineoplastic-monotherapy indicator (no concomitant antineoplastic)
+section: Concomitant / prior medication

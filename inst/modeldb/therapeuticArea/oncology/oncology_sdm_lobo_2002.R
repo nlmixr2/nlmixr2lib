@@ -77,7 +77,7 @@ oncology_sdm_lobo_2002 <- function() {
     lkng <- log(0.02) ; label("Cell net growth rate (growth minus death) (1/h)") # Table 2 transit compartment: kng = 0.02 1/h (%CV 4.9)
     ltau <- log(34.1) ; label("Mean transit time of each transit compartment (h)") # Table 2 transit compartment: tau = 34.1 h (%CV 3.4)
     lec50 <- log(0.1) ; label("Drug concentration giving half the maximal cell-kill rate (ug/mL)") # Table 2 transit compartment: EC50 = 0.1 ug/mL (%CV 48.7)
-    kmax <- 0.29 ; label("Maximum drug-induced cell-kill rate (1/h)") # Table 2 transit compartment: Kmax = 0.29 1/h (%CV 5.8)
+    kkill <- 0.29 ; label("Maximum drug-induced cell-kill rate (1/h)") # Table 2 transit compartment: Kmax = 0.29 1/h (%CV 5.8)
 
     # Not reported by Lobo 2002 (ADAPT II fit to mean cell counts; the
     # variance model is not given). Placeholder values for simulation.
@@ -91,7 +91,7 @@ oncology_sdm_lobo_2002 <- function() {
     tau <- exp(ltau)
     ec50 <- exp(lec50)
 
-    drugEffectTumorVol <- kmax*Cc/(ec50 + Cc)
+    drugEffectTumorVol <- kkill*Cc/(ec50 + Cc)
 
     tumor_vol(0) <- tumor_vol0
     d/dt(tumor_vol) <- kng*tumor_vol - transit4*tumor_vol

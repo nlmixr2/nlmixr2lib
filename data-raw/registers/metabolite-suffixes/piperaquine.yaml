@@ -1,0 +1,22 @@
+names:
+- piperaquine
+role: Piperaquine drug-name suffix for the long-acting bisquinoline partner of antimalarial
+  combination models, covering its PK cascade (`depot_piperaquine`, `central_piperaquine`,
+  `peripheral1_piperaquine`), the associated PK parameters (`lka_piperaquine`, `lcl_piperaquine`,
+  `lvc_piperaquine`, `lvp_piperaquine`, `lq_piperaquine`, `ltlag_piperaquine`), the
+  PD and interaction parameters of the piperaquine-driven arm (`lemax_piperaquine`,
+  `lec50_piperaquine`, `hill_piperaquine`, `ec50int_piperaquine`, `hillint_piperaquine`),
+  and the multi-output observation `Cc_piperaquine` with its residual SD (`propSd_piperaquine`).
+source_aliases:
+- alias: x2
+  note: '`x2`, `PQP`, `PPQ` -- Abd-Rahman 2024 Additional file 2 Table S6 / S7 and
+    Additional files 8-9 (`Adx2`, `Acx2`, `Ap1x2`, `kax2`, `CLx2`, `Vcx2`, `Q1x2`,
+    `Vp1x2`, `Tlag2`, `EMAXx2`, `EC50x2`, `hillx2`).'
+  from: bullet
+example_models: AbdRahman_2024_artefenomel_piperaquine.R
+notes: Full INN name (lowercase); see the `artefenomel` entry for why both arms are
+  suffixed. The registry's standalone piperaquine popPK models correctly use bare
+  canonical names because piperaquine is their sole analyte; this suffix must not
+  be retrofitted onto them.
+gloss: canonical piperaquine sibling-drug suffix
+section: K-PD virtual drug compartments

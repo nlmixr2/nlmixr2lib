@@ -1,0 +1,13 @@
+names:
+- haz_seasonal_phase
+type: paper-named-param
+role: Additive phase shift, in years, inside `sin(2 * pi * (TCAL_START + t + haz_seasonal_phase))`;
+  the hazard peaks at calendar time `0.25 - haz_seasonal_phase` (mod 1) years after
+  1 January. Pairs with `haz_seasonal_amp`.
+example_models: Singh_2023_asthma_exacerbation.R
+notes: 'An additive SHIFT inside the sine, not a peak time: do not reuse `tacro` /
+  `ltacro` (the acrophase, the clock hour at which a 24-hour cosine peaks) or `ltcirc_shift`
+  (a 24-hour waveform shift). A source that reports the peak date instead converts
+  it with `phase = 0.25 - t_peak`.'
+gloss: canonical additive phase shift of a 1-year seasonal sine wave on a log hazard
+section: Paper-named mechanistic parameters

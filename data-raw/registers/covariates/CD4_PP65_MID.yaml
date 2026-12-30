@@ -1,0 +1,26 @@
+names:
+- CD4_PP65_MID
+- CD4_PP65_HI
+- CD4_PP65_NR
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary indicators decomposing the baseline CMV-specific
+  cell-mediated immunity assay for the helper-T-cell compartment: the percentage of
+  CD4+ T cells co-expressing the early activation marker CD69 after ex-vivo stimulation
+  with CMV pp65 antigen. `CD4_PP65_MID` = 1 for the `>= 0.5% to < 2%` stratum, `CD4_PP65_HI`
+  = 1 for the `>= 2%` stratum, `CD4_PP65_NR` = 1 when the assay result was not reported.
+  All three are 0 for the `< 0.5%` reference stratum.'
+reference_category: 0 for all three indicators = the `< 0.5%` stratum, which also
+  holds results reported as 'too few cells for analysis' (Song 2024 Table S1.2 footnote
+  a).
+example_models: Song_2024_maribavir_te_resistance.R
+notes: 'Sibling of the `CD8_PP65_MID` / `CD8_PP65_HI` / `CD8_PP65_NR` set (same assay,
+  same cut-points, same `Not reported` convention); see that entry. `Not reported`
+  is a FITTED level with its own coefficient, not a missing-data code: supply `CD4_PP65_NR
+  = 1` for such a subject rather than imputing them into the reference. In SOLSTICE
+  the strata held 131 / 42 / 12 / 46 of 231 patients (reference / middle / high /
+  not reported; Table S1.2). The CD4 and CD8 results were unreported for the same
+  46 patients. Scope: specific; the `0.5%` and `2%` cut-points are assay- and laboratory-specific.'
+gloss: canonical for the baseline CD4+CD69+ pp65-stimulated T-cell category set
+section: Hematology

@@ -1,0 +1,17 @@
+names:
+- bms986166p
+role: 'BMS-986166-P (development code BMT-121795), the active phosphate ester formed
+  by phosphorylation of the prodrug BMS-986166, a selective sphingosine-1-phosphate-1
+  receptor modulator. Used as the metabolite suffix in the joint parent + metabolite
+  popPK model (compartments `depot_bms986166p`, `central_bms986166p`; parameters `lvmax_bms986166p`,
+  `lkm_bms986166p`, `lvc_bms986166p`, `lka_bms986166p`, `ld1_bms986166p`, `lfdepot_bms986166p_<study>`;
+  residual `propSd_bms986166p`; output `Cc_bms986166p`). Founding example: `Bihorel_2021_BMS986166.R`.'
+example_models: Bihorel_2021_BMS986166.R
+notes: 'The suffix keeps the parent''s code with a trailing `p`, as the source paper
+  does, so it reads as "the phosphate of BMS-986166"; the parent itself keeps the
+  unsuffixed canonical names. The `depot_bms986166p` state is a modelling device,
+  not a physical administration: the paper represents pre-systemic phosphorylation
+  by a virtual BMS-986166-P dose equal to the molar BMS-986166 dose times an estimated
+  fraction.'
+gloss: canonical BMS-986166-P phosphorylated-metabolite suffix
+section: Stereoisomer / enantiomer suffixes (Jansson 2008 eflornithine)

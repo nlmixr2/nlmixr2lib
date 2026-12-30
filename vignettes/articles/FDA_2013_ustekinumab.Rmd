@@ -1,0 +1,760 @@
+---
+title: "Ustekinumab (FDA 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ustekinumab (FDA 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("FDA_2013_ustekinumab")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA BLA 125261 SUPPL-103 Approval Package (PDF, 392 pp.)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2013/125261Orig1s103.pdf)
+
+This population pharmacokinetic (PopPK) model was fitted by the **sponsor**
+(Janssen Research & Development) to pooled Phase 3 psoriatic arthritis (PsA)
+trial data and reviewed by the FDA Office of Clinical Pharmacology
+pharmacometrics team (Primary PM Reviewer: Ping Ji, Ph.D.; Secondary PM
+Reviewer: Venkatesh Atul Bhattaram, Ph.D.; signed August 13, 2013; Reference ID
+3357035). The FDA reviewer reproduced and confirmed the sponsor's covariate
+findings and explicitly developed no original pharmacometric models
+(Pharmacometrics Review Section 4.3.3, PDF p. 319).
+
+Three other ustekinumab models are available in `nlmixr2lib` for different
+indications, structures, and data cuts:
+
+* `Aguiar_2021_ustekinumab` (Crohn's disease; two-compartment quasi-equilibrium
+  TMDD model linked to fecal calprotectin).
+* `Marcantonio_2022_ustekinumab` (plaque psoriasis; mechanistic QSP bivalent
+  anti-p40 binding model).
+* `Yarur_2025_ustekinumab` and `Yarur_2025_ustekinumab_*` (inflammatory bowel
+  disease measured by HMSA; two-compartment PopPK plus five logistic
+  exposure-response models).
+
+An earlier published PsA PopPK analysis by Zhu et al. (2010;
+*Int J Clin Pharmacol Ther* 48:830-846) analyzed the Phase 2 trial C0743T10
+(N = 146), whereas the present FDA 2013 model reflects the pooled Phase 3
+PSUMMIT 1 and PSUMMIT 2 trials (N = 927 randomized).
+
+# Population
+
+The sponsor's PopPK analysis pooled serum ustekinumab concentration data from
+two randomized, double-blind, placebo-controlled Phase 3 trials in adult
+patients with active psoriatic arthritis (>=6 months) who had inadequate
+response or intolerance to DMARDs and/or NSAIDs (Pharmacometrics Review
+Table 1, PDF p. 316; Section 3, PDF pp. 316-317):
+
+* **CNTO1275PSA3001 (PSUMMIT 1):** 615 randomized anti-TNF-naive patients
+  (placebo n = 206, 45 mg SC n = 205, 90 mg SC n = 204), dosed at Weeks 0 and 4
+  followed by every 12 weeks (q12w) through Week 88.
+* **CNTO1275PSA3002 (PSUMMIT 2):** 312 randomized patients allowing 50-60%
+  prior anti-TNF exposure (placebo n = 104, 45 mg SC n = 103, 90 mg SC n = 105),
+  dosed at Weeks 0 and 4 followed by q12w through Week 40.
+
+Across both Phase 3 trials (927 randomized; 616 treated in the active
+ustekinumab arms through Week 16, 705 through Week 24 including placebo early
+escape, and 885 through end of reporting period; Clinical Review Table 17, PDF
+p. 137; Statistical Review Tables 2-3, PDF pp. 256-257; Clinical Pharmacology
+Review Table 2.2.4.2, PDF p. 298):
+
+* Mean age was 47.4 years (arm means 46.8-48.2 years, SDs 11.2-12.6 years).
+* Mean body weight was 89.0 kg (arm means 87.5-91.2 kg, SDs 20.6-22.6 kg;
+  standard PopPK reference weight 90 kg; 25.0% >100 kg in Study 3001 and 28.9%
+  >100 kg in Study 3002).
+* Female subjects comprised 48.4% of randomized patients.
+* Race distribution was 97.1% White, 0.5% Black, 1.3% Asian, and 1.0% Other.
+* Anti-ustekinumab antibody (ADA / IR positive) incidence through Week 24 was
+  approximately 6% (40/676 subjects; 6.1% at 45 mg and 6.5% at 90 mg;
+  Pharmacometrics Review Table 1.1.4, PDF p. 311; OCP Review Section 2.5.1,
+  PDF p. 301).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("FDA_2013_ustekinumab"))$population`.
+
+# Source trace
+
+Every parameter and equation in `inst/modeldb/specificDrugs/FDA_2013_ustekinumab.R`
+is traced to the FDA BLA 125261 SUPPL-103 Clinical Pharmacology and
+Pharmacometrics Review (PDF pp. 286-324; internal OCP review pp. 1-41).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (1-cmt SC, first-order absorption) | `depot -> central` | Pharmacometrics Review Section 3, item 1 (PDF p. 317 / OCP p. 35) |
+| Reference body weight | `90 kg` | Pharmacometrics Review Section 3, item 2 (PDF p. 317 / OCP p. 35) |
+| `lka` (`ka`) | `log(4.22)` (`4.22 1/day`) | Pharmacometrics Review Section 3, item 2 (PDF p. 317 / OCP p. 35) |
+| `lvc` (`V/F`) | `log(9.44)` (`9.44 L`) | Pharmacometrics Review Section 3, item 2 (PDF p. 317 / OCP p. 35) |
+| `lcl` (`CL/F`) | `log(0.323)` (`0.323 L/day`) | Pharmacometrics Review Section 3, item 2 (PDF p. 317 / OCP p. 35) |
+| `etalcl` (BSV on `CL/F`) | `log(1 + 0.321^2)` (`0.09807`, 32.1% CV) | Pharmacometrics Review Section 3, item 2 (PDF p. 317 / OCP p. 35) |
+| `propSd` (residual error) | `fixed(0)` | Not reported in BLA 125261 SUPPL-103 review; set to `fixed(0)` |
+| `d/dt(depot) <- -ka * depot` | n/a | Standard 1-compartment first-order SC absorption ODE |
+| `d/dt(central) <- ka * depot - kel * central` | n/a | Standard 1-compartment linear elimination ODE (`kel = cl / vc`) |
+| `Cc <- central / vc` | `mg / L = ug/mL` | Dimensional identity for mg dose and L volume |
+
+# Virtual cohort
+
+Original individual-level Phase 3 data are not publicly available. The
+simulations below use virtual cohorts of 200 subjects per dose arm (45 mg SC
+and 90 mg SC; 400 total subjects) under two dosing schedules:
+
+1. **Single-dose schedule** (45 mg or 90 mg SC at Day 0, observed through Day
+   200) for closed-form verification and single-dose PKNCA (`Cmax`, `Tmax`,
+   `AUC0-inf`, `t1/2`).
+2. **Phase 3 induction + q12w maintenance schedule** (45 mg or 90 mg SC at
+   Weeks 0, 4, 16, 28, and 40, i.e., Days 0, 28, 112, 196, and 280, observed
+   through Week 52 = Day 364) matching PSUMMIT 1 and PSUMMIT 2 (Pharmacometrics
+   Review Table 1, PDF p. 316).
+
+```{r cohort}
+# set.seed() seeds R's RNG, not rxode2's per-thread simulation RNG.
+# All stochastic assertions below are written with thread-independent bounds.
+set.seed(20130920)
+
+n_per_arm <- 200L
+
+make_sd_cohort <- function(n, dose_mg, label, id_offset = 0L) {
+  obs_times <- sort(unique(c(
+    seq(0, 5, by = 0.1),
+    seq(6, 28, by = 1),
+    seq(30, 200, by = 2)
+  )))
+  doses <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    time = 0,
+    evid = 1L,
+    amt = dose_mg,
+    cmt = "depot",
+    treatment = label
+  )
+  obs <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      treatment = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_cohort(n_per_arm, 45, "45 mg SC", id_offset = 0L),
+  make_sd_cohort(n_per_arm, 90, "90 mg SC", id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+make_md_cohort <- function(n, dose_mg, label, id_offset = 0L) {
+  dose_times <- c(0, 28, 112, 196, 280)
+  # Include exact pre-dose trough times (1e-3 day before each subsequent dose)
+  # plus dense post-dose sampling in the steady-state q12w interval [280, 364].
+  obs_times <- sort(unique(c(
+    0,
+    seq(1, 27, by = 2),
+    27.999,
+    28 + seq(0.25, 4, by = 0.75),
+    seq(34, 110, by = 2),
+    111.999,
+    112 + seq(0.25, 4, by = 0.75),
+    seq(118, 194, by = 2),
+    195.999,
+    seq(200, 278, by = 4),
+    279.999,
+    280 + seq(0, 5, by = 0.1),
+    seq(286, 362, by = 2),
+    364,
+    # Exact Weeks 12, 16, 20, 24 sampling days (Days 84, 112-predose, 140, 168)
+    84, 140, 168
+  )))
+  doses <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = dose_times
+  ) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "depot",
+      treatment = label
+    )
+  obs <- tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      treatment = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_md <- dplyr::bind_rows(
+  make_md_cohort(n_per_arm, 45, "45 mg SC", id_offset = 0L),
+  make_md_cohort(n_per_arm, 90, "90 mg SC", id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+## Typical-value closed-form verification
+
+First, we solve the typical-value model (`rxode2::zeroRe()`) on a single-dose
+subject per arm and verify the ODE integration against the exact analytic
+Bateman solution for a one-compartment first-order absorption model:
+
+$$C(t) = \frac{\text{Dose} \cdot k_a}{V/F \cdot (k_a - k_{el})} \left(e^{-k_{el} t} - e^{-k_a t}\right)$$
+
+```{r simulate-typical}
+mod_tv <- rxode2::zeroRe(mod)
+
+sim_tv_45 <- rxode2::rxSolve(
+  mod_tv,
+  events = make_sd_cohort(1L, 45, "45 mg SC", id_offset = 0L),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = "45 mg SC", dose_mg = 45)
+
+sim_tv_90 <- rxode2::rxSolve(
+  mod_tv,
+  events = make_sd_cohort(1L, 90, "90 mg SC", id_offset = 0L),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = "90 mg SC", dose_mg = 90)
+
+sim_tv <- dplyr::bind_rows(sim_tv_45, sim_tv_90)
+
+ka_tv <- 4.22
+vc_tv <- 9.44
+cl_tv <- 0.323
+kel_tv <- cl_tv / vc_tv
+
+sim_tv <- sim_tv |>
+  dplyr::mutate(
+    Cc_analytic = (dose_mg * ka_tv / (vc_tv * (ka_tv - kel_tv))) *
+      (exp(-kel_tv * time) - exp(-ka_tv * time))
+  )
+
+post_zero <- sim_tv[sim_tv$time > 0, ]
+max_rel_err <- max(abs(post_zero$Cc / post_zero$Cc_analytic - 1))
+stopifnot(max_rel_err < 1e-6) # measured 6.8e-9 on numeric ODE path
+
+tv_tmax <- log(ka_tv / kel_tv) / (ka_tv - kel_tv)
+tv_thalf <- log(2) / kel_tv
+tv_auc45 <- 45 / cl_tv
+tv_auc90 <- 90 / cl_tv
+
+# Verify exact 2-fold dose proportionality across all positive times
+c45 <- post_zero$Cc[post_zero$treatment == "45 mg SC"]
+c90 <- post_zero$Cc[post_zero$treatment == "90 mg SC"]
+stopifnot(max(abs(c90 / c45 - 2)) < 1e-6) # measured 1.2e-8 on numeric ODE path
+
+tibble::tibble(
+  Metric = c(
+    "Max relative ODE error vs. closed-form Bateman solution",
+    "Typical-value elimination half-life (day)",
+    "Typical-value single-dose Tmax (day)",
+    "Typical-value single-dose AUC0-inf, 45 mg (ug*day/mL)",
+    "Typical-value single-dose AUC0-inf, 90 mg (ug*day/mL)"
+  ),
+  Value = c(
+    formatC(max_rel_err, format = "e", digits = 2),
+    sprintf("%.2f", tv_thalf),
+    sprintf("%.2f", tv_tmax),
+    sprintf("%.1f", tv_auc45),
+    sprintf("%.1f", tv_auc90)
+  )
+) |>
+  knitr::kable(
+    caption = "Deterministic typical-value verification against closed-form one-compartment kinetics."
+  )
+```
+
+## Stochastic cohort simulations
+
+Next, we simulate the 200-subject-per-arm virtual cohorts with between-subject
+variability on `CL/F` (`32.1%` CV) under both the single-dose and Phase 3
+induction + q12w maintenance regimens.
+
+```{r simulate-stochastic}
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_md <- rxode2::rxSolve(
+  mod,
+  events = events_md,
+  keep = c("treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_sd$Cc)))
+stopifnot(all(!is.na(sim_md$Cc)))
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)))
+stopifnot(all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)))
+```
+
+# Replicate published figures
+
+## Concentration-time profile through Week 52 (Phase 3 PsA regimen)
+
+The Phase 3 PSUMMIT 1 and PSUMMIT 2 trials administered 45 mg or 90 mg SC at
+Weeks 0 and 4 followed by q12w maintenance (Weeks 16, 28, 40). Clinical
+Pharmacology Review Section 2.2.3 (PDF p. 294) and the approved labeling
+(Section 12.3, PDF p. 22) report dose proportionality between 45 mg and 90 mg,
+no accumulation over time during q12w dosing, attainment of steady state by
+Week 28, and mean steady-state trough serum concentrations of `0.31 ug/mL`
+(45 mg) and `0.64 ug/mL` (90 mg).
+
+```{r figure-vpc-md, fig.width = 7, fig.height = 4.2}
+vpc_md <- sim_md |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    week = time / 7
+  ) |>
+  dplyr::group_by(treatment, week) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ref_trough <- tibble::tibble(
+  treatment = c("45 mg SC", "90 mg SC"),
+  trough_ref = c(0.31, 0.64)
+)
+
+ggplot2::ggplot(vpc_md, ggplot2::aes(x = week, y = Q50)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = Q05, ymax = Q95),
+    fill = "#4E79A7",
+    alpha = 0.25
+  ) +
+  ggplot2::geom_line(color = "#2C5985", linewidth = 0.8) +
+  ggplot2::geom_hline(
+    data = ref_trough,
+    ggplot2::aes(yintercept = trough_ref),
+    linetype = "dashed",
+    color = "#E15759",
+    linewidth = 0.6
+  ) +
+  ggplot2::facet_wrap(~treatment, scales = "free_y") +
+  ggplot2::scale_x_continuous(breaks = seq(0, 52, by = 8)) +
+  ggplot2::labs(
+    x = "Time (weeks)",
+    y = "Serum ustekinumab concentration (ug/mL)",
+    title = "Simulated Phase 3 PsA dosing (Weeks 0, 4, then q12w)",
+    subtitle = "Solid line: median; shaded band: 5th-95th percentiles (n = 200/arm); dashed line: published mean SS trough",
+    caption = "Reference steady-state trough concentrations (0.31 and 0.64 ug/mL) from OCP Review Section 2.2.3 (PDF p. 294)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Exposure distributions vs. Figures 1.1.2b and 1.1.2d
+
+Pharmacometrics Review Figures 1.1.2b and 1.1.2d (also shown as Clinical
+Pharmacology Review Figures 2.2.4.1b and 2.2.4.1d, PDF pp. 296-297 and
+309-310) display box plots of individual steady-state AUC (note that the review
+plot y-axis is printed as `mg d/mL` where `ug*day/mL` = `mg*day/L` is the true
+unit) and average trough concentration across Weeks 12, 16, 20, and 24
+(`Ctrough`) for 45 mg and 90 mg SC stratified by baseline weight (`<=100 kg`
+and `>100 kg`). Because the review does not print the body-weight covariate
+equation or exponent, the simulated 90 kg typical-patient distribution below is
+shown alongside the visually read `<=100 kg` and `>100 kg` subgroup medians
+from Figures 1.1.2b and 1.1.2d to illustrate how the typical 90 kg prediction
+bridges the two weight strata.
+
+```{r figure-1-1-2bd, fig.width = 7, fig.height = 4.2}
+# Per-subject steady-state AUC0-tau = Dose / CL_i and average Weeks 12, 16, 20, 24 Cc
+subj_cl <- sim_md |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    cl_i = dplyr::first(cl),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    dose_mg = ifelse(treatment == "45 mg SC", 45, 90),
+    auc_ss = dose_mg / cl_i
+  )
+
+w_days <- c(84, 111.999, 140, 168)
+subj_ctrough <- sim_md |>
+  dplyr::filter(time %in% w_days) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    ctrough_w12_24 = mean(pmax(Cc, 0)),
+    .groups = "drop"
+  )
+
+exp_df <- dplyr::left_join(subj_cl, subj_ctrough, by = c("id", "treatment")) |>
+  tidyr::pivot_longer(
+    cols = c(auc_ss, ctrough_w12_24),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric_label = dplyr::case_when(
+      metric == "auc_ss" ~ "AUC (ug*day/mL) [cf. Fig 1.1.2b]",
+      metric == "ctrough_w12_24" ~ "Mean W12-W24 Cc (ug/mL) [cf. Fig 1.1.2d]"
+    )
+  )
+
+# Visual subgroup medians read from Figures 1.1.2b and 1.1.2d (PDF pp. 309-310)
+obs_medians <- tibble::tibble(
+  treatment = rep(c("45 mg SC", "90 mg SC"), each = 4),
+  metric_label = rep(
+    c(
+      "AUC (ug*day/mL) [cf. Fig 1.1.2b]",
+      "AUC (ug*day/mL) [cf. Fig 1.1.2b]",
+      "Mean W12-W24 Cc (ug/mL) [cf. Fig 1.1.2d]",
+      "Mean W12-W24 Cc (ug/mL) [cf. Fig 1.1.2d]"
+    ),
+    times = 2
+  ),
+  weight_stratum = rep(c("Observed <=100 kg median", "Observed >100 kg median"), times = 4),
+  obs_val = c(
+    150, 100, 1.4, 0.95,
+    320, 190, 2.7, 1.6
+  )
+)
+
+ggplot2::ggplot(exp_df, ggplot2::aes(x = treatment, y = value)) +
+  ggplot2::geom_boxplot(fill = "#A0CBE8", color = "#2C5985", width = 0.45, outlier.alpha = 0.4) +
+  ggplot2::geom_point(
+    data = obs_medians,
+    ggplot2::aes(y = obs_val, shape = weight_stratum, color = weight_stratum),
+    size = 3,
+    position = ggplot2::position_dodge(width = 0.35)
+  ) +
+  ggplot2::facet_wrap(~metric_label, scales = "free_y") +
+  ggplot2::scale_color_manual(values = c("#E15759", "#F28E2B")) +
+  ggplot2::labs(
+    x = "Dose group",
+    y = "Exposure",
+    shape = "Review Figure 1.1.2b/d",
+    color = "Review Figure 1.1.2b/d",
+    title = "Simulated 90 kg exposure distributions vs. Figures 1.1.2b and 1.1.2d",
+    caption = "Replicates Figures 1.1.2b and 1.1.2d (2.2.4.1b and 2.2.4.1d) of BLA 125261 SUPPL-103 (PDF pp. 309-310)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We run `PKNCA` on both the single-dose simulation (`start = 0`, `end = Inf`:
+`Cmax`, `Tmax`, `AUC0-inf`, `t1/2`) and the steady-state q12w interval of the
+Phase 3 regimen (`start = 280`, `end = 364` days, i.e., Weeks 40-52: `Cmax`,
+`Cmin`, `AUClast`, `Cav`).
+
+```{r pknca}
+# 1. Single-dose PKNCA
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 anchor row
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# 2. Steady-state q12w PKNCA (Week 40 to Week 52: days 280 to 364)
+sim_md_nca <- sim_md |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_md_nca <- dplyr::bind_rows(
+  sim_md_nca,
+  sim_md_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_md_df <- events_md |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_md_obj <- PKNCA::PKNCAconc(
+  sim_md_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_md_obj <- PKNCA::PKNCAdose(
+  dose_md_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 280,
+  end = 364,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_md_obj, dose_md_obj, intervals = intervals_ss)
+)
+
+# Combine single-dose and steady-state summaries for inspection
+nca_sd_summary <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(Regimen = "Single dose")
+
+nca_ss_summary <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(Regimen = "Steady state (q12w, W40-W52)")
+
+dplyr::bind_rows(nca_sd_summary, nca_ss_summary) |>
+  dplyr::mutate(
+    Parameter = nlmixr2lib::ncaParamLabel(
+      PPTESTCD,
+      units = c(
+        cmax = "ug/mL",
+        cmin = "ug/mL",
+        cav = "ug/mL",
+        tmax = "day",
+        aucinf.obs = "ug*day/mL",
+        auclast = "ug*day/mL",
+        half.life = "day"
+      )
+    )
+  ) |>
+  dplyr::select(Regimen, treatment, Parameter, median, q05, q95) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Median" = median,
+    "5th pct" = q05,
+    "95th pct" = q95
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "PKNCA summary of simulated single-dose and steady-state q12w ustekinumab exposures (n = 200 per arm)."
+  )
+```
+
+## Comparison against published NCA
+
+Clinical Pharmacology Review Section 2.2.3 (PDF p. 294) and the approved
+STELARA labeling (Section 12.3, PDF p. 22) report single-dose median `Tmax`
+(`13.5 days` after 45 mg SC and `7.0 days` after 90 mg SC in psoriasis;
+`8.5 days` after 90 mg SC in healthy subjects), elimination half-life (`14-46`
+days; midpoint ~`21` days in typical IgG1 range), and mean steady-state trough
+serum concentrations (`0.31 ug/mL` for 45 mg q12w and `0.64 ug/mL` for 90 mg
+q12w). In addition, Pharmacometrics Review Figure 1.1.2b (PDF p. 309) provides
+the Phase 3 PsA steady-state AUC boxplots (~`137` and `285 ug*day/mL`
+weight-pooled across the `<=100 kg` and `>100 kg` strata).
+
+```{r nca_compare}
+# Combine single-dose (tmax, half.life, aucinf.obs) and steady-state (cmin)
+# PKNCA results into one frame for ncaComparisonTable().
+nca_combined_res <- dplyr::bind_rows(
+  as.data.frame(nca_sd$result) |>
+    dplyr::filter(PPTESTCD %in% c("tmax", "aucinf.obs", "half.life")),
+  as.data.frame(nca_ss$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmin"))
+)
+
+published <- tibble::tribble(
+  ~treatment, ~tmax, ~aucinf.obs, ~cmin,
+  "45 mg SC", 13.5,  139.3,       0.31,
+  "90 mg SC",  7.0,  278.6,       0.64
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_combined_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    tmax = "day",
+    aucinf.obs = "ug*day/mL",
+    cmin = "ug/mL"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (PKNCA median, n = 200/arm) vs. reference PK metrics.",
+    "Reference Tmax and steady-state Cmin are from OCP Review Section 2.2.3",
+    "(PDF p. 294); reference AUC0-inf is the typical-value Dose/(CL/F) benchmark",
+    "(matching the weight-pooled medians of Figure 1.1.2b, PDF p. 309).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Thread-independent validation assertions (Pattern 12):
+# 1. Median simulated AUC0-inf sits within 15% of Dose/CL (expected ~0% bias;
+#    BSV on CL is 32.1%, so SE of median across n=200 is ~2.8%).
+med_auc <- nca_sd_summary |> dplyr::filter(PPTESTCD == "aucinf.obs")
+stopifnot(abs(med_auc$median[med_auc$treatment == "45 mg SC"] / tv_auc45 - 1) < 0.15)
+stopifnot(abs(med_auc$median[med_auc$treatment == "90 mg SC"] / tv_auc90 - 1) < 0.15)
+
+# 2. Median simulated half-life sits squarely inside the review's 14-46 day range
+#    and within 15% of the typical 20.26 day value.
+med_thalf <- nca_sd_summary |> dplyr::filter(PPTESTCD == "half.life")
+stopifnot(all(med_thalf$median > 14 & med_thalf$median < 46))
+stopifnot(all(abs(med_thalf$median / tv_thalf - 1) < 0.15))
+
+# 3. Median simulated steady-state Cmin (Weeks 40-52) sits within 25% of the
+#    published steady-state trough means (0.31 and 0.64 ug/mL; typical-value
+#    predictions are 0.288 and 0.575 ug/mL, -7% and -10%).
+med_cmin <- nca_ss_summary |> dplyr::filter(PPTESTCD == "cmin")
+stopifnot(abs(med_cmin$median[med_cmin$treatment == "45 mg SC"] / 0.31 - 1) < 0.25)
+stopifnot(abs(med_cmin$median[med_cmin$treatment == "90 mg SC"] / 0.64 - 1) < 0.25)
+```
+
+As shown in the comparison table:
+
+* **`AUC0-inf` and steady-state `Cmin`** agree closely with both the
+  typical-value `Dose/(CL/F)` benchmark (`139.3` and `278.6 ug*day/mL`,
+  consistent with the weight-pooled medians of Figure 1.1.2b) and the published
+  steady-state trough concentrations (`0.31` and `0.64 ug/mL`; typical-value
+  simulated troughs are `0.29` and `0.58 ug/mL`, within ~10%).
+* **Elimination half-life** (`~20.3 days`) falls squarely inside the `14-46`
+  day range reported in OCP Review Section 2.2.3 (PDF p. 294).
+* **`Tmax` is starred (`*`)** (`~1.2 days` simulated vs. `13.5` and `7.0 days`
+  reported in single-dose psoriasis studies). This discrepancy is driven
+  directly by the verbatim printed `ka = 4.22 1/day` estimate in Pharmacometrics
+  Review Section 3, item 2 (PDF p. 317), and is documented without parameter
+  tuning in the section below.
+
+# Assumptions and deviations
+
+1. **Omitted significant covariates (`WT` and `ADA_POS`):** Pharmacometrics
+   Review Section 3, item 3 (PDF p. 317) and Forest Plot Figure 1.1.1 (PDF
+   p. 307; also Figures 1 and 2.3.1.1a) confirm that higher body weight and the
+   presence of anti-ustekinumab antibodies (`IR positive`, ~6% incidence)
+   increase ustekinumab `CL/F` (and Clinical Review Section 4.4.3, PDF p. 112,
+   notes both for `CL/F` and `V/F`). However, the FDA review prints neither the
+   covariate equations (e.g., power vs. linear scaling around 90 kg) nor any
+   numeric covariate coefficients. Per library provenance standards, no
+   unreported covariate equations or coefficients were invented; the model
+   therefore predicts a typical 90 kg, ADA-negative PsA patient, and `WT`,
+   `ADA_POS`, and all non-significant screened covariates are documented in
+   `covariatesDataExcluded`.
+2. **Unreported random effects on `V/F` and `ka`:** Only the between-subject
+   variability on `CL/F` (`32.1%` CV) is reported in Pharmacometrics Review
+   Section 3, item 2 (PDF p. 317). Whether BSV was estimated on `V/F` or `ka`
+   (or fixed to zero) is not stated in the review, so only `etalcl` is encoded.
+3. **Unreported residual unexplained variability:** Neither the residual error
+   structure nor its magnitude is printed anywhere in BLA 125261 SUPPL-103.
+   `propSd` is encoded as `fixed(0)` so simulations reflect structural and
+   between-subject variability without inventing an assay error term.
+4. **Verbatim transcription of `ka = 4.22 1/day` and `Tmax` discrepancy:**
+   Pharmacometrics Review Section 3, item 2 (PDF p. 317) explicitly prints
+   `ka = 4.22 1/day`, which implies a single-dose `Tmax` of `1.15 days`
+   (`ln(4.22 / 0.0342) / (4.22 - 0.0342)`) rather than the `7-13.5 day` median
+   `Tmax` reported in intensive single-dose psoriasis and healthy-volunteer
+   studies (OCP Review Section 2.2.3, PDF p. 294). This may reflect sparse
+   trough-dominated sampling in the Phase 3 PsA trials or a 10-fold decimal
+   typographical error in the review prose (a value of `0.422 1/day` would
+   yield `Tmax = 6.5 days`). Because `4.22 1/day` is the only printed value in
+   the source, it is transcribed verbatim without tuning; `AUC0-inf`, `t1/2`,
+   and q12w trough concentrations are insensitive to `ka`.
+5. **Axis unit label in Figures 1.1.2b and 2.2.4.1b:** The FDA review box plots
+   label the AUC y-axis as `AUC (mg d/mL)`, whereas `Dose / (CL/F) = 45 mg /
+   0.323 L/day = 139.3 mg*day/L = 139.3 ug*day/mL` confirms the true plotted
+   units are `ug*day/mL` (`mg*day/L`).
+6. **Unextractable exposure-response model:** Pharmacometrics Review Section 3
+   (PDF pp. 317-318) qualitatively summarizes the sponsor's population
+   exposure-response analysis for ACR 20, ACR 50, and ACR 70 responses (Figure
+   3), but prints no structural equations, link function, or parameter
+   estimates; therefore only the PopPK model can be implemented. Section 4.3.3
+   (PDF p. 319) confirms that no original models were developed by the FDA
+   reviewer.
+7. **Literature / erratum check:** As of 2026-12-25, the FDA Drugs@FDA approval
+   package for BLA 125261 SUPPL-103 (`125261Orig1s103.pdf`, Reference ID
+   3357035) is the sole source of record for these estimates; no FDA correction
+   addendum to the 2013 Clinical Pharmacology / Pharmacometrics Review is
+   appended.

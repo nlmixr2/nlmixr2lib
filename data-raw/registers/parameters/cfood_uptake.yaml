@@ -1,0 +1,27 @@
+names:
+- cfood_uptake
+- cfood_depur
+type: paper-named-param
+role: Measured concentration of the xenobiotic in the external medium (food, water
+  or soil) during the uptake phase (`cfood_uptake`) and after transfer to uncontaminated
+  medium (`cfood_depur`), in the model's concentration units. They are the exposure
+  inputs of a `kassim * cfood - kel * central` model, not estimates, and are carried
+  as `fixed()` scenario parameters so a user can override them to simulate another
+  exposure.
+source_aliases:
+- alias: CEu
+  note: '`CEu`, `CEd` -- Skip 2014 Table 1 (''external metal concentration in the
+    uptake / decontamination phase'').'
+  from: bullet
+example_models:
+- Skip_2014_cadmium.R
+- Skip_2014_nickel.R
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+notes: Ratified 2026-11-25 with `lkassim`. The `food` token is kept even when the
+  medium is water or soil, so that every exposure-concentration input of this model
+  family shares one stem. A non-zero `cfood_depur` is what lets the body concentration
+  settle at `cfood_depur * kassim_depur / kel_depur` instead of decaying to zero.
+gloss: canonical external (food / medium) exposure concentrations of an uptake-depuration
+  experiment
+section: Paper-named mechanistic parameters

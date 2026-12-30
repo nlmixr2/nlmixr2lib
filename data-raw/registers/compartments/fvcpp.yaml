@@ -1,0 +1,24 @@
+names:
+- fvcpp
+role: Forced vital capacity expressed as a percentage of a reference-equation predicted
+  value -- the primary efficacy endpoint of the fibrosing interstitial-lung-disease
+  trials (INPULSIS-1/2, SENSCIS, INBUILD, InPedILD) and the basis of nintedanib's
+  approved labelling in adults and children.
+source_aliases:
+- alias: FVCpp
+  note: '`FVC%pred`, `FVCpp`, `FVC (% predicted)`.'
+  from: header
+example_models:
+- Hartmann_2026_nintedanib_adult_fvcpp.R
+- Hartmann_2026_nintedanib_fvcpp.R
+- Walker_2023_efzofitimod_fvcpp.R
+notes: The direct FVC sibling of `fev1pp` -- same percent-of-predicted construct,
+  different spirometric volume (vital capacity rather than one-second expiratory volume).
+  Dimensionless, and **not** interconvertible with an absolute FVC volume without
+  the reference equation, for the same reason `fev1pp` is not interconvertible with
+  `FEV1`. Registered lowercase to match `fev1pp` rather than the uppercase `FEV1`
+  form, because the percent-predicted endpoints are written lowercase throughout the
+  register. Distinct from `fvcz`, which standardises the same measurement for age,
+  sex and height as a Z-score.
+gloss: canonical FVC percent predicted
+section: Paper-specific PD-endpoint output states

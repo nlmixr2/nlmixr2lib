@@ -62,11 +62,11 @@ The same information is available programmatically via
 | `lka` (ka) | `fixed(log(0.533))` 1/h | ESM 1 Table A ('0.533 (Fixed)'); ESM 1 text: fixed to the Kvist 2001 estimate |
 | `lclint` (CLint) | `log(42.3)` L/h | ESM 1 Table A (RSE 5%); equation 2 |
 | `lvc` (V) | `log(1080)` L | ESM 1 Table A (RSE 4%); equation 5 |
-| `lqh` (Q) | `fixed(log(36))` L/h | ESM 1 text below equation 5: 'hepatic plasma flow of 36 L/h' |
+| `lq_liver` (Q) | `fixed(log(36))` L/h | ESM 1 text below equation 5: 'hepatic plasma flow of 36 L/h' |
 | `etalclint` | 0.17293 | ESM 1 Table A, 'Interindividual variability in CL' 43.5%; `log(1 + 0.435^2)` |
 | `propSd` | 0.156 | ESM 1 Table A, 'Residual proportional error' 15.6% |
-| `cl <- qh * clint / (qh + clint)` | n/a | ESM 1 equation 3 |
-| `fh <- qh / (qh + clint)`; `f(depot) <- fh` | n/a | ESM 1 equation 4 |
+| `cl <- q_liver * clint / (q_liver + clint)` | n/a | ESM 1 equation 3 |
+| `fh <- q_liver / (q_liver + clint)`; `f(depot) <- fh` | n/a | ESM 1 equation 4 |
 | `d/dt(depot)`, `d/dt(central)`, `kel <- cl / vc` | n/a | ESM 1 equations 6 and 7 |
 | `Cc <- 1000 * central / vc` | n/a | Dose in mg and V in L; x 1000 gives the reported ug/L |
 | `Cc ~ prop(propSd)` | n/a | ESM 1 text: 'proportional error model' |
@@ -83,7 +83,7 @@ mod <- readModelDb("Vos_2025_nortriptyline")
 ini_df <- rxode2::rxode(mod)$iniDf
 theta <- setNames(ini_df$est, ini_df$name)
 clint_tv <- exp(theta[["lclint"]])
-qh_tv <- exp(theta[["lqh"]])
+qh_tv <- exp(theta[["lq_liver"]])
 vc_tv <- exp(theta[["lvc"]])
 cl_tv <- qh_tv * clint_tv / (qh_tv + clint_tv)
 f_tv <- qh_tv / (qh_tv + clint_tv)
@@ -179,11 +179,11 @@ dose.
 ```{r ebe-helpers}
 conc_single_dose <- function(eta, t, dose, theta) {
   clint <- exp(theta[["lclint"]] + eta)
-  qh <- exp(theta[["lqh"]])
+  q_liver <- exp(theta[["lq_liver"]])
   vc <- exp(theta[["lvc"]])
   ka <- exp(theta[["lka"]])
-  kel <- qh * clint / (qh + clint) / vc
-  f <- qh / (qh + clint)
+  kel <- q_liver * clint / (q_liver + clint) / vc
+  f <- q_liver / (q_liver + clint)
   1000 * f * dose * ka / (vc * (ka - kel)) * (exp(-kel * t) - exp(-ka * t))
 }
 

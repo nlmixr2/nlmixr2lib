@@ -1,0 +1,22 @@
+names:
+- CONMED_CCB
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was receiving a calcium-channel blocker (CCB) as a co-medication
+  during the study, 0 = no CCB. Captures the documented CYP3A4-inhibition CCB-tacrolimus
+  interaction (CCBs reduce tacrolimus apparent oral clearance because amlodipine,
+  diltiazem, and verapamil inhibit CYP3A4 in the gut wall and liver where tacrolimus
+  is metabolised).
+reference_category: 0 (no CCB).
+example_models:
+- Passey_2011_tacrolimus.R
+- Saqr_2024_tacrolimus.R
+- Eissing_2027_finerenone_ntprobnp.R
+notes: Scope promoted from specific to general on 2026-12-24 when the FINEARTS-HF
+  NT-proBNP model reused it as a heart-failure baseline covariate; the CCB class indicator
+  is not intrinsically tied to the tacrolimus CYP3A4 interaction. The magnitude of
+  any CCB effect is drug-pair specific, so re-estimate rather than transport a coefficient
+  between models.
+gloss: canonical for concomitant calcium-channel blocker coadministration indicator
+section: Formulation / assay / study

@@ -1,0 +1,20 @@
+names:
+- tgn
+role: 6-thioguanine nucleotides (6-TGN), the active cytotoxic metabolites of 6-mercaptopurine
+  (6MP). Formed intracellularly along the thiopurine salvage pathway and incorporated
+  into DNA, 6-TGN is the moiety responsible for 6MP's antileukemic effect and for
+  its dose-limiting myelosuppression during maintenance therapy of childhood acute
+  lymphoblastic leukemia. Carried as an apparent central metabolite compartment `central_tgn`
+  (with `Cc_tgn`, `lcl_tgn`, `lvc_tgn`, `etalcl_tgn`, `addSd_tgn`) in first-order
+  6MP PK models. Distinct from the red-cell concentration state `rbc_tgn` (rbcCompartmentRegex),
+  which carries the same analyte per unit of red-cell volume rather than as an apparent
+  central amount.
+source_aliases:
+- alias: TGN
+  note: '`6-TGN`, `6-TGNs`, `TGN`, `E-TGN`.'
+  from: header
+example_models:
+- Hawwa_2008_mercaptopurine.R
+- Jost_2020_mercaptopurine.R
+gloss: canonical 6-thioguanine-nucleotide suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,29 @@
+names:
+- AUC_ICLEPERTIN
+type: continuous
+scope: specific
+units: nmol*h/L
+description: Individual iclepertin (BI 425809, GlyT1 inhibitor) area under the plasma
+  concentration-time curve over the once-daily 24 h dosing interval at steady state
+  (AUCtau,ss), used as the exposure driver of the semi-mechanistic hemoglobin model.
+  Hanke 2026 derives it from the empirical Bayes estimates of the companion population
+  PK model, applies it from the first dose (iclepertin steady state is reached quickly
+  relative to the ~126-day red-cell lifespan) and sets it to zero 48 h after the last
+  dose. Step-wise time-varying; 0 for placebo.
+source_aliases:
+- alias: AUCSS
+  note: '`AUCSS` -- Hanke 2026 NONMEM control stream (Supplementary Material section
+    4). No value transformation.'
+  from: bullet
+example_models:
+- Hanke_2026_iclepertin_hemoglobin.R
+- Hanke_2026_iclepertin.R
+notes: 'Reference: enters an Emax inhibition `Emax * AUC_ICLEPERTIN / (AUC50 + AUC_ICLEPERTIN)`
+  on the MCH production rate, with AUC50 = 43500 nmol*h/L (Hanke 2026 Table 2). Specific
+  scope; iclepertin-specific. Member of the `AUC_<DRUG>` family (`AUC_BTP` for bitopertin
+  is the same GlyT1-inhibitor hemoglobin use, but in `mg*h/L`), spelled out per the
+  standing rule for new canonicals. Typical Phase II CIAS value at 10 mg once daily:
+  geometric mean 4020 nmol*h/L (64.5% CV), Hanke 2026 Supplementary Table S3; Phase
+  III CONNEX individual exposures spanned 465-19202 nmol*h/L.'
+gloss: canonical for iclepertin steady-state AUC over the 24 h dosing interval
+section: Drug exposure metrics

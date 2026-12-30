@@ -1,0 +1,9 @@
+names:
+- lgap_acr50
+type: paper-named-param
+role: Log-transformed link-scale threshold increment from ACR20 to ACR50.
+example_models:
+- Menon_2025_tofacitinib_acr.R
+- Williams_2016_rituximab_acr.R
+gloss: canonical log-transformed link-scale threshold increment from ACR20 to ACR50
+section: Paper-named mechanistic parameters

@@ -1,0 +1,29 @@
+names:
+- AUC_INH
+type: continuous
+scope: specific
+units: umol*h/L
+description: 'Per-subject steady-state area under the plasma isoniazid concentration-time
+  curve from 0 to 24 h under once-daily first-line tuberculosis therapy. Supplied
+  as a static (time-fixed) per-subject exposure column to a pharmacodynamic model
+  that consumes an upstream population PK analysis without instantiating a PK ODE;
+  in the founding model it is the individual empirical Bayes AUC0-24 from the companion
+  isoniazid popPK model of the same cohort. Units: in the founding model (the Kloprogge
+  2020 PK data were molar). Convert from mg*h/L with the isoniazid molecular weight
+  137.14 g/mol (`AUC_umol = AUC_mg * 1000 / 137.14`). Document per-model via `covariateData[[AUC_INH]]$units`.'
+source_aliases:
+- alias: AUCinh
+  note: '`AUCinh` -- Kloprogge 2020 Supplementary S2 Table row `LAM_AUCinh` (''effect
+    of AUC isoniazid of LAM''); same orientation, no value transformation.'
+  from: bullet
+example_models: Kloprogge_2020_hrze_bacterialload.R
+notes: 'Reference: used as an exponential effect centred on a cohort median, `exp(theta
+  * (AUC_INH - median))`. Reference value observed: 137.3 umol*h/L (Kloprogge 2020
+  PK-cohort median 18.83 mg*h/L). Member of the `AUC_<DRUG>` family, which `AUC_EMPA`''s
+  Notes declare extensible; sibling of `AUC_RIF` from the same model. The upstream
+  model that generates this column is `modellib(''Kloprogge_2020_isoniazid'')` (dose
+  / CL at steady state). Distinct from an AUC/MIC ratio: Kloprogge 2020 also tested
+  isoniazid AUC0-24/MIC in the MIC subset, which should get a separate canonical if
+  a model ever retains it.'
+gloss: canonical for steady-state isoniazid AUC over the 24 h dosing interval
+section: Drug exposure metrics

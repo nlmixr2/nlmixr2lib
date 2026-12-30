@@ -1,0 +1,32 @@
+names:
+- UPRO_BL
+type: continuous
+scope: specific
+units: g/day
+description: 'Baseline (pre-treatment) total urinary protein excretion over 24 hours,
+  the "daily urinary protein excretion" or "proteinuria" reported by glomerular-disease
+  trials. Measured from a timed 24-hour urine collection (or, where a paper says so,
+  estimated from a spot urine protein-to-creatinine ratio) and expressed as mass per
+  day. Time-fixed at baseline; in an MBMA it is the study arm''s median or mean baseline
+  rather than a single patient''s value. Units: Document per-model via `covariateData[[UPRO_BL]]$units`;
+  a source in mg/day converts by dividing by 1000.'
+source_aliases:
+- alias: Baseline
+  note: '`Baseline` / `daily urinary protein excretion at baseline` -- Yu 2022 Equation
+    7 and Results.'
+  from: bullet
+example_models:
+- Yu_2022_igaNephropathy_mbma.R
+- LarrosaGarcia_2025_rituximab.R
+notes: 'Reference: continuous baseline. Reference values observed: 1.82 g/day (Yu
+  2022 centring value, close to the median arm baseline of its 40 IgA-nephropathy
+  trials). Member of the `<MARKER>_BL` baseline family (`FERRITIN_BL`, `BMD_BL`, `HGB_BL`,
+  `QTC_BL`). Distinct from `UACR` (urine ALBUMIN-to-creatinine ratio, mg/g) and from
+  a protein-to-creatinine ratio (UPCR, g/g): total protein includes non-albumin proteins,
+  and a ratio is dimensionally different from a daily excretion rate, so none of the
+  three may be substituted for another without the paper''s own conversion. The time-varying
+  protein-to-creatinine ratio is registered as `UPCR`; a future model using baseline
+  UPCR should register its sibling `UPCR_BL` rather than overload this name. The paired
+  change-from-baseline endpoint is the `uprocfb` output in `compartment-names.md`.'
+gloss: canonical for baseline 24-hour urinary protein excretion
+section: Renal / hepatic function

@@ -1,0 +1,25 @@
+names:
+- TCAL_START
+type: continuous
+scope: general
+units: year
+description: 'Time of the calendar year at model time 0, expressed as a fraction of
+  a year since 1 January (0 = 1 January, 0.25 = early April, 0.5 = early July, 0.75
+  = early October). The calendar time at model time `t` (in years) is `TCAL_START
+  + t`, which is the argument of a seasonal function of the form `sin(2 * pi * (TCAL_START
+  + t + phase))`. Per-subject time-fixed: it records when the subject started treatment.
+  Units: year, on [0, 1).'
+example_models: Singh_2023_asthma_exacerbation.R
+notes: 'Reference: enters as an argument to a periodic function with a 1-year period;
+  the per-model reference is the phase parameter of that function. The seasonal analogue
+  of `TCLOCK`. They differ in two ways: the period (1 year rather than 24 hours) and
+  the encoding (a per-subject START value to which the model adds its own elapsed
+  time, rather than a per-record clock reading). A source that instead records the
+  calendar date of each observation can still populate `TCAL_START` as the fraction
+  of the year at the subject''s time 0, provided model time is in years (convert otherwise).
+  Southern-hemisphere data need no special handling as long as the source''s own phase
+  was estimated on the same calendar; a pooled multinational analysis with a single
+  phase is a modelling assumption of that source, not of this column.'
+gloss: canonical for the time of the calendar year at model time zero, feeding a 1-year
+  periodic (seasonal) function
+section: Occasion / period (IOV)

@@ -62,6 +62,10 @@ Kim_2026_lenacapavir <- function() {
     "macro_infected",
     "virus_noninfectious"
   )
+  paper_specific_parameters <- c(
+    "delta_m",
+    "delta_t"
+  )
 
   covariateData <- list(
     DOSE_LENACAPAVIR_PO_MG = list(
@@ -272,12 +276,12 @@ Kim_2026_lenacapavir <- function() {
     beta_m <- fixed(2e-14); label("Infection rate of macrophages betaM (1/(virion*day))") # Table S3, betaM = 2 x 10^-14 (adjusted to a 4.5 log10 baseline viral load)
     n_m_total <- fixed(100); label("Total virions released per productively infected macrophage NhatM (virions/(cell*day))") # Table S3, NhatM = 100
     n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # Table S3, NM = 67
-    cl_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # Table S3 caption, CL = 23 (simulation of treatment effects)
+    kel_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # Table S3 caption, CL = 23 (simulation of treatment effects)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in virus-naive individuals, prophylaxis setting (1/day)") # Table S3 caption, CL = 2.3 (PrEP simulations)
     p_infect_success <- fixed(0.5); label("Probability that a virion-target-cell encounter infects; sets CLT = (1/p - 1) * beta (unitless)") # Table S3 caption, CLT/M = (1/0.5 - 1) * betaT/M
 
     # ---- Plasma viral load conversion (Figure 3 caption) --------------------
-    k_int_plas <- fixed(50); label("Interstitial-to-plasma virus partition coefficient Kint:plas (unitless)") # Figure 3 caption, Kint:plas approx 50
+    kp_interstitial_virus <- fixed(50); label("Interstitial-to-plasma virus partition coefficient Kint:plas (unitless)") # Figure 3 caption, Kint:plas approx 50
     v_int <- fixed(9.6); label("Interstitial fluid volume Vint (L)") # not stated in the paper; authors' code deposit utils.py solve_pd_ode() uses 9600 mL (von Kleist 2010)
     v_plas <- fixed(3.1); label("Plasma volume Vplas (L)") # not stated in the paper; authors' code deposit utils.py solve_pd_ode() uses 3100 mL (von Kleist 2010)
     rna_per_virion <- fixed(2); label("HIV-1 RNA copies per virion (copies)") # Figure 3 caption, plasma VL contains on average two viral RNAs per virion
@@ -390,10 +394,10 @@ Kim_2026_lenacapavir <- function() {
     g_m <- beta_m * (delta_m1 + k_m) / a_m
     r_t <- n_t * k_t * beta_t / (a_t * delta_t2) - (beta_t + cl_t)
     r_m <- n_m * k_m * beta_m / (a_m * delta_m2) - (beta_m + cl_m)
-    qa <- cl_virus * g_t * g_m
-    qb <- cl_virus * (delta_t * g_m + delta_m * g_t) - r_t * lambda_t * g_m -
+    qa <- kel_virus * g_t * g_m
+    qb <- kel_virus * (delta_t * g_m + delta_m * g_t) - r_t * lambda_t * g_m -
       r_m * lambda_m * g_t
-    qc <- cl_virus * delta_t * delta_m - r_t * lambda_t * delta_m -
+    qc <- kel_virus * delta_t * delta_m - r_t * lambda_t * delta_m -
       r_m * lambda_m * delta_t
     v_ss <- (-qb + sqrt(qb^2 - 4 * qa * qc)) / (2 * qa)
     tu_ss <- lambda_t / (delta_t + g_t * v_ss)
@@ -402,7 +406,7 @@ Kim_2026_lenacapavir <- function() {
     m1_ss <- beta_m * v_ss * mu_ss / a_m
     t2_ss <- k_t * t1_ss / delta_t2
     m2_ss <- k_m * m1_ss / delta_m2
-    vn_ss <- ((n_t_total - n_t) * t2_ss + (n_m_total - n_m) * m2_ss) / cl_virus
+    vn_ss <- ((n_t_total - n_t) * t2_ss + (n_m_total - n_m) * m2_ss) / kel_virus
 
     tcell_uninfected(0) <- tu_ss
     tcell_early(0) <- t1_ss
@@ -424,15 +428,15 @@ Kim_2026_lenacapavir <- function() {
     d/dt(tcell_infected) <- (k_t * tcell_early - delta_t2 * tcell_infected) / 24
     d/dt(macro_infected) <- (k_m * macro_early - delta_m2 * macro_infected) / 24
     d/dt(virus) <- (n_t_drug * tcell_infected + n_m_drug * macro_infected -
-      virus * (cl_virus + (beta_t + cl_t) * tcell_uninfected +
+      virus * (kel_virus + (beta_t + cl_t) * tcell_uninfected +
         (beta_m + cl_m) * macro_uninfected)) / 24
     d/dt(virus_noninfectious) <- ((n_t_total - n_t_drug) * tcell_infected +
       (n_m_total - n_m_drug) * macro_infected -
-      cl_virus * virus_noninfectious) / 24
+      kel_virus * virus_noninfectious) / 24
 
     # Plasma HIV-1 RNA (copies/mL): total-body virus distributed over plasma
     # and interstitial space (Figure 3 caption), volumes in mL.
-    v_dist_ml <- (k_int_plas * v_int + v_plas) * 1000
+    v_dist_ml <- (kp_interstitial_virus * v_int + v_plas) * 1000
     viral_load <- rna_per_virion * (virus + virus_noninfectious) / v_dist_ml
     viral_load0 <- rna_per_virion * (v_ss + vn_ss) / v_dist_ml
     d_viral_load <- log10(viral_load / viral_load0)

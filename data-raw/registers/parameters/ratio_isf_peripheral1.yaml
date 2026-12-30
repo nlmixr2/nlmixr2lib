@@ -1,0 +1,25 @@
+names:
+- ratio_isf_peripheral1
+type: paper-named-param
+role: 'Unitless ratio of the tissue interstitial-fluid concentration to the concentration
+  in the model''s `peripheral1` compartment, used to derive an observed interstitial-fluid
+  concentration algebraically when the ISF has no ODE state of its own: `Cisf <- ratio_isf_peripheral1
+  * peripheral1 / vp`.'
+source_aliases:
+- alias: TF
+  note: '`TF` -- Bindellini 2025 Table 2 and Figure 1 (''tissue factor relating predicted
+    concentrations in the peripheral compartment to ISF concentrations'').'
+  from: bullet
+example_models:
+- Bindellini_2025_cefazolin.R
+- Busse_2022_meropenem.R
+- Busse_2021_piperacillin.R
+notes: 'Ratified by the maintainers 2026-11-06 (PMC11947583). A bare member of the
+  `lratio_<numerator>_<denominator>` family founded by `lratio_pbmc_central`: written
+  bare because the source estimates it on the natural scale with no random effect;
+  a paper reporting an exponential typical value uses `lratio_isf_peripheral1`. Distinct
+  from `kp_<tissue>` (an equilibrium tissue:plasma partition coefficient whose denominator
+  is plasma, not a model compartment) and from `f_alb_isf` (a ratio of the binding
+  protein, not of the drug).'
+gloss: 'canonical bare interstitial-fluid : peripheral-compartment concentration ratio'
+section: Nested (multi-level) random effects

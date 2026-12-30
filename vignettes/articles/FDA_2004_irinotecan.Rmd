@@ -1,0 +1,680 @@
+---
+title: "Irinotecan (FDA 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Irinotecan (FDA 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2004_irinotecan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2004_irinotecan"))$description`
+* Regulatory review: [FDA Pediatric Clinical Pharmacology and Biopharmaceutics Review (NDA 020571 SUPPL-21, June 24, 2004)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020571s021_irinotecan_Campostar-%20ClinPharmRev-2_BPCA.pdf)
+
+This joint five-compartment population pharmacokinetic (PK) model for
+intravenous irinotecan (CPT-11) and its active metabolite SN-38 in pediatric
+patients with solid tumors was **developed and fitted by the FDA
+pharmacometrics reviewer** (Roshni Ramchandani, Ph.D.; Pharmacometrics Team
+Leader: Joga Gobburu, Ph.D., Division of Pharmaceutical Evaluation I, HFD-860)
+for the Camptosar pediatric supplement (NDA 020571 SE8-021, approved June 24,
+2004). The sponsor submitted noncompartmental analyses (NCA) for individual
+pediatric trials rather than a population PK model.
+
+The structural backbone adapts the adult population PK model of Xie et al.
+(2002; *Clin Pharmacol Ther* 72:265-275, `modellib("Xie_2002_irinotecan")`,
+which fitted 109 adults with body-surface-area scaling across 7 compartments
+covering irinotecan, SN-38, and SN-38G) to pediatric patients using body weight
+normalized to 40 kg and 5 compartments (3 compartments for irinotecan, 2 for
+SN-38, omitting SN-38G). Because most pediatric studies collected PK samples
+only through 7-13 h post-infusion, SN-38 peripheral disposition parameters were
+anchored to Xie et al. (2002) while SN-38 central volume and apparent clearance
+were estimated sequentially after holding the pediatric irinotecan parameters
+at their Step 2 estimates.
+
+The FDA reviewer also conducted exploratory logistic regression analyses in SAS
+(Version 8.0) of severe (grade 3/4) diarrhea (`p = 0.245`) and severe
+neutropenia (`p = 0.435`) versus SN-38 AUC in the 122 patients with observed PK
+(Appendix C, pp. 151-154). Neither regression reached statistical significance
+and no regression coefficients were printed in the review, so only the
+population PK model is packaged here. No regulatory amendment or erratum
+revising these NONMEM estimates was identified (literature check, 2026-12-25).
+
+# Population
+
+The FDA pharmacometrics analysis pooled PK and safety data from six pediatric
+oncology trials submitted under NDA 020571 SUPPL-21 (Table PM-I, p. 134):
+
+* **Four Phase 1 trials in refractory solid tumors:** H6957 (weekly x 4 every
+  6 weeks; 125, 160, 200 mg/m^2; 90-min IV; n = 12 PK datasets, 13 samples over
+  25 h), P9571 (daily x 5 every 3 weeks; 30, 39, 50, 65 mg/m^2; 60-min IV;
+  Day 1 n = 26, Day 4 n = 18, 10 samples over 13 h), P9871 (daily x 5 every
+  3 weeks with concomitant anticonvulsants; 30, 50, 100, 130 mg/m^2; n = 8,
+  10 samples over 13 h), and St. Jude (daily x 5 x 2 every 3 weeks; 20, 24,
+  29 mg/m^2; Day 1 n = 21, Day 10 n = 19, 7 samples over 7 h, lactone only).
+* **Two Phase 2 trials:** P9761 (170 children aged 1 to <22 years with
+  refractory solid or CNS tumors across 9 histologic strata; 50 mg/m^2 daily
+  x 5 every 3 weeks as a 60-min IV infusion; 13 full-sampling over 13 h and 48
+  limited-sampling over 25 h) and D9802 (21 newly diagnosed Stage 4/Clinical
+  Group IV rhabdomyosarcoma patients; 20 mg/m^2 daily x 5 x 2 every 3 weeks as
+  a 60-min IV infusion; n = 4 PK datasets, 6 samples over 7 h, lactone and
+  total).
+
+Across all six studies, 122 of 267 enrolled patients had PK evaluations;
+excluding the lactone-only St. Jude dataset left **109 subjects and 1,774
+total-concentration observations** in the final NONMEM run
+(`cptsnped_8_wt7b.out`, Appendix 1, p. 155). In the diagnostic scatterplots of
+the modeled cohort, body weight ranged from approximately 8 to 113 kg
+(Figure PM3a, p. 138; reference weight 40 kg) and age ranged from approximately
+1 to 23.5 years (Figure PM3b, p. 139).
+
+The same metadata are stored programmatically in the model object:
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("FDA_2004_irinotecan"))
+str(ui$population)
+```
+
+# Source trace
+
+Every `ini()` parameter and structural equation in
+`inst/modeldb/specificDrugs/FDA_2004_irinotecan.R` is traced to the FDA
+Pharmacometric Review (Appendix C, pp. 133-159; PDF pp. 93-119) and its
+printed NONMEM run summary and control stream (`cptsnped_8_wt7b.out`,
+Appendix 1, pp. 155-158; PDF pp. 115-118).
+
+| Model element | Value | Source location |
+|---|---|---|
+| `lvc` (`V1`, CPT-11 central volume) | `log(6.36)` (6.36 L) | Appendix 1 `THETA(1) = 6.36c` (p. 155, 157); Table PM-II rounds to 6.4 L (p. 148) |
+| `lvp` (`V2`, CPT-11 peripheral 1 volume at 40 kg) | `log(78.9)` (78.9 L) | Appendix 1 `THETA(2) = 78.9c` (p. 155, 157); Table PM-II (p. 148) |
+| `lvp2` (`V3`, CPT-11 peripheral 2 volume at 40 kg) | `log(72.8)` (72.8 L) | Appendix 1 `THETA(3) = 72.8c` (p. 155, 157); Table PM-II (p. 148) |
+| `lcl` (`CL`, CPT-11 clearance at 40 kg) | `log(29.5)` (29.5 L/h) | Appendix 1 `THETA(4) = 29.5c` (p. 155, 157); Table PM-II (p. 148) |
+| `lq` (`Q2`, CPT-11 intercompartmental CL to V2) | `log(5.1)` (5.1 L/h) | Appendix 1 `THETA(5) = 5.1c` (p. 155, 157); Table PM-II (p. 148); no WT scaling in `$PK` or p. 137 |
+| `lq2` (`Q3`, CPT-11 intercompartmental CL to V3 at 40 kg) | `log(175)` (175 L/h) | Appendix 1 `THETA(6) = 175c` (p. 155, 157); Table PM-II `175.0` (p. 148) |
+| `e_wt_cl` (`CL2`, WT exponent on CPT-11 CL) | `0.46` | Appendix 1 `THETA(11) = 0.46c` (p. 155, 157); Table PM-II `CL2 = 0.46` (p. 148) |
+| `lcl_sn38` (`CL4/Fm`, SN-38 apparent CL) | `log(641)` (641 L/h; RSE 29.3%) | Appendix 1 `THETA(7) = 641` (p. 155); Table PM-II (p. 148) |
+| `lvc_sn38` (`V4/Fm`, SN-38 apparent central V) | `log(498)` (498 L; RSE 21.3%) | Appendix 1 `THETA(9) = 498` (p. 155); Table PM-II (p. 148) |
+| `lvp_sn38` (`V5/Fm`, SN-38 apparent peripheral V) | `fixed(log(71600))` (71,600 L) | Appendix 1 `THETA(10) = 71600 FIX` (p. 155, 157; Xie 2002); Table PM-II footnote 1 (p. 148) |
+| `q_sn38` (`Q5/Fm`, SN-38 intercompartmental CL) | `q2_tv * exp(etalq_sn38)` (`175 * WT/40` L/h) | Appendix 1 `$PK` writes `TVQ5=THETA(8)` (`1530 FIX`) then `Q5=TVQ3*EXP(ETA(8))` (pp. 156-157); see Assumptions and deviations |
+| `etalvc` (`OMEGA(1)` on V1) | `1.13` (ETASD 1.06301) | Appendix 1 `$OMEGA(1) = 1.13` (pp. 155, 157); Table PM-II `106%` |
+| `etalvp` (`OMEGA(2)` on V2) | `0.57` (ETASD 0.754983) | Appendix 1 `$OMEGA(2) = 0.57` (pp. 155, 157); Table PM-II `75%` |
+| `etalvp2` (`OMEGA(3)` on V3) | `0.33` (ETASD 0.574456) | Appendix 1 `$OMEGA(3) = 0.33` (pp. 155, 158); Table PM-II `57%` |
+| `etalcl` (`OMEGA(4)` on CL) | `0.65` (ETASD 0.806226) | Appendix 1 `$OMEGA(4) = 0.65` (pp. 155, 158); Table PM-II `81%` |
+| `etalq` (`OMEGA(5)` on Q2) | `0.76` (ETASD 0.87178) | Appendix 1 `$OMEGA(5) = 0.76` (pp. 155, 158); Table PM-II `87%` |
+| `etalq2` (`OMEGA(6)` on Q3) | `1.19` (ETASD 1.09087) | Appendix 1 `$OMEGA(6) = 1.19` (pp. 155, 158); Table PM-II `109%` |
+| `etalcl_sn38` (`OMEGA(7)` on CL4) | `0.970000` (ETASD 0.984886; RSE 58.2%) | Appendix 1 `ETA(7) CL4` (pp. 155, 158); misprinted on `V4` row of Table PM-II (`98%`) |
+| `etalq_sn38` (`OMEGA(8)` on Q5) | `fixed(0.56)` (ETASD 0.748331) | Appendix 1 `$OMEGA(8) Q5 = 0.56 FIX` (pp. 155, 158); misprinted on `V5` row of Table PM-II (`75%`) |
+| `etalvc_sn38` (`OMEGA(9)` on V4) | `0.724999` (ETASD 0.851469; RSE 57.5%) | Appendix 1 `ETA(9) V4` (pp. 155, 158); misprinted on `CL4` row of Table PM-II (`85%`) |
+| `etalvp_sn38` (`OMEGA(10)` on V5) | `fixed(0.59)` (ETASD 0.768115) | Appendix 1 `$OMEGA(10) V5 = 0.59 FIX` (pp. 155, 158); misprinted on `Q5` row of Table PM-II (`77%`) |
+| `propSd` (`ERR(1)` CPT-11 CEXP) | `0.447214` (sqrt(0.20)) | Appendix 1 `ERRSD(1) = 0.447214c`, `$SIGMA 0.2 FIX` (pp. 155, 158); Table PM-II `45%` |
+| `addSd` (`ERR(2)` CPT-11 CADD) | `0.387298` ng/mL (sqrt(0.15)) | Appendix 1 `ERRSD(2) = 0.387298c`, `$SIGMA 0.15 FIX` (pp. 155, 158); Table PM-II `0.39 ng/ml` |
+| `addSd_sn38` (`ERR(3)` SN-38 SNADD) | `5.76194` ng/mL (RSE 34.9%) | Appendix 1 `ERRSD(3) = 5.76194` (p. 155); Table PM-II `5.7 ng/ml` |
+| 5-cmt ODEs (`ADVAN5 TRANS1`) and micro-constants | `K14=CL/V1`, `K12=Q2/V1`, `K21=Q2/V2`, `K13=Q3/V1`, `K31=Q3/V3`, `K40=CL4/V4`, `K45=Q5/V4`, `K54=Q5/V5` | Figure PM1 (p. 136); Appendix 1 `$PK` (p. 157) |
+| Covariate scaling (`WT/40`) | Linear on `V2`, `V3`, `Q3` (and `Q5` in `$PK`); power `0.46` on `CL` | Equations on p. 137; Appendix 1 `$PK` (pp. 156-157) |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. To validate the
+packaged model against the pediatric NCA benchmarks in Table V (pp. 20, 30) and
+Table S-XXIX (p. 131), we construct a virtual pediatric cohort of `n = 100`
+subjects per dosing regimen matching the age strata reported for P9761
+(Table S-XXVII, p. 128: ~60% aged 2 to <12 y, ~22% aged 12 to <16 y, ~18%
+aged >=16 y) and pediatric weight/height distributions yielding a median body
+weight near the 40 kg reference and median BSA near 1.2 m^2:
+
+* **50 mg/m^2 (60-min IV):** Cycle 1 Day 1 infusion over 1.0 h, sampled through
+  24 h after the end of infusion (`0` to `25 h`), matching Study P9761
+  (Table V / Table S-XXIX, N = 48).
+* **125 mg/m^2 (90-min IV):** Cycle 1 Day 1 infusion over 1.5 h, sampled
+  through 24 h after the end of infusion (`0` to `25.5 h`), matching Study
+  H6957 (Table V, N = 6).
+
+```{r cohort}
+set.seed(20040624)
+
+make_cohort <- function(n, dose_mg_m2, dur_h, treatment, id_offset = 0L) {
+  age_band <- sample(
+    c("child", "adol", "older"),
+    size = n,
+    replace = TRUE,
+    prob = c(0.60, 0.22, 0.18)
+  )
+  age <- ifelse(
+    age_band == "child", runif(n, 2, 12),
+    ifelse(age_band == "adol", runif(n, 12, 16), runif(n, 16, 19))
+  )
+  # Smooth pediatric weight-for-age and height-for-age curves approximating
+  # CDC/WHO medians across 2-19 years, with realistic inter-subject spread.
+  wt_med <- 10 + 2.3 * age + 0.06 * age^2
+  wt <- pmin(pmax(wt_med * exp(rnorm(n, 0, 0.18)), 10), 95)
+  ht_med <- 75 + 6.2 * pmin(age, 15) + 1.5 * pmax(age - 15, 0)
+  ht <- pmin(pmax(ht_med * exp(rnorm(n, 0, 0.05)), 80), 185)
+  bsa <- sqrt(ht * wt / 3600)
+  amt_mg <- dose_mg_m2 * bsa
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = age,
+    WT = wt,
+    BSA = bsa,
+    amt_mg = amt_mg,
+    treatment = treatment
+  )
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = amt_mg,
+      rate = amt_mg / dur_h,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_
+    )
+
+  t_grid <- sort(unique(c(
+    0, 0.5, dur_h, dur_h + 0.1, dur_h + 0.25, dur_h + 0.5,
+    dur_h + 1, dur_h + 2, dur_h + 4, dur_h + 6, dur_h + 8,
+    dur_h + 12, dur_h + 16, dur_h + 20, dur_h + 24
+  )))
+
+  # Multi-endpoint observation rows carry dvid = 1L and cmt = NA_character_;
+  # rxSolve returns both Cc (irinotecan) and Cc_sn38 (SN-38) on every row.
+  obs <- subj |>
+    tidyr::crossing(time = t_grid) |>
+    dplyr::mutate(
+      amt = 0,
+      rate = 0,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(100L, 50,  1.0, "50 mg/m2 (60-min IV)",  id_offset = 0L),
+  make_cohort(100L, 125, 1.5, "125 mg/m2 (90-min IV)", id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    N = dplyr::n(),
+    median_age_y = round(median(AGE), 1),
+    median_wt_kg = round(median(WT), 1),
+    median_bsa_m2 = round(median(BSA), 2),
+    median_dose_mg = round(median(amt), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Median age (y)" = median_age_y,
+    "Median WT (kg)" = median_wt_kg,
+    "Median BSA (m^2)" = median_bsa_m2,
+    "Median dose (mg)" = median_dose_mg
+  ) |>
+  knitr::kable(caption = "Virtual pediatric cohort baseline demographics by dosing regimen.")
+```
+
+# Simulation
+
+We solve the stochastic population model across the 200 virtual pediatric
+subjects (keeping `treatment`, `WT`, `BSA`, and `AGE` directly via `keep =`)
+and also compute deterministic typical-value profiles (`rxode2::zeroRe()`) for
+a reference 40 kg / 1.25 m^2 child.
+
+```{r simulate}
+mod <- readModelDb("FDA_2004_irinotecan")
+mod_typ <- rxode2::zeroRe(rxode2::rxode(mod))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT", "BSA", "AGE"),
+  returnType = "data.frame",
+  useLinCmt = FALSE
+)
+
+# Check numerical non-negativity (tiny LSODA undershoot allowed at baseline/tails)
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim$Cc_sn38 >= -1e-6 * max(sim$Cc_sn38, na.rm = TRUE), na.rm = TRUE))
+```
+
+## Deterministic mass-balance check
+
+For a linear parent-metabolite cascade where all parent clearance enters the
+metabolite central compartment on the apparent scale, the theoretical total
+exposure `AUC(0-inf)` for a single dose `D` equals `D / CL` for irinotecan and
+`D / (CL4/Fm)` for SN-38, independent of `Q5` and `V5`. We verify this
+deterministic identity on a typical 40 kg / 1.25 m^2 child (`D = 62.5 mg` =
+`62,500 ug` over 1 h) with tight ODE tolerances (`rtol = 1e-10, atol = 1e-12`).
+
+```{r mass-balance}
+dose_ref <- 50 * 1.25
+t_long <- sort(unique(c(
+  seq(0, 2, by = 0.05),
+  seq(2.5, 25, by = 0.5),
+  seq(26, 200, by = 2),
+  seq(210, 2000, by = 10)
+)))
+ev_ref <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_ref, rate = dose_ref / 1.0,
+             evid = 1L, cmt = "central", dvid = NA_integer_, WT = 40),
+  data.frame(id = 1L, time = t_long, amt = 0, rate = 0,
+             evid = 0L, cmt = NA_character_, dvid = 1L, WT = 40)
+)
+sim_ref <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ref,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame",
+  useLinCmt = FALSE
+)
+
+trap_auc <- function(t, c) sum(diff(t) * (c[-1] + c[-length(c)]) / 2)
+auc_cpt_num <- trap_auc(sim_ref$time, pmax(sim_ref$Cc, 0))
+auc_sn38_num <- trap_auc(sim_ref$time, pmax(sim_ref$Cc_sn38, 0))
+auc_cpt_theo <- dose_ref * 1000 / 29.5
+auc_sn38_theo <- dose_ref * 1000 / 641
+
+# By 2000 h, CPT-11 is completely eliminated (<0.05% error) and SN-38 (deep
+# peripheral V5 = 71,600 L, t1/2 ~ 320 h) has recovered >95% of AUC0-inf.
+rel_err_cpt <- abs(auc_cpt_num / auc_cpt_theo - 1)
+rel_err_sn38 <- abs(auc_sn38_num / auc_sn38_theo - 1)
+stopifnot(rel_err_cpt < 0.005)
+stopifnot(rel_err_sn38 < 0.05)
+
+tibble::tibble(
+  Analyte = c("Irinotecan (CPT-11)", "SN-38"),
+  `Dose / CL (ng*h/mL)` = round(c(auc_cpt_theo, auc_sn38_theo), 1),
+  `Simulated AUC0-2000h (ng*h/mL)` = round(c(auc_cpt_num, auc_sn38_num), 1),
+  `Rel. diff (%)` = round(100 * c(auc_cpt_num / auc_cpt_theo - 1,
+                                   auc_sn38_num / auc_sn38_theo - 1), 2)
+) |>
+  knitr::kable(caption = "Deterministic mass-balance check for a typical 40 kg / 1.25 m^2 pediatric patient (62.5 mg IV over 1 h).")
+```
+
+# Replicate published figures
+
+## Irinotecan and SN-38 clearance versus body weight (Figures PM3a and PM4)
+
+Figures PM3a (p. 138) and PM4 (p. 142) of the FDA Pharmacometric Review plot
+individual empirical Bayes clearance estimates against body weight across
+8-113 kg, showing the power relationship `CL = 29.5 * (WT / 40)^0.46` for
+irinotecan and the absence of a weight trend around `CL4/Fm = 641 L/h` for
+SN-38.
+
+```{r figure-pm3a-pm4}
+wt_grid <- seq(8, 113, length.out = 109)
+set.seed(20040625)
+cl_sim <- tibble::tibble(
+  WT = wt_grid,
+  CL_pop = 29.5 * (wt_grid / 40)^0.46,
+  CL_ind = CL_pop * exp(rnorm(length(wt_grid), 0, sqrt(0.65))),
+  CL4_pop = 641,
+  CL4_ind = CL4_pop * exp(rnorm(length(wt_grid), 0, sqrt(0.97)))
+)
+
+p_cl_cpt <- ggplot2::ggplot(cl_sim, ggplot2::aes(x = WT)) +
+  ggplot2::geom_point(ggplot2::aes(y = CL_ind), alpha = 0.6, shape = 1) +
+  ggplot2::geom_line(ggplot2::aes(y = CL_pop), color = "#7B113A", linewidth = 1) +
+  ggplot2::coord_cartesian(ylim = c(0, 120)) +
+  ggplot2::labs(
+    x = "Body weight (kg)",
+    y = "Irinotecan CL (L/h)",
+    title = "Figure PM3a replication: Irinotecan CL vs. body weight",
+    caption = "Replicates Figure PM3a (FDA NDA 020571 SUPPL-21, p. 138). Curve: 29.5 * (WT/40)^0.46."
+  ) +
+  ggplot2::theme_bw()
+
+p_cl_sn38 <- ggplot2::ggplot(cl_sim, ggplot2::aes(x = WT)) +
+  ggplot2::geom_point(ggplot2::aes(y = CL4_ind), alpha = 0.6, shape = 1) +
+  ggplot2::geom_hline(yintercept = 641, color = "#7B113A", linewidth = 1) +
+  ggplot2::coord_cartesian(ylim = c(0, 3500)) +
+  ggplot2::labs(
+    x = "Body weight (kg)",
+    y = "SN-38 CL4/Fm (L/h)",
+    title = "Figure PM4 replication: SN-38 apparent CL vs. body weight",
+    caption = "Replicates Figure PM4 (FDA NDA 020571 SUPPL-21, p. 142). Line: population CL4/Fm = 641 L/h."
+  ) +
+  ggplot2::theme_bw()
+
+p_cl_cpt
+p_cl_sn38
+```
+
+## Concentration-time profiles (Figures PM2e, PM2f, S-1, and S-9)
+
+The panels below show the simulated median and 5th-95th percentile prediction
+intervals (100 virtual children per regimen) for plasma irinotecan (`Cc`) and
+SN-38 (`Cc_sn38`) over 24 h post-infusion following 50 mg/m^2 (60-min IV,
+Study P9761) and 125 mg/m^2 (90-min IV, Study H6957).
+
+```{r figure-pk-profiles}
+vpc_df <- sim |>
+  dplyr::select(time, treatment, Cc, Cc_sn38) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_sn38),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::recode(
+      analyte,
+      Cc = "Irinotecan (ng/mL)",
+      Cc_sn38 = "SN-38 (ng/mL)"
+    ),
+    conc = pmax(conc, 0)
+  ) |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment, analyte, time) |>
+  dplyr::summarise(
+    Q05 = quantile(conc, 0.05, na.rm = TRUE),
+    Q50 = quantile(conc, 0.50, na.rm = TRUE),
+    Q95 = quantile(conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "#2C7BB6") +
+  ggplot2::geom_line(color = "#2C7BB6", linewidth = 0.9) +
+  ggplot2::facet_grid(analyte ~ treatment, scales = "free_y") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after start of infusion (h)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Simulated pediatric irinotecan and SN-38 profiles (5th-95th percentile)",
+    caption = "Illustrates Figures PM2e-PM2f, S-1, and S-9 of FDA NDA 020571 SUPPL-21."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Impact of the NONMEM `Q5 = TVQ3` code line on SN-38 exposure
+
+In Appendix 1 (`cptsnped_8_wt7b.out`, pp. 156-157), the `$PK` block assigns
+`TVQ5 = THETA(8)` (`1530 FIX`), then immediately writes `Q5 = TVQ3 * EXP(ETA(8))`
+where `TVQ3 = 175 * (WT / 40)`. The table below compares typical-subject SN-38
+exposure (40 kg / 1.25 m^2 child, 50 mg/m^2 over 1 h) under the fitted NONMEM
+code (`Q5 = 175 L/h`) versus the text-table value (`Q5 = 1530 L/h`), alongside
+the observed pediatric NCA from Study P9761 (Table V, p. 30). With `Q5 = 1530`
+and `V5 = 71,600 L`, SN-38 drains rapidly into the deep peripheral sink, cutting
+both `Cmax` and `AUC(0-24 post-EOI)` to roughly half of the observed values;
+the fitted NONMEM code (`Q5 = TVQ3`) reproduces the observed pediatric SN-38
+exposure.
+
+```{r q5-sensitivity}
+sim_q5_code <- sim_ref |> dplyr::filter(time <= 25)
+mod_q5_1530 <- rxode2::rxode2({
+  v1 <- 6.36
+  v2 <- 78.9
+  v3 <- 72.8
+  cl <- 29.5
+  q2 <- 5.1
+  q3 <- 175.0
+  cl4 <- 641
+  v4 <- 498
+  v5 <- 71600
+  q5 <- 1530
+  k14 <- cl / v1
+  k12 <- q2 / v1
+  k21 <- q2 / v2
+  k13 <- q3 / v1
+  k31 <- q3 / v3
+  k40 <- cl4 / v4
+  k45 <- q5 / v4
+  k54 <- q5 / v5
+  d/dt(central) <- -(k14 + k12 + k13) * central + k21 * p1 + k31 * p2
+  d/dt(p1) <- k12 * central - k21 * p1
+  d/dt(p2) <- k13 * central - k31 * p2
+  d/dt(sn1) <- k14 * central - (k40 + k45) * sn1 + k54 * sn2
+  d/dt(sn2) <- k45 * sn1 - k54 * sn2
+  Cc_sn38 <- sn1 / v4 * 1000
+})
+ev_q5 <- rxode2::et(amt = dose_ref, dur = 1.0, cmt = "central") |>
+  rxode2::et(sim_q5_code$time)
+sim_q5_table <- as.data.frame(rxode2::rxSolve(mod_q5_1530, ev_q5, rtol = 1e-10, atol = 1e-12))
+
+tibble::tibble(
+  Specification = c(
+    "Fitted NONMEM code: Q5 = TVQ3 = 175*(WT/40) (packaged)",
+    "Table PM-II text: Q5 = 1530 L/h",
+    "Observed pediatric NCA (Study P9761, Table V, N = 48, mean +/- SD)"
+  ),
+  `SN-38 Cmax (ng/mL)` = c(
+    sprintf("%.1f", max(sim_q5_code$Cc_sn38)),
+    sprintf("%.1f", max(sim_q5_table$Cc_sn38)),
+    "14.2 +/- 12.6"
+  ),
+  `SN-38 AUC0-24 post-EOI (ng*h/mL)` = c(
+    sprintf("%.1f", trap_auc(sim_q5_code$time, pmax(sim_q5_code$Cc_sn38, 0))),
+    sprintf("%.1f", trap_auc(sim_q5_table$time, pmax(sim_q5_table$Cc_sn38, 0))),
+    "79.4 +/- 95.2"
+  )
+) |>
+  knitr::kable(caption = "Sensitivity comparison of SN-38 Q5 = TVQ3 (fitted NONMEM code) vs. Q5 = 1530 L/h (Table PM-II text) for a typical 40 kg / 1.25 m^2 child given 50 mg/m^2 over 1 h.")
+```
+
+# PKNCA validation
+
+Noncompartmental metrics (`cmax`, `tmax`, `auclast` corresponding to 0-24 h
+post-EOI, `aucinf.obs`, and `half.life`) are computed with `PKNCA` separately
+for irinotecan (`Cc`) and SN-38 (`Cc_sn38`), stratified by `treatment`.
+
+```{r pknca}
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+prep_conc <- function(sim_df, col_name) {
+  out <- sim_df |>
+    dplyr::filter(!is.na(.data[[col_name]])) |>
+    dplyr::mutate(!!col_name := pmax(.data[[col_name]], 0)) |>
+    dplyr::select(id, time, dplyr::all_of(col_name), treatment)
+
+  # Guarantee a time = 0 row per (id, treatment) so PKNCA anchors AUC0-*.
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, !!col_name := 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+
+# Irinotecan (Cc)
+sim_cpt <- prep_conc(sim, "Cc")
+conc_cpt <- PKNCA::PKNCAconc(sim_cpt, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+nca_cpt <- suppressMessages(PKNCA::pk.nca(PKNCA::PKNCAdata(conc_cpt, dose_obj, intervals = intervals)))
+
+# SN-38 (Cc_sn38)
+sim_sn38 <- prep_conc(sim, "Cc_sn38")
+conc_sn38 <- PKNCA::PKNCAconc(sim_sn38, Cc_sn38 ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+nca_sn38 <- suppressMessages(PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sn38, dose_obj, intervals = intervals)))
+```
+
+## Comparison against published NCA
+
+Tables V (pp. 20, 30) and S-XXIX (p. 131) report pediatric Cycle 1 Day 1
+**arithmetic mean +/- SD** NCA metrics for Study P9761 (`50 mg/m^2`, 60-min IV,
+N = 48; Cmax N = 53 irinotecan / N = 52 SN-38) and Study H6957 (`125 mg/m^2`,
+90-min IV, N = 6). Because `ncaComparisonTable()` compares simulated **medians**
+against those published arithmetic means, and the model carries very large
+log-normal IIV (`omega^2 = 0.65` on irinotecan CL and `omega^2 = 0.97` on SN-38
+CL4), simulated medians naturally sit below arithmetic means by roughly
+`exp(omega^2 / 2)` (`1.38x` for irinotecan AUC and `1.62x` for SN-38 AUC). In
+addition, the 3-compartment model's slow peripheral compartment (`V2 / Q2 =
+78.9 / 5.1 = 15.5 h`) yields a longer terminal half-life over 15-25 h than the
+4-5 h clinical NCA estimate from sparse pediatric sampling.
+
+```{r nca-compare-cpt}
+published_cpt <- tibble::tribble(
+  ~treatment,              ~cmax, ~auclast, ~aucinf.obs, ~half.life,
+  "50 mg/m2 (60-min IV)",   685,    2899,      2963,        4.71,
+  "125 mg/m2 (90-min IV)", 1815,    7044,      7263,        3.86
+)
+
+cmp_cpt <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cpt,
+  reference = published_cpt,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL",
+            aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_cpt,
+  caption = "Irinotecan: simulated pediatric medians vs. published arithmetic means (Table V, pp. 20, 30). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-sn38}
+published_sn38 <- tibble::tribble(
+  ~treatment,              ~cmax, ~auclast, ~aucinf.obs, ~half.life,
+  "50 mg/m2 (60-min IV)",  14.2,    79.4,      95.0,        8.93,
+  "125 mg/m2 (90-min IV)", 23.6,   166.8,     215.0,        6.85
+)
+
+cmp_sn38 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sn38,
+  reference = published_sn38,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL",
+            aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sn38,
+  caption = "SN-38: simulated pediatric medians vs. published arithmetic means (Table V, pp. 20, 30). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For reference on the mean-vs-median skew under large log-normal IIV, the table
+below also displays the simulated arithmetic means alongside the published
+arithmetic means from Table V.
+
+```{r nca-mean-note}
+mean_check <- dplyr::bind_rows(
+  nca_cpt$result |> dplyr::mutate(Analyte = "Irinotecan"),
+  nca_sn38$result |> dplyr::mutate(Analyte = "SN-38")
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(Analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(
+    sim_median = round(median(PPORRES, na.rm = TRUE), 1),
+    sim_mean = round(mean(PPORRES, na.rm = TRUE), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    param = dplyr::recode(
+      PPTESTCD,
+      cmax = "Cmax (ng/mL)",
+      auclast = "AUC0-24 post-EOI (ng*h/mL)",
+      aucinf.obs = "AUC0-inf (ng*h/mL)",
+      half.life = "t1/2 (h)"
+    )
+  ) |>
+  dplyr::select(Analyte, treatment, param, sim_median, sim_mean) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "NCA parameter" = param,
+    "Simulated median" = sim_median,
+    "Simulated mean" = sim_mean
+  )
+
+knitr::kable(
+  mean_check,
+  caption = "Simulated medians vs. arithmetic means across the virtual pediatric cohort (n = 100/regimen), illustrating log-normal skew from high IIV."
+)
+```
+
+# Assumptions and deviations
+
+1. **Fitted NONMEM code (`Q5 = TVQ3 * exp(ETA(8))`) vs. Table PM-II text
+   (`Q5 = 1530 L/h`):** In Appendix 1 (`cptsnped_8_wt7b.out`, pp. 156-157),
+   the FDA reviewer declared `THETA(8) = 1530 FIX` ("Karlsson estimate") and
+   wrote `TVQ5 = THETA(8)`, but the next line of `$PK` reads
+   `Q5 = TVQ3 * EXP(ETA(8))` where `TVQ3 = 175 * (WT / 40)`. Consequently,
+   `THETA(8)` was never referenced during the NONMEM fit that produced
+   `CL4 = 641 L/h` and `V4 = 498 L`. Per the convention that published model
+   code outranks prose when the two disagree, `FDA_2004_irinotecan` implements
+   `q_sn38 <- q2_tv * exp(etalq_sn38)` and omits the unused `THETA(8)` from
+   `ini()`. As shown in the sensitivity table above, the fitted code reproduces
+   the observed pediatric SN-38 `Cmax` and `AUC(0-24 post-EOI)` in Study P9761,
+   whereas substituting `Q5 = 1530 L/h` underpredicts both by roughly 50%.
+2. **Transposed SN-38 IIV rows in Table PM-II:** In Appendix 1
+   (`cptsnped_8_wt7b.out`, pp. 155, 158), the four SN-38 ETAs are ordered
+   `ETA(7) = CL4` (`ETASD = 0.984886`, `omega^2 = 0.9700`, RSE 58.2%),
+   `ETA(8) = Q5` (`0.56 FIX`, `ETASD = 0.748331`), `ETA(9) = V4` (`ETASD =
+   0.851469`, `omega^2 = 0.7250`, RSE 57.5%), and `ETA(10) = V5` (`0.59 FIX`,
+   `ETASD = 0.768115`). Table PM-II (p. 148) and Table PM-III (p. 149) list
+   the four SN-38 rows in order `(V4, V5, CL4, Q5)` and paste the four `ETASD`
+   values `(98, 75, 85, 77)` straight down without reordering. The packaged
+   model follows the NONMEM control stream and output mapping.
+3. **IIV scale (`omega` SD vs. %CV) and fixed Xie et al. (2002) variances:**
+   The Wings for NONMEM summary (`cptsnped_8_wt7b.out`, p. 155) confirms that
+   every `% COV` number in Table PM-II is `100 * sqrt(omega^2)` rather than
+   `100 * sqrt(exp(omega^2) - 1)`. Moreover, Xie et al. (2002) reported SN-38
+   IIV as 56% CV on `Q5` and 59% CV on `V5`, which the FDA reviewer entered
+   directly as `$OMEGA` variances (`0.56 FIX` and `0.59 FIX`, yielding
+   `ETASD = 0.748` and `0.768`). The packaged model uses the exact `$OMEGA`
+   variances from Appendix 1.
+4. **`Q2` unit label in Table PM-II:** Table PM-II prints `[L/hr/40 kg]` next
+   to `Q2 = 5.1`, contradicting both the covariate text/equations on p. 137
+   ("Models for V1 and Q2 did not yield significant covariates") and `$PK` on
+   p. 156 (`TVQ2 = THETA(5)`). The packaged model applies no body-weight scaling
+   to `Q2` (`q`).
+5. **Unrounded parameter values and FO residual-error linearization:** Exact
+   estimates from `cptsnped_8_wt7b.out` (`V1 = 6.36` vs. `6.4`, `propSd =
+   0.447214` vs. `45%`, `addSd = 0.387298` vs. `0.39`, `addSd_sn38 = 5.76194`
+   vs. `5.7`) are used in `ini()`. In `$ERROR`, irinotecan residual error was
+   coded as `CPT * EXP(ERR(1)) + ERR(2)` under the first-order (`METH0`) method,
+   which linearizes to combined proportional + additive error
+   (`Cc ~ prop(propSd) + add(addSd)`).
+6. **Sequential estimation and `fixed()` flags:** In Step 3
+   (`cptsnped_8_wt7b.out`), the Step-2 pediatric irinotecan estimates carried
+   `FIX` flags while SN-38 parameters were fitted. Because those irinotecan
+   parameters were estimated by the FDA reviewer from this pediatric dataset,
+   only the externally borrowed Xie et al. (2002) parameters (`lvp_sn38`,
+   `etalq_sn38`, `etalvp_sn38`) carry `fixed()` in `ini()`.
+7. **Related adult model:** This pediatric model is distinct from the adult
+   irinotecan model in Xie et al. (2002) (`modellib("Xie_2002_irinotecan")`),
+   which used 109 adults, BSA scaling on all irinotecan parameters, and a
+   7-compartment system including SN-38G.
+8. **Virtual cohort assumptions:** Exact individual weights, heights, and BSAs
+   from the 109 modeled patients are not tabulated in the review; the virtual
+   cohort approximates pediatric age strata from Study P9761 (Table S-XXVII)
+   with smooth pediatric weight-for-age and height-for-age curves and Mosteller
+   BSA.

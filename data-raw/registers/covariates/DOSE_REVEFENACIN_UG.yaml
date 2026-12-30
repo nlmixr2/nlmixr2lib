@@ -1,0 +1,28 @@
+names:
+- DOSE_REVEFENACIN_UG
+type: continuous
+scope: specific
+units: ug
+description: Nominal revefenacin inhalation-solution dose loaded in the nebulizer
+  for the current once-daily administration, in ug. Carried as a covariate because
+  the bioavailability of the nebulized dose depends on the dose level; the same value
+  is also given as `amt` on the dosing record.
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Lo 2021 Table 2 row ''Dose effect on F1''; observed levels 22,
+    44, 88, 175, 350 and 700 ug.'
+  from: bullet
+example_models: Lo_2021_revefenacin.R
+notes: 'Reference: enters as a power effect on relative bioavailability, `F1 = TV
+  x (DOSE_REVEFENACIN_UG / 175)^0.0987` in `Lo_2021_revefenacin.R`. The paper normalizes
+  continuous covariates to the population median but does not print the median dose;
+  175 ug (the approved dose, and the dose level at which the dose-level distribution
+  of the pooled data crosses its median) is the reference the maintainers adopted,
+  and it reproduces the paper''s simulated mean steady-state AUC0-24 of both analytes
+  to about 2%. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_EE_UG]],
+  [[DOSE_AGT_UG]]). Distinct from [[CONMED_REVEFENACIN_DOSE]] in the COPD MBMA family,
+  which is a per-arm total daily dose of revefenacin as one of 23 compared maintenance
+  agents rather than the dose of a modelled PK input. In rxode2 5.1.8 place this column
+  AFTER the event columns (`amt`, `evid`, `cmt`, `dur`) in the simulation data frame.'
+gloss: canonical for the nominal nebulized revefenacin dose in ug
+section: Drug exposure metrics

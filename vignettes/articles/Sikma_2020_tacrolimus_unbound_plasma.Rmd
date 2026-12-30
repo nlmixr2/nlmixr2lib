@@ -76,7 +76,7 @@ collects the entries in one place.
 | `lfdepot` (oral bioavailability F) | 1 (FIXED) | Table 3 F row "Fixed" |
 | `lbmax` (erythrocyte Bmax) | 2700 (95% CI 1750-3835) | Table 3 Bmax (WBC) row |
 | `lkd` (erythrocyte Kd) | 0.142 (95% CI 0.087-0.195) | Table 3 Kd (WBC) row |
-| `lnplasma` (TPC / UPC linear ratio) | 137 (95% CI 120-152) | Table 3 Nplasma row |
+| `lkns` (TPC / UPC linear ratio) | 137 (95% CI 120-152) | Table 3 Nplasma row |
 | IIV CL (omega^2 = log(1 + 0.421^2) = 0.1632) | 42.1% (95% CI 30-60) | Table 3 IIV CL row |
 | IIV V1 (omega^2 = log(1 + 0.10^2) = 0.00995, fixed) | 10% Fixed | Table 3 IIV V1 row |
 | IIV Q (omega^2 = 0.00995, fixed) | 10% Fixed | Table 3 IIV Q row |

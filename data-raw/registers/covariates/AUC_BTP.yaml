@@ -1,0 +1,52 @@
+names:
+- AUC_BTP
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Individual bitopertin (RG1678, a glycine transporter 1 inhibitor) area
+  under the plasma concentration-time curve over the once-daily 24 h dosing interval
+  at steady state, used as the exposure driver of the Emax inhibition of hemoglobin
+  synthesis in semi-mechanistic erythropoiesis PKPD models. Time-varying step-wise:
+  constant while the subject is on a given dose level and 0 otherwise. Rognas 2025
+  derives it inside the control stream as `DRUG = ADOS_BTP / ICL_BTP * TREAT_BTP`
+  -- the actual last dose amount (mg) divided by the individual empirical-Bayes apparent
+  clearance (L/h) from an upstream bitopertin population PK model that the paper does
+  not report ("data not shown") -- multiplied by a treatment indicator. `TREAT_BTP`
+  is 1 from the time of a dose until two days after the last dose and 0 thereafter,
+  so the drug effect carries over for two days past treatment end; downstream users
+  encode that carry-over in the `AUC_BTP` time course rather than in the model body.
+  Units: equivalently `ug*h/mL`. Must be in the same units as the model''s AUC50 so
+  the Emax term is dimensionless. Document per-model via `covariateData[[AUC_BTP]]$units`.'
+source_aliases:
+- alias: DRUG
+  note: '`DRUG` -- Rognas 2025 Supplementary Appendix section 4 NONMEM control stream
+    `$PK` (the computed exposure metric actually used in `$DES`).'
+  from: bullet
+- alias: ICL_BTP
+  note: '`ICL_BTP` -- the `$INPUT` column carrying the upstream empirical-Bayes apparent
+    clearance from which `DRUG` is derived; this is NOT the canonical (it is a clearance,
+    and belongs to the `CL_INDIV` / `CLI` family).'
+  from: bullet
+- alias: AUCss
+  note: '`AUCss` -- the name used in the paper''s Methods narrative ("Individual AUCss
+    values were used as the exposure metric driving the bitopertin drug effect").'
+  from: bullet
+example_models: Rognas_2025_bitopertin.R
+notes: 'Reference: enters via the Emax form `Imax * AUC_BTP^gamma / (AUC50^gamma +
+  AUC_BTP^gamma)` with gamma fixed to 1. Set to 0 for placebo subjects and for off-treatment
+  periods, whereupon the inhibition term vanishes exactly and the erythropoiesis system
+  rests at its homeostatic baseline. Reference value observed: AUC50 = 16.50 mg*h/L
+  (Rognas 2025 Table 2). The paper''s own simulations specify exposure as multiples
+  of AUC50 rather than as doses: 0.5 x AUC50 = 8.25 mg*h/L gives 20% inhibition and
+  2 x AUC50 = 33 mg*h/L gives 40% inhibition (Methods "Simulations"; reproduced exactly
+  by the packaged model). Specific scope; bitopertin-specific and tied to the once-daily
+  steady-state 24 h AUC convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`,
+  `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`, `AUC_RTV`, `AUC_VERUB`, `AUC_ADU`, `AUC_DON`,
+  `AUC_GAN`, `AUC_LEC`, `AUC_IBRU`, `AUC_LCM`, `AUC_CBZ`, `AUC_AMPH`, `AUC_LEN`);
+  `AUC_VERUB` is the closest structural analogue, being likewise a steady-state dosing-interval
+  AUC standing in for a PK ODE and driving an Emax inhibition of a biosynthetic input
+  rate. Because the upstream bitopertin population PK model is unpublished, a downstream
+  user must either supply per-subject AUC values directly or express the exposure
+  as a multiple of AUC50 as the paper''s own simulations do.'
+gloss: canonical for bitopertin steady-state AUC over the 24 h dosing interval
+section: Drug exposure metrics

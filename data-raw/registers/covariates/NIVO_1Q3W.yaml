@@ -1,0 +1,21 @@
+names:
+- NIVO_1Q3W
+type: binary
+scope: specific
+units: (binary)
+description: 1 = ipilimumab co-administered with nivolumab 1 mg/kg every 3 weeks;
+  0 = otherwise (monotherapy or any other nivolumab regimen).
+reference_category: 0 (no nivolumab or any non-1Q3W nivolumab regimen).
+source_aliases:
+- alias: NIVO_REGIMEN
+  note: '`NIVO_REGIMEN` (categorical column with levels `none`, `0.3 mg/kg Q3W`, `1
+    mg/kg Q2W`, `1 mg/kg Q3W`, `3 mg/kg Q2W`, `3 mg/kg Q3W`) -- decompose into `NIVO_1Q3W
+    = as.integer(NIVO_REGIMEN == "1 mg/kg Q3W")`.'
+  from: bullet
+example_models: Sanghavi_2020_ipilimumab.R
+notes: Paired with `NIVO_3Q2W` in the Sanghavi 2020 final model; both decomposed indicators
+  are 0 for ipilimumab monotherapy. Other nivolumab regimens (0.3 mg/kg Q3W, 1 mg/kg
+  Q2W, 3 mg/kg Q3W) were tested but not retained in the final model and collapse into
+  the reference 0 group.
+gloss: canonical for nivolumab 1 mg/kg every 3 weeks co-administration indicator
+section: Oncology

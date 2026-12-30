@@ -1,0 +1,358 @@
+---
+title: "BBB-carrier neurotensin-fusion serum PK in non-human primates (Yogi 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BBB-carrier neurotensin-fusion serum PK in non-human primates (Yogi 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yogi 2026 validates a neurotensin-induced-hypothermia pharmacodynamic assay for
+screening blood-brain-barrier (BBB) carriers, using FC5 (a single-domain
+antibody against TMEM30A) fused to a human Fc and neurotensin. The hypothermia
+read-out itself is descriptive (maximum temperature drop, duration below
+`Tb - 2 SD`, and trapezoidal AUC of the temperature-time curve) with no fitted
+structural PD model, so the only compartmental model the paper reports is the
+serum pharmacokinetics of the two fusion constructs in non-human primates
+(NHP): the BBB-crossing carrier **FC5Fc-neurotensin** and the non-crossing
+control **A20.1Fc-neurotensin**. The authors fitted each construct's serum
+concentration-time data with a naive-pooled two-compartment model (IV bolus
+input, first-order elimination, macro-rate constants; Methods 2.8, Table 2).
+nlmixr2lib therefore ships two model files and this single vignette.
+
+```{r models}
+mod_fc5 <- readModelDb("Yogi_2026_FC5Fcneurotensin")
+mod_a201 <- readModelDb("Yogi_2026_A201Fcneurotensin")
+```
+
+* Citation: `r rxode2::rxode2(mod_fc5)$reference`
+* FC5Fc-neurotensin model: `r rxode2::rxode2(mod_fc5)$description`
+* A20.1Fc-neurotensin model: `r rxode2::rxode2(mod_a201)$description`
+* Article (open access): <https://doi.org/10.3390/cells15191770>
+
+# Population
+
+Both models were fitted to serum concentration-time data from male cynomolgus
+monkeys (*Macaca fascicularis*, 2.75-4 years old, 2.9-3.6 kg; Methods 2.4).
+Animals were implanted with telemetry transmitters at least 12 days before
+dosing and received three intravenous bolus doses of the test construct at
+120 nmol/kg each, administered 60 min apart (Methods 2.5, Figure 6A). Serum was
+collected for up to 7 days post-injection and quantified by multiplexed
+nanoLC-SRM mass spectrometry (Methods 2.6, 2.8). Each construct was given to
+`r readModelDb("Yogi_2026_FC5Fcneurotensin")()$population$n_subjects` animals;
+with so few animals per group the authors note that no statistically significant
+PK differences between the constructs could be established, although
+FC5Fc-neurotensin trends toward a lower exposure (AUC0-inf 65 vs 85 nmol*h/mL).
+
+The parameters are body-weight-normalised: clearances are in mL/h/kg and volumes
+in mL/kg, so a dose entered per kilogram (nmol/kg) yields serum concentrations in
+nmol/mL. The same information is available programmatically from each model's
+`population` metadata, e.g.
+`readModelDb("Yogi_2026_FC5Fcneurotensin")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Yogi_2026_FC5Fcneurotensin.R` and
+`..._A201Fcneurotensin.R`. The table collects them in one place. All values are
+from Yogi 2026 Table 2 (mean estimate; the parenthesised %CV is the precision of
+the naive-pooled estimate, not an inter-individual variability).
+
+| Parameter | FC5Fc-neurotensin | A20.1Fc-neurotensin | Source location |
+|---|---|---|---|
+| `lcl` (CL, mL/h/kg) | 1.9 | 1.4 | Table 2, row `CL` |
+| `lvc` (V1, mL/kg) | 38 | 33 | Table 2, row `V1` |
+| `lq` (CLD, mL/h/kg) | 4.9 | 3.6 | Table 2, row `CLD` |
+| `lvp` (V2, mL/kg) | 108 | 72 | Table 2, row `V2` |
+| `propSd` | 0.1 (placeholder) | 0.1 (placeholder) | **Not in Yogi 2026**; simulation placeholder, see Errata |
+| Two-compartment, IV bolus, first-order elimination | n/a | n/a | Methods 2.8 |
+| Secondary: Cmax (nmol/mL) | 8.0 | 9.4 | Table 2, row `Cmax` (multi-dose; see below) |
+| Secondary: t1/2-alpha (h) | 3.3 | 3.7 | Table 2, row `t1/2a` |
+| Secondary: t1/2-beta (h) | 67 | 61 | Table 2, row `t1/2b` |
+| Secondary: AUC0-inf (nmol*h/mL) | 65 | 85 | Table 2, row `AUC0-inf` (single dose) |
+
+# Structural verification
+
+These checks are deterministic. The naive-pooled fit carries no between-animal
+variability, so the packaged model is a pure typical-value system; both sides of
+each comparison below use the same CL / V1 / CLD / V2, and the tolerances can be
+tight. They confirm that the packaged model is the two-compartment system
+Yogi 2026 describes and that the tabulated secondary parameters follow from the
+printed macro-constants.
+
+```{r structural}
+ref <- list(
+  `FC5Fc-neurotensin` = list(
+    mod = mod_fc5, cl = 1.9, vc = 38, q = 4.9, vp = 108,
+    t12a = 3.3, t12b = 67, aucinf = 65
+  ),
+  `A20.1Fc-neurotensin` = list(
+    mod = mod_a201, cl = 1.4, vc = 33, q = 3.6, vp = 72,
+    t12a = 3.7, t12b = 61, aucinf = 85
+  )
+)
+
+# Closed-form two-compartment IV-bolus disposition (Gibaldi & Perrier).
+biexp_bolus <- function(t, dose, cl, vc, q, vp) {
+  kel <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- kel + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+  dose / vc * ((alpha - k21) / (alpha - beta) * exp(-alpha * t) +
+    (k21 - beta) / (alpha - beta) * exp(-beta * t))
+}
+
+struct <- lapply(names(ref), function(nm) {
+  r <- ref[[nm]]
+  dose <- 120 # nmol/kg
+  ev <- as.data.frame(
+    rxode2::et(amt = dose, cmt = "central") |>
+      rxode2::et(seq(0, 1500, by = 0.5)) |>
+      rxode2::et(id = 1)
+  )
+  s <- rxode2::rxSolve(rxode2::zeroRe(rxode2::rxode2(r$mod)), ev,
+    omega = NA, returnType = "data.frame"
+  )
+  s$cf <- biexp_bolus(s$time, dose, r$cl, r$vc, r$q, r$vp)
+  pos <- s$time > 0
+  # Macro-constant half-lives from the printed CL / V1 / CLD / V2.
+  kel <- r$cl / r$vc
+  k12 <- r$q / r$vc
+  k21 <- r$q / r$vp
+  sm <- kel + k12 + k21
+  alpha <- (sm + sqrt(sm^2 - 4 * kel * k21)) / 2
+  beta <- (sm - sqrt(sm^2 - 4 * kel * k21)) / 2
+  data.frame(
+    treatment = nm,
+    rel_err = max(abs(s$Cc[pos] - s$cf[pos]) / s$cf[pos]),
+    t12a_model = log(2) / alpha, t12a_paper = r$t12a,
+    t12b_model = log(2) / beta, t12b_paper = r$t12b
+  )
+}) |> bind_rows()
+
+knitr::kable(
+  struct |>
+    rename(
+      "Treatment" = treatment,
+      "Max rel. error vs closed form" = rel_err,
+      "t1/2a model (h)" = t12a_model, "t1/2a paper (h)" = t12a_paper,
+      "t1/2b model (h)" = t12b_model, "t1/2b paper (h)" = t12b_paper
+    ),
+  digits = c(0, 12, 2, 1, 1, 0),
+  caption = "Packaged model solved against the closed-form biexponential, with macro-constant half-lives versus Yogi 2026 Table 2."
+)
+
+# The solve must reproduce the closed form essentially exactly -- both sides use
+# the same CL / V1 / CLD / V2, so any difference is pure numerical error.
+stopifnot(all(struct$rel_err < 1e-6))
+
+# The half-lives implied by the printed macro-constants must match the tabulated
+# secondary half-lives. These are a transcription check of the model parameters
+# against the paper's own rounded secondary parameters, so a modest tolerance is
+# used (the table reports t1/2a to 0.1 h and t1/2b to the nearest hour).
+stopifnot(
+  all(abs(struct$t12a_model - struct$t12a_paper) / struct$t12a_paper < 0.10),
+  all(abs(struct$t12b_model - struct$t12b_paper) / struct$t12b_paper < 0.10)
+)
+```
+
+Both constructs reproduce the closed-form biexponential to numerical precision,
+and the distribution and terminal half-lives implied by the packaged CL / V1 /
+CLD / V2 match the tabulated `t1/2a` (3.3 / 3.7 h) and `t1/2b` (67 / 61 h) of
+Yogi 2026 Table 2.
+
+# Replicate the serum PK profile (Figure 6G)
+
+Figure 6G of Yogi 2026 shows the serum concentration-time profile for the two
+constructs after the three-dose regimen (120 nmol/kg x 3, 60 min apart), with an
+insert covering the first 180 min. The typical-value simulation below reproduces
+the biphasic profile and the three-injection accumulation.
+
+```{r figure-6g}
+dose_times <- c(0, 60, 120) / 60 # h: three doses, 60 min apart
+
+make_events <- function(mod, label) {
+  ev <- rxode2::et(amt = 120, cmt = "central", time = dose_times[1])
+  for (dt in dose_times[-1]) ev <- rxode2::et(ev, amt = 120, cmt = "central", time = dt)
+  ev <- rxode2::et(ev, seq(0, 168, by = 0.25)) |> rxode2::et(id = 1)
+  s <- rxode2::rxSolve(rxode2::zeroRe(rxode2::rxode2(mod)), ev,
+    omega = NA, returnType = "data.frame"
+  )
+  s$treatment <- label
+  s
+}
+
+sim_6g <- bind_rows(
+  make_events(mod_fc5, "FC5Fc-neurotensin"),
+  make_events(mod_a201, "A20.1Fc-neurotensin")
+)
+
+ggplot(sim_6g, aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c(
+    "FC5Fc-neurotensin" = "#2166AC", "A20.1Fc-neurotensin" = "#B2182B"
+  )) +
+  labs(
+    x = "Time (h)", y = "Serum concentration (nmol/mL)", colour = NULL,
+    title = "Figure 6G - simulated serum PK after three 120 nmol/kg IV doses",
+    caption = "Replicates the serum profile of Figure 6G of Yogi 2026 (typical-value simulation)."
+  ) +
+  theme(legend.position = "bottom")
+
+# The multi-dose peak concentration is the paper's secondary Cmax (Table 2:
+# 8.0 nmol/mL for FC5Fc, 9.4 for A20.1Fc). Confirm the simulated three-dose peak
+# lands in that region (a loose, order-of-magnitude transcription check -- the
+# paper does not define the exact basis of the secondary Cmax).
+peak <- sim_6g |>
+  group_by(treatment) |>
+  summarise(cmax_sim = max(Cc), .groups = "drop") |>
+  mutate(cmax_paper = c(`A20.1Fc-neurotensin` = 9.4, `FC5Fc-neurotensin` = 8.0)[treatment])
+
+knitr::kable(
+  peak |>
+    rename(
+      "Treatment" = treatment, "Simulated 3-dose peak (nmol/mL)" = cmax_sim,
+      "Table 2 Cmax (nmol/mL)" = cmax_paper
+    ),
+  digits = 2,
+  caption = "Simulated three-dose peak serum concentration versus the secondary Cmax of Yogi 2026 Table 2."
+)
+
+stopifnot(all(abs(peak$cmax_sim - peak$cmax_paper) / peak$cmax_paper < 0.25))
+```
+
+# PKNCA validation
+
+Yogi 2026 Table 2 reports the single-dose exposure (AUC0-inf) and the terminal
+half-life for each construct. A single 120 nmol/kg IV bolus is simulated at
+typical-value parameters and the non-compartmental AUC0-inf and terminal
+half-life are computed with PKNCA and compared against the table. (The naive-
+pooled fit has no IIV, so a one-animal typical profile per construct is the
+correct comparison for a table of pooled estimates.)
+
+```{r pknca}
+sim_sd <- lapply(names(ref), function(nm) {
+  r <- ref[[nm]]
+  ev <- as.data.frame(
+    rxode2::et(amt = 120, cmt = "central") |>
+      rxode2::et(seq(0, 1500, by = 0.5)) |>
+      rxode2::et(id = 1)
+  )
+  s <- rxode2::rxSolve(rxode2::zeroRe(rxode2::rxode2(r$mod)), ev,
+    omega = NA, returnType = "data.frame"
+  )
+  s$treatment <- nm
+  s$id <- 1L
+  s
+}) |> bind_rows()
+
+# Keep only `!is.na(Cc)`; a time=0 bolus row gives the anchoring Cmax.
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- data.frame(
+  id = 1L, time = 0, amt = 120,
+  treatment = names(ref)
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,              ~aucinf.obs, ~half.life,
+  "FC5Fc-neurotensin",     65,          67,
+  "A20.1Fc-neurotensin",   85,          61
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "nmol*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. Yogi 2026 Table 2 NCA. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r")
+)
+```
+
+For a linear two-compartment model the single-dose `AUC0-inf = Dose / CL`
+exactly, so the simulated AUC0-inf reproduces `120 / CL` (63.2 nmol*h/mL for
+FC5Fc, 85.7 for A20.1Fc) and matches the tabulated 65 and 85 to within rounding
+of the printed clearances (CL reported to two significant figures). The terminal
+half-life recovered by PKNCA reproduces the tabulated `t1/2b` (67 / 61 h).
+
+```{r nca_gate}
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published, by = "treatment", suffix = c("_sim", "_ref"))
+
+stopifnot(
+  all(abs(nca_wide$aucinf.obs - nca_wide$aucinf.obs_ref) / nca_wide$aucinf.obs_ref < 0.10),
+  all(abs(nca_wide$half.life - nca_wide$half.life_ref) / nca_wide$half.life_ref < 0.10)
+)
+```
+
+# Assumptions and deviations
+
+- **Residual error is a placeholder.** Yogi 2026 reports a naive-pooled
+  two-compartment fit (Methods 2.8) and tabulates only the structural and
+  secondary parameters; it gives no residual-error model. `propSd` is fixed at a
+  nominal 0.1 (10% proportional) in both model files purely so the models are
+  simulatable with noise, and is flagged in each `ini()` as not paper-derived. It
+  has no effect on the typical-value simulations in this vignette (they use
+  `rxode2::zeroRe()`).
+- **No inter-individual variability.** The naive-pooled analysis estimates one
+  parameter set per construct across all animals, so the packaged models carry no
+  etas. The %CV printed in Table 2 is the precision (relative standard error) of
+  the pooled estimate, not a between-animal standard deviation, and is recorded in
+  the source-trace comments but not encoded as IIV.
+- **Body-weight-normalised parameters.** Table 2 reports CL and CLD in mL/h/kg
+  and V1 and V2 in mL/kg. The models keep this per-kilogram basis (dose entered as
+  nmol/kg), which reproduces the tabulated AUC0-inf (= Dose/CL) and the serum
+  concentration unit nmol/mL without assuming a body weight.
+- **Secondary Cmax basis.** The tabulated AUC0-inf (65 / 85 nmol*h/mL) equals the
+  single-dose `Dose/CL`, whereas the tabulated Cmax (8.0 / 9.4 nmol/mL) is several
+  times the single-dose peak (`Dose/V1` = 3.2 / 3.6 nmol/mL) and corresponds to
+  the peak after the three-dose regimen. The paper does not state the exact basis
+  of each secondary parameter; the vignette therefore validates the structural
+  macro-constants and the single-dose AUC0-inf and terminal half-life strictly,
+  and compares the three-dose peak to the secondary Cmax only loosely.
+- **Pharmacodynamics not modelled.** The neurotensin-induced hypothermia
+  read-out (maximum core-temperature drop, duration below `Tb - 2 SD`, and
+  temperature-time AUC) is descriptive, computed directly from the telemetry
+  traces by trapezoidal rule (Results 3.2), with no fitted structural PD model and
+  no estimated PD parameters, so it is not packaged. The in-vitro NTS1
+  receptor-activation curves (Figure 2A) report no numeric EC50 in the text,
+  tables, or figure panel and are likewise not packaged.
+- No correction notice for Yogi 2026 was found as of 2026-12-23.

@@ -1,0 +1,13 @@
+names:
+- rad_depot
+role: Radiation-timing trigger compartment; a unit bolus is dosed in at each irradiation
+  time and decays fast so that the kill hazard integrates to the linear-quadratic
+  lethal-lesion number per fraction (a Dirac-delta numerical device, not a fitted
+  state).
+example_models:
+- Cardilin_2018_radiation_radiosensitizer_mouse.R
+- Cardilin_2022_radiation_radiosensitizer_mouse.R
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+gloss: canonical radiation-timing trigger compartment
+section: Radiation tumor-growth-inhibition states

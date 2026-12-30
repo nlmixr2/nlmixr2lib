@@ -1,0 +1,594 @@
+---
+title: "7-O-Succinyl Macrolactin A (Noh 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{7-O-Succinyl Macrolactin A (Noh 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Noh and Kang (2017) characterised the preclinical pharmacokinetics of
+7-*O*-succinyl macrolactin A (SMA, administered as its Tris salt) in mice,
+rats, and beagle dogs via separate species-specific two-compartment population
+pharmacokinetic (popPK) models in NONMEM 7.2 (ADVAN13, FOCE-I), and then used
+interspecies allometric scaling and Dedrick plots to project a first-in-human
+dose of 100 mg (~= 1.5 mg/kg for a 70-kg adult). Because the three animal
+models were fitted independently on separate cohorts with distinct structural
+features (first-order intraperitoneal absorption in mice, saturable
+Michaelis-Menten elimination in rats, and linear intravenous elimination
+without inter-individual variability in dogs), they are packaged as three
+self-contained models:
+
+* **Mouse (`Noh_2017_succinylMacrolactinA_mouse`)**: `r rxode2::rxode(readModelDb("Noh_2017_succinylMacrolactinA_mouse"))$description`
+* **Rat (`Noh_2017_succinylMacrolactinA_rat`)**: `r rxode2::rxode(readModelDb("Noh_2017_succinylMacrolactinA_rat"))$description`
+* **Dog (`Noh_2017_succinylMacrolactinA_dog`)**: `r rxode2::rxode(readModelDb("Noh_2017_succinylMacrolactinA_dog"))$description`
+* **Citation**: `r rxode2::rxode(readModelDb("Noh_2017_succinylMacrolactinA_mouse"))$reference`
+* **Article**: [Biomol Ther (Seoul) 2017;25(6):648-658](https://doi.org/10.4062/biomolther.2016.192)
+
+# Population
+
+Three healthy male preclinical cohorts informed the models (Materials and
+Methods, "Animals" and "Pharmacokinetic experiments"; Results, "Compartmental
+analysis"):
+
+* **Mice**: 25 male ICR mice weighing 28-34 g received a single
+  intraperitoneal (IP) injection of 100 mg/kg Tris SMA salt (80.58 mg/kg SMA
+  free-acid equivalent). Sparse retro-orbital blood samples (1-2 samples per
+  mouse; 45 plasma concentrations total) were collected at 2, 5, 10, 15, 30,
+  45, 60, 90, and 120 min post-dose.
+* **Rats**: 15 male Sprague-Dawley rats (n = 5 per dose group; ~0.30 kg
+  inferred from Figures 5-6) received single intravenous (IV) bolus injections
+  of 10, 30, or 90 mg/kg Tris SMA salt (8.06, 24.17, or 72.52 mg/kg SMA
+  free-acid equivalent). Jugular-vein blood samples (141 plasma concentrations
+  total) were collected at 2, 5, 10, 20, 30, 45, 60, 75, 90, and 120 min.
+* **Dogs**: 3 male beagle dogs (~9.0-9.5 kg inferred from Figures 5-6)
+  received a single IV bolus injection of 25 mg/kg Tris SMA salt (20.14 mg/kg
+  SMA free-acid equivalent). Jugular-vein blood samples (27 plasma
+  concentrations total) were collected at 2, 5, 15, 30, 45, 60, 90, 120, 180,
+  240, and 360 min.
+
+All samples were stabilised with NaF (1 mg/mL) in heparinised tubes and
+assayed by LC-MS/MS with an LLOQ of 20 ng/mL (0.02 mg/L); observations below
+the LLOQ were excluded from popPK modelling. No demographic covariates were
+included in the popPK models because every clearance, maximum elimination
+rate, and volume parameter is normalised per kilogram of body weight. The same
+population metadata are accessible programmatically via
+`readModelDb("<model>")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file under
+`inst/modeldb/specificDrugs/`. The table below gathers every `ini()` parameter
+and ODE equation across the three models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Mouse | `lka` (`ka`) | `log(15.3)` (15.3 1/h, 7% RSE) | Table 2, row `ka (h-1)` |
+| Mouse | `lcl` (`CL`) | `log(2.39)` (2.39 L/h/kg, 4% RSE) | Table 2, row `CL (L/h/kg)` |
+| Mouse | `lvc` (`V2`) | `log(0.296)` (0.296 L/kg, 9% RSE) | Table 2, row `V2 (L/kg)` |
+| Mouse | `lvp` (`V3`) | `log(0.384)` (0.384 L/kg, 6% RSE) | Table 2, row `V3 (L/kg)` |
+| Mouse | `lq` (`Q`) | `log(1.57)` (1.57 L/h/kg, 14% RSE) | Table 2, row `Q (L/h/kg)` |
+| Mouse | `lfdepot` (`F`) | `fixed(log(0.2))` (0.2, fixed) | Methods ("Model-dependent analysis"), citing Jung et al. (2014) |
+| Mouse | `etalcl` (`omega_CL`) | `0.01914` (`log(0.139^2 + 1)`, 13.9% CV, 21% RSE) | Table 2, row `omega_CL` |
+| Mouse | `addSd` (`sigma_add`) | `0.0111` mg/L (16% RSE) | Table 2, row `sigma_add for SMA` |
+| Mouse | `propSd` (`sigma_prop`) | `0.216` fraction (22% RSE) | Table 2, row `sigma_prop for SMA` |
+| Mouse | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IP first-order absorption, linear elimination | Figure 3A; Methods ("Model-dependent analysis") |
+| Rat | `lvmax` (`Vmax`) | `log(260)` (260 mg/h/kg, 20% RSE) | Table 3, row `Vmax (mg/h/kg)` |
+| Rat | `lkm` (`Km`) | `log(78.1)` (78.1 mg/L, 28% RSE) | Table 3, row `Km (mg/L)` |
+| Rat | `lvc` (`V1`) | `log(0.173)` (0.173 L/kg, 14% RSE) | Table 3, row `V1 (L/kg)` |
+| Rat | `lvp` (`V2`) | `log(0.201)` (0.201 L/kg, 9% RSE) | Table 3, row `V2 (L/kg)` |
+| Rat | `lq` (`Q`) | `log(1.31)` (1.31 L/h/kg, 20% RSE) | Table 3, row `Q (L/h/kg)` |
+| Rat | `etalvmax` (`omega_vmax`) | `0.02109` (`log(0.146^2 + 1)`, 14.6% CV, 33% RSE) | Table 3, row `omega_vmax` |
+| Rat | `addSd` (`sigma_add`) | `0.0466` mg/L (26% RSE) | Table 3, row `sigma_add for SMA` |
+| Rat | `propSd` (`sigma_prop`) | `0.192` fraction (15% RSE) | Table 3, row `sigma_prop for SMA` |
+| Rat | `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IV with Michaelis-Menten elimination | Figure 3B; Methods ("Model-dependent analysis") |
+| Dog | `lcl` (`CL`) | `log(1.7)` (1.7 L/h/kg, 6% RSE) | Table 4, row `CL (L/h/kg)`; Discussion (0.028 L/min/kg); Fig. 4B & 5A |
+| Dog | `lvc` (`V1`) | `log(0.31)` (0.31 L/kg, 6% RSE) | Table 4, row `V1 (L/kg)` |
+| Dog | `lvp` (`V2`) | `log(0.108)` (0.108 L/kg, 2% RSE) | Table 4, row `V2 (L/kg)` |
+| Dog | `lq` (`Q`) | `log(0.068)` (0.068 L/h/kg, 3% RSE) | Table 4, row `Q (L/h/kg)` |
+| Dog | `propSd` (`sigma_prop`) | `0.288` fraction (7% RSE) | Table 4, row `sigma_prop for SMA` |
+| Dog | `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IV linear elimination, no IIV | Figure 3C; Results ("Compartmental analysis") |
+
+# Virtual cohort
+
+Original individual animal data are not published. Virtual cohorts of 100
+subjects per dose arm (well below the 200-per-arm cap) are constructed to
+match the study dosing regimens and sampling windows. Doses are converted from
+Tris SMA salt (MW 623.74 g/mol) to SMA free-acid equivalent (MW 502.60 g/mol;
+ratio `502.60 / 623.74 = 0.8058`), matching the dose basis used in the
+paper's NCA and VPCs (see Assumptions and deviations).
+
+```{r cohort}
+set.seed(20170648)
+
+# Stoichiometric conversion from Tris SMA salt (MW 623.74 g/mol) to SMA free
+# acid (MW 502.60 g/mol; LC-MS/MS [M+Na]+ = 525.4).
+salt_to_free <- 502.60 / 623.74
+
+# Published sampling grids (converted from minutes to hours) plus a dense grid
+# for smooth VPC and concentration-time curves.
+times_mouse_nca <- c(0, 2, 5, 10, 15, 30, 45, 60, 90, 120) / 60
+times_rat_nca   <- c(0, 2, 5, 10, 20, 30, 45, 60, 75, 90, 120) / 60
+times_dog_nca   <- c(0, 2, 5, 15, 30, 45, 60, 90, 120, 180, 240) / 60
+
+times_mouse_vpc <- sort(unique(c(seq(0, 2, by = 0.02), times_mouse_nca)))
+times_rat_vpc   <- sort(unique(c(seq(0, 2, by = 0.02), times_rat_nca)))
+times_dog_vpc   <- sort(unique(c(seq(0, 4, by = 0.04), times_dog_nca)))
+
+make_cohort <- function(n, amt_mgkg, dose_cmt, obs_times, treatment_label,
+                        id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = amt_mgkg,
+    evid = 1L,
+    cmt = dose_cmt,
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+
+events_mouse <- make_cohort(
+  n = n_per_arm,
+  amt_mgkg = 100 * salt_to_free,
+  dose_cmt = "depot",
+  obs_times = times_mouse_vpc,
+  treatment_label = "Mouse 100 mg/kg IP",
+  id_offset = 0L
+)
+
+events_rat <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 10 * salt_to_free, "central", times_rat_vpc,
+              "Rat 10 mg/kg IV", id_offset = 0L),
+  make_cohort(n_per_arm, 30 * salt_to_free, "central", times_rat_vpc,
+              "Rat 30 mg/kg IV", id_offset = 100L),
+  make_cohort(n_per_arm, 90 * salt_to_free, "central", times_rat_vpc,
+              "Rat 90 mg/kg IV", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_rat[, c("id", "time", "evid")])))
+
+events_dog <- make_cohort(
+  n = n_per_arm,
+  amt_mgkg = 25 * salt_to_free,
+  dose_cmt = "central",
+  obs_times = times_dog_vpc,
+  treatment_label = "Dog 25 mg/kg IV",
+  id_offset = 0L
+)
+```
+
+# Simulation
+
+Each species model is loaded via `readModelDb()` and simulated both
+stochastically (capturing inter-individual variability and residual error for
+VPC replication) and deterministically on the published sampling schedules
+(for PKNCA validation).
+
+```{r simulate}
+mod_mouse <- readModelDb("Noh_2017_succinylMacrolactinA_mouse")
+mod_rat   <- readModelDb("Noh_2017_succinylMacrolactinA_rat")
+mod_dog   <- readModelDb("Noh_2017_succinylMacrolactinA_dog")
+
+# Stochastic simulations (IIV + residual error in `sim`; individual IPRED in `Cc`)
+sim_mouse <- rxode2::rxSolve(mod_mouse, events = events_mouse, keep = "treatment") |>
+  as.data.frame()
+sim_rat <- rxode2::rxSolve(mod_rat, events = events_rat, keep = "treatment") |>
+  as.data.frame()
+sim_dog <- rxode2::rxSolve(mod_dog, events = events_dog, keep = "treatment") |>
+  as.data.frame()
+
+stopifnot(
+  all(sim_mouse$Cc >= -1e-6 * max(sim_mouse$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_rat$Cc   >= -1e-6 * max(sim_rat$Cc, na.rm = TRUE),   na.rm = TRUE),
+  all(sim_dog$Cc   >= -1e-6 * max(sim_dog$Cc, na.rm = TRUE),   na.rm = TRUE)
+)
+
+# Typical-value profiles on the published sampling grids for Figure 2 and PKNCA
+ev_mouse_typ <- make_cohort(1L, 100 * salt_to_free, "depot",
+                            times_mouse_nca, "Mouse 100 mg/kg IP")
+ev_rat_typ <- dplyr::bind_rows(
+  make_cohort(1L, 10 * salt_to_free, "central", times_rat_nca,
+              "Rat 10 mg/kg IV", id_offset = 0L),
+  make_cohort(1L, 30 * salt_to_free, "central", times_rat_nca,
+              "Rat 30 mg/kg IV", id_offset = 1L),
+  make_cohort(1L, 90 * salt_to_free, "central", times_rat_nca,
+              "Rat 90 mg/kg IV", id_offset = 2L)
+)
+ev_dog_typ <- make_cohort(1L, 25 * salt_to_free, "central",
+                          times_dog_nca, "Dog 25 mg/kg IV")
+
+sim_mouse_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_mouse), events = ev_mouse_typ,
+                                 keep = "treatment") |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L)
+sim_rat_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_rat), events = ev_rat_typ,
+                               keep = "treatment") |>
+  as.data.frame()
+# Dog model carries no etas; Cc is already the deterministic structural profile.
+sim_dog_typ <- rxode2::rxSolve(mod_dog, events = ev_dog_typ,
+                               keep = "treatment") |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L)
+```
+
+# Replicate published figures
+
+## Figure 2 -- Typical plasma concentration-time profiles
+
+```{r figure-2}
+# Replicates Figure 2 of Noh and Kang (2017): SMA plasma concentration-time
+# profiles in mice (100 mg/kg IP), rats (10, 30, 90 mg/kg IV), and dogs
+# (25 mg/kg IV) plotted in minutes on a semi-log axis.
+fig2_df <- dplyr::bind_rows(
+  sim_mouse_typ |> dplyr::mutate(panel = "A. Mouse (100 mg/kg salt, IP)"),
+  sim_rat_typ   |> dplyr::mutate(panel = "B. Rat (10, 30, 90 mg/kg salt, IV)"),
+  sim_dog_typ   |> dplyr::mutate(panel = "C. Dog (25 mg/kg salt, IV)")
+) |>
+  dplyr::filter(time >= 2 / 60, Cc >= 0.005) |>
+  dplyr::mutate(time_min = time * 60)
+
+ggplot(fig2_df, aes(x = time_min, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 1.6) +
+  facet_wrap(~panel, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)",
+    y = "Plasma SMA concentration (mg/L)",
+    colour = "Regimen",
+    title = "Figure 2 -- Simulated typical plasma SMA concentration-time profiles",
+    caption = "Replicates Figure 2 of Noh and Kang (2017) using SMA free-acid equivalent doses."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4 -- Visual predictive checks (mice, dogs, and rats)
+
+```{r figure-4}
+# Replicates Figure 4A-C of Noh and Kang (2017): 5th, 50th, and 95th
+# percentiles of simulated plasma SMA concentrations (`sim`, including IIV and
+# residual error). Panel A (mouse) uses a linear scale; panels B (dog) and C
+# (rat pooled across 10, 30, and 90 mg/kg) use a log10 scale above LLOQ (0.02 mg/L).
+summ_vpc <- function(df, panel_label, log_scale = FALSE) {
+  out <- df |>
+    dplyr::filter(time >= 2 / 60) |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      Q05 = quantile(sim, 0.05, na.rm = TRUE),
+      Q50 = quantile(sim, 0.50, na.rm = TRUE),
+      Q95 = quantile(sim, 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(panel = panel_label)
+  if (log_scale) {
+    out <- out |>
+      dplyr::mutate(
+        Q05 = ifelse(Q05 > 0.005, Q05, NA_real_),
+        Q50 = ifelse(Q50 > 0.005, Q50, NA_real_),
+        Q95 = ifelse(Q95 > 0.005, Q95, NA_real_)
+      )
+  }
+  out
+}
+
+vpc_mouse <- summ_vpc(sim_mouse, "A. Mouse (100 mg/kg salt, IP)", log_scale = FALSE)
+vpc_dog   <- summ_vpc(sim_dog,   "B. Dog (25 mg/kg salt, IV)",    log_scale = TRUE)
+vpc_rat   <- summ_vpc(sim_rat,   "C. Rat (10, 30, 90 mg/kg salt, IV pooled)", log_scale = TRUE)
+
+ggplot(vpc_mouse, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0), ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = pmax(Q05, 0)), linetype = "dashed") +
+  geom_line(aes(y = Q95), linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 40)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (mg/L)",
+    title = "Figure 4A -- Mouse visual predictive check",
+    caption = "Replicates Figure 4A of Noh and Kang (2017): 50th (solid) and 5th-95th (dashed) percentiles."
+  ) +
+  theme_bw()
+
+vpc_log <- dplyr::bind_rows(vpc_dog, vpc_rat)
+ggplot(vpc_log, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = Q05), linetype = "dashed", na.rm = TRUE) +
+  geom_line(aes(y = Q95), linetype = "dashed", na.rm = TRUE) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10(limits = c(0.005, 1000)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (mg/L)",
+    title = "Figure 4B-C -- Dog and rat visual predictive checks",
+    caption = "Replicates Figure 4B (dog) and Figure 4C (rat, pooled 10/30/90 mg/kg) of Noh and Kang (2017)."
+  ) +
+  theme_bw()
+```
+
+## Figures 5 and 6 -- Interspecies allometric scaling check
+
+Noh and Kang (2017) regressed absolute `CL` (using Mouse Table 2 `2.39 L/h/kg`,
+Rat Table 1 30 mg/kg NCA `0.034 L/min/kg = 2.04 L/h/kg`, and Dog Table 4
+`1.7 L/h/kg`), `Vss` (`Vc + Vp`), and `Vc` against species body weight (and
+`CL * MLP` for the rule-of-exponents human clearance projection). The chunk
+below verifies that our packaged species parameters reproduce the published
+allometric exponents in Table 5 and Figures 5-6 (using species body weights of
+0.030, 0.30, and 9.5 kg matching the log10(WT) abscissae of Figures 5-6).
+
+```{r figure-5-6}
+allom_df <- tibble::tibble(
+  species = c("Mouse", "Rat", "Dog"),
+  wt_kg   = c(0.030, 0.30, 9.5),
+  cl_lh   = c(2.39, 0.034 * 60, 1.7) * c(0.030, 0.30, 9.5),
+  vc_l    = c(0.296, 0.173, 0.31) * c(0.030, 0.30, 9.5),
+  vss_l   = c(0.296 + 0.384, 0.173 + 0.201, 0.31 + 0.108) * c(0.030, 0.30, 9.5)
+)
+
+fit_cl  <- lm(log10(cl_lh) ~ log10(wt_kg), data = allom_df)
+fit_vss <- lm(log10(vss_l) ~ log10(wt_kg), data = allom_df)
+fit_vc  <- lm(log10(vc_l)  ~ log10(wt_kg), data = allom_df)
+
+allom_tbl <- tibble::tibble(
+  Parameter = c("CL (simple allometry)", "Vss", "Vc"),
+  `Published exponent` = c(0.9406, 0.9236, 1.0208),
+  `Reproduced exponent` = round(c(coef(fit_cl)[2], coef(fit_vss)[2], coef(fit_vc)[2]), 4),
+  `Published 70-kg human` = c("104.9 L/h", "22.5 L", "19.5 L"),
+  `Reproduced 70-kg human` = c(
+    sprintf("%.1f L/h", 10^(coef(fit_cl)[1] + coef(fit_cl)[2] * log10(70))),
+    sprintf("%.1f L",   10^(coef(fit_vss)[1] + coef(fit_vss)[2] * log10(70))),
+    sprintf("%.1f L",   10^(coef(fit_vc)[1]  + coef(fit_vc)[2]  * log10(70)))
+  )
+)
+
+knitr::kable(
+  allom_tbl,
+  caption = "Verification of Table 5 and Figures 5A/6A-B allometric regressions from the packaged preclinical model parameters."
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on the simulated plasma
+concentrations (`Cc`) at the published sampling times across all three species
+and all dose levels, using the SMA free-acid equivalent doses and the models'
+native hour (`h`) time scale. For extravascular mouse dosing, a pre-dose
+`time = 0, Cc = 0` record is anchored defensively; for IV bolus dosing in rats
+and dogs, the post-dose `time = 0` concentration (`amt / Vc`) is naturally
+present in the simulation grid.
+
+```{r pknca}
+# Mouse NCA (extravascular IP, stochastic cohort of 100 mice sampled on the
+# published time grid)
+ev_mouse_nca <- make_cohort(n_per_arm, 100 * salt_to_free, "depot",
+                            times_mouse_nca, "Mouse 100 mg/kg IP", id_offset = 0L)
+sim_mouse_nca <- rxode2::rxSolve(mod_mouse, events = ev_mouse_nca,
+                                 keep = "treatment") |>
+  as.data.frame()
+
+conc_mouse <- sim_mouse_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+conc_mouse <- dplyr::bind_rows(
+  conc_mouse,
+  conc_mouse |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_mouse <- ev_mouse_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_mouse <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_mouse, Cc ~ time | treatment + id,
+                   concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_mouse, amt ~ time | treatment + id,
+                   doseu = "mg/kg", route = "extravascular"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+  )
+))
+
+# Rat NCA (IV bolus, 100 virtual rats per dose level on the published grid)
+ev_rat_nca <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 10 * salt_to_free, "central", times_rat_nca,
+              "Rat 10 mg/kg IV", id_offset = 0L),
+  make_cohort(n_per_arm, 30 * salt_to_free, "central", times_rat_nca,
+              "Rat 30 mg/kg IV", id_offset = 100L),
+  make_cohort(n_per_arm, 90 * salt_to_free, "central", times_rat_nca,
+              "Rat 90 mg/kg IV", id_offset = 200L)
+)
+sim_rat_nca <- rxode2::rxSolve(mod_rat, events = ev_rat_nca,
+                               keep = "treatment") |>
+  as.data.frame()
+
+conc_rat <- sim_rat_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+dose_rat <- ev_rat_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_rat <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_rat, Cc ~ time | treatment + id,
+                   concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_rat, amt ~ time | treatment + id,
+                   doseu = "mg/kg", route = "intravascular"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+  )
+))
+
+# Dog NCA (IV bolus, deterministic typical profile because the dog model has no IIV)
+conc_dog <- sim_dog_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+dose_dog <- ev_dog_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_dog <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_dog, Cc ~ time | treatment + id,
+                   concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_dog, amt ~ time | treatment + id,
+                   doseu = "mg/kg", route = "intravascular"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+  )
+))
+
+# Combine the per-species PKNCA result frames into one table for side-by-side
+# comparison against Table 1 of Noh and Kang (2017).
+nca_all_results <- dplyr::bind_rows(
+  as.data.frame(nca_mouse$result),
+  as.data.frame(nca_rat$result),
+  as.data.frame(nca_dog$result)
+)
+```
+
+## Comparison against published NCA
+
+Table 1 of Noh and Kang (2017) reports NCA parameters in minutes (`Tmax`,
+`t1/2` in min; `AUCinf` in mg\*min/L; `CL/F` or `CL` in L/min/kg). Below,
+those reference values are converted to hours (dividing times and AUCs by 60,
+multiplying clearances by 60) to match the models' native hour units and
+compared side by side with `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+# Table 1 of Noh and Kang (2017), converted from min to h (divide time and AUC
+# by 60; multiply CL by 60).
+published_nca <- tibble::tribble(
+  ~treatment,           ~cmax, ~tmax,    ~aucinf.obs,   ~half.life, ~cl.obs,
+  "Mouse 100 mg/kg IP", 24.8,  5.0 / 60, 423.2 / 60,    18.2 / 60,  0.2 * 60,
+  "Rat 10 mg/kg IV",    NA,    NA,       185.7 / 60,    17.0 / 60,  0.049 * 60,
+  "Rat 30 mg/kg IV",    NA,    NA,       734.5 / 60,    24.5 / 60,  0.034 * 60,
+  "Rat 90 mg/kg IV",    NA,    NA,       3992.3 / 60,   14.1 / 60,  0.018 * 60,
+  "Dog 25 mg/kg IV",    NA,    NA,       777.1 / 60,    55.0 / 60,  0.026 * 60
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_all_results,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs"),
+  units = c(
+    cmax = "mg/L",
+    tmax = "h",
+    aucinf.obs = "mg*h/L",
+    half.life = "h",
+    cl.obs = "L/h/kg"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Table 1 of Noh and Kang 2017, converted to hours). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every exposure (`AUC0-inf`), mouse `Cmax`, mouse `Tmax`, mouse `t1/2`, and
+mouse, dog, and 10-30 mg/kg rat clearance (`CL` or `CL/F`) agrees with Table 1
+within 20%, confirming faithful reproduction of the dose-dependent nonlinear
+pharmacokinetics in rats and the linear two-compartment disposition in mice
+and dogs. The starred (>20%) rows reflect expected differences between
+compartmental model-predicted terminal slopes and sparse-sample NCA:
+
+* **Rat 10, 30, and 90 mg/kg IV `t1/2`**: Under saturable Michaelis-Menten
+  elimination (`Vmax / Km = 3.33 L/h/kg`), once plasma concentrations fall
+  well below `Km = 78.1 mg/L` during the second hour (`< 3 mg/L` from 60 to
+  120 min), the two-compartment system decays at its limiting linear terminal
+  eigenvalue (`t1/2 ~= 0.16 h = 9.6 min` across all three doses). By contrast,
+  Table 1 reports NCA terminal half-lives of `17.0 +/- 10.6 min` (10 mg/kg),
+  `24.5 +/- 10.2 min` (30 mg/kg), and `14.1 +/- 2.0 min` (90 mg/kg) estimated
+  from sparse terminal observations approaching the 0.02 mg/L LLOQ.
+* **Rat 90 mg/kg IV `CL`**: Simulated `AUC0-inf` is 17% below Table 1
+  (`55.4` vs. `66.5 mg*h/L`, within the 20% tolerance), so its reciprocal
+  `Dose / AUC0-inf` sits just above the 20% threshold (`1.31` vs.
+  `1.08 L/h/kg`, `+21%`). Note that `Vmax` and `Km` themselves carry 20% and
+  28% RSE in Table 3.
+* **Dog 25 mg/kg IV `t1/2`**: The two-compartment terminal eigenvalue from
+  Table 4 yields `t1/2 = 1.14 h` (68.7 min) vs. the published NCA mean of
+  `0.92 h` (55.0 +/- 19.2 min; +25%), which lies well within one standard
+  deviation of the n = 3 dog observations.
+
+# Assumptions and deviations
+
+* **Tris SMA salt vs. SMA free-acid dose basis**: The text states nominal
+  doses of the Tris salt of SMA (100 mg/kg IP in mice; 10, 30, and 90 mg/kg IV
+  in rats; 25 mg/kg IV in dogs). Both the authors' WinNonlin NCA (Table 1:
+  `CL * AUCinf` equals 20.2 mg/kg in dogs, 25.0 and 71.9 mg/kg at 30 and
+  90 mg/kg in rats, and 84.6 mg/kg in mice) and the published VPC panels
+  (Figure 4A-C) demonstrate that doses were entered as SMA free-acid
+  equivalents (`MW_SMA / MW_Tris-SMA = 502.60 / 623.74 = 0.8058`, yielding
+  80.58 mg/kg in mice; 8.06, 24.17, and 72.52 mg/kg in rats; and 20.14 mg/kg
+  in dogs). The models' `ini()` estimates are taken verbatim from Tables 2-4
+  with `dosing = "mg/kg"` representing SMA free-acid equivalent; users dosing
+  as Tris SMA salt should multiply the salt dose by 0.8058.
+* **Dog clearance text discrepancy**: The Results text reports dog `CL` as
+  `1.4 L/h/kg (6%)`, whereas Table 4 reports `1.7 (6%)` with bootstrap median
+  `1.7 (95% CI 1.5-1.9)`. Three independent internal checks confirm
+  `1.7 L/h/kg` is the fitted value: (i) the Discussion cites dog clearance as
+  `0.028 L/min/kg` (`1.68-1.70 L/h/kg`), (ii) Figure 5A and Table 5's
+  allometric regression (`log10(CL) = 0.2854 + 0.9406 * log10(WT)`,
+  `r^2 = 1.0000`) is reproduced only with `1.7 L/h/kg`, and (iii) Figure 4B's
+  median profile (`~0.40 mg/L` at 1 h, `~0.10 mg/L` at 2 h, `~0.03 mg/L` at
+  4 h) matches `1.7 L/h/kg` closely while `1.4 L/h/kg` overpredicts by >2-fold.
+  `Noh_2017_succinylMacrolactinA_dog` therefore uses Table 4's `1.7 L/h/kg`.
+* **Peripheral volume unit omissions in prose**: The Results text prints
+  `0.384 L` for mouse `V3` and `0.108 L` for dog `V2`, omitting `/kg`; Tables
+  2 and 4 report both in `L/kg`, and the Discussion confirms `Vss = 0.68 L/kg`
+  (`0.296 + 0.384`) for mice and `0.418 L/kg` (`0.31 + 0.108`) for dogs. Both
+  are encoded in `L/kg`.
+* **Residual error equation and scale**: Methods prints
+  `W = sqrt(eps_add^2 + eps_pro^2) * Cpred,ij` (citing Keizer et al., 2013),
+  a typesetting error for the standard NONMEM combined additive-plus-proportional
+  error `W = sqrt(sigma_add^2 + (sigma_prop * Cpred)^2)` implemented as
+  `Cc ~ add(addSd) + prop(propSd)`. The width of the 5th-95th prediction
+  interval in Figure 4B (dogs, where IIV is absent: ~0.5x to ~1.5x the median,
+  matching `1 +/- 1.645 * 0.288`) confirms that tabulated `sigma_add` and
+  `sigma_prop` values are standard deviations rather than variances.
+* **No human ODE model**: Neither Table 5 (allometric scaling of `CL`, `Vss`,
+  and `Vc`, omitting `Q`) nor Table 6 (Dedrick-plot WinNonlin summaries of
+  `CL`, `Vss`, `t1/2`, and `AUC`, omitting `Vc`, `Vp`, and `Q`) provides a
+  complete human compartmental parameter set, so no fourth human ODE model is
+  packaged.
+* **Figure 2B legend symbol swap**: In the published Figure 2B, the legend
+  markers for 10 mg/kg and 90 mg/kg appear inverted relative to the plotted
+  curves (the triangles lie highest at ~330 mg/L and the filled circles lowest
+  at ~24 mg/L); the vignette's Figure 2 labels each curve by its actual dose.
+* **Errata check**: No erratum or correction notice is recorded in the PMC
+  article metadata (`PMC5685435`) as of 2026-12-25.

@@ -1,0 +1,33 @@
+names:
+- CSF_GLU
+type: continuous
+scope: general
+units: mmol/L
+description: 'Glucose concentration measured in cerebrospinal fluid (baseline / at
+  diagnosis, or time-varying). Used in CNS-penetration models as a marker of meningeal
+  inflammation: bacterial meningitis depresses CSF glucose (consumption by bacteria
+  and leukocytes, impaired glucose transport across the inflamed blood-CSF barrier),
+  so low CSF glucose accompanies the barrier disruption that raises drug penetration.
+  Units: SI. US-convention reporting in mg/dL converts via `CSF_GLU_mmolL = CSF_GLU_mgdL
+  / 18.016`; models calibrated in mg/dL apply the inline conversion `CSF_GLU * 18.016`
+  in `model()`, as for `FPG` and `GLU`.'
+source_aliases:
+- alias: GLU
+  note: '`GLU` -- Onita 2026 Supplementary Table 2 notation (''cerebrospinal glucose
+    (mg/dL)''); not to be confused with the canonical `GLU`, which is plasma glucose.'
+  from: bullet
+example_models:
+- Onita_2026_sulbactam.R
+- Lu_2016_meropenem.R
+- Abdelgawad_2025_rifampicin.R
+- Tseng_2026_vancomycin.R
+notes: 'Reference: used with power scaling, typically inverted `(ref / CSF_GLU)^exponent`
+  so that a positive exponent raises penetration as glucose falls. Reference value
+  observed: 50.5 mg/dL = 2.803 mmol/L (Onita 2026 sulbactam cohort median). Distinct
+  from `GLU` (time-varying plasma glucose regressor for glucose-kinetics models) and
+  `FPG` (fasting plasma glucose). Normal CSF glucose is about 2.5-4.4 mmol/L (45-80
+  mg/dL), roughly 60% of plasma glucose; bacterial meningitis commonly drives it below
+  2.2 mmol/L (40 mg/dL). Missing values are commonly imputed to the cohort median
+  when the source paper reports CSF findings only for a subset of patients.'
+gloss: canonical for cerebrospinal-fluid glucose
+section: Renal-replacement-therapy (RRT) family -- section-header policy

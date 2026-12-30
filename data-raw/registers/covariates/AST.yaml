@@ -1,0 +1,28 @@
+names:
+- AST
+type: continuous
+scope: general
+units: U/L
+description: 'Serum aspartate aminotransferase activity (baseline or time-varying).
+  Units: SI; canonical as of 2026-06-19; IU/L is used interchangeably. Document per-model
+  via `covariateData[[AST]]$units`.'
+source_aliases:
+- alias: SGOT
+  note: '`SGOT` (serum glutamic-oxaloacetic transaminase; the legacy clinical-chemistry
+    name for AST) -- used in `Quartino_2019_trastuzumab.R`.'
+  from: bullet
+example_models:
+- Lu_2014_trastuzumabemtansine.R
+- Quartino_2019_trastuzumab.R
+- Xu_2026_caspofungin_optimalDesign.R
+- Osawa_2018_asunaprevir.R
+- Krishnatry_2021_molibresib.R
+- Li_2017_voriconazole.R
+notes: 'Reference: used with power scaling `(AST / ref)^exponent`. Hepatic-function
+  marker. Commonly reported alongside `ALT` and `TBILI`; register a separate `ALT`
+  canonical if a future paper requires it. `SGOT` is the older lab-reporting name;
+  values and units are identical to `AST`. When a paper carries a time-fixed baseline
+  AST column *alongside* this one and gives the two distinct effects, the baseline
+  column is `AST_BASE`; do not collapse the pair onto this entry.'
+gloss: canonical for aspartate aminotransferase
+section: Renal-replacement-therapy (RRT) family -- section-header policy

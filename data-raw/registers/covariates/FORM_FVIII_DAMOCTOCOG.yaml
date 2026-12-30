@@ -1,0 +1,24 @@
+names:
+- FORM_FVIII_DAMOCTOCOG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the administered factor VIII (FVIII) concentrate is BAY 94-9027 (damoctocog
+  alfa pegol; Jivi), a B-domain-deleted recombinant FVIII site-specifically conjugated
+  to a 60-kDa branched polyethylene glycol; 0 = the comparator FVIII product of the
+  source model. Per-dose-record binary indicator.
+reference_category: 0 (the source model's comparator product; rFVIIIFc in `Shah_2019_factorviii.R`).
+source_aliases:
+- alias: product
+  note: '`product` (Shah 2019 ''product as the covariate''; BAY 94-9027 = 1, rFVIIIFc
+    = 0).'
+  from: header
+example_models: Shah_2019_factorviii.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family, the PEGylated
+  sibling of `FORM_FVIII_FC`. The comparator differs between source models (rFVIIIFc
+  in Shah 2019), so record it in each model's `covariateData[[FORM_FVIII_DAMOCTOCOG]]$reference_category`.
+  Time-varying within subject in crossover designs; set it on every dose and observation
+  record of the period.
+gloss: canonical for the damoctocog alfa pegol (BAY 94-9027, Jivi) factor VIII product
+  indicator
+section: Formulation / assay / study

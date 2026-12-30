@@ -1,0 +1,6 @@
+names:
+- cox2
+role: COX-2 enzyme activity PD output.
+example_models: VasquezBahena_2009_lumiracoxib_rat.R
+gloss: canonical COX-2 enzyme activity PD output
+section: Lab values and endogenous biomarker compartments

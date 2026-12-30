@@ -1,0 +1,22 @@
+names:
+- ANTIDSDNA_BL
+type: continuous
+scope: general
+units: IU/mL
+description: Per-subject serum concentration of anti-double-stranded DNA (anti-dsDNA)
+  autoantibodies measured before the first dose. Anti-dsDNA is a diagnostic and disease-activity
+  serology marker of systemic lupus erythematosus; higher levels track higher disease
+  activity.
+example_models: Dimelow_2023_belimumab.R
+notes: 'Reference: continuous, used with power scaling `(ANTIDSDNA_BL / ref)^exponent`.
+  Reference value observed: 79 IU/mL (`Dimelow_2023_belimumab.R`, the pooled-cohort
+  median). Must be strictly positive under a power form; record any below-LLOQ imputation
+  per model. Member of the `<ANALYTE>_BL` baseline-concentration family, alongside
+  the lupus serology sibling `C3_BL`. General scope because anti-dsDNA is routine,
+  paper-independent SLE serology. The `_BL` suffix keeps the bare `ANTIDSDNA` free
+  for a time-varying anti-dsDNA column or model output. Assays differ (Farr radioimmunoassay,
+  ELISA, Crithidia luciliae immunofluorescence), and their IU/mL values are not interchangeable,
+  so record the assay per model where the paper states it. Dimelow 2023 does not name
+  the assay.'
+gloss: canonical for baseline serum anti-double-stranded DNA antibody concentration
+section: Nutritional status

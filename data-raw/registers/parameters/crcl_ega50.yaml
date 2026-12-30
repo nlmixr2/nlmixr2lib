@@ -1,0 +1,23 @@
+names:
+- crcl_ega50
+type: bare-pk
+role: Maternal gestational age, in weeks, at which the gestational creatinine-clearance
+  rise has covered half of its span, i.e. at which `CrCL` equals `crcl_ega0 + crcl_matspan
+  / 2`. Log form `lcrcl_ega50`.
+source_aliases:
+- alias: CrCL50
+  note: '`CrCL50` -- van Hasselt 2014 Methods eq 4 and Table 3 ("CrCL50 represented
+    the time of half-maximum change in CrCL").'
+  from: bullet
+example_models:
+- vanHasselt_2014_crcl_pregnancy.R
+- vanHasselt_2014_cefazolin_semiphysiological.R
+notes: Ratified by the maintainers 2026-09-21 with the van Hasselt 2014 extraction.
+  Distinct from [[pna50]], which is anchored to POSTNATAL age; the two axes are not
+  interchangeable and a name anchored to one must not be reused for the other. Also
+  distinct from [[cl_t50]], a half-time on time-on-study. The paper's symbol `CrCL50`
+  reads as a CrCL value when it is in fact a TIME in weeks, which is why the canonical
+  carries the `ega` anchor instead. Units are weeks, matching the `EGA` covariate
+  column.
+gloss: canonical gestational age at half of a creatinine-clearance span
+section: Bare structural PK parameters

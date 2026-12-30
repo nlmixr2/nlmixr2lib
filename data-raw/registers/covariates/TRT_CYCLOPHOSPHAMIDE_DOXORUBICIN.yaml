@@ -1,0 +1,46 @@
+names:
+- TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN
+- TRT_CARBOPLATIN_ETOPOSIDE
+- TRT_CARBOPLATIN_PACLITAXEL
+- TRT_CARBOPLATIN_PEMETREXED
+- TRT_CISPLATIN_PEMETREXED
+- TRT_CYCLOPHOSPHAMIDE_FLUOROURACIL_METHOTREXATE
+- TRT_DOCETAXEL
+- TRT_GEMCITABINE
+- TRT_PACLITAXEL
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary indicators of the cytotoxic backbone of the
+  chemotherapy regimen given in the current cycle: doxorubicin + cyclophosphamide
+  (AC), carboplatin + etoposide, carboplatin + paclitaxel, carboplatin + pemetrexed,
+  cisplatin + pemetrexed, cyclophosphamide + methotrexate + fluorouracil (CMF), docetaxel,
+  gemcitabine, paclitaxel. Each indicator is 1 whether or not monoclonal antibodies
+  or immunotherapies (rituximab, obinutuzumab, trastuzumab, pertuzumab, bevacizumab,
+  ramucirumab, cetuximab, necitumumab, atezolizumab, durvalumab, nivolumab, ipilimumab,
+  pembrolizumab, avelumab) were given with the backbone; a single-agent name (`TRT_DOCETAXEL`,
+  `TRT_GEMCITABINE`, `TRT_PACLITAXEL`) means no second cytotoxic agent. Patient-level
+  and time-varying (the regimen of the cycle being modelled).'
+reference_category: 0; all nine 0 = any other regimen, including the regimens whose
+  effects were fixed to 1 in the source (carboplatin + gemcitabine, gemcitabine +
+  vinorelbine, pemetrexed, vinorelbine, each with or without a monoclonal antibody)
+  and regimens given to fewer than 50 training patients.
+source_aliases:
+- alias: REG
+  note: '`REG` -- Hughes 2023 NONMEM regimen code (Supplement 2 `$PK`); each code
+    maps to one backbone group, e.g. REG 3, 301, 367, 368, 101 -> `TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN`.
+    The per-code lists are in the model''s `covariateData` notes.'
+  from: bullet
+example_models: Hughes_2023_chemotherapy_gcsf_anc.R
+notes: 'Specific scope. Members of the `TRT_<INN>` family with combination regimens
+  joined by underscores in alphabetical INN order, on the `TRT_TAMSULOSIN_DUTASTERIDE`
+  / `TRT_CAFEDRINE_THEODRENALINE` precedent: each combination is one indicator because
+  the source estimates a separate effect for it, not the product of single-agent effects.
+  AC is spelled out as its two INNs (doxorubicin, cyclophosphamide) and CMF as its
+  three. Distinct from `CONMED_CARBOPLATIN`, `CONMED_CISPLATIN`, `CONMED_PACLITAXEL`,
+  `CONMED_DOXORUBICIN` and `CONMED_FLUOROURACIL`, which flag a cytotoxic agent given
+  alongside some other modelled drug; here the regimen itself is the modelled treatment.
+  Distinct from `CONMED_PLATIN` (any platinum agent) and from the dose-amount covariates
+  `AUC_CARBO`, `AUC_GEM` and `AUC_PTX`.'
+gloss: canonical for cytotoxic-chemotherapy regimen-backbone indicators
+section: Formulation / assay / study

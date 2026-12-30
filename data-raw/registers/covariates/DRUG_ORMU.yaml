@@ -1,0 +1,27 @@
+names:
+- DRUG_ORMU
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received Ormutivimab (a recombinant human anti-rabies IgG1
+  monoclonal antibody, also referred to in the source paper as rHRIG); 0 = subject
+  received plasma-derived human rabies immunoglobulin (HRIG) comparator (or placebo
+  + vaccine without passive antibody). Per-subject (time-fixed) categorical indicator
+  carrying the head-to-head drug-arm assignment in a randomized rabies-vaccine pharmacodynamics
+  study where rabies virus neutralizing antibody (RVNA) activity is modelled with
+  a time-dependent Emax response to the vaccine and the passive antibody product modifies
+  the typical-value Emax / ET50.
+reference_category: 0 (HRIG / no passive antibody).
+example_models: Zhang_2022_ormutivimab.R
+notes: 'Distinct from the `FORM_*` family (within-product formulation-version contrasts
+  of a single drug) because the contrast here is between two biologically distinct
+  products: HRIG is a polyclonal plasma-derived immunoglobulin, while Ormutivimab
+  is a recombinant monoclonal antibody (CHO-cell-produced; the first rhRIG approved
+  in China). Specific scope because the head-to-head HRIG-vs-rHRIG comparator design
+  is tied to the Zhang 2022 phase II rabies-vaccine study. Future head-to-head rhRIG-vs-HRIG
+  popPD models (e.g., SII Rabishield or Twinrab against HRIG) should register a sibling
+  canonical (`DRUG_SIIRMAB`, `DRUG_TWINRAB`) rather than overloading `DRUG_ORMU`;
+  cross-product comparisons that need both indicators in the same dataset can carry
+  them as independent binaries with HRIG as the shared reference.'
+gloss: canonical for Ormutivimab vs HRIG drug-product comparator indicator
+section: Formulation / assay / study

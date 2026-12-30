@@ -1,0 +1,23 @@
+names:
+- central_placebo
+role: 'Second state of a hypothetical placebo "kinetic" system, filled from `depot_placebo`
+  at `kon_placebo` and emptied at `koff_placebo`. Its contents are the placebo driver
+  that multiplies the placebo slope in the effect model (`slope_placebo * central_placebo`).
+  Dimensionless: the driving quantity is an amount of dummy dose, so the slope''s
+  units are "effect per unit dummy amount" and are only interpretable against the
+  same unit-dose convention the source model used.'
+source_aliases:
+- alias: C_PBO
+  note: '`C_PBO` (Ravva 2015 Figure 1 and Methods, "the concentrations of varenicline
+    and placebo in the central compartment of each kinetic system").'
+  from: header
+example_models: Ravva_2015_varenicline.R
+notes: 'Ratified 2026-09-03 with `depot_placebo`; see that entry for the naming rationale.
+  The unit-dose convention is load-bearing and must be stated in the model file: with
+  a dummy dose of exactly 1 into `depot_placebo`, `central_placebo(t) = kon/(koff
+  - kon) * (exp(-kon*t) - exp(-koff*t))`, whose amplitude is what the published placebo
+  slope was estimated against. A `koff`-normalised alternative convention is shape-identical
+  but differs in amplitude by `koff/kon`, so a paper''s own forward-simulation figure
+  is the discriminator -- see the Ravva 2015 vignette.'
+gloss: canonical placebo kinetic-system driver state
+section: Placebo kinetic-system compartments

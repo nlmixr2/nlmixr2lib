@@ -1,0 +1,728 @@
+---
+title: "Isavuconazole in ECMO (Hatzl 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isavuconazole in ECMO (Hatzl 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r model-load, include = FALSE}
+mod_saem <- readModelDb("Hatzl_2026_isavuconazole")
+mod_prior <- readModelDb("Hatzl_2026_isavuconazole_prior")
+mod_cohort <- readModelDb("Hatzl_2026_isavuconazole_cohort")
+ui_saem <- rxode2::rxode(mod_saem)
+ui_prior <- rxode2::rxode(mod_prior)
+ui_cohort <- rxode2::rxode(mod_cohort)
+```
+
+# Model and source
+
+* Citation: `r ui_saem$reference`
+* Article: <https://doi.org/10.1093/jacamr/dlag184> (PMC13504286; open
+  access)
+
+Hatzl and colleagues measured total plasma isavuconazole in 15 critically ill
+adults on extracorporeal membrane oxygenation (ECMO) in Graz, Austria. Each
+patient received a first intravenous loading dose of 200, 300 or 400 mg, then
+200 mg every 8 h for five doses and 200 mg once daily, all as 1-h infusions.
+The paper uses three two-compartment parameterisations. Each is packaged as its
+own model:
+
+| Model | What it is | Where printed |
+|---|---|---|
+| `Hatzl_2026_isavuconazole` | De novo nlmixr2 SAEM fit to the 15 patients. This is the only model fitted to the ECMO data. The authors call it supportive only. | Supplementary Methods, "Sensitivity analysis"; Table S1 footnote |
+| `Hatzl_2026_isavuconazole_prior` | Literature-informed prior. It was used for the Bayesian post hoc estimates and for the literature-reference simulations. It was not fitted to these data. | Supplementary Methods, "Prior parameter values"; Table S2A; Figure S3A |
+| `Hatzl_2026_isavuconazole_cohort` | Observed-cohort simulation model. CL and V1 come from lognormal distributions fitted to the 15 post hoc estimates; Q and V2 come from the prior. | Figure S3B; Table S2B; Table S1 footnote |
+
+Each model has 1-h infusions into `central`, linear elimination and
+`Cc = central / vc` in mg/L. Body weight scales the parameters allometrically
+(exponent 0.75 on clearances, 1 on volumes, reference 70 kg). The cohort model
+is the exception: there, weight scales only Q and V2 (see Assumptions).
+
+No erratum or correction was found on the journal landing page or in Europe PMC
+(checked 2026-12-24).
+
+# Population
+
+```{r population}
+knitr::kable(
+  data.frame(
+    Characteristic = c(
+      "Patients", "Plasma concentrations", "Age (years)", "Female",
+      "Body weight (kg)", "ECMO mode (VV / VA / VAV)", "SOFA score",
+      "PaO2/FiO2 (mmHg)", "Indication (prophylaxis / probable IPA)",
+      "Continuous renal replacement therapy", "First loading dose 200 / 300 / 400 mg"
+    ),
+    Value = c(
+      "15", "148", "62 (IQR 47-64)", "7 (47%)", "84.2 (IQR 62.1-100.1)",
+      "12 / 2 / 1", "8.5 (IQR 8-12)", "76 (IQR 65-87)", "12 / 3", "2 (13%)",
+      "7 / 3 / 5"
+    )
+  ),
+  caption = "Hatzl 2026 Table 1."
+)
+```
+
+Samples were drawn from an arterial line at 2, 4, 8, 12, 16, 24, 48, 72, 96,
+120, 144 and 168 h after the first dose. No patient received a moderate or
+strong CYP3A4 inducer or inhibitor. Race and ethnicity are not reported.
+Table S1 lists each patient's weight, loading-dose group and post hoc CL and
+V1. The vignette uses those 15 patients as its deterministic cohort.
+
+```{r cohort}
+patients <- data.frame(
+  id = 1:15,
+  ld = rep(c(200, 300, 400), c(7, 3, 5)),
+  WT = c(
+    111.4, 96.1, 91.3, 103.9, 84.8, 62.1, 82.4, 65.1, 65.1, 59.9, 84.2,
+    100.1, 64.6, 57.2, 57.8
+  ),
+  cl_posthoc = c(
+    4.06, 1.81, 2.48, 0.77, 14.47, 14.69, 1.64, 5.42, 2.01, 15.73, 13.71,
+    7.99, 4.09, 2.32, 2.27
+  ),
+  v1_posthoc = c(
+    162, 472, 141, 366, 134, 136, 235, 135, 294, 101, 218, 411, 270, 281, 98
+  )
+) |>
+  mutate(treatment = paste0("First dose ", ld, " mg"))
+
+# Table S1 footnote / Table 2: cohort medians of the post hoc estimates
+stopifnot(
+  median(patients$cl_posthoc) == 4.06,
+  median(patients$v1_posthoc) == 218,
+  median(patients$WT) == 82.4
+)
+```
+
+The Table 1 median weight (84.2 kg) differs from the median of the Table S1
+weights (82.4 kg). The vignette uses the Table S1 values, which are the
+individual records.
+
+# Source trace
+
+```{r source-trace}
+knitr::kable(
+  data.frame(
+    Model = c(rep("SAEM fit", 7), rep("Prior", 6), rep("Observed cohort", 7)),
+    Item = c(
+      "lcl / lvc / lq / lvp", "e_wt_cl_q / e_wt_vc_vp", "etalcl",
+      "etalvc", "etalq / etalvp", "propSd", "Two-compartment ODE, 1-h infusion",
+      "lcl / lvc / lq / lvp", "e_wt_cl_q / e_wt_vc_vp", "etalcl",
+      "etalvc", "etalvp", "propSd",
+      "lcl", "lvc", "lq / lvp", "e_wt_q / e_wt_vp", "etalcl / etalvc",
+      "etalvp", "propSd"
+    ),
+    Value = c(
+      "log(2.4) / log(125) / log(6.0) / log(357)", "0.75 / 1 (fixed)",
+      "log(1.5^2 + 1) = 1.179", "0 (fixed)", "0 (fixed)", "0 (fixed)",
+      "central <-> peripheral1",
+      "log(4.4) / log(95) / log(6.4) / log(220)", "0.75 / 1 (fixed)",
+      "log(0.38^2 + 1)", "log(0.32^2 + 1)", "log(0.25^2 + 1)", "0 (fixed)",
+      "log(4.06)", "log(218)", "log(6.4) / log(220)", "0.75 / 1 (fixed)",
+      "log(1.16^2 + 1) / log(0.54^2 + 1)", "log(0.25^2 + 1)", "0 (fixed)"
+    ),
+    Source = c(
+      "Supplementary Methods, 'Sensitivity analysis: de novo population PK fit'; Table S1 footnote",
+      "Supplementary Methods, 'Prior parameter values' (assumed for the SAEM fit)",
+      "Supplementary Methods: 'CV ~150% on CL'",
+      "Table S1 footnote: 'shrinkage was ... 85% on V1'; variance not printed",
+      "Not reported",
+      "Not reported",
+      "Main text Methods; Supplementary Methods, 'Data preparation' (60-min infusion)",
+      "Supplementary Methods, 'Prior parameter values'; Table S2 and Figure S3 legends",
+      "Supplementary Methods, 'Prior parameter values'",
+      "Supplementary Methods: CV 38%",
+      "Supplementary Methods: CV 32%",
+      "Supplementary Methods: CV 25%",
+      "Not reported",
+      "Figure S3 legend (B); Table S1 footnote: median CL 4.06 L/h",
+      "Figure S3 legend (B); Table S1 footnote: median V1 218 L",
+      "Figure S3 legend: 'identical peripheral volume and intercompartmental clearance values'",
+      "Prior exponents, applied to Q and V2 only (see Assumptions)",
+      "Figure S3 legend (B): CV 116% and 54%",
+      "Prior CV 25% (identical in both Figure S3 panels)",
+      "Not reported"
+    )
+  )
+)
+```
+
+# The study regimen
+
+Supplementary Methods, "Data preparation", gives the dosing as the authors
+reconstructed it: the loading dose at 0 h, 200 mg at 8, 16, 24, 32 and 40 h,
+then 200 mg every 24 h from 52 h. Every dose is a 60-min infusion
+(`rate = amt`). The same schedule produces the dose peaks at 52, 76, 100, 124
+and 148 h in Figure S3.
+
+```{r regimen}
+dose_times_study <- c(0, 8, 16, 24, 32, 40, seq(52, 148, by = 24))
+
+make_study_events <- function(pat, obs_times) {
+  bind_rows(lapply(seq_len(nrow(pat)), function(i) {
+    p <- pat[i, ]
+    amt <- c(p$ld, rep(200, length(dose_times_study) - 1))
+    doses <- data.frame(
+      id = p$id, time = dose_times_study, amt = amt, rate = amt,
+      evid = 1L, cmt = "central"
+    )
+    obs <- data.frame(
+      id = p$id, time = obs_times, amt = 0, rate = 0, evid = 0L,
+      cmt = "central"
+    )
+    bind_rows(doses, obs) |>
+      mutate(WT = p$WT, treatment = p$treatment)
+  })) |>
+    arrange(id, time, desc(evid))
+}
+
+obs_study <- sort(unique(c(seq(0, 168, by = 0.25))))
+ev_study <- make_study_events(patients, obs_study)
+```
+
+# SAEM fit: typical-value profiles of the 15 patients
+
+Each patient is simulated at the SAEM typical values and their own weight, with
+no random effects. The result is deterministic.
+
+```{r saem-sim}
+sim_saem <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_saem), ev_study,
+  keep = "treatment", returnType = "data.frame"
+)
+```
+
+```{r fig-saem, fig.width = 7, fig.height = 4}
+ggplot(sim_saem, aes(time, Cc, group = id, colour = treatment)) +
+  geom_line(alpha = 0.7) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "red") +
+  scale_x_continuous(breaks = seq(0, 168, 24)) +
+  labs(
+    x = "Time after first dose (h)", y = "Isavuconazole (mg/L)",
+    colour = NULL,
+    title = "SAEM typical values for each Table S1 patient",
+    caption = "Compare with Figure 1a of Hatzl 2026 (observed profiles)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Closed-form check
+
+After a single dose, `AUC0-inf * CL = Dose` for a linear model. With the
+typical 70 kg values, CL is 2.4 L/h, so a 200 mg dose gives an AUC0-inf of
+83.3 mg.h/L.
+
+```{r closed-form}
+obs_single <- c(seq(0.25, 48, by = 0.25), seq(49, 4000, by = 1))
+ev_single <- data.frame(
+  id = 1L, time = c(0, obs_single),
+  amt = c(200, rep(0, length(obs_single))),
+  rate = c(200, rep(0, length(obs_single))),
+  evid = c(1L, rep(0L, length(obs_single))), cmt = "central", WT = 70
+)
+s1 <- rxode2::rxSolve(rxode2::zeroRe(mod_saem), ev_single,
+                      returnType = "data.frame")
+# 4000 h is more than 20 terminal half-lives, so the tail beyond it is
+# negligible.
+auc_inf <- sum(diff(s1$time) * (head(s1$Cc, -1) + tail(s1$Cc, -1)) / 2)
+c(simulated = auc_inf, closed_form = 200 / 2.4)
+# Same-parameter solve against its own closed form: pure numerical error.
+stopifnot(abs(auc_inf / (200 / 2.4) - 1) < 0.01)
+```
+
+## PKNCA against Table 2
+
+The paper's NCA used the nominal samples only: 2, 4, 8, 12, 16 and 24 h for
+the loading interval, with linear back-extrapolation to zero at time 0, and the
+samples at 144 and 168 h for the steady-state interval. Samples at 8, 16, 24,
+144 and 168 h were drawn just before the next infusion. The linear
+trapezoidal rule was used throughout (Supplementary Methods, "Prior parameter
+values and non-compartmental details"). Below, PKNCA runs on the 15
+typical-value profiles sampled the same way. Each loading-dose group is
+summarised by its median.
+
+```{r pknca}
+nominal <- c(0, 2, 4, 8, 12, 16, 24, 144, 168)
+conc_saem <- sim_saem |>
+  filter(!is.na(Cc), time %in% nominal) |>
+  select(id, time, Cc, treatment)
+
+dose_saem <- ev_study |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_saem, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_saem, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 144), end = c(24, 168),
+  cmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca_saem <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj, intervals = intervals,
+  options = list(auc.method = "linear")
+))
+
+sim_nca <- as.data.frame(nca_saem$result) |>
+  mutate(phase = ifelse(start == 0, "Loading (0-24 h)", "Steady state (144-168 h)")) |>
+  filter(!(phase == "Loading (0-24 h)" & PPTESTCD == "cmin")) |>
+  select(phase, treatment, PPTESTCD, PPORRES)
+
+# Hatzl 2026 Table 2, group medians. The loading 'Trough min' is the lowest
+# post-dose sample and has no counterpart here, because the 0-24 h interval
+# includes the zero at time 0; the steady-state 'Ctrough' is the lower of the
+# 144 and 168 h samples, i.e. cmin over 144-168 h.
+ref_nca <- tibble::tribble(
+  ~phase, ~treatment, ~cmax, ~cmin, ~auclast,
+  "Loading (0-24 h)", "First dose 200 mg", 1.26, NA, 14.2,
+  "Loading (0-24 h)", "First dose 300 mg", 1.93, NA, 26.1,
+  "Loading (0-24 h)", "First dose 400 mg", 1.98, NA, 33.5,
+  "Steady state (144-168 h)", "First dose 200 mg", 3.32, 2.62, 70.7,
+  "Steady state (144-168 h)", "First dose 300 mg", 1.81, 1.77, 42.7,
+  "Steady state (144-168 h)", "First dose 400 mg", 2.89, 2.27, 46.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = ref_nca,
+  by = c("phase", "treatment"),
+  units = c(cmax = "mg/L", cmin = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "SAEM typical values for each Table S1 patient against the observed",
+    "Table 2 medians. * differs by more than 20%."
+  )
+)
+```
+
+This comparison is descriptive and is not a gate. The SAEM typical values
+predict about twice the observed loading-phase exposure (AUC0-24 81-106% higher,
+Cmax 32-58% higher). The fitted central volume (125 L for 70 kg) is well below
+the median post hoc V1 of 218 L, and the authors report 85% shrinkage on V1.
+At steady state the differences run both ways, by 10-46%. The steady-state rows
+of Table 2 come from only seven patients with a fully sampled final interval
+(three, two and two per group), and individual post hoc CL spans 0.77 to
+15.73 L/h, so no typical-value model can match every group median. This misfit
+is the reason the authors present the SAEM fit as supportive only.
+
+# Literature-informed prior: Table S2A and Figure S3A
+
+## AUC target attainment (closed form)
+
+At steady state the daily AUC is the daily dose divided by CL. For the prior,
+CL is lognormal around `4.4 * (WT / 70)^0.75`, and the authors resampled
+weights from the cohort. The probability that the daily AUC is at least
+60 mg.h/L is therefore an exact average, over the 15 cohort weights, of a
+normal CDF. It uses the values read from the model file, with no simulation.
+
+```{r pta-prior}
+th_prior <- ui_prior$theta
+om_prior <- ui_prior$omega
+regimens <- tibble::tribble(
+  ~regimen, ~dose, ~tau,
+  "200 mg q24h", 200, 24,
+  "300 mg q24h", 300, 24,
+  "400 mg q24h", 400, 24,
+  "200 mg q12h", 200, 12,
+  "300 mg q12h", 300, 12
+) |>
+  mutate(daily = dose * 24 / tau)
+
+pta_auc_prior <- sapply(regimens$daily, function(d) {
+  cl_typ <- exp(th_prior[["lcl"]]) * (patients$WT / 70)^th_prior[["e_wt_cl_q"]]
+  100 * mean(pnorm((log(d / 60) - log(cl_typ)) / sqrt(om_prior["etalcl", "etalcl"])))
+})
+
+# Table S2A, column 'AUC0-24 >= 60 (%)'
+pub_auc_prior <- c(20.2, 56.4, 80.6, 80.6, 96.1)
+tab_prior <- regimens |>
+  mutate(model = pta_auc_prior, published = pub_auc_prior,
+         diff = model - published)
+knitr::kable(
+  tab_prior |>
+    select(regimen, model, published, diff) |>
+    rename(
+      "Regimen" = regimen,
+      "Model PTA AUC0-24 >= 60 (%)" = model,
+      "Table S2A (%)" = published,
+      "Difference (points)" = diff
+    ),
+  digits = 1,
+  caption = "Prior: exact AUC PTA against Table S2A (5000 simulated subjects)."
+)
+# 5000-subject Monte Carlo SE of a PTA near 50% is 0.7 points; the realised
+# differences are under 1 point. A wrong CL, CV or exponent moves these by
+# several points.
+stopifnot(max(abs(tab_prior$diff)) < 2.5)
+```
+
+## Trough at steady state and Figure S3A
+
+The trough columns of Table S2A need a simulation. Below, 200 virtual subjects
+per regimen are drawn in base R, with weights resampled from the cohort. The
+draws are passed to `rxSolve()` as individual parameters, so the cohort is the
+same on every machine. The authors sampled steady state over 336-360 h. They
+gave each regimen the standard loading of 200 mg every 8 h for six doses. The
+start of maintenance is not stated for these regimens, so it is taken to start
+at 52 h, as in the study.
+
+```{r draw-cohort}
+draw_cohort <- function(ui, n, seed) {
+  set.seed(seed)
+  om <- ui$omega
+  etas <- as.data.frame(lapply(stats::setNames(rownames(om), rownames(om)),
+                               function(nm) rnorm(n, 0, sqrt(om[nm, nm]))))
+  data.frame(id = seq_len(n), WT = sample(patients$WT, n, replace = TRUE),
+             etas)
+}
+
+make_regimen_events <- function(cohort, dose, tau, obs_times) {
+  maint <- seq(52, 360, by = tau)
+  times <- c(0, 8, 16, 24, 32, 40, maint)
+  amts <- c(rep(200, 6), rep(dose, length(maint)))
+  bind_rows(
+    tidyr::crossing(id = cohort$id, data.frame(time = times, amt = amts)) |>
+      mutate(rate = amt, evid = 1L, cmt = "central"),
+    tidyr::crossing(id = cohort$id, time = obs_times) |>
+      mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  ) |>
+    left_join(cohort |> select(id, WT), by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+simulate_regimens <- function(mod, ui, seed) {
+  cohort <- draw_cohort(ui, 200, seed)
+  bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+    ev <- make_regimen_events(cohort, regimens$dose[i], regimens$tau[i],
+                              seq(336, 360, by = 0.25))
+    s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+                         params = cohort |> select(-WT),
+                         returnType = "data.frame")
+    s |>
+      group_by(id) |>
+      summarise(
+        cmin = min(Cc),
+        auc24 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+        .groups = "drop"
+      ) |>
+      mutate(regimen = regimens$regimen[i])
+  }))
+}
+
+ss_prior <- simulate_regimens(mod_prior, ui_prior, 2026)
+```
+
+```{r trough-prior}
+sum_prior <- ss_prior |>
+  group_by(regimen) |>
+  summarise(
+    med_cmin = median(cmin),
+    pta_cmin1 = 100 * mean(cmin >= 1),
+    pta_cmin5 = 100 * mean(cmin < 5),
+    .groups = "drop"
+  ) |>
+  right_join(
+    tibble::tribble(
+      ~regimen, ~pub_med_cmin, ~pub_cmin1, ~pub_cmin5,
+      "200 mg q24h", 1.20, 63.2, 99.8,
+      "300 mg q24h", 1.79, 84.8, 98.0,
+      "400 mg q24h", 2.39, 92.7, 92.2,
+      "200 mg q12h", 2.81, 96.9, 88.9,
+      "300 mg q12h", 4.22, 99.4, 63.9
+    ),
+    by = "regimen"
+  ) |>
+  mutate(regimen = factor(regimen, regimens$regimen)) |>
+  arrange(regimen)
+
+knitr::kable(
+  sum_prior |>
+    rename(
+      "Regimen" = regimen,
+      "Median Cmin (mg/L)" = med_cmin,
+      "Table S2A median Cmin" = pub_med_cmin,
+      "Cmin >= 1 (%)" = pta_cmin1,
+      "Table S2A Cmin >= 1" = pub_cmin1,
+      "Cmin < 5 (%)" = pta_cmin5,
+      "Table S2A Cmin < 5" = pub_cmin5
+    ),
+  digits = 2,
+  caption = "Prior: simulated steady-state trough (200 subjects per regimen) against Table S2A (5000 subjects)."
+)
+
+# Medians, not extremes: a 200-subject median of a CV ~40% quantity has a
+# sampling SE of about 3.5%; a mis-transcribed CL or volume moves it by tens
+# of percent.
+stopifnot(all(abs(sum_prior$med_cmin / sum_prior$pub_med_cmin - 1) < 0.15))
+```
+
+```{r fig-s3, fig.width = 8, fig.height = 4}
+simulate_s3 <- function(mod, ui, seed, label) {
+  cohort <- draw_cohort(ui, 200, seed)
+  pat <- cohort |> mutate(ld = 200, treatment = label)
+  ev <- make_study_events(pat, seq(0, 168, by = 0.5))
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+                  params = cohort |> select(-WT),
+                  returnType = "data.frame") |>
+    group_by(time) |>
+    summarise(
+      median = median(Cc),
+      lo90 = quantile(Cc, 0.05), hi90 = quantile(Cc, 0.95),
+      lo95 = quantile(Cc, 0.025), hi95 = quantile(Cc, 0.975),
+      .groups = "drop"
+    ) |>
+    mutate(panel = label)
+}
+
+s3 <- bind_rows(
+  simulate_s3(mod_prior, ui_prior, 31, "A. Literature-informed prior"),
+  simulate_s3(mod_cohort, ui_cohort, 32, "B. Observed-cohort distribution")
+)
+
+ggplot(s3, aes(time)) +
+  geom_ribbon(aes(ymin = lo95, ymax = hi95), fill = "#c6dbef") +
+  geom_ribbon(aes(ymin = lo90, ymax = hi90), fill = "#6baed6") +
+  geom_line(aes(y = median), colour = "#08306b", linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  facet_wrap(~panel) +
+  scale_x_continuous(breaks = seq(0, 168, 24)) +
+  coord_cartesian(ylim = c(0, 7)) +
+  labs(
+    x = "Time after first dose (h)", y = "Total isavuconazole (mg/L)",
+    caption = paste(
+      "Replicates Figure S3 of Hatzl 2026: median, 90% and 95% intervals;",
+      "standard dosing; 200 subjects per panel (the paper used 5000)."
+    )
+  ) +
+  theme_bw()
+```
+
+The medians below are read from Figure S3 at the end of selected dosing
+intervals and at the 41 h peak. With 200 subjects per panel, the simulated
+medians fall within about 7% of the figure in both panels.
+
+```{r s3-compare}
+# Digitised by the maintainers from the Figure S3 median lines (pixel
+# centre of the line); reading error is about 0.03 mg/L.
+s3_digitised <- tibble::tribble(
+  ~panel, ~time, ~figure,
+  "A. Literature-informed prior", 8, 0.88,
+  "A. Literature-informed prior", 41, 3.78,
+  "A. Literature-informed prior", 52, 1.85,
+  "A. Literature-informed prior", 76, 1.35,
+  "A. Literature-informed prior", 148, 1.25,
+  "B. Observed-cohort distribution", 8, 0.61,
+  "B. Observed-cohort distribution", 41, 2.73,
+  "B. Observed-cohort distribution", 52, 1.84,
+  "B. Observed-cohort distribution", 76, 1.50,
+  "B. Observed-cohort distribution", 148, 1.48
+)
+s3_cmp <- s3_digitised |>
+  left_join(s3 |> select(panel, time, median), by = c("panel", "time")) |>
+  mutate(pct_diff = 100 * (median / figure - 1))
+knitr::kable(
+  s3_cmp |>
+    rename(
+      "Panel" = panel, "Time (h)" = time, "Figure S3 median (mg/L)" = figure,
+      "Simulated median (mg/L)" = median, "Difference (%)" = pct_diff
+    ),
+  digits = 2
+)
+# Centre, not extremes: a wrong CL or volume shifts the whole median curve
+# by tens of percent.
+stopifnot(abs(median(s3_cmp$pct_diff)) < 10)
+```
+
+# Observed-cohort model: Table S2B
+
+## AUC target attainment (closed form)
+
+In the observed-cohort model CL has no weight term, so the daily-AUC PTA is a
+single normal CDF.
+
+```{r pta-cohort}
+th_coh <- ui_cohort$theta
+om_coh <- ui_cohort$omega
+pta_auc_coh <- 100 * pnorm((log(regimens$daily / 60) - th_coh[["lcl"]]) /
+                             sqrt(om_coh["etalcl", "etalcl"]))
+# Table S2B, column 'AUC0-24 >= 60 (%)'
+pub_auc_coh <- c(41.1, 58.4, 67.8, 68.6, 81.8)
+tab_coh <- regimens |>
+  mutate(model = pta_auc_coh, published = pub_auc_coh,
+         diff = model - published)
+knitr::kable(
+  tab_coh |>
+    select(regimen, model, published, diff) |>
+    rename(
+      "Regimen" = regimen,
+      "Model PTA AUC0-24 >= 60 (%)" = model,
+      "Table S2B (%)" = published,
+      "Difference (points)" = diff
+    ),
+  digits = 1,
+  caption = "Observed cohort: exact AUC PTA against Table S2B (5000 simulated subjects)."
+)
+# Realised differences 0.4-2.6 points (see Assumptions). Swapping the CL and
+# V1 CVs, or moving CL by 15%, shifts a row by more than 4 points.
+stopifnot(max(abs(tab_coh$diff)) < 4)
+```
+
+## Trough: two structural forms
+
+The Table S2B troughs did not come from the two-compartment model. The
+Supplementary Methods say Scenario 2 "used analytical 1-compartment
+steady-state formulas". The volume in that formula is not stated. The table
+below sets the paper's median troughs beside three alternatives. The first is
+the packaged two-compartment model, simulated as for the prior. The other two
+are the steady-state one-compartment infusion formula with V = V1 or with
+V = V1 + V2. Both formulas are evaluated in base R on 5000 lognormal draws.
+
+```{r trough-cohort}
+ss_coh <- simulate_regimens(mod_cohort, ui_cohort, 2027)
+
+set.seed(99)
+n_mc <- 5000
+cl_mc <- exp(th_coh[["lcl"]] + rnorm(n_mc, 0, sqrt(om_coh["etalcl", "etalcl"])))
+v1_mc <- exp(th_coh[["lvc"]] + rnorm(n_mc, 0, sqrt(om_coh["etalvc", "etalvc"])))
+v2_mc <- exp(th_coh[["lvp"]]) * (sample(patients$WT, n_mc, TRUE) / 70)
+cmin_1cmt <- function(dose, tau, cl, v, tinf = 1) {
+  k <- cl / v
+  (dose / tinf / cl) * (1 - exp(-k * tinf)) * exp(-k * (tau - tinf)) /
+    (1 - exp(-k * tau))
+}
+
+cmp_coh <- regimens |>
+  rowwise() |>
+  mutate(
+    two_cmt = median(ss_coh$cmin[ss_coh$regimen == regimen]),
+    one_cmt_v1 = median(cmin_1cmt(dose, tau, cl_mc, v1_mc)),
+    one_cmt_v1v2 = median(cmin_1cmt(dose, tau, cl_mc, v1_mc + v2_mc))
+  ) |>
+  ungroup() |>
+  mutate(published = c(1.86, 2.78, 3.60, 3.78, 5.78))
+
+knitr::kable(
+  cmp_coh |>
+    select(regimen, published, two_cmt, one_cmt_v1, one_cmt_v1v2) |>
+    rename(
+      "Regimen" = regimen,
+      "Table S2B median Cmin" = published,
+      "Two-compartment (packaged)" = two_cmt,
+      "One-compartment, V = V1" = one_cmt_v1,
+      "One-compartment, V = V1 + V2" = one_cmt_v1v2
+    ),
+  digits = 2,
+  caption = "Observed cohort: median steady-state trough (mg/L) under three structural readings."
+)
+```
+
+The one-compartment formula with V = V1 + V2 reproduces the Table S2B troughs
+to within about 5%. With V = V1, and in the packaged two-compartment model,
+the median troughs are 3-14% lower than printed. None of these values is used
+as a gate, because the paper does not state which volume its formula used.
+
+# Assumptions and deviations
+
+* **Three parameterisations, three files.** The paper's primary analysis is
+  maximum a posteriori Bayesian estimation against a prior that the authors
+  assembled from published models. The paper prints no fitted population
+  model other than the SAEM sensitivity fit. All three parameterisations are
+  packaged, because each is fully specified by what the paper prints and each
+  drives one of the paper's results. `Hatzl_2026_isavuconazole` is the SAEM
+  fit. The Table S1 footnote says it "should be interpreted as supportive
+  only": shrinkage was 17% on CL and 85% on V1, and the 95% CIs are wide (CL
+  1.0-5.6 L/h, V1 43.4-360 L). Users who want an isavuconazole model for
+  critically ill adults should weigh it against larger ICU analyses.
+* **Residual error (all three models).** No residual error model or value is
+  printed anywhere in the paper or its supplement, although both the SAEM fit
+  and the mapbayr estimation must have used one. All three files therefore
+  carry `propSd = fixed(0)`. Their simulations are true concentrations. An
+  additive, proportional or combined error of any size would have been
+  invented. Only the authors can supply the value; an author query has been
+  recorded for it, and the data and code are "available from the first author
+  on reasonable request".
+* **SAEM between-subject variability.** The source prints "CV ~150% on CL".
+  It is encoded as omega^2 = log(1.5^2 + 1) = 1.179, the lognormal conversion
+  nlmixr2 uses to report a CV. Reading 150% as omega = 1.5 (omega^2 = 2.25)
+  was rejected: it would put the CL CV at about 290%. The V1 variance was
+  estimated, since the footnote reports 85% shrinkage on V1, but its value is
+  not printed. IIV on Q and V2 is not mentioned. These three variances are
+  carried as `fixed(0)`. With non-zero values the SAEM model's simulated
+  spread would be wider than shown here. An author query has been recorded
+  for these values.
+* **SAEM allometry.** The SAEM fit is described as "a two-compartment model
+  with allometric scaling". Its exponents and reference weight are not
+  printed. They are taken from the prior (0.75 on clearances, 1 on volumes,
+  70 kg). The alternative, estimated exponents, cannot be encoded because no
+  value is printed. The SAEM typical values are therefore those of a 70 kg
+  adult.
+* **Prior variances.** The printed CVs (38%, 32%, 25%) are converted as
+  omega^2 = log(CV^2 + 1). Using omega^2 = CV^2 changes the Figure S3A median
+  by less than 1% and the AUC PTA by less than 1 point. The lognormal
+  conversion was kept because the Figure S3 legend calls these "log-normal
+  coefficients of variation". No IIV on Q is listed, so `q` has no eta. The
+  prior's values are fixed, because the authors chose them rather than
+  estimating them.
+* **Observed-cohort location: median.** The Figure S3 legend and the Table S1
+  footnote print the cohort median (CL 4.06 L/h, V1 218 L), and those values
+  are encoded. A lognormal fitted to the 15 post hoc values by maximum
+  likelihood would be centred on the geometric mean instead (CL 4.17 L/h,
+  V1 204 L). That reading moves the Figure S3B median by 1-3% and the
+  200 mg q24h AUC PTA from 41.5% to 40.5%. It was not adopted, because the
+  paper names the median. The Table S2B AUC PTA at the higher daily doses
+  (67.8% and 81.8%) sits about 2 points below both readings. The sample
+  standard deviation of log CL (0.954, a CV of 122%) matches those rows a
+  little better than the printed 116%. The printed CV is kept.
+* **Observed-cohort body weight.** The Figure S3 legend says both panels use
+  "identical body-weight resampling" and "identical peripheral volume and
+  intercompartmental clearance values". CL and V1, however, are distributions
+  of individual post hoc estimates, which already include each patient's
+  weight. The packaged form scales Q and V2 by weight, as in the prior, and
+  leaves CL and V1 unscaled. Two alternatives were rejected. Scaling CL and V1
+  as well would count weight twice. It lowers the early Figure S3B median by
+  7-15% (the 41 h peak to about 2.5 mg/L against 2.73 in the figure). Its
+  Table S2B AUC PTA (38.7, 55.8, 67.4, 67.4 and 81.1%) fits that column about
+  as well as the encoded form, so the table cannot separate the two. Dropping
+  weight from every parameter gives almost the same curve as the encoded
+  form, with troughs 1-4% higher, so the figure cannot separate those two
+  either. The encoded form follows the legend's wording.
+* **Table S2B (1-compartment) against Figure S3B (2-compartment).** Table S2B
+  and the Figure 3 right panel come from "analytical 1-compartment
+  steady-state formulas". Figure S3B comes from a two-compartment mrgsolve
+  simulation that adds the prior's Q and V2. The packaged cohort model follows
+  Figure S3B, the only fully specified form. The AUC columns of Table S2B do
+  not depend on the structure and are reproduced above. The trough columns
+  depend on the unstated volume of the one-compartment formula. With
+  V = V1 + V2 the formula reproduces them to within about 5%. With V = V1,
+  and in the packaged two-compartment model, the median troughs are 3-14%
+  lower than printed (see the trough table). The two-compartment form is
+  kept because it is the only one the paper specifies completely. The
+  one-compartment volume is a gap only the authors can close, and an author
+  query has been recorded for it.
+* **Maintenance start for the Table S2 regimens.** The paper gives the
+  loading (200 mg every 8 h, six doses) but not when q12h and q24h maintenance
+  begins. 52 h is assumed for all five regimens, as in the study schedule.
+  Troughs are taken as the minimum over 336-360 h, the authors' steady-state
+  window.
+* **Cohort weights.** Simulations resample the 15 Table S1 weights, as the
+  authors did ("weights resampled from the ECMO cohort distribution").
+* **Cohort size.** Stochastic simulations use 200 subjects per regimen or
+  panel. The paper used 5000. The etas are drawn in base R and passed as
+  individual parameters, so every machine draws the same cohort.
+* **Free drug.** All three models describe total plasma isavuconazole. The
+  paper did not measure unbound concentrations.

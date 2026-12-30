@@ -1,0 +1,26 @@
+names:
+- STUDY_M19611
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient from M19-611 (NCT04189614), the open-label single-arm phase
+  1b study of cofetuzumab pelidotin 2.8 mg/kg every 3 weeks in recurrent PTK7-expressing
+  non-small cell lung cancer; 0 = patient from the first-in-human phase 1 study B7661001
+  (NCT02222922) pooled in the same analysis. Subject-level (time-fixed).
+reference_category: 0 (first-in-human study B7661001).
+source_aliases:
+- alias: Study
+  note: '`Study` -- Biesdorf 2026 Table 1 (''Study on CL'', ''Study on Vc'') and Table
+    2 (''Study on Vc'').'
+  from: header
+example_models:
+- Biesdorf_2026_cofetuzumabPelidotin.R
+- Biesdorf_2026_cofetuzumabPelidotin_aur0101.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family; the
+  sponsor code drops its hyphen, as in `STUDY_MRX4002`. The source tables do not name
+  the reference study. The phase 1b study is the one carrying the factors because
+  only then does the conjugate model reproduce the Table 3 median steady-state Cavg
+  of the phase 1b target population (the reverse coding gives about 10 instead of
+  13.5 ug/mL at 2.8 mg/kg); the payload model is taken to use the same coding.
+gloss: canonical for the M19-611 cofetuzumab pelidotin phase 1b NSCLC study indicator
+section: Formulation / assay / study

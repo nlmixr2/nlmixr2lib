@@ -63,22 +63,22 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lvc` (V1)                   | `log(146)` mL          | Table II: V1 = 146 mL (RSE 42%)                                                   |
 | `lq`  (Q)                    | `log(66.6)` mL/min     | Table II: Q2 = 66.6 mL/min (RSE 11%)                                              |
 | `lvp` (V2)                   | `log(1840)` mL         | Table II: V2 = 1840 mL (RSE 6.5%)                                                 |
-| `lqout` (Q_out)              | `fixed(log(10.8))`     | Table II: Q_out = 10.8 mL/min FIXED; Results p90 explains the bootstrap rationale |
+| `lcl_bbb_efflux` (Q_out)              | `fixed(log(10.8))`     | Table II: Q_out = 10.8 mL/min FIXED; Results p90 explains the bootstrap rationale |
 | `lf1` (f1 = Q_in / Q_out)    | `log(0.0619)`          | Table II: f1 = 0.0619 (RSE 8.2%)                                                   |
-| `lvbr` (V_Br)                | `log(269)` mL          | Table II: V_Br = 269 mL (RSE 14%)                                                  |
+| `lv_brain_ecf` (V_Br)                | `log(269)` mL          | Table II: V_Br = 269 mL (RSE 14%)                                                  |
 | `lf2` (f2)                   | `log(8.67)`            | Table II: f2 = 8.67 (RSE 2.7%)                                                     |
 | `e_dis_postse_kainate_cl`        | `log(0.537)`           | Table II + Table IV: theta_kainate(CL) = 0.537 (RSE 8.5%)                          |
 | `e_dis_postse_kainate_vp`        | `log(0.678)`           | Table II + Table IV: theta_kainate(V2) = 0.678 (RSE 7.0%)                          |
-| `e_dis_postse_kainate_vbr`       | `log(0.592)`           | Table II + Table IV: theta_kainate(V_Br) = 0.592 (RSE 13%)                         |
+| `e_dis_postse_kainate_v_brain_ecf`       | `log(0.592)`           | Table II + Table IV: theta_kainate(V_Br) = 0.592 (RSE 13%)                         |
 | `e_conmed_tariquidar_cl`     | `log(0.835)`           | Table II + Table IV: theta_tariquidar(CL) = 0.835 (RSE 6.8%)                       |
-| `e_conmed_tariquidar_qout`   | `log(0.366)`           | Table II + Table IV: theta_tariquidar(Q_out) = 0.366 (RSE 14%)                     |
+| `e_conmed_tariquidar_cl_bbb_efflux`   | `log(0.366)`           | Table II + Table IV: theta_tariquidar(Q_out) = 0.366 (RSE 14%)                     |
 | `e_conmed_tariquidar_qin`    | `log(2.65)`            | Table II + Table IV: theta_tariquidar(Q_in) = 2.65 (RSE 17%)                       |
 | `e_conmed_tariquidar_f2`     | `log(5.66)`            | Table II + Table IV: theta_tariquidar(f2) = 5.66 (RSE 33%)                         |
 | `etalcl` (omega^2(CL))       | 0.0682                 | Table II: omega^2(CL) = 0.0682 (RSE 20%, shrinkage 6%)                              |
 | `etalvc` (omega^2(V1))       | 1.92                   | Table II: omega^2(V1) = 1.92 (RSE 30%, shrinkage 18%) -- high IIV per paper         |
 | `etalvp` (omega^2(V2))       | 0.0686                 | Table II: omega^2(V2) = 0.0686 (RSE 34%, shrinkage 15%)                             |
 | `etalqin` (omega^2(Q_in))    | 0.101                  | Table II: omega^2(Q_in) = 0.101 (RSE 19%, shrinkage 13%)                            |
-| `etalvbr` (omega^2(V_Br))    | 0.196                  | Table II: omega^2(V_Br) = 0.196 (RSE 31%, shrinkage 16%)                            |
+| `etalv_brain_ecf` (omega^2(V_Br))    | 0.196                  | Table II: omega^2(V_Br) = 0.196 (RSE 31%, shrinkage 16%)                            |
 | `propSd` (plasma)            | `sqrt(0.270)` = 0.520  | Table II: sigma^2(plasma) = 0.270 (RSE 7.0%)                                         |
 | `propSd_Cbrain_csf`          | `sqrt(0.185)` = 0.430  | Table II: sigma^2(brain ECF) = 0.185 (RSE 9.4%)                                      |
 | `propSd_Cbrain_deep`         | `sqrt(0.694)` = 0.833  | Table II: sigma^2(total brain) = 0.694 (RSE 21%)                                     |
@@ -224,7 +224,7 @@ theta_tbl  <- mod$theta
 get_e <- function(name) theta_tbl[[name]]
 
 ratio_qin  <- exp(get_e("e_conmed_tariquidar_qin"))    # expected 2.65
-ratio_qout <- exp(get_e("e_conmed_tariquidar_qout"))   # expected 0.366
+ratio_qout <- exp(get_e("e_conmed_tariquidar_cl_bbb_efflux"))   # expected 0.366
 ratio_f2   <- exp(get_e("e_conmed_tariquidar_f2"))     # expected 5.66
 
 tibble(
@@ -310,7 +310,7 @@ knitr::kable(nca_sum, caption = "Simulated plasma NCA parameters by arm.")
 
 * **Total brain is an algebraic output, not a state.** Paper Results "Development of the Pharmacokinetic Model" (p90) and Discussion (p93) state explicitly that "rate constants for distribution to and from the total brain compartment could not be estimated based on the present data set. Therefore, concentration of quinidine in brain tissue was in the final pharmacokinetic model described as a multiple (f2) of the free brain ECF concentration." The packaged model does NOT declare a separate `brain_deep` ODE state; the third observed output is the derived quantity `Cbrain_deep = f2 * Cbrain_csf`.
 
-* **Q_out FIXED at 10.8 mL/min.** Paper Results p90 explains that this value was obtained when Q_out was free in the final model fit; it was then fixed in the published estimation because in some bootstrap replicates V_Br was estimated to an unrealistically high value while the ratio V_Br / Q_out remained stable. The packaged model wraps `lqout <- fixed(log(10.8))` to preserve this provenance; downstream users who refit the model will see Q_out held constant.
+* **Q_out FIXED at 10.8 mL/min.** Paper Results p90 explains that this value was obtained when Q_out was free in the final model fit; it was then fixed in the published estimation because in some bootstrap replicates V_Br was estimated to an unrealistically high value while the ratio V_Br / Q_out remained stable. The packaged model wraps `lcl_bbb_efflux <- fixed(log(10.8))` to preserve this provenance; downstream users who refit the model will see Q_out held constant.
 
 * **Q_in is constructed as f1 * Q_out_base.** Paper Table IV writes the final-model `Q_in` as `f1 * THETA8 * THETA13^TARIQUIDAR * exp(eta5)` where THETA8 is the BASE Q_out (10.8 mL/min) *before* its own tariquidar modification THETA9. The packaged model preserves this convention so the BBB influx and efflux clearances are independently parameterised under tariquidar; setting `CONMED_TARIQUIDAR = 1` raises Q_in 2.65-fold (via THETA13) and separately lowers Q_out 2.73-fold (via THETA9), each picking up its own multiplier off the shared 10.8 mL/min anchor.
 

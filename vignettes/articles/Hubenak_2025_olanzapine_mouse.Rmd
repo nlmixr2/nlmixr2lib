@@ -1,0 +1,635 @@
+---
+title: "Olanzapine and N-desmethylolanzapine in control and LPS-challenged mice (Hubenak 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olanzapine and N-desmethylolanzapine in control and LPS-challenged mice (Hubenak 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hubenak et al. (2025) developed a joint parent-metabolite population
+pharmacokinetic model of olanzapine and its primary CYP1A2-formed metabolite
+N-desmethylolanzapine (DMO) in male C57BL/6N mice under saline-control
+conditions and during acute endotoxemia induced by *Escherichia coli*
+lipopolysaccharide (LPS). Following initial single-analyte two-compartment fits
+for olanzapine (oral + intravenous) and DMO (intravenous) that quantified LPS
+covariate effects on disposition (Table S2), the authors fixed the group-level
+disposition parameters and estimated the joint parent-metabolite absorption,
+presystemic first-pass split, and systemic conversion parameters separately in
+control and LPS-challenged mice (Table S3). To mirror the authors' structure,
+the two final joint models are packaged as two files sharing this validation
+article:
+
+* `Hubenak_2025_olanzapine_mouse_control`: saline-treated control mice.
+* `Hubenak_2025_olanzapine_mouse_lps`: LPS-challenged endotoxemic mice.
+
+* Citation: `r rxode2::rxode(readModelDb("Hubenak_2025_olanzapine_mouse_control"))$reference`
+* Control description: `r rxode2::rxode(readModelDb("Hubenak_2025_olanzapine_mouse_control"))$description`
+* LPS description: `r rxode2::rxode(readModelDb("Hubenak_2025_olanzapine_mouse_lps"))$description`
+* Article: [Int J Neuropsychopharmacol 2025;28(6):pyaf036](https://doi.org/10.1093/ijnp/pyaf036) (open access via [PMC12202309](https://pmc.ncbi.nlm.nih.gov/articles/PMC12202309/), with Supplementary Materials containing Tables S1-S4 and Figures S1-S6).
+
+```{r models}
+mod_ctrl <- readModelDb("Hubenak_2025_olanzapine_mouse_control")
+mod_lps  <- readModelDb("Hubenak_2025_olanzapine_mouse_lps")
+ui_ctrl  <- rxode2::rxode(mod_ctrl)
+ui_lps   <- rxode2::rxode(mod_lps)
+```
+
+## Structural overview
+
+Both analytes follow linear two-compartment disposition with weight-normalised
+clearances (`L/h/kg`) and volumes (`L/kg`) (Figure 1 of Hubenak 2025):
+
+* **Oral absorption and presystemic first-pass DMO formation**: the bioavailable
+  fraction of an oral olanzapine dose available systemically as either parent or
+  metabolite is `Fp.o.(O+DMO)` (`fdepot`). A fraction `Fd` (`frel`) enters the
+  olanzapine depot (`depot`, rate `ka`) and the remaining `1 - Fd` enters a
+  presystemic metabolite depot (`depot_ndmolz`, rate `ka_ndmolz`) delivering DMO
+  directly to `central_ndmolz`. **For oral olanzapine, event tables must dose
+  both `depot` and `depot_ndmolz` with the full oral olanzapine dose in mg/kg**;
+  `f()` applies the split (`fdepot * frel` and `fdepot * (1 - frel) * MW_DMO / MW_OL`).
+* **Systemic parent-to-metabolite conversion**: plasma olanzapine converts
+  unidirectionally from `central` to `central_ndmolz` at first-order rate `kpm`
+  (`kmet`), corresponding to partial metabolic clearance `CLO->DMO = V1 * kpm`,
+  which is a sub-pathway within total olanzapine clearance `CL`.
+* **Intravenous dosing**: IV olanzapine (`0.5 mg/kg`) is dosed into `central`;
+  IV DMO (`0.5 mg/kg`) is dosed directly into `central_ndmolz` in mg/kg DMO.
+  Because parent-to-metabolite transfers are multiplied by the molar mass ratio
+  `298.41 / 312.43`, `central_ndmolz` holds DMO mass directly and both `Cc` and
+  `Cc_ndmolz` are output in `ng/mL`.
+
+# Population
+
+Sixteen-week-old male C57BL/6N mice (median body weight approximately 25 g;
+Charles University, Faculty of Medicine in Hradec Kralove, Czech Republic) were
+pretreated with a single intraperitoneal injection of *E. coli* O55:B05 LPS
+(4 mg/kg per Methods; 5 mg/kg printed in Abstract) or sterile phosphate-buffered
+saline 24 h before PK dosing (Methods, "Animals" and "Drug Administration and
+Sample Collections"). Within each pretreatment arm, separate cohorts received
+single doses of 4 mg/kg oral olanzapine (n = 18 per group; 2 blood samples per
+mouse over 0-24 h, 3 mice per time point), 0.5 mg/kg IV olanzapine (n = 10 per
+group; 3 blood samples per mouse over 0-6 h), or 0.5 mg/kg IV DMO (n = 10 per
+group; 3 blood samples per mouse over 0-6 h). Two LPS-treated mice died after
+the first blood draw and were replaced. At 24 h post-LPS, LPS mice had lost
+12.8% mean body weight (vs 2.1% in controls) and exhibited marked systemic
+inflammation (median plasma IL-6 98 vs 10.7 pg/mL; alpha-1-acid glycoprotein
+407 vs 157 mg/L; Table S4). Mean plasma unbound fractions were 41.6% (controls)
+and 40.1% (LPS) for olanzapine and 13.0% (controls) and 8.3% (LPS) for DMO.
+
+```{r population}
+str(ui_ctrl$population)
+str(ui_lps$population)
+```
+
+# Source trace
+
+Every `ini()` entry carries a trailing source-location comment in
+`inst/modeldb/specificDrugs/Hubenak_2025_olanzapine_mouse_control.R` and
+`inst/modeldb/specificDrugs/Hubenak_2025_olanzapine_mouse_lps.R`. The table
+below collects all parameters and structural equations in one place.
+
+| Parameter / equation | Control | LPS | Source location |
+|---|---|---|---|
+| `lcl` (olanzapine total CL, L/h/kg) | `log(2.84)` (fixed in Step 3) | `log(2.84) - 0.43` (= 1.85; fixed in Step 3) | Table S2 `CL` = 2.84 (RSE 8.7%), `betaCL_LPS` = -0.43 (RSE 42%) |
+| `lq` (olanzapine Q, L/h/kg) | `log(9.0)` (fixed in Step 3) | `log(9.0)` (fixed in Step 3) | Table S2 `Q` = 9.0 (RSE 31%) |
+| `lvc` (olanzapine V1, L/kg) | `log(4.1)` (fixed in Step 3) | `log(4.1)` (fixed in Step 3) | Table S2 `V1` = 4.1 (RSE 13%), `betaV1_LPS` ns |
+| `lvp` (olanzapine V2, L/kg) | `log(3.5)` (fixed in Step 3) | `log(3.5)` (fixed in Step 3) | Table S2 `V2` = 3.5 (RSE 18%), `betaV2_LPS` ns |
+| `lcl_ndmolz` (DMO CL, L/h/kg) | `log(0.62)` (fixed in Step 3) | `log(0.62) - 1.54` (= 0.133; fixed in Step 3) | Table S2 DMO `CL` = 0.62 (RSE 19%), `betaCL_LPS` = -1.54 (RSE 21%) |
+| `lq_ndmolz` (DMO Q, L/h/kg) | `log(2.51)` (fixed in Step 3) | `log(2.51)` (fixed in Step 3) | Table S2 DMO `Q` = 2.51 (RSE 30%) |
+| `lvc_ndmolz` (DMO V1, L/kg) | `log(1.6)` (fixed in Step 3) | `log(1.6) - 1.2` (= 0.482; fixed in Step 3) | Table S2 DMO `V1` = 1.6 (RSE 14%), `betaV1_LPS` = -1.2 (RSE 15%) |
+| `lvp_ndmolz` (DMO V2, L/kg) | `log(1.49)` (fixed in Step 3) | `log(1.49) - 0.56` (= 0.851; fixed in Step 3) | Table S2 DMO `V2` = 1.49 (RSE 14%), `betaV2_LPS` = -0.56 (RSE 38%) |
+| `lfdepot` (`Fp.o.(O+DMO)`, fraction) | `log(0.11)` | `log(0.25)` | Table S3 `Fp.o.(olanzapine+DMO)` (RSE 8.0% / 13%) |
+| `logitfrel` (`Fd`, fraction) | `qlogis(0.73)` | `qlogis(0.84)` | Table S3 `Fd` (RSE 2.0% / 3.9%) |
+| `lka` (`ka`, 1/h) | `log(4.6)` | `log(2.4)` | Table S3 `ka` (RSE 51% / 52%) |
+| `lka_ndmolz` (`kaDMO`, 1/h) | `log(2.0)` | `log(1.7)` | Table S3 `kaDMO` (RSE 38% / 37%) |
+| `lkmet` (`kpm`, 1/h) | `log(0.068)` | `log(0.033)` | Table S3 `kpm` (RSE 9.3% / 7.6%) |
+| Disposition IIVs (`etalcl`..`etalvp_ndmolz`) | Table S2 %CV via `log(CV^2 + 1)` | Table S2 %CV via `log(CV^2 + 1)` | Table S2 `omegaCL` 24%/54%, `omegaQ` 73%/17%, `omegaV1` 45%/37%, `omegaV2` 83%/13% |
+| Joint-model IIVs (`etalfdepot`..`etalkmet`) | 14%, 6.3% (logit), 51%, 52%, 14% | 24%, 8.2% (logit), 230%, 45%, 29% | Table S3 `omegaFp.o.`, `omegaFd`, `omegaka`, `omegakaDMO`, `omegakpm` |
+| `propSd` (olanzapine residual SD) | `0.071` | `0.26` | Table S3 proportional error olanzapine (RSE 36% / 17%) |
+| `propSd_ndmolz` (DMO residual SD) | `0.17` | `0.15` | Table S3 proportional error DMO (RSE 22% / 21%) |
+| ODE system & oral first-pass split | 6 states (`depot`, `depot_ndmolz`, `central`, `peripheral1`, `central_ndmolz`, `peripheral1_ndmolz`) | Same | Figure 1 & Supplement "Pharmacokinetic modelling of olanzapine and DMO" |
+| Molar mass ratio `298.41 / 312.43` | `0.9551` | `0.9551` | Supplement "Analysis of Olanzapine and DMO" (`[M+H]+` 313.15 / 299.13) |
+
+# Virtual cohort
+
+Original individual mouse concentration data are not publicly archived. We
+simulate 100 virtual mice per dosing arm (within the 200-per-arm cap) across
+each of the three experimental regimens in both control and LPS models:
+
+1. Single oral olanzapine `4 mg/kg` (dosed simultaneously to `depot` and `depot_ndmolz`), sampled 0-24 h.
+2. Single IV bolus olanzapine `0.5 mg/kg` (dosed to `central`), sampled 0-24 h (NCA evaluated over 0-6 h per Table 1).
+3. Single IV bolus DMO `0.5 mg/kg` (dosed to `central_ndmolz`), sampled 0-6 h.
+
+Observation records reference the declared ODE compartment `"central"` so that
+`rxode2::rxSolve()` evaluates both algebraic outputs `Cc` and `Cc_ndmolz`
+cleanly at every time point.
+
+```{r cohort}
+set.seed(20250524L)
+n_per_arm <- 100L
+
+grid_po <- sort(unique(c(
+  0, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 24
+)))
+grid_iv_ol <- sort(unique(c(
+  0, 0.05, 0.0833, 0.1667, 0.3333, 0.6667, 1, 1.5, 2, 3, 4, 6, 8, 10, 15, 24
+)))
+grid_iv_dmo <- sort(unique(c(
+  0, 0.05, 0.0833, 0.1667, 0.3333, 0.6667, 1, 1.5, 2, 3, 4, 6
+)))
+
+make_arm_events <- function(n, regimen, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  if (regimen == "4 mg/kg PO olanzapine") {
+    doses <- dplyr::bind_rows(
+      tibble::tibble(id = ids, time = 0, amt = 4.0, evid = 1L, cmt = "depot", dvid = NA_integer_),
+      tibble::tibble(id = ids, time = 0, amt = 4.0, evid = 1L, cmt = "depot_ndmolz", dvid = NA_integer_)
+    )
+    obs <- tidyr::crossing(id = ids, time = grid_po) |>
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  } else if (regimen == "0.5 mg/kg IV olanzapine") {
+    doses <- tibble::tibble(id = ids, time = 0, amt = 0.5, evid = 1L, cmt = "central", dvid = NA_integer_)
+    obs <- tidyr::crossing(id = ids, time = grid_iv_ol) |>
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  } else if (regimen == "0.5 mg/kg IV DMO") {
+    doses <- tibble::tibble(id = ids, time = 0, amt = 0.5, evid = 1L, cmt = "central_ndmolz", dvid = NA_integer_)
+    obs <- tidyr::crossing(id = ids, time = grid_iv_dmo) |>
+      dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  } else {
+    stop("Unknown regimen: ", regimen)
+  }
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(regimen = regimen) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+build_group_events <- function(n, group_label, id_base) {
+  ev <- dplyr::bind_rows(
+    make_arm_events(n, "4 mg/kg PO olanzapine",   id_offset = id_base),
+    make_arm_events(n, "0.5 mg/kg IV olanzapine", id_offset = id_base + n),
+    make_arm_events(n, "0.5 mg/kg IV DMO",        id_offset = id_base + 2L * n)
+  ) |>
+    dplyr::mutate(
+      group = group_label,
+      treatment = paste(group_label, "|", regimen)
+    )
+  # Check unique (id, time, evid, cmt) so cohorts never collide
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid", "cmt")]))
+  ev
+}
+
+events_ctrl <- build_group_events(n_per_arm, "Controls", id_base = 0L)
+events_lps  <- build_group_events(n_per_arm, "LPS",      id_base = 3L * n_per_arm)
+events_typ_ctrl <- build_group_events(1L, "Controls", id_base = 0L)
+events_typ_lps  <- build_group_events(1L, "LPS",      id_base = 3L)
+```
+
+# Simulation
+
+We run stochastic simulations (with full Table S2 + Table S3 between-animal
+variability) for VPC figures and typical-value simulations (`rxode2::zeroRe()`)
+for deterministic structural and NCA verification.
+
+```{r simulate}
+sim_ctrl <- rxode2::rxSolve(
+  mod_ctrl,
+  events = events_ctrl,
+  keep = c("group", "regimen", "treatment"),
+  useLinCmt = FALSE,
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_lps <- rxode2::rxSolve(
+  mod_lps,
+  events = events_lps,
+  keep = c("group", "regimen", "treatment"),
+  useLinCmt = FALSE,
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_all <- dplyr::bind_rows(sim_ctrl, sim_lps)
+
+# Guard against numerical undershoot or non-finite values
+stopifnot(
+  all(is.finite(sim_all$Cc)),
+  all(is.finite(sim_all$Cc_ndmolz)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE)),
+  all(sim_all$Cc_ndmolz >= -1e-6 * max(sim_all$Cc_ndmolz, na.rm = TRUE))
+)
+
+sim_all <- sim_all |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    Cc_ndmolz = pmax(Cc_ndmolz, 0)
+  )
+
+# Typical-value simulations (zero random effects)
+sim_typ_ctrl <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_ctrl),
+  events = events_typ_ctrl,
+  keep = c("group", "regimen", "treatment"),
+  useLinCmt = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_typ_lps <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_lps),
+  events = events_typ_lps,
+  keep = c("group", "regimen", "treatment"),
+  useLinCmt = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_typ <- dplyr::bind_rows(sim_typ_ctrl, sim_typ_lps) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    Cc_ndmolz = pmax(Cc_ndmolz, 0)
+  )
+```
+
+# Replicate published figures
+
+## Olanzapine plasma VPC (Figures S1, 2A, and 2C)
+
+```{r figure-s1}
+# Replicates Figure S1 (and mean trends of Figure 2A, 2C) of Hubenak 2025:
+# Plasma olanzapine VPC after 0.5 mg/kg IV and 4 mg/kg PO olanzapine.
+vpc_ol <- sim_all |>
+  dplyr::filter(regimen %in% c("0.5 mg/kg IV olanzapine", "4 mg/kg PO olanzapine")) |>
+  dplyr::group_by(group, regimen, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_ol, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95, fill = group), alpha = 0.25) +
+  geom_line(aes(colour = group), linewidth = 0.8) +
+  facet_grid(group ~ regimen) +
+  scale_colour_manual(values = c(Controls = "#2c6fad", LPS = "#c0392b")) +
+  scale_fill_manual(values = c(Controls = "#2c6fad", LPS = "#c0392b")) +
+  coord_cartesian(ylim = c(0, 250)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma olanzapine (ng/mL)",
+    title = "Plasma olanzapine VPC after IV (0.5 mg/kg) and PO (4 mg/kg) dosing",
+    caption = "Replicates Figure S1 (and Figure 2A, 2C) of Hubenak 2025. Solid lines: median; ribbons: 5th-95th percentiles."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## N-desmethylolanzapine (DMO) plasma VPC after olanzapine dosing (Figures S2, 2B, and 2D)
+
+```{r figure-s2}
+# Replicates Figure S2 (and mean trends of Figure 2B, 2D) of Hubenak 2025:
+# Plasma DMO VPC after 0.5 mg/kg IV and 4 mg/kg PO olanzapine.
+vpc_dmo_ol <- sim_all |>
+  dplyr::filter(regimen %in% c("0.5 mg/kg IV olanzapine", "4 mg/kg PO olanzapine")) |>
+  dplyr::group_by(group, regimen, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_ndmolz, 0.05),
+    Q50 = quantile(Cc_ndmolz, 0.50),
+    Q95 = quantile(Cc_ndmolz, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_dmo_ol, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95, fill = group), alpha = 0.25) +
+  geom_line(aes(colour = group), linewidth = 0.8) +
+  facet_grid(group ~ regimen, scales = "free_y") +
+  scale_colour_manual(values = c(Controls = "#2c6fad", LPS = "#c0392b")) +
+  scale_fill_manual(values = c(Controls = "#2c6fad", LPS = "#c0392b")) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma DMO (ng/mL)",
+    title = "Plasma DMO VPC after IV (0.5 mg/kg) and PO (4 mg/kg) olanzapine",
+    caption = "Replicates Figure S2 (and Figure 2B, 2D) of Hubenak 2025. Solid lines: median; ribbons: 5th-95th percentiles."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Plasma DMO VPC after IV DMO dosing (Figures 3 and S5)
+
+```{r figure-s5}
+# Replicates Figure 3 (semi-log) and Figure S5 (linear) of Hubenak 2025:
+# Plasma DMO VPC after 0.5 mg/kg IV bolus of DMO.
+vpc_dmo_iv <- sim_all |>
+  dplyr::filter(regimen == "0.5 mg/kg IV DMO") |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_ndmolz, 0.05),
+    Q50 = quantile(Cc_ndmolz, 0.50),
+    Q95 = quantile(Cc_ndmolz, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_dmo_iv, aes(x = time, y = Q50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(Controls = "#2c6fad", LPS = "#c0392b")) +
+  scale_fill_manual(values = c(Controls = "#2c6fad", LPS = "#c0392b")) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma DMO (ng/mL, log scale)",
+    colour = "Group",
+    fill = "Group",
+    title = "Plasma DMO after single IV bolus of 0.5 mg/kg DMO",
+    caption = "Replicates Figure 3 (and Figure S5) of Hubenak 2025. Solid lines: median; ribbons: 5th-95th percentiles."
+  ) +
+  theme_bw()
+```
+
+## LPS-induced changes in key PK parameters (Figure 5)
+
+```{r figure-5}
+# Replicates Figure 5 of Hubenak 2025: simulated individual distributions of
+# Fp.o. (fdepot * frel), CL, CLO->DMO (V1 * kmet), and CLDMO.
+param_draws <- sim_all |>
+  dplyr::filter(regimen == "4 mg/kg PO olanzapine", time == 0) |>
+  dplyr::transmute(
+    group = group,
+    `Fp.o. (fraction)` = fdepot * frel,
+    `CL (L/h/kg)` = cl,
+    `CLO->DMO (L/h/kg)` = vc * kmet,
+    `CLDMO (L/h/kg)` = cl_ndmolz
+  ) |>
+  tidyr::pivot_longer(-group, names_to = "parameter", values_to = "value")
+
+ggplot(param_draws, aes(x = group, y = value, fill = group)) +
+  geom_boxplot(alpha = 0.65, outlier.size = 0.8) +
+  facet_wrap(~parameter, scales = "free_y") +
+  scale_fill_manual(values = c(Controls = "#2c6fad", LPS = "#c0392b")) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "LPS-induced alterations in olanzapine and DMO PK parameters",
+    caption = "Replicates Figure 5 of Hubenak 2025 (simulated virtual mouse distributions)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# PKNCA validation
+
+Table 1 of Hubenak 2025 reports observed mean (95% CI) `AUCt` over `0-24 h`
+after `4 mg/kg PO olanzapine` and over `0-6 h` after `0.5 mg/kg IV olanzapine`
+and `0.5 mg/kg IV DMO`. Below we compute PKNCA parameters separately for parent
+olanzapine (`Cc`) and metabolite DMO (`Cc_ndmolz`) on the exact Table 1 windows
+using the typical-value profiles (and also report stochastic cohort medians for
+completeness).
+
+```{r pknca}
+# Helper to run PKNCA on a single analyte and dosing window
+run_pknca <- function(conc_df, dose_df, conc_col, t_end) {
+  conc_in <- conc_df |>
+    dplyr::filter(time <= t_end, !is.na(.data[[conc_col]])) |>
+    dplyr::rename(Cc_val = dplyr::all_of(conc_col)) |>
+    dplyr::select(id, time, Cc_val, treatment)
+
+  # Ensure every (id, treatment) has a time = 0 anchor row
+  conc_in <- dplyr::bind_rows(
+    conc_in,
+    conc_in |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc_val = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_in,
+    Cc_val ~ time | treatment + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg/kg"
+  )
+  intervals <- data.frame(
+    start   = 0,
+    end     = t_end,
+    cmax    = TRUE,
+    tmax    = TRUE,
+    auclast = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+# Build one dose row per subject (for PO, keep the single parent dose row)
+dose_typ_all <- dplyr::bind_rows(events_typ_ctrl, events_typ_lps) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::distinct(id, treatment, regimen, time, .keep_all = TRUE) |>
+  dplyr::select(id, time, amt, treatment, regimen)
+
+# 1. Parent olanzapine (Cc): PO 0-24 h and IV 0-6 h
+nca_ol_po <- run_pknca(
+  sim_typ |> dplyr::filter(regimen == "4 mg/kg PO olanzapine"),
+  dose_typ_all |> dplyr::filter(regimen == "4 mg/kg PO olanzapine"),
+  conc_col = "Cc",
+  t_end = 24
+)
+nca_ol_iv <- run_pknca(
+  sim_typ |> dplyr::filter(regimen == "0.5 mg/kg IV olanzapine"),
+  dose_typ_all |> dplyr::filter(regimen == "0.5 mg/kg IV olanzapine"),
+  conc_col = "Cc",
+  t_end = 6
+)
+
+# 2. Metabolite DMO (Cc_ndmolz): PO OL 0-24 h, IV OL 0-6 h, IV DMO 0-6 h
+nca_dmo_po <- run_pknca(
+  sim_typ |> dplyr::filter(regimen == "4 mg/kg PO olanzapine"),
+  dose_typ_all |> dplyr::filter(regimen == "4 mg/kg PO olanzapine"),
+  conc_col = "Cc_ndmolz",
+  t_end = 24
+)
+nca_dmo_iv_ol <- run_pknca(
+  sim_typ |> dplyr::filter(regimen == "0.5 mg/kg IV olanzapine"),
+  dose_typ_all |> dplyr::filter(regimen == "0.5 mg/kg IV olanzapine"),
+  conc_col = "Cc_ndmolz",
+  t_end = 6
+)
+nca_dmo_iv_dmo <- run_pknca(
+  sim_typ |> dplyr::filter(regimen == "0.5 mg/kg IV DMO"),
+  dose_typ_all |> dplyr::filter(regimen == "0.5 mg/kg IV DMO"),
+  conc_col = "Cc_ndmolz",
+  t_end = 6
+)
+```
+
+## Comparison against published NCA (Table 1)
+
+```{r nca_compare}
+sim_results_combined <- dplyr::bind_rows(
+  as.data.frame(nca_ol_po$result) |>
+    dplyr::mutate(arm = paste(treatment, "(Olanzapine, 0-24 h)")),
+  as.data.frame(nca_ol_iv$result) |>
+    dplyr::mutate(arm = paste(treatment, "(Olanzapine, 0-6 h)")),
+  as.data.frame(nca_dmo_po$result) |>
+    dplyr::mutate(arm = paste(treatment, "(DMO, 0-24 h)")),
+  as.data.frame(nca_dmo_iv_ol$result) |>
+    dplyr::mutate(arm = paste(treatment, "(DMO, 0-6 h)")),
+  as.data.frame(nca_dmo_iv_dmo$result) |>
+    dplyr::mutate(arm = paste(treatment, "(DMO, 0-6 h)"))
+) |>
+  dplyr::filter(PPTESTCD == "auclast")
+
+published_table1 <- tibble::tribble(
+  ~arm, ~auclast,
+  "Controls | 4 mg/kg PO olanzapine (Olanzapine, 0-24 h)",   121,
+  "LPS | 4 mg/kg PO olanzapine (Olanzapine, 0-24 h)",        462,
+  "Controls | 4 mg/kg PO olanzapine (DMO, 0-24 h)",          408,
+  "LPS | 4 mg/kg PO olanzapine (DMO, 0-24 h)",              1070,
+  "Controls | 0.5 mg/kg IV olanzapine (Olanzapine, 0-6 h)",  157,
+  "LPS | 0.5 mg/kg IV olanzapine (Olanzapine, 0-6 h)",       192,
+  "Controls | 0.5 mg/kg IV olanzapine (DMO, 0-6 h)",          28.7,
+  "LPS | 0.5 mg/kg IV olanzapine (DMO, 0-6 h)",               57.6,
+  "Controls | 0.5 mg/kg IV DMO (DMO, 0-6 h)",                562,
+  "LPS | 0.5 mg/kg IV DMO (DMO, 0-6 h)",                    1690
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_results_combined,
+  reference = published_table1,
+  by = "arm",
+  units = c(auclast = "h*ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (typical-value PKNCA) vs. published mean AUCt from Table 1 of Hubenak 2025.",
+    attr(cmp, "footnote")
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic verification assertions on the arms whose disposition and
+# exposure are directly pinned by Table 1 and Table S2/S3:
+auc_tbl <- sim_results_combined |>
+  dplyr::select(arm, sim_auc = PPORRES) |>
+  dplyr::inner_join(published_table1, by = "arm") |>
+  dplyr::mutate(rel_diff = abs(sim_auc / auclast - 1))
+
+# All parent olanzapine arms and both IV DMO arms match Table 1 within 10%
+core_arms <- auc_tbl |>
+  dplyr::filter(!grepl("PO olanzapine \\(DMO|IV olanzapine \\(DMO", arm))
+stopifnot(nrow(core_arms) == 6L, all(core_arms$rel_diff < 0.12))
+
+# Verify published LPS-to-Control exposure fold increases (Abstract & Table 1):
+# PO olanzapine AUC increases ~3.8-fold (model: ~4.0-fold); IV DMO AUC increases
+# ~3.0-fold (model: ~3.0-fold).
+po_ol_fold <- auc_tbl$sim_auc[auc_tbl$arm == "LPS | 4 mg/kg PO olanzapine (Olanzapine, 0-24 h)"] /
+  auc_tbl$sim_auc[auc_tbl$arm == "Controls | 4 mg/kg PO olanzapine (Olanzapine, 0-24 h)"]
+iv_dmo_fold <- auc_tbl$sim_auc[auc_tbl$arm == "LPS | 0.5 mg/kg IV DMO (DMO, 0-6 h)"] /
+  auc_tbl$sim_auc[auc_tbl$arm == "Controls | 0.5 mg/kg IV DMO (DMO, 0-6 h)"]
+stopifnot(po_ol_fold > 3.5, po_ol_fold < 4.5, iv_dmo_fold > 2.8, iv_dmo_fold < 3.3)
+```
+
+All four olanzapine arms (PO and IV, Controls and LPS) and both IV DMO arms
+reproduce the published Table 1 `AUCt` values within 8% (0.2% to 7.6%), and
+the LPS-to-control exposure ratios reproduce the paper's key findings
+(PO olanzapine ~4.0-fold vs 3.8-fold reported; IV DMO ~3.0-fold vs 3.0-fold
+reported). Three metabolite-after-olanzapine arms show larger deviations that
+reflect the authors' published Monolix parameterization rather than a
+transcription error:
+
+* **Controls, 4 mg/kg PO olanzapine -> DMO (`AUC0-24h`, ~229 vs 408 h*ng/mL, -44%)**:
+  This underprediction is directly visible in the authors' own Figure S2 (right
+  panel for Controls), where the Monolix model median curve has an area of
+  ~228 h*ng/mL while the observed control DMO concentrations at 8, 10, and 24 h
+  remain above the model curve. Because `CL_DMO = 0.62 L/h/kg` was fixed from
+  the 0-6 h IV DMO experiment, the two-compartment DMO fit decays faster past
+  6 h than the observed oral-arm tail.
+* **LPS, 4 mg/kg PO olanzapine -> DMO (`AUC0-24h`, ~1405 vs 1070 h*ng/mL, +31%)**:
+  The typical-value prediction sits inside the published 95% confidence interval
+  (697-1440 h*ng/mL). Using the population medians from Table S3 (`Fp.o. = 0.25`,
+  `Fd = 0.84`) gives a presystemic DMO fraction `Fp.o. * (1 - Fd) = 0.040`,
+  higher than the individual empirical Bayes median of `0.030` (range
+  0.014-0.037) quoted in the Results text (with `0.030`, `AUC0-24h` is ~1169
+  h*ng/mL, within 9% of 1070).
+* **Controls, 0.5 mg/kg IV olanzapine -> DMO (`AUC0-6h`, ~36.7 vs 28.7 h*ng/mL, +28%)**:
+  Using Table S3 `kpm = 0.068 1/h` with Table S2 `V1 = 4.1 L/kg` gives
+  `CLO->DMO = 0.279 L/h/kg`, slightly higher than the individual EBE median of
+  `0.26 L/h/kg` quoted in the Results text (and ~0.21 L/h/kg in Figure 5C),
+  explaining the modest overprediction of early IV-formed DMO.
+
+# Assumptions and deviations
+
+* **Two separate model files mirroring Table S3.** Although Table S2 pooled
+  control and LPS mice for the initial single-analyte fits (with binary LPS
+  covariate effects on olanzapine `CL` and DMO `CL`, `V1`, `V2`), Table S3
+  explicitly fitted the final joint parent-metabolite model separately in the
+  LPS and control groups with distinct absorption parameters, inter-individual
+  variabilities, and proportional residual errors. The two model files preserve
+  both Table S3 fits verbatim while carrying the exact Table S2 disposition
+  estimates (including the `exp(beta_LPS)` adjustments in the LPS file).
+* **Metabolite suffix `ndmolz`.** Registered by the maintainers on 2026-12-23
+  under the `ndm<parent>` N-desmethyl naming family (`ndmtam`, `ndmsel`,
+  `ndmima`, `ndmclb`, `ndmenz`, `ndmsil`) to avoid acronym ambiguity with bare
+  `dmo` (which also abbreviates desmethylomeprazole); `DMO` is recorded as its
+  source alias.
+* **Molar-mass conversion placed on mass transfers.** The Supplement states
+  that simultaneous parent-metabolite modelling converted DMO concentrations to
+  olanzapine equivalents before fitting. In the packaged models, the molar-mass
+  ratio `298.41 / 312.43` (C16H18N4S / C17H20N4S) is applied directly to the
+  parent-to-metabolite input terms (`f(depot_ndmolz)` and `kmet * central`
+  entering `central_ndmolz`). This is algebraically identical for oral and IV
+  olanzapine dosing while allowing `central_ndmolz` to hold true DMO mass
+  (`mg/kg`) so that `0.5 mg/kg` IV DMO can be dosed directly without unit
+  pre-conversion.
+* **Systemic conversion `kpm` as part of total `CL`.** Table S2 estimated
+  olanzapine total plasma clearance `CL` (`2.84` control, `1.85` LPS L/h/kg)
+  from plasma olanzapine data alone, and the Figure 1 caption defines
+  `CLO->DMO = V1 * kpm` as a *partial* metabolic clearance. Total outflow from
+  `central` is therefore `(cl / vc) * central` (already including `kmet`),
+  matching Table 1 IV and PO olanzapine `AUCt` within 0.7-7.6%.
+* **IIV variance conversion and logit-normal `Fd`.** Tables S2 and S3 report
+  percent inter-individual variability from Monolix. For all positive
+  log-normal parameters, variances are encoded as `log(CV^2 + 1)` (notably
+  avoiding the unphysical ~1400% CV that would result from treating `omegaka =
+  230%` as a raw log-scale SD). For the bounded split fraction `Fd` (`0.73`
+  controls, `0.84` LPS), encoding on the logit scale (`logitfrel` with
+  logit-scale SD `0.063` and `0.082`) prevents individual draws from exceeding
+  1 (which would invert `1 - Fd` negative) and reproduces the published EBE
+  ranges of `1 - Fd` (0.24-0.28 controls, 0.10-0.15 LPS).
+* **Minor typographical discrepancies in the source text.** The Abstract and
+  Discussion state an LPS dose of `5 mg/kg`, whereas Methods and Figures 6-7
+  report `4 mg/kg`; the PK model does not take LPS dose as a numeric input. The
+  Figure 1 caption prints `V1DMO and V1DMO` for the central and peripheral DMO
+  volumes, whereas the Figure 1 schematic correctly labels them `V1DMO` and
+  `V2DMO`.
+* **Brain exposure not included in the compartmental ODEs.** The source paper
+  also reports non-compartmental brain homogenate AUCs and brain-to-plasma
+  partition coefficients (`Kp,brain` and `Kp,uu,brain`, Table 2 and Figure 4),
+  but did not incorporate brain compartments into the Monolix compartmental
+  model (Figure 1).
+* **Erratum check.** Checked the PMC JATS XML record (version 1, epub
+  2025-05-24) on 2026-12-24; no correction or erratum notice is present.

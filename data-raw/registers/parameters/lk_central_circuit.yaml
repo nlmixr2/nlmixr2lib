@@ -1,0 +1,31 @@
+names:
+- lk_central_circuit
+- lk_circuit_return
+- lk_return_central
+- lk_circuit_effluent
+type: log-transformed-pk
+role: 'First-order rate constants (1 / time) that carry drug around an extracorporeal
+  circuit modelled as structure: `lk_central_circuit` from `central` into the device
+  (`circuit_plasma`), `lk_circuit_return` from the device into the return limb (`circuit_return`),
+  `lk_return_central` from the return limb back to `central`, and `lk_circuit_effluent`
+  out of the device to waste. The bare counterparts inside `model()` are `k_central_circuit`,
+  `k_circuit_return`, `k_return_central` and `k_circuit_effluent`. The four together
+  give a steady-state extracorporeal clearance of `k_central_circuit * vc * k_circuit_effluent
+  / (k_circuit_return + k_circuit_effluent)`.'
+source_aliases:
+- alias: K12
+  note: '`K12`, `K23`, `K31`, `K20` -- Reed 2025 Methods, ''Model development'', equations
+    1-3, and Table 2.'
+  from: bullet
+example_models: Reed_2025_meropenem_vaborbactam.R
+notes: Ratified by the maintainers 2026-09-11 (PMC12217465). Members of the `k_<from>_<to>`
+  directional-transfer family (`k_central_elf` / `k_elf_central`, `k_lnode_central`),
+  whose note directs the family be used whenever a transfer connects `central` to
+  a named non-numbered compartment; the source paper's `K12` / `K31` are deliberately
+  NOT reused, because `k12` / `k31` are bound to `peripheral1` / `peripheral2` and
+  would make the circuit read as ordinary distribution. `circuit` and `return` abbreviate
+  `circuit_plasma` and `circuit_return`; `effluent` names the waste destination even
+  when, as in the founding example, no `circuit_effluent` state is carried.
+gloss: canonical log-transformed extracorporeal circuit transfer and filter-elimination
+  rate constants
+section: Bare structural PK parameters

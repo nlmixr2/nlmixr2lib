@@ -1,0 +1,23 @@
+names:
+- DIS_SEVERE_ASTHMA
+type: binary
+scope: specific
+units: (binary)
+description: '1 = patient with severe asthma, 0 = not. Time-fixed per subject. Severe
+  as defined by the mepolizumab Phase III programme (MENSA / MUSCA / SIRIUS-type populations:
+  exacerbations despite high-dose inhaled corticosteroid plus additional controllers).'
+reference_category: '0 (the remaining population of the founding analysis: healthy
+  participants, mild-to-moderate asthma and other eosinophilic conditions without
+  their own indicator).'
+source_aliases:
+- alias: hasSA
+  note: '`hasSA` -- used in `Zecchin_2026_depemokimab.R` (Zecchin 2026 Table 2).'
+  from: bullet
+example_models: Zecchin_2026_depemokimab.R
+notes: 'Distinct from `DIS_SASTHMA` (moderate-to-severe asthma, tied to the Hua 2015
+  FEV1 / ACQ-5 thresholds), whose Notes ask that asthma-severity indicators with different
+  thresholds register separately. In the founding model the indicator is not mutually
+  exclusive with `DIS_CHRONIC_RHINOSINUSITIS_NASAL_POLYPS`: the published CRSwNP predictions
+  are reproduced only with both set to 1 (comorbid asthma); see the founding vignette.'
+gloss: canonical for severe asthma disease-state indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,29 @@
+names:
+- DIS_SBS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with short bowel syndrome (SBS) dependent on parenteral support,
+  0 = non-SBS subject (the complement is paper-defined; in the founding analysis it
+  pools healthy volunteers and subjects with renal or moderate hepatic impairment
+  from phase 1 studies). Time-fixed per subject.
+reference_category: 1 (SBS patient) in the founding model, whose typical values describe
+  SBS patients and whose effect is applied to the non-SBS complement as `e_nonsbs_<param>^(1
+  - DIS_SBS)`; the column itself keeps the family orientation 1 = disease.
+source_aliases:
+- alias: POP1
+  note: '`POP1` -- Marier 2021 supplement control stream, `IF(POP1.EQ.0) CLPOP1 =
+    (1 + THETA(15))`, `IF(POP1.EQ.1) CLPOP1 = 1`; Table S8 row label ''x 0.668 if
+    non-SBS''. Same orientation (POP1 = 1 is SBS), no value transformation.'
+  from: bullet
+example_models:
+- Marier_2021_teduglutide.R
+- FDA_2019_teduglutide.R
+notes: 'Registered in the `DIS_<disease>` family and follows the `DIS_EOE` / `DIS_UC`
+  pattern of a named-disease cohort carried against a pooled non-disease reference.
+  Not `DIS_HEALTHY`: the founding complement includes subjects with renal and hepatic
+  impairment, who are not healthy, so `1 - DIS_HEALTHY` would misclassify them. Scope:
+  specific because the complement group is paper-defined; promote to general if a
+  second paper pools SBS patients with a non-SBS reference.'
+gloss: canonical for short bowel syndrome patient indicator
+section: Disease state (cross-population indicators)

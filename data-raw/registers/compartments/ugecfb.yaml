@@ -1,0 +1,14 @@
+names:
+- ugecfb
+role: 'Drug-induced change from the pre-treatment value in the amount of glucose excreted
+  in urine over 24 h, in g/24 h. The primary pharmacodynamic endpoint of SGLT2-inhibitor
+  trials. **Sign convention: POSITIVE for drug effect**, because SGLT2 inhibition
+  raises urinary glucose. Algebraic output in the founding model (no ODE state).'
+example_models: Saito_2019_ipragliflozin_uge.R
+notes: The `cfb` suffix follows the `ppsvcfb` / `crcfb` / `das28cfb` precedent. A
+  model of the ABSOLUTE 24 h urinary glucose excretion (baseline plus drug effect,
+  as in `Riggs_2014_empagliflozin.R`, whose output is `uge`) should use a sibling
+  `uge` rather than overload this name. Units are g/24 h; papers that report mg or
+  mmol per 24 h must be converted (glucose 180.16 g/mol).
+gloss: canonical change from baseline in 24-hour urinary glucose excretion output
+section: Depression-severity clinical scores

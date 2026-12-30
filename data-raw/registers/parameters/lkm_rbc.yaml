@@ -1,0 +1,15 @@
+names:
+- lkm_rbc
+- km_rbc
+type: paper-named-param
+role: Michaelis constant (concentration, e.g. umol/L) of the saturable influx into
+  the intracellular red-cell pool; the plasma concentration at which influx reaches
+  half of `vmax_rbc`.
+example_models:
+- Gebhard_2023_mercaptopurine.R
+- Gebhard_2023_mercaptopurine_anc.R
+- Liu_2020_hydroxychloroquine_monkey.R
+notes: Paired with `lvmax_rbc`; both are meaningless alone.
+gloss: canonical saturable-influx half-saturation concentration for the red-cell analyte
+  pool
+section: Paper-named mechanistic parameters

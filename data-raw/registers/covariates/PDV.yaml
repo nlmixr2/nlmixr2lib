@@ -1,0 +1,46 @@
+names:
+- PDV
+type: count
+scope: specific
+units: (count)
+description: 'Previous-period observed count, supplied per-record as a covariate input
+  to capture Markov dependence on the previous count. For daily-count datasets PDV
+  is the observation on the immediately preceding day; for monthly (or other aggregate)
+  records PDV is the observed count from the immediately preceding interval. The biological
+  identity of the count is paper-specific (seizures in Ahn 2010 / Schoemaker 2018,
+  contrast-enhancing MS lesions in Velez de Mendizabal 2013); the canonical concept
+  is "the immediately preceding observed count, used as a Markov-state covariate".
+  Units: non-negative integer.'
+source_aliases:
+- alias: PDV
+  note: '`PDV` -- used in the Schoemaker 2018 LEV/BRV pediatric extrapolation (DDMODEL00000239),
+    in the Ahn 2010 pregabalin Markov seizure-count model that the Schoemaker 2018
+    publication cites as the precursor structure, and in the Velez de Mendizabal 2013
+    MS CEL-count NB nested MAK2 model.'
+  from: header
+example_models:
+- Schoemaker_2018_levetiracetam.R
+- VelezdeMendizabal_2013_multipleSclerosis.R
+- Chan_2020_fenebrutinib_acr.R
+- AlHuniti_2016_naloxegol_sbm.R
+- Goulooze_2021_iatrogenicWithdrawal.R
+- Zhou_2021_remimazolam_moaas.R
+notes: 'Reference: typically used as `<param> * PDV / (ES50 + PDV)` (Markov-Hill)
+  or as a linear coefficient `<param> * PDV` in additive-mean Markov models (Velez
+  de Mendizabal 2013 equation 5). Specific scope because the column''s interpretation
+  (a Markov feedback state) is intrinsic to count-likelihood Markov-feedback PD models.
+  nlmixr2 / rxode2 cannot natively express a Markov dependence of an observation on
+  the immediately preceding observation as a model state -- supplying PDV as a per-record
+  data column is the way the maintainers approved to preserve the published structure.
+  For records where the Markov term should not contribute (e.g., monthly counts in
+  a mixed daily / monthly cohort, or the first monthly observation per subject) two
+  conventions exist: (a) the sentinel value -99, used in `Schoemaker_2018_levetiracetam.R`
+  where the model gates the Markov contribution on `CHILD = 1` so the sentinel is
+  multiplied by zero and is harmless; (b) the natural zero value PDV = 0, used in
+  `VelezdeMendizabal_2013_multipleSclerosis.R` for the first per-subject observation,
+  which makes the Markov contribution exactly zero without any indicator gating. Pick
+  whichever convention matches the source paper''s encoding for the model at hand.
+  The companion second-order Markov-state covariate is [[PPDV]] (the observed count
+  two periods prior); see the PPDV entry for the second-order form.'
+gloss: canonical for previous-period observed count (Markov-feedback state)
+section: Count / Markov-feedback PD covariates

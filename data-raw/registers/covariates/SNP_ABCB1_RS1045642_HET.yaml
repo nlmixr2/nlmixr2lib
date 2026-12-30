@@ -1,0 +1,19 @@
+names:
+- SNP_ABCB1_RS1045642_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the heterozygous c.3435C/T stratum of the
+  *ABCB1* rs1045642 single-nucleotide polymorphism (c.3435C>T; exon 26; synonymous
+  Ile1145Ile; encodes P-glycoprotein / MDR1). 1 = subject is heterozygous c.3435C/T;
+  0 = otherwise (c.3435CC wild-type homozygotes or c.3435TT variant homozygotes).
+  Time-fixed per subject (germline genotype).
+reference_category: 0 (c.3435CC homozygous wild-type when paired with `SNP_ABCB1_RS1045642_HOM
+  = 0`).
+example_models: Babaev_2025b_losartan.R
+notes: Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, completing the paired-indicator
+  decomposition anticipated under `SNP_ABCB1_RS1045642` and `SNP_ABCB1_RS1045642_HOM`.
+  Composed inside `model()` with `SNP_ABCB1_RS2032582_HET` rather than minting a merged
+  two-locus covariate name.
+gloss: canonical for ABCB1 rs1045642 (c.3435C>T) heterozygous indicator
+section: Pharmacogenomic SNPs

@@ -46,6 +46,8 @@ Facius_2018_roflumilast <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("allov")
+
   compartmentData <- list(
     depot = list(analyte = "roflumilast", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "roflumilast", units = "ug", specimen = "plasma", verified = FALSE),

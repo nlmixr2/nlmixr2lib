@@ -121,7 +121,7 @@ Wen_2022_osteoarthritis_womacstiffness_placebo_mbma <- function() {
     emax <- 1.76
     label("Typical maximum placebo response (decrease in WOMAC stiffness) at the median arm baseline of 10.23; paper: Emax; 0-20 scale (unitless)") # Table 1 WOMAC stiffness 'Emax' = 1.76 (RSE 8.80%); eMethods 5 THETA(1)
 
-    lkpbo <- log(0.327)
+    lkplacebo <- log(0.327)
     label("Log onset rate constant of the placebo response; paper: K; back-transform 0.327 /week (1/week)") # Table 1 WOMAC stiffness 'K' = 0.327 (RSE 19.7%); eResults 'onset rate (k) ... 0.327 ... week-1'; eMethods 5 THETA(2)
 
     e_score_womac_stiffness_emax <- 0.0836
@@ -143,7 +143,7 @@ Wen_2022_osteoarthritis_womacstiffness_placebo_mbma <- function() {
     emax_i <- emax * (1 + e_score_womac_stiffness_emax * (SCORE_WOMAC_STIFFNESS - 10.23)) + eta_study_emax
 
     # eMethods 3 Equation 3; ETA(2) exponential.
-    kpbo <- exp(lkpbo + eta_study_lkpbo)
+    kpbo <- exp(lkplacebo + eta_study_lkpbo)
 
     # eMethods 3 Equation 1: the arm-mean score falls from its baseline.
     womacstiffness <- SCORE_WOMAC_STIFFNESS - emax_i * (1 - exp(-kpbo * time))

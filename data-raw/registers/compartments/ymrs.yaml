@@ -1,0 +1,20 @@
+names:
+- ymrs
+role: Young Mania Rating Scale (YMRS) total score output for bipolar-mania exposure-response
+  and placebo-response models. Holds the ABSOLUTE total score on the 0-60 scale (11
+  items), not a change from baseline.
+source_aliases:
+- alias: YMRS
+  note: '`YMRS`, `IPRED` -- Periclou 2020 YMRS control stream (`IPRED = BL * (1 -
+    PLAC - DRUG)`).'
+  from: header
+- alias: IPRED
+  note: '`YMRS`, `IPRED` -- Periclou 2020 YMRS control stream (`IPRED = BL * (1 -
+    PLAC - DRUG)`).'
+  from: header
+example_models: Periclou_2020_cariprazine_ymrs.R
+notes: Follows the lowercase run-together convention of `panss` / `ipss` / `pasi`.
+  The score is discrete but modelled as continuous. The observed baseline used as
+  a covariate is `YOUNG_MANIA_RATING_SCALE_BL` in `covariate-columns.md`.
+gloss: canonical Young Mania Rating Scale total-score output
+section: PANSS schizophrenia symptom score

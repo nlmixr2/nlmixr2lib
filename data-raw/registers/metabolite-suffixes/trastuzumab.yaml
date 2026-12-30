@@ -1,0 +1,21 @@
+names:
+- trastuzumab
+role: Trastuzumab drug-name suffix for combination-therapy compartments, parameters
+  and outputs (`depot_trastuzumab`, `central_trastuzumab`, `peripheral1_trastuzumab`,
+  `lka_trastuzumab`, `lcl_trastuzumab`, `lvc_trastuzumab`, `lq_trastuzumab`, `lvp_trastuzumab`,
+  `lfdepot_trastuzumab`, `ldrug_slope_trastuzumab`, `ldamage_transit_trastuzumab`,
+  `Cc_trastuzumab`).
+source_aliases:
+- alias: TZB
+  note: '`TZB` -- Tosca 2023 abbreviation (`k1,TZB`, `k2,TZB`, `C_TZB`).'
+  from: header
+- alias: C_TZB
+  note: '`TZB` -- Tosca 2023 abbreviation (`k1,TZB`, `k2,TZB`, `C_TZB`).'
+  from: header
+example_models: Tosca_2023_men1611_trastuzumab_kpl4_mouse.R
+notes: Full INN name (lowercase) per the `sunitinib` / `irinotecan` / `osimertinib`
+  / `sorafenib` precedent for whole co-administered agents; the abbreviation `tzb`
+  is not used. Standalone trastuzumab models (`Tosca_2023_trastuzumab_mouse.R`, `Bruno_2005_trastuzumab.R`,
+  ...) keep bare canonical names because trastuzumab is their sole analyte.
+gloss: canonical trastuzumab drug-name suffix
+section: K-PD virtual drug compartments

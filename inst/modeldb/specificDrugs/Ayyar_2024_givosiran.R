@@ -3,6 +3,7 @@ Ayyar_2024_givosiran <- function() {
   reference <- "Ayyar VS, Song D. Mechanistic Pharmacokinetics and Pharmacodynamics of GalNAc-siRNA: Translational Model Involving Competitive Receptor-Mediated Disposition and RISC-Dependent Gene Silencing Applied to Givosiran. J Pharm Sci. 2024;113(1):176-190. doi:10.1016/j.xphs.2023.10.026"
   vignette <- "Ayyar_2024_givosiran"
   paper_specific_compartments <- c("cyto", "cyto_asn1", "risc")
+  paper_specific_parameters <- c("lclm")
 
   units <- list(
     time = "h",
@@ -132,9 +133,9 @@ Ayyar_2024_givosiran <- function() {
     # Kidney - Table 1, Kidney section
     # All physiological values fixed; no estimation.
     # =============================================================
-    lqkid   <- log(23.5);    label("Renal plasma flow Q_kid (L/h)")                             # Table 1, human (physiological)
-    lvk     <- log(0.296);   label("Kidney interstitial and cellular volume V_k (L)")           # Table 1, human (physiological)
-    lvkvas  <- log(0.0182);  label("Kidney plasma vascular volume V_k_vas (L)")                 # Table 1, human (physiological)
+    lq_kidney   <- log(23.5);    label("Renal plasma flow Q_kid (L/h)")                             # Table 1, human (physiological)
+    lv_kidney     <- log(0.296);   label("Kidney interstitial and cellular volume V_k (L)")           # Table 1, human (physiological)
+    lv_kidney_vascular  <- log(0.0182);  label("Kidney plasma vascular volume V_k_vas (L)")                 # Table 1, human (physiological)
     lgfr    <- log(7.20);    label("Glomerular filtration rate GFR (L/h)")                      # Table 1, human (physiological)
     lfuk    <- log(0.04);    label("Kidney free fraction f_u_k (unitless)")                     # Table 1, shared (35% RSE rat fit)
     lfugfr  <- log(1);       label("Fraction renally filtered f_u_GFR (unitless)")              # Table 1, footnote g: free non-ASGPR-bound siRNA assumed subject to GFR
@@ -146,7 +147,7 @@ Ayyar_2024_givosiran <- function() {
     # =============================================================
     lkassl   <- log(0.00035); label("Liver binding association constant k_ass_l (1/h)")          # Table 1, shared rat/human: 0.00035 (58% RSE)
     lkdisl   <- log(0.0036);  label("Liver binding dissociation constant k_dis_l (1/h)")         # Table 1, shared rat/human: 0.0036 (29% RSE)
-    lvhep    <- log(0.69);    label("Liver hepatocyte cellular volume V_hep (L)")                # Table 1, human (allometric exponent b_vol=1.0; rat 0.00272 L)
+    lv_hepatocyte    <- log(0.69);    label("Liver hepatocyte cellular volume V_hep (L)")                # Table 1, human (allometric exponent b_vol=1.0; rat 0.00272 L)
     lfesc    <- log(0.01);    label("Escaped fraction of endosomal siRNA f_esc (unitless)")      # Table 1, fixed at 0.01 (1%); paper text p.180
     lkdege   <- log(0.007);   label("Endosomal degradation rate constant k_deg_e (1/h)")         # Table 1, human (allometric, b_deg=-0.24; rat 0.028, monkey 0.013)
     lkcle    <- log(1.32);    label("GalNAc cleavage rate from GalNAc-siRNA k_cle (1/h)")        # Table 1, shared across species: 1.32 (= k_off; Ayyar 2021)
@@ -179,9 +180,9 @@ Ayyar_2024_givosiran <- function() {
     ka      <- exp(lka + etalka)
     vc      <- exp(lvc + etalvc)
     clm     <- exp(lclm)
-    qkid    <- exp(lqkid)
-    vk      <- exp(lvk)
-    vkvas   <- exp(lvkvas)
+    q_kidney    <- exp(lq_kidney)
+    v_kidney      <- exp(lv_kidney)
+    v_kidney_vascular   <- exp(lv_kidney_vascular)
     gfr     <- exp(lgfr)
     fuk     <- exp(lfuk)
     fugfr   <- exp(lfugfr)
@@ -189,7 +190,7 @@ Ayyar_2024_givosiran <- function() {
     kdisk   <- exp(lkdisk)
     kassl   <- exp(lkassl)
     kdisl   <- exp(lkdisl)
-    vhep    <- exp(lvhep)
+    v_hepatocyte    <- exp(lv_hepatocyte)
     fesc    <- exp(lfesc)
     kdege   <- exp(lkdege)
     kcle    <- exp(lkcle)
@@ -216,14 +217,14 @@ Ayyar_2024_givosiran <- function() {
     RC     <- complex / vc
     RCm    <- complex_asn1 / vc
     # Cytoplasmic and RISC concentrations live in V_hep:
-    cytoC  <- cyto / vhep
-    cytoCm <- cyto_asn1 / vhep
-    RISC   <- risc / vhep
+    cytoC  <- cyto / v_hepatocyte
+    cytoCm <- cyto_asn1 / v_hepatocyte
+    RISC   <- risc / v_hepatocyte
     # Kidney compartments:
-    Ckvas   <- kidney_vas / vkvas
-    Ckvas_m <- kidney_vas_asn1 / vkvas
-    Ck      <- kidney / vk
-    Ck_m    <- kidney_asn1 / vk
+    Ckvas   <- kidney_vas / v_kidney_vascular
+    Ckvas_m <- kidney_vas_asn1 / v_kidney_vascular
+    Ck      <- kidney / v_kidney
+    Ck_m    <- kidney_asn1 / v_kidney
 
     # 4. Receptor-binding fluxes (nmol/h) - parent and metabolite
     flux_par_bind   <- kon * Cp   * Rf  * vc
@@ -246,13 +247,13 @@ Ayyar_2024_givosiran <- function() {
     d/dt(central) <- ka * depot -
                      flux_par_bind + flux_par_unbind -
                      clm * Cp -
-                     qkid * Cp + qkid * Ckvas
+                     q_kidney * Cp + q_kidney * Ckvas
 
     # Eq 2: AS(N-1)3' metabolite in central plasma (nmol)
     d/dt(central_asn1) <- clm * Cp -
                           flux_met_bind + flux_met_unbind -
                           clm * Cp_m -
-                          qkid * Cp_m + qkid * Ckvas_m
+                          q_kidney * Cp_m + q_kidney * Ckvas_m
 
     # Eq 3: free ASGPR (target, nmol) - amount form of dRf/dt * Vc
     d/dt(target) <- ksyn * vc - kdeg * target -
@@ -303,21 +304,21 @@ Ayyar_2024_givosiran <- function() {
     d/dt(risc) <- flux_par_risc + flux_met_risc - kcomplx * risc
 
     # Eq 15: parent in kidney vasculature (nmol)
-    d/dt(kidney_vas) <- qkid * Cp + qkid * fuk * Ck -
-                     2 * qkid * Ckvas -
+    d/dt(kidney_vas) <- q_kidney * Cp + q_kidney * fuk * Ck -
+                     2 * q_kidney * Ckvas -
                      gfr * fugfr * Ckvas
 
     # Eq 16: metabolite in kidney vasculature (nmol)
-    d/dt(kidney_vas_asn1) <- qkid * Cp_m + qkid * fuk * Ck_m -
-                          2 * qkid * Ckvas_m -
+    d/dt(kidney_vas_asn1) <- q_kidney * Cp_m + q_kidney * fuk * Ck_m -
+                          2 * q_kidney * Ckvas_m -
                           gfr * fugfr * Ckvas_m
 
     # Eq 17: parent in kidney tissue (nmol)
-    d/dt(kidney) <- qkid * Ckvas - qkid * fuk * Ck -
+    d/dt(kidney) <- q_kidney * Ckvas - q_kidney * fuk * Ck -
                  kassk * fuk * kidney + kdisk * kidney_deep
 
     # Eq 18: metabolite in kidney tissue (nmol)
-    d/dt(kidney_asn1) <- qkid * Ckvas_m - qkid * fuk * Ck_m -
+    d/dt(kidney_asn1) <- q_kidney * Ckvas_m - q_kidney * fuk * Ck_m -
                       kassk * fuk * kidney_asn1 + kdisk * kidney_deep_asn1
 
     # Eq 19: kidney bound pool parent (nmol)

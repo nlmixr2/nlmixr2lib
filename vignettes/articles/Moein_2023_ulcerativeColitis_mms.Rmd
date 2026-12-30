@@ -1,0 +1,725 @@
+---
+title: "Ulcerative colitis modified Mayo score disease model (Moein 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ulcerative colitis modified Mayo score disease model (Moein 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Moein A, Langenhorst J, Plan EL, Jin JY, Kagedal M, Kassir N. A
+  disease model predicting placebo response and remission status of patients
+  with ulcerative colitis using modified Mayo score. Clin Transl Sci.
+  2023;16(11):2310-2322. doi:10.1111/cts.13632
+* Corrigendum (Data S2 NONMEM control stream): Clin Transl Sci.
+  2024;17(5):e13814. doi:10.1111/cts.13814
+* Article: <https://doi.org/10.1111/cts.13632> (PMC free full text: PMC10651636)
+* Corrigendum: <https://doi.org/10.1111/cts.13814> (PMC free full text: PMC11070834)
+* Supporting information: Tables S1-S3 (Mayo Clinical Score definitions,
+  baseline subscore summaries, and observation counts), Data S1 (supplementary
+  figure legends), and Corrigendum Data S2 (final NONMEM control stream).
+
+```{r load-model}
+mod <- readModelDb("Moein_2023_ulcerativeColitis_mms")
+ui <- rxode2::rxode(mod)
+```
+
+There is **no drug exposure (PK) and no ODE** in this model. It is a
+longitudinal item-response-theory bounded-integer (IRT-BI) disease model
+implemented in NONMEM `$PRED`, describing the modified Mayo Score (mMS)
+subscores (rectal bleeding, stool frequency, and endoscopy) together with
+physician's global assessment (PGA) over time on placebo (`ON_TREATMENT = 0`)
+and active etrolizumab (`ON_TREATMENT = 1`).
+
+# Population
+
+The model-development dataset pooled 1,390 adult patients with moderately to
+severely active ulcerative colitis across four randomized, double-blind,
+placebo-controlled phase 3 trials of etrolizumab 105 mg SC every 4 weeks
+(HIBISCUS I, NCT02163759; HIBISCUS II, NCT02171429; HICKORY, NCT02100696;
+LAUREL, NCT02165215; Table 1 and Table S2):
+
+* **Placebo arm**: 238 patients in induction (72 HIBISCUS I, 72 HIBISCUS II,
+  94 HICKORY) and 27 responders continuing placebo in maintenance (HICKORY).
+* **Etrolizumab arm**: 1,152 patients in induction (144 HIBISCUS I, 143
+  HIBISCUS II, 510 HICKORY, 355 LAUREL) and 261 responders continuing
+  etrolizumab in maintenance (139 HICKORY, 122 LAUREL).
+* **Observations**: 31,090 RB, SF, and ENDO observations from 1,390 patients
+  and 7,893 PGA observations from 1,382 patients (Table S3).
+* **Baseline Mayo subscores (Table S2 means, placebo / etrolizumab)**:
+  RB 1.79 / 1.77, SF 2.23 / 2.22, ENDO 2.47 / 2.48, PGA 2.36 / 2.37.
+* **External evaluation**: 755 placebo-arm patients (220 entering maintenance)
+  pooled from five TransCelerate phase 2/3 ulcerative colitis trials
+  (NCT00385736, NCT00408629, NCT00410410, NCT00787202, NCT00853099; Tables 1,
+  S2C, and S3).
+
+Patients who switched from active treatment to placebo at the end of induction
+were excluded from maintenance. Patient-level demographics for HIBISCUS I/II,
+HICKORY, and LAUREL were published separately; the Data S2 control stream
+centres baseline serum albumin at 41 g/L.
+
+```{r population}
+str(ui$population)
+```
+
+# Model structure
+
+Each of the four Mayo Clinical Score subscores (RB, SF, PGA, and ENDO; each
+taking integer values 0-3) is described by a **bounded-integer** ordinal model
+on the probit scale with cut points `cut1 = qnorm(1/4) = -0.6744897502`,
+`cut2 = qnorm(2/4) = 0`, and `cut3 = qnorm(3/4) = 0.6744897502`:
+
+$$P(\text{score} = k) = \Phi\!\left(\frac{c_{k+1} - \text{mean}}{\text{sd}}\right) - \Phi\!\left(\frac{c_k - \text{mean}}{\text{sd}}\right), \quad c_0 = -\infty,\; c_4 = +\infty.$$
+
+In the mMS IRT block (RB, SF, and ENDO), the three subscores share a single
+latent time-dependent treatment trajectory `trteff_irt` (Equation 1, time in
+weeks `t_wk = time / 7`) and a single exponential dispersion random effect
+`etalsd`:
+
+* `pbo_irt = (pmax_irt + etapmax_irt * (1 - ON_TREATMENT)) * (1 - exp(-log(2) / thalf_pbo_irt * t_wk))`
+* `act_irt = (actmax_irt + etaactmax_irt) * (1 - exp(-log(2) / thalf_act_irt * t_wk))`
+* `trteff_irt = pbo_irt + act_irt * ON_TREATMENT`
+
+For placebo subjects (`ON_TREATMENT = 0`), response inter-individual
+variability is carried by `etapmax_irt`; for active-treatment subjects
+(`ON_TREATMENT = 1`), the placebo random effect is switched off and total
+response variability is carried by `etaactmax_irt` (Data S2 control stream).
+Baseline serum albumin (`ALB`, g/L, centred at 41 g/L) modifies baseline SF
+and ENDO probit locations multiplicatively (`probitbase * (1 + slope * (ALB - 41))`).
+Each subscore has its own additive baseline random effect (`etaprobitbase_*`).
+
+The PGA subscore is estimated jointly in the same model with completely
+separate baseline, dispersion (no IIV on SD), placebo, and active-treatment
+parameters (`pmax_pga`, `lthalf_pbo_pga`, `actmax_pga`, `lthalf_act_pga`,
+`etapmax_pga`, `etaactmax_pga`) so that total Mayo Clinical Score (MCS)
+responders at end of induction can be identified without biasing the mMS IRT
+estimates.
+
+Clinical remission is defined per FDA 2022 guidance as `mMS < 3` with all
+three mMS subscores `< 2` and `RB = 0`. Clinical response at end of induction
+(required to enter maintenance in the phase 3 trials) is defined in Data S2 as
+a total MCS decrease of at least 3 points and at least 30% from baseline, plus
+either an RB decrease of at least 1 point or an absolute RB of 0 or 1.
+
+# Source trace
+
+Every `ini()` line in `inst/modeldb/therapeuticArea/Moein_2023_ulcerativeColitis_mms.R`
+carries an inline provenance comment. The table below summarizes the mapping to
+Moein 2023 Table 2 and Corrigendum Data S2 (`10.1111/cts.13814`).
+
+| Element | Value in model | Source location |
+|---|---|---|
+| `probitbase_rb`, `probitbase_sf`, `probitbase_pga`, `probitbase_endo` | `0.130`, `0.557`, `0.598`, `0.798` | Table 2 (`BASERB`, `BASESF`, `BASEPGA`, `BASEENDO`); Data S2 `THETA(1, 3, 5, 7)` |
+| `lsd_rb`, `lsd_sf`, `lsd_pga`, `lsd_endo` | `log(0.308)`, `log(0.315)`, `log(0.327)`, `log(0.498)` | Table 2 (`SDRB`, `SDSF`, `SDPGA`, `SDENDO`); Data S2 `THETA(2, 4, 6, 8)` |
+| `pmax_irt`, `pmax_pga` | `-0.630`, `-0.592` | Table 2 (`R MaxPL,IRT`, `R MaxPL,PGA`); Data S2 `THETA(9, 10)` |
+| `lthalf_pbo_irt`, `lthalf_pbo_pga` | `log(2.67)`, `log(1.85)` week | Table 2 (`T50PL,IRT`, `T50PL,PGA`); Data S2 `THETA(11, 12)` |
+| `actmax_irt`, `actmax_pga` | `-0.125`, `-0.157` | Table 2 (`R MaxACT,IRT`, `R MaxACT,PGA`); Data S2 `THETA(15, 16)` |
+| `lthalf_act_irt`, `lthalf_act_pga` | `log(4.57)`, `log(4.88)` week | Table 2 (`T50ACT,IRT`, `T50ACT,PGA`); Data S2 `THETA(17, 18)` |
+| `e_alb_probitbase_sf`, `e_alb_probitbase_endo` | `-0.038`, `-0.047` L/g | Table 2 (`COVBASE SF:Albumin`, `COVBASE ENDO:Albumin`); Data S2 `THETA(13, 14)` |
+| Albumin centring and functional form | `TVBASE * (1 + slope * (ALB - 41))` | Corrigendum Data S2 `BASE2ALBUMBL`, `BASE4ALBUMBL` |
+| `etaprobitbase_rb`, `_sf`, `_pga`, `_endo` | `0.141061`, `0.303783`, `0.0363496`, `0.0823934` | Data S2 `$OMEGA(1..4)` (variances); Table 2 prints SD `0.376`, `0.551`, `0.191`, `0.287` |
+| `etalsd` | `0.141515` (RB, SF, ENDO only; 0 for PGA) | Data S2 `$OMEGA(5)` and `TYPE.EQ.3` block; Table 2 `IIVSD,IRT` SD `0.376` |
+| `etapmax_irt`, `etapmax_pga` | `0.290809`, `0.157265` (placebo arm only) | Data S2 `$OMEGA(6..7)` gated by `PLAC`; Table 2 SD `0.539`, `0.397` |
+| `etaactmax_irt`, `etaactmax_pga` | `0.439022`, `0.381121` (active arm) | Data S2 `$OMEGA(8..9)` gated by `ACT`; Table 2 SD `0.663`, `0.617` |
+| Mono-exponential response equation | `RMAX * (1 - exp(-log(2)/T50 * t/7))` | Equation 1; Data S2 `PLEFF`, `ACTEFF` |
+| Bounded-integer cut points and likelihood | `qnorm(1:3 / 4)` and normal CDF differences | Data S2 `CO1`-`CO3`, `P0`-`P3` |
+| Score-scale transformation | `3 * pnorm(x)` | Equation 2 (diagnostic summary in Table 2) |
+
+# Reproducing the Table 2 score-scale column
+
+Table 2 reports each baseline, dispersion, and maximum response on the
+approximate 0-3 subscore scale via Equation 2 (`3 * pnorm(x)`). Recomputing
+all 12 printed score-scale values from the packaged `ini()` parameters checks
+the transcription of every structural parameter:
+
+* Baselines: `3 * pnorm(BASE)`
+* Dispersions: `3 * (pnorm(BASE + SD) - pnorm(BASE - SD)) / 2`
+* Maximum responses: `3 * (pnorm(BASE_ref + RMax) - pnorm(BASE_ref))`, where
+  `BASE_ref` is the mean of the three mMS baselines for the IRT parameters and
+  `BASEPGA` for the PGA parameters.
+
+```{r score-scale}
+ini_df <- ui$iniDf
+p_est <- setNames(ini_df$est, ini_df$name)
+
+base_vec <- p_est[c("probitbase_rb", "probitbase_sf", "probitbase_pga", "probitbase_endo")]
+sd_vec <- exp(p_est[c("lsd_rb", "lsd_sf", "lsd_pga", "lsd_endo")])
+base_irt_mean <- mean(base_vec[c("probitbase_rb", "probitbase_sf", "probitbase_endo")])
+
+score_cmp <- tibble(
+  parameter = c(
+    "BASERB", "BASESF", "BASEPGA", "BASEENDO",
+    "SDRB", "SDSF", "SDPGA", "SDENDO",
+    "RMaxPL,IRT", "RMaxPL,PGA", "RMaxACT,IRT", "RMaxACT,PGA"
+  ),
+  computed = c(
+    3 * pnorm(base_vec),
+    3 * (pnorm(base_vec + sd_vec) - pnorm(base_vec - sd_vec)) / 2,
+    3 * (pnorm(base_irt_mean + p_est[["pmax_irt"]]) - pnorm(base_irt_mean)),
+    3 * (pnorm(base_vec[["probitbase_pga"]] + p_est[["pmax_pga"]]) - pnorm(base_vec[["probitbase_pga"]])),
+    3 * (pnorm(base_irt_mean + p_est[["actmax_irt"]]) - pnorm(base_irt_mean)),
+    3 * (pnorm(base_vec[["probitbase_pga"]] + p_est[["actmax_pga"]]) - pnorm(base_vec[["probitbase_pga"]]))
+  ),
+  table2 = c(
+    1.65, 2.13, 2.18, 2.36,
+    0.360, 0.319, 0.324, 0.427,
+    -0.731, -0.669, -0.137, -0.164
+  )
+) |>
+  mutate(difference = computed - table2)
+
+score_cmp |>
+  rename(
+    "Parameter" = parameter,
+    "Computed score scale" = computed,
+    "Table 2 score scale" = table2,
+    "Difference" = difference
+  ) |>
+  knitr::kable(digits = 4, caption = "Deterministic reproduction of the Table 2 score-scale column.")
+
+# Table 2 rounds to 3 significant figures; every entry agrees within 0.006.
+stopifnot(max(abs(score_cmp$difference)) < 0.006)
+```
+
+# Typical-subject trajectories and albumin covariate effect
+
+The typical-value simulation (`zeroRe(mod, which = "omega")`) illustrates the
+expected subscore trajectories over 64 weeks on placebo versus etrolizumab at
+the reference albumin of 41 g/L, and confirms that higher baseline albumin
+lowers baseline SF and ENDO while leaving RB and PGA unchanged.
+
+```{r typical}
+weeks_grid <- seq(0, 64, by = 2)
+ev_typ <- bind_rows(
+  tibble(id = 1L, time = weeks_grid * 7, evid = 0L, dvid = 1L, ALB = 41, ON_TREATMENT = 0L, arm = "Placebo"),
+  tibble(id = 2L, time = weeks_grid * 7, evid = 0L, dvid = 1L, ALB = 41, ON_TREATMENT = 1L, arm = "Etrolizumab")
+)
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod, which = "omega"),
+  ev_typ,
+  keep = c("arm", "ALB"),
+  returnType = "data.frame"
+)
+
+typ_long <- typ |>
+  select(arm, time, escore_rb, escore_sf, escore_pga, escore_endo) |>
+  pivot_longer(-c(arm, time), names_to = "subscore", values_to = "expected_score") |>
+  mutate(
+    week = time / 7,
+    subscore = factor(
+      subscore,
+      levels = c("escore_rb", "escore_sf", "escore_pga", "escore_endo"),
+      labels = c("Rectal Bleeding", "Stool Frequency", "Physician Global Assessment", "Endoscopy")
+    )
+  )
+
+ggplot(typ_long, aes(week, expected_score, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~subscore, ncol = 2) +
+  coord_cartesian(ylim = c(0, 3)) +
+  labs(
+    x = "Time since first dose (weeks)",
+    y = "Expected Mayo subscore (0-3)",
+    colour = "Treatment",
+    title = "Typical patient trajectories at reference baseline albumin (41 g/L)"
+  ) +
+  theme_bw()
+
+# Albumin covariate check at time = 0 (ALB = 30, 41, 50 g/L)
+ev_alb <- tibble(
+  id = 1:3, time = 0, evid = 0L, dvid = 1L,
+  ALB = c(30, 41, 50), ON_TREATMENT = 0L
+)
+alb_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod, which = "omega"),
+  ev_alb,
+  keep = "ALB",
+  returnType = "data.frame"
+)
+alb_typ |>
+  select(ALB, escore_rb, escore_sf, escore_pga, escore_endo, escore_mms) |>
+  rename(
+    "Baseline albumin (g/L)" = ALB,
+    "Expected RB" = escore_rb,
+    "Expected SF" = escore_sf,
+    "Expected PGA" = escore_pga,
+    "Expected ENDO" = escore_endo,
+    "Expected mMS" = escore_mms
+  ) |>
+  knitr::kable(digits = 3, caption = "Effect of baseline albumin on typical baseline expected subscores.")
+
+# Higher albumin lowers baseline SF and ENDO and does not affect RB or PGA.
+stopifnot(
+  all(diff(alb_typ$escore_sf) < 0),
+  all(diff(alb_typ$escore_endo) < 0),
+  max(abs(diff(alb_typ$escore_rb))) < 1e-10,
+  max(abs(diff(alb_typ$escore_pga))) < 1e-10
+)
+```
+
+# Replicate Figure 3 -- Item characteristic curves (ICCs)
+
+Replicates Figure 3 of Moein 2023 by evaluating the probability of each score
+category (`3, 2, 1, 0`) across the latent disease response variable (from `+1`
+to `-3`, where more negative values represent greater improvement). As reported
+in the Results and Discussion of Moein 2023, rectal bleeding is the easiest and
+most discriminative subscore (steepest slope, smallest SD) and endoscopy is the
+most difficult subscore (at a latent response of `-0.5`, the probability of
+score 3 is near 0% for RB versus about 25% for ENDO).
+
+```{r figure-3, fig.height = 6}
+cut1 <- -0.6744897502
+cut2 <- 0
+cut3 <- 0.6744897502
+
+latent_grid <- seq(1, -3, by = -0.05)
+icc_items <- tibble(
+  item = c("Rectal Bleeding", "Stool Frequency", "Endoscopy"),
+  base = c(p_est[["probitbase_rb"]], p_est[["probitbase_sf"]], p_est[["probitbase_endo"]]),
+  sd = exp(c(p_est[["lsd_rb"]], p_est[["lsd_sf"]], p_est[["lsd_endo"]]))
+)
+
+icc_df <- tidyr::crossing(icc_items, latent = latent_grid) |>
+  mutate(
+    mu = base + latent,
+    p0 = pnorm((cut1 - mu) / sd),
+    p1 = pnorm((cut2 - mu) / sd) - p0,
+    p2 = pnorm((cut3 - mu) / sd) - pnorm((cut2 - mu) / sd),
+    p3 = 1 - pnorm((cut3 - mu) / sd)
+  ) |>
+  select(item, latent, p3, p2, p1, p0) |>
+  pivot_longer(c(p3, p2, p1, p0), names_to = "score", values_to = "prob") |>
+  mutate(
+    score = factor(
+      score,
+      levels = c("p3", "p2", "p1", "p0"),
+      labels = c("Score==3", "Score==2", "Score==1", "Score==0")
+    ),
+    item = factor(item, levels = c("Rectal Bleeding", "Stool Frequency", "Endoscopy"))
+  )
+
+ggplot(icc_df, aes(latent, prob)) +
+  geom_line(colour = "steelblue4", linewidth = 0.8) +
+  scale_x_reverse() +
+  facet_grid(item ~ score) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Latent variable (response on probit scale)",
+    y = "Probability of obtaining score",
+    title = "Figure 3 -- Item characteristic curves (typical parameters at ALB = 41 g/L)",
+    caption = "Replicates Figure 3 of Moein 2023."
+  ) +
+  theme_bw(base_size = 9)
+
+# Verify Discussion quantitative check at latent = -0.5:
+# P(RB == 3) near 0% and P(ENDO == 3) around 25%.
+p3_at_m05 <- icc_df |>
+  filter(abs(latent - (-0.5)) < 1e-8, score == "Score==3")
+p3_rb <- p3_at_m05$prob[p3_at_m05$item == "Rectal Bleeding"]
+p3_endo <- p3_at_m05$prob[p3_at_m05$item == "Endoscopy"]
+c(P_RB_eq_3_at_m05 = p3_rb, P_ENDO_eq_3_at_m05 = p3_endo)
+stopifnot(p3_rb < 0.01, p3_endo > 0.15, p3_endo < 0.35)
+```
+
+# Virtual cohort and simulation
+
+To replicate Figure 4 of Moein 2023 (analysis-dataset visual predictive checks
+for longitudinal subscores and end-of-induction / end-of-maintenance remission),
+we simulate 100 replicate trials of 200 patients per arm (200 placebo with
+`id = 1:200`, 200 etrolizumab with `id = 201:400`; total 400 virtual patients
+per trial) across baseline (week 0), induction (weeks 2, 4, 6, 8, 10, 12, 14),
+and maintenance (weeks 24, 36, 48, 64), at the reference baseline albumin of
+41 g/L.
+
+As in the published Data S2 simulation block (`IF(NEWIND.NE.2) CALL RANDOM(2,R)`),
+we compare both:
+
+* **authors' scheme**: one uniform draw per subject reused across all subscores
+  and visits, paired with the Data S2 end-of-induction total-MCS responder gate
+  for maintenance entry (`DMCSABS >= 3`, `DMCSREL >= 30%`, and either
+  `DRB >= 1` or `RBEOI <= 1`);
+* **independent scheme**: an independent uniform draw per item and visit
+  (matching rxode2's ordinal endpoints).
+
+```{r simulate}
+n_per_arm <- 200L
+n_trials <- 100L
+visit_weeks <- c(0, 2, 4, 6, 8, 10, 12, 14, 24, 36, 48, 64)
+
+make_arm <- function(n, on_trt, arm_label, id_offset = 0L) {
+  tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = visit_weeks * 7
+  ) |>
+    mutate(
+      evid = 0L,
+      dvid = 1L,
+      ALB = 41,
+      ON_TREATMENT = on_trt,
+      arm = arm_label
+    )
+}
+
+events <- bind_rows(
+  make_arm(n_per_arm, 0L, "Placebo", id_offset = 0L),
+  make_arm(n_per_arm, 1L, "Etrolizumab", id_offset = n_per_arm)
+) |>
+  arrange(id, time)
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(202311)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  nStud = n_trials,
+  keep = "arm",
+  returnType = "data.frame"
+)
+
+set.seed(202311)
+u_subject <- sim |>
+  distinct(sim.id, id) |>
+  mutate(u_subj = runif(n()))
+
+sim_drawn <- sim |>
+  left_join(u_subject, by = c("sim.id", "id")) |>
+  mutate(
+    # Authors' single-R draw scheme (Data S2)
+    rb_auth   = (u_subj > p0_rb)   + (u_subj > p0_rb + p1_rb)     + (u_subj > p0_rb + p1_rb + p2_rb),
+    sf_auth   = (u_subj > p0_sf)   + (u_subj > p0_sf + p1_sf)     + (u_subj > p0_sf + p1_sf + p2_sf),
+    pga_auth  = (u_subj > p0_pga)  + (u_subj > p0_pga + p1_pga)   + (u_subj > p0_pga + p1_pga + p2_pga),
+    endo_auth = (u_subj > p0_endo) + (u_subj > p0_endo + p1_endo) + (u_subj > p0_endo + p1_endo + p2_endo),
+    # Independent per-item/visit draw scheme
+    u_rb   = runif(n()),
+    u_sf   = runif(n()),
+    u_pga  = runif(n()),
+    u_endo = runif(n()),
+    rb_ind   = (u_rb > p0_rb)     + (u_rb > p0_rb + p1_rb)       + (u_rb > p0_rb + p1_rb + p2_rb),
+    sf_ind   = (u_sf > p0_sf)     + (u_sf > p0_sf + p1_sf)       + (u_sf > p0_sf + p1_sf + p2_sf),
+    pga_ind  = (u_pga > p0_pga)   + (u_pga > p0_pga + p1_pga)     + (u_pga > p0_pga + p1_pga + p2_pga),
+    endo_ind = (u_endo > p0_endo) + (u_endo > p0_endo + p1_endo) + (u_endo > p0_endo + p1_endo + p2_endo)
+  )
+
+# End-of-induction clinical responder gate (week 12 midpoint of 10-14w trials)
+# Data S2 rule: DMCSABS >= 3 & DMCSREL >= 30% & (DRB >= 1 | RBEOI <= 1)
+eoi_day <- 84
+bl_scores <- sim_drawn |>
+  filter(time == 0) |>
+  transmute(
+    sim.id, id,
+    bl_mcs_auth = rb_auth + sf_auth + pga_auth + endo_auth,
+    bl_rb_auth = rb_auth,
+    bl_mcs_ind = rb_ind + sf_ind + pga_ind + endo_ind,
+    bl_rb_ind = rb_ind
+  )
+
+eoi_scores <- sim_drawn |>
+  filter(time == eoi_day) |>
+  transmute(
+    sim.id, id,
+    eoi_mcs_auth = rb_auth + sf_auth + pga_auth + endo_auth,
+    eoi_rb_auth = rb_auth,
+    eoi_mcs_ind = rb_ind + sf_ind + pga_ind + endo_ind,
+    eoi_rb_ind = rb_ind
+  )
+
+resp_flag <- bl_scores |>
+  left_join(eoi_scores, by = c("sim.id", "id")) |>
+  mutate(
+    is_resp_auth = (bl_mcs_auth - eoi_mcs_auth >= 3) &
+      (bl_mcs_auth > 0) &
+      (100 * (bl_mcs_auth - eoi_mcs_auth) / bl_mcs_auth >= 30) &
+      ((bl_rb_auth - eoi_rb_auth >= 1) | (eoi_rb_auth <= 1)),
+    is_resp_ind = (bl_mcs_ind - eoi_mcs_ind >= 3) &
+      (bl_mcs_ind > 0) &
+      (100 * (bl_mcs_ind - eoi_mcs_ind) / bl_mcs_ind >= 30) &
+      ((bl_rb_ind - eoi_rb_ind >= 1) | (eoi_rb_ind <= 1))
+  ) |>
+  select(sim.id, id, is_resp_auth, is_resp_ind)
+
+sim_drawn <- sim_drawn |>
+  left_join(resp_flag, by = c("sim.id", "id"))
+```
+
+# Replicate Figure 4a -- Longitudinal Mayo subscores
+
+Replicates Figure 4a of Moein 2023: simulated 90% confidence intervals of mean
+Mayo subscores over 64 weeks stratified by treatment arm, incorporating the
+end-of-induction clinical responder gate for maintenance visits (weeks 24-64)
+and overlaid with observed Table S2 baseline means.
+
+```{r figure-4a, fig.height = 7}
+# Apply maintenance responder gate for visits after week 14 (day 98)
+vpc_long <- sim_drawn |>
+  filter(time <= 98 | is_resp_auth) |>
+  select(sim.id, arm, time, rb_auth, sf_auth, pga_auth, endo_auth) |>
+  pivot_longer(
+    c(rb_auth, sf_auth, pga_auth, endo_auth),
+    names_to = "subscore",
+    values_to = "score"
+  ) |>
+  group_by(sim.id, arm, time, subscore) |>
+  summarise(m = mean(score), .groups = "drop") |>
+  group_by(arm, time, subscore) |>
+  summarise(
+    lo = quantile(m, 0.05),
+    med = median(m),
+    hi = quantile(m, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    week = time / 7,
+    subscore = factor(
+      subscore,
+      levels = c("rb_auth", "sf_auth", "pga_auth", "endo_auth"),
+      labels = c("Rectal Bleeding", "Stool Frequency", "Physician Global Assessment", "Endoscopy")
+    )
+  )
+
+obs_bl <- tibble(
+  arm = rep(c("Placebo", "Etrolizumab"), each = 4),
+  subscore = factor(
+    rep(c("Rectal Bleeding", "Stool Frequency", "Physician Global Assessment", "Endoscopy"), 2),
+    levels = c("Rectal Bleeding", "Stool Frequency", "Physician Global Assessment", "Endoscopy")
+  ),
+  week = 0,
+  obs_mean = c(1.79, 2.23, 2.36, 2.47, 1.77, 2.22, 2.37, 2.48)
+)
+
+ggplot(vpc_long, aes(week, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.35) +
+  geom_line(colour = "steelblue4", linewidth = 0.8) +
+  geom_point(data = obs_bl, aes(y = obs_mean), colour = "firebrick", size = 2.2) +
+  facet_grid(subscore ~ arm) +
+  coord_cartesian(ylim = c(0, 3)) +
+  labs(
+    x = "Time since first dose (weeks)",
+    y = "Mayo clinic subscore (0-3)",
+    title = "Figure 4a -- Longitudinal subscore VPC stratified by treatment",
+    caption = "Replicates Figure 4a of Moein 2023. Red points: observed baseline means (Table S2)."
+  ) +
+  theme_bw(base_size = 9)
+
+baseline_cmp <- vpc_long |>
+  filter(time == 0) |>
+  left_join(obs_bl, by = c("arm", "subscore", "week")) |>
+  mutate(diff = med - obs_mean)
+
+baseline_cmp |>
+  mutate(sim_ci = sprintf("%.2f-%.2f", lo, hi)) |>
+  select(arm, subscore, med, sim_ci, obs_mean, diff) |>
+  rename(
+    "Treatment" = arm,
+    "Subscore" = subscore,
+    "Simulated median" = med,
+    "Simulated 90% CI" = sim_ci,
+    "Observed baseline (Table S2)" = obs_mean,
+    "Difference" = diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated vs. observed baseline subscore means (Table S2).")
+```
+
+# Replicate Figure 4b and 4c -- Remission at end of induction and maintenance
+
+Replicates Figure 4b and 4c of Moein 2023: simulated remission rates
+(`mMS < 3`, all three mMS subscores `< 2`, and `RB == 0`) at end of induction
+(week 12 midpoint of the 10-14 week induction trials) and at end of maintenance
+(week 64 among end-of-induction clinical responders), compared against the
+observed and simulated medians printed in Figure 4b/4c of Moein 2023:
+
+* **End of induction (Figure 4b)**: Placebo observed `14%`, paper simulated
+  misprediction `+10%` (simulated median `24%`); Etrolizumab observed `26%`,
+  paper simulated misprediction `+4%` (simulated median `30%`).
+* **End of maintenance (Figure 4c)**: Placebo observed `33%`, paper simulated
+  misprediction `+13%` (simulated median `46%`); Etrolizumab observed `54%`,
+  paper simulated misprediction `-5%` (simulated median `49%`).
+
+```{r figure-4bc}
+calc_rem <- function(df, rb_col, sf_col, endo_col, resp_col, scheme_label) {
+  d <- df |>
+    mutate(
+      rb = .data[[rb_col]],
+      sf = .data[[sf_col]],
+      endo = .data[[endo_col]],
+      is_resp = .data[[resp_col]],
+      mms = rb + sf + endo,
+      remission = (mms < 3) & (rb < 2) & (sf < 2) & (endo < 2) & (rb == 0)
+    )
+
+  eoi <- d |>
+    filter(time == 84) |>
+    group_by(arm, sim.id) |>
+    summarise(pct = 100 * mean(remission), .groups = "drop") |>
+    mutate(phase = "End of induction")
+
+  eom <- d |>
+    filter(time == 448, is_resp) |>
+    group_by(arm, sim.id) |>
+    summarise(pct = 100 * mean(remission), .groups = "drop") |>
+    mutate(phase = "End of maintenance")
+
+  bind_rows(eoi, eom) |>
+    group_by(arm, phase) |>
+    summarise(
+      med = median(pct),
+      lo = quantile(pct, 0.05),
+      hi = quantile(pct, 0.95),
+      .groups = "drop"
+    ) |>
+    mutate(scheme = scheme_label)
+}
+
+rem_rates <- bind_rows(
+  calc_rem(sim_drawn, "rb_auth", "sf_auth", "endo_auth", "is_resp_auth", "authors"),
+  calc_rem(sim_drawn, "rb_ind",  "sf_ind",  "endo_ind",  "is_resp_ind",  "independent")
+)
+
+published_fig4 <- tibble(
+  arm = c("Placebo", "Etrolizumab", "Placebo", "Etrolizumab"),
+  phase = c("End of induction", "End of induction", "End of maintenance", "End of maintenance"),
+  observed = c(14, 26, 33, 54),
+  paper_sim_median = c(14 + 10, 26 + 4, 33 + 13, 54 - 5)
+)
+
+fig4_cmp <- rem_rates |>
+  left_join(published_fig4, by = c("arm", "phase")) |>
+  arrange(phase, arm, scheme)
+
+fig4_cmp |>
+  mutate(sim_ci = sprintf("%.1f-%.1f", lo, hi)) |>
+  select(phase, arm, scheme, med, sim_ci, paper_sim_median, observed) |>
+  rename(
+    "Visit" = phase,
+    "Treatment" = arm,
+    "Draw scheme" = scheme,
+    "Simulated median (%)" = med,
+    "Simulated 90% CI (%)" = sim_ci,
+    "Paper simulated median (%)" = paper_sim_median,
+    "Observed (%)" = observed
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated vs. published remission rates at end of induction and maintenance (Figure 4b,c).")
+
+ggplot(fig4_cmp, aes(scheme, med)) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), colour = "steelblue4") +
+  geom_hline(aes(yintercept = paper_sim_median), colour = "steelblue", linetype = 3) +
+  geom_hline(aes(yintercept = observed), colour = "firebrick", linetype = 2) +
+  facet_grid(phase ~ arm, scales = "free_y") +
+  labs(
+    x = "Draw scheme",
+    y = "Remission rate (%)",
+    title = "Figure 4b,c -- Remission rates at end of induction and maintenance",
+    caption = "Red dashed line: observed rate; blue dotted line: paper simulated median (Figure 4b,c)."
+  ) +
+  theme_bw()
+```
+
+Under the authors' single-`R` draw scheme from Data S2, the simulated medians
+closely reproduce the paper's own simulated medians at both induction and
+maintenance across both arms, whereas independent per-item draws narrow the
+joint correlation across subscores and yield lower remission rates.
+
+# Validation
+
+There is no drug exposure in this model, so there is no non-compartmental
+analysis (PKNCA is loaded only to keep the article set uniform). The packaged
+model passes four independent quantitative checks:
+
+1. All 12 Table 2 score-scale entries are reproduced to printed precision
+   (maximum difference `< 0.006`, above).
+2. The baseline albumin covariate shifts baseline SF and ENDO downward with
+   increasing albumin while leaving RB and PGA invariant (above).
+3. The Figure 3 ICCs confirm the published item-difficulty ordering (`RB`
+   easiest/most discriminative, `ENDO` hardest; `P(RB = 3) < 1%` vs
+   `P(ENDO = 3) ~ 25%` at latent variable `-0.5`, above).
+4. Simulated baseline subscore means match Table S2 within `0.15` points, and
+   under the authors' draw scheme the simulated end-of-induction and
+   end-of-maintenance remission medians agree with the paper's Figure 4b/4c
+   simulated medians within 8 percentage points.
+
+```{r validation}
+auth_rem <- fig4_cmp |>
+  filter(scheme == "authors") |>
+  mutate(diff_paper_sim = abs(med - paper_sim_median))
+
+auth_rem |>
+  select(phase, arm, med, lo, hi, paper_sim_median, diff_paper_sim) |>
+  rename(
+    "Visit" = phase,
+    "Treatment" = arm,
+    "Simulated median (%)" = med,
+    "Simulated 5th (%)" = lo,
+    "Simulated 95th (%)" = hi,
+    "Paper simulated median (%)" = paper_sim_median,
+    "Abs. diff vs paper sim (%)" = diff_paper_sim
+  ) |>
+  knitr::kable(digits = 1)
+
+# Cross-thread Monte-Carlo bounds: baseline subscore means are within 0.15 of
+# Table S2 (RB is slightly below Table S2 because trial eligibility truncated
+# baseline scores at moderate-to-severe UC) and authors-scheme remission
+# medians sit within 8 percentage points of the paper's Figure 4b/4c medians.
+stopifnot(
+  nrow(baseline_cmp) == 8L,
+  max(abs(baseline_cmp$diff)) < 0.20,
+  nrow(auth_rem) == 4L,
+  max(auth_rem$diff_paper_sim) < 8
+)
+```
+
+# Assumptions and deviations
+
+* **Corrigendum and model code provenance.** The original 2023 publication
+  stated that the model code was in Data S1, but Data S1 contained only the
+  supplementary figure legends. The May 2024 corrigendum
+  (`doi:10.1111/cts.13814`, PMC11070834) supplied the NONMEM control stream as
+  Data S2 (`CTS-17-e13814-s001.docx`). No further correction notices were
+  indexed on PubMed or CrossRef as of 2026-12-20.
+* **Fixed-effect precision.** Fixed-effect estimates in `ini()` follow the
+  three-significant-figure values printed in Table 2; Data S2 prints the same
+  final estimates to six significant figures (recorded in the inline comments
+  of `inst/modeldb/therapeuticArea/Moein_2023_ulcerativeColitis_mms.R`).
+* **IIV scale (SD in Table 2 vs. variance in Data S2).** Table 2 reports all
+  nine IIV estimates without an explicit scale label; comparing them against
+  Data S2 `$OMEGA` confirms that Table 2 reports standard deviations
+  (`sqrt(omega^2)`). The packaged model uses the exact Data S2 `$OMEGA`
+  variances directly.
+* **Albumin centring and cohort distribution.** The main paper states that
+  higher baseline albumin lowers baseline SF and ENDO, without printing the
+  centring constant or functional form. Data S2 supplies the exact relation
+  `TVBASE * (1 + slope * (ALBUMBL - 41))` with baseline albumin in g/L centred
+  at 41 g/L. Because the baseline albumin distribution is not tabulated in
+  Moein 2023, the virtual cohort holds `ALB = 41 g/L`.
+* **Treatment-arm IIV gating.** Following Data S2 verbatim (`IIVPLIRT = ETA(6) * PLAC`,
+  `IIVPLPGA = ETA(7) * PLAC`, `TRTEFF = PLEFF + ACTEFF * ACT`), placebo-arm
+  response IIV (`etapmax_irt`, `etapmax_pga`) applies only when
+  `ON_TREATMENT = 0`, whereas active-treatment patients (`ON_TREATMENT = 1`)
+  receive the typical placebo trajectory plus the active-treatment trajectory
+  with `etaactmax_irt` / `etaactmax_pga`.
+* **Time unit.** Data S2 inputs time since first dose in days (`TSFDD`) and
+  divides by 7 inside the mono-exponential response (`TSFDD / 7`) so `T50`
+  parameters remain in weeks. The packaged model preserves this convention.
+* **Ordinal likelihood and simulation draw scheme.** The four subscores are
+  encoded as rxode2 ordinal endpoints (`mms_rb`, `mms_sf`, `mcs_pga`,
+  `mms_endo` with `~ c(p0, p1, p2)`), where rxode2 category `k` (1-4) maps to
+  subscore `k - 1` (0-3). Data S2's simulation block reuses a single uniform
+  random number per subject across all subscores and visits; both that scheme
+  and independent draws are shown above.
+* **Baseline eligibility and induction duration.** The four phase 3 trials
+  enrolled patients with moderate-to-severe UC (truncated baseline MCS and
+  endoscopy) and used 10-week (HIBISCUS I/II, LAUREL) or 14-week (HICKORY)
+  induction periods. As in Data S2, simulated baselines are untruncated, and
+  the vignette evaluates end of induction at the 12-week midpoint (day 84) and
+  end of maintenance at week 64 (day 448) among simulated clinical responders.

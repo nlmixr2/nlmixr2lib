@@ -1,0 +1,11 @@
+names:
+- beta_cl
+type: bare-pk
+role: Bare counterpart of `lbeta_cl`. Concentration-slope coefficient in an exponential-nonlinear-clearance
+  function of the form `CL(C) = CL_0 * exp(beta_cl * C)`, units of 1 / concentration.
+  Used inside `model` after being exponentiated from `lbeta_cl`.
+example_models:
+- Larsen_2018_factorviii_rat.R
+- Larsen_2018_factorviii_monkey.R
+gloss: canonical bare exponential-nonlinear-CL slope
+section: Bare structural PK parameters

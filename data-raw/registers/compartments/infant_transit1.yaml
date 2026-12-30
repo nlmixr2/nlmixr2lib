@@ -1,0 +1,10 @@
+names:
+- infant_transit1
+- infant_transit2
+- infant_transit3
+- infant_transit4
+role: Transit-absorption chain of the breastfed infant in a mother-to-infant dyad
+  model. Same semantics as the bare `transit<n>` chain, applied to the infant partner.
+example_models: Wattanakul_2024_primaquine_motherinfant.R
+gloss: canonical breastfed-infant transit-absorption chain
+section: Lactation / mother-to-infant dyad namespace

@@ -1,0 +1,20 @@
+names:
+- STUDY_LEC104
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the lecanemab phase 1 Study 104 (NCT02094729;
+  2.5, 5 and 10 mg/kg intravenously every 4 weeks for 5 doses in MCI due to AD or
+  mild AD); 0 = otherwise. Time-fixed per subject.
+reference_category: 0. In the founding model the reference is lecanemab Study 201
+  (both `STUDY_LEC101` and `STUDY_LEC104` = 0).
+source_aliases:
+- alias: STUD
+  note: '`STUD` -- the study column in Hayato 2022 supplement Model S1 (`$ERROR`:
+    `IF (STUD.EQ.104) Y = W + W*ERR(2)`).'
+  from: bullet
+example_models: Hayato_2022_lecanemab.R
+notes: Sibling of `STUDY_LEC101` and `STUDY_LEC201`; see `STUDY_LEC101` for the reference-category
+  caution.
+gloss: canonical for lecanemab phase 1 Study 104 cohort indicator
+section: Formulation / assay / study

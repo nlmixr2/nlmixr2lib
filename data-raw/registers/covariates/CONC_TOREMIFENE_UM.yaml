@@ -1,0 +1,17 @@
+names:
+- CONC_TOREMIFENE_UM
+type: continuous
+scope: specific
+units: uM
+description: Static in-vitro toremifene concentration in the culture medium (assumed
+  downstream drug) distinct from `Cc` and from the `CP_<drug>` family.
+example_models:
+- Xu_2024_sertralineUp_toremifeneDown.R
+- Xu_2024_toremifeneUp_sertralineDown.R
+notes: 'Reference: continuous; the reference is read from the model equations Tested
+  0, 0.31, 0.63, 1.25, 2.5 and 5 uM (Xu 2024 Figure 3A). Drives the toremifene monotherapy
+  effect and, through min(CONC_TOREMIFENE_UM, 5), the sertraline IC50 and Hill functions.
+  Set to 0 for sertraline alone. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_<UNITS>` family.'
+gloss: canonical for static in-vitro toremifene concentration in the culture medium
+section: Drug exposure metrics

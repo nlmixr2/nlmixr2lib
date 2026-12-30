@@ -1,0 +1,31 @@
+names:
+- CP_TEMSAVIR_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of temsavir (TMR, BMS-626529),
+  the active moiety of the HIV-1 attachment-inhibitor prodrug fostemsavir, supplied
+  directly as a time-varying covariate column rather than computed from a coupled
+  PK model. Used in the PD-only linear concentration-QTc model of Lagishetty 2020,
+  which takes temsavir exposure as an external input to a concentration-ddQTcF equation.
+source_aliases:
+- alias: Cp
+  note: '`Cp` (Lagishetty 2020 final-model equation; observed LC-MS/MS plasma temsavir
+    concentration drawn 10 minutes after each ECG, no value transformation) -- used
+    in `Lagishetty_2020_temsavir.R`.'
+  from: bullet
+example_models: Lagishetty_2020_temsavir.R
+notes: 'Reference: enters as the linear term `slope * CP_TEMSAVIR_NGML` (Lagishetty
+  2020 Table 2 reports the slope in ms per ng/mL, so no in-model unit rescaling is
+  needed). Reference values observed in the thorough-QT study: range 6.22 to 17,900
+  ng/mL; geometric-mean Cmax 3584 ng/mL after fostemsavir 1200 mg once daily and 8900
+  ng/mL after 2400 mg twice daily (Results and Figure S1). Specific scope; plasma
+  matrix; temsavir only. Fostemsavir itself is hydrolysed to temsavir in the gut lumen
+  and is not the measured moiety, so the column is named for temsavir; supplying a
+  fostemsavir dose or concentration here is a category error. Drug-specific naming
+  follows the `CP_<drug>_<units>` family (`CP_E52862_NGML`, `CP_ABROCITINIB_NGML`).
+  The temsavir population PK model `Parasrampuria_2025_temsavir.R` (ng/mL `Cc`) can
+  supply the trajectory.'
+gloss: canonical for instantaneous temsavir plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

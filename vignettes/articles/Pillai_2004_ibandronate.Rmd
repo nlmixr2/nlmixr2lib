@@ -96,7 +96,7 @@ table below collects them in one place.
 | `lkdeg` <-> KD (1/day)                                                          | log(1.06)      | Pillai 2004 Table 4 (KD)                                                      |
 | `lkel` <-> KDE no-supp reference (1/day)                                        | log(0.112)     | Pillai 2004 Table 4 (KDE MF9853, no supplementation)                          |
 | `e_cavitd_kel` <-> log(KDE_supp / KDE_no_supp)                                  | log(0.014/0.112) = -2.079 | Pillai 2004 Table 4 (KDE MF4361/MF4411, with supplementation) = 0.014 /day  |
-| `lekd50` <-> EKD50 (ug/day)                                                     | log(17.20)     | Pillai 2004 Table 4 (EKD50)                                                   |
+| `ledk50` <-> EKD50 (ug/day)                                                     | log(17.20)     | Pillai 2004 Table 4 (EKD50)                                                   |
 | `lhill` <-> Hill coefficient                                                    | log(0.913)     | Pillai 2004 Table 4 (HILL)                                                    |
 | `lvit` <-> VIT (max supplement-induced suppression fraction)                    | log(0.314)     | Pillai 2004 Table 4 (VIT)                                                     |
 | `lkvit` <-> KVIT (1/day)                                                        | log(0.012)     | Pillai 2004 Table 4 (KVIT)                                                    |
@@ -105,7 +105,7 @@ table below collects them in one place.
 | `etalksyn` ~ log(0.26^2 + 1)                                                    | 0.0654 (var)   | Pillai 2004 Table 4 (BSV KS = 26% CV; log-normal omega^2)                     |
 | `etalkdeg` ~ log(0.34^2 + 1)                                                    | 0.1094 (var)   | Pillai 2004 Table 4 (BSV KD = 34% CV)                                         |
 | `etalkel` ~ log(0.30^2 + 1)                                                    | 0.0862 (var)   | Pillai 2004 Table 4 (BSV KDE no-supp = 30% CV; the with-supp 139% CV reflects compliance variability and is not used) |
-| `etalekd50` ~ log(0.83^2 + 1)                                                   | 0.5237 (var)   | Pillai 2004 Table 4 (BSV EKD50 = 83% CV)                                       |
+| `etaledk50` ~ log(0.83^2 + 1)                                                   | 0.5237 (var)   | Pillai 2004 Table 4 (BSV EKD50 = 83% CV)                                       |
 | `etalvit` ~ log(0.50^2 + 1)                                                     | 0.2231 (var)   | Pillai 2004 Table 4 (BSV VIT = 50% CV)                                         |
 | `etalkvit` ~ log(1.92^2 + 1)                                                    | 1.5446 (var)   | Pillai 2004 Table 4 (BSV KVIT = 192% CV; high; reflects supplement-compliance variability per paper Discussion) |
 | `etalfdepot` ~ log(0.52^2 + 1)                                                  | 0.2393 (var)   | Pillai 2004 Table 4 (BSV F 2.5 mg = 52% CV from upstream bioavailability fit)  |

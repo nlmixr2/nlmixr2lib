@@ -1,0 +1,22 @@
+names:
+- lq_stomach
+- q_stomach
+type: log-transformed-pk
+role: Gastric blood flow perfusing a stomach vascular space, applied as a bidirectional
+  flow between the systemic blood compartment and that space (volume / time). Fourth
+  member of the `lq_<destination>` family (`lq_milk`, `lq_elf`, `lq_kidney`), taken
+  under the standing authorisation in the `lq_kidney` entry that "other perfused organs
+  should take the same `lq_<organ>` shape". The bare form `q_stomach` is used inside
+  `model()`.
+source_aliases:
+- alias: Qt
+  note: '`Qt` -- Yoshii 2016 Table I ("Blood flow rate") and eq. (3).'
+  from: header
+example_models: Yoshii_2016_acotiamide_rat_pbpk.R
+notes: 'In Yoshii 2016 the perfused space is NOT well-stirred with the rest of the
+  tissue: `q_stomach` exchanges only with the vascular space, and drug reaches the
+  deeper stomach pools through a separate permeation clearance (`lclin_stomach` /
+  `lclef_stomach`). That is the general shape to expect for a permeability-limited
+  organ, as opposed to the flow-limited organ described in the `lq_kidney` entry.'
+gloss: canonical log-transformed central-to-stomach perfusion flow
+section: Paper-named mechanistic parameters

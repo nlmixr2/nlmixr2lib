@@ -1,0 +1,18 @@
+names:
+- effect_glucose
+role: 'Effect compartment for plasma glucose in integrated glucose-insulin (IGI) models:
+  a delayed glucose concentration, `d/dt(effect_glucose) = ke0_glucose * (glucose
+  / vg - effect_glucose)`, that drives second-phase insulin secretion (e.g. the power
+  control `(effect_glucose / gss)^iprg`). Holds a glucose concentration (mmol/L or
+  mg/dL), starting at the fasting baseline.'
+source_aliases:
+- alias: G_E
+  note: '`G_E` / `GE` -- Silber 2007, Jauslin 2007, Jauslin 2011 Appendix Eq 6.'
+  from: bullet
+example_models: Jauslin_2011_glucose_insulin.R
+notes: The `effect_<analyte>` shape names which quantity is delayed rather than numbering
+  the effect compartments, so a model with two effect compartments (glucose on insulin
+  secretion, insulin on glucose elimination) stays readable. Its partner is `effect_insulin`.
+  Distinct from the generic drug `effect` compartment.
+gloss: canonical glucose effect compartment
+section: Endogenous metabolic species

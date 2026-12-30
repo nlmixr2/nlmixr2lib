@@ -27,6 +27,15 @@ Wicha_2018_rifampicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lfd_ec50",
+    "lfd_emax",
+    "lfg_k",
+    "lkelf",
+    "lsd_ec50",
+    "lsd_emax"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "Rifampicin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "Rifampicin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -151,18 +160,18 @@ Wicha_2018_rifampicin <- function() {
     label("Mean transit time through the absorption chain MTT (day)")
     # Wicha 2018 Table 1 MTT = 0.513 h (Svensson 2018 THETA8). / 24 h/day.
 
-    lnn     <- log(23.8)
+    lntr     <- log(23.8)
     label("Erlang transit-chain shape parameter NN (unitless)")
     # Wicha 2018 Table 1 NN = 23.8 (Svensson 2018 THETA9). Non-integer;
     # rxode2's transit(n, mtt, bio) closed form accepts non-integer n via the
     # gamma-density evaluation.
 
-    femax   <- 0.504
+    fdepot_dosemax   <- 0.504
     label("Dose-dependent bioavailability Emax (fraction)")
     # Wicha 2018 Table 1 Fmax = 0.504 (Svensson 2018 THETA10). Saturable Emax of
     # the F-vs-DOSE response anchored at the 450 mg reference dose.
 
-    fed50   <- 67
+    fdepot_dose50   <- 67
     label("Dose-dependent bioavailability EC50 offset above 450 mg (mg)")
     # Wicha 2018 Table 1 ED50 = 67.0 mg (Svensson 2018 THETA11).
 
@@ -242,7 +251,7 @@ Wicha_2018_rifampicin <- function() {
     label("Time-dependent slope of kFS(t) = kFS_lin * t (1/day^2)")
     # Wicha 2018 Table 1 kFS,lin = 0.166e-2/day^2 FIX (Clewe 2016 ref 4).
 
-    lkg      <- fixed(log(0.206))
+    lkgrow      <- fixed(log(0.206))
     label("Fast-multiplying bacterial growth rate kG; human value (1/day)")
     # Wicha 2018 Table 1 kG = 0.206/day for human prediction FIX (the same row
     # also lists kG = 0.150 hollow-fiber estimated and kG = 0.206 mouse;
@@ -315,7 +324,7 @@ Wicha_2018_rifampicin <- function() {
     etalmtt ~ log(1 + 0.382^2)
     # log(1 + 0.382^2) = 0.13621 (Wicha 2018 Table 1 IIV MTT = 38.2% CV).
 
-    etalnn  ~ 0.47427
+    etalntr  ~ 0.47427
     # log(1 + 0.779^2) = 0.47427 (Wicha 2018 Table 1 IIV NN = 77.9% CV).
 
     # =========================================================================
@@ -351,7 +360,7 @@ Wicha_2018_rifampicin <- function() {
     vc   <- exp(lvc   + etalvc)
     ka   <- exp(lka   + etalka)
     mtt  <- exp(lmtt  + etalmtt)
-    nn   <- exp(lnn   + etalnn)
+    ntr   <- exp(lntr   + etalntr)
 
     # Fixed structural and PD parameters back-transformed from log-scale.
     kelf       <- exp(lkelf)
@@ -365,7 +374,7 @@ Wicha_2018_rifampicin <- function() {
     ksf        <- exp(lksf)
     kns        <- exp(lkns)
     kfslin     <- exp(lkfslin)
-    kg         <- exp(lkg)
+    kgrow         <- exp(lkgrow)
     f0         <- exp(lf0)
     rbase         <- exp(lrbase)
     bmax       <- exp(lbmax)
@@ -385,7 +394,7 @@ Wicha_2018_rifampicin <- function() {
     # -----------------------------------------------------------------------
     dose_excess <- 0
     if (DOSE > 450) dose_excess <- DOSE - 450
-    bio <- (1 + femax * dose_excess / (fed50 + dose_excess)) * exp(lfdepot)
+    bio <- (1 + fdepot_dosemax * dose_excess / (fdepot_dose50 + dose_excess)) * exp(lfdepot)
 
     # -----------------------------------------------------------------------
     # 3. Time-dependent fast-to-slow transfer kFS(t) = kFS_lin * t (Clewe
@@ -410,7 +419,7 @@ Wicha_2018_rifampicin <- function() {
     #    most recent dose; f(depot) <- 0 below disables normal depot
     #    accumulation so transit() is the only depot input.
     # -----------------------------------------------------------------------
-    d/dt(depot)   <- transit(nn, mtt, bio) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, bio) - ka * depot
     d/dt(central) <- ka * depot - vmax * Cc / (km + Cc) * enzyme
     d/dt(enzyme)  <- kenz * (1 + eff) - kenz * enzyme
 
@@ -484,7 +493,7 @@ Wicha_2018_rifampicin <- function() {
     #     a death rate on fast bacteria, SD_drug a death rate on slow
     #     bacteria, ND_drug a death rate on nonmultiplying bacteria.
     # -----------------------------------------------------------------------
-    d/dt(fast) <- kg * fast * log(bmax / total_bact) * fg_inhib -
+    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) * fg_inhib -
                   kfs * fast - kfn * fast + ksf * slow -
                   fd_drug * fast
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -

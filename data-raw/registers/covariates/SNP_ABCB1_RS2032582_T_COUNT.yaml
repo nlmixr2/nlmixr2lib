@@ -1,0 +1,18 @@
+names:
+- SNP_ABCB1_RS2032582_T_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level count of *ABCB1* c.2677G>T/A (rs2032582;
+  exon 21; Ala893Ser/Thr) T alleles: 0 = GG (or non-T genotypes at the tri-allelic
+  locus), 1 = GT heterozygous, 2 = TT homozygous variant. Time-invariant (germline
+  genotype). Units: 0/1/2 alleles per subject.'
+example_models: Hsin_2020_digoxin.R
+notes: 'Reference: (continuous; 0 = GG wild type / no T allele). Auto-approved member
+  of the `SNP_<GENE>_RS<rsid>` family, explicitly anticipated in the Notes of `SNP_ABCB1_RS2032582_HOM`
+  and following `SNP_ABCB1_RS1045642_T_COUNT`. Because rs2032582 is tri-allelic (G/T/A),
+  this column counts T alleles specifically; no 2677A alleles were observed in the
+  Hsin 2020 Caucasian cohort (n = 40, observed G2677T T-allele frequency 0.438, Hardy-Weinberg
+  chi-square 0.745).'
+gloss: canonical for ABCB1 2677G>T/A (rs2032582) T-allele count
+section: Pharmacogenomic SNPs

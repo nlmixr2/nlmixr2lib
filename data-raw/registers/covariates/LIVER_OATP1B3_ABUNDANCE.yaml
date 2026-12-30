@@ -1,0 +1,13 @@
+names:
+- LIVER_OATP1B3_ABUNDANCE
+type: continuous
+scope: specific
+units: pmol/mg total protein
+description: OATP1B3 (gene *SLCO1B3*) protein concentration in the subject's liver
+  tissue, per mg total liver protein. Time-fixed per subject.
+example_models: Wegler_2021_rosuvastatin_pbpk.R
+notes: 'Reference: enters linearly as a scaling ratio. Observed: 0.28-2.58 pmol/mg
+  (median 1.15) in Wegler 2021. Wegler 2021 reports a negative correlation with body
+  weight (rs = -0.35); simulate jointly with `WT` or resample observed subjects.'
+gloss: canonical for liver OATP1B3 protein abundance
+section: Tissue protein abundance (`<TISSUE>_<PROTEIN>_ABUNDANCE` family)

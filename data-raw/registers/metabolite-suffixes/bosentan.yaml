@@ -1,0 +1,12 @@
+names:
+- bosentan
+role: Bosentan (OATP1B / BSEP inhibitor) perpetrator drug suffix, used when a model
+  carries bosentan's own PK as coupled ODE states to drive a concentration-dependent
+  hepatic-transporter inhibition term on a co-modelled substrate. Spelled out per
+  the new-canonical policy.
+example_models: Melillo_2023_gadoxetate_rat_pbpk.R
+notes: Distinct from the covariate canonicals `CONMED_BOSENTAN` and `BOSENTAN` (treatment-arm
+  indicator). The informal `_bos` fragment elsewhere (e.g. `Aoki_2024_bosentan_pbpk.R`)
+  is a standalone-drug parameter name, not a coupled-perpetrator compartment suffix.
+gloss: canonical bosentan perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes

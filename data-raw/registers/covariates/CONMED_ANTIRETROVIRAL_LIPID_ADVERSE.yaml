@@ -1,0 +1,29 @@
+names:
+- CONMED_ANTIRETROVIRAL_LIPID_ADVERSE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the subject''s antiretroviral regimen contains at least one drug
+  classed as having a negative impact on the lipid profile (an HIV protease inhibitor,
+  efavirenz, or cobicistat), following the European AIDS Clinical Society lipid classification;
+  0 = the regimen contains none of these. A pooled pharmacodynamic class indicator:
+  it flags an effect on the patient''s cholesterol, not a pharmacokinetic interaction
+  with the modelled drug.'
+reference_category: 0 (no lipid-adverse antiretroviral; e.g. integrase-inhibitor-,
+  rilpivirine-, nevirapine- or etravirine-based regimens).
+source_aliases:
+- alias: ARV
+  note: '`ARV` -- used in `Courlet_2021_rosuvastatin.R` (Courlet 2021 Table 2 `theta
+    ARV`, "effect of ARV with negative impact on lipids (i.e. boosted protease inhibitors,
+    cobicistat and efavirenz) on baseline").'
+  from: bullet
+example_models: Courlet_2021_rosuvastatin.R
+notes: Record the per-paper drug list in `covariateData[[CONMED_ANTIRETROVIRAL_LIPID_ADVERSE]]$notes`.
+  Courlet 2021 ESM 1 footnote c counts ritonavir- or cobicistat-boosted darunavir
+  and atazanavir, lopinavir, saquinavir, cobicistat-boosted elvitegravir and efavirenz.
+  Distinct from `CONMED_BOOSTED_PROTEASE_INHIBITOR` (a PK-interaction class that excludes
+  efavirenz and cobicistat-boosted elvitegravir) and from `CONMED_CYP3A4_INH_STRONG`;
+  the same subject can be 1 on several of these at once.
+gloss: canonical for concomitant antiretroviral drug with a known negative impact
+  on the lipid profile
+section: Concomitant / prior medication

@@ -127,9 +127,9 @@ Larizza_2018_cpeptideKinetics_M4 <- function() {
     # Natural scale, NOT log-transformed: the source regression is additive-normal on the
     # original scale (phi_i = theta_i + gamma_i, gamma_i ~ N(0, Xi)), so a log
     # parameterisation would misstate the structure the random effects sit on.
-    thalfShort_normal <- 4.991 ; label("Typical C-peptide short half-life, normal health status (min)") # Table 1 M4: mtsn = 4.991 min, 1.942 %RSE
-    thalfShort_obese <- 4.496 ; label("Typical C-peptide short half-life, obese health status (min)") # Table 1 M4: mtso = 4.496 min, 2.921 %RSE
-    thalfShort_diab <- 4.693 ; label("Typical C-peptide short half-life, diabetic health status (min)") # Table 1 M4: mtsd = 4.693 min, 2.957 %RSE
+    thalf_short_normal <- 4.991 ; label("Typical C-peptide short half-life, normal health status (min)") # Table 1 M4: mtsn = 4.991 min, 1.942 %RSE
+    thalf_short_obese <- 4.496 ; label("Typical C-peptide short half-life, obese health status (min)") # Table 1 M4: mtso = 4.496 min, 2.921 %RSE
+    thalf_short_diab <- 4.693 ; label("Typical C-peptide short half-life, diabetic health status (min)") # Table 1 M4: mtsd = 4.693 min, 2.957 %RSE
 
     # ---- Amplitude fraction F, per health-status stratum (Larizza 2018 Table 1, M4 column) ----
     famp_normal <- 0.766 ; label("Typical C-peptide amplitude fraction, normal health status (unitless)") # Table 1 M4: mFn = 0.766, 0.562 %RSE
@@ -137,7 +137,7 @@ Larizza_2018_cpeptideKinetics_M4 <- function() {
     famp_diab <- 0.778 ; label("Typical C-peptide amplitude fraction, diabetic health status (unitless)") # Table 1 M4: mFd = 0.778, 0.858 %RSE
 
     # ---- Long half-life tl: linear in AGE (Larizza 2018 Table 1, M4 column) ----
-    thalfLong_intercept <- 26.705 ; label("Intercept of the C-peptide long half-life vs age regression (min)") # Table 1 M4: atl = 26.705 min, 3.854 %RSE
+    thalf_long_intercept <- 26.705 ; label("Intercept of the C-peptide long half-life vs age regression (min)") # Table 1 M4: atl = 26.705 min, 3.854 %RSE
     e_age_thalfLong <- 0.209 ; label("Effect of AGE on the C-peptide long half-life (min/year)") # Table 1 M4: btl = 0.209 min/years, 13.197 %RSE
 
     # ---- Central volume V: linear in BSA, separate male and female strata ----
@@ -193,10 +193,10 @@ Larizza_2018_cpeptideKinetics_M4 <- function() {
     isNormal <- 1 - DIS_OBESE - DIS_DIAB
 
     thalfShort <-
-      thalfShort_normal * isNormal + thalfShort_obese * DIS_OBESE + thalfShort_diab * DIS_DIAB +
+      thalf_short_normal * isNormal + thalf_short_obese * DIS_OBESE + thalf_short_diab * DIS_DIAB +
       etathalfShort
     famp <- famp_normal * isNormal + famp_obese * DIS_OBESE + famp_diab * DIS_DIAB + etafamp
-    thalfLong <- thalfLong_intercept + e_age_thalfLong * AGE + etathalfLong
+    thalfLong <- thalf_long_intercept + e_age_thalfLong * AGE + etathalfLong
     vc <-
       (vc_intercept_male + e_bsa_vc_male * BSA) * (1 - SEXF) +
       (vc_intercept_female + e_bsa_vc_female * BSA) * SEXF +

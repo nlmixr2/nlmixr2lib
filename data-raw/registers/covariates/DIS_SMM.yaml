@@ -1,0 +1,16 @@
+names:
+- DIS_SMM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = smoldering (asymptomatic) multiple myeloma, 0 = not smoldering MM.
+  Time-fixed per subject.
+reference_category: 0 (non-SMM subject; the complement group is the union of healthy
+  volunteers and other indications pooled in the source analysis).
+example_models: Nikanjam_2019_siltuximab.R
+notes: 'Smoldering multiple myeloma is an asymptomatic plasma-cell disorder distinct
+  from active multiple myeloma; pooled with the Nikanjam 2019 cohort that also included
+  MGUS, multiple myeloma, RCC, ovarian, and other tumor types. Scope: specific because
+  the disease-pooling reference category is paper-defined.'
+gloss: canonical for smoldering multiple myeloma indicator
+section: Disease state (cross-population indicators)

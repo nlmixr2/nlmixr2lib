@@ -1,0 +1,24 @@
+names:
+- TPMT_MUT
+type: binary
+scope: specific
+units: (binary)
+description: Pooled binary indicator of any reduced-function TPMT variant allele (TPMT*3A,
+  TPMT*3B, or TPMT*3C; heterozygous or homozygous) -- i.e., TPMT genotype-derived
+  thiopurine S-methyltransferase deficiency status.
+reference_category: 0 (TPMT*1/*1 wild-type across the TPMT*3A, TPMT*3B, and TPMT*3C
+  panel; full canonical TPMT activity).
+source_aliases:
+- alias: TPMT
+  note: '`TPMT` -- spelling in `Hawwa_2008_mercaptopurine.R`.'
+  from: bullet
+example_models: Hawwa_2008_mercaptopurine.R
+notes: 'Hawwa 2008 Table 1 reports the cohort genotyping panel as TPMT*3A (1 heterozygote
+  / 0 homozygotes), TPMT*3B (none observed), and TPMT*3C (2 heterozygotes / 0 homozygotes);
+  the TPMT*2 allele was not assayed. The covariate enters the model as a power-of-binary
+  multiplicative factor on the fractional metabolic transformation of 6-MP into 6-TGNs:
+  FM3 = TVFM3 * theta_TPMT^TPMT_MUT with theta_TPMT = 2.56 (Hawwa 2008 Table 4). Carriers
+  therefore have FM3 = 0.0489 (vs 0.0191 in wild-type), a 156% increase consistent
+  with shunting of 6-MP away from TPMT-mediated mMPN methylation towards 6-TGN production.'
+gloss: canonical for carrier of a reduced-function TPMT allele
+section: Concomitant / prior medication

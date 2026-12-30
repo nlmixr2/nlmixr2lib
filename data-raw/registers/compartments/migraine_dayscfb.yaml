@@ -1,0 +1,24 @@
+names:
+- migraine_dayscfb
+role: Change from baseline in monthly migraine days (days/month; negative = fewer
+  migraine days), used as the modelled endpoint by models whose structural equation
+  targets the change score directly rather than the absolute count. Change-score sibling
+  of `migraine_days`, named by the library-wide `<state>cfb` convention (see `bcvacfb`).
+  In a model-based meta-analysis of placebo-controlled trials the modelled quantity
+  may be the PLACEBO-CORRECTED change -- the active-minus-placebo difference -- and
+  each model's `units` entry states which.
+source_aliases:
+- alias: MMD_Delta_Mean
+  note: '`MMD change from baseline`, `delta MMD`, `MMD_Delta_Mean` -- translate to
+    `migraine_dayscfb`.'
+  from: header
+- alias: migraine_dayscfb
+  note: '`MMD change from baseline`, `delta MMD`, `MMD_Delta_Mean` -- translate to
+    `migraine_dayscfb`.'
+  from: header
+example_models: Nakamura_2026_migraine_mbma.R
+notes: Signed and continuous; a simulated arm mean is not bounded at minus its baseline.
+  Distinct from `migraine_days`, the absolute monthly count, and from the covariate
+  `MIGRAINE_DAYS_BL`, the baseline count supplied as an input.
+gloss: canonical change-from-baseline monthly migraine days
+section: Paper-specific PD-endpoint output states

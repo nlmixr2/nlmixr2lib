@@ -1,0 +1,28 @@
+names:
+- LSR28_BL
+type: continuous
+scope: general
+units: log(seizures per 28 days)
+description: 'Per-subject observed seizure rate during the baseline (pre-randomisation)
+  period, normalised to a 28-day window and natural log-transformed with no offset:
+  `LSR28_BL = log(28 * seizures / baseline days)`. Time-fixed per subject. Used as
+  a linear covariate on the on-treatment log seizure rate in antiepileptic exposure-response
+  models. Units: natural log; document per-model via `covariateData[[LSR28_BL]]$units`.'
+source_aliases:
+- alias: Baseline
+  note: '`Baseline`, `Baseline_i` -- Chan 2021 Appendix Equations II ("the observed
+    log-transformed baseline 28-day seizure rate for the ith individual").'
+  from: bullet
+example_models: Chan_2021_pregabalin_lsr28.R
+notes: 'Reference: enters linearly without centring in the founding model (`slope
+  * LSR28_BL`). Observed medians 3.00 (children 4-16 years) and 2.40 (adults) in Chan
+  2021 Table 3 footnote a. The seizure type counted (all focal onset seizures in the
+  founding model) is part of the endpoint definition; record it in `covariateData[[LSR28_BL]]$notes`.
+  Not interchangeable with a transform that adds an offset before the log -- `Gidal_2018_eslicarbazepine_ssf.R`
+  works on `ln(SSF + 0.33)` and estimates its baseline rather than reading it as a
+  covariate -- so a model on an offset transform needs its own column. `LSR28` is
+  an abbreviation (log seizure rate per 28 days) kept because it is the endpoint name
+  used across the pregabalin program.'
+gloss: canonical for observed baseline natural log-transformed 28-day seizure rate
+section: Kallikrein-kinin system biomarkers and hereditary-angioedema disease-activity
+  covariates

@@ -1,0 +1,311 @@
+---
+title: "Aripiprazole subtherapeutic-concentration nomogram (He 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aripiprazole subtherapeutic-concentration nomogram (He 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(rxode2)
+  library(dplyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("He_2026_aripiprazole"))$reference`
+* Article (open access): <https://doi.org/10.2147/DDDT.S642609>
+
+He 2026 fitted a multivariable binary logistic regression to 409 routine
+therapeutic-drug-monitoring (TDM) samples. The outcome is whether the
+steady-state **total** aripiprazole concentration (aripiprazole +
+dehydroaripiprazole) is below 150 ng/mL, the lower limit of the AGNP
+reference range of 150-500 ng/mL. The authors then drew the regression
+as a nomogram. Three predictors were retained: the daily dose, male sex,
+and concomitant valproate. The published equation is
+
+$$\mathrm{logit}(P) = 3.825 + 1.367 \times \mathrm{Gender} - 0.645 \times \mathrm{Daily\ dose} + 1.472 \times \mathrm{Valproate}$$
+
+with Gender male = 1, the daily dose in mg/day, and Valproate yes = 1
+(Table 3). The model has no pharmacokinetic layer. Its output is the
+probability `prob_subtherapeutic`.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("He_2026_aripiprazole"))
+```
+
+# Population
+
+All 409 samples came from hospitalised adults with schizophrenia at a single
+centre in Xi'an, China, collected between January 2023 and March 2026 (He 2026
+Methods and Table 1). Characteristics of the samples:
+
+* Age 18-76 years, median 32.0.
+* 74.8% female.
+* Median BMI 23.53 kg/m^2.
+* Once-daily oral aripiprazole 5-30 mg, median 10 (IQR 10-20) mg/day.
+* 31.8% on concomitant valproate.
+
+Each sample was drawn 12-24 h after the last dose, after at least 14 days on
+a fixed dose. 94 of the 409 samples (22.98%) were subtherapeutic.
+
+The unit of analysis is the sample, not the patient. A patient could
+contribute more than one sample when their concomitant regimen changed, and
+the paper does not report how many distinct patients there were. Samples
+above 500 ng/mL were excluded before the fit. The model therefore predicts
+P(below 150 | not above 500), not an unconditional probability.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Model form (binary logistic, logit link) | -- | Methods, Statistical Analysis; Results, multivariate logistic regression |
+| Covariate coding | Gender F = 0 / M = 1; dose continuous (mg/day); valproate Y = 1 / N = 0 | Table 3 |
+| `logit_ref` | 3.825 | Results, logistic regression equation (constant) |
+| `e_sexm_logit` | 1.367 | Results equation; OR 3.922 (1.732-9.169), Abstract and Results |
+| `e_dose_ari_logit` | -0.645 | Results equation; OR 0.525 (0.444-0.608), Abstract and Results |
+| `e_conmed_vpa_logit` | 1.472 | Results equation; OR 4.360 (2.013-9.883), Abstract and Results |
+| `addSd_prob_subtherapeutic` | 0.001, fixed | not from source; placeholder (see Assumptions) |
+| Worked nomogram example | female, 10 mg/day, no valproate: 6.85% | Results, Establishment of the Nomogram Prediction Model |
+| ROC operating point | cutoff 19.4%, sensitivity 89.4%, specificity 81.6% | Results, ROC paragraph |
+
+# Coefficients agree with the printed odds ratios
+
+The paper prints each coefficient and each odds ratio to three decimals,
+rounding the two columns independently. So `exp(coefficient)` need not
+round to the printed OR exactly: for the dose row exp(-0.645) = 0.5247,
+while ln(0.525) = -0.6444. The consistency test is therefore an interval
+one. Does a real coefficient `b` exist with `round(b, 3)` equal to the
+printed coefficient and `round(exp(b), 3)` equal to the printed OR? Each
+column fixes an interval for `b`, and the test passes when the two intervals
+overlap. All three rows pass.
+
+```{r or-consistency}
+coefs <- tibble::tibble(
+  term = c("Male sex", "Daily dose (per mg/day)", "Concomitant valproate"),
+  parameter = c("e_sexm_logit", "e_dose_ari_logit", "e_conmed_vpa_logit"),
+  printed_or = c(3.922, 0.525, 4.360)
+) |>
+  dplyr::mutate(
+    model_coef = unname(mod$theta[parameter]),
+    exp_model_coef = exp(model_coef),
+    # Interval of b compatible with the printed coefficient ...
+    b_lo_coef = model_coef - 0.0005,
+    b_hi_coef = model_coef + 0.0005,
+    # ... and with the printed odds ratio.
+    b_lo_or = log(printed_or - 0.0005),
+    b_hi_or = log(printed_or + 0.0005),
+    consistent = pmax(b_lo_coef, b_lo_or) < pmin(b_hi_coef, b_hi_or)
+  )
+stopifnot(all(coefs$consistent))
+coefs |>
+  dplyr::select(term, parameter, printed_or, model_coef, exp_model_coef, consistent) |>
+  dplyr::rename(
+    Term = term, Parameter = parameter, `Printed OR` = printed_or,
+    `Model coefficient` = model_coef, `exp(coefficient)` = exp_model_coef,
+    `Interval-consistent` = consistent
+  ) |>
+  knitr::kable(digits = 4)
+```
+
+# Simulation helper
+
+The model is algebraic, so the event table has one observation record per
+covariate combination at `time = 0`. With no random effects and a placeholder
+residual, `prob_subtherapeutic` is the typical-value probability.
+
+```{r helper}
+predict_prob <- function(covs) {
+  ev <- covs |>
+    dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0L, amt = NA_real_)
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  dplyr::bind_cols(covs, prob_subtherapeutic = out$prob_subtherapeutic)
+}
+```
+
+# Replicating the worked nomogram example
+
+He 2026 gives one worked example: a female patient on 10 mg/day without
+valproate has a 6.85% probability of a subtherapeutic total concentration.
+
+```{r worked-example}
+ex <- predict_prob(tibble::tibble(SEXF = 1, DOSE_ARI_MGD = 10, CONMED_VPA = 0))
+closed_form <- 1 / (1 + exp(-(3.825 - 0.645 * 10)))
+# The model must agree with the printed equation to numerical precision.
+stopifnot(abs(ex$prob_subtherapeutic - closed_form) < 1e-10)
+# The paper's 6.85% is read off the nomogram's probability axis, so this
+# tolerance is the figure-reading error, not a model-accuracy claim.
+stopifnot(abs(100 * ex$prob_subtherapeutic - 6.85) < 0.25)
+tibble::tibble(
+  Source = c("Model", "He 2026 nomogram example"),
+  `P(subtherapeutic), %` = c(100 * ex$prob_subtherapeutic, 6.85)
+) |>
+  knitr::kable(digits = 2)
+```
+
+The model gives `r sprintf("%.2f", 100 * ex$prob_subtherapeutic)`% and the
+paper gives 6.85%. A probability of 6.85% corresponds to a logit of -2.610,
+against -2.625 from the printed equation. That 0.015-unit gap is the size of
+the rounding in the printed coefficients (ln 0.525 x 10 = -6.444, not -6.45)
+plus reading the nomogram scale.
+
+# Probability across the dose range (the nomogram's mapping)
+
+The nomogram in Figure 3 converts sex, daily dose and valproate into a
+probability. The curves below show the same mapping as a function of dose for
+each sex and valproate combination, over the observed 5-30 mg/day range.
+The dashed line marks the ROC cutoff of 19.4%.
+
+```{r dose-curves}
+grid <- tidyr::expand_grid(
+  SEXF = c(1, 0), CONMED_VPA = c(0, 1), DOSE_ARI_MGD = seq(5, 30, by = 0.5)
+)
+pred <- predict_prob(grid) |>
+  dplyr::mutate(
+    Sex = ifelse(SEXF == 1, "Female", "Male"),
+    Valproate = ifelse(CONMED_VPA == 1, "With valproate", "Without valproate")
+  )
+ggplot(pred, aes(DOSE_ARI_MGD, prob_subtherapeutic, colour = Sex)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.194, linetype = "dashed") +
+  facet_wrap(~Valproate) +
+  scale_x_continuous(breaks = seq(5, 30, by = 5)) +
+  labs(
+    x = "Daily aripiprazole dose (mg/day)",
+    y = "P(total concentration < 150 ng/mL)",
+    caption = "Model mapping drawn as a dose curve; corresponds to the nomogram in Figure 3 of He 2026."
+  ) +
+  theme_bw()
+```
+
+The model reproduces the direction of every published effect: risk falls with
+dose and is higher in men and with valproate (He 2026 Abstract and Results).
+The dose at which each group crosses the 19.4% ROC cutoff follows from the
+equation:
+
+```{r cutoff-dose}
+cut_logit <- log(0.194 / (1 - 0.194))
+cut_tab <- tidyr::expand_grid(SEXF = c(1, 0), CONMED_VPA = c(0, 1)) |>
+  dplyr::mutate(
+    dose_at_cutoff = (cut_logit - 3.825 - 1.367 * (1 - SEXF) - 1.472 * CONMED_VPA) / -0.645
+  )
+# Check the closed-form threshold against the packaged model.
+chk <- predict_prob(dplyr::rename(cut_tab, DOSE_ARI_MGD = dose_at_cutoff))
+stopifnot(all(abs(chk$prob_subtherapeutic - 0.194) < 1e-8))
+cut_tab |>
+  dplyr::mutate(
+    Sex = ifelse(SEXF == 1, "Female", "Male"),
+    Valproate = ifelse(CONMED_VPA == 1, "Yes", "No")
+  ) |>
+  dplyr::select(Sex, Valproate, dose_at_cutoff) |>
+  dplyr::rename(`Dose giving P = 19.4% (mg/day)` = dose_at_cutoff) |>
+  knitr::kable(digits = 1)
+```
+
+# Overall prevalence in a Table 1-like cohort
+
+A logistic regression with an intercept reproduces the observed event rate
+exactly on its own data. The patient-level data are not published, so the
+check below is an approximation. It weights the model's predictions over an
+assumed joint distribution of the covariates:
+
+* sex and valproate at their Table 1 proportions (74.82% female, 31.78% on
+  valproate), assumed independent of each other and of dose;
+* a discrete daily dose distribution chosen to match the published median of
+  10 mg/day and IQR of 10-20 mg/day. The paper does not report the
+  per-strength counts.
+
+This is a deterministic expectation, not a random draw, so it gives the same
+result on every machine.
+
+```{r prevalence}
+dose_dist <- tibble::tibble(
+  DOSE_ARI_MGD = c(5, 10, 15, 20, 25, 30),
+  w_dose = c(0.20, 0.40, 0.12, 0.18, 0.03, 0.07)
+)
+# The assumed dose distribution must honour the published median and IQR.
+cdf <- cumsum(dose_dist$w_dose)
+stopifnot(
+  abs(sum(dose_dist$w_dose) - 1) < 1e-12,
+  dose_dist$DOSE_ARI_MGD[which(cdf >= 0.25)[1]] == 10,
+  dose_dist$DOSE_ARI_MGD[which(cdf >= 0.50)[1]] == 10,
+  dose_dist$DOSE_ARI_MGD[which(cdf >= 0.75)[1]] == 20
+)
+cohort <- tidyr::expand_grid(
+  dose_dist,
+  tibble::tibble(SEXF = c(1, 0), w_sex = c(0.7482, 0.2518)),
+  tibble::tibble(CONMED_VPA = c(0, 1), w_vpa = c(1 - 0.3178, 0.3178))
+) |>
+  dplyr::mutate(w = w_dose * w_sex * w_vpa)
+cohort_pred <- predict_prob(dplyr::select(cohort, SEXF, DOSE_ARI_MGD, CONMED_VPA)) |>
+  dplyr::mutate(w = cohort$w)
+prev_model <- sum(cohort_pred$w * cohort_pred$prob_subtherapeutic)
+# Structural check: a sign error or a mis-transcribed intercept or dose slope
+# moves the expected prevalence by tens of percentage points. The band allows
+# for the assumed dose distribution, which is not published.
+stopifnot(abs(100 * prev_model - 22.98) < 7)
+tibble::tibble(
+  Quantity = c("Expected prevalence, assumed cohort", "Observed (He 2026 Results)"),
+  `Subtherapeutic, %` = c(100 * prev_model, 22.98)
+) |>
+  knitr::kable(digits = 1)
+```
+
+# PKNCA
+
+Not applicable. The model has no concentration-time output: it maps dose and
+covariates directly to a probability, so there is nothing for a
+non-compartmental analysis to summarise.
+
+# Assumptions and deviations
+
+* **Placeholder residual error.** The source is an ordinary binary logistic
+  regression with a Bernoulli likelihood, which has no residual-error
+  parameter. A fixed additive SD of 0.001 is attached to `prob_subtherapeutic`
+  only so the model declares an observation. It is not a published quantity
+  and does not change the typical-value probability.
+* **No random effects.** The regression treats samples as independent and
+  estimates no between-patient variability. Some patients contributed several
+  samples, so the published standard errors may be optimistic; the point
+  estimates are unaffected.
+* **Sex coding.** He 2026 codes Gender as male = 1 (Table 3). The package
+  convention is `SEXF` (1 = female), so the male coefficient multiplies
+  `(1 - SEXF)`. The coefficient's value and sign are as published.
+* **Daily dose covariate.** The dose enters the logit linearly, uncentred and
+  per 1 mg/day. The fit covered 5-30 mg/day; predictions outside that range
+  are extrapolations. The paper also ran a restricted cubic spline analysis
+  and found the steepest change between 5 and 15 mg/day, but the published
+  equation (and therefore this model) is linear in dose.
+* **Conditional outcome.** Samples above 500 ng/mL were excluded before
+  fitting, so the model is conditional on the sample not being
+  supratherapeutic.
+* **Covariates screened but not retained.** Age (dichotomised at 44 years),
+  dosage form, and concomitant clozapine, risperidone, paroxetine,
+  fluvoxamine and citalopram were entered and dropped at P > 0.05. They are
+  listed in `covariatesDataExcluded` as documentation only.
+* **Cohort for the prevalence check.** The dose distribution used above is
+  assumed (see that section). It is a plausibility check on the coefficients,
+  not a reproduction of the fitted data.
+
+# Errata
+
+* **Nomogram point values in the text.** The Results text gives the worked
+  example as female = 70 points, 10 mg/day = 80 points, no valproate = 70
+  points, for a total of 220 points. In an `rms` nomogram the predictor with
+  the widest logit range gets 0-100 points. Here that is the daily dose
+  (25 mg/day x 0.645 = 16.1 logit units), so 10 mg/day = 80 points is
+  consistent with the equation. Sex and valproate span only 1.367 and 1.472
+  logit units, which would be about 8.5 and 9.1 points, not 70. The point
+  values for those two predictors could not be reconciled with the printed
+  equation. The figure itself was not available to check. The final
+  probability of 6.85% does agree with the equation (see the worked example
+  above), so the equation, cross-checked against the printed odds ratios, is
+  what is packaged.
+* No erratum or correction to He 2026 was found in a Europe PMC search on
+  2026-12-25.

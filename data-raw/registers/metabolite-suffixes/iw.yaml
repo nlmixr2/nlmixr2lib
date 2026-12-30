@@ -1,0 +1,13 @@
+names:
+- iw
+role: Intracellular water of the named tissue. Reached from `<organ>_ew` by passive
+  permeation and by active uptake, and is the usual site of intracellular metabolism.
+  Distinct from `int_<organ>` in `pbpkSubCompartmentRegex`, which denotes a bulk intracellular
+  pool in mRNA-LNP models rather than a tissue-composition water space.
+source_aliases:
+- alias: IW
+  note: '`IW`.'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical intracellular-water subcompartment suffix
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

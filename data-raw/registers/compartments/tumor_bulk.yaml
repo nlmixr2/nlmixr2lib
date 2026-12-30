@@ -1,0 +1,22 @@
+names:
+- tumor_bulk
+role: The bulky, contrast-enhancing body of a solid brain tumour, where the blood-brain-tumour
+  barrier tight junctions are substantially disrupted (a 2- to 50-fold rise in passive
+  permeability relative to intact BBB) and the interstitium is more acidic than normal
+  parenchyma. Sits between `tumor_rim` and `tumor_core` in the spatial `tumor_<region>`
+  namespace.
+source_aliases:
+- alias: CT2
+  note: '`CT2`, `T2`, `tumor mass 2`, `enhancing tumor`, `ET`.'
+  from: header
+- alias: T2
+  note: '`CT2`, `T2`, `tumor mass 2`, `enhancing tumor`, `ET`.'
+  from: header
+- alias: ET
+  note: '`CT2`, `T2`, `tumor mass 2`, `enhancing tumor`, `ET`.'
+  from: header
+example_models: Wickramasinghe_2025_abemaciclib_cns_pbpk.R
+notes: See `tumor_rim` for how the `tumor_<region>` namespace differs from `tumor`,
+  `tumor_size` / `TS` and `is_tumor` / `int_tumor`.
+gloss: canonical bulk tumor compartment
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

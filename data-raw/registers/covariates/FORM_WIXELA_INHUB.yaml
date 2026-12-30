@@ -1,0 +1,36 @@
+names:
+- FORM_WIXELA_INHUB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the inhalation was taken from the Wixela Inhub dry powder inhaler
+  (Viatris / Mylan), the generic *test* product in the Rosenborg 2025 bioequivalence
+  analysis; 0 = Advair Diskus (GSK), the brand *reference* product. Per-dose-record
+  indicator -- in a two-way crossover the same subject carries 1 on one period's dose
+  row and 0 on the other's.
+reference_category: 0 (Advair Diskus reference inhaler), which is the relative-bioavailability
+  anchor F = 1.
+source_aliases:
+- alias: TREA
+  note: '`TREA` -- Rosenborg 2025 supplement Sect. 1: "Treatment alternative, test
+    (TREA=1) and reference (TREA=2) formulation". The supplement''s NONMEM code derives
+    `TREA1` / `TREA2` indicators from it; `FORM_WIXELA_INHUB` is `TREA1`.'
+  from: bullet
+example_models:
+- Rosenborg_2025_fluticasone_300ug.R
+- Rosenborg_2025_fluticasone_750ug.R
+- Rosenborg_2025_fluticasone_1500ug.R
+- Rosenborg_2025_salmeterol.R
+notes: 'Both arms are dry powder inhalers delivering the same fixed-dose combination
+  of fluticasone propionate and salmeterol, so the contrast is a *product / device*
+  difference rather than a dosage-form difference; reusing `FORM_POWDER` would be
+  uninformative when both arms are powders. The same indicator serves the fluticasone
+  propionate and the salmeterol models because a single inhalation delivers both actives
+  from one device. Unlike `FORM_NOSCAPINE_TEST`, which gates bioavailability alone,
+  this indicator also switches the absorption rate constant: Rosenborg 2025 Table
+  2 reports a separate `k41(test)` and `k41(ref)` per model, sharing one inter-individual
+  random effect. Specific scope because the contrast identifies two named commercial
+  inhaler products.'
+gloss: canonical for the Wixela Inhub fluticasone propionate / salmeterol dry-powder-inhaler
+  test-product indicator
+section: Envenomation / venom source

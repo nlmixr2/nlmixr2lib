@@ -1,0 +1,33 @@
+names:
+- FORM_CLO_GENERIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the generic 75 mg film-coated clopidogrel test tablet evaluated in
+  a bioequivalence study, 0 = the Plavix 75 mg film-coated reference tablet (Sanofi
+  Winthrop Industrie, Ambares, France). Both products are film-coated tablets of the
+  same strength, so this indicator distinguishes two products rather than two dosage
+  forms; the contrast it carries is relative bioavailability, not a change in absorption
+  mechanism.
+reference_category: 0 (Plavix film-coated tablet -- the reference medicine, whose
+  bioavailability F is the fixed 100% anchor that makes the generic's relative bioavailability
+  identifiable).
+source_aliases:
+- alias: formulation
+  note: '`formulation`, `treatment` (the crossover treatment-arm column of a 2-treatment
+    bioequivalence dataset; `FORM_CLO_GENERIC = as.integer(treatment == "test")`).'
+  from: header
+- alias: treatment
+  note: '`formulation`, `treatment` (the crossover treatment-arm column of a 2-treatment
+    bioequivalence dataset; `FORM_CLO_GENERIC = as.integer(treatment == "test")`).'
+  from: header
+example_models: Pejcic_2024_clopidogrel.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. Time-varying
+  within subject in a crossover design -- each subject receives both products, one
+  per period -- so it must be set per dose record and is naturally paired with `OCC`.
+  Distinct from `FORM_TABLET` / `FORM_CAPSULE`, which contrast dosage forms; here
+  both arms are the same dosage form and the covariate identifies the manufacturer's
+  product. Register a sibling `FORM_<drug>_GENERIC` canonical for other generic-vs-reference
+  bioequivalence extractions rather than reusing this drug-specific entry.
+gloss: canonical for generic-vs-Plavix clopidogrel product indicator
+section: Formulation / assay / study

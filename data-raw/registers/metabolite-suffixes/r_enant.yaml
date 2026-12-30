@@ -1,0 +1,12 @@
+names:
+- r_enant
+role: R-enantiomer suffix for enantiomer-resolved popPK models in which both enantiomers
+  are followed in plasma but no interconversion is modelled.
+source_aliases:
+- alias: r
+  note: '`r` -- prior canonical name (pre-2026-06-19 disambiguation standardization).'
+  from: bullet
+example_models: Valitalo_2017_ketorolac.R
+notes: Treated as a "non-parent analyte" suffix; neither enantiomer is the parent.
+gloss: canonical R-enantiomer suffix
+section: Metabolite / sibling-drug / payload suffixes

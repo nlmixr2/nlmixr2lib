@@ -1,0 +1,21 @@
+names:
+- totendox
+role: 'Total endoxifen: the summed observable Z-endoxifen + Z4''-endoxifen (`Cc_endox
+  + Cc_z4endox`), NOT a distinct molecular species. Used for the `Cc_totendox` output
+  of parent-metabolite tamoxifen models whose datasets include records from bioanalytical
+  assays that cannot separate the two endoxifen isomers and therefore report their
+  sum, which carries its own residual-error magnitude.'
+source_aliases:
+- alias: TOTENDX
+  note: '`TOTENDX` / `total ENDX` -- Klima 2026 (`tam_endx.mod` `$ERROR` variable
+    `TOTENDX = ENDX + PRIMENDX`, the observation for records flagged `ENDX_FLAG ==
+    1`).'
+  from: bullet
+example_models: Klima_2026_tamoxifen.R
+notes: Ratified by the maintainers 2026-12-24 (PMC13755603). A summed-observable suffix,
+  not a molecular metabolite -- the same pattern as `tab` (total antibody = drug-loaded
+  + unconjugated antibody in ADC popPK). Register a new summed-observable suffix only
+  when a source reports the sum as a separately measured endpoint with its own residual
+  error.
+gloss: canonical total-endoxifen summed-observable suffix
+section: Metabolite / sibling-drug / payload suffixes

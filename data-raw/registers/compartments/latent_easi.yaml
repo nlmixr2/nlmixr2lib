@@ -1,0 +1,16 @@
+names:
+- latent_easi
+role: 'Dimensionless latent variable of a type I indirect-response model whose loss
+  drives the drug effect on the EASI score: `d/dt(latent_easi) <- kout * (1 - inh)
+  - kout * latent_easi` with `latent_easi(0) <- 1`, `inh = imax * C / (ic50 + C)`,
+  and the drug effect entering as `rbase_t * (latent_easi - 1)` on the transformed
+  EASI scale. No physical units or matrix (`specimen = "not applicable"`).'
+source_aliases:
+- alias: R
+  note: '`R` -- Briggs 2023 Online Resource, where R starts at BASE; the state here
+    is R / BASE.'
+  from: header
+example_models: Briggs_2023_dupilumab_easi.R
+notes: Member of the `latent_<endpoint>` family (`latent_pasi`, `latent_pppasi`).
+gloss: canonical latent drug-effect variable driving the EASI score
+section: Atopic dermatitis scores (EASI, IGA)

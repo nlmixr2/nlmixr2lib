@@ -1,0 +1,17 @@
+names:
+- DOSE_CC220_MG
+type: continuous
+scope: specific
+units: mg
+description: Per-arm CC-220 (iberdomide) dose amount (mg oral qd); 0 if the arm did
+  not receive CC-220.
+example_models: Goteti_2024_SLE_mbma.R
+notes: 'Reference: continuous; the reference is read from the model equations MBMA
+  study-arm-level covariate. Continuous Emax dose-response for the CC-220 oral qd
+  regimen across three doses (0.15, 0.30, 0.45 mg; Goteti 2024 Table 1). Enters xi_ij
+  via (Dose * Emax) / (Dose + ED50) with Emax_CC220 = 0.415 and ED50_CC220 = 0.415
+  mg (Table 4). Note the paper''s ED50 credible interval crosses zero on the Emax
+  point estimate, reflecting high posterior uncertainty for this small dose-response
+  cohort.'
+gloss: canonical for per-arm CC-220 (iberdomide) dose amount (mg oral qd)
+section: Inflammation markers

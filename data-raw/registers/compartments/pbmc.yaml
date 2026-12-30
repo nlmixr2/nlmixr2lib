@@ -1,0 +1,9 @@
+names:
+- pbmc
+role: Peripheral blood mononuclear cells PD output.
+example_models:
+- Sampson_2014_azithromycin.R
+- Gallo_2021_remdesivir_pbpk.R
+- Yu_2026_emtricitabine.R
+gloss: canonical peripheral blood mononuclear cells
+section: Cell populations and lymphoid tissues

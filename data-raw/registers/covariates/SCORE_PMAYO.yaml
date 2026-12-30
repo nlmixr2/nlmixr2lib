@@ -1,0 +1,20 @@
+names:
+- SCORE_PMAYO
+type: continuous
+scope: general
+units: (score)
+description: 'Partial Mayo score for ulcerative colitis (sum of stool-frequency, rectal-bleeding,
+  and physician-global subscores, range 0-9). Higher values indicate more active disease.
+  Defined only for patients with a UC diagnosis; gate via the `IBD_CD` indicator when
+  pooling UC+CD. Units: 0-9.'
+source_aliases:
+- alias: PMAYO
+  note: '`PMAYO` -- prior canonical name (pre-2026-06-19 SCORE_ family standardization).'
+  from: bullet
+example_models: Rosario_2015_vedolizumab.R
+notes: 'Reference: used with power scaling `(SCORE_PMAYO / ref)^exponent`. Reference
+  6 used in Rosario 2015 (typical moderate-UC score). The partial Mayo score excludes
+  the endoscopy subscore (the full Mayo score is 0-12). Mutually exclusive with `SCORE_CDAI`
+  in pooled UC+CD populations.'
+gloss: canonical for partial Mayo score
+section: Inflammatory-bowel-disease disease-activity covariates

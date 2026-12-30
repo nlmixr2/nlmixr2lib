@@ -1,0 +1,15 @@
+names:
+- cl_t50
+type: bare-pk
+role: Time at which half of `cl_time_max` has been reached, in the same sigmoidal
+source_aliases:
+- alias: cl_hill_t50
+  note: '`cl_hill_t50` / `lcl_hill_t50` -- prior name (pre-2026-08-31 rename).'
+  from: bullet
+example_models:
+- Kuchimanchi_2024_dostarlimab.R
+- Masters_2022_avelumab.R
+- Yusuff_2026_voriconazole.R
+notes: Named without a `time` infix because `t50` already denotes a time; see
+gloss: canonical half-time of a sigmoidal-in-time clearance change
+section: Bare structural PK parameters

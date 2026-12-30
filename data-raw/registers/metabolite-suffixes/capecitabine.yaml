@@ -1,0 +1,20 @@
+names:
+- capecitabine
+role: Capecitabine drug-name suffix for combination K-PD compartments and rate constants
+  (`depot_kpd_capecitabine`, `lkel_capecitabine`, `kel_capecitabine`) and for the
+  paired drug-effect parameters (`lkkill_capecitabine`, `lres_capecitabine`).
+source_aliases:
+- alias: CAPE
+  note: '`CAPE` / `KD2` / `DM2` / `KP2` -- Bruno 2012 NONMEM `$MODEL` compartment
+    label and `$PK` parameter names.'
+  from: bullet
+example_models: Bruno_2012_capecitabine_docetaxel_tgi.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` / `ethinylestradiol` for whole co-administered agents. Distinct from
+  the capecitabine METABOLITE suffixes `dfcr`, `dfur`, `5fu` and `fbal`, which name
+  the downstream chemical species in a capecitabine cascade PK model (`Urien_2005_capecitabine.R`,
+  `Blesch_2003_capecitabine.R`); this suffix names capecitabine itself as the co-administered
+  parent agent in a combination model, where the bare canonical names belong to neither
+  drug.
+gloss: canonical capecitabine K-PD drug-name suffix
+section: K-PD virtual drug compartments

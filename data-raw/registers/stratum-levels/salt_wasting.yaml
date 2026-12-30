@@ -1,0 +1,15 @@
+names:
+- salt_wasting
+type_qualifier: CAH subtype
+role: Subgroup of a parameter estimated separately in salt-wasting congenital adrenal
+  hyperplasia (`DIS_CAH_SALT_WASTING` = 1); the simple-virilizing subtype keeps the
+  bare name.
+source_aliases:
+- alias: SW
+  note: '`SW`, `CORT SW` (Jaber 2021 control-stream THETA label).'
+  from: header
+example_models: Jaber_2021_hydrocortisone.R
+notes: Ratified by the maintainers with the Jaber 2021 hydrocortisone extraction,
+  keeping the authors' parameterisation (reference subtype on the bare name).
+gloss: CAH-subtype stratum level
+section: Stratum-suffixed parameters

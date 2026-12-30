@@ -1,0 +1,28 @@
+names:
+- STUDY_CT_USA_102
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in trial CT-USA-102 (NCT02091388), the multiple-dose
+  relative-bioavailability trial of the Wang 2024 RYKINDO (LY03004) / RISPERDAL CONSTA
+  programme, in which 25 mg of either formulation was given intramuscularly every
+  2 weeks for five injections; 0 = subject enrolled in one of the single-dose trials
+  CT-1S01 (NCT02055287) or CT-USA-104 (NCT02186769). Used to switch the first-order
+  absorption rate constant of the main (third) release phase.
+reference_category: 0 (the single-dose trials; for Rykindo this is CT-1S01 and CT-USA-104
+  pooled, for Consta it is CT-USA-104 alone since Consta was not studied in CT-1S01).
+example_models:
+- Wang_2024_risperidone_rykindo.R
+- Wang_2024_risperidone_consta.R
+notes: 'Specific scope; tied to the three-trial Luye Pharma risperidone LAI programme.
+  Subject-level (time-fixed); set once from the trial identifier. Wang 2024 Discussion
+  attributes the faster apparent absorption in the multiple-dose trial to its much
+  sparser PK sampling scheme (trough-focused after the first injection) rather than
+  to any formulation or population difference, so users simulating a clinical dosing
+  scenario should generally leave this at the single-dose reference value of 0. Note
+  that both Wang 2024 models set the elimination rate constant equal to KA (flip-flop
+  kinetics) and derive the apparent central volume as V = CL/KA, so this indicator
+  also shifts the apparent volume. Nested inside `STUDY_CT_USA`: a CT-USA-102 subject
+  has both indicators set to 1. Follows the auto-approved `STUDY_<id>` canonical family.'
+gloss: canonical for the Wang 2024 risperidone LAI multiple-dose trial indicator
+section: Formulation / assay / study

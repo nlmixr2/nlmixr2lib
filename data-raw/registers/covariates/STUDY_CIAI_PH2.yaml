@@ -1,0 +1,25 @@
+names:
+- STUDY_CIAI_PH2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the Phase 2 complicated-intra-abdominal-infection
+  study of the ceftazidime-avibactam development program (labelled "Study2002" in
+  Xie 2025 Table S3); 0 = otherwise. A study-cohort effect that is retained across
+  successive models in this lineage and stacks ON TOP OF the infection-type covariate
+  `DIS_CIAI` for those subjects rather than replacing it.
+reference_category: 0 (any other study).
+source_aliases:
+- alias: Study2002
+  note: '`Study2002` -- printed row label in `Xie_2025_aztreonam_avibactam.R` (Table
+    S3 rows `Study2002 on CL_AVI`, `Study2002 on Vc_AVI`).'
+  from: bullet
+example_models:
+- Xie_2025_aztreonam_avibactam.R
+- Li_2019_avibactam.R
+- Franzese_2022_avibactam.R
+notes: Specific scope because the cohort is a single named trial in one development
+  program. A subject in this cohort therefore receives both shifts.
+gloss: canonical for the phase 2 cIAI study cohort indicator in the ceftazidime-avibactam
+  / aztreonam-avibactam model lineage
+section: Formulation / assay / study

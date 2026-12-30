@@ -1,0 +1,36 @@
+names:
+- lc0
+- c0
+type: paper-named-param
+role: 'Baseline (time-zero, pre-first-dose) plasma concentration of the analyte the
+  model predicts, carried in the model''s own `units$concentration`. `lc0` is the
+  log-transformed primary form in `ini()`; inside `model()` the bare name is `c0`.
+  Distinct from `lrbase`, which is the baseline level of a PD / turnover / endogenous
+  *state* in the units of that state and is explicitly not a concentration. Two applications
+  are in use and the choice between them is a structural statement the model file
+  must make explicit in a comment:'
+source_aliases:
+- alias: C0
+  note: '`C0` -- Qi 2014 Table 3 theta5, Muntau 2017 Table 3.'
+  from: bullet
+example_models:
+- Qi_2014_sapropterin.R
+- Muntau_2017_sapropterin.R
+- Hard_2017_aripiprazole_lauroxil.R
+- Hard_2017b_aripiprazole_lauroxil.R
+- Sun_2025_hydroxysafflorYellowA_calycosin_rat.R
+- Skip_2014_cadmium.R
+- Skip_2014_nickel.R
+- vanEsdonk_2020_bim23b065_gh.R
+notes: Documented 2026-09-16 alongside the Hard 2017 aripiprazole lauroxil extraction;
+  `lc0` / `c0` was already in consistent use in the two sapropterin models without
+  a register entry. May carry IIV as `etalc0` and may be `fixed()` when the source
+  holds it constant. A very large IIV is common and is not a transcription error --
+  the quantity is a nuisance term mopping up a handful of quantifiable pre-dose samples,
+  so the log-normal it is fitted with has a long tail (Hard 2017 reports a CV of 1898%).
+  Do not use this name for the `c0` of a QSP cytokine baseline that is a state rather
+  than a plasma concentration of the dosed analyte; those models (`Anbari_2023_atezolizumab_cibisatamab_qsp.R`
+  and siblings) carry a paper-specific `c0` documented in their own files.
+gloss: canonical log-transformed and bare baseline plasma concentration of the modelled
+  analyte
+section: Paper-named mechanistic parameters

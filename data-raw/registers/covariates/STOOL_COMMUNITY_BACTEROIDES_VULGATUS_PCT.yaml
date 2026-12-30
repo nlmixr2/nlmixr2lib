@@ -1,0 +1,18 @@
+names:
+- STOOL_COMMUNITY_BACTEROIDES_VULGATUS_PCT
+type: continuous
+scope: specific
+units: '%'
+description: 'Summed stool relative abundance (%) of the five species that make up
+  the *Bacteroides vulgatus*-dominant co-abundance community of Saqr 2025: *B. vulgatus*,
+  *B. ovatus*, *B. massiliensis*, *B. stercoris* and *B. finegoldii* (shotgun metagenomics;
+  Louvain community detection, Supplementary File 4 and Supplementary Figure S3).
+  Baseline (time-fixed); stool collected within 48 h of PK sampling. Units: percent
+  of classified shotgun metagenomic reads, 0-100.'
+example_models: Saqr_2025_mycophenolic_acid.R
+notes: 'Reference: Enters logit(FrEHC) as `theta * log(STOOL_COMMUNITY_BACTEROIDES_VULGATUS_PCT
+  / 13.23)`, centred at the cohort median 13.23 % (observed range 0-89.23 %, Supplementary
+  Table S4). Same community-versus-genus distinction and zero-floor handling as `STOOL_COMMUNITY_BACTEROIDES_UNIFORMIS_PCT`.'
+gloss: canonical for the stool *Bacteroides vulgatus*-dominant bacterial-community
+  relative abundance
+section: Gut microbiome relative abundance (`GUT_<GENUS>_PCT` family)

@@ -77,11 +77,11 @@ The same information is available programmatically via
 | `lka` | 5.7 1/h | Table 1 (`ka (per h)`), estimated with the Simcyp Parameter Estimation and Automated Sensitivity Analysis modules |
 | `lvc` | 86.8 L at 70 kg | Table 1 (`Vss (L/kg)`, user mode, 1.24) x 70 kg; Table 1 'Distribution model: Minimal' with no SAC parameters |
 | `lcl_renal` | 7.62 L/h | Table 1 (`Cl R (L/h)`) |
-| `lcl_nonren` | 17.08 L/h | Derived: ClIV 24.7 L/h (Table 1 footnote c) - ClR 7.62 L/h |
+| `lcl_nonrenal` | 17.08 L/h | Derived: ClIV 24.7 L/h (Table 1 footnote c) - ClR 7.62 L/h |
 | `lfdepot` | 0.74 | Supplemental Figure S1 (93% absorbed, 74% reaching the systemic circulation); Discussion ('high oral bioavailability of 74%') |
 | `propSd` | 0 (fixed) | Not reported; PBPK simulation analysis with no residual-error model |
 | `vc <- exp(lvc) * WT / 70` | n/a | Vss is entered per kg (Table 1) |
-| `cl <- cl_renal + cl_nonren` | n/a | Methods, 'Metabolism/Elimination'; Table 1 footnote c |
+| `cl <- cl_renal + cl_nonrenal` | n/a | Methods, 'Metabolism/Elimination'; Table 1 footnote c |
 | `d/dt(depot)`, `d/dt(central)`, `f(depot)` | n/a | First-order absorption (Table 1) into a single systemic volume (minimal PBPK without SAC); first-pass loss carried by F |
 
 ## Reproducing the derived values
@@ -97,7 +97,7 @@ ini_vals <- rxode2::rxode(readModelDb("Tse_2020_tofacitinib"))$iniDf
 packaged <- setNames(exp(ini_vals$est), ini_vals$name)
 
 stopifnot(
-  abs(packaged[["lcl_renal"]] + packaged[["lcl_nonren"]] - cl_iv) < 1e-8,
+  abs(packaged[["lcl_renal"]] + packaged[["lcl_nonrenal"]] - cl_iv) < 1e-8,
   abs(packaged[["lcl_renal"]] - cl_r) < 1e-8,
   abs(packaged[["lvc"]] - vss_perkg * 70) < 1e-8,
   abs(packaged[["lka"]] - 5.7) < 1e-8,

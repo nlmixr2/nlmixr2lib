@@ -69,7 +69,6 @@ Mann_2022_fentanyl_iv <- function() {
       description = "Total cardiac output Qb + Qt feeding the FDA delaymymod.c lines 358-368 shock-state Q_Scale feedback that concentrates the opioid in the central / biophase compartment as hyperperfusion drives Q above baseline.",
       units = "L/min",
       type = "continuous",
-      reference_category = "4.87 (baseline, gives Q_Scale ~ 1, no amplification)",
       notes = paste(
         "When this PK layer runs standalone (no downstream physiology),",
         "leave Q_TOTAL_LPM at the baseline 4.87 L/min reference so",
@@ -83,7 +82,8 @@ Mann_2022_fentanyl_iv <- function() {
         "saturates at the 2 x cap, effectively halving the apparent",
         "central volume and doubling the effect-site concentration.",
         "Source: FDA delaymymod.c Q_0 = 4.87/60 L/s baseline (line 353)",
-        "and Q_Scale sigmoid (lines 358-368)."
+        "and Q_Scale sigmoid (lines 358-368).",
+        "Reference: 4.87 (baseline, gives Q_Scale ~ 1, no amplification)."
       ),
       source_name = "(none; new canonical covariate registered for this model)"
     )

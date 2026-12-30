@@ -1,0 +1,30 @@
+names:
+- WATER_CHLOROFORM
+type: continuous
+scope: specific
+units: ng/mL
+description: Chloroform concentration in the bathwater a subject is immersed in during
+  an in-vivo dermal-exposure experiment; the exposure-driving input of a dermal-bath
+  toxicokinetic model observed via exhaled breath. The equilibrium breath concentration
+  (ng/L) is `fwb * WATER_CHLOROFORM * 1000` (the `* 1000` converts this ng/mL covariate
+  to the ng/L breath scale). Set to 0 on records after the subject leaves the bath
+  (no exposure), which is also how the model detects immersion (`WATER_CHLOROFORM
+  > 0`), so no separate immersion flag is needed.
+source_aliases:
+- alias: Cwater
+  note: '`Cwater` -- Gordon 1998 (Eqs 6-11 and Table 3).'
+  from: bullet
+example_models: Gordon_1998_chloroform_1cmt.R
+notes: 'Reference: enters linearly as the equilibrium-concentration driver `Css =
+  fwb * WATER_CHLOROFORM`. Reference values observed: 39.5-101 ng/mL across subjects
+  (Gordon 1998 Table 1 / Table 3; high-temperature cohort mean 86.4 +- 16.3 ng/mL).
+  ng/mL = ug/L. An in-vivo environmental exposure-medium concentration, distinct from
+  the in-vitro assay-matrix `CONC_<DRUG>_MGL` family (growth/kill media), from the
+  `CP_<DRUG>` plasma-driver family, and from the applied-stimulus `STIM_<agent>_<units>`
+  family: this is the external medium a living subject is bathed in. Specific scope
+  because the value and the dermal-bath design are bound to chloroform; a future volatile-chemical
+  bath/shower model should register a sibling (e.g. `WATER_<CHEMICAL>`) rather than
+  aliasing onto this one. Operator-ratified 2026-12-24 (PMC1532999).'
+gloss: canonical for bathwater chloroform concentration driving an in-vivo dermal-exposure
+  model
+section: Drug exposure metrics

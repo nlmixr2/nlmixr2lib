@@ -1,0 +1,19 @@
+names:
+- lv_kidney
+type: log-transformed-pk
+role: 'Volume of a `kidney` compartment in a hybrid-physiological (semi-PBPK) model
+  (volume). Second member of the `lv_<space>` family founded by `lv_elf`, for the
+  reason given there: the bare volume canonicals `lvc` / `lvp` / `lvp2` / `lvp3` are
+  reserved for the central and numbered peripheral compartments of a classical-PK
+  model, and a named organ is not a numbered peripheral compartment. The bare form
+  `v_kidney` is used inside `model()`, and the organ concentration is `kidney / v_kidney`.'
+source_aliases:
+- alias: Vkidney
+  note: '`Vkidney` -- Felmlee 2010 Table I ("Kidney volume") and eqs. (5), (6).'
+  from: header
+example_models: Felmlee_2010_ghb_rat.R
+notes: Ratified by the maintainers 2026-09-02 (PMC2895455). Paired with `lq_kidney`
+  in the founding example but independent of it -- a model may carry a kidney volume
+  without an explicit perfusion flow, or vice versa.
+gloss: canonical log-transformed kidney compartment volume
+section: Paper-named mechanistic parameters

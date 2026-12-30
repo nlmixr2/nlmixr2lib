@@ -1,0 +1,16 @@
+names:
+- noribogaine
+role: Noribogaine (12-hydroxyibogamine), the CYP2D6-formed O-desmethyl metabolite
+  of ibogaine, itself pharmacologically active. Carries `central_noribogaine` with
+  output `Cc_noribogaine`.
+source_aliases:
+- alias: noribo
+  note: '`noribo` / `CL_noribo` / `V4` -- Knuijver 2024 Supplemental Material, Figure
+    S1 and Table S2.'
+  from: bullet
+example_models: Knuijver_2024_ibogaine.R
+notes: Full name rather than an abbreviation, per the full-INN preference for metabolite
+  suffixes; the source paper has no settled abbreviation for it. Its glucuronide is
+  the separate composite token `noribogaineg`.
+gloss: canonical noribogaine suffix
+section: Metabolite / sibling-drug / payload suffixes

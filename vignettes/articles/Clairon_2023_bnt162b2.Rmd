@@ -1,0 +1,441 @@
+---
+title: "Bnt162b2 COVID-19 vaccine antibody and neutralization kinetics (Clairon 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bnt162b2 COVID-19 vaccine antibody and neutralization kinetics (Clairon 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Clairon_2023_bnt162b2"))$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1011282> (open access, PMC10434962)
+* Data and code: S5 zip "Neutralization_Data_and_code" of the article (dataset,
+  Monolix project and estimation output, R scripts for the figures).
+
+Clairon 2023 followed 26 SARS-CoV-2-naive adults who received two or three
+doses of the Bnt162b2 mRNA vaccine, with anti-spike (anti-S) IgG in BAU/mL and
+the neutralization titer (ED50) against seven variants measured at each visit.
+A simplified version of the Balelli Ebola-vaccine model describes the IgG
+kinetics, and the ED50 against each variant is a piecewise-constant multiple of
+the IgG level that changes with the number of injections received.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Clairon_2023_bnt162b2"))
+mod
+```
+
+# Population
+
+The analysed cohort (Table 1 of the paper) is 26 adults recruited in Orleans,
+France (NCT04750720, NCT05315583): median age 59 years (33-95), 14 men (54%),
+all SARS-CoV-2-naive; one immunocompromised subject and two subjects without
+longitudinal follow-up were excluded. All received two injections (second a
+median 22 days after the first) and 23 (Table 1; 22 in the text) a third (a
+median 243 days after the first). Data collected after a positive PCR were
+discarded. The model has no covariates.
+
+# Model structure
+
+After each injection the vaccine-induced antigen `antigen` (rescaled so one
+injection gives 1) decays at `k_ag` and drives the rescaled antibody-secreting
+cell compartment `plasma_cell` with a memory fold change of 1, `fM2` or `fM3`
+for the first, second and third injection. Secreting cells produce anti-S IgG
+(`antibody`, BAU/mL) at the "initial acceleration" `vartheta`:
+
+$$\dot S = f_{M_k}\, V(t) - \delta_S S, \qquad \dot{Ab} = \vartheta S - \delta_{Ab} Ab$$
+
+The neutralization titer against variant $\nu$ is
+
+$$ED_{50}^{\nu}(t) = \gamma f_\nu \left(1_{t<t_2} + f_2 1_{t\in[t_2,t_3)} + f_3 g_\nu 1_{t\ge t_3}\right) Ab(t)$$
+
+with $f_{D614G} = g_{D614G} = 1$. The model reads the injection number from
+`dosenum()`, so an event table needs only one `amt = 1` dose into `antigen`
+per injection.
+
+# Source trace
+
+| Element | Source | Value used |
+|---|---|---|
+| ODE structure (antigen, S, Ab) | Eq 1-2; S1 Appendix A.1 Eq 3; Monolix model file | -- |
+| Antigen reset at each injection, `exp(-deltaV (t - tk))` | Methods text; Monolix `antigen_load` | additive unit bolus (equivalent, see Assumptions) |
+| Initial IgG `A_0` | Monolix model file `A_0 = 0.1` (paper text: 0) | 0.1 BAU/mL |
+| Neutralization F(nu, t) | Methods, Functional model equation | as printed |
+| `k_ag` (deltaV) | Monolix `log_delta_Vac_pop = 1` FIXED; Table 2 2.7 (fixed) | e = 2.718 /day |
+| `ke_s` (deltaS) | Monolix `log_delta_S_pop = -4.3` FIXED; text half-life 51 days | 0.01357 /day |
+| `lkab_s` (vartheta) | populationParameters.txt; Table 2 24.5 | exp(3.0836) = 21.8 |
+| `lke_ab` (deltaAb) | populationParameters.txt; Table 2 0.08 | 0.0820 /day |
+| `lfc_mem2`, `lfc_mem3` | populationParameters.txt; Table 2 7.1, 18.5 | 6.85, 18.4 |
+| `lneut` (gamma) | populationParameters.txt; Table 2 0.3 | 0.293 |
+| `lfneut_<variant>` (f_nu) | populationParameters.txt; Table 2 | see table below |
+| `lfneut_dose2`, `lfneut_dose3` (f2, f3) | populationParameters.txt; Table 2 8.2, 18.8 | 8.08, 18.2 |
+| `lgneut_<variant>` (g_nu) | populationParameters.txt; Table 2 | see table below |
+| IIV on vartheta, fM2, gamma | populationParameters.txt omegas (SD); Table 2 random effects | variance = SD^2 |
+| IIV on deltaAb, SD 0.02 fixed | Monolix project (not in Table 2) | variance 0.0004, fixed |
+| Residual SDs `addSd_log10_*` | populationParameters.txt a1-a8; Table 2 sigmas | additive on log10 |
+
+# Which parameter set: deposited run vs printed Table 2
+
+The deposited Monolix project (run 31 March 2023, Monolix 2021R2) is the one
+the authors' R scripts read to draw Figures 4 and 5 and to compute Table 4.
+Several of its estimates differ from the printed Table 2 by more than rounding
+(for example `f_Beta` 0.128 vs 0.2, `f_BA.1` 0.0069 vs 0.005, `vartheta` 21.8 vs
+24.5). The paper's own reported durations decide between them: the typical
+subject below is simulated with each set under the paper's schedule (doses at
+days 0, 27 and 269) and compared with the durations the paper reports for the
+mean parameter values.
+
+```{r durations-helpers}
+dose_times <- list(one = 0, two = c(0, 27), three = c(0, 27, 269))
+grid <- seq(0, 1300, by = 0.25)
+
+# One unit dose into antigen per injection. The model has eight error
+# endpoints, so each observation row nominates one with dvid; every marker
+# comes back as a column regardless.
+make_events <- function(ids, doses, times = grid) {
+  one <- rbind(
+    data.frame(time = doses, amt = 1, evid = 1L, cmt = "antigen", dvid = NA_integer_),
+    data.frame(time = times, amt = 0, evid = 0L, cmt = "antibody", dvid = 1L)
+  )
+  one <- one[order(one$time, -one$evid), ]
+  do.call(rbind, lapply(ids, function(i) cbind(id = i, one)))
+}
+
+# Days from the last injection until the marker last sits at or above
+# the threshold, on the solve grid (the paper's R scripts use the same rule:
+# the grid time after the last index at or above the threshold).
+time_below <- function(time, value, t_last, threshold) {
+  keep <- time >= t_last
+  time <- time[keep]
+  value <- value[keep]
+  idx <- which(value >= threshold)
+  if (length(idx) == 0L) {
+    return(0)
+  }
+  i <- max(idx)
+  if (i == length(time)) {
+    return(NA_real_)
+  }
+  time[i + 1L] - t_last
+}
+
+markers <- c(
+  "antibody", "ed50_d614g", "ed50_alpha", "ed50_beta", "ed50_delta",
+  "ed50_ba1", "ed50_ba2", "ed50_ba5"
+)
+```
+
+```{r typical-durations}
+table2_mod <- mod |>
+  rxode2::ini(
+    lkab_s = log(24.5), lke_ab = log(0.08), lfc_mem2 = log(7.1),
+    lfc_mem3 = log(18.5), lneut = log(0.3), lfneut_alpha = log(1.3),
+    lfneut_beta = log(0.2), lfneut_delta = log(0.3), lfneut_ba1 = log(0.005),
+    lfneut_ba2 = log(0.013), lfneut_ba5 = log(0.016), lfneut_dose2 = log(8.2),
+    lfneut_dose3 = log(18.8), lgneut_alpha = log(5.8), lgneut_beta = log(2.3),
+    lgneut_delta = log(1.1), lgneut_ba1 = log(13.5), lgneut_ba2 = log(5.4),
+    lgneut_ba5 = log(1.7)
+  )
+
+solve_typical <- function(m, doses) {
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(m), make_events(1L, doses)))
+}
+typ_dep <- solve_typical(mod, dose_times$three)
+typ_t2 <- solve_typical(table2_mod, dose_times$three)
+
+# Durations reported for the mean parameters (Abstract; Results 'Long-term
+# predictions'): ED50 undetectable is ED50 < 30 (the plotting scripts' LOD).
+reported <- tibble::tribble(
+  ~marker, ~threshold, ~reported_days,
+  "antibody", 264, 154,
+  "ed50_alpha", 30, 587,
+  "ed50_beta", 30, 348,
+  "ed50_ba1", 30, 256,
+  "ed50_ba5", 30, 173
+)
+dur <- reported |>
+  rowwise() |>
+  mutate(
+    deposited = time_below(typ_dep$time, typ_dep[[marker]], 269, threshold),
+    table2 = time_below(typ_t2$time, typ_t2[[marker]], 269, threshold)
+  ) |>
+  ungroup() |>
+  mutate(
+    pct_deposited = 100 * (deposited - reported_days) / reported_days,
+    pct_table2 = 100 * (table2 - reported_days) / reported_days
+  )
+stopifnot(nrow(dur) == 5L, !anyNA(dur$deposited))
+dur |>
+  dplyr::rename(
+    "Marker" = marker, "Threshold" = threshold,
+    "Paper (days)" = reported_days, "Deposited run (days)" = deposited,
+    "Table 2 (days)" = table2, "Deposited % diff" = pct_deposited,
+    "Table 2 % diff" = pct_table2
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # Deterministic typical-value solve: the deposited estimates reproduce every
+  # reported duration within 2% (realised 0.5-1.6%).
+  all(abs(dur$pct_deposited) < 2),
+  # Table 2 misses the Beta duration by about 14%; f_Beta = 0.2 cannot give
+  # the reported 348 days.
+  abs(dur$pct_table2[dur$marker == "ed50_beta"]) > 10
+)
+```
+
+The deposited estimates reproduce all five reported durations within 2%;
+Table 2 misses Beta by 14%, BA.5 by 10% and the anti-S IgG duration by 9%. The packaged
+model therefore uses the deposited run. The derived fold changes quoted in the
+Results text (for example `f3/f2 = 2.3` and `f3 g_BA.1 = 254`) were computed
+from Table 2 and are not reproduced exactly by the packaged values
+(`f3/f2 = 2.25`, `f3 g_BA.1 = 227`).
+
+# Typical trajectories (Figure 4)
+
+```{r fig4, fig.width = 7, fig.height = 5}
+typ_long <- typ_dep |>
+  dplyr::select(time, dplyr::all_of(markers)) |>
+  tidyr::pivot_longer(-time, names_to = "marker", values_to = "value") |>
+  dplyr::mutate(panel = ifelse(marker == "antibody", "anti-S IgG (BAU/mL)", "ED50"))
+
+ggplot(typ_long, aes(time, value, colour = marker)) +
+  geom_line() +
+  geom_hline(
+    data = data.frame(panel = c("anti-S IgG (BAU/mL)", "ED50"), y = c(264, 30)),
+    aes(yintercept = y), linetype = 2
+  ) +
+  scale_y_log10(limits = c(1, NA)) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Days since first injection", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+Replicates Figure 4 of Clairon 2023 (typical subject, doses at days 0, 27 and
+269; dashed lines are the 264 BAU/mL protection threshold and the ED50 LOD of
+30).
+
+# Population predictions (Figure 5 and Table 4)
+
+The paper's Figure 5 and Table 4 combine parameter uncertainty with
+between-subject variability. Here only between-subject variability is
+simulated (residual error removed), so the cohort quantiles are compared with
+the paper's central (50%) population quantiles.
+
+```{r cohort}
+rxode2::rxSetSeed(20231)
+n_sub <- 200L
+mod_nores <- rxode2::zeroRe(mod, which = "sigma")
+cohort <- lapply(names(dose_times), function(s) {
+  ev <- make_events(seq_len(n_sub), dose_times[[s]], times = seq(0, 1300, by = 1))
+  out <- as.data.frame(rxode2::rxSolve(mod_nores, ev))
+  out$scenario <- s
+  out$t_last <- max(dose_times[[s]])
+  out
+}) |>
+  dplyr::bind_rows()
+```
+
+```{r fig5a}
+# Proportion of subjects whose IgG exceeds 264 BAU/mL at some time after the
+# last injection (Results: 0% after one, 82% after two, 100% after three doses).
+reach <- cohort |>
+  dplyr::filter(time >= t_last) |>
+  dplyr::group_by(scenario, id) |>
+  dplyr::summarise(peak = max(antibody), .groups = "drop") |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(pct_above_264 = 100 * mean(peak > 264), .groups = "drop") |>
+  dplyr::mutate(paper_pct = c(one = 0, two = 82, three = 100)[scenario])
+knitr::kable(reach, digits = 1)
+
+stopifnot(
+  reach$pct_above_264[reach$scenario == "one"] < 10,
+  abs(reach$pct_above_264[reach$scenario == "two"] - 82) < 15,
+  reach$pct_above_264[reach$scenario == "three"] > 90
+)
+```
+
+```{r table4}
+three <- cohort |> dplyr::filter(scenario == "three")
+table4_targets <- tibble::tribble(
+  ~marker, ~threshold, ~paper_median,
+  "antibody", 100, 223,
+  "antibody", 264, 152,
+  "ed50_d614g", 30, 433,
+  "ed50_alpha", 30, 583,
+  "ed50_beta", 30, 343,
+  "ed50_delta", 30, 351,
+  "ed50_ba1", 30, 252,
+  "ed50_ba2", 30, 238,
+  "ed50_ba5", 30, 168
+)
+per_subject <- three |>
+  dplyr::group_by(id) |>
+  dplyr::group_modify(function(d, key) {
+    table4_targets |>
+      dplyr::rowwise() |>
+      dplyr::mutate(days = time_below(d$time, d[[marker]], 269, threshold)) |>
+      dplyr::ungroup()
+  }) |>
+  dplyr::ungroup()
+t4 <- per_subject |>
+  dplyr::group_by(marker, threshold, paper_median) |>
+  dplyr::summarise(
+    sim_median = median(days, na.rm = TRUE),
+    sim_q05 = quantile(days, 0.05, na.rm = TRUE),
+    sim_q95 = quantile(days, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim_median - paper_median) / paper_median)
+t4 |>
+  dplyr::rename(
+    "Marker" = marker, "Threshold" = threshold,
+    "Paper 50% quantile (days)" = paper_median,
+    "Simulated median (days)" = sim_median,
+    "Simulated 5th pct" = sim_q05, "Simulated 95th pct" = sim_q95,
+    "% diff (median)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  nrow(t4) == nrow(table4_targets),
+  # Centre of a 200-subject cohort: a wrong fold change or rate moves these
+  # medians by tens of percent.
+  abs(median(t4$pct_diff)) < 10,
+  max(abs(t4$pct_diff)) < 20
+)
+```
+
+Simulated medians are compared with the 50% population quantile of Table 4
+(the paper also folds parameter uncertainty into its quantiles, so its 5% and
+95% columns are wider and are not compared). The simulated medians run a few
+percent longer than Table 4, in line with the 1-2% excess of the typical-value
+durations above. The share of subjects reaching 264 BAU/mL after two doses
+is compared with the paper's 82% with a tolerance, because the paper's figure
+also includes parameter uncertainty.
+
+# External cohort (S1 Appendix D)
+
+S1 Appendix D predicts the anti-S IgG of a Canadian cohort (second dose at day
+97; third dose at the subject-weighted mean of the HCW and older-person median
+times, 193 days, with the second dose then at the weighted mean 88 days).
+
+```{r appendix-d}
+t2_hcw <- 97
+t2_w <- (81 * 97 + 56 * 76) / (81 + 56)
+t3_w <- (81 * 210 + 56 * 169) / (81 + 56)
+pre <- solve_typical(mod, c(0, t2_hcw))
+post <- solve_typical(mod, c(0, t2_w, t3_w))
+at <- function(d, t) log10(approx(d$time, d$antibody, xout = t)$y)
+appd <- tibble::tibble(
+  timepoint = c(
+    "One month after first dose", "One month after second dose",
+    "Two months after second dose", "One month after third dose",
+    "Three months after third dose", "Six months after third dose"
+  ),
+  paper_prediction = c(1.8, 2.7, 2.6, 3.3, 3.0, 2.4),
+  measured = c(1.9, 2.8, 2.5, 3.7, 3.3, 2.8),
+  simulated = c(
+    at(pre, 30), at(pre, t2_hcw + 30), at(pre, t2_hcw + 60),
+    at(post, t3_w + 30), at(post, t3_w + 90), at(post, t3_w + 180)
+  )
+)
+appd |>
+  dplyr::rename(
+    "Timepoint" = timepoint, "Paper prediction (log10 BAU/mL)" = paper_prediction,
+    "Measured" = measured, "Simulated" = simulated
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(appd$simulated - appd$paper_prediction) < 0.25))
+```
+
+The pre-third-dose predictions agree with the paper to 0.05 log10; after the
+third dose the packaged model sits 0.1-0.16 log10 below the paper's
+predictions, which Appendix D does not give enough schedule detail to resolve
+(the exact timepoints and the second-dose time used after the third dose are
+not stated).
+
+# PKNCA: anti-S IgG peak after each injection
+
+The paper reports no NCA; PKNCA summarises the typical IgG peak and its timing
+in each inter-dose interval of the three-dose schedule.
+
+```{r pknca}
+conc <- typ_dep |>
+  dplyr::filter(!is.na(antibody)) |>
+  dplyr::transmute(id = 1L, treatment = "three doses", time, Ab = antibody)
+doses <- data.frame(id = 1L, treatment = "three doses", time = c(0, 27, 269), amt = 1)
+o_conc <- PKNCA::PKNCAconc(conc, Ab ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 27, 269), end = c(27, 269, 1300),
+  cmax = TRUE, tmax = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  dplyr::select(start, end, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+# PKNCA reports tmax relative to the interval start, i.e. days after the dose.
+nca_tab |>
+  dplyr::rename(
+    "Interval start (day)" = start, "Interval end (day)" = end,
+    "Cmax (BAU/mL)" = cmax, "Tmax after the dose (day)" = tmax
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  nrow(nca_tab) == 3L,
+  all(diff(nca_tab$cmax) > 0)
+)
+```
+
+The peak rises after each injection (memory fold change fM2 and fM3), as in
+Figure 4A. Because the secreting cells decay slowly (half-life 51 days), IgG
+peaks about 25 days after the second and third injections, and after the first
+injection it is still rising when the second is given at day 27.
+
+# Assumptions and deviations
+
+* **Parameter values from the deposited Monolix run, not Table 2.** The
+  printed Table 2 differs from the authors' deposited estimation output for
+  several parameters and does not reproduce the durations the paper reports
+  (section above). The deposited `populationParameters.txt` values are used at
+  full precision; each `ini()` line also records the Table 2 value. The Methods
+  name Monolix 2022R1, while the deposited run is Monolix 2021R2.
+* **IIV on deltaAb.** The deposited project carries a log-normal random effect
+  on deltaAb with SD fixed at 0.02, which the paper does not list. It is kept
+  (variance 0.0004, fixed); its effect on simulations is negligible.
+* **Initial IgG 0.1 BAU/mL.** The paper states `Ab(t1) = 0`; the fitted
+  Monolix model starts at `A_0 = 0.1` (the plotting scripts use 0.01). The
+  fitted value is used; it is far below the IgG LOD of 6 BAU/mL.
+* **Antigen as a dosed state.** The authors reset the antigen to
+  `exp(-deltaV (t - tk))` at each injection. Here each injection adds a unit
+  bolus to `antigen`; with `deltaV = e` per day the residual antigen at the
+  next injection is below 1e-30, so the two forms coincide.
+* **Injection number.** The Monolix model switches regime when time exceeds the
+  second- or third-injection time; the packaged model uses `dosenum()`, which
+  counts the dose record itself. An observation at exactly an injection time
+  therefore takes the new regime's neutralization factor, while the Monolix
+  model takes the previous one (IgG is identical at that instant).
+* **Fourth and later doses** keep the third-dose memory and neutralization
+  factors, the conservative fourth-dose scenario of S1 Appendix E.
+* **Second-dose neutralization gain** is common to all variants: the
+  deposited project fixes every variant-specific second-dose term at 0, as the
+  paper states.
+* **Residual error** is additive on the log10 scale, encoded on `log10_*`
+  outputs with the printed SDs; linear-scale `antibody` and `ed50_*` are also
+  returned. The LOD censoring of the fit (IgG 6 BAU/mL; ED50 7.5 for D614G,
+  Alpha, Beta and Delta and 30 for the Omicron variants in the dataset) is a
+  property of the data, not of the model.
+* **Dose amount.** The rescaled antigen makes one injection `amt = 1`; the
+  paper does not state the vaccine dose in micrograms.

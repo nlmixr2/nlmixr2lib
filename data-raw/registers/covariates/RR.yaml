@@ -1,0 +1,17 @@
+names:
+- RR
+type: continuous
+scope: specific
+units: ms
+description: Time-varying ECG RR interval used inside the QT/RR correction factor
+  (RR/1000)^theta4.
+example_models: Davis_2008_maraviroc.R
+notes: 'Reference: continuous; the reference is read from the model equations Davis
+  2008 used observed RR intervals from the ECG recorder over each post-dose measurement
+  period (Methods ''Pharmacokinetics and pharmacodynamics''). The model normalises
+  by 1000 ms (corresponding to 60 beats/min) inside the correction factor; for a resting
+  adult at 65 bpm RR ~ 923 ms, at 60 bpm RR = 1000 ms, at 75 bpm RR = 800 ms. Time-varying
+  within and between treatment periods.'
+gloss: canonical for time-varying ECG RR interval used inside the QT/RR correction
+  factor^theta4
+section: Vital signs

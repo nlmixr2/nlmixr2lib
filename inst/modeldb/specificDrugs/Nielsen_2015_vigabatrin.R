@@ -280,7 +280,7 @@ Nielsen_2015_vigabatrin <- function() {
     # -- giving 3003, 3000 and 2998 mg respectively.
 
     # -- Box-Cox shape on the baseline-rate random effect (Equation 9) --
-    bc_shape <- 0.7450
+    boxcox_baseline_rate <- 0.7450
     label("Box-Cox shape parameter for the baseline-rate random effect, adult cohorts only (unitless)")
     # Table 3 'SHAPE - Adults' = 0.7450 (SE 0.1040). Applied to the ADULT data only: 'The
     # Box-Cox transformation in the random effects for lambda was not required for the
@@ -348,7 +348,7 @@ Nielsen_2015_vigabatrin <- function() {
     # Box-Cox transform of the baseline-rate random effect (Equation 9),
     # applied to the ADULT cohorts only; the pediatric branch keeps the
     # untransformed eta (Results, Time Effects).
-    eta_rbase_bc <- (exp(eta_rbase)^bc_shape - 1) / bc_shape
+    eta_rbase_bc <- (exp(eta_rbase)^boxcox_baseline_rate - 1) / boxcox_baseline_rate
     eta_rbase_eff <- (1 - peds) * eta_rbase_bc + peds * eta_rbase
 
     rbase <- exp(lrbase + e_age_rbase * (log(AGE) - log(24)) + eta_rbase_eff)

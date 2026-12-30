@@ -27,6 +27,11 @@ Tapani_2014_nicotinicAcid_rat_obese <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lgam",
+    "lsynt"
+  )
+
   compartmentData <- list(
     central = list(analyte = "nicotinic acid", units = "umol/kg", specimen = "plasma", verified = TRUE),
     nefa = list(analyte = "non-esterified fatty acids", units = "mmol/L", specimen = "plasma", verified = TRUE),

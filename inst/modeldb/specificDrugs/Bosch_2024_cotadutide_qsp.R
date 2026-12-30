@@ -63,6 +63,27 @@ Bosch_2024_cotadutide_qsp <- function() {
     "gip",
     "gip_per"
   )
+  paper_specific_parameters <- c(
+    "lbslgip",
+    "lbslglg",
+    "lbslglp",
+    "lbslins",
+    "lclgip",
+    "lclglg",
+    "lclins",
+    "lkaglc",
+    "lke0ins",
+    "lkelglc",
+    "lqgip",
+    "lqglc",
+    "lvcgip",
+    "lvcglc",
+    "lvcglg",
+    "lvcglp",
+    "lvcins",
+    "lvpgip",
+    "lvpglc"
+  )
 
   units <- list(
     time = "h",

@@ -114,12 +114,12 @@ Staudt_2023_voriconazole_rat <- function() {
     lvc <- log(1.15); label("Central volume of distribution V1, unbound (L)") # Table 1: V1 = 1.15 L (RSE 7%)
     lq <- log(2.69); label("Intercompartmental clearance central-peripheral Q1 (L/h)") # Table 1: Q1 = 2.69 (RSE 18%), unit printed as 'L'
     lvp <- log(0.37); label("Peripheral volume of distribution V2 (L)") # Table 1: V2 = 0.37 L (RSE 18%)
-    lclin <- log(0.81); label("Influx clearance central to brain extracellular fluid Qin (L/h)") # Table 1: Qin = 0.81 L/h (RSE 13%)
-    lclef <- log(0.634); label("Efflux clearance brain extracellular fluid to central Qout, healthy rats (L/h)") # Results after Eq 7 and Discussion: Qout = 0.634; Table 1: Qout = 0.63 L/h (RSE 13%)
-    lclef_infected <- log(0.388); label("Efflux clearance brain extracellular fluid to central Qout, C. neoformans-infected rats (L/h)") # Results after Eq 7 and Discussion: Qout,infected = 0.388; Table 1: Qout,infected = 0.38 L/h (RSE 36%)
-    lvecf <- fixed(log(0.00041)); label("Brain extracellular fluid volume V3 (L)") # Table 1: V3 = 0.00041 L FIX; Results: 'the interstitial physiological value [36]'
-    lqcsf <- log(0.33); label("Exchange clearance brain extracellular fluid to CSF Q4 (L/h)") # Table 1: Q4 = 0.33 L/h (RSE 19%)
-    lvcsf <- log(0.13); label("CSF volume of distribution V4 (L)") # Table 1: V4 = 0.13 L (RSE 17%)
+    lcl_brain_ecf_influx <- log(0.81); label("Influx clearance central to brain extracellular fluid Qin (L/h)") # Table 1: Qin = 0.81 L/h (RSE 13%)
+    lcl_brain_ecf_efflux <- log(0.634); label("Efflux clearance brain extracellular fluid to central Qout, healthy rats (L/h)") # Results after Eq 7 and Discussion: Qout = 0.634; Table 1: Qout = 0.63 L/h (RSE 13%)
+    lcl_brain_ecf_efflux_infected <- log(0.388); label("Efflux clearance brain extracellular fluid to central Qout, C. neoformans-infected rats (L/h)") # Results after Eq 7 and Discussion: Qout,infected = 0.388; Table 1: Qout,infected = 0.38 L/h (RSE 36%)
+    lv_brain_ecf <- fixed(log(0.00041)); label("Brain extracellular fluid volume V3 (L)") # Table 1: V3 = 0.00041 L FIX; Results: 'the interstitial physiological value [36]'
+    lq_brain_ecf_csf <- log(0.33); label("Exchange clearance brain extracellular fluid to CSF Q4 (L/h)") # Table 1: Q4 = 0.33 L/h (RSE 19%)
+    lv_csf <- log(0.13); label("CSF volume of distribution V4 (L)") # Table 1: V4 = 0.13 L (RSE 17%)
     fu <- fixed(0.35); label("Unbound fraction of voriconazole in rat plasma (fraction)") # Results after Eq 7: estimates 'divided by 0.35, the unbound fraction of the drug [22]'
 
     # Allometric exponents (Equation 1): 'k = 0.75 for maximum rate of
@@ -133,7 +133,7 @@ Staudt_2023_voriconazole_rat <- function() {
     etalkm ~ 0.1349 # Table 1: omega Km = 38 %CV -> log(0.38^2 + 1); shrinkage 5.8%
     etalvc ~ 0.0807 # Table 1: omega V1 = 29 %CV -> log(0.29^2 + 1); shrinkage 5.5%
     etalvp ~ 0.1980 # Table 1: omega V2 = 47 %CV -> log(0.47^2 + 1); shrinkage 26.7%
-    etalclef ~ 0.1418 # Table 1: omega Qout = 39 %CV -> log(0.39^2 + 1); shrinkage 20.1%
+    etalcl_brain_ecf_efflux ~ 0.1418 # Table 1: omega Qout = 39 %CV -> log(0.39^2 + 1); shrinkage 20.1%
 
     # Residual error: log-additive, 'described separately for plasma,
     # microdialysate and CSF data' (Methods 2.2), encoded as SDs on the log
@@ -157,25 +157,25 @@ Staudt_2023_voriconazole_rat <- function() {
     vc <- exp(lvc + etalvc) * allo_lin
     q <- exp(lq) * allo_lin
     vp <- exp(lvp + etalvp) * allo_lin
-    clin <- exp(lclin) * allo_lin
-    clef <- exp(lclef * (1 - DIS_INFECT_ACTIVE) + lclef_infected * DIS_INFECT_ACTIVE + etalclef) * allo_lin
-    vecf <- exp(lvecf) * allo_lin
-    qcsf <- exp(lqcsf) * allo_lin
-    vcsf <- exp(lvcsf) * allo_lin
+    cl_brain_ecf_influx <- exp(lcl_brain_ecf_influx) * allo_lin
+    cl_brain_ecf_efflux <- exp(lcl_brain_ecf_efflux * (1 - DIS_INFECT_ACTIVE) + lcl_brain_ecf_efflux_infected * DIS_INFECT_ACTIVE + etalcl_brain_ecf_efflux) * allo_lin
+    v_brain_ecf <- exp(lv_brain_ecf) * allo_lin
+    q_brain_ecf_csf <- exp(lq_brain_ecf_csf) * allo_lin
+    v_csf <- exp(lv_csf) * allo_lin
 
     # Equations 4-7 (unbound amounts). A1 = central, A2 = peripheral1,
     # A3 = brain_ecf, A4 = brain_csf.
-    d/dt(central) <- -q / vc * central - vmax * central / (km + central) + q / vp * peripheral1 + clef / vecf * brain_ecf - clin / vc * central
+    d/dt(central) <- -q / vc * central - vmax * central / (km + central) + q / vp * peripheral1 + cl_brain_ecf_efflux / v_brain_ecf * brain_ecf - cl_brain_ecf_influx / vc * central
     d/dt(peripheral1) <- -q / vp * peripheral1 + q / vc * central
-    d/dt(brain_ecf) <- -clef / vecf * brain_ecf + clin / vc * central + qcsf / vcsf * brain_csf - qcsf / vecf * brain_ecf
-    d/dt(brain_csf) <- -qcsf / vcsf * brain_csf + qcsf / vecf * brain_ecf
+    d/dt(brain_ecf) <- -cl_brain_ecf_efflux / v_brain_ecf * brain_ecf + cl_brain_ecf_influx / vc * central + q_brain_ecf_csf / v_csf * brain_csf - q_brain_ecf_csf / v_brain_ecf * brain_ecf
+    d/dt(brain_csf) <- -q_brain_ecf_csf / v_csf * brain_csf + q_brain_ecf_csf / v_brain_ecf * brain_ecf
 
     # Unbound plasma, unbound brain extracellular fluid (microdialysis) and
     # CSF. The CSF observations were total CSF concentrations fitted
     # directly to A4 / V4.
     Cu <- central / vc
-    Cbrain_ecf <- brain_ecf / vecf
-    Cbrain_csf <- brain_csf / vcsf
+    Cbrain_ecf <- brain_ecf / v_brain_ecf
+    Cbrain_csf <- brain_csf / v_csf
     # Observed plasma concentrations are total: 'the estimates were divided
     # by 0.35, the unbound fraction of the drug' (Results after Eq 7).
     Cc <- Cu / fu

@@ -1,0 +1,38 @@
+names:
+- CONMED_RTV
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving concomitant ritonavir (RTV), typically at low
+  "booster" doses (100 mg twice daily) as a pharmacokinetic enhancer of co-administered
+  HIV protease inhibitors or other CYP3A4-metabolised antiretrovirals; 0 = no ritonavir.
+  Ritonavir is a potent CYP3A4 inhibitor and P-glycoprotein modulator, so the indicator
+  flags reduced CYP3A4-mediated clearance (and potential bioavailability changes)
+  of the perpetrator-sensitive co-administered drug.
+reference_category: 0 (no concomitant ritonavir).
+source_aliases:
+- alias: PI
+  note: '`PI` / `PIs` -- used in `Csajka_2004_indinavir.R` (the dataset''s binary
+    protease-inhibitor / ritonavir-presence indicator; all 177 RTV-positive patients
+    in Csajka 2004 received ritonavir specifically, so the column captures concomitant
+    ritonavir).'
+  from: bullet
+example_models:
+- Csajka_2004_indinavir.R
+- Colombo_2006_atazanavir.R
+- Mukherjee_2018_amlodipine.R
+- Kengo_2025_atazanavir_a5231.R
+- Wang_2024_leritrelvir.R
+- Yao_2025_simnotrelvir_healthy.R
+- Huth_2022_remibrutinib.R
+- Alhadab_2020_venetoclax_ritonavir.R
+notes: Follows the `CONMED_*` concomitant-medication pattern (AED / AMIO / AZA / AZOLE
+  / CBZ / EFV / etc.). Use `CONMED_RTV` for the binary "is ritonavir co-administered"
+  question; for continuous ritonavir exposure as a covariate use the separate `AUC_RTV`
+  canonical (e.g. `Dickinson_2009_atazanavir.R`). The two canonicals are not synonyms
+  -- `AUC_RTV` carries dose-response information that a binary `CONMED_RTV` flag intentionally
+  collapses. Distinct from `CONMED_RIF_LPVR4`, which is a joint rifampicin + super-boosted-LPV/r
+  indicator.
+gloss: canonical for concomitant ritonavir (CYP3A4 inhibitor / PK-booster) coadministration
+  indicator
+section: Concomitant / prior medication

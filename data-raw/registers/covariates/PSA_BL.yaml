@@ -1,0 +1,41 @@
+names:
+- PSA_BL
+type: continuous
+scope: general
+units: ng/mL
+description: Subject's serum prostate-specific antigen (PSA) concentration at the
+  baseline / randomisation visit, before study treatment, carried into a model as
+  a time-fixed per-subject covariate; in Zou 2020, the last PSA measured before treatment
+  start. Used in benign prostatic hyperplasia (BPH) disease-progression and outcome
+  models, where baseline PSA is a surrogate for prostate size and a known risk factor
+  for acute urinary retention and BPH-related surgery, and in prostate-cancer PSA-dynamics
+  models, where it is both a per-subject regressor that seeds the PSA disease-progression
+  state (initial condition) and a covariate on a disease-progression parameter (`Zou_2020_leuprorelin.R`).
+source_aliases:
+- alias: B_PSA
+  note: '`B_PSA` -- D''Agate 2021 Supporting Information Figure S3 label (''PSA concentration
+    at baseline'').'
+  from: bullet
+- alias: BAS
+  note: '`BAS` -- used in `Zou_2020_leuprorelin.R` (Zou 2020 Eqs 2-3 and 17, ''BAS
+    is the baseline PSA'').'
+  from: bullet
+example_models:
+- DAgate_2021_bph_aurs_mbma.R
+- Zou_2020_leuprorelin.R
+notes: 'Reference: enters as a centred term in `DAgate_2021_bph_aurs_mbma.R`. Reference
+  value observed: 3.4 ng/mL (D''Agate 2021 pooled-population median). In `Zou_2020_leuprorelin.R`
+  it enters a parameter with power scaling `(PSA_BL / ref)^exponent` (reference 8.5
+  ng/mL, the cohort median) and seeds a state as the observed value itself. Member
+  of the `<X>_BL` per-subject-baseline family (`HGB_BL`, `INS_BL`, `FERRITIN_BL`,
+  `D25OH_BL`). It takes `_BL` rather than `_BASE` because the `<X>_BASE` pattern (e.g.
+  `WT_BASE`) is reserved for a baseline paired with a same-analyte time-varying covariate
+  column, whereas in `Zou_2020_leuprorelin.R` PSA is the model''s observable, not
+  a covariate; a time-varying PSA covariate (PSA as a driver in a survival model,
+  say) is a different column and needs a canonical of its own. The measured, unadjusted
+  pre-treatment value: 5-alpha-reductase inhibitors such as dutasteride roughly halve
+  PSA on treatment, and a model of on-treatment PSA as a time course must use a separate
+  time-varying column or an output state, never this one. Distinct from PSA as a modelled
+  tumour-marker output in prostate-cancer models (e.g. the `PSA` state of `vanHasselt_2015_eribulin.R`).'
+gloss: canonical for baseline serum prostate-specific antigen concentration
+section: Drug exposure metrics

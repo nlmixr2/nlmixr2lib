@@ -1,0 +1,411 @@
+---
+title: "Vixotrigine ambulatory blood pressure (Fong 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vixotrigine ambulatory blood pressure (Fong 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Fong_2019_vixotrigine_sbp"))$reference`
+* Article: <https://doi.org/10.1002/jcph.1298> (PMC6586067)
+
+Fong et al. (2019) evaluated the ambulatory blood pressure (ABP) effects of
+vixotrigine (formerly BIIB074 / CNV1014802), a state- and use-dependent Nav1.7
+sodium channel blocker in development for trigeminal neuralgia and other
+neuropathic pain conditions. In a phase 1 randomized, double-blind,
+placebo-controlled, 2-period crossover trial (NCT00955396), healthy normotensive
+adults received oral vixotrigine (400 mg twice daily in men; 300 mg twice daily
+in women) or matching placebo for 36 days per period, separated by a 7-day
+washout. Female participants also received a single 400 mg oral dose 7 days
+before Period 1 baseline to confirm exposure stayed below the preclinical AUC
+limit (97 ug*h/mL).
+
+Alongside non-compartmental PK analysis (WinNonlin v5, Table 2) and primary
+repeated-measures mixed-effects analysis of outpatient 24-h ABPM (Table 3),
+the authors fitted linear concentration-response models in NONMEM (`$PRED`,
+FOCE-I) relating paired inpatient ABPM systolic blood pressure (SBP) and
+diastolic blood pressure (DBP) directly to observed vixotrigine plasma
+concentrations (`3482` observations; placebo concentrations set to `0`):
+
+```
+BP = e0 + slope * CP_VIXOTRIGINE_NGML
+```
+
+In the source NONMEM analysis, the intercept `e0` (representing the typical
+placebo BP) carried an additive inter-individual random effect, the slope
+carried an exponential inter-individual random effect, and the final residual
+error model was additive (reducing the objective function value by 58.029
+points relative to an exponential residual error model). Because the paper and
+its supplement report SBP and DBP as two separate independent fits without
+shared random-effect covariance, they are packaged as two model files:
+
+| Model file | Output (`mmHg`) | `e0` (`mmHg`) | `slope` (`mmHg/(ng/mL)`) | Source |
+|---|---|---|---|---|
+| `Fong_2019_vixotrigine_sbp` | `sbp` | `118.0` | `0.000726` (95% CI `0.000387-0.00107`) | Slope printed in Results; `e0` back-solved from Discussion predictions |
+| `Fong_2019_vixotrigine_dbp` | `dbp` | `73.6` | `0.00111` (95% CI `0.000845-0.00137`) | Slope printed in Results; `e0` back-solved from Discussion predictions |
+
+Both models are PD-only: the user supplies vixotrigine plasma concentration in
+`CP_VIXOTRIGINE_NGML` (`ng/mL`). Neither the inter-individual variances
+(`$OMEGA`) nor the additive residual SD (`$SIGMA`) are printed numerically in
+the paper or supplement, so both packaged files are typical-value models with
+`addSd = fixed(0)`.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Fong_2019_vixotrigine_sbp"))$population
+str(pop[c("species", "n_subjects", "n_observations", "age_range", "weight_range", "sex_female_pct")])
+```
+
+Sixty healthy normotensive adults (24 women [40%], 36 men [60%]) aged 18-65
+years (mean 34.3 years, SD 11.63) were enrolled at a single clinical center in
+Buffalo, New York (Supplementary Table S2). Mean baseline body weight was
+78.35 kg (SD 13.679), mean height 169.9 cm (SD 9.23), and mean BMI 27.07
+kg/m^2 (SD 4.009; eligibility BMI 19-40 kg/m^2, weight >= 50 kg). Race and
+ethnicity were not tabulated. Ten participants withdrew prematurely (7 for
+adverse events, 2 at investigator discretion, 1 withdrew consent); 50 completed
+both treatment periods and 54 entered the repeat-dose safety and PK analysis
+populations (Supplementary Figure S1). Day 1 predose standing inpatient vital
+signs (Table 1, n = 54) were SBP 116.9 (SD 11.8) mmHg placebo / 117.1 (11.0)
+mmHg vixotrigine and DBP 78.6 (7.8) mmHg placebo / 77.5 (7.9) mmHg vixotrigine.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Fong_2019_vixotrigine_sbp.R` and
+`inst/modeldb/specificDrugs/Fong_2019_vixotrigine_dbp.R`, and summarized below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural equation (`sbp`, `dbp`) | `BP = e0 + slope * C` (`$PRED`) | Results p. 95; Supplementary Methods p. 1 |
+| SBP `slope` | `0.000726 mmHg/(ng/mL)` (95% CI `0.000387-0.00107`) | Results 'Ambulatory Blood Pressure Monitoring' p. 95 |
+| SBP `e0` | `118.0 mmHg` | Back-solved from Discussion p. 96 (`118.73` at `1000 ng/mL`, `119.45` at `2000 ng/mL`); cross-checked vs Supplementary Figure S2A |
+| DBP `slope` | `0.00111 mmHg/(ng/mL)` (95% CI `0.000845-0.00137`) | Results 'Ambulatory Blood Pressure Monitoring' p. 95 |
+| DBP `e0` | `73.6 mmHg` | Back-solved from Discussion p. 96 (`74.71` at `1000 ng/mL`, `75.82` at `2000 ng/mL`); cross-checked vs Supplementary Figure S2B |
+| IIV (`$OMEGA`) | Additive on `e0`, exponential on `slope`; numeric values unreported | Results p. 95; Supplementary Methods p. 1-2 (omitted; typical-value models) |
+| Residual error (`addSd`) | `fixed(0)` (additive model selected, OFV drop 58.029; SD unreported) | Supplementary Methods p. 2 |
+| Dataset size | `3482` paired observations (placebo `C = 0`) | Supplementary Methods p. 1 |
+| PK NCA summary | `Cmax`, `C12h`, `tmax`, `AUC0-12`, `AUC0-24`, `t1/2` | Table 2 p. 93 |
+
+```{r load-models}
+mod_sbp <- readModelDb("Fong_2019_vixotrigine_sbp")
+mod_dbp <- readModelDb("Fong_2019_vixotrigine_dbp")
+
+stopifnot(
+  inherits(rxode2::rxode(mod_sbp), "rxUi"),
+  inherits(rxode2::rxode(mod_dbp), "rxUi")
+)
+
+predict_bp <- function(mod, conc, out_col) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc) - 1,
+    evid = 0L,
+    amt = 0,
+    CP_VIXOTRIGINE_NGML = conc
+  )
+  as.data.frame(rxode2::rxSolve(mod, events = ev))[[out_col]]
+}
+```
+
+## Back-solving the intercepts from the Discussion predictions
+
+The main paper prints the linear slopes in Results (p. 95) and prints the
+model's typical predictions at `1000` and `2000 ng/mL` in Discussion (p. 96).
+Because `BP(C) = e0 + slope * C` is linear, each printed prediction directly
+determines `e0 = BP(C) - slope * C`:
+
+```{r backsolve}
+anchors <- tibble::tribble(
+  ~endpoint, ~conc, ~printed_bp, ~printed_slope,
+  "SBP",      1000,      118.73,       0.000726,
+  "SBP",      2000,      119.45,       0.000726,
+  "DBP",      1000,       74.71,       0.001110,
+  "DBP",      2000,       75.82,       0.001110
+) |>
+  dplyr::mutate(implied_e0 = printed_bp - printed_slope * conc)
+
+anchors |>
+  dplyr::mutate(implied_e0 = round(implied_e0, 4)) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Concentration (ng/mL)" = conc,
+    "Discussion prediction (mmHg)" = printed_bp,
+    "Printed slope (mmHg/(ng/mL))" = printed_slope,
+    "Implied e0 (mmHg)" = implied_e0
+  ) |>
+  knitr::kable(caption = "Intercepts implied by the Fong 2019 Discussion predictions at the printed slopes.")
+
+stopifnot(
+  max(abs(anchors$implied_e0[anchors$endpoint == "SBP"] - 118.0)) < 0.005,
+  max(abs(anchors$implied_e0[anchors$endpoint == "DBP"] - 73.6)) < 1e-12
+)
+```
+
+For DBP both anchors imply `e0 = 73.6000 mmHg` identically; for SBP they imply
+`118.004` and `117.998 mmHg`, uniquely identifying `e0 = 118.0 mmHg` to within
+the 0.005 mmHg rounding of the two-decimal Discussion figures.
+
+# Virtual cohort
+
+Because neither the inter-individual variability variances (`$OMEGA`) nor the
+additive residual error standard deviation (`$SIGMA`) are reported in Fong 2019
+or its supplement, both packaged models are deterministic typical-value models
+and no stochastic virtual cohort is simulated. Validation instead evaluates the
+models across (1) the exact concentration anchors in the Discussion, (2) the
+full `0-8800 ng/mL` concentration range of Supplementary Figure S2, and (3) the
+observed repeat-dose `C12h` and `Cmax` exposures of Table 2.
+
+# Simulation and validation gate: Discussion predictions
+
+```{r discussion-gate}
+gate <- anchors |>
+  dplyr::mutate(
+    model_bp = dplyr::if_else(
+      endpoint == "SBP",
+      predict_bp(mod_sbp, conc, "sbp"),
+      predict_bp(mod_dbp, conc, "dbp")
+    ),
+    diff = model_bp - printed_bp,
+    model_rounded = round(model_bp, 2)
+  )
+
+gate |>
+  dplyr::select(endpoint, conc, printed_bp, model_bp, diff) |>
+  dplyr::mutate(
+    model_bp = round(model_bp, 4),
+    diff = round(diff, 4)
+  ) |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Concentration (ng/mL)" = conc,
+    "Paper (mmHg)" = printed_bp,
+    "Packaged model (mmHg)" = model_bp,
+    "Difference (mmHg)" = diff
+  ) |>
+  knitr::kable(caption = "Packaged model predictions versus the Discussion values of Fong 2019 (p. 96).")
+
+stopifnot(
+  all(gate$model_rounded == gate$printed_bp),
+  max(abs(gate$diff)) < 0.005
+)
+```
+
+Every Discussion prediction is reproduced exactly to two decimal places
+(maximum absolute unrounded discrepancy `r round(max(abs(gate$diff)), 4)` mmHg).
+
+# Replicate published figures
+
+## Supplementary Figure S2 -- Inpatient ABPM SBP and DBP versus vixotrigine concentration
+
+Supplementary Figure S2 plots the `3482` paired inpatient ABPM measurements and
+the NONMEM population prediction lines over `0-8800 ng/mL` for SBP (Panel A)
+and DBP (Panel B). The maintainers digitized the population prediction lines
+from the published JPEG at `2000 ng/mL` intervals to cross-check the packaged
+models across the full observed concentration range.
+
+```{r supp-fig-s2, fig.cap = "Replicates Supplementary Figure S2 of Fong 2019: population predicted inpatient SBP (A) and DBP (B) versus vixotrigine plasma concentration (solid lines), compared with points digitized from the published population prediction lines (open circles) and the Discussion prediction anchors at 1000 and 2000 ng/mL (filled squares). Vertical dashed lines mark Day 14 geometric mean Cmax for women (300 mg BID, 4030 ng/mL) and men (400 mg BID, 4790 ng/mL) from Table 2."}
+conc_grid <- seq(0, 8800, by = 100)
+
+pred_curve <- dplyr::bind_rows(
+  data.frame(
+    panel = "A: Systolic Blood Pressure (mmHg)",
+    conc = conc_grid,
+    bp = predict_bp(mod_sbp, conc_grid, "sbp")
+  ),
+  data.frame(
+    panel = "B: Diastolic Blood Pressure (mmHg)",
+    conc = conc_grid,
+    bp = predict_bp(mod_dbp, conc_grid, "dbp")
+  )
+)
+
+# Points digitized by the maintainers from Supplementary Figure S2 JPEG
+# (purple population prediction lines at 2000 ng/mL steps).
+fig_s2_dig <- tibble::tribble(
+  ~panel,                                ~conc, ~bp_fig,
+  "A: Systolic Blood Pressure (mmHg)",       0,  116.95,
+  "A: Systolic Blood Pressure (mmHg)",    2000,  118.34,
+  "A: Systolic Blood Pressure (mmHg)",    4000,  119.83,
+  "A: Systolic Blood Pressure (mmHg)",    6000,  121.25,
+  "A: Systolic Blood Pressure (mmHg)",    8000,  122.73,
+  "B: Diastolic Blood Pressure (mmHg)",      0,   73.75,
+  "B: Diastolic Blood Pressure (mmHg)",   2000,   75.98,
+  "B: Diastolic Blood Pressure (mmHg)",   4000,   78.19,
+  "B: Diastolic Blood Pressure (mmHg)",   6000,   80.40,
+  "B: Diastolic Blood Pressure (mmHg)",   8000,   82.67
+)
+
+disc_pts <- anchors |>
+  dplyr::mutate(
+    panel = dplyr::if_else(
+      endpoint == "SBP",
+      "A: Systolic Blood Pressure (mmHg)",
+      "B: Diastolic Blood Pressure (mmHg)"
+    )
+  )
+
+ggplot(pred_curve, aes(x = conc, y = bp)) +
+  geom_vline(xintercept = c(4030, 4790), linetype = "dashed", colour = "grey60") +
+  geom_line(colour = "purple4", linewidth = 0.9) +
+  geom_point(data = fig_s2_dig, aes(y = bp_fig), shape = 1, size = 2.5, colour = "grey30") +
+  geom_point(data = disc_pts, aes(y = printed_bp), shape = 15, size = 2.2, colour = "firebrick") +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Vixotrigine Concentration (ng/mL)",
+    y = "Blood Pressure (mmHg)",
+    title = "Supplementary Figure S2 -- Population Concentration-BP Relationships"
+  ) +
+  theme_bw()
+
+s2_chk <- fig_s2_dig |>
+  dplyr::left_join(pred_curve, by = c("panel", "conc")) |>
+  dplyr::mutate(diff = bp - bp_fig)
+
+s2_slopes <- fig_s2_dig |>
+  dplyr::group_by(panel) |>
+  dplyr::summarise(
+    dig_slope = stats::coef(stats::lm(bp_fig ~ conc))[["conc"]],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    printed_slope = c(0.000726, 0.00111),
+    rel_diff_pct = 100 * (dig_slope - printed_slope) / printed_slope
+  )
+
+stopifnot(
+  # Both digitized slopes match the printed NONMEM slopes within 1%.
+  all(abs(s2_slopes$rel_diff_pct) < 1.0),
+  # Panel B matches within 0.25 mmHg across 0-8000 ng/mL; Panel A has a
+  # ~1.1 mmHg vertical offset in the art-redrawn JPEG relative to the
+  # Discussion numeric predictions (see Assumptions and deviations).
+  max(abs(s2_chk$diff[grepl("Diastolic", s2_chk$panel)])) < 0.25,
+  max(abs(s2_chk$diff[grepl("Systolic", s2_chk$panel)])) < 1.25
+)
+```
+
+Both digitized slopes match the printed NONMEM slopes within 1%
+(`r sprintf("%.6f", s2_slopes$dig_slope[1])` vs `0.000726 mmHg/(ng/mL)` for
+SBP; `r sprintf("%.6f", s2_slopes$dig_slope[2])` vs `0.001110 mmHg/(ng/mL)` for
+DBP). For DBP, the packaged line tracks Supplementary Figure S2B within
+`r round(max(abs(s2_chk$diff[grepl("Diastolic", s2_chk$panel)])), 2)` mmHg
+across the entire `0-8000 ng/mL` range. For SBP, the digitized line sits
+approximately `1.1 mmHg` below the Discussion-derived `e0 = 118.0 mmHg`
+(`116.95 mmHg` at `C = 0`); inspection of the published JPEG shows uneven
+y-axis tick spacing (`85.5-90.0` pixels per 20 mmHg, ~1 mmHg placement jitter
+from vector redrawing), so the exact Discussion predictions (`118.73` and
+`119.45 mmHg`) are treated as authoritative.
+
+# Clinical magnitude across Table 2 exposures and PKNCA note
+
+Fong 2019 analyzed vixotrigine pharmacokinetics by non-compartmental methods
+only (WinNonlin v5, Table 2), and no vixotrigine population PK model is
+currently in `nlmixr2lib`. Consequently, PKNCA validation on simulated PK
+trajectories does not apply to these PD-only models. Instead, the table below
+evaluates both models at the published geometric mean trough (`C12h`) and peak
+(`Cmax`) vixotrigine concentrations from Table 2 to quantify the predicted BP
+change across the clinical exposure range.
+
+```{r table2-exposures}
+t2_exp <- tibble::tribble(
+  ~regimen,                              ~day,      ~metric, ~conc,
+  "Female 400 mg single dose (n = 22)",  "Single",  "Cmax",   3780,
+  "Female 300 mg BID (n = 21)",          "Day 1",   "C12h",    746,
+  "Female 300 mg BID (n = 21)",          "Day 1",   "Cmax",   2570,
+  "Male 400 mg BID (n = 33)",            "Day 1",   "C12h",    889,
+  "Male 400 mg BID (n = 33)",            "Day 1",   "Cmax",   3210,
+  "Female 300 mg BID (n = 21)",          "Day 14",  "C12h",   1440,
+  "Female 300 mg BID (n = 21)",          "Day 14",  "Cmax",   4030,
+  "Male 400 mg BID (n = 33)",            "Day 14",  "C12h",   1590,
+  "Male 400 mg BID (n = 33)",            "Day 14",  "Cmax",   4790,
+  "Female 300 mg BID (n = 21)",          "Day 35",  "C12h",   1310,
+  "Female 300 mg BID (n = 21)",          "Day 35",  "Cmax",   3990,
+  "Male 400 mg BID (n = 33)",            "Day 35",  "C12h",   1460,
+  "Male 400 mg BID (n = 33)",            "Day 35",  "Cmax",   4410
+) |>
+  dplyr::mutate(
+    sbp = predict_bp(mod_sbp, conc, "sbp"),
+    delta_sbp = sbp - predict_bp(mod_sbp, rep(0, dplyr::n()), "sbp"),
+    dbp = predict_bp(mod_dbp, conc, "dbp"),
+    delta_dbp = dbp - predict_bp(mod_dbp, rep(0, dplyr::n()), "dbp")
+  )
+
+t2_exp |>
+  dplyr::mutate(dplyr::across(c(sbp, delta_sbp, dbp, delta_dbp), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Cohort / regimen" = regimen,
+    "Visit" = day,
+    "Metric" = metric,
+    "Geom. mean conc (ng/mL)" = conc,
+    "Pred. SBP (mmHg)" = sbp,
+    "Delta SBP (mmHg)" = delta_sbp,
+    "Pred. DBP (mmHg)" = dbp,
+    "Delta DBP (mmHg)" = delta_dbp
+  ) |>
+  knitr::kable(caption = "Model-predicted SBP and DBP at the published geometric mean vixotrigine exposures of Fong 2019 Table 2.")
+
+stopifnot(
+  all(t2_exp$delta_sbp > 0 & t2_exp$delta_sbp < 4),
+  all(t2_exp$delta_dbp > 0 & t2_exp$delta_dbp < 6)
+)
+```
+
+At steady-state repeat dosing (days 14 and 35), typical model-predicted BP
+increases relative to placebo are `0.95-1.15 mmHg` (SBP) and `1.45-1.76 mmHg`
+(DBP) at geometric mean trough (`1310-1590 ng/mL`), rising to `2.90-3.48 mmHg`
+(SBP) and `4.43-5.32 mmHg` (DBP) transiently at geometric mean `Cmax`
+(`3990-4790 ng/mL`). Because plasma concentrations spend most of the 12-h
+dosing interval well below `Cmax` (average concentration `AUC0-12 / 12` is
+`2283-2675 ng/mL`, giving average increases of `1.66-1.94 mmHg` SBP and
+`2.53-2.97 mmHg` DBP), these predictions agree closely with the paper's
+inpatient ABPM summary of 2.0-2.5 mmHg average change and overall noninferiority
+excluding a >= 5 mmHg 24-h BP effect.
+
+# Assumptions and deviations
+
+* **Typical-value models only.** Fong 2019 and its Online Supplementary
+  Material describe additive inter-individual variability on the intercept,
+  exponential inter-individual variability on the slope, and an additive
+  residual error model in NONMEM `$PRED` (FOCE-I), noting that all parameter
+  and omega confidence intervals excluded zero and that switching from
+  exponential to additive residual error dropped OFV by 58.029 points. However,
+  no numeric `$OMEGA` or `$SIGMA` estimates are reported anywhere in the paper
+  or supplement. No random effects are declared and `addSd` is encoded as
+  `fixed(0)` so downstream users are not misled by fabricated variances. Note
+  that the within-subject SDs quoted in Results (`SDw = 3.8 mmHg` for SBP and
+  `2.9 mmHg` for DBP) come from the primary outpatient 24-h ABPM ANOVA model,
+  not the inpatient NONMEM `$PRED` residual error, and are therefore not used.
+* **Back-solved intercepts (`e0`).** Neither intercept is printed in a
+  parameter table. Both are uniquely recovered from the authors' Discussion
+  predictions at `1000` and `2000 ng/mL` (`e0 = 118.0 mmHg` for SBP; `e0 = 73.6
+  mmHg` for DBP) and reproduce all four printed values to two decimal places.
+  The Discussion sentence prints `2000 mg/mL` as a typographical unit error
+  immediately after stating "doubling the vixotrigine concentration from 1000
+  to 2000 ng/mL"; `2000 ng/mL` is used.
+* **Supplementary Figure S2A offset.** Digitizing the published JPEG of
+  Supplementary Figure S2 yields an intercept of `73.75 mmHg` for DBP (matching
+  `73.6 mmHg` within 0.15 mmHg) and `116.95 mmHg` for SBP (~1.1 mmHg below
+  `118.0 mmHg`), while both digitized slopes match the printed slopes within
+  1%. Because the y-axis ticks in the published JPEG are unevenly spaced
+  (`85.5-90.0` pixels per 20 mmHg), the exact numeric Discussion predictions
+  are used for `e0`.
+* **PD-only models without PK driver.** Vixotrigine PK was characterized by NCA
+  only (Table 2, where the single-dose `AUC0-24 = 48,300 ng*h/mL` equals twice
+  `AUC0-12 = 24,200 ng*h/mL`, exceeding `AUC0-inf = 38,700 ng*h/mL`, reflecting
+  a 2 x `AUC0-12` convention across the table). Users must supply vixotrigine
+  plasma concentrations (`CP_VIXOTRIGINE_NGML`, `ng/mL`) externally.
+* **Errata check.** The PMC JATS full-text XML (`PMC6586067`) and Online
+  Supplementary Material carry no erratum or correction notices (checked
+  2026-12-25; live web search was not available in the build environment).

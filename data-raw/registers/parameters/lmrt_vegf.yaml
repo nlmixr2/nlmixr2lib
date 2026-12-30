@@ -1,0 +1,10 @@
+names:
+- lmrt_vegf
+type: paper-named-param
+role: Log-transformed VEGF mean residence time.
+example_models:
+- Hansson_2013a_sunitinib.R
+- Majid_2024_lenvatinib_biomarkers.R
+- Schindler_2017_axitinib_biomarkers_sld.R
+gloss: canonical log-transformed VEGF mean residence time
+section: Paper-named mechanistic parameters

@@ -1,0 +1,23 @@
+names:
+- DIS_OTHER_HEME
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with a hematologic malignancy other than the explicitly-modeled
+  sibling indications (typically pools some subset of MZL, FL, MCL, Richter's transformation,
+  or unclassified 'other'), 0 = one of the explicitly-modeled indications or the reference
+  disease. Time-fixed per subject. The exact composition of the pool is paper-specific
+  and must be documented in per-model `covariateData[[DIS_OTHER_HEME]]$notes`.
+reference_category: 0 (subject falls into one of the sibling indication indicators
+  or the reference; the reference disease is paper-defined -- for Kemal 2026 the reference
+  is CLL/SLL).
+example_models: Kemal_2026_nemtabrutinib.R
+notes: 'Different-composition pools do not share coefficients; every model that uses
+  `DIS_OTHER_HEME` must document the exact set of pooled diseases in `covariateData[[DIS_OTHER_HEME]]$notes`
+  so downstream users know what the coefficient represents. When a paper analyzes
+  MZL, FL, MCL, RT, or a specific ''other'' indication as its own indicator, register
+  a sibling per-disease canonical (e.g. `DIS_MZL`, `DIS_FL`, `DIS_MCL`, `DIS_RT`)
+  rather than reusing `DIS_OTHER_HEME`. Scope: specific because the pool composition
+  is paper-defined.'
+gloss: canonical for pooled 'other hematologic malignancy' indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,23 @@
+names:
+- STUDY_BAAZ2023_3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal from xenograft study 3 of the three pooled FaDu radiation
+  + radiosensitizer studies in Baaz 2023 (2 Gy radiation, and 2 Gy + Rs1 25, 50 or
+  100 mg/kg, 5 days a week for six weeks); 0 = study 1 or the other study. Subject-level
+  (time-fixed).
+reference_category: 0 (study 1, or the other non-reference study when its own indicator
+  is set).
+source_aliases:
+- alias: Study3
+  note: '`Study3` -- Baaz 2023 Eq. 14 indicator; Table 1 row ''Study 3''.'
+  from: bullet
+example_models: Baaz_2023_radiation_radiosensitizer_mouse.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family; siblings `STUDY_BAAZ2023_2`
+  and `STUDY_BAAZ2023_3`, with study 1 the reference. The source gives the studies
+  numbers only, so the id combines the first author, the year and the study number.
+  At most one indicator may be 1 per animal; the parameters they select carry the
+  paper-local levels `study1`, `study2`, `study3`.
+gloss: canonical for the Baaz 2023 FaDu xenograft study 3 indicator
+section: Formulation / assay / study

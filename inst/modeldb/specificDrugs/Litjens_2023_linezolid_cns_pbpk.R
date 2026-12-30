@@ -256,7 +256,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     lcl   <- fixed(log(3.95))  ; label("Total plasma clearance (L/h)")                             # Suppl. Table S2, Alffenaar 2010 adult MDR-TB arms: Cl 3.95; entered as Simcyp 'additional clearance'
 
     # ---- Blood binding (Supplementary Table S1, "Blood binding properties")
-    bp    <- fixed(0.603)      ; label("Blood:plasma concentration ratio (unitless)")                         # Suppl. Table S1: Blood-to-plasma ratio 0.603 [14, 15]
+    bpr    <- fixed(0.603)      ; label("Blood:plasma concentration ratio (unitless)")                         # Suppl. Table S1: Blood-to-plasma ratio 0.603 [14, 15]
     fu    <- fixed(0.69)       ; label("Fraction unbound in plasma (fraction)")                               # Suppl. Table S1: Fraction unbound in plasma 0.69 [14, 15]
 
     # ---- Brain model unbound fractions (Supplementary Table S1, "Brain model")
@@ -268,9 +268,9 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # and not changed for any multiple-dose simulation; PSC was assumed to be
     # half of PSB; PSE is large enough to represent "no barrier" between
     # brain mass and cranial CSF.
-    lpsb  <- fixed(log(1.0))   ; label("Permeability-surface-area product, blood-brain barrier (L/h)")            # Suppl. Table S1, BBB: PSB = 1.0, optimized [6]
-    lpsc  <- fixed(log(0.5))   ; label("Permeability-surface-area product, blood-cranial-CSF barrier (L/h)")      # Suppl. Table S1, Blood-cranial CSF barrier: PSC = 0.5, assumed half of PSB [7]
-    lpse  <- fixed(log(300))   ; label("Permeability-surface-area product, brain mass to cranial CSF (L/h)")      # Suppl. Table S1, Brain-CSF barrier: PSE = 300 [7]
+    lps_bbb  <- fixed(log(1.0))   ; label("Permeability-surface-area product, blood-brain barrier (L/h)")            # Suppl. Table S1, BBB: PSB = 1.0, optimized [6]
+    lps_blood_csf_barrier  <- fixed(log(0.5))   ; label("Permeability-surface-area product, blood-cranial-CSF barrier (L/h)")      # Suppl. Table S1, Blood-cranial CSF barrier: PSC = 0.5, assumed half of PSB [7]
+    lps_brain_csf  <- fixed(log(300))   ; label("Permeability-surface-area product, brain mass to cranial CSF (L/h)")      # Suppl. Table S1, Brain-CSF barrier: PSE = 300 [7]
 
     # ---- Blood-brain-barrier efflux transporters. In-vitro efflux
     # clearances were measured in-house in MDCKII-BCRP and MDCKII-P-gp
@@ -362,7 +362,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # state carries a blood (not plasma) concentration. Verscheijden 2019
     # S1 File line "Fubb = Fupl/1.09  # Fraction unbound blood (Fupl/BP)".
     # For linezolid B:P < 1 (drug excluded from erythrocytes), so fu_bb > fu.
-    fu_bb <- fu / bp
+    fu_bb <- fu / bpr
 
     # Paediatric permeability-surface-area products are scaled by the ratio
     # of brain volume to the adult reference brain (1.36 kg / 1.04 kg/L =
@@ -370,9 +370,9 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # blood-brain-barrier surface area to children.
     v_brain_ref <- 1.36 / 1.04
     ps_scale <- ifelse(paed, v_brain / v_brain_ref, 1)   # Verscheijden 2019 S2 Table, paediatric column: PSb = Vbrain/(1.36/1.04) * PSb_adult
-    psb <- exp(lpsb) * ps_scale
-    psc <- exp(lpsc) * ps_scale
-    pse <- exp(lpse)                                     # Verscheijden 2019 S2 Table: PSe = 300 in both columns (no barrier assumed)
+    ps_bbb <- exp(lps_bbb) * ps_scale
+    ps_blood_csf_barrier <- exp(lps_blood_csf_barrier) * ps_scale
+    ps_brain_csf <- exp(lps_brain_csf)                                     # Verscheijden 2019 S2 Table: PSe = 300 in both columns (no barrier assumed)
 
     # Whole-brain efflux-transporter clearance at the blood-brain barrier.
     # Litjens Suppl. File S2 Eq. S3: CLefflux,vivo = CLefflux,vitro * RAF,
@@ -387,7 +387,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # Concentrations. All states hold AMOUNT of linezolid (mg).
     # =======================================================================
     Cp    <- central / v_c        # plasma concentration (mg/L)
-    Cbla  <- Cp * bp              # arterial blood concentration entering the brain (mg/L)
+    Cbla  <- Cp * bpr              # arterial blood concentration entering the brain (mg/L)
     Cbb   <- brain_blood / v_bb   # brain blood concentration (mg/L)
     Cbm   <- brain_mass / v_bm    # brain mass concentration (mg/L)
     Cccsf <- csf_cranial / v_ccsf # cranial CSF concentration (mg/L)
@@ -411,20 +411,20 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
 
     # Verscheijden 2019 Eq. 2 (brain blood) + CLbout influx.
     d/dt(brain_blood) <- q_brain * (Cbla - Cbb) +
-      psb * (fu_br * Cbm - fu_bb * Cbb) +
-      psc * (fu_csf * Cccsf - fu_bb * Cbb) +
+      ps_bbb * (fu_br * Cbm - fu_bb * Cbb) +
+      ps_blood_csf_barrier * (fu_csf * Cccsf - fu_bb * Cbb) +
       q_ssink * Cscsf + q_csink * Cccsf +
       cl_bout * fu_br * Cbm
 
     # Verscheijden 2019 Eq. 3 (brain mass) - CLbout efflux.
-    d/dt(brain_mass) <- psb * (fu_bb * Cbb - fu_br * Cbm) +
-      pse * (fu_csf * Cccsf - fu_br * Cbm) -
+    d/dt(brain_mass) <- ps_bbb * (fu_bb * Cbb - fu_br * Cbm) +
+      ps_brain_csf * (fu_csf * Cccsf - fu_br * Cbm) -
       q_bulk * Cbm -
       cl_bout * fu_br * Cbm
 
     # Verscheijden 2019 Eq. 4 (cranial CSF).
-    d/dt(csf_cranial) <- pse * (fu_br * Cbm - fu_csf * Cccsf) +
-      psc * (fu_bb * Cbb - fu_csf * Cccsf) +
+    d/dt(csf_cranial) <- ps_brain_csf * (fu_br * Cbm - fu_csf * Cccsf) +
+      ps_blood_csf_barrier * (fu_bb * Cbb - fu_csf * Cccsf) +
       q_bulk * Cbm + q_sout * Cscsf -
       q_sin * Cccsf - q_csink * Cccsf
 

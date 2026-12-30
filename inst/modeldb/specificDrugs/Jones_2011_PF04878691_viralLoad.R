@@ -126,7 +126,7 @@ Jones_2011_PF04878691_viralLoad <- function() {
     # imax_signed = -imax_abs, so the log-transform applies to the
     # positive-only magnitude.
     # ----------------------------------------------------------------------
-    lbase_vl <- log(7.3);     label("Baseline HCV viral RNA at OAS fold change above baseline = 0 (log10 copies/mL)")                       # Table 4 (BASE = 7.3 log10 copies/mL, %CV 1.4)
+    lrbase_vl <- log(7.3);     label("Baseline HCV viral RNA at OAS fold change above baseline = 0 (log10 copies/mL)")                       # Table 4 (BASE = 7.3 log10 copies/mL, %CV 1.4)
     limax_vl <- log(2.7);     label("Magnitude of the maximum HCV viral RNA reduction; |Imax|, applied as -Imax_abs inside model() (log10 copies/mL)") # Table 4 (Imax = -2.7 log10 copies/mL, %CV 15)
     lvo50_vl <- log(3.6);     label("OAS fold change above baseline producing 50 percent of |Imax|; unitless fold change (unitless)")           # Table 4 (VO50 = 3.6, %CV 11)
     lgamma_vl <- log(0.68);   label("Sigmoidicity exponent on the OAS fold change in the viral-load inhibition function (unitless)") # Table 4 (gamma = 0.68, %CV 25)
@@ -206,14 +206,14 @@ Jones_2011_PF04878691_viralLoad <- function() {
     # the ODE could produce in early simulation time-steps (the power
     # gamma_vl = 0.68 is non-integer so a negative base would be invalid).
     # ----------------------------------------------------------------------
-    base_vl  <- exp(lbase_vl)
+    rbase_vl  <- exp(lrbase_vl)
     imax_vl  <- -exp(limax_vl + etalimax_vl)   # signed Imax: negative log10 copies/mL
     vo50_vl  <- exp(lvo50_vl + etalvo50_vl)
     gamma_vl <- exp(lgamma_vl)
 
     oas_fc_above <- max(oas / rbase_oas - 1, 0)
 
-    vload <- base_vl + imax_vl * oas_fc_above^gamma_vl /
+    vload <- rbase_vl + imax_vl * oas_fc_above^gamma_vl /
                        (vo50_vl^gamma_vl + oas_fc_above^gamma_vl)
 
     vload ~ add(addSd_vload)

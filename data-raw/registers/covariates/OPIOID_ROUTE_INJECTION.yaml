@@ -1,0 +1,21 @@
+names:
+- OPIOID_ROUTE_INJECTION
+type: binary
+scope: general
+units: (binary)
+description: 1 = injection (intravenous or other injection) was reported as the participant's
+  main route of opioid use at baseline, 0 = another main route (smoking, snorting,
+  oral or other). Subject-level, time-fixed substance-use-history flag.
+reference_category: 0 (non-injection main route).
+example_models:
+- Lohmer_2026_buprenorphine_opioidUse.R
+- Lohmer_2026_buprenorphine_craving.R
+notes: 'Describes how the participant used illicit opioids before treatment, not how
+  a study drug is administered: do not confuse with the `ROUTE_*` family, which encodes
+  the administration route of the modelled drug. General scope because the main route
+  of use is a standard opioid-use-disorder severity descriptor. The main route is
+  a single choice per participant, so it is a binary flag rather than one indicator
+  per route; a source that models smoking or snorting separately should register `OPIOID_ROUTE_<ROUTE>`
+  siblings with the same convention.'
+gloss: canonical for injection as the main route of illicit opioid use indicator
+section: Lifestyle / medical history

@@ -1,0 +1,29 @@
+names:
+- SPECIES_SHEEP
+type: binary
+scope: general
+scope_qualifier: sheep are a standard food-animal and large-animal-surgery species
+  and recur in antiparasitic, antimicrobial, and residue-depletion pharmacokinetics.
+units: (binary)
+description: 1 = the subject is a domestic sheep (*Ovis aries*), including lambs;
+  0 = the subject belongs to another species in the same model. Time-fixed per subject.
+  A small-ruminant member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT`
+  for the family conventions.
+reference_category: 0 (not a sheep; in a model whose reference species is human, all
+  `SPECIES_*` indicators equal to 0 selects the human parameter set).
+source_aliases:
+- alias: SPECIES
+  note: '`SPECIES` (categorical column, level "sheep" / "ewe" / "lamb") -- decomposed
+    into a binary indicator. Used in `Cheng_2026_levamisole_2cm.R` / `Cheng_2026_levamisole_mpbpk.R`.'
+  from: bullet
+example_models:
+- Cheng_2026_levamisole_2cm.R
+- Cheng_2026_levamisole_mpbpk.R
+notes: Lambs are recorded under this indicator rather than a separate canonical, because
+  body weight -- already carried as `WT` -- is the covariate that distinguishes them;
+  a model that needs a maturation effect distinct from body size should add an age
+  covariate rather than a second species indicator. See `SPECIES_GOAT` Notes for why
+  goats and sheep are kept as separate indicators.
+gloss: canonical for domestic sheep species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)

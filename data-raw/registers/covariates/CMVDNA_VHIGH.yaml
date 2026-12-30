@@ -1,0 +1,28 @@
+names:
+- CMVDNA_VHIGH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = baseline plasma cytomegalovirus DNA concentration `>= 91 000 IU/mL`,
+  0 = below it. The top stratum of the SOLSTICE trial's three-level central-laboratory
+  stratification (low < 9100, intermediate >= 9100 to < 91 000, high >= 91 000 IU/mL).
+reference_category: 0 (baseline CMV DNA < 91 000 IU/mL).
+source_aliases:
+- alias: High
+  note: '`High` -- the ''Baseline CMV DNA levels'' sub-row in Song 2024 Tables 4 and
+    6. The cut-point is not printed in Song 2024; it is printed in the SOLSTICE primary
+    publication it cites (Avery 2022 Clin Infect Dis Table 1, ''High (>= 91 000 IU/mL)''),
+    whose maribavir-arm counts (153 / 68 / 14) match Song 2024 Table 4 (151 / 66 /
+    14 of the 231 with PK).'
+  from: bullet
+example_models: Song_2024_maribavir_te_resistance.R
+notes: '**Nested inside `CMVDNA_HIGH`**: `CMVDNA_VHIGH = 1` implies `CMVDNA_HIGH =
+  1`. A three-level categorical (low / intermediate / high, reference low) is therefore
+  encoded with the two nested columns as `b_int * (CMVDNA_HIGH - CMVDNA_VHIGH) + b_high
+  * CMVDNA_VHIGH`, and a model that pools intermediate with high uses `CMVDNA_HIGH`
+  alone. **Do not confuse with Sun 2025''s ''High''**, which is the `>= 9100 IU/mL`
+  cut carried by `CMVDNA_HIGH`: the same printed word names different thresholds in
+  the AURORA and SOLSTICE trials. 14 of 231 SOLSTICE patients (6%) were positive.
+  CMV DNA thresholds are assay- and laboratory-dependent. Scope: specific.'
+gloss: canonical for very high (>= 91 000 IU/mL) baseline plasma CMV DNA load indicator
+section: Infectious disease

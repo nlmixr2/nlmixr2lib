@@ -41,7 +41,6 @@ Kratochwil_2021_petesicatib <- function() {
       description = "Administered petesicatib dose level for the current dose record",
       units = "mg",
       type = "continuous",
-      reference_category = "10 mg (fasted proximal bioavailability fixed to 1 at 10 mg)",
       notes = paste(
         "Per-record dose in mg (source column DOSE). Drives the fasted",
         "bioavailability: 1 mg and 3 mg each have an estimated proximal",
@@ -54,7 +53,8 @@ Kratochwil_2021_petesicatib <- function() {
         "10-600 mg were studied fasted; the stream defines the low-dose",
         "branch only at exactly 1 and 3 mg, so doses between 3 and 10 mg",
         "are outside the model (here DOSE < 2 takes the 1 mg value and",
-        "2 <= DOSE < 10 the 3 mg value). Supply DOSE on the dose rows."
+        "2 <= DOSE < 10 the 3 mg value). Supply DOSE on the dose rows.",
+        "Reference: 10 mg (fasted proximal bioavailability fixed to 1 at 10 mg)."
       ),
       source_name = "DOSE"
     )
@@ -132,7 +132,7 @@ Kratochwil_2021_petesicatib <- function() {
 
     # Residual error: log-transform-both-sides, Y = log(F) + W * EPS, SIGMA 1 FIX
     expSd <- 0.244; label("Log-scale residual SD, fasted data and fed data > 2 h after the first dose (unitless)") # Table 1 'Proportional (fasted and time after first dose > 2 hr in fed condition)' = 24.4%; stream THETA(8) W1
-    expSdEarlyFed <- 1.99; label("Log-scale residual SD, fed data <= 2 h after the first dose (unitless)") # Table 1 'Proportional (time after first dose <= 2 hr in fed condition)' = 199%; stream THETA(13) W2
+    expSd_early_fed <- 1.99; label("Log-scale residual SD, fed data <= 2 h after the first dose (unitless)") # Table 1 'Proportional (time after first dose <= 2 hr in fed condition)' = 199%; stream THETA(13) W2
   })
 
   model({
@@ -203,7 +203,7 @@ Kratochwil_2021_petesicatib <- function() {
 
     t_first_dose <- tafd()
     early_fed <- FED * (t_first_dose <= 2)
-    expSdObs <- expSd * (1 - early_fed) + expSdEarlyFed * early_fed
+    expSdObs <- expSd * (1 - early_fed) + expSd_early_fed * early_fed
     Cc ~ lnorm(expSdObs)
   })
 }

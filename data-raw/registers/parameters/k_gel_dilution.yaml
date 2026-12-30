@@ -1,0 +1,13 @@
+names:
+- k_gel_dilution
+type: paper-named-param
+role: 'First-order rate constant (1 / time) at which drug leaves every slab of a topical
+  gel by dilution into mucosal secretions and by leakage out of the application site,
+  applied uniformly to the gel layer of a diffusion model (`- k_gel_dilution * gel_slab<i>`).
+  It is a loss from the formulation, not an absorption route: the drug it removes
+  never reaches the tissue.'
+example_models: Gao_2013_tenofovir_vaginal_gel.R
+notes: Registered 2026-12-26. Distinct from the transfer rate constants of the barrier
+  itself, which move drug into the mucosa rather than out of the system.
+gloss: canonical first-order dilution and leakage loss rate of a topical gel
+section: Paper-named mechanistic parameters

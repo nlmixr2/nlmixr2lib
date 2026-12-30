@@ -1,0 +1,32 @@
+names:
+- CONMED_RIFAMPICIN_SD
+- CONMED_RIFAMPICIN_MD
+type: binary
+scope: general
+units: (binary)
+description: 'A mutually exclusive pair splitting concomitant rifampicin coadministration
+  into its two mechanistically opposite phases. `CONMED_RIFAMPICIN_SD` = 1 on records
+  where a **single** rifampicin dose has been given, the phase dominated by acute
+  OATP1B1 (and OATP1B3) inhibition, which *raises* victim exposure. `CONMED_RIFAMPICIN_MD`
+  = 1 on records after **multiple** rifampicin doses, the phase dominated by CYP3A4
+  (and P-gp) induction, which *lowers* victim exposure. Both are 0 when no rifampicin
+  is given. Per-dose-record rather than per-subject: a subject in a fixed-sequence
+  DDI study carries `_SD` on the single-dose occasion and `_MD` on the multiple-dose
+  occasion. A record with both set to 1 is not a valid state.'
+reference_category: 0 for both (no concomitant rifampicin).
+example_models:
+- Schlachter_2026_atogepant.R
+- Scotcher_2021_gadoxetate_rat_pbpk.R
+- HernandezLozano_2019_erlotinib_3c_aif.R
+notes: 'Registered as a pair rather than as qualifiers on a single indicator because
+  the two phases act in **opposite directions**: pooling them into one [[CONMED_RIFAMPICIN]]
+  column would average a 1.82-fold induction against a 2.4-fold inhibition and destroy
+  both effects. Use the unqualified [[CONMED_RIFAMPICIN]] when a paper reports only
+  the steady-state induction effect (the common case) and reserve this pair for papers
+  that resolve the acute inhibition phase separately, which requires a dedicated single-dose-plus-multiple-dose
+  DDI design. Shape precedent: the [[CONMED_PANCRELIPASE_PRE30]] / `_POST30` / `_POST60`
+  dose-timing qualifier family. The INN spelling `RIFAMPICIN` is used in preference
+  to the US `rifampin` for consistency with the existing [[CONMED_RIFAMPICIN]] entry.'
+gloss: canonical for the single-dose and multiple-dose concomitant rifampicin states,
+  carried as separate indicators
+section: Molecule-level physicochemical / developability attributes

@@ -74,12 +74,12 @@ Sang_2021_doxorubicin_human_qsp <- function() {
       notes = "Time-fixed. Table 1 human value 70 (CV 30%; unit printed as beats/h). Initial condition of the HR state.",
       source_name = "HR0"
     ),
-    MAP_BL = list(
+    MEAN_ARTERIAL_PRESSURE_BL = list(
       description = "Baseline (pre-treatment) mean arterial pressure",
       units = "mmHg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Baseline TPR = MAP_BL / (HR_BL * SV_BL). Table 1 gives TPR0 0.02 (healthy) / 0.025 (diseased) mmHg*min/mL; the healthy typical MAP is 70 * 0.02 * 65 = 91 mmHg, as stated in the Methods.",
+      notes = "Time-fixed. Baseline TPR = MEAN_ARTERIAL_PRESSURE_BL / (HR_BL * SV_BL). Table 1 gives TPR0 0.02 (healthy) / 0.025 (diseased) mmHg*min/mL; the healthy typical MAP is 70 * 0.02 * 65 = 91 mmHg, as stated in the Methods.",
       source_name = "MAPbase (derived from HR0 * TPR0 * SV0)"
     )
   )
@@ -121,7 +121,7 @@ Sang_2021_doxorubicin_human_qsp <- function() {
 
     # Parameters kept constant across species
     lfb0 <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Table 1 FB_MAP_0 human 2.9e-3 ('Constant across species')
-    e_bslmap_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Eq. 8, fixed exponent -1.98 (Snelder 2014)
+    e_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Eq. 8, fixed exponent -1.98 (Snelder 2014)
     lauc50_ep <- fixed(log(1390)); label("Heart AUC at half-maximal bioenergy-production impairment, AUC50_EP (ug*h/mL)") # Table 1 AUC50_EP human 1390 ('Constant across species'; unit printed as mg*h/mL)
     hill_ep <- fixed(3); label("Hill coefficient of the bioenergy-production effect (unitless)") # Results 'bioenergy production (h = 3)'
 
@@ -151,13 +151,13 @@ Sang_2021_doxorubicin_human_qsp <- function() {
     # Baselines; 106.596 mmHg is the Eq. 8 reference MAP of the rat code,
     # which Table 1 does not list among the rescaled parameters.
     sv_bl <- LVEDV_BL - LVESV_BL
-    tpr_bl <- MAP_BL / (HR_BL * sv_bl)
-    fb_map <- exp(lfb0) * (MAP_BL / 106.596)^e_bslmap_fb
+    tpr_bl <- MEAN_ARTERIAL_PRESSURE_BL / (HR_BL * sv_bl)
+    fb_map <- exp(lfb0) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^e_mean_arterial_pressure_bl_fb
 
-    kin_sv <- kout_sv * sv_bl / (1 - fb_map * MAP_BL)
-    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MAP_BL)
-    kin_hr <- kout_hr * HR_BL / (1 - fb_map * MAP_BL)
-    kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MAP_BL)
+    kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_hr <- kout_hr * HR_BL / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
 
     # Cumulative heart AUC from the supplied heart concentration
     d/dt(auc_heart) <- CEFFECT

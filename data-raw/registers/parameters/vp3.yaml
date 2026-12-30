@@ -1,0 +1,10 @@
+names:
+- vp3
+type: bare-pk
+role: Apparent third-peripheral volume in 4-compartment popPK models (volume).
+example_models:
+- Schmitt_2018_vinflunine.R
+- Li_2017_brentuximab.R
+- Weatherley_2009_maraviroc_iv.R
+gloss: canonical bare third peripheral volume
+section: Bare structural PK parameters

@@ -1,0 +1,521 @@
+---
+title: "Succinylated gelatin, Gelofusine 4% (Balan 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Succinylated gelatin, Gelofusine 4% (Balan 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Balan_2025_succinylatedGelatin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Balan_2025_succinylatedGelatin"))$description`
+* Article: [Clin Pharmacokinet. 2025;64(4):599-610](https://doi.org/10.1007/s40262-025-01500-9)
+  (open access, CC BY-NC 4.0; the supplementary file holds the individual
+  hemoglobin, plasma dilution and noradrenaline-rate data)
+
+Gelofusine 4% is a succinylated-gelatin colloid plasma substitute. Balan and
+colleagues infused 10 mL/kg over 30 min at the start of open vascular surgery
+and described the resulting hemodilution with *volume kinetics*: a two-volume
+model in which the "dose" is the infused fluid volume, the states are the
+volume expansions of a central fluid space (Vc, the plasma) and an
+extravascular space (Vt), and the observation is the hemoglobin-derived plasma
+dilution. Because plasma dilution is the volume expansion of Vc divided by the
+baseline Vc, it plays the role of a concentration and is the model's `Cc`
+output.
+
+# Population
+
+Fifteen adults (11 men, 4 women; age 64 +/- 9 years, range 41-79; weight
+80 +/- 15 kg, range 50-100) undergoing open vascular surgery (femoral or
+carotid endarterectomy, bypass surgery, embolectomy, varicose vein removal) in
+a single centre in Bucharest, Romania, between January and March 2024. All but
+one were ASA class III and two operations were emergencies (Balan 2025
+Tables 1-2). The infused volume was 807 +/- 148 mL. Anaesthesia was induced
+with propofol / fentanyl / rocuronium and maintained with sevoflurane; no
+other fluid was given during the 180-min study. Eight patients received a
+noradrenaline infusion to keep the mean arterial pressure above 65-70 mmHg
+(3.8 +/- 2.7 ug/min, maximum 15). The analysis used 280 plasma dilution values
+(19 per patient).
+
+The same information is available programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Balan_2025_succinylatedGelatin"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(central)` = Ro - k12 (vc - Vc) + k21 (vt - Vt) - k10 (vc - Vc) | -- | Eq. 4 |
+| `d/dt(peripheral1)` = k12 (vc - Vc) - k21 (vt - Vt) | -- | Eq. 5 |
+| `d/dt(urine)` = k10 (vc - Vc) (modelled elimination) | -- | Eq. 6 |
+| `Cc` = plasma dilution = (vc - Vc) / Vc | -- | Eq. 7 and text above it |
+| `lvc` (tvVc) | 2.16 L | Table 3 |
+| `lk12` (tvk12) | 1.57 x 10^-3 1/min | Table 3 |
+| `lk21` (tvk21) | 0.66 x 10^-3 1/min | Table 3 |
+| `lkel` (tvk10) | 5.97 x 10^-3 1/min | Table 3 |
+| `e_dose_norepinephrine_ugmin_kel` | 0.33 per ug/min | Table 3, row k10 / NA rate |
+| `e_dose_norepinephrine_ugmin_k12` | 1.23 per ug/min | Table 3, row k12 / NA rate |
+| `e_dose_norepinephrine_ugmin_k21` | 5.80 per ug/min | Table 3, row k21 / NA rate |
+| `e_dose_norepinephrine_ugmin_vc` | -0.027 per ug/min | Table 3, row Vc / NA rate |
+| `e_wt_vc` | 0.55 | Table 3, row Vc / Body weight |
+| Linear noradrenaline model, centred on 0 ug/min; power weight model, centred on 80 kg | -- | Table 3 footnote |
+| `addSd` | fixed(0) | not reported |
+| Baseline Vt = Vc k12 / k21 (derived output `vp`) | 5.14 L = 64.2 mL/kg at 80 kg | Results, Kinetic Analysis |
+
+# Typical-value checks against the text
+
+The text gives three numbers that follow directly from the typical values:
+the elimination half-life (115 min), its value at a noradrenaline rate of
+3 ug/min (60 min, -48%) and the baseline extravascular volume (64.2 mL/kg).
+
+```{r text_checks}
+mod <- readModelDb("Balan_2025_succinylatedGelatin")
+ui <- rxode2::rxode(mod)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+kel0 <- exp(th[["lkel"]])
+kel3 <- kel0 * (1 + th[["e_dose_norepinephrine_ugmin_kel"]] * 3)
+vt_mlkg <- 1000 * exp(th[["lvc"]]) * exp(th[["lk12"]]) / exp(th[["lk21"]]) / 80
+tibble::tibble(
+  Quantity = c(
+    "Elimination half-life, no noradrenaline (min)",
+    "Elimination half-life, noradrenaline 3 ug/min (min)",
+    "Baseline extravascular volume at 80 kg (mL/kg)"
+  ),
+  Paper = c(115, 60, 64.2),
+  Model = c(log(2) / kel0, log(2) / kel3, vt_mlkg)
+) |>
+  mutate(Model = signif(Model, 3)) |>
+  knitr::kable(caption = "Typical-value quantities reported in the Results text.")
+```
+
+The half-life at 3 ug/min is 58 min with the rounded Table 3 slope (0.33),
+against the 60 min quoted in the text; a slope of about 0.31 would give 60 min,
+which is inside the reported 95% CI (0.29-0.37).
+
+# Replicate Figure 3: effect of noradrenaline on fluid distribution
+
+Figure 3 shows the modelled volume in Vc, the eliminated volume and the volume
+in the extravascular space for 800 mL infused over 30 min, without
+noradrenaline and with noradrenaline at 3 or 6 ug/min "administered throughout
+the experiment". The virtual patient weighs 80 kg (the median).
+
+```{r fig3_sim}
+fig3_events <- function(ne) {
+  dose <- data.frame(
+    id = 1L, time = 0, evid = 1L, amt = 800, rate = 800 / 30, cmt = "central"
+  )
+  obs <- data.frame(
+    id = 1L, time = seq(0, 180, by = 1), evid = 0L, amt = 0, rate = 0,
+    cmt = "central"
+  )
+  ev <- bind_rows(dose, obs)
+  ev$WT <- 80
+  ev$DOSE_NOREPINEPHRINE_UGMIN <- ne
+  ev
+}
+fig3 <- bind_rows(lapply(c(0, 3, 6), function(ne) {
+  s <- as.data.frame(rxode2::rxSolve(mod, fig3_events(ne)))
+  s$ne <- paste(ne, "ug/min")
+  s
+}))
+fig3_long <- fig3 |>
+  select(time, ne, central, urine, peripheral1) |>
+  pivot_longer(c(central, urine, peripheral1), names_to = "state", values_to = "volume") |>
+  mutate(state = factor(
+    state,
+    levels = c("central", "urine", "peripheral1"),
+    labels = c("A: volume in Vc (mL)", "B: eliminated volume (mL)", "C: volume in extravascular space (mL)")
+  ))
+ggplot(fig3_long, aes(time, volume, colour = ne, linetype = ne)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~state, scales = "free_y") +
+  labs(x = "Time (min)", y = "Volume (mL)", colour = "Noradrenaline", linetype = "Noradrenaline") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+*Replicates Figure 3 of Balan 2025.*
+
+```{r fig3_table}
+fig3_digitised <- tibble::tribble(
+  ~ne, ~quantity, ~figure,
+  "0 ug/min", "Vc peak (mL)", 715,
+  "0 ug/min", "Vc at 180 min (mL)", 235,
+  "0 ug/min", "Eliminated at 180 min (mL)", 455,
+  "0 ug/min", "Extravascular at 180 min (mL)", 112,
+  "3 ug/min", "Vc peak (mL)", 625,
+  "3 ug/min", "Vc at 180 min (mL)", 115,
+  "3 ug/min", "Eliminated at 180 min (mL)", 600,
+  "3 ug/min", "Extravascular peak (mL)", 122,
+  "6 ug/min", "Vc peak (mL)", 565,
+  "6 ug/min", "Vc at 180 min (mL)", 75,
+  "6 ug/min", "Eliminated at 180 min (mL)", 685,
+  "6 ug/min", "Extravascular peak (mL)", 125
+)
+fig3_model <- fig3 |>
+  group_by(ne) |>
+  summarise(
+    `Vc peak (mL)` = max(central),
+    `Vc at 180 min (mL)` = central[time == 180],
+    `Eliminated at 180 min (mL)` = urine[time == 180],
+    `Extravascular at 180 min (mL)` = peripheral1[time == 180],
+    `Extravascular peak (mL)` = max(peripheral1),
+    .groups = "drop"
+  ) |>
+  pivot_longer(-ne, names_to = "quantity", values_to = "model")
+fig3_digitised |>
+  left_join(fig3_model, by = c("ne", "quantity")) |>
+  mutate(model = round(model), `% diff` = round(100 * (model - figure) / figure)) |>
+  rename(Noradrenaline = ne, Quantity = quantity, `Figure 3 (digitised)` = figure, Model = model) |>
+  knitr::kable(caption = "Figure 3 values read off the published figure by the maintainers versus the packaged model.")
+```
+
+Without noradrenaline the model reproduces Figure 3 closely: a peak expansion
+of Vc of about 716 mL at the end of the infusion (the text reports a mean
+maximum of 706 mL for the observed 807 mL mean dose), and 452 mL eliminated by
+180 min, which is the modelled elimination the text reports (452 mL versus a
+measured urine output of 318 mL). About 14% of the infused volume is in the
+extravascular space at 180 min (text: 15%). With noradrenaline the Vc and
+elimination curves agree within about 5%, but the peak of the extravascular
+volume is about 20% higher than in panel C (about 150 mL versus 122-125 mL),
+at the same time of peak. The values were not tuned; see Assumptions and
+deviations.
+
+# Observed data: population predictions for the 15 patients
+
+The paper's supplementary file contains the individual data. Each patient's
+infused volume and rate, the sampling times, the noradrenaline rate recorded
+at each sample time and the measured plasma dilution are transcribed below.
+Body weight is not in that file; because the protocol dosed 10 mL/kg, it is
+taken as the infused volume divided by 10 mL/kg.
+
+```{r obs_data}
+obs_list <- list(
+  list(id = 1, infvol = 500, infrate = 16.6,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    dil = c(0.000, 0.012, 0.062, 0.101, 0.128, 0.156, 0.214, 0.199, 0.184, 0.170, 0.184, 0.170, 0.170, 0.156, 0.142, 0.114, 0.128, 0.114, 0.114)),
+  list(id = 2, infvol = 600, infrate = 20,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    dil = c(0.000, 0.099, 0.145, 0.195, 0.265, 0.322, 0.362, 0.362, 0.362, 0.342, 0.322, 0.322, 0.322, 0.322, 0.303, 0.247, 0.195, 0.195, 0.161)),
+  list(id = 3, infvol = 1000, infrate = 33.3,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 3, 4, 4, 5, 3, 2, 2, 1, 2),
+    dil = c(0.000, 0.092, 0.092, 0.224, 0.208, 0.306, 0.433, 0.512, 0.414, 0.414, 0.272, 0.289, 0.208, 0.193, 0.134, 0.178, 0.064, 0.064, 0.064)),
+  list(id = 4, infvol = 800, infrate = 26.67,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    dil = c(0.000, 0.107, 0.151, 0.181, 0.196, 0.261, 0.244, 0.366, 0.261, 0.166, 0.122, 0.107, 0.136, 0.079, 0.052)),
+  list(id = 5, infvol = 900, infrate = 30,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2.5, 3, 3, 3),
+    dil = c(0.000, 0.127, 0.127, 0.235, 0.251, 0.268, 0.320, 0.320, 0.320, 0.303, 0.285, 0.268, 0.235, 0.235, 0.172, 0.113, 0.127, 0.127, 0.113)),
+  list(id = 6, infvol = 700, infrate = 23.33,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    dil = c(0.000, 0.060, 0.110, 0.178, 0.220, 0.250, 0.312, 0.296, 0.280, 0.280, 0.265, 0.250, 0.235, 0.220, 0.164, 0.137, 0.150, 0.123, 0.110)),
+  list(id = 7, infvol = 860, infrate = 28.66,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 1, 1, 1, 1, 1.3, 1.3, 1.3, 0.7),
+    dil = c(0.000, 0.036, 0.087, 0.113, 0.182, 0.303, 0.352, 0.336, 0.319, 0.319, 0.319, 0.303, 0.272, 0.272, 0.226, 0.182, 0.182, 0.168, 0.168)),
+  list(id = 8, infvol = 1000, infrate = 33.3,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    dil = c(0.000, 0.013, 0.096, 0.172, 0.272, 0.308, 0.365, 0.384, 0.404, 0.404, 0.384, 0.384, 0.384, 0.384, 0.290, 0.221, 0.221, 0.238)),
+  list(id = 9, infvol = 650, infrate = 21.666,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 2, 0, 0, 0, 0),
+    dil = c(0.000, 0.056, 0.133, 0.133, 0.182, 0.253, 0.271, 0.290, NA, 0.370, 0.235, 0.235, 0.217, 0.182, 0.117, 0.042, 0.042, 0.028, 0.028)),
+  list(id = 10, infvol = 900, infrate = 30,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 2, 0.5, 1, 1, 1, 0.5, 0.1, 0.5, 1, 5, 0.1, 5, 1.5, 0.5, 0.5, 0.5, 0.5),
+    dil = c(0.000, 0.093, 0.165, 0.244, 0.261, 0.312, 0.367, 0.367, 0.348, 0.348, 0.348, 0.386, 0.330, 0.348, 0.228, 0.165, 0.150, 0.150, 0.165)),
+  list(id = 11, infvol = 800, infrate = 26.666,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    dil = c(0.000, 0.046, 0.107, 0.145, 0.199, 0.257, 0.317, 0.349, 0.333, 0.317, 0.317, 0.302, 0.287, 0.271, 0.213, 0.199, 0.185, 0.185, 0.172)),
+  list(id = 12, infvol = 800, infrate = 26.66,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(3, 3, 2.5, 2.5, 2.5, 2.5, 2, 2, 2, 2, 3, 3, 2, 2, 2.8, 2.5, 3.5, 3, 3),
+    dil = c(0.000, 0.031, 0.098, 0.126, 0.184, 0.231, 0.280, 0.297, 0.264, 0.264, 0.247, 0.215, 0.200, 0.155, 0.098, 0.084, 0.071, 0.044, 0.044)),
+  list(id = 13, infvol = 700, infrate = 23.33,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 5),
+    dil = c(0.000, 0.088, 0.157, 0.216, 0.247, 0.296, 0.364, 0.400, 0.382, 0.364, 0.347, 0.347, 0.347, 0.312, 0.312, 0.263, 0.263, 0.263, 0.201)),
+  list(id = 14, infvol = 1000, infrate = 33.33,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 5, 5, 5, 5, 5, 5, 7, 7, 6.5, 6.5, 6.5, 6.5, 5, 10, 12, 12, 13, 15),
+    dil = c(0.000, 0.061, 0.099, 0.126, 0.139, 0.196, 0.241, 0.241, 0.211, 0.181, 0.167, 0.153, 0.153, 0.099, 0.099, 0.061, 0.048, 0.048, -0.012)),
+  list(id = 15, infvol = 900, infrate = 30,
+    time = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 90, 120, 130, 150, 180),
+    ne = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    dil = c(0.000, 0.084, 0.129, 0.211, 0.301, 0.301, 0.340, 0.340, 0.340, 0.320, 0.320, 0.301, 0.301, 0.282, 0.264, 0.264, 0.228, 0.211, 0.177))
+)
+obs <- bind_rows(lapply(obs_list, function(p) {
+  data.frame(
+    id = p$id, infvol = p$infvol, infrate = p$infrate,
+    time = p$time, ne = p$ne, dil = p$dil
+  )
+}))
+obs <- obs |>
+  group_by(id) |>
+  mutate(ne_group = if (any(ne > 0)) "Received noradrenaline" else "No noradrenaline") |>
+  ungroup()
+c(
+  n_patients = length(unique(obs$id)), n_records = nrow(obs),
+  n_with_dilution = sum(!is.na(obs$dil))
+)
+```
+
+For each patient the event table holds the Gelofusine infusion into `central`
+plus the sampling times and a dense 1-min grid. The noradrenaline rate on
+every record is the one recorded at the most recent sample (last observation
+carried forward), which is how a time-varying covariate recorded at sampling
+times is applied.
+
+```{r obs_events}
+patient_events <- function(p) {
+  grid <- sort(unique(c(seq(0, max(p$time), by = 1), p$time)))
+  ne_at <- stats::approx(p$time, p$ne, xout = grid, method = "constant", rule = 2, f = 0)$y
+  dose <- data.frame(
+    id = p$id, time = 0, evid = 1L, amt = p$infvol, rate = p$infrate,
+    cmt = "central", DOSE_NOREPINEPHRINE_UGMIN = ne_at[1]
+  )
+  rec <- data.frame(
+    id = p$id, time = grid, evid = 0L, amt = 0, rate = 0, cmt = "central",
+    DOSE_NOREPINEPHRINE_UGMIN = ne_at
+  )
+  ev <- bind_rows(dose, rec)
+  ev$WT <- p$infvol / 10
+  ev
+}
+ev_obs <- bind_rows(lapply(obs_list, patient_events))
+pred <- as.data.frame(rxode2::rxSolve(
+  mod, ev_obs,
+  keep = "DOSE_NOREPINEPHRINE_UGMIN", covsInterpolation = "locf"
+))
+if (is.null(pred$id)) pred$id <- 1L
+pred$id <- as.integer(as.character(pred$id))
+```
+
+```{r obs_plot, fig.height = 8}
+ggplot() +
+  geom_line(data = pred, aes(time, Cc), colour = "steelblue") +
+  geom_point(data = obs[!is.na(obs$dil), ], aes(time, dil, colour = ne > 0), size = 1.2) +
+  facet_wrap(~id, ncol = 4, labeller = label_both) +
+  scale_colour_manual(values = c(`FALSE` = "black", `TRUE` = "red"), labels = c("no", "yes")) +
+  labs(
+    x = "Time (min)", y = "Plasma dilution",
+    colour = "Noradrenaline running",
+    title = "Observed plasma dilution and population prediction (typical values + covariates)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+*Population-prediction overlay of the individual data (compare with the
+observed-versus-predicted and predictive-check panels of Figure 2).*
+
+```{r obs_summary}
+pred_at_obs <- obs |>
+  left_join(pred |> select(id, time, Cc) |> distinct(id, time, .keep_all = TRUE), by = c("id", "time"))
+stopifnot(nrow(pred_at_obs) == nrow(obs), !anyNA(pred_at_obs$Cc))
+# post-dose samples only (the time-zero dilution is zero by definition)
+post_dose <- pred_at_obs[pred_at_obs$time > 0 & !is.na(pred_at_obs$dil), ]
+post_dose |>
+  group_by(ne_group) |>
+  summarise(
+    `Samples` = n(),
+    `Mean observed` = mean(dil),
+    `Mean predicted` = mean(Cc),
+    `Mean error (pred - obs)` = mean(Cc - dil),
+    `RMSE` = sqrt(mean((Cc - dil)^2)),
+    .groups = "drop"
+  ) |>
+  rename(Group = ne_group) |>
+  knitr::kable(digits = 3, caption = "Population-prediction error for plasma dilution, by noradrenaline group.")
+```
+
+The population predictions (typical values plus the weight and time-varying
+noradrenaline covariates, no random effects) follow the observed plasma
+dilution in both groups with a small negative mean error of about -0.01
+dilution units, i.e. about 5% of the mean observed dilution.
+
+```{r obs_time_course}
+pred_at_obs[!is.na(pred_at_obs$dil), ] |>
+  group_by(time) |>
+  summarise(observed = mean(dil), predicted = mean(Cc), .groups = "drop") |>
+  pivot_longer(c(observed, predicted), names_to = "type", values_to = "dil") |>
+  ggplot(aes(time, dil, colour = type)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Time (min)", y = "Mean plasma dilution", colour = NULL) +
+  theme_bw()
+```
+
+# PKNCA: maximum plasma dilution
+
+The text reports a maximum plasma dilution of 0.34 +/- 0.07 (mean +/- SD),
+"most often" reached at 35 min. NCA is run with PKNCA on the population
+predictions for the 15 patients above (their own doses, weights and
+noradrenaline schedules), sampled at the study's sampling times.
+
+```{r pknca}
+conc_df <- pred_at_obs |>
+  transmute(id, time, Cc, treatment = "Gelofusine 10 mL/kg over 30 min") |>
+  filter(!is.na(Cc))
+dose_df <- obs |>
+  distinct(id, infvol) |>
+  transmute(id, time = 0, amt = infvol, treatment = "Gelofusine 10 mL/kg over 30 min")
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax,
+  "Gelofusine 10 mL/kg over 30 min", 0.34, 35
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "unitless", tmax = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Population-predicted (median) versus published maximum plasma dilution. * differs from reference by >20%."
+)
+```
+
+The published Cmax is the mean of the observed individual maxima, whose
+measurement noise biases a maximum upwards, while the simulated value is the
+median of noise-free typical-value predictions, so a somewhat lower simulated
+value is expected. The predicted Tmax is the end of the 30-min infusion; the
+observed maxima "most often" occurred one sample later, at 35 min.
+
+# Figure 4: infusion schemes for a steady plasma volume expansion
+
+Figure 4 simulates a 20-min loading infusion followed by a maintenance rate
+reduced to 15-20% of it (20 then 4, 15 then 2.2, and 10 then 1.4 mL/min),
+"with some account taken of surgical hemorrhage". The hemorrhage volume or rate
+used in Figure 4 is not given, so the schemes are simulated here without
+hemorrhage, at 80 kg and without noradrenaline.
+
+```{r fig4}
+schemes <- tibble::tribble(
+  ~scheme, ~r1, ~r2,
+  "20 mL/min in 20 min; then 4 mL/min", 20, 4,
+  "15 mL/min in 20 min; then 2.2 mL/min", 15, 2.2,
+  "10 mL/min in 20 min; then 1.4 mL/min", 10, 1.4
+)
+fig4 <- bind_rows(lapply(seq_len(nrow(schemes)), function(i) {
+  dose <- data.frame(
+    id = i, time = c(0, 20), evid = 1L,
+    amt = c(schemes$r1[i] * 20, schemes$r2[i] * 160),
+    rate = c(schemes$r1[i], schemes$r2[i]), cmt = "central"
+  )
+  rec <- data.frame(
+    id = i, time = seq(0, 180, by = 1), evid = 0L, amt = 0, rate = 0,
+    cmt = "central"
+  )
+  ev <- bind_rows(dose, rec)
+  ev$WT <- 80
+  ev$DOSE_NOREPINEPHRINE_UGMIN <- 0
+  s <- as.data.frame(rxode2::rxSolve(mod, ev))
+  s$scheme <- schemes$scheme[i]
+  s
+}))
+ggplot(fig4, aes(time, central, colour = scheme)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(ylim = c(0, 600)) +
+  labs(x = "Time (min)", y = "Volume in Vc (mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+fig4 |>
+  filter(time %in% c(20, 60, 180)) |>
+  select(scheme, time, central) |>
+  pivot_wider(names_from = time, values_from = central, names_prefix = "t = ") |>
+  knitr::kable(digits = 0, caption = "Simulated volume in Vc (mL) without hemorrhage.")
+```
+
+*Replicates Figure 4 of Balan 2025 (without the unspecified hemorrhage).*
+At the end of the 20-min loading infusion the expansions (about 370, 280 and
+185 mL) match the figure (about 390, 280 and 185 mL). For the 15 then 2.2 and
+the 10 then 1.4 mL/min schemes the simulated plateau (291 and 187 mL at
+180 min) also matches the figure (about 293 and 188 mL) even without
+hemorrhage. For the 20 then 4 mL/min scheme the simulated expansion keeps
+rising, to about 490 mL at 180 min (steady state R2 / k10 = 670 mL), whereas
+the published curve stays near 400 mL; the unspecified blood loss in the
+figure, or a different maintenance rate, would explain the gap, and the
+paper does not give enough detail to tell which.
+
+# Assumptions and deviations
+
+- **No between-subject or residual variability.** The paper reports the
+  typical values and covariate effects with their 95% CIs and coefficients of
+  variation of the estimates (Table 3) but not the between-subject variances
+  or the residual error model. The model is therefore a typical-value model;
+  the additive residual error on plasma dilution is carried as `fixed(0)` and
+  no variances were invented.
+- **Form of the noradrenaline effect.** The Table 3 footnote states that "the
+  linear covariance model was used" with a median of 0 ug/min. It is encoded
+  as P = tvP x (1 + theta x NA rate). This form reproduces the text's halving
+  of the half-life at 3 ug/min (58 versus 60 min); an exponential form would
+  give 43 min and an additive form a 14% change.
+- **CI typographic errors.** The abstract quotes the 95% CI of Vc as 1.06-2.35
+  L and Table 3 as 1.96-2.35 L; the Vc / NA-rate CI is printed as "-0.28 to
+  -0.023", presumably -0.028 to -0.023. Neither affects the point estimates
+  used here. No correction notice was found for the article (checked
+  2026-12-21).
+- **States are volume expansions in mL.** Following Eqs. 4-6, `central`,
+  `peripheral1` and `urine` hold the expansion above baseline of the plasma,
+  the extravascular space and the cumulative eliminated volume. The infused
+  fluid volume (mL) is dosed into `central`. Vc is in litres, so the plasma
+  dilution is `central / (vc * 1000)`. The baseline extravascular volume Vt
+  does not enter the equations; it is exposed as the derived output `vp` =
+  Vc k12 / k21.
+- **Urine.** The final model was fitted to plasma dilution only (the
+  analysis using measured urine output performed worse). The `urine` state is
+  the modelled elimination of Eq. 6, which exceeded the measured urine output
+  by 42% (452 vs 318 mL); it is not a prediction of measured urine volume.
+- **Noradrenaline in Vc.** Vc falls by 2.7% per ug/min, so Vc reaches zero at
+  37 ug/min. Do not simulate far above the observed maximum of 15 ug/min.
+- **Figure 3, panel C.** With noradrenaline the model's extravascular volume
+  peaks about 20% higher than the published curve at the same time; the
+  other Figure 3 curves agree within about 5%. The authors' Phoenix code is
+  not published, and the parameters were not tuned. Rounding in Table 3 (k21
+  slope 5.80, k12 slope 1.23) is a possible contributor.
+- **Figure 4.** The hemorrhage included in the Figure 4 simulations is not
+  specified, so the schemes are simulated without it. Two of the three
+  schemes still match the published plateaus; the 20 then 4 mL/min scheme
+  ends about 20% higher than the figure.
+- **Observed-data check.** Body weight is not in the supplementary dataset
+  and its case order does not match the Table 1 rows; weight was taken as the
+  infused volume divided by 10 mL/kg, the protocol dose. The noradrenaline
+  rate recorded at each sample time is carried forward until the next sample.
+  The supplementary dataset contains 280 sampling records, matching the
+  paper's count; one of them (patient 9 at 40 min) has no dilution value and
+  is left out of the observed-data summaries.
+- **Drug name.** Gelofusine 4% is succinylated (modified fluid) gelatin; the
+  generic name is used for the model, and noradrenaline appears under its INN,
+  norepinephrine, in the covariate name `DOSE_NOREPINEPHRINE_UGMIN`.

@@ -1,0 +1,36 @@
+names:
+- ATHLETE
+type: binary
+scope: general
+units: (binary)
+description: 1 = competitive athlete or healthy endurance-trained individual, 0 =
+  the study's non-athlete reference group. Subject-level baseline training-status
+  flag describing habitual endurance training rather than a measured physiological
+  quantity. Time-fixed per subject.
+reference_category: 0 (non-athlete). The exact composition of the reference group
+  is paper-defined and must be recorded in `covariateData[[ATHLETE]]$notes`; in the
+  founding example it is healthy participants **pooled with** chronic asthmatics,
+  because the paper's rich model found asthmatics not significantly different from
+  healthy participants on either affected parameter and therefore regrouped them.
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` (category 3 of healthy / chronic asthmatic / athlete-endurance-trained)
+    -- Thoueille 2026 Data S1 `$PK` derives `ATHLETES = 1` when `TYPE == 3`.'
+  from: bullet
+example_models: Thoueille_2026_salmeterol.R
+notes: 'Record the study''s actual training modality in `covariateData[[ATHLETE]]$notes`
+  so the specific cohort is not lost -- the founding example''s athletes are endurance-trained
+  (cyclists and comparable endurance disciplines), and a future paper contrasting
+  strength-trained against endurance-trained athletes *within* an athlete-only cohort
+  should register a separate within-cohort modality indicator rather than widening
+  or re-pointing this entry. General scope because training status is a lifestyle
+  / medical-history flag with a stable paper-independent meaning, matching how the
+  sibling behavioural flags `SMOKE`, `ALCOHOL_ABUSE` and `CANNABIS_DAILY` are scoped,
+  and because sports-pharmacology and anti-doping models are a recurring class in
+  this library (see also `Heuberger_2018_salbutamol.R`, whose whole simulated cohort
+  is elite cyclists but which carries no covariate because it does not contrast them
+  against a non-athlete group). Distinct from any measured surrogate of fitness (VO2max,
+  lean body mass, haematocrit): this column records group membership as the source
+  paper assigned it, not a physiological measurement.'
+gloss: canonical for athlete / endurance-trained-individual indicator
+section: Lifestyle / medical history

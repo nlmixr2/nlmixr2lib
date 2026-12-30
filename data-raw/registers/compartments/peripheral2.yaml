@@ -1,0 +1,6 @@
+names:
+- peripheral2
+role: Second peripheral compartment in 3- and 4-compartment models. Connected to central
+  via `q2` / `vp2`.
+gloss: canonical second peripheral compartment
+section: Standard drug-disposition compartments

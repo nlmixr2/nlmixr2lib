@@ -1,0 +1,17 @@
+names:
+- wound_area
+role: Measured open (not yet re-epithelialised) wound area (cm^2), the observed PD
+  output of a wound-healing model. In the founding example it is algebraic, `wound_area
+  <- rbase + area_recoil * (1 - exp(-krecoil * t)) - area_healed`, with an additive
+  residual error.
+source_aliases:
+- alias: AW
+  note: '`AW` -- Almquist 2020 notation (open wound area, traced in ImageJ as the
+    region lacking an epithelial layer).'
+  from: bullet
+example_models: Almquist_2020_azd8601_wound_mouse.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7376292). Spelled out per the output-naming
+  rule. Holds an area, not a drug concentration; residual error follows the standard
+  per-output rule (`addSd` in a single-output model, `addSd_wound_area` when multi-output).
+gloss: canonical open wound-area output
+section: Wound-healing states

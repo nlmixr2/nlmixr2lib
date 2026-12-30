@@ -1,0 +1,48 @@
+names:
+- CLI
+type: continuous
+scope: specific
+units: L/h
+description: 'Subject-specific empirical-Bayes (posthoc) total plasma clearance from
+  a separately published population PK model that the current PD model treats as a
+  fixed input. Used as a per-subject (time-fixed) covariate in PD-only models that
+  derive a per-cycle exposure metric (e.g., AUC = DOSE / CLI) without instantiating
+  a PK ODE. Units: document per-model via `covariateData[[CLI]]$units`.'
+source_aliases:
+- alias: CL
+  note: '`CL` -- used in the Hansson 2013 sunitinib biomarker / TGI / fatigue / OS
+    PD-model family (DDMODEL00000197 and siblings, including DDMODEL00000222 and the
+    paper-derived `Hansson_2013_sunitinib_svegfr3_os.R`) and in `Schindler_2016_sunitinib.R`
+    (DDMODEL00000221) as the posthoc CL column from the paper''s upstream 2-compartment
+    popPK fit.'
+  from: bullet
+example_models:
+- Hansson_2013a_sunitinib.R
+- Hansson_2013b_sunitinib.R
+- Hansson_2013c_sunitinib.R
+- Hansson_2013_sunitinib_svegfr3_os.R
+- Schindler_2016_sunitinib.R
+- Hansson_2013_sunitinib_myelosuppression.R
+- Hansson_2013_sunitinib_dbp.R
+- Hansson_2013_sunitinib_hfs.R
+- Schindler_2017_sunitinib_fatigue.R
+- Schindler_2017_sunitinib_hfs.R
+- Centanni_2025_sunitinib_thrombocytopenia.R
+- Sangro_2023_nivolumab_ipilimumab_os.R
+- Zielhuis_2026_ipilimumab_nivolumab_response.R
+- Zielhuis_2026_ipilimumab_nivolumab.R
+- Pfister_2003_efavirenz_virological_failure.R
+- Pfister_2003_efavirenz.R
+notes: 'Reference: appears directly in derived-exposure expressions; not a covariate
+  effect coefficient. Specific scope because the values are intrinsically tied to
+  a specific upstream popPK fit (sunitinib in this case; another model adopting CLI
+  would carry its own upstream-PK lineage). Each model''s `covariateData[[CLI]]$notes`
+  should cite the upstream popPK source (paper or DDMORE ID) and explain how to populate
+  the column for new simulations (typically: simulate the upstream popPK first to
+  obtain individual CL, or set every subject to the typical-value CL for typical-trajectory
+  simulations). Distinct from `DOSE` (current administered dose level) -- the two
+  columns jointly carry a per-cycle drug-exposure summary (`AUC = DOSE / CLI`) for
+  PD-only models that consume posthoc PK from an upstream popPK fit instead of instantiating
+  their own PK ODE.'
+gloss: canonical for individual posthoc clearance from an upstream popPK fit
+section: Drug exposure metrics

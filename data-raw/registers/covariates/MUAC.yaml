@@ -1,0 +1,29 @@
+names:
+- MUAC
+type: continuous
+scope: general
+units: mm
+description: Mid-upper arm circumference, the continuous anthropometric measurement
+  of the circumference of the upper arm at its midpoint. A standard WHO nutritional-status
+  measure in children aged 6-59 months; the WHO severe-acute-malnutrition threshold
+  is `MUAC < 115 mm`. Time-fixed at admission in the models that use it, though it
+  is measurable repeatedly during nutritional rehabilitation.
+source_aliases:
+- alias: MUAC
+  note: '`MUAC` -- used in `Chotsiri_2019_lumefantrine.R` (Chotsiri 2019 Table 1 and
+    Table 2 report MUAC in mm and the covariate coefficient per **cm**; the model
+    therefore converts `MUAC / 10` inside `model`).'
+  from: bullet
+example_models: Chotsiri_2019_lumefantrine.R
+notes: 'Store the raw measurement in **millimetres** -- the unit WHO uses for the
+  SAM threshold and the unit source tables almost always tabulate -- and convert inside
+  `model` when a paper publishes its coefficient per centimetre. Distinct from the
+  binary `MAL_NOURISH`: `MAL_NOURISH` is a paper-defined malnourished/not-malnourished
+  indicator, whereas `MUAC` is the underlying continuous measurement and is one of
+  the criteria papers use to *set* `MAL_NOURISH`. A model that retains a continuous
+  MUAC effect must use `MUAC`; binarising it onto `MAL_NOURISH` would discard the
+  dose-response. Where a paper reports both, carry both columns. Also distinct from
+  the weight-for-height / weight-for-age / height-for-age z-scores (`WHZ` / `WAZ`
+  / `HAZ` families), which are population-standardised scores rather than a raw circumference.'
+gloss: canonical for mid-upper arm circumference
+section: Nutritional status

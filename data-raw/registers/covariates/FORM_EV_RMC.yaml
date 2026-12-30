@@ -1,0 +1,16 @@
+names:
+- FORM_EV_RMC
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the administered small extracellular vesicles (sEVs) were isolated
+  from the culture medium of RMC rat kidney mesangial cells, 0 = otherwise. One of
+  two mutually exclusive indicators decomposing a three-level EV source-cell-line
+  covariate; the reference level (both indicators 0) is sEVs from clone 9 rat liver
+  hepatocytes. Subject-level: each animal received sEVs from one cell line.'
+reference_category: '0 (with `FORM_EV_RFL6` = 0: clone 9 hepatocyte sEVs).'
+example_models: DeLuca_2021_extracellularVesicles_rat.R
+notes: Member of the `FORM_<drug>_<formulation>` family; see `FORM_EV_RFL6`.
+gloss: canonical for small extracellular vesicles derived from RMC rat kidney mesangial
+  cells vs clone 9 hepatocytes
+section: Formulation / assay / study

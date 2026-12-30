@@ -1,0 +1,27 @@
+names:
+- TRT_ANTIPCSK9_SIRNA
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-**modality** indicator in a model that carries both
+  anti-PCSK9 modalities in one ODE system: 1 = the arm received an anti-PCSK9 short
+  interfering RNA (inclisiran or ALN-PCS), 0 = the arm received an anti-PCSK9 monoclonal
+  antibody (alirocumab, evolocumab or RG-7652). It selects which of two separately
+  fitted values of a shared structural parameter applies to the arm, rather than switching
+  a drug-specific potency on or off.'
+reference_category: 0 (monoclonal-antibody arm).
+example_models: Sokolov_2019_antipcsk9_qsp.R
+notes: 'Specific scope. A **class-level** member of the `TRT_<arm>` treatment-arm-indicator
+  family, following `TRT_PBT` (plasma-based therapy) and `TRT_PDFVIII_VWF` (plasma-derived
+  concentrate class) rather than the per-INN members -- the contrast Sokolov 2019
+  fitted is between pharmacological modalities, not between named drugs, and all three
+  mAbs share one `n1` while both siRNAs share the other. Do **not** decompose this
+  into five per-drug `TRT_<INN>` indicators: the source reports only two fitted values
+  and a per-drug encoding would imply five identifiable ones. Distinct from a dose
+  or exposure column -- it carries no potency information, and the drug actually administered
+  is resolved by which depot compartment the dose event targets. A future anti-PCSK9
+  model that needs to separate the three mAbs (for example, to give RG-7652 its own
+  LDL-receptor parameters) should register per-drug siblings alongside this entry
+  rather than overload it. Founding example: Sokolov 2019.'
+gloss: canonical for anti-PCSK9 siRNA treatment-modality indicator
+section: Formulation / assay / study

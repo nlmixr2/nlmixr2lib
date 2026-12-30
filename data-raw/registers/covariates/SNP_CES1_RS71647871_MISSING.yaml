@@ -1,0 +1,29 @@
+names:
+- SNP_CES1_RS71647871_MISSING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that a subject's *CES1* rs71647871 genotype could not
+  be determined. 1 = genotype missing; 0 = genotype measured (whether wild-type or
+  variant). Time-fixed per subject.
+reference_category: 0 (rs71647871 genotype successfully measured). Mutually exclusive
+  with `SNP_CES1_RS71647871 = 1`.
+source_aliases:
+- alias: X4A
+  note: '`X4A` sentinel value `999` -- used in `Lyauk_2016_methylphenidate.R` (`IF(X4A.EQ.999)
+    CLX4A = ( 1 + THETA(12))`). Convert on ingestion with `SNP_CES1_RS71647871_MISSING
+    = as.integer(X4A == 999)`.'
+  from: bullet
+example_models: Lyauk_2016_methylphenidate.R
+notes: 'Member of the established `<COV>_MISSING` missing-indicator family (`ADA_MISSING`,
+  `CYP2C9_MISSING`, `SNP_CYP2C19_RS3814637_MISSING`, `SNP_CYP3A4_RS2242480_MISSING`).
+  The modelling role here is the EXTRA (also called EST) method of Keizer 2012 and
+  Johansson & Karlsson 2013 for data missing **not** at random: rather than imputing
+  a genotype, the estimation adds one typical-value multiplier per covariate that
+  contains missing data, so ungenotyped subjects form their own effect stratum. Record
+  which role the flag plays -- a shift of the typical value (as here) versus a shift
+  of the between-subject variance -- in `covariateData[[SNP_CES1_RS71647871_MISSING]]$notes`.
+  A source that instead drops ungenotyped subjects, or imputes them to wild-type,
+  needs no such column.'
+gloss: canonical for CES1 rs71647871 genotype-missing indicator
+section: COPD FEV1 meta-analysis columns

@@ -1,0 +1,677 @@
+---
+title: "Renal function and blood pressure regulation (Hallow 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Renal function and blood pressure regulation (Hallow 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- rxode2::rxode(readModelDb("Hallow_2017_renal_bp_qsp"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2017;6(6):383-392](https://doi.org/10.1002/psp4.12178) (open access, [PMC5488122](https://pmc.ncbi.nlm.nih.gov/articles/PMC5488122/))
+* Authors' code repository: <https://github.com/hallowkm/RenalModel> (also published as Supporting Information Supplements 2-4)
+
+Hallow and Gebremichael (2017) describe a quantitative systems physiology (QSP)
+model of human renal function, sodium and water homeostasis, and long-term blood
+pressure regulation. The model couples 22 ordinary differential equations across
+four physiological modules:
+
+1. **Systemic cardiovascular hemodynamics** -- blood and extracellular fluid
+   (ECF) water and sodium pools, venous compliance, mean cardiac filling
+   pressure, resistance to venous return, cardiac output (CO), total peripheral
+   resistance (TPR), and mean arterial pressure (MAP).
+2. **Renal vasculature and glomerular filtration** -- preafferent, afferent,
+   efferent, and peritubular resistances across `2e6` parallel nephrons,
+   Starling glomerular filtration, Landis-Pappenheimer capillary oncotic
+   pressure, and Poiseuille tubular hydrostatic pressure (Bowman's space
+   pressure).
+3. **Tubular sodium and water reabsorption** -- proximal tubule (PT),
+   descending and ascending loop of Henle (LoH), distal convoluted tubule (DCT),
+   and connecting tubule / collecting duct (CNT/CD), plus serum creatinine
+   clearance.
+4. **Regulatory feedback mechanisms** -- renin-angiotensin-aldosterone system
+   (RAAS: PRC, AngI, AngII, AT1- and AT2-bound AngII, aldosterone),
+   tubuloglomerular feedback (TGF), myogenic preafferent autoregulation,
+   renal interstitial hydrostatic pressure (RIHP) tubular pressure-natriuresis,
+   vasopressin proportional-integral (PI) control of plasma sodium, and
+   whole-body autoregulation PI control of cardiac output.
+
+This is a deterministic systems physiology model (no inter-individual
+variability and no residual error). Because there is no exogenous drug dosing or
+concentration-time PK curve to integrate, validation follows the endogenous and
+mechanistic workflow: steady-state verification against Table 4, perturbation
+recovery, symbolic and numerical mass-balance / flux checks, dimensional
+analysis, replication of the Figure 2 feedback-controller responses, and a
+qualitative check of the built-in RAAS pharmacology levers.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- mod$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(x, collapse = " "), character(1))
+) |>
+  knitr::kable()
+```
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Hallow_2017_renal_bp_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Every `ini()` entry in `inst/modeldb/endogenous/Hallow_2017_renal_bp_qsp.R`
+carries an inline comment identifying its exact line in Supplement 3
+(`calcNomParams_human.R`) and matching entry in Tables 1-3 of the article.
+Where the published R/RxODE code (Supplements 2-4) and the printed article text
+or tables differ, the authors' published code is transcribed verbatim and every
+difference is documented in the **Assumptions and deviations** section below.
+
+## Subsystem and equation provenance
+
+| Model element | Source location |
+|---|---|
+| Systemic hemodynamics (`tissue_autoregulation_signal`, `systemic_arterial_resistance`, `resistance_to_venous_return`, `mean_filling_pressure`, `cardiac_output`, `total_peripheral_resistance`, `mean_arterial_pressure_map`) | Main text Eqs. 25-28, 34; Supplement 2 lines 17-46 |
+| Renal vasculature (`preafferent`, `afferent`, `efferent`, `peritubular`, `renal_vascular_resistance`, `renal_blood_flow_l_min`, vascular pressures, myogenic autoregulation) | Main text Eqs. 1-3, 6, 32; Supplement 1 Eqs. A8-A9; Supplement 2 lines 48-109 |
+| Glomerular filtration, serum creatinine, Landis-Pappenheimer oncotic pressure | Main text Eqs. 4-5; Supplement 1 Eqs. A5-A6; Supplement 2 lines 112-139 |
+| Plasma sodium concentration and vasopressin PI controller | Main text Eqs. 23-24, 31; Supplement 2 lines 141-161 |
+| Tubular reabsorption (PT, DLH, ALH, MD/TGF, DCT, CNT/CD), pressure-natriuresis, and urine excretion | Main text Eqs. 7-18, 33; Supplement 1 Eq. A7; Supplement 2 lines 163-332 |
+| Segmental tubular hydrostatic pressure (Bowman's space pressure `p_in_pt_mmhg`) | Supplement 1 Eqs. A1-A4; Supplement 2 lines 334-381 |
+| RAAS pathway (renin, PRA, AngI, AngII, AT1/AT2 binding, aldosterone) | Supplement 1 Eqs. A10-A19; Supplement 2 lines 383-436 |
+| All 22 ODE definitions | Main text Eqs. 19-22; Supplement 1 Eqs. A13-A16; Supplement 2 lines 428-471 |
+| All 124 fixed parameter values | Supplement 3 (`calcNomParams_human.R`) lines 9-310; Tables 1-3 |
+| Converged steady-state initial conditions (`<state>(0)`) | Supplement 4 steady-state run-in procedure (`ev1`, `t = 0..100000 min`) refined to `t = 500000 min` |
+
+## Dimensional analysis of all 22 ODE states
+
+Time in the packaged model is in **minutes (`min`)**, matching the systemic
+water (`L/min`), sodium (`mEq/min`), and creatinine (`mg/min`) fluxes and the
+authors' `t = 0..100000` simulation grid in Supplement 4.
+
+| ODE state | State units | RHS flux terms and units | Dimensional check |
+|---|---|---|---|
+| `blood_volume` | `L` | `water_intake` (`L/min`) `- urine_flow_rate` (`L/min`) `+ q_water` (`L^2/(mEq*min)`) `* dC_Na` (`mEq/L`) | Consistent (`L/min`) |
+| `ecf_volume` | `L` | `q_water` (`L^2/(mEq*min)`) `* (ecf_na - na)` (`mEq/L`) | Consistent (`L/min`) |
+| `sodium_blood` | `mEq` | `na_intake_rate` (`mEq/min`) `- na_excretion_via_urine` (`mEq/min`) `+ q_na` (`L/min`) `* dC_Na` (`mEq/L`) | Consistent (`mEq/min`) |
+| `sodium_ecf` | `mEq` | `q_na` (`L/min`) `* (na - ecf_na)` (`mEq/L`) | Consistent (`mEq/min`) |
+| `ang1`, `ang2`, `at1_bound_ang2`, `at2_bound_ang2` | `fmol/mL` | Production and first-order clearance rates in `1/h` (from `AngI_half_life`, `ACE`, `CAT1`, etc. in hours) | **Mixed time unit in source code**: rates are in `1/h` while `t` is in `min` (60x faster relaxation; identical steady state; preserved verbatim) |
+| `prc` | `pg/mL` | `renin_secretion_rate - prc * (log(2)/renin_half_life)` (`pg/(mL*h)`) | **Mixed time unit in source code** (`1/h` on `min` axis; identical steady state; preserved verbatim) |
+| `serum_creatinine` | `mg*L/dL` (`10 mg`) | `creatinine_synthesis_rate` (`mg/min`) `- gfr_ml_min * 0.01 * (serum_creatinine / blood_volume)` (`mg/min`) | **Factor-of-10 pool scale in source code**: `serum_creatinine(0) = 0.92 mg/dL * 5 L = 4.6 mg*L/dL` (46 mg) while fluxes are in `mg/min` (10x faster equilibration; identical steady-state `scr = 0.927 mg/dL`; preserved verbatim) |
+| `tgf_effect`, `aldo_delayed`, `preaff_autoreg_signal`, `gp_autoreg_signal`, `vp_delayed` | `unitless` | `C_delay` (`1/min`) `* (target - state)` (`unitless`) | Consistent (`1/min`) |
+| `co_delayed` | `L/min` | `c_cardiac_output_delayed` (`1/min`) `* (co - co_delayed)` (`L/min`) | Consistent (`L/min^2`) |
+| `co_error` | `L` | `c_co_error` (`unitless`) `* (co - co_nom)` (`L/min`) | Consistent (`L/min`) |
+| `na_conc_error` | `mEq*min/L` | `c_na_error` (`unitless`) `* (na_conc - ref_na)` (`mEq/L`) | Consistent (`mEq/L`) |
+| `f0_tgf` | `mEq/min` | `c_tgf_reset` (`1/min`) `* (md_na_flow - f0_tgf)` (`mEq/min`) | Consistent (`mEq/min^2`; inactive at `c_tgf_reset = 0`) |
+| `p_bowmans`, `oncotic_pressure_diff` | `mmHg` | `C_delay` (`1/min`) `* (target_mmHg - state_mmHg)` (`mmHg`) | Consistent (`mmHg/min`) |
+| `sn_md_na_flow_delayed` | `mEq/min` | `c_md_flow` (`1/min`) `* (sn_md_na_flow - state)` (`mEq/min`) | Consistent (`mEq/min^2`) |
+
+# Steady-state verification against Table 4
+
+Default initial conditions in `Hallow_2017_renal_bp_qsp` are the converged
+baseline physiological steady state obtained by the Supplement 4 run-in
+procedure. Solving for 30 days (`43,200 min`) without perturbation confirms that
+all 22 ODE states and clinical outputs remain stationary within `1e-7`.
+
+```{r steady-state}
+ev_ss <- rxode2::et(seq(0, 30 * 1440, by = 720))
+sim_ss <- rxode2::rxSolve(mod, events = ev_ss, rtol = 1e-9, atol = 1e-11, maxsteps = 500000) |>
+  as.data.frame()
+
+# Verify zero drift across all 22 states over 30 days
+state_names <- mod$state
+state_drift <- vapply(
+  state_names,
+  function(st) {
+    vals <- sim_ss[[st]]
+    diff(range(vals)) / max(1, abs(vals[1]))
+  },
+  numeric(1)
+)
+stopifnot(max(state_drift) < 1e-6)
+
+ss_end <- sim_ss[nrow(sim_ss), ]
+
+# Side-by-side comparison against Hallow 2017 Table 4
+# Note: PRA in the code is in fmol/(mL*h) (1003 fmol/mL/h = 1.00 ng/mL/h per
+# the 1000 fmol/mL/h ~ 1 ng/mL/h AngI conversion used in Table 4).
+# RPF = RBF * (1 - hematocrit) is not a state variable in Supplement 2;
+# FDR (total fractional distal Na reabsorption) = 1 - (na_out_cd / na_pt_out)
+# = 1 - fena / (1 - fpr/100).
+fdr_pct <- 100 * (1 - (ss_end$fena_pct / 100) / (1 - ss_end$fpr / 100))
+
+tab4_cmp <- tibble::tibble(
+  variable = c(
+    "TPR (Table 4 SVR)", "CO", "MAP", "RVR", "RBF", "Glomerular pressure",
+    "FPR (PT Na reabsorption)", "FDR (distal Na reabsorption)", "FENa",
+    "GFR", "SNGFR", "Bowman pressure", "Plasma Na concentration",
+    "MD Na concentration", "24 h urine volume", "24 h Na excretion",
+    "Aldosterone", "PRA (code fmol/mL/h / 1000)", "PRC",
+    "Blood volume", "Extracellular fluid volume", "Serum creatinine"
+  ),
+  normal_range = c(
+    "0-20", "4-8", "80-95", "65-120", "800-1200", "55-62",
+    "50-78", "95-99", "0.5-2",
+    "90-120", "45-60", "15-22", "135-150",
+    "40-80", "-", "-",
+    "40-150", "0.2-3.3", "3-50",
+    "3.5-7", "13-18", "0.6-1.2"
+  ),
+  table4_value = c(
+    16.8, 5.0, 84.0, 80.8, 999.0, 60.0,
+    69.8, 98.2, 0.5,
+    100.0, 50.0, 19.6, 140.0,
+    61.0, 2.1, 100.0,
+    86.4, 1.02, 16.8,
+    4.95, 15.0, NA_real_
+  ),
+  simulated = c(
+    ss_end$tpr, ss_end$co, ss_end$map, ss_end$rvr, ss_end$rbf, ss_end$p_glom,
+    ss_end$fpr, fdr_pct, ss_end$fena_pct,
+    ss_end$gfr, ss_end$sngfr, ss_end$p_bowmans, ss_end$na_conc,
+    ss_end$md_na_conc, ss_end$daily_urine_flow, ss_end$daily_na_excretion,
+    ss_end$aldosterone, ss_end$pra / 1000, ss_end$prc,
+    ss_end$blood_volume, ss_end$ecf_volume, ss_end$scr
+  ),
+  units = c(
+    "mmHg*min/L", "L/min", "mmHg", "mmHg*min/L", "mL/min", "mmHg",
+    "%", "%", "%",
+    "mL/min", "nL/min", "mmHg", "mEq/L",
+    "mEq/L", "L/day", "mEq/day",
+    "pg/mL", "ng/(mL*h)", "pg/mL",
+    "L", "L", "mg/dL"
+  )
+)
+
+tab4_cmp |>
+  dplyr::rename(
+    "Variable" = variable,
+    "Normal range" = normal_range,
+    "Table 4 value" = table4_value,
+    "Simulated (Supplement 2/3)" = simulated,
+    "Units" = units
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Steady-state outputs from the packaged model compared against Hallow and Gebremichael (2017) Table 4."
+  )
+
+# Every simulated baseline output sits inside the published human physiological normal range
+stopifnot(
+  ss_end$tpr > 0 && ss_end$tpr < 20,
+  abs(ss_end$co - 5.0) < 1e-4,
+  ss_end$map >= 80 && ss_end$map <= 95,
+  ss_end$rvr >= 65 && ss_end$rvr <= 120,
+  ss_end$rbf >= 800 && ss_end$rbf <= 1200,
+  ss_end$p_glom >= 55 && ss_end$p_glom <= 62,
+  ss_end$gfr >= 90 && ss_end$gfr <= 120,
+  ss_end$sngfr >= 45 && ss_end$sngfr <= 60,
+  ss_end$p_bowmans >= 15 && ss_end$p_bowmans <= 22,
+  abs(ss_end$na_conc - 140.0) < 1e-3,
+  abs(ss_end$daily_urine_flow - 2.1) < 1e-3,
+  abs(ss_end$daily_na_excretion - 100.0) < 1e-2,
+  ss_end$aldosterone >= 40 && ss_end$aldosterone <= 150,
+  ss_end$prc >= 3 && ss_end$prc <= 50,
+  ss_end$blood_volume >= 3.5 && ss_end$blood_volume <= 7.0,
+  abs(ss_end$ecf_volume - 15.0) < 1e-3
+)
+```
+
+Every simulated steady-state variable falls squarely inside the human
+physiological normal range of Table 4. The modest difference in baseline MAP
+(`93.1 mmHg` vs `84 mmHg` in Table 4), TPR (`18.6` vs `16.8`), and RVR (`89.1`
+vs `80.8`) reflects Supplement 3 setting `nominal_map_setpoint = 93 mmHg`
+whereas Table 1 printed `MAP0 = 85 mmHg` (see **Assumptions and deviations**).
+
+# Mass-balance and flux check
+
+At steady state, all production/intake fluxes must cancel elimination/excretion
+fluxes across the water, sodium, RAAS, and creatinine pools.
+
+```{r mass-balance}
+th <- mod$theta
+# 1. Whole-body water and sodium balance (L/day and mEq/day)
+water_in <- unname(th["nom_water_intake"])
+water_out <- ss_end$daily_urine_flow
+na_in <- unname(th["na_intake_rate"]) * 1440
+na_out <- ss_end$daily_na_excretion
+
+# 2. Blood-ECF osmotic equilibration (zero gradient at SS)
+na_grad <- ss_end$na_conc - (ss_end$sodium_ecf / ss_end$ecf_volume)
+
+# 3. RAAS steady-state flux balance (d/dt = 0)
+k_deg_ang1 <- log(2) / unname(th["ang1_half_life"])
+k_deg_ang2 <- log(2) / unname(th["ang2_half_life"])
+k_deg_at1 <- log(2) / unname(th["at1_bound_ang2_half_life"])
+k_deg_at2 <- log(2) / unname(th["at2_bound_ang2_half_life"])
+k_ace_chy <- unname(th["nominal_ace_activity"]) + unname(th["nominal_chymase_activity"])
+k_at1 <- unname(th["nominal_at1_receptor_binding_rate"])
+k_at2 <- unname(th["nominal_at2_receptor_binding_rate"])
+
+d_ang1 <- ss_end$pra - ss_end$ang1 * (k_ace_chy + k_deg_ang1)
+d_ang2 <- ss_end$ang1 * k_ace_chy - ss_end$ang2 * (k_deg_ang2 + k_at1 + k_at2)
+d_at1 <- ss_end$ang2 * k_at1 - k_deg_at1 * ss_end$at1_bound_ang2
+d_at2 <- ss_end$ang2 * k_at2 - k_deg_at2 * ss_end$at2_bound_ang2
+
+# 4. Serum creatinine synthesis vs clearance (mg/min)
+creat_syn <- unname(th["creatinine_synthesis_rate"])
+creat_cl <- ss_end$gfr * 0.01 * ss_end$scr
+
+mb_tab <- tibble::tibble(
+  pathway = c(
+    "Whole-body water (L/day)",
+    "Whole-body sodium (mEq/day)",
+    "Blood - ECF [Na+] gradient (mEq/L)",
+    "AngI net flux (fmol/(mL*h))",
+    "AngII net flux (fmol/(mL*h))",
+    "AT1-bound AngII net flux (fmol/(mL*h))",
+    "AT2-bound AngII net flux (fmol/(mL*h))",
+    "Serum creatinine (mg/min)"
+  ),
+  inflow = c(
+    water_in, na_in, ss_end$na_conc,
+    ss_end$pra, ss_end$ang1 * k_ace_chy, ss_end$ang2 * k_at1, ss_end$ang2 * k_at2,
+    creat_syn
+  ),
+  outflow = c(
+    water_out, na_out, ss_end$sodium_ecf / ss_end$ecf_volume,
+    ss_end$ang1 * (k_ace_chy + k_deg_ang1),
+    ss_end$ang2 * (k_deg_ang2 + k_at1 + k_at2),
+    k_deg_at1 * ss_end$at1_bound_ang2,
+    k_deg_at2 * ss_end$at2_bound_ang2,
+    creat_cl
+  ),
+  net_residual = c(
+    water_in - water_out, na_in - na_out, na_grad,
+    d_ang1, d_ang2, d_at1, d_at2, creat_syn - creat_cl
+  )
+)
+
+mb_tab |>
+  dplyr::rename(
+    "Pathway" = pathway,
+    "Inflow / Blood" = inflow,
+    "Outflow / ECF" = outflow,
+    "Net residual" = net_residual
+  ) |>
+  knitr::kable(digits = 6, caption = "Steady-state mass-balance and flux residuals.")
+
+stopifnot(
+  abs(water_in - water_out) < 1e-5,
+  abs(na_in - na_out) < 1e-4,
+  abs(na_grad) < 1e-5,
+  abs(d_ang1) < 1e-4,
+  abs(d_ang2) < 1e-4,
+  abs(d_at1) < 1e-4,
+  abs(d_at2) < 1e-4,
+  abs(creat_syn - creat_cl) < 1e-5
+)
+```
+
+# Perturbation-recovery check
+
+To confirm that the packaged steady state is a stable attractor rather than a
+fragile numerical point, we initialize the model from (1) the authors' raw
+starting guesses in Supplement 4 (`inits` prior to steady-state convergence),
+(2) an acute -2% isotonic volume depletion (`blood_volume` and `sodium_blood`
+reduced by 2%, lowering initial MAP by ~10.4 mmHg), and (3) an acute +2%
+isotonic volume expansion (`blood_volume` and `sodium_blood` increased by 2%,
+raising initial MAP by ~10.4 mmHg), and solve forward for 70 days (`100,800 min`).
+
+```{r perturbation-recovery}
+inits_ss <- stats::setNames(as.numeric(sim_ss[1, state_names]), state_names)
+
+inits_supp4 <- c(
+  ang1 = 8.164, ang2 = 5.17, at1_bound_ang2 = 16.6, at2_bound_ang2 = 5.5,
+  prc = 17.845, blood_volume = 5, ecf_volume = 15,
+  sodium_blood = 5 * 140, sodium_ecf = 15 * 140,
+  tgf_effect = 1, aldo_delayed = 1, preaff_autoreg_signal = 1, gp_autoreg_signal = 1,
+  co_delayed = 5, co_error = 0, na_conc_error = 0, vp_delayed = 1,
+  f0_tgf = 0.798373333333, p_bowmans = 14, oncotic_pressure_diff = 28,
+  sn_md_na_flow_delayed = 0.798373333333 / 2e6, serum_creatinine = 0.92 * 5
+)
+
+inits_low <- inits_ss
+inits_low["blood_volume"] <- 0.98 * inits_ss["blood_volume"]
+inits_low["sodium_blood"] <- 0.98 * inits_ss["sodium_blood"]
+
+inits_high <- inits_ss
+inits_high["blood_volume"] <- 1.02 * inits_ss["blood_volume"]
+inits_high["sodium_blood"] <- 1.02 * inits_ss["sodium_blood"]
+
+ev_rec <- rxode2::et(c(seq(0, 7 * 1440, by = 180), seq(8 * 1440, 70 * 1440, by = 1440)))
+
+rec_cases <- list(
+  "Supplement 4 raw initial guesses" = inits_supp4,
+  "-2% blood volume & Na depletion" = inits_low,
+  "+2% blood volume & Na expansion" = inits_high
+)
+
+rec_df <- dplyr::bind_rows(lapply(names(rec_cases), function(lbl) {
+  rxode2::rxSolve(mod, events = ev_rec, inits = rec_cases[[lbl]], maxsteps = 200000) |>
+    as.data.frame() |>
+    dplyr::mutate(scenario = lbl, day = time / 1440)
+}))
+
+rec_end <- rec_df |>
+  dplyr::group_by(scenario) |>
+  dplyr::slice_tail(n = 1) |>
+  dplyr::ungroup() |>
+  dplyr::select(scenario, map, co, na_conc, gfr, blood_volume)
+
+rec_end |>
+  dplyr::rename(
+    "Initial condition scenario" = scenario,
+    "Day-70 MAP (mmHg)" = map,
+    "Day-70 CO (L/min)" = co,
+    "Day-70 [Na+] (mEq/L)" = na_conc,
+    "Day-70 GFR (mL/min)" = gfr,
+    "Day-70 Blood volume (L)" = blood_volume
+  ) |>
+  knitr::kable(digits = 3, caption = "Convergence to the baseline steady-state attractor from displaced initial conditions.")
+
+stopifnot(
+  all(abs(rec_end$map - ss_end$map) < 0.05),
+  all(abs(rec_end$co - ss_end$co) < 0.005),
+  all(abs(rec_end$na_conc - ss_end$na_conc) < 0.05),
+  all(abs(rec_end$gfr - ss_end$gfr) < 0.05)
+)
+```
+
+```{r perturbation-recovery-plot}
+rec_df |>
+  dplyr::filter(day <= 14) |>
+  dplyr::select(scenario, day, map, co, na_conc) |>
+  tidyr::pivot_longer(cols = c(map, co, na_conc), names_to = "metric", values_to = "value") |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("map", "co", "na_conc"),
+      labels = c("MAP (mmHg)", "Cardiac output (L/min)", "Plasma [Na+] (mEq/L)")
+    )
+  ) |>
+  ggplot(aes(day, value, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(
+    x = "Time (days)", y = NULL, colour = NULL,
+    title = "Recovery to baseline steady state from displaced initial conditions"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Replicating Figure 2: PI feedback control of plasma sodium and cardiac output
+
+Figure 2 of Hallow and Gebremichael (2017) demonstrates how proportional-integral
+(PI) feedback gains govern homeostasis following a step increase in dietary
+sodium intake (doubling `na_intake_rate` from `100` to `200 mEq/day`):
+
+* **Without integral control (`Ki = 0`)**, both plasma sodium concentration
+  (panel a) and cardiac output (panel b) exhibit a permanent steady-state error.
+* **With integral gain too large relative to proportional gain**, the response
+  overshoots/undershoots the setpoint.
+* **With integral gain too small**, recovery toward the setpoint is sluggish.
+* **At the calibrated baseline gains**, plasma sodium deviates by `< 1 mEq/L`
+  and returns monotonically to `140 mEq/L`, and cardiac output returns smoothly
+  to `5.0 L/min` over several days without overshoot.
+
+Note that in Supplement 2, the vasopressin PI controller acts through
+`normalized_vasopressin_concentration = 1 + na_controller_gain * (kp_vp * (na_conc - 140) + ki_vp * na_conc_error)`.
+To compare proportional-only (`ki_vp = 0`) against PI control on a common
+footing, each vasopressin controller configuration is first equilibrated at
+baseline `100 mEq/day` sodium intake before stepping to `200 mEq/day` at day 0.
+
+```{r figure-2}
+ev_5d <- rxode2::et(seq(0, 5 * 1440, by = 30))
+ev_20d <- rxode2::et(seq(0, 20 * 1440, by = 60))
+ev_eq <- rxode2::et(c(0, 100000))
+
+# Panel (a): Vasopressin PI controller gain sweep on 2x Na intake
+vp_specs <- list(
+  "Ki_VP = 0 (proportional only)" = c(kp_vp = 0.05, ki_vp = 0),
+  "Kp_VP = 0.05, Ki_VP = 2e-5 (baseline)" = c(kp_vp = 0.05, ki_vp = 2e-5),
+  "Kp_VP = 0.025, Ki_VP = 1e-4 (high integral)" = c(kp_vp = 0.025, ki_vp = 1e-4),
+  "Kp_VP = 0.025, Ki_VP = 5e-6 (low integral)" = c(kp_vp = 0.025, ki_vp = 5e-6)
+)
+
+fig2a_df <- dplyr::bind_rows(lapply(names(vp_specs), function(lbl) {
+  p_base <- mod$theta
+  p_base[names(vp_specs[[lbl]])] <- vp_specs[[lbl]]
+  # Equilibrate this controller at baseline 100 mEq/day first
+  s_eq <- rxode2::rxSolve(mod, params = p_base, events = ev_eq, maxsteps = 200000) |>
+    as.data.frame()
+  inits_eq <- stats::setNames(as.numeric(s_eq[nrow(s_eq), state_names]), state_names)
+  # Apply 2x Na intake step perturbation
+  p_step <- p_base
+  p_step["na_intake_rate"] <- 200 / 1440
+  rxode2::rxSolve(mod, params = p_step, events = ev_5d, inits = inits_eq, maxsteps = 200000) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      regime = lbl,
+      day = time / 1440,
+      delta_na = na_conc - na_conc[1]
+    )
+}))
+
+# Panel (b): Cardiac output PI controller gain sweep on 2x Na intake
+co_specs <- list(
+  "Ki_CO = 0 (proportional only)" = c(kp_co = 1.5, ki_co = 0),
+  "Kp_CO = 1.5, Ki_CO = 300 (high integral)" = c(kp_co = 1.5, ki_co = 300),
+  "Kp_CO = 1.5, Ki_CO = 30 (baseline)" = c(kp_co = 1.5, ki_co = 30),
+  "Kp_CO = 0.5, Ki_CO = 5 (low integral)" = c(kp_co = 0.5, ki_co = 5)
+)
+
+fig2b_df <- dplyr::bind_rows(lapply(names(co_specs), function(lbl) {
+  p_step <- mod$theta
+  p_step[names(co_specs[[lbl]])] <- co_specs[[lbl]]
+  p_step["na_intake_rate"] <- 200 / 1440
+  rxode2::rxSolve(mod, params = p_step, events = ev_20d, maxsteps = 200000) |>
+    as.data.frame() |>
+    dplyr::mutate(regime = lbl, day = time / 1440)
+}))
+
+# Verify the qualitative and quantitative claims of Figure 2
+vp_base <- fig2a_df |> dplyr::filter(regime == "Kp_VP = 0.05, Ki_VP = 2e-5 (baseline)")
+vp_noI <- fig2a_df |> dplyr::filter(regime == "Ki_VP = 0 (proportional only)")
+co_base <- fig2b_df |> dplyr::filter(regime == "Kp_CO = 1.5, Ki_CO = 30 (baseline)")
+co_noI <- fig2b_df |> dplyr::filter(regime == "Ki_CO = 0 (proportional only)")
+co_hiI <- fig2b_df |> dplyr::filter(regime == "Kp_CO = 1.5, Ki_CO = 300 (high integral)")
+
+stopifnot(
+  max(vp_base$na_conc) - 140 < 1.0,
+  min(vp_base$na_conc) >= 139.99,
+  abs(tail(vp_noI$delta_na, 1)) > 0.15,
+  tail(co_noI$co, 1) - 5.0 > 0.015,
+  abs(tail(co_base$co, 1) - 5.0) < 0.002,
+  min(co_base$co) >= 4.999,
+  min(co_hiI$co) < 4.99
+)
+```
+
+```{r figure-2a-plot}
+ggplot(fig2a_df, aes(day, delta_na, colour = regime)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)",
+    y = "Change in plasma [Na+] from baseline (mEq/L)",
+    colour = NULL,
+    title = "Figure 2a -- Vasopressin PI controller response to 2x sodium intake",
+    caption = "Replicates the feedback-control behavior of Figure 2a in Hallow and Gebremichael (2017)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+```{r figure-2b-plot}
+ggplot(fig2b_df, aes(day, co, colour = regime)) +
+  geom_hline(yintercept = 5.0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)",
+    y = "Cardiac output (L/min)",
+    colour = NULL,
+    title = "Figure 2b -- Cardiac output PI controller response to 2x sodium intake",
+    caption = "Replicates the feedback-control behavior of Figure 2b in Hallow and Gebremichael (2017)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+# Pharmacological mechanism check (RAAS blockade)
+
+Supplement 2 and Supplement 3 expose explicit antihypertensive mechanism levers
+(ACE inhibition, AT1 receptor blockade, direct renin inhibition, thiazide
+inhibition of DCT sodium reabsorption, calcium-channel blockade, and MR
+antagonism), all defaulting to untreated values. Simulating 90% ACE inhibition
+(`pct_target_inhibition_acei = 0.9`) and 90% AT1 receptor blockade
+(`pct_target_inhibition_arb = 0.9`) for 20 days verifies the canonical RAAS
+pharmacodynamic signatures: both lower MAP, GFR, AT1-bound AngII, and
+aldosterone while triggering reactive renin elevation; ACEi lowers plasma AngII
+whereas ARB markedly elevates plasma AngII.
+
+```{r raas-pharmacology}
+pharma_specs <- list(
+  "Untreated baseline" = numeric(0),
+  "90% ACE inhibition" = c(pct_target_inhibition_acei = 0.9),
+  "90% AT1 receptor blockade (ARB)" = c(pct_target_inhibition_arb = 0.9)
+)
+
+pharma_end <- dplyr::bind_rows(lapply(names(pharma_specs), function(lbl) {
+  p <- mod$theta
+  if (length(pharma_specs[[lbl]]) > 0) {
+    p[names(pharma_specs[[lbl]])] <- pharma_specs[[lbl]]
+  }
+  s <- rxode2::rxSolve(mod, params = p, events = ev_20d, maxsteps = 200000) |>
+    as.data.frame()
+  s[nrow(s), c("map", "gfr", "prc", "ang2", "at1_bound_ang2", "aldosterone")] |>
+    dplyr::mutate(regimen = lbl)
+})) |>
+  dplyr::relocate(regimen)
+
+pharma_end |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "MAP (mmHg)" = map,
+    "GFR (mL/min)" = gfr,
+    "PRC (pg/mL)" = prc,
+    "AngII (fmol/mL)" = ang2,
+    "AT1-bound AngII (fmol/mL)" = at1_bound_ang2,
+    "Aldosterone (pg/mL)" = aldosterone
+  ) |>
+  knitr::kable(digits = 2, caption = "Day-20 hemodynamic and RAAS biomarker responses to 90% ACEi and 90% ARB.")
+
+base_row <- pharma_end[pharma_end$regimen == "Untreated baseline", ]
+acei_row <- pharma_end[pharma_end$regimen == "90% ACE inhibition", ]
+arb_row <- pharma_end[pharma_end$regimen == "90% AT1 receptor blockade (ARB)", ]
+
+stopifnot(
+  acei_row$map < base_row$map - 5,
+  arb_row$map < base_row$map - 5,
+  acei_row$prc > 2 * base_row$prc,
+  arb_row$prc > 2 * base_row$prc,
+  acei_row$ang2 < 0.7 * base_row$ang2,
+  arb_row$ang2 > 2 * base_row$ang2,
+  acei_row$aldosterone < base_row$aldosterone,
+  arb_row$aldosterone < base_row$aldosterone
+)
+```
+
+# Assumptions and deviations
+
+* **Authors' published RxODE code vs. printed article tables and equations.**
+  Following library convention, the authors' published RxODE implementation
+  (Supplements 2-4) takes precedence over the printed prose and tables where the
+  two diverge. Every difference is listed below:
+  - *Baseline MAP and preafferent resistance*: Supplement 3 sets
+    `nominal_map_setpoint = 93 mmHg` and `nom_preafferent_arteriole_resistance = 19 mmHg*min/L`
+    (yielding steady-state MAP `93.1 mmHg`, TPR `18.6`, RVR `89.1`), whereas
+    Table 1 prints `MAP0 = 85 mmHg` and `Rpreaff,0 = 14 mmHg*min/L` (and Table 4
+    lists MAP `84 mmHg`, SVR `16.8`, RVR `80.8`).
+  - *Arteriolar diameters*: Supplement 3 uses `nom_afferent_diameter = 1.5e-5 m`
+    (`15 um`) and `nom_efferent_diameter = 1.1e-5 m` (`11 um`), whereas Table 1
+    prints `1.5 um` and `1.1 um` (factor-of-10 typographical error in the table).
+  - *Water intake and LoH reabsorption*: Supplement 3 uses `nom_water_intake = 2.1 L/day`
+    (matching Table 4's `2.1 L/day` urine volume; Table 1 prints `2 L/day`),
+    `nominal_loh_na_reabsorption = 0.8` (Table 1 prints `0.88`),
+    `LoH_flow_dependence = 1` (main text states `0.85`), and `Dc_cd = 22e-6 m`
+    (Table 1 prints `17 um`).
+  - *Tubular control pressures*: Supplement 3 separates transmural control
+    pressures (`Pc_pt = 14`, `Pc_lh_des = 10.5`, `Pc_lh_asc = 7`, `Pc_dt = 3`,
+    `Pc_cd = 2 mmHg`) from `P_interstitial_mmHg = 5 mmHg` (Table 1 prints
+    `19.4, 8, 7, 6, 5 mmHg`).
+  - *Venous compliance and resistance*: Supplement 3 uses
+    `venous_compliance = 0.13 L/mmHg` and `R_venous = 3.4 mmHg*min/L`, with
+    `resistance_to_venous_return = (8 * R_venous + systemic_arterial_resistance) / 31`
+    (`~1.37 mmHg*min/L`) and `TPR = systemic_arterial_resistance + R_venous`
+    (Table 1 prints `cvenous = 135 mmHg/L` and `Rvr = 1.3`, and Eq. 27 writes
+    SVR and RVR in parallel).
+  - *Renal blood flow equation*: Supplement 2 uses
+    `RBF = (MAP - P_venous) / RVR` without the small `GFR * (Rea / N) / RVR`
+    correction printed in Eq. 3, and applies logistic saturation
+    `expit(-3 * (1 - signal)) + 0.5` to each renal arteriole resistance
+    multiplier.
+  - *Tubular DCT and CNT/CD reabsorption*: Supplement 2 models DCT and CNT/CD
+    sodium reabsorption exponentially (`exp(-R * L)`) rather than linearly as
+    in Eqs. 10-12, and scales collecting-duct water reabsorption by
+    `nom_ADH_water_permeability * normalized_vasopressin_concentration` against
+    the medullary osmotic gradient (`na_conc_in_asc_loh`).
+  - *RAAS and regulatory constants*: Supplement 3 uses `AT1_svr_slope = 0`
+    (Table 3 prints `0.02`), `aldo_DCT_scale = 0` (Table 3 prints `0.1`),
+    `aldo_renin_slope = -0.05` (Table 2 prints `-0.1`), `md_renin_tau = 2`
+    (Table 2 prints `1.25`), `S_tubulo_glomerular_feedback = 0.7` and
+    `F_md_scale_tubulo_glomerular_feedback = 6` (Table 3 prints `0.6` and `0.5`),
+    `nominal_equilibrium_PRC = 16.4 pg/mL` (matching Table 4's `16.8 pg/mL`;
+    Table 2 prints `62.9 pg/mL`), `concentration_to_renin_activity_conversion_plasma = 61 fmol/(pg*h)`
+    (Supplement 1 text states `0.06 (ng/mL/h)/(pg/mL)`), and `Kp_CO = 1.5`,
+    `Ki_CO = 30`, `Na_controller_gain = 2`, `Kp_VP = 0.05`, `Ki_VP = 2e-5`
+    (Table 3 lists simplified controller symbols `GCO-tpr = 2`, `Ki-tpr = 100`,
+    `GNa-vasopressin = 1`, `Ki_vp = 0.1`).
+  - *PI controller formulas*: Supplement 2 lines 24 and 150 write the
+    proportional terms as `(co_delayed - co_nom)` and
+    `(na_concentration - ref_na_concentration)`, correcting the missing
+    setpoint subtraction in printed Eqs. 31 and 34.
+* **Constant ordering in Supplement 3.** In the authors' raw
+  `calcNomParams_human.R`, unit-conversion constants (`L_m3`, `nL_mL`, `L_mL`,
+  `dl_ml`, `viscosity_length_constant`) are declared near the bottom of the
+  function after lines 86-123 reference them. Moving the constants block before
+  the equilibrium calculations recovers the exact numerical values packaged in
+  `ini()`, and cross-checking against the authors' Supplement 2 ODE string
+  confirms agreement to `< 2e-8` across 20-day sodium-loading trajectories.
+* **Dimensional notes preserved verbatim.** As tabulated in the dimensional
+  analysis above, the authors' Supplement 2 ODEs apply RAAS rate constants in
+  `1/h` directly on the `min` time axis (preserving exact RAAS equilibria while
+  making RAAS kinetics quasi-instantaneous on the renal timescale) and hold
+  `serum_creatinine` in `mg*L/dL` (`10 mg`) while integrating clearance in
+  `mg/min` (preserving the exact steady-state concentration `0.927 mg/dL`).
+  Both are retained faithfully to reproduce the published code.
+* **Overflow-safe `expit()`.** All hand-written `1 / (1 + exp(...))` logistic
+  expressions in Supplement 2 are encoded using rxode2's mathematically
+  identical `expit()` function.
+* **Initial conditions.** Default `<state>(0)` values in `model()` are the
+  converged baseline steady state (`Supplement 4` run-in refined to
+  `t = 500,000 min`) rather than the raw pre-run-in guesses, so default
+  simulations start at exact homeostasis.
+* **Deterministic QSP model.** No between-subject variability or residual error
+  is reported in Hallow and Gebremichael (2017); all parameters are `fixed()`.
+* **Erratum check.** No correction notice or erratum was present in the PMC
+  open-access JATS XML record archived on 2026-12-19; an online publisher
+  erratum search was not available in this offline build environment.

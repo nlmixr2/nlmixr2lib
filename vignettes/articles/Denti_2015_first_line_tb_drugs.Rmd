@@ -1,0 +1,514 @@
+---
+title: "Isoniazid, pyrazinamide and ethambutol in Tanzanian TB patients (Denti 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isoniazid, pyrazinamide and ethambutol in Tanzanian TB patients (Denti 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+
+rxode2::rxSetSeed(20151026)
+set.seed(20151026)
+```
+
+Denti et al. (2015) characterised the population pharmacokinetics of
+isoniazid, pyrazinamide and ethambutol in Tanzanian adults with newly
+diagnosed pulmonary tuberculosis, within a randomised trial of nutritional
+supplementation. The paper fits **three separate models**, one per drug, and
+this package ships them as three model files that share this vignette:
+
+```{r load_models}
+inh <- nlmixr2lib::readModelDb("Denti_2015_isoniazid")
+pza <- nlmixr2lib::readModelDb("Denti_2015_pyrazinamide")
+emb <- nlmixr2lib::readModelDb("Denti_2015_ethambutol")
+```
+
+Reference: Denti P, Jeremiah K, Chigutsa E, Faurholt-Jepsen D, PrayGod G,
+Range N, Castel S, Wiesner L, Hagen CM, Christiansen M, Changalucha J,
+McIlleron H, Friis H, Andersen AB. Pharmacokinetics of Isoniazid,
+Pyrazinamide, and Ethambutol in Newly Diagnosed Pulmonary TB Patients in
+Tanzania. *PLoS One* 2015;10(10):e0141002.
+[doi:10.1371/journal.pone.0141002](https://doi.org/10.1371/journal.pone.0141002)
+
+Neither HIV co-infection nor nutritional supplementation affected any of the
+three drugs. The retained covariates are NAT2 acetylator status on isoniazid
+clearance, a 16.3% rise in pyrazinamide clearance after the first 18 days of
+treatment, and a 1.41% per year fall in ethambutol clearance with age, on top
+of allometric scaling by fat-free mass or total body weight.
+
+## Population
+
+| Characteristic | Median (IQR) or n (%) |
+|---|---|
+| Patients enrolled | 100 |
+| Male | 58 (58%) |
+| Age (years) | 35 (29-40) |
+| Weight (kg) | 51.9 (48.3-57.3) |
+| Body mass index (kg/m^2) | 18.8 (17.3-19.9) |
+| CD4+ count (cells/uL) | 375 (160-642) |
+| HIV infected | 50 (50%) |
+| Nutritional supplementation | 51 (51%) |
+| NAT2 slow / intermediate / rapid / unknown | 48 / 48 / 2 / 2 |
+
+Values reproduce Table 2 of the source. Patients aged 15 years or older with
+sputum smear-positive pulmonary tuberculosis were enrolled in Mwanza,
+Tanzania; HIV-infected patients on antiretroviral therapy were excluded.
+Treatment was fixed-dose combination tablets (isoniazid 75 mg, rifampicin
+150 mg, pyrazinamide 400 mg, ethambutol 275 mg), 3 tablets up to 50 kg and 4
+tablets above. Samples were taken at 2, 4 and 6 h after an observed fasting
+dose at one week and two months after the start of treatment. The isoniazid
+data comprise 192 profiles from 100 patients; the pyrazinamide and ethambutol
+data 116 profiles from 98 patients, of which only 18 came from the two-month
+visit because most patients had already moved to the continuation phase.
+
+## Source trace
+
+Every `ini()` value carries an in-file comment naming its source location.
+The table below is the vignette-level summary.
+
+| Quantity | Isoniazid | Pyrazinamide | Ethambutol | Source |
+|---|---|---|---|---|
+| Disposition | 2-cmt | 1-cmt | 2-cmt | Results |
+| Absorption | Savic transit, ka = ktr | Savic transit, ka = ktr | Savic transit, ka = ktr | Results |
+| Size descriptor | FFM (43 kg) on CL, Vc, Q, Vp | WT (52 kg) on CL; FFM (43 kg) on V | WT (52 kg) on CL, Vc, Q, Vp | Results; Tables 3-5 footnote a |
+| CL (L/h) | 26.1 rapid/intermediate, 15.5 slow | 3.32 (+16.3% after day 18) | 40.7 at 35 years (-1.41% per year) | Tables 3-5 |
+| Vc (L) | 48.2 | 40.1 | 266 | Tables 3-5 |
+| Q (L/h), Vp (L) | 16.1, 16.5 | - | 109, 687 (with priors) | Tables 3, 5 |
+| MTT (h), NN | 0.924, 2.73 | 0.84, 2.6 | 2.54, 11.1 | Tables 3-5 |
+| F | 1 fixed | 1 fixed | 1 fixed | Tables 3-5 |
+| BSV | CL 30.7% | CL 22.6% | F 21.5% | Tables 3-5 |
+| BOV | MTT 37.4%, F 12.8% | CL 19.3%, MTT 46.9%, F 10.1% | MTT 26.1% | Tables 3-5 |
+| Residual error | 13.3%, 0.0224 mg/L | 7.2%, 0.041 mg/L | 22.5%, 0.0162 mg/L | Tables 3-5 |
+| Allometric exponents | 0.75 / 1 | 0.75 / 1 | 0.75 / 1 | Methods (Anderson and Holford) |
+| Transit input | `trin` closed form | `trin` closed form | `trin` closed form | Savic 2007, as cited in Methods |
+
+## Structural verification
+
+These checks solve each model with its typical values and compare against a
+closed-form identity using the same parameters on both sides, so the only
+difference is numerical integration error and they are asserted tightly.
+
+**Steady-state mass balance.** At steady state the amount eliminated over one
+dosing interval equals the dose, so dose / AUCtau must recover the typical
+clearance of each covariate stratum. This pins the unit chain (mg, L, mg/L),
+confirms that the transit density delivers each dose exactly once, and checks
+each retained covariate effect: NAT2 status on isoniazid, the day-18 step on
+pyrazinamide, and age on ethambutol.
+
+```{r gate_mass_balance}
+trap <- function(time, conc) {
+  sum(diff(time) * (utils::head(conc, -1) + utils::tail(conc, -1)) / 2)
+}
+
+typical_dose_over_auc <- function(model, amt, covariates, first_day = 0) {
+  # The course starts first_day days before the first simulated dose, so
+  # T_FIRSTDOSE is offset rather than the time axis.
+  n_dose <- 14
+  last <- 24 * (n_dose - 1)
+  ev <- rbind(
+    data.frame(time = 24 * (seq_len(n_dose) - 1), amt = amt, evid = 1, cmt = "depot"),
+    data.frame(time = seq(last, last + 24, by = 0.01), amt = NA_real_, evid = 0, cmt = "central")
+  )
+  ev <- ev[order(ev$time, -ev$evid), ]
+  ev$T_FIRSTDOSE <- ev$time + 24 * first_day
+  for (nm in names(covariates)) ev[[nm]] <- covariates[[nm]]
+  out <- rxode2::rxSolve(rxode2::zeroRe(model), ev, returnType = "data.frame")
+  out <- out[out$time >= last, ]
+  amt / trap(out$time, out$Cc)
+}
+
+base <- list(FFM = 43, WT = 52, AGE = 35, OCC = 1)
+checks <- data.frame(
+  check = c(
+    "Isoniazid, NAT2 rapid/intermediate",
+    "Isoniazid, NAT2 slow",
+    "Pyrazinamide, days 0-13",
+    "Pyrazinamide, days 46-59",
+    "Ethambutol, age 35",
+    "Ethambutol, age 55"
+  ),
+  expected = c(26.1, 15.5, 3.32, 3.32 * 1.163, 40.7, 40.7 * (1 - 0.0141 * 20)),
+  solved = c(
+    typical_dose_over_auc(inh, 300, c(base, NAT2_SLOW = 0)),
+    typical_dose_over_auc(inh, 300, c(base, NAT2_SLOW = 1)),
+    typical_dose_over_auc(pza, 1200, base),
+    typical_dose_over_auc(pza, 1200, base, first_day = 46),
+    typical_dose_over_auc(emb, 1100, base),
+    typical_dose_over_auc(emb, 1100, modifyList(base, list(AGE = 55)))
+  )
+)
+stopifnot(max(abs(checks$solved / checks$expected - 1)) < 1e-3)
+checks |>
+  dplyr::rename(
+    "Check" = check,
+    "Typical CL (L/h)" = expected,
+    "Dose / AUCtau from solve (L/h)" = solved
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+**Allometric scaling.** Doubling the size descriptor multiplies clearance by
+2^0.75 (the mass-balance identity again, here for isoniazid on fat-free mass
+and ethambutol on weight).
+
+```{r gate_allometry}
+allo <- c(
+  isoniazid = typical_dose_over_auc(inh, 300, list(FFM = 86, OCC = 1, NAT2_SLOW = 1)) / 15.5,
+  ethambutol = typical_dose_over_auc(emb, 1100, list(WT = 104, AGE = 35, OCC = 1)) / 40.7
+)
+stopifnot(max(abs(allo / 2^0.75 - 1)) < 1e-3)
+allo
+```
+
+## Virtual cohort
+
+The cohort mirrors Table 2. Weight is log-normal around the 51.9 kg median
+with the reported interquartile range and sex is drawn at 42% female. Height
+is not reported, so it is drawn by sex around values that reproduce the
+median body mass index of 18.8 kg/m^2, and fat-free mass follows from the
+Janmahasatian formula. Age is log-normal around the 35-year median with the
+reported interquartile range. NAT2 status is drawn as slow with probability
+48/98, the slow share among genotyped patients. Each participant takes the
+weight-band number of tablets once daily.
+
+Every participant is dosed daily for 61 days. The day-7 dose (168 h) is the
+one-week PK visit (occasion 1) and the day-60 dose (1440 h) the two-month
+visit (occasion 2), each followed by a 24 h observation grid. Doses from
+day 60 onwards carry occasion 2 and earlier doses occasion 1. For pyrazinamide
+the day-7 profile falls before the 18-day cut-off and the day-60 profile after
+it.
+
+```{r cohort}
+n_subj <- 150
+
+sex_f <- stats::rbinom(n_subj, 1, 0.42)
+wt <- pmin(pmax(stats::rlnorm(n_subj, log(51.9), 0.127), 35), 85)
+ht <- ifelse(sex_f == 1, stats::rnorm(n_subj, 1.60, 0.06), stats::rnorm(n_subj, 1.70, 0.07))
+ffm <- ifelse(
+  sex_f == 1,
+  37.99 * ht^2 * wt / (35.98 * ht^2 + wt),
+  42.92 * ht^2 * wt / (30.93 * ht^2 + wt)
+)
+
+cohort <- data.frame(
+  id = seq_len(n_subj),
+  WT = wt,
+  FFM = ffm,
+  bmi = wt / ht^2,
+  AGE = pmin(pmax(stats::rlnorm(n_subj, log(35), 0.238), 15), 75),
+  NAT2_SLOW = stats::rbinom(n_subj, 1, 48 / 98),
+  n_tab = ifelse(wt <= 50, 3, 4)
+)
+
+pk_days <- c(7, 60)
+obs_times <- unlist(lapply(pk_days, function(d) 24 * d + seq(0, 24, by = 0.25)))
+
+cohort_events <- function(mg_per_tablet) {
+  dose <- data.frame(
+    id = rep(cohort$id, each = 61), time = rep(24 * 0:60, n_subj),
+    amt = rep(mg_per_tablet * cohort$n_tab, each = 61), evid = 1, cmt = "depot"
+  )
+  obs <- data.frame(
+    id = rep(cohort$id, each = length(obs_times)), time = rep(obs_times, n_subj),
+    amt = NA_real_, evid = 0, cmt = "central"
+  )
+  ev <- rbind(dose, obs)
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  ev$OCC <- ifelse(ev$time < 24 * 60, 1, 2)
+  ev$T_FIRSTDOSE <- ev$time
+  dplyr::left_join(ev, dplyr::select(cohort, id, WT, FFM, AGE, NAT2_SLOW), by = "id")
+}
+
+solve_drug <- function(model, mg_per_tablet, drug) {
+  out <- as.data.frame(rxode2::rxSolve(model, cohort_events(mg_per_tablet)))
+  out$visit <- ifelse(out$time < 24 * 60, "Week 1", "Month 2")
+  out$tad <- out$time - ifelse(out$visit == "Week 1", 24 * 7, 24 * 60)
+  out$drug <- drug
+  out[, c("id", "drug", "visit", "time", "tad", "Cc", "sim")]
+}
+
+sims <- dplyr::bind_rows(
+  solve_drug(inh, 75, "Isoniazid"),
+  solve_drug(pza, 400, "Pyrazinamide"),
+  solve_drug(emb, 275, "Ethambutol")
+) |>
+  dplyr::left_join(dplyr::select(cohort, id, NAT2_SLOW, AGE), by = "id")
+
+stopifnot(
+  n_subj <= 200,
+  !anyNA(sims$Cc),
+  # Weight, fat-free mass and BMI land near the published medians.
+  abs(stats::median(cohort$WT) / 51.9 - 1) < 0.05,
+  abs(stats::median(cohort$FFM) / 43 - 1) < 0.08,
+  abs(stats::median(cohort$bmi) / 18.8 - 1) < 0.08
+)
+summary(cohort[, c("WT", "FFM", "bmi", "AGE")])
+table(tablets = cohort$n_tab, NAT2_slow = cohort$NAT2_SLOW)
+```
+
+## Replicating the visual predictive checks (Figures 2, 4 and 6)
+
+Figures 2, 4 and 6 of the source are VPCs over the 2-6 h sampling window:
+isoniazid stratified by NAT2 status, pyrazinamide by time on treatment, and
+ethambutol overall. The percentiles below are of simulated observations
+including residual error.
+
+```{r vpc_data}
+vpc <- sims |>
+  dplyr::filter(tad >= 0, tad <= 8) |>
+  dplyr::mutate(
+    stratum = dplyr::case_when(
+      drug == "Isoniazid" & NAT2_SLOW == 1 ~ "Isoniazid: NAT2 slow",
+      drug == "Isoniazid" ~ "Isoniazid: NAT2 rapid/intermediate",
+      drug == "Pyrazinamide" ~ paste0("Pyrazinamide: ", visit),
+      TRUE ~ "Ethambutol"
+    )
+  ) |>
+  dplyr::filter(!(drug %in% c("Isoniazid", "Ethambutol") & visit == "Month 2")) |>
+  dplyr::group_by(stratum, tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(sim, 0.05),
+    p50 = stats::median(sim),
+    p95 = stats::quantile(sim, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r fig2_4_6, fig.height = 6, fig.cap = "Replicates Figures 2, 4 and 6 of Denti 2015: 5th, 50th and 95th percentiles of simulated concentrations after the observed dose. The source sampled at 2, 4 and 6 h (dotted lines)."}
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4", linewidth = 0.9) +
+  geom_vline(xintercept = c(2, 4, 6), linetype = "dotted", colour = "grey40") +
+  facet_wrap(~stratum, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Concentration (mg/L)") +
+  theme_bw()
+```
+
+## NCA and comparison with the reported exposures
+
+The Results report the median Cmax and AUC0-24 of the post-hoc individual
+predictions: isoniazid by NAT2 status (geometric mean over the two visits per
+patient, Figure 3), pyrazinamide by visit (Figure 5), and ethambutol overall
+(geometric mean over visits, Figure 7). The simulated individual predictions
+over the 24 h after each observed dose are run through `PKNCA` and summarised
+the same way.
+
+```{r pknca}
+nca_conc <- sims |>
+  dplyr::filter(tad >= 0, tad <= 24, !is.na(Cc)) |>
+  dplyr::mutate(treatment = paste(drug, visit, sep = " / ")) |>
+  dplyr::select(id, treatment, tad, Cc)
+nca_dose <- nca_conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(tad = 0)
+
+o_conc <- PKNCA::PKNCAconc(nca_conc, Cc ~ tad | treatment + id)
+o_dose <- PKNCA::PKNCAdose(nca_dose, ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca_res <- as.data.frame(
+  PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))$result
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast"))
+
+stopifnot(nrow(nca_res) == 6 * n_subj * 2, !anyNA(nca_res$PPORRES))
+
+per_subject <- nca_res |>
+  tidyr::separate(treatment, c("drug", "visit"), sep = " / ") |>
+  dplyr::left_join(dplyr::select(cohort, id, NAT2_SLOW), by = "id") |>
+  dplyr::mutate(
+    group = dplyr::case_when(
+      drug == "Isoniazid" & NAT2_SLOW == 1 ~ "Isoniazid, NAT2 slow",
+      drug == "Isoniazid" ~ "Isoniazid, NAT2 rapid/intermediate",
+      drug == "Pyrazinamide" & visit == "Week 1" ~ "Pyrazinamide, first 2 weeks",
+      drug == "Pyrazinamide" ~ "Pyrazinamide, after 2 weeks",
+      TRUE ~ "Ethambutol"
+    )
+  ) |>
+  # Isoniazid and ethambutol: geometric mean of the two visits per patient,
+  # as in Figures 3 and 7; pyrazinamide keeps each visit separate (Figure 5).
+  dplyr::group_by(group, id, PPTESTCD) |>
+  dplyr::summarise(PPORRES = exp(mean(log(PPORRES))), .groups = "drop")
+```
+
+```{r nca_compare}
+published <- data.frame(
+  group = c(
+    "Isoniazid, NAT2 slow", "Isoniazid, NAT2 rapid/intermediate",
+    "Pyrazinamide, first 2 weeks", "Pyrazinamide, after 2 weeks", "Ethambutol"
+  ),
+  cmax = c(3.53, 3.03, 37.8, 32.4, 2.44),
+  auclast = c(17.1, 9.89, 413, 364, 23.6)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::rename(per_subject, treatment = group)[, c("treatment", "PPTESTCD", "PPORRES")],
+  reference = dplyr::rename(published, treatment = group),
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename("Group" = treatment) |>
+  knitr::kable()
+```
+
+The medians and interquartile ranges side by side:
+
+```{r nca_iqr}
+sim_iqr <- per_subject |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(
+    median = stats::median(PPORRES),
+    q25 = stats::quantile(PPORRES, 0.25),
+    q75 = stats::quantile(PPORRES, 0.75),
+    .groups = "drop"
+  )
+pub_iqr <- data.frame(
+  group = rep(published$group, each = 2),
+  PPTESTCD = rep(c("cmax", "auclast"), 5),
+  published = c(
+    "3.53 (3.09-3.83)", "17.1 (14.7-21.2)",
+    "3.03 (2.76-3.49)", "9.89 (7.99-12.1)",
+    "37.8 (32.8-44.5)", "413 (337-546)",
+    "32.4 (30.9-37.5)", "364 (277-433)",
+    "2.44 (2.09-2.86)", "23.6 (20.5-28.9)"
+  )
+)
+ref_long <- tidyr::pivot_longer(published, -group, names_to = "PPTESTCD", values_to = "ref")
+chk <- dplyr::inner_join(sim_iqr, ref_long, by = c("group", "PPTESTCD"))
+chk$pct_diff <- 100 * (chk$median / chk$ref - 1)
+
+# Medians of a 150-participant cohort. A mis-transcribed clearance, dose or
+# unit moves these by tens of percent; the bound leaves room for cohort noise
+# and for the shrinkage of the published post-hoc Cmax values.
+stopifnot(
+  nrow(chk) == 10,
+  abs(stats::median(chk$pct_diff)) < 15,
+  all(abs(chk$pct_diff[chk$PPTESTCD == "auclast"]) < 25)
+)
+
+dplyr::left_join(pub_iqr, sim_iqr, by = c("group", "PPTESTCD")) |>
+  dplyr::mutate(
+    simulated = sprintf("%.3g (%.3g-%.3g)", median, q25, q75),
+    PPTESTCD = ifelse(PPTESTCD == "cmax", "Cmax (mg/L)", "AUC0-24 (mg*h/L)")
+  ) |>
+  dplyr::select(group, PPTESTCD, published, simulated) |>
+  dplyr::rename(
+    "Group" = group,
+    "NCA parameter" = PPTESTCD,
+    "Published median (IQR)" = published,
+    "Simulated median (IQR)" = simulated
+  ) |>
+  knitr::kable()
+```
+
+## Ethambutol exposure and age (Figure 7)
+
+Figure 7 of the source plots the individual ethambutol exposures against age;
+exposure rises with age because clearance falls by 1.41% per year.
+
+```{r fig7, fig.cap = "Replicates the AUC0-24 panel of Figure 7 of Denti 2015: simulated ethambutol AUC0-24 (geometric mean over the two visits) against age."}
+emb_age <- per_subject |>
+  dplyr::filter(group == "Ethambutol", PPTESTCD == "auclast") |>
+  dplyr::left_join(dplyr::select(cohort, id, AGE), by = "id")
+
+ggplot(emb_age, aes(AGE, PPORRES)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  labs(x = "Age (years)", y = "Ethambutol AUC0-24 (mg*h/L)") +
+  theme_bw()
+```
+
+## Assumptions and deviations
+
+**Allometric exponents.** The Methods state that allometric scaling was
+applied to all clearances and volumes "as advocated by Anderson and Holford"
+without reporting estimated exponents; the theoretical values 0.75
+(clearances) and 1 (volumes) are fixed.
+
+**Fat-free mass formula.** The paper does not state how fat-free mass was
+computed. The Janmahasatian formula, used throughout this research group's
+tuberculosis models, is assumed for the virtual cohort; the models take
+fat-free mass as a covariate, so users may supply it however they compute it.
+
+**Variability as omega standard deviations.** Tables 3-5 report
+between-subject and between-occasion variability as "approximate %CV" of
+log-normal effects. Following the convention of this group's published
+control streams (for example Wijk 2024), where the tabulated percentage is
+the square root of the NONMEM omega, each variance is (CV/100)^2. Reading the
+percentages as true coefficients of variation instead (variance
+log(1 + CV^2)) would change the variances by less than 4%.
+
+**Between-occasion variability.** Two occasions (the one-week and two-month
+visits) share one variance each, written as two etas with the second fixed to
+the first. Because the occasion effect enters through indicator products,
+rxode2 warns that these etas are not mu-referenced; this affects only the
+speed of a future estimation run, not simulation.
+
+**Transit absorption.** The absorption rate constant was not estimated
+separately from the transit rate constant (Results), so ka = ktr =
+(NN + 1) / MTT, the Savic parameterisation the Methods cite. The number of
+transit compartments is taken as printed (NN). The Savic closed form is
+written out with `podo()` and `tad()` rather than delegated to `transit()`,
+because the whole dose enters through the density (`f(depot) = 0`); like the
+NONMEM implementation, it restarts with each dose, which loses nothing here
+because every mean transit time is at most 2.5 h against a 24 h dosing
+interval. The mass-balance checks above confirm each dose is delivered once.
+
+**Ethambutol age effect.** The paper reports "a decrease of 1.41% in
+clearance" per year of age, centred at the median age of 35 years (Table 5
+footnote b), without printing the functional form. A linear relationship,
+`CL * (1 - 0.0141 * (AGE - 35))`, is assumed; an exponential form
+(`0.9859^(AGE - 35)`) would differ by under 3% within the cohort's
+interquartile range and by about 8% at 60 years.
+
+**Ethambutol priors.** Q and Vp were estimated with Gaussian priors (64.4 L/h
+and 420.7 L, 50% uncertainty) taken from an earlier ethambutol model; the
+packaged values are the final estimates (109 L/h and 687 L) from Table 5. The
+footnote and text give the Vp prior unit inconsistently ("420.7 L/h" in the
+text, "420.7 L" in the footnote); the volume unit is used here.
+
+**Ethambutol dose as labelled.** The tablet content is entered as the
+labelled 275 mg. With that dose the simulated ethambutol AUC0-24 matches the
+reported median; converting to ethambutol base (0.74 of the dihydrochloride)
+would put it about 22% low, so the clearance was evidently estimated on the
+labelled dose.
+
+**Pyrazinamide time on treatment.** Clearance is 16.3% higher on records more
+than 18 days into treatment, encoded with `T_FIRSTDOSE` (hours since the
+first dose of the course, so the cut-off is 432 h). Table 4 labels the effect
+"after 2 months of treatment" because nearly all affected profiles came from
+the two-month visit; footnote b gives the 18-day cut-off used in the model.
+
+**NAT2 mixture.** Two patients of unknown acetylator status were assigned by
+a mixture model during estimation. That is a device for missing data and is
+not part of the packaged model; the virtual cohort draws NAT2 status at the
+observed slow share (48 of 98 genotyped patients). The two rapid acetylators
+are pooled with the intermediate ones, as in the source.
+
+**Additive residual error.** Each additive error is fixed at 20% of the
+assay's lower limit of quantification (Methods): 0.0224, 0.041 and
+0.0162 mg/L for LLOQs of 0.112, 0.203 and 0.081 mg/L.
+
+**Cohort.** Height, the weight distribution within sex and the shape of the
+age distribution are not reported and are assumed as described above. The
+published exposure medians are post-hoc (empirical Bayes) estimates from a
+sparse three-sample design, so their Cmax values are shrunk towards the
+population prediction (the paper notes this); differences in Cmax of the
+order of 10-20% are expected and are not evidence of a transcription error.

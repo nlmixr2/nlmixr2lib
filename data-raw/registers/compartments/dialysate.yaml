@@ -1,0 +1,28 @@
+names:
+- dialysate
+role: 'Dialysate-collection compartment for drug removed from the circulation by a
+  dialysis circuit. Tracks the cumulative amount recovered in spent dialysate, which
+  is the quantity a dialysate assay actually reports (an amount per collection interval,
+  not a concentration). Structural analogue of `urine` on the dialysis route rather
+  than the renal route: both are terminal cumulative-collection states fed by a clearance
+  arm out of a central compartment, and both are assayed as interval-collected amounts.'
+source_aliases:
+- alias: effluent
+  note: '`effluent` -- the term continuous-renal-replacement-therapy papers use for
+    the same collected fluid. Registered as an alias rather than a sibling canonical
+    because the state plays an identical structural role; the modality is carried
+    by the clearance-arm name (`_ccpd` / `_capd` / `_hemodialysis` / `_crrt`) and
+    by the session-gate covariate, not by the compartment name.'
+  from: bullet
+example_models: Patel_2015_oseltamivir.R
+notes: Per-metabolite `dialysate_<metab>` is accepted via the registered metabolite
+  suffixes, exactly as for `urine_<metab>`. Distinct from a dialysis *clearance* parameter
+  (`lcl_hemodialysis`, `lcl_ccpd_oselcarb`) and from the dialysis *session gate* covariates
+  (`RRT_HEMODIAL_ACTIVE`, `RRT_CCPD_ACTIVE`, `RRT_CAPD_ACTIVE`) -- this entry is only
+  the collected-amount state. Because the state is cumulative, a model reproducing
+  per-interval collected amounts must reset it at each interval boundary; see the
+  `URINE_VOL_INTERVAL` register entry and `ButraguenoLaiseca_2024_meropenem.R` for
+  the `evid = 5` reset idiom and the rxode2 ordering hazard it documents. Ratified
+  by the maintainers 2026-09-02 (PMC4386947).
+gloss: canonical dialysate-excretion compartment
+section: Urinary excretion

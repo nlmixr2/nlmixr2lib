@@ -1,0 +1,12 @@
+names:
+- lcl_2b6
+type: log-transformed-pk
+role: CYP2B6-mediated metabolic clearance arm of a parent + metabolite popPK decomposition.
+  When the parent drug induces CYP2B6, the time-varying enzyme amount in `enzyme_2b6`
+  multiplies this arm to produce the dynamic CL contribution. Combined with metabolite
+  suffixes (`lcl_2b6_8oh`) to express the same isoenzyme-mediated arm on a metabolite.
+example_models: Heathman_2024_efavirenz.R
+notes: 'Founding example: `Heathman_2024_efavirenz.R` (parent CL-EFV,2B6 = 3.64 L/h;
+  modulated dynamically by `enzyme_2b6(t)` and by CYP2B6 IM / PM phenotype reductions).'
+gloss: canonical log-transformed CYP2B6-mediated clearance arm
+section: Log-transformed structural PK parameters

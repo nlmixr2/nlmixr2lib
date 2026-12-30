@@ -1,0 +1,19 @@
+names:
+- logitd_low
+- d_low
+type: paper-named-param
+role: Ratio d in (0, 1) of the low-state mean to the high-state mean of a two-state
+  hidden Markov model, `pef_low = d_low * pef_high`; `d_low = expit(logitd_low + ...
+  + etalogitd_low)`. A larger value is a milder worsened state.
+source_aliases:
+- alias: d
+  note: '`d`, `d_i`, `mu2` (transformed `logit d`; "drop parameter") -- Jakobsson
+    2026 Section 2.3 and supplement Table S4.'
+  from: bullet
+example_models: Jakobsson_2026_velsecorat.R
+notes: Ratified by the maintainers 2026-11-20 (PMC13245144). Parameterising the low
+  state as a fraction of the high state, rather than as a second free mean, keeps
+  the states ordered.
+gloss: canonical logit-transformed low-to-high state ratio of a two-state hidden Markov
+  model
+section: Paper-named mechanistic parameters

@@ -1,0 +1,312 @@
+---
+title: "Aleglitazar (Koomen 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aleglitazar (Koomen 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fun <- readModelDb("Koomen_2020_aleglitazar")
+mod <- rxode2::rxode(mod_fun)
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1111/dom.13862> (open access; the supporting
+  information holds the goodness-of-fit plots, Figure S1, and the visual
+  predictive check, Figure S2)
+
+Koomen 2020 analysed the phase 3 AleCardio trial of the PPAR-alpha/gamma
+agonist aleglitazar. A population PK model was developed in a PK substudy
+(NONMEM 7.3, FOCE-I) to find the covariates that explain the variability in
+exposure; the only covariate on clearance, concomitant clopidogrel, was then
+used to stratify the exposure-response analysis of the full trial. That
+second part (ANCOVA of the change from baseline in six risk markers and Cox
+models of the safety outcomes, Table 3 and Figure 3) is a statistical
+stratified comparison with no exposure term, so only the population PK model
+is packaged here.
+
+# Population
+
+The PK analysis used 1761 plasma samples from 514 aleglitazar-treated
+patients with type 2 diabetes mellitus and a recent acute coronary syndrome
+(Koomen 2020 Results and Table 1). Patients took aleglitazar 150 ug once daily
+without a specified relation to meals. Mean (SD) age was 60.1 (9.7) years and
+body weight 83.7 (20.0) kg; 75.1% were male; 71.2% were Caucasian, 23.3% Asian
+and 2.9% African American; mean eGFR was 79.3 (20.5) mL/min/1.73 m^2. 420 of
+the 514 patients (81.7%) used clopidogrel. Each patient contributed one to four
+samples, either predose plus three samples within 4 h postdose at a single
+visit (n = 117) or a predose and a postdose sample at two consecutive visits
+(n = 398).
+
+The same information is available programmatically via
+`readModelDb("Koomen_2020_aleglitazar")()$population`.
+
+# Source trace
+
+The model is a two-compartment model with first-order absorption and
+first-order elimination (Results; Discussion). Every parameter is from
+Koomen 2020 Table 2 unless noted.
+
+| Element | Value in model | Source |
+|---|---|---|
+| CL/F | 1.07 L/h | Table 2 `Cl/F` (RSE 6.7%) |
+| V2/F (central) | 1.23 L | Table 2 `V2/F` (RSE 13.7%) |
+| Q/F | 2.16 L/h | Table 2 `Q/F` (RSE 19.0%) |
+| V3/F (peripheral) | 8.40 L | Table 2 `V3/F` (RSE 4.2%) |
+| ka (fasted) | 0.508 1/h | Table 2 `KA` (RSE 15.5%); fasted reference per Discussion "Under fasting conditions, the absorption rate constant increased by 23.9%" |
+| Non-fasted factor on ka | 0.807 | Table 2 "Linear coefficient for non-fasted conditions on absorption rate constant" (RSE 6.0%) |
+| Clopidogrel factor on CL/F | 0.836 | Table 2 "Linear coefficient for clopidogrel use on apparent clearance" (RSE 6.9%); Discussion "16.4% lower apparent clearance" |
+| Allometric exponents | 0.75 (CL/F, Q/F), 1 (V2/F, V3/F), fixed | Results "Allometric scaling with fixed power coefficients"; values not printed (see Assumptions) |
+| Reference weight | 70 kg | Not printed (see Assumptions) |
+| IIV CL/F | omega^2 = 0.2818 | Table 2 CV 57.1%, omega^2 = log(1 + 0.571^2) |
+| IIV V2/F | omega^2 = 3.568 | Table 2 CV 587%, omega^2 = log(1 + 5.87^2) |
+| Proportional residual error | SD 0.198 | Table 2 "Proportional residual error" (RSE 5.76%) |
+| Structure | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Results "A two-compartment model best described the data"; linear absorption and elimination (Methods) |
+| Concentration | `Cc = central / vc` | dose in ug, volume in L, so ug/L = ng/mL |
+
+# Virtual cohort
+
+The cohort has two arms of 200 patients each, with and without clopidogrel,
+with body weight drawn from a normal distribution with the arm's Table 1
+mean and SD (83.0 (19.2) kg with clopidogrel, 86.9 (22.9) kg without),
+truncated to 45-180 kg. The paper does not report how many PK visits were
+non-fasted, so each patient is assigned fasted or non-fasted with
+probability 0.5.
+
+```{r cohort}
+set.seed(20201)
+rxode2::rxSetSeed(20201)
+n_per_arm <- 200
+draw_wt <- function(n, mu, sd) {
+  pmin(pmax(rnorm(n, mu, sd), 45), 180)
+}
+cohort <- tibble(
+  id = seq_len(2 * n_per_arm),
+  treatment = rep(c("With clopidogrel", "Without clopidogrel"), each = n_per_arm),
+  CONMED_CLOPIDOGREL = rep(c(1, 0), each = n_per_arm),
+  WT = c(draw_wt(n_per_arm, 83.0, 19.2), draw_wt(n_per_arm, 86.9, 22.9)),
+  FED = rbinom(2 * n_per_arm, 1, 0.5)
+)
+cohort |>
+  group_by(treatment) |>
+  summarise(n = n(), mean_wt = mean(WT), sd_wt = sd(WT), pct_fed = 100 * mean(FED)) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort by clopidogrel use.")
+```
+
+# Simulation
+
+Aleglitazar 150 ug is given once daily for 10 days (steady state is reached
+within a few days), and the tenth dosing interval (216-240 h) is sampled
+densely.
+
+```{r events}
+dose_times <- seq(0, 216, by = 24)
+obs_times <- 216 + c(0, seq(0.25, 4, by = 0.25), 5:24)
+ev_dose <- tidyr::crossing(id = cohort$id, time = dose_times) |>
+  mutate(amt = 150, evid = 1, cmt = "depot")
+ev_obs <- tidyr::crossing(id = cohort$id, time = obs_times) |>
+  mutate(amt = 0, evid = 0, cmt = "central")
+events <- bind_rows(ev_dose, ev_obs) |>
+  left_join(cohort, by = "id") |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events, keep = c("treatment", "WT", "FED", "CONMED_CLOPIDOGREL")) |>
+  as.data.frame() |>
+  mutate(tad = time - 216)
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate Figure 1
+
+Koomen 2020 Figure 1 shows the observed concentrations against time after
+the last dose, with the mean population prediction and its 95% prediction
+interval, by clopidogrel use. The figure below shows the simulated mean
+(individual predictions) and the 2.5th-97.5th percentiles of the simulated
+observations (with residual error).
+
+```{r figure1, fig.width = 8, fig.height = 4}
+fig1 <- sim |>
+  group_by(treatment, tad) |>
+  summarise(
+    mean = mean(Cc),
+    lo = quantile(sim, 0.025),
+    hi = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+ggplot(fig1, aes(tad, mean)) +
+  geom_ribbon(aes(ymin = pmax(lo, 0), ymax = hi), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "navy", linewidth = 1) +
+  facet_wrap(~treatment) +
+  coord_cartesian(ylim = c(0, 60)) +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Aleglitazar plasma concentration (ng/mL)",
+    caption = "Replicates Figure 1 of Koomen 2020."
+  ) +
+  theme_bw()
+```
+
+The published mean curves peak at about 13 ng/mL without and 15 ng/mL with
+clopidogrel near 0.5-1 h and fall to about 3-4 ng/mL at 24 h. The simulated
+means are reported below for comparison (the published values are read by eye
+from the figure and are only approximate).
+
+```{r figure1-numbers}
+fig1 |>
+  group_by(treatment) |>
+  summarise(
+    peak_mean = max(mean),
+    tad_peak = tad[which.max(mean)],
+    mean_24h = mean[tad == 24],
+    pi_97.5_at_peak = hi[which.max(mean)]
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated steady-state mean profile by clopidogrel use.")
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+doses <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+conc_obj <- PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 216, end = 240,
+  auclast = TRUE, cmax = TRUE, tmax = TRUE, cmin = TRUE
+)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca)
+nca_wide <- nca_df |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+The paper reports the **mean** model-predicted AUC0-24 at steady state by
+clopidogrel use and the **median** tmax (Results). The simulated summary uses
+the same statistics.
+
+```{r nca-compare}
+sim_summary <- nca_wide |>
+  group_by(treatment) |>
+  summarise(auclast = mean(auclast), tmax = median(tmax), .groups = "drop")
+published <- tibble::tribble(
+  ~treatment, ~auclast, ~tmax,
+  "With clopidogrel", 174.7, NA,
+  "Without clopidogrel", 142.2, NA
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_summary |> select(treatment, auclast),
+  reference = published |> select(treatment, auclast),
+  by = "treatment",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Mean steady-state AUC0-24: simulated vs Koomen 2020 Results. * differs by >20%.")
+knitr::kable(sim_summary |> select(treatment, tmax), digits = 2,
+  caption = "Simulated median tmax (h); the paper reports 1.17 h overall (fasted 1.17 h, non-fasted 1.25 h).")
+```
+
+```{r nca-gate}
+auc_with <- sim_summary$auclast[sim_summary$treatment == "With clopidogrel"]
+auc_without <- sim_summary$auclast[sim_summary$treatment == "Without clopidogrel"]
+stopifnot(
+  # Mean of 200 lognormal AUCs (CV 57%) has a ~4% standard error, so a
+  # 15% band holds across RNG streams while a wrong CL, dose or unit fails.
+  abs(auc_with / 174.7 - 1) < 0.15,
+  abs(auc_without / 142.2 - 1) < 0.15,
+  # The clopidogrel ratio is fixed by the covariate (1 / 0.836 = 1.196) up
+  # to weight and sampling noise; the paper's ratio is 174.7 / 142.2 = 1.229.
+  abs((auc_with / auc_without) / 1.229 - 1) < 0.15,
+  # Pooled median tmax near the paper's 1.17 h. tmax sits on a 0.25 h grid
+  # and its median moves between 0.75 and 1 h across RNG streams, so the
+  # band is wide; a wrong ka or food factor moves it by more.
+  median(nca_wide$tmax) >= 0.5,
+  median(nca_wide$tmax) <= 1.75
+)
+```
+
+## Reference weight check
+
+Koomen 2020 does not print the reference weight of the allometric terms. At
+steady state AUC0-24 = 150 ug / CL_i, so the expected mean AUC of a cohort is
+`150 / CL_typ * exp(omega^2 / 2) * mean((WT / WREF)^-0.75)` (times
+`1 / 0.836` with clopidogrel), with no random draw of the IIV needed. The
+table compares that expectation over each arm's Table 1 weight distribution
+for a 70 kg reference with a reference at the PK cohort mean weight
+(83.7 kg). The 70 kg reference reproduces the published means to within a
+few percent; the cohort-centred reference overpredicts them by about 15%.
+
+```{r wref-check}
+omega_cl <- 0.2818
+wt_grid <- function(mu, sd) {
+  p <- seq(0.0005, 0.9995, length.out = 2000)
+  pmin(pmax(qnorm(p, mu, sd), 45), 180)
+}
+expected_auc <- function(wref, mu, sd, clop) {
+  150 / 1.07 * exp(omega_cl / 2) * mean((wt_grid(mu, sd) / wref)^-0.75) /
+    0.836^clop
+}
+wref_tab <- tibble(
+  treatment = c("With clopidogrel", "Without clopidogrel"),
+  published = c(174.7, 142.2),
+  wref_70 = c(expected_auc(70, 83.0, 19.2, 1), expected_auc(70, 86.9, 22.9, 0)),
+  wref_83.7 = c(expected_auc(83.7, 83.0, 19.2, 1), expected_auc(83.7, 86.9, 22.9, 0))
+) |>
+  mutate(
+    pct_diff_70 = 100 * (wref_70 / published - 1),
+    pct_diff_83.7 = 100 * (wref_83.7 / published - 1)
+  )
+knitr::kable(wref_tab, digits = 1, caption = "Expected mean AUC0-24 (ng*h/mL) under two reference weights.")
+stopifnot(all(abs(wref_tab$pct_diff_70) < 5))
+```
+
+# Assumptions and deviations
+
+* **Allometric exponents and reference weight.** The Results state that
+  "allometric scaling with fixed power coefficients" was included, but the
+  paper prints neither the exponents nor the reference weight, and does not
+  say whether baseline or time-varying weight was retained (both were
+  screened). The model uses the standard fixed exponents (0.75 on CL/F and
+  Q/F, 1 on V2/F and V3/F) on all four disposition parameters and a 70 kg
+  reference. The Methods describe continuous covariates generally as
+  "median-normalized", but the cohort median weight is not reported; the
+  reference-weight check above shows that 70 kg reproduces the published mean
+  AUC0-24 by clopidogrel use and the cohort-centred alternative does not.
+* **IIV variances from CV%.** Table 2 reports CV% only. The variances use
+  omega^2 = log(1 + CV^2); for the 587% CV on V2/F this gives 3.568 (an SD of
+  1.89 on the log scale). Reading the CV as sqrt(omega^2) would give an
+  implausible variance of 34.5 for V2/F, so the log-normal conversion is used
+  for both etas. No IIV covariance is reported; the etas are independent.
+* **Residual error.** Table 2 prints the proportional residual error as
+  0.198 without saying whether it is a variance or an SD; it is encoded as an
+  SD (19.8%).
+* **Food state in the virtual cohort.** The proportion of non-fasted PK
+  visits is not reported; the cohort assigns each patient fasted or
+  non-fasted with probability 0.5. This affects only the absorption phase.
+* **Exposure-response analysis not packaged.** The surrogate-marker ANCOVA
+  (Table 3) and the Cox models of the safety outcomes (Figure 3) compare
+  aleglitazar with placebo within clopidogrel strata and carry no exposure
+  term, so they have no model to package.
+* **Figure 1 comparison is visual.** The published mean curves are read by
+  eye; no digitised values enter a check. The packaged model's mean trough
+  depends heavily on the very large IIV on V2/F, which the authors note was
+  estimated with 37% shrinkage.

@@ -1,0 +1,16 @@
+names:
+- HCT_POST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject received a hematopoietic cell transplantation (HCT /
+  HSCT) AFTER study therapy, 0 = did not receive post-therapy HCT. Subject-level (time-fixed
+  landmark indicator).
+reference_category: 0 (did not receive post-therapy HCT).
+example_models: Chen_2021_inotuzumabOzogamicin_vod_sos.R
+notes: Direct symmetric counterpart to `HCT_PRIOR` in the `HCT_*` transplant-attribute
+  family (`HCT_PRIOR`, `HCT_COND_RIC`, `HCT_TCELL_INFUSION`, `HCT_NUCCELL`, `HCT_TCD_*`).
+  Distinct from `HCT_PRIOR` (transplant BEFORE study therapy, which also appears in
+  Chen 2021 Table 4 as `PSCT`) and from `TX_HCT` (baseline cohort indication).
+gloss: canonical for post-therapy hematopoietic cell transplantation indicator
+section: Disease / treatment history

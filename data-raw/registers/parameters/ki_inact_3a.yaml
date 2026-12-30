@@ -1,0 +1,9 @@
+names:
+- ki_inact_3a
+type: paper-named-param
+role: Concentration at half-maximal pooled CYP3A inactivation rate.
+example_models:
+- He_2022_schizandrolA_cyp3a.R
+- Zhang_2018_schisandrinA_cyp3a.R
+gloss: canonical concentration at half-maximal pooled CYP3A inactivation rate
+section: Paper-named mechanistic parameters
