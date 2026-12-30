@@ -1,0 +1,369 @@
+---
+title: "ER-dependent gene expression and tamoxifen (Lebedeva 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ER-dependent gene expression and tamoxifen (Lebedeva 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lebedeva_2012_tamoxifen_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lebedeva_2012_tamoxifen_qsp"))$description`
+* Article: <https://doi.org/10.1186/1752-0509-6-138> (open access; the full ODE
+  system is in Additional file 1 and the fitted parameters in Tables 1-2)
+
+Lebedeva and colleagues built a mechanistic model of estrogen-receptor
+(ER-alpha) dependent gene expression to explain the mixed agonist/antagonist
+action of the selective estrogen receptor modulator (SERM) tamoxifen. An ER
+monomer carries a ligand-binding site and a dimerisation site; it binds the
+natural agonist 17-beta-estradiol (the hormone `H`) or tamoxifen (a competitive
+inhibitor `I`) and dimerises, giving nine receptor-ligand complexes. Each dimer
+form binds the estrogen response element (ERE) of DNA, giving six transcription
+complexes that drive mRNA and protein synthesis with complex-specific potency.
+
+Because the ligand-binding and DNA-binding steps are much faster than
+transcription, the authors treated binding as an equilibrium and transcription
+as a steady state. What remains is algebraic: given the conserved totals of
+receptor (`er_tot`), hormone (`h_tot`), tamoxifen (`i_tot`) and ERE DNA
+(`d_tot`), four mass-conservation equations fix the free concentrations, from
+which every complex and the steady-state protein expression `pbar` (Methods
+eq. 22) follow. This file solves the four conservation equations by relaxing
+the free concentrations to their equilibrium inside `model()` -- a numerical
+device equivalent to the authors' DBSolve equilibrium solve; the relaxation
+rate `krelax` sets only how fast the steady state is reached, not where it is.
+
+# Population
+
+The model is a cell-level / in-vitro model of human ER-alpha, with no human
+subjects. Its equilibrium binding constants were fitted to published
+purified-hER-alpha binding data (Obourn 1993; Bolger 1998) and hER-ERE binding
+data, and its transcription rate constants to the tamoxifen/estradiol
+dose-response of an alkaline-phosphatase reporter gene in a HEK293/hER-alpha
+reporter cell line (Barkhem 1998). The model was then explored over the
+biologically plausible ranges of ER, estradiol, tamoxifen and ERE DNA seen in
+normal and cancerous breast cells (Additional file 4), and its central
+prediction -- a non-monotonic dependence of transcription on ER level -- was
+confirmed in four MCF-7 cell lines. No between-subject variability or residual
+error is reported, so the model is deterministic.
+
+```{r population}
+str(readModelDb("Lebedeva_2012_tamoxifen_qsp")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+dissociation constants are Table 1, the transcription constants Table 2, and
+the equilibrium species and conservation equations are Methods eq. (1)-(24)
+(full ODE system in Additional file 1).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `kd_1` ... `kd_4` (ER2, ER2H, ER2H2, ERH) | 25, 0.2, 0.1, 0.25 nM | Table 1 (K1-K4) |
+| `kd_7`, `kd_8`, `kd_9`, `kd_13` (tamoxifen) | 10, 150, 30, 0.8 nM | Table 1 (K7, K8, K9, K13) |
+| `kd_15` ... `kd_20` (ERE DNA binding) | 8, 2.4, 1.2, 50, 87, 15 nM | Table 1 (K15-K20; K20 10-20, midpoint) |
+| `ksr_h`, `ksr_i`, `ksr_hi`, `ksr_b` | 0.195, 0.02, 0.05, 0.001 1/s | Table 2 |
+| `kappa` | 5e-5 1/s | Table 2 (kappa = kdp*kdr/ksp, eq. 24) |
+| Equilibrium species (ER2, ER2H, ...) | n/a | Methods eq. (1)-(14) |
+| Mass conservation (ER_t, H_t, I_t, D_t) | n/a | Methods eq. (15)-(18) |
+| Steady-state protein `pbar = vtr/kappa` | n/a | Methods eq. (22)-(23) |
+| Dependent constants K5,K6,K10-K12,K14 | n/a | Methods (detailed balance; not needed) |
+
+The six Table-1 constants marked `*` (K5, K6, K10, K11, K12, K14) are fixed by
+detailed balance and do not appear in the file: the species monomials
+(eq. 1-14) are written with the independent constants only.
+
+# Using the model
+
+The four totals are set as parameters. The helper below solves one steady state
+per (ER, estradiol, tamoxifen, ERE) condition by integrating the relaxation to
+a large time and reading the last point.
+
+```{r helpers}
+mod <- rxode2::rxode2(readModelDb("Lebedeva_2012_tamoxifen_qsp"))
+t_eq <- 600 # relaxation time to reach the binding/transcription equilibrium
+
+solve_eq <- function(conditions) {
+  conditions$id <- seq_len(nrow(conditions))
+  ev <- do.call(rbind, lapply(conditions$id, function(i) {
+    data.frame(id = i, time = c(0, t_eq), evid = 0, amt = 0, cmt = "s_er")
+  }))
+  pars <- conditions[, c("id", "er_tot", "h_tot", "i_tot", "d_tot")]
+  s <- as.data.frame(rxode2::rxSolve(
+    mod, params = pars, events = ev,
+    inits = c(s_er = 0, s_h = 0, s_i = 0, s_d = 0)
+  ))
+  s <- s[s$time == t_eq, ]
+  dplyr::left_join(conditions, s, by = "id")
+}
+```
+
+# Validation
+
+## Mass-balance closure
+
+At the equilibrium the recovered totals (free + bound, with ligand
+stoichiometry) must equal the conserved inputs. This confirms the four
+conservation equations are solved correctly across the full biological range.
+
+```{r massbalance}
+grid <- expand.grid(
+  er_tot = c(1, 10, 50, 200), h_tot = c(0, 0.1, 0.5, 3),
+  i_tot = c(0, 10, 100, 1000), d_tot = c(0.1, 1)
+)
+mb <- solve_eq(grid)
+stopifnot(!anyNA(mb$pbar))
+closure <- with(mb, pmax(
+  abs(er_sum - er_tot) / er_tot,
+  abs(h_sum - h_tot) / pmax(h_tot, 1e-9),
+  abs(i_sum - i_tot) / pmax(i_tot, 1e-9),
+  abs(d_sum - d_tot) / d_tot
+))
+cat(sprintf("max relative mass-balance error over %d conditions: %.2e\n",
+  nrow(mb), max(closure)))
+stopifnot(max(closure) < 1e-3)
+```
+
+## Independent solver (test the instrument)
+
+The model solves the equilibrium by relaxation inside `model()`. The function
+below solves the same published equations with a different algorithm -- base R's
+`optim()` (BFGS) on the conservation residual -- and computes `pbar` from an
+independent transcription of Methods eq. (1)-(14) and (22)-(23). The two are
+different code paths on the same equations, so they must agree to numerical
+precision; this catches an error in a species monomial or a transcription
+constant that mass-balance alone would not.
+
+```{r reference}
+Kd <- c(
+  kd_1 = 25, kd_2 = 0.2, kd_3 = 0.1, kd_4 = 0.25, kd_7 = 10, kd_8 = 150,
+  kd_9 = 30, kd_13 = 0.8, kd_15 = 8, kd_16 = 2.4, kd_17 = 1.2, kd_18 = 50,
+  kd_19 = 87, kd_20 = 15
+)
+ks <- c(ksr_h = 0.195, ksr_i = 0.02, ksr_hi = 0.05, ksr_b = 0.001, kappa = 5e-5)
+
+species_pbar <- function(ER, H, I, D) {
+  with(as.list(c(Kd, ks)), {
+    ER2 <- ER * ER / kd_1
+    ER2D <- ER * ER * D / (kd_1 * kd_15)
+    ER2HD <- ER * ER * H * D / (kd_1 * kd_2 * kd_16)
+    ER2H2D <- ER * ER * H * H * D / (kd_1 * kd_2 * kd_3 * kd_17)
+    ER2ID <- ER * ER * I * D / (kd_1 * kd_7 * kd_18)
+    ER2I2D <- ER * ER * I * I * D / (kd_1 * kd_7 * kd_8 * kd_19)
+    ER2HID <- ER * ER * I * H * D / (kd_1 * kd_7 * kd_13 * kd_20)
+    vtr <- ksr_h * (ER2HD + ER2H2D) + ksr_i * (ER2ID + ER2I2D) +
+      ksr_hi * ER2HID + ksr_b * ER2D
+    vtr / kappa
+  })
+}
+recovered_totals <- function(ER, H, I, D) {
+  with(as.list(Kd), {
+    ER2 <- ER * ER / kd_1
+    ER2H <- ER * ER * H / (kd_1 * kd_2)
+    ER2H2 <- ER * ER * H * H / (kd_1 * kd_2 * kd_3)
+    ERH <- ER * H / kd_4
+    ER2I <- ER * ER * I / (kd_1 * kd_7)
+    ER2I2 <- ER * ER * I * I / (kd_1 * kd_7 * kd_8)
+    ERI <- ER * I / kd_9
+    ER2HI <- ER * ER * I * H / (kd_1 * kd_7 * kd_13)
+    ER2D <- ER * ER * D / (kd_1 * kd_15)
+    ER2HD <- ER * ER * H * D / (kd_1 * kd_2 * kd_16)
+    ER2H2D <- ER * ER * H * H * D / (kd_1 * kd_2 * kd_3 * kd_17)
+    ER2ID <- ER * ER * I * D / (kd_1 * kd_7 * kd_18)
+    ER2I2D <- ER * ER * I * I * D / (kd_1 * kd_7 * kd_8 * kd_19)
+    ER2HID <- ER * ER * I * H * D / (kd_1 * kd_7 * kd_13 * kd_20)
+    c(
+      ER + ERH + ERI + 2 * (ER2 + ER2H + ER2H2 + ER2I + ER2I2 + ER2HI +
+        ER2D + ER2HD + ER2H2D + ER2ID + ER2I2D + ER2HID),
+      H + ERH + ER2H + ER2HI + ER2HID + ER2HD + 2 * (ER2H2 + ER2H2D),
+      I + ERI + ER2I + ER2HI + ER2HID + ER2ID + 2 * (ER2I2 + ER2I2D),
+      D + ER2D + ER2HD + ER2HID + ER2ID + ER2H2D + ER2I2D
+    )
+  })
+}
+ref_pbar <- function(er_tot, h_tot, i_tot, d_tot) {
+  active <- c(er_tot, h_tot, i_tot, d_tot) > 0
+  tgt <- c(er_tot, h_tot, i_tot, d_tot)
+  obj <- function(lf) {
+    fr <- c(0, 0, 0, 0)
+    fr[active] <- exp(lf)
+    tt <- recovered_totals(fr[1], fr[2], fr[3], fr[4])
+    sum((log((tt[active] + 1e-30) / (tgt[active] + 1e-30)))^2)
+  }
+  o <- optim(log(pmax(tgt[active], 1e-6) / 2), obj,
+    method = "BFGS", control = list(reltol = 1e-14, maxit = 1000))
+  fr <- c(0, 0, 0, 0)
+  fr[active] <- exp(o$par)
+  species_pbar(fr[1], fr[2], fr[3], fr[4])
+}
+
+mb$ref <- mapply(ref_pbar, mb$er_tot, mb$h_tot, mb$i_tot, mb$d_tot)
+rel <- abs(mb$pbar - mb$ref) / pmax(abs(mb$ref), 1e-9)
+cat(sprintf("max relative pbar difference, model vs independent solver: %.2e\n",
+  max(rel)))
+stopifnot(max(rel) < 0.01)
+```
+
+## Known-answer values
+
+A few protein-expression values, computed offline by the maintainers with the
+independent root finder above, pinned as machine-independent literals.
+
+```{r knownanswers}
+ka <- tibble::tribble(
+  ~er_tot, ~h_tot, ~i_tot, ~d_tot, ~pbar_expected,
+  10, 0.0, 0, 0.1, 0.352492,
+  10, 0.0, 50, 0.1, 1.10478,
+  50, 0.5, 0, 0.5, 73.0014,
+  50, 0.5, 1000, 0.5, 46.2607,
+  200, 0.5, 100, 0.5, 81.9986
+)
+ka_sim <- solve_eq(as.data.frame(ka[, 1:4]))
+ka$pbar_model <- ka_sim$pbar
+ka$rel_err <- abs(ka$pbar_model - ka$pbar_expected) / ka$pbar_expected
+knitr::kable(ka, digits = c(0, 1, 0, 1, 4, 4, 5))
+stopifnot(max(ka$rel_err) < 0.01)
+```
+
+# Replicating the published figures
+
+## Figure 2D: dual agonist/antagonist action of tamoxifen
+
+In a reporter cell line tamoxifen is a partial agonist without estradiol (lower
+curve: expression rises with dose, then falls) and an anti-estrogen with
+background estradiol (upper curve: little effect at low dose, suppression at
+high dose). The exact calibration totals for the HEK293/hER-alpha cell are not
+printed, so a representative ER-positive point (`er_tot` = 10, `d_tot` = 0.1 nM)
+is used; the qualitative shape is the model's finding.
+
+```{r fig2d}
+tam <- 10^seq(-3, 3.5, length.out = 60)
+f2d <- bind_rows(
+  solve_eq(data.frame(er_tot = 10, h_tot = 0, i_tot = tam, d_tot = 0.1)) |>
+    mutate(estradiol = "no estradiol"),
+  solve_eq(data.frame(er_tot = 10, h_tot = 0.5, i_tot = tam, d_tot = 0.1)) |>
+    mutate(estradiol = "0.5 nM estradiol")
+)
+ggplot(f2d, aes(i_tot, pbar, colour = estradiol)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  labs(
+    x = "tamoxifen (nM)", y = "steady-state protein expression (nM)",
+    colour = NULL, title = "Replicates Figure 2D of Lebedeva 2012"
+  ) +
+  theme_bw()
+
+# Without estradiol tamoxifen is a partial agonist: expression peaks above
+# basal at intermediate dose, then declines (Figure 2D lower curve).
+noE <- f2d[f2d$estradiol == "no estradiol", ]
+basal <- noE$pbar[which.min(noE$i_tot)]
+peak_i <- noE$i_tot[which.max(noE$pbar)]
+stopifnot(
+  max(noE$pbar) > 2 * basal, # clear agonism
+  peak_i > 10 & peak_i < 500, # interior peak (paper: 10-100 nM)
+  noE$pbar[which.max(noE$i_tot)] < max(noE$pbar) # falls again at high dose
+)
+# With estradiol high-dose tamoxifen suppresses expression (anti-estrogen).
+withE <- f2d[f2d$estradiol == "0.5 nM estradiol", ]
+stopifnot(withE$pbar[which.max(withE$i_tot)] < 0.5 * withE$pbar[which.min(withE$i_tot)])
+```
+
+## Figure 3: positive cooperativity of hormone binding
+
+The model reproduces the experimentally observed rise in the apparent Hill
+coefficient of ER-estradiol binding from about 1.0 at low ER to about 1.4 at
+high ER, without any Hill term in the model (Figure 3B).
+
+```{r fig3}
+hill_nH <- function(ERt) {
+  Ht <- 10^seq(-2, 2, length.out = 50)
+  d <- solve_eq(data.frame(er_tot = ERt, h_tot = Ht, i_tot = 0, d_tot = 0))
+  Hfree <- d$H
+  theta <- d$hb / (1 - d$hb) # bound/free occupancy ratio
+  ok <- d$hb > 0.1 & d$hb < 0.9 & is.finite(theta) & theta > 0
+  unname(coef(lm(log(theta[ok]) ~ log(Hfree[ok])))[2])
+}
+nH <- tibble(er_tot = c(1, 5, 10, 20), nH = sapply(c(1, 5, 10, 20), hill_nH))
+ggplot(nH, aes(er_tot, nH)) +
+  geom_line() +
+  geom_point(size = 2) +
+  labs(
+    x = "ER concentration (nM)", y = "apparent Hill coefficient nH",
+    title = "Replicates Figure 3B of Lebedeva 2012"
+  ) +
+  theme_bw()
+stopifnot(
+  all(diff(nH$nH) > 0), # monotone increase with ER
+  nH$nH[nH$er_tot == 1] > 0.95 & nH$nH[nH$er_tot == 1] < 1.1,
+  nH$nH[nH$er_tot == 20] > 1.15 & nH$nH[nH$er_tot == 20] < 1.5
+)
+```
+
+## Figure 6: non-monotonic dependence on ER level
+
+The paper's central prediction (and the experimentally confirmed one) is that
+ER-dependent transcription depends on ER expression in a non-monotonic way: the
+response rises, peaks at an intermediate ER level, then falls as excess free ER
+dimers sequester the ERE ("combinatorial inhibition" / prozone effect).
+
+```{r fig6}
+ers <- 10^seq(0, 2.5, length.out = 60)
+f6 <- solve_eq(data.frame(er_tot = ers, h_tot = 0.5, i_tot = 100, d_tot = 0.5))
+ggplot(f6, aes(er_tot, pbar)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  labs(
+    x = "ER concentration (nM)", y = "steady-state protein expression (nM)",
+    title = "Replicates Figure 6 of Lebedeva 2012 (tamoxifen 100 nM, estradiol 0.5 nM)"
+  ) +
+  theme_bw()
+# Interior maximum: the peak is neither at the lowest nor the highest ER.
+imax <- which.max(f6$pbar)
+stopifnot(
+  imax > 1, imax < nrow(f6),
+  f6$pbar[imax] > 1.2 * f6$pbar[1],
+  f6$pbar[imax] > 1.2 * f6$pbar[nrow(f6)]
+)
+cat(sprintf("transcriptional response peaks at ER = %.0f nM\n", f6$er_tot[imax]))
+```
+
+# Assumptions and deviations
+
+* **Equilibrium solver.** The published model is algebraic (binding at
+  equilibrium, transcription at steady state). It is encoded here by relaxing
+  the four free concentrations to the equilibrium inside `model()`; the free
+  concentrations are written as `total / (1 + exp(-s))` so a zero total gives a
+  zero free concentration (needed for the estradiol-free and tamoxifen-free
+  cases). `krelax` and `tiny` are numerical constants with no effect on the
+  equilibrium the model returns; `krelax` was set to 4 so the steady state is
+  reached well before `t_eq` = 600 across the biological parameter range (the
+  mass-balance and independent-solver checks above confirm convergence).
+* **K20 range.** Table 1 reports the ER2HI-DNA dissociation constant K20 as a
+  range, 10-20 nM; its midpoint (15 nM) is used. K20 governs only the minor
+  heterodimer-DNA species and does not affect the reproduced figures.
+* **Calibration totals.** The exact receptor and ERE totals (ER_t, D_t) of the
+  HEK293/hER-alpha reporter cell used to calibrate the transcription constants
+  (Figure 2D) are not printed. A representative ER-positive point is used for
+  the Figure 2D reproduction; the model's qualitative dose-response shape, not
+  the absolute scale, is the result being validated.
+* **Dependent constants.** K5, K6, K10, K11, K12 and K14 (Table 1, marked `*`)
+  are determined by detailed balance and are not independent parameters; the
+  equilibrium species are written with the 14 independent constants, so these
+  six do not appear.
+* **No variability.** The model is deterministic. The paper reports no
+  between-subject variability and no residual error, so none is encoded.
+* **mRNA readout.** The steady-state mRNA is `vtr/kdr` (eq. 21); `kdr` is not
+  separately identified from the dose-response data (only the ratio `kappa` is),
+  so the overall transcription rate `vtr_out` is reported rather than an
+  mRNA concentration.
