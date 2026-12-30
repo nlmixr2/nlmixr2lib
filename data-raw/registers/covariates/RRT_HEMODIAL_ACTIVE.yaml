@@ -28,6 +28,7 @@ source_aliases:
   from: bullet
 example_models:
 - Veinstein_2013_gentamicin.R
+- Gerhart_2026_nirmatrelvir.R
 - Liesenfeld_2013_dabigatran.R
 - Jacobs_2016_colistin.R
 - Berthaud_2025_cefazolin.R

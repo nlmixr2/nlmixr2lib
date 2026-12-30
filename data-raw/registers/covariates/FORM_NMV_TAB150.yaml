@@ -19,7 +19,9 @@ source_aliases:
     maps to `FORM_NMV_TAB150 = 1` (Chan 2023 Data S1 `$PK`: `F1FFORM = 1; IF(FFORM.EQ.2)
     F1FFORM = 1+THETA(15)`).'
   from: bullet
-example_models: Chan_2023_nirmatrelvir.R
+example_models:
+- Chan_2023_nirmatrelvir.R
+- Gerhart_2026_nirmatrelvir.R
 notes: Specific scope because the reference category pools two distinct products (suspension
   and 100-mg tablet) rather than contrasting a single pair, which is a consequence
   of Chan 2023 estimating an effect only for the `FFORM = 2` level. Sibling of `FORM_RAL_600`

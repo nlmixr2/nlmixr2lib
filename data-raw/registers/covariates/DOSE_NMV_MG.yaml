@@ -13,7 +13,9 @@ source_aliases:
   note: '`DOSE` -- NONMEM `$INPUT` column name used in `Chan_2023_nirmatrelvir.R`
     (Chan 2023 Data S1 header comment: `;AMT: DOSE IN MG`; `$PK`: `F1 = TVF1*(DOSE/300)**THETA(11)`).'
   from: bullet
-example_models: Chan_2023_nirmatrelvir.R
+example_models:
+- Chan_2023_nirmatrelvir.R
+- Gerhart_2026_nirmatrelvir.R
 notes: 'Reference: used with power scaling `(DOSE_NMV_MG / ref)^exponent`. Reference
   values observed: 300 mg (Chan 2023, the authorized nirmatrelvir dose and the normalisation
   anchor at which `F1` is fixed to 1). The drug-qualified name is mandatory here rather
