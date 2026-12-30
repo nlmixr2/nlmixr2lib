@@ -10750,6 +10750,8 @@ navbar:
         href: articles/Jones_2019_olaratumab_exposure_response.html
       - text: "Olaratumab pfs cmin1 (Jones 2019)"
         href: articles/Jones_2019_olaratumab_exposure_response.html
+      - text: "Olmesartan (FDA 2010)"
+        href: articles/FDA_2010_olmesartan.html
       - text: "Olmesartan (Song 2013)"
         href: articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide.html
       - text: "Olmesartan QTc (Song 2016)"
@@ -10762,6 +10764,8 @@ navbar:
         href: articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide.html
       - text: "Olmesartan amlodipine hydrochlorothiazide sbp (Song 2013)"
         href: articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide.html
+      - text: "Olmesartan sbp (FDA 2010)"
+        href: articles/FDA_2010_olmesartan.html
       - text: "Olodaterol (Borghardt 2016)"
         href: articles/Borghardt_2016_olodaterol.html
       - text: "Olokizumab (Kretsos 2014)"
@@ -18098,6 +18102,7 @@ articles:
   - articles/FDA_2009_zidovudine
   - articles/FDA_2009_ziprasidone
   - articles/FDA_2010_alfuzosin
+  - articles/FDA_2010_olmesartan
   - articles/FDA_2011_eculizumab
   - articles/FDA_2012_eszopiclone
   - articles/FDA_2012_fosamprenavir

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2010 (sNDA 21-286 S-018) olmesartan sponsor population PK (`FDA_2010_olmesartan`) and linear SBP exposure-response (`FDA_2010_olmesartan_sbp`) models ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021286_Olmesartan_Clinpharm_BPCA.pdf)) -- hypertensive children aged 1 to < 17 years.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

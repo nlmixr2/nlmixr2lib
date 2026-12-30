@@ -1,0 +1,487 @@
+---
+title: "Olmesartan in hypertensive children (FDA 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olmesartan in hypertensive children (FDA 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2010_olmesartan"))$reference`
+* Description (PK): `r rxode2::rxode(readModelDb("FDA_2010_olmesartan"))$description`
+* Description (exposure-response): `r rxode2::rxode(readModelDb("FDA_2010_olmesartan_sbp"))$description`
+* Regulatory review: [FDA Pediatric Clinical Pharmacology Review, sNDA 21-286 S-018](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021286_Olmesartan_Clinpharm_BPCA.pdf)
+
+Both models were **fitted by the sponsor (Daiichi Sankyo)** in its report
+"Pharmacokinetic and exposure-response analysis for CS0866-A-U102 and
+CS0866-A-U301" and are reproduced in the FDA clinical pharmacology review of the
+Benicar pediatric supplement (sNDA 21-286 S-018; reviewers Divya
+Menon-Andersen and Rajanikanth Madabushi, signed 21 January 2010). The FDA
+reviewer repeated the population PK analysis and reports that the results
+"concur with those of the sponsor's" (p. 21); the weight equation for CL/F
+(p. 23) and the CL/F-versus-weight plot (Figure 9, p. 22) come from that
+re-analysis. Drugs@FDA files the review under the NDA 021286 original approval
+date (25 April 2002), but the review itself is dated 2010, so the models are
+named `FDA_2010_*`.
+
+The paper ships two model files:
+
+* `FDA_2010_olmesartan`: two-compartment population PK with first-order
+  absorption (review Tables 2 and 3).
+* `FDA_2010_olmesartan_sbp`: the sponsor's linear regression of the change in
+  trough systolic blood pressure (SBP) on steady-state AUC (Figure 8).
+
+The library's other olmesartan models describe adults: `Song_2013_olmesartan`
+(adult population PK, CL/F 6.32 L/h), the Song 2013 olmesartan / amlodipine /
+hydrochlorothiazide blood-pressure models, and `Song_2016_olmesartan_QTc`.
+The present models are the only pediatric ones, and they share no estimates
+with the adult models.
+
+# Population
+
+The population PK data set held 405 olmesartan concentrations from 113
+hypertensive children 1 to < 17 years of age (review pp. 17-18):
+
+* CS0866-A-U102 (single-dose PK study, 24 children, 163 concentrations):
+  0.3 mg/kg suspension for children < 6 y, 20 mg (< 35 kg) or 40 mg (>= 35 kg)
+  tablets for children 6 to < 17 y. Mean (SD) weight 32.0 (16.3) kg for the
+  four 2-5 year olds, 70.3 (20.5) kg for ten 6-12 year olds and 86.3 (29.5) kg
+  for ten 13-16 year olds (p. 29).
+* CS0866-A-U301 (dose-ranging efficacy study, 89 children with PK, 242
+  concentrations): once-daily suspension, 0.3 mg/kg for children < 6 y
+  (cohort C), and low (2.5 / 5 mg) or high (20 / 40 mg) doses for children
+  6 to < 17 y below / at or above 35 kg (cohorts A and B; cohort B enrolled
+  only Black children).
+
+The same 89 U301 children, each with at least one PK sample and a trough blood
+pressure, form the exposure-response data set. The review does not tabulate
+U301 demographics; Figure 9 shows weights of about 10 to 145 kg.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, first-order absorption and elimination | p. 18, Analysis methods |
+| `lka` | log(1.44) 1/h, fixed | Table 3 (p. 18); adult value from Yoshihara 2005 |
+| `lcl` | log(5.11) L/h | Table 3, CL 5.11 (RSE 6%) |
+| `lvc` | log(34.6) L | Table 3, V1 34.6 (10%) |
+| `lvp` | log(19.9) L | Table 3, V2 19.9 (34%) |
+| `lq` | log(0.64) L/h | Table 3, Q 0.64 (24%) |
+| `e_wt_cl_q` | 0.75, fixed | p. 23, `CL/F I = 5.11 * (WT/Median WT)**0.75`; applied to Q/F by assumption |
+| `e_wt_vc_vp` | 1, fixed | Not printed; p. 18 says weight affects V/F; standard value assumed |
+| reference weight | 50 kg | Not printed; Figure 9 lowess gives CL/F = 5.11 L/h at about 50 kg |
+| `etalcl` | 0.0265 = log(1 + 0.164^2) | Table 3, IIV CL 16.4 %CV |
+| `etalvc` | 0.311 = log(1 + 0.604^2) | Table 3, IIV V1 60.4 %CV (Table 2 prints 19.6) |
+| `propSd` | 0.821 | Table 3, residual error (proportional) 0.821 (24%); p. 18 exponential error model |
+| `e0` | -7.65 mmHg | Figure 8 header (p. 20) |
+| `e_auc_dsbp` | -0.00092 mmHg per ng*h/mL | Figure 8 header, p = 0.025 |
+| `addSd` (SBP) | 0, fixed | Not reported |
+
+# Single-dose PK in study U102
+
+The typical child of each U102 age group (the group's mean weight) is given the
+U102 dose: 0.3 mg/kg (9.6 mg at 32.0 kg) for 2-5 years and 40 mg for 6-12 and
+13-16 years (all but one 6-12 year old received 40 mg; p. 31). Sampling
+follows the U102 schedule out to 48 h.
+
+```{r u102-typical}
+mod_pk <- readModelDb("FDA_2010_olmesartan")
+
+u102 <- data.frame(
+  treatment = c("2-5 y", "6-12 y", "13-16 y"),
+  WT = c(32.0, 70.3, 86.3),
+  dose = c(0.3 * 32.0, 40, 40)
+)
+obs_times <- sort(unique(c(seq(0, 48, by = 0.25), 1, 2, 4, 8, 12, 18, 24, 48)))
+
+ev_u102 <- bind_rows(lapply(seq_len(nrow(u102)), function(i) {
+  bind_rows(
+    data.frame(id = i, time = 0, amt = u102$dose[i], evid = 1, cmt = "depot"),
+    data.frame(id = i, time = obs_times, amt = 0, evid = 0, cmt = "central")
+  ) |>
+    mutate(WT = u102$WT[i], treatment = u102$treatment[i])
+}))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk),
+  events = ev_u102,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_typ$Cc), all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+```
+
+```{r u102-plot, fig.cap = "Typical-value olmesartan profiles after a single dose in the three U102 age groups (compare review p. 30, Figure 1)."}
+ggplot(sim_typ, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Olmesartan (ng/mL)", colour = "Age group") +
+  theme_bw()
+```
+
+## PKNCA comparison with the U102 non-compartmental results
+
+The review's p. 30 Table 1 reports the arithmetic mean AUC(0-t), Cmax, CL/F and
+V/F from a non-compartmental analysis of the U102 data, with sampling to 48 h.
+
+```{r u102-nca}
+conc_typ <- sim_typ |>
+  select(id, time, Cc, treatment)
+dose_typ <- ev_u102 |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = 48,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE
+  )
+))
+
+published_u102 <- data.frame(
+  treatment = c("2-5 y", "6-12 y", "13-16 y"),
+  cmax = c(473, 1227, 895),
+  tmax = c(2, 2.8, 2.5),
+  auclast = c(2552, 7874, 5851)
+)
+
+u102_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ,
+  reference = published_u102,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  u102_cmp,
+  caption = paste(
+    "Typical-value NCA for each U102 age group against the observed means of",
+    "the review's p. 30 Table 1. * differs by more than 20%."
+  )
+)
+```
+
+The model reproduces the 2-5 year group's AUC closely and under-predicts the
+two older groups' mean AUC by about 16% (13-16 years) and 27% (6-12 years). The reference values are arithmetic
+means of individual NCA results in 10 children (SD about 35% of the mean), and
+in the 6-12 year group the mean AUC (7874 ng*h/mL) is higher than in the
+heavier 13-16 year group (5851 ng*h/mL), which a weight-only clearance model
+cannot reproduce. The typical Cmax is 32-49% below the observed means and the
+typical tmax (1.75 h) is earlier than the observed 2-2.8 h. The review notes that
+the pediatric data held little absorption-phase information, so ka was fixed at
+the adult value and the residual error is large (p. 22); the model is not
+meant to reproduce the peak.
+The check below confirms that each typical AUC lies within the scatter of the
+observed group:
+
+```{r u102-assert}
+auc_typ <- as.data.frame(nca_typ) |>
+  filter(PPTESTCD == "auclast") |>
+  select(treatment, auc_sim = PPORRES) |>
+  inner_join(published_u102, by = "treatment") |>
+  mutate(pct_diff = 100 * (auc_sim - auclast) / auclast)
+stopifnot(
+  nrow(auc_typ) == 3,
+  # Table 1 SDs are 894, 2913 and 2083 ng*h/mL, i.e. 29-37% of the mean.
+  all(abs(auc_typ$pct_diff) < 30)
+)
+auc_typ
+```
+
+# CL/F against body weight
+
+Figure 9 (left panel) shows individual CL/F rising almost linearly with weight
+from about 1.4 L/h at 10 kg to about 12 L/h at 145 kg, crossing 5.11 L/h near
+50 kg.
+
+```{r cl-wt, fig.cap = "Typical CL/F against total body weight. Replicates the lowess line of Figure 9, left panel, of the review."}
+wt_grid <- seq(10, 145, by = 5)
+cl_typ <- function(wt) 5.11 * (wt / 50)^0.75
+cl_df <- data.frame(WT = wt_grid, CL = cl_typ(wt_grid))
+
+ggplot(cl_df, aes(WT, CL)) +
+  geom_line() +
+  labs(x = "Total body weight (kg)", y = "CL/F (L/h)") +
+  theme_bw()
+
+# Values read from the Figure 9 lowess: about 1.4 L/h at 10 kg and about
+# 12 L/h at 145 kg; the model's typical CL/F should sit within 15% of these.
+stopifnot(
+  abs(cl_typ(10) / 1.4 - 1) < 0.15,
+  abs(cl_typ(145) / 12 - 1) < 0.15
+)
+```
+
+The model's CL/F is `r round(cl_typ(10), 2)` L/h at 10 kg and
+`r round(cl_typ(145), 1)` L/h at 145 kg.
+
+# Stochastic simulation: steady state in U301-like children
+
+One hundred virtual children per U301 dose arm are dosed once daily for
+3 weeks. Weights are drawn from a log-normal distribution inside the arm's
+weight band (reject-and-redraw, not clamped): 10-25 kg for the 0.3 mg/kg arm,
+20-35 kg for the < 35 kg arms and 35-100 kg for the >= 35 kg arms. The review
+does not give U301 weights, so these bands are the maintainers' assumption.
+
+```{r u301-cohort}
+rxode2::rxSetSeed(20100121)
+set.seed(20100121)
+
+draw_wt <- function(n, median_wt, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- exp(rnorm(n, log(median_wt), 0.25))
+    out <- c(out, w[w >= lower & w < upper])
+  }
+  out[seq_len(n)]
+}
+
+n_per_arm <- 100
+arms <- data.frame(
+  arm = c("0.3 mg/kg", "2.5 mg", "5 mg", "20 mg", "40 mg"),
+  median_wt = c(16, 28, 55, 28, 55),
+  lower = c(10, 20, 35, 20, 35),
+  upper = c(25, 35, 100, 35, 100),
+  dose_mg = c(NA, 2.5, 5, 20, 40)
+)
+
+cohort <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  wt <- draw_wt(n_per_arm, arms$median_wt[i], arms$lower[i], arms$upper[i])
+  data.frame(
+    arm = arms$arm[i],
+    WT = wt,
+    dose = if (is.na(arms$dose_mg[i])) 0.3 * wt else arms$dose_mg[i]
+  )
+})) |>
+  mutate(id = row_number())
+
+tau <- 24
+n_dose <- 21
+ss_times <- (n_dose - 1) * tau + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
+
+ev_u301 <- bind_rows(
+  cohort |>
+    rowwise() |>
+    reframe(
+      id = id, arm = arm, WT = WT,
+      time = (seq_len(n_dose) - 1) * tau, amt = dose, evid = 1, cmt = "depot"
+    ),
+  cohort |>
+    rowwise() |>
+    reframe(
+      id = id, arm = arm, WT = WT,
+      time = ss_times, amt = 0, evid = 0, cmt = "central"
+    )
+) |>
+  arrange(id, time, desc(evid))
+
+sim_u301 <- rxode2::rxSolve(
+  mod_pk,
+  events = ev_u301,
+  keep = c("arm", "WT"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_u301$Cc), all(sim_u301$Cc >= -1e-6 * max(sim_u301$Cc)))
+```
+
+```{r u301-vpc, fig.cap = "Simulated steady-state olmesartan concentrations (median and 5th-95th percentiles of the individual predictions) over the last dosing interval of week 3, by U301 dose arm."}
+vpc <- sim_u301 |>
+  mutate(tad = time - (n_dose - 1) * tau) |>
+  group_by(arm, tad) |>
+  summarise(
+    p05 = quantile(ipredSim, 0.05),
+    p50 = median(ipredSim),
+    p95 = quantile(ipredSim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Olmesartan (ng/mL)") +
+  theme_bw()
+```
+
+## Steady-state AUC by arm against Figure 8
+
+PKNCA computes each virtual child's AUC over the last 24 h dosing interval.
+In Figure 8 the arms fall in distinct AUC clusters, read from the plot by the
+maintainers: about 400-1300 ng*h/mL for the 2.5 and 5 mg arms, about
+2000-2800 ng*h/mL for 0.3 mg/kg, about 5000-6800 ng*h/mL for 20 mg and about
+4300-10200 ng*h/mL for 40 mg.
+
+```{r u301-nca}
+t_last <- (n_dose - 1) * tau
+conc_ss <- sim_u301 |>
+  filter(time >= t_last) |>
+  select(id, time, Cc, arm)
+dose_ss <- ev_u301 |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ss, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(dose_ss, amt ~ time | arm + id),
+  intervals = data.frame(start = t_last, end = t_last + tau, cmax = TRUE, auclast = TRUE)
+))
+
+auc_ss <- as.data.frame(nca_ss) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, arm, auc = PPORRES)
+stopifnot(nrow(auc_ss) == nrow(cohort), !anyNA(auc_ss$auc))
+
+auc_summary <- auc_ss |>
+  group_by(arm) |>
+  summarise(
+    median_auc = median(auc),
+    p10 = quantile(auc, 0.1),
+    p90 = quantile(auc, 0.9),
+    .groups = "drop"
+  ) |>
+  mutate(
+    fig8_low = c(`0.3 mg/kg` = 2000, `2.5 mg` = 400, `5 mg` = 400, `20 mg` = 5000, `40 mg` = 4300)[arm],
+    fig8_high = c(`0.3 mg/kg` = 2800, `2.5 mg` = 1300, `5 mg` = 1300, `20 mg` = 6800, `40 mg` = 10200)[arm]
+  )
+
+auc_summary |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Median AUC (ng*h/mL)" = median_auc,
+    "10th pct" = p10,
+    "90th pct" = p90,
+    "Figure 8 low" = fig8_low,
+    "Figure 8 high" = fig8_high
+  ) |>
+  knitr::kable(digits = 0, caption = "Simulated steady-state AUC(0-24) by arm against the clusters of Figure 8.")
+
+# Each arm's median AUC must fall inside the cluster Figure 8 plots for it;
+# a wrong clearance, unit or weight reference moves the medians out.
+stopifnot(all(auc_summary$median_auc > auc_summary$fig8_low &
+  auc_summary$median_auc < auc_summary$fig8_high))
+```
+
+Because the model is linear, the AUC from PKNCA equals Dose / (CL/F), the
+quantity the reviewer used (p. 23):
+
+```{r auc-closed-form}
+cl_ind <- sim_u301 |>
+  group_by(id) |>
+  summarise(cl = first(cl), .groups = "drop")
+auc_check <- auc_ss |>
+  inner_join(cl_ind, by = "id") |>
+  inner_join(cohort |> select(id, dose), by = "id") |>
+  mutate(auc_cf = 1000 * dose / cl, rel = auc / auc_cf - 1)
+# Linear-up / log-down trapezoids on a 14-point grid against the exact
+# integral: agreement within a few percent, not to solver precision.
+stopifnot(abs(median(auc_check$rel)) < 0.03, quantile(abs(auc_check$rel), 0.9) < 0.05)
+```
+
+# Exposure-response for systolic blood pressure
+
+The sponsor regressed the change from baseline in trough SBP at the end of
+period II (week 3) on steady-state AUC in the 89 U301 children (Figure 8):
+`dSBP = -7.65 - 0.00092 * AUC`, p = 0.025. The steady-state AUCs simulated
+above drive the regression.
+
+```{r er}
+mod_er <- readModelDb("FDA_2010_olmesartan_sbp")
+
+er_in <- auc_ss |>
+  transmute(id, arm, AUC_OLM = auc, time = 0, evid = 0)
+
+er_sim <- rxode2::rxSolve(
+  mod_er,
+  events = er_in,
+  keep = c("arm", "AUC_OLM"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(er_sim$dsbp))
+
+# Same drawn inputs on both sides: the solve must equal the printed line.
+stopifnot(max(abs(er_sim$dsbp - (-7.65 - 0.00092 * er_sim$AUC_OLM))) < 1e-8)
+```
+
+```{r er-plot, fig.cap = "Predicted change from baseline in trough SBP against steady-state AUC for the simulated U301 arms, with the sponsor's regression line. Replicates Figure 8 of the review (the points there are observed changes)."}
+line_df <- data.frame(AUC_OLM = c(0, 10500)) |>
+  mutate(dsbp = -7.65 - 0.00092 * AUC_OLM)
+
+ggplot(er_sim, aes(AUC_OLM, dsbp)) +
+  geom_point(aes(shape = arm), alpha = 0.5) +
+  geom_line(data = line_df) +
+  labs(x = "AUC (ng*h/mL)", y = "Change in SBP (mmHg)", shape = "Arm") +
+  theme_bw()
+```
+
+```{r er-summary}
+er_sim |>
+  group_by(arm) |>
+  summarise(median_dsbp = median(dsbp), .groups = "drop") |>
+  dplyr::rename("Arm" = arm, "Median predicted change in SBP (mmHg)" = median_dsbp) |>
+  knitr::kable(digits = 1)
+```
+
+Predicted mean decreases run from about 8 mmHg in the low-dose arms to about
+14 mmHg in the high-dose arms. In the review (pp. 7 and 24) the reviewer's own
+regression gives about 6 and 13 mmHg at the first and fourth AUC quartiles and
+calls the relationship shallow. The reviewer's regressions (Figures 2 and 11)
+print no coefficients, so they are not packaged.
+
+# Assumptions and deviations
+
+* **Review date and name.** Drugs@FDA indexes this review under the NDA 021286
+  original approval (25 April 2002), but the document is the clinical
+  pharmacology review of pediatric supplement S-018 with submissions from
+  August to December 2009, signed 21 January 2010. The models are named for the
+  2010 review.
+* **Reference weight.** The review prints `CL/F I = 5.11 * (WT/Median WT)**0.75`
+  (p. 23) without the numeric median weight. The maintainers read 50 kg from
+  the Figure 9 lowess, where CL/F equals 5.11 L/h; a fit of
+  `5.11 * (WT/ref)^0.75` to the lowess gives about 49 kg.
+* **Weight exponents on V1/F, V2/F and Q/F.** The review says weight is the
+  only covariate on CL/F and V/F (pp. 8, 18) but prints no volume equation.
+  The maintainers applied standard allometry: exponent 1 on V1/F and V2/F and
+  0.75 on Q/F (the CL/F exponent). These exponents are assumptions, fixed in
+  the model.
+* **V1 IIV.** Table 2 (p. 8, Question-Based Review) prints 19.6 %CV and
+  Table 3 (p. 18, Pharmacometrics Review) prints 60.4 %CV for the same row,
+  both with RSE 206%. The model uses Table 3, the detailed table.
+* **IIV scale.** The %CV values are converted with omega^2 = log(1 + CV^2)
+  for log-normal random effects.
+* **Residual error.** The sponsor modelled log-transformed concentrations with
+  an additive error on the log scale (p. 18), which is proportional error on
+  the linear scale. The review does not say whether 0.821 is a variance or an
+  SD; the model reads it as the SD (`propSd = 0.821`), consistent with the
+  review's remark that the residual error is large (p. 22).
+* **ka** is fixed at the adult value (1.44 1/h, Yoshihara 2005) because the
+  pediatric data had little absorption-phase information (p. 22).
+* **Exposure-response residual.** Figure 8 prints the regression line and its
+  p-value but no residual SD or standard errors, so `addSd` is fixed at 0 and
+  the model gives the mean change only.
+* **AUC behind Figure 8.** The review does not say how the sponsor computed
+  each child's AUC for Figure 8. This vignette uses the steady-state
+  AUC(0-24) of the population PK model. The reviewer's analysis on p. 23 used
+  Dose / (CL/F) with the population CL/F, which is the same quantity.
+* **Not packaged.** Figure 1 (p. 6) prints only a dose-response slope of
+  -8.36 mmHg per mg/kg with no intercept, and the reviewer's regressions in
+  Figures 2, 3 and 11 print no coefficients. None of these can be rebuilt.
+* **Virtual cohorts.** U102 groups are represented by their mean weight. The
+  U301 weight bands and medians are assumptions, because the review does not
+  give U301 demographics.
