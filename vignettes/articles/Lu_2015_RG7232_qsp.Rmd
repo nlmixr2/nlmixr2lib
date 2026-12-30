@@ -1,0 +1,411 @@
+---
+title: "RG7232 CETP inhibition and lipoprotein kinetics QSP (Lu 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{RG7232 CETP inhibition and lipoprotein kinetics QSP (Lu 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fn <- readModelDb("Lu_2015_RG7232_qsp")
+mod <- rxode2::rxode2(mod_fn)
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [Lu et al. (2015), CPT Pharmacometrics Syst Pharmacol 4:465-473](https://doi.org/10.1002/psp4.27)
+
+RG7232 is an oral cholesteryl-ester transfer protein (CETP) inhibitor with an
+effective half-life of about 3 hours, so once-daily dosing inhibits CETP for
+part of each day only ("on/off" kinetics). Lu et al. (2015) coupled a
+two-compartment population PK model of RG7232 to their published model of
+lipoprotein metabolism and kinetics (LMK; Lu 2014, packaged as
+`Lu_2014_lipoprotein_qsp`) through an Emax inhibition of the three
+CETP-mediated cholesteryl-ester (CE) transfers, added a two-compartment ApoB
+model, refined the parameters against the multiple-ascending-dose (MAD) data,
+and used the model to predict the daily oscillation of lipid-poor (pre-beta1)
+ApoA-I.
+
+The model is deterministic. The paper used only the typical PK values and no
+between-subject or residual variability, so the article reproduces the
+paper's typical-value simulations rather than a stochastic VPC.
+
+# Population
+
+A combined single and multiple ascending dose study enrolled 58 healthy men
+aged 18-45 years with a BMI of 18-32 kg/m^2 (Supplementary Text 1). The
+population PK model used 2,427 concentrations from all six dose groups (10,
+30, 60, 80, 180 and 420 mg once daily for 14 days). The lipoprotein model was
+refined on the mean HDL-C, LDL-C, ApoA-I and ApoB of the 80, 180 and 420 mg
+groups. Their baselines differed (HDL-C 44.78-50.95 mg/dL, ApoA-I
+123.6-134.8 mg/dL, LDL-C 97.3-110.0 mg/dL, ApoB 69.6-79.9 mg/dL), so three
+parameters (kABCA1, rinVLDL and rApoBin) were estimated separately per dose
+group and all other parameters jointly. The packaged model selects the
+cohort's values with the covariate `DOSE_RG7232_MG` (80, 180 or 420) and uses
+`DOSE_HIGH` (1 for the 420 mg cohort) for the 420 mg relative
+bioavailability.
+
+# Source trace
+
+| Model element | Source location |
+|---|---|
+| Two-compartment PK with first-order absorption and lag; `lka`, `lcl`, `lvc`, `lvp`, `lq`, `ltlag` | Table 1 |
+| Relative bioavailability of the 420 mg dose, `e_dose_high_fdepot` = 0.625 | Table 1 |
+| CETP inhibition `E = Emax*C/(EC50 + C)`, applied as `(1 - E)` to kCETP HV, HL and LH; `lemax`, `lec50` | Results equations for E_CETPi(t); Table 2 |
+| Shared LMK parameters (`lr_in`, `lk_kidney`, `lk_dissoc`, `lgamma`, `lk_cetp_*`, `lk_vl`, `lk_out_vldl`, `lk_out_ldl`, `lk_srb1`, `lk_holo_c`, `k_holo_l`, `lslope_hdl_fusion`) | Table 2, posterior means |
+| Cohort-specific `lk_abca1_dose*`, `lr_in_vldl_dose*`, `lr_in_apob_dose*` | Table 2 rows '80 mg', '180 mg', '420 mg'; Supplementary Text 2 |
+| Composition-dependent LDL-CE clearance, `k_out_ldl + k_out_ldl_linear*([LDL-CE]/[ApoB]LDL - 1.12)` | Methods Eq. 1; Table 2 `kLDLout,linear` |
+| Two-compartment ApoB (`apob_vldl`, `apob_ldl`), VLDL holo-clearance 1/day, `lk_out_apob` | Methods Eq. 2; Table 2 `kApoBout`, `rApoBin` |
+| LMK reactions (pre-beta1 synthesis, ABCA1 lipidation, remodelling, kidney loss, particle fusion, holo-particle uptake, SR-BI uptake, VLDL/LDL CE kinetics) | SimBiology project, Supplementary File 1 (reactions and rules) |
+| HDL geometry, remodelling flux and HDL-C (`hdl_size`, `remodel_flux`, `hdl`) | Supplementary files F_remodel.m, HDL_size.m, HDL_C.m |
+| Physicochemical constants (`mw_apoa1`, `mw_fc`, `v_ce`, `v_tg`, `t_surf`, `area_*`, `f_apoa1_prot`, `n_aa_apoa1`, `r_tg_ce`) | F_remodel.m, HDL_size.m |
+| `ratio_fc_apoa1_mw` = 0.0135 (HDL-CE gained per ApoA-I lipidated) | SimBiology reaction 'Initial of RCT: HDL-CE effect' |
+| LDL-C = LDL-CE/0.7; plasma ApoA-I; RCT rate | SimBiology rules 'LDL cholesterol', 'Plasma ApoAI', 'RCT rate (g/day) per 70kg' |
+| `bl_*_dose*` drug-free baselines | Computed by the maintainers (steady state of this model at the Table 2 values of each cohort) |
+
+The paper prints Methods Eqs. 1-2 and the E_CETPi expressions as images; the
+forms above were read from those images.
+
+# Simulation design
+
+Each cohort received its dose once daily on days 0-13 (14 doses, as in
+Figure 1 and the authors' SimBiology dosing schedule), and the model was
+solved to day 20.
+
+```{r events}
+cohorts <- c(80, 180, 420)
+obs_times <- seq(0, 20, by = 0.01)
+make_events <- function(dose) {
+  dose_rows <- data.frame(time = 0:13, evid = 1L, amt = dose, cmt = "depot")
+  obs_rows <- data.frame(time = obs_times, evid = 0L, amt = 0, cmt = "central")
+  ev <- rbind(dose_rows, obs_rows)
+  ev$id <- match(dose, cohorts)
+  ev$DOSE_RG7232_MG <- dose
+  ev$DOSE_HIGH <- as.integer(dose == 420)
+  ev[order(ev$time, -ev$evid), ]
+}
+events <- do.call(rbind, lapply(cohorts, make_events))
+
+sim <- rxode2::rxSolve(
+  mod, events,
+  addlKeepsCov = FALSE,
+  atol = 1e-10, rtol = 1e-10, maxsteps = 1e6,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(cohort = factor(paste(cohorts[id], "mg"), levels = paste(cohorts, "mg")))
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$hdl), !anyNA(sim$ldl), !anyNA(sim$apoa1),
+  !anyNA(sim$apob), !anyNA(sim$hdl_size), !anyNA(sim$apoa1_prebeta)
+)
+```
+
+# Drug-free steady state
+
+Each cohort starts at its drug-free steady state. With no dose, every state
+must stay at its initial value.
+
+```{r steady-state}
+states <- c(
+  "apoa1_prebeta", "apoa1_hdl", "ce_hdl", "n_hdl",
+  "ce_vldl", "ce_ldl", "apob_vldl", "apob_ldl"
+)
+ss_events <- do.call(rbind, lapply(cohorts, function(dose) {
+  data.frame(
+    id = match(dose, cohorts), time = c(0, 50, 100), evid = 0L, amt = 0,
+    cmt = "central", DOSE_RG7232_MG = dose, DOSE_HIGH = as.integer(dose == 420)
+  )
+}))
+ss <- rxode2::rxSolve(mod, ss_events, atol = 1e-12, rtol = 1e-12,
+                      returnType = "data.frame")
+drift <- ss |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(dplyr::across(dplyr::all_of(states),
+                                 ~ abs(dplyr::last(.x) / dplyr::first(.x) - 1)))
+max_drift <- max(as.matrix(drift[, states]))
+max_drift
+stopifnot(max_drift < 1e-6)
+
+baseline <- sim |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(cohort, hdl, apoa1, ldl, apob, hdl_size, apoa1_prebeta)
+knitr::kable(baseline, digits = 2, caption = "Drug-free baselines of the three cohorts.")
+```
+
+The Results report the observed baseline ranges across the three cohorts,
+which the fitted model need not match exactly. The model baselines for HDL-C,
+ApoA-I and LDL-C fall inside those ranges or within 2% of their ends (HDL-C of
+the 180 mg cohort is 44.6 mg/dL against an observed low end of 44.78).
+Baseline ApoB of the 420 mg cohort (67.2 mg/dL) is below the observed range
+(69.6-79.9 mg/dL), as is the model curve of Figure 3 (about 66 mg/dL at day 0,
+against a data mean of about 71 mg/dL).
+
+```{r baseline-check}
+in_band <- function(x, lo, hi) all(x > 0.98 * lo & x < 1.02 * hi)
+stopifnot(
+  in_band(baseline$hdl, 44.78, 50.95),
+  in_band(baseline$apoa1, 123.6, 134.8),
+  in_band(baseline$ldl, 97.3, 110.0)
+)
+```
+
+# Figure 1: RG7232 pharmacokinetics (180 mg)
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Lu 2015: typical RG7232 concentrations for 180 mg once daily."}
+sim |>
+  # start after the 0.984 h lag, where the concentration is still zero
+  dplyr::filter(cohort == "180 mg", time >= 0.05, time <= 16) |>
+  ggplot(aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(10, 10000)) +
+  labs(x = "Time (day)", y = "RG7232 plasma concentration (ng/mL)")
+```
+
+## PKNCA: first and last dosing interval
+
+The paper reports no NCA table. Supplementary Text 1 gives an effective
+half-life of about 3 hours, computed from the PK parameters with the
+definition of Gabrielsson and Weiner, `t1/2,eff = ln(2) * MRT = ln(2) *
+(V + VP) / CL` for the disposition system. PKNCA below gives the exposure of
+the first and the last (14th) dosing interval; the accumulation ratio of AUC
+over those intervals implies a longer accumulation half-life,
+`ln(2) * tau / ln(Rac / (Rac - 1))`, because the slow distribution phase
+carries a small fraction of the exposure into the next day.
+
+```{r pknca}
+pk_times <- c(seq(0, 1, by = 1 / 288), seq(13, 14, by = 1 / 288))
+pk_events <- do.call(rbind, lapply(cohorts, function(dose) {
+  ev <- rbind(
+    data.frame(time = 0:13, evid = 1L, amt = dose, cmt = "depot"),
+    data.frame(time = pk_times, evid = 0L, amt = 0, cmt = "central")
+  )
+  ev$id <- match(dose, cohorts)
+  ev$DOSE_RG7232_MG <- dose
+  ev$DOSE_HIGH <- as.integer(dose == 420)
+  ev[order(ev$time, -ev$evid), ]
+}))
+pk_sim <- rxode2::rxSolve(mod, pk_events, addlKeepsCov = FALSE,
+                          atol = 1e-10, rtol = 1e-10, returnType = "data.frame") |>
+  dplyr::mutate(treatment = paste(cohorts[id], "mg"))
+stopifnot(!anyNA(pk_sim$Cc), all(pk_sim$Cc >= -1e-6 * max(pk_sim$Cc)))
+
+conc_obj <- PKNCA::PKNCAconc(
+  pk_sim |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id, concu = "ng/mL", timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  pk_events |> dplyr::filter(evid == 1) |>
+    dplyr::mutate(treatment = paste(DOSE_RG7232_MG, "mg")) |>
+    dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id, doseu = "mg"
+)
+intervals <- data.frame(
+  start = c(0, 13), end = c(1, 14),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, cmin = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, start, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+acc <- nca_tbl |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    cmax_day0 = cmax[start == 0], cmax_day13 = cmax[start == 13],
+    rac = auclast[start == 13] / auclast[start == 0]
+  ) |>
+  dplyr::mutate(t_half_acc_h = log(2) * 24 / log(rac / (rac - 1)))
+acc |>
+  dplyr::rename(
+    "Cohort" = treatment, "Cmax day 0 (ng/mL)" = cmax_day0,
+    "Cmax day 13 (ng/mL)" = cmax_day13, "AUC accumulation ratio" = rac,
+    "Accumulation t1/2 (h)" = t_half_acc_h
+  ) |>
+  knitr::kable(digits = 3)
+
+# Effective half-life from the typical PK values (per hour), as in
+# Supplementary Text 1
+pk_ini <- setNames(mod$theta, mod$iniDf$name[!is.na(mod$iniDf$ntheta)])
+t_half_eff_h <- log(2) * (exp(pk_ini[["lvc"]]) + exp(pk_ini[["lvp"]])) /
+  exp(pk_ini[["lcl"]])
+t_half_eff_h
+```
+
+```{r pknca-check}
+stopifnot(
+  # Supplementary Text 1: effective half-life 'around 3 hours'
+  abs(t_half_eff_h - 3) < 0.25,
+  # Linear PK: the AUC accumulation ratio is the same in every cohort
+  diff(range(acc$rac)) < 1e-6,
+  # Figure 1, 180 mg: peaks of the median simulation reach about 4,500 ng/mL
+  abs(acc$cmax_day0[acc$treatment == "180 mg"] / 4500 - 1) < 0.15
+)
+```
+
+# Figure 3: lipoprotein response to 420 mg
+
+```{r fig3, fig.height = 6, fig.cap = "Replicates the model curves of Figure 3 of Lu 2015 (420 mg once daily)."}
+sim |>
+  dplyr::filter(cohort == "420 mg", time <= 17) |>
+  dplyr::select(time, "HDL-C (mg/dL)" = hdl, "ApoA-I (mg/dL)" = apoa1,
+                "LDL-C (mg/dL)" = ldl, "ApoB (mg/dL)" = apob) |>
+  tidyr::pivot_longer(-time) |>
+  ggplot(aes(time, value)) +
+  geom_line(colour = "red") +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (day)", y = NULL)
+```
+
+Reference values were digitised by the maintainers from the model curves of
+Figure 3.
+
+```{r fig3-check}
+s420 <- dplyr::filter(sim, cohort == "420 mg")
+at <- function(d, t) d[which.min(abs(d$time - t)), ]
+w910 <- s420$time >= 9 & s420$time <= 10
+fig3 <- data.frame(
+  quantity = c("HDL-C day 0", "HDL-C min days 9-10", "HDL-C max days 9-10",
+               "ApoA-I day 14", "LDL-C day 0", "ApoB day 0", "ApoB day 6"),
+  figure = c(46, 64.5, 67, 146, 103, 66.0, 57.3),
+  model = c(at(s420, 0)$hdl, min(s420$hdl[w910]), max(s420$hdl[w910]),
+            at(s420, 14)$apoa1, at(s420, 0)$ldl, at(s420, 0)$apob, at(s420, 6)$apob)
+) |>
+  dplyr::mutate(pct_diff = 100 * (model / figure - 1))
+knitr::kable(fig3, digits = 2)
+stopifnot(all(abs(fig3$pct_diff) < 3))
+# The ApoB drop under CETP inhibition (Figure 3: 66.0 -> 57.3 mg/dL, -13.2%)
+apob_drop <- 100 * (at(s420, 6)$apob / at(s420, 0)$apob - 1)
+apob_drop
+stopifnot(abs(apob_drop - (-13.2)) < 1.5)
+```
+
+# Figure 4: HDL size
+
+```{r fig4, fig.cap = "Replicates the simulated curves of Figure 4 of Lu 2015: HDL size in the three cohorts."}
+ggplot(sim, aes(time, hdl_size, colour = cohort)) +
+  geom_line() +
+  labs(x = "Time (day)", y = "HDL size (nm)", colour = NULL)
+```
+
+The model-predicted increases in HDL size printed in the Results (0.45, 0.58
+and 0.70 nm) are compared with the change from baseline to the pre-dose
+sampling time of the day-14 NMR measurement (day 13 in the model's time
+scale); the maxima are compared with Figure 4.
+
+```{r fig4-check}
+fig4 <- sim |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(
+    size_max = max(hdl_size),
+    size_increase = hdl_size[which.min(abs(time - 13))] - hdl_size[time == 0]
+  ) |>
+  dplyr::mutate(
+    figure_max = c(9.82, 9.87, 9.97),
+    paper_increase = c(0.45, 0.58, 0.70)
+  )
+knitr::kable(fig4, digits = 3)
+stopifnot(
+  all(abs(fig4$size_max - fig4$figure_max) < 0.05),
+  all(abs(fig4$size_increase - fig4$paper_increase) < 0.1),
+  all(diff(fig4$size_max) > 0)
+)
+```
+
+# Figure 5: pre-beta1 oscillation
+
+```{r fig5, fig.cap = "Replicates Figure 5 of Lu 2015: predicted pre-beta1 ApoA-I in the three cohorts."}
+ggplot(sim, aes(time, apoa1_prebeta, colour = cohort)) +
+  geom_line() +
+  labs(x = "Time (day)", y = "pre-beta1 ApoA-I (mg/dL)", colour = NULL)
+```
+
+The Results state that the oscillation amplitude falls with dose over the
+three doses studied and that pre-beta1 shows a small net drop from baseline
+during treatment. Ranges over days 9-10 were digitised by the maintainers from
+Figure 5.
+
+```{r fig5-check}
+fig5 <- sim |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(
+    prebeta_min = min(apoa1_prebeta[time >= 9 & time <= 10]),
+    prebeta_max = max(apoa1_prebeta[time >= 9 & time <= 10]),
+    prebeta_mean_dosing = mean(apoa1_prebeta[time < 14]),
+    prebeta_baseline = apoa1_prebeta[time == 0]
+  ) |>
+  dplyr::mutate(
+    amplitude = prebeta_max - prebeta_min,
+    figure_min = c(4.95, 5.35, 5.55),
+    figure_max = c(6.85, 6.65, 6.30)
+  )
+knitr::kable(fig5, digits = 3)
+stopifnot(
+  all(abs(fig5$prebeta_min - fig5$figure_min) < 0.15),
+  all(abs(fig5$prebeta_max - fig5$figure_max) < 0.2),
+  all(diff(fig5$amplitude) < 0),
+  all(fig5$prebeta_mean_dosing < fig5$prebeta_baseline)
+)
+```
+
+# Assumptions and deviations
+
+* **ApoB structure.** The authors' SimBiology project holds an earlier fit
+  with one lumped ApoB state cleared at
+  `(0.11 + 0.89 * max(0, kApoBout + kLDLout,linear*([LDL-CE]/[ApoB] - 1.12)))`
+  per day, with the composition ratio on total ApoB. The package follows the
+  published Methods Eqs. 1-2 instead: two ApoB compartments (VLDL, LDL), with
+  the ratio on LDL ApoB. Table 2 is the final fit, and with its values the
+  two-compartment form reproduces the Figure 3 ApoB curve more closely (day 0
+  67.2 and day 6 58.1 mg/dL, against 66.0 and 57.3 in the figure; the lumped
+  form gives 64.0 and 56.0).
+* **Deposited parameter values.** Almost every value in the deposit's three
+  per-cohort variants differs from Table 2 (for example rApoBin 55.99/55.49/
+  50.95 against 43.78/43.61/39.55, kApoBout 0.779 against 0.57, EC50 6.25
+  against 6.7 ng/mL). The deposit was therefore used for structure and fixed
+  constants only, and every estimated value comes from Tables 1 and 2. The
+  deposit's clearance constant `Cl_Central` = 224.12 L/day does not equal
+  9.38 L/h x 24 = 225.12 L/day; the package uses Table 1.
+* **HDL-CE efflux constant.** The deposit codes the CE gained per ApoA-I
+  lipidated as `0.0135*gamma`, where Lu 2014 writes `gamma*386/28500`
+  (0.013544*gamma). The package uses the deposit's 0.0135, with which Table 2's
+  gamma = 8.58 was estimated.
+* **Guards.** The deposit wraps the holo-particle uptake rate and the
+  composition-dependent LDL clearance in `max(0, ...)`; the package keeps
+  these guards, and applies the same guard to the LDL ApoB clearance. None is
+  active in the simulations above.
+* **RCT rate.** The deposit's RCT-rate rule hardcodes gamma at its prior value
+  (0.1377 = 10.17 x 0.0135). The packaged `rct_rate` uses the model's gamma.
+  This output enters no ODE.
+* **Baselines.** The paper starts each cohort at its steady state but prints no
+  initial states. The `bl_*` values are the drug-free steady states of the
+  packaged model at the Table 2 values of each cohort, computed by the
+  maintainers; VLDL CE and VLDL ApoB start at their analytic steady states.
+* **Undefined cohorts.** kABCA1, rinVLDL and rApoBin exist only for the 80,
+  180 and 420 mg cohorts. Any other `DOSE_RG7232_MG` makes the lipoprotein
+  states NaN, so the solve fails rather than silently borrowing a cohort. The
+  PK part is defined for all six studied doses (F = 1 below 420 mg).
+* **HDL size increase.** The paper does not say at which time the model's
+  HDL size increases (0.45, 0.58, 0.70 nm) were read. The day-13 pre-dose
+  values above agree to within 0.1 nm; the 80 mg and 420 mg values are about
+  0.05 and 0.08 nm lower.
+* **Dosing schedule.** 14 once-daily doses on days 0-13, from Figure 1 and the
+  deposit's repeat-dose definition (interval 1 day, 13 repeats).
+* Europe PMC links no erratum or correction to the article (checked 2026-12-30).

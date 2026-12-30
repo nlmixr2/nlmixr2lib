@@ -1,0 +1,23 @@
+names:
+- DOSE_RG7232_MG
+type: continuous
+scope: specific
+units: mg
+description: Once-daily RG7232 (CETP inhibitor) dose of the subject's multiple-ascending-dose
+  cohort, in mg. Time-fixed per subject. Used when a model carries parameters estimated
+  separately for each dose cohort; the value identifies the cohort, and the dose amount
+  itself is still supplied as the event `amt`.
+source_aliases:
+- alias: dose group
+  note: '`dose group` -- Lu 2015 Table 2 rows ''80 mg'', ''180 mg'', ''420 mg'' and Supplementary
+    Text 2 `k_DGi`, DGi in {80mg, 180mg, 420mg}.'
+  from: bullet
+example_models: Lu_2015_RG7232_qsp.R
+notes: 'Values defined in the founding model: 80, 180 and 420. kABCA1, rinVLDL and rApoBin
+  carry the dose-level stratum suffixes `_dose80mg`, `_dose180mg` and `_dose420mg`
+  selected by this column, together with each cohort''s drug-free baseline; any other
+  value has no cohort estimates and returns NaN lipoprotein states. A data column literally
+  named `DOSE` cannot be used (rxode2 consumes it in event translation, see `DOSE_NMV_MG`).
+  Member of the `DOSE_<drug>_<units>` family.'
+gloss: canonical for the RG7232 dose-cohort amount
+section: Formulation / assay / study

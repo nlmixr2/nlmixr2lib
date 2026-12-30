@@ -1,0 +1,7 @@
+names:
+- ce_hdl
+role: 'Cholesteryl ester carried in alpha-HDL particles, expressed as free-cholesterol mass (mg/dL); a mass-balance state of lipoprotein QSP models.'
+example_models: Lu_2015_RG7232_qsp.R
+notes: 'Named in <cargo>_<particle> order (cargo first, particle class second), never the reverse, so a later model adding IDL, Lp(a) or an HDL2/HDL3 split extends the pattern (`ce_idl`, `apob_lpa`, `ce_hdl2`) instead of inverting it. HDL-cholesterol as measured is the `hdl` output, computed from this state, the particle number `n_hdl` and the surface free cholesterol.'
+gloss: canonical alpha-HDL cholesteryl-ester state
+section: Lab values and endogenous biomarker compartments

@@ -53,6 +53,7 @@ example_models:
 - Saleh_2021_morphine_rat_pbpk.R
 - Zheng_2021_CSL112.R
 - Jariyapamornkoon_2023_fosfomycin_oral_dog.R
+- Lu_2015_RG7232_qsp.R
 notes: 'Abstract-form sibling of the numerically-explicit `DOSE_<N>MG` family (`DOSE_50MG`,
   `DOSE_70MG`, `DOSE_130MG`, `DOSE_260MG`, `DOSE_400MG`) and of the drug-suffixed
   `DOSE_HIGH_EFL` (Jansson 2008 eflornithine >= 3000 mg/kg indicator): `DOSE_HIGH`
