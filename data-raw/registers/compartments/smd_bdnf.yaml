@@ -1,0 +1,15 @@
+names:
+- smd_bdnf
+role: Standardized mean difference (Hedges' g scale) in peripheral (serum or plasma)
+  brain-derived neurotrophic factor between an intervention arm and its control arm,
+  in units of the pooled within-study SD; the observation of a model-based meta-analysis
+  that predicts the between-arm contrast directly. Positive values are a higher BDNF
+  level with the intervention.
+example_models: Cheng_2026_exercise_bdnf_mbma.R
+notes: 'Dimensionless. A trial-level CONTRAST, not a concentration: it cannot be converted
+  back to ng/mL without each study''s pooled SD, which differs with BDNF matrix and
+  assay. A model of the absolute BDNF concentration should register its own observation
+  (for example `Cbdnf`). The `smd_<endpoint>` prefix is the shape for any SMD-scale
+  MBMA output; register each endpoint with its sign orientation.'
+gloss: canonical BDNF standardized-mean-difference MBMA output
+section: MBMA placebo / drug arm output compartments

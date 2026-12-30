@@ -1,0 +1,415 @@
+---
+title: "Exercise dose, BDNF and depression in mild cognitive impairment: model-based network meta-analysis (Cheng 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Exercise dose, BDNF and depression in mild cognitive impairment: model-based network meta-analysis (Cheng 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cheng_2026_exercise_bdnf_mbma"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0358178>
+
+Cheng, Qiu and Li pool 28 randomized controlled trials (2,262 participants) of
+chronic exercise programmes in adults aged 50 years or older with mild
+cognitive impairment (MCI). They ask how the weekly exercise dose, expressed in
+MET-min/week (assigned MET value x minutes per session x sessions per week),
+relates to two outcomes: peripheral brain-derived neurotrophic factor (BDNF)
+and depressive symptoms. Both are expressed as standardized mean differences
+(SMD, Hedges' g scale) between the exercise arm and its control arm.
+
+The analysis is a model-based network meta-analysis fitted with the
+`MBNMAdose` R package in JAGS. Exercise is the "agent" and its weekly energy
+expenditure is the "dose". Three principal networks were fitted, each with a
+quadratic dose-response function as the primary model. Each network is
+packaged here as its own model file:
+
+| Model | Network | Agents |
+|---|---|---|
+| `Cheng_2026_exercise_bdnf_mbma` | BDNF, 9 trials | all exercise modalities pooled |
+| `Cheng_2026_exercise_depression_mbma` | depressive symptoms, 20 trials | all exercise modalities pooled |
+| `Cheng_2026_exercise_depression_modality_mbma` | depressive symptoms, by modality | dancing, multicomponent, Tai Chi, walking, yoga |
+
+The arm-level likelihood (deposited JAGS code, S2 File) is
+
+$$
+y_{ik} \sim N\!\left((\mu_i + \delta_{ik})\, s_i,\; se_{ik}^2\right), \qquad
+\delta_{ik} \sim N\!\left(f(D_{ik}) - f(D_{i1}),\; \tau^2\right), \qquad
+f(D) = \beta_1 D + \beta_2 D^2,
+$$
+
+where $s_i$ is the study's pooled SD (so $\delta$ is on the SMD scale),
+$\mu_i$ is a per-study nuisance baseline, arm 1 is the control arm
+($D = 0$, so $f(D_{i1}) = 0$) and $\tau$ is the between-study SD. In the
+modality network each modality has its own $\beta_1$ and $\beta_2$ and all
+share one $\tau$. The packaged models are the prediction of the contrast
+versus control with the between-study random effect added back:
+
+$$
+\mathrm{SMD} = \beta_1 D + \beta_2 D^2 + \eta_{\mathrm{study}} \cdot \mathbb{1}[D > 0].
+$$
+
+The SMD for depressive symptoms is oriented so that a positive value is an
+improvement (fewer symptoms with exercise), as in the source.
+
+```{r load-model}
+modBdnf <- rxode2::rxode2(readModelDb("Cheng_2026_exercise_bdnf_mbma"))
+modDep <- rxode2::rxode2(readModelDb("Cheng_2026_exercise_depression_mbma"))
+modMod <- rxode2::rxode2(readModelDb("Cheng_2026_exercise_depression_modality_mbma"))
+```
+
+# Population
+
+The 28 trials were published between 2010 and 2025 and ran in Asia, North and
+South America and Europe. Study mean ages ranged from about 60.3 to 86.2
+years. MCI was diagnosed by Petersen, NIA-AA, MoCA- or MMSE-based criteria.
+Programmes lasted 6 to 52 weeks, with 1 to 4 sessions a week of 30 to 150
+minutes. Assigned MET values ranged from 2.3 to 9.3, and the analysed weekly
+doses span 0 to 1,000 MET-min/week. Eight trials reported BDNF only, nineteen
+reported depression only and one reported both (Results 3.2). Participant
+numbers per network are not reported separately. The model is a trial-level
+model: it predicts the SMD of a trial's exercise arm against its control arm,
+not an individual participant's response.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Quadratic dose-response, no intercept versus control | $f(D) = \beta_1 D + \beta_2 D^2$ | S2 File, sheet 'JAGS model code' (`DR[i,k]`); Methods 2.5 'relative to placebo (E0 = 0)' |
+| BDNF $\beta_1$, $\beta_2$ | 2.50221e-3, -2.65652e-6 | Back-solved from the S6 Table posterior means (below) |
+| Depression $\beta_1$, $\beta_2$ | 6.20032e-4, -4.41429e-7 | Back-solved from the S7 Table posterior means |
+| Modality $\beta_1$, $\beta_2$ (5 pairs) | see `Cheng_2026_exercise_depression_modality_mbma` | Back-solved from the S8 Table posterior means |
+| Between-study SD, BDNF | 0.374 (0.078-0.865) | S10 Table B; Results 3.5 |
+| Between-study SD, depression | 0.185 (0.022-0.343) | S10 Table B; Results 3.5 |
+| Between-study SD, modality network | 0.266 (0.092-0.549) | S10 Table B; Results 3.5 |
+| Dose definition | MET x min/session x sessions/week; continuous dose, not the 250 MET-min/week node | Methods 2.5 |
+
+## Back-solving the coefficients
+
+The posterior means of $\beta_1$ and $\beta_2$ are not printed. The
+supplementary prediction tables S6-S8 print the posterior mean of the
+predicted SMD at ten doses per agent. A posterior mean is linear in the
+parameters, so $E[f(D)] = E[\beta_1] D + E[\beta_2] D^2$ exactly, and a
+least-squares quadratic through the ten printed means recovers both
+posterior means. Every printed table is reproduced by such a quadratic to its
+last printed digit, but **with a constant added to every dose**: the dose-0 row
+is 0.1656 (S6), 0.1647 (S7) and 0.1666 (S8, the same for all five
+modalities), not the 0 that the fitted model gives at dose 0. The constant is
+the same at every dose, so it does not affect $\beta_1$ or $\beta_2$; the
+Assumptions section explains why it is not part of the packaged model.
+
+```{r tables}
+# Posterior means, S6-S8 Tables (columns 'agent', 'dose', 'mean').
+s6 <- data.frame(
+  agent = "Overall exercise",
+  dose = c(0, 110, 220, 330, 440, 560, 670, 780, 890, 1000),
+  mean = c(0.1655695, 0.40866889, 0.58748057, 0.70200453, 0.75224077, 0.73372407, 0.64954054, 0.50106929, 0.28831032, 0.01126364)
+)
+s7 <- data.frame(
+  agent = "Overall exercise",
+  dose = c(0, 110, 220, 330, 440, 560, 670, 780, 890, 1000),
+  mean = c(0.1646527, 0.2275149, 0.2796946, 0.3211917, 0.3520062, 0.3734385, 0.3819167, 0.3797123, 0.3668253, 0.3432557)
+)
+s8 <- data.frame(
+  agent = rep(c("Dancing", "Multicomponent exercise", "Tai Chi", "Walking", "Yoga"), each = 10L),
+  dose = c(0, 83, 170, 250, 330, 420, 500, 580, 670, 750, 0, 110, 220, 330, 440, 560, 670, 780, 890, 1000, 0, 56, 110, 170, 220, 280, 330, 390, 440, 500, 0, 83, 170, 250, 330, 420, 500, 580, 670, 750, 0, 56, 110, 170, 220, 280, 330, 390, 440, 500),
+  mean = c(0.1666276, 0.2473788, 0.3146646, 0.3608577, 0.3920291, 0.4091413, 0.4083916, 0.3926202, 0.3569218, 0.3092293, 0.1666276, 0.3761878, 0.5366154, 0.6479106, 0.7100733, 0.7218517, 0.6812828, 0.5915814, 0.4527475, 0.2647812, 0.1666276, 0.1672306, 0.1702146, 0.1762968, 0.1835898, 0.1950109, 0.2067531, 0.2235133, 0.2397046, 0.2618037, 0.1666276, 0.308642, 0.4190876, 0.4859478, 0.5195635, 0.5176437, 0.4806149, 0.4103416, 0.2915467, 0.150629, 0.1666276, 0.1432257, 0.1274834, 0.1178499, 0.1161403, 0.121671, 0.1325983, 0.1532931, 0.1768573, 0.2127164)
+)
+```
+
+```{r backsolve}
+backsolve <- function(tab) {
+  do.call(rbind, lapply(split(tab, factor(tab$agent, unique(tab$agent))), function(s) {
+    fit <- lm(mean ~ dose + I(dose^2), data = s)
+    data.frame(
+      agent = s$agent[1], offset = unname(coef(fit)[1]),
+      beta1 = unname(coef(fit)[2]), beta2 = unname(coef(fit)[3]),
+      max_resid = max(abs(resid(fit)))
+    )
+  }))
+}
+coefs <- rbind(
+  cbind(network = "BDNF", backsolve(s6)),
+  cbind(network = "Depression", backsolve(s7)),
+  cbind(network = "Depression by modality", backsolve(s8))
+)
+rownames(coefs) <- NULL
+# Each printed table is an exact quadratic in dose: the residual is at the
+# rounding level of the printed means.
+stopifnot(all(coefs$max_resid < 1e-7))
+knitr::kable(
+  coefs |>
+    dplyr::rename(
+      "Network" = network, "Agent" = agent, "Constant (dose-0 row)" = offset,
+      "beta1" = beta1, "beta2" = beta2, "Max residual" = max_resid
+    ),
+  digits = 10
+)
+```
+
+# Typical-value dose-response
+
+Each model is solved without random effects at the doses of its source table.
+The packaged prediction plus the table's constant reproduces every printed
+posterior mean.
+
+```{r typical}
+doseCols <- c(
+  Dancing = "DOSE_DANCING_METMINWK",
+  "Multicomponent exercise" = "DOSE_MULTICOMPONENT_METMINWK",
+  "Tai Chi" = "DOSE_TAICHI_METMINWK",
+  Walking = "DOSE_WALKING_METMINWK",
+  Yoga = "DOSE_YOGA_METMINWK"
+)
+
+overallEvents <- function(tab) {
+  data.frame(
+    id = seq_len(nrow(tab)), time = 0, evid = 0, amt = 0,
+    DOSE_EXERCISE_METMINWK = tab$dose
+  )
+}
+modalityEvents <- function(tab) {
+  ev <- data.frame(id = seq_len(nrow(tab)), time = 0, evid = 0, amt = 0)
+  for (a in names(doseCols)) {
+    ev[[doseCols[[a]]]] <- ifelse(tab$agent == a, tab$dose, 0)
+  }
+  ev
+}
+
+predBdnf <- rxode2::rxSolve(rxode2::zeroRe(modBdnf), overallEvents(s6), returnType = "data.frame")
+predDep <- rxode2::rxSolve(rxode2::zeroRe(modDep), overallEvents(s7), returnType = "data.frame")
+predMod <- rxode2::rxSolve(rxode2::zeroRe(modMod), modalityEvents(s8), returnType = "data.frame")
+
+check <- rbind(
+  data.frame(network = "BDNF", s6, model = predBdnf$smd_bdnf),
+  data.frame(network = "Depression", s7, model = predDep$smd_depression),
+  data.frame(network = "Depression by modality", s8, model = predMod$smd_depression)
+) |>
+  dplyr::group_by(network, agent) |>
+  dplyr::mutate(constant = mean[dose == 0], model_plus_constant = model + constant) |>
+  dplyr::ungroup()
+
+stopifnot(
+  !anyNA(check$model),
+  # The control arm (dose 0) has an SMD of exactly 0 in the fitted model.
+  all(check$model[check$dose == 0] == 0),
+  # The packaged coefficients are the back-solved posterior means rounded to
+  # 6 significant figures, so model + constant matches every printed mean to
+  # well under 1e-4 at doses up to 1000 MET-min/week. Same parameters on both
+  # sides, so a tight all() bound is the right check.
+  all(abs(check$model_plus_constant - check$mean) < 1e-4)
+)
+
+knitr::kable(
+  check |>
+    dplyr::filter(network != "Depression by modality") |>
+    dplyr::select(network, dose, mean, model, model_plus_constant) |>
+    dplyr::rename(
+      "Network" = network, "Dose (MET-min/week)" = dose,
+      "Printed posterior mean (S6/S7)" = mean, "Packaged model" = model,
+      "Model + dose-0 constant" = model_plus_constant
+    ),
+  digits = 4
+)
+```
+
+```{r figure-overall}
+grid <- data.frame(dose = seq(0, 1000, by = 10))
+curves <- rbind(
+  data.frame(
+    outcome = "BDNF",
+    grid,
+    smd = rxode2::rxSolve(rxode2::zeroRe(modBdnf), overallEvents(grid), returnType = "data.frame")$smd_bdnf
+  ),
+  data.frame(
+    outcome = "Depressive symptoms",
+    grid,
+    smd = rxode2::rxSolve(rxode2::zeroRe(modDep), overallEvents(grid), returnType = "data.frame")$smd_depression
+  )
+)
+ggplot2::ggplot(curves, ggplot2::aes(dose, smd)) +
+  ggplot2::geom_line(colour = "steelblue", linewidth = 1) +
+  ggplot2::geom_hline(yintercept = 0, colour = "grey60") +
+  ggplot2::facet_wrap(~outcome) +
+  ggplot2::labs(
+    x = "Weekly exercise dose (MET-min/week)",
+    y = "SMD versus control (positive = benefit)",
+    caption = "Typical-trial curves of Figures 2 and 3 of Cheng 2026, without the dose-0 constant."
+  )
+```
+
+The dose with the largest typical predicted effect follows from the
+coefficients as $-\beta_1 / (2\beta_2)$.
+
+```{r turning-points}
+vertex <- coefs |>
+  dplyr::mutate(vertex = ifelse(beta2 < 0, -beta1 / (2 * beta2), NA_real_)) |>
+  dplyr::select(network, agent, vertex)
+tableMax <- check |>
+  dplyr::group_by(network, agent) |>
+  dplyr::summarise(table_argmax = dose[which.max(mean)], .groups = "drop")
+turning <- dplyr::left_join(vertex, tableMax, by = c("network", "agent"))
+bdnfVertex <- turning$vertex[turning$network == "BDNF"]
+depVertex <- turning$vertex[turning$network == "Depression"]
+stopifnot(
+  # The printed maxima (440 and 670 MET-min/week, Abstract) are the table
+  # doses closest to the vertex of the posterior-mean curve.
+  abs(bdnfVertex - 440) < 55, abs(depVertex - 670) < 55
+)
+knitr::kable(
+  turning |>
+    dplyr::rename(
+      "Network" = network, "Agent" = agent,
+      "Vertex of posterior-mean curve (MET-min/week)" = vertex,
+      "Table dose with largest mean" = table_argmax
+    ),
+  digits = 0
+)
+```
+
+The vertex of the posterior-mean BDNF curve is about 471 MET-min/week; the
+source reports a posterior median of the per-draw turning point of 467
+(371-783) among the 93.1% of draws that are concave inside the observed range
+(S2 File, sheet 'Turning points'). For depression the vertex is about 702
+MET-min/week against a conditional median of 561 (373-954), and only 52.6% of
+draws have an internal concave turning point, so the location is poorly
+determined. The Tai Chi and yoga curves are convex (positive $\beta_2$), so
+they have no internal maximum.
+
+```{r figure-modality}
+gridMod <- do.call(rbind, lapply(names(doseCols), function(a) {
+  data.frame(agent = a, dose = seq(0, max(s8$dose[s8$agent == a]), by = 10))
+}))
+gridMod$smd <- rxode2::rxSolve(
+  rxode2::zeroRe(modMod), modalityEvents(gridMod),
+  returnType = "data.frame"
+)$smd_depression
+ggplot2::ggplot(gridMod, ggplot2::aes(dose, smd)) +
+  ggplot2::geom_line(colour = "steelblue", linewidth = 1) +
+  ggplot2::geom_hline(yintercept = 0, colour = "grey60") +
+  ggplot2::facet_wrap(~agent) +
+  ggplot2::labs(
+    x = "Weekly exercise dose (MET-min/week)",
+    y = "Depressive-symptom SMD versus control (positive = benefit)",
+    caption = "Typical-trial curves of Figure 4 of Cheng 2026, without the dose-0 constant."
+  )
+```
+
+# Between-study variability
+
+The only random effect is the between-study SD of the relative effect. The
+simulation below generates 200 two-arm trials (control and exercise at 440
+MET-min/week) per overall network. Each trial is one `id` with two records,
+so the exercise arm's random effect is drawn once per trial.
+
+```{r bsv}
+rxode2::rxSetSeed(20261030)
+nTrial <- 200L
+trialEvents <- data.frame(
+  id = rep(seq_len(nTrial), each = 2),
+  arm = rep(c("control", "exercise"), times = nTrial),
+  time = 0, evid = 0, amt = 0
+)
+trialEvents$DOSE_EXERCISE_METMINWK <- ifelse(trialEvents$arm == "exercise", 440, 0)
+
+simContrast <- function(mod, out) {
+  sim <- rxode2::rxSolve(mod, trialEvents, keep = "arm", returnType = "data.frame")
+  stopifnot(!anyNA(sim[[out]]))
+  sim[sim$arm == "exercise", out] - sim[sim$arm == "control", out]
+}
+bsv <- data.frame(
+  network = c("BDNF", "Depression"),
+  typical = c(
+    predBdnf$smd_bdnf[s6$dose == 440],
+    predDep$smd_depression[s7$dose == 440]
+  ),
+  tau = c(0.373603, 0.185300)
+)
+contrastBdnf <- simContrast(modBdnf, "smd_bdnf")
+contrastDep <- simContrast(modDep, "smd_depression")
+bsv$sim_median <- c(median(contrastBdnf), median(contrastDep))
+bsv$sim_sd <- c(sd(contrastBdnf), sd(contrastDep))
+
+stopifnot(
+  # Each check compares 200 draws with the distribution they come from; the
+  # tolerances are about five standard errors wide.
+  all(abs(bsv$sim_median - bsv$typical) < 5 * 1.25 * bsv$tau / sqrt(nTrial)),
+  all(abs(bsv$sim_sd - bsv$tau) < 5 * bsv$tau / sqrt(2 * nTrial))
+)
+knitr::kable(
+  bsv |>
+    dplyr::rename(
+      "Network" = network, "Typical SMD at 440" = typical,
+      "Between-study SD (source)" = tau, "Simulated median" = sim_median,
+      "Simulated SD" = sim_sd
+    ),
+  digits = 3
+)
+```
+
+The packaged residual SD is a 0.001 placeholder. A simulated *observed* trial
+contrast should add its own sampling error, which the source likelihood takes
+from each arm's reported standard error (roughly
+$\sqrt{1/n_{\mathrm{exercise}} + 1/n_{\mathrm{control}}}$ on the SMD scale).
+
+# NCA
+
+Non-compartmental analysis does not apply. The models have no concentrations
+and no time course: each output is a trial-level standardized contrast at the
+end of the exercise programme. The models are validated against the source by
+the exact reproduction of the S6-S8 posterior means above.
+
+# Assumptions and deviations
+
+* **The coefficients are back-solved, not printed.** The posterior means of
+  $\beta_1$ and $\beta_2$ come from an exact quadratic fit to the posterior
+  means of S6-S8 Tables (largest residual below 1e-7). They are posterior
+  means, so the packaged typical curve is the posterior-mean curve, which is
+  also what the source's overlaid sensitivity curves (S11-S12 Figs) plot.
+* **The source tables carry a constant at dose 0; the packaged model does
+  not.** Every printed prediction equals the fitted dose-response *plus* a
+  positive constant of about 0.165 (0.1656 in S6, 0.1647 in S7, 0.1666 in
+  S8), which is also the printed value at dose 0. The fitted model cannot
+  produce it: the deposited JAGS code defines the contrast versus the control
+  arm as $f(D) - f(0)$ with no intercept, the Methods state that predictions
+  are "relative to placebo (E0 = 0)", and the deposited R code calls
+  `predict(fit, E0 = 0, ...)`, for which `MBNMAdose` returns exactly `E0` at
+  dose 0 and `E0 + f(D)` elsewhere. The constant is therefore not part of the
+  fitted model, and the packaged models follow the JAGS code. As a result the
+  packaged typical SMDs are about 0.165 below the printed ones: the BDNF SMD
+  at 440 MET-min/week is 0.586 here against 0.752 in the Abstract, and the
+  depressive-symptom SMD at 670 MET-min/week is 0.217 against 0.382. The
+  location of the maxima, the shape of the curves and the between-study SDs
+  are unaffected.
+* **Credible intervals are not reproduced.** The packaged models carry only
+  the posterior-mean coefficients and the posterior-median between-study SD;
+  parameter uncertainty (the joint posterior of $\beta_1$ and $\beta_2$) is
+  not printed and is not encoded.
+* **Between-study SD as a study-level random effect.** The source's $\tau$
+  is encoded as `eta_study_reff`, applied to exercise arms only, with the
+  posterior median as its value.
+* **Residual error is a placeholder.** The source likelihood uses each arm's
+  reported standard error; `addSd_smd_*` is fixed at 0.001.
+* **Scope of the doses.** Predictions are restricted in the source to the
+  observed range, 0-1000 MET-min/week overall and up to 500 (Tai Chi, yoga),
+  750 (dancing, walking) or 1000 (multicomponent) by modality. The quadratic
+  turns negative beyond about 940 MET-min/week for BDNF; extrapolation outside
+  the observed range is not supported.
+* **The dose is the continuous calculated dose.** Network nodes at 250
+  MET-min/week steps were used only for network construction and
+  node-splitting; the dose-response was fitted on the continuous dose
+  (Methods 2.5).
+* **Sensitivity models are not packaged.** The linear, Emax and natural
+  cubic spline fits of the overall networks were sensitivity analyses of the
+  functional form; the source prints no estimates or prediction tables for
+  them, only DIC values and overlaid curves.

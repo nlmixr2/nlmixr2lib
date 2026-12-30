@@ -1,0 +1,16 @@
+names:
+- DOSE_EXERCISE_METMINWK
+type: continuous
+scope: specific
+units: MET-min/week
+description: 'Weekly exercise dose of a trial arm regardless of exercise modality, in MET-min/week; 0 for a non-exercise control arm.'
+source_aliases:
+- alias: dose
+  note: '`dose` -- Cheng 2026 S2 File R code (`make_network_data()`, column `dose` of the arm-level network data), the continuous calculated weekly dose rather than the 250 MET-min/week network node.'
+  from: bullet
+example_models:
+- Cheng_2026_exercise_bdnf_mbma.R
+- Cheng_2026_exercise_depression_mbma.R
+notes: 'In the founding models every exercise modality is pooled into one ''Overall exercise'' agent whose dose enters a quadratic dose-response `beta1_exercise * D + beta2_exercise * D^2` on the arm''s SMD versus control. The modality-specific sibling columns (`DOSE_DANCING_METMINWK`, `DOSE_MULTICOMPONENT_METMINWK`, `DOSE_TAICHI_METMINWK`, `DOSE_WALKING_METMINWK`, `DOSE_YOGA_METMINWK`) are used when the modalities are separate agents. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family with a non-pharmacological agent (an exercise programme) in the agent slot and `METMINWK` (MET-min/week) as the unit token, as in the founding model''s MBNMAdose network where exercise is the ''agent'' and its weekly energy expenditure the ''dose''. The weekly dose is the assigned MET value x minutes per session x sessions per week, MET values from the 2024 Adult Compendium of Physical Activities; MET is a dimensionless multiple of the resting metabolic rate, so the column is dimensionally min/week. In a model-based meta-analysis it is the dose ASSIGNED TO A STUDY ARM, 0 for the control arm. Distinct from `EXERCISE`, the binary at-rest / during-exercise PK sampling flag.'
+gloss: canonical for weekly exercise dose of any modality, in MET-min/week
+section: Drug exposure metrics

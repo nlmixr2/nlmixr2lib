@@ -1,0 +1,14 @@
+names:
+- DOSE_TAICHI_METMINWK
+type: continuous
+scope: specific
+units: MET-min/week
+description: 'Weekly Tai Chi exercise dose of a trial arm, in MET-min/week; 0 for an arm of any other modality and for the control arm.'
+source_aliases:
+- alias: dose
+  note: '`dose` -- Cheng 2026 S2 File R code (`make_network_data()`, column `dose` of the arm-level network data), the continuous calculated weekly dose rather than the 250 MET-min/week network node.'
+  from: bullet
+example_models: Cheng_2026_exercise_depression_modality_mbma.R
+notes: 'One column per modality so each modality''s quadratic dose-response term reads its own column and a control arm is the all-zero row; an arm carries a non-zero value in at most one of them. Sibling of `DOSE_EXERCISE_METMINWK` (all modalities pooled). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family with a non-pharmacological agent (an exercise programme) in the agent slot and `METMINWK` (MET-min/week) as the unit token, as in the founding model''s MBNMAdose network where exercise is the ''agent'' and its weekly energy expenditure the ''dose''. The weekly dose is the assigned MET value x minutes per session x sessions per week, MET values from the 2024 Adult Compendium of Physical Activities; MET is a dimensionless multiple of the resting metabolic rate, so the column is dimensionally min/week. In a model-based meta-analysis it is the dose ASSIGNED TO A STUDY ARM, 0 for the control arm. Distinct from `EXERCISE`, the binary at-rest / during-exercise PK sampling flag.'
+gloss: canonical for weekly Tai Chi exercise dose, in MET-min/week
+section: Drug exposure metrics

@@ -1,0 +1,17 @@
+names:
+- smd_depression
+role: Standardized mean difference (Hedges' g scale) in depressive symptoms between an
+  intervention arm and its control arm, in units of the pooled within-study SD, ORIENTED
+  SO THAT A POSITIVE VALUE IS AN IMPROVEMENT (fewer depressive symptoms with the intervention);
+  the observation of a model-based meta-analysis that pools trials using different depression
+  scales.
+example_models:
+- Cheng_2026_exercise_depression_mbma.R
+- Cheng_2026_exercise_depression_modality_mbma.R
+notes: 'Dimensionless. The SMD is what makes scales with different ranges (GDS, HAMD,
+  BDI, CES-D and the like) poolable, so it cannot be mapped back to any one scale''s
+  points without that scale''s SD. The sign is the reverse of a raw score difference
+  (on every common depression scale a higher score is worse). A model of a single scale''s
+  change from baseline should register that scale''s own `<scale>cfb` observation instead.'
+gloss: canonical depressive-symptom standardized-mean-difference MBMA output (positive = improvement)
+section: MBMA placebo / drug arm output compartments
