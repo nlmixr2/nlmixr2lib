@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Padmanabhan 2015 HCV entry-inhibitor synergy viral-dynamics QSP model ([doi:10.1002/psp4.12005](https://doi.org/10.1002/psp4.12005)) -- in vitro Huh-7.5 / JFH1 cell culture; two receptor-expression subpopulations showing population-level synergy between an entry inhibitor and a partner drug.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
