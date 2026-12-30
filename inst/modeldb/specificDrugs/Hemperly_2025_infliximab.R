@@ -108,15 +108,15 @@ Hemperly_2025_infliximab <- function() {
 
     # Fixed allometric exponents (Table 3 footnote equations; no estimate or
     # SE reported, and Methods 2.4 scales by size before covariate search).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 3 footnote: CL ... (WT/51.2)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Table 3 footnote: VC ... (WT/51.2)
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp (unitless)") # Table 3 footnote: Vp ... (WT/51.2)
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Table 3 footnote: Q ... (WT/51.2)^0.75
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 3 footnote: CL ... (WT/51.2)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Table 3 footnote: VC ... (WT/51.2)
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp (unitless)") # Table 3 footnote: Vp ... (WT/51.2)
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Table 3 footnote: Q ... (WT/51.2)^0.75
 
     # Albumin power exponents on the g/dL scale, normalised to 4.2 g/dL.
-    e_alb_cl <- -1.73; label("Power exponent of serum albumin on CL, albumin/4.2 g/dL (unitless)") # Table 3 Theta5 = -1.73 (SE 0.31); footnote CL equation
-    e_alb_vp <- -1.86; label("Power exponent of serum albumin on Vp, albumin/4.2 g/dL (unitless)") # Table 3 Theta6 = -1.86 (SE 0.27); footnote Vp equation
-    e_alb_vc <- -0.906; label("Power exponent of serum albumin on Vc, albumin/4.2 g/dL (unitless)") # Table 3 Theta7 = -0.906 (SE 0.27); footnote VC equation
+    cov_alb_cl <- -1.73; label("Power exponent of serum albumin on CL, albumin/4.2 g/dL (unitless)") # Table 3 Theta5 = -1.73 (SE 0.31); footnote CL equation
+    cov_alb_vp <- -1.86; label("Power exponent of serum albumin on Vp, albumin/4.2 g/dL (unitless)") # Table 3 Theta6 = -1.86 (SE 0.27); footnote Vp equation
+    cov_alb_vc <- -0.906; label("Power exponent of serum albumin on Vc, albumin/4.2 g/dL (unitless)") # Table 3 Theta7 = -0.906 (SE 0.27); footnote VC equation
 
     # IIV: exponential-normal (Methods 2.4), reported as %CV; converted with
     # omega^2 = log(1 + CV^2).
@@ -130,10 +130,10 @@ Hemperly_2025_infliximab <- function() {
     alb_gdL <- ALB * 0.1 # SI g/L -> US-convention g/dL (reference 4.2 g/dL = 42 g/L)
 
     # Table 3 footnote equations
-    cl <- exp(lcl + etalcl) * (WT / 51.2)^e_wt_cl * (alb_gdL / 4.2)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 51.2)^e_wt_vc * (alb_gdL / 4.2)^e_alb_vc
-    vp <- exp(lvp) * (WT / 51.2)^e_wt_vp * (alb_gdL / 4.2)^e_alb_vp
-    q <- exp(lq) * (WT / 51.2)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 51.2)^cov_wt_cl * (alb_gdL / 4.2)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 51.2)^cov_wt_vc * (alb_gdL / 4.2)^cov_alb_vc
+    vp <- exp(lvp) * (WT / 51.2)^cov_wt_vp * (alb_gdL / 4.2)^cov_alb_vp
+    q <- exp(lq) * (WT / 51.2)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

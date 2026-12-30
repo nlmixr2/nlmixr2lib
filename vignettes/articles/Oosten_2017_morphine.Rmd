@@ -102,13 +102,13 @@ naming its origin. They are collected here for review.
 | derived `F1p,M6G` = t1/(1+t1+t2+t3) | 0.0631 | Table 3 footnote b and row `F 1p, M6G` |
 | `lcl` | 91.9 L/h | Table 3, `CL 70kg` (RSE 3.91%, CI 85.8-99.9) |
 | `lvc` | 278 L | Table 3, `V 70kg` (RSE 12.3%, CI 221-351) |
-| `e_wt_cl`, `e_wt_cl_m3g`, `e_wt_cl_m6g` | 0.75 (fixed) | Table 3 footnote c |
-| `e_wt_vc`, `e_wt_vc_m3g`, `e_wt_vc_m6g` | 1 (fixed) | Table 3 footnote c |
+| `cov_wt_cl`, `cov_wt_cl_m3g`, `cov_wt_cl_m6g` | 0.75 (fixed) | Table 3 footnote c |
+| `cov_wt_vc`, `cov_wt_vc_m3g`, `cov_wt_vc_m6g` | 1 (fixed) | Table 3 footnote c |
 | `fm_m3g` | 0.57 (fixed) | Results 3.2 prose; see Errata (Table 3 prints 0.573) |
 | `fm_m6g` | 0.10 (fixed) | Results 3.2 prose; see Errata (Table 3 prints 0.104) |
 | `lcl_m3g`, `lcl_m6g` | 4.71 L/h | Table 3, `CL met, 70kg` (RSE 5.24%); one estimate common to both |
 | `lvc_m3g`, `lvc_m6g` | 25.8 L | Table 3, `V met, 70kg` (RSE 6.12%); one estimate common to both |
-| `e_crcl_cl_m3g`, `e_crcl_cl_m6g` | 0.0128 | Table 3, `eGFR on CL met, 70kg` (RSE 12.9%) |
+| `cov_crcl_cl_m3g`, `cov_crcl_cl_m6g` | 0.0128 | Table 3, `eGFR on CL met, 70kg` (RSE 12.9%) |
 | eGFR truncation at 90 | n/a | Methods 2 ("values > 90 ... were truncated") and Results 3.2 |
 | `etalka` | 71.0% CV | Table 3 IIV, `k a, all` |
 | `etalcl` | 22.2% CV | Table 3 IIV, `CL 70kg` |

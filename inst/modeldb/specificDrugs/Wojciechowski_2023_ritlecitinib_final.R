@@ -115,20 +115,20 @@ Wojciechowski_2023_ritlecitinib_final <- function() {
     lic50 <- log(16.5);  label("Peripheral concentration giving half the maximum non-stationary effect IC50,P (ng/mL)")  # Table 2 final: 16.5 (95% CI 13.3-19.7)
 
     # ----- Allometric exponents (fixed, Table 2 footnote) -----
-    e_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared by CL/F and Q/F (unitless)")               # Table 2 footnote: exponent 0.75 on clearance parameters, reference 70 kg
-    e_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared by Vc/F and Vp/F (unitless)")              # Table 2 footnote: exponent 1 on volume parameters, reference 70 kg
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared by CL/F and Q/F (unitless)")               # Table 2 footnote: exponent 0.75 on clearance parameters, reference 70 kg
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared by Vc/F and Vp/F (unitless)")              # Table 2 footnote: exponent 1 on volume parameters, reference 70 kg
 
     # ----- Categorical covariate effects -----
-    e_alopecia_areata_cl   <- -0.260; label("Fractional effect of alopecia areata on CL/F (unitless)")                       # Table 2 final: -0.260 (95% CI -0.313 to -0.207); ESM final-model $PK THETA(12) PTSTCL3
-    e_renalimp_sev_fdepot  <-  0.353; label("Fractional effect of severe renal impairment on bioavailability F (unitless)")  # Table 2 final: 0.353 (95% CI 0.218-0.488); ESM final-model $PK THETA(13) PTSTF7
+    cov_alopecia_areata_cl   <- -0.260; label("Fractional effect of alopecia areata on CL/F (unitless)")                       # Table 2 final: -0.260 (95% CI -0.313 to -0.207); ESM final-model $PK THETA(12) PTSTCL3
+    cov_renalimp_sev_fdepot  <-  0.353; label("Fractional effect of severe renal impairment on bioavailability F (unitless)")  # Table 2 final: 0.353 (95% CI 0.218-0.488); ESM final-model $PK THETA(13) PTSTF7
 
     # ----- Inflammatory-disease scaling of the variability magnitudes -----
     # These multiply the SD (eta and residual SD), not the variance. In
     # this dataset the inflammatory-disease group is the alopecia areata
     # cohort alone.
-    e_inflam_iiv_cl <- 1.61;  label("Fractional effect of inflammatory disease on the SD of IIV on CL/F (unitless)")  # Table 2 final: 1.61 (95% CI 1.29-1.93); ESM final-model $PK THETA(10) VARCLPTST
-    e_inflam_iiv_vc <- 1.43;  label("Fractional effect of inflammatory disease on the SD of IIV on Vc/F (unitless)")  # Table 2 final row 2 of the duplicated omega^2 label: 1.43 (95% CI 0.931-1.94); ESM final-model $PK THETA(11) VARV2PTST
-    e_inflam_propsd <- 0.290; label("Fractional effect of inflammatory disease on the proportional residual SD (unitless)")  # Table 2 final: 0.290 (95% CI 0.255-0.325); ESM final-model $ERROR THETA(9) RUVPROPTST
+    cov_inflam_iiv_cl <- 1.61;  label("Fractional effect of inflammatory disease on the SD of IIV on CL/F (unitless)")  # Table 2 final: 1.61 (95% CI 1.29-1.93); ESM final-model $PK THETA(10) VARCLPTST
+    cov_inflam_iiv_vc <- 1.43;  label("Fractional effect of inflammatory disease on the SD of IIV on Vc/F (unitless)")  # Table 2 final row 2 of the duplicated omega^2 label: 1.43 (95% CI 0.931-1.94); ESM final-model $PK THETA(11) VARV2PTST
+    cov_inflam_propsd <- 0.290; label("Fractional effect of inflammatory disease on the proportional residual SD (unitless)")  # Table 2 final: 0.290 (95% CI 0.255-0.325); ESM final-model $ERROR THETA(9) RUVPROPTST
 
     # ----- Between-subject variability (diagonal) -----
     etalcl ~ 0.035344  # Table 2 final: 18.8 percent-CV column (= 100*omega) per the Table 2 footnote, so omega^2 = 0.188^2
@@ -147,16 +147,16 @@ Wojciechowski_2023_ritlecitinib_final <- function() {
     # the reference.
     inflam <- DIS_ALOPECIA_AREATA
 
-    covptstcl <- 1 + e_alopecia_areata_cl * DIS_ALOPECIA_AREATA
-    covptstf  <- 1 + e_renalimp_sev_fdepot * RENALIMP_SEV
-    covvarcl  <- 1 + e_inflam_iiv_cl * inflam
-    covvarvc  <- 1 + e_inflam_iiv_vc * inflam
+    covptstcl <- 1 + cov_alopecia_areata_cl * DIS_ALOPECIA_AREATA
+    covptstf  <- 1 + cov_renalimp_sev_fdepot * RENALIMP_SEV
+    covvarcl  <- 1 + cov_inflam_iiv_cl * inflam
+    covvarvc  <- 1 + cov_inflam_iiv_vc * inflam
 
     # ----- Individual parameters -----
-    cl <- exp(lcl + etalcl * covvarcl) * (WT / ref_wt)^e_wt_cl_q * covptstcl
-    vc <- exp(lvc + etalvc * covvarvc) * (WT / ref_wt)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / ref_wt)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / ref_wt)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl * covvarcl) * (WT / ref_wt)^cov_wt_cl_q * covptstcl
+    vc <- exp(lvc + etalvc * covvarvc) * (WT / ref_wt)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / ref_wt)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / ref_wt)^cov_wt_vc_vp
 
     ka <- exp(lka)
 
@@ -178,7 +178,7 @@ Wojciechowski_2023_ritlecitinib_final <- function() {
 
     # ----- Observation and residual error -----
     Cc <- central / vc * 1000
-    propSdEff <- propSd * (1 + e_inflam_propsd * inflam)
+    propSdEff <- propSd * (1 + cov_inflam_propsd * inflam)
     Cc ~ prop(propSdEff)
   })
 }

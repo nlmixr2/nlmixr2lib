@@ -43,7 +43,7 @@ Andrews_2017_tacrolimus <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (CYP3A5 *3/*3 nonexpresser, or genotype unknown -- Andrews 2017 pools these two groups in the final-model equation)",
-      notes = "Time-fixed germline genotype determined from rs776746 (CYP3A5 6986A>G). In the Andrews 2017 model-building cohort (n = 46), the CYP3A5 genotype distribution was: *1/*1 = 2 (4.3%), *1/*3 = 5 (10.9%), *3/*3 = 18 (39.1%), *3/*7 = 2 (4.3%), and Unknown = 19 (41.3%); the *3/*7 genotype was pooled with the *3/*3 nonexpresser category. The published final-model equation (Section 3.2) pools the Unknown stratum with *3/*3 nonexpressers under a single CL/F multiplier; this implementation follows that grouping (CYP3A5_EXPR = 0 means *3/*3 or unknown). Table 2 reports the final-model CL/F multipliers as 1.04 for the *3/*3-or-unknown reference stratum and 1.98 for the *1-carrier expresser stratum; the published equation rounds these to 1.0 and 2.0 respectively. This model file uses the Table 2 estimates (1.04 and 1.98) as the canonical reproducible parameter values. CL/F enters as f_CYP3A5 = e_cyp3a5_nonexpr_cl + (e_cyp3a5_expr_cl - e_cyp3a5_nonexpr_cl) * CYP3A5_EXPR, so expressers have approximately 90% higher apparent oral clearance than *3/*3-or-unknown subjects of the same weight, eGFR, hematocrit, and donor source.",
+      notes = "Time-fixed germline genotype determined from rs776746 (CYP3A5 6986A>G). In the Andrews 2017 model-building cohort (n = 46), the CYP3A5 genotype distribution was: *1/*1 = 2 (4.3%), *1/*3 = 5 (10.9%), *3/*3 = 18 (39.1%), *3/*7 = 2 (4.3%), and Unknown = 19 (41.3%); the *3/*7 genotype was pooled with the *3/*3 nonexpresser category. The published final-model equation (Section 3.2) pools the Unknown stratum with *3/*3 nonexpressers under a single CL/F multiplier; this implementation follows that grouping (CYP3A5_EXPR = 0 means *3/*3 or unknown). Table 2 reports the final-model CL/F multipliers as 1.04 for the *3/*3-or-unknown reference stratum and 1.98 for the *1-carrier expresser stratum; the published equation rounds these to 1.0 and 2.0 respectively. This model file uses the Table 2 estimates (1.04 and 1.98) as the canonical reproducible parameter values. CL/F enters as f_CYP3A5 = cov_cyp3a5_nonexpr_cl + (cov_cyp3a5_expr_cl - cov_cyp3a5_nonexpr_cl) * CYP3A5_EXPR, so expressers have approximately 90% higher apparent oral clearance than *3/*3-or-unknown subjects of the same weight, eGFR, hematocrit, and donor source.",
       source_name = "CYP3A5"
     ),
     DONOR_DECEASED = list(
@@ -51,7 +51,7 @@ Andrews_2017_tacrolimus <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (living-donor graft)",
-      notes = "Time-fixed per subject (assigned at transplantation date). Andrews 2017 Table 1 records 36 living-donor (78.3%) and 10 deceased-donor (21.7%) recipients in the model-building cohort. The published equation parameterises the donor effect as a 0.74 multiplier on CL/F for living-donor recipients (deceased-donor recipients are the reference at multiplier 1.0; Andrews 2017 Section 3.4 reports deceased-donor recipients having ~35% higher CL/F than living-donor recipients). Stored under the canonical DONOR_DECEASED column per inst/references/covariate-columns.md (1 = deceased-donor cohort, the smaller and higher-CL/F subgroup; 0 = living-donor cohort, the more common reference subgroup) so the value orientation matches the broader 'index condition = 1' register convention. CL/F enters as f_donor = e_donor_living_cl + (1 - e_donor_living_cl) * DONOR_DECEASED, equivalent to f_donor = 0.74 when DONOR_DECEASED = 0 (living donor) and f_donor = 1.0 when DONOR_DECEASED = 1 (deceased donor).",
+      notes = "Time-fixed per subject (assigned at transplantation date). Andrews 2017 Table 1 records 36 living-donor (78.3%) and 10 deceased-donor (21.7%) recipients in the model-building cohort. The published equation parameterises the donor effect as a 0.74 multiplier on CL/F for living-donor recipients (deceased-donor recipients are the reference at multiplier 1.0; Andrews 2017 Section 3.4 reports deceased-donor recipients having ~35% higher CL/F than living-donor recipients). Stored under the canonical DONOR_DECEASED column per inst/references/covariate-columns.md (1 = deceased-donor cohort, the smaller and higher-CL/F subgroup; 0 = living-donor cohort, the more common reference subgroup) so the value orientation matches the broader 'index condition = 1' register convention. CL/F enters as f_donor = cov_donor_living_cl + (1 - cov_donor_living_cl) * DONOR_DECEASED, equivalent to f_donor = 0.74 when DONOR_DECEASED = 0 (living donor) and f_donor = 1.0 when DONOR_DECEASED = 1 (deceased donor).",
       source_name = "donor"
     ),
     IMMUNOASSAY = list(
@@ -110,10 +110,10 @@ Andrews_2017_tacrolimus <- function() {
     # values."). Theory-based and held fixed during estimation. ka is NOT
     # allometrically scaled in Andrews 2017 (no exponent reported on ka,
     # unlike Prytula 2016 which uses -0.25).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")              # Andrews 2017 Section 3.1
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F; theory value (unitless)")               # Andrews 2017 Section 3.1
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V1/F; theory value (unitless)")              # Andrews 2017 Section 3.1
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; theory value (unitless)")              # Andrews 2017 Section 3.1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")              # Andrews 2017 Section 3.1
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F; theory value (unitless)")               # Andrews 2017 Section 3.1
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V1/F; theory value (unitless)")              # Andrews 2017 Section 3.1
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; theory value (unitless)")              # Andrews 2017 Section 3.1
 
     # Covariate effects on CL/F. Andrews 2017 final-model equation (Section 3.2,
     # reproduced from the PDF layout):
@@ -127,11 +127,11 @@ Andrews_2017_tacrolimus <- function() {
     # rounds these. This model file uses the Table 2 final-model estimates as
     # the canonical reproducible values. The "Unknown" stratum is pooled with
     # *3/*3 per the published equation.
-    e_cyp3a5_nonexpr_cl <- 1.04  ; label("CYP3A5 *3/*3 or unknown multiplier on CL/F (vs the pooled-population reference) (unitless)")  # Andrews 2017 Table 2 final CYP3A5 *3/*3 = 1.04
-    e_cyp3a5_expr_cl    <- 1.98  ; label("CYP3A5 *1/*1 or *1/*3 expresser multiplier on CL/F (unitless)")                               # Andrews 2017 Table 2 final CYP3A5 *1/*1 or *1/*3 = 1.98
-    e_donor_living_cl   <- 0.74  ; label("Living-donor multiplier on CL/F (deceased-donor cohort as reference) (unitless)")             # Andrews 2017 Table 2 final Donor living = 0.74
-    e_egfr_cl           <- 0.19  ; label("eGFR power exponent on CL/F, centred at 69 mL/min/1.73 m^2 (unitless)")                       # Andrews 2017 Table 2 final eGFR exponent = 0.19
-    e_hct_cl            <- -0.44 ; label("Hematocrit power exponent on CL/F, centred at 0.3 L/L; effective only when HCT < 0.3 L/L (unitless)") # Andrews 2017 Table 2 final Hematocrit < 0.3 (L/L) = -0.44
+    cov_cyp3a5_nonexpr_cl <- 1.04  ; label("CYP3A5 *3/*3 or unknown multiplier on CL/F (vs the pooled-population reference) (unitless)")  # Andrews 2017 Table 2 final CYP3A5 *3/*3 = 1.04
+    cov_cyp3a5_expr_cl    <- 1.98  ; label("CYP3A5 *1/*1 or *1/*3 expresser multiplier on CL/F (unitless)")                               # Andrews 2017 Table 2 final CYP3A5 *1/*1 or *1/*3 = 1.98
+    cov_donor_living_cl   <- 0.74  ; label("Living-donor multiplier on CL/F (deceased-donor cohort as reference) (unitless)")             # Andrews 2017 Table 2 final Donor living = 0.74
+    cov_egfr_cl           <- 0.19  ; label("eGFR power exponent on CL/F, centred at 69 mL/min/1.73 m^2 (unitless)")                       # Andrews 2017 Table 2 final eGFR exponent = 0.19
+    cov_hct_cl            <- -0.44 ; label("Hematocrit power exponent on CL/F, centred at 0.3 L/L; effective only when HCT < 0.3 L/L (unitless)") # Andrews 2017 Table 2 final Hematocrit < 0.3 (L/L) = -0.44
 
     # Diagonal inter-individual variability on ka, CL/F, V1/F, V2/F. Andrews
     # 2017 Table 2 reports IIV as %CV with no inter-eta correlations
@@ -166,17 +166,17 @@ Andrews_2017_tacrolimus <- function() {
 
     # CYP3A5 multiplier on CL/F. Pools *3/*3 nonexpressers with unknown
     # genotype into CYP3A5_EXPR = 0, per Andrews 2017 final-model equation.
-    f_cyp3a5 <- e_cyp3a5_nonexpr_cl + (e_cyp3a5_expr_cl - e_cyp3a5_nonexpr_cl) * CYP3A5_EXPR
+    f_cyp3a5 <- cov_cyp3a5_nonexpr_cl + (cov_cyp3a5_expr_cl - cov_cyp3a5_nonexpr_cl) * CYP3A5_EXPR
 
     # Donor-source multiplier on CL/F. Living-donor recipients have a 0.74
     # multiplier relative to the deceased-donor reference (which itself has
     # multiplier 1.0). Encoded so that DONOR_DECEASED = 0 (living) gives
-    # f_donor = e_donor_living_cl = 0.74, and DONOR_DECEASED = 1 (deceased)
+    # f_donor = cov_donor_living_cl = 0.74, and DONOR_DECEASED = 1 (deceased)
     # gives f_donor = 1.0.
-    f_donor <- e_donor_living_cl + (1 - e_donor_living_cl) * DONOR_DECEASED
+    f_donor <- cov_donor_living_cl + (1 - cov_donor_living_cl) * DONOR_DECEASED
 
     # eGFR power effect on CL/F, centred at the cohort median 69 mL/min/1.73 m^2.
-    f_egfr <- (CRCL / 69) ^ e_egfr_cl
+    f_egfr <- (CRCL / 69) ^ cov_egfr_cl
 
     # Piecewise hematocrit effect on CL/F. Active only when HCT < 0.3 L/L.
     # The boolean comparison (HCT < 0.3) returns 1 when active and 0
@@ -184,14 +184,14 @@ Andrews_2017_tacrolimus <- function() {
     # gives the piecewise behaviour exactly: factor = 1 when HCT >= 0.3,
     # factor = (HCT/0.3)^(-0.44) when HCT < 0.3.
     hct_below <- (HCT < 0.3)
-    f_hct <- ((HCT / 0.3) ^ e_hct_cl) ^ hct_below
+    f_hct <- ((HCT / 0.3) ^ cov_hct_cl) ^ hct_below
 
     # Individual PK parameters with the Andrews 2017 covariate equations.
     ka   <- exp(lka + etalka)
-    cl   <- exp(lcl + etalcl) * wt70 ^ e_wt_cl * f_cyp3a5 * f_donor * f_egfr * f_hct
-    vc   <- exp(lvc + etalvc) * wt70 ^ e_wt_vc
-    q    <- exp(lq)           * wt70 ^ e_wt_q
-    vp   <- exp(lvp + etalvp) * wt70 ^ e_wt_vp
+    cl   <- exp(lcl + etalcl) * wt70 ^ cov_wt_cl * f_cyp3a5 * f_donor * f_egfr * f_hct
+    vc   <- exp(lvc + etalvc) * wt70 ^ cov_wt_vc
+    q    <- exp(lq)           * wt70 ^ cov_wt_q
+    vp   <- exp(lvp + etalvp) * wt70 ^ cov_wt_vp
     tlag <- exp(ltlag)
 
     # Two-compartment oral disposition. Dose lands in `depot`; bioavailability

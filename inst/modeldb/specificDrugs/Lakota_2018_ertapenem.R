@@ -127,8 +127,8 @@ Lakota_2018_ertapenem <- function() {
     # Covariate effects - power functions, reference values at dataset medians.
     # CL  = 1.79 * (WT/95.90)^0.278   (Table 3, footnote b)
     # Vc  = 4.76 * (BSA/2.06)^1.86    (Table 3, footnote c)
-    e_wt_cl  <- 0.278; label("Power exponent of WT on CL; reference 95.90 kg (unitless)")  # Table 3
-    e_bsa_vc <- 1.86;  label("Power exponent of BSA on Vc; reference 2.06 m^2 (unitless)") # Table 3
+    cov_wt_cl  <- 0.278; label("Power exponent of WT on CL; reference 95.90 kg (unitless)")  # Table 3
+    cov_bsa_vc <- 1.86;  label("Power exponent of BSA on Vc; reference 2.06 m^2 (unitless)") # Table 3
 
     # IIV: omega^2 = log(CV^2 + 1).
     # Lakota 2018 Table 3 reports CV% (with %SEM as a relative SE on the CV
@@ -154,8 +154,8 @@ Lakota_2018_ertapenem <- function() {
     # Individual PK parameters with reference-centered power covariates.
     # The same etalvc is added to lvp because Lakota 2018 retained a single
     # OMEGA term shared between Vc and Vp1.
-    cl  <- exp(lcl + etalcl) * (WT  / 95.90)^e_wt_cl
-    vc  <- exp(lvc + etalvc) * (BSA / 2.06)^e_bsa_vc
+    cl  <- exp(lcl + etalcl) * (WT  / 95.90)^cov_wt_cl
+    vc  <- exp(lvc + etalvc) * (BSA / 2.06)^cov_bsa_vc
     q   <- exp(lq)
     vp  <- exp(lvp + etalvc)
     q2  <- exp(lq2)

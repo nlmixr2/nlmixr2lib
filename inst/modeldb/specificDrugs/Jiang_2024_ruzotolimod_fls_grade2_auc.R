@@ -77,12 +77,12 @@ Jiang_2024_ruzotolimod_fls_grade2_auc <- function() {
   ini({
     # Figure 5b fitted logistic curve, digitised by the maintainers
     # (coefficients not printed in Jiang 2024):
-    # logit(p) = logit_ref + e_auc_logit * AUC_RO7011785.
+    # logit(p) = logit_ref + cov_auc_logit * AUC_RO7011785.
     # Residual SD against the digitised curve = 0.0011 on the probability
     # scale; cross-checked against a binomial GLM refit to the plotted rug
     # ticks (b0 = -5.274, b1 = 0.001208, 8 events resolved).
     logit_ref <- -5.251; label("Logit of the probability of moderate-or-severe flu-like symptoms at zero RO7011785 AUCinf (unitless)") # figure-derived: Jiang 2024 Figure 5b fitted curve, digitised; intercept not printed
-    e_auc_logit <- 0.001186; label("Log-odds of moderate-or-severe flu-like symptoms per 1 ng*h/mL increase in RO7011785 AUCinf (1/(ng*h/mL))") # figure-derived: Jiang 2024 Figure 5b fitted curve, digitised; slope not printed
+    cov_auc_logit <- 0.001186; label("Log-odds of moderate-or-severe flu-like symptoms per 1 ng*h/mL increase in RO7011785 AUCinf (1/(ng*h/mL))") # figure-derived: Jiang 2024 Figure 5b fitted curve, digitised; slope not printed
 
     # Bernoulli likelihood in the source (R GLM, binomial family); no
     # variance components. Placeholder additive residual SD exists only so
@@ -91,7 +91,7 @@ Jiang_2024_ruzotolimod_fls_grade2_auc <- function() {
   })
 
   model({
-    logit_fls_grade2 <- logit_ref + e_auc_logit * AUC_RO7011785
+    logit_fls_grade2 <- logit_ref + cov_auc_logit * AUC_RO7011785
     prob_flu_like_symptoms_grade2 <- expit(logit_fls_grade2)
 
     prob_flu_like_symptoms_grade2 ~ add(addSd_prob_flu_like_symptoms_grade2)

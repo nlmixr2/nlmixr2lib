@@ -101,7 +101,7 @@ therefore variances and can be used directly as rxode2 omegas.
 |---|---|---|
 | `P = 1/{1 + exp(1.609 - 0.0524 * Cmin/MIC)}` | n/a | Results, clinical outcome equation (restated on page 5) |
 | `logit_ref` | -1.609 | Same equation; the printed `+1.609` sits inside `exp(a - b*x)`, so it is `-1.609` on the logit scale |
-| `e_cminmic_success` | 0.0524 | Same equation |
+| `cov_cminmic_success` | 0.0524 | Same equation |
 | `mic` | fixed 0.06 ug/mL | Methods, "Determination of the dosing regimen": "The MIC was fixed at 0.06 and 0.12 mg/L" |
 | `addSd_prob_clinical_success` | fixed 0.001 | NOT from the source; placeholder so rxode2 accepts the observation (the source likelihood is Bernoulli) |
 

@@ -78,8 +78,8 @@ Table 3 (final-covariate-model, cycle 1) unless otherwise noted.
 | Parameter / equation                              | Value             | Source location |
 |---------------------------------------------------|-------------------|-----------------|
 | `lcl` (CL intercept; non-renal CL)                | log(12.8)         | Table 3, theta1 = 12.8 (95% CI 4.8) |
-| `e_crcl_cl` (slope of CL on CrCl in L/h)          | 2.1               | Table 3, theta2 = 2.1 (95% CI 1.0) |
-| `e_who_ps_cl` (fractional CL reduction per WHO PS)| 0.12              | Table 3, theta3 = 0.12 (95% CI 0.09) |
+| `cov_crcl_cl` (slope of CL on CrCl in L/h)          | 2.1               | Table 3, theta2 = 2.1 (95% CI 1.0) |
+| `cov_who_ps_cl` (fractional CL reduction per WHO PS)| 0.12              | Table 3, theta3 = 0.12 (95% CI 0.09) |
 | `lvc` (slope of V1 on body weight, L/kg)          | log(0.58)         | Table 3, theta4 = 0.58 (95% CI 0.13) |
 | `lvp` (V2, L)                                     | log(45.5)         | Table 3, theta5 = 45.5 (95% CI 7.0) |
 | `lq` (Q, L/h)                                     | log(49.2)         | Table 3, theta6 = 49.2 (95% CI 16.9) |
@@ -95,7 +95,7 @@ Table 3 (final-covariate-model, cycle 1) unless otherwise noted.
 | `etaltlag ~ 0.01676`                              | log(0.13^2 + 1)   | Table 3, Lag %CV = 13 |
 | `propSd <- 0.17`                                  | 0.17              | Results, oral-route proportional residual = 17% |
 | `addSd  <- 0.09`                                  | 0.09 ug/L         | Results, oral-route additive residual = 0.09 ug/L |
-| `cl <- (exp(lcl) + e_crcl_cl * crcl_Lh) * (1 - e_who_ps_cl * WHO_PS) * exp(etalcl)` | n/a | Table 3 covariate model row "CL = (theta1 + theta2 * CrCl) * (1 - theta3 * PS)"; CrCl converted from mL/min to L/h via 0.06 in model() per Table 3 footnote |
+| `cl <- (exp(lcl) + cov_crcl_cl * crcl_Lh) * (1 - cov_who_ps_cl * WHO_PS) * exp(etalcl)` | n/a | Table 3 covariate model row "CL = (theta1 + theta2 * CrCl) * (1 - theta3 * PS)"; CrCl converted from mL/min to L/h via 0.06 in model() per Table 3 footnote |
 | `vc <- exp(lvc + etalvc) * WT`                    | n/a               | Table 3 row "V1 = theta4 * body weight" |
 | `f(depot) <- exp(lfdepot + etalfdepot)`           | n/a               | Results, oral bioavailability mean 32.4%, CV 22% |
 | `alag(depot) <- exp(ltlag + etaltlag)`            | n/a               | Results / Table 3, lag time mean 0.17 h, CV 13% |

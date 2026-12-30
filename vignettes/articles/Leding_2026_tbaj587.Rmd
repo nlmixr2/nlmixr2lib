@@ -109,22 +109,22 @@ review.
 | `lq2` / `lvp2` | 31.5 L/h / 22 500 L | Table 1 `Q P2,TBAJ-587`, `V P2,TBAJ-587` |
 | `lmtt` | 0.837 h | Table 1 `MTT fasted`, RSE 4.5% |
 | `lntr` | 2.36 | Table 1 `NN`, RSE 8% |
-| `e_fed_highfat_fdepot` | 0.688 | Table 1 `Fed state on F fasted`; form from footnote d |
-| `e_dose_cl` | 0.298 | Table 1 `Dose covariate on CL TBAJ-587`; power form from footnote e |
-| `e_dose_ka` | -0.000462 1/mg | Code S1 `$THETA(13)`; Table 1 prints -0.00046 rounded; exponential form from footnote f |
-| `e_fed_highfat_mtt` | 0.958 | Table 1 `Fed state on MTT fasted`; form from footnote d |
+| `cov_fed_highfat_fdepot` | 0.688 | Table 1 `Fed state on F fasted`; form from footnote d |
+| `cov_dose_cl` | 0.298 | Table 1 `Dose covariate on CL TBAJ-587`; power form from footnote e |
+| `cov_dose_ka` | -0.000462 1/mg | Code S1 `$THETA(13)`; Table 1 prints -0.00046 rounded; exponential form from footnote f |
+| `cov_fed_highfat_mtt` | 0.958 | Table 1 `Fed state on MTT fasted`; form from footnote d |
 | `lfm_m3` | 1 (fixed) | Table 1 `f m,M3` = 1 FIX; Code S1 `$THETA(15)` |
 | `lcl_m3` / `lvc_m3` | 18.5 L/h / 816 L | Table 1 `CL M3`, `V C,M3` |
 | `lq_m3` / `lvp_m3` | 9.09 L/h / 1630 L | Table 1 `Q P1,M3`, `V P1,M3` |
 | `lq2_m3` / `lvp2_m3` | 99.6 L/h / 3010 L | Table 1 `Q P2,M3`, `V P2,M3` |
-| `e_dose_fm_m3` | -0.418 | Table 1 `Dose covariate on f m,M3`; power form from footnote e |
-| `e_fed_highfat_fm_m3` | -0.479 | Table 1 `Fed state on f m,M3`; form from footnote d |
+| `cov_dose_fm_m3` | -0.418 | Table 1 `Dose covariate on f m,M3`; power form from footnote e |
+| `cov_fed_highfat_fm_m3` | -0.479 | Table 1 `Fed state on f m,M3`; form from footnote d |
 | `lfm_m2` | 1 (fixed) | Table 1 `f m,M2` = 1 FIX; Code S1 `$THETA(24)` |
 | `lcl_m2` / `lvc_m2` | 34.1 L/h / 247 L | Table 1 `CL M2`, `V C,M2` |
 | `lq_m2` / `lvp_m2` | 174 L/h / 12 200 L | Table 1 `Q P1,M2`, `V P1,M2` |
-| `e_dose_fm_m2` | -0.373 | Table 1 `Dose covariate on f m,M2`; power form from footnote e |
-| `e_fed_highfat_fm_m2` | -0.547 | Table 1 `Fed state on f m,M2`; form from footnote d |
-| `e_dose_cl_m2` | 0.146 | Table 1 `Dose covariate on CL M2`; power form from footnote e |
+| `cov_dose_fm_m2` | -0.373 | Table 1 `Dose covariate on f m,M2`; power form from footnote e |
+| `cov_fed_highfat_fm_m2` | -0.547 | Table 1 `Fed state on f m,M2`; form from footnote d |
+| `cov_dose_cl_m2` | 0.146 | Table 1 `Dose covariate on CL M2`; power form from footnote e |
 | Parent IIV (7 etas) | see model file | Code S1 `$OMEGA(1)`-`$OMEGA(7)`, all FIX; each reproduces its Table 1 CV% |
 | Metabolite IIV (5 etas) | see model file | Table 1 IIV CV% column, back-transformed as `omega^2 = log(1 + CV^2)` (footnote c) |
 | `expSd` / `expSd_m3` / `expSd_m2` | 0.1836 / 0.1954 / 0.1634 | `sqrt()` of the Table 1 variances 0.0337 / 0.0382 / 0.0267; `lnorm` form from Code S1 `$ERROR` |
@@ -846,7 +846,7 @@ stopifnot(sum(claims$Status == "Deviation") == 1)
   vs 9.09; `V6` 937.257 vs 1630). Every metabolite value in the model file
   therefore comes from Table 1, and every *equation form* from Code S1. The
   parent block is `FIX` in Code S1 at exactly its Table 1 values, so the two
-  agree there; `e_dose_ka` is taken from Code S1 (`-0.000462`) because Table 1
+  agree there; `cov_dose_ka` is taken from Code S1 (`-0.000462`) because Table 1
   prints it rounded to two significant figures (`-0.00046`).
 
 * **The Stirling approximation is reproduced, not corrected.** Code S1

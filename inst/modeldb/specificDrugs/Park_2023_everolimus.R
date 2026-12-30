@@ -234,7 +234,7 @@ Park_2023_everolimus <- function() {
     # ------------------------------------------------------------------
     lka      <- log(0.585); label("Absorption rate constant Ka (1/h)")                                        # Table 2 final KA = 0.585 /h (RSE 30%)
     lcl      <- log(12.5);  label("BSA-independent component of apparent oral clearance CL/F (L/h)")          # Table 2 final CL = 12.5 L/h (RSE 26%)
-    e_bsa_cl <- 9.71;       label("Linear slope of BSA on apparent oral clearance CL/F, per unit BSA/1.5 (L/h)") # Table 2 final theta_BSA on CL = 9.71 (RSE 33%)
+    cov_bsa_cl <- 9.71;       label("Linear slope of BSA on apparent oral clearance CL/F, per unit BSA/1.5 (L/h)") # Table 2 final theta_BSA on CL = 9.71 (RSE 33%)
     lvc      <- log(293);   label("Apparent central volume of distribution V/F (L)")                          # Table 2 final V = 293 L (RSE 30%)
 
     # ------------------------------------------------------------------
@@ -278,12 +278,12 @@ Park_2023_everolimus <- function() {
 
     # Apparent oral clearance. Park 2023 parameterises the BSA effect as a
     # LINEAR / ADDITIVE term, TVCL = CL + theta_BSA_on_CL * (BSA / 1.5),
-    # not as the more common multiplicative power form -- so e_bsa_cl
+    # not as the more common multiplicative power form -- so cov_bsa_cl
     # carries units of L/h rather than being a unitless exponent. The
     # normalising constant 1.5 m2 is the cohort median BSA (Table 1); at
     # that BSA, CL/F = 12.5 + 9.71 = 22.21 L/h. The exponential IIV
     # multiplies the whole typical value (Methods 2.4).
-    cl <- (exp(lcl) + e_bsa_cl * (BSA / 1.5)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_bsa_cl * (BSA / 1.5)) * exp(etalcl)
 
     vc  <- exp(lvc + etalvc)
     kel <- cl / vc

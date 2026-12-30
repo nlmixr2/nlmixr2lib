@@ -79,10 +79,10 @@ naming its source location. They are collected here for review.
 | `lec50` (EC50) | 9.097 ng/mL | Table 2, `theta_EC50`; Results 3.3 rounds to 9 ng/mL |
 | `lhill` (gamma) | 10, fixed | Table 2, `theta_Gamma` (no RSE, no CI, no bootstrap) |
 | `lfdepot` (F) | 1, fixed | Structural anchor; Fig. 1 doses with `F * Dose` and Table 2 reports apparent (/F) parameters |
-| `e_age_cl` | -0.326 | Table 2 `theta_Age on CL/F day 1`; Eq. 6 with the 58-year centering value |
-| `e_wt_vc` | 0.588 | Table 2 `theta_BWT on Vc/F`; Eq. 7 with the 76-kg centering value |
-| `e_tumtp_crc_cl` | -0.175 | Table 2 `theta_mCRC tumor on CL/F day 1`; Eq. 6 factor `(1 - 0.175 * mCRC)` |
-| `e_tumtp_other_cl` | -0.0938 | Eq. 6 factor `(1 - 0.0938 * other tumor)`; Table 2 rounds the same theta to -0.094 |
+| `cov_age_cl` | -0.326 | Table 2 `theta_Age on CL/F day 1`; Eq. 6 with the 58-year centering value |
+| `cov_wt_vc` | 0.588 | Table 2 `theta_BWT on Vc/F`; Eq. 7 with the 76-kg centering value |
+| `cov_tumtp_crc_cl` | -0.175 | Table 2 `theta_mCRC tumor on CL/F day 1`; Eq. 6 factor `(1 - 0.175 * mCRC)` |
+| `cov_tumtp_other_cl` | -0.0938 | Eq. 6 factor `(1 - 0.0938 * other tumor)`; Table 2 rounds the same theta to -0.094 |
 | `etalcl` | 0.319 (56.48% CV) | Table 2 IIV on `theta_CL/F`; Eq. 4 defines %CV = sqrt(omega^2) * 100 |
 | `etalvc` | 0.25 (50% CV) | Table 2 IIV on `theta_Vc/F` |
 | `etalka` | fixed 0.25 (50% CV) | Table 2 IIV on `theta_Ka`; Results 3.2 states it was fixed to 50% |
@@ -535,7 +535,7 @@ median.
   `1 / (1 - 0.0938)` = 1.104 (10.4% higher). The model encodes the coefficients
   as printed in Eq. 6 and Table 2; the covariate table above reports both ratios
   so the difference is visible.
-* **`e_tumtp_other_cl` uses the equation's precision.** Eq. 6 prints -0.0938;
+* **`cov_tumtp_other_cl` uses the equation's precision.** Eq. 6 prints -0.0938;
   Table 2 rounds the same theta to -0.094. The equation value is used.
 * **The enzyme turnover parameter is entered as `kENZ`, not as the half-life.**
   Table 2 reports `theta_Turnover HL` = 64.279 h with an IIV of 15.81% CV; the

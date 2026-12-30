@@ -74,7 +74,7 @@ Alvariza_2025_phenobarbital_dog <- function() {
       notes = paste(
         "Centered at 5 years (population median; Alvariza 2025 Eq. 11).",
         "Enters apparent baseline clearance as a power function",
-        "(AGE / 5)^e_age_cl with e_age_cl = -0.15 (Table 2, beta_CL_tAGE).",
+        "(AGE / 5)^cov_age_cl with cov_age_cl = -0.15 (Table 2, beta_CL_tAGE).",
         "Training cohort mean +/- SD: 5.4 +/- 3.5 years (validation cohort:",
         "4.8 +/- 2.8 years; Table 1)."
       ),
@@ -152,9 +152,9 @@ Alvariza_2025_phenobarbital_dog <- function() {
     lic50   <- log(1.77);         label("Phenobarbital concentration for half-maximal inhibition of enzyme degradation (mg/L)")     # Table 2 'IC50_pop (mg/L)' = 1.77 (SE 0.093, RSE 5.24%)
 
     # Covariate effects on CL/F and V/F (Alvariza 2025 Table 2, Eqs. 10-11).
-    e_wt_cl  <- fixed(0.75);      label("Allometric exponent of body weight on clearance (unitless)")                               # Results & Eq. 11: fixed allometric exponent 3/4 = 0.75
-    e_wt_vc  <- fixed(1);         label("Allometric exponent of body weight on central volume (unitless)")                          # Results & Eq. 10: V = Vpop * (WT / 20), linear WT scaling
-    e_age_cl <- -0.15;            label("Power exponent of age on clearance (unitless)")                                            # Table 2 'beta_CL_tAGE' = -0.15 (SE 0.057, RSE 37.5%); Eq. 11
+    cov_wt_cl  <- fixed(0.75);      label("Allometric exponent of body weight on clearance (unitless)")                               # Results & Eq. 11: fixed allometric exponent 3/4 = 0.75
+    cov_wt_vc  <- fixed(1);         label("Allometric exponent of body weight on central volume (unitless)")                          # Results & Eq. 10: V = Vpop * (WT / 20), linear WT scaling
+    cov_age_cl <- -0.15;            label("Power exponent of age on clearance (unitless)")                                            # Table 2 'beta_CL_tAGE' = -0.15 (SE 0.057, RSE 37.5%); Eq. 11
 
     # Random effects on CL/F (Alvariza 2025 Table 2).
     # Monolix reports standard deviations (omega_CL = 0.28, gamma_CL = 0.34);
@@ -170,8 +170,8 @@ Alvariza_2025_phenobarbital_dog <- function() {
   model({
     # 1. Individual parameters (Eqs. 1, 10, 11)
     ka   <- exp(lka)
-    vc   <- exp(lvc) * (WT / 20)^e_wt_vc
-    cl   <- exp(lcl + etalcl + etaiov_lcl) * (WT / 20)^e_wt_cl * (AGE / 5)^e_age_cl
+    vc   <- exp(lvc) * (WT / 20)^cov_wt_vc
+    cl   <- exp(lcl + etalcl + etaiov_lcl) * (WT / 20)^cov_wt_cl * (AGE / 5)^cov_age_cl
     kenz <- exp(lkenz)
     ic50 <- exp(lic50)
 

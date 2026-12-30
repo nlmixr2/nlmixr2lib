@@ -80,9 +80,9 @@ equations are from the Methods ("Pharmacodynamic modeling").
 | `lea50` (A50, half-maximal amount) | `log(117)` mg | Table 2 'A50' = 117 (18% rse) |
 | `led50_furosemide` (Fur50) | `log(187)` mg/day | Table 2 'Fur50' = 187 (21% rse) |
 | `lemax` (Emax) | `fixed(log(1))` | Results: Emax assigned a value of 1 |
-| `e_saps_ii_rbase` | `-0.112` | Table 2 'SAPS II effect (SAPS II/50)' (39% rse) |
-| `e_chloride_rbase` | `-1.18` | Table 2 'Serum chloride effect (chloride/100)' (17% rse) |
-| `e_steroid_rbase` | `1.092` | Table 2 'Corticosteroid effect, if present' (41% rse) |
+| `cov_saps_ii_rbase` | `-0.112` | Table 2 'SAPS II effect (SAPS II/50)' (39% rse) |
+| `cov_chloride_rbase` | `-1.18` | Table 2 'Serum chloride effect (chloride/100)' (17% rse) |
+| `cov_steroid_rbase` | `1.092` | Table 2 'Corticosteroid effect, if present' (41% rse) |
 | `etalrbase` (Bicar0 BSV) | `0.101^2` | Table 2 Bicar0 BSV omega = 0.101 (shrinkage 0.04) |
 | `etalkout` (kout BSV) | `0.792^2` | Table 2 kout BSV omega = 0.792 (shrinkage 0.27) |
 | `propSd` (proportional residual) | `0.04` | Table 2 'Residual variability' = 0.04 (8% rse) |

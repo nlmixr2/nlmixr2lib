@@ -45,7 +45,7 @@ The per-parameter origin is recorded inline next to each `ini()` entry in `inst/
 | `lcl` (CL_u)                     | `log(0.0038)` L/min    | Paper Results p1787: CL_u = 3.8 mL/min (joint Model A fit)                        |
 | `lvc` (V_c)                      | `log(0.1206)` L        | Derived: V_c = CL_u * t_1/2,bl / ln(2) = 3.8 * 22 / 0.6931 = 120.6 mL              |
 | `lcl_bbb_influx_density` reference               | `log(0.00011)` L/min/g | Table 3: 0.11 uL/min/g-brain (without probenecid, RSE 25%)                        |
-| `e_conmed_probenecid_cl_bbb_influx_density`      | `log(0.17 / 0.11)`     | Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain (1.55-fold increase)        |
+| `cov_conmed_probenecid_cl_bbb_influx_density`      | `log(0.17 / 0.11)`     | Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain (1.55-fold increase)        |
 | `lcl_bbb_efflux_density`                        | `log(0.00115)` L/min/g | Table 3: CL_u,out = 1.15 uL/min/g-brain (common to both arms, RSE 34%)             |
 | `lq_brain`                           | `log(0.00095)` L/min/g | Paper Results p1787: Q_br = 0.95 uL/min/g-brain                                    |
 | `lvubr1`                         | `log(0.000028)` L/g    | Paper Results p1787: V_u,br1 = 28 uL/g-brain                                       |

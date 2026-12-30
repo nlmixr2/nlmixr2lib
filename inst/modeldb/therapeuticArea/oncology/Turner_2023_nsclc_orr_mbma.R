@@ -145,19 +145,19 @@ Turner_2023_nsclc_orr_mbma <- function() {
     logite0 <- -1.048
     label("Logit of reference ORR for 1L chemotherapy with 0% squamous histology (unitless)") # Table 1 ORR row 'Chemotherapy intercept' = -1.048 (SE 0.091)
 
-    e_line2_logite0 <- -0.597
+    cov_line2_logite0 <- -0.597
     label("Additive logit shift on ORR for second-line-or-greater therapy versus 1L (unitless)") # Table 1 ORR row '>=2L' = -0.597 (SE 0.112); OR = 0.55
 
-    e_squam_logite0 <- 0.154
+    cov_squam_logite0 <- 0.154
     label("Additive logit shift on ORR per 100% squamous histology (unitless)") # Table 1 ORR row '% Squamous histology' = +0.154 (SE 0.146); OR = 1.02 per 10%
 
-    e_pdl1_logite0 <- 1.813
+    cov_pdl1_logite0 <- 1.813
     label("Additive logit shift on ORR per 100% continuous PD-L1 TPS on PD-1 inhibitor arms (unitless)") # Table 1 ORR row 'PD-L1 expression w/PD-1 inhibitor treatment' = +1.813 (SE 0.140); OR = 1.20 per 10%
 
-    e_combo_logite0 <- 1.036
+    cov_combo_logite0 <- 1.036
     label("Additive logit shift on ORR for PD-1 inhibitor combination therapy versus PD-1 monotherapy (unitless)") # Table 1 ORR row 'PD-1 inhibitor combination therapy' = +1.036 (SE 0.111)
 
-    e_antipd1_logite0 <- -0.596
+    cov_antipd1_logite0 <- -0.596
     label("Additive logit shift on ORR for PD-1 inhibitor treatment versus chemotherapy alone at 0% PD-L1 (unitless)") # Table 1 ORR row 'PD-1 inhibitor' = -0.596 (SE 0.102); mono OR = 0.55, combo net +0.440 OR = 1.55
 
     # =========================================================================
@@ -186,11 +186,11 @@ Turner_2023_nsclc_orr_mbma <- function() {
 
     # Turner 2023 Table 1 (ORR block) and Methods Equation 1
     logit_orr <- logite0 +
-      e_line2_logite0 * line2plus +
-      e_squam_logite0 * (TUMTP_SQUAM_PCT / 100) +
-      e_pdl1_logite0 * (PDL1_TUM / 100) * TRT_ANTIPD1 +
-      e_combo_logite0 * is_io_combo +
-      e_antipd1_logite0 * TRT_ANTIPD1 +
+      cov_line2_logite0 * line2plus +
+      cov_squam_logite0 * (TUMTP_SQUAM_PCT / 100) +
+      cov_pdl1_logite0 * (PDL1_TUM / 100) * TRT_ANTIPD1 +
+      cov_combo_logite0 * is_io_combo +
+      cov_antipd1_logite0 * TRT_ANTIPD1 +
       eta_study_logite0
 
     # Predicted study-arm overall response rate in [0, 1]

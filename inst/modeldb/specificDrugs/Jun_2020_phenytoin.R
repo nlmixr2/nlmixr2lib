@@ -178,9 +178,9 @@ Jun_2020_phenytoin <- function() {
     lkns    <- log(7.66);         label("Binding proportionality constant Kb = Cbound/Cfree at albumin 2.7 g/dL (unitless)") # Table 3: Kb = 7.66 (RSE 4.82%); Eq. 6 intercept 2.04 = log(7.66)
 
     # Covariate effects (Eqs. 5 and 6; natural log)
-    e_wt_vmax    <- 2.04;    label("Power exponent of (WT/70) on Vmax (unitless)")                 # Table 3: beta_weight_Vmax = 2.04 (RSE 29.0%); Eq. 5
-    e_tbili_vmax <- -0.0355; label("Exponential coefficient of total bilirubin on Vmax (1/(umol/L))") # Table 3: beta_bilirubin_Vmax = -0.0355 (RSE 11.3%); Eq. 5
-    e_alb_kns    <- 0.799;   label("Power exponent of (albumin/2.7 g/dL) on Kb (unitless)")        # Table 3: beta_albumin_Kb = 0.799 (RSE 19.0%); Eq. 6
+    cov_wt_vmax    <- 2.04;    label("Power exponent of (WT/70) on Vmax (unitless)")                 # Table 3: beta_weight_Vmax = 2.04 (RSE 29.0%); Eq. 5
+    cov_tbili_vmax <- -0.0355; label("Exponential coefficient of total bilirubin on Vmax (1/(umol/L))") # Table 3: beta_bilirubin_Vmax = -0.0355 (RSE 11.3%); Eq. 5
+    cov_alb_kns    <- 0.799;   label("Power exponent of (albumin/2.7 g/dL) on Kb (unitless)")        # Table 3: beta_albumin_Kb = 0.799 (RSE 19.0%); Eq. 6
 
     # IIV -- Monolix reports omega as the SD of the log-normal random
     # effect; nlmixr2 takes the variance, so each omega is squared.
@@ -203,9 +203,9 @@ Jun_2020_phenytoin <- function() {
     # Individual parameters (Eqs. 5 and 6)
     ka   <- exp(lka)
     vc   <- exp(lvc + etalvc)
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^e_wt_vmax * exp(e_tbili_vmax * TBILI)
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^cov_wt_vmax * exp(cov_tbili_vmax * TBILI)
     km   <- exp(lkm + etalkm)
-    kns  <- exp(lkns + etalkns) * (alb_gdL / 2.7)^e_alb_kns
+    kns  <- exp(lkns + etalkns) * (alb_gdL / 2.7)^cov_alb_kns
 
     # Unbound concentration. `central` holds the administered amount, and Vd
     # relates it to the UNBOUND concentration, so central / vc is unbound;

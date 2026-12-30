@@ -152,7 +152,7 @@ Lowis_1998_etoposide <- function() {
 
     # Structural BSA scaling anchor: Table 2 reports Vc directly in L/m^2,
     # corresponding to linear proportionality (exponent = 1) to BSA.
-    e_bsa_vc <- fixed(1)
+    cov_bsa_vc <- fixed(1)
     label("Power exponent of body surface area on central volume (unitless)")
     # Table 2, col 'Vc (l m-2)': linear scaling of Vc with BSA (m^2)
 
@@ -170,7 +170,7 @@ Lowis_1998_etoposide <- function() {
 
   model({
     # Typical PK parameters scaled by BSA (m^2)
-    vc <- exp(lvc) * BSA^e_bsa_vc
+    vc <- exp(lvc) * BSA^cov_bsa_vc
     kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)

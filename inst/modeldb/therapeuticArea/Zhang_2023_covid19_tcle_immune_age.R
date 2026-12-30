@@ -46,7 +46,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power covariate on delta, (AGE/35)^e_age_delta. Supplement S2 model code: log_age = log(Age/35). Fitted ages spanned 7-78 years; the paper's trial simulation used ages 18-78.",
+      notes = "Power covariate on delta, (AGE/35)^cov_age_delta. Supplement S2 model code: log_age = log(Age/35). Fitted ages spanned 7-78 years; the paper's trial simulation used ages 18-78.",
       source_name = "Age"
     )
   )
@@ -131,8 +131,8 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Supplement S2: tdF = fix(log(0.4))
     lt0 <- fixed(log(1.33e5))
     label("Target cells at contact T(0) (cells/mL)") # Table 3: T0 = 1.33 x 10^5 (fixed); Supplement S2: A_T(0) = 1.33 * 10^5
-    e_age_delta <- -0.11
-    label("Power exponent of age on delta, (AGE/35)^e_age_delta (unitless)") # Supplement S2 simulation code: delta = exp(tdelta + edelta + -0.11 * log(Sims$age[i]/35))
+    cov_age_delta <- -0.11
+    label("Power exponent of age on delta, (AGE/35)^cov_age_delta (unitless)") # Supplement S2 simulation code: delta = exp(tdelta + edelta + -0.11 * log(Sims$age[i]/35))
 
     imax_beta <- fixed(0)
     label("Antiviral efficacy eta: fractional inhibition of beta at t >= t_intervention; 0-1 (unitless)") # Methods 'Simulations for antiviral therapies', Eq. 3-6: (1 - eta*H(t)) * beta; 0 = untreated
@@ -154,7 +154,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
 
   model({
     beta <- exp(lbeta + etalbeta)
-    delta <- exp(ldelta + etaldelta + e_age_delta * log(AGE / 35))
+    delta <- exp(ldelta + etaldelta + cov_age_delta * log(AGE / 35))
     phi <- exp(lphi + etalphi)
     theta <- exp(ltheta + etaltheta)
     V0 <- exp(lv0 + etalv0)

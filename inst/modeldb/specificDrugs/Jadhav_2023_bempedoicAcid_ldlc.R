@@ -159,7 +159,7 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (sparse PK sampling)",
-      notes = "Record-level indicator that switches the PK proportional residual-error magnitude between 31.9% (serial) and 54.3% (sparse), Jadhav 2023 Table 2. Applies only to the Cc endpoint; the LDL-C endpoint has a single additive-plus-proportional residual (Table 3).",
+      notes = "Record-level indicator that switches the PK log-scale residual SD between 31.9% (serial) and 54.3% (sparse), Jadhav 2023 Table 2. Applies only to the Cc endpoint; the LDL-C endpoint has a single additive-plus-proportional residual (Table 3).",
       source_name = "SAMPLE_INTENSIVE"
     )
   )
@@ -205,31 +205,31 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     lk21 <- log(0.156); label("Peripheral-to-central distribution rate constant K32 (1/h)")                       # Table 2: K32 = 0.156 1/h (%RSE 4.3)
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F1 in the no-atorvastatin reference (fraction)")  # Fig. 1 caption: F1 typical value fixed at 1
 
-    e_wt_cl              <- 0.61;    label("Power exponent of (WT / 83.7 kg) on CL/F (unitless)")                                   # Table 2: Body weight = 0.61 (%RSE 9.8)
-    e_crcl_cl            <- 0.574;   label("Power exponent of (CRCL / 89.3 mL/min) on CL/F (unitless)")                             # Table 2: eGFR = 0.574 (%RSE 6.3)
-    e_sexf_cl            <- -0.127;  label("Proportional shift of female sex on CL/F (unitless)")                                 # Table 2: Female sex = -0.127 (%RSE 16.9)
-    e_race_black_cl      <- -0.143;  label("Proportional shift of Black race on CL/F (unitless)")                                 # Table 2: Black race = -0.143 (%RSE 18.0)
-    e_dis_hyperlip_cl    <- -0.0945; label("Proportional shift of hyperlipidemia on CL/F (unitless)")                             # Table 2: Hyperlipidemia = -0.0945 (%RSE 28.4)
-    e_dis_diab_cl        <- -0.177;  label("Proportional shift of type 2 diabetes mellitus on CL/F (unitless)")                   # Table 2: T2DM = -0.177 (%RSE 16.7)
-    e_conmed_eze_cl      <- -0.0934; label("Proportional shift of concomitant ezetimibe on CL/F (unitless)")                      # Table 2: Ezetimibe = -0.0934 (%RSE 28.4)
+    cov_wt_cl              <- 0.61;    label("Power exponent of (WT / 83.7 kg) on CL/F (unitless)")                                   # Table 2: Body weight = 0.61 (%RSE 9.8)
+    cov_crcl_cl            <- 0.574;   label("Power exponent of (CRCL / 89.3 mL/min) on CL/F (unitless)")                             # Table 2: eGFR = 0.574 (%RSE 6.3)
+    cov_sexf_cl            <- -0.127;  label("Proportional shift of female sex on CL/F (unitless)")                                 # Table 2: Female sex = -0.127 (%RSE 16.9)
+    cov_race_black_cl      <- -0.143;  label("Proportional shift of Black race on CL/F (unitless)")                                 # Table 2: Black race = -0.143 (%RSE 18.0)
+    cov_dis_hyperlip_cl    <- -0.0945; label("Proportional shift of hyperlipidemia on CL/F (unitless)")                             # Table 2: Hyperlipidemia = -0.0945 (%RSE 28.4)
+    cov_dis_diab_cl        <- -0.177;  label("Proportional shift of type 2 diabetes mellitus on CL/F (unitless)")                   # Table 2: T2DM = -0.177 (%RSE 16.7)
+    cov_conmed_eze_cl      <- -0.0934; label("Proportional shift of concomitant ezetimibe on CL/F (unitless)")                      # Table 2: Ezetimibe = -0.0934 (%RSE 28.4)
 
-    e_wt_vc              <- 0.94;    label("Power exponent of (WT / 83.7 kg) on Vc/F (unitless)")                                   # Table 2: Body weight = 0.94 (%RSE 20.8)
-    e_age_vc             <- 0.743;   label("Power exponent of (AGE / 62 years) on Vc/F (unitless)")                               # Table 2: Age = 0.743 (%RSE 15.9)
-    e_sexf_vc            <- -0.0895; label("Proportional shift of female sex on Vc/F (unitless)")                                 # Table 2: Female sex = -0.0895 (%RSE 33.4)
-    e_conmed_simvastatin_vc <- -0.154; label("Proportional shift of concomitant simvastatin on Vc/F (unitless)")                  # Table 2: Simvastatin = -0.154 (%RSE 29.2)
+    cov_wt_vc              <- 0.94;    label("Power exponent of (WT / 83.7 kg) on Vc/F (unitless)")                                   # Table 2: Body weight = 0.94 (%RSE 20.8)
+    cov_age_vc             <- 0.743;   label("Power exponent of (AGE / 62 years) on Vc/F (unitless)")                               # Table 2: Age = 0.743 (%RSE 15.9)
+    cov_sexf_vc            <- -0.0895; label("Proportional shift of female sex on Vc/F (unitless)")                                 # Table 2: Female sex = -0.0895 (%RSE 33.4)
+    cov_conmed_simvastatin_vc <- -0.154; label("Proportional shift of concomitant simvastatin on Vc/F (unitless)")                  # Table 2: Simvastatin = -0.154 (%RSE 29.2)
 
-    e_fed_ka             <- -0.777;  label("Proportional shift of fed-state dosing on Ka (unitless)")                             # Table 2: Food on Ka = -0.777 (%RSE 1.4)
-    e_conmed_atorvastatin_fdepot <- 0.142; label("Proportional shift of concomitant atorvastatin on relative oral bioavailability F1 (unitless)")  # Table 2: Atorvastatin = 0.142 (%RSE 19.1)
+    cov_fed_ka             <- -0.777;  label("Proportional shift of fed-state dosing on Ka (unitless)")                             # Table 2: Food on Ka = -0.777 (%RSE 1.4)
+    cov_conmed_atorvastatin_fdepot <- 0.142; label("Proportional shift of concomitant atorvastatin on relative oral bioavailability F1 (unitless)")  # Table 2: Atorvastatin = 0.142 (%RSE 19.1)
 
     # PK inter-individual variability (Table 2, "IIV, %CV"); omega^2 = log(CV^2 + 1)
     etalcl ~ 0.084533   # Table 2: IIV CL/F = 29.7 %CV -> log(1 + 0.297^2)
     etalvc ~ 0.693147   # Table 2: IIV Vc/F = 100  %CV -> log(1 + 1.000^2)
     etalka ~ 0.435749   # Table 2: IIV Ka   = 73.9 %CV -> log(1 + 0.739^2)
 
-    # PK residual error (Table 2, "Residual error, %"); log-additive in NONMEM
-    # is proportional in nlmixr2's linear space.
-    propSd_Cc_intensive <- 0.319; label("Proportional PK residual error, serial (intensive) sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1)
-    propSd_Cc_sparse <- 0.543; label("Proportional PK residual error, sparse sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3)
+    # PK residual error (Table 2, "Residual error, %"): separate log-additive
+    # terms for serial and sparse sampling (Methods).
+    expSd_Cc_intensive <- 0.319; label("PK residual SD on the log scale, serial (intensive) sampling (unitless)") # Table 2: Serial PK sampling = 31.9% (%RSE 1.1)
+    expSd_Cc_sparse <- 0.543; label("PK residual SD on the log scale, sparse sampling (unitless)") # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3)
 
     # =========================================================================
     # PD layer -- Jadhav 2023 Table 3 (Final popPK/PD model parameters)
@@ -248,23 +248,23 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     lkout  <- log(1 / 85.8); label("Log first-order LDL-C elimination rate constant kout; = 1 / TURN (1/h)")                                 # Table 3: TURN = 85.8 h (%RSE 9.30; 95% CI 70.2, 101). Methods: "LDL-C turnover represented as the inverse of kout (1/kout)". kout = 1/85.8 h = 0.2795 1/day, matching the Discussion's "kout (0.3 day-1)".
 
     # ---- Covariate effects on Imax (Table 3, "Covariates of Imax") ----
-    e_conmed_eze_imax        <-  0.190; label("Proportional shift of concomitant ezetimibe on Imax (unitless)")                    # Table 3: Ezetimibe = 0.190 (%RSE 20.3; 95% CI 0.114, 0.266)
-    e_conmed_statin_li_imax  <- -0.238; label("Proportional shift of concomitant low-intensity statin on Imax (unitless)")         # Table 3: Low-intensity statin = -0.238 (%RSE 18.8; 95% CI -0.325, -0.150)
-    e_conmed_statin_mi_imax  <- -0.302; label("Proportional shift of concomitant moderate-intensity statin on Imax (unitless)")    # Table 3: Moderate-intensity statin = -0.302 (%RSE 7.50; 95% CI -0.346, -0.257)
-    e_conmed_statin_hi_imax  <- -0.424; label("Proportional shift of concomitant high-intensity statin on Imax (unitless)")        # Table 3: High-intensity statin = -0.424 (%RSE 4.50; 95% CI -0.461, -0.387)
-    e_sexf_imax              <-  0.203; label("Proportional shift of female sex on Imax (unitless)")                               # Table 3: Female sex = 0.203 (%RSE 16.5; 95% CI 0.137, 0.269)
-    e_wt_imax                <-  0.544; label("Power exponent of (WT / 84.5 kg) on Imax (unitless)")                                 # Table 3: Body weight = 0.544 (%RSE 12.6; 95% CI 0.410, 0.679)
-    e_race_black_imax        <- -0.240; label("Proportional shift of Black race on Imax (unitless)")                               # Table 3: Black race = -0.240 (%RSE 19.1; 95% CI -0.330, -0.150)
-    e_prior_statin_imax      <- -0.373; label("Proportional shift of prior statin therapy on Imax (unitless)")                     # Table 3: Statin prior therapy = -0.373 (%RSE 20.7; 95% CI -0.525, -0.222)
+    cov_conmed_eze_imax        <-  0.190; label("Proportional shift of concomitant ezetimibe on Imax (unitless)")                    # Table 3: Ezetimibe = 0.190 (%RSE 20.3; 95% CI 0.114, 0.266)
+    cov_conmed_statin_li_imax  <- -0.238; label("Proportional shift of concomitant low-intensity statin on Imax (unitless)")         # Table 3: Low-intensity statin = -0.238 (%RSE 18.8; 95% CI -0.325, -0.150)
+    cov_conmed_statin_mi_imax  <- -0.302; label("Proportional shift of concomitant moderate-intensity statin on Imax (unitless)")    # Table 3: Moderate-intensity statin = -0.302 (%RSE 7.50; 95% CI -0.346, -0.257)
+    cov_conmed_statin_hi_imax  <- -0.424; label("Proportional shift of concomitant high-intensity statin on Imax (unitless)")        # Table 3: High-intensity statin = -0.424 (%RSE 4.50; 95% CI -0.461, -0.387)
+    cov_sexf_imax              <-  0.203; label("Proportional shift of female sex on Imax (unitless)")                               # Table 3: Female sex = 0.203 (%RSE 16.5; 95% CI 0.137, 0.269)
+    cov_wt_imax                <-  0.544; label("Power exponent of (WT / 84.5 kg) on Imax (unitless)")                                 # Table 3: Body weight = 0.544 (%RSE 12.6; 95% CI 0.410, 0.679)
+    cov_race_black_imax        <- -0.240; label("Proportional shift of Black race on Imax (unitless)")                               # Table 3: Black race = -0.240 (%RSE 19.1; 95% CI -0.330, -0.150)
+    cov_prior_statin_imax      <- -0.373; label("Proportional shift of prior statin therapy on Imax (unitless)")                     # Table 3: Statin prior therapy = -0.373 (%RSE 20.7; 95% CI -0.525, -0.222)
 
     # ---- Covariate effects on baseline LDL-C (Table 3, "Covariates of baseline LDL-C") ----
-    e_conmed_statin_li_rbase <- -0.159;  label("Proportional shift of concomitant low-intensity statin on baseline LDL-C (unitless)")      # Table 3: Low-intensity statin = -0.159 (%RSE 10.0; 95% CI -0.191, -0.128)
-    e_conmed_statin_mi_rbase <- -0.268;  label("Proportional shift of concomitant moderate-intensity statin on baseline LDL-C (unitless)") # Table 3: Moderate-intensity statin = -0.268 (%RSE 2.80; 95% CI -0.282, -0.253)
-    e_conmed_statin_hi_rbase <- -0.293;  label("Proportional shift of concomitant high-intensity statin on baseline LDL-C (unitless)")     # Table 3: High-intensity statin = -0.293 (%RSE 2.40; 95% CI -0.307, -0.279)
-    e_dis_hefh_rbase         <-  0.0671; label("Proportional shift of heterozygous familial hypercholesterolemia on baseline LDL-C (unitless)")  # Table 3: HeFH = 0.0671 (%RSE 27.0; 95% CI 0.0316, 0.103)
-    e_dis_diab_rbase         <- -0.0661; label("Proportional shift of type 2 diabetes mellitus on baseline LDL-C (unitless)")              # Table 3: T2DM = -0.0661 (%RSE 13.0; 95% CI -0.0830, -0.0492)
-    e_prior_eze_rbase        <- -0.0596; label("Proportional shift of prior ezetimibe therapy on baseline LDL-C (unitless)")               # Table 3: Ezetimibe prior therapy = -0.0596 (%RSE 27.5; 95% CI -0.0917, -0.0274)
-    e_prior_statin_rbase     <- -0.296;  label("Proportional shift of prior statin therapy on baseline LDL-C (unitless)")                  # Table 3: Statin prior therapy = -0.296 (%RSE 8.40; 95% CI -0.345, -0.247)
+    cov_conmed_statin_li_rbase <- -0.159;  label("Proportional shift of concomitant low-intensity statin on baseline LDL-C (unitless)")      # Table 3: Low-intensity statin = -0.159 (%RSE 10.0; 95% CI -0.191, -0.128)
+    cov_conmed_statin_mi_rbase <- -0.268;  label("Proportional shift of concomitant moderate-intensity statin on baseline LDL-C (unitless)") # Table 3: Moderate-intensity statin = -0.268 (%RSE 2.80; 95% CI -0.282, -0.253)
+    cov_conmed_statin_hi_rbase <- -0.293;  label("Proportional shift of concomitant high-intensity statin on baseline LDL-C (unitless)")     # Table 3: High-intensity statin = -0.293 (%RSE 2.40; 95% CI -0.307, -0.279)
+    cov_dis_hefh_rbase         <-  0.0671; label("Proportional shift of heterozygous familial hypercholesterolemia on baseline LDL-C (unitless)")  # Table 3: HeFH = 0.0671 (%RSE 27.0; 95% CI 0.0316, 0.103)
+    cov_dis_diab_rbase         <- -0.0661; label("Proportional shift of type 2 diabetes mellitus on baseline LDL-C (unitless)")              # Table 3: T2DM = -0.0661 (%RSE 13.0; 95% CI -0.0830, -0.0492)
+    cov_prior_eze_rbase        <- -0.0596; label("Proportional shift of prior ezetimibe therapy on baseline LDL-C (unitless)")               # Table 3: Ezetimibe prior therapy = -0.0596 (%RSE 27.5; 95% CI -0.0917, -0.0274)
+    cov_prior_statin_rbase     <- -0.296;  label("Proportional shift of prior statin therapy on baseline LDL-C (unitless)")                  # Table 3: Statin prior therapy = -0.296 (%RSE 8.40; 95% CI -0.345, -0.247)
 
     # ---- PD inter-individual variability (Table 3, "IIV, %CV") ----
     # Only diagonal %CV values are published. The distributional form is not
@@ -284,26 +284,26 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
   model({
     # ---- PK layer: individual parameters (Table 2 reference condition) ----
     cl <- exp(lcl + etalcl) *
-      (WT / 83.7)^e_wt_cl *
-      (CRCL / 89.3)^e_crcl_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_race_black_cl * RACE_BLACK) *
-      (1 + e_dis_hyperlip_cl * DIS_HYPERLIP) *
-      (1 + e_dis_diab_cl * DIS_DIAB) *
-      (1 + e_conmed_eze_cl * CONMED_EZE)
+      (WT / 83.7)^cov_wt_cl *
+      (CRCL / 89.3)^cov_crcl_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_race_black_cl * RACE_BLACK) *
+      (1 + cov_dis_hyperlip_cl * DIS_HYPERLIP) *
+      (1 + cov_dis_diab_cl * DIS_DIAB) *
+      (1 + cov_conmed_eze_cl * CONMED_EZE)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 83.7)^e_wt_vc *
-      (AGE / 62)^e_age_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_conmed_simvastatin_vc * CONMED_SIMVASTATIN)
+      (WT / 83.7)^cov_wt_vc *
+      (AGE / 62)^cov_age_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_conmed_simvastatin_vc * CONMED_SIMVASTATIN)
 
-    ka  <- exp(lka + etalka) * (1 + e_fed_ka * FED)
+    ka  <- exp(lka + etalka) * (1 + cov_fed_ka * FED)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kel <- cl / vc
 
-    fdepot <- exp(lfdepot) * (1 + e_conmed_atorvastatin_fdepot * CONMED_ATORVASTATIN)
+    fdepot <- exp(lfdepot) * (1 + cov_conmed_atorvastatin_fdepot * CONMED_ATORVASTATIN)
 
     # ---- PK ODE system (Jadhav 2023 Fig. 1) ----
     d/dt(depot)       <- -ka * depot
@@ -318,25 +318,25 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
 
     # ---- PD layer: individual parameters (Table 3 reference condition) ----
     imax <- exp(limax + etalimax) *
-      (WT / 84.5)^e_wt_imax *
-      (1 + e_sexf_imax * SEXF) *
-      (1 + e_race_black_imax * RACE_BLACK) *
-      (1 + e_conmed_eze_imax * CONMED_EZE) *
-      (1 + e_conmed_statin_li_imax * CONMED_STATIN_LI) *
-      (1 + e_conmed_statin_mi_imax * CONMED_STATIN_MI) *
-      (1 + e_conmed_statin_hi_imax * CONMED_STATIN_HI) *
-      (1 + e_prior_statin_imax * PRIOR_STATIN)
+      (WT / 84.5)^cov_wt_imax *
+      (1 + cov_sexf_imax * SEXF) *
+      (1 + cov_race_black_imax * RACE_BLACK) *
+      (1 + cov_conmed_eze_imax * CONMED_EZE) *
+      (1 + cov_conmed_statin_li_imax * CONMED_STATIN_LI) *
+      (1 + cov_conmed_statin_mi_imax * CONMED_STATIN_MI) *
+      (1 + cov_conmed_statin_hi_imax * CONMED_STATIN_HI) *
+      (1 + cov_prior_statin_imax * PRIOR_STATIN)
 
     ic50 <- exp(lic50)
 
     rbase <- exp(lrbase + etalrbase) *
-      (1 + e_conmed_statin_li_rbase * CONMED_STATIN_LI) *
-      (1 + e_conmed_statin_mi_rbase * CONMED_STATIN_MI) *
-      (1 + e_conmed_statin_hi_rbase * CONMED_STATIN_HI) *
-      (1 + e_dis_hefh_rbase * DIS_HEFH) *
-      (1 + e_dis_diab_rbase * DIS_DIAB) *
-      (1 + e_prior_eze_rbase * PRIOR_EZE) *
-      (1 + e_prior_statin_rbase * PRIOR_STATIN)
+      (1 + cov_conmed_statin_li_rbase * CONMED_STATIN_LI) *
+      (1 + cov_conmed_statin_mi_rbase * CONMED_STATIN_MI) *
+      (1 + cov_conmed_statin_hi_rbase * CONMED_STATIN_HI) *
+      (1 + cov_dis_hefh_rbase * DIS_HEFH) *
+      (1 + cov_dis_diab_rbase * DIS_DIAB) *
+      (1 + cov_prior_eze_rbase * PRIOR_EZE) *
+      (1 + cov_prior_statin_rbase * PRIOR_STATIN)
 
     # Methods: "At baseline prior to drug exposure, steady-state conditions
     # prevail (dLDLC/dt = 0) and kin is determined as the product of kout and
@@ -352,8 +352,8 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     # Cc in ug/mL; LDL in mg/dL. The PK residual magnitude is switched per
     # observation by SAMPLE_INTENSIVE (Table 2); the LDL-C endpoint carries a
     # single combined additive + proportional residual (Table 3).
-    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
-    Cc  ~ prop(propSd)
+    expSd <- expSd_Cc_intensive * SAMPLE_INTENSIVE + expSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
+    Cc  ~ lnorm(expSd)
     LDL ~ add(addSd_LDL) + prop(propSd_LDL)
   })
 }

@@ -65,8 +65,8 @@ effects, residual errors, and equations in one place for review.
 | `fm` (`Fm`) | `fixed(0.75)` | Methods below Eq. 6, Table 1 & Supp Table 1 (`Fm = 0.75`, fixed) |
 | `lcl_gluc` (`Clm`) | `log(0.016)` (`0.016 L/h/kg`) | Table 1 & Supp Table 1 (`Clm = 0.016 L/h/kg`, 95% CI 0.013-0.021) |
 | `lvc_gluc` (`Vm`) | `log(0.0047)` (`0.0047 L/kg`) | Table 1 & Supp Table 1 (`Vm = 0.0047 L/kg`, 95% CI 0.003-0.0075) |
-| `e_form_cbg_oil_ra` | `-1.18` | Supp Table 1 (`Covka_formulation = -1.18`, 95% CI -1.65 to -0.71); Eq. 7; gives oil `ra = 0.304 1/h` (Table 1 rounds to `0.31`) |
-| `e_form_cbg_oil_gam1` | `-0.82` | Supp Table 1 (`Covgamma_formulation = -0.82`, 95% CI -1.06 to -0.58; `Covbeta_formulation` in Table 1 footnote); Eq. 7; gives oil `gam1 = 0.700` |
+| `cov_form_cbg_oil_ra` | `-1.18` | Supp Table 1 (`Covka_formulation = -1.18`, 95% CI -1.65 to -0.71); Eq. 7; gives oil `ra = 0.304 1/h` (Table 1 rounds to `0.31`) |
+| `cov_form_cbg_oil_gam1` | `-0.82` | Supp Table 1 (`Covgamma_formulation = -0.82`, 95% CI -1.06 to -0.58; `Covbeta_formulation` in Table 1 footnote); Eq. 7; gives oil `gam1 = 0.700` |
 | `etalogitfdepot` | `0.13247` (SD `0.3640`) | Table 1 & Supp Table 1 (`IIV_F = 25.52%` CV); logit-normal variance at `F = 0.28` |
 | `etalra` | `0.19682` (`log(0.4664^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_ka = 46.64%` CV) |
 | `etalgam1` | `0.06546` (`log(0.2601^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_beta = 26.01%` CV) |

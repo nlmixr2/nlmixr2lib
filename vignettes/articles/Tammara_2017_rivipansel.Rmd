@@ -73,9 +73,9 @@ source location. The table below collects them for review.
 | `lvp` (V2, L) | 4.02 | Table 1, V2 row |
 | `lq2` (Q_slow, L/h) | 0.0316 | Table 1, Q_slow row |
 | `lvp2` (V3, L) | 0.656 | Table 1, V3 row |
-| `e_study_riv201_cl` (additive SCD shift, fraction) | 0.234 | Table 1, "Study effect on CL" row |
-| `e_crcl_cl` (CRCL exponent on CL) | 0.468 | Table 1, "Exponent for CRCL on CL" row |
-| `e_wt_vc_vp_vp2` (shared WT exponent) | 0.569 | Table 1, "Exponent for WT on V1, V2, V3" row |
+| `cov_study_riv201_cl` (additive SCD shift, fraction) | 0.234 | Table 1, "Study effect on CL" row |
+| `cov_crcl_cl` (CRCL exponent on CL) | 0.468 | Table 1, "Exponent for CRCL on CL" row |
+| `cov_wt_vc_vp_vp2` (shared WT exponent) | 0.569 | Table 1, "Exponent for WT on V1, V2, V3" row |
 | IIV %CV on CL / V1 / Q_rapid / V2 / Q_slow / V3 | 18.8 / 24.1 / 19.8 / 15.5 / 15.5 / 15.3 | Table 1, interindividual variability rows |
 | Additive residual SD (phase I / study 201) | 0.29 / 0.165 ug/mL | Table 1, residual variability rows |
 | Proportional residual %CV (phase I / study 201) | 9.52 / 23.2 | Table 1, residual variability rows |

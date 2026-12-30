@@ -107,8 +107,8 @@ Lee_2025_tazobactam <- function() {
     # ===== Covariate effects (Lee 2025 Table 3 structural-model equations) =====
     # CL = theta1 * (CE / 108.25)^theta2
     # V2 = theta5 * exp(theta6 * (WT - 61.7))
-    e_crcl_cl <- 0.857;  label("Power exponent on (CRCL / 108.25) for CL (unitless)")     # Table 3: theta2 = 0.857 (RSE 13.1%; bootstrap 0.858, 95% CI 0.602-1.21)
-    e_wt_vp   <- 0.0145; label("Exponential coefficient on (WT - 61.7) for V2 (1/kg)")  # Table 3: theta6 = 0.0145 (RSE 16.9%; bootstrap 0.0142, 95% CI 0.0106-0.0238)
+    cov_crcl_cl <- 0.857;  label("Power exponent on (CRCL / 108.25) for CL (unitless)")     # Table 3: theta2 = 0.857 (RSE 13.1%; bootstrap 0.858, 95% CI 0.602-1.21)
+    cov_wt_vp   <- 0.0145; label("Exponential coefficient on (WT - 61.7) for V2 (1/kg)")  # Table 3: theta6 = 0.0145 (RSE 16.9%; bootstrap 0.0142, 95% CI 0.0106-0.0238)
 
     # Reference covariate values (Lee 2025 Table 3 equations; cohort medians in Table 1)
     crcl_ref <- 108.25; label("Reference BSA-adjusted CKD-EPI creatinine eGFR; cohort median (mL/min)")
@@ -132,10 +132,10 @@ Lee_2025_tazobactam <- function() {
 
   model({
     # ----- Individual PK parameters (Lee 2025 Table 3 structural equations) -----
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl
     vc <- exp(lvc)
     q  <- exp(lq)
-    vp <- exp(lvp + e_wt_vp * (WT - wt_ref))
+    vp <- exp(lvp + cov_wt_vp * (WT - wt_ref))
 
     # ----- Micro-constants -----
     kel <- cl / vc

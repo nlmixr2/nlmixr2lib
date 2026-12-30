@@ -62,14 +62,14 @@ table below collects them for review.
 | `lcl` (CL/F at 70 kg) | `log(49.6)` L/h | Table 2: CL_70kg/F = 49.6 (RSE 9.36%); bootstrap 50.4 (95% CI 40.9-61.6) |
 | `lvc` (V/F at 70 kg) | `fixed(log(280))` L | Table 2 + Results: V_70kg/F fixed to 280 L (citation [25]); sensitivity-analyzed +/-50% with stable CL estimate |
 | `lfdepot_td` (F_td) | `fixed(log(1))` | Table 2: typical F_td not separately reported; IIV only (anchor F_td = 1 at the population level) |
-| `e_wt_cl` | `fixed(0.75)` | Methods + Results: "allometrically scaled body weight on CL/F"; canonical theoretical-allometric exponent inferred |
-| `e_wt_vc` | `fixed(1)` | Methods + Results: linear weight on V/F under the same canonical-allometric inference |
+| `cov_wt_cl` | `fixed(0.75)` | Methods + Results: "allometrically scaled body weight on CL/F"; canonical theoretical-allometric exponent inferred |
+| `cov_wt_vc` | `fixed(1)` | Methods + Results: linear weight on V/F under the same canonical-allometric inference |
 | `etalka_sc` IIV Ka_sc | `log(1 + 0.935^2)` | Table 2: IIV Ka_sc 93.5% CV (RSE 15.2%); bootstrap 91.1 (95% CI 59.6-119) |
 | `etalka_td` IIV Ka_td | `log(1 + 0.424^2)` | Table 2: IIV Ka_td 42.4% CV (RSE 23.9%); bootstrap 41.4 (95% CI 10.5-59.2) |
 | `etalfdepot_td` IIV F_td | `log(1 + 0.423^2)` | Table 2: IIV F_td 42.3% CV (RSE 30.0%); bootstrap 45.7 (95% CI 19.7-67.8) |
 | `etalcl` IIV CL/F | `log(1 + 0.432^2)` | Table 2: IIV CL/F 43.2% CV (RSE 15.2%); bootstrap 41.6 (95% CI 27.1-53.9) |
 | `etaiov_ka_td_<n>` IOV Ka_td | `log(1 + 0.328^2)` (1-10) | Table 2: IOV Ka_td 32.8% CV (RSE 51.1%); bootstrap 39.2 (95% CI 12.0-77.0); shared across occasions |
-| `propSd` | `0.234` | Table 2: proportional residual error 23.4% CV (RSE 5.17%); bootstrap 23.2 (95% CI 20.6-25.6) |
+| `expSd` | `0.234` | Table 2: residual error 23.4% CV, additive on the log scale (RSE 5.17%); bootstrap 23.2 (95% CI 20.6-25.6) |
 | Concentration units | ng/mL | Methods (UPLC-MS/MS; calibration range 0.100-10.0 ng/mL); Table 2 |
 | Reference subject | 70 kg adult | Table 2 footnote (CL_70kg / F and V_70kg / F headings) |
 
@@ -183,7 +183,7 @@ typical_sim <- rxode2::rxSolve(mod_typical, typical_ev)
 
 # Older rxode2 versions don't always expose the residual-error endpoint Cc as
 # an output column after zeroRe(); fall back to central/Vc directly. Vc at the
-# reference 70 kg is 280 L (lvc <- fixed(log(280)), e_wt_vc = 1, WT = 70).
+# reference 70 kg is 280 L (lvc <- fixed(log(280)), cov_wt_vc = 1, WT = 70).
 cc_vec <- if (!is.null(typical_sim$Cc)) typical_sim$Cc else typical_sim$central / 280
 finite_idx <- which(is.finite(cc_vec))
 if (length(finite_idx) > 0L) {
@@ -380,11 +380,9 @@ knitr::kable(summary(nca_res),
   applied), which is appropriate for non-transdermal records and for
   simulations beyond ten patch occasions. Users who need more occasions
   can extend the IOV block.
-- **Residual error: "additive on the log-scale" -> proportional.** The
-  paper's parameterization in NONMEM treats `eps` as additive on the
-  log-transformed concentration; this maps cleanly to a proportional
-  error model in nlmixr2's linear-concentration space for small-to-
-  moderate CV (here 23.4%), and that is the encoding used.
+- **Residual error: additive on the log scale.** The paper fits log-transformed
+  concentrations with an additive error, which Table 2 labels proportional
+  (23.4% CV). It is encoded as `lnorm()`.
 - **Race / ethnicity neutral cohort.** Race is reported in Oosten 2016
   Table 1 (90% Caucasian, 2% other, 8% unknown) but is not a model
   covariate; the simulated cohort is neutral on race.

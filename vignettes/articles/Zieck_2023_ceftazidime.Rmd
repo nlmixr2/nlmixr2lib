@@ -82,8 +82,8 @@ cited.
 | One-compartment IV, first-order elimination | n/a | Results 2.2 ("A one-compartment model with first-order elimination best described the pharmacokinetics of ceftazidime"); File S1 `$SUBROUTINES ADVAN1 TRANS2`, `S1 = V` |
 | `lcl` (typical CL at eGFR 76.85, no concomitant antibiotic) | 3.74 L/h | Table 3 "Final Model" CL (RSE 9.80%; bootstrap 3.74, CI 3.03-4.41); File S1 `$THETA(3)` |
 | `lvc` (volume of distribution) | 21.8 L | Table 3 "Final Model" V (RSE 7.90%; bootstrap 22.1, CI 19.1-25.1); File S1 `$THETA(5)` |
-| `e_crcl_cl` (power exponent on eGFR) | 0.75 | Table 3 "Final Model" eGFR (CKD-EPI) on CL (RSE 13.9%; bootstrap 0.74, CI 0.56-0.93); File S1 `$THETA(4)`, commented "est exponent TVCL effect CKDEPI" |
-| `e_conmed_abx_cl` (concomitant-antibiotic factor) | 1.56 | Table 3 "Final Model" concomitant antibiotic use on CL (RSE 12.4%; bootstrap 1.57, CI 1.20-1.94); File S1 `$THETA(6)`, commented "effect concomittant AB" |
+| `cov_crcl_cl` (power exponent on eGFR) | 0.75 | Table 3 "Final Model" eGFR (CKD-EPI) on CL (RSE 13.9%; bootstrap 0.74, CI 0.56-0.93); File S1 `$THETA(4)`, commented "est exponent TVCL effect CKDEPI" |
+| `cov_conmed_abx_cl` (concomitant-antibiotic factor) | 1.56 | Table 3 "Final Model" concomitant antibiotic use on CL (RSE 12.4%; bootstrap 1.57, CI 1.20-1.94); File S1 `$THETA(6)`, commented "effect concomittant AB" |
 | eGFR normaliser | 76.85 mL/min/1.73 m^2 | File S1 `$PK`: `TVCL=THETA(3)*(CKDEPI/76.85)**THETA(4)*THETA(6)**FLAG1` (Table 3 footnote prints 76.86; see Errata) |
 | CL covariate equation | `CL = 3.74 * (CKDEPI/76.85)^0.75 * 1.56^flag` | Table 3 footnote `*`; File S1 `$PK` |
 | Exponential IIV on CL and V | n/a | File S1 `$PK`: `CL=TVCL*EXP(ETA(1))`, `V = THETA(5) * EXP(ETA(2))` |
@@ -285,8 +285,8 @@ table3 <- tibble::tibble(
   packaged_value = c(
     round(exp(ths[["lcl"]]), 2),
     round(exp(ths[["lvc"]]), 1),
-    round(ths[["e_crcl_cl"]], 2),
-    round(ths[["e_conmed_abx_cl"]], 2),
+    round(ths[["cov_crcl_cl"]], 2),
+    round(ths[["cov_conmed_abx_cl"]], 2),
     round(100 * sqrt(exp(mod_ui$omega["etalcl", "etalcl"]) - 1), 1),
     round(100 * sqrt(exp(mod_ui$omega["etalvc", "etalvc"]) - 1), 1),
     round(100 * ths[["propSd"]], 1)
@@ -327,8 +327,8 @@ cl_equation <- tibble::tibble(
 ) |>
   mutate(
     CL_L_per_h = exp(ths[["lcl"]]) *
-      (CRCL / 76.85)^ths[["e_crcl_cl"]] *
-      ths[["e_conmed_abx_cl"]]^CONMED_ABX,
+      (CRCL / 76.85)^ths[["cov_crcl_cl"]] *
+      ths[["cov_conmed_abx_cl"]]^CONMED_ABX,
     half_life_h = log(2) * exp(ths[["lvc"]]) / CL_L_per_h
   )
 

@@ -123,13 +123,13 @@ Han_2024_cabotegravir <- function() {
     lvp <- fixed(log(2.43)); label("Apparent peripheral volume V3/F at 76.6 kg (L)") # Han 2024 Table 2 'V3/F (L) 2.43 (fixed)'
 
     # --- Covariate effects (fixed from Han 2022) -------------------------
-    e_wt_cl_q <- fixed(0.618); label("Power exponent of baseline weight on CL/F and Q/F (unitless)") # Han 2022 Table 3 'BWT on CL/F and Q/F 0.618'
-    e_wt_vc_vp <- fixed(0.702); label("Power exponent of baseline weight on V2/F and V3/F (unitless)") # Han 2022 Table 3 'BWT on V2/F and V3/F 0.702'
-    e_smoke_cl <- fixed(0.174); label("Fractional change in CL/F for current smokers (unitless)") # Han 2022 Table 3 'Smoke on CL/F 17.4%'
-    e_sexf_ka_gluteal <- fixed(-0.509); label("Fractional change in KA gluteal for women (unitless)") # Han 2024 Table 2 'Female vs male on KA gluteal -50.9% (fixed)'
-    e_bmi_ka_gluteal <- fixed(-0.766); label("Power exponent of BMI on KA gluteal, reference 25.4 kg/m^2 (unitless)") # Han 2024 Table 2 'BMI exponent on KA gluteal -0.766 (fixed)'
-    e_inj_split_ka_gluteal <- fixed(0.478); label("Fractional change in KA gluteal for a split dose (unitless)") # Han 2024 Table 2 'Split injection on KA gluteal 47.8% (fixed)'
-    e_needle_len_in_ka_gluteal <- fixed(0.478); label("Power exponent of needle length on KA gluteal, reference 1.5 inch (unitless)") # Han 2024 Table 2 'NDL exponent on KA gluteal 0.478 (fixed)'
+    cov_wt_cl_q <- fixed(0.618); label("Power exponent of baseline weight on CL/F and Q/F (unitless)") # Han 2022 Table 3 'BWT on CL/F and Q/F 0.618'
+    cov_wt_vc_vp <- fixed(0.702); label("Power exponent of baseline weight on V2/F and V3/F (unitless)") # Han 2022 Table 3 'BWT on V2/F and V3/F 0.702'
+    cov_smoke_cl <- fixed(0.174); label("Fractional change in CL/F for current smokers (unitless)") # Han 2022 Table 3 'Smoke on CL/F 17.4%'
+    cov_sexf_ka_gluteal <- fixed(-0.509); label("Fractional change in KA gluteal for women (unitless)") # Han 2024 Table 2 'Female vs male on KA gluteal -50.9% (fixed)'
+    cov_bmi_ka_gluteal <- fixed(-0.766); label("Power exponent of BMI on KA gluteal, reference 25.4 kg/m^2 (unitless)") # Han 2024 Table 2 'BMI exponent on KA gluteal -0.766 (fixed)'
+    cov_inj_split_ka_gluteal <- fixed(0.478); label("Fractional change in KA gluteal for a split dose (unitless)") # Han 2024 Table 2 'Split injection on KA gluteal 47.8% (fixed)'
+    cov_needle_len_in_ka_gluteal <- fixed(0.478); label("Power exponent of needle length on KA gluteal, reference 1.5 inch (unitless)") # Han 2024 Table 2 'NDL exponent on KA gluteal 0.478 (fixed)'
 
     # --- Between-subject variability --------------------------------------
     # Han 2024 Methods: the random effects for KA gluteal, F oral/gluteal,
@@ -154,10 +154,10 @@ Han_2024_cabotegravir <- function() {
     # effects (Han 2024 Results equation; power functions for continuous and
     # (1 + theta * IND) for categorical covariates, Han 2024 Methods).
     tv_ka_gluteal <- exp(lka_gluteal) *
-      (1 + e_sexf_ka_gluteal * SEXF) *
-      (1 + e_inj_split_ka_gluteal * INJ_SPLIT) *
-      (BMI / 25.4)^e_bmi_ka_gluteal *
-      (NEEDLE_LEN_IN / 1.5)^e_needle_len_in_ka_gluteal
+      (1 + cov_sexf_ka_gluteal * SEXF) *
+      (1 + cov_inj_split_ka_gluteal * INJ_SPLIT) *
+      (BMI / 25.4)^cov_bmi_ka_gluteal *
+      (NEEDLE_LEN_IN / 1.5)^cov_needle_len_in_ka_gluteal
     ka_gluteal <- tv_ka_gluteal * exp(etalka_gluteal)
     # Supplemental Table, final model: TV_KA3 = TV_KA2 + THETA1 and
     # KA3 = TV_KA3 * EXP(ETA). The increment is added to the TYPICAL gluteal
@@ -165,10 +165,10 @@ Han_2024_cabotegravir <- function() {
     ka_thigh <- (tv_ka_gluteal + dka_thigh) * exp(etalka_thigh)
     ka_oral <- exp(lka_oral + etalka_oral)
 
-    cl <- exp(lcl + etalcl) * (WT / 76.6)^e_wt_cl_q * (1 + e_smoke_cl * SMOKE)
-    vc <- exp(lvc + etalvc) * (WT / 76.6)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 76.6)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 76.6)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 76.6)^cov_wt_cl_q * (1 + cov_smoke_cl * SMOKE)
+    vc <- exp(lvc + etalvc) * (WT / 76.6)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 76.6)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 76.6)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

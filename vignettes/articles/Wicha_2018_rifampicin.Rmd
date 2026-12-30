@@ -405,7 +405,7 @@ knitr::kable(nca_summary,
   population-level EBA endpoint materially.
 
 - **Residual error sources.** Wicha 2018 is a forward simulation and
-  does not refit observation residual error. The plasma `propSd` =
+  does not refit observation residual error. The plasma `expSd` =
   0.2356 is the Svensson 2018 SIGMA(1,1) FINAL ESTIMATE; the
   `addSd_log_cfu` = 1.124 is the combined two-component Svensson
   2016 residual SD on log(CFU/mL). These make the model usable for

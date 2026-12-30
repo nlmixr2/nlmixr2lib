@@ -65,7 +65,7 @@ The same information is available programmatically via
 | V equation | `Vd = Vp * (BW/7.88) * (1 + thetaCRRT)^CRRT_on` | Table 2 |
 | `lcl` | log(1.09) L/h at 7.88 kg | Table 2 (RSE 8%); Abstract; Results 2.2 |
 | `lvc` | log(3.98) L at 7.88 kg, off CRRT | Table 2 (RSE 14%); Abstract; Results 2.2 |
-| `e_crrt_vc` | 1.04 | Table 2 (RSE 76%) |
+| `cov_crrt_vc` | 1.04 | Table 2 (RSE 76%) |
 | `etalcl` | omega^2 = 0.0887 | Table 2 'CL (%)' row (RSE 48%) |
 | `etalvc` | omega^2 = 0.916 | Table 2 'Vd (%)' row (RSE 68%) |
 | `propSd` | sqrt(0.17) = 0.412 | Table 2 'Proportional' row (RSE 17%) |
@@ -83,7 +83,7 @@ increase stated in Results 2.2.
 th <- mod$theta
 cl_typ <- exp(th[["lcl"]])
 v_typ <- exp(th[["lvc"]])
-crrt_factor <- 1 + th[["e_crrt_vc"]]
+crrt_factor <- 1 + th[["cov_crrt_vc"]]
 
 typ <- data.frame(
   Quantity = c("CL / BW (L/h/kg)", "V / BW off CRRT (L/kg)", "V on / V off CRRT", "t1/2 off CRRT (h)", "t1/2 on CRRT (h)"),
@@ -437,7 +437,7 @@ stopifnot(
   `CRRT_on` as CRRT treatment on (1) or off (0), and the Results count
   concentrations drawn during and off CRRT, so it is carried as
   `RRT_CRRT_ACTIVE`, the time-varying gate. The paper's
-  `(1 + thetaCRRT)^CRRT_on` is written as `1 + e_crrt_vc * RRT_CRRT_ACTIVE`,
+  `(1 + thetaCRRT)^CRRT_on` is written as `1 + cov_crrt_vc * RRT_CRRT_ACTIVE`,
   which is identical for a 0/1 indicator.
 * **Covariate cohort.** Body weight is drawn from a split log-normal
   matching the Table 1 median and IQR and truncated to 2-25 kg; 60% of

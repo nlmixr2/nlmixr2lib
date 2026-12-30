@@ -55,14 +55,14 @@ one place.
 | `lvc` = log(288)                 | 288 L           | Table 3 theta_2 |
 | `lq`  = log(63.5)                | 63.5 L/h        | Table 3 theta_3 |
 | `lvp` = log(1630)                | 1630 L          | Table 3 theta_4 |
-| `e_conmed_rtv_cl` = -0.5961      | derived         | Table 3 theta_1 / theta_6: (34.1 - 84.4)/84.4 |
+| `cov_conmed_rtv_cl` = -0.5961      | derived         | Table 3 theta_1 / theta_6: (34.1 - 84.4)/84.4 |
 | `amax_cl` = 0.789                | 0.789 (unitless)| Table 3 theta_10 |
 | `ag50_cl` = 2.05                 | 2.05 yr         | Table 3 theta_11 |
-| `e_sexf_cl` = 0.846              | 0.846           | Table 3 theta_12 |
-| `e_race_black_cl` = 0.940        | 0.940           | Table 3 theta_13 |
-| `e_race_nbnw_cl`  = 1.06         | 1.06            | Table 3 theta_14 |
-| `e_aag_cl` = -0.626              | -0.626          | Table 3 theta_15 |
-| `e_aag_vc` = -0.369              | -0.369          | Table 3 theta_16 |
+| `cov_sexf_cl` = 0.846              | 0.846           | Table 3 theta_12 |
+| `cov_race_black_cl` = 0.940        | 0.940           | Table 3 theta_13 |
+| `cov_race_nbnw_cl`  = 1.06         | 1.06            | Table 3 theta_14 |
+| `cov_aag_cl` = -0.626              | -0.626          | Table 3 theta_15 |
+| `cov_aag_vc` = -0.369              | -0.369          | Table 3 theta_16 |
 | `lfrel_tablet`     = log(1.09)          | 1.09            | Table 3 theta_7 |
 | `lffoodsus` = log(0.87)          | 0.87            | Table 3 theta_8 |
 | `etalcl + etalvc` block          | (0.0901, 0.0945, 0.438) | Table 3 Omega_11, Omega_12, Omega_22 |
@@ -329,10 +329,10 @@ knitr::kable(
   the WHO weight-for-age median. The packaged model accepts any
   cohort-realistic WT distribution; the representative-weight choice
   here is for an interpretable Figure-4 reproduction.
-- **`e_conmed_rtv_cl = -0.5961` is derived.** The source poster reports
+- **`cov_conmed_rtv_cl = -0.5961` is derived.** The source poster reports
   two CL/F values in Table 3 (theta_1 = 34.1 L/h with RTV; theta_6 =
   84.4 L/h without RTV). The Colombo 2006 atazanavir form
-  `cl = exp(lcl) * (1 + e_conmed_rtv_cl * CONMED_RTV)` encodes the
+  `cl = exp(lcl) * (1 + cov_conmed_rtv_cl * CONMED_RTV)` encodes the
   reduction as a single fractional-change coefficient, computed as
   (34.1 - 84.4) / 84.4 = -0.5961, consistent with the Conclusions
   paragraph "co-administration of RTV was estimated to decrease plasma

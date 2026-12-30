@@ -43,7 +43,7 @@ Frederiksen_2023_brexpiprazole <- function() {
         "'Absorption rate constant fasted' = 1.02 /h (fixed) and",
         "'Absorption rate constant fed' = 0.535 /h (23.4 %RSE); the model",
         "here encodes the pair as the canonical linear-deviation form",
-        "ka * (1 + e_fed_ka * FED), so e_fed_ka = 0.535/1.02 - 1.",
+        "ka * (1 + cov_fed_ka * FED), so cov_fed_ka = 0.535/1.02 - 1.",
         "Food effect on ka was the single most significant covariate in",
         "the forward-inclusion step (OFV -281; Results, 'Population",
         "pharmacokinetic analysis'). The Discussion notes the effect",
@@ -64,7 +64,7 @@ Frederiksen_2023_brexpiprazole <- function() {
       reference_category = NULL,
       notes = paste(
         "Applied to the DM-3411 central volume V6 as the linear-deviation",
-        "form vc_dm3411 * (1 + e_bmi_vc_dm3411 * (BMI - 26)), the form",
+        "form vc_dm3411 * (1 + cov_bmi_vc_dm3411 * (BMI - 26)), the form",
         "documented for BMI in inst/references/covariate-columns.md.",
         "Frederiksen 2023 Table 2 reports the coefficient 'Body mass index",
         "on V6' = -0.0107 (95.3 %RSE, 95% CI [-0.0174; -0.0000303]) but",
@@ -258,7 +258,7 @@ Frederiksen_2023_brexpiprazole <- function() {
     label("Brexpiprazole absorption rate constant, fasted (1/h)")
     # Table 2, "Absorption rate constant fasted" = 1.02 (fixed).
 
-    e_fed_ka <- -0.47549
+    cov_fed_ka <- -0.47549
     label("Fractional change in ka when dosed fed (unitless)")
     # Derived from Table 2: ka fed = 0.535 (23.4 %RSE) and ka fasted =
     # 1.02 (fixed), so the linear-deviation coefficient is
@@ -348,7 +348,7 @@ Frederiksen_2023_brexpiprazole <- function() {
     # Table 2, "Clearance from DM-3411 central compartment (CLMET2)" =
     # 3.33 (3.5 %RSE).
 
-    e_bmi_vc_dm3411 <- -0.0107
+    cov_bmi_vc_dm3411 <- -0.0107
     label("Fractional change in DM-3411 V6 per 1 kg/m^2 above BMI 26 (1/(kg/m^2))")
     # Table 2, "Body mass index on V6" = -0.0107 (95.3 %RSE). The
     # covariate equation and centring value are not printed; see the
@@ -438,7 +438,7 @@ Frederiksen_2023_brexpiprazole <- function() {
     # 1. Individual parameters. Exponential IIV; the food effect is a
     #    linear-deviation multiplier on ka and the BMI effect a
     #    linear-deviation multiplier on the DM-3411 central volume.
-    ka   <- exp(lka + etalka) * (1 + e_fed_ka * FED)
+    ka   <- exp(lka + etalka) * (1 + cov_fed_ka * FED)
     tlag <- exp(ltlag)
     vc   <- exp(lvc + etalvc)
     vp   <- exp(lvp + etalvp)
@@ -453,7 +453,7 @@ Frederiksen_2023_brexpiprazole <- function() {
     cl_dm3412 <- exp(lcl_dm3412 + etalcl_dm3412)
 
     vc_dm3411 <- exp(lvc_dm3411 + etalvc_dm3411) *
-      (1 + e_bmi_vc_dm3411 * (BMI - 26))
+      (1 + cov_bmi_vc_dm3411 * (BMI - 26))
     cl_dm3411 <- exp(lcl_dm3411 + etalcl_dm3411)
 
     # 2. ODE system (Frederiksen 2023 Figure 1b). Brexpiprazole leaves

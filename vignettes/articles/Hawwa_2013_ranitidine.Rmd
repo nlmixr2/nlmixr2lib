@@ -88,7 +88,7 @@ review:
 | `lfdepot = log(0.275)` | F1 = 0.275 | Table 2 FINAL: F1 = 0.275 (RSE 27.1 %) |
 | `allo_cl = fixed(0.75)` | allometric exponent on CL | Methods page 5: "power values were not fixed, but included as additional thetas, did not result in any significant improvement in model fit" |
 | `allo_vc = fixed(1)` | allometric exponent on V | Methods page 5: ditto |
-| `e_dis_hf_or_cardsurg_cl = log(0.463)` | log-scale multiplicative effect of cardiac failure / surgery on CL | Table 2 FINAL: theta(HEART, CL) = 0.463 (RSE 23.5 %); OFV decrease 12.618 (P < 0.001) |
+| `cov_dis_hf_or_cardsurg_cl = log(0.463)` | log-scale multiplicative effect of cardiac failure / surgery on CL | Table 2 FINAL: theta(HEART, CL) = 0.463 (RSE 23.5 %); OFV decrease 12.618 (P < 0.001) |
 | `etalcl ~ 0.30837` | IIV CL = 60.1 % CV -> log(1 + 0.601^2) | Table 2 FINAL: IIV CL = 60.1 % (RSE 33.0 %) |
 | `etalvc ~ 0.54378` | IIV V = 85.0 % CV -> log(1 + 0.850^2) | Table 2 FINAL: IIV V = 85.0 % (RSE 44.5 %) |
 | `propSd = 0.595` | proportional residual SD 59.5 % CV | Table 2 FINAL: residual CV 59.5 % (RSE 13.4 %) |

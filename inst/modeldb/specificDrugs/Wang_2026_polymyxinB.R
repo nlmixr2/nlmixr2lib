@@ -107,7 +107,7 @@ Wang_2026_polymyxinB <- function() {
     # P_ij = P_tv,j * (COV/COV_median)^theta_j * exp(eta_j), with COV_median
     # the cohort median. Estimated (Table 2 gives RSE 16.6% and a bootstrap
     # 95% CI), so it is NOT wrapped in fixed().
-    e_crcl_cl <- 0.43; label("Power exponent on (CRCL / 42.88 mL/min/1.73 m^2) for CL (unitless)") # Table 2: theta eGFR-CL = 0.43 (RSE 16.6%; bootstrap median 0.43, 95% CI 0.25-0.72)
+    cov_crcl_cl <- 0.43; label("Power exponent on (CRCL / 42.88 mL/min/1.73 m^2) for CL (unitless)") # Table 2: theta eGFR-CL = 0.43 (RSE 16.6%; bootstrap median 0.43, 95% CI 0.25-0.72)
 
     # Inter-individual variability. Wang 2026 Methods Eq.1 specifies an
     # exponential random-effects model, P_i = P_TV * exp(eta_i) with
@@ -149,7 +149,7 @@ Wang_2026_polymyxinB <- function() {
     # Individual parameters -- Wang 2026 page 6 final-model equations. The
     # normalizing constant 42.88 mL/min/1.73 m^2 is the cohort median eGFR and
     # is printed only inside the typeset CL equation.
-    cl <- exp(lcl + etalcl) * (CRCL / 42.88)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 42.88)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

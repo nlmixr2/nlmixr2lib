@@ -36,7 +36,7 @@ Tran_2026_cis43ls <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters CL as exp(e_age_cl * (AGE - 18)); 18 years is the minimum age of the efficacy cohort ('centered by subtracting the minimum age', Methods; Supplemental Table 4 min 18; 'standardized_age = AGE - 18' in the authors' code).",
+      notes = "Enters CL as exp(cov_age_cl * (AGE - 18)); 18 years is the minimum age of the efficacy cohort ('centered by subtracting the minimum age', Methods; Supplemental Table 4 min 18; 'standardized_age = AGE - 18' in the authors' code).",
       source_name = "AGE"
     ),
     SEXF = list(
@@ -44,7 +44,7 @@ Tran_2026_cis43ls <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Tran 2026 codes sex as SEXchar with female as the reference category and a male coefficient (Monolix 'beta_Vc_SEXchar_Male'). Applied in model() as exp(e_sexf_vc * (1 - SEXF)) so the printed female-reference Vc and male coefficient are kept verbatim.",
+      notes = "Tran 2026 codes sex as SEXchar with female as the reference category and a male coefficient (Monolix 'beta_Vc_SEXchar_Male'). Applied in model() as exp(cov_sexf_vc * (1 - SEXF)) so the printed female-reference Vc and male coefficient are kept verbatim.",
       source_name = "SEXchar"
     ),
     DOSE_CIS43LS_MGKG = list(
@@ -52,7 +52,7 @@ Tran_2026_cis43ls <- function() {
       units = "mg/kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject; the nominal weight-based dose (10 or 40 mg/kg in the fitted efficacy cohort). Enters Vc linearly on the log scale, exp(e_dose_vc * DOSE_CIS43LS_MGKG), uncentred (Monolix 'beta_Vc_DOSE_CONT'). Must agree with the dosed amount, amt = DOSE_CIS43LS_MGKG * WT.",
+      notes = "Time-fixed per subject; the nominal weight-based dose (10 or 40 mg/kg in the fitted efficacy cohort). Enters Vc linearly on the log scale, exp(cov_dose_vc * DOSE_CIS43LS_MGKG), uncentred (Monolix 'beta_Vc_DOSE_CONT'). Must agree with the dosed amount, amt = DOSE_CIS43LS_MGKG * WT.",
       source_name = "DOSE_CONT"
     ),
     IMMUNOGLOBULIN_G1 = list(
@@ -60,7 +60,7 @@ Tran_2026_cis43ls <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline (enrollment) only. The paper reports mg/dL; converted inside model() as IMMUNOGLOBULIN_G1 * 100 and divided by the weighted mean 1166.3314 mg/dL (authors' code), so CL = ... * exp(e_igg1_cl * IgG1_mgdL / 1166.3314). Total serum IgG was screened separately and not retained.",
+      notes = "Baseline (enrollment) only. The paper reports mg/dL; converted inside model() as IMMUNOGLOBULIN_G1 * 100 and divided by the weighted mean 1166.3314 mg/dL (authors' code), so CL = ... * exp(cov_igg1_cl * IgG1_mgdL / 1166.3314). Total serum IgG was screened separately and not retained.",
       source_name = "IgG1_mgdL"
     )
   )
@@ -108,16 +108,16 @@ Tran_2026_cis43ls <- function() {
 
     # Weight coefficients beta_P on (WT / 70)^b, estimated in the base model and
     # fixed in the final model (Table 1 footnote A).
-    e_wt_cl <- fixed(0.76); label("Coefficient of (WT/70)^0.85 on log CL (unitless)") # Table 1 'CL: (Weight/70 kg)^0.85' 0.76, fixed
-    e_wt_q <- fixed(1.49); label("Coefficient of (WT/70)^0.85 on log Q (unitless)") # Table 1 'Q: (Weight/70 kg)^0.85' 1.49, fixed
-    e_wt_vc <- fixed(0.50); label("Coefficient of (WT/70)^1.0 on log Vc (unitless)") # Table 1 'Vc: (Weight/70 kg)^1.0' 0.50, fixed
-    e_wt_vp <- fixed(0.94); label("Coefficient of (WT/70)^1.0 on log Vp (unitless)") # Table 1 'Vp: (Weight/70 kg)^1.0' 0.94, fixed
+    cov_wt_cl <- fixed(0.76); label("Coefficient of (WT/70)^0.85 on log CL (unitless)") # Table 1 'CL: (Weight/70 kg)^0.85' 0.76, fixed
+    cov_wt_q <- fixed(1.49); label("Coefficient of (WT/70)^0.85 on log Q (unitless)") # Table 1 'Q: (Weight/70 kg)^0.85' 1.49, fixed
+    cov_wt_vc <- fixed(0.50); label("Coefficient of (WT/70)^1.0 on log Vc (unitless)") # Table 1 'Vc: (Weight/70 kg)^1.0' 0.50, fixed
+    cov_wt_vp <- fixed(0.94); label("Coefficient of (WT/70)^1.0 on log Vp (unitless)") # Table 1 'Vp: (Weight/70 kg)^1.0' 0.94, fixed
 
     # Covariate effects (linear on the log scale, Methods covariate equation)
-    e_igg1_cl <- 0.033; label("Coefficient of baseline IgG1 / 1166.3314 mg/dL on log CL (unitless)") # Table 1 'Baseline IgG1 (mg/dL), centered by weighted mean' 0.033 (RSE 57.1%)
-    e_age_cl <- -0.0023; label("Coefficient of (AGE - 18) on log CL (1/year)") # Table 1 'Age at enrollment (years above cohort minimum)' -0.0023 (RSE 37.7%)
-    e_dose_vc <- -0.0028; label("Coefficient of dose on log Vc (kg/mg)") # Table 1 'Vc: Dose' -0.0028 (RSE 29.0%)
-    e_sexf_vc <- 0.070; label("Coefficient of male sex on log Vc; applied as (1 - SEXF) (unitless)") # Table 1 'Sex (male vs. female)' 0.070 (RSE 36.6%)
+    cov_igg1_cl <- 0.033; label("Coefficient of baseline IgG1 / 1166.3314 mg/dL on log CL (unitless)") # Table 1 'Baseline IgG1 (mg/dL), centered by weighted mean' 0.033 (RSE 57.1%)
+    cov_age_cl <- -0.0023; label("Coefficient of (AGE - 18) on log CL (1/year)") # Table 1 'Age at enrollment (years above cohort minimum)' -0.0023 (RSE 37.7%)
+    cov_dose_vc <- -0.0028; label("Coefficient of dose on log Vc (kg/mg)") # Table 1 'Vc: Dose' -0.0028 (RSE 29.0%)
+    cov_sexf_vc <- 0.070; label("Coefficient of male sex on log Vc; applied as (1 - SEXF) (unitless)") # Table 1 'Sex (male vs. female)' 0.070 (RSE 36.6%)
 
     # IIV: Monolix omegas are SDs of the log-scale random effects, so variance
     # = omega^2 and covariance = r * omega_i * omega_j. Order CL, Vc, Q, Vp.
@@ -150,10 +150,10 @@ Tran_2026_cis43ls <- function() {
     age_c <- AGE - 18 # minimum age of the efficacy cohort
     sex_male <- 1 - SEXF
 
-    cl <- exp(lcl + e_wt_cl * wt_flow + e_igg1_cl * igg1_rel + e_age_cl * age_c + etalcl)
-    q <- exp(lq + e_wt_q * wt_flow + etalq)
-    vc <- exp(lvc + e_wt_vc * wt_vol + e_dose_vc * DOSE_CIS43LS_MGKG + e_sexf_vc * sex_male + etalvc)
-    vp <- exp(lvp + e_wt_vp * wt_vol + etalvp)
+    cl <- exp(lcl + cov_wt_cl * wt_flow + cov_igg1_cl * igg1_rel + cov_age_cl * age_c + etalcl)
+    q <- exp(lq + cov_wt_q * wt_flow + etalq)
+    vc <- exp(lvc + cov_wt_vc * wt_vol + cov_dose_vc * DOSE_CIS43LS_MGKG + cov_sexf_vc * sex_male + etalvc)
+    vp <- exp(lvp + cov_wt_vp * wt_vol + etalvp)
 
     kel <- cl / vc
     k12 <- q / vc

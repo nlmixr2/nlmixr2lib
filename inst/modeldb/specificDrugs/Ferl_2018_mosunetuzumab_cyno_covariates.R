@@ -68,9 +68,9 @@ Ferl_2018_mosunetuzumab_cyno_covariates <- function() {
     lkm <- log(31.1); label("Michaelis-Menten constant KM (ug/mL)") # Table S3 KM = 31.1 ug/mL
 
     # Linear covariate slopes, Eq. (6): p = p_pop * (1 + theta * (cov - median)).
-    e_cd4_abs_cl_exp_inf <- 0.000314; label("Linear effect of baseline CD4+ count on CL1; centred at 2134 (1/(cell/uL))") # Table S3 theta_cov CD4,CL1 = 0.000314
-    e_cd4_abs_vmax_exp_kdes <- 0.000371; label("Linear effect of baseline CD4+ count on lambda1; centred at 2134 (1/(cell/uL))") # Table S3 theta_cov CD4,lambda1 = 0.000371
-    e_wt_cl_exp_kdes <- -0.562; label("Linear effect of body weight on lambda2; centred at 3.12 kg (1/kg)") # Table S3 theta_cov BWT,lambda2 = -0.562
+    cov_cd4_abs_cl_exp_inf <- 0.000314; label("Linear effect of baseline CD4+ count on CL1; centred at 2134 (1/(cell/uL))") # Table S3 theta_cov CD4,CL1 = 0.000314
+    cov_cd4_abs_vmax_exp_kdes <- 0.000371; label("Linear effect of baseline CD4+ count on lambda1; centred at 2134 (1/(cell/uL))") # Table S3 theta_cov CD4,lambda1 = 0.000371
+    cov_wt_cl_exp_kdes <- -0.562; label("Linear effect of body weight on lambda2; centred at 3.12 kg (1/kg)") # Table S3 theta_cov BWT,lambda2 = -0.562
 
     # Table S2 variance-covariance matrix, order CL2_0, Vmax_0, CL1, CLd, V1, V2. Although Table S2
     # is captioned as the base Model VI matrix, its diagonal reproduces the Table S3 %CVs through
@@ -94,14 +94,14 @@ Ferl_2018_mosunetuzumab_cyno_covariates <- function() {
     ka <- exp(lka)
     fdepot <- expit(logitfdepot)
 
-    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * (1 + e_cd4_abs_cl_exp_inf * (CD4_ABS - 2134))
+    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * (1 + cov_cd4_abs_cl_exp_inf * (CD4_ABS - 2134))
     cl_exp_component <- exp((1 - FORM_MOSU_CHO) * lcl_exp_component_ecoli + FORM_MOSU_CHO * lcl_exp_component_cho + etalcl_exp_component)
-    cl_exp_kdes <- exp(lcl_exp_kdes) * (1 + e_wt_cl_exp_kdes * (WT - 3.12))
+    cl_exp_kdes <- exp(lcl_exp_kdes) * (1 + cov_wt_cl_exp_kdes * (WT - 3.12))
     q <- exp((1 - FORM_MOSU_CHO) * lq_ecoli + FORM_MOSU_CHO * lq_cho + etalq)
     vc <- exp((1 - FORM_MOSU_CHO) * lvc_ecoli + FORM_MOSU_CHO * lvc_cho + etalvc)
     vp <- exp(lvp + etalvp)
     vmax <- exp(lvmax + etalvmax)
-    vmax_exp_kdes <- exp(lvmax_exp_kdes) * (1 + e_cd4_abs_vmax_exp_kdes * (CD4_ABS - 2134))
+    vmax_exp_kdes <- exp(lvmax_exp_kdes) * (1 + cov_cd4_abs_vmax_exp_kdes * (CD4_ABS - 2134))
     km <- exp(lkm)
 
     # Eq. (1) and Figure 1, t = time since the first dose

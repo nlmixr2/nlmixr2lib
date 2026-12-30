@@ -230,19 +230,19 @@ Yoo_2009_cilostazol <- function() {
     ltlag <- log(0.565);   label("Absorption lag time Tlag (h)")                                                   # Yoo 2009 Table 3, TV(TLag)
 
     # ===== CYP3A5 covariate effects on CL/F (Yoo 2009 final-model equation) =====
-    # Linear-fractional form: CL/F = TVCL * (1 + e_*1/*3 * G_HET +
-    # e_*3/*3 * G_MUT + e_IM * G_IM + e_PM * G_PM) where the
+    # Linear-fractional form: CL/F = TVCL * (1 + cov_*1/*3 * G_HET +
+    # cov_*3/*3 * G_MUT + e_IM * G_IM + e_PM * G_PM) where the
     # G_HET / G_MUT / G_IM / G_PM are paired binary indicators
     # (Methods 'Covariates analysis' equation for categorical
     # covariates; final equation reproduced in Results just below
     # Table 3). Reference combination: CYP3A5*1/*1 + CYP2C19 EM
     # (typical CL/F = 12.8 L/h).
-    e_cyp3a5_star1_het_cl <- -0.223; label("Fractional change in CL/F for CYP3A5*1/*3 heterozygote (unitless)")           # Yoo 2009 Table 3, CL/F theta *1/*3
-    e_cyp3a5_star3_hom_cl <- -0.407; label("Fractional change in CL/F for CYP3A5*3/*3 homozygous nonexpresser (unitless)")  # Yoo 2009 Table 3, CL/F theta *3/*3
+    cov_cyp3a5_star1_het_cl <- -0.223; label("Fractional change in CL/F for CYP3A5*1/*3 heterozygote (unitless)")           # Yoo 2009 Table 3, CL/F theta *1/*3
+    cov_cyp3a5_star3_hom_cl <- -0.407; label("Fractional change in CL/F for CYP3A5*3/*3 homozygous nonexpresser (unitless)")  # Yoo 2009 Table 3, CL/F theta *3/*3
 
     # ===== CYP2C19 covariate effects on CL/F =====
-    e_cyp2c19_im_cl       <- -0.147; label("Fractional change in CL/F for CYP2C19 intermediate metabolizer (unitless)")    # Yoo 2009 Table 3, CL/F theta IMs
-    e_cyp2c19_pm_cl       <- -0.272; label("Fractional change in CL/F for CYP2C19 poor metabolizer (unitless)")            # Yoo 2009 Table 3, CL/F theta PMs
+    cov_cyp2c19_im_cl       <- -0.147; label("Fractional change in CL/F for CYP2C19 intermediate metabolizer (unitless)")    # Yoo 2009 Table 3, CL/F theta IMs
+    cov_cyp2c19_pm_cl       <- -0.272; label("Fractional change in CL/F for CYP2C19 poor metabolizer (unitless)")            # Yoo 2009 Table 3, CL/F theta PMs
 
     # ===== Inter-individual variability (Yoo 2009 Table 3 OMEGA BLOCK) =====
     # Exponential (log-normal) model: X_i = TV(X) * exp(eta_i). The
@@ -288,10 +288,10 @@ Yoo_2009_cilostazol <- function() {
     q    <- exp(lq  + etalq)
     vp   <- exp(lvp + etalvp)
     cl   <- exp(lcl + etalcl) * (1 +
-              e_cyp3a5_star1_het_cl * CYP3A5_STAR1_HET +
-              e_cyp3a5_star3_hom_cl * cyp3a5_star3_hom +
-              e_cyp2c19_im_cl       * CYP2C19_IM +
-              e_cyp2c19_pm_cl       * CYP2C19_PM)
+              cov_cyp3a5_star1_het_cl * CYP3A5_STAR1_HET +
+              cov_cyp3a5_star3_hom_cl * cyp3a5_star3_hom +
+              cov_cyp2c19_im_cl       * CYP2C19_IM +
+              cov_cyp2c19_pm_cl       * CYP2C19_PM)
 
     # ----- 3. Micro-constants -----
     kel <- cl / vc

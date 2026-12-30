@@ -15,12 +15,12 @@ LHostis_2023_gefitinib_qsp <- function() {
     "ddeath",
     "depthum",
     "dprolif",
-    "e_braf",
-    "e_kras",
-    "e_metamp",
-    "e_metmut",
-    "e_metmutamp",
-    "e_pik3ca",
+    "cov_braf",
+    "cov_kras",
+    "cov_metamp",
+    "cov_metmut",
+    "cov_metmutamp",
+    "cov_pik3ca",
     "gcd",
     "gcp",
     "lagpref",
@@ -304,13 +304,13 @@ LHostis_2023_gefitinib_qsp <- function() {
     lv_h <- fixed(log(1845.3)); label("Human V/F reference at 70 kg (L)") # Gefitinib.ant appVGefitinibHumanBWRef = 1845.3 L
     lk1e_h <- fixed(log(2.4e-5)); label("Human plasma->tumour transfer k1e reference (1/h)") # Gefitinib.ant k1eGefitinibHumanRef = 2.4e-5 1/h
     lk0e_h <- fixed(log(0.049)); label("Human tumour-tissue elimination k0e reference (1/h)") # Gefitinib.ant k0eGefitinibHumanRef = 0.049 1/h
-    e_old_cl <- fixed(0.759); label("CL/F multiplier for age >= 65 years (unitless)") # Gefitinib.ant 0.759^isOld
-    e_cypind_cl <- fixed(1.82); label("CL/F multiplier for concomitant CYP3A4 inducer (unitless)") # Gefitinib.ant 1.82^isCYPInducer
-    e_agp_cl <- fixed(-0.502); label("AAG power exponent on CL/F (unitless)") # Gefitinib.ant (agp/121)^-0.502
-    e_agp_vc <- fixed(-0.447); label("AAG power exponent on V/F (unitless)") # Gefitinib.ant (agp/121)^-0.447
-    e_bw_cl <- fixed(0.5); label("Body-weight power exponent on human CL/F (unitless)") # Gefitinib.ant (bw/70)^0.5
-    e_bw_vc <- fixed(0.75); label("Body-weight power exponent on human V/F (unitless)") # Gefitinib.ant (bw/70)^0.75
-    e_bw_kab <- fixed(-0.25); label("Body-weight power exponent on kab, k1e, k0e (unitless)") # Gefitinib.ant (bw/70)^-0.25
+    cov_old_cl <- fixed(0.759); label("CL/F multiplier for age >= 65 years (unitless)") # Gefitinib.ant 0.759^isOld
+    cov_cypind_cl <- fixed(1.82); label("CL/F multiplier for concomitant CYP3A4 inducer (unitless)") # Gefitinib.ant 1.82^isCYPInducer
+    cov_agp_cl <- fixed(-0.502); label("AAG power exponent on CL/F (unitless)") # Gefitinib.ant (agp/121)^-0.502
+    cov_agp_vc <- fixed(-0.447); label("AAG power exponent on V/F (unitless)") # Gefitinib.ant (agp/121)^-0.447
+    cov_bw_cl <- fixed(0.5); label("Body-weight power exponent on human CL/F (unitless)") # Gefitinib.ant (bw/70)^0.5
+    cov_bw_vc <- fixed(0.75); label("Body-weight power exponent on human V/F (unitless)") # Gefitinib.ant (bw/70)^0.75
+    cov_bw_kab <- fixed(-0.25); label("Body-weight power exponent on kab, k1e, k0e (unitless)") # Gefitinib.ant (bw/70)^-0.25
     lfunbtt_h <- fixed(log(0.0379840883798)); label("Human unbound fraction in tumour tissue fu,tt (fraction)") # Gefitinib.ant funboundHuman 0.05 x scalingUnboundTumorHuman 0.75968176759654
     lmw <- fixed(log(446.9)); label("Gefitinib molar mass (g/mol)") # Gefitinib.ant mmGefitinib = 446.9 g/mol
     lvtis <- fixed(log(0.0251)); label("Tumour-tissue distribution volume (L)") # Gefitinib.ant TumorTissue = 0.0251 L
@@ -360,12 +360,12 @@ LHostis_2023_gefitinib_qsp <- function() {
     lkakt <- fixed(log(411000)); label("AKT activation rate constant reference (1/(mol/L)/s)") # EgfrPathway.ant kaAktRef = 411000
     lkdakt <- fixed(log(2100000)); label("AKT deactivation rate constant reference (1/(mol/L)/s)") # EgfrPathway.ant kdaAktRef = 2.1e6
     latp <- fixed(log(0.001)); label("ATP concentration (mol/L)") # EgfrPathway.ant atpConc = 0.001
-    e_kras <- fixed(98); label("KRAS-mutation factor reducing RAS deactivation (unitless)") # EgfrPathway.ant impactOfKRASEgfrPathwayMutated = 98
-    e_braf <- fixed(10); label("BRAF-mutation factor on MEK activation (unitless)") # EgfrPathway.ant impactOfBRAFEgfrPathwayMutated = 10
-    e_pik3ca <- fixed(2.7); label("PIK3CA-mutation factor on PIP phosphorylation (unitless)") # EgfrPathway.ant impactOfPIK3CAEgfrPathwayMutated = 2.7
-    e_metmut <- fixed(0.87); label("MET-mutation factor on MET deactivation (unitless)") # EgfrPathway.ant impactOfMETMutated = 0.87
-    e_metmutamp <- fixed(3.7); label("MET-mutation copy-number factor on total MET (unitless)") # EgfrPathway.ant impactOfMETMutatedOnAmplification = 3.7
-    e_metamp <- fixed(12); label("MET-amplification factor on total MET (unitless)") # EgfrPathway.ant impactOfMETAmplified = 12
+    cov_kras <- fixed(98); label("KRAS-mutation factor reducing RAS deactivation (unitless)") # EgfrPathway.ant impactOfKRASEgfrPathwayMutated = 98
+    cov_braf <- fixed(10); label("BRAF-mutation factor on MEK activation (unitless)") # EgfrPathway.ant impactOfBRAFEgfrPathwayMutated = 10
+    cov_pik3ca <- fixed(2.7); label("PIK3CA-mutation factor on PIP phosphorylation (unitless)") # EgfrPathway.ant impactOfPIK3CAEgfrPathwayMutated = 2.7
+    cov_metmut <- fixed(0.87); label("MET-mutation factor on MET deactivation (unitless)") # EgfrPathway.ant impactOfMETMutated = 0.87
+    cov_metmutamp <- fixed(3.7); label("MET-mutation copy-number factor on total MET (unitless)") # EgfrPathway.ant impactOfMETMutatedOnAmplification = 3.7
+    cov_metamp <- fixed(12); label("MET-amplification factor on total MET (unitless)") # EgfrPathway.ant impactOfMETAmplified = 12
 
     # ---- Gefitinib EGFR isoform Ki / ATP Km (mol/L; SI A.6.3, EgfrPathway.ant) ----
     lki_del19 <- fixed(log(8.33e-10)); label("Gefitinib Ki, EGFR Del19 (mol/L)") # EgfrPathway.ant kiGefitinibExon19 = 8.33e-10
@@ -431,20 +431,20 @@ LHostis_2023_gefitinib_qsp <- function() {
     # ================= Gefitinib PK (per day) =================
     refbw <- exp(lrefbw_pk)
     # human branch
-    kab_h <- exp(lkab_h) * (bw_kg / refbw)^e_bw_kab
+    kab_h <- exp(lkab_h) * (bw_kg / refbw)^cov_bw_kab
     isOld <- (AGE >= 65)
-    cl_h <- exp(lcl_h) * (bw_kg / refbw)^e_bw_cl * e_old_cl^isOld *
-      e_cypind_cl^CONMED_CYP3A4_IND * (agp_mgdl / exp(lagpref))^e_agp_cl
-    v_h <- exp(lv_h) * (bw_kg / refbw)^e_bw_vc * (agp_mgdl / exp(lagpref))^e_agp_vc
-    k1e_h <- exp(lk1e_h) * (bw_kg / refbw)^e_bw_kab
-    k0e_h <- exp(lk0e_h) * (bw_kg / refbw)^e_bw_kab
+    cl_h <- exp(lcl_h) * (bw_kg / refbw)^cov_bw_cl * cov_old_cl^isOld *
+      cov_cypind_cl^CONMED_CYP3A4_IND * (agp_mgdl / exp(lagpref))^cov_agp_cl
+    v_h <- exp(lv_h) * (bw_kg / refbw)^cov_bw_vc * (agp_mgdl / exp(lagpref))^cov_agp_vc
+    k1e_h <- exp(lk1e_h) * (bw_kg / refbw)^cov_bw_kab
+    k0e_h <- exp(lk0e_h) * (bw_kg / refbw)^cov_bw_kab
     # mouse branch
     refbwm <- exp(lrefbw_mouse)
-    kab_x <- exp(lkab_x) * (bw_kg / refbwm)^e_bw_kab
-    cl_x <- exp(lcl_x) * (bw_kg / refbwm)^e_bw_vc
+    kab_x <- exp(lkab_x) * (bw_kg / refbwm)^cov_bw_kab
+    cl_x <- exp(lcl_x) * (bw_kg / refbwm)^cov_bw_vc
     v_x <- exp(lv_x) * (bw_kg / refbwm)
-    k1e_x <- exp(lk1e_x) * (bw_kg / refbwm)^e_bw_kab
-    k0e_x <- exp(lk0e_x) * (bw_kg / refbwm)^e_bw_kab
+    k1e_x <- exp(lk1e_x) * (bw_kg / refbwm)^cov_bw_kab
+    k0e_x <- exp(lk0e_x) * (bw_kg / refbwm)^cov_bw_kab
     # pick scale (mouse xenograft vs human; in vitro uses human-type refs but
     # has no systemic PK and is dosed as a tissue concentration directly)
     kab <- (SPECIES_MOUSE * kab_x + (1 - SPECIES_MOUSE) * kab_h) * 24
@@ -494,16 +494,16 @@ LHostis_2023_gefitinib_qsp <- function() {
     kmetR <- exp(lkmet)
     kdmetR <- exp(lkdmet)
     hgf <- exp(lhgf)
-    metamp_drv <- TUM_MET_MUT * e_metmutamp + (1 - TUM_MET_MUT) * 1
+    metamp_drv <- TUM_MET_MUT * cov_metmutamp + (1 - TUM_MET_MUT) * 1
     mettot_s <- exp(lmettot) * metamp_drv
-    mettot_r <- exp(lmettot) * (TUM_RES_MET_AMP * e_metamp + (1 - TUM_RES_MET_AMP) * metamp_drv)
-    kdmet_eff <- kdmetR * (TUM_MET_MUT * e_metmut + (1 - TUM_MET_MUT) * 1)
+    mettot_r <- exp(lmettot) * (TUM_RES_MET_AMP * cov_metamp + (1 - TUM_RES_MET_AMP) * metamp_drv)
+    kdmet_eff <- kdmetR * (TUM_MET_MUT * cov_metmut + (1 - TUM_MET_MUT) * 1)
     metact_s <- mettot_s * kmetR * hgf / (kmetR * hgf + kdmet_eff)
     metact_r <- mettot_r * kmetR * hgf / (kmetR * hgf + kdmet_eff)
     # RAS (KRAS driver reduces deactivation in both clones)
     kraseg <- exp(lkraseg)
     krasmet <- exp(lkrasmet)
-    rasdeact <- exp(lkdras) / (TUM_KRAS_MUT * e_kras + (1 - TUM_KRAS_MUT) * 1)
+    rasdeact <- exp(lkdras) / (TUM_KRAS_MUT * cov_kras + (1 - TUM_KRAS_MUT) * 1)
     rastot <- exp(lrastot)
     rasact_s <- kraseg * egfr_s + krasmet * metact_s
     rasact_r <- kraseg * egfr_r + krasmet * metact_r
@@ -519,8 +519,8 @@ LHostis_2023_gefitinib_qsp <- function() {
     kmek <- exp(lkmek)
     kdmek <- exp(lkdmek)
     mektot <- exp(lmektot)
-    braf_s <- TUM_BRAF_MUT * e_braf + (1 - TUM_BRAF_MUT) * 1
-    braf_r <- TUM_RES_BRAF * e_braf + (1 - TUM_RES_BRAF) * braf_s
+    braf_s <- TUM_BRAF_MUT * cov_braf + (1 - TUM_BRAF_MUT) * 1
+    braf_r <- TUM_RES_BRAF * cov_braf + (1 - TUM_RES_BRAF) * braf_s
     mek_s <- mektot * kmek * raf_s * braf_s / (kmek * raf_s * braf_s + kdmek)
     mek_r <- mektot * kmek * raf_r * braf_r / (kmek * raf_r * braf_r + kdmek)
     # ERK -> proliferation signal
@@ -547,8 +547,8 @@ LHostis_2023_gefitinib_qsp <- function() {
     kdpip3 <- exp(lkdpip3)
     piptot <- exp(lpiptot)
     pten <- exp(lpten)
-    pik_s <- TUM_PIK3CA_MUT * e_pik3ca + (1 - TUM_PIK3CA_MUT) * 1
-    pik_r <- TUM_RES_PIK3CA * e_pik3ca + (1 - TUM_RES_PIK3CA) * pik_s
+    pik_s <- TUM_PIK3CA_MUT * cov_pik3ca + (1 - TUM_PIK3CA_MUT) * 1
+    pik_r <- TUM_RES_PIK3CA * cov_pik3ca + (1 - TUM_RES_PIK3CA) * pik_s
     pip3_s <- piptot * kpipp * pi3k_s * pik_s / (kpipp * pi3k_s * pik_s + kpipd * pten + kdpip3)
     pip3_r <- piptot * kpipp * pi3k_r * pik_r / (kpipp * pi3k_r * pik_r + kpipd * pten + kdpip3)
     # AKT -> death-inhibition signal
@@ -591,8 +591,8 @@ LHostis_2023_gefitinib_qsp <- function() {
     maxLiving <- isAngio * extraAngio + (1 - isAngio) * maxLivingDiff
     maxProlif <- isAngio * (extraAngio / prolivfrac) + (1 - isAngio) * (maxLivingDiff / prolivfrac)
 
-    kg <- exp(lkg) * (bw_kg / refbw)^e_bw_kab
-    kdnecr <- exp(lkdnecr) * (bw_kg / refbw)^e_bw_kab
+    kg <- exp(lkg) * (bw_kg / refbw)^cov_bw_kab
+    kdnecr <- exp(lkdnecr) * (bw_kg / refbw)^cov_bw_kab
     kdis <- (SPECIES_MOUSE * (10^logkdis_x) + (1 - SPECIES_MOUSE) * (10^logkdis_h)) * (bw_kg / refbwis)^0.75
     kmis <- (SPECIES_MOUSE * exp(lkmis_x) + (1 - SPECIES_MOUSE) * exp(lkmis_h)) * (bw_kg / refbwis)
     kibar <- (SPECIES_MOUSE * (10^logkibar_x) + (1 - SPECIES_MOUSE) * (10^logkibar_h)) * (bw_kg / refbwis)

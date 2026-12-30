@@ -100,8 +100,8 @@ Park_2016_imatinib <- function() {
 
     # Covariate effects: Park 2016 Table 5 covariate equations
     # Vc = theta2 * (Age/24)^theta9 and Q = theta4 * (Age/24)^theta10.
-    e_age_vc <- 0.312; label("Power exponent of AGE/24 on Vc/F (unitless)") # Table 5 theta9 Age on Vc = 0.312
-    e_age_q <- 0.531; label("Power exponent of AGE/24 on Q/F (unitless)") # Table 5 theta10 Age on Q = 0.531
+    cov_age_vc <- 0.312; label("Power exponent of AGE/24 on Vc/F (unitless)") # Table 5 theta9 Age on Vc = 0.312
+    cov_age_q <- 0.531; label("Power exponent of AGE/24 on Q/F (unitless)") # Table 5 theta10 Age on Q = 0.531
 
     # IIV: exponential model, variances from Park 2016 Table 5. The table
     # assigns omega33 = 0.129 to Vp and omega44 = 0.448 to Q (the abstract
@@ -129,9 +129,9 @@ Park_2016_imatinib <- function() {
   model({
     # Individual parameters (Pj = TVP * exp(eta), Methods p. 98).
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (AGE / 24)^e_age_vc
+    vc <- exp(lvc + etalvc) * (AGE / 24)^cov_age_vc
     vp <- exp(lvp + etalvp)
-    q <- exp(lq + etalq) * (AGE / 24)^e_age_q
+    q <- exp(lq + etalq) * (AGE / 24)^cov_age_q
 
     kamax <- exp(lkamax)
     ra <- exp(lra + etalra)

@@ -57,7 +57,7 @@ Figure 2 schematic.
 | `ltlag` (ALAG2) | log(0.91 h) | Table S1, theta9 |
 | `logitffo_mix1` | qlogis(1 - 0.50) | Table S1, theta8 (F2, prevalent first-order class) |
 | `logitffo_mix2` | qlogis(1 - 0.94) | Table S1, theta7 (F2, prevalent zero-order class) |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Table S1 parameter equations, reference weight 73 kg |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Table S1 parameter equations, reference weight 73 kg |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.878, 0.218, 0.12, 0.23 | Table S1, omega^2 of eta1-eta4 |
 | `propSd` | 0.15 | Table S1, theta10 with SIGMA(EPS1) = 1 FIX |
 | Two-compartment disposition, first-order elimination | n/a | Results 3.2; Figure 2 |

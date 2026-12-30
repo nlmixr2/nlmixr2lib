@@ -47,7 +47,7 @@ Valitalo_2017_ketorolac <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source NONMEM column is `MS` (male subject) with values inverted: SEXF = 1 - MS. The Valitalo 2017 typical-value parameters in Table 2 are reported for a 71-kg nonpregnant female (MS = 0, WAD = 0); to preserve those published structural values we apply the male-sex effect via (1 + e_sexf_cl * (1 - SEXF)) with e_sexf_cl = 0.363 (+36% CL in men vs women of the same body weight; Valitalo 2017 Table 2 final model). Effect applied identically to R- and S-enantiomer clearances.",
+      notes = "Source NONMEM column is `MS` (male subject) with values inverted: SEXF = 1 - MS. The Valitalo 2017 typical-value parameters in Table 2 are reported for a 71-kg nonpregnant female (MS = 0, WAD = 0); to preserve those published structural values we apply the male-sex effect via (1 + cov_sexf_cl * (1 - SEXF)) with cov_sexf_cl = 0.363 (+36% CL in men vs women of the same body weight; Valitalo 2017 Table 2 final model). Effect applied identically to R- and S-enantiomer clearances.",
       source_name = "MS"
     )
   )
@@ -109,13 +109,13 @@ Valitalo_2017_ketorolac <- function() {
     lvp2_s_enant <- log(3.3)   ; label("S-ketorolac deep peripheral volume for a 71-kg nonpregnant female (L)")  # Valitalo 2017 Table 2 final, V3_S = 3.3 (RSE 9.71%)
 
     # Allometric weight exponents (estimated; identical for both enantiomers).
-    e_wt_cl    <- 0.536  ; label("Body-weight allometric exponent on CL; shared between R- and S-enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WT_CL = 0.536 (RSE 36.5%)
-    e_wt_vc_vp <- 0.807  ; label("Body-weight allometric exponent shared across V1, V2, V3 of both enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WT_V = 0.807 (RSE 20.1%); applied to vc, vp, vp2 of both enantiomers in model() per Table 2 footnotes b and d.
+    cov_wt_cl    <- 0.536  ; label("Body-weight allometric exponent on CL; shared between R- and S-enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WT_CL = 0.536 (RSE 36.5%)
+    cov_wt_vc_vp <- 0.807  ; label("Body-weight allometric exponent shared across V1, V2, V3 of both enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WT_V = 0.807 (RSE 20.1%); applied to vc, vp, vp2 of both enantiomers in model() per Table 2 footnotes b and d.
 
     # Categorical covariate effects (proportional, applied identically to both enantiomers).
-    e_preg_cl    <- 0.554 ; label("Proportional CL increase for woman at delivery (vs nonpregnant); applied to both enantiomers (unitless)")    # Valitalo 2017 Table 2 final, WAD_CL = 0.554 (RSE 20.4%)
-    e_sexf_cl    <- 0.363 ; label("Proportional CL increase for males vs nonpregnant females of the same body weight; applied via (1 - SEXF) and shared between enantiomers (unitless)")  # Valitalo 2017 Table 2 final, MS_CL = 0.363 (RSE 30.5%); source MS = 1 - SEXF.
-    e_preg_vc_vp <- 0.273 ; label("Proportional volume increase (V1, V2, V3) for woman at delivery (vs nonpregnant); applied to both enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WAD_V = 0.273 (RSE 35.6%); applied uniformly to vc, vp, vp2 of both enantiomers in model().
+    cov_preg_cl    <- 0.554 ; label("Proportional CL increase for woman at delivery (vs nonpregnant); applied to both enantiomers (unitless)")    # Valitalo 2017 Table 2 final, WAD_CL = 0.554 (RSE 20.4%)
+    cov_sexf_cl    <- 0.363 ; label("Proportional CL increase for males vs nonpregnant females of the same body weight; applied via (1 - SEXF) and shared between enantiomers (unitless)")  # Valitalo 2017 Table 2 final, MS_CL = 0.363 (RSE 30.5%); source MS = 1 - SEXF.
+    cov_preg_vc_vp <- 0.273 ; label("Proportional volume increase (V1, V2, V3) for woman at delivery (vs nonpregnant); applied to both enantiomers (unitless)")  # Valitalo 2017 Table 2 final, WAD_V = 0.273 (RSE 35.6%); applied uniformly to vc, vp, vp2 of both enantiomers in model().
 
     # IIV variances (omega^2; the paper reports omega = SD in Valitalo 2017 Table 2).
     # Independent etas per parameter; the V eta is shared across V1, V2, V3 of the
@@ -152,29 +152,29 @@ Valitalo_2017_ketorolac <- function() {
     # Shared covariate factors. WT is allometric (power form); PREG and SEXF
     # apply linearly (1 + coef * indicator). SEXF has reference category 0
     # (male), so the male-vs-nonpregnant-female effect is applied via
-    # (1 + e_sexf_cl * (1 - SEXF)), preserving the paper's published structural
+    # (1 + cov_sexf_cl * (1 - SEXF)), preserving the paper's published structural
     # values for a 71-kg nonpregnant female.
-    cov_wt_cl    <- (WT / wt_ref)^e_wt_cl
-    cov_wt_vc_vp <- (WT / wt_ref)^e_wt_vc_vp
-    cov_cat_cl   <- (1 + e_preg_cl    * PREG) * (1 + e_sexf_cl * (1 - SEXF))
-    cov_cat_v    <- (1 + e_preg_vc_vp * PREG)
+    mult_wt_cl    <- (WT / wt_ref)^cov_wt_cl
+    mult_wt_vc_vp <- (WT / wt_ref)^cov_wt_vc_vp
+    cov_cat_cl   <- (1 + cov_preg_cl    * PREG) * (1 + cov_sexf_cl * (1 - SEXF))
+    cov_cat_v    <- (1 + cov_preg_vc_vp * PREG)
 
     # R-ketorolac individual parameters. The single eta on volumes (etalvc_r_enant)
     # is reused across vc_r_enant, vp_r_enant, vp2_r_enant per Methods (joint volume IIV).
-    cl_r_enant  <- exp(lcl_r_enant  + etalcl_r_enant) * cov_wt_cl    * cov_cat_cl
-    vc_r_enant  <- exp(lvc_r_enant  + etalvc_r_enant) * cov_wt_vc_vp * cov_cat_v
+    cl_r_enant  <- exp(lcl_r_enant  + etalcl_r_enant) * mult_wt_cl    * cov_cat_cl
+    vc_r_enant  <- exp(lvc_r_enant  + etalvc_r_enant) * mult_wt_vc_vp * cov_cat_v
     q_r_enant   <- exp(lq_r_enant)
-    vp_r_enant  <- exp(lvp_r_enant  + etalvc_r_enant) * cov_wt_vc_vp * cov_cat_v
+    vp_r_enant  <- exp(lvp_r_enant  + etalvc_r_enant) * mult_wt_vc_vp * cov_cat_v
     q2_r_enant  <- exp(lq2_r_enant)
-    vp2_r_enant <- exp(lvp2_r_enant + etalvc_r_enant) * cov_wt_vc_vp * cov_cat_v
+    vp2_r_enant <- exp(lvp2_r_enant + etalvc_r_enant) * mult_wt_vc_vp * cov_cat_v
 
     # S-ketorolac individual parameters (same covariate structure, separate etas).
-    cl_s_enant  <- exp(lcl_s_enant  + etalcl_s_enant) * cov_wt_cl    * cov_cat_cl
-    vc_s_enant  <- exp(lvc_s_enant  + etalvc_s_enant) * cov_wt_vc_vp * cov_cat_v
+    cl_s_enant  <- exp(lcl_s_enant  + etalcl_s_enant) * mult_wt_cl    * cov_cat_cl
+    vc_s_enant  <- exp(lvc_s_enant  + etalvc_s_enant) * mult_wt_vc_vp * cov_cat_v
     q_s_enant   <- exp(lq_s_enant)
-    vp_s_enant  <- exp(lvp_s_enant  + etalvc_s_enant) * cov_wt_vc_vp * cov_cat_v
+    vp_s_enant  <- exp(lvp_s_enant  + etalvc_s_enant) * mult_wt_vc_vp * cov_cat_v
     q2_s_enant  <- exp(lq2_s_enant)
-    vp2_s_enant <- exp(lvp2_s_enant + etalvc_s_enant) * cov_wt_vc_vp * cov_cat_v
+    vp2_s_enant <- exp(lvp2_s_enant + etalvc_s_enant) * mult_wt_vc_vp * cov_cat_v
 
     # R-ketorolac micro-constants and three-compartment IV ODEs.
     kel_r_enant <- cl_r_enant / vc_r_enant

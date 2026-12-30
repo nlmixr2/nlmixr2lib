@@ -78,8 +78,8 @@ vandeVelde_2020_vincristine <- function() {
     lq <- log(34.2); label("Intercompartmental clearance per m^2 BSA, 1 h infusion (L/h/m^2)") # Table 2, Administration Type, IC-Cl = 34.2 L/hr/m2 (RSE 9.5%)
     lvp <- log(127.7); label("Peripheral volume per m^2 BSA, 1 h infusion (L/m^2)") # Table 2, Administration Type, V2 = 127.7 L/m2 (RSE 19.0%)
 
-    e_push_q <- 1.13; label("Effect of push injection on log intercompartmental clearance (unitless)") # Table 2, beta on IC-CL (push) = 1.13 (RSE 4.5%); exp(1.13) = 3.1 (Results 2.2)
-    e_push_vp <- 1.13; label("Effect of push injection on log peripheral volume (unitless)") # Table 2, beta on V2 (push) = 1.13 (RSE 19.1%); exp(1.13) = 3.1 (Results 2.2)
+    cov_push_q <- 1.13; label("Effect of push injection on log intercompartmental clearance (unitless)") # Table 2, beta on IC-CL (push) = 1.13 (RSE 4.5%); exp(1.13) = 3.1 (Results 2.2)
+    cov_push_vp <- 1.13; label("Effect of push injection on log peripheral volume (unitless)") # Table 2, beta on V2 (push) = 1.13 (RSE 19.1%); exp(1.13) = 3.1 (Results 2.2)
 
     # Monolix omega (SD of the log-normal random effect), printed under a 'CV%' header; variance = omega^2
     etalcl ~ 0.2704 # Table 2, IIV Cl = 0.52 (RSE 16.9%); 0.52^2
@@ -97,8 +97,8 @@ vandeVelde_2020_vincristine <- function() {
 
     cl <- exp(lcl + etalcl) * BSA
     vc <- exp(lvc + etalvc) * BSA
-    q <- exp(lq + etalq + e_push_q * push) * BSA
-    vp <- exp(lvp + etalvp + e_push_vp * push) * BSA
+    q <- exp(lq + etalq + cov_push_q * push) * BSA
+    vp <- exp(lvp + etalvp + cov_push_vp * push) * BSA
 
     kel <- cl / vc
     k12 <- q / vc

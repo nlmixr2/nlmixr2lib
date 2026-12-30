@@ -29,7 +29,7 @@ Gewitz_2021_rifapentine_ttp <- function() {
       units = "ug*h/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-subject, time-fixed; individual steady-state AUC0-24 from the Savic 2017 one-compartment popPK model (modellib('Savic_2017_rifapentine')). Enters as t50 * (1 - e_auc_t50 * AUC_RIFAPENTINE / 1000); the divisor is the maintainers' identification from Table 3. Observed 5th and 95th percentiles 169.81 and 689.63 ug*h/mL (Table 3 footnote).",
+      notes = "Per-subject, time-fixed; individual steady-state AUC0-24 from the Savic 2017 one-compartment popPK model (modellib('Savic_2017_rifapentine')). Enters as t50 * (1 - cov_auc_t50 * AUC_RIFAPENTINE / 1000); the divisor is the maintainers' identification from Table 3. Observed 5th and 95th percentiles 169.81 and 689.63 ug*h/mL (Table 3 footnote).",
       source_name = "AUC (PK_meas)"
     ),
     REGION_AFRICA = list(
@@ -140,12 +140,12 @@ Gewitz_2021_rifapentine_ttp <- function() {
     lalpha <- log(0.866); label("Logistic rate of change of TTP with time on treatment (1/week)") # Table 2 final rifapentine 'Time effect 0.866 (6)'
     lt50 <- log(8.86); label("Time on treatment at half of the TTP rise at zero AUC, reference covariates (week)") # Table 2 final rifapentine 'Time shift 8.86 (5)'
 
-    e_auc_t50 <- 0.301; label("Linear AUC0-24 effect on the time to half-maximum, AUC entered in mg*h/mL (mL/(mg*h))") # Table 2 final rifapentine 'Slope 0.301 (32)'; Supplementary Table 1 t_shift = t_shift,pop * (1 - beta * PK_meas)
+    cov_auc_t50 <- 0.301; label("Linear AUC0-24 effect on the time to half-maximum, AUC entered in mg*h/mL (mL/(mg*h))") # Table 2 final rifapentine 'Slope 0.301 (32)'; Supplementary Table 1 t_shift = t_shift,pop * (1 - beta * PK_meas)
 
     # Covariate effects, multiplicative factors relative to the reference level.
-    e_nonafrica_t50 <- 0.866; label("Non-African study site on the time to half-maximum (unitless)") # Table 2 'Time shift: African site, No = 0.866 (28)'
-    e_smear_low_t50 <- 0.797; label("Smear grade 1+ or negative on the time to half-maximum (unitless)") # Table 2 'Time shift: smear grade, 1+ or 0 = 0.797 (16)'
-    e_cough_nonproductive_none_t50 <- 0.849; label("Non-productive or no cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, Nonproductive or no cough = 0.849 (34)'
+    cov_nonafrica_t50 <- 0.866; label("Non-African study site on the time to half-maximum (unitless)") # Table 2 'Time shift: African site, No = 0.866 (28)'
+    cov_smear_low_t50 <- 0.797; label("Smear grade 1+ or negative on the time to half-maximum (unitless)") # Table 2 'Time shift: smear grade, 1+ or 0 = 0.797 (16)'
+    cov_cough_nonproductive_none_t50 <- 0.849; label("Non-productive or no cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, Nonproductive or no cough = 0.849 (34)'
 
     # IIV printed as %CV (Table 2 footnote c); omega^2 = log(1 + CV^2).
     etalalpha ~ 0.23851 # Table 2 final rifapentine 'Time effect' IIV 51.9% CV: log(1 + 0.519^2)
@@ -159,10 +159,10 @@ Gewitz_2021_rifapentine_ttp <- function() {
     rmax <- exp(lrmax)
     alpha <- exp(lalpha + etalalpha)
     t50 <- exp(lt50 + etalt50) *
-      (1 - e_auc_t50 * AUC_RIFAPENTINE / 1000) *
-      e_nonafrica_t50^(1 - REGION_AFRICA) *
-      e_smear_low_t50^SPUTUM_SMEAR_LOW *
-      e_cough_nonproductive_none_t50^(COUGH_NONPRODUCTIVE + COUGH_NONE)
+      (1 - cov_auc_t50 * AUC_RIFAPENTINE / 1000) *
+      cov_nonafrica_t50^(1 - REGION_AFRICA) *
+      cov_smear_low_t50^SPUTUM_SMEAR_LOW *
+      cov_cough_nonproductive_none_t50^(COUGH_NONPRODUCTIVE + COUGH_NONE)
 
     # Supplementary Table 1, shifted logistic: t_assay = t_base +
     # (t_max - t_base) / (1 + exp(-alpha * (t_treatment - t_shift))).

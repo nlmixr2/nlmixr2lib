@@ -95,10 +95,10 @@ Xie_2002_irinotecan_diarrhea_irinotecan <- function() {
     logitstep1 <- 1.23; label("Increment from logit P(grade <= 0) to logit P(grade <= 1) (unitless)") # Table V irinotecan 'Intercept, m = 2' = -1.23 (SE 0.19), sign-flipped
     logitstep2 <- 1.69; label("Increment from logit P(grade <= 1) to logit P(grade <= 2) (unitless)") # Table V irinotecan 'Intercept, m = 3' = -1.69 (SE 0.31), sign-flipped
     logitstep3 <- 1.16; label("Increment from logit P(grade <= 2) to logit P(grade <= 3) (unitless)") # Table V irinotecan 'Intercept, m = 4' = -1.16 (SE 0.49), sign-flipped
-    e_auc_logit <- 4.26e-5; label("Increase in every cumulative logit of P(grade >= m) per ng*h/mL of irinotecan AUC(0-60) (mL/(ng*h))") # Table V irinotecan 'Slope' = 4.26E-05 (SE 2.0E-05); Table IV dOFV -4.29, P = .04
+    cov_auc_logit <- 4.26e-5; label("Increase in every cumulative logit of P(grade >= m) per ng*h/mL of irinotecan AUC(0-60) (mL/(ng*h))") # Table V irinotecan 'Slope' = 4.26E-05 (SE 2.0E-05); Table IV dOFV -4.29, P = .04
   })
   model({
-    eff <- e_auc_logit * AUC_IRINOTECAN
+    eff <- cov_auc_logit * AUC_IRINOTECAN
 
     # Cumulative logits of P(grade >= m), m = 1..4
     logit_ge1 <- -logite0 + eff

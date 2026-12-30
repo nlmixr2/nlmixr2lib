@@ -50,7 +50,7 @@ tissue samples (one per patient, taken at prostate removal) were analysed.
 |---|---|---|
 | Structure | 2-compartment, unbound serum | Results Section 2; Methods Section 4.3 |
 | `lcl` (CL at CLcr 69 mL/min) | 25.8 L/h | Table 2, theta1 |
-| `e_crcl_cl` | 0.735 | Table 2, theta2; Results equation CL = 25.8 x (CLcr/69)^0.735 |
+| `cov_crcl_cl` | 0.735 | Table 2, theta2; Results equation CL = 25.8 x (CLcr/69)^0.735 |
 | `lvc` | 44.3 L | Table 2, theta3 |
 | `lq` | 44.0 L/h | Table 2, theta4 |
 | `lvp` | 52.2 L | Table 2, theta5 |

@@ -56,13 +56,13 @@ The table below collects the entries in one place.
 |----------------------|-------|-----------------|
 | `lcl` (CL/F at reference subject) | 38.4 L/h | Table 3, Study population Estimate column, Tacrolimus CL/F row |
 | `lvc` (nominal central volume; not estimated) | fixed 1000 L | Methods, Population modelling paragraph (steady-state-infusion approximation; V was not estimated by Passey 2011; the 1000 L value is a numerically stable placeholder that cancels at steady state) |
-| `e_dpt_6_10_cl` (CL/F factor, days 6-10) | 0.86 | Table 3, 6-10 DPT row |
-| `e_dpt_11_180_cl` (CL/F factor, days 11-180) | 0.71 | Table 3, 11-180 DPT row |
-| `e_cyp3a5_het_cl` (CL/F factor, CYP3A5*1/*3) | 1.70 | Table 3, CYP3A5*1/*3 row (bootstrap median 1.69; abstract equation uses 1.69; see Assumptions and deviations) |
-| `e_cyp3a5_hom_cl` (CL/F factor, CYP3A5*1/*1) | 2.00 | Table 3, CYP3A5*1/*1 row |
-| `e_steroid_spare_cl` (CL/F factor, steroid-sparing centre) | 0.70 | Table 3, Steroid sparing centre row |
-| `e_age_cl` (power exponent on Age/50) | -0.40 | Table 3, (Age/50) row |
-| `e_ccb_cl` (CL/F factor, concomitant CCB) | 0.94 | Table 3, CCB use row |
+| `cov_dpt_6_10_cl` (CL/F factor, days 6-10) | 0.86 | Table 3, 6-10 DPT row |
+| `cov_dpt_11_180_cl` (CL/F factor, days 11-180) | 0.71 | Table 3, 11-180 DPT row |
+| `cov_cyp3a5_het_cl` (CL/F factor, CYP3A5*1/*3) | 1.70 | Table 3, CYP3A5*1/*3 row (bootstrap median 1.69; abstract equation uses 1.69; see Assumptions and deviations) |
+| `cov_cyp3a5_hom_cl` (CL/F factor, CYP3A5*1/*1) | 2.00 | Table 3, CYP3A5*1/*1 row |
+| `cov_steroid_spare_cl` (CL/F factor, steroid-sparing centre) | 0.70 | Table 3, Steroid sparing centre row |
+| `cov_age_cl` (power exponent on Age/50) | -0.40 | Table 3, (Age/50) row |
+| `cov_ccb_cl` (CL/F factor, concomitant CCB) | 0.94 | Table 3, CCB use row |
 | IIV CL/F (omega^2 = log(0.401^2 + 1) = 0.149) | 40.1% CV | Table 3, IIV for CL/F row |
 | Additive residual error SD | 3.19 ng/mL | Table 3, RUV additive SD row |
 | Steady-state regression form: Cobs = (dose-rate) / (CL/F) | - | Methods, Population modelling paragraph (steady-state-infusion approximation justified by the ~12 h tacrolimus half-life relative to the q12h / qd dosing interval) |

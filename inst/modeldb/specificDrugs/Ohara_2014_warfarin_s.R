@@ -133,8 +133,8 @@ Ohara_2014_warfarin_s <- function() {
 
     # Covariate effects on CL(S) -- multiplicative, per Shi 2024 Table 3 footnote b:
     #   CL(S) = 0.24 * 0.543^CYP2C9*3 * (BSA_individual / 1.74)^2.14
-    e_cyp2c9s3_cl <- 0.543 ; label("CL(S) ratio in CYP2C9*3 carriers vs *1/*1 (unitless)")  # Ohara 2014 Table 2 (95% CI 0.374, 0.712); Shi 2024 Table 3
-    e_bsa_cl      <- 2.14  ; label("Power exponent for BSA on CL(S) (unitless)")            # Ohara 2014 Table 2 (95% CI 1.12, 3.16); Shi 2024 Table 3
+    cov_cyp2c9s3_cl <- 0.543 ; label("CL(S) ratio in CYP2C9*3 carriers vs *1/*1 (unitless)")  # Ohara 2014 Table 2 (95% CI 0.374, 0.712); Shi 2024 Table 3
+    cov_bsa_cl      <- 2.14  ; label("Power exponent for BSA on CL(S) (unitless)")            # Ohara 2014 Table 2 (95% CI 1.12, 3.16); Shi 2024 Table 3
 
     # =====================================================================
     # PD-1: normal prothrombin (NPT) indirect response, synthesis inhibition
@@ -146,8 +146,8 @@ Ohara_2014_warfarin_s <- function() {
 
     # Covariate effects on IC50 -- multiplicative, per Shi 2024 Table 3 footnote c:
     #   IC50 = 0.0725 * 2.07^VKORC1*2 * 1.30^CYP4F2*3
-    e_vkorc1_ic50 <- 2.07 ; label("IC50 ratio in VKORC1 -1639G carriers vs -1639AA (unitless)")  # Ohara 2014 Table 2 (95% CI 1.58, 2.56); Shi 2024 Table 3
-    e_cyp4f2_ic50 <- 1.30 ; label("IC50 ratio in CYP4F2*3 carriers vs *1/*1 (unitless)")         # Ohara 2014 Table 2 (95% CI 1.07, 1.53); Shi 2024 Table 3
+    cov_vkorc1_ic50 <- 2.07 ; label("IC50 ratio in VKORC1 -1639G carriers vs -1639AA (unitless)")  # Ohara 2014 Table 2 (95% CI 1.58, 2.56); Shi 2024 Table 3
+    cov_cyp4f2_ic50 <- 1.30 ; label("IC50 ratio in CYP4F2*3 carriers vs *1/*1 (unitless)")         # Ohara 2014 Table 2 (95% CI 1.07, 1.53); Shi 2024 Table 3
 
     # =====================================================================
     # PD-2: INR from fractional NPT depletion
@@ -158,7 +158,7 @@ Ohara_2014_warfarin_s <- function() {
 
     # Covariate effect on lambda -- exponential, per Shi 2024 Table 3 footnote d:
     #   lambda = 3.48 * exp(0.00588 * (NPT0_individual - 119))
-    e_npt0_lambda <- 0.00588 ; label("Exponential coefficient for baseline NPT on lambda (L/mg)")  # Ohara 2014 Table 2 (95% CI 0.00304, 0.00872); Shi 2024 Table 3
+    cov_npt0_lambda <- 0.00588 ; label("Exponential coefficient for baseline NPT on lambda (L/mg)")  # Ohara 2014 Table 2 (95% CI 0.00304, 0.00872); Shi 2024 Table 3
 
     # =====================================================================
     # Inter-individual variability -- exponential on all four estimated
@@ -196,14 +196,14 @@ Ohara_2014_warfarin_s <- function() {
     # -----------------------------------------------------------------
     ka <- exp(lka)
     vc <- exp(lvc)
-    cl <- exp(lcl + etalcl) * e_cyp2c9s3_cl^cyp2c9s3Carrier * (BSA / 1.74)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * cov_cyp2c9s3_cl^cyp2c9s3Carrier * (BSA / 1.74)^cov_bsa_cl
 
-    ic50 <- exp(lic50 + etalic50) * e_vkorc1_ic50^vkorc1gCarrier * e_cyp4f2_ic50^cyp4f2tCarrier
+    ic50 <- exp(lic50 + etalic50) * cov_vkorc1_ic50^vkorc1gCarrier * cov_cyp4f2_ic50^cyp4f2tCarrier
     kout <- exp(lkout + etalkout)
     imax <- exp(limax)
 
     inrmax <- exp(linrmax)
-    lambda <- exp(llambda + etallambda) * exp(e_npt0_lambda * (NPT_BASE - 119))
+    lambda <- exp(llambda + etallambda) * exp(cov_npt0_lambda * (NPT_BASE - 119))
 
     # -----------------------------------------------------------------
     # 3. Micro-constants

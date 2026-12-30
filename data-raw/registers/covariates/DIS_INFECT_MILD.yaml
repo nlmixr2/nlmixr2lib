@@ -29,7 +29,7 @@ notes: 'Oriented on the mild category (1 = mild) so that the source coding and i
   a widening of that entry. Distinct from [[DIS_INFECT_ACTIVE]] (any active infection
   episode vs none) and from the type-of-infection cohort indicators such as `DIS_BACTEREMIA`
   and `DIS_HABP`. Covariate-effect naming drops the `DIS_` prefix per the `DIS_CANCER`
-  -> `e_cancer_*` convention: `e_infect_mild_<param>`. Ratified by the maintainers
+  -> `cov_cancer_*` convention: `cov_infect_mild_<param>`. Ratified by the maintainers
   2026-11-06.'
 gloss: canonical for mild-infection indication category, cross-infection-type severity
   grouping

@@ -93,9 +93,9 @@ MorentinGutierrez_2019_AZD7687_human <- function() {
     lq <- log(50.8); label("Apparent distributional clearance CLD (L/h)") # Suppl Table 1 tvCLD = 50.8 L/hr
     lvp <- log(136.8); label("Apparent peripheral volume V2 (L)") # Suppl Table 1 tvV2 = 136.8 L
 
-    e_wt_cl <- 1.05; label("Power exponent of body weight on CL (unitless)") # Suppl Table 1 dCLdWeight = 1.05
-    e_wt_vc <- 1.18; label("Power exponent of body weight on V1 (unitless)") # Suppl Table 1 dV1dWeight = 1.18
-    e_wt_vp <- 1.89; label("Power exponent of body weight on V2 (unitless)") # Suppl Table 1 dV2dWeight = 1.89
+    cov_wt_cl <- 1.05; label("Power exponent of body weight on CL (unitless)") # Suppl Table 1 dCLdWeight = 1.05
+    cov_wt_vc <- 1.18; label("Power exponent of body weight on V1 (unitless)") # Suppl Table 1 dV1dWeight = 1.18
+    cov_wt_vp <- 1.89; label("Power exponent of body weight on V2 (unitless)") # Suppl Table 1 dV2dWeight = 1.89
 
     # Plasma TAG PK/PD -- Supplementary Table 4 (also main Table 1)
     ltlag_tg <- log(1.63); label("Lag time of meal TAG absorption TlagTAG (h)") # Suppl Table 4 tvTlagTAG = 1.63 hr
@@ -104,7 +104,7 @@ MorentinGutierrez_2019_AZD7687_human <- function() {
     lrbase_tg <- log(97.8); label("Baseline plasma TAG R0 (mg/dL)") # Suppl Table 4 tvR0 = 97.8 mg/dL
     lkout_tg <- log(0.70); label("Fractional turnover rate of plasma TAG kout (1/h)") # Suppl Table 4 tvkout = 0.70 1/hr
     lic50_tg <- log(0.0078); label("Free AZD7687 concentration giving 50% inhibition of meal TAG input IC50 (umol/L)") # Suppl Table 4 tvIC50 = 0.0078 umol/L
-    e_bmi_rbase_tg <- 1.28; label("Power exponent of BMI on R0 (unitless)") # Suppl Table 4 dR0dBMI = 1.28
+    cov_bmi_rbase_tg <- 1.28; label("Power exponent of BMI on R0 (unitless)") # Suppl Table 4 dR0dBMI = 1.28
 
     # IIV: log-normal; reported as %CV, converted with omega^2 = log(CV^2 + 1)
     etalcl + etalvc ~ c(
@@ -128,10 +128,10 @@ MorentinGutierrez_2019_AZD7687_human <- function() {
   model({
     # AZD7687 PK; body weight centred at the analysis mean (Suppl S1 eqs 1-3)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 85.3)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 85.3)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 85.3)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 85.3)^cov_wt_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 85.3)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 85.3)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -147,7 +147,7 @@ MorentinGutierrez_2019_AZD7687_human <- function() {
     tlag_tg <- exp(ltlag_tg)
     ka_tg <- exp(lka_tg + etalka_tg)
     vc_tg <- exp(lvc_tg + etalvc_tg)
-    rbase_tg <- exp(lrbase_tg + etalrbase_tg) * (BMI / 27.5)^e_bmi_rbase_tg
+    rbase_tg <- exp(lrbase_tg + etalrbase_tg) * (BMI / 27.5)^cov_bmi_rbase_tg
     kout_tg <- exp(lkout_tg + etalkout_tg)
     ic50_tg <- exp(lic50_tg + etalic50_tg)
 

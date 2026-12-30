@@ -72,7 +72,7 @@ str(ui$population)
 | `lk_central_elf` | 0.99 1/h | Table S1 `KCELF` |
 | `lk_elf_central` | 2.99 1/h | Table S1 `KELFC` |
 | `lfdepot` (fasted bioavailability) | 0.557 | Supplement Results equation `BIO = 0.557 x 1.83^FASTING x exp(eta3 + kappa)` |
-| `e_fed_fdepot` | 1.83 | Table S1 `BIO(FASTING)` |
+| `cov_fed_fdepot` | 1.83 | Table S1 `BIO(FASTING)` |
 | `etalka` | 0.839 | Table S1 omega2 Ka |
 | `etalk_central_elf` | 0.47 | Table S1 omega2 KCELF |
 | `etalfdepot` | 0 (fixed) | eta3 appears in the BIO equation; no Table S1 row |

@@ -53,7 +53,7 @@ Jaworowicz_2006_levalbuterol <- function() {
         "Used as the pediatric-vs-adult switch on absorption rate Ka:",
         "Adult subjects (>= 12 years) have Ka = 6.28 1/h; pediatric",
         "subjects (< 12 years) have Ka = 3.08 1/h. Encoded as a",
-        "multiplicative log-ratio effect e_child_ka on lka."
+        "multiplicative log-ratio effect cov_child_ka on lka."
       ),
       source_name = "PED"
     )
@@ -101,7 +101,7 @@ Jaworowicz_2006_levalbuterol <- function() {
     # = -0.7126 (rounded to 4 d.p.).
     lka         <- log(6.28)
     label("Adult (>= 12 years) absorption rate constant ka (1/h)")        # Table 2: Ka adults = 6.28 1/h (%SEM 7.8)
-    e_child_ka  <- log(3.08 / 6.28)
+    cov_child_ka  <- log(3.08 / 6.28)
     label("Log-ratio effect of CHILD on lka; pediatric vs adult (unitless)")          # Table 2: Ka pediatrics = 3.08 1/h (%SEM 15.4); log(3.08/6.28) = -0.7126
 
     # --- Apparent clearance: linear-additive WT scaling --------------
@@ -110,13 +110,13 @@ Jaworowicz_2006_levalbuterol <- function() {
     # EXP(ETA) on CL with TVCL constructed inside the structural model).
     lcl         <- log(59.1)
     label("Apparent clearance intercept at WT = 74.8 kg (L/h)")             # Table 2: CL/F = 59.1 L/h (%SEM 14.6); Equation 1 intercept
-    e_wt_cl     <- 0.477
+    cov_wt_cl     <- 0.477
     label("Linear-additive WT effect on CL/F; above 74.8 kg (L/h/kg)")   # Table 2: slope = 0.477 L/h/kg (%SEM 26.4); Equation 1 slope
 
     # --- Apparent central volume: power WT scaling -------------------
     lvc         <- log(527)
     label("Apparent central volume reference at WT = 74.8 kg (L)")           # Table 2: Vc/F = 527 L (%SEM 6.5); Equation 2 reference
-    e_wt_vc     <- 0.361
+    cov_wt_vc     <- 0.361
     label("Power exponent of WT on Vc/F (unitless)")                         # Table 2: WT exponent = 0.361 (%SEM 27.2); Equation 2 exponent
 
     # --- Peripheral disposition --------------------------------------
@@ -175,15 +175,15 @@ Jaworowicz_2006_levalbuterol <- function() {
     # Individual PK parameters.
     # Ka splits adult vs pediatric via the CHILD indicator; the IIV is
     # shared (etalka) and uses the adult-cohort variance.
-    ka          <- exp(lka + e_child_ka * CHILD + etalka)
+    ka          <- exp(lka + cov_child_ka * CHILD + etalka)
 
     # Apparent clearance: linear-additive WT scaling around 74.8 kg.
     # IIV multiplies the WT-adjusted typical value (exponential-error
     # model with the structural TVCL inside the multiplication).
-    cl          <- (exp(lcl) + e_wt_cl * (WT - 74.8)) * exp(etalcl)
+    cl          <- (exp(lcl) + cov_wt_cl * (WT - 74.8)) * exp(etalcl)
 
     # Apparent central volume: power WT scaling around 74.8 kg.
-    vc          <- exp(lvc + etalvc) * (WT / 74.8)^e_wt_vc
+    vc          <- exp(lvc + etalvc) * (WT / 74.8)^cov_wt_vc
 
     # Peripheral volume and inter-compartmental clearance: no WT effect
     # reported; Q has no IIV.

@@ -91,9 +91,9 @@ er_models |>
   knitr::kable(caption = "The ten exposure-response models from Zhu 2019.")
 ```
 
-The logistic models return `prob_<endpoint> = expit(logit_ref + e_auc_logit *
+The logistic models return `prob_<endpoint> = expit(logit_ref + cov_auc_logit *
 AUC)`; the Cox models return the hazard ratio versus placebo, `hr =
-exp(e_auc_haz * AUC)`. A Cox regression leaves the baseline hazard
+exp(cov_auc_haz * AUC)`. A Cox regression leaves the baseline hazard
 unspecified, so no survivor function is available.
 
 # Source trace
@@ -102,8 +102,8 @@ unspecified, so no survivor function is available.
 |---|---|---|
 | Logistic form `logit(P) = alpha + beta * AUC` | -- | Equation beneath Table S2; Methods, E-R analysis (R `glm`, binomial, logit link) |
 | Cox form `lambda(t) = lambda0(t) * exp(beta * AUC)` | -- | Equation beneath Table S1 |
-| `logit_ref`, `e_auc_logit` (8 logistic models) | see table below | Table S2 |
-| `e_auc_haz` (2 Cox models) | -0.0000739 (actual dose), -0.0000488 (nominal) | Table S1 |
+| `logit_ref`, `cov_auc_logit` (8 logistic models) | see table below | Table S2 |
+| `cov_auc_haz` (2 Cox models) | -0.0000739 (actual dose), -0.0000488 (nominal) | Table S1 |
 | Exposure unit, ng\*h/mL | -- | x-axis of Figures 3 and S3 |
 | Exposure definitions | -- | Methods, Response and exposure data; Additional exploratory E-R analysis |
 | Dose-intensity model form (Eqs. 1-2) | -- | Methods, DI modeling |
@@ -117,23 +117,23 @@ unspecified, so no survivor function is available.
 pub <- tibble::tribble(
   ~model, ~param, ~est, ~se, ~lo, ~hi,
   "diarrhea_grade2", "logit_ref", -3.04, 0.363, -3.81, -2.38,
-  "diarrhea_grade2", "e_auc_logit", 0.000769, 0.000133, 0.000521, 0.00104,
+  "diarrhea_grade2", "cov_auc_logit", 0.000769, 0.000133, 0.000521, 0.00104,
   "diarrhea_grade2_nominal", "logit_ref", -2.94, 0.354, -3.69, -2.29,
-  "diarrhea_grade2_nominal", "e_auc_logit", 0.000669, 0.000120, 0.000444, 0.000917,
+  "diarrhea_grade2_nominal", "cov_auc_logit", 0.000669, 0.000120, 0.000444, 0.000917,
   "diarrhea_grade3", "logit_ref", -4.56, 0.689, -6.12, -3.38,
-  "diarrhea_grade3", "e_auc_logit", 0.000798, 0.000235, 0.000362, 0.00130,
+  "diarrhea_grade3", "cov_auc_logit", 0.000798, 0.000235, 0.000362, 0.00130,
   "diarrhea_grade3_nominal", "logit_ref", -4.38, 0.661, -5.87, -3.24,
-  "diarrhea_grade3_nominal", "e_auc_logit", 0.000640, 0.000204, 0.000259, 0.00107,
+  "diarrhea_grade3_nominal", "cov_auc_logit", 0.000640, 0.000204, 0.000259, 0.00107,
   "rash_grade2", "logit_ref", -5.53, 0.840, -7.45, -4.10,
-  "rash_grade2", "e_auc_logit", 0.00112, 0.000251, 0.000669, 0.00167,
+  "rash_grade2", "cov_auc_logit", 0.00112, 0.000251, 0.000669, 0.00167,
   "rash_grade2_nominal", "logit_ref", -5.73, 0.932, -7.89, -4.17,
-  "rash_grade2_nominal", "e_auc_logit", 0.00107, 0.000251, 0.000627, 0.00163,
+  "rash_grade2_nominal", "cov_auc_logit", 0.00107, 0.000251, 0.000627, 0.00163,
   "rash_grade3", "logit_ref", -6.04, 0.984, -8.32, -4.40,
-  "rash_grade3", "e_auc_logit", 0.00118, 0.000282, 0.000684, 0.00181,
+  "rash_grade3", "cov_auc_logit", 0.00118, 0.000282, 0.000684, 0.00181,
   "rash_grade3_nominal", "logit_ref", -6.47, 1.16, -9.19, -4.57,
-  "rash_grade3_nominal", "e_auc_logit", 0.00119, 0.000300, 0.000673, 0.00187,
-  "rpfs", "e_auc_haz", -0.0000739, 0.0000619, -0.000195, 0.0000473,
-  "rpfs_nominal", "e_auc_haz", -0.0000488, 0.0000549, -0.000156, 0.0000588
+  "rash_grade3_nominal", "cov_auc_logit", 0.00119, 0.000300, 0.000673, 0.00187,
+  "rpfs", "cov_auc_haz", -0.0000739, 0.0000619, -0.000195, 0.0000473,
+  "rpfs_nominal", "cov_auc_haz", -0.0000488, 0.0000549, -0.000156, 0.0000588
 ) |>
   dplyr::mutate(model = paste0("Zhu_2019_ipatasertib_", model))
 
@@ -292,8 +292,8 @@ abiraterone; day 14 of once-daily dosing).
 pk_full <- rxode2::rxode(readModelDb("Yoshida_2021_ipatasertib"))
 th <- setNames(pk_full$iniDf$est, pk_full$iniDf$name)
 pk <- rxode2::zeroRe(pk_full)
-auc_per_mg_typ <- 1000 * exp(th[["lfdepot"]]) * (1 + th[["e_md_fdepot"]]) /
-  (exp(th[["lcl"]]) * (1 + th[["e_abi_cl"]]))
+auc_per_mg_typ <- 1000 * exp(th[["lfdepot"]]) * (1 + th[["cov_md_fdepot"]]) /
+  (exp(th[["lcl"]]) * (1 + th[["cov_abi_cl"]]))
 
 doses_pk <- c(200, 400)
 dose_times <- seq(0, 13 * 24, by = 24)

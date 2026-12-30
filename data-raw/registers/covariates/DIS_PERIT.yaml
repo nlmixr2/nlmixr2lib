@@ -15,7 +15,7 @@ source_aliases:
 - alias: Peritonitis
   note: '`Peritonitis` -- used in `Taubert_2016_linezolid.R` (Taubert 2016 patient-group-1
     baseline indicator; peritonitis = 1 multiplies Vc by 1.53, encoded inside `model`
-    as a log-additive shift `e_dis_perit_vc = log(1.53)` per Taubert 2016 page 5256
+    as a log-additive shift `cov_dis_perit_vc = log(1.53)` per Taubert 2016 page 5256
     covariate-model equation).'
   from: bullet
 example_models: Taubert_2016_linezolid.R

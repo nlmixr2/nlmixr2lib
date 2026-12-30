@@ -212,7 +212,7 @@ Moein_2026_crohns_sescd <- function() {
 
     # ----- End-of-induction dropout (logistic regression) -----
     logitp_dropout <- 4.36; label("Logit of the probability of not entering maintenance at a CDAI change of 0 from baseline (unitless)")  # Table 1 'Intercept Dropout End of Induction' = 4.36 (90% CI 3.661, 5.251); THETA(43)
-    e_score_cdai_delta_p_dropout <- 0.0607; label("Change in the dropout logit per CDAI point of change from baseline at end of induction (unitless)")  # Table 1 'Slope Dropout End of Induction' = 0.0607 (90% CI 0.050, 0.073); THETA(44)
+    cov_score_cdai_delta_p_dropout <- 0.0607; label("Change in the dropout logit per CDAI point of change from baseline at end of induction (unitless)")  # Table 1 'Slope Dropout End of Induction' = 0.0607 (90% CI 0.050, 0.073); THETA(44)
 
     # ----- Interindividual variability (variances; NONMEM $OMEGA) -----
     # One baseline random effect per segment, shared by its four items.
@@ -430,7 +430,7 @@ Moein_2026_crohns_sescd <- function() {
 
     # End-of-induction dropout: probability that a subject does not
     # enter the maintenance phase, from the CDAI change at week 14.
-    prob_dropout <- expit(logitp_dropout + e_score_cdai_delta_p_dropout * SCORE_CDAI_DELTA)
+    prob_dropout <- expit(logitp_dropout + cov_score_cdai_delta_p_dropout * SCORE_CDAI_DELTA)
     prob_continue <- 1 - prob_dropout
 
     # Ordinal endpoints. rxode2 numbers the categories 1-4; category k is

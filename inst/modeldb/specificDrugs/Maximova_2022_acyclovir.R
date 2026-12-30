@@ -67,11 +67,11 @@ Maximova_2022_acyclovir <- function() {
 
     # Allometric exponents: printed in the Table 2 footnote equations
     # with no estimate, SE or bootstrap interval, so held fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Table 2 footnote (WGT/27.8)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V (unitless)") # Table 2 footnote (WGT/27.8)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Table 2 footnote (WGT/27.8)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V (unitless)") # Table 2 footnote (WGT/27.8)^1
 
     # Power effect of Schwartz eGFR on CL.
-    e_crcl_cl <- 1.627; label("Power exponent of eGFR on CL, (CRCL/209.4)^e_crcl_cl (unitless)") # Table 2 EGFR on CL = 1.627 (SE 0.269)
+    cov_crcl_cl <- 1.627; label("Power exponent of eGFR on CL, (CRCL/209.4)^cov_crcl_cl (unitless)") # Table 2 EGFR on CL = 1.627 (SE 0.269)
 
     # Inter-individual variability (log-normal), Table 2 reported as CV%;
     # omega^2 = log(1 + CV^2).
@@ -100,8 +100,8 @@ Maximova_2022_acyclovir <- function() {
     # Individual parameters (Table 2 footnote equations, with the printed
     # '+' signs read as multiplication and the eta superscripts as
     # exponentials -- see vignette Assumptions).
-    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 209.4)^e_crcl_cl * (WT / 27.8)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 27.8)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 209.4)^cov_crcl_cl * (WT / 27.8)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 27.8)^cov_wt_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

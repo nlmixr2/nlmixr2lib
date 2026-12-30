@@ -355,14 +355,14 @@ Gaffney_2026_niraparib <- function() {
     #      the binary prandial-state covariate enters as a fractional change,
     #      Pki = theta_k * (1 + theta_j)^Xij, i.e. theta_k * (1 + theta_j * Xij)
     #      for a 0/1 indicator (both forms printed on page 4).
-    e_alb_cl     <- 0.742;  label("Power exponent on (ALB / 40 g/L) for CL/F (unitless)")      # Table 3 CL/F ~ ALBBL exponent 0.742 (RSE 11.8%; bootstrap 0.734, 95% CI 0.567-0.923)
-    e_alp_cl     <- -0.074; label("Power exponent on (ALP / 83 U/L) for CL/F (unitless)")      # Table 3 CL/F ~ ALPBL exponent -0.074 (RSE 18.4%; bootstrap -0.0756, 95% CI -0.118 to -0.0383)
-    e_crcl_cl    <- 0.287;  label("Power exponent on (CRCL / 82.37 mL/min) for CL/F (unitless)") # Table 3 CL/F ~ CrCLBL exponent 0.287 (RSE 8.9%; bootstrap 0.286, 95% CI 0.241-0.337)
-    e_alb_vc     <- 0.363;  label("Power exponent on (ALB / 40 g/L) for Vc/F (unitless)")      # Table 3 Vc/F ~ ALBBL exponent 0.363 (RSE 28.6%; bootstrap 0.369, 95% CI 0.11-0.609)
-    e_wt_vc      <- 0.577;  label("Power exponent on (WT / 70 kg) for Vc/F (unitless)")        # Table 3 Vc/F ~ WTBL exponent 0.577 (RSE 11.7%; bootstrap 0.58, 95% CI 0.455-0.697)
-    e_alb_vp     <- 1.02;   label("Power exponent on (ALB / 40 g/L) for Vp1/F (unitless)")     # Table 3 Vp1/F ~ ALBBL exponent 1.02 (RSE 13.7%; bootstrap 1.01, 95% CI 0.643-1.37)
-    e_fed_fdepot <- 0.236;  label("Fractional change in F1 when dosed fed (unitless)")         # Table 3 F1 ~ fed fractional change 0.236 (RSE 9.6%; bootstrap 0.231, 95% CI 0.156-0.333)
-    e_fed_mtt    <- 1.15;   label("Fractional change in MTT when dosed fed (unitless)")        # Table 3 MTT ~ fed fractional change 1.15 (RSE 2.7%; bootstrap 1.2, 95% CI 0.641-1.82)
+    cov_alb_cl     <- 0.742;  label("Power exponent on (ALB / 40 g/L) for CL/F (unitless)")      # Table 3 CL/F ~ ALBBL exponent 0.742 (RSE 11.8%; bootstrap 0.734, 95% CI 0.567-0.923)
+    cov_alp_cl     <- -0.074; label("Power exponent on (ALP / 83 U/L) for CL/F (unitless)")      # Table 3 CL/F ~ ALPBL exponent -0.074 (RSE 18.4%; bootstrap -0.0756, 95% CI -0.118 to -0.0383)
+    cov_crcl_cl    <- 0.287;  label("Power exponent on (CRCL / 82.37 mL/min) for CL/F (unitless)") # Table 3 CL/F ~ CrCLBL exponent 0.287 (RSE 8.9%; bootstrap 0.286, 95% CI 0.241-0.337)
+    cov_alb_vc     <- 0.363;  label("Power exponent on (ALB / 40 g/L) for Vc/F (unitless)")      # Table 3 Vc/F ~ ALBBL exponent 0.363 (RSE 28.6%; bootstrap 0.369, 95% CI 0.11-0.609)
+    cov_wt_vc      <- 0.577;  label("Power exponent on (WT / 70 kg) for Vc/F (unitless)")        # Table 3 Vc/F ~ WTBL exponent 0.577 (RSE 11.7%; bootstrap 0.58, 95% CI 0.455-0.697)
+    cov_alb_vp     <- 1.02;   label("Power exponent on (ALB / 40 g/L) for Vp1/F (unitless)")     # Table 3 Vp1/F ~ ALBBL exponent 1.02 (RSE 13.7%; bootstrap 1.01, 95% CI 0.643-1.37)
+    cov_fed_fdepot <- 0.236;  label("Fractional change in F1 when dosed fed (unitless)")         # Table 3 F1 ~ fed fractional change 0.236 (RSE 9.6%; bootstrap 0.231, 95% CI 0.156-0.333)
+    cov_fed_mtt    <- 1.15;   label("Fractional change in MTT when dosed fed (unitless)")        # Table 3 MTT ~ fed fractional change 1.15 (RSE 2.7%; bootstrap 1.2, 95% CI 0.641-1.82)
 
     # ---- Interindividual variability. Table 3 reports each IIV as a CV%
     #      with the conversion stated in the table note: CV% =
@@ -397,19 +397,19 @@ Gaffney_2026_niraparib <- function() {
     #         written as 40 g/L; the ratio, and therefore the effect, is
     #         identical either way.
     cl <- exp(lcl + etalcl) *
-      (ALB / 40)^e_alb_cl *
-      (ALP / 83)^e_alp_cl *
-      (CRCL / 82.37)^e_crcl_cl
-    vc  <- exp(lvc + etalvc) * (ALB / 40)^e_alb_vc * (WT / 70)^e_wt_vc
+      (ALB / 40)^cov_alb_cl *
+      (ALP / 83)^cov_alp_cl *
+      (CRCL / 82.37)^cov_crcl_cl
+    vc  <- exp(lvc + etalvc) * (ALB / 40)^cov_alb_vc * (WT / 70)^cov_wt_vc
     q   <- exp(lq)
-    vp  <- exp(lvp) * (ALB / 40)^e_alb_vp
+    vp  <- exp(lvp) * (ALB / 40)^cov_alb_vp
     q2  <- exp(lq2)
     vp2 <- exp(lvp2 + etalvp2)
 
     # ---- 2. Absorption. The prandial-state effects are the categorical
     #         fractional-change form of page 4: P = theta_k * (1 + theta_j)
     #         when FED = 1 and theta_k when FED = 0.
-    mtt <- exp(lmtt + etalmtt) * (1 + e_fed_mtt * FED)
+    mtt <- exp(lmtt + etalmtt) * (1 + cov_fed_mtt * FED)
 
     # The absorption chain (Figure 3) is: oral dose -> Transit -> Transit ->
     # Transit -> Central, with the SAME first-order rate constant (the
@@ -421,7 +421,7 @@ Gaffney_2026_niraparib <- function() {
     # which is what pins Ka == ktr rather than a separate terminal rate.
     ktr <- 3 / mtt
 
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_fed_fdepot * FED)
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_fed_fdepot * FED)
 
     # ---- 3. Micro-constants.
     kel <- cl / vc

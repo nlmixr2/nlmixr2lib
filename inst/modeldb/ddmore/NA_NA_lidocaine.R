@@ -202,12 +202,12 @@ NA_NA_lidocaine <- function() {
     # GX elimination rate constant (kel_gx). Two typical-value baselines
     # depending on DLVL: THETA(4) for DLVL <= 2, THETA(5) for DLVL > 2.
     # The .ctl `T1K30 = P1*THETA(4) + (1-P1)*THETA(5)` selects the baseline
-    # additively, equivalent to `kel_gx_base = exp(lkel_gx + e_dlvl_high *
+    # additively, equivalent to `kel_gx_base = exp(lkel_gx + cov_dlvl_high *
     # DLVL_HIGH)` where the effect is on log scale. Final estimates from
     # the `.res` FINAL PARAMETER ESTIMATE block: TH 4 = 1.44, TH 5 = 2.07.
     lkel_gx <- log(1.44)
     label("Log typical-value GX elimination rate constant for DLVL <= 2 (1/time_unit)")  # `.res` FINAL TH 4 = 1.44E+00
-    e_dlvl_high_kel_gx <- log(2.07 / 1.44)
+    cov_dlvl_high_kel_gx <- log(2.07 / 1.44)
     label("Log fold-change in typical-value GX elimination rate constant for DLVL > 2 (unitless)")  # derived from `.res` FINAL TH 5 / TH 4 = 2.07 / 1.44
 
     # K30 (GX elimination) additive linear modifiers. Source applies these
@@ -219,18 +219,18 @@ NA_NA_lidocaine <- function() {
     #   T5K30 = T4K30 + (1-P7) * THETA(9)         ; BMI > 27.93
     #   TK30  = T5K30 + (1-P6) * THETA(10)        ; SGPT > 11
     # with `IF(...LE.0)...=0.0001` numerical floors at each intermediate
-    # step. Names follow the e_<cov>_<param> naming convention; values are
+    # step. Names follow the cov_<cov>_<param> naming convention; values are
     # the THETA estimates verbatim from the `.res` listing. Final values:
     # TH 6 = -0.529, TH 7 = -0.319, TH 8 = 0.853, TH 9 = 0.939, TH 10 = -0.492.
-    e_bil_kel_gx  <- -0.529
+    cov_bil_kel_gx  <- -0.529
     label("Additive linear modifier on typical-value GX rate constant when BIL > 0.53 (1/time_unit)")    # `.res` FINAL TH 6 = -5.29E-01
-    e_crcl_kel_gx <- -0.319
+    cov_crcl_kel_gx <- -0.319
     label("Additive linear modifier on typical-value GX rate constant when CRCL <= 52.7 (1/time_unit)")  # `.res` FINAL TH 7 = -3.19E-01
-    e_s1a2_kel_gx <-  0.853
+    cov_s1a2_kel_gx <-  0.853
     label("Additive linear modifier on typical-value GX rate constant when S1A2 == 3 (1/time_unit)")     # `.res` FINAL TH 8 = +8.53E-01
-    e_bmi_kel_gx  <-  0.939
+    cov_bmi_kel_gx  <-  0.939
     label("Additive linear modifier on typical-value GX rate constant when BMI > 27.93 (1/time_unit)")   # `.res` FINAL TH 9 = +9.39E-01
-    e_sgpt_kel_gx <- -0.492
+    cov_sgpt_kel_gx <- -0.492
     label("Additive linear modifier on typical-value GX rate constant when SGPT > 11 (1/time_unit)")     # `.res` FINAL TH 10 = -4.92E-01
 
     # 2,6-XYL elimination rate constant (kel_xyl). Two typical-value
@@ -238,13 +238,13 @@ NA_NA_lidocaine <- function() {
     # LDH > 195. `.res` FINAL TH 11 = 0.667, TH 12 = 0.410.
     lkel_xyl <- log(0.667)
     label("Log typical-value 2,6-xylidide elimination rate constant for LDH <= 195 (1/time_unit)")  # `.res` FINAL TH 11 = +6.67E-01
-    e_ldh_high_kel_xyl <- log(0.410 / 0.667)
+    cov_ldh_high_kel_xyl <- log(0.410 / 0.667)
     label("Log fold-change in typical-value 2,6-xylidide elimination rate constant for LDH > 195 (unitless)")  # derived from `.res` FINAL TH 12 / TH 11 = 0.410 / 0.667
 
     # K40 (2,6-XYL elimination) additive linear modifier for SGPT > 11.
     # Source applies on the linear scale: `TK40 = T1K40 + (1-P6)*THETA(13)`
     # with `IF(...LE.0)...=0.0001` floor. `.res` FINAL TH 13 = +0.229.
-    e_sgpt_kel_xyl <- 0.229
+    cov_sgpt_kel_xyl <- 0.229
     label("Additive linear modifier on typical-value 2,6-xylidide rate constant when SGPT > 11 (1/time_unit)")  # `.res` FINAL TH 13 = +2.29E-01
 
     # Lidocaine apparent central volume V1 (vc). Two typical-value
@@ -252,7 +252,7 @@ NA_NA_lidocaine <- function() {
     # DLVL > 2. `.res` FINAL TH 14 = 1.32E+03, TH 15 = 1.81E+03.
     lvc <- log(1320)
     label("Log lidocaine apparent central volume V1 for DLVL <= 2 (L)")  # `.res` FINAL TH 14 = +1.32E+03
-    e_dlvl_high_vc <- log(1810 / 1320)
+    cov_dlvl_high_vc <- log(1810 / 1320)
     label("Log fold-change in lidocaine apparent central volume V1 for DLVL > 2 (unitless)")  # derived from `.res` FINAL TH 15 / TH 14 = 1810 / 1320
 
     # Shared apparent volume of the three metabolite compartments (Vm).
@@ -324,30 +324,30 @@ NA_NA_lidocaine <- function() {
     #       order, with the `LE.0` floor at each intermediate step.
     # IIV is exponential around the typical value, K30 = TK30 * EXP(ETA1)
     # in the source; equivalently kel_gx = typ_kel_gx * exp(etalkel_gx).
-    typ1_kel_gx <- exp(lkel_gx + e_dlvl_high_kel_gx * DLVL_HIGH)
-    typ2_kel_gx <- typ1_kel_gx + e_bil_kel_gx  * BIL_HIGH
+    typ1_kel_gx <- exp(lkel_gx + cov_dlvl_high_kel_gx * DLVL_HIGH)
+    typ2_kel_gx <- typ1_kel_gx + cov_bil_kel_gx  * BIL_HIGH
     typ2_kel_gx <- max(typ2_kel_gx, 0.0001)
-    typ3_kel_gx <- typ2_kel_gx + e_crcl_kel_gx * CRCL_LOW
+    typ3_kel_gx <- typ2_kel_gx + cov_crcl_kel_gx * CRCL_LOW
     typ3_kel_gx <- max(typ3_kel_gx, 0.0001)
-    typ4_kel_gx <- typ3_kel_gx + e_s1a2_kel_gx * S1A2_IND
+    typ4_kel_gx <- typ3_kel_gx + cov_s1a2_kel_gx * S1A2_IND
     typ4_kel_gx <- max(typ4_kel_gx, 0.0001)
-    typ5_kel_gx <- typ4_kel_gx + e_bmi_kel_gx  * BMI_HIGH
+    typ5_kel_gx <- typ4_kel_gx + cov_bmi_kel_gx  * BMI_HIGH
     typ5_kel_gx <- max(typ5_kel_gx, 0.0001)
-    typ_kel_gx  <- typ5_kel_gx + e_sgpt_kel_gx * SGPT_HIGH
+    typ_kel_gx  <- typ5_kel_gx + cov_sgpt_kel_gx * SGPT_HIGH
     typ_kel_gx  <- max(typ_kel_gx, 0.0001)
     kel_gx      <- typ_kel_gx * exp(etalkel_gx)
 
     # 2,6-xylidide elimination rate constant kel_xyl. Build the typical
     # value by applying the LDH log-scale fold-change then the SGPT
     # additive modifier with the `LE.0` floor.
-    typ1_kel_xyl <- exp(lkel_xyl + e_ldh_high_kel_xyl * LDH_HIGH)
-    typ_kel_xyl  <- typ1_kel_xyl + e_sgpt_kel_xyl * SGPT_HIGH
+    typ1_kel_xyl <- exp(lkel_xyl + cov_ldh_high_kel_xyl * LDH_HIGH)
+    typ_kel_xyl  <- typ1_kel_xyl + cov_sgpt_kel_xyl * SGPT_HIGH
     typ_kel_xyl  <- max(typ_kel_xyl, 0.0001)
     kel_xyl      <- typ_kel_xyl * exp(etalkel_xyl)
 
     # Lidocaine apparent central volume V1 with DLVL log-fold-change and
     # log-normal IIV.
-    vc      <- exp(lvc + e_dlvl_high_vc * DLVL_HIGH + etalvc)
+    vc      <- exp(lvc + cov_dlvl_high_vc * DLVL_HIGH + etalvc)
     vc_megx <- exp(lvc_megx)
     vc_gx   <- exp(lvc_gx)
     vc_xyl  <- exp(lvc_xyl)

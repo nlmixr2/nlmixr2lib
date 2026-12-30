@@ -195,21 +195,21 @@ Abdelgawad_2022_rifampicin <- function() {
 
     # Allometric exponents, fixed (Methods: 'fixed power exponents of 0.75
     # for clearance and 1 for volume').
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL (unitless)") # control stream ALLMCLFFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)") # control stream ALLMVFFM = FFM/TVFFM
 
-    e_dbil_cl <- -0.333
+    cov_dbil_cl <- -0.333
     label("Exponent of the power effect of conjugated bilirubin on CL (unitless)") # Table 3 'Exponent of power relationship between Clearance and conjugated bilirubin' = -0.333 (-0.474 to -0.194); Results equation beta_BRC = -0.333
 
     # Patient-group absorption factor theta: ka_group = theta * ka and
     # MTT_group = MTT / theta (Results equations, Table 3 footnote d), so
     # the mean absorption time MTT + 1/ka is divided by theta and
     # theta = 1 / (1 + %difference in MAT / 100).
-    e_hosp_surv_ka <- 1 / 1.499
+    cov_hosp_surv_ka <- 1 / 1.499
     label("Factor multiplying ka and dividing MTT in hospitalized patients who survived (unitless)") # Table 3 '% difference in mean absorption time (MAT) for hospitalized survivors' = +49.9% (+2.80 to +80.9); 1/1.499 = 0.667
-    e_hosp_death_ka <- 1 / 2.54
+    cov_hosp_death_ka <- 1 / 2.54
     label("Factor multiplying ka and dividing MTT in hospitalized patients who died within 12 weeks (unitless)") # Table 3 '% difference in MAT for hospitalized deaths' = +154% (+63.9 to 351); 1/2.54 = 0.394
 
     # Random effects. Table 3 percentages are log-scale omega SDs: the
@@ -249,12 +249,12 @@ Abdelgawad_2022_rifampicin <- function() {
     # THETA(9) for hospitalized survivors, THETA(10) for hospitalized deaths).
     hosp_surv <- (1 - OUTPATIENT) * (1 - DEATH_WITHIN_12WK)
     hosp_death <- (1 - OUTPATIENT) * DEATH_WITHIN_12WK
-    patkamtt <- OUTPATIENT + hosp_surv * e_hosp_surv_ka + hosp_death * e_hosp_death_ka
+    patkamtt <- OUTPATIENT + hosp_surv * cov_hosp_surv_ka + hosp_death * cov_hosp_death_ka
 
     # Covariate effects on CL and V.
-    allm_cl <- (FFM / 43.5)^e_ffm_cl
-    allm_v <- (FFM / 43.5)^e_ffm_vc
-    dbil_cl <- (DBIL / 6)^e_dbil_cl
+    allm_cl <- (FFM / 43.5)^cov_ffm_cl
+    allm_v <- (FFM / 43.5)^cov_ffm_vc
+    dbil_cl <- (DBIL / 6)^cov_dbil_cl
 
     # Individual parameters.
     cl <- exp(lcl + etalcl) * allm_cl * dbil_cl

@@ -243,18 +243,18 @@ Casanova_2025_eribulin <- function() {
     # Allometric weight scaling exponents (fixed canonical 0.75 / 1 per
     # Supplementary Table 5 equations, reported without RSE/CI).
     # =========================================================================
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)")  # Supplementary Table 5: CL equation (WGT/67)^0.75
-    e_wt_q   <- fixed(0.75); label("Allometric exponent of WT on Q2 (unitless)")  # Supplementary Table 5: Q2 equation (WGT/67)^0.75
-    e_wt_q2  <- fixed(0.75); label("Allometric exponent of WT on Q3 (unitless)")  # Supplementary Table 5: Q3 equation (WGT/67)^0.75
-    e_wt_vc  <- fixed(1);    label("Allometric exponent of WT on V1 (unitless)")  # Supplementary Table 5: V1 equation (WGT/67)
-    e_wt_vp  <- fixed(1);    label("Allometric exponent of WT on V2 (unitless)")  # Supplementary Table 5: V2 equation (WGT/67)
-    e_wt_vp2 <- fixed(1);    label("Allometric exponent of WT on V3 (unitless)")  # Supplementary Table 5: V3 equation (WGT/67)
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)")  # Supplementary Table 5: CL equation (WGT/67)^0.75
+    cov_wt_q   <- fixed(0.75); label("Allometric exponent of WT on Q2 (unitless)")  # Supplementary Table 5: Q2 equation (WGT/67)^0.75
+    cov_wt_q2  <- fixed(0.75); label("Allometric exponent of WT on Q3 (unitless)")  # Supplementary Table 5: Q3 equation (WGT/67)^0.75
+    cov_wt_vc  <- fixed(1);    label("Allometric exponent of WT on V1 (unitless)")  # Supplementary Table 5: V1 equation (WGT/67)
+    cov_wt_vp  <- fixed(1);    label("Allometric exponent of WT on V2 (unitless)")  # Supplementary Table 5: V2 equation (WGT/67)
+    cov_wt_vp2 <- fixed(1);    label("Allometric exponent of WT on V3 (unitless)")  # Supplementary Table 5: V3 equation (WGT/67)
 
     # =========================================================================
     # Estimated covariate effects on CL -- Casanova 2025 Supplementary Table 5
     # =========================================================================
-    e_alb_cl   <-  0.734; label("Power exponent of ALB on CL (unitless)")    # Supplementary Table 5: Theta_ALB = 0.734 (16.1% RSE, 95% CI 0.503-0.965)
-    e_tbili_cl <- -0.143; label("Power exponent of TBILI on CL (unitless)")  # Supplementary Table 5: Theta_BILI = -0.143 (33.7% RSE, 95% CI -0.237 to -0.0485)
+    cov_alb_cl   <-  0.734; label("Power exponent of ALB on CL (unitless)")    # Supplementary Table 5: Theta_ALB = 0.734 (16.1% RSE, 95% CI 0.503-0.965)
+    cov_tbili_cl <- -0.143; label("Power exponent of TBILI on CL (unitless)")  # Supplementary Table 5: Theta_BILI = -0.143 (33.7% RSE, 95% CI -0.237 to -0.0485)
 
     # =========================================================================
     # Inter-individual variability -- Casanova 2025 Supplementary Table 5
@@ -283,12 +283,12 @@ Casanova_2025_eribulin <- function() {
 
     # 2. Individual PK parameters (Supplementary Table 5).
     wt_ratio <- WT / 67
-    cl  <- exp(lcl  + etalcl)  * wt_ratio^e_wt_cl * (alb_gdl / 4.1)^e_alb_cl * (tbili_mgdl / 0.43)^e_tbili_cl
-    vc  <- exp(lvc  + etalvc)  * wt_ratio^e_wt_vc
-    q   <- exp(lq)             * wt_ratio^e_wt_q
-    vp  <- exp(lvp)            * wt_ratio^e_wt_vp
-    q2  <- exp(lq2  + etalq2)  * wt_ratio^e_wt_q2
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vp2
+    cl  <- exp(lcl  + etalcl)  * wt_ratio^cov_wt_cl * (alb_gdl / 4.1)^cov_alb_cl * (tbili_mgdl / 0.43)^cov_tbili_cl
+    vc  <- exp(lvc  + etalvc)  * wt_ratio^cov_wt_vc
+    q   <- exp(lq)             * wt_ratio^cov_wt_q
+    vp  <- exp(lvp)            * wt_ratio^cov_wt_vp
+    q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_q2
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vp2
 
     # 3. Micro-rate constants for the three-compartment mammillary system
     #    (NONMEM ADVAN11 TRANS4 structure extending Majid 2014; note that the

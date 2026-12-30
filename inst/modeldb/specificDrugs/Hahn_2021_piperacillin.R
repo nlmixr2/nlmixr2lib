@@ -278,13 +278,13 @@ Hahn_2021_piperacillin <- function() {
     # Table 2 Theta_Q = 17.2 L/h (RSE 22%; bootstrap median 14.53, 95% CI 7.318-23.92)
 
     # ===== Covariate effects (Hahn 2021 Table 2 and Results equations) =====
-    e_ecmo_cl <- -0.092
+    cov_ecmo_cl <- -0.092
     label("Fractional change in the CL intercept on ECMO (unitless)")
     # Table 2 Theta_ECMO = -0.092 (RSE 33%; bootstrap median -0.099, 95% CI -0.170 to -0.020)
-    e_crcl_cl <- 0.115
+    cov_crcl_cl <- 0.115
     label("Additive CL slope per mL/min of CrCL above 54.7 mL/min (L/h/(mL/min))")
     # Table 2 Theta_CrCL = 0.115 (RSE 17%; bootstrap median 0.120, 95% CI 0.051-0.166)
-    e_crrt_vc <- 1.46
+    cov_crrt_vc <- 1.46
     label("Fractional increase in V1 on CVVHDF (unitless)")
     # Table 2 Theta_CVVHDF = 1.46 (RSE 40%; bootstrap median 1.837, 95% CI 0.076-5.257)
 
@@ -305,9 +305,9 @@ Hahn_2021_piperacillin <- function() {
     # ----- Individual PK parameters (Hahn 2021 Results equations) -----
     # CL = 9.4 * (1 - 0.092 * ECMO) + [0.115 * (CrCL - 54.7)], with the
     # exponential eta applied to the whole typical value.
-    cl <- (exp(lcl) * (1 + e_ecmo_cl * ECMO_STATUS) + e_crcl_cl * (CRCL - 54.7)) * exp(etalcl)
+    cl <- (exp(lcl) * (1 + cov_ecmo_cl * ECMO_STATUS) + cov_crcl_cl * (CRCL - 54.7)) * exp(etalcl)
     # V1 = 6.56 * (1 + 1.46 * CVVHDF)
-    vc <- exp(lvc + etalvc) * (1 + e_crrt_vc * RRT_CRRT_STATUS)
+    vc <- exp(lvc + etalvc) * (1 + cov_crrt_vc * RRT_CRRT_STATUS)
     # V2 = 14.2; Q = 17.2
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

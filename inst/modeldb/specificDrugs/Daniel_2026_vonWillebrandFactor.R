@@ -35,7 +35,7 @@ Daniel_2026_vonWillebrandFactor <- function() {
   )
   dosing <- c("central", "central_fviii")
 
-  paper_specific_parameters <- c("e_dis_vwd_2a_2b_2m_cal_slope_vwfact")
+  paper_specific_parameters <- c("cov_dis_vwd_2a_2b_2m_cal_slope_vwfact")
 
   compartmentData <- list(
     central = list(
@@ -194,12 +194,12 @@ Daniel_2026_vonWillebrandFactor <- function() {
     lec50 <- log(1.00); label("VWF:Ag rise giving 50% inhibition of FVIII:C clearance, IC50, VWD type 1/2A/2B/2M (IU/mL)") # Table 2: IC50 = 1.00 IU/mL (RSE 11.0%); Table S4 'IC50 1,2' = 1.00
 
     # ---------------- Covariate effects (Table 2) ----------------
-    e_vwf_propeptide_c0 <- 0.24; label("Power exponent of (VWF_PROPEPTIDE/46) on baseline VWF:Ag (unitless)") # Table 2: beta propeptide BaselineVWF = 0.24 (RSE 16.4%)
-    e_age_c0 <- 0.29; label("Power exponent of (AGE/40) on baseline VWF:Ag (unitless)") # Table 2: beta Age on BaselineVWF = 0.29 (RSE 38.2%)
-    e_wt_vc <- 0.76; label("Power exponent of (WT/65) on VWF:Ag volume (unitless)") # Table 2 and Table S4: beta BW on VVWF = 0.76 (RSE 23.6%); Results prose 0.72
-    e_blood_group_o_cl <- 0.74; label("Log-shift of VWF:Ag clearance in blood group O (unitless)") # Table 2 and Table S4: beta bloodgroupO on ClVWF = 0.74 (RSE 25.8%); exp(0.74) - 1 = +109%
-    e_dis_vwd_2n_3_ec50 <- -0.77; label("Log-shift of IC50 in VWD type 2N or 3 (unitless)") # Table 2: beta VWD on IC50 (VWD 2N, 3) = -0.77 (RSE 24.9%); 1.00 * exp(-0.77) = 0.46
-    e_dis_vwd_2a_2b_2m_cal_slope_vwfact <- -0.36; label("Log-shift of R_VWF in VWD type 2A, 2B or 2M (unitless)") # Table 2: beta VWD on RVWF (VWD 2A/B/M) = -0.36 (RSE 21.1%); 0.61 * exp(-0.36) = 0.42
+    cov_vwf_propeptide_c0 <- 0.24; label("Power exponent of (VWF_PROPEPTIDE/46) on baseline VWF:Ag (unitless)") # Table 2: beta propeptide BaselineVWF = 0.24 (RSE 16.4%)
+    cov_age_c0 <- 0.29; label("Power exponent of (AGE/40) on baseline VWF:Ag (unitless)") # Table 2: beta Age on BaselineVWF = 0.29 (RSE 38.2%)
+    cov_wt_vc <- 0.76; label("Power exponent of (WT/65) on VWF:Ag volume (unitless)") # Table 2 and Table S4: beta BW on VVWF = 0.76 (RSE 23.6%); Results prose 0.72
+    cov_blood_group_o_cl <- 0.74; label("Log-shift of VWF:Ag clearance in blood group O (unitless)") # Table 2 and Table S4: beta bloodgroupO on ClVWF = 0.74 (RSE 25.8%); exp(0.74) - 1 = +109%
+    cov_dis_vwd_2n_3_ec50 <- -0.77; label("Log-shift of IC50 in VWD type 2N or 3 (unitless)") # Table 2: beta VWD on IC50 (VWD 2N, 3) = -0.77 (RSE 24.9%); 1.00 * exp(-0.77) = 0.46
+    cov_dis_vwd_2a_2b_2m_cal_slope_vwfact <- -0.36; label("Log-shift of R_VWF in VWD type 2A, 2B or 2M (unitless)") # Table 2: beta VWD on RVWF (VWD 2A/B/M) = -0.36 (RSE 21.1%); 0.61 * exp(-0.36) = 0.42
 
     # ---------------- IIV (Table 2: omega printed as the SD of the log-normal eta) ----------------
     etalc0 + etalc0_fviii ~ c(0.4624, 0.130832, 0.1369) # Table 2: omega BaselineVWF 0.68 (CV 76.8%) and omega BaselineFVIII 0.37 (CV 38.8%), squared; correlation 0.52, covariance 0.52*0.68*0.37
@@ -219,19 +219,19 @@ Daniel_2026_vonWillebrandFactor <- function() {
   model({
     # Covariate reference values are the cohort medians (Table 1).
     c0 <- exp(lc0 + etalc0) *
-      (VWF_PROPEPTIDE / 46)^e_vwf_propeptide_c0 *
-      (AGE / 40)^e_age_c0
-    vc <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
-    cl <- exp(lcl + etalcl + e_blood_group_o_cl * BLOOD_GROUP_O)
+      (VWF_PROPEPTIDE / 46)^cov_vwf_propeptide_c0 *
+      (AGE / 40)^cov_age_c0
+    vc <- exp(lvc + etalvc) * (WT / 65)^cov_wt_vc
+    cl <- exp(lcl + etalcl + cov_blood_group_o_cl * BLOOD_GROUP_O)
 
     c0_fviii <- exp(lc0_fviii + etalc0_fviii)
     vc_fviii <- exp(lvc_fviii)
     cl_fviii <- exp(lcl_fviii)
     imax <- exp(limax)
-    ec50 <- exp(lec50 + etalec50 + e_dis_vwd_2n_3_ec50 * DIS_VWD_2N_3)
+    ec50 <- exp(lec50 + etalec50 + cov_dis_vwd_2n_3_ec50 * DIS_VWD_2N_3)
     cal_slope_vwfact <- exp(
       lcal_slope_vwfact + etalcal_slope_vwfact +
-        e_dis_vwd_2a_2b_2m_cal_slope_vwfact * DIS_VWD_2A_2B_2M
+        cov_dis_vwd_2a_2b_2m_cal_slope_vwfact * DIS_VWD_2A_2B_2M
     )
 
     # Endogenous synthesis holds each analyte at its baseline before dosing

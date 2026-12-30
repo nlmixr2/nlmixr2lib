@@ -82,7 +82,7 @@ them.
 | `lslope_ss` (SLPSS) | 0.00334 mL/ng | Table 4 |
 | `lkinc` (kinc) | 0.0287 1/h | Table 4 |
 | `lfdepot` | 1 (fixed) | Table 4, 'F for 6 g dose' |
-| `e_dose_fdepot` | -0.405 | Table 4, 'F-Dose slope'; form from Online Resource 6 (`F1=(DOSEMG/6000)**THETA(11)`) |
+| `cov_dose_fdepot` | -0.405 | Table 4, 'F-Dose slope'; form from Online Resource 6 (`F1=(DOSEMG/6000)**THETA(11)`) |
 | `etalka`, `etalcl`, `etalvc`, `etalrbase`, `etalrbase_neu5ac`, `etalslope_ss` | 0.0697, 0.0636, 0.120, 0.0966, 0.0439, 0.383 | Table 4 omega-squared column |
 | `etaiov_cl_1` ... `etaiov_cl_4` | 0.0580 (shared) | Table 4 'IOV on CLM/F'; four occasions from Online Resource 6 `$PK` |
 | `propSd` (ManNAc) | sqrt(0.102) = 0.319 | Table 4 'sigma2 CCV component'; Online Resource 6 `RV_CCV_M` |
@@ -194,7 +194,7 @@ cf_rows <- lapply(c(3000, 6000, 10000), function(d) {
     mod_typ, make_events(1L, d, 0, tt),
     returnType = "data.frame", useLinCmt = FALSE, rtol = 1e-10, atol = 1e-12
   )
-  f_dose <- (d / 6000)^th[["e_dose_fdepot"]]
+  f_dose <- (d / 6000)^th[["cov_dose_fdepot"]]
   te <- pmax(s$time - tlag, 0)
   cf <- m0 + 1000 * f_dose * d * ka / (vc * (ka - k)) * (exp(-k * te) - exp(-ka * te))
   data.frame(dose_g = d / 1000, F = f_dose, max_rel_err = max(abs(s$Cc / cf - 1)))

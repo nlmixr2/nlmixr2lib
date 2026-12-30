@@ -83,7 +83,7 @@ Ye_2025_mycophenolic_acid <- function() {
     # vignette Errata for the alternative readings considered and why a
     # centred-linear form was rejected (it turns Vp negative below
     # 41.13 * (1 - 1/2.05) = 21.1 kg, inside this cohort's weight range).
-    e_wt_vp <- 2.05;       label("Power exponent on (WT/41.13) for the apparent peripheral volume (unitless)")  # Ye 2025 Table 3, theta_v2,weight = 2.05 (RSE 11.99%); bootstrap median 2.05 (95% CI 0.39-2.60); form per online supplemental table 5
+    cov_wt_vp <- 2.05;       label("Power exponent on (WT/41.13) for the apparent peripheral volume (unitless)")  # Ye 2025 Table 3, theta_v2,weight = 2.05 (RSE 11.99%); bootstrap median 2.05 (95% CI 0.39-2.60); form per online supplemental table 5
 
     # Inter-individual variability. Ye 2025 Table 3 labels these rows
     # omega^2, and Phoenix NLME reports the Omega matrix of an
@@ -137,7 +137,7 @@ Ye_2025_mycophenolic_acid <- function() {
     # Power effect of body weight on the apparent peripheral volume,
     # normalised to the 41.13 kg reference printed in Ye 2025 online
     # supplemental table 5.
-    vp <- exp(lvp + etalvp) * (WT / 41.13)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 41.13)^cov_wt_vp
 
     q  <- exp(lq + etalq)
 

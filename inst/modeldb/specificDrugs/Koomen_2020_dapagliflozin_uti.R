@@ -35,7 +35,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
         "Median of 1000 simulations per subject from the van der Walt 2013",
         "population PK model (modellib('vanderWalt_2013_dapagliflozin')).",
         "0 for placebo. The model divides it by 1000 (AUC = AUCMED/1000), so",
-        "e_auc_dapa_haz is per ug*h/mL."
+        "cov_auc_dapa_haz is per ug*h/mL."
       ),
       source_name = "AUCMED"
     ),
@@ -44,7 +44,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source column SEX is coded 1 = male, 2 = female; the code uses (SEX - 1) = SEXF directly. Female multiplies the Weibull shape by 1 + e_sexf_gam_haz.",
+      notes = "Source column SEX is coded 1 = male, 2 = female; the code uses (SEX - 1) = SEXF directly. Female multiplies the Weibull shape by 1 + cov_sexf_gam_haz.",
       source_name = "SEX"
     ),
     REGION_EUROPE = list(
@@ -52,7 +52,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (outside Europe)",
-      notes = "Source column REGION coded 1-4 with 3 = European and 1, 2, 4 = non-European, so REGION_EUROPE = (REGION == 3). European enrolment adds e_region_europe_haz to the log hazard.",
+      notes = "Source column REGION coded 1-4 with 3 = European and 1, 2, 4 = non-European, so REGION_EUROPE = (REGION == 3). European enrolment adds cov_region_europe_haz to the log hazard.",
       source_name = "REGION"
     ),
     CONMED_ACEI = list(
@@ -60,7 +60,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no ACE inhibitor)",
-      notes = "Adds e_conmed_acei_haz to the log hazard (Supplement 8 code COV4 = ACEYN*THETA(7)).",
+      notes = "Adds cov_conmed_acei_haz to the log hazard (Supplement 8 code COV4 = ACEYN*THETA(7)).",
       source_name = "ACEYN"
     ),
     T_PREV_EVENT_CLOCK = list(
@@ -88,7 +88,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
         "subject (IF(NEWIND.NE.2) SCOUNT = 0) and incremented after each",
         "event. Enters linearly on the log hazard (COV2 = SCOUNT*THETA(4)),",
         "so each previous infection multiplies the hazard by",
-        "exp(e_n_prev_event_haz). Set to 0 for a forward simulation without",
+        "exp(cov_n_prev_event_haz). Set to 0 for a forward simulation without",
         "simulated events."
       ),
       source_name = "SCOUNT"
@@ -125,11 +125,11 @@ Koomen_2020_dapagliflozin_uti <- function() {
   ini({
     llam_haz <- log(4.14e-5 / 1000 / 24); label("Weibull scale lam of the infection hazard (1/h)") # Supplemental Table 8 theta1 'Baseline' = 4.14e-5 (RSE 35.7%); LAM = BASE/1000 per day, divided by 24 for per-hour time
     lgam_haz <- log(0.0084); label("Weibull shape of the infection hazard for a male (unitless)") # Supplemental Table 8 theta2 'Shape' = 0.0084 (RSE 27.3%)
-    e_sexf_gam_haz <- 9.2; label("Fractional increase of the Weibull shape for a female (unitless)") # Supplemental Table 8 theta3 'Covariate sex' = 9.2 (RSE 33.2%); SHP = THETA(2)*(1 + (SEX-1)*THETA(3))
-    e_n_prev_event_haz <- 0.9286; label("Log hazard ratio per previous urinary tract infection (unitless)") # Supplemental Table 8 theta4 'Covariate previous infection' = 0.9286 (RSE 20.1%)
-    e_region_europe_haz <- -1.22; label("Log hazard ratio for European versus non-European enrolment (unitless)") # Supplemental Table 8 theta5 'Covariate region' = -1.22 (RSE 23.0%)
-    e_auc_dapa_haz <- 0.6366; label("Log hazard ratio per unit of AUC_DAPA/1000 (mL/(ug*h))") # Supplemental Table 8 theta6 'Drug effect' = 0.6366 (RSE 41.9%)
-    e_conmed_acei_haz <- 0.5068; label("Log hazard ratio for ACE-inhibitor use (unitless)") # Supplemental Table 8 theta7 'Covariate ACE' = 0.5068 (RSE 39.4%)
+    cov_sexf_gam_haz <- 9.2; label("Fractional increase of the Weibull shape for a female (unitless)") # Supplemental Table 8 theta3 'Covariate sex' = 9.2 (RSE 33.2%); SHP = THETA(2)*(1 + (SEX-1)*THETA(3))
+    cov_n_prev_event_haz <- 0.9286; label("Log hazard ratio per previous urinary tract infection (unitless)") # Supplemental Table 8 theta4 'Covariate previous infection' = 0.9286 (RSE 20.1%)
+    cov_region_europe_haz <- -1.22; label("Log hazard ratio for European versus non-European enrolment (unitless)") # Supplemental Table 8 theta5 'Covariate region' = -1.22 (RSE 23.0%)
+    cov_auc_dapa_haz <- 0.6366; label("Log hazard ratio per unit of AUC_DAPA/1000 (mL/(ug*h))") # Supplemental Table 8 theta6 'Drug effect' = 0.6366 (RSE 41.9%)
+    cov_conmed_acei_haz <- 0.5068; label("Log hazard ratio for ACE-inhibitor use (unitless)") # Supplemental Table 8 theta7 'Covariate ACE' = 0.5068 (RSE 39.4%)
 
     # The source fits the RTTE likelihood directly, so there is no
     # observation-error model to translate. This placeholder additive residual
@@ -144,11 +144,11 @@ Koomen_2020_dapagliflozin_uti <- function() {
     # Supplement 8 code. BASE = THETA(1) * EXP(ETA(1)) with the eta held at 0;
     # LAM = BASE / 1000.
     lam <- exp(llam_haz)
-    shp <- exp(lgam_haz) * (1 + e_sexf_gam_haz * SEXF)
-    loghr <- e_n_prev_event_haz * N_PREV_EVENT +
-      e_region_europe_haz * REGION_EUROPE +
-      e_conmed_acei_haz * CONMED_ACEI +
-      e_auc_dapa_haz * auc
+    shp <- exp(lgam_haz) * (1 + cov_sexf_gam_haz * SEXF)
+    loghr <- cov_n_prev_event_haz * N_PREV_EVENT +
+      cov_region_europe_haz * REGION_EUROPE +
+      cov_conmed_acei_haz * CONMED_ACEI +
+      cov_auc_dapa_haz * auc
 
     # DEL = 1E-6 is part of the fitted hazard (it bounds the hazard near each
     # reset), so it is kept as published.

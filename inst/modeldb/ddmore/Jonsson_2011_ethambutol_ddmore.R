@@ -41,7 +41,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (HIV-negative)",
-      notes = "12% HIV-positive in the Jonsson 2011 cohort per the RDF abstract. Multiplicative shift on bioavailability `f(transit1) <- 1 + e_hiv_pos_f * HIV_POS`; the source THETA(9) = -0.155 corresponds to a 15.5% reduction in ethambutol bioavailability for HIV-positive subjects.",
+      notes = "12% HIV-positive in the Jonsson 2011 cohort per the RDF abstract. Multiplicative shift on bioavailability `f(transit1) <- 1 + cov_hiv_pos_f * HIV_POS`; the source THETA(9) = -0.155 corresponds to a 15.5% reduction in ethambutol bioavailability for HIV-positive subjects.",
       source_name = "HIV"
     ),
     OCC = list(
@@ -79,8 +79,8 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     lq     <- log(34.3)  ; label("Apparent inter-compartmental clearance Q/F at WT = 50 kg (L/h)") # THETA(7) FINAL = 3.43E+01
     lmtt   <- log(0.789) ; label("Mean transit time through the absorption transit compartment, MTT (h)") # THETA(8) FINAL = 7.89E-01
 
-    # HIV covariate effect on bioavailability. f(transit1) = 1 + e_hiv_pos_f * HIV_POS.
-    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # THETA(9) FINAL = -1.54E-01
+    # HIV covariate effect on bioavailability. f(transit1) = 1 + cov_hiv_pos_f * HIV_POS.
+    cov_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # THETA(9) FINAL = -1.54E-01
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA` diagonals (with V2, V3, Q
     # all `0 FIX` in the .mod, so no IIV is estimated on those parameters).
@@ -98,14 +98,13 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     etaiov_cl_3 ~ fix(0.127)       # OMEGA(9,9) equal to OMEGA(7,7) per `$OMEGA BLOCK(1) SAME`
     etaiov_cl_4 ~ fix(0.127)       # OMEGA(10,10) equal to OMEGA(7,7) per `$OMEGA BLOCK(1) SAME`
 
-    # Combined residual error on the linear (mg/L) scale. The Jonsson .mod uses log-
-    # transformed observations (`Y = LOG(F) + W*EPS(1)` with `W = SQRT(THETA(4)**2 +
-    # (THETA(5)/F)**2)` and `$SIGMA 1 FIX`); on the back-transformed linear scale this
-    # is the combined-error variance `var(eps_lin) = (THETA(4)*F)^2 + THETA(5)^2`,
-    # i.e. nlmixr2's default Pythagorean-SD `combined2` form with proportional SD =
-    # THETA(4) and additive SD = THETA(5).
-    propSd <- 0.318  ; label("Proportional residual error (fraction)") # THETA(4) FINAL = 3.18E-01
+    # Residual error on log-transformed concentrations. The Jonsson .mod uses
+    # `Y = LOG(F) + W*EPS(1)` with `W = SQRT(THETA(4)**2 + (THETA(5)/F)**2)`
+    # and `$SIGMA 1 FIX`: THETA(4) is the log-scale SD and THETA(5) (mg/L) is
+    # divided by the prediction.
+    expSd <- 0.318  ; label("Residual SD on the log scale (unitless)") # THETA(4) FINAL = 3.18E-01
     addSd  <- 0.107  ; label("Additive residual error (mg/L)")         # THETA(5) FINAL = 1.07E-01
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)") # combined error on log-transformed data
   })
 
   model({
@@ -143,13 +142,12 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     # Bioavailability on the dosing (transit1) compartment. The .mod sets
     # F1 = 1 * FCOV with FCOV = 1 + THETA(9) on HIV-positive subjects (THETA(9) = -0.154
     # -> 15.4% lower bioavailability on HIV-positive); HIV-negative reference keeps F1 = 1.
-    f(transit1) <- 1 + e_hiv_pos_f * HIV_POS
+    f(transit1) <- 1 + cov_hiv_pos_f * HIV_POS
 
     # Concentration in plasma. Dose units mg, Vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc
 
-    # Combined proportional + additive residual error (default Pythagorean / combined2
-    # form, matching the linearized form of the .mod's log-transform-both-sides $ERROR).
-    Cc ~ add(addSd) + prop(propSd)
+    # Log-normal residual with log-scale SD sqrt(expSd^2 + (addSd/Cc)^2).
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

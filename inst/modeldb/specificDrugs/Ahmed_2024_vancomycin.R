@@ -29,7 +29,7 @@ Ahmed_2024_vancomycin <- function() {
         "omitted factor is weight / 14.4, i.e. about 4.9 for a 70 kg adult, so this column runs roughly five-fold BELOW a",
         "Cockcroft-Gault or complete-Bjornson creatinine clearance for the same patient. The arithmetic is confirmed by the",
         "paper's own Table 1: the median male aged 65 with SCr 1.2 mg/dL gives (27 - 0.173 * 65) / 1.2 = 13.1, against the",
-        "reported cohort median of 12.7. Because e_crcl_cl scales CL as a power of this column, feeding it a conventional",
+        "reported cohort median of 12.7. Because cov_crcl_cl scales CL as a power of this column, feeding it a conventional",
         "mL/min creatinine clearance would inflate typical CL by about 4.9^0.49 = 2.2-fold. Users must reproduce the source's",
         "own calculation, not substitute a standard renal-function estimate. This also explains why a general medical-ward",
         "cohort appears almost uniformly renally impaired (median 12.7, IQR 5.52-25.78, range 1.4-107.5): the column is",
@@ -134,7 +134,7 @@ Ahmed_2024_vancomycin <- function() {
     # identical to a power exponent on the centered ratio. See the model()
     # block for the two conflicting forms the paper prints and why the
     # centered one is used.
-    e_crcl_cl <- 0.49; label("Power exponent on (CRCL / 12.7) for CL (unitless)")  # Ahmed 2024 Table 3, beta_CL_logtCLcr = 0.49 (SE 0.064, RSE 13%; bootstrap median 0.488, 95% CI 0.443-0.541)
+    cov_crcl_cl <- 0.49; label("Power exponent on (CRCL / 12.7) for CL (unitless)")  # Ahmed 2024 Table 3, beta_CL_logtCLcr = 0.49 (SE 0.064, RSE 13%; bootstrap median 0.488, 95% CI 0.443-0.541)
 
     # Inter-individual variability. Table 3 heads this block "Standard
     # Deviation of the Random Effects" and Monolix reports omega as an SD, so
@@ -188,7 +188,7 @@ Ahmed_2024_vancomycin <- function() {
     # about 4% low against Table 4 across the whole covariate range; that is
     # accepted here in preference to fitting a constant to the validation
     # target. The vignette quantifies the residual offset.
-    cl <- exp(lcl + etalcl) * (CRCL / 12.7)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 12.7)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     # One-compartment disposition with first-order elimination. Ahmed 2024

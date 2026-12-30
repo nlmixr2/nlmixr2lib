@@ -77,10 +77,10 @@ The same information is available programmatically via
 | `lgamma` | log(14.7) day^-1 | S8 Table, gamma population value |
 | `ldelta` | log(5.18) day^-1 | S8 Table, delta population value |
 | `lV0` | log(0.492) TCID50/mL | S8 Table, V(0) population value |
-| `e_influenza_b_beta` | 1.65 | S8 Table, covariate for genotype B on beta |
-| `e_influenza_b_gamma` | -0.739 | S8 Table, covariate for genotype B on gamma |
-| `e_influenza_b_delta` | -0.595 | S8 Table, covariate for genotype B on delta |
-| `e_influenza_b_V0` | 0.959 | S8 Table, covariate for genotype B on V(0) |
+| `cov_influenza_b_beta` | 1.65 | S8 Table, covariate for genotype B on beta |
+| `cov_influenza_b_gamma` | -0.739 | S8 Table, covariate for genotype B on gamma |
+| `cov_influenza_b_delta` | -0.595 | S8 Table, covariate for genotype B on delta |
+| `cov_influenza_b_V0` | 0.959 | S8 Table, covariate for genotype B on V(0) |
 | `etalbeta` | 2.68^2 = 7.18 | S8 Table, 'Variance of individual parameters' read as SD (see Assumptions) |
 | `etalgamma` | 0.0955^2 = 0.00912 | as above |
 | `etaldelta` | 0.411^2 = 0.169 | as above |
@@ -112,10 +112,10 @@ indiv <- s9 |>
     id = seq_len(n()),
     INFLUENZA_B = as.integer(genotype == "B"),
     virus_type = ifelse(INFLUENZA_B == 1, "Influenza B", "Influenza A"),
-    etalbeta = beta_log - (th[["lbeta"]] + th[["e_influenza_b_beta"]] * INFLUENZA_B),
-    etalgamma = gamma_log - (th[["lgamma"]] + th[["e_influenza_b_gamma"]] * INFLUENZA_B),
-    etaldelta = delta_log - (th[["ldelta"]] + th[["e_influenza_b_delta"]] * INFLUENZA_B),
-    etalv0 = v0_log - (th[["lv0"]] + th[["e_influenza_b_V0"]] * INFLUENZA_B)
+    etalbeta = beta_log - (th[["lbeta"]] + th[["cov_influenza_b_beta"]] * INFLUENZA_B),
+    etalgamma = gamma_log - (th[["lgamma"]] + th[["cov_influenza_b_gamma"]] * INFLUENZA_B),
+    etaldelta = delta_log - (th[["ldelta"]] + th[["cov_influenza_b_delta"]] * INFLUENZA_B),
+    etalv0 = v0_log - (th[["lv0"]] + th[["cov_influenza_b_V0"]] * INFLUENZA_B)
   )
 table(indiv$virus_type)
 eta_cols <- c("id", "etalbeta", "etalgamma", "etaldelta", "etalv0")

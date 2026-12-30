@@ -105,14 +105,14 @@ estimation and are wrapped in `fixed()` in the model files.
 | `lq` -- Q (dL/h) | 2.29 | 4.47 | Table 4, VWF:RCo PK model |
 | `lvp` -- Vp (dL) | 15.8 | 19.3 | Table 4, VWF:RCo PK model |
 | `bl_vwf` -- E_VWF, VWD type 3 (IU/dL) | 0.500 (FIX) | 0.500 (FIX) | Table 4; Supplementary Results ("set to half the LLOQ") |
-| `e_wt_cl_q` -- exponent of (WT/75) on CL, Q | 0.750 (FIX) | 0.750 (FIX) | Table 4; Supplementary Results CL and Q equations |
-| `e_wt_vc_vp` -- exponent of (WT/75) on Vc, Vp | 1.00 (FIX) | 1.00 (FIX) | Table 4; Supplementary Results Vc and Vp equations |
-| `e_hct_vc` -- exponent of (HCT/40) on Vc | -0.334 | -0.334 (FIX) | Table 4; Supplementary Results Vc equation (reference 0.4 L/L) |
+| `cov_wt_cl_q` -- exponent of (WT/75) on CL, Q | 0.750 (FIX) | 0.750 (FIX) | Table 4; Supplementary Results CL and Q equations |
+| `cov_wt_vc_vp` -- exponent of (WT/75) on Vc, Vp | 1.00 (FIX) | 1.00 (FIX) | Table 4; Supplementary Results Vc and Vp equations |
+| `cov_hct_vc` -- exponent of (HCT/40) on Vc | -0.334 | -0.334 (FIX) | Table 4; Supplementary Results Vc equation (reference 0.4 L/L) |
 | `lrbase` -- FVIII0 (IU/dL) | 0.500 | 0.500 (FIX) | Table 4, FVIII PK/PD model; footnotes c, d |
 | `lkout` -- kout (1/h) | 15.9 | 15.9 (FIX) | Table 4, FVIII PK/PD model; footnote c |
 | `limax` -- Imax | 0.998 | 0.994 | Table 4, FVIII PK/PD model |
 | `lec50` -- IC50 (IU/dL) | 0.0658 | 0.0577 | Table 4, FVIII PK/PD model |
-| `e_hct_rbase` -- exponent of (HCT/39) on FVIII0 | -0.571 | -0.571 (FIX) | Table 4; Supplementary Results baseline FVIII equation (reference 0.39 L/L) |
+| `cov_hct_rbase` -- exponent of (HCT/39) on FVIII0 | -0.571 | -0.571 (FIX) | Table 4; Supplementary Results baseline FVIII equation (reference 0.39 L/L) |
 | `lvd` -- V FVIII (dL) | not in model | 32.9 | Table 4, FVIII PK/PD model |
 | `etalcl` -- IIV CL | CV 0.401 | CV 0.235 | Table 4 (converted as omega^2 = log(1 + CV^2)) |
 | `etalvc` -- IIV Vc | CV 0.292 | CV 0.373 | Table 4 (converted) |

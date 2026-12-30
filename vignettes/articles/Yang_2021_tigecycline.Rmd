@@ -63,10 +63,10 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | One-compartment IV model | n/a | Results, "Construction of the Base Model and Full Regression Model"; Supplement, "Compartment model selection" |
-| `cl = exp(lcl + etalcl) * (BUN / 9)^e_bun_cl` | n/a | Results: "CL = 25.2 * (BUN/9)^-0.271" |
+| `cl = exp(lcl + etalcl) * (BUN / 9)^cov_bun_cl` | n/a | Results: "CL = 25.2 * (BUN/9)^-0.271" |
 | `lcl` | log(25.2) L/h | Table S10, CL = 25.2 L/h (RSE 7.9%) |
 | `lvc` | log(417) L | Table S10, V = 417 L (RSE 33.3%) |
-| `e_bun_cl` | -0.271 | Table S10, theta BUN (CL) = -0.271 (RSE 43.2%); same value in the Results equation |
+| `cov_bun_cl` | -0.271 | Table S10, theta BUN (CL) = -0.271 (RSE 43.2%); same value in the Results equation |
 | `etalcl` | 0.587^2 = 0.3446 | Table S10, eta (CL) = 0.587 (RSE 11.3%), read as an SD (see below) |
 | `propSd` | 0.576 | Table S10, epsilon (prop) = 0.576 (RSE 10.5%), read as an SD; proportional error per Supplement "Base model" |
 | Reference BUN | 9 mmol/L | Results equation; Table 5 footnote |

@@ -186,14 +186,14 @@ Zheng_2021_CSL112 <- function() {
     lvp <- log(2.47); label("Peripheral volume of distribution (L)") # Table 2 'Vp (L)' = 2.47 (RSE 6.6%)
     lrbase <- log(1219); label("Endogenous (baseline) apoA-I plasma concentration (mg/L)") # Table 2 'BL (mg L-1)' = 1219 (RSE 0.01%)
 
-    e_wt_cl <- 1.28; label("Power exponent of body weight (WT/84) on CL (unitless)") # Table 2 'WT on CL' = 1.28 (RSE 12.9%)
-    e_dis_acs_cl <- 0.92; label("Multiplicative factor on CL for post-AMI patients (unitless)") # Table 2 'AMI on CL' = 0.92 (RSE 10.8%)
-    e_wt_vc <- 0.53; label("Power exponent of body weight (WT/84) on Vc (unitless)") # Table 2 'WT on Vc' = 0.53 (RSE 12.2%)
-    e_dose_high_vc <- 0.82; label("Multiplicative factor on Vc for a CSL112 dose of 6 g or more (unitless)") # Table 2 'Total dose >= 6 g on Vc' = 0.82 (RSE 2.5%)
-    e_wt_rbase <- -0.12; label("Power exponent of body weight (WT/84) on the apoA-I baseline (unitless)") # Table 2 'WT on BL' = -0.12 (RSE 19.6%)
-    e_sexf_rbase <- 1.08; label("Multiplicative factor on the apoA-I baseline for females (unitless)") # Table 2 'Female on BL' = 1.08 (RSE 1.2%)
-    e_race_japanese_rbase <- 1.12; label("Multiplicative factor on the apoA-I baseline for Japanese subjects (unitless)") # Table 2 'Japanese on BL' = 1.12 (RSE 2.3%)
-    e_study_csl112_1001_rbase <- 1.16; label("Multiplicative factor on the apoA-I baseline for study CSL112_1001 (unitless)") # Table 2 'Study 1001 on BL' = 1.16 (RSE 2.3%)
+    cov_wt_cl <- 1.28; label("Power exponent of body weight (WT/84) on CL (unitless)") # Table 2 'WT on CL' = 1.28 (RSE 12.9%)
+    cov_dis_acs_cl <- 0.92; label("Multiplicative factor on CL for post-AMI patients (unitless)") # Table 2 'AMI on CL' = 0.92 (RSE 10.8%)
+    cov_wt_vc <- 0.53; label("Power exponent of body weight (WT/84) on Vc (unitless)") # Table 2 'WT on Vc' = 0.53 (RSE 12.2%)
+    cov_dose_high_vc <- 0.82; label("Multiplicative factor on Vc for a CSL112 dose of 6 g or more (unitless)") # Table 2 'Total dose >= 6 g on Vc' = 0.82 (RSE 2.5%)
+    cov_wt_rbase <- -0.12; label("Power exponent of body weight (WT/84) on the apoA-I baseline (unitless)") # Table 2 'WT on BL' = -0.12 (RSE 19.6%)
+    cov_sexf_rbase <- 1.08; label("Multiplicative factor on the apoA-I baseline for females (unitless)") # Table 2 'Female on BL' = 1.08 (RSE 1.2%)
+    cov_race_japanese_rbase <- 1.12; label("Multiplicative factor on the apoA-I baseline for Japanese subjects (unitless)") # Table 2 'Japanese on BL' = 1.12 (RSE 2.3%)
+    cov_study_csl112_1001_rbase <- 1.16; label("Multiplicative factor on the apoA-I baseline for study CSL112_1001 (unitless)") # Table 2 'Study 1001 on BL' = 1.16 (RSE 2.3%)
 
     # Exponential IIV, omega^2 = log(CV^2 + 1). Table 2: no IIV on Q or Vp
     # and no correlations among the PK etas.
@@ -219,11 +219,11 @@ Zheng_2021_CSL112 <- function() {
     boxcox_emax <- -1.61; label("Box-Cox shape parameter of the Emax IIV (unitless)") # Table 3 'Box-cox parameter for IIV of E max' = -1.61 (RSE 27.5%)
     boxcox_hill <- -2.02; label("Box-Cox shape parameter of the Hill-coefficient IIV (unitless)") # Table 3 'Box-cox parameter for IIV of Gamma' = -2.02 (RSE 17.8%)
 
-    e_dis_acs_ec50 <- 0.83; label("Multiplicative factor on EC50 for post-AMI patients (unitless)") # Table 3 'AMI on EC50' = 0.83
-    e_wt_ec50 <- -0.18; label("Power exponent of body weight (WT/84) on EC50 (unitless)") # Table 3 'WT on EC50' = -0.18
-    e_sexf_ec50 <- 1.09; label("Multiplicative factor on EC50 for females (unitless)") # Table 3 'Sex on EC50' = 1.09
-    e_dis_acs_hill <- 0.67; label("Multiplicative factor on the Hill coefficient for post-AMI patients (unitless)") # Table 3 'AMI on Gamma' = 0.67
-    e_dis_acs_slope_drug <- 0.90; label("Multiplicative factor on the total-CEC slope for post-AMI patients (unitless)") # Table 3 'AMI on slope' = 0.90
+    cov_dis_acs_ec50 <- 0.83; label("Multiplicative factor on EC50 for post-AMI patients (unitless)") # Table 3 'AMI on EC50' = 0.83
+    cov_wt_ec50 <- -0.18; label("Power exponent of body weight (WT/84) on EC50 (unitless)") # Table 3 'WT on EC50' = -0.18
+    cov_sexf_ec50 <- 1.09; label("Multiplicative factor on EC50 for females (unitless)") # Table 3 'Sex on EC50' = 1.09
+    cov_dis_acs_hill <- 0.67; label("Multiplicative factor on the Hill coefficient for post-AMI patients (unitless)") # Table 3 'AMI on Gamma' = 0.67
+    cov_dis_acs_slope_drug <- 0.90; label("Multiplicative factor on the total-CEC slope for post-AMI patients (unitless)") # Table 3 'AMI on slope' = 0.90
 
     # Supplementary Methods: log-normal IIV on EC50 and slope, Box-Cox on
     # Emax and Gamma; no IIV on the intercept. omega^2 = log(CV^2 + 1).
@@ -248,13 +248,13 @@ Zheng_2021_CSL112 <- function() {
       oc3 * etaiov_lrbase_3 + oc4 * etaiov_lrbase_4 + oc5 * etaiov_lrbase_5
 
     # Individual PK parameters (covariate equations under Table 2)
-    cl <- exp(lcl + etalcl) * (WT / 84)^e_wt_cl * e_dis_acs_cl^DIS_ACS
-    vc <- exp(lvc + etalvc) * (WT / 84)^e_wt_vc * e_dose_high_vc^DOSE_HIGH
+    cl <- exp(lcl + etalcl) * (WT / 84)^cov_wt_cl * cov_dis_acs_cl^DIS_ACS
+    vc <- exp(lvc + etalvc) * (WT / 84)^cov_wt_vc * cov_dose_high_vc^DOSE_HIGH
     q <- exp(lq)
     vp <- exp(lvp)
-    rbase <- exp(lrbase + etalrbase + iov_rbase) * (WT / 84)^e_wt_rbase *
-      e_study_csl112_1001_rbase^STUDY_CSL112_1001 *
-      e_race_japanese_rbase^RACE_JAPANESE * e_sexf_rbase^SEXF
+    rbase <- exp(lrbase + etalrbase + iov_rbase) * (WT / 84)^cov_wt_rbase *
+      cov_study_csl112_1001_rbase^STUDY_CSL112_1001 *
+      cov_race_japanese_rbase^RACE_JAPANESE * cov_sexf_rbase^SEXF
 
     kel <- cl / vc
     k12 <- q / vc
@@ -273,10 +273,10 @@ Zheng_2021_CSL112 <- function() {
     etabc_emax <- (exp(boxcox_emax * etalemax) - 1) / boxcox_emax
     etabc_hill <- (exp(boxcox_hill * etahill) - 1) / boxcox_hill
     emax <- exp(lemax + etabc_emax)
-    ec50 <- exp(lec50 + etalec50) * (WT / 84)^e_wt_ec50 *
-      e_dis_acs_ec50^DIS_ACS * e_sexf_ec50^SEXF
-    hill_i <- hill * exp(etabc_hill) * e_dis_acs_hill^DIS_ACS
-    slope_drug <- exp(lslope_drug + etalslope_drug) * e_dis_acs_slope_drug^DIS_ACS
+    ec50 <- exp(lec50 + etalec50) * (WT / 84)^cov_wt_ec50 *
+      cov_dis_acs_ec50^DIS_ACS * cov_sexf_ec50^SEXF
+    hill_i <- hill * exp(etabc_hill) * cov_dis_acs_hill^DIS_ACS
+    slope_drug <- exp(lslope_drug + etalslope_drug) * cov_dis_acs_slope_drug^DIS_ACS
     e0 <- exp(le0)
 
     # Equation 1, written as emax / (1 + (ec50 / Cc)^hill), which equals

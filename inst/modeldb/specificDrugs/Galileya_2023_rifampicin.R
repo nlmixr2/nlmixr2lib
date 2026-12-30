@@ -209,9 +209,9 @@ Galileya_2023_rifampicin <- function() {
     lfu <- fixed(log(0.2))
     label("Fraction of rifampicin unbound in plasma (unitless)") # Table 3 'Fraction of unbound drug-Fu' 0.2 FIXED; control stream THETA(17) = -1.60943791 FIX = log(0.2)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on clearance terms (unitless)") # Methods 'allometrically scaled ... with exponents of 0.75 and 1'; control stream ALLMCL_WT = (WT/TVWT)**0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on volume terms (unitless)") # Methods; control stream ALLMV_WT = (WT/TVWT)
 
     # Clearance maturation on postmenstrual age (sigmoid Emax). The control
@@ -229,11 +229,11 @@ Galileya_2023_rifampicin <- function() {
     label("Postnatal age at which adult bioavailability is reached (month)") # Table 3 'Age at adult F' 27.7 months (20.7-37.0); control stream THETA(3) = 3.32132 (exp = 27.7)
 
     # Covariate effects.
-    e_lopinavir_clint_max <- -0.223
+    cov_lopinavir_clint_max <- -0.223
     label("Fractional change in intrinsic clearance with lopinavir/ritonavir (unitless)") # Table 3 'Lopinavir/ritonavir on CL' -22.3% (-12.8 to -28.0); control stream THETA(14) = 0.796128 (-20.4%)
-    e_form_rifampicin_rcin_fdepot <- -0.633
+    cov_form_rifampicin_rcin_fdepot <- -0.633
     label("Fractional change in bioavailability with the R-Cin suspension (unitless)") # Table 3 'Formulation on F' -63.3% (-57.4 to -69.2), footnote 3 R-Cin; control stream THETA(15) = 0.367488
-    e_assay_lab_india_cc <- 1.22
+    cov_assay_lab_india_cc <- 1.22
     label("Fold scaling of concentrations assayed in the India laboratory (unitless)") # Table 3 'Lab_Scaling' 1.22 (0.933-1.47), footnote 7; control stream THETA(13) = 1.1979
 
     # Random effects. Table 3 percentages are omega standard deviations on
@@ -294,16 +294,16 @@ Galileya_2023_rifampicin <- function() {
     if (agem < age_hinge) {
       f_age <- fdepot_pna0 + (1 - fdepot_pna0) / age_hinge * agem
     }
-    f_form <- 1 + e_form_rifampicin_rcin_fdepot * FORM_RIFAMPICIN_RCIN
+    f_form <- 1 + cov_form_rifampicin_rcin_fdepot * FORM_RIFAMPICIN_RCIN
     fdepot <- exp(lfdepot + iov_fdepot) * f_age * f_form
 
     # Individual parameters. Intrinsic clearance and V are normalised to
     # 14 kg; the fixed hepatic physiology to 70 kg.
-    clint_max <- exp(lclint_max + etalclint_max) * mat_cl * (WT / 14)^e_wt_cl *
-      (1 + e_lopinavir_clint_max * CONMED_LOPINAVIR)
-    vc <- exp(lvc) * (WT / 14)^e_wt_vc
-    q_liver <- exp(lq_liver) * (WT / 70)^e_wt_cl
-    v_liver <- exp(lv_liver) * (WT / 70)^e_wt_vc
+    clint_max <- exp(lclint_max + etalclint_max) * mat_cl * (WT / 14)^cov_wt_cl *
+      (1 + cov_lopinavir_clint_max * CONMED_LOPINAVIR)
+    vc <- exp(lvc) * (WT / 14)^cov_wt_vc
+    q_liver <- exp(lq_liver) * (WT / 70)^cov_wt_cl
+    v_liver <- exp(lv_liver) * (WT / 70)^cov_wt_vc
     fu <- exp(lfu)
     km <- exp(lkm)
     ka <- exp(lka + iov_ka)
@@ -349,7 +349,7 @@ Galileya_2023_rifampicin <- function() {
 
     # The India-laboratory scaling multiplies the prediction (control stream
     # IPRED = (A(3)/V)*THETA(13) when LAB = 2).
-    Cc <- central / vc * e_assay_lab_india_cc^ASSAY_LAB_INDIA
+    Cc <- central / vc * cov_assay_lab_india_cc^ASSAY_LAB_INDIA
     Cc ~ add(addSd) + prop(propSd)
   })
 }

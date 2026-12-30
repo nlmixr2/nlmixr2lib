@@ -182,24 +182,24 @@ Eissing_2027_finerenone_ntprobnp <- function() {
     logitemax <- -1.19; label("Logit of the maximum fractional inhibition of kin by finerenone exposure (unitless)") # Table S3 'logit(Emax (AUC-effect relationship))' = -1.19 (-> Emax 0.233); code TH4
     lec50 <- log(0.621); label("EC50 of finerenone AUCss on kin (mg*h/L)") # Table S3 'EC50 of AUC effect on kin' = 0.621 (printed mg/L; AUCss is in mg*h/L); code TH5
 
-    e_bsl_ss <- 0.0572; label("Power exponent of (BSL / 1041.4) on the steady-state ratio, all populations (unitless)") # Table S3 'Effect of BSL on kin (on theta_steady-state)' = 0.0572; code TH25 (BSLEFF)
+    cov_bsl_ss <- 0.0572; label("Power exponent of (BSL / 1041.4) on the steady-state ratio, all populations (unitless)") # Table S3 'Effect of BSL on kin (on theta_steady-state)' = 0.0572; code TH25 (BSLEFF)
 
     # Covariate effects on baseline NT-proBNP
-    e_egfr_bsl <- -0.690; label("Power exponent of (CRCL_BASE / 61.8) on baseline NT-proBNP (unitless)") # Table S3 'Effect of eGFR-EPI0 on BSL' = -0.690; code TH7
-    e_age_bsl <- 0.772; label("Power exponent of (AGE / 73) on baseline NT-proBNP (unitless)") # Table S3 'Effect of Age on BSL' = 0.772; code TH14
-    e_wt_bsl <- -0.603; label("Power exponent of (WT / 80.5) on baseline NT-proBNP (unitless)") # Table S3 'Effect of weight on BSL' = -0.603; code TH15
-    e_lvef_bsl <- -0.694; label("Power exponent of (LVEF_BL / 53) on baseline NT-proBNP (unitless)") # Table S3 'Effect of LVEF at screening on BSL' = -0.694; code TH16
-    e_af_bsl <- 1.47; label("Multiplicative deviation on baseline NT-proBNP for atrial fibrillation (unitless)") # Table S3 'Effect of atrial fibrillation on BSL' = 1.47; code TH6
-    e_nyha_bsl <- 0.172; label("Multiplicative deviation on baseline NT-proBNP for NYHA class III/IV (unitless)") # Table S3 'Effect of NYHA Class III and IV on BSL' = 0.172; code TH18
-    e_amind_bsl <- -0.239; label("Multiplicative deviation on baseline NT-proBNP for American Indian or Alaska Native (unitless)") # Table S3 'Effect of Race (American Indian or Alaska Native) on BSL' = -0.239; code TH19
-    e_timehf_bsl <- 0.222; label("Multiplicative deviation on baseline NT-proBNP for a HF event 90-365 days before randomization (unitless)") # Table S3 'Effect of Time to HF (>90-365 days) on BSL' = 0.222; code TH20 (HFE 3-5)
-    e_nobetab_bsl <- -0.124; label("Multiplicative deviation on baseline NT-proBNP for no beta-blocker use (unitless)") # Table S3 'Effect of no use of beta-blockers on BSL' = -0.124; code TH21
-    e_noloop_bsl <- -0.154; label("Multiplicative deviation on baseline NT-proBNP for no loop-diuretic use (unitless)") # Table S3 'Effect of no use of loop diuretics on BSL' = -0.154; code TH22
-    e_nitrate_bsl <- 0.130; label("Multiplicative deviation on baseline NT-proBNP for nitrate use (unitless)") # Table S3 'Effect of use of nitrates on BSL' = 0.130; code TH23
-    e_ccb_bsl <- -0.126; label("Multiplicative deviation on baseline NT-proBNP for calcium-channel-blocker use (unitless)") # Table S3 'Effect of use of calcium channel blockers on BSL' = -0.126; code TH24
-    e_lvef_emax <- -2.72; label("Power exponent of (LVEF_BL / 53) on Emax (unitless)") # Table S3 'Effect of LVEF at screening on Emax' = -2.72; code TH17
+    cov_egfr_bsl <- -0.690; label("Power exponent of (CRCL_BASE / 61.8) on baseline NT-proBNP (unitless)") # Table S3 'Effect of eGFR-EPI0 on BSL' = -0.690; code TH7
+    cov_age_bsl <- 0.772; label("Power exponent of (AGE / 73) on baseline NT-proBNP (unitless)") # Table S3 'Effect of Age on BSL' = 0.772; code TH14
+    cov_wt_bsl <- -0.603; label("Power exponent of (WT / 80.5) on baseline NT-proBNP (unitless)") # Table S3 'Effect of weight on BSL' = -0.603; code TH15
+    cov_lvef_bsl <- -0.694; label("Power exponent of (LVEF_BL / 53) on baseline NT-proBNP (unitless)") # Table S3 'Effect of LVEF at screening on BSL' = -0.694; code TH16
+    cov_af_bsl <- 1.47; label("Multiplicative deviation on baseline NT-proBNP for atrial fibrillation (unitless)") # Table S3 'Effect of atrial fibrillation on BSL' = 1.47; code TH6
+    cov_nyha_bsl <- 0.172; label("Multiplicative deviation on baseline NT-proBNP for NYHA class III/IV (unitless)") # Table S3 'Effect of NYHA Class III and IV on BSL' = 0.172; code TH18
+    cov_amind_bsl <- -0.239; label("Multiplicative deviation on baseline NT-proBNP for American Indian or Alaska Native (unitless)") # Table S3 'Effect of Race (American Indian or Alaska Native) on BSL' = -0.239; code TH19
+    cov_timehf_bsl <- 0.222; label("Multiplicative deviation on baseline NT-proBNP for a HF event 90-365 days before randomization (unitless)") # Table S3 'Effect of Time to HF (>90-365 days) on BSL' = 0.222; code TH20 (HFE 3-5)
+    cov_nobetab_bsl <- -0.124; label("Multiplicative deviation on baseline NT-proBNP for no beta-blocker use (unitless)") # Table S3 'Effect of no use of beta-blockers on BSL' = -0.124; code TH21
+    cov_noloop_bsl <- -0.154; label("Multiplicative deviation on baseline NT-proBNP for no loop-diuretic use (unitless)") # Table S3 'Effect of no use of loop diuretics on BSL' = -0.154; code TH22
+    cov_nitrate_bsl <- 0.130; label("Multiplicative deviation on baseline NT-proBNP for nitrate use (unitless)") # Table S3 'Effect of use of nitrates on BSL' = 0.130; code TH23
+    cov_ccb_bsl <- -0.126; label("Multiplicative deviation on baseline NT-proBNP for calcium-channel-blocker use (unitless)") # Table S3 'Effect of use of calcium channel blockers on BSL' = -0.126; code TH24
+    cov_lvef_emax <- -2.72; label("Power exponent of (LVEF_BL / 53) on Emax (unitless)") # Table S3 'Effect of LVEF at screening on Emax' = -2.72; code TH17
 
-    e_af_sderr <- fixed(-0.208); label("Multiplicative deviation on the log-scale residual SD for atrial fibrillation (unitless)") # Table S3 'Effect of atrial fibrillation on standard deviation of error' = -0.208; code TH26
+    cov_af_sderr <- fixed(-0.208); label("Multiplicative deviation on the log-scale residual SD for atrial fibrillation (unitless)") # Table S3 'Effect of atrial fibrillation on standard deviation of error' = -0.208; code TH26
 
     # Inter-individual variability on baseline, selected by atrial fibrillation.
     etabsl_noaf ~ 0.757; label("IIV variance on log baseline NT-proBNP, no atrial fibrillation") # Table S3 'omega^2 BSL no atrial fibrillation' = 0.757; ETA1
@@ -218,20 +218,20 @@ Eissing_2027_finerenone_ntprobnp <- function() {
     cl <- exp(lcl)
 
     # Shared (population-independent) covariate factor on baseline.
-    timehf_bsl <- 1 + e_timehf_bsl * (T_LAST_HF > 90 & T_LAST_HF <= 365)
-    egfr_bsl <- (CRCL_BASE / ref_egfr)^e_egfr_bsl
-    covfac_bsl <- (1 + DIS_AF * e_af_bsl) *
+    timehf_bsl <- 1 + cov_timehf_bsl * (T_LAST_HF > 90 & T_LAST_HF <= 365)
+    egfr_bsl <- (CRCL_BASE / ref_egfr)^cov_egfr_bsl
+    covfac_bsl <- (1 + DIS_AF * cov_af_bsl) *
       egfr_bsl *
-      (AGE / ref_age)^e_age_bsl *
-      (WT / ref_wt)^e_wt_bsl *
-      (LVEF_BL / ref_lvef)^e_lvef_bsl *
-      (1 + DIS_CHF_NYHA3 * e_nyha_bsl) *
-      (1 + RACE_AMIND * e_amind_bsl) *
+      (AGE / ref_age)^cov_age_bsl *
+      (WT / ref_wt)^cov_wt_bsl *
+      (LVEF_BL / ref_lvef)^cov_lvef_bsl *
+      (1 + DIS_CHF_NYHA3 * cov_nyha_bsl) *
+      (1 + RACE_AMIND * cov_amind_bsl) *
       timehf_bsl *
-      (1 + (1 - CONMED_BETABLOCKER) * e_nobetab_bsl) *
-      (1 + (1 - CONMED_LOOP_DIUR) * e_noloop_bsl) *
-      (1 + CONMED_NITRATE * e_nitrate_bsl) *
-      (1 + CONMED_CCB * e_ccb_bsl)
+      (1 + (1 - CONMED_BETABLOCKER) * cov_nobetab_bsl) *
+      (1 + (1 - CONMED_LOOP_DIUR) * cov_noloop_bsl) *
+      (1 + CONMED_NITRATE * cov_nitrate_bsl) *
+      (1 + CONMED_CCB * cov_ccb_bsl)
 
     # Baseline IIV uses the atrial-fibrillation-specific variance.
     etabsl <- (1 - DIS_AF) * etabsl_noaf + DIS_AF * etabsl_af
@@ -248,11 +248,11 @@ Eissing_2027_finerenone_ntprobnp <- function() {
     kout <- (exp(lkout) / (24 * 365.25)) / egfr_bsl
 
     # Steady-state scaling of production by baseline (NONMEM BSLEFF).
-    bsleff <- (bsl / 1041.4)^e_bsl_ss
+    bsleff <- (bsl / 1041.4)^cov_bsl_ss
     kin <- ratio_ss * bsl * kout * bsleff
 
     # Bounded Emax, modified by LVEF.
-    lvef_emax <- (LVEF_BL / ref_lvef)^e_lvef_emax
+    lvef_emax <- (LVEF_BL / ref_lvef)^cov_lvef_emax
     emax <- (exp(logitemax) * lvef_emax) / (1 + exp(logitemax) * lvef_emax)
     ec50 <- exp(lec50)
 
@@ -275,7 +275,7 @@ Eissing_2027_finerenone_ntprobnp <- function() {
 
     # Observed NT-proBNP is the last transit compartment (bnp_t4); additive
     # error on the log scale, residual SD scaled by atrial fibrillation.
-    addSdLog_i <- addSd_log * (1 + DIS_AF * e_af_sderr)
+    addSdLog_i <- addSd_log * (1 + DIS_AF * cov_af_sderr)
     bnp_t4 ~ lnorm(addSdLog_i)
   })
 }

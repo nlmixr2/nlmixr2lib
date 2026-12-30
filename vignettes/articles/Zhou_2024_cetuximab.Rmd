@@ -80,8 +80,8 @@ characterised in the paper but were not modelled.
 | `krev` (mu_RS) | 0.0014 /day, fixed | Table 1 (separate fit to the S fractions) |
 | `kkill_sens` (ds) | 5 /day, fixed | Table 1 |
 | `kkill_resist` (dr, parental) | 4.26 /day | Table 1 (RSE 21.1%) |
-| `e_cellline_lim1215r20_kkill_resist` | log(0.78 / 4.26) | Table 1 dr - R20 (RSE 19.9%) |
-| `e_cellline_lim1215w20_kkill_resist` | log(3.76 / 4.26) | Table 1 dr - W20 (RSE 75.7%) |
+| `cov_cellline_lim1215r20_kkill_resist` | log(0.78 / 4.26) | Table 1 dr - R20 (RSE 19.9%) |
+| `cov_cellline_lim1215w20_kkill_resist` | log(3.76 / 4.26) | Table 1 dr - W20 (RSE 75.7%) |
 | `kdecay` (k) | 2.67 /day | Table 1 (RSE 17.7%) |
 | `res` (w) | 0.028 /day, fixed | Table 1; Eq 7 |
 | `rbase` (N) | 5,000 cells, fixed | Methods, ADCC assay; `SRcell` |
@@ -226,8 +226,8 @@ reported.
 mod_dep <- rxode2::ini(mod_fit,
   lkmut = log(0.346882934174808),
   lkkill_resist = log(4.26466258674885),
-  e_cellline_lim1215r20_kkill_resist = -1.7035793807315,
-  e_cellline_lim1215w20_kkill_resist = -0.126481767534607,
+  cov_cellline_lim1215r20_kkill_resist = -1.7035793807315,
+  cov_cellline_lim1215w20_kkill_resist = -0.126481767534607,
   lkdecay = log(2.66560444506106)
 )
 dep <- solve_typical(mod_dep, fit_events(c(0, 0.167, 1, 2, 3))) |>

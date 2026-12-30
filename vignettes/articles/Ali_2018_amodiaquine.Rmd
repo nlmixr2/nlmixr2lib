@@ -58,10 +58,10 @@ Every parameter and equation traces back to the main paper. Table 3 (page 7 of t
 | `lvp_deaq  = log(2460)`         | 2,460 L         | Ali 2018 Table 3 (Vp1_DEAQ)                      |
 | `lq2_deaq  = log(31.3)`         | 31.3 L/h        | Ali 2018 Table 3 (Q2_DEAQ)                       |
 | `lvp2_deaq = log(5580)`         | 5,580 L         | Ali 2018 Table 3 (Vp2_DEAQ)                      |
-| `e_wt_cl = fixed(0.75)`, `e_wt_vc = fixed(1.0)` | 0.75 / 1.0 | Ali 2018 Methods, "Effect of body size and age" (allometric scaling) |
+| `cov_wt_cl = fixed(0.75)`, `cov_wt_vc = fixed(1.0)` | 0.75 / 1.0 | Ali 2018 Methods, "Effect of body size and age" (allometric scaling) |
 | `pma50_aq = 11.8`, `hill_aq = 3.6` | 11.8 mo / 3.6 | Ali 2018 Table 3 (PMA50 for AQ; Hill factor for AQ) |
 | `pma50_deaq = 12.9`, `hill_deaq = 3.22` | 12.9 mo / 3.22 | Ali 2018 Table 3 (PMA50 for DEAQ; Hill factor for DEAQ) |
-| `e_cycle1_fdepot = -0.224`      | -22.4%          | Ali 2018 Table 3 (Effect of first dose on F)     |
+| `cov_cycle1_fdepot = -0.224`      | -22.4%          | Ali 2018 Table 3 (Effect of first dose on F)     |
 | BSV CL_AQ (etalcl)              | 32.2% CV        | Ali 2018 Table 3 (BSV CL_AQ)                     |
 | BSV Vc_AQ (etalvc)              | 53.1% CV        | Ali 2018 Table 3 (BSV Vc_AQ)                     |
 | BSV CL_DEAQ (etalcl_deaq)       | 20.0% CV        | Ali 2018 Table 3 (BSV CL_DEAQ)                   |
@@ -71,7 +71,7 @@ Every parameter and equation traces back to the main paper. Table 3 (page 7 of t
 | Complete in-vivo metabolism of AQ to DEAQ with molar correction MW_DEAQ / MW_AQ = 327.81 / 355.85 = 0.9212 | -- | Ali 2018 Methods, "Structural model" |
 | `(WT / 50)^0.75` on CL and Q for both AQ and DEAQ; `(WT / 50)^1` on Vc and Vp; reference 50 kg = pooled median | -- | Ali 2018 Table 3 footnote c + Methods |
 | Sigmoidal Hill maturation: `CL_i = CL_TV * (BW/50)^0.75 * PMA^Hill / (PMA^Hill + PMA50^Hill)` (Equation 1) | -- | Ali 2018 Methods, "Effect of body size and age" (Equation 1) |
-| First-day F effect: `f(depot) = exp(lfdepot) * (1 + e_cycle1_fdepot * (CYCLE == 1))` | -- | Ali 2018 Results, "Covariate effect" (paper attributes to a transient malaria disease effect on absorption) |
+| First-day F effect: `f(depot) = exp(lfdepot) * (1 + cov_cycle1_fdepot * (CYCLE == 1))` | -- | Ali 2018 Results, "Covariate effect" (paper attributes to a transient malaria disease effect on absorption) |
 | Combined additive + proportional residual error per analyte | -- | Ali 2018 Methods, "Stochastic model" + Table 3 footnote d |
 
 # Virtual cohort

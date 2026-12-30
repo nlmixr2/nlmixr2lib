@@ -67,8 +67,8 @@ Every value below is the final estimate printed in the authors' NONMEM output
 | PK | `lvc` | log(228) L | Table 1; THETA(3) |
 | PK | `lq` | log(9.79) L/h | Table 1; THETA(4) |
 | PK | `lvp` | log(827) L | Table 1; THETA(5) |
-| PK | `e_dose_cl` | 0.00105 /mg | Table 1 and footnote c; THETA(6) |
-| PK | `e_crcl_cl` | 0.00198 /(mL/min), centred at 91.28 | Table 1 and footnote c; THETA(7) |
+| PK | `cov_dose_cl` | 0.00105 /mg | Table 1 and footnote c; THETA(6) |
+| PK | `cov_crcl_cl` | 0.00198 /(mL/min), centred at 91.28 | Table 1 and footnote c; THETA(7) |
 | PK | `etalcl + etalvc` | 0.144, 0.225, 0.426 | NONMEM $OMEGA BLOCK(2); Table 1 (39.4%, 50.2%, 72.9%) |
 | PK | `etalq` | 1.04 | NONMEM OMEGA(4); Table 1 (135.2%) |
 | PK | `propSd` | 0.3302 = sqrt(0.109) | NONMEM SIGMA; Table 1 (33%) |
@@ -76,21 +76,21 @@ Every value below is the final estimate printed in the authors' NONMEM output
 | PK | `Cc = 1000 * central / vc` (ng/mL) | n/a | NONMEM $PK `S2 = V2/1000` |
 | HDL | `emax` | 177 % | Table 2; THETA(1) |
 | HDL | `lauc50` | 8.59 (exp = 5,379 ng*h/mL) | NONMEM THETA(2); Table 2 (5,380) |
-| HDL | `e_hdlc_lauc50` | 0.00317 /(mg/dL), centred at 52.2 | Table 2; THETA(7); NONMEM $PRED |
+| HDL | `cov_hdlc_lauc50` | 0.00317 /(mg/dL), centred at 52.2 | Table 2; THETA(7); NONMEM $PRED |
 | HDL | `lhill` | log(1) (held constant) | NONMEM THETA(3); Results |
 | HDL | `plac` | 0 (held constant) | Table 2; THETA(4) |
-| HDL | `e_conmed_statin_hdl` | 0 (held constant) | NONMEM THETA(6); Results |
+| HDL | `cov_conmed_statin_hdl` | 0 (held constant) | NONMEM THETA(6); Results |
 | HDL | `lkhdl` | log(0.00684) /h | Table 2; THETA(5) |
 | HDL | `etaemax`, `etalkhdl`, `etaplac` | 3680, 0.281, 59.7 | NONMEM $OMEGA; Table 2 (34.3%, 57%, 7.7) |
 | HDL | `addSd` | 14.18 = sqrt(201) | NONMEM SIGMA; Table 2 (14.2) |
 | HDL | `hdlcfb = (PLAC + STAT * I + Emax * AUC / (EAUC50 + AUC)) * (1 - exp(-K * time))` | n/a | Eqs. 1 and 4; NONMEM $PRED |
 | LDL | `emax` | -44.1 % | Table 3; THETA(1) |
 | LDL | `lauc50` | 8.35 (exp = 4,230 ng*h/mL) | NONMEM THETA(2); Table 3 (4,230) |
-| LDL | `e_apoa1_emax` | -0.989, reference 153 mg/dL | Table 3 and footnote d; THETA(5) |
+| LDL | `cov_apoa1_emax` | -0.989, reference 153 mg/dL | Table 3 and footnote d; THETA(5) |
 | LDL | `plac` | 0 (held constant) | Table 3; NONMEM TVPLAC |
-| LDL | `e_ldlc_plac` | -0.119, centred at 146.56 mg/dL | Table 3 and footnote e; THETA(6); NONMEM $PRED |
-| LDL | `e_trig_plac` | 1.87, reference 120.01 mg/dL | Table 3 and footnote e; THETA(7); NONMEM $PRED |
-| LDL | `e_conmed_statin_ldl` | -38.7 % | Table 3; THETA(3) |
+| LDL | `cov_ldlc_plac` | -0.119, centred at 146.56 mg/dL | Table 3 and footnote e; THETA(6); NONMEM $PRED |
+| LDL | `cov_trig_plac` | 1.87, reference 120.01 mg/dL | Table 3 and footnote e; THETA(7); NONMEM $PRED |
+| LDL | `cov_conmed_statin_ldl` | -38.7 % | Table 3; THETA(3) |
 | LDL | `e_inter` | -0.997 | Table 3; THETA(4) |
 | LDL | `etaplac` | 140 | NONMEM OMEGA(1); Table 3 (11.8) |
 | LDL | `addSd` | 11.31 = sqrt(128) | NONMEM SIGMA; Table 3 (11.3) |

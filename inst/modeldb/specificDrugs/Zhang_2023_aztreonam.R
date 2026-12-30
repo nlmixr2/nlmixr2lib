@@ -153,10 +153,10 @@ Zhang_2023_aztreonam <- function() {
     # Section 2.4 and Suppl. Materials: Q = 9.26 L/h, no variability reported
 
     # Covariate exponents
-    e_crcl_cl <- fixed(0.43); label("Exponent of CRCL/100 on clearance (unitless)")
+    cov_crcl_cl <- fixed(0.43); label("Exponent of CRCL/100 on clearance (unitless)")
     # Section 2.4 and Suppl. Materials: (CrCL/100)^0.43
 
-    e_wt_vc   <- fixed(1.99); label("Exponent of WT/70 on central volume (unitless)")
+    cov_wt_vc   <- fixed(1.99); label("Exponent of WT/70 on central volume (unitless)")
     # Section 2.4 and Suppl. Materials: (WT/70)^1.99
 
     # Protein binding and lung penetration, used to build the free-drug and
@@ -191,8 +191,8 @@ Zhang_2023_aztreonam <- function() {
 
   model({
     # Individual parameters
-    cl <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)
 

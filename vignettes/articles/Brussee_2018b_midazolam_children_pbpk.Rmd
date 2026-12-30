@@ -70,22 +70,22 @@ evaluated inside `model()`.
 | `lka` | 4.16 1/h (fixed) | Table I `K_a`; Model Development ("could not be estimated, and was therefore fixed at 4.16 h-1") |
 | `fa` | 1 (fixed) | Table I `F_a`; eq. 7 |
 | `lclint_hepatic` | 527.0 L/h at 16 kg | Table II `CL_H,int,16kg` (RSE 7%) |
-| `e_wt_clint_hepatic` | 0.472 | Table II `k1` (RSE 16%) |
+| `cov_wt_clint_hepatic` | 0.472 | Table II `k1` (RSE 16%) |
 | `lclint_gut` | 5.08 L/h at 16 kg | Table II `CL_G,int,16kg` (RSE 10%) |
-| `e_wt_clint_gut` | 0.807 | Table II `k2` (RSE 10%) |
+| `cov_wt_clint_gut` | 0.807 | Table II `k2` (RSE 10%) |
 | `lvc` | 20.4 L at 76 kg (fixed) | Table II `V_c,76kg` (from Frechen 2013) |
 | `lvp` | 55.2 L at 76 kg (fixed) | Table II `V_p1,76kg` |
 | `lvp2` | 79.1 L at 76 kg (fixed) | Table II `V_p2,76kg` |
-| `e_wt_vc` | 1 (fixed) | Table II `k3` |
+| `cov_wt_vc` | 1 (fixed) | Table II `k3` |
 | `lq` | 14.9 L/h at 16 kg | Table II `Q_cp1` (RSE 19%) |
-| `e_wt_q` | 0.92 | Table II `k4` (RSE 21%) |
+| `cov_wt_q` | 0.92 | Table II `k4` (RSE 21%) |
 | `lq2` | 7.5 L/h | Table II `Q_cp2` (RSE 10%); no covariate identified |
 | `fm` | 1 (fixed) | Table II `f_M`; Structural Model ("assumed 100%") |
 | `lclint_hepatic_1ohm` | 235.0 L/h at 16 kg | Table II `CL_H,int,M,16kg` (RSE 6%) |
-| `e_wt_clint_hepatic_1ohm` | 0.651 | Table II `k5` (RSE 9%) |
+| `cov_wt_clint_hepatic_1ohm` | 0.651 | Table II `k5` (RSE 9%) |
 | `ratio_cl_int_g_1ohm` | 18.4 | Table II `k6` (RSE 12%); `CL_G,int,M,i = k6 * CL_G,int,i` |
 | `lvc_1ohm` | 65.7 L at 76 kg (fixed) | Table II `V_M,76kg` |
-| `e_wt_vc_1ohm` | 1 (fixed) | Table II `k7` |
+| `cov_wt_vc_1ohm` | 1 (fixed) | Table II `k7` |
 | `etalclint_hepatic` | 0.25 (variance) | Table II `omega^2 CL_H,int` (RSE 13%, shrinkage 25%) |
 | `etalclint_gut` | 1.20 (variance) | Table II `omega^2 CL_G,int` (RSE 13%, shrinkage 13%) |
 | `etalq` | 1.05 (variance) | Table II `omega^2 Q_cp1` (RSE 35%, shrinkage 42%) |

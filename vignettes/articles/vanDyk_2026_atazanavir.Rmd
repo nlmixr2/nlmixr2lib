@@ -63,12 +63,12 @@ TAF/emtricitabine (49%), abacavir/lamivudine (31%), zidovudine/lamivudine
 | `ld1` zero-order input duration D1 | 1.04 h | Table 2 |
 | `lka` absorption rate constant | 2.23 1/h | Table 2 |
 | `lfdepot` bioavailability | 1 (fixed) | Table 2 |
-| `e_fdc0_fdepot` non-FDC change in F | -26.7% | Table 2 and footnote c; Results |
-| `e_rif_qd_cl` CL change, rifampicin + once-daily ATV/r | 3.12-fold (fixed) | Table 2 footnote d; Methods 'Simulations' |
-| `e_rif_bid_cl` CL change, rifampicin + twice-daily ATV/r | 2.04-fold (fixed) | Table 2 footnote d; Methods 'Simulations' |
-| `e_rif_qd_fdepot` F change, rifampicin + once-daily ATV/r | -53% (fixed) | Table 2 footnote d; Methods 'Simulations' |
-| `e_selfadmin_iov` BOV-on-F scaling after an unobserved dose | 1.43 (fixed) | Table 2; Results |
-| `e_wt_cl`, `e_wt_vc` allometric exponents, 27 kg reference | 0.75, 1 (fixed) | Methods; Table 2 footnote a |
+| `cov_fdc0_fdepot` non-FDC change in F | -26.7% | Table 2 and footnote c; Results |
+| `cov_rif_qd_cl` CL change, rifampicin + once-daily ATV/r | 3.12-fold (fixed) | Table 2 footnote d; Methods 'Simulations' |
+| `cov_rif_bid_cl` CL change, rifampicin + twice-daily ATV/r | 2.04-fold (fixed) | Table 2 footnote d; Methods 'Simulations' |
+| `cov_rif_qd_fdepot` F change, rifampicin + once-daily ATV/r | -53% (fixed) | Table 2 footnote d; Methods 'Simulations' |
+| `cov_selfadmin_iov` BOV-on-F scaling after an unobserved dose | 1.43 (fixed) | Table 2; Results |
+| `cov_wt_cl`, `cov_wt_vc` allometric exponents, 27 kg reference | 0.75, 1 (fixed) | Methods; Table 2 footnote a |
 | `etalcl` BSV CL | 18.9% CV -> omega^2 0.0351 | Table 2, footnote f |
 | `etaiov_tlag_*` BOV lag | 60.5% CV (fixed) -> 0.312 | Table 2, footnotes f, g |
 | `etaiov_d1_*` BOV D1 | 111% CV -> 0.803 | Table 2, footnote f |

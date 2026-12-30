@@ -317,11 +317,11 @@ Elhefnawy_2023_recurrent_ischemic_stroke_dm <- function() {
     label("Gompertz shape (hazard exponent) from 3 years after the index stroke onward, diabetic stratum (1/year)")
     # Elhefnawy 2023 Table 3 row 4, DM column: alpha (>=3) = theta4 = 0.242, RSE 22.36 percent, "Shape parameter after three years of index IS". Printed as POSITIVE. Note the tension with the Results sentence "and then exponentially reduced afterwards": with theta4 = +0.242 the hazard still rises after 3 years, 6.5-fold more slowly, and the "reduction" is the downward jump at t = 3 that the shape switch produces (the hazard falls from 0.2632 to 0.00475 per year, a 55-fold drop). Encoded with the printed sign; see the vignette Errata.
 
-    e_dis_ihd_ris <- 0.876
+    cov_dis_ihd_ris <- 0.876
     label("Log-hazard coefficient for pre-index ischemic heart disease; aHR = exp(0.876) = 2.40 (unitless)")
     # Elhefnawy 2023 Table 3 row 5, DM column: theta5 = 0.876, RSE 16.88 percent, aHR 2.40 (95 percent CI 1.79-3.20). Results: "the recurrent IS rate among DM patients with IHD was 2.40 times higher than that in patients with no-IHD prior to index IS".
 
-    e_dis_hyperlip_ris <- 0.633
+    cov_dis_hyperlip_ris <- 0.633
     label("Log-hazard coefficient for pre-index hyperlipidemia; aHR = exp(0.633) = 1.88 (unitless)")
     # Elhefnawy 2023 Table 3 row 6, DM column: theta6 = 0.633, RSE 21.38 percent, aHR 1.88 (95 percent CI 1.44-2.45). Results: "the presence of HPLD prior to index IS increased the recurrent IS rate among DM by 88%".
 
@@ -372,8 +372,8 @@ Elhefnawy_2023_recurrent_ischemic_stroke_dm <- function() {
     # --- coefficient is the adjusted hazard ratio the paper tabulates
     # --- in Table 3 and plots in Figure 2 (left panel).
     cov_ris <-
-      exp(e_dis_ihd_ris      * DIS_IHD +
-          e_dis_hyperlip_ris * DIS_HYPERLIP)
+      exp(cov_dis_ihd_ris      * DIS_IHD +
+          cov_dis_hyperlip_ris * DIS_HYPERLIP)
 
     # --- Instantaneous baseline hazard, Elhefnawy 2023 Table 2 row 4
     # --- combined with the Table 2 footnote. The scale switches at

@@ -62,10 +62,10 @@ str(readModelDb("Michels_2019_quinine_rat")()$population)
 | `lvc` | 0.611 L/kg | Table 4, V1 |
 | `lq` | 1.98 L/h/kg | Table 4, Q pop |
 | `lvp` | 0.956 L/kg | Table 4, V2 pop |
-| `e_form_nceud_vc` | -1.29 | Table 4, beta_V1_CATNCEUD |
-| `e_form_ncp80_q` | -1.71 | Table 4, beta_Q_CATNCP80 |
-| `e_form_nceud_q` | -3.59 | Table 4, beta_Q_CATNCEUD |
-| `e_form_ncp80_vp` | 1.91 | Table 4, beta_V2_NCP80 |
+| `cov_form_nceud_vc` | -1.29 | Table 4, beta_V1_CATNCEUD |
+| `cov_form_ncp80_q` | -1.71 | Table 4, beta_Q_CATNCP80 |
+| `cov_form_nceud_q` | -3.59 | Table 4, beta_Q_CATNCEUD |
+| `cov_form_ncp80_vp` | 1.91 | Table 4, beta_V2_NCP80 |
 | IIV CL, V1, Q, V2 (omega, SD of eta) | 0.330, 0.268, 0.751, 0.965 | Table 4, Interindividual Variability column |
 | `propSd` | 0.39 | Table 4, residual variability, proportional model |
 | Per-kg units | dose 20 mg/kg | Methods; Figure 2A first-sample concentrations; Results '6.46 L/Kg' |

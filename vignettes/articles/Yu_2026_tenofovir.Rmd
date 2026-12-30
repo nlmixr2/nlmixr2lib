@@ -141,8 +141,8 @@ entry in the three files under `inst/modeldb/specificDrugs/`. Collected here:
 | `lkeff_pbmc` | `Kel-PBMC` | 0.0127 /h | Table 2 (RSE 6%) |
 | `lkinf_rbc` | `K(TFV-TFVdp-DBS)` | 0.0068 /h | Table 2 (RSE 5%) |
 | `lkeff_rbc` | `Kel-DBS` | 0.0016 /h | Table 2 (RSE 2%) |
-| `e_tri2_cl_tfv` / `e_tri3_cl_tfv` / `e_pp_cl_tfv` | -- | +0.249 / +0.131 / -0.093 | Results 3.2.2 ("increased by 24.9% and 13.1% ... decreased by 9.3%") |
-| `e_tri2_fdepot` / `e_tri3_fdepot` / `e_pp_fdepot` | -- | -0.173 / -0.051 / +0.18 | Results 3.2.2 ("a decrease of 17.3% and 5.1% ... increased by 18%"); ESM Table S2 F = 0.827 / 0.949 / 1.18 |
+| `cov_tri2_cl_tfv` / `cov_tri3_cl_tfv` / `cov_pp_cl_tfv` | -- | +0.249 / +0.131 / -0.093 | Results 3.2.2 ("increased by 24.9% and 13.1% ... decreased by 9.3%") |
+| `cov_tri2_fdepot` / `cov_tri3_fdepot` / `cov_pp_fdepot` | -- | -0.173 / -0.051 / +0.18 | Results 3.2.2 ("a decrease of 17.3% and 5.1% ... increased by 18%"); ESM Table S2 F = 0.827 / 0.949 / 1.18 |
 | All `eta*` | BSV %CV column | see file | Table 2; `omega^2 = log(CV^2 + 1)` per Methods 2.4.1 |
 | `propSd`, `addSd` | `PROP (TAF)`, `ADD (TAF)` | 0.712, 0.0007 umol/L | Table 2 |
 | `propSd_tfv` | `PROP (TFV)` | 0.34 | Table 2 |
@@ -578,7 +578,7 @@ in clearance. The DBS reductions are the cleanest case: they should equal
 dbsCheck <- tibble::tibble(
   Trimester = c("2nd", "3rd"),
   `1 / (1 + effect) - 1 (%)` = 100 * (
-    1 / (1 + c(modSemi$theta[["e_tri2_cl_tfv"]], modSemi$theta[["e_tri3_cl_tfv"]])) - 1
+    1 / (1 + c(modSemi$theta[["cov_tri2_cl_tfv"]], modSemi$theta[["cov_tri3_cl_tfv"]])) - 1
   ),
   `Simulated DBS change (%)` = pctChange(tdf84$Crbc_tfvdp)[2:3],
   `Yu 2026 (%)` = c(-20.0, -11.6)

@@ -62,7 +62,7 @@ a strong opioid at baseline. The SBM analysis used 108,051 daily diary entries
 | `lthalf_placebo` (LN ND t1/2) | 2.92 | Table S4; Results "achieved in ~93 days (five half-lives)" |
 | f_nd = NDM (1 - exp(-ln2/t1/2 (t - 1))) for t >= 1 | | Supplement equation; control stream `FND` |
 | `emax` | 1.46 | Table S4; Results |
-| `e_opioid_weak_only_emax` | -0.978 | Table S4; Results "Emax decreased by 67%" |
+| `cov_opioid_weak_only_emax` | -0.978 | Table S4; Results "Emax decreased by 67%" |
 | `led50` | 2.94 (ED50 18.9 mg) | Table S4; Results |
 | f_d = Emax DOSE / (ED50 + DOSE) | | Table S3 run 8; control stream `FD` |
 | IIV block (post, base, NDM, Emax) | 1.91; 0.347, 0.288; -0.566, -0.0225, 1.59; -1.56, -0.207, -0.472, 7.14 | Table S4 random effects (variances and lower-triangle covariances) |

@@ -161,7 +161,7 @@ Dinh_2022_imipenem <- function() {
     #   CL = 4.79 * e^(0.00642 * CLcr)
     # A log-linear (exponential) effect with NO centring term. The
     # coefficient has units of per mL/min, not a dimensionless exponent.
-    e_crcl_cl <- 0.00642; label("Exponential coefficient of CRCL on CL (1/(mL/min))")  # Zhang 2025 Table 3 (Dinh 2022): e^(0.00642 * CLcr)
+    cov_crcl_cl <- 0.00642; label("Exponential coefficient of CRCL on CL (1/(mL/min))")  # Zhang 2025 Table 3 (Dinh 2022): e^(0.00642 * CLcr)
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -193,7 +193,7 @@ Dinh_2022_imipenem <- function() {
 
   model({
     # ----- Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * CRCL)
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * CRCL)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)

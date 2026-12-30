@@ -77,10 +77,10 @@ an in-file comment naming its origin. They are collected here for review.
 | `lka` (Ka) | 0.0369 1/h, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
 | `lr_depot` (R1) | 1810 IU/h, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
 | `lfdepot` (F) | 0.359, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
-| `e_bsa_cl` | 1.48 | Lin 2023 Table 2 (SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61) |
-| `e_bsa_vc` | 1.61 | Lin 2023 Table 2 (SE 0.151, RSE 9.4%, 95% CI 1.31-1.91) |
-| `e_black_cl` | 0.674 | Lin 2023 Table 2 (SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814) |
-| `e_tall_cl` | 0.771 | Lin 2023 Table 2 (SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905) |
+| `cov_bsa_cl` | 1.48 | Lin 2023 Table 2 (SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61) |
+| `cov_bsa_vc` | 1.61 | Lin 2023 Table 2 (SE 0.151, RSE 9.4%, 95% CI 1.31-1.91) |
+| `cov_black_cl` | 0.674 | Lin 2023 Table 2 (SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814) |
+| `cov_tall_cl` | 0.771 | Lin 2023 Table 2 (SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905) |
 | `etalcl` | 0.125 (CV 36.5%) | Lin 2023 Table 2 (SE 0.0173, RSE 13.8%, 95% CI 0.0911-0.159) |
 | `etalvc` | 0.479 (CV 78.4%) | Lin 2023 Table 2 (SE 0.0867, RSE 18.1%, 95% CI 0.309-0.649) |
 | `propSd` | 0.46 | Lin 2023 Table 2 (SE 0.00665, RSE 1.45%, 95% CI 0.447-0.473) |

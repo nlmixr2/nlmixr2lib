@@ -89,10 +89,10 @@ from Methods "Pharmacokinetic Model Development" and the Results
 | `lvp` (Vp/F)                     | log(64.3) -> 64.3 L                  | Table 3 row "Vp/F", RSE 1.1% |
 | `lq` (Q/F)                       | log(3.23) -> 3.23 L/h                | Table 3 row "Q/F", RSE 2.5% |
 | `ltlag` (ALAG1)                  | log(0.48) -> 0.48 h                  | Table 3 row "ALAG1", RSE 0.017% |
-| `e_sexf_cl` (female on CL/F)     | log(0.86)                            | Table 3 row "theta2 (female/male ratio on CL/F) = 0.86", RSE 2.8% |
-| `e_crcl_cl` (CrCL on CL/F)       | 0.32                                 | Table 3 row "theta3 (CrCL exponent on CL/F) = 0.32", RSE 11% |
-| `e_sexf_vc` (female on Vc/F)     | log(0.75)                            | Table 3 row "theta4 (female/male ratio on Vc/F) = 0.75", RSE 1.6% |
-| `e_wt_vc` (WT on Vc/F)           | 0.50                                 | Table 3 row "theta5 (BW exponent on Vc/F) = 0.50", RSE 15.8% |
+| `cov_sexf_cl` (female on CL/F)     | log(0.86)                            | Table 3 row "theta2 (female/male ratio on CL/F) = 0.86", RSE 2.8% |
+| `cov_crcl_cl` (CrCL on CL/F)       | 0.32                                 | Table 3 row "theta3 (CrCL exponent on CL/F) = 0.32", RSE 11% |
+| `cov_sexf_vc` (female on Vc/F)     | log(0.75)                            | Table 3 row "theta4 (female/male ratio on Vc/F) = 0.75", RSE 1.6% |
+| `cov_wt_vc` (WT on Vc/F)           | 0.50                                 | Table 3 row "theta5 (BW exponent on Vc/F) = 0.50", RSE 15.8% |
 | `etalka` variance                | 1.50^2 = 2.25                        | Table 3 "ISV Ka" = 150% |
 | `etalcl_h` variance              | 0.16^2 = 0.0256                      | Table 3 "ISV CL in healthy subjects" = 16% |
 | `etalcl_ra` variance             | 0.26^2 = 0.0676                      | Table 3 "ISV CL in subjects with RA" = 26% |

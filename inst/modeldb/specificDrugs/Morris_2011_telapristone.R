@@ -100,7 +100,7 @@ Morris_2011_telapristone <- function() {
         "elimination screen of age, weight, height, BMI, AST, ALT, CrCl,",
         "renal impairment status, and hepatic impairment status. Encoded",
         "as a proportional fractional-change effect on Ka:",
-        "Ka_i = Ka_typ * (1 + e_renalimp_mod_ka * RENALIMP_MOD), giving a",
+        "Ka_i = Ka_typ * (1 + cov_renalimp_mod_ka * RENALIMP_MOD), giving a",
         "74 % decrease in Ka in moderate-renal-impaired subjects. The",
         "Discussion notes that the effect is not directly attributed to",
         "decreased GFR (creatinine clearance itself was screened and did",
@@ -179,7 +179,7 @@ Morris_2011_telapristone <- function() {
     # Ka = theta1 * (1 + theta2 * RENAL); theta2 = -0.744 corresponds to
     # a 74 % decrease in absorption rate in moderate-renal-impaired
     # subjects vs the healthy / mild-renal reference.
-    e_renalimp_mod_ka <- -0.744
+    cov_renalimp_mod_ka <- -0.744
     label("Proportional Ka effect of moderate renal impairment (unitless)")        # Table II 'Moderate renal impairment on Ka' (Estimate -0.744, RSE 11.6 %)
 
     # Metabolite (CDB-4453) parameters
@@ -210,14 +210,12 @@ Morris_2011_telapristone <- function() {
 
     # Residual variability. Morris 2011 Methods 'Base Pharmacokinetic
     # Model' states "Residual variability was modelled using a log error
-    # model": log(Cij) = log(Cpred,ij) + epsilon. In the linear space
-    # this is equivalent to a proportional residual error structure
-    # (Cij ~ Cpred,ij * exp(epsilon)), so the NONMEM "additive on
-    # log-scale" sigma maps onto nlmixr2's prop() residual SD.
-    propSd          <- 0.378
-    label("Telapristone proportional residual SD; log-error model (fraction)")              # Table II 'Telapristone (nmol/L)' RV (Estimate 0.378, RSE 15.8 %)
-    propSd_cdb4453  <- 0.109
-    label("CDB-4453 proportional residual SD; log-error model (fraction)")                  # Table II 'CDB-4453 (nmol/L)' RV (Estimate 0.109, RSE 18.6 %)
+    # model": log(Cij) = log(Cpred,ij) + epsilon (concentrations were
+    # log-transformed before the analysis).
+    expSd          <- 0.378
+    label("Residual SD on the log scale, telapristone (unitless)")              # Table II 'Telapristone (nmol/L)' RV (Estimate 0.378, RSE 15.8 %)
+    expSd_cdb4453  <- 0.109
+    label("Residual SD on the log scale, CDB-4453 (unitless)")                  # Table II 'CDB-4453 (nmol/L)' RV (Estimate 0.109, RSE 18.6 %)
   })
 
   model({
@@ -244,7 +242,7 @@ Morris_2011_telapristone <- function() {
     # healthy / mild-renal subjects (RENALIMP_MOD = 0) reduces to
     # exp(lka + etalka); moderate-renal subjects (RENALIMP_MOD = 1) carry
     # the additional (1 - 0.744) = 0.256 factor (a 74 % decrease).
-    ka <- exp(lka + etalka) * (1 + e_renalimp_mod_ka * RENALIMP_MOD)
+    ka <- exp(lka + etalka) * (1 + cov_renalimp_mod_ka * RENALIMP_MOD)
 
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
@@ -284,9 +282,9 @@ Morris_2011_telapristone <- function() {
     Cc_cdb4453  <- central_cdb4453  / vc_cdb4453
 
     # -----------------------------------------------------------------
-    # 6. Residual error -- proportional in linear space (log-additive in NONMEM)
+    # 6. Residual error -- additive on log-transformed concentrations
     # -----------------------------------------------------------------
-    Cc         ~ prop(propSd)
-    Cc_cdb4453 ~ prop(propSd_cdb4453)
+    Cc         ~ lnorm(expSd)
+    Cc_cdb4453 ~ lnorm(expSd_cdb4453)
   })
 }

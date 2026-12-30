@@ -60,9 +60,9 @@ str(rxode2::rxode(readModelDb("Chen_2022_tacrolimus"))$population)
 | `lka` | 4.48 1/h (fixed) | Methods 'PPK Model'; Table 2 (Yang 2015; Wang 2019) |
 | `lcl` | 19.8 L/h | Table 2; Results equation 6 |
 | `lvc` | 11300 L | Table 2 (113 x 10^2 L); Results equation 7 |
-| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods equation 3; Results equation 6 |
-| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods equation 3; Results equation 7 |
-| `e_conmed_posaconazole_cl` | -0.57 | Table 2 (theta POS); Results equation 6 |
+| `cov_wt_cl` | 0.75 (fixed), reference 70 kg | Methods equation 3; Results equation 6 |
+| `cov_wt_vc` | 1 (fixed), reference 70 kg | Methods equation 3; Results equation 7 |
+| `cov_conmed_posaconazole_cl` | -0.57 | Table 2 (theta POS); Results equation 6 |
 | Posaconazole form `(1 + theta * POS)` | -- | Methods equation 5; Results equation 6 |
 | Exponential IIV `P = TV(P) * exp(eta)` | -- | Methods equation 1 |
 | `etalcl` | 0.349^2 = 0.121801 | Table 2 (omega CL/F = 0.349, read as SD; see below) |

@@ -183,7 +183,7 @@ Marier_2014_dutogliptin <- function() {
 
     # ---- Disposition ------------------------------------------------------
     lcl <- log(176);        label("Apparent clearance at CrCL 115.7 mL/min (L/h)")  # Table 2: CL/F = 176 * (CrCL/115.7)^0.848
-    e_crcl_cl <- 0.848;     label("Power exponent of creatinine clearance on CL/F (unitless)")  # Table 2 exponent; reproduces the printed CL/F of 121 L/h at CrCL 75 (121.9) and 79 L/h at CrCL 45 (79.0), Results p.302
+    cov_crcl_cl <- 0.848;     label("Power exponent of creatinine clearance on CL/F (unitless)")  # Table 2 exponent; reproduces the printed CL/F of 121 L/h at CrCL 75 (121.9) and 79 L/h at CrCL 45 (79.0), Results p.302
 
     # Vss/F = 2041 L is the only distribution parameter Marier 2014 prints (Table
     # 2 and Results p.302-303, which defines it as the "sum of central and
@@ -200,15 +200,15 @@ Marier_2014_dutogliptin <- function() {
     lvc <- log(1250);       label("Apparent central volume at 82.5 kg, Caucasian/Asian (L)")            # BACK-SOLVED from Table 2 Vss/F = 2041 L plus the three printed terminal half-lives (Results p.302-303); not printed in Marier 2014
     lvp <- log(791);        label("Apparent peripheral volume at 82.5 kg, Caucasian/Asian (L)")         # BACK-SOLVED; 2041 - 1250 = 791 L preserves the printed Vss/F exactly
     lq  <- log(78.6);       label("Apparent intercompartmental clearance (L/h)")                         # BACK-SOLVED from the same three (CL/F, t1/2) pairs
-    e_wt_vc_vp <- 1.0;          label("Power exponent of body weight on Vss/F (unitless)")                        # Table 2: Vss/F = 2041 * (Body Weight/82.5)^1.0
+    cov_wt_vc_vp <- 1.0;          label("Power exponent of body weight on Vss/F (unitless)")                        # Table 2: Vss/F = 2041 * (Body Weight/82.5)^1.0
 
     # Race effects on Vss/F, expressed as fractional changes from the pooled
     # Caucasian/Asian reference. Results p.302-303: "The Vss/F of dutogliptin (sum
     # of central and peripheral volume of distribution) in Caucasian and Asian
     # (2,041 L) were consistent with those derived in Black (2,432 L) and other
     # races (1,998 L)."
-    e_race_black_vc_vp <- 0.1916;   label("Fractional effect of Black race on Vss/F (unitless)")   # Results p.302-303: 2432 / 2041 - 1 = 0.19157
-    e_race_other_vc_vp <- -0.02107; label("Fractional effect of Other race on Vss/F (unitless)")   # Results p.302-303: 1998 / 2041 - 1 = -0.021068
+    cov_race_black_vc_vp <- 0.1916;   label("Fractional effect of Black race on Vss/F (unitless)")   # Results p.302-303: 2432 / 2041 - 1 = 0.19157
+    cov_race_other_vc_vp <- -0.02107; label("Fractional effect of Other race on Vss/F (unitless)")   # Results p.302-303: 1998 / 2041 - 1 = -0.021068
 
     # ---- Between-subject variability --------------------------------------
     # Supplemental Table S3 is the authoritative NONMEM OMEGA variance-
@@ -236,10 +236,10 @@ Marier_2014_dutogliptin <- function() {
     form_ref <- 1 - FORM_TABLET - FORM_DUTOGLIPTIN_ECCAPSULE
 
     # Race multiplier on Vss/F (Caucasian/Asian reference = 1).
-    race_v <- 1 + e_race_black_vc_vp * RACE_BLACK + e_race_other_vc_vp * RACE_OTHER
+    race_v <- 1 + cov_race_black_vc_vp * RACE_BLACK + cov_race_other_vc_vp * RACE_OTHER
 
     # Allometric-style weight scaling of the total volume of distribution.
-    wt_v <- (WT / 82.5)^e_wt_vc_vp
+    wt_v <- (WT / 82.5)^cov_wt_vc_vp
 
     # Individual parameters. Ka is selected on the linear scale so the single
     # published Ka IIV (Table S3) applies to whichever formulation was given.
@@ -247,7 +247,7 @@ Marier_2014_dutogliptin <- function() {
            exp(lka_tab) * FORM_TABLET +
            exp(lka_ec)  * FORM_DUTOGLIPTIN_ECCAPSULE) * exp(etalka)
 
-    cl <- exp(lcl + etalcl) * (crcl_cov / 115.7)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (crcl_cov / 115.7)^cov_crcl_cl
     vc <- exp(lvc + etalvc) * wt_v * race_v
     vp <- exp(lvp + etalvp) * wt_v * race_v
     q  <- exp(lq)

@@ -49,7 +49,7 @@ Dumas_2019_immunoglobulin <- function() {
 
     # Allometric exponent on CL -- estimated, not fixed (van der Zeeuw 2026
     # section 3.2.1.4 lists 0.576 among the six ESTIMATED exponents).
-    e_wt_cl <- 0.576; label("Allometric exponent on CL (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/70 kg)^0.576
+    cov_wt_cl <- 0.576; label("Allometric exponent on CL (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/70 kg)^0.576
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.1.6: 'Two studies did not
     # report how they incorporated endogenous IgG concentrations [38, 53]' --
@@ -71,7 +71,7 @@ Dumas_2019_immunoglobulin <- function() {
     propSd <- 0.053; label("Proportional residual error (fraction)")                    # van der Zeeuw 2026 Table 4: Prop = 5.3%
   })
   model({
-    cl     <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl     <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc     <- exp(lvc + etalvc)
     ka     <- exp(lka)
     fdepot <- exp(lfdepot)

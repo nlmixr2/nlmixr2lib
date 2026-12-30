@@ -18,7 +18,7 @@ Csajka_2004_indinavir <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters apparent oral clearance via a linear deviation from the 70 kg reference weight: (1 + e_wt_cl * (WT - 70) / 70). Cohort median 66.8 kg (range 41-116 kg) per Csajka 2004 Table 1.",
+      notes = "Enters apparent oral clearance via a linear deviation from the 70 kg reference weight: (1 + cov_wt_cl * (WT - 70) / 70). Cohort median 66.8 kg (range 41-116 kg) per Csajka 2004 Table 1.",
       source_name = "BW"
     ),
     SEXF = list(
@@ -26,7 +26,7 @@ Csajka_2004_indinavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female); Csajka 2004's typical-value CL/F (32.4 L/h) is the female reference and the +30% male effect is applied to males.",
-      notes = "Csajka 2004 Table 3 footnote a encodes sex as a male-indicator (sex = 1 if male) and reports the male effect as theta_male = 0.30. The canonical SEXF (1 = female, 0 = male) inverts the values, so the effect is applied in model() as (1 + e_sex_cl * (1 - SEXF)), preserving Csajka 2004's female-reference CL/F = 32.4 L/h (32.4 * 1.30 = 42.1 L/h for males, matching the paper's reported 42.0 L/h within rounding).",
+      notes = "Csajka 2004 Table 3 footnote a encodes sex as a male-indicator (sex = 1 if male) and reports the male effect as theta_male = 0.30. The canonical SEXF (1 = female, 0 = male) inverts the values, so the effect is applied in model() as (1 + cov_sex_cl * (1 - SEXF)), preserving Csajka 2004's female-reference CL/F = 32.4 L/h (32.4 * 1.30 = 42.1 L/h for males, matching the paper's reported 42.0 L/h within rounding).",
       source_name = "sex"
     ),
     CONMED_RTV = list(
@@ -34,7 +34,7 @@ Csajka_2004_indinavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no ritonavir; indinavir 800 mg three-times-daily monotherapy).",
-      notes = "1 = subject receives ritonavir 100 mg twice-daily as a kinetic booster with indinavir 800 mg twice-daily; 0 = no ritonavir (indinavir 800 mg three-times-daily alone). Csajka 2004 Methods Study population: 177 of 239 patients received ritonavir. The covariate effect is applied multiplicatively to apparent oral clearance via (1 + e_rtv_cl * CONMED_RTV); e_rtv_cl = -0.63 (Table 3), so ritonavir reduces indinavir CL/F by 63% relative to the no-RTV reference.",
+      notes = "1 = subject receives ritonavir 100 mg twice-daily as a kinetic booster with indinavir 800 mg twice-daily; 0 = no ritonavir (indinavir 800 mg three-times-daily alone). Csajka 2004 Methods Study population: 177 of 239 patients received ritonavir. The covariate effect is applied multiplicatively to apparent oral clearance via (1 + cov_rtv_cl * CONMED_RTV); cov_rtv_cl = -0.63 (Table 3), so ritonavir reduces indinavir CL/F by 63% relative to the no-RTV reference.",
       source_name = "PI"
     )
   )
@@ -86,17 +86,17 @@ Csajka_2004_indinavir <- function() {
     # the canonical SEXF (1 = female) inverts the values, so the effect
     # is applied via (1 - SEXF) in model() to preserve Csajka's female-
     # reference CL/F.
-    e_sex_cl <- 0.30
+    cov_sex_cl <- 0.30
     label("Fractional change in CL/F for male sex; applied via (1 - SEXF); unitless (unitless)")  # Csajka 2004 Table 3: theta_male = 0.30 (95% CI 0.14-0.49)
 
     # Concomitant ritonavir (CYP3A4 inhibitor / PK booster) multiplicative
     # decrease in CL/F when CONMED_RTV = 1.
-    e_rtv_cl <- -0.63
+    cov_rtv_cl <- -0.63
     label("Fractional change in CL/F for concomitant ritonavir; unitless (unitless)")             # Csajka 2004 Table 3: theta_ritonavir = -0.63 (95% CI -0.60 to -0.64)
 
     # Body weight: linear deviation from the 70 kg reference weight,
     # applied multiplicatively to CL/F.
-    e_wt_cl <- 0.16
+    cov_wt_cl <- 0.16
     label("Proportionality coefficient relating CL/F to relative deviation of BW from 70 kg (unitless)") # Csajka 2004 Table 3: theta_BW = 0.16 (95% CI 0.12-0.35)
 
     # IIV. Csajka 2004 reports CV% on the natural-parameter scale
@@ -135,9 +135,9 @@ Csajka_2004_indinavir <- function() {
     #          * (1 + theta_ritonavir  * CONMED_RTV)
     #          * (1 + theta_BW         * (WT - 70) / 70)
     cl <- exp(lcl + etalcl) *
-      (1 + e_sex_cl * sex_male) *
-      (1 + e_rtv_cl * CONMED_RTV) *
-      (1 + e_wt_cl * (WT - 70) / 70)
+      (1 + cov_sex_cl * sex_male) *
+      (1 + cov_rtv_cl * CONMED_RTV) *
+      (1 + cov_wt_cl * (WT - 70) / 70)
 
     # Apparent volume of distribution (no covariates and no IIV in the
     # final model).

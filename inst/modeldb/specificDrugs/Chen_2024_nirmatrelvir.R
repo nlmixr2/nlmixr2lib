@@ -17,7 +17,7 @@ Chen_2024_nirmatrelvir <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters nirmatrelvir CL/F via the centred power form (CRCL / 80)^e_crcl_cl of Chen 2024 Equation 1, centred at 80 mL/min/1.73 m^2 (the rounded cohort mean of 78.5; Table 1). The paper labels the units inconsistently: the Table 3 footnote gives mL/min/1.73 m^2 while Table 1 and the Table 4 footnote give mL/min for the same CKD-EPI-derived quantity. The CKD-EPI equation returns a body-surface-area-normalised value, so mL/min/1.73 m^2 is used here, matching the Table 3 footnote that defines the covariate coefficient itself. Cohort value 78.5 +/- 34.4; the dosing-recommendation table spans 15 to >60. In combination with ritonavir the primary elimination pathway of nirmatrelvir shifts from liver to kidney, so CL/F falls as CRCL falls (Discussion).",
+      notes = "Enters nirmatrelvir CL/F via the centred power form (CRCL / 80)^cov_crcl_cl of Chen 2024 Equation 1, centred at 80 mL/min/1.73 m^2 (the rounded cohort mean of 78.5; Table 1). The paper labels the units inconsistently: the Table 3 footnote gives mL/min/1.73 m^2 while Table 1 and the Table 4 footnote give mL/min for the same CKD-EPI-derived quantity. The CKD-EPI equation returns a body-surface-area-normalised value, so mL/min/1.73 m^2 is used here, matching the Table 3 footnote that defines the covariate coefficient itself. Cohort value 78.5 +/- 34.4; the dosing-recommendation table spans 15 to >60. In combination with ritonavir the primary elimination pathway of nirmatrelvir shifts from liver to kidney, so CL/F falls as CRCL falls (Discussion).",
       source_name = "CrCL"
     ),
     CONMED_RTV_AUC_12H = list(
@@ -25,7 +25,7 @@ Chen_2024_nirmatrelvir <- function() {
       units = "mg*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters nirmatrelvir CL/F via the centred power form (CONMED_RTV_AUC_12H / 12.2)^e_rtv_auc_12h_cl of Chen 2024 Equation 1, centred at 12.2 mg*h/L. Computed per subject by Chen 2024 Equation 2 as AUC = DOSE / (CL/F) with DOSE = 100 mg (Figure 1 caption: 'AUC, area under curve of ritonavir base on 100mg') and CL/F the individual ritonavir apparent clearance from the companion ritonavir model in the same paper; see modellib('Chen_2024_ritonavir'). Simulated per-subject values are therefore obtained as 100 / cl_ritonavir. The Monte Carlo dosing simulations swept the 10th-90th percentiles of this covariate, and the Table 4 dose-recommendation grid spans 3.2 to 23.3 mg*h/L. Higher ritonavir exposure gives stronger CYP3A4/5 inhibition and hence lower nirmatrelvir CL/F, consistent with the negative exponent.",
+      notes = "Enters nirmatrelvir CL/F via the centred power form (CONMED_RTV_AUC_12H / 12.2)^cov_rtv_auc_12h_cl of Chen 2024 Equation 1, centred at 12.2 mg*h/L. Computed per subject by Chen 2024 Equation 2 as AUC = DOSE / (CL/F) with DOSE = 100 mg (Figure 1 caption: 'AUC, area under curve of ritonavir base on 100mg') and CL/F the individual ritonavir apparent clearance from the companion ritonavir model in the same paper; see modellib('Chen_2024_ritonavir'). Simulated per-subject values are therefore obtained as 100 / cl_ritonavir. The Monte Carlo dosing simulations swept the 10th-90th percentiles of this covariate, and the Table 4 dose-recommendation grid spans 3.2 to 23.3 mg*h/L. Higher ritonavir exposure gives stronger CYP3A4/5 inhibition and hence lower nirmatrelvir CL/F, consistent with the negative exponent.",
       source_name = "AUCRIT"
     )
   )
@@ -161,8 +161,8 @@ Chen_2024_nirmatrelvir <- function() {
     # ritonavir-AUC exponent as "dCLdRIT" in Equation 1 and as "dCLdAUCRIT" in
     # Table 3; these are the same parameter. The centring constants 80 and 12.2
     # appear only inside Equation 1 and are not repeated in any table.
-    e_crcl_cl        <-  0.53; label("Power exponent of CKD-EPI creatinine clearance on nirmatrelvir CL/F (unitless)")             # Table 3: dCLdCrCL = 0.53 (RSE 21.7%; bootstrap median 0.58, 95% CI 0.23-1.15)
-    e_rtv_auc_12h_cl <- -0.45; label("Power exponent of the ritonavir 12 h dosing-interval AUC on nirmatrelvir CL/F (unitless)")   # Table 3: dCLdAUCRIT = -0.45 (RSE magnitude 18.0%; bootstrap median -0.44, 95% CI -0.62 to -0.10)
+    cov_crcl_cl        <-  0.53; label("Power exponent of CKD-EPI creatinine clearance on nirmatrelvir CL/F (unitless)")             # Table 3: dCLdCrCL = 0.53 (RSE 21.7%; bootstrap median 0.58, 95% CI 0.23-1.15)
+    cov_rtv_auc_12h_cl <- -0.45; label("Power exponent of the ritonavir 12 h dosing-interval AUC on nirmatrelvir CL/F (unitless)")   # Table 3: dCLdAUCRIT = -0.45 (RSE magnitude 18.0%; bootstrap median -0.44, 95% CI -0.62 to -0.10)
 
     # Interindividual variability, exponential model on CL/F and V/F, with the
     # CL-V correlation carried in the off-diagonal element of the
@@ -190,8 +190,8 @@ Chen_2024_nirmatrelvir <- function() {
     # Chen 2024 Equation 1 for CL/F.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (CRCL / 80)^e_crcl_cl *
-      (CONMED_RTV_AUC_12H / 12.2)^e_rtv_auc_12h_cl
+      (CRCL / 80)^cov_crcl_cl *
+      (CONMED_RTV_AUC_12H / 12.2)^cov_rtv_auc_12h_cl
     vc <- exp(lvc + etalvc)
 
     # Micro-constant

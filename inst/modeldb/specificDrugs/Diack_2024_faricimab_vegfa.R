@@ -109,7 +109,7 @@ Diack_2024_faricimab_vegfa <- function() {
     hill_phase2 <- 1.11; label("Hill coefficient of the sigmoid inhibition, phase 2 studies, at baseline VEGF-A 100 ng/L (unitless)") # Table 1 theta20: Hill Phase 2 = 1.11 (RSE 1.33%)
     hill_phase3 <- 0.655; label("Hill coefficient of the sigmoid inhibition, phase 3 studies, at baseline VEGF-A 100 ng/L (unitless)") # Table 1 theta21: Hill Phase 3 = 0.655 (RSE 1.07%)
     limax <- log(0.987); label("Maximal fractional inhibition of VEGF-A production Imax (fraction)") # Table 1 theta22: EMAX = 0.987 (RSE 0.0117%)
-    e_rbase_hill <- 0.235; label("Power exponent of individual baseline VEGF-A / 100 ng/L on the Hill coefficient (unitless)") # Table 1 theta24: HillBASE = 0.235 (RSE 2.08%); equation and 100 ng/L centre not printed, see vignette
+    cov_rbase_hill <- 0.235; label("Power exponent of individual baseline VEGF-A / 100 ng/L on the Hill coefficient (unitless)") # Table 1 theta24: HillBASE = 0.235 (RSE 2.08%); equation and 100 ng/L centre not printed, see vignette
 
     # Inter-individual variability (Table 1; CV = 100 * sqrt(omega2)).
     etalrbase_vegf_missing ~ 0.411 # Table 1 Omega(6,6) omega2 BASE,missing = 0.411 (RSE 19%, CV 64.1%, shrinkage 18.8%)
@@ -137,7 +137,7 @@ Diack_2024_faricimab_vegfa <- function() {
     kin <- rbase * kout
     ec50 <- exp(lec50 + etalec50)
     imax <- exp(limax)
-    hill <- (hill_phase2 * (1 - STUDY_PHASE3) + hill_phase3 * STUDY_PHASE3) * (rbase / 100)^e_rbase_hill
+    hill <- (hill_phase2 * (1 - STUDY_PHASE3) + hill_phase3 * STUDY_PHASE3) * (rbase / 100)^cov_rbase_hill
 
     # 3. Sigmoid inhibition of production by the vitreous faricimab
     #    concentration (Equation 2).

@@ -109,9 +109,9 @@ trace_pk <- tibble::tribble(
   "lvp", "log(441) L", "Table 2, V2/F point estimate per 8.43 kg (RSE 74%)",
   "lka (fixed)", "log(0.45) 1/h", "Table 2 footnote c; Methods: ka 'fixed to the previously reported value of 0.45 h-1'",
   "lfdepot (fixed)", "log(1)", "Table 2 footnote c, F = 1 -- the apparent-parameter anchor",
-  "e_wt_cl_q (fixed)", "0.75", "Table 2 footnote a: 'Pk * [WT/8.43]^0.75'; Methods imposes it unconditionally",
-  "e_wt_vc_vp (fixed)", "1", "Methods: volumes multiplied by [weight/reference weight]",
-  "e_age_fdepot", "0.596", "Table 2 'Age effect' (RSE 38%), footnote b; Results equation F_i = [1 * Age_i/12]^0.596",
+  "cov_wt_cl_q (fixed)", "0.75", "Table 2 footnote a: 'Pk * [WT/8.43]^0.75'; Methods imposes it unconditionally",
+  "cov_wt_vc_vp (fixed)", "1", "Methods: volumes multiplied by [weight/reference weight]",
+  "cov_age_fdepot", "0.596", "Table 2 'Age effect' (RSE 38%), footnote b; Results equation F_i = [1 * Age_i/12]^0.596",
   "WT_REF", "8.43 kg", "Table 2 footnote a; Supplement: final model centred on a one-year-old",
   "AGE_REF_MO", "12 months", "Results covariate equation; Table 2 footnote b",
   "etalcl", "log(0.08^2+1) = 0.00638", "Table 2 CL/F IIV 8% CV (RSE 174)",
@@ -133,23 +133,23 @@ knitr::kable(trace_pk, caption = "Source trace, population PK model (Tchaparian_
 trace_pd <- tibble::tribble(
   ~Parameter, ~Value, ~Source,
   "conc_cut (fixed)", "200 ng/mL", "Table 3 row heading '<200 ng/mL'; Results ROC analysis, area under the curve 0.684",
-  "e_conc_lumefantrine_168h_low_haz_nots", "log(2.97)", "Table 3, 'Without TMP-SMZ use' block: adjusted HR 2.97 (1.59-5.55), P = .0007",
-  "e_conc_lumefantrine_168h_low_haz_ts", "log(0.50)", "Table 3, 'With TMP-SMZ use' block: adjusted HR 0.50 (0.22-1.13), P = .10",
-  "e_conmed_tmpsmx_haz", "log(0.75)", "Table 3, 'TMP-SMZ use / Yes': adjusted HR 0.75 (0.43-1.29), P = .30",
+  "cov_conc_lumefantrine_168h_low_haz_nots", "log(2.97)", "Table 3, 'Without TMP-SMZ use' block: adjusted HR 2.97 (1.59-5.55), P = .0007",
+  "cov_conc_lumefantrine_168h_low_haz_ts", "log(0.50)", "Table 3, 'With TMP-SMZ use' block: adjusted HR 0.50 (0.22-1.13), P = .10",
+  "cov_conmed_tmpsmx_haz", "log(0.75)", "Table 3, 'TMP-SMZ use / Yes': adjusted HR 0.75 (0.43-1.29), P = .30",
   "age_cut1, age_cut2 (fixed)", "1.0, 1.5 years", "Table 3 age strata 6-12, 12-18 and >=18 months",
-  "e_age_haz_12to18", "log(1.87)", "Table 3, age 12-18 mo: adjusted HR 1.87 (0.83-4.22), P = .13",
-  "e_age_haz_ge18", "log(1.53)", "Table 3, age >=18 mo: adjusted HR 1.53 (0.64-3.63), P = .34",
-  "e_residence_rural_haz", "log(1.21)", "Table 3, 'Residence / Rural': adjusted HR 1.21 (0.43-3.43), P = .71",
+  "cov_age_haz_12to18", "log(1.87)", "Table 3, age 12-18 mo: adjusted HR 1.87 (0.83-4.22), P = .13",
+  "cov_age_haz_ge18", "log(1.53)", "Table 3, age >=18 mo: adjusted HR 1.53 (0.64-3.63), P = .34",
+  "cov_residence_rural_haz", "log(1.21)", "Table 3, 'Residence / Rural': adjusted HR 1.21 (0.43-3.43), P = .71",
   "hgb_ref (fixed)", "10.0 g/dL", "Table 1 PK-outcomes column, haemoglobin median (centring value; see deviations)",
-  "e_hgb_haz", "log(0.93)", "Table 3 haemoglobin, footnote a continuous: adjusted HR 0.93 (0.83-1.05), P = .25",
+  "cov_hgb_haz", "log(0.93)", "Table 3 haemoglobin, footnote a continuous: adjusted HR 0.93 (0.83-1.05), P = .25",
   "para_ref (fixed)", "17603 parasites/uL", "Table 1 PK-outcomes column, geometric mean (centring value; see deviations)",
-  "e_para_haz", "log(1.04)", "Table 3 parasite density, footnote a continuous: adjusted HR 1.04 (0.95-1.14), P = .35",
+  "cov_para_haz", "log(1.04)", "Table 3 parasite density, footnote a continuous: adjusted HR 1.04 (0.95-1.14), P = .35",
   "waz_cut (fixed)", "-2", "Methods: 'a weight-for-age z score with a -2 cutoff', WHO standards; Table 3 footnote b",
-  "e_waz_underweight_haz", "log(1.04)", "Table 3, 'Underweight / Yes': adjusted HR 1.04 (0.47-2.31), P = .93",
+  "cov_waz_underweight_haz", "log(1.04)", "Table 3, 'Underweight / Yes': adjusted HR 1.04 (0.47-2.31), P = .93",
   "conc_day3_ref (fixed)", "2777 ng/mL", "Results: day 3 median 2777 ng/mL (IQR 1672-4760, n = 187)",
   "conc_day7_ref (fixed)", "216 ng/mL", "Results: day 7 median 216 ng/mL (IQR 136-345, n = 216)",
-  "e_conc_lumefantrine_72h_haz", "log(0.51)", "Results: '49% reduced hazard' per ln unit on day 3, P = .002; Discussion prints 0.51",
-  "e_conc_lumefantrine_168h_haz", "log(0.80)", "Results: '20% reduced hazard' per ln unit on day 7, P = .002; Discussion prints 0.80"
+  "cov_conc_lumefantrine_72h_haz", "log(0.51)", "Results: '49% reduced hazard' per ln unit on day 3, P = .002; Discussion prints 0.51",
+  "cov_conc_lumefantrine_168h_haz", "log(0.80)", "Results: '20% reduced hazard' per ln unit on day 7, P = .002; Discussion prints 0.80"
 )
 knitr::kable(trace_pd, caption = "Source trace, recurrence model (Tchaparian_2016_lumefantrine_recurrence). All coefficients are natural logs of the printed hazard ratios, which is the scale a Cox model estimates on.")
 ```
@@ -775,7 +775,7 @@ not assume that continues to hold.
 Table 3 covariate only as "parasite density (log transformed)" without naming a
 base. The natural log is used here because the same paper names natural log
 explicitly for the day 3 and day 7 concentration analyses one subsection later. A
-log10 reading would rescale `e_para_haz` by `ln(10)`, making the effect 2.30
+log10 reading would rescale `cov_para_haz` by `ln(10)`, making the effect 2.30
 times steeper per log10 unit; the covariate is not significant either way
 (HR 1.04, 95% CI 0.95-1.14, P = .35), so the choice does not affect any published
 conclusion, but a user fitting this term to new data should confirm the base.
@@ -804,7 +804,7 @@ encoded, since it contradicts the retained interaction model.
 
 **Coincidence warning on the value 1.21.** Table 3 prints 1.21 twice, once for
 rural residence (95% CI 0.43-3.43) and once for the day-7-concentration main
-effect (95% CI 0.71-2.07). `e_residence_rural_haz` is the residence row. The two
+effect (95% CI 0.71-2.07). `cov_residence_rural_haz` is the residence row. The two
 must not be conflated.
 
 **No baseline hazard, by construction.** A Cox regression is semiparametric, so

@@ -52,7 +52,7 @@ deJager_2025_meropenem_ttp <- function() {
     # footnote a: exp(4.78) = 119.1 h.
     lrbase_ttp <- log(4.78); label("Baseline TTP, natural-log scale, aggregate cavity diameter >= 4 cm (ln h)") # Table S2 'Baseline TTP 4.78 (RSE 1%)'
     lslope_ttp <- log(0.0351); label("Rate of rise of ln TTP (1/day)") # Table S2 'Slope 0.0351 (RSE 12%)'
-    e_nolargecavity_lrbase_ttp <- 0.0873; label("No cavity or aggregate cavity diameter < 4 cm on the log-scale baseline TTP (unitless)") # Table S2 'Absence of cavities or presence of single or multiple cavities, diameter < 4cm in aggregate on baseline TTP 0.0873 (RSE 35%)'; footnote b: 51.85% higher baseline TTP
+    cov_nolargecavity_lrbase_ttp <- 0.0873; label("No cavity or aggregate cavity diameter < 4 cm on the log-scale baseline TTP (unitless)") # Table S2 'Absence of cavities or presence of single or multiple cavities, diameter < 4cm in aggregate on baseline TTP 0.0873 (RSE 35%)'; footnote b: 51.85% higher baseline TTP
 
     # IIV: Table S2 prints omega2 '(%CV)'; read as 100 * SD, variance = (v/100)^2.
     etalrbase_ttp ~ 0.005929 # Table S2 'omega2 baseline (%CV) 7.7 (RSE 14%, shrinkage 2%)': 0.077^2
@@ -69,7 +69,7 @@ deJager_2025_meropenem_ttp <- function() {
     # INTERCEPT1CAVMOD = 1 for CAVMOD = 2 and 1 + THETA(3) for CAVMOD = 1;
     # SLOPE1 = THETA(2) * EXP(ETA(2)).
     rbase_ttp <- exp(lrbase_ttp + etalrbase_ttp) *
-      (1 + e_nolargecavity_lrbase_ttp * (1 - LUNG_CAVITY_GE4CM))
+      (1 + cov_nolargecavity_lrbase_ttp * (1 - LUNG_CAVITY_GE4CM))
     slope_ttp <- exp(lslope_ttp + etalslope_ttp)
 
     # IPRED = EXP(INTERCEPT1) * EXP(SLOPE1 * TIME); time is days since the

@@ -128,7 +128,7 @@ Riggs_2012_albinterferon <- function() {
       units = "mg/day",
       type = "continuous",
       reference_category = NULL,
-      notes = "The source parameterizes ribavirin as TRIB = (number of 200 mg tablets per day) / 6, i.e. the daily dose normalized to 1200 mg/day (p. 479 'where' block); model() forms trib <- (DOSE_RBV_MGD / 200) / 6, so DOSE_RBV_MGD = 1200 gives TRIB = 1 and reproduces the reference individual. The effect is a SPLIT term: when TRIB > 0 the CL/F multiplier is TRIB^e_rbv_cl (Table I 'RBV present', 0.0436); when TRIB = 0 the multiplier is the separate constant e_norbv_cl (Table I 'RBV not present', 1.1). Ribavirin was given daily per the standard of care for each HCV genotype. Enters CL/F only.",
+      notes = "The source parameterizes ribavirin as TRIB = (number of 200 mg tablets per day) / 6, i.e. the daily dose normalized to 1200 mg/day (p. 479 'where' block); model() forms trib <- (DOSE_RBV_MGD / 200) / 6, so DOSE_RBV_MGD = 1200 gives TRIB = 1 and reproduces the reference individual. The effect is a SPLIT term: when TRIB > 0 the CL/F multiplier is TRIB^cov_rbv_cl (Table I 'RBV present', 0.0436); when TRIB = 0 the multiplier is the separate constant cov_norbv_cl (Table I 'RBV not present', 1.1). Ribavirin was given daily per the standard of care for each HCV genotype. Enters CL/F only.",
       source_name = "RIBA (# of 200 mg tabs/day)"
     ),
     ADA_POS = list(
@@ -160,7 +160,7 @@ Riggs_2012_albinterferon <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (abdomen; the source's reference individual)",
-      notes = "albIFN was self-administered subcutaneously in the thigh or the abdomen. The site acts in TWO places: a multiplicative effect on ka (Table I 'Thigh as injection site', 1.09) and a relative-bioavailability effect on the depot (Table I 'Frel for thigh as injection site', 1.07, footnote d 'bioavailability relative to abdomen as injection site'). The source encodes the latter as the switch 'F1 = 1; if injection site = thigh, then F1 = theta44' (p. 479). Because CL/F and V/F are APPARENT parameters already carrying the abdomen bioavailability, e_injsite_thigh_fdepot is a RELATIVE bioavailability and lfdepot is anchored at log(1) for the abdomen reference.",
+      notes = "albIFN was self-administered subcutaneously in the thigh or the abdomen. The site acts in TWO places: a multiplicative effect on ka (Table I 'Thigh as injection site', 1.09) and a relative-bioavailability effect on the depot (Table I 'Frel for thigh as injection site', 1.07, footnote d 'bioavailability relative to abdomen as injection site'). The source encodes the latter as the switch 'F1 = 1; if injection site = thigh, then F1 = theta44' (p. 479). Because CL/F and V/F are APPARENT parameters already carrying the abdomen bioavailability, cov_injsite_thigh_fdepot is a RELATIVE bioavailability and lfdepot is anchored at log(1) for the abdomen reference.",
       source_name = "Injection site = thigh"
     )
   )
@@ -207,61 +207,61 @@ Riggs_2012_albinterferon <- function() {
     # categorical covariates enter as multiplicative factors raised to a
     # 0/1 indicator.
     # ------------------------------------------------------------------
-    e_wt_cl                <- 0.686   ; label("Exponent on (WT / 75 kg) for CL/F (unitless)")                        # Table I, row "Weight, kg", CL/F column: theta4 = 0.686 (%RSE 6.12; 95% CI 0.607-0.761)
-    e_age_cl               <- 0.0221  ; label("Exponent on (AGE / 45 y) for CL/F (unitless)")                        # Table I, row "Age, y", CL/F column: theta5 = 0.0221 (%RSE 128; 95% CI -0.0395-0.0727)
-    e_alb_cl               <- 0.507   ; label("Exponent on (ALB / 4.3 g/dL) for CL/F (unitless)")                    # Table I, row "Albumin, g/dL", CL/F column: theta10 = 0.507 (%RSE 13.2; 95% CI 0.367-0.65)
-    e_alt_cl               <- 0.0224  ; label("Exponent on (ALT / 34 IU/L) for CL/F (unitless)")                     # Table I, row "ALT, IU/L", CL/F column: theta11 = 0.0224 (%RSE 29.1; 95% CI 0.00912-0.0338)
-    e_crcl_cl              <- 0.116   ; label("Exponent on (min(CRCL, 150) / 120 mL/min) for CL/F (unitless)")       # Table I, row "CrCl, mL/min", CL/F column: theta12 = 0.116 (%RSE 23; 95% CI 0.0588-0.17)
-    e_male_cl              <- 1.05    ; label("Multiplicative effect of male sex on CL/F (unitless)")                # Table I, row "Male sex", CL/F column: theta6 = 1.05 (%RSE 1.68; 95% CI 1.02-1.08)
-    e_race_asian_cl        <- 1.03    ; label("Multiplicative effect of Asian race on CL/F (unitless)")              # Table I, row "Asian race", CL/F column: theta7 = 1.03 (%RSE 2.47; 95% CI 0.975-1.08)
-    e_race_black_cl        <- 0.926   ; label("Multiplicative effect of Black race on CL/F (unitless)")              # Table I, row "Black race", CL/F column: theta8 = 0.926 (%RSE 5.79; 95% CI 0.827-1.03)
-    e_race_other_cl        <- 0.877   ; label("Multiplicative effect of race category Other on CL/F (unitless)")     # Table I, row "Other race", CL/F column: theta9 = 0.877 (%RSE 5.73; 95% CI 0.788-0.968)
-    e_hcv_gt2_cl           <- 0.971   ; label("Multiplicative effect of HCV genotype 2 on CL/F (unitless)")          # Table I, row "HCV genotype 2", CL/F column: theta13 = 0.971 (%RSE 2.21; 95% CI 0.934-1.02)
-    e_hcv_gt3_cl           <- 0.994   ; label("Multiplicative effect of HCV genotype 3 on CL/F (unitless)")          # Table I, row "HCV genotype 3", CL/F column: theta14 = 0.994 (%RSE 1.89; 95% CI 0.957-1.03)
-    e_hcv_gt4_cl           <- 0.886   ; label("Multiplicative effect of HCV genotype 4 on CL/F (unitless)")          # Table I, row "HCV genotype 4", CL/F column: theta15 = 0.886 (%RSE 24.7; 95% CI 0.462-1.25)
-    e_hcv_vload_cl         <- 0.988   ; label("Multiplicative effect of baseline HCV RNA >= 800,000 IU/mL on CL/F (unitless)") # Table I, row "HCV RNA >= 800,000 IU/mL", CL/F column: theta16 = 0.988 (%RSE 1.48; 95% CI 0.965-1.02)
-    e_rbv_cl               <- 0.0436  ; label("Exponent on (ribavirin dose / 1200 mg/day) for CL/F when ribavirin is present (unitless)") # Table I, row "RBV present", CL/F column: theta17 = 0.0436 (%RSE 58.2; 95% CI -0.00115-0.0943)
-    e_norbv_cl             <- 1.1     ; label("Multiplicative effect on CL/F when no ribavirin is present (unitless)") # Table I, row "RBV not present", CL/F column: theta41 = 1.1 (%RSE 3.67; 95% CI 1.01-1.18)
-    e_ada_cl               <- 0.942   ; label("Multiplicative effect of positive interferon immunogenicity on CL/F (unitless)") # Table I, row "Immunogenicity positive", CL/F column: theta18 = 0.942 (%RSE 1.83; 95% CI 0.911-0.973)
-    e_conmed_cyp2d6_inh_cl <- 1.05    ; label("Multiplicative effect of CYP2D6-inhibitor comedication on CL/F (unitless)") # Table I, row "CYP 2D6 inhibitor present", CL/F column: theta42 = 1.05 (%RSE 3.16; 95% CI 0.979-1.12)
-    e_conmed_cyp3a4_inh_cl <- 0.961   ; label("Multiplicative effect of CYP3A-inhibitor comedication on CL/F (unitless)") # Table I, row "CYP 3A4 inhibitor present", CL/F column: theta43 = 0.961 (%RSE 3.95; 95% CI 0.9-1.04)
+    cov_wt_cl                <- 0.686   ; label("Exponent on (WT / 75 kg) for CL/F (unitless)")                        # Table I, row "Weight, kg", CL/F column: theta4 = 0.686 (%RSE 6.12; 95% CI 0.607-0.761)
+    cov_age_cl               <- 0.0221  ; label("Exponent on (AGE / 45 y) for CL/F (unitless)")                        # Table I, row "Age, y", CL/F column: theta5 = 0.0221 (%RSE 128; 95% CI -0.0395-0.0727)
+    cov_alb_cl               <- 0.507   ; label("Exponent on (ALB / 4.3 g/dL) for CL/F (unitless)")                    # Table I, row "Albumin, g/dL", CL/F column: theta10 = 0.507 (%RSE 13.2; 95% CI 0.367-0.65)
+    cov_alt_cl               <- 0.0224  ; label("Exponent on (ALT / 34 IU/L) for CL/F (unitless)")                     # Table I, row "ALT, IU/L", CL/F column: theta11 = 0.0224 (%RSE 29.1; 95% CI 0.00912-0.0338)
+    cov_crcl_cl              <- 0.116   ; label("Exponent on (min(CRCL, 150) / 120 mL/min) for CL/F (unitless)")       # Table I, row "CrCl, mL/min", CL/F column: theta12 = 0.116 (%RSE 23; 95% CI 0.0588-0.17)
+    cov_male_cl              <- 1.05    ; label("Multiplicative effect of male sex on CL/F (unitless)")                # Table I, row "Male sex", CL/F column: theta6 = 1.05 (%RSE 1.68; 95% CI 1.02-1.08)
+    cov_race_asian_cl        <- 1.03    ; label("Multiplicative effect of Asian race on CL/F (unitless)")              # Table I, row "Asian race", CL/F column: theta7 = 1.03 (%RSE 2.47; 95% CI 0.975-1.08)
+    cov_race_black_cl        <- 0.926   ; label("Multiplicative effect of Black race on CL/F (unitless)")              # Table I, row "Black race", CL/F column: theta8 = 0.926 (%RSE 5.79; 95% CI 0.827-1.03)
+    cov_race_other_cl        <- 0.877   ; label("Multiplicative effect of race category Other on CL/F (unitless)")     # Table I, row "Other race", CL/F column: theta9 = 0.877 (%RSE 5.73; 95% CI 0.788-0.968)
+    cov_hcv_gt2_cl           <- 0.971   ; label("Multiplicative effect of HCV genotype 2 on CL/F (unitless)")          # Table I, row "HCV genotype 2", CL/F column: theta13 = 0.971 (%RSE 2.21; 95% CI 0.934-1.02)
+    cov_hcv_gt3_cl           <- 0.994   ; label("Multiplicative effect of HCV genotype 3 on CL/F (unitless)")          # Table I, row "HCV genotype 3", CL/F column: theta14 = 0.994 (%RSE 1.89; 95% CI 0.957-1.03)
+    cov_hcv_gt4_cl           <- 0.886   ; label("Multiplicative effect of HCV genotype 4 on CL/F (unitless)")          # Table I, row "HCV genotype 4", CL/F column: theta15 = 0.886 (%RSE 24.7; 95% CI 0.462-1.25)
+    cov_hcv_vload_cl         <- 0.988   ; label("Multiplicative effect of baseline HCV RNA >= 800,000 IU/mL on CL/F (unitless)") # Table I, row "HCV RNA >= 800,000 IU/mL", CL/F column: theta16 = 0.988 (%RSE 1.48; 95% CI 0.965-1.02)
+    cov_rbv_cl               <- 0.0436  ; label("Exponent on (ribavirin dose / 1200 mg/day) for CL/F when ribavirin is present (unitless)") # Table I, row "RBV present", CL/F column: theta17 = 0.0436 (%RSE 58.2; 95% CI -0.00115-0.0943)
+    cov_norbv_cl             <- 1.1     ; label("Multiplicative effect on CL/F when no ribavirin is present (unitless)") # Table I, row "RBV not present", CL/F column: theta41 = 1.1 (%RSE 3.67; 95% CI 1.01-1.18)
+    cov_ada_cl               <- 0.942   ; label("Multiplicative effect of positive interferon immunogenicity on CL/F (unitless)") # Table I, row "Immunogenicity positive", CL/F column: theta18 = 0.942 (%RSE 1.83; 95% CI 0.911-0.973)
+    cov_conmed_cyp2d6_inh_cl <- 1.05    ; label("Multiplicative effect of CYP2D6-inhibitor comedication on CL/F (unitless)") # Table I, row "CYP 2D6 inhibitor present", CL/F column: theta42 = 1.05 (%RSE 3.16; 95% CI 0.979-1.12)
+    cov_conmed_cyp3a4_inh_cl <- 0.961   ; label("Multiplicative effect of CYP3A-inhibitor comedication on CL/F (unitless)") # Table I, row "CYP 3A4 inhibitor present", CL/F column: theta43 = 0.961 (%RSE 3.95; 95% CI 0.9-1.04)
 
     # ------------------------------------------------------------------
     # Covariate effects on V/F (p. 479 equation 2; Table I V/F columns).
     # No ALT, creatinine-clearance, ribavirin, immunogenicity, or CYP
     # comedication terms appear on V/F - those Table I cells are dashes.
     # ------------------------------------------------------------------
-    e_wt_vc         <- 0.888   ; label("Exponent on (WT / 75 kg) for V/F (unitless)")                        # Table I, row "Weight, kg", V/F column: theta19 = 0.888 (%RSE 10.8; 95% CI 0.66-1.09)
-    e_age_vc        <- -0.0713 ; label("Exponent on (AGE / 45 y) for V/F (unitless)")                        # Table I, row "Age, y", V/F column: theta20 = -0.0713 (%RSE 88.1; 95% CI -0.19-0.0687)
-    e_alb_vc        <- 0.358   ; label("Exponent on (ALB / 4.3 g/dL) for V/F (unitless)")                    # Table I, row "Albumin, g/dL", V/F column: theta25 = 0.358 (%RSE 42.3; 95% CI 0.0419-0.678)
-    e_male_vc       <- 0.891   ; label("Multiplicative effect of male sex on V/F (unitless)")                # Table I, row "Male sex", V/F column: theta21 = 0.891 (%RSE 4.29; 95% CI 0.81-0.981)
-    e_race_asian_vc <- 1.15    ; label("Multiplicative effect of Asian race on V/F (unitless)")              # Table I, row "Asian race", V/F column: theta22 = 1.15 (%RSE 5.32; 95% CI 0.3-1.33)
-    e_race_black_vc <- 0.932   ; label("Multiplicative effect of Black race on V/F (unitless)")              # Table I, row "Black race", V/F column: theta23 = 0.932 (%RSE 12.6; 95% CI 0.291-1.14)
-    e_race_other_vc <- 0.996   ; label("Multiplicative effect of race category Other on V/F (unitless)")     # Table I, row "Other race", V/F column: theta24 = 0.996 (%RSE 12.1; 95% CI 0.455-1.32)
-    e_hcv_gt2_vc    <- 0.952   ; label("Multiplicative effect of HCV genotype 2 on V/F (unitless)")          # Table I, row "HCV genotype 2", V/F column: theta26 = 0.952 (%RSE 4.42; 95% CI 0.829-1.06)
-    e_hcv_gt3_vc    <- 0.891   ; label("Multiplicative effect of HCV genotype 3 on V/F (unitless)")          # Table I, row "HCV genotype 3", V/F column: theta27 = 0.891 (%RSE 4.54; 95% CI 0.211-0.982)
-    e_hcv_gt4_vc    <- 0.595   ; label("Multiplicative effect of HCV genotype 4 on V/F (unitless)")          # Table I, row "HCV genotype 4", V/F column: theta28 = 0.595 (%RSE 29.1; 95% CI 0.321-1.35)
-    e_hcv_vload_vc  <- 0.989   ; label("Multiplicative effect of baseline HCV RNA >= 800,000 IU/mL on V/F (unitless)") # Table I, row "HCV RNA >= 800,000 IU/mL", V/F column: theta29 = 0.989 (%RSE 3.66; 95% CI 0.91-1.08)
+    cov_wt_vc         <- 0.888   ; label("Exponent on (WT / 75 kg) for V/F (unitless)")                        # Table I, row "Weight, kg", V/F column: theta19 = 0.888 (%RSE 10.8; 95% CI 0.66-1.09)
+    cov_age_vc        <- -0.0713 ; label("Exponent on (AGE / 45 y) for V/F (unitless)")                        # Table I, row "Age, y", V/F column: theta20 = -0.0713 (%RSE 88.1; 95% CI -0.19-0.0687)
+    cov_alb_vc        <- 0.358   ; label("Exponent on (ALB / 4.3 g/dL) for V/F (unitless)")                    # Table I, row "Albumin, g/dL", V/F column: theta25 = 0.358 (%RSE 42.3; 95% CI 0.0419-0.678)
+    cov_male_vc       <- 0.891   ; label("Multiplicative effect of male sex on V/F (unitless)")                # Table I, row "Male sex", V/F column: theta21 = 0.891 (%RSE 4.29; 95% CI 0.81-0.981)
+    cov_race_asian_vc <- 1.15    ; label("Multiplicative effect of Asian race on V/F (unitless)")              # Table I, row "Asian race", V/F column: theta22 = 1.15 (%RSE 5.32; 95% CI 0.3-1.33)
+    cov_race_black_vc <- 0.932   ; label("Multiplicative effect of Black race on V/F (unitless)")              # Table I, row "Black race", V/F column: theta23 = 0.932 (%RSE 12.6; 95% CI 0.291-1.14)
+    cov_race_other_vc <- 0.996   ; label("Multiplicative effect of race category Other on V/F (unitless)")     # Table I, row "Other race", V/F column: theta24 = 0.996 (%RSE 12.1; 95% CI 0.455-1.32)
+    cov_hcv_gt2_vc    <- 0.952   ; label("Multiplicative effect of HCV genotype 2 on V/F (unitless)")          # Table I, row "HCV genotype 2", V/F column: theta26 = 0.952 (%RSE 4.42; 95% CI 0.829-1.06)
+    cov_hcv_gt3_vc    <- 0.891   ; label("Multiplicative effect of HCV genotype 3 on V/F (unitless)")          # Table I, row "HCV genotype 3", V/F column: theta27 = 0.891 (%RSE 4.54; 95% CI 0.211-0.982)
+    cov_hcv_gt4_vc    <- 0.595   ; label("Multiplicative effect of HCV genotype 4 on V/F (unitless)")          # Table I, row "HCV genotype 4", V/F column: theta28 = 0.595 (%RSE 29.1; 95% CI 0.321-1.35)
+    cov_hcv_vload_vc  <- 0.989   ; label("Multiplicative effect of baseline HCV RNA >= 800,000 IU/mL on V/F (unitless)") # Table I, row "HCV RNA >= 800,000 IU/mL", V/F column: theta29 = 0.989 (%RSE 3.66; 95% CI 0.91-1.08)
 
     # ------------------------------------------------------------------
     # Covariate effects on ka (p. 479 equation 3; Table I ka columns).
     # Note the source's theta numbering is not monotonic here: the weight
     # exponent is theta39 and the age exponent is theta30.
     # ------------------------------------------------------------------
-    e_wt_ka             <- 0.0548 ; label("Exponent on (WT / 75 kg) for ka (unitless)")                        # Table I, row "Weight, kg", ka column: theta39 = 0.0548 (%RSE 366; 95% CI -0.432-0.424)
-    e_age_ka            <- -0.541 ; label("Exponent on (AGE / 45 y) for ka (unitless)")                        # Table I, row "Age, y", ka column: theta30 = -0.541 (%RSE 28.3; 95% CI -0.849--0.14)
-    e_male_ka           <- 1.16   ; label("Multiplicative effect of male sex on ka (unitless)")                # Table I, row "Male sex", ka column: theta31 = 1.16 (%RSE 8.06; 95% CI 0.981-1.35)
-    e_race_asian_ka     <- 0.867  ; label("Multiplicative effect of Asian race on ka (unitless)")              # Table I, row "Asian race", ka column: theta32 = 0.867 (%RSE 14.4; 95% CI 0.215-1.15)
-    e_race_black_ka     <- 0.918  ; label("Multiplicative effect of Black race on ka (unitless)")              # Table I, row "Black race", ka column: theta33 = 0.918 (%RSE 44.3; 95% CI 0.22-1.91)
-    e_race_other_ka     <- 1.22   ; label("Multiplicative effect of race category Other on ka (unitless)")     # Table I, row "Other race", ka column: theta34 = 1.22 (%RSE 42.7; 95% CI 0.322-2.98)
-    e_hcv_gt2_ka        <- 1.14   ; label("Multiplicative effect of HCV genotype 2 on ka (unitless)")          # Table I, row "HCV genotype 2", ka column: theta35 = 1.14 (%RSE 9.48; 95% CI 0.905-1.49)
-    e_hcv_gt3_ka        <- 0.854  ; label("Multiplicative effect of HCV genotype 3 on ka (unitless)")          # Table I, row "HCV genotype 3", ka column: theta36 = 0.854 (%RSE 9.84; 95% CI 0.208-1.15)
-    e_hcv_gt4_ka        <- 0.202  ; label("Multiplicative effect of HCV genotype 4 on ka (unitless)")          # Table I, row "HCV genotype 4", ka column: theta37 = 0.202 (%RSE 32.8; 95% CI 0.102-1.4)
-    e_hcv_vload_ka      <- 1.09   ; label("Multiplicative effect of baseline HCV RNA >= 800,000 IU/mL on ka (unitless)") # Table I, row "HCV RNA >= 800,000 IU/mL", ka column: theta38 = 1.09 (%RSE 7.92; 95% CI 0.917-1.28)
-    e_injsite_thigh_ka  <- 1.09   ; label("Multiplicative effect of thigh (vs abdomen) injection site on ka (unitless)") # Table I, row "Thigh as injection site", ka column: theta40 = 1.09 (%RSE 5.94; 95% CI 0.964-1.22)
+    cov_wt_ka             <- 0.0548 ; label("Exponent on (WT / 75 kg) for ka (unitless)")                        # Table I, row "Weight, kg", ka column: theta39 = 0.0548 (%RSE 366; 95% CI -0.432-0.424)
+    cov_age_ka            <- -0.541 ; label("Exponent on (AGE / 45 y) for ka (unitless)")                        # Table I, row "Age, y", ka column: theta30 = -0.541 (%RSE 28.3; 95% CI -0.849--0.14)
+    cov_male_ka           <- 1.16   ; label("Multiplicative effect of male sex on ka (unitless)")                # Table I, row "Male sex", ka column: theta31 = 1.16 (%RSE 8.06; 95% CI 0.981-1.35)
+    cov_race_asian_ka     <- 0.867  ; label("Multiplicative effect of Asian race on ka (unitless)")              # Table I, row "Asian race", ka column: theta32 = 0.867 (%RSE 14.4; 95% CI 0.215-1.15)
+    cov_race_black_ka     <- 0.918  ; label("Multiplicative effect of Black race on ka (unitless)")              # Table I, row "Black race", ka column: theta33 = 0.918 (%RSE 44.3; 95% CI 0.22-1.91)
+    cov_race_other_ka     <- 1.22   ; label("Multiplicative effect of race category Other on ka (unitless)")     # Table I, row "Other race", ka column: theta34 = 1.22 (%RSE 42.7; 95% CI 0.322-2.98)
+    cov_hcv_gt2_ka        <- 1.14   ; label("Multiplicative effect of HCV genotype 2 on ka (unitless)")          # Table I, row "HCV genotype 2", ka column: theta35 = 1.14 (%RSE 9.48; 95% CI 0.905-1.49)
+    cov_hcv_gt3_ka        <- 0.854  ; label("Multiplicative effect of HCV genotype 3 on ka (unitless)")          # Table I, row "HCV genotype 3", ka column: theta36 = 0.854 (%RSE 9.84; 95% CI 0.208-1.15)
+    cov_hcv_gt4_ka        <- 0.202  ; label("Multiplicative effect of HCV genotype 4 on ka (unitless)")          # Table I, row "HCV genotype 4", ka column: theta37 = 0.202 (%RSE 32.8; 95% CI 0.102-1.4)
+    cov_hcv_vload_ka      <- 1.09   ; label("Multiplicative effect of baseline HCV RNA >= 800,000 IU/mL on ka (unitless)") # Table I, row "HCV RNA >= 800,000 IU/mL", ka column: theta38 = 1.09 (%RSE 7.92; 95% CI 0.917-1.28)
+    cov_injsite_thigh_ka  <- 1.09   ; label("Multiplicative effect of thigh (vs abdomen) injection site on ka (unitless)") # Table I, row "Thigh as injection site", ka column: theta40 = 1.09 (%RSE 5.94; 95% CI 0.964-1.22)
 
     # Relative bioavailability effect of injection site (p. 479: F1 = theta44 for thigh).
-    e_injsite_thigh_fdepot <- 1.07 ; label("Bioavailability of the thigh injection site relative to the abdomen (unitless)") # Table I, row "Frel for thigh as injection site" (footnote d), ka block: theta44 = 1.07 (%RSE 1.2; 95% CI 1.04-1.09)
+    cov_injsite_thigh_fdepot <- 1.07 ; label("Bioavailability of the thigh injection site relative to the abdomen (unitless)") # Table I, row "Frel for thigh as injection site" (footnote d), ka block: theta44 = 1.07 (%RSE 1.2; 95% CI 1.04-1.09)
 
     # ------------------------------------------------------------------
     # Interindividual variability. The source reports EXPONENTIAL random
@@ -328,7 +328,7 @@ Riggs_2012_albinterferon <- function() {
     #   if TRIB = 0 then CLRB = theta41
     trib  <- (DOSE_RBV_MGD / 200) / 6
     rbvOn <- (trib > 0)
-    clrb  <- rbvOn * trib^e_rbv_cl + (1 - rbvOn) * e_norbv_cl
+    clrb  <- rbvOn * trib^cov_rbv_cl + (1 - rbvOn) * cov_norbv_cl
 
     # The source's reference individual is a WOMAN and the estimated
     # coefficients are MALE effects, so invert the canonical SEXF column.
@@ -341,30 +341,30 @@ Riggs_2012_albinterferon <- function() {
     # 2. Individual parameters (p. 479 equations 1-3)
     # ----------------------------------------------------------------
     cl <- exp(lcl + etalcl) *
-      twt^e_wt_cl * tage^e_age_cl * talb^e_alb_cl * talt^e_alt_cl * tcrl^e_crcl_cl *
-      e_male_cl^male *
-      e_race_asian_cl^RACE_ASIAN * e_race_black_cl^RACE_BLACK * e_race_other_cl^RACE_OTHER *
-      e_hcv_gt2_cl^HCV_GT2 * e_hcv_gt3_cl^HCV_GT3 * e_hcv_gt4_cl^HCV_GT4 *
-      e_hcv_vload_cl^hcvHigh *
+      twt^cov_wt_cl * tage^cov_age_cl * talb^cov_alb_cl * talt^cov_alt_cl * tcrl^cov_crcl_cl *
+      cov_male_cl^male *
+      cov_race_asian_cl^RACE_ASIAN * cov_race_black_cl^RACE_BLACK * cov_race_other_cl^RACE_OTHER *
+      cov_hcv_gt2_cl^HCV_GT2 * cov_hcv_gt3_cl^HCV_GT3 * cov_hcv_gt4_cl^HCV_GT4 *
+      cov_hcv_vload_cl^hcvHigh *
       clrb *
-      e_ada_cl^ADA_POS *
-      e_conmed_cyp2d6_inh_cl^CONMED_CYP2D6_INH *
-      e_conmed_cyp3a4_inh_cl^CONMED_CYP3A4_INH
+      cov_ada_cl^ADA_POS *
+      cov_conmed_cyp2d6_inh_cl^CONMED_CYP2D6_INH *
+      cov_conmed_cyp3a4_inh_cl^CONMED_CYP3A4_INH
 
     vc <- exp(lvc + etalvc) *
-      twt^e_wt_vc * tage^e_age_vc * talb^e_alb_vc *
-      e_male_vc^male *
-      e_race_asian_vc^RACE_ASIAN * e_race_black_vc^RACE_BLACK * e_race_other_vc^RACE_OTHER *
-      e_hcv_gt2_vc^HCV_GT2 * e_hcv_gt3_vc^HCV_GT3 * e_hcv_gt4_vc^HCV_GT4 *
-      e_hcv_vload_vc^hcvHigh
+      twt^cov_wt_vc * tage^cov_age_vc * talb^cov_alb_vc *
+      cov_male_vc^male *
+      cov_race_asian_vc^RACE_ASIAN * cov_race_black_vc^RACE_BLACK * cov_race_other_vc^RACE_OTHER *
+      cov_hcv_gt2_vc^HCV_GT2 * cov_hcv_gt3_vc^HCV_GT3 * cov_hcv_gt4_vc^HCV_GT4 *
+      cov_hcv_vload_vc^hcvHigh
 
     ka <- exp(lka + etalka) *
-      twt^e_wt_ka * tage^e_age_ka *
-      e_male_ka^male *
-      e_race_asian_ka^RACE_ASIAN * e_race_black_ka^RACE_BLACK * e_race_other_ka^RACE_OTHER *
-      e_hcv_gt2_ka^HCV_GT2 * e_hcv_gt3_ka^HCV_GT3 * e_hcv_gt4_ka^HCV_GT4 *
-      e_hcv_vload_ka^hcvHigh *
-      e_injsite_thigh_ka^INJSITE_THIGH
+      twt^cov_wt_ka * tage^cov_age_ka *
+      cov_male_ka^male *
+      cov_race_asian_ka^RACE_ASIAN * cov_race_black_ka^RACE_BLACK * cov_race_other_ka^RACE_OTHER *
+      cov_hcv_gt2_ka^HCV_GT2 * cov_hcv_gt3_ka^HCV_GT3 * cov_hcv_gt4_ka^HCV_GT4 *
+      cov_hcv_vload_ka^hcvHigh *
+      cov_injsite_thigh_ka^INJSITE_THIGH
 
     # ----------------------------------------------------------------
     # 3. Micro-constants
@@ -380,7 +380,7 @@ Riggs_2012_albinterferon <- function() {
     # ----------------------------------------------------------------
     # 5. Bioavailability: F1 = 1 (abdomen) or theta44 (thigh)
     # ----------------------------------------------------------------
-    f(depot) <- exp(lfdepot) * e_injsite_thigh_fdepot^INJSITE_THIGH
+    f(depot) <- exp(lfdepot) * cov_injsite_thigh_fdepot^INJSITE_THIGH
 
     # ----------------------------------------------------------------
     # 6. Observation. central is in ug and vc in L, so central / vc is

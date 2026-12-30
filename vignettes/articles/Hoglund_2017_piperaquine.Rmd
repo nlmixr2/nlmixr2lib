@@ -55,11 +55,11 @@ Every parameter and equation traces back to the Hoglund 2017 publication; the fu
 | `lvp2 = log(30900)` (Vp2/F, L at WT = 54 kg)   | 30900  | Table 3 (RSE 4.79%; 95% CI 28300-34200) |
 | `lmtt = log(2.11)` (MTT, h)                    | 2.11   | Table 3 (RSE 4.54%; 95% CI 1.94-2.30) |
 | `lfdepot = fixed(log(1))` (F)                  | 1 (fixed)    | Table 3: 'F (percent) = 100 fix' |
-| `e_wt_cl = fixed(0.75)` (allometric on CL/Q)   | 0.75 (fixed) | Methods page 5: 'allometric function to all clearance (power of 0.75)' |
-| `e_wt_vc = fixed(1.00)` (allometric on V)      | 1.00 (fixed) | Methods page 5: 'and volume of distribution (power of 1) parameters' |
+| `cov_wt_cl = fixed(0.75)` (allometric on CL/Q)   | 0.75 (fixed) | Methods page 5: 'allometric function to all clearance (power of 0.75)' |
+| `cov_wt_vc = fixed(1.00)` (allometric on V)      | 1.00 (fixed) | Methods page 5: 'and volume of distribution (power of 1) parameters' |
 | `mat_mf50 = 0.575` (CL maturation MF50, years) | 0.575        | Table 3 Covariate relationships (RSE 13.6%; 95% CI 0.413-0.711) |
 | `mat_hill = 5.51` (Hill, unitless)             | 5.51         | Table 3 (RSE 29.6%; 95% CI 3.22-9.95; upper limit 10) |
-| `e_doseocc_f = 0.237` (per-occasion F increment) | 0.237      | Table 3 'Dose F (percent) = 23.7' (RSE 17.8%; 95% CI 15.8-32.5) |
+| `cov_doseocc_f = 0.237` (per-occasion F increment) | 0.237      | Table 3 'Dose F (percent) = 23.7' (RSE 17.8%; 95% CI 15.8-32.5) |
 | `etalcl  ~ 0.074960` (var, log-scale)          | CV 27.9% (IIV) | Table 3 IIV CL (RSE 7.43%); variance = log(0.279^2 + 1) |
 | `etalvc  ~ 0.370805` (var, log-scale)          | CV 67.0% (IIV) | Table 3 IIV Vc (RSE 15.5%); variance = log(0.670^2 + 1) |
 | `etalvp  ~ 0.056002` (var, log-scale)          | CV 24.0% (IIV) | Table 3 IIV Vp1 (RSE 44.2%); variance = log(0.240^2 + 1) |
@@ -67,13 +67,13 @@ Every parameter and equation traces back to the Hoglund 2017 publication; the fu
 | `etalvp2 ~ 0.113694` (var, log-scale)          | CV 34.7% (IIV) | Table 3 IIV Vp2 (RSE 7.21%); variance = log(0.347^2 + 1) |
 | `etalmtt ~ 0.134880` (var, log-scale)          | CV 38.0% (IIV) | Table 3 IIV MTT (RSE 15.8%); variance = log(0.380^2 + 1) |
 | `etalfdepot ~ 0.158196` (var, log-scale)       | CV 41.4% (IIV) | Table 3 IIV F (RSE 8.65%); variance = log(0.414^2 + 1) |
-| `propSd = sqrt(0.115)` ~= 0.339                | RUV = 0.115 (variance, log-scale) | Table 3 RUV (RSE 3.43%; 95% CI 0.108-0.123; epsilon shrinkage 14.6%) |
+| `expSd = sqrt(0.115)` ~= 0.339                 | RUV = 0.115 (variance, log-scale) | Table 3 RUV (RSE 3.43%; 95% CI 0.108-0.123; epsilon shrinkage 14.6%) |
 | 2 transit compartments fixed; `ktr = 3 / MTT`  | --            | Table 3 'Number of transit compartments = 2 fix'; Methods page 5 + Results page 6 'kA and kTR were assumed equal'; Savic 2007 convention |
 | Three-compartment disposition (`central`, `peripheral1`, `peripheral2`) | -- | Results page 6: 'A three-compartment disposition model proved superior to a two-compartment disposition model'; Figure 2 schematic |
 | Allometric WT scaling, exponents 0.75 / 1.00 fixed, reference 54 kg | -- | Methods page 5 (exponents); Table 3 footnote: 'a typical adult patient weighting 54 kg' |
 | Maturation `CL_i = theta_CL * AGE^Hill / (AGE^Hill + MF50^Hill)` | -- | Equation 3 (Methods page 5); kept in the final model 'to reflect the known changes in biotransformation pathways' (Results page 7) |
 | Dose-occasion additive F multiplier `F_OCC = 1 + 0.237 * (OCC - 1)` | -- | Methods page 5 + Results page 7: '24% increase ... in relative bioavailability was observed between dose occasions' |
-| Additive error on log-transformed concentration -> proportional in nlmixr2 linear space | -- | Methods page 5: 'additive error on the individually predicted logarithmic concentrations (i.e., equivalent to an exponential error on non-transformed concentrations)' |
+| Additive error on log-transformed concentration -> `Cc ~ lnorm(expSd)` | -- | Methods page 5: 'additive error on the individually predicted logarithmic concentrations (i.e., equivalent to an exponential error on non-transformed concentrations)' |
 
 # Virtual cohort
 
@@ -393,7 +393,7 @@ knitr::kable(landmark_typical,
 
 # Assumptions and deviations
 
-- **Dose-occasion F effect is encoded as additive linear in `OCC - 1`.** Hoglund 2017 Methods page 5 and Results page 7 describe the per-occasion bioavailability effect as a 23.7% increase between consecutive doses but do not write out the algebraic form in the text extracted from the PDF. The package model encodes the increment additively: `F_OCC = 1 + 0.237 * (OCC - 1)`, so dose 1 has F = 1.000, dose 2 has F = 1.237, and dose 3 has F = 1.474. The principal alternative reading is multiplicative compounding (`F_OCC = (1 + 0.237)^(OCC - 1)`, giving F = 1.530 at dose 3, a 3.8% difference vs additive). The additive form is the more common NONMEM idiom for categorical dose-occasion covariate effects on F and is consistent with the precedent in the Hoglund_2012 piperaquine model (which reports the same 23.7% per-occasion effect on F was not retained in the 2012 single-occasion data). A user wishing to test the compounded form can edit `f_occ <- 1 + e_doseocc_f * (OCC - 1)` to `f_occ <- (1 + e_doseocc_f)^(OCC - 1)` in `model()`.
+- **Dose-occasion F effect is encoded as additive linear in `OCC - 1`.** Hoglund 2017 Methods page 5 and Results page 7 describe the per-occasion bioavailability effect as a 23.7% increase between consecutive doses but do not write out the algebraic form in the text extracted from the PDF. The package model encodes the increment additively: `F_OCC = 1 + 0.237 * (OCC - 1)`, so dose 1 has F = 1.000, dose 2 has F = 1.237, and dose 3 has F = 1.474. The principal alternative reading is multiplicative compounding (`F_OCC = (1 + 0.237)^(OCC - 1)`, giving F = 1.530 at dose 3, a 3.8% difference vs additive). The additive form is the more common NONMEM idiom for categorical dose-occasion covariate effects on F and is consistent with the precedent in the Hoglund_2012 piperaquine model (which reports the same 23.7% per-occasion effect on F was not retained in the 2012 single-occasion data). A user wishing to test the compounded form can edit `f_occ <- 1 + cov_doseocc_f * (OCC - 1)` to `f_occ <- (1 + cov_doseocc_f)^(OCC - 1)` in `model()`.
 
 - **MTT and F inter-occasion variability are not encoded as separate per-occasion eta slots.** Hoglund 2017 Table 3 reports inter-individual variability (IIV) and inter-occasion variability (IOV) separately for MTT (38.0% / 46.4% CV) and for relative bioavailability F (41.4% / 53.5% CV). The package model retains only the IIV term as an `eta*` variance: `etalmtt ~ 0.134880` (CV 38.0%) and `etalfdepot ~ 0.158196` (CV 41.4%). The IOV components are documented here as deliberate omissions; encoding them as nlmixr2-native per-occasion eta slots would require a multi-eta decomposition pattern (see the `Jonsson_2011_ethambutol` precedent for 4-occasion IOV on log-CL). The single-eta approximation narrows the per-occasion absorption-phase and F variability vs the published model, biasing the simulated Cmax distribution towards the typical-value peak; the day-7 landmark (which averages over the full 3-dose regimen) is much less affected.
 
@@ -403,6 +403,6 @@ knitr::kable(landmark_typical,
 
 - **AGE = 30 y in the adult band, AGE = 0.5 y in the smallest infant band, intermediate values otherwise.** Hoglund 2017 does not provide a per-band AGE-vs-WT table; the maturation factor on CL is only material for AGE below ~2 y (the Hill = 5.51 sigmoid is steep), and the band midpoints used here (0.5 / 2 / 8 / 16 / 30 / 35 y) span the realistic AGE distribution implied by the cohort summaries in Table 1. A user simulating a specific clinical study should supply per-subject AGE from the trial demographics rather than the band midpoint.
 
-- **Single residual error term.** The paper used an additive residual error model on the natural logarithm of the observed concentration, which maps to proportional residual error in the linear concentration space. The package model encodes this as `propSd <- sqrt(0.115) ~= 0.339`; the SD applies on the log scale and equals the proportional CV in linear space to first order.
+- **Single residual error term.** The paper used an additive residual error model on the natural logarithm of the observed concentration. The package model encodes this as `Cc ~ lnorm(expSd)` with `expSd <- sqrt(0.115) ~= 0.339`, the SD on the log scale.
 
 - **Bioavailability anchor.** Relative bioavailability F is structurally fixed at 1 in the source paper (Methods page 5: 'The bioavailability was fixed to unity for the population'), so reported CL, Vc, Q1, Vp1, Q2, Vp2 are apparent values (CL/F, Vc/F, etc.). The model file labels match.

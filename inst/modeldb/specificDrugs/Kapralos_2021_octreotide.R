@@ -121,7 +121,7 @@ Kapralos_2021_octreotide <- function() {
     lka <- log(0.27); label("First-order absorption rate constant from the absorption compartment ka (1/h)") # Table 2 ka = 0.27 (RSE 2.2%)
     lcl <- log(32.7); label("Apparent clearance CL/F, cluster 1 (L/h)") # Table 2 CL = 32.7 (RSE 5.8%)
     lvc <- log(15.3); label("Apparent volume of distribution V/F (L)") # Table 2 V = 15.3 (RSE 7.7%)
-    e_mix_early_rel_cl <- -8.61; label("Additive shift in CL/F for the early-release cluster (L/h)") # Table 2 CL 'Cluster effect' = -8.61 (RSE 34%); Equation 7
+    cov_mix_early_rel_cl <- -8.61; label("Additive shift in CL/F for the early-release cluster (L/h)") # Table 2 CL 'Cluster effect' = -8.61 (RSE 34%); Equation 7
 
     # Release fractions: additive log-ratio (multivariate logistic-normal)
     # coordinates u1..u3 of Equation 5, with the fourth (slowest) delayed
@@ -129,8 +129,8 @@ Kapralos_2021_octreotide <- function() {
     logitfburst <- -5.18; label("Log-ratio u1 of the burst fraction to the third-delayed-release fraction (unitless)") # Table 2 YF1 = -5.18 (RSE 1.8%)
     logitfdel1 <- -3.36; label("Log-ratio u2 of the first-delayed-release fraction to the third-delayed-release fraction, cluster 1 (unitless)") # Table 2 YF2 = -3.36 (RSE 7.9%)
     logitfdel2 <- -1.54; label("Log-ratio u3 of the second-delayed-release fraction to the third-delayed-release fraction, cluster 1 (unitless)") # Table 2 YF3 = -1.54 (RSE 2.8%)
-    e_mix_early_rel_logitfdel1 <- 3.06; label("Additive shift in u2 for the early-release cluster (unitless)") # Table 2 YF2 'Cluster effect' = 3.06 (RSE 33%); Equation 7
-    e_mix_early_rel_logitfdel2 <- -0.523; label("Additive shift in u3 for the early-release cluster (unitless)") # Table 2 YF3 'Cluster effect' = -0.523 (RSE 26.8%); Equation 7
+    cov_mix_early_rel_logitfdel1 <- 3.06; label("Additive shift in u2 for the early-release cluster (unitless)") # Table 2 YF2 'Cluster effect' = 3.06 (RSE 33%); Equation 7
+    cov_mix_early_rel_logitfdel2 <- -0.523; label("Additive shift in u3 for the early-release cluster (unitless)") # Table 2 YF3 'Cluster effect' = -0.523 (RSE 26.8%); Equation 7
 
     # Mean transit times (Equations 3 and 4)
     mtt1max <- fixed(300); label("Upper bound of the first delayed-release mean transit time MTT1 (h)") # Section 2.2.4 and Equation 4: 'MTT1 was constrained to 300 h'
@@ -167,7 +167,7 @@ Kapralos_2021_octreotide <- function() {
     # 1. Disposition. Equation 7 puts the cluster effect on the linear scale of
     #    the typical value; Equation 6 then applies the log-normal eta.
     ka <- exp(lka)
-    cl <- (exp(lcl) + e_mix_early_rel_cl * MIX_EARLY_REL) * exp(etalcl)
+    cl <- (exp(lcl) + cov_mix_early_rel_cl * MIX_EARLY_REL) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 
@@ -176,8 +176,8 @@ Kapralos_2021_octreotide <- function() {
     #    (Figure 1); fdel3 is the reference category, so all four lie in (0, 1)
     #    and sum to one.
     u1 <- logitfburst + etalogitfburst
-    u2 <- logitfdel1 + e_mix_early_rel_logitfdel1 * MIX_EARLY_REL + etalogitfdel1
-    u3 <- logitfdel2 + e_mix_early_rel_logitfdel2 * MIX_EARLY_REL + etalogitfdel2
+    u2 <- logitfdel1 + cov_mix_early_rel_logitfdel1 * MIX_EARLY_REL + etalogitfdel1
+    u3 <- logitfdel2 + cov_mix_early_rel_logitfdel2 * MIX_EARLY_REL + etalogitfdel2
     fden <- exp(u1) + exp(u2) + exp(u3) + 1
     fburst <- exp(u1) / fden
     fdel1 <- exp(u2) / fden

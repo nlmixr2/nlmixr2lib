@@ -134,10 +134,10 @@ Ide_2009_pravastatin <- function() {
     # Paper covariate equation (p. 1311):
     #   Frel = 1 * theta1^HT * theta2^HM   (Pi = TVP * theta1^HT * theta2^HM)
     # Inside model() this becomes:
-    #   Frel = e_slco1b1_hap15_het_fdepot^SLCO1B1_HAP15_HET *
-    #          e_slco1b1_hap15_hom_fdepot^SLCO1B1_HAP15_HOM
-    e_slco1b1_hap15_het_fdepot <- 1.50; label("SLCO1B1 *15 heterozygote fold-effect on Frel (unitless)") # Table II Final Model Frel SLCO1B1*15 heterozygote = 1.50 (RSE 8.8%)
-    e_slco1b1_hap15_hom_fdepot <- 1.95; label("SLCO1B1 *15 homozygote fold-effect on Frel (unitless)")   # Table II Final Model Frel SLCO1B1*15 homozygote = 1.95 (RSE 15.6%)
+    #   Frel = cov_slco1b1_hap15_het_fdepot^SLCO1B1_HAP15_HET *
+    #          cov_slco1b1_hap15_hom_fdepot^SLCO1B1_HAP15_HOM
+    cov_slco1b1_hap15_het_fdepot <- 1.50; label("SLCO1B1 *15 heterozygote fold-effect on Frel (unitless)") # Table II Final Model Frel SLCO1B1*15 heterozygote = 1.50 (RSE 8.8%)
+    cov_slco1b1_hap15_hom_fdepot <- 1.95; label("SLCO1B1 *15 homozygote fold-effect on Frel (unitless)")   # Table II Final Model Frel SLCO1B1*15 homozygote = 1.95 (RSE 15.6%)
 
     # Inter-individual variability (exponential IIV models per Methods p. 1311:
     # "Exponential and combined (ie, proportional and additive) variance
@@ -182,8 +182,8 @@ Ide_2009_pravastatin <- function() {
 
     # SLCO1B1 *15 haplotype multiplicative effect on relative bioavailability.
     # Paper covariate equation (p. 1311): Frel = 1 * 1.50^HT * 1.95^HM.
-    frel <- e_slco1b1_hap15_het_fdepot^SLCO1B1_HAP15_HET *
-            e_slco1b1_hap15_hom_fdepot^SLCO1B1_HAP15_HOM
+    frel <- cov_slco1b1_hap15_het_fdepot^SLCO1B1_HAP15_HET *
+            cov_slco1b1_hap15_hom_fdepot^SLCO1B1_HAP15_HOM
 
     # Gallbladder release is gated by the gallbladder-emptying time tg
     # (paper's "tg" parameter; Final Model tg = 3.61 h). The gallbladder

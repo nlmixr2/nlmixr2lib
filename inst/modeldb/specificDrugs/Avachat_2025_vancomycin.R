@@ -64,13 +64,13 @@ Avachat_2025_vancomycin <- function() {
 
     # Allometric exponents fixed a priori (Section 2.2: 'fixed at 0.75 and 1,
     # respectively'); Table 4 rows 'dCldWT (fixed)' and 'dVdWT (fixed)'.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/12.6) for CL (unitless)")  # Table 4 'dCldWT (fixed)' = 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on (WT/12.6) for V (unitless)")      # Table 4 'dVdWT (fixed)' = 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/12.6) for CL (unitless)")  # Table 4 'dCldWT (fixed)' = 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on (WT/12.6) for V (unitless)")      # Table 4 'dVdWT (fixed)' = 1
 
     # Categorical effects on CL, entering as exp(theta * indicator) per the
     # Section 3.3 final-model equation and the Table 3 worked example.
-    e_ecmo_status_cl <- -0.81; label("Exponential coefficient of ECMO_STATUS on CL (unitless)")    # Table 4 'dCldECMO' = -0.81 (SE 0.17, 95% CI -1.14 to -0.47)
-    e_infect_mild_cl <- -0.49; label("Exponential coefficient of DIS_INFECT_MILD on CL (unitless)") # Table 4 'dCldDiag' = -0.49 (SE 0.18, 95% CI -0.84 to -0.14)
+    cov_ecmo_status_cl <- -0.81; label("Exponential coefficient of ECMO_STATUS on CL (unitless)")    # Table 4 'dCldECMO' = -0.81 (SE 0.17, 95% CI -1.14 to -0.47)
+    cov_infect_mild_cl <- -0.49; label("Exponential coefficient of DIS_INFECT_MILD on CL (unitless)") # Table 4 'dCldDiag' = -0.49 (SE 0.18, 95% CI -0.84 to -0.14)
 
     # Between-subject variability. Phoenix NLME reports the Omega matrix as
     # variances; read as variances, lognormal CV = 54% (CL) and 52% (V).
@@ -87,8 +87,8 @@ Avachat_2025_vancomycin <- function() {
     #        * exp(dCldDIAG*(DIAG==1)) * exp(etaCl)
     #   V  = tvV * (WT/median(WT))^dVdWT * exp(etaV)
     # with median(WT) = 12.6 kg.
-    cl <- exp(lcl + etalcl) * (WT / 12.6)^e_wt_cl * exp(e_ecmo_status_cl * ECMO_STATUS) * exp(e_infect_mild_cl * DIS_INFECT_MILD)
-    vc <- exp(lvc + etalvc) * (WT / 12.6)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 12.6)^cov_wt_cl * exp(cov_ecmo_status_cl * ECMO_STATUS) * exp(cov_infect_mild_cl * DIS_INFECT_MILD)
+    vc <- exp(lvc + etalvc) * (WT / 12.6)^cov_wt_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

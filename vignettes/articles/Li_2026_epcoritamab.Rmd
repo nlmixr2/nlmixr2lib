@@ -80,7 +80,7 @@ estimates and the transformed values are `exp()` of them.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| PK model (all `lcl`...`lkint`, `e_wt_*`, `e_age_ka`, etas, residual error) | as `Li_2025_epcoritamab` | Li 2025 Table 2 and supplementary Fig. S1; cited as the PPK model in Li 2026 Methods (reference 15) |
+| PK model (all `lcl`...`lkint`, `cov_wt_*`, `cov_age_ka`, etas, residual error) | as `Li_2025_epcoritamab` | Li 2025 Table 2 and supplementary Fig. S1; cited as the PPK model in Li 2026 Methods (reference 15) |
 | `lkin_moderator1` (Kin = Kout) | -0.832 (0.435 1/day) | Li 2026 Table 2, theta1 |
 | `lemax` (SMAX) | 0.0539 (1.06 1/day) | Table 2, theta2 |
 | `lec50` (S50) | -2.36 (0.0943 mg/L) | Table 2, theta3 |
@@ -88,9 +88,9 @@ estimates and the transformed values are `exp()` of them.
 | `limax` (IMAX) | fixed, IMAX = 1 | Table 2, theta5, '1.0 (-)' |
 | `lhill_inh` (IHILL) | fixed, IHILL = 1 | Table 2, theta6, '1.0 (-)' |
 | `lhill` (SHILL) | -0.124 (0.884) | Table 2, theta7 |
-| `e_prior_cart_emax` | -0.964 (x 0.382 on SMAX) | Table 2, theta9; Results text |
-| `e_proph_either_ec50` | 1.19 (x 3.28 on S50) | Table 2, theta12; Results text |
-| `e_proph_both_ec50` | 1.63 (x 5.10 on S50) | Table 2, theta13; Results text |
+| `cov_prior_cart_emax` | -0.964 (x 0.382 on SMAX) | Table 2, theta9; Results text |
+| `cov_proph_either_ec50` | 1.19 (x 3.28 on S50) | Table 2, theta12; Results text |
+| `cov_proph_both_ec50` | 1.63 (x 5.10 on S50) | Table 2, theta13; Results text |
 | No IIV on the hazard | omega = 0 | Table 2, omega1,1-omega4,4 = 0 |
 | `h(t) = STIM(t) * EFF_Inh(t)` | n/a | main text, Model development; Figure 1 |
 | `STIM(t)` | n/a | Supplementary Methods, STIM equation |
@@ -307,9 +307,9 @@ was produced with the Table 2 values, so Table 2 is what the package ships.
 ```{r abstract-vs-table2}
 mod_abstract <- mod_typ |>
   rxode2::ini(
-    e_prior_cart_emax = log(0.303),
-    e_proph_either_ec50 = log(2.89),
-    e_proph_both_ec50 = log(3.79)
+    cov_prior_cart_emax = log(0.303),
+    cov_proph_either_ec50 = log(2.89),
+    cov_proph_both_ec50 = log(3.79)
   )
 fig5_abstract <- solve_fig5(mod_abstract)
 abstract_cmp <- bind_rows(

@@ -57,7 +57,7 @@ Tanneau_2020_bedaquiline <- function() {
       units = "days",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the baseline bacterial load: `mbl0 = exp(lmbl0) * (TTP_MGIT_BASE / (163.7/24))^e_ttp_mbl0` with exponent -3.65 (Table 2 'Baseline TTP effect on N0 Bpatient'). The reference 163.7 h = 6.82 days is the C208 cohort median baseline TTP carried over from the Svensson 2017 reference model (NONMEM code `(MTTP2/163.7)**MTTPEFF`; Table 1 C208 median 6.8 days). The source dataset column MTTP is in hours; missing values were imputed to the 163.7 h reference.",
+      notes = "Power effect on the baseline bacterial load: `mbl0 = exp(lmbl0) * (TTP_MGIT_BASE / (163.7/24))^cov_ttp_mbl0` with exponent -3.65 (Table 2 'Baseline TTP effect on N0 Bpatient'). The reference 163.7 h = 6.82 days is the C208 cohort median baseline TTP carried over from the Svensson 2017 reference model (NONMEM code `(MTTP2/163.7)**MTTPEFF`; Table 1 C208 median 6.8 days). The source dataset column MTTP is in hours; missing values were imputed to the 163.7 h reference.",
       source_name = "MTTP"
     ),
     DIS_TB_XDR = list(
@@ -111,14 +111,14 @@ Tanneau_2020_bedaquiline <- function() {
   ini({
     # --- (i) Bacterial load in the patient (Table 2) ---
     lmbl0 <- log(522); label("Baseline bacterial load N0 at the reference baseline TTP; bacteria per inoculum (organisms)") # Table 2 'N0 Bpatient' 522 [391; 684]; NONMEM THETA(3)*10000 = 0.0522*10000
-    e_ttp_mbl0 <- -3.65; label("Power exponent of baseline TTP on N0 (unitless)") # Table 2 'Baseline TTP effect on N0 Bpatient' -3.65 [-3.95; -3.37]
+    cov_ttp_mbl0 <- -3.65; label("Power exponent of baseline TTP on N0 (unitless)") # Table 2 'Baseline TTP effect on N0 Bpatient' -3.65 [-3.95; -3.37]
     lhl <- log(0.90); label("Half-life of the bacterial load decline without bedaquiline (week)") # Table 2 'HL Bpatient [weeks]' 0.90 [0.81; 0.97]
     boxcox_lhl <- 0.57; label("Box-Cox shape parameter of the IIV on the half-life (unitless)") # Table 2 'BoxCox transformation IIV HL Bpatient' 0.57 [0.38; 0.83]
     lec50_bdq <- log(1.57); label("Bedaquiline weekly-average concentration giving half of the maximal effect on the half-life (mg/L)") # Table 2 'EC50 BDQ effect on HL Bpatient [mg/L]' 1.57 [1.26; 1.98]
     emax_bdq <- fixed(1); label("Maximal fractional bedaquiline effect on the half-life (unitless)") # Methods 'Exposure-response relationship evaluation': maximum effect fixed to 100% inhibition
-    e_prexdr_hl <- 0.216; label("Fractional increase in half-life for pre-XDR TB (unitless)") # Table 2 'pre-XDR effect on HL Bpatient' 21.6 [5.7; 39.9] percent
-    e_xdr_hl <- 0.856; label("Fractional increase in half-life for XDR TB (unitless)") # Table 2 'XDR effect on HL Bpatient' 85.6 [38.3; 156.5] percent
-    e_prior_antituberculosis_hl <- 0.276; label("Fractional increase in half-life for TB pretreatment (unitless)") # Table 2 'p_preT effect on HL Bpatient' 27.6 [10.7; 51.0] percent
+    cov_prexdr_hl <- 0.216; label("Fractional increase in half-life for pre-XDR TB (unitless)") # Table 2 'pre-XDR effect on HL Bpatient' 21.6 [5.7; 39.9] percent
+    cov_xdr_hl <- 0.856; label("Fractional increase in half-life for XDR TB (unitless)") # Table 2 'XDR effect on HL Bpatient' 85.6 [38.3; 156.5] percent
+    cov_prior_antituberculosis_hl <- 0.276; label("Fractional increase in half-life for TB pretreatment (unitless)") # Table 2 'p_preT effect on HL Bpatient' 27.6 [10.7; 51.0] percent
 
     # --- (ii) Probability of bacterial presence (Table 2, fixed to C208 values) ---
     pmax_pos <- fixed(0.969); label("Maximal probability of a positive sample (unitless)") # Table 2 'Pmax bacterial presence' 0.969 FIX
@@ -152,13 +152,13 @@ Tanneau_2020_bedaquiline <- function() {
     ec50_bdq <- exp(lec50_bdq)
     bdq_factor <- 1 - emax_bdq * CAV / (ec50_bdq + CAV)
     prexdr <- DIS_TB_XDR - DIS_TB_XDR_STRICT
-    tbtype_factor <- 1 + e_prexdr_hl * prexdr + e_xdr_hl * DIS_TB_XDR_STRICT
-    pretx_factor <- 1 + e_prior_antituberculosis_hl * PRIOR_ANTITUBERCULOSIS
+    tbtype_factor <- 1 + cov_prexdr_hl * prexdr + cov_xdr_hl * DIS_TB_XDR_STRICT
+    pretx_factor <- 1 + cov_prior_antituberculosis_hl * PRIOR_ANTITUBERCULOSIS
     hl <- exp(lhl) * bdq_factor * tbtype_factor * pretx_factor * exp(phi_lhl)
     kel_mbl <- log(2) / hl
 
     # Baseline load; 163.7 h = 6.82 days is the reference baseline TTP.
-    mbl0 <- exp(lmbl0) * (TTP_MGIT_BASE / (163.7 / 24))^e_ttp_mbl0
+    mbl0 <- exp(lmbl0) * (TTP_MGIT_BASE / (163.7 / 24))^cov_ttp_mbl0
 
     # Supplement Eq. A.1 (mono-exponential decline); the NONMEM code steps
     # MBL = OMBL*EXP(-KD*DTAST) record to record, i.e. KD piecewise constant

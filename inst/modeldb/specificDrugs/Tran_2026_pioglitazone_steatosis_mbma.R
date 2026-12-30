@@ -58,7 +58,7 @@ Tran_2026_pioglitazone_steatosis_mbma <- function() {
     logitstep2 <- 1.31
     label("Increment from the logit of P(score <= 1) to the logit of P(score <= 2); beta_2 (unitless)") # Tran 2026 Table 1, Steatosis beta2 = 1.31 (RSE 1.8%)
 
-    e_dose_pio_mgd_steatosis <- 0.49
+    cov_dose_pio_mgd_steatosis <- 0.49
     label("Slope of the cumulative logit on the natural log of the daily dose; alpha; per log(mg/day) (unitless)") # Tran 2026 Table 1, Steatosis alpha = 0.49 (RSE 4.4%)
     let50 <- log(0.584)
     label("Log time to half of the maximal drug effect; ET50 (month)") # Tran 2026 Table 1, Steatosis 'EC50 (month)' = 0.584 (RSE 11.8%); the cell's equation and the Discussion both call it ET50
@@ -67,7 +67,7 @@ Tran_2026_pioglitazone_steatosis_mbma <- function() {
     # the Methods 2.2.1 equation, so it is additive on the logit and shared by
     # every threshold; IIV_alpha is taken as exponential (see vignette).
     etalogite0 ~ 0.0298 # Tran 2026 Table 1, Steatosis 'IIV_beta' = 0.0298 (RSE 14.9%)
-    etae_dose_pio_mgd_steatosis ~ 0.244 # Tran 2026 Table 1, Steatosis 'IIV_alpha' = 0.244 (RSE 7.7%)
+    etacov_dose_pio_mgd_steatosis ~ 0.244 # Tran 2026 Table 1, Steatosis 'IIV_alpha' = 0.244 (RSE 7.7%)
   })
 
   model({
@@ -78,7 +78,7 @@ Tran_2026_pioglitazone_steatosis_mbma <- function() {
     if (DOSE_PIO_MGD > 0) {
       ldose <- log(DOSE_PIO_MGD)
     }
-    drug <- e_dose_pio_mgd_steatosis * exp(etae_dose_pio_mgd_steatosis) * ldose * t / (et50 + t)
+    drug <- cov_dose_pio_mgd_steatosis * exp(etacov_dose_pio_mgd_steatosis) * ldose * t / (et50 + t)
 
     # Cumulative probabilities P(score <= m), then per-grade probabilities
     # (Tran 2026 Methods 2.2.1).

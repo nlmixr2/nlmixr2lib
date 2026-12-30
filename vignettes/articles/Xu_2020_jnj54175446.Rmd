@@ -81,12 +81,12 @@ refer to Xu 2020; File S1 is the paper's example NONMEM code.
 | PK/PD | `lka` | log(0.428) 1/h | Table 1 'K a' |
 | PK/PD | `lcl` | log(5.10) L/h | Table 1 'CL/F' (70 kg) |
 | PK/PD | `lvc` | log(272) L | Table 1 'V/F' (70 kg) |
-| PK/PD | `e_wt_cl`, `e_wt_vc` | 0.426, 1.14 | Table 1 'BWT on CL/F', 'BWT on V/F'; footnotes c, e |
+| PK/PD | `cov_wt_cl`, `cov_wt_vc` | 0.426, 1.14 | Table 1 'BWT on CL/F', 'BWT on V/F'; footnotes c, e |
 | PK/PD | `logitffo` | logit(1 - 0.0760) | Table 1 'FK0'; Results '92.4%' first-order |
 | PK/PD | `ld2` | log(1.05) h | Table 1 'TK0'; File S1 `D2=TK0` |
 | PK/PD | `ltlag`, `ltlag2` | log(0.287), log(2.03) h | Table 1 'ALAG1', 'ALAG2' |
-| PK/PD | `e_dose_fdepot` | 0.178 | Table 1 'beta'; Eq. 1 |
-| PK/PD | `e_fed_fdepot`, `e_fed_highfat_fdepot` | 1.63, 1.76 | Table 1 'E FOOD' rows; Results '76% and 63% higher' |
+| PK/PD | `cov_dose_fdepot` | 0.178 | Table 1 'beta'; Eq. 1 |
+| PK/PD | `cov_fed_fdepot`, `cov_fed_highfat_fdepot` | 1.63, 1.76 | Table 1 'E FOOD' rows; Results '76% and 63% higher' |
 | PK/PD | `etalka`, `etalcl`, `etalvc` | 1.04^2, 0.300^2, 0.198^2 | Table 1 IIV rows (CV% = sqrt(omega^2) x 100) |
 | PK/PD | `propSd` | 0.175 | Table 1 'Proportional residual error' |
 | PK/PD | `e0`, `etae0` | 798 pg/mL, 206^2 | Table 1 'E 0', 'IIV of E 0' (normal IIV, Methods) |

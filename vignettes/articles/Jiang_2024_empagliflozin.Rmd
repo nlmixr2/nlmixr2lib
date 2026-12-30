@@ -72,8 +72,8 @@ corroborated by the bootstrap median reported in the same row (1000 resamples).
 | `lvc` (V1/F, central) | 0.6 L | Table 2, Fixed effects (RSE 6.67%; bootstrap 0.64 [0-1.889]) |
 | `lvp` (V2/F, peripheral) | 44.6 L | Table 2, Fixed effects (RSE 2.51%; bootstrap 43.93 [41.255-47.171]) |
 | `lq` (Q/F) | 4.92 L/h | Table 2, Fixed effects (RSE 5.09%; bootstrap 4.66 [3.979-5.456]) |
-| `e_wt_cl` (beta_CL_logWT) | 0.64 | Table 2, Fixed effects (RSE 24.5%; bootstrap 0.64 [0.366-0.926]) |
-| `e_wt_vp` (beta_V2_logWT) | 0.57 | Table 2, Fixed effects (RSE 30.3%; bootstrap 0.54 [0.221-0.851]) |
+| `cov_wt_cl` (beta_CL_logWT) | 0.64 | Table 2, Fixed effects (RSE 24.5%; bootstrap 0.64 [0.366-0.926]) |
+| `cov_wt_vp` (beta_V2_logWT) | 0.57 | Table 2, Fixed effects (RSE 30.3%; bootstrap 0.54 [0.221-0.851]) |
 | `etalka` (omega_Ka) | 0.17 SD -> var 0.0289 | Table 2, IIV block (17.12% CV, RSE 10.8%) |
 | `etalcl` (omega_CL) | 0.12 SD -> var 0.0144 | Table 2, IIV block (12.04% CV, RSE 10.9%) |
 | `etalvp` (omega_V2) | 0.13 SD -> var 0.0169 | Table 2, IIV block (13.06% CV, RSE 12.0%) |

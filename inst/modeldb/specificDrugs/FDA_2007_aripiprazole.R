@@ -102,9 +102,9 @@ FDA_2007_aripiprazole <- function() {
     label("First-order absorption rate constant ka (1/h)") # Table 8 ka = 1.67 (95% CI 0.748-4.28)
 
     # Fixed allometric exponents (p. 19 Eq. 5 text; p. 47 comment 2).
-    e_lbm_cl <- fixed(0.75)
+    cov_lbm_cl <- fixed(0.75)
     label("Power exponent of LBM on CL/F (unitless)") # p. 19: theta_allo assigned 0.75 for CL/F
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Power exponent of WT on V/F (unitless)") # p. 19: theta_allo assigned 1 for V/F
 
     # Full block OMEGA on log-scale CL/F, V/F, ka (Table 8 OMEGA rows).
@@ -127,8 +127,8 @@ FDA_2007_aripiprazole <- function() {
     ref_lbm <- 50
     ref_wt <- 70
 
-    cl <- exp(lcl + etalcl) * (LBM / ref_lbm)^e_lbm_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (LBM / ref_lbm)^cov_lbm_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

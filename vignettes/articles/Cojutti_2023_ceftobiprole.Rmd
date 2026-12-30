@@ -62,8 +62,8 @@ final model.
 | `lvp` (V2) | 46.16 L | Table 2, covariate model, V2 (34.8% RSE) |
 | `lq2` (Q3) | 42.41 L/h | Table 2, covariate model, Q3 (61.6% RSE) |
 | `lvp2` (V3) | 4.76 L | Table 2, covariate model, V3 (13.9% RSE) |
-| `e_crcl_cl` (eGFR on CL) | 0.011 per mL/min/1.73 m^2 | Table 2, covariate effect (12.6% RSE) |
-| `e_sex_vc` (male sex on V1) | 0.39 | Table 2, covariate effect (54.8% RSE) |
+| `cov_crcl_cl` (eGFR on CL) | 0.011 per mL/min/1.73 m^2 | Table 2, covariate effect (12.6% RSE) |
+| `cov_sex_vc` (male sex on V1) | 0.39 | Table 2, covariate effect (54.8% RSE) |
 | `etalcl` variance | 0.202676 (47.4 %CV) | Table 2, IIV on CL (8.43% RSE) |
 | `etalvc` variance | 0.449169 (75.3 %CV) | Table 2, IIV on V1 (19.4% RSE) |
 | `cov(etalcl, etalvc)` | 0.181033 (r = 0.6) | Table 2, Correlation CL and V1 (24.8% RSE) |
@@ -126,7 +126,7 @@ is off by more than 55%. This also explains why the reported CL falls from
 3.43 L/h in the base model to 1.7 L/h in the covariate model: with an
 **uncentered** covariate, `exp(lcl)` is the clearance extrapolated to eGFR = 0,
 not a typical clearance. The model file therefore encodes
-`cl = exp(lcl + etalcl) * exp(e_crcl_cl * CRCL)`.
+`cl = exp(lcl + etalcl) * exp(cov_crcl_cl * CRCL)`.
 
 The same reasoning identifies the sex reference category, which Table 2 does not
 state:
@@ -157,7 +157,7 @@ tibble::tribble(
 Female-as-reference lands within 10.8% of the reported median; male-as-reference
 is 25% low, and the larger male V1 is the physiologically expected direction. The
 model file stores sex under the canonical `SEXF` (1 = female) and applies the
-effect as `exp(e_sex_vc * (1 - SEXF))`, preserving the published V1 = 14.77 L
+effect as `exp(cov_sex_vc * (1 - SEXF))`, preserving the published V1 = 14.77 L
 verbatim.
 
 ```{r typical-values}

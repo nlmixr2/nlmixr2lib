@@ -92,8 +92,8 @@ tibble::tribble(
   "IIV model form (exponential)", "Pi = Ptv * exp(eta_i)", "Methods, 'Population pharmacokinetic modeling', first display equation",
   "omega CL", "24.7", "Table 2 final model IIV block, bootstrap median 19.8 (95% CI 0.242-62.2)",
   "omega Vc", "233.2", "Table 2 final model IIV block, bootstrap median 223 (95% CI 148-263)",
-  "Residual error form (log-additive = proportional)", "ln(Cobs) = ln(Cpred) + eps", "Methods, 'Population pharmacokinetic modeling', second display equation",
-  "Proportional residual error", "94.7%", "Table 2 final model, RSE 9%, bootstrap median 93.9 (95% CI 74.7-117.0)",
+  "Residual error form (additive on the log scale)", "ln(Cobs) = ln(Cpred) + eps", "Methods, 'Population pharmacokinetic modeling', second display equation",
+  "Residual SD on the log scale", "94.7%", "Table 2 final model, RSE 9%, bootstrap median 93.9 (95% CI 74.7-117.0)",
   "Cohort body weights and CYP2C19 phenotypes", "91 subjects", "S1 Raw data (XLSX supplement to the article)",
   "Simulated dosing regimens and target attainment", "Table 3", "Results, 'Dosing simulations'"
 ) |>
@@ -208,8 +208,8 @@ theta <- setNames(mod$theta, names(mod$theta))
 CL_nm <- exp(theta[["lcl"]])
 Vc    <- exp(theta[["lvc"]])
 Fora  <- exp(theta[["lfdepot"]])
-f_im  <- exp(theta[["e_im_cl"]])
-f_pm  <- exp(theta[["e_pm_cl"]])
+f_im  <- exp(theta[["cov_im_cl"]])
+f_pm  <- exp(theta[["cov_pm_cl"]])
 
 # Individual parameters returned by the solve must equal the closed form.
 par_chk <- typ_sim |>
@@ -736,9 +736,9 @@ not on Hu 2023's data.
 **The residual-error equation is typeset with a missing `ln`.** The paper prints
 `Cobs,ij = ln(Cpred,ij) + eps`. Taken literally that is dimensionally
 inconsistent. The intended form is the standard log-transform-both-sides model
-`ln(Cobs) = ln(Cpred) + eps`, which is confirmed by Table 2 labelling the
-corresponding row "Proportion residual error (%)". It is encoded as a
-proportional error, `propSd = 0.947`.
+`ln(Cobs) = ln(Cpred) + eps`, encoded as `lnorm(expSd)` with `expSd = 0.947`.
+Table 2 labels the corresponding row "Proportion residual error (%)"; the
+printed percentage is read as the SD on the log scale.
 
 **The published arithmetic mean of the observed troughs is not reproducible from
 the published data.** Hu 2023 Results states "the median VRC trough

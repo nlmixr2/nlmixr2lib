@@ -176,8 +176,8 @@ Bai_2024_tacrolimus <- function() {
     # appears in the equation beside its own covariate. The equation is
     # followed here and the Table 3 row labels are treated as a
     # typesetting transposition; see the vignette Errata.
-    e_dbil_cl <- -0.188; label("Power exponent for direct bilirubin on CL/F (unitless)")      # Bai 2024 Section 3.2 final-model equation (95% CI -0.315 to -0.0616 per Table 3)
-    e_wt_vc   <-  1.4;   label("Power exponent for body weight on Vc/F (unitless)")           # Bai 2024 Section 3.2 final-model equation (95% CI 0.512-2.28 per Table 3)
+    cov_dbil_cl <- -0.188; label("Power exponent for direct bilirubin on CL/F (unitless)")      # Bai 2024 Section 3.2 final-model equation (95% CI -0.315 to -0.0616 per Table 3)
+    cov_wt_vc   <-  1.4;   label("Power exponent for body weight on Vc/F (unitless)")           # Bai 2024 Section 3.2 final-model equation (95% CI 0.512-2.28 per Table 3)
 
     # IIV. Exponential on all three structural parameters, with CL and Vc
     # correlated (NONMEM OMEGA BLOCK(2)); Ka is diagonal. Bai 2024
@@ -219,8 +219,8 @@ Bai_2024_tacrolimus <- function() {
     ref_wt   <- 70
 
     # Individual parameters. Power-form covariate on each of CL and Vc.
-    dbil_cl <- (DBIL / ref_dbil)^e_dbil_cl
-    wt_vc   <- (WT / ref_wt)^e_wt_vc
+    dbil_cl <- (DBIL / ref_dbil)^cov_dbil_cl
+    wt_vc   <- (WT / ref_wt)^cov_wt_vc
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * dbil_cl

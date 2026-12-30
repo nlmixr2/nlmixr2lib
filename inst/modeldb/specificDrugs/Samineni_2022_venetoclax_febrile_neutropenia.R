@@ -86,8 +86,8 @@ Samineni_2022_venetoclax_febrile_neutropenia <- function() {
     # Samineni 2022 Table 4, 'grade >= 3 febrile neutropenia' block. Uncentred logit-linear
     # model: logit(p) = intercept + slope * AUC_VENETOCLAX_SS + covariate terms.
     logit_ref <- -0.81; label("Logit of the event probability at zero venetoclax exposure with every covariate at zero (unitless)") # Table 4 Intercept -0.81 (SE 0.42, 95% CI -1.63 to 0.01), p = 0.052
-    e_auc_logit <- -0.46; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Table 4 Slope of AUCss nominal -0.46 (SE 0.66, 95% CI -1.75 to 0.84), p = 0.0608
-    e_ipi_ge4_logit <- 1.20; label("Log-odds of the event for the high-risk IPI group versus the rest (unitless)") # Table 4 IPI (high) [4, 5] 1.20 (SE 0.33, 95% CI 0.55 to 1.84), p = 0.00026
+    cov_auc_logit <- -0.46; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Table 4 Slope of AUCss nominal -0.46 (SE 0.66, 95% CI -1.75 to 0.84), p = 0.0608
+    cov_ipi_ge4_logit <- 1.20; label("Log-odds of the event for the high-risk IPI group versus the rest (unitless)") # Table 4 IPI (high) [4, 5] 1.20 (SE 0.33, 95% CI 0.55 to 1.84), p = 0.00026
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
@@ -97,8 +97,8 @@ Samineni_2022_venetoclax_febrile_neutropenia <- function() {
   })
 
   model({
-    logit_febrile_neutropenia <- logit_ref + e_auc_logit * AUC_VENETOCLAX_SS +
-      e_ipi_ge4_logit * IPI_GE4
+    logit_febrile_neutropenia <- logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS +
+      cov_ipi_ge4_logit * IPI_GE4
     prob_febrile_neutropenia <- expit(logit_febrile_neutropenia)
 
     prob_febrile_neutropenia ~ add(addSd_prob_febrile_neutropenia)

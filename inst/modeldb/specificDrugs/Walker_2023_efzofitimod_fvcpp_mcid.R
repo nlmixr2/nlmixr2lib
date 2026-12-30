@@ -59,8 +59,8 @@ Walker_2023_efzofitimod_fvcpp_mcid <- function() {
 
   ini({
     logite0 <- -10.25; label("Logit intercept of the ppFVC-responder probability (unitless)") # Supplementary Equation A.4 '-10.25'
-    e_cav_logit <- 0.0000953; label("Log-odds of ppFVC response per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.4 '0.0000953 x AUC'
-    e_fvc_pctpred_logit <- 0.11; label("Log-odds of ppFVC response per unit baseline ppFVC; logit per % predicted (1/%)") # Supplementary Equation A.4 '0.11 x Baseline ppFVC (%)'
+    cov_cav_logit <- 0.0000953; label("Log-odds of ppFVC response per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.4 '0.0000953 x AUC'
+    cov_fvc_pctpred_logit <- 0.11; label("Log-odds of ppFVC response per unit baseline ppFVC; logit per % predicted (1/%)") # Supplementary Equation A.4 '0.11 x Baseline ppFVC (%)'
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
@@ -72,7 +72,7 @@ Walker_2023_efzofitimod_fvcpp_mcid <- function() {
     # Supplementary Equation A.4. Both predictors are uncentred, so
     # logite0 is the logit at zero exposure and zero baseline ppFVC, far
     # outside the data.
-    logit_fvcpp_incr2p5 <- logite0 + e_cav_logit * CAV + e_fvc_pctpred_logit * FVC_PCTPRED
+    logit_fvcpp_incr2p5 <- logite0 + cov_cav_logit * CAV + cov_fvc_pctpred_logit * FVC_PCTPRED
     prob_fvcpp_incr2p5 <- expit(logit_fvcpp_incr2p5)
     prob_fvcpp_incr2p5 ~ add(addSd_prob_fvcpp_incr2p5)
   })

@@ -72,16 +72,16 @@ Andrews_2020_tacrolimus_startingdose <- function() {
 
     # Allometric exponents (Results 3.2.1: estimated on CL/F, fixed at 1 on
     # V1/F and V2/F).
-    e_wt_cl <- 0.56; label("Allometric exponent of (WT/70) on CL/F (unitless)") # Table 4 starting dose 'Allometric scaling on CL' = 0.56 (RSE 9%); Equations (3) and (4)
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1/F (unitless)") # Results 3.2.1, fixed exponent (1)
-    e_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Results 3.2.1, fixed exponent (1)
+    cov_wt_cl <- 0.56; label("Allometric exponent of (WT/70) on CL/F (unitless)") # Table 4 starting dose 'Allometric scaling on CL' = 0.56 (RSE 9%); Equations (3) and (4)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1/F (unitless)") # Results 3.2.1, fixed exponent (1)
+    cov_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Results 3.2.1, fixed exponent (1)
 
     # Equation (3):
     #   CL/F = 34.5 * (weight/70)^0.56
     #          * [(1.0, if CYP3A5*3/*3) or (1.46, if CYP3A5*1/*3 or *1/*1)]
     # Table 4 prints the CYP3A5 multiplier rounded to 1.5; Equations (3) and
     # (4) and the Discussion ('1.46-fold higher dose') give 1.46, used here.
-    e_cyp3a5_expr_cl <- 1.46; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Equations (3) and (4) = 1.46; Table 4 starting dose 'CYP3A5*1/*1 or *1/*3' = 1.5
+    cov_cyp3a5_expr_cl <- 1.46; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Equations (3) and (4) = 1.46; Table 4 starting dose 'CYP3A5*1/*1 or *1/*3' = 1.5
 
     # Diagonal IIV, omega^2 = log(1 + CV^2):
     #   ka   178%  -> log(1 + 1.78^2)  = 1.427532
@@ -108,16 +108,16 @@ Andrews_2020_tacrolimus_startingdose <- function() {
     # 'The last measured hematocrit and serum creatinine before
     # transplantation did not significantly influence the CL/F' (Results
     # 3.2.1).
-    f_cyp3a5 <- 1 + (e_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
+    f_cyp3a5 <- 1 + (cov_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
 
     wt70 <- WT / 70
 
     tlag <- exp(ltlag)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * wt70^e_wt_cl * f_cyp3a5
-    vc <- exp(lvc + etalvc) * wt70^e_wt_vc
+    cl <- exp(lcl + etalcl) * wt70^cov_wt_cl * f_cyp3a5
+    vc <- exp(lvc + etalvc) * wt70^cov_wt_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * wt70^e_wt_vp
+    vp <- exp(lvp + etalvp) * wt70^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

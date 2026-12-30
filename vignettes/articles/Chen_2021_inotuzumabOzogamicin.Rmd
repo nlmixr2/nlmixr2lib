@@ -125,29 +125,29 @@ coefficients, their model equations, and the source locations.
 | Model | Parameter | Value | Source location |
 |---|---|---|---|
 | `crcri_er` | `logit_ref` | -11.202 | Table 3 (CR/CRi ER), Intercept; p. 186 display equation |
-| `crcri_er` | `e_blast_cd22_pct_logit` | 0.051 | Table 3 (CR/CRi ER), `Baseline CD22+, %` (OR 1.052, P = 0.0007) |
-| `crcri_er` | `e_cav_logit` | 2.108 | Table 3 (CR/CRi ER), `Log(Cavg), ng/mL` (OR 8.229, P < 0.0001) |
+| `crcri_er` | `cov_blast_cd22_pct_logit` | 0.051 | Table 3 (CR/CRi ER), `Baseline CD22+, %` (OR 1.052, P = 0.0007) |
+| `crcri_er` | `cov_cav_logit` | 2.108 | Table 3 (CR/CRi ER), `Log(Cavg), ng/mL` (OR 8.229, P < 0.0001) |
 | `mrd_er` | `logit_ref` | -14.104 | Table 3 (MRD ER), Intercept; p. 186 display equation |
-| `mrd_er` | `e_tum_cytogenetic_complex_t411_logit` | -1.184 | Table 3 (MRD ER), `Baseline cytogenetics` footnote c (OR 0.306, P = 0.0067) |
-| `mrd_er` | `e_tum_cytogenetic_missing_logit` | -0.600 | Table 3 (MRD ER), `Baseline cytogenetics (missing/unknown)` footnote d (OR 0.549, P = 0.2191) |
-| `mrd_er` | `e_cav_logit` | 2.325 | Table 3 (MRD ER), `Log(Cavg), ng/mL` (OR 10.222, P < 0.0001) |
-| `mrd_er` | `e_blast_cd22_pct_logit` | 0.066 | Table 3 (MRD ER), `Baseline CD22+, %` (OR 1.069, P = 0.0001) |
+| `mrd_er` | `cov_tum_cytogenetic_complex_t411_logit` | -1.184 | Table 3 (MRD ER), `Baseline cytogenetics` footnote c (OR 0.306, P = 0.0067) |
+| `mrd_er` | `cov_tum_cytogenetic_missing_logit` | -0.600 | Table 3 (MRD ER), `Baseline cytogenetics (missing/unknown)` footnote d (OR 0.549, P = 0.2191) |
+| `mrd_er` | `cov_cav_logit` | 2.325 | Table 3 (MRD ER), `Log(Cavg), ng/mL` (OR 10.222, P < 0.0001) |
+| `mrd_er` | `cov_blast_cd22_pct_logit` | 0.066 | Table 3 (MRD ER), `Baseline CD22+, %` (OR 1.069, P = 0.0001) |
 | `vod_sos` | `logit_ref` | -6.310 | Table 3 (VOD/SOS ER), Intercept; p. 188 display equation |
-| `vod_sos` | `e_alt_logit` | 0.002 | Table 3 (VOD/SOS ER), `Baseline ALT` (OR 1.002, P = 0.8132; p. 188 prose misprints 0.02) |
-| `vod_sos` | `e_tbili_logit` | 0.086 | Table 3 (VOD/SOS ER), `Baseline bilirubin` per mg/dL (OR 1.090, P = 0.9099) |
-| `vod_sos` | `e_hct_post_logit` | 1.974 | Table 3 (VOD/SOS ER), `Post-therapy HSCT` (OR 7.197, P = 0.0026) |
-| `vod_sos` | `e_auc_inotuzumab_ozogamicin_logit` | 1.008 | Table 3 (VOD/SOS ER), `Log(cAUCP1)` in ug*h/mL (OR 2.741, P = 0.0424) |
+| `vod_sos` | `cov_alt_logit` | 0.002 | Table 3 (VOD/SOS ER), `Baseline ALT` (OR 1.002, P = 0.8132; p. 188 prose misprints 0.02) |
+| `vod_sos` | `cov_tbili_logit` | 0.086 | Table 3 (VOD/SOS ER), `Baseline bilirubin` per mg/dL (OR 1.090, P = 0.9099) |
+| `vod_sos` | `cov_hct_post_logit` | 1.974 | Table 3 (VOD/SOS ER), `Post-therapy HSCT` (OR 7.197, P = 0.0026) |
+| `vod_sos` | `cov_auc_inotuzumab_ozogamicin_logit` | 1.008 | Table 3 (VOD/SOS ER), `Log(cAUCP1)` in ug*h/mL (OR 2.741, P = 0.0424) |
 | `crcri_trt` | `logit_ref` | 0.573 | Table 4 (CR/CRi TR), Intercept; p. 188 display equation |
-| `crcri_trt` | `e_trt_logit` | 1.964 | Table 4 (CR/CRi TR), `ARM` (OR 7.128, P < 0.0001) |
-| `crcri_trt` | `e_ecog_ge1_logit` | -0.873 | Table 4 (CR/CRi TR), `BECOG> 0` (OR 0.418, P = 0.0011) |
-| `crcri_trt` | `e_blstabl_logit` | -0.063 | Table 4 (CR/CRi TR), `Log(BLSTABL)` (OR 0.939, P < 0.0001) |
+| `crcri_trt` | `cov_trt_logit` | 1.964 | Table 4 (CR/CRi TR), `ARM` (OR 7.128, P < 0.0001) |
+| `crcri_trt` | `cov_ecog_ge1_logit` | -0.873 | Table 4 (CR/CRi TR), `BECOG> 0` (OR 0.418, P = 0.0011) |
+| `crcri_trt` | `cov_blstabl_logit` | -0.063 | Table 4 (CR/CRi TR), `Log(BLSTABL)` (OR 0.939, P < 0.0001) |
 | `mrd_trt` | `logit_ref` | -0.630 | Table 4 (MRD TR), Intercept; p. 188 display equation |
-| `mrd_trt` | `e_trt_logit` | 2.544 | Table 4 (MRD TR), `ARM` (OR 12.735, P < 0.0001) |
-| `mrd_trt` | `e_ecog_ge1_logit` | -0.730 | Table 4 (MRD TR), `BECOG> 0` (OR 0.482, P = 0.0086) |
-| `mrd_trt` | `e_tum_cytogenetic_complex_t411_logit` | -0.958 | Table 4 (MRD TR), `Baseline cytogenetics` footnote b (OR 0.383, P = 0.0040) |
-| `mrd_trt` | `e_tum_cytogenetic_missing_logit` | -0.738 | Table 4 (MRD TR), `Baseline cytogenetics (missing/unknown)` footnote c (OR 0.478, P = 0.0335) |
-| `mrd_trt` | `e_blstabl_logit` | -0.059 | Table 4 (MRD TR), `Log(BLSTABL)` (OR 0.942, P < 0.0001) |
-| `mrd_trt` | `e_hct_prior_logit` | 0.939 | Table 4 (MRD TR), `PSCT` (OR 2.557, P = 0.0029) |
+| `mrd_trt` | `cov_trt_logit` | 2.544 | Table 4 (MRD TR), `ARM` (OR 12.735, P < 0.0001) |
+| `mrd_trt` | `cov_ecog_ge1_logit` | -0.730 | Table 4 (MRD TR), `BECOG> 0` (OR 0.482, P = 0.0086) |
+| `mrd_trt` | `cov_tum_cytogenetic_complex_t411_logit` | -0.958 | Table 4 (MRD TR), `Baseline cytogenetics` footnote b (OR 0.383, P = 0.0040) |
+| `mrd_trt` | `cov_tum_cytogenetic_missing_logit` | -0.738 | Table 4 (MRD TR), `Baseline cytogenetics (missing/unknown)` footnote c (OR 0.478, P = 0.0335) |
+| `mrd_trt` | `cov_blstabl_logit` | -0.059 | Table 4 (MRD TR), `Log(BLSTABL)` (OR 0.942, P < 0.0001) |
+| `mrd_trt` | `cov_hct_prior_logit` | 0.939 | Table 4 (MRD TR), `PSCT` (OR 2.557, P = 0.0029) |
 | All 5 | `addSd_prob_*` | `fixed(0.001)` | Not from source; placeholder residual for rxode2 (Bernoulli likelihood) |
 
 # Structural verification: exact check against Tables 3 and 4

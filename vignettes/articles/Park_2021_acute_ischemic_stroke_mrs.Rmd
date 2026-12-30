@@ -105,8 +105,8 @@ trace <- tibble::tribble(
   "beta5", "Table 3", "-1.45", "logitstep4 = 1.45",
   "Emax, DM(-)", "Table 3", "0.445", "emax_nodiab = 0.445",
   "Emax, DM(+)", "Table 3", "0.322", "emax_diab = 0.322",
-  "Theta Emax-TDLV", "Table 3", "-0.102", "e_infarct_volume_delta_emax = -0.102",
-  "Theta Emax-NIHSS", "Table 3", "-0.149", "e_score_nihss_emax = -0.149",
+  "Theta Emax-TDLV", "Table 3", "-0.102", "cov_infarct_volume_delta_emax = -0.102",
+  "Theta Emax-NIHSS", "Table 3", "-0.149", "cov_score_nihss_emax = -0.149",
   "ET50 (months)", "Table 3", "0.713", "lt50max = log(0.713)"
 )
 knitr::kable(trace)

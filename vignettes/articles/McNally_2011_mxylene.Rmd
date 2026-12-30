@@ -86,7 +86,7 @@ this paper. Figure 2 shows two of those volunteers.
 | Body mass | covariate `WT` | 75 kg | Table 1, BW |
 | Cardiac output | `qc_per_kg` | 12 L/h/kg^0.75 | Table 1, QCC |
 | Respiratory rate | `qp_per_kg` | 12 L/h/kg^0.75 | Table 1, QPC |
-| Allometric exponent | `e_wt_flow` | 0.75 | Table 1 units; CSL `CAE`, `RAE` |
+| Allometric exponent | `cov_wt_flow` | 0.75 | Table 1 units; CSL `CAE`, `RAE` |
 | Fractional flows rpd / spd / fat / liver | `fq_*` | 0.48 / 0.22 / 0.05 / 0.25 | Table 1, QrpdC, QspdC, QfaC, QliC |
 | Fractional masses rpd / spd / fat / liver | `fv_*` | 0.09 / 0.604 / 0.19 / 0.0257 | Table 1, VrpdC, VspdC, VfaC, VliC |
 | Blood:air PC | `pc_blood_air` | 19 | Table 1, Pba |

@@ -83,7 +83,7 @@ Yamamoto_2017b_quinidine_rat <- function() {
     lq_diff <- log(0.0237); label("Drug dispersion flow through brain ECF and CSF Q_DIFF (mL/min)") # Table III QDIFF 0.0237 (RSE 2.40%)
 
     # P-gp inhibition, Eq. 3: P = P_PAT * (1 + theta * CONMED_TARIQUIDAR)
-    e_conmed_tariquidar_cl_plasma_brain_ecf <- 4.43; label("Fractional increase in Q_PL_ECF with tariquidar (fraction)") # Table III impact on QPL_ECF 4.43 (RSE 2.80%), footnote b GF120918 or tariquidar
+    cov_conmed_tariquidar_cl_plasma_brain_ecf <- 4.43; label("Fractional increase in Q_PL_ECF with tariquidar (fraction)") # Table III impact on QPL_ECF 4.43 (RSE 2.80%), footnote b GF120918 or tariquidar
 
     # Rat physiological volumes, fixed (Table III footnote e)
     v_brain_ecf <- fixed(0.29); label("Brain ECF volume V_ECF (mL)") # Table III VECF 0.29 FIX
@@ -105,7 +105,7 @@ Yamamoto_2017b_quinidine_rat <- function() {
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf) * (1 + e_conmed_tariquidar_cl_plasma_brain_ecf * CONMED_TARIQUIDAR)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf) * (1 + cov_conmed_tariquidar_cl_plasma_brain_ecf * CONMED_TARIQUIDAR)
     q_ecf_icf <- exp(lq_brain_ecf_brain_icf)
     q_diff <- exp(lq_diff)
 

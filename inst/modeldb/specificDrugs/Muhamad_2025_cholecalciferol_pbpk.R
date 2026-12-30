@@ -281,7 +281,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # serum 25(OH)D (CLMAX) was proportional to WT^0.75"; the exponent
     # carries no standard error anywhere in the paper.
     # ---------------------------------------------------------------
-    e_wt_clmax <- fixed(0.75)
+    cov_wt_clmax <- fixed(0.75)
     label("Allometric exponent of body weight on CLmax (unitless)")  # Muhamad 2025 Section 2.3 and Table S5 (models 3-11): CLmax x (WTcur/30)^0.75
 
     # ---------------------------------------------------------------
@@ -351,7 +351,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     v_arterial <- v_arterial_ref * WT / 30
 
     # Table S5 (models 3-10): CLmax = exp(TCLmax + etaCLmax) * (WTcur/30)^0.75.
-    clmax <- exp(lclmax + etalclmax) * (WT / 30)^e_wt_clmax
+    clmax <- exp(lclmax + etalclmax) * (WT / 30)^cov_wt_clmax
 
     # =================================================================
     # 3. BODY COMPOSITION from the BMI-for-age Z-score

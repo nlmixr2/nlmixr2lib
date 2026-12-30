@@ -140,10 +140,10 @@ Hawwa_2008_mercaptopurine <- function() {
 
     # Covariate effects (BSA on CL_6TGNs as power-law; TPMT on FM3
     # as a power-of-binary multiplicative factor).
-    e_bsa_cl_tgn     <- 1.16
+    cov_bsa_cl_tgn     <- 1.16
     label("Power-law BSA exponent on 6-TGN apparent clearance (unitless)") # Hawwa 2008 Table 4 FINAL model: theta_BSA = 1.16 (SE 49.0%); equation CL_6TGNs = theta_CL_6TGNs * BSA^1.16
-    e_tpmt_mut_fm3   <- log(2.56)
-    label("Log of multiplicative TPMT-mutation effect on FM3; = log(theta_TPMT) (unitless)") # Hawwa 2008 Table 4 FINAL model: theta_TPMT = 2.56 (SE 35.9%); equation TVFM3 = theta_FM3 * theta_TPMT^TPMT_MUT; e_tpmt_mut_fm3 = log(2.56) so that exp(e_tpmt_mut_fm3 * TPMT_MUT) reproduces 2.56^TPMT_MUT
+    cov_tpmt_mut_fm3   <- log(2.56)
+    label("Log of multiplicative TPMT-mutation effect on FM3; = log(theta_TPMT) (unitless)") # Hawwa 2008 Table 4 FINAL model: theta_TPMT = 2.56 (SE 35.9%); equation TVFM3 = theta_FM3 * theta_TPMT^TPMT_MUT; cov_tpmt_mut_fm3 = log(2.56) so that exp(cov_tpmt_mut_fm3 * TPMT_MUT) reproduces 2.56^TPMT_MUT
 
     # IIV (the variance column in Hawwa 2008 Table 4 is reported as
     # omega^2 on the internal log-scale; the paired CV% column equals
@@ -176,9 +176,9 @@ Hawwa_2008_mercaptopurine <- function() {
     fmet     <- e_fmet                # kme / k20 ratio (fixed at 0.78)
 
     # 2. Individual parameters with covariate effects and IIV.
-    fm3      <- exp(lfm3 + e_tpmt_mut_fm3 * TPMT_MUT)
+    fm3      <- exp(lfm3 + cov_tpmt_mut_fm3 * TPMT_MUT)
     vc_tgn   <- exp(lvc_tgn)
-    cl_tgn   <- exp(lcl_tgn + etalcl_tgn) * BSA^e_bsa_cl_tgn
+    cl_tgn   <- exp(lcl_tgn + etalcl_tgn) * BSA^cov_bsa_cl_tgn
     vc_mmpn  <- exp(lvc_mmpn)
     cl_mmpn  <- exp(lcl_mmpn + etalcl_mmpn)
 

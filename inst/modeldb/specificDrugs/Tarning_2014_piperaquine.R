@@ -214,11 +214,11 @@ Tarning_2014_piperaquine <- function() {
     # investigated as a covariate by using an allometric function with
     # power values of 3/4 for clearance parameters and 1 for volume
     # parameters'.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Tarning 2014 Methods page 2053: clearance power = 3/4 (fixed)
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Tarning 2014 Methods page 2053: volume power = 1 (fixed)
 
@@ -228,7 +228,7 @@ Tarning_2014_piperaquine <- function() {
     # peripheral volume of distribution of 4.10% for each year of age
     # increase'. Centred on the cohort-pooled median age 33 y (paper
     # does not state the reference; see AGE covariate notes).
-    e_age_vp <- 0.0410
+    cov_age_vp <- 0.0410
     label("Linear age effect on Vp1/F; fractional change (1/year)")
     # Tarning 2014 Table 2: Age effect on Vp1 (%) = 4.10 (RSE 18.1%; 95% CI 2.38-5.32)
 
@@ -237,7 +237,7 @@ Tarning_2014_piperaquine <- function() {
     # 53.2) and Results page 2054: '25.3% increase in bioavailability
     # per dose'. Encoded additively in OCC: F_OCC = 1 + 0.253 *
     # (OCC - 1).
-    e_doseocc_f <- 0.253
+    cov_doseocc_f <- 0.253
     label("Increment in relative bioavailability per additional dose occasion (fraction)")
     # Tarning 2014 Table 2: Dose effect on F (%) = 25.3 (RSE 34.4%; 95% CI 9.82-53.2)
 
@@ -281,14 +281,10 @@ Tarning_2014_piperaquine <- function() {
     # logarithms ... The random residual variability was assumed to be
     # additive, since data were modeled as natural logarithms (i.e.,
     # essentially equivalent to an exponential error model for
-    # untransformed data)'. This NONMEM additive-on-log-scale residual
-    # maps to a proportional residual in linear concentration space (see
-    # the matching comment in Hoglund_2012_piperaquine.R). Table 2 reports
-    # sigma = 30.7% (% CV); for the log-additive parameterisation this
-    # value is the SD on the log scale, which equals the proportional
-    # CV to first order.
-    propSd <- 0.307
-    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
+    # untransformed data)'. Table 2 reports
+    # sigma = 30.7% (% CV), used as the SD on the log scale.
+    expSd <- 0.307
+    label("Residual SD on the log scale for piperaquine plasma concentration (unitless)")
     # Tarning 2014 Table 2: sigma (% CV) = 30.7 (RSE 4.42%; 95% CI 27.8-33.5)
   })
 
@@ -296,19 +292,19 @@ Tarning_2014_piperaquine <- function() {
     # Age-dependent first peripheral volume scaling. Centred on the
     # cohort-pooled median age 33 y (Tarning 2014 Table 1 medians; paper
     # does not state the reference age, see AGE covariate notes).
-    age_vp <- 1 + e_age_vp * (AGE - 33)
+    age_vp <- 1 + cov_age_vp * (AGE - 33)
 
     # Individual PK parameters. Allometric scaling on clearances
     # (exponent 0.75) and volumes (exponent 1) centred on the standard
     # adult anchor WT = 70 kg (paper does not state the reference; see
     # WT covariate notes). The age effect multiplies Vp1/F. No IIV on
     # Q1/F or Vp2/F (Tarning 2014 Table 2).
-    cl  <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
-    q   <- exp(lq)             * (WT / 70)^e_wt_cl
-    vp  <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vc * age_vp
-    q2  <- exp(lq2  + etalq2)  * (WT / 70)^e_wt_cl
-    vp2 <- exp(lvp2)           * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
+    q   <- exp(lq)             * (WT / 70)^cov_wt_cl
+    vp  <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vc * age_vp
+    q2  <- exp(lq2  + etalq2)  * (WT / 70)^cov_wt_cl
+    vp2 <- exp(lvp2)           * (WT / 70)^cov_wt_vc
 
     # Mean transit time and chain rate constant. Tarning 2014 Methods
     # page 2053 and Results page 2054: 'a more flexible transit
@@ -349,11 +345,11 @@ Tarning_2014_piperaquine <- function() {
 
     # Relative bioavailability applied to the depot. Anchor lfdepot =
     # log(1) is fixed (Tarning 2014 final model). Dose-occasion-
-    # dependent multiplier F_OCC = 1 + e_doseocc_f * (OCC - 1)
+    # dependent multiplier F_OCC = 1 + cov_doseocc_f * (OCC - 1)
     # increments F by 25.3% per successive dose (Tarning 2014 Table 2
     # Dose effect on F = 25.3%). Variability captured by etalfdepot
     # (the published IOV, encoded here as forward-simulation IIV).
-    f_occ <- 1 + e_doseocc_f * (OCC - 1)
+    f_occ <- 1 + cov_doseocc_f * (OCC - 1)
     f(depot) <- f_occ * exp(lfdepot + etalfdepot)
 
     # Piperaquine plasma concentration. The model's typical CL/F,
@@ -371,9 +367,6 @@ Tarning_2014_piperaquine <- function() {
     # concentrations all in ng/mL).
     Cc <- 1000 * central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale -> nlmixr2 proportional; see
-    # ini() comment on propSd).
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

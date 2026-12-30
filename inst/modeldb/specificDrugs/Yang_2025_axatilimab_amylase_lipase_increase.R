@@ -95,8 +95,8 @@ Yang_2025_axatilimab_amylase_lipase_increase <- function() {
     # Endpoint: amylase or lipase increase (grouped adverse event terms, any grade).
 
     logit_ref <- -1.79 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless)")  # Yang 2025 Table S7, Intercept -1.79 (95% CI -2.22 to -1.4), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.00292 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.00292 (95% CI 0.00205-0.00391), P < 0.001; Table 2 OR per 50 ug*day/mL 1.157 = exp(50 * 0.00292)
-    e_lipase_logit <- 0.0139 ; label("Log-odds per 1 U/L increase in baseline LIPASE above the reference 33 U/L (unitless)")  # Yang 2025 Table S7, estimate 0.0139 (95% CI 0.00519-0.0238), P 0.00291, OR 1.014
+    cov_auc_axatilimab_ss_logit <- 0.00292 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.00292 (95% CI 0.00205-0.00391), P < 0.001; Table 2 OR per 50 ug*day/mL 1.157 = exp(50 * 0.00292)
+    cov_lipase_logit <- 0.0139 ; label("Log-odds per 1 U/L increase in baseline LIPASE above the reference 33 U/L (unitless)")  # Yang 2025 Table S7, estimate 0.0139 (95% CI 0.00519-0.0238), P 0.00291, OR 1.014
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
@@ -109,8 +109,8 @@ Yang_2025_axatilimab_amylase_lipase_increase <- function() {
     # Continuous covariates are centred at the analysis-population median,
     # as in the analysis script (Yang 2025 Data S2); the exposure term is not.
     logit_amylase_lipase_increase <- logit_ref +
-      e_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS +
-      e_lipase_logit * (LIPASE - 33)
+      cov_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS +
+      cov_lipase_logit * (LIPASE - 33)
 
     prob_amylase_lipase_increase <- expit(logit_amylase_lipase_increase)
 

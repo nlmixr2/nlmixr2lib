@@ -63,7 +63,7 @@ Overbeek_2025_cobicistat <- function() {
     lfdepot <- fixed(log(1)) ; label("Prehepatic bioavailability (unitless)")                                      # Online Resource Material 1 $PK: F1=1*EXP(ETA(1)) with $OMEGA 1 = 0 FIX
 
     # ---- Study covariate on intrinsic clearance (Eq 7, power form) --------
-    e_study_proactive_clint <- 1.21 ; label("Ratio of intrinsic clearance in the PROACTIVE cohort to the other cohorts (unitless)")  # Overbeek 2025 Table 2: CL_int-olaparib = 1.21 (RSE 16.3%), p < 0.001; Online Resource Material 1 $THETA 4
+    cov_study_proactive_clint <- 1.21 ; label("Ratio of intrinsic clearance in the PROACTIVE cohort to the other cohorts (unitless)")  # Overbeek 2025 Table 2: CL_int-olaparib = 1.21 (RSE 16.3%), p < 0.001; Online Resource Material 1 $THETA 4
 
     # ---- Physiological constants of the well-stirred liver model ----------
     # Assumed rather than estimated (Methods 2.3). hct was fixed because
@@ -73,12 +73,12 @@ Overbeek_2025_cobicistat <- function() {
     hct          <- fixed(0.44)  ; label("Haematocrit, assumed (unitless)")                                        # Overbeek 2025 Methods 2.3: "hematocrit (Ht) of 0.44"; sensitivity analysis over 0.30-0.50 in Results 3.1
     fu           <- fixed(0.025) ; label("Fraction unbound in plasma, literature value (unitless)")                # Overbeek 2025 Methods 2.3: "an unbound fraction in plasma (fu) of 0.025 for cobicistat"
     v_liver_coef <- fixed(0.10)  ; label("Coefficient of the liver-volume relation, from Small 2017 (L/kg^0.59)")    # Overbeek 2025 Eq 5: VL = 0.10 * TBW^0.59, citing reference [31] (Small BG et al., Biopharm Drug Dispos 2017;38(4):290-300)
-    e_wt_v_liver <- fixed(0.59)  ; label("Body-weight exponent of the liver-volume relation, from Small 2017 (unitless)")  # Overbeek 2025 Eq 5: VL = 0.10 * TBW^0.59, citing reference [31] (Small BG et al., Biopharm Drug Dispos 2017;38(4):290-300)
+    cov_wt_v_liver <- fixed(0.59)  ; label("Body-weight exponent of the liver-volume relation, from Small 2017 (unitless)")  # Overbeek 2025 Eq 5: VL = 0.10 * TBW^0.59, citing reference [31] (Small BG et al., Biopharm Drug Dispos 2017;38(4):290-300)
 
     # ---- A priori allometric exponents -----------------------------------
-    e_wt_fq  <- fixed(0.75)  ; label("Allometric exponent on hepatic plasma flow (unitless)")                          # Overbeek 2025 Methods 2.3: allometric components of 0.75 for flow parameters; Online Resource Material 1 $PK ALLOQHP
-    e_wt_vc  <- fixed(1)     ; label("Allometric exponent on central volume (unitless)")                               # Overbeek 2025 Methods 2.3: allometric component of 1 for volume parameters; Online Resource Material 1 $PK ALLOV
-    e_wt_ktr <- fixed(-0.25) ; label("Allometric exponent on the transition rate constant (unitless)")                 # Overbeek 2025 Methods 2.3: allometric component of -0.25 for absorption parameters; Online Resource Material 1 $PK ALLOKTR
+    cov_wt_fq  <- fixed(0.75)  ; label("Allometric exponent on hepatic plasma flow (unitless)")                          # Overbeek 2025 Methods 2.3: allometric components of 0.75 for flow parameters; Online Resource Material 1 $PK ALLOQHP
+    cov_wt_vc  <- fixed(1)     ; label("Allometric exponent on central volume (unitless)")                               # Overbeek 2025 Methods 2.3: allometric component of 1 for volume parameters; Online Resource Material 1 $PK ALLOV
+    cov_wt_ktr <- fixed(-0.25) ; label("Allometric exponent on the transition rate constant (unitless)")                 # Overbeek 2025 Methods 2.3: allometric component of -0.25 for absorption parameters; Online Resource Material 1 $PK ALLOKTR
 
     # ---- Inter-individual variability ------------------------------------
     # Log-normal (Eq 4). Table 2 reports these as %CV via sqrt(exp(omega^2) - 1)
@@ -100,20 +100,20 @@ Overbeek_2025_cobicistat <- function() {
 
   model({
     # ---- Individual parameters with allometric scaling to 70 kg ----------
-    ktr <- exp(lktr + etalktr) * (WT / 70)^e_wt_ktr
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
+    ktr <- exp(lktr + etalktr) * (WT / 70)^cov_wt_ktr
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
 
     # Liver volume (Eq 5). A function of the raw body weight in kg, not of
     # WT/70: at 70 kg it gives 0.10 * 70^0.59 = 1.226 L.
-    v_liver <- v_liver_coef * WT^e_wt_v_liver
+    v_liver <- v_liver_coef * WT^cov_wt_v_liver
 
     # Hepatic plasma flow (Eq 1), allometrically scaled as a flow parameter:
     # QHP = QH * (1 - Ht). At 70 kg this is 90 * 0.56 = 50.4 L/h.
-    fq <- q_liver * (1 - hct) * (WT / 70)^e_wt_fq
+    fq <- q_liver * (1 - hct) * (WT / 70)^cov_wt_fq
 
     # Intrinsic clearance (Eq 6) with the PROACTIVE study covariate (Eq 7).
     clint <- exp(lclint + etalclint) * v_liver *
-      e_study_proactive_clint^STUDY_PROACTIVE
+      cov_study_proactive_clint^STUDY_PROACTIVE
 
     # ---- Well-stirred liver model (Eqs 2-3) ------------------------------
     # At 70 kg in the non-PROACTIVE cohorts: CLint = 322 * 1.226 = 394.9 L/h,

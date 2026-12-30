@@ -62,8 +62,8 @@ Ramesh_2025_adtkd_umod_kf <- function() {
     # with their published signs.
     llam_haz <- log(1 / 54.32); label("Weibull rate lambda = 1/Te for a female at the reference age at first clinic visit (1/year)") # Table 2B Te = 54.32 years (RSE 1.86%)
     lalfa_haz <- log(8.69); label("Weibull shape p (unitless)") # Table 2B p = 8.69 (RSE 7.50%)
-    e_male_te <- -0.07; label("Exponential effect of male sex on Te (unitless)") # Table 2B beta_Te_Male = -0.07 (RSE 33.8%)
-    e_age_base_te <- 0.59; label("Power exponent of age at first clinic visit on Te (unitless)") # Table 2B beta_Te_AFCV = 0.59 (RSE 6.05%)
+    cov_male_te <- -0.07; label("Exponential effect of male sex on Te (unitless)") # Table 2B beta_Te_Male = -0.07 (RSE 33.8%)
+    cov_age_base_te <- 0.59; label("Power exponent of age at first clinic visit on Te (unitless)") # Table 2B beta_Te_AFCV = 0.59 (RSE 6.05%)
     # No interindividual variability ('no-variability' in Supplementary S2)
     # and no residual error: the time-to-event likelihood is carried by the
     # event / censoring density.
@@ -72,8 +72,8 @@ Ramesh_2025_adtkd_umod_kf <- function() {
     age <- t
 
     te <- exp(-llam_haz) *
-      exp(e_male_te * (1 - SEXF)) *
-      (AGE_BASE / 35.2138)^e_age_base_te
+      exp(cov_male_te * (1 - SEXF)) *
+      (AGE_BASE / 35.2138)^cov_age_base_te
     lam <- 1 / te
     alfa <- exp(lalfa_haz)
 

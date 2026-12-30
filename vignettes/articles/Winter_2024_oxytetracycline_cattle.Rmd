@@ -119,12 +119,12 @@ table below collects them in one place.
 | `ltlag` | log(14.96) h | Table 1, `tvTlag for ka2` |
 | `lffo` | log(0.757) | Table 1, `tvFrapid`; scale settled by Supplementary Data S1 `stparm(Frapid = tvFrapid * exp(nFrapid))` |
 | `logitfdepot` | 1.281 (ilogit scale) | Table 1, `tvF1`; Supplementary Data S1 `stparm(F1 = ilogit(tvF1 + nF1))` |
-| `e_child_vc` | 0.320 | Table 1, `dadult_calfV1` (footnote d) |
-| `e_child_vp` | 0.159 | Table 1, `dadult_calfV2` (footnote e) |
-| `e_child_vp2` | 0.358 | Table 1, `dadult_calfV3` (footnote f) |
-| `e_child_cl` | 0.548 | Table 1, `dadult_calfCl` (footnote a) |
-| `e_child_q` | 0.190 | Table 1, `dadult_calfCld2` (footnote b) |
-| `e_child_q2` | 0.293 | Table 1, `dadult_calfCld3` (footnote c) |
+| `cov_child_vc` | 0.320 | Table 1, `dadult_calfV1` (footnote d) |
+| `cov_child_vp` | 0.159 | Table 1, `dadult_calfV2` (footnote e) |
+| `cov_child_vp2` | 0.358 | Table 1, `dadult_calfV3` (footnote f) |
+| `cov_child_cl` | 0.548 | Table 1, `dadult_calfCl` (footnote a) |
+| `cov_child_q` | 0.190 | Table 1, `dadult_calfCld2` (footnote b) |
+| `cov_child_q2` | 0.293 | Table 1, `dadult_calfCld3` (footnote c) |
 | Block OMEGA (`etalka1`, `etalka2`, `etalogitfdepot`, `etaltlag`, `etalffo`) | 5x5 lower triangle | Table 2, Omega block, rows `nKa1`-`nFrapid` |
 | Block OMEGA (`etalvc`, `etalvp`, `etalvp2`, `etalcl`, `etalq`, `etalq2`) | 6x6 lower triangle | Table 2, Omega block, rows `nV1`-`nCl3` |
 | `propSd` | 0.182 | Table 1, `tvCMultStdev` (18.2%) |
@@ -148,12 +148,12 @@ th <- mod$theta
 # Table 1 footnotes a-f: calf typical values.
 calf_tbl <- tibble::tribble(
   ~Parameter, ~simulated,                                     ~published,
-  "Cl",       exp(th[["lcl"]]  + th[["e_child_cl"]]),         108.4,
-  "Cld2",     exp(th[["lq"]]   + th[["e_child_q"]]),          586,
-  "Cld3",     exp(th[["lq2"]]  + th[["e_child_q2"]]),          26.76,
-  "V1",       exp(th[["lvc"]]  + th[["e_child_vc"]]),         174,
-  "V2",       exp(th[["lvp"]]  + th[["e_child_vp"]]),        1071,
-  "V3",       exp(th[["lvp2"]] + th[["e_child_vp2"]]),       3669
+  "Cl",       exp(th[["lcl"]]  + th[["cov_child_cl"]]),         108.4,
+  "Cld2",     exp(th[["lq"]]   + th[["cov_child_q"]]),          586,
+  "Cld3",     exp(th[["lq2"]]  + th[["cov_child_q2"]]),          26.76,
+  "V1",       exp(th[["lvc"]]  + th[["cov_child_vc"]]),         174,
+  "V2",       exp(th[["lvp"]]  + th[["cov_child_vp"]]),        1071,
+  "V3",       exp(th[["lvp2"]] + th[["cov_child_vp2"]]),       3669
 ) |>
   mutate(`% diff` = 100 * (simulated - published) / published)
 
@@ -210,12 +210,12 @@ sec_adult <- secondary_params(
   exp(th[["lcl"]]), exp(th[["lq"]]),  exp(th[["lq2"]])
 )
 sec_calf <- secondary_params(
-  exp(th[["lvc"]]  + th[["e_child_vc"]]),
-  exp(th[["lvp"]]  + th[["e_child_vp"]]),
-  exp(th[["lvp2"]] + th[["e_child_vp2"]]),
-  exp(th[["lcl"]]  + th[["e_child_cl"]]),
-  exp(th[["lq"]]   + th[["e_child_q"]]),
-  exp(th[["lq2"]]  + th[["e_child_q2"]])
+  exp(th[["lvc"]]  + th[["cov_child_vc"]]),
+  exp(th[["lvp"]]  + th[["cov_child_vp"]]),
+  exp(th[["lvp2"]] + th[["cov_child_vp2"]]),
+  exp(th[["lcl"]]  + th[["cov_child_cl"]]),
+  exp(th[["lq"]]   + th[["cov_child_q"]]),
+  exp(th[["lq2"]]  + th[["cov_child_q2"]])
 )
 knitr::kable(
   data.frame(Parameter = names(sec_adult),
@@ -451,7 +451,7 @@ fdepot_typ <- plogis(th[["logitfdepot"]])
 published <- tibble::tribble(
   ~cohort,        ~aucinf.obs,                                              ~half.life,
   "Adult cattle", fdepot_typ * dose_ug_per_kg / exp(th[["lcl"]]),           unname(sec_adult[["t1/2 gamma"]]),
-  "Calves",       fdepot_typ * dose_ug_per_kg / exp(th[["lcl"]] + th[["e_child_cl"]]),
+  "Calves",       fdepot_typ * dose_ug_per_kg / exp(th[["lcl"]] + th[["cov_child_cl"]]),
                                                                             unname(sec_calf[["t1/2 gamma"]])
 )
 
@@ -523,7 +523,7 @@ eta_cl <- rnorm(n_mc, 0, sqrt(omega["etalcl", "etalcl"]))
 
 fauc_for <- function(child) {
   f1 <- plogis(th[["logitfdepot"]] + eta_f1)
-  cl <- exp(th[["lcl"]] + th[["e_child_cl"]] * child + eta_cl)
+  cl <- exp(th[["lcl"]] + th[["cov_child_cl"]] * child + eta_cl)
   fu * f1 * dose_ug_per_kg / cl
 }
 fauc <- list(`Adult cattle` = fauc_for(0), Calves = fauc_for(1))

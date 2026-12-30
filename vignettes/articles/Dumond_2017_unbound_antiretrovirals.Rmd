@@ -175,8 +175,8 @@ entries all come from the corresponding blocks of the same table.
 | `lka` (1/h) | 0.463 | 0.705 | 1.59 | Table 2, row `ka` |
 | `ltlag` (h) | n/a | 0.529 | 0.604 | Table 2, row `Lag time` |
 | `lfu` (fraction) | 0.00654 | 0.0567 | 0.00628 | Table 2, row `fu (%)` |
-| `e_wt_cl`, `e_wt_vc` | n/a | n/a | 0.75, 1 (fixed) | Methods, "Population pharmacokinetic modeling"; control stream `MU_1 = THETA(1) + 0.75*LWT` |
-| `e_bmi_fu` | n/a | n/a | log(1.52) | Table 2, row `Influence of BMI < 30 on fu`; footnote e |
+| `cov_wt_cl`, `cov_wt_vc` | n/a | n/a | 0.75, 1 (fixed) | Methods, "Population pharmacokinetic modeling"; control stream `MU_1 = THETA(1) + 0.75*LWT` |
+| `cov_bmi_fu` | n/a | n/a | log(1.52) | Table 2, row `Influence of BMI < 30 on fu`; footnote e |
 | IIV `etal*` (CV%) | Table 2 | Table 2 | Table 2 | Table 2, first `IIV (CV%)` block |
 | IOV `etaiov_cl_*` (CV%) | 42.4 | 73.9 | 60.5 | Table 2, second block (headed `IIV (CV%)`; see Assumptions) |
 | `propSd` / `propSd_Cu` | 0.242 / 0.313 | 0.276 / 0.301 | 0.414 / 0.344 | Table 2, `Residual error (CV%)` |

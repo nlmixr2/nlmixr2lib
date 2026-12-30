@@ -56,9 +56,9 @@ str(rxode2::rxode(readModelDb("Chen_2021a_tacrolimus"))$population)
 | `lka` | 4.48 1/h (fixed) | Methods; Table 2 (refs 24-25) |
 | `lcl` | 35.4 L/h | Table 2; Results equation 6 |
 | `lvc` | 5970 L | Table 2 (59.7 x 10^2 L); Results equation 7 |
-| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods equation 3 |
-| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods equation 3; Results equation 7 |
-| `e_conmed_voriconazole_cl` | -0.612 | Table 2; Results equation 6 |
+| `cov_wt_cl` | 0.75 (fixed), reference 70 kg | Methods equation 3 |
+| `cov_wt_vc` | 1 (fixed), reference 70 kg | Methods equation 3; Results equation 7 |
+| `cov_conmed_voriconazole_cl` | -0.612 | Table 2; Results equation 6 |
 | Voriconazole form `(1 + theta * VRC)` | -- | Methods equation 5; Results equation 6 |
 | Exponential IIV `S = TV(S) * exp(eta)` | -- | Methods equation 1 |
 | `etalcl` | 0.525^2 = 0.275625 | Table 2 (omega CL/F = 0.525, read as SD; see below) |

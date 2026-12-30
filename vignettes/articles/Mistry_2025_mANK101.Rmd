@@ -95,12 +95,12 @@ source location in `inst/modeldb/specificDrugs/Mistry_2025_mANK101_mouse.R` and
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lka` (`ka,1`, free mIL-12-ABP) | `log(0.09)` 1/h (95% CI 0.07--0.10) | Supplementary Table S2, row `ka,1: mIL-12-ABP` |
-| `e_form_mil12abp_alum_ka` (`ka,2 / ka,1`) | `log(0.007 / 0.09)` (unitless) | Supplementary Table S2, row `ka,2: mANK-101` = 0.007 (0.005--0.007) 1/h |
+| `cov_form_mil12abp_alum_ka` (`ka,2 / ka,1`) | `log(0.007 / 0.09)` (unitless) | Supplementary Table S2, row `ka,2: mANK-101` = 0.007 (0.005--0.007) 1/h |
 | `lkel` (`ke`) | `log(0.26)` 1/h (95% CI 0.18--0.37) | Supplementary Table S2, row `ke` |
 | `lk12` (`k12`) | `log(0.01)` 1/h (95% CI 0.004--0.024) | Supplementary Table S2, row `k12` |
 | `lk21` (`k21`) | `log(0.02)` 1/h (95% CI 0.01--0.04) | Supplementary Table S2, row `k21` |
 | `lvc` (`V1/F`, free mIL-12-ABP) | `log(0.003)` L (95% CI 0.002--0.004) | Supplementary Table S2, row `V/F: mIL-12-ABP (SC/IT)` |
-| `e_form_mil12abp_alum_vc` (`V2 / V1`) | `log(0.026 / 0.003)` (unitless) | Supplementary Table S2, row `V/F: mANK-101 (SC/IT)` = 0.026 (0.020--0.034) L |
+| `cov_form_mil12abp_alum_vc` (`V2 / V1`) | `log(0.026 / 0.003)` (unitless) | Supplementary Table S2, row `V/F: mANK-101 (SC/IT)` = 0.026 (0.020--0.034) L |
 | `propSd` | `fixed(0)` (fraction) | Deterministic `minpack.lm` NLS fit; no residual SD reported |
 | 2-compartment extravascular ODEs | `depot -> central <-> peripheral1` | Methods "Comparative PK analysis of mIL-12-ABP and mANK-101", Figure 1 |
 
@@ -120,7 +120,7 @@ source location in `inst/modeldb/specificDrugs/Mistry_2025_mANK101_mouse.R` and
 | `hill` (`h`) | `fixed(3)` (unitless) | Appears in Methods `dI/dt` equation; omitted from Table S4; reconstructed from Supplement 5 `Figure6_data.csv` `PRED` |
 | `lrbase` (`R(0)`) | `log(2.86)` mm (9% RSE) | Supplementary Table S4, row `R(0) [mm]` |
 | `lkgrow` (`g`) | `log(0.43)` mm/day (3% RSE) | Supplementary Table S4, row `g [mm/day]` |
-| `propSd_ifng`, `addSd_tumor_size` | `fixed(0)` | Deterministic `minpack.lm` NLS fit; no residual SD reported |
+| `expSd_ifng`, `addSd_tumor_size` | `fixed(0)` | Deterministic `minpack.lm` NLS fit; no residual SD reported |
 | IFN-gamma transit ODEs (`depot -> transit1 -> transit2 -> ifng`) | n/a | Methods "Plasma biomarkers" + endogenous steady-state production `kel * c0` |
 | Immune activation ODE (`d/dt(effect)`) | `effect(0) = 1`, driven by `max(ifng - c0, 0)` | Methods "Plasma biomarkers" |
 | Tumor radius ODE (`d/dt(tumor_size)`) | `kgrow - (effect - 1) * tumor_size` | Methods "Plasma biomarkers" corrected from printed `g - (CD8 - 1)` per Supplement 5 `Figure6_data.csv` `PRED` |

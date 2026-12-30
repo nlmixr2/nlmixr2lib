@@ -66,7 +66,7 @@ comments in `inst/modeldb/specificDrugs/Lu_2014_sglt_qsp.R`):
 | `lkx`                | `log(0.83)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
 | `lvmax1`             | `log(20.0)` mmol/h | Lu 2014 Table 2 calibrated |
 | `lvmax2`             | `log(93.5)` mmol/h | Lu 2014 Table 2 calibrated (healthy) |
-| `e_t2dm_vmax2`       | `0.176` | Lu 2014 Table 2: Vmax2 = 110 vs 93.5 mmol/h |
+| `cov_t2dm_vmax2`       | `0.176` | Lu 2014 Table 2: Vmax2 = 110 vs 93.5 mmol/h |
 | `lkm1`               | `log(0.5)` mmol/L | Lu 2014 Table 2 calibrated |
 | `lkm_sglt2`               | `log(4.0)` mmol/L | Lu 2014 Table 2 calibrated |
 | `lki1`               | `log(400)` nmol/L | Lu 2014 Table 3 (dapagliflozin, Hummel et al. 2011) |
@@ -355,7 +355,7 @@ ggplot(fig6a, aes(loss_of_function_pct, daily_uge_g)) +
 * **DIS_DIAB vs healthy Vmax2.** The typical-value Vmax2 in `ini()` is
   the calibrated healthy value (93.5 mmol/h); the DIS_DIAB = 1 cohort
   uses Vmax2_TYP * (1 + 0.176) = 110 mmol/h via the covariate effect
-  `e_t2dm_vmax2`. All other SGLT-kinetics parameters (Vmax1, Km1,
+  `cov_t2dm_vmax2`. All other SGLT-kinetics parameters (Vmax1, Km1,
   Km2, Ki1, Ki2) are held common between DIS_DIAB and healthy per Lu
   2014 Methods.
 * **Dapagliflozin defaults in `ini()`.** `lki1`, `lki2`, and `lfu`

@@ -71,7 +71,7 @@ Wang_2020_polymyxinB <- function() {
     #   Cl (L/h) = 1.786 * (CrCl / 105.9)^0.362 * exp(eta_Cl)
     # Estimated (Table 2 gives an SE and a bootstrap 95% CI), so not held
     # constant in ini().
-    e_crcl_cl <- 0.362 ; label("Power exponent on (CRCL / 105.9 mL/min) for CL (unitless)") # Table 2: dCldCrCL = 0.362 (SE 0.09; bootstrap median 0.357, 95% CI 0.196-0.513); Equ. 6
+    cov_crcl_cl <- 0.362 ; label("Power exponent on (CRCL / 105.9 mL/min) for CL (unitless)") # Table 2: dCldCrCL = 0.362 (SE 0.09; bootstrap median 0.357, 95% CI 0.196-0.513); Equ. 6
 
     # Inter-individual variability -- Wang 2020 Methods Equ. 1,
     # P_i = theta * exp(eta_i), eta ~ N(0, omega^2). Table 2 reports the
@@ -100,7 +100,7 @@ Wang_2020_polymyxinB <- function() {
     # Individual parameters -- Wang 2020 Equ. 4-7.
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
-    cl <- exp(lcl + etalcl) * (CRCL / 105.9)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 105.9)^cov_crcl_cl
     q <- exp(lq + etalq)
 
     # Micro-constants

@@ -62,10 +62,10 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lq`                 | log(0.63)  | Archary 2019 Table 3 (Q/F = 0.63 L/h) |
 | `lvp`                | log(1.65)  | Archary 2019 Table 3 (Vp/F = 1.65 L) |
 | `lfdepot`            | fix(log(1)) | Archary 2019 Table 3 (delayed-arm typical F = 1) |
-| `e_wt_cl_q`          | 0.75       | Archary 2019 Methods 2.3 ("Allometric exponents were fixed to 0.75 for CL/F") |
-| `e_wt_vc_vp`         | 1          | Archary 2019 Methods 2.3 ("... and 1 for apparent volume of distribution") |
-| `e_day14_cl`         | 0.760      | Archary 2019 Table 3 (day-14 CL/F 5.86 vs day-1 CL/F 3.33; 5.86 / 3.33 - 1 = 0.760) |
-| `e_earlyart_f`       | 0.31       | Archary 2019 Table 3 ("Increase of relative bioavailability (F) for early ART treatment arm 31.0%") |
+| `cov_wt_cl_q`          | 0.75       | Archary 2019 Methods 2.3 ("Allometric exponents were fixed to 0.75 for CL/F") |
+| `cov_wt_vc_vp`         | 1          | Archary 2019 Methods 2.3 ("... and 1 for apparent volume of distribution") |
+| `cov_day14_cl`         | 0.760      | Archary 2019 Table 3 (day-14 CL/F 5.86 vs day-1 CL/F 3.33; 5.86 / 3.33 - 1 = 0.760) |
+| `cov_earlyart_f`       | 0.31       | Archary 2019 Table 3 ("Increase of relative bioavailability (F) for early ART treatment arm 31.0%") |
 | `etalcl`             | 0.0818     | Archary 2019 Table 3 (delayed-arm IIV CL/F 29.2%; omega^2 = log(1 + 0.292^2)) |
 | `etalfdepot`         | 0.0448     | Archary 2019 Table 3 (early-arm IIV F 21.4%; omega^2 = log(1 + 0.214^2)) |
 | `propSd`             | 0.362      | Archary 2019 Table 3 (Proportional RUV 36.2%) |
@@ -373,7 +373,7 @@ h\*mg/L range for the cohort-median 7 kg weight).
   metabolism over the first ~2 weeks of treatment. The maintainers
   approved encoding the step as a binary `DAY14` covariate (0 = day 1,
   1 = day 14) on CL/F via the multiplicative shift
-  `(1 + e_day14_cl * DAY14)` with `e_day14_cl = 5.86/3.33 - 1 = 0.760`.
+  `(1 + cov_day14_cl * DAY14)` with `cov_day14_cl = 5.86/3.33 - 1 = 0.760`.
   `DAY14` is registered as a specific-scope canonical entry in
   `inst/references/covariate-columns.md`.
 - **Single per-arm IIV CL/F (delayed-arm value used; early-arm

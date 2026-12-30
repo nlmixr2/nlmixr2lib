@@ -180,16 +180,16 @@ Hartmann_2026_nintedanib_adult_fvc <- function() {
     lrbase <- log(2650); label("Typical baseline FVC for a 167 cm, 67.3-year-old male, non-SENSCIS, not Indian or Black (mL)") # Table 3 'Baseline' = 2650 mL (RSE 0.603%)
     slope_placebo <- -214; label("Typical annual rate of change in FVC under placebo, non-SENSCIS male (mL/year)") # Table 3 'Slope' = -214 mL/year (RSE 3.61%)
 
-    e_ht_rbase <- 0.0136; label("Exponential effect of (HT - 167) on baseline FVC (1/cm)") # Table 3 'Height on Baseline' = 0.0136 Fraction/cm (RSE 4.35%)
-    e_age_rbase <- -0.00507; label("Exponential effect of (AGE - 67.3) on baseline FVC, non-SENSCIS (1/year)") # Table 3 'Age on Baseline' = -0.00507 Fraction/year (RSE 11.1%), footnote a: effect for non-SENSCIS subjects in the final model
-    e_age_study_senscis_rbase <- -0.00175; label("Exponential effect of (AGE - 55.3) on baseline FVC, SENSCIS (1/year)") # Table 3 'Age on SENSCIS Baseline' = -0.00175 Fraction/year (RSE 43.7%)
-    e_sexf_rbase <- -0.194; label("Fractional change in baseline FVC for female sex (unitless)") # Table 3 'Female on Baseline' = -0.194 (RSE 5.17%)
-    e_indian_rbase <- -0.169; label("Fractional change in baseline FVC for Indian ethnicity (unitless)") # Table 3 'Indian on Baseline' = -0.169 (RSE 16.3%)
-    e_black_rbase <- -0.127; label("Fractional change in baseline FVC for Black race (unitless)") # Table 3 'Black on Baseline' = -0.127 (RSE 22.7%)
-    e_study_senscis_rbase <- 0.119; label("Fractional change in baseline FVC for SENSCIS (unitless)") # Table 3 'SENSCIS on Baseline' = 0.119 (RSE 10.9%)
+    cov_ht_rbase <- 0.0136; label("Exponential effect of (HT - 167) on baseline FVC (1/cm)") # Table 3 'Height on Baseline' = 0.0136 Fraction/cm (RSE 4.35%)
+    cov_age_rbase <- -0.00507; label("Exponential effect of (AGE - 67.3) on baseline FVC, non-SENSCIS (1/year)") # Table 3 'Age on Baseline' = -0.00507 Fraction/year (RSE 11.1%), footnote a: effect for non-SENSCIS subjects in the final model
+    cov_age_study_senscis_rbase <- -0.00175; label("Exponential effect of (AGE - 55.3) on baseline FVC, SENSCIS (1/year)") # Table 3 'Age on SENSCIS Baseline' = -0.00175 Fraction/year (RSE 43.7%)
+    cov_sexf_rbase <- -0.194; label("Fractional change in baseline FVC for female sex (unitless)") # Table 3 'Female on Baseline' = -0.194 (RSE 5.17%)
+    cov_indian_rbase <- -0.169; label("Fractional change in baseline FVC for Indian ethnicity (unitless)") # Table 3 'Indian on Baseline' = -0.169 (RSE 16.3%)
+    cov_black_rbase <- -0.127; label("Fractional change in baseline FVC for Black race (unitless)") # Table 3 'Black on Baseline' = -0.127 (RSE 22.7%)
+    cov_study_senscis_rbase <- 0.119; label("Fractional change in baseline FVC for SENSCIS (unitless)") # Table 3 'SENSCIS on Baseline' = 0.119 (RSE 10.9%)
 
-    e_study_senscis_slope_placebo <- -0.314; label("Fractional change in the placebo slope for SENSCIS (unitless)") # Table 3 'SENSCIS on slope' = -0.314 (RSE 18.9%)
-    e_sexf_slope_placebo <- -0.255; label("Fractional change in the placebo slope for female sex (unitless)") # Table 3 'Female on slope' = -0.255 (RSE 17.0%)
+    cov_study_senscis_slope_placebo <- -0.314; label("Fractional change in the placebo slope for SENSCIS (unitless)") # Table 3 'SENSCIS on slope' = -0.314 (RSE 18.9%)
+    cov_sexf_slope_placebo <- -0.255; label("Fractional change in the placebo slope for female sex (unitless)") # Table 3 'Female on slope' = -0.255 (RSE 17.0%)
 
     emax <- 141; label("Maximum improvement in the annual rate of change in FVC (mL/year)") # Table 3 'Rate of change in absolute FVC at maximum drug effect (Emax)' = 141 mL/year (RSE 12.0%)
     ec50 <- 6.21; label("Steady-state trough concentration producing half of Emax (nM)") # Table 3 'EC50' = 6.21 nM (RSE 33.7%)
@@ -203,18 +203,18 @@ Hartmann_2026_nintedanib_adult_fvc <- function() {
   })
   model({
     # Data S1 absolute FVC baseline equation.
-    age_rbase <- exp(e_age_rbase * (AGE - 67.3)) * (1 - STUDY_SENSCIS) +
-      exp(e_age_study_senscis_rbase * (AGE - 55.3)) * (1 + e_study_senscis_rbase) * STUDY_SENSCIS
-    rbase <- exp(lrbase + e_ht_rbase * (HT - 167) + etalrbase) *
-      (1 + e_sexf_rbase * SEXF) *
-      (1 + e_indian_rbase * RACE_INDIAN) *
-      (1 + e_black_rbase * RACE_BLACK) *
+    age_rbase <- exp(cov_age_rbase * (AGE - 67.3)) * (1 - STUDY_SENSCIS) +
+      exp(cov_age_study_senscis_rbase * (AGE - 55.3)) * (1 + cov_study_senscis_rbase) * STUDY_SENSCIS
+    rbase <- exp(lrbase + cov_ht_rbase * (HT - 167) + etalrbase) *
+      (1 + cov_sexf_rbase * SEXF) *
+      (1 + cov_indian_rbase * RACE_INDIAN) *
+      (1 + cov_black_rbase * RACE_BLACK) *
       age_rbase
 
     # Data S1 slope equation; additive eta in mL/year.
     slope_i <- slope_placebo *
-      (1 + e_study_senscis_slope_placebo * STUDY_SENSCIS) *
-      (1 + e_sexf_slope_placebo * SEXF) + etaslope_placebo
+      (1 + cov_study_senscis_slope_placebo * STUDY_SENSCIS) *
+      (1 + cov_sexf_slope_placebo * SEXF) + etaslope_placebo
 
     # Additive Emax disease-modifying effect; 0 when CTROUGH = 0.
     dreff <- emax * CTROUGH / (ec50 + CTROUGH)

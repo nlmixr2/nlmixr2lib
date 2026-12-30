@@ -95,15 +95,15 @@ stopifnot(abs(100 * frac_nonren - 47.7) < 0.05)
 | CL split, linear CLCRCG_ABW, allometric ABW | -- | Results equation for V, Q and CL; Table 2 footnotes c, d |
 | `lcl_renal` | log(5.48) L/h | Table 2 'CLRfilt scaled via CLCRCG_ABW' |
 | `lcl_nonrenal` | log(4.99) L/h | Table 2 'CLnonfilt scaled via ABW' |
-| `e_map_cl_nonrenal` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
+| `cov_map_cl_nonrenal` | 0.00618 /mmHg | Table 2 'MAP_CLnonfilt' 0.618%, footnote e (per mmHg from 75 mmHg, linear) |
 | `lvc` | log(7.24) L | Table 2 'V1 scaled via ABW' |
 | `lq` | log(31.3) L/h | Table 2 'Q1 scaled via ABW' |
 | `lvp` | log(9.39) L | Table 2 'V2 scaled via ABW' |
 | `lq2` | log(3.06) L/h | Table 2 'Q2 scaled via ABW' |
 | `lvp2` | log(2.14) L | Table 2 'V3 scaled via ABW' |
-| `e_abw_vc_vp_vp2`, `e_abw_cl_q_q2` | 1, 0.75 (fixed) | Table 2 footnote d; Results |
+| `cov_abw_vc_vp_vp2`, `cov_abw_cl_q_q2` | 1, 0.75 (fixed) | Table 2 footnote d; Results |
 | `lratio_isf_peripheral1` | log(0.372) | Table 2 'TF' 37.2% |
-| `e_intra_anesthesia_ratio_isf_peripheral1` | 0.19 | Table 2 'ANAE_TF' 19.0%, footnote f; Results ('post anesthesia, the tissue factor was 19.0% ... larger') |
+| `cov_intra_anesthesia_ratio_isf_peripheral1` | 0.19 | Table 2 'ANAE_TF' 19.0%, footnote f; Results ('post anesthesia, the tissue factor was 19.0% ... larger') |
 | `logitrr_md`, `logitrr_md_obese` | logit(0.553), logit(0.310) | Table 2 'RRNOBE', 'RROBE'; Methods (logit-normal) |
 | `etalcl`, `etalvc` | 20.8%, 34.1% CV | Table 2 IIV |
 | Block `etalq`, `etalvp`, `etalratio_isf_peripheral1`, `etalogitrr_md` | 43.1%, 32.2%, 46.2% CV; 0.388; r = 0.630, 0.281, -0.764 | Table 2 IIV, 'sigma2 Interindividual RR' and coefficients of correlation |

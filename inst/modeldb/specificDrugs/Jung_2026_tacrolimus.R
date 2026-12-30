@@ -191,11 +191,11 @@ Jung_2026_tacrolimus <- function() {
     # Covariate effects. Table 4 calls TBIL and AST 'negative power' effects
     # with the printed exponents positive; Equation 9 carries the signs, so the
     # stored values are the signed exponents.
-    e_tbili_cl <- -0.353
+    cov_tbili_cl <- -0.353
     label("Power exponent of (TBIL / 2 mg/dL) on CL/F (unitless)") # Table 4, theta TBIL = 0.353 (RSE 14.0%) as a negative power; Equation 9
-    e_ast_cl <- -0.106
+    cov_ast_cl <- -0.106
     label("Power exponent of (AST / 60 U/L) on CL/F (unitless)") # Table 4, theta AST = 0.106 (RSE 46.7%) as a negative power; Equation 9
-    e_age_vc <- fixed(0.16)
+    cov_age_vc <- fixed(0.16)
     label("Power exponent of (age / 12 months) on V/F (unitless)") # Table 4, theta AGE = 0.16 (fixed, from forward selection 0.156 in Table S2); Equation 10
 
     # Inter-individual variability (Table 5): variances, full block, r = 0.7.
@@ -236,8 +236,8 @@ Jung_2026_tacrolimus <- function() {
     age_months <- AGE * 12
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + iov_cl) * (tbili_mgdl / 2)^e_tbili_cl * (AST / 60)^e_ast_cl
-    vc <- exp(lvc + etalvc) * (age_months / 12)^e_age_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (tbili_mgdl / 2)^cov_tbili_cl * (AST / 60)^cov_ast_cl
+    vc <- exp(lvc + etalvc) * (age_months / 12)^cov_age_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

@@ -62,10 +62,10 @@ The table below collects the entries in one place.
 | `lcl` (apparent clearance CL/F at CYP2C9 IM, log) | 1.740 L/h | Table 4 final-model tvCL/F |
 | `lvp` (apparent peripheral volume V2/F, log) | 3.914 L | Table 4 final-model tvV2/F |
 | `lq`  (apparent inter-compartmental clearance Q/F at CYP2C9 IM, log) | 0.828 L/h | Table 4 final-model tvCL2/F |
-| `e_slco1b1_hap15_het_vc` | -0.410 | Table 4 final-model dV/FdOATP1B1 IT |
-| `e_slco1b1_hap15_hom_vc` | -0.646 | Table 4 final-model dV/FdOATP1B1 PT |
-| `e_cyp2c9_em_cl` |  0.510 | Table 4 final-model dCL/FdCYP2C9 EM |
-| `e_cyp2c9_em_q`  |  0.365 | Table 4 final-model dCL2/FdCYP2C9 EM |
+| `cov_slco1b1_hap15_het_vc` | -0.410 | Table 4 final-model dV/FdOATP1B1 IT |
+| `cov_slco1b1_hap15_hom_vc` | -0.646 | Table 4 final-model dV/FdOATP1B1 PT |
+| `cov_cyp2c9_em_cl` |  0.510 | Table 4 final-model dCL/FdCYP2C9 EM |
+| `cov_cyp2c9_em_q`  |  0.365 | Table 4 final-model dCL2/FdCYP2C9 EM |
 | IIV V/F   (omega^2) | 0.562 (IIV 74.95%) | Table 4 final-model omega^2 V/F |
 | IIV CL/F  (omega^2) | 0.029 (IIV 17.10%) | Table 4 final-model omega^2 CL/F |
 | IIV V2/F  (omega^2) | 0.036 (IIV 18.94%) | Table 4 final-model omega^2 V2/F |

@@ -24,7 +24,7 @@ notes: 'Reference: 75 mg -- the dose level at which relative bioavailability is 
   `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: `DOSE_CIPARGAMIN_MG`, `DOSE_CABAMIQUINE_MG`,
   `DOSE_TBPPI_MG`, `DOSE_TAK071_MG`). `ANV` is the paper''s own abbreviation for ainuovirine.
   The **piecewise** reading distinguishes this entry from most of the family, which
-  enter as continuous power terms `(DOSE_x / ref)^e_dose_param`: Han 2024 estimated
+  enter as continuous power terms `(DOSE_x / ref)^cov_dose_param`: Han 2024 estimated
   two independent bioavailability levels rather than one exponent, so a power form
   would misstate the model, and interpolation between the studied levels carries no
   support from the source data. A future ainuovirine model that fits a continuous

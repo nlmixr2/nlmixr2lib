@@ -25,7 +25,7 @@ Tremoulet_2014_ampicillin <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Drives the PMA power factor (PAGE/37)^e_page_cl on CL. The canonical PAGE convention in covariate-columns.md is months; this model declares weeks to match the Tremoulet 2014 published equation directly (reference 37 weeks). Same units precedent as Germovsek_2018_meropenem. Source column PMA.",
+      notes = "Time-varying. Drives the PMA power factor (PAGE/37)^cov_page_cl on CL. The canonical PAGE convention in covariate-columns.md is months; this model declares weeks to match the Tremoulet 2014 published equation directly (reference 37 weeks). Same units precedent as Germovsek_2018_meropenem. Source column PMA.",
       source_name = "PMA"
     ),
     CREAT = list(
@@ -33,7 +33,7 @@ Tremoulet_2014_ampicillin <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Used in the renal-function power factor (0.6/CREAT)^e_creat_cl on CL with reference 0.6 mg/dL. Source column SCR.",
+      notes = "Time-varying. Used in the renal-function power factor (0.6/CREAT)^cov_creat_cl on CL with reference 0.6 mg/dL. Source column SCR.",
       source_name = "SCR"
     )
   )
@@ -66,8 +66,8 @@ Tremoulet_2014_ampicillin <- function() {
     lvc <- log(0.399); label("Typical central volume of distribution per kg body weight (L/kg)")                       # Tremoulet 2014 Table 4: theta_V  = 0.399
 
     # Covariate effects on CL (Tremoulet 2014 Table 4).
-    e_creat_cl <- 0.428; label("Exponent on the (0.6 / CREAT) ratio for CL (unitless)")  # Tremoulet 2014 Table 4: theta_CL,SCR = 0.428
-    e_page_cl  <- 1.34;  label("Exponent on the (PAGE / 37) PMA ratio for CL (unitless)") # Tremoulet 2014 Table 4: theta_CL,PMA = 1.34
+    cov_creat_cl <- 0.428; label("Exponent on the (0.6 / CREAT) ratio for CL (unitless)")  # Tremoulet 2014 Table 4: theta_CL,SCR = 0.428
+    cov_page_cl  <- 1.34;  label("Exponent on the (PAGE / 37) PMA ratio for CL (unitless)") # Tremoulet 2014 Table 4: theta_CL,PMA = 1.34
 
     # Inter-individual variability. Paper reports CV% = 22.8 for CL only
     # (Table 4). The log-normal mapping omega^2 = log(1 + CV^2) gives the
@@ -82,7 +82,7 @@ Tremoulet_2014_ampicillin <- function() {
 
   model({
     # Per-kg PK with renal-function and PMA-maturation covariates.
-    cl <- exp(lcl + etalcl) * WT * (0.6 / CREAT)^e_creat_cl * (PAGE / 37)^e_page_cl
+    cl <- exp(lcl + etalcl) * WT * (0.6 / CREAT)^cov_creat_cl * (PAGE / 37)^cov_page_cl
     vc <- exp(lvc) * WT
 
     kel <- cl / vc

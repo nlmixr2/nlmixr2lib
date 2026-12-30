@@ -52,13 +52,13 @@ entry in `inst/modeldb/specificDrugs/Cojutti_2021_meropenem.R`.
 | `CL = theta1 + theta2 * CLCR` | -- | Section 3.3 equation; Table 4 header |
 | `V = theta3 * BW^theta4` (absolute BW, theta3 = V at BW = 1) | -- | Section 3.3 equation and text |
 | `lcl_nonrenal` (theta1) | log(1.040) L/h | Table 4, mean |
-| `e_crcl_cl_renal` (theta2) | 0.103 L/h per mL/min/1.73 m^2 | Table 4, mean |
+| `cov_crcl_cl_renal` (theta2) | 0.103 L/h per mL/min/1.73 m^2 | Table 4, mean |
 | `lvc` (theta3) | log(7.343) L | Table 4, mean |
-| `e_wt_vc` (theta4) | 0.612 | Table 4, mean |
+| `cov_wt_vc` (theta4) | 0.612 | Table 4, mean |
 | `etalcl_nonrenal` | log(0.77016^2 + 1) = 0.4657 | Table 4, CV 77.016% |
-| `etae_crcl_cl_renal` | log(0.66074^2 + 1) = 0.3623 | Table 4, CV 66.074% |
+| `etacov_crcl_cl_renal` | log(0.66074^2 + 1) = 0.3623 | Table 4, CV 66.074% |
 | `etalvc` | log(0.46824^2 + 1) = 0.1982 | Table 4, CV 46.824% |
-| `etae_wt_vc` | log(0.59146^2 + 1) = 0.3000 | Table 4, CV 59.146% |
+| `etacov_wt_vc` | log(0.59146^2 + 1) = 0.3000 | Table 4, CV 59.146% |
 | `addSd` | 2 x 0.0798 = 0.1596 mg/L | Section 2.4, assay polynomial C0 and gamma = 2 |
 | `propSd` | 2 x 0.0927 = 0.1854 | Section 2.4, assay polynomial C1 and gamma = 2 |
 | `combined1()` error | SD = gamma * (C0 + C1 * C) | Section 2.4 (Pmetrics error model) |
@@ -243,22 +243,22 @@ draw_wt <- function(n) {
   }
   wt
 }
-omega <- c(etalcl_nonrenal = 0.465711, etae_crcl_cl_renal = 0.362263,
-           etalvc = 0.198235, etae_wt_vc = 0.299975)
+omega <- c(etalcl_nonrenal = 0.465711, etacov_crcl_cl_renal = 0.362263,
+           etalvc = 0.198235, etacov_wt_vc = 0.299975)
 cohort <- bind_rows(lapply(seq_len(nrow(crcl_classes)), function(i) {
   data.frame(
     panel = crcl_classes$panel[i],
     CRCL = runif(n_per_class, crcl_classes$lo[i], crcl_classes$hi[i]),
     WT = draw_wt(n_per_class),
     etalcl_nonrenal = rnorm(n_per_class, 0, sqrt(omega[["etalcl_nonrenal"]])),
-    etae_crcl_cl_renal = rnorm(n_per_class, 0, sqrt(omega[["etae_crcl_cl_renal"]])),
+    etacov_crcl_cl_renal = rnorm(n_per_class, 0, sqrt(omega[["etacov_crcl_cl_renal"]])),
     etalvc = rnorm(n_per_class, 0, sqrt(omega[["etalvc"]])),
-    etae_wt_vc = rnorm(n_per_class, 0, sqrt(omega[["etae_wt_vc"]]))
+    etacov_wt_vc = rnorm(n_per_class, 0, sqrt(omega[["etacov_wt_vc"]]))
   )
 })) |>
   mutate(subj = row_number())
 # Individual volumes implied by the drawn random effects (used in the text).
-cohort_v <- with(cohort, 7.343 * exp(etalvc) * WT^(0.612 * exp(etae_wt_vc)))
+cohort_v <- with(cohort, 7.343 * exp(etalvc) * WT^(0.612 * exp(etacov_wt_vc)))
 
 regimens <- data.frame(
   regimen = c("0.25g q6h CI", "0.5g q6h CI", "1g q8h CI", "1g q6h CI",
@@ -408,7 +408,7 @@ median individual (Bayesian posterior) V.
 
 ```{r ld-counterfactual}
 mod_v20 <- mod_typ |>
-  rxode2::ini(lvc = log(20), e_wt_vc = 0)
+  rxode2::ini(lvc = log(20), cov_wt_vc = 0)
 pta_nold <- css72(mod_typ, loading_dose = 0)
 pta_v20 <- css72(mod_v20, loading_dose = 2000)
 
@@ -472,7 +472,7 @@ stopifnot(
   understate the lower percentiles of concentration before steady state, most of all
   in renal impairment. Typical-value and steady-state results are unaffected.
 * **Random effect on an exponent.** Theta4 is a random parameter in the NPAG fit, so
-  its CV is carried as `etae_wt_vc`, a log-normal multiplier on the exponent. This
+  its CV is carried as `etacov_wt_vc`, a log-normal multiplier on the exponent. This
   keeps the exponent positive, as the paper describes it ('the positive exponent
   estimate').
 * **Residual error.** Section 2.4 gives the assay polynomial `0.0798 + 0.0927 * C`

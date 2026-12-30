@@ -96,10 +96,10 @@ value in `ini()`.
 | `lcl` | 92.4 L/h | Table 3, final model, `CL/F (L/hour)`; printed CL/F equation |
 | `lvc` | 772 L | Table 3, final model, `V/F (L)`; printed V/F equation |
 | `lka` | 1.15 1/h | Table 3, final model, `Ka (hour-1)` |
-| `e_wt_cl` | 0.75 (fixed) | printed CL/F equation, `((WT/73.45)**0.75)` |
+| `cov_wt_cl` | 0.75 (fixed) | printed CL/F equation, `((WT/73.45)**0.75)` |
 | WT exponent on V/F | 1 (structural) | printed V/F equation, bare `(WT/73.45)` ratio |
-| `e_race_black_cl` | 0.831 | Table 3, `CL/F ~ race`; printed CL/F equation |
-| `e_race_black_vc` | 0.827 | Table 3, `V/F ~ race`; printed V/F equation |
+| `cov_race_black_cl` | 0.831 | Table 3, `CL/F ~ race`; printed CL/F equation |
+| `cov_race_black_vc` | 0.827 | Table 3, `V/F ~ race`; printed V/F equation |
 | race coding White 0 / Black 1 / Asian 2 | n/a | Figure 4 note |
 | `etalcl` | 0.0673 | Table 3, interindividual `CL/F` = 0.0673 (25.9) |
 | `etalvc` | 0.0694 | Table 3, interindividual `V/F` = 0.0694 (26.3) |
@@ -117,7 +117,7 @@ value in `ini()`.
 | `lq` | 29.9 L/h | Table 4, final model, `Q (L/hour)` |
 | `lvp` | 99.7 L | Table 4, final model, `V3/F (L)` |
 | `lka` | 5.4 1/h (fixed) | Table 4, `Ka (hour-1) (fixed)`; Methods: "the Ka was fixed at 5.4 hour-1" |
-| `e_wt_cl` | 0.75 (fixed) | printed CL/F equation, `((WT/73.45)**0.75)` |
+| `cov_wt_cl` | 0.75 (fixed) | printed CL/F equation, `((WT/73.45)**0.75)` |
 | WT exponent on V2/F | 1 (structural) | printed V2/F equation, bare `(WT/73.45)` ratio |
 | `etalcl` | 0.0554 | printed CL/F equation `exp(0.0554)`; Table 4 rounds to 0.06 (23.5) |
 | `etalvc` | 0.453 | printed V2/F equation `exp(0.453)`; Table 4 rounds to 0.45 (67.3) |
@@ -136,10 +136,10 @@ value in `ini()`.
 | `lka` | 0.555 1/h | Table 5, OC `Ka (hour-1)`, final model; printed Ka equation |
 | HT ratio on CL/F, reference 168.5 cm | n/a | printed CL/F equation, `(HT/168.5)` |
 | WT ratio on V/F, reference 72.3 kg | n/a | printed V/F equation, `(WT/72.3)` |
-| `e_fed_lowfat_vc` | 0.608 | printed V/F equation, `(1 or 0.608 or 0.648)` |
-| `e_fed_highfat_vc` | 0.648 | printed V/F equation, `(1 or 0.608 or 0.648)` |
-| `e_fed_lowfat_ka` | 0.518 | Table 5, OC `Ka low fat`; printed Ka equation |
-| `e_fed_highfat_ka` | 0.497 | Table 5, OC `Ka high fat`; printed Ka equation |
+| `cov_fed_lowfat_vc` | 0.608 | printed V/F equation, `(1 or 0.608 or 0.648)` |
+| `cov_fed_highfat_vc` | 0.648 | printed V/F equation, `(1 or 0.608 or 0.648)` |
+| `cov_fed_lowfat_ka` | 0.518 | Table 5, OC `Ka low fat`; printed Ka equation |
+| `cov_fed_highfat_ka` | 0.497 | Table 5, OC `Ka high fat`; printed Ka equation |
 | `etalcl` | 0.0517 | printed CL/F equation, `exp(0.0517)` |
 | `etalvc` | 0.0208 | printed V/F equation, `exp(0.0208)` |
 | `etalka` | 0.104 | printed Ka equation, `exp(0.104)` |
@@ -154,13 +154,13 @@ value in `ini()`.
 | `lka` | 3.17 1/h | Table 5, APAP `Ka (hour-1)`, final model; printed Ka equation |
 | `lq` | 29.9 L/h (fixed) | **not reported for this fit**; carried from Table 4, `Q (L/hour)` |
 | `lvp` | 99.7 L (fixed) | **not reported for this fit**; carried from Table 4, `V3/F (L)` |
-| `e_wt_cl` | 0.75 (fixed) | printed CL/F equation, `((WT/72.3)**0.75)` |
+| `cov_wt_cl` | 0.75 (fixed) | printed CL/F equation, `((WT/72.3)**0.75)` |
 | WT exponent on V2/F | 1 (structural) | printed V2/F equation, bare `(WT/72.3)` ratio |
-| `e_sexf_cl` | 0.278 | Table 5, APAP `CL/F sex`; printed CL/F equation `(1 or 0.278)` |
-| `e_sexf_vc` | 0.295 | Table 5, APAP `V/F sex`; printed V2/F equation `(1 or 0.295)` |
+| `cov_sexf_cl` | 0.278 | Table 5, APAP `CL/F sex`; printed CL/F equation `(1 or 0.278)` |
+| `cov_sexf_vc` | 0.295 | Table 5, APAP `V/F sex`; printed V2/F equation `(1 or 0.295)` |
 | sex coding men 0 / women 1, entering as `theta^SEX` | n/a | legend beneath the food-effect equations |
-| `e_fed_lowfat_ka` | 0.802 | Table 5, APAP `Ka low fat`; printed Ka equation |
-| `e_fed_highfat_ka` | 0.825 | Table 5, APAP `Ka high fat`; printed Ka equation |
+| `cov_fed_lowfat_ka` | 0.802 | Table 5, APAP `Ka low fat`; printed Ka equation |
+| `cov_fed_highfat_ka` | 0.825 | Table 5, APAP `Ka high fat`; printed Ka equation |
 | `etalcl` | 0.0302 | printed CL/F equation, `exp(0.0302)` |
 | `etalvc` | 0.0114 | printed V2/F equation, `exp(0.0114)` |
 | `etalka` | 0.526 | printed Ka equation, `exp(0.526)` |

@@ -125,9 +125,9 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Absorption (Table 5, Mouth spray column).
@@ -139,7 +139,7 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     label("Lag time of oromucosal absorption (h)") # Table 5 'Lag time (h)' 0.0230
     logitfsw <- logit(0.606)
     label("Fraction of the dose swallowed at a 2-mg dose, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 60.6 at 2 mg (footnote e); ESM output TH10 0.606
-    e_dose_nicotine_mg_fsw <- 0.0928
+    cov_dose_nicotine_mg_fsw <- 0.0928
     label("Power exponent of (dose/2 mg) on the fraction swallowed (unitless)") # ESM output TH11 9.28E-02 (POWFRSW); reproduces Table 5 Frsw 64.6% at 4 mg
     lktr <- log(3.70)
     label("Gut and transit rate constant Ktrg (1/h)") # Table 5 'Ktrg (h-1)' 3.70
@@ -226,8 +226,8 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
       oc4 * etaiov_ktr_4 + oc5 * etaiov_ktr_5 + oc6 * etaiov_ktr_6
 
     # 2. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Time-dependent clearance change, Eq. 2, with T the time since the
     #    first dose of the period (ESM TSSP), taken as the time after the
@@ -257,7 +257,7 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
 
     # Fraction swallowed: logit-normal with dose power on the typical value
     # (ESM TVFRSW, LTVFRSW, LFRSW).
-    fsw_typ <- expit(logitfsw) * (DOSE_NICOTINE_MG / 2)^e_dose_nicotine_mg_fsw
+    fsw_typ <- expit(logitfsw) * (DOSE_NICOTINE_MG / 2)^cov_dose_nicotine_mg_fsw
     logit_fsw <- logit(fsw_typ) + iov_fsw
     fsw <- expit(logit_fsw)
 

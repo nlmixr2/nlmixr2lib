@@ -230,12 +230,12 @@ Svensson_2020_rifampicin <- function() {
     label("Number of absorption transit compartments (unitless)")                                          # Table E1 number of transit compartments 4.23 (14%); $THETA (0,4.23047,100) ; 6 NN
     logitfdepot <- logit(0.77584)
     label("Prehepatic oral bioavailability; logit scale (unitless)")                                                 # Table E1 bioavailability 77.6% (4.4%); $THETA (0,0.77584,1) ; 7 Bioavailability; $PK PHI = LOG(TVBIO/(1-TVBIO)) + IOVF
-    e_occ2_clint_max <- 0.480062
+    cov_occ2_clint_max <- 0.480062
     label("Fractional increase in CLint,max on the second PK occasion (autoinduction) (fraction)")         # Table E1 induction 47.9% (22%), footnote a 'factor change after day 4'; $THETA (0,0.480062) ; 8 Induction
     # One estimated theta shared by V and Vp (the control stream applies
     # (1-(PERIOD-1)*THETA(9)) to both), so it is a single parameter named
     # for the central volume and reused on Vp in model().
-    e_occ2_vc <- 0.19257
+    cov_occ2_vc <- 0.19257
     label("Fractional decrease in central (and peripheral) volume on the second PK occasion (fraction)")    # Table E1 difference on volumes after day 4 -19.3% (19%); $THETA (0,0.19257,1) ; 9 Difference in V with PERIOD
     lq <- log(93.1391)
     label("Intercompartmental clearance Q at FFM 44.55 kg (L/h)")                                          # Table E1 intercompartmental clearance 93.1 L/h (25%); $THETA (0,93.1391) ; 10 Q
@@ -249,7 +249,7 @@ Svensson_2020_rifampicin <- function() {
     label("Plasma-to-CSF equilibration rate constant ke0; equivalent to a half-life of 2.06 h (1/h)")      # Table E1 half-life distribution 2.07 h (20%); $THETA (0,2.06319) ; 12 HL equilibrium CSF
     lkp_csf <- log(0.0544996)
     label("CSF partition coefficient at the median CSF protein of 165 mg/dL (fraction)")                   # Table E1 penetration coefficient 5.46% (9.2%); $THETA (0,0.0544996,1) ; 13 Penetration coefficent CSF (read as THETA(14) in $PK)
-    e_csf_tpro_kp_csf <- 0.630943
+    cov_csf_tpro_kp_csf <- 0.630943
     label("Slope of the CSF partition coefficient on the relative deviation of log10 CSF protein from log10(165 mg/dL) (unitless)")  # Table E1 effect of protein 63.1% (46%); $THETA (-1,0.630943,10) ; 14 Effect of CSFPROT on PC linear (read as THETA(15) in $PK)
 
     # ----- Fixed hepatic physiology and dosing constants (control stream) --
@@ -265,17 +265,17 @@ Svensson_2020_rifampicin <- function() {
     # Allometric exponents, hardcoded in the control stream as ALLMCL =
     # (NFMV/44.55)**0.75 (on CLint,max, Q and QH) and ALLMV = (NFMV/44.55)
     # (on V, Vp and VH).
-    e_ffm_clint_max <- fixed(0.75)
+    cov_ffm_clint_max <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CLint,max (unitless)")  # $PK TVCLINTB = THETA(1)*ALLMCL*...
-    e_ffm_q <- fixed(0.75)
+    cov_ffm_q <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Q (unitless)")          # $PK TVQ = THETA(10)*ALLMCL
-    e_ffm_q_liver <- fixed(0.75)
+    cov_ffm_q_liver <- fixed(0.75)
     label("Allometric exponent of fat-free mass on QH (unitless)")         # $PK QH = 50*ALLMCL
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)")          # $PK TVV = THETA(3)*ALLMV
-    e_ffm_vp <- fixed(1)
+    cov_ffm_vp <- fixed(1)
     label("Allometric exponent of fat-free mass on Vp (unitless)")         # $PK TVVP = THETA(11)*ALLMV
-    e_ffm_v_liver <- fixed(1)
+    cov_ffm_v_liver <- fixed(1)
     label("Allometric exponent of fat-free mass on VH (unitless)")         # $PK VH = 1*ALLMV
 
     # =======================================================================
@@ -321,23 +321,23 @@ Svensson_2020_rifampicin <- function() {
     #     $PK: PC = THETA(14)*(1 + (LCSFPROT - LOG10(165))/LOG10(165)*THETA(15))
     #     with CSFPROT in mg/dL; CSF_TPRO is carried in g/L.
     csf_tpro_mgdl <- CSF_TPRO * 100
-    ppc_prot <- 1 + (log10(csf_tpro_mgdl) - log10(165)) / log10(165) * e_csf_tpro_kp_csf
+    ppc_prot <- 1 + (log10(csf_tpro_mgdl) - log10(165)) / log10(165) * cov_csf_tpro_kp_csf
 
     # --- 4. Individual parameters. -----------------------------------------
     #     Autoinduction and the volume change switch on at OCC == 2:
     #     TVCLINTB = THETA(1)*ALLMCL*(1+IND*THETA(8)),
     #     V = TVV*(1-(PERIOD-1)*THETA(9))*EXP(IIVV), VP likewise without eta.
-    clint_max <- exp(lclint_max) * (FFM / 44.55)^e_ffm_clint_max * (1 + oc2 * e_occ2_clint_max)
+    clint_max <- exp(lclint_max) * (FFM / 44.55)^cov_ffm_clint_max * (1 + oc2 * cov_occ2_clint_max)
     km <- exp(lkm)
-    vc <- exp(lvc + etalvc) * (FFM / 44.55)^e_ffm_vc * (1 - oc2 * e_occ2_vc)
-    vp <- exp(lvp) * (FFM / 44.55)^e_ffm_vp * (1 - oc2 * e_occ2_vc)
-    q <- exp(lq + etalq) * (FFM / 44.55)^e_ffm_q
+    vc <- exp(lvc + etalvc) * (FFM / 44.55)^cov_ffm_vc * (1 - oc2 * cov_occ2_vc)
+    vp <- exp(lvp) * (FFM / 44.55)^cov_ffm_vp * (1 - oc2 * cov_occ2_vc)
+    q <- exp(lq + etalq) * (FFM / 44.55)^cov_ffm_q
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- expit(logitfdepot + iov_logitfdepot)
-    q_liver <- exp(lq_liver) * (FFM / 44.55)^e_ffm_q_liver
-    v_liver <- exp(lv_liver) * (FFM / 44.55)^e_ffm_v_liver
+    q_liver <- exp(lq_liver) * (FFM / 44.55)^cov_ffm_q_liver
+    v_liver <- exp(lv_liver) * (FFM / 44.55)^cov_ffm_v_liver
     ke0 <- exp(lke0)
     kp_csf <- exp(lkp_csf + etalkp_csf) * ppc_prot
 

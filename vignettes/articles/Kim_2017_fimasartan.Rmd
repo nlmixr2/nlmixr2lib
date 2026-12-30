@@ -71,9 +71,9 @@ collects them in one place for review.
 | `logitemax_sbp`, `logitemax_dbp` | qlogis(0.213), qlogis(0.338) | Kim 2017 Table 4 |
 | `lbase_sbp`, `lbase_dbp` | log(131.0), log(82.3) | Kim 2017 Table 4 |
 | `lec50_sbp` (healthy reference) | log(2.28) | Kim 2017 Table 4 EC50_H_SBP |
-| `e_hi_any_ec50_sbp` (any-impairment shift) | log(9.19 / 2.28) | Kim 2017 Table 4 EC50_A+B_SBP |
+| `cov_hi_any_ec50_sbp` (any-impairment shift) | log(9.19 / 2.28) | Kim 2017 Table 4 EC50_A+B_SBP |
 | `lec50_dbp` (healthy + mild reference) | log(4.82) | Kim 2017 Table 4 EC50_H+A_DBP |
-| `e_hepmodsev_ec50_dbp` (moderate shift) | log(47.3 / 4.82) | Kim 2017 Table 4 EC50_B_DBP |
+| `cov_hepmodsev_ec50_dbp` (moderate shift) | log(47.3 / 4.82) | Kim 2017 Table 4 EC50_B_DBP |
 | `etalbase_sbp` (omega^2) | log(1 + 0.053^2) | Kim 2017 Table 4: 5.3 % CV |
 | `etalbase_dbp` (omega^2) | log(1 + 0.108^2) | Kim 2017 Table 4 bootstrap median 10.8 % CV (point estimate 1.25 % CV appears typographic; see Errata below) |
 | `etalec50_dbp` (omega^2) | log(1 + 0.568^2) | Kim 2017 Table 4: 56.8 % CV |

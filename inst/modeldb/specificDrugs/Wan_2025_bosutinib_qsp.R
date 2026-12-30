@@ -179,7 +179,7 @@ Wan_2025_bosutinib_qsp <- function() {
     lkout_hr <- fixed(log(2.83)); label("Dissipation rate constant of HR, kout_HR (1/h)") # Sang 2021 Table 1 human 2.83
     lkout_tpr <- fixed(log(0.875)); label("Dissipation rate constant of TPR, kout_TPR (1/h)") # Sang 2021 Table 1 human 0.875
     lfb0 <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Sang 2021 Table 1 FB_MAP_0 2.9e-3
-    e_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Sang 2021 Eq. 8 exponent -1.98
+    cov_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Sang 2021 Eq. 8 exponent -1.98
     lfb_lvesv <- fixed(log(0.0042)); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV, cardiovascular healthy (1/mL)") # Wan 2025 Table 2 FB_LVESV Healthy 0.0042
     lfb_lvesv_hypert <- fixed(log(0.0045)); label("FB_LVESV in hypertension (1/mL)") # Wan 2025 Table 2 FB_LVESV Hypertension 0.0045
     lfb_lvesv_dcm <- fixed(log(0.0028)); label("FB_LVESV in dilated cardiomyopathy (1/mL)") # Wan 2025 Table 2 FB_LVESV Dilated Cardiomyopathy 0.0028
@@ -283,7 +283,7 @@ Wan_2025_bosutinib_qsp <- function() {
     # 106.596 mmHg is the reference MAP of the Sang 2021 MAP-feedback relation
     sv_bl <- LVEDV_BL - LVESV_BL
     tpr_bl <- MEAN_ARTERIAL_PRESSURE_BL / (HR_BL * sv_bl)
-    fb_map <- exp(lfb0) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^e_mean_arterial_pressure_bl_fb
+    fb_map <- exp(lfb0) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^cov_mean_arterial_pressure_bl_fb
 
     kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)

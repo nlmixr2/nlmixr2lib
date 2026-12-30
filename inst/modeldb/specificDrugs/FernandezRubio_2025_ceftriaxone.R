@@ -131,12 +131,12 @@ FernandezRubio_2025_ceftriaxone <- function() {
     # where beta_cov "represents the estimated exponent describing the
     # covariate's effect". The two centring constants are the Table 1
     # cohort medians (CrCl 59.5 mL/min/1.73m^2, BMI 29.3 kg/m^2).
-    e_crcl_cl <- 0.62
+    cov_crcl_cl <- 0.62
     label("Power exponent of creatinine clearance on CL (unitless)")
     # Fernandez Rubio 2025 Table 2, "Effect of CrCl on CL": 0.62 (44.8% RSE);
     # bootstrap median 0.5 (IQR -0.32-1.1)
 
-    e_bmi_vc <- 2.52
+    cov_bmi_vc <- 2.52
     label("Power exponent of body mass index on V1 (unitless)")
     # Fernandez Rubio 2025 Table 2, "Effect of BMI on V1": 2.52 (37.3% RSE);
     # bootstrap median 2.83 (IQR -0.26-6.13)
@@ -202,8 +202,8 @@ FernandezRubio_2025_ceftriaxone <- function() {
     # absorption rate constant or bioavailability term anywhere in Table 2,
     # and every simulated regimen in Table 3 is an intravenous infusion.
     # See vignette Errata.
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (BMI / bmi_ref)^e_bmi_vc
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (BMI / bmi_ref)^cov_bmi_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

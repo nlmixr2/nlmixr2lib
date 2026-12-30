@@ -45,7 +45,7 @@ Bender_2014_trastuzumabEmtansine_reduced <- function() {
         CLd3 = "60.4 mL/day (no IIV)",
         V3 = "84.7 mL (IIV CV 27.3%)",
         CL_DEC = "22.0 mL/day (IIV CV 11.9%)",
-        res_err = "9.64% proportional"
+        res_err = "9.64%, additive on log-transformed concentrations"
       ),
       rat = list(
         source = "Bender 2014 Table III, rat columns",
@@ -56,11 +56,11 @@ Bender_2014_trastuzumabEmtansine_reduced <- function() {
         CLd3 = "13.9 mL/day (no IIV)",
         V3 = "15.5 mL (IIV CV 16.5%)",
         CL_DEC = "2.24 mL/day (IIV CV 15.3%)",
-        res_err = "10.9% proportional",
+        res_err = "10.9%, additive on log-transformed concentrations",
         notes = "Rat fit adds IIV on V2; to switch from the cynomolgus default to the rat parameter set, call ini() on the resulting model with the rat values above (converted from mL/day to L/day by /1000)."
       )
     ),
-    notes = "NONMEM 7.2, FOCE-INTER; residual error reported as additive on log-scale (proportional in linear space). Derived parameters (t1/2 of TT, t1/2 of T-DM1, CL_T-DM1 = CL_TT + CL_DEC) are quoted in Table III but are computed, not fit."
+    notes = "NONMEM 7.2, FOCE-INTER; residual error additive on log-transformed concentrations. Derived parameters (t1/2 of TT, t1/2 of T-DM1, CL_T-DM1 = CL_TT + CL_DEC) are quoted in Table III but are computed, not fit."
   )
 
   ini({
@@ -84,8 +84,8 @@ Bender_2014_trastuzumabEmtansine_reduced <- function() {
 
     # Residual error - cynomolgus; paper reports a single residual magnitude
     # applied to both T-DM1 and total trastuzumab observations
-    propSd    <- 0.0964; label("Proportional residual error on T-DM1 concentration (fraction)")            # Bender 2014 Table III, cyno: 9.64%
-    propSd_Ctt  <- 0.0964; label("Proportional residual error on total trastuzumab concentration (fraction)") # Bender 2014 Table III, cyno: 9.64%
+    expSd    <- 0.0964; label("Residual SD on the log scale, T-DM1 (unitless)")            # Bender 2014 Table III, cyno: 9.64%
+    expSd_Ctt  <- 0.0964; label("Residual SD on the log scale, total trastuzumab (unitless)") # Bender 2014 Table III, cyno: 9.64%
   })
 
   model({
@@ -118,7 +118,7 @@ Bender_2014_trastuzumabEmtansine_reduced <- function() {
     Cc  <- central / vc
     Ctt <- (central + dar0_central) / vc
 
-    Cc  ~ prop(propSd)
-    Ctt ~ prop(propSd_Ctt)
+    Cc  ~ lnorm(expSd)
+    Ctt ~ lnorm(expSd_Ctt)
   })
 }

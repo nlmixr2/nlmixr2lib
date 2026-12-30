@@ -89,13 +89,13 @@ The same information is available programmatically through each model's
 ## Logistic mucosal-healing models
 
 All six share the form
-`logit(P(MH)) = logit_ref + e_cl_logit * CL + (biomarker term)`, with `CL` the
+`logit(P(MH)) = logit_ref + cov_cl_logit * CL + (biomarker term)`, with `CL` the
 individual infliximab clearance in L/day. The paper prints only odds-ratio
 directions and p-values for these models (Table 6); every coefficient below was
 digitised by the maintainers from the model-predicted curves of Figure 2 (see
 "Assumptions and deviations").
 
-| Model | `logit_ref` | `e_cl_logit` (per L/day) | Biomarker term | Source |
+| Model | `logit_ref` | `cov_cl_logit` (per L/day) | Biomarker term | Source |
 |---|---|---|---|---|
 | `_mh_fcp` | 4.76 | -6.62 | -1.27 if FCP 50-250; -1.15 if FCP > 250 ug/g | Figure 2a; Table 6 categories 0-2 |
 | `_mh_plt` | 6.18 | -9.91 | -0.703 per category step (< 150, 150-300, 300-400, > 400 x 10^9/L) | Figure 2b; Table 6 categories 1-4 |

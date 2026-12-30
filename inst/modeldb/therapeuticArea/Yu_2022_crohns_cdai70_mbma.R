@@ -52,7 +52,7 @@ Yu_2022_crohns_cdai70_mbma <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 301.56)^e_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 301.56 is the mean of the arm baseline CDAI over the 'CDAI-70' sheet of the deposited analysis dataset, with missing arm values replaced by the median arm value as Methods 'Available Data' describes (the model code normalises by mean(<sheet>$CDAI)). The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row). Units: 0-600.",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 301.56)^cov_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 301.56 is the mean of the arm baseline CDAI over the 'CDAI-70' sheet of the deposited analysis dataset, with missing arm values replaced by the median arm value as Methods 'Available Data' describes (the model code normalises by mean(<sheet>$CDAI)). The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row). Units: 0-600.",
       source_name = "CDAI (DataSheet 1 column; DataSheet 2 model code)"
     ),
     CRP = list(
@@ -60,7 +60,7 @@ Yu_2022_crohns_cdai70_mbma <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, baseline only. Enters as (CRP / 1.657)^e_crp_emax on every drug effect (DataSheet 2 Equation 12); 1.657 is the mean arm baseline CRP over the 'CDAI-70' sheet of the deposited analysis dataset with missing arm values replaced by the median arm value. UNITS: Methods 'Data Development' states CRP was standardised to mg/L, but every value in Table 1 (arm means 0.67-2.98) and in the dataset is on the mg/dL scale typical of moderate-to-severe Crohn's disease trials; supply CRP in the same unit as the reference value. The power form is scale-free only when column and reference share a unit. The paper's typical simulated trial has a baseline CRP of 1.67.",
+      notes = "TRIAL-ARM-LEVEL, baseline only. Enters as (CRP / 1.657)^cov_crp_emax on every drug effect (DataSheet 2 Equation 12); 1.657 is the mean arm baseline CRP over the 'CDAI-70' sheet of the deposited analysis dataset with missing arm values replaced by the median arm value. UNITS: Methods 'Data Development' states CRP was standardised to mg/L, but every value in Table 1 (arm means 0.67-2.98) and in the dataset is on the mg/dL scale typical of moderate-to-severe Crohn's disease trials; supply CRP in the same unit as the reference value. The power form is scale-free only when column and reference share a unit. The paper's typical simulated trial has a baseline CRP of 1.67.",
       source_name = "CRP (DataSheet 1 column; DataSheet 2 model code)"
     ),
     N_ARM = list(
@@ -273,11 +273,11 @@ Yu_2022_crohns_cdai70_mbma <- function() {
     # with the observed placebo response of the trial being simulated.
 
     # ---- Covariate effects (power form, Equation 12) -----------------------
-    e_score_cdai_emax <- -2.03
+    cov_score_cdai_emax <- -2.03
     label("Power exponent on baseline CDAI over its dataset mean, on every drug effect (unitless)")
     # Supplementary Table 4 and main-text Table 2 row 'Covariate: Baseline
     # CDAI' = -2.03 (95% CI -5.37, 1.32).
-    e_crp_emax <- 0.27
+    cov_crp_emax <- 0.27
     label("Power exponent on baseline CRP over its dataset mean, on every drug effect (unitless)")
     # Supplementary Table 4 and main-text Table 2 row 'Covariate: Baseline
     # CRP' = 0.27 (95% CI -0.12, 0.67).
@@ -352,8 +352,8 @@ Yu_2022_crohns_cdai70_mbma <- function() {
 
   model({
     # Equation 12: every drug effect is scaled by the arm's covariates.
-    covEff <- (SCORE_CDAI / 301.56)^e_score_cdai_emax *
-      (CRP / 1.657)^e_crp_emax
+    covEff <- (SCORE_CDAI / 301.56)^cov_score_cdai_emax *
+      (CRP / 1.657)^cov_crp_emax
 
     # One term per drug. An arm supplies a positive dose in exactly one
     # CONMED_<drug>_DOSE column and zero in the rest, so a placebo arm (all

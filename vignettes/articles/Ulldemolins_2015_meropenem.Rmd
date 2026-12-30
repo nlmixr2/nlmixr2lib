@@ -55,9 +55,9 @@ collects them for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` -> exp(lcl) = 3.68 L/h | 3.68 (RSE 11%) | Ulldemolins 2015 Table 3 (theta_CL), Results p. 5523 |
-| `e_urine_vol_24h_cl` | 0.22 (RSE 47%) | Ulldemolins 2015 Table 3 (theta_DIUR), Results p. 5523 |
+| `cov_urine_vol_24h_cl` | 0.22 (RSE 47%) | Ulldemolins 2015 Table 3 (theta_DIUR), Results p. 5523 |
 | `lvc` -> exp(lvc) = 33.00 L | 33.00 (RSE 10%) | Ulldemolins 2015 Table 3 (theta_V), Results p. 5523 |
-| `e_wt_vc` | 2.07 (RSE 24%) | Ulldemolins 2015 Table 3 (theta_WT), Results p. 5523 |
+| `cov_wt_vc` | 2.07 (RSE 24%) | Ulldemolins 2015 Table 3 (theta_WT), Results p. 5523 |
 | `etalcl` (IIV on CL) | 37% CV (RSE 27%) | Ulldemolins 2015 Table 3 (IIV_CL) |
 | `etalvc` (IIV on V) | 45% CV (RSE 61%) | Ulldemolins 2015 Table 3 (IIV_V) |
 | `addSd` | 0.0002 mg/L (RSE 42.76%) | Ulldemolins 2015 Table 3 (additive residual) |

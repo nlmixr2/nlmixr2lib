@@ -111,9 +111,9 @@ Fan_2026_atomoxetine_phenotype <- function() {
     lcl <- log(17.1); label("Apparent clearance CL/F at 30.7 kg, CYP2D6 normal metabolizer (L/h)") # Table 2 Model II/IV: TVCL = 17.1 L/h (RSE 5%); Equation 7
     lvc <- log(67.6); label("Apparent volume of distribution V/F at 30.7 kg (L)") # Table 2 Model II/IV: TVV = 67.6 L (RSE 7%); Equation 8
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 7 exponent 0.75; Section 2.6 'fixed allometric exponents of 0.75 for CL/F and 1 for V/F (Model B)'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Equation 8 (linear in BW/30.7); Section 2.6 Model B
-    e_cyp2d6_im_cl <- -0.645; label("Log-scale effect of CYP2D6 intermediate-metabolizer phenotype on CL/F (unitless)") # Equation 7 footnote: theta_CYP2D6 = -0.645 for IM; Table 2 Model II/IV theta = -0.645 (RSE 19%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 7 exponent 0.75; Section 2.6 'fixed allometric exponents of 0.75 for CL/F and 1 for V/F (Model B)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Equation 8 (linear in BW/30.7); Section 2.6 Model B
+    cov_cyp2d6_im_cl <- -0.645; label("Log-scale effect of CYP2D6 intermediate-metabolizer phenotype on CL/F (unitless)") # Equation 7 footnote: theta_CYP2D6 = -0.645 for IM; Table 2 Model II/IV theta = -0.645 (RSE 19%)
 
     etalcl ~ 0.156 # Table S2 Ka = 1 h-1 column: omega^2 CL/F = 0.156 (Table 2: IIV CL 39.5 %CV = 100 * sqrt(0.156))
     etalvc ~ 0.329 # Table S2 Ka = 1 h-1 column: omega^2 V/F = 0.329 (Table 2: IIV V 57.4 %CV = 100 * sqrt(0.329))
@@ -123,8 +123,8 @@ Fan_2026_atomoxetine_phenotype <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + e_cyp2d6_im_cl * CYP2D6_IM) * (WT / 30.7)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 30.7)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_cyp2d6_im_cl * CYP2D6_IM) * (WT / 30.7)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 30.7)^cov_wt_vc
 
     kel <- cl / vc
 

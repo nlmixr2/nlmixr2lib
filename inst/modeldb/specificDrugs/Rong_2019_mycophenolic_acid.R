@@ -137,8 +137,8 @@ Rong_2019_mycophenolic_acid <- function() {
 
     # Covariate effects on CL/F. Both are uncentered power terms, so lcl above is an
     # intercept and not a typical clearance -- see the ACMPAG_CC covariateData notes.
-    e_acmpag_cc_cl     <- -0.09; label("Power exponent of AcMPAG concentration on CL/F (unitless)")     # S1 'B1 : - 0.09 : covariate parameter estimate mycophenolic acid acyl- glucuronide'
-    e_auc_mpag_mpa_cl  <-  0.68; label("Power exponent of the MPAG:MPA AUC ratio on CL/F (unitless)")   # S1 'B2 : 0.68 : covariate parameter estimate'
+    cov_acmpag_cc_cl     <- -0.09; label("Power exponent of AcMPAG concentration on CL/F (unitless)")     # S1 'B1 : - 0.09 : covariate parameter estimate mycophenolic acid acyl- glucuronide'
+    cov_auc_mpag_mpa_cl  <-  0.68; label("Power exponent of the MPAG:MPA AUC ratio on CL/F (unitless)")   # S1 'B2 : 0.68 : covariate parameter estimate'
 
     # IIV. S1 '[OMEGA] @annotated' entries are VARIANCES; Maizaud 2025 Table 1
     # reports the same quantities as SDs (omega). All six cross-check: Table 1
@@ -170,7 +170,7 @@ Rong_2019_mycophenolic_acid <- function() {
     # normalisation cancels and the ratio reproduces the paper's covariate exactly.
     auc_mpag_mpa_ratio <- AUC_MPAG / AUC_MPA
 
-    cl   <- exp(lcl + etalcl) * ACMPAG_CC^e_acmpag_cc_cl * auc_mpag_mpa_ratio^e_auc_mpag_mpa_cl
+    cl   <- exp(lcl + etalcl) * ACMPAG_CC^cov_acmpag_cc_cl * auc_mpag_mpa_ratio^cov_auc_mpag_mpa_cl
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka + etalka)
     q    <- exp(lq + etalq)

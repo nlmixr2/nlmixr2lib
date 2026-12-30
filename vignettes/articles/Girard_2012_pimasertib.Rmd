@@ -57,12 +57,12 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | (omitted)         | `THETA(10)` EMAX2 FIX 0 | TH 10 = 0     | source IF(PREVSCOR.GE.3) branch is `;`-commented out |
 | `led50` (7.69)    | `THETA(11)` LNED50   | TH 11 = 7.69E+00 | log ED50 (K-PD exposure units)       |
 | (omitted)         | `THETA(12)` CL exponent FIX 0 | TH 12 = 0 | source `(CL_IND/39.4)^THETA(12)` term collapses to 1 |
-| `e_hypert_logit` (0.539)   | `THETA(13)` Cov11_MHHY  | TH 13 = 5.39E-01  | logit shift, MHHY -> DIS_HYPERT |
-| `e_regi_bid_logit` (-0.399)| `THETA(14)` Cov13_BID   | TH 14 = -3.99E-01 | logit shift, BID -> REGI_BID |
-| `e_cmax_m1_logit` (0.000902)| `THETA(15)` COV17_CMAXM1 | TH 15 = 9.02E-04 | logit shift / (ng/mL), CMAXM1 -> CMAX_M1 |
+| `cov_hypert_logit` (0.539)   | `THETA(13)` Cov11_MHHY  | TH 13 = 5.39E-01  | logit shift, MHHY -> DIS_HYPERT |
+| `cov_regi_bid_logit` (-0.399)| `THETA(14)` Cov13_BID   | TH 14 = -3.99E-01 | logit shift, BID -> REGI_BID |
+| `cov_cmax_m1_logit` (0.000902)| `THETA(15)` COV17_CMAXM1 | TH 15 = 9.02E-04 | logit shift / (ng/mL), CMAXM1 -> CMAX_M1 |
 | `llambda` (-3.32) | `THETA(16)` LNLAMBDA | TH 16 = -3.32E+00 | log Weibull baseline-hazard scale    |
 | `lalpha` (0.232)  | `THETA(17)` LNALPHA  | TH 17 = 2.32E-01  | log Weibull shape                    |
-| `e_dose_haz` (0.00416) | `THETA(18)` BETA1 | TH 18 = 4.16E-03  | linear coefficient on DOSE in `exp(beta * DOSE)` hazard multiplier |
+| `cov_dose_haz` (0.00416) | `THETA(18)` BETA1 | TH 18 = 4.16E-03  | linear coefficient on DOSE in `exp(beta * DOSE)` hazard multiplier |
 | `etalogit` ~ 0.786 | `$OMEGA` ETA1       | OMEGA ETA1 = 7.86E-01 | shared eta on cumulative-logit shift (added to AA1 and AA2 alike) |
 | (omitted)         | `$OMEGA` ETA2 FIX 0  | OMEGA ETA2 = 0    | ETA2 on K, fixed at 0; no IIV on `kel` |
 

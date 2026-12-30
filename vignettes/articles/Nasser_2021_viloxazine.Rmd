@@ -53,9 +53,9 @@ carries an in-file comment naming its source; the table below collects them.
 | `lcl_nonmet` (CLL, viloxazine clearance) | log(0.87) L/h | Table 2; Figure 1 |
 | `lcl_met` (CLV, viloxazine metabolic clearance) | log(4.72) L/h at 36.35 kg | Table 2; Figure 1 |
 | `lcl_gluc` (CLM, 5-HVLX-gluc clearance) | log(6.75) L/h at 36.35 kg | Table 2; Figure 1 |
-| `e_wt_vc` (WT,V) | 0.78 | Table 2 |
-| `e_wt_cl_met` (WT,CLV) | 0.59 | Table 2 |
-| `e_wt_cl_gluc` (WT,CLM) | 0.70 | Table 2 |
+| `cov_wt_vc` (WT,V) | 0.78 | Table 2 |
+| `cov_wt_cl_met` (WT,CLV) | 0.59 | Table 2 |
+| `cov_wt_cl_gluc` (WT,CLM) | 0.70 | Table 2 |
 | `etalvc`, `etalcl_nonmet`, `etalka`, `etalcl_met`, `etalcl_gluc` | 0.10, 3.03, 0.17, 0.11, 0.08 (variances) | Table 2 'Random effect' |
 | `addSd`, `addSd_gluc` | 0.12 ug/mL | Table 2 'Residual error, Additive' |
 | `propSd`, `propSd_gluc` | 0.29 | Table 2 'Residual error, Proportional' |

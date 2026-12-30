@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_dose_reduction_adc_auc <- function() {
 
   ini({
     logit_ref <- -4.628; label("Logit of the probability of dose reduction at AUC_TISOTUMAB_ADC = 0 ug*day/mL (unitless)") # digitised from Figure S1Ba (fitted curve, slope fixed at the printed value; not printed)
-    e_auc_tisotumab_adc_logit <- 0.05; label("Log-odds of dose reduction per ug*day/mL increase in Cycle-1 tisotumab vedotin (ADC) AUC (1/(ug*day/mL))") # Passey 2023 Table 1, 'dose reduction' base model: coefficient 0.050 (SE 0.014, p <0.0005); full covariate model 0.046 (SE 0.017, p = 0.006) not packaged
+    cov_auc_tisotumab_adc_logit <- 0.05; label("Log-odds of dose reduction per ug*day/mL increase in Cycle-1 tisotumab vedotin (ADC) AUC (1/(ug*day/mL))") # Passey 2023 Table 1, 'dose reduction' base model: coefficient 0.050 (SE 0.014, p <0.0005); full covariate model 0.046 (SE 0.017, p = 0.006) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_dose_reduction_adc_auc <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_dose_reduction <- logit_ref + e_auc_tisotumab_adc_logit * AUC_TISOTUMAB_ADC
+    logit_dose_reduction <- logit_ref + cov_auc_tisotumab_adc_logit * AUC_TISOTUMAB_ADC
     prob_dose_reduction <- expit(logit_dose_reduction)
     prob_dose_reduction ~ add(addSd_prob_dose_reduction)
   })

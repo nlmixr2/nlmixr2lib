@@ -161,17 +161,17 @@ Du_2025_repotrectinib_teae_grade3 <- function() {
     # No baseline hazard (Cox model; relative hazard only), no IIV, no
     # residual error, no observation endpoint.
     # ==================================================================
-    e_cav_haz          <- 0.0001849 ; label("Log hazard ratio per ng/mL of Cavgc (mL/ng)")  # Du 2025 Table S14 Gr3+ TEAEs 'Repo cumulative half- daily Cavg [ng/mL]' 0.0001849, SE 0.0005115; HR 1 (0.9992, 1.001)
-    e_age_haz          <- 0.009629 ; label("Log hazard ratio per year of age (1/year)")  # Du 2025 Table S14 Gr3+ TEAEs 'Age [yr]' 0.009629, SE 0.005455; HR 1.01 (0.9989, 1.021)
-    e_wt_haz           <- 0.006839 ; label("Log hazard ratio per kg of baseline body weight (1/kg)")  # Du 2025 Table S14 Gr3+ TEAEs 'Body Weight [kg]' 0.006839, SE 0.004668; HR 1.007 (0.9977, 1.016)
-    e_male_haz         <- 0.293 ; label("Log hazard ratio, male vs female (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Sex [Male:Female]' 0.293, SE 0.1462; HR 1.34 (1.007, 1.785)
-    e_race_asian_haz   <- -0.3985 ; label("Log hazard ratio, Asian vs White (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Race [Asian:White]' -0.3985, SE 0.171; HR 0.6713 (0.4801, 0.9387)
-    e_race_other_haz   <- -0.2611 ; label("Log hazard ratio, other race vs White (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Race [Others:White]' -0.2611, SE 0.2379; HR 0.7702 (0.4831, 1.228)
-    e_ecog0_haz        <- -0.5658 ; label("Log hazard ratio, ECOG performance status 0 vs 1 (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Baseline Performance Status [0:1]' -0.5658, SE 0.1502; HR 0.5679 (0.4231, 0.7623)
-    e_tki_naive_haz    <- 0.08432 ; label("Log hazard ratio, TKI-naive vs TKI-pretreated (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'TKI-pretreatment [TKI-Naive:TKI pretreated]' 0.08432, SE 0.1471; HR 1.088 (0.8155, 1.451)
-    e_tum_ntrk_mut_haz <- 0.1689 ; label("Log hazard ratio, NTRK-fusion-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Genetic mutation [NTRK:ROS1]' 0.1689, SE 0.2357; HR 1.184 (0.7459, 1.879)
-    e_tum_alk_mut_haz  <- 0.4193 ; label("Log hazard ratio, ALK-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Genetic mutation [ALK:ROS1]' 0.4193, SE 0.2922; HR 1.521 (0.8577, 2.697)
-    e_tumtp_other_haz  <- -0.01987 ; label("Log hazard ratio, non-NSCLC vs NSCLC tumor type (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Tumor type [Others:NSCLC]' -0.01987, SE 0.2645; HR 0.9803 (0.5837, 1.646)
+    cov_cav_haz          <- 0.0001849 ; label("Log hazard ratio per ng/mL of Cavgc (mL/ng)")  # Du 2025 Table S14 Gr3+ TEAEs 'Repo cumulative half- daily Cavg [ng/mL]' 0.0001849, SE 0.0005115; HR 1 (0.9992, 1.001)
+    cov_age_haz          <- 0.009629 ; label("Log hazard ratio per year of age (1/year)")  # Du 2025 Table S14 Gr3+ TEAEs 'Age [yr]' 0.009629, SE 0.005455; HR 1.01 (0.9989, 1.021)
+    cov_wt_haz           <- 0.006839 ; label("Log hazard ratio per kg of baseline body weight (1/kg)")  # Du 2025 Table S14 Gr3+ TEAEs 'Body Weight [kg]' 0.006839, SE 0.004668; HR 1.007 (0.9977, 1.016)
+    cov_male_haz         <- 0.293 ; label("Log hazard ratio, male vs female (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Sex [Male:Female]' 0.293, SE 0.1462; HR 1.34 (1.007, 1.785)
+    cov_race_asian_haz   <- -0.3985 ; label("Log hazard ratio, Asian vs White (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Race [Asian:White]' -0.3985, SE 0.171; HR 0.6713 (0.4801, 0.9387)
+    cov_race_other_haz   <- -0.2611 ; label("Log hazard ratio, other race vs White (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Race [Others:White]' -0.2611, SE 0.2379; HR 0.7702 (0.4831, 1.228)
+    cov_ecog0_haz        <- -0.5658 ; label("Log hazard ratio, ECOG performance status 0 vs 1 (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Baseline Performance Status [0:1]' -0.5658, SE 0.1502; HR 0.5679 (0.4231, 0.7623)
+    cov_tki_naive_haz    <- 0.08432 ; label("Log hazard ratio, TKI-naive vs TKI-pretreated (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'TKI-pretreatment [TKI-Naive:TKI pretreated]' 0.08432, SE 0.1471; HR 1.088 (0.8155, 1.451)
+    cov_tum_ntrk_mut_haz <- 0.1689 ; label("Log hazard ratio, NTRK-fusion-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Genetic mutation [NTRK:ROS1]' 0.1689, SE 0.2357; HR 1.184 (0.7459, 1.879)
+    cov_tum_alk_mut_haz  <- 0.4193 ; label("Log hazard ratio, ALK-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Genetic mutation [ALK:ROS1]' 0.4193, SE 0.2922; HR 1.521 (0.8577, 2.697)
+    cov_tumtp_other_haz  <- -0.01987 ; label("Log hazard ratio, non-NSCLC vs NSCLC tumor type (unitless)")  # Du 2025 Table S14 Gr3+ TEAEs 'Tumor type [Others:NSCLC]' -0.01987, SE 0.2645; HR 0.9803 (0.5837, 1.646)
   })
 
   model({
@@ -182,17 +182,17 @@ Du_2025_repotrectinib_teae_grade3 <- function() {
     isEcog0   <- 1 - ECOG_GE1
     isTkiNaive <- 1 - PRIOR_TKI
 
-    lhr <- e_cav_haz * CAV +
-      e_age_haz * (AGE - 56) +
-      e_wt_haz * (WT - 69) +
-      e_male_haz * isMale +
-      e_race_asian_haz * RACE_ASIAN +
-      e_race_other_haz * RACE_OTHER +
-      e_ecog0_haz * isEcog0 +
-      e_tki_naive_haz * isTkiNaive +
-      e_tum_ntrk_mut_haz * TUM_NTRK_MUT +
-      e_tum_alk_mut_haz * TUM_ALK_MUT +
-      e_tumtp_other_haz * TUMTP_OTHER
+    lhr <- cov_cav_haz * CAV +
+      cov_age_haz * (AGE - 56) +
+      cov_wt_haz * (WT - 69) +
+      cov_male_haz * isMale +
+      cov_race_asian_haz * RACE_ASIAN +
+      cov_race_other_haz * RACE_OTHER +
+      cov_ecog0_haz * isEcog0 +
+      cov_tki_naive_haz * isTkiNaive +
+      cov_tum_ntrk_mut_haz * TUM_NTRK_MUT +
+      cov_tum_alk_mut_haz * TUM_ALK_MUT +
+      cov_tumtp_other_haz * TUMTP_OTHER
 
     hr <- exp(lhr)
   })

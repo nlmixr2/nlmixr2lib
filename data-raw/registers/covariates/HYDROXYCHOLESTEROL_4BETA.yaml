@@ -18,7 +18,7 @@ source_aliases:
   note: '`OH_cholesterol_24h` -- Wickramasinghe 2026 Table 3.'
   from: bullet
 example_models: Wickramasinghe_2026_ribociclib.R
-notes: 'Reference: Wickramasinghe 2026 enters it uncentred in an exponential, `exp(e_hydroxycholesterol_4beta_cl_met
+notes: 'Reference: Wickramasinghe 2026 enters it uncentred in an exponential, `exp(cov_hydroxycholesterol_4beta_cl_met
   * HYDROXYCHOLESTEROL_4BETA)`. Reference value observed: 0.05248 umol/L (Wickramasinghe
   2026, population median of the on-treatment 24 h value quoted in the Table 2 footnote).
   Spelled out, locant last, per the maintainers'' preference for spelled-out canonical

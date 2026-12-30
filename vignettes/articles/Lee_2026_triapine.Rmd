@@ -65,8 +65,8 @@ The same information is available programmatically via
 | `lq` | log(12.6) L/h | Table 2 Q (70 kg) |
 | `lvp` | log(65.5) L | Table 2 Vp (70 kg) |
 | `logitfdepot` | logit(0.76) | Table 2 F; logit-normal F, Methods 'Estimation methods' equation |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'Covariate PK Model' allometric equation; Methods S1 `wtcl`, `wtv` |
-| `e_smoke_cl` | 0.38 | Table 2 Effect_smoker; Results smoking equation `P = Ppop * (1 + beta * smoking status)` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods 'Covariate PK Model' allometric equation; Methods S1 `wtcl`, `wtv` |
+| `cov_smoke_cl` | 0.38 | Table 2 Effect_smoker; Results smoking equation `P = Ppop * (1 + beta * smoking status)` |
 | `d/dt(effect) <- ke0 * (Cc - effect)` | n/a | Methods ke0 equation; Methods S2 `Ceff'` |
 | `methb <- e0 * (1 + emax * effect^hill / (ec50^hill + effect^hill))` | n/a | Methods effect equation; Methods S2 `@vars` |
 | `lke0` | log(0.36) 1/h | Table 2 ke0 |

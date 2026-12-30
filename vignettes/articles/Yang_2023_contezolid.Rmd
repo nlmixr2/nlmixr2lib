@@ -58,7 +58,7 @@ str(readModelDb("Yang_2023_contezolid")()$population)
 | `lvp` (V2) | log(5.95) L | Table S3 'V2' 5.95 L; formula 2 |
 | `lcl` (CL) | log(14.83) L/h | Table S3 'CL' 14.83 L/hr; formula 3 |
 | `lq` (Q) | log(1.39) L/h | Table S3 'Q' 1.39 L/hr; formula 4 |
-| `e_wt_cl` | 0.86 | Table S3 'CLWT' 0.86; formula 3 `(WT/median(WT))^0.86` |
+| `cov_wt_cl` | 0.86 | Table S3 'CLWT' 0.86; formula 3 `(WT/median(WT))^0.86` |
 | WT reference | 60 kg | not printed; see Assumptions |
 | `etalvc` | 0.21 | Table S3 'V' Omega |
 | `etalvp` | 0.08 | Table S3 'V2' Omega |

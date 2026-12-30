@@ -135,10 +135,10 @@ DominguezMore_2024_rutin_human <- function() {
     # Allometric exponents b of Eq. 6, per arm and per parameter (Table 5,
     # "b Exponent" column). Fixed: read off a two-species regression, with no
     # reported uncertainty.
-    e_wt_vc_purerutin <- fixed(0.8) ; label("Allometric weight exponent on V, pure rutin (unitless)")           # Table 5: b = 0.8 for V RUT
-    e_wt_vc_extract   <- fixed(0.9) ; label("Allometric weight exponent on V, rutin in extract (unitless)")     # Table 5: b = 0.9 for V EXT
-    e_wt_cl_purerutin <- fixed(0.9) ; label("Allometric weight exponent on Cl, pure rutin (unitless)")          # Table 5: b = 0.9 for Cl RUT
-    e_wt_cl_extract   <- fixed(1.2) ; label("Allometric weight exponent on Cl, rutin in extract (unitless)")    # Table 5: b = 1.2 for Cl EXT
+    cov_wt_vc_purerutin <- fixed(0.8) ; label("Allometric weight exponent on V, pure rutin (unitless)")           # Table 5: b = 0.8 for V RUT
+    cov_wt_vc_extract   <- fixed(0.9) ; label("Allometric weight exponent on V, rutin in extract (unitless)")     # Table 5: b = 0.9 for V EXT
+    cov_wt_cl_purerutin <- fixed(0.9) ; label("Allometric weight exponent on Cl, pure rutin (unitless)")          # Table 5: b = 0.9 for Cl RUT
+    cov_wt_cl_extract   <- fixed(1.2) ; label("Allometric weight exponent on Cl, rutin in extract (unitless)")    # Table 5: b = 1.2 for Cl EXT
 
     # No between-subject variability and no residual error are reported for
     # the allometric projection -- it is a deterministic scaling of typical
@@ -153,15 +153,15 @@ DominguezMore_2024_rutin_human <- function() {
     # ----------------------------------------------------------------------
     lvc70   <- lvc_purerutin     * (1 - FORM_RUTIN_EXTRACT) + lvc_extract     * FORM_RUTIN_EXTRACT
     lcl70   <- lcl_purerutin     * (1 - FORM_RUTIN_EXTRACT) + lcl_extract     * FORM_RUTIN_EXTRACT
-    e_wt_vc <- e_wt_vc_purerutin * (1 - FORM_RUTIN_EXTRACT) + e_wt_vc_extract * FORM_RUTIN_EXTRACT
-    e_wt_cl <- e_wt_cl_purerutin * (1 - FORM_RUTIN_EXTRACT) + e_wt_cl_extract * FORM_RUTIN_EXTRACT
+    cov_wt_vc <- cov_wt_vc_purerutin * (1 - FORM_RUTIN_EXTRACT) + cov_wt_vc_extract * FORM_RUTIN_EXTRACT
+    cov_wt_cl <- cov_wt_cl_purerutin * (1 - FORM_RUTIN_EXTRACT) + cov_wt_cl_extract * FORM_RUTIN_EXTRACT
 
     # ----------------------------------------------------------------------
     # 2. Allometry, Eq. 6 (Y = a * W^b), re-anchored at the 70 kg reference
     #    so that WT = 70 returns Table 5's human column exactly.
     # ----------------------------------------------------------------------
-    vc <- exp(lvc70) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl70) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc70) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl70) * (WT / 70)^cov_wt_cl
 
     kel <- cl / vc
 

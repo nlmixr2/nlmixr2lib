@@ -18,8 +18,8 @@ source_aliases:
 example_models: Jorga_2000_tolcapone_fluctuators.R
 notes: 'Sibling of `DOSE_50MG` and `DOSE_70MG`; member of the `DOSE_<N>MG` family
   of dose-level indicators. Jorga 2000 uses the indicator subject-level on the central
-  and peripheral volumes of distribution: `(1 + e_dose_400mg_vc_vp * DOSE_400MG)`
-  with `e_dose_400mg_vc_vp = +0.40` (V is 140% of the 200 mg reference at the 400
+  and peripheral volumes of distribution: `(1 + cov_dose_400mg_vc_vp * DOSE_400MG)`
+  with `cov_dose_400mg_vc_vp = +0.40` (V is 140% of the 200 mg reference at the 400
   mg t.i.d. arm). The dose-dependent V was an empirical finding in the fluctuator
   cohort that the authors could not confirm in the nonfluctuator cohort (only 200
   and 400 mg arms were enrolled there); the effect plausibly reflects a few high-V

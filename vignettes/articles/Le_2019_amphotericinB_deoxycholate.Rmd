@@ -86,7 +86,7 @@ in-file comment pointing at its source location. They are collected here.
 | `d/dt(cfu)` | n/a | Equation 1: `dN/dt = -Kkillmax * C^H / (C^H + C50k^H) * N`, with `C = X(1)/Vc` |
 | `cfu(0)` | n/a | Materials and Methods: initial condition is the fungal density just before amphotericin B; Table 4 `IC` |
 | `lcl` | `log(0.320)` | Table 3, `Intercept (liters/h)` mean |
-| `e_wt_cl` | `0.048` | Table 3, `Slope` mean (L/h/kg) |
+| `cov_wt_cl` | `0.048` | Table 3, `Slope` mean (L/h/kg) |
 | `lvc` | `log(23.907)` | Table 3, `Vc (liters)` mean |
 | `lk12` | `log(8.996)` | Table 3, `Kcp (h-1)` mean |
 | `lk21` | `log(4.237)` | Table 3, `Kpc (h-1)` mean |
@@ -95,7 +95,7 @@ in-file comment pointing at its source location. They are collected here.
 | `lec50` | `log(0.016)` | Table 4, `C50k (mg/liter)` mean |
 | `lrbase` | `log(4318.564)` | Table 4, `IC (no. of CFU/ml)` mean |
 | `etalcl` | `1.03164` | Table 3, intercept SD 0.430: `log(1 + (0.430/0.320)^2)` |
-| `etae_wt_cl` | `0.131576` | Table 3, slope SD 0.018: `log(1 + (0.018/0.048)^2)` |
+| `etacov_wt_cl` | `0.131576` | Table 3, slope SD 0.018: `log(1 + (0.018/0.048)^2)` |
 | `etalvc` | `0.288889` | Table 3, Vc SD 13.836: `log(1 + (13.836/23.907)^2)` |
 | `etalk12` | `1.10801` | Table 3, Kcp SD 12.812: `log(1 + (12.812/8.996)^2)` |
 | `etalk21` | `1.51901` | Table 3, Kpc SD 8.003: `log(1 + (8.003/4.237)^2)` |
@@ -232,7 +232,7 @@ sim_med <- rxode2::rxSolve(
   ui_typ,
   events = ev_typ, returnType = "data.frame",
   params = c(
-    lcl = log(p_median$cl_int), e_wt_cl = p_median$cl_slope, lvc = log(p_median$vc),
+    lcl = log(p_median$cl_int), cov_wt_cl = p_median$cl_slope, lvc = log(p_median$vc),
     lk12 = log(p_median$kcp), lk21 = log(p_median$kpc)
   )
 )

@@ -76,12 +76,12 @@ Bisaso_2014_albumin <- function() {
     label("First-order plasma albumin elimination rate constant K; half-life 20.6 d (1/day)") # Bisaso 2014 Table 2 / Table 3 'K (1/day) ... FIX' and Methods 'Data analysis' (fixed to literature value, half-life 20.6 d)
 
     # ----- Covariate effects on Q0 (multiplicative, linear on natural scale) -----
-    # Encoded as Q0 = exp(lq0) * (1 + e_tb_pos_q0 * TB_POS) * (1 + e_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
+    # Encoded as Q0 = exp(lq0) * (1 + cov_tb_pos_q0 * TB_POS) * (1 + cov_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
     # so that TB_POS = 0 and SNP_ABCB1_RS1045642 = 0 reproduce exp(lq0) = 0.1248.
-    e_tb_pos_q0            <- -0.308
+    cov_tb_pos_q0            <- -0.308
     label("Multiplicative shift on Q0 for TB co-infection (fraction)")
     # Bisaso 2014 derived from Table 3: 0.0864 / 0.1248 - 1 = -0.308 (paper text frames the same effect as a 44.2% reduction relative to the TB-HIV cohort)
-    e_snp_abcb1_rs1045642_q0 <- 0.167
+    cov_snp_abcb1_rs1045642_q0 <- 0.167
     label("Multiplicative shift on Q0 for ABCB1 c.3435C>T (rs1045642) carriage (fraction)")
     # Bisaso 2014 derived from Table 3: 0.1008 / 0.0864 - 1 = +0.167 (paper text reports as a 16% increase)
 
@@ -101,8 +101,8 @@ Bisaso_2014_albumin <- function() {
   model({
     # ----- Typical-value parameters (paper symbols on natural scale) -----
     # Q0 with multiplicative TB and ABCB1 effects.
-    q0_typ  <- exp(lq0) * (1 + e_tb_pos_q0 * TB_POS) *
-      (1 + e_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
+    q0_typ  <- exp(lq0) * (1 + cov_tb_pos_q0 * TB_POS) *
+      (1 + cov_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)
     qss_typ <- exp(lqss)
     R_typ   <- exp(lk_baseline_steady_state)
     kel       <- exp(lkel)

@@ -167,8 +167,8 @@ Dunlap_2025_tacrolimus <- function() {
     # ----- Allometric exponents (fixed at theoretical values) -----
     # Dunlap 2025 Table 2 RCM: TVV1/F~TBW = 1 (FIX), TVCL/F~TBW = 0.75 (FIX),
     # TVV2/F~TBW = 1 (FIX), TVQ/F~TBW = 0.75 (FIX); reference 70 kg.
-    e_wt_cl_q   <- fixed(0.75);  label("Allometric exponent of (TBW/70) on CL/F and Q/F (unitless)")  # Dunlap 2025 Table 2 RCM allometry on CL/F and Q/F (FIX)
-    e_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent of (TBW/70) on V1/F and V2/F (unitless)")  # Dunlap 2025 Table 2 RCM allometry on V1/F and V2/F (FIX)
+    cov_wt_cl_q   <- fixed(0.75);  label("Allometric exponent of (TBW/70) on CL/F and Q/F (unitless)")  # Dunlap 2025 Table 2 RCM allometry on CL/F and Q/F (FIX)
+    cov_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent of (TBW/70) on V1/F and V2/F (unitless)")  # Dunlap 2025 Table 2 RCM allometry on V1/F and V2/F (FIX)
 
     # ----- Covariate effects on CL/F (Dunlap 2025 Eq. 6 / Table 2 RCM column) -----
     # Eq. 6: CL/F_i = TVCL/F * (TBW/70)^0.75 * (TVCL/F~RIC)^RIC *
@@ -178,8 +178,8 @@ Dunlap_2025_tacrolimus <- function() {
     # is 1). In log-domain notation: theta_RIC = log(0.63), theta_IM_or_NM =
     # log(2.14). Reference category is MAC (RIC = 0) and CYP3A5 PM
     # (CYP3A5_EXPR = 0).
-    e_cyp3a5_expr_cl <- 2.14;  label("CYP3A5 IM or NM multiplicative factor on CL/F; expressers have ~114% higher CL/F than PM (unitless)")  # Dunlap 2025 Table 2 RCM TVCL/F~CYP3A5 IM or NM = 2.14 [95% CI 1.67-2.74]
-    e_hct_cond_ric_cl    <- 0.63;  label("Reduced-intensity-conditioning multiplicative factor on CL/F; RIC have ~37% lower CL/F than MAC (unitless)")  # Dunlap 2025 Table 2 RCM TVCL/F~RIC = 0.63 [95% CI 0.51-0.77]
+    cov_cyp3a5_expr_cl <- 2.14;  label("CYP3A5 IM or NM multiplicative factor on CL/F; expressers have ~114% higher CL/F than PM (unitless)")  # Dunlap 2025 Table 2 RCM TVCL/F~CYP3A5 IM or NM = 2.14 [95% CI 1.67-2.74]
+    cov_hct_cond_ric_cl    <- 0.63;  label("Reduced-intensity-conditioning multiplicative factor on CL/F; RIC have ~37% lower CL/F than MAC (unitless)")  # Dunlap 2025 Table 2 RCM TVCL/F~RIC = 0.63 [95% CI 0.51-0.77]
 
     # ----- Inter-individual variability -----
     # Dunlap 2025 Table 2 RCM IIV reported as %CV: V1/F 95%, CL/F 55%, V2/F 66%.
@@ -204,8 +204,8 @@ Dunlap_2025_tacrolimus <- function() {
 
   model({
     # ----- 1. Derived covariate terms -----
-    wt_cl_q  <- (WT / 70) ^ e_wt_cl_q
-    wt_vc_vp <- (WT / 70) ^ e_wt_vc_vp
+    wt_cl_q  <- (WT / 70) ^ cov_wt_cl_q
+    wt_vc_vp <- (WT / 70) ^ cov_wt_vc_vp
 
     # ----- 2. Individual PK parameters -----
     # Reference subject: 70 kg, CYP3A5 PM (CYP3A5_EXPR = 0), MAC (HCT_COND_RIC = 0).
@@ -214,8 +214,8 @@ Dunlap_2025_tacrolimus <- function() {
     # indicator is 1, reproducing Dunlap 2025 Eq. 6 directly.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * wt_cl_q *
-          e_cyp3a5_expr_cl ^ CYP3A5_EXPR *
-          e_hct_cond_ric_cl    ^ HCT_COND_RIC
+          cov_cyp3a5_expr_cl ^ CYP3A5_EXPR *
+          cov_hct_cond_ric_cl    ^ HCT_COND_RIC
     vc <- exp(lvc + etalvc) * wt_vc_vp
     q  <- exp(lq)            * wt_cl_q
     vp <- exp(lvp + etalvp) * wt_vc_vp

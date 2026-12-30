@@ -68,14 +68,14 @@ of the article prints the same values rounded.
 | `lka` (fixed) | 3.113 1/h | Suppl. Material 3 THETA(3) '3.113 FIX'; Table 2 '3.11' |
 | `lfdepot` (fixed) | 0.759 | Suppl. Material 3 THETA(6) '0.759 FIX'; Table 2 '0.76' |
 | `ld1` (fixed) | 1.148 h | Suppl. Material 3 THETA(7) '1.148 FIX'; Table 2 '1.15' |
-| `e_wt_cl_q` | 0.510816 | Suppl. Material 3 THETA(10); Table 2 '0.51' |
-| `e_wt_vc_vp` | 1.16048 | Suppl. Material 3 THETA(11); Table 2 '1.16' |
+| `cov_wt_cl_q` | 0.510816 | Suppl. Material 3 THETA(10); Table 2 '0.51' |
+| `cov_wt_vc_vp` | 1.16048 | Suppl. Material 3 THETA(11); Table 2 '1.16' |
 | `etalcl` variance | 0.0579272 | Suppl. Material 3 $OMEGA(1,1); Table 2 '24.4 CV%' |
 | `etalka` variance (fixed) | 2.329 | Suppl. Material 3 $OMEGA(3,3) '2.329 FIX'; Table 2 '305 CV%' |
 | `propSd` | 0.243581 | Suppl. Material 3 THETA(8); Table 2 '24.4%' |
-| `CL = CL_pop (WT/75)^e_wt_cl_q exp(etalcl)` | | Suppl. Material 3 $PK; Table 2 footnote |
-| `Q = Q_pop (WT/75)^e_wt_cl_q` | | Suppl. Material 3 $PK |
-| `Vc, Vp = V_pop (WT/75)^e_wt_vc_vp` | | Suppl. Material 3 $PK |
+| `CL = CL_pop (WT/75)^cov_wt_cl_q exp(etalcl)` | | Suppl. Material 3 $PK; Table 2 footnote |
+| `Q = Q_pop (WT/75)^cov_wt_cl_q` | | Suppl. Material 3 $PK |
+| `Vc, Vp = V_pop (WT/75)^cov_wt_vc_vp` | | Suppl. Material 3 $PK |
 | Zero-order input of duration D1 into the depot, then first-order ka | | Suppl. Material 3 (ADVAN4 TRANS4, D1 = THETA(7)); Results |
 | `Cc = central / vc * 1000` (ng/mL) | | Suppl. Material 3 `S2 = V2/1000` |
 | Proportional residual error | | Suppl. Material 3 $ERROR (additive THETA(9) '0 FIX') |

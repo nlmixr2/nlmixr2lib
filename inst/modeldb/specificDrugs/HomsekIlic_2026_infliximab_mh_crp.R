@@ -81,8 +81,8 @@ HomsekIlic_2026_infliximab_mh_crp <- function() {
 
     # ---- Landmark logistic model of mucosal healing (Table 6) ----
     logit_ref <- 4.12; label("Logit of the probability of mucosal healing at CL = 0 for CRP category 1 (< 0.3 mg/L) (unitless)") # Digitised from Figure 2d; intercept not printed
-    e_cl_logit <- -7.33; label("Log-odds of mucosal healing per 1 L/day increase in individual infliximab clearance (unitless)") # Digitised from Figure 2d, slope shared by the five category curves; not printed
-    e_crp_logit <- -0.0958; label("Log-odds shift per one-step increase in CRP category score (unitless)") # Digitised from Figure 2d, equal spacing of categories 1-5; Table 6 p = 0.648
+    cov_cl_logit <- -7.33; label("Log-odds of mucosal healing per 1 L/day increase in individual infliximab clearance (unitless)") # Digitised from Figure 2d, slope shared by the five category curves; not printed
+    cov_crp_logit <- -0.0958; label("Log-odds shift per one-step increase in CRP category score (unitless)") # Digitised from Figure 2d, equal spacing of categories 1-5; Table 6 p = 0.648
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
     # placeholder residual only lets nlmixr2 accept the model for simulation.
@@ -112,7 +112,7 @@ HomsekIlic_2026_infliximab_mh_crp <- function() {
     if (CRP >= 1) crp_cat <- 3
     if (CRP >= 10) crp_cat <- 4
     if (CRP > 50) crp_cat <- 5
-    logit_mh <- logit_ref + e_cl_logit * cl + e_crp_logit * (crp_cat - 1)
+    logit_mh <- logit_ref + cov_cl_logit * cl + cov_crp_logit * (crp_cat - 1)
     prob_endorem <- expit(logit_mh)
     prob_endorem ~ add(addSd_prob_endorem)
   })

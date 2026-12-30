@@ -60,29 +60,29 @@ table collects them in one place.
 | Two-compartment PK, `Conc = q1 / V` | -- | De Carlo 2026 Eq. S1.1 |
 | `lcl_nonrenal` (CL intercept) | 115.5 mL/min (fixed) | Eq. S1.1; Ekhart 2006 Results, model 4 equation |
 | `cl_renal_fraction` | 0.212 (fixed) | Eq. S1.1; Ekhart 2006 Results |
-| `e_sexf_cl_renal` | 0.736 (fixed) | Eq. S1.1 `0.736^Gender`, Gender = 1 if female |
+| `cov_sexf_cl_renal` | 0.736 (fixed) | Eq. S1.1 `0.736^Gender`, Gender = 1 if female |
 | `lvc` | 16.3 L (fixed) | Ekhart 2006 Table 2 |
 | `lk12` | 0.104 1/h (fixed) | Ekhart 2006 Table 2 |
 | `lk21` | 0.171 1/h (fixed) | Ekhart 2006 Table 2 |
 | Friberg chain, `ktr = kprol = kcirc = 4 / MTT`, `Edrug = Slope * Conc` | -- | Eq. S1.2; Methods 2.2 |
 | Covariate model | -- | Eq. S2.1 |
 | `lcirc0_plt` | 293 10^9/L | Table 2 |
-| `e_tumtp_esophagogastric_circ0_plt` | -0.16 | Table 2 |
-| `e_alb_circ0_plt` | -0.503 | Table 2 |
+| `cov_tumtp_esophagogastric_circ0_plt` | -0.16 | Table 2 |
+| `cov_alb_circ0_plt` | -0.503 | Table 2 |
 | `lmtt_plt` | 6.27 day | Table 2 |
-| `e_conmed_paclitaxel_mtt_plt` | 0.306 | Table 2 |
+| `cov_conmed_paclitaxel_mtt_plt` | 0.306 | Table 2 |
 | `lgamma_plt` | 0.188 | Table 2 |
 | `lslope_plt` | 0.282 L/mg | Table 2 |
-| `e_cycle_slope_plt` | 0.756 | Table 2; Eq. S2.1 `(1 + beta * Treat.Cycle)` |
-| `e_alb_slope_plt` | -0.26 | Table 2 |
-| `e_conmed_paclitaxel_slope_plt` | -0.562 | Table 2 |
+| `cov_cycle_slope_plt` | 0.756 | Table 2; Eq. S2.1 `(1 + beta * Treat.Cycle)` |
+| `cov_alb_slope_plt` | -0.26 | Table 2 |
+| `cov_conmed_paclitaxel_slope_plt` | -0.562 | Table 2 |
 | `lcirc0_anc` | 5.16 10^9/L | Table 2 |
-| `e_alb_circ0_anc` | -0.471 | Table 2 |
-| `e_conmed_pemetrexed_circ0_anc` | 0.355 | Table 2 |
+| `cov_alb_circ0_anc` | -0.471 | Table 2 |
+| `cov_conmed_pemetrexed_circ0_anc` | 0.355 | Table 2 |
 | `lmtt_anc` | 6.24 day | Table 2 |
 | `lgamma_anc` | 0.074 | Table 2 |
 | `lslope_anc` | 0.509 L/mg | Table 2 |
-| `e_crcl_slope_anc` | -0.602 | Table 2 |
+| `cov_crcl_slope_anc` | -0.602 | Table 2 |
 | IIV SDs (omega) | 0.268, 0.190, 0.358, 0.547 (PLT); 0.326, 0.322, 0.626, 0.624 (NT) | Table 2 |
 | Correlations | rho(Circ0PLT, Circ0NT) = 0.440; rho(SlopeNT, gammaNT) = 0.725 | Table 2 |
 | `addSd_PLT`, `propSd_PLT` | 5.92 10^9/L, 0.218 | Table 2 |

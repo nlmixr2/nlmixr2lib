@@ -106,15 +106,15 @@ below collects them in one place for review.
 | `lvc` -> V2/F = 2230 L at 20 kg | log(2230) | Table 2 (%RSE 6.59) |
 | `lvp` -> V3/F = 3230 L at 20 kg, 7 yr | log(3230) | Table 2 (%RSE 15.0) |
 | `lq`  -> Q/F = 804 L/day at 20 kg | log(804) | Table 2 (%RSE 11.2) |
-| `e_age_vp` -> 0.624 power exponent on AGE/7 affecting V3/F | 0.624 | Table 2 (theta_6, %RSE 38.6); Results p. 1454 |
-| `e_form_granule_ka` -> 1.63 additive-multiplier on tablet Ka | 1.63 | Table 2 (theta_7, %RSE 37.8); Results p. 1454 |
+| `cov_age_vp` -> 0.624 power exponent on AGE/7 affecting V3/F | 0.624 | Table 2 (theta_6, %RSE 38.6); Results p. 1454 |
+| `cov_form_granule_ka` -> 1.63 additive-multiplier on tablet Ka | 1.63 | Table 2 (theta_7, %RSE 37.8); Results p. 1454 |
 | IIV `var(etalcl)` | 0.166 (CV 40.7%) | Table 2 (%RSE 26.7) |
 | IIV `var(etalvc)` | 0.993 (CV 99.6%) | Table 2 (%RSE 8.76) |
 | IIV `var(etalvp)` | 0.256 (CV 50.6%) | Table 2 (%RSE 48.4) |
 | IIV `var(etalka)` | 0.433 (CV 65.8%) | Table 2 (%RSE 26.6) |
 | No IIV on Q/F | n/a | Results p. 1454 ("The IIV on Q/F was fixed to zero, as the estimates could not be obtained with good precision") |
 | Diagonal Omega (no IIV correlations) | n/a | Methods p. 1453 ("Attempts were made to incorporate a full variance-covariance matrix; however, successful convergence with plausible parameter estimates could not be attained") |
-| Residual `propSd` | sqrt(0.195) = 0.4416 | Table 2 (RV variance = 0.195, %RSE 12.1; log-additive in source -> proportional in linear nlmixr2) |
+| Residual `expSd` | sqrt(0.195) = 0.4416 | Table 2 (RV variance = 0.195, %RSE 12.1; log-additive, `lnorm()`) |
 | Mean elimination half-life | 12.3 days | Results p. 1454 |
 
 # Virtual cohort
@@ -451,7 +451,7 @@ comparison <- tibble::tibble(
   ),
   `Simulated (typical 20 kg, 7 yr, reference subject)` = c(
     sprintf("%.1f", t_half_d),
-    "2.63 (encoded directly via `e_form_granule_ka`)"
+    "2.63 (encoded directly via `cov_form_granule_ka`)"
   )
 )
 knitr::kable(comparison,
@@ -495,20 +495,14 @@ half-life and the formulation Ka ratio.
   in Ayyoub 2016 Table 2 and are wrapped in `fixed()` in the packaged
   `ini()`.
 
-* **Residual-error mapping.** Ayyoub 2016 fits blood pyronaridine
+* **Residual error.** Ayyoub 2016 fits blood pyronaridine
   concentrations as natural logarithms with additive residual on the
   log scale (Methods p. 1453: model "ln Cij = ln Cpred,ij + eps_ij"
   applied to the natural-log-transformed data of the immediately
   preceding paragraph). Table 2 reports residual variability as a
-  log-scale variance sigma^2 = 0.195 (no %CV column). By the standing
-  convention in `inst/references/parameter-names.md`, NONMEM
-  additive-on-log-scale residual maps to nlmixr2 proportional residual
-  in linear space, with `propSd = sqrt(sigma^2) = sqrt(0.195) = 0.4416`
-  (the SD on the log scale equals the CV in linear space to first
-  order). The exact mapping `propSd = sqrt(exp(0.195) - 1) = 0.464` is
-  about 5% larger than the linear approximation; the published Table 2
-  RSE on sigma is 12.1%, so the approximation is within the published
-  precision.
+  log-scale variance sigma^2 = 0.195 (no %CV column), encoded as
+  `Cc ~ lnorm(expSd)` with `expSd = sqrt(0.195) = 0.4416`.
+
 
 * **No IIV on Q/F.** The source paper held the IIV variance on the
   intercompartmental clearance Q/F to zero, on the grounds that "the

@@ -217,16 +217,16 @@ Ding_2024_amodiaquine <- function() {
     # respectively". Retained even though it slightly worsened the fit
     # (Results: delta-OFV = 35.2) because pregnant and non-pregnant women
     # are expected to differ systematically in weight.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F AQ, CL/F DEAQ, Q/F DEAQ (unitless)")
     # Ding 2024 Methods, Equation 2: clearance power = 0.75
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F AQ, Vc/F DEAQ, Vp/F DEAQ (unitless)")
     # Ding 2024 Methods, Equation 3: volume power = 1
 
     # ---- Gestational-age effect on relative bioavailability ----------
-    e_ega_f <- 0.0128
+    cov_ega_f <- 0.0128
     label("Linear increment in relative oral bioavailability per week of gestational age above 24 weeks (1/week)")
     # Ding 2024 Table 2: Gestational age on F AQ = 1.28% per week
     # (%RSE 25.0; bootstrap median 1.29, 95% CI 0.65-1.92). Table 2
@@ -263,19 +263,18 @@ Ding_2024_amodiaquine <- function() {
     # Ding 2024 Methods ('Population PK analysis'): "Residual unexplained
     # variability was modeled with an additive error on the
     # log-transformed concentrations, which is essentially equivalent to
-    # an exponential residual error on an arithmetic scale." That NONMEM
-    # additive-on-log-scale residual maps to a proportional residual in
-    # linear concentration space. The Table 2 footnote states "RUV is the
+    # an exponential residual error on an arithmetic scale." The residual is
+    # therefore log-normal. The Table 2 footnote states "RUV is the
     # residual error variance", so the tabulated number is a variance and
     # the SD is its square root -- the same convention as the sibling
     # Hoglund_2017_piperaquine.R.
-    propSd <- sqrt(0.267)
-    label("Proportional residual SD for amodiaquine plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.267)
+    label("Residual SD on the log scale, amodiaquine (unitless)")
     # Ding 2024 Table 2: RUV AQ = 0.267 (variance; %RSE 13.9; bootstrap
     # median 0.262, 95% CI 0.200-0.338; epsilon shrinkage 4.6%)
 
-    propSd_deaq <- sqrt(0.122)
-    label("Proportional residual SD for desethylamodiaquine plasma concentration; SD on log scale (unitless)")
+    expSd_deaq <- sqrt(0.122)
+    label("Residual SD on the log scale, desethylamodiaquine (unitless)")
     # Ding 2024 Table 2: RUV DEAQ = 0.122 (variance; %RSE 10.7; bootstrap
     # median 0.122, 95% CI 0.096-0.148; epsilon shrinkage 22.4%)
   })
@@ -309,13 +308,13 @@ Ding_2024_amodiaquine <- function() {
     # clearances (exponent 0.75) and apparent volumes (exponent 1)
     # centred on the 70 kg reference of the Table 2 footnote. IIV is
     # carried only on F, CL/F DEAQ and Vc/F DEAQ (Ding 2024 Table 2).
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
-    cl_deaq <- exp(lcl_deaq + etalcl_deaq) * (WT / 70)^e_wt_cl
-    vc_deaq <- exp(lvc_deaq + etalvc_deaq) * (WT / 70)^e_wt_vc
-    q_deaq  <- exp(lq_deaq)                * (WT / 70)^e_wt_cl
-    vp_deaq <- exp(lvp_deaq)               * (WT / 70)^e_wt_vc
+    cl_deaq <- exp(lcl_deaq + etalcl_deaq) * (WT / 70)^cov_wt_cl
+    vc_deaq <- exp(lvc_deaq + etalvc_deaq) * (WT / 70)^cov_wt_vc
+    q_deaq  <- exp(lq_deaq)                * (WT / 70)^cov_wt_cl
+    vp_deaq <- exp(lvp_deaq)               * (WT / 70)^cov_wt_vc
 
     # Micro-rate constants (1/h).
     kel_aq   <- cl      / vc
@@ -350,7 +349,7 @@ Ding_2024_amodiaquine <- function() {
     # effect is the linear deviation form of the Ding 2024 Table 2
     # footnote, F = 1 + theta * (GA - 24), referenced at the cohort
     # median of 24 weeks. IIV is carried by etalfdepot.
-    f_ega    <- 1 + e_ega_f * (EGA - 24)
+    f_ega    <- 1 + cov_ega_f * (EGA - 24)
     f(depot) <- f_ega * exp(lfdepot + etalfdepot)
 
     # Plasma concentrations in ng/mL: amount (mg) / volume (L) is mg/L,
@@ -359,9 +358,8 @@ Ding_2024_amodiaquine <- function() {
     Cc      <- 1000 * central      / vc
     Cc_deaq <- 1000 * central_deaq / vc_deaq
 
-    # Proportional residual error on the linear-concentration scale, the
-    # linear-space equivalent of the paper's additive-on-log-scale error.
-    Cc      ~ prop(propSd)
-    Cc_deaq ~ prop(propSd_deaq)
+    # Additive error on log-transformed concentrations.
+    Cc      ~ lnorm(expSd)
+    Cc_deaq ~ lnorm(expSd_deaq)
   })
 }

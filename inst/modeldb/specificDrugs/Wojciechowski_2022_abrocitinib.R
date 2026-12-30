@@ -252,36 +252,36 @@ Wojciechowski_2022_abrocitinib <- function() {
     logitfdepot <- fixed(logit(0.5977)); label("Logit of absolute oral bioavailability, suspension and phase II 100 mg tablet (unitless)") # Methods 2.4.2 and Online Resource 2 'POPF = 0.5977'
 
     # Covariate effects on logit F (additive on the logit scale)
-    e_rif_f <- -2.08; label("Rifampicin shift on logit F (unitless)") # Table 2 'Effect of rifampin on F' = -2.08
-    e_cypinh_f <- 1.31; label("Fluconazole or fluvoxamine shift on logit F (unitless)") # Table 2 'Effect of fluconazole or fluvoxamine on F' = 1.31
-    e_ph2b_f <- -1.02; label("Phase IIb tablet shift on logit F (unitless)") # Table 2 'Effect of phase IIb tablets on F' = -1.02
-    e_ph3_f <- -0.766; label("Phase III tablet shift on logit F (unitless)") # Table 2 'Effect of phase III tablet on F' = -0.766
-    e_multidose_f <- 0.241; label("Repeated-dosing shift on logit F (unitless)") # Table 2 'Effect of multiple dosing on F' = 0.241
-    e_race_f <- 0.815; label("Asian or other race shift on logit F (unitless)") # Table 2 'Effect of Asian/other race on F' = 0.815
-    e_dis_f <- 0.489; label("Psoriasis or atopic dermatitis shift on logit F (unitless)") # Table 2 'Combined effect of psoriasis and AD on F' = 0.489
-    e_hepimp_f <- 1.3; label("Mild or moderate hepatic impairment shift on logit F (unitless)") # Table 2 'Combined effect of mild and moderate hepatic impairment on F' = 1.3
-    e_adol_f <- -0.589; label("Adolescent shift on logit F (unitless)") # Table 2 'Effect of adolescent age on F' = -0.589
-    e_dose800_f <- -0.778; label("800 mg dose shift on logit F (unitless)") # Table 2 'Effect of abrocitinib 800-mg dose on F' = -0.778
-    e_sexf_f <- 0.353; label("Female sex shift on logit F (unitless)") # Table 2 'Effect of female sex on F' = 0.353
+    cov_rif_f <- -2.08; label("Rifampicin shift on logit F (unitless)") # Table 2 'Effect of rifampin on F' = -2.08
+    cov_cypinh_f <- 1.31; label("Fluconazole or fluvoxamine shift on logit F (unitless)") # Table 2 'Effect of fluconazole or fluvoxamine on F' = 1.31
+    cov_ph2b_f <- -1.02; label("Phase IIb tablet shift on logit F (unitless)") # Table 2 'Effect of phase IIb tablets on F' = -1.02
+    cov_ph3_f <- -0.766; label("Phase III tablet shift on logit F (unitless)") # Table 2 'Effect of phase III tablet on F' = -0.766
+    cov_multidose_f <- 0.241; label("Repeated-dosing shift on logit F (unitless)") # Table 2 'Effect of multiple dosing on F' = 0.241
+    cov_race_f <- 0.815; label("Asian or other race shift on logit F (unitless)") # Table 2 'Effect of Asian/other race on F' = 0.815
+    cov_dis_f <- 0.489; label("Psoriasis or atopic dermatitis shift on logit F (unitless)") # Table 2 'Combined effect of psoriasis and AD on F' = 0.489
+    cov_hepimp_f <- 1.3; label("Mild or moderate hepatic impairment shift on logit F (unitless)") # Table 2 'Combined effect of mild and moderate hepatic impairment on F' = 1.3
+    cov_adol_f <- -0.589; label("Adolescent shift on logit F (unitless)") # Table 2 'Effect of adolescent age on F' = -0.589
+    cov_dose800_f <- -0.778; label("800 mg dose shift on logit F (unitless)") # Table 2 'Effect of abrocitinib 800-mg dose on F' = -0.778
+    cov_sexf_f <- 0.353; label("Female sex shift on logit F (unitless)") # Table 2 'Effect of female sex on F' = 0.353
 
     # Covariate effects on the first-order amount cap (proportional)
-    e_highfat_amt_fo <- fixed(-1); label("High-fat meal fractional change in the first-order amount cap (fraction)") # Table 2 'Effect of high-fat meal on Ak1' = -1, held constant (Online Resource 3 run 133)
-    e_susp_amt_fo <- 1.17; label("Suspension fractional change in the first-order amount cap (fraction)") # Table 2 'Effect of suspension on Ak1' = 1.17
-    e_ph2b_amt_fo <- -0.68; label("Phase IIb tablet fractional change in the first-order amount cap (fraction)") # Table 2 'Effect of phase IIb tablets on Ak1' = -0.68
+    cov_highfat_amt_fo <- fixed(-1); label("High-fat meal fractional change in the first-order amount cap (fraction)") # Table 2 'Effect of high-fat meal on Ak1' = -1, held constant (Online Resource 3 run 133)
+    cov_susp_amt_fo <- 1.17; label("Suspension fractional change in the first-order amount cap (fraction)") # Table 2 'Effect of suspension on Ak1' = 1.17
+    cov_ph2b_amt_fo <- -0.68; label("Phase IIb tablet fractional change in the first-order amount cap (fraction)") # Table 2 'Effect of phase IIb tablets on Ak1' = -0.68
 
     # Covariate effects on CL
-    e_rif_cl <- 0.264; label("Rifampicin fractional change in CL (fraction)") # Table 2 'Effect of rifampin on CL' = 0.264
-    e_fluco_cl <- -0.541; label("Fluconazole fractional change in CL (fraction)") # Table 2 'Effect of fluconazole on CL' = -0.541
-    e_fluvox_cl <- -0.234; label("Fluvoxamine fractional change in CL (fraction)") # Table 2 'Effect of fluvoxamine on CL' = -0.234
-    e_dose_cl <- -0.169; label("Power exponent of effective daily dose / 200 mg on CL (unitless)") # Table 2 'Effect of effective daily dose on CL' = -0.169
+    cov_rif_cl <- 0.264; label("Rifampicin fractional change in CL (fraction)") # Table 2 'Effect of rifampin on CL' = 0.264
+    cov_fluco_cl <- -0.541; label("Fluconazole fractional change in CL (fraction)") # Table 2 'Effect of fluconazole on CL' = -0.541
+    cov_fluvox_cl <- -0.234; label("Fluvoxamine fractional change in CL (fraction)") # Table 2 'Effect of fluvoxamine on CL' = -0.234
+    cov_dose_cl <- -0.169; label("Power exponent of effective daily dose / 200 mg on CL (unitless)") # Table 2 'Effect of effective daily dose on CL' = -0.169
 
     # Time-dependent CL: cl * (1 + cl_exp_famp * (1 - exp(-cl_exp_kdes * t)))
     cl_exp_famp <- -0.186; label("Maximum fractional change in CL with time on treatment (fraction)") # Table 2 'Maximum change in CL with respect to time (TAFO)' = -0.186 (fraction, printed with a percent unit)
     lcl_exp_kdes <- log(log(2) / 21.6); label("Rate constant of the time-dependent change in CL (1/h)") # Table 2 'Rate of change in CL with respect to time (half-life), h' = 21.6; rate = ln(2) / 21.6
 
     # Allometric exponents (reference 70 kg)
-    e_wt_cl <- 0.453; label("Power exponent of WT / 70 kg on CL and Q (unitless)") # Table 2 'Effect of weight on CL and Q' = 0.453
-    e_wt_vc <- 0.52; label("Power exponent of WT / 70 kg on Vc and Vp (unitless)") # Table 2 'Effect of weight on Vc and Vp' = 0.52
+    cov_wt_cl <- 0.453; label("Power exponent of WT / 70 kg on CL and Q (unitless)") # Table 2 'Effect of weight on CL and Q' = 0.453
+    cov_wt_vc <- 0.52; label("Power exponent of WT / 70 kg on Vc and Vp (unitless)") # Table 2 'Effect of weight on Vc and Vp' = 0.52
 
     # IIV: Table 2 CV = sqrt(omega^2) x 100 (footnote a), so omega = CV / 100
     etalcl + etalvc ~ c(0.332929, 0.0778712, 0.171396) # Table 2 omega CL 57.7 and omega Vc 41.4 (CV = sqrt(omega^2)); rho CL-Vc 0.326 so cov = 0.326 * 0.577 * 0.414
@@ -289,8 +289,8 @@ Wojciechowski_2022_abrocitinib <- function() {
     # Residual error: W = sqrt(IPRED^2 * PRO^2 + ADD^2) with EPS variance 1 held constant
     propSd <- 0.437; label("Proportional residual SD, reference studies (fraction)") # Table 2 'RUV PRO, SD' = 0.437
     addSd <- 0.509; label("Additive residual SD (ng/mL)") # Table 2 'RUV ADD, SD' = 0.509
-    e_studymod_propSd <- 0.495; label("Moderate-variability study fractional change in proportional SD (fraction)") # Table 2 'Effect of moderate-variability studies on RUV PRO' = 0.495
-    e_studyhi_propSd <- 1.16; label("High-variability study fractional change in proportional SD (fraction)") # Table 2 'Effect of high-variability studies on RUV PRO' = 1.16
+    cov_studymod_propSd <- 0.495; label("Moderate-variability study fractional change in proportional SD (fraction)") # Table 2 'Effect of moderate-variability studies on RUV PRO' = 0.495
+    cov_studyhi_propSd <- 1.16; label("High-variability study fractional change in proportional SD (fraction)") # Table 2 'Effect of high-variability studies on RUV PRO' = 1.16
   })
 
   model({
@@ -300,38 +300,38 @@ Wojciechowski_2022_abrocitinib <- function() {
     dose800 <- 0
     if (DOSE_ABROCITINIB_MG == 800) dose800 <- 1
     logit_fi <- logitfdepot +
-      e_rif_f * CONMED_RIFAMPICIN +
-      e_cypinh_f * cypinh +
-      e_ph2b_f * FORM_ABROCITINIB_TAB_PH2B +
-      e_ph3_f * FORM_ABROCITINIB_TAB_PH3 +
-      e_multidose_f * MULTI_DOSE +
-      e_race_f * (RACE_ASIAN + RACE_OTHER) +
-      e_dis_f * (DIS_PSORIASIS + DIS_ATOPIC_DERMATITIS) +
-      e_hepimp_f * (HEPIMP_MILD + HEPIMP_MOD) +
-      e_adol_f * ADOLESCENT +
-      e_dose800_f * dose800 +
-      e_sexf_f * SEXF
+      cov_rif_f * CONMED_RIFAMPICIN +
+      cov_cypinh_f * cypinh +
+      cov_ph2b_f * FORM_ABROCITINIB_TAB_PH2B +
+      cov_ph3_f * FORM_ABROCITINIB_TAB_PH3 +
+      cov_multidose_f * MULTI_DOSE +
+      cov_race_f * (RACE_ASIAN + RACE_OTHER) +
+      cov_dis_f * (DIS_PSORIASIS + DIS_ATOPIC_DERMATITIS) +
+      cov_hepimp_f * (HEPIMP_MILD + HEPIMP_MOD) +
+      cov_adol_f * ADOLESCENT +
+      cov_dose800_f * dose800 +
+      cov_sexf_f * SEXF
     fi <- expit(logit_fi)
 
     # Split of the bioavailable dose: up to amt_fo mg goes first-order into
     # the depot, the remainder zero-order into central at rate r_central.
     amt_fo <- exp(lamt_fo) *
-      (1 + e_highfat_amt_fo * FED_HIGHFAT) *
-      (1 + e_susp_amt_fo * FORM_ABROCITINIB_SUSP + e_ph2b_amt_fo * FORM_ABROCITINIB_TAB_PH2B)
+      (1 + cov_highfat_amt_fo * FED_HIGHFAT) *
+      (1 + cov_susp_amt_fo * FORM_ABROCITINIB_SUSP + cov_ph2b_amt_fo * FORM_ABROCITINIB_TAB_PH2B)
     ffo <- amt_fo / DOSE_ABROCITINIB_MG
     if (ffo > 1) ffo <- 1
 
     # Clearance: weight, DDIs, time on treatment and effective daily dose
     cl_exp_kdes <- exp(lcl_exp_kdes)
     cl_time <- 1 + cl_exp_famp * (1 - exp(-cl_exp_kdes * t))
-    cl_dose <- (fi * DOSE_ABROCITINIB_MGD / 200)^e_dose_cl
-    cl_ddi <- (1 + e_rif_cl * CONMED_RIFAMPICIN) *
-      (1 + e_fluco_cl * CONMED_FLUCONAZOLE) *
-      (1 + e_fluvox_cl * CONMED_FLUVOXAMINE)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * cl_ddi * cl_time * cl_dose
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl_dose <- (fi * DOSE_ABROCITINIB_MGD / 200)^cov_dose_cl
+    cl_ddi <- (1 + cov_rif_cl * CONMED_RIFAMPICIN) *
+      (1 + cov_fluco_cl * CONMED_FLUCONAZOLE) *
+      (1 + cov_fluvox_cl * CONMED_FLUVOXAMINE)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cl_ddi * cl_time * cl_dose
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
     r_central <- exp(lr_central)
     tlag <- exp(ltlag) * (1 - FORM_ABROCITINIB_SUSP)
@@ -360,8 +360,8 @@ Wojciechowski_2022_abrocitinib <- function() {
 
     # Study-specific proportional residual SD
     propSd_study <- propSd *
-      (1 + e_studymod_propSd * (STUDY_B7451005 + STUDY_B7451012 + STUDY_B7451043) +
-        e_studyhi_propSd * STUDY_B7451006)
+      (1 + cov_studymod_propSd * (STUDY_B7451005 + STUDY_B7451012 + STUDY_B7451043) +
+        cov_studyhi_propSd * STUDY_B7451006)
 
     # mg / L x 1000 = ng/mL
     Cc <- central / vc * 1000

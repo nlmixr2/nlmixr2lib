@@ -69,8 +69,8 @@ them.
 | `lka` (KA) | log(0.724) 1/h | Table 2; Table S4 |
 | `ltlag` (ALAG1) | fixed(log(0.215)) h | Table 2 (fixed); Table S6 THETA(7) |
 | `lfdepot` (F1, capsule) | fixed(log(0.119)) | Table 2 (fixed); Table S6 THETA(6) |
-| `e_race_nonasian_vc` | 0.696 | Table 2 'Race on V2 (proportional)'; Table S6 THETA(8) |
-| `e_form_solution_fdepot` | 0.895 | Table 2 'Formulation on F1 (proportional)'; Table S6 THETA(9) |
+| `cov_race_nonasian_vc` | 0.696 | Table 2 'Race on V2 (proportional)'; Table S6 THETA(8) |
+| `cov_form_solution_fdepot` | 0.895 | Table 2 'Formulation on F1 (proportional)'; Table S6 THETA(9) |
 | `etalcl` | 0.1118 | Table 2 'ETA CL' 34.4 CV%, as log(CV^2 + 1) |
 | `etalvc` | 1.4104 | Table 2 'ETA V2' 176 CV%, as log(CV^2 + 1) |
 | `etalfdepot` | 0.2073 | Table S4 'BSV on F1' 48.0 CV%, as log(CV^2 + 1); Table S6 eta6 on F1 |

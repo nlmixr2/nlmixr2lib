@@ -104,13 +104,13 @@ Kuchimanchi_2018_evolocumab <- function() {
     lkm     <- fixed(log(27.3));  label("Michaelis-Menten constant km (nM)")                          # Table 3: km = 27.3 nM (FIXED)
 
     # ---- Covariate exponents (Table 3) ----
-    e_wt_cl     <- 0.276;  label("Power exponent of WT/84 on CL (unitless)")                          # Table 3: Body weight exponent on CL = 0.276 (RSE 30.4%)
-    e_wt_vc     <- 1.04;   label("Power exponent of WT/84 on Vc (unitless)")                          # Table 3: Body weight exponent on V = 1.04 (RSE 4.05%)
-    e_sexf_vc   <- 1.11;   label("Female-vs-male multiplicative exponent on Vc (unitless)")           # Table 3: Female exponent on V = 1.11 (RSE 1.42%)
-    e_wt_vmax   <- 0.145;  label("Power exponent of WT/84 on Vmax (unitless)")                        # Table 3: Body weight exponent on Vmax = 0.145 (RSE 33.0%)
-    e_smono_vmax <- 1.13;  label("Statin-monotherapy multiplicative exponent on Vmax (unitless)")      # Table 3: Statin exponent on Vmax = 1.13 (RSE 1.02%)
-    e_conmed_eze_vmax  <- 1.20;   label("Ezetimibe (combination-therapy) multiplicative exponent on Vmax (unitless)") # Table 3: Statin + ezetimibe exponent on Vmax = 1.20 (RSE 1.59%)
-    e_pcsk9_vmax <- 0.194; label("Power exponent of PCSK9/425 (ng/mL) on Vmax (unitless)")             # Table 3: PCSK9 baseline exponent on Vmax = 0.194 (RSE 7.47%)
+    cov_wt_cl     <- 0.276;  label("Power exponent of WT/84 on CL (unitless)")                          # Table 3: Body weight exponent on CL = 0.276 (RSE 30.4%)
+    cov_wt_vc     <- 1.04;   label("Power exponent of WT/84 on Vc (unitless)")                          # Table 3: Body weight exponent on V = 1.04 (RSE 4.05%)
+    cov_sexf_vc   <- 1.11;   label("Female-vs-male multiplicative exponent on Vc (unitless)")           # Table 3: Female exponent on V = 1.11 (RSE 1.42%)
+    cov_wt_vmax   <- 0.145;  label("Power exponent of WT/84 on Vmax (unitless)")                        # Table 3: Body weight exponent on Vmax = 0.145 (RSE 33.0%)
+    cov_smono_vmax <- 1.13;  label("Statin-monotherapy multiplicative exponent on Vmax (unitless)")      # Table 3: Statin exponent on Vmax = 1.13 (RSE 1.02%)
+    cov_conmed_eze_vmax  <- 1.20;   label("Ezetimibe (combination-therapy) multiplicative exponent on Vmax (unitless)") # Table 3: Statin + ezetimibe exponent on Vmax = 1.20 (RSE 1.59%)
+    cov_pcsk9_vmax <- 0.194; label("Power exponent of PCSK9/425 (ng/mL) on Vmax (unitless)")             # Table 3: PCSK9 baseline exponent on Vmax = 0.194 (RSE 7.47%)
 
     # ---- IIV (Table 3) ----
     # Paper reports between-subject variability as CV% for each parameter and
@@ -154,11 +154,11 @@ Kuchimanchi_2018_evolocumab <- function() {
     # Reference body weight 84 kg; reference patient is male, not on lipid-
     # lowering medication, with baseline PCSK9 = 425 ng/mL (paper Methods).
     ka    <- exp(lka + etalka)
-    cl    <- exp(lcl + etalcl)   * (WT / 84)^e_wt_cl
-    vc    <- exp(lvc + etalvc)   * (WT / 84)^e_wt_vc * e_sexf_vc^SEXF
-    vmax  <- exp(lvmax + etalvmax) * (WT / 84)^e_wt_vmax *
-             e_smono_vmax^CONMED_STATIN_MONO * e_conmed_eze_vmax^CONMED_EZE *
-             (PCSK9 / 425)^e_pcsk9_vmax   # Vmax in nM/day
+    cl    <- exp(lcl + etalcl)   * (WT / 84)^cov_wt_cl
+    vc    <- exp(lvc + etalvc)   * (WT / 84)^cov_wt_vc * cov_sexf_vc^SEXF
+    vmax  <- exp(lvmax + etalvmax) * (WT / 84)^cov_wt_vmax *
+             cov_smono_vmax^CONMED_STATIN_MONO * cov_conmed_eze_vmax^CONMED_EZE *
+             (PCSK9 / 425)^cov_pcsk9_vmax   # Vmax in nM/day
     km    <- exp(lkm)            # km in nM
     fdepot <- exp(lfdepot)
 

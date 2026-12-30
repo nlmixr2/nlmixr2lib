@@ -108,9 +108,9 @@ control stream disagree, the control stream is authoritative (see
 | `lfdepot_creatinine` (F1) | `log(0.523045)` | `$THETA 4`; Table 3 "F1 (%)" = 52.3 |
 | `ltlag_creatinine` | `log(0.291197)` h | `$THETA 6`; Table 3 "Lag time (h)" = 0.291 |
 | `lksyn_creatinine` (CGR multiplier) | `fixed(log(1))` | `$THETA 5` = `1 FIX`; Table 3 CGR row prints the Cockcroft-Gault formula |
-| `e_wt_cl` | `fixed(0.75)` | Table 3 "TBW on GFR, Qp1, Qp2, and nCTS" = 0.75 FIX; `TBWonCL` |
-| `e_wt_vc` | `fixed(1)` | Methods "Covariate model"; `TBWonV`. See Errata on Table 3's row label |
-| `e_sexf_cl_tsnet_creatinine` | 0.628122 | `$THETA 15`; Table 3 "SEX on CTS" = 0.627 |
+| `cov_wt_cl` | `fixed(0.75)` | Table 3 "TBW on GFR, Qp1, Qp2, and nCTS" = 0.75 FIX; `TBWonCL` |
+| `cov_wt_vc` | `fixed(1)` | Methods "Covariate model"; `TBWonV`. See Errata on Table 3's row label |
+| `cov_sexf_cl_tsnet_creatinine` | 0.628122 | `$THETA 15`; Table 3 "SEX on CTS" = 0.627 |
 | `cl_circ_famp_day` | 0.0370398 | `$THETA 13`; Table 3 "Circadian rhythm during daytime (%)" = 3.70 |
 | `cl_circ_famp_night` | 0.0842088 | `$THETA 14`; Table 3 "Circadian rhythm during nighttime (%)" = 8.42 |
 | IIV variances (8 etas) | see `ini()` | Control stream `$OMEGA`; cross-checked against Table 3's CV(%) column |

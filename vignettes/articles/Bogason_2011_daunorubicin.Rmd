@@ -89,7 +89,7 @@ authors' final model and is the source for every estimate below.
 | IIV CV% on CL                     | Table 2, final model                  | 51% (omega^2 = log(0.51^2 + 1))     |
 | IIV CV% on Vc                     | Table 2, final model                  | 120% (omega^2 = log(1.20^2 + 1))    |
 | Correlation eta_CL ~ eta_Vc       | Table 2, final model                  | 0.65                                |
-| Proportional residual error       | Table 2, final model                  | 51.7%                               |
+| Residual SD on the log scale      | Table 2, final model                  | 51.7%                               |
 | Population WBC distribution       | Table 1 (40 individual values)        | range 1-219 x 10^9^/L, mean 39      |
 | Reported DNR at 1 h post-infusion | Results / Statistical analysis        | mean 403.8 SD 349.2 nM (60-1370 nM) |
 
@@ -242,7 +242,7 @@ ggplot(dnr_at_1h, aes(WBC, Cc_nM)) +
 The simulated r^2 is in the same low-correlation regime as the paper's
 value (0.11). The exact match is not expected because the model carries
 60% unexplained between-subject variability on Vc (CV 120%) and a 52%
-proportional residual error, so a single realisation will fluctuate around
+log-normal residual error, so a single realisation will fluctuate around
 the paper's reported value.
 
 # Figure 5A replication: VPC of the DNR plasma profile

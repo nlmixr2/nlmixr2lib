@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_bleeding_grade2_adc_cmax <- function() {
 
   ini({
     logit_ref <- -1.418; label("Logit of the probability of grade 2+ bleeding at CMAX = 0 ug/mL (unitless)") # digitised from Figure S1Db (fitted curve, slope fixed at the printed value; not printed)
-    e_cmax_logit <- -0.021; label("Log-odds of grade 2+ bleeding per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'grade 2+ bleeding' base model: coefficient -0.021 (SE 0.027, p = 0.434); full covariate model -0.014 (SE 0.032, p = 0.658) not packaged
+    cov_cmax_logit <- -0.021; label("Log-odds of grade 2+ bleeding per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'grade 2+ bleeding' base model: coefficient -0.021 (SE 0.027, p = 0.434); full covariate model -0.014 (SE 0.032, p = 0.658) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_bleeding_grade2_adc_cmax <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_bleeding_grade2 <- logit_ref + e_cmax_logit * CMAX
+    logit_bleeding_grade2 <- logit_ref + cov_cmax_logit * CMAX
     prob_bleeding_grade2 <- expit(logit_bleeding_grade2)
     prob_bleeding_grade2 ~ add(addSd_prob_bleeding_grade2)
   })

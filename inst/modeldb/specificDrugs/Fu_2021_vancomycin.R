@@ -56,13 +56,13 @@ Fu_2021_vancomycin <- function() {
 
     # Body-weight exponents: printed in equations (6)-(9) with no estimate,
     # RSE or CI in Table 3, i.e. theory-based allometric constants.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)")  # Fu 2021 equation (6): (BW/70)^0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent of (WT/70) on Q (unitless)")    # Fu 2021 equation (8): (BW/70)^0.75
-    e_wt_vc <- fixed(1); label("Exponent of (WT/70) on V1 (unitless)")                # Fu 2021 equation (7): (BW/70), power 1
-    e_wt_vp <- fixed(1); label("Exponent of (WT/70) on V2 (unitless)")                # Fu 2021 equation (9): (BW/70), power 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)")  # Fu 2021 equation (6): (BW/70)^0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of (WT/70) on Q (unitless)")    # Fu 2021 equation (8): (BW/70)^0.75
+    cov_wt_vc <- fixed(1); label("Exponent of (WT/70) on V1 (unitless)")                # Fu 2021 equation (7): (BW/70), power 1
+    cov_wt_vp <- fixed(1); label("Exponent of (WT/70) on V2 (unitless)")                # Fu 2021 equation (9): (BW/70), power 1
 
     # Renal-function effect on clearance (estimated).
-    e_crcl_cl <- 0.895; label("Power exponent of (CRCL/116) on CL (unitless)")  # Fu 2021 Table 3: theta CLCR_CL = 0.895 (RSE 14.3%); equation (6)
+    cov_crcl_cl <- 0.895; label("Power exponent of (CRCL/116) on CL (unitless)")  # Fu 2021 Table 3: theta CLCR_CL = 0.895 (RSE 14.3%); equation (6)
 
     # Between-subject variability, exponential model (Fu 2021 Methods 2.2).
     # Table 3 reports eta1 and eta2 as percentages; they are read as
@@ -86,10 +86,10 @@ Fu_2021_vancomycin <- function() {
   })
   model({
     # Individual PK parameters (Fu 2021 equations (6)-(9)).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 116)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 116)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

@@ -67,8 +67,8 @@ below collects them in one place for review.
 | `lvc` (log Vd/F) | log(85.1) | Ting 2014 Table 2 (Vd/F, L) |
 | `lq` (log Q/F) | log(6.43) | Ting 2014 Table 2 (Q/F, L/h) |
 | `lvp` (log V2/F) | log(210) | Ting 2014 Table 2 (V2/F, L) |
-| `e_bmi_vc` (BMI exponent on Vd/F) | 0.624 | Ting 2014 Table 2 (BMI on Vd/F) and Results equation, reference BMI 18.8 kg/m^2 |
-| `e_fev1_vc` (FEV1% exponent on Vd/F) | -0.303 | Ting 2014 Table 2 (FEV1% on Vd/F) and Results equation, reference 62.1% predicted |
+| `cov_bmi_vc` (BMI exponent on Vd/F) | 0.624 | Ting 2014 Table 2 (BMI on Vd/F) and Results equation, reference BMI 18.8 kg/m^2 |
+| `cov_fev1_vc` (FEV1% exponent on Vd/F) | -0.303 | Ting 2014 Table 2 (FEV1% on Vd/F) and Results equation, reference 62.1% predicted |
 | BSV CL/F variance | 0.164 | Ting 2014 Table 2 (IIV of CL/F, variance) |
 | BSV Vd/F variance | 0.152 | Ting 2014 Table 2 (IIV of Vd/F, variance) |
 | BSV ka variance | 0.129 | Ting 2014 Table 2 (IIV of ka, variance) |

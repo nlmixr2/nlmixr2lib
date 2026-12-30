@@ -330,7 +330,7 @@ Wicha_2018_rifampicin <- function() {
     # =========================================================================
     # Residual error. Wicha 2018 is a forward simulation, not a popPK / popPD
     # fit, and does not report observation residual variance directly. The PK
-    # residual is carried from Svensson 2018 (proportional 23.56% on log Cc,
+    # residual is carried from Svensson 2018 (additive on log Cc, SD 0.2356,
     # the .lst-derived value used in Svensson_2018_rifampicin.R in this
     # package's ddmore tree). The bacterial residual on log(F+S)/mL is
     # carried from Svensson 2016 (combined 110% + 23.1% additive components
@@ -339,8 +339,8 @@ Wicha_2018_rifampicin <- function() {
     # model usable for VPC-style stochastic simulation in nlmixr2; they are
     # not part of the Wicha 2018 EBA prediction itself.
     # =========================================================================
-    propSd            <- 0.2356
-    label("Proportional residual error on log-Cc plasma rifampicin; carried from Svensson 2018 (fraction)")
+    expSd            <- 0.2356
+    label("Residual SD on the log scale, plasma rifampicin; carried from Svensson 2018 (unitless)")
     # Svensson 2018 .lst SIGMA(1,1) FINAL = 5.55e-2 = 0.2356^2.
 
     addSd_log_cfu <- 1.124
@@ -515,7 +515,7 @@ Wicha_2018_rifampicin <- function() {
     #       scale carried from Svensson 2016 combined estimate.
     # -----------------------------------------------------------------------
     log_cfu <- log(fast + slow + 1e-6)
-    Cc           ~ prop(propSd)
+    Cc           ~ lnorm(expSd)
     log_cfu ~ add(addSd_log_cfu)
   })
 }

@@ -173,7 +173,7 @@ Ma_2024_vancomycin <- function() {
     # Covariate effect (Ma 2024 Table 2 row "CL = theta_1 * (CLcr/65.24)^theta_2").
     # theta_2 is the "typical value of creatinine clearance-dependent fraction
     # of clearance" per the Table 2 legend.
-    e_crcl_cl <- 0.856; label("Power exponent on (CRCL/65.24) for CL (unitless)")  # Ma 2024 Table 2 theta_2 = 0.856 (RSE 4.1%; bootstrap median 0.857, 95% CI 0.792-0.936)
+    cov_crcl_cl <- 0.856; label("Power exponent on (CRCL/65.24) for CL (unitless)")  # Ma 2024 Table 2 theta_2 = 0.856 (RSE 4.1%; bootstrap median 0.857, 95% CI 0.792-0.936)
 
     # Inter-individual variability. Methods, 'Population pharmacokinetic
     # analysis': "To estimate the interindividual variability of the
@@ -203,7 +203,7 @@ Ma_2024_vancomycin <- function() {
   model({
     # Individual PK parameters. CL scales by (CRCL/65.24)^0.856; V has no
     # retained covariate.
-    cl <- exp(lcl + etalcl) * (CRCL / 65.24)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 65.24)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

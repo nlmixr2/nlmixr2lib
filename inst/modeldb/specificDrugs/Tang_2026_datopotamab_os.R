@@ -105,7 +105,7 @@ Tang_2026_datopotamab_os <- function() {
     # with no variance components, so there is no IIV and no residual
     # error and no observation endpoint is declared.
     # ==================================================================
-    e_auc_datodxd_haz <- -0.0031; label("Log hazard ratio for death per 1 increase in Cycle-1 Dato-DXd AUC (1/(ug*day/mL))") # Tang 2026 Results, overall-survival CPH equation: e^(-0.0031 Dato-DXd AUC1)
+    cov_auc_datodxd_haz <- -0.0031; label("Log hazard ratio for death per 1 increase in Cycle-1 Dato-DXd AUC (1/(ug*day/mL))") # Tang 2026 Results, overall-survival CPH equation: e^(-0.0031 Dato-DXd AUC1)
   })
 
   model({
@@ -113,7 +113,7 @@ Tang_2026_datopotamab_os <- function() {
     # Under proportional hazards hr is constant in time, so the subject
     # hazard is h(t) = h0(t) * hr for any baseline h0(t) the user
     # supplies; only ratios of hr between two exposures are meaningful.
-    lhr <- e_auc_datodxd_haz * AUC_DATODXD
+    lhr <- cov_auc_datodxd_haz * AUC_DATODXD
     hr <- exp(lhr)
   })
 }

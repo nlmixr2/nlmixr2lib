@@ -76,8 +76,8 @@ Vogiatzi_2023_testosteroneEnanthate_im <- function() {
     lcl <- log(50.569); label("Apparent clearance of testosterone at 90.35 kg; CL/F (L/h)") # Supplemental Table 3, final IM model, tvCL 50.569 L/h (Table 1: 50.6)
     lvc <- log(13755.8); label("Apparent volume of distribution at 90.35 kg; V/F (L)") # Supplemental Table 3, final IM model, tvV 13755.8 L (Table 1: 13 800)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 90.35 kg) on CL/F (unitless)") # Methods 'Pharmacokinetics Analysis', standard exponent 0.75 for clearance
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT / 90.35 kg) on V/F (unitless)") # Methods 'Pharmacokinetics Analysis', volume scaled linearly with weight
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 90.35 kg) on CL/F (unitless)") # Methods 'Pharmacokinetics Analysis', standard exponent 0.75 for clearance
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT / 90.35 kg) on V/F (unitless)") # Methods 'Pharmacokinetics Analysis', volume scaled linearly with weight
 
     etalka ~ 0.480 # Supplemental Table 3, final IM model, 'omega Ka' 0.480 (Phoenix omega = variance)
     etalvc ~ 0.621 # Supplemental Table 3, final IM model, 'omega V' 0.621 (Phoenix omega = variance)
@@ -88,8 +88,8 @@ Vogiatzi_2023_testosteroneEnanthate_im <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 90.35)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 90.35)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 90.35)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 90.35)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

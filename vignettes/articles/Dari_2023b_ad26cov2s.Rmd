@@ -100,8 +100,8 @@ the same trace.
 | `beta_wtvna` (IC50 per EU/mL) | 3.85 | Table 1 'beta' |
 | `igm_wtvna` (IC50 per EU/mL) | 6.10 | Table 1 'IgM' |
 | `kigm` (1/day) | 0.0368 | Table 1 'kIgM' |
-| `e_age_kab_s`, `e_age_kab_l` | -0.221, -0.867 | Table 1; power model `(AGE/55)^e`, Appendix S1 'Covariate analysis' |
-| `e_sexf_kab_l` | 0.816 | Table 1; form `kAbL * (1 + e * SEXF)`, Appendix S1 |
+| `cov_age_kab_s`, `cov_age_kab_l` | -0.221, -0.867 | Table 1; power model `(AGE/55)^e`, Appendix S1 'Covariate analysis' |
+| `cov_sexf_kab_l` | 0.816 | Table 1; form `kAbL * (1 + e * SEXF)`, Appendix S1 |
 | IIV `kab_s`, `kab_l` (CV) | 127%, 126% | Table 1; `omega^2 = log(1 + CV^2)` (footnote a) |
 | Residual SD (log10 scale) | 0.21 (S-ELISA), 0.238 (wtVNA) | Table 1 'Proportional error' (footnote c); Appendix S1 'Additive error model' |
 | Antigen dose (`amt`) | 500 (x 10^8 vp) per dose | Not stated; see 'Antigen dose scale' |

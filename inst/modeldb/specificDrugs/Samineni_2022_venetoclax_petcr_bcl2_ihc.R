@@ -87,9 +87,9 @@ Samineni_2022_venetoclax_petcr_bcl2_ihc <- function() {
     # 300-dpi figure image and fitted logit-linear in AUC (residual RMSE
     # under 0.006 on the logit scale). The paper prints no coefficients.
     logit_ref_bcl2_ihc_low <- 1.402; label("Logit of the PET-CR probability at zero venetoclax exposure, BCL-2 IHC low (unitless)") # Figure 4c blue (LOW) curve, digitised; p(0) = 0.803
-    e_auc_logit_bcl2_ihc_low <- -0.515; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal, BCL-2 IHC low (unitless)") # Figure 4c blue (LOW) curve, digitised; figure p = 0.704
+    cov_auc_logit_bcl2_ihc_low <- -0.515; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal, BCL-2 IHC low (unitless)") # Figure 4c blue (LOW) curve, digitised; figure p = 0.704
     logit_ref_bcl2_ihc_high <- 0.837; label("Logit of the PET-CR probability at zero venetoclax exposure, BCL-2 IHC high (unitless)") # Figure 4c red (HIGH) curve, digitised; p(0) = 0.698
-    e_auc_logit_bcl2_ihc_high <- -0.422; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal, BCL-2 IHC high (unitless)") # Figure 4c red (HIGH) curve, digitised; figure p = 0.622
+    cov_auc_logit_bcl2_ihc_high <- -0.422; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal, BCL-2 IHC high (unitless)") # Figure 4c red (HIGH) curve, digitised; figure p = 0.622
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
@@ -100,8 +100,8 @@ Samineni_2022_venetoclax_petcr_bcl2_ihc <- function() {
 
   model({
     # Two separately fitted regressions; the indicator selects the stratum.
-    logit_pet_cr <- (1 - TUM_BCL2_IHC_HIGH) * (logit_ref_bcl2_ihc_low + e_auc_logit_bcl2_ihc_low * AUC_VENETOCLAX_SS) +
-      TUM_BCL2_IHC_HIGH * (logit_ref_bcl2_ihc_high + e_auc_logit_bcl2_ihc_high * AUC_VENETOCLAX_SS)
+    logit_pet_cr <- (1 - TUM_BCL2_IHC_HIGH) * (logit_ref_bcl2_ihc_low + cov_auc_logit_bcl2_ihc_low * AUC_VENETOCLAX_SS) +
+      TUM_BCL2_IHC_HIGH * (logit_ref_bcl2_ihc_high + cov_auc_logit_bcl2_ihc_high * AUC_VENETOCLAX_SS)
     prob_pet_cr <- expit(logit_pet_cr)
 
     prob_pet_cr ~ add(addSd_prob_pet_cr)

@@ -88,7 +88,7 @@ Isbister_2015_snake_antivenom <- function() {
 
     # Power exponent on body weight for the central volume, centred on the
     # cohort average weight. Methods equation: V = theta_V * (wt/wt_av)^f_wt.
-    e_wt_vc <- 0.132; label("Power exponent on (WT/57 kg) for central volume (unitless)")   # Table 2 Model 3: f_wt = 0.132 (rse 84%)
+    cov_wt_vc <- 0.132; label("Power exponent on (WT/57 kg) for central volume (unitless)")   # Table 2 Model 3: f_wt = 0.132 (rse 84%)
 
     # Relative bioavailability of the intravenous input. The authors fixed F
     # to 1 and estimated only its between-subject variability, deliberately
@@ -148,7 +148,7 @@ Isbister_2015_snake_antivenom <- function() {
     # 2. Individual parameters. Isbister 2015 Table 2 Model 3 plus the
     #    Methods covariate equation V = theta_V * (wt/wt_av)^f_wt.
     cl     <- exp(lcl + etalcl)
-    vc     <- exp(lvc + etalvc) * (WT / wtav)^e_wt_vc
+    vc     <- exp(lvc + etalvc) * (WT / wtav)^cov_wt_vc
     q      <- exp(lq + etalq)
     vp     <- exp(lvp + etalvp)
     fdepot <- exp(lfdepot + etalfdepot)

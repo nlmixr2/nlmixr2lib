@@ -68,14 +68,14 @@ Song_2014_edoxaban_bleeding <- function() {
     # (Song 2014 Methods p. 912 and Table 3 p. 914):
     #   logit(p) = Intercept + Slope * T(iFXa <= 15%)
     logit_ref           <- -3.24;  label("Logit of 3-month bleeding probability at T_IFXA_LE15 = 0 h (unitless)")       # Table 3 row 'T(iFXa <= 15%)': Intercept = -3.24 (SE 0.37)
-    e_t_ifxa_le15_logit <- 0.0674; label("Log-odds of 3-month bleeding per hour with iFXa <= 15% over 24 h (1/h)")      # Table 3 row 'T(iFXa <= 15%)': Slope = 0.0674 (SE 0.0188, p = 0.000126)
+    cov_t_ifxa_le15_logit <- 0.0674; label("Log-odds of 3-month bleeding per hour with iFXa <= 15% over 24 h (1/h)")      # Table 3 row 'T(iFXa <= 15%)': Slope = 0.0674 (SE 0.0188, p = 0.000126)
 
     # Bernoulli likelihood in the source; fixed placeholder additive SD so rxode2 has an error model.
     addSd_prob_bleeding <- fixed(0.001); label("Placeholder additive residual SD on the typical-value bleeding probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_bleeding <- logit_ref + e_t_ifxa_le15_logit * T_IFXA_LE15
+    logit_bleeding <- logit_ref + cov_t_ifxa_le15_logit * T_IFXA_LE15
     prob_bleeding  <- expit(logit_bleeding)
 
     prob_bleeding ~ add(addSd_prob_bleeding)

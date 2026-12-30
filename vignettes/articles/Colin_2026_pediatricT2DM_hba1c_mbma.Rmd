@@ -70,20 +70,20 @@ supplement; Table 2 reports the same estimates back-transformed and rounded.
 | Parameter / equation | Value | Source location |
 |---|---|---|
 | `lrbase` | 2.01 (7.46 %) | Text S1 TH1; Table 2 beta0 |
-| `e_conmed_insulin_rbase` | 0.108 (1.11-fold) | Text S1 TH6; Table 2 beta1 |
-| `e_t_diag_diab_rbase` | 0.0121 (1.012-fold per year) | Text S1 TH8; Table 2 beta2 |
+| `cov_conmed_insulin_rbase` | 0.108 (1.11-fold) | Text S1 TH6; Table 2 beta1 |
+| `cov_t_diag_diab_rbase` | 0.0121 (1.012-fold per year) | Text S1 TH8; Table 2 beta2 |
 | `lslope` | -2.05 (0.129 per year) | Text S1 TH2; Table 2 beta3 |
-| `e_conmed_insulin_slope` | 0.545 (1.72-fold) | Text S1 TH7; Table 2 beta4 |
+| `cov_conmed_insulin_slope` | 0.545 (1.72-fold) | Text S1 TH7; Table 2 beta4 |
 | `boxcox_lslope` | -0.315 | Text S1 TH16; Table 2 beta6 |
 | `logitpbo` | -2.61 (0.07) | Text S1 TH3; Table 2 theta |
 | `lthalf_onset` | 3.87 (47.9 day = 6.85 weeks) | Text S1 TH4; Table 2 beta5 |
-| `e_trt_linagliptin_logitpbo` | 0.265 | Text S1 TH9; Table 2 dTRT,1 |
-| `e_trt_empagliflozin_logitpbo` | 1.03 | Text S1 TH10; Table 2 dTRT,2 |
-| `e_trt_alogliptin_logitpbo` | 0.532 | Text S1 TH11; Table 2 dTRT,3 |
-| `e_trt_exenatide_logitpbo` | 1.28 | Text S1 TH12; Table 2 dTRT,4 |
-| `e_trt_sitagliptin_logitpbo` | 0.377 | Text S1 TH13; Table 2 dTRT,5 |
-| `e_trt_saxagliptin_logitpbo` | 0.971 | Text S1 TH14; Table 2 dTRT,6 |
-| `e_trt_dapagliflozin_logitpbo` | 0.954 | Text S1 TH15; Table 2 dTRT,7 |
+| `cov_trt_linagliptin_logitpbo` | 0.265 | Text S1 TH9; Table 2 dTRT,1 |
+| `cov_trt_empagliflozin_logitpbo` | 1.03 | Text S1 TH10; Table 2 dTRT,2 |
+| `cov_trt_alogliptin_logitpbo` | 0.532 | Text S1 TH11; Table 2 dTRT,3 |
+| `cov_trt_exenatide_logitpbo` | 1.28 | Text S1 TH12; Table 2 dTRT,4 |
+| `cov_trt_sitagliptin_logitpbo` | 0.377 | Text S1 TH13; Table 2 dTRT,5 |
+| `cov_trt_saxagliptin_logitpbo` | 0.971 | Text S1 TH14; Table 2 dTRT,6 |
+| `cov_trt_dapagliflozin_logitpbo` | 0.954 | Text S1 TH15; Table 2 dTRT,7 |
 | `etalrbase`, `etalslope`, `etalogitpbo` block | 0.0212; 0.0277, 4.18; 0.0333, 1.69, 1.91 | Text S1 OMEGA, ETA1-ETA3 |
 | `eta_study_lrbase`, `eta_study_lslope` block | 4.77e-4; 1.85e-3, 0.0120 | Text S1 OMEGA, ETA4-ETA5 |
 | `expSd` | sqrt(3.42e-3) = 0.0585 | Text S1 SIGMA |
@@ -159,7 +159,7 @@ solve_arm <- function(subj, times, drug = NULL, dtrt = NULL) {
   th <- theta
   if (!is.null(drug)) {
     ev[[drug]] <- 1L
-    if (!is.null(dtrt)) th[[paste0("e_", tolower(drug), "_logitpbo")]] <- dtrt
+    if (!is.null(dtrt)) th[[paste0("cov_", tolower(drug), "_logitpbo")]] <- dtrt
   }
   params <- cbind(
     subj[, c("id", eta_subj, "eta_study_lrbase", "eta_study_lslope")],
@@ -210,7 +210,7 @@ pbo_long <- solve_arm(typ_subj(0), t_long)$Hba1c
 eq7 <- vapply(trt_cols, function(d) {
   solve_arm(typ_subj(0), t_long, d)$Hba1c - pbo_long
 }, numeric(1))
-pct_decrease <- 100 * expit(theta[["logitpbo"]] + theta[paste0("e_", tolower(trt_cols), "_logitpbo")])
+pct_decrease <- 100 * expit(theta[["logitpbo"]] + theta[paste0("cov_", tolower(trt_cols), "_logitpbo")])
 
 # Change from baseline at 26 weeks for a hypothetical dTRT = 0.85.
 cfb26 <- function(ins) {

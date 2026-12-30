@@ -64,11 +64,11 @@ Wi_2017_teicoplanin <- function() {
     # Encoded so that the model() expressions reproduce the paper's printed forms
     # V1 = 15.7 * (1 - 0.34 * ECMO), Q = 5.57 * (1 - 0.50 * ECMO), V2 = 71.7 * 1.5^CRRT
     # verbatim. The leading "(1 -" form is preserved here for direct comparison with
-    # the published equation; the sign convention is therefore: e_ecmo_vc and e_ecmo_q
+    # the published equation; the sign convention is therefore: cov_ecmo_vc and cov_ecmo_q
     # are positive fractional decrements (larger value = larger decrement on V1 / Q).
-    e_ecmo_vc <- 0.34;      label("Fractional decrement in V1 when on ECMO (unitless)") # Wi 2017 Table 2: theta_ECMO on V1 = -0.34 (RSE 16.3%); paper formula V1 = TVV1 * (1 - 0.34 * ECMO)
-    e_ecmo_q  <- 0.50;      label("Fractional decrement in Q when on ECMO (unitless)")  # Wi 2017 Table 2: theta_ECMO on Q = -0.50 (RSE 74.6%); paper formula Q = TVQ * (1 - 0.50 * ECMO)
-    e_crrt_vp <- 1.50;      label("Power-model CRRT multiplier on V2 (unitless)")       # Wi 2017 Table 2: theta_CRRT on V2 = 1.50 (RSE 25.3%); paper formula V2 = TVV2 * 1.5^CRRT (multiplier 1.5 raised to the CRRT indicator)
+    cov_ecmo_vc <- 0.34;      label("Fractional decrement in V1 when on ECMO (unitless)") # Wi 2017 Table 2: theta_ECMO on V1 = -0.34 (RSE 16.3%); paper formula V1 = TVV1 * (1 - 0.34 * ECMO)
+    cov_ecmo_q  <- 0.50;      label("Fractional decrement in Q when on ECMO (unitless)")  # Wi 2017 Table 2: theta_ECMO on Q = -0.50 (RSE 74.6%); paper formula Q = TVQ * (1 - 0.50 * ECMO)
+    cov_crrt_vp <- 1.50;      label("Power-model CRRT multiplier on V2 (unitless)")       # Wi 2017 Table 2: theta_CRRT on V2 = 1.50 (RSE 25.3%); paper formula V2 = TVV2 * 1.5^CRRT (multiplier 1.5 raised to the CRRT indicator)
 
     # Between-subject variability from Wi 2017 Table 2 (random-effects block; reported
     # values are omega^2 of the exponential IIV model as printed by NONMEM $OMEGA).
@@ -91,9 +91,9 @@ Wi_2017_teicoplanin <- function() {
     # Individual PK parameters (log-normal IIV; reference values are the typical
     # population values from Wi 2017 final model, expressed before any covariate effect).
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (1 - e_ecmo_vc * ECMO_STATUS)
-    q  <- exp(lq  + etalq)  * (1 - e_ecmo_q  * ECMO_STATUS)
-    vp <- exp(lvp)          * e_crrt_vp^RRT_CRRT_STATUS
+    vc <- exp(lvc + etalvc) * (1 - cov_ecmo_vc * ECMO_STATUS)
+    q  <- exp(lq  + etalq)  * (1 - cov_ecmo_q  * ECMO_STATUS)
+    vp <- exp(lvp)          * cov_crrt_vp^RRT_CRRT_STATUS
 
     # Micro-constants for the explicit two-compartment ODE.
     kel <- cl / vc

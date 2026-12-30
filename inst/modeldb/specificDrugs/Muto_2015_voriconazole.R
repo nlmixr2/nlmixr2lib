@@ -87,8 +87,8 @@ Muto_2015_voriconazole <- function() {
     # page 3217: 'All clearance terms ... were scaled allometrically, using
     # weight to a power of 0.75, and all volume terms ... were scaled
     # allometrically, using weight to a power of 1.').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on clearances Vmax,1/CL/Q (unitless)") # Methods page 3217 (fixed)
-    e_wt_vc <- fixed(1);    label("Allometric exponent of WT on volumes V2/V3 (unitless)")         # Methods page 3217 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on clearances Vmax,1/CL/Q (unitless)") # Methods page 3217 (fixed)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of WT on volumes V2/V3 (unitless)")         # Methods page 3217 (fixed)
 
     # Manly transformation parameter for the F1 random effect.
     # ETATR = ((exp(etalogitfdepot))^lambda - 1) / lambda;
@@ -128,8 +128,8 @@ Muto_2015_voriconazole <- function() {
   model({
     # Derived covariate terms.
     # WT-based allometric scaling factors (reference 70 kg).
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_vc <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_vc <- (WT / 70)^cov_wt_vc
 
     # CYP2C19 HEM/PM combined indicator: 1 if either CYP2C19_IM or
     # CYP2C19_PM is 1 (mutually exclusive in the source paper), 0 for

@@ -75,12 +75,12 @@ body weight, height or lean body weight.
 | `lvc` | log(28.3) dL | Table 3 |
 | `lq` | log(0.69) dL/h | Table 3, footnote a |
 | `lvp` | log(6.02) dL | Table 3, footnote a |
-| `e_lbm_cl` | 1.03 | Table 3 'Effect of LBW on CL' |
-| `e_lbm_vc` | 1.10 | Table 3 'Effect of LBW on Vc' |
-| `e_form_fviii_damoctocog_cl` | -0.21 | Table 3; footnote b CL(BAY) = CL(rFVIIIFc) x (1 + reduction) |
+| `cov_lbm_cl` | 1.03 | Table 3 'Effect of LBW on CL' |
+| `cov_lbm_vc` | 1.10 | Table 3 'Effect of LBW on Vc' |
+| `cov_form_fviii_damoctocog_cl` | -0.21 | Table 3; footnote b CL(BAY) = CL(rFVIIIFc) x (1 + reduction) |
 | `etalcl` | 0.1109 (33.3 %CV) | Table 3 |
 | `etalvc` | 0.01232 (11.1 %CV) | Table 3 |
-| `etae_form_fviii_damoctocog_cl` | 0.2153 (46.4 %CV) | Table 3; Results "%CV, 46%" |
+| `etacov_form_fviii_damoctocog_cl` | 0.2153 (46.4 %CV) | Table 3; Results "%CV, 46%" |
 | `addSd` | sqrt(0.296) IU/dL | Table 3 (variance) |
 | `propSd` | 0.297 | Table 3 (29.7 %CV); Results |
 | LBW reference | 50 kg (assumed) | not reported; see Assumptions |

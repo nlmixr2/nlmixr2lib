@@ -64,8 +64,8 @@ The same information is available programmatically via
 | `lvc_taz` (V2, tazobactam) | 43.3 L, fixed | Table S6; Methods |
 | `lcl` (CLTOL at CRCL = 60 mL/min) | 2.78 L/h | Table S6 Cltol_pop (RSE 5.74%) |
 | `lcl_taz` (CLTAZ at CRCL = 60 mL/min) | 6.73 L/h | Table S6 Cltaz_pop (RSE 6.68%) |
-| `e_crcl_cl` | 0.74 | Table S6 beta_Cltol_logtCkdepi2021mlmin_bsa_dd |
-| `e_crcl_cl_taz` | 0.84 | Table S6 beta_Cltaz_logtCkdepi2021mlmin_bsa_dd |
+| `cov_crcl_cl` | 0.74 | Table S6 beta_Cltol_logtCkdepi2021mlmin_bsa_dd |
+| `cov_crcl_cl_taz` | 0.84 | Table S6 beta_Cltaz_logtCkdepi2021mlmin_bsa_dd |
 | Reference eGFR | 60 mL/min | Table S5 footnote a "(eGFR/60)" |
 | `etalcl`, `etalcl_taz` variances | `log(1 + CV^2)`: 0.369, 0.475 (CV 66.76%, 77.98%) | Table S6 |
 | Covariance `etalcl`-`etalcl_taz` | 0.88 x sqrt(0.369 x 0.475) = 0.368 | Table S6 corr_Cltol_Cltaz |

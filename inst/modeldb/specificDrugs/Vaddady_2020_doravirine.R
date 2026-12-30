@@ -102,11 +102,11 @@ Vaddady_2020_doravirine <- function() {
     lvc <- log(159); label("Apparent volume V/F for a 75-kg person living with HIV-1 (L)") # Vaddady 2020 Table S1: V/F = 159 L (RSE 2.72%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 for 30-120 mg doses; reference (unitless)") # Vaddady 2020 Table S1: 'F1 30-120 mg (reference)' = 1, no RSE
 
-    e_dose_lt30_fdepot <- 1.20; label("Relative bioavailability F1 for doses < 30 mg vs 30-120 mg (unitless)") # Vaddady 2020 Table S1: F1 <30 mg = 1.20 (RSE 5.72%)
-    e_dose_gt120_fdepot <- 0.882; label("Relative bioavailability F1 for doses > 120 mg vs 30-120 mg (unitless)") # Vaddady 2020 Table S1: F1 >120 mg = 0.882 (RSE 9.10%)
-    e_age_cl <- -0.00540; label("Linear effect of age on CL/F, per year from 34 years (1/year)") # Vaddady 2020 Table S1: Age on CL = -0.00540 (RSE 13.0%)
-    e_wt_vc <- 0.00788; label("Linear effect of body weight on V/F, per kg from 75 kg (1/kg)") # Vaddady 2020 Table S1: Weight on V = 0.00788 (RSE 12.9%)
-    e_dis_healthy_vc <- -0.205; label("Fractional change in V/F for healthy participants vs people living with HIV-1 (fraction)") # Vaddady 2020 Table S1: Subject status on V = -0.205 (RSE 12.1%)
+    cov_dose_lt30_fdepot <- 1.20; label("Relative bioavailability F1 for doses < 30 mg vs 30-120 mg (unitless)") # Vaddady 2020 Table S1: F1 <30 mg = 1.20 (RSE 5.72%)
+    cov_dose_gt120_fdepot <- 0.882; label("Relative bioavailability F1 for doses > 120 mg vs 30-120 mg (unitless)") # Vaddady 2020 Table S1: F1 >120 mg = 0.882 (RSE 9.10%)
+    cov_age_cl <- -0.00540; label("Linear effect of age on CL/F, per year from 34 years (1/year)") # Vaddady 2020 Table S1: Age on CL = -0.00540 (RSE 13.0%)
+    cov_wt_vc <- 0.00788; label("Linear effect of body weight on V/F, per kg from 75 kg (1/kg)") # Vaddady 2020 Table S1: Weight on V = 0.00788 (RSE 12.9%)
+    cov_dis_healthy_vc <- -0.205; label("Fractional change in V/F for healthy participants vs people living with HIV-1 (fraction)") # Vaddady 2020 Table S1: Subject status on V = -0.205 (RSE 12.1%)
 
     etalcl ~ 0.104 # Vaddady 2020 Table S1: omega2 CL/F = 0.104 (33.1% CV)
     etalvc ~ 0.098 # Vaddady 2020 Table S1: omega2 V/F = 0.098 (32.1% CV)
@@ -121,13 +121,13 @@ Vaddady_2020_doravirine <- function() {
     # < 30 mg, 30-120 mg reference, > 120 mg)
     doseLt30 <- DOSE_DORAVIRINE_MG < 30
     doseGt120 <- DOSE_DORAVIRINE_MG > 120
-    fdose <- 1 + doseLt30 * (e_dose_lt30_fdepot - 1) + doseGt120 * (e_dose_gt120_fdepot - 1)
+    fdose <- 1 + doseLt30 * (cov_dose_lt30_fdepot - 1) + doseGt120 * (cov_dose_gt120_fdepot - 1)
 
     # Individual parameters (Vaddady 2020 Table S1 footnote; Yee 2019 Table 2
     # footnote for the healthy-status factor)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 + e_age_cl * (AGE - 34))
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 75)) * (1 + e_dis_healthy_vc * DIS_HEALTHY)
+    cl <- exp(lcl + etalcl) * (1 + cov_age_cl * (AGE - 34))
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 75)) * (1 + cov_dis_healthy_vc * DIS_HEALTHY)
 
     kel <- cl / vc
 

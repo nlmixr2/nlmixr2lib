@@ -69,19 +69,19 @@ Table 2 and the equations in its footnote a.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 0.254 L/h | Table 2, 'CL, liter/h' (3.74 %SEM) |
-| `e_alb_cl` | -0.844 | Table 2, 'CL-albumin power' (9.34 %SEM) |
-| `e_sexf_cl` | -0.133 | Table 2, 'Proportional change in females' (24.3 %SEM) |
+| `cov_alb_cl` | -0.844 | Table 2, 'CL-albumin power' (9.34 %SEM) |
+| `cov_sexf_cl` | -0.133 | Table 2, 'Proportional change in females' (24.3 %SEM) |
 | `lvc` (Vc) | 11.1 L | Table 2, 'Vc, liter' (8.87 %SEM) |
-| `e_bsa_vc` | 7.54 L per m^2 | Table 2, 'Vc-BSA slope' (23.6 %SEM) |
-| `e_infect_vc` | 0.478 | Table 2, 'Proportional change in infected patients' under Vc (27.7 %SEM) |
+| `cov_bsa_vc` | 7.54 L per m^2 | Table 2, 'Vc-BSA slope' (23.6 %SEM) |
+| `cov_infect_vc` | 0.478 | Table 2, 'Proportional change in infected patients' under Vc (27.7 %SEM) |
 | `lq` (CLd1) | 18.2 L/h | Table 2, 'CLd1, liter/h' (1.09 %SEM) |
 | `lvp` (Vp1) | 14.6 L | Table 2, 'Vp1, liter' (4.42 %SEM) |
-| `e_alb_vp` | -0.829 | Table 2, 'Vp1-albumin power' (10.6 %SEM) |
-| `e_bsa_vp` | 1.14 | Table 2, 'Vp1-BSA power' (15.6 %SEM) |
+| `cov_alb_vp` | -0.829 | Table 2, 'Vp1-albumin power' (10.6 %SEM) |
+| `cov_bsa_vp` | 1.14 | Table 2, 'Vp1-BSA power' (15.6 %SEM) |
 | `lq2` (CLd2) | 0.541 L/h | Table 2, 'CLd2, liter/h' (8.11 %SEM) |
 | `lvp2` (Vp2) | 6.69 L | Table 2, 'Vp2, liter' (11.8 %SEM) |
-| `e_bsa_vp2` | 2.47 | Table 2, 'Vp2-BSA power' (18.4 %SEM) |
-| `e_infect_vp2` | 1.69 | Table 2, 'Proportional change in infected patients' under Vp2 (19.5 %SEM) |
+| `cov_bsa_vp2` | 2.47 | Table 2, 'Vp2-BSA power' (18.4 %SEM) |
+| `cov_infect_vp2` | 1.69 | Table 2, 'Proportional change in infected patients' under Vp2 (19.5 %SEM) |
 | `vp2_eta_scale` | 1.71 | Table 2, 'IIV scaling term relative to Vp1 IIV' (18.8 %SEM) |
 | `lq3` (CLd3) | 0.0743 L/h | Table 2, 'CLd3, liter/h' (7.62 %SEM) |
 | `lvp3` (Vp3) | 13.6 L | Table 2, 'Vp3, liter' (8.38 %SEM) |

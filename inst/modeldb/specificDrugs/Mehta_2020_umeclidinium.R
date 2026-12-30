@@ -79,12 +79,12 @@ Mehta_2020_umeclidinium <- function() {
     # confirmed by the paper's own examples: (80/60)^-0.648 = 0.830 ('17%
     # lower'), (100/70)^0.580 = 1.230 ('23% higher'), (100/70)^0.797 = 1.329
     # ('33% higher'), (40/70)^0.797 = 0.640 ('36% lower').
-    e_wt_cl <- 0.580; label("Power exponent on (WT/70) for CL/F (unitless)") # Table 6 'Body weight on CL/F' 0.580 [0.409, 0.751], RSE 15.0%
-    e_age_cl <- -0.648; label("Power exponent on (AGE/60) for CL/F (unitless)") # Table 6 'Age on CL/F' -0.648 [-0.979, -0.317], RSE 26.1%
-    e_wt_vc <- 0.797; label("Power exponent on (WT/70) for V2/F (unitless)") # Table 6 'Body weight on V2/F' 0.797 [0.614, 0.980], RSE 25.5%
+    cov_wt_cl <- 0.580; label("Power exponent on (WT/70) for CL/F (unitless)") # Table 6 'Body weight on CL/F' 0.580 [0.409, 0.751], RSE 15.0%
+    cov_age_cl <- -0.648; label("Power exponent on (AGE/60) for CL/F (unitless)") # Table 6 'Age on CL/F' -0.648 [-0.979, -0.317], RSE 26.1%
+    cov_wt_vc <- 0.797; label("Power exponent on (WT/70) for V2/F (unitless)") # Table 6 'Body weight on V2/F' 0.797 [0.614, 0.980], RSE 25.5%
     # Categorical covariate: TVPK = theta_pop * theta^CAT (Eq. 2); Table 6
     # prints theta (the multiplier), stored here as log(theta).
-    e_smoke_cl <- log(1.28); label("Log-scale effect of current smoking on CL/F (unitless)") # Table 6 'Smoking effect on CL/F' 1.28 [1.13, 1.45], RSE 11.7%; Sect. 3.2 'CL/F increases by 28% in a subject with COPD who smoked'
+    cov_smoke_cl <- log(1.28); label("Log-scale effect of current smoking on CL/F (unitless)") # Table 6 'Smoking effect on CL/F' 1.28 [1.13, 1.45], RSE 11.7%; Sect. 3.2 'CL/F increases by 28% in a subject with COPD who smoked'
 
     # IIV: Table 6 'IIV, CV%' converted with omega^2 = log(1 + CV^2).
     # No variances or correlations are printed; etas are independent.
@@ -99,8 +99,8 @@ Mehta_2020_umeclidinium <- function() {
   })
 
   model({
-    cl <- exp(lcl + e_wt_cl * log(WT / 70) + e_age_cl * log(AGE / 60) + e_smoke_cl * SMOKE + etalcl)
-    vc <- exp(lvc + e_wt_vc * log(WT / 70) + etalvc)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 70) + cov_age_cl * log(AGE / 60) + cov_smoke_cl * SMOKE + etalcl)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 70) + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

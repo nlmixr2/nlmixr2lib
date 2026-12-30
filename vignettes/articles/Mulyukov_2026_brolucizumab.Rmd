@@ -79,16 +79,16 @@ readModelDb("Mulyukov_2026_brolucizumab")()$population$notes
 | `lrfluid` | 221 um | Supplement p4 |
 | `lk` | 0.13 /day | Supplement p4 |
 | `beta` | 2.0 (fixed) | Supplement p4 |
-| `e_csft_bl_rfluid` (theta1) | 0.92 | Supplement p4 |
+| `cov_csft_bl_rfluid` (theta1) | 0.92 | Supplement p4 |
 | `lke0` | 0.030 /day | Supplement p4 |
 | `vmax_bcva` | 0.53 | Supplement p4 |
 | `gamma` | 0.65 | Supplement p4 |
-| `e_score_bcva_vmax` (theta2) | -0.57 | Supplement p4 |
-| `e_age_vmax` (theta3) | -1.14 | Supplement p4 |
+| `cov_score_bcva_vmax` (theta2) | -0.57 | Supplement p4 |
+| `cov_age_vmax` (theta3) | -1.14 | Supplement p4 |
 | IIV (% CV) on Rnorm, Rfluid, k, Emax, Vmax, keff, sigma2 | 9.6, 1.0, 192, 87, 121, 1066, 69 | Supplement p4 |
 | `propSd_csft` (sigma1) | 7.2 % | Supplement p4 |
 | `addSd_bcva` (sigma2) | 2.6 letters | Supplement p4 |
-| `e_score_bcva_addSd_bcva` (theta4) | -0.63 | Supplement p4 |
+| `cov_score_bcva_addSd_bcva` (theta4) | -0.63 | Supplement p4 |
 | Molecular weight of brolucizumab | 26,281 g/mol | Supplement 2, `Drug_MW` |
 | Molecular weights of aflibercept and ranibizumab | 115 kDa, 48.35 kDa | Not printed; see Assumptions |
 

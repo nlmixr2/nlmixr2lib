@@ -104,7 +104,7 @@ tibble::tribble(
   "lq", "log(1.15) L/min", "Table 2, Q = 1.15 (CV 29.4%)",
   "lvp", "log(76.8) L", "Table 2, V2 = 76.8 (CV 5.0%)",
   "etalcl", "0.0476857", "Table 2, 'omega^2 of CL in %' = 22.1; log(1 + 0.221^2)",
-  "propSd", "0.19", "Table 2, sigma^2 = 19.0%; Eq. 2 is additive on the log scale",
+  "expSd", "0.19", "Table 2, sigma^2 = 19.0%; Eq. 2 is additive on the log scale",
   "d/dt(central), d/dt(peripheral1)", "CL / V1 / Q / V2 micro-constants", "Pharmacokinetic model section (NONMEM ADVAN3 TRANS4)",
   "Cc <- central / vc", "whole-blood concentration (mg/L)", "Blood sampling and analysis section"
 ) |>
@@ -865,12 +865,10 @@ against 1.72 L/min for a 70 kg standardised (morbidly) obese adolescent and
   differ accordingly. The reading used here is confirmed by the Results text
   for three of the Table 3 terms (see the omega cross-check above).
 
-* **`propSd = 0.19` from an additive-on-log-scale error model.** Eq. 2 is
+* **`expSd = 0.19` from an additive-on-log-scale error model.** Eq. 2 is
   `Y_ij = log(cpred_ij) + eps_ij`, which the Methods call a proportional error
-  model; Table 2 prints the term as "19.0%". Additive error on the log scale is
-  proportional error in nlmixr2's linear space, and for a term this size the
-  two readings coincide to three decimal places
-  (`sqrt(exp(0.19^2) - 1) = 0.1918`).
+  model; Table 2 prints the term as "19.0%". The model file encodes it as
+  `Cc ~ lnorm(expSd)`.
 
 * **cAAI Emax is stored as a fraction of E0.** Table 3 reports the cAAI maximum
   effect as "Emax (fraction of E0) = 0.786" rather than as an absolute value, so

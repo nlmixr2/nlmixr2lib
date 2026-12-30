@@ -87,17 +87,17 @@ variance, and ODE equation for both models.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL/F, boys) | `log(1.83)` L/h (SE 0.163, RSE 8.91%) | Section 4.2 Table 6 (p. 62) & Study 0046 Table 4 (p. 87), theta(1) |
-| `e_sexf_cl` (SEX effect on CL/F) | `-0.466` (SE 0.0654, RSE 14.0%) | Table 6 (p. 62) & Table 4 (p. 87), theta(7); SEX = 1 girls, 0 boys |
+| `cov_sexf_cl` (SEX effect on CL/F) | `-0.466` (SE 0.0654, RSE 14.0%) | Table 6 (p. 62) & Table 4 (p. 87), theta(7); SEX = 1 girls, 0 boys |
 | `lvc` (V/F at median BSA 1.58 m^2) | `log(58.9)` L (SE 3.20, RSE 5.43%) | Table 6 (p. 62) & Table 4 (p. 87), theta(2) |
-| `e_bsa_vc` (BSA slope on V/F) | `52.3` L/m^2 (SE 4.22, RSE 8.07%) | Table 6 (p. 62) & Table 4 (p. 87), theta(6); centered at 1.58 m^2 |
+| `cov_bsa_vc` (BSA slope on V/F) | `52.3` L/m^2 (SE 4.22, RSE 8.07%) | Table 6 (p. 62) & Table 4 (p. 87), theta(6); centered at 1.58 m^2 |
 | `lq` (Q/F) | `log(2.72)` L/h (SE 0.321, RSE 11.8%) | Table 6 (p. 62) & Table 4 (p. 87), theta(3) |
 | `lvss` (Vss/F) | `log(194)` L (SE 25.8, RSE 13.3%) | Table 6 (p. 62) & Table 4 (p. 87), theta(4); constant across subjects (Table 5 footnote a, p. 88) |
 | `lka` (ka) | `log(2.80)` 1/h (SE 0.334, RSE 11.9%) | Table 6 (p. 62) & Table 4 (p. 87), theta(5) |
 | `etalcl` (IIV on CL/F) | `0.143` (CV 37.8%, SE 0.0336, RSE 23.5%) | Table 6 (p. 62) & Table 4 (p. 87), eta(1) |
 | `etalvc` (IIV on V/F) | `0.0838` (CV 28.9%, SE 0.0232, RSE 27.7%) | Table 6 (p. 62) & Table 4 (p. 87), eta(2) |
 | `propSd` (proportional residual SD) | `sqrt(0.0187)` = `0.1367` (CV 13.7%, SE 0.00295, RSE 15.8%) | Table 6 (p. 62) & Table 4 (p. 87), eps(1) |
-| `cl` equation | `exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF)` | Table 6 (p. 62), Table 7 (p. 63), Methods p. 57 |
-| `vc` equation | `(exp(lvc) + e_bsa_vc * (BSA - 1.58)) * exp(etalvc)` | Table 6 (p. 62), Table 8 (p. 64), Methods p. 57 |
+| `cl` equation | `exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF)` | Table 6 (p. 62), Table 7 (p. 63), Methods p. 57 |
+| `vc` equation | `(exp(lvc) + cov_bsa_vc * (BSA - 1.58)) * exp(etalvc)` | Table 6 (p. 62), Table 8 (p. 64), Methods p. 57 |
 | `vp` equation | `max(vss - vc, 1)` (ADVAN4 TRANS3 `Vss = V + Vp`) | Section 4.2 pp. 58, 65; Table 5 footnote a (p. 88) |
 | Two-compartment oral ODEs | `depot -> central <-> peripheral1`, `Cc = central / vc * 1000` | Section 4.2 pp. 58, 61; dose in mg, volumes in L, Cc in ng/mL |
 
@@ -110,9 +110,9 @@ variance, and ODE equation for both models.
 | `lq` (Q/F at 70 kg reference) | `log(6.55)` L/h (RSE 20.2%) | Section 4.2 Table 12 (p. 74), theta_3 |
 | `lvp` (Vp/F = Vss/F - V/F) | `log(267)` L (RSE 46.1%) | Section 4.2 Table 12 (p. 74), theta_4; `VSS = V + theta_j` on pp. 65 and 73 |
 | `lka` (ka) | `log(2.06)` 1/h (RSE 27.0%) | Section 4.2 Table 12 (p. 74), theta_5 |
-| `e_wt_cl` (WT allometric exponent on CL/F) | `0.298` (RSE 29.4%) | Section 4.2 Table 12 (p. 74), theta_6 |
-| `e_wt_vc` (WT allometric exponent on V/F) | `0.64` (RSE 21.6%) | Section 4.2 Table 12 (p. 74), theta_7 |
-| `e_wt_q` (WT allometric exponent on Q/F) | `1.55` (RSE 38.6%) | Section 4.2 Table 12 (p. 74), theta_8 |
+| `cov_wt_cl` (WT allometric exponent on CL/F) | `0.298` (RSE 29.4%) | Section 4.2 Table 12 (p. 74), theta_6 |
+| `cov_wt_vc` (WT allometric exponent on V/F) | `0.64` (RSE 21.6%) | Section 4.2 Table 12 (p. 74), theta_7 |
+| `cov_wt_q` (WT allometric exponent on Q/F) | `1.55` (RSE 38.6%) | Section 4.2 Table 12 (p. 74), theta_8 |
 | `etalcl` (IIV on CL/F) | `0.11` (CV 33%, RSE 17.7%) | Section 4.2 Table 12 (p. 74), eta_1 |
 | `etalvc` (IIV on V/F) | `0.06` (CV 25%, RSE 21.8%) | Section 4.2 Table 12 (p. 74), eta_2 |
 | `etalka` (IIV on ka) | `0.57` (CV 75%, RSE 28.3%) | Section 4.2 Table 12 (p. 74), eta_3 |
