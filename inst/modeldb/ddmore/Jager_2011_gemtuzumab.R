@@ -18,7 +18,7 @@ Jager_2011_gemtuzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkint", "lrbase_cells", "lalph")
+  paper_specific_parameters <- c("lrbase_cells", "lalph")
 
   compartmentData <- list(
     central = list(analyte = "gemtuzumab ozogamicin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -71,7 +71,7 @@ Jager_2011_gemtuzumab <- function() {
     lvc    <- log(5.42);    label("Drug central volume of distribution V1 (L)")                                            # parObj POP_v1
     lkel_central     <- log(0.0135);  label("Drug linear elimination rate k from central (1/h)")                                     # parObj POP_k
     lkm    <- log(0.00757); label("Drug central -> peripheral first-order rate km (1/h)")                                  # parObj POP_km
-    lkn    <- log(0.0185);  label("Drug peripheral -> central first-order rate kn (1/h)")                                  # parObj POP_kn
+    lk21    <- log(0.0185);  label("Drug peripheral -> central first-order rate kn (1/h)")                                  # parObj POP_kn
 
     # CD33-directed binding kinetics -- drug binds free receptor to form an internalized complex.
     lkon    <- log(9.24e5);  label("Drug-receptor association (binding) rate kb; MDL native rate units (not stated)")                   # parObj POP_kb
@@ -108,7 +108,7 @@ Jager_2011_gemtuzumab <- function() {
     vc   <- exp(lvc)
     kel_central    <- exp(lkel_central)
     km   <- exp(lkm)
-    kn   <- exp(lkn)
+    k21   <- exp(lk21)
     kon   <- exp(lkon)
     ku   <- exp(lku)
     kint   <- exp(lkint + etalkint)
@@ -139,11 +139,11 @@ Jager_2011_gemtuzumab <- function() {
     #   A3 -> complex       drug-receptor complex (TMDD-canonical name)
     #   A4 -> cells         leukemic blast cell population
     #   A5 -> peripheral1   drug peripheral compartment (Monolix re-fit addition)
-    d/dt(central)     <- (-kon * central * target + vc * ku * complex) * cells / (vblood * nav) - kel_central * central - km * central + kn * peripheral1
+    d/dt(central)     <- (-kon * central * target + vc * ku * complex) * cells / (vblood * nav) - kel_central * central - km * central + k21 * peripheral1
     d/dt(target)      <- -(kon / vc) * central * target + ku * complex + rp - kel * target
     d/dt(complex)     <-  (kon / vc) * central * target - ku * complex - kint * complex
     d/dt(cells)       <- -alph * cells
-    d/dt(peripheral1) <-  km * central - kn * peripheral1
+    d/dt(peripheral1) <-  km * central - k21 * peripheral1
 
     # Observation - drug concentration in the central compartment (output1 = A1 / v1).
     Cc <- central / vc

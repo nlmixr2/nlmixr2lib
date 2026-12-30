@@ -183,7 +183,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # c and cA are unidentifiable and fixed; T0 and V0 are fixed design
     # choices (sensitivity analysed in Tables 2-3 but not re-estimated).
     # =========================================================================
-    lc <- fixed(log(20))
+    lkel_virus <- fixed(log(20))
     label("Free-virion clearance rate c (1/day)") # Methods: c fixed to 20 /day
     lcA <- fixed(log(1))
     label("AST clearance rate cA (1/day)") # Methods: cA fixed to 1 /day
@@ -226,7 +226,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     sx <- exp(lsx)
     ED50F <- exp(lED50F)
     ED50R <- exp(lED50R)
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
     cA <- exp(lcA)
     target0 <- exp(ltarget0)
     virus0 <- exp(lvirus0)
@@ -236,7 +236,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # / (p * T0)). Only the product p * T0 is identifiable, so beta uses the
     # baseline (untreated) p and delta.
     # =========================================================================
-    beta <- reproduction_basic * c * delta / (p * target0)
+    beta <- reproduction_basic * kel_virus * delta / (p * target0)
 
     # =========================================================================
     # 3. Dose-dependent Emax (Hill = 1) drug effectiveness, gated to the
@@ -263,7 +263,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # =========================================================================
     d/dt(target) <- -beta * virus * target
     d/dt(infected) <- beta * virus * target - delta_eff * infected
-    d/dt(virus) <- p_eff * infected - c * virus
+    d/dt(virus) <- p_eff * infected - kel_virus * virus
     d/dt(ast) <- sx + alpha * delta_eff * infected - cA * ast
 
     # =========================================================================

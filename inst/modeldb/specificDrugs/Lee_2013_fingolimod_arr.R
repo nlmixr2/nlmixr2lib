@@ -75,6 +75,8 @@ Lee_2013_fingolimod_arr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("larr_zero_lymphocyte")
+
   ini({
     # Lee 2013 Table 2, Model 2 ('ARR-lymphocyte relationship'), and the
     # Model 2 equations:
@@ -85,7 +87,7 @@ Lee_2013_fingolimod_arr <- function() {
     # = exp(beta0); the code estimates beta0 unconstrained. Read this way,
     # ARR is 0.20 below about 0.7 x 10^9/L and 0.20^(1 - 0.5) = 0.45 above
     # about 1.2 x 10^9/L, the two plateaus of Figure 4 (0.203 and 0.441).
-    larr0 <- log(0.20)
+    larr_zero_lymphocyte <- log(0.20)
     label("Log annualized relapse rate at a lymphocyte count of zero; relapses/year (events/year)") # Table 2 Model 2: 'ARR at lymphocyte count = 0' = 0.20 (SE 0.05)
     lic50 <- log(0.9)
     label("Lymphocyte count at half-maximal effect, EL50 (10^9 cells/L)") # Table 2 Model 2: 'EL50' = 0.9 (SE 0.09)
@@ -103,13 +105,13 @@ Lee_2013_fingolimod_arr <- function() {
   })
 
   model({
-    arr0 <- exp(larr0)
+    arr_zero_lymphocyte <- exp(larr_zero_lymphocyte)
     el50 <- exp(lic50)
     hill <- exp(lhill)
     ovdp <- exp(lovdp)
 
     f_arr <- imax * LYMPH_ABS^hill / (el50^hill + LYMPH_ABS^hill)
-    arr <- exp(larr0 * (1 - f_arr))
+    arr <- exp(larr_zero_lymphocyte * (1 - f_arr))
 
     # Offset log(t_i): the expected count over t years on study. Place the
     # observation record at the patient's time on study in years.

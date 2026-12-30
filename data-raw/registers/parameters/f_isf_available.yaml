@@ -1,0 +1,17 @@
+names:
+- f_isf_available
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_isf_available: 'Fraction of a tissue''s interstitial fluid available to an antibody (minimal PBPK).'
+example_models:
+- Hosseini_2024_flt3lfc_cyno.R
+- Hosseini_2024_flt3lfc_human.R
+- Pawaskar_2022_garadacimab_mpbpk_cyno.R
+- Pawaskar_2022_garadacimab_mpbpk_human.R
+- Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk.R
+- Tsiros_2026_bevacizumab_mpbpk.R
+- Yuan_2019_concizumab.R
+- Zheng_2020_CNTO5048_mouse_mpbpk.R
+gloss: interstitial fraction available to antibody
+section: Parameters shared within one model lineage

@@ -81,8 +81,8 @@ differ by state, which is what makes the couplings work.
 | `k_g1_active1` | 1.44 /day | 1/day | Supp Table 1 (fit) |
 | `d2` | 0.2 /day | 1/day | Supp Table 1 (fit) |
 | `d3`, `ktr` | 0.1732, 8.4540 /day | 1/day | Supp Table 1 (calculated) |
-| `kappa`, `delta`, `alpha`, `kdecay_virion` | 0.054, 2.48, 1.12, 40.3 | 1/day; virions/cell | Supp Table 1 (Jenner 2021) |
-| `kp`, `kq`=`ks`, `psihalf`, `kprod_immune_cell` | 9.23, 0.064, 0.00011, 4.6754 | mixed | Supp Table 1 (Jenner 2021) |
+| `kappa`, `delta`, `n_burst`, `kdecay_virion` | 0.054, 2.48, 1.12, 40.3 | 1/day; virions/cell | Supp Table 1 (Jenner 2021) |
+| `k_contact_phagocyte_tumor`, `kq`=`ks`, `psihalf`, `kprod_immune_cell` | 9.23, 0.064, 0.00011, 4.6754 | mixed | Supp Table 1 (Jenner 2021) |
 | `chalf`, `gammap`, `cprodstar`, `cprodmax`, `kelim` | 0.739, 0.35, 3.9863e-4, 1.429, 0.16139 | ng/mL; 1/day | Supp Table 1 (Jenner 2021) |
 | `etahalf`, `trail_homeostatic` | 0.51 virions, 0.08090 ng/mL | virions; ng/mL | Supp Table 1 (Jenner; Xiang) |
 | PAC-1 `ka`, `vpac`, `kep`, `k12p`, `k21p` | 2.96, 3390.45, 61.97, 183.49, 1.18 | 1/day; mL | Supp Table 2 (Danciu 2023) |

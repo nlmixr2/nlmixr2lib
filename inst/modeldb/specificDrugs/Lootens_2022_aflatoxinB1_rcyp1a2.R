@@ -99,7 +99,7 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
     label("Maximum velocity of aflatoxin B1 depletion in recombinant CYP1A2 bactosomes; pmol/min/pmol CYP1A2 (pmol/min/pmol)") # Discussion: Vmax = 199 pmol/min/pmol P450 (Table 3 expresses per mg protein using 52 pmol/mg: 10.4 nmol/(mg.min))
 
     # ---- Assay design and ISEF / IVIVE scaling constants ----
-    cyp_inc <- fixed(10)
+    conc_cyp_incubation <- fixed(10)
     label("Recombinant CYP1A2 concentration of the kinetic incubation (pmol/mL)") # Methods 'Sample preparation and clean-up Km-Vmax-experiments': 50 uL of 50 pmol/mL achieving 10 pmol/mL final
     abund_cyp1a2 <- fixed(52)
     label("Hepatic microsomal CYP1A2 abundance, SimCYP default; per mg protein (pmol/mg)") # Results: CYP1A2 abundance = 52 pmol/mg protein (SimCYP)
@@ -132,12 +132,12 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
     #    (pmol/min/pmol) and first-order substrate depletion rate constant kdep
     #    (1/min; Figure 3F, Youdim and Dodia 2010).
     v_dep <- vmax_cyp1a2 * aflatoxinB1 / (km_cyp1a2 + aflatoxinB1)
-    kdep <- (vmax_cyp1a2 / (km_cyp1a2 + aflatoxinB1)) * cyp_inc / 1000
+    kdep <- (vmax_cyp1a2 / (km_cyp1a2 + aflatoxinB1)) * conc_cyp_incubation / 1000
 
     # 2. Volumetric depletion ODE (uM/min).
     #    vmax_cyp1a2 [pmol/(min*pmol)] * cyp_inc [pmol/mL] = pmol/(min*mL);
     #    dividing by 1000 converts to uM/min.
-    rate_dep <- v_dep * cyp_inc / 1000
+    rate_dep <- v_dep * conc_cyp_incubation / 1000
     d/dt(aflatoxinB1) <- -rate_dep
 
     # 3. Complete ISEF + IVIVE cascade (Equations 1, 2, 4, 6-8, 10; Tables 3, 5).

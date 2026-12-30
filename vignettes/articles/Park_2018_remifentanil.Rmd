@@ -52,7 +52,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 
 | nlmixr2 parameter                                   | Source value                | Source location                                                        |
 |-----------------------------------------------------|-----------------------------|------------------------------------------------------------------------|
-| `lce50` -> typical Ce50 (ng/mL)                     | log(1.28)                   | Results / Figure 1: Ce50 = 1.28 ng/mL (50% probability of MOAA/S = 3)   |
+| `lec50` -> typical Ce50 (ng/mL)                     | log(1.28)                   | Results / Figure 1: Ce50 = 1.28 ng/mL (50% probability of MOAA/S = 3)   |
 | `lgamma` -> Hill steepness gamma                    | log(4.372349)               | Back-solved from Ce50 = 1.28 and Ce95 = 2.51: gamma = ln(19) / ln(2.51 / 1.28) |
 | `addSd_prob_sedation` (placeholder additive residual) | 0.05 (NOT from source)    | n/a -- see 'Assumptions and deviations'                                 |
 | Sigmoid Emax equation                               | `P = Ce^gamma / (Ce50^gamma + Ce^gamma)` | Methods equation image (eq1) and Results text                          |
@@ -99,7 +99,7 @@ mod_typical <- rxode2::zeroRe(rxode2::rxode2(mod_fn))
 sim <- rxode2::rxSolve(mod_typical, events = events)
 
 sim_df <- as.data.frame(sim) |>
-  dplyr::select(CEFFECT, ce50, gamma, prob_sedation)
+  dplyr::select(CEFFECT, ec50, gamma, prob_sedation)
 
 head(sim_df)
 ```

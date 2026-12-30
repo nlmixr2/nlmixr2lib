@@ -63,9 +63,9 @@ below collect the provenance in one place.
 | Entry | 1-2 | `k_v_unbound_v_bound`, `dvir` (= `d`), `d_bound`, `kfuse` |
 | Reverse transcription | 3-4 | `kRT`, `dRNAcor`, `dDNAcor` |
 | Integration | 5-6 | `kDNAt`, `dDNAnuc`, `kint`, `dDNAint` |
-| Transcription + Tat/Rev regulation | 7-14 | `TRcell`, `TRTat`, `thetaTat`, `thetaRev`, `beta`, `ktpRNA`, `keRNAg`, `keRNAss`, `keRNAds`, `kssRNAg`, `kdsRNAss`, `dRNAg`, `dRNAss`, `dRNAds` |
-| Translation | 15-19 | `ktrans`, `fgGagPol`, `fgGag`, `fssgp160`, `fdsTat`, `fdsRev`, `dpTat`, `dpRev`, `dpGagPol`, `dpGag`, `dpgp160` |
-| Transport, assembly, budding, maturation | 20-26 | `ktpGagPol`, `ktpGag`, `ktpgp160`, `dmemGagPol`, `dmemGag`, `dmemgp160`, `kcomb`, `NRNA`, `NGag`, `NGagPol`, `Ngp160`, `dcomb`, `kbud`, `dbud` (= `d`), `kmat` |
+| Transcription + Tat/Rev regulation | 7-14 | `TRcell`, `TRTat`, `thetaTat`, `thetaRev`, `imax_rev_splicing`, `ktpRNA`, `keRNAg`, `keRNAss`, `keRNAds`, `kssRNAg`, `kdsRNAss`, `dRNAg`, `dRNAss`, `dRNAds` |
+| Translation | 15-19 | `ktranslation`, `fgGagPol`, `fgGag`, `fssgp160`, `fdsTat`, `fdsRev`, `dpTat`, `dpRev`, `dpGagPol`, `dpGag`, `dpgp160` |
+| Transport, assembly, budding, maturation | 20-26 | `ktpGagPol`, `ktpGag`, `ktpgp160`, `dmemGagPol`, `dmemGag`, `dmemgp160`, `kcomb`, `NRNA`, `NGag`, `NGagPol`, `Ngp160`, `dcomb`, `kbud`, `dbud` (= `d`), `kmat_virion` |
 
 Several Table 1 entries define a value for a family of species: `dRNAi` (= 0.12
 for `i` in {g, ss, ds}), `keRNAi` (= 2.3 for `i` in {g, ss}), `dp,j` (= 0.09 for
@@ -77,7 +77,7 @@ perturbed separately in the sensitivity analysis.
 
 All rate constants are in `1/h`; thresholds (`thetaTat`, `thetaRev`) and
 stoichiometries (`NGag`, `NGagPol`, `Ngp160`, `NRNA`) are molecule counts;
-fractions (`fg,*`, `fss,*`, `fds,*`, `beta`) are unitless; `ktrans` is
+fractions (`fg,*`, `fss,*`, `fds,*`, `imax_rev_splicing`) are unitless; `ktranslation` is
 proteins per mRNA per hour, which reduces to `1/h` because the mRNA count it
 multiplies is a pure number. Each state is a count of molecules (or virions), so
 every ODE right-hand side has units of `count/h`, matching `d/dt(state)`. The
@@ -172,12 +172,12 @@ tab2 <- tibble::tribble(
   # Positive effect on J
   "TRTat", 1500, 1971,
   "kDNAt", 0.12, 938,
-  "beta", 0.9, 895,
+  "imax_rev_splicing", 0.9, 895,
   "kRT", 0.43, 781,
   "kint", 0.14, 712,
   "keRNAg", 2.3, 415,
   "kbud", 2.0, 412,
-  "kmat", 2.4, 285,
+  "kmat_virion", 2.4, 285,
   "k_v_unbound_v_bound", 3.1, 250,
   "kfuse", 0.7, 166,
   "kdsRNAss", 2.4, 104,

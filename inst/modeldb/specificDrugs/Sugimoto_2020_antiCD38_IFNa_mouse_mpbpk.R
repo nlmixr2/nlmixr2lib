@@ -111,7 +111,7 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     lvisf <- fixed(log(4.35)); label("Total interstitial fluid volume ISF, from Cao 2013 (mL)") # Table 3: ISF = 4.35 mL (ref [12])
     lvlymph <- fixed(log(1.7)); label("Lymphatic volume Vlymph, from Cao 2013 (mL)") # Table 3: Vlymph = 1.7 mL (ref [12])
     lv_tumor <- fixed(log(0.5)); label("Tumor volume Vtumor, experimental mean (mL)") # Table 3: Vtumor = 0.5 mL (Experimental data)
-    kp <- fixed(0.156); label("Tissue-to-plasma concentration ratio Kp, experimental (unitless)") # Table 3: Kp = 0.156 (Experimental data)
+    f_isf_available <- fixed(0.156); label("Tissue-to-plasma concentration ratio Kp, experimental (unitless)") # Table 3: Kp = 0.156 (Experimental data)
     sigma_tight <- fixed(0.950); label("Vascular reflection coefficient for tight tissues S1, from Cao 2013 (unitless)") # Table 3: S1 = 0.950 (ref [12])
     sigma_l <- fixed(0.2); label("Lymphatic capillary reflection coefficient SL, from Garg and Balthasar 2007 (unitless)") # Table 3: SL = 0.2 (ref [25])
   })
@@ -128,8 +128,8 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     v_tumor <- exp(lv_tumor)
 
     # 2. Tissue volumes and lymph flows (Section 3.7, Equations FD8-FD9)
-    vtight <- 0.65 * visf * kp
-    vleaky <- 0.35 * visf * kp
+    vtight <- 0.65 * visf * f_isf_available
+    vleaky <- 0.35 * visf * f_isf_available
     l1 <- 0.33 * lymphflow
     l2 <- 0.67 * lymphflow
 

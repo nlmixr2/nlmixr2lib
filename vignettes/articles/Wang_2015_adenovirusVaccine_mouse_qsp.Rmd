@@ -81,9 +81,9 @@ is equation (10).
 | `kgrow_te1`, `kgrow_tumor`, `kgrow_te3` (proliferation) | Table 1 | Table 1 |
 | `k_te1_te2`, `k_te2_te1`, `k_te2_te3`, `k_te3_te2` (T-cell flows) | Table 1 | Table 1 |
 | `ksyn_tn`-`kkill_cpos` (production / transfer) | Table 1 | Table 1 |
-| `alpha_sat`, `ec50_ifng`, `ec50_tnfa`, `gamma` (saturation) | Table 1 | Table 1 |
+| `alpha_sat`, `ec50_ifng`, `ec50_tnfa`, `km_adenovirus_antigen` (saturation) | Table 1 | Table 1 |
 | `ksyn_tnfa_constitutive`, `ksyn_ifng`, `ksyn_tnfa_autocrine` (cytokine production) | Table 1 | Table 1 |
-| `k_crowding_cneg`, `beta1` | Table 1 | Table 1 |
+| `k_crowding_cneg`, `sf_tcr_expression` | Table 1 | Table 1 |
 | `volb` = 1400, `v_lymph_node` = 0.25 mm^3 | text | Model calibration (refs 39, 40) |
 | `st` = 6e-7, `vi` = 1e-7 mm^3 | text | Model calibration (refs 41, 42) |
 | `tn(0)` = 0.0714 cells/mm^3 | 100 cells / 1.4e3 mm^3 | Model calibration |
@@ -240,13 +240,13 @@ stopifnot(sim$lv[1] == 0) # no antigen before vaccination
   (in `epsilon + C`) and a volume in mm^3 (in `Vol_t`); the single small value
   serves both as a numerical guard.
 
-* **TCR-alpha gene-expression scaling `beta1`.** Table 1 lists `beta1` (`8.79e-6`,
+* **TCR-alpha gene-expression scaling `sf_tcr_expression`.** Table 1 lists `sf_tcr_expression` (`8.79e-6`,
   arbitrary units) as the "constant of proportionality in calculating TCR-alpha
   gene expression"; the lymph-node (`te1`) and blood (`te2`) CD8+ T-cell data
   were quantified by TCR-alpha gene expression. The paper does not print the
   gene-expression equation explicitly. The packaged model computes the natural
   proportional read-outs `tcr_ln = beta1 * te1` and `tcr_blood = beta1 * te2` as
-  derived outputs so that `beta1` is used as the paper intends; the proportional
+  derived outputs so that `sf_tcr_expression` is used as the paper intends; the proportional
   interpretation is the maintainers' reading of "constant of proportionality".
 
 * **Tumor approach to carrying capacity is slow.** The paper's analytic

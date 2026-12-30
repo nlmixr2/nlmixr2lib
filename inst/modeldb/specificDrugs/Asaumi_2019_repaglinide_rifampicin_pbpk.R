@@ -86,7 +86,13 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     "oatp1b_liver4",
     "oatp1b_liver5"
   )
-  paper_specific_parameters <- c("fu_blood", "fu_hepatocyte", "fg_rif", "f_oatp1b")
+  paper_specific_parameters <- c(
+    "fu_blood",
+    "fu_hepatocyte",
+    "fg_rif",
+    "f_oatp1b",
+    "ratio_passive_diffusion_influx_efflux"
+  )
 
   # Rifampicin: doses in umol (MW 822.94 g/mol, 600 mg = 729 umol), states
   # in umol/L. Repaglinide: doses in ug, states in ug/L = ng/mL.
@@ -435,9 +441,9 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     label("Repaglinide unbound fraction in hepatocytes (unitless)") # Table 1 Repaglinide fH 0.0123
     rdif <- fixed(0.392)
     label("Repaglinide Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Repaglinide Rdif 0.392
-    beta <- fixed(0.2)
+    beta_liver <- fixed(0.2)
     label("Repaglinide beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Repaglinide beta 0.2/0.5/0.8 (sensitivity values); 0.2 used here
-    gamma <- fixed(0.578)
+    ratio_passive_diffusion_influx_efflux <- fixed(0.578)
     label("Repaglinide gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Repaglinide gamma 0.578
     f_bile <- fixed(0.21)
     label("Repaglinide fraction of hepatocyte elimination that is biliary excretion (unitless)") # Table 1 Repaglinide fbile 0.21
@@ -603,10 +609,10 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     pc_skin <- exp(lpc_skin)
     pc_adipose <- exp(lpc_adipose)
     cl_int_all <- fbclint_all * WT / fu_blood
-    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / beta
-    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta
-    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta / gamma
-    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta) / gamma
+    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / beta_liver
+    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta_liver
+    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta_liver / ratio_passive_diffusion_influx_efflux
+    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta_liver) / ratio_passive_diffusion_influx_efflux
     upt1 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fu_blood_rifampicin * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1
     eff1 <- fu_hepatocyte * ps_dif_eff * int_liver1
     ind1 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver1 - 1) + fm_cyp2c8 * (enzyme_2c8_liver1 - 1)

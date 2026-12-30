@@ -193,7 +193,7 @@ Verscheijden_2019_paracetamol_pbpk <- function() {
     # ---- Physicochemical inputs to the monoprotic-acid Rodgers and Rowland
     # partition coefficients (S2 Table; olive oil:water from the S1 File).
     logp <- fixed(0.46); label("Paracetamol log10 octanol:water partition coefficient (unitless)") # S2 Table, logP = 0.46
-    logpvo <- fixed(-0.83684); label("Paracetamol log10 olive oil:water partition coefficient (unitless)") # S1 File line 456: Povo = 0.1455, calculated using Simcyp
+    logp_olive_oil <- fixed(-0.83684); label("Paracetamol log10 olive oil:water partition coefficient (unitless)") # S1 File line 456: Povo = 0.1455, calculated using Simcyp
     pka <- fixed(9.38); label("Paracetamol acidic pKa (unitless)") # S2 Table, pKa = 9.38 (monoprotic acid)
     ep <- fixed(1.2); label("Paracetamol erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 1.2
     bp_fu <- fixed(1.09); label("Paracetamol blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S1 File line 395: Fubb = Fupl/1.09; S2 Table BP = 1.09
@@ -484,7 +484,7 @@ Verscheijden_2019_paracetamol_pbpk <- function() {
     # tissue:plasma albumin ratio (0.037 adipose, ..., 0.086 liver).
     # =====================================================================
     pow <- 10^logp
-    povo <- 10^logpvo
+    povo <- 10^logp_olive_oil
     xa74 <- 1 + 10^(7.4 - pka)
     hsa <- (33.746 + 1.1287 * log10(365 * AGE)) * (1 - adult) + 45 * adult
     kapr <- ((1 / fu_brain_blood) - 1 - ((pow * fnl_pl + (0.3 * pow + 0.7) * fnp_pl) / xa74)) * (1 / hsa)

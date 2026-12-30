@@ -114,7 +114,7 @@ what identifies a defect in the printed equation (next section).
 | `mdzg` | pmol/mg protein | accumulated product |
 | `vmax` | pmol/min/mg protein | catalytic rate at full saturation |
 | `ks`, `k_substrateinh` | umol/L | dissociation constants |
-| `alpha`, `beta`, `hill` | unitless | shape factors |
+| `fold_ks_second_site`, `sf_turnover_doubly_bound`, `hill` | unitless | shape factors |
 | `v` = `Cc` | pmol/min/mg protein | formation rate |
 | `d/dt(mdzg)` = `v` | (pmol/mg protein) / min | product accumulation |
 
@@ -281,7 +281,7 @@ across the rest of the axis, running close together throughout with the HLM curv
 generally the upper of the two. That is reproduced, with one caveat recorded
 below: between roughly 150 and 345 umol/L the implemented curves cross, putting
 rUGT1A4 up to 3% above HLM where the published figure keeps HLM on top. The
-offset is a few pmol/min/mg and is consistent with Table 4 reporting `alpha` and
+offset is a few pmol/min/mg and is consistent with Table 4 reporting `fold_ks_second_site` and
 `n` -- the two parameters that most strongly set the curve shape -- to only two
 or three significant figures. It is recorded rather than tuned away.
 
@@ -554,7 +554,7 @@ liver microsomes.
   descending limb. The implemented pair cross twice, with rUGT1A4 up to 3.2%
   (about 5 pmol/min/mg) above HLM in that window; outside it the published
   ordering is reproduced, reaching a 20% gap by 800 umol/L. Table 4 reports
-  `alpha` (18.3 vs 14.9) and `n` (2.3 vs 2.6) to two or three significant
+  `fold_ks_second_site` (18.3 vs 14.9) and `n` (2.3 vs 2.6) to two or three significant
   figures, and those two parameters dominate the curve shape, so a sub-5%
   vertical offset between two nearly-coincident curves is within the published
   precision. No parameter was adjusted to remove it; the ordering gate is

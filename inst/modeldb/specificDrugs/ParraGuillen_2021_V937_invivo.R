@@ -101,9 +101,9 @@ ParraGuillen_2021_V937_invivo <- function() {
   paper_specific_compartments <- c("VLS", "VLVAS", "uTC", "iTC")
 
   ini({
-    alpha <- fixed(208)
+    n_burst <- fixed(208)
     label("Infectious virions released per infected cell over its life span (TCID50/cells)") # Table 2 (alpha = 208); fixed from the in vitro model
-    beta <- fixed(0.489e-8 * 24)
+    beta_inf <- fixed(0.489e-8 * 24)
     label("Second-order viral infectivity rate constant (1/(TCID50*day))") # Table 2 (beta = 0.489e-8 1/TCID50/h); fixed from the in vitro model and converted h->day (x24)
     delta <- 0.17
     label("First-order death (lysis) rate of infected cells in vivo (1/day)") # Table 2 (delta invivo = 0.17 1/day, RSE 16.1%)
@@ -155,14 +155,14 @@ ParraGuillen_2021_V937_invivo <- function() {
     # relative to the total tumour-cell burden (introduced for simulation).
     MOI <- VLVAS / (uTC + iTC + 1e-30)
     FMOI <- MOI / (MOI + moi50)
-    infect <- FMOI * beta * uTC * VLVAS
+    infect <- FMOI * beta_inf * uTC * VLVAS
 
     # Serum <-> tumour-vasculature exchange (minimum physiological model).
     exch <- q_tumor * (VLS / v_serum - VLVAS / (rf * VVAS))
 
     # ODEs (eqs 4-7). alpha and beta are fixed from the in vitro model.
     d/dt(VLS) <- -exch - kvir * VLS
-    d/dt(VLVAS) <- exch - infect + delta_i * alpha * iTC
+    d/dt(VLVAS) <- exch - infect + delta_i * n_burst * iTC
     d/dt(uTC) <- kgrow_net_tumour * uTC - infect
     d/dt(iTC) <- infect - delta_i * iTC
 
@@ -173,7 +173,7 @@ ParraGuillen_2021_V937_invivo <- function() {
     serum_tcid <- VLS / v_serum # serum viral load (TCID50/mL)
     serum_copies <- VLS / v_serum * ratio # serum viral load (copies/mL)
     vas_tcid <- VLVAS / VVAS # tumour-vasculature viral load (TCID50/mL)
-    tumor_rna <- (VLVAS + alpha * iTC) * ratio / rnavol # tumour viral load (copies/ug RNA); normalization uncertain, see Errata
+    tumor_rna <- (VLVAS + n_burst * iTC) * ratio / rnavol # tumour viral load (copies/ug RNA); normalization uncertain, see Errata
     tumor_size <- (uTC + iTC) / CELLS_PER_MM3 # tumour size (mm3)
 
     serum_tcid ~ lnorm(expSd_serum_tcid)

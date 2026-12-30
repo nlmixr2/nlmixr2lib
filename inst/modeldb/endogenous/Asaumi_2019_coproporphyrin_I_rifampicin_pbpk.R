@@ -75,7 +75,13 @@ Asaumi_2019_coproporphyrin_I_rifampicin_pbpk <- function() {
     "oatp1b_liver4",
     "oatp1b_liver5"
   )
-  paper_specific_parameters <- c("fu_blood", "fu_hepatocyte", "fg_rif", "f_oatp1b")
+  paper_specific_parameters <- c(
+    "fu_blood",
+    "fu_hepatocyte",
+    "fg_rif",
+    "f_oatp1b",
+    "ratio_passive_diffusion_influx_efflux"
+  )
 
   # Rifampicin: doses in umol (MW 822.94 g/mol, 600 mg = 729 umol), states
   # in umol/L. CP-I is endogenous (no dose); its states are ng/mL (ng in
@@ -343,9 +349,9 @@ Asaumi_2019_coproporphyrin_I_rifampicin_pbpk <- function() {
     label("CP-I unbound fraction in hepatocytes (unitless)") # Table 1 Coproporphyrin I fH 0.0697
     rdif <- fixed(0.035)
     label("CP-I Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Coproporphyrin I Rdif 0.035
-    beta <- fixed(0.2)
+    beta_liver <- fixed(0.2)
     label("CP-I beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Coproporphyrin I beta 0.2/0.5/0.8 (sensitivity values); 0.2 used here
-    gamma <- fixed(0.020)
+    ratio_passive_diffusion_influx_efflux <- fixed(0.020)
     label("CP-I gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Coproporphyrin I gamma 0.020
     f_bile <- fixed(0.84)
     label("CP-I fraction of hepatocyte elimination that is biliary excretion (unitless)") # Table 1 Coproporphyrin I fbile 0.84
@@ -493,10 +499,10 @@ Asaumi_2019_coproporphyrin_I_rifampicin_pbpk <- function() {
     pc_skin <- exp(lpc_skin)
     pc_adipose <- exp(lpc_adipose)
     cl_int_all <- fbclint_all * WT / fu_blood
-    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / beta
-    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta
-    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta / gamma
-    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta) / gamma
+    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / beta_liver
+    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta_liver
+    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta_liver / ratio_passive_diffusion_influx_efflux
+    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta_liver) / ratio_passive_diffusion_influx_efflux
     cl_int_bile <- cl_int_h * f_bile
     cl_int_met <- cl_int_h * (1 - f_bile)
     upt1 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fu_blood_rifampicin * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1

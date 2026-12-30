@@ -1,0 +1,17 @@
+names:
+- n_burst
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  n_burst: 'Burst size: virions (or phages) released per infected cell at lysis.'
+example_models:
+- Gurski_2026_cabotegravir.R
+- LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp.R
+- ParraGuillen_2021_V937_invitro.R
+- ParraGuillen_2021_V937_invivo.R
+- RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp.R
+- RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp.R
+- RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp.R
+- RodriguezGonzalez_2020_ciprofloxacin_phage_qsp.R
+gloss: viral burst size
+section: Parameters shared within one model lineage

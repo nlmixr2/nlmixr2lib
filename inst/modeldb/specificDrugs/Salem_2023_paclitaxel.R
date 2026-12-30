@@ -109,8 +109,8 @@ Salem_2023_paclitaxel <- function() {
     lq2 <- fixed(log(20.1)); label("Paclitaxel intercompartmental clearance Q, central <-> second peripheral, at BSA 1.8 m^2 (L/h)") # Appendix S1: Q = 20.1 * (BSA/1.8)^0.724
     lvmax <- fixed(log(37.4)); label("Paclitaxel maximum elimination rate VMEL for the reference woman (umol/h)") # Appendix S1: VMEL = 37.4 * ...
     lkm <- fixed(log(0.53)); label("Paclitaxel Michaelis-Menten constant of elimination KMEL (umol/L)") # Appendix S1: KMEL = 0.53
-    lvmtr <- fixed(log(169)); label("Paclitaxel maximum distribution rate VMTR, central -> first peripheral, for the reference woman (umol/h)") # Appendix S1: VMTR = 169 * ...
-    lkmtr <- fixed(log(0.83)); label("Paclitaxel Michaelis-Menten constant of distribution KMTR in women (umol/L)") # Appendix S1: KMTR = 0.83 * 2.11^SEX
+    lvmax_peripheral1 <- fixed(log(169)); label("Paclitaxel maximum distribution rate VMTR, central -> first peripheral, for the reference woman (umol/h)") # Appendix S1: VMTR = 169 * ...
+    lkm_peripheral1 <- fixed(log(0.83)); label("Paclitaxel Michaelis-Menten constant of distribution KMTR in women (umol/L)") # Appendix S1: KMTR = 0.83 * 2.11^SEX
     lk21 <- fixed(log(1.15)); label("Paclitaxel first-order return rate K21, first peripheral -> central, in women (1/h)") # Appendix S1: K21 = 1.15 * 0.893^SEX
 
     cov_bsa_vp2 <- fixed(1.17); label("Power exponent of (BSA / 1.8) on Vp (unitless)") # Appendix S1: (BSA/1.8)^1.17
@@ -119,9 +119,9 @@ Salem_2023_paclitaxel <- function() {
     cov_bsa_vmax <- fixed(0.842); label("Power exponent of (BSA / 1.8) on VMEL (unitless)") # Appendix S1: (BSA/1.8)^0.842
     cov_tbili_vmax <- fixed(-0.167); label("Power exponent of (TBILI / 7 umol/L) on VMEL (unitless)") # Appendix S1: (BILIRUBIN/7)^(-0.167)
     cov_age_vmax <- fixed(-0.352); label("Power exponent of (AGE / 56 years) on VMEL (unitless)") # Appendix S1: (AGE/56)^(-0.352)
-    cov_sexm_vmtr <- fixed(1.2); label("Multiplicative male effect on VMTR, applied as cov_sexm_vmtr^(1 - SEXF) (unitless)") # Appendix S1: 1.2^SEX
-    cov_bsa_vmtr <- fixed(0.911); label("Power exponent of (BSA / 1.8) on VMTR (unitless)") # Appendix S1: (BSA/1.8)^0.911
-    cov_sexm_kmtr <- fixed(2.11); label("Multiplicative male effect on KMTR, applied as cov_sexm_kmtr^(1 - SEXF) (unitless)") # Appendix S1: 2.11^SEX
+    cov_sexm_vmax_peripheral1 <- fixed(1.2); label("Multiplicative male effect on VMTR, applied as cov_sexm_vmtr^(1 - SEXF) (unitless)") # Appendix S1: 1.2^SEX
+    cov_bsa_vmax_peripheral1 <- fixed(0.911); label("Power exponent of (BSA / 1.8) on VMTR (unitless)") # Appendix S1: (BSA/1.8)^0.911
+    cov_sexm_km_peripheral1 <- fixed(2.11); label("Multiplicative male effect on KMTR, applied as cov_sexm_kmtr^(1 - SEXF) (unitless)") # Appendix S1: 2.11^SEX
     cov_sexm_k21 <- fixed(0.893); label("Multiplicative male effect on K21, applied as cov_sexm_k21^(1 - SEXF) (unitless)") # Appendix S1: 0.893^SEX
 
     # ---- Carboplatin PK (fixed; Appendix S1 @pre block, Figure S2A) ----
@@ -160,8 +160,8 @@ Salem_2023_paclitaxel <- function() {
     vmax <- exp(lvmax) * cov_sexm_vmax^sexm * (BSA / 1.8)^cov_bsa_vmax *
       (TBILI / 7)^cov_tbili_vmax * (AGE / 56)^cov_age_vmax
     km <- exp(lkm)
-    vmtr <- exp(lvmtr) * cov_sexm_vmtr^sexm * (BSA / 1.8)^cov_bsa_vmtr
-    kmtr <- exp(lkmtr) * cov_sexm_kmtr^sexm
+    vmax_peripheral1 <- exp(lvmax_peripheral1) * cov_sexm_vmax_peripheral1^sexm * (BSA / 1.8)^cov_bsa_vmax_peripheral1
+    km_peripheral1 <- exp(lkm_peripheral1) * cov_sexm_km_peripheral1^sexm
     k21 <- exp(lk21) * cov_sexm_k21^sexm
 
     # ---- Carboplatin PK ----
@@ -179,7 +179,7 @@ Salem_2023_paclitaxel <- function() {
     # Appendix S1 code; Appendix S2 Eq. 1 prints it with a plus sign, which
     # would not conserve mass.
     elim <- vmax * Cc / (km + Cc)
-    transfer <- vmtr * Cc / (kmtr + Cc)
+    transfer <- vmax_peripheral1 * Cc / (km_peripheral1 + Cc)
 
     d/dt(central) <- -elim + k21 * peripheral1 - transfer + q2 / vp2 * peripheral2 - q2 / vc * central
     d/dt(peripheral1) <- -k21 * peripheral1 + transfer

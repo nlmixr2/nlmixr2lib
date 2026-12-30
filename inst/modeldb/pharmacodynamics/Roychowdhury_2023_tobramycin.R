@@ -90,7 +90,7 @@ Roychowdhury_2023_tobramycin <- function() {
   ini({
     kgrow <- 0.0321
     label("Specific growth rate of the viable biofilm population, mu_B (1/h)") # Table 1, row 'mu_B', TOB column
-    alpha <- 0.0002
+    kkill_biofilm <- 0.0002
     label("Rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 3.533 ((mL/ug)^3.533/h)") # Table 1, row 'alpha', TOB column
     betadiff <- 0.2088
     label("Normalised drug diffusivity, beta = pi^2 * D / H^2 (1/h)") # Table 1, row 'beta', TOB column
@@ -162,7 +162,7 @@ Roychowdhury_2023_tobramycin <- function() {
     }
 
     # Eq. 2 entry rate into the damage cascade, ks(alpha, beta) * C0^gamma (Eq. 8)
-    kill <- alpha * flux * CONC_TOBRAMYCIN_MGL^hill
+    kill <- kkill_biofilm * flux * CONC_TOBRAMYCIN_MGL^hill
 
     viable(0) <- bl_viable
 

@@ -98,7 +98,7 @@ Model Code).
 | `tauvm`, `tauism` (membrane residence times) | 1/60 h, fixed | Madonna `tau_VM`, `tau_ISM` |
 | `cigg0` (endogenous IgG, clamped) | 66.67 uM, fixed | Madonna `EDG_mg_ml` = 10 mg/mL at MW 150000 |
 | `mwmab` (molecular weight) | 150000 g/mol, fixed | Madonna `MW_EDG` |
-| `lpsa`, `lpsb` (AC-SINS to Kd scaling) | 1.8051, 0.2624 | Table 2 human (1.81, -0.262); Madonna `PS_a`, `PS_b` |
+| `lpsa`, `lslope_polyspecificity` (AC-SINS to Kd scaling) | 1.8051, 0.2624 | Table 2 human (1.81, -0.262); Madonna `PS_a`, `PS_b` |
 | `lcmem` (membrane site density) | 18.5 uM | Table 2 |
 | `lkintps` (internalisation of membrane-bound mAb) | 0.0380 1/h | Table 2 human |
 | `lka`, `fsc` (SC absorption, bioavailability) | 0.26 1/day, 0.60, fixed | Madonna `ka`, `F` (see Errata) |

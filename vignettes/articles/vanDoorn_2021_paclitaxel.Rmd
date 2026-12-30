@@ -64,8 +64,8 @@ structure is defined by the Table 2 footnote and Methods 4.4.
 | `lkm` (KMEL) | log(0.40) umol/L | Table 2 |
 | `lvc` (V1) | log(24.0) L | Table 2 |
 | `lvp2` (V3) | fixed(log(267)) L | Table 2 (CI 'NA'); Results: fixed to the previously reported value |
-| `lvmtr` (VMTR) | log(179) umol/h | Table 2 |
-| `lkmtr` (KMTR) | log(1.91) umol/L | Table 2 |
+| `lvmax_peripheral1` (VMTR) | log(179) umol/h | Table 2 |
+| `lkm_peripheral1` (KMTR) | log(1.91) umol/L | Table 2 |
 | `lk21` (K21) | log(2.34) 1/h | Table 2 |
 | `lq2` (Q) | log(20.7) L/h | Table 2 |
 | `cov_bsa_vmax` | 1.25 | Table 2 'Body composition on VMEL' |

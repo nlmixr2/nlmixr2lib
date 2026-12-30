@@ -83,7 +83,7 @@ not report body weights.
 | `lcl`, `lq` | 0.033, 0.0585 L/day/kg | Table 1 (CLADC, CLDADC) |
 | `lvc`, `lvp` | 0.084, 0.051 L/kg | Table 1 (V1ADC, V2ADC) |
 | `lkdec` | 0.323 1/day | Table 1 (KdecP) |
-| `dar0` | 4 | Section 2.2 ('average DAR of ~4'); initial condition of Eq 7 |
+| `mdar` | 4 | Section 2.2 ('average DAR of ~4'); initial condition of Eq 7 |
 | `lcl_mmae`, `lq_mmae` | 18.40, 1.84 L/day/kg | Table 1 (CLDrug, CLDDrug, from ref 11) |
 | `lvc_mmae`, `lvp_mmae` | 0.136, 0.523 L/kg | Table 1 (V1Drug, V2Drug, from ref 11) |
 | `r_capillary`, `r_krogh` | 8.0, 75.0 um | Table 1 |

@@ -98,7 +98,7 @@ end of the simulation for continuous exposure).
 | Post-exposure flux | -- | Appendix S1, Eqs. S7-S11 |
 | Combination structure | -- | Section 3 (last paragraph); Figure 8A |
 | `kgrow` (mu_B, growth rate, 1/h) | 0.0321 / 0.0001 | Table 1 |
-| `alpha` ((ug/mL)^-gamma/h) | 0.0002 / 0.0082 | Table 1 |
+| `kkill_biofilm` ((ug/mL)^-gamma/h) | 0.0002 / 0.0082 | Table 1 |
 | `betadiff` (beta, normalised diffusivity, 1/h) | 0.2088 / 0.3986 | Table 1 |
 | `hill` (gamma, cooperativity) | 3.5330 / 4.4313 | Table 1 |
 | `ktr` (k_t, transit rate, 1/h) | 0.5424 / 1.8924 | Table 1 |
@@ -314,13 +314,13 @@ stopifnot(max(abs(filter(cont, !(drug == "TOB" & conc == 5))$diff)) < 0.03)
 Five of the six continuous curves agree with the paper's model to within
 0.03 (mostly within 0.01). Tobramycin 5 ug/mL runs about 10% below the
 published curve. At this concentration the kill step is rate-limiting, so
-the curve scales with `alpha`, which Table 1 prints to one significant
+the curve scales with `kkill_biofilm`, which Table 1 prints to one significant
 figure (0.0002). Bracketing it by its rounding interval (0.00015-0.00025)
 brackets the published curve:
 
 ```{r alpha-rounding}
 tob5 <- function(a) {
-  sim_single(ui_tob |> rxode2::ini(alpha = a), "CONC_TOBRAMYCIN_MGL",
+  sim_single(ui_tob |> rxode2::ini(kkill_biofilm = a), "CONC_TOBRAMYCIN_MGL",
     "T_EXPOSURE_TOBRAMYCIN", 5, 1000, times = c(16, 20, 22))$dead
 }
 rnd <- data.frame(

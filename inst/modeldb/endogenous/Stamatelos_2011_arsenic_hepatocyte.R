@@ -41,7 +41,8 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     "fold_dma_efflux",
     "iasiii_threshold",
     "f_inact_second_methylation",
-    "k_thioredoxin_reductase"
+    "k_thioredoxin_reductase",
+    "kbase_aqp9_efflux"
   )
   units <- list(time = "min", dosing = "umol/L", concentration = "umol/L")
 
@@ -222,7 +223,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
 
     # ---- Transport of arsenite across the cell membrane -------------------
     k_iasiiiext_iasiiiint <- fixed(1.613);  label("Mass-transfer coefficient for arsenite influx via AQP9 (1/min)")   # Table 1 #20 kinf = 1.613
-    k0 <- fixed(4.2);      label("Basal (initial) AQP9 efflux rate constant for arsenite (1/min)")    # Table 1 #19 k0 = 4.2
+    kbase_aqp9_efflux <- fixed(4.2);      label("Basal (initial) AQP9 efflux rate constant for arsenite (1/min)")    # Table 1 #19 k0 = 4.2
     kss <- fixed(4.26);    label("Steady-state AQP9 efflux rate constant for arsenite (1/min)")       # Table 1 #17 kss = 4.26
     tau_e <- fixed(10);    label("Time constant of AQP9 gate inactivation (min)")                     # Table 1 #18 tau_e = 10
 
@@ -241,7 +242,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     # ---- First methylation (ATG -> MADG): hysteretic Hill/MM hybrid (eq 7)
     Vmaxm <- fixed(50);     label("Maximal rate of ATG (first) methylation (pmol/min)")       # Table 1 #27 Vmaxm = 50
     Kmm <- fixed(9.32);     label("Half-saturation constant of ATG methylation (uM)")         # Table 1 #28 Kmm = 9.32
-    n1 <- fixed(1.22);      label("Hill coefficient of ATG methylation (unitless)")                  # Table 1 #29 n1 = 1.22
+    hill_atg_methylation <- fixed(1.22);      label("Hill coefficient of ATG methylation (unitless)")                  # Table 1 #29 n1 = 1.22
     Kd1 <- fixed(0.315);    label("Dissociation constant for sigmoidal Vmaxm (uM)")           # Table 1 #30 Kd1 = 0.315
     Kim <- fixed(1.53);     label("Uncompetitive inhibition constant of ATG methylation (uM)") # Table 1 #31 Kim = 1.53
 
@@ -305,13 +306,13 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     tanhS <- tanh(S)
 
     # ---- AQP9 conductance-based gate (eq 1b) -----------------------------
-    AQP9 <- k0 + (kss - k0) * (1 - exp(-t / tau_e))
+    AQP9 <- kbase_aqp9_efflux + (kss - kbase_aqp9_efflux) * (1 - exp(-t / tau_e))
 
     # ---- Total ATG available to the methyltransferase --------------------
     ATGtot <- ATGint + ATGext
 
     # ---- First methylation rate MADGui (eqs 7a-7b) -----------------------
-    MT1 <- (ATGtot^n1) / (Kd1^n1 + ATGtot^n1) * Vmaxm / Kmm
+    MT1 <- (ATGtot^hill_atg_methylation) / (Kd1^hill_atg_methylation + ATGtot^hill_atg_methylation) * Vmaxm / Kmm
     MADGui <- MT1 * ATGint / (1 + (ATGint / Kmm) * (1 + ATGint / Kim))
 
     # ---- Second methylation rate DMAGui (eqs 8a-8b) ----------------------

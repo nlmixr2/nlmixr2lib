@@ -131,7 +131,7 @@ the File S1 values for the parameters Table S1 omits):
 ```{r table-s1}
 table_s1 <- c(
   ktx_cb = 0.55, ktx_dbp = 1.24, ktx_pc = 3.9, ktx_rev = 1.15, ktx_ror = 0.29,
-  ktl_cb = 0.6, ktl_dbp = 0.7, ktl_pc = 0.5, ktl_rev = 0.6, ktl_ror = 0.3,
+  ktl_cb = 0.6, ktl_dbp = 0.7, ktl_pc = 0.5, ktl_rev = 0.6, ktranslation_ror = 0.3,
   kf_cbc = 0.3, kf_pcc = 0.5,
   ka_cb_ror = 0.85, ka_dbp_cbc = 1, ka_pc_cbc = 0.3, ka_pc_dbp = 0.5,
   ka_pc_ror = 1.85, ka_rev_cbc = 0.85, ka_rev_dbp = 0.1, ka_ror_dbp = 0.33,
@@ -260,7 +260,7 @@ response_coefficient <- function(par, delta = 0.03) {
     (clock_metrics(dn) - base_metrics) / base_metrics / (-delta)) / 2
 }
 rc_check <- tibble::tibble(
-  parameter = c("kdeg_cb_mrna", "kdeg_cbc", "ktx_ror", "ktl_ror"),
+  parameter = c("kdeg_cb_mrna", "kdeg_cbc", "ktx_ror", "ktranslation_ror"),
   paper_name = c("kd_cb", "kd_CBC", "k_ror", "k_ROR"),
   output = c("period", "period", "amplitude", "amplitude"),
   paper_rc = c(-0.262, -0.274, 3.22, 3.22)

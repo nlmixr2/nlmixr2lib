@@ -1761,7 +1761,7 @@ Dasti_2025_bnt162b2_qsp <- function() {
     kprol_at      <- fixed(4.980899828); label("Maximum activated helper T-cell proliferation rate (1/day)") # Table S3 (4.9809); fitted on BNT162b2 antibody data
     brn          <- fixed(75000); label("B-cell receptors per B cell (receptors/cell)") # Table S3 (75000); ref 4
     kamid        <- fixed(1e-6); label("Ag/BCR association constant of the middle affinity subclone j=9; subclone j uses KaMid*2^(j-9) (1/pM)") # Table S3 (Ka,i from 3.9063e-09 to 2.56e-04 1/pM over the 17 subclones); ref 4
-    kr           <- fixed(1); label("Occupied BCRs for 50% naive B-cell activation (unitless)") # Table S3 (1); ref 4
+    ec50_bcr_occupied           <- fixed(1); label("Occupied BCRs for 50% naive B-cell activation (unitless)") # Table S3 (1); ref 4
     kact_nb       <- fixed(2.48); label("Maximum naive B-cell activation rate (1/day)") # Table S3 (2.48); ref 13
     kdt_ab        <- fixed(0.2518); label("Activated B-cell death rate (1/day)") # Table S3 (0.2518); ref 4
     kdt_nb        <- fixed(0.029); label("Naive B-cell death rate (1/day)") # Table S3 (0.029; the row is mislabelled k_dt^MB -- the description reads 'naive B-cells'); refs 13-15
@@ -2098,57 +2098,57 @@ Dasti_2025_bnt162b2_qsp <- function() {
     R15 <- ro15 * brn
     R16 <- ro16 * brn
     R17 <- ro17 * brn
-    Ff1 <- R1 / (kr + R1)
+    Ff1 <- R1 / (ec50_bcr_occupied + R1)
     Gf1 <- (1 - ro1) * Ff1
-    Hf1 <- (R1 - kr) / (R1 + kr)
-    Ff2 <- R2 / (kr + R2)
+    Hf1 <- (R1 - ec50_bcr_occupied) / (R1 + ec50_bcr_occupied)
+    Ff2 <- R2 / (ec50_bcr_occupied + R2)
     Gf2 <- (1 - ro2) * Ff2
-    Hf2 <- (R2 - kr) / (R2 + kr)
-    Ff3 <- R3 / (kr + R3)
+    Hf2 <- (R2 - ec50_bcr_occupied) / (R2 + ec50_bcr_occupied)
+    Ff3 <- R3 / (ec50_bcr_occupied + R3)
     Gf3 <- (1 - ro3) * Ff3
-    Hf3 <- (R3 - kr) / (R3 + kr)
-    Ff4 <- R4 / (kr + R4)
+    Hf3 <- (R3 - ec50_bcr_occupied) / (R3 + ec50_bcr_occupied)
+    Ff4 <- R4 / (ec50_bcr_occupied + R4)
     Gf4 <- (1 - ro4) * Ff4
-    Hf4 <- (R4 - kr) / (R4 + kr)
-    Ff5 <- R5 / (kr + R5)
+    Hf4 <- (R4 - ec50_bcr_occupied) / (R4 + ec50_bcr_occupied)
+    Ff5 <- R5 / (ec50_bcr_occupied + R5)
     Gf5 <- (1 - ro5) * Ff5
-    Hf5 <- (R5 - kr) / (R5 + kr)
-    Ff6 <- R6 / (kr + R6)
+    Hf5 <- (R5 - ec50_bcr_occupied) / (R5 + ec50_bcr_occupied)
+    Ff6 <- R6 / (ec50_bcr_occupied + R6)
     Gf6 <- (1 - ro6) * Ff6
-    Hf6 <- (R6 - kr) / (R6 + kr)
-    Ff7 <- R7 / (kr + R7)
+    Hf6 <- (R6 - ec50_bcr_occupied) / (R6 + ec50_bcr_occupied)
+    Ff7 <- R7 / (ec50_bcr_occupied + R7)
     Gf7 <- (1 - ro7) * Ff7
-    Hf7 <- (R7 - kr) / (R7 + kr)
-    Ff8 <- R8 / (kr + R8)
+    Hf7 <- (R7 - ec50_bcr_occupied) / (R7 + ec50_bcr_occupied)
+    Ff8 <- R8 / (ec50_bcr_occupied + R8)
     Gf8 <- (1 - ro8) * Ff8
-    Hf8 <- (R8 - kr) / (R8 + kr)
-    Ff9 <- R9 / (kr + R9)
+    Hf8 <- (R8 - ec50_bcr_occupied) / (R8 + ec50_bcr_occupied)
+    Ff9 <- R9 / (ec50_bcr_occupied + R9)
     Gf9 <- (1 - ro9) * Ff9
-    Hf9 <- (R9 - kr) / (R9 + kr)
-    Ff10 <- R10 / (kr + R10)
+    Hf9 <- (R9 - ec50_bcr_occupied) / (R9 + ec50_bcr_occupied)
+    Ff10 <- R10 / (ec50_bcr_occupied + R10)
     Gf10 <- (1 - ro10) * Ff10
-    Hf10 <- (R10 - kr) / (R10 + kr)
-    Ff11 <- R11 / (kr + R11)
+    Hf10 <- (R10 - ec50_bcr_occupied) / (R10 + ec50_bcr_occupied)
+    Ff11 <- R11 / (ec50_bcr_occupied + R11)
     Gf11 <- (1 - ro11) * Ff11
-    Hf11 <- (R11 - kr) / (R11 + kr)
-    Ff12 <- R12 / (kr + R12)
+    Hf11 <- (R11 - ec50_bcr_occupied) / (R11 + ec50_bcr_occupied)
+    Ff12 <- R12 / (ec50_bcr_occupied + R12)
     Gf12 <- (1 - ro12) * Ff12
-    Hf12 <- (R12 - kr) / (R12 + kr)
-    Ff13 <- R13 / (kr + R13)
+    Hf12 <- (R12 - ec50_bcr_occupied) / (R12 + ec50_bcr_occupied)
+    Ff13 <- R13 / (ec50_bcr_occupied + R13)
     Gf13 <- (1 - ro13) * Ff13
-    Hf13 <- (R13 - kr) / (R13 + kr)
-    Ff14 <- R14 / (kr + R14)
+    Hf13 <- (R13 - ec50_bcr_occupied) / (R13 + ec50_bcr_occupied)
+    Ff14 <- R14 / (ec50_bcr_occupied + R14)
     Gf14 <- (1 - ro14) * Ff14
-    Hf14 <- (R14 - kr) / (R14 + kr)
-    Ff15 <- R15 / (kr + R15)
+    Hf14 <- (R14 - ec50_bcr_occupied) / (R14 + ec50_bcr_occupied)
+    Ff15 <- R15 / (ec50_bcr_occupied + R15)
     Gf15 <- (1 - ro15) * Ff15
-    Hf15 <- (R15 - kr) / (R15 + kr)
-    Ff16 <- R16 / (kr + R16)
+    Hf15 <- (R15 - ec50_bcr_occupied) / (R15 + ec50_bcr_occupied)
+    Ff16 <- R16 / (ec50_bcr_occupied + R16)
     Gf16 <- (1 - ro16) * Ff16
-    Hf16 <- (R16 - kr) / (R16 + kr)
-    Ff17 <- R17 / (kr + R17)
+    Hf16 <- (R16 - ec50_bcr_occupied) / (R16 + ec50_bcr_occupied)
+    Ff17 <- R17 / (ec50_bcr_occupied + R17)
     Gf17 <- (1 - ro17) * Ff17
-    Hf17 <- (R17 - kr) / (R17 + kr)
+    Hf17 <- (R17 - ec50_bcr_occupied) / (R17 + ec50_bcr_occupied)
 
     # ==== Helper-T support functions (SI eqs. 51-52) ==================
     bPool <- NB1 + ABN1 + GCB1 + ABM1 + MB1 + NB2 + ABN2 + GCB2 + ABM2 + MB2 + NB3 + ABN3 + GCB3 + ABM3 + MB3 + 

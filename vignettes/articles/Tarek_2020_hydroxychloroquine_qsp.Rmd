@@ -95,7 +95,7 @@ inline source-trace comment and is collected below.
 | `k_eclipse_infected` (`lk_eclipse_infected`) | `1` /day | Methods (`k values considered were 1/day`); Figs 1-2 panel headers (`k=1`) |
 | `delta` (`ldelta`) | `0.55` /day (baseline) | Methods (`by default considered to be 0.55/day`); Fig 1 panel headers (`d=0.55`) |
 | `p` (`lp`) | `20000` /day (baseline; also `2000` in S1-S2) | Methods (`assumed under baseline conditions to be 20,000/day`); Figs 1-2 headers (`p=20000`); Figs S1-S2 (`p=2000`) |
-| `c` (`lc`) | `12` /day | Methods (`assumed to be 12/day`); Figs 1-2 panel headers (`c=12`) |
+| `kel_virus` (`lkel_virus`) | `12` /day | Methods (`assumed to be 12/day`); Figs 1-2 panel headers (`c=12`) |
 | `eps` | `0` (untreated; scenarios `0.33`, `0.623`, `0.70`, `0.78`) | Methods ('Calculation of Antiviral Efficacy'); Figs 1-2 panel headers (`eps=0.0, 0.33, 0.623, 0.7, 0.78`) |
 | `fold_delta` | `1` (baseline `0.55` /day; `3` gives `1.65` /day) | Methods ('Modeling the Death Rate of Infected Cells': threefold increase); Fig 2 headers (`d=1.65`) |
 | `d/dt(target)` | `-(1 - eps) * beta * virus * target` | Methods, Equation 1a |
@@ -151,7 +151,7 @@ default_params <- c(
   lk_eclipse_infected = log(1),
   ldelta = log(0.55),
   lp = log(20000),
-  lc = log(12),
+  lkel_virus = log(12),
   eps = 0,
   fold_delta = 1
 )

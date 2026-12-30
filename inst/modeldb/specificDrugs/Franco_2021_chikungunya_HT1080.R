@@ -217,7 +217,7 @@ Franco_2021_chikungunya_HT1080 <- function() {
     label("ktr -- transit rate constant for infected cells and intracellular virus (1/h)")
     # Table 1 'TDelay = 5/ktr', HT-1080 = 0.965 h (RSE 55.7 percent) -> ktr = 5/0.965 = 5.18 1/h.
 
-    lklossvirus <- fixed(log(1 / 18.7))
+    lkdeg_virus <- fixed(log(1 / 18.7))
     label("klossvirus -- first-order loss rate constant for extracellular virus (1/h)")
     # Table 1 'MSTVirus = 1/kloss,virus', HT-1080 = 18.7 h (RSE 5.9 percent) -> kloss = 1/18.7 1/h.
 
@@ -313,7 +313,7 @@ Franco_2021_chikungunya_HT1080 <- function() {
     kinfect <- 10^log10kinfect
     ksyn <- exp(lksyn)
     ktr <- exp(lktr)
-    klossvirus <- exp(lklossvirus)
+    kdeg_virus <- exp(lkdeg_virus)
     ic50_ifn <- exp(lic50_ifn)
     hill_ifn <- exp(lhill_ifn)
     ic50_fav <- exp(lic50_fav)
@@ -376,7 +376,7 @@ Franco_2021_chikungunya_HT1080 <- function() {
     d/dt(vi3) <- ktr * (vi2 - vi3) - k_cytotox * vi3
     d/dt(vi4) <- ktr * (vi3 - vi4) - k_cytotox * vi4
     d/dt(vi5) <- ktr * ((1 - inh) * vi4 - vi5) - k_cytotox * vi5
-    d/dt(vextra) <- ktr * vi5 - klossvirus * vextra -
+    d/dt(vextra) <- ktr * vi5 - kdeg_virus * vextra -
       kinfect * vextra * uninfected
 
     # ================================================================

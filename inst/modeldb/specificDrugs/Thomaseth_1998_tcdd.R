@@ -129,7 +129,7 @@ Thomaseth_1998_tcdd <- function() {
     # Estimated kinetic parameters (nonlinear mixed-effects, log-transformed
     # data: Table 4, 'NCME and log transformation' row).
     # -------------------------------------------------------------------
-    kf <- 0.02199
+    kel_liver <- 0.02199
     label("Hepatic (liver-lipid) TCDD elimination rate constant kf (1/day)") # Table 4 NCME row = 0.02199 (95% CI 0.020-0.024)
 
     input <- 0.1251
@@ -176,7 +176,7 @@ Thomaseth_1998_tcdd <- function() {
     # Between-subject variability on kf: ADDITIVE normal (Equation 18,
     # kf(i) = kf + e_kf, e_kf ~ N(0, sigma2_kf)), NOT log-normal.
     # -------------------------------------------------------------------
-    etakf ~ 2.9e-5 # Table 4 footnote: 'sigma2_kf = 2.9e-5' (additive variance of kf; SD 0.00539, ~24% of kf)
+    etakel_liver ~ 2.9e-5 # Table 4 footnote: 'sigma2_kf = 2.9e-5' (additive variance of kf; SD 0.00539, ~24% of kf)
 
     # -------------------------------------------------------------------
     # Residual error: additive on the log-transformed concentration
@@ -201,7 +201,7 @@ Thomaseth_1998_tcdd <- function() {
     lvliver <- flipliver * vliver # g liver lipid / kg bw
     tlv <- flipadipose * vadipose + flipliver * vliver + flipother * vother # g total lipid / kg bw
 
-    kfi <- kf + etakf # additive BSV on kf (Eq 18)
+    kfi <- kel_liver + etakel_liver # additive BSV on kf (Eq 18)
 
     # Initial whole-body burden X(t0) = ladj(t0) * TLV(t0) (Eq 2), using BMI
     # at t0 (= the BMI covariate).

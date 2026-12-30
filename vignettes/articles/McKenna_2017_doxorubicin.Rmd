@@ -142,7 +142,7 @@ pk_tab <- bind_rows(lapply(names(pk_ui), function(l) {
     line = l,
     kEF = exp(th[["lkef"]]),
     kFE = exp(th[["lk_intracellular_unbound_conc_dox"]]),
-    kFB = exp(th[["lkfb"]]),
+    kFB = exp(th[["lkon_dna"]]),
     vE = exp(th[["lvext"]]),
     vI = exp(th[["lvint"]])
   )

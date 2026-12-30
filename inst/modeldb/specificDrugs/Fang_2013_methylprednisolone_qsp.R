@@ -70,106 +70,57 @@ Fang_2013_methylprednisolone_qsp <- function() {
 
   paper_specific_parameters <- c(
     "camp0",
-
     "food0",
-
     "foodmax",
-
     "rbase_glucose",
-
     "grm0_adi",
-
     "grm0_liv",
-
     "grm0_mus",
-
     "rbase_insulin",
-
     "ic50c",
-
     "ic50rm_adi",
-
     "ic50rm_liv",
-
     "ic50rm_mus",
-
     "kdr_adi",
-
     "kdr_liv",
-
     "kdr_mus",
-
     "kdrm_adi",
-
     "kdrm_mus",
-
     "ke_il6",
-
     "kfb",
-
     "kfi",
-
     "kre_adi",
-
     "kre_liv",
-
     "kre_mus",
-
     "ksrm_liv",
-
     "kt_adipose",
-
     "kt_liver",
-
     "kt_muscle",
-
     "lambda_amp",
-
     "lep0",
-
     "lepm0",
-
     "pepck0",
-
     "pepckm0",
-
     "r0_adi",
-
     "r0_liv",
-
     "r0_mus",
-
     "rf_adi",
-
     "rf_liv",
-
     "rf_mus",
-
     "s_lepm",
-
     "sc50_camp_g",
-
     "sc50_f",
-
     "sc50_il6",
-
     "sc50_p",
-
     "sd_pm",
-
     "sfi",
-
     "sfood",
-
     "sgi",
-
     "sif",
-
     "sig",
-
     "spepck",
-
-    "ss_pm"
+    "ss_pm",
+    "pow_irs1_glucose_disposition"
   )
   units <- list(
     time = "h",
@@ -450,7 +401,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     sc50_camp_g <- fixed(1.82) ; label("cAMP change for half-maximal glucose-production stimulation, pmol/g liver (pmol/g)")  # Table 6 SC50 = 1.82
     sfood <- fixed(0.000346) ; label("Food-intake stimulation of glucose production (1/(kcal/h))")  # Table 6 SFood = 0.000346 (kcal/h)^-1
     sig <- fixed(2.87) ; label("Insulin stimulation of glucose disposition (mL/ng)")  # Table 6 SIG = 2.87 (ng/mL)^-1
-    lambda1 <- fixed(1.55) ; label("IRS-1 power coefficient on insulin-stimulated glucose disposition (unitless)")  # Table 6 lambda1 = 1.55
+    pow_irs1_glucose_disposition <- fixed(1.55) ; label("IRS-1 power coefficient on insulin-stimulated glucose disposition (unitless)")  # Table 6 lambda1 = 1.55
     rbase_glucose <- fixed(197) ; label("Baseline plasma glucose (mg/dL)")  # Table 6 G0 = 197 (saline infusion)
     kd_i <- fixed(0.224) ; label("Insulin degradation rate constant (1/h)")  # Table 6 = 0.224 /h
     sgi <- fixed(0.0305) ; label("Glucose stimulation of insulin secretion (dL/mg)")  # Table 6 SGI = 0.0305 (mg/dL)^-1
@@ -591,7 +542,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     # ===================================================================
     spc <- 1 + spepck * (pepck - pepck0) + smax_camp_g * (camp - camp0) / (sc50_camp_g + (camp - camp0))
     d/dt(glucose) <- ks_g * (1 + sfood * food / 24) * spc -
-      kd_g * (1 + sig * (irs1m / 1)^lambda1 * (insulin - rbase_insulin)) * glucose
+      kd_g * (1 + sig * (irs1m / 1)^pow_irs1_glucose_disposition * (insulin - rbase_insulin)) * glucose
     d/dt(insulin) <- ks_i * (1 + sgi * (glucose - rbase_glucose) + sfi * (ffa - rbase_ffa) * exp(-kfi * t)) - kd_i * insulin
     d/dt(ffa) <- ks_f * (1 + smax_f * drn_adi / (sc50_f + drn_adi)) - kd_f * (1 + sif * (insulin - rbase_insulin)) * ffa
 

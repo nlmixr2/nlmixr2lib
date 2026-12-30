@@ -77,7 +77,7 @@ Minocha_2019_placebo_QTcF <- function() {
     notes = "Minocha 2019 Results 'Data sources and baseline demographics' and Table 1 (heart rate and QT interval column). QT was corrected for heart rate with Fridericia's formula, QTcF = QT / (RR / 1000)^(1/3) (Eq. 1), each observation the mean of high-precision triplicate ECG measurements, from 3 days before the first placebo dose to about 21 days after it. Studies were conducted 2007-2014."
   )
 
-  paper_specific_parameters <- c("acrophase_12h", "acrophase_6h", "drift_max", "lkdrift")
+  paper_specific_parameters <- c("drift_max", "lkdrift")
 
   ini({
     # Baseline at midnight for a 30-year-old White male (Eq. 10, Table 2).
@@ -88,11 +88,11 @@ Minocha_2019_placebo_QTcF <- function() {
 
     # Circadian cosines AMP * cos(2 * 3.14 * (t - PS) / period) (Eq. 4).
     amp_24h <- 2.6; label("Amplitude of the 24-h cosine (ms)") # Table 2, '24 hours circadian amplitude' = 2.6 (2.2, 2.9)
-    acrophase_24h <- 2.2; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 2.2 (1.9, 2.6)
+    tacro1 <- 2.2; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 2.2 (1.9, 2.6)
     amp_12h <- 2.0; label("Amplitude of the 12-h cosine (ms)") # Table 2, '12 hours circadian amplitude' = 2.0 (1.8, 2.3)
-    acrophase_12h <- 3.6; label("Phase shift (peak clock time) of the 12-h cosine, after midnight (h)") # Table 2, '12 hours circadian phase shift' = 3.6 (3.4, 3.8)
+    tacro2 <- 3.6; label("Phase shift (peak clock time) of the 12-h cosine, after midnight (h)") # Table 2, '12 hours circadian phase shift' = 3.6 (3.4, 3.8)
     amp_6h <- 1.2; label("Amplitude of the 6-h cosine (ms)") # Table 2, '6 hours circadian amplitude' = 1.2 (1.1, 1.4)
-    acrophase_6h <- 1.7; label("Phase shift (peak clock time) of the 6-h cosine, after midnight (h)") # Table 2, '6 hours circadian phase shift' = 1.7 (1.5, 1.8)
+    tacro4 <- 1.7; label("Phase shift (peak clock time) of the 6-h cosine, after midnight (h)") # Table 2, '6 hours circadian phase shift' = 1.7 (1.5, 1.8)
 
     # Exponential drift TE = MAX * (1 - exp(-(TIME / 24) * SLP)) (Eq. 6), subtracted (Eq. 10).
     drift_max <- 5.0; label("Maximum reduction of QTcF by the time drift (ms)") # Table 2, 'Time drift model' = 5.0 x (1-exp(-1.4 x TIME)); Results: 'maximum reduction of 5 msec'
@@ -100,9 +100,9 @@ Minocha_2019_placebo_QTcF <- function() {
 
     # Between-subject variability, additive on the linear scale.
     etarbase ~ 193.21 # Table 2, 'Scaling factor for omega baseline' = 13.9 (13.1, 14.7) with omega^2 held at 1; variance = 13.9^2
-    etaacrophase_24h ~ 8.09 # Corrigendum Table S1, 'Phase shift_ 24 hrs' variance = 8.09 (5.65, 11.79)
-    etaacrophase_12h ~ 2.24 # Corrigendum Table S1, 'Phase shift_ 12 hrs' variance = 2.24 (1.73, 2.76)
-    etaacrophase_6h ~ 0.967 # Corrigendum Table S1, 'Phase shift_ 6 hrs' variance = 0.967 (0.65, 1.24)
+    etatacro1 ~ 8.09 # Corrigendum Table S1, 'Phase shift_ 24 hrs' variance = 8.09 (5.65, 11.79)
+    etatacro2 ~ 2.24 # Corrigendum Table S1, 'Phase shift_ 12 hrs' variance = 2.24 (1.73, 2.76)
+    etatacro4 ~ 0.967 # Corrigendum Table S1, 'Phase shift_ 6 hrs' variance = 0.967 (0.65, 1.24)
 
     # Additive residual error, epsilon * THETA with sigma^2 = 1 (Eq. 8).
     addSd <- 5.7; label("Additive residual error (ms)") # Table 2, 'Scaling factor for sigma' = 5.7 (5.5, 5.8) with sigma^2 = 1
@@ -114,15 +114,15 @@ Minocha_2019_placebo_QTcF <- function() {
     rbase_i <- rbase * (AGE / 30)^cov_age_rbase + cov_sexf_rbase * SEXF +
       cov_race_black_rbase * RACE_BLACK + etarbase
 
-    acrophase_24h_i <- acrophase_24h + etaacrophase_24h
-    acrophase_12h_i <- acrophase_12h + etaacrophase_12h
-    acrophase_6h_i <- acrophase_6h + etaacrophase_6h
+    tacro1_i <- tacro1 + etatacro1
+    tacro2_i <- tacro2 + etatacro2
+    tacro4_i <- tacro4 + etatacro4
 
     # Cosines use 2 * 3.14 exactly as in Eq. 4 and the Data S1 control stream.
     # t is clock time (h) since the midnight before the first measurement.
-    circ_24h <- amp_24h * cos(2 * 3.14 * (t - acrophase_24h_i) / 24)
-    circ_12h <- amp_12h * cos(2 * 3.14 * (t - acrophase_12h_i) / 12)
-    circ_6h <- amp_6h * cos(2 * 3.14 * (t - acrophase_6h_i) / 6)
+    circ_24h <- amp_24h * cos(2 * 3.14 * (t - tacro1_i) / 24)
+    circ_12h <- amp_12h * cos(2 * 3.14 * (t - tacro2_i) / 12)
+    circ_6h <- amp_6h * cos(2 * 3.14 * (t - tacro4_i) / 6)
 
     kdrift <- exp(lkdrift)
     drift <- drift_max * (1 - exp(-kdrift * t / 24))

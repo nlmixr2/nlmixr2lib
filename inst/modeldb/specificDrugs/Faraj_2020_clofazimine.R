@@ -206,7 +206,7 @@ Faraj_2020_clofazimine <- function() {
     # =========================================================================
     # Clofazimine exposure-response parameters (Faraj 2020 Table 1).
     # =========================================================================
-    lndk <- log(1.63)
+    lkkill_nonmultiplying <- log(1.63)
     label("Second-order nonmultiplying state death rate NDslope (L/(mg*day))") # Table 1 Exposure-response parameters of CLO: NDslope = 1.63 L/(mg*day) (11.5% RSE)
 
     lbmax <- log(0.06e9)
@@ -275,7 +275,7 @@ Faraj_2020_clofazimine <- function() {
     f0 <- exp(lf0)
     rbase <- exp(lrbase)
     bmax <- exp(lbmax + etalbmax)
-    ndk <- exp(lndk)
+    kkill_nonmultiplying <- exp(lkkill_nonmultiplying)
 
     # 5. Derived MTP terms (Supplementary Text 4 $DES).
     # Time t is elapsed hours since infection; treatment begins at stationary
@@ -285,7 +285,7 @@ Faraj_2020_clofazimine <- function() {
     growth <- kgrow * log(bmax / bact_total)
     if (growth < 0) growth <- 0
     kfs <- kfslin * t / 24
-    nd_eff <- ndk * Cc
+    nd_eff <- kkill_nonmultiplying * Cc
     if (nd_eff < 0) nd_eff <- 0
 
     # 6. PK ODE system (h^-1).

@@ -202,7 +202,7 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     bl_ifng <- fixed(1.7)
     label("Baseline IFN-gamma concentration; figure-derived (pg/mL)") # Figure 1b, UPN3 IFN-gamma panel plateau
 
-    lb0 <- fixed(log(0.93))
+    lrbase <- fixed(log(0.93))
     label("Baseline CLL B-cell disease burden in peripheral blood (1e9 cells)") # Figure 2 caption, 'disease burden baseline in PB: ... 9.3 x 10^8 cells (UPN3)'
   })
 
@@ -231,7 +231,7 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     # ---- initial conditions ----
     # CART states start empty (the supplement assumes no memory cells at
     # time zero); the infusion enters carte_pb as a dose record.
-    b_pb(0) <- exp(lb0)
+    b_pb(0) <- exp(lrbase)
     il6(0) <- bl_il6
     il10(0) <- bl_il10
     ifng(0) <- bl_ifng

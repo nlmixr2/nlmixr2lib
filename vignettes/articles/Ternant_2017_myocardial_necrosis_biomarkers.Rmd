@@ -94,7 +94,7 @@ deviations (omega) and encoded as variances (omega squared).
 | `lb_total` (BTOT at AAR = 0, control) | 2120 | 196 | 167 | Table 2 'B TOT' |
 | `cov_trt_b_total` (conditioning arm on log BTOT) | -0.43 | -0.56 | -0.75 | Table 2 'Arm on BTOT' |
 | `cov_aar_b_total` (AAR on BTOT, per % ACS) | 0.020 | 0.019 | 0.037 | Table 2 'AAR on BTOT' |
-| `lb0` (level at first sample) | 173 | 0.11 | 43.1 | Table 2 'B1' |
+| `lrbase` (level at first sample) | 173 | 0.11 | 43.1 | Table 2 'B1' |
 | `logitfslow` (Fr) | 0.15 | 0.53 | -- | Table 2 'Fr' |
 | `lntr1` (n1) | 2.5 | 2.0 | 1.0 | Table 2 'n1' |
 | `lktr1` (ktr1, 1/h) | 0.68 | 0.29 | 0.34 | Table 2 'ktr1' |
@@ -272,7 +272,7 @@ below, which needs non-negative levels.
 # typical values and covariates and variance omega_B0^2 + omega_BTOT^2.
 typ <- data.frame(
   biomarker = c("CK", "cTnI", "CK-MB"),
-  b0 = c(173, 0.11, 43.1), btot0 = c(2120, 196, 167),
+  rbase = c(173, 0.11, 43.1), btot0 = c(2120, 196, 167),
   e_trt = c(-0.43, -0.56, -0.75), e_aar = c(0.020, 0.019, 0.037),
   om_b0 = c(1.1, 3.7, 1.1), om_btot = c(0.65, 0.80, 0.51)
 )
@@ -281,7 +281,7 @@ neg_release <- sim |>
   mutate(biomarker = as.character(biomarker)) |>
   left_join(typ, by = "biomarker") |>
   mutate(p_neg = pnorm(
-    (log(b0) - log(btot0) - e_trt * TRT_CONDITIONING - e_aar * AREA_AT_RISK_PCT) /
+    (log(rbase) - log(btot0) - e_trt * TRT_CONDITIONING - e_aar * AREA_AT_RISK_PCT) /
       sqrt(om_b0^2 + om_btot^2)
   )) |>
   group_by(biomarker) |>

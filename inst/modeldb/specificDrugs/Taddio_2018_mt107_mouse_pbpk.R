@@ -126,7 +126,8 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     "kr1u",
     "fbt1",
     "kt1b",
-    "kt2b"
+    "kt2b",
+    "k_central_peripheral_total"
   )
 
   ini({
@@ -151,7 +152,7 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     # Figure 2: plasma splits into the fast pool at fbt1 * kbt and into the slow
     # pool at (1 - fbt1) * kbt, so kbt is the total plasma-to-tissue rate
     # constant. Suppl. Table 1 tabulates '1-fBT1' rather than fbt1 itself.
-    kbt <- 1.119; label("Total plasma to peripheral tissue mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBT' 1.119, SD 0.5002
+    k_central_peripheral_total <- 1.119; label("Total plasma to peripheral tissue mass-transfer rate constant (1/min)") # Suppl. Table 1 'kBT' 1.119, SD 0.5002
     fbt1 <- 0.9311; label("Fraction of the plasma to peripheral tissue rate constant directed to the fast pool (unitless)") # Suppl. Table 1 '1-fBT1' 0.0689, SD 0.0357, so fbt1 = 1 - 0.0689
     kt1b <- 2.2515; label("Fast peripheral pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kT1B' 2.2515, SD 1.1671
     kt2b <- 0.0359; label("Slow peripheral pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kT2B' 0.0359, SD 0.005
@@ -186,7 +187,7 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     # intravenous infusion into central of duration T (0.15 min in the fits).
     d/dt(central) <- kh1b * liver_exchange - kbh1 * central +
       kr1b * kidney_exchange - kbr1 * central +
-      kt1b * peripheral1 + kt2b * peripheral2 - kbt * central -
+      kt1b * peripheral1 + kt2b * peripheral2 - k_central_peripheral_total * central -
       kbg * central
     d/dt(liver_exchange) <- kbh1 * central - kh1b * liver_exchange -
       kh1h2 * liver_exchange + kgh1 * gallbladder_intestine
@@ -197,8 +198,8 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
       kr1r2 * kidney_exchange + kr2r1 * kidney_deep -
       kr1u * kidney_exchange
     d/dt(kidney_deep) <- kr1r2 * kidney_exchange - kr2r1 * kidney_deep
-    d/dt(peripheral1) <- fbt1 * kbt * central - kt1b * peripheral1
-    d/dt(peripheral2) <- (1 - fbt1) * kbt * central - kt2b * peripheral2
+    d/dt(peripheral1) <- fbt1 * k_central_peripheral_total * central - kt1b * peripheral1
+    d/dt(peripheral2) <- (1 - fbt1) * k_central_peripheral_total * central - kt2b * peripheral2
     d/dt(urine) <- kr1u * kidney_exchange
 
     # ---- Observables -----------------------------------------------------
@@ -225,7 +226,7 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     # Results 3.2 frames CLR against the maximal renal clearance achievable with
     # transporter-mediated secretion on top of filtration, i.e. renal plasma flow.
     clr_qr <- clr / q_kidney
-    dtissue <- (fbt1 * kbt / kt1b + (1 - fbt1) * kbt / kt2b) * vplasma / vtissue
+    dtissue <- (fbt1 * k_central_peripheral_total / kt1b + (1 - fbt1) * k_central_peripheral_total / kt2b) * vplasma / vtissue
 
     Cc ~ prop(propSd)
   })

@@ -37,7 +37,7 @@ relapsing forms of multiple sclerosis. The PK side is a quasi-steady-state
 (QSS) approximation of the Mager-Krzyzanski TMDD framework with two drug
 compartments (central + peripheral) and first-order SC absorption with
 estimated bioavailability F. CD20 receptor synthesis decays exponentially
-from `ksyn0` to `ksyn_inf` with rate constant `kdes` to capture a slight
+from `ksyn_target_initial` to `ksyn_inf` with rate constant `kdes` to capture a slight
 upward drift in trough concentrations across the phase 3 ASCLEPIOS studies.
 The B-cell side is an indirect-response model: free ofatumumab concentration
 stimulates B-cell lysis through a sigmoid Emax function; B cells distribute
@@ -88,7 +88,7 @@ table below collects equation and parameter provenance in one place.
 | `Q` (intercompartmental clearance) | 0.358 L/day | 0.358 L/day | Table 3 |
 | `Vp` (peripheral volume; FIXED) | 2.8 L | 2.8 L | Table 3 (fixed; Ryman & Meibohm 2017) |
 | `R0` (baseline CD20 receptor) | 32.5 nmol/L | 4.8425 mg/L (drug-eq) | Table 3 |
-| `ksyn0` (CD20 synthesis at t=0) | 0.985 nmol/L/day | 0.146765 mg/L/day | Table 3 |
+| `ksyn_target_initial` (CD20 synthesis at t=0) | 0.985 nmol/L/day | 0.146765 mg/L/day | Table 3 |
 | `ksyn_inf` (synthesis at t=inf) | 0.0554 nmol/L/day | 0.0082546 mg/L/day | Table 3 |
 | `KD` (binding constant; FIXED) | 0.167 nmol/L | 0.024883 mg/L (drug-eq) | Table 3 (fixed; preclinical) |
 | `k_off` (dissociation; FIXED) | 5.53 /day | 5.53 /day | Table 3 (fixed; preclinical) |
@@ -404,7 +404,7 @@ if (nrow(hl_row) >= 1) {
 * **Concentration units and MW conversion.** Drug `central` is in `mg`, so
   `Cc = central / Vc` is natively in `mg/L`. The QSS-TMDD arithmetic
   requires drug, target receptor, and `Ks` to share a single concentration
-  scale; the paper's `nmol/L` values for `R0`, `ksyn0`, `ksyn_inf`, and
+  scale; the paper's `nmol/L` values for `R0`, `ksyn_target_initial`, `ksyn_inf`, and
   `KD` are stored as drug-equivalent `mg/L` using `MW = 149 kDa`:
   - `R0 = 32.5 nmol/L * 0.149 = 4.8425 mg/L`
   - `ksyn0 = 0.985 nmol/L/day * 0.149 = 0.146765 mg/L/day`

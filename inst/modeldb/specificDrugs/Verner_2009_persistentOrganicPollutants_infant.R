@@ -170,7 +170,7 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     # --- Exposure and scenario knobs -------------------------------------
     cmat_la <- fixed(100) ; label("Maternal delivery blood lipid-adjusted POP concentration; lipids (ug/kg)") # placental transfer + milk driver; illustrative input
     bf_mo   <- fixed(3)   ; label("Exclusive breast-feeding duration; 0 = not breast-fed (month)")          # text/Figure 2 scenario: 3-month breast-feeding
-    SEXF    <- fixed(1)   ; label("Infant sex; 1 = female, 0 = male (unitless)")                                       # Table 1 has sex-specific physiology; default female
+    sexf_infant    <- fixed(1)   ; label("Infant sex; 1 = female, 0 = male (unitless)")                                       # Table 1 has sex-specific physiology; default female
 
     # =====================================================================
     # No IIV and no residual error (deterministic forward-simulation tool).
@@ -196,7 +196,7 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
       (7.9 - 6.4) * min(1, max(0, (age - 0.25) / (0.5 - 0.25))) +
       (9.2 - 7.9) * min(1, max(0, (age - 0.5) / (0.75 - 0.5))) +
       (9.6 - 9.2) * min(1, max(0, (age - 0.75) / (1 - 0.75)))
-    bw <- SEXF * bw_f + (1 - SEXF) * bw_m
+    bw <- sexf_infant * bw_f + (1 - sexf_infant) * bw_m
 
     bh_f <- 49.5 +
       (60.0 - 49.5) * min(1, max(0, (age - 0) / (0.25 - 0))) +
@@ -208,7 +208,7 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
       (67.6 - 61.4) * min(1, max(0, (age - 0.25) / (0.5 - 0.25))) +
       (72.0 - 67.6) * min(1, max(0, (age - 0.5) / (0.75 - 0.5))) +
       (75.7 - 72.0) * min(1, max(0, (age - 0.75) / (1 - 0.75)))
-    bh <- SEXF * bh_f + (1 - SEXF) * bh_m
+    bh <- sexf_infant * bh_f + (1 - sexf_infant) * bh_m
 
     # =====================================================================
     # 2. Infant organ volumes (L) and blood flows (L/hr), Table 1.
@@ -222,38 +222,38 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
 
     v_heart_f <- 1.017e-7 * (bh^0.6862 * bw^0.3561 * 242.7)^1.420
     v_heart_m <- 1.017e-7 * (bh^0.6640 * bw^0.3851 * 242.7)^1.420
-    v_heart <- SEXF * v_heart_f + (1 - SEXF) * v_heart_m
+    v_heart <- sexf_infant * v_heart_f + (1 - sexf_infant) * v_heart_m
 
     v_skm_f <- 0.09563 * bw + 0.01650 * bh + 0.09102 * age - 0.1642
     v_skm_m <- 0.09561 * bw + 0.01601 * bh + 0.1097 * age
-    v_skm <- SEXF * v_skm_f + (1 - SEXF) * v_skm_m
+    v_skm <- sexf_infant * v_skm_f + (1 - sexf_infant) * v_skm_m
 
     v_rich_f <- -0.01919 * age + 3.193 * (bw^2 / bh)^0.2657 - 1.374 - v_liver
     v_rich_m <- -0.01068 * age + 2.038 * (bw^2 / bh)^0.4014 - 0.2046 - v_liver
-    v_rich <- SEXF * v_rich_f + (1 - SEXF) * v_rich_m
+    v_rich <- sexf_infant * v_rich_f + (1 - sexf_infant) * v_rich_m
 
     v_brain_f <- 10 * (age + 0.226) / (6.521 + 7.514 * age)
     v_brain_m <- 10 * (age + 0.213) / (6.030 + 6.895 * age)
-    v_brain <- SEXF * v_brain_f + (1 - SEXF) * v_brain_m
+    v_brain <- sexf_infant * v_brain_f + (1 - sexf_infant) * v_brain_m
 
     v_slow <- v_tongue + v_heart + v_skm                 # poorly perfused (Table 1 Vpp)
     v_fat <- 0.91 * bw - (v_liver + v_rich + v_slow + v_skin) # adipose (Table 1 Vat)
 
     qc_f <- 0.2508 * bw^0.7815 * 60
     qc_m <- 0.2519 * bw^0.7609 * 60
-    qc <- SEXF * qc_f + (1 - SEXF) * qc_m
+    qc <- sexf_infant * qc_f + (1 - sexf_infant) * qc_m
 
     q_liver_f <- v_liver * 60
     q_liver_m <- 0.84 * v_liver * 60
-    q_liver <- SEXF * q_liver_f + (1 - SEXF) * q_liver_m
+    q_liver <- sexf_infant * q_liver_f + (1 - sexf_infant) * q_liver_m
 
     q_fat_f <- 0.0300 * v_fat * 60
     q_fat_m <- 0.0209 * v_fat * 60
-    q_fat <- SEXF * q_fat_f + (1 - SEXF) * q_fat_m
+    q_fat <- sexf_infant * q_fat_f + (1 - sexf_infant) * q_fat_m
 
     q_slow_f <- (0.03 * (v_tongue + v_skm) + 0.96 * v_heart) * 60
     q_slow_m <- (0.03 * (v_tongue + v_skm) + 0.73 * v_heart) * 60
-    q_slow <- SEXF * q_slow_f + (1 - SEXF) * q_slow_m
+    q_slow <- sexf_infant * q_slow_f + (1 - sexf_infant) * q_slow_m
 
     q_brain <- -0.0024 * age^4 + 0.1305 * age^3 - 2.4822 * age^2 +
       18.025 * age + 15.197                              # Table 1 Qbrain (M & F)

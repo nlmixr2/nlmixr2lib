@@ -88,7 +88,7 @@ Schmidt_2009_rwj416457 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ldgs", "ldks", "kps", "lninit")
+  paper_specific_parameters <- c("ldgs", "ldks", "kps", "lninit", "lk_susceptible_persister")
 
   ini({
     # =================================================================
@@ -119,7 +119,7 @@ Schmidt_2009_rwj416457 <- function() {
     # (reference 22) because the experimental data did not identify a
     # back-transfer rate; kps therefore stays in linear scale so the
     # zero value can be encoded exactly.
-    lksp  <- log(0.004);  label("Log susceptible-to-persister transfer rate ksp (1/h)") # Table 1: ksp = 0.004 +/- 0.002
+    lk_susceptible_persister  <- log(0.004);  label("Log susceptible-to-persister transfer rate ksp (1/h)") # Table 1: ksp = 0.004 +/- 0.002
     kps   <- fixed(0);    label("Persister-to-susceptible transfer rate kps; 0 per Schmidt 2009 ref 22 (1/h)")
 
     # Natural-death rate of both pools (estimated from the growth-control
@@ -180,7 +180,7 @@ Schmidt_2009_rwj416457 <- function() {
     popmax  <- exp(lpopmax + etalpopmax)
     dgs   <- exp(ldgs  + etaldgs)
     dks   <- exp(ldks  + etaldks)
-    ksp   <- exp(lksp)
+    k_susceptible_persister   <- exp(lk_susceptible_persister)
     kd    <- exp(lkd)
     fsusc <- expit(logitfsen)   # back-transform logit -> initial susceptible fraction
     ninit <- exp(lninit)
@@ -202,13 +202,13 @@ Schmidt_2009_rwj416457 <- function() {
     # ---- Susceptible pool (Schmidt 2009 Eq 2) ----
     d/dt(bact_susceptible) <- ks  * plat * delay_growth * bact_susceptible -
                               kd  * bact_susceptible -
-                              ksp * bact_susceptible +
+                              k_susceptible_persister * bact_susceptible +
                               kps * bact_persister -
                               kill * bact_susceptible
 
     # ---- Persister pool (Schmidt 2009 Eq 3) ----
     # Insusceptible to the antibiotic; only S<->P transfer and natural death apply.
-    d/dt(bact_persister)   <- ksp * bact_susceptible -
+    d/dt(bact_persister)   <- k_susceptible_persister * bact_susceptible -
                               kps * bact_persister -
                               kd  * bact_persister
 

@@ -1070,7 +1070,7 @@ Jones_2019_mab_human_pbpk <- function() {
     lkdratio   <- log(220.11)     ; label("Ratio of mAb-FcRn Kd at pH 7.4 to Kd at pH 6.0 (unitless)")                   # Table 1 Kd 7.4/Kd 6.0 ratio = 220; Madonna KD7_WT/KD6_WT = 154077/700 = 220.11
     lkonratio  <- log(83.7)       ; label("Ratio of first to second mAb-FcRn association rate constant (unitless)")      # Table 1 k on ratio (FcRn binding #1/#2) = 83.7; gives k_on_2nd = 8.06E7/83.7 = 9.63E5 1/M/h as reported in Methods
     lpsa       <- log(1.8051)     ; label("AC-SINS scaling parameter a (unitless)")                                      # Table 2 human PS_a = 1.81; Madonna PS_a = 1.8051
-    lpsb       <- log(0.2624)     ; label("AC-SINS scaling parameter b (unitless)")                                      # Table 2 human PS_b = -0.262 (entered here as the magnitude; the equation subtracts it); Madonna PS_b = 0.2624
+    lslope_polyspecificity       <- log(0.2624)     ; label("AC-SINS scaling parameter b (unitless)")                                      # Table 2 human PS_b = -0.262 (entered here as the magnitude; the equation subtracts it); Madonna PS_b = 0.2624
     lcmem      <- log(18.5)       ; label("Cell-membrane site density available for non-specific mAb binding (uM)")  # Table 2 C mem = 18.5 uM; Methods: C mem in human was set equal to C mem in Tg32 mouse
     lkintps    <- log(0.0380)     ; label("Internalisation rate of membrane-bound mAb from non-specific binding (1/h)")  # Table 2 human k int_PS = 0.0380 1/h
 
@@ -1128,7 +1128,7 @@ Jones_2019_mab_human_pbpk <- function() {
     konps    <- kon6                 # Methods: k onPS assumed equal to the mAb-FcRn k on
     # AC-SINS score -> non-specific binding affinity (Supplementary
     # "Binding affinity from polyspecificity"): log10 Kd = exp(PS_a - PS_b * PS_Score), Kd in nM.
-    pskd     <- 10^(exp(exp(lpsa) - exp(lpsb) * psscore))
+    pskd     <- 10^(exp(exp(lpsa) - exp(lslope_polyspecificity) * psscore))
     koffps   <- (pskd / 1000) * konps
     ka       <- exp(lka)
 

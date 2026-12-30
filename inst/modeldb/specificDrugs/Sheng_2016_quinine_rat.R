@@ -89,7 +89,7 @@ Sheng_2016_quinine_rat <- function() {
     # d2 < 0 -> underdispersion in the high-count peak (Methods);
     # this is what the 2NB model could not capture and motivated the 2GP.
 
-    lc     <- log(0.701);   label("Log of the sigmoid emax slope coefficient c; Hill exponent (unitless)")
+    lhill     <- log(0.701);   label("Log of the sigmoid emax slope coefficient c; Hill exponent (unitless)")
     # Table 2 2GP column: c = 0.701 (RSE 1.2%); bootstrap CI (0.705, 0.715).
     # Methods: c is the only structural parameter that does NOT carry IIV.
 
@@ -162,7 +162,7 @@ Sheng_2016_quinine_rat <- function() {
     k2_i    <- exp(lk2    + etalk2)
     d1_i    <- d1    * exp(etad1)
     d2_i    <- d2    * exp(etad2)     # negative typical value; sign preserved
-    c_i     <- exp(lc)                # no IIV per source
+    c_i     <- exp(lhill)                # no IIV per source
 
     # ------------------------------------------------------------------
     # Sigmoid emax drug effect on the LOGIT of the low-count mixture

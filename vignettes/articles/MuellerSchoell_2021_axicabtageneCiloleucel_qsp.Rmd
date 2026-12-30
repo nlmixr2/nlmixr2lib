@@ -72,14 +72,14 @@ Supplementary Tables S1 and S2.
 | `ASCTVmax1` (`cov_hct_prior_vmax1`) | 2.53 | Table 1 (RSE 31%) |
 | `CD4/CD8 exp` (`cov_cd4cd8_vmax1`) | -0.385 | Table 1 (RSE 45%) |
 | `KM1` (`lkm1`) | 1.13 | Table 1 (RSE 22%) |
-| `k12` / `k23` / `k_tem_effector` | 0.140 / 0.191 / 0.355 | Table 1 |
+| `k12` / `k_tcm_tem` / `k_tem_effector` | 0.140 / 0.191 / 0.355 | Table 1 |
 | `ke4` (`lke4`) | 0.518 | Table 1 (RSE 13%) |
 | `kdeath_tn`=`kdeath_tcm`=`kdeath_tem` | 0.0104 | Table 1 (derived: ke4 x 0.02, Stein 2019) |
 | `kp1` / `kp2` / `kp3` | 0.0005 / 0.007 / 0.007 | Table 1 (fixed, literature [47]) |
 | `Vmax5,2` (`lvmax5_2`) | 4.04 | Table 1 (RSE 39%) |
 | `Vmax5,1` / `Vmax5,3` / `Vmax5,4` | 2.57 / 3.78 / 4.24 | Table 1 (fixed, derived from Vmax5,2) |
 | `KM5` (`lkm5`) | 276 | Table 1 (RSE 33%) |
-| `k5` / `K0` | 0.0023 / 5000 | Table 1 (fixed, unidentifiable) |
+| `kgrow_tumor` / `K0` | 0.0023 / 5000 | Table 1 (fixed, unidentifiable) |
 | `MIXP` (reference proportion) | 0.803 | Table 1 (RSE 11%) |
 | IIV Vmax1,base,ref | 150% CV | Table 1 (RSE 19%) |
 | IIV Vmax5,2 | 307% CV | Table 1 (RSE 19%) |
@@ -301,7 +301,7 @@ direction and the between-subpopulation contrast are preserved.
   to literature values; `kdeath_tn`/`kdeath_tcm`/`kdeath_tem` are fixed at `ke4 * 0.02` (the
   short-/long-lived death-rate ratio from Stein et al. 2019); `Vmax5,1`,
   `Vmax5,3`, `Vmax5,4` are fixed at absolute values derived from the estimated
-  `Vmax5,2` and digitised in-vitro killing ratios; `k5` and `K0` are fixed
+  `Vmax5,2` and digitised in-vitro killing ratios; `kgrow_tumor` and `K0` are fixed
   because undisturbed tumour growth was not identifiable from the data. All are
   wrapped in `fixed()` so their status is preserved.
 * **Interindividual variability** is retained only on `Vmax1,base,ref` (150% CV)

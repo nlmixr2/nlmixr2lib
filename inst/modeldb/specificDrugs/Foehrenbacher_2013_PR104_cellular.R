@@ -222,11 +222,11 @@ Foehrenbacher_2013_PR104_cellular <- function() {
     # =====================================================================
 
     # --- Volume fraction -------------------------------------------------
-    phicell <- fixed(0.313); label("Intracellular volume fraction of the tissue or culture (unitless)") # Table S1 'phi_i' SiHa = 0.313 +/- 28% (HCT116 0.465)
+    f_volume_intracellular <- fixed(0.313); label("Intracellular volume fraction of the tissue or culture (unitless)") # Table S1 'phi_i' SiHa = 0.313 +/- 28% (HCT116 0.465)
 
     # --- Oxygen-dependent bioreductive activation of PR-104A -------------
     #     Equation (3): kmetA = kmetamin + (kmetamax - kmetamin) * ko2/(ko2+[O2])
-    ko2 <- fixed(0.126); label("Oxygen concentration for half-maximum PR-104A activation (uM)") # Table S1 'KO2' = 0.126 uM +/- 17% (common to SiHa and HCT116)
+    ic50_oxygen <- fixed(0.126); label("Oxygen concentration for half-maximum PR-104A activation (uM)") # Table S1 'KO2' = 0.126 uM +/- 17% (common to SiHa and HCT116)
     kmetamax <- fixed(0.0159); label("Maximum (anoxic) rate constant for intracellular PR-104A reduction to PR-104H (1/s)") # Table S1 'kmetA,max' SiHa = 0.0159 +/- 36% (HCT116/WT 9.00e-4; HCT116/sPOR#6 1.8e-2)
     kmetamin <- fixed(9.70e-4); label("Minimum (aerobic) rate constant for intracellular PR-104A reduction to PR-104H (1/s)") # Table S1 'kmetA,min' SiHa = 9.70e-4 (assumed 0.061 x kmetA,max; HCT116 2.07e-5)
 
@@ -254,7 +254,7 @@ Foehrenbacher_2013_PR104_cellular <- function() {
     kmemout_pr104m <- fixed(0.0160); label("PR-104M intracellular-to-extracellular transfer rate constant kieM (1/s)") # Table S1 'kieM' SiHa = 0.0160 +/- 20% (HCT116 5.0e-3; kieH = kieM assumed)
 
     # --- Pharmacodynamics: intracellular AUC giving 10% clonogenic survival
-    auc10_metab <- fixed(9.20); label("Intracellular PR-104H + PR-104M AUC giving 10% clonogenic survival (uM*h)") # Table S1 'AUC10 H+M' SiHa = 9.20 +/- 28% uM.h (equation 4; HCT116 7.64)
+    auc10_metabolite <- fixed(9.20); label("Intracellular PR-104H + PR-104M AUC giving 10% clonogenic survival (uM*h)") # Table S1 'AUC10 H+M' SiHa = 9.20 +/- 28% uM.h (equation 4; HCT116 7.64)
     auc10_pr104a <- fixed(9.67); label("Intracellular PR-104A AUC giving 10% clonogenic survival under anoxia (uM*h)") # Table S1 'AUC10 A' SiHa = 9.67 +/- 6.4% uM.h (equation 5; HCT116 76.9)
   })
 
@@ -287,7 +287,7 @@ Foehrenbacher_2013_PR104_cellular <- function() {
     #    At [O2] = 0, kmetA = kmetA,max; as [O2] -> Inf, kmetA = kmetA,min.
     #    fo2 = kmetA / kmetA,max is the fraction f([O2]) used in equation (5).
     # ===================================================================
-    kmetA <- kmetaminr + (kmetamaxr - kmetaminr) * ko2 / (ko2 + STIM_OXYGEN_UM)
+    kmetA <- kmetaminr + (kmetamaxr - kmetaminr) * ic50_oxygen / (ic50_oxygen + STIM_OXYGEN_UM)
     fo2 <- kmetA / kmetamaxr
 
     # ===================================================================
@@ -297,7 +297,7 @@ Foehrenbacher_2013_PR104_cellular <- function() {
     #    side scaled by phi_i / phi_e while the intracellular side is unscaled.
     #    That asymmetry is what conserves mass.
     # ===================================================================
-    phiRatio <- phicell / (1 - phicell)
+    phiRatio <- f_volume_intracellular / (1 - f_volume_intracellular)
 
     # ===================================================================
     # 3. The cascade. Equation (1) governs each extracellular species and
@@ -339,7 +339,7 @@ Foehrenbacher_2013_PR104_cellular <- function() {
     #    readout is scaled by f([O2]), the oxygen-dependence of PR-104A
     #    cytotoxicity (equation 5).
     # ===================================================================
-    lck_bystander <- auc_metab_ic / auc10_metab # equation (4), 'bystander' model
+    lck_bystander <- auc_metab_ic / auc10_metabolite # equation (4), 'bystander' model
     lck_nobystander <- fo2 * auc_pr104a_ic / auc10_pr104a # equation (5), 'no bystander' model
 
     sf_bystander <- 10^(-lck_bystander) # surviving fraction, 'bystander' model

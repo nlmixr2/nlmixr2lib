@@ -114,7 +114,7 @@ table below collects them.
 | rCYP3A4 | `isef` | 0.2 | Results, "CLint estimates from HLM and rCYP" (from Proctor 2004, reference 13) |
 | rCYP3A4 | `cyp3a4_content` | 120 pmol/mg protein | Results, "CLint estimates from HLM and rCYP" |
 | rCYP3A4 | `fu_microsomes` | 0.86 at 0.63 mg/mL | Results, "CLint estimates from HLM and rCYP"; Table 1 |
-| rCYP3A4 | `cyp_inc` | 10 pmol/mL | Results, "Kinetics of maraviroc N-dealkylation by rCYP3A4" |
+| rCYP3A4 | `conc_cyp_incubation` | 10 pmol/mL | Results, "Kinetics of maraviroc N-dealkylation by rCYP3A4" |
 | both | `propSd` | 0.051 | Materials and methods, "Metabolite formation assay" (assay CV at the 50 ng standard) |
 | both | `clint_other = clint - Vmax/Km` | derived | Discussion, second paragraph ("approximately 20% of maraviroc intrinsic clearance") |
 
@@ -125,7 +125,7 @@ states hold uM concentrations, so each ODE term needs one explicit conversion.
 
 | Term | Symbol units | Product | Required |
 |---|---|---|---|
-| `cyp_inc` (HLM) | `prot_inc` mg/mL x `cyp_total` pmol/mg | pmol CYP/mL | pmol CYP/mL |
+| `conc_cyp_incubation` (HLM) | `prot_inc` mg/mL x `cyp_total` pmol/mg | pmol CYP/mL | pmol CYP/mL |
 | `rate_uk408027` | pmol/(pmol CYP min) x pmol CYP/mL | pmol/(mL min) = nmol/(L min) | uM/min, hence `/1000` |
 | `clint_uk408027 = vmax/km` | (pmol/(pmol CYP min)) / (pmol/uL) | uL/(min pmol CYP) | uL/(min pmol CYP) |
 | `rate_other` | uL/(min pmol CYP) x uM x pmol CYP/mL | uL/(mL min) x uM | uM/min, hence `/1000` |
@@ -351,8 +351,8 @@ mass_balance <- function(sim, .clint_other, .cyp_inc) {
                   rel_residual = residual / consumed)
 }
 
-mb_hlm <- mass_balance(sim_hlm, d0_hlm$clint_other, d0_hlm$cyp_inc)
-mb_rec <- mass_balance(sim_rec, d0_rec$clint_other, ini_val(mod_rec, "cyp_inc"))
+mb_hlm <- mass_balance(sim_hlm, d0_hlm$clint_other, d0_hlm$conc_cyp_incubation)
+mb_rec <- mass_balance(sim_rec, d0_rec$clint_other, ini_val(mod_rec, "conc_cyp_incubation"))
 
 knitr::kable(
   dplyr::bind_rows(
@@ -402,8 +402,8 @@ first_order <- dep |>
   dplyr::ungroup() |>
   dplyr::mutate(
     k_expected = c(
-      ini_val(mod_hlm, "clint") * d0_hlm$cyp_inc / 1000,
-      ini_val(mod_rec, "clint") * ini_val(mod_rec, "cyp_inc") / 1000
+      ini_val(mod_hlm, "clint") * d0_hlm$conc_cyp_incubation / 1000,
+      ini_val(mod_rec, "clint") * ini_val(mod_rec, "conc_cyp_incubation") / 1000
     ),
     pct_diff = 100 * (k_fitted - k_expected) / k_expected
   )

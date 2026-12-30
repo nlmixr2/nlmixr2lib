@@ -58,11 +58,11 @@ Papasouliotis_2022b_evobrutinib_arr <- function() {
   )
 
   # B0 / B1 are the two plateaus of this paper's sigmoid step in log ARR.
-  paper_specific_parameters <- c("larr0", "larr_inf")
+  paper_specific_parameters <- c("lrbase_arr", "larr_inf")
 
   ini({
     # Table S3 final estimates (Equation 3)
-    larr0 <- -0.6622; label("Log annualized relapse rate at low exposure, B0 (events/year)") # Table S3 'B0' = -0.6622 (SE 0.2916); exp(B0) = 0.52
+    lrbase_arr <- -0.6622; label("Log annualized relapse rate at low exposure, B0 (events/year)") # Table S3 'B0' = -0.6622 (SE 0.2916); exp(B0) = 0.52
     larr_inf <- -2.1946; label("Log annualized relapse rate at high exposure, B1 (events/year)") # Table S3 'B1' = -2.1946 (SE 0.3638); exp(B1) = 0.11
     lauc50 <- log(355.09); label("AUC0-24,SS at half the log-ARR step, STEP_AUC (h*ng/mL)") # Table S3 'STEP_AUC' = 355.09 (SE 12.2514)
     hill <- fixed(100); label("Exponent of the AUC step (unitless)") # Equation 3 exponent 100, a constant (not in Table S3)
@@ -82,7 +82,7 @@ Papasouliotis_2022b_evobrutinib_arr <- function() {
     if (AUC_EVOBRUTINIB > 0) {
       step <- 1 / (1 + (auc50 / AUC_EVOBRUTINIB)^hill)
     }
-    arr <- exp(larr0 + (larr_inf - larr0) * step)
+    arr <- exp(lrbase_arr + (larr_inf - lrbase_arr) * step)
 
     # Log time in trial (years) is the offset: expected relapses over t years.
     lambda <- arr * t

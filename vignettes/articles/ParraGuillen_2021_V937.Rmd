@@ -30,7 +30,7 @@ experimental scale:
   viral-dynamic and tumour-growth model (eqs 4-7) describing both intratumoral
   (i.t.) and intravenous (i.v.) administration.
 
-The in vivo model fixes viral infectivity (`beta`) and replication (`alpha`) to
+The in vivo model fixes viral infectivity (`beta_inf`) and replication (`n_burst`) to
 the in vitro estimates.
 
 * Citation: `r rxode2::rxode(readModelDb("ParraGuillen_2021_V937_invivo"))$reference`
@@ -66,8 +66,8 @@ entry. The table collects the structural equations and key parameters.
 |----------------------|-------|-----------------|
 | in vitro `d/dt(uTC/iTC/VLEC)` | n/a | Eqs 1-3 |
 | in vivo `d/dt(VLS/VLVAS/uTC/iTC)` | n/a | Eqs 4-7 |
-| `alpha` (virions/infected cell) | 208 | Table 2 |
-| `beta` (infectivity) | 0.489e-8 1/TCID50/h | Table 2 (fixed in vivo, converted to 1/day) |
+| `n_burst` (virions/infected cell) | 208 | Table 2 |
+| `beta_inf` (infectivity) | 0.489e-8 1/TCID50/h | Table 2 (fixed in vivo, converted to 1/day) |
 | `delta` in vitro | 55 1/h (SK-Mel-28, RD-ICAM-1); 332 1/h (ME4405) | Table 2 |
 | `delta` in vivo | 0.17 1/day (54.6% CV) | Table 2 |
 | `kvir` in vivo | 232 1/day (t1/2 ~ 4.3 min) | Table 2 |
@@ -254,7 +254,7 @@ vpc_band <- vpc |>
   )
 
 ggplot(vpc_band, aes(time, pmax(mid, 1))) +
-  geom_ribbon(aes(ymin = pmax(lo, 1), ymax = pmax(hi, 1)), alpha = 0.25) +
+  geom_ribbon(aes(ymin = pmax(lo, 1), ymax = pmax(hi, 1)), n_burst = 0.25) +
   geom_line(linewidth = 1) +
   scale_y_log10() +
   labs(x = "Time (d)", y = "Tumour size (mm3)",
@@ -300,7 +300,7 @@ cat(sprintf("serum t1/2 = %.2f min; in vitro plateau = %.2e; peak VLVAS = %.2e; 
 
 # Assumptions and deviations
 
-- **In vitro infectivity rate converted to daily units in vivo.** `beta` is
+- **In vitro infectivity rate converted to daily units in vivo.** `beta_inf` is
   reported in Table 2 in units of 1/TCID50/h (from the in vitro fit, which runs
   in hours) and is fixed into the in vivo model, which runs in days. The
   maintainers converted it by a factor of 24 (0.489e-8 1/h -> 1.174e-7 1/day).
@@ -326,7 +326,7 @@ cat(sprintf("serum t1/2 = %.2f min; in vitro plateau = %.2e; peak VLVAS = %.2e; 
   outputs are the quantitatively validated endpoints.
 - **Cell-line death rate.** The in vitro `delta` defaults to the
   SK-Mel-28 / RD-ICAM-1 value (55 1/h), the line carried into the in vivo model;
-  override `delta` to 332 1/h to reproduce the ME4405 curve. `alpha` and `beta`
+  override `delta` to 332 1/h to reproduce the ME4405 curve. `n_burst` and `beta_inf`
   did not differ across cell lines.
 - **Lesion-specific parameters.** The in vivo defaults reproduce the primary
   lesion (`kgrow_net_tumour` = 0.0601 1/day, `tc0` = 256 mm3). Override `kgrow_net_tumour` to 0.129

@@ -36,14 +36,7 @@ Lee_2023_tripegfilgrastim <- function() {
   vignette <- "Lee_2023_tripegfilgrastim"
 
   paper_specific_compartments <- c("depot_kpd_chemotherapy", "endogenous_gcsf")
-  paper_specific_parameters <- c(
-    "lfsc",
-    "lgam",
-    "lk_elimination_circ",
-    "lka",
-    "lstm1",
-    "lstm2"
-  )
+  paper_specific_parameters <- c("lfsc", "lgam", "lk_elimination_circ", "lstm1", "lstm2")
 
   units <- list(
     time = "h",
@@ -300,7 +293,7 @@ Lee_2023_tripegfilgrastim <- function() {
     # fixed those parameters to the literature value.'
     # -----------------------------------------------------------------
     lgam      <- fixed(log(0.145))            ; label("Log GAM; exponent of the baseline-ANC-to-ANC negative-feedback term (unitless)")                 # Lee 2023 Results ('The negative feedback function is governed by gamma parameter, which was fixed to 0.145', ref 32); Table 2 rounds to 0.15
-    lgcsf0    <- fixed(log(0.0243))           ; label("Log GCSF0 (baseline endogenous G-CSF concentration) (ug/L)")                           # Lee 2023 Results ('baseline endogenous G-CSF concentration (0.0243 ug/L)', ref 27 Quartino 2014); Table 2 rounds to 0.024
+    lrbase_gcsf    <- fixed(log(0.0243))           ; label("Log GCSF0 (baseline endogenous G-CSF concentration) (ug/L)")                           # Lee 2023 Results ('baseline endogenous G-CSF concentration (0.0243 ug/L)', ref 27 Quartino 2014); Table 2 rounds to 0.024
     lkel_endo <- fixed(log(0.592))            ; label("Log KEL (nonspecific linear elimination rate of endogenous G-CSF) (1/h)")              # Lee 2023 Results ('nonspecific linear elimination rate constant (0.592 h-1)', ref 27 Quartino 2014); Table 2 rounds to 0.59
     lkin_endo <- fixed(log(0.498))            ; label("Log KIN (zero-order production rate of endogenous G-CSF) (ug/L/h)")                    # Lee 2023 Results ('The endogenous G-CSF is explained with zero-order production rate (0.498 ug/L/h)', ref 27 Quartino 2014); Table 2 rounds to 0.5
 
@@ -369,7 +362,7 @@ Lee_2023_tripegfilgrastim <- function() {
     stm2     <- exp(lstm2 + etalstm2)
 
     gam      <- exp(lgam)
-    gcsf0    <- exp(lgcsf0)
+    rbase_gcsf    <- exp(lrbase_gcsf)
     kel_endo <- exp(lkel_endo)
     kin_endo <- exp(lkin_endo)
 
@@ -457,7 +450,7 @@ Lee_2023_tripegfilgrastim <- function() {
     precursor3(0)       <- kin_precursor1 / ktr
     precursor4(0)       <- kin_precursor1 / ktr
     circ(0)             <- kin_precursor1 / k_elimination_circ
-    endogenous_gcsf(0)  <- gcsf0
+    endogenous_gcsf(0)  <- rbase_gcsf
 
     # -----------------------------------------------------------------
     # Bioavailability and the chemotherapy effect lag.

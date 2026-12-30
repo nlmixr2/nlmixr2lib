@@ -389,7 +389,7 @@ Li_2017_nhl_pfs_mbma <- function() {
     # See the vignette Errata; nothing here is tuned or back-solved.
     # ==================================================================
 
-    lk <- log(0.79)
+    lalfa_haz <- log(0.79)
     label("Weibull shape parameter k, the Weibull slope; log scale (unitless)") # Table S1 Final Model, row 'k' = 0.79 (RSE 4.3%, 95% CI 0.72, 0.85). Log-transformed here to keep k > 0; the source estimated it on the natural scale.
 
     llambda <- log(110)
@@ -517,7 +517,7 @@ Li_2017_nhl_pfs_mbma <- function() {
 
     # 1. Weibull shape for this cohort. No covariate was retained on k;
     #    only the between-study random effect acts here.
-    k <- exp(lk + eta_study_lk)
+    alfa_haz <- exp(lalfa_haz + eta_study_lk)
 
     # 2. Weibull scale for this cohort, in months. The two INVERTED
     #    polarities are the easiest thing to get wrong in this model and
@@ -559,7 +559,7 @@ Li_2017_nhl_pfs_mbma <- function() {
     #    defect: ln(-ln(PFS)) is undefined wherever PFS = 1, so the
     #    source's own transformed dataset cannot contain a t = 0 record
     #    either. Place observation records at t > 0.
-    cumhaz <- (t / lambda)^k
+    cumhaz <- (t / lambda)^alfa_haz
 
     # 4. Progression-free probability, the quantity Li 2017 plots as
     #    '% PFS' in the Figure 2 visual predictive check.
@@ -570,7 +570,7 @@ Li_2017_nhl_pfs_mbma <- function() {
     #    Table S1 coefficient gives the median-PFS-time ratio plotted
     #    in Figure 3. For the reference cohort:
     #    110 * log(2)^(1/0.79) = 69.1 months.
-    tmed <- lambda * log(2)^(1 / k)
+    tmed <- lambda * log(2)^(1 / alfa_haz)
 
     # 6. Observation. The residual is additive on
     #    ln(-ln(PFS)) = ln(cumhaz), which is a log-normal residual on

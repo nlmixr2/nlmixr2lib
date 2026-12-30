@@ -159,7 +159,7 @@ Tseng_2025_SR9009_qsp <- function() {
     label("PER/CRY translation rate constant k_PC (1/h)") # Table S1 k_PC = 0.5
     ktl_rev <- 0.6
     label("REV-ERB translation rate constant k_REV (1/h)") # Table S1 k_REV = 0.6
-    ktl_ror <- 0.3
+    ktranslation_ror <- 0.3
     label("ROR translation rate constant k_ROR (1/h)") # Table S1 k_ROR = 0.3
     kf_cbc <- 0.3
     label("CLOCK:BMAL1 complex formation rate constant k_CBC (1/h)") # Table S1 k_CBC = 0.3
@@ -358,7 +358,7 @@ Tseng_2025_SR9009_qsp <- function() {
     d/dt(cb_prot) <- ktl_cb * cb_mrna - kf_cbc * cb_prot - kdeg_cb_prot * cb_prot
     d/dt(pc_prot) <- ktl_pc * pc_mrna - kf_pcc * pc_prot - kdeg_pc_prot * pc_prot
     d/dt(rev_prot) <- ktl_rev * rev_mrna - kdeg_rev_prot * rev_prot
-    d/dt(ror_prot) <- ktl_ror * ror_mrna - kdeg_ror_prot * ror_prot
+    d/dt(ror_prot) <- ktranslation_ror * ror_mrna - kdeg_ror_prot * ror_prot
     d/dt(dbp_prot) <- ktl_dbp * dbp_mrna - kdeg_dbp_prot * dbp_prot
     d/dt(cbc) <- kf_cbc * cb_prot - kdeg_cbc * cbc
     d/dt(pcc) <- kf_pcc * pc_prot - kdeg_pcc * pcc

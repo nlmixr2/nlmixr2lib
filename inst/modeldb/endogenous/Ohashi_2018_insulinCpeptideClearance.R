@@ -172,11 +172,11 @@ Ohashi_2018_insulinCpeptideClearance <- function() {
     # not log-normal population parameters, so they are not log-transformed. The parameter names
     # msecr / alpha / beta / gthresh / x0 follow the sibling Larizza_2018_insulinMinimalModel.R
     # (the same Magni 2004 / Toffolo 1995 beta-cell minimal model).
-    alpha <- 0.049162 ; label("Rate constant of the insulin provision factor Y, paper symbol alpha (1/min)") # Table S9 NGT median: alpha = 0.049162
-    beta <- 15.504 ; label("Beta-cell responsivity of provision to glucose above threshold, paper symbol beta (pmol/L/min/(mmol/L))") # Table S9 NGT median: beta = 15.504
-    msecr <- 0.30218 ; label("Secretion rate constant of the stored insulin/C-peptide pool, paper symbol m (1/min)") # Table S9 NGT median: m = 0.30218
-    gthresh <- 4.2188 ; label("Plasma glucose threshold for insulin secretion, paper symbol h (mmol/L)") # Table S9 NGT median: h = 4.2188
-    x0 <- 1241.6 ; label("Initial stored insulin/C-peptide pool, paper symbol Xb (pmol/L)") # Table S9 NGT median: Xb = 1241.6
+    kout_provision <- 0.049162 ; label("Rate constant of the insulin provision factor Y, paper symbol alpha (1/min)") # Table S9 NGT median: alpha = 0.049162
+    responsivity_static_glucose <- 15.504 ; label("Beta-cell responsivity of provision to glucose above threshold, paper symbol beta (pmol/L/min/(mmol/L))") # Table S9 NGT median: beta = 15.504
+    k_secretion_cpeptide <- 0.30218 ; label("Secretion rate constant of the stored insulin/C-peptide pool, paper symbol m (1/min)") # Table S9 NGT median: m = 0.30218
+    glucose_threshold <- 4.2188 ; label("Plasma glucose threshold for insulin secretion, paper symbol h (mmol/L)") # Table S9 NGT median: h = 4.2188
+    rbase_betacell <- 1241.6 ; label("Initial stored insulin/C-peptide pool, paper symbol Xb (pmol/L)") # Table S9 NGT median: Xb = 1241.6
 
     # ================= Insulin and C-peptide clearance (Ohashi 2018 Eqs. 3-4) =================
     # kratio is the molar ratio of post-hepatic insulin to C-peptide (0..1): the fraction of
@@ -216,14 +216,14 @@ Ohashi_2018_insulinCpeptideClearance <- function() {
     # Secretion is active only while glucose exceeds the threshold (Ohashi 2018: the G > h
     # branch of every equation). The indicator (GLU > gthresh) is 1 above threshold, 0 at or
     # below it, reproducing the paper's piecewise definition.
-    sec <- (GLU > gthresh)
+    sec <- (GLU > glucose_threshold)
 
     # vCPin = m * X when G > h, else 0: the common insulin/C-peptide secretion flux.
-    vCPin <- msecr * betacell * sec
+    vCPin <- k_secretion_cpeptide * betacell * sec
 
     # Eq. 1: dY/dt = alpha*(beta*(G-h) - Y) for G > h, = -alpha*Y for G <= h. Written with the
     # indicator so the beta*(G-h) drive vanishes at or below threshold; Y(0) = 0.
-    d/dt(provision) <- alpha * (beta * (GLU - gthresh) * sec - provision)
+    d/dt(provision) <- kout_provision * (responsivity_static_glucose * (GLU - glucose_threshold) * sec - provision)
 
     # Eq. 2: dX/dt = Y - vCPin; X(0) = Xb.
     d/dt(betacell) <- provision - vCPin
@@ -242,7 +242,7 @@ Ohashi_2018_insulinCpeptideClearance <- function() {
     d/dt(cpeptide) <- vCPin - kCPout * (cpeptide - CPEPTIDE_BL)
 
     provision(0) <- 0
-    betacell(0) <- x0
+    betacell(0) <- rbase_betacell
     insulin(0) <- INS_BL
     cpeptide(0) <- CPEPTIDE_BL
 

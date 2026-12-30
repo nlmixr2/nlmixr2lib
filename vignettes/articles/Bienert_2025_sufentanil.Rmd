@@ -72,8 +72,8 @@ str(pop[c("species", "n_subjects", "age_range", "age_median", "weight_median", "
 | `lvc` | 10.2 L | Table 1, thetaV1 mean |
 | `lvp` | 506 L | Table 1, thetaV2 mean |
 | `lka` | 3.27 1/h | Table 1, thetaKA mean |
-| `lka14` | 14.9 1/h | Table 1, thetaKA14 mean |
-| `lka41` | 0.14 1/h | Table 1, thetaKA41 mean |
+| `lk_depot_depot_peripheral` | 14.9 1/h | Table 1, thetaKA14 mean |
+| `lk_depot_peripheral_depot` | 0.14 1/h | Table 1, thetaKA41 mean |
 | IIV SDs (log scale) | 0.49, 0.45, 1.51, 0.41, 0.36, 0.38, 0.5 | Table 1, omega CL, Q, V1, V2, KA, KA14, KA41 means |
 | IIV correlations | 21 posterior-mean rho | Deposited `deliv/tables/torsten/3b/parameters-table.csv` |
 | Omega = diag(omega) rho diag(omega) | | Statistical Methods |
@@ -96,14 +96,14 @@ over its interval.
 ```{r figS10}
 typ <- rxode2::zeroRe(mod)
 ka <- exp(mod$theta[["lka"]])
-ka14 <- exp(mod$theta[["lka14"]])
-ka41 <- exp(mod$theta[["lka41"]])
+k_depot_depot_peripheral <- exp(mod$theta[["lk_depot_depot_peripheral"]])
+k_depot_peripheral_depot <- exp(mod$theta[["lk_depot_peripheral_depot"]])
 cl <- exp(mod$theta[["lcl"]])
 rss <- 3
 dt_seg <- 0.05
 t_seg <- seq(0, 72 - dt_seg, by = dt_seg)
 seg_amt <- rss * dt_seg +
-  (ka14 / ka) * rss / ka41 * (exp(-ka41 * t_seg) - exp(-ka41 * (t_seg + dt_seg)))
+  (k_depot_depot_peripheral / ka) * rss / k_depot_peripheral_depot * (exp(-k_depot_peripheral_depot * t_seg) - exp(-k_depot_peripheral_depot * (t_seg + dt_seg)))
 
 ev_s10 <- dplyr::bind_rows(
   data.frame(id = 1L, time = 0, amt = rss / ka, rate = 0, evid = 1L, cmt = "depot"),
@@ -114,7 +114,7 @@ sim_s10 <- rxode2::rxSolve(typ, ev_s10, atol = 1e-10, rtol = 1e-10) |>
   as.data.frame()
 
 rate_df <- data.frame(time = seq(0, 72, by = 0.25)) |>
-  dplyr::mutate(value = rss + (ka14 / ka) * rss * exp(-ka41 * time), panel = "Infusion rate (ug/h)")
+  dplyr::mutate(value = rss + (k_depot_depot_peripheral / ka) * rss * exp(-k_depot_peripheral_depot * time), panel = "Infusion rate (ug/h)")
 plot_s10 <- dplyr::bind_rows(
   rate_df,
   sim_s10 |> dplyr::transmute(time, value = depot, panel = "Epidural absorption compartment (ug)"),
@@ -140,8 +140,8 @@ s10_at$Cc_fig <- c(39.5, 44.5, 46)
 knitr::kable(s10_at, digits = 3, caption = "Typical-subject Figure S10 values.")
 
 c(
-  initial_rate = rss * (1 + ka14 / ka),
-  initial_rate_ratio = 1 + ka14 / ka,
+  initial_rate = rss * (1 + k_depot_depot_peripheral / ka),
+  initial_rate_ratio = 1 + k_depot_depot_peripheral / ka,
   depot_target = rss / ka,
   plasma_ss = 1000 * rss / cl
 )
@@ -153,7 +153,7 @@ stopifnot(
   # Plasma curve matches the published panel.
   all(abs(s10_at$Cc / s10_at$Cc_fig - 1) < 0.10),
   # The paper's 'initial dose rate must be about 5.5 higher'.
-  abs((1 + ka14 / ka) - 5.5) < 0.2,
+  abs((1 + k_depot_depot_peripheral / ka) - 5.5) < 0.2,
   # Plasma approaches Rss / CL (46.2 pg/mL) by 72 h.
   abs(s10_at$Cc[s10_at$time == 72] / (1000 * rss / cl) - 1) < 0.02
 )
@@ -179,7 +179,7 @@ beta_rate <- function(k_out, k_fwd, k_back) {
   s <- k_out + k_fwd + k_back
   0.5 * (s - sqrt(s^2 - 4 * k_back * k_out))
 }
-thalf_abs <- log(2) / beta_rate(ka, ka14, ka41)
+thalf_abs <- log(2) / beta_rate(ka, k_depot_depot_peripheral, k_depot_peripheral_depot)
 thalf_dis <- log(2) / beta_rate(cl / vc, q / vc, q / vp)
 data.frame(
   process = c("absorption (beta)", "disposition (beta)"),
@@ -350,7 +350,7 @@ built to describe.
   compartment name covers (`abs_site` exchanges with `central`; `depot2` denotes
   a second dosing route). It is named `depot_peripheral` and declared in the
   model's `paper_specific_compartments`. The paper's own rate-constant names
-  KA14 and KA41 are kept (`ka14`, `ka41`).
+  KA14 and KA41 are kept (`k_depot_depot_peripheral`, `k_depot_peripheral_depot`).
 - **Bioavailability.** The model assumes complete absorption from the epidural
   space, as the paper does (Discussion); CL and the volumes are therefore
   apparent values relative to the epidural dose.

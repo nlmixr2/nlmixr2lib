@@ -78,7 +78,7 @@ noted.
 | `luge_base` | 3.71 g/24 h | Table 2 theta_12 |
 | `lf_uge_base_b`, `lf_uge_base_c` | 0.320, 0.632 | Table 2 theta_20, theta_16 |
 | `lgamma_base`, `lf_gamma_base_c` | 5.31, 1.16 | Table 2 theta_13, theta_17 |
-| `lumax`, `lf_umax_c` | 121 g/24 h, 1.11 | Table 2 theta_10, theta_14 |
+| `lemax_uge`, `lf_umax_c` | 121 g/24 h, 1.11 | Table 2 theta_10, theta_14 |
 | `lustim50`, `lf_ustim50_c` | 0.590, 1.58 | Table 2 theta_11, theta_15 |
 | `etaluge_base` | CV 158.4 % | Results, "IIV for baseline UGE (CV%) was estimated to be 158.4%" |
 | `stim` (Equation 2) | n/a | Equation 2, p. 1411 |

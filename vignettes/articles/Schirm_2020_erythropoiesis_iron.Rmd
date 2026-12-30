@@ -84,7 +84,7 @@ labels carry the per-parameter table citations.
 | Model element | Source |
 | --- | --- |
 | Compartment list | Table 1 (main text); Table S1 (supplement) |
-| EPO PK parameters (`kel`, `kon`, `koff`, `rbase`, `k_int`, `kdeg`, volumes) | Table S3 |
+| EPO PK parameters (`kel`, `kon`, `koff`, `rbase`, `kint`, `kdeg`, volumes) | Table S3 |
 | Endogenous EPO production (`P_endo_max`, `b_EPO`, `P50`, oxygen Hill) | Table S2/S3 |
 | EPO absorption (`kFa`, `kFe`, `kFDelay`, `kFL`, `kLDelay`, `kLa`, `kLe`) | Table S4 |
 | Cell-kinetic amplifications / transit times (A, T for BE/CE/PEB/MEB) | Table S4 |

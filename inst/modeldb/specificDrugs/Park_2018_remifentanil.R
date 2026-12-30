@@ -132,7 +132,7 @@ Park_2018_remifentanil <- function() {
     # Both parameters are estimated typical values (naive-pooled NONMEM),
     # so neither is wrapped in fixed().
     # ==================================================================
-    lce50 <- log(1.28)
+    lec50 <- log(1.28)
     label("Log of remifentanil effect-site Ce50 for adequate sedation (ng/mL)")
     # Park 2018 Results / Figure 1: Ce50 = 1.28 ng/mL (50% probability of MOAA/S = 3).
 
@@ -162,7 +162,7 @@ Park_2018_remifentanil <- function() {
     conc <- CEFFECT
 
     # 2. Structural parameters (naive-pooled typical values; no IIV).
-    ce50 <- exp(lce50)
+    ec50 <- exp(lec50)
     gamma <- exp(lgamma)
 
     # 3. Sigmoid Emax (logistic) probability of adequate sedation, the
@@ -172,7 +172,7 @@ Park_2018_remifentanil <- function() {
     #    with P = 0.5 at Ce = Ce50. (Contrast Koo_2012_propofol.R, where high
     #    effect-site concentration SUPPRESSES the event and the Ce50 and Ce
     #    terms are swapped in the numerator.)
-    prob_sedation <- conc^gamma / (ce50^gamma + conc^gamma)
+    prob_sedation <- conc^gamma / (ec50^gamma + conc^gamma)
 
     # 4. Observation. Placeholder additive residual on the typical-value
     #    probability; see ini() block comment and vignette 'Assumptions and

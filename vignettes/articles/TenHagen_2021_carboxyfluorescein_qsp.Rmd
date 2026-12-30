@@ -45,7 +45,7 @@ directly:
 
 * encapsulated drug falls linearly along the capillary (Eq 10), so the fraction
   released over the full transit is `min(1, TT/trel)`, where `TT` is the tissue
-  transit time and `trel` the IV-DDS release time;
+  transit time and `release_time_liposome` the IV-DDS release time;
 * free (released) drug follows a linear ODE in `x` with a constant release source
   (Eq 9); its outlet concentration `cpt_out = cpT(x=1)` has a two-region
   exponential closed form;
@@ -90,7 +90,7 @@ collects them.
 | `k_cp_sys_ct_sys` (plasma -> tissue rate constant) | 1.29e-3 1/s | Table 1 / Table S2; SD Table S4 |
 | `k_ct_sys_cp_sys` (tissue -> plasma rate constant) | 0.90e-3 1/s | Table 1 / Table S2; SD Table S4 |
 | `kel` (elimination rate constant) | 0.80e-3 1/s | Table 1 / Table S2; SD Table S4 |
-| `trel` (IV-DDS release time at 42 C) | 8.2 s (fTSL) / 63.0 s (sTSL) | Table 2 / Table S2 / Table S3; SD Table S4 |
+| `release_time_liposome` (IV-DDS release time at 42 C) | 8.2 s (fTSL) / 63.0 s (sTSL) | Table 2 / Table S2 / Table S3; SD Table S4 |
 | `VpS` (systemic plasma volume = IV-DDS Vd) | 1120 uL | Table S2 (20 g animal) |
 | `VpT` (tumour plasma volume) | 0.16 uL | Table S2 (= VT * vp^T) |
 | `ID` (injected dose) | 60 ug | Table S2 (8 umol/kg, 20 g) |
@@ -156,7 +156,7 @@ paper's computer-model and in vivo values (Table S1, `EF` in Table 2).
 
 For the TSL studies the encapsulated dye is distributed in systemic plasma
 (`cpdds_sys(0) = ID/VpS`) before triggered release. During hyperthermia the
-release time `trel` controls how much drug is released during each microvascular
+release time `release_time_liposome` controls how much drug is released during each microvascular
 transit; the faster fTSL (`trel = 8.2 s`) achieves a much higher EES plateau
 than the slower sTSL (`trel = 63 s`). This reproduces Figure 4c, d.
 
@@ -167,7 +167,7 @@ ev_tsl <- rxode2::et(amt = ID / VpS, cmt = "cpdds_sys", time = 0) |>
 sim_ftsl <- rxode2::rxSolve(mod_typ, ev_tsl, returnType = "data.frame") |>
   dplyr::mutate(formulation = "fTSL (trel = 8.2 s)")
 sim_stsl <- rxode2::rxSolve(mod_typ, ev_tsl,
-  params = c(ltrel = log(63)), returnType = "data.frame"
+  params = c(lrelease_time_liposome = log(63)), returnType = "data.frame"
 ) |>
   dplyr::mutate(formulation = "sTSL (trel = 63 s)")
 
@@ -199,8 +199,8 @@ The model reproduces the central finding: the fast-releasing fTSL delivers an
 order of magnitude more drug to the tumour EES than the slow-releasing sTSL. The
 plateau magnitudes are slightly below the paper's values because the published
 simulations used the measured time-varying tumour temperature (Figure 4a), under
-which `trel` ramps down as the tumour heats, whereas the replication here holds
-`trel` at its 42 C value throughout (see Assumptions and deviations).
+which `release_time_liposome` ramps down as the tumour heats, whereas the replication here holds
+`release_time_liposome` at its 42 C value throughout (see Assumptions and deviations).
 
 # Parameter uncertainty (reproduces the Figure 2d error bands)
 
@@ -275,11 +275,11 @@ stopifnot(
   here.
 - **TSL release time held constant.** The published TSL simulations use the
   measured time-varying tumour temperature (Figure 4a) mapped through the in vitro
-  temperature-release relationship (Table S3) to a time-varying `trel`. The
-  replication here holds `trel` at its 42 C value (8.2 s for fTSL, 63 s for sTSL),
+  temperature-release relationship (Table S3) to a time-varying `release_time_liposome`. The
+  replication here holds `release_time_liposome` at its 42 C value (8.2 s for fTSL, 63 s for sTSL),
   which gives EES plateaus slightly below the paper's (fTSL ~17 vs 18.2; sTSL ~2.2
   vs 2.5) and a fast/slow ratio of ~8 rather than ~10. A user can supply any
-  `trel` (constant per solve) to explore other temperatures or formulations.
+  `release_time_liposome` (constant per solve) to explore other temperatures or formulations.
 - **Multiple IV-DDS passes neglected.** The main-text model (reproduced here)
   assigns a single release time per solve. The paper's Supplementary Note 2 shows
   that neglecting the altered release of liposomes recirculating for a second or

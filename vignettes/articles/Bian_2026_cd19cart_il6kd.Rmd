@@ -75,15 +75,15 @@ str(ui$population)
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcmax` | log(46960) copies/ug | Table 2, final model, Cmax = 4.696 x 10^4 |
-| `ltmax` | log(12.950) day | Table 2, final model, Tmax = 12.950 |
+| `ltpeak_expansion` | log(12.950) day | Table 2, final model, Tmax = 12.950 |
 | `lfoldx` | log(127.480) | Table 2, final model, Foldx = 127.480 |
 | `lalpha` | log(0.225) 1/day | Table 2, final model, Alpha = 0.225 |
 | `lbeta` | log(0.001) 1/day, fixed | Table 2 (Beta 0.001, no CV); Results text: beta fixed at 0.001 |
 | `lfb` | log(0.050) | Table 2, final model, FB = 0.050 |
-| `cov_cd4cd8_tmax` | 0.092 | Table 2, 'Covariate effect on Tmax' |
+| `cov_cd4cd8_tpeak_expansion` | 0.092 | Table 2, 'Covariate effect on Tmax' |
 | centring value 1.95 | median CD4+/CD8+ ratio | Table 1; Methods: continuous covariates centred at the median |
 | `etalcmax` | 1.152^2 = 1.327 | Table 2, omega Cmax = 1.152 (SD) |
-| `etaltmax` | 0.292^2 = 0.0853 | Table 2, omega Tmax = 0.292 (SD) |
+| `etaltpeak_expansion` | 0.292^2 = 0.0853 | Table 2, omega Tmax = 0.292 (SD) |
 | `etalfoldx` | 1.808^2 = 3.269 | Table 2, omega Foldx = 1.808 (SD) |
 | `expSd` | 1.295 | Table 2, Epsilon; Equation 7 `Eobs = E * exp(EEps)` |
 | Piecewise curve | - | Equation 1 |
@@ -97,7 +97,7 @@ contraction half-life `ln2/alpha = 3.077 days`, and that the typical
 closed form from the Table 2 estimates.
 
 ```{r derived}
-th <- exp(ui$theta[c("lcmax", "ltmax", "lfoldx", "lalpha", "lbeta", "lfb")])
+th <- exp(ui$theta[c("lcmax", "ltpeak_expansion", "lfoldx", "lalpha", "lbeta", "lfb")])
 names(th) <- sub("^l", "", names(th))
 rho <- log(th[["foldx"]]) / th[["tmax"]]
 R0 <- th[["cmax"]] / th[["foldx"]]

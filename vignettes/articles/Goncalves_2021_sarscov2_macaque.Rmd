@@ -96,7 +96,7 @@ below collect every equation, parameter, and dimensional unit in one place.
 | `lV0_nasopharynx` (`V_N,0`) | `log(1.7e6)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
 | `lV0_trachea` (`V_T,0`) | `log(8.0e7)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
 | `ldelta` (`delta`) | `log(1.9)` 1/day | Table 1 (RSE 9%); S4 Text Table B |
-| `lc` (`c`) | `fixed(log(10))` 1/day | Table 1 and Methods, "Fixed parameters" |
+| `lkel_virus` (`kel_virus`) | `fixed(log(10))` 1/day | Table 1 and Methods, "Fixed parameters" |
 | `f_virus_infectious` | `fixed(1e-4)` (fraction) | Methods, "Fixed parameters"; S3 Text Tables B-C; S8 Text rebuttal (see Assumptions regarding Table 1 typo) |
 | `lk_eclipse_infected` (`k_eclipse_infected`) | `fixed(log(3))` 1/day | Table 1 and Methods, "Fixed parameters" (8 h eclipse phase) |
 | `lT0_nasopharynx` (`T_N,0`) | `fixed(log(1.98e4))` cells/mL | Table 1 and Methods (0.1% ACE2+TMPRSS2+) |
@@ -644,7 +644,7 @@ stopifnot(
   and `LOD = 180` copies/mL while S1 Data uses `8514` and `181` copies/mL; the
   difference is `< 0.003 log10` units.
 * **Excluded exploratory models.** Hydroxychloroquine effect models (S1 Text;
-  no efficacy detected), sensitivity analyses varying `c`, `f_virus_infectious`, and ACE2+
+  no efficacy detected), sensitivity analyses varying `kel_virus`, `f_virus_infectious`, and ACE2+
   target-cell fraction (S3 Text), intermediate model-selection runs (S4 Text),
   and alternative innate-immune / target-cell-proliferation models (S5 Text;
   explicitly rejected by the authors on statistical and biological grounds) are

@@ -1,5 +1,6 @@
 names:
 - lk0
+- k0
 type: log-transformed-pk
 role: 'Log of the body-weight-scaled first-order rate constant `K0C` (1 / h / kg^-0.25)
   for absorption of drug from the `stomach` lumen into the liver in the Loccisano

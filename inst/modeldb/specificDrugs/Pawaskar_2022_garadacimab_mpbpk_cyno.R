@@ -87,7 +87,7 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
 
     # ---- Physiological parameters, 3.5 kg monkey (Table 1, control stream $DES) ----
     visf    <- fixed(210);       label("Total tissue interstitial fluid volume (mL/kg)")          # Table 1: ISF = 210 mL/kg
-    kp      <- fixed(0.4);       label("Fraction of interstitial fluid available to the antibody (unitless)") # Table 1: Kp = 0.4
+    f_isf_available      <- fixed(0.4);       label("Fraction of interstitial fluid available to the antibody (unitless)") # Table 1: Kp = 0.4
     v_plasma <- fixed(44.9);      label("Plasma volume (mL/kg)")                                   # Table 1: VP = 44.9 mL/kg
     vlymph  <- fixed(89.7);      label("Lymph volume, set equal to blood volume (mL/kg)")         # Table 1: VL = 89.7 mL/kg
     q_lymph_total    <- fixed(3.51);      label("Total lymph flow rate (mL/h/kg)")                         # Table 1: L = 3.51 mL/h/kg
@@ -102,8 +102,8 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     # Cao 2013 tissue partition, as written in the control stream: the tight
     # group holds 65% of the available ISF and receives 33% of lymph flow; the
     # leaky group holds 35% and receives 67%.
-    vtight <- 0.65 * visf * kp
-    vleaky <- 0.35 * visf * kp
+    vtight <- 0.65 * visf * f_isf_available
+    vleaky <- 0.35 * visf * f_isf_available
     l1 <- 0.33 * q_lymph_total
     l2 <- 0.67 * q_lymph_total
 

@@ -72,7 +72,7 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     # Table 1 (the paper's first-page footnote records that the original
     # Table 1 was replaced on 2015-11-12).
     lk_tumor  <- log(0.166);   label("Tumour growth rate k (1/day)")                              # Ouerdani 2015 Table 1 preclinical k = 0.166 (RSE 24%)
-    lk_cap    <- log(0.0183);  label("Carrying-capacity rate constant b (1/day)")                  # Ouerdani 2015 Table 1 preclinical b = 0.0183 (RSE 58%); IIV fixed to 0 per Table 1
+    lkgrow_carrying_capacity    <- log(0.0183);  label("Carrying-capacity rate constant b (1/day)")                  # Ouerdani 2015 Table 1 preclinical b = 0.0183 (RSE 58%); IIV fixed to 0 per Table 1
     lk_aa0    <- log(0.007);   label("Baseline antiangiogenic effect rate c0 (1/day)")             # Ouerdani 2015 Table 1 preclinical c = 0.007 (RSE 29%)
     lk_cyto0  <- log(0.251);   label("Baseline cytotoxic effect rate a0 (1/day)")                  # Ouerdani 2015 Table 1 preclinical a = 0.251 (RSE 13%)
     lk_res    <- log(0.196);   label("Cytotoxic resistance rate d; multiplies exp(-d*t) (1/day)")  # Ouerdani 2015 Table 1 preclinical d = 0.196 (RSE 26%)
@@ -88,7 +88,7 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     # Empirical structural exponent on tumour-driven capacity growth dK/dt = b * P^n - c * K.
     # Fixed at 1 for the mouse fit per the paper (likelihood-profile-tested
     # values: 0.5, 2/3, 1, 1.5, 2, 2.5, 3; best fit at n = 1).
-    n <- fixed(1); label("Empirical exponent on tumour volume in capacity ODE (unitless)")                    # Ouerdani 2015 Methods (Equation 1) and Results: best preclinical fit at n = 1
+    pow_tumor_capacity <- fixed(1); label("Empirical exponent on tumour volume in capacity ODE (unitless)")                    # Ouerdani 2015 Methods (Equation 1) and Results: best preclinical fit at n = 1
 
     # Inter-individual variability (IIV) -- Ouerdani 2015 Table 1 footnote
     # reports IIV as the omega (square root of NONMEM variance) expressed
@@ -114,7 +114,7 @@ Ouerdani_2015_pazopanib_mouse <- function() {
   model({
     # ----- Individual structural parameters (lognormal IIV where present) -----
     k_tumor <- exp(lk_tumor + etalk_tumor)
-    k_cap   <- exp(lk_cap)                                  # no IIV (Table 1 footnote)
+    kgrow_carrying_capacity   <- exp(lkgrow_carrying_capacity)                                  # no IIV (Table 1 footnote)
     a0      <- exp(lk_cyto0 + etalk_cyto0)
     c0      <- exp(lk_aa0   + etalk_aa0)
     k_res   <- exp(lk_res   + etalk_res)
@@ -150,7 +150,7 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     # so the exp(-d*t) resistance term decays from 1 at study start.
     d/dt(tumor_size)        <- k_tumor * tumor_size * (1 - tumor_size / carrying_capacity) -
                               cyto_rate * exp(-k_res * t) * tumor_size
-    d/dt(carrying_capacity) <- k_cap * tumor_size^n - aa_rate * carrying_capacity
+    d/dt(carrying_capacity) <- kgrow_carrying_capacity * tumor_size^pow_tumor_capacity - aa_rate * carrying_capacity
 
     # Initial state. P0 is per-animal (covariate TUM_VOL); K0 is a
     # population-typical-value parameter with IIV (etalK0).

@@ -106,7 +106,7 @@ Savic_2010_warfarin <- function() {
     # ============================================================
     logit_ge2 <- -10.5       ; label("Cumulative-logit intercept for P(Y >= 2) (unitless)")                                       # Fig. 4: alpha1 = -10.5 (RSE 15%)
     logitstep_ge1 <- 5.41        ; label("Increment from intercept for P(Y >= 2) to intercept for P(Y >= 1); positive (unitless)")    # Fig. 4: alpha2 = 5.41 (RSE 17%)
-    beta   <- 4.5         ; label("PD slope of cumulative logit on Ce (1/(mg/L))")                                              # Fig. 4: beta = 4.5 (RSE 12%)
+    slope_logit_ce   <- 4.5         ; label("PD slope of cumulative logit on Ce (1/(mg/L))")                                              # Fig. 4: beta = 4.5 (RSE 12%)
 
     # ============================================================
     # IIV. Savic 2010 Fig. 4 reports omega^2 for Tlag, ka, V, Cl,
@@ -186,8 +186,8 @@ Savic_2010_warfarin <- function() {
     Cc <- central / vc
     Ce <- effect  / vc
 
-    P_ge2 <- expit(logit_ge2_ind + beta * Ce)
-    P_ge1 <- expit(logit_ge2_ind + logitstep_ge1 + beta * Ce)
+    P_ge2 <- expit(logit_ge2_ind + slope_logit_ce * Ce)
+    P_ge1 <- expit(logit_ge2_ind + logitstep_ge1 + slope_logit_ce * Ce)
     P_eq0 <- 1.0 - P_ge1
     P_eq1 <- P_ge1 - P_ge2
     P_eq2 <- P_ge2

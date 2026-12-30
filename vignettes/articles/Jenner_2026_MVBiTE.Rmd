@@ -95,7 +95,7 @@ ptab <- tibble::tribble(
   ~Parameter, ~`Mouse (in vivo)`, ~`Human (rescaled)`, ~Units, ~Source,
   "kgrow", "0.1321", "0.1321", "1/day", "Table 2, Fig 4B",
   "popmax", "2.73e9", "5.6e9", "cells", "Table 2 / S1 sec 3",
-  "beta", "25", "25", "1/day", "Table 2 (in vivo)",
+  "beta_inf", "25", "25", "1/day", "Table 2 (in vivo)",
   "kmInf (eta)", "9.04e5", "4.7e8", "cells", "Table 2 / S1 sec 3",
   "kkill", "0.2567", "0.2567", "1/day", "Table 2, Fig 4C-E",
   "ebase (epsilon)", "0.98", "0.98", "unitless", "Table 2, Fig 4C-E",

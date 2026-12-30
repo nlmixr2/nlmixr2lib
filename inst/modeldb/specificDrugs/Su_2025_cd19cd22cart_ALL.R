@@ -72,7 +72,8 @@ Su_2025_cd19cd22cart_ALL <- function() {
     "dens_cd19_car",
     "dens_cd22_car",
     "dens_cd19_tumor",
-    "dens_cd22_tumor"
+    "dens_cd22_tumor",
+    "intercept_log_qpcr_flow"
   )
 
   units <- list(
@@ -221,9 +222,9 @@ Su_2025_cd19cd22cart_ALL <- function() {
     label("Anti-CD19 CAR equilibrium dissociation constant, KdCD19CAR (nM)") # Table 1 clinical: KdCD19CAR = 1.09 (fixed)
     kd_cd22 <- fixed(32)
     label("Anti-CD22 CAR equilibrium dissociation constant, KdCD22CAR (nM)") # Table 1 clinical: KdCD22CAR = 32 (fixed)
-    alpha <- fixed(4.45)
+    intercept_log_qpcr_flow <- fixed(4.45)
     label("Intercept of the log qPCR vs log flow regression, alpha; gDNA (copies/ug)") # Table 1 clinical: alpha = 4.45 (fixed)
-    beta <- fixed(1.41)
+    slope_qpcr_flow <- fixed(1.41)
     label("Slope of the log qPCR vs log flow regression, beta (unitless)") # Table 1 clinical: beta = 1.41 (fixed)
     dens_cd19_tumor <- fixed(16666)
     label("Baseline CD19 tumour-antigen density; patient-level input, set to the cohort average (antigens/cell)") # Table 1 clinical: DensityCD19Tumor average = 16,666 (1324-39,098)
@@ -363,7 +364,7 @@ Su_2025_cd19cd22cart_ALL <- function() {
 
     # ---- Outputs (Supplement Eq. 18; Monolix code TotCART_PB_uL / transgene) ----
     cells <- totcart_pb * 1e-6 # flow-cytometry CAR-T cells per uL of blood
-    transgene <- exp(alpha + beta * log(cells)) # qPCR transgene copies per ug gDNA
+    transgene <- exp(intercept_log_qpcr_flow + slope_qpcr_flow * log(cells)) # qPCR transgene copies per ug gDNA
     cells ~ add(addSd_cells) + prop(propSd_cells) + combined1()
     transgene ~ prop(propSd_transgene)
   })

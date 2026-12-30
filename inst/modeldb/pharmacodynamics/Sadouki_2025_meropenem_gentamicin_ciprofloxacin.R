@@ -101,7 +101,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     # ---- Growth model (logistic with carrying capacity) ----
     lknet <- log(1.35)
     label("Net bacterial growth rate (1/h)")  # Sadouki 2025 Table 1, Growth model parameters
-    b0    <- 5.29
+    rbase_bacteria_log10    <- 5.29
     label("Baseline bacterial concentration (log10 CFU/mL)")  # Sadouki 2025 Table 1
     bmax  <- 10
     label("Maximum carrying capacity (log10 CFU/mL)")  # Sadouki 2025 Table 1
@@ -234,7 +234,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     # ---- Inoculum-adjusted growth parameters ----
     # B0 and Bmax shift by additive categorical effects when LOWINOC = 1
     # (10^3 CFU/mL inoculum). Reference category is 10^5 CFU/mL.
-    b0_eff   <- b0   + cat_b0_lowinoc   * LOWINOC
+    rbase_bacteria_log10_eff   <- rbase_bacteria_log10   + cat_b0_lowinoc   * LOWINOC
     bmax_eff <- bmax + cat_bmax_lowinoc * LOWINOC
 
     # ---- Combination-presence indicator (1 if 2- or 3-way regimen) ----
@@ -288,7 +288,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
                          (eff_mer + eff_gen + eff_cip)) * bacteria
 
     # ---- Initial conditions ----
-    bacteria(0) <- 10 ^ b0_eff
+    bacteria(0) <- 10 ^ rbase_bacteria_log10_eff
 
     # ---- Observation: log(bacteria) (natural log of CFU/mL) with additive error
     log_cfu <- log(bacteria)

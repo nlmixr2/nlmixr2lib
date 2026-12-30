@@ -89,9 +89,9 @@ Jost_2020_mercaptopurine <- function() {
     label("V: 6MP central apparent volume; 1 L (not identifiable, 6MP not observed) (L)") # ADVAN6 convention of the Hawwa 2008 PK model (see vignette Errata)
     lcl     <- fixed(log(12.72))
     label("CL: 6MP total apparent clearance; = k20 * V (L/day)")                   # Jost 2020 Table 2: k20 = 12.72 1/day (Hawwa 2008; = 0.53 1/h); CL = k20 * 1 L
-    e_fmet  <- fixed(0.78)
+    fm  <- fixed(0.78)
     label("kme / k20: fraction of 6MP elimination that is metabolic (fraction)")   # Jost 2020 Table 2: kme = 9.9216 1/day = 0.78 * k20 (Hawwa 2008)
-    lfm3    <- fixed(log(0.019))
+    lfm_6tgn    <- fixed(log(0.019))
     label("FM3: fractional metabolic transformation of 6MP into 6-TGN (unitless)") # Jost 2020 Table 2: FM3 = 0.019 (Hawwa 2008)
 
     # 6-TGN active-metabolite compartment. Apparent volume fixed to 1 L (same
@@ -145,8 +145,8 @@ Jost_2020_mercaptopurine <- function() {
     ka     <- exp(lka)
     vc     <- exp(lvc)
     cl     <- exp(lcl)
-    fmet   <- e_fmet
-    fm3    <- exp(lfm3)
+    fmet   <- fm
+    fm_6tgn    <- exp(lfm_6tgn)
     vc_tgn <- exp(lvc_tgn)
     cl_tgn <- exp(lcl_tgn) * BSA^cov_bsa_cl_tgn
 
@@ -169,7 +169,7 @@ Jost_2020_mercaptopurine <- function() {
     # BSA-dependent CL6tgn.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <- ka * depot - kel * central
-    d/dt(central_tgn) <- fm3 * kme * central - (cl_tgn / vc_tgn) * central_tgn
+    d/dt(central_tgn) <- fm_6tgn * kme * central - (cl_tgn / vc_tgn) * central_tgn
     f(depot) <- exp(lfdepot)
 
     # 6-TGN apparent concentration (mg/L; apparent volume 1 L).

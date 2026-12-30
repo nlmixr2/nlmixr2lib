@@ -1,8 +1,10 @@
 names:
 - log10_mut_ipm
+- log10_mut_ciprofloxacin
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
+  log10_mut_ciprofloxacin: log10 initial frequency of the ciprofloxacin-resistant subpopulation.
   log10_mut_ipm: log10 initial mutation frequency of a resistant microbial subpopulation.
 example_models:
 - Landersdorfer_2018_imipenem_tobramycin.R

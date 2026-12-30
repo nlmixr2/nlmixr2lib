@@ -61,7 +61,7 @@ reviewer use.
 | MTP growth | `lksf`      | log(0.0145) FIX  | 1/day | Clewe 2018 Table 1 footnote b |
 | MTP growth | `lkns`      | log(1.23e-3) FIX | 1/day | Clewe 2018 Table 1 footnote b |
 | MTP init   | `lf0`       | log(209000)    | CFU/mL | Clewe 2018 Table 1 (RSE 17%) |
-| MTP init   | `ls0`       | log(324000)    | CFU/mL | Clewe 2018 Table 1 (RSE 12%) |
+| MTP init   | `lrbase_sbugs`       | log(324000)    | CFU/mL | Clewe 2018 Table 1 (RSE 12%) |
 | RIF mono   | `lemax_fg_rif` | log(1) FIX   | 1/day  | Clewe 2018 Table 1 (Emax fixed at 1) |
 | RIF mono   | `lec50_fg_rif` | log(0.388)   | mg/L   | Clewe 2018 Table 1 (RSE 19%) |
 | RIF mono   | `hill_fg_r`   | 2.8          | unitless | Clewe 2018 Table 1 (RSE 28%) |

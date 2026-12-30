@@ -70,7 +70,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     lkdeg <- fixed(log(0.3)); label("Endosomal/lysosomal ADC degradation rate kdegrad (1/h)") # Table S1: Kdegrad 0.3, Fixed [3]
     lkdec <- log(5.9e-5); label("ADC deconjugation rate kdec, N87 (1/h)") # Table S1: Kdec N87 5.9e-5 (15%CV), model fit
     lk_diffusion_dxd <- log(0.7); label("DXd influx = efflux rate across the cell membrane kinD = keffD (1/h)") # Table S1: kinD/keffD 0.7 (16%CV), model fit
-    dar0 <- fixed(8); label("Drug-to-antibody ratio at the start of incubation (unitless)") # Table S2: DAR0 8 for T-DXd
+    mdar <- fixed(8); label("Drug-to-antibody ratio at the start of incubation (unitless)") # Table S2: DAR0 8 for T-DXd
   })
 
   model({
@@ -87,7 +87,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     # Medium ADC concentration (nM); the state holds the medium amount (nmol)
     cm_adc <- media_adc / mv
 
-    dar(0) <- dar0
+    dar(0) <- mdar
 
     # Eq 2 (multiplied through by MV so the state is an amount)
     d/dt(media_adc) <- (-kon * cm_adc * (ag_cell - cell_adc_bound) +

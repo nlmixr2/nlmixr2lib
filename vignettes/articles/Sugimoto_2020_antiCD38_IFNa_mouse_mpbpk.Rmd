@@ -69,7 +69,7 @@ audit trail from Sugimoto et al. (2020).
 | `lvisf` (`ISF`) | `fixed(log(4.35))` mL | Table 3, row `ISF` (ref [12], Cao 2013) |
 | `lvlymph` (`Vlymph`) | `fixed(log(1.7))` mL | Table 3, row `Vlymph` (ref [12], Cao 2013) |
 | `lvtumor` (`Vtumor`) | `fixed(log(0.5))` mL | Table 3, row `Vtumor` (Experimental data) |
-| `kp` (`Kp`) | `fixed(0.156)` | Table 3, row `Kp` (Experimental data) |
+| `f_isf_available` (`Kp`) | `fixed(0.156)` | Table 3, row `Kp` (Experimental data) |
 | `sigma_tight` (`S1`) | `fixed(0.950)` | Table 3, row `S1` (ref [12], Cao 2013) |
 | `sigma_l` (`SL`) | `fixed(0.2)` | Table 3, row `SL` (ref [25], Garg and Balthasar 2007) |
 | `d/dt(plasma)` | `-cl*cp - l1*(1-sigma_tight)*cp - l2*(1-sigma_leaky)*cp + clymph*lymphflow - kin_tumor*plasma + kout_tumor*tumor` | Section 3.7, Equation FD1/FD2 |

@@ -30,6 +30,8 @@ Kimura_2023_glucarpidase <- function() {
     notes = "Simulation-only study: PK parameters were taken from prior popPK / NCA publications (Fukahara 2008 for MTX, Table I ref 3; Phillips 2008 for CPG2, Table I ref 16) and the EMA Voraxaze assessment 2021 for Km and alpha (Table I ref 18). Monte-Carlo simulations of 500 virtual patients per arm sampled each PK parameter independently from the Normal distributions in Table II. Virtual subjects had body weight 60 kg, BSA 1.73 m^2, creatinine clearance 80 ml/min, and the MTX renal-only clearance fraction was 10% of the literature total CL."
   )
 
+  paper_specific_parameters <- c("sf_vmax_cpg2")
+
   ini({
     # Methotrexate (MTX) disposition (2-compartment, IV). All values from
     # Kimura 2023 Table II (Mean column) -- the parameter point estimates
@@ -58,7 +60,7 @@ Kimura_2023_glucarpidase <- function() {
     # 2.88e6 L/h. With concentrations in umol/L the same numeric value of
     # alpha applies (the L/h units are independent of the mole-prefix).
     km_cpg2 <- fixed(86);      label("Michaelis-Menten constant for MTX hydrolysis by CPG2 (umol/L)") # Kimura 2023 Table I ref 18
-    alpha   <- fixed(2.88e6);  label("MM conversion constant: Vmax = alpha * [CPG2] (L/h)")          # Kimura 2023 Table I ref 18 and Equation 3
+    sf_vmax_cpg2   <- fixed(2.88e6);  label("MM conversion constant: Vmax = alpha * [CPG2] (L/h)")          # Kimura 2023 Table I ref 18 and Equation 3
   })
 
   model({
@@ -83,7 +85,7 @@ Kimura_2023_glucarpidase <- function() {
 
     # Saturable MM degradation of MTX by CPG2 (Kimura 2023 Equation 4).
     # Units: alpha (L/h) * Cc_cpg2 (umol/L) * dimensionless -> umol/h.
-    mm_rate <- alpha * Cc_cpg2 * Cc / (km_cpg2 + Cc)
+    mm_rate <- sf_vmax_cpg2 * Cc_cpg2 * Cc / (km_cpg2 + Cc)
 
     # ODE system.
     d/dt(central)      <- -(kr + k12) * central + k21 * peripheral1 - mm_rate

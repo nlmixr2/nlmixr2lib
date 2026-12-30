@@ -158,7 +158,7 @@ McCarthy_2020_mmv390048 <- function() {
     cov_fed_d1 <- 1.09; label("Log-scale effect of fed state on the zero-order absorption duration (unitless)") # Table S4 'beta Tk,0,FOOD2 = 1.09 (RSE 24.6%)'
 
     # ---- PD: Supplementary Table S5 (final PD model) --------------------------
-    plbase <- -3.05; label("Natural-log parasitaemia at inoculation PLbase (ln parasites/mL)") # Table S5 'PLbase = -3.05 (RSE 13.2%)'
+    rbase_parasitemia_ln <- -3.05; label("Natural-log parasitaemia at inoculation PLbase (ln parasites/mL)") # Table S5 'PLbase = -3.05 (RSE 13.2%)'
     lkgrow <- log(0.0674); label("Net parasite growth rate GR (1/h)") # Table S5 'GR = 0.0674 (RSE 4.13%)'
     lemax <- log(0.243); label("Maximum parasite clearance rate Emax (1/h)") # Table S5 'Emax = 0.243 (RSE 9.16%)'
     lec50 <- log(0.114); label("MMV390048 concentration giving half the maximum clearance rate EC50 (ug/mL)") # Table S5 'EC50 = 0.114 (RSE 7.89%)'
@@ -169,7 +169,7 @@ McCarthy_2020_mmv390048 <- function() {
     etalcl ~ 0.207025 # Table S4 'omega CL = 0.455' log-normal; 0.455^2
     etalvc ~ 0.208849 # Table S4 'omega Vc = 0.457' log-normal; 0.457^2
     etald1 ~ 0.380689 # Table S4 'omega Tk,0 = 0.617' log-normal; 0.617^2
-    etaplbase ~ fixed(0.04) # Table S5 'omega PLbase = 0.2 (FIX)' normal (additive on the ln scale); 0.2^2
+    etarbase_parasitemia_ln ~ fixed(0.04) # Table S5 'omega PLbase = 0.2 (FIX)' normal (additive on the ln scale); 0.2^2
     etalkgrow ~ 0.00755161 # Table S5 'omega GR = 0.0869' log-normal; 0.0869^2
     etalemax ~ fixed(0.04) # Table S5 'omega Emax = 0.2 (FIX)' log-normal; 0.2^2
     etalec50 ~ fixed(0.04) # Table S5 'omega EC50 = 0.2 (FIX)' log-normal; 0.2^2
@@ -200,7 +200,7 @@ McCarthy_2020_mmv390048 <- function() {
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
-    plbase_i <- plbase + etaplbase
+    rbase_parasitemia_ln_i <- rbase_parasitemia_ln + etarbase_parasitemia_ln
 
     # Zero-order absorption directly into central, no lag time; doses need
     # rate = -2 so the modelled duration d1 applies.
@@ -219,7 +219,7 @@ McCarthy_2020_mmv390048 <- function() {
     # the time of the first observation, the day of inoculation (Figure S1).
     kkill <- emax * Cc^hill / (Cc^hill + ec50^hill)
     d/dt(parasitemia_ln) <- kgrow - kkill
-    parasitemia_ln(0) <- plbase_i
+    parasitemia_ln(0) <- rbase_parasitemia_ln_i
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
     parasitemia_ln ~ add(addSd_parasitemia_ln)

@@ -240,7 +240,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("P-gp-mediated transport clearance in the renal proximal tubule (L/h)")                                 # Table 1 CL_Pgp,renal, median 1.29
     f_bile <- 0.441
     label("Fraction of hepatic intrinsic clearance that is biliary secretion rather than CYP3A4 metabolism (fraction)")      # Table 1 f_bile, median 0.441
-    lk_bile <- log(0.241)
+    lktr_bile <- log(0.241)
     label("Transit rate constant through the three-compartment bile chain (1/h)")                                 # Table 1 k_bile, median 0.241
     llr_renal <- log(6.41)
     label("Apical-to-basolateral membrane surface-area ratio in proximal tubule epithelium (unitless)")           # Table 1 LR_renal, median 6.41
@@ -454,7 +454,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     # -----------------------------------------------------------------
     clint_hepatic_overall <- exp(lclint_hepatic_overall)
     cl_renal_pgp <- exp(lcl_renal_pgp)
-    k_bile <- exp(lk_bile)
+    ktr_bile <- exp(lktr_bile)
     lr_renal <- exp(llr_renal)
     p_d <- exp(lp_d)
     ps_dif_ent_be <- exp(lps_dif_ent_be)
@@ -570,7 +570,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
                            ar_ent * ps_dif_ent_eb * f_dif_ileum) * ileum_ent
 
     #    Delivery of bile into the duodenal lumen (umol/h).
-    bile_to_duodenum <- k_bile * ehc3
+    bile_to_duodenum <- ktr_bile * ehc3
 
     # -----------------------------------------------------------------
     # 4. ODE system -- transcribed line for line from Data S1. Tissue
@@ -624,9 +624,9 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    Enterohepatic circulation: a three-compartment transit chain
     #    from the canaliculus (ehc1) through the biliary tree and
     #    gallbladder (ehc2, ehc3) into the duodenal lumen. Amounts.
-    d/dt(ehc1) <- bile_flux - k_bile * ehc1                # Data S1 d/dt(y18)
-    d/dt(ehc2) <- k_bile * (ehc1 - ehc2)                   # Data S1 d/dt(y19)
-    d/dt(ehc3) <- k_bile * (ehc2 - ehc3)                   # Data S1 d/dt(y20)
+    d/dt(ehc1) <- bile_flux - ktr_bile * ehc1                # Data S1 d/dt(y18)
+    d/dt(ehc2) <- ktr_bile * (ehc1 - ehc2)                   # Data S1 d/dt(y19)
+    d/dt(ehc3) <- ktr_bile * (ehc2 - ehc3)                   # Data S1 d/dt(y20)
 
     #    Intestinal lumen (segregated-flow model). Each segment receives
     #    transit from upstream, loses drug to downstream transit and to

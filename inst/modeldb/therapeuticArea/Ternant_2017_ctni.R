@@ -131,7 +131,7 @@ Ternant_2017_ctni <- function() {
     label("Additive effect of conditioning arm on log(BTOT) (unitless)") # Table 2 cTnI 'Arm on BTOT' = -0.56 (RSE 38%)
     cov_aar_b_total <- 0.019
     label("Exponential effect of area at risk on BTOT; 1/% ACS (unitless)") # Table 2 cTnI 'AAR on BTOT' = 0.019 (RSE 39%)
-    lb0 <- log(0.11)
+    lrbase <- log(0.11)
     label("Central cTnI level at the first blood sample, initial condition B1(0) (mg/L)") # Table 2 cTnI 'B1' = 0.11 (RSE 41%)
 
     # Two-transit release (Savic transit functions). Chain 1 has the longer
@@ -160,7 +160,7 @@ Ternant_2017_ctni <- function() {
     # IIV: Table 2 reports omega as SDs; variance = omega^2. No omega is
     # reported for ktr2 (Table 2 '-') and it is omitted.
     etalb_total ~ 0.64 # Table 2 cTnI 'omega Btot' = 0.80 (RSE 8%) -> 0.80^2
-    etalb0 ~ 13.69 # Table 2 cTnI 'omega B1' = 3.7 (RSE 18%) -> 3.7^2
+    etalrbase ~ 13.69 # Table 2 cTnI 'omega B1' = 3.7 (RSE 18%) -> 3.7^2
     etalogitfslow ~ 0.3481 # Table 2 cTnI 'omega Fr' = 0.59 (RSE 13%) -> 0.59^2, logit scale
     etalntr1 ~ 0.2116 # Table 2 cTnI 'omega n1' = 0.46 (RSE 11%) -> 0.46^2
     etalktr1 ~ 0.1849 # Table 2 cTnI 'omega Ktr1' = 0.43 (RSE 14%) -> 0.43^2
@@ -180,8 +180,8 @@ Ternant_2017_ctni <- function() {
     # Total released amount and its pre-sampling part (Methods, 'Biomarker
     # release'; 'Covariates': ln(theta) shifted by beta_ARM, theta * exp(beta_AAR * AAR))
     b_total <- exp(lb_total + etalb_total + cov_trt_b_total * TRT_CONDITIONING + cov_aar_b_total * AREA_AT_RISK_PCT)
-    b0 <- exp(lb0 + etalb0)
-    brel <- b_total - b0
+    rbase <- exp(lrbase + etalrbase)
+    brel <- b_total - rbase
 
     fslow <- expit(logitfslow + etalogitfslow)
     ntr1 <- exp(lntr1 + etalntr1)
@@ -203,7 +203,7 @@ Ternant_2017_ctni <- function() {
     # B1(0) = B0; B2(0) was not estimated (Table 2 'B2' = '-') and is 0.
     d/dt(central) <- release - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    central(0) <- b0
+    central(0) <- rbase
 
     troponin_i <- central
     troponin_i ~ add(addSd) + prop(propSd)

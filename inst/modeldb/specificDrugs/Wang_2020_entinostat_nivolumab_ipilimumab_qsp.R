@@ -851,7 +851,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN- divided by 10 to only take CD103+ based on (count/L)")  # Table S2 (APC0_LN = 1200000 cell/milliliter)
     k_c <- fixed(2); label("Cytokine rate constant (1/day)")  # Table S2 (k_c = 2 1/day)
     c0 <- fixed(6.02214199e+14); label("Baseline cytokine concentration (count/L)")  # Table S2 (c0 = 1e-09 molarity)
-    c50 <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # Table S2 (c50 = 1e-09 molarity)
+    ec50_apc_maturation <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # Table S2 (c50 = 1e-09 molarity)
     damps <- fixed(8069670266.6); label("Concentration of cytokines released per dying cancer cell (unitless)")  # Table S2 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (unitless)")  # Table S2 (n_sites_APC = 10 dimensionless)
     kin <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # Table S2 (kin = 14.4 1/day)
@@ -1212,7 +1212,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v37 <- ((k_c_t1*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1)*(1-H_MDSC_C1)   # R37 Cancer cell killing by T cells
     v38 <- k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC)   # R38 APC recruitment/death in the tumour
     v39 <- k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC)   # R39 APC recruitment/death in LN
-    v40 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+c50))*x_V_T_APC   # R40 APC maturation in the tumour
+    v40 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+ec50_apc_maturation))*x_V_T_APC   # R40 APC maturation in the tumour
     v41 <- k_apc_mig*x_V_T_mAPC   # R41 APC migration to the lymph node
     v42 <- k_mapc_death*x_V_T_mAPC   # R42 mAPC death in the tumour
     v43 <- k_mapc_death*x_V_LN_mAPC   # R43 mAPC death in the lymph node

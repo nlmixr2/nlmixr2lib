@@ -618,7 +618,7 @@ Eduati_2017_crcSignaling_hct116_qsp <- function() {
     # (set to 0.5 and removed from index_opt_pars) were fixed.
     # =====================================================================
     nhill <- fixed(3) ; label("Hill exponent n of every edge transfer function (unitless)") # example_model_optimisation.R: createLBodeContPars(..., default_n = 3, opt_n = FALSE)
-    basal <- fixed(0.5) ; label("Normalized basal node activity, the initial condition of every state (unitless)") # Methods 'Data preprocessing': '0.5 corresponding to the basal (control) condition'; processMIDAS.R sets every t0 readout to 0.5
+    rbase_node <- fixed(0.5) ; label("Normalized basal node activity, the initial condition of every state (unitless)") # Methods 'Data preprocessing': '0.5 corresponding to the basal (control) condition'; processMIDAS.R sets every t0 readout to 0.5
     k_PLX_BRAF <- fixed(0.5) ; label("Edge strength k of the artificial PLX4720 -> BRAF paradoxical-activation edge (unitless)") # example_model_optimisation.R: parValues[parNames == 'PLX_k_BRAF'] <- 0.5, removed from index_opt_pars
 
     # Node lifetimes tau (1/min): allModelsParameters.txt (Supplementary Table S2), row "HCT116".
@@ -854,31 +854,31 @@ Eduati_2017_crcSignaling_hct116_qsp <- function() {
 
     # Every state starts at the normalized basal activity (CNORode2017
     # src/simulateODE.c; processMIDAS.R sets every t0 readout to 0.5).
-    TAK1(0) <- basal
-    TGFRb(0) <- basal
-    EGFR(0) <- basal
-    IRS1(0) <- basal
-    AKT(0) <- basal
-    M3K1(0) <- basal
-    RPS6(0) <- basal
-    ERK(0) <- basal
-    MP2K4(0) <- basal
-    S6K(0) <- basal
-    TBK1(0) <- basal
-    mTOR(0) <- basal
-    IKK(0) <- basal
-    PI3K(0) <- basal
-    RASK(0) <- basal
-    MEK(0) <- basal
-    BRAF(0) <- basal
-    RSKp90(0) <- basal
-    JNK(0) <- basal
-    PAK1(0) <- basal
-    p38(0) <- basal
-    SMAD2(0) <- basal
-    GSK3(0) <- basal
-    IkBa(0) <- basal
-    cJun(0) <- basal
+    TAK1(0) <- rbase_node
+    TGFRb(0) <- rbase_node
+    EGFR(0) <- rbase_node
+    IRS1(0) <- rbase_node
+    AKT(0) <- rbase_node
+    M3K1(0) <- rbase_node
+    RPS6(0) <- rbase_node
+    ERK(0) <- rbase_node
+    MP2K4(0) <- rbase_node
+    S6K(0) <- rbase_node
+    TBK1(0) <- rbase_node
+    mTOR(0) <- rbase_node
+    IKK(0) <- rbase_node
+    PI3K(0) <- rbase_node
+    RASK(0) <- rbase_node
+    MEK(0) <- rbase_node
+    BRAF(0) <- rbase_node
+    RSKp90(0) <- rbase_node
+    JNK(0) <- rbase_node
+    PAK1(0) <- rbase_node
+    p38(0) <- rbase_node
+    SMAD2(0) <- rbase_node
+    GSK3(0) <- rbase_node
+    IkBa(0) <- rbase_node
+    cJun(0) <- rbase_node
 
     # The fourteen measured readouts are the states themselves, on the same
     # normalized [0, 1] scale as the training data. No residual error model,

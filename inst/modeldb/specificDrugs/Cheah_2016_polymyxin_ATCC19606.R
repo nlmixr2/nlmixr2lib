@@ -143,7 +143,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # = 36.5 mg/L for tobramycin against PAO1-RH. SC50 is inherited as
     # FIXED here; the chosen fixed-from-class proxy (see vignette
     # Errata).
-    sc50 <- fixed(36.5)
+    sc50_adaptation <- fixed(36.5)
     label("Adaptive-resistance half-saturation polymyxin concentration; SC50;, inherited from Bulitta 2015 ref 31 framework -- not reported in Cheah 2016 (mg/L)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers)
     k_adapt <- 7.20
     label("Adaptation rate constant for R_adaptive turnover; k_adapt (1/h)")  # Cheah 2016 Table 1, ATCC 19606
@@ -269,7 +269,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # effective polymyxin concentration (Stim)" but the printed Eq 8
     # uses C_polymyxin -- trust the equation, per the maintainers' policy.
     # ---------------------------------------------------------------
-    stim <- smax * Cc / ((sc50) + (Cc))
+    stim <- smax * Cc / ((sc50_adaptation) + (Cc))
 
     # ---------------------------------------------------------------
     # Fitness cost (Eq 10): only active when G_inhib_max > 0.

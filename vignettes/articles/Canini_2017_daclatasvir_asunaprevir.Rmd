@@ -88,13 +88,13 @@ summarized below.
 | `infected(0)`, `virus(0)` | `c_rate * v0`, `v0` (`v0 = 10^v0_log10`) | Pre-treatment steady state of Eq (1) |
 | `lrbase` ($V_0$) | `log(6.03)` log10 IU/mL | S2 Table: `6.03` (RSE 1%); main text prints `6.05` |
 | `ldelta` ($\delta$) | `log(0.391)` 1/day | S2 Table: `0.391` /day (RSE 5%), $t_{1/2} = 1.77$ days |
-| `lc` ($c_{\text{pop}}$) | `log(9.73)` 1/day | S2 Table: `9.73` /day (RSE 21%), $t_{1/2} = 1.7$ h |
-| `cov_age_c` ($\gamma$) | `0.00596` 1/year | S2 Table: `gamma = 0.00596` (RSE 48%, Wald $P = 0.038$); S2 Table footnote $c_i = c_{\text{pop}} e^{\gamma \cdot \text{age}} e^{\eta_i}$ |
+| `lkel_virus` ($c_{\text{pop}}$) | `log(9.73)` 1/day | S2 Table: `9.73` /day (RSE 21%), $t_{1/2} = 1.7$ h |
+| `cov_age_kel_virus` ($\gamma$) | `0.00596` 1/year | S2 Table: `gamma = 0.00596` (RSE 48%, Wald $P = 0.038$); S2 Table footnote $c_i = c_{\text{pop}} e^{\gamma \cdot \text{age}} e^{\eta_i}$ |
 | `ltlag_effect` ($\tau$) | `log(15.4 / 1440)` day | S2 Table: `15.4` min (RSE 26%) = `0.01069` day |
 | `logiteps` ($\varepsilon$) | `logit(0.999)` fraction | S2 Table: `0.999` (RSE ~0%) |
 | `etalrbase` | `log(1 + 0.08^2)` (`0.00638`) | S2 Table: $V_0$ IIV `8%` (RSE 8%) on log10 IU/mL scale |
 | `etaldelta` | `fixed(log(1 + 0.20^2))` (`0.0392`) | S2 Table: $\delta$ IIV `20% (-)` (fixed per Results text) |
-| `etalc` | `log(1 + 0.073^2)` (`0.00531`) | S2 Table: $c$ IIV `7.3%` (RSE 87%; text rounds to `7%`) |
+| `etalkel_virus` | `log(1 + 0.073^2)` (`0.00531`) | S2 Table: $c$ IIV `7.3%` (RSE 87%; text rounds to `7%`) |
 | `etaltlag_effect` | `log(1 + 1.23^2)` (`0.9214`) | S2 Table: $\tau$ IIV `123%` (RSE 14%) |
 | `etalogiteps` | `(0.0005 / (1 - 0.999))^2` (`0.25`) | S2 Table: $\varepsilon$ IIV `0.05%` CV (RSE 22%) -> logit SD `0.50` (text `0.5%`) |
 | `addSd_log10_viral_load` | `0.259` log10 IU/mL | S2 Table footnote: additive error `a = 0.259` (RSE 4%) |
@@ -291,7 +291,7 @@ params_1b <- fig1b_params |>
     id,
     lrbase = log(v0_log10),
     ldelta = log(delta),
-    lc = log(c_val),
+    lkel_virus = log(c_val),
     ltlag_effect = log(tau_min / 1440),
     logiteps = qlogis(eps)
   )

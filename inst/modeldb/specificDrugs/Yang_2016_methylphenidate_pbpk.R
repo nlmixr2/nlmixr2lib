@@ -605,9 +605,9 @@ Yang_2016_methylphenidate_pbpk <- function() {
     dlt <- fixed(30); label("Diffusion layer thickness (um)") # Methods Eq 1 text; S1 File DLT = 30
 
     # ---- Gut non-specific loss and hepatic metabolism (Table 2) ----
-    k5_dc <- fixed(0.79); label("d-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5dC = 0.79 (optimization); Results
-    k5_lc <- fixed(37.8); label("l-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5lC = 37.8 (optimization); Results
-    f_hydrol_gut <- fixed(0.8); label("Fraction of gut loss forming ritalinic acid (unitless)") # S1 File F = 0.8
+    kdeg_gut_dexmethylphenidate <- fixed(0.79); label("d-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5dC = 0.79 (optimization); Results
+    kdeg_gut_levomethylphenidate <- fixed(37.8); label("l-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5lC = 37.8 (optimization); Results
+    f_hydrolysis_gut <- fixed(0.8); label("Fraction of gut loss forming ritalinic acid (unitless)") # S1 File F = 0.8
     km_liver_d <- fixed(27600); label("d-MPH hepatic hydrolysis Km (ug/L)") # Table 2 Kmliverd = 27,600
     km_liver_l <- fixed(10172); label("l-MPH hepatic hydrolysis Km (ug/L)") # Table 2 Kmliverl = 10,172
     vmax_liver_dc <- fixed(25826); label("d-MPH hepatic hydrolysis Vmax (ug/h/kg^0.75)") # Table 2 VmaxliverdC = 25,826
@@ -663,8 +663,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
       vent_jejunum1 - vent_jejunum2 - vent_ileum1 - vent_ileum2 - vent_ileum3 -
       vent_cecum - vent_colon
 
-    k5_d <- k5_dc * bw075
-    k5_l <- k5_lc * bw075
+    k5_d <- kdeg_gut_dexmethylphenidate * bw075
+    k5_l <- kdeg_gut_levomethylphenidate * bw075
     vmax_liver_d <- vmax_liver_dc * bw075
     vmax_liver_l <- vmax_liver_lc * bw075
     kmet_d <- kmet_dc * bw075
@@ -870,7 +870,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(a_slowly_perfused_d) <- qslow * (ca_d - cv_slow_d)
     d/dt(heart_d) <- qheart * (ca_d - cv_heart_d)
     # ritalinic acid formed in the liver and from the gut loss (fraction f_hydrol_gut)
-    d/dt(central_ra_d) <- (rhyd_d + f_hydrol_gut * gutloss_d) * mw_ra / mw - ku_ra_d * central_ra_d / vbody
+    d/dt(central_ra_d) <- (rhyd_d + f_hydrolysis_gut * gutloss_d) * mw_ra / mw - ku_ra_d * central_ra_d / vbody
 
     # ---- L-MPH: stomach (no ER release in the stomach; code RELEASE_stomach = 0) ----
     diss_stomach_l <- kd_ir * stomach_ir_l * (solif_stomach - stomach_lumen_l / v_stomach_lumen)
@@ -972,7 +972,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(a_slowly_perfused_l) <- qslow * (ca_l - cv_slow_l)
     d/dt(heart_l) <- qheart * (ca_l - cv_heart_l)
     # ritalinic acid formed in the liver and from the gut loss (fraction f_hydrol_gut)
-    d/dt(central_ra_l) <- (rhyd_l + f_hydrol_gut * gutloss_l) * mw_ra / mw - ku_ra_l * central_ra_l / vbody
+    d/dt(central_ra_l) <- (rhyd_l + f_hydrolysis_gut * gutloss_l) * mw_ra / mw - ku_ra_l * central_ra_l / vbody
 
     # ---- Outputs: mixed venous plasma concentrations (ug/L = ng/mL) ----
     Cc_d <- cv_d

@@ -44,14 +44,14 @@ The same information is available programmatically via `readModelDb("Hutchinson_
 | `tumor_vol(0) = TUM_VOL`, `carrying_capacity(0) = ratio_cap0 * TUM_VOL` | n/a | Methods, Tumors treated with antiangiogenic therapy; Supplementary model code (`T_0 = X`, `V_0 = K*X`) |
 | Initial-condition time `tinit` | 38 day (fixed) | Supplementary model code `t_0 = 38` |
 | `lp` (alpha_T) | log(0.109) 1/day | Table 1, final model |
-| `lk_cap` (alpha_V) | log(0.119) 1/day | Table 1, final model |
+| `lkgrow_carrying_capacity` (alpha_V) | log(0.119) 1/day | Table 1, final model |
 | `lratio_cap0` (K) | log(1.14) | Table 1, final model ('Initial ratio of V/T') |
 | `ltnorm_start` (tnorm1) | log(53.4) day | Table 1, final model |
 | `ltnorm_end` (tnorm2) | log(59.2) day | Table 1, final model |
 | `lnmax` (Nmax) | log(6.7) | Table 1, final model |
 | `lk_aa_bevacizumab` (delta_V bev) | log(0.113) 1/day | Table 1, final model |
 | `lk_aa_vanucizumab` (delta_V van) | log(0.115) 1/day | Table 1, final model |
-| `n` (beta), gamma = 1 - beta | 2/3 (fixed) | Methods, Untreated tumors |
+| `pow_tumor_capacity` (beta), gamma = 1 - beta | 2/3 (fixed) | Methods, Untreated tumors |
 | IIV omegas (SD): alpha_T 0.422, alpha_V 0.177, K 0.711, Nmax 0.55, delta_V bev 0.208, delta_V van 0.293 | variance = omega^2 | Table 1 and footnote ('The IIV given is the standard deviation omega') |
 | IIV omegas tnorm1, tnorm2 | 0.1 FIX (variance 0.01) | Table 1 |
 | `propSd` (b) | 0.185 | Table 1 (18.5%); Methods, proportional error model |
@@ -68,7 +68,7 @@ fig2_events <- function(dose_bev) {
     TUM_VOL = 70, DOSE_BEVACIZUMAB_MGKG = dose_bev, DOSE_VANUCIZUMAB_MGKG = 0
   )
 }
-fig2_base <- c(lp = log(0.1), lk_cap = log(0.09), lratio_cap0 = log(2))
+fig2_base <- c(lp = log(0.1), lkgrow_carrying_capacity = log(0.09), lratio_cap0 = log(2))
 run_fig2 <- function(pars, dose_bev) {
   as.data.frame(rxode2::rxSolve(mod_typ, params = pars, events = fig2_events(dose_bev)))
 }

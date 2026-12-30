@@ -178,7 +178,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # Anti-PD-L1 monoclonal antibody PK and binding (Table S5)
     # ------------------------------------------------------------------
     ka_mab <- fixed(8); label("Intraperitoneal absorption rate constant of the anti-PD-L1 antibody (1/day)")  # Table S5 kainput1 = 8 1/d
-    convf_mab <- fixed(6.66); label("Unit conversion for the antibody dose, mg to nmol (nmol/mg)")  # Table S5 convF1 = 6.66 (1/0.15; MW 150 kDa)
+    nmol_per_mg_antibody <- fixed(6.66); label("Unit conversion for the antibody dose, mg to nmol (nmol/mg)")  # Table S5 convF1 = 6.66 (1/0.15; MW 150 kDa)
     vc_mab <- fixed(0.003); label("Central volume of distribution of the anti-PD-L1 antibody (L)")  # Table S5 Vc = 0.003 L
     kel_mab <- fixed(0.1); label("Elimination rate constant of the anti-PD-L1 antibody (1/day)")  # Table S5 kelmAb = 0.1 1/d
     kd_mab <- fixed(30); label("Anti-PD-L1 antibody / PD-L1 binding affinity (nM)")  # Table S5 Kd1 = 30 nM
@@ -187,9 +187,9 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # Adenosine / A2AR receptor module (Table S5)
     # ------------------------------------------------------------------
     kd_ado <- fixed(1182); label("Binding affinity of adenosine for the A2A receptor (nM)")  # Table S5 Kdado = 1182 nM
-    scf_ado <- fixed(1); label("Scaling factor from total intratumoral to extracellular adenosine (unitless)")  # Table S5 sCf = 1
+    sf_adenosine <- fixed(1); label("Scaling factor from total intratumoral to extracellular adenosine (unitless)")  # Table S5 sCf = 1
     tvado <- fixed(100000); label("Typical adenosine level in the tumour before the study covariate (nM)")  # Table S5 Vado = 100000 nM (before exp(betaMCA205))
-    kado_tumor <- fixed(80); label("Tumour volume at half-maximal adenosine accumulation (uL)")  # Table S5 Kado = 80
+    tumor_volume50_adenosine <- fixed(80); label("Tumour volume at half-maximal adenosine accumulation (uL)")  # Table S5 Kado = 80
     ic50_a2ar <- fixed(1.82315256991075); label("A2AR occupancy giving a 50% decrease in immune cell activity (unitless)")  # Table S5 IC50 = 1.823
     vmax_supr <- fixed(0.7); label("Maximal adenosine-mediated suppression of effector T cells and APCs (unitless)")  # Table S5 Vmaxsupr = 0.7
 
@@ -200,17 +200,17 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     ec50_antigen_infiltration <- fixed(4.55575391256157); label("Typical T-cell tumour-infiltration constant under antigen exposure before the study covariate (uL/day)")  # Table S5 sL = 4.556 uL/d (before exp(betaCIV151))
     tsr <- fixed(57.0519720073586); label("Typical sensitivity of cellular immunosuppression to systemic antigen before the study covariate (uL/day)")  # Table S5 sR = 57.052 uL/d (before exp(betaMCA205))
     kel_tn <- fixed(0.2); label("Loss rate constant of naive effector T cells (1/day)")  # Table S5 kel = 0.2 1/d (renamed from the paper's bare `kel` to avoid the canonical PK elimination-rate name)
-    kapo_ctl <- fixed(2.0); label("Apoptosis rate constant of cytotoxic T-lymphocytes (1/day)")  # Table S5 kapo = 2.0 1/d
+    k_apop_tcell_ctl <- fixed(2.0); label("Apoptosis rate constant of cytotoxic T-lymphocytes (1/day)")  # Table S5 kapo = 2.0 1/d
     kpro_tn <- fixed(3); label("Maximal T-cell proliferation rate (1/day)")  # Table S5 kpro = 3 1/d
-    kdif_tn <- fixed(3.2); label("Maximal T-cell differentiation rate (1/day)")  # Table S5 kdif = 3.2 1/d
+    k_tcell_naive_tcell_ctl <- fixed(3.2); label("Maximal T-cell differentiation rate (1/day)")  # Table S5 kdif = 3.2 1/d
     kp_pdl1 <- fixed(1279.91714283438); label("Effector T-cell count giving half-maximal PD-L1 up-regulation (cells)")  # Table S5 Kp = 1279.917 cells
 
     # ------------------------------------------------------------------
     # Tumour growth and kill (Table S5)
     # ------------------------------------------------------------------
-    tvmax_tumor <- fixed(3500); label("Maximal (carrying-capacity) tumour volume (uL)")  # Table S5 TVmax = 3500 uL
+    popmax_tumor <- fixed(3500); label("Maximal (carrying-capacity) tumour volume (uL)")  # Table S5 TVmax = 3500 uL
     r_tumor <- fixed(0.521743095907443); label("Logistic tumour growth rate constant (1/day)")  # Table S5 r = 0.522 1/d
-    beff <- fixed(0.001); label("Rate of tumour cell kill per cytotoxic T-lymphocyte (1/(day*cell))")  # Table S5 beff = 0.001 1/(d*cell)
+    kkill_tcell_ctl <- fixed(0.001); label("Rate of tumour cell kill per cytotoxic T-lymphocyte (1/(day*cell))")  # Table S5 beff = 0.001 1/(d*cell)
     kdeath_spont <- fixed(0.01); label("Slow spontaneous tumour cell death rate constant (1/day)")  # Table S5 d = 0.01 1/d (renamed from the paper's bare `d` to avoid colliding with the d/dt() operator)
     ttvin <- fixed(2.05452388904701); label("Typical initial tumour volume before the study covariate (uL)")  # Table S5 TVin = 2.055 uL (before exp(betaMCA205))
 
@@ -245,7 +245,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     #    A2AR inhibitor: one-compartment IV bolus (SI Figure S9 eq 1d).
     # ------------------------------------------------------------------
     d/dt(depot_mab) <- -ka_mab * depot_mab
-    d/dt(central_mab) <- ka_mab * depot_mab * convf_mab - kel_mab * central_mab
+    d/dt(central_mab) <- ka_mab * depot_mab * nmol_per_mg_antibody - kel_mab * central_mab
     d/dt(central_a2ari) <- -kel_a2ari * central_a2ari
 
     # nmol / L = nM
@@ -261,15 +261,15 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # Competitive occupancy of the A2A receptor by adenosine, with the
     # inhibitor competing for the same site.
     a2ar_occup <-
-      (adenosine * scf_ado / kd_ado) /
-      (1 + adenosine * scf_ado / kd_ado + Cc_a2ari / kd_a2ari)    # SI Figure S9 eq 1g
+      (adenosine * sf_adenosine / kd_ado) /
+      (1 + adenosine * sf_adenosine / kd_ado + Cc_a2ari / kd_a2ari)    # SI Figure S9 eq 1g
 
     ado_suppr <- vmax_supr * a2ar_occup / (a2ar_occup + ic50_a2ar)  # SI Figure S9 eq 1h
 
     # ------------------------------------------------------------------
     # 4. Antigen release and immune activation.
     # ------------------------------------------------------------------
-    tkr <- beff * tcell_ctl + kdeath_spont                        # SI Figure S9 eq 1i
+    tkr <- kkill_tcell_ctl * tcell_ctl + kdeath_spont                        # SI Figure S9 eq 1i
     ag <- tkr * tumor * (1 - ado_suppr)                           # SI Figure S9 eq 1j
     prfunc <- (1 - pdl1_unbound) * (1 - ag / (ag + sr)) * (1 - ado_suppr)  # SI Figure S9 eq 1k
     tninf <- kln * ag / (ag + sl)                                 # SI Figure S9 eq 1l
@@ -299,16 +299,16 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # ------------------------------------------------------------------
     # 7. Model reactions and ODE system (SI Figure S9 eqs 1o-1x).
     # ------------------------------------------------------------------
-    tum_gr <- tumor * r_tumor * (1 - tumor / tvmax_tumor) * xf    # eq 1o
-    tum_kill <- (beff * tcell_ctl + kdeath_spont) * tumor         # eq 1p
+    tum_gr <- tumor * r_tumor * (1 - tumor / popmax_tumor) * xf    # eq 1o
+    tum_kill <- (kkill_tcell_ctl * tcell_ctl + kdeath_spont) * tumor         # eq 1p
     ctl_dynamic1 <- tninf + kpro_tn * prfunc * tcell_naive - kel_tn * tcell_naive  # eq 1q
-    ctl_dynamic2 <- kdif_tn * prfunc * tcell_naive                # eq 1r
-    ctl_dynamic5 <- kapo_ctl * tcell_ctl                          # eq 1s
+    ctl_dynamic2 <- k_tcell_naive_tcell_ctl * prfunc * tcell_naive                # eq 1r
+    ctl_dynamic5 <- k_apop_tcell_ctl * tcell_ctl                          # eq 1s
 
     d/dt(tumor) <- tum_gr - tum_kill                              # eq 1t
     d/dt(tcell_naive) <- ctl_dynamic1 - ctl_dynamic2              # eq 1u
     d/dt(tcell_ctl) <- ctl_dynamic2 - ctl_dynamic5                # eq 1v
     d/dt(pdl1) <- tcell_ctl / (tcell_ctl + kp_pdl1) - pdl1        # eq 1w
-    d/dt(adenosine) <- vado * tumor / (tumor + kado_tumor) - adenosine  # eq 1x
+    d/dt(adenosine) <- vado * tumor / (tumor + tumor_volume50_adenosine) - adenosine  # eq 1x
   })
 }

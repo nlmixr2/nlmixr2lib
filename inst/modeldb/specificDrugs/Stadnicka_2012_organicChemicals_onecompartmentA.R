@@ -32,7 +32,7 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
   # Time in days: kin, kout and kG are all per-day. The exposure is a constant
   # waterborne concentration (no discrete dose), so there is no dosing
   # compartment; central(0) = 0 (clean fish at the start of exposure).
-  paper_specific_parameters <- c("Cox", "Cw", "flipid", "logKow")
+  paper_specific_parameters <- c("Cox", "Cw", "flipid", "logKow", "sf_sorption_nonlipid_organic_matter")
   units <- list(
     time = "day",
     dosing = "none (constant waterborne exposure via the Cw input)",
@@ -135,7 +135,7 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
     # ---------------------------------------------------------------
     # Model constant (Arnot and Gobas 2004; Stadnicka 2012 SI Table S4).
     # ---------------------------------------------------------------
-    beta <- fixed(0.035)
+    sf_sorption_nonlipid_organic_matter <- fixed(0.035)
     label("Sorption capacity of non-lipid organic matter relative to octanol, beta (unitless)") # Table S4 (beta = 0.035; footnote notes later work suggests ~0.05)
 
     addSd <- fixed(0)
@@ -156,7 +156,7 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
     f_water <- (ww - d_w) / ww # eq. S3 (f_water = (w_w - d_w) / w_w)
 
     # Fish-water partition coefficient (eq. S4)
-    kbw <- f_lipid * kow + f_nlom * beta * kow + f_water
+    kbw <- f_lipid * kow + f_nlom * sf_sorption_nonlipid_organic_matter * kow + f_water
 
     # Gill ventilation rate (eq. S6, L/d). Cox is the dissolved oxygen
     # concentration; eq. S5 derives it from oxygen saturation when needed.

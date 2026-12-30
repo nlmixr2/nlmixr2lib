@@ -14,7 +14,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
   dosing <- c("midazolam")
 
   paper_specific_compartments <- c("midazolam", "mdzg")
-  paper_specific_parameters <- c("lk_substrateinh")
+  paper_specific_parameters <- c("fold_ks_second_site", "sf_turnover_doubly_bound")
 
   compartmentData <- list(
     midazolam = list(analyte = "midazolam", units = "umol/L", specimen = "administration site", verified = TRUE),
@@ -56,12 +56,12 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     lvmax <- log(427); label("Log maximum catalytic rate at full saturation; per mg protein (pmol/min/mg)")  # Table 4, rUGT1A4: Vmax = 427 +/- 0.5 pmol min-1 mg-1
     lks <- log(64); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ks = 64 +/- 6.4 uM. Called "Km (64 uM)" in the Abstract
     lk_substrateinh <- log(79); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ki = 79 +/- 8 uM
-    alpha <- 14.9; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, rUGT1A4: a = 14.9 +/- 0.0008
+    fold_ks_second_site <- 14.9; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, rUGT1A4: a = 14.9 +/- 0.0008
     hill <- 2.6; label("Hill coefficient, the slope of the allosteric effect (unitless)")  # Table 4, rUGT1A4: n = 2.6 +/- 0.07
 
     # The one parameter the authors did NOT estimate; beta was fixed for both
     # enzyme systems.
-    beta <- fixed(0.01); label("Turnover rate modifying factor for the doubly-occupied enzyme (unitless)")  # Results, MDZG enzyme kinetics: "initial fitting of the data indicated a very low b value (<0.01), this value was set as a constant of 0.01"
+    sf_turnover_doubly_bound <- fixed(0.01); label("Turnover rate modifying factor for the doubly-occupied enzyme (unitless)")  # Results, MDZG enzyme kinetics: "initial fitting of the data indicated a very low b value (<0.01), this value was set as a constant of 0.01"
 
     # ---- Residual error ---------------------------------------------------
     # The paper reports the fit quality as R-squared = 0.986 (Table 4) and
@@ -99,8 +99,8 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     kin <- k_substrateinh^hill
     sn <- midazolam^hill
 
-    v <- vmax * (sn / ksn + beta * sn * sn / (alpha * ksn * kin)) /
-      (1 + sn / ksn + sn / kin + sn * sn / (alpha * ksn * kin))
+    v <- vmax * (sn / ksn + sf_turnover_doubly_bound * sn * sn / (fold_ks_second_site * ksn * kin)) /
+      (1 + sn / ksn + sn / kin + sn * sn / (fold_ks_second_site * ksn * kin))
 
     # ---- 3. The incubation ------------------------------------------------
     # Initial-rate assay: the 20 min incubation consumes only a small fraction

@@ -74,7 +74,7 @@ param_trace <- tibble::tribble(
   "prfact", "prfact", "1", "unitless", "Fixed", "Appendix 2 Tab 3 row 60",
   "trfact", "trfact", "0.3", "unitless", "Fixed", "Appendix 2 Tab 3 row 75",
   "lbr50", "br50", "0.05", "unitless", "Fixed", "Appendix 2 Tab 3 row 13",
-  "lgcsf0", "GCSF0", "24.3", "ng/L", "Fixed", "Appendix 2 Tab 3 row 34",
+  "lrbase_gcsf", "GCSF0", "24.3", "ng/L", "Fixed", "Appendix 2 Tab 3 row 34",
   "lkd_gcsf", "kdGCSF", "0.0237", "nmol/L", "Fixed", "Appendix 2 Tab 3 row 41",
   "lmw_gcsf", "MWGCSF", "19600", "ng/nmol", "Fixed", "Appendix 2 Tab 3 row 57",
   "lrpc_gcsf", "rpc", "5.9e-11", "nmol/cell", "Fixed", "Appendix 2 Tab 3 row 61",

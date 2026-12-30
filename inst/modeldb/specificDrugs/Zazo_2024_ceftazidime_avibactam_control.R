@@ -85,7 +85,8 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     "lcls_avi",
     "llog10nmax",
     "lk_growth_delay",
-    "ldegmax"
+    "ldegmax",
+    "lk_active_resting"
   )
 
   ini({
@@ -132,7 +133,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     lk_kill_delay <- log(0.213);          label("Exponential delay constant slowing the initial kill of the active population (1/h)")  # Table 6 delta2: 0.213 [17.46]
 
     # Active -> resting conversion, Eqs 5 and 7. Reported without a CV.
-    lkconv <- fixed(log(5.0e-3)); label("Rate constant for conversion of bacteria from the active to the resting state (1/h)")  # Table 6 k1-2: printed "5.0 E3 (fixed)"; negative exponent -- see erratum note above
+    lk_active_resting <- fixed(log(5.0e-3)); label("Rate constant for conversion of bacteria from the active to the resting state (1/h)")  # Table 6 k1-2: printed "5.0 E3 (fixed)"; negative exponent -- see erratum note above
 
     # Bacterial degradation of ceftazidime, Eq 9.
     ldegmax   <- log(7.71e-2); label("Maximum bacterial degradation rate constant of ceftazidime (1/h)")  # Table 6 Degmax: printed "7.71 E2 [51.9]"; negative exponent -- see erratum note above
@@ -214,7 +215,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     hill      <- exp(lhill + etalhill)
     k_growth_delay    <- exp(lk_growth_delay)
     k_kill_delay    <- exp(lk_kill_delay + etalk_kill_delay)
-    kconv     <- exp(lkconv)
+    k_active_resting     <- exp(lk_active_resting)
     degmax    <- exp(ldegmax + etaldegmax)
     km_deg    <- exp(lkm_deg)
     hill_deg  <- exp(lhill_deg + etalhill_deg)
@@ -248,8 +249,8 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     cap <- 1 - log10(p1 + p2) / log10nmax
 
     d/dt(bact_active)  <- i1 * kgrow * cap * bact_active -
-      (i2 * kdeath1 + kconv) * bact_active
-    d/dt(bact_resting) <- kgrow_resting * cap * p2 + kconv * p1
+      (i2 * kdeath1 + k_active_resting) * bact_active
+    d/dt(bact_resting) <- kgrow_resting * cap * p2 + k_active_resting * p1
 
     # ---- 7. Drug disposition, with bacterial degradation of CAZ (Eq 9) ----
     # Eq 9 is written on the ceftazidime CONCENTRATION; because vc_caz is

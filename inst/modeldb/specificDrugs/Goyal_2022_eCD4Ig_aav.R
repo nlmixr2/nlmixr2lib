@@ -54,7 +54,6 @@ Goyal_2022_eCD4Ig_aav <- function() {
     "n50",
     "ktb",
     "kbd",
-    "kel",
     "cd",
     "dAAV",
     "deltaAAV",
@@ -106,7 +105,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
 
   ini({
     # --- Estimated parameters: medians of the 8 fits (Table S11) ---
-    kbt <- fixed(156.3)
+    k12 <- fixed(156.3)
     label("Blood-to-tissue transfer rate kbt (1/day)") # Table S11 median: kbt = 156.3
     km_ada_elimination <- fixed(1.6)
     label("eCD4Ig concentration for half-maximal ADA-mediated clearance b50 (ug/mL)") # Table S11 median: b50 = 1.6
@@ -171,10 +170,10 @@ Goyal_2022_eCD4Ig_aav <- function() {
 
     d/dt(vaav) <- -betaAAV * vaav * TAAV - dAAV * vaav
     d/dt(iaav) <- betaAAV * vaav * TAAV - deltaAAV * iaav - deltaN * nk * iaav
-    d/dt(central) <- pAAV * iaav - kbt * central + ktb * peripheral1 -
+    d/dt(central) <- pAAV * iaav - k12 * central + ktb * peripheral1 -
       kbd * central * ada / (1 + central / (km_ada_elimination * fb)) -
       kel * central
-    d/dt(peripheral1) <- kbt * central - ktb * peripheral1
+    d/dt(peripheral1) <- k12 * central - ktb * peripheral1
     d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) -
       st * central / (e50 * fb + central) - cd * ada
     d/dt(nk) <- lambdaN + zeta * nk * iaav / (n50 + iaav) - cN * nk

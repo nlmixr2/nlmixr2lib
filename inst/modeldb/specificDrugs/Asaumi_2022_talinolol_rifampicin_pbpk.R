@@ -419,7 +419,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Jejunum lumen volume (L/kg)") # Table S1A Gut lumen, jejunum part 0.00331
     v_ileum_lumen <- fixed(0.00395)
     label("Ileum lumen volume (L/kg)") # Table S1A Gut lumen, ileum part 0.00395
-    k_bile <- fixed(0.605)
+    ktr_bile <- fixed(0.605)
     label("Transit rate constant in the enterohepatic circulation (1/h)") # Table S1B k_bile 0.605
     kt_duodenum <- fixed(5.13)
     label("Duodenum lumen transit rate constant (1/h)") # Table S1B k_feces duodenum part 5.13
@@ -963,9 +963,9 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     d/dt(int_liver3) <- upt3 - eff3 - fu_hepatocyte * cl_met / 5 * c_hc3 - bile3
     d/dt(int_liver4) <- upt4 - eff4 - fu_hepatocyte * cl_met / 5 * c_hc4 - bile4
     d/dt(int_liver5) <- upt5 - eff5 - fu_hepatocyte * cl_met / 5 * c_hc5 - bile5
-    d/dt(ehc1) <- bile1 + bile2 + bile3 + bile4 + bile5 - k_bile * ehc1
-    d/dt(ehc2) <- k_bile * (ehc1 - ehc2)
-    d/dt(ehc3) <- k_bile * (ehc2 - ehc3)
+    d/dt(ehc1) <- bile1 + bile2 + bile3 + bile4 + bile5 - ktr_bile * ehc1
+    d/dt(ehc2) <- ktr_bile * (ehc1 - ehc2)
+    d/dt(ehc3) <- ktr_bile * (ehc2 - ehc3)
     d/dt(muscle) <- qm * (c_b - c_m / pc_muscle)
     d/dt(skin) <- qs * (c_b - c_s / pc_skin)
     d/dt(adipose) <- qa * (c_b - c_a / pc_adipose)
@@ -977,7 +977,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     d/dt(jejunum_ent) <- (psj / rdif_inf_gut + psj) * c_lj + fu_blood * psj * c_mj - fu_enterocyte * psj / gamma_ent * c_ej - effj
     d/dt(ileum_ent) <- (psi / rdif_inf_gut + psi) * c_li + fu_blood * psi * c_mi - fu_enterocyte * psi / gamma_ent * c_ei - effi
     d/dt(stomach) <- -kstomach * stomach
-    d/dt(duodenum_lumen) <- k_bile * ehc3 + kstomach * stomach -
+    d/dt(duodenum_lumen) <- ktr_bile * ehc3 + kstomach * stomach -
       (psd / rdif_inf_gut + psd) * c_ld - kt_duodenum * duodenum_lumen + effd
     d/dt(jejunum_lumen) <- kt_duodenum * duodenum_lumen -
       (psj / rdif_inf_gut + psj) * c_lj - kt_jejunum * jejunum_lumen + effj

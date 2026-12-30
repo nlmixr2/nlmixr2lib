@@ -128,8 +128,8 @@ Rebello_2026_fluticasone <- function() {
 
     # ---- Absorption, formulation 1 (Table 4, supplement 'R' parameters) ----
     lka_f1 <- log(1.15); label("Central-lung absorption rate constant kaINHD1c, formulation 1 (1/h)") # Table 4 'kaINHD1c' population predicted 1.15 1/h
-    lka2_f1 <- log(0.77); label("Peripheral-lung absorption rate constant kaINHD1p, formulation 1 (1/h)") # Table 4 'kaINHD1p' population predicted 0.77 1/h
-    lka3_f1 <- log(0.07); label("Delayed (gut) absorption rate constant kaINHGD1, formulation 1 (1/h)") # Table 4 'kaINHGD1' population predicted 0.07 1/h
+    lka_depot2_f1 <- log(0.77); label("Peripheral-lung absorption rate constant kaINHD1p, formulation 1 (1/h)") # Table 4 'kaINHD1p' population predicted 0.77 1/h
+    lka_depot3_f1 <- log(0.07); label("Delayed (gut) absorption rate constant kaINHGD1, formulation 1 (1/h)") # Table 4 'kaINHGD1' population predicted 0.07 1/h
     lfdepot_f1 <- log(0.134); label("Fraction of the dose absorbed from the central lung, formulation 1 (fraction)") # Table 4 formulation 1 'central lung absorption' population predicted 13.4 %
     lfdepot2_f1 <- log(0.119); label("Fraction of the dose absorbed from the peripheral lung, formulation 1 (fraction)") # Table 4 formulation 1 'peripheral lung absorption' population predicted 11.9 %
     ltlag_f1 <- log(0.04); label("Central-lung absorption lag TlagD1c, formulation 1 (h)") # Table 4 'TlagD1c' population predicted 0.04 h
@@ -138,8 +138,8 @@ Rebello_2026_fluticasone <- function() {
 
     # ---- Absorption, formulation 2 (Table 4, supplement 'T' parameters) ----
     lka_f2 <- log(0.76); label("Central-lung absorption rate constant kaINHD2c, formulation 2 (1/h)") # Table 4 'kaINHD2c' population predicted 0.76 1/h
-    lka2_f2 <- log(0.59); label("Peripheral-lung absorption rate constant kaINHD2p, formulation 2 (1/h)") # Table 4 'kaINHD2p' population predicted 0.59 1/h
-    lka3_f2 <- log(0.07); label("Delayed (gut) absorption rate constant kaINHGD2, formulation 2 (1/h)") # Table 4 'kaINHGD2' population predicted 0.07 1/h
+    lka_depot2_f2 <- log(0.59); label("Peripheral-lung absorption rate constant kaINHD2p, formulation 2 (1/h)") # Table 4 'kaINHD2p' population predicted 0.59 1/h
+    lka_depot3_f2 <- log(0.07); label("Delayed (gut) absorption rate constant kaINHGD2, formulation 2 (1/h)") # Table 4 'kaINHGD2' population predicted 0.07 1/h
     lfdepot_f2 <- log(0.200); label("Fraction of the dose absorbed from the central lung, formulation 2 (fraction)") # Table 4 formulation 2 'central lung absorption' population predicted 20.0 %
     lfdepot2_f2 <- log(0.147); label("Fraction of the dose absorbed from the peripheral lung, formulation 2 (fraction)") # Table 4 formulation 2 'peripheral lung absorption' population predicted 14.7 %
     ltlag_f2 <- log(0.04); label("Central-lung absorption lag TlagD2c, formulation 2 (h)") # Table 4 'TlagD2c' population predicted 0.04 h
@@ -155,16 +155,16 @@ Rebello_2026_fluticasone <- function() {
     etalq2 ~ 0.324371 # Table 5 'CLD2/F' GeoCV 61.9 %
     etalvp2 ~ 0.193463 # Table 5 'Vp2/F' GeoCV 46.2 %
     etalka_f1 ~ 0.198051 # Table 4 'kaINHD1c' GeoCV 46.8 %
-    etalka2_f1 ~ 0.232812 # Table 4 'kaINHD1p' GeoCV 51.2 %
-    etalka3_f1 ~ 0.009174 # Table 4 'kaINHGD1' GeoCV 9.6 %
+    etalka_depot2_f1 ~ 0.232812 # Table 4 'kaINHD1p' GeoCV 51.2 %
+    etalka_depot3_f1 ~ 0.009174 # Table 4 'kaINHGD1' GeoCV 9.6 %
     etalfdepot_f1 ~ 0.267670 # Table 4 formulation 1 central lung fraction GeoCV 55.4 %
     etalfdepot2_f1 ~ 0.288245 # Table 4 formulation 1 peripheral lung fraction GeoCV 57.8 %
     etaltlag_f1 ~ 0.095179 # Table 4 'TlagD1c' GeoCV 31.6 %
     etaltlag2_f1 ~ 0.040773 # Table 4 'TlagD1p' GeoCV 20.4 %
     etaltlag3_f1 ~ 0.203451 # Table 4 'TlagGD1' GeoCV 47.5 %
     etalka_f2 ~ 0.182162 # Table 4 'kaINHD2c' GeoCV 44.7 %
-    etalka2_f2 ~ 0.279618 # Table 4 'kaINHD2p' GeoCV 56.8 %
-    etalka3_f2 ~ 0.031538 # Table 4 'kaINHGD2' GeoCV 17.9 %
+    etalka_depot2_f2 ~ 0.279618 # Table 4 'kaINHD2p' GeoCV 56.8 %
+    etalka_depot3_f2 ~ 0.031538 # Table 4 'kaINHGD2' GeoCV 17.9 %
     etalfdepot_f2 ~ 0.112458 # Table 4 formulation 2 central lung fraction GeoCV 34.5 %
     etalfdepot2_f2 ~ 0.098071 # Table 4 formulation 2 peripheral lung fraction GeoCV 32.1 %
     etaltlag_f2 ~ 0.056913 # Table 4 'TlagD2c' GeoCV 24.2 %
@@ -192,8 +192,8 @@ Rebello_2026_fluticasone <- function() {
     # Formulation-specific absorption parameters. Each subject carries one
     # set per formulation (the crossover gives every subject both).
     ka_f1 <- exp(lka_f1 + etalka_f1)
-    ka2_f1 <- exp(lka2_f1 + etalka2_f1)
-    ka3_f1 <- exp(lka3_f1 + etalka3_f1)
+    ka_depot2_f1 <- exp(lka_depot2_f1 + etalka_depot2_f1)
+    ka_depot3_f1 <- exp(lka_depot3_f1 + etalka_depot3_f1)
     fc_f1 <- exp(lfdepot_f1 + etalfdepot_f1)
     fp_f1 <- exp(lfdepot2_f1 + etalfdepot2_f1)
     tlag_f1 <- exp(ltlag_f1 + etaltlag_f1)
@@ -201,8 +201,8 @@ Rebello_2026_fluticasone <- function() {
     tlag3_f1 <- exp(ltlag3_f1 + etaltlag3_f1)
 
     ka_f2 <- exp(lka_f2 + etalka_f2)
-    ka2_f2 <- exp(lka2_f2 + etalka2_f2)
-    ka3_f2 <- exp(lka3_f2 + etalka3_f2)
+    ka_depot2_f2 <- exp(lka_depot2_f2 + etalka_depot2_f2)
+    ka_depot3_f2 <- exp(lka_depot3_f2 + etalka_depot3_f2)
     fc_f2 <- exp(lfdepot_f2 + etalfdepot_f2)
     fp_f2 <- exp(lfdepot2_f2 + etalfdepot2_f2)
     tlag_f2 <- exp(ltlag_f2 + etaltlag_f2)
@@ -211,8 +211,8 @@ Rebello_2026_fluticasone <- function() {
     frel <- exp(lfrel + etalfrel)
 
     ka <- ka_f1 * f1 + ka_f2 * f2
-    ka2 <- ka2_f1 * f1 + ka2_f2 * f2
-    ka3 <- ka3_f1 * f1 + ka3_f2 * f2
+    ka2 <- ka_depot2_f1 * f1 + ka_depot2_f2 * f2
+    ka3 <- ka_depot3_f1 * f1 + ka_depot3_f2 * f2
     fc <- fc_f1 * f1 + fc_f2 * f2
     fp_raw <- fp_f1 * f1 + fp_f2 * f2
 

@@ -172,7 +172,7 @@ Besbassi_2026_blinatumomab_qsp <- function() {
     label("Macrophage IL-6 production rate constant [calib] (pg*uL/(mL*h*cells))") # Table S9, k_prod,IL6,mac = 0.108
     lmacpool <- fixed(log(465))
     label("Baseline macrophage pool size [calib] (cells/uL)") # Table S9, mac_pool = 465
-    lkfb <- fixed(log(0.528))
+    lksyn_il6_feedback <- fixed(log(0.528))
     label("IL-6 STAT3 positive-feedback gain [calib] (1/h)") # Table S9, k_fb = 0.528
     lkmfb <- fixed(log(50))
     label("IL-6 feedback half-saturation constant, Km,fb (pg/mL)") # Table S9, Km,fb = 50
@@ -243,7 +243,7 @@ Besbassi_2026_blinatumomab_qsp <- function() {
     kprodtnf <- exp(lkprodtnf)
     kprodil6mac <- exp(lkprodil6mac)
     macpool <- exp(lmacpool)
-    kfb <- exp(lkfb)
+    ksyn_il6_feedback <- exp(lksyn_il6_feedback)
     kmfb <- exp(lkmfb)
     ec50mac <- exp(lec50mac)
     kdegil6 <- exp(lkdegil6)
@@ -300,7 +300,7 @@ Besbassi_2026_blinatumomab_qsp <- function() {
     # Eq. S18: macrophage-gated IL-6 STAT3 positive-feedback term. The
     # max() keeps feedback off below the IL-6 baseline threshold; the gate
     # is the RAW fmac (not dmac), per S1.4.5.
-    jfeedback <- kfb * max(il6 - bl_il6, 0) * (il6 / (kmfb + il6)) * fmac
+    jfeedback <- ksyn_il6_feedback * max(il6 - bl_il6, 0) * (il6 / (kmfb + il6)) * fmac
 
     # ---- drug PK (Supplement S1.4.3, Eq. S8) ----
     d/dt(central) <- -kel * central

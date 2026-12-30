@@ -155,8 +155,8 @@ FDA_2012_fosamprenavir_reviewer <- function() {
 
     # Piecewise age effect on CL/F (review p. 56 & Table 13 col 3):
     # FAGE = 1 + AMAX * (1 - 0.5 * PNA / AG50) for PNA < 2*AG50; FAGE = 1 otherwise.
-    amax_cl <- 0.94; label("Maximal age-effect shift on CL/F at birth (unitless)")                      # Table 13 col 3: AMAX = 0.94 (RSE 21%)
-    ag50_cl <- 13.5; label("Postnatal age at half-maximal age effect on CL/F (month)")                  # Table 13 col 3: AG50 = 13.5 months (RSE 15%)
+    emax_age_cl <- 0.94; label("Maximal age-effect shift on CL/F at birth (unitless)")                      # Table 13 col 3: AMAX = 0.94 (RSE 21%)
+    age50_cl <- 13.5; label("Postnatal age at half-maximal age effect on CL/F (month)")                  # Table 13 col 3: AG50 = 13.5 months (RSE 15%)
 
     # Categorical covariate effects (Table 13 col 3).
     cov_race_black_cl <- 0.89; label("CL/F multiplier for Black race vs other race (unitless)")           # Table 13 col 3: CL/F -Black Race = 0.89 (RSE 7%)
@@ -180,7 +180,7 @@ FDA_2012_fosamprenavir_reviewer <- function() {
   model({
     # 1. Derived covariate terms
     wt70 <- WT / 70
-    f_age <- 1 + amax_cl * max(0, 1 - 0.5 * PNA / ag50_cl)
+    f_age <- 1 + emax_age_cl * max(0, 1 - 0.5 * PNA / age50_cl)
     f_rtv <- cov_conmed_rtv_cl ^ CONMED_RTV
     f_race <- cov_race_black_cl ^ RACE_BLACK
 

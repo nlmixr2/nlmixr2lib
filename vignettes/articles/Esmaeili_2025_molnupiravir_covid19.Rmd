@@ -96,7 +96,7 @@ the paper, its supplement, or the authors' deposit. Per-line provenance is in
 | `ka` | 21.763 /day (fixed) | Table S1 |
 | `kLP` | 1.3055 /day (fixed) | Table S1 |
 | `kCL` | 19.039 /day (fixed) | Table S1 |
-| `kPL1`, `alpha` | 324.14, -1.013 (kPL = kPL1*Dose^alpha) | Table S1 |
+| `kPL1`, `pow_dose_k_plasma_peripheral` | 324.14, -1.013 (kPL = kPL1*Dose^alpha) | Table S1 |
 | `Vol` | 133944 mL (fixed) | Table S1 |
 | `MolMass` | 329.31 g/mol (fixed) | deposit |
 | `Emax`, `EC50`, `n` | 1, 0.177 umol/L, 2.05 (fixed) | Table S2 |
@@ -430,7 +430,7 @@ tibble::tibble(
   drop = c(ctl_drop, trt_drop)
 ) |>
   ggplot(aes(drop, fill = arm)) +
-  geom_histogram(alpha = 0.5, position = "identity", bins = 30) +
+  geom_histogram(pow_dose_k_plasma_peripheral = 0.5, position = "identity", bins = 30) +
   labs(
     x = "Drop in total viral load over 5 days from treatment start (log10 copies/mL)",
     y = "Count", fill = "Arm",

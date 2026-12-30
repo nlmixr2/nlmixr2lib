@@ -71,7 +71,7 @@ article; the supplement is the authors' SAS code.
 | `addSd` (sigma) | 0.35 10^9/L | Table 2, Model 1 (labelled sigma^2); SD per supplement code (0.348) |
 | Model 2: `Y ~ NB(mu, k)`, `log(mu) = beta0 * (1 - f(lymph)) + log(t)` | -- | Methods, Model 2 equations |
 | Model 2: `f = IEmax * L^h / (EL50^h + L^h)` | -- | Methods, Model 2 equations |
-| `larr0` (beta0) | log(0.20) relapses/year | Table 2, Model 2 'ARR at lymphocyte count = 0' |
+| `larr_zero_lymphocyte` (beta0) | log(0.20) relapses/year | Table 2, Model 2 'ARR at lymphocyte count = 0' |
 | `lic50` (EL50) | log(0.9) 10^9/L | Table 2, Model 2 |
 | `imax` (IEmax) | 0.5 | Table 2, Model 2 |
 | `lhill` (h) | log(16.6) | Table 2, Model 2 |

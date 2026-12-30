@@ -295,7 +295,7 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     # --- Initial conditions (mM); Table 1 + Results "Time course" ---
     Gag0    <- fixed(3.619)  ; label("Initial Gag concentration per virion (mM)")      # Table 1 / Results: 2280 Gag molecules in r=63 nm virion = 3.619 mM (ref 22)
     GagPol0 <- fixed(0.1905) ; label("Initial Gag-Pol concentration per virion (mM)")  # Table 1 / Results: 120 Gag-Pol molecules = 0.1905 mM (ref 22)
-    dar0    <- fixed(0.0)    ; label("Initial darunavir concentration (mM)")           # Default drug-free run (Figure 2); set > 0 to reproduce the Figure 7A dose-response
+    rbase_darunavir    <- fixed(0.0)    ; label("Initial darunavir concentration (mM)")           # Default drug-free run (Figure 2); set > 0 to reproduce the Figure 7A dose-response
     inhib_auto0     <- fixed(0.0) ; label("Initial concentration of the hypothetical Gag-Pol-dimer (auto-cleavage) inhibitor (mM)")  # Off by default; set with onIka > 0 to reproduce the Figure 7A/7C auto-cleavage-inhibitor curves
     inhib_mono0     <- fixed(0.0) ; label("Initial concentration of the hypothetical PR-monomer inhibitor (mM)")                     # Off by default (parameters.dat dimI = 0)
     inhib_automono0 <- fixed(0.0) ; label("Initial concentration of the hypothetical Gag-Pol-monomer inhibitor (mM)")               # Off by default (parameters.dat ondimI = 0)
@@ -612,7 +612,7 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     # --- Initial conditions ---
     MA_CA_p2_NC_p1_p6gag(0) <- Gag0
     MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT(0) <- GagPol0
-    darunavir(0) <- dar0
+    darunavir(0) <- rbase_darunavir
     inhib_auto(0) <- inhib_auto0
     inhib_mono(0) <- inhib_mono0
     inhib_automono(0) <- inhib_automono0

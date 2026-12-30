@@ -233,7 +233,7 @@ Ma_2022_fluorouracil_sw620_qod_mouse_qsp <- function() {
     label("Ratio of drug-stimulated to normal TS synthesis alpha_TS (unitless)")  # Table 1, alpha_TS
     kd_ts <- fixed(1.034)
     label("Rate constant of the rise in total TS after a dose k_d (1/min)")  # Table 1, k_d
-    ts0 <- fixed(0.0186)
+    rbase_thymidylate_synthase_total <- fixed(0.0186)
     label("Total TS before 5-FU TS0 (pmol/mg)")  # Table 1, TS0
 
     # ==================================================================
@@ -364,7 +364,7 @@ Ma_2022_fluorouracil_sw620_qod_mouse_qsp <- function() {
     # since the start of the simulation.
     tsd <- tad()
     if (is.na(tsd)) tsd <- t
-    ts_total <- ts0 * (alpha_ts + (1 - alpha_ts) * exp(-kd_ts * tsd))
+    ts_total <- rbase_thymidylate_synthase_total * (alpha_ts + (1 - alpha_ts) * exp(-kd_ts * tsd))
     # Free FdUMP-binding sites (Eq 11) and the rapid-equilibrium TS-dUMP
     # complex in terms of total dUMP (Eq 13).
     ts_unbound <- ts_total - ts_fdump

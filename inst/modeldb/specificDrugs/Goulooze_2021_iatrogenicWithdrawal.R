@@ -143,7 +143,7 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     lq_morphine <- fixed(log(252)); label("Morphine intercompartmental clearance at 70 kg (L/h)") # SM1 morphine Table 1 Qc-p '252 x (BW/70)'
     lka_morphine <- fixed(log(6.0)); label("Morphine oral absorption rate constant (1/h)") # SM1 morphine Table 1 Ka,oral 6.0; SM3 'K2T1 = 6'
     lfdepot_morphine <- fixed(log(0.34)); label("Morphine oral bioavailability (fraction)") # SM1 morphine Table 1 Foral 0.34; SM3 'F2 = 0.34'
-    lka2_morphine <- fixed(log(1.0)); label("Morphine rectal absorption rate constant (1/h)") # SM1 morphine Table 1 Ka,rectal 1.0; SM3 'K3T1 = 1'
+    lka_rectal_morphine <- fixed(log(1.0)); label("Morphine rectal absorption rate constant (1/h)") # SM1 morphine Table 1 Ka,rectal 1.0; SM3 'K3T1 = 1'
     lfdepot2_morphine <- fixed(log(0.533)); label("Morphine rectal bioavailability (fraction)") # SM1 morphine Table 1 Frectal 0.533; SM3 'F3 = 0.533'
 
     # Fentanyl PK, fixed (Supplemental Material 1, fentanyl Table 1): Van
@@ -193,7 +193,7 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     vp_morphine <- exp(lvp_morphine) * (WT / 70)
     q_morphine <- exp(lq_morphine) * (WT / 70)
     ka_morphine <- exp(lka_morphine)
-    ka2_morphine <- exp(lka2_morphine)
+    ka_rectal_morphine <- exp(lka_rectal_morphine)
 
     # Fentanyl PK (paediatric parameters below 5 years, adult from 5 years)
     if (AGE < 5) {
@@ -233,8 +233,8 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     Cc_ketamine <- central_ketamine / vc_ketamine
 
     d/dt(depot_morphine) <- -ka_morphine * depot_morphine
-    d/dt(depot2_morphine) <- -ka2_morphine * depot2_morphine
-    d/dt(central_morphine) <- ka_morphine * depot_morphine + ka2_morphine * depot2_morphine -
+    d/dt(depot2_morphine) <- -ka_rectal_morphine * depot2_morphine
+    d/dt(central_morphine) <- ka_morphine * depot_morphine + ka_rectal_morphine * depot2_morphine -
       kel_morphine * central_morphine - k12_morphine * central_morphine + k21_morphine * peripheral1_morphine
     d/dt(peripheral1_morphine) <- k12_morphine * central_morphine - k21_morphine * peripheral1_morphine
     d/dt(central_fentanyl) <- -kel_fentanyl * central_fentanyl - k12_fentanyl * central_fentanyl +

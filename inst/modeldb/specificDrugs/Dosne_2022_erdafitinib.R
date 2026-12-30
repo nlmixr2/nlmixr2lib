@@ -178,6 +178,8 @@ Dosne_2022_erdafitinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_erdafitinib_phosphate")
+
   ini({
     # PK structural parameters (FDA NDA 212018 Review Table 127, Covariance matrix Estimate)
     lcl <- log(83.2); label("Apparent clearance of free erdafitinib CLfree/F (L/h)") # FDA Table 127: 83.2 L/h (RSE 5.6%)
@@ -206,7 +208,7 @@ Dosne_2022_erdafitinib <- function() {
     # PD structural parameters (FDA NDA 212018 Review Table 130; Dosne 2022 Eqs 1-6)
     rbase <- 3.08; label("Pre-treatment serum phosphate baseline [PO4]0 in males (mg/dL)") # FDA Table 130 & Dosne 2022 Results: 3.08 mg/dL (RSE 1.4%)
     lslope <- log(0.869); label("Initial slope of free erdafitinib effect on serum phosphate m (mg/dL/(ng/mL))") # FDA Table 130: m = 0.869 mg/dL/(ng/mL) (RSE 5.5%)
-    gamma <- 0.860; label("Power exponent of free erdafitinib biophase concentration on phosphate (unitless)") # FDA Table 130 & Dosne 2022 Results: gamma = 0.860 (RSE 4.7%)
+    pow_erdafitinib_phosphate <- 0.860; label("Power exponent of free erdafitinib biophase concentration on phosphate (unitless)") # FDA Table 130 & Dosne 2022 Results: gamma = 0.860 (RSE 4.7%)
     lke0 <- log(0.0199); label("Effect-compartment equilibration rate constant ke0 (1/h)") # FDA Table 130: ke0 = 0.0199 1/h (RSE 2.9%)
     lktol <- log(0.000102); label("Rate constant of time-dependent drug-effect attenuation kin (1/h)") # FDA Table 130: kin = 0.000102 1/h (RSE 1.5%)
     cov_sexf_rbase <- 0.124; label("Fractional change in pre-treatment phosphate baseline for female sex (fraction)") # FDA Table 130 & Dosne 2022 Results: +12.4% (RSE 14.8%)
@@ -311,7 +313,7 @@ Dosne_2022_erdafitinib <- function() {
     if (effect > 0) {
       ce_pos <- effect
     }
-    serum_phosphorus <- rbase_t + slope * (1 - moderator1) * (ce_pos^gamma)
+    serum_phosphorus <- rbase_t + slope * (1 - moderator1) * (ce_pos^pow_erdafitinib_phosphate)
 
     # 6. Observations and log-normal residual error
     Cc ~ lnorm(expSd)

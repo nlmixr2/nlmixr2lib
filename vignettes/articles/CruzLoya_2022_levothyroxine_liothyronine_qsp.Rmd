@@ -88,7 +88,7 @@ tab_est <- tibble::tribble(
   "k_secretion_t4",             "S4",          "0.00278", "0.00277854", "7.90",  "Table 1; thyrosim_odes.jl p[1]",
   "vmax_d1_fast",   "VmaxD1,fast", "0.0121",  "0.01210181", "1.51",  "Table 1; thyrosim_odes.jl p[13]",
   "k_t3_fast_elim", "k05",         "0.185",   "0.18497234", "10.7",  "Table 1; thyrosim_odes.jl p[29]",
-  "a0",             "A0",          "220",     "219.70853",  "0.456", "Table 1; thyrosim_odes.jl p[31]",
+  "amp_circadian_tsh",             "A0",          "220",     "219.70853",  "0.456", "Table 1; thyrosim_odes.jl p[31]",
   "b0 (fixed)",     "B0",          "450",     "450",        "NA",    "Table 1 (fixed); thyrosim_odes.jl p[30]",
   "k3_brain",       "k3",          "0.0589",  "0.05878694", "10.3",  "Table 1; thyrosim_odes.jl p[37]",
   "k_circ",         "Kcirc",       "3",       "3.0010110",  "45.5",  "Table 1, Eq. 9; thyrosim_odes.jl p[49]",
@@ -382,7 +382,7 @@ th <- ui$theta
 
 fig1_df <- tibble::tibble(
   t3_lag = t3_lag_grid,
-  `p-THYROSIM (Hill)` = th["b0"] * (th["k_sr_tsh"]^th["hill_sr_tsh"]) /
+  `p-THYROSIM (Hill)` = th["ksyn_tsh_max"] * (th["k_sr_tsh"]^th["hill_sr_tsh"]) /
     (th["k_sr_tsh"]^th["hill_sr_tsh"] + t3_lag_grid^th["hill_sr_tsh"]),
   `Original THYROSIM (exp)` = 1166 * exp(-t3_lag_grid)
 ) |>

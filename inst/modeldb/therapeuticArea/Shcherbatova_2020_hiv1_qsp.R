@@ -243,7 +243,8 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     "dcomb",
     "kbud",
     "dbud",
-    "V0_unbound"
+    "V0_unbound",
+    "kmat_virion"
   )
 
   ini({
@@ -271,7 +272,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     TRTat <- fixed(1500); label("Maximal transcription induced by Tat transactivation (1/h)") # Table 1 (range 1000-1500)
     thetaTat <- fixed(1000); label("Threshold for half-maximal transcription boost by Tat (molecules)") # Table 1 (calibrated); theta_Tat = 1/K_Tat
     thetaRev <- fixed(77000); label("Threshold for half-maximal Rev boost on mRNAg/mRNAss export (molecules)") # Table 1 (range 12-6e5, calibrated); theta_Rev = 1/K_Rev
-    beta <- fixed(0.9); label("Inhibitory effect of Rev on splicing; 1/(1-beta)-fold reduction at Rev saturation (fraction)") # Table 1 (range 0.82-0.95)
+    imax_rev_splicing <- fixed(0.9); label("Inhibitory effect of Rev on splicing; 1/(1-beta)-fold reduction at Rev saturation (fraction)") # Table 1 (range 0.82-0.95)
     ktpRNA <- fixed(2.8); label("Transport rate of genomic RNA to the cell membrane (1/h)") # Table 1 (range 1.44-43.2)
     keRNAg <- fixed(2.3); label("Export rate of full-length mRNA from nucleus; keRNAi i in {g,ss} (1/h)") # Table 1 (range 2.1-4.6)
     keRNAss <- fixed(2.3); label("Export rate of singly spliced mRNA from nucleus; keRNAi i in {g,ss} (1/h)") # Table 1 (range 2.1-4.6)
@@ -283,7 +284,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     dRNAds <- fixed(0.12); label("Degradation rate of mRNAds; dRNAi i in {g,ss,ds} (1/h)") # Table 1 (range 0.077-0.25)
 
     # Translation and protein turnover (Eqs 15-19)
-    ktrans <- fixed(524); label("Translation rate of mRNA to protein, paper units proteins/mRNA/h (1/h)") # Table 1 (range 50-1000)
+    ktranslation <- fixed(524); label("Translation rate of mRNA to protein, paper units proteins/mRNA/h (1/h)") # Table 1 (range 50-1000)
     fgGagPol <- fixed(0.05); label("Fraction of mRNAg coding Gag-Pol (fraction)") # Table 1
     fgGag <- fixed(0.95); label("Fraction of mRNAg coding Gag (fraction)") # Table 1
     fssgp160 <- fixed(0.64); label("Fraction of mRNAss coding gp160 (fraction)") # Table 1
@@ -310,7 +311,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     dcomb <- fixed(0.52); label("Degradation rate of assembled pre-virion complex (1/h)") # Table 1 (range 0.33-1.25)
     kbud <- fixed(2.0); label("Budding rate of new virions (1/h)") # Table 1 (range 1.3-4.5)
     dbud <- fixed(0.38); label("Degradation rate of budded immature particles; dbud = d (1/h)") # Table 1 'dbud = d' (clearance rate of mature virions); kept distinct from dvir so Table 2 sensitivities reproduce
-    kmat <- fixed(2.4); label("Maturation rate of budded virions (1/h)") # Table 1
+    kmat_virion <- fixed(2.4); label("Maturation rate of budded virions (1/h)") # Table 1
 
     # Initial free-virion count (Results 2.2)
     V0_unbound <- fixed(4); label("Initial number of infectious virions (virions)") # Results 2.2 (Vfree(0) = 4)
@@ -339,21 +340,21 @@ Shcherbatova_2020_hiv1_qsp <- function() {
 
     # --- Transcription, splicing, export (Eqs 7-12) ---
     d/dt(mRNAg) <- TR * DNAint -
-      (keRNAg * fRev + kssRNAg * (1 - beta * fRev) + dRNAg) * mRNAg
-    d/dt(mRNAss) <- (1 - beta * fRev) * kssRNAg * mRNAg -
-      (keRNAss * fRev + dRNAss + kdsRNAss * (1 - beta * fRev)) * mRNAss
-    d/dt(mRNAds) <- (1 - beta * fRev) * kdsRNAss * mRNAss -
+      (keRNAg * fRev + kssRNAg * (1 - imax_rev_splicing * fRev) + dRNAg) * mRNAg
+    d/dt(mRNAss) <- (1 - imax_rev_splicing * fRev) * kssRNAg * mRNAg -
+      (keRNAss * fRev + dRNAss + kdsRNAss * (1 - imax_rev_splicing * fRev)) * mRNAss
+    d/dt(mRNAds) <- (1 - imax_rev_splicing * fRev) * kdsRNAss * mRNAss -
       (dRNAds + keRNAds) * mRNAds
     d/dt(mRNAcg) <- fRev * keRNAg * mRNAg - (ktpRNA + dRNAg) * mRNAcg
     d/dt(mRNAcss) <- fRev * keRNAss * mRNAss - dRNAss * mRNAcss
     d/dt(mRNAcds) <- keRNAds * mRNAds - dRNAds * mRNAcds
 
     # --- Translation (Eqs 15-19) ---
-    d/dt(PTat) <- ktrans * fdsTat * mRNAcds - dpTat * PTat
-    d/dt(PRev) <- ktrans * fdsRev * mRNAcds - dpRev * PRev
-    d/dt(PGagPol) <- ktrans * fgGagPol * mRNAcg - (ktpGagPol + dpGagPol) * PGagPol
-    d/dt(PGag) <- ktrans * fgGag * mRNAcg - (ktpGag + dpGag) * PGag
-    d/dt(Pgp160) <- ktrans * fssgp160 * mRNAcss - (ktpgp160 + dpgp160) * Pgp160
+    d/dt(PTat) <- ktranslation * fdsTat * mRNAcds - dpTat * PTat
+    d/dt(PRev) <- ktranslation * fdsRev * mRNAcds - dpRev * PRev
+    d/dt(PGagPol) <- ktranslation * fgGagPol * mRNAcg - (ktpGagPol + dpGagPol) * PGagPol
+    d/dt(PGag) <- ktranslation * fgGag * mRNAcg - (ktpGag + dpGag) * PGag
+    d/dt(Pgp160) <- ktranslation * fssgp160 * mRNAcss - (ktpgp160 + dpgp160) * Pgp160
 
     # --- Transport to membrane and assembly (Eqs 20-23) ---
     d/dt(PmemGagPol) <- ktpGagPol * PGagPol -
@@ -367,8 +368,8 @@ Shcherbatova_2020_hiv1_qsp <- function() {
 
     # --- Budding and maturation (Eqs 24-26); dbud = d numerically (Table 1) ---
     d/dt(Vprevirion) <- kcomb * RNAmem * prodMem - (kbud + dcomb) * Vprevirion
-    d/dt(Vbud) <- kbud * Vprevirion - (kmat + dbud) * Vbud
-    d/dt(Vmat) <- kmat * Vbud - dvir * Vmat
+    d/dt(Vbud) <- kbud * Vprevirion - (kmat_virion + dbud) * Vbud
+    d/dt(Vmat) <- kmat_virion * Vbud - dvir * Vmat
 
     # --- Functional J = int_0^T Vmat dt (Sensitivity Analysis) ---
     d/dt(cumVmat) <- Vmat

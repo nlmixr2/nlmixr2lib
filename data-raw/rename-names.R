@@ -106,6 +106,11 @@ isInitialCondition <- function(x) {
   is.call(x) && length(x) == 2L && is.name(x[[1L]]) && is.numeric(x[[2L]]) && identical(as.numeric(x[[2L]]), 0)
 }
 
+# Calls that only build a vector (`ini()` bounds, a metadata field). A model
+# variable of the same spelling, such as a viral clearance `c`, has nothing to do
+# with them, and a rename leaves every call head but `state(0)` as written.
+vectorCalls <- "c"
+
 # Names used as the head of a call: `f` in `f(depot) <- 0.5`, `exp` in `exp(lcl)`.
 callHeads <- function(x) {
   if (is.expression(x) || is.list(x)) {
@@ -329,6 +334,11 @@ substituteNames <- function(x, pairs) {
       names(out) <- renameWhole(names(x), pairs)
     }
     if (is.call(x)) {
+      # The head of a call is not a variable: renameRCode() leaves it as
+      # written, apart from `state(0)` above.
+      if (is.name(x[[1L]])) {
+        out[[1L]] <- x[[1L]]
+      }
       return(as.call(out))
     }
     if (is.pairlist(x)) {
@@ -382,7 +392,7 @@ planModel <- function(file, rows) {
   if (length(reserved)) {
     problems <- c(problems, paste("a name rxode2 reserves:", paste(reserved, collapse = ", ")))
   }
-  renamedCalls <- intersect(pairs$old, called)
+  renamedCalls <- setdiff(intersect(pairs$old, called), vectorCalls)
   if (length(renamedCalls)) {
     problems <- c(problems, paste("also the name of a call:", paste(renamedCalls, collapse = ", ")))
   }

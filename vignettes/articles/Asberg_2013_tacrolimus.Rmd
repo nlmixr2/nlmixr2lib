@@ -78,7 +78,7 @@ whole-blood troughs of 3-7 ug/L (8-12 ug/L in high-risk patients).
 | `cov_cyp3a5_exp_fdepot` | log(0.63) | Table 3 (FA expressers relative to non-expressers) |
 | `lfdepot` (full, reference) | fixed(log(1)) | Table 3 (FA = 1.0 reference for non-expressers) |
 | `lfdepot` (reduced) | log(0.79) | Table 3 (FA whole population) |
-| `ltlag1` / `ltlag2` / `ltlag3` | log(1.00 / 0.15 / 0.59) full | Table 3 (Tlag1/2/3) |
+| `ltlag1` / `ltlag2` / `ltlag_late` | log(1.00 / 0.15 / 0.59) full | Table 3 (Tlag1/2/3) |
 | Lag windows: days 1-7, 8-28, 29+ | -- | Table 2; Results "Covariate analysis" |
 | `cov_ffm_cl`, `cov_ffm_vp`, `cov_bmi_vc` | fixed 0.75 / 1 / 1 | Methods (theory-based exponents) |
 | FFM on CL/F, Q/F, Vp/F; BMI on V/F | -- | Results "Covariate analysis" |

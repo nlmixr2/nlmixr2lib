@@ -77,7 +77,7 @@ collects them for review.
 | `cov_wt_vc` (BW exponent on V_X)                   | 0.658                | 0.658              | Table 3 |
 | `cov_immunoglobulin_e_cl_ige` (IgE0 exponent on CL_E)           | −0.281               | −0.281             | Table 3 |
 | `cov_immunoglobulin_e_p_ige` (IgE0 exponent on P_E)             | 0.657                | 0.657              | Table 3 |
-| `alpha` (concentration dependence on Kd)         | 0.157                | 0.157              | Table 3 |
+| `pow_kd_omalizumab_ige_ratio` (concentration dependence on Kd)         | 0.157                | 0.157              | Table 3 |
 | `etalka`                                         | CV 39.9%             | ω² = 0.14773       | Table 3 |
 | `etalcl`                                         | CV 20.3%             | ω² = 0.04038       | Table 3 |
 | `etaldcl_complex`                                | CV 34.9%             | ω² = 0.11494       | Table 3 |
@@ -175,7 +175,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   facet_wrap(~ dose_label, scales = "free_y") +
   labs(x = "Time (days)", y = "Total omalizumab (µg/mL)",
@@ -193,7 +193,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   facet_wrap(~ dose_label) +
   scale_y_log10() +
@@ -214,7 +214,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   facet_wrap(~ dose_label) +
   labs(x = "Time (days)", y = "Total IgE (ng/mL)",

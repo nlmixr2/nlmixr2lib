@@ -130,7 +130,7 @@ Cardozo_2017_raltegravir_qsp <- function() {
     label("Pre-integration loss rate of long-lived infected cells deltaM1 (1/day)") # S1 Text Table C (best AIC = 44.28) and Fig 3 caption: deltaM1 = 0.02 /day
     lk_int_fast <- fixed(log(2.6))
     label("Proviral integration rate in short-lived infected cells k; from Andrade 2015 (1/day)") # S1 Text Section 4.2, Table C, and Fig 3 caption: k = 2.6 /day
-    lc <- fixed(log(23))
+    lkel_virus <- fixed(log(23))
     label("Free plasma virion clearance rate c; from Ramratnam 1999 (1/day)") # S1 Text Section 4.2, Table C, and Fig 3 caption: c = 23 /day
     f_short <- fixed(0.98)
     label("Pre-therapy fraction of total plasma virus from short-lived infected cells fI = VI(0)/V(0) (fraction)") # S1 Text Section 4.2, Table C, and Fig 3 caption: VI(0)/V(0) = 0.98
@@ -177,7 +177,7 @@ Cardozo_2017_raltegravir_qsp <- function() {
     k_int_slow <- exp(lk_int_slow + etalk_int_slow)
     delta_m1 <- exp(ldelta_m1)
     k_int_fast <- exp(lk_int_fast)
-    c_vir <- exp(lc)
+    c_vir <- exp(lkel_virus)
 
     # 2. Pre-therapy steady-state target-cell scaling factors (S1 Text Eq. S.4, deltaM2 = delta2)
     f_long <- 1 - f_short

@@ -54,7 +54,8 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     "nkcell0",
     "tcell0",
     "bcell0",
-    "antibody0"
+    "antibody0",
+    "lk_neutralization_cytokine"
   )
 
   units <- list(
@@ -143,7 +144,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     label("Infection rate of healthy cells by free virus beta (mL/(copies*day))") # Model Validation Using Real Data: Patient A beta = 1.7505e-6 mL/(RNA copies*day)
     lk1 <- log(379)
     label("Viral production rate from infected cells k1 (1/day)") # Model Validation Using Real Data: Patient A k1 = 379 day^-1 (Table 1 unit day^-1)
-    lp2 <- log(0.2805)
+    lk_neutralization_cytokine <- log(0.2805)
     label("Viral neutralization rate by cytokines p2 (mL/(cells*day))") # Model Validation Using Real Data: Patient A p2 = 0.2805 mL/(cells*day)
     lp3 <- log(0.0316)
     label("Viral neutralization rate by antibodies p3 (mL/(molecules*day))") # Model Validation Using Real Data: Patient A p3 = 0.0316 mL/(molecules*day)
@@ -224,7 +225,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     # Back-transform log-scale positive rate constants
     beta <- exp(lbeta)
     k1 <- exp(lk1)
-    p2 <- exp(lp2)
+    k_neutralization_cytokine <- exp(lk_neutralization_cytokine)
     p3 <- exp(lp3)
     mu3 <- exp(lmu3)
 
@@ -265,7 +266,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     d/dt(infected) <- (1 - eps1) * beta * target * virus -
       p1 * tcell * infected - p5 * nkcell * infected - mu2 * infected
     d/dt(virus) <- (1 - eps2) * k1 * infected -
-      p2 * cytokine * virus - p3 * antibody * virus - mu3 * virus
+      k_neutralization_cytokine * cytokine * virus - p3 * antibody * virus - mu3 * virus
     d/dt(cytokine) <- k2 * infected / (1 + gamma_v * virus) - mu4 * cytokine
     d/dt(nkcell) <- r_nk * cytokine - mu5 * nkcell
     d/dt(tcell) <- lam1 * cytokine * tcell - mu6 * tcell

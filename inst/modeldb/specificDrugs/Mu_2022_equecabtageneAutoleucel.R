@@ -60,8 +60,6 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfb")
-
   population <- list(
     species = "human",
     n_subjects = 18L,
@@ -89,7 +87,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     label("Slow (memory) contraction rate constant, beta (1/day)") # Control stream THETA(4) = 0.00612234; Table 2 'Beta' = 0.006122 1/day
     lcmax <- log(67060.5)
     label("Maximal peripheral transgene level, Cmax, per ug of genomic DNA (copies/ug)") # Control stream THETA(5) = 67060.5; Table 2 'Cmax' = 67,060 Copy/ug
-    ltmax <- log(8.65658)
+    ltpeak_expansion <- log(8.65658)
     label("Time of maximal expansion, Tmax (day)") # Control stream THETA(6) = 8.65658; Table 2 'Tmax' = 8.657 Days
     cov_emd_cmax <- 0.46805
     label("Multiplicative factor on Cmax for extramedullary disease (unitless)") # Control stream THETA(7) = 0.46805; Table 2 'Extramedullary spreading' = 0.468
@@ -102,7 +100,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     etalalpha ~ 0.540133 # Control stream $OMEGA PPV_alpha = 0.540133; Table 2 random effect 'Alpha' = 73.49
     etalbeta ~ 1.1511 # Control stream $OMEGA PPV_beta = 1.1511; Table 2 random effect 'Beta' = 107.3
     etalcmax ~ 0.353954 # Control stream $OMEGA PPV_Cmax = 0.353954; Table 2 random effect 'Cmax' = 59.49
-    etaltmax ~ 0.084185 # Control stream $OMEGA PPV_Tmax = 0.084185; Table 2 random effect 'Tmax' = 29.01
+    etaltpeak_expansion ~ 0.084185 # Control stream $OMEGA PPV_Tmax = 0.084185; Table 2 random effect 'Tmax' = 29.01
 
     # Residual error Y = IPRED*(1+EPS(1)) + EPS(2); $SIGMA holds variances.
     propSd <- 0.470091
@@ -118,28 +116,28 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)
     cmax <- exp(lcmax + etalcmax) * cov_emd_cmax^DIS_EMD
-    tmax <- exp(ltmax + etaltmax)
+    tpeak_expansion <- exp(ltpeak_expansion + etaltpeak_expansion)
 
     # Expansion rate (Eq. 2; control stream P = log(foldx)/TMAX)
-    rho <- log(foldx) / tmax
+    rho <- log(foldx) / tpeak_expansion
 
     # Analytical transgene profile (Eq. 2). fb is log-normal without an
     # upper bound, so an individual fb can exceed 1 (Table S4 has two such
     # patients); the control stream applies no truncation and neither does
     # this file.
-    if (t < tmax) {
+    if (t < tpeak_expansion) {
       Cc <- cmax / foldx * exp(rho * t)
       effector <- Cc
       memory <- 0
     } else {
-      Cc <- cmax * (1 - fb) * exp(-alpha * (t - tmax)) +
-        cmax * fb * exp(-beta * (t - tmax))
+      Cc <- cmax * (1 - fb) * exp(-alpha * (t - tpeak_expansion)) +
+        cmax * fb * exp(-beta * (t - tpeak_expansion))
       # Effector / memory split (Methods 'Calculation of effector and memory
       # CT103A'): the effector pool decays at alpha from Cmax and feeds the
       # memory pool at fb*(alpha - beta)*effector, which decays at beta.
       # Their sum equals Cc.
-      effector <- cmax * exp(-alpha * (t - tmax))
-      memory <- cmax * fb * (exp(-beta * (t - tmax)) - exp(-alpha * (t - tmax)))
+      effector <- cmax * exp(-alpha * (t - tpeak_expansion))
+      memory <- cmax * fb * (exp(-beta * (t - tpeak_expansion)) - exp(-alpha * (t - tpeak_expansion)))
     }
 
     Cc ~ add(addSd) + prop(propSd)

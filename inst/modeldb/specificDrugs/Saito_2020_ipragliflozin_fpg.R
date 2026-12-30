@@ -25,7 +25,7 @@ Saito_2020_ipragliflozin_fpg <- function() {
     "modellib('Saito_2019_ipragliflozin_uge')."
   )
   vignette <- "Saito_2020_ipragliflozin"
-  paper_specific_parameters <- c("lkplacebo", "luec50", "lumax_hifac")
+  paper_specific_parameters <- c("luec50", "lumax_hifac")
   units <- list(
     time = "week",
     dosing = "n/a (no dosing events; steady-state ipragliflozin exposure enters as the AUC_IPRA covariate)",
@@ -130,15 +130,15 @@ Saito_2020_ipragliflozin_fpg <- function() {
     # NONMEM $PRED (UMAX in mg/24 h divided by 1000 -> g/24 h; see
     # Saito_2019_ipragliflozin_uge).
     # -------------------------------------------------------------------------
-    lumax <- fixed(log(72.3))
+    lemax_uge <- fixed(log(72.3))
     label("Maximal delta UGE24h at FPG 100 mg/dL and GFR 90 mL/min when FAC <= 18000, from Saito 2019 (g/24 h)") # ESM p. 2 NONMEM $PRED UMAX = 72300 mg/24 h -> 72.3 g/24 h
     lumax_hifac <- fixed(log(107))
     label("Constant maximal delta UGE24h when FAC > 18000, from Saito 2019 (g/24 h)") # ESM p. 2 NONMEM $PRED UMAX = 107000 mg/24 h -> 107 g/24 h
     luec50 <- fixed(log(1590))
     label("Ipragliflozin AUC24h giving half-maximal delta UGE24h, from Saito 2019 (ng*h/mL)") # ESM p. 2 NONMEM $PRED UEC50 = 1590
-    cov_fpg_umax <- fixed(1.37)
+    cov_fpg_emax_uge <- fixed(1.37)
     label("Power exponent of baseline FPG (ref 100 mg/dL) on UGE Emax, from Saito 2019 (unitless)") # ESM p. 2 NONMEM $PRED (FPGB/100)**1.37
-    cov_crcl_umax <- fixed(0.623)
+    cov_crcl_emax_uge <- fixed(0.623)
     label("Power exponent of baseline GFR (ref 90 mL/min) on UGE Emax, from Saito 2019 (unitless)") # ESM p. 2 NONMEM $PRED (GFR/90)**0.623
 
     # -------------------------------------------------------------------------
@@ -169,12 +169,12 @@ Saito_2020_ipragliflozin_fpg <- function() {
     # Fixed Saito 2019 UGE exposure-response submodel (ESM p. 2 NONMEM $PRED).
     # Evaluated in g/24 h directly (equivalent to NONMEM UGED / 1000).
     fac <- FPG * CRCL
-    umax <- exp(lumax) * (FPG / 100)^cov_fpg_umax * (CRCL / 90)^cov_crcl_umax
+    emax_uge <- exp(lemax_uge) * (FPG / 100)^cov_fpg_emax_uge * (CRCL / 90)^cov_crcl_emax_uge
     if (fac > 18000) {
-      umax <- exp(lumax_hifac)
+      emax_uge <- exp(lumax_hifac)
     }
     uec50 <- exp(luec50)
-    uged <- umax * AUC_IPRA / (uec50 + AUC_IPRA)
+    uged <- emax_uge * AUC_IPRA / (uec50 + AUC_IPRA)
 
     # Effect-compartment equilibration delay normalized to T = 52 weeks.
     ke0 <- exp(lke0)

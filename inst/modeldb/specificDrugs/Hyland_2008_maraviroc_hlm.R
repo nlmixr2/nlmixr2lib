@@ -110,7 +110,7 @@ Hyland_2008_maraviroc_hlm <- function() {
   model({
     # 1. Assay-design constants and unit bridges.
     #    Total CYP concentration of the kinetic incubation, in pmol CYP/mL.
-    cyp_inc <- prot_inc * cyp_total
+    conc_cyp_incubation <- prot_inc * cyp_total
 
     #    The paper's intrinsic-clearance arithmetic, reproduced so the derived
     #    values are visible to a downstream user: 0.106 * 330 = 35.0 uL/min/mg
@@ -139,8 +139,8 @@ Hyland_2008_maraviroc_hlm <- function() {
     #    uL/(mL*min); both need the factor 1/1000 to reach uM/min and 1/min
     #    respectively.
     rate_uk408027 <- vmax_cyp3a4 * maraviroc / (km_cyp3a4 + maraviroc) *
-      cyp_inc / 1000
-    rate_other <- clint_other * maraviroc * cyp_inc / 1000
+      conc_cyp_incubation / 1000
+    rate_other <- clint_other * maraviroc * conc_cyp_incubation / 1000
 
     d/dt(maraviroc) <- -(rate_uk408027 + rate_other)
     d/dt(uk408027) <- rate_uk408027

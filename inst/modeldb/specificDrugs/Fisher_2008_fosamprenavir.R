@@ -154,8 +154,8 @@ Fisher_2008_fosamprenavir <- function() {
     # the maximum age-effect multiplicative shift at birth (AGE = 0), AG50 is
     # the age at which the effect has decayed to half its birth value. The
     # piecewise structure is implemented in model() via max(0, ...).
-    amax_cl <- 0.789; label("Maximum age-effect shift on CL/F at birth (unitless)")                                       # Table 3 theta_10 = 0.789 (RSE 65%)
-    ag50_cl <- 2.05;  label("Age at which the age effect on CL/F has decayed to half its birth value (year)")            # Table 3 theta_11 = 2.05 (RSE 26%)
+    emax_age_cl <- 0.789; label("Maximum age-effect shift on CL/F at birth (unitless)")                                       # Table 3 theta_10 = 0.789 (RSE 65%)
+    age50_cl <- 2.05;  label("Age at which the age effect on CL/F has decayed to half its birth value (year)")            # Table 3 theta_11 = 2.05 (RSE 26%)
 
     # Sex effect on CL/F (multiplicative; CL/F multiplier for females vs males).
     cov_sexf_cl <- 0.846; label("CL/F multiplier for females; vs male reference (unitless)")  # Table 3 theta_12 = 0.846 (RSE 7%)
@@ -224,7 +224,7 @@ Fisher_2008_fosamprenavir <- function() {
     # once AGE exceeds 2*AG50; the two pieces match at the boundary (the
     # bracket equals 0 at AGE = 2*AG50, and the source equations both give
     # f_age = 1 there).
-    f_age <- 1 + amax_cl * max(0, 1 - 0.5 * AGE / ag50_cl)
+    f_age <- 1 + emax_age_cl * max(0, 1 - 0.5 * AGE / age50_cl)
 
     # Sex multiplicative factor on CL/F (1 for males, cov_sexf_cl for females).
     f_sexf <- 1 + (cov_sexf_cl - 1) * SEXF

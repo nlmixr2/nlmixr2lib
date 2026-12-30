@@ -160,10 +160,10 @@ Johnson_2020_mmp_absorption <- function() {
     tonset_plug3 <- fixed(30);        label("Gastric-emptying onset time for plug 3 (min)") # Table 4: plug 3 onset = 30 min; mmp.txt kat(3,2) = 30
 
     # Dissolution physicochemistry and plug-level configuration (Tables 2 and 4, p. 316, mmp.txt)
-    sol        <- fixed(0.01);        label("Aqueous drug solubility in GI plug fluid (mg/mL)") # Table 2: drug solubility = 0.01 mg/mL; mmp.txt Cs = 0.01
+    csol        <- fixed(0.01);        label("Aqueous drug solubility in GI plug fluid (mg/mL)") # Table 2: drug solubility = 0.01 mg/mL; mmp.txt Cs = 0.01
     density_particle        <- fixed(1.3);         label("Solid drug particle density (g/cm^3)") # Table 2: drug density = 1.3 g/cm^3; mmp.txt p = 1300 mg/cm^3
-    ldcoef     <- fixed(log(0.0003)); label("Drug diffusion coefficient (cm^2/min)") # Table 2: diffusion coefficient = 0.0003 cm^2/min; mmp.txt d = 0.0003
-    lhdl       <- fixed(log(0.003));  label("Maximum diffusion-layer thickness cap (cm)") # mmp.txt: dlt = 0.003 cm (30 um; Hintz and Johnson 1989 [Ref. 7])
+    ldiffusion_coefficient     <- fixed(log(0.0003)); label("Drug diffusion coefficient (cm^2/min)") # Table 2: diffusion coefficient = 0.0003 cm^2/min; mmp.txt d = 0.0003
+    lthickness_diffusion_layer       <- fixed(log(0.003));  label("Maximum diffusion-layer thickness cap (cm)") # mmp.txt: dlt = 0.003 cm (30 um; Hintz and Johnson 1989 [Ref. 7])
     dpart      <- fixed(1);           label("Initial spherical drug particle diameter (um)") # Table 4: Fig. 2 and 4 = 1 um (Fig. 3 = 10 um); mmp.txt dmean = 0.0001 cm
     vplug      <- fixed(80);          label("Fluid volume per moving GI plug (mL)") # p. 316 and Table 2: 240 mL / 3 plugs = 80 mL; mmp.txt V(k) = 240/np
     frac_plug1 <- fixed(1 / 3);       label("Fraction of oral dose in plug 1 (fraction)") # Table 4 Figs. 2-3: 0.8 / 2.4 mg = 1/3 (0 in Fig. 4); mmp.txt 1/np
@@ -179,8 +179,8 @@ Johnson_2020_mmp_absorption <- function() {
     k21   <- exp(lk21)
     fbio  <- exp(lfdepot)
     ka_si <- exp(lka)
-    dcoef <- exp(ldcoef)
-    hdl   <- exp(lhdl)
+    diffusion_coefficient <- exp(ldiffusion_coefficient)
+    thickness_diffusion_layer   <- exp(lthickness_diffusion_layer)
 
     kel <- cl_kg / vc_kg
     vc  <- vc_kg * bw
@@ -200,42 +200,42 @@ Johnson_2020_mmp_absorption <- function() {
     x0_1 <- frac_plug1 * mdose
     xs_1 <- x0_1 - diss_plug1
     if (xs_1 < 0) xs_1 <- 0
-    cs_diff1 <- sol - lumen_plug1 / vplug
+    cs_diff1 <- csol - lumen_plug1 / vplug
     rdiss1 <- 0
     if (x0_1 > 0 && xs_1 > 1e-12) {
       rt_1 <- r0 * (xs_1 / x0_1)^(1 / 3)
-      if (rt_1 <= hdl) {
-        rdiss1 <- 3 * dcoef * x0_1^(2 / 3) * xs_1^(1 / 3) / (rho_mg * r0^2) * cs_diff1
+      if (rt_1 <= thickness_diffusion_layer) {
+        rdiss1 <- 3 * diffusion_coefficient * x0_1^(2 / 3) * xs_1^(1 / 3) / (rho_mg * r0^2) * cs_diff1
       } else {
-        rdiss1 <- 3 * dcoef * x0_1^(1 / 3) * xs_1^(2 / 3) / (rho_mg * hdl * r0) * cs_diff1
+        rdiss1 <- 3 * diffusion_coefficient * x0_1^(1 / 3) * xs_1^(2 / 3) / (rho_mg * thickness_diffusion_layer * r0) * cs_diff1
       }
     }
 
     x0_2 <- frac_plug2 * mdose
     xs_2 <- x0_2 - diss_plug2
     if (xs_2 < 0) xs_2 <- 0
-    cs_diff2 <- sol - lumen_plug2 / vplug
+    cs_diff2 <- csol - lumen_plug2 / vplug
     rdiss2 <- 0
     if (x0_2 > 0 && xs_2 > 1e-12) {
       rt_2 <- r0 * (xs_2 / x0_2)^(1 / 3)
-      if (rt_2 <= hdl) {
-        rdiss2 <- 3 * dcoef * x0_2^(2 / 3) * xs_2^(1 / 3) / (rho_mg * r0^2) * cs_diff2
+      if (rt_2 <= thickness_diffusion_layer) {
+        rdiss2 <- 3 * diffusion_coefficient * x0_2^(2 / 3) * xs_2^(1 / 3) / (rho_mg * r0^2) * cs_diff2
       } else {
-        rdiss2 <- 3 * dcoef * x0_2^(1 / 3) * xs_2^(2 / 3) / (rho_mg * hdl * r0) * cs_diff2
+        rdiss2 <- 3 * diffusion_coefficient * x0_2^(1 / 3) * xs_2^(2 / 3) / (rho_mg * thickness_diffusion_layer * r0) * cs_diff2
       }
     }
 
     x0_3 <- frac_plug3 * mdose
     xs_3 <- x0_3 - diss_plug3
     if (xs_3 < 0) xs_3 <- 0
-    cs_diff3 <- sol - lumen_plug3 / vplug
+    cs_diff3 <- csol - lumen_plug3 / vplug
     rdiss3 <- 0
     if (x0_3 > 0 && xs_3 > 1e-12) {
       rt_3 <- r0 * (xs_3 / x0_3)^(1 / 3)
-      if (rt_3 <= hdl) {
-        rdiss3 <- 3 * dcoef * x0_3^(2 / 3) * xs_3^(1 / 3) / (rho_mg * r0^2) * cs_diff3
+      if (rt_3 <= thickness_diffusion_layer) {
+        rdiss3 <- 3 * diffusion_coefficient * x0_3^(2 / 3) * xs_3^(1 / 3) / (rho_mg * r0^2) * cs_diff3
       } else {
-        rdiss3 <- 3 * dcoef * x0_3^(1 / 3) * xs_3^(2 / 3) / (rho_mg * hdl * r0) * cs_diff3
+        rdiss3 <- 3 * diffusion_coefficient * x0_3^(1 / 3) * xs_3^(2 / 3) / (rho_mg * thickness_diffusion_layer * r0) * cs_diff3
       }
     }
 

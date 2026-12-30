@@ -25,7 +25,7 @@ Hyland_2009_midazolam_hlm <- function() {
   # role in data-raw/registers/compartments/: this is an enzyme-kinetic incubation, not a
   # body, so there is no depot / central / peripheral structure to map onto.
   paper_specific_compartments <- c("midazolam", "mdzg")
-  paper_specific_parameters <- c("lk_substrateinh")
+  paper_specific_parameters <- c("fold_ks_second_site", "sf_turnover_doubly_bound")
 
   compartmentData <- list(
     midazolam = list(analyte = "midazolam", units = "umol/L", specimen = "administration site", verified = TRUE),
@@ -69,14 +69,14 @@ Hyland_2009_midazolam_hlm <- function() {
     lvmax <- log(445); label("Log maximum catalytic rate at full saturation; per mg protein (pmol/min/mg)")  # Table 4, MDZ HLM: Vmax = 445 +/- 1 pmol min-1 mg-1
     lks <- log(46); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, MDZ HLM: Ks = 46 +/- 5 uM. Called "Km (46 uM)" in the Abstract
     lk_substrateinh <- log(58); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, MDZ HLM: Ki = 58 +/- 6 uM
-    alpha <- 18.3; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, MDZ HLM: a = 18.3 +/- 0.0007
+    fold_ks_second_site <- 18.3; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, MDZ HLM: a = 18.3 +/- 0.0007
     hill <- 2.3; label("Hill coefficient, the slope of the allosteric effect (unitless)")  # Table 4, MDZ HLM: n = 2.3 +/- 0.05
 
     # beta is the turnover-rate modifying factor: the catalytic rate of the
     # doubly-occupied enzyme relative to the singly-occupied enzyme, so
     # Vmax * beta is the residual rate the curve decays to at saturating
     # substrate. It is the one parameter the authors did NOT estimate.
-    beta <- fixed(0.01); label("Turnover rate modifying factor for the doubly-occupied enzyme (unitless)")  # Results, MDZG enzyme kinetics: "initial fitting of the data indicated a very low b value (<0.01), this value was set as a constant of 0.01"
+    sf_turnover_doubly_bound <- fixed(0.01); label("Turnover rate modifying factor for the doubly-occupied enzyme (unitless)")  # Results, MDZG enzyme kinetics: "initial fitting of the data indicated a very low b value (<0.01), this value was set as a constant of 0.01"
 
     # ---- Residual error ---------------------------------------------------
     # The paper reports the fit quality as R-squared = 0.962 (Table 4) and
@@ -132,8 +132,8 @@ Hyland_2009_midazolam_hlm <- function() {
     kin <- k_substrateinh^hill
     sn <- midazolam^hill
 
-    v <- vmax * (sn / ksn + beta * sn * sn / (alpha * ksn * kin)) /
-      (1 + sn / ksn + sn / kin + sn * sn / (alpha * ksn * kin))
+    v <- vmax * (sn / ksn + sf_turnover_doubly_bound * sn * sn / (fold_ks_second_site * ksn * kin)) /
+      (1 + sn / ksn + sn / kin + sn * sn / (fold_ks_second_site * ksn * kin))
 
     # ---- 3. The incubation ------------------------------------------------
     # Initial-rate assay: the 20 min incubation consumes only a small fraction

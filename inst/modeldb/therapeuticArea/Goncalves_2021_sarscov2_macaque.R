@@ -183,7 +183,7 @@ Goncalves_2021_sarscov2_macaque <- function() {
     label("Loss rate of productively infected cells delta, shared across compartments (1/day)") # Table 1: delta = 1.9 1/d (RSE 9%); S4 Text Table B: delta_N = delta_T
 
     # Structural parameters held constant (Methods 'Fixed parameters' and Table 1)
-    lc <- fixed(log(10))
+    lkel_virus <- fixed(log(10))
     label("Free virus clearance rate c (1/day)") # Table 1 and Methods: c = 10 1/d
     f_virus_infectious <- fixed(1e-4)
     label("Fraction of infectious virions mu (fraction)") # Methods, S3 Text Tables B-C, and S8 Text rebuttal: mu = 10^-4 (Table 1 prints 10^-3 as an un-updated carry-over typo)
@@ -229,7 +229,7 @@ Goncalves_2021_sarscov2_macaque <- function() {
     V0_nasopharynx <- exp(lV0_nasopharynx) * inoculum_scale
     V0_trachea <- exp(lV0_trachea) * inoculum_scale
     delta <- exp(ldelta + etaldelta)
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
     k_eclipse_infected <- exp(lk_eclipse_infected)
     T0_nasopharynx <- exp(lT0_nasopharynx)
     T0_trachea <- exp(lT0_trachea)
@@ -242,8 +242,8 @@ Goncalves_2021_sarscov2_macaque <- function() {
     mu_eff <- f_virus_infectious * (1 - imax_f_infectious)
 
     # 3. Derived epidemiological summary quantities (Methods, Eqs. before Eq. 1)
-    R0_nasopharynx <- beta_nasopharynx_eff * p_nasopharynx_eff * T0_nasopharynx * mu_eff / (c * delta)
-    R0_trachea <- beta_trachea_eff * p_trachea_eff * T0_trachea * mu_eff / (c * delta)
+    R0_nasopharynx <- beta_nasopharynx_eff * p_nasopharynx_eff * T0_nasopharynx * mu_eff / (kel_virus * delta)
+    R0_trachea <- beta_trachea_eff * p_trachea_eff * T0_trachea * mu_eff / (kel_virus * delta)
     burst_size_nasopharynx <- p_nasopharynx_eff / delta
     burst_size_trachea <- p_trachea_eff / delta
 
@@ -252,15 +252,15 @@ Goncalves_2021_sarscov2_macaque <- function() {
     d/dt(target_nasopharynx) <- -beta_nasopharynx_eff * target_nasopharynx * virus_nasopharynx
     d/dt(eclipse_nasopharynx) <- beta_nasopharynx_eff * target_nasopharynx * virus_nasopharynx - k_eclipse_infected * eclipse_nasopharynx
     d/dt(infected_nasopharynx) <- k_eclipse_infected * eclipse_nasopharynx - delta * infected_nasopharynx
-    d/dt(virus_nasopharynx) <- p_nasopharynx_eff * infected_nasopharynx * mu_eff - c * virus_nasopharynx
-    d/dt(virus_ni_nasopharynx) <- p_nasopharynx_eff * infected_nasopharynx * (1 - mu_eff) - c * virus_ni_nasopharynx
+    d/dt(virus_nasopharynx) <- p_nasopharynx_eff * infected_nasopharynx * mu_eff - kel_virus * virus_nasopharynx
+    d/dt(virus_ni_nasopharynx) <- p_nasopharynx_eff * infected_nasopharynx * (1 - mu_eff) - kel_virus * virus_ni_nasopharynx
 
     # Tracheal compartment
     d/dt(target_trachea) <- -beta_trachea_eff * target_trachea * virus_trachea
     d/dt(eclipse_trachea) <- beta_trachea_eff * target_trachea * virus_trachea - k_eclipse_infected * eclipse_trachea
     d/dt(infected_trachea) <- k_eclipse_infected * eclipse_trachea - delta * infected_trachea
-    d/dt(virus_trachea) <- p_trachea_eff * infected_trachea * mu_eff - c * virus_trachea
-    d/dt(virus_ni_trachea) <- p_trachea_eff * infected_trachea * (1 - mu_eff) - c * virus_ni_trachea
+    d/dt(virus_trachea) <- p_trachea_eff * infected_trachea * mu_eff - kel_virus * virus_trachea
+    d/dt(virus_ni_trachea) <- p_trachea_eff * infected_trachea * (1 - mu_eff) - kel_virus * virus_ni_trachea
 
     # 5. Initial conditions at infection (t = 0; Methods and S2 Text)
     target_nasopharynx(0) <- T0_nasopharynx

@@ -132,10 +132,10 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     ldelta <- log(0.391)
     label("Loss rate constant of HCV-infected hepatocytes delta (1/day)")      # Canini 2017 S2 Table: delta = 0.391 /day (RSE 5%), corresponding to t1/2 = 1.77 days
 
-    lc <- log(9.73)
+    lkel_virus <- log(9.73)
     label("Reference plasma virion clearance rate c at age 0 (1/day)")         # Canini 2017 S2 Table: c_pop = 9.73 /day (RSE 21%); individual c_i = c_pop * exp(gamma * age) * exp(eta_c)
 
-    cov_age_c <- 0.00596
+    cov_age_kel_virus <- 0.00596
     label("Exponential effect of age on plasma virion clearance rate c (1/year)") # Canini 2017 S2 Table: gamma = 0.00596 /year (RSE 48%, Wald P = 0.038); verified positive against S3 Table
 
     ltlag_effect <- log(15.4 / 1440)
@@ -159,7 +159,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     # =========================================================================
     etalrbase   ~ log(1 + 0.08^2)             # Canini 2017 S2 Table: V0 IIV = 8% (RSE 8%) on log10 IU/mL scale -> omega^2 = 0.00638
     etaldelta   ~ fixed(log(1 + 0.20^2))      # Canini 2017 S2 Table: delta IIV = 20% (-), held constant per Results text -> omega^2 = 0.03922
-    etalc       ~ log(1 + 0.073^2)            # Canini 2017 S2 Table: c IIV = 7.3% (RSE 87%; text rounds to 7%) -> omega^2 = 0.00531
+    etalkel_virus       ~ log(1 + 0.073^2)            # Canini 2017 S2 Table: c IIV = 7.3% (RSE 87%; text rounds to 7%) -> omega^2 = 0.00531
     etaltlag_effect     ~ log(1 + 1.23^2)             # Canini 2017 S2 Table: tau IIV = 123% (RSE 14%) -> omega^2 = 0.9214
     etalogiteps ~ (0.0005 / (1 - 0.999))^2    # Canini 2017 S2 Table: eps IIV = 0.05% CV (RSE 22%; text '0.5%') -> logit-scale SD 0.50, omega^2 = 0.25
 
@@ -178,7 +178,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     v0_log10 <- exp(lrbase + etalrbase)
     v0       <- 10^v0_log10
     delta    <- exp(ldelta + etaldelta)
-    c_rate   <- exp(lc + cov_age_c * AGE + etalc)
+    c_rate   <- exp(lkel_virus + cov_age_kel_virus * AGE + etalkel_virus)
     tlag_effect      <- exp(ltlag_effect + etaltlag_effect)
     eps      <- expit(logiteps + etalogiteps)
 

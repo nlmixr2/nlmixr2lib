@@ -52,7 +52,7 @@ Structurally, the model is a two-compartment quasi-steady-state (QSS)
 target-mediated drug disposition (TMDD) model with first-order subcutaneous
 absorption (`ka`, bioavailability `F`), linear free-drug clearance (`CL`),
 intercompartmental exchange (`Q`, `Vp`), complex elimination (`ke(P)`), and a
-monotonically declining target synthesis rate `ksyn(t)` decaying from `ksyn0`
+monotonically declining target synthesis rate `ksyn(t)` decaying from `ksyn_target_initial`
 toward `ksyn_inf` at rate `kdes` (`1/year`).
 
 **Relationship to `Yu_2022_ofatumumab`:** A later peer-reviewed publication by
@@ -126,7 +126,7 @@ BLA 125326 SUPPL-70, PDF pp. 350-363):
 | `beta(ke(P), WT70)` | 0.936 (32.1%) | 0.936 | Table 2-1, p. 12 (PDF p. 352) |
 | `beta(ke(P), auto-injector)` | 0.495 (30.3%) | 0.495 | Table 2-1, p. 12 (PDF p. 352) |
 | `R0` (baseline CD20 receptor) | 11.2 nmol/L (3.73%) | `log(1.6688)` mg/L (MW 149 kDa) | Table 2-1, p. 12; MW PDF p. 260 |
-| `ksyn0` (target synth. t=0) | 0.49 nmol/L/day (2.07%) | `log(0.07301)` mg/L/day | Table 2-1, p. 12; MW PDF p. 260 |
+| `ksyn_target_initial` (target synth. t=0) | 0.49 nmol/L/day (2.07%) | `log(0.07301)` mg/L/day | Table 2-1, p. 12; MW PDF p. 260 |
 | `beta(ksyn0, WT70)` | -0.387 (19.4%) | -0.387 | Table 2-1, p. 12 (PDF p. 352) |
 | `beta(ksyn0, IV)` | 1.68 (4.28%) | 1.68 | Table 2-1, p. 12 (PDF p. 352) |
 | `ksyn_inf` (asymptotic synth.) | 0.0431 nmol/L/day (16.5%) | `log(0.0064219)` mg/L/day | Table 2-1, p. 12; MW PDF p. 260 |
@@ -135,7 +135,7 @@ BLA 125326 SUPPL-70, PDF pp. 350-363):
 | `koff` (dissociation rate) | 5.53 /day (fixed) | `fixed(log(5.53))` | Table 2-1, p. 12 (PDF p. 352) |
 | IIV SD: `ka`, `CL`, `kdes` | 0.829, 0.57, 1.09 | `0.829^2`, `0.57^2`, `1.09^2` | Table 2-1, p. 12 (PDF p. 352) |
 | Correlations `(ka, CL, kdes)` | -0.169, 0.802, 0.239 | covariances `rho * sd_i * sd_j` | Table 2-1, p. 12 (PDF p. 352) |
-| IIV SD: `F`, `Q`, `Vc`, `ke(P)`, `R0`, `ksyn0` | 0.252, 0.425, 0.2, 1.07, 0.434, 0.159 | squared variances `SD^2` | Table 2-1, p. 12 (PDF p. 352) |
+| IIV SD: `F`, `Q`, `Vc`, `ke(P)`, `R0`, `ksyn_target_initial` | 0.252, 0.425, 0.2, 1.07, 0.434, 0.159 | squared variances `SD^2` | Table 2-1, p. 12 (PDF p. 352) |
 | Residual error: `a` (add), `b` (prop) | 0.0322 mg/L, 0.267 | `addSd = 0.0322`, `propSd = 0.267` | Table 2-1, p. 12 (PDF p. 352) |
 | Structural model (2-cmt QSS TMDD, `ksyn(t)`) | n/a | 4 ODE states (`depot`, `central`, `peripheral1`, `target_total`) | Appendix 1 Results, p. 11 (PDF p. 351) |
 
@@ -519,7 +519,7 @@ as.data.frame(nca_w8$result) |>
 
 * **Concentration units and molecular weight conversion.** Central drug mass is
   tracked in `mg` and volumes in `L`, so `Cc = central / Vc` is natively in
-  `mg/L`. The QSS-TMDD target parameters (`R0`, `ksyn0`, `ksyn_inf`, `KD`) are
+  `mg/L`. The QSS-TMDD target parameters (`R0`, `ksyn_target_initial`, `ksyn_inf`, `KD`) are
   tabulated in `nmol/L` (or `nmol/L/day`) in Table 2-1 and converted to
   drug-equivalent `mg/L` using the ofatumumab molecular weight of `149 kDa`
   (`c[mg/L] = c[nmol/L] * 0.149`), citing the FDA BLA 125326 SUPPL-70

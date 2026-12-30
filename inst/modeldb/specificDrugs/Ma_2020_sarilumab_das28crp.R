@@ -122,7 +122,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     lic50  <- log(2.32);  label("Sarilumab concentration at 50% of emax (mg/L)")          # Ma 2020 Table 3, ic50 row (2.32 mg/L)
     lkout  <- log(0.0264);label("First-order loss rate constant kout (1/day)")            # Ma 2020 Table 3, kout row (0.0264 day^-1)
     lplb   <- log(0.991); label("Placebo/background DMARD effect, in sarilumab concentration units (mg/L)") # Ma 2020 Table 3, PLB row (0.991 mg/L)
-    gamma  <- fixed(1);   label("Hill coefficient for the sigmoidal drug effect (unitless)") # Ma 2020 Table 3, gamma row (1 fixed)
+    hill  <- fixed(1);   label("Hill coefficient for the sigmoidal drug effect (unitless)") # Ma 2020 Table 3, gamma row (1 fixed)
 
     # Continuous-covariate exponents on BASE (power form; paper narrative describes
     # small effects for each covariate, clinically not meaningful per Ma 2020).
@@ -224,7 +224,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     #    placebo PLB: CeffP = Cc + PLB (Ma 2020 Fig. 1 caption equation).
     # ------------------------------------------------------------------
     CeffP <- Cc + PLB
-    Eff   <- emax * CeffP^gamma / (ic50^gamma + CeffP^gamma)
+    Eff   <- emax * CeffP^hill / (ic50^hill + CeffP^hill)
 
     das28(0)  <- rbase
     d/dt(das28) <- kin * (1 - Eff) - kout * das28

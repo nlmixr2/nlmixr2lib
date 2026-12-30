@@ -82,9 +82,9 @@ ParraGuillen_2021_V937_invitro <- function() {
   paper_specific_compartments <- c("uTC", "iTC", "VLEC")
 
   ini({
-    alpha <- 208
+    n_burst <- 208
     label("Infectious virions released per infected cell over its life span (TCID50/cells)") # Table 2 (alpha = 208, RSE 27.2%)
-    beta <- 0.489e-8
+    beta_inf <- 0.489e-8
     label("Second-order viral infectivity rate constant (1/(TCID50*h))") # Table 2 (beta = 0.489e-8 1/TCID50/h, RSE 32%)
     delta <- 55
     label("First-order death (lysis) rate of infected cells (1/h)") # Table 2 (delta invitro = 55 1/h for RD-ICAM-1 and SK-Mel-28, RSE 60.7%; override to 332 for ME4405)
@@ -101,19 +101,19 @@ ParraGuillen_2021_V937_invitro <- function() {
     WELL_VOL <- 3 # mL per well (6-well plate)
 
     # Second-order infection flux consuming virus and uninfected cells.
-    infect <- beta * uTC * VLEC
+    infect <- beta_inf * uTC * VLEC
 
     # ODEs (eqs 1-3). In vitro lambda and kvir are fixed to zero, so their terms
     # vanish; they are kept explicit to document the assumed-negligible processes.
     d/dt(uTC) <- kgrow_net_tumour * uTC - infect
     d/dt(iTC) <- infect - delta * iTC
-    d/dt(VLEC) <- -infect + delta * alpha * iTC - kvir * VLEC
+    d/dt(VLEC) <- -infect + delta * n_burst * iTC - kvir * VLEC
 
     # Seeded cells at confluence; virus enters VLEC as the administered dose.
     uTC(0) <- 1.2e6
 
     # Total viral load = free + intracellular virus, per well volume (TCID50/mL).
-    viral_load <- (VLEC + alpha * iTC) / WELL_VOL
+    viral_load <- (VLEC + n_burst * iTC) / WELL_VOL
     viral_load ~ lnorm(expSd_viral_load)
   })
 }

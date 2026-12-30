@@ -173,7 +173,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     label("kdeath -- first-order death rate constant of infected host cells (1/h)")
     # Table 1 row 4: MST_Infected = 1/k_death = 70.5 h (RSE 8.92 percent) -> k_death = 1/70.5 1/h.
 
-    lklossvirus   <- fixed(log(1 / 14.3))
+    lkdeg_virus   <- fixed(log(1 / 14.3))
     label("klossvirus -- first-order loss rate constant for extracellular virus (1/h)")
     # Table 1 row 5: MST_Virus = 1/k_loss,virus = 14.3 h (RSE 10.4 percent) -> k_loss = 1/14.3 1/h.
 
@@ -270,7 +270,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     ksyn        <- exp(lksyn)
     ktr         <- exp(lktr)
     kdeath      <- exp(lkdeath)
-    klossvirus  <- exp(lklossvirus)
+    kdeg_virus  <- exp(lkdeg_virus)
     ic50_fav    <- exp(lic50_fav)
     ic50_rbv    <- exp(lic50_rbv)
     ic50_ifn    <- exp(lic50_ifn)
@@ -344,7 +344,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
       (kdeath + k_cytotox) * vi4
     d/dt(vi5)        <-  ktr * (vi4 * inh - vi5) -
       (kdeath + k_cytotox) * vi5
-    d/dt(vextra)     <-  ktr * vi5 - klossvirus * vextra
+    d/dt(vextra)     <-  ktr * vi5 - kdeg_virus * vextra
 
     # ================================================================
     # 5. Observation: log10 PFU/mL of extracellular virus.

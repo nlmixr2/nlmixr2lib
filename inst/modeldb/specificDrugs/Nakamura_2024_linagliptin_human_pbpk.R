@@ -715,7 +715,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkp_skin_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of skin 0.726
     lkp_spleen_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of spleen 1.366512
     lkp_thymus_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of thymus 1.188825
-    fgut <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S2 free fraction in enterocyte 0.232
+    fu_enterocyte <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S2 free fraction in enterocyte 0.232
     fu_alb <- fixed(0.227); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S2 free fraction of 2nd binding protein (not saturable) 0.227
     hct <- fixed(0.44); label("Haematocrit (unitless)")  # Table S2 bloodcell plasma volume ratio, hematocrit 0.44
     lkbile <- fixed(log(0.605)); label("Biliary transit rate constant (1/h)")  # Table S2 biliary transit rate constant 0.605
@@ -944,7 +944,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   Qduode_muc*Alung/Vl/Kpl*bpr -
   Qduode_muc*Amucosal_blood1/Vmucosal_blood1 +
-  fgut*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte -
+  fu_enterocyte*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte -
   (fu_alb/bpr)*PSdifentBE*fdif_duodenum*Amucosal_blood1/Vmucosal_blood1
   
   d/dt(AsDPP4c_mucosal_blood1) <- +kon*AsDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fu_alb -
@@ -960,11 +960,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_mucosal_blood1
   
   
-  d/dt(Aduodenum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte +
+  d/dt(Aduodenum_enterocyte) <- -fu_enterocyte*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte +
   (fu_alb/bpr)*PSdifentBE*fdif_duodenum*Amucosal_blood1/Vmucosal_blood1 +
   LR*PSdifentBE*fdif_duodenum*Aduodenum_lumen/Vduodenum_lumen -
-  fgut*VmaxPgp*fpgp_duodenum/(KmPgp+fgut*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte -
-  fgut*ar*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
+  fu_enterocyte*VmaxPgp*fpgp_duodenum/(KmPgp+fu_enterocyte*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte -
+  fu_enterocyte*ar*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
   
   
   d/dt(Aduodenum_lumen) <- -kon*AtDPP4f_duodenum_lumen*Aduodenum_lumen/Vduodenum_lumen +
@@ -973,8 +973,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   kbile*Aehc_3 -
   gi_motility_factor*kfeces_duodenum*Aduodenum_lumen -
   LR*PSdifentBE*fdif_duodenum*Aduodenum_lumen/Vduodenum_lumen +
-  fgut*VmaxPgp*fpgp_duodenum/(KmPgp+fgut*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte +
-  fgut*ar*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
+  fu_enterocyte*VmaxPgp*fpgp_duodenum/(KmPgp+fu_enterocyte*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte +
+  fu_enterocyte*ar*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
   
   d/dt(AtDPP4c_duodenum_lumen) <- +kon*AtDPP4f_duodenum_lumen*Aduodenum_lumen/Vduodenum_lumen -
   koff*AtDPP4c_duodenum_lumen
@@ -991,7 +991,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   Qjeju_muc*Alung/Vl/Kpl*bpr -
   Qjeju_muc*Amucosal_blood2/Vmucosal_blood2 +
-  fgut*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte -
+  fu_enterocyte*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte -
   (fu_alb/bpr)*PSdifentBE*fdif_jejunum*Amucosal_blood2/Vmucosal_blood2
   
   d/dt(AsDPP4c_mucosal_blood2) <- +kon*AsDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fu_alb -
@@ -1007,11 +1007,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_mucosal_blood2
   
   
-  d/dt(Ajejunum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte +
+  d/dt(Ajejunum_enterocyte) <- -fu_enterocyte*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte +
   (fu_alb/bpr)*PSdifentBE*fdif_jejunum*Amucosal_blood2/Vmucosal_blood2 +
   LR*PSdifentBE*fdif_jejunum*Ajejunum_lumen/Vjejunum_lumen -
-  fgut*VmaxPgp*fpgp_jejunum/(KmPgp+fgut*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte -
-  fgut*ar*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
+  fu_enterocyte*VmaxPgp*fpgp_jejunum/(KmPgp+fu_enterocyte*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte -
+  fu_enterocyte*ar*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
   
   
   d/dt(Ajejunum_lumen) <- -kon*AtDPP4f_jejunum_lumen*Ajejunum_lumen/Vjejunum_lumen +
@@ -1020,8 +1020,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   gi_motility_factor*kfeces_duodenum*Aduodenum_lumen -
   gi_motility_factor*kfeces_jejunum*Ajejunum_lumen -
   LR*PSdifentBE*fdif_jejunum*Ajejunum_lumen/Vjejunum_lumen +
-  fgut*VmaxPgp*fpgp_jejunum/(KmPgp+fgut*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte +
-  fgut*ar*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
+  fu_enterocyte*VmaxPgp*fpgp_jejunum/(KmPgp+fu_enterocyte*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte +
+  fu_enterocyte*ar*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
   
   d/dt(AtDPP4c_jejunum_lumen) <- +kon*AtDPP4f_jejunum_lumen*Ajejunum_lumen/Vjejunum_lumen -
   koff*AtDPP4c_jejunum_lumen
@@ -1038,7 +1038,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   Qile_muc*Alung/Vl/Kpl*bpr -
   Qile_muc*Amucosal_blood3/Vmucosal_blood3 +
-  fgut*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte -
+  fu_enterocyte*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte -
   (fu_alb/bpr)*PSdifentBE*fdif_ileum*Amucosal_blood3/Vmucosal_blood3
   
   d/dt(AsDPP4c_mucosal_blood3) <- +kon*AsDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fu_alb -
@@ -1054,11 +1054,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_mucosal_blood3
   
   
-  d/dt(Aileum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte +
+  d/dt(Aileum_enterocyte) <- -fu_enterocyte*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte +
   (fu_alb/bpr)*PSdifentBE*fdif_ileum*Amucosal_blood3/Vmucosal_blood3 +
   LR*PSdifentBE*fdif_ileum*Aileum_lumen/Vileum_lumen -
-  fgut*VmaxPgp*fpgp_ileum/(KmPgp+fgut*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte -
-  fgut*ar*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte
+  fu_enterocyte*VmaxPgp*fpgp_ileum/(KmPgp+fu_enterocyte*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte -
+  fu_enterocyte*ar*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte
   
   
   d/dt(Aileum_lumen) <- -kon*AtDPP4f_ileum_lumen*Aileum_lumen/Vileum_lumen +
@@ -1067,8 +1067,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   gi_motility_factor*kfeces_jejunum*Ajejunum_lumen -
   gi_motility_factor*kfeces_ileum*Aileum_lumen -
   LR*PSdifentBE*fdif_ileum*Aileum_lumen/Vileum_lumen +
-  fgut*VmaxPgp*fpgp_ileum/(KmPgp+fgut*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte +
-  fgut*ar*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte
+  fu_enterocyte*VmaxPgp*fpgp_ileum/(KmPgp+fu_enterocyte*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte +
+  fu_enterocyte*ar*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte
   
   d/dt(AtDPP4c_ileum_lumen) <- +kon*AtDPP4f_ileum_lumen*Aileum_lumen/Vileum_lumen -
   koff*AtDPP4c_ileum_lumen

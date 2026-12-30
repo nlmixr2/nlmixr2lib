@@ -105,7 +105,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | `aptt_slope` | -0.259 | -0.259 fixed | Table 1 Step III (AAT) / Table 2 |
 | `aptt_int` (s) | 18.9 | 28 fixed | Table 1 Step III (AAI) / Table 2 (refs 19, 20) |
 | `visf` (mL/kg) | 210 | 223 | Table 1 / Table 2 physiological values |
-| `kp` | 0.4 | 0.4 | Table 1 / Table 2 |
+| `f_isf_available` | 0.4 | 0.4 | Table 1 / Table 2 |
 | `v_plasma` (mL/kg) | 44.9 | 37.1 | Table 1 / Table 2 |
 | `vlymph` (mL/kg) | 89.7 | 74.3 | Table 1 / Table 2 |
 | `q_lymph_total` (mL/h/kg) | 3.51 | 1.73 | Table 1 / Table 2 |

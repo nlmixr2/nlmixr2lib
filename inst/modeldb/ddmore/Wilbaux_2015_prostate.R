@@ -162,7 +162,7 @@ Wilbaux_2015_prostate <- function() {
     # as `k0_ind = k0 + etak0` and `lag5_ind = lag5 + etalag5` (plain
     # addition, no exp()). The published CV% column uses CV = SD/typical,
     # e.g. K0: sqrt(1430)/308 ~ 0.123 = 12% CV.
-    k0   <- 308;  label("Typical CTC zero-order production rate constant K0; per AU -- linear-scale ini parameter; etak0 is additive in model() (cells/day)")  # .lst FINAL TH11 = 3.08E+02; paper Table 1 K0 = 308
+    kin_ctc   <- 308;  label("Typical CTC zero-order production rate constant K0; per AU -- linear-scale ini parameter; etak0 is additive in model() (cells/day)")  # .lst FINAL TH11 = 3.08E+02; paper Table 1 K0 = 308
     lag5 <- 57.7; label("Typical CTC cell lifespan LS; shared as the lag time on the chemo / hormo / latent-variable lagged-copy compartments -- linear-scale ini parameter; etalag5 is additive in model() (day)") # .lst FINAL TH12 = 5.77E+01; paper Table 1 LS = 58
 
     # --- Negative-binomial overdispersion (AU, dimensionless) ---
@@ -207,7 +207,7 @@ Wilbaux_2015_prostate <- function() {
 
     # BLOCK(2) on ETA(11), ETA(12) -- additive (linear-scale) IIV on K0
     # and LS. Variances are in (CTC*day/AU)^2 and day^2.
-    etak0 + etalag5 ~ c(1430, 294, 61.9)  # OMEGA(11,11), OMEGA(12,11), OMEGA(12,12)
+    etakin_ctc + etalag5 ~ c(1430, 294, 61.9)  # OMEGA(11,11), OMEGA(12,11), OMEGA(12,12)
 
     # Diagonal $OMEGA on ETA(13) -- log-scale IIV on OVDP.
     etalovdp ~ 2.25  # OMEGA(13,13)
@@ -255,7 +255,7 @@ Wilbaux_2015_prostate <- function() {
     kinpsa    <- exp(lkinpsa + etalkinpsa)
     koutpsa   <- exp(lkoutpsa + etalkoutpsa)
     psa0      <- exp(lpsa0   + etalpsa0)
-    k0_ind    <- k0   + etak0                   # additive ETA on linear scale
+    kin_ctc_ind    <- kin_ctc   + etakin_ctc                   # additive ETA on linear scale
     lag5_ind  <- lag5 + etalag5                 # additive ETA on linear scale
     ovdp      <- exp(lovdp + etalovdp)
     sd_log_psa        <- exp(lsd_log_psa)                       # no IIV (OMEGA fix at 1e-7)
@@ -311,8 +311,8 @@ Wilbaux_2015_prostate <- function() {
     # The simulated dataset issues an AMT = 1 dose to CMT 4 at t = 0;
     # the bioavailability multiplier scales it to the steady-state
     # initial population.
-    d/dt(ctc) <- k0_ind * latent_tumor - k0_ind * latent_tumor_d_eff
-    f(ctc)    <- k0_ind * lag5_ind
+    d/dt(ctc) <- kin_ctc_ind * latent_tumor - kin_ctc_ind * latent_tumor_d_eff
+    f(ctc)    <- kin_ctc_ind * lag5_ind
 
     # CMT 5: lagged chemotherapy K-PD compartment. Same K-PD dynamics
     # as chemo, but doses arrive lag-shifted by lag5_ind. The simulated

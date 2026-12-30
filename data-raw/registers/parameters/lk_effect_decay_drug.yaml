@@ -1,0 +1,14 @@
+names:
+- lk_effect_decay_drug
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lk_effect_decay_drug: Log scale. Rate constant of the waning of the drug effect on tumour shrinkage over time.
+example_models:
+- Netterberg_2019_atezolizumab_il18_tgi.R
+- Netterberg_2020_atezolizumab_os_aad.R
+- Netterberg_2020_atezolizumab_os_c2yasot.R
+- Netterberg_2020_atezolizumab_os_c2ye.R
+- Netterberg_2020_atezolizumab_os_c5mald.R
+gloss: decay rate of the drug effect on tumour shrinkage
+section: Parameters shared within one model lineage

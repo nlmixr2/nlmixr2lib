@@ -75,7 +75,7 @@ table collects them.
 | `cov_trt_antipdl1_kexh` (gamma_ICI) | 11.9 | Table 2 (RSE 32%) |
 | `rbase_rim` (P0), `kcap_rim` (K) | 2.4 mm, fixed | Table 2 (literature, ref 36); Code S1 `A_0(1) = 2.4` |
 | `kkill_cd8`, `kptq` (KPT, KPTQ) | 0.001 1/(cell day), fixed | Table 2 (literature, ref 21) |
-| `kr` (KR) | 0.1 mm, fixed | Table 2 (assumed, footnote b) |
+| `km_core_rim_transfer` (KR) | 0.1 mm, fixed | Table 2 (assumed, footnote b) |
 | `kin_apc_cells` (K_phiA) | 0.001, fixed | Table 2 (assumed, footnote a) |
 | `kout_apc_cells` (K_Aphi) | 0.648 1/day, fixed | Table 2 (ref 37); Code S1 `KDTL = 0.027*24` |
 | `kact_cd8` (K_AT) | 9.12 1/day, fixed | Table 2 (ref 37); Code S1 `KDLCD8 = 0.38*24` |

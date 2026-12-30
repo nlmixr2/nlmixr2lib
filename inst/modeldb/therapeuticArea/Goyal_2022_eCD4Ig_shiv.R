@@ -49,7 +49,6 @@ Goyal_2022_eCD4Ig_shiv <- function() {
 
   paper_specific_parameters <- c(
     "ktb",
-    "kel",
     "kbd",
     "km_ada_elimination",
     "rd",
@@ -142,7 +141,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
 
   ini({
     # --- eCD4Ig PK (infected-animal typical values, Table S7) ---
-    kbt <- fixed(0.63)
+    k12 <- fixed(0.63)
     label("Blood-to-tissue transfer rate kbt (1/day)") # Table S7: kbt = 0.63
     ktb <- fixed(0.25)
     label("Tissue-to-blood transfer rate ktb, infected (1/day)") # Table S7: ktb = 0.25 (infected)
@@ -168,7 +167,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("Target-cell production rate lambdaT (cells/uL/day)") # Table S9 median: lambda_T = 2.99e3
     dT <- fixed(0.1)
     label("Target-cell death rate dT (1/day)") # Table S9: d_T = 0.1 (estimated)
-    beta <- fixed(0.9e-5)
+    beta_inf <- fixed(0.9e-5)
     label("Viral infectivity beta (uL/virions/day)") # Table S9 median: beta = 0.9e-5
     k_eclipse_productive <- fixed(1)
     label("Eclipse-to-productive maturation rate a (1/day)") # Table S9: a = 1 (fixed)
@@ -221,15 +220,15 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     # eCD4Ig PK (ADA on/off switch r(t) = 0 for t < tau else rd)
     rt <- rd * (t >= tlag_ada)
     Cc <- central / fb
-    d/dt(central) <- -kbt * central + ktb * peripheral1 -
+    d/dt(central) <- -k12 * central + ktb * peripheral1 -
       kbd * central * ada / (1 + central / (km_ada_elimination * fb)) -
       kel * central
-    d/dt(peripheral1) <- kbt * central - ktb * peripheral1
+    d/dt(peripheral1) <- k12 * central - ktb * peripheral1
     d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) - cd * ada
     ada(0) <- lambdad / cd
 
     # Infectivity by phase: primary (default), ART, or post-ATI.
-    betaphase <- beta *
+    betaphase <- beta_inf *
       (artflag * (1 - epsart) + atiflag * betastar + (1 - artflag - atiflag))
     # eCD4Ig neutralization (divides beta) and ADCC (multiplies dI).
     betaeff <- betaphase / (1 + Cc / ec50)

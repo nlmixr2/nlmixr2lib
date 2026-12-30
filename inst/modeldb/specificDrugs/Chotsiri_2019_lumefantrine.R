@@ -55,7 +55,7 @@ Chotsiri_2019_lumefantrine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("age50_cl", "muac_ref", "dose_std")
+  paper_specific_parameters <- c("muac_ref", "dose_std")
 
   compartmentData <- list(
     depot = list(analyte = "lumefantrine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -421,7 +421,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # comparison is unaffected: for the typical 9.62-kg child, doubling
     # the dose gives F x 0.567, i.e. the '43% decrease in bioavailability'
     # quoted by Simeon 2024. See vignette Errata.
-    dose50   <- fixed(3.86) ; label("Per-dose exposure at 50% saturation of absorption (mg/kg)")             # Chotsiri 2019 supplementary methods: theta_Dosage50 fixed to 3.86 mg/kg, from Kloprogge 2018 Table 2
+    fdepot_dose50   <- fixed(3.86) ; label("Per-dose exposure at 50% saturation of absorption (mg/kg)")             # Chotsiri 2019 supplementary methods: theta_Dosage50 fixed to 3.86 mg/kg, from Kloprogge 2018 Table 2
     dose_std <- fixed(120)  ; label("Standard per-dose lumefantrine amount at which the saturation term is inert (mg)") # Chotsiri 2019 Methods, 'Study design': 1 tablet (120 mg lumefantrine) per dose below 15 kg, the band covering essentially the whole cohort
 
     # ---- Pharmacodynamics: time to P. falciparum reinfection --------
@@ -537,7 +537,7 @@ Chotsiri_2019_lumefantrine <- function() {
     eta_fdepot_bc <- (exp(boxcox_fdepot * etalfdepot) - 1) / boxcox_fdepot
     fmuac         <- exp(cov_muac_f * (MUAC / 10 - muac_ref))
     dose_mgkg     <- DOSE / WT
-    fdose         <- (dose50 + dose_std / WT) / (dose50 + dose_mgkg)
+    fdose         <- (fdepot_dose50 + dose_std / WT) / (fdepot_dose50 + dose_mgkg)
     f(depot)      <- exp(lfdepot + eta_fdepot_bc) * fmuac * fdose
 
     # ---- ODE system -------------------------------------------------

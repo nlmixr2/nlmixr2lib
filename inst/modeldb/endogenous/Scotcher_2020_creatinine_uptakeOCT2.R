@@ -177,11 +177,13 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ratio_clint_oct2_oat2", "ratio_clint_mate1_oat2", "ratio_clint_mate2k_oat2")
+
   ini({
     # ---------------------------------------------------------------
     # Creatinine system parameters (Table 1; exact values from the deposited
     # CreatinineModelsWorkspace.mat 'system' vector)
-    rsyn <- fixed(70.8); label("Endogenous creatinine synthesis rate (mg/h)") # Table 1 R_syn 70.8; .mat system(1) 'G' 70.8
+    ksyn_creatinine <- fixed(70.8); label("Endogenous creatinine synthesis rate (mg/h)") # Table 1 R_syn 70.8; .mat system(1) 'G' 70.8
     lvc_creatinine <- fixed(log(43.498635)); label("Creatinine central (reservoir) volume (L)") # Table 1 V_2 43.5; Table S-2 Vc 43.499; .mat system(2) 'Volc' 43.498635
     cl_nonrenal_creatinine <- fixed(0.17); label("Non-renal creatinine clearance (L/h)") # Table 1 CLnonrenal 0.17; .mat system(3)
     gfr <- fixed(7.5); label("Glomerular filtration rate (L/h)") # Table 1 GFR 7.5; .mat system(4)
@@ -212,9 +214,9 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     # CL_int,OCT2 (Eq 10), which acts on the cationic fraction only; times
     # that fraction at pH 7.4 (0.002183) it is the 23.9 L/h of Table 3.
     clint_oat2 <- 20.7714056358; label("OAT2 intrinsic clearance (L/h)") # Table 3 section 3 'uptake OCT2 model' OAT2 20.8; .mat globalMin(1).Theta(2) 20.7714056358
-    ft_oct2 <- fixed(527.17646032); label("Ratio of OCT2 to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(1,1) 527.17646032; x clint_oat2 x cationic fraction = Table 3 OCT2 23.9
-    ft_mate1 <- fixed(0.0075356918798); label("Ratio of MATE1 to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(1,2); x clint_oat2 = Table 3 MATE1 0.157
-    ft_mate2k <- fixed(0.024527657138); label("Ratio of MATE2-K to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(1,3); x clint_oat2 = Table 3 MATE2-K 0.510
+    ratio_clint_oct2_oat2 <- fixed(527.17646032); label("Ratio of OCT2 to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(1,1) 527.17646032; x clint_oat2 x cationic fraction = Table 3 OCT2 23.9
+    ratio_clint_mate1_oat2 <- fixed(0.0075356918798); label("Ratio of MATE1 to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(1,2); x clint_oat2 = Table 3 MATE1 0.157
+    ratio_clint_mate2k_oat2 <- fixed(0.024527657138); label("Ratio of MATE2-K to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(1,3); x clint_oat2 = Table 3 MATE2-K 0.510
 
     # ---------------------------------------------------------------
     # Perpetrator PK (Table S-3; Supplementary Material Section 5, Models 1-3
@@ -374,9 +376,9 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
       (1 - clint_cd / (clint_cd + q_cd))
 
     # --- Transporter intrinsic clearances (Eq 22) ---
-    clint_oct2 <- clint_oat2 * ft_oct2
-    clint_mate1 <- clint_oat2 * ft_mate1
-    clint_mate2k <- clint_oat2 * ft_mate2k
+    clint_oct2 <- clint_oat2 * ratio_clint_oct2_oat2
+    clint_mate1 <- clint_oat2 * ratio_clint_mate1_oat2
+    clint_mate2k <- clint_oat2 * ratio_clint_mate2k_oat2
 
     # --- OCT2: uptake of the cationic fraction of creatinine only (Eqs 7, 10) ---
     f_cation_blood <- 10^(pka_creatinine - ph_blood) / (10^(pka_creatinine - ph_blood) + 1)
@@ -410,7 +412,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     ss_xf <- (ss_m11 * (ss_m22 * ss_r3) -
       ss_m12 * (ss_m21 * ss_r3) +
       ss_r1 * (ss_m21 * ss_m32 - ss_m22 * ss_m31)) / ss_det
-    css_creatinine <- rsyn / (cl_nonrenal_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
+    css_creatinine <- ksyn_creatinine / (cl_nonrenal_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
 
     # --- Creatinine and perpetrator PK ---
     vc_creatinine <- exp(lvc_creatinine)
@@ -531,7 +533,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
 
     # Eqs 12-17 (uptake variant: Eqs S-18 to S-23)
     d/dt(depot_creatinine) <- -ka_creatinine * depot_creatinine
-    d/dt(central_creatinine) <- rsyn + ka_creatinine * depot_creatinine +
+    d/dt(central_creatinine) <- ksyn_creatinine + ka_creatinine * depot_creatinine +
       j_out_pt * f_reab_dt + q_pt * c_blood -
       (cl_nonrenal_creatinine + gfr + q_pt) * c_cent
     d/dt(pt_blood) <- q_pt * c_cent + clpd_mem * c_cell + clpd_para * c_filt -

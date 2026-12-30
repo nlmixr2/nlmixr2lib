@@ -32,7 +32,7 @@ intake.
 
 # Population
 
-Kinetic parameters -- the hepatic elimination rate `kf` and the background daily
+Kinetic parameters -- the hepatic elimination rate `kel_liver` and the background daily
 intake `input` -- were estimated from repeated serum-dioxin measurements in
 Operation Ranch Hand (RH) Vietnam veterans: 277 exposed veterans with three
 samples (1982/1987/1992), plus additional RH and unexposed reference-group
@@ -63,7 +63,7 @@ values are cited to their tables/figures within it.
 | `fliverlean`         | 0.0311 | page 745, liver = 3.11% of lean body mass (ICRP) |
 | `flipadipose`, `flipliver`, `flipother` | 0.8, 0.069, 0.022 | page 745, lipid fractions of adipose / liver / other |
 | `ladj0`              | 7 ppt | page 745/749, initial serum level fixed to 7 ppt |
-| `etakf` (BSV on kf)  | 2.9e-5 (variance) | Table 4 footnote, additive on kf (Eq 18) |
+| `etakel_liver` (BSV on kf)  | 2.9e-5 (variance) | Table 4 footnote, additive on kf (Eq 18) |
 | `expSd`              | 0.259 | Table 4 footnote, sigma2_eps = 0.0671 on log scale; sqrt = 0.259 (25.9% CV) |
 | `d/dt(tcdd)`         | n/a | Equation 1 |
 | `tcdd(0)`            | n/a | Equation 2 |
@@ -216,7 +216,7 @@ weight. With background intake only (`input = 0.1251`, `exposure = 0`) the serum
 level relaxes toward a low steady state; adding the fitted NIOSH occupational
 intake (`exposure = 232.7`, with background re-fit to `input = 0.293`) drives it
 far higher. A small cohort illustrates the between-subject spread from the
-additive variability on `kf`.
+additive variability on `kel_liver`.
 
 ```{r intake}
 set.seed(1998)
@@ -270,9 +270,9 @@ hundreds-of-ppt range reported for exposed NIOSH workers.
   from the scanned tables and figure text (cited in the source-trace table) and
   cross-checked against the abstract, which quotes `kf = 0.022 /day` and
   `input = 0.1251 pg/kg/day`.
-- Between-subject variability on `kf` is modelled as **additive** normal
+- Between-subject variability on `kel_liver` is modelled as **additive** normal
   (`kf(i) = kf + e_kf`, Equation 18), not log-normal, reproducing the paper.
-  With the published variance (SD ~0.0054, ~24% of `kf`) a sampled `kf` is
+  With the published variance (SD ~0.0054, ~24% of `kel_liver`) a sampled `kel_liver` is
   positive well beyond the plausible range; the model does not enforce
   positivity, matching the source.
 - The residual error is additive on the log-transformed concentration

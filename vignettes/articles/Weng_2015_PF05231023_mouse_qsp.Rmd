@@ -79,7 +79,7 @@ collected here.
 | `mw` | 192000 g/mol | Not printed; Fig 5a (see Assumptions) |
 | `ec50_intact` | 0.5 nM | Methods, "KI was set to 0.5 nM" (in vitro pERK EC50) |
 | `ec50_nonly` | 22 nM | Results, "KN was optimized at 22 nM" |
-| `gamma` | 3 days | Results, "gamma was optimized at 3 days" |
+| `time_constant_ogtt_memory` | 3 days | Results, "gamma was optimized at 3 days" |
 | `ogtt_a` | 812.74 | Not printed; set so the model equals the day-3 10 mg/kg SC value of Fig 6a |
 | 16 species x 2 compartments ODEs | -- | Eq 1 (species [1 1 0 1]) generalised as the text describes; S1 Fig a |
 | Intact and N-only pools | -- | Methods, definitions of "intact" and "N-only" |
@@ -99,7 +99,7 @@ collected here.
 | `mw` | 192000 g/mol | Not printed; Fig 5a |
 | `target_total` | 4.15 nM | Methods, receptor complex concentration |
 | `kd_intact` | 0.5 nM | Methods, "set to 0.5 nM based on in vitro hASC measurements" |
-| `kd_nonly`, `beta`, `delta`, `hill_ro`, `energy_expenditure_per_fat` | 94 nM, 1.3, 0.48, 3, 2.3 | Fig 7a table |
+| `kd_nonly`, `pow_overfeeding`, `ec50_receptor_occupancy`, `hill_ro`, `energy_expenditure_per_fat` | 94 nM, 1.3, 0.48, 3, 2.3 | Fig 7a table |
 | `rmr` | 0.86 kJ/(day g FFM) | Methods, reference 23 |
 | `tat_slope`, `tat_int` | 0.46, 9.9 g | Eq 6 |
 | `ed_fat`, `ed_lean` | 39.5, 7.6 kJ/g | Methods, reference 22; Eq 7 and Eq 13 |
@@ -392,7 +392,7 @@ knitr::kable(bind_rows(fig5bd, fig5bd_ref), digits = 2)
 ## Transfer function P(RO) (Fig 7d)
 
 ```{r figure-7d, fig.cap = "Replicates Figure 7d of Weng 2015."}
-p_ro <- function(ro, delta = 0.48, hill_ro = 3) (delta^hill_ro + 1) * ro^hill_ro / (delta^hill_ro + ro^hill_ro)
+p_ro <- function(ro, ec50_receptor_occupancy = 0.48, hill_ro = 3) (ec50_receptor_occupancy^hill_ro + 1) * ro^hill_ro / (ec50_receptor_occupancy^hill_ro + ro^hill_ro)
 ro_grid <- seq(0, 1, by = 0.01)
 ggplot(data.frame(ro = ro_grid, p = p_ro(ro_grid)), aes(ro, p)) +
   geom_line(colour = "blue") +

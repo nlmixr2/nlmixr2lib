@@ -72,7 +72,7 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
     # ----- EGF / EGFR system (paper Table 1, top half) -----
     kon_egf  <- fixed(0.09);    label("EGF-to-EGFR 3D association rate constant (1/(nmol/L)/min)")        # paper Table 1, ref 30
     koff_egf <- fixed(0.24);    label("EGF-EGFR dissociation rate constant (1/min)")                       # paper Table 1, ref 30
-    ke1   <- fixed(0.15);    label("Internalization rate of EGF-bound complex C1 (1/min)")              # paper Table 1, ref 31
+    kint_egf   <- fixed(0.15);    label("Internalization rate of EGF-bound complex C1 (1/min)")              # paper Table 1, ref 31
     height_egfr    <- fixed(90);      label("EGFR extracellular-domain height above membrane; Angstrom (1e-10 m)")        # paper Table 1, ref 32-33
     diff_egfr    <- fixed(2.2e-10); label("EGFR membrane lateral diffusion coefficient (cm^2/s)")              # paper Table 1, ref 32-33; midpoint of 2 - 2.4e-10
 
@@ -105,7 +105,7 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
     # values; structural-model arithmetic uses them directly below.
     kk1on  <- kon_egf
     kk1off <- koff_egf
-    kke1   <- ke1
+    kke1   <- kint_egf
     hh1    <- height_egfr
     DD1    <- diff_egfr
     kk2on  <- kon_ifn

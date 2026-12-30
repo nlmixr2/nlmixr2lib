@@ -90,7 +90,7 @@ Bilous_2019_nsclc_bm_dormancy_patient1 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_formation_metastases", "tdouble", "diam_vis")
+  paper_specific_parameters <- c("lk_formation_metastases", "tdouble", "diam_vis", "pow_tumor_dissemination")
 
   ini({
     # Gompertz calibration of the untreated primary tumor (Materials and
@@ -119,7 +119,7 @@ Bilous_2019_nsclc_bm_dormancy_patient1 <- function() {
     # metastasis sizes (equations 2-5 and the dormancy model).
     lk_formation_metastases <- log(2.00e-12)
     label("Cellular metastatic potential mu; 1/(cell^gamma*day) (not stated)") # Table 2 mu patient 1 = 2.00e-12 cell-1 day-1 (RSE 2.83%)
-    gamma <- fixed(1)
+    pow_tumor_dissemination <- fixed(1)
     label("Exponent of the primary tumor size in the dissemination rate gamma (unitless)") # Table 2 gamma patient 1 = 1 (best of the grid 0, 0.4, 0.5, 2/3, 1; Methods)
     ltau_dorm <- log(133)
     label("Dormancy duration of a newborn brain metastasis tau (day)") # Table 2 tau patient 1 = 133 day (RSE 4.23%)
@@ -167,7 +167,7 @@ Bilous_2019_nsclc_bm_dormancy_patient1 <- function() {
 
     # Equations 2 and 4: dissemination rate d = mu * Sp^gamma and the
     # cumulative number of metastases N(t), each born at one cell.
-    d/dt(metastases) <- k_formation_metastases * tumor^gamma
+    d/dt(metastases) <- k_formation_metastases * tumor^pow_tumor_dissemination
 
     # Dormancy model: f_dorm(t, s) = N(t - t(s) - tau), with t(s) the
     # Gompertz time for a metastasis (same alpha0, beta as the primary
@@ -181,9 +181,9 @@ Bilous_2019_nsclc_bm_dormancy_patient1 <- function() {
     if (t_lag <= 0) {
       dissem_lag <- 0
     } else if (t_lag < td) {
-      dissem_lag <- k_formation_metastases * exp(alpha_gomp / beta_gomp * (1 - exp(-beta_gomp * t_lag)))^gamma
+      dissem_lag <- k_formation_metastases * exp(alpha_gomp / beta_gomp * (1 - exp(-beta_gomp * t_lag)))^pow_tumor_dissemination
     } else {
-      dissem_lag <- k_formation_metastases * (s_diag * exp(p * (t_lag - td) - kkill / res * (1 - exp(-res * (t_lag - td)))))^gamma
+      dissem_lag <- k_formation_metastases * (s_diag * exp(p * (t_lag - td) - kkill / res * (1 - exp(-res * (t_lag - td)))))^pow_tumor_dissemination
     }
     d/dt(metastases_visible) <- dissem_lag
 

@@ -104,7 +104,7 @@ location.
 | Slow integration rate $k_1$ | `lk_int_slow` | `log(0.017)` (SE 0.01) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
 | Long-lived pre-integration loss rate $\delta_{M1}$ | `ldelta_m1` | `fixed(log(0.02))` | 1/day | S1 Text Table C (best AIC = 44.28); Fig 3 caption |
 | Fast integration rate $k$ | `lk_int_fast` | `fixed(log(2.6))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
-| Free virion clearance rate $c$ | `lc` | `fixed(log(23))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
+| Free virion clearance rate $c$ | `lkel_virus` | `fixed(log(23))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
 | Short-lived baseline viral fraction $f_I = V_I(0)/V(0)$ | `f_short` | `fixed(0.98)` | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
 | RTI efficacy $\eta$ | `eff_rti` | `fixed(0.95)` (default RAL+RTI; 0.95 quad; 0 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
 | PI efficacy $\varepsilon$ | `eff_pi` | `fixed(0)` (default RAL+RTI; 0.95 quad; 0 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |

@@ -22,7 +22,8 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     "lsq2",
     "lt_cell_cycle",
     "rind",
-    "tshift"
+    "tshift",
+    "lf_survival_cycling"
   )
 
   units <- list(
@@ -116,7 +117,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     kqp <- fixed(0)
     label("Recycling rate gamma, quiescent to cycling (1/day)") # Additional file 1, sheet 'growth': 'g 0'; Appendix 2 grid value gamma = 0
 
-    lsp <- log(0.071680137771371152)
+    lf_survival_cycling <- log(0.071680137771371152)
     label("Fraction of sensitive cycling cells surviving one AC cycle Sp (fraction)") # Additional file 1, sheet 'drugs': 'Fraction of cells surviving ... proliferant 0.0717'
     lsq <- log(0.83322729063981427)
     label("Fraction of sensitive quiescent cells surviving one AC cycle Sq (fraction)") # Additional file 1, sheet 'drugs': 'quiescent 0.8332'
@@ -149,7 +150,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     v0 <- exp(lrbase_tumor)
     tdoubling_tumor <- exp(ltdoubling_tumor)
     t_cell_cycle <- exp(lt_cell_cycle)
-    sp <- exp(lsp)
+    f_survival_cycling <- exp(lf_survival_cycling)
     sq <- exp(lsq)
     sp2 <- exp(lsp2)
     sq2 <- exp(lsq2)
@@ -171,7 +172,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
 
     # Level III sensitivity shift: cycles given at or after tshift use
     # Sp2 / Sq2.
-    spt <- sp
+    spt <- f_survival_cycling
     sqt <- sq
     if (t >= tshift) {
       spt <- sp2

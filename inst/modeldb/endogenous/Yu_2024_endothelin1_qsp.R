@@ -922,7 +922,8 @@ Yu_2024_endothelin1_qsp <- function() {
     "vm2",
     "receptor_cent_total",
     "receptor_peri_total",
-    "e_ece_biget"
+    "e_ece_biget",
+    "viscosity_tubular_fluid"
   )
 
   ini({
@@ -931,7 +932,7 @@ Yu_2024_endothelin1_qsp <- function() {
     l_dl <- fixed(10); label("L dL (not stated)") # calcNomParams.R line 25: 10
     l_m3 <- fixed(0.001); label("L m3 (not stated)") # calcNomParams.R line 27: 0.001
     viscosity_length_constant <- fixed(1.5e-09); label("viscosity length constant (not stated)") # calcNomParams.R line 35: 1.5e-09
-    gamma <- fixed(1.16667e-05); label("gamma (not stated)") # calcNomParams.R line 36: 1.16667e-05; 'viscosity of tubular fluid'
+    viscosity_tubular_fluid <- fixed(1.16667e-05); label("gamma (not stated)") # calcNomParams.R line 36: 1.16667e-05; 'viscosity of tubular fluid'
     bv_scale_species <- fixed(1); label("BV scale species (unitless)") # calcNomParams.R line 44: 1
     water_intake_species_scale <- fixed(1); label("water intake species scale (unitless)") # calcNomParams.R line 45: 1
     co_scale_species <- fixed(1); label("CO scale species (unitless)") # calcNomParams.R line 46: 1
@@ -2356,7 +2357,7 @@ Yu_2024_endothelin1_qsp <- function() {
     Pc_cd <- pc_cd_mmhg*mmHg_Nperm2_conv
     P_interstitial <- (RIHP + 0.35)*mmHg_Nperm2_conv
 
-    B1 <- (4*tubular_compliance+1)*128*gamma/pi
+    B1 <- (4*tubular_compliance+1)*128*viscosity_tubular_fluid/pi
     mean_cd_water_flow <- (water_in_CD-water_out_CD)/2
     B2_cd <- (Pc_cd^(4*tubular_compliance))/(dc_cd^4)
     P_in_cd <- (0^(4*tubular_compliance+1)+B1*B2_cd*(mean_cd_water_flow/1e3)*l_cd)^(1/(4*tubular_compliance+1))

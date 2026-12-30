@@ -88,7 +88,7 @@ Vasalou_2023_dendriticNanoparticle_mouse <- function() {
     q_liver_blood    <- fixed(9.12)          ; label("Liver to blood flow rate QBL,o (L/h/kg)")                 # S3 QPLO_mouse; Table 4 = 9.1 (physiological)
     q_blood_spleen      <- fixed(0.744)         ; label("Blood/spleen flow rate QBS (L/h/kg)")                     # S3 QPS_mouse = 14.88/1000/0.02; Table 4 = 0.74
     bmaxl    <- fixed(49.649)        ; label("Max binding capacity in liver BmaxL (ng/mL)")             # S3 BMAXL_mouse; Table 4 = 49.6
-    kdl      <- fixed(0.59915)       ; label("Dissociation constant in liver KDL (ng/mL)")              # S3 KDL; Table 4 = 0.6
+    kd_liver      <- fixed(0.59915)       ; label("Dissociation constant in liver KDL (ng/mL)")              # S3 KDL; Table 4 = 0.6
     kns_liver       <- fixed(0.75973)       ; label("Non-specific binding in liver PL (unitless)")             # S3 PTL_mouse; Table 4 = 0.76
     bmaxs    <- fixed(125.91)        ; label("Max binding capacity in spleen BmaxS (ng/mL)")            # S3 BMAXS_mouse; Table 4 = 125.9
     kds      <- fixed(0.63238)       ; label("Dissociation constant in spleen KDS (ng/mL)")             # S3 KDS; Table 4 = 0.63
@@ -155,7 +155,7 @@ Vasalou_2023_dendriticNanoparticle_mouse <- function() {
 
     # Saturable tissue/blood partition coefficients of the released API
     # (paper Eqs 12 and 13; S3 File KPL / KPS).
-    kbl <- bmaxl / (cb_rel + kdl) + kns_liver
+    kbl <- bmaxl / (cb_rel + kd_liver) + kns_liver
     kbs <- bmaxs / (cb_rel + kds) + ps
 
     # ==================================================================

@@ -131,7 +131,7 @@ McCune_2014_busulfan <- function() {
     # fit (Methods 'Group parameter model'; Table 2 footnote b).
     ffat_cl <- fixed(0.509)
     label("Fraction of fat mass contributing to NFM for CL and Q (unitless)") # Table 2 FFATCL = 0.509 (RSE 42.8%)
-    ffat_vc <- fixed(0.203)
+    ffat_v <- fixed(0.203)
     label("Fraction of fat mass contributing to NFM for V1 and V2 (unitless)") # Table 2 FFATV = 0.203 (RSE 51.6%)
 
     # Sigmoid maturation of clearance on postmenstrual age (Equation 5).
@@ -223,7 +223,7 @@ McCune_2014_busulfan <- function() {
     # Parameter-specific normal fat mass (Equation 2). Q shares the clearance
     # NFM (Table 2 units 'L/h/62kg NFM CL'); V2 shares the volume NFM.
     nfm_cl <- ffm + ffat_cl * (WT - ffm)
-    nfm_v <- ffm + ffat_vc * (WT - ffm)
+    nfm_v <- ffm + ffat_v * (WT - ffm)
 
     # Allometric size (Equation 4), theory-based exponents fixed to 3/4 for CL
     # and Q and 1 for V1 and V2 (Methods before Equation 4), referenced to the

@@ -185,7 +185,7 @@ Desai_2024_crisprCas9_human <- function() {
     koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex; literature value from Harwood 1997 (1/h)")     # Table 2
     fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP; literature value from Mager 2012 (unitless)")   # Table 2
     fu_rna <- fixed(0.15); label("Plasma free fraction of sgRNA and mRNA; literature value from Ayyar 2021 (unitless)")  # Table 2
-    ktrans <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, human footnote c
+    ktranslation <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, human footnote c
 
     # ---------------------------------------------------------------
     # TTR pharmacodynamics (NTLA-2001) -- Table 2, Human column.
@@ -479,7 +479,7 @@ Desai_2024_crisprCas9_human <- function() {
       ll * (1 - sigma_v) * c_mrna_livervas +
       krelease * vliverinter * c_lnp_liverinter -
       ll * (1 - sigma_l) * c_mrna_liverinter -
-      ktrans * vliverinter * c_mrna_liverinter
+      ktranslation * vliverinter * c_mrna_liverinter
 
     d/dt(mrna_rem) <-
       qt * c_mrna_plasma - (qt - lt) * c_mrna_rem -
@@ -497,7 +497,7 @@ Desai_2024_crisprCas9_human <- function() {
       koff_rnp * vliverinter * c_rnp
 
     d/dt(cas9) <-
-      ktrans * vliverinter * c_mrna_liverinter +
+      ktranslation * vliverinter * c_mrna_liverinter +
       koff_rnp * vliverinter * c_rnp -
       kon_rnp * c_sgrna_cell * c_cas9 * vliverinter
 

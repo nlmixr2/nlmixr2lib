@@ -100,7 +100,7 @@ Every `ini()` value is carried with an in-file comment in
 | PFS | `mu_pfs_int` | 0.466 | 0.0477 | Table 3, row "Intercept" |
 | PFS | `cov_dcr_mu_pfs` | 1.378 | 0.0525 | Table 3, row "DCR" |
 | PFS | `cov_bev_mu_pfs` | 0.232 | 0.0429 | Table 3, row "Bevacizumab" |
-| PFS | `lsigma_pfs` | -0.641 | 0.0282 | Table 3, row "Log (scale)" |
+| PFS | `lsd_log_time_pfs` | -0.641 | 0.0282 | Table 3, row "Log (scale)" |
 | both | AFT log-normal form, `survreg` | n/a | | Methods, "Survival Model Development"; Results, "Overall Survival Model" and "PFS Model" |
 | both | Week-8 DCR definition (CR + PR + SD vs PD) | n/a | | Methods, "Response Metrics" |
 | both | Albumin dichotomy at 3.5 g/dL; ECOG dichotomy at 1 | n/a | | Methods, "Patient Characteristics" |
@@ -253,7 +253,7 @@ stopifnot(
   max(abs(sim_pfs$median_pfs - exp(sim_pfs$mu_pfs))) < 1e-10,
   max(abs(sim_pfs$cumhazard_pfs + log(sim_pfs$sur_pfs))) < 1e-8,
   max(abs(sim_pfs$sur_pfs -
-          (1 - pnorm((log(sim_pfs$time) - sim_pfs$mu_pfs) / sim_pfs$sigma_pfs)))) < 1e-6
+          (1 - pnorm((log(sim_pfs$time) - sim_pfs$mu_pfs) / sim_pfs$sd_log_time_pfs)))) < 1e-6
 )
 
 med_pfs <- sim_pfs |> dplyr::distinct(RESP_DCR, DRUG_BEV, median_pfs)
@@ -509,7 +509,7 @@ mixture_median <- function(mus, sigma, w) {
 }
 
 sigma_os  <- exp(-0.370)
-sigma_pfs <- exp(-0.641)
+sd_log_time_pfs <- exp(-0.641)
 
 arm_medians <- arms |>
   dplyr::rowwise() |>
@@ -520,7 +520,7 @@ arm_medians <- arms |>
     median_os  = mixture_median(1.855 + 0.939 * c(1, 1, 0, 0) - 0.270 * c(0, 1, 0, 1),
                                 sigma_os, w),
     median_pfs = mixture_median(0.466 + 1.378 * c(1, 1, 0, 0) + 0.232 * bev,
-                                sigma_pfs, w)
+                                sd_log_time_pfs, w)
   ) |>
   dplyr::ungroup() |>
   dplyr::select(-w)

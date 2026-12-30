@@ -214,7 +214,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     lvc <- log(0.084); label("ADC central volume V1ADC (L/kg)") # Table 1: 0.084 (7.3%)
     lvp <- log(0.051); label("ADC peripheral volume V2ADC (L/kg)") # Table 1: 0.051 (5.2%)
     lkdec <- log(0.323); label("Non-specific deconjugation rate KdecP (1/day)") # Table 1: 0.323 (8.8%)
-    dar0 <- fixed(4); label("Initial average drug-to-antibody ratio DAR(0) (unitless)") # Section 2.2: 'average drug: antibody ratio (DAR) of ~4'
+    mdar <- fixed(4); label("Initial average drug-to-antibody ratio DAR(0) (unitless)") # Section 2.2: 'average drug: antibody ratio (DAR) of ~4'
 
     # ---- Plasma PK of unconjugated MMAE (Table 1, fixed from ref [11]) ----
     lcl_mmae <- fixed(log(18.40)); label("MMAE systemic clearance CLDrug (L/day/kg)") # Table 1: 18.40 [11]
@@ -396,7 +396,7 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     d/dt(tumor4) <- (tumor3 - tumor4) / mtt_damaged
 
     # ---- initial conditions ----
-    dar(0) <- dar0
+    dar(0) <- mdar
     tumor1(0) <- TUM_VOL
 
     # ---- outputs (nM unless noted) ----

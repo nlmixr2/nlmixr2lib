@@ -323,7 +323,7 @@ Riggs_2014_empagliflozin <- function() {
     lgamma_base    <- log(5.31); label("Exponent gamma_base of (FPG/8) in the UGE baseline term (unitless)")        # Table 2 theta_13 = 5.31 (5.22 pct RSE)
     lf_gamma_base_c <- log(1.16); label("Multiplicative factor on gamma_base for study C; log scale (unitless)")   # Table 2 theta_17 = 1.16 (118 pct RSE)
 
-    lumax    <- log(121)  ; label("Maximal drug-related 24 h UGE increase Umax (g/day)")            # Table 2 theta_10 = 121 (1.04 pct RSE)
+    lemax_uge    <- log(121)  ; label("Maximal drug-related 24 h UGE increase Umax (g/day)")            # Table 2 theta_10 = 121 (1.04 pct RSE)
     lf_umax_c <- log(1.11); label("Multiplicative factor on Umax for study C; log scale (unitless)")               # Table 2 theta_14 = 1.11 (177 pct RSE)
 
     lustim50    <- log(0.590); label("Ustim50: value of FPG * STIM giving half of Umax (mmol/L)")        # Table 2 theta_11 = 0.590 (69.8 pct RSE)
@@ -462,7 +462,7 @@ Riggs_2014_empagliflozin <- function() {
                       lf_uge_base_c * STUDY_EMPA_C +
                       etaluge_base)
     gamma_base <- exp(lgamma_base + lf_gamma_base_c * STUDY_EMPA_C)
-    umax       <- exp(lumax       + lf_umax_c       * STUDY_EMPA_C)
+    emax_uge       <- exp(lemax_uge       + lf_umax_c       * STUDY_EMPA_C)
     ustim50    <- exp(lustim50    + lf_ustim50_c    * STUDY_EMPA_C)
 
     # ---- STIM function (Equation 2) ----
@@ -505,7 +505,7 @@ Riggs_2014_empagliflozin <- function() {
     # baseline FPG of 8 mmol/L), while the baseline term alone is the
     # placebo relationship of Figure 4.
     uge_baseline <- uge_base * (glucose / ref_fpg)^gamma_base
-    uge_drug     <- glucose * umax * stim / (ustim50 + glucose * stim)
+    uge_drug     <- glucose * emax_uge * stim / (ustim50 + glucose * stim)
     uge          <- uge_baseline + uge_drug
 
     # ---- HbA1c turnover (Equation 4) ----

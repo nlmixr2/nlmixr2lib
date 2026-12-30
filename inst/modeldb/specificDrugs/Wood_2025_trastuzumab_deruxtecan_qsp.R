@@ -79,7 +79,8 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "vce_pay",
     "vpe_adc",
     "vpe_pay",
-    "her2_per_cell"
+    "her2_per_cell",
+    "ratio_agneg_agpos"
   )
 
   covariateData <- list()
@@ -262,7 +263,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Starting drug-to-antibody ratio (unitless)") # Table D 'gamma0'
     v_tumor_initial <- fixed(0.0016)
     label("Initial tumor volume (L)") # Table D 'Vtu,0'
-    delta <- fixed(4)
+    ratio_agneg_agpos <- fixed(4)
     label("Initial Ag-:Ag+ ratio, bystander models (unitless)") # Table D 'delta'
   })
 
@@ -311,7 +312,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     # --- Exponential-linear growth rate ----------------------------------
     k_double <- k_exp / (1 + ((k_exp * Vtu) / k_lin)^psi)^(1 / psi)
     k_double_Agpos <- (1 - flag_recruitment) * k_double +
-      flag_recruitment * (k_double / delta)
+      flag_recruitment * (k_double / ratio_agneg_agpos)
     # Ag+ growth is driven by its own number (One-Cell / Independent) or by
     # the Ag- cancer-cell number (Recruitment stroma model), S1 Text 1.6.
     growth_drive <- (1 - flag_recruitment) * cell_tu +
@@ -376,9 +377,9 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
 
     # --- Initial conditions (S1 Text 1.7) --------------------------------
     cell_vol_init <- v_tumor_initial * (1 - eps_pay)
-    cell_Agpos_init <- (1 - flag_one_cell) * (1 / (delta + 1)) * (cell_vol_init / v_tumor_cell) +
+    cell_Agpos_init <- (1 - flag_one_cell) * (1 / (ratio_agneg_agpos + 1)) * (cell_vol_init / v_tumor_cell) +
       flag_one_cell * (cell_vol_init / v_tumor_cell)
-    cell_Agneg_init <- (1 - flag_one_cell) * (delta / (delta + 1)) * (cell_vol_init / v_tumor_cell)
+    cell_Agneg_init <- (1 - flag_one_cell) * (ratio_agneg_agpos / (ratio_agneg_agpos + 1)) * (cell_vol_init / v_tumor_cell)
     cell_tu(0) <- cell_Agpos_init
     cell_Ag_neg_tu(0) <- cell_Agneg_init
     T_tu(0) <- cell_Agpos_init * her2_per_cell / mol_per_nmol

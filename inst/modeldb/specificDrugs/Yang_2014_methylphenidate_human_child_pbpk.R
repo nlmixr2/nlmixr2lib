@@ -318,9 +318,9 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     ge_lc <- fixed(3.5); label("Gastric emptying rate constant, l-MPH (1/h/kg^-0.25)") # Table 3 GElC = 3.5 (Children Oral)
     k3_dc <- fixed(1.293); label("Oral uptake from small intestine to liver, d-MPH (1/h/kg^-0.25)") # Table 3 K3dC = 1.293 (Children Oral)
     k3_lc <- fixed(1.293); label("Oral uptake from small intestine to liver, l-MPH (1/h/kg^-0.25)") # Table 3 K3lC = 1.293 (Children Oral)
-    k5_dc <- fixed(0.042); label("Gut metabolism rate constant, d-MPH (1/h/kg^0.75)") # Table 3 K5dC = 0.042 (Children Oral)
-    k5_lc <- fixed(0.1); label("Gut metabolism rate constant, l-MPH (1/h/kg^0.75)") # Table 3 K5lC = 0.1 (Children Oral, visually fitted)
-    f_hydrol_gut <- fixed(0.8); label("Fraction of gut metabolism undergoing hydrolysis to RA (fraction)") # Table 3 F = 0.8 (Children Oral)
+    kdeg_gut_dexmethylphenidate <- fixed(0.042); label("Gut metabolism rate constant, d-MPH (1/h/kg^0.75)") # Table 3 K5dC = 0.042 (Children Oral)
+    kdeg_gut_levomethylphenidate <- fixed(0.1); label("Gut metabolism rate constant, l-MPH (1/h/kg^0.75)") # Table 3 K5lC = 0.1 (Children Oral, visually fitted)
+    f_hydrolysis_gut <- fixed(0.8); label("Fraction of gut metabolism undergoing hydrolysis to RA (fraction)") # Table 3 F = 0.8 (Children Oral)
     km_liver_d <- fixed(27600); label("Hepatic hydrolysis Km, d-MPH (ug/L)") # Table 3 Kmliverd = 27,600
     km_liver_l <- fixed(10172); label("Hepatic hydrolysis Km, l-MPH (ug/L)") # Table 3 Kmliverl = 10,172
     vmax_liver_dc <- fixed(38000); label("Hepatic hydrolysis Vmax, d-MPH (ug/h/kg^0.75)") # Table 3 VmaxliverdC = 38,000 (Children)
@@ -413,8 +413,8 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     ge_l <- ge_lc / bw025
     k3_d <- k3_dc / bw025
     k3_l <- k3_lc / bw025
-    k5_d <- k5_dc * bw075
-    k5_l <- k5_lc * bw075
+    k5_d <- kdeg_gut_dexmethylphenidate * bw075
+    k5_l <- kdeg_gut_levomethylphenidate * bw075
     vmax_liver_d <- vmax_liver_dc * bw075
     vmax_liver_l <- vmax_liver_lc * bw075
     ku_ra_d <- ku_ra_dc * bw075
@@ -468,7 +468,7 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     # ---- d-RA ODEs (Text S2) ----
     c_ra_d <- central_ra_d / vbody
     rur_ra_d <- ku_ra_d * c_ra_d
-    d/dt(central_ra_d) <- (rmet_hyd_d + rx_d * f_hydrol_gut) * (mw_ra / mw) - rur_ra_d
+    d/dt(central_ra_d) <- (rmet_hyd_d + rx_d * f_hydrolysis_gut) * (mw_ra / mw) - rur_ra_d
     d/dt(urine_ra_d) <- rur_ra_d
 
     # ---- l-MPH ODEs (Text S2) ----
@@ -492,7 +492,7 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     # ---- l-RA ODEs (Text S2) ----
     c_ra_l <- central_ra_l / vbody
     rur_ra_l <- ku_ra_l * c_ra_l
-    d/dt(central_ra_l) <- (rmet_hyd_l + rx_l * f_hydrol_gut) * (mw_ra / mw) - rur_ra_l
+    d/dt(central_ra_l) <- (rmet_hyd_l + rx_l * f_hydrolysis_gut) * (mw_ra / mw) - rur_ra_l
     d/dt(urine_ra_l) <- rur_ra_l
 
     # ---- Outputs: mixed venous MPH plasma and systemic RA concentrations (ng/mL) ----

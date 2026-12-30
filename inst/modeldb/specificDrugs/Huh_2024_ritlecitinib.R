@@ -240,7 +240,7 @@ Huh_2024_ritlecitinib <- function() {
     notes = "Inclusion required >= 50% scalp hair loss in B7931005 and B7981015 and >= 25% in B7981032 -- the difference the STUDY_B7981032 effect on BASE absorbs. B7981015 and B7981032 enrolled participants aged >= 12 years; B7931005 enrolled adults only. B7981032 was ongoing at the time of the analysis, so only the available data cut was included. Boundary SALT records were common: 5.39% of observations at SALT = 0 and 24.9% at SALT = 100, and they are handled by the paper's censored likelihood rather than by the structural model encoded here."
   )
 
-  paper_specific_parameters <- c("lthalfrec_pbo")
+  paper_specific_parameters <- c("lthalfrec_pbo", "aranda_ordaz_shape")
 
   ini({
     # ================================================================
@@ -329,7 +329,7 @@ Huh_2024_ritlecitinib <- function() {
     label("Multiplicative fractional shift on the drug-chain turnover half-life for AT/AU participants; enters as thalfrec_drug * (1 + cov_atau_thalfrec_drug * DIS_ALOPECIA_AT_AU) (unitless)")
     # Table 2 "AT/AU effect on kout2 half-life (wk)" = -0.601 (RSE 5.10%; 95% CI -0.661, -0.541; SIR median -0.598, SIR 95% CI -0.660, -0.542). Multiplicative: 7.80 * (1 - 0.601) = 3.11 weeks, the AT/AU half-life quoted in Section 3.2, and 3 * 3.11/log(2) = 13.5 weeks, the AT/AU mean transit time quoted there.
 
-    alpha <- 1.19
+    aranda_ordaz_shape <- 1.19
     label("Aranda-Ordaz transformation factor applied to the scaled non-boundary SALT data (unitless)")
     # Table 2 "Transformation factor" = 1.19 (RSE 2.73%; 95% CI 1.12, 1.25; SIR median 1.19, SIR 95% CI 1.13, 1.25).
 
@@ -444,7 +444,7 @@ Huh_2024_ritlecitinib <- function() {
     # Huh 2024 handles the observed boundary mass with a censored
     # likelihood, which is a fitting-time construct and is not part of
     # the structural model encoded here.
-    salt <- 100 * (1 - (alpha * exp(salt_transformed) + 1)^(-1 / alpha))
+    salt <- 100 * (1 - (aranda_ordaz_shape * exp(salt_transformed) + 1)^(-1 / aranda_ordaz_shape))
 
     # Eq 2: additive residual error on the transformed scale. To fit
     # observed SALT with this model, transform the observations first:

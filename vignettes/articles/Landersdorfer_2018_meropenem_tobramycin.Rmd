@@ -109,9 +109,9 @@ entry in the two model files. The tables below collect them in one place.
 | `kkill_tob_ss`   | 7.03  | 5.73  | Table S3 Kmax_TOB_SS |
 | `kkill_tob_ri`   | 0.624 | 0.182 | Table S3 Kmax_TOB_RI |
 | `kkill_tob_ir`   | 0.156 | 0.156 | Table S3 (shared) Kmax_TOB_IR |
-| `kc50_ss_tob`   | 1.62  | 1.62  | Table S3 (shared) KC50_TOB_SS |
-| `kc50_ri_tob`   | 31.0  | 31.0  | Table S3 (shared) KC50_TOB_RI |
-| `kc50_ir_tob`   | 92.8  | 92.8  | Table S3 (shared) KC50_TOB_IR |
+| `kc50_ss_tobramycin`   | 1.62  | 1.62  | Table S3 (shared) KC50_TOB_SS |
+| `kc50_ri_tobramycin`   | 31.0  | 31.0  | Table S3 (shared) KC50_TOB_RI |
+| `kc50_ir_tobramycin`   | 92.8  | 92.8  | Table S3 (shared) KC50_TOB_IR |
 | `hill_tob`      | 3.03  | 3.03  | Table S3 (shared) HillTOB |
 | `imax_om`       | 1.0 FIXED | 1.0 FIXED | Table S3 footnote e (fixed) |
 | `ic50_om`       | 0.587 | 0.587 | Table S3 (shared) IC50_OM |

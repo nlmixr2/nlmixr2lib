@@ -55,7 +55,6 @@ ParraGuillen_2012_ifngfpapo_qsp <- function() {
     "lknunc",
     "lkps",
     "lks1",
-    "lks2",
     "lksb",
     "lksl",
     "lktran"
@@ -186,7 +185,7 @@ ParraGuillen_2012_ifngfpapo_qsp <- function() {
     # --- Peripheral serum distribution (eqs 9-10), required only for the
     #     ApoA-I-bearing compound. ksp is serum->peripheral, kps is
     #     peripheral->serum. ---
-    lksp <- log(1.54) ; label("Distribution rate constant serum to peripheral, ksp (1/h)")           # Table 1 ksp = 1.54 (CV 6.95)
+    lk12 <- log(1.54) ; label("Distribution rate constant serum to peripheral, ksp (1/h)")           # Table 1 ksp = 1.54 (CV 6.95)
     lkps <- log(0.00994) ; label("Distribution rate constant peripheral to serum, kps (1/h)")        # Table 1 kps = 0.00994 (CV 0.5)
 
     # --- Brain distribution (eq 11). ksb (= ksbr in eq 11) is serum->brain
@@ -223,7 +222,7 @@ ParraGuillen_2012_ifngfpapo_qsp <- function() {
     ktran <- exp(lktran)
     kls <- exp(lkls)
     ksl <- exp(lksl)
-    ksp <- exp(lksp)
+    k12 <- exp(lk12)
     kps <- exp(lkps)
     ksb <- exp(lksb)
     kb0 <- exp(lkb0)
@@ -253,8 +252,8 @@ ParraGuillen_2012_ifngfpapo_qsp <- function() {
     d/dt(transit2) <- ktran * transit1 - ktran * transit2
     d/dt(transit3) <- ktran * transit2 - ktran * transit3
     d/dt(liver) <- ks * transit3 - (kd + kls) * liver + ksl * central
-    d/dt(central) <- kls * liver - (ksl + ksp + ksb) * central + kps * peripheral1
-    d/dt(peripheral1) <- ksp * central - kps * peripheral1
+    d/dt(central) <- kls * liver - (ksl + k12 + ksb) * central + kps * peripheral1
+    d/dt(peripheral1) <- k12 * central - kps * peripheral1
 
     # --- (iii) Brain protein distribution (eq 11). ---
     d/dt(brain) <- ksb * central - kb0 * brain

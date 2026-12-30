@@ -106,7 +106,7 @@ The model time unit is **hours** throughout. Dimensional analysis of each state:
 | State group | State units | Rate units | Notes |
 |---|---|---|---|
 | `V` | viral RNA copies/mL | copies/mL/h | `A_V` (copies/mL/cell/h) x `I` (cells) |
-| `AT1`, `AT2`, `I`, `dAT1`, `dAT2` | cells | cells/h | `k_int` (mL/copy/h) x `AT2` (cells) x `V` (copies/mL) = cells/h |
+| `AT1`, `AT2`, `I`, `dAT1`, `dAT2` | cells | cells/h | `beta_inf` (mL/copy/h) x `AT2` (cells) x `V` (copies/mL) = cells/h |
 | `pDC`, `M1`, `N`, `Th1`, `Th17`, `CTL`, `Treg` | cells | cells/h | transport term `tr_X * vol_alv_ml` converts cells/mL/h back to cells/h |
 | Alveolar cytokines | pmol | pmol/h | production `a_x_y` (pmol/cell/h) x cells |
 | `SPD`, `FER` | pmol | pmol/h | |

@@ -115,12 +115,22 @@ Dasti_2025_bnt162b2_molecular_qsp <- function() {
     )
   )
 
-  paper_specific_parameters <- c("kesc", "kdmrna", "kdag", "kpept", "kamhc", "kdmhc", "mrnae0", "mhcunpm0")
+  paper_specific_parameters <- c(
+    "kesc",
+    "kdmrna",
+    "kdag",
+    "kpept",
+    "kamhc",
+    "kdmhc",
+    "mrnae0",
+    "mhcunpm0",
+    "ktranslation_antigen"
+  )
 
   ini({
     kesc     <- fixed(8.3333e-06); label("mRNA endosomal escape rate (L/min)")                              # Table S6 (8.3333e-06 L/min); ref 21
     kdmrna   <- fixed(log(2) / (10 * 60)); label("mRNA degradation rate in cytosol; 10-h half-life (1/min)") # Table S6 prints 0.0012/min, a 4-dp rounding of log(2)/(10*60) = 0.00115525; the exact form is used here and in the published code (ref 3)
-    kp       <- fixed(15.72);      label("Antigen production rate via mRNA translation (1/min)")            # Table S6 (15.72); computed for the BNT162b2 mRNA sequence, SI eq. 92 note
+    ktranslation_antigen       <- fixed(15.72);      label("Antigen production rate via mRNA translation (1/min)")            # Table S6 (15.72); computed for the BNT162b2 mRNA sequence, SI eq. 92 note
     kdag     <- fixed(1.00e-02);   label("Native antigen degradation rate (1/min)")                         # Table S6 (1.00E-02/min); ref 25
     kpept    <- fixed(1.20e-02);   label("Rate constant routing antigen to lysosomes (1/min)")              # Table S6 (1.20E-02/min); ref 22
     kamhc    <- fixed(100);        label("MHC-II/peptide association rate constant (1/(M*min))")     # Table S6 (100 M-1min-1); ref 22
@@ -143,7 +153,7 @@ Dasti_2025_bnt162b2_molecular_qsp <- function() {
     # term, exactly as printed.
     d/dt(mRNAe) <- -kesc / v_endosome * mRNAe
     d/dt(mRNAc) <- kesc / v_cell * mRNAe - kdmrna * mRNAc
-    d/dt(Ag)    <- kp * v_cell / v_endosome * mRNAc - (kdag + kpept) * Ag
+    d/dt(Ag)    <- ktranslation_antigen * v_cell / v_endosome * mRNAc - (kdag + kpept) * Ag
 
     # ==== Free antigenic peptide in the endosome (SI eq. 94) ============
     # The MHC-II states are molecule counts, so they are converted to

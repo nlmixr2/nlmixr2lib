@@ -65,7 +65,7 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
     # ---- Sigmoid Emax drug effect ----
     emax_count <- 0.918;  label("Maximum fractional reduction in the expected thrombocytopenia count (fraction)")  # Table S5: Emax = 0.918 (RSE 4.25%). Quoted in Results as "Emax: 91.8% reduction in thrombocytopenia event counts"
     ec50       <- 0.0149; label("Average ADAMTS13 activity giving half the maximum count reduction (IU/mL)")       # Table S5: EC50 = 0.0149 (RSE 68.1%). Quoted in Results as "ECave50: 0.0149 IU/mL"
-    gamma      <- 2.58;   label("Hill coefficient of the ADAMTS13 activity-response relationship (unitless)")      # Table S5: Gamma = 2.58 (RSE 55.2%). Quoted in Results as "gamma: 2.58"
+    hill      <- 2.58;   label("Hill coefficient of the ADAMTS13 activity-response relationship (unitless)")      # Table S5: Gamma = 2.58 (RSE 55.2%). Quoted in Results as "gamma: 2.58"
 
     # ---- Between-subject variability ----
     # Table S5 gives "BSV on B1" = 3.67 with an RSE of 35.0% and, unlike the
@@ -87,7 +87,7 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
     # 2. Sigmoid Emax inhibition by average ADAMTS13 activity. CAV = 0 gives
     #    drug = 0 exactly (0^gamma = 0), so a placebo or untreated record
     #    collapses to the baseline count.
-    drug <- emax_count * CAV^gamma / (CAV^gamma + ec50^gamma)
+    drug <- emax_count * CAV^hill / (CAV^hill + ec50^hill)
 
     # 3. Expected count over the prophylaxis period.
     lambda <- lam0 * (1 - drug)

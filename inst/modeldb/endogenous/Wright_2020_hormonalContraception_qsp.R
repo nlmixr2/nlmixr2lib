@@ -75,15 +75,12 @@ Wright_2020_hormonalContraception_qsp <- function() {
     "k_rcf_grf",
     "k_grf_domf",
     "k_domf_sc1",
-    "d1",
-    "d2",
     "k_lut1_lut2",
     "k_lut2_lut3",
     "k_lut3_lut4",
     "kdeg_lut4",
-    "alpha",
-    "gamma",
-    "e0",
+    "pow_lh_rcf_grf",
+    "pow_lh_domf",
     "e1",
     "e2",
     "e3",
@@ -205,8 +202,8 @@ Wright_2020_hormonalContraception_qsp <- function() {
     k_lut2_lut3 <- fixed(0.86) ; label("Lut2->Lut3 luteal transition rate (1/day)") # Table 1 k2 = 0.86 /day (estimated)
     k_lut3_lut4 <- fixed(0.85) ; label("Lut3->Lut4 luteal transition rate (1/day)") # Table 1 k3 = 0.85 /day
     kdeg_lut4 <- fixed(0.85) ; label("Lut4 clearance rate (1/day)") # Table 1 k4 = 0.85 /day
-    alpha <- fixed(0.79) ; label("LH exponent in the RcF->GrF transition (unitless)") # Table 1 alpha = 0.79
-    gamma <- fixed(0.02) ; label("LH exponent in the DomF->ovulation transition (unitless)") # Table 1 gamma = 0.02
+    pow_lh_rcf_grf <- fixed(0.79) ; label("LH exponent in the RcF->GrF transition (unitless)") # Table 1 alpha = 0.79
+    pow_lh_domf <- fixed(0.02) ; label("LH exponent in the DomF->ovulation transition (unitless)") # Table 1 gamma = 0.02
 
     # --- Ovarian hormone auxiliary equations (Eqs 14-17).
     e0 <- fixed(30) ; label("Basal estradiol (pg/mL)") # Table 1 e0 = 30 pg/mL
@@ -280,10 +277,10 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # ===================================================================
     d/dt(rcf) <-
       (b_rcf + kgrow_rcf_fsh * rcf) * fsh / (1 + papp / ki_rcf_p)^xi -
-      k_rcf_grf * lh_pos^alpha * rcf
-    d/dt(grf) <- k_rcf_grf * lh_pos^alpha * rcf - k_grf_domf * lh * grf
-    d/dt(domf) <- k_grf_domf * lh * grf - k_domf_sc1 * lh_pos^gamma * domf
-    d/dt(sc1) <- k_domf_sc1 * lh_pos^gamma * domf - d1 * sc1
+      k_rcf_grf * lh_pos^pow_lh_rcf_grf * rcf
+    d/dt(grf) <- k_rcf_grf * lh_pos^pow_lh_rcf_grf * rcf - k_grf_domf * lh * grf
+    d/dt(domf) <- k_grf_domf * lh * grf - k_domf_sc1 * lh_pos^pow_lh_domf * domf
+    d/dt(sc1) <- k_domf_sc1 * lh_pos^pow_lh_domf * domf - d1 * sc1
     d/dt(sc2) <- d1 * sc1 - d2 * sc2
     d/dt(lut1) <- d2 * sc2 - k_lut1_lut2 * lut1
     d/dt(lut2) <- k_lut1_lut2 * lut1 - k_lut2_lut3 * lut2

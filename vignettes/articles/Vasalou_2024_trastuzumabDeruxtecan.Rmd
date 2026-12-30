@@ -164,9 +164,9 @@ dxd_nmol <- 50e-9 * 1.5 / mw_dxd * 1e9 # 50 ng/mL
 n87 <- c(ncell = 1.2e6, lkdec = log(5.9e-5))
 h322 <- c(ncell = 2e6, lkdec = log(4e-4))
 dato <- function(ag, kint) {
-  c(kd = 0.74, lkoff = log(0.26), ag_cell = ag, lkint = log(kint), dar0 = 4)
+  c(kd = 0.74, lkoff = log(0.26), ag_cell = ag, lkint = log(kint), mdar = 4)
 }
-iso <- function(dar) c(ag_cell = 0, dar0 = dar)
+iso <- function(dar) c(ag_cell = 0, mdar = dar)
 
 iv_scen <- list(
   list(line = "N87", agent = "DAR4 isotype", p = c(n87, iso(4)), mw = mw_mab, cmt = "media_adc"),

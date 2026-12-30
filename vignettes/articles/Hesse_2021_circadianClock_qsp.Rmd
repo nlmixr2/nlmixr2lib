@@ -131,7 +131,7 @@ symbols <- c(
   kact_bmal = "kt5", kinh_bmal = "ki5", kact_clock = "kt6", kinh_clock = "ki6",
   fold_per = "a", fold_cry = "d", fold_reverb = "g", fold_ror = "h",
   fold_bmal = "i", fold_clock = "j", ktl_per = "kp1", ktl_cry = "kp2",
-  ktl_reverb = "kp3", ktl_ror = "kp4", ktl_bmal = "kp5", ktl_clock = "kp6",
+  ktl_reverb = "kp3", ktranslation_ror = "kp4", ktl_bmal = "kp5", ktl_clock = "kp6",
   kimp_per_cry = "kiz4", kimp_reverb = "kiz6", kimp_ror = "kiz7",
   kimp_clock_bmal = "kiz9", kexp_clock_bmal = "kex1", kexp_per_cry = "kex2",
   hill_act = "b", hill_inh = "c", hill_act_cry = "e", hill_inh_cry = "f",

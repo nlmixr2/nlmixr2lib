@@ -145,7 +145,7 @@ example individual.
 ```{r structural}
 s_ref <- solve_life(c(
   age_delivery = 25, prepregnancy_bw = 60, gestational_age = 0.75,
-  lipid_gain = 5, birthweight = 3.4, SEXF = 1, cord_plasma_lipids = 1.83,
+  lipid_gain = 5, birthweight = 3.4, sexf_infant = 1, cord_plasma_lipids = 1.83,
   dose_pcb153_daily = 0.01
 ))
 
@@ -217,7 +217,7 @@ back-calculated so maternal plasma PCB-153 is 0.5 ug/L at conception.
 ```{r figure2}
 base_par <- c(
   age_delivery = 25, prepregnancy_bw = 60, gestational_age = 0.75,
-  lipid_gain = 5, birthweight = 3.4, SEXF = 1, cord_plasma_lipids = 1.83
+  lipid_gain = 5, birthweight = 3.4, sexf_infant = 1, cord_plasma_lipids = 1.83
 )
 dose_ex <- dose_for_conception(base_par, 0.5)
 s_ex <- solve_life(c(base_par, dose_pcb153_daily = dose_ex))
@@ -338,7 +338,7 @@ conc_level <- exp(rtnorm(n_mc, mu, sigma, log(0.001), log(10)))
 mc <- lapply(seq_len(n_mc), function(i) {
   p <- c(age_delivery = age_del[i], prepregnancy_bw = pp_bw[i],
     gestational_age = 0.75, lipid_gain = lipid_gain[i],
-    birthweight = birthwt[i], SEXF = sexf[i], cord_plasma_lipids = cord_pl[i],
+    birthweight = birthwt[i], sexf_infant = sexf[i], cord_plasma_lipids = cord_pl[i],
     mult_maternal_lipids = mult_mat[i], mult_plasma_lipids = mult_pl[i],
     mult_fetal_lipids = mult_fet[i], half_life_yr = hl[i], dose_pcb153_daily = 0.01)
   s <- solve_life(p, n_preg = 30)

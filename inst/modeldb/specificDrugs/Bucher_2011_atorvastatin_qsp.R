@@ -64,7 +64,8 @@ Bucher_2011_atorvastatin_qsp <- function() {
     "rmax_asooh",
     "rmax_aspoh",
     "rmax_ugt",
-    "ugt1a3_rel"
+    "ugt1a3_rel",
+    "k_unspecific_binding_relaxation"
   )
   units <- list(
     time = "min",
@@ -287,7 +288,7 @@ Bucher_2011_atorvastatin_qsp <- function() {
     label("Intracellular paraoxonase hydrolysis rate constant, hydroxy lactones to acids (1/min)") # Table 5 kappaPON,ASLOH ind1 = 280e-3; SBML k_PON_OH_c 0.0039829 / v_cell
 
     # --- Unspecific intracellular protein binding (eq 5/eq7; Table 2) ---
-    kdis <- fixed(600)
+    k_unspecific_binding_relaxation <- fixed(600)
     label("Intracellular unspecific-binding relaxation rate constant (1/min)") # Table 2 kdis; SBML Prot_k1 8.52 / v_cell
     # Fraction unbound: estimated per species class; the as-run fit landed both at
     # 0.22 (the optimization constraint fu_AS >= fu_ASL was not strictly active).
@@ -367,12 +368,12 @@ Bucher_2011_atorvastatin_qsp <- function() {
     # Reversible unspecific binding to intracellular macromolecules (eq 7):
     # r = kdis * ((1 - fu)/fu * c_free - c_bound). Concentration rate, not
     # divided by v_cell (kdis already carries the /v_cell factor).
-    b_as <- kdis * ((1 - fu_as) / fu_as * AS_c - AS_b)
-    b_asl <- kdis * ((1 - fu_asl) / fu_asl * ASL_c - ASL_b)
-    b_aspoh <- kdis * ((1 - fu_as) / fu_as * ASpOH_c - ASpOH_b)
-    b_asooh <- kdis * ((1 - fu_as) / fu_as * ASoOH_c - ASoOH_b)
-    b_aslpoh <- kdis * ((1 - fu_asl) / fu_asl * ASLpOH_c - ASLpOH_b)
-    b_aslooh <- kdis * ((1 - fu_asl) / fu_asl * ASLoOH_c - ASLoOH_b)
+    b_as <- k_unspecific_binding_relaxation * ((1 - fu_as) / fu_as * AS_c - AS_b)
+    b_asl <- k_unspecific_binding_relaxation * ((1 - fu_asl) / fu_asl * ASL_c - ASL_b)
+    b_aspoh <- k_unspecific_binding_relaxation * ((1 - fu_as) / fu_as * ASpOH_c - ASpOH_b)
+    b_asooh <- k_unspecific_binding_relaxation * ((1 - fu_as) / fu_as * ASoOH_c - ASoOH_b)
+    b_aslpoh <- k_unspecific_binding_relaxation * ((1 - fu_asl) / fu_asl * ASLpOH_c - ASLpOH_b)
+    b_aslooh <- k_unspecific_binding_relaxation * ((1 - fu_asl) / fu_asl * ASLoOH_c - ASLoOH_b)
 
     # Membrane transport fluxes (pmol/min = mL/min x pmol/mL). These cross
     # compartments, so each is divided by the volume of the compartment whose

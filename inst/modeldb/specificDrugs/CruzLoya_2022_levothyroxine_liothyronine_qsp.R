@@ -340,7 +340,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     k_secretion_t4             <- 0.0027785399344  ; label("Thyroidal T4 secretion rate constant S4 (umol/(mU*h))")                 # Table 1 S4 = 0.00278 (7.90% CV); thyrosim_odes.jl p[1]
     vmax_d1_fast   <- 0.012101809339   ; label("Fast-tissue D1 deiodinase Vmax for T4 to T3 (umol/h)")                   # Table 1 VmaxD1,fast = 0.0121 (1.51% CV); thyrosim_odes.jl p[13]
     k_t3_fast_elim <- 0.184972339613   ; label("Reference female fast-tissue irreversible T3 clearance rate k05 (1/h)")  # Table 1 k05 = 0.185 (10.7% CV); thyrosim_odes.jl p[29]
-    a0             <- 219.7085301388   ; label("Maximum circadian oscillation amplitude of TSH secretion A0 (mU/h)")     # Table 1 A0 = 220 (0.456% CV); thyrosim_odes.jl p[31]
+    amp_circadian_tsh             <- 219.7085301388   ; label("Maximum circadian oscillation amplitude of TSH secretion A0 (mU/h)")     # Table 1 A0 = 220 (0.456% CV); thyrosim_odes.jl p[31]
     k3_brain       <- 0.058786935033   ; label("Brain/pituitary T3 transport and basal T4 conversion factor k3 (1/h)")   # Table 1 k3 = 0.0589 (10.3% CV); thyrosim_odes.jl p[37] = 0.058787
 
     # New p-THYROSIM brain-pituitary Hill-function parameters (Table 1 rows 7-12; Eqs 8-10)
@@ -364,7 +364,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     # =====================================================================
 
     # TSH secretion mean and updated TSH Vmax (Table 1, Methods)
-    b0             <- fixed(450)        ; label("Maximum mean TSH secretion rate B0; yields max TSH ~1000 mU/L (mU/h)")  # Table 1 B0 = 450 (NA %CV, held constant); thyrosim_odes.jl p[30]
+    ksyn_tsh_max             <- fixed(450)        ; label("Maximum mean TSH secretion rate B0; yields max TSH ~1000 mU/L (mU/h)")  # Table 1 B0 = 450 (NA %CV, held constant); thyrosim_odes.jl p[30]
     vmax_tsh       <- fixed(0.226)      ; label("TSH saturable degradation Vmax; corrected from Ref 31 Eq 4 (mU/h)")     # Methods 'Parameter Estimation Criterion' VmaxTSH = 0.226; thyrosim_odes.jl p[35]
 
     # Blood volume submodel constants fitted to Feldschuh & Enson 1977 (Methods Eq 2)
@@ -505,7 +505,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     t3b_pos     <- max(t3_brain, 0)
 
     f_circ    <- t3b_lag_pos^hill_circ / (t3b_lag_pos^hill_circ + k_circ^hill_circ)
-    sr_tsh    <- (b0 + a0 * f_circ * sin(pi / 12 * time - phi_circ)) *
+    sr_tsh    <- (ksyn_tsh_max + amp_circadian_tsh * f_circ * sin(pi / 12 * time - phi_circ)) *
       (k_sr_tsh^hill_sr_tsh / (k_sr_tsh^hill_sr_tsh + t3b_lag_pos^hill_sr_tsh))
     f_deg_tsh <- k_deg_tsh_hypo + vmax_tsh / (k50_tsh + q7)
     f_lag     <- k_lag_hypo + 2 * t3b_pos^11 / (km_lag_brain_t3^11 + t3b_pos^11)

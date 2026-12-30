@@ -110,9 +110,9 @@ Schindler_2017_sunitinib_hfs <- function() {
     # mCTMM structural parameters (Schindler 2017 Table II, HFS column).
     # Final estimates with %RSE parenthesised; source-trace per parameter.
     # ---------------------------------------------------------------------
-    alpha1     <- -17.5;   label("Baseline cumulative logit for score >= 1 (unitless)")                            # Table II HFS: alpha_1 = -17.5 (RSE 45%)
-    b2         <- -1.99;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II HFS: b_2 = -1.99 (RSE 9.1%)
-    b3         <- -2.66;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II HFS: b_3 = -2.66 (RSE 12%)
+    logit_grade_ge1     <- -17.5;   label("Baseline cumulative logit for score >= 1 (unitless)")                            # Table II HFS: alpha_1 = -17.5 (RSE 45%)
+    dlogit_grade_ge2         <- -1.99;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II HFS: b_2 = -1.99 (RSE 9.1%)
+    dlogit_grade_ge3         <- -2.66;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II HFS: b_3 = -2.66 (RSE 12%)
     lmet       <- log(399);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II HFS: MET = 399 h (= 16.6 days; RSE 7.3%)
     theta_svegfr3 <- -20.5;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II HFS: theta_sVEGFR3 = -20.5 (RSE 8.5%)
 
@@ -125,7 +125,7 @@ Schindler_2017_sunitinib_hfs <- function() {
     # explicitly discusses the HFS alpha_1 identifiability challenge
     # (90% RSE); see vignette Errata.
     # ---------------------------------------------------------------------
-    etaalpha1        ~ 125.44  # SD 11.2  -> var 125.44; additive BSV on alpha_1  (Table II HFS omega_alpha1 = 11.2, RSE 90%)
+    etalogit_grade_ge1        ~ 125.44  # SD 11.2  -> var 125.44; additive BSV on alpha_1  (Table II HFS omega_alpha1 = 11.2, RSE 90%)
     etatheta_svegfr3 ~ 0.2256  # SD 0.475 -> var 0.2256; exponential BSV on theta_sVEGFR3 (Table II HFS omega_theta_sVEGFR3 = 0.475, RSE 28%)
 
     # ---------------------------------------------------------------------
@@ -159,16 +159,16 @@ Schindler_2017_sunitinib_hfs <- function() {
     #    category cumulative intercepts inherit the same eta by
     #    construction. Exponential BSV on theta_sVEGFR3 preserves the
     #    sign of the negative pop estimate.
-    alpha1_ind <- alpha1 + etaalpha1
+    logit_grade_ge1_ind <- logit_grade_ge1 + etalogit_grade_ge1
     theta_sv   <- theta_svegfr3 * exp(etatheta_svegfr3)
 
     # 6. Steady-state cumulative probabilities (Eq. 12); subsequent
     #    pop params b_2 and b_3 are wrapped in parentheses to bypass
     #    rxode2's mu-reference syntax parser (see ini() comment above).
     linpred_svr <- theta_sv * sVEGFR3rel
-    pge1_ss <- expit(alpha1_ind                     + linpred_svr)
-    pge2_ss <- expit(alpha1_ind + (b2)              + linpred_svr)
-    pge3_ss <- expit(alpha1_ind + (b2) + (b3)       + linpred_svr)
+    pge1_ss <- expit(logit_grade_ge1_ind                     + linpred_svr)
+    pge2_ss <- expit(logit_grade_ge1_ind + (dlogit_grade_ge2)              + linpred_svr)
+    pge3_ss <- expit(logit_grade_ge1_ind + (dlogit_grade_ge2) + (dlogit_grade_ge3)       + linpred_svr)
 
     # 7. Steady-state score probabilities Pss,k (Eq. 11).
     pss0 <- 1       - pge1_ss

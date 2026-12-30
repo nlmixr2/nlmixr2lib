@@ -184,7 +184,7 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     lvirus0  <- log(10^(7.60 - 6)); label("Viral load at symptom onset; log10 copies/mL = 7.60 (1e6 copies/mL)")    # Table 1: log10 viral load at onset of symptoms = 7.60 (%RSE 9.05)
     lbeta    <- log(5.23e-7);    label("Infection rate constant beta; stream scale ((1e6*copies/mL)^-1*day^-1)")    # Table 1: beta = 5.23 x 10^-7 (%RSE 31.2)
     lp       <- log(0.0844);     label("Virus production rate PV (day^-1)")                                       # Table 1: PV = 0.0844 day^-1 (%RSE 26.1)
-    lc       <- log(1.42);       label("Virus elimination rate CV (day^-1)")                                      # Table 1: CV = 1.42 day^-1 (%RSE 2.30)
+    lkel_virus       <- log(1.42);       label("Virus elimination rate CV (day^-1)")                                      # Table 1: CV = 1.42 day^-1 (%RSE 2.30)
     ldelta   <- log(0.290);      label("Death rate of infected cells DI (day^-1)")                                # Table 1: DI = 0.290 day^-1 (%RSE 3.04)
     lemax    <- log(0.462);      label("Maximum antibody-driven increase in the virus elimination rate (day^-1)") # Table 1: Emax = 0.462 (%RSE 3.90), footnote c
     lec50    <- log(0.467);      label("Bamlanivimab EC50 on virus elimination (ug/mL)")                          # Table 1: EC50 = 0.467 ug/mL (%RSE 16.3)
@@ -201,7 +201,7 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     etalvirus0 ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA BLOCK(1) 0.0225
     # Table 1: IIV beta 2526%, PV 47.2%, CV 85.4% -> variances 6.460, 0.2011,
     # 0.5477; correlations beta-PV 0.939, beta-CV 0.344, PV-CV 0.359.
-    etalbeta + etalp + etalc ~ c(
+    etalbeta + etalp + etalkel_virus ~ c(
       6.460,
       1.0703, 0.2011,
       0.6471, 0.11916, 0.5477
@@ -242,7 +242,7 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     virus0  <- exp(lvirus0 + etalvirus0)
     beta    <- exp(lbeta + etalbeta)
     p       <- exp(lp + etalp)
-    c       <- exp(lc + etalc)
+    kel_virus       <- exp(lkel_virus + etalkel_virus)
     delta   <- exp(ldelta + etaldelta)
     emax    <- exp(lemax + etalemax)
     ec50    <- exp(lec50 + etalec50)
@@ -263,7 +263,7 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     d/dt(peripheral1_ete) <-  k12_ete * central_ete - k21_ete * peripheral1_ete
 
     # Target-cell-limited viral dynamics (Methods equations; stream $DES)
-    d/dt(virus)    <- p * infected - c * virus - eff * virus - eff_ete * virus
+    d/dt(virus)    <- p * infected - kel_virus * virus - eff * virus - eff_ete * virus
     d/dt(target)   <- -beta * target * virus
     d/dt(infected) <- beta * target * virus - delta * infected
 

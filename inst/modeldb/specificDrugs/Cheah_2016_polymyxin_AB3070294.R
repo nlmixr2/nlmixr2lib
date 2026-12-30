@@ -127,7 +127,7 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
     # ===============================================================
     smax <- fixed(300)
     label("Maximal fold reduction in effective polymyxin via adaptive resistance; S_max; per Cheah 2016 (unitless)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
-    sc50 <- fixed(36.5)
+    sc50_adaptation <- fixed(36.5)
     label("Adaptive-resistance half-saturation polymyxin concentration; SC50;, inherited from Bulitta 2015 (mg/L)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers; not in Cheah 2016)
     k_adapt <- 14.2
     label("Adaptation rate constant for R_adaptive turnover; k_adapt (1/h)")  # Cheah 2016 Table 1, AB307-0294
@@ -193,7 +193,7 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
     killc50_hk <- killc50 ^ hill_killing
     kill       <- kill_max * c_eff_hk / ((killc50_hk) + (c_eff_hk))
 
-    stim   <- smax * Cc / ((sc50) + (Cc))
+    stim   <- smax * Cc / ((sc50_adaptation) + (Cc))
     f_cost <- g_inhib_max * r_adapt / smax
 
     cfu_total <- bact_s + bact_r

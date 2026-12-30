@@ -104,7 +104,7 @@ stream.
 # Typical profiles
 
 ```{r typical, fig.width = 7, fig.height = 4}
-tgrid <- sort(unique(c(seq(0, 365, by = 0.25), exp(mod$theta[["ltmax"]]))))
+tgrid <- sort(unique(c(seq(0, 365, by = 0.25), exp(mod$theta[["ltpeak_expansion"]]))))
 ev_typ <- bind_rows(
   data.frame(id = 1L, time = tgrid, DIS_EMD = 0L),
   data.frame(id = 2L, time = tgrid, DIS_EMD = 1L)
@@ -201,7 +201,7 @@ s4_eta <- s4 |>
     etalalpha = log(alpha) - th[["lalpha"]],
     etalbeta = log(beta) - th[["lbeta"]],
     etalcmax = log(cmax) - th[["lcmax"]],
-    etaltmax = log(tmax) - th[["ltmax"]]
+    etaltpeak_expansion = log(tmax) - th[["ltpeak_expansion"]]
   )
 
 ev_s4 <- do.call(rbind, lapply(seq_len(nrow(s4)), function(i) {
@@ -315,7 +315,7 @@ gm <- data.frame(
   Parameter = c("foldx", "fb", "alpha", "beta", "Cmax", "Tmax"),
   `Typical value` = c(exp(th[["lfoldx"]]), exp(th[["lfb"]]), exp(th[["lalpha"]]),
                       exp(th[["lbeta"]]), exp(th[["lcmax"]]) * 0.46805^(5 / 18),
-                      exp(th[["ltmax"]])),
+                      exp(th[["ltpeak_expansion"]])),
   `Geometric mean of Table S4` = with(s4, c(exp(mean(log(foldx))), exp(mean(log(fb))),
                                             exp(mean(log(alpha))), exp(mean(log(beta))),
                                             exp(mean(log(cmax))), exp(mean(log(tmax))))),
@@ -379,7 +379,7 @@ after infusion); a patient without the co-medication takes a value beyond
 `Tmax`.
 
 ```{r cm, fig.width = 7, fig.height = 4}
-tmax_cm <- exp(mod_cm$theta[["ltmax"]])
+tmax_cm <- exp(mod_cm$theta[["ltpeak_expansion"]])
 tg <- sort(unique(c(seq(0, 30, by = 0.05), tmax_cm)))
 scen <- data.frame(
   id = 1:4,

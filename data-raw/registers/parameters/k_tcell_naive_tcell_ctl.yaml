@@ -1,0 +1,11 @@
+names:
+- k_tcell_naive_tcell_ctl
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_tcell_naive_tcell_ctl: Differentiation rate constant of naive T cells into cytotoxic T lymphocytes.
+example_models:
+- Voronova_2021_imaradenant_mouse_qsp.R
+- vandenMaagdenberg_2025_a2ar_tme_qsp.R
+gloss: naive to cytotoxic T-cell differentiation rate constant
+section: Parameters shared within one model lineage

@@ -139,6 +139,8 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_inr_coagulation_factor")
+
   ini({
     # =================================================================
     # Warfarin PK. Reference parameterization from the Wajima 2009 QSP
@@ -203,7 +205,7 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     # over the clinically relevant INR range 2-3 (Figure 4). It is
     # negative, so it is NOT log-transformed.
     # =================================================================
-    gamma <- fixed(-0.1975); label("Power-law exponent linking the relative coagulation-factor product to the INR (unitless)")  # Falkenhagen 2023 Equation (13) / Figure 4
+    pow_inr_coagulation_factor <- fixed(-0.1975); label("Power-law exponent linking the relative coagulation-factor product to the INR (unitless)")  # Falkenhagen 2023 Equation (13) / Figure 4
     le0   <- fixed(log(1));  label("Pre-treatment (drug-free) baseline INR (unitless)")  # INR is defined as PT/PT_ref (Equation 1), so the untreated reference individual has INR = 1; Figure 6 INR-time profiles start at 1
 
     # =================================================================
@@ -350,7 +352,7 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     rel_vii <- factor_vii / vii_base
     rel_x   <- factor_x / x_base
 
-    INR <- exp(le0) * (rel_ii * rel_vii * rel_x)^gamma
+    INR <- exp(le0) * (rel_ii * rel_vii * rel_x)^pow_inr_coagulation_factor
     INR ~ add(addSd)
   })
 }

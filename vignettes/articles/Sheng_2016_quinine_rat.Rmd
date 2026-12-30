@@ -52,7 +52,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `lk2` (k2 75)               | log(75)      | Table 2 2GP column, RSE 0.9% |
 | `d1` (d1 0.693)             | 0.693        | Table 2 2GP column, RSE 2.8% |
 | `d2` (d2 -0.479)            | -0.479       | Table 2 2GP column, RSE 3.9% |
-| `lc` (c 0.701)              | log(0.701)   | Table 2 2GP column, RSE 1.2%; no IIV per Methods |
+| `lhill` (c 0.701)              | log(0.701)   | Table 2 2GP column, RSE 1.2%; no IIV per Methods |
 | `etalEmax` 14.8% CV         | 0.0218       | Table 2 2GP omega^2 on Emax |
 | `etalric50` 1% CV           | 0.000100     | Table 2 2GP omega^2 on RIC50 |
 | `etae0` 2.2% CV             | 0.000484     | Table 2 2GP omega^2 on E0 |

@@ -76,7 +76,7 @@ listing.
 | `lvc`             | log(5.42)  | `parObj$STRUCTURAL$POP_v1`                                          |
 | `lkel_central`              | log(0.0135)| `parObj$STRUCTURAL$POP_k`                                           |
 | `lkm`             | log(0.00757)| `parObj$STRUCTURAL$POP_km`                                         |
-| `lkn`             | log(0.0185)| `parObj$STRUCTURAL$POP_kn`                                          |
+| `lk21`             | log(0.0185)| `parObj$STRUCTURAL$POP_kn`                                          |
 | `lkon`             | log(9.24e5)| `parObj$STRUCTURAL$POP_kb`                                          |
 | `lku`             | log(310)   | `parObj$STRUCTURAL$POP_ku`                                          |
 | `lkint`             | log(0.624) | `parObj$STRUCTURAL$POP_ki`                                          |
@@ -252,7 +252,7 @@ The following assumptions and deviations apply.
   1. The PK structure was extended from the published one-compartment
      drug PK (linear elimination only) to a two-compartment drug PK
      with linear elimination plus a peripheral compartment (rate
-     constants `km`, `kn`).
+     constants `km`, `k21`).
   2. All parameters were estimated simultaneously in Monolix, in
      contrast with Jager 2011's step-wise estimation. As a result, the
      parObj values for parameters that exist in both formulations

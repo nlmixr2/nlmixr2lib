@@ -139,7 +139,7 @@ Supporting Information; Table 1 of the main text):
 | Free DOX in tumor plasma (`tumor_plasma`, Eq 4) | SI Eq 4: transvascular diffusion `PS_DOX`, perfusion exchange `Fpv`, release `R` |
 | Free DOX in tumor EES (`tumor_ees`, Eq 5) | SI Eq 5: transvascular diffusion, cellular uptake, release `R` |
 | Free DOX in tumor cells (`tumor_cell`, Eq 6) | SI Eq 6: El-Kareh two-mechanism uptake `k3ci(k1ci*ce + k2ci*ce/(Kici+ce) - k5ci*ci)` |
-| Free DOX in systemic plasma (`central`, Eq 9) | SI Eq 9: perfusion exchange, clearance `ke`, tissue exchange `kp`/`kt`, body-temperature release `R37` |
+| Free DOX in systemic plasma (`central`, Eq 9) | SI Eq 9: perfusion exchange, clearance `ke`, tissue exchange `k_central_tissue`/`kt`, body-temperature release `R37` |
 | Free DOX in lumped body tissue (`tissue`, Eq 10) | SI Eq 10 |
 | Free DOX in heart (`heart`, Eq 11) | SI Eq 11: `kph`/`khp` |
 | Bolus as initial concentration (`dose/VD` free, `dose/VpB` liposomal) | SI "initial concentrations" |

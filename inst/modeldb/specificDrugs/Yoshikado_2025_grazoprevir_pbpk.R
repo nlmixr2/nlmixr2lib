@@ -238,7 +238,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Intestinal-to-hepatic CYP3A activity ratio (unitless)") # Table S1A RA CYP3A_gut/liver 0.00741
     vmax_ratio_pgp <- fixed(0.0365)
     label("Intestinal-to-hepatic P-gp activity ratio (unitless)") # Table S1A RA P-gp_gut/liver 0.0365
-    k_bile <- fixed(0.605)
+    ktr_bile <- fixed(0.605)
     label("Biliary transit rate constant (1/h)") # Table S1A kbile 0.605
     k_stomach <- fixed(2.5)
     label("Gastric emptying rate constant (1/h)") # Table S1A kstomach 2.5
@@ -494,7 +494,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # Small-intestinal lumen; the duodenum receives gastric emptying and
     # bile. The ileum empties directly to faeces.
     d/dt(duodenum_lumen) <- 1 / v_duodenum_lumen *
-      (k_stomach * stomach + k_bile * ehc3 -
+      (k_stomach * stomach + ktr_bile * ehc3 -
         (alpha_transit * kfeces_duodenum * v_duodenum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
         secr_duodenum) # GZR_12
     d/dt(jejunum_lumen) <- 1 / v_jejunum_lumen *
@@ -512,9 +512,9 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     d/dt(adipose) <- 1 / v_adipose * (q_adipose * (central - cb_adipose)) # GZR_17
 
     # Bile transit chain (amounts).
-    d/dt(ehc1) <- pgp_bile - k_bile * ehc1 # GZR_18
-    d/dt(ehc2) <- k_bile * (ehc1 - ehc2) # GZR_19
-    d/dt(ehc3) <- k_bile * (ehc2 - ehc3) # GZR_20
+    d/dt(ehc1) <- pgp_bile - ktr_bile * ehc1 # GZR_18
+    d/dt(ehc2) <- ktr_bile * (ehc1 - ehc2) # GZR_19
+    d/dt(ehc3) <- ktr_bile * (ehc2 - ehc3) # GZR_20
 
     # Enterocytes and mucosal blood, per segment.
     d/dt(duodenum_ent) <- 1 / v_duodenum_ent *

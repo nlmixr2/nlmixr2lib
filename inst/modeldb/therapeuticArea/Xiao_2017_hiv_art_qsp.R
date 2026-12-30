@@ -151,7 +151,7 @@ Xiao_2017_hiv_art_qsp <- function() {
     label("Death rate of productively infected cells, delta (1/day)") # Table 1: delta = 0.35
     lp_virus <- fixed(log(3928.6))
     label("Virions produced per infected cell without ART, lambda (virions/cell/day)") # Table 1: lambda = 3928.6
-    lc_virus <- fixed(log(2.4))
+    lkel_virus <- fixed(log(2.4))
     label("Clearance rate of free virus, c (1/day)") # Table 1: c = 2.4
 
     # Weibull modulation of k(t) and lambda(t), Eqs. (2)-(5); Table 1 'baseline values'
@@ -211,7 +211,7 @@ Xiao_2017_hiv_art_qsp <- function() {
     k <- exp(lk_infect)
     delta <- exp(ldelta)
     p_virus <- exp(lp_virus)
-    c_virus <- exp(lc_virus)
+    kel_virus <- exp(lkel_virus)
     wscale_infect <- exp(lwscale_infect)
     wshape_infect <- exp(lwshape_infect)
     wscale_prod <- exp(lwscale_prod)
@@ -285,7 +285,7 @@ Xiao_2017_hiv_art_qsp <- function() {
     # Eq. (1).
     d/dt(target) <- s - dd * target - k_t * virus * target
     d/dt(infected) <- k_t * virus * target - delta * infected
-    d/dt(virus) <- p_virus_t * infected - c_virus * virus
+    d/dt(virus) <- p_virus_t * infected - kel_virus * virus
 
     target(0) <- target0
     virus(0) <- virus0

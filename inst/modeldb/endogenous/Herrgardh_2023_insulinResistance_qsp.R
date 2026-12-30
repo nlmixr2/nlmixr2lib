@@ -211,7 +211,8 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "tat",
     "threshold_renal_extraction",
     "u_ii",
-    "pf"
+    "pf",
+    "energy_cost_physical_activity"
   )
 
   compartmentData <- list(
@@ -425,7 +426,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     btef <- fixed(0.1); label("Thermic effect of feeding coefficient (fraction)") # Table S6 bTEF 0.1
     bat <- fixed(0.14); label("Adaptive thermogenesis coefficient, as a fraction of the energy-intake change (fraction)") # Table S6 bAT 0.14
     tat <- fixed(14); label("Adaptive thermogenesis time constant (day)") # Table S6 tAT 14
-    delta <- fixed(30); label("Physical activity energy cost per kg body weight (J/kg/day)") # Table S6 delta 30; multimodel.txt delta = 30
+    energy_cost_physical_activity <- fixed(30); label("Physical activity energy cost per kg body weight (J/kg/day)") # Table S6 delta 30; multimodel.txt delta = 30
 
     # Personalisation inputs for the Fast-food cohort mean (Table S5 / S10).
     bw_init <- fixed(67.6); label("Baseline body weight (kg)") # Table S5 BWinit 67.6
@@ -618,8 +619,8 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     ci <- fcin * ei_veh
     bw <- fat + lean + (1 + 2.7) * gly + ecf
     tef <- btef * (ei - ei_init)
-    kk <- ee_init - (maintenance_energy_fat * f_init + maintenance_energy_lean * l_init + delta * bw_init)
-    ee <- (-bw * delta * rhof * rhol - kk * rhof * rhol - rhof * rhol * tef - rhof * rhol * at +
+    kk <- ee_init - (maintenance_energy_fat * f_init + maintenance_energy_lean * l_init + energy_cost_physical_activity * bw_init)
+    ee <- (-bw * energy_cost_physical_activity * rhof * rhol - kk * rhof * rhol - rhof * rhol * tef - rhof * rhol * at +
       etal * pfrac * rhof * ci + etaf * rhol * ci - etaf * pfrac * rhol * ci -
       etal * pfrac * rhof * ei - etaf * rhol * ei + etaf * pfrac * rhol * ei -
       maintenance_energy_fat * rhof * rhol * fat - etal * kg * pfrac * rhof * gly * gly -

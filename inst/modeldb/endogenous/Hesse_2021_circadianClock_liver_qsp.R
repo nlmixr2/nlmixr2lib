@@ -105,7 +105,6 @@ Hesse_2021_circadianClock_liver_qsp <- function() {
     "ktl_cry",
     "ktl_per",
     "ktl_reverb",
-    "ktl_ror",
     "vfrac_cyt",
     "vfrac_nuc",
     "vmax_bmal",
@@ -300,7 +299,7 @@ Hesse_2021_circadianClock_liver_qsp <- function() {
     ktl_per <- 384.9242; label("Translation rate of Per mRNA into cytoplasmic PER (1/h)") # Supp Table 2 kp1 'PER_C^tot' Liver = 384.9242
     ktl_cry <- 469.6348; label("Translation rate of Cry mRNA into cytoplasmic CRY (1/h)") # Supp Table 2 kp2 'CRY_C' Liver = 469.6348
     ktl_reverb <- 2695.93; label("Translation rate of Rev-Erb mRNA into cytoplasmic REV-ERB (1/h)") # Supp Table 2 kp3 'REV-ERB_C' Liver = 2695.93
-    ktl_ror <- 338.6881; label("Translation rate of Ror mRNA into cytoplasmic ROR (1/h)") # Supp Table 2 kp4 'ROR_C' Liver = 338.6881
+    ktranslation_ror <- 338.6881; label("Translation rate of Ror mRNA into cytoplasmic ROR (1/h)") # Supp Table 2 kp4 'ROR_C' Liver = 338.6881
     ktl_bmal <- 803.5155; label("Translation rate of Bmal mRNA into cytoplasmic BMAL (1/h)") # Supp Table 2 kp5 'BMAL_C' Liver = 803.5155
     ktl_clock <- 288.4416; label("Translation rate of Clock mRNA into cytoplasmic CLOCK (1/h)") # Supp Table 2 kp6 'CLOCK_C' Liver = 288.4416
     kimp_per_cry <- 0.03407; label("Nuclear import rate of PER/CRY (1/h)") # Supp Table 2 kiz4 'PER/CRY_C^tot' Liver = 0.03407
@@ -357,7 +356,7 @@ Hesse_2021_circadianClock_liver_qsp <- function() {
     d/dt(ror_mrna) <- tx_ror - kdeg_ror_mrna * ror_mrna
     d/dt(reverb_cyt) <- ktl_reverb * reverb_mrna - vratio * kimp_reverb * reverb_cyt -
       kdeg_reverb_cyt * reverb_cyt
-    d/dt(ror_cyt) <- ktl_ror * ror_mrna - vratio * kimp_ror * ror_cyt - kdeg_ror_cyt * ror_cyt
+    d/dt(ror_cyt) <- ktranslation_ror * ror_mrna - vratio * kimp_ror * ror_cyt - kdeg_ror_cyt * ror_cyt
     d/dt(reverb_nuc) <- kimp_reverb * reverb_cyt - kdeg_reverb_nuc * reverb_nuc
     d/dt(ror_nuc) <- kimp_ror * ror_cyt - kdeg_ror_nuc * ror_nuc
 

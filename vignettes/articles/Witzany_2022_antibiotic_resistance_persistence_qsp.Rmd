@@ -103,7 +103,7 @@ The table below summarizes all parameters and equations alongside their units.
 | `mic_s` | `MIC` | `1` | `unitless` (`xMIC`) | Both | Table S2 (`MIC = 1`); `main.R` line 34 |
 | `mic_r` | `MICR` | `10` | `unitless` (`xMIC`) | Both | Table S2 (`MICR = 10`); `main.R` line 186 |
 | `lbmax` (`bmax`) | `K` | `log(1e12)` (`1e12`) | `CFU` | Both | Table S2 (`K = 10^12 CFU`); `main.R` line 35 |
-| `b0` | `B0` | `1e9` | `CFU` | Both | Main text p. 3 (`1 x 10^9 CFU`); `main.R` line 42 |
+| `rbase_bacteria_wildtype` | `B0` | `1e9` | `CFU` | Both | Main text p. 3 (`1 x 10^9 CFU`); `main.R` line 42 |
 | `psi_max` | `psi_max` | `1` | `1/h` | Both | Table S2 (`1 h^-1`); `main.R` line 37 |
 | `psi_min` | `psi_min` | `-5` / `-0.01` (`-50` AMP) | `1/h` | Bactericidal / Bacteriostatic | Table S2; `main.R` lines 36, 714 |
 | `hill` | `kappa` | `1.5` (`5` AMP) | `unitless` | Both | Table S2; `main.R` line 38 |
@@ -253,7 +253,7 @@ ev_zero <- rxode2::et(amt = 0, cmt = "central", time = 0) |>
 
 s_low <- rxode2::rxSolve(ui_cid, events = ev_zero, rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
-ui_cid_high <- ui_cid |> rxode2::ini(b0 = 2e12)
+ui_cid_high <- ui_cid |> rxode2::ini(rbase_bacteria_wildtype = 2e12)
 s_high <- rxode2::rxSolve(ui_cid_high, events = ev_zero, rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
 

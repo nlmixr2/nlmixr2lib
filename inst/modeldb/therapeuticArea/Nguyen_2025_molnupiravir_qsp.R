@@ -60,7 +60,6 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     "logit_eps_mv",
     "logit_mutation_0",
     "lorv",
-    "ltarget0",
     "lta",
     "lti",
     "mu0",
@@ -68,7 +67,8 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     "tstart",
     "lk_target_refractory",
     "lk_refractory_target",
-    "lk_production_virus"
+    "lk_production_virus",
+    "intercept_logit_culture_positive"
   )
 
   units <- list(
@@ -273,7 +273,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # log(ORv) * log10(virus). la0 IS the logit intercept, lORv the per-log10
     # slope.
     # =========================================================================
-    la0 <- log(3.06e-4)
+    intercept_logit_culture_positive <- log(3.06e-4)
     label("Logit intercept of the culture-positivity model, log(a0) (unitless)") # Supp Table 5: a0 = 3.06e-4 (RSE 18%)
     lorv <- log(5.07)
     label("Log odds ratio per log10 infectious viral load, log(ORv) (unitless)") # Supp Table 5: ORv = 5.07 (RSE 2%)
@@ -307,7 +307,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     etalke0 ~ 0.7225 # Table 1: SD 0.85 (RSE 9%); 0.85^2
     etaleps_mp ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
     etalepsp ~ 0.3721 # Table 1: SD 0.61 (RSE 19%); 0.61^2
-    etala0 ~ 0.1764 # Supp Table 5: SD 0.42 (RSE 45%) on the culture intercept; 0.42^2
+    etaintercept_logit_culture_positive ~ 0.1764 # Supp Table 5: SD 0.42 (RSE 45%) on the culture intercept; 0.42^2
 
     # =========================================================================
     # Residual error (Table 1). Additive on each transformed output scale.
@@ -354,7 +354,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     epsP <- exp(lepsp + etalepsp)
     kel_molnupiravir <- exp(lkel_molnupiravir)
 
-    a0logit <- la0 + etala0
+    a0logit <- intercept_logit_culture_positive + etaintercept_logit_culture_positive
     ORvlog <- lorv
 
     # =========================================================================

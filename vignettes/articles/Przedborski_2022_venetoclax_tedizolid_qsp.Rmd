@@ -155,19 +155,19 @@ th <- setNames(mod$iniDf$est, mod$iniDf$name)
 
 # 1. Verify S1 Text Eq. (B.1) TF-dependent maximal production rates (nM/min)
 k_mcl1_min <- (th["d_mcl1"] * th["mcl1_0"] - th["k0_mcl1"]) *
-  (1 + th["khalf_myc_mcl1"]^th["n1"]) * (1 + 1 / th["K8"]^th["n8"]) / 60
+  (1 + th["khalf_myc_mcl1"]^th["hill_cmyc_mcl1"]) * (1 + 1 / th["K8"]^th["hill_chop_mcl1"]) / 60
 k_bcl2_min <- (th["d_bcl2"] * th["bcl2_0"] - th["k0_bcl2"]) *
   (1 + 1 / th["K4"]^th["n4"]) * (1 + 1 / th["K9"]^th["n9"]) * (1 + th["khalf_myc_bcl2"]^th["n2"]) / 60
 k_bim_min <- (th["d_bim"] * th["bim_0"] - th["k0_bim"]) / (
-  (1 - 1 / (th["khalf_myc_bim"]^th["n5"] + 1)) * (1 / (th["khalf_chop_bim"]^th["n10"] + 1)) /
-    (1 + (1 / th["K3"])^th["n3"]) + 1 / (th["khalf_myc_bim"]^th["n5"] + 1)
+  (1 - 1 / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + 1)) * (1 / (th["khalf_chop_bim"]^th["hill_chop_bim"] + 1)) /
+    (1 + (1 / th["K3"])^th["n3"]) + 1 / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + 1)
 ) / 60
 k_bax_min <- (th["d_bax"] * th["bax_0"] - th["k0_bax"]) *
-  (1 + 1 / th["K11"]^th["n11"] + 1 / th["K6"]^th["n6"] + 1 / (th["K11"]^th["n11"] * th["K6"]^th["n6"])) /
-  (1 / th["K11"]^th["n11"] + 1 / th["K6"]^th["n6"] + 1 / (th["K11"]^th["n11"] * th["K6"]^th["n6"])) / 60
+  (1 + 1 / th["K11"]^th["hill_chop_bax"] + 1 / th["K6"]^th["n6"] + 1 / (th["K11"]^th["hill_chop_bax"] * th["K6"]^th["n6"])) /
+  (1 / th["K11"]^th["hill_chop_bax"] + 1 / th["K6"]^th["n6"] + 1 / (th["K11"]^th["hill_chop_bax"] * th["K6"]^th["n6"])) / 60
 k_bak_min <- (th["d_bak"] * th["bak_0"] - th["k0_bak"]) *
-  (1 + 1 / th["khalf_chop_bak"]^th["n12"] + 1 / th["K7"]^th["n7"] + 1 / (th["khalf_chop_bak"]^th["n12"] * th["K7"]^th["n7"])) /
-  (1 / th["khalf_chop_bak"]^th["n12"] + 1 / th["K7"]^th["n7"] + 1 / (th["khalf_chop_bak"]^th["n12"] * th["K7"]^th["n7"])) / 60
+  (1 + 1 / th["khalf_chop_bak"]^th["hill_chop_bak"] + 1 / th["K7"]^th["hill_cmyc_bak"] + 1 / (th["khalf_chop_bak"]^th["hill_chop_bak"] * th["K7"]^th["hill_cmyc_bak"])) /
+  (1 / th["khalf_chop_bak"]^th["hill_chop_bak"] + 1 / th["K7"]^th["hill_cmyc_bak"] + 1 / (th["khalf_chop_bak"]^th["hill_chop_bak"] * th["K7"]^th["hill_cmyc_bak"])) / 60
 
 b1_tbl <- tibble::tibble(
   Parameter = c("k_Mcl1", "k_Bcl2", "k_Bim", "k_Bax", "k_Bak"),
@@ -376,14 +376,14 @@ ggplot(fig3_df, aes(x = protein)) +
 cm_grid <- seq(0.001, 6, length.out = 400)
 reg_df <- tibble::tibble(
   cmyc = cm_grid,
-  `Mcl-1` = cm_grid^th["n1"] / (th["khalf_myc_mcl1"]^th["n1"] + cm_grid^th["n1"]),
+  `Mcl-1` = cm_grid^th["hill_cmyc_mcl1"] / (th["khalf_myc_mcl1"]^th["hill_cmyc_mcl1"] + cm_grid^th["hill_cmyc_mcl1"]),
   `Bcl-2` = cm_grid^th["n2"] / (th["khalf_myc_bcl2"]^th["n2"] + cm_grid^th["n2"]) /
     (1 + (cm_grid / th["K4"])^th["n4"]),
-  Bim = (1 - cm_grid^th["n5"] / (th["khalf_myc_bim"]^th["n5"] + cm_grid^th["n5"])) /
+  Bim = (1 - cm_grid^th["hill_cmyc_bim"] / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + cm_grid^th["hill_cmyc_bim"])) /
     (1 + (cm_grid / th["K3"])^th["n3"]) +
-    cm_grid^th["n5"] / (th["khalf_myc_bim"]^th["n5"] + cm_grid^th["n5"]),
+    cm_grid^th["hill_cmyc_bim"] / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + cm_grid^th["hill_cmyc_bim"]),
   Bax = (cm_grid / th["K6"])^th["n6"] / (1 + (cm_grid / th["K6"])^th["n6"]),
-  Bak = (cm_grid / th["K7"])^th["n7"] / (1 + (cm_grid / th["K7"])^th["n7"])
+  Bak = (cm_grid / th["K7"])^th["hill_cmyc_bak"] / (1 + (cm_grid / th["K7"])^th["hill_cmyc_bak"])
 ) |>
   tidyr::pivot_longer(-cmyc, names_to = "Protein", values_to = "RegFunc")
 

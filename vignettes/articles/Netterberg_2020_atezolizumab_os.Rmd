@@ -98,9 +98,9 @@ table below collects all parameters and equations across the four models.
 | `etalcl + etalvc` | var(CL) 0.179966, cov(CL,Vc) 0.084710, var(Vc) 0.074022 (fixed) | Supinfo `$OMEGA BLOCK(2) FIX` |
 | `lkin_il18`, `lkout_il18`, `lslope_il18`, `lbl_il18_pool`, `lke0` | Rin 23.0211 pg/mL/day, kout 0.105767 1/day, Kdrug 0.167965 mL/ug, Pool0 498.899 pg/mL, ke0 0.00435553 1/day (all fixed) | Supinfo `$THETA(5..9) FIX` |
 | `etalkout_il18`, `etalslope_il18`, `etalbl_il18_pool` | 0.222102, 0.646851, 0.600057 (all fixed) | Supinfo `$OMEGA(6..8) FIX` |
-| `lrbase_tumor_size`, `lrgrowth`, `lkshr_drug`, `llambda_drug`, `lkshr_il18` | SLD0 4.96506 cm, RGrowth 0.0225443 cm/week, KShr,Drug 3.00706e-6 L/mg/day/week, lambdaDrug 0.0601567 1/week, KShr,IL-18 0.00453838 1/week (all fixed) | Table S2 (re-estimated PK-IL18-TS); Supinfo `$THETA(10..14) FIX` |
-| `cov_lmet_rgrowth`, `cov_met_ge3_rbase_tumor_size`, `kshr_drug_smoke_never` | 6.71028, 0.726411, 0 (all fixed) | Table S2; Supinfo `$THETA(15..16) FIX` and `IF(SMK.EQ.1) KDRUG = 0` |
-| `etalrbase_tumor_size`, `etalrgrowth`, `etalkshr_drug`, `etalkshr_il18` | 0.409994 (64%), 0.976965 (99%), 1.30359 (114%), 2.18795 (148%) (all fixed) | Table S2; Supinfo `$OMEGA(10..12,14) FIX` |
+| `lrbase_tumor_size`, `lslope_grow`, `lkshrink_drug`, `lk_effect_decay_drug`, `lkshrink_il18` | SLD0 4.96506 cm, RGrowth 0.0225443 cm/week, KShr,Drug 3.00706e-6 L/mg/day/week, lambdaDrug 0.0601567 1/week, KShr,IL-18 0.00453838 1/week (all fixed) | Table S2 (re-estimated PK-IL18-TS); Supinfo `$THETA(10..14) FIX` |
+| `cov_lmet_slope_grow`, `cov_met_ge3_rbase_tumor_size`, `kshrink_drug_smoke_never` | 6.71028, 0.726411, 0 (all fixed) | Table S2; Supinfo `$THETA(15..16) FIX` and `IF(SMK.EQ.1) KDRUG = 0` |
+| `etalrbase_tumor_size`, `etalslope_grow`, `etalkshrink_drug`, `etalkshrink_il18` | 0.409994 (64%), 0.976965 (99%), 1.30359 (114%), 2.18795 (148%) (all fixed) | Table S2; Supinfo `$OMEGA(10..12,14) FIX` |
 | `expSd`, `expSd_il18`, `expSd_tumor_size` | 0.187379, 0.223493, 0.132048 (all fixed) | Table S2 (13.2%); Supinfo `$THETA(17..19) FIX` |
 | AAD OS: `lhaz_base`, `cov_lymph_abs_haz`, `cov_alp_haz`, `cov_tumor_size_rcfb_haz` | Scale_exp 0.00968876 1/week (RSE 12%), beta_LYM -0.779978 L/(10^9 cells) (37%), beta_ALP 0.0058953 L/U (22%), beta_RCFB-TS(c-f.) 1.44389 (18%) | Table 3 (AAD column); Supinfo `$THETA(20..23)` |
 | C2YE OS: `lhaz_base`, `cov_nlr_haz`, `cov_alp_haz`, `cov_pdl1_tum_pos_haz`, `cov_tumor_size_rcfb_haz` | Scale_exp 8.12e-3 1/week (15%), beta_NLR 0.154 (31%), beta_ALP 4.84e-3 L/U (44%), beta_PD-L1 -0.505 (63%), beta_RCFB-TS(ext.) 1.26 (55%) | Table 3 (C2YE column) |
@@ -744,7 +744,7 @@ pools 10-20 mg/kg and 1,200 mg patients).
      `krel_il18 = kout_il18 * bl_il18 / bl_il18_pool` (`= kin_il18 / bl_il18_pool`),
      matching Netterberg 2019 Eq. 3 (`Netterberg_2019_atezolizumab_il18_tgi`).
   2. `LAMBDA = (THETA(13)/7)*EXP(13)` in `$PK` is a missing `ETA(...)` typo
-     for `EXP(ETA(13))` where `$OMEGA(13) = 0 FIX`; `lambda_drug` is encoded as
+     for `EXP(ETA(13))` where `$OMEGA(13) = 0 FIX`; `k_effect_decay_drug` is encoded as
      `exp(llambda_drug)` with no IIV.
   3. The `$THETA(7)` comment prints `(ng/mL/day)` for `Kdrug IL-18`, whereas
      the effect-compartment concentration `A(3)` is in `mg/L = ug/mL` and

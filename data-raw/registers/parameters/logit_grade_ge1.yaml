@@ -1,0 +1,17 @@
+names:
+- logit_grade_ge1
+- dlogit_grade_ge2
+- dlogit_grade_ge3
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  logit_grade_ge1: Baseline cumulative logit of a graded score being at least 1.
+  dlogit_grade_ge2: 'Increment from the logit of grade >= 1 to that of grade >= 2 (negative).'
+  dlogit_grade_ge3: 'Increment from the logit of grade >= 2 to that of grade >= 3 (negative).'
+example_models:
+- Schindler_2017_likert_pain.R
+- Schindler_2017_sunitinib_fatigue.R
+- Schindler_2017_sunitinib_hfs.R
+- Schmulenson_2020_capecitabine_hfs.R
+gloss: 'baseline cumulative logits of a proportional-odds graded score, as a first logit and increments'
+section: Parameters shared within one model lineage

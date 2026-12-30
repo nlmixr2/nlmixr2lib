@@ -496,7 +496,7 @@ alveolar damage despite faster viral clearance).
 # Virtual population (Figure 7)
 
 `run_VP.m` draws a Latin hypercube over 14 parameters and the inoculum:
-`A_V`, `k_int`, `b_V`, `k_v_innate` and `f_int` uniformly between 0.5 and 1.5
+`A_V`, `beta_inf`, `b_V`, `k_v_innate` and `f_int` uniformly between 0.5 and 1.5
 times nominal; `emax_activation_virus`, `k_I`, `k_dAT`, `km_v`, `km_I`, `km_dat`, `k_kill`,
 `km_kill` and `k_damage_cyt` log-uniformly between 0.1 and 10 times nominal;
 and the inoculum log-uniformly between 1e5 and 1e7 RNA molecules/mL. Each
@@ -508,7 +508,7 @@ are simulated here.
 set.seed(20201221)
 n_vp <- 200
 lhs <- sapply(1:15, function(j) (sample(n_vp) - runif(n_vp)) / n_vp)
-lin_par <- c("a_v", "k_int", "b_v", "k_v_innate", "f_int")
+lin_par <- c("a_v", "beta_inf", "b_v", "k_v_innate", "f_int")
 log_par <- c("emax_activation_virus", "emax_activation_infected", "k_dat", "km_v", "km_i", "km_dat", "k_kill", "km_kill", "k_damage_cyt")
 mult <- cbind(lhs[, 1:5] + 0.5, 10^(lhs[, 6:15] * 2 - 1))
 colnames(mult) <- c(lin_par, log_par, "inoculum")
@@ -609,7 +609,7 @@ and is not a reproduction of the authors' exact sample.
    `b_ROS`, `k_Ab_V`, `tau_Ab`, `a_Ab`, `b_Ab` and `Blood`. 212 workbook
    parameters remain (the paper counts 206).
 3. **Viral-clearance event.** The MATLAB solver stops when `V` falls through
-   100 RNA molecules/mL and restarts with infection (`k_int`) and shedding
+   100 RNA molecules/mL and restarts with infection (`beta_inf`) and shedding
    (`A_V`) set to zero and with the alveolar regeneration references reset to
    the AT1 and AT2 counts at that moment (the restart reuses the current state
    as `IC`). rxode2 has no terminal events, so the model encodes this with

@@ -329,7 +329,7 @@ stability progressively over the 84-day follow-up.
     (RSE 7.7%).
   These are declared as etas (`etaalpha1 ~ variance`, ...) in each model
   file and the individual parameters are constructed via mu-referenced
-  variables (`alpha1_ind`, `theta_sv`, `met0_ind`, `slopemet_ind`). To
+  variables (`logit_grade_ge1_ind`, `theta_sv`, `met0_ind`, `slopemet_ind`). To
   satisfy rxode2 5.1.3's mu-reference syntax parser -- which rejects
   bare `alpha_1 + b_2` combinations -- the subsequent cumulative-logit
   b_k terms are wrapped in parentheses (`alpha1_ind + (b2) + (b3) + ...`).

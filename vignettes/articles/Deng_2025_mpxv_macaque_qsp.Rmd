@@ -109,7 +109,7 @@ Deng et al. (2025) below and in inline comments inside each `inst/modeldb/therap
 | `eps_tecovirimat` (`epsilon`) | `fixed(0)` (0.8 under treatment) | Materials and methods Eq. 7; Figs. 6-8 |
 | `t_intervention` (`t1`) | `fixed(1e6)` (3, 7, 11 in Fig. 6) | Results, Early antiviral treatment; Figs. 6-8 |
 | `phi_trans` (`phi`) | `fixed(0.2)` unitless | Results, Infectivity of each macaque, Eq. 10 (S11 Fig: 0.4, 0.6, 0.9) |
-| `lb3` (`B3`) | `fixed(log(5e4))` copies/mL | Results Eq. 10 and Fig. 3 caption (`B3 = 5 x 10^4`) |
+| `lec50_infectiousness` (`B3`) | `fixed(log(5e4))` copies/mL | Results Eq. 10 and Fig. 3 caption (`B3 = 5 x 10^4`) |
 | `c_t` (`c(t)`) | `c0 + (t > tau) * c_max / (1 + exp(-(t - mu_imm * tau)))` | Eq. 5; S1 Text `c_t()` |
 | `d/dt(target)` | `lambda1 - kdeath_target * target - (beta / (1 + gamma * infected)) * target * virus` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |
 | `d/dt(eclipse)` | `(beta / (1 + gamma * infected)) * target * virus - k * eclipse` | Eq. 6 and Eq. 7; S1 Text `full_immune()` |

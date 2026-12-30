@@ -221,7 +221,7 @@ inhibitors.
 vmt_at <- function(dar) {
   s <- rxode2::rxSolve(
     ui, rxode2::et(seq(0, 10800, by = 10)),
-    params = c(dar0 = dar), atol = 1e-10, rtol = 1e-8, maxsteps = 1e6
+    params = c(rbase_darunavir = dar), atol = 1e-10, rtol = 1e-8, maxsteps = 1e6
   ) |> as.data.frame()
   tt <- s$time
   ab <- which(s$CASP1 >= casp1_thr)

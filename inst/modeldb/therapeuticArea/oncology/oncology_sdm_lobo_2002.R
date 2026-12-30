@@ -77,7 +77,7 @@ oncology_sdm_lobo_2002 <- function() {
     # Transit compartment model, Ehrlich ascites cells: Lobo 2002 Table 2 (page 9)
     # and Results text (page 7).
     lkng <- log(0.02) ; label("Cell net growth rate (growth minus death) (1/h)") # Table 2 transit compartment: kng = 0.02 1/h (%CV 4.9)
-    ltau <- log(34.1) ; label("Mean transit time of each transit compartment (h)") # Table 2 transit compartment: tau = 34.1 h (%CV 3.4)
+    lmtt_transit_compartment <- log(34.1) ; label("Mean transit time of each transit compartment (h)") # Table 2 transit compartment: tau = 34.1 h (%CV 3.4)
     lec50 <- log(0.1) ; label("Drug concentration giving half the maximal cell-kill rate (ug/mL)") # Table 2 transit compartment: EC50 = 0.1 ug/mL (%CV 48.7)
     kkill <- 0.29 ; label("Maximum drug-induced cell-kill rate (1/h)") # Table 2 transit compartment: Kmax = 0.29 1/h (%CV 5.8)
 
@@ -90,17 +90,17 @@ oncology_sdm_lobo_2002 <- function() {
     # Lobo 2002 page 3, transit compartment model equations. Cc is the drug
     # concentration (M in the paper, methotrexate in the medium, ug/mL).
     kng <- exp(lkng)
-    tau <- exp(ltau)
+    mtt_transit_compartment <- exp(lmtt_transit_compartment)
     ec50 <- exp(lec50)
 
     drugEffectTumorVol <- kkill*Cc/(ec50 + Cc)
 
     tumor_vol(0) <- tumor_vol0
     d/dt(tumor_vol) <- kng*tumor_vol - transit4*tumor_vol
-    d/dt(transit1) <- (drugEffectTumorVol - transit1)/tau
-    d/dt(transit2) <- (transit1 - transit2)/tau
-    d/dt(transit3) <- (transit2 - transit3)/tau
-    d/dt(transit4) <- (transit3 - transit4)/tau
+    d/dt(transit1) <- (drugEffectTumorVol - transit1)/mtt_transit_compartment
+    d/dt(transit2) <- (transit1 - transit2)/mtt_transit_compartment
+    d/dt(transit3) <- (transit2 - transit3)/mtt_transit_compartment
+    d/dt(transit4) <- (transit3 - transit4)/mtt_transit_compartment
     tumor_vol ~ prop(propSd_tumor_vol) + add(addSd_tumor_vol)
   })
 }

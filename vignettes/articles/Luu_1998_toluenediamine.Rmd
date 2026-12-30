@@ -102,7 +102,7 @@ the physiologic volumes and flows are Table 1, fixed numeric constants in
 | 4-AAT `Dms/Dmr/Dml/Dmk/Dmg` | 1/0.4/1/10/10 | 1/0.4/1/10/10 | Table 3 |
 | urine flow / `Durine` / `Dmurine` | 0.75 / 0.5 / 10 | 90 / 0.5 / 10 | Table 3 |
 | feces flow (mL/hr) | 0.60 | 18 | Table 3 |
-| `k0` implant degradation | 3.0e-11 mol/hr/g | same | 88 ng/g/day (Methods) |
+| `rate_foam_degradation` implant degradation | 3.0e-11 mol/hr/g | same | 88 ng/g/day (Methods) |
 | `mi` implant mass (g) | 0.021 | 4.872 | Table 2 |
 | `d/dt` material balances | n/a | n/a | Appendix equations 1-15 |
 

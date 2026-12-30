@@ -181,7 +181,7 @@ Witzany_2022_antibiotic_bacteriostatic_qsp <- function() {
     mic_s <- fixed(1); label("Relative MIC of antibiotic-susceptible genotypes, MIC (unitless)") # Table S2: MIC = 1 (unit '-'); main.R: MIC = 1
     mic_r <- fixed(10); label("Relative MIC of antibiotic-resistant genotypes, MICR (unitless)") # Table S2: MICR = 10 (unit '-'); main.R: MIC * 10
     lbmax <- fixed(log(1e12)); label("Bacterial carrying capacity, K (CFU)") # Table S2: K = 10^12 CFU; main.R: K = 10^12
-    b0 <- fixed(1e9); label("Initial total wildtype bacterial population, B0 (CFU)") # Main text p. 3: 1 x 10^9 CFU; main.R: B0 = 10^9
+    rbase_bacteria_wildtype <- fixed(1e9); label("Initial total wildtype bacterial population, B0 (CFU)") # Main text p. 3: 1 x 10^9 CFU; main.R: B0 = 10^9
     psi_max <- fixed(1); label("Maximal bacterial replication rate without antibiotic, psi_max (1/h)") # Table S2: psi_max = 1 h^-1; main.R: psimax = 1
     psi_min <- fixed(-0.01); label("Minimal net bacterial growth rate at saturating bacteriostatic antibiotic, psi_min (1/h)") # Table S2: psi_min = -0.01 h^-1 (bacteriostatic AB); main.R: psimin = -0.01
     hill <- fixed(1.5); label("Hill steepness parameter of antibiotic dose-response curve, kappa (unitless)") # Table S2: kappa = 1.5; main.R: kappa = 1.5
@@ -222,8 +222,8 @@ Witzany_2022_antibiotic_bacteriostatic_qsp <- function() {
     # per calculate_y() in mutator_persister_evolution_main.R
     lambda_init <- psi_max - k_growing_persister - k_persister_growing + sqrt((-psi_max + k_growing_persister + k_persister_growing)^2 + 4 * psi_max * k_persister_growing)
     v_ratio <- (lambda_init + k_persister_growing) / k_growing_persister
-    np0 <- b0 / (1 + v_ratio)
-    n0 <- b0 - np0
+    np0 <- rbase_bacteria_wildtype / (1 + v_ratio)
+    n0 <- rbase_bacteria_wildtype - np0
 
     bact_wt(0) <- n0
     bact_wt_persister(0) <- np0

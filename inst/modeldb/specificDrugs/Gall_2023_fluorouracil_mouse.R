@@ -55,7 +55,6 @@ Gall_2023_fluorouracil_mouse <- function() {
     "slope_diarrhea_logistic",
     "gam",
     "scale_dose_central",
-    "k12",
     "kfluorouridine_monophosphate",
     "kfluorouridine_diphosphate",
     "kfluorouridine_triphosphate",
@@ -218,7 +217,7 @@ Gall_2023_fluorouracil_mouse <- function() {
     label("5-FU cell-death (apoptosis) strength k_kill (unitless)") # Table 1: 0.5551 +/- 0.0660
     kkill_fdutp <- fixed(0)
     label("FdUTP cell-death strength (unitless)") # authors' code: k_kill_FdUTP = 0 (FdUTP assigned no cytotoxicity)
-    c50 <- 1317.88
+    ec50_fluorouridine_triphosphate <- 1317.88
     label("FUTP concentration for half-maximal effect C50 (ng/mL)") # Table 1: 1318 +/- 49.48
     c50_fdutp <- fixed(1)
     label("FdUTP concentration for half-maximal effect (ng/mL)") # authors' code placeholder; inert because kkill_fdutp = 0
@@ -300,7 +299,7 @@ Gall_2023_fluorouracil_mouse <- function() {
     fdutp <- kfdutp * fluorouridine_diphosphate
 
     # --- Drug effects on proliferative cells (Eqs S19-S20). --------------
-    emax_fluorouridine_triphosphate <- fluorouridine_triphosphate^hill / (fluorouridine_triphosphate^hill + c50^hill)
+    emax_fluorouridine_triphosphate <- fluorouridine_triphosphate^hill / (fluorouridine_triphosphate^hill + ec50_fluorouridine_triphosphate^hill)
     emax_fdutp <- (kfdutp * fluorouridine_triphosphate)^hill / ((kfdutp * fluorouridine_triphosphate)^hill + c50_fdutp^hill)
     arrest <- kinhib * emax_fluorouridine_triphosphate
     kill <- kkill_fdutp * emax_fdutp + kkill * emax_fluorouridine_triphosphate

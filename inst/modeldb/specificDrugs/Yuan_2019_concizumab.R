@@ -155,7 +155,7 @@ Yuan_2019_concizumab <- function() {
     sigma_tight <- fixed(0.945);   label("Vascular reflection coefficient for tight tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
     sigma_leaky <- fixed(0.697);   label("Vascular reflection coefficient for leaky tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
     sigma_l <- fixed(0.2);     label("Lymphatic vascular reflection coefficient (unitless)")                                     # Yuan 2019 Table 2 (Cao 2013)
-    kp     <- fixed(0.4);     label("Fraction of interstitial space available for IgG4 antibody distribution (unitless)")       # Yuan 2019 Table 2 (Cao 2013); 0.4 for IgG4, 0.8 for IgG1
+    f_isf_available     <- fixed(0.4);     label("Fraction of interstitial space available for IgG4 antibody distribution (unitless)")       # Yuan 2019 Table 2 (Cao 2013); 0.4 for IgG4, 0.8 for IgG1
 
     # Target (mTFPI / sTFPI) parameters (Yuan 2019 Tables 1-2, human)
     kon_per_nm_day  <- fixed(387.072);  label("Antibody-TFPI association rate constant in plasma (1/(nM*day))")                 # Yuan 2019 Table 2: 4.48e6 1/(M*s) (Hilden 2012) * 86400 s/day / 1e9 nM/M = 387.072 1/(nM*day)
@@ -194,8 +194,8 @@ Yuan_2019_concizumab <- function() {
     l2 <- 0.67 * l_total
 
     # Available distribution volumes
-    v1eff <- v1 * kp
-    v2eff <- v2 * kp
+    v1eff <- v1 * f_isf_available
+    v2eff <- v2 * f_isf_available
 
     # Endogenous baseline AMOUNTS (Yuan 2019 Appendix II ICs)
     bl_stfpi_p    <- stfpi_b * vp

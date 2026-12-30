@@ -62,7 +62,7 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
 
   ini({
     lkef <- fixed(log(3.08e-06)) ; label("Rate constant from the medium into the free intracellular compartment kEF (1/h)")  # Results, MDA-MB-468_MDR1 monotherapy: kEF = 3.08 x 10^-6 1/h (TQR assumed to leave kEF unchanged, Fig 4G)
-    lkfb <- fixed(log(0.0212)) ; label("Binding rate constant from free to DNA-bound intracellular doxorubicin kFB (1/h)")  # Results, MDA-MB-468_MDR1 monotherapy: kFB = 0.0212 1/h (TQR assumed to leave kFB unchanged, Fig 4G)
+    lkon_dna <- fixed(log(0.0212)) ; label("Binding rate constant from free to DNA-bound intracellular doxorubicin kFB (1/h)")  # Results, MDA-MB-468_MDR1 monotherapy: kFB = 0.0212 1/h (TQR assumed to leave kFB unchanged, Fig 4G)
     lkfe_mono <- fixed(log(0.313)) ; label("Efflux rate constant kFE under doxorubicin monotherapy, no tariquidar (1/h)")  # Results, MDA-MB-468_MDR1 monotherapy: kFE = 0.313 1/h
 
     # kFE as a function of tariquidar concentration: eight knots on the two-fold
@@ -89,7 +89,7 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
 
   model({
     kef <- exp(lkef)
-    kfb <- exp(lkfb)
+    kon_dna <- exp(lkon_dna)
     vext <- exp(lvext)
     vint <- exp(lvint)
 
@@ -124,8 +124,8 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
 
     # Eqs 1-3. The free and bound pools share the intracellular volume vI.
     d/dt(conc_dox) <- kfe * vint / vext * intracellular_unbound - kef * conc_dox
-    d/dt(intracellular_unbound) <- kef * vext / vint * conc_dox - kfe * intracellular_unbound - kfb * intracellular_unbound
-    d/dt(intracellular_bound) <- kfb * intracellular_unbound
+    d/dt(intracellular_unbound) <- kef * vext / vint * conc_dox - kfe * intracellular_unbound - kon_dna * intracellular_unbound
+    d/dt(intracellular_bound) <- kon_dna * intracellular_unbound
 
     # Total intracellular concentration, the quantity imaged in Fig 2A
     cint <- intracellular_unbound + intracellular_bound

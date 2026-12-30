@@ -164,7 +164,7 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     lvirus0  <- fixed(log(86.693));    label("Viral load at symptom onset, BASEVL (1e6 copies/mL)")                               # Supplement 1 NONMEM code: THETA(2) = 86.693 FIX
     lbeta    <- fixed(log(3.63194e-7)); label("Infection rate constant beta ((1e6*copies/mL)^-1*day^-1)")                         # Supplement 1 NONMEM code: THETA(3) = 3.63194E-07 FIX
     lp       <- fixed(log(0.103235));  label("Virus production rate PV (day^-1)")                                                 # Supplement 1 NONMEM code: THETA(4) = 0.103235 FIX
-    lc       <- fixed(log(1.50492));   label("Virus elimination rate CV (day^-1)")                                                # Supplement 1 NONMEM code: THETA(5) = 1.50492 FIX
+    lkel_virus       <- fixed(log(1.50492));   label("Virus elimination rate CV (day^-1)")                                                # Supplement 1 NONMEM code: THETA(5) = 1.50492 FIX
     ldelta   <- fixed(log(0.254381));  label("Death rate of infected cells DI (day^-1)")                                          # Supplement 1 NONMEM code: THETA(6) = 0.254381 FIX
     lemax    <- fixed(log(0.683367));  label("Maximum antibody-driven increase in virus elimination rate Emax (day^-1)")          # Supplement 1 NONMEM code: THETA(8) = 0.683367 FIX
     lec50    <- fixed(log(0.459295));  label("Bamlanivimab EC50 on virus elimination (ug/mL)")                                    # Supplement 1 NONMEM code: THETA(9) = 0.459295 FIX
@@ -255,7 +255,7 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     # Target-cell pool ETA(1) is 0 FIX and omitted; symptom sub-model has no IIV.
     etalvirus0 ~ fixed(0.0225) # Supplement 1 NONMEM code: OMEGA BLOCK(1) FIX 0.0225 (PPV_VIRAL LOAD UPON INFECTION)
     # Supplement 1 NONMEM code: OMEGA BLOCK(3) FIX (PPV_BETA, PPV_PV, PPV_CLEARANCE)
-    etalbeta + etalp + etalc ~ fixed(c(
+    etalbeta + etalp + etalkel_virus ~ fixed(c(
       4.36082,
       0.666808, 0.102553,
       0.505048, 0.0929574, 0.514235
@@ -296,7 +296,7 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     virus0   <- exp(lvirus0 + etalvirus0)
     beta     <- exp(lbeta + etalbeta)
     p        <- exp(lp + etalp)
-    c        <- exp(lc + etalc)
+    kel_virus        <- exp(lkel_virus + etalkel_virus)
     delta    <- exp(ldelta + etaldelta)
     emax     <- exp(lemax + etalemax)
     ec50     <- exp(lec50 + etalec50)
@@ -321,7 +321,7 @@ Ernest_2022_bamlanivimab_etesevimab <- function() {
     d/dt(peripheral1_ete) <-  k12_ete * central_ete - k21_ete * peripheral1_ete
 
     # Target-cell-limited viral dynamics (Supplement 1 $DES)
-    d/dt(virus)    <- p * infected - c * virus - eff * virus - eff_ete * virus
+    d/dt(virus)    <- p * infected - kel_virus * virus - eff * virus - eff_ete * virus
     d/dt(target)   <- -beta * target * virus
     d/dt(infected) <- beta * target * virus - delta * infected
 

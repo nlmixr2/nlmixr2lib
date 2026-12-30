@@ -83,7 +83,7 @@ mg/L, BLPHYVAS 66, BLHAQ 1.75, WT 72.8 kg).
 | `lIC50`                                                 | `log(2.32)` mg/L    | Ma 2020 Table 3, IC50 row |
 | `lKout`                                                 | `log(0.0264)` 1/day | Ma 2020 Table 3, Kout row |
 | `lPLB` (placebo/background DMARD equiv. concentration)  | `log(0.991)` mg/L   | Ma 2020 Table 3, PLB row |
-| `gamma` (Hill coefficient)                              | `fixed(1)`          | Ma 2020 Table 3, gamma row (fixed to 1) |
+| `hill` (Hill coefficient)                              | `fixed(1)`          | Ma 2020 Table 3, gamma row (fixed to 1) |
 | `cov_crp_base`                                          | `0.0564`            | Ma 2020 Table 3, CRP on BASE |
 | `cov_blphyvas_base`                                       | `0.105`             | Ma 2020 Table 3, BLPHYVAS on BASE |
 | `cov_blhaq_base`                                          | `0.0779`            | Ma 2020 Table 3, BLHAQ on BASE |

@@ -142,7 +142,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     mult_plasma_lipids <- fixed(1) ; label("Multiplier for maternal plasma lipids (unitless)") # acslX MULTIPLIER_PLASMA_LIPIDS = 1.0
 
     # --- Individual fetal physiology (acslX CONSTANT block) ---------------
-    SEXF <- fixed(1) ; label("Infant sex; 1 = female, 0 = male (unitless)")               # acslX SEX = 0 (female); encoded as SEXF (1 = female)
+    sexf_infant <- fixed(1) ; label("Infant sex; 1 = female, 0 = male (unitless)")               # acslX SEX = 0 (female); encoded as SEXF (1 = female)
     birthweight <- fixed(3.4) ; label("Birth weight (kg)")                                # acslX BIRTHWEIGHT = 3.4
     mult_fetal_lipids <- fixed(1) ; label("Multiplier for fetal body lipids (unitless)")  # acslX MULTIPLIER_FETAL_LIPIDS = 1.0
     cord_plasma_lipids <- fixed(1.83) ; label("Lipid concentration in cord plasma (g/L)") # Table 1 / acslX CORD_PLASMA_LIPIDS = 1.83 (Denkins et al. 2000)
@@ -251,7 +251,7 @@ Verner_2013_pcb153_pregnancy <- function() {
     fw_ga <- fw_ga + (3.28 - 2.02) * min(1, max(0, (gestational_age - 0.639) / (0.768 - 0.639)))
 
     fetal_weight <- preg * (birthweight / (fw_ga + 1e-8)) * fw_tab
-    fetal_fat_frac <- SEXF * 0.15 + (1 - SEXF) * 0.14
+    fetal_fat_frac <- sexf_infant * 0.15 + (1 - sexf_infant) * 0.14
     fetal_lipids <- mult_fetal_lipids * (preg * fetal_weight * fetal_fat_frac + 0.001)
 
     # =====================================================================

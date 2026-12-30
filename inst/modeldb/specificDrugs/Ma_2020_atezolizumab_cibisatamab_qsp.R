@@ -575,7 +575,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     apc0_ln <- fixed(1200000000); label("APC density in the LN (count/L)")  # SBML APC0_LN = 1200000 cell/milliliter
     k_c <- fixed(2); label("Cytokine rate constant (1/day)")  # SBML k_c = 2 1/day
     c0 <- fixed(6.02214199e+14); label("Baseline cytokine concentration (count/L)")  # SBML c0 = 1e-09 molarity
-    c50 <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # SBML c50 = 1e-09 molarity
+    ec50_apc_maturation <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # SBML c50 = 1e-09 molarity
     damps <- fixed(8069670266.6); label("Cytokine released per dying cancer cell (unitless)")  # SBML DAMPs = 1.34e-14 mole/cell
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with Maximum Number of T Cells an APC can Interact with (unitless)")  # SBML n_sites_APC = 10 dimensionless
     kin <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # SBML kin = 14.4 1/day
@@ -837,7 +837,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v38 <- (k_il2_cons*x_V_LN_T0*x_V_LN_IL2)/(il2_50_treg+x_V_LN_IL2)   # R38: V_LN.IL2 -> null
     v39 <- k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC)   # R39: null -> V_T.APC
     v40 <- k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC)   # R40: null -> V_LN.APC
-    v41 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+c50))*x_V_T_APC   # R41: V_T.APC -> V_T.mAPC
+    v41 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+ec50_apc_maturation))*x_V_T_APC   # R41: V_T.APC -> V_T.mAPC
     v42 <- k_apc_mig*x_V_T_mAPC   # R42: V_T.mAPC -> V_LN.mAPC
     v43 <- k_mapc_death*x_V_T_mAPC   # R43: V_T.mAPC -> null
     v44 <- k_mapc_death*x_V_LN_mAPC   # R44: V_LN.mAPC -> null

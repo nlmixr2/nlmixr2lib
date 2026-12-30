@@ -181,7 +181,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 15357945)- divided by 10 to only take CD103+ based on (Lavin 2017, PMID: 28475900) (cell/L)")  # Table S4 (APC0_LN = 1200000 cell/milliliter)
     k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_c = 2 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nmol/L)")  # Table S4 (c0 = 1e-09 molarity)
-    c50 <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nmol/L)")  # Table S4 (c50 = 1e-09 molarity)
+    ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nmol/L)")  # Table S4 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID: 24114984, Ponomarenko 2016, PMID: 27298622) (nmol/cell)")  # Table S4 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995, PMID: 7475092) (unitless)")  # Table S4 (n_sites_APC = 10 dimensionless)
     kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kin = 14.4 1/day)
@@ -398,7 +398,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     a_TGF_50_reg <- tgf_50_reg
     a_TGFbase <- tgfbase
     a_c0 <- c0
-    a_c50 <- c50
+    a_c50 <- ec50_apc_maturation
     a_cell <- cell
     a_k_C1_death <- k_c1_death
     a_k_M1p0_TCR_off <- k_m1p0_tcr_off

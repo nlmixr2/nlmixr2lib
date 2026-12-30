@@ -344,7 +344,7 @@ Duwal_2019_efavirenz <- function() {
     beta_t <- fixed(8e-12); label("Infection rate of T cells beta (1/(day*virion))") # Table 3, beta = 8e-12 (Sedaghat 2008)
     n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (1/day)") # Table 3, NT = 670 (Sedaghat 2009)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in a virus-naive individual CLV (1/day)") # Table 3, CLV = 2.3 (Tan and Wu 1998)
-    rho_rev <- fixed(0.5); label("Probability of completing reverse transcription without drug rho_rev (unitless)") # Section 3.3, rho_rev = 0.5 (Pierson 2002)
+    prob_reverse_transcription <- fixed(0.5); label("Probability of completing reverse transcription without drug rho_rev (unitless)") # Section 3.3, rho_rev = 0.5 (Pierson 2002)
 
     # ---- Between-subject and inter-occasion variability --------------------
     # Log-normal, CV = 100 * sqrt(exp(omega^2) - 1) (Table 1 legend), so
@@ -441,25 +441,25 @@ Duwal_2019_efavirenz <- function() {
     a_t1 <- delta_pic_t + delta_t1 + k_tcell_early_tcell_infected
 
     inf_wt <- (1 - eta_d_wt) * beta_t * tu
-    clr_wt <- cl_virus_naive + (1 / rho_rev - (1 - eta_d_wt)) * beta_t * tu
+    clr_wt <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_wt)) * beta_t * tu
     d/dt(virus) <- (n_t * tcell_infected - (clr_wt + inf_wt) * virus) / 24
     d/dt(tcell_early) <- (inf_wt * virus - a_t1 * tcell_early) / 24
     d/dt(tcell_infected) <- (k_tcell_early_tcell_infected * tcell_early - delta_t2 * tcell_infected) / 24
 
     inf_y181c <- (1 - eta_d_y181c) * beta_t * fitness_y181c * tu
-    clr_y181c <- cl_virus_naive + (1 / rho_rev - (1 - eta_d_y181c)) * beta_t * fitness_y181c * tu
+    clr_y181c <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_y181c)) * beta_t * fitness_y181c * tu
     d/dt(virus_y181c) <- (n_t * tcell_infected_y181c - (clr_y181c + inf_y181c) * virus_y181c) / 24
     d/dt(tcell_early_y181c) <- (inf_y181c * virus_y181c - a_t1 * tcell_early_y181c) / 24
     d/dt(tcell_infected_y181c) <- (k_tcell_early_tcell_infected * tcell_early_y181c - delta_t2 * tcell_infected_y181c) / 24
 
     inf_k103n <- (1 - eta_d_k103n) * beta_t * fitness_k103n * tu
-    clr_k103n <- cl_virus_naive + (1 / rho_rev - (1 - eta_d_k103n)) * beta_t * fitness_k103n * tu
+    clr_k103n <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_k103n)) * beta_t * fitness_k103n * tu
     d/dt(virus_k103n) <- (n_t * tcell_infected_k103n - (clr_k103n + inf_k103n) * virus_k103n) / 24
     d/dt(tcell_early_k103n) <- (inf_k103n * virus_k103n - a_t1 * tcell_early_k103n) / 24
     d/dt(tcell_infected_k103n) <- (k_tcell_early_tcell_infected * tcell_early_k103n - delta_t2 * tcell_infected_k103n) / 24
 
     inf_g190s <- (1 - eta_d_g190s) * beta_t * fitness_g190s * tu
-    clr_g190s <- cl_virus_naive + (1 / rho_rev - (1 - eta_d_g190s)) * beta_t * fitness_g190s * tu
+    clr_g190s <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_g190s)) * beta_t * fitness_g190s * tu
     d/dt(virus_g190s) <- (n_t * tcell_infected_g190s - (clr_g190s + inf_g190s) * virus_g190s) / 24
     d/dt(tcell_early_g190s) <- (inf_g190s * virus_g190s - a_t1 * tcell_early_g190s) / 24
     d/dt(tcell_infected_g190s) <- (k_tcell_early_tcell_infected * tcell_early_g190s - delta_t2 * tcell_infected_g190s) / 24
@@ -479,7 +479,7 @@ Duwal_2019_efavirenz <- function() {
     pe_ec <- 1 - pe_g
 
     # Drug-free infection chance per virion: a4 / (a1 + a4) at eta_D = 0.
-    pa_wt0 <- beta_t * tu / (cl_virus_naive + (1 / rho_rev) * beta_t * tu)
+    pa_wt0 <- beta_t * tu / (cl_virus_naive + (1 / prob_reverse_transcription) * beta_t * tu)
     pe_ea <- pe_g * pa_wt0 * pe_b3
     pe_eb <- pe_g - 1 - pe_ea
     pt2_wt0 <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
@@ -490,7 +490,7 @@ Duwal_2019_efavirenz <- function() {
     pt2_wt <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
     phi_wt <- 1 - pa_wt * pe_b3 * (1 - pt2_wt) / pinf_wt0
 
-    pa_y181c0 <- beta_t * fitness_y181c * tu / (cl_virus_naive + (1 / rho_rev) * beta_t * fitness_y181c * tu)
+    pa_y181c0 <- beta_t * fitness_y181c * tu / (cl_virus_naive + (1 / prob_reverse_transcription) * beta_t * fitness_y181c * tu)
     pe_ea <- pe_g * pa_y181c0 * pe_b3
     pe_eb <- pe_g - 1 - pe_ea
     pt2_y181c0 <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
@@ -501,7 +501,7 @@ Duwal_2019_efavirenz <- function() {
     pt2_y181c <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
     phi_y181c <- 1 - pa_y181c * pe_b3 * (1 - pt2_y181c) / pinf_y181c0
 
-    pa_k103n0 <- beta_t * fitness_k103n * tu / (cl_virus_naive + (1 / rho_rev) * beta_t * fitness_k103n * tu)
+    pa_k103n0 <- beta_t * fitness_k103n * tu / (cl_virus_naive + (1 / prob_reverse_transcription) * beta_t * fitness_k103n * tu)
     pe_ea <- pe_g * pa_k103n0 * pe_b3
     pe_eb <- pe_g - 1 - pe_ea
     pt2_k103n0 <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
@@ -512,7 +512,7 @@ Duwal_2019_efavirenz <- function() {
     pt2_k103n <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
     phi_k103n <- 1 - pa_k103n * pe_b3 * (1 - pt2_k103n) / pinf_k103n0
 
-    pa_g190s0 <- beta_t * fitness_g190s * tu / (cl_virus_naive + (1 / rho_rev) * beta_t * fitness_g190s * tu)
+    pa_g190s0 <- beta_t * fitness_g190s * tu / (cl_virus_naive + (1 / prob_reverse_transcription) * beta_t * fitness_g190s * tu)
     pe_ea <- pe_g * pa_g190s0 * pe_b3
     pe_eb <- pe_g - 1 - pe_ea
     pt2_g190s0 <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))

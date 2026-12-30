@@ -268,13 +268,13 @@ Roy_2023_erythropoiesis_qsp <- function() {
     mw_esa <- 6.16e-11 ; label("Molecular weight of darbepoetin alfa (ng/molecule)")                       # PD MW_ESA
 
     # ---- rHuEPO (epoetin alfa) PK (section 3.3.5) -------------------------
-    ka1_esa_sc_to_plasma <- 0.0362 ; label("rHuEPO subcutaneous absorption rate constant (1/h)")             # PD ka1_ESA_SCtoPlasma
+    ka_subcutaneous_rhuepo <- 0.0362 ; label("rHuEPO subcutaneous absorption rate constant (1/h)")             # PD ka1_ESA_SCtoPlasma
     kel_ESA_plasma <- 0.02 ; label("rHuEPO non-specific plasma elimination rate constant (1/h)")           # PD kel_ESA_plasma
     k_esa_cp <- 0.038 ; label("rHuEPO central-to-peripheral rate constant (1/h)")                          # PD k_esa_cp
     k_esa_pc <- 0.01  ; label("rHuEPO peripheral-to-central rate constant (1/h)")                          # PD k_esa_pc
 
     # ---- Darbepoetin alfa PK/binding (section 3.3.6) ----------------------
-    ka1_darbe_sc_to_plasma <- 0.03 ; label("Darbepoetin subcutaneous absorption rate constant (1/h)")        # PD ka1_darbe_SCtoPlasma
+    ka_subcutaneous_darbepoetin <- 0.03 ; label("Darbepoetin subcutaneous absorption rate constant (1/h)")        # PD ka1_darbe_SCtoPlasma
     kel_darbe_plasma <- 0.018 ; label("Darbepoetin plasma elimination rate constant (1/h)")                # PD kel_darbe_plasma
     k_darbe_cp <- 0.03  ; label("Darbepoetin central-to-peripheral rate constant (1/h)")                   # PD k_darbe_cp
     k_darbe_pc <- 0.006 ; label("Darbepoetin peripheral-to-central rate constant (1/h)")                   # PD k_darbe_pc
@@ -395,9 +395,9 @@ Roy_2023_erythropoiesis_qsp <- function() {
       kint_ESA_LR * darbe_LR_complex                                       # reaction_28
 
     # ---- rHuEPO (epoetin alfa) PK -----------------------------------------
-    d/dt(rhuEPO_SC_Dose) <- -ka1_esa_sc_to_plasma * rhuEPO_SC_Dose
+    d/dt(rhuEPO_SC_Dose) <- -ka_subcutaneous_rhuepo * rhuEPO_SC_Dose
     d/dt(rhuEPO_plasma) <-
-      ka1_esa_sc_to_plasma * rhuEPO_SC_Dose / (vc * mLperL) -
+      ka_subcutaneous_rhuepo * rhuEPO_SC_Dose / (vc * mLperL) -
       kel_ESA_plasma * rhuEPO_plasma -
       (k_esa_cp * rhuEPO_plasma - k_esa_pc * rhuEPO_periphery) -
       bindRHU * mw_epo / mLperL
@@ -405,9 +405,9 @@ Roy_2023_erythropoiesis_qsp <- function() {
       k_esa_pc * rhuEPO_periphery
 
     # ---- Darbepoetin alfa PK ----------------------------------------------
-    d/dt(darbe_SC_Dose) <- -ka1_darbe_sc_to_plasma * darbe_SC_Dose
+    d/dt(darbe_SC_Dose) <- -ka_subcutaneous_darbepoetin * darbe_SC_Dose
     d/dt(Darbe_plasma) <-
-      ka1_darbe_sc_to_plasma * darbe_SC_Dose / (vc * mLperL) -
+      ka_subcutaneous_darbepoetin * darbe_SC_Dose / (vc * mLperL) -
       kel_darbe_plasma * Darbe_plasma -
       (k_darbe_cp * Darbe_plasma - k_darbe_pc * darbe_periphery) -
       bindDAR * mw_esa / mLperL

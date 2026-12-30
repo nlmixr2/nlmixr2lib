@@ -134,7 +134,7 @@ Wang_2016_msc_human <- function() {
     # ================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # Table S1 human
-    co_c <- fixed(12.89)
+    qcc <- fixed(12.89)
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table S1 human
 
     # Organ blood flows as fraction of cardiac output (lung = full output;
@@ -257,7 +257,7 @@ Wang_2016_msc_human <- function() {
 
   model({
     # ---- Cardiac output and blood flows (L/h) ----
-    co <- co_c * bw^0.75
+    co <- qcc * bw^0.75
     qlu <- co
     ql <- fq_liver * co
     qs <- fq_spleen * co

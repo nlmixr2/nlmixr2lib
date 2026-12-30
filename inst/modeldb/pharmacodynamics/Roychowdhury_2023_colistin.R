@@ -66,7 +66,7 @@ Roychowdhury_2023_colistin <- function() {
   ini({
     kgrow <- 0.0001
     label("Specific growth rate of the viable biofilm population, mu_B (1/h)") # Table 1, row 'mu_B', CST column
-    alpha <- 0.0082
+    kkill_biofilm <- 0.0082
     label("Rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 4.4313 ((mL/ug)^4.4313/h)") # Table 1, row 'alpha', CST column
     betadiff <- 0.3986
     label("Normalised drug diffusivity, beta = pi^2 * D / H^2 (1/h)") # Table 1, row 'beta', CST column
@@ -138,7 +138,7 @@ Roychowdhury_2023_colistin <- function() {
     }
 
     # Eq. 2 entry rate into the damage cascade, ks(alpha, beta) * C0^gamma (Eq. 8)
-    kill <- alpha * flux * CONC_COLISTIN_MGL^hill
+    kill <- kkill_biofilm * flux * CONC_COLISTIN_MGL^hill
 
     viable(0) <- bl_viable
 

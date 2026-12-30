@@ -56,7 +56,7 @@ them in one place for review.
 | `lka` (Ka, 1/h, fixed) | log(1.3) | Methods Results paragraph 1; Table 2: Ka = 1.3 (Fixed) |
 | `lcl` (CL/F, L/h, female nonsmoker reference) | log(21.9) | Table 2: CL/F = 21.9 (RSE 6%) |
 | `lvc` (V/F, L) | log(526) | Table 2: V/F = 526 (RSE 10%) |
-| `kf` (fraction cloz to norcloz, fixed) | 0.66 | Methods Results paragraph 1; Table 2: KF = 0.66 (Fixed) |
+| `fm` (fraction cloz to norcloz, fixed) | 0.66 | Methods Results paragraph 1; Table 2: KF = 0.66 (Fixed) |
 | `lcl_norcloz` (CLM, L/h, female nonsmoker reference) | log(32.7) | Table 2: CLM = 32.7 (RSE 5.6%) |
 | `lvc_norcloz` (VM, L) | log(624) | Table 2: VM = 624 (RSE 5.5%) |
 | `cov_smoke_cl` (smoking effect on cloz CL) | 0.45 | Table 2: theta_Smoking (cloz) = 0.45 (RSE 34.9%); Results sentence "Smoking was associated with increases in the clearance of clozapine ... of 45%" |

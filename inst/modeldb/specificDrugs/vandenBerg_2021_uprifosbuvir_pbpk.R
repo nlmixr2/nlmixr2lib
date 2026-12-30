@@ -207,8 +207,8 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     # this gives 0.669). For the capsule the logit-scale value is
     # 0.704 * 3.23 = 2.274, corresponding to 0.907 on natural scale.
     fdos1_logit    <- fixed(0.704);    label("Logit-scale fast-fraction of dose (tablet baseline); F1 = expit(fdos1_logit) (unitless)")   # TH(1); Table 1
-    lka1_150       <- fixed(log(0.670));   label("Uprifosbuvir absorption rate KA1 at 150 mg (1/h)")                      # TH(2); Table 1
-    lka2_150       <- fixed(log(0.497));   label("Uprifosbuvir absorption rate KA2 at 150 mg (1/h)")                      # TH(3); Table 1
+    lka_depot_dose150       <- fixed(log(0.670));   label("Uprifosbuvir absorption rate KA1 at 150 mg (1/h)")                      # TH(2); Table 1
+    lka_depot2_dose150       <- fixed(log(0.497));   label("Uprifosbuvir absorption rate KA2 at 150 mg (1/h)")                      # TH(3); Table 1
     cov_dose_ka2     <- fixed(-0.00178); label("Dose slope on KA2; linear on log-KA2 (1/mg)")                                   # TH(4); Table 1
     ltlag_fast     <- fixed(log(0.125));   label("Lag time for the fast absorption peak (h)")                             # TH(38); Table 1
     ltlag_slow     <- fixed(log(1.87));    label("Lag time for the slow absorption peak (h)")                             # TH(5); Table 1
@@ -339,12 +339,12 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
 
     # KA1 baseline is estimated at 150 mg. Capsule scales KA1 by the factor
     # cov_capsule_ka1 and adds a dose slope. Tablet has no dose slope on KA1.
-    ka1_tab <- exp(lka1_150)
-    ka1_cap <- exp(lka1_150) * cov_capsule_ka1 * exp(cov_dose_ka1_cap * (DOSE - 150))
+    ka1_tab <- exp(lka_depot_dose150)
+    ka1_cap <- exp(lka_depot_dose150) * cov_capsule_ka1 * exp(cov_dose_ka1_cap * (DOSE - 150))
     ka1     <- (1 - FORM_CAPSULE) * ka1_tab + FORM_CAPSULE * ka1_cap
 
     # KA2 dose slope applies for both formulations; ITRA scales KA2 by factor.
-    ka2_base <- exp(lka2_150) * exp(cov_dose_ka2 * (DOSE - 150))
+    ka2_base <- exp(lka_depot2_dose150) * exp(cov_dose_ka2 * (DOSE - 150))
     ka2      <- ka2_base * (1 + CONMED_ITRACONAZOLE * (cov_itra_ka2 - 1))
 
     # Lag times

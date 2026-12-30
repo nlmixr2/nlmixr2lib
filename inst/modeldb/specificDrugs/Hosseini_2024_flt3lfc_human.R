@@ -149,7 +149,7 @@ Hosseini_2024_flt3lfc_human <- function() {
     v_plasma     <- fixed(2.6);     label("Plasma volume (L)")                                          # Table S2 Vplasma, Cao 2013
     v_lymph      <- fixed(5.2);     label("Lymph volume (L)")                                           # Table S2 Vlymph, Cao 2013
     visf        <- fixed(15.6);    label("Total interstitial fluid volume (L)")                        # Table S2 ISF, Cao 2014; table unit label 'mL/kg' is a typo -- the SimBiology project names the parameter ISF_L, i.e. litres
-    kp          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
+    f_isf_available          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
     q_lymph_total        <- fixed(0.121);   label("Total lymph flow (L/h)")                                     # Table S2 L, Cao 2013
     clp         <- fixed(6.94e-3); label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, allometrically scaled from the cynomolgus monkey fit
     sigma_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from cynomolgus monkey data
@@ -225,8 +225,8 @@ Hosseini_2024_flt3lfc_human <- function() {
     # "Vleaky_L = 0.35*ISF_L*Kp", "L_tight_Lh = 0.33*L_Lh" and
     # "L_leaky_Lh = 0.67*L_Lh" -- which is the Cao 2013 convention already used
     # by Yuan_2019_concizumab.
-    vtight <- 0.65 * visf * kp
-    vleaky <- 0.35 * visf * kp
+    vtight <- 0.65 * visf * f_isf_available
+    vleaky <- 0.35 * visf * f_isf_available
     ltight <- 0.33 * q_lymph_total
     lleaky <- 0.67 * q_lymph_total
 

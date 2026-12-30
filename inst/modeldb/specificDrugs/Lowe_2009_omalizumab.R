@@ -79,7 +79,7 @@ Lowe_2009_omalizumab <- function() {
     cov_immunoglobulin_e_cl_ige       <- 0.372;  label("Power exponent of baseline IgE on CL_E/F (unitless)")                                           # Lowe 2009 Table 3 (0.372 +/- 0.0158)
     cov_immunoglobulin_e_p_ige        <- 0.594;  label("Power exponent of baseline IgE on R/f (unitless)")                                              # Lowe 2009 Table 3 (0.594 +/- 0.0156)
     cov_immunoglobulin_e_kd0          <- 0.115;  label("Power exponent of baseline IgE on Kd (unitless)")                                               # Lowe 2009 Table 3 (0.115 +/- 0.0142)
-    alpha              <- 0.0902; label("Exponent on total omalizumab to total IgE molar ratio in Kd (unitless)")                        # Lowe 2009 Table 3 (alpha 0.0902 +/- 0.0108)
+    pow_kd_omalizumab_ige_ratio              <- 0.0902; label("Exponent on total omalizumab to total IgE molar ratio in Kd (unitless)")                        # Lowe 2009 Table 3 (alpha 0.0902 +/- 0.0108)
 
     # IIV - log-normal; variance values are the NONMEM omega^2 estimates reported in
     # Table 3 (Lowe 2009 page 67 footnote 'For convenience, inter- and intra-individual
@@ -136,7 +136,7 @@ Lowe_2009_omalizumab <- function() {
     # power is NaN.
     # ------------------------------------------------------------------
     ratio_pos <- max(central / target_total, 0)
-    kd <- kd0 * ratio_pos^alpha
+    kd <- kd0 * ratio_pos^pow_kd_omalizumab_ige_ratio
 
     # ------------------------------------------------------------------
     # 3. Equilibrium-binding solution for the complex amount X_C from the

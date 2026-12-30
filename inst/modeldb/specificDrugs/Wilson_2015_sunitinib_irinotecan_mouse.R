@@ -77,7 +77,7 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # Estimated structural parameters (Wilson 2015 Table 1, interaction model).
     # Log-transformed in ini() so re-fits stay on the positive real line; the
     # paper reports the linear-scale value in Table 1.
-    lk_growth <- log(1.34);    label("Tumor growth rate lambda (1/day)")                                       # Wilson 2015 Table 1: lambda = 1.34 (RSE 10%)
+    lkgrow <- log(1.34);    label("Tumor growth rate lambda (1/day)")                                       # Wilson 2015 Table 1: lambda = 1.34 (RSE 10%)
     lb_cap    <- log(0.0027);  label("Carrying-capacity rate constant b (1/(mm*day))")                         # Wilson 2015 Table 1: b = 0.0027 mm^-1 day^-1 (RSE 0.04%)
     lbeta_s   <- log(0.0317);  label("Sunitinib effect coefficient on carrying-capacity loss; conc.unit^-1 (unitless)")  # Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)
     lbeta_c   <- log(0.3847);  label("Irinotecan effect coefficient on cycling-cell killing; conc.unit^-1 (unitless)")   # Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)
@@ -87,8 +87,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # "fixed"; alpha = 0.1 is fixed per page 723 prose, "the growth law is
     # 'nearly' Gompertzian"). Linear-scale fixed() because they are not
     # re-estimated in any companion paper that this file inherits from.
-    d0             <- fixed(0.29);   label("Initial mean tumor diameter D(0) (mm)")                          # Wilson 2015 Table 1: D(t=0) = 0.29 mm (fixed)
-    k0             <- fixed(7.43);   label("Initial carrying capacity K(0) (mm)")                            # Wilson 2015 Table 1: K(t=0) = 7.43 mm (fixed)
+    rbase_tumor             <- fixed(0.29);   label("Initial mean tumor diameter D(0) (mm)")                          # Wilson 2015 Table 1: D(t=0) = 0.29 mm (fixed)
+    rbase_carrying_capacity             <- fixed(7.43);   label("Initial carrying capacity K(0) (mm)")                            # Wilson 2015 Table 1: K(t=0) = 7.43 mm (fixed)
     lkel_sunitinib  <- fixed(log(2.12));   label("Sunitinib K-PD elimination rate p_S; log-transformed (1/day)")     # Wilson 2015 Table 1: p_S = 2.12 day^-1 (fixed)
     lkel_irinotecan <- fixed(log(0.0850)); label("Irinotecan K-PD elimination rate p_C; log-transformed (1/day)")   # Wilson 2015 Table 1: p_C = 0.0850 day^-1 (fixed)
     alpha_logistic <- fixed(0.1);    label("Generalized-logistic exponent alpha (unitless)")                 # Wilson 2015 page 723 prose: alpha = 0.1 (fixed, "nearly Gompertzian")
@@ -108,7 +108,7 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # --- Individual (typical-value) structural parameters -------------------
     # No IIV: Wilson 2015 Table 1 reports point estimates from nonlinear
     # least squares on median tumor data with no random effects.
-    k_growth         <- exp(lk_growth)
+    kgrow         <- exp(lkgrow)
     b_cap            <- exp(lb_cap)
     beta_s           <- exp(lbeta_s)
     beta_c           <- exp(lbeta_c)
@@ -160,7 +160,7 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # injures cycling cells at rate beta_C * p_C * C; injured cells pass
     # through the three damaged-cell compartments at rate k_c_eff before
     # leaving the system (Wilson 2015 Figure 3).
-    d/dt(cycling_cells)         <- k_growth * cycling_cells *
+    d/dt(cycling_cells)         <- kgrow * cycling_cells *
                                     (1 - (cycling_cells / carrying_capacity)^alpha_logistic) -
                                    beta_c * kel_irinotecan * depot_kpd_irinotecan * cycling_cells
     d/dt(damaged_cells1)        <- beta_c * kel_irinotecan * depot_kpd_irinotecan * cycling_cells -
@@ -173,8 +173,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     d/dt(depot_kpd_irinotecan)  <- -kel_irinotecan * depot_kpd_irinotecan
 
     # --- Initial conditions -------------------------------------------------
-    cycling_cells(0)            <- d0
-    carrying_capacity(0)        <- k0
+    cycling_cells(0)            <- rbase_tumor
+    carrying_capacity(0)        <- rbase_carrying_capacity
     damaged_cells1(0)           <- 0.0
     damaged_cells2(0)           <- 0.0
     damaged_cells3(0)           <- 0.0

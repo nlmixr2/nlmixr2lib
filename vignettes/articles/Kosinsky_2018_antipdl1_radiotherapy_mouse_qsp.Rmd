@@ -70,18 +70,18 @@ the unprinted Day 0 initial tumor volume (`tv0 = 15 uL`).
 |-----------|-------|---------------|-------|-----------------|
 | `r_tum` | `0.4` | fixed | `1/day` | Table 1 (`r`, ref 41) |
 | `TVmax` | `2500` | fixed | `uL` | Table 1 (`TVmax`, ref 41) |
-| `d0` | `0.01` | fixed | `1/day` | Table 1 (`d0`, assumed, ref 25) |
+| `kdeath` | `0.01` | fixed | `1/day` | Table 1 (`kdeath`, assumed, ref 25) |
 | `tv0` | `15` | fixed | `uL` | Digitised by the maintainers from Figs S1F, S2A-F (~150 uL at Day 7) and Table S2 control `DCm`/`dTeff` |
 | `kLN` | `279` | estimated (8%) | `cells/day` | Table 1 (`kLN`) |
 | `lsl` | `log(8.89)` | estimated (13%) | `unitless` | Table 1 (`SL = 8.89`) |
 | `etalsl` | `0.484416` (`0.696^2`) | estimated (10%) | variance on `log(SL)` | Table 1 (`Omega_SL = 0.696` SD), Supplement Eq 21 |
 | `k_proliferation_nteff` | `3.0` | fixed | `1/day` | Table 1 (`k_proliferation_nteff`, ref 42) |
-| `kdif` | `3.2` | fixed | `1/day` | Table 1 (`kdif`, assumed, ref 43) |
+| `k_nteff_dteff` | `3.2` | fixed | `1/day` | Table 1 (`k_nteff_dteff`, assumed, ref 43) |
 | `kel_nTeff` | `0.2` | fixed | `1/day` | Table 1 (`kel`, ref 42) |
-| `kapo` | `2.0` | fixed | `1/day` | Table 1 (`kapo`, ref 42) |
+| `k_apop_teff` | `2.0` | fixed | `1/day` | Table 1 (`k_apop_teff`, ref 42) |
 | `e_kill` | `0.001` | fixed | `1/(day*cell)` | Table 1 (`e`, assumed, refs 12, 25) |
 | `K_pdl` | `478` | estimated (23%) | `cells` | Table 1 (`Kpdl`) |
-| `kpdl` | `1.0` | fixed | `1/day` | Table 1 (`kpdl`, ref 44) |
+| `kout_pdl1` | `1.0` | fixed | `1/day` | Table 1 (`kout_pdl1`, ref 44) |
 | `K_tcd` | `0.2` | fixed | `1/day` | Table 1 (`Ktcd`, assumed, ref 17) |
 | `SR` | `30.5` | estimated (12%) | `unitless` | Table 1 (`SR`) |
 | `alpha_rt` | `0.146` | estimated (9%) | `1/Gy` | Table 1 (`alpha`) |
@@ -460,7 +460,7 @@ exposures, yielding slightly higher survival at 10 Gy).
 
 ```{r lq-check}
 lq_doses <- c(2, 7, 10)
-lq_params <- c(r_tum = 0, d0 = 0, kLN = 0)
+lq_params <- c(r_tum = 0, kdeath = 0, kLN = 0)
 lq_rows <- lapply(lq_doses, function(D) {
   # Isolate direct RT kill on Day 7 by zeroing growth/immune terms and measuring
   # post-RT surviving fraction at t = 7.15 day (7.5 * tau_dsb after delivery).

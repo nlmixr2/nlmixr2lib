@@ -106,7 +106,6 @@ Rao_2023_covid19_qsp <- function() {
     "b_n",
     "slope_logsense_infected",
     "slope_logsense_virus",
-    "lb_dc",
     "mtr",
     "pb_m1",
     "a_il1b_dc",
@@ -384,7 +383,7 @@ Rao_2023_covid19_qsp <- function() {
 
     # ---- Viral & alveolar cell dynamics (Suppl. Eq. 1-6) ----------------
     a_v           <- 0.8         ; label("Viral shedding by infected cells (virions/mL/cell/h)")                  # PAR A_V
-    k_int         <- 4.725e-12   ; label("Viral endocytosis by AT2 cells (mL/virion/h)")                          # PAR k_int
+    beta_inf         <- 4.725e-12   ; label("Viral endocytosis by AT2 cells (mL/virion/h)")                          # PAR k_int
     km_int_ifnb   <- 180         ; label("IC50 for antiviral effect of type I IFN on infection (pmol)")           # PAR km_int_IFNb
     b_v           <- 0.08325     ; label("Endogenous viral clearance rate (1/h)")                                 # PAR b_V
     mu_at2        <- 2.674167e-4 ; label("Basal regeneration rate of AT2 cells (1/h)")                            # PAR mu_AT2
@@ -753,7 +752,7 @@ Rao_2023_covid19_qsp <- function() {
       (1 + k_diff_at1 * AT1_def / (km_at1_at2 * hat1 + AT1_def))
     growth_AT1 <- mu_at1 * (hat1 - AT1)
 
-    virus_endocytosis <- kint_on * k_int * AT2 * V *
+    virus_endocytosis <- kint_on * beta_inf * AT2 * V *
       (km_int_ifnb / (km_int_ifnb + IFNb)) * nab_inhib * igx_inhib
 
     prod_virus_shedding <- a_v * I * av_inhib

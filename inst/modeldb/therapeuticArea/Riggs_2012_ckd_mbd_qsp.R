@@ -386,7 +386,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
 
     # ---- Bone cells: TGF-beta, osteoblast and osteoclast control ----------
     da          <- fixed(0.02916666667) ; label("Osteoclast and precursor differentiation rate constant, 0.7/day (1/h)")     # obm:63 (0.7/24)
-    kb          <- fixed(0.000605516) ; label("Baseline osteoblast elimination rate constant (1/h)")                         # obm:152
+    kdeath_osteoblast          <- fixed(0.000605516) ; label("Baseline osteoblast elimination rate constant (1/h)")                         # obm:152
     kout_tgf0    <- fixed(0.0000298449) ; label("Baseline first-order elimination rate constant of latent TGF-beta (1/h)")    # obm:65
     kout_tgfgam  <- fixed(0.919131) ; label("Hill exponent of latent TGF-beta on its own elimination (unitless)")             # obm:66
     obtgf_gam    <- fixed(0.0111319) ; label("Hill exponent of osteoblasts on latent TGF-beta production (unitless)")         # obm:64
@@ -523,8 +523,8 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     koutTGFeqn <- koutTGF * TGFB * (OC / ocinit)^octgf_gam                      # obm:310
 
     # ---- TGF-beta effects on osteoblast lineage (Pic terms) ---------------
-    bigDb <- kb * OB0 * pic0 / robinit                                         # obm:302
-    Dr <- kb * OB0 / pic0                                                      # obm:318
+    bigDb <- kdeath_osteoblast * OB0 * pic0 / robinit                                         # obm:302
+    Dr <- kdeath_osteoblast * OB0 / pic0                                                      # obm:318
     E0PicROB <- frac_pic_rob * pic0                                              # obm:312
     EC50PicROBparen <- (emax_pic_rob * TGFBact0^picrobgam / (pic0 - E0PicROB)) - TGFBact0^picrobgam  # obm:314
     EC50PicROB <- exp(log(EC50PicROBparen) / picrobgam)                        # obm:316
@@ -634,19 +634,19 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     EC50PicOBkb <- exp(log(EC50PicOBparenKb) / picobgamkb)                     # obm:507
     PicOBkb <- E0PicOBkb - (E0PicOBkb - EmaxPicOBkb) * TGFBact^picobgamkb / (TGFBact^picobgamkb + EC50PicOBkb^picobgamkb)  # obm:509
     PicOBkbEff <- PicOBkb / pic0                                               # obm:512 (EST = 1)
-    E0RUNX2kbEff <- e0_runx2kb_eff_fact * kb                                      # obm:515
+    E0RUNX2kbEff <- e0_runx2kb_eff_fact * kdeath_osteoblast                                      # obm:515
     if (BCL2 > runx2thresh) {                                                  # obm:517
       RUNX2 <- BCL2 - runx2offset
     } else {
       RUNX2 <- runx20
     }
     RUNkbMax <- E0RUNX2kbEff * run_kb_max_fact                                    # obm:519
-    INparen <- (RUNkbMax * runx20^runkbgam) / (E0RUNX2kbEff - kb) - runx20^runkbgam  # obm:521
+    INparen <- (RUNkbMax * runx20^runkbgam) / (E0RUNX2kbEff - kdeath_osteoblast) - runx20^runkbgam  # obm:521
     RUNkb50 <- exp(log(INparen) / runkbgam)                                    # obm:523
     RUNX2kbPrimeEff <- RUNkbMax * RUNX2^runkbgam / (RUNX2^runkbgam + RUNkb50^runkbgam)  # obm:525
     kbprime <- E0RUNX2kbEff * PicOBkbEff - RUNX2kbPrimeEff                     # obm:527
     kbslow <- kbprime * frackb                                                 # obm:529
-    kbfast <- (kb * OB0 + kbslow * OBfast0 - kbslow * OB0) / OBfast0           # obm:531
+    kbfast <- (kdeath_osteoblast * OB0 + kbslow * OBfast0 - kbslow * OB0) / OBfast0           # obm:531
     Frackb2 <- kbfast / kbprime                                                # obm:533
 
     # ---- Parathyroid hypertrophy, equation (4) ----------------------------

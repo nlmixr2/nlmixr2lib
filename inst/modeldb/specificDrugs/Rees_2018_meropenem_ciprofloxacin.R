@@ -86,7 +86,7 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
 
     # Log10 mutation frequencies seeding the two pre-existing resistant subpopulations
     log10mf_mem <- -7.70; label("Log10 meropenem mutation frequency; seeds MEM-resistant subpop (unitless)")  # Table 2: Log10MFMEM = -7.70 (SE 1.39%)
-    log10mf_cip <- -4.31; label("Log10 ciprofloxacin mutation frequency; seeds CIP-resistant subpop (unitless)") # Table 2: Log10MFCIP = -4.31 (SE 3.78%)
+    log10_mut_ciprofloxacin <- -4.31; label("Log10 ciprofloxacin mutation frequency; seeds CIP-resistant subpop (unitless)") # Table 2: Log10MFCIP = -4.31 (SE 3.78%)
 
     # --- Killing by meropenem (Table 2) ---
     kkill_mem    <- 0.975; label("Maximum meropenem killing rate constant (1/h)")                   # Table 2: Kmax,MEM = 0.975 (SE 12.1%)
@@ -175,7 +175,7 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
     #    < ~1% of the population within ~1/k12). cmem/ccip start at 0.
     bact_susceptible_susceptible1(0) <- cfu0
     bact_resistant_intermediate1(0) <- cfu0 * 10^log10mf_mem
-    bact_intermediate_resistant1(0) <- cfu0 * 10^log10mf_cip
+    bact_intermediate_resistant1(0) <- cfu0 * 10^log10_mut_ciprofloxacin
 
     # 10. Outputs: total and resistant viable counts; fit on the log10 scale.
     CFUrmem <- bact_resistant_intermediate1 + bact_resistant_intermediate2    # meropenem-resistant subpopulation (CFU/mL)

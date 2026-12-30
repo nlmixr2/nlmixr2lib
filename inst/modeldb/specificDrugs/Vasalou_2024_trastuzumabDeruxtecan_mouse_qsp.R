@@ -24,7 +24,6 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "lk_diffusion_dxd",
-    "lkup",
     "tumor_vol_mm3",
     "d_tab",
     "d_dxd",
@@ -135,7 +134,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     lq_tab <- log(0.078); label("Total antibody intercompartmental clearance Q_mAb (L/kg/day)") # Table S2: 0.078 (SEM 0.04); control stream THETA(3) 0.078
     lvp_tab <- log(0.0816); label("Total antibody peripheral volume Vper_mAb (L/kg)") # Table S2: 0.082 (SEM 0.007); control stream THETA(4) 0.0816
     lkdec <- log(0.034219); label("DXd deconjugation rate kdec (1/day)") # Table S2: 0.034 (SEM 0.002); control stream THETA(5) 0.034219; Results 'kdec = 0.034 day-1'
-    dar0 <- fixed(8); label("Nominal drug-to-antibody ratio at dosing DAR0 (unitless)") # Table S2: DAR0 = 8, Fixed
+    mdar <- fixed(8); label("Nominal drug-to-antibody ratio at dosing DAR0 (unitless)") # Table S2: DAR0 = 8, Fixed
     lcl_dxd <- log(96.574); label("Released DXd clearance CL_Drug (L/kg/day)") # Table S2: 96.6 (SEM 15.5); control stream THETA(6) 96.574
     lvc_dxd <- log(43.522); label("Released DXd volume Vc_Drug (L/kg)") # Table S2: 43.5 (SEM 24.9); control stream THETA(7) 43.522
 
@@ -216,7 +215,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     Cc_tab <- central_tab / vc_tab
     Cc_dxd <- central_dxd / vc_dxd
 
-    dar(0) <- dar0
+    dar(0) <- mdar
     gh2ax(0) <- kin / kout
 
     # Plasma (Eqs 17-19, 11)
@@ -251,6 +250,6 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     gh2ax_pct <- 100 * gh2ax
 
     # Intact T-DXd (Eq 16): total antibody scaled by DAR / DAR0
-    Cc <- Cc_tab * dar / dar0
+    Cc <- Cc_tab * dar / mdar
   })
 }

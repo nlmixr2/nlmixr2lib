@@ -299,7 +299,7 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     label("Domperidone CYP450 Km (uM)") # Results: Km(P450) = 130 uM
     ncyp <- fixed(14)
     label("Hepatic CYP450 amount in a 30 g mouse (nmol)") # Results / Figure 3: NCYP450 = 14 nmol
-    cmic <- fixed(20)
+    prot_inc <- fixed(20)
     label("Microsomal protein concentration for fumic (mg/mL)") # Eq. 3: Cmic = 20 mg microsomal protein/mL
 
     # =====================================================================
@@ -386,7 +386,7 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # fup/fumic.
     # ==================================================================
     clint <- (vmax_cyp / km_cyp) * ncyp * 1e-3 # Eq. 2
-    fu_microsomes <- 1 / (cmic * 10^(0.56 * logp - 1.41) + 1) # Eq. 3
+    fu_microsomes <- 1 / (prot_inc * 10^(0.56 * logp - 1.41) + 1) # Eq. 3
     clh <- fu_plasma / fu_microsomes * clint # Eq. 5 metabolic-clearance coefficient on Cv,li
 
     # P-gp efflux is abolished in the mdr1a/1b knockout.

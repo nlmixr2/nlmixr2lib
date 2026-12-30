@@ -70,9 +70,9 @@ entry; the table collects the structural values in one place.
 | Tumor `d/dt(tumor)` | n/a | Equation 3 |
 | CTL `d/dt(ctl)` with checkpoint factor | n/a | Equations 4, 9, 10 |
 | Anti-PD-L1 `d/dt(antipdl1)` | n/a | Equation 8 |
-| `kf` (FGFR3 association) | 4.16e11 1/(nmol*day) | Table 2, ref [22] |
-| `kr` (dimer dissociation) | 864 1/day | Table 2, ref [22] |
-| `kp` (internalization/recycling) | 112.32 1/day | Table 2, ref [22] |
+| `kon_fgfr3_dimer` (FGFR3 association) | 4.16e11 1/(nmol*day) | Table 2, ref [22] |
+| `koff_fgfr3_dimer` (dimer dissociation) | 864 1/day | Table 2, ref [22] |
+| `kint_fgfr3_dimer` (internalization/recycling) | 112.32 1/day | Table 2, ref [22] |
 | `receptor_fgfr3_total` (total FGFR3 per cell) | 1.66e-11 nmol/cell | Table 2, ref [23] |
 | `kgrow` (intrinsic proliferation) | 0.337 1/day | Table 2, best fit |
 | `kgrow_fgfr3` (FGFR3-mediated proliferation) | 0.00774 1/day | Table 2, best fit |

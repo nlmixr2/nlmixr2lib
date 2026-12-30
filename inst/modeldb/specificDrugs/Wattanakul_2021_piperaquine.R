@@ -131,7 +131,7 @@ Wattanakul_2021_piperaquine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ninoc", "fsur", "ltpc", "tsq_delay", "fsq", "krup", "lpmr")
+  paper_specific_parameters <- c("ninoc", "fsur", "ltpc", "tsq_delay", "fsq", "krup", "lpmr", "kmat_parasite")
 
   ini({
     # ---- Piperaquine PK (Table 2; typical values at 69.3 kg) ----
@@ -176,7 +176,7 @@ Wattanakul_2021_piperaquine <- function() {
     ltpc <- fixed(log(38.8))
     label("Duration of the parasite life cycle TPC (h)")
     # Table 3: TPC (h) = 38.8, not estimated (taken from the pooled growth analysis, ref 17)
-    kmat <- fixed(2)
+    kmat_parasite <- fixed(2)
     label("First-order rate constant of parasite maturation kMAT (1/h)")
     # Table 3: kMAT (h-1) = 2, not estimated (arbitrary high value, Results)
     tsq_delay <- 9.74
@@ -335,9 +335,9 @@ Wattanakul_2021_piperaquine <- function() {
     if (parasite_total < 1) rec <- 1 / pmr
 
     # Equations 9, 14 and 15.
-    d/dt(parasite_smallrings) <- -kmat * reg1 * parasite_smallrings +
+    d/dt(parasite_smallrings) <- -kmat_parasite * reg1 * parasite_smallrings +
       krup * reg3 * pmr * rec * (parasite_mature + parasite_sequestered)
-    d/dt(parasite_mature) <- kmat * reg1 * parasite_smallrings -
+    d/dt(parasite_mature) <- kmat_parasite * reg1 * parasite_smallrings -
       ksq * reg2 * parasite_mature - krup * reg3 * parasite_mature -
       eff * parasite_mature
     d/dt(parasite_sequestered) <- ksq * reg2 * parasite_mature -

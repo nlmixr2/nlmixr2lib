@@ -82,7 +82,7 @@ The table below consolidates the references.
 | Eqs. 11-15 (ODEs)    | structural                                   | Doldan-Martelli 2013, p. 6, Eqs. 11-15                                             |
 | `kon_egf`               | 0.09 (nmol/L)^-1 min^-1                      | Doldan-Martelli 2013, Table 1, ref. 30                                             |
 | `koff_egf`              | 0.24 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 30                                             |
-| `ke1`                | 0.15 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 31                                             |
+| `kint_egf`                | 0.15 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 31                                             |
 | `height_egfr`                 | 90 Angstrom                                  | Doldan-Martelli 2013, Table 1, ref. 32-33                                          |
 | `D1`                 | 2.2e-10 cm^2/s                               | Doldan-Martelli 2013, Table 1, ref. 32-33; midpoint of stated range 2 - 2.4e-10    |
 | `kon_ifn` (WT)          | 0.22 (nmol/L)^-1 min^-1                      | Doldan-Martelli 2013, Table 1, ref. 29                                             |

@@ -73,7 +73,7 @@ Przybylowski_2015_propofol <- function() {
     # match the Talke 2018 dexmedetomidine convention.
     laai0  <- fixed(log(87));    label("Baseline (pretreatment) AAI index (unitless)")        # Przybylowski 2015 Table 3: AAI0 = 87 (fixed; footnote a "Fixed based on study [41]")
     lemax  <- fixed(log(1));     label("Maximum AAI suppression Emax (fraction)")             # Przybylowski 2015 Table 3: EMAX = 1 (fixed)
-    lce50  <- log(1.40);         label("Effect-site Ce50 (mg/L)")                             # Przybylowski 2015 Table 3: Ce50 = 1.40 (CV% 9.3; 5-95 CI 1.18-1.61)
+    lec50  <- log(1.40);         label("Effect-site Ce50 (mg/L)")                             # Przybylowski 2015 Table 3: Ce50 = 1.40 (CV% 9.3; 5-95 CI 1.18-1.61)
     lhill  <- log(2.76);         label("Hill / shape factor gamma (unitless)")                # Przybylowski 2015 Table 3: gamma = 2.76 (CV% 14.3; 5-95 CI 2.11-3.41)
     lke0   <- log(0.103);        label("Effect-compartment equilibration rate ke0 (1/min)")   # Przybylowski 2015 Table 3: ke0 = 0.103 (CV% 10.7; 5-95 CI 0.085-0.121); half-life log(2)/ke0 = 6.72 min
 
@@ -85,7 +85,7 @@ Przybylowski_2015_propofol <- function() {
     etalvc  ~ log(1 + 0.733^2)  # Przybylowski 2015 Table 2: IIV VP   73.3% CV
     etalcl  ~ log(1 + 0.217^2)  # Przybylowski 2015 Table 2: IIV CL   21.7% CV
     etalq2  ~ log(1 + 0.593^2)  # Przybylowski 2015 Table 2: IIV Q2   59.3% CV
-    etalce50 ~ log(1 + 0.256^2)  # Przybylowski 2015 Table 3: IIV Ce50 25.6% CV
+    etalec50 ~ log(1 + 0.256^2)  # Przybylowski 2015 Table 3: IIV Ce50 25.6% CV
     etalhill ~ log(1 + 0.399^2)  # Przybylowski 2015 Table 3: IIV gamma 39.9% CV
     etalke0  ~ log(1 + 0.434^2)  # Przybylowski 2015 Table 3: IIV ke0  43.4% CV
 
@@ -112,7 +112,7 @@ Przybylowski_2015_propofol <- function() {
     # Individual PD parameters
     aai0 <- exp(laai0)
     emax <- exp(lemax)
-    ce50 <- exp(lce50 + etalce50)
+    ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill + etalhill)
     ke0  <- exp(lke0  + etalke0)
 
@@ -139,7 +139,7 @@ Przybylowski_2015_propofol <- function() {
     # max(effect, 0): past washout, integration noise can take the effect-site
     # concentration slightly negative, where the non-integer Hill power is NaN.
     effect_pos <- max(effect, 0)
-    aai <- aai0 * (1 - emax * effect_pos^hill / (ce50^hill + effect_pos^hill))
+    aai <- aai0 * (1 - emax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     # Observation models. Cc carries the bare propSd (parent observation
     # convention); aai is a paper-named secondary output with its own

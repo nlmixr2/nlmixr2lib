@@ -159,9 +159,9 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # =====================================================================
 
     # --- FGFR3 receptor dynamics (Table 2, "FGFR3 related") ---
-    kf <- fixed(4.16e11) ; label("FGFR3 ligand-independent association rate (1/(nmol*day))")  # Table 2 kf = 4.16e11 nmol^-1 d^-1, baseline of (1-5)e11, ref [22]
-    kr <- fixed(864)     ; label("FGFR3 dimer dissociation rate (1/day)")                     # Table 2 kr = 864 d^-1, baseline of 10-2000, ref [22]
-    kp <- fixed(112.32)  ; label("FGFR3 internalization/recycling rate (1/day)")              # Table 2 kp = 112.32 d^-1, baseline of 10-150, ref [22]
+    kon_fgfr3_dimer <- fixed(4.16e11) ; label("FGFR3 ligand-independent association rate (1/(nmol*day))")  # Table 2 kf = 4.16e11 nmol^-1 d^-1, baseline of (1-5)e11, ref [22]
+    koff_fgfr3_dimer <- fixed(864)     ; label("FGFR3 dimer dissociation rate (1/day)")                     # Table 2 kr = 864 d^-1, baseline of 10-2000, ref [22]
+    kint_fgfr3_dimer <- fixed(112.32)  ; label("FGFR3 internalization/recycling rate (1/day)")              # Table 2 kp = 112.32 d^-1, baseline of 10-150, ref [22]
     receptor_fgfr3_total <- fixed(1.66e-11); label("Total FGFR3 receptors per tumor cell (nmol/cell)")          # Table 2 RT = 1.66e-11 nmol cell^-1, baseline of (1.49-1.74)e-11, ref [23]
 
     # --- Tumor cell dynamics (Table 2, "Tumor related") ---
@@ -220,9 +220,9 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # Free FGFR3 monomer and active dimer (Equation 1). The receptor loss
     # on tumor death is partitioned by the free fraction receptor/(receptor
     # + 2*dimer); the conservation law receptor + 2*dimer = rt*tumor holds.
-    d/dt(receptor) <- -2 * kf * receptor^2 + 2 * kr * dimer + 2 * kp * dimer +
+    d/dt(receptor) <- -2 * kon_fgfr3_dimer * receptor^2 + 2 * koff_fgfr3_dimer * dimer + 2 * kint_fgfr3_dimer * dimer +
       receptor_fgfr3_total * pprolif - receptor / (receptor + 2 * dimer) * receptor_fgfr3_total * ddeath
-    d/dt(dimer) <- kf * receptor^2 - kr * dimer - kp * dimer -
+    d/dt(dimer) <- kon_fgfr3_dimer * receptor^2 - koff_fgfr3_dimer * dimer - kint_fgfr3_dimer * dimer -
       dimer / (receptor + 2 * dimer) * receptor_fgfr3_total * ddeath
 
     # Tumor cells (Equation 3).

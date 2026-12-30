@@ -41,7 +41,7 @@ Weng_2015_PF05231023_obob_mouse_qsp <- function() {
   # depot and in the systemic (central) compartment.
   paper_specific_compartment_pattern <- "^(depot|central)_[01]{4}$"
   paper_specific_compartments <- c("ogtt_memory")
-  paper_specific_parameters <- c("ec50_intact", "ogtt_a")
+  paper_specific_parameters <- c("ec50_intact", "ogtt_a", "time_constant_ogtt_memory")
 
   covariateData <- list()
 
@@ -279,7 +279,7 @@ Weng_2015_PF05231023_obob_mouse_qsp <- function() {
     # PD: instantaneous signalling (Eq 2) and OGTT convolution (Eq 3)
     ec50_intact <- fixed(0.5); label("Half-maximal signalling concentration of the intact pool, KI (nM)") # Methods: 'KI was set to 0.5 nM, reflecting the in vitro pERK response EC50 in hASC cells'
     ec50_nonly <- 22; label("Half-maximal signalling concentration of the N-only pool, KN (nM)") # Results: 'KN was optimized at 22 nM'
-    gamma <- 3 * 24; label("Decay time constant of signal persistence, gamma (h)") # Results: 'gamma was optimized at 3 days'
+    time_constant_ogtt_memory <- 3 * 24; label("Decay time constant of signal persistence, gamma (h)") # Results: 'gamma was optimized at 3 days'
     ogtt_a <- fixed(812.74); label("OGTT normalisation A; glucose-AUC reduction per h of integrated signal ((mg/dL)*min/h)") # Not printed; Methods/Results: 'A was set by matching the day 3 response to the 10 mg/kg dose' -- solved so the model equals the Fig 6a day-3 10 mg/kg SC value (29900 (mg/dL)*min, digitised)
   })
 
@@ -345,7 +345,7 @@ Weng_2015_PF05231023_obob_mouse_qsp <- function() {
     # Eq 2: instantaneous signalling by the intact and N-only pools
     sig <- (Cintact / ec50_intact + Cnonly / ec50_nonly) / (1 + Cintact / ec50_intact + Cnonly / ec50_nonly)
     # Eq 3: OGTT(t) = A * integral_0^t S(tau) exp(-(t - tau)/gamma) dtau
-    d/dt(ogtt_memory) <- sig - ogtt_memory / gamma
+    d/dt(ogtt_memory) <- sig - ogtt_memory / time_constant_ogtt_memory
     ogtt <- ogtt_a * ogtt_memory
   })
 }

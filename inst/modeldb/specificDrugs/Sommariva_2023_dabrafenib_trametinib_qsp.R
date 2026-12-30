@@ -1388,7 +1388,8 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     "kr_rasgtppkp_phob_528",
     "kras_gof_scale",
     "pten_lof_scale",
-    "tp53_deg"
+    "tp53_deg",
+    "c50"
   )
 
   covariateData <- list()

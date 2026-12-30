@@ -53,7 +53,6 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
 
   paper_specific_parameters <- c(
     "lr_tumor",
-    "lkln",
     "lsl",
     "ag_norm",
     "kpdl1",
@@ -234,7 +233,7 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     # Anti-PD-L1 monoclonal antibody PK and binding (A2A_clean_tv_sim.txt & Table S2)
     # ------------------------------------------------------------------
     ka_mab <- fixed(8.0); label("Anti-PD-L1 mAb intraperitoneal absorption rate constant, taken from Kosinsky 2018 (1/day)")  # Table S2 ka = 8.0 d-1; A2A_clean_tv_sim.txt kainput1 = 8
-    convf_mab <- fixed(6.66); label("Anti-PD-L1 mAb dose conversion from mg to nmol (nmol/mg)")  # A2A_clean_tv_sim.txt convF1 = 6.66 (10/1.5, MW ~150 kDa)
+    nmol_per_mg_antibody <- fixed(6.66); label("Anti-PD-L1 mAb dose conversion from mg to nmol (nmol/mg)")  # A2A_clean_tv_sim.txt convF1 = 6.66 (10/1.5, MW ~150 kDa)
     vc_mab <- fixed(0.003); label("Anti-PD-L1 mAb central volume of distribution, taken from Kosinsky 2018 (L)")  # Table S2 Vd = 0.003 L; A2A_clean_tv_sim.txt Vc = 0.003
     kel_mab <- fixed(0.1); label("Anti-PD-L1 mAb elimination rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kelmab = 0.1 1/d (Table S2 prints 0.15 d-1)
     kd_mab <- fixed(30); label("Anti-PD-L1 mAb dissociation constant for PD-L1, taken from Kosinsky 2018 (nM)")  # Table S2 KD = 30 nM; A2A_clean_tv_sim.txt Kd1 = 30
@@ -244,7 +243,7 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     # ------------------------------------------------------------------
     lrbase_tumor <- log(2.05452388904701); label("Initial tumor volume in CT26 and MC38 reference models (uL)")  # populationParameters.txt TVin_pop = 2.054524 (RSE 31.7%; Table S2 prints 2.05)
     cov_tumtp_mca205_rbase_tumor <- fixed(0.69); label("Log-scale MCA205 tumor-model effect on initial tumor volume (unitless)")  # populationParameters.txt beta_TVin_Model_MCA205 = 0.69; Table S2 0.69
-    tvmax_tumor <- fixed(3500); label("Maximal carrying-capacity tumor volume, assumed (uL)")  # populationParameters.txt TVmax_pop = 3500; Table S2 TVmax = 3500 uL
+    popmax_tumor <- fixed(3500); label("Maximal carrying-capacity tumor volume, assumed (uL)")  # populationParameters.txt TVmax_pop = 3500; Table S2 TVmax = 3500 uL
     kdeath_spont <- fixed(0.01); label("Spontaneous tumor cell death rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt d = 0.01; Table S2 d0 = 0.01 d-1
     lr_tumor <- log(0.521743095907443); label("Intrinsic logistic tumor growth rate constant (1/day)")  # populationParameters.txt r_pop = 0.521743 (RSE 10.0%; Table S2 prints 0.522)
 
@@ -252,10 +251,10 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     # T-cell dynamics and cancer-immunity cycle (populationParameters.txt & Table S2)
     # ------------------------------------------------------------------
     kpro_tn <- fixed(3.0); label("Naive effector T-cell proliferation rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kpro = 3; Table S2 3.0 d-1
-    kdif_tn <- fixed(3.2); label("Naive effector T-cell differentiation rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kdif = 3.2; Table S2 3.2 d-1
+    k_tcell_naive_tcell_ctl <- fixed(3.2); label("Naive effector T-cell differentiation rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kdif = 3.2; Table S2 3.2 d-1
     kel_tn <- fixed(0.2); label("Naive effector T-cell elimination rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kel = 0.2; Table S2 0.2 d-1
-    kapo_ctl <- fixed(2.0); label("Cytotoxic effector T-cell apoptosis rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kapo = 2.0; Table S2 2.0 d-1
-    beff <- fixed(0.001); label("Tumor cell kill rate per cytotoxic effector T-cell, taken from Kosinsky 2018 (1/(day*cell))")  # populationParameters.txt beff_pop = 0.001; Table S2 0.001
+    k_apop_tcell_ctl <- fixed(2.0); label("Cytotoxic effector T-cell apoptosis rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kapo = 2.0; Table S2 2.0 d-1
+    kkill_tcell_ctl <- fixed(0.001); label("Tumor cell kill rate per cytotoxic effector T-cell, taken from Kosinsky 2018 (1/(day*cell))")  # populationParameters.txt beff_pop = 0.001; Table S2 0.001
     lkln <- log(209.674023531827); label("Maximal influx rate of naive effector T cells (cells/day)")  # populationParameters.txt kLn_pop = 209.674 (RSE 5.47%; Table S2 prints 210)
     lsl <- log(4.55575391256157); label("Antigen sensitivity of naive T-cell tumor infiltration in CIV151 reference study (uL/day)")  # populationParameters.txt sL_pop = 4.555754 (RSE 24.3%; Table S2 prints 4.56)
     cov_study_civ226_sl <- -0.737482483434612; label("Log-scale study CIV226 (CT26) effect on sL (unitless)")  # populationParameters.txt beta_sL_Study_CIV226 = -0.737482 (RSE 15.8%; Table S2 -0.737)
@@ -272,8 +271,8 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     lvado <- fixed(log(100000)); label("Maximal intratumoral adenosine concentration in CT26 reference model (nM)")  # populationParameters.txt Vado_pop = 100000 nM (Table S2 100 uM)
     cov_tumtp_mc38_vado <- fixed(-0.5); label("Log-scale MC38 tumor-model effect on maximal adenosine concentration (unitless)")  # populationParameters.txt beta_Vado_Model_MC38 = -0.5; Table S2 -0.5
     cov_tumtp_mca205_vado <- fixed(-3); label("Log-scale MCA205 tumor-model effect on maximal adenosine concentration (unitless)")  # populationParameters.txt beta_Vado_Model_MCA205 = -3; Table S2 -3
-    kado_tumor <- fixed(80); label("Tumor volume for half-maximal intratumoral adenosine accumulation (uL)")  # populationParameters.txt Kado_pop = 80 uL (omitted from Table S2; run01_finalref.mlxtran FIXED)
-    scf_ado <- fixed(1); label("Scaling factor from total intratumoral to effective extracellular adenosine (unitless)")  # populationParameters.txt sCf_pop = 1; Table S2 scF_Ado = 1
+    tumor_volume50_adenosine <- fixed(80); label("Tumor volume for half-maximal intratumoral adenosine accumulation (uL)")  # populationParameters.txt Kado_pop = 80 uL (omitted from Table S2; run01_finalref.mlxtran FIXED)
+    sf_adenosine <- fixed(1); label("Scaling factor from total intratumoral to effective extracellular adenosine (unitless)")  # populationParameters.txt sCf_pop = 1; Table S2 scF_Ado = 1
     kd_ado <- fixed(1182); label("Adenosine dissociation constant for A2AR (nM)")  # A2A_clean_tv_sim.txt Kd_ado = 1182 nM (Table S2 1.182 uM)
     vmax_supr <- fixed(0.7); label("Maximal adenosine/A2AR-mediated immune suppression (unitless)")  # A2A_clean_tv_sim.txt Vmax_supr = 0.7 (Table S2 prints Fmax_A2Rs = 1)
     lic50_a2ar <- log(1.82315256991075); label("A2AR occupancy for half-maximal adenosine-mediated immune suppression (unitless)")  # populationParameters.txt IC50_pop = 1.823153 (RSE 39.3%; omitted from Table S2)
@@ -336,7 +335,7 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     d/dt(depot_mab) <- -ka_mab * depot_mab
-    d/dt(central_mab) <- ka_mab * depot_mab * convf_mab - kel_mab * central_mab
+    d/dt(central_mab) <- ka_mab * depot_mab * nmol_per_mg_antibody - kel_mab * central_mab
 
     # Drug plasma concentrations in nM
     # AZD4635: (mg / L) / (g / mol) * 1e6 = nM; mAb: nmol / L = nM
@@ -357,11 +356,11 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
 
     # 4. Receptor occupancy and immune suppression (Supplement Eqs 13, 15, 16)
     pdl1_unbound <- pdl1 / (1 + Cc_mab / kd_mab)
-    a2ar_occup <- (adenosine * scf_ado / kd_ado) / (1 + adenosine * scf_ado / kd_ado + Cc / kd_azd)
+    a2ar_occup <- (adenosine * sf_adenosine / kd_ado) / (1 + adenosine * sf_adenosine / kd_ado + Cc / kd_azd)
     ado_suppr <- vmax_supr * a2ar_occup / (a2ar_occup + ic50_a2ar)
 
     # 5. Antigen release and immune activation rate (Supplement Eqs 7, 8, 11, 17)
-    tkr <- beff * tcell_ctl + kdeath_spont
+    tkr <- kkill_tcell_ctl * tcell_ctl + kdeath_spont
     tcd <- tkr * tumor
     ag <- tcd * (1 - ado_suppr) * ag_norm * (1 + vacc_boost * tr_fac)
     ag_norm_rate <- tkr * (1 - ado_suppr) * ag_norm * (1 + vacc_boost * tr_fac)
@@ -374,11 +373,11 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     tumor(0) <- rbase_tumor
 
     # 7. Tumor, T-cell, PD-L1, and adenosine ODEs (Supplement Eqs 6, 9, 10, 12, 14)
-    d/dt(tumor) <- tumor * r_tumor * (1 - tumor / tvmax_tumor) * xf - tcd
-    d/dt(tcell_naive) <- tn_inf + iar * (kpro_tn - kdif_tn) * tcell_naive - kel_tn * tcell_naive
-    d/dt(tcell_ctl) <- iar * kdif_tn * tcell_naive - kapo_ctl * tcell_ctl
+    d/dt(tumor) <- tumor * r_tumor * (1 - tumor / popmax_tumor) * xf - tcd
+    d/dt(tcell_naive) <- tn_inf + iar * (kpro_tn - k_tcell_naive_tcell_ctl) * tcell_naive - kel_tn * tcell_naive
+    d/dt(tcell_ctl) <- iar * k_tcell_naive_tcell_ctl * tcell_naive - k_apop_tcell_ctl * tcell_ctl
     d/dt(pdl1) <- kpdl1 * (tcell_ctl / (tcell_ctl + kp_pdl1) - pdl1)
-    d/dt(adenosine) <- kto_ado * (vado * tumor * (1 - cd73_block * tr_fac) / (tumor + kado_tumor) - adenosine)
+    d/dt(adenosine) <- kto_ado * (vado * tumor * (1 - cd73_block * tr_fac) / (tumor + tumor_volume50_adenosine) - adenosine)
 
     # 8. Observation and residual error (Supplement Eq 23; run01_finalref.mlxtran)
     tumor ~ prop(propSd_tumor)

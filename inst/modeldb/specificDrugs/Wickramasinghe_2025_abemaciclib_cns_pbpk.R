@@ -198,7 +198,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     lpst2 <- fixed(log(5.096)); label("Passive permeability clearance at the BBTB, brain blood to bulk tumor (L/h)")  # Table 2 + Table S2 'Sim1'
     lpst3 <- fixed(log(0.5096)); label("Passive permeability clearance at the BBTB, brain blood to tumor core (L/h)")  # Table 2 + Table S2 'Sim1'
     lpsv <- fixed(log(0.8408)); label("Passive permeability clearance at the blood-CSF barrier, brain blood to ventricular CSF (L/h)")  # Table 2 + Table S2 'Sim1'
-    lpsc <- fixed(log(1.7072)); label("Passive permeability clearance at the blood-CSF barrier, brain blood to cranial subarachnoid CSF (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_blood_csf_barrier <- fixed(log(1.7072)); label("Passive permeability clearance at the blood-CSF barrier, brain blood to cranial subarachnoid CSF (L/h)")  # Table 2 + Table S2 'Sim1'
     lpse1 <- fixed(log(50.96)); label("Simple diffusion rate between cranial subarachnoid CSF and adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     lpse2 <- fixed(log(25.48)); label("Simple diffusion rate between ventricular CSF and adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     lpsb1b2 <- fixed(log(0.01)); label("Simple diffusion rate between the adjacent and deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
@@ -301,7 +301,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     etalpst2 ~ 0.03922071
     etalpst3 ~ 0.03922071
     etalpsv ~ 0.03922071
-    etalpsc ~ 0.03922071
+    etalps_blood_csf_barrier ~ 0.03922071
     etalpse1 ~ 0.03922071
     etalpse2 ~ 0.03922071
     etalpsb1b2 ~ 0.03922071
@@ -381,7 +381,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     PST2 <- exp(lpst2 + etalpst2)
     PST3 <- exp(lpst3 + etalpst3)
     PSV <- exp(lpsv + etalpsv)
-    PSC <- exp(lpsc + etalpsc)
+    PSC <- exp(lps_blood_csf_barrier + etalps_blood_csf_barrier)
     PSE1 <- exp(lpse1 + etalpse1)
     PSE2 <- exp(lpse2 + etalpse2)
     PSB1B2 <- exp(lpsb1b2 + etalpsb1b2)

@@ -89,8 +89,6 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "k_turnover_naive_t_cell",
     "koni_mhc",
     "kpep50",
-    "lkkill",
-    "ltumor_lin_growth",
     "ltcell50",
     "pow_tum_tc",
     "smtt_pep",
@@ -392,7 +390,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # ---------------------------------------------------------------------
     # Fixed tumor-growth structural constants (TC1model.txt)
     # ---------------------------------------------------------------------
-    ts0 <- fixed(0.05); label("Tumor volume at cell inoculation TS0,TC1 (mm^3)") # TC1model.txt A_0(47)=A_0(48)=0.05; Table 1 TS0,TC1 = 0.05 (FIX)
+    rbase_tumor <- fixed(0.05); label("Tumor volume at cell inoculation TS0,TC1 (mm^3)") # TC1model.txt A_0(47)=A_0(48)=0.05; Table 1 TS0,TC1 = 0.05 (FIX)
     hill_grow <- fixed(20); label("Hill coefficient of exponential-to-linear growth switch (unitless)") # TC1model.txt HILLC = 20
 
     # ---------------------------------------------------------------------
@@ -591,7 +589,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # =====================================================================
     tv <- (tumor < 1e-6) * 1e-6 + (tumor >= 1e-6) * tumor
     tvVeh <- (tumorVeh < 1e-6) * 1e-6 + (tumorVeh >= 1e-6) * tumorVeh
-    tumTc <- (tv / ts0)^coeffTum
+    tumTc <- (tv / rbase_tumor)^coeffTum
     growthShift <- tv^hill_grow / (wth^hill_grow + tv^hill_grow)
     growthShiftVeh <- tvVeh^hill_grow / (wth^hill_grow + tvVeh^hill_grow)
     etcells_total <- tem_pop + tem_ing
@@ -602,8 +600,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
       tumEff * tumor
     d/dt(tumorVeh) <- kgrow * tumorVeh * (1 - growthShiftVeh) + tumor_lin_growth * growthShiftVeh
 
-    tumor(0) <- ts0
-    tumorVeh(0) <- ts0
+    tumor(0) <- rbase_tumor
+    tumorVeh(0) <- rbase_tumor
 
     # --- bioavailability of the hock injection depots ---
     f(ab_dermis_pop) <- f11

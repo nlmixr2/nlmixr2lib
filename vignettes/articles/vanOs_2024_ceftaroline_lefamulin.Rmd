@@ -77,7 +77,7 @@ str(lef_pk()$population, max.level = 1)
 | Lefamulin 3-compartment plasma PK | Table 1; Suppl. Eq. lefamulin PK | `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` |
 | Lefamulin soft-tissue distribution | Table 1 | `lqsub`, `vsub`, `lq_muscle`, `v_muscle_interstitial`, `lqsub_deep`, `vsub_deep`, `lq_muscle_deep`, `v_muscle_deep` |
 | Lefamulin saturable protein binding (output transform) | Table 1 | `pbmax`, `kd` |
-| Sigmoidal E~max~ kill + MIC power | Table 3; Suppl. Eq. PD | `emax`, `ec50`, `hill`, `gamma` |
+| Sigmoidal E~max~ kill + MIC power | Table 3; Suppl. Eq. PD | `emax`, `ec50`, `hill`, `pow_mic_ec50` |
 | Adaptive resistance + degradation (ceftaroline) | Table 3; Suppl. Eq. PD | `kar`, `armax`, `kdeg` |
 | Shared bacterial growth | Table 3 | `log10_cfu0`, `kg`, `log10_cfumax` |
 | Residual error | Table 1, Table 3 | `propSd*`, `addSd*` |

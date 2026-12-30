@@ -98,7 +98,7 @@ Rong_2010_telaprevir_peginterferon <- function() {
     label("Probability that wild-type replication yields drug-resistant virus mu (fraction)") # Methods, Data fitting (combination): 'mu = 6.14x10^-6' fixed from the Table 2 monotherapy fits
     r_fit <- fixed(0.83)
     label("Relative fitness of resistant to sensitive virus r = pr/ps (unitless)") # Methods, Data fitting (combination): 'r = 0.83' fixed from the Table 2 monotherapy fits
-    lc <- fixed(log(6.28))
+    lkel_virus <- fixed(log(6.28))
     label("Virion clearance rate constant c (1/day)") # Methods, Data fitting (combination): 'c = 6.28 day-1'
     lkdeath_target <- fixed(log(0.01))
     label("Death rate of uninfected target hepatocytes d (1/day)") # Methods, Data fitting (combination): 'd = 0.01 day-1'
@@ -117,12 +117,12 @@ Rong_2010_telaprevir_peginterferon <- function() {
     betainf <- exp(lbetainf)
     ps <- exp(lp)
     pr <- r_fit * ps
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
     kdeath_target <- exp(lkdeath_target)
     tsmax_hepatocyte <- exp(ltsmax_hepatocyte)
 
     # Untreated coexistence steady state (supplement, 'Steady states of Eq. (1)')
-    t_ss <- c * delta / ((1 - f_virus_resistant) * betainf * ps)
+    t_ss <- kel_virus * delta / ((1 - f_virus_resistant) * betainf * ps)
     vs_ss <- (s_target + rho_t * t_ss * (1 - (t_ss + n_nontarget) / tsmax_hepatocyte) - kdeath_target * t_ss) /
       (betainf * t_ss * (1 - r_fit) / (1 - f_virus_resistant - r_fit) * (1 + rho_t * t_ss / (delta * tsmax_hepatocyte)))
     vr_ss <- f_virus_resistant / (1 - f_virus_resistant - r_fit) * vs_ss
@@ -139,9 +139,9 @@ Rong_2010_telaprevir_peginterferon <- function() {
       betainf * virus * target - betainf * virus_resistant * target
     d/dt(infected) <- betainf * virus * target - delta * infected
     d/dt(infected_resistant) <- betainf * virus_resistant * target - delta * infected_resistant
-    d/dt(virus) <- (1 - f_virus_resistant) * (1 - eps_s) * ps * infected - c * virus
+    d/dt(virus) <- (1 - f_virus_resistant) * (1 - eps_s) * ps * infected - kel_virus * virus
     d/dt(virus_resistant) <- f_virus_resistant * (1 - eps_s) * ps * infected + (1 - eps_r) * pr * infected_resistant -
-      c * virus_resistant
+      kel_virus * virus_resistant
 
     viral_load <- virus + virus_resistant
     log10_viral_load <- log10(viral_load)

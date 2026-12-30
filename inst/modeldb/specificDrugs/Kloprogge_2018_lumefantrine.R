@@ -257,7 +257,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # related covariate model' paragraph). The 3.86 mg/kg value comes
     # from Table 2; the Results text mentions 3.42 mg/kg from an earlier
     # fit -- the final Table 2 value is used here.
-    dose50 <- 3.86 ; label("Dose at 50% saturation of absorption (mg/kg)")                       # Kloprogge 2018 Table 2: Dose50 = 3.86 (RSE 41.5%; 95% CI 1.25-8.04)
+    fdepot_dose50 <- 3.86 ; label("Dose at 50% saturation of absorption (mg/kg)")                       # Kloprogge 2018 Table 2: Dose50 = 3.86 (RSE 41.5%; 95% CI 1.25-8.04)
 
     # Pregnancy proportional effect on ka. Table 2 footnote: 'the
     # categorical pregnancy effect was implemented as a proportional
@@ -330,7 +330,7 @@ Kloprogge_2018_lumefantrine <- function() {
     #      (log10(max(PARA, 1)) - 4.2)), centered at log10(15,800) = 4.2.
     #      The max(PARA, 1) gate keeps F_para finite for PARA <= 0.
     dose_mgkg <- DOSE / WT
-    fdose     <- 1 - dose_mgkg / (dose50 + dose_mgkg)
+    fdose     <- 1 - dose_mgkg / (fdepot_dose50 + dose_mgkg)
     fpara     <- exp(cov_lnpc_f * (log10(max(PARA, 1)) - 4.2))
     f(depot)  <- exp(lfdepot + etalfdepot) * fdose * fpara
 

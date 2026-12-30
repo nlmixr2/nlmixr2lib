@@ -132,7 +132,7 @@ Wang_2016_msc_mouse <- function() {
     bw <- fixed(0.02)
     label("Body weight (kg)") # Table S1 mouse
     # Cardiac output coefficient: CO = co_c * bw^0.75.
-    co_c <- fixed(16.5)
+    qcc <- fixed(16.5)
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table S1 mouse
 
     # Organ blood flows as fraction of cardiac output (lung receives the full
@@ -260,7 +260,7 @@ Wang_2016_msc_mouse <- function() {
 
   model({
     # ---- Cardiac output and blood flows (L/h) ----
-    co <- co_c * bw^0.75
+    co <- qcc * bw^0.75
     qlu <- co
     ql <- fq_liver * co
     qs <- fq_spleen * co

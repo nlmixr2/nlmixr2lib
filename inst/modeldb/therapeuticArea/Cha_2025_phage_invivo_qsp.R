@@ -330,9 +330,9 @@ Cha_2025_phage_invivo_qsp <- function() {
     label("Peripheral-to-central transfer of PP-B (1/h)") # phage_model_func_241023.r k21C = 0.1
 
     # ---- Innate immunity (Eq 11; calibrated to in vivo) ------------------
-    alpha <- fixed(200)
+    ksyn_immune <- fixed(200)
     label("Immune activation rate constant alpha (mL/CFU/h)") # immunity_and_cocktail.r alpha = 200
-    beta <- fixed(1)
+    kdeg_immune <- fixed(1)
     label("Immune decay rate constant beta (1/h)") # phage_model_func_241023.r beta = 1
     kkill_immune <- fixed(5e-7)
     label("Immune-mediated bacterial kill rate constant epsilon, per immune unit (1/h)") # immunity_and_cocktail.r eps = 5e-7 (full immune function)
@@ -421,7 +421,7 @@ Cha_2025_phage_invivo_qsp <- function() {
     d/dt(PC2) <- k12_PPB * PC - k21_PPB * PC2
 
     # ---- Innate immunity (Eq 11) -----------------------------------------
-    d/dt(I) <- alpha * BP / (1 + BP / b50imm) - beta * I
+    d/dt(I) <- ksyn_immune * BP / (1 + BP / b50imm) - kdeg_immune * I
 
     # ---- Observations ----------------------------------------------------
     Btot_CFU <- B

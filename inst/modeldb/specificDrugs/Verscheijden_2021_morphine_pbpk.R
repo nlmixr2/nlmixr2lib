@@ -232,7 +232,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # ---- Physicochemical inputs to the Rodgers and Rowland partition
     # coefficients (Table 1; olive oil:water values from the S1 File).
     logp <- fixed(0.89); label("Morphine log10 octanol:water partition coefficient (unitless)") # Table 1, LogP morphine = 0.89
-    logpvo <- fixed(-0.35765); label("Morphine log10 olive oil:water partition coefficient (unitless)") # S1 File line 572: Povo = 10^(-0.35765), calculated using Simcyp
+    logp_olive_oil <- fixed(-0.35765); label("Morphine log10 olive oil:water partition coefficient (unitless)") # S1 File line 572: Povo = 10^(-0.35765), calculated using Simcyp
     pka <- fixed(8.21); label("Morphine basic pKa (unitless)") # Table 1, pKa morphine = 8.21 (base)
     kp_rbc <- fixed(1.34); label("Morphine erythrocyte:plasma concentration ratio (unitless)") # Table 1, EP morphine = 1.34
     logp_m6g <- fixed(-2.9); label("M6G log10 octanol:water partition coefficient (unitless)") # Table 1, LogP M6G = -2.9
@@ -556,7 +556,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # concentrations (mg/g) are the constants multiplying KaAP.
     # =====================================================================
     pow <- 10^logp
-    povo <- 10^logpvo
+    povo <- 10^logp_olive_oil
     xb7 <- 1 + 10^(pka - 7)
     xb74 <- 1 + 10^(pka - 7.4)
     kubc <- (hct - 1 + bp) / (fu_brain_blood * hct)

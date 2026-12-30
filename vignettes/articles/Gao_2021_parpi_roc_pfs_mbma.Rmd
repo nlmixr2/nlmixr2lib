@@ -75,7 +75,7 @@ collects all equations and parameters in one place.
 | Inter-study variability `P_i = P_pop * exp(eta_i)` | n/a | Methods "Model Building", Eq. 6 |
 | Binomial-SE-weighted combined residual error | n/a | Methods "Model Building", Eqs. 7 and 8 |
 | Categorical covariate model `mu_pop = 2.96 * (1 + theta_Combo)` | n/a | Methods Eq. 10; Results "Model Establishment", Eq. 11 |
-| `lsigma_pfs` (`sigma`, log-normal scale) | `log(0.999)` | Table 2, row `sigma` = 0.999 (SE 4.1%, bootstrap median 0.997, 95% CI 0.921-1.083) |
+| `lsd_log_time_pfs` (`sigma`, log-normal scale) | `log(0.999)` | Table 2, row `sigma` = 0.999 (SE 4.1%, bootstrap median 0.997, 95% CI 0.921-1.083) |
 | `lmu_pfs` (`mu`, combination therapy reference) | `log(2.96)` | Table 2, row `mu` = 2.96 (SE 3.4%, bootstrap median 2.96, 95% CI 2.68-3.19) and Eq. 11 |
 | `cov_mono_mu_pfs` (`theta_Combo`, monotherapy shift) | `-0.215` | Table 2, row `Combo on mu` = -0.215 (SE 22.3%, bootstrap median -0.213) and Eq. 11 |
 | `eta_study_lsigma_pfs` (between-study variance on `log(sigma)`) | `0.142^2 = 0.020164` | Table 2, row `eta(sigma)` = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD scale verified against Figure S4 |
@@ -91,7 +91,7 @@ any transcription error fails the render.
 ```{r check-ini}
 theta <- mod$theta
 published_theta <- c(
-  lsigma_pfs    = log(0.999),
+  lsd_log_time_pfs    = log(0.999),
   lmu_pfs       = log(2.96),
   cov_mono_mu_pfs = -0.215,
   addSd         = 1.241,
@@ -212,8 +212,8 @@ closed <- as.data.frame(sim) |>
 
 stopifnot(
   nrow(closed) == 2L * n_per_arm * length(grid_t),
-  !anyNA(closed[, c("sigma_pfs", "mu_pfs", "median_pfs", "prob_pfs", "hazard_pfs", "cumhazard_pfs")]),
-  max(abs(closed$sigma_pfs - closed$sigma_ref)) < 1e-12,
+  !anyNA(closed[, c("sd_log_time_pfs", "mu_pfs", "median_pfs", "prob_pfs", "hazard_pfs", "cumhazard_pfs")]),
+  max(abs(closed$sd_log_time_pfs - closed$sigma_ref)) < 1e-12,
   max(abs(closed$mu_pfs - closed$mu_ref)) < 1e-12,
   max(abs(closed$median_pfs - closed$tmed_ref)) < 1e-10,
   max(abs(closed$prob_pfs - closed$prob_ref)) < 1e-12,
@@ -242,20 +242,20 @@ probit_check <- closed |>
   summarise(
     slope = coef(lm(qnorm(1 - prob_pfs) ~ log(time)))[[2]],
     intercept = coef(lm(qnorm(1 - prob_pfs) ~ log(time)))[[1]],
-    sigma_pfs = first(sigma_pfs),
+    sd_log_time_pfs = first(sd_log_time_pfs),
     mu_pfs = first(mu_pfs),
     .groups = "drop"
   )
 
 stopifnot(
   nrow(probit_check) == 2L * n_per_arm,
-  max(abs(probit_check$slope - 1 / probit_check$sigma_pfs)) < 1e-5,
-  max(abs(probit_check$intercept + probit_check$mu_pfs / probit_check$sigma_pfs)) < 1e-4
+  max(abs(probit_check$slope - 1 / probit_check$sd_log_time_pfs)) < 1e-5,
+  max(abs(probit_check$intercept + probit_check$mu_pfs / probit_check$sd_log_time_pfs)) < 1e-4
 )
 
 c(
   max_prob_err   = max(abs(closed$prob_pfs - closed$prob_ref)),
-  max_probit_err = max(abs(probit_check$slope - 1 / probit_check$sigma_pfs))
+  max_probit_err = max(abs(probit_check$slope - 1 / probit_check$sd_log_time_pfs))
 )
 ```
 

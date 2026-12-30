@@ -180,11 +180,11 @@ prot_inc <- ini_val(mod_hlm, "prot_inc")
 
 vmax_3a4 <- ini_val(mod_3a4, "vmax_cyp3a4")
 km_3a4 <- ini_val(mod_3a4, "km_cyp3a4")
-cyp_3a4 <- ini_val(mod_3a4, "cyp_inc")
+cyp_3a4 <- ini_val(mod_3a4, "conc_cyp_incubation")
 
 vmax_1a2 <- ini_val(mod_1a2, "vmax_cyp1a2")
 km_1a2 <- ini_val(mod_1a2, "km_cyp1a2")
-cyp_1a2 <- ini_val(mod_1a2, "cyp_inc")
+cyp_1a2 <- ini_val(mod_1a2, "conc_cyp_incubation")
 
 tibble::tibble(
   System = c("HLM", "rCYP3A4 Supersomes", "rCYP1A2 Bactosomes"),
@@ -321,8 +321,8 @@ check_identities <- function(mod, km_nm, vmax_nm, enz_nm, label) {
 
 id_tab <- dplyr::bind_rows(
   check_identities(mod_hlm, "km_hlm", "vmax_hlm", "prot_inc", "HLM"),
-  check_identities(mod_3a4, "km_cyp3a4", "vmax_cyp3a4", "cyp_inc", "rCYP3A4"),
-  check_identities(mod_1a2, "km_cyp1a2", "vmax_cyp1a2", "cyp_inc", "rCYP1A2")
+  check_identities(mod_3a4, "km_cyp3a4", "vmax_cyp3a4", "conc_cyp_incubation", "rCYP3A4"),
+  check_identities(mod_1a2, "km_cyp1a2", "vmax_cyp1a2", "conc_cyp_incubation", "rCYP1A2")
 )
 
 id_tab |>
@@ -382,8 +382,8 @@ solve_depletion <- function(mod, km_nm, vmax_nm, enz_nm, label) {
 
 dep_all <- dplyr::bind_rows(
   solve_depletion(mod_hlm, "km_hlm", "vmax_hlm", "prot_inc", "HLM (0.5 mg/mL)"),
-  solve_depletion(mod_3a4, "km_cyp3a4", "vmax_cyp3a4", "cyp_inc", "rCYP3A4 (30 pmol/mL)"),
-  solve_depletion(mod_1a2, "km_cyp1a2", "vmax_cyp1a2", "cyp_inc", "rCYP1A2 (10 pmol/mL)")
+  solve_depletion(mod_3a4, "km_cyp3a4", "vmax_cyp3a4", "conc_cyp_incubation", "rCYP3A4 (30 pmol/mL)"),
+  solve_depletion(mod_1a2, "km_cyp1a2", "vmax_cyp1a2", "conc_cyp_incubation", "rCYP1A2 (10 pmol/mL)")
 )
 
 dep_all |>

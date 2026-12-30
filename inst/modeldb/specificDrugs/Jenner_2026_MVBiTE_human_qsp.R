@@ -107,7 +107,6 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     "dvir",
     "ebase",
     "k_recruitment_t_cell",
-    "popmax",
     "tcell0"
   )
 
@@ -119,7 +118,7 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     label("Tumour carrying capacity (cells)") # S1 Text sec 3 (L rescaled = 5.6e9 cells; L = (975/100)*U0 + U0 from max CFB 974%)
 
     # ---- viral infection and replication ----
-    beta <- fixed(25)
+    beta_inf <- fixed(25)
     label("Viral infectivity rate (1/day)") # Table 2 (beta in vivo = 25 1/day, S1 Fig)
     km_inf <- fixed(4.7e8)
     label("Infection half-effect (Michaelis-Menten half-saturation) (cells)") # S1 Text sec 3 (eta rescaled = 4.7e8 cells = 9.04e5 * U0/1e6)
@@ -167,7 +166,7 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     NtotPos <- max(Ntot, 1e-30)
 
     # Saturable infection flux beta*U*V/(U+eta) (shared by Eqs 1-4).
-    infFlux <- beta * tumor * virus / (tumor + km_inf)
+    infFlux <- beta_inf * tumor * virus / (tumor + km_inf)
     # T-cell-mediated kill flux k*U*T/N*(epsilon + B/(B+gamma)) (Eqs 1-2).
     killFlux <- kkill * tumor * tcell / NtotPos * (ebase + bite / (bite + km_bite))
 

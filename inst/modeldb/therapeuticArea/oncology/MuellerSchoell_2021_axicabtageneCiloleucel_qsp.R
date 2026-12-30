@@ -59,7 +59,8 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     "vmax5_3",
     "vmax5_4",
     "lkm5",
-    "init_cart"
+    "init_cart",
+    "lk_tcm_tem"
   )
 
   units <- list(
@@ -164,7 +165,7 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
 
     # Differentiation rate constants (1/day)
     lk12 <- log(0.140); label("Differentiation rate constant TN -> TCM (1/day)")  # Table 1 'k12' = 0.140 (RSE 9%)
-    lk23 <- log(0.191); label("Differentiation rate constant TCM -> TEM (1/day)")  # Table 1 'k23' = 0.191 (RSE 11%)
+    lk_tcm_tem <- log(0.191); label("Differentiation rate constant TCM -> TEM (1/day)")  # Table 1 'k23' = 0.191 (RSE 11%)
     lk_tem_effector <- log(0.355); label("Differentiation rate constant TEM -> TEff (1/day)")  # Table 1 'k34' = 0.355 (RSE 13%)
 
     # Death rate constants (1/day)
@@ -196,8 +197,8 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
 
     # Tumour logistic-growth parameters, fixed (not identifiable: data
     # contained tumour volumes only in the presence of CAR-T cells).
-    k5 <- fixed(0.0023); label("Proliferation rate constant of metabolic tumour volume (1/day)")  # Table 1 'k5' = 0.0023 (fixed)
-    k0 <- fixed(5000); label("Maximum tumour volume observable / carrying capacity (mL)")  # Table 1 'K0' = 5000 (fixed)
+    kgrow_tumor <- fixed(0.0023); label("Proliferation rate constant of metabolic tumour volume (1/day)")  # Table 1 'k5' = 0.0023 (fixed)
+    popmax_tumor <- fixed(5000); label("Maximum tumour volume observable / carrying capacity (mL)")  # Table 1 'K0' = 5000 (fixed)
 
     # Imputed initial CAR-T cell concentration per phenotype (Section 3.1.4;
     # a 10-fold change had minor impact only on Tmax, Supplementary Fig S5).
@@ -246,7 +247,7 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     km1 <- exp(lkm1)
     km5 <- exp(lkm5)
     k12 <- exp(lk12)
-    k23 <- exp(lk23)
+    k_tcm_tem <- exp(lk_tcm_tem)
     k_tem_effector <- exp(lk_tem_effector)
     ke4 <- exp(lke4)
     vmax5_2i <- exp(lvmax5_2 + etalvmax5_2)
@@ -256,10 +257,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     #    the RESPECTIVE T-cell concentration in the denominator.
     # -----------------------------------------------------------------
     d/dt(tn) <- vmax1 * tumor * tn / (km1 + tn) + kp1 * tn - k12 * tn - kdeath_tn * tn
-    d/dt(tcm) <- vmax1 * tumor * tcm / (km1 + tcm) + kp2 * tcm + k12 * tn - k23 * tcm - kdeath_tcm * tcm
-    d/dt(tem) <- vmax1 * tumor * tem / (km1 + tem) + kp3 * tem + k23 * tcm - k_tem_effector * tem - kdeath_tem * tem
+    d/dt(tcm) <- vmax1 * tumor * tcm / (km1 + tcm) + kp2 * tcm + k12 * tn - k_tcm_tem * tcm - kdeath_tcm * tcm
+    d/dt(tem) <- vmax1 * tumor * tem / (km1 + tem) + kp3 * tem + k_tcm_tem * tcm - k_tem_effector * tem - kdeath_tem * tem
     d/dt(teff) <- k_tem_effector * tem - ke4 * teff
-    d/dt(tumor) <- k5 * (1 - tumor / k0) * tumor -
+    d/dt(tumor) <- kgrow_tumor * (1 - tumor / popmax_tumor) * tumor -
       vmax5_1 * tn * tumor / (km5 + tumor) -
       vmax5_2i * tcm * tumor / (km5 + tumor) -
       vmax5_3 * tem * tumor / (km5 + tumor) -

@@ -81,7 +81,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     "prfact",
     "trfact",
     "lbr50",
-    "lgcsf0",
+    "lrbase_gcsf",
     "lrpc_gcsf",
     "ltarget_small_total",
     "lt12_gcsf_zero",
@@ -340,7 +340,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     label("G-CSF bound-receptor feedback gain on transit rate, trfact (unitless)") # Appendix 2 Tab 3 row 75: trfact = 0.3
     lbr50 <- fixed(log(0.05))
     label("G-CSF bound-receptor fraction EC50, br50 (unitless)") # Appendix 2 Tab 3 row 13: br50 = 0.05
-    lgcsf0 <- fixed(log(24.3))
+    lrbase_gcsf <- fixed(log(24.3))
     label("Homeostatic G-CSF concentration, GCSF0 (ng/L)") # Appendix 2 Tab 3 row 34: GCSF0 = 24.3 ng/L
     lkd_gcsf <- fixed(log(0.0237))
     label("G-CSF receptor dissociation constant, kdGCSF (nmol/L)") # Appendix 2 Tab 3 row 41: kdGCSF = 0.0237 nmol/L
@@ -423,7 +423,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     pc50 <- exp(lpc50)
     thoming <- exp(lthoming)
     br50 <- exp(lbr50)
-    gcsf0 <- exp(lgcsf0)
+    rbase_gcsf <- exp(lrbase_gcsf)
     kd_gcsf <- exp(lkd_gcsf)
     mw_gcsf <- exp(lmw_gcsf)
     rpc_gcsf <- exp(lrpc_gcsf)
@@ -470,8 +470,8 @@ ApselWinger_2026_busulfan_qsp <- function() {
 
     ke_gcsf <- ln2 / t12_gcsf_zero
     kanc <- ln2 * (1 / t12_gcsf_homeo - 1 / t12_gcsf_zero) / rbase_anc
-    kin_gcsf <- gcsf0 * (ke_gcsf + kanc * rbase_anc)
-    mgcsf0 <- gcsf0 / mw_gcsf
+    kin_gcsf <- rbase_gcsf * (ke_gcsf + kanc * rbase_anc)
+    mgcsf0 <- rbase_gcsf / mw_gcsf
 
     anc0 <- NEUT * 1e9
     bm0 <- anc0 * kcirc / ktr
@@ -488,7 +488,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     hn3(0) <- bm0
     hn4(0) <- bm0
     hanc(0) <- anc0
-    gcsf(0) <- gcsf0
+    gcsf(0) <- rbase_gcsf
 
     # ------------------------------------------------------------------
     # 4. Dynamic algebraic feedback and drug-effect terms (Appendix 2 Tab 3)

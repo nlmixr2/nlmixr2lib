@@ -146,7 +146,7 @@ Gibiansky_2022_tisotumab <- function() {
     notes = "Pooled phase I/II innovaTV 201 (NCT02001623, n = 195), innovaTV 202 (NCT02552121, n = 33), innovaTV 204 (NCT03438396, n = 101, cervical cancer) and innovaTV 207 (NCT03485209, n = 70). 4847 ADC and 5145 MMAE concentrations; BLQ records handled by the M3 method. Antidrug antibodies in 13 patients (3.3%) had no detectable effect. Categorical demographics from Gibiansky 2022 Table 1; continuous covariates from FDA BLA 761208 review Table 45."
   )
 
-  paper_specific_parameters <- c("mwratio")
+  paper_specific_parameters <- c("mwratio", "dar_excess_initial")
 
   ini({
     # ADC structural parameters (Gibiansky 2022 Table 2; reference patient
@@ -167,7 +167,7 @@ Gibiansky_2022_tisotumab <- function() {
     lkdar <- log(0.0189); label("Rate constant of drug-to-antibody ratio decay with time after dose kdar (1/day)") # Table 2 theta12 = 0.0189
     fm_mmae_ns <- 0.0205; label("Fraction FR1 of DAR-scaled nonspecific ADC elimination delivered directly to central MMAE (unitless)") # Table 2 theta15 = 0.0205
     fm_mmae_mm <- 0.0508; label("Fraction FR2 of DAR-scaled Michaelis-Menten ADC elimination delivered to the MMAE delay compartment (unitless)") # Table 2 theta16 = 0.0508
-    dar0 <- fixed(3); label("Initial excess of the drug-to-antibody ratio over its floor of 1, DAR = 1 + dar0 * exp(-kdar * tad) (unitless)") # Table S1 'DAR0 = 3' (DAR 4 at dosing, 1 at the floor)
+    dar_excess_initial <- fixed(3); label("Initial excess of the drug-to-antibody ratio over its floor of 1, DAR = 1 + dar0 * exp(-kdar * tad) (unitless)") # Table S1 'DAR0 = 3' (DAR 4 at dosing, 1 at the floor)
     mwratio <- fixed(4.8); label("MMAE output scale factor: MMAE/ADC molecular-weight ratio times 1000 for mg/L -> ng/mL (unitless)") # Table S1 'MW_RATIO = 4.8'; Methods quotes 718/152 = 4.72
 
     # Covariate effects on ADC parameters (FDA BLA 761208 review Table 49,
@@ -260,7 +260,7 @@ Gibiansky_2022_tisotumab <- function() {
     if (is.na(tad_dar)) {
       tad_dar <- 0
     }
-    dar <- 1 + dar0 * exp(-kdar * tad_dar)
+    dar <- 1 + dar_excess_initial * exp(-kdar * tad_dar)
 
     # Michaelis-Menten elimination flux (mg/day); vmax is a concentration rate,
     # so the amount rate is vmax * central / (km + Cc)

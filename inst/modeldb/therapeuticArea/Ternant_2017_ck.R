@@ -123,7 +123,7 @@ Ternant_2017_ck <- function() {
     label("Additive effect of conditioning arm on log(BTOT) (unitless)") # Table 2 CK 'Arm on BTOT' = -0.43 (RSE 34%)
     cov_aar_b_total <- 0.020
     label("Exponential effect of area at risk on BTOT; 1/% ACS (unitless)") # Table 2 CK 'AAR on BTOT' = 0.020 (RSE 30%)
-    lb0 <- log(173)
+    lrbase <- log(173)
     label("CK level at the first blood sample, initial condition B0 (IU/L)") # Table 2 CK 'B1' = 173 (RSE 12%)
 
     # Two-transit release (Savic transit functions). Chain 1 has the longer
@@ -150,7 +150,7 @@ Ternant_2017_ck <- function() {
     # IIV: Table 2 reports omega as SDs; variance = omega^2. omega_n2 and
     # omega_ktr2 were fixed to 0 (Table 2) and are omitted.
     etalb_total ~ 0.4225 # Table 2 CK 'omega Btot' = 0.65 (RSE 8%) -> 0.65^2
-    etalb0 ~ 1.21 # Table 2 CK 'omega B1' = 1.1 (RSE 8%) -> 1.1^2
+    etalrbase ~ 1.21 # Table 2 CK 'omega B1' = 1.1 (RSE 8%) -> 1.1^2
     etalogitfslow ~ 0.6241 # Table 2 CK 'omega Fr' = 0.79 (RSE 20%) -> 0.79^2, logit scale
     etalntr1 ~ 0.2401 # Table 2 CK 'omega n1' = 0.49 (RSE 11%) -> 0.49^2
     etalktr1 ~ 0.6084 # Table 2 CK 'omega Ktr1' = 0.78 (RSE 10%) -> 0.78^2
@@ -168,8 +168,8 @@ Ternant_2017_ck <- function() {
     # Total released amount and its pre-sampling part (Methods, 'Biomarker
     # release'; 'Covariates': ln(theta) shifted by beta_ARM, theta * exp(beta_AAR * AAR))
     b_total <- exp(lb_total + etalb_total + cov_trt_b_total * TRT_CONDITIONING + cov_aar_b_total * AREA_AT_RISK_PCT)
-    b0 <- exp(lb0 + etalb0)
-    brel <- b_total - b0
+    rbase <- exp(lrbase + etalrbase)
+    brel <- b_total - rbase
 
     fslow <- expit(logitfslow + etalogitfslow)
     ntr1 <- exp(lntr1 + etalntr1)
@@ -188,7 +188,7 @@ Ternant_2017_ck <- function() {
 
     # Eq. 3: dB/dt = R(t) + kprod - ke * B, with B(0) = B0
     d/dt(central) <- release + kin - kel * central
-    central(0) <- b0
+    central(0) <- rbase
 
     cpk <- central
     cpk ~ add(addSd) + prop(propSd)

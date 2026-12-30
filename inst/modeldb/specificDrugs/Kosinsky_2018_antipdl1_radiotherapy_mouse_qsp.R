@@ -148,7 +148,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     # ---- Tumor growth and baseline (Table 1; tv0 digitised from Figs S1F, S2) ----
     r_tum <- fixed(0.4); label("Intrinsic logistic tumor growth rate r (1/day)") # Table 1, r = 0.4 d^-1 (taken from ref 41)
     TVmax <- fixed(2500); label("Maximal tumor volume TVmax (uL)") # Table 1, TVmax = 2500 uL (taken from ref 41)
-    d0 <- fixed(0.01); label("Spontaneous tumor cell death rate d0 (1/day)") # Table 1, d0 = 0.01 d^-1 (assumed, ref 25)
+    kdeath <- fixed(0.01); label("Spontaneous tumor cell death rate d0 (1/day)") # Table 1, d0 = 0.01 d^-1 (assumed, ref 25)
     # Initial tumor volume at Day 0 is not printed in Table 1 or Section S2;
     # digitised from Figures S1F and S2A-F (~150 uL at Day 7, ~1050 uL at Day 20)
     # and verified against Table S2 control max DCm (46-47%) and dTeff (178-182).
@@ -158,14 +158,14 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     kLN <- 279; label("Maximal influx rate of nTeff cells kLN (cells/day)") # Table 1, kLN = 279 cells/d (RSE 8%, estimated)
     lsl <- log(8.89); label("Sensitivity of nTeff tumor infiltration to systemic antigen SL (unitless)") # Table 1, SL = 8.89 (RSE 13%, estimated)
     k_proliferation_nteff <- fixed(3.0); label("nTeff proliferation rate constant kpro (1/day)") # Table 1, kpro = 3.0 d^-1 (ref 42)
-    kdif <- fixed(3.2); label("nTeff differentiation rate constant kdif (1/day)") # Table 1, kdif = 3.2 d^-1 (assumed, ref 43)
+    k_nteff_dteff <- fixed(3.2); label("nTeff differentiation rate constant kdif (1/day)") # Table 1, kdif = 3.2 d^-1 (assumed, ref 43)
     kel_nTeff <- fixed(0.2); label("nTeff elimination rate constant kel (1/day)") # Table 1, kel = 0.2 d^-1 (ref 42)
-    kapo <- fixed(2.0); label("dTeff apoptosis rate constant kapo (1/day)") # Table 1, kapo = 2.0 d^-1 (ref 42)
+    k_apop_teff <- fixed(2.0); label("dTeff apoptosis rate constant kapo (1/day)") # Table 1, kapo = 2.0 d^-1 (ref 42)
     e_kill <- fixed(0.001); label("Tumor cell kill rate constant by dTeff e (1/(day*cell))") # Table 1, e = 0.001 d^-1 cell^-1 (assumed, refs 12, 25)
 
     # ---- Dendritic-cell maturation, PD-L1, and immune suppression (Table 1) ----
     K_pdl <- 478; label("Sensitivity of PD-L1 upregulation to dTeff count Kpdl (cells)") # Table 1, Kpdl = 478 cells (RSE 23%, estimated)
-    kpdl <- fixed(1.0); label("PD-L1 upregulation rate constant kpdl (1/day)") # Table 1, kpdl = 1.0 d^-1 (assumed, ref 44)
+    kout_pdl1 <- fixed(1.0); label("PD-L1 upregulation rate constant kpdl (1/day)") # Table 1, kpdl = 1.0 d^-1 (assumed, ref 44)
     K_tcd <- fixed(0.2); label("Sensitivity of DC maturation to tumor cell death rate Ktcd (1/day)") # Table 1, Ktcd = 0.2 d^-1 (assumed, ref 17)
     SR <- 30.5; label("Sensitivity of immune-suppressive cell accumulation to systemic antigen SR (unitless)") # Table 1, SR = 30.5 (RSE 12%, estimated)
 
@@ -214,7 +214,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     # Derived algebraic quantities (Supplement Eqs 6, 10-12, 17-20)
     tumor_vol <- tumor + tumor_damaged # Eq 6: TVtot = TV + TVd [uL = mm^3]
     tumor_vol_safe <- max(tumor_vol, 1e-12)
-    TCD <- mu_dam * tumor_damaged / tumor_vol_safe + e_kill * dTeff + d0 # Eq 10 [1/day]
+    TCD <- mu_dam * tumor_damaged / tumor_vol_safe + e_kill * dTeff + kdeath # Eq 10 [1/day]
     DCm <- TCD^2 / (TCD^2 + K_tcd^2) # Eq 11 [fraction, 0-1]
     Agsys <- DCm * tumor_vol # Eq 12 [uL]
     Cc <- central / vc # Plasma anti-PD-(L)1 mAb concentration [nM = nmol/L]
@@ -228,14 +228,14 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     d/dt(dsb) <- delta_dsb * R_rt - dsb / tau_dsb # Eq 3: dU/dt
     d/dt(tumor) <- r_tum * tumor * (1 - tumor / TVmax) -
       (alpha_rt * R_rt + kappa * dsb^2) * tumor -
-      (e_kill * dTeff + d0) * tumor # Eq 9: dTV/dt
+      (e_kill * dTeff + kdeath) * tumor # Eq 9: dTV/dt
     d/dt(tumor_damaged) <- (alpha_rt * R_rt + kappa * dsb^2) * tumor -
       mu_dam * tumor_damaged # Eq 5: dTVd/dt
     d/dt(nTeff) <- kLN * Agsys / (Agsys + SL) +
-      IAR * nTeff * (k_proliferation_nteff - kdif) -
+      IAR * nTeff * (k_proliferation_nteff - k_nteff_dteff) -
       kel_nTeff * nTeff # Eq 13: dnTeff/dt
-    d/dt(dTeff) <- IAR * nTeff * kdif - kapo * dTeff # Eq 14: ddTeff/dt
-    d/dt(pdl1) <- kpdl * (dTeff / (dTeff + K_pdl) - pdl1) # Eq 16: dPD-L1/dt
+    d/dt(dTeff) <- IAR * nTeff * k_nteff_dteff - k_apop_teff * dTeff # Eq 14: ddTeff/dt
+    d/dt(pdl1) <- kout_pdl1 * (dTeff / (dTeff + K_pdl) - pdl1) # Eq 16: dPD-L1/dt
     d/dt(depot) <- -ka * depot # IP mAb depot
     d/dt(central) <- ka * depot - kel * central # Plasma mAb central
 

@@ -186,7 +186,8 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     "idc_init",
     "k_recruitment_mr",
     "k_mr_mi",
-    "k_lysis_t1_mi"
+    "k_lysis_t1_mi",
+    "k_naive_t_lymph_node_out"
   )
 
   units <- list(
@@ -778,7 +779,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     mu_il12ln <- fixed(1.188); label("Lymph-node IL-12 degradation rate (1/day)") # Immune.txt 'mu_IL12LN' = 1.188
     sT <- fixed(1000.0); label("Naive T-cell source rate in lymph node (cells/(cm^3*day))") # Immune.txt 'sT' = 1000
     k_recruitment_mdc_t_ln <- fixed(0.1); label("Naive T-cell recruitment rate by mature dendritic cells (1/day)") # Immune.txt 'd2' = 0.1
-    lambda1 <- fixed(0.1); label("Naive T-cell efflux rate from lymph node (1/day)") # Immune.txt 'lambda1' = 0.1
+    k_naive_t_lymph_node_out <- fixed(0.1); label("Naive T-cell efflux rate from lymph node (1/day)") # Immune.txt 'lambda1' = 0.1
     mu_tln <- fixed(0.002); label("Naive T-cell death rate in lymph node (1/day)") # Immune.txt 'mu_T' = 0.002
     k_priming_mdc_t_ln <- fixed(0.0001); label("Naive T-cell priming rate by mature dendritic cells (cm^3/(cell*day))") # Immune.txt 'd4' = 0.0001
     k_proliferation_tp_ln <- fixed(0.9); label("Precursor T-cell proliferation rate in lymph node (1/day)") # Immune.txt 'd5' = 0.9
@@ -1185,7 +1186,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     # Lymph node & dendritic cells (Eqs A11-A15)
     be_ex_all <- b1_total + b3_total
     d/dt(il12_ln) <- ksyn_mdc_il12_ln * mdc_v - mu_il12ln * il12ln_v
-    d/dt(t_ln) <- sT + k_recruitment_mdc_t_ln * mdc_v - lambda1 * tln_v - k_priming_mdc_t_ln * tln_v * mdc_v - mu_tln * tln_v
+    d/dt(t_ln) <- sT + k_recruitment_mdc_t_ln * mdc_v - k_naive_t_lymph_node_out * tln_v - k_priming_mdc_t_ln * tln_v * mdc_v - mu_tln * tln_v
     d/dt(tp_ln) <- k_priming_mdc_t_ln * tln_v * mdc_v + k_proliferation_tp_ln * tpln_v * (1.0 - tpln_v / rho_ln) - theta_ln * tpln_v
     d/dt(mdc) <- scale_dc * k_idc_mdc * idc_v * be_ex_all / (be_ex_all + ec50_b_ex_idc_mdc) - mu_mdc * mdc_v
     d/dt(idc) <- sIDC + k_recruitment_idc * idc_v * be_ex_all / (be_ex_all + ec50_recruitment_idc) -

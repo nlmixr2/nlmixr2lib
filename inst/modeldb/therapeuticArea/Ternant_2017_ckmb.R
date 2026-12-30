@@ -122,7 +122,7 @@ Ternant_2017_ckmb <- function() {
     label("Additive effect of conditioning arm on log(BTOT) (unitless)") # Table 2 CK-MB 'Arm on BTOT' = -0.75 (RSE 29%)
     cov_aar_b_total <- 0.037
     label("Exponential effect of area at risk on BTOT; 1/% ACS (unitless)") # Table 2 CK-MB 'AAR on BTOT' = 0.037 (RSE 24%)
-    lb0 <- log(43.1)
+    lrbase <- log(43.1)
     label("CK-MB level at the first blood sample, initial condition B0 (IU/L)") # Table 2 CK-MB 'B1' = 43.1 (RSE 36%)
 
     # Single-transit release (Savic transit function)
@@ -139,7 +139,7 @@ Ternant_2017_ckmb <- function() {
 
     # IIV: Table 2 reports omega as SDs; variance = omega^2.
     etalb_total ~ 0.2601 # Table 2 CK-MB 'omega Btot' = 0.51 (RSE 14%) -> 0.51^2
-    etalb0 ~ 1.21 # Table 2 CK-MB 'omega B1' = 1.1 (RSE 29%) -> 1.1^2
+    etalrbase ~ 1.21 # Table 2 CK-MB 'omega B1' = 1.1 (RSE 29%) -> 1.1^2
     etalntr1 ~ 0.4096 # Table 2 CK-MB 'omega n1' = 0.64 (RSE 23%) -> 0.64^2
     etalktr1 ~ 0.0324 # Table 2 CK-MB 'omega Ktr1' = 0.18 (RSE 22%) -> 0.18^2
     etalkin ~ 0.1369 # Table 2 CK-MB 'omega Kprod' = 0.37 (RSE 15%) -> 0.37^2
@@ -156,8 +156,8 @@ Ternant_2017_ckmb <- function() {
     # Total released amount and its pre-sampling part (Methods, 'Biomarker
     # release'; 'Covariates': ln(theta) shifted by beta_ARM, theta * exp(beta_AAR * AAR))
     b_total <- exp(lb_total + etalb_total + cov_trt_b_total * TRT_CONDITIONING + cov_aar_b_total * AREA_AT_RISK_PCT)
-    b0 <- exp(lb0 + etalb0)
-    brel <- b_total - b0
+    rbase <- exp(lrbase + etalrbase)
+    brel <- b_total - rbase
 
     ntr1 <- exp(lntr1 + etalntr1)
     ktr1 <- exp(lktr1 + etalktr1)
@@ -172,7 +172,7 @@ Ternant_2017_ckmb <- function() {
 
     # Eq. 3: dB/dt = R(t) + kprod - ke * B, with B(0) = B0
     d/dt(central) <- release + kin - kel * central
-    central(0) <- b0
+    central(0) <- rbase
 
     cpk_mb <- central
     cpk_mb ~ add(addSd) + prop(propSd)

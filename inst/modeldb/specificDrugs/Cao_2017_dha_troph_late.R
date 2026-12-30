@@ -87,17 +87,17 @@ Cao_2017_dha_troph_late <- function() {
     # (SE 0.2909; model-based 95% CI 1.5203-2.6608). Half-life of the
     # unstressed state ln(2)/lambda = 0.33 h (Table 1 parenthetical).
 
-    alpha <- fixed(2.8626)
+    kkill_max_stress <- fixed(2.8626)
     label("Maximum achievable killing rate alpha (1/h)")
     # Cao 2017 Table 1, Late trophozoite stage: alpha = 2.8626 /h
     # (SE 0.1591; model-based 95% CI 2.5508-3.1744).
 
-    beta1 <- fixed(740.02)
+    slope_kc_stress <- fixed(740.02)
     label("Stress-dependent Kc slope beta1 (nM)")
     # Cao 2017 Table 1, Late trophozoite stage: beta1 = 740.02 nM
     # (SE 178.77; model-based 95% CI 389.64-1090.41).
 
-    beta2 <- fixed(41.405)
+    kc50_stationary <- fixed(41.405)
     label("Stationary half-maximal killing concentration beta2 (nM)")
     # Cao 2017 Table 1, Late trophozoite stage: beta2 = 41.405 nM
     # (SE 3.6606; model-based 95% CI 34.230-48.580). beta2 = Kc(S = 1)
@@ -155,8 +155,8 @@ Cao_2017_dha_troph_late <- function() {
     # =====================================================================
     # 3. Stress-modulated kmax and Kc (paper eq 7 and 8).
     # =====================================================================
-    kmax <- alpha * stress
-    Kc   <- beta1 * (1 - stress) + beta2
+    kmax <- kkill_max_stress * stress
+    Kc   <- slope_kc_stress * (1 - stress) + kc50_stationary
 
     # =====================================================================
     # 4. Killing rate (paper eq 5).

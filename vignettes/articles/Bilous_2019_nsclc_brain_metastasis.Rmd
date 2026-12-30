@@ -90,7 +90,7 @@ collected here.
 | `tdouble` adenocarcinoma | 201 day (fixed) | Supplementary Table S1 average; Methods text |
 | `tdouble` squamous | 104 day (fixed) | Supplementary Table S1 average |
 | `diam_ref` (population models) | 35 mm (fixed) | Results, 'diameter 35 mm (median value from ref.50)' |
-| `gamma` | 1 (fixed) | Table 2 (both patients); Methods, Population level 'set gamma = 1' |
+| `pow_tumor_dissemination` | 1 (fixed) | Table 2 (both patients); Methods, Population level 'set gamma = 1' |
 | `diam_vis` patient 1 | 3 mm (fixed) | Table 2 'Visibility threshold'; Figure 5A |
 | `diam_vis` patient 2 | 5 mm (fixed) | Methods 'S_vis ... 5 mm'; Figure S7A bins (Table 2 prints 3 mm; see Assumptions) |
 | `lp` (alpha1) patient 1 / 2 | 5.72e-4 / 0.0101 1/day | Table 2 |
@@ -221,7 +221,7 @@ claims_p1 <- data.frame(
     sim_p1$alpha_gomp[1],
     sim_p1$beta_gomp[1],
     dt30(sim_p1),
-    exp(par_of(mod_p1, "lk_formation_metastases")) * s30^par_of(mod_p1, "gamma"),
+    exp(par_of(mod_p1, "lk_formation_metastases")) * s30^par_of(mod_p1, "pow_tumor_dissemination"),
     floor(at(sim_p1, 0, "metastases")),
     sum(size_td1, na.rm = TRUE),
     max(size_td1, na.rm = TRUE),
@@ -384,7 +384,7 @@ claims_p2 <- data.frame(
     sim_p2$alpha_gomp[1],
     sim_p2$beta_gomp[1],
     dt30(sim_p2),
-    exp(par_of(mod_p2, "lk_formation_metastases")) * s30^par_of(mod_p2, "gamma"),
+    exp(par_of(mod_p2, "lk_formation_metastases")) * s30^par_of(mod_p2, "pow_tumor_dissemination"),
     floor(at(sim_p2, 0, "metastases")),
     sum(size_td2, na.rm = TRUE),
     les_p2$tau[1] / days_per_month
@@ -617,7 +617,7 @@ stopifnot(all(stoch$n == n_sub), all(abs(stoch$simulated - stoch$closed_form) < 
   covariance formula. The additive SD is therefore
   `sqrt(SSE / (N - P))` from the Table 1 dormancy objective (4.93 with 47
   points for patient 1; 1.71 with 16 points for patient 2; P = 3 parameters
-  `k_formation_metastases`, `tau`, `gamma`). It is attached to the visible-count output, which is
+  `k_formation_metastases`, `tau`, `pow_tumor_dissemination`). It is attached to the visible-count output, which is
   the cumulative size distribution at the visibility threshold. The paper
   does not report the error model of the primary tumor TGI fit, so no
   primary-tumor endpoint carries residual error; `tumor_diam` is an output

@@ -176,7 +176,7 @@ AbdRahman_2020_chloroquine_plasma <- function() {
     lhill  <- fixed(log(2.5));   label("Hill coefficient of the chloroquine killing sigmoid in plasma (unitless)") # Table 3 row 'Hill CQ plasma = 2.5 (fixed)'
     lke0   <- log(0.0212); label("Chloroquine effect-compartment equilibration rate ke0 in plasma (1/h)")     # Table 3 row 'k e0CQ plasma (1/h) = 0.0212 (95% CI 0.0171-0.0253)'
     lkgrow <- log(0.059);  label("Net P. vivax growth rate constant kgrow (1/h)")                             # Table 3 row 'k grow (1/h) = 0.059 (95% CI 0.056-0.062)'; shared across matrices
-    plbase <- -3.36;       label("Baseline log10 P. vivax parasitaemia PLbase (log10 parasites/mL)")          # Table 3 row 'PL base (log 10 parasite/mL) = -3.36 (95% CI -3.97 to -2.75)'; normally distributed, shared across matrices
+    rbase_parasitemia_log10 <- -3.36;       label("Baseline log10 P. vivax parasitaemia PLbase (log10 parasites/mL)")          # Table 3 row 'PL base (log 10 parasite/mL) = -3.36 (95% CI -3.97 to -2.75)'; normally distributed, shared across matrices
 
     # =========================================================================
     # Inter-individual variability. PK: Table 2 plasma omega estimates
@@ -192,7 +192,7 @@ AbdRahman_2020_chloroquine_plasma <- function() {
     etalvc     ~ 0.032041   # Table 2 plasma 'omega Vc CQ/F = 0.179'; variance = 0.179^2
     etalcl_dcq ~ 0.038809   # Table 2 plasma 'omega CL DCQ/F = 0.197'; variance = 0.197^2
 
-    etaplbase  ~ 2.1609            # Table 3 'omega PL base = 1.47'; variance = 1.47^2; NORMAL baseline random effect
+    etarbase_parasitemia_log10  ~ 2.1609            # Table 3 'omega PL base = 1.47'; variance = 1.47^2; NORMAL baseline random effect
     etalkgrow  ~ 0.018769          # Table 3 'omega k grow = 0.137'; variance = 0.137^2
     etalemax   ~ 0.037249          # Table 3 'omega E maxCQ = 0.193'; variance = 0.193^2
     etalec50   ~ fixed(0.09)       # Table 3 'omega EC 50CQ plasma = 0.3', not estimated; variance = 0.3^2
@@ -233,7 +233,7 @@ AbdRahman_2020_chloroquine_plasma <- function() {
     hill     <- exp(lhill)
     ke0      <- exp(lke0 + etalke0)
     kgrow    <- exp(lkgrow + etalkgrow)
-    plbase_i <- plbase + etaplbase
+    rbase_parasitemia_log10_i <- rbase_parasitemia_log10 + etarbase_parasitemia_log10
 
     # -----------------------------------------------------------------------
     # Micro-constants. Molar 1:1 conversion of chloroquine to
@@ -283,7 +283,7 @@ AbdRahman_2020_chloroquine_plasma <- function() {
 
     d/dt(effect) <- ke0 * (Cc - effect)
     d/dt(parasitemia_log10) <- (kgrow - kkill) / log(10)
-    parasitemia_log10(0) <- plbase_i
+    parasitemia_log10(0) <- rbase_parasitemia_log10_i
 
     Cc     ~ prop(propSd)
     Cc_dcq ~ prop(propSd_dcq)

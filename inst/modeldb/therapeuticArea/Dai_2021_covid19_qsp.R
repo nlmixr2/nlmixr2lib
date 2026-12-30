@@ -251,7 +251,7 @@ Dai_2021_covid19_qsp <- function() {
 
     # ---- Viral and alveolar cell dynamics ----
     a_v <- 0.8; label("Viral shedding rate per infected cell (virions/mL/cell/h)") # Table S6 Parameters row 1
-    k_int <- 4.725e-12; label("Viral infection (endocytosis) rate constant of AT2 cells (mL/virion/h)") # Table S6 Parameters row 2
+    beta_inf <- 4.725e-12; label("Viral infection (endocytosis) rate constant of AT2 cells (mL/virion/h)") # Table S6 Parameters row 2
     km_int_ifnb <- 36; label("IC50 of type I IFN inhibition of AT2 infection (pmol)") # Table S6 Parameters row 3
     f_int <- 1; label("Fraction of endocytosed virus removed from the free pool (unitless)") # Table S6 Parameters row 6
     b_v <- 0.00555; label("Endogenous viral clearance rate (1/h)") # Table S6 Parameters row 4
@@ -557,7 +557,7 @@ Dai_2021_covid19_qsp <- function() {
     tr_Treg <- ktr_Treg * (Treg / vol_alv_ml - Treg_c)
 
     # ---- Virus and alveolar cells (Supplementary Equations 1-6) ----
-    virus_endocytosis <- inf_on * k_int * AT2 * V * (1 - IFNb / (km_int_ifnb + IFNb))
+    virus_endocytosis <- inf_on * beta_inf * AT2 * V * (1 - IFNb / (km_int_ifnb + IFNb))
     prod_virus_shedding <- inf_on * a_v * I
     damage_cyt_AT <- k_damage_cyt *
       (k_damage_tnfa * (TNFa / (km_damage_tnfa + TNFa)) +

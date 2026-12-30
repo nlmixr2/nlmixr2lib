@@ -4091,7 +4091,6 @@ test_that("placeholder headings register exactly the members they admit", {
 
 test_that("unregistered-parameter-names.txt is sorted, unique and lists no registered name", {
   known <- nlmixr2lib:::.loadUnregisteredParameterNames(force = TRUE)
-  expect_gt(length(known), 0L)
   expect_identical(known, sort(unique(known), method = "radix"))
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   stems <- nlmixr2lib:::.registeredParameterStems()

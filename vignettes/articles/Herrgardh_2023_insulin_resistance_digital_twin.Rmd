@@ -614,7 +614,7 @@ printed steady states (Tables S8 and S9) or the published figures.
   vector they are 6.3 and 2.2. The paper reports 3.0 and 4.8. All of these pass
   the chi-square tests. Table S5 also lists a `k = 0.0102` for the Topiramate
   study that appears in no equation and no code, so it is omitted.
-* **`delta`.** Table S6 and `multimodel.txt` use 30 J/kg/day. The topiramate
+* **`energy_cost_physical_activity`.** Table S6 and `multimodel.txt` use 30 J/kg/day. The topiramate
   weight fit (`wholebody_level.txt`) used 1. Either value is about four orders
   of magnitude below the daily energy turnover, so the choice does not
   visibly change any curve.

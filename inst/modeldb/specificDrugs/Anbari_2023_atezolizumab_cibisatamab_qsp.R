@@ -171,7 +171,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID:... (cell/L)")  # Table S4 (APC0_LN = 1200000 cell/milliliter)
     k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_c = 2 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nM)")  # Table S4 (c0 = 1e-09 molarity)
-    c50 <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID:... (nM)")  # Table S4 (c50 = 1e-09 molarity)
+    ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID:... (nM)")  # Table S4 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID:... (nmol/cell)")  # Table S4 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson... (unitless)")  # Table S4 (n_sites_APC = 10 dimensionless)
     kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kin = 14.4 1/day)
@@ -543,7 +543,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v62 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R62 Cancer cell killing by T cells
     v63 <- (k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC))   # R63 APC recruitment/death in the tumour
     v64 <- (k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC))   # R64 APC recruitment/death in LN
-    v65 <- (((k_apc_mat*x_V_T_c)/(x_V_T_c+c50))*x_V_T_APC)   # R65 APC maturation in the tumour
+    v65 <- (((k_apc_mat*x_V_T_c)/(x_V_T_c+ec50_apc_maturation))*x_V_T_APC)   # R65 APC maturation in the tumour
     v66 <- (k_apc_mig*x_V_T_mAPC)   # R66 APC migration to the lymph node
     v67 <- (k_mapc_death*x_V_T_mAPC)   # R67 mAPC death in the tumour
     v68 <- (k_mapc_death*x_V_LN_mAPC)   # R68 mAPC death in the lymph node

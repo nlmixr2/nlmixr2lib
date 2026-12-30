@@ -219,7 +219,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     label("Productively-infected cell clearance rate delta (1/day)") # Table 1: delta = 0.89
     lp <- fixed(log(25.1))
     label("Viral replication rate p ((TCID50/mL)*day^-1)") # Table 1: p = 25.1
-    lc <- fixed(log(28.4))
+    lkel_virus <- fixed(log(28.4))
     label("Viral clearance rate c (1/day)") # Table 1: c = 28.4
     lkkill_infected_bacteria <- fixed(log(5.2e-10))
     label("Bacterial toxicity rate on infected cells eta ((CFU/mL)^-1*day^-1)") # Table 1: eta = 5.2e-10
@@ -269,7 +269,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     k_eclipse_infected <- exp(lk_eclipse_infected)
     delta <- exp(ldelta)
     p <- exp(lp)
-    c_vir <- exp(lc)
+    c_vir <- exp(lkel_virus)
     kkill_infected_bacteria <- exp(lkkill_infected_bacteria)
     f_virus_resistant <- exp(lf_virus_resistant)
     slope_virus_popmax <- exp(lslope_virus_popmax)

@@ -293,7 +293,7 @@ Hopkins_2024_amisulpride <- function() {
     # INCREMENT of the third absorption compartment's lag over the second's,
     # not an absolute lag. The absolute lag is 0.241 + 2.4 = 2.641 h.
     ltlag2 <- fixed(log(0.241)); label("Lag time before absorption compartment 2 opens (h)")               # PK $THETA TH5 = 0.241 FIX
-    ltlag3 <- fixed(log(2.4));   label("Additional lag of absorption compartment 3 beyond compartment 2 (h)") # PK $THETA TH6 = 2.4 FIX
+    ltlag_increment_late <- fixed(log(2.4));   label("Additional lag of absorption compartment 3 beyond compartment 2 (h)") # PK $THETA TH6 = 2.4 FIX
 
     # ---------------------------------------------------------------------
     # Asymptotic (Weibull-scaled) absorption rate constants, one triple per
@@ -404,7 +404,7 @@ Hopkins_2024_amisulpride <- function() {
     etalvc    ~ 0.431  # PK $OMEGA ETA3 - Vcen IIV  = 0.431 FIX
     etalvp    ~ 0.389  # PK $OMEGA ETA4 - Vperi IIV = 0.389 FIX
     etaltlag2 ~ 0.01   # PK $OMEGA ETA5 - ALAG2 IIV = 0.01 FIX
-    etaltlag3 ~ 0.01   # PK $OMEGA ETA6 - ALAG3 IIV = 0.01 FIX
+    etaltlag_increment_late ~ 0.01   # PK $OMEGA ETA6 - ALAG3 IIV = 0.01 FIX
 
     # D2 receptor occupancy IIV, supplement Table 3 "IIV / Estimate" column.
     etalkinf_effect1 ~ 0.0314  # Supplement Table 3: KE1 - IIV = 0.0314
@@ -539,7 +539,7 @@ Hopkins_2024_amisulpride <- function() {
       oc4 * etaiov_lq_4 + oc5 * etaiov_lq_5 + oc6 * etaiov_lq_6 + oc7 * etaiov_lq_7
     iov_ltlag2 <- oc1 * etaiov_ltlag2_1 + oc2 * etaiov_ltlag2_2 + oc3 * etaiov_ltlag2_3 +
       oc4 * etaiov_ltlag2_4 + oc5 * etaiov_ltlag2_5 + oc6 * etaiov_ltlag2_6 + oc7 * etaiov_ltlag2_7
-    iov_ltlag3 <- oc1 * etaiov_ltlag3_1 + oc2 * etaiov_ltlag3_2 + oc3 * etaiov_ltlag3_3 +
+    iov_ltlag_increment_late <- oc1 * etaiov_ltlag3_1 + oc2 * etaiov_ltlag3_2 + oc3 * etaiov_ltlag3_3 +
       oc4 * etaiov_ltlag3_4 + oc5 * etaiov_ltlag3_5 + oc6 * etaiov_ltlag3_6 + oc7 * etaiov_ltlag3_7
     iov_lf1 <- oc1 * etaiov_lf1_1 + oc2 * etaiov_lf1_2 + oc3 * etaiov_lf1_3 +
       oc4 * etaiov_lf1_4 + oc5 * etaiov_lf1_5 + oc6 * etaiov_lf1_6 + oc7 * etaiov_lf1_7
@@ -558,7 +558,7 @@ Hopkins_2024_amisulpride <- function() {
 
     # $PK: TAL2 = THETA(5)*EXP(...); TAL3 = TAL2 + THETA(6)*EXP(...)
     tlag2 <- exp(ltlag2 + etaltlag2 + iov_ltlag2)
-    tlag3 <- tlag2 + exp(ltlag3 + etaltlag3 + iov_ltlag3)
+    tlag_increment_late <- tlag2 + exp(ltlag_increment_late + etaltlag_increment_late + iov_ltlag_increment_late)
 
     kamax1 <- exp(lkamax1_sol) * is_solution + exp(lkamax1_tab) * is_tablet + exp(lkamax1_cap) * is_capsule
     kamax2 <- exp(lkamax2_sol) * is_solution + exp(lkamax2_tab) * is_tablet + exp(lkamax2_cap) * is_capsule
@@ -654,7 +654,7 @@ Hopkins_2024_amisulpride <- function() {
     f(depot2) <- f2
     f(depot3) <- f3
     alag(depot2) <- tlag2
-    alag(depot3) <- tlag3
+    alag(depot3) <- tlag_increment_late
 
     # -------------------------------------------------------------------
     # 8. Observations. $ERROR: CT = A(4)/V4 with a combined error model,

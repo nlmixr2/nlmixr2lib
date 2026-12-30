@@ -120,7 +120,7 @@ tibble::tribble(
 Every ODE term carries units of state/day: `beta` [mL/virion/day] x `Vs`
 [virions/mL] x `T` [cells/mL] = cells/mL/day matches `d/dt(infected)`;
 `ps` [virions/cell/day] x `Is` [cells/mL] = virions/mL/day matches
-`d/dt(virus)`; `c` [1/day] x `Vs` [virions/mL] = virions/mL/day. Time is days
+`d/dt(virus)`; `kel_virus` [1/day] x `Vs` [virions/mL] = virions/mL/day. Time is days
 throughout; the fixed constants c and d are already on the day scale.
 
 # Untreated steady-state hold
@@ -219,7 +219,7 @@ the two resistance levels Figure 2 uses (V36A/M, ~3.5-fold, r = 0.98; A156V/T,
 fig2_mod <- function(eps_r, r) {
   mod_mono |>
     rxode2::ini(
-      lf_virus_resistant = log(1e-4), ldelta = log(0.14), lc = log(6.2),
+      lf_virus_resistant = log(1e-4), ldelta = log(0.14), lkel_virus = log(6.2),
       eps_s = 0.9997, eps_r = eps_r, r_fit = r
     )
 }

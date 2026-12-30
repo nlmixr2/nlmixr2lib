@@ -1,0 +1,12 @@
+names:
+- auc_cut
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  auc_cut: AUC threshold that separates two exposure strata (a hazard or response step at the cut).
+example_models:
+- Bienczak_2016_efavirenz_virologic_auc_cutoff.R
+- Huang_2026_busulfan_efs.R
+- Pai_2024_treosulfan_tfs.R
+gloss: AUC threshold separating exposure strata
+section: Parameters shared within one model lineage

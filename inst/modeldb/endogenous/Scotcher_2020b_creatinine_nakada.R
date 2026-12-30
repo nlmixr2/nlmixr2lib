@@ -30,7 +30,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
     sep = " "
   )
   vignette <- "Scotcher_2020b_creatinine"
-  paper_specific_parameters <- c("ft_oat2")
+  paper_specific_parameters <- c("ft_oat2", "ft_oct2", "ft_mate1", "ft_mate2k")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list()
@@ -172,7 +172,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
     # Nakada et al. 2018 values scaled to a 70 kg adult and averaged across
     # the three Nakada studies where multiple values were reported).
     lvc_creatinine <- fixed(log(30.87)); label("Creatinine volume of distribution, 70 kg reference (L)") # Table S-5 V1 30.87 (footnote a: 0.441 L/kg * 70 kg)
-    rsyn <- fixed(53.2); label("Endogenous creatinine synthesis rate, 70 kg reference (mg/h)") # Table S-5 Rsyn 53.2 (footnote b: mean of 0.665, 0.696, 0.919 mg/h/kg * 70 kg)
+    ksyn_creatinine <- fixed(53.2); label("Endogenous creatinine synthesis rate, 70 kg reference (mg/h)") # Table S-5 Rsyn 53.2 (footnote b: mean of 0.665, 0.696, 0.919 mg/h/kg * 70 kg)
     freab <- fixed(0.339); label("Fraction of filtered and secreted creatinine reabsorbed (unitless)") # Table S-5 F_Reab 0.339 (footnote c: mean of 0.387, 0.386, 0.244)
     gfr <- fixed(5.803); label("Glomerular filtration rate, 70 kg reference (L/h)") # Table S-5 GFR 5.803 (footnote d: 0.0829 L/h/kg * 70 kg)
     q_rp <- fixed(30.1); label("Renal plasma flow rate, 70 kg reference (L/h)") # Table S-5 Q_R,p 30.1 (footnote e: 0.43 L/h/kg * 70 kg)
@@ -376,7 +376,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
     cl_sec_ss <- q_rp * fu_creatinine * clint_sec_ss /
       (q_rp + fu_creatinine * clint_sec_ss)
     cl_ss <- (1 - freab) * (fu_creatinine * gfr + cl_sec_ss)
-    css_creatinine <- rsyn / cl_ss
+    css_creatinine <- ksyn_creatinine / cl_ss
 
     # --- Total perpetrator plasma concentrations (mg/L) ---
     Cc_trimethoprim <- central_trimethoprim / vc_trimethoprim
@@ -450,7 +450,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
 
     # --- Creatinine ODE (Eq S1, written in amount state mg) ---
     Cc_creatinine <- central_creatinine / vc_creatinine
-    d/dt(central_creatinine) <- rsyn - clr_creatinine * Cc_creatinine
+    d/dt(central_creatinine) <- ksyn_creatinine - clr_creatinine * Cc_creatinine
 
     # --- Perpetrator PK ODEs (companion ref. 18 Eqs S-24 to S-30) ---
     d/dt(depot_trimethoprim) <- -ka_trimethoprim * depot_trimethoprim

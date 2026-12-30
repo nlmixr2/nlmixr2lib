@@ -100,7 +100,7 @@ consolidates them.
 | `cov_immunoglobulin_e_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
 | `cov_immunoglobulin_e_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
 | `cov_immunoglobulin_e_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
-| `alpha` (Kd ratio exponent)                                            | 0.0902                   | 0.0902                   | Table 3 |
+| `pow_kd_omalizumab_ige_ratio` (Kd ratio exponent)                                            | 0.0902                   | 0.0902                   | Table 3 |
 | `etalka` (variance)                                                    | 2.01 (CV 141%)           | 2.01                     | Table 3 |
 | `etalcl` + `etalvc` block (variance, covariance, variance)             | 0.162; 0.103; 0.0901     | identical                | Table 3 |
 | `etalcl_ige` (variance)                                                | 0.0479                   | 0.0479                   | Table 3 |
@@ -225,7 +225,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   scale_y_log10() +
   labs(
@@ -248,7 +248,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   scale_y_log10() +
   geom_hline(yintercept = 14, lty = 2, colour = "darkgreen") +
@@ -280,7 +280,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   scale_y_log10() +
   labs(
@@ -301,7 +301,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   scale_y_log10() +
   geom_hline(yintercept = 14, lty = 2, colour = "darkgreen") +
@@ -324,7 +324,7 @@ sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), pow_kd_omalizumab_ige_ratio = 0.25) +
   geom_line() +
   labs(
     x        = "Time (days)",

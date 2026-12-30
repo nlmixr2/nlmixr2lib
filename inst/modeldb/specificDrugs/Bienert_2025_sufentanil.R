@@ -37,7 +37,7 @@ Bienert_2025_sufentanil <- function() {
   # downstream of the depot and exchanges with central, and `depot2` is a
   # second dosing route. It is therefore whitelisted here.
   paper_specific_compartments <- c("depot_peripheral")
-  paper_specific_parameters <- c("nu")
+  paper_specific_parameters <- c("nu", "lk_depot_depot_peripheral", "lk_depot_peripheral_depot")
 
   dosing <- "depot"
 
@@ -127,8 +127,8 @@ Bienert_2025_sufentanil <- function() {
     lvc <- log(10.2); label("Central volume of distribution (L)")                    # Table 1: thetaV1 mean = 10.2 L
     lvp <- log(506); label("Peripheral volume of distribution (L)")                  # Table 1: thetaV2 mean = 506 L
     lka <- log(3.27); label("Absorption rate constant, epidural space to plasma (1/h)") # Table 1: thetaKA mean = 3.27 1/h
-    lka14 <- log(14.9); label("Rate constant, epidural absorption to epidural distribution compartment (1/h)") # Table 1: thetaKA14 mean = 14.9 1/h
-    lka41 <- log(0.14); label("Rate constant, epidural distribution compartment back to epidural absorption compartment (1/h)") # Table 1: thetaKA41 mean = 0.14 1/h
+    lk_depot_depot_peripheral <- log(14.9); label("Rate constant, epidural absorption to epidural distribution compartment (1/h)") # Table 1: thetaKA14 mean = 14.9 1/h
+    lk_depot_peripheral_depot <- log(0.14); label("Rate constant, epidural distribution compartment back to epidural absorption compartment (1/h)") # Table 1: thetaKA41 mean = 0.14 1/h
 
     # ------------------------------------------------------------------
     # IIV -- log(P_i) ~ N(log(theta_P), Omega) with
@@ -141,7 +141,7 @@ Bienert_2025_sufentanil <- function() {
     # Order of the 7 x 7 block is the paper's P = [CL, Q, V1, V2, KA,
     # KA14, KA41].
     # ------------------------------------------------------------------
-    etalcl + etalq + etalvc + etalvp + etalka + etalka14 + etalka41 ~ c(
+    etalcl + etalq + etalvc + etalvp + etalka + etalk_depot_depot_peripheral + etalk_depot_peripheral_depot ~ c(
       0.49^2,
       0.0315 * 0.49 * 0.45, 0.45^2,
       0.253 * 0.49 * 1.51, -0.0422 * 0.45 * 1.51, 1.51^2,
@@ -168,8 +168,8 @@ Bienert_2025_sufentanil <- function() {
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)
-    ka14 <- exp(lka14 + etalka14)
-    ka41 <- exp(lka41 + etalka41)
+    k_depot_depot_peripheral <- exp(lk_depot_depot_peripheral + etalk_depot_depot_peripheral)
+    k_depot_peripheral_depot <- exp(lk_depot_peripheral_depot + etalk_depot_peripheral_depot)
 
     # 2. Micro-constants (1/h).
     kel <- cl / vc
@@ -182,8 +182,8 @@ Bienert_2025_sufentanil <- function() {
     # identical to the K matrix of the deposited Stan code.
     # depot = A1 (epidural absorption compartment, receives the dose);
     # depot_peripheral = A4 (epidural distribution compartment).
-    d/dt(depot) <- -(ka + ka14) * depot + ka41 * depot_peripheral
-    d/dt(depot_peripheral) <- ka14 * depot - ka41 * depot_peripheral
+    d/dt(depot) <- -(ka + k_depot_depot_peripheral) * depot + k_depot_peripheral_depot * depot_peripheral
+    d/dt(depot_peripheral) <- k_depot_depot_peripheral * depot - k_depot_peripheral_depot * depot_peripheral
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 

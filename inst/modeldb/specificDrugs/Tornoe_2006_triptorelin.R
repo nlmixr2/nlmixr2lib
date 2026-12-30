@@ -122,7 +122,7 @@ Tornoe_2006_triptorelin <- function() {
     # Table 3 IIV footnote (CV(q) = (1-q) * w_q).
     # logit(0.605) = log(0.605 / (1 - 0.605)) = 0.4263.
     logitfburst <- 0.4263      ; label("Logit-transformed burst fraction Fr (unitless)")             # Table 3: Fr = 0.605 (RSE 2.08%)
-    ltrel   <- log(1.77)   ; label("Duration of zero-order burst infusion t (h)")                    # Table 3: t = 1.77 h (RSE 4.45%)
+    ld1   <- log(1.77)   ; label("Duration of zero-order burst infusion t (h)")                    # Table 3: t = 1.77 h (RSE 4.45%)
 
     rbase_trip <- fixed(0.0107) ; label("Triptorelin baseline plasma concentration (ng/mL)")          # Table 3: Base = 0.0107 (RSE 5.02%); used as additive offset on Cc
 
@@ -192,7 +192,7 @@ Tornoe_2006_triptorelin <- function() {
     ksc1  <- exp(lksc1 + etalksc1)
     ksc2  <- exp(lksc2 + etalksc2)
     fr    <- expit(logitfburst + etalogitfburst)
-    trel  <- exp(ltrel)
+    d1  <- exp(ld1)
 
     # 2-compartment disposition micro-constants
     kel   <- cl / vc
@@ -244,7 +244,7 @@ Tornoe_2006_triptorelin <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     f(central)   <- fr
-    dur(central) <- trel
+    dur(central) <- d1
     f(depot)     <- 1 - fr
 
     # ----------------------------------------------------------------

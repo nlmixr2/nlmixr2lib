@@ -1021,7 +1021,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN- divided by 10 to only take CD103+ based on (count/L)")  # Yamada S5 / Wang 2020 S2 (APC0_LN = 1200000 cell/milliliter)
     k_c <- fixed(2); label("Cytokine rate constant (1/day)")  # Yamada S5 / Wang 2020 S2 (k_c = 2 1/day)
     c0 <- fixed(6.02214199e+14); label("Baseline cytokine concentration (count/L)")  # Yamada S5 / Wang 2020 S2 (c0 = 1e-09 molarity)
-    c50 <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # Yamada S5 / Wang 2020 S2 (c50 = 1e-09 molarity)
+    ec50_apc_maturation <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # Yamada S5 / Wang 2020 S2 (c50 = 1e-09 molarity)
     damps <- fixed(8069670266.6); label("Concentration of cytokines released per dying cancer cell (unitless)")  # Yamada S5 / Wang 2020 S2 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (unitless)")  # Yamada S5 / Wang 2020 S2 (n_sites_APC = 10 dimensionless)
     kin <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # Yamada S5 / Wang 2020 S2 (kin = 14.4 1/day)
@@ -1169,7 +1169,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     beta_infect <- fixed(0.2); label("Viral infection rate constant (cell/day/molecule)")  # Yamada S5 (Beta_infect = 0.200 cell/day/molecule, Adjusted to reduce single-agent ORR below 50%)
     virus_burst_size <- fixed(8.6); label("Viral production size (molecule/cell)")  # Yamada S5 (Alpha = 8.6 molecule/cell, Derived from mouse QSP)
     delta_v <- fixed(2.39); label("Virus elimination rate constant (1/day)")  # Yamada S5 (Delta_V = 2.39 1/day, Derived from mouse QSP)
-    delta_i <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Yamada S5 (Delta_I = 57.4 1/day, Derived from mouse QSP)
+    delta <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Yamada S5 (Delta_I = 57.4 1/day, Derived from mouse QSP)
     il12_max <- fixed(1.56875); label("Maximum activation fold for T1 activation rate by IL-12 (unitless)")  # Yamada S5 (IL12_max = 1.56875, Derived from mouse QSP)
     il7_max <- fixed(0.696667); label("Maximum activation fold for naive-T-cell influx by IL-7 (unitless)")  # Yamada S5 (IL7_max = 0.696667, Derived from mouse QSP)
     il12_50 <- fixed(3887.359); label("Michaelis-Menten constant for IL-12 activation of T1 activation (cell)")  # Yamada S5 (IL12_50 = 3887.359 cell, Derived from mouse QSP)
@@ -1413,14 +1413,14 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v37_2 <- ((k_c_t1*x_V_T_T1*x_V_T_Cit)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)*(1-H_MDSC_C1)   # R37_2 Infected cancer cell killing by T cells
     v38 <- k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC)   # R38 APC recruitment/death in the tumour
     v39 <- k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC)   # R39 APC recruitment/death in LN
-    v40 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+c50))*x_V_T_APC   # R40 APC maturation in the tumour
+    v40 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+ec50_apc_maturation))*x_V_T_APC   # R40 APC maturation in the tumour
     v41 <- k_apc_mig*x_V_T_mAPC   # R41 APC migration to the lymph node
     v42 <- k_mapc_death*x_V_T_mAPC   # R42 mAPC death in the tumour
     v43 <- k_mapc_death*x_V_LN_mAPC   # R43 mAPC death in the lymph node
     v44 <- k_c*(c0-x_V_T_c)*vol_V_T   # R44 Baseline cytokine secretion/degradation
     v45 <- R_Tcell*damps   # R45 Cytokine release in response to the tumour
     v46 <- (kout*x_A_e_M1*m_A_e)-(kin*x_A_s_M1*m_A_s)   # R46 MHC translocation
-    v47 <- n_t0_clones*p0_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+delta_i*x_V_T_Cit)*vol_V_T   # R47 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
+    v47 <- n_t0_clones*p0_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+delta*x_V_T_Cit)*vol_V_T   # R47 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
     v48 <- k_xp0_deg*x_V_LN_P0*m_V_LN   # R48 Free antigen degradation
     v49 <- k_p0_up*x_V_LN_mAPC*x_V_LN_P0*m_V_LN   # R49 Antigen uptake by mature antigen presenting cells
     v50 <- k_p0_up*1*x_V_LN_P0*m_V_e   # R50 Antigen uptake by mature antigen presenting cells
@@ -1430,7 +1430,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v54 <- k_p0_d1*k_p0_on*x_A_e_M1p0*m_A_e   # R54 Antigen-MHC unbinding in endosome
     v55 <- k_p0_d1*k_p0_on*x_A_s_M1p0*m_A_s   # R55 Antigen-MHC unbinding on APC surface
     v56 <- kout*x_A_e_M1p0*m_A_e   # R56 Antigen-MHC translocation
-    v57 <- n_t1_clones*p1_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+delta_i*x_V_T_Cit)*vol_V_T   # R57 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
+    v57 <- n_t1_clones*p1_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+delta*x_V_T_Cit)*vol_V_T   # R57 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
     v58 <- k_xp1_deg*x_V_LN_P1*m_V_LN   # R58 Free antigen degradation
     v59 <- k_p1_up*x_V_LN_mAPC*x_V_LN_P1*m_V_LN   # R59 Antigen uptake by mature antigen presenting cells
     v60 <- k_p1_up*1*x_V_LN_P1*m_V_e   # R60 Antigen uptake by mature antigen presenting cells
@@ -1536,13 +1536,13 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
       k_c1_death*x_V_T_C2
     # R156 intratumoral virus: production proportional to infected-cell lysis,
     # pembrolizumab-enhanced clearance (net rate)
-    v156 <- virus_burst_size*delta_i*x_V_T_Cit -
+    v156 <- virus_burst_size*delta*x_V_T_Cit -
       delta_v*(1+imax_v*pembro_conc_nM/(ic50_v+pembro_conc_nM))*x_V_T_Virus_T
     # R157 infection of uninfected cancer cells by virus
     v157 <- beta_infect*x_V_T_Cuit*x_V_T_Virus_T /
       (1+x_V_T_C_x+x_V_T_T_exh+x_V_T_C1+x_V_T_T0+x_V_T_T1)
     # R158 lysis of infected cancer cells
-    v158 <- delta_i*x_V_T_Cit
+    v158 <- delta*x_V_T_Cit
 
     # ---- ODEs ----
     d/dt(q_V_C_T0) <- -v10-v14+v15-v16+v17

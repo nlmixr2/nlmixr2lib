@@ -26,8 +26,6 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     concentration = "probability (the model output `sur` is the elevated-LDH-event-free survival probability, not a drug concentration; the CAV covariate is in IU/mL)"
   )
 
-  paper_specific_parameters <- c("lhaz_base")
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "elevated LDH event hazard",
@@ -78,7 +76,7 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     emax_haz <- -2.84;  label("Maximum drug effect on the log baseline hazard (unitless)")           # Table S6, repeated time-to-event, Elevated LDH: Emax = -2.84 (95% CI -4.33, -1.34)
     ec50     <- 0.0133; label("Average ADAMTS13 activity giving half the maximum hazard reduction (IU/mL)")  # Table S6, repeated time-to-event, Elevated LDH: EC50 = 0.0133 IU/mL (95% CI 0.0100, 0.0180)
 
-    gamma <- fixed(2.58); label("Hill coefficient of the ADAMTS13 activity-hazard relationship (unitless)")  # Table S6, repeated time-to-event, Elevated LDH: Gamma = 2.58, Fixed
+    hill <- fixed(2.58); label("Hill coefficient of the ADAMTS13 activity-hazard relationship (unitless)")  # Table S6, repeated time-to-event, Elevated LDH: Gamma = 2.58, Fixed
 
     # ---- Between-subject variability on the baseline hazard ----
     # Converted from the percent CV using the Table S6 note,
@@ -94,7 +92,7 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     haz_base <- exp(lhaz_base + etalhaz_base)
 
     # 2. Sigmoid Emax inhibition. CAV = 0 gives drug = 0 exactly.
-    drug <- CAV^gamma / (CAV^gamma + ec50^gamma)
+    drug <- CAV^hill / (CAV^hill + ec50^hill)
 
     # 3. Instantaneous hazard, events/day, with the drug term on the
     #    log-hazard scale per Supplementary Methods S1.

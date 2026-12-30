@@ -124,7 +124,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
 
     # --- Drug-free initial CCL20 concentrations (text; pM -> nM).
     tp0 <- fixed(0.030); label("Initial free CCL20 in plasma (nM)")              # text: plasma CCL20 ~30 pM = 0.030 nM
-    ts0 <- fixed(0.300); label("Initial free CCL20 at SoA/skin (nM)")            # text: skin CCL20 assumed 10-fold plasma = 300 pM = 0.300 nM
+    rbase_ccl20_soa <- fixed(0.300); label("Initial free CCL20 at SoA/skin (nM)")            # text: skin CCL20 assumed 10-fold plasma = 300 pM = 0.300 nM
   })
 
   model({
@@ -161,7 +161,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     #    balance (Eq 16, no drug, kdeg_ccl20s = 0).
     # ===================================================================
     ksyn_ccl20s <- kdeg_ccl20p * tp0 * (vc / v_soa)
-    kspt <- (kpst * (vc / v_soa) * tp0 + ksyn_ccl20s) / ts0
+    kspt <- (kpst * (vc / v_soa) * tp0 + ksyn_ccl20s) / rbase_ccl20_soa
 
     # ===================================================================
     # 3. Free antibody: plasma, peripheral tissue, SoA (skin). Eqs 1-3 with
@@ -214,7 +214,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     # 7. Drug-free initial conditions (text). Drug states start at zero.
     # ===================================================================
     ccl20_plasma(0) <- tp0
-    ccl20_soa(0) <- ts0
+    ccl20_soa(0) <- rbase_ccl20_soa
 
     # ===================================================================
     # 8. Read-outs. Cc is the free plasma mAb concentration; cov_soa and
@@ -222,7 +222,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     #    plasma -- the quantity Figures 6-7 plot. No residual error.
     # ===================================================================
     Cc <- central
-    cov_soa <- 100 * (1 - ccl20_soa / ts0)
+    cov_soa <- 100 * (1 - ccl20_soa / rbase_ccl20_soa)
     cov_plasma <- 100 * (1 - ccl20_plasma / tp0)
   })
 }

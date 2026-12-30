@@ -36,7 +36,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
 
   paper_specific_compartments <- c("eclipse")
 
-  paper_specific_parameters <- c("eps", "fold_delta", "lI10", "lI20", "lk_eclipse_infected")
+  paper_specific_parameters <- c("fold_delta", "lI10", "lI20", "lk_eclipse_infected")
   units <- list(
     time = "day",
     dosing = "no dosing (simulation-only viral dynamics model; constant antiviral efficacy eps and infected-cell death multiplier fold_delta supplied as parameter overrides)",
@@ -124,7 +124,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     label("Baseline death rate constant of productively infected cells delta (1/day)")  # Methods: delta = 0.55/day (Goncalves 2020); Fig 1 headers: d=0.55 (Fig 1 caption misprints 1.65/day)
     lp <- fixed(log(20000))
     label("Baseline viral production rate constant p per productively infected cell; paper also simulates 2000 (1/day)")  # Methods: p = 20,000/day; Figs 1-2 headers: p=20000; Figs S1-S2: p=2000
-    lc <- fixed(log(12))
+    lkel_virus <- fixed(log(12))
     label("Free-virion clearance rate constant c (1/day)")  # Methods: c = 12/day (Chang 2020); Figs 1-2 headers: c=12
 
     # Hydroxychloroquine intervention parameters. Defaults reproduce the
@@ -146,7 +146,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     k_eclipse_infected <- exp(lk_eclipse_infected)
     delta <- exp(ldelta) * fold_delta
     p <- exp(lp)
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
 
     # Equations 1a-1c and Equation 3 (Methods): target-cell-limited viral
     # dynamics with eclipse phase and dual antiviral mechanism of action
@@ -154,7 +154,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     d/dt(target) <- -(1 - eps) * beta * virus * target
     d/dt(eclipse) <- (1 - eps) * beta * virus * target - k_eclipse_infected * eclipse
     d/dt(infected) <- k_eclipse_infected * eclipse - delta * infected
-    d/dt(virus) <- (1 - eps / 2) * p * infected - c * virus
+    d/dt(virus) <- (1 - eps / 2) * p * infected - kel_virus * virus
 
     # Initial conditions (Methods and Figs 1, 2, S1-S4 panel headers)
     target(0) <- target0

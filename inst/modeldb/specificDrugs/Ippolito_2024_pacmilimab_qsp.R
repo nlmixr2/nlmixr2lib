@@ -177,7 +177,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     apc0_ln <- fixed(1.2e+09); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 15357945)- div... (cell/L)")  # Ippolito Table S2 (APC0_LN = 1200000 cell/milliliter)
     k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_c = 2 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c0 = 1e-09 molarity)
-    c50 <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c50 = 1e-09 molarity)
+    ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID: 24114984,... (nmol/cell)")  # Ippolito Table S2 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995, PMID: 7... (unitless)")  # Ippolito Table S2 (n_sites_APC = 10 dimensionless)
     kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kin = 14.4 1/day)
@@ -430,7 +430,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_APC0_LN <- apc0_ln
     p_k_c <- k_c
     p_c0 <- c0
-    p_c50 <- c50
+    p_c50 <- ec50_apc_maturation
     p_DAMPs <- damps
     p_n_sites_APC <- n_sites_apc
     p_kin <- kin

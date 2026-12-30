@@ -88,7 +88,7 @@ The regimen enters through three indicators (all 0 = SOF + RBV):
 | Infectious virus, Model 2 | `vl_inf_m2` | Supplementary Eqs. 12-14 |
 | Cure boundary 6.7e-5 IU/mL | used in this article | Methods, Predicting SVR rates |
 | $\log_{10} V_0$ | `llog10rbase` = log(5.96) | Table 1 (5.96, RSE 1%) |
-| $c$ | `lc` = log(14.4) /day | Table 1 |
+| $c$ | `lkel_virus` = log(14.4) /day | Table 1 |
 | $\delta$ SOF + RBV or SOF + LDV + GS-9451 | `ldelta` = log(0.198) /day | Table 1 |
 | $\delta$ SOF + LDV $\pm$ GS-9669 | `cov_trt_ledipasvir_delta` = log(0.141/0.198) | Table 1 (0.141, p = 0.0025) |
 | $T_{lag}$ | `ltlag_effect` = log(0.071) day | Table 1 |
@@ -101,7 +101,7 @@ The regimen enters through three indicators (all 0 = SOF + RBV):
 | $p_0$ | `finf0` = 0.01, fixed | Methods; Table 2 |
 | $\lambda$ at $p_0$ = 1% | `llambda_finf` = log(0.166); `cov_trt_radalbuvir_lambda_finf` = log(0.247/0.166); `cov_trt_vedroprevir_lambda_finf` = log(0.217/0.166); 0 for SOF + RBV | Table 2 |
 | $p_I$ (Model 2) | `lfinf_m2` = log(9.5e-7); `cov_trt_radalbuvir_finf_m2` = log(3.5e-7/9.5e-7); `cov_trt_vedroprevir_finf_m2` = log(1.2e-6/9.5e-7) | Table S3 |
-| Between-subject SDs | `etallog10rbase` 0.133, `etalc` 0.919, `etaldelta` 0.608, `etalk_assembly_secretion` 0.75, `etalogiteps_alpha` 1.02, `etalogiteps_s` 0.852 (variances are the squares) | Table 1, Variability column |
+| Between-subject SDs | `etallog10rbase` 0.133, `etalkel_virus` 0.919, `etaldelta` 0.608, `etalk_assembly_secretion` 0.75, `etalogiteps_alpha` 1.02, `etalogiteps_s` 0.852 (variances are the squares) | Table 1, Variability column |
 | Residual SD on log10 HCV RNA | `fixed(0)` | not reported (see Assumptions) |
 
 ```{r helpers}

@@ -85,7 +85,7 @@ per-equation origin in one place.
 | `ec50_proliferation_bcell`    | 100 (scaled units s) | Table 1 row for antigen amount that half-maximally stimulates B-cell proliferation; `model.m` line 9 `phi = param(5)` |
 | `p_ab`   | 0.1 day^-1       | Table 1 row `p` (antibody production rate per unit B cell); `model.m` line 10 `p = param(6)` |
 | `d_b`    | ln(2)/47 day^-1 approx 0.01475 | Table 1 row `d_B` (B-cell decay rate; 47-day half-life anchored to Cromer et al. 2021); `model.m` line 11 `db = param(7)`; `MS_plots.m` line 14 `db = log(2)/47` |
-| `f_b`    | 0.075            | Table 1 row for fractional stimulation of B cells in secondary responses by non-homotypic antigen (paper symbol `f`); `model.m` line 12 `fb = param(8)` |
+| `f_bcell_stimulation_nonhomotypic`    | 0.075            | Table 1 row for fractional stimulation of B cells in secondary responses by non-homotypic antigen (paper symbol `f`); `model.m` line 12 `fb = param(8)` |
 | `m_conserved` | 1           | Table 1 row `m:n = 1:5` (number of conserved-epitope classes per antigen); `MS_plots.m` line 16 `Shared = 1` |
 | `n_unique`    | 5           | Table 1 row `m:n = 1:5` (number of unique-epitope classes per antigen); `MS_plots.m` line 17 `Unique = 5` |
 | Ag_dose vaccinations #1, #2 | 1e5 (scaled units s) | Table 1 row for antigen dose vaccinations #1 and #2; `MS_plots.m` line 23 `Ag_dose = 10^5`; `WW.m` / `WWWWW.m` first dose |
@@ -561,7 +561,7 @@ stopifnot(fig5$Fold_change[fig5$Phase == "Boost" &
   The model is presented and used as a deterministic mechanistic framework;
   the paper does not fit any parameters to per-subject longitudinal data. If a
   downstream user wishes to add IIV (e.g., to explore parameter sensitivity),
-  the natural targets are `k_bind`, `lambda_b`, `ec50_proliferation_bcell` and `f_b`, with all other
+  the natural targets are `k_bind`, `lambda_b`, `ec50_proliferation_bcell` and `f_bcell_stimulation_nonhomotypic`, with all other
   values held at literature-anchored biology (antigen and antibody half-lives;
   B-cell half-life from Cromer et al. 2021).
 * **Seeding of naive precursors via one-shot dose events.** In the MATLAB

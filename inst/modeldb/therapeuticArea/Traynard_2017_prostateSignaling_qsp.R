@@ -492,7 +492,7 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # =====================================================================
 
     hill <- fixed(3) ; label("Hill exponent n of every edge transfer function (unitless)") # supplement CellNOptR_optimisation.R: createLBodeContPars(..., default_n = 3, opt_n = FALSE)
-    basal <- fixed(0.5) ; label("Normalized basal node activity, used as the initial condition of every state (unitless)") # Traynard 2017 'Training the logic-based ODE model with CellNOpt' step 3: 'all initial conditions are set to 0.5 (which is the basal state, or the state at time 0)'
+    rbase_node <- fixed(0.5) ; label("Normalized basal node activity, used as the initial condition of every state (unitless)") # Traynard 2017 'Training the logic-based ODE model with CellNOpt' step 3: 'all initial conditions are set to 0.5 (which is the basal state, or the state at time 0)'
 
     # ---------------------------------------------------------------------
     # Node lifetimes tau (1/min). Supplement logicODEparameters_nodes.txt.
@@ -655,26 +655,26 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # array to 0.5, and the MIDAS training file carries 0.5 for every
     # readout at time 0).
     # =====================================================================
-    EGFR(0) <- basal
-    IGF1_R(0) <- basal
-    IL6R(0) <- basal
-    TNFR(0) <- basal
-    AR(0) <- basal
-    PI3K(0) <- basal
-    AKT(0) <- basal
-    mTOR(0) <- basal
-    RPS6(0) <- basal
-    GSK3a(0) <- basal
-    Jak(0) <- basal
-    Stat3(0) <- basal
-    RAS(0) <- basal
-    MEK(0) <- basal
-    ERK1_2(0) <- basal
-    Rac(0) <- basal
-    p38(0) <- basal
-    HSP27(0) <- basal
-    JNK(0) <- basal
-    IKKa(0) <- basal
+    EGFR(0) <- rbase_node
+    IGF1_R(0) <- rbase_node
+    IL6R(0) <- rbase_node
+    TNFR(0) <- rbase_node
+    AR(0) <- rbase_node
+    PI3K(0) <- rbase_node
+    AKT(0) <- rbase_node
+    mTOR(0) <- rbase_node
+    RPS6(0) <- rbase_node
+    GSK3a(0) <- rbase_node
+    Jak(0) <- rbase_node
+    Stat3(0) <- rbase_node
+    RAS(0) <- rbase_node
+    MEK(0) <- rbase_node
+    ERK1_2(0) <- rbase_node
+    Rac(0) <- rbase_node
+    p38(0) <- rbase_node
+    HSP27(0) <- rbase_node
+    JNK(0) <- rbase_node
+    IKKa(0) <- rbase_node
 
     # =====================================================================
     # Observations. The eight trained readouts are the states themselves --

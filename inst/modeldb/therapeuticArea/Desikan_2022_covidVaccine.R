@@ -75,7 +75,16 @@ Desikan_2022_covidVaccine <- function() {
     "Aw",
     "Av"
   )
-  paper_specific_parameters <- c("d_ab", "k_bind", "d_ag", "lambda_b", "d_b", "m_conserved", "n_unique")
+  paper_specific_parameters <- c(
+    "d_ab",
+    "k_bind",
+    "d_ag",
+    "lambda_b",
+    "d_b",
+    "m_conserved",
+    "n_unique",
+    "f_bcell_stimulation_nonhomotypic"
+  )
 
   units <- list(
     time = "day",
@@ -193,7 +202,7 @@ Desikan_2022_covidVaccine <- function() {
     d_b      <- fixed(log(2)/47); label("First-order decay rate of B cells (day^-1)")                             # Table 1 row 'd_B' = ln(2)/47 (47-day half-life; paper cites Cromer et al. 2021)
 
     # ---- Dimensionless mixing / structural fractions ----
-    f_b      <- fixed(0.075)    ; label("Fractional B-cell stimulation in secondary responses by non-homotypic antigen (unitless)") # Table 1 row 'f'
+    f_bcell_stimulation_nonhomotypic      <- fixed(0.075)    ; label("Fractional B-cell stimulation in secondary responses by non-homotypic antigen (unitless)") # Table 1 row 'f'
 
     # ---- Epitope multiplicities (dimensionless) ----
     # Table 1 fixes m:n = 1:5. These multiplicities enter as (i) the
@@ -281,12 +290,12 @@ Desikan_2022_covidVaccine <- function() {
                 (ec50_proliferation_bcell + agW + agWw + agV + agVv)                                          # model.m line 41: dx(9)
 
     d/dt(Bw) <- -d_b * Bw + lambda_b * Bw *
-                (agW + agWc + f_b * agV + f_b * agVc) /
-                (ec50_proliferation_bcell + agW + agWc + f_b * agV + f_b * agVc)                              # model.m line 42: dx(10)
+                (agW + agWc + f_bcell_stimulation_nonhomotypic * agV + f_bcell_stimulation_nonhomotypic * agVc) /
+                (ec50_proliferation_bcell + agW + agWc + f_bcell_stimulation_nonhomotypic * agV + f_bcell_stimulation_nonhomotypic * agVc)                              # model.m line 42: dx(10)
 
     d/dt(Bv) <- -d_b * Bv + lambda_b * Bv *
-                (agV + agVc + f_b * agW + f_b * agWc) /
-                (ec50_proliferation_bcell + agV + agVc + f_b * agW + f_b * agWc)                              # model.m line 43: dx(11)
+                (agV + agVc + f_bcell_stimulation_nonhomotypic * agW + f_bcell_stimulation_nonhomotypic * agWc) /
+                (ec50_proliferation_bcell + agV + agVc + f_bcell_stimulation_nonhomotypic * agW + f_bcell_stimulation_nonhomotypic * agWc)                              # model.m line 43: dx(11)
 
     # -------- Antibody dynamics --------
     # Each antibody pool is decayed first-order at d_ab (10-day half-

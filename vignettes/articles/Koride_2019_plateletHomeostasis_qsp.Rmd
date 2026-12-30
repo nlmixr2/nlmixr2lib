@@ -89,8 +89,8 @@ JAK-inhibitor attenuation is Eq. 2). The table below collects the key origins.
 | `d/dt(MB)` ... `d/dt(IL6)` (12 ODEs) | hyperbolic feedback forms | Supplement, "Model species description and related equations"; Eq. 1 (MB) |
 | JAK-inhibitor attenuation `X * IC50/(IC50 + CP_NGML)` | n/a | Main text Eq. 2 |
 | Systems parameters (`basalT`, `kPJ1`, `kPJ2`, `kMB`, `gMK`, `k_differentiation_megakaryocyte`, `PMK`, `dPaging`, ...) | Table S1 values | Supplementary Table S1 |
-| Fixed Hill coefficients `beta`, `gamma`, `delta`, `eps` = 2 | 2 | Table S1 ("Fixed"); Supplement |
-| `alpha` (MB-via-TPO Hill) | 1 | Table S1 ("Fit"); = 6 gives the oscillatory regime |
+| Fixed Hill coefficients `hill_thrombopoietin_consumption`, `hill_platelet_uptake_ashwell_morell`, `hill_megakaryocyte_proliferation`, `eps` = 2 | 2 | Table S1 ("Fixed"); Supplement |
+| `hill_tpo_jak2_megakaryoblast` (MB-via-TPO Hill) | 1 | Table S1 ("Fit"); = 6 gives the oscillatory regime |
 | Initial conditions (MB..IL6) | Table S1 "Initial Values" | Supplementary Table S1 |
 | PF842 / tofacitinib / baricitinib apparent IC50s (ng/mL) | Table 1 | Main-text Table 1 |
 | Drug PK (used to derive the driving concentration) | Table S2 | Supplementary Table S2 |
@@ -328,12 +328,12 @@ c(nadir_week = round(nadir_wk6, 1), week24_pct = round(end_pct, 1))
   simulated.
 * **Non-oscillatory steady state is shipped.** The model can also show
   low-amplitude platelet oscillations (Figure 4) when the Hill coefficient
-  `alpha` of the TPO effect on megakaryoblast production is raised and the
+  `hill_tpo_jak2_megakaryoblast` of the TPO effect on megakaryoblast production is raised and the
   companion periodicity parameters are shifted. The full oscillatory parameter
   set is published only as Supplementary Table S3 (a plotted figure, not a
   numeric table), so it is not transcribed here; the shipped model uses the
   non-oscillatory steady state (`alpha = 1`) that the authors used for all drug
-  analysis, and exposes `alpha` so users can explore the oscillatory regime.
+  analysis, and exposes `hill_tpo_jak2_megakaryoblast` so users can explore the oscillatory regime.
 * **Species silencing for Figure 2.** The mpl/JAK2 deletion was represented by
   zeroing the TPO drive on megakaryoblast production (`gJ2`) and megakaryocyte
   differentiation (`Emax`). This reproduces the ~50% platelet decrease and the

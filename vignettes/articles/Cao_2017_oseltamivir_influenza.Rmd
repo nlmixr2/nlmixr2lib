@@ -88,7 +88,7 @@ collects all parameters and equations in one place.
 | `g_t` | gT | `0.8` | `0.8` | 1/day | Table 1; Supplement S2/S3 |
 | `p_v` | pV | `210` | `210` | (EID50/mL)/cell/day | Table 1; Supplement S2/S3 |
 | `delta_v` | deltaV | `5` | `5` | 1/day | Table 1; Supplement S2/S3 |
-| `delta_i` | deltaI | `2` | `2` | 1/day | Table 1; Supplement S2/S3 |
+| `delta` | deltaI | `2` | `2` | 1/day | Table 1; Supplement S2/S3 |
 | `beta_v` | beta | `5e-7` | `5e-7` | 1/cell/day | Table 1; Supplement S2/S3 |
 | `beta_t` | beta' | `3e-8` | `3e-8` | 1/(EID50/mL)/day | Table 1; Supplement S2/S3 |
 | `p_f` | pF | -- | `1e-5` | 1/cell/day (non-dim IFN) | Table 1; Supplement S3 |

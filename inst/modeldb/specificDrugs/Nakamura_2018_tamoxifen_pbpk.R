@@ -616,7 +616,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("Tamoxifen adipose-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,adi 36.2
     lpc_gut <- fixed(log(10.0))
     label("Tamoxifen gut-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,gut 10.0
-    fgut <- fixed(0.00214)
+    fu_enterocyte <- fixed(0.00214)
     label("Tamoxifen enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.00214
     fp_ndmtam <- fixed(0.0198)
     label("NDMT unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0198
@@ -944,11 +944,11 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     d/dt(ehc2) <- kbile * (ehc1 - ehc2)
     d/dt(ehc3) <- kbile * (ehc2 - ehc3)
     d/dt(gut_lumen) <- kbile * ehc3 +
-      fgut * ar * ps_dif * intestine_ent -
+      fu_enterocyte * ar * ps_dif * intestine_ent -
       (ka + kfeces) * gut_lumen
     d/dt(intestine_ent) <- (ka * gut_lumen + fb * ps_dif * intestine_muc -
-      fgut * ((ar + 1) * ps_dif + cl_met_ent) * intestine_ent) / v_ent
-    d/dt(intestine_muc) <- (q_mucosa * central + fgut * ps_dif * intestine_ent -
+      fu_enterocyte * ((ar + 1) * ps_dif + cl_met_ent) * intestine_ent) / v_ent
+    d/dt(intestine_muc) <- (q_mucosa * central + fu_enterocyte * ps_dif * intestine_ent -
       (q_mucosa + fb * ps_dif) * intestine_muc) / v_mucb
     d/dt(a_feces) <- kfeces * gut_lumen
     d/dt(a_urine) <- cl_renal * central
@@ -989,7 +989,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     d/dt(intestine_ent_ndmtam) <- (ka_ndmtam * gut_lumen_ndmtam +
       fb_ndmtam * ps_dif_ndmtam * intestine_muc_ndmtam -
       fgut_ndmtam * ((ar + 1) * ps_dif_ndmtam + cl_met_ent_ndmtam) * intestine_ent_ndmtam +
-      fgut * cl_tam_ndmt_ent * intestine_ent) / v_ent
+      fu_enterocyte * cl_tam_ndmt_ent * intestine_ent) / v_ent
     d/dt(intestine_muc_ndmtam) <- (q_mucosa * central_ndmtam +
       fgut_ndmtam * ps_dif_ndmtam * intestine_ent_ndmtam -
       (q_mucosa + fb_ndmtam * ps_dif_ndmtam) * intestine_muc_ndmtam) / v_mucb

@@ -51,7 +51,16 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
   # names the states the validation vignette doses.
   dosing <- c("cp_sys", "cpdds_sys")
 
-  paper_specific_parameters <- c("lPS", "lTT", "lve", "VpS", "VpT", "lk_cp_sys_ct_sys", "lk_ct_sys_cp_sys")
+  paper_specific_parameters <- c(
+    "lPS",
+    "lTT",
+    "lve",
+    "VpS",
+    "VpT",
+    "lk_cp_sys_ct_sys",
+    "lk_ct_sys_cp_sys",
+    "lrelease_time_liposome"
+  )
 
   units <- list(
     time = "s",
@@ -166,7 +175,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     label("Elimination rate constant, free drug (1/s)") # Table S2 ke = 0.80e-3 1/s; Table S4 0.80 +/- 0.30 e-3
 
     # Default is the 42 C fast-TSL release time; set trel = 63 s for slow-TSL.
-    ltrel <- log(8.2)
+    lrelease_time_liposome <- log(8.2)
     label("IV-DDS release time at 42 C (s)") # Table 2 / Table S2 trel = 8.2 s (fTSL) or 63.0 s (sTSL); Table S4 fTSL 8.2 +/- 0.8
 
     # --- Fixed systemic / tumour plasma volumes (the tumour<->systemic
@@ -191,7 +200,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     etalk_cp_sys_ct_sys ~ 0.1506 # CV 40.3%
     etalk_ct_sys_cp_sys ~ 0.05804 # CV 24.4%
     etalkel ~ 0.1316 # CV 37.5%
-    etaltrel ~ 0.009474 # CV 9.76% (fTSL)
+    etalrelease_time_liposome ~ 0.009474 # CV 9.76% (fTSL)
   })
 
   model({
@@ -206,7 +215,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     k_cp_sys_ct_sys <- exp(lk_cp_sys_ct_sys + etalk_cp_sys_ct_sys)
     k_ct_sys_cp_sys <- exp(lk_ct_sys_cp_sys + etalk_ct_sys_cp_sys)
     kel <- exp(lkel + etalkel)
-    trel <- exp(ltrel + etaltrel)
+    release_time_liposome <- exp(lrelease_time_liposome + etalrelease_time_liposome)
 
     # ===================================================================
     # 2. Derived transport quantities.
@@ -229,7 +238,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     #    released over the full capillary is min(1, TT/trel), leaving
     #    cpdds_out at the outlet:
     # ===================================================================
-    ratio <- TT / trel
+    ratio <- TT / release_time_liposome
     relfrac <- min(1, ratio)
     released <- cpdds_sys * relfrac
     cpdds_out <- cpdds_sys - released

@@ -88,7 +88,7 @@ Chu_2016_vegf165b_human_qsp <- function() {
     "c_v165",
     "kperm_blood_and_tis_dis",
     "kperm_blood_and_tis_norm",
-    "k_int_l",
+    "kint_l",
     "kc_r1_n1_a",
     "kc_r1_n1_l",
     "kc_v165n1_r2_a",
@@ -1089,8 +1089,8 @@ Chu_2016_vegf165b_human_qsp <- function() {
     kperm_blood_and_tis_norm <- fixed(4e-08); label("VEGF microvascular permeability, normal-blood (cm/s)") # Table 5 (4.0e-8 cm/s)
     q_lymph <- fixed(0.033333333); label("Lymphatic flow (cm^3/s)") # Suppl. 2 SBML
     kdeg <- fixed(0.000193); label("Interstitial VEGF degradation rate (1/s)") # Suppl. 2 SBML; Table 5 (degradation 1.9e-4 1/s)
-    k_int <- fixed(0.00028); label("Abluminal receptor internalization rate (1/s)") # Suppl. 2 SBML
-    k_int_l <- fixed(0.00028); label("Luminal receptor internalization rate (1/s)") # Suppl. 2 SBML
+    kint <- fixed(0.00028); label("Abluminal receptor internalization rate (1/s)") # Suppl. 2 SBML
+    kint_l <- fixed(0.00028); label("Luminal receptor internalization rate (1/s)") # Suppl. 2 SBML
     k_insertion_abluminal_receptor <- fixed(0.00028); label("Abluminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
     k_insertion_luminal_receptor <- fixed(0.00028); label("Luminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
     kc_r1_n1_a <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
@@ -1208,66 +1208,66 @@ Chu_2016_vegf165b_human_qsp <- function() {
     VesselSA_Vol_blood_tis_dis <- ((vessel_sa_vol_tis_dis * volume_tis_dis) / v_blood)
     VesselSA_Vol_blood_tis_norm <- ((vessel_sa_vol_tis_norm * volume_tis_norm) / v_blood)
     c_V165b <- c_v165
-    k_int_N1_tis_dis_A <- k_int
-    k_int_N1_tis_dis_L <- k_int_l
-    k_int_N1_tis_norm_A <- k_int
-    k_int_N1_tis_norm_L <- k_int_l
-    k_int_R1N1_tis_dis_A <- k_int
-    k_int_R1N1_tis_dis_L <- k_int_l
-    k_int_R1N1_tis_norm_A <- k_int
-    k_int_R1N1_tis_norm_L <- k_int_l
-    k_int_R1_tis_dis_A <- k_int
-    k_int_R1_tis_dis_L <- k_int_l
-    k_int_R1_tis_norm_A <- k_int
-    k_int_R1_tis_norm_L <- k_int_l
-    k_int_R2_tis_dis_A <- k_int
-    k_int_R2_tis_dis_L <- k_int_l
-    k_int_R2_tis_norm_A <- k_int
-    k_int_R2_tis_norm_L <- k_int_l
-    k_int_V121R1N1_tis_dis_A <- k_int
-    k_int_V121R1N1_tis_dis_L <- k_int_l
-    k_int_V121R1N1_tis_norm_A <- k_int
-    k_int_V121R1N1_tis_norm_L <- k_int_l
-    k_int_V121R1_tis_dis_A <- k_int
-    k_int_V121R1_tis_dis_L <- k_int_l
-    k_int_V121R1_tis_norm_A <- k_int
-    k_int_V121R1_tis_norm_L <- k_int_l
-    k_int_V121R2_tis_dis_A <- k_int
-    k_int_V121R2_tis_dis_L <- k_int_l
-    k_int_V121R2_tis_norm_A <- k_int
-    k_int_V121R2_tis_norm_L <- k_int_l
-    k_int_V121sR1N1_L_dis <- k_int_l
-    k_int_V121sR1N1_L_norm <- k_int_l
-    k_int_V121sR1N1_tis_dis <- k_int
-    k_int_V121sR1N1_tis_dis_A <- k_int
-    k_int_V121sR1N1_tis_norm <- k_int
-    k_int_V121sR1N1_tis_norm_A <- k_int
-    k_int_V165N1_tis_dis_A <- k_int
-    k_int_V165N1_tis_dis_L <- k_int_l
-    k_int_V165N1_tis_norm_A <- k_int
-    k_int_V165N1_tis_norm_L <- k_int_l
-    k_int_V165R1_tis_dis_A <- k_int
-    k_int_V165R1_tis_dis_L <- k_int_l
-    k_int_V165R1_tis_norm_A <- k_int
-    k_int_V165R1_tis_norm_L <- k_int_l
-    k_int_V165R2N1_tis_dis_A <- k_int
-    k_int_V165R2N1_tis_dis_L <- k_int_l
-    k_int_V165R2N1_tis_norm_A <- k_int
-    k_int_V165R2N1_tis_norm_L <- k_int_l
-    k_int_V165R2_tis_dis_A <- k_int
-    k_int_V165R2_tis_dis_L <- k_int_l
-    k_int_V165R2_tis_norm_A <- k_int
-    k_int_V165R2_tis_norm_L <- k_int_l
-    k_int_V165bR1_tis_dis_A <- k_int
-    k_int_V165bR1_tis_norm_A <- k_int
-    k_int_V165bR2_tis_dis_A <- k_int
-    k_int_V165bR2_tis_norm_A <- k_int
-    k_int_sR1N1_L_dis <- k_int_l
-    k_int_sR1N1_L_norm <- k_int_l
-    k_int_sR1N1_tis_dis <- k_int
-    k_int_sR1N1_tis_dis_A <- k_int
-    k_int_sR1N1_tis_norm <- k_int
-    k_int_sR1N1_tis_norm_A <- k_int
+    kint_N1_tis_dis_A <- kint
+    kint_N1_tis_dis_L <- kint_l
+    kint_N1_tis_norm_A <- kint
+    kint_N1_tis_norm_L <- kint_l
+    kint_R1N1_tis_dis_A <- kint
+    kint_R1N1_tis_dis_L <- kint_l
+    kint_R1N1_tis_norm_A <- kint
+    kint_R1N1_tis_norm_L <- kint_l
+    kint_R1_tis_dis_A <- kint
+    kint_R1_tis_dis_L <- kint_l
+    kint_R1_tis_norm_A <- kint
+    kint_R1_tis_norm_L <- kint_l
+    kint_R2_tis_dis_A <- kint
+    kint_R2_tis_dis_L <- kint_l
+    kint_R2_tis_norm_A <- kint
+    kint_R2_tis_norm_L <- kint_l
+    kint_V121R1N1_tis_dis_A <- kint
+    kint_V121R1N1_tis_dis_L <- kint_l
+    kint_V121R1N1_tis_norm_A <- kint
+    kint_V121R1N1_tis_norm_L <- kint_l
+    kint_V121R1_tis_dis_A <- kint
+    kint_V121R1_tis_dis_L <- kint_l
+    kint_V121R1_tis_norm_A <- kint
+    kint_V121R1_tis_norm_L <- kint_l
+    kint_V121R2_tis_dis_A <- kint
+    kint_V121R2_tis_dis_L <- kint_l
+    kint_V121R2_tis_norm_A <- kint
+    kint_V121R2_tis_norm_L <- kint_l
+    kint_V121sR1N1_L_dis <- kint_l
+    kint_V121sR1N1_L_norm <- kint_l
+    kint_V121sR1N1_tis_dis <- kint
+    kint_V121sR1N1_tis_dis_A <- kint
+    kint_V121sR1N1_tis_norm <- kint
+    kint_V121sR1N1_tis_norm_A <- kint
+    kint_V165N1_tis_dis_A <- kint
+    kint_V165N1_tis_dis_L <- kint_l
+    kint_V165N1_tis_norm_A <- kint
+    kint_V165N1_tis_norm_L <- kint_l
+    kint_V165R1_tis_dis_A <- kint
+    kint_V165R1_tis_dis_L <- kint_l
+    kint_V165R1_tis_norm_A <- kint
+    kint_V165R1_tis_norm_L <- kint_l
+    kint_V165R2N1_tis_dis_A <- kint
+    kint_V165R2N1_tis_dis_L <- kint_l
+    kint_V165R2N1_tis_norm_A <- kint
+    kint_V165R2N1_tis_norm_L <- kint_l
+    kint_V165R2_tis_dis_A <- kint
+    kint_V165R2_tis_dis_L <- kint_l
+    kint_V165R2_tis_norm_A <- kint
+    kint_V165R2_tis_norm_L <- kint_l
+    kint_V165bR1_tis_dis_A <- kint
+    kint_V165bR1_tis_norm_A <- kint
+    kint_V165bR2_tis_dis_A <- kint
+    kint_V165bR2_tis_norm_A <- kint
+    kint_sR1N1_L_dis <- kint_l
+    kint_sR1N1_L_norm <- kint_l
+    kint_sR1N1_tis_dis <- kint
+    kint_sR1N1_tis_dis_A <- kint
+    kint_sR1N1_tis_norm <- kint
+    kint_sR1N1_tis_norm_A <- kint
     k_lymph_dis <- q_lymph
     k_lymph_from_tis_dis <- ((k_lymph_dis / volume_tis_dis) / Interstit_Vol_tis_dis)
     k_lymph_from_tis_norm <- (q_lymph / (volume_tis_norm * Interstit_Vol_tis_norm))
@@ -1473,20 +1473,20 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Secretion_From_Normal_V121 <- qV121_luminal_normEC
     J_Normal_Secretion_V165_1 <- qV165_tis_norm
     J_Normal_Secretion_V121_1 <- qV121_tis_norm
-    J_Blood_Internalization_From_Normal_R1_N1 <- (k_int_R1N1_tis_norm_L * bld_R1_L_norm_N1_L_norm)
+    J_Blood_Internalization_From_Normal_R1_N1 <- (kint_R1N1_tis_norm_L * bld_R1_L_norm_N1_L_norm)
     J_Blood_Reaction_Normal_04 <- ((kc_R1_N1_tis_norm_L * bld_R1_L_norm * bld_N1_L_norm) - (kdissoc_r1_n1_tis_norm_l * bld_R1_L_norm_N1_L_norm))
     J_Normal_Reaction_06 <- ((kc_R1_N1_tis_norm_A * nrm_R1 * nrm_N1) - (kdissoc_r1_n1_tis_norm_a * nrm_R1_N1))
     J_Normal_Abluminal_R2_1 <- sR_R2_tis_norm_A
-    J_Normal_Internalization_R1 <- (k_int_R1_tis_norm_A * nrm_R1)
-    J_Normal_Internalization_R2 <- (k_int_R2_tis_norm_A * nrm_R2)
-    J_Normal_Internalization_N1 <- (k_int_N1_tis_norm_A * nrm_N1)
-    J_Normal_Internalization_R1_N1 <- (k_int_R1N1_tis_norm_A * nrm_R1_N1)
+    J_Normal_Internalization_R1 <- (kint_R1_tis_norm_A * nrm_R1)
+    J_Normal_Internalization_R2 <- (kint_R2_tis_norm_A * nrm_R2)
+    J_Normal_Internalization_N1 <- (kint_N1_tis_norm_A * nrm_N1)
+    J_Normal_Internalization_R1_N1 <- (kint_R1N1_tis_norm_A * nrm_R1_N1)
     J_Blood_Secretion_From_Normal_R1 <- sR_R1_tis_norm_L
     J_Blood_Secretion_From_Normal_R2 <- sR_R2_tis_norm_L
     J_Blood_Secretion_From_Normal_N1 <- sR_N1_tis_norm_L
-    J_Blood_Internalization_From_Normal_R1 <- (k_int_R1_tis_norm_L * bld_R1_L_norm)
-    J_Blood_Internalization_From_Normal_R2 <- (k_int_R2_tis_norm_L * bld_R2_L_norm)
-    J_Blood_Internalization_From_Normal_N1 <- (k_int_N1_tis_norm_L * bld_N1_L_norm)
+    J_Blood_Internalization_From_Normal_R1 <- (kint_R1_tis_norm_L * bld_R1_L_norm)
+    J_Blood_Internalization_From_Normal_R2 <- (kint_R2_tis_norm_L * bld_R2_L_norm)
+    J_Blood_Internalization_From_Normal_N1 <- (kint_N1_tis_norm_L * bld_N1_L_norm)
     J_Diseased_Reaction_16 <- ((kon_V165_MECM_tis_dis * dis_V165 * dis_MECM) - (koff_V165_MECM_tis_dis * dis_V165_MECM))
     J_Diseased_Reaction_15 <- ((kon_V165_MEBM_tis_dis * dis_V165 * dis_MEBM) - (koff_V165_MEBM_tis_dis * dis_V165_MEBM))
     J_Diseased_Reaction_17 <- ((kon_V165_MPBM_tis_dis * dis_V165 * dis_MPBM) - (koff_V165_MPBM_tis_dis * dis_V165_MPBM))
@@ -1503,28 +1503,28 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Diseased_Secretion_V121_2 <- qV121_abluminal_disEC
     J_Diseased_Reaction_29 <- ((kc_V165N1_R2_tis_dis_A * dis_R2 * dis_V165_N1) - (koff_v165n1_r2_tis_dis_a * dis_V165_R2_N1))
     J_Diseased_Reaction_02 <- ((kc_V165R2_N1_tis_dis_A * dis_V165_R2 * dis_N1) - (koff_v165r2_n1_tis_dis_a * dis_V165_R2_N1))
-    J_Diseased_Internalization_R1_V121 <- (k_int_V121R1_tis_dis_A * dis_V121_R1)
-    J_Diseased_Internalization_R2_V121 <- (k_int_V121R2_tis_dis_A * dis_R2_V121)
-    J_Diseased_Internalization_V165_R1 <- (k_int_V165R1_tis_dis_A * dis_V165_R1)
-    J_Diseased_Internalization_V165_R2 <- (k_int_V165R2_tis_dis_A * dis_V165_R2)
-    J_Diseased_Internalization_V165_N1 <- (k_int_V165N1_tis_dis_A * dis_V165_N1)
-    J_Diseased_Internalization_V121_R1_N1 <- (k_int_V121R1N1_tis_dis_A * dis_V121_R1_N1)
-    J_Diseased_Internalization_R2_V165_N1 <- (k_int_V165R2N1_tis_dis_A * dis_V165_R2_N1)
+    J_Diseased_Internalization_R1_V121 <- (kint_V121R1_tis_dis_A * dis_V121_R1)
+    J_Diseased_Internalization_R2_V121 <- (kint_V121R2_tis_dis_A * dis_R2_V121)
+    J_Diseased_Internalization_V165_R1 <- (kint_V165R1_tis_dis_A * dis_V165_R1)
+    J_Diseased_Internalization_V165_R2 <- (kint_V165R2_tis_dis_A * dis_V165_R2)
+    J_Diseased_Internalization_V165_N1 <- (kint_V165N1_tis_dis_A * dis_V165_N1)
+    J_Diseased_Internalization_V121_R1_N1 <- (kint_V121R1N1_tis_dis_A * dis_V121_R1_N1)
+    J_Diseased_Internalization_R2_V165_N1 <- (kint_V165R2N1_tis_dis_A * dis_V165_R2_N1)
     J_Diseased_Reaction_03 <- ((kc_R1_N1_tis_dis_A * dis_R1 * dis_N1) - (kdissoc_r1_n1_tis_dis_a * dis_R1_N1))
     J_Diseased_Reaction_01 <- ((kc_R1_N1_tis_dis_A * dis_N1 * dis_V121_R1) - (kdissoc_r1_n1_tis_dis_a * dis_V121_R1_N1))
     J_Diseased_Abluminal_R1_1 <- sR_R1_tis_dis_A
-    J_Diseased_Internalization_R1 <- (k_int_R1_tis_dis_A * dis_R1)
-    J_Diseased_Internalization_R2 <- (k_int_R2_tis_dis_A * dis_R2)
-    J_Diseased_Internalization_N1 <- (k_int_N1_tis_dis_A * dis_N1)
+    J_Diseased_Internalization_R1 <- (kint_R1_tis_dis_A * dis_R1)
+    J_Diseased_Internalization_R2 <- (kint_R2_tis_dis_A * dis_R2)
+    J_Diseased_Internalization_N1 <- (kint_N1_tis_dis_A * dis_N1)
     J_Blood_Reaction_Disease_04 <- ((kc_R1_N1_tis_dis_L * bld_R1_L_dis * bld_N1_L_dis) - (kdissoc_r1_n1_tis_dis_l * bld_R1_L_dis_N1_L_dis))
     J_Blood_Secretion_From_Diseased_R1 <- sR_R1_tis_dis_L
     J_Blood_Secretion_From_Diseased_R2 <- sR_R2_tis_dis_L
     J_Blood_Secretion_From_Diseased_N1 <- sR_N1_tis_dis_L
-    J_Blood_Internalization_From_Diseased_R1 <- (k_int_R1_tis_dis_L * bld_R1_L_dis)
-    J_Blood_Internalization_From_Diseased_R2 <- (k_int_R2_tis_dis_L * bld_R2_L_dis)
-    J_Blood_Internalization_From_Diseased_N1 <- (k_int_N1_tis_dis_L * bld_N1_L_dis)
-    J_Blood_Internalization_From_Diseased_R1_N1 <- (k_int_R1N1_tis_dis_L * bld_R1_L_dis_N1_L_dis)
-    J_Diseased_Internalization_R1_N1 <- (k_int_R1N1_tis_dis_A * dis_R1_N1)
+    J_Blood_Internalization_From_Diseased_R1 <- (kint_R1_tis_dis_L * bld_R1_L_dis)
+    J_Blood_Internalization_From_Diseased_R2 <- (kint_R2_tis_dis_L * bld_R2_L_dis)
+    J_Blood_Internalization_From_Diseased_N1 <- (kint_N1_tis_dis_L * bld_N1_L_dis)
+    J_Blood_Internalization_From_Diseased_R1_N1 <- (kint_R1N1_tis_dis_L * bld_R1_L_dis_N1_L_dis)
+    J_Diseased_Internalization_R1_N1 <- (kint_R1N1_tis_dis_A * dis_R1_N1)
     J_Blood_Lymphatic_Drainage_From_Normal_V121 <- (k_lymph_to_blood * nrm_V121)
     J_Blood_Permeable_Transfer_To_Normal_V165 <- (kpermeability_V165_blood_tis_norm_prime * bld_V165)
     J_Blood_Permeable_Transfer_To_Normal_V121 <- (kpermeability_V121_blood_tis_norm_prime * bld_V121)
@@ -1536,13 +1536,13 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Reaction_Disease_07 <- ((kon_V121_R2_tis_dis_L * bld_R2_L_dis * bld_V121) - (koff_v121_r2_tis_dis_l * bld_R2_L_dis_V121))
     J_Blood_Reaction_Disease_06 <- ((kc_V165N1_R2_tis_dis_L * bld_R2_L_dis * bld_V165_N1_L_dis) - (koff_v165n1_r2_tis_dis_l * bld_R2_L_dis_V165_N1_L_dis))
     J_Blood_Reaction_Disease_03 <- ((kc_V165R2_N1_tis_dis_L * bld_N1_L_dis * bld_V165_R2_L_dis) - (koff_v165r2_n1_tis_dis_l * bld_R2_L_dis_V165_N1_L_dis))
-    J_Blood_Internalization_From_Diseased_R1_V121 <- (k_int_V121R1_tis_dis_L * bld_R1_L_dis_V121)
-    J_Blood_Internalization_From_Diseased_R2_V121 <- (k_int_V121R2_tis_dis_L * bld_R2_L_dis_V121)
-    J_Blood_Internalization_From_Diseased_V165_R1 <- (k_int_V165R1_tis_dis_L * bld_V165_R1_L_dis)
-    J_Blood_Internalization_From_Diseased_V165_R2 <- (k_int_V165R2_tis_dis_L * bld_V165_R2_L_dis)
-    J_Blood_Internalization_From_Diseased_V165_N1 <- (k_int_V165N1_tis_dis_L * bld_V165_N1_L_dis)
-    J_Blood_Internalization_From_Diseased_R2_V165_N1 <- (k_int_V165R2N1_tis_dis_L * bld_R2_L_dis_V165_N1_L_dis)
-    J_Blood_Internalization_From_Diseased_V121_R1_N1 <- (k_int_V121R1N1_tis_dis_L * bld_V121_R1_L_dis_N1_L_dis)
+    J_Blood_Internalization_From_Diseased_R1_V121 <- (kint_V121R1_tis_dis_L * bld_R1_L_dis_V121)
+    J_Blood_Internalization_From_Diseased_R2_V121 <- (kint_V121R2_tis_dis_L * bld_R2_L_dis_V121)
+    J_Blood_Internalization_From_Diseased_V165_R1 <- (kint_V165R1_tis_dis_L * bld_V165_R1_L_dis)
+    J_Blood_Internalization_From_Diseased_V165_R2 <- (kint_V165R2_tis_dis_L * bld_V165_R2_L_dis)
+    J_Blood_Internalization_From_Diseased_V165_N1 <- (kint_V165N1_tis_dis_L * bld_V165_N1_L_dis)
+    J_Blood_Internalization_From_Diseased_R2_V165_N1 <- (kint_V165R2N1_tis_dis_L * bld_R2_L_dis_V165_N1_L_dis)
+    J_Blood_Internalization_From_Diseased_V121_R1_N1 <- (kint_V121R1N1_tis_dis_L * bld_V121_R1_L_dis_N1_L_dis)
     J_Blood_Reaction_Disease_02 <- ((kc_R1_N1_tis_dis_L * bld_N1_L_dis * bld_R1_L_dis_V121) - (kdissoc_r1_n1_tis_dis_l * bld_V121_R1_L_dis_N1_L_dis))
     J_Diseased_Permeable_Transfer_To_Blood_V165 <- (kpermeability_V165_tis_dis_blood * dis_V165)
     J_Diseased_Permeable_Transfer_To_Blood_V121 <- (kpermeability_V121_tis_dis_blood * dis_V121)
@@ -1570,15 +1570,15 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Reaction_Normal_09 <- ((kon_V121_R1_tis_norm_L * bld_V121 * bld_R1_L_norm_N1_L_norm) - (koff_v121_r1_tis_norm_l * bld_V121_R1_L_norm_N1_L_norm))
     J_Blood_Reaction_Normal_05 <- ((kon_V121_R1_tis_norm_L * bld_R1_L_norm * bld_V121) - (koff_v121_r1_tis_norm_l * bld_R1_L_norm_V121))
     J_Blood_Reaction_Normal_07 <- ((kon_V121_R2_tis_norm_L * bld_R2_L_norm * bld_V121) - (koff_v121_r2_tis_norm_l * bld_R2_L_norm_V121))
-    J_Blood_Internalization_From_Normal_R2_N1 <- (k_int_V165R2N1_tis_norm_L * bld_R2_L_norm_V165_N1_L_norm)
+    J_Blood_Internalization_From_Normal_R2_N1 <- (kint_V165R2N1_tis_norm_L * bld_R2_L_norm_V165_N1_L_norm)
     J_Blood_Reaction_Normal_06 <- ((kc_V165N1_R2_tis_norm_L * bld_R2_L_norm * bld_V165_N1_L_norm) - (koff_v165n1_r2_tis_norm_l * bld_R2_L_norm_V165_N1_L_norm))
     J_Blood_Reaction_Normal_03 <- ((kc_V165R2_N1_tis_norm_L * bld_N1_L_norm * bld_V165_R2_L_norm) - (koff_v165r2_n1_tis_norm_l * bld_R2_L_norm_V165_N1_L_norm))
-    J_Blood_Internalization_From_Normal_V165_R1 <- (k_int_V165R1_tis_norm_L * bld_V165_R1_L_norm)
-    J_Blood_Internalization_From_Normal_V165_R2 <- (k_int_V165R2_tis_norm_L * bld_V165_R2_L_norm)
-    J_Blood_Internalization_From_Normal_V165_N1 <- (k_int_V165N1_tis_norm_L * bld_V165_N1_L_norm)
-    J_Blood_Internalization_From_Normal_V121_R1_N1 <- (k_int_V121R1N1_tis_norm_L * bld_V121_R1_L_norm_N1_L_norm)
-    J_Blood_Internalization_From_Normal_R1_V121 <- (k_int_V121R1_tis_norm_L * bld_R1_L_norm_V121)
-    J_Blood_Internalization_From_Normal_R2_V121 <- (k_int_V121R2_tis_norm_L * bld_R2_L_norm_V121)
+    J_Blood_Internalization_From_Normal_V165_R1 <- (kint_V165R1_tis_norm_L * bld_V165_R1_L_norm)
+    J_Blood_Internalization_From_Normal_V165_R2 <- (kint_V165R2_tis_norm_L * bld_V165_R2_L_norm)
+    J_Blood_Internalization_From_Normal_V165_N1 <- (kint_V165N1_tis_norm_L * bld_V165_N1_L_norm)
+    J_Blood_Internalization_From_Normal_V121_R1_N1 <- (kint_V121R1N1_tis_norm_L * bld_V121_R1_L_norm_N1_L_norm)
+    J_Blood_Internalization_From_Normal_R1_V121 <- (kint_V121R1_tis_norm_L * bld_R1_L_norm_V121)
+    J_Blood_Internalization_From_Normal_R2_V121 <- (kint_V121R2_tis_norm_L * bld_R2_L_norm_V121)
     J_Blood_Reaction_Normal_02 <- ((kc_R1_N1_tis_norm_L * bld_N1_L_norm * bld_R1_L_norm_V121) - (kdissoc_r1_n1_tis_norm_l * bld_V121_R1_L_norm_N1_L_norm))
     J_Normal_Reaction_22 <- ((kon_V165_MECM_tis_norm * nrm_V165 * nrm_MECM) - (koff_V165_MECM_tis_norm * nrm_V165_MECM))
     J_Normal_Reaction_21 <- ((kon_V165_MEBM_tis_norm * nrm_V165 * nrm_MEBM) - (koff_V165_MEBM_tis_norm * nrm_V165_MEBM))
@@ -1592,13 +1592,13 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Normal_Reaction_04 <- ((kc_R1_N1_tis_norm_A * nrm_N1 * nrm_V121_R1) - (kdissoc_r1_n1_tis_norm_a * nrm_V121_R1_N1))
     J_Normal_Reaction_08 <- ((kc_V165N1_R2_tis_norm_A * nrm_R2 * nrm_V165_N1) - (koff_v165n1_r2_tis_norm_a * nrm_V165_R2_N1))
     J_Normal_Reaction_05 <- ((kc_V165R2_N1_tis_norm_A * nrm_N1 * nrm_V165_R2) - (koff_v165r2_n1_tis_norm_a * nrm_V165_R2_N1))
-    J_Normal_Internalization_R1_V121 <- (k_int_V121R1_tis_norm_A * nrm_V121_R1)
-    J_Normal_Internalization_R2_V121 <- (k_int_V121R2_tis_norm_A * nrm_V121_R2)
-    J_Normal_Internalization_V165_R1 <- (k_int_V165R1_tis_norm_A * nrm_V165_R1)
-    J_Normal_Internalization_V165_R2 <- (k_int_V165R2_tis_norm_A * nrm_V165_R2)
-    J_Normal_Internalization_V165_N1 <- (k_int_V165N1_tis_norm_A * nrm_V165_N1)
-    J_Normal_Internalization_R2_V165_N1 <- (k_int_V165R2N1_tis_norm_A * nrm_V165_R2_N1)
-    J_Normal_Internalization_V121_R1_N1 <- (k_int_V121R1N1_tis_norm_A * nrm_V121_R1_N1)
+    J_Normal_Internalization_R1_V121 <- (kint_V121R1_tis_norm_A * nrm_V121_R1)
+    J_Normal_Internalization_R2_V121 <- (kint_V121R2_tis_norm_A * nrm_V121_R2)
+    J_Normal_Internalization_V165_R1 <- (kint_V165R1_tis_norm_A * nrm_V165_R1)
+    J_Normal_Internalization_V165_R2 <- (kint_V165R2_tis_norm_A * nrm_V165_R2)
+    J_Normal_Internalization_V165_N1 <- (kint_V165N1_tis_norm_A * nrm_V165_N1)
+    J_Normal_Internalization_R2_V165_N1 <- (kint_V165R2N1_tis_norm_A * nrm_V165_R2_N1)
+    J_Normal_Internalization_V121_R1_N1 <- (kint_V121R1N1_tis_norm_A * nrm_V121_R1_N1)
     J_Normal_Degradation_V165 <- (kdeg * nrm_V165)
     J_Diseased_Degradation_V165 <- (kdeg * dis_V165)
     J_Diseased_Degradation_V121 <- (kdeg * dis_V121)
@@ -1649,14 +1649,14 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Degradation_Clearance_sR1 <- ((c_sr1 + kdeg_sR1) * bld_sR1)
     J_Blood_Degradation_Clearance_V165_sR1 <- ((c_sr1 + kdeg_sR1) * bld_V165_sR1)
     J_Blood_Degradation_Clearance_V121_sR1 <- ((c_sr1 + kdeg_sR1) * bld_V121_sR1)
-    J_Normal_Internalization_sR1_N1 <- (k_int_sR1N1_tis_norm * nrm_sR1_N1)
-    J_Blood_Internalization_From_Normal_sR1_N1 <- (k_int_sR1N1_L_norm * bld_sR1_N1_L_norm)
-    J_Blood_Internalization_From_Diseased_sR1_N1 <- (k_int_sR1N1_L_dis * bld_sR1_N1_L_dis)
-    J_Diseased_Internalization_sR1_N1 <- (k_int_sR1N1_tis_dis * dis_sR1_N1)
-    J_Normal_Internalization_V121_sR1_N1 <- (k_int_V121sR1N1_tis_norm * nrm_V121_sR1_N1)
-    J_Blood_Internalization_From_Normal_V121_sR1_N1 <- (k_int_V121sR1N1_L_norm * bld_V121_sR1_N1_L_norm)
-    J_Blood_Internalization_From_Diseased_V121_sR1_N1 <- (k_int_V121sR1N1_L_dis * bld_V121_sR1_N1_L_dis)
-    J_Diseased_Internalization_V121_sR1_N1 <- (k_int_V121sR1N1_tis_dis * dis_V121_sR1_N1)
+    J_Normal_Internalization_sR1_N1 <- (kint_sR1N1_tis_norm * nrm_sR1_N1)
+    J_Blood_Internalization_From_Normal_sR1_N1 <- (kint_sR1N1_L_norm * bld_sR1_N1_L_norm)
+    J_Blood_Internalization_From_Diseased_sR1_N1 <- (kint_sR1N1_L_dis * bld_sR1_N1_L_dis)
+    J_Diseased_Internalization_sR1_N1 <- (kint_sR1N1_tis_dis * dis_sR1_N1)
+    J_Normal_Internalization_V121_sR1_N1 <- (kint_V121sR1N1_tis_norm * nrm_V121_sR1_N1)
+    J_Blood_Internalization_From_Normal_V121_sR1_N1 <- (kint_V121sR1N1_L_norm * bld_V121_sR1_N1_L_norm)
+    J_Blood_Internalization_From_Diseased_V121_sR1_N1 <- (kint_V121sR1N1_L_dis * bld_V121_sR1_N1_L_dis)
+    J_Diseased_Internalization_V121_sR1_N1 <- (kint_V121sR1N1_tis_dis * dis_V121_sR1_N1)
     J_Blood_Reaction_Disease_01 <- ((kon_sR1_N1_L_dis * bld_V121_sR1 * bld_N1_L_dis) - (koff_sr1_n1_l_dis * bld_V121_sR1_N1_L_dis))
     J_Blood_Reaction_Normal_01 <- ((kon_sR1_N1_L_norm * bld_V121_sR1 * bld_N1_L_norm) - (koff_sr1_n1_l_norm * bld_V121_sR1_N1_L_norm))
     J_Diseased_Reaction_30 <- ((kon_sR1_N1_tis_dis * dis_V121_sR1 * dis_N1) - (koff_sr1_n1_tis_dis * dis_V121_sR1_N1))
@@ -1725,72 +1725,72 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Diseased_Reaction_27 <- ((kon_Diseased_V165b_sR1 * dis_V165b * dis_sR1) - (koff_Diseased_V165b_sR1 * dis_V165b_sR1))
     J_Normal_Abluminal_R1_1 <- sR_R1_tis_norm_A
     J_Diseased_Abluminal_R2_1 <- sR_R2_tis_dis_A
-    J_Diseased_Abluminal_R2_2 <- ((-k_int_R2_tis_dis_A) * dis_R2)
+    J_Diseased_Abluminal_R2_2 <- ((-kint_R2_tis_dis_A) * dis_R2)
     J_Diseased_Abluminal_R2_3 <- ((-kc_V165N1_R2_tis_dis_A) * dis_V165_N1 * dis_R2)
     J_Diseased_Abluminal_R1_2 <- (kdissoc_r1_n1_tis_dis_a * dis_R1_N1)
     J_Diseased_Abluminal_R1_3 <- ((-kc_R1_N1_tis_dis_A) * dis_R1 * dis_N1)
     J_Diseased_Abluminal_N1_1 <- sR_N1_tis_dis_A
-    J_Diseased_Abluminal_N1_2 <- ((-k_int_N1_tis_dis_A) * dis_N1)
+    J_Diseased_Abluminal_N1_2 <- ((-kint_N1_tis_dis_A) * dis_N1)
     J_Diseased_Abluminal_N1_3 <- ((-kc_V121R1_N1_tis_dis_A) * dis_V121_R1 * dis_N1)
     J_Diseased_Abluminal_N1_4 <- (kdissoc_r1_n1_tis_dis_a * dis_V121_R1_N1)
     J_Diseased_Abluminal_N1_5 <- ((-kc_V165R2_N1_tis_dis_A) * dis_V165_R2 * dis_N1)
     J_Diseased_Abluminal_N1_6 <- ((-kc_R1_N1_tis_dis_A) * dis_N1 * dis_R1)
     J_Diseased_Abluminal_N1_7 <- (kdissoc_r1_n1_tis_dis_a * dis_R1_N1)
-    J_Diseased_Abluminal_V165_R1_1 <- ((-k_int_V165R1_tis_dis_A) * dis_V165_R1)
-    J_Diseased_Abluminal_V165_R2_1 <- ((-k_int_V165R2_tis_dis_A) * dis_V165_R2)
+    J_Diseased_Abluminal_V165_R1_1 <- ((-kint_V165R1_tis_dis_A) * dis_V165_R1)
+    J_Diseased_Abluminal_V165_R2_1 <- ((-kint_V165R2_tis_dis_A) * dis_V165_R2)
     J_Diseased_Abluminal_V165_R2_2 <- ((-kc_V165R2_N1_tis_dis_A) * dis_V165_R2 * dis_N1)
-    J_Diseased_Abluminal_V165b_R1_1 <- ((-k_int_V165bR1_tis_dis_A) * dis_V165b_R1)
-    J_Diseased_Abluminal_V165b_R2_1 <- ((-k_int_V165bR2_tis_dis_A) * dis_V165b_R2)
-    J_Diseased_Abluminal_V165_N1_1 <- ((-k_int_V165N1_tis_dis_A) * dis_V165_N1)
+    J_Diseased_Abluminal_V165b_R1_1 <- ((-kint_V165bR1_tis_dis_A) * dis_V165b_R1)
+    J_Diseased_Abluminal_V165b_R2_1 <- ((-kint_V165bR2_tis_dis_A) * dis_V165b_R2)
+    J_Diseased_Abluminal_V165_N1_1 <- ((-kint_V165N1_tis_dis_A) * dis_V165_N1)
     J_Diseased_Abluminal_V165_N1_2 <- ((-kc_V165N1_R2_tis_dis_A) * dis_V165_N1 * dis_R2)
-    J_Diseased_Abluminal_V165_R2_N1_1 <- ((-k_int_V165R2N1_tis_dis_A) * dis_V165_R2_N1)
+    J_Diseased_Abluminal_V165_R2_N1_1 <- ((-kint_V165R2N1_tis_dis_A) * dis_V165_R2_N1)
     J_Diseased_Abluminal_V165_R2_N1_2 <- (kc_V165R2_N1_tis_dis_A * dis_V165_R2 * dis_N1)
     J_Diseased_Abluminal_V165_R2_N1_3 <- (kc_V165N1_R2_tis_dis_A * dis_V165_N1 * dis_R2)
-    J_Diseased_Abluminal_V121_R1_1 <- ((-k_int_V121R1_tis_dis_A) * dis_V121_R1)
+    J_Diseased_Abluminal_V121_R1_1 <- ((-kint_V121R1_tis_dis_A) * dis_V121_R1)
     J_Diseased_Abluminal_V121_R1_2 <- ((-kc_R1_N1_tis_dis_A) * dis_V121_R1 * dis_N1)
     J_Diseased_Abluminal_V121_R1_3 <- (kdissoc_r1_n1_tis_dis_a * dis_V121_R1_N1)
-    J_Diseased_Abluminal_V121_R2_1 <- ((-k_int_V121R2_tis_dis_A) * dis_V121_R2)
-    J_Diseased_Abluminal_V121_R1_N1_1 <- ((-k_int_V121R1N1_tis_dis_A) * dis_V121_R1_N1)
+    J_Diseased_Abluminal_V121_R2_1 <- ((-kint_V121R2_tis_dis_A) * dis_V121_R2)
+    J_Diseased_Abluminal_V121_R1_N1_1 <- ((-kint_V121R1N1_tis_dis_A) * dis_V121_R1_N1)
     J_Diseased_Abluminal_V121_R1_N1_2 <- (kc_V121R1_N1_tis_dis_A * dis_V121_R1 * dis_N1)
     J_Diseased_Abluminal_V121_R1_N1_3 <- ((-kdissoc_V121_R1_N1_tis_dis_A) * dis_V121_R1_N1)
-    J_Diseased_Abluminal_R1_N1_1 <- ((-k_int_R1N1_tis_dis_A) * dis_R1_N1)
+    J_Diseased_Abluminal_R1_N1_1 <- ((-kint_R1N1_tis_dis_A) * dis_R1_N1)
     J_Diseased_Abluminal_R1_N1_2 <- (kc_R1_N1_tis_dis_A * dis_R1 * dis_N1)
     J_Diseased_Abluminal_R1_N1_3 <- ((-kdissoc_r1_n1_tis_dis_a) * dis_R1_N1)
-    J_Diseased_Abluminal_V121_sR1_N1_1 <- ((-k_int_V121sR1N1_tis_dis_A) * dis_V121_sR1_N1)
-    J_Diseased_Abluminal_sR1_N1_1 <- ((-k_int_sR1N1_tis_dis_A) * dis_sR1_N1)
+    J_Diseased_Abluminal_V121_sR1_N1_1 <- ((-kint_V121sR1N1_tis_dis_A) * dis_V121_sR1_N1)
+    J_Diseased_Abluminal_sR1_N1_1 <- ((-kint_sR1N1_tis_dis_A) * dis_sR1_N1)
     J_Normal_Abluminal_R1_2 <- ((-kc_R1_N1_tis_norm_A) * nrm_R1 * nrm_N1)
     J_Normal_Abluminal_R1_3 <- (kdissoc_r1_n1_tis_norm_a * nrm_R1_N1)
-    J_Normal_Abluminal_R2_2 <- ((-k_int_R2_tis_norm_A) * nrm_R2)
+    J_Normal_Abluminal_R2_2 <- ((-kint_R2_tis_norm_A) * nrm_R2)
     J_Normal_Abluminal_R2_3 <- ((-kc_V165N1_R2_tis_norm_A) * nrm_V165_N1 * nrm_R2)
     J_Normal_Abluminal_N1_1 <- sR_N1_tis_norm_A
-    J_Normal_Abluminal_N1_2 <- ((-k_int_N1_tis_norm_A) * nrm_N1)
+    J_Normal_Abluminal_N1_2 <- ((-kint_N1_tis_norm_A) * nrm_N1)
     J_Normal_Abluminal_N1_3 <- ((-kc_V121R1_N1_tis_norm_A) * nrm_V121_R1 * nrm_N1)
     J_Normal_Abluminal_N1_4 <- (kdissoc_r1_n1_tis_norm_a * nrm_V121_R1_N1)
     J_Normal_Abluminal_N1_5 <- ((-kc_V165R2_N1_tis_norm_A) * nrm_V165_R2 * nrm_N1)
     J_Normal_Abluminal_N1_6 <- ((-kc_R1_N1_tis_norm_A) * nrm_N1 * nrm_R1)
     J_Normal_Abluminal_N1_7 <- (kdissoc_r1_n1_tis_norm_a * nrm_R1_N1)
     J_Normal_Abluminal_V165_R2_1 <- ((-kc_V165R2_N1_tis_norm_A) * nrm_V165_R2 * nrm_N1)
-    J_Normal_Abluminal_V165_R2_2 <- ((-k_int_V165R2_tis_norm_A) * nrm_V165_R2)
-    J_Normal_Abluminal_V165_R1_1 <- ((-k_int_V165R1_tis_norm_A) * nrm_V165_R1)
-    J_Normal_Abluminal_V165b_R1_1 <- ((-k_int_V165bR1_tis_norm_A) * nrm_V165b_R1)
-    J_Normal_Abluminal_V165b_R2_1 <- ((-k_int_V165bR2_tis_norm_A) * nrm_V165b_R2)
-    J_Normal_Abluminal_V165_N1_1 <- ((-k_int_V165N1_tis_norm_A) * nrm_V165_N1)
+    J_Normal_Abluminal_V165_R2_2 <- ((-kint_V165R2_tis_norm_A) * nrm_V165_R2)
+    J_Normal_Abluminal_V165_R1_1 <- ((-kint_V165R1_tis_norm_A) * nrm_V165_R1)
+    J_Normal_Abluminal_V165b_R1_1 <- ((-kint_V165bR1_tis_norm_A) * nrm_V165b_R1)
+    J_Normal_Abluminal_V165b_R2_1 <- ((-kint_V165bR2_tis_norm_A) * nrm_V165b_R2)
+    J_Normal_Abluminal_V165_N1_1 <- ((-kint_V165N1_tis_norm_A) * nrm_V165_N1)
     J_Normal_Abluminal_V165_N1_2 <- ((-kc_V165N1_R2_tis_norm_A) * nrm_V165_N1 * nrm_R2)
-    J_Normal_Abluminal_V165_R2_N1_1 <- ((-k_int_V165R2N1_tis_norm_A) * nrm_V165_R2_N1)
+    J_Normal_Abluminal_V165_R2_N1_1 <- ((-kint_V165R2N1_tis_norm_A) * nrm_V165_R2_N1)
     J_Normal_Abluminal_V165_R2_N1_2 <- (kc_V165R2_N1_tis_norm_A * nrm_V165_R2 * nrm_N1)
     J_Normal_Abluminal_V165_R2_N1_3 <- (kc_V165N1_R2_tis_norm_A * nrm_V165_N1 * nrm_R2)
-    J_Normal_Abluminal_V121_R1_1 <- ((-k_int_V121R1_tis_norm_A) * nrm_V121_R1)
+    J_Normal_Abluminal_V121_R1_1 <- ((-kint_V121R1_tis_norm_A) * nrm_V121_R1)
     J_Normal_Abluminal_V121_R1_2 <- ((-kc_R1_N1_tis_norm_A) * nrm_V121_R1 * nrm_N1)
     J_Normal_Abluminal_V121_R1_3 <- (kdissoc_r1_n1_tis_norm_a * nrm_V121_R1_N1)
-    J_Normal_Abluminal_V121_R2_1 <- ((-k_int_V121R2_tis_norm_A) * nrm_V121_R2)
-    J_Normal_Abluminal_V121_R1_N1_1 <- ((-k_int_V121R1N1_tis_norm_A) * nrm_V121_R1_N1)
+    J_Normal_Abluminal_V121_R2_1 <- ((-kint_V121R2_tis_norm_A) * nrm_V121_R2)
+    J_Normal_Abluminal_V121_R1_N1_1 <- ((-kint_V121R1N1_tis_norm_A) * nrm_V121_R1_N1)
     J_Normal_Abluminal_V121_R1_N1_2 <- (kc_V121R1_N1_tis_norm_A * nrm_V121_R1 * nrm_N1)
     J_Normal_Abluminal_V121_R1_N1_3 <- ((-kdissoc_V121_R1_N1_tis_norm_A) * nrm_V121_R1_N1)
-    J_Normal_Abluminal_R1_N1_1 <- ((-k_int_R1N1_tis_norm_A) * nrm_R1_N1)
+    J_Normal_Abluminal_R1_N1_1 <- ((-kint_R1N1_tis_norm_A) * nrm_R1_N1)
     J_Normal_Abluminal_R1_N1_2 <- (kc_R1_N1_tis_norm_A * nrm_R1 * nrm_N1)
     J_Normal_Abluminal_R1_N1_3 <- ((-kdissoc_r1_n1_tis_norm_a) * nrm_R1_N1)
-    J_Normal_Abluminal_V121_sR1_N1_1 <- ((-k_int_V121sR1N1_tis_norm_A) * nrm_V121_sR1_N1)
-    J_Normal_Abluminal_sR1_N1_1 <- ((-k_int_sR1N1_tis_norm_A) * nrm_sR1_N1)
+    J_Normal_Abluminal_V121_sR1_N1_1 <- ((-kint_V121sR1N1_tis_norm_A) * nrm_V121_sR1_N1)
+    J_Normal_Abluminal_sR1_N1_1 <- ((-kint_sR1N1_tis_norm_A) * nrm_sR1_N1)
     J_Blood_Secretion_From_Diseased_V165 <- qV165_luminal_disEC
     J_Blood_Secretion_From_Diseased_V121 <- qV121_luminal_disEC
     J_Diseased_Degradation_V121_sR1 <- (kdeg_sR1 * dis_V121_sR1)
@@ -1869,16 +1869,16 @@ Chu_2016_vegf165b_human_qsp <- function() {
     J_Blood_Reaction_Normal_a2M_15 <- ((kon_V165b_R2_tis_norm_L * bld_V165b_a2M * bld_R2_L_norm) - (koff_V165b_R2_tis_norm_L * bld_a2M_V165b_R2_L_norm))
     J_Blood_Reaction_Normal_a2M_fast_12 <- ((kon_V165b_R1_tis_norm_L * bld_V165b_a2M_fast * bld_R1_L_norm) - (koff_V165b_R1_tis_norm_L * bld_a2M_fast_V165b_R1_L_norm))
     J_Blood_Reaction_Normal_a2M_fast_13 <- ((kon_V165b_R2_tis_norm_L * bld_V165b_a2M_fast * bld_R2_L_norm) - (koff_V165b_R2_tis_norm_L * bld_a2M_fast_V165b_R2_L_norm))
-    J_Diseased_Internalization_V165b_R1 <- (k_int_V165bR1_tis_dis_A * dis_V165b_R1)
-    J_Diseased_Internalization_V165b_R2 <- (k_int_V165bR2_tis_dis_A * dis_V165b_R2)
-    J_Normal_Internalization_V165b_R1 <- (k_int_V165bR1_tis_norm_A * nrm_V165b_R1)
-    J_Normal_Internalization_V165b_R2 <- (k_int_V165bR2_tis_norm_A * nrm_V165b_R2)
+    J_Diseased_Internalization_V165b_R1 <- (kint_V165bR1_tis_dis_A * dis_V165b_R1)
+    J_Diseased_Internalization_V165b_R2 <- (kint_V165bR2_tis_dis_A * dis_V165b_R2)
+    J_Normal_Internalization_V165b_R1 <- (kint_V165bR1_tis_norm_A * nrm_V165b_R1)
+    J_Normal_Internalization_V165b_R2 <- (kint_V165bR2_tis_norm_A * nrm_V165b_R2)
     J_Blood_Clearance_V165b_a2M_fast <- (c_a2m * bld_V165b_a2M_fast)
     J_Blood_Clearance_V165b_a2M <- (c_a2m * bld_V165b_a2M)
-    J_Blood_Internalization_From_Diseased_V165b_R1 <- (k_int_V165R1_tis_dis_L * bld_V165b_R1_L_dis)
-    J_Blood_Internalization_From_Diseased_V165b_R2 <- (k_int_V165R2_tis_dis_L * bld_V165b_R2_L_dis)
-    J_Blood_Internalization_From_Normal_V165b_R1 <- (k_int_V165R1_tis_norm_L * bld_V165b_R1_L_norm)
-    J_Blood_Internalization_From_Normal_V165b_R2 <- (k_int_V165R2_tis_norm_L * bld_V165b_R2_L_norm)
+    J_Blood_Internalization_From_Diseased_V165b_R1 <- (kint_V165R1_tis_dis_L * bld_V165b_R1_L_dis)
+    J_Blood_Internalization_From_Diseased_V165b_R2 <- (kint_V165R2_tis_dis_L * bld_V165b_R2_L_dis)
+    J_Blood_Internalization_From_Normal_V165b_R1 <- (kint_V165R1_tis_norm_L * bld_V165b_R1_L_norm)
+    J_Blood_Internalization_From_Normal_V165b_R2 <- (kint_V165R2_tis_norm_L * bld_V165b_R2_L_norm)
 
     # Mass balances
     d/dt(bld_V165) <- sec_per_hr * (J_Blood_Secretion_From_Normal_V165 - J_Blood_Permeable_Transfer_To_Normal_V165 - J_Blood_Reaction_Disease_12 - J_Blood_Reaction_Disease_13 - J_Blood_Reaction_Disease_11 + J_Blood_Lymphatic_Drainage_From_Diseased_V165 + J_Blood_Permeable_Transfer_From_Normal_V165 + J_Blood_Permeable_Transfer_From_Diseased_V165 - J_Blood_Permeable_Transfer_To_Diseased_V165 - J_Blood_Clearance_V165 - J_Blood_Reaction_Normal_12 - J_Blood_Reaction_Normal_13 - J_Blood_Reaction_Normal_11 - J_Blood_Reaction_Soluble_02 - J_Blood_Reaction_a2M_01 - J_Blood_Reaction_a2M_fast_01 + J_Blood_Secretion_From_Diseased_V165 + J_Blood_Lymphatic_Drainage_From_Normal_V165)

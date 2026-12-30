@@ -97,8 +97,8 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     # ===================================================================
     # From Mody 2023 Table 1. Simultaneous fit to single-agent DOX,
     # single-agent DEX, and DOX+DEX combination cell-viability data.
-    lkg  <- log(0.0115) ; label("AC16 first-order growth rate constant kg (1/h)")                   # Mody 2023 Table 1
-    lr0  <- log(101)    ; label("AC16 baseline cell viability R0 (%)")                              # Mody 2023 Table 1
+    lkgrow  <- log(0.0115) ; label("AC16 first-order growth rate constant kg (1/h)")                   # Mody 2023 Table 1
+    lrbase  <- log(101)    ; label("AC16 baseline cell viability R0 (%)")                              # Mody 2023 Table 1
     lsdex <- log(0.00968) ; label("Slope of DEX linear growth-inhibition on kg, S_DEX (1/uM)")      # Mody 2023 Table 1
     lsdox <- log(0.167)   ; label("Slope of DOX linear growth-inhibition on kg, S_DOX (1/uM)")     # Mody 2023 Table 1
     lemax <- log(0.0697)  ; label("Maximal DOX-induced stimulation-of-death rate Kmax,DOX (1/h)")   # Mody 2023 Table 1
@@ -155,8 +155,8 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     vc_dex <- exp(lvc_dex)
     q_dex  <- exp(lq_dex)
     vp_dex <- exp(lvp_dex)
-    kg   <- exp(lkg)
-    r0   <- exp(lr0)
+    kgrow   <- exp(lkgrow)
+    rbase   <- exp(lrbase)
     sdex <- exp(lsdex)
     sdox <- exp(lsdox)
     emax <- exp(lemax)
@@ -228,13 +228,13 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     d/dt(transit2) <- ktr * (transit1   - transit2)
     d/dt(transit3) <- ktr * (transit2   - transit3)
 
-    d/dt(viability) <- kg * viability * (1 - sdox * c_dox_uM) * (1 - sdex * c_dex_uM) -
+    d/dt(viability) <- kgrow * viability * (1 - sdox * c_dox_uM) * (1 - sdex * c_dex_uM) -
                        transit3 * viability
 
     # AC16 cell viability starts at baseline R0 = 101%. Transit chain
     # starts at 0 (no delayed death signal at t = 0); PK compartments
     # start at 0 (dose amounts arrive via the event table).
-    viability(0) <- r0
+    viability(0) <- rbase
 
     # ===================================================================
     # 6. Observation variables and error models

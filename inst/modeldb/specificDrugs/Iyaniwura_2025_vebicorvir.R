@@ -97,7 +97,7 @@ Iyaniwura_2025_vebicorvir <- function() {
 
     lpi_rt <- log(204.6); label("Reverse transcription rate of pgRNA to rcDNA pi (1/day)") # Table 2: pi = 204.6 /day
     lrho_sec <- log(2.48); label("Secretion rate of encapsidated pgRNA and rcDNA rho (1/day)") # Table 2: rho = 2.48 /day, no random effect
-    lc_virus <- fixed(log(1)); label("Serum clearance rate of HBV RNA and HBV DNA c (1/day)") # Table 2: c = 1 /day, fixed after a scan of 1-20 /day (S1 Table B)
+    lkel_virus <- fixed(log(1)); label("Serum clearance rate of HBV RNA and HBV DNA c (1/day)") # Table 2: c = 1 /day, fixed after a scan of 1-20 /day (S1 Table B)
     mu_intra <- fixed(0); label("Intracellular decay rate of encapsidated pgRNA and rcDNA mu (1/day)") # Table 2: mu = 0 /day, fixed after a scan of 0-2 /day (S1 Table B)
 
     # ALT (Monolix A0 and AN are log10 parameters; s = 10^AN * cA).
@@ -146,7 +146,7 @@ Iyaniwura_2025_vebicorvir <- function() {
     delta <- exp(lkdeath_infected + cov_hbeag_pos_lkdeath_infected * HBEAG_POS + etalkdeath_infected)
     pi_rt <- exp(lpi_rt + etalpi_rt)
     rho <- exp(lrho_sec)
-    c_virus <- exp(lc_virus)
+    kel_virus <- exp(lkel_virus)
     mu <- mu_intra
     k_alt <- exp(lkel_alt)
     alt_base <- exp(lalt0 + etalalt0)
@@ -170,12 +170,12 @@ Iyaniwura_2025_vebicorvir <- function() {
     psi1 <- mu + delta + pi_rt + rho
     psi2 <- mu + delta + rho
     m_ss <- pi_rt * alpha / (delta * psi1 * psi2)
-    target0 <- c_virus / (rho * beta * m_ss)
-    infected0 <- lambda / delta - c_virus * dT / (beta * delta * rho * m_ss)
+    target0 <- kel_virus / (rho * beta * m_ss)
+    infected0 <- lambda / delta - kel_virus * dT / (beta * delta * rho * m_ss)
     pgrna0 <- alpha / psi1 * infected0
-    rcdna0 <- lambda * m_ss - c_virus * dT / (beta * rho)
-    hbv_rna0 <- alpha * rho / (c_virus * psi1) * infected0
-    virus0 <- lambda * rho * m_ss / c_virus - dT / beta
+    rcdna0 <- lambda * m_ss - kel_virus * dT / (beta * rho)
+    hbv_rna0 <- alpha * rho / (kel_virus * psi1) * infected0
+    virus0 <- lambda * rho * m_ss / kel_virus - dT / beta
 
     # ALT: s = cA * Aue; alphaA from the pre-treatment balance (Methods)
     s_alt <- k_alt * alt_ue
@@ -194,8 +194,8 @@ Iyaniwura_2025_vebicorvir <- function() {
     d/dt(infected) <- beta * target * virus - delta * infected
     d/dt(pgrna) <- alpha * (1 - eps) * infected - psi1 * pgrna
     d/dt(rcdna) <- pi_rt * pgrna - psi2 * rcdna
-    d/dt(hbv_rna) <- rho * pgrna - c_virus * hbv_rna
-    d/dt(virus) <- rho * rcdna - c_virus * virus
+    d/dt(hbv_rna) <- rho * pgrna - kel_virus * hbv_rna
+    d/dt(virus) <- rho * rcdna - kel_virus * virus
     d/dt(alt) <- s_alt + alpha_alt * delta * infected - k_alt * alt
 
     # Outputs as in the Monolix code (HBV DNA converted at 5.82 copies/IU)

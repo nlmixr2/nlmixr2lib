@@ -184,7 +184,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     ELmax <- fixed(0.0782)   ; label("Maximum 6-TGN effect on leukocyte progenitors (1/day)")  # Table 2 ELmax = 0.0782
     ECL50 <- fixed(84)       ; label("6-TGN concentration for half-maximal leukocyte effect (pmol/8e8 cells)")  # Table 2 ECL50 = 84 (pmol/8e8 RBCs)
     ktl <- fixed(0.1207)     ; label("Leukocyte inter-compartmental transfer rate (1/day)")  # Table 2 ktl = 0.1207
-    kdl <- fixed(0.5346)     ; label("Clearance rate of circulating leukocytes (1/day)")  # Table 2 kdl = 0.5346
+    kdeath_leukocyte <- fixed(0.5346)     ; label("Clearance rate of circulating leukocytes (1/day)")  # Table 2 kdl = 0.5346
 
     # ---------------------------------------------------------------------
     # Erythropoiesis / MCV model (Jayachandran 2014 Table 3, final values).
@@ -197,7 +197,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     ECR50 <- fixed(82.2)     ; label("6-TGN concentration for half-maximal erythroid effect (pmol/8e8 cells)")  # Table 3 ECR50 = 82.2 (pmol/8e8 RBCs)
     ktr <- fixed(0.702)      ; label("Erythroid inter-compartmental transfer rate (1/day)")  # Table 3 ktr = 0.702
     kdeg_erythrocytes <- fixed(0.0085)     ; label("Clearance rate of circulating erythrocytes (1/day)")  # Table 3 kdr = 0.0085
-    alpha <- fixed(0.055)    ; label("Empiric coefficient for 6-TGN effect on MCV (fL*8e8 cells/pmol)")  # Table 3 alpha = 0.055 (fL per pmol/8e8 RBCs)
+    slope_6tgn_mcv <- fixed(0.055)    ; label("Empiric coefficient for 6-TGN effect on MCV (fL*8e8 cells/pmol)")  # Table 3 alpha = 0.055 (fL per pmol/8e8 RBCs)
     rbase_mcv <- fixed(85)          ; label("Baseline (untreated) MCV (fL)")  # Table 3 M0 = 85
 
     # Unit-conversion factor applied to the leukocyte inflow so that the
@@ -245,7 +245,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     d/dt(mat_wbc1) <- ktl * prol_wbc - ktl * mat_wbc1
     d/dt(mat_wbc2) <- ktl * mat_wbc1 - ktl * mat_wbc2
     d/dt(mat_wbc3) <- ktl * mat_wbc2 - ktl * mat_wbc3
-    d/dt(circ_wbc) <- conv_wbc * ktl * mat_wbc3 - kdl * circ_wbc
+    d/dt(circ_wbc) <- conv_wbc * ktl * mat_wbc3 - kdeath_leukocyte * circ_wbc
 
     # Erythropoiesis and MCV dynamics (Eqn. 7). The erythroid cascade mirrors
     # leukopoiesis; MCV rises with the inflow of new (larger, 6-TGN-enlarged)
@@ -255,16 +255,16 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     d/dt(mat_rbc2) <- ktr * mat_rbc1 - ktr * mat_rbc2
     d/dt(mat_rbc3) <- ktr * mat_rbc2 - ktr * mat_rbc3
     d/dt(erythrocytes) <- ktr * mat_rbc3 - kdeg_erythrocytes * erythrocytes
-    d/dt(mcv) <- ((alpha * rbc_tgn + rbase_mcv) * ktr * mat_rbc3 - kdeg_erythrocytes * mcv * erythrocytes) / erythrocytes
+    d/dt(mcv) <- ((slope_6tgn_mcv * rbc_tgn + rbase_mcv) * ktr * mat_rbc3 - kdeg_erythrocytes * mcv * erythrocytes) / erythrocytes
 
     # Untreated steady-state initial conditions, derived in closed form from
     # the feedback relations (proliferation balances transfer when kpl = ktl
     # and kpr = ktr). The three maturation compartments equal the proliferating
     # pool at steady state; the circulating pools follow from their clearance.
-    prol_wbc(0) <- kdl * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
-    mat_wbc1(0) <- kdl * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
-    mat_wbc2(0) <- kdl * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
-    mat_wbc3(0) <- kdl * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
+    prol_wbc(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
+    mat_wbc1(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
+    mat_wbc2(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
+    mat_wbc3(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
     circ_wbc(0) <- ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)
     prol_rbc(0) <- kdeg_erythrocytes * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
     mat_rbc1(0) <- kdeg_erythrocytes * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr

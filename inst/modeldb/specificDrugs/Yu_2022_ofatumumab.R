@@ -120,7 +120,7 @@ Yu_2022_ofatumumab <- function() {
     lka      <- log(0.157);    label("Population first-order SC absorption rate ka (1/day)")                                  # Yu 2022 Table 3
     logitfdepot <- log(0.685 / (1 - 0.685)); label("Logit population SC bioavailability F, typical F = 0.685 (unitless)")               # Yu 2022 Table 3
     lvc      <- log(2.62);     label("Population central volume of distribution Vc (L)")                                      # Yu 2022 Table 3
-    lkep     <- log(1.31);     label("Population complex internalisation rate k_e(P) (1/day)")                                # Yu 2022 Table 3
+    lkint     <- log(1.31);     label("Population complex internalisation rate k_e(P) (1/day)")                                # Yu 2022 Table 3
     lcl      <- log(0.34);     label("Population free-drug clearance CL (L/day)")                                             # Yu 2022 Table 3
     lq       <- log(0.358);    label("Population intercompartmental clearance Q (L/day)")                                     # Yu 2022 Table 3
     lvp      <- fixed(log(2.8));        label("Peripheral volume of distribution Vp; per Ryman & Meibohm 2017 (L)")     # Yu 2022 Table 3 (fixed)
@@ -135,14 +135,14 @@ Yu_2022_ofatumumab <- function() {
     #   KD       [mg/L]      = 0.167 * 0.149 = 0.024883
     # k_off and kdes are 1/time and unit-invariant.
     lrbase_target      <- log(4.8425);        label("Population baseline total CD20 receptor amount R0 in drug-equivalent mg/L; paper: 32.5 nmol/L (mg/L)")  # Yu 2022 Table 3
-    lksyn0   <- log(0.146765);      label("Population CD20 synthesis rate at t=0 ksyn0 in drug-equivalent mg/L/day; paper: 0.985 nmol/L/day (mg/L/day)") # Yu 2022 Table 3
-    lksyninf <- log(0.0082546);     label("Population CD20 synthesis rate at t=infinity ksyn_inf in drug-equivalent mg/L/day; paper: 0.0554 nmol/L/day (mg/L/day)") # Yu 2022 Table 3
+    lksyn_target_initial   <- log(0.146765);      label("Population CD20 synthesis rate at t=0 ksyn0 in drug-equivalent mg/L/day; paper: 0.985 nmol/L/day (mg/L/day)") # Yu 2022 Table 3
+    lksyn_target_asymptotic <- log(0.0082546);     label("Population CD20 synthesis rate at t=infinity ksyn_inf in drug-equivalent mg/L/day; paper: 0.0554 nmol/L/day (mg/L/day)") # Yu 2022 Table 3
     lkd      <- fixed(log(0.024883));   label("Equilibrium dissociation constant KD in drug-equivalent mg/L; paper: 0.167 nmol/L (mg/L)")    # Yu 2022 Table 3 (fixed)
     lkoff    <- fixed(log(5.53));       label("Drug-target dissociation rate constant k_off; preclinical value (1/day)")                # Yu 2022 Table 3 (fixed)
     lkdes    <- log(2.58);          label("Time rate constant on receptor synthesis decay kdes (1/year)")                                     # Yu 2022 Table 3
 
     # ---- B cell PD parameters (Yu 2022 Table 3 final-model estimates) --------
-    lb0      <- log(194);      label("Population baseline central-compartment B cell count B0 (cells/uL)")                  # Yu 2022 Table 3
+    lrbase_bcell      <- log(194);      label("Population baseline central-compartment B cell count B0 (cells/uL)")                  # Yu 2022 Table 3
     lemax    <- log(159);      label("Population maximum B-cell-lysis stimulatory effect Emax (unitless)")                  # Yu 2022 Table 3
     lec50    <- log(0.0057);   label("Population free-drug concentration producing 50% of Emax EC50 (mg/L)")                # Yu 2022 Table 3
     lhill   <- log(2.81);     label("Hill / sigmoidicity parameter for the lysis stimulatory function (unitless)")         # Yu 2022 Table 3
@@ -153,17 +153,17 @@ Yu_2022_ofatumumab <- function() {
     # ---- Covariate effects (Yu 2022 Table 3 + covariate equations) -----------
     cov_wt_ka       <- -0.457; label("Power exponent of (WT/70) on ka (unitless)")                                            # Yu 2022 Table 3
     cov_wt_vc       <-  1.2;   label("Power exponent of (WT/70) on Vc (unitless)")                                            # Yu 2022 Table 3
-    cov_wt_ksyn0    <- -1.52;  label("Power exponent of (WT/70) on ksyn0 (unitless)")                                         # Yu 2022 Table 3
+    cov_wt_ksyn_target_initial    <- -1.52;  label("Power exponent of (WT/70) on ksyn0 (unitless)")                                         # Yu 2022 Table 3
     cov_wt_cl       <-  1.52;  label("Power exponent of (WT/70) on CL (unitless)")                                            # Yu 2022 Table 3
-    cov_wt_b0       <-  0.271; label("Power exponent of (WT/70) on B0 (unitless)")                                            # Yu 2022 Table 3
+    cov_wt_rbase_bcell       <-  0.271; label("Power exponent of (WT/70) on B0 (unitless)")                                            # Yu 2022 Table 3
     cov_wt_kout     <- -0.624; label("Power exponent of (WT/70) on kout (unitless)")                                          # Yu 2022 Table 3
-    cov_age_b0      <- -0.282; label("Power exponent of (AGE/38) on B0 (unitless)")                                           # Yu 2022 Table 3
+    cov_age_rbase_bcell      <- -0.282; label("Power exponent of (AGE/38) on B0 (unitless)")                                           # Yu 2022 Table 3
     cov_blbc_emax   <-  0.275; label("Power exponent of (BLBCELL/200) on Emax (unitless)")                                    # Yu 2022 Table 3
     cov_iv_rbase_target       <-  0.987; label("Exponential effect of IV administration route on R0 (unitless)")                        # Yu 2022 Table 3
     cov_iv_cl       <- -1.07;  label("Exponential effect of IV administration route on CL (unitless)")                        # Yu 2022 Table 3
     cov_iv_q        <- -2.31;  label("Exponential effect of IV administration route on Q (unitless)")                         # Yu 2022 Table 3
-    cov_iv_ksyninf  <-  2.49;  label("Exponential effect of IV administration route on ksyn_inf (unitless)")                  # Yu 2022 Table 3
-    cov_ai_kep      <-  0.713; label("Exponential effect of AI device on k_e(P) (unitless)")                                  # Yu 2022 Table 3
+    cov_iv_ksyn_target_asymptotic  <-  2.49;  label("Exponential effect of IV administration route on ksyn_inf (unitless)")                  # Yu 2022 Table 3
+    cov_ai_kint      <-  0.713; label("Exponential effect of AI device on k_e(P) (unitless)")                                  # Yu 2022 Table 3
     cov_ai_rbase_target       <- -0.544; label("Exponential effect of AI device on R0 (unitless)")                                      # Yu 2022 Table 3
     cov_aplios_emax <-  0.503; label("Exponential effect of APLIOS study on Emax (unitless)")                                 # Yu 2022 Table 3
     cov_mirror_kout <- -0.554; label("Exponential effect of MIRROR study on kout (unitless)")                                 # Yu 2022 Table 3
@@ -202,7 +202,7 @@ Yu_2022_ofatumumab <- function() {
     #   cov(kep,     rbase_target)        = -0.551 * 1.14 * 0.91 = -0.57164
     #   cov(kep,     ksyninf)   = -0.464 * 1.14 * 2.16 = -1.14266
     #   cov(rbase_target,      ksyninf)   =  0.470 * 0.91 * 2.16 =  0.92395
-    etalkep + etalrbase_target + etalksyninf ~ c(1.14^2,
+    etalkint + etalrbase_target + etalksyn_target_asymptotic ~ c(1.14^2,
                                        -0.57164, 0.91^2,
                                        -1.14266, 0.92395, 2.16^2)  # Yu 2022 Table 3 (Block 2: k_e(P)/R0/ksyn_inf)
 
@@ -217,9 +217,9 @@ Yu_2022_ofatumumab <- function() {
 
     etalogitfdepot ~ 0.531^2  # Yu 2022 Table 3 (logit-scale eta on F)
     etalvc         ~ 0.116^2  # Yu 2022 Table 3
-    etalksyn0      ~ 0.0559^2 # Yu 2022 Table 3 (very small SD; high RSE 64.1%)
+    etalksyn_target_initial      ~ 0.0559^2 # Yu 2022 Table 3 (very small SD; high RSE 64.1%)
     etalq          ~ 0.705^2  # Yu 2022 Table 3
-    etalb0         ~ 0.394^2  # Yu 2022 Table 3
+    etalrbase_bcell         ~ 0.394^2  # Yu 2022 Table 3
     etalec50       ~ 0.927^2  # Yu 2022 Table 3
     etalhill      ~ 1.46^2   # Yu 2022 Table 3
 
@@ -239,17 +239,17 @@ Yu_2022_ofatumumab <- function() {
     logit_f  <- logitfdepot + etalogitfdepot
     fdepot   <- expit(logit_f)
     vc       <- exp(lvc       + etalvc)       * (WT / 70)^cov_wt_vc
-    kep      <- exp(lkep      + etalkep)      * exp(cov_ai_kep      * DEVICE_AI)
+    kint      <- exp(lkint      + etalkint)      * exp(cov_ai_kint      * DEVICE_AI)
     cl       <- exp(lcl       + etalcl)       * (WT / 70)^cov_wt_cl    * exp(cov_iv_cl       * ROUTE_IV)
     q        <- exp(lq        + etalq)                               * exp(cov_iv_q        * ROUTE_IV)
     vp       <- exp(lvp)
     rbase_target       <- exp(lrbase_target       + etalrbase_target)       * exp(cov_ai_rbase_target        * DEVICE_AI) * exp(cov_iv_rbase_target       * ROUTE_IV)
-    ksyn0    <- exp(lksyn0    + etalksyn0)    * (WT / 70)^cov_wt_ksyn0
-    ksyninf  <- exp(lksyninf  + etalksyninf)                         * exp(cov_iv_ksyninf  * ROUTE_IV)
+    ksyn_target_initial    <- exp(lksyn_target_initial    + etalksyn_target_initial)    * (WT / 70)^cov_wt_ksyn_target_initial
+    ksyn_target_asymptotic  <- exp(lksyn_target_asymptotic  + etalksyn_target_asymptotic)                         * exp(cov_iv_ksyn_target_asymptotic  * ROUTE_IV)
     kd       <- exp(lkd)
     koff     <- exp(lkoff)
     kdes     <- exp(lkdes     + etalkdes)
-    b0_ind   <- exp(lb0       + etalb0)       * (WT / 70)^cov_wt_b0    * (AGE / 38)^cov_age_b0
+    b0_ind   <- exp(lrbase_bcell       + etalrbase_bcell)       * (WT / 70)^cov_wt_rbase_bcell    * (AGE / 38)^cov_age_rbase_bcell
     emax     <- exp(lemax     + etalemax)     * (BLBCELL / 200)^cov_blbc_emax * exp(cov_aplios_emax * STUDY_APLIOS)
     ec50     <- exp(lec50     + etalec50)
     hill    <- exp(lhill    + etalhill)
@@ -265,11 +265,11 @@ Yu_2022_ofatumumab <- function() {
     #   Ks    [mg/L]             = (k_e(P) + k_off) / k_on
     #   k_deg [1/day]            = ksyn(t) / R0  (so dRtot/dt = 0 at t=0)
     kon      <- koff / kd
-    ks       <- (kep + koff) / kon
+    ks       <- (kint + koff) / kon
 
     # Time-varying receptor synthesis (Yu 2022 'ksyn(t) = ksyn_inf + ...').
     # t is in days; kdes is in 1/year (paper uses /365.25).
-    ksyn_t   <- ksyninf + (ksyn0 - ksyninf) * exp(-kdes * t / 365.25)
+    ksyn_t   <- ksyn_target_asymptotic + (ksyn_target_initial - ksyn_target_asymptotic) * exp(-kdes * t / 365.25)
     kdeg_t   <- ksyn_t / rbase_target
 
     # Total drug concentration in central from the 'central' state (drug
@@ -301,10 +301,10 @@ Yu_2022_ofatumumab <- function() {
     #   - q  * (lc - lp)                     : 2-compartment free-drug exchange
     #   - kep * vc * bound                   : TMDD complex internalisation
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * Cc_unbound - q * (Cc_unbound - lp) - kep * vc * Cc_bound
+    d/dt(central)      <-  ka * depot - cl * Cc_unbound - q * (Cc_unbound - lp) - kint * vc * Cc_bound
     d/dt(peripheral1)  <-  q  * (Cc_unbound - lp)
     # Total receptor (drug-equivalent mg/L) per Yu 2022 Eq. 'dRtot/dt = ...'
-    d/dt(target_total) <-  ksyn_t - kdeg_t * target_total - (kep - kdeg_t) * Cc_bound
+    d/dt(target_total) <-  ksyn_t - kdeg_t * target_total - (kint - kdeg_t) * Cc_bound
 
     # ---- B cell indirect-response model (Yu 2022 Eq. 'dB/dt = ...') --------
     # kin is fixed by the steady-state baseline B0:

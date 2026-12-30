@@ -31,7 +31,7 @@ ka), a tesofensine central compartment, and an M1 central compartment;
 the parent eliminates through two parallel arms -- `cl_met` (formation
 clearance into the M1 central compartment) and `cl_nonmet`
 (non-formation elimination). The PD layer drives each analyte through
-its own effect compartment with a shared, FIXED `keo`; the combined
+its own effect compartment with a shared, FIXED `ke0`; the combined
 drug effect on ADAS-Cog uses an extended Emax form with competitive
 interaction (the M1 effect-compartment concentration is divided by 5
 to reflect M1's in vivo dopamine-reuptake potency being one-fifth of
@@ -82,7 +82,7 @@ collects the audit trail in one place.
 | `lcl_m1`             | log(1.17) (L/h)       | Table I, CL_M1/F = 1.17 L/h (RSE 8.2%) |
 | `lvc`                | log(720) (L)          | Table I, V2/F = 720 L (RSE 4.9%) |
 | `lvc_m1`             | log(553) FIX (L)      | Table I, V3/F = 553 L FIX (= 0.768 * V2/F per footnote d, mouse-derived ratio, ref 17) |
-| `lkeo`               | log(0.0001) FIX (1/h) | Table I, keo = 0.0001 1/h FIX from sensitivity-analysis plateau |
+| `lke0`               | log(0.0001) FIX (1/h) | Table I, keo = 0.0001 1/h FIX from sensitivity-analysis plateau |
 | `lemax`              | log(1.46) (\|Emax\| = 1.46; sign applied in model()) | Table I, E_MAX = -1.46 (RSE 29.3%) |
 | `lec50`              | log(0.0139) (ng/mL)   | Table I, EC50 = 0.0139 ng/mL (RSE 49.6%) |
 | `lkplacebo_onset`               | log(0.00183) FIX (1/h)| Table I, keq = 0.00183 1/h FIX (literature placebo model, ref 34) |

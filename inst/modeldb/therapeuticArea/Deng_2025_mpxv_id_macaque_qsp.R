@@ -42,15 +42,7 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
   # tecovirimat (V_NI) follow the paper-specific compartment naming used by
   # Neant_2023_covid19_news2 and Dodds_2021_covid19_viralkinetic.
   paper_specific_compartments <- c("eclipse", "virus_ni")
-  paper_specific_parameters <- c(
-    "eps_tecovirimat",
-    "lc_max",
-    "llambda1",
-    "ltarget0",
-    "lvirus0",
-    "mu_imm",
-    "phi_trans"
-  )
+  paper_specific_parameters <- c("eps_tecovirimat", "lc_max", "llambda1", "mu_imm", "phi_trans")
 
   units <- list(
     time = "day",
@@ -176,7 +168,7 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     # =========================================================================
     phi_trans <- fixed(0.2)
     label("Contact-mode transmission scaling parameter phi (unitless)") # Results 'Infectivity of each macaque', Eq. 10: phi = 0.2 (S11 Fig: 0.4, 0.6, 0.9)
-    lb3 <- fixed(log(5e4))
+    lec50_infectiousness <- fixed(log(5e4))
     label("Half-saturation viral load for host infectiousness B3 (copies/mL)") # Results Eq. 10 and Fig. 3 caption: B3 = 5 x 10^4 DNA copies/ml
   })
 
@@ -194,7 +186,7 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     gamma <- exp(lgamma)
     tau_adapt <- exp(ltau_adapt)
     c_max <- exp(lc_max)
-    b3 <- exp(lb3)
+    ec50_infectiousness <- exp(lec50_infectiousness)
 
     # 2. Time-dependent nonspecific adaptive viral clearance c(t) (Eq. 5)
     #    and Heaviside-gated tecovirimat efficacy (Eq. 7).
@@ -223,6 +215,6 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     #    1e-12 floor prevents -Inf if virus decays to zero.
     virus_pos <- max(virus, 0)
     log10_viral_load <- log10(virus_pos + 1e-12)
-    infectious_prob <- 1 - exp(-phi_trans * virus_pos / (virus_pos + b3))
+    infectious_prob <- 1 - exp(-phi_trans * virus_pos / (virus_pos + ec50_infectiousness))
   })
 }

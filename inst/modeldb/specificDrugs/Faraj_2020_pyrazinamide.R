@@ -200,7 +200,7 @@ Faraj_2020_pyrazinamide <- function() {
     # =========================================================================
     # Pyrazinamide exposure-response parameters (Faraj 2020 Table 1).
     # =========================================================================
-    lsdk <- log(0.02)
+    lkkill_slow_multiplying <- log(0.02)
     label("Second-order slow-multiplying state death rate SDslope (L/(mg*day))") # Table 1 Exposure-response parameters of PZA: SDslope = 0.02 L/(mg*day) (30.6% RSE)
 
     lbmax <- log(0.08e9)
@@ -279,7 +279,7 @@ Faraj_2020_pyrazinamide <- function() {
     f0 <- exp(lf0)
     rbase <- exp(lrbase)
     bmax <- exp(lbmax + etalbmax)
-    sdk <- exp(lsdk)
+    kkill_slow_multiplying <- exp(lkkill_slow_multiplying)
 
     # 5. Derived MTP terms (Supplementary Text 3 $DES).
     # Time t is elapsed hours since infection; treatment begins at stationary
@@ -289,7 +289,7 @@ Faraj_2020_pyrazinamide <- function() {
     growth <- kgrow * log(bmax / bact_total)
     if (growth < 0) growth <- 0
     kfs <- kfslin * t / 24
-    sd_eff <- sdk * Cc
+    sd_eff <- kkill_slow_multiplying * Cc
     if (sd_eff < 0) sd_eff <- 0
 
     # 6. PK ODE system (h^-1); dose records with rate = -2 use dur(depot) = d1.

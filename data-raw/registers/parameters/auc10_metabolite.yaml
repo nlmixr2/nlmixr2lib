@@ -1,0 +1,11 @@
+names:
+- auc10_metabolite
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  auc10_metabolite: 'Intracellular active-metabolite AUC that gives 10% clonogenic survival (hypoxia-activated prodrug cell models).'
+example_models:
+- Foehrenbacher_2013_PR104_cellular.R
+- Hong_2019_evofosfamide_cellular.R
+gloss: 'metabolite AUC for 10% clonogenic survival'
+section: Parameters shared within one model lineage

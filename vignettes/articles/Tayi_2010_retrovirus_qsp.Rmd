@@ -93,7 +93,7 @@ table below collects the complete parameter and equation provenance.
 | `lk_binding_vector` ($K_{\text{b}}$) | `log(3.38e-8)` | cm^3/(cell*h) | Table I (p. 206); Results p. 201 (Fig. 2, $X_{\text{avg}} = 1.19\times 10^6\text{ cells/cm}^3$) |
 | `lkdeg_intracellular_vector` ($k_{\text{di}}$) | `log(0.0012)` | 1/h | Table I (p. 206); Results p. 202 (Fig. 3, $t_{1/2} \approx 600\text{ h}$) |
 | `ltau_traff` ($\tau$) | `log(11.2)` | h | Table I (p. 206); Results p. 202 (Fig. 4) |
-| `lkn` ($k_{\text{n}}$, fixed) | `fixed(log(0.067))` | 1/h | Table I (p. 206); Eq. 23 (p. 202), $\ln(2)/(t_{\text{d}}/2)$ with $t_{\text{d}} = 20.8\text{ h}$ |
+| `lk_nuclear_import` ($k_{\text{n}}$, fixed) | `fixed(log(0.067))` | 1/h | Table I (p. 206); Eq. 23 (p. 202), $\ln(2)/(t_{\text{d}}/2)$ with $t_{\text{d}} = 20.8\text{ h}$ |
 | `lkgrow` ($\mu$, fixed) | `fixed(log(0.033))` | 1/h | Table I (p. 206), $\ln(2)/t_{\text{d}}$ with $t_{\text{d}} = 20.8\text{ h}$ |
 | `ldiam_v` ($d_{\text{v}}$, fixed) | `fixed(log(1.15e-5))` | cm | Results p. 201 (TEM mean diameter 115 nm) |
 | `ldiff_v` ($D_{\text{v}}$, fixed) | `fixed(log(1.98e-4))` | cm^2/h | Results p. 201 (Stokes-Einstein Eq. 20 at 310 K) |
@@ -557,7 +557,7 @@ param_map <- c(
   Kb = "lk_binding_vector",
   kdeg_intracellular_vector = "lkdeg_intracellular_vector",
   tau = "ltau_traff",
-  kn = "lkn"
+  k_nuclear_import = "lk_nuclear_import"
 )
 
 sens_df <- dplyr::bind_rows(lapply(c(0.0012, 0.107), function(kdi_case) {
@@ -585,12 +585,12 @@ fig8_ref <- tibble::tribble(
   "Stable (kdi = 0.0012 /h)", "Kb",        0.23,
   "Stable (kdi = 0.0012 /h)", "kdeg_intracellular_vector",      -0.02,
   "Stable (kdi = 0.0012 /h)", "tau",      -0.35,
-  "Stable (kdi = 0.0012 /h)", "kn",        0.34,
+  "Stable (kdi = 0.0012 /h)", "k_nuclear_import",        0.34,
   "Labile (kdi = 0.107 /h)",  "kdeg_medium_vector",      -0.84,
   "Labile (kdi = 0.107 /h)",  "Kb",        0.16,
   "Labile (kdi = 0.107 /h)",  "kdeg_intracellular_vector",      -0.95,
   "Labile (kdi = 0.107 /h)",  "tau",      -1.03,
-  "Labile (kdi = 0.107 /h)",  "kn",        0.69
+  "Labile (kdi = 0.107 /h)",  "k_nuclear_import",        0.69
 ) |>
   dplyr::mutate(parameter = factor(parameter, levels = names(param_map))) |>
   dplyr::left_join(sens_df, by = c("kdi_case", "parameter")) |>

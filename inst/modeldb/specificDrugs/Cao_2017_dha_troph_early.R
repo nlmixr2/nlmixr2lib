@@ -90,19 +90,19 @@ Cao_2017_dha_troph_early <- function() {
     # (SE 0.2249; model-based 95% CI 0.7882-1.6698). Half-life of the
     # unstressed state ln(2)/lambda = 0.56 h (Table 1 parenthetical).
 
-    alpha <- fixed(5.7434)
+    kkill_max_stress <- fixed(5.7434)
     label("Maximum achievable killing rate alpha (1/h)")
     # Cao 2017 Table 1, Early trophozoite stage: alpha = 5.7434 /h
     # (SE 0.7460; model-based 95% CI 4.2813-7.2054). Largest alpha across
     # all four stages, indicating that early-trophozoite parasites are the
     # most susceptible to DHA killing at saturating stress (Fig 4B).
 
-    beta1 <- fixed(317.64)
+    slope_kc_stress <- fixed(317.64)
     label("Stress-dependent Kc slope beta1 (nM)")
     # Cao 2017 Table 1, Early trophozoite stage: beta1 = 317.64 nM
     # (SE 86.143; model-based 95% CI 148.80-486.48).
 
-    beta2 <- fixed(39.570)
+    kc50_stationary <- fixed(39.570)
     label("Stationary half-maximal killing concentration beta2 (nM)")
     # Cao 2017 Table 1, Early trophozoite stage: beta2 = 39.570 nM
     # (SE 4.6038; model-based 95% CI 30.546-48.593). beta2 = Kc(S = 1)
@@ -164,8 +164,8 @@ Cao_2017_dha_troph_early <- function() {
     # =====================================================================
     # 3. Stress-modulated kmax and Kc (paper eq 7 and 8).
     # =====================================================================
-    kmax <- alpha * stress
-    Kc   <- beta1 * (1 - stress) + beta2
+    kmax <- kkill_max_stress * stress
+    Kc   <- slope_kc_stress * (1 - stress) + kc50_stationary
 
     # =====================================================================
     # 4. Killing rate (paper eq 5).

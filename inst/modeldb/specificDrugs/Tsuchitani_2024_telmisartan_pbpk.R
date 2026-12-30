@@ -698,7 +698,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Fraction of luminal microbiota in the caecum (unitless)")                                       # Table S4 Fdegfeces caecum 0.500
     f_degfeces_colon <- fixed(0.500)
     label("Fraction of luminal microbiota in the colon (unitless)")                                        # Table S4 Fdegfeces colon 0.500
-    lk_bile <- fixed(log(0.605))
+    lktr_bile <- fixed(log(0.605))
     label("Transit rate constant through the three-compartment bile chain (1/h)")                          # Table S5 kbile 0.605
     lkfeces_duodenum <- fixed(log(5.12))
     label("Transit rate constant out of the duodenal lumen (1/h)")                                         # Table S5 kfeces duodenum 5.12
@@ -779,7 +779,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     pc_muscle <- exp(lpc_muscle)
     pc_skin <- exp(lpc_skin)
     pc_gut <- exp(lpc_gut)
-    k_bile <- exp(lk_bile)
+    ktr_bile <- exp(lktr_bile)
     kfeces_duodenum <- exp(lkfeces_duodenum)
     kfeces_jejunum <- exp(lkfeces_jejunum)
     kfeces_ileum <- exp(lkfeces_ileum)
@@ -1035,14 +1035,14 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     d/dt(int_liver5_gluc) <- 1 / v_int_seg * (ugt5 - glu_out5)              # Data S1 y11G
 
     # Telmisartan bile chain (three transit compartments, amounts).
-    d/dt(ehc1) <- pgp_bile - k_bile * ehc1                                  # Data S1 y18
-    d/dt(ehc2) <- k_bile * (ehc1 - ehc2)                                    # Data S1 y19
-    d/dt(ehc3) <- k_bile * (ehc2 - ehc3)                                    # Data S1 y20
+    d/dt(ehc1) <- pgp_bile - ktr_bile * ehc1                                  # Data S1 y18
+    d/dt(ehc2) <- ktr_bile * (ehc1 - ehc2)                                    # Data S1 y19
+    d/dt(ehc3) <- ktr_bile * (ehc2 - ehc3)                                    # Data S1 y20
 
     # Tel-GLU bile chain (three transit compartments, amounts).
-    d/dt(ehc1_gluc) <- glu_bile_in - k_bile * ehc1_gluc                     # Data S1 y18G
-    d/dt(ehc2_gluc) <- k_bile * (ehc1_gluc - ehc2_gluc)                     # Data S1 y19G
-    d/dt(ehc3_gluc) <- k_bile * (ehc2_gluc - ehc3_gluc)                     # Data S1 y20G
+    d/dt(ehc1_gluc) <- glu_bile_in - ktr_bile * ehc1_gluc                     # Data S1 y18G
+    d/dt(ehc2_gluc) <- ktr_bile * (ehc1_gluc - ehc2_gluc)                     # Data S1 y19G
+    d/dt(ehc3_gluc) <- ktr_bile * (ehc2_gluc - ehc3_gluc)                     # Data S1 y20G
 
     # Small-intestinal lumen, three segments. Each receives bile (the
     # duodenum only), transit from the preceding segment, P-gp efflux
@@ -1051,7 +1051,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # loses drug to transit and to enterocyte uptake. The oral dose
     # enters here.
     d/dt(duodenum_lumen) <- 1 / v_duodenum_lumen *
-      (k_bile * ehc3 -
+      (ktr_bile * ehc3 -
          (alpha_transit * kfeces_duodenum * v_duodenum_lumen +
             lumen_ratio * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
          fu_gut * (vmax_pgp_ent * f_dif_duodenum / (km_pgp + fu_gut * duodenum_ent) +
@@ -1079,7 +1079,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # enterocyte secretion, loses it to transit and microbial
     # deconjugation.
     d/dt(duodenum_lumen_gluc) <- 1 / v_duodenum_lumen *
-      (k_bile * ehc3_gluc -
+      (ktr_bile * ehc3_gluc -
          alpha_transit * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen_gluc -
          duodenum_lumen_gluc * cl_deg_feces * f_degfeces_duodenum +
          fu_gut_gluc * duodenum_ent_gluc * cl_glu_ent * f_gluent_duodenum)  # Data S1 y12G

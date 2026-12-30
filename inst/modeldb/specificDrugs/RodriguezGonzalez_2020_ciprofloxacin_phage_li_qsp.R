@@ -118,7 +118,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
     # --- Phage infection (LI model), burst size, and decay (Table 2) ---
     k_adsorption_phage <- fixed(5.4e-8)
     label("Linear phage adsorption rate in LI model phi (g/(PFU*h))") # Table 2 LI model 'phi' = 5.4e-8 (g/PFU) h^-1; simLIR.m p.phi = 5.4e-8
-    beta <- fixed(100)
+    n_burst <- fixed(100)
     label("Phage burst size beta (unitless)") # Table 2 'beta' = 100; lirODE.m uses p.beta = 100 directly in dP/dt
     kdecay_phage <- fixed(0.07)
     label("Phage decay rate omega (1/h)") # Table 2 'omega' = 0.07 h^-1; simLIR.m p.w = 0.07
@@ -128,7 +128,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
     label("Immune killing rate parameter epsilon (g/(h*cell))") # Table 2 'epsilon' = 8.2e-8 g/(h*cell); simLIR.m p.ep = 8.2e-8
     kd_imm <- fixed(4.1e7)
     label("Bacterial density at half-maximal immune killing efficiency KD (CFU/g)") # Table 2 'KD' = 4.1e7 CFU/g; simLIR.m p.Kd = 4.1e7
-    alpha <- fixed(0.97)
+    kgrow_immune <- fixed(0.97)
     label("Maximum growth rate of innate immune response alpha (1/h)") # Table 2 'alpha' = 0.97 h^-1; simLIR.m p.a = 0.97
     tsmax_immune <- fixed(2.4e7)
     label("Maximum capacity of innate immune response KI (cell/g)") # Table 2 'KI' = 2.4e7 cell/g; LIR_WT.m Ki = 2.4e7
@@ -181,8 +181,8 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
     # Eqs. 1-5 (lirODE.m)
     d/dt(bact_p) <- growth_p * (1 - mu1) + mu2 * growth_a - imm_kill * bp - bp * fp
     d/dt(bact_a) <- growth_a * (1 - mu2) + mu1 * growth_p - imm_kill * ba - ab_kill * ba
-    d/dt(phage) <- beta * bp * fp - kdecay_phage * ph
-    d/dt(immune) <- alpha * im * (1 - im / tsmax_immune) * (bact_total / (bact_total + ec50_activation_immune))
+    d/dt(phage) <- n_burst * bp * fp - kdecay_phage * ph
+    d/dt(immune) <- kgrow_immune * im * (1 - im / tsmax_immune) * (bact_total / (bact_total + ec50_activation_immune))
     d/dt(central) <- -kel * ab
 
     Cc <- ab

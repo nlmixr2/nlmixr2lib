@@ -104,7 +104,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     lv_lymph <- fixed(log(1.60)); label("Lymph volume Vlymph (mL)") # Table 2: Vlymph = 1.60 mL (fixed)
     lq_lymph <- fixed(log(0.12)); label("Total lymph flow rate L (mL/h)") # Table 2: L = 0.12 mL/hr (fixed)
     sigma_l <- fixed(0.20); label("Lymphatic capillary reflection coefficient sigma_L (unitless)") # Table 2: sigma_L = 0.20 (fixed)
-    kp <- fixed(0.8); label("Available fraction of ISF for IgG distribution Kp (unitless)") # Methods Step I text: Kp = .8
+    f_isf_available <- fixed(0.8); label("Available fraction of ISF for IgG distribution Kp (unitless)") # Methods Step I text: Kp = .8
 
     # ---- Serum mAb elimination and distribution (Table 2) ----
     lvmax_healthy <- log(3.39); label("Serum mAb elimination capacity Vmax, non-IBD mice (pmol/h)") # Table 2: Vmax,nonIBD = 3.39 pmol/hr (RSE 13.5%)
@@ -162,8 +162,8 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
 
     # Tissue volumes and lymph flows (Methods Step I-II): the colon is carved
     # out of the leaky tissue, Vleaky = 0.35*ISF*Kp - Vcolon, Lleaky = 2/3*L - Lcolon.
-    vtight <- 0.65 * visf * kp
-    vleaky <- 0.35 * visf * kp - vcolon
+    vtight <- 0.65 * visf * f_isf_available
+    vleaky <- 0.35 * visf * f_isf_available - vcolon
     lymphflow_tight <- q_lymph / 3
     lymphflow_leaky <- 2 * q_lymph / 3 - lymphflow_colon
     vcolon_seg <- 0.5 * vcolon

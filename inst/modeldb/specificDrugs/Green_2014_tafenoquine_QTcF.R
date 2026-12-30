@@ -25,7 +25,6 @@ Green_2014_tafenoquine_QTcF <- function() {
     sep = " "
   )
   vignette <- "Green_2014_tafenoquine_QTcF"
-  paper_specific_parameters <- c("acrophase_8h")
   units <- list(
     time = "h",
     dosing = "n/a (no dose events; drug exposure enters as covariate concentrations)",
@@ -110,11 +109,11 @@ Green_2014_tafenoquine_QTcF <- function() {
     # series), Green 2014 Supplementary Appendix S1: AMP * cos[(2*pi/n)*(t - PS)].
     amp_8h <- 4.2
     label("Amplitude of the 8-hour circadian cosine (ms)") # Table 3 'Amplitude 8 h' = 4.2 ms (RSE 3.5%)
-    acrophase_8h <- -10.1
+    tacro3 <- -10.1
     label("Phase shift (peak time) of the 8-hour circadian cosine (h)") # Table 3 'tmax 8 h' = -10.1 h (RSE 0.4%)
     amp_24h <- 4.0
     label("Amplitude of the 24-hour circadian cosine (ms)") # Table 3 'Amplitude 24 h' = 4.0 ms (RSE 4.1%)
-    acrophase_24h <- -4.5
+    tacro1 <- -4.5
     label("Phase shift (peak time) of the 24-hour circadian cosine (h)") # Table 3 'tmax 24 h' = -4.5 h (RSE 3.2%)
 
     # Direct linear drug effect: one slope per drug, ms per (ug/mL).
@@ -131,9 +130,9 @@ Green_2014_tafenoquine_QTcF <- function() {
     # wide) refutes; a 13.9 ms additive SD reproduces it. variance = value^2.
     etarbase ~ 193.21 # Table 3 IIV '%CV (baseline)' = 13.9 -> 13.9^2 ms^2 (additive SD 13.9 ms)
     etaamp_8h ~ 0.81 # Table 3 IIV '%CV (amplitude 8 h)' = 0.9 -> 0.9^2 ms^2
-    etaacrophase_8h ~ 0.16 # Table 3 IIV '%CV (tmax 8 h)' = 0.4 -> 0.4^2 h^2
+    etatacro3 ~ 0.16 # Table 3 IIV '%CV (tmax 8 h)' = 0.4 -> 0.4^2 h^2
     etaamp_24h ~ 2.56 # Table 3 IIV '%CV (amplitude 24 h)' = 1.6 -> 1.6^2 ms^2
-    etaacrophase_24h ~ 1.44 # Table 3 IIV '%CV (tmax 24 h)' = 1.2 -> 1.2^2 h^2
+    etatacro1 ~ 1.44 # Table 3 IIV '%CV (tmax 24 h)' = 1.2 -> 1.2^2 h^2
     etaslope_moxifloxacin ~ 9.0 # Table 3 IIV '%CV (moxifloxacin slope)' = 3.0 -> 3.0^2 (ms per ug/mL)^2
 
     # Residual error: additive, ms.
@@ -149,11 +148,11 @@ Green_2014_tafenoquine_QTcF <- function() {
     # Circadian placebo: an 8-hour plus a 24-hour cosine. Acrophases are
     # negative; additive IIV needs no sign constraint.
     amp_8h_i <- amp_8h + etaamp_8h
-    acrophase_8h_i <- acrophase_8h + etaacrophase_8h
+    tacro3_i <- tacro3 + etatacro3
     amp_24h_i <- amp_24h + etaamp_24h
-    acrophase_24h_i <- acrophase_24h + etaacrophase_24h
-    circ_8h <- amp_8h_i * cos(2 * pi * (t - acrophase_8h_i) / 8)
-    circ_24h <- amp_24h_i * cos(2 * pi * (t - acrophase_24h_i) / 24)
+    tacro1_i <- tacro1 + etatacro1
+    circ_8h <- amp_8h_i * cos(2 * pi * (t - tacro3_i) / 8)
+    circ_24h <- amp_24h_i * cos(2 * pi * (t - tacro1_i) / 24)
 
     # Direct linear drug effect. Slopes are ms per (ug/mL); the covariate
     # concentrations are ng/mL, hence the /1000 conversion.

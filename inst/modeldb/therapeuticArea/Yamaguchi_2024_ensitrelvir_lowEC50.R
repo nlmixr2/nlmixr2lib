@@ -257,7 +257,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     label("Loss rate of productively infected cells delta (1/day)") # Table S1: delta = 0.0266 /day (fixed)
     lkia <- fixed(log(9.32e4))
     label("In-activation rate of infectious virus kia (1/day)") # Table S1 prints 0.0932; resolved to 9.32e4 /day via Ref 17 NONMEM code (see Yamaguchi_2024_covid19_viral_dynamics)
-    lc <- fixed(log(3.92))
+    lkel_virus <- fixed(log(3.92))
     label("Clearance rate of infectious and non-infectious virus c (1/day)") # Table S1: c = 3.92 /day (fixed; promoted by the drug effect below)
     limmpow <- fixed(log(0.295))
     label("Immune-effect power exponent, unvaccinated (unitless)") # Table S1: theta_unvaccinated = 0.295 (fixed)
@@ -335,7 +335,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     p <- exp(lp + etalp)
     delta <- exp(ldelta)
     kia <- exp(lkia)
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)
     dF <- exp(ldF)
     target0 <- exp(ltarget0)
@@ -348,7 +348,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     # maximum effect emaxi applies at T_SYMPTOM_ONSET = 0 and decays with delay.
     drugeff <- emaxi * (fu * Cc) / (ec50 + fu * Cc) *
       exp(teff * T_SYMPTOM_ONSET)
-    ceff <- c * (1 + drugeff)
+    ceff <- kel_virus * (1 + drugeff)
 
     # Equations 1-6 (per day); c is replaced by the drug-promoted clearance
     # ceff for both virus species. The immune-effector production coefficient

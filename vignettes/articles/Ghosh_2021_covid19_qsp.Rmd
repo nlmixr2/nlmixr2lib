@@ -76,7 +76,7 @@ check for audit.
 | `R0`, `Rc` | Eq. 2 / Eq. 7 | Eq. 2 / Eq. 7 | unitless | Theorem 1 (Eq. 2); Model with Antiviral Treatment (Eq. 7) |
 | `lbeta` ($\beta$, est.) | `1.7505e-6` | `5.561e-7` | mL/(copies*day) | Model Validation Using Real Data |
 | `lk1` ($k_1$, est.) | `379` | `128` | 1/day | Model Validation Using Real Data; Table 1 |
-| `lp2` ($p_2$, est.) | `0.2805` | `0.9403` | mL/(cells*day) | Model Validation Using Real Data; Table 1 |
+| `lk_neutralization_cytokine` ($p_2$, est.) | `0.2805` | `0.9403` | mL/(cells*day) | Model Validation Using Real Data; Table 1 |
 | `lp3` ($p_3$, est.) | `0.0316` | `0.0057` | mL/(molecules*day) | Model Validation Using Real Data; Table 1 |
 | `lmu3` ($\mu_3$, est.) | `0.8108` | `0.99` | 1/day | Model Validation Using Real Data; Table 1 |
 | `lpi_h` ($\Pi$) | `4e3` | `4e3` | cells/mL/day | Table 1 [41] |
@@ -203,7 +203,7 @@ mod_subcrit <- mod_a |>
     lbeta = log(2e-8),
     lk1 = log(500),
     lmu3 = log(0.9),
-    lp2 = log(0.001),
+    lk_neutralization_cytokine = log(0.001),
     lp3 = log(0.05)
   )
 sim_subcrit <- rxode2::rxSolve(mod_subcrit, ev_ss, rtol = 1e-10, atol = 1e-12) |>
@@ -472,7 +472,7 @@ mod_avg <- mod_a |>
   ini(
     lbeta = log((1.7505e-6 + 5.561e-7) / 2),
     lk1 = log((379 + 128) / 2),
-    lp2 = log((0.2805 + 0.9403) / 2),
+    lk_neutralization_cytokine = log((0.2805 + 0.9403) / 2),
     lp3 = log((0.0316 + 0.0057) / 2),
     lmu3 = log((0.8108 + 0.99) / 2)
   )

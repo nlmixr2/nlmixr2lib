@@ -69,6 +69,8 @@ Agyeman_2022_covid19_rtcl_neant <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_target_cell_initial")
+
   ini({
     lrbase <- log(1.3e8)
     label("Viral load at symptom onset V(0) (copies/mL)") # Table S3, rTCL column: V(0) = 1.3 x 10^8 copies/ml (RSE 2%)
@@ -78,7 +80,7 @@ Agyeman_2022_covid19_rtcl_neant <- function() {
     label("Overall viral elimination rate delta (1/day)") # Table S3, rTCL column: delta = 0.80 1/day (RSE 16.1%)
     lgamma <- fixed(log(1))
     label("Maximum rate constant for viral replication gamma (1/day)") # Table S3, rTCL column: gamma = 1 (fixed)
-    f0 <- fixed(1)
+    f_target_cell_initial <- fixed(1)
     label("Fraction of target cells remaining at time zero f(0) (unitless)") # Table S3 footnote: f(0) = 1 (for rTCL)
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
@@ -102,7 +104,7 @@ Agyeman_2022_covid19_rtcl_neant <- function() {
     # Equation 2
     d/dt(target) <- -beta * target * virus
     d/dt(virus) <- gamma * target * virus - delta * virus
-    target(0) <- f0
+    target(0) <- f_target_cell_initial
     virus(0) <- rbase
 
     log10_viral_load <- log10(virus)

@@ -97,7 +97,7 @@ tibble::tribble(
 
 The per-mg metabolism rate is in nmol/min/mg microsomal protein, the
 concentrations in uM (= nmol/mL), and time in minutes. Multiplying the per-mg
-rate by the microsomal protein concentration `cmic` (mg/mL) turns it into a
+rate by the microsomal protein concentration `prot_inc` (mg/mL) turns it into a
 concentration rate:
 
 ```{r units-table, echo = FALSE}
@@ -109,7 +109,7 @@ tibble::tribble(
   "clint2_bap, clint2_dbc", "mL/min/mg", "linear intrinsic clearance of the non-saturable arm",
   "ki_dbc_bap, ki_bap_dbc", "uM",        "competitive inhibition constants",
   "rate_bap, rate_dbc", "nmol/min/mg",   "per-mg disappearance rate (Eq. 4)",
-  "cmic",             "mg/mL",           "microsomal protein concentration",
+  "prot_inc",             "mg/mL",           "microsomal protein concentration",
   "d/dt(bap)",        "uM/min",          "cmic * rate = (mg/mL)(nmol/min/mg) = nmol/mL/min"
 ) |>
   knitr::kable(caption = "Units of every symbol in the ODE system.")
@@ -389,8 +389,8 @@ tibble::tibble(
   competitor; the fitted Eq. 4 model reproduces the direction and rough magnitude
   (about 45% and 57% respectively) but is a fit to these data, not an exact
   reproduction of them.
-- **Microsomal protein concentration is an incubation condition.** `cmic` is
+- **Microsomal protein concentration is an incubation condition.** `prot_inc` is
   fixed at the 2.0 mg/mL used in the assays (Methods 2.2); the per-mg kinetic
   constants are independent of it, so a user studying a different microsomal
-  density can override `cmic` without changing the fitted parameters.
+  density can override `prot_inc` without changing the fitted parameters.
 ```

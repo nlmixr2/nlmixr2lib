@@ -72,7 +72,7 @@ Brekkan_2018_omalizumab <- function() {
     lvc_complex <- log(3.63); label("Central volume of the omalizumab-IgE complex; source: 3630 mL (L)") # Supplement Table 1A, VCOMP
     lksyn <- log(0.158 * 24); label("Zero-order IgE synthesis rate; source: 0.158 nmol/h (nmol/day)") # Supplement Table 1A, ksyn
     lkd0 <- log(1.07); label("Equilibrium dissociation constant when total omalizumab equals total IgE; source: 0.00107 nmol/mL (nM)") # Supplement Table 1A, Kd0
-    alpha <- 0.157; label("Exponent scaling Kd by the ratio of total omalizumab to total IgE (unitless)") # Supplement Table 1A, alpha
+    pow_kd_omalizumab_ige_ratio <- 0.157; label("Exponent scaling Kd by the ratio of total omalizumab to total IgE (unitless)") # Supplement Table 1A, alpha
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Supplement Appendix 1 footnote b:
@@ -151,7 +151,7 @@ Brekkan_2018_omalizumab <- function() {
     #    At t = 0 there is no drug, so the ratio and hence Kd are 0 and no
     #    complex forms.
     # ------------------------------------------------------------------
-    kd <- kd0 * (central / target_total)^alpha
+    kd <- kd0 * (central / target_total)^pow_kd_omalizumab_ige_ratio
 
     # ------------------------------------------------------------------
     # 3. Equilibrium-binding solution for the complex amount

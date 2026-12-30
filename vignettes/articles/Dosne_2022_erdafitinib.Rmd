@@ -95,7 +95,7 @@ The per-parameter provenance is recorded inline in
 | `expSd`, `expSd_Cc_unbound` | `0.272`, `0.0764` | FDA Review Table 127: RUV total 27.2%, free 7.64% (log-additive) |
 | `rbase` (`[PO4]0`) | `3.08` mg/dL | FDA Review Table 130 (p. 226) & Dosne 2022 Results (RSE 1.4%) |
 | `lslope` (`m`) | `log(0.869)` mg/dL/(ng/mL) | FDA Review Table 130, 0.869 (RSE 5.5%) |
-| `gamma` | `0.860` | FDA Review Table 130 & Dosne 2022 Results, 0.860 (RSE 4.7%) |
+| `pow_erdafitinib_phosphate` | `0.860` | FDA Review Table 130 & Dosne 2022 Results, 0.860 (RSE 4.7%) |
 | `lke0` (`ke0`) | `log(0.0199)` 1/h | FDA Review Table 130, 0.0199 1/h (RSE 2.9%; t1/2 ~ 34.5 h in paper) |
 | `lktol` (`kin`) | `log(0.000102)` 1/h | FDA Review Table 130, 0.000102 1/h (RSE 1.5%) |
 | `cov_sexf_rbase` (`theta_SEX`) | `0.124` | FDA Review Table 130 & Dosne 2022 Results, +12.4% (RSE 14.8%) |

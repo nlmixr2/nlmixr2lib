@@ -183,7 +183,7 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     # (lsigma_pfs, lmu_pfs) and back-transformed inside model().
     # =========================================================================
 
-    lsigma_pfs <- log(0.999)
+    lsd_log_time_pfs <- log(0.999)
     label("Scale parameter sigma of the log-normal PFS hazard distribution (unitless)") # Gao 2021 Table 2, row 'sigma' = 0.999 (SE 4.1%, bootstrap median 0.997, 95% CI 0.921-1.083)
 
     lmu_pfs <- log(2.96)
@@ -237,7 +237,7 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     # 1. Study-arm log-normal parameters (Eqs. 6 and 11).
     #    CONMED_ANTINEO_NONE = 0 for combination therapy (reference),
     #    CONMED_ANTINEO_NONE = 1 for monotherapy.
-    sigma_pfs <- exp(lsigma_pfs + eta_study_lsigma_pfs)
+    sd_log_time_pfs <- exp(lsd_log_time_pfs + eta_study_lsigma_pfs)
     mu_pfs <- exp(lmu_pfs + eta_study_lmu_pfs) * (1 + cov_mono_mu_pfs * CONMED_ANTINEO_NONE)
 
     # 2. Study-arm median PFS in months (log-normal median = exp(mu)).
@@ -248,10 +248,10 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     #    cumulative hazard H(t). The 1e-6 offset keeps log(t) finite at t = 0
     #    where S(0) = 1.
     t_pos <- t + 1e-6
-    z_pfs <- (log(t_pos) - mu_pfs) / sigma_pfs
+    z_pfs <- (log(t_pos) - mu_pfs) / sd_log_time_pfs
     prob_pfs <- 1 - pnorm(z_pfs)
 
-    pdf_pfs <- exp(-0.5 * z_pfs * z_pfs) / (t_pos * sigma_pfs * sqrt(2 * pi))
+    pdf_pfs <- exp(-0.5 * z_pfs * z_pfs) / (t_pos * sd_log_time_pfs * sqrt(2 * pi))
     hazard_pfs <- pdf_pfs / (prob_pfs + 1e-30)
     cumhazard_pfs <- -log(prob_pfs + 1e-30)
 

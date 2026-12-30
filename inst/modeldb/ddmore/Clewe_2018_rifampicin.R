@@ -151,7 +151,7 @@ Clewe_2018_rifampicin <- function() {
     ksf     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
     ksn     <- fixed(0.186)        ; label("First-order S-to-N transfer rate kSN (1/day)")                                                    # .mod $THETA(5) FIX
     kns     <- fixed(0.123 / 100)  ; label("First-order N-to-S transfer rate kNS (1/day)")                                                    # .mod $THETA(6)/100 FIX
-    f0      <- fixed(209 * 1000)   ; label("Initial F (fast-multiplying) bacterial number F0 (CFU/mL)")                                     # .mod $THETA(7)*1000 FIX
+    rbase_fbugs      <- fixed(209 * 1000)   ; label("Initial F (fast-multiplying) bacterial number F0 (CFU/mL)")                                     # .mod $THETA(7)*1000 FIX
     rbase_sbugs      <- fixed(324 * 1000)   ; label("Initial S (slow-multiplying) bacterial number S0 (CFU/mL)")                                     # .mod $THETA(8)*1000 FIX
 
     # ---- CONMED_INH_CC (H) exposure-response (FIXED from mono-data fit) ----
@@ -331,7 +331,7 @@ Clewe_2018_rifampicin <- function() {
     # scalar covariates CONMED_RIF_CC / CONMED_INH_CC / CONMED_EMB_CC; the observable bacterial outputs
     # are unchanged.
     # ====================================================================
-    Fbugs(0) <- f0
+    Fbugs(0) <- rbase_fbugs
     Sbugs(0) <- rbase_sbugs
     Nbugs(0) <- 1e-5         # .mod $PK A_0(3) = 0.00001
     aron(0)  <- 0            # .mod $PK A_0(5) = 0

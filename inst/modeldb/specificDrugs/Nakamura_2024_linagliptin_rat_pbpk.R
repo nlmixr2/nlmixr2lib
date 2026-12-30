@@ -575,7 +575,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     lkp_skin_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kps_calc = 0.726
     lkp_spleen_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpspl_calc = 1.366512
     lkp_thymus_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpthy_calc = 1.188825
-    fgut <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S1 rat physiological parameter fgut = 0.232
+    fu_enterocyte <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S1 rat physiological parameter fgut = 0.232
     fu_alb <- fixed(0.225); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S1 rat physiological parameter fupAlb = 0.225
     lkmpgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S1 rat physiological parameter KmPgp = 187000
     bpr <- fixed(0.691); label("Blood-to-plasma concentration ratio (unitless)")  # Table S1 rat physiological parameter RB = 0.691
@@ -777,7 +777,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   
   Qmucosal*Alung/Vl/Kpl*bpr -
   Qmucosal*Amucosal_blood/Vmucosal_blood +
-  fgut*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte -
+  fu_enterocyte*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte -
   (fu_alb/bpr)*PSdifentBE*Amucosal_blood/Vmucosal_blood
   
   d/dt(AsDPP4c_mucosal_blood) <- +kon*AsDPP4f_mucosal_blood*Amucosal_blood/Vmucosal_blood/bpr*fu_alb -
@@ -793,11 +793,11 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   koff*AtDPP4c_mucosal_blood
   
   # Enterocyte
-  d/dt(Aenterocyte) <- -fgut*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte +
+  d/dt(Aenterocyte) <- -fu_enterocyte*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte +
   (fu_alb/bpr)*PSdifentBE*Amucosal_blood/Vmucosal_blood +
   LR*PSdifentBE*Aintestinal_lumen/Vintestinal_lumen -
-  fgut*VmaxPgp/(KmPgp+fgut*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte -
-  fgut*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
+  fu_enterocyte*VmaxPgp/(KmPgp+fu_enterocyte*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte -
+  fu_enterocyte*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
   
   # Intestinal Lumen
   d/dt(Aintestinal_lumen) <- -kon*AtDPP4f_intestinal_lumen*Aintestinal_lumen/Vintestinal_lumen +
@@ -806,8 +806,8 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   kbile*Aehc -
   gi_motility_factor*kfeces*Aintestinal_lumen -
   LR*PSdifentBE*Aintestinal_lumen/Vintestinal_lumen +
-  fgut*VmaxPgp/(KmPgp+fgut*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte +
-  fgut*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
+  fu_enterocyte*VmaxPgp/(KmPgp+fu_enterocyte*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte +
+  fu_enterocyte*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
   
   d/dt(AtDPP4c_intestinal_lumen) <- +kon*AtDPP4f_intestinal_lumen*Aintestinal_lumen/Vintestinal_lumen -
   koff*AtDPP4c_intestinal_lumen

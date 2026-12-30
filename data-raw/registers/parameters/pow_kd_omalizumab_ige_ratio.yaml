@@ -1,0 +1,12 @@
+names:
+- pow_kd_omalizumab_ige_ratio
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  pow_kd_omalizumab_ige_ratio: Exponent of the total omalizumab to total IgE ratio on the apparent Kd.
+example_models:
+- Brekkan_2018_omalizumab.R
+- Hayashi_2007_omalizumab.R
+- Lowe_2009_omalizumab.R
+gloss: 'exponent of the omalizumab:IgE ratio on Kd'
+section: Parameters shared within one model lineage

@@ -88,7 +88,7 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     label("Fraction of maraviroc unbound in the recombinant CYP3A4 incubation at 0.63 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'; Table 1 'fu (mic)'
 
     # --- Assay design ---
-    cyp_inc <- fixed(10)
+    conc_cyp_incubation <- fixed(10)
     label("CYP3A4 concentration of the kinetic incubation (pmol/mL)") # Results, 'Kinetics of maraviroc N-dealkylation by rCYP3A4'
 
     # --- Residual error ---
@@ -132,8 +132,8 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     #    uL/(mL*min); both need the factor 1/1000 to reach uM/min and 1/min
     #    respectively.
     rate_uk408027 <- vmax_cyp3a4 * maraviroc / (km_cyp3a4 + maraviroc) *
-      cyp_inc / 1000
-    rate_other <- clint_other * maraviroc * cyp_inc / 1000
+      conc_cyp_incubation / 1000
+    rate_other <- clint_other * maraviroc * conc_cyp_incubation / 1000
 
     d/dt(maraviroc) <- -(rate_uk408027 + rate_other)
     d/dt(uk408027) <- rate_uk408027

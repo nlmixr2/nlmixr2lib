@@ -143,7 +143,7 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     cov_bact_ptt_log10cfu_psurv_exp <- 1.320; label("Exponent for the quantitative bacteremia effect (unitless)")              # Table S2 theta2 = 1.320 (95% CI 0.534, 2.11)
     llambda_death <- -2.240; label("Intercept of log Weibull death rate lambda (1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
     cov_bact_ptt_log10cfu_lambda_death <- 0.171;  label("Slope of log10(PTT bacteremia) on log Weibull death rate; 1/(log10 CFU) (not stated)") # Table S2 lambda1 = 0.171 (95% CI 0.166, 0.226)
-    alpha   <- 2.830;  label("Weibull shape parameter (unitless)")                                    # Table S2 alpha = 2.830 (95% CI 2.52, 3.18)
+    alfa_haz   <- 2.830;  label("Weibull shape parameter (unitless)")                                    # Table S2 alpha = 2.830 (95% CI 2.52, 3.18)
   })
 
   model({
@@ -190,7 +190,7 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     #    which is the quantity the paper's dose-response figures and ED50
     #    / ED90 statements refer to.
     # ------------------------------------------------------------------
-    sur <- psurv + (1 - psurv) * exp(-(lambda * t)^alpha)
+    sur <- psurv + (1 - psurv) * exp(-(lambda * t)^alfa_haz)
 
     # Cumulative hazard of the mixture, for users who want to drive a
     # time-to-event simulation from this model.

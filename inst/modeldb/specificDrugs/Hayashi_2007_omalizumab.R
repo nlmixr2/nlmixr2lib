@@ -81,7 +81,7 @@ Hayashi_2007_omalizumab <- function() {
     cov_wt_vc      <-  0.658;  label("Power exponent of body weight on V_X/f (unitless)")      # Hayashi 2007 Table 3
     cov_immunoglobulin_e_cl_ige <- -0.281;  label("Power exponent of baseline IgE on CL_E/f (unitless)")    # Hayashi 2007 Table 3
     cov_immunoglobulin_e_p_ige  <-  0.657;  label("Power exponent of baseline IgE on P_E/f (unitless)")     # Hayashi 2007 Table 3
-    alpha        <-  0.157;  label("Concentration-dependence exponent on Kd (unitless)")     # Hayashi 2007 Table 3
+    pow_kd_omalizumab_ige_ratio        <-  0.157;  label("Concentration-dependence exponent on Kd (unitless)")     # Hayashi 2007 Table 3
 
     # IIV - log-normal; omega^2 = log(CV^2 + 1) for log-normal parameters.
     # ka     CV 39.9% -> log(1 + 0.399^2) = 0.14773
@@ -139,7 +139,7 @@ Hayashi_2007_omalizumab <- function() {
     #    where the non-integer power is NaN.
     # ------------------------------------------------------------------
     ratio_pos <- max(central / target_total, 0)
-    kd <- kd0 * ratio_pos^alpha
+    kd <- kd0 * ratio_pos^pow_kd_omalizumab_ige_ratio
 
     # ------------------------------------------------------------------
     # 3. Equilibrium-binding solution for the complex amount X_C.

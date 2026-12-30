@@ -60,7 +60,8 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     "logitt_symptom_onset",
     "molmass",
     "t0",
-    "vzero"
+    "vzero",
+    "pow_dose_k_plasma_peripheral"
   )
 
   units <- list(
@@ -234,7 +235,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     label("Plasma elimination rate kCL (1/day)") # Table S1: kCL_pop = 19.039 /day
     lk_plasma_peripheral <- fixed(log(324.14))
     label("Dose coefficient of the plasma-to-peripheral rate kPL, evaluated at 1 mg (1/day)") # Table S1 (800 mg row): kPL1 = 324.14; kPL = kPL1*Dose^alpha
-    alpha <- fixed(-1.01304)
+    pow_dose_k_plasma_peripheral <- fixed(-1.01304)
     label("Dose exponent of the plasma-to-peripheral rate alpha (unitless)") # Table S1: alpha = -1.013
     lv_plasma <- fixed(log(133944))
     label("Apparent plasma volume Vol (mL)") # Table S1: Vol_pop = 133944 mL
@@ -306,7 +307,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     k_plasma_peripheral <- exp(lk_plasma_peripheral)
     v_plasma <- exp(lv_plasma)
     # Dose-dependent plasma-to-peripheral rate (Supplemental Table 1)
-    kpl <- k_plasma_peripheral * DOSE_MOLNUPIRAVIR_MG^alpha
+    kpl <- k_plasma_peripheral * DOSE_MOLNUPIRAVIR_MG^pow_dose_k_plasma_peripheral
 
     # Plasma concentration in uMol; convert amount (mg) in vol (mL) with the
     # molar mass (deposit: conc = central*1e6/Vol/MolMass)

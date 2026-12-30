@@ -1,16 +1,11 @@
 names:
 - lkc50
+- kc50
 type: paper-named-param
 role: Log of the drug concentration at which a saturable cell-kill rate reaches half
   its maximum.
 source_aliases:
 - alias: KC50
-  note: '`KC50`, `kc50`, `C50`.'
-  from: header
-- alias: kc50
-  note: '`KC50`, `kc50`, `C50`.'
-  from: header
-- alias: C50
   note: '`KC50`, `kc50`, `C50`.'
   from: header
 example_models:

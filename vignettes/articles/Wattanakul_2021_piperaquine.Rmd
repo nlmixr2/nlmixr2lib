@@ -75,7 +75,7 @@ collects them.
 | `expSd` | sqrt(0.114) | Table 2 sigma (read as a variance, see Assumptions) |
 | `ninoc`, `fsur` | 1,800 parasites, 0.05 | Methods 'P. falciparum parasite growth model'; Table 3 FSUR; NONMEM `A_0(7) = 1800*FSURV` |
 | `ltpc` (TPC) | 38.8 h | Table 3 |
-| `kmat`, `krup` | 2 1/h each | Table 3 |
+| `kmat_parasite`, `krup` | 2 1/h each | Table 3 |
 | `tsq_delay` | 9.74 h (TSQ = 29.14 h) | NONMEM `$THETA` 4 and `MMI2`; Table 3 TSQ = 29.1 h |
 | `fsq` (FSQ) | 0.90 | Table 3 (90 %) |
 | `lpmr` (PMRLC) | 15.7 | Table 3 |

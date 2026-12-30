@@ -178,19 +178,19 @@ Mullauer_2012_verapamil_rat <- function() {
     # Vbr2 was set to 2 mL (total volume of a rat brain, ref [38]).
     lvbr1 <- log(0.132);       label("Central brain compartment (brain_csf) volume Vbr1 (mL)")                                # Table 4 rat WB: Vbr1 = 0.132 mL (RSE 11.3%)
     lvbr2 <- fixed(log(2));    label("Peripheral brain compartment (brain_deep) volume Vbr2, total rat brain volume (mL)")    # Table 4 rat WB & Results: Vbr2 = 2 mL (total rat brain volume, ref [38])
-    lqin  <- log(5.62);        label("BBB influx clearance central to brain_csf Qin (mL/min)")                                # Table 4 rat WB: Qin = 5.62 mL/min (RSE 12.5%)
-    lqout <- log(3.60);        label("BBB efflux clearance brain_csf to central Qout (mL/min)")                               # Table 4 rat WB: Qout = 3.60 mL/min (RSE 12.5%)
+    lcl_brain_influx  <- log(5.62);        label("BBB influx clearance central to brain_csf Qin (mL/min)")                                # Table 4 rat WB: Qin = 5.62 mL/min (RSE 12.5%)
+    lcl_brain_efflux <- log(3.60);        label("BBB efflux clearance brain_csf to central Qout (mL/min)")                               # Table 4 rat WB: Qout = 3.60 mL/min (RSE 12.5%)
     lq_brain_csf_deep  <- log(0.115);       label("Inter-compartmental brain clearance brain_csf to brain_deep Qbr (mL/min)")              # Table 4 rat WB: Qbr = 0.115 mL/min (RSE 3.05%)
 
     # Covariate effects (Table 4, Rat WB column; multiplicative theta^cov
     # form in Equations 5a, 5b, and 6 stored on the log scale).
     cov_dis_postse_pilocarpine_vbr1 <- log(1.84)
     label("Log fractional change in Vbr1 for 48-h post pilocarpine-SE rats; theta = 1.84 (unitless)")                         # Table 4 rat WB & Eq. 6: EffSE = 1.84 (RSE 11.7%)
-    cov_conmed_tariquidar_qout <- log(0.161)
+    cov_conmed_tariquidar_cl_brain_efflux <- log(0.161)
     label("Log fractional change in Qout with 3 mg/kg tariquidar; theta = 0.161 (unitless)")                                  # Table 4 rat WB & Eq. 5a: Efftariquidar (3 mg/kg) = 0.161 (RSE 4.16%)
-    cov_dose_high_qout <- log(0.135)
+    cov_dose_high_cl_brain_efflux <- log(0.135)
     label("Log fractional change in Qout with 15 mg/kg tariquidar; theta = 0.135 (unitless)")                                 # Table 4 rat WB & Eq. 5b: Efftariquidar (15 mg/kg) = 0.135 (RSE 6.94%)
-    cov_occ_qout <- log(1.33)
+    cov_occ_cl_brain_efflux <- log(1.33)
     label("Log fractional change in tariquidar-inhibited Qout on post-inhibition scan 2; theta = 1.33 (unitless)")            # Table 4 rat WB & Eq. 5a/5b: Effscan = 1.33 (RSE 5.67%)
 
     # Inter-animal variability (Table 3, Rat plasma column).
@@ -224,11 +224,11 @@ Mullauer_2012_verapamil_rat <- function() {
 
     vbr1 <- exp(lvbr1 + cov_dis_postse_pilocarpine_vbr1 * DIS_POSTSE_PILOCARPINE)
     vbr2 <- exp(lvbr2)
-    qin  <- exp(lqin)
-    qout <- exp(lqout +
-                cov_conmed_tariquidar_qout * tar3 +
-                cov_dose_high_qout * tar15 +
-                cov_occ_qout * CONMED_TARIQUIDAR * scan2)
+    cl_brain_influx  <- exp(lcl_brain_influx)
+    cl_brain_efflux <- exp(lcl_brain_efflux +
+                cov_conmed_tariquidar_cl_brain_efflux * tar3 +
+                cov_dose_high_cl_brain_efflux * tar15 +
+                cov_occ_cl_brain_efflux * CONMED_TARIQUIDAR * scan2)
     qbr  <- exp(lq_brain_csf_deep)
 
     # 3. Concentrations driving ODE mass-transfer fluxes (kBq/mL)
@@ -240,12 +240,12 @@ Mullauer_2012_verapamil_rat <- function() {
     d/dt(central)     <- -cl   * cpl -
                           q    * (cpl - peripheral1 / vp) -
                           q2   * (cpl - peripheral2 / vp2) -
-                          qin  * cpl +
-                          qout * cbr1
+                          cl_brain_influx  * cpl +
+                          cl_brain_efflux * cbr1
     d/dt(peripheral1) <-  q    * (cpl - peripheral1 / vp)
     d/dt(peripheral2) <-  q2   * (cpl - peripheral2 / vp2)
-    d/dt(brain_csf)   <-  qin  * cpl -
-                          qout * cbr1 -
+    d/dt(brain_csf)   <-  cl_brain_influx  * cpl -
+                          cl_brain_efflux * cbr1 -
                           qbr  * (cbr1 - cbr2)
     d/dt(brain_deep)  <-  qbr  * (cbr1 - cbr2)
 

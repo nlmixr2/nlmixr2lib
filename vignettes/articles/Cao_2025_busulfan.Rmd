@@ -94,7 +94,7 @@ below collects them.
 | `lq` (Q) | 8.16 L/h | Table 2; Text S2 `$THETA(3)` |
 | `lvp` (Vp) | 16.1 L | Table 2; Text S2 `$THETA(4)` |
 | `ffat_cl` | 0.905 | Table 2; Text S2 `$THETA(5)` |
-| `ffat_vc` | 0.687 | Table 2; Text S2 `$THETA(6)` |
+| `ffat_v` | 0.687 | Table 2; Text S2 `$THETA(6)` |
 | `tm50_mat` | 45.0 weeks | Table 2; Text S2 `$THETA(7)` |
 | `hill_mat` | 1.11 | Table 2; Text S2 `$THETA(8)` |
 | `sdep_gsh` | 0.00259 L/mg (fixed) | Table 2; Text S2 `$THETA(9)`; value carried from Langenhorst 2020 |

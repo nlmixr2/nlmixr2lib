@@ -90,7 +90,7 @@ Vasalou_2023_dendriticNanoparticle_dog <- function() {
     # KDL and KDS are held at the mouse values: "the dissociation constants
     # in liver and spleen, KDL and KDS, were considered constant across
     # species" (text under Eq 24; Table 4 prints "= mouse").
-    kdl      <- fixed(0.59915)       ; label("Dissociation constant in liver KDL (ng/mL)")              # S3 KDL (mouse value, constant across species); Table 4 = "= mouse"
+    kd_liver      <- fixed(0.59915)       ; label("Dissociation constant in liver KDL (ng/mL)")              # S3 KDL (mouse value, constant across species); Table 4 = "= mouse"
     kns_liver       <- fixed(1.31)          ; label("Non-specific binding in liver PL (unitless)")             # S3 parameters(35); Eq 24: 0.75973 * 1.7301; Table 4 = 1.3
     bmaxs    <- fixed(217.84)        ; label("Max binding capacity in spleen BmaxS (ng/mL)")            # S3 parameters(36); Eq 24: 125.91 * 1.7301; Table 4 = 217.8
     kds      <- fixed(0.63238)       ; label("Dissociation constant in spleen KDS (ng/mL)")             # S3 KDS (mouse value, constant across species); Table 4 = "= mouse"
@@ -150,7 +150,7 @@ Vasalou_2023_dendriticNanoparticle_dog <- function() {
 
     # Saturable tissue/blood partition coefficients of the released API
     # (paper Eqs 12 and 13; S3 File KPL / KPS).
-    kbl <- bmaxl / (cb_rel + kdl) + kns_liver
+    kbl <- bmaxl / (cb_rel + kd_liver) + kns_liver
     kbs <- bmaxs / (cb_rel + kds) + ps
 
     # ==================================================================

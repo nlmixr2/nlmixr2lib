@@ -101,9 +101,9 @@ solve is compared against its own conservation law (pure numerical integration
 error), the bound is tight.
 
 ```{r conservation}
-solve_one <- function(mod, tmax = 120, n = 1000, ...) {
+solve_one <- function(mod, tmax = 120, monomers_per_nucleus = 1000, ...) {
   pars <- c(...)
-  ev <- et(seq(0, tmax, length.out = n))
+  ev <- et(seq(0, tmax, length.out = monomers_per_nucleus))
   s <- rxSolve(mod, ev, params = pars, returnType = "data.frame")
   s
 }

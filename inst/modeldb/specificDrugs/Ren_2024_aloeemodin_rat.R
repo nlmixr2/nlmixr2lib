@@ -206,17 +206,7 @@ Ren_2024_aloeemodin_rat <- function() {
     "slow_rhein",
     "blood_rhein"
   )
-  paper_specific_parameters <- c(
-    "bprae",
-    "bprrh",
-    "cell_dl",
-    "kmag1",
-    "kmag2",
-    "kmag3",
-    "kmrh",
-    "mppgl",
-    "vls9"
-  )
+  paper_specific_parameters <- c("bprae", "bprrh", "cell_dl", "kmag1", "kmag2", "kmag3", "kmrh", "vls9")
 
   population <- list(
     species = "rat (Sprague-Dawley, male)",
@@ -311,7 +301,7 @@ Ren_2024_aloeemodin_rat <- function() {
     label("Aloe-emodin oral absorption rate constant, GI lumen to liver (1/h)") # SI code, ka = 0.21 (pkCSM Log Papp QSAR)
     fa <- fixed(0.26)
     label("Aloe-emodin oral fraction of dose absorbed (unitless)") # SI code, Fa = 0.26 (pkCSM Log Papp QSAR)
-    kb <- fixed(1)
+    kbile <- fixed(1)
     label("Aloe-emodin biliary excretion rate constant (1/h)") # SI code, kb = 1 (assumed)
     gfr <- fixed(5.2)
     label("Glomerular filtration rate; per kg body weight (mL/min/kg)") # SI code, GF = 5.2 (rat)
@@ -428,7 +418,7 @@ Ren_2024_aloeemodin_rat <- function() {
     rAEG1 <- VmaxAG1 * CVLAE / (kmag1 + CVLAE)
     rAEG2 <- VmaxAG2 * CVLAE / (kmag2 + CVLAE)
     rAEG3 <- VmaxAG3 * CVLAE / (kmag3 + CVLAE)
-    rBile <- kb * liver
+    rBile <- kbile * liver
     rGFae <- GFR * CVKAE
     rRHcl <- CLintRH * CVLRH
     rGFrh <- GFR * CVKRH

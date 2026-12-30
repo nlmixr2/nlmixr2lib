@@ -182,7 +182,7 @@ Verscheijden_2019_ibuprofen_pbpk <- function() {
     # relation 10^(1.115*logP-1.35), which reproduces the Simcyp paracetamol
     # value to four digits).
     logp <- fixed(3.97); label("Ibuprofen log10 octanol:water partition coefficient (unitless)") # S2 Table, logP = 3.97
-    logpvo <- fixed(3.07655); label("Ibuprofen log10 olive oil:water partition coefficient (unitless)") # Poulin-Theil 10^(1.115*3.97-1.35); Simcyp relation
+    logp_olive_oil <- fixed(3.07655); label("Ibuprofen log10 olive oil:water partition coefficient (unitless)") # Poulin-Theil 10^(1.115*3.97-1.35); Simcyp relation
     pka <- fixed(4.91); label("Ibuprofen acidic pKa (unitless)") # S2 Table, pKa = 4.91 (monoprotic acid)
     ep <- fixed(1); label("Ibuprofen erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 1 (no value reported)
     bp_fu <- fixed(1); label("Ibuprofen blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S2 Table, BP = 1
@@ -474,7 +474,7 @@ Verscheijden_2019_ibuprofen_pbpk <- function() {
     # tissue:plasma albumin ratio (0.037 adipose, ..., 0.086 liver).
     # =====================================================================
     pow <- 10^logp
-    povo <- 10^logpvo
+    povo <- 10^logp_olive_oil
     xa74 <- 1 + 10^(7.4 - pka)
     hsa <- (33.746 + 1.1287 * log10(365 * AGE)) * (1 - adult) + 45 * adult
     kapr <- ((1 / fu_brain_blood) - 1 - ((pow * fnl_pl + (0.3 * pow + 0.7) * fnp_pl) / xa74)) * (1 / hsa)

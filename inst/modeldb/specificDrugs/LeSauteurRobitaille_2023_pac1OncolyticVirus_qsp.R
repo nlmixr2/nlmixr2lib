@@ -88,7 +88,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "trail_homeostatic",
     "trail_receptor_total",
     "vpac",
-    "k_quiescent_g1"
+    "k_quiescent_g1",
+    "k_contact_phagocyte_tumor"
   )
 
   # oral PAC-1; the virus is set through the solve's initial conditions.
@@ -221,14 +222,14 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     #     vaccinia arm). ---
     kappa <- fixed(0.054) ; label("Virion infection rate (1/day)")                 # Supp Table 1 kappa = 0.054, 'Jenner et al.'
     delta <- fixed(2.48)  ; label("Infected-cell lysis rate (1/day)")              # Supp Table 1 delta = 2.48, 'Jenner et al.'
-    alpha <- fixed(1.12)  ; label("Virion burst size (virions/cell)")              # Supp Table 1 alpha = 1.12, 'Jenner et al.'
+    n_burst <- fixed(1.12)  ; label("Virion burst size (virions/cell)")              # Supp Table 1 alpha = 1.12, 'Jenner et al.'
     kdecay_virion <- fixed(40.3)  ; label("Virion decay rate (1/day)")                     # Supp Table 1 omega = 40.3, 'Jenner et al.'
     etahalf <- fixed(0.51); label("Virion half-effect concentration (virions)")    # Supp Table 1 eta_1/2 = 0.51, 'Jenner et al.'
 
     # --- Innate immune layer (Supp Table 1; Jenner 2021). The phagocyte state
     #     is in 10^10 cells (Jenner 2021 Table TS1), so kcp is used as the
     #     tabulated numeric value. ---
-    kp <- fixed(9.23)      ; label("Phagocyte-tumour cell contact rate (1/day)")             # Supp Table 1 kp = 9.23, 'Jenner et al.'
+    k_contact_phagocyte_tumor <- fixed(9.23)      ; label("Phagocyte-tumour cell contact rate (1/day)")             # Supp Table 1 kp = 9.23, 'Jenner et al.'
     kq <- fixed(0.064)     ; label("Phagocyte digestion constant, quiescent cells (unitless)")          # Supp Table 1 kQ = 0.064, 'Jenner et al.'
     ks <- fixed(0.064)     ; label("Phagocyte digestion constant, cycling cells (unitless)")            # Supp Table 1 ks = 0.064, 'Jenner et al.' (kq = ks)
     psihalf <- fixed(0.00011) ; label("Cytokine production half-effect (10^10 cells/day)")   # Supp Table 1 Psi_1/2 = 0.00011, 'Jenner et al.'
@@ -287,8 +288,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     inf_rate <- kappa * virus / (etahalf + virus)
 
     # Innate immune phagocytosis pressures, Eqs 9-10.
-    psi_q <- kp * phagocyte / (1 + kq * quiescent)
-    psi_g <- kp * phagocyte / (1 + ks * g1)
+    psi_q <- k_contact_phagocyte_tumor * phagocyte / (1 + kq * quiescent)
+    psi_g <- k_contact_phagocyte_tumor * phagocyte / (1 + ks * g1)
     # Total immune pressure, Eq 12.
     psi_total <- psi_g * (g1 + n_active) + psi_q * quiescent
     # Cytokine production, Eq 11 (rho = 1).
@@ -330,7 +331,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # each infection consumes one virion; lysis releases alpha virions.
     # ===================================================================
     d/dt(infected) <- inf_rate * (g1 + n_active) - delta * infected
-    d/dt(virus) <- alpha * delta * infected - kdecay_virion * virus -
+    d/dt(virus) <- n_burst * delta * infected - kdecay_virion * virus -
       inf_rate * (g1 + n_active)
 
     # ===================================================================

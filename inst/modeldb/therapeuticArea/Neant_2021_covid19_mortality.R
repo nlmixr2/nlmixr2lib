@@ -210,7 +210,7 @@ Neant_2021_covid19_mortality <- function() {
     # reference model k = 4 d^-1, c = 10 d^-1).
     lk_eclipse_infected <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Methods / Fig. S7: reference model k = 4 1/day
-    lc <- fixed(log(10))
+    lkel_virus <- fixed(log(10))
     label("Virion clearance rate c (1/day)") # Methods: c fixed to 10 1/day
     ldf <- fixed(log(0.4))
     label("Immune-effector decay rate df (1/day)") # Methods: df fixed to 0.4 1/day
@@ -257,7 +257,7 @@ Neant_2021_covid19_mortality <- function() {
     ec50_kill_effector <- exp(lec50_kill_effector)
     Tinf <- exp(lTinf + etalTinf)
     k_eclipse_infected <- exp(lk_eclipse_infected)
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
     dfimm <- exp(ldf)
 
     # Only the product p*T0 is identifiable; recover p with T0 fixed.
@@ -269,8 +269,8 @@ Neant_2021_covid19_mortality <- function() {
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - k_eclipse_infected * eclipse
     d/dt(infected) <- k_eclipse_infected * eclipse - delta * infected - phi * immune / (immune + ec50_kill_effector) * infected
-    d/dt(virus) <- f_virus_infectious * p * infected - c * virus
-    d/dt(virus_ni) <- (1 - f_virus_infectious) * p * infected - c * virus_ni
+    d/dt(virus) <- f_virus_infectious * p * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - f_virus_infectious) * p * infected - kel_virus * virus_ni
     # Equation 3: immune effector stimulated by infected cells, decays at df.
     d/dt(immune) <- infected - dfimm * immune
 

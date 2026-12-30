@@ -85,7 +85,7 @@ sheet and row. The origins are summarised below.
 | Model element | Count | Source location |
 |---|---|---|
 | Compartment volumes (`Vc`, `Vc_PL`, `Vp_ADC`, `Vp_PL`, `Vp_lap`, `Vp_pyr`, `V_cap`, `V_met`, `Cell`) | 9 | Supplementary Table S1, sheet **Compartments** |
-| Initial conditions (`dar0`, `cells0`, `E1_0` ... `BTK_0`, `PTEN`) | 21 | Supplementary Table S1, sheet **Species** |
+| Initial conditions (`mdar`, `cells0`, `E1_0` ... `BTK_0`, `PTEN`) | 21 | Supplementary Table S1, sheet **Species** |
 | Rate constants, Hill constants, weights, partition coefficients, growth / death rates | 160 | Supplementary Table S1, sheet **Parameters** |
 | Reaction fluxes `v1`-`v79` | 79 | Supplementary Table S1, sheet **Reactions**, column *Fluxes* |
 | ODE system | 54 | Supplementary Table S1, sheet **Equations** |

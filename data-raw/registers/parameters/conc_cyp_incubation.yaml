@@ -1,0 +1,13 @@
+names:
+- conc_cyp_incubation
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  conc_cyp_incubation: Recombinant CYP enzyme concentration of an in vitro kinetic incubation (pmol CYP/mL).
+example_models:
+- Hyland_2008_maraviroc_hlm.R
+- Hyland_2008_maraviroc_rcyp3a4.R
+- Lootens_2022_aflatoxinB1_rcyp1a2.R
+- Lootens_2022_aflatoxinB1_rcyp3a4.R
+gloss: CYP concentration in the incubation
+section: Parameters shared within one model lineage

@@ -60,7 +60,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     "is_unencapsulated",
     "slope_uptake_passive",
     "vmax_uptake",
-    "k_uptake",
+    "kuptake_tumor_cell",
     "slope_efflux",
     "ke_cl",
     "khp",
@@ -76,7 +76,8 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     "vpb",
     "v_tumor_plasma",
     "flag_thermosensitive_liposome",
-    "k_tissue_central"
+    "k_tissue_central",
+    "k_central_tissue"
   )
   units <- list(
     time = "h",
@@ -153,7 +154,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     label("Permeability-surface-area product for liposomes (1/h)") # Supporting-Information table PLS = 6.8e-5 s^-1 * 3600 = 0.2448 1/h (main-text Table 1 prints 4e-6 s^-1; the SI 'complete list' value is used, see vignette)
     fpv_t <- fixed(970.4)
     label("Tumor plasma flow per tumor plasma volume Fpv (1/h)") # Fpv = w0/BV = (108 mL/100 mL/min)/0.06678 = 16.17 1/min * 60 = 970.4 1/h
-    kp <- fixed(33.84)
+    k_central_tissue <- fixed(33.84)
     label("Transfer rate constant systemic plasma to lumped tissue (1/h)") # SI table kp = 9.4e-3 s^-1 * 3600 = 33.84 1/h
     k_tissue_central <- fixed(0.2539)
     label("Transfer rate constant lumped tissue to systemic plasma (1/h)") # SI table kt = 7.052e-5 s^-1 * 3600 = 0.2539 1/h
@@ -172,7 +173,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     label("Cellular uptake: passive-diffusion coefficient k1ci (unitless)") # SI table k1ci = 2.257 (El-Kareh 2005)
     vmax_uptake <- fixed(0.0452)
     label("Cellular uptake: saturable active-transport capacity k2ci (ug/mL)") # SI table k2ci = 0.0452 kg/m^3 = 0.0452 ug/mL (El-Kareh 2005)
-    k_uptake <- fixed(1.010)
+    kuptake_tumor_cell <- fixed(1.010)
     label("Cellular uptake: overall rate constant k3ci (1/h)") # SI table k3ci = 2.806e-4 s^-1 * 3600 = 1.010 1/h (El-Kareh 2005)
     km_uptake <- fixed(5.29e-4)
     label("Cellular uptake: Michaelis constant Kici (ug/mL)") # SI table Kici = 5.29e-4 kg/m^3 = 5.29e-4 ug/mL (El-Kareh 2005)
@@ -218,7 +219,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     rrel_sys <- rrel_base_sys + heat * rrel_heat_sys
 
     # El-Kareh two-mechanism cellular uptake flux (Eq 6), ug/mL/h.
-    uptake <- k_uptake * (slope_uptake_passive * tumor_ees + vmax_uptake * tumor_ees / (km_uptake + tumor_ees) - slope_efflux * tumor_cell)
+    uptake <- kuptake_tumor_cell * (slope_uptake_passive * tumor_ees + vmax_uptake * tumor_ees / (km_uptake + tumor_ees) - slope_efflux * tumor_cell)
 
     # --- Liposome-encapsulated DOX. ------------------------------------
     # Systemic plasma (Eq 1 for TSL; Eq 2 for Stealth via tsl = 0). The
@@ -247,9 +248,9 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # clearance, exchange with lumped tissue, release at body temperature.
     d/dt(central) <-
       (v_tumor_plasma / vpb) * fpv_t * (tumor_plasma - central) -
-      ke_cl * central - kp * central + k_tissue_central * tissue + lipo_central * rrel_sys
+      ke_cl * central - k_central_tissue * central + k_tissue_central * tissue + lipo_central * rrel_sys
     # Lumped body tissue (Eq 10).
-    d/dt(tissue) <- kp * central - k_tissue_central * tissue
+    d/dt(tissue) <- k_central_tissue * central - k_tissue_central * tissue
     # Heart tissue (Eq 11), the cardiac-toxicity marker.
     d/dt(heart) <- kph * central - khp * heart
 

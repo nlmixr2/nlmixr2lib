@@ -57,7 +57,7 @@ Netterberg_2018_breast_cancer_FN_tte_prechemo <- function() {
     lh0   <- log(5.70e-3); label("Log baseline FN hazard h0 (1/h)")               # Netterberg 2018 Table 2 prior-to-chemo h0 = 5.70e-3 (RSE 31%)
 
     # ----- Log-linear age effect (Eq. 3a) -----
-    beta1 <- 0.0754;        label("Log-linear effect of (AGE - 54) on FN hazard (1/year)")  # Netterberg 2018 Table 2 prior-to-chemo beta1 = 0.0754 (RSE 40%)
+    cov_age_haz <- 0.0754;        label("Log-linear effect of (AGE - 54) on FN hazard (1/year)")  # Netterberg 2018 Table 2 prior-to-chemo beta1 = 0.0754 (RSE 40%)
 
     # No IIV, no residual error: parametric TTE is fit by exact likelihood with
     # no $OMEGA / $SIGMA estimated in the source NONMEM run. Forward simulation
@@ -68,7 +68,7 @@ Netterberg_2018_breast_cancer_FN_tte_prechemo <- function() {
     # Hazard delay: 0 until 84 h (3.5 days). The Heaviside-style switch keeps
     # the integral well-behaved at the boundary.
     h0    <- exp(lh0)
-    haz_raw <- h0 * exp(beta1 * (AGE - 54))
+    haz_raw <- h0 * exp(cov_age_haz * (AGE - 54))
     hazard  <- ifelse(t < 84, 0, haz_raw)
 
     d/dt(cumhaz) <- hazard

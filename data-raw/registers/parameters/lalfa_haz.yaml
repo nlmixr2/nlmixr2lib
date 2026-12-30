@@ -1,5 +1,6 @@
 names:
 - lalfa_haz
+- alfa_haz
 type: paper-named-param
 role: Log of the shape parameter of a Weibull time-to-event or dropout hazard.
 source_aliases:

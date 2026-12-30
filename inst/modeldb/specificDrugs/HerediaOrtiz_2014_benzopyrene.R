@@ -127,7 +127,7 @@ HerediaOrtiz_2014_benzopyrene <- function() {
     # 'The elimination rate from the body (kb) was equal to 198.26e-3 h-1'. This
     # lumps metabolism of BaP to 3-OHBaP and onward clearance; body half-life is
     # log(2)/kb ~ 3.5 h.
-    kb <- fixed(0.19826)
+    kel <- fixed(0.19826)
     label("Whole-body elimination rate constant of BaP as 3-OHBaP (1/h)") # Results: kb = 198.26e-3 /h
 
     # ---- Route-specific urinary recovery fractions (Results) -----------------
@@ -150,17 +150,17 @@ HerediaOrtiz_2014_benzopyrene <- function() {
     d/dt(depot_inh) <- -ka_inh * depot_inh # Eq. 30: dA_inh/dt = -ka_inh*A_inh + D_inh(t)
     d/dt(depot_der) <- -ka_der * depot_der # Eq. 28: dA_der/dt = -ka_der*A_der + D_der(t)
 
-    d/dt(body_inh) <- ka_inh * depot_inh - kb * body_inh # inhalation share of Eq. 31
-    d/dt(body_der) <- ka_der * depot_der - kb * body_der # dermal share of Eq. 31
+    d/dt(body_inh) <- ka_inh * depot_inh - kel * body_inh # inhalation share of Eq. 31
+    d/dt(body_der) <- ka_der * depot_der - kel * body_der # dermal share of Eq. 31
 
     # Urine accumulates 3-OHBaP from each route's body burden at its own alpha.
     d/dt(urine) <-
-      falpha_inh * kb * body_inh + falpha_der * kb * body_der # Eq. 32: dU/dt = alpha*kb*B
+      falpha_inh * kel * body_inh + falpha_der * kel * body_der # Eq. 32: dU/dt = alpha*kb*B
 
     # Observables. Total whole-body BaP burden (sum of the route shares, i.e.
     # Eq. 31's B) and the instantaneous urinary 3-OHBaP appearance rate, which is
     # proportional to the measured urinary 3-OHBaP concentration in a void.
     body <- body_inh + body_der
-    ohbap_urine_rate <- falpha_inh * kb * body_inh + falpha_der * kb * body_der
+    ohbap_urine_rate <- falpha_inh * kel * body_inh + falpha_der * kel * body_der
   })
 }

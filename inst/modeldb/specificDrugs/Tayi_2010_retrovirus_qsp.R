@@ -70,7 +70,8 @@ Tayi_2010_retrovirus_qsp <- function() {
     "use_ctmax",
     "visc_m",
     "vm_init",
-    "lk_binding_vector"
+    "lk_binding_vector",
+    "lk_nuclear_import"
   )
 
   # Protocol settings (g_force, h_vcm, vm_init, cf_init, t_exp, use_ctmax) are
@@ -281,7 +282,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     # Calculated kinetic parameters -- Tayi 2010 Table I (p. 206) and
     # Eq. 23 (p. 202), derived from K562 doubling time td = 20.8 h.
     # ==================================================================
-    lkn <- fixed(log(0.067))
+    lk_nuclear_import <- fixed(log(0.067))
     label("Oncovirus nuclear import rate constant, kn = ln(2)/(td/2) with td = 20.8 h (1/h)") # Table I p. 206 & Eq. 23 p. 202
     lkgrow <- fixed(log(0.033))
     label("Target K562 cell exponential growth rate constant, mu = ln(2)/td with td = 20.8 h (1/h)") # Table I p. 206
@@ -328,7 +329,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     k_binding_vector <- exp(lk_binding_vector)
     kdeg_intracellular_vector <- exp(lkdeg_intracellular_vector)
     tau_traff <- exp(ltau_traff)
-    kn <- exp(lkn)
+    k_nuclear_import <- exp(lk_nuclear_import)
     kgrow <- exp(lkgrow)
     diam_v <- exp(ldiam_v)
     diff_v <- exp(ldiff_v)
@@ -433,7 +434,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     # Nuclear import gated by cytoplasmic trafficking time tau (11.2 h).
     # See vignette Assumptions and deviations for comparison against the
     # literal DDE notation Vc^(t-tau) / Cc^(t-tau) in Eqs. 5, 6, 9, 13, 14.
-    kn_eff <- ifelse(t >= tau_traff, kn, 0)
+    k_nuclear_import_eff <- ifelse(t >= tau_traff, k_nuclear_import, 0)
 
     # Target-cell population balances (Eqs. 4, 6, 14, pp. 197-199).
     d/dt(cells_uninfected) <- -k_binding_vector * cells_uninfected * vm_wall +
@@ -443,15 +444,15 @@ Tayi_2010_retrovirus_qsp <- function() {
     d/dt(cells_carrying) <- k_binding_vector * cells_uninfected * vm_wall -
       delta1 * kdeg_intracellular_vector * cells_carrying +
       (1 - delta2) * kgrow * cells_carrying -
-      kn_eff * cells_carrying
-    d/dt(cells_integrated) <- kn_eff * cells_carrying + kgrow * cells_integrated
+      k_nuclear_import_eff * cells_carrying
+    d/dt(cells_integrated) <- k_nuclear_import_eff * cells_carrying + kgrow * cells_integrated
 
     # Intracellular and integrated viral vector balances (Eqs. 5, 9, 13).
-    d/dt(vec_cyto) <- k_binding_vector * c_total * vm_wall - kdeg_intracellular_vector * vec_cyto - kn_eff * vec_cyto
+    d/dt(vec_cyto) <- k_binding_vector * c_total * vm_wall - kdeg_intracellular_vector * vec_cyto - k_nuclear_import_eff * vec_cyto
     d/dt(vec_cyto_unint) <- k_binding_vector * (cells_uninfected + cells_carrying) * vm_wall -
       kdeg_intracellular_vector * vec_cyto_unint -
-      kn_eff * nv * cells_carrying
-    d/dt(vec_integrated) <- kn_eff * vec_cyto + kgrow * vec_integrated
+      k_nuclear_import_eff * nv * cells_carrying
+    d/dt(vec_integrated) <- k_nuclear_import_eff * vec_cyto + kgrow * vec_integrated
 
     # Initial cell and intracellular-vector conditions (Eqs. 15 and 24).
     cells_uninfected(0) <- cf_init

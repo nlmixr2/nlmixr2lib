@@ -1,0 +1,11 @@
+names:
+- sf_adenosine
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  sf_adenosine: Scaling factor from total intratumoural to effective extracellular adenosine.
+example_models:
+- Voronova_2021_imaradenant_mouse_qsp.R
+- vandenMaagdenberg_2025_a2ar_tme_qsp.R
+gloss: adenosine scaling factor
+section: Parameters shared within one model lineage

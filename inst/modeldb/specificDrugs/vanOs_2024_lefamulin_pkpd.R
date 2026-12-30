@@ -44,13 +44,7 @@ vanOs_2024_lefamulin_pkpd <- function() {
     "bact_subcutis",
     "bact_muscle"
   )
-  paper_specific_parameters <- c(
-    "lqsub",
-    "lqsub_deep",
-    "pbmax",
-    "vsub",
-    "vsub_deep"
-  )
+  paper_specific_parameters <- c("lqsub", "lqsub_deep", "pbmax", "vsub", "vsub_deep", "pow_mic_ec50")
 
   compartmentData <- list(
     central = list(analyte = "lefamulin (unbound)", units = "mg", specimen = "plasma", verified = TRUE),
@@ -185,7 +179,7 @@ vanOs_2024_lefamulin_pkpd <- function() {
     emax  <- 1.19;  label("Maximum drug effect rate constant Emax (1/h)")                       # Table 3 (Lefamulin): Emax 1.19, %RSE 2.4
     ec50  <- 0.308; label("Unbound concentration at half-maximal effect at MIC 1 mg/L, EC50 (mg/L)") # Table 3 (Lefamulin): EC50 0.308, %RSE 6.3
     hill  <- 2.66;  label("Hill coefficient in the drug-effect equation (unitless)")            # Table 3 (Lefamulin): h 2.66, %RSE 4.5
-    gamma <- 0.712; label("Power exponent of the MIC-EC50 relationship (unitless)")             # Table 3 (Lefamulin): gamma 0.712, %RSE 3.9
+    pow_mic_ec50 <- 0.712; label("Power exponent of the MIC-EC50 relationship (unitless)")             # Table 3 (Lefamulin): gamma 0.712, %RSE 3.9
 
     # The in vitro zero-order drug degradation rate kdeg (Table 3: 0, fixed for
     # lefamulin) is an experimental-tube term and is not carried into this
@@ -253,7 +247,7 @@ vanOs_2024_lefamulin_pkpd <- function() {
 
     # ---- Bacterial kill (sigmoidal Emax; MIC on EC50 by power function) -----
     bmax <- 10^log10_cfumax
-    ec_eff <- ec50 * MIC^gamma
+    ec_eff <- ec50 * MIC^pow_mic_ec50
     kkill_p <- emax * Cc^hill / (ec_eff^hill + Cc^hill)
     kkill_s <- emax * Csub^hill / (ec_eff^hill + Csub^hill)
     kkill_m <- emax * Cmus^hill / (ec_eff^hill + Cmus^hill)

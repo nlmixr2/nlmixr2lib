@@ -123,8 +123,8 @@ Svensson_2016_rifampicin <- function() {
     # plasma concentration Cc = central / vc (in mg/L).
     # =========================================================================
     fg_on_off <- fixed(1.00)            ; label("Fractional inhibition of fast-multiplying growth when rifampicin Cc > 0; on/off (unitless)") # Svensson 2016 Table 2 FGon/off = 1.00 FIX (estimated close to 1 and then fixed)
-    lsdk      <- log(0.200)             ; label("Second-order slow-multiplying death rate SDk; estimated typical value (L/mg/day)")              # Svensson 2016 Table 2 SDk = 0.200 L/mg/day (RSE 41.6%, 95% CI 0.0854-0.390)
-    lndk      <- log(0.106)             ; label("Second-order nonmultiplying death rate NDk; estimated typical value (L/mg/day)")                # Svensson 2016 Table 2 NDk = 0.106 L/mg/day (RSE 19.0%, 95% CI 0.0643-0.188)
+    lkkill_slow_multiplying      <- log(0.200)             ; label("Second-order slow-multiplying death rate SDk; estimated typical value (L/mg/day)")              # Svensson 2016 Table 2 SDk = 0.200 L/mg/day (RSE 41.6%, 95% CI 0.0854-0.390)
+    lkkill_nonmultiplying      <- log(0.106)             ; label("Second-order nonmultiplying death rate NDk; estimated typical value (L/mg/day)")                # Svensson 2016 Table 2 NDk = 0.106 L/mg/day (RSE 19.0%, 95% CI 0.0643-0.188)
 
     # =========================================================================
     # IIV (Svensson 2016 Table 2 IIV row). Only Bmax carries IIV; the other
@@ -177,8 +177,8 @@ Svensson_2016_rifampicin <- function() {
     kns    <- exp(lkns)
     kfslin <- exp(lkfslin)
     bmax   <- exp(lbmax + etalbmax)
-    sdk    <- exp(lsdk)
-    ndk    <- exp(lndk)
+    kkill_slow_multiplying    <- exp(lkkill_slow_multiplying)
+    kkill_nonmultiplying    <- exp(lkkill_nonmultiplying)
 
     # --- 4. Time-dependent fast-to-slow transfer kFS(t) = kFSlin * t. The
     #        variable `t` is rxode2's elapsed simulation time in the model's
@@ -220,9 +220,9 @@ Svensson_2016_rifampicin <- function() {
     d/dt(fast) <- kgrow * fast * log(bmax / bact_total) * fg_inhib -
                   kfs * fast - kfn * fast + ksf * slow
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -
-                  sdk * Cc * slow
+                  kkill_slow_multiplying * Cc * slow
     d/dt(nonm) <- kfn * fast + ksn * slow - kns * nonm -
-                  ndk * Cc * nonm
+                  kkill_nonmultiplying * Cc * nonm
 
     # Initial bacterial loads at infection (t = 0). N0 = 0 is the standard
     # MTP initial condition (no nonmultiplying bacteria at the moment of

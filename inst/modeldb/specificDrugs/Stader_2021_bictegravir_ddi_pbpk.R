@@ -793,7 +793,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
       "fgp",
       "fabscolon",
       "lagtime",
-      "kpscalar",
+      "sfkp",
       "jin_all",
       "jin_adipose",
       "jin_muscle",
@@ -1730,7 +1730,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Victim drug: colonic absorption switch (1 on; 0 off) (unitless)") # bictegravir.m line 67: DRUG.FabsColon = 1.0
     lagtime <- fixed(0)
     label("Victim drug: dosing lag: an oral dose enters the stomach this long after its nominal time (h)") # bictegravir.m: not set (framework default 0)
-    kpscalar <- fixed(1)
+    sfkp <- fixed(1)
     label("Victim drug: global partition-coefficient scalar (unitless)") # bictegravir.m line 78: DRUG.KpScalarAll = 1.0
     jin_all <- fixed(0.7)
     label("Victim drug: cellular influx scalar for all tissues (unitless)") # bictegravir.m line 82: DRUG.JinScalarAll = 0.7
@@ -2776,42 +2776,42 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
       kpurbc <- ((bpr * hct) + (1 - 0.91 * hct)) / fu_plasma
       kaap <- (kpurbc - ((krio_rbc / krio_plasma) * 0.666) - ((logp * 0.17 + (0.3 * logp + 0.7) * 0.29) / krio_plasma)) *
         (krio_rbc / (0.44 * (krio_rbc - 1)))
-      kpu_lung <- abs((krio_660 * 0.463 / krio_plasma + 0.348 + kaap * 0.5 * (krio_660 - 1) / krio_plasma + (logp * 0.003 + (0.3 * logp + 0.7) * 0.009) / krio_plasma) * kpscalar)
-      kpu_adipose <- abs((krio_710 * 0.039 / krio_plasma + 0.141 + kaap * 0.4 * (krio_710 - 1) / krio_plasma + (logd * 0.79 + (0.3 * logd + 0.7) * 0.002) / krio_plasma) * kpscalar)
-      kpu_bone <- abs((krio_700 * 0.341 / krio_plasma + 0.098 + kaap * 0.67 * (krio_700 - 1) / krio_plasma + (logp * 0.074 + (0.3 * logp + 0.7) * 0.0011) / krio_plasma) * kpscalar)
-      kpu_brain <- abs((krio_710 * 0.678 / krio_plasma + 0.092 + kaap * 0.4 * (krio_710 - 1) / krio_plasma + (logp * 0.051 + (0.3 * logp + 0.7) * 0.0565) / krio_plasma) * kpscalar)
-      kpu_gonads <- abs((krio_700 * 0.561 / krio_plasma + 0.239 + kaap * 1.23 * (krio_700 - 1) / krio_plasma + (logp * 0.007 + (0.3 * logp + 0.7) * 0.0077) / krio_plasma) * kpscalar)
-      kpu_heart <- abs((krio_710 * 0.445 / krio_plasma + 0.313 + kaap * 3.07 * (krio_710 - 1) / krio_plasma + (logp * 0.015 + (0.3 * logp + 0.7) * 0.0166) / krio_plasma) * kpscalar)
-      kpu_kidney <- abs((krio_722 * 0.5 / krio_plasma + 0.283 + kaap * 2.48 * (krio_722 - 1) / krio_plasma + (logp * 0.0207 + (0.3 * logp + 0.7) * 0.0162) / krio_plasma) * kpscalar)
-      kpu_muscle <- abs((krio_700 * 0.669 / krio_plasma + 0.091 + kaap * 2.49 * (krio_700 - 1) / krio_plasma + (logp * 0.0238 + (0.3 * logp + 0.7) * 0.0072) / krio_plasma) * kpscalar)
-      kpu_skin <- abs((krio_700 * 0.0947 / krio_plasma + 0.623 + kaap * 1.32 * (krio_700 - 1) / krio_plasma + (logp * 0.0248 + (0.3 * logp + 0.7) * 0.0111) / krio_plasma) * kpscalar)
-      kpu_thymus <- abs((krio_700 * 0.626 / krio_plasma + 0.15 + kaap * 2.3 * (krio_700 - 1) / krio_plasma + (logp * 0.017 + (0.3 * logp + 0.7) * 0.0092) / krio_plasma) * kpscalar)
-      kpu_gut <- abs((krio_700 * 0.451 / krio_plasma + 0.267 + kaap * 2.84 * (krio_700 - 1) / krio_plasma + (logp * 0.0487 + (0.3 * logp + 0.7) * 0.0163) / krio_plasma) * kpscalar)
-      kpu_spleen <- abs((krio_700 * 0.58 / krio_plasma + 0.208 + kaap * 2.81 * (krio_700 - 1) / krio_plasma + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma) * kpscalar)
-      kpu_pancreas <- abs((krio_700 * 0.664 / krio_plasma + 0.12 + kaap * 1.67 * (krio_700 - 1) / krio_plasma + (logp * 0.041 + (0.3 * logp + 0.7) * 0.0093) / krio_plasma) * kpscalar)
-      kpu_liver <- abs((krio_723 * 0.586 / krio_plasma + 0.165 + kaap * 5.09 * (krio_723 - 1) / krio_plasma + (logp * 0.0348 + (0.3 * logp + 0.7) * 0.0252) / krio_plasma) * kpscalar)
-      kpu_lnode <- abs((krio_700 * 0.58 / krio_plasma + 0.208 + kaap * 2.81 * (krio_700 - 1) / krio_plasma + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma) * kpscalar)
-      kpu_other <- abs((krio_700 * fi_other / krio_plasma + fe_other + kaap * ap_other * (krio_700 - 1) / krio_plasma + (logp * fnl_other + (0.3 * logp + 0.7) * fnp_other) / krio_plasma) * kpscalar)
+      kpu_lung <- abs((krio_660 * 0.463 / krio_plasma + 0.348 + kaap * 0.5 * (krio_660 - 1) / krio_plasma + (logp * 0.003 + (0.3 * logp + 0.7) * 0.009) / krio_plasma) * sfkp)
+      kpu_adipose <- abs((krio_710 * 0.039 / krio_plasma + 0.141 + kaap * 0.4 * (krio_710 - 1) / krio_plasma + (logd * 0.79 + (0.3 * logd + 0.7) * 0.002) / krio_plasma) * sfkp)
+      kpu_bone <- abs((krio_700 * 0.341 / krio_plasma + 0.098 + kaap * 0.67 * (krio_700 - 1) / krio_plasma + (logp * 0.074 + (0.3 * logp + 0.7) * 0.0011) / krio_plasma) * sfkp)
+      kpu_brain <- abs((krio_710 * 0.678 / krio_plasma + 0.092 + kaap * 0.4 * (krio_710 - 1) / krio_plasma + (logp * 0.051 + (0.3 * logp + 0.7) * 0.0565) / krio_plasma) * sfkp)
+      kpu_gonads <- abs((krio_700 * 0.561 / krio_plasma + 0.239 + kaap * 1.23 * (krio_700 - 1) / krio_plasma + (logp * 0.007 + (0.3 * logp + 0.7) * 0.0077) / krio_plasma) * sfkp)
+      kpu_heart <- abs((krio_710 * 0.445 / krio_plasma + 0.313 + kaap * 3.07 * (krio_710 - 1) / krio_plasma + (logp * 0.015 + (0.3 * logp + 0.7) * 0.0166) / krio_plasma) * sfkp)
+      kpu_kidney <- abs((krio_722 * 0.5 / krio_plasma + 0.283 + kaap * 2.48 * (krio_722 - 1) / krio_plasma + (logp * 0.0207 + (0.3 * logp + 0.7) * 0.0162) / krio_plasma) * sfkp)
+      kpu_muscle <- abs((krio_700 * 0.669 / krio_plasma + 0.091 + kaap * 2.49 * (krio_700 - 1) / krio_plasma + (logp * 0.0238 + (0.3 * logp + 0.7) * 0.0072) / krio_plasma) * sfkp)
+      kpu_skin <- abs((krio_700 * 0.0947 / krio_plasma + 0.623 + kaap * 1.32 * (krio_700 - 1) / krio_plasma + (logp * 0.0248 + (0.3 * logp + 0.7) * 0.0111) / krio_plasma) * sfkp)
+      kpu_thymus <- abs((krio_700 * 0.626 / krio_plasma + 0.15 + kaap * 2.3 * (krio_700 - 1) / krio_plasma + (logp * 0.017 + (0.3 * logp + 0.7) * 0.0092) / krio_plasma) * sfkp)
+      kpu_gut <- abs((krio_700 * 0.451 / krio_plasma + 0.267 + kaap * 2.84 * (krio_700 - 1) / krio_plasma + (logp * 0.0487 + (0.3 * logp + 0.7) * 0.0163) / krio_plasma) * sfkp)
+      kpu_spleen <- abs((krio_700 * 0.58 / krio_plasma + 0.208 + kaap * 2.81 * (krio_700 - 1) / krio_plasma + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma) * sfkp)
+      kpu_pancreas <- abs((krio_700 * 0.664 / krio_plasma + 0.12 + kaap * 1.67 * (krio_700 - 1) / krio_plasma + (logp * 0.041 + (0.3 * logp + 0.7) * 0.0093) / krio_plasma) * sfkp)
+      kpu_liver <- abs((krio_723 * 0.586 / krio_plasma + 0.165 + kaap * 5.09 * (krio_723 - 1) / krio_plasma + (logp * 0.0348 + (0.3 * logp + 0.7) * 0.0252) / krio_plasma) * sfkp)
+      kpu_lnode <- abs((krio_700 * 0.58 / krio_plasma + 0.208 + kaap * 2.81 * (krio_700 - 1) / krio_plasma + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma) * sfkp)
+      kpu_other <- abs((krio_700 * fi_other / krio_plasma + fe_other + kaap * ap_other * (krio_700 - 1) / krio_plasma + (logp * fnl_other + (0.3 * logp + 0.7) * fnp_other) / krio_plasma) * sfkp)
     } else {
       # KaPR divides by DRUG.fup(d), a linear index that reads drug 1's fup
       # (fup_ref), not this drug's own (as run).
       kapr <- ((1 / fu_plasma_ref) - 1 - (logp * 0.35 + (0.3 * logp + 0.7) * 0.225) / krio_plasma) / prot
-      kpu_lung <- abs((krio_660 * 0.463 / krio_plasma + 0.348 + (logp * 0.003 + (0.3 * logp + 0.7) * 0.009) / krio_plasma + kapr * 0.212 * prot) * kpscalar)
-      kpu_adipose <- abs((krio_710 * 0.039 / krio_plasma + 0.141 + (logp * 0.79 + (0.3 * logp + 0.7) * 0.002) / krio_plasma + kapr * 0.021 * prot) * kpscalar)
-      kpu_bone <- abs((krio_700 * 0.341 / krio_plasma + 0.098 + (logp * 0.074 + (0.3 * logp + 0.7) * 0.0011) / krio_plasma + kapr * 0.1 * prot) * kpscalar)
-      kpu_brain <- abs((krio_710 * 0.678 / krio_plasma + 0.092 + (logp * 0.051 + (0.3 * logp + 0.7) * 0.0565) / krio_plasma + kapr * 0.048 * prot) * kpscalar)
-      kpu_gonads <- abs((krio_700 * 0.561 / krio_plasma + 0.239 + (logp * 0.007 + (0.3 * logp + 0.7) * 0.0077) / krio_plasma + kapr * 0.048 * prot) * kpscalar)
-      kpu_heart <- abs((krio_710 * 0.445 / krio_plasma + 0.313 + (logp * 0.015 + (0.3 * logp + 0.7) * 0.0166) / krio_plasma + kapr * 0.157 * prot) * kpscalar)
-      kpu_kidney <- abs((krio_722 * 0.5 / krio_plasma + 0.283 + (logp * 0.0207 + (0.3 * logp + 0.7) * 0.0162) / krio_plasma + kapr * 0.13 * prot) * kpscalar)
-      kpu_muscle <- abs((krio_700 * 0.669 / krio_plasma + 0.091 + (logp * 0.0238 + (0.3 * logp + 0.7) * 0.0072) / krio_plasma + kapr * 0.025 * prot) * kpscalar)
-      kpu_skin <- abs((krio_700 * 0.0947 / krio_plasma + 0.623 + (logp * 0.0248 + (0.3 * logp + 0.7) * 0.0111) / krio_plasma + kapr * 0.277 * prot) * kpscalar)
-      kpu_thymus <- abs((krio_700 * 0.626 / krio_plasma + 0.15 + (logp * 0.017 + (0.3 * logp + 0.7) * 0.0092) / krio_plasma + kapr * 0.075 * prot) * kpscalar)
-      kpu_gut <- abs((krio_700 * 0.451 / krio_plasma + 0.267 + (logp * 0.0487 + (0.3 * logp + 0.7) * 0.0163) / krio_plasma + kapr * 0.158 * prot) * kpscalar)
-      kpu_spleen <- abs((krio_700 * 0.58 / krio_plasma + 0.208 + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma + kapr * 0.097 * prot) * kpscalar)
-      kpu_pancreas <- abs((krio_700 * 0.664 / krio_plasma + 0.12 + (logp * 0.041 + (0.3 * logp + 0.7) * 0.0093) / krio_plasma + kapr * 0.06 * prot) * kpscalar)
-      kpu_liver <- abs((krio_723 * 0.586 / krio_plasma + 0.165 + (logp * 0.0348 + (0.3 * logp + 0.7) * 0.0252) / krio_plasma + kapr * 0.086 * prot) * kpscalar)
-      kpu_lnode <- abs((krio_700 * 0.58 / krio_plasma + 0.208 + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma + kapr * 0.097 * prot) * kpscalar)
-      kpu_other <- abs((krio_700 * fi_other / krio_plasma + fe_other + (logp * fnl_other + (0.3 * logp + 0.7) * fnp_other) / krio_plasma + kapr * kphsa_other * prot) * kpscalar)
+      kpu_lung <- abs((krio_660 * 0.463 / krio_plasma + 0.348 + (logp * 0.003 + (0.3 * logp + 0.7) * 0.009) / krio_plasma + kapr * 0.212 * prot) * sfkp)
+      kpu_adipose <- abs((krio_710 * 0.039 / krio_plasma + 0.141 + (logp * 0.79 + (0.3 * logp + 0.7) * 0.002) / krio_plasma + kapr * 0.021 * prot) * sfkp)
+      kpu_bone <- abs((krio_700 * 0.341 / krio_plasma + 0.098 + (logp * 0.074 + (0.3 * logp + 0.7) * 0.0011) / krio_plasma + kapr * 0.1 * prot) * sfkp)
+      kpu_brain <- abs((krio_710 * 0.678 / krio_plasma + 0.092 + (logp * 0.051 + (0.3 * logp + 0.7) * 0.0565) / krio_plasma + kapr * 0.048 * prot) * sfkp)
+      kpu_gonads <- abs((krio_700 * 0.561 / krio_plasma + 0.239 + (logp * 0.007 + (0.3 * logp + 0.7) * 0.0077) / krio_plasma + kapr * 0.048 * prot) * sfkp)
+      kpu_heart <- abs((krio_710 * 0.445 / krio_plasma + 0.313 + (logp * 0.015 + (0.3 * logp + 0.7) * 0.0166) / krio_plasma + kapr * 0.157 * prot) * sfkp)
+      kpu_kidney <- abs((krio_722 * 0.5 / krio_plasma + 0.283 + (logp * 0.0207 + (0.3 * logp + 0.7) * 0.0162) / krio_plasma + kapr * 0.13 * prot) * sfkp)
+      kpu_muscle <- abs((krio_700 * 0.669 / krio_plasma + 0.091 + (logp * 0.0238 + (0.3 * logp + 0.7) * 0.0072) / krio_plasma + kapr * 0.025 * prot) * sfkp)
+      kpu_skin <- abs((krio_700 * 0.0947 / krio_plasma + 0.623 + (logp * 0.0248 + (0.3 * logp + 0.7) * 0.0111) / krio_plasma + kapr * 0.277 * prot) * sfkp)
+      kpu_thymus <- abs((krio_700 * 0.626 / krio_plasma + 0.15 + (logp * 0.017 + (0.3 * logp + 0.7) * 0.0092) / krio_plasma + kapr * 0.075 * prot) * sfkp)
+      kpu_gut <- abs((krio_700 * 0.451 / krio_plasma + 0.267 + (logp * 0.0487 + (0.3 * logp + 0.7) * 0.0163) / krio_plasma + kapr * 0.158 * prot) * sfkp)
+      kpu_spleen <- abs((krio_700 * 0.58 / krio_plasma + 0.208 + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma + kapr * 0.097 * prot) * sfkp)
+      kpu_pancreas <- abs((krio_700 * 0.664 / krio_plasma + 0.12 + (logp * 0.041 + (0.3 * logp + 0.7) * 0.0093) / krio_plasma + kapr * 0.06 * prot) * sfkp)
+      kpu_liver <- abs((krio_723 * 0.586 / krio_plasma + 0.165 + (logp * 0.0348 + (0.3 * logp + 0.7) * 0.0252) / krio_plasma + kapr * 0.086 * prot) * sfkp)
+      kpu_lnode <- abs((krio_700 * 0.58 / krio_plasma + 0.208 + (logp * 0.0201 + (0.3 * logp + 0.7) * 0.0198) / krio_plasma + kapr * 0.097 * prot) * sfkp)
+      kpu_other <- abs((krio_700 * fi_other / krio_plasma + fe_other + (logp * fnl_other + (0.3 * logp + 0.7) * fnp_other) / krio_plasma + kapr * kphsa_other * prot) * sfkp)
     }
     # Unbound fractions: fuint, fucel for albumin binders; 1 for AAG binders.
     fu_lung_interstitial <- 1 / ((1 - pb_aag) * (0.212 / 0.348) * ((1 / fu_plasma) - 1) + 1)

@@ -1,0 +1,11 @@
+names:
+- prob_reverse_transcription
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  prob_reverse_transcription: Probability that a virus completes reverse transcription in the absence of drug.
+example_models:
+- Duwal_2018_dolutegravir.R
+- Duwal_2019_efavirenz.R
+gloss: probability of completing reverse transcription
+section: Parameters shared within one model lineage

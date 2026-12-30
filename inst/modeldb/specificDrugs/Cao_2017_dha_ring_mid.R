@@ -96,17 +96,17 @@ Cao_2017_dha_ring_mid <- function() {
     # This is the smallest lambda across the four stages (Fig 4A) and
     # drives the pronounced delay in mid-ring drug-killing-rate curves.
 
-    alpha <- fixed(1.1224)
+    kkill_max_stress <- fixed(1.1224)
     label("Maximum achievable killing rate alpha (1/h)")
     # Cao 2017 Table 1, Mid-ring stage: alpha = 1.1224 /h
     # (SE 0.2455; model-based 95% CI 0.6412-1.6036).
 
-    beta1 <- fixed(224.39)
+    slope_kc_stress <- fixed(224.39)
     label("Stress-dependent Kc slope beta1 (nM)")
     # Cao 2017 Table 1, Mid-ring stage: beta1 = 224.39 nM
     # (SE 112.12; model-based 95% CI 4.6466-444.14).
 
-    beta2 <- fixed(9.97e-4)
+    kc50_stationary <- fixed(9.97e-4)
     label("Stationary half-maximal killing concentration beta2 (nM)")
     # Cao 2017 Table 1, Mid-ring stage: beta2 = 9.97e-4 nM
     # (SE 1.26e-4; model-based 95% CI (7.5, 12.4) x 10^-4). Notably small
@@ -174,8 +174,8 @@ Cao_2017_dha_ring_mid <- function() {
     # =====================================================================
     # 3. Stress-modulated kmax and Kc (paper eq 7 and 8).
     # =====================================================================
-    kmax <- alpha * stress
-    Kc   <- beta1 * (1 - stress) + beta2
+    kmax <- kkill_max_stress * stress
+    Kc   <- slope_kc_stress * (1 - stress) + kc50_stationary
 
     # =====================================================================
     # 4. Killing rate (paper eq 5).

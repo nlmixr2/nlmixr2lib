@@ -424,7 +424,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     # ---------------------------------------------------------------------
     # Fixed tumor-growth structural constants (MC38model.txt)
     # ---------------------------------------------------------------------
-    ts0 <- fixed(0.3); label("Tumor volume at cell inoculation TS0,MC38 (mm^3)") # MC38model.txt A_0(47)=A_0(52)=0.3; Table 1 TS0,MC38 = 0.3 (FIX)
+    rbase_tumor <- fixed(0.3); label("Tumor volume at cell inoculation TS0,MC38 (mm^3)") # MC38model.txt A_0(47)=A_0(52)=0.3; Table 1 TS0,MC38 = 0.3 (FIX)
     kin_per_max <- fixed(1); label("Maximum persistent T-cell production at tumor site Kin,per,BiAb (cells/h)") # MC38model.txt DADT(50) numerator = 1 (FIX); Table 1 Kin,per,BiAb = 1
     high_dose_time <- fixed(240); label("Time after which the high-dose persistent BiAb effect is active (h)") # MC38model.txt HIGH_DOSE = 10*24
 
@@ -638,7 +638,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     pepPot <- 1 + facPep * pepDelay
     tc_total <- tem_pop + tem_ing
     tumEff <- kdTc * tcellDelay
-    tumTc <- (tv / ts0)^coeffTc
+    tumTc <- (tv / rbase_tumor)^coeffTc
     tumVehRatio <- (tv / tvVeh)^coeffVeh
     naturalDeath <- kdn * exp(-resistn * t)
 
@@ -649,8 +649,8 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     d/dt(pepDelay) <- ke0Pep * (pep_plasma_unbound - pepDelay)
     d/dt(tumorVeh) <- kgrow * tumorVeh * log(tsmax / tvVeh) - naturalDeath * tumorVeh
 
-    tumor(0) <- ts0
-    tumorVeh(0) <- ts0
+    tumor(0) <- rbase_tumor
+    tumorVeh(0) <- rbase_tumor
 
     # --- bioavailability of the hock injection depots ---
     f(ab_dermis_pop) <- f11

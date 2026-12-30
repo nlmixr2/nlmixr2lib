@@ -72,7 +72,7 @@ Materials and Methods; the parameter values are the Model C column of Table 1.
 | `sx`    | 66.80 U/L/day | 6 | estimated |
 | `ED50F` | 3.9 mg/kg | 49 | estimated |
 | `ED50R` | 6.71 mg/kg | 37 | estimated |
-| `c`     | 20 /day | -- | fixed |
+| `kel_virus`     | 20 /day | -- | fixed |
 | `cA`    | 1 /day | -- | fixed |
 | `T0`    | 1e6 cells/mL | -- | fixed |
 | `V0`    | 10 FFU/mL | -- | fixed |
@@ -161,7 +161,7 @@ infected_half_life <- log(2) / delta
 infected_half_life # ~1.16 days; Methods reports ~1.3 days
 
 # beta recovered from R0 and vice versa (Methods: beta = R0 c delta / (p T0)).
-p <- exp(th[["lp"]]); cc <- exp(th[["lc"]]); target0 <- exp(th[["ltarget0"]])
+p <- exp(th[["lp"]]); cc <- exp(th[["lkel_virus"]]); target0 <- exp(th[["ltarget0"]])
 beta <- reproduction_basic * cc * delta / (p * target0)
 R0_check <- beta * p * target0 / (cc * delta)
 stopifnot(isTRUE(all.equal(R0_check, reproduction_basic, tolerance = 1e-8)))
@@ -310,7 +310,7 @@ stopifnot(all(combi_peak$peak_ast < pl_ast))
   instead.
 - **Fixed design constants.** `c = 20 /day`, `cA = 1 /day`, `T0 = 1e6 cells/mL`
   and `V0 = 10 FFU/mL` were fixed by the authors (Methods, Parameter estimation;
-  `c` and `cA` are unidentifiable, `T0`/`V0` are design choices profiled in the
+  `kel_virus` and `cA` are unidentifiable, `T0`/`V0` are design choices profiled in the
   sensitivity analyses of Tables 2-3). They are wrapped in `fixed()`.
 - **Treatment window.** Drug effect enters only during `[t_treat_start,
   t_treat_end]` (day 4 to day 11 by default, matching the mono-therapy fits).

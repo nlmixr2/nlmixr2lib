@@ -1,5 +1,6 @@
 names:
 - lsc50
+- sc50
 type: paper-named-param
 role: Log-transformed concentration producing half-maximal stimulation.
 example_models:

@@ -2,6 +2,7 @@ names:
 - tacro1
 - tacro2
 - tacro3
+- tacro4
 type: paper-named-param
 role: Acrophase (time units; the time at which harmonic `<n>` peaks) of harmonic `<n>`
   of a multi-harmonic cosine rhythm, paired with the amplitude `<param>_circ_famp<n>`.

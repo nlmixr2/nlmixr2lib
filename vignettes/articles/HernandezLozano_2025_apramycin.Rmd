@@ -129,7 +129,7 @@ tables below collect them for review.
 | Parameter | Value | Source location |
 |---|---|---|
 | `lcl`, `lvc` | 8.49 L/h/70 kg, 6.55 L/70 kg, both FIXED | Sou 2021 Table 1, mouse column |
-| `lka30`, `powka` | 2.17 /h, -0.160, both FIXED | Sou 2021 Table 1 mouse column; Eq. 3 `ka = ka30 * (Dose/30)^pow` |
+| `lka_dose30`, `powka` | 2.17 /h, -0.160, both FIXED | Sou 2021 Table 1 mouse column; Eq. 3 `ka = ka30 * (Dose/30)^pow` |
 | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1, both FIXED | Sou 2021 Eqs. 1-2 |
 | `lfdepot` | log(1) FIXED | Sou 2021: F set to 1 for the subcutaneous-only species |
 | `fu` | 0.916 FIXED | Methods, "PKPD modelling": unbound fraction in mouse plasma 91.6% |

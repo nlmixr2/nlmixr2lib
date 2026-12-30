@@ -191,7 +191,7 @@ Gall_2023_fluorouracil_human <- function() {
     label("5-FU proliferation-inhibition (arrest) strength k_inhib (unitless)") # Table 1: 0.7940, assumed from mouse
     kkill <- fixed(0.55509)
     label("5-FU cell-death (apoptosis) strength k_kill (unitless)") # Table 1: 0.5551, assumed from mouse
-    c50 <- fixed(1317.88)
+    ec50_fluorouridine_triphosphate <- fixed(1317.88)
     label("FUTP concentration for half-maximal effect C50 (ng/mL)") # Table 1: 1318, assumed from mouse
     hill <- fixed(5)
     label("Hill coefficient of the FUTP effect (unitless)") # Table 1: 5, assumed from mouse
@@ -231,7 +231,7 @@ Gall_2023_fluorouracil_human <- function() {
     d/dt(fluorouridine_triphosphate) <- kfluorouridine_triphosphate * fluorouridine_diphosphate - kefluorouridine_triphosphate * fluorouridine_triphosphate
 
     # --- Drug effects on proliferative cells (Eqs S19-S20). -------------
-    emax_fluorouridine_triphosphate <- fluorouridine_triphosphate^hill / (fluorouridine_triphosphate^hill + c50^hill)
+    emax_fluorouridine_triphosphate <- fluorouridine_triphosphate^hill / (fluorouridine_triphosphate^hill + ec50_fluorouridine_triphosphate^hill)
     arrest <- kinhib * emax_fluorouridine_triphosphate
     kill <- kkill * emax_fluorouridine_triphosphate
 

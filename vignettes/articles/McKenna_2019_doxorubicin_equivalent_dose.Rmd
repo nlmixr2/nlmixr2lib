@@ -234,13 +234,13 @@ response through the equivalent-dose matching.
 kfb_of <- function(nu) {
   ev <- data.frame(id = 1, time = 0, evid = 0, amt = 0, cmt = "conc_dox", CONC_NU7441_NM = nu)
   o <- rxode2::rxSolve(ui[["SUM-149PT (+ NU7441)"]], ev, returnType = "data.frame")
-  o$kfb[1]
+  o$kon_dna[1]
 }
 nu_grid <- 16 * 2^seq(0, 7, by = 0.05)
-kfb_curve <- tibble::tibble(nu = nu_grid, kfb = vapply(nu_grid, kfb_of, numeric(1)))
+kfb_curve <- tibble::tibble(nu = nu_grid, kon_dna = vapply(nu_grid, kfb_of, numeric(1)))
 knots_nu <- tibble::tibble(nu = 16 * 2^(0:7),
-  kfb = c(0.050, 0.052, 0.054, 0.058, 0.075, 0.125, 0.230, 0.405))
-ggplot(kfb_curve, aes(nu, kfb)) +
+  kon_dna = c(0.050, 0.052, 0.054, 0.058, 0.075, 0.125, 0.230, 0.405))
+ggplot(kfb_curve, aes(nu, kon_dna)) +
   geom_line() +
   geom_point(data = knots_nu, colour = "red") +
   geom_hline(yintercept = 0.236, linetype = 2) +
@@ -248,7 +248,7 @@ ggplot(kfb_curve, aes(nu, kfb)) +
   labs(x = "NU7441 (nM)", y = "Functional kFB (1/h)")
 stopifnot(
   # Monotone increase with NU7441 (the Eq 7 constraint), reaching ~0.4 at 2 uM.
-  all(diff(kfb_curve$kfb) >= -1e-9),
+  all(diff(kfb_curve$kon_dna) >= -1e-9),
   # Knot 7 sits at 2048 nM; the printed 2000 nM reads the interpolant just
   # below the knot value 0.405.
   abs(kfb_of(2048) - 0.405) < 1e-6,
@@ -310,7 +310,7 @@ h2b_peak <- max(uptake(ui[["MDA-MB-468_H2B (parental)"]], 1000, 8)$cint)
 # The Fig 7 MDR1 comparator (kEF 1.65e-6, kFE 0.101, kFB 0.014; Fig 7B-D) shares
 # the parental structure, so it is the H2B model with those rate constants.
 mdr7 <- ui[["MDA-MB-468_H2B (parental)"]] |>
-  rxode2::ini(lkef = log(1.65e-6), lk_intracellular_unbound_conc_dox = log(0.101), lkfb = log(0.014))
+  rxode2::ini(lkef = log(1.65e-6), lk_intracellular_unbound_conc_dox = log(0.101), lkon_dna = log(0.014))
 mdr7_peak <- max(uptake(mdr7, 1000, 8)$cint)
 tibble::tibble(
   Line = c("MDA-MB-468_H2B (parental)", "MDA-MB-468_MDR1 (Fig 7)"),

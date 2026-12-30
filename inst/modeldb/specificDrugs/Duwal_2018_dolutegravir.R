@@ -197,7 +197,7 @@ Duwal_2018_dolutegravir <- function() {
     beta_t <- fixed(8e-12); label("Infection rate of T cells beta (1/(day*virion))") # Table 1, beta = 8e-12 (ref 86)
     n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (1/day)") # Table 1, NT = 670 (refs 24, 83)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in a virus-naive individual CL(naive) (1/day)") # Table 1, CL(naive) = 2.3 (refs 10, 28)
-    rho_rev <- fixed(0.5); label("Probability of completing reverse transcription without drug rho_rev (unitless)") # Methods 'Viral dynamics', rho_rev = 0.5 (refs 34, 35)
+    prob_reverse_transcription <- fixed(0.5); label("Probability of completing reverse transcription without drug rho_rev (unitless)") # Methods 'Viral dynamics', rho_rev = 0.5 (refs 34, 35)
 
     # ---- Between-subject variability (Table 2; Methods 'Pharmacodynamic parameters')
     # Log-normal, CV = 100 * sqrt(exp(sigma^2) - 1) (Table 2 legend), so
@@ -254,7 +254,7 @@ Duwal_2018_dolutegravir <- function() {
     # states because uninfected T cells are held at Tu = lambdaT / deltaT.
     # Dolutegravir inhibits proviral integration (a5: T1 -> T2) by (1 - eta_d).
     tu <- lambda_t / delta_t
-    cl_t <- (1 / rho_rev - 1) * beta_t
+    cl_t <- (1 / prob_reverse_transcription - 1) * beta_t
     r_clr <- cl_virus_naive + cl_t * tu
     r_inf <- beta_t * tu
     r_int <- (1 - eta_d) * k_tcell_early_tcell_infected

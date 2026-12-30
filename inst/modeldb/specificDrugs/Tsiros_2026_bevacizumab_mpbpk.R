@@ -54,7 +54,7 @@ Tsiros_2026_bevacizumab_mpbpk <- function() {
     sigma_leaky <- 0.7529; label("Vascular reflection coefficient for leaky tissues sigma2 (unitless)") # Tsiros 2026 Table 3 D-PINNs
 
     sigma_l <- fixed(0.2); label("Lymphatic capillary reflection coefficient sigmaL (unitless)") # Tsiros 2026 Appendix C text (from Cao 2013)
-    kp <- fixed(0.8); label("Fraction of interstitial fluid available to an IgG1 antibody Kp (unitless)") # Tsiros 2026 Appendix C text (native IgG1, from Cao 2013)
+    f_isf_available <- fixed(0.8); label("Fraction of interstitial fluid available to an IgG1 antibody Kp (unitless)") # Tsiros 2026 Appendix C text (native IgG1, from Cao 2013)
     q_lymph <- fixed(0.125); label("Total lymph flow L (L/h)") # Tsiros 2026 Appendix C text: 3 L/day = 0.125 L/h
     hct <- fixed(0.43); label("Hematocrit (fraction)") # Tsiros 2026 Appendix C text: 0.43 for male volunteers
 
@@ -68,8 +68,8 @@ Tsiros_2026_bevacizumab_mpbpk <- function() {
     visf <- 0.15 * WT # Eq. 70
     vplasma <- vblood * (1 - hct) # Eq. 71
     vlymph <- vblood # Eq. 72
-    vtight <- 0.65 * visf * kp # Eq. 67
-    vleaky <- 0.35 * visf * kp # Eq. 68
+    vtight <- 0.65 * visf * f_isf_available # Eq. 67
+    vleaky <- 0.35 * visf * f_isf_available # Eq. 68
 
     # Lymph flow split (Eqs. 65-66); not weight-scaled in Appendix C
     l1 <- 0.33 * q_lymph

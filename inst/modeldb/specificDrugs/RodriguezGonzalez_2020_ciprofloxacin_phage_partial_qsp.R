@@ -37,7 +37,8 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     "bp0",
     "ba0",
     "immune0",
-    "k_adsorption_phage"
+    "k_adsorption_phage",
+    "pow_phage_infection"
   )
 
   units <- list(time = "h", dosing = "PFU/g or ug/mL", concentration = "ug/mL")
@@ -121,11 +122,11 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     # --- Phage infection (HM model), partial resistance factor, burst size, and decay ---
     k_adsorption_phage <- fixed(5.4e-8)
     label("Nonlinear phage adsorption rate in HM model phi_tilde ((g/PFU)^0.6/h)") # Table 2 HM model 'phi_tilde' = 5.4e-8 (g/PFU)^gamma h^-1; extended_model/immunocompetent/simRHM_WT.m p.phi = 5.4e-8
-    gamma <- fixed(0.6)
+    pow_phage_infection <- fixed(0.6)
     label("Power-law exponent in HM phage infection rate gamma (unitless)") # Table 2 HM model 'gamma' = 0.6; extended_model/immunocompetent/simRHM_WT.m p.g = 0.6
     f_adsorption_bact_a <- fixed(0.1)
     label("Relative phage infection factor for partially resistant BA deltaP (fraction)") # Fig. S7 caption 'deltaP = 0.1'; extended_model/immunocompetent/RHM_WT.m delta_P = 1/10
-    beta <- fixed(100)
+    n_burst <- fixed(100)
     label("Phage burst size beta (unitless)") # Table 2 'beta' = 100; extended_model/immunocompetent/rhmODE.m uses p.beta = 100 directly in dP/dt
     kdecay_phage <- fixed(0.07)
     label("Phage decay rate omega (1/h)") # Table 2 'omega' = 0.07 h^-1; extended_model/immunocompetent/simRHM_WT.m p.w = 0.07
@@ -135,7 +136,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     label("Immune killing rate parameter epsilon (g/(h*cell))") # Table 2 'epsilon' = 8.2e-8 g/(h*cell); extended_model/immunocompetent/simRHM_WT.m p.ep = 8.2e-8
     kd_imm <- fixed(4.1e7)
     label("Bacterial density at half-maximal immune killing efficiency KD (CFU/g)") # Table 2 'KD' = 4.1e7 CFU/g; extended_model/immunocompetent/simRHM_WT.m p.Kd = 4.1e7
-    alpha <- fixed(0.97)
+    kgrow_immune <- fixed(0.97)
     label("Maximum growth rate of innate immune response alpha (1/h)") # Table 2 'alpha' = 0.97 h^-1; extended_model/immunocompetent/simRHM_WT.m p.a = 0.97
     tsmax_immune <- fixed(2.4e7)
     label("Maximum capacity of innate immune response KI (cell/g)") # Table 2 'KI' = 2.4e7 cell/g; extended_model/immunocompetent/RHM_WT.m Ki = 2.4e7
@@ -180,7 +181,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     bact_total <- bp + ba
 
     # Phage infection rate (heterogeneous mixing model)
-    fp <- k_adsorption_phage * ph^gamma
+    fp <- k_adsorption_phage * ph^pow_phage_infection
 
     imm_kill <- kkill_immune * im / (1 + bact_total / kd_imm)
     ab_kill_a <- kkill * ab^hill / (ec50^hill + ab^hill)
@@ -191,8 +192,8 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     # Partial resistance ODEs (Text S2 Eqs. S21-S25; extended_model/immunocompetent/rhmODE.m)
     d/dt(bact_p) <- growth_p * (1 - mu1) + mu2 * growth_a - imm_kill * bp - bp * fp - ab_kill_p * bp
     d/dt(bact_a) <- growth_a * (1 - mu2) + mu1 * growth_p - imm_kill * ba - ab_kill_a * ba - f_adsorption_bact_a * ba * fp
-    d/dt(phage) <- beta * bp * fp + f_adsorption_bact_a * beta * ba * fp - kdecay_phage * ph
-    d/dt(immune) <- alpha * im * (1 - im / tsmax_immune) * (bact_total / (bact_total + ec50_activation_immune))
+    d/dt(phage) <- n_burst * bp * fp + f_adsorption_bact_a * n_burst * ba * fp - kdecay_phage * ph
+    d/dt(immune) <- kgrow_immune * im * (1 - im / tsmax_immune) * (bact_total / (bact_total + ec50_activation_immune))
     d/dt(central) <- -kel * ab
 
     Cc <- ab

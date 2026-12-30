@@ -76,7 +76,8 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     "st",
     "vi",
     "k_te1_te2",
-    "k_te2_te1"
+    "k_te2_te1",
+    "sf_tcr_expression"
   )
 
   units <- list(
@@ -220,7 +221,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     alpha_sat <- fixed(6.520e10); label("Lymph-node effector T cell saturation constant ((cells/mm^3)^2)") # Table 1 alpha = 6.520e10
     ec50_ifng  <- fixed(3.69e-9) ; label("Interferon-gamma saturation constant (mol/mm^3)")           # Table 1 k_1 = 3.69e-9
     ec50_tnfa  <- fixed(6.924e6) ; label("TNF-alpha saturation constant (mol/mm^3)")                  # Table 1 k_2 = 6.924e6
-    gamma <- fixed(2.905e3); label("Adenovirus antigen saturation constant, RLU per mm^3 (1/mm^3)")          # Table 1 gamma = 2.905e3
+    km_adenovirus_antigen <- fixed(2.905e3); label("Adenovirus antigen saturation constant, RLU per mm^3 (1/mm^3)")          # Table 1 gamma = 2.905e3
 
     # --- Cytokine production rate constants ---
     ksyn_tnfa_constitutive  <- fixed(2.634e-4); label("Constitutive TNF-alpha production rate constant (mol/day/cell)") # Table 1 k_3 = 2.634e-4
@@ -229,7 +230,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
 
     # --- Tumor logistic-growth / gene-expression constants ---
     k_crowding_cneg <- fixed(3.34e-10) ; label("Tumor logistic-growth constant, (k_p2 - k_d4) / carrying capacity (1/cell/day)") # Table 1 r_2 = 3.34e-10
-    beta1 <- fixed(8.79e-6); label("Proportionality constant for TCR-alpha gene expression, arbitrary units (unitless)") # Table 1 beta_1 = 8.79e-6
+    sf_tcr_expression <- fixed(8.79e-6); label("Proportionality constant for TCR-alpha gene expression, arbitrary units (unitless)") # Table 1 beta_1 = 8.79e-6
 
     # =====================================================================
     # Fixed physiological constants (Results text, NOT Table 1).
@@ -259,7 +260,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     volt <- eps + st * c_total + vi * te3
 
     # Saturable adenovirus-antigen activation term, shared by eqs (1)-(2).
-    lvsat <- lv / (lv + gamma)
+    lvsat <- lv / (lv + km_adenovirus_antigen)
 
     # ===================================================================
     # Impulsive ODE system, Results equations (1)-(9). States in the units
@@ -325,8 +326,8 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # ===================================================================
     tumor_vol <- st * c_total
     tumor_cells <- c_total
-    tcr_ln <- beta1 * te1
-    tcr_blood <- beta1 * te2
+    tcr_ln <- sf_tcr_expression * te1
+    tcr_blood <- sf_tcr_expression * te2
     # Deterministic mechanism model: Wang 2015 reports no inter-subject
     # variability and tabulates no residual-error magnitude, so no eta and
     # no residual-error endpoint are encoded. The states are observed

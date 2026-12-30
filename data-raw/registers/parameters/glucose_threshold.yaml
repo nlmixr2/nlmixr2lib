@@ -1,0 +1,11 @@
+names:
+- glucose_threshold
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  glucose_threshold: Plasma glucose above which insulin provision or secretion is stimulated.
+example_models:
+- Larizza_2018_insulinMinimalModel.R
+- Ohashi_2018_insulinCpeptideClearance.R
+gloss: glucose threshold of insulin secretion
+section: Parameters shared within one model lineage

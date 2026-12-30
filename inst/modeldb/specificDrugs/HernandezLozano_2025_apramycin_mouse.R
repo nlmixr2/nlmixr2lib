@@ -176,7 +176,7 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     # upstream model, so every PK parameter is fixed here.
     lcl <- fixed(log(8.49)); label("Log apramycin clearance for a 70 kg reference body weight (L/h)")            # Sou 2021 Table 1, mouse: CL/F = 8.49 L/hour/70 kg
     lvc <- fixed(log(6.55)); label("Log apramycin volume of distribution for a 70 kg reference body weight (L)") # Sou 2021 Table 1, mouse: V/F = 6.55 L/70 kg
-    lka30 <- fixed(log(2.17)); label("Log subcutaneous absorption rate constant at the 30 mg/kg dose level (1/h)") # Sou 2021 Table 1, mouse: ka30 = 2.17 /hour
+    lka_dose30 <- fixed(log(2.17)); label("Log subcutaneous absorption rate constant at the 30 mg/kg dose level (1/h)") # Sou 2021 Table 1, mouse: ka30 = 2.17 /hour
     powka <- fixed(-0.160); label("Power of the dose level on the absorption rate constant (unitless)")          # Sou 2021 Table 1, mouse: pow = -0.160; Eq. 3: ka = ka30 * (Dose/30)^pow
     cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")                  # Sou 2021 Eq. 1: CL_i = CL * (WT/70)^0.75
     cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume of distribution (unitless)")        # Sou 2021 Eq. 2: V_i = V * (WT/70)^1
@@ -259,7 +259,7 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     # ---- 2. Mouse PK (Sou 2021 Eqs. 1-3) ---------------------------------
     cl <- exp(lcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc) * (WT / 70)^cov_wt_vc
-    ka <- exp(lka30) * (DOSE_APRAMYCIN_MGKG / 30)^powka
+    ka <- exp(lka_dose30) * (DOSE_APRAMYCIN_MGKG / 30)^powka
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

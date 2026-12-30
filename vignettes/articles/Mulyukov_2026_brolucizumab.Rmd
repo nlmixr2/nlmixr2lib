@@ -78,11 +78,11 @@ readModelDb("Mulyukov_2026_brolucizumab")()$population$notes
 | `lrnorm` | 222 um | Supplement p4 |
 | `lrfluid` | 221 um | Supplement p4 |
 | `lkgrow_r_fluid` | 0.13 /day | Supplement p4 |
-| `beta` | 2.0 (fixed) | Supplement p4 |
+| `pow_r_fluid_growth` | 2.0 (fixed) | Supplement p4 |
 | `cov_csft_bl_rfluid` (theta1) | 0.92 | Supplement p4 |
 | `lke0` | 0.030 /day | Supplement p4 |
 | `vmax_bcva` | 0.53 | Supplement p4 |
-| `gamma` | 0.65 | Supplement p4 |
+| `pow_effect_bcva` | 0.65 | Supplement p4 |
 | `cov_score_bcva_vmax` (theta2) | -0.57 | Supplement p4 |
 | `cov_age_vmax` (theta3) | -1.14 | Supplement p4 |
 | IIV (% CV) on Rnorm, Rfluid, k, Emax, Vmax, keff, sigma2 | 9.6, 1.0, 192, 87, 121, 1066, 69 | Supplement p4 |

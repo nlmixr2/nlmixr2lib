@@ -26,8 +26,6 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
     concentration = "probability (the model output `sur` is the thrombocytopenia-event-free survival probability, not a drug concentration; the CAV covariate is in IU/mL)"
   )
 
-  paper_specific_parameters <- c("lhaz_base")
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "thrombocytopenia event hazard",
@@ -82,7 +80,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
 
     # Gamma was carried over from the count model rather than re-estimated;
     # Table S6 prints it as "2.58, Fixed".
-    gamma <- fixed(2.58); label("Hill coefficient of the ADAMTS13 activity-hazard relationship (unitless)")      # Table S6, repeated time-to-event, Thrombocytopenia: Gamma = 2.58, Fixed
+    hill <- fixed(2.58); label("Hill coefficient of the ADAMTS13 activity-hazard relationship (unitless)")      # Table S6, repeated time-to-event, Thrombocytopenia: Gamma = 2.58, Fixed
 
     # ---- Between-subject variability on the baseline hazard ----
     # Table S6 reports IIV as a percent coefficient of variation and gives the
@@ -103,7 +101,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
 
     # 2. Sigmoid Emax inhibition. CAV = 0 gives drug = 0 exactly
     #    (0^gamma = 0), collapsing the hazard to lambda0.
-    drug <- CAV^gamma / (CAV^gamma + ec50^gamma)
+    drug <- CAV^hill / (CAV^hill + ec50^hill)
 
     # 3. Instantaneous hazard, events/day. The drug term acts on the log-
     #    hazard scale per Supplementary Methods S1:

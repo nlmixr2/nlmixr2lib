@@ -305,7 +305,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("Baseline CXCL1 CXCL10 (pg/mL)")  # Table S1
     cxcl50 <- fixed(50.2)
     label("Baseline CXCL5 CXCL50 (pg/mL)")  # Table S1
-    d0 <- fixed(1)
+    rbase_debris <- fixed(1)
     label("Baseline semi-quantitative histologic debris score D0 (unitless)")  # Table S1
 
     # ================================================================
@@ -315,7 +315,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # ================================================================
     effinf <- fixed(1e-3)
     label("Seeding efficacy EffInf, applied CFU to CFU/uL of BAL; dosing f() into pneumo (unitless)")  # Table S2 (set)
-    kp <- fixed(2)
+    kgrow_pneumococcus <- fixed(2)
     label("Initial bacterial growth rate kP (1/h)")  # Table S2 (fitted)
     pmax <- fixed(5000)
     label("Maximal bacterial density Pmax (CFU/uL)")  # Table S2 (set)
@@ -492,7 +492,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     pil10 <- dil10 * il100 - kil10_n * n0 - kil10_mono * mono0  # Eq 18
     pcxcl1 <- dcxcl1 * cxcl10 - kcxcl1_ea * ea0 - kcxcl1_n * n0  # Eq 24
     pcxcl5 <- dcxcl5 * cxcl50 - kcxcl5_ea * ea0  # Eq 25
-    dd <- (kd_n * n0 + kd_ea * ea0) / d0  # Eq 26 / Eq 44 steady state
+    dd <- (kd_n * n0 + kd_ea * ea0) / rbase_debris  # Eq 26 / Eq 44 steady state
     # Initial charge of the monocyte-differentiation delay compartment
     # (Table S1 'IMsv', = 1.07e-6 with the baseline values).
     cm0 <- kmono_im_il6 * il60 * mono0 / kmono_delay
@@ -522,7 +522,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # minus barrier migration to blood, minus the antibiotic effect.
     # Infection enters here as a bolus dose (f = effinf).
     # ================================================================
-    d/dt(pneumo) <- kp * pneumo * (1 - pneumo / pmax) -
+    d/dt(pneumo) <- kgrow_pneumococcus * pneumo * (1 - pneumo / pmax) -
       (kp_am * am0 + kp_n * neut + kp_im * im) * pneumo / (nmm + pneumo) -
       kcfub_p * pneumo * epi_a - abx_eff * pneumo
 
@@ -616,6 +616,6 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     tnfa(0) <- tnfa0
     cxcl1(0) <- cxcl10
     cxcl5(0) <- cxcl50
-    debris(0) <- d0
+    debris(0) <- rbase_debris
   })
 }

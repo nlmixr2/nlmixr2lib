@@ -70,7 +70,7 @@ splits the bacterial population into:
 * `bact_susceptible` (Ns) -- self-replicating, antibiotic-susceptible cells.
 * `bact_persister`   (Np) -- dormant, antibiotic-insusceptible cells.
 
-Bacteria can transition between pools via the rate constants `ksp`
+Bacteria can transition between pools via the rate constants `k_susceptible_persister`
 (S -> P) and `kps` (P -> S; held fixed at 0 because the data did not
 identify a back-conversion rate). Both pools experience first-order
 natural death at rate `kd`. Only the susceptible pool grows (with a
@@ -117,7 +117,7 @@ residual SIGMA.
 | `lpopmax`            | fixed(log(3.39e9))     | Table 1, Nmax (FIXED)                  |
 | `ldgs`             | fixed(log(0.24))       | Table 1, dgs (FIXED from growth control) |
 | `ldks`             | log(0.50)              | Table 1, dks                           |
-| `lksp`             | log(0.004)             | Table 1, ksp                           |
+| `lk_susceptible_persister`             | log(0.004)             | Table 1, ksp                           |
 | `kps`              | fixed(0)               | Table 1, kps (FIXED to 0; ref 22)      |
 | `lkd`              | fixed(log(0.015))      | Table 1, kd (FIXED from growth control) |
 | `logitfsen`           | logit(0.83)            | Table 1, F                             |

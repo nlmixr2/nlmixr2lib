@@ -230,7 +230,7 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     label("Viral production rate per infected cell, pV; EID50/mL per cell per day ((U/mL)/cell/day)") # Table 1: pV = 210 [uV]/cell/day; Supplement Section 3 line 5
     delta_v <- fixed(5)
     label("Nonspecific free-virus clearance rate, deltaV (1/day)") # Table 1: deltaV = 5 /day; Supplement Section 3 line 8
-    delta_i <- fixed(2)
+    delta <- fixed(2)
     label("Nonspecific death rate of infected cells, deltaI (1/day)") # Table 1: deltaI = 2 /day; Supplement Section 3 line 8
     beta_v <- fixed(5e-7)
     label("Rate of viral consumption by binding to target cells, beta (1/cell/day)") # Table 1: beta = 5e-7 /cell/day; Supplement Section 3 line 5
@@ -351,7 +351,7 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
       kappa_s * virus * ab_short - kappa_l * virus * ab_long - beta_v * virus * target
     d/dt(target) <- g_t * (target + refractory) * (1 - (target + refractory + infected) / target0) -
       beta_t * virus * target + rho_r * refractory - phi_r * ifn * target
-    d/dt(infected) <- beta_t * virus * target - delta_i * infected -
+    d/dt(infected) <- beta_t * virus * target - delta * infected -
       kappa_n * infected * ifn - kappa_e * infected * cd8_effector
     d/dt(refractory) <- phi_r * ifn * target - rho_r * refractory
     d/dt(ifn) <- p_f * infected - delta_f * ifn

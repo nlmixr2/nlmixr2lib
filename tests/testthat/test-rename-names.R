@@ -291,6 +291,39 @@ test_that("a call that shares a parameter's back-transformed name is never renam
   expect_identical(plan$problems, "also the name of a call: f")
 })
 
+test_that("a variable called c is renamed and every c() call is left alone", {
+  tool <- .renameTool()
+  # Viral-dynamics papers call the clearance of free virus `c`; `c()` also
+  # builds the bounds in ini() and the metadata vectors.
+  model <- c(
+    "Fixture_2020_drug <- function() {",
+    "  paper_specific_parameters <- c(\"lp\", \"lc\")",
+    "  ini({",
+    "    lc <- c(-3, 1, 5)",
+    "    lp <- 2",
+    "  })",
+    "  model({",
+    "    c <- exp(lc)",
+    "    d/dt(virus) <- exp(lp) - c * virus",
+    "  })",
+    "}"
+  )
+  root <- .renameFixture(model)
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  plan <- tool$planModel(file, data.frame(from = "lc", to = "lkel_virus", stringsAsFactors = FALSE))
+  expect_identical(plan$problems, character(0))
+  expect_identical(sort(plan$pairs$old), c("c", "lc"))
+  expect_identical(
+    strsplit(plan$text, "\n")[[1]][c(2, 4, 8, 9)],
+    c(
+      "  paper_specific_parameters <- c(\"lp\", \"lkel_virus\")",
+      "    lkel_virus <- c(-3, 1, 5)",
+      "    kel_virus <- exp(lkel_virus)",
+      "    d/dt(virus) <- exp(lp) - kel_virus * virus"
+    )
+  )
+})
+
 test_that("the d of d/dt() survives a rename of a variable called d", {
   tool <- .renameTool()
   # `ld` back-transforms to `d`, which is also how every derivative is written.

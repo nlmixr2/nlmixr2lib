@@ -11,16 +11,7 @@ Schindler_2016_sunitinib <- function() {
   )
   vignette <- "Schindler_2016_sunitinib"
   paper_specific_compartments <- c("suv1", "suv2", "suv3", "suv4", "suv5")
-  paper_specific_parameters <- c(
-    "lkkill",
-    "lk_resistance_on",
-    "ldrug",
-    "llambh",
-    "alphh",
-    "llambd",
-    "alphd",
-    "theta_pred"
-  )
+  paper_specific_parameters <- c("ldrug", "llambh", "alphh", "llambd", "alphd", "theta_pred")
 
   units <- list(time = "h", dosing = "mg", concentration = "n/a (non-PK outputs only: SUVmax unitless and SLD in mm)")
   ddmore_id <- "DDMODEL00000221"
@@ -102,7 +93,7 @@ Schindler_2016_sunitinib <- function() {
     # log-transformed so the structural form `KIN_i*(1 + alpha*t)` is
     # preserved if a future user wants to re-estimate ALPHA on a different
     # dataset.
-    alpha    <- fixed(0)                     ; label("ALPHA: SUVmax disease-progression slope; FIX = 0 in source model (1/h^2)")  # THETA(2) = 0 FIX; .mod line 63 TVALPHA = THETA(2)/1000/24/7
+    slope_progression_suvmax    <- fixed(0)                     ; label("ALPHA: SUVmax disease-progression slope; FIX = 0 in source model (1/h^2)")  # THETA(2) = 0 FIX; .mod line 63 TVALPHA = THETA(2)/1000/24/7
 
     # ----- Structural SLD tumor-growth parameters -----
     lkgrow      <- log(10.4796 / 1000 / 24 / 7) ; label("K_GROW: tumor growth rate constant on SLD (1/h)")    # THETA(7) = 10.4796 FIX (KG*1000 in 1/week); .mod line 111 TVKG = THETA(7)/24/7/1000
@@ -275,11 +266,11 @@ Schindler_2016_sunitinib <- function() {
     # * effect-compartment value drives loss-of-response. The (1 + alpha
     # * t) progression term is preserved with alpha = 0 so the structural
     # form remains visible.
-    d/dt(suv1) <- kout * ibase1 * (1 + alpha * t) - kout * (1 + drug1 * effect) * suv1
-    d/dt(suv2) <- kout * ibase2 * (1 + alpha * t) - kout * (1 + drug2 * effect) * suv2
-    d/dt(suv3) <- kout * ibase3 * (1 + alpha * t) - kout * (1 + drug3 * effect) * suv3
-    d/dt(suv4) <- kout * ibase4 * (1 + alpha * t) - kout * (1 + drug4 * effect) * suv4
-    d/dt(suv5) <- kout * ibase5 * (1 + alpha * t) - kout * (1 + drug5 * effect) * suv5
+    d/dt(suv1) <- kout * ibase1 * (1 + slope_progression_suvmax * t) - kout * (1 + drug1 * effect) * suv1
+    d/dt(suv2) <- kout * ibase2 * (1 + slope_progression_suvmax * t) - kout * (1 + drug2 * effect) * suv2
+    d/dt(suv3) <- kout * ibase3 * (1 + slope_progression_suvmax * t) - kout * (1 + drug3 * effect) * suv3
+    d/dt(suv4) <- kout * ibase4 * (1 + slope_progression_suvmax * t) - kout * (1 + drug4 * effect) * suv4
+    d/dt(suv5) <- kout * ibase5 * (1 + slope_progression_suvmax * t) - kout * (1 + drug5 * effect) * suv5
 
     # SLD tumor-growth-inhibition model. Resistance term exp(-lambda * t)
     # progressively reduces drug efficacy, so the tumor regrows late in

@@ -124,7 +124,8 @@ Choy_2016_T2DM_WHIG <- function() {
     "lefb50",
     "efp",
     "efup",
-    "scaleppg"
+    "scaleppg",
+    "logitf_beta_cell_function_lost"
   )
 
   ini({
@@ -137,7 +138,7 @@ Choy_2016_T2DM_WHIG <- function() {
     lscaleefs <- log(0.0514) ; label("Log scaling factor of change in weight on insulin sensitivity (1/kg)")             # Choy 2016 Table 1
 
     # ----- beta-cell function and natural disease progression (Choy 2016 Eq. 7; Table 1) -----
-    b0 <- -0.446 ; label("Baseline beta-cell function, logit scale; B_baseline = expit(-b0) (unitless)")  # Choy 2016 Table 1; -0.446 -> 61% of normal
+    logitf_beta_cell_function_lost <- -0.446 ; label("Baseline beta-cell function, logit scale; B_baseline = expit(-b0) (unitless)")  # Choy 2016 Table 1; -0.446 -> 61% of normal
     slope_beta_cell_function <-  0.209 ; label("Rate of baseline beta-cell function decrease; logits (1/year)")                 # Choy 2016 Table 1
 
     # ----- Treatment effect on beta-cell function (Choy 2016 Eq. 8-10; Table 1) -----
@@ -161,7 +162,7 @@ Choy_2016_T2DM_WHIG <- function() {
     # Row order matches NONMEM ETA(1)..ETA(10) and Appendix S2 rows 1..10:
     #   1: EFBMAX (exp), 2: B0 (add), 3: RB (add), 4: IS0 (add), 5: PPG (exp),
     #   6: SCALEIS (exp), 7: BLWT (exp), 8: EFDE (add), 9: EFP (add), 10: EFUP (add)
-    etalefbmax + etab0 + etaslope_beta_cell_function + etais0 + etalppg + etalscaleefs + etalrbase_wt + etaefde + etaefp + etaefup ~ c(
+    etalefbmax + etalogitf_beta_cell_function_lost + etaslope_beta_cell_function + etais0 + etalppg + etalscaleefs + etalrbase_wt + etaefde + etaefp + etaefup ~ c(
       0.249,                                                                                     # Appendix S2 row 1 'EFBMAX' (exp; RSE 41.8%)
       -0.324,  1.4,                                                                              # Appendix S2 row 2 'B0' (add; RSE 15.3%)
        0.0981, -0.224,  0.21,                                                                    # Appendix S2 row 3 'RB' (add; RSE 36.6%)
@@ -220,7 +221,7 @@ Choy_2016_T2DM_WHIG <- function() {
     blwt_i       <- exp(lrbase_wt + etalrbase_wt)
     is0_i        <- is0 + etais0
     scaleefs_i   <- exp(lscaleefs + etalscaleefs)
-    b0_i         <- b0 + etab0
+    logitf_beta_cell_function_lost_i         <- logitf_beta_cell_function_lost + etalogitf_beta_cell_function_lost
     efbmax_i     <- exp(lefbmax + etalefbmax)
     efb50_i      <- exp(lefb50 + etalefb50)
     rb_i         <- slope_beta_cell_function + etaslope_beta_cell_function
@@ -261,7 +262,7 @@ Choy_2016_T2DM_WHIG <- function() {
     # ===== beta-cell function and disease progression (Eq. 7; NONMEM $PK) =====
     # Natural logistic decline of beta-cell function: with rb > 0 the logit
     # grows over time and B decreases.
-    B_logit <- b0_i + rb_i * (t / 365)
+    B_logit <- logitf_beta_cell_function_lost_i + rb_i * (t / 365)
     B       <- expit(-B_logit)
 
     # ===== Treatment effect on beta-cell function (Eq. 8-10; NONMEM $PK) =====
@@ -306,7 +307,7 @@ Choy_2016_T2DM_WHIG <- function() {
 
     # Steady-state initial conditions evaluated at t = 0 with baseline FPG
     # (EFB = 1, EFS = 1, B = expit(-b0_i)) and unscaled PPG (NONMEM A_0(4..6)).
-    B_baseline_init <- expit(-b0_i)
+    B_baseline_init <- expit(-logitf_beta_cell_function_lost_i)
     b_init <- FPG_floor * B_baseline_init * KinKoutFSI
     c_init <- -B_baseline_init * KinKoutFSI * KinKoutFPG / IS_baseline
     BLFSI  <- (-b_init + sqrt(b_init * b_init - 4 * c_init)) / 2

@@ -150,7 +150,7 @@ Sullivan_2026_betamethasone_horse <- function() {
     label("Betamethasone concentration for 50% inhibition of cortisol production IC50 (ng/mL)") # Table 6: IC50 = 0.04 +/- 0.01 (CV 27.0%)
     imax <- fixed(1)
     label("Maximal inhibition of cortisol production Imax (fraction)") # Table 6: Imax = 1.0 (fixed)
-    gamma <- fixed(1)
+    hill <- fixed(1)
     label("Sigmoidicity Hill exponent for cortisol inhibition (unitless)") # Table 6: Gamma = 1.0 (fixed)
 
     # Table 6 'omega^2' column reads as the CV as a fraction on 2 of 3 rows
@@ -202,7 +202,7 @@ Sullivan_2026_betamethasone_horse <- function() {
     kin <- exp(lkin + etalkin)
     kout <- exp(lkout + etalkout)
     ic50 <- exp(lic50 + etalic50)
-    inh <- imax * Cc^gamma / (ic50^gamma + Cc^gamma)
+    inh <- imax * Cc^hill / (ic50^hill + Cc^hill)
     cortisol(0) <- kin / kout
     d/dt(cortisol) <- kin * (1 - inh) - kout * cortisol
 

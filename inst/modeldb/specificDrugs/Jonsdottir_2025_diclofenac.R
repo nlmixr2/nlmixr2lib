@@ -32,7 +32,7 @@ Jonsdottir_2025_diclofenac <- function() {
     sep = " "
   )
   vignette <- "Jonsdottir_2025_diclofenac"
-  paper_specific_parameters <- c("area_exp", "d_rs", "ld_sc", "lperm_rs_rc", "lp1", "lp3")
+  paper_specific_parameters <- c("area_exp", "d_rs", "ld_sc", "lperm_rs_rc", "lp1", "lp3", "lpartition_rs_sc")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -117,7 +117,7 @@ Jonsdottir_2025_diclofenac <- function() {
     # log-transformed here for positivity.
     ld_sc <- log(1.49e-4); label("Diffusion coefficient in stratum corneum D_SC (cm^2/h)") # Table 3: Diffusion coefficient D_SC = 1.49 x 10^-4 cm^2/h
     lp1 <- log(4.84); label("Partition coefficient at DC-SC interface P_1 (unitless)") # Table 3: Partition coefficient P_1 = 4.84
-    lp2 <- log(0.96); label("Partition coefficient at SC-RS interface P_2 (unitless)") # Table 3: Partition coefficient P_2 = 0.96
+    lpartition_rs_sc <- log(0.96); label("Partition coefficient at SC-RS interface P_2 (unitless)") # Table 3: Partition coefficient P_2 = 0.96
     lp3 <- log(0.111); label("Partition coefficient at RS-RC interface P_3 (unitless)") # Table 3: Partition coefficient P_3 = 0.111
     lperm_rs_rc <- log(0.043); label("Mass transfer coefficient at RS-RC interface K_3 (cm/h)") # Table 3: Mass transfer coefficient K_3 = 0.043 cm/h
 
@@ -139,7 +139,7 @@ Jonsdottir_2025_diclofenac <- function() {
     # 1. Permeation parameters
     d_sc <- exp(ld_sc)
     p1 <- exp(lp1)
-    p2 <- exp(lp2)
+    partition_rs_sc <- exp(lpartition_rs_sc)
     p3 <- exp(lp3)
     perm_rs_rc <- exp(lperm_rs_rc)
 
@@ -188,7 +188,7 @@ Jonsdottir_2025_diclofenac <- function() {
 
     g_dc_sc <- 1 / r_sc_half
     g_sc <- d_sc / dx_sc
-    g_sc_rs <- 1 / (r_sc_half + r_rs_half / p2)
+    g_sc_rs <- 1 / (r_sc_half + r_rs_half / partition_rs_sc)
     g_rs <- d_rs / dx_rs
     g_rs_rc <- 1 / (r_rs_half + 1 / perm_rs_rc)
 
@@ -200,7 +200,7 @@ Jonsdottir_2025_diclofenac <- function() {
     f_sc3_4 <- area_exp * g_sc * (c_sc3 - c_sc4)
     f_sc4_5 <- area_exp * g_sc * (c_sc4 - c_sc5)
 
-    f_sc_rs <- area_exp * g_sc_rs * (c_sc5 - c_rs1 / p2)
+    f_sc_rs <- area_exp * g_sc_rs * (c_sc5 - c_rs1 / partition_rs_sc)
 
     f_rs1_2 <- area_exp * g_rs * (c_rs1 - c_rs2)
     f_rs2_3 <- area_exp * g_rs * (c_rs2 - c_rs3)
@@ -268,8 +268,8 @@ Jonsdottir_2025_diclofenac <- function() {
 
     C_sc_left <- p1 * C_donor
     C_sc_right <- ((2 * d_sc / dx_sc) * c_sc5 + (2 * d_rs / dx_rs) * c_rs1) /
-      (2 * d_sc / dx_sc + 2 * d_rs * p2 / dx_rs)
-    C_rs_left <- p2 * C_sc_right
+      (2 * d_sc / dx_sc + 2 * d_rs * partition_rs_sc / dx_rs)
+    C_rs_left <- partition_rs_sc * C_sc_right
     C_rs_right <- c_rs20 - (f_rs_rc / area_exp) * r_rs_half
   })
 }

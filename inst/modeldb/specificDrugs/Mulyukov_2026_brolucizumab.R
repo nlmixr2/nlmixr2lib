@@ -4,10 +4,7 @@ Mulyukov_2026_brolucizumab <- function() {
   vignette <- "Mulyukov_2026_brolucizumab"
 
   paper_specific_compartments <- c("r_fluid")
-  paper_specific_parameters <- c(
-    "lrfluid",
-    "lrnorm"
-  )
+  paper_specific_parameters <- c("lrfluid", "lrnorm", "pow_r_fluid_growth", "pow_effect_bcva")
 
   # Emax is drug specific (three typical values) but carries one common IIV.
   paper_specific_etas <- c("etalemax", "etaruv_bcva")
@@ -124,13 +121,13 @@ Mulyukov_2026_brolucizumab <- function() {
     lrnorm <- log(222); label("Normal retinal thickness Rnorm (um)") # supplement p4 'Rnorm, um' 222 (0.4)
     lrfluid <- log(221); label("Baseline disease-related thickness Rfluid at baseline CSFT 440 um (um)") # supplement p4 'Rfluid, um' 221 (0.5)
     lkgrow_r_fluid <- log(0.13); label("CSFT growth rate k (1/day)") # supplement p4 'CSFT growth rate k, day-1' 0.13 (4.8)
-    beta <- fixed(2); label("Generalized logistic growth exponent beta (unitless)") # supplement p4 'beta' 2.0 (0 fixed)
+    pow_r_fluid_growth <- fixed(2); label("Generalized logistic growth exponent beta (unitless)") # supplement p4 'beta' 2.0 (0 fixed)
     cov_csft_bl_rfluid <- 0.92; label("Power exponent of baseline CSFT on Rfluid (unitless)") # supplement p4 'Baseline CSFT effect theta1 on Rfluid' 0.92 (0.60)
 
     # BCVA model
     lke0 <- log(0.030); label("Effect-compartment rate keff (1/day)") # supplement p4 'Effect compartment rate keff, day-1' 0.030 (10)
     vmax_bcva <- 0.53; label("Maximal BCVA improvement on the logit scale Vmax (unitless)") # supplement p4 'BCVA improvement Vmax' 0.53 (3.8)
-    gamma <- 0.65; label("Exponent of E(t) in the BCVA model (unitless)") # supplement p4 'gamma' 0.65 (2.3)
+    pow_effect_bcva <- 0.65; label("Exponent of E(t) in the BCVA model (unitless)") # supplement p4 'gamma' 0.65 (2.3)
     cov_score_bcva_vmax <- -0.57; label("Linear effect of (baseline BCVA - 60)/60 on Vmax (unitless)") # supplement p4 'Baseline BCVA effect theta2 on Vmax' -0.57 (12)
     cov_age_vmax <- -1.14; label("Linear effect of (AGE - 77)/77 on Vmax (unitless)") # supplement p4 'Age effect theta3 on Vmax' -1.14 (13)
 
@@ -190,7 +187,7 @@ Mulyukov_2026_brolucizumab <- function() {
 
     # Relative disease-related thickness, Eq 2
     r_fluid(0) <- 1
-    d/dt(r_fluid) <- kgrow_r_fluid * r_fluid^beta * (1 - emax * Cc_nM / (ec50 + Cc_nM) - r_fluid)
+    d/dt(r_fluid) <- kgrow_r_fluid * r_fluid^pow_r_fluid_growth * (1 - emax * Cc_nM / (ec50 + Cc_nM) - r_fluid)
     csft <- r_norm_i + r_fluid_bl_i * r_fluid
 
     # Delayed CSFT reduction driving BCVA, Eq 3. r(t) cannot exceed 1, so E(t)
@@ -200,7 +197,7 @@ Mulyukov_2026_brolucizumab <- function() {
     if (effect < 0) {
       effect_pos <- 0
     }
-    v_bcva <- log(SCORE_BCVA / (100 - SCORE_BCVA)) + vmax_i * effect_pos^gamma
+    v_bcva <- log(SCORE_BCVA / (100 - SCORE_BCVA)) + vmax_i * effect_pos^pow_effect_bcva
     bcva <- 100 * exp(v_bcva) / (exp(v_bcva) + 1)
     bcva_change <- bcva - SCORE_BCVA
 
