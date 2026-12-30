@@ -1,0 +1,23 @@
+names:
+- DOSE_NILOTINIB_MGM2D
+type: continuous
+scope: specific
+units: mg/m^2/day
+description: Nilotinib dose intensity normalised to body surface area, in mg/m^2/day
+  -- the patient's actual cumulative dose over the treatment period divided by its
+  duration and by BSA. A per-patient summary, not a per-record dose.
+source_aliases:
+- alias: DI
+  note: '`DI` -- FDA 2018 nilotinib pediatric review Table 3 (''Log DI'', dose intensity);
+    the unit is not printed in the review.'
+  from: bullet
+example_models:
+- FDA_2018_nilotinib_dose_adjustment.R
+notes: 'Reference: enters the logit of an exposure-safety logistic model as its natural
+  log, uncentred, `logit_ref + e_logdose_logit * log(DOSE_NILOTINIB_MGM2D)` (FDA 2018
+  Table 3, Cohort 1). The planned pediatric regimen, 230 mg/m^2 twice daily, gives
+  460 mg/m^2/day; rounding to the nearest 50 mg, interruptions and reductions spread
+  the realised value around it. Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family (cf. `DOSE_CARFILZOMIB_MGM2`, `DOSE_EVEROLIMUS_MGD`).'
+gloss: canonical for BSA-normalised daily nilotinib dose intensity
+section: Drug exposure metrics
