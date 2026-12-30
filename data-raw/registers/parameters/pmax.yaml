@@ -7,9 +7,13 @@ source_aliases:
 - alias: Pmax
   note: '`Pmax`.'
   from: header
+- alias: EP
+  note: '`EP` -- FDA 2012 rotigotine review (NDA 021829) Table 8 and Equation 2, the maximum placebo reduction in the IRLS sum score.'
+  from: header
 example_models:
 - Bjornsson_2011_naproxcinod.R
 - Briggs_2023_dupilumab_easi.R
 - Hughes_2025_ervogastat_clesacostat_liverfat.R
+- FDA_2012_rotigotine_irls.R
 gloss: canonical maximum placebo effect
 section: Paper-named mechanistic parameters

@@ -13288,6 +13288,10 @@ navbar:
         href: articles/Yang_2010_rosuvastatin_mbma.html
       - text: "Rosuvastatin pbpk (Wegler 2021)"
         href: articles/Wegler_2021_rosuvastatin_pbpk.html
+      - text: "Rotigotine irls (FDA 2012)"
+        href: articles/FDA_2012_rotigotine.html
+      - text: "Rotigotine pk (FDA 2012)"
+        href: articles/FDA_2012_rotigotine.html
       - text: "Roxadustat (Takada 2022)"
         href: articles/Takada_2022_roxadustat.html
       - text: "Rozanolixizumab (LledoGarcia 2022)"
@@ -18102,6 +18106,7 @@ articles:
   - articles/FDA_2012_eszopiclone
   - articles/FDA_2012_fosamprenavir
   - articles/FDA_2012_perampanel
+  - articles/FDA_2012_rotigotine
   - articles/FDA_2012_saquinavir
   - articles/FDA_2013_rabeprazole
   - articles/FDA_2013_ustekinumab

@@ -1,0 +1,508 @@
+---
+title: "Rotigotine in restless legs syndrome (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rotigotine in restless legs syndrome (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation (PK): `r rxode2::rxode(readModelDb("FDA_2012_rotigotine_pk"))$reference`
+* Description (PK): `r rxode2::rxode(readModelDb("FDA_2012_rotigotine_pk"))$description`
+* Description (IRLS exposure-response): `r rxode2::rxode(readModelDb("FDA_2012_rotigotine_irls"))$description`
+* Regulatory review: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2012/021829Orig1s001s002.pdf>
+
+Both models were fitted by the **sponsor** (Schwarz Biosciences / UCB) and are
+reported in the Office of Clinical Pharmacology Pharmacometrics Review of the
+Neupro restless legs syndrome (RLS) supplements (NDA 021-829, submissions 035
+and 036; review pages 99-109 of 115, PDF pages 366-376). The FDA reviewer
+judged both analyses acceptable and did not re-estimate either model. The
+reviewer recommended that the sponsor fit the placebo and the rotigotine arms
+simultaneously, since the sponsor had modelled them separately (review p. 107,
+Reviewer's Comment 2).
+
+The review also tabulates the incidence of common adverse events by binned
+estimated rotigotine concentration (Table 1). That is a descriptive table with
+no fitted model, and it is used below only as a check on the exposure metric.
+
+No other rotigotine model is in the library.
+
+# Population
+
+Both analyses use the two pivotal double-blind, placebo-controlled RLS trials
+SP790 (Europe) and SP792 (United States). Patients received placebo or a
+rotigotine patch once daily at 1, 2 or 3 mg/24 h delivered (2.25, 4.5 or
+6.75 mg/day total patch content), and in SP792 also 0.5 mg/24 h
+(1.125 mg/day), after a 3-week (SP790) or 4-week (SP792) titration, for a
+6-month maintenance period.
+
+* **Population PK** (review Table 3): 364 trough concentrations from 154
+  subjects (SP790: 168 from 68; SP792: 196 from 86), taken before removal of
+  the old patch during maintenance, with a constant dose for at least the
+  previous 7 days.
+* **Exposure-response** (review p. 105): 8391 IRLS sum-score records from 962
+  subjects at the titration and maintenance visits (Table 6). The safety-pool
+  arm sizes in the clinical review are placebo 217, 1.125 mg/day 99,
+  2.25 mg/day 215, 4.5 mg/day 211 and 6.75 mg/day 220.
+
+The review prints no baseline demographics (age, weight, sex) for either
+analysis data set.
+
+# Source trace
+
+| Equation / parameter | Value | Source |
+|---|---|---|
+| PK structure: 1-compartment, zero-order input over 24 h, first-order elimination | ADVAN1 TRANS2, `RATE` in the data | p. 103 text; run004 control file p. 108-109; Table 9 |
+| `lcl` (CL/F, 78 kg) | 502 L/h | Table 5 (RSE 4.5%) |
+| `lvc` (V/F, 78 kg) | 1.21E+05 L | Table 5 (RSE 18.5%) |
+| Weight scaling of CL/F and V/F | `WT / 78` | Table 5; run004 `TVCL = THETA(1)*WT/78`, `TVV = THETA(2)*WT/78` |
+| `etalcl` (exponential) | 44.3%; variance 0.443^2 | Table 5 (RSE 14.6%); `CL = TVCL*EXP(ETA(1))` |
+| `etalvc` (linear proportional) | 75.3%; variance 0.753^2 | Table 5 (RSE 35.3%); `V = TVV*(1+ETA(2))` |
+| `propSd` | 0.421 | Table 5 'Proportional 42.10%' (RSE 10.8%) |
+| Exposure `CAV` = Css | `Dose / (24 h x 502 x WT / 78)` | Equation 1 (p. 105) |
+| ER structure | `E(t) = EP (1 - exp(-TK t)) + EV Css / (C50 + Css)` | Equation 2 (p. 106) |
+| `emax` (theta1) | 9.32 | Table 8 (RSE 3.29%) |
+| `e_irls_bl_emax` (theta5) | 0.603 | Table 8 (RSE 8.11%) |
+| `lec50` (C50) | 0.227 ng/mL | Table 8 (RSE 13.0%) |
+| `pmax` (EP, fixed) | 9.95 | Table 8, RSE '-' |
+| `e_irls_bl_pmax` (fixed) | 0.322 | Table 8 and Equation 2, RSE '-' |
+| `lkplacebo` (TK, fixed) | 0.0790 1/day | Table 8, RSE '-' |
+| `etaemax` (additive) | 0.001 SD | Table 8 (RSE 64900%) |
+| `etalec50` (exponential) | 348%; variance 3.48^2 | Table 8 (RSE 22.0%) |
+| `etapmax` (additive) | 4.57 SD | Table 8 (RSE 12.5%) |
+| `etalkplacebo` (exponential) | 140%; variance 1.40^2 | Table 8 (RSE 9.2%) |
+| `addSd` | 4.91 | Table 8 (RSE 4.56%) |
+
+# Population PK model
+
+## Dose unit: total patch content
+
+The review's dataset definition (Table 9) gives the dose in mg and the
+concentration in ng/mL, and with `S1 = V` the reviewer noted that CL/F and V/F
+then cannot be in L/h and L (Reviewer's Comment 5). The estimates are
+consistent with doses in micrograms, so that `Dose / V` in ug/L equals the
+concentration in ng/mL; the model takes the dose in mg and multiplies by 1000.
+Two statements in the review pin the dose as the **total patch content**
+(1.125-6.75 mg/day) rather than the delivered dose (0.5-3 mg/24 h):
+
+* the sponsor's C50 of 0.227 ng/mL "corresponds to a dose between 2.25 mg/day
+  and 4.5 mg/day" (p. 107), and
+* the highest concentration bin of the adverse-event table ends at
+  0.8654 ng/mL (Table 1), which Equation 1 gives for the 6.75-mg patch in an
+  adult of about 50 kg.
+
+```{r pk-dose-unit}
+cl_typ <- 502 # L/h at 78 kg
+css <- function(dose_mg, wt = 78) 1000 * dose_mg / (24 * cl_typ * wt / 78)
+
+dose_check <- tibble(
+  `Patch content (mg/day)` = c(1.125, 2.25, 4.5, 6.75),
+  `Delivered (mg/24 h)` = c(0.5, 1, 2, 3)
+) |>
+  mutate(
+    `Css, content reading (ng/mL)` = css(`Patch content (mg/day)`),
+    `Css, delivered reading (ng/mL)` = css(`Delivered (mg/24 h)`)
+  )
+knitr::kable(dose_check, digits = 3)
+
+# The C50 of 0.227 ng/mL lies between the 2.25 and 4.5 mg/day patch-content
+# concentrations, as the review states; under the delivered-dose reading it
+# would lie between the 2 and 3 mg/24 h doses instead.
+stopifnot(css(2.25) < 0.227, css(4.5) > 0.227)
+stopifnot(css(2) < 0.227, css(3) > 0.227) # delivered-dose reading contradicts p. 107
+
+# Body weight at which the 6.75-mg patch gives the top Table 1 bin edge.
+wt_top <- 1000 * 6.75 * 78 / (24 * cl_typ * 0.8654)
+wt_top_delivered <- 1000 * 3 * 78 / (24 * cl_typ * 0.8654)
+c(content = wt_top, delivered = wt_top_delivered)
+stopifnot(wt_top > 40, wt_top < 60, wt_top_delivered < 30)
+```
+
+## Typical-value solve against the closed form
+
+Back-to-back 24-h zero-order inputs are a constant infusion, so the typical
+78-kg subject's concentration is `C(t) = R / CL x (1 - exp(-CL / V x t))`
+exactly. The comparison uses the same parameters on both sides and a tight
+solver tolerance, so the bound
+is tight.
+
+```{r pk-closed-form}
+mod_pk <- readModelDb("FDA_2012_rotigotine_pk")
+mod_pk_typ <- rxode2::zeroRe(mod_pk)
+
+dose_mg <- 6.75
+ev_typ <- rxode2::et(amt = dose_mg, dur = 24, ii = 24, addl = 179, cmt = "central") |>
+  rxode2::et(seq(0, 180 * 24, by = 12), cmt = "central") |>
+  as.data.frame() |>
+  mutate(WT = 78)
+sim_typ <- rxode2::rxSolve(mod_pk_typ, events = ev_typ, atol = 1e-12, rtol = 1e-10)
+stopifnot(!anyNA(sim_typ$Cc))
+
+vc_typ <- 1.21e5
+closed <- 1000 * (dose_mg / 24) / cl_typ * (1 - exp(-cl_typ / vc_typ * sim_typ$time))
+stopifnot(max(abs(sim_typ$Cc - closed)) < 1e-6 * max(closed))
+
+# Half-life and time to 90% of steady state implied by the typical values.
+thalf_h <- log(2) * vc_typ / cl_typ
+c(half_life_day = thalf_h / 24, t90_day = log(10) * vc_typ / cl_typ / 24)
+```
+
+```{r pk-typical-plot, fig.cap = "Typical-value rotigotine concentration for a 78-kg adult on a 6.75 mg/day patch (total content)."}
+ggplot(sim_typ, aes(time / 24, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = css(6.75), linetype = 2) +
+  labs(x = "Time (day)", y = "Rotigotine (ng/mL)")
+```
+
+The typical V/F/CL/F ratio gives a half-life of about 7 days, so a typical
+subject is at about half of steady state after the 7 days of constant dosing
+that the sponsor required before a PK sample, and at 90% after about 23 days.
+Because every observation is a trough taken during maintenance, V/F is weakly
+informed (RSE 18.5%, IIV 75.3% with RSE 35.3%); the model is meant for
+maintenance-phase steady state, not for the within-patch or post-removal time
+course.
+
+## Stochastic cohort and NCA at steady state
+
+The review prints no body-weight distribution; the cohort draws weight from a
+log-normal with median 78 kg (the sponsor's reference weight) and 18% CV,
+redrawing any value outside 45-130 kg. Two hundred subjects per dose arm
+receive 180 daily patches (the 6-month maintenance period), and PKNCA
+summarises the last 24-h dosing interval.
+
+```{r pk-cohort}
+rxode2::rxSetSeed(2012)
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- 78 * exp(rnorm(n, 0, 0.18))
+    out <- c(out, w[w >= 45 & w <= 130])
+  }
+  out[seq_len(n)]
+}
+n_per_arm <- 200
+arms <- c(1.125, 2.25, 4.5, 6.75)
+cohort <- tibble(
+  id = seq_len(n_per_arm * length(arms)),
+  dose = rep(arms, each = n_per_arm),
+  WT = draw_wt(n_per_arm * length(arms))
+)
+
+last_start <- 179 * 24
+ev_pk <- bind_rows(
+  cohort |> mutate(time = 0, amt = dose, dur = 24, ii = 24, addl = 179, evid = 1L),
+  tidyr::crossing(cohort, time = seq(last_start, last_start + 24, by = 1)) |>
+    mutate(amt = 0, dur = 0, ii = 0, addl = 0L, evid = 0L)
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid))
+
+sim_pk <- rxode2::rxSolve(mod_pk, events = ev_pk, keep = c("dose", "WT"))
+sim_pk <- as.data.frame(sim_pk)
+stopifnot(!anyNA(sim_pk$Cc))
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+# Fraction of subjects whose 1 + eta(V) fell below the 0.01 floor.
+v_typ_i <- sim_pk |>
+  group_by(id) |>
+  summarise(floored = abs(vc[1] / (1.21e5 * WT[1] / 78) - 0.01) < 1e-9, .groups = "drop")
+floored_pct <- 100 * mean(v_typ_i$floored)
+floored_pct
+```
+
+With an IIV standard deviation of 0.753 on a linear-proportional V/F,
+`1 + eta <= 0` has a probability of 9.2%; those subjects carry the 1% floor.
+Steady-state concentration does not depend on V/F, so the floor only changes
+how quickly those subjects reach steady state.
+
+```{r pk-nca}
+conc_df <- sim_pk |>
+  transmute(id, time, Cc, treatment = paste0(dose, " mg/day"))
+dose_df <- cohort |>
+  transmute(id, time = last_start, amt = dose, treatment = paste0(dose, " mg/day"))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = last_start, end = last_start + 24,
+  cav = TRUE, cmax = TRUE, cmin = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+nca_wide <- nca_res |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide |>
+  group_by(treatment) |>
+  summarise(
+    across(c(cav, cmax, cmin), \(x) sprintf("%.3f [%.3f-%.3f]", median(x), quantile(x, 0.05), quantile(x, 0.95))),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Treatment" = treatment,
+    "Cav (ng/mL), median [5th-95th]" = cav,
+    "Cmax (ng/mL)" = cmax,
+    "Cmin (ng/mL)" = cmin
+  ) |>
+  knitr::kable()
+```
+
+Each subject's simulated Cav over the last interval should equal its own
+`Dose / (24 x CL/F)`, apart from the few subjects with a very small CL/F and a
+large V/F who are still short of steady state after 180 days.
+
+```{r pk-nca-check}
+cl_i <- sim_pk |>
+  group_by(id) |>
+  summarise(cl = cl[1], dose = dose[1], .groups = "drop")
+chk_pk <- nca_wide |>
+  left_join(cl_i, by = "id") |>
+  mutate(cav_closed = 1000 * dose / (24 * cl), pct_diff = 100 * (cav - cav_closed) / cav_closed)
+stopifnot(
+  abs(median(chk_pk$pct_diff)) < 0.5,
+  quantile(abs(chk_pk$pct_diff), 0.9) < 2
+)
+```
+
+Reviewer's Comment 1 quotes a mean concentration of 0.7-1.1 ng/mL over a
+24-h interval for the 8 mg/24 h (18 mg content) patch in early-stage
+Parkinson's disease, from the product label (Figure 4). That is another
+population and dose range; the RLS model predicts
+`r sprintf("%.2f", css(18))` ng/mL for a 78-kg subject at 18 mg/day and
+should not be extrapolated to Parkinson's disease doses.
+
+# IRLS exposure-response model
+
+`CAV` is Equation 1 (the typical CL/F adjusted for the subject's weight),
+`IRLS_BL` the baseline IRLS sum score, and time is in days from the start of
+treatment. Equation 2 models the reduction in IRLS; the library model returns
+the signed change from baseline `irlscfb` (negative is improvement) and the
+absolute score `irls`.
+
+## Known-answer checks
+
+At the reference baseline of 25 points, the placebo term approaches EP = 9.95
+and the verum term is half of EV = 9.32 when `CAV` equals C50.
+
+```{r er-known-answer}
+mod_er <- readModelDb("FDA_2012_rotigotine_irls")
+mod_er_typ <- rxode2::zeroRe(mod_er)
+
+ka_df <- data.frame(
+  id = 1:3, time = c(5000, 5000, 7),
+  CAV = c(0, 0.227, 0), IRLS_BL = c(25, 25, 25)
+)
+ka_sim <- as.data.frame(rxode2::rxSolve(mod_er_typ, events = ka_df))
+ka_sim[, c("id", "time", "CAV", "irlscfb", "irls")]
+
+stopifnot(
+  abs(ka_sim$irlscfb[1] - (-9.95)) < 1e-6,
+  abs(ka_sim$irlscfb[2] - (-9.95 - 9.32 / 2)) < 1e-6,
+  abs(ka_sim$irlscfb[3] - (-9.95 * (1 - exp(-0.079 * 7)))) < 1e-6
+)
+
+# Baseline-IRLS effects: +1 point of baseline adds 0.322 to EP and 0.603 to EV.
+bl_df <- data.frame(id = 1:2, time = 5000, CAV = 1e6, IRLS_BL = c(25, 26))
+bl_sim <- as.data.frame(rxode2::rxSolve(mod_er_typ, events = bl_df))
+stopifnot(abs(diff(bl_sim$irlscfb) - (-(0.322 + 0.603))) < 1e-4)
+```
+
+## Typical-value time course against the observed means (Figure 2)
+
+The review's Figure 2 shows the observed mean IRLS score by treatment arm over
+28 weeks. The maintainers read the maintenance-period means (weeks 8 to 28)
+from the figure (about +/-0.3 points). The typical-value model below uses a
+baseline of 25 points, a 78-kg subject and the randomised dose from day 0; the
+titration schedule is not printed, so only the maintenance plateau is
+compared.
+
+```{r er-figure2}
+fig2_obs <- tribble(
+  ~arm, ~week, ~irls,
+  "placebo", 8, 13.75, "placebo", 12, 13.48, "placebo", 16, 14.31,
+  "placebo", 20, 13.20, "placebo", 24, 13.54, "placebo", 28, 14.03,
+  "1.125", 8, 11.63, "1.125", 12, 11.94, "1.125", 16, 11.60,
+  "1.125", 20, 12.46, "1.125", 24, 13.23, "1.125", 28, 11.54,
+  "2.25", 8, 10.58, "2.25", 12, 10.62, "2.25", 16, 9.60,
+  "2.25", 20, 10.46, "2.25", 24, 11.69, "2.25", 28, 11.54,
+  "4.5", 8, 9.14, "4.5", 12, 11.10, "4.5", 16, 9.85,
+  "4.5", 20, 10.55, "4.5", 24, 9.08, "4.5", 28, 8.40,
+  "6.75", 8, 7.32, "6.75", 12, 8.06, "6.75", 16, 8.18,
+  "6.75", 20, 9.29, "6.75", 24, 8.46, "6.75", 28, 9.75
+)
+arm_dose <- c(placebo = 0, "1.125" = 1.125, "2.25" = 2.25, "4.5" = 4.5, "6.75" = 6.75)
+
+typ_grid <- tidyr::crossing(arm = names(arm_dose), week = c(0, 0.5, 1:28)) |>
+  mutate(
+    id = as.integer(factor(arm, levels = names(arm_dose))),
+    time = week * 7,
+    CAV = css(arm_dose[arm]),
+    IRLS_BL = 25
+  ) |>
+  arrange(id, time)
+typ_er <- as.data.frame(rxode2::rxSolve(mod_er_typ, events = typ_grid, keep = "arm"))
+stopifnot(!anyNA(typ_er$irls))
+
+ggplot() +
+  geom_line(data = typ_er, aes(time / 7, irls, colour = arm)) +
+  geom_point(data = fig2_obs, aes(week, irls, colour = arm)) +
+  labs(
+    x = "Time (week)", y = "IRLS sum score", colour = "Arm (mg/day)",
+    caption = "Lines: typical-value model. Points: observed means read from Figure 2 of the review."
+  )
+```
+
+```{r er-figure2-table}
+plateau <- fig2_obs |>
+  group_by(arm) |>
+  summarise(observed = mean(irls), .groups = "drop") |>
+  left_join(
+    typ_er |> filter(time == 28 * 7) |> select(arm, model = irls),
+    by = "arm"
+  ) |>
+  mutate(difference = model - observed) |>
+  arrange(match(arm, names(arm_dose)))
+plateau |>
+  rename(
+    "Arm (mg/day)" = arm,
+    "Observed mean, weeks 8-28" = observed,
+    "Typical-value model, week 28" = model,
+    "Model - observed" = difference
+  ) |>
+  knitr::kable(digits = 2)
+
+drug_arms <- plateau |> filter(arm != "placebo")
+stopifnot(
+  # A transcription error in EV, theta5, C50 or the CAV derivation moves
+  # every rotigotine arm by a point or more.
+  all(abs(drug_arms$difference) < 1),
+  # The placebo plateau is under-predicted by about 1.3 points (see text).
+  abs(plateau$difference[plateau$arm == "placebo"]) < 2
+)
+```
+
+The four rotigotine arms agree with the observed maintenance means to within
+half a point. The placebo arm is about 1.3 points higher (less improved) in the
+model than in the figure: the typical placebo reduction is EP = 9.95 at a
+baseline of 25, against an observed reduction of about 11.7 from the placebo
+arm's baseline of about 25.4. The sponsor fitted the placebo model separately
+from the verum model (Reviewer's Comment 2), and the figure shows raw arm
+means, so an exact match is not expected.
+
+## Stochastic simulation
+
+Baseline IRLS is drawn from a normal distribution with mean 25 and SD 5 and
+redrawn outside 15-40 (the trials enrolled moderate to severe RLS; the review
+prints no distribution), and weight as in the PK cohort. Each arm has 200
+subjects observed at the IRLS visit weeks.
+
+```{r er-stochastic}
+rxode2::rxSetSeed(2013)
+draw_bl <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    b <- rnorm(n, 25, 5)
+    out <- c(out, b[b >= 15 & b <= 40])
+  }
+  out[seq_len(n)]
+}
+n_arm <- 200
+er_cohort <- tibble(
+  id = seq_len(n_arm * length(arm_dose)),
+  arm = rep(names(arm_dose), each = n_arm),
+  WT = draw_wt(n_arm * length(arm_dose)),
+  IRLS_BL = draw_bl(n_arm * length(arm_dose))
+) |>
+  mutate(CAV = ifelse(arm == "placebo", 0, 1000 * arm_dose[arm] / (24 * cl_typ * WT / 78)))
+visits <- c(1:4, 8, 12, 16, 20, 24, 28)
+er_events <- tidyr::crossing(er_cohort, week = visits) |>
+  mutate(time = week * 7) |>
+  arrange(id, time)
+sim_er <- as.data.frame(rxode2::rxSolve(mod_er, events = er_events, keep = c("arm", "week")))
+stopifnot(!anyNA(sim_er$irls))
+
+sim_er_sum <- sim_er |>
+  group_by(arm, week) |>
+  summarise(
+    mean_irls = mean(IRLS_BL + sim),
+    q05 = quantile(IRLS_BL + sim, 0.05),
+    q95 = quantile(IRLS_BL + sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(sim_er_sum, aes(week, mean_irls, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.1, colour = NA) +
+  geom_line() +
+  geom_point(data = fig2_obs, aes(week, irls), inherit.aes = FALSE) +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (week)", y = "IRLS sum score", colour = "Arm (mg/day)", fill = "Arm (mg/day)",
+    caption = "Simulated mean and 5th-95th percentiles with residual error. Points: observed means (Figure 2)."
+  )
+```
+
+The simulated arm means separate less between doses than the typical values
+do: with a between-subject SD of 3.48 on log C50, a large share of subjects
+on every dose sit far above or far below their own C50, which flattens the
+population-mean dose response. The `sim` column includes the additive residual
+error of 4.91 points.
+
+# Assumptions and deviations
+
+* **Dose unit.** The review's data definition gives the dose in mg, but CL/F
+  = 502 L/h and V/F = 1.21E+05 L reproduce the review's own statements only
+  when `Dose / V` is in ug/L (= ng/mL) and the dose is the total patch content
+  (see "Dose unit: total patch content"). The PK model therefore takes the
+  daily patch content in mg and multiplies `central / vc` by 1000.
+* **Zero-order input.** The sponsor supplied the 24-h zero-order input as
+  `RATE` / `TOFF` columns in the data; the library model leaves it to the
+  event table (`dur = 24` on each daily dose into `central`). The 3-h lag the
+  label gives for trunk application was not estimated (Reviewer's Comment 3).
+* **Linear-proportional V/F random effect.** run004 writes
+  `V = TVV * (1 + ETA(2))`. With an SD of 0.753 about 9.2% of draws give a
+  non-positive volume, so the factor `1 + eta` is floored at 0.01; the
+  distribution is otherwise unchanged.
+* **Proportional residual error.** The printed run004 `$ERROR` block omits the
+  `Y =` line; Table 5 labels the residual error proportional (42.10%), and
+  the model uses `Cc ~ prop(0.421)`.
+* **IIV percentages.** Table 5 and Table 8 print IIV for the exponential
+  random effects as a percentage. The library reads them as 100 x the SD of
+  eta (variance = (IIV / 100)^2), which is exact for the linear-proportional
+  V/F random effect in the same table and matches the way Table 8 prints the
+  additive random effects as SDs. If the sponsor instead reported
+  sqrt(exp(omega^2) - 1), the variances would be log(1 + CV^2): 0.179 (CL/F),
+  2.57 (C50) and 1.08 (TK).
+* **Fixed placebo parameters.** Table 8 prints no RSE for EP, its baseline
+  slope 0.322 or TK, while every other typical value and all four random
+  effects carry one, and Equation 2 writes 0.322 as a numeric constant. These
+  three are treated as fixed (from the separate placebo fit); their random
+  effects stay estimated. The text of footnote a on TK is not printed.
+* **Time unit of TK.** Table 8 gives no unit for TK. A rate of 0.0790 per day
+  reproduces Figure 2 (most of the placebo response within 4 weeks); per week
+  or per hour would not, so time in the IRLS model is in days.
+* **Exposure metric.** `CAV` is the typical-value Css of Equation 1 (the
+  weight-adjusted typical CL/F), not an individual empirical-Bayes
+  concentration, and it follows the dose of each visit. It is 0 on placebo.
+* **Output sign.** Equation 2 models the reduction in IRLS (positive is
+  improvement); `irlscfb` is its negative and `irls = IRLS_BL + irlscfb`. The
+  additive residual error is symmetric, so the sign change does not alter the
+  likelihood.
+* **Footnote of Table 8.** The footnote defines both EV and EP as "maximum
+  placebo effect" and C50 as a time; Equation 2 shows EV as the maximum verum
+  (rotigotine) effect and C50 as a concentration, and the model follows the
+  equation and the review text (p. 107).
+* **Cohorts.** The review prints no weight or baseline-IRLS distribution; the
+  virtual cohorts above use the assumed distributions stated with each
+  simulation, and the rotigotine arms start at their randomised dose on day 0.
