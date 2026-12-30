@@ -15226,6 +15226,12 @@ navbar:
         href: articles/Luu_1998_toluenediamine.html
       - text: "Tolvaptan (Lanke 2019)"
         href: articles/Lanke_2019_tolvaptan.html
+      - text: "TolvaptanSodiumPhosphate cyp invitro (Masuda 2026)"
+        href: articles/Masuda_2026_tolvaptanSodiumPhosphate_invitro.html
+      - text: "TolvaptanSodiumPhosphate oatp1b1 invitro (Masuda 2026)"
+        href: articles/Masuda_2026_tolvaptanSodiumPhosphate_invitro.html
+      - text: "TolvaptanSodiumPhosphate oatp1b3 invitro (Masuda 2026)"
+        href: articles/Masuda_2026_tolvaptanSodiumPhosphate_invitro.html
       - text: "Tominersen (Yamamoto 2023)"
         href: articles/Yamamoto_2023_tominersen.html
       - text: "Topiramate (Ahmed 2015)"
@@ -19768,6 +19774,7 @@ articles:
   - articles/Masters_2021_glasdegib
   - articles/Masters_2022_avelumab
   - articles/Masters_2026_sasanlimab
+  - articles/Masuda_2026_tolvaptanSodiumPhosphate_invitro
   - articles/Matar_2013_amikacin
   - articles/Matcha_2025_amikacin
   - articles/Mathes_2019_icg
