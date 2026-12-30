@@ -41,6 +41,8 @@ Inauen_2025_richardsGrowth_broilerMale <- function() {
     notes = "Breed-mean body weights of males from the producers' optimal performance data (Table 1, refs 55-60), deposited in Additional file 2 (Table 1 reports 796 observations for both sexes together). Broilers are not followed to maturity, so the adult weight A is an extrapolation."
   )
 
+  paper_specific_parameters <- c("dshape")
+
   ini({
     # Table 3 reports the pooled-fit point estimates with their standard errors.
     lbwmax <- log(8.40)

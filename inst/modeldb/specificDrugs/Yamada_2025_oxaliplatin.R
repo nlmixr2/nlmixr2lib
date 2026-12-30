@@ -71,6 +71,8 @@ Yamada_2025_oxaliplatin <- function() {
     notes = "Baseline clinical and demographic characteristics are not tabulated in this paper; it cites the previously published ILUSTRO Cohort 2 report (reference 4) for them, which was not available when this model was built. Analysis dataset: 232 non-BQL and 5 BQL free-platinum concentrations and 237 non-BQL total-platinum concentrations originally; the 5 BQL free-platinum values and 34 non-BQL values (17 free, 17 total) were excluded during base model development for duplicate sampling or measurement error. PK sampling: predose, end of infusion, and 0.5, 1, 2, 5 and 24 h after the start of dosing in Cycles 1 (chemotherapy alone) and 2 (chemotherapy plus zolbetuximab). Assay: validated ICP-MS, LLOQ 1 ng platinum/mL (total) and 3 ng platinum/mL (free). Estimation in NONMEM 7.5.0; the final model's covariance step used MATRIX=S and its condition number was 582.53."
   )
 
+  paper_specific_parameters <- c("lfuA", "lkfu", "lfuB")
+
   ini({
     # ------------------------------------------------------------------
     # Structural disposition parameters -- Supplementary Table 2,

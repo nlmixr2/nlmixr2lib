@@ -70,6 +70,42 @@ Wang_2018_alzheimer_progression <- function() {
 
   paper_specific_compartments <- c("cog_comp")
 
+  paper_specific_parameters <- c(
+    "dpm_alpha_m15",
+    "dpm_alpha_m14",
+    "dpm_alpha_m13",
+    "dpm_alpha_m12",
+    "dpm_alpha_m11",
+    "dpm_alpha_m10",
+    "dpm_alpha_m9",
+    "dpm_alpha_m8",
+    "dpm_alpha_m7",
+    "dpm_alpha_m6",
+    "dpm_alpha_m5",
+    "dpm_alpha_m4",
+    "dpm_alpha_m3",
+    "dpm_alpha_m2",
+    "dpm_alpha_m1",
+    "dpm_alpha_0",
+    "dpm_alpha_p1",
+    "dpm_alpha_p2",
+    "dpm_alpha_p3",
+    "dpm_alpha_p4",
+    "dpm_alpha_p5",
+    "dpm_alpha_p6",
+    "dpm_alpha_p7",
+    "dpm_alpha_p8",
+    "dpm_alpha_p9",
+    "dpm_alpha_p10",
+    "dpm_alpha_p11",
+    "dpm_alpha_p12",
+    "dpm_alpha_p13",
+    "dpm_alpha_p14",
+    "dpm_alpha_p15",
+    "dpm_gamma",
+    "dpm_delta"
+  )
+
   ini({
     # Table 1: posterior mean (SD) of the mean cognitive decline alpha_EYO at
     # each integer EYO, from the monotone model fit to the DIAN observational

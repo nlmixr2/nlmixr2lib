@@ -86,6 +86,8 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     notes = "Each patient's record begins with the first paired E-TGN / E-MTX measurement taken 28 days after the last high-dose intravenous methotrexate course, so the high-dose-MTX period is excluded and the record starts mid-therapy. Patients were dropped when parameter estimation would have been impossible: fewer than two E-TGN or E-MTX observations, no 6MP or MTX dose, or no height, weight or ANC observation. Estimation used NONMEM 7.5 with IMP followed by SAEM for this full PKPD model. Population-prediction ANC errors for this model (Table 4): median RMSE 1.12 G/L, mean RMSE 1.27 G/L, median MAE 0.90 G/L -- roughly half those of the PKPD_Jost reference model (median RMSE 2.12 G/L)."
   )
 
+  paper_specific_parameters <- c("linieff")
+
   ini({
     # =========================================================================
     # Plasma layer -- FIXED one-compartment model, Gebhard 2023 Supplementary

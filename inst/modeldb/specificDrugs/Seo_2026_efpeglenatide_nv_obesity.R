@@ -126,6 +126,8 @@ Seo_2026_efpeglenatide_nv_obesity <- function() {
   #   because the sequential PK-AE analysis fixed them; see
   #   modellib('Choi_2025_efpeglenatide') for their annotation.
 
+  paper_specific_parameters <- c("lcc_offset")
+
   ini({
     # ---- Embedded Choi 2025 PK model (Choi 2025 Table 3), fixed.
     lka <- fixed(log(0.006)); label("Absorption rate constant from depot to central, at 92 kg (1/h)") # Choi 2025 Table 3 ka = 0.006 1/h

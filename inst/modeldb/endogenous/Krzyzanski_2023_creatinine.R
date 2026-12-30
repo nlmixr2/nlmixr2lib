@@ -101,6 +101,8 @@ Krzyzanski_2023_creatinine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgfrmax_gfrbirth", "lpnap", "lqmax_uf")
+
   ini({
     # Final model, Krzyzanski 2023 Table II. Estimated typical values are
     # cell means (Eq. 7): theta = theta_COV=1 * COV + theta_COV=0 * (1 - COV).

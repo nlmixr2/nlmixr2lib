@@ -54,6 +54,8 @@ Dimelow_2018_avibactam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpow_elf")
+
   ini({
     # Plasma disposition -- Table 1, avibactam rows. Values are population
     # medians; the trailing +/- figure in the source table is the relative

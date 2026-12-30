@@ -35,6 +35,8 @@ TerryLorenzo_2025_nbi750142_upregulation <- function() {
     notes = "T1 PET scan about 1.5 h and T2 about 18 h after the dose; BPND by non-invasive Logan analysis (t* = 20 min) in caudate and putamen with occipital cortex as reference region (Terry-Lorenzo 2025 Methods 'Human PET', Supplementary Figure 1). A post hoc reanalysis with a white-matter reference region (EC50 11 ng/mL, URF 1.9) is a sensitivity analysis and is not packaged."
   )
 
+  paper_specific_parameters <- c("lurf")
+
   ini({
     # Terry-Lorenzo 2025 Results 'Human NBI-750142 PET study', Supplementary
     # Figure 2b and Supplementary Table 1 (occipital cortex, defined a priori,

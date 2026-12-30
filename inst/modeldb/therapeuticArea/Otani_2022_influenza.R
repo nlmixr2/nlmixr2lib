@@ -157,6 +157,8 @@ Otani_2022_influenza <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lvacc_pow_h1n1pdm09", "lvacc_pow_h3n2", "lvacc_pow_bvictoria", "lvacc_pow_byamagata")
+
   ini({
     # Structural parameters (Table 1 final estimates; Supplementary Material 1 fixef() block)
     lkout <- log(0.1786)

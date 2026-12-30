@@ -111,7 +111,7 @@ Chudasama_2026_enfortumab <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lres")
+  paper_specific_parameters <- c("lres", "lkill_floor")
 
   compartmentData <- list(
     central = list(

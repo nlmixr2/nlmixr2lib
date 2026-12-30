@@ -64,6 +64,8 @@ Sheiner_1994_bromfenac <- function() {
     notes = "376 patients from a series of previously reported bromfenac dental-pain studies (Forbes et al.; Methods section 4). PRL was recorded hourly at 1-8 h; patients who remedicated were not observed afterwards. The 8 patients who remedicated at 1 h were dropped, so remedication is modelled from 2 h. Age, sex and weight distributions are not reported."
   )
 
+  paper_specific_parameters <- c("ncsk1", "ncsk2", "ncskmax", "ncsy1", "ncsy2", "ncsymax", "lpow_time")
+
   ini({
     # Population-average PK from the healthy-volunteer study (Methods section 4,
     # p. 314), held fixed for every patient.

@@ -118,6 +118,8 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fold_ps_plasma_ew", "fold_ps_ew_iw", "fold_efflux")
+
   ini({
     # ================== System-specific parameters ==================
     # Paper Section 4.3.1 and Table A1. Density 1 kg/L is assumed for all

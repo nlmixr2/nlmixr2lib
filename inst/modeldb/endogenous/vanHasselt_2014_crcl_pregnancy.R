@@ -63,6 +63,8 @@ vanHasselt_2014_crcl_pregnancy <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcrcl_ega0", "lcrcl_matspan")
+
   ini({
     # ---- Structural trajectory (van Hasselt 2014 Table 3) ----
     # Methods eq (4), verbatim from the JATS MathML of the source article:

@@ -43,6 +43,8 @@ Scharf_2022_vancomycin <- function() {
     notes = "Table 1 of Scharf 2022: 7 patients (6 male), 160 vancomycin serum samples, 24 (15%) of them during 20 CytoSorb treatments (median treatment duration 6 h, range 1.7-27.9 h). Serum albumin median 2.4 g/dL (1.1-4.2). Total serum vancomycin measured by immunoassay (Roche Cobas 8000 c702)."
   )
 
+  paper_specific_parameters <- c("lkmax_hemoadsorption")
+
   ini({
     lcl <- log(2.29); label("Typical clearance at 2000 mL/h effluent flow, without CytoSorb (L/h)") # Table 2, CL [L/h] = 2.29 (90% CI 1.97-2.64)
     lvc <- fixed(log(98.1)); label("Volume of distribution (L)") # Table 2, V [L] = 98.1, footnote a: fixed to previously estimated value

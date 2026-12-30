@@ -23,10 +23,7 @@ AlKofahi_2021_hydrocortisone <- function() {
   # First-order rate constant for production of each biomarker response from
   # its precursor (K_pre); specific to this paper's precursor-dependent
   # indirect-response mechanism.
-  paper_specific_parameters <- c(
-    "lkpre_ohp17",
-    "lkpre_androstenedione"
-  )
+  paper_specific_parameters <- c("lkpre_ohp17", "lkpre_androstenedione", "tcirc_min")
 
   covariateData <- list(
     WT = list(

@@ -22,7 +22,7 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     "supplement6.doc). Final population parameter estimates: Table 1."
   )
   vignette <- "Nguyen_2014_ciprofloxacin_piglet"
-  paper_specific_parameters <- c("lg_r", "lg_s", "llog10n0")
+  paper_specific_parameters <- c("lg_r", "lg_s", "llog10n0", "lkinc_cfumax")
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/g")
 
   compartmentData <- list(

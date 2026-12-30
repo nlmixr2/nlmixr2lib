@@ -67,6 +67,8 @@ Zheng_2023_compoundh_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lrho_bw")
+
   ini({
     # PK: monkey values (Table 1) scaled by Equation 8 with BW 90 kg (human)
     # and 9 kg (monkey).

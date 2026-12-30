@@ -62,6 +62,8 @@ Hermes_2025_aflibercept_ranibizumab <- function() {
 
   paper_specific_compartments <- c("cst")
 
+  paper_specific_parameters <- c("lrspan_cst", "la0_vitreous")
+
   ini({
     # Hermes 2025 Table 'Best-Fit Parameters and Standard Errors'. Every
     # parameter except sigma was estimated on the natural-log scale (Methods:

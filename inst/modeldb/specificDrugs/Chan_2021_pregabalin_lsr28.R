@@ -99,6 +99,8 @@ Chan_2021_pregabalin_lsr28 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("rmax_lsr28")
+
   ini({
     # Chan 2021 Table 3, row 'Children (C) + Adult (A)' (final model:
     # common Emax and EC50, separate baseline and placebo effects). Values

@@ -121,6 +121,8 @@ Guan_2020_oxitriptan <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lrsaliva", "lpow_saliva")
+
   ini({
     # 5-HTP PK (Guan 2020 Table 2, '5-HTP PK model')
     lka <- log(1.89); label("Absorption and transit rate constant ka = ktr (1/h)") # Table 2 ka = 1.89 1/h; Figure 2 'ka = ktr'

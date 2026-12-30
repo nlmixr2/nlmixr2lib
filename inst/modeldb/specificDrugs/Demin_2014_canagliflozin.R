@@ -22,7 +22,7 @@ Demin_2014_canagliflozin <- function() {
     sep = " "
   )
   vignette <- "Demin_2014_sglt2_inhibitors"
-  paper_specific_parameters <- c("ksec", "lagabs")
+  paper_specific_parameters <- c("ksec", "lagabs", "kreab_renal")
   units <- list(
     time = "h",
     dosing = "mg",

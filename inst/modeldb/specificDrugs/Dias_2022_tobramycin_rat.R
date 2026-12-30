@@ -114,6 +114,8 @@ Dias_2022_tobramycin_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lr_elf_lung")
+
   ini({
     # Structural parameters: Table 1 (estimate, %RSE). Values are absolute
     # for a 200-250 g rat; body weight was not retained as a covariate.

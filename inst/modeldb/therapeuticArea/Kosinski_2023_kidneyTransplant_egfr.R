@@ -153,6 +153,8 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
     notes = "C-Path Transplant Therapeutics Consortium data: three single-centre observational cohorts (2000-2020) and the BENEFIT and BENEFIT-EXT belatacept trials. Demographics in Table S1 are for the 4904 patients before exclusions. Donor type 51.3% deceased; donor age median 45 years; CIT median 10.18 h. eGFR values above 120 mL/min/1.73 m^2 were treated as above the upper limit of quantification (M3-like likelihood)."
   )
 
+  paper_specific_parameters <- c("lk_recovery_egfr", "lk_decline_egfr")
+
   ini({
     # Typical values: Table 2 'Beta' column; reference subject = deceased
     # donor, CIT 10 h, non-Black male recipient aged 51, first transplant,

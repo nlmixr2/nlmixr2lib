@@ -106,6 +106,8 @@ Chu_2022_allopurinol <- function() {
     notes = "Pooled analysis of the prospective ALBINO PK substudy (NCT03162653; n = 20) and two historical pre-hypothermia cohorts (van Bel et al. 1998, n = 11; Benders et al. 2006, n = 15; previously pooled by van Kesteren et al. 2006). Simultaneous fit in NONMEM 7.3 (FOCE-I, ADVAN6); 95% CIs by sampling importance resampling (SIR). Demographics from Chu 2022 Table 2; study designs and LLOQs from Table 1."
   )
 
+  paper_specific_parameters <- c("lrexcess_hypoxanthine", "lrexcess_xanthine", "lrexcess_urate")
+
   ini({
     # ---------------------------------------------------------------------
     # PK structural parameters (Chu 2022 Table 3A)

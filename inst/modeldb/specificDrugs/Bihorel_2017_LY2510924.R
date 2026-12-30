@@ -97,6 +97,8 @@ Bihorel_2017_LY2510924 <- function() {
     notes = "Demographics from Table 1. 767 LY2510924 plasma samples from 147 patients entered the PK analysis and 1,042 CD34+ cell counts from 227 patients entered the PK/PD analysis; patients with only a baseline CD34+ measurement were included in the PK/PD but not the PK analysis. No patient developed anti-drug antibodies. Baseline CD34+ cell count overall mean 1.8 cells/uL (SD 1.6, range 0-13, n = 211)."
   )
 
+  paper_specific_parameters <- c("lkpc_cell", "lkcp_cell", "lksig")
+
   ini({
     # ---------------------------------------------------------------- PK ----
     # Eq. 1 -- apparent elimination clearance is a DECREASING sigmoid function

@@ -41,6 +41,8 @@ Inauen_2025_richardsGrowth_layingHen <- function() {
     notes = "Breed-mean body weights from the producers' optimal rearing performance sheets (Table 1, refs 35-54), deposited in Additional file 2, followed to maturity. White Leghorn (a composite of several publications) was fitted separately and is excluded from the pooled fit."
   )
 
+  paper_specific_parameters <- c("dshape")
+
   ini({
     # Table 3 reports the pooled-fit point estimates with their standard errors.
     lbwmax <- log(1.99)

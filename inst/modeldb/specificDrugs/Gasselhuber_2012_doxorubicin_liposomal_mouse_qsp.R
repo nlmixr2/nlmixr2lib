@@ -75,7 +75,8 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     "theat_on",
     "vpb",
     "v_tumor_plasma",
-    "flag_thermosensitive_liposome"
+    "flag_thermosensitive_liposome",
+    "k_tissue_central"
   )
   units <- list(
     time = "h",

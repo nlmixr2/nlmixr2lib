@@ -34,7 +34,9 @@ Sinek_2009_doxorubicin_qsp <- function() {
     "texp",
     "k_medium_cytosol",
     "k_cytosol_medium",
-    "k_cytosol_dna_bound"
+    "k_cytosol_dna_bound",
+    "k_cytosol_lysosome",
+    "k_lysosome_cytosol"
   )
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 

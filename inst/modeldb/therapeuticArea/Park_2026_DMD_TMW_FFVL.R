@@ -60,7 +60,8 @@ Park_2026_DMD_TMW_FFVL <- function() {
     "cov_ff_vl_bl_old_hill_ff_vl",
     "cov_ff_vl_bl_young_e0_ff_vl",
     "cov_walk_run_vel_bl_old_rmax_walk_run_vel",
-    "cov_walk_run_vel_bl_young_rmax_walk_run_vel"
+    "cov_walk_run_vel_bl_young_rmax_walk_run_vel",
+    "lk_growth_walk_run_vel"
   )
 
   population <- list(

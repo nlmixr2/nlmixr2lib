@@ -179,6 +179,8 @@ Chudasama_2026_enfortumab_mmae <- function() {
     notes = "EV-103 (NCT03288545; dose escalation / cohort A and cohort K EV + P arm, n = 121) and EV-302 (NCT04223856; EV + P arm, n = 432); exposure-response analysis population, Chudasama 2026 Table 1. Baseline albumin median 40 g/L, hemoglobin 122 g/L, tumour size 51.2 mm; ECOG PS 0 / 1 / 2 in 48% / 46% / 6%. The MMAE model was fitted to EV-103 / EV-302 PK data (Table S1); the ADC model (Zuo 2024) was fitted to 748 patients from five 2L+ monotherapy studies and externally validated on EV-103 / EV-302."
   )
 
+  paper_specific_parameters <- c("form_time_max", "lform_t50")
+
   ini({
     # ADC (enfortumab vedotin): Zuo 2024 Table 1, final model, adopted
     # unchanged by Chudasama 2026 (Table S1, EV ADC row). Clearances L/h,

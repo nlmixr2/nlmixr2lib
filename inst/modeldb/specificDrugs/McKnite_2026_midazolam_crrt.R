@@ -95,6 +95,8 @@ McKnite_2026_midazolam_crrt <- function() {
     )
   )
 
+  paper_specific_parameters <- c("qrep", "safilter", "thfilter", "dfilter", "permrbc", "satovrbc", "vmaxcrrt", "kmcrrt")
+
   ini({
     # ------------------------------------------------------------------
     # CRRT prescription (Methods 2.5, the ex vivo circuit). Flows are

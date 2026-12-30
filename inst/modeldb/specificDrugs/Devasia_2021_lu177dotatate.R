@@ -71,6 +71,8 @@ Devasia_2021_lu177dotatate <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltiainv_kidney")
+
   ini({
     # Supplemental Table 2 ('Parameter values used to generate virtual
     # patient time-activity curves') prints the fixed effects on the natural

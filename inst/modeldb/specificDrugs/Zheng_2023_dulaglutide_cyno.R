@@ -81,6 +81,8 @@ Zheng_2023_dulaglutide_cyno <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lrho_bw")
+
   ini({
     # PK (Table 1, dulaglutide column); estimated from PK data alone and then
     # held constant during the PD fit (Methods 'PK/PD model').

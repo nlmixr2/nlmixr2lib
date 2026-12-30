@@ -39,7 +39,9 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     "n2",
     "nTR",
     "fold_dma_efflux",
-    "iasiii_threshold"
+    "iasiii_threshold",
+    "f_inact_second_methylation",
+    "k_thioredoxin_reductase"
   )
   units <- list(time = "min", dosing = "umol/L", concentration = "umol/L")
 

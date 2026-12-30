@@ -212,6 +212,8 @@ Fukae_2024_valemetostat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fprol2")
+
   ini({
     # ==================================================================
     # POPULATION PK LAYER -- Fukae 2024 Table 2 'Structural model

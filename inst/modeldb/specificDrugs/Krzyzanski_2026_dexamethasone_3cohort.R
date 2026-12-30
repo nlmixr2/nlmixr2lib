@@ -81,6 +81,8 @@ Krzyzanski_2026_dexamethasone_3cohort <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ratio_cord_central", "omega_cohort_lcl")
+
   ini({
     # Table 3, column 'Estimate (%RSE) N = 3'. Natural-scale THETAs in the
     # control stream (Appendix 1 $THETA 1-4).

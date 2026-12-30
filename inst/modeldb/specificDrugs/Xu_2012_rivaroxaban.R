@@ -133,6 +133,8 @@ Xu_2012_rivaroxaban <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpowdec")
+
   ini({
     # One-compartment oral PK, typical values for a 57-year-old patient with
     # SCR 0.95 mg/dL, LBM 60.7 kg at the 2.5 mg reference dose (Table 2).

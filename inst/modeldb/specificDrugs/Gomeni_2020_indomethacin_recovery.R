@@ -61,6 +61,8 @@ Gomeni_2020_indomethacin_recovery <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lwtscale_recovery", "lwtscale_viral_load", "tceff_ref")
+
   ini({
     # Table 1. Standard errors were all < 0.001.
     lwtscale_recovery <- log(2.30)

@@ -36,7 +36,7 @@ Cao_2021_covid19_ivdm <- function() {
     concentration = "virus copies/mL; target and infected cells cells/mL; output log10 copies/mL"
   )
 
-  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus")
+  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus", "delta_time_hill", "delta_time_max")
 
   compartmentData <- list(
     target = list(

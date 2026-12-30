@@ -33,6 +33,25 @@ Bram_2026_warfarin_node <- function() {
     notes = "Braem 2026 reports no baseline demographic table for this dataset; age, weight, sex and race are not available in the deposited data file. The cohort size and observation counts are taken from Section 2.3.3 of the article."
   )
 
+  paper_specific_parameters <- c(
+    "nn_w1_rc_1",
+    "nn_w1_rc_2",
+    "nn_w1_rc_3",
+    "nn_w1_rc_4",
+    "nn_w1_rc_5",
+    "nn_b1_rc_1",
+    "nn_b1_rc_2",
+    "nn_b1_rc_3",
+    "nn_b1_rc_4",
+    "nn_b1_rc_5",
+    "nn_w2_rc_1",
+    "nn_w2_rc_2",
+    "nn_w2_rc_3",
+    "nn_w2_rc_4",
+    "nn_w2_rc_5",
+    "nn_beta_rc"
+  )
+
   ini({
     # ---------------------------------------------------------------
     # Mechanistic PK/PD parameters. Every value is the final population

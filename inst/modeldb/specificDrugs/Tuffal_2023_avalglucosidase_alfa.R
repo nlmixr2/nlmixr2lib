@@ -178,6 +178,8 @@ Tuffal_2023_avalglucosidase_alfa <- function() {
     notes = "Baseline demographics are in Table 1; the per-study design, dosing, and sampling schedules are in Supplemental Digital Content 1 Table 1. Data attrition: 2374 concentrations collected, 2066 above the LLOQ, 9 removed before modelling (3 predoses above LLOQ, 1 aberrant trough, 5 from a patient with truncated prior-dose information) giving 2057, then 15 conditional-weighted-residual outliers (0.7%) removed, giving the final 2042 used for fitting. Concentrations are plasma enzymatic activity, assayed fluorometrically over a validated range of 0.0125 (LLOQ) to 3.0 ug/mL. Fit in NONMEM 7.4.1 with FOCE-I. Final-model performance: mean bias -2.66% and RMSE 30.7% for IPRED, -0.433% and 38.9% for PRED; AAFE 1.36 (IPRED) and 1.72 (PRED). Bootstrap convergence 86% of 1000 runs."
   )
 
+  paper_specific_parameters <- c("lqpc")
+
   ini({
     # Structural parameters -- Tuffal 2023 Table 2, "Fixed effects" block.
     # Estimated parameters (RSE reported):

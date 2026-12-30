@@ -41,6 +41,8 @@ Inauen_2025_richardsGrowth_beefCattle <- function() {
     notes = "Breed-mean body weights from 6 publications (Table 1, refs 26-31), digitised or tabulated by the authors and deposited in Additional file 2. Groups were male, female or mixed sex; the pooled fit ignores sex. Only the Simmental data start late (100 days). No beef breed was followed to maturity, so the adult weight A is an extrapolation."
   )
 
+  paper_specific_parameters <- c("dshape")
+
   ini({
     # Table 3 reports the pooled-fit point estimates with their standard errors.
     lbwmax <- log(710.1)

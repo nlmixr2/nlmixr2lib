@@ -152,6 +152,8 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
     )
   )
 
+  paper_specific_parameters <- c("beta_pv_erlbl", "beta_pv_erlpost", "beta_pv_rifbl", "beta_pv_rifpost")
+
   ini({
     # Mean of the six per-subject estimates printed in Hernandez Lozano 2019 Table I / Table III,
     # 3C model, 'Dual input function' columns, 'Mean +/- SD' rows. The per-subject fits are a

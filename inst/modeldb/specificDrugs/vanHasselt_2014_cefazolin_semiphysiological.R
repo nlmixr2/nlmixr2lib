@@ -74,6 +74,8 @@ vanHasselt_2014_cefazolin_semiphysiological <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcrcl_ega0", "lcrcl_matspan")
+
   ini({
     # Structural parameters. Source: van Hasselt 2014 Table 2, column
     # 'Semiphysiological Model CL ~ CrCL'. CL and Q are reported in L/min and

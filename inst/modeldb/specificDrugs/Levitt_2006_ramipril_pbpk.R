@@ -56,7 +56,8 @@ Levitt_2006_ramipril_pbpk <- function() {
     "aceScale",
     "fwp",
     "kmC",
-    "kmN"
+    "kmN",
+    "t_gamma_absorption"
   )
   units <- list(
     time = "min",

@@ -61,7 +61,8 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     "sti_irak4",
     "lk_s_phase_g2m",
     "lk_g0g1_s_phase",
-    "lk_g2m_g0g1"
+    "lk_g2m_g0g1",
+    "lfold_cell_capacity"
   )
   units <- list(
     time = "h",

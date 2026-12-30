@@ -141,6 +141,8 @@ Cojutti_2026_fosfomycin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lrprostate", "lpow_prostate")
+
   ini({
     # Plasma PK -- Table 1 'Fixed effects' (identical to ESM Table S3, 'Model
     # with Weight on V'). CL and V are apparent (oral data only; F = 1).

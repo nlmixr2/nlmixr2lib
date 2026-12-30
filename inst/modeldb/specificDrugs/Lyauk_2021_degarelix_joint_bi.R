@@ -47,7 +47,27 @@ Lyauk_2021_degarelix_joint_bi <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lthalf_placebo")
+  paper_specific_parameters <- c(
+    "lthalf_placebo",
+    "gsd_bii",
+    "probitstep1_ipssqol",
+    "probitstep2_ipssqol",
+    "probitstep3_ipssqol",
+    "probitstep4_ipssqol",
+    "probitstep5_ipssqol",
+    "probitstep1_bii",
+    "probitstep2_bii",
+    "probitstep3_bii",
+    "probitstep4_bii",
+    "probitstep5_bii",
+    "probitstep6_bii",
+    "probitstep7_bii",
+    "probitstep8_bii",
+    "probitstep9_bii",
+    "probitstep10_bii",
+    "probitstep11_bii",
+    "probitstep12_bii"
+  )
 
   population <- list(
     species = "human",

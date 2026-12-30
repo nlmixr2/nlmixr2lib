@@ -14,7 +14,8 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     "lratio_cap0",
     "ltnorm_end",
     "ltnorm_start",
-    "tinit"
+    "tinit",
+    "lfactor_capacity_normalization"
   )
   units <- list(
     time = "day (after tumour-cell inoculation)",

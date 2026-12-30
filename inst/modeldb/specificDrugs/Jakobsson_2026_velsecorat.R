@@ -75,6 +75,8 @@ Jakobsson_2026_velsecorat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpef_high", "logitd_low", "lvar_pef", "logit2p_hl", "logit2p_lh")
+
   ini({
     # Typical values (supplement Table S4, final 'mixed' dose-response model;
     # transformed scale phi = mu + beta(x) + eta, Jakobsson 2026 Section 2.3)

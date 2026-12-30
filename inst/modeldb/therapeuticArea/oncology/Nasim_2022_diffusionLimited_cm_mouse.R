@@ -39,6 +39,8 @@ Nasim_2022_diffusionLimited_cm_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("probitknecrosis", "probitrcrit")
+
   ini({
     # Population values: Supplementary Table S.8 (DL model). nlmefitsa estimated every parameter
     # on the probit scale of a (0, 1) box (Supplementary Information, Numerical

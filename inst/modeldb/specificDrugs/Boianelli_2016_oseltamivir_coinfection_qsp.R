@@ -73,7 +73,8 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     "u0",
     "z_feedback",
     "lk_eclipse_infected",
-    "lf_virus_resistant"
+    "lf_virus_resistant",
+    "lfeedback_bacteria_virus"
   )
   units <- list(
     time = "day",

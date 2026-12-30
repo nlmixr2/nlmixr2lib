@@ -161,6 +161,8 @@ Singh_2023_asthma_exacerbation <- function() {
     )
   )
 
+  paper_specific_parameters <- c("haz_seasonal_amp", "haz_seasonal_phase")
+
   ini({
     # Singh 2023 Table 1. The reference patient is a never-smoking man on FP
     # with ACQ-5 2, BMI 27.6 kg/m^2 and FEV1 73 percent predicted (the

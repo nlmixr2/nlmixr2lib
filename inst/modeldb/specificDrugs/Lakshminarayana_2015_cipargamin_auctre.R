@@ -44,7 +44,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lpmin")
+  paper_specific_parameters <- c("lpmin", "tre")
 
   compartmentData <- list(
     parasites = list(

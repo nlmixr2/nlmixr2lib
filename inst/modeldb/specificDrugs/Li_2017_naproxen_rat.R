@@ -120,6 +120,8 @@ Li_2017_naproxen_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("kaff2_cf", "kaff2_hf", "kaff2_cm", "kaff2_hm", "f_alb_isf_cia", "f_alb_isf_healthy")
+
   ini({
     # ------------------------------------------------------------------
     # Disposition of UNBOUND naproxen -- Li 2017 Table 4. Clearances are

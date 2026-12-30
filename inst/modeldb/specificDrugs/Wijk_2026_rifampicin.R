@@ -109,6 +109,8 @@ Wijk_2026_rifampicin <- function() {
     notes = "Tuberculosis Treatment and Alcohol Use (TRUST) prospective cohort, enrolled May 2017 to March 2024. Weekly sputum MGIT TTP from baseline to week 12; 3348 non-contaminated samples, 57% culture-positive (Results). TTP above 42 days handled as above the upper limit of quantification with the M3 method."
   )
 
+  paper_specific_parameters <- c("lkttp")
+
   ini({
     # Supplementary H $THETA / $OMEGA. Time and TTP in days.
     le0 <- log(12.0658); label("B0TTP, baseline TTP without lung cavitation, none/scanty smear (day)") # Supplementary H $THETA(1) 12.0658; Table 2 'B0TTP 12.1 days'

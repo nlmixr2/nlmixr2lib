@@ -112,6 +112,8 @@ Leisegang_2024_satralizumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llam_adaneg", "llam_adapos")
+
   ini({
     # General parameters (Table 2; File S1 THETA(1), THETA(2), THETA(7))
     llam_adaneg <- fixed(log(0.001)); label("Log Poisson rate of the log2 ADA titer in the transient ADA-negative and non-ADA-developer states (unitless)") # Table 2 'ADA titers in transient ADA-negative and non-ADA developer' = 0.001 FIX

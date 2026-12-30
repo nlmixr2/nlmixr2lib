@@ -98,6 +98,8 @@ Kosinsky_2026_olokizumab_cdai <- function() {
 
   paper_specific_compartments <- c("sqrt_cdai_ra")
 
+  paper_specific_parameters <- c("lceq_mtx", "fceq_adalimumab_ic50")
+
   ini({
     # --- Olokizumab PK (Kosinsky 2026 Supplement Table S6, reparameterized final popPK) ---
     lka <- log(0.22); label("SC absorption rate constant ka (1/day)") # Table S6 ka = 0.22 1/d

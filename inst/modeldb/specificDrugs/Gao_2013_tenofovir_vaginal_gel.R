@@ -35,7 +35,11 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     "hE",
     "hG",
     "hS",
-    "kL"
+    "kL",
+    "sa_mucosa",
+    "k_gel_dilution",
+    "k_stroma_central",
+    "conc_gel_loaded"
   )
   units <- list(time = "h", dosing = "ng", concentration = "ng/mL")
 

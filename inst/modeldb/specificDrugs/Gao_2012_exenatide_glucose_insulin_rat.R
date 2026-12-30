@@ -72,7 +72,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
   # covariate. `insulin` carries no volume at all: eq. 6 is written directly
   # on the insulin CONCENTRATION, so that state is nmol/L rather than an
   # amount.
-  paper_specific_parameters <- c("lvg")
+  paper_specific_parameters <- c("lvg", "lkadair1", "lkadair2")
 
   compartmentData <- list(
     central = list(analyte = "exenatide", units = "nmol", specimen = "plasma", verified = TRUE),

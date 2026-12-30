@@ -76,6 +76,8 @@ Ogasawara_2021_lisocabtageneMaraleucel <- function() {
     notes = "Table 1 baseline demographics (N = 261, 2524 post-infusion WPRE qPCR transgene observations in copies/ug genomic DNA; 394 [16%] below LOD of 5 copies/reaction flagged missing). Ethnicity: Hispanic/Latino 10%, Non-Hispanic/Latino 87%, Unknown 3%. Baseline medians (ranges): BMI 25.6 (16.8-51.6) kg/m^2, CrCL 92.2 (24.7-351) mL/min, AST 22 (9-133) U/L, ALT 17 (3-157) U/L, LDH before LDC 269 (112-11900) U/L, SPD per IRC before LDC 22.5 (0.8-419) cm^2 (2250 [80-41900] mm^2), CRP 27.3 (0.25-2160) mg/L. Tocilizumab and/or corticosteroids for CRS/NE: 73 (28%). Screened covariates not retained in the final model: body weight, BMI, sex, race, ethnicity, CrCL, AST, ALT, LVEF, CRP, LBCL subtype, secondary CNS lymphoma, ECOG PS, prior lines of systemic therapy, prior response status, prior chemotherapy response status, prior HSCT, administered liso-cel dose, and bridging therapy."
   )
 
+  paper_specific_parameters <- c("ltgrowth")
+
   ini({
     # Structural cellular kinetic parameters (Table 2, importance sampling estimates)
     ltlag <- log(3.27); label("Lag phase duration (day)") # Table 2 'Tlag, days' = 3.27 (RSE 10.8%, 95% CI 2.71-3.97)

@@ -41,6 +41,8 @@ Inauen_2025_richardsGrowth_dairyCattle <- function() {
     notes = "Breed-mean body weights from 4 publications (Table 1, refs 20, 32-34), deposited in Additional file 2. Jersey was fitted separately and is excluded from the pooled fit. Data were truncated at 800 days so that the single breed followed to maturity (Holstein Friesian) does not dominate late times."
   )
 
+  paper_specific_parameters <- c("dshape")
+
   ini({
     # Table 3 reports the pooled-fit point estimates with their standard errors.
     lbwmax <- log(743.7)

@@ -83,7 +83,8 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     "kxz",
     "kxzc",
     "kzy",
-    "slope_clonal_expansion"
+    "slope_clonal_expansion",
+    "conc_antigen_initial"
   )
   units <- list(
     time = "year",

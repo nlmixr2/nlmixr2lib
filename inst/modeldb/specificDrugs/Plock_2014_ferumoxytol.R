@@ -130,6 +130,8 @@ Plock_2014_ferumoxytol <- function() {
     )
   )
 
+  paper_specific_parameters <- c("vslope_hemodial")
+
   ini({
     # Structural PK parameters (Plock 2014 Table 4 final model)
     lvmax <- log(16.5);    label("Michaelis-Menten Vmax (mg/h)")                                    # Table 4: Vmax = 16.5 mg/h (RSE 4.8%)

@@ -165,6 +165,8 @@ FDA_2007_terbinafine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldk31", "ldk21")
+
   ini({
     # Structural PK parameters -- Table 4 'Final population pharmacokinetic
     # parameter estimates (Run novfnlnovbp037iwxs_5)', document p. 76 (PDF p. 61).
