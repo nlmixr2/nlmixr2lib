@@ -13332,6 +13332,8 @@ navbar:
         href: articles/Jiang_2024_ruzotolimod_exposure_response.html
       - text: "Ruzotolimod fls isg15 (Jiang 2024)"
         href: articles/Jiang_2024_ruzotolimod_exposure_response.html
+      - text: "RvsvIl12Gmcsf mouse qsp (Ryapolova 2026)"
+        href: articles/Ryapolova_2026_oncolytic_vsv_colorectal.html
       - text: "Rwj416457 (Schmidt 2009)"
         href: articles/Schmidt_2009_oxazolidinones.html
       - text: "S ketamine (Flint 2017)"
@@ -20537,6 +20539,7 @@ articles:
   - articles/RuizMartinez_2022_nivolumab_qsp
   - articles/Ruiz_2025_thrombin_generation
   - articles/Ruppel_2017_insulin
+  - articles/Ryapolova_2026_oncolytic_vsv_colorectal
   - articles/Rymut_2023_anti_tryptase
   - articles/Ryu_2021_hyaluronicAcid_fillers_mouse
   - articles/Ryu_2024_botulinumToxinA

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ryapolova 2026 rVSV-mIL12-mGMCSF oncolytic virotherapy ([doi:10.3390/ijms272310594](https://doi.org/10.3390/ijms272310594)) — CT26.WT syngeneic colorectal tumour in BALB/c mice (QSP tumour-virus-immune model).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
