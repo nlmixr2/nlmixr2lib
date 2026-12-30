@@ -1,0 +1,12 @@
+names:
+- cl_2c19
+type: bare-pk
+role: Bare counterpart of `lcl_2c19`. CYP2C19-mediated metabolic clearance arm; multiplied
+  by a CYP2C19 phenotype relative activity or a coadministered CYP2C19 perpetrator's
+  relative activity, and in a parent-metabolite model the formation clearance of the
+  CYP2C19 metabolite.
+example_models:
+- FDA_2011_esomeprazole_iv.R
+- FDA_2011_esomeprazole_iv_oral.R
+gloss: canonical bare CYP2C19-mediated clearance arm
+section: Bare structural PK parameters
