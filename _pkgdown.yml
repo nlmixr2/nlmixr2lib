@@ -3188,6 +3188,8 @@ navbar:
         href: articles/Padoin_1998_cephalexin_rat.html
       - text: "Cephalothin (Kuroda 2023)"
         href: articles/Kuroda_2023_cephalothin.html
+      - text: "Ceralasertib qsp (Checkley 2015)"
+        href: articles/Checkley_2015_ceralasertib.html
       - text: "Certepetide (Winning 2025)"
         href: articles/Winning_2025_certepetide.html
       - text: "Certolizumab (Wade 2015)"
@@ -17573,6 +17575,7 @@ articles:
   - articles/Chawla_2023_gefapixant
   - articles/Cheah_2016_polymyxin_Abaumannii_dynamics
   - articles/Checchio_2017_psoriasis_systemic_agents
+  - articles/Checkley_2015_ceralasertib
   - articles/Cheeti_2013_oncology_physiology
   - articles/Chelle_2019_factorviii_fanhdi
   - articles/Chen_2014_adalimumab_immunogenicity_qsp
