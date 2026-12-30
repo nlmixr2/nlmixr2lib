@@ -2,6 +2,7 @@
 
 # development version
 
+- Add Cheng 2026 sulfasalazine ([doi:10.1002/psp4.70246](https://doi.org/10.1002/psp4.70246)) - in vitro human fecal gut-microbiome azoreductase conversion kinetics.
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
