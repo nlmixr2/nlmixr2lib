@@ -16694,6 +16694,14 @@ navbar:
         href: articles/Padilha_2023_zevaquenabant.html
       - text: "Zevaquenabant rat (Padilha 2023)"
         href: articles/Padilha_2023_zevaquenabant.html
+      - text: "Zgpdox cosolvent rat (Zhang 2015)"
+        href: articles/Zhang_2015_zgpdox.html
+      - text: "Zgpdox cosolvent rat pbpk (Zhang 2015)"
+        href: articles/Zhang_2015_zgpdox.html
+      - text: "Zgpdox micelles rat (Zhang 2015)"
+        href: articles/Zhang_2015_zgpdox.html
+      - text: "Zgpdox micelles rat pbpk (Zhang 2015)"
+        href: articles/Zhang_2015_zgpdox.html
       - text: "Ziconotide rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Zidovudine (Fauchet 2013)"
@@ -21849,6 +21857,7 @@ articles:
   - articles/Zhang_2014_sunitinib_vegfr_qsp
   - articles/Zhang_2015_dolutegravir
   - articles/Zhang_2015_methotrexate
+  - articles/Zhang_2015_zgpdox
   - articles/Zhang_2016_burosumab
   - articles/Zhang_2016_doxycycline
   - articles/Zhang_2016_rilotumumab

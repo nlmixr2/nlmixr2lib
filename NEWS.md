@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zhang 2015 Z-GP-Dox ([doi:10.2147/IJN.S75954](https://doi.org/10.2147/IJN.S75954)) -- healthy male Sprague-Dawley rats.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

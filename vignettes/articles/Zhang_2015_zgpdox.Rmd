@@ -1,0 +1,658 @@
+---
+title: "Z-GP-Dox cosolvent and mixed nanomicelles rat PK and PBPK (Zhang 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Z-GP-Dox cosolvent and mixed nanomicelles rat PK and PBPK (Zhang 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r citation, echo = FALSE, results = "asis"}
+cat(
+  "* Citation: ",
+  rxode2::rxode(readModelDb("Zhang_2015_zgpdox_cosolvent_rat"))$reference,
+  "\n"
+)
+```
+
+* Article: [Int J Nanomedicine. 2015;10:1625-1636](https://doi.org/10.2147/IJN.S75954)
+  (open access, PMC4346364)
+
+Z-GP-Dox (N-terminal carbobenzoxy-glycyl-L-proline doxorubicin) is a fibroblast
+activation protein-alpha (FAP-alpha)-activated doxorubicin prodrug with very
+low aqueous solubility (< 25 ug/mL). Zhang and colleagues formulated Z-GP-Dox
+into 86.6 nm lecithin/sodium-oleate mixed nanomicelles (ZGD-MNs; drug load
+14.03%), administered 10 mg/kg intravenously to male Sprague-Dawley rats as
+either a 45% propylene-glycerol cosolvent (control) or ZGD-MNs, measured
+Z-GP-Dox in plasma and six tissues over 8 h, and fitted four separate models:
+two conventional two-compartment plasma PK models in WinNonlin (Table 1,
+Figure 7) and two 8-compartment whole-body physiologically based
+pharmacokinetic (PBPK) models in MATLAB (Equations 1-8, Table 2, Figure 2,
+Figure 8).
+
+```{r model-list, echo = FALSE}
+data.frame(
+  Model = c(
+    "Zhang_2015_zgpdox_cosolvent_rat",
+    "Zhang_2015_zgpdox_micelles_rat",
+    "Zhang_2015_zgpdox_cosolvent_rat_pbpk",
+    "Zhang_2015_zgpdox_micelles_rat_pbpk"
+  ),
+  Framework = c(
+    "Two-compartment IV plasma PK (WinNonlin)",
+    "Two-compartment IV plasma PK (WinNonlin)",
+    "Whole-body perfusion-limited PBPK (MATLAB)",
+    "Whole-body perfusion-limited PBPK (MATLAB)"
+  ),
+  Arm = c("Cosolvent (control)", "Mixed nanomicelles", "Cosolvent (control)", "Mixed nanomicelles"),
+  Source = c("Table 1, Fig. 7", "Table 1, Fig. 7", "Eqs. 1-8, Table 2, Fig. 8", "Eqs. 1-8, Table 2, Fig. 8"),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+**Read the [Errata](#errata) before using the PBPK models.** While the two
+compartmental plasma models reproduce Figure 7 and all 15 rows of Table 1 to
+within 1%, the published Table 2 PBPK parameter sets do not reproduce the
+paper's own tissue exposure curves (notably lung by ~53- to 456-fold, plasma
+exposure by ~1.8- to 1.9-fold, cosolvent heart by ~19-fold, and micelle spleen
+by ~3.7-fold). Both PBPK models encode Equations 1-8 and the published Table 2
+values verbatim; nothing has been re-fitted.
+
+# Population
+
+Healthy male Sprague-Dawley rats weighing 180-220 g were randomly assigned to
+the cosolvent control group (45% propylene glycerol) or the ZGD-MNs mixed
+nanomicelle group (Methods, "Pharmacokinetic study of Z-GP-Dox"). Both groups
+received a single 10 mg/kg intravenous bolus of Z-GP-Dox. Sampling was
+destructive (n = 5 rats per time point at 5, 15, and 30 min and 1, 2, 4, 6,
+and 8 h; 40 rats per arm, 80 rats total). Blood was collected by cardiac
+puncture, and after saline washout the heart, liver, spleen, lung, kidney, and
+intestine were removed, homogenized (1:2 w/v in saline), and assayed for
+Z-GP-Dox by UPLC-QTOF/MS.
+
+For the PBPK models, the paper cites Kagan et al. (2011, AAPS J 13:255-264,
+Ref. 27) for rat organ plasma flows and tissue volumes and reports plasma
+cardiac output `Qco = 2.69 L/h`, which corresponds to Kagan 2011's 250 g
+reference rat (`14.1 * (1 - 0.46) * 0.25^0.75 = 2.69 L/h`). The same population
+summary is stored programmatically in each model's `$population` metadata
+(`readModelDb("Zhang_2015_zgpdox_cosolvent_rat")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file under
+`inst/modeldb/specificDrugs/`. The tables below collect every structural
+equation and `ini()` parameter in one place.
+
+## Two-compartment plasma PK models (Table 1)
+
+| Parameter / equation | Cosolvent | Micelles | Source location |
+|---|---|---|---|
+| `lcl` (CL) | `log(1.53)` L/h/kg (SD 0.194) | `log(4.01)` L/h/kg (SD 0.661) | Table 1, row `CL` |
+| `lvc` (V) | `log(0.678)` L/kg (SD 0.215) | `log(0.983)` L/kg (SD 0.446) | Table 1, row `V` |
+| `lq` (CL2) | `log(6.44)` L/h/kg (SD 0.758) | `log(1.87)` L/h/kg (SD 0.713) | Table 1, row `CL2` |
+| `lvp` (V2) | `log(4.84)` L/kg (SD 0.620) | `log(2.67)` L/kg (SD 0.782) | Table 1, row `V2` |
+| `propSd` | `fixed(0)` | `fixed(0)` | Not reported; deterministic fit |
+| `d/dt(central)`, `d/dt(peripheral1)` | Standard 2-cmt IV ODEs | Standard 2-cmt IV ODEs | Methods; Table 1 (`k10`, `K12`, `K21`); Fig. 7 |
+
+## Whole-body PBPK models (Equations 1-8 and Table 2)
+
+| Parameter / equation | Cosolvent | Micelles | Source location |
+|---|---|---|---|
+| `qc` (`Qco`) | `fixed(2.69)` L/h | `fixed(2.69)` L/h | Methods, "PBPK modeling and fitting" |
+| `q_liver` (`Qli`) | `fixed(0.49227)` L/h | `fixed(0.49227)` L/h | Kagan 2011 (Ref. 27) Table I rat: 18.3% of `Qco` |
+| `q_hepatic_artery` (`Qha`) | `fixed(0.0807)` L/h | `fixed(0.0807)` L/h | Mass balance of Kagan 2011 Table I and Fig. 2A: `Qli - Qin - Qsp` = 3.0% of `Qco` |
+| `q_kidney` (`Qkd`) | `fixed(0.37929)` L/h | `fixed(0.37929)` L/h | Kagan 2011 (Ref. 27) Table I rat: 14.1% of `Qco` |
+| `q_spleen` (`Qsp`) | `fixed(0.0269)` L/h | `fixed(0.0269)` L/h | Kagan 2011 (Ref. 27) Table I rat: 1.0% of `Qco` |
+| `q_intestine` (`Qin`) | `fixed(0.38467)` L/h | `fixed(0.38467)` L/h | Kagan 2011 (Ref. 27) Table I rat: 14.3% of `Qco` |
+| `q_heart` (`Qht`) | `fixed(0.13181)` L/h | `fixed(0.13181)` L/h | Kagan 2011 (Ref. 27) Table I rat: 4.9% of `Qco` |
+| `q_other` (`Qrm`) | `fixed(1.68663)` L/h | `fixed(1.68663)` L/h | Mass balance of Kagan 2011 Table I and Eq. 8: `Qco - (Qli + Qkd + Qht)` = 62.7% of `Qco` |
+| `v_plasma` (`Vpl`) | `fixed(0.0078)` L | `fixed(0.0078)` L | Not printed in Zhang 2015 or Kagan 2011; canonical rat 31.2 mL/kg x 0.250 kg (Davies & Morris 1993, Kagan 2011 Ref. 22) |
+| `v_liver` (`Vli`) | `fixed(0.00915)` L | `fixed(0.00915)` L | Kagan 2011 (Ref. 27) Table I rat: 3.66% of 0.250 kg |
+| `v_kidney` (`Vkd`) | `fixed(0.001825)` L | `fixed(0.001825)` L | Kagan 2011 (Ref. 27) Table I rat: 0.73% of 0.250 kg |
+| `v_spleen` (`Vsp`) | `fixed(0.0005)` L | `fixed(0.0005)` L | Kagan 2011 (Ref. 27) Table I rat: 0.20% of 0.250 kg |
+| `v_intestine` (`Vin`) | `fixed(0.00675)` L | `fixed(0.00675)` L | Kagan 2011 (Ref. 27) Table I rat: 2.70% of 0.250 kg |
+| `v_lung` (`Vlu`) | `fixed(0.00125)` L | `fixed(0.00125)` L | Kagan 2011 (Ref. 27) Table I rat: 0.50% of 0.250 kg |
+| `v_heart` (`Vht`) | `fixed(0.000825)` L | `fixed(0.000825)` L | Kagan 2011 (Ref. 27) Table I rat: 0.33% of 0.250 kg |
+| `v_other` (`Vrm`) | `fixed(0.2219)` L | `fixed(0.2219)` L | Residual of 0.250 kg rat: `0.250 - 0.0078 - 0.02030` |
+| `lkp_kidney` (`Kp,kd`) | `log(10.6)` (SD 1.34) | `log(2.96)` (SD 0.587) | Table 2, row `Kp,kd` |
+| `lkp_spleen` (`Kp,sp`) | `log(4.44)` (SD 0.654) | `log(152)` (SD 49.4) | Table 2, row `Kp,sp` |
+| `lkp_intestine` (`Kp,in`) | `log(2.32)` (SD 0.368) | `log(2.18)` (SD 0.732) | Table 2, row `Kp,in` |
+| `lkp_heart` (`Kp,ht`) | `log(2.627)` (SD 0.105) | `log(2.91)` (SD 0.395) | Table 2, row `Kp,ht` |
+| `lkp_lung` (`Kp,lu`) | `log(0.0537)` (SD 0.0283) | `log(0.0227)` (SD 0.00654) | Table 2, row `Kp,lu` |
+| `lkp_other` (`Kp,rm`) | `log(4.84)` (SD 0.967) | `log(11.4)` (SD 4.86) | Table 2, row `Kp,rm` |
+| `lkp_liver` (`Kp,li`) | `log(10.2)` (SD 1.08) | `log(93.4)` (SD 25.7) | Table 2, row `Kp,li` |
+| `lcl_renal` (`CLR`) | `log(0.0026)` L/h (SD 0.00022) | `log(0.0025)` L/h (SD 0.00021) | Table 2, row `CLR` (unit from Eq. 6 and `Qco`) |
+| `lcl_hepatic` (`CLH`) | `log(0.0155)` L/h (SD 0.00140) | `log(0.0163)` L/h (SD 0.00210) | Table 2, row `CLH` (unit from Eq. 7 and `Qco`) |
+| `propSd` | `fixed(0)` | `fixed(0)` | Methods: `1/y^2` weights in MATLAB; magnitude unreported |
+| ODEs (`plasma` ... `lung`) | Eqs. 1-8 | Eqs. 1-8 | Methods, "PBPK modeling and fitting" (p. 1627); Fig. 2A |
+
+# Virtual cohort and simulation
+
+All four packaged models are deterministic typical-value fits with no
+between-animal variability reported (destructive pooled sampling). We therefore
+simulate one typical rat per formulation arm following a single 10 mg/kg IV
+bolus (`amt = 10` mg/kg for the weight-normalized two-compartment models;
+`amt = 2.5` mg for the 250 g physiological rat in the PBPK models).
+
+```{r simulate}
+mod_2c_cos <- rxode2::rxode(readModelDb("Zhang_2015_zgpdox_cosolvent_rat"))
+mod_2c_mic <- rxode2::rxode(readModelDb("Zhang_2015_zgpdox_micelles_rat"))
+mod_pbpk_cos <- rxode2::rxode(readModelDb("Zhang_2015_zgpdox_cosolvent_rat_pbpk"))
+mod_pbpk_mic <- rxode2::rxode(readModelDb("Zhang_2015_zgpdox_micelles_rat_pbpk"))
+
+# Fine observation grid over 0-8 h (study window) for accurate
+# trapezoidal AUC and terminal half-life estimation.
+obs_8h <- sort(unique(c(
+  0, 5 / 60, 15 / 60, 30 / 60, 1, 2, 4, 6, 8,
+  seq(0, 0.5, by = 0.005),
+  seq(0.5, 8, by = 0.05)
+)))
+
+ev_2c <- rxode2::et(amt = 10, cmt = "central") |>
+  rxode2::et(obs_8h)
+
+sim_2c_cos <- rxode2::rxSolve(
+  mod_2c_cos, ev_2c, returnType = "data.frame",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  dplyr::mutate(id = 1L, arm = "Cosolvent")
+
+sim_2c_mic <- rxode2::rxSolve(
+  mod_2c_mic, ev_2c, returnType = "data.frame",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  dplyr::mutate(id = 2L, arm = "Micelles")
+
+sim_2c <- dplyr::bind_rows(sim_2c_cos, sim_2c_mic)
+stopifnot(
+  !anyNA(sim_2c$Cc),
+  all(sim_2c$Cc >= -1e-6 * max(sim_2c$Cc))
+)
+
+# PBPK simulations (250 g rat -> 10 mg/kg * 0.250 kg = 2.5 mg IV bolus into plasma).
+dose_pbpk_mg <- 10 * 0.250
+obs_pbpk <- sort(unique(c(
+  0, 5 / 60, 15 / 60, 30 / 60, 1, 2, 4, 6, 8,
+  seq(0, 0.2, by = 0.002),
+  seq(0.2, 8, by = 0.025)
+)))
+ev_pbpk <- rxode2::et(amt = dose_pbpk_mg, cmt = "plasma") |>
+  rxode2::et(obs_pbpk)
+
+sim_pbpk_cos <- rxode2::rxSolve(
+  mod_pbpk_cos, ev_pbpk, returnType = "data.frame",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  dplyr::mutate(id = 1L, arm = "Cosolvent")
+
+sim_pbpk_mic <- rxode2::rxSolve(
+  mod_pbpk_mic, ev_pbpk, returnType = "data.frame",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  dplyr::mutate(id = 2L, arm = "Micelles")
+
+stopifnot(
+  !anyNA(sim_pbpk_cos$Cc),
+  !anyNA(sim_pbpk_mic$Cc),
+  all(sim_pbpk_cos$Cc >= -1e-6 * max(sim_pbpk_cos$Cc)),
+  all(sim_pbpk_mic$Cc >= -1e-6 * max(sim_pbpk_mic$Cc))
+)
+
+pbpk_long <- dplyr::bind_rows(sim_pbpk_cos, sim_pbpk_mic) |>
+  dplyr::transmute(
+    arm = arm,
+    id = id,
+    time = time,
+    plasma = Cc,
+    heart = c_heart,
+    lung = c_lung,
+    kidney = c_kidney,
+    spleen = c_spleen,
+    liver = c_liver,
+    intestine = c_intestine
+  ) |>
+  tidyr::pivot_longer(
+    plasma:intestine,
+    names_to = "tissue",
+    values_to = "Cc"
+  )
+stopifnot(
+  !anyNA(pbpk_long$Cc),
+  all(pbpk_long$Cc >= -1e-6 * max(pbpk_long$Cc))
+)
+```
+
+# Replicate published figures
+
+## Replicates Figure 7 of Zhang 2015
+
+Figure 7 of Zhang 2015 displays the two-compartment model predictions for
+plasma Z-GP-Dox after a 10 mg/kg IV bolus of cosolvent (solid red curve) or
+mixed nanomicelles (dashed blue curve) over 0-8 h. (The y-axis of Figure 7 in
+the published article is mislabelled `mg/mL`; Table 1 confirms the units are
+`ug/mL`.)
+
+```{r figure-7}
+sim_2c |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, Cc, colour = arm, linetype = arm)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(0.005, 15)) +
+  scale_colour_manual(values = c(Cosolvent = "red3", Micelles = "blue3")) +
+  scale_linetype_manual(values = c(Cosolvent = "solid", Micelles = "dashed")) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma Z-GP-Dox (ug/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 7 -- Two-compartment plasma Z-GP-Dox profiles (10 mg/kg IV)",
+    caption = "Replicates Figure 7 of Zhang 2015 (y-axis corrected from published typo 'mg/mL' to 'ug/mL')."
+  ) +
+  theme_bw()
+```
+
+At the sampling times in Figure 7, the cosolvent curve declines from 5.87 ug/mL
+at 5 min to 1.01 ug/mL at 1 h, 0.50 ug/mL at 4 h, and 0.20 ug/mL at 8 h; the
+micelle curve declines from 6.21 ug/mL at 5 min to 0.29 ug/mL at 1 h,
+0.068 ug/mL at 4 h, and 0.011 ug/mL at 8 h, matching the plotted curves in
+Figure 7 closely.
+
+## Replicates Figure 8 of Zhang 2015
+
+Figure 8 of Zhang 2015 shows PBPK-simulated tissue concentration-time profiles
+for heart (A), lung (B), kidney (C), spleen (D), liver (E), and intestine (F).
+Below we plot the packaged mass-balanced PBPK models as published (Equations
+1-8, Table 2).
+
+```{r figure-8, fig.height = 6}
+tissue_order <- c("heart", "lung", "kidney", "spleen", "liver", "intestine")
+tissue_labels <- c(
+  heart = "A: Heart",
+  lung = "B: Lung",
+  kidney = "C: Kidney",
+  spleen = "D: Spleen",
+  liver = "E: Liver",
+  intestine = "F: Intestine"
+)
+
+pbpk_long |>
+  dplyr::filter(tissue %in% tissue_order, time > 0, Cc > 1e-4) |>
+  dplyr::mutate(tissue = factor(tissue, levels = tissue_order, labels = tissue_labels)) |>
+  ggplot(aes(time, Cc, colour = arm, linetype = arm)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~tissue, scales = "free_y", ncol = 3) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(Cosolvent = "red3", Micelles = "blue3")) +
+  scale_linetype_manual(values = c(Cosolvent = "solid", Micelles = "dashed")) +
+  labs(
+    x = "Time (h)",
+    y = "Tissue Z-GP-Dox (ug/mL)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 8 -- Whole-body PBPK tissue profiles (10 mg/kg IV, Table 2 as published)",
+    caption = "Replicates Figure 8 layout of Zhang 2015. Note the Kp,lu discrepancy in panel B (see Errata)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Self-consistency checks
+
+These checks verify (1) exact analytical agreement of the two-compartment
+models with all structural rows of Table 1, (2) exact global mass balance of
+both whole-body PBPK models, and (3) insensitivity of the PBPK simulation to
+the literature plasma volume assumption (`Vpl = 0.0078 L` vs. `0.008695 L` and
+`0.010 L`).
+
+```{r self-consistency}
+# (1) Two-compartment analytical check against Table 1.
+check_2c <- function(cl, vc, q, vp, ref) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  disc <- sqrt(s^2 - 4 * k10 * k21)
+  alpha <- (s + disc) / 2
+  beta <- (s - disc) / 2
+  calc <- c(
+    k10 = k10,
+    k12 = k12,
+    k21 = k21,
+    t12_alpha = log(2) / alpha,
+    t12_beta = log(2) / beta,
+    c0 = 10 / vc,
+    aucinf = 10 / cl,
+    vss = vc + vp,
+    mrt = (vc + vp) / cl
+  )
+  max(abs(calc / ref - 1))
+}
+
+err_cos_2c <- check_2c(
+  cl = 1.53, vc = 0.678, q = 6.44, vp = 4.84,
+  ref = c(k10 = 2.26, k12 = 9.50, k21 = 1.33, t12_alpha = 0.0539,
+          t12_beta = 2.97, c0 = 14.8, aucinf = 6.53, vss = 5.52, mrt = 3.60)
+)
+err_mic_2c <- check_2c(
+  cl = 4.01, vc = 0.983, q = 1.87, vp = 2.67,
+  ref = c(k10 = 4.08, k12 = 1.90, k21 = 0.698, t12_alpha = 0.111,
+          t12_beta = 1.51, c0 = 10.2, aucinf = 2.49, vss = 3.66, mrt = 0.912)
+)
+stopifnot(err_cos_2c < 0.015, err_mic_2c < 0.015)
+
+# (2) Exact mass balance of both whole-body PBPK models:
+#     sum(all 8 organ amounts) + cumulative renal + hepatic elimination == dose.
+ode_states <- c(
+  "plasma", "heart", "spleen", "intestine", "other", "kidney", "liver", "lung"
+)
+cum_trapz <- function(t, y) c(0, cumsum(diff(t) * (head(y, -1) + tail(y, -1)) / 2))
+
+mb_cos <- rowSums(sim_pbpk_cos[, ode_states]) +
+  cum_trapz(sim_pbpk_cos$time, 0.0026 * sim_pbpk_cos$c_kidney + 0.0155 * sim_pbpk_cos$c_liver)
+mb_mic <- rowSums(sim_pbpk_mic[, ode_states]) +
+  cum_trapz(sim_pbpk_mic$time, 0.0025 * sim_pbpk_mic$c_kidney + 0.0163 * sim_pbpk_mic$c_liver)
+
+stopifnot(
+  max(abs(mb_cos - dose_pbpk_mg)) / dose_pbpk_mg < 1e-3,
+  max(abs(mb_mic - dose_pbpk_mg)) / dose_pbpk_mg < 1e-3
+)
+
+# (3) Plasma volume sensitivity check (Vpl = 0.0078 vs 0.008695 vs 0.010 L).
+vpl_aucs <- vapply(c(0.0078, 0.008695, 0.010), function(vpl) {
+  vrm <- 0.250 - vpl - 0.02030
+  mod_v <- mod_pbpk_cos |>
+    rxode2::ini(v_plasma = fixed(vpl), v_other = fixed(vrm))
+  s <- rxode2::rxSolve(mod_v, ev_pbpk, returnType = "data.frame",
+                       rtol = 1e-10, atol = 1e-12)
+  tail(cum_trapz(s$time, s$Cc), 1)
+}, numeric(1))
+stopifnot(max(abs(vpl_aucs / vpl_aucs[1] - 1)) < 0.01)
+```
+
+# PKNCA validation
+
+## Two-compartment plasma PK models vs. Table 1
+
+We evaluate `Cmax` (at `t = 0`, i.e., `C0`), `AUC0-8` (`auclast` over 0-8 h),
+`AUC0-inf` (`aucinf.obs`), and terminal half-life (`half.life`, `t1/2beta`)
+with PKNCA on the two-compartment simulations and compare against Table 1 of
+Zhang 2015.
+
+```{r pknca-2c}
+# Compute PKNCA on the 0-8 h study window (matching Table 1's AUC0-t,
+# AUC0-inf, C0, and t1/2beta). Minimum Cc over 0-8 h is > 0.01 ug/mL
+# (well above solver noise), and time = 0 is present in both arms.
+nca_2c_conc <- sim_2c |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, arm)
+stopifnot(
+  !anyNA(nca_2c_conc$Cc),
+  all(tapply(nca_2c_conc$time, nca_2c_conc$arm, min) == 0)
+)
+
+nca_2c_dose <- data.frame(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c(10, 10),
+  arm = c("Cosolvent", "Micelles")
+)
+
+conc_2c_obj <- PKNCA::PKNCAconc(
+  nca_2c_conc,
+  Cc ~ time | arm + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_2c_obj <- PKNCA::PKNCAdose(
+  nca_2c_dose,
+  amt ~ time | arm + id,
+  doseu = "mg/kg"
+)
+intervals_2c <- data.frame(
+  start = 0,
+  end = 8,
+  cmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_2c_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_2c_obj, dose_2c_obj, intervals = intervals_2c)
+)
+```
+
+```{r nca-compare-2c}
+published_2c <- tibble::tribble(
+  ~arm,        ~cmax, ~auclast, ~aucinf.obs, ~half.life,
+  "Cosolvent", 14.8,  5.69,     6.53,        2.97,
+  "Micelles",  10.2,  2.47,     2.49,        1.51
+)
+
+cmp_2c <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_2c_res,
+  reference = published_2c,
+  by = "arm",
+  units = c(
+    cmax = "ug/mL",
+    auclast = "ug*h/mL",
+    aucinf.obs = "ug*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_2c,
+  caption = "Two-compartment models: simulated vs. Table 1 published PK metrics. * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Every two-compartment metric matches Table 1 within 2%.
+pct_2c <- as.numeric(gsub("[^0-9.-]", "", cmp_2c[["% diff"]]))
+stopifnot(!anyNA(pct_2c), max(abs(pct_2c)) < 2)
+```
+
+Every metric (`Cmax`/`C0`, `AUC0-8`, `AUC0-inf`, and terminal `t1/2`) for both
+the cosolvent and micelle two-compartment models matches Table 1 within 2%,
+with zero starred rows.
+
+## Whole-body PBPK models vs. published plasma and tissue AUC0-8
+
+We compute `AUC0-8` (`auclast` over 0-8 h) across plasma and all six measured
+organs with PKNCA and compare against the published values (Table 1 for plasma;
+Results text p. 1631 for heart, intestine, lung, kidney, spleen, and liver).
+
+```{r pknca-pbpk}
+nca_pbpk_conc <- pbpk_long |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(arm, tissue, id, time, Cc)
+stopifnot(
+  !anyNA(nca_pbpk_conc$Cc),
+  all(tapply(nca_pbpk_conc$time, interaction(nca_pbpk_conc$arm, nca_pbpk_conc$tissue), min) == 0)
+)
+
+nca_pbpk_dose <- nca_pbpk_conc |>
+  dplyr::distinct(arm, tissue, id) |>
+  dplyr::mutate(time = 0, amt = dose_pbpk_mg)
+
+conc_pbpk_obj <- PKNCA::PKNCAconc(
+  nca_pbpk_conc,
+  Cc ~ time | arm + tissue + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_pbpk_obj <- PKNCA::PKNCAdose(
+  nca_pbpk_dose,
+  amt ~ time | arm + tissue + id,
+  doseu = "mg"
+)
+intervals_pbpk <- data.frame(
+  start = 0,
+  end = 8,
+  auclast = TRUE
+)
+nca_pbpk_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pbpk_obj, dose_pbpk_obj, intervals = intervals_pbpk)
+)
+```
+
+```{r nca-compare-pbpk}
+# Published AUC0-8 (ug*h/mL): plasma from Table 1; tissues from Results text.
+published_pbpk <- tibble::tribble(
+  ~arm,        ~tissue,     ~auclast,
+  "Cosolvent", "plasma",    5.69,
+  "Cosolvent", "heart",     1.49,
+  "Cosolvent", "intestine", 14.1,
+  "Cosolvent", "lung",      28.3,
+  "Cosolvent", "kidney",    51.5,
+  "Cosolvent", "spleen",    21.6,
+  "Cosolvent", "liver",     156.0,
+  "Micelles",  "plasma",    2.47,
+  "Micelles",  "heart",     5.52,
+  "Micelles",  "intestine", 2.42,
+  "Micelles",  "lung",      37.0,
+  "Micelles",  "kidney",    7.03,
+  "Micelles",  "spleen",    147.0,
+  "Micelles",  "liver",     277.0
+)
+
+cmp_pbpk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pbpk_res,
+  reference = published_pbpk,
+  by = c("arm", "tissue"),
+  units = c(auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pbpk,
+  caption = "Whole-body PBPK models: simulated vs. published AUC0-8 (ug*h/mL). * differs by >20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+Every row in the PBPK comparison is starred, for the same structural reasons
+documented in the sibling Jinan University rat PBPK extraction
+(`Dong_2015_snx2112_rat_pbpk`):
+
+* **Lung**: in Equations 1 and 8, the perfusion-limited lung equilibrates in
+  seconds so `Clu / Cpl ~= Kp,lu`. The published `Kp,lu` values (`0.0537` for
+  cosolvent, `0.0227` for micelles) pin simulated lung `AUC0-8` ~53-fold
+  (cosolvent) and ~456-fold (micelles) below observed values (`28.3` and
+  `37.0 ug*h/mL`).
+* **Plasma and systemic clearance**: under the published `CLR`, `CLH`, and
+  `Kp,li` values, systemic clearance is ~0.15 L/h (cosolvent) and ~0.38 L/h
+  (micelles), roughly half of the Table 1 clearances (`0.38 L/h` and `1.00 L/h`
+  at 250 g), so plasma `AUC0-8` is ~1.9-fold (cosolvent) and ~1.8-fold
+  (micelles) high. Non-eliminating tissues fed from plasma (intestine, kidney,
+  spleen, heart) inherit that same plasma factor.
+* **Cosolvent heart**: Table 2 prints `Kp,ht = 2.627 +/- 0.105` (the only
+  4-significant-figure value in Table 2), whereas observed `AUC_heart / AUC_pl`
+  is `1.49 / 5.69 = 0.26` and Figure 8A's red curve tracks `~0.63 * Cpl`
+  (suggesting `0.627` may have been typeset as `2.627`).
+* **Liver**: in a mass-balanced liver (`Qha + Qin + Qsp = Qli`), Equation 7
+  bounds `Cli / Cpl <= Kp,li`, so `Kp,li = 10.2` (cosolvent) and `93.4`
+  (micelles) cannot reproduce the observed liver-to-plasma AUC ratios of
+  `27.4` and `112`.
+
+```{r pbpk-gates}
+# Verify the structural diagnostics that characterize the published Table 2 set.
+res_pbpk_df <- as.data.frame(nca_pbpk_res$result)
+get_auc <- function(a, tis) {
+  v <- res_pbpk_df$PPORRES[res_pbpk_df$arm == a & res_pbpk_df$tissue == tis & res_pbpk_df$PPTESTCD == "auclast"]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  # Lung AUC ratio is pinned near or below Kp,lu (0.0491 vs 0.0537 cosolvent;
+  # 0.0180 vs 0.0227 micelles; below Kp,lu because plasma includes the t = 0
+  # bolus spike and mixed-venous return reflects hepatic extraction), far
+  # below the observed lung:plasma ratios of 4.97 and 15.0.
+  get_auc("Cosolvent", "lung") / get_auc("Cosolvent", "plasma") > 0.03,
+  get_auc("Cosolvent", "lung") / get_auc("Cosolvent", "plasma") < 0.06,
+  get_auc("Micelles", "lung") / get_auc("Micelles", "plasma") > 0.01,
+  get_auc("Micelles", "lung") / get_auc("Micelles", "plasma") < 0.025,
+  # Micelle plasma AUC is markedly lower than cosolvent plasma AUC, while
+  # micelle spleen AUC is markedly higher (RES sequestration).
+  get_auc("Micelles", "plasma") < get_auc("Cosolvent", "plasma"),
+  get_auc("Micelles", "spleen") > 10 * get_auc("Cosolvent", "spleen")
+)
+```
+
+# Assumptions and deviations
+
+* **Plasma volume (`Vpl`) and remainder volume (`Vrm`).** Neither Zhang 2015
+  nor its cited physiological source (Kagan 2011, Ref. 27) prints the rat
+  plasma volume. The maintainers adopted the canonical rat plasma volume of
+  31.2 mL/kg (`0.0078 L` for a 250 g rat) from Davies and Morris (1993, Pharm
+  Res 10:1093-1095, which is among Kagan 2011's cited physiological references
+  21-23), yielding `v_other = 0.250 - 0.0078 - 0.02030 = 0.2219 L`. As verified
+  in the self-consistency chunk above, varying `v_plasma` across 0.0078-0.010 L
+  (31.2-40.0 mL/kg) alters plasma `AUC0-8` by < 0.5%.
+* **Body weight in PBPK models.** Experimental rats weighed 180-220 g, whereas
+  the stated plasma cardiac output (`Qco = 2.69 L/h`) and cited physiological
+  table (Kagan 2011, Table I) correspond to a 250 g rat (`0.250 kg`), matching
+  the sibling PBPK publication from the same laboratory
+  (`Dong_2015_snx2112_rat_pbpk`). Users simulating other rat weights should
+  rescale organ volumes and flows accordingly.
+* **Hepatic artery and remainder flow topology.** Following Kagan 2011 Table I
+  (where GI flow is defined as portal flow minus spleen flow) and Figure 2A /
+  Equations 1-8 of Zhang 2015, total hepatic outflow is `Qli = 18.3% * Qco =
+  0.49227 L/h`, hepatic arterial inflow is `Qha = Qli - Qin - Qsp = 3.0% * Qco
+  = 0.0807 L/h`, and remainder flow is `Qrm = Qco - (Qli + Qkd + Qht) = 62.7% *
+  Qco = 1.68663 L/h`. This ensures exact mass conservation at every organ node.
+  (In the sibling paper `Dong_2015_snx2112_rat_pbpk`, a printed physiological
+  table forced `Qha = Qli = 0.492 L/h` and `Qrm = 1.28 L/h`, which is not mass
+  conserving at the liver node; Zhang 2015 does not print such a table.)
+* **Clearance units in Table 2.** Table 2 omits units for `CLR` and `CLH`.
+  Dimensional consistency with Equations 6-7 and `Qco` in L/h (and the sibling
+  `Dong_2015_snx2112_rat_pbpk` model) establishes `L/h`.
+* **Residual error and inter-individual variability.** Neither Table 1 nor
+  Table 2 reports inter-individual variance or residual-error magnitude
+  (MATLAB fits used `1/y^2` weighting). `propSd` is fixed to `0` and all four
+  models are deterministic typical-value models.
+* **Literature correction check.** No published erratum or corrigendum was
+  identified for `doi:10.2147/IJN.S75954` as of 2026-12-30.
+
+## Errata {#errata}
+
+1. **Printed equation and unit typos in Zhang 2015.** Equation 7 prints
+   `Qha * Qpl` instead of `Qha * Cpl`; the packaged PBPK models use
+   `q_hepatic_artery * c_plasma`. Table 1 prints `L/h` as the unit for the
+   micro-rate constants `k10`, `K12`, and `K21`; the true unit is `1/h`
+   (confirmed by `CL / V`, `CL2 / V`, and `CL2 / V2`). Figures 7 and 8 print
+   `mg/mL` on the concentration y-axis; Table 1 and Results text confirm the
+   true unit is `ug/mL`.
+2. **Lung partition coefficient (`Kp,lu`) discrepancy.** Table 2 reports
+   `Kp,lu = 0.0537 +/- 0.0283` (cosolvent) and `0.0227 +/- 0.00654` (micelles),
+   while Results text states that `Kp,lu` "was increased by 1.4-fold" by
+   micelles (`0.0537 / 0.0227 - 1 = 1.37 ~= 1.4`, suggesting the reciprocal
+   `1 / Kp,lu` may have been tabulated). Encoded as printed in Equations 1 and
+   8, `Kp,lu` pins lung concentrations ~53- to 456-fold below observed lung
+   exposures -- the same artifact seen in `Dong_2015_snx2112_rat_pbpk` from the
+   same laboratory. The Table 2 values are encoded unchanged.
+3. **Cosolvent heart partition coefficient (`Kp,ht`) and tissue AUCs.** Table 2
+   reports `Kp,ht = 2.627 +/- 0.105` for cosolvent (four significant figures,
+   whereas every other entry has three), while observed heart `AUC0-8` is
+   `1.49 ug*h/mL` (ratio `0.26` to plasma) and Figure 8A's cosolvent curve lies
+   near `0.63 * Cpl`. Likewise, published `CLH`, `CLR`, and `Kp,li` values
+   over-predict plasma `AUC0-8` (~1.8- to 1.9-fold) and under-predict liver
+   `AUC0-8`. All Table 2 values are encoded verbatim without tuning.
