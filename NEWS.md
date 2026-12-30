@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jamieson 2025 Legionnaires' disease within-host birth-death, intracellular growth, dose-response and time-dose-response models ([doi:10.1098/rsos.250226](https://doi.org/10.1098/rsos.250226)) -- a human lung exposed to inhaled Legionella, parameterised from mouse, guinea-pig and human-cell-line experiments.
+- Add Jamieson 2025 Legionnaires' disease within-host, intracellular growth, dose-response and time-dose-response models ([doi:10.1098/rsos.250226](https://doi.org/10.1098/rsos.250226)) -- a human lung exposed to inhaled Legionella.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
