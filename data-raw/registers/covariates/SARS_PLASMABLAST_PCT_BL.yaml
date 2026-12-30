@@ -1,0 +1,20 @@
+names:
+- SARS_PLASMABLAST_PCT_BL
+type: continuous
+scope: specific
+units: '%'
+description: SARS-CoV-2-antigen-specific plasmablasts as a percentage of memory B cells
+  (flow cytometry of PBMCs), at the model's time zero. The antigen is fixed by the
+  model and documented in its `covariateData` notes.
+example_models:
+- Hodgson_2025_covid19Vaccine_spike.R
+- Hodgson_2025_covid19Vaccine_rbd.R
+notes: 'Reference: continuous; the reference is read from the model equations. Initial
+  condition of the plasmablast state, `plasma_short(0) <- SARS_PLASMABLAST_PCT_BL`,
+  in the founding models (time zero = second vaccine dose). Hodgson 2025 computes it
+  as the antigen-binding share of memory B cells times the plasmablast (CD20- CD38+)
+  share of those cells (`WuSofBmem * pbOfWuS / 100` for spike), so it shares the denominator
+  of `SARS_BCELL_MEMORY_PCT_BL`. Member of the `<ANALYTE>_BL` anchor-value family with
+  the `SARS_` prefix.'
+gloss: canonical for antigen-specific plasmablasts (% of memory B cells) at time zero
+section: Infectious disease
