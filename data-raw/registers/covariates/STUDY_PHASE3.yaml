@@ -28,6 +28,7 @@ example_models:
 - Willmann_2019_moxifloxacin.R
 - Li_2021_tedizolid.R
 - Goeyvaerts_2026_canagliflozin.R
+- Willmann_2027_elinzanetant.R
 - Beck_2022_elagolix.R
 - Chen_2019_cinacalcet.R
 notes: Sibling of the trial-named `STUDY_<id>` members, but the id names a development

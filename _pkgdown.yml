@@ -5134,6 +5134,8 @@ navbar:
         href: articles/Wolthuis_2025_eliglustat.html
       - text: "Elinzanetant (Willmann 2024)"
         href: articles/Willmann_2024_elinzanetant.html
+      - text: "Elinzanetant (Willmann 2027)"
+        href: articles/Willmann_2027_elinzanetant.html
       - text: "Elotuzumab (Ide 2020)"
         href: articles/Ide_2020_elotuzumab.html
       - text: "Elotuzumab (Ide 2022)"
@@ -21535,6 +21537,7 @@ articles:
   - articles/Willmann_2021_rivaroxaban
   - articles/Willmann_2022_rivaroxaban
   - articles/Willmann_2024_elinzanetant
+  - articles/Willmann_2027_elinzanetant
   - articles/Wilson_2015_sleep_architecture
   - articles/Wilson_2015_sunitinib_irinotecan_mouse
   - articles/Wilson_2020_hematopoiesis_invitro
