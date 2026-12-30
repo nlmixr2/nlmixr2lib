@@ -1,0 +1,437 @@
+---
+title: "Aducanumab (Burton 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aducanumab (Burton 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Burton_2025_aducanumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Burton_2025_aducanumab"))$description`
+* Article: <https://doi.org/10.1016/j.tjpad.2025.100202> (open access, PMC12321606)
+* Supplement: Appendix (Supplemental Table 1 holds the parameter estimates).
+
+Burton et al. used the aducanumab popPK-PD model of Kandadi Muralidharan 2022
+(packaged as `KandadiMuralidharan_2022_aducanumab`) to fill in missing week-78
+amyloid PET values in ENGAGE and EMERGE. They then related the percent
+centiloid reduction (PCR) to clinical outcomes. They left the PK model as it
+was ("no additional model development was performed"). The SUVR
+indirect-response model was re-estimated on a larger dataset: 3007
+participants and 6276 amyloid PET records from PRIME, ENGAGE and EMERGE,
+pooling florbetapir, florbetaben and flutemetamol scans harmonised via the
+centiloid scale. The structure is unchanged: serum aducanumab stimulates the
+first-order loss of SUVR through an Emax function,
+
+$$\frac{dSUVR}{dt} = K_{in} - K_{out}\left(1 + \frac{E_{max} C_{serum}}{EC_{50} + C_{serum}}\right) SUVR,
+\qquad K_{in} = K_{out}\cdot \mathrm{BASE},\qquad SUVR_{t=0} = \mathrm{BASE}.$$
+
+The packaged model holds both layers in one file. The PK values are those of
+the primary paper, and the SUVR values are Burton's re-estimates
+("Updated value" column of Supplemental Table 1).
+
+# Population
+
+The updated model dataset (Table 1) held 2037 treated and 970 placebo
+participants: mean age 70.5 and 70.3 years, 48% and 47% male, and mean
+baseline centiloid 88.2 and 86.3. Overall, 30% were ApoE epsilon4
+non-carriers, 52% heterozygotes and 17-19% homozygotes. In ENGAGE and EMERGE,
+about 80% had mild cognitive impairment due to Alzheimer's disease, and mean
+MMSE was 26.3. 1756 participants contributed a baseline scan only. The other
+1251 had a mean of 3.6 scans over a mean of 2.4 years. Participants with a
+baseline centiloid below 0 (about 2.8%) were excluded.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Burton_2025_aducanumab"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment linear PK, IV infusion | n/a | Methods ("PopPK and popPK-PD model description"); not re-estimated |
+| `lcl`, `lvc`, `lvp`, `lq`, PK covariates, PK omegas, PK residual error | as `KandadiMuralidharan_2022_aducanumab` | Kandadi Muralidharan 2022 Table 1 (ref. 10) |
+| SUVR indirect-response ODE | n/a | Methods; Kandadi Muralidharan 2022 Equations 1-3 |
+| `lrbase` | log(1.396) | Suppl. Table 1 BASE (footnote: transformed from centiloids to SUVR) |
+| `lkout` | log(8.54e-05 1/h) | Suppl. Table 1 KOUT |
+| `lemax` | log(0.703) | Suppl. Table 1 EMAX |
+| `lec50` | log(46.55 mg/L) | Suppl. Table 1 EC50 |
+| `propSd_suvr` | 0.040 | Suppl. Table 1 PROP ERROR |
+| `e_age_rbase` | 0.035 | Suppl. Table 1 BSLAGE1; power on AGE/71 |
+| `e_apoe4non_rbase` | -0.031 | Suppl. Table 1 BSLAPOENCAT1 (see "Assumptions and deviations") |
+| `e_apoe4hom_rbase` | -0.001 | Suppl. Table 1 BSLAPOENCAT2 |
+| `e_mmse_rbase` | -0.186 | Suppl. Table 1 BSLMMSEBL1; power on MMSEBL/26 |
+| `e_age_emax` | 1.805 | Suppl. Table 1 EMAXAGE1; power on AGE/71 |
+| `e_wt_kout` | 0.404 | Suppl. Table 1 KOUTWTBL1; power on WT/72 |
+| `etalkout + etalemax + etalrbase + etalec50` | 0.193, -0.096, 0.063, 0.011, 0.014, -0.039, 0.656 | Suppl. Table 1 OMEGA(1)-OMEGA(4) and the banded OMEGA(2,1), OMEGA(3,2), OMEGA(4,3) |
+
+# The "Original value" column pins the parameter identities
+
+Supplemental Table 1 prints the primary's estimates next to the updated ones.
+That "Original value" column must equal the packaged
+`KandadiMuralidharan_2022_aducanumab` SUVR parameters at the printed
+precision. If it does, each Burton row maps onto a parameter of the primary's
+Model S2 control stream, including the ApoE row whose label is ambiguous.
+This check compares two sets of numbers and has no simulation noise.
+
+```{r rosetta}
+orig_printed <- c(
+  lrbase = 1.400, lkout = 8.51e-05, lemax = 0.702, lec50 = 46.400,
+  propSd_suvr = 0.040, e_age_rbase = 0.101,
+  e_apoe4non_rbase = -0.040, # Suppl. Table 1 BSLAPOENCAT1 'heterozygotes'
+  e_apoe4hom_rbase = 0.009, e_mmse_rbase = -0.186, e_age_emax = 1.940,
+  e_wt_kout = 0.414
+)
+ini_orig <- rxode2::rxode(readModelDb("KandadiMuralidharan_2022_aducanumab"))$iniDf
+ini_new <- rxode2::rxode(readModelDb("Burton_2025_aducanumab"))$iniDf
+theta_of <- function(ini, nm) {
+  v <- ini$est[match(nm, ini$name)]
+  ifelse(grepl("^l(rbase|kout|emax|ec50)$", nm), exp(v), v)
+}
+rosetta <- data.frame(
+  parameter = names(orig_printed),
+  burton_original_column = unname(orig_printed),
+  shipped_primary = theta_of(ini_orig, names(orig_printed)),
+  burton_updated = theta_of(ini_new, names(orig_printed))
+)
+knitr::kable(rosetta, digits = 6, caption = "Suppl. Table 1 'Original value' vs. the packaged primary model.")
+# Agreement to the printed rounding (half a unit in the last printed digit).
+# EC50 is printed 46.400 but carries the primary's three-figure 46.4
+# (Model S2: 46.4175), so its rounding unit is 0.1.
+tol <- rep(0.0005, length(orig_printed))
+names(tol) <- names(orig_printed)
+tol[["lkout"]] <- 0.005e-05
+tol[["lec50"]] <- 0.05
+stopifnot(all(abs(rosetta$shipped_primary - rosetta$burton_original_column) <= tol + 1e-12))
+
+# The SUVR omegas, by the same check (OMEGA(1), (2,1), (2), (3,2), (3), (4,3), (4)).
+om_orig <- rxode2::rxode(readModelDb("KandadiMuralidharan_2022_aducanumab"))$omega
+om_new <- rxode2::rxode(readModelDb("Burton_2025_aducanumab"))$omega
+pd_eta <- c("etalkout", "etalemax", "etalrbase", "etalec50")
+band <- function(m) {
+  m <- m[pd_eta, pd_eta]
+  c(m[1, 1], m[2, 1], m[2, 2], m[3, 2], m[3, 3], m[4, 3], m[4, 4])
+}
+stopifnot(all(abs(band(om_orig) - c(0.196, -0.098, 0.064, 0.014, 0.016, -0.044, 0.708)) <= 0.0005 + 1e-12))
+stopifnot(all(eigen(om_new[pd_eta, pd_eta])$values > 0))
+```
+
+Every "Original value" matches the packaged primary. One of them is the row
+labelled "ApoE epsilon4 heterozygotes effect on BASE" (BSLAPOENCAT1), whose
+-0.040 is the primary's **non-carrier** theta: the primary uses the
+heterozygote as its reference genotype. Burton's -0.031 is therefore encoded
+as the non-carrier effect.
+
+# Helpers
+
+The helpers build one subject's event table. Doses are 1-hour IV infusions of
+`mg/kg x WT` mg. Every observation row is on the `suvr` state; rxode2 still
+returns `Cc` on those rows.
+
+```{r helpers}
+tau <- 672 # Q4W dosing interval (h)
+month_h <- 30.4375 * 24
+
+# Phase III titration sequences: 1(2)-3, 1(2)-3(2)-6, 1(2)-3(2)-6(2)-10 mg/kg.
+titration <- function(target, n_doses) {
+  seq_mgkg <- switch(
+    target,
+    "Placebo" = rep(0, n_doses),
+    "3 mg/kg" = c(1, 1, rep(3, n_doses)),
+    "6 mg/kg" = c(1, 1, 3, 3, rep(6, n_doses)),
+    "10 mg/kg" = c(1, 1, 3, 3, 6, 6, rep(10, n_doses))
+  )
+  seq_mgkg[seq_len(n_doses)]
+}
+
+make_subject <- function(id, dose_mgkg, dose_times, obs_times, WT = 70.9,
+                         AGE = 71, SEXF = 1, RACE_ASIAN = 0, SCORE_MMSE = 26,
+                         APOE4_HET = 1, APOE4_HOM = 0) {
+  dose <- data.frame(
+    id = id, time = dose_times, amt = dose_mgkg * WT,
+    rate = dose_mgkg * WT / 1, evid = 1L, cmt = "central"
+  ) |>
+    dplyr::filter(amt > 0)
+  obs <- data.frame(
+    id = id, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "suvr"
+  )
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      WT = WT, AGE = AGE, SEXF = SEXF, RACE_ASIAN = RACE_ASIAN,
+      SCORE_MMSE = SCORE_MMSE, APOE4_HET = APOE4_HET, APOE4_HOM = APOE4_HOM
+    )
+}
+
+mod <- readModelDb("Burton_2025_aducanumab")
+mod_typical <- rxode2::zeroRe(mod)
+mod_orig_typical <- rxode2::zeroRe(readModelDb("KandadiMuralidharan_2022_aducanumab"))
+```
+
+# Updated vs. original model for the typical patient
+
+The Results say that "the parameters remained consistent between the original
+and updated models". At the reference age of 71, the age exponents drop out,
+and the remaining SUVR parameters move by 0.1-0.4%. The two typical-patient
+SUVR trajectories should therefore nearly coincide. The patient below is
+titrated to 10 mg/kg, with the primary's PD reference covariates (ApoE4
+heterozygote, 71 years, MMSE 26, 70.9 kg) and male PK, as in the primary's
+Figure 5a.
+
+```{r typical-compare}
+n_doses <- 71
+obs_grid <- sort(unique(c(seq(0, 60 * month_h, by = 14 * 24), c(18, 30, 60) * month_h)))
+ev_typ <- make_subject(1, titration("10 mg/kg", n_doses), (seq_len(n_doses) - 1) * tau, obs_grid, SEXF = 0)
+s_new <- rxode2::rxSolve(mod_typical, ev_typ, returnType = "data.frame")
+s_old <- rxode2::rxSolve(mod_orig_typical, ev_typ, returnType = "data.frame")
+typ <- dplyr::bind_rows(
+  dplyr::mutate(s_new, model = "Burton 2025 (updated)"),
+  dplyr::mutate(s_old, model = "Kandadi Muralidharan 2022 (original)")
+) |>
+  dplyr::mutate(month = time / month_h)
+
+ggplot(typ, aes(month, suvr, linetype = model)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 60, 12)) +
+  labs(
+    x = "Time since first dose (months)", y = "SUVR", linetype = NULL,
+    title = "Typical patient titrated to 10 mg/kg Q4W",
+    caption = "Updated (Suppl. Table 1) vs. original popPK-PD parameters."
+  ) +
+  theme(legend.position = "bottom")
+
+frac_red <- function(s) 1 - s$suvr / s$suvr[1]
+cmp_typ <- data.frame(
+  month = c(18, 30, 60),
+  original = approx(s_old$time / month_h, frac_red(s_old), xout = c(18, 30, 60))$y,
+  updated = approx(s_new$time / month_h, frac_red(s_new), xout = c(18, 30, 60))$y
+)
+knitr::kable(cmp_typ, digits = 4, caption = "Fractional SUVR reduction from baseline, typical patient.")
+core <- c("lrbase", "lkout", "lemax", "lec50")
+stopifnot(all(abs(theta_of(ini_new, core) / theta_of(ini_orig, core) - 1) < 0.004))
+# Both sides are deterministic typical-value solves with the same PK.
+stopifnot(
+  !anyNA(cmp_typ),
+  abs(s_new$suvr[1] - 1.396) < 1e-6,
+  abs(s_old$suvr[1] - 1.40005) < 1e-6,
+  all(abs(cmp_typ$updated / cmp_typ$original - 1) < 0.02)
+)
+```
+
+## Age, the main prognostic factor
+
+Both models make Emax rise steeply with age: an exponent of
+`r sprintf("%.3f", 1.805)` on (AGE/71) in the update, against 1.94 in the
+original. Supplemental Table 3 shows the same thing in the data: the mean age
+falls from 74.1 years in the PCR > 75% group to 67.1 years in the
+PCR < 31% group. The typical-value age sweep below reproduces that direction,
+using the 5th to 95th age percentiles of the primary (57-82 years).
+
+```{r age-sweep}
+ages <- c(57, 64, 71, 76, 82)
+ev_age <- dplyr::bind_rows(lapply(seq_along(ages), function(i) {
+  make_subject(i, titration("10 mg/kg", 20), (0:19) * tau, c(0, 78 * 7 * 24), AGE = ages[i], SEXF = 0)
+}))
+s_age <- rxode2::rxSolve(mod_typical, ev_age, returnType = "data.frame") |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(frac_red_wk78 = 1 - suvr[time > 0] / suvr[time == 0], .groups = "drop") |>
+  dplyr::mutate(AGE = ages[id])
+knitr::kable(s_age[, c("AGE", "frac_red_wk78")], digits = 3, caption = "Typical fractional SUVR reduction at week 78, 10 mg/kg titration, by age.")
+stopifnot(all(diff(s_age$frac_red_wk78) > 0))
+```
+
+# On which scale do the printed parameters act?
+
+The paper is ambiguous here. All tracers were harmonised to centiloids. The
+Methods say the model "restricts the lower bound of predicted centiloids to
+0", and the BASE footnote says BASE was "transformed from centiloids to SUVR".
+Both suggest a fit on the centiloid scale. But Kout, Emax, EC50, the residual
+error and the omegas are almost identical to the primary's SUVR-scale
+estimates. Centiloids are an affine transform of SUVR with a large negative
+intercept, so a turnover model fitted on one scale cannot give the same
+fractional kinetics on the other.
+
+The paper's own results settle the question. Under a turnover model with
+stimulated loss, the lowest a value can fall at any exposure is
+BASE / (1 + Emax). A PCR above 75% on the scale the model acts on would need
+Emax > 3. Yet 232 of 1261 treated participants (18%; Supplemental Table 3)
+had PCR > 75%. With the printed Emax distribution, the probability of
+Emax > 3 is:
+
+```{r scale}
+omega_emax <- 0.063
+p_emax_gt3 <- sapply(c(71, 85, 91), function(a) {
+  pnorm(log(3 / (0.703 * (a / 71)^1.805)) / sqrt(omega_emax), lower.tail = FALSE)
+})
+data.frame(age = c(71, 85, 91), p_emax_gt_3 = p_emax_gt3) |>
+  knitr::kable(digits = 10, caption = "P(Emax > 3) by age under the printed EMAX, EMAXAGE1 and OMEGA(2).")
+stopifnot(all(p_emax_gt3 < 1e-4), 232 / 1261 > 0.15)
+```
+
+At most 3 in 100,000, even at age 91. So a centiloid-scale reading of the
+printed parameters cannot produce the observed PCR distribution. On the SUVR
+scale, the typical 10 mg/kg patient above falls from 1.396 to
+`r sprintf("%.3f", approx(s_new$time / month_h, s_new$suvr, xout = 60)$y)` by
+month 60. Because the SUVR-to-centiloid transform has a large negative
+intercept, a fractional fall in SUVR is a much larger fractional fall in
+centiloids. The parameters are therefore encoded on the SUVR scale, as the
+primary's are, with BASE in SUVR units as Supplemental Table 1 prints it.
+
+# Placebo and stochastic cohort
+
+The pcVPCs are not published. The cohort below gives 100 virtual patients per
+arm 78 weeks of uninterrupted titration (20 infusions), plus a placebo arm. In
+every placebo subject, SUVR has to stay at that subject's own baseline. This
+per-subject closed form checks that the individual initial condition
+`suvr(0) <- rbase` is applied correctly.
+
+```{r cohort}
+rxode2::rxSetSeed(20250521)
+set.seed(20250521)
+n_per_arm <- 100
+arms <- c("Placebo", "3 mg/kg", "6 mg/kg", "10 mg/kg")
+obs_pc <- seq(0, 78 * 7 * 24, by = 14 * 24)
+make_cohort <- function(n, regimen, id_offset) {
+  cov <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = pmin(pmax(rnorm(n, 72, 13), 40), 140),
+    AGE = pmin(pmax(rnorm(n, 70.5, 7.5), 50), 85),
+    SEXF = rbinom(n, 1, 0.52),
+    RACE_ASIAN = rbinom(n, 1, 0.10),
+    SCORE_MMSE = round(pmin(pmax(rnorm(n, 26.3, 1.7), 24), 30)),
+    apoe = sample(c("non", "het", "hom"), n, replace = TRUE, prob = c(0.30, 0.52, 0.18))
+  )
+  dplyr::bind_rows(lapply(seq_len(n), function(i) {
+    make_subject(
+      id = cov$id[i], dose_mgkg = titration(regimen, 20),
+      dose_times = (0:19) * tau, obs_times = obs_pc,
+      WT = cov$WT[i], AGE = cov$AGE[i], SEXF = cov$SEXF[i],
+      RACE_ASIAN = cov$RACE_ASIAN[i], SCORE_MMSE = cov$SCORE_MMSE[i],
+      APOE4_HET = as.integer(cov$apoe[i] == "het"),
+      APOE4_HOM = as.integer(cov$apoe[i] == "hom")
+    )
+  })) |>
+    dplyr::mutate(treatment = regimen)
+}
+events <- dplyr::bind_rows(lapply(seq_along(arms), function(k) {
+  make_cohort(n_per_arm, arms[k], (k - 1L) * n_per_arm)
+}))
+sim <- rxode2::rxSolve(mod, events, keep = "treatment", returnType = "data.frame") |>
+  dplyr::mutate(treatment = factor(treatment, levels = arms), week = time / (7 * 24))
+
+pbo <- dplyr::filter(sim, treatment == "Placebo")
+stopifnot(!anyNA(sim$suvr), max(abs(pbo$suvr / pbo$rbase - 1)) < 1e-6)
+
+sim |>
+  dplyr::group_by(treatment, week) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05), Q50 = median(sim), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(week, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment, nrow = 1) +
+  labs(
+    x = "Time (weeks)", y = "SUVR (with residual error)",
+    title = "SUVR: median and 90% interval, uninterrupted titration"
+  )
+
+wk78 <- sim |>
+  dplyr::filter(time == max(obs_pc)) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(median_frac_red = median(1 - suvr / rbase), .groups = "drop")
+knitr::kable(wk78, digits = 3, caption = "Median fractional SUVR reduction from the individual baseline at week 78.")
+stopifnot(all(diff(wk78$median_frac_red) > 0))
+```
+
+The order of the arms (placebo < 3 < 6 < 10 mg/kg) matches the
+perfect rank correlation between dose-group mean PCR and clinical change that
+Supplemental Figure 2 reports.
+
+# PKNCA validation
+
+The PK layer is that of the primary and was not re-estimated. PKNCA is run
+over the week 52-56 dosing interval of a typical patient on 10 mg/kg. Because
+the PK is linear, the steady-state average concentration must equal
+dose / (CL x tau).
+
+```{r pknca}
+n_ss <- 15
+ev_ss <- make_subject(1, titration("10 mg/kg", n_ss), (0:(n_ss - 1)) * tau,
+  13 * tau + c(0, 1, 2, 4, 8, 24, 48, 96, 168, 336, 504, 672),
+  SEXF = 0
+)
+s_ss <- rxode2::rxSolve(mod_typical, ev_ss, returnType = "data.frame") |>
+  dplyr::filter(time >= 13 * tau, time <= 14 * tau) |>
+  dplyr::transmute(id = 1L, treatment = "10 mg/kg", time = time - 13 * tau, Cc, cl)
+dose_ss <- data.frame(id = 1L, treatment = "10 mg/kg", time = 0, amt = 10 * 70.9)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(s_ss, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE)
+))
+knitr::kable(summary(nca), caption = "Typical steady-state NCA (10 mg/kg Q4W, week 52-56).")
+cav <- as.data.frame(nca)$PPORRES[as.data.frame(nca)$PPTESTCD == "cav"]
+cav_closed <- 10 * 70.9 / (s_ss$cl[1] * tau)
+# Same parameters on both sides; the gap is trapezoidal error on a sparse grid.
+stopifnot(abs(cav / cav_closed - 1) < 0.02)
+```
+
+The typical steady-state Cav is `r sprintf("%.1f", cav)` mg/L, against
+`r sprintf("%.1f", cav_closed)` mg/L from the closed form. Against the updated
+EC50 of 46.55 mg/L, that Cav gives C / (EC50 + C) =
+`r sprintf("%.2f", cav / (46.55 + cav))`, so even the highest dose uses only
+part of the maximal stimulation Emax.
+
+# Assumptions and deviations
+
+- **PK layer.** Burton et al. state that the PK model was not re-estimated,
+  and they generated the imputations from the individual PK estimates of the
+  primary popPK model. The PK values here are therefore those of Kandadi
+  Muralidharan 2022 Table 1, identical to `KandadiMuralidharan_2022_aducanumab`.
+- **Covariate forms and reference values.** Supplemental Table 1 gives
+  parameter names and values but no equations or reference covariate values.
+  The covariate forms (power on AGE/71, MMSEBL/26 and WT/72; (1 + theta) for
+  ApoE genotype) and the eta structure are those of the primary's Model S2,
+  which Burton re-estimated. The "Original value" check above confirms the
+  parameter-to-row mapping.
+- **ApoE row label.** BSLAPOENCAT1 is labelled "ApoE epsilon4 heterozygotes
+  effect on BASE". Its original value (-0.040) is the primary's
+  non-carrier-versus-heterozygote theta, so the updated -0.031 is encoded as
+  the non-carrier effect, with the heterozygote as reference.
+- **Scale.** The parameters are encoded on the SUVR scale (see "On which
+  scale do the printed parameters act?"). The model has no centiloid output.
+  The paper cites the Centiloid Project method (Klunk 2015) for the
+  harmonisation but prints no tracer-specific SUVR-to-centiloid coefficients
+  for the composite region of interest it used. The Methods' remark that the
+  model bounds predicted centiloids at 0 cannot be reproduced from the
+  printed parameters.
+- **Precision.** The updated values are printed to three significant figures
+  (EC50 to five), so they are used as printed.
+- **Model limitation stated by the authors.** The diagnostics showed that the
+  drug-effect parameters depend on baseline centiloid, which the model
+  formulation does not allow. The authors call the model "fit-for-purpose for
+  this analysis" and say that using it to predict PCR in the future would
+  need an updated formulation.
+- **Residual variability on serum aducanumab** follows the primary's Model S1
+  (the combined SD scaled by `exp(etaruv)`). The convention checker warns
+  that `etaruv` has no matching fixed effect, as it does for the primary.
+- **Virtual cohort.** The covariate distributions approximate Table 1 of the
+  paper and Table S2 of the primary (Asian 10% assumed). The uninterrupted
+  titrations do not represent the dosing actually delivered in ENGAGE and
+  EMERGE.
+- No erratum or correction notice for this article was found in Europe PMC
+  (checked 2026-12-30).

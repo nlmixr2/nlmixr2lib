@@ -334,6 +334,8 @@ navbar:
         href: articles/Tan_2025_adomeglivant_hba1c.html
       - text: "Adomeglivant igrh (Tan 2025)"
         href: articles/Tan_2025_adomeglivant_hba1c.html
+      - text: "Aducanumab (Burton 2025)"
+        href: articles/Burton_2025_aducanumab.html
       - text: "Aducanumab (KandadiMuralidharan 2022)"
         href: articles/KandadiMuralidharan_2022_aducanumab.html
       - text: "Aducanumab qsp (Lin 2022)"
@@ -17415,6 +17417,7 @@ articles:
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir
   - articles/Bursi_2017_lidocaine
+  - articles/Burton_2025_aducanumab
   - articles/Bury_2019_vancomycin
   - articles/Busker_2022_temozolomide
   - articles/Busse_2021_levofloxacin
