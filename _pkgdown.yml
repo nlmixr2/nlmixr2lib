@@ -1406,10 +1406,20 @@ navbar:
         href: articles/Zheng_2014_azithromycin.html
       - text: "Azithromycin (Zheng 2018)"
         href: articles/Zheng_2018_azithromycin.html
+      - text: "Azithromycin accumulation (Thuy 2026)"
+        href: articles/Thuy_2026_azithromycin.html
       - text: "Azithromycin ethambutol hfs (Deshpande 2024)"
         href: articles/Deshpande_2024_benzylpenicillin.html
+      - text: "Azithromycin extracellular resistant (Thuy 2026)"
+        href: articles/Thuy_2026_azithromycin.html
+      - text: "Azithromycin extracellular susceptible (Thuy 2026)"
+        href: articles/Thuy_2026_azithromycin.html
       - text: "Azithromycin hfs (Deshpande 2024)"
         href: articles/Deshpande_2024_benzylpenicillin.html
+      - text: "Azithromycin intracellular resistant (Thuy 2026)"
+        href: articles/Thuy_2026_azithromycin.html
+      - text: "Azithromycin intracellular susceptible (Thuy 2026)"
+        href: articles/Thuy_2026_azithromycin.html
       - text: "Azithromycin mouse (Hao 2013)"
         href: articles/Hao_2013_azithromycin_mouse.html
       - text: "Aztreonam (Zhang 2023)"
@@ -21158,6 +21168,7 @@ articles:
   - articles/Thoueille_2026_salmeterol
   - articles/Thuo_2011_ciprofloxacin
   - articles/Thuresson_2006_bde209
+  - articles/Thuy_2026_azithromycin
   - articles/Tian_2025_linezolid
   - articles/Tian_2025_pirtobrutinib
   - articles/Tiede_2021_turoctocogAlfa

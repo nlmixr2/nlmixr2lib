@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Thuy 2026 azithromycin ([doi:10.1016/j.ebiom.2026.106447](https://doi.org/10.1016/j.ebiom.2026.106447)) -- in vitro THP-1 macrophage intracellular and extracellular sigmoid Emax killing of azithromycin-susceptible and azithromycin-resistant Salmonella Typhi, with the THP-1 accumulation curve.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
