@@ -10000,6 +10000,10 @@ navbar:
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Mosnodenvir (Goeyvaerts 2026)"
         href: articles/Goeyvaerts_2026_mosnodenvir.html
+      - text: "Mosnodenvir denv2 16681 (McCormack 2023)"
+        href: articles/McCormack_2023_mosnodenvir_dengue_viral_kinetics.html
+      - text: "Mosnodenvir denv2 rl (McCormack 2023)"
+        href: articles/McCormack_2023_mosnodenvir_dengue_viral_kinetics.html
       - text: "Mosnodenvir vdm (Goeyvaerts 2026)"
         href: articles/Goeyvaerts_2026_mosnodenvir.html
       - text: "Mosnodenvir vdm c1 (Goeyvaerts 2026)"
@@ -19793,6 +19797,7 @@ articles:
   - articles/McCarthy_2017_dsm265
   - articles/McCarthy_2026_vancomycin
   - articles/McClean_2026_btz043
+  - articles/McCormack_2023_mosnodenvir_dengue_viral_kinetics
   - articles/McCune_2014_busulfan
   - articles/McKenna_2017_doxorubicin
   - articles/McKnite_2026_midazolam_crrt

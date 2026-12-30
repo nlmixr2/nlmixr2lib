@@ -2,6 +2,8 @@
 
 # development version
 
+- Add McCormack 2023 mosnodenvir (JNJ-1802) ([doi:10.1371/journal.pcbi.1011662](https://doi.org/10.1371/journal.pcbi.1011662)) — in-vitro DENV-2 viral kinetics in Vero cells (RL and 16681 strains).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
