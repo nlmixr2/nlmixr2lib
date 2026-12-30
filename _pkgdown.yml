@@ -2324,6 +2324,8 @@ navbar:
         href: articles/Mahomed_2025_CAP256V2LS.html
       - text: "CC292 (Li 2017)"
         href: articles/Li_2017_CC292.html
+      - text: "CC292 rat (Daryaee 2017)"
+        href: articles/Daryaee_2017_CC292_rat.html
       - text: "CKD 519 (Kim 2020)"
         href: articles/Kim_2020_CKD_519.html
       - text: "CKD519 hamster (Choi 2019)"
@@ -17842,6 +17844,7 @@ articles:
   - articles/Darwish_2025b_trofinetide
   - articles/Darwish_2026_remlifanserin
   - articles/Daryaee_2016_saFabI
+  - articles/Daryaee_2017_CC292_rat
   - articles/Daryani_2016_fluorouracil
   - articles/Das_2019_ceftaroline
   - articles/Daskapan_2019_darunavir
