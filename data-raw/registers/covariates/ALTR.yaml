@@ -1,0 +1,23 @@
+names:
+- ALTR
+type: continuous
+scope: general
+units: (ratio)
+description: Baseline serum alanine aminotransferase activity divided by the reporting
+  laboratory's upper limit of normal (`ALT_observed / ULN_ALT`). Dimensionless. Used
+  when a multi-site analysis pools laboratories with different reference ranges.
+source_aliases:
+- alias: ALT/ULN
+  note: '`Baseline ALT/ULN`, `ALTxULN` -- Yin 2021 Supplementary Table S5 and Figure
+    4b. Same quantity, no value transformation.'
+  from: bullet
+example_models: Yin_2021_pexidartinib_alt.R
+notes: 'Reference: enters linearly on the log hazard centred at the analysis-set
+  reference value, `e_altr_haz * (ALTR - 0.48)` (Yin 2021, reference individual
+  ALT/ULN 0.48; 25th and 75th percentiles 0.34 and 0.68). Member of the `<analyte>R`
+  ULN-ratio family with `ALBR`, `ALPR`, `ASTR`, `LDHR` and `TBILIR`. Distinct from
+  `ALT` (absolute activity in U/L); do not re-centre `ALT` on an assumed ULN to stand
+  in for it.'
+gloss: canonical for alanine aminotransferase normalized to the laboratory's upper
+  limit of normal
+section: Laboratory / disease-activity

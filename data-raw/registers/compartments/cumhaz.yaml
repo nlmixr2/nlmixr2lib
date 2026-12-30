@@ -10,6 +10,7 @@ source_aliases:
     in `Zecchin_2016_survival.R` (pre-2026-06-19 lowercase + drop-suffix standardization).'
   from: bullet
 example_models:
+- Yin_2021_pexidartinib_alt.R
 - Girard_2012_pimasertib.R
 - Zecchin_2016_survival.R
 - Li_2025_patritumabDeruxtecan_ild.R

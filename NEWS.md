@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yin 2021 pexidartinib overall-response and time-to-ALT-elevation exposure-response models ([doi:10.1002/psp4.12712](https://doi.org/10.1002/psp4.12712)) -- adults with tenosynovial giant cell tumor (ENLIVEN) and, for ALT, other advanced solid tumors (PLX108-01).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

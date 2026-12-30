@@ -1,0 +1,27 @@
+names:
+- AUC_PEXIDARTINIB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Daily average area under the plasma concentration-time curve of pexidartinib
+  over the treatment period up to the response assessment (`AUCdavg`, the paper's
+  `AUCavg`), equal to 24 h times the running-average plasma concentration. Used as
+  the exposure input of the Yin 2021 proportional-odds overall-response model, which
+  prints its EC50 on this scale.
+source_aliases:
+- alias: AUCavg
+  note: '`AUCavg` / `AUCdavg` -- Yin 2021 Supplementary Table S3 caption and Discussion
+    (''average daily area under the curve''); no value transformation. Derive from
+    a running-average concentration in ng/mL as `AUC_PEXIDARTINIB = 24 * Cavg`.'
+  from: bullet
+example_models: Yin_2021_pexidartinib_orr.R
+notes: 'Reference: enters a sigmoid Emax term on the logit scale, `Emax * AUC^gamma
+  / (EC50^gamma + AUC^gamma)`, uncentred, with EC50 = 66,900 ng*h/mL; set to 0 for
+  placebo. Specific scope because the value is pexidartinib-specific and tied to the
+  averaging window of the founding analysis (start of treatment to the Week 25 assessment,
+  accounting for dose interruptions and reductions). The sister models of the same
+  paper take the running average concentration itself as `CAV` (mg/L in `Yin_2021_pexidartinib.R`,
+  ng/mL in `Yin_2021_pexidartinib_alt.R`); multiply a concentration in ng/mL by 24
+  to obtain this column.'
+gloss: canonical for daily average pexidartinib AUC
+section: Drug exposure metrics

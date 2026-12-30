@@ -1,0 +1,26 @@
+names:
+- TUMTP_NONTGCT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = a solid tumour other than tenosynovial giant cell tumour (TGCT);
+  0 = TGCT. The inverse-sense pooled indicator used by an analysis whose cohort pools
+  TGCT patients with patients who have other advanced solid tumours, and which fits
+  a single contrast for all non-TGCT histologies.
+reference_category: 0 = TGCT (in Yin 2021 the reference group is every TGCT patient
+  of PLX108-01 and ENLIVEN).
+source_aliases:
+- alias: Tumor type
+  note: '`Tumor type (non-TGCT vs TGCT)` -- Yin 2021 Supplementary Table S5 and Figure
+    4b; use directly as `TUMTP_NONTGCT = 1` for a non-TGCT patient.'
+  from: bullet
+example_models: Yin_2021_pexidartinib_alt.R
+notes: 'Follows `TUMTP_NONLUNG` and `TUMTP_NON_EBC`: the named group is the residual
+  rather than the histology of interest. Use it only when the source pools every
+  non-TGCT histology into one coefficient; a paper that names the non-TGCT histologies
+  separately should use the per-histology `TUMTP_<type>` members instead. Specific
+  scope because the TGCT-versus-everything-else pooling is a property of the pexidartinib
+  development programme (PLX108-01 enrolled 89 non-TGCT solid-tumour patients alongside
+  39 with TGCT).'
+gloss: canonical for pooled non-TGCT solid-tumour indicator
+section: Oncology
