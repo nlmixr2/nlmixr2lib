@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Vaddady 2024 quizartinib concentration-QTcF ([doi:10.1111/cts.70065](https://doi.org/10.1111/cts.70065)) -- adults with newly diagnosed FLT3-ITD-positive acute myeloid leukemia.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
