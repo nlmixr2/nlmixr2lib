@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Reeves 2017 HIV latent-reservoir QSP models ([doi:10.1038/s41598-017-04160-3](https://doi.org/10.1038/s41598-017-04160-3)) -- anti-proliferative therapy for HIV cure; a complete four-state within-host viral-dynamics model and a heterogeneous latent-reservoir depletion model (simulated human, no patient data).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
