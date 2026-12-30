@@ -2,6 +2,8 @@
 
 # development version
 
+- Add de Boer 2025 gadoterate ([doi:10.1007/s10334-025-01225-7](https://doi.org/10.1007/s10334-025-01225-7)) — adults with type 2 diabetes (renal cortical and inner-medullary perfusion by MR renography).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
