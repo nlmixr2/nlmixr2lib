@@ -110,7 +110,7 @@ ug\*h/mL (for example, encorafenib 20 mg/kg q.d. AUC = 14 ug\*h/mL,
 x fu 0.042 = 0.6). The potencies are calibrated to these numbers, so the
 models take the daily unbound AUC as the covariate (`AUCU_<DRUG>`) and the
 potency labels carry the corresponding units. Binimetinib uses its unbound
-peak concentration (`CMAXU_BINIMETINIB`, ug/mL).
+peak concentration (`CMAX_BINIMETINIB_UNBOUND`, ug/mL).
 
 ```{r exposures}
 # Table 1, unbound exposure
@@ -139,14 +139,14 @@ strata.
 
 ```{r arms}
 arms_crc <- tribble(
-  ~arm, ~AUCU_CETUXIMAB, ~AUCU_ENCORAFENIB,
+  ~arm, ~AUC_CETUXIMAB_UNBOUND, ~AUC_ENCORAFENIB_UNBOUND,
   "vehicle", 0, 0,
   "encorafenib", 0, 1.2,
   "cetuximab", 3235, 0,
   "cetuximab + encorafenib", 893, 1.2
 )
 arms_cm <- tribble(
-  ~arm, ~CMAXU_BINIMETINIB, ~AUCU_ENCORAFENIB, ~AUCU_RIBOCICLIB, ~TUM_BRAF_MUT,
+  ~arm, ~CMAX_BINIMETINIB_UNBOUND, ~AUC_ENCORAFENIB_UNBOUND, ~AUC_RIBOCICLIB_UNBOUND, ~TUM_BRAF_MUT,
   "vehicle", 0, 0, 0, 0,
   "binimetinib", 0.02, 0, 0, 0,
   "encorafenib (BRAF)", 0, 0.6, 0, 1,
@@ -185,13 +185,13 @@ typ_cm <- rxode2::rxSolve(rxode2::zeroRe(mod_cm), ev_cm, keep = "arm") |> as.dat
 
 closed_crc <- typ_crc |>
   mutate(
-    kkill = 9.4e-6 * AUCU_CETUXIMAB + 2.6e-5 * AUCU_CETUXIMAB * AUCU_ENCORAFENIB,
+    kkill = 9.4e-6 * AUC_CETUXIMAB_UNBOUND + 2.6e-5 * AUC_CETUXIMAB_UNBOUND * AUC_ENCORAFENIB_UNBOUND,
     v_cf = 235 * exp((0.05 - kkill) * time)
   )
 closed_cm <- typ_cm |>
   mutate(
-    kkill = 0.12 * TUM_BRAF_MUT * AUCU_ENCORAFENIB + 0.013 * AUCU_RIBOCICLIB +
-      1.7 * CMAXU_BINIMETINIB,
+    kkill = 0.12 * TUM_BRAF_MUT * AUC_ENCORAFENIB_UNBOUND + 0.013 * AUC_RIBOCICLIB_UNBOUND +
+      1.7 * CMAX_BINIMETINIB_UNBOUND,
     v_cf = 200 * exp((0.06 - kkill) * time)
   )
 stopifnot(
@@ -239,7 +239,7 @@ cohort_crc <- arms_crc |>
   tidyr::uncount(n) |>
   mutate(id = row_number())
 cm_n <- tribble(
-  ~arm, ~n, ~n_braf, ~CMAXU_BINIMETINIB, ~AUCU_ENCORAFENIB, ~AUCU_RIBOCICLIB,
+  ~arm, ~n, ~n_braf, ~CMAX_BINIMETINIB_UNBOUND, ~AUC_ENCORAFENIB_UNBOUND, ~AUC_RIBOCICLIB_UNBOUND,
   "vehicle", 45, 0, 0, 0, 0,
   "binimetinib", 33, 0, 0.02, 0, 0,
   "encorafenib", 33, 13, 0, 0.6, 0,
@@ -418,11 +418,11 @@ sim_clin <- function(i) {
     tidyr::crossing(time = c(0, r$tt)) |>
     mutate(evid = 0, cmt = "tumor")
   ev <- if (r$model == "CRC") {
-    mutate(ev, AUCU_CETUXIMAB = r$cet, AUCU_ENCORAFENIB = r$enc)
+    mutate(ev, AUC_CETUXIMAB_UNBOUND = r$cet, AUC_ENCORAFENIB_UNBOUND = r$enc)
   } else {
     mutate(ev,
-      CMAXU_BINIMETINIB = r$bini, AUCU_ENCORAFENIB = r$enc,
-      AUCU_RIBOCICLIB = r$rib, TUM_BRAF_MUT = as.integer(r$enc > 0)
+      CMAX_BINIMETINIB_UNBOUND = r$bini, AUC_ENCORAFENIB_UNBOUND = r$enc,
+      AUC_RIBOCICLIB_UNBOUND = r$rib, TUM_BRAF_MUT = as.integer(r$enc > 0)
     )
   }
   s <- rxode2::rxSolve(mod, ev) |>
@@ -568,8 +568,8 @@ an NCA comparison.
   them average unbound concentrations, but the Supplementary Information
   derives the cetuximab, encorafenib and ribociclib values as daily AUCs in
   ug\*h/mL. The potencies are calibrated to these numbers, so the covariates
-  are the daily unbound AUC (`AUCU_CETUXIMAB`, `AUCU_ENCORAFENIB`,
-  `AUCU_RIBOCICLIB`), and the potency labels read mL/(ug\*h\*day). Feeding a
+  are the daily unbound AUC (`AUC_CETUXIMAB_UNBOUND`, `AUC_ENCORAFENIB_UNBOUND`,
+  `AUC_RIBOCICLIB_UNBOUND`), and the potency labels read mL/(ug\*h\*day). Feeding a
   true average concentration (AUC / 24 h) would understate each kill rate
   24-fold.
 ```{r bsv-scale}

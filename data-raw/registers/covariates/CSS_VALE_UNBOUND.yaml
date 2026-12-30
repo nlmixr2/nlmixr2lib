@@ -1,5 +1,5 @@
 names:
-- CSSU_VALE
+- CSS_VALE_UNBOUND
 type: continuous
 scope: specific
 units: ng/mL
@@ -18,6 +18,8 @@ description: 'Individual average **unbound** (free, non-protein-bound) plasma co
   the `CSS_<DRUG>` family alongside `CSS_RBV`, `CSS_NEMTA`, `CSS_ALBIFN`, `CSS_DFO`
   and `CSS_LEC`, with the unboundness marked in the stem.'
 source_aliases:
+- alias: CSSU_VALE
+  note: Earlier spelling of `CSS_VALE_UNBOUND`.
 - alias: Cavgtte
   note: '`Cavgtte` -- Inoue 2025 Tables S4-S10 and Figures S6/S8 axis labels. No value
     transformation.'
@@ -31,7 +33,7 @@ example_models:
 - Inoue_2025_valemetostat_dose_reduction.R
 - Inoue_2025_valemetostat_dose_interruption.R
 - Inoue_2025_valemetostat.R
-notes: 'Reference: in six of the seven models it enters centred and scaled as `(CSSU_VALE
+notes: 'Reference: in six of the seven models it enters centred and scaled as `(CSS_VALE_UNBOUND
   - m) / s`, with constants that differ between the efficacy and safety analysis sets
   because they are different cohorts: **efficacy** (N = 119 PTCL patients) `m = 13.9`,
   `s = 12.2` ng/mL; **safety** (N = 251 pooled PTCL + ATLL) `m = 17.7`, `s = 13.7`
@@ -48,13 +50,13 @@ notes: 'Reference: in six of the seven models it enters centred and scaled as `(
   scope; the concentration scale is drug-specific and the `CSS_<DRUG>` family exists
   precisely so each drug keeps its own column. The **unboundness is marked in the
   stem** (`CSSU_` rather than `CSS_`) following the maintainers'' decision of 2026-08-28
-  that established `AUCU_VALE` for the same drug, which deliberately left the plain
+  that established `AUC_VALE_UNBOUND` for the same drug, which deliberately left the plain
   `AUC_VALE` free for a future total-exposure metric; `CSS_VALE` is likewise reserved
   here for a total-concentration metric. A consuming model must not mix the two --
   the Inoue 2025 coefficients are calibrated to unbound concentrations, which are
   roughly 2.6% of total at the reference AAG, so feeding a total-concentration column
   would mis-scale every exposure effect by more than an order of magnitude. Distinct
-  from `AUCU_VALE`, which is the Fukae 2024 metric: that one is an unbound **AUC over
+  from `AUC_VALE_UNBOUND`, which is the Fukae 2024 metric: that one is an unbound **AUC over
   the 24 h dosing interval at steady state** in ng*h/mL, whereas this is an unbound
   **average concentration over the on-treatment window up to the event** in ng/mL.
   The two are different quantities on different scales from different papers and are

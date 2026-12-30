@@ -8,7 +8,7 @@ Fukae_2024_valemetostat_anemia <- function() {
     "J101 phase I and J201 phase II trials, 150-300 mg once daily). ",
     "The probability of the event is expit(mu + bE*zE + x'b1 + ",
     "x'b2*zE) where zE is the centred-and-scaled unbound valemetostat ",
-    "steady-state AUC (AUCU_VALE - 375)/250 ng*h/mL, x is the baseline ",
+    "steady-state AUC (AUC_VALE_UNBOUND - 375)/250 ng*h/mL, x is the baseline ",
     "covariate vector (age, LDH, weight and baseline hemoglobin ",
     "centred-and-scaled; sex, mild hepatic impairment, White race, ",
     "Black race and United States enrollment as 0/1 indicators), b1 ",
@@ -48,12 +48,12 @@ Fukae_2024_valemetostat_anemia <- function() {
   vignette <- "Fukae_2024_valemetostat_exposure_response"
   units <- list(
     time = "n/a (static landmark exposure-safety model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUCU_VALE covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_VALE_UNBOUND covariate column)",
     concentration = "prob_anemia (probability of grade >= 3 anemia, 0-1; also logit_anemia)"
   )
 
   covariateData <- list(
-    AUCU_VALE = list(
+    AUC_VALE_UNBOUND = list(
       description = "Unbound (free) valemetostat plasma AUC over the once-daily 24 h dosing interval at steady state, per subject. Supplied as data: this model has no PK layer, and the source analysis used empirical-Bayes individual predictions from the companion population PK model (Fukae 2024, doi:10.1002/psp4.13201).",
       units = "ng*h/mL",
       type = "continuous",
@@ -224,7 +224,7 @@ Fukae_2024_valemetostat_anemia <- function() {
 
   model({
     # ----- Centre and scale the continuous predictors -----
-    zauc  <- (AUCU_VALE - 375) / 250
+    zauc  <- (AUC_VALE_UNBOUND - 375) / 250
     zage  <- (AGE - 65) / 10
     zldh  <- (LDH - 250) / 300
     zwt   <- (WT - 63) / 20

@@ -6,7 +6,7 @@ Zeng_2018_tildipirosin_mouse <- function() {
     "the start of treatment (log10 CFU/lung; positive = net growth, negative = net kill) is ",
     "E = e0 - imax * X / (ic50 + X), with X the PK/PD index fAUC0-24h/MIC (h), formed in the model ",
     "as the externally supplied unbound plasma exposure over the 24 h treatment window ",
-    "(AUCU_TILDIPIROSIN, h*ug/mL) divided by the serum MIC of CVCC1669 (0.25 ug/mL, a fixed ",
+    "(AUC_TILDIPIROSIN_UNBOUND, h*ug/mL) divided by the serum MIC of CVCC1669 (0.25 ug/mL, a fixed ",
     "parameter that can be changed to re-target the model to another isolate). e0 = 4.16, ",
     "imax = 8.66 log10 CFU/lung and ic50 = 21.57 h are from Table 2; the model has no Hill ",
     "coefficient (equivalently 1). Of the three indices fitted (fAUC0-24h/MIC, fCmax/MIC, ",
@@ -33,10 +33,10 @@ Zeng_2018_tildipirosin_mouse <- function() {
     concentration = "log10 CFU/lung (observation: 24 h change in lung bacterial burden)"
   )
 
-  depends <- c("AUCU_TILDIPIROSIN")
+  depends <- c("AUC_TILDIPIROSIN_UNBOUND")
 
   covariateData <- list(
-    AUCU_TILDIPIROSIN = list(
+    AUC_TILDIPIROSIN_UNBOUND = list(
       description = "Unbound (free) tildipirosin plasma area under the concentration-time curve over the 24 h treatment window (fAUC0-24h)",
       units = "h*ug/mL",
       type = "continuous",
@@ -131,7 +131,7 @@ Zeng_2018_tildipirosin_mouse <- function() {
     ic50 <- exp(lic50)
 
     # PK/PD index fAUC0-24h/MIC (h), Zeng 2018 predictor X.
-    aucmic_unbound <- AUCU_TILDIPIROSIN / mic
+    aucmic_unbound <- AUC_TILDIPIROSIN_UNBOUND / mic
 
     # Zeng 2018 inhibitory Imax model. Cc is the signed 24 h change in lung
     # P. multocida burden relative to the start of treatment (log10

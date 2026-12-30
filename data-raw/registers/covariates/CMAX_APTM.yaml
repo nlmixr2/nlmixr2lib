@@ -37,7 +37,7 @@ notes: 'Reference: set to 0 for untreated control records so the sigmoid term `I
   an `AUC_<DRUG>` name; it is the peak-concentration twin of `AUC_APTM`, and the two
   drive the sibling models `Yang_2026_APTM_cmaxmic.R` and `Yang_2026_APTM_aucmic.R`
   respectively. Distinct from `CMAX_M1` (an empirical-Bayes month-1 peak derived from
-  an upstream population PK model, not tied to a named drug) and from `PRED_CMAX_FREE`
+  an upstream population PK model, not tied to a named drug) and from `PRED_CMAX_UNBOUND`
   (the peak of a *co-medication* rather than of the modelled drug). Distinct from
   the `CONC_<DRUG>_<UNITS>` family, which carries an instantaneous concentration driving
   a mechanism-based kill-rate model: a peak concentration is a summary exposure metric,

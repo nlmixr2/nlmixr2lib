@@ -12,7 +12,7 @@ Hoefman_2021_asp8232 <- function() {
     "sCr and uCr are algebraic functions of eGFR CysC and urine volume ",
     "respectively; UACR is derived from AER, uCr, and urine volume. Drug ",
     "effects (all driven by the time-varying unbound ASP8232 plasma ",
-    "concentration Cu supplied externally via CU_ASP8232, with treatment ",
+    "concentration Cu supplied externally via CONC_ASP8232_UNBOUND, with treatment ",
     "gating by ON_TREATMENT): acute additive decline of eGFR CysC linear ",
     "in Cu; chronic protective effect on the eGFR progression rate active ",
     "only for treated subjects; sigmoid Imax albuminuria-lowering effect ",
@@ -40,7 +40,7 @@ Hoefman_2021_asp8232 <- function() {
   vignette <- "Hoefman_2021_asp8232"
   units <- list(
     time = "hour (time after first dose)",
-    dosing = "n/a (PD-only; Cu supplied externally via CU_ASP8232)",
+    dosing = "n/a (PD-only; Cu supplied externally via CONC_ASP8232_UNBOUND)",
     concentration = paste0(
       "eGFR CysC (mL/min/1.73m^2); sCr (uM); AER (mg/24h); ",
       "UACR (mg/g); urine volume (L/24h); uCr (mM); Cu (nM)"
@@ -123,7 +123,7 @@ Hoefman_2021_asp8232 <- function() {
       ),
       source_name = "ON_TREATMENT"
     ),
-    CU_ASP8232 = list(
+    CONC_ASP8232_UNBOUND = list(
       description = paste0(
         "Time-varying unbound ASP8232 plasma concentration (Cu; nM) as ",
         "computed by the companion population TMDD PK-PD model (Snelder et ",
@@ -143,7 +143,7 @@ Hoefman_2021_asp8232 <- function() {
         "(c) proportional Emax creatinine-transporter-inhibition effect on ",
         "sCr, Cu / (theta_31 + Cu) with theta_31 = 52.9 nM [FIXED from a ",
         "separate multi-trial PopPK model, data on file per Discussion]. ",
-        "For placebo subjects set CU_ASP8232 = 0 at every record.",
+        "For placebo subjects set CONC_ASP8232_UNBOUND = 0 at every record.",
         " Reference: 0 (no drug); 125.58 nM steady-state value for 40 mg qd oral ASP8232 in a typical DKD subject (Methods Simulations)."
       ),
       source_name = "Cc_unbound"
@@ -201,7 +201,7 @@ Hoefman_2021_asp8232 <- function() {
       "represents the PD/exposure-response layer only. The unbound ASP8232 ",
       "plasma concentration Cu that drives every drug effect is not modelled ",
       "here; it must be supplied by the user as a time-varying covariate ",
-      "(CU_ASP8232). The companion multi-target TMDD PK-PD paper (Snelder et ",
+      "(CONC_ASP8232_UNBOUND). The companion multi-target TMDD PK-PD paper (Snelder et ",
       "al. 2021, doi:10.1007/s10928-020-09717-w) provides the Cu(t) profile ",
       "for arbitrary dose regimens. For steady-state Cu at 40 mg qd, use ",
       "125.58 nM (Methods Simulations)."
@@ -289,7 +289,7 @@ Hoefman_2021_asp8232 <- function() {
     # `time` as TAFD directly -- construct the event table with time=0 at
     # the first observation / dose record.
     TAFD  <- time
-    Cc_unbound    <- CU_ASP8232
+    Cc_unbound    <- CONC_ASP8232_UNBOUND
     logCc_unbound <- log(1 + 1000 * Cc_unbound)     # per Table 1 caption: logCu = log(1 + 1000 * Cu)
 
     # ------------------------------------------------------------------

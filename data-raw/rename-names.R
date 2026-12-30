@@ -448,7 +448,10 @@ articleProtectedNames <- function() {
       "sim",
       "ipred",
       "pred"
-    )
+    ),
+    # What `$` reads from an rxode2 model: `mod$theta` is its estimates, not a
+    # parameter called `theta`.
+    c("theta", "omega", "sigma", "state", "lhs", "params")
   ))
 }
 

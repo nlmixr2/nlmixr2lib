@@ -28,7 +28,7 @@ notes: 'Reference: a continuous exposure regressor entering on the NATURAL LOG s
   Specific scope because the column meaning is tied to SAF-189s and to the once-daily
   steady-state 24 h AUC convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`,
   `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`, `AUC_RTV`, `AUC_LEN`, `AUC_IBRU`, `AUC_VAREN`,
-  `AUCU_VALE`); `AUC_LEN` and `AUC_IBRU` are the closest structural analogues, being
+  `AUC_VALE_UNBOUND`); `AUC_LEN` and `AUC_IBRU` are the closest structural analogues, being
   likewise per-interval steady-state AUCs of an oral tyrosine-kinase inhibitor carried
   into a downstream exposure-response fit as a data column instead of solved from
   a PK ODE. Liu 2024 uses a DIFFERENT exposure metric for its efficacy models than

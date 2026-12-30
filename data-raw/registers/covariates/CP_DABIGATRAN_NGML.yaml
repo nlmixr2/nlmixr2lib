@@ -20,7 +20,7 @@ notes: 'Reference: enters the fold-increase-from-baseline coagulation equations,
   is roughly 50-250 ng/mL (the Mitchell 2022 dosing algorithm up-/down-titrates outside
   it); Figure 3 is plotted to 600 ng/mL. Specific scope; dabigatran-specific. Follows
   the established `CP_<drug>_<units>` precedent. **Total, not unbound**, and in **ng/mL**,
-  so it is distinct from `CU_DABIGATRAN_UM` (the unbound sum dabigatran in umol/L
+  so it is distinct from `CONC_DABIGATRAN_UNBOUND_UM` (the unbound sum dabigatran in umol/L
   driving `Fuhr_2020_dabigatran.R`): dabigatran plasma protein binding is about 35%,
   so supplying a total concentration where an unbound one is expected overstates the
   driver by about 1.5-fold, and 1 umol/L = 471.5 ng/mL. The Mitchell 2022 PD models

@@ -1,10 +1,12 @@
 names:
-- CU_IMIPENEM_MGL
+- CONC_IMIPENEM_UNBOUND_MGL
 type: continuous
 scope: specific
 units: mg/L
 description: Unbound imipenem plasma concentration
 source_aliases:
+- alias: CU_IMIPENEM_MGL
+  note: Earlier spelling of `CONC_IMIPENEM_UNBOUND_MGL`.
 - alias: Cipm
   note: '`Cipm` -- spelling in `Yadav_2017_imipenem_tobramycin.R`.'
   from: bullet

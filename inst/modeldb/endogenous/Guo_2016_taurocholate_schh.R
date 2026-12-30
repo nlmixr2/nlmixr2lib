@@ -1,5 +1,5 @@
 Guo_2016_taurocholate_schh <- function() {
-  description <- "In vitro (sandwich-cultured human hepatocytes, SCHH). Mechanistic hepatobiliary disposition model of the model bile acid taurocholate (as its deuterated tracer d8-TCA) in SCHH incubated with a physiologic 4 percent BSA medium, together with the transporter-inhibition overlay the paper uses to predict drug-bile acid interactions. Three states hold total TCA amount: buffer (incubation medium), cells (hepatocytes) and bile (canalicular networks). Uptake from buffer into cells is a single linear clearance CLUptake; efflux out of cells splits into a basolateral clearance CLBL back to the buffer and a biliary clearance CLBile into the canalicular networks, from which TCA returns to the buffer at first-order rate KFlux as the canaliculi contract. The binary covariate BUFFER_CA_FREE switches between the paper's two experimental configurations: with standard Ca2+-containing HBSS the tight junctions are intact and bile is a separate accumulating state (observed as Cells + Bile), whereas with Ca2+/Mg2+-free HBSS the junctions are disrupted so the biliary flux discharges straight into the buffer and only Cells is observed. Inhibition of each transport pathway enters as a competitive term CL / (1 + [I] / IC50): uptake is driven by the unbound inhibitor concentration in the medium and is split 70 percent NTCP / 30 percent OATP, whereas biliary (BSEP) and basolateral (MRP3) efflux are driven by the intracellular inhibitor concentration. Inhibitory potencies for the paper's two model inhibitors, telmisartan and bosentan, are carried as fixed ini() entries and selected by CONMED_TELMISARTAN / CONMED_BOSENTAN, so a user can re-point the model at a different inhibitor by overriding them. The model is deterministic: the paper propagated parameter uncertainty by Monte Carlo sampling of the Table 2 clearances rather than by a hierarchical random-effects structure."
+  description <- "In vitro (sandwich-cultured human hepatocytes, SCHH). Mechanistic hepatobiliary disposition model of the model bile acid taurocholate (as its deuterated tracer d8-TCA) in SCHH incubated with a physiologic 4 percent BSA medium, together with the transporter-inhibition overlay the paper uses to predict drug-bile acid interactions. Three states hold total TCA amount: buffer (incubation medium), cells (hepatocytes) and bile (canalicular networks). Uptake from buffer into cells is a single linear clearance CLUptake; efflux out of cells splits into a basolateral clearance CLBL back to the buffer and a biliary clearance CLBile into the canalicular networks, from which TCA returns to the buffer at first-order rate KFlux as the canaliculi contract. The binary covariate BUFFER_CA_UNBOUND switches between the paper's two experimental configurations: with standard Ca2+-containing HBSS the tight junctions are intact and bile is a separate accumulating state (observed as Cells + Bile), whereas with Ca2+/Mg2+-free HBSS the junctions are disrupted so the biliary flux discharges straight into the buffer and only Cells is observed. Inhibition of each transport pathway enters as a competitive term CL / (1 + [I] / IC50): uptake is driven by the unbound inhibitor concentration in the medium and is split 70 percent NTCP / 30 percent OATP, whereas biliary (BSEP) and basolateral (MRP3) efflux are driven by the intracellular inhibitor concentration. Inhibitory potencies for the paper's two model inhibitors, telmisartan and bosentan, are carried as fixed ini() entries and selected by CONMED_TELMISARTAN / CONMED_BOSENTAN, so a user can re-point the model at a different inhibitor by overriding them. The model is deterministic: the paper propagated parameter uncertainty by Monte Carlo sampling of the Table 2 clearances rather than by a hierarchical random-effects structure."
   reference <- "Guo C, Yang K, Brouwer KR, St Claire RL 3rd, Brouwer KLR. Prediction of Altered Bile Acid Disposition Due to Inhibition of Multiple Transporters: An Integrated Approach Using Sandwich-Cultured Hepatocytes, Mechanistic Modeling, and Simulation. J Pharmacol Exp Ther. 2016 Aug;358(2):324-333. doi:10.1124/jpet.116.231928. PMID: 27233294. PMCID: PMC4959093. Model structure and differential equations: Materials and Methods, 'Determination of Kinetic Parameters for d8-TCA Using Mechanistic Modeling', eqs. 1-5, plus the model schemes in Figure 1A. Clearance and KFlux estimates: Table 2. Inhibition equations: Materials and Methods, 'Simulation of Inhibitor Effects on TCA Disposition and Comparison with Experimental Results', eqs. 7, 8 and 10. Inhibitory potencies: Table 1. Measured inhibitor concentrations: Table 3. Predicted-versus-observed fold changes: Table 4."
   vignette <- "Guo_2016_taurocholate_schh"
   units <- list(time = "min", dosing = "pmol", concentration = "umol/L")
@@ -32,13 +32,13 @@ Guo_2016_taurocholate_schh <- function() {
       ),
       source_name = "protein content of each preparation"
     ),
-    BUFFER_CA_FREE = list(
+    BUFFER_CA_UNBOUND = list(
       description = "Buffer-composition flag for the SCHH incubation: 1 = Ca2+/Mg2+-free HBSS containing EGTA, which disrupts the tight junctions so the contents of the bile canaliculi wash into the medium and the measured cell lysate is Cells alone; 0 = standard Ca2+-containing HBSS, which maintains the tight junctions so bile is a separate accumulating compartment and the measured cell lysate is Cells + Bile.",
       units = "(binary)",
       type = "binary",
       reference_category = "0 = standard Ca2+-containing HBSS",
       notes = paste(
-        "Structural rather than a coefficient multiplier: the flag routes the biliary clearance term. With BUFFER_CA_FREE = 1 the CLBile flux out of the cells discharges directly into the buffer (eq. 2) and the bile state stays at zero; with BUFFER_CA_FREE = 0 it accumulates in the bile state, which drains back to the buffer at KFlux (eqs. 1 and 4).",
+        "Structural rather than a coefficient multiplier: the flag routes the biliary clearance term. With BUFFER_CA_UNBOUND = 1 the CLBile flux out of the cells discharges directly into the buffer (eq. 2) and the bile state stays at zero; with BUFFER_CA_UNBOUND = 0 it accumulates in the bile state, which drains back to the buffer at KFlux (eqs. 1 and 4).",
         "The cells equation (eq. 3) is identical under both configurations; only the destination of the biliary flux and the buffer return path differ.",
         sep = " "
       ),
@@ -194,20 +194,20 @@ Guo_2016_taurocholate_schh <- function() {
     ctCells <- cells / vcells
 
     # ---- 5. ODE system (eqs. 1-4) -----------------------------------------
-    # Standard HBSS (BUFFER_CA_FREE = 0): only the basolateral flux and the
+    # Standard HBSS (BUFFER_CA_UNBOUND = 0): only the basolateral flux and the
     # canalicular KFlux return feed the buffer (eq. 1). Ca2+-free HBSS
-    # (BUFFER_CA_FREE = 1): the tight junctions are open, so the biliary flux
+    # (BUFFER_CA_UNBOUND = 1): the tight junctions are open, so the biliary flux
     # discharges into the buffer as well and no bile state accumulates (eq. 2).
     d/dt(buffer) <-
       clblInhib * ctCells +
-      BUFFER_CA_FREE * clbileInhib * ctCells +
-      (1 - BUFFER_CA_FREE) * kflux * bile -
+      BUFFER_CA_UNBOUND * clbileInhib * ctCells +
+      (1 - BUFFER_CA_UNBOUND) * kflux * bile -
       cluptakeInhib * ctBuffer -
       WASH_ACTIVE * kwash * buffer
     # eq. 3, identical under both buffer configurations.
     d/dt(cells) <- cluptakeInhib * ctBuffer - (clblInhib + clbileInhib) * ctCells
     # eq. 4.
-    d/dt(bile) <- (1 - BUFFER_CA_FREE) * (clbileInhib * ctCells - kflux * bile)
+    d/dt(bile) <- (1 - BUFFER_CA_UNBOUND) * (clbileInhib * ctCells - kflux * bile)
 
     # ---- 6. Observables ---------------------------------------------------
     # eq. 5: what the standard-HBSS cell lysate assay actually measures.

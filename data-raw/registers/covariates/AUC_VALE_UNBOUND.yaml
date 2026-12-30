@@ -1,5 +1,5 @@
 names:
-- AUCU_VALE
+- AUC_VALE_UNBOUND
 type: continuous
 scope: specific
 units: ng*h/mL
@@ -14,8 +14,10 @@ description: 'Per-subject **unbound** (free, non-protein-bound) valemetostat pla
   Syst Pharmacol 2024, doi:10.1002/psp4.13201, PMC11494923). Valemetostat is an oral
   EZH1/EZH2 dual inhibitor; the unbound metric was chosen over total exposure because
   free drug is theoretically the moiety driving efficacy and toxicity (Fukae 2024
-  Discussion). Units: Document per-model via `covariateData[[AUCU_VALE]]$units`.'
+  Discussion). Units: Document per-model via `covariateData[[AUC_VALE_UNBOUND]]$units`.'
 source_aliases:
+- alias: AUCU_VALE
+  note: Earlier spelling of `AUC_VALE_UNBOUND`.
 - alias: AUCU
   note: '`AUCU` -- short NONMEM-style spelling for the same quantity.'
   from: bullet
@@ -28,7 +30,7 @@ example_models:
 - Fukae_2024_valemetostat_teae_grade3.R
 - Fukae_2024_valemetostat_dose_interruption.R
 - Fukae_2024_valemetostat_dose_reduction.R
-notes: 'Reference: enters centred and scaled as `(AUCU_VALE - 375) / 250`, where 375
+notes: 'Reference: enters centred and scaled as `(AUC_VALE_UNBOUND - 375) / 250`, where 375
   ng*h/mL is the approximate population median (the Fukae 2024 reference patient''s
   exposure, corresponding to the typical value at the approved 200 mg once-daily dose)
   and 250 ng*h/mL is the approximate population standard deviation (the increment
@@ -44,7 +46,7 @@ notes: 'Reference: enters centred and scaled as `(AUCU_VALE - 375) / 250`, where
   extraction from the companion popPK paper, honouring the `AUC_EMPA` entry''s standing
   instruction to register a parallel canonical rather than overload an existing one;
   it also makes the free-vs-total distinction visible at every use site, the same
-  load-bearing distinction that separates `IGE_FREE` from `IMMUNOGLOBULIN_E` and `PRED_CMAX_FREE`
+  load-bearing distinction that separates `IGE_UNBOUND` from `IMMUNOGLOBULIN_E` and `PRED_CMAX_UNBOUND`
   from a total-concentration metric. A consuming model must not mix the two: the Fukae
   2024 coefficients are calibrated to unbound exposure and would be badly mis-scaled
   if fed a total AUCss.'

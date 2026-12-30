@@ -247,7 +247,7 @@ expo <- simL |>
   summarise(study = first(study), dose = first(dose), cl = first(cl), fu = first(fu), .groups = "drop") |>
   mutate(
     AUC_LURBINECTEDIN = 1000 * dose / cl, # ug*h/L
-    AUCU_LURBINECTEDIN = 1000 * fu * AUC_LURBINECTEDIN # ng*h/L
+    AUC_LURBINECTEDIN_UNBOUND = 1000 * fu * AUC_LURBINECTEDIN # ng*h/L
   ) |>
   left_join(cohort |> select(id, BSA, AAG, ALB, CHEMOTHERAPY_FREE_INTERVAL_LT90D), by = "id")
 ```
@@ -277,12 +277,12 @@ median of the virtual cohorts weights the two studies 99 : 288.
 
 ```{r figure-1-median}
 pooledCdf <- function(x) {
-  (99 * mean(expo$AUCU_LURBINECTEDIN[expo$study == "B-005"] <= x) +
-    288 * mean(expo$AUCU_LURBINECTEDIN[expo$study == "ATLANTIS"] <= x)) / 387
+  (99 * mean(expo$AUC_LURBINECTEDIN_UNBOUND[expo$study == "B-005"] <= x) +
+    288 * mean(expo$AUC_LURBINECTEDIN_UNBOUND[expo$study == "ATLANTIS"] <= x)) / 387
 }
 pooledMedian <- uniroot(function(x) pooledCdf(x) - 0.5, c(100, 10000))$root
-aboveB <- mean(expo$AUCU_LURBINECTEDIN[expo$study == "B-005"] > 1063.7)
-aboveA <- mean(expo$AUCU_LURBINECTEDIN[expo$study == "ATLANTIS"] > 1063.7)
+aboveB <- mean(expo$AUC_LURBINECTEDIN_UNBOUND[expo$study == "B-005"] > 1063.7)
+aboveA <- mean(expo$AUC_LURBINECTEDIN_UNBOUND[expo$study == "ATLANTIS"] > 1063.7)
 fig1Tab <- data.frame(
   Quantity = c("Pooled median AUCu (ng*h/L)", "B-005 above 1063.7 ng*h/L", "ATLANTIS above 1063.7 ng*h/L"),
   Simulated = c(sprintf("%.0f", pooledMedian), sprintf("%.0f%%", 100 * c(aboveB, aboveA))),
@@ -299,7 +299,7 @@ stopifnot(
 ```
 
 ```{r figure-1-dist, fig.width = 7, fig.height = 3.5}
-ggplot(expo, aes(AUCU_LURBINECTEDIN, fill = study)) +
+ggplot(expo, aes(AUC_LURBINECTEDIN_UNBOUND, fill = study)) +
   geom_histogram(bins = 40, alpha = 0.6, position = "identity") +
   geom_vline(xintercept = 1063.7, linetype = "dashed") +
   labs(
@@ -321,15 +321,15 @@ modOrr <- rxode2::rxode(readModelDb("FernandezTeruel_2022_lurbinectedin_orr"))
 orr_prob <- function(auc, resistant) {
   ev <- data.frame(
     id = seq_along(auc), time = 0, amt = 0, evid = 0L,
-    AUCU_LURBINECTEDIN = auc, CHEMOTHERAPY_FREE_INTERVAL_LT90D = resistant
+    AUC_LURBINECTEDIN_UNBOUND = auc, CHEMOTHERAPY_FREE_INTERVAL_LT90D = resistant
   )
   s <- as.data.frame(rxode2::rxSolve(modOrr, events = ev, returnType = "data.frame"))
   stopifnot(nrow(s) == length(auc))
   s$prob_orr_central
 }
 atl <- expo[expo$study == "ATLANTIS", ]
-orr20 <- mean(orr_prob(atl$AUCU_LURBINECTEDIN, atl$CHEMOTHERAPY_FREE_INTERVAL_LT90D))
-orr32 <- mean(orr_prob(1.6 * atl$AUCU_LURBINECTEDIN, atl$CHEMOTHERAPY_FREE_INTERVAL_LT90D))
+orr20 <- mean(orr_prob(atl$AUC_LURBINECTEDIN_UNBOUND, atl$CHEMOTHERAPY_FREE_INTERVAL_LT90D))
+orr32 <- mean(orr_prob(1.6 * atl$AUC_LURBINECTEDIN_UNBOUND, atl$CHEMOTHERAPY_FREE_INTERVAL_LT90D))
 # Highest ORR any exposure can give this CTFI mix: every patient at the plateau.
 orrCeiling <- (198 * plogis(-10 + 10.81) + 90 * plogis(-10 + 8.49)) / 288
 orrTab <- data.frame(

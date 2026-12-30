@@ -30,7 +30,7 @@ Campanile_2026_b7h3cd3_mouse_pbpk <- function() {
     "vp_gut",
     "vp_lnode",
     "is_lnode",
-    "eu_lnode",
+    "lnode_endosome_unbound",
     "lnp_blood",
     "lnp_other2",
     "lnp_other3",
@@ -82,22 +82,22 @@ Campanile_2026_b7h3cd3_mouse_pbpk <- function() {
     is_spleen = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "tissue", verified = TRUE),
     is_lnode = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "lymph", verified = TRUE),
     is_tumor = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "tumor", verified = TRUE),
-    eu_heart = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_lung = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_muscle = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_skin = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_adipose = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_bone = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_brain = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_thymus = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_other = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_kidney = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_liver = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_gut = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_pancreas = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_spleen = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_lnode = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_tumor = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    heart_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    lung_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    muscle_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    skin_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    adipose_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    bone_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    brain_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    thymus_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    other_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    kidney_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    liver_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    gut_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    pancreas_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    spleen_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    lnode_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
+    tumor_endosome_unbound = list(analyte = "B7H3 x CD3 BiTE", units = "ug", specimen = "endosome", verified = TRUE),
     lnp_blood = list(analyte = "LNP-mRNA", units = "ug", specimen = "whole blood", verified = TRUE),
     lnp_other2 = list(analyte = "LNP-mRNA", units = "ug", specimen = "tissue", verified = TRUE),
     lnp_other3 = list(analyte = "LNP-mRNA", units = "ug", specimen = "tissue", verified = TRUE),
@@ -315,22 +315,22 @@ Campanile_2026_b7h3cd3_mouse_pbpk <- function() {
       l_th * (1 - s_i) * c_in_th + l_ot * (1 - s_i) * c_in_ot + l_ki * (1 - s_i) * c_in_ki + l_li * (1 - s_i) * c_in_li + l_gi * (1 - s_i) * c_in_gi + l_pa * (1 - s_i) * c_in_pa + l_sp * (1 - s_i) * c_in_sp - l_to * c_in_ln
     d/dt(is_tumor) <- v2pi_ta - i2e_ta * c_in_ta
 
-    d/dt(eu_heart) <- v2e_he * c_va_he + i2e_he * c_in_he - kdeg * eu_heart
-    d/dt(eu_lung) <- v2e_lu * c_va_lu + i2e_lu * c_in_lu - kdeg * eu_lung
-    d/dt(eu_muscle) <- v2e_mu * c_va_mu + i2e_mu * c_in_mu - kdeg * eu_muscle
-    d/dt(eu_skin) <- v2e_sk * c_va_sk + i2e_sk * c_in_sk - kdeg * eu_skin
-    d/dt(eu_adipose) <- v2e_ad * c_va_ad + i2e_ad * c_in_ad - kdeg * eu_adipose
-    d/dt(eu_bone) <- v2e_bo * c_va_bo + i2e_bo * c_in_bo - kdeg * eu_bone
-    d/dt(eu_brain) <- v2e_br * c_va_br + i2e_br * c_in_br - kdeg * eu_brain
-    d/dt(eu_thymus) <- v2e_th * c_va_th + i2e_th * c_in_th - kdeg * eu_thymus
-    d/dt(eu_other) <- v2e_ot * c_va_ot + i2e_ot * c_in_ot - kdeg * eu_other
-    d/dt(eu_kidney) <- v2e_ki * c_va_ki + i2e_ki * c_in_ki - kdeg * eu_kidney
-    d/dt(eu_liver) <- v2e_li * c_va_li + i2e_li * c_in_li - kdeg * eu_liver
-    d/dt(eu_gut) <- v2e_gi * c_va_gi + i2e_gi * c_in_gi - kdeg * eu_gut
-    d/dt(eu_pancreas) <- v2e_pa * c_va_pa + i2e_pa * c_in_pa - kdeg * eu_pancreas
-    d/dt(eu_spleen) <- v2e_sp * c_va_sp + i2e_sp * c_in_sp - kdeg * eu_spleen
-    d/dt(eu_lnode) <- v2e_ln * c_va_ln + i2e_ln * c_in_ln - kdeg * eu_lnode
-    d/dt(eu_tumor) <- v2e_ta * c_va_ta + i2e_ta * c_in_ta - kdeg * eu_tumor
+    d/dt(heart_endosome_unbound) <- v2e_he * c_va_he + i2e_he * c_in_he - kdeg * heart_endosome_unbound
+    d/dt(lung_endosome_unbound) <- v2e_lu * c_va_lu + i2e_lu * c_in_lu - kdeg * lung_endosome_unbound
+    d/dt(muscle_endosome_unbound) <- v2e_mu * c_va_mu + i2e_mu * c_in_mu - kdeg * muscle_endosome_unbound
+    d/dt(skin_endosome_unbound) <- v2e_sk * c_va_sk + i2e_sk * c_in_sk - kdeg * skin_endosome_unbound
+    d/dt(adipose_endosome_unbound) <- v2e_ad * c_va_ad + i2e_ad * c_in_ad - kdeg * adipose_endosome_unbound
+    d/dt(bone_endosome_unbound) <- v2e_bo * c_va_bo + i2e_bo * c_in_bo - kdeg * bone_endosome_unbound
+    d/dt(brain_endosome_unbound) <- v2e_br * c_va_br + i2e_br * c_in_br - kdeg * brain_endosome_unbound
+    d/dt(thymus_endosome_unbound) <- v2e_th * c_va_th + i2e_th * c_in_th - kdeg * thymus_endosome_unbound
+    d/dt(other_endosome_unbound) <- v2e_ot * c_va_ot + i2e_ot * c_in_ot - kdeg * other_endosome_unbound
+    d/dt(kidney_endosome_unbound) <- v2e_ki * c_va_ki + i2e_ki * c_in_ki - kdeg * kidney_endosome_unbound
+    d/dt(liver_endosome_unbound) <- v2e_li * c_va_li + i2e_li * c_in_li - kdeg * liver_endosome_unbound
+    d/dt(gut_endosome_unbound) <- v2e_gi * c_va_gi + i2e_gi * c_in_gi - kdeg * gut_endosome_unbound
+    d/dt(pancreas_endosome_unbound) <- v2e_pa * c_va_pa + i2e_pa * c_in_pa - kdeg * pancreas_endosome_unbound
+    d/dt(spleen_endosome_unbound) <- v2e_sp * c_va_sp + i2e_sp * c_in_sp - kdeg * spleen_endosome_unbound
+    d/dt(lnode_endosome_unbound) <- v2e_ln * c_va_ln + i2e_ln * c_in_ln - kdeg * lnode_endosome_unbound
+    d/dt(tumor_endosome_unbound) <- v2e_ta * c_va_ta + i2e_ta * c_in_ta - kdeg * tumor_endosome_unbound
 
     # === 4. LNP-mRNA trafficking and hepatic translation (Equations 1-6, Nc = 6) ===
     d/dt(lnp_blood) <- -(ktransfer + kchain) * lnp_blood + kchain * lnp_other6

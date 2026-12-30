@@ -99,7 +99,7 @@ make_cohort <- function(n, cyp3a5_expr, label, id_offset = 0L) {
     HCT         = pmin(pmax(rnorm(n, 0.33, 0.06), 0.20), 0.50), # HCT median 0.33, range 0.25-0.40
     POD         = 5,                                            # day 5 posttransplant (paper's primary scenario)
     CYP3A5_EXPR = cyp3a5_expr,
-    PRED_CMAX_FREE = pmax(rnorm(n, 162, 70), 30),               # median 162 nmol/L, 10-90 pct 85-260
+    PRED_CMAX_UNBOUND = pmax(rnorm(n, 162, 70), 30),               # median 162 nmol/L, 10-90 pct 85-260
     cohort      = label
   )
 }
@@ -126,14 +126,14 @@ build_events <- function(demo, dose_mg, sim_hours = 120) {
     mutate(amt = dose_mg, evid = 1L, cmt = "depot",
            ii = 12, addl = 9L, time = 0) |>
     select(id, time, amt, evid, cmt, ii, addl, cohort,
-           WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_FREE)
+           WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_UNBOUND)
 
   # Observation grid: every 30 min for 24 h to characterise the early
   # profile, plus dense day-5 trough sampling.
   obs_times <- sort(unique(c(seq(0, 24, by = 0.5),
                              seq(96, sim_hours, by = 0.5))))
   obs <- demo |>
-    select(id, cohort, WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_FREE) |>
+    select(id, cohort, WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_UNBOUND) |>
     tidyr::crossing(time = obs_times) |>
     mutate(amt = NA_real_, evid = 0L, cmt = NA_character_,
            ii = NA_real_, addl = NA_integer_)
@@ -149,7 +149,7 @@ events_per_kg  <- demo |>
                     do(build_events(tibble(id = .$id, cohort = .$cohort,
                                            WT = .$WT, HCT = .$HCT, POD = .$POD,
                                            CYP3A5_EXPR = .$CYP3A5_EXPR,
-                                           PRED_CMAX_FREE = .$PRED_CMAX_FREE),
+                                           PRED_CMAX_UNBOUND = .$PRED_CMAX_UNBOUND),
                                     dose_mg = .$dose_mg_round)) |>
                     ungroup()
 ```
@@ -222,9 +222,9 @@ simulate_trough_fraction <- function(dose_specifier, demo, dose_mode = c("fixed"
   doses <- demo_d |>
     mutate(evid = 1L, cmt = "depot", ii = 12, addl = 9L, time = 0) |>
     select(id, time, amt, evid, cmt, ii, addl, cohort,
-           WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_FREE)
+           WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_UNBOUND)
   obs <- demo_d |>
-    select(id, cohort, WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_FREE) |>
+    select(id, cohort, WT, HCT, POD, CYP3A5_EXPR, PRED_CMAX_UNBOUND) |>
     mutate(time = 108, amt = NA_real_, evid = 0L,
            cmt = NA_character_, ii = NA_real_, addl = NA_integer_)
   ev <- bind_rows(doses, obs) |> arrange(id, time, desc(evid))

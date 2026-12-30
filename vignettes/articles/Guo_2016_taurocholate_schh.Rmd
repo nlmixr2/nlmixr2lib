@@ -63,7 +63,7 @@ standard Ca^2+^-containing buffer the tight junctions are intact, so the
 canaliculi retain TCA and the cell-lysate assay measures Cells + Bile. In
 Ca^2+^/Mg^2+^-free buffer containing EGTA the junctions open, the canalicular
 contents wash into the medium, and the same assay measures Cells alone. The
-`BUFFER_CA_FREE` covariate selects between the two.
+`BUFFER_CA_UNBOUND` covariate selects between the two.
 
 # Source trace
 
@@ -155,7 +155,7 @@ schh_well <- function(times, id = 1L, protein_mg = PROTEIN_MG_REF, ca_free = 0,
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
     dplyr::mutate(
       PROTEIN_MG                       = protein_mg,
-      BUFFER_CA_FREE                   = ca_free,
+      BUFFER_CA_UNBOUND                   = ca_free,
       WASH_ACTIVE                      = if (is.na(wash_start)) 0 else
         as.numeric(time >= wash_start & time < wash_end),
       CONC_INHIBITOR_MEDIUM_UNBOUND_UM = conc_med,

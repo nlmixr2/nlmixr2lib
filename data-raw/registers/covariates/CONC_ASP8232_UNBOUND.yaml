@@ -1,5 +1,5 @@
 names:
-- CU_ASP8232
+- CONC_ASP8232_UNBOUND
 type: continuous
 scope: specific
 units: nM
@@ -12,6 +12,8 @@ description: Time-varying unbound (not bound to soluble or membrane-bound VAP-1)
   TMDD PK-PD paper (Snelder 2021, `doi:10.1007/s10928-020-09717-w`) and consumed by
   the PD-layer paper (Hoefman 2021, `doi:10.1007/s10928-020-09716-x`).
 source_aliases:
+- alias: CU_ASP8232
+  note: Earlier spelling of `CONC_ASP8232_UNBOUND`.
 - alias: Cu
   note: '`Cu` -- Hoefman 2021 Methods Sampling-and-measurements subsection and Table
     1 caption: `Cu model-predicted unbound ASP8232 plasma concentration in nM`; identical
@@ -30,8 +32,8 @@ notes: 'Reference: 0 nM for placebo subjects at every record; the paper reports 
   1''s caption is a nM-to-per-unit unit-shift plus a `log(1 + x)` transform for numerical
   stability at Cu = 0 -- the `1 +...` is what allows the transform to remain finite
   in the placebo condition. Distinct from `CAV` (period-averaged concentration of
-  the modelled drug from an in-file PK model) and `PRED_CMAX_FREE` (co-medication
-  free concentration): `CU_ASP8232` is the concentration of the modelled drug, but
+  the modelled drug from an in-file PK model) and `PRED_CMAX_UNBOUND` (co-medication
+  free concentration): `CONC_ASP8232_UNBOUND` is the concentration of the modelled drug, but
   supplied externally rather than computed in the model file.'
 gloss: canonical for time-varying unbound ASP8232 plasma concentration input to a
   PD-only exposure-response model

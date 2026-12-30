@@ -715,7 +715,7 @@ er_out <- c(orr_bicr = "prob_orr_central", anemia = "prob_anemia",
 ```
 
 The exposure metric is **Cavgtte**, the unbound average concentration over the
-on-treatment window *up to the endpoint event*, carried as the `CSSU_VALE`
+on-treatment window *up to the endpoint event*, carried as the `CSS_VALE_UNBOUND`
 column. It is not an observation: the source computed it per patient from the
 post hoc PK parameters, the actual dosing records and the concomitant
 medications, so it reflects dose reductions and interruptions. Because the
@@ -780,12 +780,12 @@ Setting every covariate to its reference value must return the "Population
 mean" row of the corresponding table.
 
 ```{r er-reference}
-eff_ref <- list(CSSU_VALE = 13.9, AGE = 69, WT = 74, AAG = 120, LDH = 244.7,
+eff_ref <- list(CSS_VALE_UNBOUND = 13.9, AGE = 69, WT = 74, AAG = 120, LDH = 244.7,
                 TUMSZ = 1588, SEXF = 0, RACE_ASIAN_OTH = 0, RACE_WHITE = 0,
                 RACE_OTHER = 0, ECOG_GE1 = 0, LINE_3L = 0, LINE_4L_PLUS = 0,
                 TUMTP_PTCL_NOS = 0, TUMTP_ALCL = 0, TUMTP_PTCL_OTHER = 0,
                 TX_HCT = 0, HEPIMP = 0)
-saf_ref <- list(CSSU_VALE = 17.7, AGE = 69, WT = 71, AAG = 110,
+saf_ref <- list(CSS_VALE_UNBOUND = 17.7, AGE = 69, WT = 71, AAG = 110,
                 LDH = exp(5.56), HGB_BL = 112.07, NEUT = 3.643, PLT = 181.9,
                 SEXF = 0, RACE_ASIAN_OTH = 0, RACE_WHITE = 0, RACE_OTHER = 0,
                 ECOG_GE1 = 0, TUMTP_PTCL = 0, TX_HCT = 0, LINE_3L = 0,
@@ -812,7 +812,7 @@ ref_chk <- tibble::tibble(
   Published = unname(pop_mean),
   Model     = vapply(names(pop_mean), function(m) {
     # the neutropenia intercept is defined at ZERO exposure; see Check 3
-    if (m == "neutropenia") er_prob(m, list(CSSU_VALE = 0)) else er_prob(m)
+    if (m == "neutropenia") er_prob(m, list(CSS_VALE_UNBOUND = 0)) else er_prob(m)
   }, numeric(1))
 ) |>
   dplyr::mutate(Difference = abs(Model - Published))
@@ -858,10 +858,10 @@ forest <- tibble::tribble(
   "orr_bicr", "TUMSZ",      796,    0.633,
   "orr_bicr", "TUMSZ",      3260,   0.557,
   "orr_bicr", "TUMSZ",      9900,   0.496,
-  "orr_bicr", "CSSU_VALE",  3.05,   0.573,
-  "orr_bicr", "CSSU_VALE",  8.97,   0.587,
-  "orr_bicr", "CSSU_VALE",  23,     0.616,
-  "orr_bicr", "CSSU_VALE",  36.3,   0.640
+  "orr_bicr", "CSS_VALE_UNBOUND",  3.05,   0.573,
+  "orr_bicr", "CSS_VALE_UNBOUND",  8.97,   0.587,
+  "orr_bicr", "CSS_VALE_UNBOUND",  23,     0.616,
+  "orr_bicr", "CSS_VALE_UNBOUND",  36.3,   0.640
 )
 
 # ---- Figures S8A-F, safety. The reference subject of every safety panel is a
@@ -920,30 +920,30 @@ forest <- dplyr::bind_rows(forest, tibble::tribble(
 # exposure panels
 forest <- dplyr::bind_rows(forest, tibble::tribble(
   ~endpoint,           ~covariate,  ~x,    ~p,
-  "thrombocytopenia",  "CSSU_VALE", 3.95,  0.141,
-  "thrombocytopenia",  "CSSU_VALE", 10.8,  0.162,
-  "thrombocytopenia",  "CSSU_VALE", 26.1,  0.219,
-  "thrombocytopenia",  "CSSU_VALE", 48.3,  0.325,
-  "teae_grade3",       "CSSU_VALE", 3.57,  0.405,
-  "teae_grade3",       "CSSU_VALE", 10.9,  0.440,
-  "teae_grade3",       "CSSU_VALE", 26.1,  0.516,
-  "teae_grade3",       "CSSU_VALE", 49.6,  0.627,
-  "dose_reduction",    "CSSU_VALE", 3.95,  0.204,
-  "dose_reduction",    "CSSU_VALE", 10.7,  0.155,
-  "dose_reduction",    "CSSU_VALE", 26,    0.0789,
-  "dose_reduction",    "CSSU_VALE", 48.3,  0.0276,
-  "anemia",            "CSSU_VALE", 3.95,  0.150,
-  "anemia",            "CSSU_VALE", 10.5,  0.145,
-  "anemia",            "CSSU_VALE", 25.1,  0.131,
-  "anemia",            "CSSU_VALE", 49.7,  0.112,
-  "dose_interruption", "CSSU_VALE", 3.71,  0.451,
-  "dose_interruption", "CSSU_VALE", 11.3,  0.455,
-  "dose_interruption", "CSSU_VALE", 26.4,  0.463,
-  "dose_interruption", "CSSU_VALE", 49.7,  0.473,
-  "neutropenia",       "CSSU_VALE", 3.95,  0.244,
-  "neutropenia",       "CSSU_VALE", 10.7,  0.254,
-  "neutropenia",       "CSSU_VALE", 25.2,  0.267,
-  "neutropenia",       "CSSU_VALE", 48.3,  0.278
+  "thrombocytopenia",  "CSS_VALE_UNBOUND", 3.95,  0.141,
+  "thrombocytopenia",  "CSS_VALE_UNBOUND", 10.8,  0.162,
+  "thrombocytopenia",  "CSS_VALE_UNBOUND", 26.1,  0.219,
+  "thrombocytopenia",  "CSS_VALE_UNBOUND", 48.3,  0.325,
+  "teae_grade3",       "CSS_VALE_UNBOUND", 3.57,  0.405,
+  "teae_grade3",       "CSS_VALE_UNBOUND", 10.9,  0.440,
+  "teae_grade3",       "CSS_VALE_UNBOUND", 26.1,  0.516,
+  "teae_grade3",       "CSS_VALE_UNBOUND", 49.6,  0.627,
+  "dose_reduction",    "CSS_VALE_UNBOUND", 3.95,  0.204,
+  "dose_reduction",    "CSS_VALE_UNBOUND", 10.7,  0.155,
+  "dose_reduction",    "CSS_VALE_UNBOUND", 26,    0.0789,
+  "dose_reduction",    "CSS_VALE_UNBOUND", 48.3,  0.0276,
+  "anemia",            "CSS_VALE_UNBOUND", 3.95,  0.150,
+  "anemia",            "CSS_VALE_UNBOUND", 10.5,  0.145,
+  "anemia",            "CSS_VALE_UNBOUND", 25.1,  0.131,
+  "anemia",            "CSS_VALE_UNBOUND", 49.7,  0.112,
+  "dose_interruption", "CSS_VALE_UNBOUND", 3.71,  0.451,
+  "dose_interruption", "CSS_VALE_UNBOUND", 11.3,  0.455,
+  "dose_interruption", "CSS_VALE_UNBOUND", 26.4,  0.463,
+  "dose_interruption", "CSS_VALE_UNBOUND", 49.7,  0.473,
+  "neutropenia",       "CSS_VALE_UNBOUND", 3.95,  0.244,
+  "neutropenia",       "CSS_VALE_UNBOUND", 10.7,  0.254,
+  "neutropenia",       "CSS_VALE_UNBOUND", 25.2,  0.267,
+  "neutropenia",       "CSS_VALE_UNBOUND", 48.3,  0.278
 ))
 ```
 
@@ -1085,7 +1085,7 @@ curves <- do.call(rbind, lapply(names(er_models), function(m) {
   data.frame(
     endpoint = m, conc = conc,
     prob = vapply(conc, function(cc)
-      er_prob(m, c(ov, list(CSSU_VALE = cc))), numeric(1))
+      er_prob(m, c(ov, list(CSS_VALE_UNBOUND = cc))), numeric(1))
   )
 }))
 
@@ -1208,7 +1208,7 @@ tibble::tibble(
   purely so that rxode2 accepts an endpoint definition; it is not from the
   source. To simulate binary outcomes, apply `rbinom(n, 1, prob_*)` to the
   `rxSolve()` output rather than treating that placeholder as a residual.
-* **Exposure-response: the exposure column is endpoint-specific.** `CSSU_VALE`
+* **Exposure-response: the exposure column is endpoint-specific.** `CSS_VALE_UNBOUND`
   is the unbound average concentration up to the *event*, so the averaging
   window -- and therefore the value -- differs between endpoints for the same
   patient. The paper notes (citing Wiens et al.) that an exposure metric

@@ -1,5 +1,5 @@
 names:
-- CU_QTP_BRAIN
+- CONC_QTP_BRAIN_UNBOUND
 type: continuous
 scope: specific
 units: ng/mL
@@ -7,6 +7,8 @@ description: Unbound quetiapine concentration in medial prefrontal cortex inters
   fluid (ng/mL), supplied externally as a time-varying covariate. This is the driver
   of the whole PD system.
 source_aliases:
+- alias: CU_QTP_BRAIN
+  note: Earlier spelling of `CONC_QTP_BRAIN_UNBOUND`.
 - alias: CBRAIN
   note: '`CBRAIN` -- source spelling in `Dias_2024_quetiapine_rat.R`; no value transformation.'
   from: bullet

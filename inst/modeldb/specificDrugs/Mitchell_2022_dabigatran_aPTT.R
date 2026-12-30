@@ -52,7 +52,7 @@ Mitchell_2022_dabigatran_aPTT <- function() {
         "Mitchell 2022 Methods ('plasma concentrations of total dabigatran",
         "[after alkaline cleavage of glucuronide conjugates] were obtained by",
         "HPLC tandem mass spectrometry'). This is TOTAL (not unbound) dabigatran",
-        "and the unit is ng/mL, so it is distinct from CU_DABIGATRAN_UM (the",
+        "and the unit is ng/mL, so it is distinct from CONC_DABIGATRAN_UNBOUND_UM (the",
         "unbound sum dabigatran in umol/L used by Fuhr_2020_dabigatran.R). In the",
         "source the concentration is the observed assay value; downstream users",
         "supply it from a dabigatran popPK model (e.g. the Cc of",

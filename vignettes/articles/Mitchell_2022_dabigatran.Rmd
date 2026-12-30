@@ -316,7 +316,7 @@ observed total dabigatran plasma concentration. The models therefore take
 from a dabigatran popPK model (the `Cc` of `Yang_2024_dabigatran` or
 `Liesenfeld_2013_dabigatran`) or from measured total concentrations. This is a
 total, not unbound, concentration, so it is distinct from the unbound
-`CU_DABIGATRAN_UM` used by `Fuhr_2020_dabigatran`.
+`CONC_DABIGATRAN_UNBOUND_UM` used by `Fuhr_2020_dabigatran`.
 
 ## Age coding
 

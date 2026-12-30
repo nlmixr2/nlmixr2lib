@@ -198,7 +198,7 @@ organ_suffix <- c("heart", "lung", "muscle", "skin", "adipose", "bone", "brain",
                   "pancreas", "thymus", "spleen", "other")
 state_cols <- c("plasma", "lnode",
                 paste0("vp_", organ_suffix),
-                paste0("eu_", organ_suffix),
+                paste0(organ_suffix, "_endosome_unbound"),
                 paste0("is_", organ_suffix))
 sim_mb$total_ug <- rowSums(sim_mb[, state_cols])
 max_mb_err_pct <- max(abs(sim_mb$total_ug / 100 - 1)) * 100
@@ -426,7 +426,7 @@ sim_sweep <- rxode2::rxSolve(
 ) |>
   as.data.frame()
 
-eu_cols <- paste0("eu_", organ_suffix)
+eu_cols <- paste0(organ_suffix, "_endosome_unbound")
 bw_kg <- 0.028
 
 trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)

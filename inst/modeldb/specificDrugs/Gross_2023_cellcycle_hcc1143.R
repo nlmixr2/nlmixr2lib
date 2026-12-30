@@ -83,12 +83,12 @@ Gross_2023_cellcycle_hcc1143 <- function() {
   )
 
   paper_specific_parameters <- c(
-    "alpha1_dactolisib",
-    "alpha1_doxorubicin",
-    "alpha1_gemcitabine",
-    "alpha1_paclitaxel",
-    "alpha1_palbociclib",
-    "alpha1_trametinib",
+    "k_progression_g1_part1_dactolisib",
+    "k_progression_g1_part1_doxorubicin",
+    "k_progression_g1_part1_gemcitabine",
+    "k_progression_g1_part1_paclitaxel",
+    "k_progression_g1_part1_palbociclib",
+    "k_progression_g1_part1_trametinib",
     "k_progression_g1_part2",
     "k_progression_g1_part2_dactolisib",
     "k_progression_g1_part2_doxorubicin",
@@ -96,32 +96,32 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     "k_progression_g1_part2_paclitaxel",
     "k_progression_g1_part2_palbociclib",
     "k_progression_g1_part2_trametinib",
-    "alpha3",
-    "alpha3_dactolisib",
-    "alpha3_doxorubicin",
-    "alpha3_gemcitabine",
-    "alpha3_paclitaxel",
-    "alpha3_palbociclib",
-    "alpha3_trametinib",
-    "alpha4",
-    "alpha4_dactolisib",
-    "alpha4_doxorubicin",
-    "alpha4_gemcitabine",
-    "alpha4_paclitaxel",
-    "alpha4_palbociclib",
-    "alpha4_trametinib",
-    "beta1_dactolisib",
-    "beta1_doxorubicin",
-    "beta1_gemcitabine",
-    "beta1_paclitaxel",
-    "beta1_palbociclib",
-    "beta1_trametinib",
-    "beta2_dactolisib",
-    "beta2_doxorubicin",
-    "beta2_gemcitabine",
-    "beta2_paclitaxel",
-    "beta2_palbociclib",
-    "beta2_trametinib",
+    "k_progression_g1_part3",
+    "k_progression_g1_part3_dactolisib",
+    "k_progression_g1_part3_doxorubicin",
+    "k_progression_g1_part3_gemcitabine",
+    "k_progression_g1_part3_paclitaxel",
+    "k_progression_g1_part3_palbociclib",
+    "k_progression_g1_part3_trametinib",
+    "k_progression_g1_part4",
+    "k_progression_g1_part4_dactolisib",
+    "k_progression_g1_part4_doxorubicin",
+    "k_progression_g1_part4_gemcitabine",
+    "k_progression_g1_part4_paclitaxel",
+    "k_progression_g1_part4_palbociclib",
+    "k_progression_g1_part4_trametinib",
+    "k_progression_sg2_part1_dactolisib",
+    "k_progression_sg2_part1_doxorubicin",
+    "k_progression_sg2_part1_gemcitabine",
+    "k_progression_sg2_part1_paclitaxel",
+    "k_progression_sg2_part1_palbociclib",
+    "k_progression_sg2_part1_trametinib",
+    "k_progression_sg2_part2_dactolisib",
+    "k_progression_sg2_part2_doxorubicin",
+    "k_progression_sg2_part2_gemcitabine",
+    "k_progression_sg2_part2_paclitaxel",
+    "k_progression_sg2_part2_palbociclib",
+    "k_progression_sg2_part2_trametinib",
     "k_progression_sg2_part3",
     "k_progression_sg2_part3_dactolisib",
     "k_progression_sg2_part3_doxorubicin",
@@ -183,7 +183,10 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     "gamma24_gemcitabine",
     "gamma24_paclitaxel",
     "gamma24_palbociclib",
-    "gamma24_trametinib"
+    "gamma24_trametinib",
+    "k_progression_g1_part1",
+    "k_progression_sg2_part1",
+    "k_progression_sg2_part2"
   )
 
   compartmentData <- list(
@@ -376,17 +379,17 @@ Gross_2023_cellcycle_hcc1143 <- function() {
   ini({
     # Untreated progression rates through the four parts of G1 (alpha) and
     # S-G2 (beta), shared by every drug; untreated death rates are 0.
-    alpha1 <- 3.98591
+    k_progression_g1_part1 <- 3.98591
     label("Untreated progression rate through G1 part 1 (1/h)") # ps_hcc[109] = 3.98591
     k_progression_g1_part2 <- 0.588244
     label("Untreated progression rate through G1 part 2 (1/h)") # ps_hcc[110] = 0.588244
-    alpha3 <- 3.98874
+    k_progression_g1_part3 <- 3.98874
     label("Untreated progression rate through G1 part 3 (1/h)") # ps_hcc[111] = 3.98874
-    alpha4 <- 0.268013
+    k_progression_g1_part4 <- 0.268013
     label("Untreated progression rate through G1 part 4 (1/h)") # ps_hcc[112] = 0.268013
-    beta1 <- 0.441755
+    k_progression_sg2_part1 <- 0.441755
     label("Untreated progression rate through S-G2 part 1 (1/h)") # ps_hcc[113] = 0.441755
-    beta2 <- 3.99003
+    k_progression_sg2_part2 <- 3.99003
     label("Untreated progression rate through S-G2 part 2 (1/h)") # ps_hcc[114] = 3.99003
     k_progression_sg2_part3 <- 0.365446
     label("Untreated progression rate through S-G2 part 3 (1/h)") # ps_hcc[115] = 0.365446
@@ -398,17 +401,17 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     label("Dactolisib (BEZ235) concentration giving half the maximal effect EC50 (nM)") # ps_hcc[1] = 34.9432; Supplementary Table 2: 34.94
     hill_dactolisib <- 27.829
     label("Dactolisib (BEZ235) Hill steepness k (unitless)") # ps_hcc[2] = 27.829
-    alpha1_dactolisib <- 0.291144
+    k_progression_g1_part1_dactolisib <- 0.291144
     label("G1 part 1 progression rate at saturating dactolisib (1/h)") # ps_hcc[3] = 0.291144
     k_progression_g1_part2_dactolisib <- 0.0244977
     label("G1 part 2 progression rate at saturating dactolisib (1/h)") # ps_hcc[4] = 0.0244977
-    alpha3_dactolisib <- 2.64026
+    k_progression_g1_part3_dactolisib <- 2.64026
     label("G1 part 3 progression rate at saturating dactolisib (1/h)") # ps_hcc[5] = 2.64026
-    alpha4_dactolisib <- 0.115686
+    k_progression_g1_part4_dactolisib <- 0.115686
     label("G1 part 4 progression rate at saturating dactolisib (1/h)") # ps_hcc[6] = 0.115686
-    beta1_dactolisib <- 0.442475
+    k_progression_sg2_part1_dactolisib <- 0.442475
     label("S-G2 part 1 progression rate at saturating dactolisib (1/h)") # ps_hcc[7] = 0.442475
-    beta2_dactolisib <- 3.61059e-05
+    k_progression_sg2_part2_dactolisib <- 3.61059e-05
     label("S-G2 part 2 progression rate at saturating dactolisib (1/h)") # ps_hcc[8] = 3.61059e-05
     k_progression_sg2_part3_dactolisib <- 0.422046
     label("S-G2 part 3 progression rate at saturating dactolisib (1/h)") # ps_hcc[9] = 0.422046
@@ -436,17 +439,17 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     label("Doxorubicin concentration giving half the maximal effect EC50 (nM)") # ps_hcc[19] = 159.166; Supplementary Table 2: 159.16
     hill_doxorubicin <- 13.0877
     label("Doxorubicin Hill steepness k (unitless)") # ps_hcc[20] = 13.0877
-    alpha1_doxorubicin <- 1.5532
+    k_progression_g1_part1_doxorubicin <- 1.5532
     label("G1 part 1 progression rate at saturating doxorubicin (1/h)") # ps_hcc[21] = 1.5532
     k_progression_g1_part2_doxorubicin <- 0.00387504
     label("G1 part 2 progression rate at saturating doxorubicin (1/h)") # ps_hcc[22] = 0.00387504
-    alpha3_doxorubicin <- 3.63611
+    k_progression_g1_part3_doxorubicin <- 3.63611
     label("G1 part 3 progression rate at saturating doxorubicin (1/h)") # ps_hcc[23] = 3.63611
-    alpha4_doxorubicin <- 0.260283
+    k_progression_g1_part4_doxorubicin <- 0.260283
     label("G1 part 4 progression rate at saturating doxorubicin (1/h)") # ps_hcc[24] = 0.260283
-    beta1_doxorubicin <- 0.450801
+    k_progression_sg2_part1_doxorubicin <- 0.450801
     label("S-G2 part 1 progression rate at saturating doxorubicin (1/h)") # ps_hcc[25] = 0.450801
-    beta2_doxorubicin <- 0.0250362
+    k_progression_sg2_part2_doxorubicin <- 0.0250362
     label("S-G2 part 2 progression rate at saturating doxorubicin (1/h)") # ps_hcc[26] = 0.0250362
     k_progression_sg2_part3_doxorubicin <- 0.367939
     label("S-G2 part 3 progression rate at saturating doxorubicin (1/h)") # ps_hcc[27] = 0.367939
@@ -474,17 +477,17 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     label("Gemcitabine concentration giving half the maximal effect EC50 (nM)") # ps_hcc[37] = 0.741738; Supplementary Table 2: 0.74
     hill_gemcitabine <- 2.4431
     label("Gemcitabine Hill steepness k (unitless)") # ps_hcc[38] = 2.4431
-    alpha1_gemcitabine <- 3.9629
+    k_progression_g1_part1_gemcitabine <- 3.9629
     label("G1 part 1 progression rate at saturating gemcitabine (1/h)") # ps_hcc[39] = 3.9629
     k_progression_g1_part2_gemcitabine <- 0.000761489
     label("G1 part 2 progression rate at saturating gemcitabine (1/h)") # ps_hcc[40] = 0.000761489
-    alpha3_gemcitabine <- 3.94527
+    k_progression_g1_part3_gemcitabine <- 3.94527
     label("G1 part 3 progression rate at saturating gemcitabine (1/h)") # ps_hcc[41] = 3.94527
-    alpha4_gemcitabine <- 0.348368
+    k_progression_g1_part4_gemcitabine <- 0.348368
     label("G1 part 4 progression rate at saturating gemcitabine (1/h)") # ps_hcc[42] = 0.348368
-    beta1_gemcitabine <- 0.331174
+    k_progression_sg2_part1_gemcitabine <- 0.331174
     label("S-G2 part 1 progression rate at saturating gemcitabine (1/h)") # ps_hcc[43] = 0.331174
-    beta2_gemcitabine <- 2.27071
+    k_progression_sg2_part2_gemcitabine <- 2.27071
     label("S-G2 part 2 progression rate at saturating gemcitabine (1/h)") # ps_hcc[44] = 2.27071
     k_progression_sg2_part3_gemcitabine <- 0.0737219
     label("S-G2 part 3 progression rate at saturating gemcitabine (1/h)") # ps_hcc[45] = 0.0737219
@@ -512,17 +515,17 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     label("Paclitaxel concentration giving half the maximal effect EC50 (nM)") # ps_hcc[55] = 1.46012; Supplementary Table 2: 1.46
     hill_paclitaxel <- 4.8298
     label("Paclitaxel Hill steepness k (unitless)") # ps_hcc[56] = 4.8298
-    alpha1_paclitaxel <- 0.517965
+    k_progression_g1_part1_paclitaxel <- 0.517965
     label("G1 part 1 progression rate at saturating paclitaxel (1/h)") # ps_hcc[57] = 0.517965
     k_progression_g1_part2_paclitaxel <- 0.08571
     label("G1 part 2 progression rate at saturating paclitaxel (1/h)") # ps_hcc[58] = 0.08571
-    alpha3_paclitaxel <- 0.736769
+    k_progression_g1_part3_paclitaxel <- 0.736769
     label("G1 part 3 progression rate at saturating paclitaxel (1/h)") # ps_hcc[59] = 0.736769
-    alpha4_paclitaxel <- 0.0322651
+    k_progression_g1_part4_paclitaxel <- 0.0322651
     label("G1 part 4 progression rate at saturating paclitaxel (1/h)") # ps_hcc[60] = 0.0322651
-    beta1_paclitaxel <- 0.290752
+    k_progression_sg2_part1_paclitaxel <- 0.290752
     label("S-G2 part 1 progression rate at saturating paclitaxel (1/h)") # ps_hcc[61] = 0.290752
-    beta2_paclitaxel <- 3.31035
+    k_progression_sg2_part2_paclitaxel <- 3.31035
     label("S-G2 part 2 progression rate at saturating paclitaxel (1/h)") # ps_hcc[62] = 3.31035
     k_progression_sg2_part3_paclitaxel <- 0.0641698
     label("S-G2 part 3 progression rate at saturating paclitaxel (1/h)") # ps_hcc[63] = 0.0641698
@@ -550,17 +553,17 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     label("Palbociclib concentration giving half the maximal effect EC50 (nM)") # ps_hcc[73] = 86.4606; Supplementary Table 2: 86.46
     hill_palbociclib <- 0.338272
     label("Palbociclib Hill steepness k (unitless)") # ps_hcc[74] = 0.338272
-    alpha1_palbociclib <- 3.88389
+    k_progression_g1_part1_palbociclib <- 3.88389
     label("G1 part 1 progression rate at saturating palbociclib (1/h)") # ps_hcc[75] = 3.88389
     k_progression_g1_part2_palbociclib <- 0.00102644
     label("G1 part 2 progression rate at saturating palbociclib (1/h)") # ps_hcc[76] = 0.00102644
-    alpha3_palbociclib <- 3.58318
+    k_progression_g1_part3_palbociclib <- 3.58318
     label("G1 part 3 progression rate at saturating palbociclib (1/h)") # ps_hcc[77] = 3.58318
-    alpha4_palbociclib <- 0.000195763
+    k_progression_g1_part4_palbociclib <- 0.000195763
     label("G1 part 4 progression rate at saturating palbociclib (1/h)") # ps_hcc[78] = 0.000195763
-    beta1_palbociclib <- 0.104922
+    k_progression_sg2_part1_palbociclib <- 0.104922
     label("S-G2 part 1 progression rate at saturating palbociclib (1/h)") # ps_hcc[79] = 0.104922
-    beta2_palbociclib <- 3.96811
+    k_progression_sg2_part2_palbociclib <- 3.96811
     label("S-G2 part 2 progression rate at saturating palbociclib (1/h)") # ps_hcc[80] = 3.96811
     k_progression_sg2_part3_palbociclib <- 0.24616
     label("S-G2 part 3 progression rate at saturating palbociclib (1/h)") # ps_hcc[81] = 0.24616
@@ -588,17 +591,17 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     label("Trametinib concentration giving half the maximal effect EC50 (nM)") # ps_hcc[91] = 3.716; Supplementary Table 2: 3.71
     hill_trametinib <- 1.19482
     label("Trametinib Hill steepness k (unitless)") # ps_hcc[92] = 1.19482
-    alpha1_trametinib <- 0.564743
+    k_progression_g1_part1_trametinib <- 0.564743
     label("G1 part 1 progression rate at saturating trametinib (1/h)") # ps_hcc[93] = 0.564743
     k_progression_g1_part2_trametinib <- 0.0361228
     label("G1 part 2 progression rate at saturating trametinib (1/h)") # ps_hcc[94] = 0.0361228
-    alpha3_trametinib <- 3.98035
+    k_progression_g1_part3_trametinib <- 3.98035
     label("G1 part 3 progression rate at saturating trametinib (1/h)") # ps_hcc[95] = 3.98035
-    alpha4_trametinib <- 0.110105
+    k_progression_g1_part4_trametinib <- 0.110105
     label("G1 part 4 progression rate at saturating trametinib (1/h)") # ps_hcc[96] = 0.110105
-    beta1_trametinib <- 0.403263
+    k_progression_sg2_part1_trametinib <- 0.403263
     label("S-G2 part 1 progression rate at saturating trametinib (1/h)") # ps_hcc[97] = 0.403263
-    beta2_trametinib <- 3.96816
+    k_progression_sg2_part2_trametinib <- 3.96816
     label("S-G2 part 2 progression rate at saturating trametinib (1/h)") # ps_hcc[98] = 3.96816
     k_progression_sg2_part3_trametinib <- 0.421521
     label("S-G2 part 3 progression rate at saturating trametinib (1/h)") # ps_hcc[99] = 0.421521
@@ -636,13 +639,13 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     # its saturating value; drugs combine by Bliss independence on the rate
     # fraction relative to untreated. Death rates are 0 untreated and add
     # across drugs.
-    a1 <- alpha1 *
-      (1 + (alpha1_dactolisib / alpha1 - 1) * hf_dactolisib) *
-      (1 + (alpha1_doxorubicin / alpha1 - 1) * hf_doxorubicin) *
-      (1 + (alpha1_gemcitabine / alpha1 - 1) * hf_gemcitabine) *
-      (1 + (alpha1_paclitaxel / alpha1 - 1) * hf_paclitaxel) *
-      (1 + (alpha1_palbociclib / alpha1 - 1) * hf_palbociclib) *
-      (1 + (alpha1_trametinib / alpha1 - 1) * hf_trametinib)
+    a1 <- k_progression_g1_part1 *
+      (1 + (k_progression_g1_part1_dactolisib / k_progression_g1_part1 - 1) * hf_dactolisib) *
+      (1 + (k_progression_g1_part1_doxorubicin / k_progression_g1_part1 - 1) * hf_doxorubicin) *
+      (1 + (k_progression_g1_part1_gemcitabine / k_progression_g1_part1 - 1) * hf_gemcitabine) *
+      (1 + (k_progression_g1_part1_paclitaxel / k_progression_g1_part1 - 1) * hf_paclitaxel) *
+      (1 + (k_progression_g1_part1_palbociclib / k_progression_g1_part1 - 1) * hf_palbociclib) *
+      (1 + (k_progression_g1_part1_trametinib / k_progression_g1_part1 - 1) * hf_trametinib)
     a2 <- k_progression_g1_part2 *
       (1 + (k_progression_g1_part2_dactolisib / k_progression_g1_part2 - 1) * hf_dactolisib) *
       (1 + (k_progression_g1_part2_doxorubicin / k_progression_g1_part2 - 1) * hf_doxorubicin) *
@@ -650,34 +653,34 @@ Gross_2023_cellcycle_hcc1143 <- function() {
       (1 + (k_progression_g1_part2_paclitaxel / k_progression_g1_part2 - 1) * hf_paclitaxel) *
       (1 + (k_progression_g1_part2_palbociclib / k_progression_g1_part2 - 1) * hf_palbociclib) *
       (1 + (k_progression_g1_part2_trametinib / k_progression_g1_part2 - 1) * hf_trametinib)
-    a3 <- alpha3 *
-      (1 + (alpha3_dactolisib / alpha3 - 1) * hf_dactolisib) *
-      (1 + (alpha3_doxorubicin / alpha3 - 1) * hf_doxorubicin) *
-      (1 + (alpha3_gemcitabine / alpha3 - 1) * hf_gemcitabine) *
-      (1 + (alpha3_paclitaxel / alpha3 - 1) * hf_paclitaxel) *
-      (1 + (alpha3_palbociclib / alpha3 - 1) * hf_palbociclib) *
-      (1 + (alpha3_trametinib / alpha3 - 1) * hf_trametinib)
-    a4 <- alpha4 *
-      (1 + (alpha4_dactolisib / alpha4 - 1) * hf_dactolisib) *
-      (1 + (alpha4_doxorubicin / alpha4 - 1) * hf_doxorubicin) *
-      (1 + (alpha4_gemcitabine / alpha4 - 1) * hf_gemcitabine) *
-      (1 + (alpha4_paclitaxel / alpha4 - 1) * hf_paclitaxel) *
-      (1 + (alpha4_palbociclib / alpha4 - 1) * hf_palbociclib) *
-      (1 + (alpha4_trametinib / alpha4 - 1) * hf_trametinib)
-    b1 <- beta1 *
-      (1 + (beta1_dactolisib / beta1 - 1) * hf_dactolisib) *
-      (1 + (beta1_doxorubicin / beta1 - 1) * hf_doxorubicin) *
-      (1 + (beta1_gemcitabine / beta1 - 1) * hf_gemcitabine) *
-      (1 + (beta1_paclitaxel / beta1 - 1) * hf_paclitaxel) *
-      (1 + (beta1_palbociclib / beta1 - 1) * hf_palbociclib) *
-      (1 + (beta1_trametinib / beta1 - 1) * hf_trametinib)
-    b2 <- beta2 *
-      (1 + (beta2_dactolisib / beta2 - 1) * hf_dactolisib) *
-      (1 + (beta2_doxorubicin / beta2 - 1) * hf_doxorubicin) *
-      (1 + (beta2_gemcitabine / beta2 - 1) * hf_gemcitabine) *
-      (1 + (beta2_paclitaxel / beta2 - 1) * hf_paclitaxel) *
-      (1 + (beta2_palbociclib / beta2 - 1) * hf_palbociclib) *
-      (1 + (beta2_trametinib / beta2 - 1) * hf_trametinib)
+    a3 <- k_progression_g1_part3 *
+      (1 + (k_progression_g1_part3_dactolisib / k_progression_g1_part3 - 1) * hf_dactolisib) *
+      (1 + (k_progression_g1_part3_doxorubicin / k_progression_g1_part3 - 1) * hf_doxorubicin) *
+      (1 + (k_progression_g1_part3_gemcitabine / k_progression_g1_part3 - 1) * hf_gemcitabine) *
+      (1 + (k_progression_g1_part3_paclitaxel / k_progression_g1_part3 - 1) * hf_paclitaxel) *
+      (1 + (k_progression_g1_part3_palbociclib / k_progression_g1_part3 - 1) * hf_palbociclib) *
+      (1 + (k_progression_g1_part3_trametinib / k_progression_g1_part3 - 1) * hf_trametinib)
+    a4 <- k_progression_g1_part4 *
+      (1 + (k_progression_g1_part4_dactolisib / k_progression_g1_part4 - 1) * hf_dactolisib) *
+      (1 + (k_progression_g1_part4_doxorubicin / k_progression_g1_part4 - 1) * hf_doxorubicin) *
+      (1 + (k_progression_g1_part4_gemcitabine / k_progression_g1_part4 - 1) * hf_gemcitabine) *
+      (1 + (k_progression_g1_part4_paclitaxel / k_progression_g1_part4 - 1) * hf_paclitaxel) *
+      (1 + (k_progression_g1_part4_palbociclib / k_progression_g1_part4 - 1) * hf_palbociclib) *
+      (1 + (k_progression_g1_part4_trametinib / k_progression_g1_part4 - 1) * hf_trametinib)
+    b1 <- k_progression_sg2_part1 *
+      (1 + (k_progression_sg2_part1_dactolisib / k_progression_sg2_part1 - 1) * hf_dactolisib) *
+      (1 + (k_progression_sg2_part1_doxorubicin / k_progression_sg2_part1 - 1) * hf_doxorubicin) *
+      (1 + (k_progression_sg2_part1_gemcitabine / k_progression_sg2_part1 - 1) * hf_gemcitabine) *
+      (1 + (k_progression_sg2_part1_paclitaxel / k_progression_sg2_part1 - 1) * hf_paclitaxel) *
+      (1 + (k_progression_sg2_part1_palbociclib / k_progression_sg2_part1 - 1) * hf_palbociclib) *
+      (1 + (k_progression_sg2_part1_trametinib / k_progression_sg2_part1 - 1) * hf_trametinib)
+    b2 <- k_progression_sg2_part2 *
+      (1 + (k_progression_sg2_part2_dactolisib / k_progression_sg2_part2 - 1) * hf_dactolisib) *
+      (1 + (k_progression_sg2_part2_doxorubicin / k_progression_sg2_part2 - 1) * hf_doxorubicin) *
+      (1 + (k_progression_sg2_part2_gemcitabine / k_progression_sg2_part2 - 1) * hf_gemcitabine) *
+      (1 + (k_progression_sg2_part2_paclitaxel / k_progression_sg2_part2 - 1) * hf_paclitaxel) *
+      (1 + (k_progression_sg2_part2_palbociclib / k_progression_sg2_part2 - 1) * hf_palbociclib) *
+      (1 + (k_progression_sg2_part2_trametinib / k_progression_sg2_part2 - 1) * hf_trametinib)
     b3 <- k_progression_sg2_part3 *
       (1 + (k_progression_sg2_part3_dactolisib / k_progression_sg2_part3 - 1) * hf_dactolisib) *
       (1 + (k_progression_sg2_part3_doxorubicin / k_progression_sg2_part3 - 1) * hf_doxorubicin) *
@@ -748,61 +751,61 @@ Gross_2023_cellcycle_hcc1143 <- function() {
     # precision because the log of the left side is convex and decreasing.
     lam0 <- 0
     glam1 <- log(2) +
-      2 * (log(alpha1 / (lam0 + alpha1)) + log(k_progression_g1_part2 / (lam0 + k_progression_g1_part2)) + log(alpha3 / (lam0 + alpha3)) + log(alpha4 / (lam0 + alpha4))) +
-      5 * (log(beta1 / (lam0 + beta1)) + log(beta2 / (lam0 + beta2)) + log(k_progression_sg2_part3 / (lam0 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam0 + k_progression_sg2_part4)))
-    dlam1 <- 2 * (1 / (lam0 + alpha1) + 1 / (lam0 + k_progression_g1_part2) + 1 / (lam0 + alpha3) + 1 / (lam0 + alpha4)) +
-      5 * (1 / (lam0 + beta1) + 1 / (lam0 + beta2) + 1 / (lam0 + k_progression_sg2_part3) + 1 / (lam0 + k_progression_sg2_part4))
+      2 * (log(k_progression_g1_part1 / (lam0 + k_progression_g1_part1)) + log(k_progression_g1_part2 / (lam0 + k_progression_g1_part2)) + log(k_progression_g1_part3 / (lam0 + k_progression_g1_part3)) + log(k_progression_g1_part4 / (lam0 + k_progression_g1_part4))) +
+      5 * (log(k_progression_sg2_part1 / (lam0 + k_progression_sg2_part1)) + log(k_progression_sg2_part2 / (lam0 + k_progression_sg2_part2)) + log(k_progression_sg2_part3 / (lam0 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam0 + k_progression_sg2_part4)))
+    dlam1 <- 2 * (1 / (lam0 + k_progression_g1_part1) + 1 / (lam0 + k_progression_g1_part2) + 1 / (lam0 + k_progression_g1_part3) + 1 / (lam0 + k_progression_g1_part4)) +
+      5 * (1 / (lam0 + k_progression_sg2_part1) + 1 / (lam0 + k_progression_sg2_part2) + 1 / (lam0 + k_progression_sg2_part3) + 1 / (lam0 + k_progression_sg2_part4))
     lam1 <- lam0 + glam1 / dlam1
     glam2 <- log(2) +
-      2 * (log(alpha1 / (lam1 + alpha1)) + log(k_progression_g1_part2 / (lam1 + k_progression_g1_part2)) + log(alpha3 / (lam1 + alpha3)) + log(alpha4 / (lam1 + alpha4))) +
-      5 * (log(beta1 / (lam1 + beta1)) + log(beta2 / (lam1 + beta2)) + log(k_progression_sg2_part3 / (lam1 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam1 + k_progression_sg2_part4)))
-    dlam2 <- 2 * (1 / (lam1 + alpha1) + 1 / (lam1 + k_progression_g1_part2) + 1 / (lam1 + alpha3) + 1 / (lam1 + alpha4)) +
-      5 * (1 / (lam1 + beta1) + 1 / (lam1 + beta2) + 1 / (lam1 + k_progression_sg2_part3) + 1 / (lam1 + k_progression_sg2_part4))
+      2 * (log(k_progression_g1_part1 / (lam1 + k_progression_g1_part1)) + log(k_progression_g1_part2 / (lam1 + k_progression_g1_part2)) + log(k_progression_g1_part3 / (lam1 + k_progression_g1_part3)) + log(k_progression_g1_part4 / (lam1 + k_progression_g1_part4))) +
+      5 * (log(k_progression_sg2_part1 / (lam1 + k_progression_sg2_part1)) + log(k_progression_sg2_part2 / (lam1 + k_progression_sg2_part2)) + log(k_progression_sg2_part3 / (lam1 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam1 + k_progression_sg2_part4)))
+    dlam2 <- 2 * (1 / (lam1 + k_progression_g1_part1) + 1 / (lam1 + k_progression_g1_part2) + 1 / (lam1 + k_progression_g1_part3) + 1 / (lam1 + k_progression_g1_part4)) +
+      5 * (1 / (lam1 + k_progression_sg2_part1) + 1 / (lam1 + k_progression_sg2_part2) + 1 / (lam1 + k_progression_sg2_part3) + 1 / (lam1 + k_progression_sg2_part4))
     lam2 <- lam1 + glam2 / dlam2
     glam3 <- log(2) +
-      2 * (log(alpha1 / (lam2 + alpha1)) + log(k_progression_g1_part2 / (lam2 + k_progression_g1_part2)) + log(alpha3 / (lam2 + alpha3)) + log(alpha4 / (lam2 + alpha4))) +
-      5 * (log(beta1 / (lam2 + beta1)) + log(beta2 / (lam2 + beta2)) + log(k_progression_sg2_part3 / (lam2 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam2 + k_progression_sg2_part4)))
-    dlam3 <- 2 * (1 / (lam2 + alpha1) + 1 / (lam2 + k_progression_g1_part2) + 1 / (lam2 + alpha3) + 1 / (lam2 + alpha4)) +
-      5 * (1 / (lam2 + beta1) + 1 / (lam2 + beta2) + 1 / (lam2 + k_progression_sg2_part3) + 1 / (lam2 + k_progression_sg2_part4))
+      2 * (log(k_progression_g1_part1 / (lam2 + k_progression_g1_part1)) + log(k_progression_g1_part2 / (lam2 + k_progression_g1_part2)) + log(k_progression_g1_part3 / (lam2 + k_progression_g1_part3)) + log(k_progression_g1_part4 / (lam2 + k_progression_g1_part4))) +
+      5 * (log(k_progression_sg2_part1 / (lam2 + k_progression_sg2_part1)) + log(k_progression_sg2_part2 / (lam2 + k_progression_sg2_part2)) + log(k_progression_sg2_part3 / (lam2 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam2 + k_progression_sg2_part4)))
+    dlam3 <- 2 * (1 / (lam2 + k_progression_g1_part1) + 1 / (lam2 + k_progression_g1_part2) + 1 / (lam2 + k_progression_g1_part3) + 1 / (lam2 + k_progression_g1_part4)) +
+      5 * (1 / (lam2 + k_progression_sg2_part1) + 1 / (lam2 + k_progression_sg2_part2) + 1 / (lam2 + k_progression_sg2_part3) + 1 / (lam2 + k_progression_sg2_part4))
     lam3 <- lam2 + glam3 / dlam3
     glam4 <- log(2) +
-      2 * (log(alpha1 / (lam3 + alpha1)) + log(k_progression_g1_part2 / (lam3 + k_progression_g1_part2)) + log(alpha3 / (lam3 + alpha3)) + log(alpha4 / (lam3 + alpha4))) +
-      5 * (log(beta1 / (lam3 + beta1)) + log(beta2 / (lam3 + beta2)) + log(k_progression_sg2_part3 / (lam3 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam3 + k_progression_sg2_part4)))
-    dlam4 <- 2 * (1 / (lam3 + alpha1) + 1 / (lam3 + k_progression_g1_part2) + 1 / (lam3 + alpha3) + 1 / (lam3 + alpha4)) +
-      5 * (1 / (lam3 + beta1) + 1 / (lam3 + beta2) + 1 / (lam3 + k_progression_sg2_part3) + 1 / (lam3 + k_progression_sg2_part4))
+      2 * (log(k_progression_g1_part1 / (lam3 + k_progression_g1_part1)) + log(k_progression_g1_part2 / (lam3 + k_progression_g1_part2)) + log(k_progression_g1_part3 / (lam3 + k_progression_g1_part3)) + log(k_progression_g1_part4 / (lam3 + k_progression_g1_part4))) +
+      5 * (log(k_progression_sg2_part1 / (lam3 + k_progression_sg2_part1)) + log(k_progression_sg2_part2 / (lam3 + k_progression_sg2_part2)) + log(k_progression_sg2_part3 / (lam3 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam3 + k_progression_sg2_part4)))
+    dlam4 <- 2 * (1 / (lam3 + k_progression_g1_part1) + 1 / (lam3 + k_progression_g1_part2) + 1 / (lam3 + k_progression_g1_part3) + 1 / (lam3 + k_progression_g1_part4)) +
+      5 * (1 / (lam3 + k_progression_sg2_part1) + 1 / (lam3 + k_progression_sg2_part2) + 1 / (lam3 + k_progression_sg2_part3) + 1 / (lam3 + k_progression_sg2_part4))
     lam4 <- lam3 + glam4 / dlam4
     glam5 <- log(2) +
-      2 * (log(alpha1 / (lam4 + alpha1)) + log(k_progression_g1_part2 / (lam4 + k_progression_g1_part2)) + log(alpha3 / (lam4 + alpha3)) + log(alpha4 / (lam4 + alpha4))) +
-      5 * (log(beta1 / (lam4 + beta1)) + log(beta2 / (lam4 + beta2)) + log(k_progression_sg2_part3 / (lam4 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam4 + k_progression_sg2_part4)))
-    dlam5 <- 2 * (1 / (lam4 + alpha1) + 1 / (lam4 + k_progression_g1_part2) + 1 / (lam4 + alpha3) + 1 / (lam4 + alpha4)) +
-      5 * (1 / (lam4 + beta1) + 1 / (lam4 + beta2) + 1 / (lam4 + k_progression_sg2_part3) + 1 / (lam4 + k_progression_sg2_part4))
+      2 * (log(k_progression_g1_part1 / (lam4 + k_progression_g1_part1)) + log(k_progression_g1_part2 / (lam4 + k_progression_g1_part2)) + log(k_progression_g1_part3 / (lam4 + k_progression_g1_part3)) + log(k_progression_g1_part4 / (lam4 + k_progression_g1_part4))) +
+      5 * (log(k_progression_sg2_part1 / (lam4 + k_progression_sg2_part1)) + log(k_progression_sg2_part2 / (lam4 + k_progression_sg2_part2)) + log(k_progression_sg2_part3 / (lam4 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam4 + k_progression_sg2_part4)))
+    dlam5 <- 2 * (1 / (lam4 + k_progression_g1_part1) + 1 / (lam4 + k_progression_g1_part2) + 1 / (lam4 + k_progression_g1_part3) + 1 / (lam4 + k_progression_g1_part4)) +
+      5 * (1 / (lam4 + k_progression_sg2_part1) + 1 / (lam4 + k_progression_sg2_part2) + 1 / (lam4 + k_progression_sg2_part3) + 1 / (lam4 + k_progression_sg2_part4))
     lam5 <- lam4 + glam5 / dlam5
     glam6 <- log(2) +
-      2 * (log(alpha1 / (lam5 + alpha1)) + log(k_progression_g1_part2 / (lam5 + k_progression_g1_part2)) + log(alpha3 / (lam5 + alpha3)) + log(alpha4 / (lam5 + alpha4))) +
-      5 * (log(beta1 / (lam5 + beta1)) + log(beta2 / (lam5 + beta2)) + log(k_progression_sg2_part3 / (lam5 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam5 + k_progression_sg2_part4)))
-    dlam6 <- 2 * (1 / (lam5 + alpha1) + 1 / (lam5 + k_progression_g1_part2) + 1 / (lam5 + alpha3) + 1 / (lam5 + alpha4)) +
-      5 * (1 / (lam5 + beta1) + 1 / (lam5 + beta2) + 1 / (lam5 + k_progression_sg2_part3) + 1 / (lam5 + k_progression_sg2_part4))
+      2 * (log(k_progression_g1_part1 / (lam5 + k_progression_g1_part1)) + log(k_progression_g1_part2 / (lam5 + k_progression_g1_part2)) + log(k_progression_g1_part3 / (lam5 + k_progression_g1_part3)) + log(k_progression_g1_part4 / (lam5 + k_progression_g1_part4))) +
+      5 * (log(k_progression_sg2_part1 / (lam5 + k_progression_sg2_part1)) + log(k_progression_sg2_part2 / (lam5 + k_progression_sg2_part2)) + log(k_progression_sg2_part3 / (lam5 + k_progression_sg2_part3)) + log(k_progression_sg2_part4 / (lam5 + k_progression_sg2_part4)))
+    dlam6 <- 2 * (1 / (lam5 + k_progression_g1_part1) + 1 / (lam5 + k_progression_g1_part2) + 1 / (lam5 + k_progression_g1_part3) + 1 / (lam5 + k_progression_g1_part4)) +
+      5 * (1 / (lam5 + k_progression_sg2_part1) + 1 / (lam5 + k_progression_sg2_part2) + 1 / (lam5 + k_progression_sg2_part3) + 1 / (lam5 + k_progression_sg2_part4))
     lam6 <- lam5 + glam6 / dlam6
     lam <- lam6
     x1 <- 1
-    x2 <- x1 * alpha1 / (lam + alpha1)
-    x3 <- x2 * alpha1 / (lam + k_progression_g1_part2)
+    x2 <- x1 * k_progression_g1_part1 / (lam + k_progression_g1_part1)
+    x3 <- x2 * k_progression_g1_part1 / (lam + k_progression_g1_part2)
     x4 <- x3 * k_progression_g1_part2 / (lam + k_progression_g1_part2)
-    x5 <- x4 * k_progression_g1_part2 / (lam + alpha3)
-    x6 <- x5 * alpha3 / (lam + alpha3)
-    x7 <- x6 * alpha3 / (lam + alpha4)
-    x8 <- x7 * alpha4 / (lam + alpha4)
-    x9 <- x8 * alpha4 / (lam + beta1)
-    x10 <- x9 * beta1 / (lam + beta1)
-    x11 <- x10 * beta1 / (lam + beta1)
-    x12 <- x11 * beta1 / (lam + beta1)
-    x13 <- x12 * beta1 / (lam + beta1)
-    x14 <- x13 * beta1 / (lam + beta2)
-    x15 <- x14 * beta2 / (lam + beta2)
-    x16 <- x15 * beta2 / (lam + beta2)
-    x17 <- x16 * beta2 / (lam + beta2)
-    x18 <- x17 * beta2 / (lam + beta2)
-    x19 <- x18 * beta2 / (lam + k_progression_sg2_part3)
+    x5 <- x4 * k_progression_g1_part2 / (lam + k_progression_g1_part3)
+    x6 <- x5 * k_progression_g1_part3 / (lam + k_progression_g1_part3)
+    x7 <- x6 * k_progression_g1_part3 / (lam + k_progression_g1_part4)
+    x8 <- x7 * k_progression_g1_part4 / (lam + k_progression_g1_part4)
+    x9 <- x8 * k_progression_g1_part4 / (lam + k_progression_sg2_part1)
+    x10 <- x9 * k_progression_sg2_part1 / (lam + k_progression_sg2_part1)
+    x11 <- x10 * k_progression_sg2_part1 / (lam + k_progression_sg2_part1)
+    x12 <- x11 * k_progression_sg2_part1 / (lam + k_progression_sg2_part1)
+    x13 <- x12 * k_progression_sg2_part1 / (lam + k_progression_sg2_part1)
+    x14 <- x13 * k_progression_sg2_part1 / (lam + k_progression_sg2_part2)
+    x15 <- x14 * k_progression_sg2_part2 / (lam + k_progression_sg2_part2)
+    x16 <- x15 * k_progression_sg2_part2 / (lam + k_progression_sg2_part2)
+    x17 <- x16 * k_progression_sg2_part2 / (lam + k_progression_sg2_part2)
+    x18 <- x17 * k_progression_sg2_part2 / (lam + k_progression_sg2_part2)
+    x19 <- x18 * k_progression_sg2_part2 / (lam + k_progression_sg2_part3)
     x20 <- x19 * k_progression_sg2_part3 / (lam + k_progression_sg2_part3)
     x21 <- x20 * k_progression_sg2_part3 / (lam + k_progression_sg2_part3)
     x22 <- x21 * k_progression_sg2_part3 / (lam + k_progression_sg2_part3)

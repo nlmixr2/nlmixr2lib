@@ -16,7 +16,7 @@ Dias_2024_quetiapine_rat <- function() {
     "the continuous prepulse-inhibition score on both the dopamine baseline ",
     "and the drug-effect slope. This model has NO PK layer: the unbound ",
     "quetiapine brain concentration must be supplied by the user as the ",
-    "time-varying covariate CU_QTP_BRAIN, generated from the companion ",
+    "time-varying covariate CONC_QTP_BRAIN_UNBOUND, generated from the companion ",
     "semimechanistic popPK model (Carreno et al. 2020, ",
     "doi:10.1124/jpet.120.000109)."
   )
@@ -37,7 +37,7 @@ Dias_2024_quetiapine_rat <- function() {
   vignette <- "Dias_2024_quetiapine_rat"
   units <- list(
     time = "h",
-    dosing = "n/a (PD-only; unbound brain quetiapine supplied externally via CU_QTP_BRAIN)",
+    dosing = "n/a (PD-only; unbound brain quetiapine supplied externally via CONC_QTP_BRAIN_UNBOUND)",
     concentration = "ng/mL"
   )
 
@@ -51,7 +51,7 @@ Dias_2024_quetiapine_rat <- function() {
   paper_specific_parameters <- c("lknp")
 
   covariateData <- list(
-    CU_QTP_BRAIN = list(
+    CONC_QTP_BRAIN_UNBOUND = list(
       description = paste0(
         "Unbound quetiapine concentration in medial prefrontal cortex ",
         "interstitial fluid (ng/mL), supplied externally as a time-varying ",
@@ -406,7 +406,7 @@ Dias_2024_quetiapine_rat <- function() {
     # which only this form reproduces; under printed Eq (3) the ratio would
     # approach 1.0 in every panel. Resolved by the maintainers 2026-08-05.
     # See the vignette Errata for the full argument.
-    d/dt(effect) <- ke0 * CU_QTP_BRAIN - effect
+    d/dt(effect) <- ke0 * CONC_QTP_BRAIN_UNBOUND - effect
     # Eq (5) / DADT(6)
     d/dt(nano) <- -knp * nano
 

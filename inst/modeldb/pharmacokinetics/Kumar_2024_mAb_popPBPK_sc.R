@@ -100,9 +100,9 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     skin_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     skin_endosome_bound = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     skin_fcrn_unbound = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
-    eu_subcutaneous = list(analyte = "mAb", units = "nmol", specimen = "lymph", verified = FALSE),
-    eb_subcutaneous = list(analyte = "mAb", units = "nmol", specimen = "blood cell", verified = FALSE),
-    fr_subcutaneous = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
+    subcutaneous_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "lymph", verified = FALSE),
+    subcutaneous_endosome_bound = list(analyte = "mAb", units = "nmol", specimen = "blood cell", verified = FALSE),
+    subcutaneous_fcrn_unbound = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     adipose_endosome_unbound = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     adipose_endosome_bound = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     adipose_fcrn_unbound = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
@@ -422,8 +422,8 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     c_sk_endosome_bound <- skin_endosome_bound / v_sk_e; c_sk_fcrn_unbound <- skin_fcrn_unbound / v_sk_e; cis_sk <- is_skin / v_sk_is
 
     cv_sc <- vp_subcutaneous / v_sc_vp; cb_sc <- bc_subcutaneous / v_sc_bc
-    ceu_sc <- eu_subcutaneous / v_sc_e; ceb_sc <- eb_subcutaneous / v_sc_e
-    cfr_sc <- fr_subcutaneous / v_sc_e; cis_sc <- is_subcutaneous / v_sc_is
+    c_sc_endosome_unbound <- subcutaneous_endosome_unbound / v_sc_e; c_sc_endosome_bound <- subcutaneous_endosome_bound / v_sc_e
+    c_sc_fcrn_unbound <- subcutaneous_fcrn_unbound / v_sc_e; cis_sc <- is_subcutaneous / v_sc_is
 
     cv_ad <- vp_adipose / v_ad_vp; cb_ad <- bc_adipose / v_ad_bc; c_ad_endosome_unbound <- adipose_endosome_unbound / v_ad_e
     c_ad_endosome_bound <- adipose_endosome_bound / v_ad_e; c_ad_fcrn_unbound <- adipose_fcrn_unbound / v_ad_e; cis_ad <- is_adipose / v_ad_is
@@ -465,7 +465,7 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     d/dt(vp_lung) <- q_lu * cv_p - (q_lu - l_lu) * cv_lu - (1 - sv_lu) * l_lu * cv_lu - cl_uptake_lu * cv_lu + cl_uptake_lu * fr * c_lu_endosome_bound
     d/dt(vp_muscle) <- q_mu * cv_lu - (q_mu - l_mu) * cv_mu - (1 - sv_mu) * l_mu * cv_mu - cl_uptake_mu * cv_mu + cl_uptake_mu * fr * c_mu_endosome_bound
     d/dt(vp_skin) <- q_sk * cv_lu - (q_sk - l_sk) * cv_sk - (1 - sv_sk) * l_sk * cv_sk - cl_uptake_sk * cv_sk + cl_uptake_sk * fr * c_sk_endosome_bound
-    d/dt(vp_subcutaneous) <- q_sc * cv_lu - (q_sc - l_sc) * cv_sc - (1 - sv_sc) * l_sc * cv_sc - cl_uptake_sc * cv_sc + cl_uptake_sc * fr * ceb_sc
+    d/dt(vp_subcutaneous) <- q_sc * cv_lu - (q_sc - l_sc) * cv_sc - (1 - sv_sc) * l_sc * cv_sc - cl_uptake_sc * cv_sc + cl_uptake_sc * fr * c_sc_endosome_bound
     d/dt(vp_adipose) <- q_ad * cv_lu - (q_ad - l_ad) * cv_ad - (1 - sv_ad) * l_ad * cv_ad - cl_uptake_ad * cv_ad + cl_uptake_ad * fr * c_ad_endosome_bound
     d/dt(vp_bone) <- q_bo * cv_lu - (q_bo - l_bo) * cv_bo - (1 - sv_bo) * l_bo * cv_bo - cl_uptake_bo * cv_bo + cl_uptake_bo * fr * c_bo_endosome_bound
     d/dt(vp_brain) <- q_br * cv_lu - (q_br - l_br) * cv_br - (1 - sv_br) * l_br * cv_br - cl_uptake_br * cv_br + cl_uptake_br * fr * c_br_endosome_bound
@@ -534,10 +534,10 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     d/dt(skin_endosome_bound) <- bind_sk - unbinding_sk - cl_uptake_sk * c_sk_endosome_bound
     d/dt(skin_fcrn_unbound) <- unbinding_sk - bind_sk + cl_uptake_sk * c_sk_endosome_bound
 
-    bind_sc <- kon * ceu_sc * cfr_sc * v_sc_e; unbinding_sc <- koff * eb_subcutaneous
-    d/dt(eu_subcutaneous) <- cl_uptake_sc * (cv_sc + cis_sc) - bind_sc + unbinding_sc - kdeg * eu_subcutaneous
-    d/dt(eb_subcutaneous) <- bind_sc - unbinding_sc - cl_uptake_sc * ceb_sc
-    d/dt(fr_subcutaneous) <- unbinding_sc - bind_sc + cl_uptake_sc * ceb_sc
+    bind_sc <- kon * c_sc_endosome_unbound * c_sc_fcrn_unbound * v_sc_e; unbinding_sc <- koff * subcutaneous_endosome_bound
+    d/dt(subcutaneous_endosome_unbound) <- cl_uptake_sc * (cv_sc + cis_sc) - bind_sc + unbinding_sc - kdeg * subcutaneous_endosome_unbound
+    d/dt(subcutaneous_endosome_bound) <- bind_sc - unbinding_sc - cl_uptake_sc * c_sc_endosome_bound
+    d/dt(subcutaneous_fcrn_unbound) <- unbinding_sc - bind_sc + cl_uptake_sc * c_sc_endosome_bound
 
     bind_ad <- kon * c_ad_endosome_unbound * c_ad_fcrn_unbound * v_ad_e; unbinding_ad <- koff * adipose_endosome_bound
     d/dt(adipose_endosome_unbound) <- cl_uptake_ad * (cv_ad + cis_ad) - bind_ad + unbinding_ad - kdeg * adipose_endosome_unbound
@@ -608,7 +608,7 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     d/dt(is_subcutaneous) <- (1 - sv_sc) * l_sc * cv_sc -
       sc_to_lymph -
       cl_uptake_sc * cis_sc +
-      cl_uptake_sc * (1 - fr) * ceb_sc -
+      cl_uptake_sc * (1 - fr) * c_sc_endosome_bound -
       kdeg_subcutaneous * is_subcutaneous
     d/dt(is_adipose) <- (1 - sv_ad) * l_ad * cv_ad - (1 - sigis) * l_ad * cis_ad - cl_uptake_ad * cis_ad + cl_uptake_ad * (1 - fr) * c_ad_endosome_bound
     d/dt(is_bone) <- (1 - sv_bo) * l_bo * cv_bo - (1 - sigis) * l_bo * cis_bo - cl_uptake_bo * cis_bo + cl_uptake_bo * (1 - fr) * c_bo_endosome_bound
@@ -678,7 +678,7 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     lung_fcrn_unbound(0) <- fcrn * v_lu_e
     muscle_fcrn_unbound(0) <- fcrn * v_mu_e
     skin_fcrn_unbound(0) <- fcrn * v_sk_e
-    fr_subcutaneous(0) <- fcrn * v_sc_e
+    subcutaneous_fcrn_unbound(0) <- fcrn * v_sc_e
     adipose_fcrn_unbound(0) <- fcrn * v_ad_e
     bone_fcrn_unbound(0) <- fcrn * v_bo_e
     brain_fcrn_unbound(0) <- fcrn * v_br_e

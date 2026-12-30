@@ -22,7 +22,7 @@ library(ggplot2)
 mod <- readModelDb("Santurio_2025_cart_crs_qsp")
 rxmod <- rxode2::rxode2(mod)
 mod_meta <- rxmod$meta
-th <- rxmod$k_cp_ce # named vector of (log-scale) parameter estimates
+th <- rxmod$theta # named vector of (log-scale) parameter estimates
 ```
 
 * Citation: `r mod_meta$reference`
@@ -107,7 +107,7 @@ residuals.
 
 Every shipped value is patient M44 from S3 Table (patient-specific fitted
 parameters), except the three universal constants held fixed across all patients
-(`K`, `k_cp_ce`, `C`; S3 Table footnote and S2 Table). Parameter meanings, bounds
+(`K`, `theta`, `C`; S3 Table footnote and S2 Table). Parameter meanings, bounds
 and literature sources are in S2 Table.
 
 ```{r sourcetrace, echo = FALSE}

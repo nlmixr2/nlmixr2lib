@@ -1,10 +1,12 @@
 names:
-- CU_TOBRAMYCIN_MGL
+- CONC_TOBRAMYCIN_UNBOUND_MGL
 type: continuous
 scope: specific
 units: mg/L
 description: Unbound tobramycin plasma concentration
 source_aliases:
+- alias: CU_TOBRAMYCIN_MGL
+  note: Earlier spelling of `CONC_TOBRAMYCIN_UNBOUND_MGL`.
 - alias: Ctob
   note: '`Ctob` -- spelling in `Yadav_2017_imipenem_tobramycin.R`.'
   from: bullet

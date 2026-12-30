@@ -11,7 +11,7 @@ description: Percentage of a 24 h interval during which the free (unbound) serum
 example_models: Ronaghinia_2021_tylosin_ftmic.R
 notes: 'Reference: set to 0 for the drug-free control so the sigmoid term vanishes
   and the prediction reduces to `E0`. Specific scope -- tylosin-specific, tied to
-  a 24 h interval. The drug token is spelled out, as for `AUCU_TYLOSIN` and `CONC_TYLOSIN_MGL`;
+  a 24 h interval. The drug token is spelled out, as for `AUC_TYLOSIN_UNBOUND` and `CONC_TYLOSIN_MGL`;
   the older `AUCMIC_TYLO` uses the short token.'
 gloss: canonical for the tylosin percentage-of-interval-above-MIC PK/PD index
 section: Drug exposure metrics

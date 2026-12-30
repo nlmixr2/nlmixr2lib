@@ -1,5 +1,5 @@
 names:
-- IGE_FREE
+- IGE_UNBOUND
 type: continuous
 scope: general
 scope_qualifier: anti-IgE PD modeling -- omalizumab today, plausibly ligelizumab or
@@ -15,10 +15,13 @@ description: 'Time-varying serum free immunoglobulin E concentration (the unboun
   from an upstream omalizumab popPK/IgE-binding model (e.g. `modellib("Hayashi_2007_omalizumab")`
   emits a `freeIgE` observable in ng/mL); for standalone fits the column is interpolated
   from observed free-IgE assays. Units: matches the Zhu 2023 paper''s reported values
-  and the Hayashi 2007 `freeIgE` output convention. Document per-model via `covariateData[[IGE_FREE]]$units`.'
+  and the Hayashi 2007 `freeIgE` output convention. Document per-model via `covariateData[[IGE_UNBOUND]]$units`.'
+source_aliases:
+- alias: IGE_FREE
+  note: Earlier spelling of `IGE_UNBOUND`.
 example_models: Zhu_2023_omalizumab_pediatric.R
-notes: 'Reference: enters directly into the inhibition Hill term `imax * IGE_FREE^hill
-  / (ec50^hill + IGE_FREE^hill)`. Set to the subject''s baseline total IgE at pretreatment
+notes: 'Reference: enters directly into the inhibition Hill term `imax * IGE_UNBOUND^hill
+  / (ec50^hill + IGE_UNBOUND^hill)`. Set to the subject''s baseline total IgE at pretreatment
   / placebo records (per Zhu 2023 Methods: free IgE equals total IgE before omalizumab
   treatment) so the inhibition term evaluates at the subject''s natural free-IgE level.
   Reference values observed: 16-960 ng/mL range across placebo + omalizumab observations
@@ -29,9 +32,9 @@ notes: 'Reference: enters directly into the inhibition Hill term `imax * IGE_FRE
   does NOT decline under omalizumab treatment (Zhu 2023 Methods ''Data Used in the
   Population Pediatric IgE-FEV1 Model''). Sequential PK-PD compatibility: `Hayashi_2007_omalizumab.R`
   emits a `freeIgE` observable in ng/mL; downstream users simulate that model and
-  populate the `IGE_FREE` column in the PD dataset from the simulated trajectory.
+  populate the `IGE_UNBOUND` column in the PD dataset from the simulated trajectory.
   For placebo subjects (no anti-IgE drug), the paper used the subject''s average total
-  IgE level across the steroid-stable period as the `IGE_FREE` input, because free
+  IgE level across the steroid-stable period as the `IGE_UNBOUND` input, because free
   IgE equals total IgE in the absence of anti-IgE drug (Zhu 2023 Methods).'
 gloss: canonical for time-varying serum free immunoglobulin E concentration as PD-driver
   input

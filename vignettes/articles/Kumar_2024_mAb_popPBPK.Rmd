@@ -222,7 +222,7 @@ organs_sc <- c(organs, "subcutaneous")
 mab_cols <- function(org) {
   c("plasma", "bcc", "lnode",
     paste0("vp_", org), paste0("bc_", org),
-    paste0("eu_", org), paste0("eb_", org), paste0("is_", org))
+    paste0(org, "_endosome_unbound"), paste0(org, "_endosome_bound"), paste0("is_", org))
 }
 
 dose_nmol <- mg_to_nmol(5 * 71)   # 5 mg/kg in a 71 kg adult
@@ -255,7 +255,7 @@ the exact negative of the bound-complex formation and release terms.
 fcrn_M <- 4.98e-5
 v_e <- c(heart = 0.00171, muscle = 0.150, liver = 0.0107)
 chk <- sapply(names(v_e), function(o) {
-  tot <- sim_closed_iv[[paste0("fr_", o)]] + sim_closed_iv[[paste0("eb_", o)]]
+  tot <- sim_closed_iv[[paste0(o, "_fcrn_unbound")]] + sim_closed_iv[[paste0(o, "_endosome_bound")]]
   max(abs(tot / (fcrn_M * 1e9 * v_e[[o]]) - 1))
 })
 signif(chk, 3)
@@ -565,7 +565,7 @@ iv_lhs <- vapply(mod_iv$lstExpr, function(e) {
 }, character(1))
 v_e <- vapply(mod_iv$lstExpr[grepl("^v_[a-z]{2}_e$", iv_lhs)],
               function(e) eval(e[[3]]), numeric(1))
-clu_names <- grep("^clu_[a-z]{2}$", iv_lhs, value = TRUE)
+clu_names <- grep("^cl_uptake_[a-z]{2}$", iv_lhs, value = TRUE)
 stopifnot(length(v_e) == 15, length(clu_names) == 15)
 clu_wb <- lapply(clu_names, function(nm) {
   str2lang(sprintf("%s <- clup_pv * %.10g", nm, sum(v_e)))

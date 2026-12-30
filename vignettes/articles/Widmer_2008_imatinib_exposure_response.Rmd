@@ -56,8 +56,8 @@ those five are packaged here:
 | `Widmer_2008_imatinib_orr_gist_kitexon9wt` | RECIST CR + PR | KIT exon 9 / wild type, 33 samples | Figure 2 curve | Figure 2 curve |
 | `Widmer_2008_imatinib_orr_gist_kitexon11` | RECIST CR + PR | KIT exon 11, 78 samples | printed OR 1.3 | Figure 2 points |
 
-Every model takes the unbound AUC as the data column `AUCU_IMATINIB`
-(ug*h/L), entered as `log2(AUCU_IMATINIB / 500)`. None has a PK layer, a
+Every model takes the unbound AUC as the data column `AUC_IMATINIB_UNBOUND`
+(ug*h/L), entered as `log2(AUC_IMATINIB_UNBOUND / 500)`. None has a PK layer, a
 random effect or an estimated residual error.
 
 ```{r models}
@@ -185,11 +185,11 @@ er_eval <- function(model, covs) {
   s
 }
 ae_obs <- data.frame(
-  AUCU_IMATINIB = unlist(gist_ae, use.names = FALSE),
+  AUC_IMATINIB_UNBOUND = unlist(gist_ae, use.names = FALSE),
   score = rep(0:3, lengths(gist_ae))
 )
 orr_obs <- data.frame(
-  AUCU_IMATINIB = unlist(gist_orr, use.names = FALSE),
+  AUC_IMATINIB_UNBOUND = unlist(gist_orr, use.names = FALSE),
   group = rep(names(gist_orr), lengths(gist_orr))
 ) |>
   mutate(
@@ -215,18 +215,18 @@ the bar heights read from the figure; in the lowest CML bin (below 150
 ug*h/L) every sample scored 0.
 
 ```{r figure-1, fig.height = 6}
-grid_ae <- function(lo, hi) data.frame(AUCU_IMATINIB = exp(seq(log(lo), log(hi), length.out = 121)))
+grid_ae <- function(lo, hi) data.frame(AUC_IMATINIB_UNBOUND = exp(seq(log(lo), log(hi), length.out = 121)))
 curves_ae <- bind_rows(
   er_eval(mod$Widmer_2008_imatinib_ae_cml, grid_ae(75, 600)) |> mutate(disease = "CML"),
   er_eval(mod$Widmer_2008_imatinib_ae_gist, grid_ae(150, 1200)) |> mutate(disease = "GIST")
 ) |>
-  transmute(disease, AUCU_IMATINIB,
+  transmute(disease, AUC_IMATINIB_UNBOUND,
     `score >= 1` = 1 - p0, `score >= 2` = p2 + p3, `score >= 3` = p3
   ) |>
   pivot_longer(starts_with("score"), names_to = "threshold", values_to = "prob")
 
 bars_ae <- tribble(
-  ~disease, ~AUCU_IMATINIB, ~threshold, ~prob,
+  ~disease, ~AUC_IMATINIB_UNBOUND, ~threshold, ~prob,
   "CML", 212, "score >= 1", 0.63, "CML", 212, "score >= 2", 0.19, "CML", 212, "score >= 3", 0.06,
   "CML", 424, "score >= 1", 0.67, "CML", 424, "score >= 2", 0.45, "CML", 424, "score >= 3", 0.19,
   "GIST", 212, "score >= 1", 0.51, "GIST", 212, "score >= 2", 0.34, "GIST", 212, "score >= 3", 0.17,
@@ -234,7 +234,7 @@ bars_ae <- tribble(
   "GIST", 849, "score >= 1", 0.87, "GIST", 849, "score >= 2", 0.62, "GIST", 849, "score >= 3", 0.31
 )
 
-ggplot(curves_ae, aes(AUCU_IMATINIB, 100 * prob, colour = threshold)) +
+ggplot(curves_ae, aes(AUC_IMATINIB_UNBOUND, 100 * prob, colour = threshold)) +
   geom_line(linewidth = 0.8) +
   geom_point(data = bars_ae, shape = 1, size = 2.5) +
   scale_x_continuous(trans = "log2", breaks = c(75, 150, 300, 600, 1200)) +
@@ -263,7 +263,7 @@ nll_ologit <- function(z, b, x, y) {
   pr <- cbind(1, cum_ge) - cbind(cum_ge, 0)
   -sum(log(pr[cbind(seq_along(y), y + 1)]))
 }
-x_ae <- log2(ae_obs$AUCU_IMATINIB / 500)
+x_ae <- log2(ae_obs$AUC_IMATINIB_UNBOUND / 500)
 free_fit <- optim(c(1, 0, -1, 1),
   function(p) nll_ologit(p[1:3], p[4], x_ae, ae_obs$score),
   method = "BFGS", control = list(reltol = 1e-12)
@@ -298,7 +298,7 @@ samples equal the observed score frequencies. The packaged GIST model meets
 this over the digitised samples:
 
 ```{r score-ae}
-pred_ae <- er_eval(mod$Widmer_2008_imatinib_ae_gist, ae_obs["AUCU_IMATINIB"])
+pred_ae <- er_eval(mod$Widmer_2008_imatinib_ae_gist, ae_obs["AUC_IMATINIB_UNBOUND"])
 freq_ae <- data.frame(
   score = c("0", "1", "2", "3 or more"),
   observed = as.vector(table(ae_obs$score)) / nrow(ae_obs),
@@ -324,7 +324,7 @@ only; for exon 11 the paper states that the curve 'could not be modelled'. The
 plot below adds the packaged exon 11 model and the two-genotype model.
 
 ```{r figure-2}
-grid_orr <- data.frame(AUCU_IMATINIB = exp(seq(log(150), log(1200), length.out = 121)))
+grid_orr <- data.frame(AUC_IMATINIB_UNBOUND = exp(seq(log(150), log(1200), length.out = 121)))
 curves_orr <- bind_rows(
   er_eval(mod$Widmer_2008_imatinib_orr_gist_kitexon9wt, grid_orr) |>
     mutate(model = "exon 9 / wt subgroup", genotype = "KIT exon 9 or wild type"),
@@ -336,12 +336,12 @@ curves_orr <- bind_rows(
     mutate(model = "AUCu + genotype", genotype = "KIT exon 11")
 )
 bars_orr <- tribble(
-  ~genotype, ~AUCU_IMATINIB, ~prob,
+  ~genotype, ~AUC_IMATINIB_UNBOUND, ~prob,
   "KIT exon 11", 212, 1, "KIT exon 11", 424, 0.36, "KIT exon 11", 849, 0.44,
   "KIT exon 9 or wild type", 212, 0, "KIT exon 9 or wild type", 424, 0.08,
   "KIT exon 9 or wild type", 849, 0.60
 )
-ggplot(curves_orr, aes(AUCU_IMATINIB, 100 * prob_orr, colour = model)) +
+ggplot(curves_orr, aes(AUC_IMATINIB_UNBOUND, 100 * prob_orr, colour = model)) +
   geom_line(linewidth = 0.8) +
   geom_point(data = bars_orr, aes(y = 100 * prob), colour = "black", shape = 1, size = 2.5) +
   scale_x_continuous(trans = "log2", breaks = c(75, 150, 300, 600, 1200)) +
@@ -359,9 +359,9 @@ Logistic refits of the 111 digitised points reproduce the printed Table 2
 entries, which confirms both the digitisation and the reading of the table.
 
 ```{r refit-orr}
-fit_all <- glm(resp ~ log2(AUCU_IMATINIB / 500) + mut, binomial, orr_obs)
-fit_9 <- suppressWarnings(glm(resp ~ log2(AUCU_IMATINIB / 500), binomial, subset(orr_obs, mut == 1)))
-fit_11 <- glm(resp ~ log2(AUCU_IMATINIB / 500), binomial, subset(orr_obs, mut == 0))
+fit_all <- glm(resp ~ log2(AUC_IMATINIB_UNBOUND / 500) + mut, binomial, orr_obs)
+fit_9 <- suppressWarnings(glm(resp ~ log2(AUC_IMATINIB_UNBOUND / 500), binomial, subset(orr_obs, mut == 1)))
+fit_11 <- glm(resp ~ log2(AUC_IMATINIB_UNBOUND / 500), binomial, subset(orr_obs, mut == 0))
 co <- function(f, i) summary(f)$coefficients[i, ]
 tab_orr <- data.frame(
   regression = c("All genotyped, AUCu", "All genotyped, mut", "Exon 11, AUCu", "Exon 9 / wt, AUCu"),
@@ -404,7 +404,7 @@ samples they were fitted to by construction. The genotype split is not forced,
 and the two-genotype model still allocates the 42 responses as observed:
 
 ```{r score-orr}
-pred_orr <- er_eval(mod$Widmer_2008_imatinib_orr_gist, orr_obs[c("AUCU_IMATINIB", "TUM_KIT_EXON11_MUT")])
+pred_orr <- er_eval(mod$Widmer_2008_imatinib_orr_gist, orr_obs[c("AUC_IMATINIB_UNBOUND", "TUM_KIT_EXON11_MUT")])
 split_orr <- data.frame(
   genotype = c("KIT exon 11", "KIT exon 9 or wild type"),
   observed_responders = c(sum(orr_obs$resp[orr_obs$mut == 0]), sum(orr_obs$resp[orr_obs$mut == 1])),
@@ -415,20 +415,20 @@ stopifnot(
   abs(sum(pred_orr$prob_orr) - 42) < 0.1,
   max(abs(split_orr$observed_responders - split_orr$predicted_responders)) < 0.5
 )
-pred_11 <- er_eval(mod$Widmer_2008_imatinib_orr_gist_kitexon11, subset(orr_obs, mut == 0)["AUCU_IMATINIB"])
+pred_11 <- er_eval(mod$Widmer_2008_imatinib_orr_gist_kitexon11, subset(orr_obs, mut == 0)["AUC_IMATINIB_UNBOUND"])
 stopifnot(abs(sum(pred_11$prob_orr) - 32) < 0.1)
 ```
 
 # Model predictions at typical exposures
 
 ```{r typical}
-typ <- data.frame(AUCU_IMATINIB = c(250, 500, 1000))
+typ <- data.frame(AUC_IMATINIB_UNBOUND = c(250, 500, 1000))
 ae_c <- er_eval(mod$Widmer_2008_imatinib_ae_cml, typ)
 ae_g <- er_eval(mod$Widmer_2008_imatinib_ae_gist, typ)
 or_11 <- er_eval(mod$Widmer_2008_imatinib_orr_gist, cbind(typ, TUM_KIT_EXON11_MUT = 1))
 or_9 <- er_eval(mod$Widmer_2008_imatinib_orr_gist, cbind(typ, TUM_KIT_EXON11_MUT = 0))
 data.frame(
-  AUCu = typ$AUCU_IMATINIB,
+  AUCu = typ$AUC_IMATINIB_UNBOUND,
   `CML P(>=1 side effect)` = 1 - ae_c$p0,
   `GIST P(>=1 side effect)` = 1 - ae_g$p0,
   `GIST P(>=3 side effects)` = ae_g$p3,
@@ -491,5 +491,5 @@ its per-sample data instead.
   declaration; the source likelihood is Bernoulli.
 - **Exposure source.** The unbound clearance model (Widmer 2006, AGP-binding
   version) is not packaged; `Widmer_2006_imatinib` in this package is the total
-  imatinib model without covariates, so it cannot supply `AUCU_IMATINIB`.
+  imatinib model without covariates, so it cannot supply `AUC_IMATINIB_UNBOUND`.
 - **Errata.** None found (PubMed and journal record checked 2026-12-25).

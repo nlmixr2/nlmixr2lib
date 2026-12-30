@@ -30,9 +30,9 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     "vp_gut",
     "vp_lnode",
     "is_lnode",
-    "eu_lnode",
-    "eb_lnode",
-    "fr_lnode",
+    "lnode_endosome_unbound",
+    "lnode_endosome_bound",
+    "lnode_fcrn_unbound",
     "lnp_blood",
     "lnp_other2",
     "lnp_other3",
@@ -85,54 +85,54 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     is_spleen = list(analyte = "trastuzumab", units = "ug", specimen = "tissue", verified = TRUE),
     is_lnode = list(analyte = "trastuzumab", units = "ug", specimen = "lymph", verified = TRUE),
     is_tumor = list(analyte = "trastuzumab", units = "ug", specimen = "tumor", verified = TRUE),
-    eu_heart = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_lung = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_muscle = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_skin = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_adipose = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_bone = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_brain = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_thymus = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_other = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_kidney = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_liver = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_gut = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_pancreas = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_spleen = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_lnode = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eu_tumor = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_heart = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_lung = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_muscle = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_skin = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_adipose = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_bone = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_brain = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_thymus = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_other = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_kidney = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_liver = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_gut = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_pancreas = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_spleen = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_lnode = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    eb_tumor = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
-    fr_heart = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_lung = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_muscle = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_skin = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_adipose = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_bone = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_brain = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_thymus = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_other = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_kidney = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_liver = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_gut = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_pancreas = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_spleen = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_lnode = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
-    fr_tumor = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    heart_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    lung_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    muscle_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    skin_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    adipose_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    bone_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    brain_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    thymus_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    other_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    kidney_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    liver_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    gut_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    pancreas_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    spleen_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    lnode_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    tumor_endosome_unbound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    heart_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    lung_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    muscle_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    skin_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    adipose_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    bone_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    brain_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    thymus_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    other_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    kidney_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    liver_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    gut_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    pancreas_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    spleen_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    lnode_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    tumor_endosome_bound = list(analyte = "trastuzumab", units = "ug", specimen = "endosome", verified = TRUE),
+    heart_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    lung_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    muscle_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    skin_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    adipose_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    bone_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    brain_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    thymus_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    other_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    kidney_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    liver_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    gut_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    pancreas_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    spleen_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    lnode_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
+    tumor_fcrn_unbound = list(analyte = "FcRn", units = "pmol", specimen = "endosome", verified = TRUE),
     lnp_blood = list(analyte = "LNP-mRNA", units = "ug", specimen = "whole blood", verified = TRUE),
     lnp_other2 = list(analyte = "LNP-mRNA", units = "ug", specimen = "tissue", verified = TRUE),
     lnp_other3 = list(analyte = "LNP-mRNA", units = "ug", specimen = "tissue", verified = TRUE),
@@ -228,7 +228,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_he <- vp_heart / v_va_he; c_in_he <- is_heart / v_in_he
     v2pi_he <- 0.00166413215087 * c_va_he + 8.04451334429e-06 * (c_va_he - c_in_he)
     v2e_he <- fr * kup * v_en_he; i2e_he <- (1 - fr) * kup * v_en_he
-    bind_pmol_he <- kon_nM * ((eu_heart / v_en_he) * 1000 / mw_kda) * (fr_heart / v_en_he) * v_en_he - koff * (eb_heart * 1000 / mw_kda)
+    bind_pmol_he <- kon_nM * ((heart_endosome_unbound / v_en_he) * 1000 / mw_kda) * (heart_fcrn_unbound / v_en_he) * v_en_he - koff * (heart_endosome_bound * 1000 / mw_kda)
     bind_ug_he <- bind_pmol_he * mw_kda / 1000
     # lung (deposit 'lu')
     v_va_lu <- 0.0295; v_in_lu <- iadj * 0.0384; v_en_lu <- 0.00102
@@ -236,7 +236,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_lu <- vp_lung / v_va_lu; c_in_lu <- is_lung / v_in_lu
     v2pi_lu <- 0.00119037537935 * c_va_lu + 7.5157271415e-06 * (c_va_lu - c_in_lu)
     v2e_lu <- fr * kup * v_en_lu; i2e_lu <- (1 - fr) * kup * v_en_lu
-    bind_pmol_lu <- kon_nM * ((eu_lung / v_en_lu) * 1000 / mw_kda) * (fr_lung / v_en_lu) * v_en_lu - koff * (eb_lung * 1000 / mw_kda)
+    bind_pmol_lu <- kon_nM * ((lung_endosome_unbound / v_en_lu) * 1000 / mw_kda) * (lung_fcrn_unbound / v_en_lu) * v_en_lu - koff * (lung_endosome_bound * 1000 / mw_kda)
     bind_ug_lu <- bind_pmol_lu * mw_kda / 1000
     # muscle (deposit 'mu')
     v_va_mu <- 0.243936; v_in_mu <- iadj * 1.47; v_en_mu <- 0.0565936
@@ -244,7 +244,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_mu <- vp_muscle / v_va_mu; c_in_mu <- is_muscle / v_in_mu
     v2pi_mu <- 0.050376090361 * c_va_mu + 0.000225794206813 * (c_va_mu - c_in_mu)
     v2e_mu <- fr * kup * v_en_mu; i2e_mu <- (1 - fr) * kup * v_en_mu
-    bind_pmol_mu <- kon_nM * ((eu_muscle / v_en_mu) * 1000 / mw_kda) * (fr_muscle / v_en_mu) * v_en_mu - koff * (eb_muscle * 1000 / mw_kda)
+    bind_pmol_mu <- kon_nM * ((muscle_endosome_unbound / v_en_mu) * 1000 / mw_kda) * (muscle_fcrn_unbound / v_en_mu) * v_en_mu - koff * (muscle_endosome_bound * 1000 / mw_kda)
     bind_ug_mu <- bind_pmol_mu * mw_kda / 1000
     # skin (deposit 'sk')
     v_va_sk <- 0.18557; v_in_sk <- iadj * 1.66; v_en_sk <- 0.0250936
@@ -252,7 +252,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_sk <- vp_skin / v_va_sk; c_in_sk <- is_skin / v_in_sk
     v2pi_sk <- 0.0119175064068 * c_va_sk + 5.34162910824e-05 * (c_va_sk - c_in_sk)
     v2e_sk <- fr * kup * v_en_sk; i2e_sk <- (1 - fr) * kup * v_en_sk
-    bind_pmol_sk <- kon_nM * ((eu_skin / v_en_sk) * 1000 / mw_kda) * (fr_skin / v_en_sk) * v_en_sk - koff * (eb_skin * 1000 / mw_kda)
+    bind_pmol_sk <- kon_nM * ((skin_endosome_unbound / v_en_sk) * 1000 / mw_kda) * (skin_fcrn_unbound / v_en_sk) * v_en_sk - koff * (skin_endosome_bound * 1000 / mw_kda)
     bind_ug_sk <- bind_pmol_sk * mw_kda / 1000
     # adipose (deposit 'ad')
     v_va_ad <- 0.024486; v_in_ad <- iadj * 0.337; v_en_ad <- 0.0099078
@@ -260,7 +260,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_ad <- vp_adipose / v_va_ad; c_in_ad <- is_adipose / v_in_ad
     v2pi_ad <- 0.00344494944779 * c_va_ad + 1.66530895931e-05 * (c_va_ad - c_in_ad)
     v2e_ad <- fr * kup * v_en_ad; i2e_ad <- (1 - fr) * kup * v_en_ad
-    bind_pmol_ad <- kon_nM * ((eu_adipose / v_en_ad) * 1000 / mw_kda) * (fr_adipose / v_en_ad) * v_en_ad - koff * (eb_adipose * 1000 / mw_kda)
+    bind_pmol_ad <- kon_nM * ((adipose_endosome_unbound / v_en_ad) * 1000 / mw_kda) * (adipose_fcrn_unbound / v_en_ad) * v_en_ad - koff * (adipose_endosome_bound * 1000 / mw_kda)
     bind_ug_ad <- bind_pmol_ad * mw_kda / 1000
     # bone (deposit 'bo')
     v_va_bo <- 0.044506; v_in_bo <- iadj * 0.525; v_en_bo <- 0.0141204
@@ -268,7 +268,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_bo <- vp_bone / v_va_bo; c_in_bo <- is_bone / v_in_bo
     v2pi_bo <- 0.0714905202051 * c_va_bo + 0.00498793137676 * (c_va_bo - c_in_bo)
     v2e_bo <- fr * kup * v_en_bo; i2e_bo <- (1 - fr) * kup * v_en_bo
-    bind_pmol_bo <- kon_nM * ((eu_bone / v_en_bo) * 1000 / mw_kda) * (fr_bone / v_en_bo) * v_en_bo - koff * (eb_bone * 1000 / mw_kda)
+    bind_pmol_bo <- kon_nM * ((bone_endosome_unbound / v_en_bo) * 1000 / mw_kda) * (bone_fcrn_unbound / v_en_bo) * v_en_bo - koff * (bone_endosome_bound * 1000 / mw_kda)
     bind_ug_bo <- bind_pmol_bo * mw_kda / 1000
     # brain (deposit 'br')
     v_va_br <- 0.009702; v_in_br <- iadj * 0.0791784; v_en_br <- 0.0021994
@@ -276,7 +276,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_br <- vp_brain / v_va_br; c_in_br <- is_brain / v_in_br
     v2pi_br <- 0.000235302489821 * c_va_br + 1.13746616717e-06 * (c_va_br - c_in_br)
     v2e_br <- fr * kup * v_en_br; i2e_br <- (1 - fr) * kup * v_en_br
-    bind_pmol_br <- kon_nM * ((eu_brain / v_en_br) * 1000 / mw_kda) * (fr_brain / v_en_br) * v_en_br - koff * (eb_brain * 1000 / mw_kda)
+    bind_pmol_br <- kon_nM * ((brain_endosome_unbound / v_en_br) * 1000 / mw_kda) * (brain_fcrn_unbound / v_en_br) * v_en_br - koff * (brain_endosome_bound * 1000 / mw_kda)
     bind_ug_br <- bind_pmol_br * mw_kda / 1000
     # thymus (deposit 'th')
     v_va_th <- 0.000616; v_in_th <- iadj * 0.00153; v_en_th <- 4.76e-05
@@ -284,7 +284,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_th <- vp_thymus / v_va_th; c_in_th <- is_thymus / v_in_th
     v2pi_th <- 2.19162345145e-05 * c_va_th + 1.05944375221e-07 * (c_va_th - c_in_th)
     v2e_th <- fr * kup * v_en_th; i2e_th <- (1 - fr) * kup * v_en_th
-    bind_pmol_th <- kon_nM * ((eu_thymus / v_en_th) * 1000 / mw_kda) * (fr_thymus / v_en_th) * v_en_th - koff * (eb_thymus * 1000 / mw_kda)
+    bind_pmol_th <- kon_nM * ((thymus_endosome_unbound / v_en_th) * 1000 / mw_kda) * (thymus_fcrn_unbound / v_en_th) * v_en_th - koff * (thymus_endosome_bound * 1000 / mw_kda)
     bind_ug_th <- bind_pmol_th * mw_kda / 1000
     # other (deposit 'ot')
     v_va_ot <- 0.00759375; v_in_ot <- iadj * 0.0161165456322; v_en_ot <- 0.0004123959
@@ -292,7 +292,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_ot <- vp_other / v_va_ot; c_in_ot <- is_other / v_in_ot
     v2pi_ot <- 9.45725141211e-05 * c_va_ot + 4.57169132543e-07 * (c_va_ot - c_in_ot)
     v2e_ot <- fr * kup * v_en_ot; i2e_ot <- (1 - fr) * kup * v_en_ot
-    bind_pmol_ot <- kon_nM * ((eu_other / v_en_ot) * 1000 / mw_kda) * (fr_other / v_en_ot) * v_en_ot - koff * (eb_other * 1000 / mw_kda)
+    bind_pmol_ot <- kon_nM * ((other_endosome_unbound / v_en_ot) * 1000 / mw_kda) * (other_fcrn_unbound / v_en_ot) * v_en_ot - koff * (other_endosome_bound * 1000 / mw_kda)
     bind_ug_ot <- bind_pmol_ot * mw_kda / 1000
     # kidney (deposit 'ki')
     v_va_ki <- 0.028952; v_in_ki <- iadj * 0.0788; v_en_ki <- 0.0026278
@@ -300,7 +300,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_ki <- vp_kidney / v_va_ki; c_in_ki <- is_kidney / v_in_ki
     v2pi_ki <- 0.000174246733626 * c_va_ki + 5.29479522371e-09 * (c_va_ki - c_in_ki)
     v2e_ki <- fr * kup * v_en_ki; i2e_ki <- (1 - fr) * kup * v_en_ki
-    bind_pmol_ki <- kon_nM * ((eu_kidney / v_en_ki) * 1000 / mw_kda) * (fr_kidney / v_en_ki) * v_en_ki - koff * (eb_kidney * 1000 / mw_kda)
+    bind_pmol_ki <- kon_nM * ((kidney_endosome_unbound / v_en_ki) * 1000 / mw_kda) * (kidney_fcrn_unbound / v_en_ki) * v_en_ki - koff * (kidney_endosome_bound * 1000 / mw_kda)
     bind_ug_ki <- bind_pmol_ki * mw_kda / 1000
     # liver (deposit 'li')
     v_va_li <- 0.109186; v_in_li <- iadj * 0.385; v_en_li <- 0.0096264
@@ -308,7 +308,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_li <- vp_liver / v_va_li; c_in_li <- is_liver / v_in_li
     v2pi_li <- 0.075237183972 * c_va_li + 0.00524933808786 * (c_va_li - c_in_li)
     v2e_li <- fr * kup * v_en_li; i2e_li <- (1 - fr) * kup * v_en_li
-    bind_pmol_li <- kon_nM * ((eu_liver / v_en_li) * 1000 / mw_kda) * (fr_liver / v_en_li) * v_en_li - koff * (eb_liver * 1000 / mw_kda)
+    bind_pmol_li <- kon_nM * ((liver_endosome_unbound / v_en_li) * 1000 / mw_kda) * (liver_fcrn_unbound / v_en_li) * v_en_li - koff * (liver_endosome_bound * 1000 / mw_kda)
     bind_ug_li <- bind_pmol_li * mw_kda / 1000
     # gut (deposit 'gi')
     v_va_gi <- 0.018942; v_in_gi <- iadj * 0.457443101568; v_en_gi <- 0.0121254
@@ -316,7 +316,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_gi <- vp_gut / v_va_gi; c_in_gi <- is_gut / v_in_gi
     v2pi_gi <- 0.0144897875402 * c_va_gi + 0.000385707150984 * (c_va_gi - c_in_gi)
     v2e_gi <- fr * kup * v_en_gi; i2e_gi <- (1 - fr) * kup * v_en_gi
-    bind_pmol_gi <- kon_nM * ((eu_gut / v_en_gi) * 1000 / mw_kda) * (fr_gut / v_en_gi) * v_en_gi - koff * (eb_gut * 1000 / mw_kda)
+    bind_pmol_gi <- kon_nM * ((gut_endosome_unbound / v_en_gi) * 1000 / mw_kda) * (gut_fcrn_unbound / v_en_gi) * v_en_gi - koff * (gut_endosome_bound * 1000 / mw_kda)
     bind_ug_gi <- bind_pmol_gi * mw_kda / 1000
     # pancreas (deposit 'pa')
     v_va_pa <- 0.00385; v_in_pa <- iadj * 0.0169; v_en_pa <- 0.0004872
@@ -324,7 +324,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_pa <- vp_pancreas / v_va_pa; c_in_pa <- is_pancreas / v_in_pa
     v2pi_pa <- 0.000594551590761 * c_va_pa + 4.95886874339e-06 * (c_va_pa - c_in_pa)
     v2e_pa <- fr * kup * v_en_pa; i2e_pa <- (1 - fr) * kup * v_en_pa
-    bind_pmol_pa <- kon_nM * ((eu_pancreas / v_en_pa) * 1000 / mw_kda) * (fr_pancreas / v_en_pa) * v_en_pa - koff * (eb_pancreas * 1000 / mw_kda)
+    bind_pmol_pa <- kon_nM * ((pancreas_endosome_unbound / v_en_pa) * 1000 / mw_kda) * (pancreas_fcrn_unbound / v_en_pa) * v_en_pa - koff * (pancreas_endosome_bound * 1000 / mw_kda)
     bind_ug_pa <- bind_pmol_pa * mw_kda / 1000
     # spleen (deposit 'sp')
     v_va_sp <- 0.015092; v_in_sp <- iadj * 0.0254; v_en_sp <- 0.0006328
@@ -332,7 +332,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_sp <- vp_spleen / v_va_sp; c_in_sp <- is_spleen / v_in_sp
     v2pi_sp <- 0.000355072710425 * c_va_sp + 2.34117707523e-05 * (c_va_sp - c_in_sp)
     v2e_sp <- fr * kup * v_en_sp; i2e_sp <- (1 - fr) * kup * v_en_sp
-    bind_pmol_sp <- kon_nM * ((eu_spleen / v_en_sp) * 1000 / mw_kda) * (fr_spleen / v_en_sp) * v_en_sp - koff * (eb_spleen * 1000 / mw_kda)
+    bind_pmol_sp <- kon_nM * ((spleen_endosome_unbound / v_en_sp) * 1000 / mw_kda) * (spleen_fcrn_unbound / v_en_sp) * v_en_sp - koff * (spleen_endosome_bound * 1000 / mw_kda)
     bind_ug_sp <- bind_pmol_sp * mw_kda / 1000
     # lnode (deposit 'ln')
     v_va_ln <- 0.001055054; v_in_ln <- iadj * 0.0440076; v_en_ln <- 0.0005642
@@ -340,7 +340,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_ln <- vp_lnode / v_va_ln; c_in_ln <- is_lnode / v_in_ln
     v2pi_ln <- 0.000143291688128 * c_va_ln + 6.92680504171e-07 * (c_va_ln - c_in_ln)
     v2e_ln <- fr * kup * v_en_ln; i2e_ln <- (1 - fr) * kup * v_en_ln
-    bind_pmol_ln <- kon_nM * ((eu_lnode / v_en_ln) * 1000 / mw_kda) * (fr_lnode / v_en_ln) * v_en_ln - koff * (eb_lnode * 1000 / mw_kda)
+    bind_pmol_ln <- kon_nM * ((lnode_endosome_unbound / v_en_ln) * 1000 / mw_kda) * (lnode_fcrn_unbound / v_en_ln) * v_en_ln - koff * (lnode_endosome_bound * 1000 / mw_kda)
     bind_ug_ln <- bind_pmol_ln * mw_kda / 1000
     # tumor (deposit 'ta')
     v_va_ta <- 0.00759375; v_in_ta <- iadj * 0.0161165456322; v_en_ta <- 0.0004123959
@@ -348,7 +348,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     c_va_ta <- vp_tumor / v_va_ta; c_in_ta <- is_tumor / v_in_ta
     v2pi_ta <- 0.00798336678436 * c_va_ta + 0.000557003719678 * (c_va_ta - c_in_ta)
     v2e_ta <- fr * kup * v_en_ta; i2e_ta <- (1 - fr) * kup * v_en_ta
-    bind_pmol_ta <- kon_nM * ((eu_tumor / v_en_ta) * 1000 / mw_kda) * (fr_tumor / v_en_ta) * v_en_ta - koff * (eb_tumor * 1000 / mw_kda)
+    bind_pmol_ta <- kon_nM * ((tumor_endosome_unbound / v_en_ta) * 1000 / mw_kda) * (tumor_fcrn_unbound / v_en_ta) * v_en_ta - koff * (tumor_endosome_bound * 1000 / mw_kda)
     bind_ug_ta <- bind_pmol_ta * mw_kda / 1000
 
     l_to <- l_he + l_lu + l_mu + l_sk + l_ad + l_bo + l_br + l_th + l_ot + l_ki + l_li + l_gi + l_pa + l_sp + l_ln + l_ta
@@ -359,106 +359,106 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
       (q_br - l_br) * c_va_br + (q_th - l_th) * c_va_th + (q_ot - l_ot) * c_va_ot + (q_ki - l_ki) * c_va_ki + (q_ln - l_ln) * c_va_ln + (q_ta - l_ta) * c_va_ta +
       q_li_out * c_va_li + l_to * c_in_ln - q_lu * c_bl_va
 
-    d/dt(vp_heart) <- q_he * c_va_lu - (q_he - l_he) * c_va_he - v2pi_he - v2e_he * c_va_he + krec_ev * eb_heart
-    d/dt(vp_lung) <- q_lu * c_bl_va - (q_he + q_mu + q_sk + q_ad + q_bo + q_br + q_th + q_ot + q_ki + q_li + q_gi + q_pa + q_sp + q_ln + q_ta) * c_va_lu - v2pi_lu - v2e_lu * c_va_lu + krec_ev * eb_lung
-    d/dt(vp_muscle) <- q_mu * c_va_lu - (q_mu - l_mu) * c_va_mu - v2pi_mu - v2e_mu * c_va_mu + krec_ev * eb_muscle
-    d/dt(vp_skin) <- q_sk * c_va_lu - (q_sk - l_sk) * c_va_sk - v2pi_sk - v2e_sk * c_va_sk + krec_ev * eb_skin
-    d/dt(vp_adipose) <- q_ad * c_va_lu - (q_ad - l_ad) * c_va_ad - v2pi_ad - v2e_ad * c_va_ad + krec_ev * eb_adipose
-    d/dt(vp_bone) <- q_bo * c_va_lu - (q_bo - l_bo) * c_va_bo - v2pi_bo - v2e_bo * c_va_bo + krec_ev * eb_bone
-    d/dt(vp_brain) <- q_br * c_va_lu - (q_br - l_br) * c_va_br - v2pi_br - v2e_br * c_va_br + krec_ev * eb_brain
-    d/dt(vp_thymus) <- q_th * c_va_lu - (q_th - l_th) * c_va_th - v2pi_th - v2e_th * c_va_th + krec_ev * eb_thymus
-    d/dt(vp_other) <- q_ot * c_va_lu - (q_ot - l_ot) * c_va_ot - v2pi_ot - v2e_ot * c_va_ot + krec_ev * eb_other
-    d/dt(vp_kidney) <- q_ki * c_va_lu - (q_ki - l_ki) * c_va_ki - v2pi_ki - v2e_ki * c_va_ki - cl_gfr * c_va_ki + krec_ev * eb_kidney
-    d/dt(vp_liver) <- q_li * c_va_lu + (q_gi - l_gi) * c_va_gi + (q_pa - l_pa) * c_va_pa + (q_sp - l_sp) * c_va_sp - q_li_out * c_va_li - v2pi_li - v2e_li * c_va_li + krec_ev * eb_liver
-    d/dt(vp_gut) <- q_gi * c_va_lu - (q_gi - l_gi) * c_va_gi - v2pi_gi - v2e_gi * c_va_gi + krec_ev * eb_gut
-    d/dt(vp_pancreas) <- q_pa * c_va_lu - (q_pa - l_pa) * c_va_pa - v2pi_pa - v2e_pa * c_va_pa + krec_ev * eb_pancreas
-    d/dt(vp_spleen) <- q_sp * c_va_lu - (q_sp - l_sp) * c_va_sp - v2pi_sp - v2e_sp * c_va_sp + krec_ev * eb_spleen
-    d/dt(vp_lnode) <- q_ln * c_va_lu - (q_ln - l_ln) * c_va_ln - v2pi_ln - v2e_ln * c_va_ln + krec_ev * eb_lnode
-    d/dt(vp_tumor) <- q_ta * c_va_lu - (q_ta - l_ta) * c_va_ta - v2pi_ta - v2e_ta * c_va_ta + krec_ev * eb_tumor
+    d/dt(vp_heart) <- q_he * c_va_lu - (q_he - l_he) * c_va_he - v2pi_he - v2e_he * c_va_he + krec_ev * heart_endosome_bound
+    d/dt(vp_lung) <- q_lu * c_bl_va - (q_he + q_mu + q_sk + q_ad + q_bo + q_br + q_th + q_ot + q_ki + q_li + q_gi + q_pa + q_sp + q_ln + q_ta) * c_va_lu - v2pi_lu - v2e_lu * c_va_lu + krec_ev * lung_endosome_bound
+    d/dt(vp_muscle) <- q_mu * c_va_lu - (q_mu - l_mu) * c_va_mu - v2pi_mu - v2e_mu * c_va_mu + krec_ev * muscle_endosome_bound
+    d/dt(vp_skin) <- q_sk * c_va_lu - (q_sk - l_sk) * c_va_sk - v2pi_sk - v2e_sk * c_va_sk + krec_ev * skin_endosome_bound
+    d/dt(vp_adipose) <- q_ad * c_va_lu - (q_ad - l_ad) * c_va_ad - v2pi_ad - v2e_ad * c_va_ad + krec_ev * adipose_endosome_bound
+    d/dt(vp_bone) <- q_bo * c_va_lu - (q_bo - l_bo) * c_va_bo - v2pi_bo - v2e_bo * c_va_bo + krec_ev * bone_endosome_bound
+    d/dt(vp_brain) <- q_br * c_va_lu - (q_br - l_br) * c_va_br - v2pi_br - v2e_br * c_va_br + krec_ev * brain_endosome_bound
+    d/dt(vp_thymus) <- q_th * c_va_lu - (q_th - l_th) * c_va_th - v2pi_th - v2e_th * c_va_th + krec_ev * thymus_endosome_bound
+    d/dt(vp_other) <- q_ot * c_va_lu - (q_ot - l_ot) * c_va_ot - v2pi_ot - v2e_ot * c_va_ot + krec_ev * other_endosome_bound
+    d/dt(vp_kidney) <- q_ki * c_va_lu - (q_ki - l_ki) * c_va_ki - v2pi_ki - v2e_ki * c_va_ki - cl_gfr * c_va_ki + krec_ev * kidney_endosome_bound
+    d/dt(vp_liver) <- q_li * c_va_lu + (q_gi - l_gi) * c_va_gi + (q_pa - l_pa) * c_va_pa + (q_sp - l_sp) * c_va_sp - q_li_out * c_va_li - v2pi_li - v2e_li * c_va_li + krec_ev * liver_endosome_bound
+    d/dt(vp_gut) <- q_gi * c_va_lu - (q_gi - l_gi) * c_va_gi - v2pi_gi - v2e_gi * c_va_gi + krec_ev * gut_endosome_bound
+    d/dt(vp_pancreas) <- q_pa * c_va_lu - (q_pa - l_pa) * c_va_pa - v2pi_pa - v2e_pa * c_va_pa + krec_ev * pancreas_endosome_bound
+    d/dt(vp_spleen) <- q_sp * c_va_lu - (q_sp - l_sp) * c_va_sp - v2pi_sp - v2e_sp * c_va_sp + krec_ev * spleen_endosome_bound
+    d/dt(vp_lnode) <- q_ln * c_va_lu - (q_ln - l_ln) * c_va_ln - v2pi_ln - v2e_ln * c_va_ln + krec_ev * lnode_endosome_bound
+    d/dt(vp_tumor) <- q_ta * c_va_lu - (q_ta - l_ta) * c_va_ta - v2pi_ta - v2e_ta * c_va_ta + krec_ev * tumor_endosome_bound
 
-    d/dt(is_heart) <- v2pi_he - i2e_he * c_in_he - l_he * (1 - s_i) * c_in_he + krec_ei * eb_heart
-    d/dt(is_lung) <- v2pi_lu - i2e_lu * c_in_lu - l_lu * (1 - s_i) * c_in_lu + krec_ei * eb_lung
-    d/dt(is_muscle) <- v2pi_mu - i2e_mu * c_in_mu - l_mu * (1 - s_i) * c_in_mu + krec_ei * eb_muscle
-    d/dt(is_skin) <- v2pi_sk - i2e_sk * c_in_sk - l_sk * (1 - s_i) * c_in_sk + krec_ei * eb_skin
-    d/dt(is_adipose) <- v2pi_ad - i2e_ad * c_in_ad - l_ad * (1 - s_i) * c_in_ad + krec_ei * eb_adipose
-    d/dt(is_bone) <- v2pi_bo - i2e_bo * c_in_bo - l_bo * (1 - s_i) * c_in_bo + krec_ei * eb_bone
-    d/dt(is_brain) <- v2pi_br - i2e_br * c_in_br - l_br * (1 - s_i) * c_in_br + krec_ei * eb_brain
-    d/dt(is_thymus) <- v2pi_th - i2e_th * c_in_th - l_th * (1 - s_i) * c_in_th + krec_ei * eb_thymus
-    d/dt(is_other) <- v2pi_ot - i2e_ot * c_in_ot - l_ot * (1 - s_i) * c_in_ot + krec_ei * eb_other
-    d/dt(is_kidney) <- v2pi_ki - i2e_ki * c_in_ki - l_ki * (1 - s_i) * c_in_ki + krec_ei * eb_kidney
-    d/dt(is_liver) <- v2pi_li - i2e_li * c_in_li - l_li * (1 - s_i) * c_in_li + krec_ei * eb_liver + ktranslate * mrna_liver
-    d/dt(is_gut) <- v2pi_gi - i2e_gi * c_in_gi - l_gi * (1 - s_i) * c_in_gi + krec_ei * eb_gut
-    d/dt(is_pancreas) <- v2pi_pa - i2e_pa * c_in_pa - l_pa * (1 - s_i) * c_in_pa + krec_ei * eb_pancreas
-    d/dt(is_spleen) <- v2pi_sp - i2e_sp * c_in_sp - l_sp * (1 - s_i) * c_in_sp + krec_ei * eb_spleen
+    d/dt(is_heart) <- v2pi_he - i2e_he * c_in_he - l_he * (1 - s_i) * c_in_he + krec_ei * heart_endosome_bound
+    d/dt(is_lung) <- v2pi_lu - i2e_lu * c_in_lu - l_lu * (1 - s_i) * c_in_lu + krec_ei * lung_endosome_bound
+    d/dt(is_muscle) <- v2pi_mu - i2e_mu * c_in_mu - l_mu * (1 - s_i) * c_in_mu + krec_ei * muscle_endosome_bound
+    d/dt(is_skin) <- v2pi_sk - i2e_sk * c_in_sk - l_sk * (1 - s_i) * c_in_sk + krec_ei * skin_endosome_bound
+    d/dt(is_adipose) <- v2pi_ad - i2e_ad * c_in_ad - l_ad * (1 - s_i) * c_in_ad + krec_ei * adipose_endosome_bound
+    d/dt(is_bone) <- v2pi_bo - i2e_bo * c_in_bo - l_bo * (1 - s_i) * c_in_bo + krec_ei * bone_endosome_bound
+    d/dt(is_brain) <- v2pi_br - i2e_br * c_in_br - l_br * (1 - s_i) * c_in_br + krec_ei * brain_endosome_bound
+    d/dt(is_thymus) <- v2pi_th - i2e_th * c_in_th - l_th * (1 - s_i) * c_in_th + krec_ei * thymus_endosome_bound
+    d/dt(is_other) <- v2pi_ot - i2e_ot * c_in_ot - l_ot * (1 - s_i) * c_in_ot + krec_ei * other_endosome_bound
+    d/dt(is_kidney) <- v2pi_ki - i2e_ki * c_in_ki - l_ki * (1 - s_i) * c_in_ki + krec_ei * kidney_endosome_bound
+    d/dt(is_liver) <- v2pi_li - i2e_li * c_in_li - l_li * (1 - s_i) * c_in_li + krec_ei * liver_endosome_bound + ktranslate * mrna_liver
+    d/dt(is_gut) <- v2pi_gi - i2e_gi * c_in_gi - l_gi * (1 - s_i) * c_in_gi + krec_ei * gut_endosome_bound
+    d/dt(is_pancreas) <- v2pi_pa - i2e_pa * c_in_pa - l_pa * (1 - s_i) * c_in_pa + krec_ei * pancreas_endosome_bound
+    d/dt(is_spleen) <- v2pi_sp - i2e_sp * c_in_sp - l_sp * (1 - s_i) * c_in_sp + krec_ei * spleen_endosome_bound
     d/dt(is_lnode) <- v2pi_ln - i2e_ln * c_in_ln + l_he * (1 - s_i) * c_in_he + l_lu * (1 - s_i) * c_in_lu + l_mu * (1 - s_i) * c_in_mu + l_sk * (1 - s_i) * c_in_sk + l_ad * (1 - s_i) * c_in_ad + l_bo * (1 - s_i) * c_in_bo + l_br * (1 - s_i) * c_in_br +
-      l_th * (1 - s_i) * c_in_th + l_ot * (1 - s_i) * c_in_ot + l_ki * (1 - s_i) * c_in_ki + l_li * (1 - s_i) * c_in_li + l_gi * (1 - s_i) * c_in_gi + l_pa * (1 - s_i) * c_in_pa + l_sp * (1 - s_i) * c_in_sp - l_to * c_in_ln + krec_ei * eb_lnode
-    d/dt(is_tumor) <- v2pi_ta - i2e_ta * c_in_ta + krec_ei * eb_tumor
+      l_th * (1 - s_i) * c_in_th + l_ot * (1 - s_i) * c_in_ot + l_ki * (1 - s_i) * c_in_ki + l_li * (1 - s_i) * c_in_li + l_gi * (1 - s_i) * c_in_gi + l_pa * (1 - s_i) * c_in_pa + l_sp * (1 - s_i) * c_in_sp - l_to * c_in_ln + krec_ei * lnode_endosome_bound
+    d/dt(is_tumor) <- v2pi_ta - i2e_ta * c_in_ta + krec_ei * tumor_endosome_bound
 
-    d/dt(eu_heart) <- v2e_he * c_va_he + i2e_he * c_in_he - kdeg * eu_heart - bind_ug_he
-    d/dt(eb_heart) <- bind_ug_he - k_recycling_fcrn * eb_heart
-    d/dt(fr_heart) <- -bind_pmol_he + k_recycling_fcrn * (eb_heart * 1000 / mw_kda)
-    d/dt(eu_lung) <- v2e_lu * c_va_lu + i2e_lu * c_in_lu - kdeg * eu_lung - bind_ug_lu
-    d/dt(eb_lung) <- bind_ug_lu - k_recycling_fcrn * eb_lung
-    d/dt(fr_lung) <- -bind_pmol_lu + k_recycling_fcrn * (eb_lung * 1000 / mw_kda)
-    d/dt(eu_muscle) <- v2e_mu * c_va_mu + i2e_mu * c_in_mu - kdeg * eu_muscle - bind_ug_mu
-    d/dt(eb_muscle) <- bind_ug_mu - k_recycling_fcrn * eb_muscle
-    d/dt(fr_muscle) <- -bind_pmol_mu + k_recycling_fcrn * (eb_muscle * 1000 / mw_kda)
-    d/dt(eu_skin) <- v2e_sk * c_va_sk + i2e_sk * c_in_sk - kdeg * eu_skin - bind_ug_sk
-    d/dt(eb_skin) <- bind_ug_sk - k_recycling_fcrn * eb_skin
-    d/dt(fr_skin) <- -bind_pmol_sk + k_recycling_fcrn * (eb_skin * 1000 / mw_kda)
-    d/dt(eu_adipose) <- v2e_ad * c_va_ad + i2e_ad * c_in_ad - kdeg * eu_adipose - bind_ug_ad
-    d/dt(eb_adipose) <- bind_ug_ad - k_recycling_fcrn * eb_adipose
-    d/dt(fr_adipose) <- -bind_pmol_ad + k_recycling_fcrn * (eb_adipose * 1000 / mw_kda)
-    d/dt(eu_bone) <- v2e_bo * c_va_bo + i2e_bo * c_in_bo - kdeg * eu_bone - bind_ug_bo
-    d/dt(eb_bone) <- bind_ug_bo - k_recycling_fcrn * eb_bone
-    d/dt(fr_bone) <- -bind_pmol_bo + k_recycling_fcrn * (eb_bone * 1000 / mw_kda)
-    d/dt(eu_brain) <- v2e_br * c_va_br + i2e_br * c_in_br - kdeg * eu_brain - bind_ug_br
-    d/dt(eb_brain) <- bind_ug_br - k_recycling_fcrn * eb_brain
-    d/dt(fr_brain) <- -bind_pmol_br + k_recycling_fcrn * (eb_brain * 1000 / mw_kda)
-    d/dt(eu_thymus) <- v2e_th * c_va_th + i2e_th * c_in_th - kdeg * eu_thymus - bind_ug_th
-    d/dt(eb_thymus) <- bind_ug_th - k_recycling_fcrn * eb_thymus
-    d/dt(fr_thymus) <- -bind_pmol_th + k_recycling_fcrn * (eb_thymus * 1000 / mw_kda)
-    d/dt(eu_other) <- v2e_ot * c_va_ot + i2e_ot * c_in_ot - kdeg * eu_other - bind_ug_ot
-    d/dt(eb_other) <- bind_ug_ot - k_recycling_fcrn * eb_other
-    d/dt(fr_other) <- -bind_pmol_ot + k_recycling_fcrn * (eb_other * 1000 / mw_kda)
-    d/dt(eu_kidney) <- v2e_ki * c_va_ki + i2e_ki * c_in_ki - kdeg * eu_kidney - bind_ug_ki
-    d/dt(eb_kidney) <- bind_ug_ki - k_recycling_fcrn * eb_kidney
-    d/dt(fr_kidney) <- -bind_pmol_ki + k_recycling_fcrn * (eb_kidney * 1000 / mw_kda)
-    d/dt(eu_liver) <- v2e_li * c_va_li + i2e_li * c_in_li - kdeg * eu_liver - bind_ug_li
-    d/dt(eb_liver) <- bind_ug_li - k_recycling_fcrn * eb_liver
-    d/dt(fr_liver) <- -bind_pmol_li + k_recycling_fcrn * (eb_liver * 1000 / mw_kda)
-    d/dt(eu_gut) <- v2e_gi * c_va_gi + i2e_gi * c_in_gi - kdeg * eu_gut - bind_ug_gi
-    d/dt(eb_gut) <- bind_ug_gi - k_recycling_fcrn * eb_gut
-    d/dt(fr_gut) <- -bind_pmol_gi + k_recycling_fcrn * (eb_gut * 1000 / mw_kda)
-    d/dt(eu_pancreas) <- v2e_pa * c_va_pa + i2e_pa * c_in_pa - kdeg * eu_pancreas - bind_ug_pa
-    d/dt(eb_pancreas) <- bind_ug_pa - k_recycling_fcrn * eb_pancreas
-    d/dt(fr_pancreas) <- -bind_pmol_pa + k_recycling_fcrn * (eb_pancreas * 1000 / mw_kda)
-    d/dt(eu_spleen) <- v2e_sp * c_va_sp + i2e_sp * c_in_sp - kdeg * eu_spleen - bind_ug_sp
-    d/dt(eb_spleen) <- bind_ug_sp - k_recycling_fcrn * eb_spleen
-    d/dt(fr_spleen) <- -bind_pmol_sp + k_recycling_fcrn * (eb_spleen * 1000 / mw_kda)
-    d/dt(eu_lnode) <- v2e_ln * c_va_ln + i2e_ln * c_in_ln - kdeg * eu_lnode - bind_ug_ln
-    d/dt(eb_lnode) <- bind_ug_ln - k_recycling_fcrn * eb_lnode
-    d/dt(fr_lnode) <- -bind_pmol_ln + k_recycling_fcrn * (eb_lnode * 1000 / mw_kda)
-    d/dt(eu_tumor) <- v2e_ta * c_va_ta + i2e_ta * c_in_ta - kdeg * eu_tumor - bind_ug_ta
-    d/dt(eb_tumor) <- bind_ug_ta - k_recycling_fcrn * eb_tumor
-    d/dt(fr_tumor) <- -bind_pmol_ta + k_recycling_fcrn * (eb_tumor * 1000 / mw_kda)
+    d/dt(heart_endosome_unbound) <- v2e_he * c_va_he + i2e_he * c_in_he - kdeg * heart_endosome_unbound - bind_ug_he
+    d/dt(heart_endosome_bound) <- bind_ug_he - k_recycling_fcrn * heart_endosome_bound
+    d/dt(heart_fcrn_unbound) <- -bind_pmol_he + k_recycling_fcrn * (heart_endosome_bound * 1000 / mw_kda)
+    d/dt(lung_endosome_unbound) <- v2e_lu * c_va_lu + i2e_lu * c_in_lu - kdeg * lung_endosome_unbound - bind_ug_lu
+    d/dt(lung_endosome_bound) <- bind_ug_lu - k_recycling_fcrn * lung_endosome_bound
+    d/dt(lung_fcrn_unbound) <- -bind_pmol_lu + k_recycling_fcrn * (lung_endosome_bound * 1000 / mw_kda)
+    d/dt(muscle_endosome_unbound) <- v2e_mu * c_va_mu + i2e_mu * c_in_mu - kdeg * muscle_endosome_unbound - bind_ug_mu
+    d/dt(muscle_endosome_bound) <- bind_ug_mu - k_recycling_fcrn * muscle_endosome_bound
+    d/dt(muscle_fcrn_unbound) <- -bind_pmol_mu + k_recycling_fcrn * (muscle_endosome_bound * 1000 / mw_kda)
+    d/dt(skin_endosome_unbound) <- v2e_sk * c_va_sk + i2e_sk * c_in_sk - kdeg * skin_endosome_unbound - bind_ug_sk
+    d/dt(skin_endosome_bound) <- bind_ug_sk - k_recycling_fcrn * skin_endosome_bound
+    d/dt(skin_fcrn_unbound) <- -bind_pmol_sk + k_recycling_fcrn * (skin_endosome_bound * 1000 / mw_kda)
+    d/dt(adipose_endosome_unbound) <- v2e_ad * c_va_ad + i2e_ad * c_in_ad - kdeg * adipose_endosome_unbound - bind_ug_ad
+    d/dt(adipose_endosome_bound) <- bind_ug_ad - k_recycling_fcrn * adipose_endosome_bound
+    d/dt(adipose_fcrn_unbound) <- -bind_pmol_ad + k_recycling_fcrn * (adipose_endosome_bound * 1000 / mw_kda)
+    d/dt(bone_endosome_unbound) <- v2e_bo * c_va_bo + i2e_bo * c_in_bo - kdeg * bone_endosome_unbound - bind_ug_bo
+    d/dt(bone_endosome_bound) <- bind_ug_bo - k_recycling_fcrn * bone_endosome_bound
+    d/dt(bone_fcrn_unbound) <- -bind_pmol_bo + k_recycling_fcrn * (bone_endosome_bound * 1000 / mw_kda)
+    d/dt(brain_endosome_unbound) <- v2e_br * c_va_br + i2e_br * c_in_br - kdeg * brain_endosome_unbound - bind_ug_br
+    d/dt(brain_endosome_bound) <- bind_ug_br - k_recycling_fcrn * brain_endosome_bound
+    d/dt(brain_fcrn_unbound) <- -bind_pmol_br + k_recycling_fcrn * (brain_endosome_bound * 1000 / mw_kda)
+    d/dt(thymus_endosome_unbound) <- v2e_th * c_va_th + i2e_th * c_in_th - kdeg * thymus_endosome_unbound - bind_ug_th
+    d/dt(thymus_endosome_bound) <- bind_ug_th - k_recycling_fcrn * thymus_endosome_bound
+    d/dt(thymus_fcrn_unbound) <- -bind_pmol_th + k_recycling_fcrn * (thymus_endosome_bound * 1000 / mw_kda)
+    d/dt(other_endosome_unbound) <- v2e_ot * c_va_ot + i2e_ot * c_in_ot - kdeg * other_endosome_unbound - bind_ug_ot
+    d/dt(other_endosome_bound) <- bind_ug_ot - k_recycling_fcrn * other_endosome_bound
+    d/dt(other_fcrn_unbound) <- -bind_pmol_ot + k_recycling_fcrn * (other_endosome_bound * 1000 / mw_kda)
+    d/dt(kidney_endosome_unbound) <- v2e_ki * c_va_ki + i2e_ki * c_in_ki - kdeg * kidney_endosome_unbound - bind_ug_ki
+    d/dt(kidney_endosome_bound) <- bind_ug_ki - k_recycling_fcrn * kidney_endosome_bound
+    d/dt(kidney_fcrn_unbound) <- -bind_pmol_ki + k_recycling_fcrn * (kidney_endosome_bound * 1000 / mw_kda)
+    d/dt(liver_endosome_unbound) <- v2e_li * c_va_li + i2e_li * c_in_li - kdeg * liver_endosome_unbound - bind_ug_li
+    d/dt(liver_endosome_bound) <- bind_ug_li - k_recycling_fcrn * liver_endosome_bound
+    d/dt(liver_fcrn_unbound) <- -bind_pmol_li + k_recycling_fcrn * (liver_endosome_bound * 1000 / mw_kda)
+    d/dt(gut_endosome_unbound) <- v2e_gi * c_va_gi + i2e_gi * c_in_gi - kdeg * gut_endosome_unbound - bind_ug_gi
+    d/dt(gut_endosome_bound) <- bind_ug_gi - k_recycling_fcrn * gut_endosome_bound
+    d/dt(gut_fcrn_unbound) <- -bind_pmol_gi + k_recycling_fcrn * (gut_endosome_bound * 1000 / mw_kda)
+    d/dt(pancreas_endosome_unbound) <- v2e_pa * c_va_pa + i2e_pa * c_in_pa - kdeg * pancreas_endosome_unbound - bind_ug_pa
+    d/dt(pancreas_endosome_bound) <- bind_ug_pa - k_recycling_fcrn * pancreas_endosome_bound
+    d/dt(pancreas_fcrn_unbound) <- -bind_pmol_pa + k_recycling_fcrn * (pancreas_endosome_bound * 1000 / mw_kda)
+    d/dt(spleen_endosome_unbound) <- v2e_sp * c_va_sp + i2e_sp * c_in_sp - kdeg * spleen_endosome_unbound - bind_ug_sp
+    d/dt(spleen_endosome_bound) <- bind_ug_sp - k_recycling_fcrn * spleen_endosome_bound
+    d/dt(spleen_fcrn_unbound) <- -bind_pmol_sp + k_recycling_fcrn * (spleen_endosome_bound * 1000 / mw_kda)
+    d/dt(lnode_endosome_unbound) <- v2e_ln * c_va_ln + i2e_ln * c_in_ln - kdeg * lnode_endosome_unbound - bind_ug_ln
+    d/dt(lnode_endosome_bound) <- bind_ug_ln - k_recycling_fcrn * lnode_endosome_bound
+    d/dt(lnode_fcrn_unbound) <- -bind_pmol_ln + k_recycling_fcrn * (lnode_endosome_bound * 1000 / mw_kda)
+    d/dt(tumor_endosome_unbound) <- v2e_ta * c_va_ta + i2e_ta * c_in_ta - kdeg * tumor_endosome_unbound - bind_ug_ta
+    d/dt(tumor_endosome_bound) <- bind_ug_ta - k_recycling_fcrn * tumor_endosome_bound
+    d/dt(tumor_fcrn_unbound) <- -bind_pmol_ta + k_recycling_fcrn * (tumor_endosome_bound * 1000 / mw_kda)
 
-    fr_heart(0) <- fcrn_nM * v_en_he
-    fr_lung(0) <- fcrn_nM * v_en_lu
-    fr_muscle(0) <- fcrn_nM * v_en_mu
-    fr_skin(0) <- fcrn_nM * v_en_sk
-    fr_adipose(0) <- fcrn_nM * v_en_ad
-    fr_bone(0) <- fcrn_nM * v_en_bo
-    fr_brain(0) <- fcrn_nM * v_en_br
-    fr_thymus(0) <- fcrn_nM * v_en_th
-    fr_other(0) <- fcrn_nM * v_en_ot
-    fr_kidney(0) <- fcrn_nM * v_en_ki
-    fr_liver(0) <- fcrn_nM * v_en_li
-    fr_gut(0) <- fcrn_nM * v_en_gi
-    fr_pancreas(0) <- fcrn_nM * v_en_pa
-    fr_spleen(0) <- fcrn_nM * v_en_sp
-    fr_lnode(0) <- fcrn_nM * v_en_ln
-    fr_tumor(0) <- fcrn_nM * v_en_ta
+    heart_fcrn_unbound(0) <- fcrn_nM * v_en_he
+    lung_fcrn_unbound(0) <- fcrn_nM * v_en_lu
+    muscle_fcrn_unbound(0) <- fcrn_nM * v_en_mu
+    skin_fcrn_unbound(0) <- fcrn_nM * v_en_sk
+    adipose_fcrn_unbound(0) <- fcrn_nM * v_en_ad
+    bone_fcrn_unbound(0) <- fcrn_nM * v_en_bo
+    brain_fcrn_unbound(0) <- fcrn_nM * v_en_br
+    thymus_fcrn_unbound(0) <- fcrn_nM * v_en_th
+    other_fcrn_unbound(0) <- fcrn_nM * v_en_ot
+    kidney_fcrn_unbound(0) <- fcrn_nM * v_en_ki
+    liver_fcrn_unbound(0) <- fcrn_nM * v_en_li
+    gut_fcrn_unbound(0) <- fcrn_nM * v_en_gi
+    pancreas_fcrn_unbound(0) <- fcrn_nM * v_en_pa
+    spleen_fcrn_unbound(0) <- fcrn_nM * v_en_sp
+    lnode_fcrn_unbound(0) <- fcrn_nM * v_en_ln
+    tumor_fcrn_unbound(0) <- fcrn_nM * v_en_ta
 
     # === 4. LNP-mRNA trafficking and hepatic translation (Equations 1-6, Nc = 6) ===
     d/dt(lnp_blood) <- -(ktransfer + kchain) * lnp_blood + kchain * lnp_other6

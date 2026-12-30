@@ -301,7 +301,7 @@ one-log10 reduction of the initial load).
 idx <- seq(0, 600, 1)
 fauc_curve <- as.data.frame(rxode2::rxSolve(
   rxode2::rxode2(rxode2::zeroRe(readModelDb("Ronaghinia_2021_tylosin_faucmic"))),
-  data.frame(id = seq_along(idx), time = 0, evid = 0, AUCU_TYLOSIN = idx * 0.25, MIC = 0.25)
+  data.frame(id = seq_along(idx), time = 0, evid = 0, AUC_TYLOSIN_UNBOUND = idx * 0.25, MIC = 0.25)
 ))
 plot_df <- data.frame(index = idx, E = fauc_curve$log10_auc_cfu)
 ggplot(plot_df, aes(index, E)) +

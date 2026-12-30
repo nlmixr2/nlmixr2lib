@@ -391,8 +391,8 @@ stopifnot(max(abs(lin_ratio / lin_ratio[1] - 1)) < 1e-6)
 # 2. Endosomal FcRn conservation in pembrolizumab and trastuzumab
 check_fcrn_conservation <- function(mod, mw_kda) {
   s <- solve_single(mod, "plasma", dose_ug(10), c(0, 1, 24, 168))
-  fcrn_init_li <- s$fr_liver[s$time == 0]
-  fcrn_tot_li <- s$fr_liver + s$eb_liver * 1000.0 / mw_kda
+  fcrn_init_li <- s$liver_fcrn_unbound[s$time == 0]
+  fcrn_tot_li <- s$liver_fcrn_unbound + s$liver_endosome_bound * 1000.0 / mw_kda
   max(abs(fcrn_tot_li / fcrn_init_li - 1))
 }
 err_pembro <- check_fcrn_conservation(mods[["Campanile_2026_pembrolizumab_mouse_pbpk"]], 146.195918)

@@ -1,5 +1,5 @@
 names:
-- AUCU_CETUXIMAB
+- AUC_CETUXIMAB_UNBOUND
 type: continuous
 scope: specific
 units: ug*h/mL
@@ -12,12 +12,15 @@ description: 'Unbound cetuximab serum area under the concentration-time curve pe
   equal the mouse twice-weekly value, which matched published clinical AUCs. Cetuximab
   is an IgG1 anti-EGFR antibody with no significant plasma protein binding, so the
   unbound fraction is taken as 1 and the unbound and total values coincide. Units:
-  document per-model via `covariateData[[AUCU_CETUXIMAB]]$units`.'
+  document per-model via `covariateData[[AUC_CETUXIMAB_UNBOUND]]$units`.'
+source_aliases:
+- alias: AUCU_CETUXIMAB
+  note: Earlier spelling of `AUC_CETUXIMAB_UNBOUND`.
 example_models: Baaz_2022_cetuximab_encorafenib_mouse.R
-notes: 'Reference: enters linearly, `kdrug_cetuximab * AUCU_CETUXIMAB`, and through
-  the cetuximab-encorafenib interaction term `kdrug_cetuximab_encorafenib * AUCU_CETUXIMAB
-  * AUCU_ENCORAFENIB`; set to 0 for vehicle and encorafenib-only records. Specific
-  scope. Member of the `AUCU_<DRUG>` family (`AUCU_VALE`), with the unboundness marked
+notes: 'Reference: enters linearly, `kdrug_cetuximab * AUC_CETUXIMAB_UNBOUND`, and through
+  the cetuximab-encorafenib interaction term `kdrug_cetuximab_encorafenib * AUC_CETUXIMAB_UNBOUND
+  * AUC_ENCORAFENIB_UNBOUND`; set to 0 for vehicle and encorafenib-only records. Specific
+  scope. Member of the `AUCU_<DRUG>` family (`AUC_VALE_UNBOUND`), with the unboundness marked
   in the stem. Do not feed a true average concentration (AUC / 24 h): the Baaz 2022
   potencies would then be mis-scaled by a factor of 24.'
 gloss: canonical for unbound cetuximab daily AUC used as a constant tumor-growth-inhibition

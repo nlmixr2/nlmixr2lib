@@ -321,10 +321,10 @@ cat(sprintf("Ratio (coinf / mono half-time) = %.2f (paper text: 'more than 4 tim
 | Reference-case pre-ART z (Ukraine, 4.3 y)  | -2.42 (Table 2 Int)      | `r round(int_pop, 3)` |
 | Reference-case long-term z (Ukraine, 4.3 y) | -1.07 (Table 2 Asy)     | `r round(asy_pop, 3)` |
 | Mono recovery rate c                  | 1.55 /year (paper text)  | `r round(krec_pop, 3)` |
-| Coinf recovery rate c                 | 0.357 /year (paper text) | `r round(krec_pop * (1 + cov_hcv_pos_krec), 3)` |
+| Coinf recovery rate c                 | 0.357 /year (paper text) | `r round(krec_pop * (1 + cov_hcv_pos_k_recovery_cd4), 3)` |
 | Mono half-recovery time               | ~0.45 year (5 months)    | `r round(log(2)/krec_pop, 3)` |
-| Coinf half-recovery time              | ~2 years                 | `r round(log(2)/(krec_pop * (1 + cov_hcv_pos_krec)), 3)` |
-| Ratio coinf/mono half-time            | "more than 4 times"      | `r round(log(2)/(krec_pop*(1+cov_hcv_pos_krec)) / (log(2)/krec_pop), 2)` |
+| Coinf half-recovery time              | ~2 years                 | `r round(log(2)/(krec_pop * (1 + cov_hcv_pos_k_recovery_cd4)), 3)` |
+| Ratio coinf/mono half-time            | "more than 4 times"      | `r round(log(2)/(krec_pop*(1+cov_hcv_pos_k_recovery_cd4)) / (log(2)/krec_pop), 2)` |
 | Long-term z drop per year of age      | -0.11 per year           | -0.11 |
 | Pre-ART z drop per year of age        | -0.29 per year (Table 2) | -0.29 |
 

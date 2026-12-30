@@ -1,5 +1,5 @@
 names:
-- PRED_CMAX_FREE
+- PRED_CMAX_UNBOUND
 type: continuous
 scope: specific
 units: nmol/L
@@ -9,8 +9,11 @@ description: Maximum free (unbound, ultrafiltrable) plasma prednisolone concentr
   to alter the primary drug's PK via membrane-permeability or fluid-balance effects.
   Time-fixed per subject in the source paper (one Cmax value per subject, derived
   from limited-sampling concentrations).
+source_aliases:
+- alias: PRED_CMAX_FREE
+  note: Earlier spelling of `PRED_CMAX_UNBOUND`.
 example_models: Bergmann_2014_tacrolimus.R
-notes: 'Reference: used in centred-deviation form `(1 + e * (PRED_CMAX_FREE - ref))`.
+notes: 'Reference: used in centred-deviation form `(1 + e * (PRED_CMAX_UNBOUND - ref))`.
   Reference value observed: 155.5 nmol/L (Bergmann 2014 study median). Specific scope
   because the value is intrinsically tied to a particular co-medication (oral prednisolone)
   and a particular reference population (kidney transplant recipients on a tapering
@@ -18,11 +21,11 @@ notes: 'Reference: used in centred-deviation form `(1 + e * (PRED_CMAX_FREE - re
   a covariate on a different primary drug should reuse this canonical; if a future
   model uses a different prednisolone exposure metric (e.g., `PRED_AUC0_12_FREE` for
   free AUC 0-12 h, or `PRED_CMAX_TOTAL` for total Cmax), register parallel canonicals
-  rather than overload `PRED_CMAX_FREE`. The source-paper Cmax is derived from limited-sampling
+  rather than overload `PRED_CMAX_UNBOUND`. The source-paper Cmax is derived from limited-sampling
   concentrations at 1 / 2 / 4 hours postdose per Bergmann 2014 Methods (validated
   against earlier full-profile data from the same cohort). Distinct from `CAV` (average
   concentration of the modelled drug) and `CP_MGL` (instantaneous concentration of
-  the modelled drug as a time-varying PD driver) -- `PRED_CMAX_FREE` is the maximum
+  the modelled drug as a time-varying PD driver) -- `PRED_CMAX_UNBOUND` is the maximum
   concentration of a co-medication, used as a per-subject covariate.'
 gloss: canonical for free prednisolone Cmax co-medication exposure
 section: Drug exposure metrics

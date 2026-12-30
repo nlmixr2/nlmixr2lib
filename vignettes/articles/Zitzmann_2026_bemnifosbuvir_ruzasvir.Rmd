@@ -235,7 +235,7 @@ params_ind <- ind |>
     lrbase = log(10^log10V0),
     ldelta = log(delta),
     lkel_virus = log(c),
-    ltlag_effect = log(tlag_effect),
+    ltlag_effect = log(tau),
     logiteps_alpha = qlogis(eps_alpha),
     logiteps_s = qlogis(eps_s),
     lkappa = log(kappa),

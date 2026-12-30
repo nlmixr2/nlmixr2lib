@@ -1,5 +1,5 @@
 Baaz_2022_cetuximab_encorafenib_mouse <- function() {
-  description <- "Preclinical (mouse, colorectal cancer patient-derived xenografts). Baaz 2022 tumor growth inhibition model for cetuximab, encorafenib and their combination in colorectal cancer PDXs (Gao 2015 PDX panel). Exponential net tumor growth with linear drug-kill terms driven by constant unbound daily exposure (AUCU_CETUXIMAB, AUCU_ENCORAFENIB) and a cetuximab x encorafenib interaction term; encorafenib alone has no effect (potency fixed to 0). Log-normal IIV on the net growth rate and the initial tumor volume; proportional residual error (magnitude not reported)."
+  description <- "Preclinical (mouse, colorectal cancer patient-derived xenografts). Baaz 2022 tumor growth inhibition model for cetuximab, encorafenib and their combination in colorectal cancer PDXs (Gao 2015 PDX panel). Exponential net tumor growth with linear drug-kill terms driven by constant unbound daily exposure (AUC_CETUXIMAB_UNBOUND, AUC_ENCORAFENIB_UNBOUND) and a cetuximab x encorafenib interaction term; encorafenib alone has no effect (potency fixed to 0). Log-normal IIV on the net growth rate and the initial tumor volume; proportional residual error (magnitude not reported)."
   reference <- "Baaz M, Cardilin T, Lignet F, Jirstrand M. Optimized scaling of translational factors in oncology: from xenografts to RECIST. Cancer Chemother Pharmacol. 2022;90(3):239-250. doi:10.1007/s00280-022-04458-8"
   vignette <- "Baaz_2022_xenograft_tgi_translation"
   paper_specific_parameters <- c(
@@ -25,7 +25,7 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
   )
 
   covariateData <- list(
-    AUCU_CETUXIMAB = list(
+    AUC_CETUXIMAB_UNBOUND = list(
       description = "Unbound cetuximab daily AUC (unbound fraction taken as 1), held constant over the treatment period",
       units = "ug*h/mL",
       type = "continuous",
@@ -36,7 +36,7 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
       ),
       source_name = "Cavg,u (C_Cetu)"
     ),
-    AUCU_ENCORAFENIB = list(
+    AUC_ENCORAFENIB_UNBOUND = list(
       description = "Unbound encorafenib daily AUC, held constant over the treatment period",
       units = "ug*h/mL",
       type = "continuous",
@@ -88,8 +88,8 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
     kdrug_cetuximab_encorafenib <- exp(lkdrug_cetuximab_encorafenib)
 
     # Eq. 3: dV/dt = (kng - a_i C_i - a_j C_j - gamma_ij C_i C_j) V
-    kkill <- kdrug_cetuximab * AUCU_CETUXIMAB + kdrug_encorafenib * AUCU_ENCORAFENIB +
-      kdrug_cetuximab_encorafenib * AUCU_CETUXIMAB * AUCU_ENCORAFENIB
+    kkill <- kdrug_cetuximab * AUC_CETUXIMAB_UNBOUND + kdrug_encorafenib * AUC_ENCORAFENIB_UNBOUND +
+      kdrug_cetuximab_encorafenib * AUC_CETUXIMAB_UNBOUND * AUC_ENCORAFENIB_UNBOUND
     d/dt(tumor) <- (p - kkill) * tumor
     tumor(0) <- rbase
 

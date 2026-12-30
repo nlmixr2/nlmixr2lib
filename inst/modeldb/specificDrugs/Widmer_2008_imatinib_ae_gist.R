@@ -28,17 +28,17 @@ Widmer_2008_imatinib_ae_gist <- function() {
   vignette <- "Widmer_2008_imatinib_exposure_response"
   units <- list(
     time = "n/a (static per-sample concentration-effect regression; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUCU_IMATINIB covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_IMATINIB_UNBOUND covariate column)",
     concentration = "ae_count (ordinal side-effect score; rxode2 category k is score k - 1, category 4 is 3 or more side effects); p0-p3 are the per-score probabilities"
   )
 
   covariateData <- list(
-    AUCU_IMATINIB = list(
+    AUC_IMATINIB_UNBOUND = list(
       description = "Steady-state unbound imatinib AUC over the dosing interval at the time of the sample, dose / CLu from individual post hoc Bayesian estimates",
       units = "ug*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Widmer 2008 Methods ('Assessment of imatinib exposure'): AUC defined as Dose/CL over the dosing interval, CL being the individual post hoc estimate; free parameters estimated with the AGP-binding PK model of Widmer 2006. Enters as log2(AUCU_IMATINIB / 500): the odds ratio is per doubling (Table 2 footnote, 'PK parameters expressed as log2 values') and 500 ug*h/L is the centring value chosen by the maintainers. The digitised Figure 1 lower-left scatter (193 GIST samples) has median 550 ug*h/L and 5th-95th percentile 270-824 ug*h/L.",
+      notes = "Widmer 2008 Methods ('Assessment of imatinib exposure'): AUC defined as Dose/CL over the dosing interval, CL being the individual post hoc estimate; free parameters estimated with the AGP-binding PK model of Widmer 2006. Enters as log2(AUC_IMATINIB_UNBOUND / 500): the odds ratio is per doubling (Table 2 footnote, 'PK parameters expressed as log2 values') and 500 ug*h/L is the centring value chosen by the maintainers. The digitised Figure 1 lower-left scatter (193 GIST samples) has median 550 ug*h/L and 5th-95th percentile 270-824 ug*h/L.",
       source_name = "AUCu"
     )
   )
@@ -89,7 +89,7 @@ Widmer_2008_imatinib_ae_gist <- function() {
 
   model({
     # Log2 exposure centred at 500 ug*h/L; the odds ratio is per doubling.
-    lauc <- log2(AUCU_IMATINIB / 500)
+    lauc <- log2(AUC_IMATINIB_UNBOUND / 500)
     drug <- cov_auc_imatinib_unbound_ae_count * lauc
 
     # Cumulative probabilities P(score <= m).

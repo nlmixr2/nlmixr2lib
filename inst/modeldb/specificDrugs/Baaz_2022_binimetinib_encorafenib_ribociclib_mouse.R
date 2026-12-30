@@ -1,5 +1,5 @@
 Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
-  description <- "Preclinical (mouse, cutaneous melanoma patient-derived xenografts). Baaz 2022 tumor growth inhibition model for binimetinib, encorafenib, ribociclib and the binimetinib + encorafenib and binimetinib + ribociclib combinations in cutaneous melanoma PDXs (Gao 2015 PDX panel). Exponential net tumor growth with additive linear drug-kill terms driven by constant unbound exposure (CMAXU_BINIMETINIB, AUCU_ENCORAFENIB, AUCU_RIBOCICLIB); the encorafenib effect applies to BRAF-mutant PDXs only (TUM_BRAF_MUT) and no interaction term was needed. Log-normal IIV on the net growth rate, the initial tumor volume and the binimetinib potency; proportional residual error (magnitude not reported)."
+  description <- "Preclinical (mouse, cutaneous melanoma patient-derived xenografts). Baaz 2022 tumor growth inhibition model for binimetinib, encorafenib, ribociclib and the binimetinib + encorafenib and binimetinib + ribociclib combinations in cutaneous melanoma PDXs (Gao 2015 PDX panel). Exponential net tumor growth with additive linear drug-kill terms driven by constant unbound exposure (CMAX_BINIMETINIB_UNBOUND, AUC_ENCORAFENIB_UNBOUND, AUC_RIBOCICLIB_UNBOUND); the encorafenib effect applies to BRAF-mutant PDXs only (TUM_BRAF_MUT) and no interaction term was needed. Log-normal IIV on the net growth rate, the initial tumor volume and the binimetinib potency; proportional residual error (magnitude not reported)."
   reference <- "Baaz M, Cardilin T, Lignet F, Jirstrand M. Optimized scaling of translational factors in oncology: from xenografts to RECIST. Cancer Chemother Pharmacol. 2022;90(3):239-250. doi:10.1007/s00280-022-04458-8"
   vignette <- "Baaz_2022_xenograft_tgi_translation"
   paper_specific_parameters <- c(
@@ -11,7 +11,7 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
   units <- list(
     time = "day",
     dosing = "(none; exposure-driven)",
-    concentration = "ug*h/mL (unbound daily AUC); ug/mL for CMAXU_BINIMETINIB",
+    concentration = "ug*h/mL (unbound daily AUC); ug/mL for CMAX_BINIMETINIB_UNBOUND",
     tumor = "mm^3"
   )
 
@@ -25,7 +25,7 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
   )
 
   covariateData <- list(
-    CMAXU_BINIMETINIB = list(
+    CMAX_BINIMETINIB_UNBOUND = list(
       description = "Unbound binimetinib peak plasma concentration, held constant over the treatment period",
       units = "ug/mL",
       type = "continuous",
@@ -36,7 +36,7 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
       ),
       source_name = "Cmax,u (C_Bini)"
     ),
-    AUCU_ENCORAFENIB = list(
+    AUC_ENCORAFENIB_UNBOUND = list(
       description = "Unbound encorafenib daily AUC, held constant over the treatment period",
       units = "ug*h/mL",
       type = "continuous",
@@ -47,7 +47,7 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
       ),
       source_name = "Cavg,u (C_Enco)"
     ),
-    AUCU_RIBOCICLIB = list(
+    AUC_RIBOCICLIB_UNBOUND = list(
       description = "Unbound ribociclib daily AUC, held constant over the treatment period",
       units = "ug*h/mL",
       type = "continuous",
@@ -110,8 +110,8 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
 
     # Eqs 2-3 with no interaction term (Results: only the cetuximab +
     # encorafenib CRC model required one).
-    kkill <- kdrug_encorafenib * TUM_BRAF_MUT * AUCU_ENCORAFENIB +
-      kdrug_ribociclib * AUCU_RIBOCICLIB + kdrug_binimetinib * CMAXU_BINIMETINIB
+    kkill <- kdrug_encorafenib * TUM_BRAF_MUT * AUC_ENCORAFENIB_UNBOUND +
+      kdrug_ribociclib * AUC_RIBOCICLIB_UNBOUND + kdrug_binimetinib * CMAX_BINIMETINIB_UNBOUND
     d/dt(tumor) <- (p - kkill) * tumor
     tumor(0) <- rbase
 

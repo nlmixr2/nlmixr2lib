@@ -1,5 +1,5 @@
 names:
-- CU_DABIGATRAN_UM
+- CONC_DABIGATRAN_UNBOUND_UM
 type: continuous
 scope: specific
 units: umol/L
@@ -9,11 +9,14 @@ description: 'Time-varying unbound sum dabigatran plasma concentration: unbound 
   covariate supplied by the user because the source''s PK layer (a PK-Sim / MoBi whole-body
   PBPK model) is not reproducible in nlmixr2lib. Units: dabigatran MW 471.5 g/mol,
   so 1 umol/L = 471.5 ng/mL; divide an unbound concentration in ng/mL by 471.5.'
+source_aliases:
+- alias: CU_DABIGATRAN_UM
+  note: Earlier spelling of `CONC_DABIGATRAN_UNBOUND_UM`.
 example_models: Fuhr_2020_dabigatran.R
 notes: 'Reference: 0 when no dabigatran is present (every coagulation time then returns
   its baseline). The founding fit spans 0 to about 0.47 umol/L (0 to about 220 ng/mL;
   Fuhr 2020 Figure 6). Specific scope; dabigatran-specific. A family-conforming sibling
-  of `CU_ASP8232`, whose Notes prescribe a drug-specific `CU_<DRUG>` canonical for
+  of `CONC_ASP8232_UNBOUND`, whose Notes prescribe a drug-specific `CU_<DRUG>` canonical for
   this pattern; the `_UM` unit suffix follows the `CP_<DRUG>_<UNITS>` convention (`CP_RIF_UM`,
   `CP_GDC_UM`). **Unbound, not total**: dabigatran plasma protein binding is about
   35% (fu about 0.65, Fuhr 2020 Introduction), so supplying a total concentration

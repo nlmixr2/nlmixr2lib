@@ -8,10 +8,10 @@ Inoue_2025_valemetostat_dose_interruption <- function() {
     "term> + x'b1 + x'b2 * zE), where x is the baseline covariate vector, ",
     "b1 are covariate effects on the logit intercept and b2 are covariate ",
     "effects on the exposure slope (supplementary Table S10). The ",
-    "exposure term is linear in the standardized exposure zE = (CSSU_VALE ",
+    "exposure term is linear in the standardized exposure zE = (CSS_VALE_UNBOUND ",
     "- 17.7) / 13.7 ng/mL. Continuous covariates enter centred and ",
     "scaled; binary covariates enter raw. There is no PK layer and no ",
-    "ODE: the individual exposure metric is supplied as the CSSU_VALE ",
+    "ODE: the individual exposure metric is supplied as the CSS_VALE_UNBOUND ",
     "data column, computed by the companion population PK model ",
     "Inoue_2025_valemetostat.R from each patient actual dosing history. ",
     "No between-subject random effect and no residual error are estimated ",
@@ -30,12 +30,12 @@ Inoue_2025_valemetostat_dose_interruption <- function() {
   vignette <- "Inoue_2025_valemetostat_ptcl"
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the CSSU_VALE covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the CSS_VALE_UNBOUND covariate column)",
     concentration = "prob_dose_interruption (probability of dose interruption due to a TEAE, 0-1; also logit_dose_interruption)"
   )
 
   covariateData <- list(
-    CSSU_VALE = list(
+    CSS_VALE_UNBOUND = list(
       description = "Unbound (free) valemetostat average plasma concentration over the on-treatment window up to the endpoint event (the paper Cavgtte). Supplied as data: this model has no PK layer, and the source analysis computed it from each patient post hoc parameters, actual dosing records and concomitant medications using the companion population PK model, so it reflects dose reductions and interruptions.",
       units = "ng/mL",
       type = "continuous",
@@ -316,7 +316,7 @@ Inoue_2025_valemetostat_dose_interruption <- function() {
 
   model({
     # ----- Centre and scale the continuous predictors -----
-    zexpo <- (CSSU_VALE - 17.7) / 13.7
+    zexpo <- (CSS_VALE_UNBOUND - 17.7) / 13.7
     zage <- (AGE - 69) / 11.85
     zwt <- (WT - 71) / 15.57
     zaag <- (AAG - 110) / 62.16

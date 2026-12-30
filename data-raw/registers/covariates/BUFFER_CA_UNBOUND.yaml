@@ -1,5 +1,5 @@
 names:
-- BUFFER_CA_FREE
+- BUFFER_CA_UNBOUND
 type: binary
 scope: general
 units: (binary)
@@ -20,6 +20,9 @@ reference_category: '`0` = standard Ca2+-containing buffer (tight junctions inta
   selects between `d/dt(buffer) <- clbl * ctCells + kflux * bile -...` with a separate
   accumulating `bile` state (level 0) and `d/dt(buffer) <- (clbl + clbile) * ctCells
   -...` with `bile` held at zero (level 1).'
+source_aliases:
+- alias: BUFFER_CA_FREE
+  note: Earlier spelling of `BUFFER_CA_UNBOUND`.
 example_models: Guo_2016_taurocholate_schh.R
 notes: General scope because the paired standard-versus-calcium-free incubation is
   the defining design of the sandwich-cultured hepatocyte biliary-clearance assay

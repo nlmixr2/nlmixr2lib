@@ -1,5 +1,5 @@
 names:
-- CU_ESOMEPRAZOLE_UM
+- CONC_ESOMEPRAZOLE_UNBOUND_UM
 type: continuous
 scope: specific
 units: umol/L
@@ -13,6 +13,8 @@ description: 'Time-varying unbound plasma concentration of the proton-pump inhib
   g/mol, so 1 umol/L = 345.42 ng/mL; multiply an unbound concentration in ng/mL by
   1/345.42 to obtain umol/L.'
 source_aliases:
+- alias: CU_ESOMEPRAZOLE_UM
+  note: Earlier spelling of `CONC_ESOMEPRAZOLE_UNBOUND_UM`.
 - alias: Cp
   note: '`Cp` (unbound) -- Kim 2022 Results 3.2 and Figure 1E (''incorporated the
     unbound plasma concentration from the Simcyp PBPK model''; the esomeprazole PD
@@ -25,7 +27,7 @@ notes: 'Reference: enters a sigmoid-Imax inhibition term `1 - Imax * Cu / (IC50 
   Reference magnitude: the founding paper reports a literature esomeprazole typical
   Cmax of 1220 ng/mL (3.53 umol/L total) after 40 mg once daily (Sostek 2003); the
   unbound driver is roughly 3% of that at fu about 0.03. Specific scope; esomeprazole-specific.
-  A family-conforming sibling of `CU_DABIGATRAN_UM` / `CU_ASP8232`, whose Notes prescribe
+  A family-conforming sibling of `CONC_DABIGATRAN_UNBOUND_UM` / `CONC_ASP8232_UNBOUND`, whose Notes prescribe
   a drug-specific `CU_<DRUG>` canonical for the pattern of a PD-only model that inherits
   its PK from a companion source as an external unbound-concentration column; the
   `_UM` unit suffix follows the `CP_<DRUG>_<UNITS>` convention. **Unbound, not total.**

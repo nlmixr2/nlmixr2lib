@@ -1,5 +1,5 @@
 names:
-- CMAXU_BINIMETINIB
+- CMAX_BINIMETINIB_UNBOUND
 type: continuous
 scope: specific
 units: ug/mL
@@ -12,9 +12,12 @@ description: 'Unbound binimetinib maximum plasma concentration, carried as a con
   the human total Cmax (about 0.6-0.7 ug/mL at 45 mg twice daily, steady state) came
   from the COLUMBUS trial. The unbound fractions were 0.015 (mouse, assumed by analogy
   with cobimetinib) and 0.03 (human). Binimetinib is an oral MEK1/2 inhibitor. Units:
-  document per-model via `covariateData[[CMAXU_BINIMETINIB]]$units`.'
+  document per-model via `covariateData[[CMAX_BINIMETINIB_UNBOUND]]$units`.'
+source_aliases:
+- alias: CMAXU_BINIMETINIB
+  note: Earlier spelling of `CMAX_BINIMETINIB_UNBOUND`.
 example_models: Baaz_2022_binimetinib_encorafenib_ribociclib_mouse.R
-notes: 'Reference: enters linearly, `kdrug_binimetinib * CMAXU_BINIMETINIB`; set to
+notes: 'Reference: enters linearly, `kdrug_binimetinib * CMAX_BINIMETINIB_UNBOUND`; set to
   0 for records without binimetinib. Baaz 2022 Table 1 values: 0.02 ug/mL in both
   mouse and human. Specific scope. Member of the `CMAX_<DRUG>` family (`CMAX_DOXYCYCLINE`,
   `CMAX_AMIKACIN`, `CMAX_NEMONOXACIN`), with the unboundness marked in the stem following

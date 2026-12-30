@@ -40,7 +40,7 @@ parameters the paper prints (Table 2), so it is the packaged model.
   concentrations non-compartmentally in Phoenix WinNonlin 7.0 (Table 1) and
   predicted the exposure of the fractionated regimens by non-parametric
   superposition. Drug exposure therefore enters as the externally supplied
-  covariate `AUCU_TILDIPIROSIN`, the **unbound** plasma AUC over the 24 h
+  covariate `AUC_TILDIPIROSIN_UNBOUND`, the **unbound** plasma AUC over the 24 h
   treatment window (h*ug/mL), which the model divides by the fixed serum MIC
   of the challenge strain (`mic = 0.25` ug/mL). Because there is no simulated
   concentration-time profile there is no PKNCA section; the validations below
@@ -78,13 +78,13 @@ data.frame(
 | Quantity | Symbol in file | Source location |
 |---|---|---|
 | Inhibitory Imax equation | `Cc <- e0 - imax * fauc_mic / (ic50 + fauc_mic)` | Methods, "Data Analysis" |
-| PK/PD index | `fauc_mic <- AUCU_TILDIPIROSIN / mic` | Methods, "Data Analysis" (X expressed as fAUC0-24 h/MIC); Table 2 |
+| PK/PD index | `fauc_mic <- AUC_TILDIPIROSIN_UNBOUND / mic` | Methods, "Data Analysis" (X expressed as fAUC0-24 h/MIC); Table 2 |
 | Zero-exposure 24 h change | `e0 = 4.16` | Table 2, row `E0 (log10CFU/lung)` (4.16 +/- 0.43) |
 | Maximal reduction | `limax = log(8.66)` | Table 2, row `Imax (log10CFU/lung)` (8.66 +/- 1.10) |
 | Half-maximal index | `lic50 = log(21.57)` | Table 2, row `IC50` (21.57 +/- 8.38 h) |
 | Serum MIC of CVCC1669 | `mic = fixed(0.25)` | Results, "In Vitro Susceptibility Testing" |
 | Residual SD | `addSd = fixed(0)` | Not reported; only R^2 = 0.911 (Results) |
-| Unbound exposure covariate | `AUCU_TILDIPIROSIN` | Table 1, row `fAUC0-24 h`; Methods, "Pharmacokinetics of Tildipirosin in Neutropenic Infected Mice" |
+| Unbound exposure covariate | `AUC_TILDIPIROSIN_UNBOUND` | Table 1, row `fAUC0-24 h`; Methods, "Pharmacokinetics of Tildipirosin in Neutropenic Infected Mice" |
 
 ## Parameter table (paper versus file)
 
@@ -118,7 +118,7 @@ state, so the observation rows carry no compartment.
 mod <- rxode2::rxode(mod_fn)
 predict_change <- function(fauc) {
   ev <- data.frame(id = seq_along(fauc), time = 24, evid = 0, amt = 0,
-                   AUCU_TILDIPIROSIN = fauc)
+                   AUC_TILDIPIROSIN_UNBOUND = fauc)
   out <- as.data.frame(rxode2::rxSolve(mod, events = ev, returnType = "data.frame"))
   stopifnot(nrow(out) == length(fauc), !anyNA(out$Cc))
   out$Cc
@@ -245,7 +245,7 @@ The packaged curve starts at 4.16 at zero exposure and falls to about -2.2 at
 # Assumptions and deviations
 
 * **No PK model.** Zeng 2018 reports only non-compartmental PK, so exposure is
-  a covariate. `AUCU_TILDIPIROSIN` is the unbound plasma AUC over the 24 h
+  a covariate. `AUC_TILDIPIROSIN_UNBOUND` is the unbound plasma AUC over the 24 h
   treatment window; set it to 0 for untreated controls. For fractionated
   regimens the paper obtained it by non-parametric superposition of the
   single-dose profiles, which are shown only graphically (Figure 1), so the
