@@ -1,0 +1,17 @@
+names:
+- prob_hivrna_50to4000
+role: Probability (0..1) that a person living with HIV-1 has a total plasma HIV-RNA
+  level between 50 and 4000 copies/mL -- detectable but not high -- at time `t`, the
+  occupancy of the intermediate viral-load set of a lumped-state stochastic model of
+  within-host viral dynamics.
+example_models:
+- Duwal_2015_hiv_art_qsp.R
+notes: 'A probability output in `[0, 1]`, time-resolved (a sum of state-occupancy
+  probabilities of a Markov jump process), not a landmark exposure-response probability.
+  Both bounds are load-bearing: 50 copies/mL is the assay detection limit used for
+  virologic suppression (`prob_hivrna_lt50` is the complementary undetectable set)
+  and 4000 copies/mL the boundary of the high set (`prob_hivrna_gt4000`); a model with
+  other cut-offs is a different endpoint. With `prob_hivrna_lt50`, `prob_hivrna_gt4000`
+  and `prob_death` the four outputs partition the probability mass.'
+gloss: canonical intermediate (50-4000 copies/mL) HIV-1 viral-load probability output
+section: Paper-specific PD-endpoint output states

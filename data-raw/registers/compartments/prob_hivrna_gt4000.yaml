@@ -1,0 +1,14 @@
+names:
+- prob_hivrna_gt4000
+role: Probability (0..1) that a person living with HIV-1 has a total plasma HIV-RNA
+  level above 4000 copies/mL at time `t`, the occupancy of the high viral-load set
+  of a lumped-state stochastic model of within-host viral dynamics.
+example_models:
+- Duwal_2015_hiv_art_qsp.R
+notes: 'A probability output in `[0, 1]`, time-resolved (a sum of state-occupancy
+  probabilities of a Markov jump process). In Duwal 2015 a state belongs to the high
+  set when at least one viral strain is at the high copy-number level. The 4000 copies/mL
+  threshold is load-bearing; a model with another cut-off is a different endpoint.
+  Sibling outputs: `prob_hivrna_lt50`, `prob_hivrna_50to4000`, `prob_death`.'
+gloss: canonical high (> 4000 copies/mL) HIV-1 viral-load probability output
+section: Paper-specific PD-endpoint output states
