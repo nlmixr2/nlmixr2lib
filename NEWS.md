@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kurian 2026 fentanyl ([doi:10.3389/fphys.2026.1907767](https://doi.org/10.3389/fphys.2026.1907767)) -- the cardiac-output-modulated PK-PD module predicting fentanyl-induced minute-ventilation depression in healthy adults.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
