@@ -11,6 +11,8 @@
   added or changed in one small file instead of in a document that every branch
   edits at once.
 
+- Add Li 2012 hybrid-systems tumor growth inhibition model ([doi:10.4137/CIN.S8185](https://doi.org/10.4137/CIN.S8185)) -- theoretical, generic drug in arbitrary units (no data fitted).
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.

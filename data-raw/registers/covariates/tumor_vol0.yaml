@@ -1,0 +1,31 @@
+names:
+- tumor_vol0
+type: continuous
+scope: specific
+units: model's tumor-size units (g in Simeoni 2004; arbitrary weight units in Li 2012)
+description: Per-subject initial size of the modelled tumor, supplied in the data
+  and used as the initial condition of the first (proliferating or total) tumor state
+  of a Simeoni-family or other mechanistic tumor-growth ODE, `cycling_cells(0) <-
+  tumor_vol0`. Carried in the same units as the model's `tumor_vol` output, whatever
+  those are (a xenograft tumor weight in g, a cell density, or the arbitrary weight
+  units of a theoretical model), because the source papers that use it define tumor
+  size in those units rather than as a caliper volume.
+source_aliases:
+- alias: w0
+  note: '`w0` -- Simeoni 2004 and Li 2012 (Equation 9), the tumor weight at time zero.'
+  from: bullet
+example_models:
+- oncology_xenograft_simeoni_2004.R
+- oncology_sdm_lobo_2002.R
+- Li_2012_tgi_hybrid.R
+notes: 'Lower case because it is the time-zero value of the lower-case `tumor_vol`
+  state output that these models share, and the name predates the ALL-CAPS covariate
+  rule in two packaged models. Distinct from `TUM_VOL`, which is a caliper or imaging
+  volume fixed in mm^3: use `TUM_VOL` when the source measures a volume and the model
+  is in mm^3, and `tumor_vol0` when the initial size is in the model''s own tumor-size
+  units. Distinct from `TUM_CELLS0` (an absolute cell count) and from the parameter
+  `tumor0` (an estimated typical initial tumor-cell count, not a data input). Specific
+  scope because the units are set by each model.'
+gloss: canonical for the initial tumor size in a model's own tumor-size units
+section: Oncology
+case_exempt: yes

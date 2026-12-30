@@ -1,0 +1,28 @@
+names:
+- csat
+type: paper-named-param
+role: Saturation *drug concentration* above which a thresholded linear drug effect
+  stops increasing, in the model's concentration units. It is the upper end of a
+  piecewise-linear effect whose lower end is `cthres`; the canonical form is
+  `effect = drugSlope * (min(Cc, csat) - cthres)` for `Cc >= cthres` and zero below
+  it, so the effect is constant at `drugSlope * (csat - cthres)` once `Cc > csat`.
+  Inside `model` the bare name is `csat`; the log-transformed `lcsat` form is used
+  in `ini`, since the concentration is strictly positive.
+source_aliases:
+- alias: theta_upper
+  note: '`theta` with an over-bar (the upper threshold, called the maximum effective
+    dose MaxED) -- Li 2012 Equation 12; the lower threshold, `theta` with an under-bar,
+    is `cthres`.'
+  from: bullet
+example_models:
+- Li_2012_tgi_hybrid.R
+notes: 'Direct sibling of `cthres`: the leading `c` marks a concentration and both
+  are hard switches, `cthres` at the bottom of the linear range and `csat` at its top.
+  Distinct from `emax` / `lemax`, which is the maximal *effect* rather than the
+  concentration at which it is reached; with a piecewise-linear effect the two are
+  related by `emax = drugSlope * (csat - cthres)`, so a paper that prints the upper
+  concentration keeps it as `csat` rather than having `emax` derived from it. Distinct
+  from `ec50`, which parameterises a smooth curve that never reaches its maximum at
+  a finite concentration.'
+gloss: canonical saturation concentration of a thresholded linear drug effect
+section: Paper-named mechanistic parameters
