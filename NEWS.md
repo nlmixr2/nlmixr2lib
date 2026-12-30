@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Oma 2026 pembrolizumab ([doi:10.1002/prp2.70358](https://doi.org/10.1002/prp2.70358)) -- Norwegian adults with advanced non-small cell lung cancer in routine care.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
