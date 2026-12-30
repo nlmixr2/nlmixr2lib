@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Verner 2013 persistent organic pollutants ([doi:10.1289/ehp.1205552](https://doi.org/10.1289/ehp.1205552)) — children birth to 45 months, prenatal and lactational exposure.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
