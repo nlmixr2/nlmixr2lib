@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Dai 2026 zidovudine-probenecid ([doi:10.1002/cpt.70592](https://doi.org/10.1002/cpt.70592)) — PBPK DDI model of the ER-localized OAT2-mediated interaction in adults.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
