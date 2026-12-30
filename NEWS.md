@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Fujiya 2025 BNT162b2 (tozinameran) anti-spike RBD IgG decay model (`Fujiya_2025_tozinameran`, [doi:10.3390/pathogens14111138](https://doi.org/10.3390/pathogens14111138)) -- four log10-linear decay regressions (after the primary series and after the third dose, each for SARS-CoV-2-naive and recently infected Japanese healthcare workers) used to time boosters against surrogate correlates of protection; typical-value only, as the paper reports no variances.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

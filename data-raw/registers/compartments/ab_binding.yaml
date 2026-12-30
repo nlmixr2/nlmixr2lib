@@ -11,6 +11,7 @@ example_models:
 - Ponce_2025_covid19Vaccine_wtIgA.R
 - Ponce_2025_covid19Vaccine_ba1IgG.R
 - Ponce_2025_covid19Vaccine_ba1IgA.R
+- Fujiya_2025_tozinameran.R
 notes: Distinct from `nab_activity`, which is reserved for a neutralization read-out;
   a binding assay says nothing about neutralization, so the two must not be merged.
   Distinct from `Cc`, which by standing ruling is the central-compartment drug concentration.

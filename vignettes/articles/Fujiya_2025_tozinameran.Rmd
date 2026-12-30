@@ -1,0 +1,331 @@
+---
+title: "BNT162b2 anti-spike RBD IgG decay and booster timing (Fujiya 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BNT162b2 anti-spike RBD IgG decay and booster timing (Fujiya 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+Fujiya et al. (2025) followed anti-SARS-CoV-2 spike receptor-binding-domain
+IgG (S-IgG; Abbott SARS-CoV-2 IgG II Quant, AU/mL) in Japanese healthcare
+workers after two doses of BNT162b2 (tozinameran) 21 days apart and a third
+(booster) dose about 8 months later. They fitted mixed-effects regressions of
+log10(S-IgG) on time (JMP; day as fixed effect, subject as random effect) to
+predict when the titre falls below two surrogate correlates of protection,
+2976 AU/mL (84% sVNT inhibition) and 1236.1 AU/mL (> 56% inhibition).
+
+Four straight lines on the log10 scale were printed (Results 3.3, Figures 4
+and 5):
+
+| Period | Group | Equation | X |
+|--------|-------|----------|---|
+| After the primary series | Naive | log10(S-IgG) = 4.266 - 0.005969 X | days after the first dose |
+| After the primary series | Prior-infected group 1 | log10(S-IgG) = 4.644 - 0.003475 X | days after the first dose |
+| After the third dose | Naive | log10(S-IgG) = 4.466 - 0.003982 X | days after the third dose |
+| After the third dose | Prior-infected group 1 | log10(S-IgG) = 4.619 - 0.002241 X | days after the third dose |
+
+The packaged model `Fujiya_2025_tozinameran` carries all four. Each vaccine
+dose is a unit bolus into the counter `stim`; one or two doses select the
+primary-series line evaluated at the time since the first dose, three doses
+select the booster line evaluated at the time since the third dose, and
+`SARS_SEROPOS` selects the group.
+
+```{r model-load}
+mod_fn <- readModelDb("Fujiya_2025_tozinameran")
+mod <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.3390/pathogens14111138>
+
+# Population
+
+A prospective observational cohort of 177 healthcare workers at Sapporo
+Medical University Hospital (March 2021 to June 2022; 179 enrolled, 2
+non-responders excluded): 169 SARS-CoV-2-naive, 6 infected within 6 months
+before the first dose (prior-infected group 1) and 2 infected more than 6
+months before (prior-infected group 2, not modelled). Median age 41 years
+(range 23-64), 55% male. S-IgG was sampled before vaccination and at days
+14, 28, 60, 90, 180 and 270 after the first dose, then 14, 28, 90 and 180
+days after the third dose (study days 284, 298, 360 and 450). Fujiya 2025
+Methods 2.1-2.2 and Table 1.
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source location |
+|----------|-------|-----------------|
+| `lgsigg0_prim`, `slope_prim` | 4.266, 0.005969 /day | Results 3.3; Figure 4a |
+| `lgsigg0_prim_seropos`, `slope_prim_seropos` | 4.644, 0.003475 /day | Results 3.3; Figure 4b |
+| `lgsigg0_boost`, `slope_boost` | 4.466, 0.003982 /day | Results 3.3; Figure 5a |
+| `lgsigg0_boost_seropos`, `slope_boost_seropos` | 4.619, 0.002241 /day | Results 3.3; Figure 5b |
+| Time origin, primary series | first dose | Figure 4 x-axis 'Day after initial vaccination'; Results 3.3 'after the first vaccination' |
+| Time origin, booster | third dose | Figure 5 x-axis 'Day after 3rd vaccination' |
+| Fitted window, primary series | days 28-270 | Figure 4 data columns |
+| Fitted window, booster | days 14-180 after the third dose | Figure 5 data columns |
+| Correlates of protection | 2976 and 1236.1 AU/mL | Methods 2.4 |
+| Residual and random-intercept variances | not reported | -- (`expSd` is a fixed placeholder) |
+
+# Simulation
+
+One typical subject per group, with a 0.01-day observation grid, on two
+schedules: the study schedule (doses on days 0, 21 and 270) and the primary
+series alone (days 0 and 21). The second shows where each primary-series line
+would cross the thresholds without a booster, which for prior-infected group 1
+is after day 270. The model has no random effects; `zeroRe()` also removes the
+placeholder residual, so the output is the regression line itself.
+
+```{r simulate}
+make_events <- function(id, seropos, dose_times, obs_times) {
+  doses <- data.frame(id = id, time = dose_times, amt = 1, evid = 1, cmt = "stim")
+  obs <- data.frame(id = id, time = obs_times, amt = 0, evid = 0, cmt = "stim")
+  out <- bind_rows(doses, obs) |> arrange(time, desc(evid))
+  out$SARS_SEROPOS <- seropos
+  out
+}
+
+obs_times <- seq(0, 1400, by = 0.01)
+events <- bind_rows(
+  make_events(1L, 0L, c(0, 21, 270), obs_times),
+  make_events(2L, 1L, c(0, 21, 270), obs_times),
+  make_events(3L, 0L, c(0, 21), obs_times),
+  make_events(4L, 1L, c(0, 21), obs_times)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+solve_typical <- function(model, events) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(model), events, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+sim_all <- solve_typical(mod, events) |>
+  mutate(
+    # The 0.01-day grid is built by seq(); round so later exact-day joins match.
+    time = round(time, 2),
+    group = ifelse(id %in% c(1, 3), "Naive", "Prior-infected group 1"),
+    schedule = ifelse(id <= 2, "full", "primary only")
+  )
+stopifnot(!anyNA(sim_all$ab_binding), all(is.finite(sim_all$ab_binding)))
+sim <- sim_all |> filter(schedule == "full")
+```
+
+# Known-answer gate: days to reach the correlates of protection
+
+The paper reports the day on which each regression line crosses each
+threshold (Results 3.3). The model's typical curve must cross on the same day.
+The paper's values come from its unrounded coefficients, so a tolerance of 1
+day absorbs the rounding of the printed coefficients (132.7 days from the
+printed naive coefficients against the paper's 132).
+
+```{r crossing-gate}
+thresholds <- c(2976, 1236.1)
+
+first_below <- function(d, thr) {
+  i <- which(d$ab_binding < thr)[1]
+  stopifnot(!is.na(i), i > 1)
+  # Linear interpolation on the log10 scale between the bracketing grid points.
+  t0 <- d$time[i - 1]; t1 <- d$time[i]
+  y0 <- log10(d$ab_binding[i - 1]); y1 <- log10(d$ab_binding[i])
+  t0 + (log10(thr) - y0) * (t1 - t0) / (y1 - y0)
+}
+
+crossings <- bind_rows(lapply(split(sim_all, sim_all$id), function(d) {
+  if (d$schedule[1] == "primary only") {
+    win <- d[d$time > 28, ]
+    origin <- 0
+    period <- "After the primary series (days after dose 1)"
+  } else {
+    win <- d[d$time > 284, ]
+    origin <- 270
+    period <- "After the third dose (days after dose 3)"
+  }
+  data.frame(
+    group = d$group[1], period = period, threshold = thresholds,
+    model = vapply(thresholds, function(thr) first_below(win, thr), 0) - origin
+  )
+}))
+
+published <- data.frame(
+  group = rep(c("Naive", "Prior-infected group 1"), each = 4),
+  period = rep(rep(c(
+    "After the primary series (days after dose 1)",
+    "After the third dose (days after dose 3)"
+  ), each = 2), 2),
+  threshold = rep(thresholds, 4),
+  paper = c(132, 196, 249, 345, 337, 446, 511, 681),
+  paper_ci = c("119-146", "189-204", "230-271", "320-375", "270-426", "366-554", "362-796", "493-1045")
+)
+cmp <- merge(published, crossings, by = c("group", "period", "threshold")) |>
+  mutate(diff_days = model - paper) |>
+  arrange(group, period, desc(threshold))
+knitr::kable(cmp, digits = 1, col.names = c(
+  "Group", "Period", "Threshold (AU/mL)", "Paper (days)",
+  "Paper 95% CI (days)", "Model (days)", "Model - paper (days)"
+))
+stopifnot(nrow(cmp) == 8L, all(abs(cmp$diff_days) < 1))
+```
+
+# Typical curves against the published geometric mean titres
+
+Table 2 gives the observed GMT at each sampling day. A straight line on the
+log10 scale cannot follow the slight curvature of the observed decline, so the
+check is that each typical value lies within a factor of 1.5 of the GMT over
+the fitted windows. The comparison is deterministic (one typical subject), so
+an `all()` bound is appropriate.
+
+```{r gmt-compare}
+gmt <- data.frame(
+  group = rep(c("Naive", "Prior-infected group 1"), each = 9),
+  time = rep(c(28, 60, 90, 180, 270, 284, 298, 360, 450), 2),
+  gmt = c(
+    14424, 8800, 4400, 1195, 577, 25703, 22799, 12508, 5952,
+    39915, 27926, 18873, 9237, 5671, 36963, 37610, 26564, 16280
+  )
+)
+# Day 270 is sampled before the third dose, so read the curve just before it.
+gmt$time_read <- ifelse(gmt$time == 270, 269.99, gmt$time)
+pred <- sim |> select(group, time, ab_binding)
+gmt_cmp <- gmt |>
+  left_join(pred, by = c("group", "time_read" = "time")) |>
+  mutate(ratio = ab_binding / gmt)
+stopifnot(!anyNA(gmt_cmp$ab_binding))
+knitr::kable(
+  gmt_cmp |> select(group, time, gmt, ab_binding, ratio),
+  digits = c(0, 0, 0, 0, 2),
+  col.names = c("Group", "Study day", "Table 2 GMT (AU/mL)", "Model (AU/mL)", "Model / GMT")
+)
+stopifnot(all(abs(log10(gmt_cmp$ratio)) < log10(1.5)))
+```
+
+The booster-period naive line reproduces the four GMTs within 6%; the
+primary-series naive line is within about 30%, over-predicting at day 180 and
+under-predicting at day 270, as the straight line in Figure 4a shows against
+the data columns.
+
+# Replicate Figures 4 and 5
+
+```{r figures, fig.height = 6}
+plot_dat <- bind_rows(
+  sim |> filter(time >= 0.01, time < 270) |>
+    mutate(panel = "After the primary series (Figure 4)", x = time),
+  sim |> filter(time > 270) |>
+    mutate(panel = "After the third dose (Figure 5)", x = time - 270)
+)
+pts <- gmt |>
+  mutate(
+    panel = ifelse(time <= 270, "After the primary series (Figure 4)", "After the third dose (Figure 5)"),
+    x = ifelse(time <= 270, time, time - 270)
+  )
+ggplot(plot_dat, aes(x, log10(ab_binding), colour = group)) +
+  geom_line() +
+  geom_point(data = pts, aes(x, log10(gmt)), shape = 1, size = 2) +
+  geom_hline(yintercept = log10(thresholds), linetype = "dotted") +
+  facet_wrap(~panel, ncol = 1, scales = "free_x") +
+  coord_cartesian(ylim = c(2, 5)) +
+  labs(
+    x = "Days after the first dose (top) or the third dose (bottom)",
+    y = "log10 S-IgG (AU/mL)", colour = NULL,
+    caption = "Lines: typical model curves. Circles: Table 2 GMTs. Dotted: 2976 and 1236.1 AU/mL."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+There is no drug concentration here; the analyte is a vaccine-induced
+antibody. PKNCA is still a useful independent check of the decay structure: a
+log-linear terminal fit to the simulated decay must return the half-life
+implied by each printed slope, log10(2) / slope.
+
+```{r pknca}
+nca_conc <- bind_rows(
+  sim |> filter(time %in% c(28, 60, 90, 180, 269.99)) |>
+    mutate(period = "primary", tnca = time),
+  sim |> filter(time %in% c(284, 298, 360, 450)) |>
+    mutate(period = "booster", tnca = time - 270)
+) |>
+  select(group, period, tnca, Cc = ab_binding)
+stopifnot(!anyNA(nca_conc$Cc), all(nca_conc$Cc > 0))
+
+conc_obj <- PKNCAconc(nca_conc, Cc ~ tnca | group + period)
+intervals <- data.frame(start = 0, end = Inf, half.life = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, intervals = intervals))
+hl <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "half.life") |>
+  select(group, period, nca = PPORRES)
+
+expected <- data.frame(
+  group = rep(c("Naive", "Prior-infected group 1"), each = 2),
+  period = rep(c("primary", "booster"), 2),
+  slope = c(0.005969, 0.003982, 0.003475, 0.002241)
+) |>
+  mutate(expected = log10(2) / slope)
+hl_cmp <- merge(expected, hl, by = c("group", "period"))
+knitr::kable(hl_cmp, digits = c(0, 0, 6, 1, 1), col.names = c(
+  "Group", "Period", "Slope (log10/day)", "log10(2)/slope (days)", "PKNCA half-life (days)"
+))
+stopifnot(nrow(hl_cmp) == 4L, all(abs(hl_cmp$nca / hl_cmp$expected - 1) < 1e-6))
+```
+
+The antibody half-life is 50 days after the primary series and 76 days after
+the booster in the naive group, against 87 and 134 days in prior-infected
+group 1.
+
+# Assumptions and deviations
+
+* **No variability or residual error.** The paper fitted a random subject
+  intercept but reports neither its variance nor the residual variance, nor
+  standard errors of the coefficients. The model therefore has no `eta` and a
+  fixed placeholder `expSd = 0.001` (log scale) that is not a published value;
+  it simulates the typical curve only. A user who wants a stochastic cohort
+  must supply both variances.
+* **Decay phase only.** The regressions were fitted to days 28-270 after the
+  first dose and days 14-180 after the third dose. The model returns the
+  regression line at every time after the first dose, including the rise
+  between doses 1 and 2 (where the observed GMT at day 14 was 563 AU/mL in the
+  naive group, far below the line), and it does not describe the
+  pre-vaccination titre. Predictions beyond day 180 after the booster are the
+  paper's own extrapolation; it notes that the booster slope for prior-infected
+  group 1 was not statistically significant (p = 0.17) and calls that line
+  exploratory.
+* **Time origin.** The primary-series line is in days since the first dose,
+  not the second, as the Figure 4 axis and the Results text ('reach 2976 AU/mL
+  in 132 days ... after the first vaccination') state. The model takes it from
+  `tafd(stim)`, so the second dose can be on any day without changing the
+  curve.
+* **Fourth and later doses.** The model applies the booster line after any
+  dose beyond the second. The paper has no data after a fourth dose; it uses
+  the booster line only to predict when a fourth dose would be due.
+* **Prior-infected group 2** (infected more than 6 months before vaccination,
+  n = 2) was not modelled; its GMTs followed the naive group (Table 2).
+  `SARS_SEROPOS = 1` means infection within 6 months before the first dose.
+* **Booster-timing prose.** The paper converts the crossing days into
+  'approximately 3-5 months after the second dose' for the naive group. From
+  the reported 132 and 196 days after the first dose, the interval after the
+  second dose is 111-175 days (3.6-5.8 months); the vignette reproduces the
+  crossing days, not the rounded month ranges.
+* **Covariates tested but not modelled.** Sex and age group did not change
+  the naive-group GMTs (Figures S1-S2, Table S1) and are not in the
+  regressions.

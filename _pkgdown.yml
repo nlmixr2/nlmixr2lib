@@ -15274,6 +15274,8 @@ navbar:
         href: articles/Jeong_2022_torsemide_pbpk.html
       - text: "Tovecimig (Na 2024)"
         href: articles/Na_2024_tovecimig.html
+      - text: "Tozinameran (Fujiya 2025)"
+        href: articles/Fujiya_2025_tozinameran.html
       - text: "Tozinameran ifng (Liao 2026)"
         href: articles/Liao_2026_tozinameran.html
       - text: "Tozinameran igg (Liao 2026)"
@@ -18271,6 +18273,7 @@ articles:
   - articles/Fuhr_2020_dabigatran
   - articles/Fuhr_2022_felodipine
   - articles/Fujita_2026_influenza
+  - articles/Fujiya_2025_tozinameran
   - articles/Fukae_2024_valemetostat
   - articles/Fukae_2024_valemetostat_exposure_response
   - articles/Fukamatsu_2026_warfarin_diphacinone_qsp
