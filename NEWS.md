@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ankomah 2013 antibiotic and two-drug time-kill pharmacodynamics ([doi:10.1371/journal.ppat.1003300](https://doi.org/10.1371/journal.ppat.1003300)) — in vitro *E. coli* and *S. aureus* (20 Regoes net-growth Hill fits).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
