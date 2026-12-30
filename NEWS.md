@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Krupinsky 2025 *Mycobacterium tuberculosis* lymph node granuloma multi-scale QSP model ([doi:10.1371/journal.pcbi.1013033](https://doi.org/10.1371/journal.pcbi.1013033)) — nonhuman primate (Cynomolgus macaque).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

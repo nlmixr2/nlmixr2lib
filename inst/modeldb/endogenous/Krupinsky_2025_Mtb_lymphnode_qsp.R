@@ -66,9 +66,15 @@ Krupinsky_2025_Mtb_lymphnode_qsp <- function() {
         sep = " "
       ),
       source_name = "APC",
-      units = "cells"
+      units = "cells",
+      type = "continuous",
+      default_value = 1000
     )
   )
+
+  # Mtb is seeded (one infected macrophage and one intracellular bacterium) into
+  # the two involved LNs at day 20-21; these are the dose target states.
+  dosing <- c("Ln1MI", "Ln1BI", "Ln2MI", "Ln2BI")
 
   population <- list(
     species = "nonhuman primate (Cynomolgus macaque)",

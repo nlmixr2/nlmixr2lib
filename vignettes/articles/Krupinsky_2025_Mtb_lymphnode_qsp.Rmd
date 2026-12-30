@@ -1,0 +1,235 @@
+---
+title: "Tuberculosis lymph node granuloma multi-scale model (Krupinsky 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tuberculosis lymph node granuloma multi-scale model (Krupinsky 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Krupinsky_2025_Mtb_lymphnode_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1013033>
+* Model deposit (SBML, parameter/initial-condition matrices, APC forcing vectors):
+  <http://malthus.micro.med.umich.edu/lab/lymphSim/>
+
+`r ui$description`
+
+This is a mechanistic multi-scale systems model of *Mycobacterium tuberculosis*
+(Mtb) infection in lung-draining lymph nodes (LNs). There is no drug and no
+pharmacokinetic concentration profile, so PKNCA is not the right validation
+target. The vignette instead follows the endogenous / mechanistic validation
+pattern -- equilibrium behaviour, boundary cases and mass-sanity checks -- and
+then reproduces the paper's infection dynamics (bacterial load, macrophage and
+T-cell trajectories, simulated FDG avidity).
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+The model was calibrated to *Cynomolgus macaque* LN data (Flynn lab; Mattila
+et al., the paper's reference 13) with the CaliPro Latin-hypercube-sampling
+protocol. Each of 1000 virtual hosts carries five independently parameterised
+LNs; two LNs per host are seeded with Mtb (consistent with the 20-50% CFU+ LN
+fraction observed in infected macaques). This model file carries the deposit's
+default (uninfected-equilibrium) parameterisation of the single coupled
+five-LN-plus-blood ordinary-differential-equation system.
+
+# Source trace
+
+Every `ini()` parameter carries an in-file comment pointing to its value in the
+authors' SBML deposit (`LN_Blood_coupled_ODEs_SBML.xml`) and, where sampled, to
+its Latin-hypercube range in `paramRanges.csv` (the machine-readable form of S2
+Appendix Tables A-C). The 151 ODE states are documented in `compartmentData`
+with their S1 Appendix state names.
+
+The model has three coupled layers (S1 Appendix):
+
+| Layer | States | Source |
+|-------|--------|--------|
+| Blood | 16 (Mtb-specific and non-specific naive/effector/central-memory/effector-memory CD4+ and CD8+ T cells) | S1 Appendix section 1 |
+| Lymph node (x5) | 15 each (APC-driven naive/precursor/effector/memory CD4+ and CD8+ T cells, Mtb-specific and non-specific, plus cumulative efflux/differentiation collectors) | S1 Appendix section 2 |
+| LN granuloma (x2 seeded) | 7 each (resting/infected/activated macrophages, intracellular/extracellular Mtb, granuloma CD4+ and CD8+ T cells) | S1 Appendix section 3 |
+
+Antigen-presenting cells are **not** an ODE state: `APC_ell(t) = APC(t) / 5`,
+an external forcing function the paper takes from its whole-host HostSim model
+(S1 Appendix section 2; main-text Figure 2). It enters the packaged model as the
+covariate column `apc` (the whole-host total; each LN sees `apc / 5`). The
+latent-infection APC trajectory below is the deposited `latentApcVector.csv`
+multiplied by five (to recover the whole-host total from the per-LN course).
+
+```{r apc}
+# Whole-host APC(t) forcing, days 0-480 (deposit latentApcVector.csv x 5)
+apc_total <- c(0, 0, 0, 0, 0, 0.386304, 0.801091, 0.914801, 1.24171, 1.38101, 1.71458, 2.02878, 2.51431, 3.0102, 3.87616, 5.32388, 7.70173, 11.6081, 18.1134, 30.2885, 49.801, 83.1132, 139.023, 229.427, 365.722, 548.11, 763.603, 991.722, 1176.2, 1330.42, 1472.69, 1632.43, 1763.45, 1746.95, 1659.19, 1557.15, 1462.74, 1379.44, 1306.35, 1242.05, 1185.11, 1134.22, 1088.22, 1046.13, 1007.14, 970.613, 936.072, 903.169, 871.698, 841.592, 812.902, 785.637, 759.818, 735.456, 712.558, 691.12, 671.115, 652.487, 635.151, 619.006, 603.932, 589.831, 576.601, 564.133, 552.374, 541.231, 530.643, 520.553, 510.913, 501.68, 492.817, 484.292, 476.078, 468.147, 460.485, 453.072, 445.894, 438.937, 432.189, 425.639, 419.278, 413.097, 407.089, 401.247, 395.565, 390.036, 384.655, 379.417, 374.317, 369.351, 364.513, 359.801, 355.208, 350.732, 346.368, 342.112, 337.962, 333.912, 329.961, 326.104, 322.337, 318.659, 315.065, 311.554, 308.111, 304.745, 301.446, 298.227, 295.078, 291.983, 288.954, 285.986, 283.077, 280.226, 277.423, 274.676, 271.973, 269.313, 266.704, 264.144, 261.631, 259.163, 256.738, 254.356, 252.014, 249.712, 247.434, 245.194, 242.991, 240.822, 238.689, 236.588, 234.52, 232.484, 230.478, 228.502, 226.556, 224.637, 222.746, 220.882, 219.044, 217.232, 215.444, 213.681, 211.942, 210.227, 208.534, 206.864, 205.215, 203.588, 201.982, 200.396, 198.831, 197.286, 195.76, 194.253, 192.752, 191.271, 189.803, 188.353, 186.922, 185.509, 184.114, 182.737, 181.377, 180.033, 178.703, 177.39, 176.092, 174.81, 173.544, 172.285, 171.041, 169.813, 168.6, 167.402, 166.218, 165.049, 163.893, 162.751, 161.622, 160.506, 159.403, 158.313, 157.235, 156.17, 155.117, 154.075, 153.045, 152.027, 151.02, 150.024, 149.039, 148.064, 147.1, 146.146, 145.203, 144.269, 143.346, 142.432, 141.528, 140.633, 139.748, 138.871, 138.004, 137.146, 136.297, 135.456, 134.624, 133.8, 132.985, 132.178, 131.378, 130.587, 129.792, 129.017, 128.25, 127.49, 126.737, 125.992, 125.254, 124.523, 123.799, 123.082, 122.372, 121.669, 120.972, 120.282, 119.598, 118.921, 118.251, 117.586, 116.928, 116.276, 115.63, 114.99, 114.355, 113.727, 113.104, 112.487, 111.876, 111.27, 110.669, 110.074, 109.484, 108.9, 108.321, 107.746, 107.177, 106.613, 106.054, 105.5, 104.951, 104.406, 103.866, 103.331, 102.801, 102.275, 101.753, 101.236, 100.724, 100.215, 99.711, 99.2111, 98.7155, 98.2241, 97.7368, 97.2535, 96.7743, 96.2991, 95.8279, 95.3605, 94.897, 94.4374, 93.9815, 93.5294, 93.0809, 92.6361, 92.1949, 91.744, 91.31, 90.8794, 90.4524, 90.0287, 89.6084, 89.1915, 88.7778, 88.3675, 87.9603, 87.5564, 87.1556, 86.758, 86.3634, 85.9719, 85.5835, 85.198, 84.8156, 84.436, 84.0594, 83.6856, 83.3147, 82.9466, 82.5813, 82.2188, 81.8589, 81.5018, 81.1474, 80.7956, 80.4464, 80.0998, 79.7557, 79.4142, 79.0752, 78.7387, 78.4046, 78.073, 77.7438, 77.417, 77.0732, 76.7514, 76.4318, 76.1011, 75.7863, 75.4737, 75.1633, 74.8551, 74.5492, 74.2453, 73.9437, 73.6441, 73.3466, 73.0513, 72.7579, 72.4666, 72.1774, 71.8901, 71.6048, 71.3215, 71.0401, 70.7606, 70.483, 70.2074, 69.9336, 69.6616, 69.3915, 69.1232, 68.8567, 68.5919, 68.329, 68.0678, 67.8083, 67.5505, 67.2945, 67.0401, 66.7874, 66.5363, 66.2869, 66.0391, 65.793, 65.5484, 65.3054, 65.0639, 64.824, 64.5857, 64.3488, 64.1135, 63.8796, 63.6473, 63.4164, 63.187, 62.959, 62.7324, 62.5073, 62.2835, 62.0612, 61.8402, 61.6206, 61.4023, 61.1854, 60.9698, 60.7555, 60.5426, 60.3309, 60.1205, 59.9114, 59.7035, 59.4969, 59.2916, 59.0874, 58.8845, 58.6828, 58.4823, 58.2829, 58.0848, 57.8878, 57.692, 57.4973, 57.3038, 57.1113, 56.92, 56.7298, 56.5408, 56.3527, 56.1658, 55.98, 55.7952, 55.6115, 55.4288, 55.2471, 55.0665, 54.8869, 54.7083, 54.5307, 54.3541, 54.1785, 54.0039, 53.8302, 53.6575, 53.4858, 53.315, 53.1451, 52.9762, 52.8082, 52.6403, 52.4734, 52.3074, 52.1423, 51.9782, 51.8149, 51.6526, 51.4912, 51.3301, 51.1699, 51.0106, 50.8522, 50.6947, 50.538, 50.3822, 50.2273, 50.0732, 49.9199, 49.7675, 49.6159, 49.4651, 49.3151, 49.1501, 49.0018, 48.8544, 48.7077, 48.5618, 48.4166, 48.2722, 48.1286, 47.9857, 47.8435, 47.7021, 47.5613, 47.4214, 47.2821, 47.1435, 47.0056, 46.8684, 46.732, 46.5961, 46.461, 46.3266, 46.1928, 46.0596, 45.9272, 45.7953, 45.6642, 45.5336, 45.4037, 45.2745, 45.1458, 45.0178, 44.8904, 44.7636, 44.6374, 44.5119, 44.3869)
+apc_day <- 0:480
+stopifnot(length(apc_total) == 481L)
+```
+
+## Reconstructed granuloma fluxes
+
+The SBML deposit was generated with the MOCCASIN exporter, which emits no power
+operator and zero-stubbed the six nonlinear granuloma bacterial fluxes per LN
+(intracellular replication, infected-macrophage bursting with Hill exponent
+`Power = 2`, and T-cell-driven apoptosis of infected macrophages, with the
+bacteria those processes release). The maintainers reconstructed these six
+fluxes from S1 Appendix section 3 and verified them term-by-term against the
+SBML's intact macrophage-infection and natural-death terms; the reconstruction
+reproduces the deposit's own host-1 simulation (extracellular-bacteria peak
+within ~2%; see Assumptions and deviations).
+
+# Simulation: a seeded, antigen-driven infection
+
+Mtb is seeded at day 21 (one infected macrophage and one intracellular
+bacterium) into LNs 1 and 2; LNs 3-5 remain uninvolved (antigen-presenting but
+never seeded). The APC forcing drives antigen presentation in all five LNs.
+
+```{r sim}
+seed_cmts <- c("Ln1MI", "Ln1BI", "Ln2MI", "Ln2BI")
+obs <- data.frame(id = 1L, time = apc_day, amt = 0, evid = 0,
+                  apc = apc_total, cmt = NA_character_)
+seed <- do.call(rbind, lapply(seed_cmts, function(cm)
+  data.frame(id = 1L, time = 21, amt = 1, evid = 1,
+             apc = apc_total[apc_day == 21], cmt = cm)))
+ev <- dplyr::arrange(dplyr::bind_rows(obs, seed), time)
+sim <- rxode2::rxSolve(ui, ev, returnType = "data.frame",
+                       atol = 1e-8, rtol = 1e-8, maxsteps = 5e5)
+stopifnot(nrow(sim) == 481L)
+```
+
+## Validation checks
+
+```{r checks}
+state_cols <- ui$state
+# 1. Every state finite; bacteria non-negative to a relative floor (continuous
+#    model sterilises to a tiny negative numerical residual near zero).
+stopifnot(all(is.finite(as.matrix(sim[, state_cols]))))
+bac <- c("Ln1BI", "Ln1BE", "Ln1MI", "Ln2BI", "Ln2BE", "Ln2MI")
+stopifnot(all(as.matrix(sim[, bac]) >= -1e-6 * max(as.matrix(sim[, bac]))))
+
+# 2. Boundary case: uninvolved LNs (3,4,5) are never seeded, so their
+#    granuloma bacteria stay identically zero and their macrophage states
+#    stay negligible (machine-precision residuals ~1e-21) for all time.
+uninv_bac <- c("Ln3BI", "Ln3BE", "Ln3MI", "Ln4BI", "Ln4BE", "Ln4MI",
+               "Ln5BI", "Ln5BE", "Ln5MI")
+uninv_mac <- c("Ln3MR", "Ln3MA", "Ln4MR", "Ln4MA", "Ln5MR", "Ln5MA")
+stopifnot(all(as.matrix(sim[, uninv_bac]) == 0))
+stopifnot(all(abs(as.matrix(sim[, uninv_mac])) < 1e-6))
+
+# 3. The blood naive-CD4 pool relaxes from its nominal start to the analytic
+#    uninfected equilibrium lambda*Sn4 / mu8 (APC does not enter the blood
+#    thymic-output balance), to within 1%.
+lambda <- ui$theta[["Blood_lambda"]]; Sn4 <- ui$theta[["Blood_Sn4"]]
+mu8 <- ui$theta[["Blood_mu8"]]
+bl_eq <- lambda * Sn4 / mu8
+stopifnot(abs(sim$BlN4C[sim$time == 480] - bl_eq) / bl_eq < 0.01)
+
+# 4. Seeding produces a genuine infection: intracellular+extracellular
+#    bacteria in LN1 rise at least four orders of magnitude above the seed.
+Btot1 <- sim$Ln1BI + sim$Ln1BE
+stopifnot(max(Btot1) > 1e4)
+```
+
+# Reproduce the paper's infection dynamics
+
+## LN1 bacterial load (Figures 4-5)
+
+```{r fig-bacteria}
+bdf <- sim |>
+  transmute(time, Intracellular = Ln1BI, Extracellular = Ln1BE,
+            Total = Ln1BI + Ln1BE) |>
+  pivot_longer(-time, names_to = "pool", values_to = "cfu")
+ggplot(bdf, aes(time, pmax(cfu, 1e-1), colour = pool)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Days post-infection", y = "Bacteria (CFU, log scale)",
+       colour = NULL, title = "LN1 granuloma bacterial load") +
+  theme_bw()
+```
+
+## LN1 granuloma cell populations
+
+```{r fig-granuloma}
+gdf <- sim |>
+  transmute(time, Resting = Ln1MR, Infected = Ln1MI, Activated = Ln1MA,
+            `Granuloma CD4` = Ln1G4C, `Granuloma CD8` = Ln1G8C) |>
+  pivot_longer(-time, names_to = "population", values_to = "cells")
+ggplot(gdf, aes(time, pmax(cells, 1e-2), colour = population)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Days post-infection", y = "Cells (log scale)", colour = NULL,
+       title = "LN1 granuloma macrophage and T-cell populations") +
+  theme_bw()
+```
+
+## Antigen-driven T-cell response in an uninvolved LN (Figure 3)
+
+```{r fig-tcell}
+tdf <- sim |>
+  transmute(time, `Naive CD4` = Ln3N4C, `Effector CD4` = Ln3E4C,
+            `Central memory CD4` = Ln3CM4C, `Effector CD8` = Ln3E8C) |>
+  pivot_longer(-time, names_to = "population", values_to = "cells")
+ggplot(tdf, aes(time, cells, colour = population)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Days post-infection", y = "Cells", colour = NULL,
+       title = "Uninvolved LN T-cell dynamics (APC-driven)") +
+  theme_bw()
+```
+
+## Simulated FDG avidity (Figure, eq e033)
+
+```{r fig-fdg}
+ggplot(sim, aes(time, sFDG_LN1)) +
+  geom_line(linewidth = 0.8, colour = "#B2182B") +
+  labs(x = "Days post-infection", y = "Simulated FDG avidity (weighted cells)",
+       title = "LN1 simulated FDG avidity") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Parameterisation.** The `ini()` block carries the SBML deposit's default
+  (uninfected-equilibrium) parameter set -- one internally consistent
+  parameterisation of the coupled five-LN system. The deposit additionally
+  ships 1000 per-host Latin-hypercube samples for each of six scenarios
+  (involved / uninvolved / uninfected x active / latent); those matrices are
+  the virtual population the paper's uncertainty and sensitivity analyses use.
+  The model is deterministic: the paper encodes between-host variability through
+  parameter sampling, not through etas or a residual-error model, so none are
+  encoded here.
+* **MOCCASIN zero-stubs.** The MOCCASIN SBML exporter emits no power operator
+  and left the six nonlinear granuloma bacterial fluxes per LN at zero. They
+  were reconstructed from S1 Appendix section 3 (bursting Hill exponent
+  `Power = 2`, a single carrying-capacity parameter `n1`), and verified against
+  the deposit's own host-1 trajectory: with host-1 parameters, initial
+  conditions and APC course, the reconstructed model reproduces the deposited
+  extracellular-bacteria peak (~5.2e6 CFU at day 50) within ~2% and the
+  intracellular-bacteria and infected-macrophage trajectories within ~1-13%
+  through day 100.
+* **APC forcing.** `APC_ell(t) = APC(t) / 5`. The whole-host total enters as the
+  covariate `apc`; the deposited `latentApcVector.csv` is the per-LN course, so
+  it is multiplied by five here. `apc` is a model forcing input rather than a
+  subject covariate, so it is not in the canonical covariate register
+  (`checkModelConventions()` reports this as its one warning).
+* **Seeding.** Mtb is seeded at day 21 as a unit dose (one infected macrophage,
+  one intracellular bacterium) into LNs 1 and 2, matching the deposit, which
+  pulses the seed one day after the day-20 timing described in the main text.
+* **Fate shown.** The default parameterisation produces a controlled /
+  resolving granuloma in LN1 (an initial extracellular-bacteria burst followed
+  by immune control); other virtual hosts in the deposit span stable and
+  uncontrolled fates.
