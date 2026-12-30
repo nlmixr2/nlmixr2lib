@@ -8152,6 +8152,8 @@ navbar:
         href: articles/Ojara_2024_lamivudine.html
       - text: "Lamivudine (vanderLaan 2021)"
         href: articles/vanderLaan_2021_lamivudine_abacavir.html
+      - text: "Lamotrigine (Avachat 2026)"
+        href: articles/Avachat_2026_lamotrigine.html
       - text: "Lamotrigine (Damnjanovic 2023)"
         href: articles/Damnjanovic_2023_pediatric_antiepileptics.html
       - text: "Lamotrigine (He 2012)"
@@ -17127,6 +17129,7 @@ articles:
   - articles/Augustin_2023_warfarin_qsp
   - articles/Augustin_2026_mageA4Tcb
   - articles/Avachat_2025_vancomycin
+  - articles/Avachat_2026_lamotrigine
   - articles/Avedissian_2019_cefepime_rat
   - articles/Avedissian_2024_nirmatrelvir_rat
   - articles/AvilaPoncedeLeon_2026_sarscov2_antivirals

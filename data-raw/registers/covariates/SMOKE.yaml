@@ -18,6 +18,7 @@ source_aliases:
 example_models:
 - Ma_2020_sarilumab_anc.R
 - Rini_2013_axitinib.R
+- Avachat_2026_lamotrigine.R
 notes: Baseline-only indicator; does not track within-study smoking-cessation changes.
   Use this two-level (current vs non-smoker) encoding when the source paper does not
   split former and never smokers. When the source uses a 3-level smoking-status categorical

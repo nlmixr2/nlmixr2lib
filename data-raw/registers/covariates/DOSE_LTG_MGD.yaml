@@ -17,6 +17,7 @@ example_models:
 - Damnjanovic_2023_lamotrigine.R
 - Majid_2016_lamotrigine.R
 - Karanam_2025_lamotrigine.R
+- Avachat_2026_lamotrigine.R
 notes: 'Reference: enters as an exponential-linear term on apparent clearance, `cl
   = CL/F * exp(e_dose_ltg_cl * DOSE_LTG_MGD)`, applied untransformed rather than centred.
   Effect coefficient observed: `e_dose_ltg_cl` = 0.0056 per mg/day in `Damnjanovic_2023_lamotrigine.R`,
